@@ -49,7 +49,8 @@ namespace EveOPreview.Presenters
 			this.View.CharacterNeverAutoMinimizeChanged = this.UserEdit<string, bool>(this.SaveNeverAutoMinimize);
 			this.View.CharacterAddRequested = this.UserEdit<string>(this.AddCharacterRow);
 			this.View.ApplicationAddRequested = this.UserEdit(this.AddApplication);
-			this.View.CycleGroupMembersAddRequested = this.UserEdit<int, List<string>>(this.AddCycleGroupMembers);
+			// A window dragged from the Other programs tab is made an entry first (MainFormPresenter.CharactersOpenWindows.cs)
+			this.View.CycleGroupMembersAddRequested = this.UserEdit<int, List<string>>(this.AddCycleGroupMembersFromPicker);
 			// New group, and a drop of characters on it: the one question, then the group with them in it
 			this.View.CycleGroupCreateRequested = this.UserEdit<List<string>>(this.CreateCycleGroupAsking);
 			this.View.CharacterCycleGroupsSet = this.UserEdit<string, List<int>>(this.SetCharacterCycleGroups);
@@ -59,6 +60,7 @@ namespace EveOPreview.Presenters
 			this.View.CycleGroupMoveRequested = this.UserEdit<int, int>(this.MoveCycleGroup);
 			this.View.CharactersRefreshRequested = this.UserEdit(this.PushCharactersToView);
 			this.InitCharacterDetails();
+			this.InitOpenWindows();
 		}
 
 		private List<string> OpenClientTitles()
@@ -93,6 +95,8 @@ namespace EveOPreview.Presenters
 			this.View.CharactersGroupsView = this._configurationStorage.AppSettings.CharactersGroupsView;
 			this.PushCycleGroupHeadersToView();
 			this.View.SetCharacters(rows, groups.Select(group => group.Name).ToList());
+			// The Other programs tab's ticks follow the entries the rows were just made from (an entry made or removed elsewhere)
+			this.PublishOpenWindows();
 		}
 
 		// The player picked the Groups or the List view: remembered for every profile and every start, with the app settings

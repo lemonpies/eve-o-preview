@@ -219,9 +219,12 @@ namespace EveOPreview.View
 			bool groups = this._characterGridGroupsLayout;
 			if (this._charactersGroupColumnsHint != null)
 			{
-				this._charactersGroupColumnsHint.Text = groups
-					? this.CharactersText("CharactersGroupsViewHintLabel", "Type a place in the Place column (0 removes; a holder leaves the group).")
-					: this.CharactersText("CharactersGroupColumnsHintLabel", "Type a place number in a group column (0 removes).");
+				// The Other programs tab has a line of its own under its list
+				this._charactersGroupColumnsHint.Text = this._otherProgramsTabShown
+					? this.OtherProgramsHintText()
+					: groups
+						? this.CharactersText("CharactersGroupsViewHintLabel", "Type a place in the Place column (0 removes; a holder leaves the group).")
+						: this.CharactersText("CharactersGroupColumnsHintLabel", "Type a place number in a group column (0 removes).");
 			}
 
 			if (this._charactersToolTip == null)
@@ -482,6 +485,11 @@ namespace EveOPreview.View
 			this.RefreshCharactersViewHints();
 			this.FitCharacterNameColumn();
 			this.UpdateCharactersSelection();
+			if (this._otherProgramsTabShown)
+			{
+				// The selection update shows the placeholder again: with the Other programs tab in front the grid's place is the list's
+				this.ApplyOtherProgramsTabState();
+			}
 		}
 
 		// --- Move up, Move down, Alt+Up, Alt+Down ---
