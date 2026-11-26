@@ -311,7 +311,25 @@ namespace EveOPreview.View
 			MainForm.AddGridRow(table, this.EnableActiveClientHighlightCheckBox, null, null, this.ActiveClientOutlineStyleCombo, null,
 				this.StyleSwatch(this.ActiveClientHighlightColorButton, "MainForm.Accessible.HighlightColor", "Highlight color"), this.HighlightThicknessRow);
 			table.SetColumnSpan(this.EnableActiveClientHighlightCheckBox, 3);
+			MainForm.TabByCells(table);
 			return table;
+		}
+
+		// Tab walks a grid's cells row by row, left to right: the Designer's controls keep the tab index the Designer gave them on the
+		// old page, which would walk them before or after the cells around them
+		private static void TabByCells(TableLayoutPanel grid)
+		{
+			List<(Control Control, TableLayoutPanelCellPosition Cell)> cells = new List<(Control, TableLayoutPanelCellPosition)>();
+			foreach (Control control in grid.Controls)
+			{
+				cells.Add((control, grid.GetCellPosition(control)));
+			}
+
+			cells.Sort((a, b) => (a.Cell.Row != b.Cell.Row) ? a.Cell.Row.CompareTo(b.Cell.Row) : a.Cell.Column.CompareTo(b.Cell.Column));
+			for (int i = 0; i < cells.Count; i++)
+			{
+				cells[i].Control.TabIndex = i;
+			}
 		}
 
 		// The two lists side by side: the status events on the left, the status effects with their bleeds on the right
@@ -354,6 +372,9 @@ namespace EveOPreview.View
 			}
 
 			MainForm.AddGridRow(lists, this.StatusEventsList, this.StatusEffectsList);
+			MainForm.TabByCells(this.StatusEventsList);
+			MainForm.TabByCells(this.StatusEffectsList);
+			MainForm.TabByCells(lists);
 			return lists;
 		}
 

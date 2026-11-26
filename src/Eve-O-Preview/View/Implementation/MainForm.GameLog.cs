@@ -336,7 +336,8 @@ namespace EveOPreview.View
 					this.AlternativeFolderTicked(this.GameLogFolderCheckBox.Checked);
 				}
 			};
-			this.GameLogFolderTextBox = new TextBox { Name = "GameLogFolderTextBox", Width = this.LogicalToDeviceUnits(220), Margin = new Padding(0, 1, 2, 0) };
+			// 170 wide: the row's box, folder, button and status stay one line at the default window in every language
+			this.GameLogFolderTextBox = new TextBox { Name = "GameLogFolderTextBox", Width = this.LogicalToDeviceUnits(170), Margin = new Padding(0, 1, 2, 0) };
 			// Taken when the box is left, not per key: every other text would make the reader start over on a half-typed path
 			this.GameLogFolderTextBox.Leave += (s, e) => this.TakeTypedGameLogFolder();
 			this.GameLogFolderBrowseButton = new Button
