@@ -14,10 +14,10 @@ namespace EveOPreview.Services.Implementation
 		NeverRemind
 	}
 
-	// Debug mode stays on until the player turns it off. It does not end by itself: at a start, once both counts below have passed since
-	// it was turned on (since the player postponed), EVE-O asks, in the moment of the update notice. The profile keeps the state
-	// (DebugModeSince, DebugModeSessions, DebugModeReminderOff) and nothing else. Every method takes the time from its caller, so a test
-	// hands a clock and counts sessions by calling CountSession
+	// Debug mode stays on until the player turns it off. It does not end by itself: at a start, once both counts below have passed
+	// since it was turned on (since the player postponed), EVE-O asks, in the moment of the update notice. The app settings keep the
+	// state (DebugModeSince, DebugModeSessions, DebugModeReminderOff; app-wide by design) and nothing else. Every method takes the
+	// time from its caller, so a test hands a clock and counts sessions by calling CountSession
 	static class DebugModeReminder
 	{
 		// EVE-O sessions: a player who turned debug mode on for one bug and then hardly starts EVE-O is not asked on their next start a

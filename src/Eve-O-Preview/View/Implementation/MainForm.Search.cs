@@ -195,8 +195,8 @@ namespace EveOPreview.View
 
 			if (setting.WindowName != null)
 			{
-				// A setting inside one of the small windows of the Characters page, or the Setup page's Preferences and look window: the
-				// page is open behind, the window opens on top of it with the control focused
+				// A setting inside one of the small windows of the Characters page, or the Setup page's Preferences and look or EVE-O files
+				// and logs window: the page is open behind, the window opens on top of it with the control focused
 				this.ShowSearchWindow(setting);
 				return;
 			}
@@ -298,6 +298,11 @@ namespace EveOPreview.View
 			else if (setting.WindowName == SettingControlEntry.PreferencesWindow)
 			{
 				this.ShowPreferencesWindow(setting.ControlName);
+			}
+			else if (setting.WindowName == SettingControlEntry.FilesAndLogsWindow)
+			{
+				// Debug mode, in the Setup page's "EVE-O files and logs" window
+				this.ShowFilesAndLogsWindow(setting.ControlName);
 			}
 			else if (setting.WindowName == SettingControlEntry.GameLogEventsWindow)
 			{

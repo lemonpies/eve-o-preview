@@ -85,7 +85,7 @@ namespace EveOPreview.Services.Diagnostics
 
 			return debugModeOn
 				? "Logs: none yet: debug mode is on, but no log has been written."
-				: "Logs: none, the logs are empty because debug mode is off. The setting is \"" + DiagnosticsAbout.DebugModeSetting + "\" on the Profiles page.";
+				: "Logs: none, the logs are empty because debug mode is off. The setting is \"" + DiagnosticsAbout.DebugModeSetting + "\" in the EVE-O files and logs window of the Setup page.";
 		}
 
 		// One line, one value: a line break in a value would make a line of its own

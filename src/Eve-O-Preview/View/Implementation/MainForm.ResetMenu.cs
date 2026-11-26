@@ -151,7 +151,7 @@ namespace EveOPreview.View
 			}
 
 			SettingControlEntry entry = this.FindSettingEntry(source);
-			if (entry == null || !entry.HasSetter)
+			if (!MainForm.CanReset(entry))
 			{
 				e.Cancel = true;
 				return;
@@ -162,10 +162,24 @@ namespace EveOPreview.View
 
 		private void ResetToDefaultMenuItem_Click(object sender, EventArgs e)
 		{
-			if (this._currentResetEntry != null && this._currentResetEntry.HasSetter)
+			if (MainForm.CanReset(this._currentResetEntry))
 			{
 				this.ResetEntryToDefault(this._currentResetEntry);
 			}
+		}
+
+		// A setting the menu resets: one with a registry setter, or debug mode, which has none (the registry's path would skip the
+		// reminder's counts) and is reset through the card's own path, the presenter's (880's review)
+		private static bool CanReset(SettingControlEntry entry)
+		{
+			return (entry != null) && (entry.HasSetter || (entry.PropertyName == "DebugMode"));
+		}
+
+		// The debug mode box of the "EVE-O files and logs" window gets the reset menu when the window is made: no registry walk attaches
+		// one, as the setting has no setter
+		internal void AttachDebugModeResetMenu(CheckBox debugModeBox)
+		{
+			this.AttachResetMenu(debugModeBox, SettingControls.Entries.FirstOrDefault(e => e.PropertyName == "DebugMode"));
 		}
 
 		internal void PrepareResetMenuItem(SettingControlEntry entry)
@@ -234,7 +248,7 @@ namespace EveOPreview.View
 
 		internal void AttachResetMenu(Control control, SettingControlEntry entry)
 		{
-			if (control == null || entry == null || !entry.HasSetter || this._attachedResetControls.Contains(control))
+			if (control == null || !MainForm.CanReset(entry) || this._attachedResetControls.Contains(control))
 			{
 				return;
 			}
@@ -426,7 +440,7 @@ namespace EveOPreview.View
 
 		public void ResetEntryToDefault(SettingControlEntry entry)
 		{
-			if (entry == null || !entry.HasSetter)
+			if (!MainForm.CanReset(entry))
 			{
 				return;
 			}
@@ -454,6 +468,10 @@ namespace EveOPreview.View
 							this.IconCombo.SelectedItem = target;
 						}
 					}
+					break;
+				case "DebugMode":
+					// As the box's own tick: the presenter saves it and clears the reminder's counts (MainFormPresenter.SaveDebugMode)
+					this.DebugModeChanged?.Invoke((bool)entry.DefaultValue);
 					break;
 				case "ShowAdvancedOptions":
 					this.ShowAdvancedOptions = (bool)entry.DefaultValue;

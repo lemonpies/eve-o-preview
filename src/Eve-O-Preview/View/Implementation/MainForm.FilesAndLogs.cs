@@ -104,6 +104,8 @@ namespace EveOPreview.View
 		{
 			FilesAndLogsForm window = new FilesAndLogsForm(this);
 			this.ThemeSettingsPopup(window);
+			// A right click on the debug mode box resets it, through the card's own path (MainForm.ResetMenu.cs)
+			this.AttachDebugModeResetMenu(this._debugModeCheckBox);
 			this._filesAndLogsWindow = window;
 			window.Disposed += (sender, e) =>
 			{

@@ -9,12 +9,13 @@ using EveOPreview.View;
 
 namespace EveOPreview.Services.Diagnostics
 {
-	// The Profiles page's Write a snapshot, beside Delete the logs in the Files and logs card, and its one line, the card's last:
-	// before a snapshot, that it holds character names and titles, so the player knows before sending it; after one, which file it
-	// wrote or why none. A class of its own because MainForm.Profiles.cs is near the file size limit; the page places the controls
+	// Write a snapshot, beside Delete the logs in the Files and logs card of the Setup page's "EVE-O files and logs" window (the card was
+	// on the Profiles page), and its one line: before a snapshot, that it holds character names and titles, so the player knows before
+	// sending it; after one, which file it wrote or why none. A class of its own; the card places the controls (MainForm.FilesAndLogs.cs),
+	// and its texts are the Setup page's
 	sealed class SnapshotControls
 	{
-		private const string Page = "ProfilesTabPage";
+		private const string Page = "GeneralTabPage";
 		private const string NoteEnglish = "A snapshot holds character names, window titles and labels. Look at it before you send it.";
 		private const string WrittenEnglish = "Snapshot written to the log folder: {0}. It holds character names, window titles and labels.";
 		private const string NotWrittenEnglish = "The snapshot could not be written: {0}";

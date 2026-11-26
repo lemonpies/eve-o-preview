@@ -92,11 +92,11 @@ namespace EveOPreview.View
 
 		private string AboutIntroText() => this.TabText(AboutPage, "IntroLabel", "Version, contributors, and documentation for EVE-O Preview.");
 
-		// "<n> logs" line of the Profiles page, with the count of the log files
+		// "<n> logs" line of the "EVE-O files and logs" window's card (its texts are the Setup page's), with the count of the log files
 		private string LogFilesSummaryText()
 		{
 			return LocalizationExtensions.Format(
-				this.TabText(ProfilesPage, "LogFilesSummary", LogFilesListEnglish), LogFilesListEnglish, DiagnosticLogFileNames.Length);
+				this.TabText(FilesAndLogsPage, "LogFilesSummary", LogFilesListEnglish), LogFilesListEnglish, DiagnosticLogFileNames.Length);
 		}
 
 		// The choices of the outline style box in the window's language. The box is filled when its page is built; later it is

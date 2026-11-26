@@ -9,13 +9,13 @@ using EveOPreview.UI.Hotkeys;
 
 namespace EveOPreview.Services.Diagnostics
 {
-	// The state snapshot: one text file of what EVE-O believes now, written when the player asks (the Profiles page's Write a
-	// snapshot), with debug mode on or off, into the logs folder, made when it is missing. Taking it changes nothing: the manager
-	// copies what it holds (ThumbnailManager.TakeSnapshot) and nothing else is read but Windows' display list
+	// The state snapshot: one text file of what EVE-O believes now, written when the player asks (Write a snapshot, in the Setup page's EVE-O files and logs
+	// window), with debug mode on or off, into the logs folder, made when it is missing. Taking it changes nothing: the manager copies what it holds
+	// (ThumbnailManager.TakeSnapshot) and nothing else is read but Windows' display list
 	static class StateSnapshotFile
 	{
-		// The running manager's snapshot: set by ThumbnailManager.Start and taken back by its Stop, so the Profiles page, which has no
-		// path to the manager, can ask it; null while no manager runs. Called on the UI thread, where the manager's state lives
+		// The running manager's snapshot: set by ThumbnailManager.Start and taken back by its Stop, so the EVE-O files and logs window, which has
+		// no path to the manager, can ask it; null while no manager runs. Called on the UI thread, where the manager's state lives
 		internal static Func<IEnumerable<SnapshotMonitor>, StateSnapshot> Source { get; set; }
 
 		internal const string NamePrefix = "EVE-O-Preview-snapshot-";

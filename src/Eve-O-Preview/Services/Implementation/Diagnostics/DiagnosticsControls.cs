@@ -12,15 +12,16 @@ using EveOPreview.View;
 
 namespace EveOPreview.Services.Diagnostics
 {
-	// The Profiles page's Collect diagnostics, under the snapshot's row in the Files and logs card: one press shows what will go into the
-	// zip (the file names and their total size, and that the logs and the profile hold character names), then asks for a folder (the
-	// desktop is offered), writes the zip there and shows it in Explorer. Its line, the card's last, says before a zip is made that nothing
-	// is sent, and after one which file was written or what failed. The tick box leaves character names out of the profile. A class of its
-	// own because MainForm.Profiles.cs is near the file size limit; the page places the controls. Nothing is sent anywhere: the zip is the
-	// only thing that leaves the program, into a folder the player picked
+	// Collect diagnostics, under the snapshot's row in the Files and logs card of the Setup page's "EVE-O files and logs" window (the card
+	// was on the Profiles page): one press shows what will go into the zip (the file names and their total size, and that the logs and the
+	// profile hold character names), then asks for a folder (the desktop is offered), writes the zip there and shows it in Explorer. Its
+	// line, the card's last, says before a zip is made that nothing is sent, and after one which file was written or what failed. The tick
+	// box leaves character names out of the profile. A class of its own; the card places the controls (MainForm.FilesAndLogs.cs), and its
+	// texts are the Setup page's. Nothing is sent anywhere: the zip is the only thing that leaves the program, into a folder the player
+	// picked
 	sealed class DiagnosticsControls
 	{
-		private const string Page = "ProfilesTabPage";
+		private const string Page = "GeneralTabPage";
 		private const string NoteEnglish = "Makes one zip of the logs, profile and settings to attach to a report. Nothing is sent.";
 		private const string TitleEnglish = "Collect diagnostics";
 		private const string HeadEnglish = "These files will go into the zip ({0} files, {1} in all):";

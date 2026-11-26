@@ -421,6 +421,9 @@ namespace EveOPreview.View
 			new KeptOpenWindow(() => this._loginScreensWindow, SettingControlEntry.LoginScreensWindow),
 			// The Preferences and look window shows the theme and takes its look from the palette
 			new KeptOpenWindow(() => this._preferencesWindow, SettingControlEntry.PreferencesWindow, () => this._preferencesWindow?.ReapplyLook(), KeptOpenWindow.LanguageLook.WithLanguageHook),
+			// The EVE-O files and logs window: its one setting, debug mode, has no registry setter, so the window attaches its reset menu
+			// itself when it is made (AttachDebugModeResetMenu) and names no reset window here
+			new KeptOpenWindow(() => this._filesAndLogsWindow, null, () => this._filesAndLogsWindow?.ReapplyLook(), KeptOpenWindow.LanguageLook.WithLanguageHook),
 			new KeptOpenWindow(() => this._gameLogEventsWindow, SettingControlEntry.GameLogEventsWindow, () => this._gameLogEventsWindow?.ReapplyLook(), KeptOpenWindow.LanguageLook.WithLanguageHook),
 			new KeptOpenWindow(() => this._previewLayoutWindow, SettingControlEntry.PreviewLayoutWindow, () => this._previewLayoutWindow?.ReapplyLook(), KeptOpenWindow.LanguageLook.WithLanguageHook),
 			// The per-character window is re-themed on a language change only after the main window's language controls are done

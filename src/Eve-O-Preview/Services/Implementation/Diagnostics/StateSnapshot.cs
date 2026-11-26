@@ -38,7 +38,7 @@ namespace EveOPreview.Services.Diagnostics
 		// The toggle-hotkeys hotkey has turned the hotkeys off
 		public bool HotkeysToggledOff { get; set; }
 
-		// The monitor layout as Windows' display list gives it, by the caller (the Profiles page): empty when not given
+		// The monitor layout as Windows' display list gives it, by the caller (the EVE-O files and logs window): empty when not given
 		public List<SnapshotMonitor> Monitors { get; } = new List<SnapshotMonitor>();
 	}
 

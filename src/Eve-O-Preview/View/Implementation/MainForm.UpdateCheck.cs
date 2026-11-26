@@ -210,7 +210,7 @@ namespace EveOPreview.View
 					AutoSize = true,
 					MaximumSize = new Size(this.LogicalToDeviceUnits(420), 0),
 					Margin = new Padding(0, 0, 0, this.LogicalToDeviceUnits(12)),
-					Text = DebugModeReminderForm.T("Hint", "The logs are for a bug report. The Profiles page shows the folder and can delete the logs.")
+					Text = DebugModeReminderForm.T("Hint", "The logs are for a bug report. The EVE-O files and logs window of the Setup page shows the folder and can delete the logs.")
 				};
 
 				FlowLayoutPanel buttons = new FlowLayoutPanel
