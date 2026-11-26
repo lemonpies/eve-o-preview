@@ -235,8 +235,8 @@ namespace EveOPreview.View
 			};
 			int nameRow = MainForm.AddGridRow(table, this.ShowThumbnailOverlaysCheckBox, this.OverlayLabelSizeSlider,
 				this.BuildPositionPicker(LayoutPart.Name, "OverlayLabelPositionPicker"), this.StyleFontButton(this.btnLabelFont),
-				this.StyleSwatch(this.OverlayLabelColorButton, "MainForm.Accessible.LabelColor", "Character name color"),
-				this.StyleSwatch(this.OverlayLabelOutlineColorButton, "MainForm.Accessible.LabelOutlineColor", "Character name edge color"),
+				this.StyleSwatch(this.OverlayLabelColorButton, "MainForm.Accessible.LabelColor", "Label color"),
+				this.StyleSwatch(this.OverlayLabelOutlineColorButton, "MainForm.Accessible.LabelOutlineColor", "Label outline color"),
 				this.StyleThickness(this.OverlayLabelOutlineSizeNumericEdit));
 			Button open = this.BuildOpenDummyPreviewButton();
 			table.Controls.Add(open, MainForm.DummyColumn, nameRow);
