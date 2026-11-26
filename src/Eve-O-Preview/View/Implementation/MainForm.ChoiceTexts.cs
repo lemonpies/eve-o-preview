@@ -84,7 +84,7 @@ namespace EveOPreview.View
 		private static readonly string[] AnimationChoiceEnglish = { "Original animation", "No animation (all windows)", "No animation (EVE clients only)" };
 
 		// The text of the intro line of each page built in code, and of the Scale label: the key is the page's and not the control's name
-		private string OverlayIntroText() => this.TabText(OverlayPage, "IntroLabel", "Preview overlays, active client highlight and markers.");
+		private string OverlayIntroText() => this.TabText(OverlayPage, "IntroLabel", "Configure what shows on previews and how it should look.");
 
 		private string PreviewsIntroText() => this.TabText(PreviewsPage, "IntroLabel", "Preview size, opacity, grid snapping and zoom on hover.");
 

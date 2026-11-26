@@ -122,6 +122,11 @@ namespace EveOPreview.View
 			this.OverlayListsTable.SendToBack();
 			this.OverlayComponentsTable.SendToBack();
 			topPanel.SendToBack();
+			// Tab walks them top to bottom, not in the order they were added
+			topPanel.TabIndex = 0;
+			this.OverlayComponentsTable.TabIndex = 1;
+			this.OverlayListsTable.TabIndex = 2;
+			folderRow.TabIndex = 3;
 
 			this.EnableActiveClientHighlightCheckBox.CheckedChanged += (s, e) => this.UpdateActiveClientHighlightEnabledState();
 			this.UpdateActiveClientHighlightEnabledState();

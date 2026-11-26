@@ -54,9 +54,9 @@ namespace EveOPreview.View
 		internal static readonly IReadOnlyList<LayoutPartInfo> Parts = new List<LayoutPartInfo>
 		{
 			new LayoutPartInfo(LayoutPart.Name, "PreviewLayoutNameRow", "Character name", PageTip + "OverlayLabelAnchorPicker.ToolTip", null, null),
-			new LayoutPartInfo(LayoutPart.Label, "PreviewLayoutLabelRow", "Character label", PageTip + "ClientLabelAnchorPicker.ToolTip", null, null),
+			new LayoutPartInfo(LayoutPart.Label, "PreviewLayoutLabelRow", "Custom label", PageTip + "ClientLabelAnchorPicker.ToolTip", null, null),
 			new LayoutPartInfo(LayoutPart.SystemName, "PreviewLayoutSystemNameRow", "System name", PageTip + "SystemNameLabelAnchorPicker.ToolTip", null, null),
-			new LayoutPartInfo(LayoutPart.IconRow, "PreviewLayoutIconRow", "Status markers", PageTip + "GameLogIconAnchorPicker.ToolTip", "PreviewLayoutIconNote", "Corners only: a side cell counts as its corner."),
+			new LayoutPartInfo(LayoutPart.IconRow, "PreviewLayoutIconRow", "Status events", PageTip + "GameLogIconAnchorPicker.ToolTip", "PreviewLayoutIconNote", "Corners only: a side cell counts as its corner."),
 			new LayoutPartInfo(LayoutPart.CycleGroup, "PreviewLayoutCycleGroupRow", "Cycle group indicator", PageTip + "CycleGroupIndicatorAnchorPicker.ToolTip", null, null),
 			new LayoutPartInfo(LayoutPart.Zoom, "PreviewLayoutZoomRow", "Zoom anchor", "MainForm.ContentTabControl.ThumbnailTabPage.ZoomAnchorPicker.ToolTip", "PreviewLayoutZoomNote", "Where a zoomed preview grows from. It is not drawn on the preview.")
 		};
