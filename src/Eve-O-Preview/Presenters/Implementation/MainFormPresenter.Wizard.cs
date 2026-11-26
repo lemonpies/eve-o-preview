@@ -253,7 +253,7 @@ namespace EveOPreview.Presenters
 				HideActiveClientPreview = this._configuration.HideActiveClientThumbnail,
 				HighlightActiveClient = this._configuration.EnableActiveClientHighlight,
 				OutsideCheck = this._configuration.ContextualDisable,
-				KeepCharacterAfterLogOff = this._configuration.KeepCharacterAfterLogOff,
+				KeepCharacterAfterLogOff = this.KeepCharacterShown(),
 				TellLoginScreensApart = app.TellLoginScreensApart,
 				Storage = this._configurationStorage.StorageSource,
 				FoundPath = this._wizardFound?.Path,
@@ -341,9 +341,11 @@ namespace EveOPreview.Presenters
 		}
 
 		// The first screen's "Disable all game log related features": the player's refusal, saved app-wide. A tick also leaves the four
-		// features' boxes unticked wherever they are shown: the name lookup and Tell login screens apart (app-wide), and the active
-		// profile's Keep the character after log-off, status effect and event markers and Dotlan button. An untick only saves the setting:
-		// each feature is the player's to tick again. Whether a feature runs while it is refused is not decided here
+		// features' boxes unticked wherever they are shown: the name lookup and Tell login screens apart (app-wide), and the active profile's
+		// status effect and event markers and Dotlan button; the Keep the character box is shown unticked and the profile keeps the player's
+		// value (the refusal unticking it is not the player doing it, so it empties no restart record, KeepCharacterShown). An untick only
+		// saves the setting: the other features are the player's to tick again, and Keep the character shows the player's own value again.
+		// Whether a feature runs while it is refused is not decided here
 		private void WizardChooseGameLogFeaturesDisabled(bool disabled)
 		{
 			AppSettings app = this._configurationStorage.AppSettings;
@@ -351,6 +353,13 @@ namespace EveOPreview.Presenters
 			{
 				app.DisableGameLogFeatures = disabled;
 				this.SaveAppSettingsOrWarn();
+				if (!disabled)
+				{
+					using (this.PushingToView())
+					{
+						this.View.KeepCharacterAfterLogOff = this.KeepCharacterShown();
+					}
+				}
 			}
 
 			if (!disabled)
@@ -582,9 +591,9 @@ namespace EveOPreview.Presenters
 
 			// The Login screens page is on every way and comes before Done on each, so the line needs no way guard
 			lines.Add(MainFormPresenter.WizardText("SummaryLogin", "Login screens: keep character {0}, tell apart {1}",
-				this.WizardOnOff(this._configuration.KeepCharacterAfterLogOff),
+				this.WizardOnOff(this.KeepCharacterShown()),
 				// Tell apart needs keep character (its box is greyed without), so it is only on when both are
-				this.WizardOnOff(this._configuration.KeepCharacterAfterLogOff && this._configurationStorage.AppSettings.TellLoginScreensApart)));
+				this.WizardOnOff(this.KeepCharacterShown() && this._configurationStorage.AppSettings.TellLoginScreensApart)));
 
 			Size size = this._configuration.ThumbnailSize;
 			int percent = ThumbnailLimits.OpacityPercentOf(this._configuration.ThumbnailOpacity);

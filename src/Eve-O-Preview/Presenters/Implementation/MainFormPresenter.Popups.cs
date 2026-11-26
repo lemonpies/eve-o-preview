@@ -23,9 +23,19 @@ namespace EveOPreview.Presenters
 			this.View.HideLoginClientThumbnail = this._configuration.HideLoginClientThumbnail;
 			this.View.LoginThumbnailLocation = this._configuration.LoginThumbnailLocation;
 			this.View.ExcludeLoginScreensTogether = this._configuration.ExcludeLoginScreensTogether;
-			this.View.KeepCharacterAfterLogOff = this._configuration.KeepCharacterAfterLogOff;
+			this.View.KeepCharacterAfterLogOff = this.KeepCharacterShown();
 			this.View.TellLoginScreensApart = this._configurationStorage.AppSettings.TellLoginScreensApart;
 			this.View.LookUpCharacterNames = this._configurationStorage.AppSettings.LookUpCharacterNames;
+		}
+
+		// what the Keep the character box shows. While the player has refused the game log features (the wizard's first page,
+		// AppSettings.DisableGameLogFeatures) the box shows unticked and the profile keeps the player's own value, as the thumbnail manager
+		// already treats it (ThumbnailManager.SyncKeepCharacters): the refusal's untick is shown, not written, so it is not the player
+		// unticking the box by hand, and lifting the refusal gives back what the player had. A save writes the profile only where the view
+		// differs from this
+		private bool KeepCharacterShown()
+		{
+			return this._configuration.KeepCharacterAfterLogOff && !this._configurationStorage.AppSettings.DisableGameLogFeatures;
 		}
 
 		// The picker's text: empty for "All cores", else the 0 and 1 of the cores (with any cores beyond the shown ones kept)

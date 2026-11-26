@@ -135,17 +135,33 @@ namespace EveOPreview.Presenters
 				return true;
 			}
 
-			bool switchedOn = (this.View.KeepCharacterAfterLogOff && !this._configuration.KeepCharacterAfterLogOff)
+			// the Keep box is compared with what it showed (KeepCharacterShown), which is unticked while the features are refused
+			bool switchedOn = (this.View.KeepCharacterAfterLogOff && !this.KeepCharacterShown())
 				|| (this.View.TellLoginScreensApart && !app.TellLoginScreensApart)
 				|| (this.View.LookUpCharacterNames && !app.LookUpCharacterNames);
-			if (!switchedOn || this.ConfirmGameLogFeaturesBack(GameLogFeatureDoor.LoginScreens))
+			if (!switchedOn)
 			{
+				return true;
+			}
+
+			if (this.ConfirmGameLogFeaturesBack(GameLogFeatureDoor.LoginScreens))
+			{
+				// Yes lifted the refusal: a Keep box that showed unticked because of it shows the player's own value again, so the save
+				// below doesn't read it as the player unticking it
+				if (!this.View.KeepCharacterAfterLogOff)
+				{
+					using (this.PushingToView())
+					{
+						this.View.KeepCharacterAfterLogOff = this._configuration.KeepCharacterAfterLogOff;
+					}
+				}
+
 				return true;
 			}
 
 			using (this.PushingToView())
 			{
-				this.View.KeepCharacterAfterLogOff = this._configuration.KeepCharacterAfterLogOff;
+				this.View.KeepCharacterAfterLogOff = this.KeepCharacterShown();
 				this.View.TellLoginScreensApart = app.TellLoginScreensApart;
 				this.View.LookUpCharacterNames = app.LookUpCharacterNames;
 			}
@@ -306,8 +322,13 @@ namespace EveOPreview.Presenters
 				await this._mediator.Publish(new ThumbnailCycleGroupIndicatorUpdated());
 			}
 
-			// The thumbnail manager takes it up at its next refresh (see ThumbnailManager.SyncKeepCharacters)
-			this._configuration.KeepCharacterAfterLogOff = this.View.KeepCharacterAfterLogOff;
+			// The thumbnail manager takes it up at its next refresh (see ThumbnailManager.SyncKeepCharacters). Written only where the box
+			// differs from what it showed: while the game log features are refused it shows unticked, and that is not the player
+			// unticking it, so the profile keeps their value
+			if (this.View.KeepCharacterAfterLogOff != this.KeepCharacterShown())
+			{
+				this._configuration.KeepCharacterAfterLogOff = this.View.KeepCharacterAfterLogOff;
+			}
 
 			// App-wide, so not in the profile but in the app settings file; written only when the player changed it
 			// (the thumbnail manager takes it up at its next refresh, see ThumbnailManager.SyncLaunchRoute)
