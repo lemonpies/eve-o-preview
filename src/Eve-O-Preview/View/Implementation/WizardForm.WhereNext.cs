@@ -50,8 +50,8 @@ namespace EveOPreview.View
 				"WhereNextPreviews", "Preview size, opacity, grid snapping, zoom on hover and the mouse actions.",
 				"WhereNextPreviewsAdvanced", "Preview size, opacity, grid and edge snapping, zoom on hover and the mouse actions."),
 			new WhereNextPage("OverlayTabPage", "Overlay",
-				"WhereNextOverlay", "What shows on a preview: the character's name and label, and the highlight of the client in front.",
-				"WhereNextOverlayAdvanced", "What shows on a preview: name and label, the highlight of the client in front, the system label, alerts and markers."),
+				"WhereNextOverlay", "What shows on a preview: the character's name and custom label, and the highlight of the client in front.",
+				"WhereNextOverlayAdvanced", "What shows on a preview: name and custom label, the highlight of the client in front, the system name, alerts, status events and status effects."),
 			new WhereNextPage("ProfileGeneralTabPage", "General",
 				"WhereNextGeneral", "How switching between clients works, how EVE windows are handled, performance and global hotkeys.",
 				"WhereNextGeneralAdvanced", "How switching between clients works, how EVE windows are handled, performance, global hotkeys, compatibility and timing.")

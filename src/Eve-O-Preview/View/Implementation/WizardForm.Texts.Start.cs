@@ -24,7 +24,7 @@ namespace EveOPreview.View
 			this.PrivacyNoticeLabel.Text = WizardForm.WizardText("PrivacyNotice",
 				"Eve-O-Preview will never gather any of your data, has zero telemetry and it will never ask you to login anywhere, not now and not in the future. Any game log related scans are strictly used for the features the users choses to enable and use.");
 			this.DisableGameLogFeaturesCheckBox.Text = WizardForm.WizardText("DisableGameLogFeaturesCheckBox",
-				"Disable all game log related features (Import Characters, Status Effect and Event Markers, Open Dotlan for current system and Login Screen Support)");
+				"Disable all game log related features (Import Characters, Status Events and Status Effects, Open Dotlan for current system and Login Screen Support)");
 
 			this._waysHeadingLabel.Text = WizardForm.WizardText("WaysHeading", "Importing configs or characters");
 			this._chooseWayLabel.Text = WizardForm.WizardText("ChooseWay", "How would you like to get started?");

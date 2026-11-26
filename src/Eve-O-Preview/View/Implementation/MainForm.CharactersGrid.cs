@@ -206,9 +206,9 @@ namespace EveOPreview.View
 			columns[MainForm.CharacterShowNameColumn].HeaderText = this.CharactersText(MainForm.CharacterShowNameColumn, "Show name");
 			columns[MainForm.CharacterShowNameColumn].ToolTipText = this.CharactersText(MainForm.CharacterShowNameColumn + ".ToolTip",
 				"Shows the character's name on its preview; off hides the name (the global Show overlay switch hides all names). Default: On");
-			columns[MainForm.CharacterLabelColumn].HeaderText = this.CharactersText(MainForm.CharacterLabelColumn, "Label");
+			columns[MainForm.CharacterLabelColumn].HeaderText = this.CharactersText(MainForm.CharacterLabelColumn, "Custom label");
 			columns[MainForm.CharacterLabelColumn].ToolTipText = this.CharactersText(MainForm.CharacterLabelColumn + ".ToolTip",
-				"A role or any text for this character (\"Scout\", \"Hauler\"), drawn on its preview at the Label position of the Overlay page whenever it is set. Default: none");
+				"A role or any text for this character (\"Scout\", \"Hauler\"), drawn on its preview where the Overlay page's Custom label row puts it, while that row is on. Default: none");
 			columns[MainForm.CharacterHotkeyColumn].HeaderText = this.CharactersText(MainForm.CharacterHotkeyColumn, "Hotkey");
 			columns[MainForm.CharacterHotkeyColumn].ToolTipText = this.CharactersText(MainForm.CharacterHotkeyColumn + ".ToolTip",
 				"The key, mouse button or wheel that switches to this client: click the cell, then press it; Backspace clears it. Default: none");
