@@ -92,8 +92,8 @@ namespace EveOPreview.View
 			// A text, a font or a scale that changes the cards' lines changes their height: measured again then (UpdateIntelLayout)
 			foreach (Control control in new Control[]
 			{
-				this.IntelButtonCheckBox, this.IntelButtonHintLabel, this.IntelButtonResetButton,
-				this.DotlanButtonCheckBox, this.DotlanPageLabel, this.DotlanButtonHintLabel, this.DotlanButtonResetButton
+				this.IntelButtonCheckBox, this.IntelButtonHideCheckBox, this.IntelClipboardHotkeyLabel, this.IntelButtonHintLabel, this.IntelButtonResetButton,
+				this.DotlanButtonCheckBox, this.DotlanButtonHideCheckBox, this.DotlanPageLabel, this.DotlanButtonHintLabel, this.DotlanButtonResetButton
 			})
 			{
 				control.TextChanged += (s, e) => this.UpdateIntelLayout();
@@ -125,7 +125,8 @@ namespace EveOPreview.View
 		// left the reset button past the card's bottom where its line wraps longer (de-DE at 100%, nl-NL at 150%; WindowWalkerTests)
 		private void UpdateIntelLayout()
 		{
-			if (this._updatingIntelLayout || (this._intelCardsPanel == null) || (this.IntelGroupBox == null) || (this.DotlanGroupBox == null) || (this._dotlanPageRow == null))
+			if (this._updatingIntelLayout || (this._intelCardsPanel == null) || (this.IntelGroupBox == null) || (this.DotlanGroupBox == null) || (this._dotlanPageRow == null)
+				|| (this._intelKeyRow == null))
 			{
 				return;
 			}
@@ -137,8 +138,11 @@ namespace EveOPreview.View
 				int groupW = Math.Min(available, this.CardTextMaxWidth + this.LogicalToDeviceUnits(16));
 
 				this.UpdateMultilineCheckBox(this.IntelButtonCheckBox, this.IntelCardLineWidth(this.IntelGroupBox, groupW, this.IntelButtonCheckBox));
+				this.UpdateMultilineCheckBox(this.IntelButtonHideCheckBox, this.IntelCardLineWidth(this.IntelGroupBox, groupW, this.IntelButtonHideCheckBox));
+				this.FitIntelKeyRow(this.IntelCardLineWidth(this.IntelGroupBox, groupW, this._intelKeyRow));
 				this.UpdateHintLabel(this.IntelButtonHintLabel, this.IntelCardLineWidth(this.IntelGroupBox, groupW, this.IntelButtonHintLabel));
 				this.UpdateMultilineCheckBox(this.DotlanButtonCheckBox, this.IntelCardLineWidth(this.DotlanGroupBox, groupW, this.DotlanButtonCheckBox));
+				this.UpdateMultilineCheckBox(this.DotlanButtonHideCheckBox, this.IntelCardLineWidth(this.DotlanGroupBox, groupW, this.DotlanButtonHideCheckBox));
 				this.FitDotlanPageRow(this.IntelCardLineWidth(this.DotlanGroupBox, groupW, this._dotlanPageRow));
 				this.UpdateHintLabel(this.DotlanButtonHintLabel, this.IntelCardLineWidth(this.DotlanGroupBox, groupW, this.DotlanButtonHintLabel));
 				this.FitIntelCard(this.IntelGroupBox, groupW);

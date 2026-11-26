@@ -90,7 +90,7 @@ namespace EveOPreview.Configuration.Implementation
 			}
 		}
 
-		// The 18 per-client settings in the exact move order. Both HasClientSettings and MoveClientSettings
+		// The 19 per-client settings in the exact move order. Both HasClientSettings and MoveClientSettings
 		// iterate this table so a setting added here cannot be present in one and missed in the other.
 		// Keys and Remove serve the Characters page (GetAllClientSettings).
 		internal IEnumerable<ClientSettingEntry> GetClientSettings()
@@ -155,6 +155,14 @@ namespace EveOPreview.Configuration.Implementation
 				(from, to) => ClientKeyMove.Move(this.PerClientPreventPreviewColor, from, to),
 				() => ThumbnailConfiguration.KeysOf(this.PerClientPreventPreviewColor),
 				(client, apply) => ClientKeyRemove.Remove(this.PerClientPreventPreviewColor, client, apply));
+
+			// 7b. PerClientPreventPreviewImage: dictionary mapping client to its overwrite image file (empty: the colour, no image).
+			yield return new ClientSettingEntry(
+				nameof(this.PerClientPreventPreviewImage),
+				client => this.PerClientPreventPreviewImage?.ContainsKey(client) ?? false,
+				(from, to) => ClientKeyMove.Move(this.PerClientPreventPreviewImage, from, to),
+				() => ThumbnailConfiguration.KeysOf(this.PerClientPreventPreviewImage),
+				(client, apply) => ClientKeyRemove.Remove(this.PerClientPreventPreviewImage, client, apply));
 
 			// 8. PerClientCoreAffinity: dictionary mapping client to affinity mask int.
 			yield return new ClientSettingEntry(
@@ -234,32 +242,32 @@ namespace EveOPreview.Configuration.Implementation
 					.Distinct(StringComparer.Ordinal).ToList(),
 				(client, apply) => (this.CycleGroups ?? new List<CycleGroupConfiguration>()).Sum(group => ClientKeyRemove.RemoveMember(group?.ClientsOrder, client, apply)));
 
-				// 16. PerClientRefusedMarkers: dictionary mapping client to the markers it does not show.
-				yield return new ClientSettingEntry(
-					nameof(this.PerClientRefusedMarkers),
-					client => this.PerClientRefusedMarkers?.ContainsKey(client) ?? false,
-					(from, to) => ClientKeyMove.Move(this.PerClientRefusedMarkers, from, to),
-					() => ThumbnailConfiguration.KeysOf(this.PerClientRefusedMarkers),
-					(client, apply) => ClientKeyRemove.Remove(this.PerClientRefusedMarkers, client, apply));
+			// 15. PerClientRefusedMarkers: dictionary mapping client to the markers it does not show.
+			yield return new ClientSettingEntry(
+				nameof(this.PerClientRefusedMarkers),
+				client => this.PerClientRefusedMarkers?.ContainsKey(client) ?? false,
+				(from, to) => ClientKeyMove.Move(this.PerClientRefusedMarkers, from, to),
+				() => ThumbnailConfiguration.KeysOf(this.PerClientRefusedMarkers),
+				(client, apply) => ClientKeyRemove.Remove(this.PerClientRefusedMarkers, client, apply));
 
-				// 17. PerClientHideSystemName: dictionary mapping client to "the preview does not show the system name".
-				yield return new ClientSettingEntry(
-					nameof(this.PerClientHideSystemName),
-					client => this.PerClientHideSystemName?.ContainsKey(client) ?? false,
-					(from, to) => ClientKeyMove.Move(this.PerClientHideSystemName, from, to),
-					() => ThumbnailConfiguration.KeysOf(this.PerClientHideSystemName),
-					(client, apply) => ClientKeyRemove.Remove(this.PerClientHideSystemName, client, apply));
+			// 16. PerClientHideSystemName: dictionary mapping client to "the preview does not show the system name".
+			yield return new ClientSettingEntry(
+				nameof(this.PerClientHideSystemName),
+				client => this.PerClientHideSystemName?.ContainsKey(client) ?? false,
+				(from, to) => ClientKeyMove.Move(this.PerClientHideSystemName, from, to),
+				() => ThumbnailConfiguration.KeysOf(this.PerClientHideSystemName),
+				(client, apply) => ClientKeyRemove.Remove(this.PerClientHideSystemName, client, apply));
 
-				// 18. PerClientNoLoginSupport: dictionary mapping client to "left out of login screen support".
-				yield return new ClientSettingEntry(
-					nameof(this.PerClientNoLoginSupport),
-					client => this.PerClientNoLoginSupport?.ContainsKey(client) ?? false,
-					(from, to) => ClientKeyMove.Move(this.PerClientNoLoginSupport, from, to),
-					() => ThumbnailConfiguration.KeysOf(this.PerClientNoLoginSupport),
-					(client, apply) => ClientKeyRemove.Remove(this.PerClientNoLoginSupport, client, apply));
+			// 17. PerClientNoLoginSupport: dictionary mapping client to "left out of login screen support".
+			yield return new ClientSettingEntry(
+				nameof(this.PerClientNoLoginSupport),
+				client => this.PerClientNoLoginSupport?.ContainsKey(client) ?? false,
+				(from, to) => ClientKeyMove.Move(this.PerClientNoLoginSupport, from, to),
+				() => ThumbnailConfiguration.KeysOf(this.PerClientNoLoginSupport),
+				(client, apply) => ClientKeyRemove.Remove(this.PerClientNoLoginSupport, client, apply));
 		}
 
-		// Every per-client setting (20): the 18 above, then the two a move doesn't take along (no Move), since a move of them
+		// Every per-client setting (21): the 19 above, then the two a move doesn't take along (no Move), since a move of them
 		// would change what "New entry from window..." does: the cycle exclusions, and the login-screen preset, whose entries are
 		// character names without "EVE - " (Keys gives their titles; Has and Remove take a title and compare its name in any
 		// case, as MainFormPresenter.ListedFor does). The Characters page's one table (settings GUI plan 4.1): who is known,
@@ -271,7 +279,7 @@ namespace EveOPreview.Configuration.Implementation
 				yield return setting;
 			}
 
-			// 19. CycleGroupExclusions: dictionary mapping client to "left out of the cycle keys".
+			// 18. CycleGroupExclusions: dictionary mapping client to "left out of the cycle keys".
 			yield return new ClientSettingEntry(
 				nameof(this.CycleGroupExclusions),
 				client => this.CycleGroupExclusions.ContainsKey(client),
@@ -279,7 +287,7 @@ namespace EveOPreview.Configuration.Implementation
 				() => ThumbnailConfiguration.KeysOf(this.CycleGroupExclusions),
 				(client, apply) => ClientKeyRemove.Remove(this.CycleGroupExclusions, client, apply));
 
-			// 20. LoginScreenCharacters: list of character names, compared trimmed and in any case.
+			// 19. LoginScreenCharacters: list of character names, compared trimmed and in any case.
 			yield return new ClientSettingEntry(
 				nameof(this.LoginScreenCharacters),
 				client => ClientKeyRemove.RemoveName(this.LoginScreenCharacters, KnownCharacters.NameOfTitle(client), false) > 0,
@@ -311,8 +319,8 @@ namespace EveOPreview.Configuration.Implementation
 			return this.GetClientSettings().Any(setting => setting.Has(client));
 		}
 
-		// Anything saved under this title in any of the 20 per-client settings (the Characters page's "has settings").
-		// HasClientSettings asks the 18 a move takes along, for "New entry from window..."
+		// Anything saved under this title in any of the 21 per-client settings (the Characters page's "has settings").
+		// HasClientSettings asks the 19 a move takes along, for "New entry from window..."
 		public bool HasAnyClientSetting(string client)
 		{
 			if (string.IsNullOrEmpty(client))
@@ -323,14 +331,14 @@ namespace EveOPreview.Configuration.Implementation
 			return this.GetAllClientSettings().Any(setting => setting.Has(client));
 		}
 
-		// Every title the 20 per-client settings hold, each once, in the table's order (KnownCharacters adds the open clients
+		// Every title the 21 per-client settings hold, each once, in the table's order (KnownCharacters adds the open clients
 		// and the launcher's names)
 		public IReadOnlyList<string> GetClientSettingTitles()
 		{
 			return this.GetAllClientSettings().SelectMany(setting => setting.Keys()).Distinct(StringComparer.Ordinal).ToList();
 		}
 
-		// Forget (settings GUI plan 4.1): the title leaves all 20 per-client settings of this profile. Refused for an open
+		// Forget (settings GUI plan 4.1): the title leaves all 21 per-client settings of this profile. Refused for an open
 		// client (isOpen, the caller's), whose settings would be written again as it is used. The launcher identity store is
 		// not touched: a name it knows comes back as a row without settings while the launcher-log route is on. The caller
 		// saves the profile and refreshes the hotkeys, as after any cycle group edit
@@ -355,7 +363,7 @@ namespace EveOPreview.Configuration.Implementation
 			return this.RemoveClient(client, false);
 		}
 
-		// The example characters older profiles were seeded with (KnownCharacters.IsExample) leave all 20 settings, as ForgetClient
+		// The example characters older profiles were seeded with (KnownCharacters.IsExample) leave all 21 settings, as ForgetClient
 		// takes one title out. Run when a profile is loaded (ConfigurationStorage.ApplyRawData): nothing records examples any more.
 		// Returns how many titles it took out; the caller saves
 		public int RemoveExampleCharacters()

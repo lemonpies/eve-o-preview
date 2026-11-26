@@ -476,7 +476,7 @@ namespace EveOPreview.Configuration
 		{
 			return controlName switch
 			{
-				"CharacterPreviewModePanel" or "CharacterPlainColorCheckBox" or
+				"CharacterPreviewModePanel" or "CharacterPlainColorCheckBox" or "CharacterPreventPreviewImageCheckBox" or
 				"CharacterHighlightColorCheckBox" or "CharacterSizeCheckBox" or
 				"CharacterZoomAnchorCheckBox" or "CharacterCoreMaskCheckBox" or
 				"CharacterGameLogOptOutCheckBox" => true,
@@ -668,6 +668,7 @@ namespace EveOPreview.Configuration
 			// check box that switches the override on (the preview mode's is the panel with its three option buttons)
 			Register("PerClientPreventPreviews", "CharacterPreviewModePanel", "CharactersTabPage", SettingLevel.Normal, null, c => c.PerClientPreventPreviews);
 			Register("PerClientPreventPreviewColor", "CharacterPlainColorCheckBox", "CharactersTabPage", SettingLevel.Normal, null, c => c.PerClientPreventPreviewColor);
+			Register("PerClientPreventPreviewImage", "CharacterPreventPreviewImageCheckBox", "CharactersTabPage", SettingLevel.Normal, null, c => c.PerClientPreventPreviewImage);
 			Register("PerClientActiveClientHighlightColor", "CharacterHighlightColorCheckBox", "CharactersTabPage", SettingLevel.Normal, null, c => c.PerClientActiveClientHighlightColor);
 			Register("PerClientThumbnailSize", "CharacterSizeCheckBox", "CharactersTabPage", SettingLevel.Normal, null, c => c.PerClientThumbnailSize);
 			Register("PerClientZoomAnchor", "CharacterZoomAnchorCheckBox", "CharactersTabPage", SettingLevel.Normal, null, c => c.PerClientZoomAnchor);
@@ -732,6 +733,10 @@ namespace EveOPreview.Configuration
 			// Advanced (1 key): the card Edge snapping. The size limits and the hide delay that were in it have no control any more
 			// (ThumbnailMinimumSize, ThumbnailMaximumSize and HideThumbnailsDelay are JSON-only keys)
 			Register("EnableThumbnailSnap", "EnableThumbnailSnapCheckBox", "ThumbnailTabPage", SettingLevel.Advanced, defaults.EnableThumbnailSnap, c => c.EnableThumbnailSnap, (c, v) => c.EnableThumbnailSnap = (bool)v);
+
+			// The overwrite's image, on the Display card under the colour. Last here, so its key keeps the page's last Order (418) in the
+			// file. No default (none) and no setter: the button opens a file dialog, and the row's Remove takes the image away
+			Register("PreventPreviewImage", "PreventPreviewImageButton", "ThumbnailTabPage", SettingLevel.Normal, null, c => c.PreventPreviewImage, labelControlName: "PreventPreviewImageLabel", contextControlName: "PreventPreviewsCheckBox");
 		}
 
 		private static void RegisterOverlayPageControls()
@@ -763,9 +768,14 @@ namespace EveOPreview.Configuration
 
 			// The Intel page's card "Intel button": its on/off box. Its window's place is JSON-only; the card's button resets it
 			Register("IntelButtonEnabled", "IntelButtonCheckBox", "IntelTabPage", SettingLevel.Normal, defaults.IntelButtonEnabled, c => c.IntelButtonEnabled, (c, v) => c.IntelButtonEnabled = (bool)v);
+			// Its hide box and its paste hotkey, under its box in the card's order
+			Register("IntelButtonHidden", "IntelButtonHideCheckBox", "IntelTabPage", SettingLevel.Normal, defaults.IntelButtonHidden, c => c.IntelButtonHidden, (c, v) => c.IntelButtonHidden = (bool)v, contextControlName: "IntelGroupBox");
+			Register("IntelClipboardHotkey", "IntelClipboardHotkeyControl", "IntelTabPage", SettingLevel.Normal, defaults.IntelClipboardHotkey, c => c.IntelClipboardHotkey, (c, v) => c.IntelClipboardHotkey = (string)v, labelControlName: "IntelClipboardHotkeyLabel", contextControlName: "IntelGroupBox");
 
 			// The Intel page's card "Dotlan button": its on/off box and its page. Its window's place is JSON-only, as the intel button's
 			Register("DotlanButtonEnabled", "DotlanButtonCheckBox", "IntelTabPage", SettingLevel.Normal, defaults.DotlanButtonEnabled, c => c.DotlanButtonEnabled, (c, v) => c.DotlanButtonEnabled = (bool)v);
+			// Its hide box, under its box
+			Register("DotlanButtonHidden", "DotlanButtonHideCheckBox", "IntelTabPage", SettingLevel.Normal, defaults.DotlanButtonHidden, c => c.DotlanButtonHidden, (c, v) => c.DotlanButtonHidden = (bool)v, contextControlName: "DotlanGroupBox");
 			Register("DotlanButtonPage", "DotlanPageCombo", "IntelTabPage", SettingLevel.Normal, defaults.DotlanButtonPage, c => c.DotlanButtonPage, (c, v) => c.DotlanButtonPage = (DotlanPage)v, labelControlName: "DotlanPageLabel", contextControlName: "DotlanGroupBox");
 			// Its two actions and their hotkeys, in the card's order under the page
 			Register("DotlanMainAction", "DotlanMainActionCombo", "IntelTabPage", SettingLevel.Normal, defaults.DotlanMainAction, c => c.DotlanMainAction, (c, v) => c.DotlanMainAction = (DotlanAction)v, labelControlName: "DotlanMainActionLabel", contextControlName: "DotlanGroupBox");

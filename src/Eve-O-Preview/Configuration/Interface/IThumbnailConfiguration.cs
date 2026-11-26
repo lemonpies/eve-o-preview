@@ -15,6 +15,8 @@ namespace EveOPreview.Configuration
 
 		Dictionary<string, Color> PerClientActiveClientHighlightColor { get; set; }
 		Dictionary<string, Color> PerClientPreventPreviewColor { get; set; }
+		// A character's own overwrite image file; the empty text is the colour with no image
+		Dictionary<string, string> PerClientPreventPreviewImage { get; set; }
 		Dictionary<string, string> PerClientCoreAffinity { get; set; }
 		Dictionary<string, bool> PerClientHideName { get; set; }
 		Dictionary<string, string> PerClientLabels { get; set; }
@@ -95,6 +97,8 @@ namespace EveOPreview.Configuration
 		bool EnableActiveClientHighlight { get; set; }
 		Color ActiveClientHighlightColor { get; set; }
 		Color PreventPreviewColor { get; set; }
+		// The overwrite's image file, or empty: shown in place of PreventPreviewColor's fill
+		string PreventPreviewImage { get; set; }
 		int ActiveClientHighlightThickness { get; set; }
 		OutlineStyle ActiveClientHighlightDashStyle { get; set; }
 		Color OverlayLabelColor { get; set; }
@@ -131,13 +135,42 @@ namespace EveOPreview.Configuration
 		bool GameLogNosferatuOnYou { get; set; }
 		bool GameLogStatusBleed { get; set; }
 		bool GameLogDecloakEffect { get; set; }
+		// Each status effect's own bleed: the reach (the Intensity X), the strength (Intensity Y) and the colour; null is the default
+		// look, GameLogLayout's constants
+		double? GameLogUnderFireBleedReach { get; set; }
+		double? GameLogUnderFireBleedStrength { get; set; }
+		Color? GameLogUnderFireBleedColor { get; set; }
+		double? GameLogWarpScrambleBleedReach { get; set; }
+		double? GameLogWarpScrambleBleedStrength { get; set; }
+		Color? GameLogWarpScrambleBleedColor { get; set; }
+		double? GameLogWarpDisruptionBleedReach { get; set; }
+		double? GameLogWarpDisruptionBleedStrength { get; set; }
+		Color? GameLogWarpDisruptionBleedColor { get; set; }
+		double? GameLogDidntWarpBleedReach { get; set; }
+		double? GameLogDidntWarpBleedStrength { get; set; }
+		Color? GameLogDidntWarpBleedColor { get; set; }
+		double? GameLogNeutralizerOnYouBleedReach { get; set; }
+		double? GameLogNeutralizerOnYouBleedStrength { get; set; }
+		Color? GameLogNeutralizerOnYouBleedColor { get; set; }
+		double? GameLogNosferatuOnYouBleedReach { get; set; }
+		double? GameLogNosferatuOnYouBleedStrength { get; set; }
+		Color? GameLogNosferatuOnYouBleedColor { get; set; }
+		double? GameLogDecloakEffectBleedReach { get; set; }
+		double? GameLogDecloakEffectBleedStrength { get; set; }
+		Color? GameLogDecloakEffectBleedColor { get; set; }
 
 		// The intel button: shown or not, and where the player dragged its window
 		bool IntelButtonEnabled { get; set; }
 		Point IntelButtonLocation { get; set; }
+		// the button not drawn while the feature stays on (its hotkey still works), and the hotkey that does what a click does, written as
+		// every key is (KeyToString), empty for none
+		bool IntelButtonHidden { get; set; }
+		string IntelClipboardHotkey { get; set; }
 
 		// The Dotlan button: shown or not, the page it opens, and where the player dragged its window
 		bool DotlanButtonEnabled { get; set; }
+		// the button not drawn while the feature stays on (its two hotkeys still work)
+		bool DotlanButtonHidden { get; set; }
 		DotlanPage DotlanButtonPage { get; set; }
 		Point DotlanButtonLocation { get; set; }
 		// Its two actions: the one a click runs (main) and the one only its hotkey runs (side), each the other's opposite, and each

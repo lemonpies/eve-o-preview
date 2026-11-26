@@ -34,6 +34,7 @@ namespace EveOPreview.Presenters
 			this.View.CharacterOverrideSwitchedOn = this.UserEdit<string, CharacterOverride>(this.SwitchCharacterOverrideOn);
 			this.View.CharacterPreviewModeChanged = this.UserEdit<string, CharacterPreviewMode>(this.SaveCharacterPreviewMode);
 			this.View.CharacterPlainColorChanged = this.UserEdit<string, Color?>(this.SaveCharacterPlainColor);
+			this.View.CharacterPreventPreviewImageChanged = this.UserEdit<string, string>(this.SaveCharacterPreventPreviewImage);
 			this.View.CharacterHighlightColorChanged = this.UserEdit<string, Color?>(this.SaveCharacterHighlightColor);
 			this.View.CharacterPreviewSizeChanged = this.UserEdit<string, Size?>(this.SaveCharacterPreviewSize);
 			this.View.CharacterZoomAnchorChanged = this.UserEdit<string, ViewZoomAnchor?>(this.SaveCharacterZoomAnchor);
@@ -60,6 +61,8 @@ namespace EveOPreview.Presenters
 				PreviewMode = mode,
 				PlainColor = MainFormPresenter.EntryOf(profile.PerClientPreventPreviewColor, title),
 				GlobalPlainColor = profile.PreventPreviewColor,
+				PreventPreviewImage = ((profile.PerClientPreventPreviewImage != null) && profile.PerClientPreventPreviewImage.TryGetValue(title, out string image)) ? (image ?? string.Empty) : null,
+				GlobalPreventPreviewImage = profile.PreventPreviewImage ?? string.Empty,
 				HighlightColor = MainFormPresenter.EntryOf(profile.PerClientActiveClientHighlightColor, title),
 				GlobalHighlightColor = profile.ActiveClientHighlightColor,
 				PreviewSize = MainFormPresenter.EntryOf(profile.PerClientThumbnailSize, title),
@@ -104,6 +107,9 @@ namespace EveOPreview.Presenters
 			{
 				case CharacterOverride.PlainColor:
 					this.SaveCharacterPlainColor(title, profile.PreventPreviewColor);
+					break;
+				case CharacterOverride.PreventPreviewImage:
+					this.SaveCharacterPreventPreviewImage(title, profile.PreventPreviewImage ?? string.Empty);
 					break;
 				case CharacterOverride.HighlightColor:
 					this.SaveCharacterHighlightColor(title, profile.ActiveClientHighlightColor);
@@ -159,6 +165,28 @@ namespace EveOPreview.Presenters
 			}
 
 			SetEntry(this._configuration.PerClientPreventPreviewColor ??= new Dictionary<string, Color>(), title, color);
+			await this.FinishCharacterDetailEdit(true, false);
+		}
+
+		// null removes the entry; the empty text is an entry of "the colour, no image" whatever the global image is. The previews
+		// take it at ThumbnailFrameSettingsUpdated (ThumbnailView.SetPreventPreviews), which reads a new file once
+		private async void SaveCharacterPreventPreviewImage(string title, string file)
+		{
+			if (string.IsNullOrEmpty(title))
+			{
+				return;
+			}
+
+			Dictionary<string, string> images = this._configuration.PerClientPreventPreviewImage ??= new Dictionary<string, string>();
+			if (file == null)
+			{
+				images.Remove(title);
+			}
+			else
+			{
+				images[title] = file;
+			}
+
 			await this.FinishCharacterDetailEdit(true, false);
 		}
 

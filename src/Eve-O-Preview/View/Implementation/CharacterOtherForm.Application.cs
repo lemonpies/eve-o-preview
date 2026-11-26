@@ -65,11 +65,16 @@ namespace EveOPreview.View
 				return;
 			}
 
+			// The card lies in a column of its own beside the other settings, not above them (finding F4): above them the window was 764 to
+			// 910 px high, more than the smallest work area (a 1280 x 720 screen less a 48 px taskbar: 672 px at 100 %), and its buttons lay
+			// off the screen. Side by side the window is as high as a character's window, which fits; the right margin is the gap between the
+			// columns
 			this._applicationCard = new CardControl
 			{
 				Name = "CharacterApplicationCard",
-				Margin = new Padding(0, 0, 0, this.U(8))
+				Margin = new Padding(0, 0, this.U(12), this.U(8))
 			};
+			this._content.WrapContents = true;
 			this._applicationContent = new FlowLayoutPanel
 			{
 				Name = "CharacterApplicationContent",
@@ -88,6 +93,7 @@ namespace EveOPreview.View
 			this._applicationContent.Controls.Add(this.BuildApplicationProgramPanel());
 			this._applicationCard.Controls.Add(this._applicationContent);
 			this._content.Controls.Add(this._applicationCard);
+			this._content.SetFlowBreak(this._applicationCard, true);
 		}
 
 		// An entry's settings: the three texts beside their labels, then the switches and the background choice under them
@@ -456,7 +462,8 @@ namespace EveOPreview.View
 		}
 
 		// The width a card of the window takes beside the other rows: the widest other row, its margins included, and the width the
-		// other card needs (not its width, which follows this one's)
+		// other card needs (not its width, which follows this one's). A card's right margin is the gap to the next column (the
+		// application card's), not width the other cards must match, so only its left margin counts
 		private int ContentWidthBeside(CardControl card)
 		{
 			int width = 0;
@@ -470,7 +477,7 @@ namespace EveOPreview.View
 				if (row is CardControl other)
 				{
 					Rectangle inner = other.DisplayRectangle;
-					width = Math.Max(width, other.Controls[0].GetPreferredSize(Size.Empty).Width + 2 * inner.Left + other.Margin.Horizontal);
+					width = Math.Max(width, other.Controls[0].GetPreferredSize(Size.Empty).Width + 2 * inner.Left + other.Margin.Left);
 				}
 				else
 				{

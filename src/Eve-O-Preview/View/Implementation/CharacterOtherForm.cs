@@ -103,6 +103,10 @@ namespace EveOPreview.View
 		public SegmentedButton PreviewLiveRadio { get; private set; }
 		public CheckBox PlainColorCheckBox { get; private set; }
 		public ColorSwatch PlainColorSwatch { get; private set; }
+		public CheckBox PreventPreviewImageCheckBox { get; private set; }
+		public Button PreventPreviewImageButton { get; private set; }
+		public Label PreventPreviewImageNameLabel { get; private set; }
+		public Button PreventPreviewImageClearButton { get; private set; }
 		public CheckBox HighlightColorCheckBox { get; private set; }
 		public ColorSwatch HighlightColorSwatch { get; private set; }
 		public CheckBox SizeCheckBox { get; private set; }
@@ -201,6 +205,35 @@ namespace EveOPreview.View
 					this._owner.CharacterPlainColorChanged?.Invoke(row.Title, color);
 				});
 			this.AddOverrideRow(this.PlainColorCheckBox, this.PlainColorSwatch);
+
+			// The overwrite's image: Choose... picks the file, Remove leaves the colour with no image; the row shows the entry's
+			// file, or else the global one, by its name
+			this.PreventPreviewImageCheckBox = this.NewCheckBox("CharacterPreventPreviewImageCheckBox");
+			this.PreventPreviewImageButton = this.NewImageButton("CharacterPreventPreviewImageButton");
+			this.PreventPreviewImageNameLabel = new Label
+			{
+				Name = "CharacterPreventPreviewImageNameLabel",
+				AutoSize = false,
+				AutoEllipsis = true,
+				Size = new Size(this.U(120), this.U(22)),
+				TextAlign = ContentAlignment.MiddleLeft,
+				Margin = new Padding(0, 0, this.U(4), 0)
+			};
+			this.PreventPreviewImageClearButton = this.NewImageButton("CharacterPreventPreviewImageClearButton");
+			this.PreventPreviewImageCheckBox.CheckedChanged += (sender, e) =>
+			{
+				this.ReportOverrideSwitch(this.PreventPreviewImageCheckBox, CharacterOverride.PreventPreviewImage, row =>
+				{
+					row.Details.PreventPreviewImage = null;
+					this._owner.CharacterPreventPreviewImageChanged?.Invoke(row.Title, null);
+				});
+				this.UpdatePreventPreviewImageRow();
+			};
+			this.PreventPreviewImageButton.Click += (sender, e) => this.PickPreventPreviewImage();
+			this.PreventPreviewImageClearButton.Click += (sender, e) => this.ReportPreventPreviewImage(string.Empty);
+			FlowLayoutPanel imageRow = this.NewRow("CharacterPreventPreviewImageRow");
+			imageRow.Controls.AddRange(new Control[] { this.PreventPreviewImageButton, this.PreventPreviewImageNameLabel, this.PreventPreviewImageClearButton });
+			this.AddOverrideRow(this.PreventPreviewImageCheckBox, imageRow);
 
 			this.HighlightColorCheckBox = this.NewCheckBox("CharacterHighlightColorCheckBox");
 			this.HighlightColorSwatch = this.NewSwatch("CharacterHighlightColorSwatch");
@@ -348,6 +381,19 @@ namespace EveOPreview.View
 			};
 		}
 
+		private Button NewImageButton(string name)
+		{
+			return new Button
+			{
+				Name = name,
+				AutoSize = true,
+				AutoSizeMode = AutoSizeMode.GrowAndShrink,
+				MinimumSize = new Size(0, this.U(24)),
+				Margin = new Padding(0, 0, this.U(4), 0),
+				Enabled = false
+			};
+		}
+
 		private NumericUpDown NewNumeric(string name, string accessibleName)
 		{
 			return new NumericUpDown
@@ -482,6 +528,12 @@ namespace EveOPreview.View
 
 			this.SetOverrideTexts(this.PlainColorCheckBox, "Plain-preview color",
 				"Tick to give this character its own color for a plain preview; unticked it uses the global one. Default: no override", this.PlainColorSwatch);
+			this.SetOverrideTexts(this.PreventPreviewImageCheckBox, "Overwrite image",
+				"Tick to give this character its own image for an overwritten preview, or none (Remove) so it shows the color; unticked it uses the global one. Default: no override",
+				this.PreventPreviewImageButton, this.PreventPreviewImageClearButton);
+			this.PreventPreviewImageButton.Text = this.T("CharacterPreventPreviewImageButton", "Choose…");
+			this.PreventPreviewImageClearButton.Text = this.T("CharacterPreventPreviewImageClearButton", "Remove");
+			this.UpdatePreventPreviewImageRow();
 			this.SetOverrideTexts(this.HighlightColorCheckBox, "Highlight color",
 				"Tick to give this character its own color for the border shown while its client is in front; unticked it uses the global one. Default: no override", this.HighlightColorSwatch);
 			this.SetOverrideTexts(this.SizeCheckBox, "Preview size",

@@ -73,6 +73,25 @@ namespace EveOPreview.Presenters
 				return new ProfileImportOutcome(ProfileImportStatus.Cancelled);
 			}
 
+			// the player refused the game log features and this configuration's answers allow them (the reader drops an allowing answer):
+			// asked before anything is applied, in the words of every other door. Going back applies nothing; going on takes the imported
+			// answers of the game log features (the refusal lifted, and the name lookup as the file has it) with the rest below. An import
+			// that leaves the refusal alone, or that only refuses where the player allowed, asks nothing
+			Dictionary<string, bool> permissions = new Dictionary<string, bool>(report.PermissionsToApply(choice.EnabledSections), StringComparer.Ordinal);
+			Dictionary<string, bool> allowing = MainFormPresenter.AllowingGameLogAnswersOf(report, choice.EnabledSections);
+			if (allowing.ContainsKey(nameof(AppSettings.DisableGameLogFeatures)))
+			{
+				if (!this.AskGameLogFeaturesBack(GameLogFeatureDoor.ImportConfiguration))
+				{
+					return new ProfileImportOutcome(ProfileImportStatus.Cancelled);
+				}
+
+				foreach (KeyValuePair<string, bool> answer in allowing)
+				{
+					permissions[answer.Key] = answer.Value;
+				}
+			}
+
 			List<string> importedNames = new List<string>();
 			List<string> notSavedNames = new List<string>();
 
@@ -119,8 +138,31 @@ namespace EveOPreview.Presenters
 				return new ProfileImportOutcome(ProfileImportStatus.NothingSaved, null, notSavedNames);
 			}
 
-			this.ApplyImportedPermissions(report.PermissionsToApply(choice.EnabledSections));
+			this.ApplyImportedPermissions(permissions);
 			return new ProfileImportOutcome(ProfileImportStatus.Imported, importedNames, notSavedNames);
+		}
+
+		// The allowing answers of the game log features the reader dropped (the refusal lifted, the name lookup on), while the Permissions
+		// section is on: carried only after the player's Yes to the game log question. The update check's is not the question's, and stays
+		// dropped
+		private static Dictionary<string, bool> AllowingGameLogAnswersOf(ProfileImportReport report, ISet<ProfileImportSection> enabledSections)
+		{
+			Dictionary<string, bool> answers = new Dictionary<string, bool>(StringComparer.Ordinal);
+			if ((enabledSections != null) && !enabledSections.Contains(ProfileImportSection.Permissions))
+			{
+				return answers;
+			}
+
+			foreach (ProfileImportEntry entry in report.Dropped)
+			{
+				bool gameLogAnswer = (entry.Key == nameof(AppSettings.DisableGameLogFeatures)) || (entry.Key == nameof(AppSettings.LookUpCharacterNames));
+				if ((entry.Section == ProfileImportSection.Permissions) && gameLogAnswer && bool.TryParse(entry.NewValue, out bool value))
+				{
+					answers[entry.Key] = value;
+				}
+			}
+
+			return answers;
 		}
 
 		// The import's Permissions section, once a profile came over: the answers of the imported EVE-O Preview configuration that differ

@@ -137,8 +137,9 @@ namespace EveOPreview.Presenters
 			this.PushSelectedCycleGroupDetail();
 		}
 
-		// A group with a name and no keys: the setup wizard's (WizardGroupIndex). The Cycle groups window and the Characters page ask the
-		// keys of a group they add (AddCycleGroupAsking)
+		// A group with a name and no keys: the setup wizard's (WizardGroupIndex). The Cycle groups window and the Characters page ask the keys
+		// of a group the Cycle groups window adds (AddCycleGroupAsking); the Characters page asks one question for its New group
+		// (CreateCycleGroupAsking)
 		private async void AddCycleGroup(string name)
 		{
 			string groupName = this.NewCycleGroupName(name);

@@ -163,7 +163,7 @@ namespace EveOPreview.Configuration.Implementation
 
 		// New dynamic, named cycle groups. The legacy CycleGroup1..5 properties above are kept
 		// for one-time migration of old configs only and are no longer serialized.
-		[JsonProperty("CycleGroups", Order = 206)]
+		[JsonProperty("CycleGroups", Order = 205)]
 		public List<CycleGroupConfiguration> CycleGroups { get; set; }
 
 		public bool ShouldSerializeCycleGroup1ForwardHotkeys() => false;
@@ -183,27 +183,35 @@ namespace EveOPreview.Configuration.Implementation
 		public bool ShouldSerializeCycleGroup5ClientsOrder() => false;
 
 		// The custom row order of the Characters page: titles of known characters in order. Empty = default order
-		[JsonProperty("CharacterOrder", Order = 201)]
+		[JsonProperty("CharacterOrder", Order = 200)]
 		public List<string> CharacterOrder { get; set; } = new List<string>();
 		public bool ShouldSerializeCharacterOrder() => (this.CharacterOrder != null) && (this.CharacterOrder.Count > 0);
 
-		[JsonProperty("PerClientPreventPreviewColor", Order = 209)]
+		[JsonProperty("PerClientPreventPreviewColor", Order = 208)]
 		public Dictionary<string, Color> PerClientPreventPreviewColor { get; set; }
+
+		// A character's own overwrite image, in place of PreventPreviewImage: a file, or the empty text for the colour with no
+		// image. The Characters page's keys before it were moved down by one (CharacterOrder to 200) to give it the place after
+		// the colour's, where the registry has it. Written only when a character has one, so a profile without images keeps the
+		// keys it had before
+		[JsonProperty("PerClientPreventPreviewImage", Order = 209)]
+		public Dictionary<string, string> PerClientPreventPreviewImage { get; set; }
+		public bool ShouldSerializePerClientPreventPreviewImage() => (this.PerClientPreventPreviewImage != null) && (this.PerClientPreventPreviewImage.Count > 0);
 
 		[JsonProperty("PerClientActiveClientHighlightColor", Order = 210)]
 		public Dictionary<string, Color> PerClientActiveClientHighlightColor { get; set; }
-		[JsonProperty("PerClientPreventPreviews", Order = 208)]
+		[JsonProperty("PerClientPreventPreviews", Order = 207)]
 		public Dictionary<string, bool> PerClientPreventPreviews { get; set; }
 		[JsonProperty("PerClientCoreAffinity", Order = 213)]
 		public Dictionary<string, string> PerClientCoreAffinity { get; set; }
 
 		// Characters whose name the preview does not show (Show name off): a title maps to true. Empty by default = every name
 		// is shown
-		[JsonProperty("PerClientHideName", Order = 202)]
+		[JsonProperty("PerClientHideName", Order = 201)]
 		public Dictionary<string, bool> PerClientHideName { get; set; }
 
 		// A label per character (a role: "Scout"), drawn on the preview at ClientLabelAnchor only when set
-		[JsonProperty("PerClientLabels", Order = 203)]
+		[JsonProperty("PerClientLabels", Order = 202)]
 		public Dictionary<string, string> PerClientLabels { get; set; }
 
 		// The old Alias column (PerClientAliases): read from a profile that still has it and never written (it has no getter).
@@ -367,22 +375,32 @@ namespace EveOPreview.Configuration.Implementation
 		// Written only once placed: a profile that never had the button writes no key for it, as older profiles and the lab's hold none
 		[JsonProperty(Order = 918, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(typeof(Point), "-32000, -32000")]
 		public Point IntelButtonLocation { get; set; }
+		// Its hide box and its paste hotkey, under its box in the card's order: drawn until the player hides it, and no key. The Dotlan
+		// keys' Order numbers moved up by two and three to make room; their order among themselves is as it was. Written only off their
+		// defaults, so a profile that never used them gets no new key (the lab's base profile holds none: ExclusionSaveKeysTests)
+		[JsonProperty(Order = 651, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(false)]
+		public bool IntelButtonHidden { get; set; }
+		[JsonProperty(Order = 652, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue("")]
+		public string IntelClipboardHotkey { get; set; }
 
 		// The Dotlan button, the Intel page's second card, keyed as the intel button is: off until the player turns it on, the system's
 		// own page until the player picks another, and its window's place written only once dragged
-		[JsonProperty(Order = 651, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(false)]
+		[JsonProperty(Order = 653, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(false)]
 		public bool DotlanButtonEnabled { get; set; }
-		[JsonProperty(Order = 652, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(DotlanPage.System)]
+		// Its hide box, under its box: drawn until the player hides it, written only once hidden
+		[JsonProperty(Order = 654, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(false)]
+		public bool DotlanButtonHidden { get; set; }
+		[JsonProperty(Order = 655, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(DotlanPage.System)]
 		public DotlanPage DotlanButtonPage { get; set; }
 		// Its two actions, after the page in the card's order: a click runs the main one, the game log's front system until the player swaps
 		// them; the side one is the clipboard then. Each action's hotkey is written as every key is (KeyToString), none by default
-		[JsonProperty(Order = 653, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(DotlanAction.FrontSystem)]
+		[JsonProperty(Order = 656, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(DotlanAction.FrontSystem)]
 		public DotlanAction DotlanMainAction { get; set; }
-		[JsonProperty(Order = 654, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(DotlanAction.Clipboard)]
+		[JsonProperty(Order = 657, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(DotlanAction.Clipboard)]
 		public DotlanAction DotlanSideAction { get; set; }
-		[JsonProperty(Order = 655, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue("")]
+		[JsonProperty(Order = 658, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue("")]
 		public string DotlanSystemHotkey { get; set; }
-		[JsonProperty(Order = 656, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue("")]
+		[JsonProperty(Order = 659, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue("")]
 		public string DotlanClipboardHotkey { get; set; }
 		[JsonProperty(Order = 919, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(typeof(Point), "-32000, -32000")]
 		public Point DotlanButtonLocation { get; set; }
@@ -438,6 +456,54 @@ namespace EveOPreview.Configuration.Implementation
 		public bool GameLogDecloakEffect { get; set; }
 		[JsonProperty(Order = 547, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
 		public bool GameLogStatusBleed { get; set; }
+		// Each status effect's own bleed (the page spec, conditions 11 and 12): the reach is their Intensity X (how far in from the edge the
+		// glow goes, the fade's fraction of the shorter side), the strength their Intensity Y (the share of the 8 x 8 dither's cells painted
+		// at the edge), and the colour is written as every colour of the profile is: a name for a named colour (one of
+		// MarkerIcon.BleedColourChoices), "r, g, b" for any other. Unset (null) is the default, GameLogLayout's constants, the look every
+		// effect had before, and a key is written only once it is set. The painter holds the reach and the strength to what it can draw
+		// (OverlayLayout.BleedReachOf, BleedStrengthOf). File-only until the Overlay page has their controls, so they come last in the file
+		[JsonProperty(Order = 923, NullValueHandling = NullValueHandling.Ignore)]
+		public double? GameLogUnderFireBleedReach { get; set; }
+		[JsonProperty(Order = 924, NullValueHandling = NullValueHandling.Ignore)]
+		public double? GameLogUnderFireBleedStrength { get; set; }
+		[JsonProperty(Order = 925, NullValueHandling = NullValueHandling.Ignore)]
+		public Color? GameLogUnderFireBleedColor { get; set; }
+		[JsonProperty(Order = 926, NullValueHandling = NullValueHandling.Ignore)]
+		public double? GameLogWarpScrambleBleedReach { get; set; }
+		[JsonProperty(Order = 927, NullValueHandling = NullValueHandling.Ignore)]
+		public double? GameLogWarpScrambleBleedStrength { get; set; }
+		[JsonProperty(Order = 928, NullValueHandling = NullValueHandling.Ignore)]
+		public Color? GameLogWarpScrambleBleedColor { get; set; }
+		[JsonProperty(Order = 929, NullValueHandling = NullValueHandling.Ignore)]
+		public double? GameLogWarpDisruptionBleedReach { get; set; }
+		[JsonProperty(Order = 930, NullValueHandling = NullValueHandling.Ignore)]
+		public double? GameLogWarpDisruptionBleedStrength { get; set; }
+		[JsonProperty(Order = 931, NullValueHandling = NullValueHandling.Ignore)]
+		public Color? GameLogWarpDisruptionBleedColor { get; set; }
+		[JsonProperty(Order = 932, NullValueHandling = NullValueHandling.Ignore)]
+		public double? GameLogDidntWarpBleedReach { get; set; }
+		[JsonProperty(Order = 933, NullValueHandling = NullValueHandling.Ignore)]
+		public double? GameLogDidntWarpBleedStrength { get; set; }
+		[JsonProperty(Order = 934, NullValueHandling = NullValueHandling.Ignore)]
+		public Color? GameLogDidntWarpBleedColor { get; set; }
+		[JsonProperty(Order = 935, NullValueHandling = NullValueHandling.Ignore)]
+		public double? GameLogNeutralizerOnYouBleedReach { get; set; }
+		[JsonProperty(Order = 936, NullValueHandling = NullValueHandling.Ignore)]
+		public double? GameLogNeutralizerOnYouBleedStrength { get; set; }
+		[JsonProperty(Order = 937, NullValueHandling = NullValueHandling.Ignore)]
+		public Color? GameLogNeutralizerOnYouBleedColor { get; set; }
+		[JsonProperty(Order = 938, NullValueHandling = NullValueHandling.Ignore)]
+		public double? GameLogNosferatuOnYouBleedReach { get; set; }
+		[JsonProperty(Order = 939, NullValueHandling = NullValueHandling.Ignore)]
+		public double? GameLogNosferatuOnYouBleedStrength { get; set; }
+		[JsonProperty(Order = 940, NullValueHandling = NullValueHandling.Ignore)]
+		public Color? GameLogNosferatuOnYouBleedColor { get; set; }
+		[JsonProperty(Order = 941, NullValueHandling = NullValueHandling.Ignore)]
+		public double? GameLogDecloakEffectBleedReach { get; set; }
+		[JsonProperty(Order = 942, NullValueHandling = NullValueHandling.Ignore)]
+		public double? GameLogDecloakEffectBleedStrength { get; set; }
+		[JsonProperty(Order = 943, NullValueHandling = NullValueHandling.Ignore)]
+		public Color? GameLogDecloakEffectBleedColor { get; set; }
 
 		[JsonProperty(Order = 501)]
 		public bool ShowThumbnailOverlays { get; set; }
@@ -461,6 +527,13 @@ namespace EveOPreview.Configuration.Implementation
 		public Color ActiveClientHighlightColor { get; set; }
 		[JsonProperty(Order = 405)]
 		public Color PreventPreviewColor { get; set; }
+		// The overwrite's image: a file the player picked, stretched over the whole preview in place of PreventPreviewColor's fill.
+		// Empty (null in a hand-edited file) is none; a file that is missing or will not decode shows the colour. The last key of
+		// the Previews page: its control is the page's last entry in the registry (SettingControls). Written only when there is
+		// one, so a profile without an image keeps the keys it had before
+		[JsonProperty(Order = 418)]
+		public string PreventPreviewImage { get; set; }
+		public bool ShouldSerializePreventPreviewImage() => !string.IsNullOrEmpty(this.PreventPreviewImage);
 		[JsonProperty(Order = 504)]
 		public Color OverlayLabelColor { get; set; }
 		[JsonProperty(Order = 505)]
@@ -535,7 +608,7 @@ namespace EveOPreview.Configuration.Implementation
 		private Dictionary<string, Point> FlatLayout { get; set; }
 		[JsonProperty(Order = 908)]
 		private Dictionary<string, ClientLayout> ClientLayout { get; set; }
-		[JsonProperty(Order = 204)]
+		[JsonProperty(Order = 203)]
 		private Dictionary<string, string> ClientHotkey { get; set; }
 		[JsonProperty(Order = 301)]
 		public List<string> MinimizeAllClientsHotkeys { get; set; }
@@ -551,9 +624,9 @@ namespace EveOPreview.Configuration.Implementation
 		public bool CaretDisable { get; set; }
 		[JsonProperty(Order = 305, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(false)]
 		public bool ContextualDisable { get; set; }
-		[JsonProperty(Order = 205)]
+		[JsonProperty(Order = 204)]
 		private Dictionary<string, bool> DisableThumbnail { get; set; }
-		[JsonProperty(Order = 207)]
+		[JsonProperty(Order = 206)]
 		private List<string> PriorityClients { get; set; }
 		[JsonProperty(Order = 601)]
 		private List<string> ExecutablesToPreview { get; set; }

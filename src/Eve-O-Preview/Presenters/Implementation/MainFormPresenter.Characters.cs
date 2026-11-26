@@ -50,6 +50,8 @@ namespace EveOPreview.Presenters
 			this.View.CharacterAddRequested = this.UserEdit<string>(this.AddCharacterRow);
 			this.View.ApplicationAddRequested = this.UserEdit(this.AddApplication);
 			this.View.CycleGroupMembersAddRequested = this.UserEdit<int, List<string>>(this.AddCycleGroupMembers);
+			// New group, and a drop of characters on it: the one question, then the group with them in it
+			this.View.CycleGroupCreateRequested = this.UserEdit<List<string>>(this.CreateCycleGroupAsking);
 			this.View.CharacterCycleGroupsSet = this.UserEdit<string, List<int>>(this.SetCharacterCycleGroups);
 			this.View.CharacterCycleGroupPositionChanged = this.UserEdit<int, string, int>(this.SetCycleGroupMemberPosition);
 			this.View.CharacterOrderMoveRequested = this.UserEdit<string, int>(this.MoveCharacterOrder);

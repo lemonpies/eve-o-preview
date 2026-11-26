@@ -7,7 +7,7 @@ namespace EveOPreview.Presenters
 {
 	// The saved places of a character on the Characters page's "Other…" window (settings GUI plan 10.11 P16 B): whether the
 	// character has a saved preview position (FlatLayout, PerClientLayout) or client window layout (ClientLayout), and the
-	// reset of each. A reset takes out only that character's entries of its own settings, the way Forget does for all 17
+	// reset of each. A reset takes out only that character's entries of its own settings, the way Forget does for all 21
 	// (ThumbnailConfiguration.GetAllClientSettings), and saves the profile as Forget does (FinishForget).
 	public partial class MainFormPresenter
 	{

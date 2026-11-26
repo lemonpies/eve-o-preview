@@ -67,6 +67,9 @@ namespace EveOPreview.Presenters
 			this.View.WizardDotlanRoutingChosen = this.UserEdit<bool>(this.WizardChooseDotlanRouting);
 			this.View.WizardDotlanPageChosen = this.UserEdit<DotlanPage>(this.WizardChooseDotlanPage);
 			this.View.WizardDotlanHotkeyChosen = this.UserEdit<DotlanAction, Keys>(this.SaveDotlanHotkey);
+			this.View.WizardIntelHideChosen = this.UserEdit<bool>(this.WizardChooseIntelHide);
+			this.View.WizardIntelHotkeyChosen = this.UserEdit<Keys>(this.SaveIntelHotkey);
+			this.View.WizardDotlanHideChosen = this.UserEdit<bool>(this.WizardChooseDotlanHide);
 			this.View.WizardHideActiveChosen = this.UserEdit<bool>(this.WizardChooseHideActive);
 			this.View.WizardHighlightActiveChosen = this.UserEdit<bool>(this.WizardChooseHighlightActive);
 			this.View.WizardPortableChosen = this.UserEdit<bool>(wanted => this._wizardPortableWanted = wanted);
@@ -250,7 +253,7 @@ namespace EveOPreview.Presenters
 				HideActiveClientPreview = this._configuration.HideActiveClientThumbnail,
 				HighlightActiveClient = this._configuration.EnableActiveClientHighlight,
 				OutsideCheck = this._configuration.ContextualDisable,
-				KeepCharacterAfterLogOff = this._configuration.KeepCharacterAfterLogOff,
+				KeepCharacterAfterLogOff = this.KeepCharacterShown(),
 				TellLoginScreensApart = app.TellLoginScreensApart,
 				Storage = this._configurationStorage.StorageSource,
 				FoundPath = this._wizardFound?.Path,
@@ -276,8 +279,33 @@ namespace EveOPreview.Presenters
 			{
 				DotlanPage = this._configuration.DotlanButtonPage,
 				DotlanSystemKey = this._configuration.StringToKey(this._configuration.DotlanSystemHotkey),
-				DotlanClipboardKey = this._configuration.StringToKey(this._configuration.DotlanClipboardHotkey)
+				DotlanClipboardKey = this._configuration.StringToKey(this._configuration.DotlanClipboardHotkey),
+				IntelButtonHidden = this._configuration.IntelButtonHidden,
+				IntelClipboardKey = this._configuration.StringToKey(this._configuration.IntelClipboardHotkey),
+				DotlanButtonHidden = this._configuration.DotlanButtonHidden
 			};
+		}
+
+		// the page's two hide boxes write what the cards' hide boxes write, at once; its paste key box goes through the card's key save
+		// (SaveIntelHotkey)
+		private void WizardChooseIntelHide(bool hidden)
+		{
+			using (this.PushingToView())
+			{
+				this.View.IntelButtonHidden = hidden;
+			}
+
+			this.SaveIntelButtonHidden(hidden);
+		}
+
+		private void WizardChooseDotlanHide(bool hidden)
+		{
+			using (this.PushingToView())
+			{
+				this.View.DotlanButtonHidden = hidden;
+			}
+
+			this.SaveDotlanButtonHidden(hidden);
 		}
 
 		// The page's intel box, its Dotlan box and its page box write what the Intel page's cards write: the card is made to show it (a push,
@@ -313,9 +341,11 @@ namespace EveOPreview.Presenters
 		}
 
 		// The first screen's "Disable all game log related features": the player's refusal, saved app-wide. A tick also leaves the four
-		// features' boxes unticked wherever they are shown: the name lookup and Tell login screens apart (app-wide), and the active
-		// profile's Keep the character after log-off, status effect and event markers and Dotlan button. An untick only saves the setting:
-		// each feature is the player's to tick again. Whether a feature runs while it is refused is not decided here
+		// features' boxes unticked wherever they are shown: the name lookup and Tell login screens apart (app-wide), and the active profile's
+		// status effect and event markers and Dotlan button; the Keep the character box is shown unticked and the profile keeps the player's
+		// value (the refusal unticking it is not the player doing it, so it empties no restart record, KeepCharacterShown). An untick only
+		// saves the setting: the other features are the player's to tick again, and Keep the character shows the player's own value again.
+		// Whether a feature runs while it is refused is not decided here
 		private void WizardChooseGameLogFeaturesDisabled(bool disabled)
 		{
 			AppSettings app = this._configurationStorage.AppSettings;
@@ -323,6 +353,13 @@ namespace EveOPreview.Presenters
 			{
 				app.DisableGameLogFeatures = disabled;
 				this.SaveAppSettingsOrWarn();
+				if (!disabled)
+				{
+					using (this.PushingToView())
+					{
+						this.ShowKeepCharacter();
+					}
+				}
 			}
 
 			if (!disabled)
@@ -334,9 +371,11 @@ namespace EveOPreview.Presenters
 			this.SaveCharacterImportLookup(false);
 			this._configuration.GameLogEnabled = false;
 			this._configuration.DotlanButtonEnabled = false;
+			// The Dotlan button off takes its hotkeys with it
+			this.SyncDotlanHotkeys();
 			using (this.PushingToView())
 			{
-				this.View.KeepCharacterAfterLogOff = false;
+				this.ShowKeepCharacter();
 				this.View.TellLoginScreensApart = false;
 				this.PushGameLogToView();
 				this.PushDotlanButtonToView();
@@ -552,9 +591,9 @@ namespace EveOPreview.Presenters
 
 			// The Login screens page is on every way and comes before Done on each, so the line needs no way guard
 			lines.Add(MainFormPresenter.WizardText("SummaryLogin", "Login screens: keep character {0}, tell apart {1}",
-				this.WizardOnOff(this._configuration.KeepCharacterAfterLogOff),
+				this.WizardOnOff(this.KeepCharacterShown()),
 				// Tell apart needs keep character (its box is greyed without), so it is only on when both are
-				this.WizardOnOff(this._configuration.KeepCharacterAfterLogOff && this._configurationStorage.AppSettings.TellLoginScreensApart)));
+				this.WizardOnOff(this.KeepCharacterShown() && this._configurationStorage.AppSettings.TellLoginScreensApart)));
 
 			Size size = this._configuration.ThumbnailSize;
 			int percent = ThumbnailLimits.OpacityPercentOf(this._configuration.ThumbnailOpacity);

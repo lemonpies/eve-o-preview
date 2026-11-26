@@ -35,6 +35,7 @@ namespace EveOPreview.Configuration.Implementation
 
 			this.PerClientActiveClientHighlightColor = new Dictionary<string, Color>();
 			this.PerClientPreventPreviewColor = new Dictionary<string, Color>();
+			this.PerClientPreventPreviewImage = new Dictionary<string, string>();
 			this.PerClientCoreAffinity = new Dictionary<string, string>();
 			this.PerClientPreventPreviews = new Dictionary<string, bool>();
 			this.PerClientHideName = new Dictionary<string, bool>();
@@ -127,6 +128,7 @@ namespace EveOPreview.Configuration.Implementation
 			this.ActiveClientHighlightDashStyle = ThumbnailLimits.ActiveClientHighlightDashStyleDefault;
 
 			this.PreventPreviewColor = Color.Purple;
+			this.PreventPreviewImage = string.Empty;
 			this.ActiveClientHighlightThickness = 4;
 
 			this.OverlayLabelColor = Color.Orange;
@@ -161,11 +163,17 @@ namespace EveOPreview.Configuration.Implementation
 			this.GameLogNosferatuOnYou = true;
 			this.GameLogStatusBleed = true;
 			this.GameLogDecloakEffect = false;
-			// Off until the player turns it on, and never placed: IntelButtonPlacement.Unplaced
+			// Each effect's bleed reach, strength and colour start unset (null, a nullable's own default, so nothing is assigned here): the
+			// painter then draws the look all of them had before, from GameLogLayout's constants (BleedLooks.LookOf), which stay the
+			// defaults' one source Off until the player turns it on, and never placed: IntelButtonPlacement.Unplaced
 			this.IntelButtonEnabled = false;
 			this.IntelButtonLocation = new Point(-32000, -32000);
+			// Drawn whenever it is on, and no paste hotkey
+			this.IntelButtonHidden = false;
+			this.IntelClipboardHotkey = "";
 			// The same for the Dotlan button, which opens the system's own page until the player picks another
 			this.DotlanButtonEnabled = false;
+			this.DotlanButtonHidden = false;
 			this.DotlanButtonPage = DotlanPage.System;
 			this.DotlanButtonLocation = new Point(-32000, -32000);
 			// A click looks up the front client's system from the game log, the clipboard is the side action, and neither has a key

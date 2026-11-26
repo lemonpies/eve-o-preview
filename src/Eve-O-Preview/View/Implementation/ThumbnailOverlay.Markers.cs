@@ -9,13 +9,16 @@ using System.Windows.Forms;
 
 namespace EveOPreview.View
 {
-	// What the preview needs of the settings to paint the markers: the row's anchor and size (GameLogIconAnchor, GameLogIconSizePercent),
-	// the border's colour and width, and whether the top status effect also tints the preview (GameLogStatusBleed, on by default).
-	// AggressionColour was Under fire's border colour; no border uses it by design, and it stays only while a test outside that task's
-	// paths (OverlayBleedLookTests) builds the style with it
+	// What the preview needs of the settings to paint the markers: the row's anchor and size (GameLogIconAnchor, GameLogIconSizePercent), the
+	// border's colour and width, and whether the top status effect also tints the preview (GameLogStatusBleed, on by default).
+	// AggressionColour was Under fire's border colour; no border uses it by design, and it stays only while a test outside that task's paths
+	// (OverlayBleedLookTests) builds the style with it. by design it also carries each status effect's own reach, strength and colour of the
+	// bleed (BleedLooks); a style given none paints every effect in its default look
 	public readonly struct MarkerStyle : IEquatable<MarkerStyle>
 	{
-		public MarkerStyle(ZoomAnchor anchor, int sizePercent, Color decloakColour, Color aggressionColour, int borderWidth, bool statusBleed = false)
+		private readonly BleedLooks _bleedLooks;
+
+		public MarkerStyle(ZoomAnchor anchor, int sizePercent, Color decloakColour, Color aggressionColour, int borderWidth, bool statusBleed = false, BleedLooks bleedLooks = null)
 		{
 			this.Anchor = anchor;
 			this.SizePercent = sizePercent;
@@ -23,6 +26,7 @@ namespace EveOPreview.View
 			this.AggressionColour = aggressionColour;
 			this.BorderWidth = borderWidth;
 			this.StatusBleed = statusBleed;
+			this._bleedLooks = bleedLooks;
 		}
 
 		public ZoomAnchor Anchor { get; }
@@ -31,11 +35,14 @@ namespace EveOPreview.View
 		public Color AggressionColour { get; }
 		public int BorderWidth { get; }
 		public bool StatusBleed { get; }
+		// Never null: the default looks for a style made without them, the struct's default one included
+		public BleedLooks BleedLooks => this._bleedLooks ?? BleedLooks.Default;
 
 		public bool Equals(MarkerStyle other)
 		{
 			return (this.Anchor == other.Anchor) && (this.SizePercent == other.SizePercent) && (this.DecloakColour == other.DecloakColour)
-				&& (this.AggressionColour == other.AggressionColour) && (this.BorderWidth == other.BorderWidth) && (this.StatusBleed == other.StatusBleed);
+				&& (this.AggressionColour == other.AggressionColour) && (this.BorderWidth == other.BorderWidth) && (this.StatusBleed == other.StatusBleed)
+				&& this.BleedLooks.Equals(other.BleedLooks);
 		}
 
 		public override bool Equals(object obj)
@@ -45,7 +52,7 @@ namespace EveOPreview.View
 
 		public override int GetHashCode()
 		{
-			return HashCode.Combine(this.Anchor, this.SizePercent, this.DecloakColour, this.AggressionColour, this.BorderWidth, this.StatusBleed);
+			return HashCode.Combine(this.Anchor, this.SizePercent, this.DecloakColour, this.AggressionColour, this.BorderWidth, this.StatusBleed, this.BleedLooks);
 		}
 	}
 

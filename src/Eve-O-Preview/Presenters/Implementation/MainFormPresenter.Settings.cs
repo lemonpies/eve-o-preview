@@ -123,8 +123,45 @@ namespace EveOPreview.Presenters
 			}));
 		}
 
+		// The Login screens… window's boxes of login-screen support (Clients keep their character, Tell login screens apart, and the name
+		// lookup), ticked by the player while the game log features are refused, ask first. No unticks them again and saves nothing; a
+		// coalesced edit still waiting is left to its own timer. The wizard writes them through this save as well and asks nothing (its boxes
+		// are not asked about), and a window whose values are stale shows none the player ticked
+		private bool ConfirmLoginScreenSupportBack()
+		{
+			AppSettings app = this._configurationStorage.AppSettings;
+			if (!app.DisableGameLogFeatures || this._wizardOpen || this._uiSettingsStale)
+			{
+				return true;
+			}
+
+			// the Keep box is compared with what it was last shown with (_keepCharacterShown), unticked while the features are refused. A
+			// Yes lifts the refusal, and the save shows a Keep box the player left unticked with their own value again
+			bool switchedOn = (this.View.KeepCharacterAfterLogOff && !this._keepCharacterShown)
+				|| (this.View.TellLoginScreensApart && !app.TellLoginScreensApart)
+				|| (this.View.LookUpCharacterNames && !app.LookUpCharacterNames);
+			if (!switchedOn || this.ConfirmGameLogFeaturesBack(GameLogFeatureDoor.LoginScreens))
+			{
+				return true;
+			}
+
+			using (this.PushingToView())
+			{
+				this.ShowKeepCharacter();
+				this.View.TellLoginScreensApart = app.TellLoginScreensApart;
+				this.View.LookUpCharacterNames = app.LookUpCharacterNames;
+			}
+
+			return false;
+		}
+
 		private async void SaveApplicationSettings()
 		{
+			if (!this.ConfirmLoginScreenSupportBack())
+			{
+				return;
+			}
+
 			this.CancelPendingCoalescedSave();
 			this.View.CommitActiveNumericUpDown();
 
@@ -221,6 +258,13 @@ namespace EveOPreview.Presenters
 					this._configuration.PreventPreviewColor = this.View.PreventPreviewColor;
 					frameSettingsChanged = true;
 				}
+
+				// The overwrite's image, the same way: this page's own, and the previews take it as they take the colour
+				if (!string.Equals(this._configuration.PreventPreviewImage ?? string.Empty, this.View.PreventPreviewImage, StringComparison.Ordinal))
+				{
+					this._configuration.PreventPreviewImage = this.View.PreventPreviewImage;
+					frameSettingsChanged = true;
+				}
 			}
 
 			// --- OverlayTabPage ---
@@ -264,8 +308,32 @@ namespace EveOPreview.Presenters
 				await this._mediator.Publish(new ThumbnailCycleGroupIndicatorUpdated());
 			}
 
-			// The thumbnail manager takes it up at its next refresh (see ThumbnailManager.SyncKeepCharacters)
-			this._configuration.KeepCharacterAfterLogOff = this.View.KeepCharacterAfterLogOff;
+			// The thumbnail manager takes it up at its next refresh (see ThumbnailManager.SyncKeepCharacters). Written only where the box
+			// differs from what it shows: while the game log features are refused it shows unticked, and that is not the player unticking
+			// it, so the profile keeps their value. A box EVE-O showed unticked and the player left alone is never written off: if the
+			// profile's value shows ticked now, the refusal was lifted since by whichever door (the wizard's box, a Yes at the Game log,
+			// Dotlan, Import characters or Login screens door, or a profile import's permissions), and the box shows that value again
+			bool keepLeftUnticked = !this.View.KeepCharacterAfterLogOff && !this._keepCharacterShown;
+			if (keepLeftUnticked)
+			{
+				if (this.KeepCharacterShown())
+				{
+					using (this.PushingToView())
+					{
+						this.ShowKeepCharacter();
+					}
+				}
+			}
+			else
+			{
+				if (this.View.KeepCharacterAfterLogOff != this.KeepCharacterShown())
+				{
+					this._configuration.KeepCharacterAfterLogOff = this.View.KeepCharacterAfterLogOff;
+				}
+
+				// The box shows the player's value, so their own untick from here is read as one
+				this._keepCharacterShown = this.View.KeepCharacterAfterLogOff;
+			}
 
 			// App-wide, so not in the profile but in the app settings file; written only when the player changed it
 			// (the thumbnail manager takes it up at its next refresh, see ThumbnailManager.SyncLaunchRoute)

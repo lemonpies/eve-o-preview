@@ -32,6 +32,12 @@ namespace EveOPreview.View
 			this._intelTitleLabel.Text = WizardForm.WizardText("IntelSection.Title", "Intel Routing Support");
 			this.IntelRoutingCheckBox.Text = WizardForm.WizardText("IntelRoutingCheckBox",
 				"Enable Intel Routing Support, a button or hotkey which on user activation opens up default browser to look up the pasted intel.");
+			// the hide boxes and the paste key, the words of 2026-11-24 too, the hide boxes in sentence case as the short texts are
+			// (locale_lint); the key box is named by its label
+			this.IntelHideCheckBox.Text = WizardForm.WizardText("IntelHideCheckBox", "Hide intel routing button");
+			this._intelPasteKeyLabel.Text = WizardForm.WizardText("IntelPasteKey", "Paste intel by hotkey");
+			this.IntelPasteKeyBox.AccessibleName = WizardForm.NameFromLabel(this._intelPasteKeyLabel.Text);
+			this.DotlanHideCheckBox.Text = WizardForm.WizardText("DotlanHideCheckBox", "Hide Dotlan routing button");
 			this._intelSingleLabel.Text = WizardForm.WizardText("IntelRouteSingle", "If a single line is pasted, it will open a zKillboard search for that player.");
 			this._intelLocalLabel.Text = WizardForm.WizardText("IntelRouteLocal", "If local pasted, Localthreat.xyz will be opened for those players.");
 			this._intelDscanLabel.Text = WizardForm.WizardText("IntelRouteDscan", "If multiple lines are pasted from dscan, dscan.info will be opened for that paste.");
