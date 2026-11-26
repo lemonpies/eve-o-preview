@@ -1,15 +1,52 @@
 using System;
+using System.Collections.Generic;
 using System.Drawing;
-using System.Linq;
 using System.Windows.Forms;
 using EveOPreview.Configuration;
 using EveOPreview.Configuration.Implementation;
+using EveOPreview.Services;
 using EveOPreview.View.Controls;
 
 namespace EveOPreview.View
 {
+	// The Overlay page as drawn on 2026-11-24 (docs/owner/overlay-page-2026-11-24.md): under the intro, one table of the components
+	// (Character name, System name, Custom label; Status events and Status effects; Highlight active client), each a row with its box and
+	// its Size, Position, Font, Font color, Edge color and Edge thickness where it has them, and the Dummy preview's column beside them;
+	// under it the lists of the status events and the status effects; last the alternative logs location
 	public partial class MainForm
 	{
+		// The table's columns, in the mock-up's order: the box with the component's name, then its settings, then the Dummy preview's
+		internal const int ComponentColumn = 0;
+		internal const int SizeColumn = 1;
+		internal const int PositionColumn = 2;
+		internal const int FontColumn = 3;
+		internal const int FontColorColumn = 4;
+		internal const int EdgeColorColumn = 5;
+		internal const int EdgeThicknessColumn = 6;
+		internal const int DummyColumn = 7;
+
+		// The smallest and largest point size a component's size slider gives its font
+		internal const int FontSizeMinimum = 6;
+		internal const int FontSizeMaximum = 36;
+
+		public TableLayoutPanel OverlayComponentsTable { get; private set; }
+		public TableLayoutPanel OverlayListsTable { get; private set; }
+		public TableLayoutPanel StatusEventsList { get; private set; }
+		public TableLayoutPanel StatusEffectsList { get; private set; }
+		public TrackBar OverlayLabelSizeSlider { get; private set; }
+		public TrackBar SystemNameLabelSizeSlider { get; private set; }
+		public TrackBar ClientLabelSizeSlider { get; private set; }
+
+		public ComboBox OverlayLabelPositionPicker => this.PositionPickerOf(LayoutPart.Name);
+		public ComboBox SystemNameLabelPositionPicker => this.PositionPickerOf(LayoutPart.SystemName);
+		public ComboBox ClientLabelPositionPicker => this.PositionPickerOf(LayoutPart.Label);
+		public ComboBox GameLogIconAnchorPicker => this.PositionPickerOf(LayoutPart.IconRow);
+
+		private ComboBox PositionPickerOf(LayoutPart part)
+		{
+			return this._positionPickers.TryGetValue(part, out ComboBox picker) ? picker : null;
+		}
+
 		private void InitOverlayPage()
 		{
 			if (this.OverlayTabPage == null)
@@ -40,28 +77,23 @@ namespace EveOPreview.View
 			this.ActiveClientOutlineStyleCombo.DrawItem += this.ActiveClientOutlineStyleCombo_DrawItem;
 			this.FillOutlineStyleChoices();
 
-			this.OverlayLabelOutlineSizeLabel = overlayPanel.Controls["label1"] as Label ?? new Label { Name = "OverlayLabelOutlineSizeLabel" };
 			this.ActiveClientOutlineStyleLabel = overlayPanel.Controls["label2"] as Label ?? new Label();
 			this.ActiveClientOutlineStyleLabel.Name = "ActiveClientOutlineStyleLabel";
-
-			this.OverlayLabelOutlineSizeLabel.Text = LocalizationExtensions.GetString($"{this.Name}.ContentTabControl.OverlayTabPage.OverlayLabelOutlineSizeLabel", "Outline size:");
-			this.ActiveClientOutlineStyleLabel.Text = LocalizationExtensions.GetString($"{this.Name}.ContentTabControl.OverlayTabPage.ActiveClientOutlineStyleLabel", "Outline style:");
 
 			overlayPanel.SuspendLayout();
 			overlayPanel.Controls.Clear();
 
-			// --- Top Panel: Intro Line under Page Title (Rule 2) ---
+			// The intro line under the page's title
 			FlowLayoutPanel topPanel = new FlowLayoutPanel
 			{
 				Name = "OverlayTopFlowPanel",
 				Dock = DockStyle.Top,
-				Height = this.LogicalToDeviceUnits(26),
-				AutoSize = false,
+				AutoSize = true,
+				AutoSizeMode = AutoSizeMode.GrowAndShrink,
 				WrapContents = false,
-				Padding = new Padding(2, 2, 2, 0),
+				Padding = new Padding(2, 2, 2, 2),
 				Margin = new Padding(0)
 			};
-
 			this.OverlayIntroLabel = new Label
 			{
 				Name = "OverlayIntroLabel",
@@ -70,90 +102,124 @@ namespace EveOPreview.View
 				Margin = new Padding(2, 2, 2, 0)
 			};
 			topPanel.Controls.Add(this.OverlayIntroLabel);
-			// The window that shows where each part sits stands beside the intro, in the page's one row with room; the Preview card below
-			// shows the same drawing on the page and opens the window too
-			topPanel.Controls.Add(this.BuildPreviewLayoutButton());
-			topPanel.Height = this.LogicalToDeviceUnits(28);
-			// Under it, the line that says where each part sits now (the places themselves are changed in that window)
-			FlowLayoutPanel placesPanel = this.BuildPlaceLine();
+			// The row the language change lays out again (MainForm.LongTexts.cs measures its first control)
+			this._pickersRow = topPanel;
 
-			// --- Columns Panel (Left and Right) ---
-			this._overlayColumnsPanel = new TableLayoutPanel
+			this.OverlayComponentsTable = this.BuildComponentsTable();
+			this.OverlayListsTable = this.BuildListsTable();
+			FlowLayoutPanel folderRow = this.BuildGameLogFolderRow();
+
+			overlayPanel.Controls.Add(folderRow);
+			overlayPanel.Controls.Add(this.OverlayListsTable);
+			overlayPanel.Controls.Add(this.OverlayComponentsTable);
+			overlayPanel.Controls.Add(topPanel);
+			// Docked tops stack in reverse of their z-order: the intro first, the components, the lists, the logs location last
+			folderRow.SendToBack();
+			this.OverlayListsTable.SendToBack();
+			this.OverlayComponentsTable.SendToBack();
+			topPanel.SendToBack();
+
+			this.EnableActiveClientHighlightCheckBox.CheckedChanged += (s, e) => this.UpdateActiveClientHighlightEnabledState();
+			this.UpdateActiveClientHighlightEnabledState();
+			this.ShowGameLogChoices();
+			this.InitOverlayToolTips();
+			// The pickers of this page draw the Dummy preview window again when their value changes
+			this.HookDummyPreviewSources();
+			// The window goes with the page: another page shown, or the settings window hidden
+			this.OverlayTabPage.ParentChanged += (s, e) =>
 			{
-				Name = "OverlayColumnsPanel",
-				Dock = DockStyle.Top,
+				if (this.OverlayTabPage.Parent == null)
+				{
+					this.CloseDummyPreviewWindow();
+				}
+			};
+			this.VisibleChanged += (s, e) =>
+			{
+				if (!this.Visible)
+				{
+					this.CloseDummyPreviewWindow();
+				}
+			};
+
+			overlayPanel.ResumeLayout(true);
+		}
+
+		private TableLayoutPanel NewGrid(string name, int columns)
+		{
+			TableLayoutPanel grid = new TableLayoutPanel
+			{
+				Name = name,
+				ColumnCount = columns,
 				AutoSize = true,
 				AutoSizeMode = AutoSizeMode.GrowAndShrink,
-				ColumnCount = 2,
-				RowCount = 1,
-				Padding = new Padding(0),
-				Margin = new Padding(0)
+				Padding = Padding.Empty,
+				Margin = Padding.Empty
 			};
-			this._overlayColumnsPanel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
-			this._overlayColumnsPanel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
-			this._overlayColumnsPanel.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-
-			// --- Left Column ---
-			FlowLayoutPanel leftFlow = new FlowLayoutPanel
+			for (int i = 0; i < columns; i++)
 			{
-				Name = "OverlayLeftFlowPanel",
-				Dock = DockStyle.Fill,
-				FlowDirection = FlowDirection.TopDown,
-				WrapContents = false,
-				AutoSize = true,
-				AutoSizeMode = AutoSizeMode.GrowAndShrink,
-				AutoScroll = false,
-				Padding = new Padding(0),
-				Margin = new Padding(0)
-			};
+				grid.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+			}
 
-			// Group 1: Character label (Visible)
-			this.CharacterLabelGroupBox = new GroupBox
-			{
-				Name = "CharacterLabelGroupBox",
-				Text = LocalizationExtensions.GetString(
-					$"{this.Name}.ContentTabControl.OverlayTabPage.CharacterLabelGroupBox", "Name and label"),
-				Width = this.LogicalToDeviceUnits(260),
-				AutoSize = true,
-				AutoSizeMode = AutoSizeMode.GrowOnly,
-				Padding = new Padding(4, 1, 4, 1),
-				Margin = new Padding(2, 0, 2, 2)
-			};
+			return grid;
+		}
 
-			FlowLayoutPanel charFlow = new FlowLayoutPanel
+		// A row of the grid: its controls by column (null leaves a cell empty). Returns the row's index
+		private static int AddGridRow(TableLayoutPanel grid, params Control[] cells)
+		{
+			int row = grid.RowCount;
+			grid.RowCount = row + 1;
+			grid.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+			for (int column = 0; column < cells.Length; column++)
 			{
-				Dock = DockStyle.Fill,
-				FlowDirection = FlowDirection.TopDown,
-				WrapContents = false,
-				AutoSize = true,
-				AutoSizeMode = AutoSizeMode.GrowAndShrink,
-				Padding = new Padding(0),
-				Margin = new Padding(0)
-			};
+				if (cells[column] != null)
+				{
+					grid.Controls.Add(cells[column], column, row);
+				}
+			}
+
+			return row;
+		}
+
+		// A column's heading: a label of the page, by its name (its locale key)
+		private Label NewHeader(string name, string english, bool firstOfBlock = false)
+		{
+			return this.StyleHeader(new Label { Name = name, Text = MainForm.GameLogText(name, english) }, firstOfBlock);
+		}
+
+		private Label StyleHeader(Label header, bool firstOfBlock)
+		{
+			header.AutoSize = true;
+			header.UseMnemonic = false;
+			header.Margin = new Padding(2, firstOfBlock ? this.LogicalToDeviceUnits(8) : 2, 2, 0);
+			header.Anchor = AnchorStyles.Left | AnchorStyles.Bottom;
+			return header;
+		}
+
+		// The components' table, the mock-up's three upper blocks: each block a header row, then its rows. The Dummy preview's column
+		// holds its heading and the button that opens the window, two rows high
+		private TableLayoutPanel BuildComponentsTable()
+		{
+			TableLayoutPanel table = this.NewGrid("OverlayComponentsTable", 8);
+			table.Dock = DockStyle.Top;
+			table.Padding = new Padding(2, 0, 2, 0);
+
+			// Block 1: Character name, System name, Custom label. The headings of the font and outline columns are the captions the system
+			// label's card had (their names and texts), and the character name's captions are the same headings
+			this.SystemNameLabelFontLabel = this.NewHeader("SystemNameLabelFontLabel", "Font:");
+			this.SystemNameLabelColorLabel = this.NewHeader("SystemNameLabelColorLabel", "Color:");
+			this.SystemNameLabelOutlineColorLabel = this.NewHeader("SystemNameLabelOutlineColorLabel", "Outline color:");
+			this.SystemNameLabelOutlineSizeLabel = this.NewHeader("SystemNameLabelOutlineSizeLabel", "Outline size (px):");
+			this.OverlayLabelFontLabel = this.SystemNameLabelFontLabel;
+			this.OverlayLabelOutlineSizeLabel = this.SystemNameLabelOutlineSizeLabel;
+			Label dummyHeader = this.NewHeader("DummyPreviewHeaderLabel", "Dummy preview:");
+			dummyHeader.Margin = new Padding(this.LogicalToDeviceUnits(8), 2, 2, 0);
+			MainForm.AddGridRow(table,
+				this.NewHeader("ComponentHeaderLabel", "Component:"), this.NewHeader("SizeHeaderLabel", "Size:"), this.NewHeader("PositionHeaderLabel", "Position:"),
+				this.SystemNameLabelFontLabel, this.SystemNameLabelColorLabel, this.SystemNameLabelOutlineColorLabel, this.SystemNameLabelOutlineSizeLabel, dummyHeader);
 
 			this.ShowThumbnailOverlaysCheckBox.AutoSize = true;
-			this.ShowThumbnailOverlaysCheckBox.Margin = new Padding(2, 1, 2, 1);
-
-			// Font Row
-			FlowLayoutPanel fontRow = new FlowLayoutPanel
-			{
-				FlowDirection = FlowDirection.LeftToRight,
-				WrapContents = false,
-				AutoSize = true,
-				AutoSizeMode = AutoSizeMode.GrowAndShrink,
-				Margin = new Padding(2, 1, 2, 1)
-			};
-			// The same font picker as the system label's: a button that shows the font name and size, which are its text, so as wide as they need
-			this.OverlayLabelFontLabel = new Label
-			{
-				Name = "OverlayLabelFontLabel",
-				Text = LocalizationExtensions.GetString($"{this.Name}.ContentTabControl.OverlayTabPage.OverlayLabelFontLabel", "Font:"),
-				AutoSize = true,
-				Margin = new Padding(0, 3, 4, 0)
-			};
-			this.btnLabelFont.Size = new Size(this.LogicalToDeviceUnits(120), this.LogicalToDeviceUnits(24));
-			this.KeepButtonWide(this.btnLabelFont, this.LogicalToDeviceUnits(120));
-			this.btnLabelFont.Margin = new Padding(0, 0, 2, 0);
+			this.ShowThumbnailOverlaysCheckBox.Margin = new Padding(2, 2, 2, 1);
+			this.OverlayLabelSizeSlider = this.BuildFontSizeSlider(this.btnLabelFont, "OverlayLabelSizeSlider");
 			this.btnLabelFont.ValueChanged += (s, e) =>
 			{
 				if (!this._suppressEvents)
@@ -161,380 +227,225 @@ namespace EveOPreview.View
 					this.OptionChanged_Handler(s, e);
 				}
 			};
-			fontRow.Controls.Add(this.OverlayLabelFontLabel);
-			fontRow.Controls.Add(this.btnLabelFont);
+			int nameRow = MainForm.AddGridRow(table, this.ShowThumbnailOverlaysCheckBox, this.OverlayLabelSizeSlider,
+				this.BuildPositionPicker(LayoutPart.Name, "OverlayLabelPositionPicker"), this.StyleFontButton(this.btnLabelFont),
+				this.StyleSwatch(this.OverlayLabelColorButton, "MainForm.Accessible.LabelColor", "Character name color"),
+				this.StyleSwatch(this.OverlayLabelOutlineColorButton, "MainForm.Accessible.LabelOutlineColor", "Character name edge color"),
+				this.StyleThickness(this.OverlayLabelOutlineSizeNumericEdit));
+			Button open = this.BuildOpenDummyPreviewButton();
+			table.Controls.Add(open, MainForm.DummyColumn, nameRow);
+			table.SetRowSpan(open, 2);
 
-			// Colors Row
-			FlowLayoutPanel colorRow = new FlowLayoutPanel
+			this.BuildSystemNameControls();
+			MainForm.AddGridRow(table, this.BuildGameLogBox(MainForm.SystemNameRow), this.SystemNameLabelSizeSlider,
+				this.BuildPositionPicker(LayoutPart.SystemName, "SystemNameLabelPositionPicker"), this.StyleFontButton(this.SystemNameLabelFontButton),
+				this.SystemNameLabelColorButton, this.SystemNameLabelOutlineColorButton, this.StyleThickness(this.SystemNameLabelOutlineSizeNumericEdit));
+			this.GameLogSystemNameCheckBox = this.GameLogBox(MainForm.SystemNameRow.Name);
+
+			this.BuildClientLabelControls();
+			MainForm.AddGridRow(table, this.ClientLabelEnabledCheckBox, this.ClientLabelSizeSlider,
+				this.BuildPositionPicker(LayoutPart.Label, "ClientLabelPositionPicker"), this.StyleFontButton(this.ClientLabelFontButton),
+				this.ClientLabelColorButton, this.ClientLabelOutlineColorButton, this.StyleThickness(this.ClientLabelOutlineSizeNumericEdit));
+
+			// Block 2: Status events (the main switch, the icons' size and corner) and Status effects (the bleed's box)
+			MainForm.AddGridRow(table, this.NewHeader("StatusComponentHeaderLabel", "Component:", true), this.NewHeader("StatusSizeHeaderLabel", "Size:", true),
+				this.NewHeader("StatusPositionHeaderLabel", "Position:", true));
+			this.GameLogEnabledCheckBox = this.BuildGameLogBox(MainForm.StatusEventsRow);
+			this.GameLogIconSizeSlider = this.NewSlider("GameLogIconSizeSlider", ThumbnailLimits.GameLogIconSizePercentMin, ThumbnailLimits.GameLogIconSizePercentMax, 72);
+			this.GameLogIconSizeSlider.SmallChange = 10;
+			this.GameLogIconSizeSlider.LargeChange = 10;
+			this.GameLogIconSizeSlider.ValueChanged += (s, e) =>
 			{
-				FlowDirection = FlowDirection.LeftToRight,
-				WrapContents = false,
-				AutoSize = true,
-				AutoSizeMode = AutoSizeMode.GrowAndShrink,
-				Margin = new Padding(2, 1, 2, 1)
+				if (!this._suppressEvents)
+				{
+					this.GameLogChoicesEdited(choices => choices.IconSizePercent = this.GameLogIconSizeSlider.Value);
+				}
 			};
-			this.OverlayLabelColourLabel.AutoSize = true;
-			this.OverlayLabelColourLabel.Margin = new Padding(0, 3, 4, 0);
-			this.OverlayLabelColorButton.Size = new Size(this.LogicalToDeviceUnits(48), this.LogicalToDeviceUnits(20));
-			this.OverlayLabelColorButton.Cursor = Cursors.Hand;
-			this.OverlayLabelColorButton.AccessibleName = LocalizationExtensions.GetString("MainForm.Accessible.LabelColor", "Label color");
-			this.OverlayLabelColorButton.Margin = new Padding(0, 1, 2, 0);
+			MainForm.AddGridRow(table, this.GameLogEnabledCheckBox, this.GameLogIconSizeSlider, this.BuildPositionPicker(LayoutPart.IconRow, "GameLogIconAnchorPicker"));
+			this.GameLogStatusBleedCheckBox = this.BuildGameLogBox(MainForm.StatusEffectsRow);
+			MainForm.AddGridRow(table, this.GameLogStatusBleedCheckBox);
 
-			this.OverlayLabelOutlineColourLabel.AutoSize = true;
-			this.OverlayLabelOutlineColourLabel.Margin = new Padding(0, 3, 4, 0);
-			this.OverlayLabelOutlineColorButton.Size = new Size(this.LogicalToDeviceUnits(48), this.LogicalToDeviceUnits(20));
-			this.OverlayLabelOutlineColorButton.Cursor = Cursors.Hand;
-			this.OverlayLabelOutlineColorButton.AccessibleName = LocalizationExtensions.GetString("MainForm.Accessible.LabelOutlineColor", "Label outline color");
-			this.OverlayLabelOutlineColorButton.Margin = new Padding(0, 1, 2, 0);
-
-			// the outline color is a row of its own, so every row of the card is a label and its input and the inputs stand in one column
-			FlowLayoutPanel outlineColorRow = new FlowLayoutPanel
-			{
-				FlowDirection = FlowDirection.LeftToRight,
-				WrapContents = false,
-				AutoSize = true,
-				AutoSizeMode = AutoSizeMode.GrowAndShrink,
-				Margin = new Padding(2, 1, 2, 1)
-			};
-			colorRow.Controls.Add(this.OverlayLabelColourLabel);
-			colorRow.Controls.Add(this.OverlayLabelColorButton);
-			outlineColorRow.Controls.Add(this.OverlayLabelOutlineColourLabel);
-			outlineColorRow.Controls.Add(this.OverlayLabelOutlineColorButton);
-
-			// Outline size Row
-			FlowLayoutPanel outlineSizeRow = new FlowLayoutPanel
-			{
-				FlowDirection = FlowDirection.LeftToRight,
-				WrapContents = false,
-				AutoSize = true,
-				AutoSizeMode = AutoSizeMode.GrowAndShrink,
-				Margin = new Padding(2, 1, 2, 1)
-			};
-			this.OverlayLabelOutlineSizeLabel.AutoSize = true;
-			this.OverlayLabelOutlineSizeLabel.Margin = new Padding(0, 3, 4, 0);
-			this.OverlayLabelOutlineSizeNumericEdit.Width = this.LogicalToDeviceUnits(56);
-			this.OverlayLabelOutlineSizeNumericEdit.Margin = new Padding(0, 0, 2, 0);
-			outlineSizeRow.Controls.Add(this.OverlayLabelOutlineSizeLabel);
-			outlineSizeRow.Controls.Add(this.OverlayLabelOutlineSizeNumericEdit);
-
-			charFlow.Controls.Add(this.ShowThumbnailOverlaysCheckBox);
-			charFlow.Controls.Add(fontRow);
-			charFlow.Controls.Add(colorRow);
-			charFlow.Controls.Add(outlineColorRow);
-			charFlow.Controls.Add(outlineSizeRow);
-			this.CharacterLabelGroupBox.Controls.Add(charFlow);
-
-			// Group 2: System label (shown with the switch off too)
-			this.SystemLabelGroupBox = new GroupBox
-			{
-				Name = "SystemLabelGroupBox",
-				Text = LocalizationExtensions.GetString(
-					$"{this.Name}.ContentTabControl.OverlayTabPage.SystemLabelGroupBox", "System label"),
-				Width = this.LogicalToDeviceUnits(260),
-				AutoSize = true,
-				AutoSizeMode = AutoSizeMode.GrowOnly,
-				Padding = new Padding(4, 1, 4, 1),
-				Margin = new Padding(2, 2, 2, 2)
-			};
-
-			FlowLayoutPanel sysFlow = new FlowLayoutPanel
-			{
-				Dock = DockStyle.Fill,
-				FlowDirection = FlowDirection.TopDown,
-				WrapContents = false,
-				AutoSize = true,
-				AutoSizeMode = AutoSizeMode.GrowAndShrink,
-				Padding = new Padding(0),
-				Margin = new Padding(0)
-			};
-
-			// Active client highlight thickness row
-			FlowLayoutPanel thickRow = new FlowLayoutPanel
-			{
-				Name = "HighlightThicknessRow",
-				FlowDirection = FlowDirection.LeftToRight,
-				WrapContents = false,
-				AutoSize = true,
-				AutoSizeMode = AutoSizeMode.GrowAndShrink,
-				Margin = new Padding(2, 1, 2, 1),
-				Visible = this.ShowAdvancedOptions
-			};
-			this.HighlightThicknessRow = thickRow;
-			this.HighlightThicknessLabel = new Label
-			{
-				Name = "HighlightThicknessLabel",
-				Text = LocalizationExtensions.GetString($"{this.Name}.ContentTabControl.OverlayTabPage.HighlightThicknessLabel", "Highlight thickness:"),
-				AutoSize = true,
-				Margin = new Padding(0, 3, 4, 0)
-			};
+			// Block 3: Highlight active client, its name over the size and position columns, its style under the font's heading, its colour
+			// under the edge colour's and its thickness under the edge thickness'
+			this.ActiveClientOutlineStyleLabel.Text = MainForm.GameLogText("ActiveClientOutlineStyleLabel", "Highlight style:");
+			this.HighlightColorLabel.Text = MainForm.GameLogText("HighlightColorLabel", "Highlight color:");
+			this.HighlightThicknessLabel = new Label { Name = "HighlightThicknessLabel", Text = MainForm.GameLogText("HighlightThicknessLabel", "Highlight thickness (px):") };
+			MainForm.AddGridRow(table, this.NewHeader("HighlightComponentHeaderLabel", "Component:", true), null, null,
+				this.StyleHeader(this.ActiveClientOutlineStyleLabel, true), null, this.StyleHeader(this.HighlightColorLabel, true),
+				this.StyleHeader(this.HighlightThicknessLabel, true));
+			this.EnableActiveClientHighlightCheckBox.AutoSize = true;
+			this.EnableActiveClientHighlightCheckBox.Margin = new Padding(2, 2, 2, 1);
+			this.ActiveClientOutlineStyleCombo.Width = this.LogicalToDeviceUnits(110);
+			this.ActiveClientOutlineStyleCombo.Margin = new Padding(2, 1, 2, 1);
 			this.ActiveClientHighlightThicknessNumericEdit = new NumericUpDown
 			{
 				Name = "ActiveClientHighlightThicknessNumericEdit",
 				Minimum = ThumbnailLimits.ActiveClientHighlightThicknessMin,
 				Maximum = ThumbnailLimits.ActiveClientHighlightThicknessMax,
 				Increment = 1,
-				Value = 4,
-				Width = this.LogicalToDeviceUnits(56),
-				Margin = new Padding(0, 0, 2, 0)
+				Value = 4
 			};
 			this.ActiveClientHighlightThicknessNumericEdit.ValueChanged += (s, e) =>
 			{
 				if (this._suppressEvents) return;
 				this.ActiveClientHighlightThicknessChanged?.Invoke((int)this.ActiveClientHighlightThicknessNumericEdit.Value);
 			};
-			thickRow.Controls.Add(this.HighlightThicknessLabel);
-			thickRow.Controls.Add(this.ActiveClientHighlightThicknessNumericEdit);
-
-			// System Name Label Font row
-			FlowLayoutPanel sysFontRow = new FlowLayoutPanel
+			// The thickness is an Advanced setting: its cell shows with the switch on (MainForm.Advanced.cs)
+			this.HighlightThicknessRow = new FlowLayoutPanel
 			{
-				FlowDirection = FlowDirection.LeftToRight,
-				WrapContents = false,
+				Name = "HighlightThicknessRow",
 				AutoSize = true,
 				AutoSizeMode = AutoSizeMode.GrowAndShrink,
+				WrapContents = false,
+				Padding = Padding.Empty,
+				Margin = Padding.Empty,
+				Visible = this.ShowAdvancedOptions
+			};
+			this.HighlightThicknessRow.Controls.Add(this.StyleThickness(this.ActiveClientHighlightThicknessNumericEdit));
+			MainForm.AddGridRow(table, this.EnableActiveClientHighlightCheckBox, null, null, this.ActiveClientOutlineStyleCombo, null,
+				this.StyleSwatch(this.ActiveClientHighlightColorButton, "MainForm.Accessible.HighlightColor", "Highlight color"), this.HighlightThicknessRow);
+			table.SetColumnSpan(this.EnableActiveClientHighlightCheckBox, 3);
+			return table;
+		}
+
+		// The two lists side by side: the status events on the left, the status effects with their bleeds on the right
+		private TableLayoutPanel BuildListsTable()
+		{
+			TableLayoutPanel lists = this.NewGrid("OverlayListsTable", 2);
+			lists.Dock = DockStyle.Top;
+			lists.Padding = new Padding(2, this.LogicalToDeviceUnits(6), 2, 0);
+
+			this.StatusEventsList = this.NewGrid("StatusEventsList", 1);
+			this.StatusEventsList.Margin = new Padding(0, 0, this.LogicalToDeviceUnits(24), 0);
+			this.StatusEventsTitleLabel = this.NewTitle("StatusEventsTitleLabel", "Status events (symbols)");
+			MainForm.AddGridRow(this.StatusEventsList, this.StatusEventsTitleLabel);
+			MainForm.AddGridRow(this.StatusEventsList, this.NewHeader("StatusEventsEventHeaderLabel", "Event:"));
+			foreach (GameLogBoxRow row in MainForm.StatusEventRows)
+			{
+				MainForm.AddGridRow(this.StatusEventsList, this.BuildGameLogBox(row));
+			}
+
+			this.StatusEffectsList = this.NewGrid("StatusEffectsList", 4);
+			this.StatusEffectsTitleLabel = this.NewTitle("StatusEffectsTitleLabel", "Status effects (bleed effects)");
+			MainForm.AddGridRow(this.StatusEffectsList, this.StatusEffectsTitleLabel);
+			this.StatusEffectsList.SetColumnSpan(this.StatusEffectsTitleLabel, 4);
+			MainForm.AddGridRow(this.StatusEffectsList, this.NewHeader("StatusEffectsEffectHeaderLabel", "Effect:"), this.NewHeader("StatusEffectsIntensityXHeaderLabel", "Intensity X:"),
+				this.NewHeader("StatusEffectsIntensityYHeaderLabel", "Intensity Y:"), this.NewHeader("StatusEffectsColorHeaderLabel", "Color:"));
+			foreach (StatusEffectRow row in MainForm.StatusEffectRows)
+			{
+				// The mock-up's gap: the effects that last while they act, then those that end by themselves
+				if (row.Kind == GameLogMarkerKind.UnderFire)
+				{
+					this.StatusEffectsList.RowCount++;
+					this.StatusEffectsList.RowStyles.Add(new RowStyle(SizeType.Absolute, this.LogicalToDeviceUnits(6)));
+				}
+
+				BleedRowControls bleed = this.BuildBleedControls(row.Kind);
+				MainForm.AddGridRow(this.StatusEffectsList, this.BuildGameLogBox(row), bleed.Reach, bleed.Strength, bleed.Colour);
+			}
+
+			MainForm.AddGridRow(lists, this.StatusEventsList, this.StatusEffectsList);
+			return lists;
+		}
+
+		private Label NewTitle(string name, string english)
+		{
+			Label title = new Label
+			{
+				Name = name,
+				Text = MainForm.GameLogText(name, english),
+				AutoSize = true,
+				UseMnemonic = false,
+				Margin = new Padding(2, 2, 2, 2)
+			};
+			title.Font = new Font(title.Font, FontStyle.Bold);
+			return title;
+		}
+
+		// A slider of the page: flat, as high as a row, without ticks
+		private TrackBar NewSlider(string name, int minimum, int maximum, int logicalWidth)
+		{
+			return new TrackBar
+			{
+				Name = name,
+				AutoSize = false,
+				TickStyle = TickStyle.None,
+				Minimum = minimum,
+				Maximum = maximum,
+				SmallChange = 1,
+				LargeChange = Math.Max(1, (maximum - minimum) / 8),
+				Size = new Size(this.LogicalToDeviceUnits(logicalWidth), this.LogicalToDeviceUnits(24)),
 				Margin = new Padding(2, 1, 2, 1)
 			};
-			this.SystemNameLabelFontLabel = new Label
+		}
+
+		// A component's Size: the point size of its font. The slider and the font picker show one font: a size picked in either is the
+		// other's at once, and the slider's goes through the picker, so it is saved as a font picked there is
+		private TrackBar BuildFontSizeSlider(FontButton font, string name)
+		{
+			TrackBar slider = this.NewSlider(name, MainForm.FontSizeMinimum, MainForm.FontSizeMaximum, 72);
+			bool following = false;
+			void Follow()
 			{
-				Name = "SystemNameLabelFontLabel",
-				Text = LocalizationExtensions.GetString($"{this.Name}.ContentTabControl.OverlayTabPage.SystemNameLabelFontLabel", "Font:"),
-				AutoSize = true,
-				Margin = new Padding(0, 3, 4, 0)
-			};
-			this.SystemNameLabelFontButton = new FontButton
+				following = true;
+				try
+				{
+					slider.Value = Math.Max(slider.Minimum, Math.Min(slider.Maximum, (int)Math.Round(font.Value.SizeInPoints)));
+				}
+				finally
+				{
+					following = false;
+				}
+			}
+
+			font.ValueChanged += (s, e) => Follow();
+			slider.ValueChanged += (s, e) =>
 			{
-				Name = "SystemNameLabelFontButton",
-				Width = this.LogicalToDeviceUnits(120),
-				Height = this.LogicalToDeviceUnits(26),
-				Margin = new Padding(0, 0, 2, 0)
+				if (!following && (Math.Abs(font.Value.SizeInPoints - slider.Value) >= 0.5f))
+				{
+					font.Value = new Font(font.Value.Name, slider.Value, font.Value.Style);
+				}
 			};
+			Follow();
+			return slider;
+		}
+
+		private FontButton StyleFontButton(FontButton font)
+		{
+			font.Height = this.LogicalToDeviceUnits(26);
+			font.Margin = new Padding(2, 0, 2, 0);
 			// The font's name and size are its text: as wide as they need
-			this.KeepButtonWide(this.SystemNameLabelFontButton, this.LogicalToDeviceUnits(120));
-			this.SystemNameLabelFontButton.ValueChanged += (s, e) =>
-			{
-				if (this._suppressEvents) return;
-				this.SystemNameLabelFontChanged?.Invoke(this.SystemNameLabelFontButton.Value);
-			};
-			sysFontRow.Controls.Add(this.SystemNameLabelFontLabel);
-			sysFontRow.Controls.Add(this.SystemNameLabelFontButton);
+			this.KeepButtonWide(font, this.LogicalToDeviceUnits(120));
+			return font;
+		}
 
-			// System Name Color Row
-			FlowLayoutPanel sysColorRow = new FlowLayoutPanel
-			{
-				FlowDirection = FlowDirection.LeftToRight,
-				WrapContents = false,
-				AutoSize = true,
-				AutoSizeMode = AutoSizeMode.GrowAndShrink,
-				Margin = new Padding(2, 1, 2, 1)
-			};
-			this.SystemNameLabelColorLabel = new Label
-			{
-				Name = "SystemNameLabelColorLabel",
-				Text = LocalizationExtensions.GetString($"{this.Name}.ContentTabControl.OverlayTabPage.SystemNameLabelColorLabel", "Color:"),
-				AutoSize = true,
-				Margin = new Padding(0, 3, 4, 0)
-			};
-			this.SystemNameLabelColorButton = new ColorSwatch
-			{
-				Name = "SystemNameLabelColorButton",
-				// The Overlay page's own tooltip says what the swatch is for; the swatch's default text (about #000001) is not shown on top
-				ToolTipText = null,
-				Value = Color.Orange,
-				Size = new Size(this.LogicalToDeviceUnits(48), this.LogicalToDeviceUnits(20)),
-				Margin = new Padding(0, 1, 2, 0),
-				AccessibleName = LocalizationExtensions.GetString("MainForm.Accessible.SystemLabelColor", "System label color")
-			};
-			this.SystemNameLabelColorButton.ColorChanged += (s, e) =>
-			{
-				if (this._suppressEvents) return;
-				this.SystemNameLabelColorChanged?.Invoke(this.SystemNameLabelColorButton.Value);
-			};
-			sysColorRow.Controls.Add(this.SystemNameLabelColorLabel);
-			sysColorRow.Controls.Add(this.SystemNameLabelColorButton);
+		private ColorSwatch StyleSwatch(ColorSwatch swatch, string accessibleKey, string accessibleEnglish)
+		{
+			swatch.Size = new Size(this.LogicalToDeviceUnits(48), this.LogicalToDeviceUnits(20));
+			swatch.Cursor = Cursors.Hand;
+			swatch.AccessibleName = LocalizationExtensions.GetString(accessibleKey, accessibleEnglish);
+			swatch.Margin = new Padding(2, 3, 2, 1);
+			return swatch;
+		}
 
-			// System Name Outline Color Row
-			FlowLayoutPanel sysOutlineColorRow = new FlowLayoutPanel
+		private NumericUpDown StyleThickness(NumericUpDown thickness)
+		{
+			thickness.Width = this.LogicalToDeviceUnits(52);
+			thickness.Margin = new Padding(2, 1, 2, 1);
+			return thickness;
+		}
+
+		// The page's controls in the order the mock-up has them, for the tests and the walkers: every row of the components' table
+		internal IEnumerable<Control> ComponentRow(int row)
+		{
+			for (int column = 0; column < this.OverlayComponentsTable.ColumnCount; column++)
 			{
-				FlowDirection = FlowDirection.LeftToRight,
-				WrapContents = false,
-				AutoSize = true,
-				AutoSizeMode = AutoSizeMode.GrowAndShrink,
-				Margin = new Padding(2, 1, 2, 1)
-			};
-			this.SystemNameLabelOutlineColorLabel = new Label
-			{
-				Name = "SystemNameLabelOutlineColorLabel",
-				Text = LocalizationExtensions.GetString($"{this.Name}.ContentTabControl.OverlayTabPage.SystemNameLabelOutlineColorLabel", "Outline color:"),
-				AutoSize = true,
-				Margin = new Padding(0, 3, 4, 0)
-			};
-			this.SystemNameLabelOutlineColorButton = new ColorSwatch
-			{
-				Name = "SystemNameLabelOutlineColorButton",
-				ToolTipText = null,
-				Value = Color.Black,
-				Size = new Size(this.LogicalToDeviceUnits(48), this.LogicalToDeviceUnits(20)),
-				Margin = new Padding(0, 1, 2, 0),
-				AccessibleName = LocalizationExtensions.GetString("MainForm.Accessible.SystemLabelOutlineColor", "System label outline color")
-			};
-			this.SystemNameLabelOutlineColorButton.ColorChanged += (s, e) =>
-			{
-				if (this._suppressEvents) return;
-				this.SystemNameLabelOutlineColorChanged?.Invoke(this.SystemNameLabelOutlineColorButton.Value);
-			};
-			sysOutlineColorRow.Controls.Add(this.SystemNameLabelOutlineColorLabel);
-			sysOutlineColorRow.Controls.Add(this.SystemNameLabelOutlineColorButton);
-
-			// System Name Outline size Row
-			FlowLayoutPanel sysOutlineSizeRow = new FlowLayoutPanel
-			{
-				FlowDirection = FlowDirection.LeftToRight,
-				WrapContents = false,
-				AutoSize = true,
-				AutoSizeMode = AutoSizeMode.GrowAndShrink,
-				Margin = new Padding(2, 1, 2, 1)
-			};
-			this.SystemNameLabelOutlineSizeLabel = new Label
-			{
-				Name = "SystemNameLabelOutlineSizeLabel",
-				Text = LocalizationExtensions.GetString($"{this.Name}.ContentTabControl.OverlayTabPage.SystemNameLabelOutlineSizeLabel", "Outline size:"),
-				AutoSize = true,
-				Margin = new Padding(0, 3, 4, 0)
-			};
-			this.SystemNameLabelOutlineSizeNumericEdit = new NumericUpDown
-			{
-				Name = "SystemNameLabelOutlineSizeNumericEdit",
-				Minimum = 0,
-				Maximum = 10,
-				Increment = 1,
-				Value = 1,
-				Width = this.LogicalToDeviceUnits(56),
-				Margin = new Padding(0, 0, 2, 0)
-			};
-			this.SystemNameLabelOutlineSizeNumericEdit.ValueChanged += (s, e) =>
-			{
-				if (this._suppressEvents) return;
-				this.SystemNameLabelOutlineSizeChanged?.Invoke((int)this.SystemNameLabelOutlineSizeNumericEdit.Value);
-			};
-			sysOutlineSizeRow.Controls.Add(this.SystemNameLabelOutlineSizeLabel);
-			sysOutlineSizeRow.Controls.Add(this.SystemNameLabelOutlineSizeNumericEdit);
-
-			sysFlow.Controls.Add(sysFontRow);
-			sysFlow.Controls.Add(sysColorRow);
-			sysFlow.Controls.Add(sysOutlineColorRow);
-			sysFlow.Controls.Add(sysOutlineSizeRow);
-			this.SystemLabelGroupBox.Controls.Add(sysFlow);
-
-			leftFlow.Controls.Add(this.CharacterLabelGroupBox);
-			leftFlow.Controls.Add(this.SystemLabelGroupBox);
-			// The custom label's card, beside the system label's, in its style
-			leftFlow.Controls.Add(this.BuildClientLabelCard());
-
-			// --- Right Column ---
-			FlowLayoutPanel rightFlow = new FlowLayoutPanel
-			{
-				Name = "OverlayRightFlowPanel",
-				Dock = DockStyle.Fill,
-				FlowDirection = FlowDirection.TopDown,
-				WrapContents = false,
-				AutoSize = true,
-				AutoSizeMode = AutoSizeMode.GrowAndShrink,
-				AutoScroll = false,
-				Padding = new Padding(0),
-				Margin = new Padding(0)
-			};
-
-			// Group 3: Highlight (Visible)
-			this.HighlightGroupBox = new GroupBox
-			{
-				Name = "HighlightGroupBox",
-				Text = LocalizationExtensions.GetString(
-					$"{this.Name}.ContentTabControl.OverlayTabPage.HighlightGroupBox", "Highlight"),
-				Width = this.LogicalToDeviceUnits(260),
-				AutoSize = true,
-				AutoSizeMode = AutoSizeMode.GrowOnly,
-				Padding = new Padding(4, 1, 4, 1),
-				Margin = new Padding(2, 0, 2, 2)
-			};
-
-			FlowLayoutPanel hlFlow = new FlowLayoutPanel
-			{
-				Dock = DockStyle.Fill,
-				FlowDirection = FlowDirection.TopDown,
-				WrapContents = false,
-				AutoSize = true,
-				AutoSizeMode = AutoSizeMode.GrowAndShrink,
-				Padding = new Padding(0),
-				Margin = new Padding(0)
-			};
-
-			this.EnableActiveClientHighlightCheckBox.AutoSize = true;
-			this.EnableActiveClientHighlightCheckBox.Margin = new Padding(2, 1, 2, 1);
-
-			// Highlight Color Row
-			FlowLayoutPanel hlColorRow = new FlowLayoutPanel
-			{
-				FlowDirection = FlowDirection.LeftToRight,
-				WrapContents = false,
-				AutoSize = true,
-				AutoSizeMode = AutoSizeMode.GrowAndShrink,
-				Margin = new Padding(2, 1, 2, 1)
-			};
-			this.HighlightColorLabel.AutoSize = true;
-			this.HighlightColorLabel.Margin = new Padding(0, 3, 4, 0);
-			this.ActiveClientHighlightColorButton.Size = new Size(this.LogicalToDeviceUnits(48), this.LogicalToDeviceUnits(20));
-			this.ActiveClientHighlightColorButton.Cursor = Cursors.Hand;
-			this.ActiveClientHighlightColorButton.AccessibleName = LocalizationExtensions.GetString("MainForm.Accessible.HighlightColor", "Highlight color");
-			this.ActiveClientHighlightColorButton.Margin = new Padding(0, 1, 2, 0);
-			hlColorRow.Controls.Add(this.HighlightColorLabel);
-			hlColorRow.Controls.Add(this.ActiveClientHighlightColorButton);
-
-			// Outline style Row
-			FlowLayoutPanel styleRow = new FlowLayoutPanel
-			{
-				FlowDirection = FlowDirection.LeftToRight,
-				WrapContents = false,
-				AutoSize = true,
-				AutoSizeMode = AutoSizeMode.GrowAndShrink,
-				Margin = new Padding(2, 1, 2, 1)
-			};
-			this.ActiveClientOutlineStyleLabel.AutoSize = true;
-			this.ActiveClientOutlineStyleLabel.Margin = new Padding(0, 3, 4, 0);
-			this.ActiveClientOutlineStyleCombo.Width = this.LogicalToDeviceUnits(110);
-			this.ActiveClientOutlineStyleCombo.Margin = new Padding(0, 0, 2, 0);
-			styleRow.Controls.Add(this.ActiveClientOutlineStyleLabel);
-			styleRow.Controls.Add(this.ActiveClientOutlineStyleCombo);
-
-			hlFlow.Controls.Add(this.EnableActiveClientHighlightCheckBox);
-			hlFlow.Controls.Add(hlColorRow);
-			hlFlow.Controls.Add(styleRow);
-			hlFlow.Controls.Add(thickRow);
-			this.EnableActiveClientHighlightCheckBox.CheckedChanged += (s, e) => this.UpdateActiveClientHighlightEnabledState();
-			this.UpdateActiveClientHighlightEnabledState();
-			this.HighlightGroupBox.Controls.Add(hlFlow);
-
-			rightFlow.Controls.Add(this.HighlightGroupBox);
-			rightFlow.Controls.Add(this.BuildGameLogCard());
-			// Group 6: the Preview card, the drawn preview as this page's settings draw it; its column is the balance's choice
-			rightFlow.Controls.Add(this.BuildHostedPreviewCard());
-
-			this._overlayColumnsPanel.Controls.Add(leftFlow, 0, 0);
-			this._overlayColumnsPanel.Controls.Add(rightFlow, 1, 0);
-
-			overlayPanel.Controls.Add(this._overlayColumnsPanel);
-			overlayPanel.Controls.Add(placesPanel);
-			overlayPanel.Controls.Add(topPanel);
-			// Docked tops stack in reverse of their z-order: the button's row first, the line under it, the cards below
-			placesPanel.SendToBack();
-			topPanel.SendToBack();
-
-			this.InitOverlayToolTips();
-			// The button and the hosted preview were made before the page's tooltip object existed
-			this.RefreshPreviewLayoutButton();
-			// The pickers of this page draw the hosted preview again when their value changes
-			this.HookHostedPreviewSources();
-
-			overlayPanel.ResumeLayout(true);
+				Control control = this.OverlayComponentsTable.GetControlFromPosition(column, row);
+				if ((control != null) && (this.OverlayComponentsTable.GetPositionFromControl(control).Column == column))
+				{
+					yield return control;
+				}
+			}
 		}
 	}
 }

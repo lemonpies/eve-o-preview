@@ -4,177 +4,103 @@ using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
 using EveOPreview.Configuration;
+using EveOPreview.Services;
 using EveOPreview.View.Controls;
 
 namespace EveOPreview.View
 {
-	// The "Where things sit on a preview…" window (PreviewLayoutForm): its button on the Overlay page and the main window's side of it. It is
-	// the one place the six places are changed (the pages show them in a line each); it reads and writes them here, and the presenter sees a
-	// choice change and saves it. The Overlay page also hosts the same drawing, read only, in its Preview card: it shows the parts as the
-	// page's settings draw them, at their places, and a click on a part opens the window with that part chosen
+	// The places of the parts that sit on a preview, and the two windows that show them. The Overlay page's Position dropdowns and its
+	// Dummy preview window change the places of the page's components; the "Where things sit on a preview…" window (PreviewLayoutForm),
+	// which the Previews page's zoom anchor line and the search open, still changes every place, the cycle group indicator's and the zoom
+	// anchor's with them. All of them read and write the places here, and the presenter sees a change and saves it
 	public partial class MainForm
 	{
-		// The open window, or null
+		// The open "Where things sit" window, or null
 		private PreviewLayoutForm _previewLayoutWindow;
-
-		public Button PreviewLayoutButton { get; private set; }
+		// The open Dummy preview window, or null
+		private DummyPreviewForm _dummyPreviewWindow;
+		// Where the Dummy preview window was when it closed last, while EVE-O runs: it opens there again
+		private Rectangle? _dummyPreviewBounds;
 
 		// Test seam: runs the window in place of ShowDialog (null: shown modally). A test acts on the window while it is open, and no
 		// window is shown
 		internal Action<DialogBase> PreviewLayoutWindowRun { get; set; }
 
-		// The open window, or null
+		// Test seam: takes the place of the Dummy preview window's Show (null: shown beside the settings window). No window is shown
+		internal Action<Form> DummyPreviewWindowShow { get; set; }
+
+		// The open windows, or null
 		internal PreviewLayoutForm PreviewLayoutWindow => this._previewLayoutWindow;
+		internal DummyPreviewForm DummyPreviewWindow => this._dummyPreviewWindow;
 
-		// The button of the Overlay page's top row, beside the intro line
-		private Control BuildPreviewLayoutButton()
+		public Button OpenDummyPreviewButton { get; private set; }
+
+		// The Overlay page's Position dropdowns, by the part each places
+		private readonly Dictionary<LayoutPart, ComboBox> _positionPickers = new Dictionary<LayoutPart, ComboBox>();
+
+		// The nine cells in the dropdown's order (top left to bottom right, row by row), and the four corners the status events take
+		private static readonly ZoomAnchor[] AllCells =
 		{
-			this.PreviewLayoutButton = new Button
-			{
-				Name = "PreviewLayoutButton",
-				AutoSize = true,
-				AutoSizeMode = AutoSizeMode.GrowAndShrink,
-				Height = this.LogicalToDeviceUnits(26),
-				MinimumSize = new Size(0, this.LogicalToDeviceUnits(26)),
-				MaximumSize = new Size(0, this.LogicalToDeviceUnits(26)),
-				Margin = new Padding(this.LogicalToDeviceUnits(12), 0, 2, 0)
-			};
-			this.PreviewLayoutButton.Click += (s, e) => this.ShowPreviewLayoutWindow();
-			this.RefreshPreviewLayoutButton();
-			return this.PreviewLayoutButton;
+			ZoomAnchor.NW, ZoomAnchor.N, ZoomAnchor.NE, ZoomAnchor.W, ZoomAnchor.C, ZoomAnchor.E, ZoomAnchor.SW, ZoomAnchor.S, ZoomAnchor.SE
+		};
+
+		private static readonly ZoomAnchor[] Corners = { ZoomAnchor.NW, ZoomAnchor.NE, ZoomAnchor.SW, ZoomAnchor.SE };
+
+		internal static IReadOnlyList<ZoomAnchor> CellsOf(LayoutPart part)
+		{
+			return (part == LayoutPart.IconRow) ? MainForm.Corners : MainForm.AllCells;
 		}
 
-		// The button's text and tooltip in the window's language; the tooltip once the page's tooltips exist
-		private void RefreshPreviewLayoutButton()
+		// The Position dropdown of a component: its cells' names, the choice the place the main window holds
+		private ComboBox BuildPositionPicker(LayoutPart part, string name)
 		{
-			if (this.PreviewLayoutButton == null)
+			ComboBox picker = new ComboBox
+			{
+				Name = name,
+				DropDownStyle = ComboBoxStyle.DropDownList,
+				Width = this.LogicalToDeviceUnits(96),
+				Margin = new Padding(2, 1, 2, 1)
+			};
+			this._positionPickers[part] = picker;
+			this.FillPositionPicker(part);
+			picker.SelectedIndexChanged += (s, e) =>
+			{
+				int index = picker.SelectedIndex;
+				if (!this._suppressEvents && (index >= 0))
+				{
+					this.SetPreviewLayoutPlace(part, MainForm.CellsOf(part)[index]);
+				}
+			};
+			return picker;
+		}
+
+		// The dropdown's cell names in the window's language, and its choice
+		private void FillPositionPicker(LayoutPart part)
+		{
+			ComboBox picker = this._positionPickers[part];
+			this.SetWithoutEvents(() =>
+			{
+				picker.Items.Clear();
+				foreach (ZoomAnchor cell in MainForm.CellsOf(part))
+				{
+					picker.Items.Add(AnchorCellNames.Of(cell));
+				}
+			});
+			this.ShowPositionPicker(part);
+		}
+
+		private void ShowPositionPicker(LayoutPart part)
+		{
+			if (!this._positionPickers.TryGetValue(part, out ComboBox picker))
 			{
 				return;
 			}
 
-			this.PreviewLayoutButton.Text = MainForm.GameLogText("PreviewLayoutButton", "Where things sit on a preview…");
-			if (this._overlayToolTip != null)
+			int index = MainForm.CellsOf(part).ToList().IndexOf(this.PlaceOf(part));
+			if (picker.SelectedIndex != index)
 			{
-				this._overlayToolTip.SetToolTip(this.PreviewLayoutButton, MainForm.GameLogText("PreviewLayoutButton.ToolTip",
-					"Opens a window with a drawn preview that shows where the character name, the label, the system name, the game log's icons, the cycle group indicator and the zoom anchor sit, and lets you move each one. Default: none"));
-				if (this.HostedPreview != null)
-				{
-					this._overlayToolTip.SetToolTip(this.HostedPreview, MainForm.GameLogText("HostedPreviewView.ToolTip",
-						"A drawn preview with the parts as the settings of this page draw them, at the places they sit. Click a part to open the window that moves it. Default: none"));
-				}
+				this.SetWithoutEvents(() => picker.SelectedIndex = index);
 			}
-		}
-
-		// The Overlay page's Preview card: the drawn preview as the page's settings draw it, read only (the places are moved in the window)
-		public GroupBox HostedPreviewGroupBox { get; private set; }
-		internal PreviewPartsView HostedPreview { get; private set; }
-
-		// The card, built with the Overlay page and divided into its columns with the other cards. The frame gives the view the card's width,
-		// 2 px in like the rows of the other cards, and keeps its height; both size themselves from the view's design size, so the balance
-		// measures the card right before the page's first layout (a frame of a set size measured its children, 0 high until then)
-		private GroupBox BuildHostedPreviewCard()
-		{
-			this.HostedPreviewGroupBox = new GroupBox
-			{
-				Name = "HostedPreviewGroupBox",
-				Text = MainForm.GameLogText("HostedPreviewGroupBox", "Preview"),
-				Width = this.LogicalToDeviceUnits(260),
-				AutoSize = true,
-				AutoSizeMode = AutoSizeMode.GrowOnly,
-				Padding = new Padding(4, 1, 4, 1),
-				Margin = new Padding(2, 2, 2, 2)
-			};
-			Padding inset = new Padding(2, 1, 2, 1);
-			Panel frame = new Panel
-			{
-				Name = "HostedPreviewFrame",
-				Dock = DockStyle.Top,
-				AutoSize = true,
-				AutoSizeMode = AutoSizeMode.GrowAndShrink,
-				Padding = inset,
-				Margin = new Padding(0)
-			};
-			this.HostedPreview = new PreviewPartsView
-			{
-				Name = "HostedPreviewView",
-				Dock = DockStyle.Fill,
-				AutoSize = true,
-				DesignSize = new Size(this.LogicalToDeviceUnits(240), this.LogicalToDeviceUnits(135)),
-				Margin = new Padding(0),
-				Cursor = Cursors.Hand,
-				AccessibleName = MainForm.GameLogText("PreviewLayoutWindowTitle", "Where things sit on a preview")
-			};
-			this.HostedPreview.MouseClick += (s, e) =>
-			{
-				if (e.Button == MouseButtons.Left)
-				{
-					this.HostedPreviewClicked(e.Location);
-				}
-			};
-			frame.Controls.Add(this.HostedPreview);
-			this.HostedPreviewGroupBox.Controls.Add(frame);
-			this.RefreshHostedPreview();
-			return this.HostedPreviewGroupBox;
-		}
-
-		// A click on the hosted preview: the window, with the clicked part chosen (or the part chosen last, off every part)
-		internal void HostedPreviewClicked(Point point)
-		{
-			LayoutPart? part = this.HostedPreview?.PartAt(point);
-			this.ShowPreviewLayoutWindow(part.HasValue ? PreviewLayoutForm.InfoOf(part.Value).RowName : null);
-		}
-
-		// The hosted preview draws what the page holds now: the places (RefreshPlaceLines) and the style (the page's pickers, HookHostedPreviewSources)
-		internal void RefreshHostedPreview()
-		{
-			if (this.HostedPreview == null)
-			{
-				return;
-			}
-
-			Dictionary<LayoutPart, ZoomAnchor> places = new Dictionary<LayoutPart, ZoomAnchor>();
-			foreach (LayoutPartInfo info in PreviewLayoutForm.Parts)
-			{
-				places[info.Part] = this.PlaceOf(info.Part);
-			}
-
-			this.HostedPreview.ShowPlaces(this.CurrentDummyStyle(), places);
-		}
-
-		// The pickers whose value the drawing takes: a change by the player or a value the presenter pushes (both go through the control) draws
-		// the hosted preview again. The game log's icon size is set in its own window, which is modal: the main window's activation refreshes
-		// the place lines and the preview when it closes
-		private void HookHostedPreviewSources()
-		{
-			this.btnLabelFont.ValueChanged -= this.HostedPreviewSourceChanged;
-			this.btnLabelFont.ValueChanged += this.HostedPreviewSourceChanged;
-			this.OverlayLabelColorButton.ColorChanged -= this.HostedPreviewSourceChanged;
-			this.OverlayLabelColorButton.ColorChanged += this.HostedPreviewSourceChanged;
-			this.OverlayLabelOutlineColorButton.ColorChanged -= this.HostedPreviewSourceChanged;
-			this.OverlayLabelOutlineColorButton.ColorChanged += this.HostedPreviewSourceChanged;
-			this.OverlayLabelOutlineSizeNumericEdit.ValueChanged -= this.HostedPreviewSourceChanged;
-			this.OverlayLabelOutlineSizeNumericEdit.ValueChanged += this.HostedPreviewSourceChanged;
-			this.SystemNameLabelFontButton.ValueChanged -= this.HostedPreviewSourceChanged;
-			this.SystemNameLabelFontButton.ValueChanged += this.HostedPreviewSourceChanged;
-			this.SystemNameLabelColorButton.ColorChanged -= this.HostedPreviewSourceChanged;
-			this.SystemNameLabelColorButton.ColorChanged += this.HostedPreviewSourceChanged;
-			this.SystemNameLabelOutlineColorButton.ColorChanged -= this.HostedPreviewSourceChanged;
-			this.SystemNameLabelOutlineColorButton.ColorChanged += this.HostedPreviewSourceChanged;
-			this.SystemNameLabelOutlineSizeNumericEdit.ValueChanged -= this.HostedPreviewSourceChanged;
-			this.SystemNameLabelOutlineSizeNumericEdit.ValueChanged += this.HostedPreviewSourceChanged;
-			this.ClientLabelFontButton.ValueChanged -= this.HostedPreviewSourceChanged;
-			this.ClientLabelFontButton.ValueChanged += this.HostedPreviewSourceChanged;
-			this.ClientLabelColorButton.ColorChanged -= this.HostedPreviewSourceChanged;
-			this.ClientLabelColorButton.ColorChanged += this.HostedPreviewSourceChanged;
-			this.ClientLabelOutlineColorButton.ColorChanged -= this.HostedPreviewSourceChanged;
-			this.ClientLabelOutlineColorButton.ColorChanged += this.HostedPreviewSourceChanged;
-			this.ClientLabelOutlineSizeNumericEdit.ValueChanged -= this.HostedPreviewSourceChanged;
-			this.ClientLabelOutlineSizeNumericEdit.ValueChanged += this.HostedPreviewSourceChanged;
-		}
-
-		private void HostedPreviewSourceChanged(object sender, EventArgs e)
-		{
-			this.RefreshHostedPreview();
 		}
 
 		// The cell a part sits in, from the setting that holds it. The presenter pushes the profile's values when a page is first shown, so
@@ -185,7 +111,7 @@ namespace EveOPreview.View
 			return this.PlaceOf(part);
 		}
 
-		// The same, without building a page: what the pages' lines show
+		// The same, without building a page: what the dropdowns and the windows show
 		private ZoomAnchor PlaceOf(LayoutPart part)
 		{
 			switch (part)
@@ -205,14 +131,18 @@ namespace EveOPreview.View
 			}
 		}
 
-		// A part put in a cell: the setting takes it and is reported as a click on its page picker was (nothing when the cell is the one it
-		// holds)
+		// A part put in a cell (a dropdown, a drag in the Dummy preview window or the "Where things sit" window): the setting takes it and
+		// is reported as the player's edit (nothing when the cell is the one it holds)
 		internal void SetPreviewLayoutPlace(LayoutPart part, ZoomAnchor cell)
 		{
 			this.EnsurePreviewLayoutPages();
 			if (part == LayoutPart.IconRow)
 			{
-				this.GameLogChoicesEdited(choices => choices.IconAnchor = cell);
+				if (this._gameLogChoices.IconAnchor != cell)
+				{
+					this.GameLogChoicesEdited(choices => choices.IconAnchor = cell);
+				}
+
 				this.RefreshPlaceLines();
 				return;
 			}
@@ -261,38 +191,6 @@ namespace EveOPreview.View
 			}
 		}
 
-		// The Overlay page's line: where each part sits, in words and in a fixed order (the window's own order, without the zoom anchor).
-		// Its panel is the row under the button's
-		public Label PlaceLineLabel { get; private set; }
-
-		private FlowLayoutPanel BuildPlaceLine()
-		{
-			this.PlaceLineLabel = new Label
-			{
-				Name = "PlaceLineLabel",
-				AutoSize = true,
-				UseMnemonic = false,
-				Margin = new Padding(2, 2, 2, 2)
-			};
-			FlowLayoutPanel panel = new FlowLayoutPanel
-			{
-				Name = "OverlayPlaceLinePanel",
-				Dock = DockStyle.Top,
-				AutoSize = true,
-				AutoSizeMode = AutoSizeMode.GrowAndShrink,
-				WrapContents = false,
-				Padding = new Padding(2, 0, 2, 2),
-				Margin = new Padding(0)
-			};
-			panel.Controls.Add(this.PlaceLineLabel);
-			// The line is shown again when a dialog that may have changed the icon corner (the game log's events window) closes or a profile
-			// is loaded, which do not pass through a setter here
-			this.Activated += (s, e) => this.RefreshPlaceLines();
-			this._pickersRow = panel;
-			this.RefreshPlaceLines();
-			return panel;
-		}
-
 		// The Previews page's line: the zoom anchor in words, as a flat button after its "Anchor:" label (a button, not a link: the card's
 		// label column counts a row whose second control is not a label), which opens the window with its row chosen
 		private Button BuildZoomAnchorLine()
@@ -314,31 +212,20 @@ namespace EveOPreview.View
 			return line;
 		}
 
-		// Both lines in the window's language, from the places held now, and the hosted preview with them
+		// The places held now, everywhere they show: the zoom anchor's line, the Overlay page's dropdowns and the Dummy preview window
 		private void RefreshPlaceLines()
 		{
-			if (this.PlaceLineLabel != null)
-			{
-				this.PlaceLineLabel.Text = string.Join("  ·  ", PreviewLayoutForm.Parts
-					.Where(info => info.Drawn)
-					.Select(info => MainForm.GameLogText(info.RowName, info.English) + ": " + AnchorCellNames.Of(this.PlaceOf(info.Part))));
-			}
-
 			if (this.ZoomAnchorSummaryLabel != null)
 			{
 				this.ZoomAnchorSummaryLabel.Text = AnchorCellNames.Of(this._thumbnailZoomAnchor);
 			}
 
-			this.RefreshHostedPreview();
-		}
-
-		// The line wraps inside the page: it is as wide as the page leaves it
-		private void FitPlaceLine(int pageWidth)
-		{
-			if (this.PlaceLineLabel != null)
+			foreach (LayoutPart part in this._positionPickers.Keys)
 			{
-				this.PlaceLineLabel.MaximumSize = new Size(Math.Max(1, pageWidth - this.PlaceLineLabel.Margin.Horizontal - this.LogicalToDeviceUnits(8)), 0);
+				this.ShowPositionPicker(part);
 			}
+
+			this.RefreshDummyPreview();
 		}
 
 		// How the dummy draws the labels and the icons: as the pages hold them
@@ -348,7 +235,7 @@ namespace EveOPreview.View
 			return this.CurrentDummyStyle();
 		}
 
-		// The same from what the window holds now, without building a page: the hosted preview is built with the Overlay page itself
+		// The same from what the window holds now, without building a page
 		private DummyStyle CurrentDummyStyle()
 		{
 			return new DummyStyle
@@ -375,7 +262,7 @@ namespace EveOPreview.View
 			this.EnsurePageBuilt(MainForm.PreviewsPage);
 		}
 
-		// The window as the button makes it: built, wired, registered as the open one until it is disposed
+		// The "Where things sit" window as the zoom anchor's line makes it: built, wired, registered as the open one until it is disposed
 		internal PreviewLayoutForm BuildPreviewLayoutWindow()
 		{
 			PreviewLayoutForm window = new PreviewLayoutForm(this);
@@ -393,7 +280,7 @@ namespace EveOPreview.View
 			return window;
 		}
 
-		// The button was clicked (or the search chose a setting of the window): the window, until it is closed.
+		// The zoom anchor's line was clicked (or the search chose a setting of the window): the window, until it is closed.
 		// focusControl: the name of the row to choose, or null
 		internal void ShowPreviewLayoutWindow(string focusControl = null)
 		{
@@ -411,6 +298,185 @@ namespace EveOPreview.View
 
 			this.RunPopup(window, this.PreviewLayoutWindowRun, focusControl);
 			this.RefreshPlaceLines();
+		}
+
+		// The Overlay page's Open dummy preview button: two rows high in the page's last column
+		private Button BuildOpenDummyPreviewButton()
+		{
+			this.OpenDummyPreviewButton = new Button
+			{
+				Name = "OpenDummyPreviewButton",
+				Text = MainForm.GameLogText("OpenDummyPreviewButton", "Open dummy preview"),
+				AutoSize = false,
+				Size = new Size(this.LogicalToDeviceUnits(96), this.LogicalToDeviceUnits(52)),
+				Margin = new Padding(this.LogicalToDeviceUnits(8), 2, 2, 2),
+				Anchor = AnchorStyles.Top | AnchorStyles.Left
+			};
+			this.OpenDummyPreviewButton.Click += (s, e) => this.ShowDummyPreviewWindow();
+			return this.OpenDummyPreviewButton;
+		}
+
+		// The button was clicked: the window, beside the settings window, or where it was when it closed last; an open one comes to the front
+		internal void ShowDummyPreviewWindow()
+		{
+			if (this._dummyPreviewWindow != null)
+			{
+				this._dummyPreviewWindow.Activate();
+				return;
+			}
+
+			DummyPreviewForm window = new DummyPreviewForm(this);
+			this.ThemeSettingsPopup(window);
+			this._dummyPreviewWindow = window;
+			window.Bounds = this._dummyPreviewBounds ?? new Rectangle(
+				new Point(this.Right - window.Width - this.LogicalToDeviceUnits(24), this.Top + this.LogicalToDeviceUnits(80)), window.Size);
+			window.FormClosing += (sender, e) => this._dummyPreviewBounds = window.Bounds;
+			window.Disposed += (sender, e) =>
+			{
+				if (ReferenceEquals(this._dummyPreviewWindow, window))
+				{
+					this._dummyPreviewWindow = null;
+				}
+			};
+
+			if (this.DummyPreviewWindowShow != null)
+			{
+				this.DummyPreviewWindowShow(window);
+			}
+			else
+			{
+				window.Show(this);
+			}
+		}
+
+		// The window goes with the page: when another page is shown, the settings window is hidden, or it closes (KeptOpenWindows)
+		internal void CloseDummyPreviewWindow()
+		{
+			DummyPreviewForm window = this._dummyPreviewWindow;
+			if ((window == null) || window.IsDisposed)
+			{
+				return;
+			}
+
+			this._dummyPreviewBounds = window.Bounds;
+			window.Dispose();
+		}
+
+		// The texts of the Overlay page that its controls' names do not set, in the window's language: the cells of the dropdowns, the
+		// colour choices and the reader's status
+		private void RefreshOverlayPageTexts()
+		{
+			foreach (LayoutPart part in this._positionPickers.Keys.ToList())
+			{
+				this.FillPositionPicker(part);
+			}
+
+			this.RefreshGameLogTexts();
+		}
+
+		// The page's settings changed: the open window draws them
+		private void RefreshDummyPreview()
+		{
+			this._dummyPreviewWindow?.ShowValues();
+		}
+
+		// What the Dummy preview window draws: the page's look, only the components it has on, spread apart, and the bleed of the effect
+		// whose toggle is on
+		internal DummyStyle DummyPreviewStyle(GameLogMarkerKind? effect)
+		{
+			DummyStyle style = this.CurrentDummyStyle();
+			style.Shown = this.DummyPreviewParts();
+			style.Spread = true;
+			style.Bleed = effect.HasValue ? this.StatusEffectLook(effect.Value) : null;
+			return style;
+		}
+
+		internal Dictionary<LayoutPart, ZoomAnchor> DummyPreviewPlaces()
+		{
+			Dictionary<LayoutPart, ZoomAnchor> places = new Dictionary<LayoutPart, ZoomAnchor>();
+			foreach (LayoutPart part in Enum.GetValues(typeof(LayoutPart)))
+			{
+				places[part] = this.PlaceOf(part);
+			}
+
+			return places;
+		}
+
+		// The page's components that are on: the character name, the system name and the status events while the game log is read, and
+		// the custom label
+		internal List<LayoutPart> DummyPreviewParts()
+		{
+			List<LayoutPart> parts = new List<LayoutPart>();
+			if (this.ShowThumbnailOverlays)
+			{
+				parts.Add(LayoutPart.Name);
+			}
+
+			if (this._gameLogChoices.Enabled && this._gameLogChoices.SystemName)
+			{
+				parts.Add(LayoutPart.SystemName);
+			}
+
+			if (this.ClientLabelEnabled)
+			{
+				parts.Add(LayoutPart.Label);
+			}
+
+			if (this._gameLogChoices.Enabled)
+			{
+				parts.Add(LayoutPart.IconRow);
+			}
+
+			return parts;
+		}
+
+		// The effects the window has a toggle for: those the page ticks, while the status effects and the game log are on
+		internal IReadOnlyList<GameLogMarkerKind> DummyPreviewEffects()
+		{
+			if (!this._gameLogChoices.Enabled || !this._gameLogChoices.StatusBleed)
+			{
+				return Array.Empty<GameLogMarkerKind>();
+			}
+
+			return MainForm.StatusEffectRows.Where(row => row.Get(this._gameLogChoices)).Select(row => row.Kind).ToList();
+		}
+
+		// The pickers whose value the drawing takes: a change by the player or a value the presenter pushes (both go through the control)
+		// draws the open window again
+		private void HookDummyPreviewSources()
+		{
+			foreach (FontButton font in new[] { this.btnLabelFont, this.SystemNameLabelFontButton, this.ClientLabelFontButton })
+			{
+				font.ValueChanged -= this.DummyPreviewSourceChanged;
+				font.ValueChanged += this.DummyPreviewSourceChanged;
+			}
+
+			foreach (ColorSwatch swatch in new[]
+			{
+				this.OverlayLabelColorButton, this.OverlayLabelOutlineColorButton, this.SystemNameLabelColorButton,
+				this.SystemNameLabelOutlineColorButton, this.ClientLabelColorButton, this.ClientLabelOutlineColorButton
+			})
+			{
+				swatch.ColorChanged -= this.DummyPreviewSourceChanged;
+				swatch.ColorChanged += this.DummyPreviewSourceChanged;
+			}
+
+			foreach (NumericUpDown outline in new[] { this.OverlayLabelOutlineSizeNumericEdit, this.SystemNameLabelOutlineSizeNumericEdit, this.ClientLabelOutlineSizeNumericEdit })
+			{
+				outline.ValueChanged -= this.DummyPreviewSourceChanged;
+				outline.ValueChanged += this.DummyPreviewSourceChanged;
+			}
+
+			foreach (CheckBox box in new[] { this.ShowThumbnailOverlaysCheckBox, this.ClientLabelEnabledCheckBox })
+			{
+				box.CheckedChanged -= this.DummyPreviewSourceChanged;
+				box.CheckedChanged += this.DummyPreviewSourceChanged;
+			}
+		}
+
+		private void DummyPreviewSourceChanged(object sender, EventArgs e)
+		{
+			this.RefreshDummyPreview();
 		}
 	}
 }

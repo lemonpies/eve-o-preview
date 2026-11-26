@@ -1,9 +1,11 @@
 using System;
+using System.Collections.Generic;
 using System.Drawing;
 using EveOPreview.Configuration;
 using EveOPreview.Configuration.Implementation;
 using EveOPreview.Mediator.Messages;
 using EveOPreview.Presenters.Implementation;
+using EveOPreview.Services;
 using EveOPreview.View;
 
 namespace EveOPreview.Presenters
@@ -24,6 +26,59 @@ namespace EveOPreview.Presenters
 			this.View.ClientLabelOutlineColorChanged = this.UserEdit<Color>(this.SaveClientLabelOutlineColor);
 			this.View.ClientLabelOutlineSizeChanged = this.UserEdit<int>(this.SaveClientLabelOutlineSize);
 			this.View.ClientLabelFontChanged = this.UserEdit<Font>(this.SaveClientLabelFont);
+			this.View.StatusEffectBleedChanged = this.UserEdit<GameLogMarkerKind, StatusEffectBleed>(this.SaveStatusEffectBleed);
+		}
+
+		// Each status effect's three bleed settings as the Overlay page shows them
+		private Dictionary<GameLogMarkerKind, StatusEffectBleed> StatusEffectBleedsOfProfile()
+		{
+			IThumbnailConfiguration c = this._configuration;
+			return new Dictionary<GameLogMarkerKind, StatusEffectBleed>
+			{
+				[GameLogMarkerKind.UnderFire] = new StatusEffectBleed { Reach = c.GameLogUnderFireBleedReach, Strength = c.GameLogUnderFireBleedStrength, Colour = c.GameLogUnderFireBleedColor },
+				[GameLogMarkerKind.WarpScramble] = new StatusEffectBleed { Reach = c.GameLogWarpScrambleBleedReach, Strength = c.GameLogWarpScrambleBleedStrength, Colour = c.GameLogWarpScrambleBleedColor },
+				[GameLogMarkerKind.WarpDisruption] = new StatusEffectBleed { Reach = c.GameLogWarpDisruptionBleedReach, Strength = c.GameLogWarpDisruptionBleedStrength, Colour = c.GameLogWarpDisruptionBleedColor },
+				[GameLogMarkerKind.DidntWarp] = new StatusEffectBleed { Reach = c.GameLogDidntWarpBleedReach, Strength = c.GameLogDidntWarpBleedStrength, Colour = c.GameLogDidntWarpBleedColor },
+				[GameLogMarkerKind.NeutralizerOnYou] = new StatusEffectBleed { Reach = c.GameLogNeutralizerOnYouBleedReach, Strength = c.GameLogNeutralizerOnYouBleedStrength, Colour = c.GameLogNeutralizerOnYouBleedColor },
+				[GameLogMarkerKind.NosferatuOnYou] = new StatusEffectBleed { Reach = c.GameLogNosferatuOnYouBleedReach, Strength = c.GameLogNosferatuOnYouBleedStrength, Colour = c.GameLogNosferatuOnYouBleedColor },
+				[GameLogMarkerKind.DecloakEffect] = new StatusEffectBleed { Reach = c.GameLogDecloakEffectBleedReach, Strength = c.GameLogDecloakEffectBleedStrength, Colour = c.GameLogDecloakEffectBleedColor }
+			};
+		}
+
+		// A slider or the colour of one effect: the profile takes the effect's three values, saved when the sliders rest, and the previews
+		// set their overlays up again
+		private async void SaveStatusEffectBleed(GameLogMarkerKind kind, StatusEffectBleed bleed)
+		{
+			IThumbnailConfiguration c = this._configuration;
+			switch (kind)
+			{
+				case GameLogMarkerKind.UnderFire:
+					(c.GameLogUnderFireBleedReach, c.GameLogUnderFireBleedStrength, c.GameLogUnderFireBleedColor) = (bleed.Reach, bleed.Strength, bleed.Colour);
+					break;
+				case GameLogMarkerKind.WarpScramble:
+					(c.GameLogWarpScrambleBleedReach, c.GameLogWarpScrambleBleedStrength, c.GameLogWarpScrambleBleedColor) = (bleed.Reach, bleed.Strength, bleed.Colour);
+					break;
+				case GameLogMarkerKind.WarpDisruption:
+					(c.GameLogWarpDisruptionBleedReach, c.GameLogWarpDisruptionBleedStrength, c.GameLogWarpDisruptionBleedColor) = (bleed.Reach, bleed.Strength, bleed.Colour);
+					break;
+				case GameLogMarkerKind.DidntWarp:
+					(c.GameLogDidntWarpBleedReach, c.GameLogDidntWarpBleedStrength, c.GameLogDidntWarpBleedColor) = (bleed.Reach, bleed.Strength, bleed.Colour);
+					break;
+				case GameLogMarkerKind.NeutralizerOnYou:
+					(c.GameLogNeutralizerOnYouBleedReach, c.GameLogNeutralizerOnYouBleedStrength, c.GameLogNeutralizerOnYouBleedColor) = (bleed.Reach, bleed.Strength, bleed.Colour);
+					break;
+				case GameLogMarkerKind.NosferatuOnYou:
+					(c.GameLogNosferatuOnYouBleedReach, c.GameLogNosferatuOnYouBleedStrength, c.GameLogNosferatuOnYouBleedColor) = (bleed.Reach, bleed.Strength, bleed.Colour);
+					break;
+				case GameLogMarkerKind.DecloakEffect:
+					(c.GameLogDecloakEffectBleedReach, c.GameLogDecloakEffectBleedStrength, c.GameLogDecloakEffectBleedColor) = (bleed.Reach, bleed.Strength, bleed.Colour);
+					break;
+				default:
+					return;
+			}
+
+			this.ScheduleCoalescedConfigurationSave();
+			await this._mediator.Publish(new ThumbnailFrameSettingsUpdated());
 		}
 
 		private void PushOverlayToView()
@@ -52,6 +107,7 @@ namespace EveOPreview.Presenters
 			this.View.ClientLabelOutlineColor = this._configuration.ClientLabelOutlineColor;
 			this.View.ClientLabelOutlineSize = this._configuration.ClientLabelOutlineSize;
 			this.View.ClientLabelFont = this._configuration.ClientLabelFont;
+			this.View.StatusEffectBleeds = this.StatusEffectBleedsOfProfile();
 		}
 
 		private async void SaveActiveClientHighlightThickness(int thickness)

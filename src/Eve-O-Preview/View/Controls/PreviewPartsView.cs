@@ -2,15 +2,16 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
+using System.Linq;
 using System.Windows.Forms;
 using EveOPreview.Configuration;
 using EveOPreview.Services;
 using EveOPreview.View.Controls;
 
-// The drawn preview: the one picture of a preview with its parts, which the Overlay page hosts in a card and the "Where things sit on a
-// preview…" window shows with its grid of cells (the drawing is the one the window had, moved here unchanged). The style and the
-// painter keep the window's namespace, EveOPreview.View, where the window's tests reach them; the control is a control of the settings
-// window, in EveOPreview.View.Controls with the others
+// The drawn preview: the one picture of a preview with its parts, which the Dummy preview window of the Overlay page shows (the Overlay page
+// hosted it in a card) and the "Where things sit on a preview…" window shows with its grid of cells. The style and the painter keep the
+// window's namespace, EveOPreview.View, where the window's tests reach them; the control is a control of the settings window, in
+// EveOPreview.View.Controls with the others
 namespace EveOPreview.View
 {
 	// How the dummy preview draws the parts the player has set up: the fonts, colours and sizes of the label and the system label as the
@@ -31,6 +32,19 @@ namespace EveOPreview.View
 		public Color SystemOutline { get; set; } = Color.Black;
 		public int SystemOutlineSize { get; set; } = 1;
 		public int IconPercent { get; set; } = OverlayLayout.DefaultSizePercent;
+		// The parts drawn: null for every one (the "Where things sit on a preview…" window). The Dummy preview window draws only the
+		// components the Overlay page has on
+		public IReadOnlyCollection<LayoutPart> Shown { get; set; }
+		// Labels that share a cell are drawn one under the other (over the other in the bottom row) where the preview has room, not on
+		// top of each other: the Dummy preview window's look. Off, each part is drawn where the overlay draws it
+		public bool Spread { get; set; }
+		// One status effect's bleed under the parts, or none: the Dummy preview window's effect toggles
+		public BleedLook? Bleed { get; set; }
+
+		public bool IsShown(LayoutPart part)
+		{
+			return (this.Shown == null) || this.Shown.Contains(part);
+		}
 	}
 
 	// The picture of a preview the view shows: a made-up background in code (never a client's picture, never a capture of anything) and
@@ -82,12 +96,16 @@ namespace EveOPreview.View
 			if (only == null)
 			{
 				PreviewDummyPainter.PaintBackground(g, size);
+				if (style.Bleed.HasValue)
+				{
+					PreviewDummyPainter.PaintBleed(g, size, style.Bleed.Value);
+				}
 			}
 
 			Dictionary<LayoutPart, Rectangle> taken = new Dictionary<LayoutPart, Rectangle>();
 			foreach (LayoutPart part in PreviewDummyPainter.DrawOrder)
 			{
-				if ((only != null) && (only != part))
+				if (((only != null) && (only != part)) || !style.IsShown(part))
 				{
 					continue;
 				}
@@ -125,14 +143,16 @@ namespace EveOPreview.View
 
 		private static Rectangle? PaintPart(Graphics g, Size size, DummyStyle style, LayoutPart part, ZoomAnchor anchor, List<Rectangle> obstacles)
 		{
+			// A label keeps off the labels drawn before it only in the spread look
+			List<Rectangle> labelsBefore = style.Spread ? obstacles : null;
 			switch (part)
 			{
 				case LayoutPart.Name:
-					return PreviewDummyPainter.PaintLabel(g, size, PreviewDummyPainter.NameSample, style.Font, style.Fore, style.Outline, style.OutlineSize, anchor);
+					return PreviewDummyPainter.PaintLabel(g, size, PreviewDummyPainter.NameSample, style.Font, style.Fore, style.Outline, style.OutlineSize, anchor, labelsBefore);
 				case LayoutPart.Label:
-					return PreviewDummyPainter.PaintLabel(g, size, PreviewDummyPainter.LabelSample, style.LabelFont, style.LabelFore, style.LabelOutline, style.LabelOutlineSize, anchor);
+					return PreviewDummyPainter.PaintLabel(g, size, PreviewDummyPainter.LabelSample, style.LabelFont, style.LabelFore, style.LabelOutline, style.LabelOutlineSize, anchor, labelsBefore);
 				case LayoutPart.SystemName:
-					return PreviewDummyPainter.PaintLabel(g, size, PreviewDummyPainter.SystemSample, style.SystemFont, style.SystemFore, style.SystemOutline, style.SystemOutlineSize, anchor);
+					return PreviewDummyPainter.PaintLabel(g, size, PreviewDummyPainter.SystemSample, style.SystemFont, style.SystemFore, style.SystemOutline, style.SystemOutlineSize, anchor, labelsBefore);
 				case LayoutPart.CycleGroup:
 					return PreviewDummyPainter.PaintCycleGroup(g, size, anchor);
 				case LayoutPart.IconRow:
@@ -171,15 +191,15 @@ namespace EveOPreview.View
 		// picker and the profile, which may have disposed it while the picker still shows it (the hosted preview draws on every change of a
 		// picker, when the window drew only while it was open): the drawing uses a font of its own made from the name, size and style, which a
 		// disposed font still gives, so a dead handle never reaches GDI+ (MeasureString failed with "Parameter is not valid")
-		private static Rectangle? PaintLabel(Graphics g, Size size, string text, Font styleFont, Color fore, Color outline, int outlineSize, ZoomAnchor anchor)
+		private static Rectangle? PaintLabel(Graphics g, Size size, string text, Font styleFont, Color fore, Color outline, int outlineSize, ZoomAnchor anchor, List<Rectangle> labelsBefore)
 		{
 			using (Font font = new Font(styleFont.Name, styleFont.SizeInPoints, styleFont.Style))
 			{
-				return PreviewDummyPainter.PaintLabel(g, size, text, font, fore, outline, outlineSize, anchor, font.FontFamily);
+				return PreviewDummyPainter.PaintLabel(g, size, text, font, fore, outline, outlineSize, anchor, font.FontFamily, labelsBefore);
 			}
 		}
 
-		private static Rectangle? PaintLabel(Graphics g, Size size, string text, Font font, Color fore, Color outline, int outlineSize, ZoomAnchor anchor, FontFamily family)
+		private static Rectangle? PaintLabel(Graphics g, Size size, string text, Font font, Color fore, Color outline, int outlineSize, ZoomAnchor anchor, FontFamily family, List<Rectangle> labelsBefore)
 		{
 			SizeF measured = g.MeasureString(text, font, PointF.Empty, StringFormat.GenericTypographic);
 			int width = (int)Math.Ceiling(measured.Width) + 1;
@@ -190,7 +210,7 @@ namespace EveOPreview.View
 				return null;
 			}
 
-			Point origin = spot.Value.Origin;
+			Point origin = (labelsBefore == null) ? spot.Value.Origin : PreviewDummyPainter.SpreadFrom(spot.Value.Origin, new Size(width, height), outlineSize, anchor, size, labelsBefore);
 			float em = font.SizeInPoints * g.DpiY / 72f;
 			using (GraphicsPath path = new GraphicsPath())
 			{
@@ -210,6 +230,48 @@ namespace EveOPreview.View
 			}
 
 			return Rectangle.Inflate(new Rectangle(origin, new Size(width, height)), outlineSize, outlineSize);
+		}
+
+		// The spread look: a label whose place overlaps a label drawn before it moves a line down (up in the bottom row) until it is clear,
+		// as long as it stays inside the preview; where it cannot, it stays at its place
+		internal static Point SpreadFrom(Point origin, Size label, int outlineSize, ZoomAnchor anchor, Size size, List<Rectangle> labelsBefore)
+		{
+			int step = ((int)anchor / 3 == 2) ? -1 : 1;
+			Point place = origin;
+			while (labelsBefore.Any(before => before.IntersectsWith(Rectangle.Inflate(new Rectangle(place, label), outlineSize, outlineSize))))
+			{
+				place = new Point(place.X, place.Y + (step * (label.Height + (2 * outlineSize) + 1)));
+				if ((place.Y < 0) || (place.Y + label.Height > size.Height))
+				{
+					return origin;
+				}
+			}
+
+			return place;
+		}
+
+		// One status effect's bleed, with the overlay's own pixels of it (OverlayLayout.BleedPixels): its colour where its dither paints,
+		// the picture elsewhere
+		private static void PaintBleed(Graphics g, Size size, BleedLook look)
+		{
+			int[] pixels = OverlayLayout.BleedPixels(size.Width, size.Height, look);
+			using (Bitmap bleed = new Bitmap(size.Width, size.Height, System.Drawing.Imaging.PixelFormat.Format32bppArgb))
+			{
+				System.Drawing.Imaging.BitmapData data = bleed.LockBits(new Rectangle(Point.Empty, size), System.Drawing.Imaging.ImageLockMode.WriteOnly, System.Drawing.Imaging.PixelFormat.Format32bppArgb);
+				try
+				{
+					for (int y = 0; y < size.Height; y++)
+					{
+						System.Runtime.InteropServices.Marshal.Copy(pixels, y * size.Width, data.Scan0 + (y * data.Stride), size.Width);
+					}
+				}
+				finally
+				{
+					bleed.UnlockBits(data);
+				}
+
+				g.DrawImageUnscaled(bleed, 0, 0);
+			}
 		}
 
 		// The cycle group's X: a circle with a cross, red, at the place OverlayLayout.CycleGroupIndicator gives
@@ -265,8 +327,8 @@ namespace EveOPreview.View
 namespace EveOPreview.View.Controls
 {
 	// The control that shows the picture, read only: the dummy preview with every part at the place the settings hold, drawn as the
-	// settings draw it (ShowPlaces gives it both; it holds no setting of its own). The Overlay page hosts one in a card; the window's
-	// PreviewDummy is one with the grid of cells and the clicks that move a part on top
+	// settings draw it (ShowPlaces gives it both; it holds no setting of its own). The Dummy preview window's DummyPreviewView is one with
+	// the drag of a part between the cells on top; the "Where things sit" window's PreviewDummy one with the grid and its clicks
 	internal class PreviewPartsView : Control
 	{
 		private readonly Dictionary<LayoutPart, ZoomAnchor> _places = new Dictionary<LayoutPart, ZoomAnchor>();
@@ -286,15 +348,6 @@ namespace EveOPreview.View.Controls
 		}
 
 		public IReadOnlyDictionary<LayoutPart, ZoomAnchor> Places => this._places;
-
-		// The size the view asks for where its host lays it out by its preferred size (the Overlay page's card, which the page's balance
-		// measures before any layout has run): empty, the control's own size is the answer, as for the window's dummy
-		public Size DesignSize { get; set; }
-
-		public override Size GetPreferredSize(Size proposedSize)
-		{
-			return this.DesignSize.IsEmpty ? base.GetPreferredSize(proposedSize) : this.DesignSize;
-		}
 
 		public void ShowPlaces(DummyStyle style, IReadOnlyDictionary<LayoutPart, ZoomAnchor> places)
 		{

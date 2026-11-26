@@ -304,10 +304,6 @@ namespace EveOPreview.View
 				// Debug mode, in the Setup page's "EVE-O files and logs" window
 				this.ShowFilesAndLogsWindow(setting.ControlName);
 			}
-			else if (setting.WindowName == SettingControlEntry.GameLogEventsWindow)
-			{
-				this.ShowGameLogEventsWindow(setting.ControlName);
-			}
 			else if (setting.WindowName == SettingControlEntry.PreviewLayoutWindow)
 			{
 				this.ShowPreviewLayoutWindow(setting.ControlName);

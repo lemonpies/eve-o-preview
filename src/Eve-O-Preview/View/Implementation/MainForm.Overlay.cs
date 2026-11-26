@@ -13,9 +13,6 @@ namespace EveOPreview.View
 	public partial class MainForm
 	{
 		public Label OverlayIntroLabel { get; private set; }
-		public GroupBox CharacterLabelGroupBox { get; private set; }
-		public GroupBox HighlightGroupBox { get; private set; }
-		public GroupBox SystemLabelGroupBox { get; private set; }
 
 		public Label OverlayLabelOutlineSizeLabel { get; private set; }
 		public Label ActiveClientOutlineStyleLabel { get; private set; }
@@ -39,7 +36,6 @@ namespace EveOPreview.View
 		public Label OverlayLabelFontLabel { get; private set; }
 
 		private ToolTip _overlayToolTip;
-		private TableLayoutPanel _overlayColumnsPanel;
 
 		public Action<int> ActiveClientHighlightThicknessChanged { get; set; }
 		public Action<ZoomAnchor> SystemNameLabelAnchorChanged { get; set; }
@@ -48,8 +44,8 @@ namespace EveOPreview.View
 		public Action<int> SystemNameLabelOutlineSizeChanged { get; set; }
 		public Action<Font> SystemNameLabelFontChanged { get; set; }
 
-		// The places of the parts the "Where things sit on a preview…" window moves (MainForm.PreviewLayout.cs): the window is where they
-		// are changed, and the Overlay page shows them in a line. Held here, from the profile, whether or not a page is built
+		// The places of the parts (MainForm.PreviewLayout.cs): the Overlay page's Position dropdowns, its Dummy preview window and the
+		// "Where things sit on a preview…" window change them. Held here, from the profile, whether or not a page is built
 		private ZoomAnchor _overlayLabelAnchor = ZoomAnchor.NW;
 		private ZoomAnchor _cycleGroupIndicatorAnchor = ZoomAnchor.NW;
 		private ZoomAnchor _systemNameLabelAnchor = ZoomAnchor.NE;
@@ -321,82 +317,145 @@ namespace EveOPreview.View
 
 		public void UpdateOverlayAdvancedOptions()
 		{
+			// The highlight's thickness is an Advanced setting: its cell and its heading show with the switch on
 			if (this.HighlightThicknessRow != null)
 			{
 				this.HighlightThicknessRow.Visible = this.ShowAdvancedOptions;
-			}
-
-			// The System label card shows with the switch off too; it is made on a page started with it off, hidden
-			if (this.SystemLabelGroupBox != null)
-			{
-				this.SystemLabelGroupBox.Visible = true;
+				this.HighlightThicknessLabel.Visible = this.ShowAdvancedOptions;
 			}
 
 			this.UpdateOverlayLayout();
 		}
 
+		// The system name's font, colours, outline and size, made for its row of the components' table
+		private void BuildSystemNameControls()
+		{
+			this.SystemNameLabelFontButton = new FontButton
+			{
+				Name = "SystemNameLabelFontButton",
+				Width = this.LogicalToDeviceUnits(120),
+				Height = this.LogicalToDeviceUnits(26)
+			};
+			this.SystemNameLabelFontButton.ValueChanged += (s, e) =>
+			{
+				if (this._suppressEvents) return;
+				this.SystemNameLabelFontChanged?.Invoke(this.SystemNameLabelFontButton.Value);
+			};
+			this.SystemNameLabelSizeSlider = this.BuildFontSizeSlider(this.SystemNameLabelFontButton, "SystemNameLabelSizeSlider");
+
+			this.SystemNameLabelColorButton = new ColorSwatch
+			{
+				Name = "SystemNameLabelColorButton",
+				// The Overlay page's own tooltip says what the swatch is for; the swatch's default text (about #000001) is not shown on top
+				ToolTipText = null,
+				Value = Color.Orange
+			};
+			this.StyleSwatch(this.SystemNameLabelColorButton, "MainForm.Accessible.SystemLabelColor", "System label color");
+			this.SystemNameLabelColorButton.ColorChanged += (s, e) =>
+			{
+				if (this._suppressEvents) return;
+				this.SystemNameLabelColorChanged?.Invoke(this.SystemNameLabelColorButton.Value);
+			};
+
+			this.SystemNameLabelOutlineColorButton = new ColorSwatch
+			{
+				Name = "SystemNameLabelOutlineColorButton",
+				ToolTipText = null,
+				Value = Color.Black
+			};
+			this.StyleSwatch(this.SystemNameLabelOutlineColorButton, "MainForm.Accessible.SystemLabelOutlineColor", "System label outline color");
+			this.SystemNameLabelOutlineColorButton.ColorChanged += (s, e) =>
+			{
+				if (this._suppressEvents) return;
+				this.SystemNameLabelOutlineColorChanged?.Invoke(this.SystemNameLabelOutlineColorButton.Value);
+			};
+
+			this.SystemNameLabelOutlineSizeNumericEdit = new NumericUpDown
+			{
+				Name = "SystemNameLabelOutlineSizeNumericEdit",
+				Minimum = 0,
+				Maximum = 10,
+				Increment = 1,
+				Value = 1
+			};
+			this.SystemNameLabelOutlineSizeNumericEdit.ValueChanged += (s, e) =>
+			{
+				if (this._suppressEvents) return;
+				this.SystemNameLabelOutlineSizeChanged?.Invoke((int)this.SystemNameLabelOutlineSizeNumericEdit.Value);
+			};
+		}
+
+		private void SetOverlayTip(Control control, string key, string english)
+		{
+			if (control != null)
+			{
+				this._overlayToolTip.SetToolTip(control, MainForm.GameLogText(key, english));
+			}
+		}
+
 		private void InitOverlayToolTips()
 		{
 			this._overlayToolTip = FormToolTips.For(this);
-			this.InitGameLogToolTips();
+			string fontDefault = $"{FontFamily.GenericSansSerif.Name}, 10pt, Bold";
+			this.SetOverlayTip(this.ShowThumbnailOverlaysCheckBox, "ShowThumbnailOverlaysCheckBox.ToolTip",
+				"Display the character's name on its preview. When off, the cycle group mark, alerts, the system name, the status events and the ISK counter are hidden too; a custom label still shows. Default: On");
+			this.SetOverlayTip(this.OverlayLabelColorButton, "OverlayLabelColorButton.ToolTip", "Text color for the character name on previews. Default: Orange");
+			this.SetOverlayTip(this.OverlayLabelOutlineColorButton, "OverlayLabelOutlineColorButton.ToolTip", "Outline color for the character name. Default: Black");
+			this.SetOverlayTip(this.OverlayLabelOutlineSizeNumericEdit, "OverlayLabelOutlineSizeNumericEdit.ToolTip", "Outline width in pixels for the character name (0 to 10). Default: 1");
+			this.SetOverlayTip(this.btnLabelFont, "btnLabelFont.ToolTip", $"Font used for the character name on preview overlays. Default: {fontDefault}");
+			this.SetOverlayTip(this.EnableActiveClientHighlightCheckBox, "EnableActiveClientHighlightCheckBox.ToolTip",
+				"Draw a highlighted border around the preview of the currently focused client. Default: On");
+			this.SetOverlayTip(this.ActiveClientHighlightColorButton, "ActiveClientHighlightColorButton.ToolTip", "Border color for the active client preview highlight. Default: GreenYellow");
+			this.SetOverlayTip(this.ActiveClientOutlineStyleCombo, "ActiveClientOutlineStyleCombo.ToolTip", "Border line style for the active client preview highlight. Default: Solid");
+			this.SetOverlayTip(this.ActiveClientHighlightThicknessNumericEdit, "ActiveClientHighlightThicknessNumericEdit.ToolTip",
+				"Border thickness in pixels for the active client preview highlight (1 to 10). Default: 4");
+			this.SetOverlayTip(this.SystemNameLabelColorButton, "SystemNameLabelColorButton.ToolTip", "Text color for the solar system name label. Default: Orange");
+			this.SetOverlayTip(this.SystemNameLabelOutlineColorButton, "SystemNameLabelOutlineColorButton.ToolTip", "Outline color for the solar system name label. Default: Black");
+			this.SetOverlayTip(this.SystemNameLabelOutlineSizeNumericEdit, "SystemNameLabelOutlineSizeNumericEdit.ToolTip",
+				"Outline width in pixels for the solar system name label (0 to 10). Default: 1");
+			this.SetOverlayTip(this.SystemNameLabelFontButton, "SystemNameLabelFontButton.ToolTip", $"Font used for displaying the solar system name on preview overlays. Default: {fontDefault}");
 
-			this._overlayToolTip.SetToolTip(this.ShowThumbnailOverlaysCheckBox, LocalizationExtensions.GetString(
-				$"{this.Name}.ContentTabControl.OverlayTabPage.ShowThumbnailOverlaysCheckBox.ToolTip",
-				"Display character and client names on previews. Default: On"));
+			// The sizes and the places
+			foreach (TrackBar size in new[] { this.OverlayLabelSizeSlider, this.SystemNameLabelSizeSlider, this.ClientLabelSizeSlider })
+			{
+				this.SetOverlayTip(size, "FontSizeSlider.ToolTip", "The size of the text in points: the size of the font beside it. Default: 10");
+			}
 
-			this._overlayToolTip.SetToolTip(this.OverlayLabelColorButton, LocalizationExtensions.GetString(
-				$"{this.Name}.ContentTabControl.OverlayTabPage.OverlayLabelColorButton.ToolTip",
-				"Text color for the character name label on previews. Default: Orange"));
+			this.SetOverlayTip(this.OverlayLabelPositionPicker, "OverlayLabelAnchorPicker.ToolTip", "Corner or edge of the preview where the character name is placed. Default: Top left");
+			this.SetOverlayTip(this.SystemNameLabelPositionPicker, "SystemNameLabelAnchorPicker.ToolTip", "Corner or edge of the preview where the system name is placed. Default: Top right");
+			this.SetOverlayTip(this.ClientLabelPositionPicker, "ClientLabelAnchorPicker.ToolTip",
+				"Corner or edge of the preview where a character's custom label (the Custom label column on the Characters page) is drawn. Default: Bottom");
+			this.SetOverlayTip(this.GameLogIconAnchorPicker, "GameLogIconAnchorPicker.ToolTip", "The corner of the preview where the row of status events starts. Default: Bottom right");
+			this.SetOverlayTip(this.GameLogIconSizeSlider, "GameLogIconSizeSlider.ToolTip", "The size of the status events in percent of the size that follows the preview (50 to 200). Default: 100");
+			this.SetOverlayTip(this.OpenDummyPreviewButton, "OpenDummyPreviewButton.ToolTip",
+				"Opens a small window with a made-up preview that shows the components that are on, as this page draws them. Drag a component to another cell to move it. Default: none");
 
-			this._overlayToolTip.SetToolTip(this.OverlayLabelOutlineColorButton, LocalizationExtensions.GetString(
-				$"{this.Name}.ContentTabControl.OverlayTabPage.OverlayLabelOutlineColorButton.ToolTip",
-				"Outline color for the character name label. Default: Black"));
+			// The game log's boxes, each effect's bleed and the logs location
+			foreach (GameLogBoxRow row in MainForm.GameLogPageBoxes())
+			{
+				this.SetOverlayTip(this.GameLogBox(row.Name), row.Name + ".ToolTip", row.Tip);
+			}
 
-			this._overlayToolTip.SetToolTip(this.OverlayLabelOutlineSizeNumericEdit, LocalizationExtensions.GetString(
-				$"{this.Name}.ContentTabControl.OverlayTabPage.OverlayLabelOutlineSizeNumericEdit.ToolTip",
-				"Outline width in pixels for the character name label (0 to 10). Default: 1"));
+			foreach (BleedRowControls bleed in this._bleedControls.Values)
+			{
+				this.SetOverlayTip(bleed.Reach, "StatusEffectBleedReach.ToolTip",
+					"Intensity X: how far in from the edge of the preview the effect's glow reaches, in thousandths of its shorter side. Default: 100");
+				this.SetOverlayTip(bleed.Strength, "StatusEffectBleedStrength.ToolTip",
+					"Intensity Y: how much of the edge the effect's glow covers, in 64ths. Default: 13");
+				this.SetOverlayTip(bleed.Colour, "StatusEffectBleedColor.ToolTip", "The color of the effect's glow: its own, one of the set, or any other. Default: Its own");
+			}
 
-			this._overlayToolTip.SetToolTip(this.btnLabelFont, LocalizationExtensions.GetString(
-				$"{this.Name}.ContentTabControl.OverlayTabPage.btnLabelFont.ToolTip",
-				$"Font used for displaying character and client names on preview overlays. Default: {FontFamily.GenericSansSerif.Name}, 10pt, Bold"));
-
-			this._overlayToolTip.SetToolTip(this.EnableActiveClientHighlightCheckBox, LocalizationExtensions.GetString(
-				$"{this.Name}.ContentTabControl.OverlayTabPage.EnableActiveClientHighlightCheckBox.ToolTip",
-				"Draw a highlighted border around the preview of the currently focused client. Default: On"));
-
-			this._overlayToolTip.SetToolTip(this.ActiveClientHighlightColorButton, LocalizationExtensions.GetString(
-				$"{this.Name}.ContentTabControl.OverlayTabPage.ActiveClientHighlightColorButton.ToolTip",
-				"Border color for the active client preview highlight. Default: GreenYellow"));
-
-			this._overlayToolTip.SetToolTip(this.ActiveClientOutlineStyleCombo, LocalizationExtensions.GetString(
-				$"{this.Name}.ContentTabControl.OverlayTabPage.ActiveClientOutlineStyleCombo.ToolTip",
-				"Border line style for the active client preview highlight. Default: Solid"));
-
-			this._overlayToolTip.SetToolTip(this.ActiveClientHighlightThicknessNumericEdit, LocalizationExtensions.GetString(
-				$"{this.Name}.ContentTabControl.OverlayTabPage.ActiveClientHighlightThicknessNumericEdit.ToolTip",
-				"Border thickness in pixels for the active client preview highlight (1 to 10). Default: 4"));
-
-			this._overlayToolTip.SetToolTip(this.SystemNameLabelColorButton, LocalizationExtensions.GetString(
-				$"{this.Name}.ContentTabControl.OverlayTabPage.SystemNameLabelColorButton.ToolTip",
-				"Text color for the solar system name label. Default: Orange"));
-
-			this._overlayToolTip.SetToolTip(this.SystemNameLabelOutlineColorButton, LocalizationExtensions.GetString(
-				$"{this.Name}.ContentTabControl.OverlayTabPage.SystemNameLabelOutlineColorButton.ToolTip",
-				"Outline color for the solar system name label. Default: Black"));
-
-			this._overlayToolTip.SetToolTip(this.SystemNameLabelOutlineSizeNumericEdit, LocalizationExtensions.GetString(
-				$"{this.Name}.ContentTabControl.OverlayTabPage.SystemNameLabelOutlineSizeNumericEdit.ToolTip",
-				"Outline width in pixels for the solar system name label (0 to 10). Default: 1"));
-
-			this._overlayToolTip.SetToolTip(this.SystemNameLabelFontButton, LocalizationExtensions.GetString(
-				$"{this.Name}.ContentTabControl.OverlayTabPage.SystemNameLabelFontButton.ToolTip",
-				$"Font used for displaying the solar system name on preview overlays. Default: {FontFamily.GenericSansSerif.Name}, 10pt, Bold"));
+			this.SetOverlayTip(this.GameLogFolderCheckBox, "GameLogFolderCheckBox.ToolTip",
+				"Reads the game logs from another folder than EVE\\logs under Documents, for EVE under Wine or Proton in another prefix. Default: Off");
+			this.SetOverlayTip(this.GameLogFolderTextBox, "GameLogFolderTextBox.ToolTip",
+				"The folder that holds Gamelogs and Chatlogs, for EVE under Wine or Proton in another prefix than EVE-O's. Default: none");
 
 			this.InitClientLabelToolTips();
 		}
 
 		private bool _updatingOverlayLayout;
 
+		// The page's height: what its rows need, so the host scrolls it only below the default size. The two tables size themselves
 		public void UpdateOverlayLayout()
 		{
 			if (this.BatchingPageLayout)
@@ -410,7 +469,7 @@ namespace EveOPreview.View
 			}
 
 			Panel overlayPanel = this.OverlayTabPage.Controls["OverlaySettingsPanel"] as Panel;
-			if (overlayPanel == null || this._overlayColumnsPanel == null)
+			if (overlayPanel == null || this.OverlayComponentsTable == null)
 			{
 				return;
 			}
@@ -418,90 +477,24 @@ namespace EveOPreview.View
 			this._updatingOverlayLayout = true;
 			try
 			{
-				int totalW = Math.Max(this.LogicalToDeviceUnits(495), overlayPanel.ClientSize.Width);
-				int colGap = this.LogicalToDeviceUnits(4);
-				int colW = Math.Max(this.LogicalToDeviceUnits(240), (totalW - colGap) / 2);
-				int groupW = colW - this.LogicalToDeviceUnits(4);
-
-				SuspendRecursiveLayout(this._overlayColumnsPanel);
-				overlayPanel.SuspendLayout();
-				try
-				{
-					// The switch sets the flag of a row on a page behind without laying it out; this layout, run when the page is shown, places it. The System
-					// label card shows with the switch off too, so the switch's own flag on it (MainForm.Advanced.cs) is put back here
-					if (this.HighlightThicknessRow != null)
-					{
-						this.HighlightThicknessRow.Visible = this.ShowAdvancedOptions;
-					}
-					if (this.SystemLabelGroupBox != null)
-					{
-						this.SystemLabelGroupBox.Visible = true;
-					}
-
-					int contentW = Math.Min(groupW - this.LogicalToDeviceUnits(16), this.CardTextMaxWidth);
-
-					this.UpdateMultilineCheckBox(this.ShowThumbnailOverlaysCheckBox, contentW);
-					this.FitPickerLabels(contentW);
-					this.RefreshPlaceLines();
-					this.FitPlaceLine(overlayPanel.ClientSize.Width);
-					this.UpdateMultilineCheckBox(this.EnableActiveClientHighlightCheckBox, contentW);
-					this.UpdateMultilineCheckBox(this.GameLogEnabledCheckBox, contentW);
-					this.UpdateHintLabel(this.GameLogStatusLabel, contentW);
-
-					// Narrow cards, divided between the two columns so the taller one is shortest All four cards show
-					// with the switch off too, and the Preview card with them
-					List<Control> shownCards = new List<Control>
-					{
-						this.CharacterLabelGroupBox,
-						this.SystemLabelGroupBox,
-						this.ClientLabelGroupBox,
-						this.HighlightGroupBox,
-						this.GameLogGroupBox,
-						this.HostedPreviewGroupBox
-					};
-					this.FitAndBalanceCards(this._overlayColumnsPanel, groupW, shownCards, true);
-				}
-				finally
-				{
-					ResumeRecursiveLayout(this._overlayColumnsPanel);
-					overlayPanel.ResumeLayout(false);
-					overlayPanel.PerformLayout();
-				}
-
-				GroupBox[] groups = new GroupBox[]
-				{
-					this.CharacterLabelGroupBox,
-					this.HighlightGroupBox,
-					this.SystemLabelGroupBox,
-					this.ClientLabelGroupBox,
-					this.GameLogGroupBox,
-					this.HostedPreviewGroupBox
-				};
+				// The switch sets the flag of the thickness on a page behind without laying it out; this layout, run when the page is shown,
+				// places it
+				this.HighlightThicknessRow.Visible = this.ShowAdvancedOptions;
+				this.HighlightThicknessLabel.Visible = this.ShowAdvancedOptions;
+				this.FitPickerLabels(overlayPanel.ClientSize.Width);
+				this.OverlayIntroLabel.MaximumSize = new Size(Math.Max(1, overlayPanel.ClientSize.Width - this.LogicalToDeviceUnits(12)), 0);
+				overlayPanel.PerformLayout();
 
 				int maxBottom = 0;
-				foreach (GroupBox g in groups)
+				foreach (Control row in overlayPanel.Controls)
 				{
-					if (g != null)
-					{
-						int b = GetControlBottomIn(g, overlayPanel);
-						if (b > maxBottom)
-						{
-							maxBottom = b;
-						}
-					}
+					maxBottom = Math.Max(maxBottom, row.Bottom);
 				}
 
 				int borderHeight = Math.Max(2, overlayPanel.Height - overlayPanel.ClientSize.Height);
 				int frameAndPaddingH = this.OverlayTabPage.Padding.Vertical + borderHeight;
 				int innerPad = this.LogicalToDeviceUnits(Ui.PagePadding);
-				int requiredPageHeight = maxBottom + innerPad + frameAndPaddingH;
-
-				int baseMinW = this.LogicalToDeviceUnits(495);
-				int baseMinH = this.LogicalToDeviceUnits(345);
-				int minW = baseMinW;
-				int minH = Math.Max(baseMinH, requiredPageHeight);
-
-				Size newMinSize = new Size(minW, minH);
+				Size newMinSize = new Size(this.LogicalToDeviceUnits(495), Math.Max(this.LogicalToDeviceUnits(345), maxBottom + innerPad + frameAndPaddingH));
 				if (this.OverlayTabPage.MinimumSize != newMinSize)
 				{
 					this.OverlayTabPage.MinimumSize = newMinSize;

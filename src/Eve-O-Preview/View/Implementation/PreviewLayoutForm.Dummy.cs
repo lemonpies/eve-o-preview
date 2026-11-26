@@ -1,14 +1,17 @@
 using System;
+using System.Collections.Generic;
 using System.Drawing;
+using System.Linq;
 using System.Windows.Forms;
 using EveOPreview.Configuration;
+using EveOPreview.Services;
 using EveOPreview.View.Controls;
 
 namespace EveOPreview.View
 {
-	// The window's control: the drawn preview (PreviewPartsView, the same drawing the Overlay page hosts in its card) with the 3 x 3 grid of
-	// cells over it and the chosen part's cell. A click on a part of the picture picks that part, a click anywhere else puts the chosen part
-	// in that cell
+	// The "Where things sit" window's control: the drawn preview (PreviewPartsView, the same drawing the Dummy preview window shows) with the
+	// 3 x 3 grid of cells over it and the chosen part's cell. A click on a part of the picture picks that part, a click anywhere else puts the
+	// chosen part in that cell
 	internal sealed class PreviewDummy : PreviewPartsView
 	{
 		private LayoutPart _selected;
@@ -97,6 +100,294 @@ namespace EveOPreview.View
 					e.Graphics.DrawRectangle(frame, Rectangle.Inflate(chosen.Value, 2, 2));
 				}
 			}
+		}
+	}
+
+	// The Dummy preview window's control: the drawn preview of the components the Overlay page has on. A part is dragged to another of
+	// the nine cells and put there when it is let go; while it is dragged the grid shows and the cell under the pointer is tinted
+	internal sealed class DummyPreviewView : PreviewPartsView
+	{
+		private LayoutPart? _dragged;
+		private ZoomAnchor _dragCell;
+
+		// A part was let go over a cell
+		public event Action<LayoutPart, ZoomAnchor> PartDropped;
+
+		// The part being dragged, or null
+		public LayoutPart? Dragged => this._dragged;
+
+		// A press: on a part it starts that part's drag
+		public bool BeginDrag(Point point)
+		{
+			this._dragged = this.PartAt(point);
+			if (!this._dragged.HasValue)
+			{
+				return false;
+			}
+
+			this._dragCell = PreviewDummy.CellAt(point, this.ClientSize);
+			this.Invalidate();
+			return true;
+		}
+
+		public void DragTo(Point point)
+		{
+			ZoomAnchor cell = PreviewDummy.CellAt(point, this.ClientSize);
+			if (this._dragged.HasValue && (cell != this._dragCell))
+			{
+				this._dragCell = cell;
+				this.Invalidate();
+			}
+		}
+
+		// The release: the dragged part snaps to the cell under the pointer
+		public void Drop(Point point)
+		{
+			if (!this._dragged.HasValue)
+			{
+				return;
+			}
+
+			LayoutPart part = this._dragged.Value;
+			this._dragged = null;
+			this.Invalidate();
+			this.PartDropped?.Invoke(part, PreviewDummy.CellAt(point, this.ClientSize));
+		}
+
+		protected override void OnMouseDown(MouseEventArgs e)
+		{
+			base.OnMouseDown(e);
+			if ((e.Button == MouseButtons.Left) && this.BeginDrag(e.Location))
+			{
+				this.Capture = true;
+			}
+		}
+
+		protected override void OnMouseMove(MouseEventArgs e)
+		{
+			base.OnMouseMove(e);
+			this.DragTo(e.Location);
+			this.Cursor = (this._dragged.HasValue || this.PartAt(e.Location).HasValue) ? Cursors.SizeAll : Cursors.Default;
+		}
+
+		protected override void OnMouseUp(MouseEventArgs e)
+		{
+			base.OnMouseUp(e);
+			if (e.Button == MouseButtons.Left)
+			{
+				this.Capture = false;
+				this.Drop(e.Location);
+			}
+		}
+
+		// A drag ended by something else than the release (the window lost the mouse): the part stays where it was
+		protected override void OnMouseCaptureChanged(EventArgs e)
+		{
+			base.OnMouseCaptureChanged(e);
+			if (!this.Capture && this._dragged.HasValue)
+			{
+				this._dragged = null;
+				this.Invalidate();
+			}
+		}
+
+		protected override void OnPaint(PaintEventArgs e)
+		{
+			base.OnPaint(e);
+			if (!this._dragged.HasValue)
+			{
+				return;
+			}
+
+			Size size = this.ClientSize;
+			using (Brush tint = new SolidBrush(Color.FromArgb(60, SystemColors.Highlight)))
+			{
+				e.Graphics.FillRectangle(tint, PreviewDummy.CellRectangle(this._dragCell, size));
+			}
+
+			using (Pen grid = new Pen(Color.FromArgb(110, Color.White)))
+			{
+				for (int i = 1; i < 3; i++)
+				{
+					e.Graphics.DrawLine(grid, (size.Width * i) / 3, 0, (size.Width * i) / 3, size.Height);
+					e.Graphics.DrawLine(grid, 0, (size.Height * i) / 3, size.Width, (size.Height * i) / 3);
+				}
+			}
+		}
+	}
+
+	// The Dummy preview window (the page spec): its own small window, opened by the Overlay page's Open dummy preview button and closed by
+	// the small X of its title bar, which shows the page's components that are on, as the page's settings draw them, and follows every edit
+	// of the page at once. A component is dragged between the nine cells and snaps to one when it is let go; the place is the page's
+	// Position setting, so its dropdown follows. Along the bottom, one toggle per status effect the page has ticked shows that effect's
+	// bleed as its settings draw it, one at a time: a preview control and no setting, without the effects' own timers. The window holds no
+	// state of the settings: it reads and writes them through the main window, which closes it with the page
+	internal sealed class DummyPreviewForm : SettingsPopup
+	{
+		private readonly MainForm _owner;
+		private readonly List<CheckBox> _toggles = new List<CheckBox>();
+		// The effect whose bleed is shown, or null
+		private GameLogMarkerKind? _shownEffect;
+		// Above zero while the toggles are set from code: their events then change nothing
+		private int _settingToggles;
+
+		public DummyPreviewForm(MainForm owner)
+		{
+			// DialogBase's constructor suspended the layout
+			this._owner = owner;
+			this.Name = "DummyPreviewForm";
+			this.FormBorderStyle = FormBorderStyle.SizableToolWindow;
+			this.StartPosition = FormStartPosition.Manual;
+			this.MinimumSize = new Size(this.U(200), this.U(150));
+			this.ClientSize = new Size(this.U(384), this.U(250));
+
+			this.View = new DummyPreviewView
+			{
+				Name = "DummyPreviewView",
+				Dock = DockStyle.Fill,
+				Margin = Padding.Empty
+			};
+			this.View.PartDropped += this.PlacePart;
+			this.Toggles = new FlowLayoutPanel
+			{
+				Name = "DummyPreviewToggles",
+				Dock = DockStyle.Bottom,
+				FlowDirection = FlowDirection.LeftToRight,
+				WrapContents = true,
+				AutoSize = true,
+				AutoSizeMode = AutoSizeMode.GrowAndShrink,
+				Padding = new Padding(this.U(2)),
+				Margin = Padding.Empty
+			};
+			this.Controls.Add(this.View);
+			this.Controls.Add(this.Toggles);
+
+			this.ApplyTexts();
+			this._owner.StyleSettingsPopup(this);
+			this.ResumeLayout(true);
+			this.ShowValues();
+		}
+
+		public DummyPreviewView View { get; }
+		// The row of effect toggles along the bottom
+		public FlowLayoutPanel Toggles { get; }
+		public IReadOnlyList<CheckBox> EffectToggles => this._toggles;
+		public GameLogMarkerKind? ShownEffect => this._shownEffect;
+
+		// The toggle of an effect, or null when the page has it unticked
+		public CheckBox ToggleOf(GameLogMarkerKind kind)
+		{
+			return this._toggles.FirstOrDefault(toggle => (GameLogMarkerKind)toggle.Tag == kind);
+		}
+
+		// A part let go over a cell: the page's setting takes it. The status events take a corner only (the overlay reads a side cell as
+		// its corner)
+		private void PlacePart(LayoutPart part, ZoomAnchor cell)
+		{
+			this._owner.SetPreviewLayoutPlace(part, (part == LayoutPart.IconRow) ? OverlayLayout.IconCorner(cell) : cell);
+			this.ShowValues();
+		}
+
+		private void ApplyTexts()
+		{
+			this.Text = MainForm.GameLogText("DummyPreviewWindowTitle", "Dummy preview");
+			this.View.AccessibleName = this.Text;
+			this.Toggles.AccessibleName = MainForm.GameLogText("DummyPreviewToggles", "Show a status effect");
+		}
+
+		// The settings window's language or theme changed while the window is open
+		internal void ReapplyLook()
+		{
+			this.ApplyTexts();
+			this._owner.StyleSettingsPopup(this);
+			this._owner.ThemeSettingsPopup(this);
+			this.ApplyCaptionTheme();
+			this.RebuildToggles(force: true);
+			this.ShowValues();
+		}
+
+		// What the page holds now: the components that are on, at their places, in their look, and the toggles of the effects it ticks
+		internal void ShowValues()
+		{
+			this.RebuildToggles(force: false);
+			this.View.ShowPlaces(this._owner.DummyPreviewStyle(this._shownEffect), this._owner.DummyPreviewPlaces());
+		}
+
+		// One toggle per effect the page ticks, in the page's order; made again only when that list changed. An effect that was shown
+		// and is unticked now is shown no more
+		private void RebuildToggles(bool force)
+		{
+			IReadOnlyList<GameLogMarkerKind> effects = this._owner.DummyPreviewEffects();
+			if (!force && effects.SequenceEqual(this._toggles.Select(toggle => (GameLogMarkerKind)toggle.Tag)))
+			{
+				return;
+			}
+
+			if (this._shownEffect.HasValue && !effects.Contains(this._shownEffect.Value))
+			{
+				this._shownEffect = null;
+			}
+
+			this.Toggles.SuspendLayout();
+			foreach (CheckBox old in this._toggles)
+			{
+				old.Dispose();
+			}
+
+			this._toggles.Clear();
+			foreach (GameLogMarkerKind kind in effects)
+			{
+				CheckBox toggle = new CheckBox
+				{
+					Name = "DummyPreviewToggle" + kind,
+					Tag = kind,
+					Appearance = Appearance.Button,
+					AutoSize = true,
+					Text = this._owner.StatusEffectName(kind),
+					Checked = this._shownEffect == kind,
+					Margin = new Padding(this.U(1)),
+					UseMnemonic = false
+				};
+				toggle.CheckedChanged += this.ToggleChanged;
+				this._toggles.Add(toggle);
+				this.Toggles.Controls.Add(toggle);
+			}
+
+			this.Toggles.ResumeLayout(true);
+		}
+
+		// A toggle switched on shows its effect and switches the one shown before off; switched off, it shows none. No setting changes
+		private void ToggleChanged(object sender, EventArgs e)
+		{
+			if (this._settingToggles > 0)
+			{
+				return;
+			}
+
+			CheckBox toggle = (CheckBox)sender;
+			GameLogMarkerKind kind = (GameLogMarkerKind)toggle.Tag;
+			if (toggle.Checked)
+			{
+				this._shownEffect = kind;
+				this._settingToggles++;
+				try
+				{
+					foreach (CheckBox other in this._toggles.Where(other => !ReferenceEquals(other, toggle)))
+					{
+						other.Checked = false;
+					}
+				}
+				finally
+				{
+					this._settingToggles--;
+				}
+			}
+			else if (this._shownEffect == kind)
+			{
+				this._shownEffect = null;
+			}
+
+			this.ShowValues();
 		}
 	}
 }

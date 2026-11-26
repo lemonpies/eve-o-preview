@@ -344,8 +344,7 @@ namespace EveOPreview.View
 				}
 			}
 
-			this.RefreshPreviewLayoutButton();
-			this.RefreshGameLogStatus();
+			this.RefreshOverlayPageTexts();
 			if (this.IsPageBuilt(PreviewsPage))
 			{
 				this.InitPreviewsToolTips();

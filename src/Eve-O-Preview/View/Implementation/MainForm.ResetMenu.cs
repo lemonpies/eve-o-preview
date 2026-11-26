@@ -139,10 +139,6 @@ namespace EveOPreview.View
 					{
 						this.AttachResetMenusToWindow(parentForm, SettingControlEntry.PreferencesWindow);
 					}
-					else if (string.Equals(parentForm.Name, "GameLogEventsForm", StringComparison.OrdinalIgnoreCase))
-					{
-						this.AttachResetMenusToWindow(parentForm, SettingControlEntry.GameLogEventsWindow);
-					}
 					else if (string.Equals(parentForm.Name, "PreviewLayoutForm", StringComparison.OrdinalIgnoreCase))
 					{
 						this.AttachResetMenusToWindow(parentForm, SettingControlEntry.PreviewLayoutWindow);
