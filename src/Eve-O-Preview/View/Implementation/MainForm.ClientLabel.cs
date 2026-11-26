@@ -268,7 +268,7 @@ namespace EveOPreview.View
 		{
 			this._overlayToolTip.SetToolTip(this.ClientLabelEnabledCheckBox, LocalizationExtensions.GetString(
 				$"{this.Name}.ContentTabControl.OverlayTabPage.ClientLabelEnabledCheckBox.ToolTip",
-				"Draw each character's label (the Label column on the Characters page) on its preview, in the font and colours below. A label set while this is off is kept, not drawn. Default: Off"));
+				"Draw each character's label (the Label column on the Characters page) on its preview, in the font and colors below. A label set while this is off is kept, not drawn. Default: Off"));
 
 			this._overlayToolTip.SetToolTip(this.ClientLabelColorButton, LocalizationExtensions.GetString(
 				$"{this.Name}.ContentTabControl.OverlayTabPage.ClientLabelColorButton.ToolTip",

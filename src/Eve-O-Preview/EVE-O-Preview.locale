@@ -737,7 +737,7 @@
         "MainForm.ContentTabControl.OverlayTabPage.SystemNameLabelFontButton.ToolTip": "Font used for displaying the solar system name on preview overlays. Default: Microsoft Sans Serif, 10pt, Bold",
         "MainForm.ContentTabControl.OverlayTabPage.ClientLabelGroupBox": "Custom label",
         "MainForm.ContentTabControl.OverlayTabPage.ClientLabelEnabledCheckBox": "Show the custom label",
-        "MainForm.ContentTabControl.OverlayTabPage.ClientLabelEnabledCheckBox.ToolTip": "Draw each character's label (the Label column on the Characters page) on its preview, in the font and colours below. A label set while this is off is kept, not drawn. Default: Off",
+        "MainForm.ContentTabControl.OverlayTabPage.ClientLabelEnabledCheckBox.ToolTip": "Draw each character's label (the Label column on the Characters page) on its preview, in the font and colors below. A label set while this is off is kept, not drawn. Default: Off",
         "MainForm.ContentTabControl.OverlayTabPage.ClientLabelColorLabel": "Color:",
         "MainForm.ContentTabControl.OverlayTabPage.ClientLabelOutlineColorLabel": "Outline color:",
         "MainForm.ContentTabControl.OverlayTabPage.ClientLabelOutlineSizeLabel": "Outline size (px):",
