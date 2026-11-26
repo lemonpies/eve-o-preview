@@ -42,7 +42,7 @@ namespace EveOPreview.Presenters
 			this.View.OpenFolder(Directory.Exists(folder) ? folder : Path.GetDirectoryName(folder));
 		}
 
-		// --- Debug mode --- The card on the Profiles page and the start's reminder. Null with a view that has no
+		// --- Debug mode --- The card in the Setup page's "EVE-O files and logs" window and the start's reminder. Null with a view that has no
 		// card (IDebugModeView)
 		private IDebugModeView _debugModeView;
 

@@ -82,13 +82,19 @@ namespace EveOPreview.View
 		// Test seam: takes the place of ShowDialog, with the dialog and the window it was to open over. null: ShowDialog
 		internal Func<DialogBase, Form, DialogResult> ModalDialogSeam = null;
 
-		// The setup wizard when a dialog (not the wizard itself) is to open while the wizard is up, else null. The wizard is modal over the
-		// settings window, so a dialog owned by the window would open behind it, out of the player's reach; a dialog owned by the wizard
-		// stays over it and closes with it
-		private WizardForm WizardToOpenOver(Form dialog)
+		// The modal window a dialog (not that window itself) is to open over while one is up, else null: the setup wizard, or the EVE-O
+		// files and logs window once it is shown. Both are modal over the settings window, so a dialog owned by the window would open
+		// behind them, out of the player's reach; a dialog owned by them stays over them and closes with them
+		private Form WizardToOpenOver(Form dialog)
 		{
 			WizardForm wizard = this._wizard;
-			return ((wizard != null) && !this._wizardAwaitingShow && !wizard.IsDisposed && !ReferenceEquals(wizard, dialog)) ? wizard : null;
+			if ((wizard != null) && !this._wizardAwaitingShow && !wizard.IsDisposed && !ReferenceEquals(wizard, dialog))
+			{
+				return wizard;
+			}
+
+			FilesAndLogsForm files = this._filesAndLogsWindow;
+			return ((files != null) && !files.IsDisposed && files.IsHandleCreated && files.Visible && !ReferenceEquals(files, dialog)) ? files : null;
 		}
 
 		// Shows a DialogBase modally, tracking it while open so CloseOpenPopups can cancel and close it when the main window closes
@@ -112,7 +118,7 @@ namespace EveOPreview.View
 
 			try
 			{
-				Form parent = owner ?? (Form)this.WizardToOpenOver(dialog) ?? this;
+				Form parent = owner ?? this.WizardToOpenOver(dialog) ?? this;
 				return (this.ModalDialogSeam != null) ? this.ModalDialogSeam(dialog, parent) : dialog.ShowDialog(parent);
 			}
 			finally
