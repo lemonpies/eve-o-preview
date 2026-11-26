@@ -181,9 +181,11 @@ namespace EveOPreview.Presenters
 			}
 
 			bool refusalLifted = false;
+			bool refusalRaised = false;
 			if (permissions.TryGetValue(nameof(AppSettings.DisableGameLogFeatures), out bool disableGameLogFeatures))
 			{
 				refusalLifted = app.DisableGameLogFeatures && !disableGameLogFeatures;
+				refusalRaised = !app.DisableGameLogFeatures && disableGameLogFeatures;
 				app.DisableGameLogFeatures = disableGameLogFeatures;
 			}
 
@@ -202,6 +204,12 @@ namespace EveOPreview.Presenters
 				if (refusalLifted)
 				{
 					this.ShowKeepCharacterAfterLift();
+				}
+
+				// A refusal the import turns on shows the Keep box unticked, as the other doors do
+				if (refusalRaised)
+				{
+					this.ShowKeepCharacter();
 				}
 			}
 
