@@ -141,6 +141,12 @@ namespace EveOPreview.Configuration.Implementation
 			this.SystemNameLabelOutlineSize = 1;
 			this.SystemNameLabelFont = ThumbnailLimits.CreateDefaultFont();
 
+			// Off, and the character name's look, so a player who switches it on sees what the label looked like before it had its own.
+			// The colours and the font are left unset: their properties answer the defaults (Orange, Black, the default font), and an unset
+			// one is not written to the profile
+			this.ClientLabelEnabled = false;
+			this.ClientLabelOutlineSize = 1;
+
 			this.GameLogEnabled = true;
 			this.GameLogSystemName = true;
 			this.GameLogDisconnected = true;
@@ -148,7 +154,7 @@ namespace EveOPreview.Configuration.Implementation
 			this.GameLogAutopilotArrived = true;
 			this.GameLogOutOfAmmo = true;
 			this.GameLogInvites = true;
-			this.GameLogAggression = true;
+			this.GameLogAggression = false;
 			this.GameLogUnderFire = true;
 			this.GameLogBountyTicks = false;
 			this.GameLogIskCounter = false;

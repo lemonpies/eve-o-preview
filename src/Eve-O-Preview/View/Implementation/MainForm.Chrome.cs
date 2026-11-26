@@ -483,6 +483,9 @@ namespace EveOPreview.View
 			MainForm.SetAccessibleName(this.PreventPreviewColorButton, "PreviewColor", "Preview color");
 			MainForm.SetAccessibleName(this.btnLabelFont, "Font", "Font");
 			MainForm.SetAccessibleName(this.SystemNameLabelFontButton, "Font", "Font");
+			MainForm.SetAccessibleName(this.ClientLabelColorButton, "ClientLabelColor", "Custom label color");
+			MainForm.SetAccessibleName(this.ClientLabelOutlineColorButton, "ClientLabelOutlineColor", "Custom label outline color");
+			MainForm.SetAccessibleName(this.ClientLabelFontButton, "Font", "Font");
 		}
 
 		private static void SetAccessibleName(Control control, string id, string fallback)

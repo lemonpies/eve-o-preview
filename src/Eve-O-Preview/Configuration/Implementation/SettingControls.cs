@@ -767,6 +767,14 @@ namespace EveOPreview.Configuration
 			Register("SystemNameLabelOutlineSize", "SystemNameLabelOutlineSizeNumericEdit", "OverlayTabPage", SettingLevel.Normal, defaults.SystemNameLabelOutlineSize, c => c.SystemNameLabelOutlineSize, (c, v) => c.SystemNameLabelOutlineSize = (int)v, labelControlName: "SystemNameLabelOutlineSizeLabel", contextControlName: "SystemLabelGroupBox");
 			Register("SystemNameLabelFont", "SystemNameLabelFontButton", "OverlayTabPage", SettingLevel.Normal, defaults.SystemNameLabelFont, c => c.SystemNameLabelFont, (c, v) => c.SystemNameLabelFont = (Font)v, labelControlName: "SystemNameLabelFontLabel", contextControlName: "SystemLabelGroupBox");
 
+			// The card "Custom label": the per-character label of the Characters page, with its own switch and look. The place is a row of
+			// the Preview layout window (ClientLabelAnchor), as the system label's
+			Register("ClientLabelEnabled", "ClientLabelEnabledCheckBox", "OverlayTabPage", SettingLevel.Normal, defaults.ClientLabelEnabled, c => c.ClientLabelEnabled, (c, v) => c.ClientLabelEnabled = (bool)v, contextControlName: "ClientLabelGroupBox");
+			Register("ClientLabelColor", "ClientLabelColorButton", "OverlayTabPage", SettingLevel.Normal, defaults.ClientLabelColor, c => c.ClientLabelColor, (c, v) => c.ClientLabelColor = (Color)v, labelControlName: "ClientLabelColorLabel", contextControlName: "ClientLabelGroupBox");
+			Register("ClientLabelOutlineColor", "ClientLabelOutlineColorButton", "OverlayTabPage", SettingLevel.Normal, defaults.ClientLabelOutlineColor, c => c.ClientLabelOutlineColor, (c, v) => c.ClientLabelOutlineColor = (Color)v, labelControlName: "ClientLabelOutlineColorLabel", contextControlName: "ClientLabelGroupBox");
+			Register("ClientLabelOutlineSize", "ClientLabelOutlineSizeNumericEdit", "OverlayTabPage", SettingLevel.Normal, defaults.ClientLabelOutlineSize, c => c.ClientLabelOutlineSize, (c, v) => c.ClientLabelOutlineSize = (int)v, labelControlName: "ClientLabelOutlineSizeLabel", contextControlName: "ClientLabelGroupBox");
+			Register("ClientLabelFont", "ClientLabelFontButton", "OverlayTabPage", SettingLevel.Normal, defaults.ClientLabelFont, c => c.ClientLabelFont, (c, v) => c.ClientLabelFont = (Font)v, labelControlName: "ClientLabelFontLabel", contextControlName: "ClientLabelGroupBox");
+
 			// The card "Game log": the main switch. The rest is in its "Which events…" window, which the search opens
 			Register("GameLogEnabled", "GameLogEnabledCheckBox", "OverlayTabPage", SettingLevel.Normal, defaults.GameLogEnabled, c => c.GameLogEnabled, (c, v) => c.GameLogEnabled = (bool)v);
 			RegisterGameLogEventsWindow(defaults);

@@ -96,6 +96,7 @@ namespace EveOPreview.Configuration.Implementation
 			this.ThumbnailZoomFactor = ThumbnailConfiguration.ApplyRestrictions(this.ThumbnailZoomFactor, ThumbnailLimits.ZoomFactorMin, ThumbnailLimits.ZoomFactorMax);
 			this.OverlayLabelOutlineSize = ThumbnailConfiguration.ApplyRestrictions(this.OverlayLabelOutlineSize, ThumbnailLimits.OverlayLabelOutlineSizeMin, ThumbnailLimits.OverlayLabelOutlineSizeMax);
 			this.SystemNameLabelOutlineSize = ThumbnailConfiguration.ApplyRestrictions(this.SystemNameLabelOutlineSize, ThumbnailLimits.SystemNameLabelOutlineSizeMin, ThumbnailLimits.SystemNameLabelOutlineSizeMax);
+			this.ClientLabelOutlineSize = ThumbnailConfiguration.ApplyRestrictions(this.ClientLabelOutlineSize, ThumbnailLimits.ClientLabelOutlineSizeMin, ThumbnailLimits.ClientLabelOutlineSizeMax);
 			this.ActiveClientHighlightThickness = ThumbnailConfiguration.ApplyRestrictions(this.ActiveClientHighlightThickness, ThumbnailLimits.ActiveClientHighlightThicknessMin, ThumbnailLimits.ActiveClientHighlightThicknessMax);
 
 			// A grid cell of 0 (or less) would snap a dropped thumbnail to x or y 0: it takes the default

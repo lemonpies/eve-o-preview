@@ -109,6 +109,11 @@ namespace EveOPreview.Configuration
 		Color SystemNameLabelOutlineColor { get; set; }
 		int SystemNameLabelOutlineSize { get; set; }
 		Font SystemNameLabelFont { get; set; }
+		bool ClientLabelEnabled { get; set; }
+		Color ClientLabelColor { get; set; }
+		Color ClientLabelOutlineColor { get; set; }
+		int ClientLabelOutlineSize { get; set; }
+		Font ClientLabelFont { get; set; }
 
 		// The game log (game-log design 4.1): the main switch, one tick box per feature, the icon row and the folder override
 		bool GameLogEnabled { get; set; }

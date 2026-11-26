@@ -659,6 +659,26 @@ namespace EveOPreview.View
 					this.SystemNameLabelFont = (Font)entry.DefaultValue;
 					this.SystemNameLabelFontChanged?.Invoke((Font)entry.DefaultValue);
 					break;
+				case "ClientLabelEnabled":
+					this.ClientLabelEnabled = (bool)entry.DefaultValue;
+					this.ClientLabelEnabledChanged?.Invoke((bool)entry.DefaultValue);
+					break;
+				case "ClientLabelColor":
+					this.ClientLabelColor = (Color)entry.DefaultValue;
+					this.ClientLabelColorChanged?.Invoke((Color)entry.DefaultValue);
+					break;
+				case "ClientLabelOutlineColor":
+					this.ClientLabelOutlineColor = (Color)entry.DefaultValue;
+					this.ClientLabelOutlineColorChanged?.Invoke((Color)entry.DefaultValue);
+					break;
+				case "ClientLabelOutlineSize":
+					this.ClientLabelOutlineSize = (int)entry.DefaultValue;
+					this.ClientLabelOutlineSizeChanged?.Invoke((int)entry.DefaultValue);
+					break;
+				case "ClientLabelFont":
+					this.ClientLabelFont = (Font)entry.DefaultValue;
+					this.ClientLabelFontChanged?.Invoke((Font)entry.DefaultValue);
+					break;
 				case "CaptionOnClientsStyle":
 					this.CaptionOnClientsStyle = ViewCaptionBarStyleConverter.Convert((CaptionBarStyle)entry.DefaultValue);
 					this.OptionChanged_Handler(this.CaptionBarStylePanel, EventArgs.Empty);

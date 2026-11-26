@@ -19,6 +19,11 @@ namespace EveOPreview.Presenters
 			this.View.SystemNameLabelOutlineColorChanged = this.UserEdit<Color>(this.SaveSystemNameLabelOutlineColor);
 			this.View.SystemNameLabelOutlineSizeChanged = this.UserEdit<int>(this.SaveSystemNameLabelOutlineSize);
 			this.View.SystemNameLabelFontChanged = this.UserEdit<Font>(this.SaveSystemNameLabelFont);
+			this.View.ClientLabelEnabledChanged = this.UserEdit<bool>(this.SaveClientLabelEnabled);
+			this.View.ClientLabelColorChanged = this.UserEdit<Color>(this.SaveClientLabelColor);
+			this.View.ClientLabelOutlineColorChanged = this.UserEdit<Color>(this.SaveClientLabelOutlineColor);
+			this.View.ClientLabelOutlineSizeChanged = this.UserEdit<int>(this.SaveClientLabelOutlineSize);
+			this.View.ClientLabelFontChanged = this.UserEdit<Font>(this.SaveClientLabelFont);
 		}
 
 		private void PushOverlayToView()
@@ -42,6 +47,11 @@ namespace EveOPreview.Presenters
 			this.View.SystemNameLabelOutlineColor = this._configuration.SystemNameLabelOutlineColor;
 			this.View.SystemNameLabelOutlineSize = this._configuration.SystemNameLabelOutlineSize;
 			this.View.SystemNameLabelFont = this._configuration.SystemNameLabelFont;
+			this.View.ClientLabelEnabled = this._configuration.ClientLabelEnabled;
+			this.View.ClientLabelColor = this._configuration.ClientLabelColor;
+			this.View.ClientLabelOutlineColor = this._configuration.ClientLabelOutlineColor;
+			this.View.ClientLabelOutlineSize = this._configuration.ClientLabelOutlineSize;
+			this.View.ClientLabelFont = this._configuration.ClientLabelFont;
 		}
 
 		private async void SaveActiveClientHighlightThickness(int thickness)
@@ -56,6 +66,48 @@ namespace EveOPreview.Presenters
 		private async void SaveClientLabelAnchor(ZoomAnchor anchor)
 		{
 			this._configuration.ClientLabelAnchor = anchor;
+			await this._mediator.Send(new SaveConfiguration());
+			await this._mediator.Publish(new ThumbnailFrameSettingsUpdated());
+		}
+
+		// The custom label's switch and look reach the open previews as its place does: the profile is saved and every preview sets its
+		// overlay up again (the text is applied there, ThumbnailView.ApplyClientLabel)
+		private async void SaveClientLabelEnabled(bool enabled)
+		{
+			this._configuration.ClientLabelEnabled = enabled;
+			this.UpdateAdvancedOptionsDifferenceCount();
+			await this._mediator.Send(new SaveConfiguration());
+			await this._mediator.Publish(new ThumbnailFrameSettingsUpdated());
+		}
+
+		private async void SaveClientLabelColor(Color color)
+		{
+			this._configuration.ClientLabelColor = color;
+			this.UpdateAdvancedOptionsDifferenceCount();
+			await this._mediator.Send(new SaveConfiguration());
+			await this._mediator.Publish(new ThumbnailFrameSettingsUpdated());
+		}
+
+		private async void SaveClientLabelOutlineColor(Color color)
+		{
+			this._configuration.ClientLabelOutlineColor = color;
+			this.UpdateAdvancedOptionsDifferenceCount();
+			await this._mediator.Send(new SaveConfiguration());
+			await this._mediator.Publish(new ThumbnailFrameSettingsUpdated());
+		}
+
+		private async void SaveClientLabelOutlineSize(int size)
+		{
+			this._configuration.ClientLabelOutlineSize = size;
+			this.UpdateAdvancedOptionsDifferenceCount();
+			this.ScheduleCoalescedConfigurationSave();
+			await this._mediator.Publish(new ThumbnailFrameSettingsUpdated());
+		}
+
+		private async void SaveClientLabelFont(Font font)
+		{
+			this._configuration.ClientLabelFont = font;
+			this.UpdateAdvancedOptionsDifferenceCount();
 			await this._mediator.Send(new SaveConfiguration());
 			await this._mediator.Publish(new ThumbnailFrameSettingsUpdated());
 		}

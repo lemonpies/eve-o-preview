@@ -427,6 +427,8 @@ namespace EveOPreview.View
 
 			leftFlow.Controls.Add(this.CharacterLabelGroupBox);
 			leftFlow.Controls.Add(this.SystemLabelGroupBox);
+			// The custom label's card, beside the system label's, in its style
+			leftFlow.Controls.Add(this.BuildClientLabelCard());
 
 			// --- Right Column ---
 			FlowLayoutPanel rightFlow = new FlowLayoutPanel

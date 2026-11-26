@@ -149,7 +149,7 @@ namespace EveOPreview.View
 					c => c.OutOfAmmo, (c, on) => c.OutOfAmmo = on),
 				new FeatureRow(GameLogFeature.Invites, "GameLogInvitesCheckBox", "Invites", "A marker for a fleet or conversation invite. It never says who asked. Default: On",
 					c => c.Invites, (c, on) => c.Invites = on),
-				new FeatureRow(GameLogFeature.Aggression, "GameLogAggressionCheckBox", "Aggression (stargate denies)", "A marker when a stargate refuses the client because of its recent aggression. Default: On",
+				new FeatureRow(GameLogFeature.Aggression, "GameLogAggressionCheckBox", "Aggression (stargate denies)", "A marker when a stargate refuses the client because of its recent aggression. Default: Off",
 					c => c.Aggression, (c, on) => c.Aggression = on),
 				new FeatureRow(GameLogFeature.UnderFire, "GameLogUnderFireCheckBox", "Under fire (players only)", "A red color bleed for 10 seconds after another player last hit the client; NPC fire gives none. Default: On",
 					c => c.UnderFire, (c, on) => c.UnderFire = on),

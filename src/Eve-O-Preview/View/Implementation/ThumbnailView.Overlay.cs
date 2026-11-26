@@ -150,6 +150,15 @@ namespace EveOPreview.View
 			this._hotkeysOffMarkVersion = this._overlay.PaintVersion;
 		}
 
+		// The character's own label (the Label column) is drawn only while the Custom label switch is on: set while it is off, it is kept
+		// in the profile and not drawn. Asked at every refresh, so the switch takes effect on the open previews without a new title
+		private void ApplyClientLabel()
+		{
+			string clientLabel = this._config.ClientLabelEnabled ? this._config.GetClientLabel(this.Title ?? "") : string.Empty;
+			this._hasClientLabel = clientLabel.Length > 0;
+			this._overlay.SetClientLabel(clientLabel);
+		}
+
 		// Besides every forced refresh (now one in 10 s or after an announced event, see ForcedRefreshSchedule), the overlay
 		// is painted again when something it paints changed (its texts, marks and settings, see ThumbnailOverlay.PaintVersion),
 		// and while a mark fades with time, every few refreshes as before. Not on every refresh: the outline alone is
@@ -157,11 +166,12 @@ namespace EveOPreview.View
 		private bool IsOverlayStale()
 		{
 			this.KeepRefusals();
+			this.ApplyClientLabel();
 			this._overlay.EnableOverlayLabel((this.IsOverlayEnabled || this._placeholder) && this.Visible);
 			this._overlay.SetLabelOnly(this.IsLabelOnlyOverlay());
 			this._overlay.SetPropertiesOverlayLabel(_config.OverlayLabelFont, _config.OverlayLabelColor, _config.OverlayLabelOutlineColor, _config.OverlayLabelOutlineSize, _config.OverlayLabelAnchor);
 			this._overlay.SetPropertiesSystemNameLabel(_config.SystemNameLabelFont, _config.SystemNameLabelColor, _config.SystemNameLabelOutlineColor, _config.SystemNameLabelOutlineSize, _config.SystemNameLabelAnchor);
-			this._overlay.SetPropertiesClientLabel(_config.OverlayLabelFont, _config.OverlayLabelColor, _config.OverlayLabelOutlineColor, _config.OverlayLabelOutlineSize, _config.ClientLabelAnchor);
+			this._overlay.SetPropertiesClientLabel(_config.ClientLabelFont, _config.ClientLabelColor, _config.ClientLabelOutlineColor, _config.ClientLabelOutlineSize, _config.ClientLabelAnchor);
 			this._overlay.DropEndedMarkers();
 
 			if (this._overlay.PaintVersion != this._overlayPaintedVersion)
@@ -290,7 +300,7 @@ namespace EveOPreview.View
 
 			this._overlay.SetPropertiesOverlayLabel(_config.OverlayLabelFont, _config.OverlayLabelColor, _config.OverlayLabelOutlineColor, _config.OverlayLabelOutlineSize, _config.OverlayLabelAnchor);
 			this._overlay.SetPropertiesSystemNameLabel(_config.SystemNameLabelFont, _config.SystemNameLabelColor, _config.SystemNameLabelOutlineColor, _config.SystemNameLabelOutlineSize, _config.SystemNameLabelAnchor);
-			this._overlay.SetPropertiesClientLabel(_config.OverlayLabelFont, _config.OverlayLabelColor, _config.OverlayLabelOutlineColor, _config.OverlayLabelOutlineSize, _config.ClientLabelAnchor);
+			this._overlay.SetPropertiesClientLabel(_config.ClientLabelFont, _config.ClientLabelColor, _config.ClientLabelOutlineColor, _config.ClientLabelOutlineSize, _config.ClientLabelAnchor);
 
 			this._overlay.Location = overlayLocation;
 			if (!repaint && wasVisible && (this._overlay.PaintVersion == this._overlayPaintedVersion))

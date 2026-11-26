@@ -66,6 +66,9 @@ namespace EveOPreview.Configuration.Implementation
 		public const int SystemNameLabelOutlineSizeMin = 0;
 		public const int SystemNameLabelOutlineSizeMax = 10;
 
+		public const int ClientLabelOutlineSizeMin = 0;
+		public const int ClientLabelOutlineSizeMax = 10;
+
 		public const int ActiveClientHighlightThicknessMin = 1;
 		// Up to 10 px (was 6): the settings box, the import clamps and ApplyRestrictions all read it
 		public const int ActiveClientHighlightThicknessMax = 10;
