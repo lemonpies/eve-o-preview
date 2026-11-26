@@ -10,14 +10,15 @@ using System.Windows.Forms;
 namespace EveOPreview.View
 {
 	// The colour bleed over the preview (status-effects design 3.2): the colour of the top status effect on the client, as an inset edge
-	// fade and a faint wash over the whole preview, painted first, under the labels, the system name and the icon row. It paints over
+	// fade and a faint wash over the whole preview, in that effect's own reach, strength and colour (MarkerStyle.BleedLooks), painted first, under the labels, the system name and the icon row. It paints over
 	// the DWM thumbnail and changes nothing of what the thumbnail shows. Off (MarkerStyle.StatusBleed): nothing is looked at or painted
 	public partial class ThumbnailOverlay
 	{
-		// The painted pixels of the bleed at the last size and colour, so a paint is a draw and not a computation. Disposed with the form
+		// The painted pixels of the bleed at the last size and look (its reach, strength and colour), so a paint is a draw and not a
+		// computation. Disposed with the form
 		private Bitmap _bleedBitmap;
 		private Size _bleedSize;
-		private Color _bleedColour;
+		private BleedLook _bleedLook;
 
 		// The status effect whose colour tints the preview now, null for none (the bleed is off, no effect is on, or only an outgoing
 		// neutralizer or nosferatu is). The ranking is the icon row's (GameLogRanking), and of two of one rank the newest wins
@@ -75,13 +76,14 @@ namespace EveOPreview.View
 				return;
 			}
 
-			Color colour = MarkerIcon.BleedColour(top.Value.Kind).Value;
-			if ((this._bleedBitmap == null) || (this._bleedSize != size) || (this._bleedColour != colour))
+			// The effect's own look, as the profile sets it
+			BleedLook look = this._markerStyle.BleedLooks.Of(top.Value.Kind).Value;
+			if ((this._bleedBitmap == null) || (this._bleedSize != size) || !this._bleedLook.Equals(look))
 			{
 				this._bleedBitmap?.Dispose();
-				this._bleedBitmap = ThumbnailOverlay.BuildBleed(size, colour);
+				this._bleedBitmap = ThumbnailOverlay.BuildBleed(size, look);
 				this._bleedSize = size;
-				this._bleedColour = colour;
+				this._bleedLook = look;
 			}
 
 			// One image pixel to one pixel, whatever the resolution the bitmap or the graphics carry
@@ -98,27 +100,10 @@ namespace EveOPreview.View
 			}
 		}
 
-		// The pixels the colour covers (OverlayLayout.Bleed*): the others are see-through, so the overlay's key colour keeps showing the client
-		private static Bitmap BuildBleed(Size size, Color colour)
+		// The pixels the colour covers (OverlayLayout.BleedPixels): the others are see-through, so the overlay's key colour keeps showing the client
+		private static Bitmap BuildBleed(Size size, BleedLook look)
 		{
-			int fadeWidth = OverlayLayout.BleedFadeWidth(size.Width, size.Height);
-			int spread = OverlayLayout.BleedSpreadWidth(size.Width, size.Height);
-			double wash = OverlayLayout.BleedCoverageOf(0.0);
-			int argb = colour.ToArgb();
-			int[] pixels = new int[size.Width * size.Height];
-			for (int y = 0; y < size.Height; y++)
-			{
-				for (int x = 0; x < size.Width; x++)
-				{
-					int distance = Math.Min(Math.Min(x, y), Math.Min(size.Width - 1 - x, size.Height - 1 - y));
-					double coverage = (distance < fadeWidth) ? OverlayLayout.BleedCoverageOf(OverlayLayout.BleedFade(distance, fadeWidth, spread)) : wash;
-					if (OverlayLayout.BleedPainted(x, y, coverage))
-					{
-						pixels[(y * size.Width) + x] = argb;
-					}
-				}
-			}
-
+			int[] pixels = OverlayLayout.BleedPixels(size.Width, size.Height, look);
 			Bitmap bitmap = new Bitmap(size.Width, size.Height, PixelFormat.Format32bppArgb);
 			BitmapData data = bitmap.LockBits(new Rectangle(Point.Empty, size), ImageLockMode.WriteOnly, PixelFormat.Format32bppArgb);
 			try

@@ -456,6 +456,54 @@ namespace EveOPreview.Configuration.Implementation
 		public bool GameLogDecloakEffect { get; set; }
 		[JsonProperty(Order = 547, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
 		public bool GameLogStatusBleed { get; set; }
+		// Each status effect's own bleed (the page spec, conditions 11 and 12): the reach is their Intensity X (how far in from the edge the
+		// glow goes, the fade's fraction of the shorter side), the strength their Intensity Y (the share of the 8 x 8 dither's cells painted
+		// at the edge), and the colour is written as every colour of the profile is: a name for a named colour (one of
+		// MarkerIcon.BleedColourChoices), "r, g, b" for any other. Unset (null) is the default, GameLogLayout's constants, the look every
+		// effect had before, and a key is written only once it is set. The painter holds the reach and the strength to what it can draw
+		// (OverlayLayout.BleedReachOf, BleedStrengthOf). File-only until the Overlay page has their controls, so they come last in the file
+		[JsonProperty(Order = 923, NullValueHandling = NullValueHandling.Ignore)]
+		public double? GameLogUnderFireBleedReach { get; set; }
+		[JsonProperty(Order = 924, NullValueHandling = NullValueHandling.Ignore)]
+		public double? GameLogUnderFireBleedStrength { get; set; }
+		[JsonProperty(Order = 925, NullValueHandling = NullValueHandling.Ignore)]
+		public Color? GameLogUnderFireBleedColor { get; set; }
+		[JsonProperty(Order = 926, NullValueHandling = NullValueHandling.Ignore)]
+		public double? GameLogWarpScrambleBleedReach { get; set; }
+		[JsonProperty(Order = 927, NullValueHandling = NullValueHandling.Ignore)]
+		public double? GameLogWarpScrambleBleedStrength { get; set; }
+		[JsonProperty(Order = 928, NullValueHandling = NullValueHandling.Ignore)]
+		public Color? GameLogWarpScrambleBleedColor { get; set; }
+		[JsonProperty(Order = 929, NullValueHandling = NullValueHandling.Ignore)]
+		public double? GameLogWarpDisruptionBleedReach { get; set; }
+		[JsonProperty(Order = 930, NullValueHandling = NullValueHandling.Ignore)]
+		public double? GameLogWarpDisruptionBleedStrength { get; set; }
+		[JsonProperty(Order = 931, NullValueHandling = NullValueHandling.Ignore)]
+		public Color? GameLogWarpDisruptionBleedColor { get; set; }
+		[JsonProperty(Order = 932, NullValueHandling = NullValueHandling.Ignore)]
+		public double? GameLogDidntWarpBleedReach { get; set; }
+		[JsonProperty(Order = 933, NullValueHandling = NullValueHandling.Ignore)]
+		public double? GameLogDidntWarpBleedStrength { get; set; }
+		[JsonProperty(Order = 934, NullValueHandling = NullValueHandling.Ignore)]
+		public Color? GameLogDidntWarpBleedColor { get; set; }
+		[JsonProperty(Order = 935, NullValueHandling = NullValueHandling.Ignore)]
+		public double? GameLogNeutralizerOnYouBleedReach { get; set; }
+		[JsonProperty(Order = 936, NullValueHandling = NullValueHandling.Ignore)]
+		public double? GameLogNeutralizerOnYouBleedStrength { get; set; }
+		[JsonProperty(Order = 937, NullValueHandling = NullValueHandling.Ignore)]
+		public Color? GameLogNeutralizerOnYouBleedColor { get; set; }
+		[JsonProperty(Order = 938, NullValueHandling = NullValueHandling.Ignore)]
+		public double? GameLogNosferatuOnYouBleedReach { get; set; }
+		[JsonProperty(Order = 939, NullValueHandling = NullValueHandling.Ignore)]
+		public double? GameLogNosferatuOnYouBleedStrength { get; set; }
+		[JsonProperty(Order = 940, NullValueHandling = NullValueHandling.Ignore)]
+		public Color? GameLogNosferatuOnYouBleedColor { get; set; }
+		[JsonProperty(Order = 941, NullValueHandling = NullValueHandling.Ignore)]
+		public double? GameLogDecloakEffectBleedReach { get; set; }
+		[JsonProperty(Order = 942, NullValueHandling = NullValueHandling.Ignore)]
+		public double? GameLogDecloakEffectBleedStrength { get; set; }
+		[JsonProperty(Order = 943, NullValueHandling = NullValueHandling.Ignore)]
+		public Color? GameLogDecloakEffectBleedColor { get; set; }
 
 		[JsonProperty(Order = 501)]
 		public bool ShowThumbnailOverlays { get; set; }

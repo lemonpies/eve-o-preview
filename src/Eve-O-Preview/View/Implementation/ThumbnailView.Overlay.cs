@@ -398,7 +398,37 @@ namespace EveOPreview.View
 		private MarkerStyle MarkerStyleNow()
 		{
 			Color decloak = MarkerIcon.BorderColour(GameLogMarkerKind.Decloak).Value;
-			return new MarkerStyle(this._config.GameLogIconAnchor, this._config.GameLogIconSizePercent, decloak, decloak, MarkerIcon.BorderWidth, this._config.GameLogStatusBleed);
+			return new MarkerStyle(this._config.GameLogIconAnchor, this._config.GameLogIconSizePercent, decloak, decloak, MarkerIcon.BorderWidth, this._config.GameLogStatusBleed,
+				ThumbnailView.BleedLooksOf(this._config));
+		}
+
+		// Each status effect's bleed as the profile sets it: what it leaves unset is the default look
+		public static BleedLooks BleedLooksOf(IThumbnailConfiguration config)
+		{
+			return new BleedLooks(new Dictionary<GameLogMarkerKind, BleedLook>
+			{
+				[GameLogMarkerKind.UnderFire] = ThumbnailView.BleedLookOf(GameLogMarkerKind.UnderFire,
+					config.GameLogUnderFireBleedReach, config.GameLogUnderFireBleedStrength, config.GameLogUnderFireBleedColor),
+				[GameLogMarkerKind.WarpScramble] = ThumbnailView.BleedLookOf(GameLogMarkerKind.WarpScramble,
+					config.GameLogWarpScrambleBleedReach, config.GameLogWarpScrambleBleedStrength, config.GameLogWarpScrambleBleedColor),
+				[GameLogMarkerKind.WarpDisruption] = ThumbnailView.BleedLookOf(GameLogMarkerKind.WarpDisruption,
+					config.GameLogWarpDisruptionBleedReach, config.GameLogWarpDisruptionBleedStrength, config.GameLogWarpDisruptionBleedColor),
+				[GameLogMarkerKind.DidntWarp] = ThumbnailView.BleedLookOf(GameLogMarkerKind.DidntWarp,
+					config.GameLogDidntWarpBleedReach, config.GameLogDidntWarpBleedStrength, config.GameLogDidntWarpBleedColor),
+				[GameLogMarkerKind.NeutralizerOnYou] = ThumbnailView.BleedLookOf(GameLogMarkerKind.NeutralizerOnYou,
+					config.GameLogNeutralizerOnYouBleedReach, config.GameLogNeutralizerOnYouBleedStrength, config.GameLogNeutralizerOnYouBleedColor),
+				[GameLogMarkerKind.NosferatuOnYou] = ThumbnailView.BleedLookOf(GameLogMarkerKind.NosferatuOnYou,
+					config.GameLogNosferatuOnYouBleedReach, config.GameLogNosferatuOnYouBleedStrength, config.GameLogNosferatuOnYouBleedColor),
+				[GameLogMarkerKind.DecloakEffect] = ThumbnailView.BleedLookOf(GameLogMarkerKind.DecloakEffect,
+					config.GameLogDecloakEffectBleedReach, config.GameLogDecloakEffectBleedStrength, config.GameLogDecloakEffectBleedColor)
+			});
+		}
+
+		// The colour's alpha is dropped: the overlay paints opaque pixels only. An empty colour (a file's "") is unset
+		private static BleedLook BleedLookOf(GameLogMarkerKind kind, double? reach, double? strength, Color? colour)
+		{
+			int? rgb = (colour.HasValue && !colour.Value.IsEmpty) ? colour.Value.ToArgb() & 0xFFFFFF : (int?)null;
+			return BleedLooks.LookOf(kind, reach, strength, rgb).Value;
 		}
 
 		// The game log's ISK counter text of this client (empty: none), at the size of the icon row's setting
