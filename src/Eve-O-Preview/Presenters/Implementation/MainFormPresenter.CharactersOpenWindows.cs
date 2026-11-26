@@ -145,6 +145,9 @@ namespace EveOPreview.Presenters
 				string name = this.AddEntryForOpenWindow(row, loads, out bool moved);
 				if (name != null)
 				{
+					// The row shows its tick at once, not when the save is done: an untick in between is a real one, not a no-op against
+					// a row that still says unticked
+					this.PublishOpenWindows();
 					await this.SaveOtherPrograms(moved, true);
 				}
 			}
@@ -200,7 +203,7 @@ namespace EveOPreview.Presenters
 		// inside a drag
 		private async void AddCycleGroupMembersFromPicker(int groupIndex, List<string> keys)
 		{
-			if ((keys == null) || !keys.Any(key => key.StartsWith(OpenWindowRow.DragKeyOfUntickedPrefix, StringComparison.Ordinal)))
+			if ((keys == null) || !keys.Any(MainFormPresenter.IsOpenWindowKey))
 			{
 				this.AddCycleGroupMembers(groupIndex, keys);
 				return;
@@ -213,12 +216,55 @@ namespace EveOPreview.Presenters
 				return;
 			}
 
+			List<string> titles = await this.EntriesOfPickerKeys(keys, loads);
+			if (loads == this._profileLoads)
+			{
+				this.AddCycleGroupMembers(groupIndex, titles);
+				this.PublishOpenWindows();
+			}
+		}
+
+		// A drop of windows on New group: the windows with no entry are made entries first, as a drop on a group makes them, and the question
+		// for the group's name and keys is asked with the entries' names as its first members. Cancelling the question leaves the entries
+		// made: the tick keeps a window, and the group is a second step. Any other drop is the first column's as it was (CreateCycleGroupAsking)
+		private async void CreateCycleGroupFromPicker(List<string> keys)
+		{
+			if ((keys == null) || !keys.Any(MainFormPresenter.IsOpenWindowKey))
+			{
+				this.CreateCycleGroupAsking(keys);
+				return;
+			}
+
+			int loads = this._profileLoads;
+			await Task.Yield();
+			if (loads != this._profileLoads)
+			{
+				return;
+			}
+
+			List<string> titles = await this.EntriesOfPickerKeys(keys, loads);
+			if (loads == this._profileLoads)
+			{
+				this.PublishOpenWindows();
+				this.CreateCycleGroupAsking(titles);
+			}
+		}
+
+		private static bool IsOpenWindowKey(string key)
+		{
+			return (key != null) && key.StartsWith(OpenWindowRow.DragKeyOfUntickedPrefix, StringComparison.Ordinal);
+		}
+
+		// The titles a drop's keys stand for: a row's title as it is, a window with no entry made an entry (saved once, after the last), and a
+		// window that closed since the drag began left out
+		private async Task<List<string>> EntriesOfPickerKeys(List<string> keys, int loads)
+		{
 			List<string> titles = new List<string>();
 			bool created = false;
 			bool movedAny = false;
 			foreach (string key in keys)
 			{
-				if (!key.StartsWith(OpenWindowRow.DragKeyOfUntickedPrefix, StringComparison.Ordinal))
+				if (!MainFormPresenter.IsOpenWindowKey(key))
 				{
 					titles.Add(key);
 					continue;
@@ -248,14 +294,11 @@ namespace EveOPreview.Presenters
 
 			if (created)
 			{
+				this.PublishOpenWindows();
 				await this.SaveOtherPrograms(movedAny, true);
 			}
 
-			if (loads == this._profileLoads)
-			{
-				this.AddCycleGroupMembers(groupIndex, titles);
-				this.PublishOpenWindows();
-			}
+			return titles;
 		}
 	}
 }

@@ -52,7 +52,7 @@ namespace EveOPreview.Presenters
 			// A window dragged from the Other programs tab is made an entry first (MainFormPresenter.CharactersOpenWindows.cs)
 			this.View.CycleGroupMembersAddRequested = this.UserEdit<int, List<string>>(this.AddCycleGroupMembersFromPicker);
 			// New group, and a drop of characters on it: the one question, then the group with them in it
-			this.View.CycleGroupCreateRequested = this.UserEdit<List<string>>(this.CreateCycleGroupAsking);
+			this.View.CycleGroupCreateRequested = this.UserEdit<List<string>>(this.CreateCycleGroupFromPicker);
 			this.View.CharacterCycleGroupsSet = this.UserEdit<string, List<int>>(this.SetCharacterCycleGroups);
 			this.View.CharacterCycleGroupPositionChanged = this.UserEdit<int, string, int>(this.SetCycleGroupMemberPosition);
 			this.View.CharacterOrderMoveRequested = this.UserEdit<string, int>(this.MoveCharacterOrder);
