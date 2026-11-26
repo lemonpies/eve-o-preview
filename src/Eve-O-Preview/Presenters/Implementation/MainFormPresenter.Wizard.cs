@@ -357,7 +357,7 @@ namespace EveOPreview.Presenters
 				{
 					using (this.PushingToView())
 					{
-						this.View.KeepCharacterAfterLogOff = this.KeepCharacterShown();
+						this.ShowKeepCharacter();
 					}
 				}
 			}
@@ -375,7 +375,7 @@ namespace EveOPreview.Presenters
 			this.SyncDotlanHotkeys();
 			using (this.PushingToView())
 			{
-				this.View.KeepCharacterAfterLogOff = false;
+				this.ShowKeepCharacter();
 				this.View.TellLoginScreensApart = false;
 				this.PushGameLogToView();
 				this.PushDotlanButtonToView();

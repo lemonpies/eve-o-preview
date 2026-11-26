@@ -135,33 +135,19 @@ namespace EveOPreview.Presenters
 				return true;
 			}
 
-			// the Keep box is compared with what it showed (KeepCharacterShown), which is unticked while the features are refused
-			bool switchedOn = (this.View.KeepCharacterAfterLogOff && !this.KeepCharacterShown())
+			// the Keep box is compared with what it was last shown with (_keepCharacterShown), unticked while the features are refused. A
+			// Yes lifts the refusal, and the save shows a Keep box the player left unticked with their own value again
+			bool switchedOn = (this.View.KeepCharacterAfterLogOff && !this._keepCharacterShown)
 				|| (this.View.TellLoginScreensApart && !app.TellLoginScreensApart)
 				|| (this.View.LookUpCharacterNames && !app.LookUpCharacterNames);
-			if (!switchedOn)
+			if (!switchedOn || this.ConfirmGameLogFeaturesBack(GameLogFeatureDoor.LoginScreens))
 			{
-				return true;
-			}
-
-			if (this.ConfirmGameLogFeaturesBack(GameLogFeatureDoor.LoginScreens))
-			{
-				// Yes lifted the refusal: a Keep box that showed unticked because of it shows the player's own value again, so the save
-				// below doesn't read it as the player unticking it
-				if (!this.View.KeepCharacterAfterLogOff)
-				{
-					using (this.PushingToView())
-					{
-						this.View.KeepCharacterAfterLogOff = this._configuration.KeepCharacterAfterLogOff;
-					}
-				}
-
 				return true;
 			}
 
 			using (this.PushingToView())
 			{
-				this.View.KeepCharacterAfterLogOff = this.KeepCharacterShown();
+				this.ShowKeepCharacter();
 				this.View.TellLoginScreensApart = app.TellLoginScreensApart;
 				this.View.LookUpCharacterNames = app.LookUpCharacterNames;
 			}
@@ -323,11 +309,30 @@ namespace EveOPreview.Presenters
 			}
 
 			// The thumbnail manager takes it up at its next refresh (see ThumbnailManager.SyncKeepCharacters). Written only where the box
-			// differs from what it showed: while the game log features are refused it shows unticked, and that is not the player
-			// unticking it, so the profile keeps their value
-			if (this.View.KeepCharacterAfterLogOff != this.KeepCharacterShown())
+			// differs from what it shows: while the game log features are refused it shows unticked, and that is not the player unticking
+			// it, so the profile keeps their value. A box EVE-O showed unticked and the player left alone is never written off: if the
+			// profile's value shows ticked now, the refusal was lifted since by whichever door (the wizard's box, a Yes at the Game log,
+			// Dotlan, Import characters or Login screens door, or a profile import's permissions), and the box shows that value again
+			bool keepLeftUnticked = !this.View.KeepCharacterAfterLogOff && !this._keepCharacterShown;
+			if (keepLeftUnticked)
 			{
-				this._configuration.KeepCharacterAfterLogOff = this.View.KeepCharacterAfterLogOff;
+				if (this.KeepCharacterShown())
+				{
+					using (this.PushingToView())
+					{
+						this.ShowKeepCharacter();
+					}
+				}
+			}
+			else
+			{
+				if (this.View.KeepCharacterAfterLogOff != this.KeepCharacterShown())
+				{
+					this._configuration.KeepCharacterAfterLogOff = this.View.KeepCharacterAfterLogOff;
+				}
+
+				// The box shows the player's value, so their own untick from here is read as one
+				this._keepCharacterShown = this.View.KeepCharacterAfterLogOff;
 			}
 
 			// App-wide, so not in the profile but in the app settings file; written only when the player changed it

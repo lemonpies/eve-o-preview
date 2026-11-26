@@ -9,6 +9,10 @@ namespace EveOPreview.Presenters
 	// are still read back in SaveApplicationSettings, the other ones have an action of their own
 	public partial class MainFormPresenter
 	{
+		// the value EVE-O last showed the Keep the character box with (ShowKeepCharacter), or the player's own value once a save took it. A
+		// save never writes off a box shown unticked that the player left alone (see SaveApplicationSettings)
+		private bool _keepCharacterShown;
+
 		private void InitPopups()
 		{
 			this.View.DefaultCoreAffinityChanged = this.UserEdit<string>(this.SaveDefaultCoreAffinity);
@@ -23,16 +27,23 @@ namespace EveOPreview.Presenters
 			this.View.HideLoginClientThumbnail = this._configuration.HideLoginClientThumbnail;
 			this.View.LoginThumbnailLocation = this._configuration.LoginThumbnailLocation;
 			this.View.ExcludeLoginScreensTogether = this._configuration.ExcludeLoginScreensTogether;
-			this.View.KeepCharacterAfterLogOff = this.KeepCharacterShown();
+			this.ShowKeepCharacter();
 			this.View.TellLoginScreensApart = this._configurationStorage.AppSettings.TellLoginScreensApart;
 			this.View.LookUpCharacterNames = this._configurationStorage.AppSettings.LookUpCharacterNames;
+		}
+
+		// Shows the Keep the character box with KeepCharacterShown and remembers it as shown. Called under a push
+		private void ShowKeepCharacter()
+		{
+			this._keepCharacterShown = this.KeepCharacterShown();
+			this.View.KeepCharacterAfterLogOff = this._keepCharacterShown;
 		}
 
 		// what the Keep the character box shows. While the player has refused the game log features (the wizard's first page,
 		// AppSettings.DisableGameLogFeatures) the box shows unticked and the profile keeps the player's own value, as the thumbnail manager
 		// already treats it (ThumbnailManager.SyncKeepCharacters): the refusal's untick is shown, not written, so it is not the player
-		// unticking the box by hand, and lifting the refusal gives back what the player had. A save writes the profile only where the view
-		// differs from this
+		// unticking the box by hand, and lifting the refusal gives back what the player had. A save writes the profile only where the box
+		// differs from this, and never for a box shown unticked that the player left alone (_keepCharacterShown)
 		private bool KeepCharacterShown()
 		{
 			return this._configuration.KeepCharacterAfterLogOff && !this._configurationStorage.AppSettings.DisableGameLogFeatures;
