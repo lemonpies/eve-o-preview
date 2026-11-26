@@ -557,14 +557,61 @@ namespace EveOPreview.Configuration.Implementation
 		// colour and outline. A label set while it is off is kept, not drawn
 		[JsonProperty(Order = 518)]
 		public bool ClientLabelEnabled { get; set; }
-		[JsonProperty(Order = 519)]
-		public Color ClientLabelColor { get; set; }
-		[JsonProperty(Order = 520)]
-		public Color ClientLabelOutlineColor { get; set; }
 		[JsonProperty(Order = 521)]
 		public int ClientLabelOutlineSize { get; set; }
-		[JsonProperty(Order = 522)]
-		public Font ClientLabelFont { get; set; }
+		// Written only when off their defaults, so a profile that never touched the card keeps the keys it had before (and follows a later
+		// change of the defaults). The colours and the font are held as set (null: the default, which the properties answer) and written
+		// when set
+		public bool ShouldSerializeClientLabelEnabled() => this.ClientLabelEnabled;
+		public bool ShouldSerializeClientLabelOutlineSize() => this.ClientLabelOutlineSize != 1;
+
+		private Color? _clientLabelColor;
+		private Color? _clientLabelOutlineColor;
+		private Font _clientLabelFont;
+		// What the font answers while none is set: made once, as the settings read it at every refresh
+		private Font _defaultClientLabelFont;
+
+		[JsonProperty("ClientLabelColor", Order = 519, NullValueHandling = NullValueHandling.Ignore)]
+		internal Color? ClientLabelColorSaved
+		{
+			get => this._clientLabelColor;
+			set => this._clientLabelColor = value;
+		}
+
+		[JsonProperty("ClientLabelOutlineColor", Order = 520, NullValueHandling = NullValueHandling.Ignore)]
+		internal Color? ClientLabelOutlineColorSaved
+		{
+			get => this._clientLabelOutlineColor;
+			set => this._clientLabelOutlineColor = value;
+		}
+
+		[JsonProperty("ClientLabelFont", Order = 522, NullValueHandling = NullValueHandling.Ignore)]
+		internal Font ClientLabelFontSaved
+		{
+			get => this._clientLabelFont;
+			set => this._clientLabelFont = value;
+		}
+
+		[JsonIgnore]
+		public Color ClientLabelColor
+		{
+			get => this._clientLabelColor ?? Color.Orange;
+			set => this._clientLabelColor = value;
+		}
+
+		[JsonIgnore]
+		public Color ClientLabelOutlineColor
+		{
+			get => this._clientLabelOutlineColor ?? Color.Black;
+			set => this._clientLabelOutlineColor = value;
+		}
+
+		[JsonIgnore]
+		public Font ClientLabelFont
+		{
+			get => this._clientLabelFont ?? (this._defaultClientLabelFont ??= ThumbnailLimits.CreateDefaultFont());
+			set => this._clientLabelFont = value;
+		}
 		[JsonProperty(Order = 701)]
 		public string IconName { get; set; }
 
