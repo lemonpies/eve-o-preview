@@ -391,8 +391,9 @@ namespace EveOPreview.View
 			this.ApplyFilesAndLogsToolTips();
 		}
 
-		// The card as wide as its widest row needs that can't wrap (the button row, the log line, the diagnostics row), and never narrower
-		// than the Profiles card's widest (ProfilesCardMaxContent): the long folder paths end in "...". Again when its texts change
+		// The card as wide as its widest row needs that can't wrap (the button row, the log line, the diagnostics row) and as its notes
+		// need to wrap at their own width, and never narrower than the Profiles card's widest (ProfilesCardMaxContent): the long folder
+		// paths end in "...". Again when its texts change
 		internal void FitFilesAndLogsCard()
 		{
 			GroupBox card = this._filesAndLogsGroup;
@@ -405,7 +406,9 @@ namespace EveOPreview.View
 			card.MaximumSize = Size.Empty;
 			int frame = Math.Max(0, card.Width - card.DisplayRectangle.Width);
 			int rows = Math.Max(this.RowNeed(this._filesButtonRow), Math.Max(this.RowNeed(this._filesLogRow), this.RowNeed(this._diagnostics.Row)));
-			int width = Math.Max(this.LogicalToDeviceUnits(ProfilesCardMaxContent), rows) + frame;
+			int notes = new[] { this._debugModeNoteLabel, this._logFolderSizeLabel, this._snapshot.Note, this._diagnostics.Note }
+				.Max(note => note.GetPreferredSize(new Size(note.MaximumSize.Width, 0)).Width + note.Margin.Horizontal);
+			int width = Math.Max(this.LogicalToDeviceUnits(ProfilesCardMaxContent), Math.Max(rows, notes)) + frame;
 			card.MinimumSize = new Size(width, 0);
 			card.MaximumSize = new Size(width, short.MaxValue);
 		}

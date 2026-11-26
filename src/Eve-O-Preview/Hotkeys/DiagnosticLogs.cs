@@ -5,7 +5,7 @@ using System.IO;
 namespace EveOPreview.UI.Hotkeys
 {
 	// The diagnostic CSV logs debug mode writes, one name per file. Every CsvLog of EVE-O names its file from here and the EVE-O files and logs
-	// window lists All, so the window's list is the list of logs: DiagnosticLogsTests fails when a `new CsvLog(` names a file some other way. Two
+	// window lists All, so the window's list is the list of logs: L1's DebugModeTests fails when a `new CsvLog(` names a file some other way. Two
 	// CsvLogs write the identity log (the character import's and the launcher route's), so there are more CsvLogs than files
 	static class DiagnosticLogs
 	{
