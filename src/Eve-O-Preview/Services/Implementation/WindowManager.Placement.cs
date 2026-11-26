@@ -29,15 +29,22 @@ namespace EveOPreview.Services.Implementation
 		// second SW_RESTORE would take a maximized window out of maximized, where a second SW_SHOWMAXIMIZED changes nothing
 		private static int RestoreCommand(IntPtr handle)
 		{
+			return WindowManager.ReadRestoresToMaximized(handle) ? User32NativeMethods.SW_SHOWMAXIMIZED : User32NativeMethods.SW_RESTORE;
+		}
+
+		public bool RestoresToMaximized(IntPtr handle)
+		{
+			return WindowManager.ReadRestoresToMaximized(handle);
+		}
+
+		// GetWindowPlacement, read only: the window is maximized, or minimized from maximized (WPF_RESTORETOMAXIMIZED). false
+		// when the read fails
+		private static bool ReadRestoresToMaximized(IntPtr handle)
+		{
 			WINDOWPLACEMENT placement = new WINDOWPLACEMENT();
 			placement.length = Marshal.SizeOf(typeof(WINDOWPLACEMENT));
-			if (User32NativeMethods.GetWindowPlacement(handle, ref placement)
-				&& (((placement.flags & User32NativeMethods.WPF_RESTORETOMAXIMIZED) != 0) || (placement.showCmd == User32NativeMethods.SW_SHOWMAXIMIZED)))
-			{
-				return User32NativeMethods.SW_SHOWMAXIMIZED;
-			}
-
-			return User32NativeMethods.SW_RESTORE;
+			return User32NativeMethods.GetWindowPlacement(handle, ref placement)
+				&& (((placement.flags & User32NativeMethods.WPF_RESTORETOMAXIMIZED) != 0) || (placement.showCmd == User32NativeMethods.SW_SHOWMAXIMIZED));
 		}
 
 		public void MinimizeWindowNoActivate(IntPtr handle, AnimationStyle animation)

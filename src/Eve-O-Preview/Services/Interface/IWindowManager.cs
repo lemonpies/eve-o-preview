@@ -58,6 +58,9 @@ namespace EveOPreview.Services
 		bool GetWindowPlacement(IntPtr handle, out (int Left, int Top, int Right, int Bottom) position, out bool isMaximized);
 		bool IsWindowMaximized(IntPtr handle);
 		bool IsWindowMinimized(IntPtr handle);
+		// The window is maximized or restores to maximized (GetWindowPlacement, read only): what RestoreWindowAsync restores
+		// it to
+		bool RestoresToMaximized(IntPtr handle);
 		// The size of a window's client area (GetClientRect, read only): what a preview of it shows, so its shape. Size.Empty when the call fails
 		Size GetClientAreaSize(IntPtr handle);
 		bool IsOnMonitorOf(IntPtr handle, Rectangle place);
