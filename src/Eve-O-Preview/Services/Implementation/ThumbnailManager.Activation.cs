@@ -271,7 +271,8 @@ namespace EveOPreview.Services
 				var views = this._thumbnailViews.Where(o => o.Value.Id != foregroundWindowHandle && o.Value.Id != pendingActivation && !this._prewarmSteal.IsRestoring(o.Value.Id) && !o.Value.IsPreventPreviews() && !_configuration.IsPriorityClient(o.Value.Title) && !this._otherProgramWindows.Contains(o.Key)
 					&& _windowManager.IsWindowMinimized(o.Value.Id)).ToList();
 				// A client still its thread's active window would take the foreground when restored (see PrewarmStealGuard): left
-				// minimized, with the prewarm off too
+				// minimized, with the prewarm off too. So is a client that restores to maximized, which would come to the front
+				// (the lab, r310)
 				views = views.Where(entry => !this.PrewarmRefreshSkips(entry.Value)).ToList();
 				foreach (var entry in views)
 				{

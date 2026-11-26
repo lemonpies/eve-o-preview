@@ -21,9 +21,12 @@ namespace EveOPreview.Services
 				return null;
 			}
 
+			// A minimized client that restores to maximized: restored maximized in the background it comes to the front (the lab,
+			// r310), so the player keeps the maximized window, at the cost of no prewarm for it
 			string skip = blocked ?? this.PrewarmBlockReason(view, active, allowPriority: true)
 				?? (this._prewarmReminimizes.IsPending(view.Id, now) ? "reminimize pending" : null)
-				?? ((this._windowManager.IsWindowMinimized(view.Id) && this._windowManager.IsActiveInOwnThread(view.Id)) ? "active in its thread" : null);
+				?? ((this._windowManager.IsWindowMinimized(view.Id) && this._windowManager.IsActiveInOwnThread(view.Id)) ? "active in its thread" : null)
+				?? ((this._windowManager.IsWindowMinimized(view.Id) && this._windowManager.RestoresToMaximized(view.Id)) ? "restores maximized" : null);
 			if (skip != null)
 			{
 				if (this._prewarmSkipsLogged.Add(view.Id.ToString("X") + "|" + skip))

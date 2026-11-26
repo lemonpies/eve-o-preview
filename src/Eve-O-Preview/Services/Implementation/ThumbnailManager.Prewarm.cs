@@ -196,17 +196,20 @@ namespace EveOPreview.Services
 					continue;
 				}
 
-				// A minimize the prewarm posted to it and not seen carried out yet counts as minimized: it is restored once
-				// that minimize is done, not kept restored now and then minimized under the prewarm. A minimized client
-				// that is still its thread's active window would take the foreground when restored (see
-				// PrewarmStealGuard): not restored ahead until a switch to it has cleared that. A client armed as superseded with its
-				// switch's restore still to come (PrewarmStealGuard.AwaitsRestore) is not restored a second time: no episode until that
-				// restore is seen, then kept. A refused hand-back's minimize, sent, came ahead of this restore, which then brought the
-				// client up behind the client in front, its episode ended (refused steal)
+				// A minimize the prewarm posted to it and not seen carried out yet counts as minimized: it is restored once that
+				// minimize is done, not kept restored now and then minimized under the prewarm. A minimized client that is still its
+				// thread's active window would take the foreground when restored (see PrewarmStealGuard): not restored ahead until a
+				// switch to it has cleared that. A client armed as superseded with its switch's restore still to come
+				// (PrewarmStealGuard.AwaitsRestore) is not restored a second time: no episode until that restore is seen, then kept. A
+				// refused hand-back's minimize, sent, came ahead of this restore, which then brought the client up behind the client in
+				// front, its episode ended (refused steal). A minimized client that restores to maximized is not restored ahead either:
+				// restored maximized in the background it comes to the front (the lab, r310), so the player keeps the maximized window,
+				// at the cost of no prewarm for it
 				string skip = blocked ?? this.PrewarmBlockReason(view, active)
 					?? (this._prewarmReminimizes.IsPending(view.Id, now) ? "reminimize pending" : null)
 					?? (this._prewarmSteal.AwaitsRestore(view.Id) ? "restore to come" : null)
-					?? ((this._windowManager.IsWindowMinimized(view.Id) && this._windowManager.IsActiveInOwnThread(view.Id)) ? "active in its thread" : null);
+					?? ((this._windowManager.IsWindowMinimized(view.Id) && this._windowManager.IsActiveInOwnThread(view.Id)) ? "active in its thread" : null)
+					?? ((this._windowManager.IsWindowMinimized(view.Id) && this._windowManager.RestoresToMaximized(view.Id)) ? "restores maximized" : null);
 				if (skip != null)
 				{
 					if (this._prewarmSkipsLogged.Add(view.Id.ToString("X") + "|" + skip))
@@ -413,15 +416,24 @@ namespace EveOPreview.Services
 		}
 
 		// The refresh-minimized hotkey, with the prewarm on or off: true for a client left minimized because it is still its
-		// thread's active window (see PrewarmStealGuard); logged as a skip
+		// thread's active window (see PrewarmStealGuard), or because it restores to maximized: restored maximized in the
+		// background it comes to the front (the lab, r310), so the player keeps the maximized window, at the cost of no refresh
+		// for it; logged as a skip
 		private bool PrewarmRefreshSkips(IThumbnailView view)
 		{
-			if (view.IsPreventPreviews() || !this._windowManager.IsActiveInOwnThread(view.Id))
+			if (view.IsPreventPreviews())
 			{
 				return false;
 			}
 
-			this.WritePrewarmLog(view.Title, "skip", "active in its thread", "refresh=1 front=" + this._activeClient.Title);
+			string skip = this._windowManager.IsActiveInOwnThread(view.Id) ? "active in its thread"
+				: (this._windowManager.RestoresToMaximized(view.Id) ? "restores maximized" : null);
+			if (skip == null)
+			{
+				return false;
+			}
+
+			this.WritePrewarmLog(view.Title, "skip", skip, "refresh=1 front=" + this._activeClient.Title);
 			return true;
 		}
 
