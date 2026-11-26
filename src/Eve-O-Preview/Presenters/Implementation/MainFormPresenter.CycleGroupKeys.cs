@@ -60,7 +60,7 @@ namespace EveOPreview.Presenters
 			string genericName = this.NextFreeGenericCycleGroupName();
 			List<string> members = (memberTitles ?? new List<string>()).Where(title => !string.IsNullOrEmpty(title)).Distinct(StringComparer.Ordinal).ToList();
 			NewCycleGroupChoice choice = this.View.PromptNewCycleGroup(genericName, members.Count, this.NewGroupEmptyKeysHint(),
-				(isForward, key, otherBoxKey) => this.RefuseNewCycleGroupKey(genericName, isForward, key, otherBoxKey), this.NewCycleGroupNameProblem);
+				(isForward, key, otherBoxKey) => this.RefuseNewCycleGroupKey(null, isForward, key, otherBoxKey), this.NewCycleGroupNameProblem);
 			// Cancelled, or another profile was loaded while the window was open: the group was asked for in a profile that is no longer the active one
 			if ((choice == null) || (loads != this._profileLoads))
 			{
@@ -138,7 +138,8 @@ namespace EveOPreview.Presenters
 
 		// A key for a box of the new group: refused when something else holds it, as every hotkey box refuses it (RefusalOfKey: a cycle
 		// group's key, a global hotkey, a character's key, a profile's switch key), or when the other box has it (named as the new group's
-		// other direction). The message says what holds it. true: refused
+		// other direction). The message says what holds it. true: refused. A null groupName is a group that does not exist yet and whose
+		// name is still being typed (the New group question): the other box is then "this new group", with no name in it
 		private bool RefuseNewCycleGroupKey(string groupName, bool isForward, Keys key, Keys otherBoxKey)
 		{
 			if (key == Keys.None)
@@ -146,10 +147,22 @@ namespace EveOPreview.Presenters
 				return false;
 			}
 
-			string holder = (key == otherBoxKey)
-				? MainFormPresenter.ProfileHotkeyText("InUseAs", "{0} is already used for {1}.", this._configuration.KeyToString(key), isForward
+			string otherBox;
+			if (groupName == null)
+			{
+				otherBox = isForward
+					? MainFormPresenter.ProfileHotkeyText("UseNewGroupBackward", "this new group, backward")
+					: MainFormPresenter.ProfileHotkeyText("UseNewGroupForward", "this new group, forward");
+			}
+			else
+			{
+				otherBox = isForward
 					? MainFormPresenter.ProfileHotkeyText("UseCycleBackward", "cycle group \"{0}\", backward", groupName)
-					: MainFormPresenter.ProfileHotkeyText("UseCycleForward", "cycle group \"{0}\", forward", groupName))
+					: MainFormPresenter.ProfileHotkeyText("UseCycleForward", "cycle group \"{0}\", forward", groupName);
+			}
+
+			string holder = (key == otherBoxKey)
+				? MainFormPresenter.ProfileHotkeyText("InUseAs", "{0} is already used for {1}.", this._configuration.KeyToString(key), otherBox)
 				: this.RefusalOfKey(null, null, key);
 			if (holder == null)
 			{
