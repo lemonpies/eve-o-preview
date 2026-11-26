@@ -226,7 +226,9 @@ namespace EveOPreview.Presenters
 
 		// A drop of windows on New group: the windows with no entry are made entries first, as a drop on a group makes them, and the question
 		// for the group's name and keys is asked with the entries' names as its first members. Cancelling the question leaves the entries
-		// made: the tick keeps a window, and the group is a second step. Any other drop is the first column's as it was (CreateCycleGroupAsking)
+		// made: the tick keeps a window, and the group is a second step. Any other drop is the first column's as it was (CreateCycleGroupAsking).
+		// No wait for the drop's handler to return as a drop on a group has: the view asks for New group after it (MainForm.DropOnNewGroup,
+		// RunAfterClick), so the first entry's question doesn't open inside the drag
 		private async void CreateCycleGroupFromPicker(List<string> keys)
 		{
 			if ((keys == null) || !keys.Any(MainFormPresenter.IsOpenWindowKey))
@@ -236,12 +238,6 @@ namespace EveOPreview.Presenters
 			}
 
 			int loads = this._profileLoads;
-			await Task.Yield();
-			if (loads != this._profileLoads)
-			{
-				return;
-			}
-
 			List<string> titles = await this.EntriesOfPickerKeys(keys, loads);
 			if (loads == this._profileLoads)
 			{
