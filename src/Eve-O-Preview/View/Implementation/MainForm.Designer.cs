@@ -701,7 +701,7 @@ namespace EveOPreview.View
 			HighlightColorLabel.Name = "HighlightColorLabel";
 			HighlightColorLabel.Size = new Size(36, 15);
 			HighlightColorLabel.TabIndex = 29;
-			HighlightColorLabel.Text = "Color";
+			HighlightColorLabel.Text = "Highlight color";
 			// 
 			// ActiveClientHighlightColorButton
 			// 
@@ -737,7 +737,7 @@ namespace EveOPreview.View
 			ShowThumbnailOverlaysCheckBox.RightToLeft = RightToLeft.No;
 			ShowThumbnailOverlaysCheckBox.Size = new Size(96, 19);
 			ShowThumbnailOverlaysCheckBox.TabIndex = 25;
-			ShowThumbnailOverlaysCheckBox.Text = "Show character names";
+			ShowThumbnailOverlaysCheckBox.Text = "Character name";
 			ShowThumbnailOverlaysCheckBox.UseVisualStyleBackColor = true;
 			ShowThumbnailOverlaysCheckBox.CheckedChanged += OptionChanged_Handler;
 			// 

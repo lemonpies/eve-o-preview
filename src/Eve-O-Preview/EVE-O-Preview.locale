@@ -5904,7 +5904,7 @@
         "MainForm.ContentTabControl.OverlayTabPage.PositionHeaderLabel": "Position",
         "MainForm.ContentTabControl.OverlayTabPage.FontHeaderLabel": "Police",
         "MainForm.ContentTabControl.OverlayTabPage.FontColorHeaderLabel": "Couleur du texte",
-        "MainForm.ContentTabControl.OverlayTabPage.EdgeColorHeaderLabel": "Couleur du contour",
+        "MainForm.ContentTabControl.OverlayTabPage.EdgeColorHeaderLabel": "Couleur des bords",
         "MainForm.ContentTabControl.OverlayTabPage.EdgeThicknessHeaderLabel": "Épaisseur du contour",
         "MainForm.ContentTabControl.OverlayTabPage.DummyPreviewHeaderLabel": "Aperçu d'exemple",
         "MainForm.ContentTabControl.OverlayTabPage.StatusComponentHeaderLabel": "Élément",
