@@ -1,0 +1,98 @@
+using System.Drawing;
+using System.Windows.Forms;
+using EveOPreview.Configuration.Implementation;
+
+namespace EveOPreview.View
+{
+	// The "EVE-O files and logs" window of the Setup page (the design rule of 2026-11-26): the Files and logs card that was on the Profiles
+	// page, with its controls, names and order, and a Close button. The window is made when the button is clicked (the search chooses debug
+	// mode) and disposed when it closes (plan 9.2 rule 1); the main window makes the card into it and keeps what the presenter shows
+	// (MainForm.FilesAndLogs.cs), so an edit goes through the same actions the page's card had
+	internal sealed class FilesAndLogsForm : SettingsPopup
+	{
+		private readonly MainForm _owner;
+
+		public FilesAndLogsForm(MainForm owner)
+		{
+			// DialogBase's constructor suspended the layout
+			this._owner = owner;
+			this.Name = "FilesAndLogsForm";
+			this.AutoSize = true;
+			this.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+			this.Padding = new Padding(this.U(12));
+
+			FlowLayoutPanel root = new FlowLayoutPanel
+			{
+				Name = "FilesAndLogsRoot",
+				FlowDirection = FlowDirection.TopDown,
+				WrapContents = false,
+				AutoSize = true,
+				AutoSizeMode = AutoSizeMode.GrowAndShrink,
+				Padding = Padding.Empty,
+				Margin = Padding.Empty
+			};
+			this.Card = owner.BuildFilesAndLogsCard(this);
+			root.Controls.Add(this.Card);
+			root.Controls.Add(this.BuildCloseRow());
+			this.Controls.Add(root);
+
+			this.ApplyTexts();
+			// The V6 look of the settings window's pages, then the card's width for its font
+			this._owner.StyleSettingsPopup(this);
+			this._owner.FitFilesAndLogsCard();
+			this.ResumeLayout(true);
+			this.PerformLayout();
+		}
+
+		// The card, the main window's FilesAndLogsGroupBox while this window is open
+		public GroupBox Card { get; }
+		public Button CloseButton { get; private set; }
+
+		private Control BuildCloseRow()
+		{
+			FlowLayoutPanel row = new FlowLayoutPanel
+			{
+				Name = "FilesAndLogsButtons",
+				FlowDirection = FlowDirection.RightToLeft,
+				WrapContents = false,
+				AutoSize = true,
+				AutoSizeMode = AutoSizeMode.GrowAndShrink,
+				Anchor = AnchorStyles.Right,
+				Padding = Padding.Empty,
+				Margin = new Padding(0, this.U(8), 0, 0)
+			};
+			this.CloseButton = new Button
+			{
+				Name = "FilesAndLogsCloseButton",
+				DialogResult = DialogResult.Cancel,
+				AutoSize = true,
+				AutoSizeMode = AutoSizeMode.GrowAndShrink,
+				MinimumSize = new Size(this.U(84), this.U(26)),
+				MaximumSize = new Size(0, this.U(26)),
+				Margin = Padding.Empty
+			};
+			row.Controls.Add(this.CloseButton);
+			this.CancelButton = this.CloseButton;
+			return row;
+		}
+
+		// The window's own texts in the language of the settings window: its title (the Setup page's key) and Close
+		private void ApplyTexts()
+		{
+			this.Text = LocalizationExtensions.GetString("MainForm.ContentTabControl.GeneralTabPage.FilesAndLogsWindowTitle", "EVE-O files and logs");
+			this.CloseButton.Text = LocalizationExtensions.GetString("MainForm.DialogCloseButton", "Close");
+		}
+
+		// The settings window's language or theme changed while this window is open: the texts and the look are applied again
+		internal void ReapplyLook()
+		{
+			this.ApplyTexts();
+			this._owner.ApplyFilesAndLogsTexts();
+			this._owner.StyleSettingsPopup(this);
+			this._owner.ThemeSettingsPopup(this);
+			this.ApplyCaptionTheme();
+			this._owner.FitFilesAndLogsCard();
+			this.PerformLayout();
+		}
+	}
+}

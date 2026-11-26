@@ -5,8 +5,8 @@ using System.Windows.Forms;
 
 namespace EveOPreview.View
 {
-	// the page that stacks its cards in one column (Profiles; the Hotkeys and Other programs pages that did too are gone) fits them to
-	// the width the page is about to get, as wide as the profile list needs, not the whole page
+	// the page that stacks its cards in one column (Profiles, whose one card it is by design; the Hotkeys and Other programs pages that did
+	// too are gone) fits them to the width the page is about to get, as wide as the profile list needs, not the whole page
 	public partial class MainForm
 	{
 		// The Profiles list (and so its card) is as wide as the longest profile name needs, but never narrower than the hotkey row
@@ -32,16 +32,13 @@ namespace EveOPreview.View
 		private void FitProfilesCards(int maxWidth)
 		{
 			GroupBox profiles = this.ProfilesGroupBox;
-			GroupBox files = this.FilesAndLogsGroupBox;
-			if (profiles == null || files == null || this._profilesList == null)
+			if (profiles == null || this._profilesList == null)
 			{
 				return;
 			}
 
 			profiles.MinimumSize = Size.Empty;
 			profiles.MaximumSize = Size.Empty;
-			files.MinimumSize = Size.Empty;
-			files.MaximumSize = Size.Empty;
 
 			int frame = Math.Max(0, profiles.Width - profiles.DisplayRectangle.Width);
 			int names = this._profilesList.Items.Cast<object>()
@@ -49,22 +46,18 @@ namespace EveOPreview.View
 				.DefaultIfEmpty(0).Max();
 			int list = names + SystemInformation.VerticalScrollBarWidth + (2 * this.LogicalToDeviceUnits(Ui.CardInnerPadding));
 			int content = Math.Min(this.LogicalToDeviceUnits(ProfilesCardMaxContent), Math.Max(this.LogicalToDeviceUnits(ProfilesCardMinContent), list));
-			// What can't wrap or shrink is never cut, whatever the ceiling says: the hotkey row (fixed places), the active profile row, the
-			// widest button, and in the files card the button row and the log line (the long folder paths just end in "...")
+			// What can't wrap or shrink is never cut, whatever the ceiling says: the hotkey row (fixed places), the active profile row and
+			// the widest button. The Files and logs card that was under it has its own window (MainForm.FilesAndLogs.cs)
 			this.PlaceProfileHotkeyBox();
 			int hotkeyRow = this._profileHotkeyControl.Parent == null
 				? 0
 				: this._profileHotkeyControl.Parent.Controls.Cast<Control>().Max(child => child.Right) + this._profileHotkeyControl.Parent.Padding.Right;
 			int fixedNeed = Math.Max(hotkeyRow, Math.Max(this.RowNeed(this._activeProfileLabel?.Parent), this.FirstButtonRowNeed(this._profileNewButton?.Parent as FlowLayoutPanel)));
-			int filesNeed = Math.Max(this.RowNeed(this._openFolderButton?.Parent), this.RowNeed(this._logFilesListLabel?.Parent));
-			content = Math.Max(content, Math.Max(fixedNeed, filesNeed + Math.Max(0, files.Width - files.DisplayRectangle.Width) - frame));
+			content = Math.Max(content, fixedNeed);
 
 			int width = Math.Min(maxWidth, content + frame);
-			foreach (GroupBox card in new[] { profiles, files })
-			{
-				card.MinimumSize = new Size(width, 0);
-				card.MaximumSize = new Size(width, short.MaxValue);
-			}
+			profiles.MinimumSize = new Size(width, 0);
+			profiles.MaximumSize = new Size(width, short.MaxValue);
 		}
 
 		// The label sits as wide as its text and the box follows it with the usual gap (not at fixed places, which left a gap in the middle)

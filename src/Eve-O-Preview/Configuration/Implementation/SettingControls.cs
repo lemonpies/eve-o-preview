@@ -59,6 +59,10 @@ namespace EveOPreview.Configuration
 		// (page key GeneralTabPage, whose locale keys they keep)
 		public const string PreferencesWindow = "Preferences";
 
+		// The "EVE-O files and logs…" window of the Setup page (FilesAndLogsForm), which holds the card that was on the Profiles page; its
+		// entry (debug mode) is on the Setup page, whose locale keys the card took
+		public const string FilesAndLogsWindow = "FilesAndLogs";
+
 		// The "Which events…" window of the game log (GameLogEventsForm), which the Overlay page's card opens; its entries
 		// are on the Overlay page
 		public const string GameLogEventsWindow = "GameLogEvents";
@@ -686,10 +690,12 @@ namespace EveOPreview.Configuration
 			Register(new SettingControlEntry("Language", "LanguageCombo", "GeneralTabPage", SettingLevel.Normal, "en-US", c => c.Language, (c, v) => c.Language = (string)v, labelControlName: "LanguageLabel", windowName: SettingControlEntry.PreferencesWindow));
 			Register("IconName", "IconCombo", "ProfilesTabPage", SettingLevel.Normal, "", c => c.IconName, (c, v) => c.IconName = (string)v, labelControlName: "ProfileIconLabel");
 			Register("ProfileHotkeys", "ProfileHotkeyInputControl", "ProfilesTabPage", SettingLevel.Normal, null, c => null, labelControlName: "ProfileHotkeyLabel");
-			// Debug mode, on the Profiles page's Files and logs card. App-wide by design (the app settings file, not the profile): as
-			// for DarkMode the registry reads the profile, so the getter answers the default. No setter, so no reset menu: turning it on
-			// or off also starts or clears the reminder's counts, which only the card's own path does (MainFormPresenter.Profiles.cs)
-			Register("DebugMode", "DebugModeCheckBox", "ProfilesTabPage", SettingLevel.Normal, false, c => false);
+			// Debug mode, on the Files and logs card of the Setup page's "EVE-O files and logs…" window (the card was on the Profiles page):
+			// the search opens the window. App-wide by design (the app settings file, not the profile): as for DarkMode the registry reads
+			// the profile, so the getter answers the default. No setter: turning it on or off also starts or clears the reminder's counts,
+			// which only the card's own path does (MainFormPresenter.Profiles.cs), so its reset menu goes through that path
+			// (MainForm.ResetMenu.cs, AttachDebugModeResetMenu) and not through the registry's
+			Register(new SettingControlEntry("DebugMode", "DebugModeCheckBox", "GeneralTabPage", SettingLevel.Normal, false, c => false, windowName: SettingControlEntry.FilesAndLogsWindow));
 			Register(new SettingControlEntry("MinimizeToTray", "MinimizeToTrayCheckBox", "GeneralTabPage", SettingLevel.Normal, defaults.MinimizeToTray, c => c.MinimizeToTray, (c, v) => c.MinimizeToTray = (bool)v, windowName: SettingControlEntry.PreferencesWindow));
 
 			// App-wide, in the app settings file (as DarkMode is): the registry reads the profile, so the getter answers the default
