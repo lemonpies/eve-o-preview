@@ -105,7 +105,8 @@ namespace EveOPreview.View
 		private GroupBox BuildCharactersSettingsPanel()
 		{
 			this._settingsColumnGroupBox = this.NewCharactersCard("SettingsColumnGroupBox", "Settings");
-			// A character's whole panel is taller than the page: the column scrolls down, never sideways
+			// A character's panel fits the page with its folding sections closed, as they are at first, so the column shows no scroll bar at the
+			// default size; the sections the player opens may pass the page, and the column then scrolls down, never sideways
 			this._settingsPanelFlow = new FlowLayoutPanel
 			{
 				Name = "CharactersSettingsFlowPanel",
@@ -265,7 +266,7 @@ namespace EveOPreview.View
 		}
 
 		// The width the column needs for its rows in the window's language: a key box with its button, the widest label, or a character's preview
-		// mode row, and room for the scroll bar a character's panel may need
+		// mode row, and room for the scroll bar the sections a player opens may need
 		private int SettingsPanelWantedWidth()
 		{
 			if (this._settingsPanelFlow == null)

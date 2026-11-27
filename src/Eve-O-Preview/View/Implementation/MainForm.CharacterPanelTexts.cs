@@ -9,8 +9,8 @@ using EveOPreview.View.Controls;
 namespace EveOPreview.View
 {
 	// The "Characters" page, the third column's character part: its texts and tooltips in the window's language, and its widths. The column
-	// is as wide as its key rows and its preview mode row need (SettingsPanelWantedWidth); every text that is longer wraps in it, and the
-	// column scrolls down when the part is taller than the page
+	// is as wide as its key rows and its preview mode row need (SettingsPanelWantedWidth); every text that is longer wraps in it, and its
+	// folding sections (MainForm.CharacterPanelFolds.cs) keep the part inside the page's height
 	public partial class MainForm
 	{
 		private void RefreshCharacterPanelTexts()
@@ -34,7 +34,6 @@ namespace EveOPreview.View
 
 			this._characterPlainColorCheckBox.Text = this.CharactersText("CharacterPlainColorCheckBox", "Plain-preview color");
 			this._characterImageButton.Text = this.CharactersText("CharacterPreventPreviewImageButton", "Choose…");
-			this._characterOverridesLabel.Text = this.CharactersText("OwnValueOverridesLabel", "Own value overrides");
 			this._characterHighlightCheckBox.Text = this.CharactersText("CharacterHighlightColorCheckBox", "Highlight color");
 			this._characterSizeCheckBox.Text = this.CharactersText("CharacterSizeCheckBox", "Preview size");
 			this._characterZoomAnchorCheckBox.Text = this.CharactersText("CharacterZoomAnchorCheckBox", "Zoom anchor");
@@ -59,7 +58,7 @@ namespace EveOPreview.View
 
 			this._characterSystemNameCheckBox.Text = this.TabText("OverlayTabPage", "GameLogSystemNameCheckBox", "System name");
 			this._characterNoLoginCheckBox.Text = this.CharactersText("NoLoginSupportCheckBox", "Don't use login screen support for this character");
-			this._characterSavedLabel.Text = this.CharactersText("OtherSavedGroup", "Saved places");
+			this.RefreshCharacterFoldTexts();
 			this._characterPreviewPlaceLabel.Text = this.CharactersText("SavedPreviewPositionLabel", "Preview position");
 			this._characterWindowPlaceLabel.Text = this.CharactersText("SavedWindowLayoutLabel", "Client window position and size");
 			this._characterResetPreviewButton.Text = this.CharactersText("OtherResetButton", "Reset");
@@ -88,7 +87,7 @@ namespace EveOPreview.View
 			}
 
 			string shows = this.CharactersText("PlainShows.ToolTip",
-				"What this character's plain preview shows: its color, or an image file in its place. Choose… picks the file. Default: as the Previews page says");
+				"What this character's plain preview shows: its color, or an image file in its place. Default: as on the Previews page");
 			foreach (Control control in new Control[] { this._characterPlainShowsLabel, this._characterPlainColorRadio, this._characterPlainImageRadio, this._characterImageButton })
 			{
 				tips.SetToolTip(control, shows);
@@ -177,6 +176,7 @@ namespace EveOPreview.View
 			int indent = this.LogicalToDeviceUnits(MainForm.CharacterPanelIndent);
 			this._characterImageNameLabel.Width = Math.Max(this.LogicalToDeviceUnits(40), inner - indent - this._characterImageButton.GetPreferredSize(Size.Empty).Width - this._characterImageButton.Margin.Horizontal);
 			this.FitCharacterCoresFlow(inner - indent);
+			this.FitCharacterFoldWidths(inner);
 		}
 
 		// A tick box as wide as the column and as high as its words wrapped in it (the native glyph takes about 20 px)

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Windows.Forms;
+using EveOPreview.Configuration.Implementation;
 using EveOPreview.Services;
 
 namespace EveOPreview.View
@@ -37,6 +38,7 @@ namespace EveOPreview.View
 		};
 
 		private FlowLayoutPanel _characterCoreSection;
+		private Button _characterCoreButton;
 		private CheckBox _characterCoreMaskCheckBox;
 		private CheckBox _characterAllCoresCheckBox;
 		private FlowLayoutPanel _characterCoresFlow;
@@ -54,7 +56,7 @@ namespace EveOPreview.View
 		private readonly Dictionary<GameLogFeature, CheckBox> _characterMarkerBoxes = new Dictionary<GameLogFeature, CheckBox>();
 		private CheckBox _characterSystemNameCheckBox;
 		private CheckBox _characterNoLoginCheckBox;
-		private Label _characterSavedLabel;
+		private Button _characterSavedButton;
 		private Label _characterPreviewPlaceLabel;
 		private Label _characterPreviewPlaceValueLabel;
 		private Label _characterPreviewPlaceHintLabel;
@@ -65,6 +67,8 @@ namespace EveOPreview.View
 		private Label _characterResetHintLabel;
 
 		internal FlowLayoutPanel CharacterCoreSection => this._characterCoreSection;
+		internal Button CharacterCoreButton => this._characterCoreButton;
+		internal Button CharacterSavedButton => this._characterSavedButton;
 		internal CheckBox CharacterCoreMaskCheckBox => this._characterCoreMaskCheckBox;
 		internal CheckBox CharacterAllCoresCheckBox => this._characterAllCoresCheckBox;
 		internal IReadOnlyList<CheckBox> CharacterCoreBoxes => this._characterCoreBoxes;
@@ -96,12 +100,11 @@ namespace EveOPreview.View
 			};
 		}
 
-		// --- Core mask (CPU affinity): the override's tick box, then All cores and a box per core of this PC ---
+		// --- Core mask (CPU affinity), a section that folds: the override's tick box, then All cores and a box per core of this PC ---
 		private void BuildCharacterPanelCores()
 		{
 			this._characterCoreSection = this.NewCharacterPanelSection("CharacterPanelCoreSection");
 			this._characterCoreMaskCheckBox = this.NewCharacterPanelCheckBox("CharacterPanelCoreMaskCheckBox");
-			this._characterCoreMaskCheckBox.Margin = new Padding(0, this.LogicalToDeviceUnits(8), 0, this.LogicalToDeviceUnits(2));
 			this._characterCoreMaskCheckBox.CheckedChanged += (sender, e) => this.ReportCharacterOverrideSwitch(this._characterCoreMaskCheckBox, CharacterOverride.CoreMask, row =>
 			{
 				row.Details.CoreMask = null;
@@ -121,7 +124,8 @@ namespace EveOPreview.View
 				Padding = new Padding(0),
 				Margin = new Padding(this.LogicalToDeviceUnits(MainForm.CharacterPanelIndent), 0, 0, this.LogicalToDeviceUnits(4))
 			};
-			for (int core = 0; core < Math.Max(1, Environment.ProcessorCount); core++)
+			// As many as the mask holds (CoreAffinityMask.MAX_CORES): a core past them would never take effect
+			for (int core = 0; core < Math.Max(1, CoreAffinityMask.UsableCores(Environment.ProcessorCount)); core++)
 			{
 				CheckBox box = this.NewCharacterPanelCheckBox("CharacterPanelCore" + core);
 				box.Margin = new Padding(0, 0, this.LogicalToDeviceUnits(6), 0);
@@ -130,7 +134,10 @@ namespace EveOPreview.View
 				this._characterCoresFlow.Controls.Add(box);
 			}
 
-			this._characterCoreSection.Controls.AddRange(new Control[] { this._characterCoreMaskCheckBox, this._characterAllCoresCheckBox, this._characterCoresFlow });
+			FlowLayoutPanel body = this.NewCharacterPanelSection("CharacterPanelCoreBody");
+			body.Controls.AddRange(new Control[] { this._characterCoreMaskCheckBox, this._characterAllCoresCheckBox, this._characterCoresFlow });
+			this._characterCoreButton = this.NewCharacterPanelFold("CharacterPanelCoreButton", "CoreMaskOverrideCheckBox", "Core mask (CPU affinity)", body);
+			this._characterCoreSection.Controls.AddRange(new Control[] { this._characterCoreButton, body });
 			this._characterPanelPart.Controls.Add(this._characterCoreSection);
 		}
 
@@ -215,10 +222,9 @@ namespace EveOPreview.View
 			this.FitSettingsPanelWidths();
 		}
 
-		// --- Saved places: the preview position and the client window, each with its Reset ---
+		// --- Saved places, a section that folds: the preview position and the client window, each with its Reset ---
 		private void BuildCharacterPanelSaved()
 		{
-			this._characterSavedLabel = this.NewCharacterPanelLabel("CharacterPanelSavedLabel", true);
 			this._characterPreviewPlaceLabel = this.NewCharacterPanelLabel("CharacterPanelPreviewPlaceLabel", false);
 			this._characterPreviewPlaceLabel.Margin = new Padding(0);
 			this._characterPreviewPlaceValueLabel = this.NewCharacterPanelLabel("CharacterPanelPreviewPlaceValueLabel", false);
@@ -236,13 +242,15 @@ namespace EveOPreview.View
 			// it is used (a disabled button shows no tooltip)
 			this._characterResetHintLabel = this.NewCharacterPanelLabel("CharacterPanelResetHintLabel", false);
 
-			this._characterPanelPart.Controls.AddRange(new Control[]
+			FlowLayoutPanel body = this.NewCharacterPanelSection("CharacterPanelSavedBody");
+			body.Controls.AddRange(new Control[]
 			{
-				this._characterSavedLabel,
 				this._characterPreviewPlaceLabel, this._characterPreviewPlaceValueLabel, this._characterPreviewPlaceHintLabel, this._characterResetPreviewButton,
 				this._characterWindowPlaceLabel, this._characterWindowPlaceValueLabel, this._characterResetWindowButton,
 				this._characterResetHintLabel
 			});
+			this._characterSavedButton = this.NewCharacterPanelFold("CharacterPanelSavedButton", "OtherSavedGroup", "Saved places", body);
+			this._characterPanelPart.Controls.AddRange(new Control[] { this._characterSavedButton, body });
 		}
 
 		private Button NewCharacterPanelResetButton(string name, CharacterLayoutKind kind)

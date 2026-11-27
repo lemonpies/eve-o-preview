@@ -10,7 +10,9 @@ namespace EveOPreview.View
 	// The "Characters" page, the third column's character part (the drawing of 2026-11-24,
 	// docs/owner/characters-page-third-column-2026-11-24.png): under the custom label (MainForm.CharactersSettingsPanel.cs), top to bottom,
 	// the client state, the preview mode with what a plain preview shows, the own value overrides, the core mask, what the character does
-	// not show, its login screen opt out and its saved places. Nothing here is per group. The part is made the first time a character is
+	// not show, its login screen opt out and its saved places. Nothing here is per group. The long sections fold (the overrides, the core
+		// mask, the not-shown list, the saved places), closed at first, so that the panel fits the page at its default size with no scroll bar (the
+		// design rule of 2026-11-20; MainForm.CharacterPanelFolds.cs). The part is made the first time a character is
 	// picked (plan 9.2 rule 1: a page that is visited with nobody picked pays nothing for it); this file builds it, the sections that hold
 	// lists are in MainForm.CharacterPanelSections.cs, and the filling and the reports in MainForm.CharacterPanelFill.cs. Every edit goes
 	// to the presenter by the "Other…" window's path (the Character... actions), and the presenter's push of the rows fills it again
@@ -35,7 +37,7 @@ namespace EveOPreview.View
 		private FlowLayoutPanel _characterImageRow;
 		private Button _characterImageButton;
 		private Label _characterImageNameLabel;
-		private Label _characterOverridesLabel;
+		private Button _characterOverridesButton;
 		private CheckBox _characterHighlightCheckBox;
 		private ColorSwatch _characterHighlightSwatch;
 		private CheckBox _characterSizeCheckBox;
@@ -66,6 +68,7 @@ namespace EveOPreview.View
 		internal ColorSwatch CharacterPlainColorSwatch => this._characterPlainColorSwatch;
 		internal Button CharacterImageButton => this._characterImageButton;
 		internal Label CharacterImageNameLabel => this._characterImageNameLabel;
+		internal Button CharacterOverridesButton => this._characterOverridesButton;
 		internal CheckBox CharacterHighlightCheckBox => this._characterHighlightCheckBox;
 		internal ColorSwatch CharacterHighlightSwatch => this._characterHighlightSwatch;
 		internal CheckBox CharacterSizeCheckBox => this._characterSizeCheckBox;
@@ -290,8 +293,6 @@ namespace EveOPreview.View
 		// the global one in force. The value controls are never greyed: a value set while the box is unticked is the character's own from then
 		private void BuildCharacterPanelOverrides()
 		{
-			this._characterOverridesLabel = this.NewCharacterPanelLabel("CharacterPanelOverridesLabel", true);
-
 			this._characterHighlightCheckBox = this.NewCharacterPanelCheckBox("CharacterPanelHighlightCheckBox");
 			this._characterHighlightSwatch = this.NewCharacterPanelSwatch("CharacterPanelHighlightSwatch");
 			this.WireCharacterPanelColor(this._characterHighlightCheckBox, this._characterHighlightSwatch, CharacterOverride.HighlightColor,
@@ -332,13 +333,15 @@ namespace EveOPreview.View
 			this._characterZoomAnchorPicker.ValueChanged += (sender, e) => this.ReportCharacterZoomAnchor();
 			FlowLayoutPanel zoomRow = this.NewCharacterPanelValueRow("CharacterPanelZoomAnchorRow", this._characterZoomAnchorPicker);
 
-			this._characterPanelPart.Controls.AddRange(new Control[]
+			FlowLayoutPanel body = this.NewCharacterPanelSection("CharacterPanelOverridesBody");
+			body.Controls.AddRange(new Control[]
 			{
-				this._characterOverridesLabel,
 				this._characterHighlightCheckBox, highlightRow,
 				this._characterSizeCheckBox, sizeRow,
 				this._characterZoomAnchorCheckBox, zoomRow
 			});
+			this._characterOverridesButton = this.NewCharacterPanelFold("CharacterPanelOverridesButton", "OwnValueOverridesLabel", "Own value overrides", body);
+			this._characterPanelPart.Controls.AddRange(new Control[] { this._characterOverridesButton, body });
 		}
 
 		private NumericUpDown NewCharacterPanelNumeric(string name)
@@ -358,7 +361,7 @@ namespace EveOPreview.View
 		// The headers of the part's sections, in the bold of the column's subject
 		private IEnumerable<Label> CharacterPanelHeaders()
 		{
-			return new[] { this._characterModeLabel, this._characterOverridesLabel, this._characterSavedLabel };
+			return new[] { this._characterModeLabel };
 		}
 	}
 }
