@@ -626,20 +626,20 @@ namespace EveOPreview.Configuration
 		}
 
 		// Other programs: the program list (ExecutablesToPreview) and each program's entries and Preview setting (OtherPrograms). Since GUI
-		// G7 step 3 they have no page of their own: a program and its first entry are added with Application… of the Characters page's
-		// "+ Add…" button, and every window that goes by a name is a row of that page, with the entry's and the program's settings in
-		// its Other… window. Neither is a single value, so, as for the page's columns, the entries have no default or setter and the
-		// getter answers null (the presenter edits them). The search opens the Characters page with its Show filter on Other programs
-		// (ShowsOtherPrograms) and focuses "+ Add…" (its Application… item names the entry) or the Show filter
+		// G7 step 3 they have no page of their own: a program and its first entry are added with Application… of the Characters page's "+
+		// Add…" button, and every window that goes by a name is a row of that page, with the entry's and the program's settings in its
+		// Other… window. Neither is a single value, so, as for the page's columns, the entries have no default or setter and the getter
+		// answers null (the presenter edits them). The search opens the Characters page on its Other programs tab (ShowsOtherPrograms) and
+		// focuses "+ Add…" (its Application… item names the entry) or the tab's list of open windows
 		private static void RegisterOtherProgramsControls()
 		{
 			Register(new SettingControlEntry("ExecutablesToPreview", "AddCharacterButton", "CharactersTabPage", SettingLevel.Normal, null, c => null,
 				labelControlName: "AddApplicationMenuItem", contextControlName: "AddCharacterButton"));
-			Register(new SettingControlEntry("OtherPrograms", "CharactersShowCombo", "CharactersTabPage", SettingLevel.Normal, null, c => null,
-				labelControlName: "ShowOtherPrograms", contextControlName: "CharactersShowLabel"));
+			Register(new SettingControlEntry("OtherPrograms", "OpenWindowsList", "CharactersTabPage", SettingLevel.Normal, null, c => null,
+				labelControlName: "CharactersTabs.OtherProgramsTabPage"));
 		}
 
-		// The two settings of other programs, whose search result shows the Characters page's rows of other programs
+		// The two settings of other programs, whose search result opens the Characters page's Other programs tab
 		public static bool ShowsOtherPrograms(SettingControlEntry entry)
 		{
 			return (entry != null) && (entry.PageName == "CharactersTabPage")
@@ -648,18 +648,21 @@ namespace EveOPreview.Configuration
 
 		// The Characters page's daily settings (settings GUI plan 4.2): per-client settings keyed by title, so an entry has no single
 		// default to reset to and no setter (the page writes one title at a time); the getter answers the setting itself. The hotkey
-		// and the cycle groups are named by the grid's columns (the columns aren't controls; the grid is CharactersGrid); the label
+		// and a member's place in a cycle group are named by the grid's columns (the columns aren't controls; the grid is
+		// CharactersGrid); the character order by the Available characters tab, whose rows it orders (a drag changes it); the label
 		// and the tick boxes by their controls in the Settings column, where they moved from the grid's row
 		// (MainForm.CharacterPanelTicks.cs). The label's texts stay the Label column's, which still shows it on the row
 		private static void RegisterCharactersPageControls()
 		{
-			Register("CharacterOrder", "CharacterMoveUpButton", "CharactersTabPage", SettingLevel.Normal, null, c => c.CharacterOrder);
+			Register(new SettingControlEntry("CharacterOrder", "AvailableCharactersTabPage", "CharactersTabPage", SettingLevel.Normal, null, c => c.CharacterOrder,
+				labelControlName: "CharactersTabs.AvailableCharactersTabPage"));
 			Register("PerClientHideName", "ShowNameCheckBox", "CharactersTabPage", SettingLevel.Normal, null, c => c.PerClientHideName);
 			Register(new SettingControlEntry("PerClientLabels", "CharacterLabelBox", "CharactersTabPage", SettingLevel.Normal, null, c => c.PerClientLabels,
 				labelControlName: "CharacterLabelLabel", textsKey: "CharactersTabPage.LabelColumn"));
 			Register("ClientHotkey", "HotkeyColumn", "CharactersTabPage", SettingLevel.Normal, null, c => c.GetClientHotkeys());
 			Register("DisableThumbnail", "HidePreviewCheckBox", "CharactersTabPage", SettingLevel.Normal, null, c => null);
-			Register("CycleGroups", "CycleGroupColumns", "CharactersTabPage", SettingLevel.Normal, null, c => c.CycleGroups);
+			Register(new SettingControlEntry("CycleGroups", "PlaceColumn", "CharactersTabPage", SettingLevel.Normal, null, c => c.CycleGroups,
+				labelControlName: "CharactersTabs.CycleGroupsTabPage"));
 			Register("PriorityClients", "NeverAutoMinimizeCheckBox", "CharactersTabPage", SettingLevel.Normal, null, c => null);
 
 			// The "Other…" window of a character (plan 4.2, rows 7 to 13; made when a row's button is clicked).

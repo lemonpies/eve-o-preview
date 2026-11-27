@@ -211,9 +211,9 @@ namespace EveOPreview.View
 		// IMainFormView.cs). Here with the per-character overrides of the overwrite, which the "Other…" window below edits
 		string PreventPreviewImage { get; set; }
 
-		// The rows of the Characters page and the cycle groups (one column each). The hotkey column reports through
-		// ClientHotkeyChanged, the Settings column's Hide preview box through ThumbnailStateChanged, a group column through
-		// CycleGroupMembershipChanged (IMainFormView.cs)
+		// The rows of the Characters page and the names of the cycle groups (the first column's rows). The hotkey column reports through
+		// ClientHotkeyChanged, the Settings column's Hide preview box through ThumbnailStateChanged, the Place column through
+		// CharacterCycleGroupPositionChanged
 		void SetCharacters(IReadOnlyList<CharacterRow> rows, IReadOnlyList<string> cycleGroupNames);
 
 		// Ends an edit that is open in the grid without reporting its text: called before the rows of another profile
@@ -250,19 +250,14 @@ namespace EveOPreview.View
 		// starts with, in the order they go in (none for the button and the menus): the presenter asks the one question
 		// (PromptNewCycleGroup) and makes the group
 		Action<List<string>> CycleGroupCreateRequested { get; set; }
-		// The "Groups" checklist (more than MaxCycleGroupColumns groups) and the group's "Add member…" picker: (title, the indexes
-		// of the groups the client is to be in); every group changed goes in one request
+		// Move to group…, a row's group menu and a drag of a member's row: (title, the indexes of the groups the client is to be in);
+		// every group changed goes in one request
 		Action<string, List<int>> CharacterCycleGroupsSet { get; set; }
-		// The cycle group column of the grid: (groupIndex, title, targetPosition). 0 removes; > 0 moves/inserts at that 1-based place, and a character that held it leaves the group
+		// The Place column of the grid: (groupIndex, title, targetPosition). 0 removes; > 0 moves/inserts at that 1-based place, and a character that held it leaves the group
 		Action<int, string, int> CharacterCycleGroupPositionChanged { get; set; }
-		// (title, offset): move the character up (-1) or down (+1) in the custom row order
+		// (title, offset): move the character that many places earlier (< 0) or later (> 0) in the character order (CharacterOrder), the
+		// order of the Available characters tab: a row dragged there, or Alt+Up and Alt+Down
 		Action<string, int> CharacterOrderMoveRequested { get; set; }
-		// The tab the player chose last (true: Cycle groups, the Groups view; false: Available characters, the List view), or null when they
-		// chose none. The presenter pushes the saved choice; the page opens on Cycle groups while the profile has a cycle group and on Available
-		// characters while it has none, until a choice is made
-		bool? CharactersGroupsView { get; set; }
-		// The player picked a tab (true: Cycle groups): the presenter saves it with the app settings
-		Action<bool> CharactersGroupsViewChanged { get; set; }
 		// (groupIndex, offset): move a cycle group earlier (-1) or later (+1) in the list of groups
 		Action<int, int> CycleGroupMoveRequested { get; set; }
 		// What each cycle group's section header and gear menu show, in the order of the names given to SetCharacters: its first forward and

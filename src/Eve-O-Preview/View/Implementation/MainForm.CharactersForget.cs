@@ -7,11 +7,12 @@ using EveOPreview.Configuration.Implementation;
 
 namespace EveOPreview.View
 {
-	// The "Characters" page, part 5: Forget (settings GUI plan 4.1, 4.8 item 7) and its confirmation, and the row above the grid that holds the buttons
-	// that move the selected character (the Available characters tab's filter). Forget is an item of the row's gear menu (MainForm.CharactersGear.cs),
-	// offered with the switch on or off (plan 10.11 P12); it acts on the row whose gear was clicked, on the Available characters tab (a member's row of
-	// the Cycle groups tab has the bin instead). The presenter takes the settings out; the view asks first, and says what goes: the settings of the
-	// character in this profile by name and number, the cycle groups that still hold it by name, and the imported rows, which leave every profile.
+	// The "Characters" page, part 5: Forget (settings GUI plan 4.1, 4.8 item 7) and its confirmation, and the row above the grid that holds
+	// Move to group… (the Available characters tab's filter). Forget is an item of the row's gear menu (MainForm.CharactersGear.cs),
+	// offered with the switch on or off (plan 10.11 P12); it acts on the row whose gear was clicked, on the Available characters tab (a
+	// member's row of the Cycle groups tab has the bin instead). The presenter takes the settings out; the view asks first, and says what
+	// goes: the settings of the character in this profile by name and number, the cycle groups that still hold it by name, and the imported
+	// rows, which leave every profile.
 	public partial class MainForm
 	{
 		private FlowLayoutPanel BuildCharactersViewBar()
@@ -28,21 +29,19 @@ namespace EveOPreview.View
 				Margin = new Padding(0)
 			};
 
-			// The buttons that move the selected character in the view (the tabs above choose the view, MainForm.CharactersTabs.cs), and the
-			// Available characters tab's filter
-			bar.Controls.Add(this._characterMoveUpButton);
-			bar.Controls.Add(this._characterMoveDownButton);
+			// Move to group… on the Cycle groups tab, the Available characters tab's filter on that tab (the tabs above choose which,
+			// MainForm.CharactersTabs.cs). The rows are ordered by dragging them (MainForm.CharactersDrag.cs)
 			bar.Controls.Add(this.BuildCharactersMoveToGroupButton());
 			bar.Controls.Add(this.BuildExcludeSelectedGroupCheckBox());
 			return bar;
 		}
 
-		// The grid's current row changed, or the rows were replaced: the placeholder row is shown with no rows, the move buttons follow the row,
-		// and a character the player picked is the settings column's subject (a row the refresh made current is not a pick)
+		// The grid's current row changed, or the rows were replaced: the placeholder row is shown with no rows, Move to group… follows the
+		// row, and a character the player picked is the settings column's subject (a row the refresh made current is not a pick)
 		private void UpdateCharactersSelection()
 		{
 			this.UpdateCharactersPlaceholder();
-			this.UpdateCharactersMoveButtons();
+			this.UpdateCharactersViewBar();
 			CharacterRow picked = this.SelectedCharacterRow();
 			if ((this._charactersGridRefreshDepth == 0) && (picked != null) && (picked.Title != this._settingsPanelCharacterTitle))
 			{

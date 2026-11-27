@@ -11,12 +11,14 @@ namespace EveOPreview.View
 	// on "Not in a group" takes it out of the group it was dragged. The same requests as Move to group… and the Place cells send:
 	// CharacterCycleGroupsSet for the groups, then CycleGroupMembershipRenumberRequested for the order, which gives the members the group's
 	// positions in the new order (CycleGroupPositions.Reorder), so typed gaps stay. Only the mouse starts a drag; the keyboard has Alt+Up,
-	// Alt+Down and the row menu. A drag stays inside the window and shows only a line between rows. The Available characters tab (the List
-	// layout) has a drag of its own: the selected characters, or the one under the mouse, go onto a group of the first column or onto New
-	// group (MainForm.CharactersGroupsColumn.cs). The two drags are told apart by what they carry: a reorder drag carries the member's
-	// CharacterGridItem and starts only in the Groups layout; the Available drag carries a CharacterDragSelection and starts only in the
-	// List layout. This grid reads a CharacterGridItem alone and answers None to a selection; the first column reads a
-	// CharacterDragSelection alone and answers None to a grid item
+	// Alt+Down and the row menu. A drag stays inside the window and shows only a line between rows. The Available characters tab (the list)
+	// has a drag of its own: the selected characters, or the one under the mouse, go onto a group of the first column or onto New group
+	// (MainForm.CharactersGroupsColumn.cs), and one character dropped between two rows of the list moves there in the character order
+	// (CharacterOrder,: what Move up and Move down did), through CharacterOrderMoveRequested. The two drags are told apart by what they
+	// carry: a reorder drag of the Cycle groups tab carries the member's CharacterGridItem and starts only in the Groups layout; the
+	// Available drag carries a CharacterDragSelection and starts only on the Available characters tab. This grid reads a CharacterGridItem
+	// in the Groups layout and a CharacterDragSelection of one character on the list, and answers None to the rest; the first column reads a
+	// CharacterDragSelection alone
 	public partial class MainForm
 	{
 		// Where a drop would put the character. Order lists the members of To after the drop (null when To is "Not in a group")
@@ -160,9 +162,10 @@ namespace EveOPreview.View
 			}
 		}
 
-		// The Available characters tab's drag: the characters go onto a group of the first column or onto New group, which show they take the
-		// drop for as long as it lasts (MarkCycleGroupDropTargets). The grid itself takes none of it: its DragOver reads a CharacterGridItem
-		// alone. A drag of several keeps them selected, so what is dragged is what is seen
+		// The Available characters tab's drag: the characters go onto a group of the first column or onto New group, which show they take
+		// the drop for as long as it lasts (MarkCycleGroupDropTargets) and copy them there; one character dropped on the list itself moves
+		// in the character order (CharactersGridDropEffect answers Move). A drag of several keeps them selected, so what is dragged is
+		// what is seen
 		private void StartAvailableDrag(List<string> titles)
 		{
 			if ((titles == null) || (titles.Count == 0))
@@ -174,7 +177,7 @@ namespace EveOPreview.View
 			this.MarkCycleGroupDropTargets(true);
 			try
 			{
-				this._charactersGrid.DoDragDrop(new CharacterDragSelection(titles), DragDropEffects.Copy);
+				this._charactersGrid.DoDragDrop(new CharacterDragSelection(titles), DragDropEffects.Copy | DragDropEffects.Move);
 			}
 			finally
 			{
@@ -223,10 +226,17 @@ namespace EveOPreview.View
 			this.ShowCharacterDropMarker((e.Effect == DragDropEffects.None) ? -1 : row, below);
 		}
 
-		// What a drop on a row of this grid would do: Move (Ctrl: Copy) for a member's row that would change something, None for anything
-		// else, the Available characters tab's selection included (it carries no CharacterGridItem). Internal so the tests can ask without a mouse
+		// What a drop on a row of this grid would do: on the Cycle groups tab Move (Ctrl: Copy) for a member's row that would change
+		// something; on the Available characters tab Move for one character that the drop would move in the character order; None for
+		// anything else (a drag of several characters on the list, a window of the Other programs tab). Internal so the tests can ask
+		// without a mouse
 		internal DragDropEffects CharactersGridDropEffect(IDataObject data, int row, bool below, bool copy)
 		{
+			if (!this._characterGridGroupsLayout)
+			{
+				return (this.CharacterOrderOffset(MainForm.DraggedSelection(data), row, below) == 0) ? DragDropEffects.None : DragDropEffects.Move;
+			}
+
 			CharacterGridItem item = data?.GetData(typeof(CharacterGridItem)) as CharacterGridItem;
 			CharacterDropPlan plan = this.PlanCharacterDrop(item, row, below, copy);
 			return (plan == null) ? DragDropEffects.None : (copy ? DragDropEffects.Copy : DragDropEffects.Move);
@@ -234,11 +244,66 @@ namespace EveOPreview.View
 
 		private void CharactersGrid_DragDrop(object sender, DragEventArgs e)
 		{
-			CharacterGridItem item = e.Data?.GetData(typeof(CharacterGridItem)) as CharacterGridItem;
 			Point point = this._charactersGrid.PointToClient(new Point(e.X, e.Y));
 			(int row, bool below) = this.DropRowAt(point);
 			this.ShowCharacterDropMarker(-1, false);
+			if (!this._characterGridGroupsLayout)
+			{
+				this.DropInCharacterOrder(MainForm.DraggedSelection(e.Data), row, below);
+				return;
+			}
+
+			CharacterGridItem item = e.Data?.GetData(typeof(CharacterGridItem)) as CharacterGridItem;
 			this.DropCharacter(item, row, below, (e.KeyState & 8) != 0);
+		}
+
+		// Drops the one character dragged on the Available characters tab before a row of the list, or after it when below: it moves there
+		// in the character order. true: a request was sent. Internal so the tests can drop without a mouse
+		internal bool DropInCharacterOrder(CharacterDragSelection dragged, int targetRow, bool below)
+		{
+			int offset = this.CharacterOrderOffset(dragged, targetRow, below);
+			if (offset == 0)
+			{
+				return false;
+			}
+
+			string title = dragged.Titles[0];
+			this.InCharactersGridEvent(() => this.CharacterOrderMoveRequested?.Invoke(title, offset));
+			return true;
+		}
+
+		// How many places a drop of one character before a row of the list (after it when below) moves it in the character order, which is
+		// the order of every row of the page (_characterRows), whatever the filters leave shown; 0 when it would move nothing: several
+		// characters dragged, no row, a title the page has no row for, or the place it is in
+		private int CharacterOrderOffset(CharacterDragSelection dragged, int targetRow, bool below)
+		{
+			return ((dragged == null) || (dragged.Titles.Count != 1)) ? 0 : this.CharacterOrderOffset(dragged.Titles[0], targetRow, below);
+		}
+
+		private int CharacterOrderOffset(string title, int targetRow, bool below)
+		{
+			CharacterGridItem target = this.GridItemAt(targetRow);
+			if (this._characterGridGroupsLayout || (target == null) || target.IsHeader)
+			{
+				return 0;
+			}
+
+			List<string> order = this._characterRows.Select(row => row.Title).ToList();
+			int from = order.IndexOf(title);
+			int to = order.IndexOf(target.Row.Title);
+			if ((from < 0) || (to < 0))
+			{
+				return 0;
+			}
+
+			// The place before the target row (or after it), counted once the character has left its own place
+			int at = to + (below ? 1 : 0);
+			if (from < at)
+			{
+				at--;
+			}
+
+			return at - from;
 		}
 
 		// The drag near the top or bottom edge scrolls the grid a row at a time

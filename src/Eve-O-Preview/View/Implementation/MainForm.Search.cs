@@ -189,8 +189,8 @@ namespace EveOPreview.View
 			this.SelectedPageIndex = pageIndex;
 			if (SettingControls.ShowsOtherPrograms(setting))
 			{
-				// The programs and their entries had a page of their own until GUI G7 step 3: their rows of the Characters page now
-				this.ShowOtherProgramRows();
+				// The programs and their entries had a page of their own until GUI G7 step 3: the Characters page's Other programs tab now
+				this.ShowOtherProgramsTab();
 			}
 
 			if (setting.WindowName != null)
@@ -224,6 +224,15 @@ namespace EveOPreview.View
 				return;
 			}
 
+			if ((setting.PageName == "CharactersTabPage") && (setting.ControlName == "AvailableCharactersTabPage") && (this._charactersTabs != null))
+			{
+				// The character order is the order of the Available characters tab: the tab comes to the front (its choice leaves the Other
+				// programs tab and picks it), and its rows are focused
+				this.BringCharactersTabToFront(this._availableCharactersTabPage);
+				this.FocusCharactersColumn(MainForm.CharacterNameColumn);
+				return;
+			}
+
 			UserControl page = this._pages[pageIndex];
 			Control[] found = page.Controls.Find(setting.ControlName, true);
 			if (found.Length > 0)
@@ -237,8 +246,8 @@ namespace EveOPreview.View
 			}
 		}
 
-		// The settings the grid still shows in columns: the hotkey and the cycle groups (the row's tick boxes and its label are edited in the
-		// Settings column by design: FocusCharacterPanelControl)
+		// The settings the grid still shows in columns: the hotkey and a member's place in its cycle group (the row's tick boxes and its
+		// label are edited in the Settings column by design: FocusCharacterPanelControl)
 		private bool FocusCharactersColumn(string controlName)
 		{
 			if (this._charactersGrid == null)
@@ -246,31 +255,23 @@ namespace EveOPreview.View
 				return false;
 			}
 
-			DataGridViewColumn column = null;
-			if (controlName == "CycleGroupColumns")
+			if ((controlName == MainForm.CharacterPlaceColumn) && !this.GroupsLayout && (this._cycleGroupNames.Count > 0))
 			{
-				if (this._charactersGrid.Columns[MainForm.CharacterPlaceColumn].Visible)
-				{
-					// The Groups view: its Place column stands for the group columns, which are hidden
-					column = this._charactersGrid.Columns[MainForm.CharacterPlaceColumn];
-				}
-				else if (this._charactersGrid.Columns.Contains(MainForm.CharacterCycleGroupsColumn))
-				{
-					column = this._charactersGrid.Columns[MainForm.CharacterCycleGroupsColumn];
-				}
-				else if (this.CycleGroupColumns.Count > 0)
-				{
-					column = this.CycleGroupColumns[0];
-				}
-			}
-			else if (this._charactersGrid.Columns.Contains(controlName))
-			{
-				column = this._charactersGrid.Columns[controlName];
+				// The Place column is the Cycle groups tab's: the tab comes to the front (its choice leaves the Other programs tab)
+				this.BringCharactersTabToFront(this._cycleGroupsTabPage);
 			}
 
-			if (column == null)
+			if (!this._charactersGrid.Columns.Contains(controlName))
 			{
 				return false;
+			}
+
+			DataGridViewColumn column = this._charactersGrid.Columns[controlName];
+			if (!column.Visible)
+			{
+				// No cycle group yet: the Place column is not shown, and the grid takes the focus
+				this.RequestSearchFocus(this._charactersGrid);
+				return true;
 			}
 
 			int rowIndex = Math.Max(0, this._charactersGrid.CurrentCell?.RowIndex ?? 0);

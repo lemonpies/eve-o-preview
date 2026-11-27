@@ -8,7 +8,7 @@ using EveOPreview.Configuration;
 namespace EveOPreview.View
 {
 	// The Characters page, the grid's width budget (UX CH2). Each fixed column wants its natural width (its first width, or the
-	// longest word of its header in the window's language plus room around it); when those, the cycle group columns and the
+	// longest word of its header in the window's language plus room around it); when those, the columns that are not shrunk and the
 	// vertical scroll bar are wider than the grid, the columns give width back, in proportion to their slack, never below what
 	// their header's longest word needs (a column built wider than that). A language whose headers do not fit even so needs shorter
 	// header texts in the locale. So the gear column stays whole and no horizontal scroll bar shows. The name column wants the
@@ -16,7 +16,7 @@ namespace EveOPreview.View
 	public partial class MainForm
 	{
 		// Logical hard floors: below these a column stops being usable (the frozen Character column keeps 72, the Place column 40).
-		// Columns not listed (the cycle group columns, the gear column) are not shrunk
+		// Columns not listed (the bin and the gear column) are not shrunk
 		private static readonly Dictionary<string, int> CharacterColumnFloors = new Dictionary<string, int>
 		{
 			[MainForm.CharacterNameColumn] = 72,
@@ -202,7 +202,7 @@ namespace EveOPreview.View
 			int deficit = fixedWidth + natural.Sum() - available;
 			// The window widens for the columns at their natural widths, not for what their floors can't absorb (in the middle column of
 			// three the grid is always short of room, and columns squeezed to their floors before the widening would cut every name), and
-			// for the frame around the grid: the toolbar on one row, the hint under the grid whole
+			// for the frame around the grid: the toolbar on one row, the line under the Other programs tab's list whole
 			int wanted = Math.Max(deficit, this.CharactersFrameWantedWidth() - grid.ClientSize.Width);
 			int groupCount = this._cycleGroupNames.Count;
 			bool groupCountChanged = (this._lastFittedGroupCount >= 0) && (groupCount != this._lastFittedGroupCount);
@@ -279,8 +279,9 @@ namespace EveOPreview.View
 			grid.PerformLayout();
 		}
 
-		// The width the frame around the grid needs in the window's language: the toolbar's controls on one row, or the hint under the grid
-		// whole, whichever is wider. Measured against the grid's client width, which the toolbar and the hint share but for the grid's border
+		// The width the frame around the grid needs in the window's language: the toolbar's controls on one row, or the line under the Other
+		// programs tab's list whole, whichever is wider. Measured against the grid's client width, which the toolbar and the line share but
+		// for the grid's border
 		private int CharactersFrameWantedWidth()
 		{
 			return Math.Max(this.CharactersToolbarWantedWidth(), this.CharactersHintWantedWidth());
@@ -306,10 +307,10 @@ namespace EveOPreview.View
 			return width;
 		}
 
-		// The width the hint under the grid needs for its text in the window's language, 0 without one
+		// The width the line under the Other programs tab's list needs for its text in the window's language, 0 without one
 		private int CharactersHintWantedWidth()
 		{
-			Label hint = this._charactersGroupColumnsHint;
+			Label hint = this._openWindowsHint;
 			if ((hint == null) || string.IsNullOrEmpty(hint.Text))
 			{
 				return 0;
