@@ -646,18 +646,21 @@ namespace EveOPreview.Configuration
 				&& ((entry.PropertyName == "ExecutablesToPreview") || (entry.PropertyName == "OtherPrograms"));
 		}
 
-		// The Characters page's daily columns (settings GUI plan 4.2): per-client settings keyed by title, so an entry has no
-		// single default to reset to and no setter (the grid writes one title at a time); the getter answers the setting
-		// itself. The control names are the grid's column names (the columns aren't controls; the grid is CharactersGrid)
+		// The Characters page's daily settings (settings GUI plan 4.2): per-client settings keyed by title, so an entry has no single
+		// default to reset to and no setter (the page writes one title at a time); the getter answers the setting itself. The hotkey
+		// and the cycle groups are named by the grid's columns (the columns aren't controls; the grid is CharactersGrid); the label
+		// and the tick boxes by their controls in the Settings column, where they moved from the grid's row
+		// (MainForm.CharacterPanelTicks.cs). The label's texts stay the Label column's, which still shows it on the row
 		private static void RegisterCharactersPageControls()
 		{
 			Register("CharacterOrder", "CharacterMoveUpButton", "CharactersTabPage", SettingLevel.Normal, null, c => c.CharacterOrder);
-			Register("PerClientHideName", "ShowNameColumn", "CharactersTabPage", SettingLevel.Normal, null, c => c.PerClientHideName);
-			Register("PerClientLabels", "LabelColumn", "CharactersTabPage", SettingLevel.Normal, null, c => c.PerClientLabels);
+			Register("PerClientHideName", "ShowNameCheckBox", "CharactersTabPage", SettingLevel.Normal, null, c => c.PerClientHideName);
+			Register(new SettingControlEntry("PerClientLabels", "CharacterLabelBox", "CharactersTabPage", SettingLevel.Normal, null, c => c.PerClientLabels,
+				labelControlName: "CharacterLabelLabel", textsKey: "CharactersTabPage.LabelColumn"));
 			Register("ClientHotkey", "HotkeyColumn", "CharactersTabPage", SettingLevel.Normal, null, c => c.GetClientHotkeys());
-			Register("DisableThumbnail", "HidePreviewColumn", "CharactersTabPage", SettingLevel.Normal, null, c => null);
+			Register("DisableThumbnail", "HidePreviewCheckBox", "CharactersTabPage", SettingLevel.Normal, null, c => null);
 			Register("CycleGroups", "CycleGroupColumns", "CharactersTabPage", SettingLevel.Normal, null, c => c.CycleGroups);
-			Register("PriorityClients", "NeverAutoMinimizeColumn", "CharactersTabPage", SettingLevel.Normal, null, c => null);
+			Register("PriorityClients", "NeverAutoMinimizeCheckBox", "CharactersTabPage", SettingLevel.Normal, null, c => null);
 
 			// The "Other…" window of a character (plan 4.2, rows 7 to 13; made when a row's button is clicked).
 			// Each is an override: "no entry" (the global value) or an entry, so the default is no entry and the control is the

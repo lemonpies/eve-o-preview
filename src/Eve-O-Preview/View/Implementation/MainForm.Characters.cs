@@ -165,7 +165,7 @@ namespace EveOPreview.View
 
 		public Action<string, bool> CharacterShowNameChanged { get; set; }
 		public Action<string, string> CharacterLabelChanged { get; set; }
-		// (title, hidden): the Hide preview column (the Active Clients tab's tick before it)
+		// (title, hidden): the Settings column's Hide preview box (the grid's column before it, and the Active Clients tab's tick before that)
 		public Action<string, bool> ThumbnailStateChanged { get; set; }
 		public Action<string, bool> CharacterNeverAutoMinimizeChanged { get; set; }
 		public Action<string> CharacterAddRequested { get; set; }
@@ -476,6 +476,7 @@ namespace EveOPreview.View
 			this._charactersProfileLoads++;
 			this._characterOther?.CancelEdit();
 			this.CancelCharacterPanelEdit();
+			this.CancelCharacterLabelEdit();
 			if (!this.CharactersTextEditIsOpen())
 			{
 				return;

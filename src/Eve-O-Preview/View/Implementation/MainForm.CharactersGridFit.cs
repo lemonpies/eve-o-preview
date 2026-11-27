@@ -15,17 +15,13 @@ namespace EveOPreview.View
 	// width of the longest name shown, up to a cap, and gives its width back last: the other columns narrow to their floors first
 	public partial class MainForm
 	{
-		// Logical hard floors: below these a column stops being usable (the frozen Character column keeps 72, a check box column
-		// 40, the login dot 28, the Place column 40). Columns not listed (the cycle group columns, the gear column) are not shrunk
+		// Logical hard floors: below these a column stops being usable (the frozen Character column keeps 72, the Place column 40).
+		// Columns not listed (the cycle group columns, the gear column) are not shrunk
 		private static readonly Dictionary<string, int> CharacterColumnFloors = new Dictionary<string, int>
 		{
 			[MainForm.CharacterNameColumn] = 72,
-			[MainForm.CharacterShowNameColumn] = 40,
 			[MainForm.CharacterLabelColumn] = 48,
 			[MainForm.CharacterHotkeyColumn] = 56,
-			[MainForm.CharacterHidePreviewColumn] = 40,
-			[MainForm.CharacterNeverAutoMinimizeColumn] = 40,
-			[MainForm.CharacterLoginMarkColumn] = 28,
 			[MainForm.CharacterPlaceColumn] = 40
 		};
 

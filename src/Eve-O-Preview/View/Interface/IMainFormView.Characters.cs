@@ -36,14 +36,16 @@ namespace EveOPreview.View
 		public KnownCharacterKind Kind { get; }
 		public bool IsOpen { get; }
 		public bool HasSettings { get; }
-		// The character is an account's login-screen character (LoginScreenCharacters): a read-only marker in the row. It is set on
-		// the Login screens… window
+		// The character is an account's login-screen character (LoginScreenCharacters): a read-only mark in the Settings column. It is set
+		// on the Login screens… window
 		public bool IsLoginScreenCharacter { get; set; }
 
-		// The daily columns; the view sets them as the user edits a cell, until the presenter pushes the rows again
+		// The daily settings; the view sets them as the user ticks a box of the Settings column or edits the hotkey cell, until the
+		// presenter pushes the rows again
 		// Show name: the preview shows the character's name (on unless the profile hides it)
 		public bool ShowName { get; set; }
-		// The character's own label (Label column; empty = none). Not Label, which is how the window labels the title
+		// The character's own label (the row's Label column, edited in the Settings column; empty = none). Not Label, which is how the
+		// window labels the title
 		public string ClientLabel { get; set; }
 		public Keys Hotkey { get; set; }
 		public bool HidePreview { get; set; }
@@ -210,11 +212,11 @@ namespace EveOPreview.View
 		string PreventPreviewImage { get; set; }
 
 		// The rows of the Characters page and the cycle groups (one column each). The hotkey column reports through
-		// ClientHotkeyChanged, the hide-preview column through ThumbnailStateChanged, a group column through
+		// ClientHotkeyChanged, the Settings column's Hide preview box through ThumbnailStateChanged, a group column through
 		// CycleGroupMembershipChanged (IMainFormView.cs)
 		void SetCharacters(IReadOnlyList<CharacterRow> rows, IReadOnlyList<string> cycleGroupNames);
 
-		// Ends a label edit that is open in the grid without reporting its text: called before the rows of another profile
+		// Ends an edit that is open in the grid without reporting its text: called before the rows of another profile
 		// are pushed
 		void CancelCharactersEdit();
 
@@ -222,11 +224,11 @@ namespace EveOPreview.View
 		// the last push, and the profile's global values or a preview's own size may have changed since
 		Action CharactersRefreshRequested { get; set; }
 
-		// (title, on): the Show name column
+		// (title, on): the Settings column's Show name box
 		Action<string, bool> CharacterShowNameChanged { get; set; }
-		// (title, label): the Label column; an empty label clears it
+		// (title, label): the Settings column's label box; an empty label clears it
 		Action<string, string> CharacterLabelChanged { get; set; }
-		// (title, on): the Never auto-minimize column (PriorityClients)
+		// (title, on): the Settings column's Never minimize box (PriorityClients)
 		Action<string, bool> CharacterNeverAutoMinimizeChanged { get; set; }
 		// "+ Add character…": a character name typed in; its row is the title "EVE - <name>"
 		Action<string> CharacterAddRequested { get; set; }

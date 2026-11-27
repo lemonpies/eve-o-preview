@@ -14,8 +14,8 @@ namespace EveOPreview.Presenters
 	// title a per-client setting holds, the launcher's names), with the daily columns. The rows are pushed whole whenever
 	// what they show may have changed: a client appears or closes (AddThumbnails, RemoveThumbnails), the configuration is
 	// loaded or reloaded, the cycle groups change (PushCycleGroupsToView), or an edit of this page was saved.
-	//
-	// Each column writes the profile the way the control it replaces did (plan 4.2, 4.6):
+	// Each setting writes the profile the way the control it replaces did (plan 4.2, 4.6), whether a column of the grid or, by
+	// design, a control of the Settings column (Show name, Label, Hide preview, Never minimize):
 	// - Hide preview: ToggleThumbnail + SaveConfiguration, as the Active Clients tab's tick (UpdateThumbnailState); the
 	//   previews read it at their next refresh (ThumbnailManager.RefreshThumbnails: IsThumbnailDisabled)
 	// - Hotkey: SaveClientHotkey (MainFormPresenter.cs), as the Hotkeys tab's per-client row
@@ -200,7 +200,7 @@ namespace EveOPreview.Presenters
 			return CycleGroupPositions.Shown(group?.ClientsOrder, title);
 		}
 
-		// The Show name column (PerClientHideName: an entry of true hides the name, no entry shows it). A hand edit reaches the open
+		// The Show name box (PerClientHideName: an entry of true hides the name, no entry shows it). A hand edit reaches the open
 		// previews through the reload of the profile file (ApplyReloadedConfigurationToUi, UpdatePreviewSettings:
 		// ThumbnailFrameSettingsUpdated has ThumbnailManager.UpdateThumbnailFrames set every preview's label again); an edit
 		// here takes the same route
@@ -250,7 +250,7 @@ namespace EveOPreview.Presenters
 			this.PushCharactersToView();
 		}
 
-		// The Never auto-minimize column (PriorityClients). The switching core asks IsPriorityClient when it minimizes, so the
+		// The Never minimize box (PriorityClients). The switching core asks IsPriorityClient when it minimizes, so the
 		// saved list is read at the next switch, as after a hand edit of the file
 		private async void SaveNeverAutoMinimize(string title, bool neverAutoMinimize)
 		{

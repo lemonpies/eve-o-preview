@@ -20,7 +20,6 @@ namespace EveOPreview.View
 				return;
 			}
 
-			this._characterModeLabel.Text = this.CharactersText("CharacterPreviewModePanel", "Preview mode");
 			this._characterGlobalRadio.Text = this.CharactersText("PreviewModeGlobal", "Global");
 			this._characterPlainRadio.Text = this.CharactersText("PreviewModePlain", "Plain preview");
 			this._characterLiveRadio.Text = this.CharactersText("PreviewModeLive", "Live");
@@ -81,7 +80,7 @@ namespace EveOPreview.View
 			ToolTip tips = this._charactersToolTip;
 			string mode = this.CharactersText("CharacterPreviewModePanel.ToolTip",
 				"How this character's preview looks: as the global setting says, a plain color in place of the picture, or the live picture. Default: Global");
-			foreach (Control control in new Control[] { this._characterModeLabel, this._characterGlobalRadio, this._characterPlainRadio, this._characterLiveRadio })
+			foreach (Control control in new Control[] { this._characterModeButton, this._characterGlobalRadio, this._characterPlainRadio, this._characterLiveRadio })
 			{
 				tips.SetToolTip(control, mode);
 			}
