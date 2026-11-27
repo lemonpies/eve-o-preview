@@ -476,6 +476,7 @@ namespace EveOPreview.View
 			this._charactersProfileLoads++;
 			this._characterOther?.CancelEdit();
 			this.CancelCharacterPanelEdit();
+			this.CancelCharacterLabelEdit();
 			if (!this.CharactersTextEditIsOpen())
 			{
 				return;

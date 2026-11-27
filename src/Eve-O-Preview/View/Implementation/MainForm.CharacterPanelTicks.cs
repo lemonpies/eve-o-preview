@@ -140,6 +140,19 @@ namespace EveOPreview.View
 				"Listed as a login-screen character (set in the Login screens… window on the General page)."));
 		}
 
+		// The profile changes under a label being typed (CancelCharactersEdit, before the other profile's rows are pushed): the typed text goes,
+		// so leaving the box writes nothing into the other profile, as the grid's Label cell ended its edit while the label was typed there
+		private void CancelCharacterLabelEdit()
+		{
+			if ((this._characterLabelBox == null) || !this._characterLabelBox.Modified)
+			{
+				return;
+			}
+
+			this._characterLabelBox.Text = this.CharacterPanelRow()?.ClientLabel ?? string.Empty;
+			this._characterLabelBox.Modified = false;
+		}
+
 		// The tick boxes as wide as the column, as high as their words wrapped in it; the mark's text wraps too
 		private void FitCharacterPanelTicks(int inner)
 		{
