@@ -220,18 +220,11 @@ namespace EveOPreview.View
 			if (this._charactersGroupColumnsHint != null)
 			{
 				// The Other programs tab has a line of its own under its list
-				string hint = this._otherProgramsTabShown
+				this._charactersGroupColumnsHint.Text = this._otherProgramsTabShown
 					? this.OtherProgramsHintText()
 					: groups
 						? this.CharactersText("CharactersGroupsViewHintLabel", "Type a place in the Place column (0 removes; a holder leaves the group).")
 						: this.CharactersText("CharactersGroupColumnsHintLabel", "Type a place number in a group column (0 removes).");
-				if (hint != this._charactersGroupColumnsHint.Text)
-				{
-					this._charactersGroupColumnsHint.Text = hint;
-					// The window widens for the hint whole (CharactersFrameWantedWidth) once it knows the text: the grid's columns no longer ask
-					// more width than the hint by design took the tick box columns away
-					this.FitCharacterColumnsToGrid();
-				}
 			}
 
 			if (this._charactersToolTip == null)

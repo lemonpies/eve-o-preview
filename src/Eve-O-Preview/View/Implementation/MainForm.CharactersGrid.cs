@@ -222,7 +222,10 @@ namespace EveOPreview.View
 					continue;
 				}
 
-				int longest = column.HeaderText.Split(' ').Max(word => TextRenderer.MeasureText(word, font, new Size(int.MaxValue, int.MaxValue), TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine).Width);
+				// The Label column's header stays on one line, whole: by design took the tick box columns away no other header wraps, so the row
+				// of headers is one line high and a second line of it would be cut
+				string[] parts = (column.Name == MainForm.CharacterLabelColumn) ? new[] { column.HeaderText } : column.HeaderText.Split(' ');
+				int longest = parts.Max(word => TextRenderer.MeasureText(word, font, new Size(int.MaxValue, int.MaxValue), TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine).Width);
 				// The room around the header word: what the cell's padding takes (12 px, 8 logical px at larger scales)
 				int targetWidth = longest + Math.Max(12, this.LogicalToDeviceUnits(8));
 				if (MainForm.CharacterColumnFloors.ContainsKey(column.Name))
