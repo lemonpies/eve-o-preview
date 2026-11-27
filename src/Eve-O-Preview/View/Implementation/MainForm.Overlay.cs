@@ -398,7 +398,7 @@ namespace EveOPreview.View
 			this._overlayToolTip = FormToolTips.For(this);
 			string fontDefault = $"{FontFamily.GenericSansSerif.Name}, 10pt, Bold";
 			this.SetOverlayTip(this.ShowThumbnailOverlaysCheckBox, "ShowThumbnailOverlaysCheckBox.ToolTip",
-				"Display the character's name on its preview. When off, the cycle group mark, alerts, the system name, the status events and the ISK counter are hidden too; a custom label still shows. Default: On");
+				"Display the character's name on its preview. Off hides the name alone: each other component shows by its own box, and the cycle group mark and the active client's border still show. Default: On");
 			this.SetOverlayTip(this.OverlayLabelColorButton, "OverlayLabelColorButton.ToolTip", "Text color for the character name on previews. Default: Orange");
 			this.SetOverlayTip(this.OverlayLabelOutlineColorButton, "OverlayLabelOutlineColorButton.ToolTip", "Outline color for the character name. Default: Black");
 			this.SetOverlayTip(this.OverlayLabelOutlineSizeNumericEdit, "OverlayLabelOutlineSizeNumericEdit.ToolTip", "Outline width in pixels for the character name (0 to 10). Default: 1");

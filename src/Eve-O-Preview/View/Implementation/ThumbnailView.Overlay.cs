@@ -168,7 +168,7 @@ namespace EveOPreview.View
 			this.KeepRefusals();
 			this.ApplyClientLabel();
 			this._overlay.EnableOverlayLabel((this.IsOverlayEnabled || this._placeholder) && this.Visible);
-			this._overlay.SetLabelOnly(this.IsLabelOnlyOverlay());
+			this._overlay.ShowStatusEvents(this._config.GameLogEnabled);
 			this._overlay.SetPropertiesOverlayLabel(_config.OverlayLabelFont, _config.OverlayLabelColor, _config.OverlayLabelOutlineColor, _config.OverlayLabelOutlineSize, _config.OverlayLabelAnchor);
 			this._overlay.SetPropertiesSystemNameLabel(_config.SystemNameLabelFont, _config.SystemNameLabelColor, _config.SystemNameLabelOutlineColor, _config.SystemNameLabelOutlineSize, _config.SystemNameLabelAnchor);
 			this._overlay.SetPropertiesClientLabel(_config.ClientLabelFont, _config.ClientLabelColor, _config.ClientLabelOutlineColor, _config.ClientLabelOutlineSize, _config.ClientLabelAnchor);
@@ -182,13 +182,22 @@ namespace EveOPreview.View
 			return this._overlay.IsAnimated && ((++this._overlayAnimationRefreshes % ThumbnailView.OVERLAY_ANIMATION_REFRESHES) == 0);
 		}
 
-		// The overlay window exists for the overlay switch, for a label and for the highlight (both alone, see
-		// IsLabelOnlyOverlay), and for a fake preview. Only while the preview is shown, the fake preview's too: a refresh of a
-		// hidden preview (a hidden active client's, at a profile switch) would show its fill over the client, and nothing hid
-		// it again. Show() refreshes after it shows the preview, so a shown one gets its fill
+		// The overlay window exists while any part needs it (each component of the Overlay page by its own switch): the character
+		// name, a label, the highlight, the cycle group mark where it applies, a component of the game log that is on
+		// (NeedsOverlayForGameLog), and a fake preview. Only while the preview is shown, the fake preview's too: a refresh of a
+		// hidden preview (a hidden active client's, at a profile switch) would show its fill over the client, and nothing hid it
+		// again. Show refreshes after it shows the preview, so a shown one gets its fill
 		private bool NeedsOverlayWindow(bool visible)
 		{
-			return ((this.IsOverlayEnabled || this._hasClientLabel || this.NeedsOverlayForHighlight()) && visible) || (this._preventPreviews.Value && visible) || (this._placeholder && visible);
+			bool parts = this.IsOverlayEnabled || this._hasClientLabel || this.NeedsOverlayForHighlight() || this._overlay.ShowsCycleGroupIndicator || this.NeedsOverlayForGameLog();
+			return (parts && visible) || (this._preventPreviews.Value && visible) || (this._placeholder && visible);
+		}
+
+		// The game log's components on the Overlay page, Status events, System name and Status effects: while one of them is on the window
+		// is there, as it is with the character name on, so what the game log hands paints on a window that is already up and makes none
+		private bool NeedsOverlayForGameLog()
+		{
+			return this._config.GameLogEnabled || this._config.GameLogSystemName || this._config.GameLogStatusBleed;
 		}
 
 		// The overlay window is taken away again when nothing needs it any more (the overlay, the labels and the highlight all off,
@@ -204,22 +213,15 @@ namespace EveOPreview.View
 			}
 		}
 
-		// "Highlight active client" on gives every preview its overlay window, also with the overlay switch off, so the
+		// "Highlight active client" on gives every preview its overlay window, also with every other component off, so the
 		// border can be painted on the client in front. Every preview, not only the one in front: a switch then only paints a
-		// border on a window that is already there, as with the switch on, and makes no window (the first switch to each
-		// client would otherwise show a new one from the switching path). A preview told to draw its border (the setting just
-		// turned off, before the next refresh clears it) has one too, and so does one that shows the hotkeys-off mark
+		// border on a window that is already there, as with the switch on, and makes no window (the first switch to each client
+		// would otherwise show a new one from the switching path). A preview told to draw its border (the setting just turned
+		// off, before the next refresh clears it) has one too, and so does one that shows the hotkeys-off mark
 		// (SetHotkeysOffMark), with the setting off
 		private bool NeedsOverlayForHighlight()
 		{
 			return this._config.EnableActiveClientHighlight || this._isHighlightRequested || this._hotkeysOffMark;
-		}
-
-		// The overlay switch is off: its overlay window shows the preview's label and the highlight border, nothing else. Not
-		// for a fake preview (a placeholder, "do not display previews"): its overlay is there for the fill and its marks
-		private bool IsLabelOnlyOverlay()
-		{
-			return !this.IsOverlayEnabled && !this._placeholder && !this._preventPreviews.Value;
 		}
 
 		protected abstract void RefreshThumbnail(bool forceRefresh);
@@ -278,7 +280,7 @@ namespace EveOPreview.View
 			// Only show overlay if enabled AND thumbnail is active/visible. A placeholder always has its label: it is the
 			// only way to tell which entry it stands for
 			this._overlay.EnableOverlayLabel((this.IsOverlayEnabled || this._placeholder) && this.Visible);
-			this._overlay.SetLabelOnly(this.IsLabelOnlyOverlay());
+			this._overlay.ShowStatusEvents(this._config.GameLogEnabled);
 
 			if (!this._isOverlayVisible && this.NeedsOverlayWindow(this.Visible) && !_config.IsThumbnailDisabled(this.Title))
 			{
@@ -381,7 +383,7 @@ namespace EveOPreview.View
 
 		private void ShowSystemName()
 		{
-			string wanted = this._config.IsSystemNameShown(this.Title) ? this._hubSystem : string.Empty;
+			string wanted = this.SystemNameWanted();
 			if (this._overlay.SystemNameText != wanted)
 			{
 				this._overlay.SetSystemNameLabel(wanted);
@@ -451,8 +453,15 @@ namespace EveOPreview.View
 		void IGameLogPreview.ShowSystem(string systemName)
 		{
 			this._hubSystem = systemName ?? string.Empty;
-			this._overlay.SetSystemNameLabel(this._config.IsSystemNameShown(this.Title) ? this._hubSystem : string.Empty);
+			this._overlay.SetSystemNameLabel(this.SystemNameWanted());
 			this._isLocationChanged = true;
+		}
+
+		// The system name the game log handed, while the System name switch is on (its own switch, asked at each refresh like the
+		// character's own refusal, so a tick shows at once and not at the hub's next hand-over) and the character does not hide it
+		private string SystemNameWanted()
+		{
+			return (this._config.GameLogSystemName && this._config.IsSystemNameShown(this.Title)) ? this._hubSystem : string.Empty;
 		}
 
 		string IGameLogPreview.ShownSystem => this._overlay.SystemNameText;

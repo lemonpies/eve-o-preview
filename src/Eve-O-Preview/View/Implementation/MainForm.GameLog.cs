@@ -177,28 +177,23 @@ namespace EveOPreview.View
 			this.RefreshPlaceLines();
 		}
 
-		// What a switched off part makes moot is greyed: the game log's rows and lists without the main switch (Status events), and an
-		// effect's bleed without the Status effects box or its own
+		// What a switched off part makes moot is greyed, each by its own switch: the icons' size and corner and the list of the events
+		// without Status events, the list of the effects without Status effects, and an effect's bleed without the Status effects box or its
+		// own. The System name and Status effects boxes are switches of their own, greyed by nothing
 		private void UpdateGameLogEnabledState()
 		{
 			GameLogChoices choices = this._gameLogChoices;
-			bool read = choices.Enabled;
-			foreach (Control control in new Control[] { this.GameLogSystemNameCheckBox, this.GameLogStatusBleedCheckBox, this.GameLogIconSizeSlider, this.GameLogIconAnchorPicker })
-			{
-				if (control != null)
-				{
-					control.Enabled = read;
-				}
-			}
-
+			bool events = choices.Enabled;
+			this.SetEnabled(this.GameLogIconSizeSlider, events);
+			this.SetEnabled(this.GameLogIconAnchorPicker, events);
 			foreach (GameLogBoxRow row in MainForm.StatusEventRows.Append(MainForm.RattingIdleRow))
 			{
-				this.SetEnabled(this.GameLogBox(row.Name), read);
+				this.SetEnabled(this.GameLogBox(row.Name), events);
 			}
 
 			foreach (StatusEffectRow row in MainForm.StatusEffectRows)
 			{
-				bool bleeds = read && choices.StatusBleed;
+				bool bleeds = choices.StatusBleed;
 				this.SetEnabled(this.GameLogBox(row.Name), bleeds);
 				if (this._bleedControls.TryGetValue(row.Kind, out BleedRowControls controls))
 				{
@@ -236,18 +231,18 @@ namespace EveOPreview.View
 			}
 		}
 
-		// The component rows' boxes: the main switch is the Status events' (the setup wizard's refusal turns it off), the colour bleed's
-		// box the Status effects', and the system name's
+		// The component rows' boxes of the game log, each its own switch: Status events, System name and Status effects. EVE-O reads EVE's
+		// log files while any of the three is on, and the setup wizard's refusal turns all three off
 		private static readonly GameLogBoxRow StatusEventsRow = new GameLogBoxRow("GameLogEnabledCheckBox", "Status events",
-			"Reads EVE's log files, read only, for the status events, the status effects and the system name on the previews; nothing leaves this PC. Off, the reader does not start. Default: On",
+			"Shows the status events of the list below as icons on the previews, with their alert border and the ISK counter. EVE-O reads EVE's log files, read only, while this, System name or Status effects is on; nothing leaves this PC. Default: On",
 			c => c.Enabled, (c, on) => c.Enabled = on);
 
 		private static readonly GameLogBoxRow StatusEffectsRow = new GameLogBoxRow("GameLogStatusBleedCheckBox", "Status effects",
-			"Tints the edge of the preview in the color of the strongest status effect on the client, as long as it lasts. Default: On",
+			"Shows the status effects of the list below: the edge of the preview is tinted in the color of the strongest one on the client, as long as it lasts. Off, no effect is read or shown. Default: On",
 			c => c.StatusBleed, (c, on) => c.StatusBleed = on);
 
 		private static readonly GameLogBoxRow SystemNameRow = new GameLogBoxRow("GameLogSystemNameCheckBox", "System name",
-			"The system name on the preview, from the game log as well as from outside tools; the newest wins. Default: On",
+			"Shows the solar system the character is in on its preview, from EVE's log files; the other components don't change it. Default: On",
 			c => c.SystemName, (c, on) => c.SystemName = on);
 
 		// A box of the game log, registered by its name, which reports its choice
