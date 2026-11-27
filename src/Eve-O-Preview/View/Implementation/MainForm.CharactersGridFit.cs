@@ -277,6 +277,9 @@ namespace EveOPreview.View
 
 			// The fill column and the scroll bars follow the new widths now, not at the next paint
 			grid.PerformLayout();
+			// And the headers' height: the Label column's header may wrap at its new width, and no other header wraps to two lines to make the
+			// room for it by design took the tick box columns away (the grid sizes its headers when their texts change, not their widths)
+			grid.AutoResizeColumnHeadersHeight();
 		}
 
 		// The width the frame around the grid needs in the window's language: the toolbar's controls on one row, or the hint under the grid

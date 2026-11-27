@@ -124,7 +124,7 @@ namespace EveOPreview.View
 			this._characterShowNameCheckBox.Text = this.CharactersText("ShowNameCheckBox", "Show name");
 			this._characterHidePreviewCheckBox.Text = this.CharactersText("HidePreviewCheckBox", "Hide preview");
 			this._characterNeverMinimizeCheckBox.Text = this.CharactersText("NeverAutoMinimizeCheckBox", "Never minimize");
-			this._characterLoginMarkLabel.Text = "● " + this.CharactersText("LoginMarkLabel", "Login-screen character");
+			this._characterLoginMarkLabel.Text = this.CharactersText("LoginMarkLabel", "Login-screen character");
 		}
 
 		// Each tooltip ends in its default, as every tooltip of the page does; the Login mark's says where it is set
