@@ -47,7 +47,7 @@ namespace EveOPreview.View
 		public int PaintVersion { get; private set; }
 
 		// A mark that fades with time (a marker's border, the ring of the Aggression icon) is painted again as it fades
-		public bool IsAnimated => !this._labelOnly && (this._markerBorderOn || this.HasMarkerRing);
+		public bool IsAnimated => this._statusEvents && (this._markerBorderOn || this.HasMarkerRing);
 
 		// Test seam: the width of the border painted now (ActiveBorder's), none when no marker asks for one
 		internal int ActiveBorderWidth => (this.ActiveBorder == BorderOwner.Marker) ? this._markerBorderWidth : 0;

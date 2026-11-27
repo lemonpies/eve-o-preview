@@ -337,10 +337,11 @@ namespace EveOPreview.Presenters
 
 		// The first screen's "Disable all game log related features": the player's refusal, saved app-wide. A tick also leaves the four
 		// features' boxes unticked wherever they are shown: the name lookup and Tell login screens apart (app-wide), and the active profile's
-		// status effect and event markers and Dotlan button; the Keep the character box is shown unticked and the profile keeps the player's
-		// value (the refusal unticking it is not the player doing it, so it empties no restart record, KeepCharacterShown). An untick only
-		// saves the setting: the other features are the player's to tick again, and Keep the character shows the player's own value again.
-		// Whether a feature runs while it is refused is not decided here
+		// status effect and event markers (the Overlay page's three components that run the reader, Status events, System name and Status
+		// effects) and Dotlan button; the Keep the character box is shown unticked and the profile keeps the player's value (the refusal
+		// unticking it is not the player doing it, so it empties no restart record, KeepCharacterShown). An untick only saves the setting: the
+		// other features are the player's to tick again, and Keep the character shows the player's own value again. Whether a feature runs
+		// while it is refused is not decided here
 		private void WizardChooseGameLogFeaturesDisabled(bool disabled)
 		{
 			AppSettings app = this._configurationStorage.AppSettings;
@@ -365,6 +366,8 @@ namespace EveOPreview.Presenters
 			// The lookup's own save: the app setting, the Login screens… window's box and the wizard's open import panel
 			this.SaveCharacterImportLookup(false);
 			this._configuration.GameLogEnabled = false;
+			this._configuration.GameLogSystemName = false;
+			this._configuration.GameLogStatusBleed = false;
 			this._configuration.DotlanButtonEnabled = false;
 			// The Dotlan button off takes its hotkeys with it
 			this.SyncDotlanHotkeys();

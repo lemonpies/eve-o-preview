@@ -114,7 +114,7 @@ namespace EveOPreview.View
 			get
 			{
 				List<GameLogMarkerKind> kinds = new List<GameLogMarkerKind>();
-				if (this._labelOnly)
+				if (!this._statusEvents)
 				{
 					return kinds;
 				}

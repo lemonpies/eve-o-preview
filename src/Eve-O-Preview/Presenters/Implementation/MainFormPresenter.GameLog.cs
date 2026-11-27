@@ -49,11 +49,15 @@ namespace EveOPreview.Presenters
 			};
 		}
 
-		// The player's own edit of the card or its window. Switching the main switch on while the game log features are refused asks
-		// first; No shows the profile's choices again and saves nothing
+		// The player's own edit of the card or its window. Switching on one of the three components that run the reader, Status events, System
+		// name or Status effects (each its own switch), while the game log features are refused asks first, the same question for each; No
+		// shows the profile's choices again and saves nothing
 		private void EditGameLogChoices(GameLogChoices choices)
 		{
-			if (choices.Enabled && !this._configuration.GameLogEnabled && !this.ConfirmGameLogFeaturesBack(GameLogFeatureDoor.StatusMarkers))
+			IThumbnailConfiguration profile = this._configuration;
+			bool switchedOn = (choices.Enabled && !profile.GameLogEnabled) || (choices.SystemName && !profile.GameLogSystemName)
+				|| (choices.StatusBleed && !profile.GameLogStatusBleed);
+			if (switchedOn && !this.ConfirmGameLogFeaturesBack(GameLogFeatureDoor.StatusMarkers))
 			{
 				using (this.PushingToView())
 				{

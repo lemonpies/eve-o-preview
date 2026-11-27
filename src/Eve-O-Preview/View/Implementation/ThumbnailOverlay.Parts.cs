@@ -22,23 +22,27 @@ namespace EveOPreview.View
 			Bleed = 1024
 		}
 
-		// The overlay switch is off: the overlay window exists only to show the preview's label and the active client's
-		// highlight border ("Highlight active client" works with names off too), so nothing else it was given (cycle
-		// group, system name, game log markers and their border, ISK counter) is painted
-		private bool _labelOnly;
+		// each component of the Overlay page follows its own switch. The Status events switch (GameLogEnabled) owns the icon row, the
+		// alert border and the ISK counter: off, none of them is painted, whatever the game log handed. The status effects' icons are
+		// on that row too, so with Status events off an effect shows as its bleed alone (MarkerStyle.StatusBleed, the Status effects
+		// switch). The character name (EnableOverlayLabel), the system name and the custom label are the view's to give
+		private bool _statusEvents = true;
 
-		public bool IsLabelOnly => this._labelOnly;
+		public bool ShowsStatusEvents => this._statusEvents;
 
-		public void SetLabelOnly(bool labelOnly)
+		public void ShowStatusEvents(bool on)
 		{
-			if (this._labelOnly == labelOnly)
+			if (this._statusEvents == on)
 			{
 				return;
 			}
 
-			this._labelOnly = labelOnly;
+			this._statusEvents = on;
 			this.PaintVersion++;
 		}
+
+		// The cycle group mark has no switch of its own: it is painted whenever the preview is left out of cycling
+		public bool ShowsCycleGroupIndicator => this._showCycleGroupIndicator;
 
 		public PaintedParts GetPaintedParts()
 		{
@@ -53,17 +57,12 @@ namespace EveOPreview.View
 				parts |= PaintedParts.Border;
 			}
 
-			if (this._labelOnly)
-			{
-				return parts;
-			}
-
 			if (this._showFakeBackground) parts |= PaintedParts.FakeBackground;
 			if (this.SystemNameLabel.Text != string.Empty) parts |= PaintedParts.SystemName;
-			if (this._markerBorderOn) parts |= PaintedParts.Alert;
-			if (this._markerSlots.Length > 0) parts |= PaintedParts.Markers;
+			if (this._statusEvents && this._markerBorderOn) parts |= PaintedParts.Alert;
+			if (this._statusEvents && (this._markerSlots.Length > 0)) parts |= PaintedParts.Markers;
 			if (this.TopBleedSlot().HasValue) parts |= PaintedParts.Bleed;
-			if (this._iskText.Length > 0) parts |= PaintedParts.IskCounter;
+			if (this._statusEvents && (this._iskText.Length > 0)) parts |= PaintedParts.IskCounter;
 			if (this._showCycleGroupIndicator) parts |= PaintedParts.CycleGroup;
 			if (this._showOverlayText) parts |= PaintedParts.OverlayLabel;
 			return parts;
