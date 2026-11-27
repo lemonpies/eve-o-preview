@@ -250,6 +250,9 @@ namespace EveOPreview.View
 		// starts with, in the order they go in (none for the button and the menus): the presenter asks the one question
 		// (PromptNewCycleGroup) and makes the group
 		Action<List<string>> CycleGroupCreateRequested { get; set; }
+		// Import cycle groups: the first column's button. The presenter asks for the file (PromptImportPath) and adds the groups of the
+		// configuration it reads beside the ones there are
+		Action CycleGroupsImportRequested { get; set; }
 		// Move to group…, a row's group menu and a drag of a member's row: (title, the indexes of the groups the client is to be in);
 		// every group changed goes in one request
 		Action<string, List<int>> CharacterCycleGroupsSet { get; set; }

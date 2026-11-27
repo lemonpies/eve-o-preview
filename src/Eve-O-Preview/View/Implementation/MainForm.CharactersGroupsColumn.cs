@@ -60,6 +60,9 @@ namespace EveOPreview.View
 		// New group, and a drop of characters on it: the titles the group starts with, none for the button
 		public Action<List<string>> CycleGroupCreateRequested { get; set; }
 
+		// Import cycle groups: the button asks the presenter, which asks for the file
+		public Action CycleGroupsImportRequested { get; set; }
+
 		// Whether the drop targets show they take a drop (a drag from the Available characters tab is on), and the row the drag is over
 		internal bool CycleGroupDropTargetsMarked => this._cycleGroupDropTargetsMarked;
 		internal int CycleGroupDropRow => this._cycleGroupDropRow;
@@ -159,7 +162,7 @@ namespace EveOPreview.View
 			};
 			this._importCycleGroupsButton = this.NewCharactersWindowButton("ImportCycleGroupsButton", "Import cycle groups");
 			this._importCycleGroupsButton.Margin = new Padding(0, 0, 4, 4);
-			this._importCycleGroupsButton.Enabled = false;
+			this._importCycleGroupsButton.Click += (sender, e) => this.RunAfterClick(() => this.CycleGroupsImportRequested?.Invoke());
 			// The import we ship (the "Characters on this PC…" dialog), as the "+ Add…" menu's item opens it. for a player who refused the log
 			// features goes before it once that task lands; until then the button behaves as the item does
 			this._charactersImportButton = this.NewCharactersWindowButton("CharactersImportButton", "Import characters");
@@ -622,7 +625,7 @@ namespace EveOPreview.View
 			this._charactersToolTip.SetToolTip(this._newCycleGroupButton, this.CharactersText("NewCycleGroupButton.ToolTip",
 				"Makes a cycle group: it asks for the name, the keys and whether it resumes where it left off. Drop characters from the Available characters tab on it to start the group with them. Default: none"));
 			this._charactersToolTip.SetToolTip(this._importCycleGroupsButton, this.CharactersText("ImportCycleGroupsButton.ToolTip",
-				"Brings cycle groups in from another configuration, beside the ones you have. Not available yet. Default: none"));
+				"Brings only the cycle groups of another configuration in, beside the ones you have: none is replaced or merged. A group whose name is taken comes in as \"Name (2)\", and a key another group already holds is left off. Default: none"));
 			this._charactersToolTip.SetToolTip(this._charactersImportButton, this.CharactersText("ImportCharactersButton.ToolTip",
 				"Lists the characters EVE knows on this PC (file names only, nothing is opened) and brings the ones you tick onto this page. Default: none"));
 		}
