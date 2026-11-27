@@ -10,14 +10,15 @@ using EveOPreview.View;
 
 namespace EveOPreview.Presenters
 {
-	// the EVE launcher's launch groups offered as cycle groups, on the setup wizard's Cycle groups screen and behind the Cycle groups
-	// window's "Add from launcher…". The groups come from the launcher's log files, read only, through the reader the identity route uses
-	// (LauncherLogReader.ReadAll), and of each "Queued client" block only its group and characterId (LaunchGroups). A character's name is
-	// what EVE-O knows already (the identity store, with the names of the opt-in ESI lookup); one without a name shows as its id and is not
-	// added. A group a cycle group already has the name of is not offered. A ticked group becomes a cycle group with its characters in the
-	// launcher's order, and its keys by the existing rule: a wizard group gets the default pair when the wizard's Cycle keys step or its
-	// close gives one (MakeWizardGroup), a window group gets it at once (GiveDefaultCycleKeys). After that it is a cycle group like any
-	// other: nothing changes it by itself
+	// the EVE launcher's launch groups offered as cycle groups, on the setup wizard's Cycle groups screen and behind the Cycle groups window's
+	// "Add from launcher…". The groups come from the launcher's log files, read only, through the reader the identity route uses
+	// (LauncherLogReader.ReadAll), and of each "Queued client" block only its group and characterId (LaunchGroups). A character's name is what
+	// EVE-O knows already (the identity store, with the names of the opt-in ESI lookup); one without a name shows as its id and is not added.
+	// A group a cycle group already has the name of is not offered. A ticked group becomes a cycle group with its characters in the launcher's
+	// order, and its keys by the existing rule: a wizard group gets the default pair when Next on the wizard's Cycle groups screen or its
+	// close gives one (MakeWizardGroup), a window group gets it at once (GiveDefaultCycleKeys). After that it is a cycle group like any other:
+	// nothing changes it by itself. (the wizard spec of 2026-11-21, items 5 and 6): on the wizard's screen a tick makes the group and taking
+	// it off removes the group the tick made, and the cycle groups of a profile brought in are offered the same way, ticked as they came in
 	public partial class MainFormPresenter
 	{
 		// How long one reading of the launcher's logs may take, and the largest file it reads. The reading runs on the window thread when the
@@ -33,6 +34,13 @@ namespace EveOPreview.Presenters
 		private ILaunchGroupsView _launchGroupsView;
 		// The groups read for this wizard run: its Cycle groups screen asks again after every edit
 		private IReadOnlyList<LaunchGroup> _wizardLaunchGroups;
+		// The cycle group each launch group's tick made in this wizard run (by the launch group's name); the tick shows while it is a group
+		private readonly Dictionary<string, CycleGroupConfiguration> _wizardTickedLaunchGroups = new Dictionary<string, CycleGroupConfiguration>(StringComparer.Ordinal);
+		// The cycle groups of the profile brought in, as it came in (by reference): each is offered with a tick that takes it out and puts
+		// it back
+		private readonly List<CycleGroupConfiguration> _wizardImportedGroups = new List<CycleGroupConfiguration>();
+		// The group the first-group offer's tick made in this wizard run (null: none)
+		private CycleGroupConfiguration _wizardFirstGroup;
 
 		// Test seam as well: the window wires itself (InitWizardGroups); a test's guarded view is an IMainFormView only, so the test gives
 		// its form here
@@ -44,8 +52,8 @@ namespace EveOPreview.Presenters
 				return;
 			}
 
-			view.WizardLaunchGroupsRequested = this.WizardLaunchGroupOffers;
-			view.WizardLaunchGroupsTaken = this.UserEdit<IReadOnlyList<LaunchGroupOffer>>(this.WizardTakeLaunchGroups);
+			view.WizardFoundGroupsRequested = this.WizardFoundGroupOffers;
+			view.WizardFoundGroupTicked = this.UserEdit<LaunchGroupOffer, bool>(this.WizardTickFoundGroup);
 			view.LaunchGroupsAddRequested = this.UserEdit(this.AddLaunchGroupsAsking);
 		}
 
@@ -61,8 +69,9 @@ namespace EveOPreview.Presenters
 			return LaunchGroups.Build(read.Files.SelectMany(file => file.Queued));
 		}
 
-		// What the player is offered: every group no cycle group has the name of, with at least one character EVE-O knows the name of (a one-member cycle group cycles nothing until a second joins it; the player is told)
-		private List<LaunchGroupOffer> LaunchGroupOffers(IReadOnlyList<LaunchGroup> groups)
+		// What the player is offered: every group no cycle group has the name of, with at least one character EVE-O knows the name of (a one-member cycle group cycles nothing until a second joins it; the player is told).
+		// offerTaken: a group whose name a cycle group has is offered too (the wizard's tick made that group)
+		private List<LaunchGroupOffer> LaunchGroupOffers(IReadOnlyList<LaunchGroup> groups, bool offerTaken = false)
 		{
 			LauncherIdentityStore store = this._configurationStorage.AppSettings?.LauncherIdentity;
 			List<string> tenants = new List<string> { MainFormPresenter.LaunchGroupsDefaultTenant };
@@ -77,7 +86,7 @@ namespace EveOPreview.Presenters
 			List<LaunchGroupOffer> offers = new List<LaunchGroupOffer>();
 			foreach (LaunchGroup group in groups ?? new List<LaunchGroup>())
 			{
-				if (this.CycleGroupNameInUse(group.Name, -1))
+				if (!offerTaken && this.CycleGroupNameInUse(group.Name, -1))
 				{
 					continue;
 				}
@@ -116,41 +125,207 @@ namespace EveOPreview.Presenters
 			return offers;
 		}
 
-		private IReadOnlyList<LaunchGroupOffer> WizardLaunchGroupOffers()
+		// The profile brought in is the active one now: its cycle groups are the ones its ticks offer
+		private void WizardNoteImportedGroups()
 		{
+			this._wizardImportedGroups.Clear();
+			this._wizardImportedGroups.AddRange(this.CycleGroups);
+		}
+
+		// What the wizard's Cycle groups screen offers, asked whenever it lists them: the groups of the profile brought in, ticked while each
+		// is a cycle group of the profile, then the launch groups, ticked while the group a tick made is one, the others as LaunchGroupOffers
+		// leaves them
+		private IReadOnlyList<LaunchGroupOffer> WizardFoundGroupOffers()
+		{
+			this._wizardGroupsScreenShown = true;
+			List<CycleGroupConfiguration> groups = this.CycleGroups;
+			List<LaunchGroupOffer> offers = this._wizardImportedGroups.Select(group =>
+			{
+				List<string> titles = MainFormPresenter.MembersInOrder(group);
+				return new LaunchGroupOffer(group.Name, titles, titles.Select(KnownCharacters.NameOfTitle).ToList(), LaunchGroupSource.BroughtIn, groups.Contains(group));
+			}).ToList();
+
+			if (this._launchGroupsView == null)
+			{
+				return offers;
+			}
+
 			if (this._wizardLaunchGroups == null)
 			{
 				this._wizardLaunchGroups = this.ReadLaunchGroups();
 			}
 
-			return this.LaunchGroupOffers(this._wizardLaunchGroups);
-		}
-
-		// The groups ticked on the wizard's screen: each a group the wizard makes (up to WizardFlow.MaxGroups, as New group), its characters
-		// in the launcher's order, written at once
-		private void WizardTakeLaunchGroups(IReadOnlyList<LaunchGroupOffer> picked)
-		{
-			foreach (LaunchGroupOffer offer in picked ?? new List<LaunchGroupOffer>())
+			// In the launcher's order whatever a group's tick, so a tick never moves a row under the player's next click
+			HashSet<string> imported = new HashSet<string>(offers.Select(offer => offer.Name), StringComparer.OrdinalIgnoreCase);
+			foreach (LaunchGroup launch in this._wizardLaunchGroups)
 			{
-				if (this.CycleGroups.Count >= WizardFlow.MaxGroups)
+				if (this._wizardTickedLaunchGroups.TryGetValue(launch.Name, out CycleGroupConfiguration made) && groups.Contains(made))
 				{
-					string english = "The wizard makes up to {0} cycle groups. More groups can be added on the Characters page.";
-					this.View.ShowMessage(MainFormPresenter.WizardText("GroupsFull", english, WizardFlow.MaxGroups));
-					return;
+					// A tick made it: offered ticked, with the characters it came with, whatever the group was called since
+					LaunchGroupOffer offer = this.LaunchGroupOffers(new[] { launch }, offerTaken: true).FirstOrDefault();
+					if (offer != null)
+					{
+						offers.Add(new LaunchGroupOffer(offer.Name, offer.Titles, offer.Labels, LaunchGroupSource.Launcher, true));
+					}
 				}
-
-				if (this.CycleGroupNameInUse(offer.Name, -1))
+				else if (!imported.Contains(launch.Name))
 				{
-					this.View.ShowMessage(MainFormPresenter.CycleGroupNameInUseText(offer.Name));
-					continue;
-				}
-
-				CycleGroupConfiguration group = this.MakeWizardGroup(offer.Name);
-				if (group != null)
-				{
-					this.AddCycleGroupMembers(this.CycleGroups.IndexOf(group), offer.Titles.ToList());
+					offers.AddRange(this.LaunchGroupOffers(new[] { launch }));
 				}
 			}
+
+			LaunchGroupOffer first = this.WizardFirstGroupOffer(groups);
+			if (first != null)
+			{
+				offers.Add(first);
+			}
+
+			return offers;
+		}
+
+		// The first group the wizard offers (the brief's "the first group it offers to make"): the characters brought in, typed or open, as
+		// one group, while the profile has no group; unticked until the player ticks it. It stays offered, ticked, while the group its tick
+		// made is a cycle group. Last in the list, so it going away after another group's tick moves no row above it
+		private LaunchGroupOffer WizardFirstGroupOffer(List<CycleGroupConfiguration> groups)
+		{
+			List<string> titles = this.WizardCharacterTitles().ToList();
+			if (titles.Count == 0)
+			{
+				return null;
+			}
+
+			string name = MainFormPresenter.CharactersText("CycleGroupDefaultName", "Group 1");
+			if ((this._wizardFirstGroup != null) && groups.Contains(this._wizardFirstGroup))
+			{
+				return new LaunchGroupOffer(this._wizardFirstGroup.Name, MainFormPresenter.MembersInOrder(this._wizardFirstGroup),
+					MainFormPresenter.MembersInOrder(this._wizardFirstGroup).Select(KnownCharacters.NameOfTitle).ToList(), LaunchGroupSource.FirstGroup, true);
+			}
+
+			return (groups.Count == 0)
+				? new LaunchGroupOffer(name, titles, titles.Select(KnownCharacters.NameOfTitle).ToList(), LaunchGroupSource.FirstGroup)
+				: null;
+		}
+
+		// A group's members in cycle order (lowest place first)
+		private static List<string> MembersInOrder(CycleGroupConfiguration group)
+		{
+			return (group.ClientsOrder ?? new Dictionary<string, int>()).OrderBy(pair => pair.Value).ThenBy(pair => pair.Key, StringComparer.Ordinal).Select(pair => pair.Key).ToList();
+		}
+
+		// A tick set or taken off on the wizard's screen, written at once. A launch group: a group the wizard makes, its characters in the
+		// launcher's order (a name another group has is refused and said), or, untick, the group that tick made goes. A group of the profile
+		// brought in: it goes, or comes back as it was
+		private void WizardTickFoundGroup(LaunchGroupOffer offer, bool ticked)
+		{
+			if (offer == null)
+			{
+				return;
+			}
+
+			if (offer.Source == LaunchGroupSource.BroughtIn)
+			{
+				this.WizardTickImportedGroup(offer.Name, ticked);
+				return;
+			}
+
+			bool first = offer.Source == LaunchGroupSource.FirstGroup;
+			CycleGroupConfiguration made = null;
+			if (first)
+			{
+				made = this._wizardFirstGroup;
+			}
+			else
+			{
+				this._wizardTickedLaunchGroups.TryGetValue(offer.Name, out made);
+			}
+
+			int index = (made != null) ? this.CycleGroups.IndexOf(made) : -1;
+			if (!ticked)
+			{
+				if (first)
+				{
+					this._wizardFirstGroup = null;
+				}
+				else
+				{
+					this._wizardTickedLaunchGroups.Remove(offer.Name);
+				}
+
+				if (index >= 0)
+				{
+					this._wizardGroupsMade.Remove(made);
+					this.RemoveCycleGroup(index);
+				}
+
+				return;
+			}
+
+			if (index >= 0)
+			{
+				return;
+			}
+
+			if (this.CycleGroupNameInUse(offer.Name, -1))
+			{
+				this.View.ShowMessage(MainFormPresenter.CycleGroupNameInUseText(offer.Name));
+				return;
+			}
+
+			CycleGroupConfiguration group = this.MakeWizardGroup(offer.Name);
+			if (group != null)
+			{
+				if (first)
+				{
+					this._wizardFirstGroup = group;
+				}
+				else
+				{
+					this._wizardTickedLaunchGroups[offer.Name] = group;
+				}
+
+				this.AddCycleGroupMembers(this.CycleGroups.IndexOf(group), offer.Titles.ToList());
+			}
+		}
+
+		private async void WizardTickImportedGroup(string name, bool ticked)
+		{
+			CycleGroupConfiguration group = this._wizardImportedGroups.FirstOrDefault(found => string.Equals(found.Name, name, StringComparison.Ordinal));
+			if (group == null)
+			{
+				return;
+			}
+
+			int index = this.CycleGroups.IndexOf(group);
+			if (!ticked)
+			{
+				if (index >= 0)
+				{
+					this.RemoveCycleGroup(index);
+				}
+
+				return;
+			}
+
+			if (index >= 0)
+			{
+				return;
+			}
+
+			if (this.CycleGroupNameInUse(group.Name, -1))
+			{
+				this.View.ShowMessage(MainFormPresenter.CycleGroupNameInUseText(group.Name));
+				return;
+			}
+
+			// Back in its place among the groups it came with (a group made since stays after them)
+			int place = this._wizardImportedGroups.Take(this._wizardImportedGroups.IndexOf(group)).Count(this.CycleGroups.Contains);
+			this.NoteCycleGroups(MainFormPresenter.CycleGroupsChangedElsewhere);
+			this.CycleGroups.Insert(place, group);
+			this.NoteCycleGroups("wizard: group brought in again");
+			this._selectedCycleGroupIndex = place;
+			this._configurationStorage.Save();
+			await this.RefreshAllHotkeys();
+			this.PushCycleGroupsToView();
 		}
 
 		// The Cycle groups window's "Add from launcher…": the groups to offer, the player's ticks, then each ticked one a cycle group with

@@ -46,8 +46,7 @@ namespace EveOPreview.View
 		public Action<bool> WizardGameLogFeaturesDisabledChosen { get; set; }
 		public Action<WizardSwitchingChoice> WizardSwitchingChosen { get; set; }
 		public Action<bool> WizardPreviewsOnTopChosen { get; set; }
-		public Action<int, bool, Keys> WizardCycleKeyChosen { get; set; }
-		public Action WizardCycleKeysNext { get; set; }
+		public Action WizardGroupsNext { get; set; }
 		public Func<string> WizardCycleKeysNoticeRequested { get; set; }
 		public Action<WizardPreviewSize> WizardPreviewSizeChosen { get; set; }
 		public Action<int> WizardOpacityChosen { get; set; }
@@ -106,8 +105,7 @@ namespace EveOPreview.View
 			wizard.ThemeChosen = theme => this.WizardThemeChosen?.Invoke(theme);
 			wizard.SwitchingChosen = choice => this.WizardSwitchingChosen?.Invoke(choice);
 			wizard.PreviewsOnTopChosen = onTop => this.WizardPreviewsOnTopChosen?.Invoke(onTop);
-			wizard.CycleKeyChosen = (row, isForward, key) => this.WizardCycleKeyChosen?.Invoke(row, isForward, key);
-			wizard.CycleKeysNext = () => this.WizardCycleKeysNext?.Invoke();
+			wizard.GroupsNext = () => this.WizardGroupsNext?.Invoke();
 			this.WireWizardGroups(wizard);
 			wizard.CycleKeysNoticeRequested = () => this.WizardCycleKeysNoticeRequested?.Invoke();
 			wizard.OutsideCheckChosen = on => this.WizardOutsideCheckChosen?.Invoke(on);
@@ -150,6 +148,9 @@ namespace EveOPreview.View
 
 			this._wizard = null;
 			this._wizardAwaitingShow = false;
+			// The Characters page comes back when the wizard's screen is left or the wizard is disposed (WizardForm.Dispose); a wizard that
+			// ends otherwise gives it back here
+			this.ReturnCharactersPage();
 			this._characterImportPanel = null;
 			this.CharacterImportClosed?.Invoke();
 		}

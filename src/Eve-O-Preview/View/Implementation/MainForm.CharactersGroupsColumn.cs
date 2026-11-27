@@ -207,6 +207,8 @@ namespace EveOPreview.View
 			this._cycleGroupsGrid.Columns.Add(new DataGridViewTextBoxColumn
 			{
 				Name = MainForm.CycleGroupNameColumn,
+				// The headers are hidden; without a text of its own the header would be the column's name
+				HeaderText = string.Empty,
 				AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill,
 				MinimumWidth = this.LogicalToDeviceUnits(60),
 				ReadOnly = true,

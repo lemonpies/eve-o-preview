@@ -15,7 +15,7 @@ namespace EveOPreview.Presenters
 	// group methods of the Hotkeys page with their key checks, the import's own presenter methods). It opens on the first run only,
 	// from OnViewShown, and on the Setup page's "Setup wizard..." button (OpenSetupWizard), and sets the app-wide SetupWizardShown
 	// flag when it closes, any way (Finish, Skip, the close box). The import panel of the Characters screen is the one of step 12c.
-	// The ways' screens are the form's (WizardFlow); the Login screens, Cycle keys, Previews and Done screens' writes are in
+	// The ways' screens are the form's (WizardFlow); the Login screens, Previews and Done screens' writes are in
 	// MainFormPresenter.Wizard.Ways.cs. A config of 9.x.x.x or newer found at the first start is offered on the wizard's first screen
 	public partial class MainFormPresenter
 	{
@@ -78,8 +78,7 @@ namespace EveOPreview.Presenters
 			this.View.WizardGameLogFeaturesDisabledChosen = this.UserEdit<bool>(this.WizardChooseGameLogFeaturesDisabled);
 			this.View.WizardSwitchingChosen = this.UserEdit<WizardSwitchingChoice>(this.WizardChooseSwitching);
 			this.View.WizardPreviewsOnTopChosen = this.UserEdit<bool>(this.WizardChoosePreviewsOnTop);
-			this.View.WizardCycleKeyChosen = this.UserEdit<int, bool, Keys>(this.WizardChooseCycleKey);
-			this.View.WizardCycleKeysNext = this.UserEdit(this.WizardCycleKeysNext);
+			this.View.WizardGroupsNext = this.UserEdit(this.WizardGroupsNext);
 			this.InitWizardGroups();
 			this.View.WizardCycleKeysNoticeRequested = this.WizardCycleKeysNotice;
 			this.View.WizardOutsideCheckChosen = this.UserEdit<bool>(this.WizardChooseOutsideCheck);
@@ -241,8 +240,6 @@ namespace EveOPreview.Presenters
 		private WizardState WizardStateOf()
 		{
 			AppSettings app = this._configurationStorage.AppSettings;
-			List<CycleGroupConfiguration> groups = this.CycleGroups;
-			CycleGroupConfiguration first = (groups.Count > 0) ? groups[0] : null;
 			int percent = ThumbnailLimits.OpacityPercentOf(this._configuration.ThumbnailOpacity);
 			return new WizardState
 			{
@@ -266,9 +263,7 @@ namespace EveOPreview.Presenters
 				ShowAdvancedOptions = app.ShowAdvancedOptions,
 				CheckForUpdates = app.CheckForUpdates,
 				DisableGameLogFeatures = app.DisableGameLogFeatures,
-				MinimizeToTray = this._configuration.MinimizeToTray,
-				ForwardKey = (first != null) ? this.FirstHotkey(first.ForwardHotkeys) : Keys.None,
-				BackwardKey = (first != null) ? this.FirstHotkey(first.BackwardHotkeys) : Keys.None
+				MinimizeToTray = this._configuration.MinimizeToTray
 			};
 		}
 
@@ -435,65 +430,6 @@ namespace EveOPreview.Presenters
 			}
 
 			this.SaveApplicationSettings();
-		}
-
-		// A key of a group's boxes (the row is the group's place in the profile's groups): the Hotkeys page's save, with its refusal (a key
-		// something else holds is refused by name in a message, and nothing is written). The rows show the keys as they are set afterwards
-		private void WizardChooseCycleKey(int row, bool isForward, Keys key)
-		{
-			int index = this.WizardKeysGroupIndex(row, createIfMissing: (key != Keys.None));
-			if (index < 0)
-			{
-				return;
-			}
-
-			CycleGroupConfiguration group = this.CycleGroups[index];
-			List<string> before = isForward ? group.ForwardHotkeys : group.BackwardHotkeys;
-			List<string> shipped = MainFormPresenter.ShippedCycleList(isForward);
-			Keys shippedFirst = this._configuration.StringToKey(shipped[0]);
-
-			// the second key of an old profile's first group (Control+F14), which the screen never shows, goes when the box is emptied (that
-			// direction has no key left: no key EVE-O used to come with comes back) or gets a key of the player's own (the one key that
-			// cycles). Other keys the player added (a mouse button set with Keys...) stay: the save below sets or clears only the first key,
-			// as every other box does
-			bool shippedSecondKey = (before != null) && (before.Count == shipped.Count)
-				&& before.Skip(1).SequenceEqual(shipped.Skip(1), StringComparer.OrdinalIgnoreCase);
-			List<string> preset = before;
-			if (shippedSecondKey && (key == Keys.None))
-			{
-				preset = new List<string>();
-			}
-			else if (shippedSecondKey && (key != shippedFirst))
-			{
-				preset = new List<string> { before[0] };
-			}
-
-			if (!ReferenceEquals(preset, before))
-			{
-				this.SetWizardCycleList(group, isForward, preset);
-			}
-
-			this.SaveCycleGroupHotkey(index, isForward, key);
-
-			// Refused (a key something else holds): the save changed nothing, so the list is still the one set above, and goes back
-			if (!ReferenceEquals(preset, before) && ReferenceEquals(isForward ? group.ForwardHotkeys : group.BackwardHotkeys, preset))
-			{
-				this.SetWizardCycleList(group, isForward, before);
-			}
-
-			this.PushWizardCycleKeys();
-		}
-
-		private void SetWizardCycleList(CycleGroupConfiguration group, bool isForward, List<string> list)
-		{
-			if (isForward)
-			{
-				group.ForwardHotkeys = list;
-			}
-			else
-			{
-				group.BackwardHotkeys = list;
-			}
 		}
 
 		// The import panel's Bring in or Continue, while the wizard is open (FinishCharacterImport): the wizard learns which

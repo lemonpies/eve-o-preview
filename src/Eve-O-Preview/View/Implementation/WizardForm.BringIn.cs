@@ -178,8 +178,6 @@ namespace EveOPreview.View
 				this.SnapCheckBox.Checked = state.SnapToGrid;
 				this.HideActiveCheckBox.Checked = state.HideActiveClientPreview;
 				this.HighlightActiveCheckBox.Checked = state.HighlightActiveClient;
-				this.ForwardKeyBox.SetHotkeySilently(state.ForwardKey);
-				this.BackKeyBox.SetHotkeySilently(state.BackwardKey);
 				this.OutsideCheckBox.Checked = state.OutsideCheck;
 			}
 			finally
@@ -200,7 +198,7 @@ namespace EveOPreview.View
 			this.ApplyWidths();
 		}
 
-		// A line at the top of the Switching, Cycle keys and Previews screens that says the settings shown are those of the profile brought
+		// A line at the top of the Switching and Previews screens that says the settings shown are those of the profile brought
 		// in (hidden until one was)
 		private Label NewImportedNote(string name)
 		{

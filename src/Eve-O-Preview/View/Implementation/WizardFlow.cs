@@ -27,11 +27,11 @@ namespace EveOPreview.View
 		Characters,
 		LoginScreens,
 		SetupByHand,
-		// which cycle groups the characters are in and in which order; shown only while it has something to show (a character brought
-		// in, typed or open, or the cycle groups of a profile brought)
+		// which cycle groups the characters are in and in which order; shown only while it has something to show (a character brought in,
+		// typed or open, or the cycle groups of a profile brought). the settings window's Characters page, with a group's keys in its
+		// settings column, so the Cycle keys screen that followed Switching is gone
 		CycleGroups,
 		Switching,
-		CycleKeys,
 		Previews,
 		Done
 	}
@@ -43,31 +43,27 @@ namespace EveOPreview.View
 	// characters in" screen's only
 	public static class WizardFlow
 	{
-		// The most cycle groups the wizard makes (its New group refuses a fourth) and the Cycle keys screen has rows for
-		public const int MaxGroups = 3;
-
 		private static readonly WizardScreenId[] StartOnly = { WizardScreenId.Start };
 
 		private static readonly WizardScreenId[] SetupByHand =
 		{
-			WizardScreenId.Start, WizardScreenId.LoginScreens, WizardScreenId.Switching, WizardScreenId.CycleKeys, WizardScreenId.Previews,
-			WizardScreenId.Done
+			WizardScreenId.Start, WizardScreenId.LoginScreens, WizardScreenId.Switching, WizardScreenId.Previews, WizardScreenId.Done
 		};
 
 		private static readonly WizardScreenId[] BringIn =
 		{
 			WizardScreenId.Start, WizardScreenId.BringIn, WizardScreenId.CycleGroups, WizardScreenId.LoginScreens, WizardScreenId.Switching,
-			WizardScreenId.CycleKeys, WizardScreenId.Previews, WizardScreenId.Done
+			WizardScreenId.Previews, WizardScreenId.Done
 		};
 
 		private static readonly WizardScreenId[] FindCharacters =
 		{
 			WizardScreenId.Start, WizardScreenId.Characters, WizardScreenId.CycleGroups, WizardScreenId.LoginScreens, WizardScreenId.Switching,
-			WizardScreenId.CycleKeys, WizardScreenId.Previews, WizardScreenId.Done
+			WizardScreenId.Previews, WizardScreenId.Done
 		};
 
 		// The standalone "Bring characters in" screen (Setup design note step 3): the first screen's three ways, then the one screen of the
-		// way that brings characters in. The screens after it (login screens, switching, cycle keys, previews, done) are the wizard's own
+		// way that brings characters in. The screens after it (login screens, switching, previews, done) are the wizard's own
 		// and are not part of it
 		private static readonly WizardScreenId[] CharactersSetupByHand = { WizardScreenId.Start, WizardScreenId.SetupByHand };
 		private static readonly WizardScreenId[] CharactersBringIn = { WizardScreenId.Start, WizardScreenId.BringIn };

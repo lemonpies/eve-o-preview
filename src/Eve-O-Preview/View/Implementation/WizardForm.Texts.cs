@@ -14,7 +14,7 @@ namespace EveOPreview.View
 			this.RefreshStartTexts();
 			this.RefreshBringInTexts();
 			this.RefreshLoginAndSwitchingTexts();
-			this.RefreshKeysAndPreviewsTexts();
+			this.RefreshPreviewsTexts();
 			this.RefreshCycleGroupsTexts();
 			this.RefreshSetupByHandTexts();
 
@@ -55,8 +55,8 @@ namespace EveOPreview.View
 			return (labelText ?? string.Empty).TrimEnd(':', ' ', '：');
 		}
 
-		// The names of the boxes and lists that sit beside a label (the two combos get theirs with their labels, the key boxes of the Cycle
-		// keys screen with their rows). A list with no label of its own beside it takes its screen's or section's title
+		// The names of the boxes and lists that sit beside a label (the two combos get theirs with their labels). A list with no label of its
+		// own beside it takes its screen's or section's title
 		private void RefreshAccessibleNames()
 		{
 			this.ManualNameTextBox.AccessibleName = WizardForm.NameFromLabel(this._manualTypeLabel.Text);
@@ -67,9 +67,7 @@ namespace EveOPreview.View
 			this.DotlanSystemKeyBox.AccessibleName = WizardForm.NameFromLabel(this._dotlanSystemKeyLabel.Text);
 			this.DotlanClipboardKeyBox.AccessibleName = WizardForm.NameFromLabel(this._dotlanClipboardKeyLabel.Text);
 			this.DotlanPageCombo.AccessibleName = WizardForm.NameFromLabel(this._dotlanPageLabel.Text);
-			this.GroupsList.AccessibleName = WizardForm.NameFromLabel(WizardForm.WizardText("ScreenGroups.Title", "Cycle groups"));
-			this.LaunchGroupsList.AccessibleName = WizardForm.NameFromLabel(LocalizationExtensions.GetString(WizardForm.CharactersKeyPrefix + "LaunchGroupsTitle", "Add from launcher"));
-			this.RefreshKeyBoxNames();
+			this.LaunchGroupsList.AccessibleName = WizardForm.NameFromLabel(WizardForm.WizardText("FoundGroupsTitle", "Groups found"));
 		}
 
 		// The texts that follow the screen shown and what was brought in
@@ -95,9 +93,6 @@ namespace EveOPreview.View
 					break;
 				case WizardScreenId.Switching:
 					title = WizardForm.WizardText("Screen3.Title", "Switching");
-					break;
-				case WizardScreenId.CycleKeys:
-					title = WizardForm.WizardText("ScreenKeys.Title", "Cycle keys");
 					break;
 				case WizardScreenId.CycleGroups:
 					title = WizardForm.WizardText("ScreenGroups.Title", "Cycle groups");

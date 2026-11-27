@@ -14,10 +14,10 @@ namespace EveOPreview.View
 	// which screens follow (WizardFlow). It is created when it is needed and disposed after (plan 9.2 rules 1 and 8), and it holds no
 	// setting: every choice is reported to the window (the Action properties), which hands it to the presenter, which writes it
 	// through the same methods the pages use. The Characters screen is the CharacterImportPanel of step 12c, in its mode that lists
-	// on showing. The screens are in WizardForm.Start.cs (found config, start, bring), WizardForm.Screens.cs, WizardForm.Login.cs,
-	// WizardForm.CycleGroups.cs and WizardForm.CycleKeys.cs, the texts in WizardForm.Texts.cs. It follows the settings window's theme
-	// (DialogBase). The Setup page's "Bring characters in..." shows the same form with only the first screen's ways and the character
-	// screen of the way ticked (WizardState.BringCharactersInOnly, WizardForm.Standalone.cs)
+	// on showing. The screens are in WizardForm.Start.cs (found config, start, bring), WizardForm.Screens.cs, WizardForm.Login.cs and
+	// WizardForm.CycleGroups.cs (the settings window's Characters page, lent to it), the texts in WizardForm.Texts.cs. It follows the
+	// settings window's theme (DialogBase). The Setup page's "Bring characters in..." shows the same form with only the first
+	// screen's ways and the character screen of the way ticked (WizardState.BringCharactersInOnly, WizardForm.Standalone.cs)
 	public sealed partial class WizardForm : DialogBase
 	{
 		public const string KeyPrefix = "MainForm.Wizard.";
@@ -74,10 +74,8 @@ namespace EveOPreview.View
 		public Action<AppTheme> ThemeChosen { get; set; }
 		public Action<WizardSwitchingChoice> SwitchingChosen { get; set; }
 		public Action<bool> PreviewsOnTopChosen { get; set; }
-		// (row, isForward, key): a key into a Cycle keys row's box; the row is the group's place in the profile's groups
-		public Action<int, bool, Keys> CycleKeyChosen { get; set; }
-		// Next on the Cycle keys screen (a group the wizard made with both boxes empty is Skip)
-		public Action CycleKeysNext { get; set; }
+		// Next on the Cycle groups screen (a group the wizard made that still has no key gets the default pair)
+		public Action GroupsNext { get; set; }
 		// The Done screen's note on the keys the groups got by themselves (null or empty: none)
 		public Func<string> CycleKeysNoticeRequested { get; set; }
 		public Action<WizardPreviewSize> PreviewSizeChosen { get; set; }
@@ -214,7 +212,6 @@ namespace EveOPreview.View
 			this.BuildLoginScreen(state);
 			this.BuildCycleGroupsScreen();
 			this.BuildSwitchingScreen(state);
-			this.BuildCycleKeysScreen(state);
 			this.BuildPreviewsScreen(state);
 			this.BuildDoneScreen(state);
 			if (this._standalone)
@@ -279,6 +276,12 @@ namespace EveOPreview.View
 			bool wasOnDone = this._screens[(int)WizardScreenId.Done].Visible;
 			this._screen = Math.Min(Math.Max(index, 0), this._flow.Count - 1);
 			WizardScreenId id = this.CurrentScreen;
+			if (id != WizardScreenId.CycleGroups)
+			{
+				// The Characters page goes back to the settings window as soon as its screen is left (WizardForm.CycleGroups.cs)
+				this.ReturnGroupsPage();
+			}
+
 			for (int i = 0; i < this._screens.Length; i++)
 			{
 				this._screens[i].Visible = i == (int)id;
@@ -320,11 +323,6 @@ namespace EveOPreview.View
 			if (id == WizardScreenId.CycleGroups)
 			{
 				this.PrimeCycleGroups();
-			}
-
-			if (id == WizardScreenId.CycleKeys)
-			{
-				this.PrimeCycleKeys();
 			}
 
 			if (id == WizardScreenId.BringIn)
@@ -398,8 +396,8 @@ namespace EveOPreview.View
 
 		// Next: the first screen on the by-hand way asks first (No stays there), and so does the first screen on the character import's way
 		// while the game log features are refused (No stays there), the Characters screen brings in the ticked characters, the Login screens
-		// screen hands over what it shows (it starts ticked, so Next accepts that), the Cycle keys screen says it was answered (a group the
-		// wizard made with both boxes empty is Skip), and the Previews screen of a fresh profile writes the size it showed
+		// screen hands over what it shows (it starts ticked, so Next accepts that), the Cycle groups screen says it was answered (a group the
+		// wizard made that still has no key gets the default pair), and the Previews screen of a fresh profile writes the size it showed
 		private void GoNext()
 		{
 			this.CommitActiveNumericUpDown();
@@ -414,9 +412,9 @@ namespace EveOPreview.View
 				this.ReportLogin();
 			}
 
-			if (leaving == WizardScreenId.CycleKeys)
+			if (leaving == WizardScreenId.CycleGroups)
 			{
-				this.CycleKeysNext?.Invoke();
+				this.GroupsNext?.Invoke();
 			}
 
 			// Next does what the panel's Continue does: the ticked rows with a name come in, the ticked ones without are left out (the
@@ -442,11 +440,10 @@ namespace EveOPreview.View
 		}
 
 		// Whether the Cycle groups screen has anything to show: a character brought in, typed or open, or (the Decision 15) a cycle group of
-		// the profile brought in on the Bring in settings screen, whose members the screen lists. The Cycle keys rows are one per group of
-		// the profile; asking for them changes nothing, where asking for the groups would place the characters
+		// the profile brought in on the Bring in settings screen, whose members the screen lists
 		private bool GroupsScreenHasContent()
 		{
-			return this.CharactersExist() || ((this._importedProfile != null) && ((this.CycleKeysRequested?.Invoke()?.Count ?? 0) > 0));
+			return this.CharactersExist() || ((this._importedProfile != null) && ((this.GroupCountRequested?.Invoke() ?? 0) > 0));
 		}
 
 		// The screens of the way as they are now: the Cycle groups screen comes and goes with what it has to show. The screen shown stays
@@ -520,6 +517,8 @@ namespace EveOPreview.View
 		{
 			if (disposing)
 			{
+				// The lent Characters page is the settings window's: it goes back before the wizard's controls are disposed with it
+				this.ReturnGroupsPage();
 				this._titleFont.Dispose();
 				this._boldFont.Dispose();
 			}
