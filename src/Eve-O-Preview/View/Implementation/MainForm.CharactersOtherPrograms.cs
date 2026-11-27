@@ -16,7 +16,7 @@ namespace EveOPreview.View
 	// EVE's own clients are characters and are not listed (the presenter's read leaves EVE's program out). The list is read again every
 	// few seconds while the tab is in front, so a program started after the page opened appears; the read is the presenter's
 	// (MainFormPresenter.CharactersOpenWindows.cs). While the tab is in front it takes the grid's place: the grid, the buttons above it
-	// and the placeholder are hidden, the strip stays on the tab
+	// and the placeholder are hidden, the strip stays on the tab, and a line under the list says what a tick and a drag do
 	public partial class MainForm
 	{
 		// How often the tab asks for a read while it is in front, in milliseconds
@@ -26,6 +26,8 @@ namespace EveOPreview.View
 
 		private TabPage _otherProgramsTabPage;
 		private ListView _openWindowsList;
+		// The grey line under the list, shown with it
+		private Label _openWindowsHint;
 		private System.Windows.Forms.Timer _openWindowsTimer;
 		private IReadOnlyList<OpenWindowRow> _openWindowRows = Array.Empty<OpenWindowRow>();
 		// The Other programs tab is the one in front (the grid is hidden then)
@@ -55,6 +57,15 @@ namespace EveOPreview.View
 			{
 				this.EnsurePageBuilt("CharactersTabPage");
 				return this._openWindowsList;
+			}
+		}
+
+		public Label OpenWindowsHintLabel
+		{
+			get
+			{
+				this.EnsurePageBuilt("CharactersTabPage");
+				return this._openWindowsHint;
 			}
 		}
 
@@ -142,6 +153,24 @@ namespace EveOPreview.View
 			this.Disposed += (sender, e) => this._openWindowsTimer.Dispose();
 			this.FillOpenWindowsList();
 			return this._openWindowsList;
+		}
+
+		// One grey line under the list, while its tab is in front: a tick keeps a window, a drag puts it in a group
+		private Label BuildOpenWindowsHint()
+		{
+			this._openWindowsHint = new Label
+			{
+				Name = "OpenWindowsHintLabel",
+				Dock = DockStyle.Bottom,
+				AutoSize = false,
+				AutoEllipsis = true,
+				Height = this.LogicalToDeviceUnits(20),
+				TextAlign = ContentAlignment.MiddleLeft,
+				Padding = new Padding(0, 2, 0, 0),
+				ForeColor = SystemColors.GrayText,
+				Visible = false
+			};
+			return this._openWindowsHint;
 		}
 
 		// The title column takes what the program column leaves
@@ -287,11 +316,12 @@ namespace EveOPreview.View
 
 			bool shown = this._otherProgramsTabShown;
 			this._openWindowsList.Visible = shown;
+			this._openWindowsHint.Visible = shown;
 			this._charactersGrid.Visible = !shown;
-			Control moveBar = this._characterMoveUpButton?.Parent;
-			if (moveBar != null)
+			Control viewBar = this._characterMoveToGroupButton?.Parent;
+			if (viewBar != null)
 			{
-				moveBar.Visible = !shown;
+				viewBar.Visible = !shown;
 			}
 
 			if (shown)
@@ -305,7 +335,6 @@ namespace EveOPreview.View
 			}
 
 			this._openWindowsTimer.Enabled = shown;
-			this.RefreshCharactersViewHints();
 		}
 
 		// The player picked the Other programs tab: the list is shown at once as it was last read, and the read is asked for
@@ -338,6 +367,7 @@ namespace EveOPreview.View
 			this._otherProgramsTabPage.Text = this.CharactersText("CharactersTabs.OtherProgramsTabPage", "Other programs");
 			this._openWindowsList.Columns[0].Text = this.CharactersText("OpenWindowTitleColumn", "Window");
 			this._openWindowsList.Columns[1].Text = this.CharactersText("OpenWindowProgramColumn", "Program");
+			this._openWindowsHint.Text = this.CharactersText("OpenWindowsHintLabel", "Open windows: tick one to keep it, or drag it onto a cycle group.");
 		}
 
 		private void InitOtherProgramsToolTips()
@@ -349,12 +379,6 @@ namespace EveOPreview.View
 
 			this._charactersToolTip.SetToolTip(this._openWindowsList, this.CharactersText("OpenWindowsList.ToolTip",
 				"The windows of other programs open now. Tick one to keep it as an entry: it then shows under Available characters, and in the cycle groups that hold it. Unticking takes the entry away. Drag a window onto a cycle group to add it there. EVE's own clients are characters and are not listed. Default: none ticked"));
-		}
-
-		// The hint under the list, in place of the grid's
-		private string OtherProgramsHintText()
-		{
-			return this.CharactersText("OpenWindowsHintLabel", "Open windows: tick one to keep it, or drag it onto a cycle group.");
 		}
 
 		// The question before an unticked window's entry goes while cycle groups hold it (the presenter's untick): what the groups keep. The

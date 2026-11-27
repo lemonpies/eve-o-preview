@@ -126,7 +126,7 @@ namespace EveOPreview.View
 		}
 
 		// The menu of a group's gear (and of a right click on its header): Add member…, the group's keys, Rename, Move group up and down,
-		// Resume where it left off, Remove, and Add new group… (the menu of the group's column header in the List view, with the group's own entries added)
+		// Resume where it left off, Remove, and Add new group… (BuildCycleGroupHeaderMenu's menu, with the group's own entries added)
 		internal ContextMenuStrip BuildGroupSectionMenu(int groupIndex)
 		{
 			ContextMenuStrip menu = this.BuildCycleGroupHeaderMenu(groupIndex);

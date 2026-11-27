@@ -4,13 +4,14 @@ using System.Windows.Forms;
 
 namespace EveOPreview.View
 {
-	// The "Characters" page, the middle column's two tabs: "Cycle groups" shows the members of the group the first column has picked,
-	// "Available characters" every character EVE-O knows, with a tick box that leaves out the picked group's members. The tabs choose which
-	// rows the one grid shows (the Groups layout of MainForm.CharactersGroupView.cs narrowed to one group, or the List layout), not which
-	// columns: the grid under them is the same, so the tab pages hold nothing and the strip is what the player sees. The View box the tabs
-	// replace was remembered with the app settings (CharactersGroupsView): the tab is remembered the same way. A third tab, Other programs
-	// (MainForm.CharactersOtherPrograms.cs), shows a list of the open windows in the grid's place; it is not remembered, the page opens on
-	// one of the two
+	// The "Characters" page, the middle column's tabs: "Cycle groups" shows the members of the group the first column has picked,
+	// "Available characters" every character EVE-O knows, once each in the character order (CharacterOrder, which a drag of a row changes,
+	// MainForm.CharactersDrag.cs), with a tick box that leaves out the picked group's members. The two tabs choose which rows the one grid
+	// shows (the Groups layout of MainForm.CharactersGroupView.cs narrowed to one group, or the list), not which columns: the grid under
+	// them is the same, so the tab pages hold nothing and the strip is what the player sees. The tab picked is kept while EVE-O runs, not
+	// saved (took out the app setting the View box before the tabs had). A third tab, Other programs
+	// (MainForm.CharactersOtherPrograms.cs), shows a list of the open windows in the grid's place; it is not kept, the page opens on one
+	// of the two
 	public partial class MainForm
 	{
 		private TabControl _charactersTabs;
@@ -19,8 +20,6 @@ namespace EveOPreview.View
 		private CheckBox _excludeSelectedGroupCheckBox;
 		// The player's choice of tab (true: Cycle groups); null until they chose, then the tab follows the groups the profile has
 		private bool? _charactersGroupsChoice;
-
-		public Action<bool> CharactersGroupsViewChanged { get; set; }
 
 		public TabControl CharactersTabs
 		{
@@ -58,16 +57,17 @@ namespace EveOPreview.View
 			}
 		}
 
-		// The saved choice, pushed by the presenter; the player's pick of a tab reports through CharactersGroupsViewChanged
-		public bool? CharactersGroupsView
+		// The player's choice of tab in this run (true: Cycle groups), null while they made none. Internal so the tests can open a window
+		// on a tab, or with no choice made
+		internal bool? CharactersTabChoice
 		{
 			get => this._charactersGroupsChoice;
 			set => this._charactersGroupsChoice = value;
 		}
 
-		// How the grid lists now: Groups (the Cycle groups tab) by the player's choice, else while the profile has a cycle group; List (the
-		// Available characters tab) by their choice, else while it has none
-		public CharactersView CharactersViewMode => (this._charactersGroupsChoice ?? (this._cycleGroupNames.Count > 0)) ? CharactersView.Groups : CharactersView.List;
+		// How the grid lists now: Groups (the Cycle groups tab) by the player's choice, else while the profile has a cycle group; Available
+		// (the Available characters tab) by their choice, else while it has none
+		public CharactersView CharactersViewMode => (this._charactersGroupsChoice ?? (this._cycleGroupNames.Count > 0)) ? CharactersView.Groups : CharactersView.Available;
 
 		// The Cycle groups tab lists a group's section only when there is a group to pick
 		private bool GroupsLayout => (this.CharactersViewMode == CharactersView.Groups) && (this._cycleGroupNames.Count > 0);
@@ -85,12 +85,14 @@ namespace EveOPreview.View
 				Multiline = false,
 				SizeMode = TabSizeMode.Normal,
 				Padding = new Point(this.LogicalToDeviceUnits(10), this.LogicalToDeviceUnits(3)),
-				Margin = new Padding(0)
+				Margin = new Padding(0),
+				// The Available characters tab says on its tab how its order is changed (RefreshCharactersTabsTexts)
+				ShowToolTips = true
 			};
 			this._charactersTabs.TabPages.Add(this._cycleGroupsTabPage);
 			this._charactersTabs.TabPages.Add(this._availableCharactersTabPage);
 			// The third tab (MainForm.CharactersOtherPrograms.cs) is no view of the grid: it takes the grid's place, and the choice of the two
-			// tabs before it is the one that is remembered
+			// tabs before it is the one that is kept
 			this._charactersTabs.TabPages.Add(this.BuildOtherProgramsTabPage());
 			this._charactersTabs.SelectedIndexChanged += (sender, e) =>
 			{
@@ -134,11 +136,10 @@ namespace EveOPreview.View
 				&& (picked >= 0) && (MainForm.CyclePositionOf(row, picked) > 0);
 		}
 
-		// The player picked a tab: remembered, and the rows are listed again
+		// The player picked a tab: kept while EVE-O runs, and the rows are listed again
 		internal void ChooseCharactersView(bool groups)
 		{
 			this._charactersGroupsChoice = groups;
-			this.CharactersGroupsViewChanged?.Invoke(groups);
 			this.RefreshShownCharacterRows();
 		}
 
@@ -169,6 +170,8 @@ namespace EveOPreview.View
 
 			this._cycleGroupsTabPage.Text = this.CharactersText("CharactersTabs.CycleGroupsTabPage", "Cycle groups");
 			this._availableCharactersTabPage.Text = this.CharactersText("CharactersTabs.AvailableCharactersTabPage", "Available characters");
+			this._availableCharactersTabPage.ToolTipText = this.CharactersText("CharactersTabs.AvailableCharactersTabPage.ToolTip",
+				"Every character EVE-O knows, once each. Drag a row up or down to change their order (Alt+Up and Alt+Down move the selected one). Default: alphabetical order");
 			this._excludeSelectedGroupCheckBox.Text = this.CharactersText("ExcludeSelectedGroupCheckBox", "Exclude already in selected cycle group");
 			this.RefreshOtherProgramsTexts();
 		}

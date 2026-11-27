@@ -1,10 +1,8 @@
 using System;
-using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
 using EveOPreview.Configuration;
-using EveOPreview.Configuration.Implementation;
 using EveOPreview.UI.Hotkeys;
 
 namespace EveOPreview.View
@@ -12,23 +10,20 @@ namespace EveOPreview.View
 	// The "Characters" page, part 2: the grid. Virtual mode (settings GUI plan 9.2 rule 4): the rows are the snapshot the presenter pushed,
 	// read by CellValueNeeded and written back by CellValuePushed; no control per cell. The row's columns: the name (with what is known about
 	// the title), the custom label (read only: it is edited in the Settings column), Hotkey (one shared HotkeyInputControl over the cell, made
-	// on the first edit), and one column per cycle group showing "#N", the place in the group's cycle order (plan 4.3, 10.10 MUST-4); beyond
-	// MaxCycleGroupColumns groups one "Groups" column with a checklist replaces them. Show name, Hide preview, Never minimize and the
-	// login-screen mark were columns here previously moved them to the Settings column (MainForm.CharacterPanelTicks.cs). Every edit goes to
-	// the presenter one at a time, to the path the old control used. The rows are the grid items of MainForm.CharactersGroupView.cs: a
-	// character's row, or a section header in the Groups view, where the Place column stands for the group columns
+	// on the first edit), and on the Cycle groups tab the Place column, "#N", the member's place in the group's cycle order (plan 4.3), and
+	// the bin. Show name, Hide preview, Never minimize and the login-screen mark were columns here previously moved them to the Settings
+	// column (MainForm.CharacterPanelTicks.cs); the column per cycle group of the Available characters tab went with, as the first column and
+	// the Cycle groups tab show the groups. Every edit goes to the presenter one at a time, to the path the old control used. The rows are the
+	// grid items of MainForm.CharactersGroupView.cs: a character's row, or a section header on the Cycle groups tab
 	public partial class MainForm
 	{
 		private const string CharacterNameColumn = "NameColumn";
 		private const string CharacterLabelColumn = "LabelColumn";
 		private const string CharacterHotkeyColumn = "HotkeyColumn";
 		private const string CharacterGearColumn = "GearColumn";
-		private const string CharacterCycleGroupColumnPrefix = "CycleGroupColumn";
+		// The name of the "Groups" column, which this grid no longer has; the right click on a column's header
+		// (MainForm.CycleGroupsWindow.cs, CharactersGrid_ColumnHeaderMouseClick) still names it
 		private const string CharacterCycleGroupsColumn = "CycleGroupsColumn";
-		// Beyond this many cycle groups the grid shows one "Groups" column with a checklist instead of a column per group
-		public const int MaxCycleGroupColumns = 6;
-		// The widest a group column grows for its group's name, in logical pixels
-		private const int MaxCycleGroupColumnWidth = 100;
 		// The least width of the hotkey cell the box is placed over while the grid is scrolled sideways, in logical pixels
 		private const int MinHotkeyBoxWidth = 24;
 
@@ -38,9 +33,6 @@ namespace EveOPreview.View
 		private int _characterHotkeyRowIndex = -1;
 		// Above zero while the grid (or the hotkey box) is in one of its own events: SetCharacters then defers the rebuild
 		private int _charactersGridEventDepth;
-		// The group names the group columns were last built for
-		private IReadOnlyList<string> _cycleGroupColumnNames = Array.Empty<string>();
-		private int _cycleGroupsPickLoad;
 
 		public DataGridView CharactersGrid
 		{
@@ -85,8 +77,8 @@ namespace EveOPreview.View
 			this._charactersGrid.ColumnHeadersDefaultCellStyle.Font = MainForm.BodyBoldFont;
 			MainForm.ApplyGridSystemColors(this._charactersGrid);
 
-			// Compact widths (plan 10.10 MUST-4, A9): the fixed columns and two group columns fit the pane at the default
-			// window size and at 150 % bounds without horizontal clipping; LabelColumn takes the slack (Fill)
+			// Compact widths (plan 10.10 MUST-4, A9): the fixed columns fit the pane at the default window size and at 150 % bounds without
+			// horizontal clipping; LabelColumn takes the slack (Fill)
 			this._charactersGrid.Columns.Add(this.CreateCharacterTextColumn(MainForm.CharacterNameColumn, 96, readOnly: true, frozen: true));
 			// The label as the row shows it; the Settings column's box edits it
 			DataGridViewTextBoxColumn labelColumn = this.CreateCharacterTextColumn(MainForm.CharacterLabelColumn, 48, readOnly: true, frozen: false);
@@ -97,16 +89,16 @@ namespace EveOPreview.View
 			hotkeyColumn.CellTemplate = new CharacterHotkeyCell();
 			hotkeyColumn.MaxInputLength = 64;
 			this._charactersGrid.Columns.Add(hotkeyColumn);
-			// The Groups view's one Place column stands for the group columns (hidden in the List view, and while there is no group)
+			// The Cycle groups tab's Place column (hidden on the Available characters tab, and while there is no group)
 			DataGridViewTextBoxColumn placeColumn = this.CreateCharacterTextColumn(MainForm.CharacterPlaceColumn, 52, readOnly: false, frozen: false);
 			placeColumn.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
 			placeColumn.Visible = false;
 			this._charactersGrid.Columns.Add(placeColumn);
-			// The bin of a member's row (MainForm.CharactersGear.cs) follows the Place column, before the cycle group columns, so the gear stays
-			// the last column; the Groups layout shows it with the Place column
+			// The bin of a member's row (MainForm.CharactersGear.cs) follows the Place column, so the gear stays the last column; the Groups
+			// layout shows it with the Place column
 			this._charactersGrid.Columns.Add(this.BuildCharacterRemoveColumn());
-			// The gear of every row is the last column, after the cycle group columns (RebuildCycleGroupColumns keeps it there): narrow,
-			// with no header text (CharactersGrid_CellPainting draws the glyph; its click opens the row's menu, MainForm.CharactersGear.cs)
+			// The gear of every row is the last column: narrow, with no header text (CharactersGrid_CellPainting draws the glyph; its click
+			// opens the row's menu, MainForm.CharactersGear.cs)
 			this._charactersGrid.Columns.Add(new DataGridViewButtonColumn
 			{
 				Name = MainForm.CharacterGearColumn,
@@ -126,7 +118,7 @@ namespace EveOPreview.View
 			this._charactersGrid.CellContentClick += this.CharactersGrid_CellContentClick;
 			this._charactersGrid.CellPainting += this.CharactersGrid_CellPainting;
 			this._charactersGrid.CellPainting += this.CharactersGrid_RemoveCellPainting;
-			// The move buttons follow the selected row
+			// Move to group… and the Settings column follow the selected row
 			this._charactersGrid.CurrentCellChanged += (sender, e) => this.UpdateCharactersSelection();
 			// Rows the presenter pushed while a cell was being edited wait for the edit to end (SetCharacters)
 			this._charactersGrid.CellEndEdit += (sender, e) => this.ShowCharactersPushedDuringEdit();
@@ -184,30 +176,12 @@ namespace EveOPreview.View
 			columns[MainForm.CharacterRemoveColumn].ToolTipText = this.CharactersText(MainForm.CharacterRemoveColumn + ".ToolTip",
 				"Takes this character out of this cycle group only, with no question: its settings and its other groups stay, and a drag from the Available characters tab puts it back. Default: none");
 
-			foreach (DataGridViewColumn column in columns)
-			{
-				if (column.Name == MainForm.CharacterCycleGroupsColumn)
-				{
-					column.HeaderText = this.CharactersText(MainForm.CharacterCycleGroupsColumn, "Groups");
-					column.ToolTipText = this.CharactersText(MainForm.CharacterCycleGroupsColumn + ".ToolTip",
-						"How many of the cycle groups this client is in. Click to pick its groups; the order within a group is set in the group editor on the Characters page. Default: none");
-				}
-				else if (column.Tag is int groupIndex)
-				{
-					// Names the group: its header may show only the start of a long name
-					string generic = this.CharactersText("CycleGroupColumns.ToolTip",
-						"One column per cycle group: #N is this client's place in the group's cycle order. Type a number from 1 to 999 to set its place; the cycle keys skip empty places, and a client that had that number leaves the group (0 or empty removes it). Default: not a member");
-					column.ToolTipText = ((groupIndex >= 0) && (groupIndex < this._cycleGroupNames.Count)) ? this._cycleGroupNames[groupIndex] + ": " + generic : generic;
-				}
-			}
-
 			this.RefreshCharactersGroupViewTexts();
 			this.FitCharacterColumnHeaders();
 		}
 
 		// Every fixed column is at least as wide as the longest word of its header in the window's language (the header wraps at
-		// spaces, and the row of headers grows in height with the lines), so no header is cut at the side. The cycle group
-		// columns are sized for their group's name (CycleGroupColumnWidth)
+		// spaces, and the row of headers grows in height with the lines), so no header is cut at the side
 		private void FitCharacterColumnHeaders()
 		{
 			DataGridView grid = this._charactersGrid;
@@ -217,7 +191,7 @@ namespace EveOPreview.View
 			Font font = grid.ColumnHeadersDefaultCellStyle.Font ?? MainForm.BodyBoldFont;
 			foreach (DataGridViewColumn column in grid.Columns)
 			{
-				if ((column.Tag is int) || string.IsNullOrEmpty(column.HeaderText))
+				if (string.IsNullOrEmpty(column.HeaderText))
 				{
 					continue;
 				}
@@ -230,8 +204,8 @@ namespace EveOPreview.View
 				int targetWidth = longest + Math.Max(12, this.LogicalToDeviceUnits(8));
 				if (MainForm.CharacterColumnFloors.ContainsKey(column.Name))
 				{
-					// Its width is set by the grid's budget below, which leaves a hidden column (the Place column in the List view) as it
-					// is: that one is made wide enough for its header now
+					// Its width is set by the grid's budget below, which leaves a hidden column (the Place column on the Available characters
+					// tab) as it is: that one is made wide enough for its header now
 					this.NoteCharacterColumnNaturalWidth(column, targetWidth);
 					if (!column.Visible)
 					{
@@ -249,75 +223,6 @@ namespace EveOPreview.View
 			}
 
 			this.FitCharacterColumnsToGrid();
-		}
-
-		// One column per cycle group, in the groups' order, or one "Groups" column beyond MaxCycleGroupColumns groups. Built
-		// again only when the groups changed (added, removed, renamed or reordered)
-		private void RebuildCycleGroupColumns()
-		{
-			if (this._charactersGrid == null || this._cycleGroupColumnNames.SequenceEqual(this._cycleGroupNames, StringComparer.Ordinal))
-			{
-				return;
-			}
-
-			this.HideCharacterHotkeyEditor();
-			foreach (DataGridViewColumn column in this._charactersGrid.Columns.Cast<DataGridViewColumn>().Where(MainForm.IsCycleGroupColumn).ToList())
-			{
-				this._charactersGrid.Columns.Remove(column);
-			}
-
-			// The gear column leaves while the group columns are added, and comes back last
-			DataGridViewColumn other = this._charactersGrid.Columns[MainForm.CharacterGearColumn];
-			this._charactersGrid.Columns.Remove(other);
-
-			if (this._cycleGroupNames.Count > MainForm.MaxCycleGroupColumns)
-			{
-				DataGridViewTextBoxColumn groups = this.CreateCharacterTextColumn(MainForm.CharacterCycleGroupsColumn, 70, readOnly: true, frozen: false);
-				this._charactersGrid.Columns.Add(groups);
-			}
-			else
-			{
-				for (int i = 0; i < this._cycleGroupNames.Count; i++)
-				{
-					DataGridViewTextBoxColumn column = this.CreateCharacterTextColumn(MainForm.CharacterCycleGroupColumnPrefix + i, 46, readOnly: false, frozen: false);
-					column.HeaderText = this._cycleGroupNames[i];
-					column.Width = this.CycleGroupColumnWidth(this._cycleGroupNames[i], column.Width);
-					column.Tag = i;
-					column.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
-					this._charactersGrid.Columns.Add(column);
-				}
-			}
-
-			this._charactersGrid.Columns.Add(other);
-			// A column that was removed and added again keeps the display place it had, which put it before the group columns on screen
-			other.DisplayIndex = this._charactersGrid.Columns.Count - 1;
-			this._cycleGroupColumnNames = this._cycleGroupNames.ToList();
-			this.ApplyCharactersViewColumns();
-			this.RefreshCharactersGridTexts();
-		}
-
-		// A group column is as wide as the longest word of its group's name (the header wraps at spaces), up to a cap; a name
-		// longer than the cap is cut, and the header's tooltip names the group in full (plan 10.10 MUST-4: compact headers)
-		private int CycleGroupColumnWidth(string groupName, int minimumWidth)
-		{
-			Font font = this._charactersGrid.ColumnHeadersDefaultCellStyle.Font ?? MainForm.BodyBoldFont;
-			int longestWord = (groupName ?? string.Empty).Split(' ').Max(word => TextRenderer.MeasureText(word, font).Width);
-			return Math.Max(minimumWidth, Math.Min(this.LogicalToDeviceUnits(MainForm.MaxCycleGroupColumnWidth), longestWord + this.LogicalToDeviceUnits(10)));
-		}
-
-		private static bool IsCycleGroupColumn(DataGridViewColumn column)
-		{
-			return (column.Tag is int) || (column.Name == MainForm.CharacterCycleGroupsColumn);
-		}
-
-		// The cycle group columns of the grid, in the groups' order (none while the "Groups" column stands in for them)
-		public IReadOnlyList<DataGridViewColumn> CycleGroupColumns
-		{
-			get
-			{
-				this.EnsurePageBuilt("CharactersTabPage");
-				return this._charactersGrid.Columns.Cast<DataGridViewColumn>().Where(column => column.Tag is int).OrderBy(column => (int)column.Tag).ToList();
-			}
 		}
 
 		// The character of a grid row; null for a section header and for a row that isn't there
@@ -385,19 +290,9 @@ namespace EveOPreview.View
 				case MainForm.CharacterHotkeyColumn:
 					e.Value = (row.Hotkey == Keys.None) ? string.Empty : HotkeyText.Format(row.Hotkey);
 					break;
-				case MainForm.CharacterCycleGroupsColumn:
-					e.Value = row.CycleGroupPositions.Count(position => position > 0) + " / " + this._cycleGroupNames.Count;
-					break;
 				case MainForm.CharacterPlaceColumn:
 					int place = MainForm.CyclePositionOf(row, item.GroupIndex);
 					e.Value = (place > 0) ? "#" + place : string.Empty;
-					break;
-				default:
-					if (column.Tag is int groupIndex)
-					{
-						int position = MainForm.CyclePositionOf(row, groupIndex);
-						e.Value = (position > 0) ? "#" + position : string.Empty;
-					}
 					break;
 			}
 		}
@@ -414,19 +309,10 @@ namespace EveOPreview.View
 
 			this.InCharactersGridEvent(() =>
 			{
-				DataGridViewColumn column = this._charactersGrid.Columns[e.ColumnIndex];
-				switch (column.Name)
+				if (this._charactersGrid.Columns[e.ColumnIndex].Name == MainForm.CharacterPlaceColumn)
 				{
-					case MainForm.CharacterPlaceColumn:
-						// The Place column edits the place in the group of the section the row is in
-						this.ApplyCycleGroupPositionEdit(row, item.GroupIndex, e.Value, MainForm.CharacterPlaceColumn);
-						break;
-					default:
-						if (column.Tag is int groupIndex)
-						{
-							this.ApplyCycleGroupPositionEdit(row, groupIndex, e.Value, MainForm.CharacterCycleGroupColumnPrefix + groupIndex);
-						}
-						break;
+					// The Place column edits the place in the group of the section the row is in
+					this.ApplyCycleGroupPositionEdit(row, item.GroupIndex, e.Value, MainForm.CharacterPlaceColumn);
 				}
 			});
 		}
@@ -485,10 +371,6 @@ namespace EveOPreview.View
 			}
 
 			this.HideCharacterHotkeyEditor();
-			if (column.Name == MainForm.CharacterCycleGroupsColumn)
-			{
-				this.RunAfterClick(() => this.PromptCharacterCycleGroups(row));
-			}
 		}
 
 		// The gear and the bin are button cells: a click on the button and Space on the focused cell both raise this event, and so does the
@@ -554,7 +436,7 @@ namespace EveOPreview.View
 			return (current == null) ? null : this.ShownCharacterAt(current.RowIndex);
 		}
 
-		// An in-cell edit of a cycle group column: typing a number (1 to CycleGroupPositions.MaxPosition) puts the character at
+		// An in-cell edit of the Place column: typing a number (1 to CycleGroupPositions.MaxPosition) puts the character at
 		// that position as typed, gaps kept; a character that held it leaves the group. 0 or empty removes it. Invalid or
 		// refused entries change nothing. The cell of the column named is shown again after an invalid entry
 		private void ApplyCycleGroupPositionEdit(CharacterRow row, int groupIndex, object rawValue, string columnName)
@@ -753,72 +635,6 @@ namespace EveOPreview.View
 				{
 					this._characterHotkeyBox.SetHotkeySilently(hotkey);
 				}
-			}
-		}
-
-		// --- The "Groups" checklist (more than MaxCycleGroupColumns groups). The "Add member…" picker of a group is in MainForm.CharactersAddMembers.cs ---
-
-		// The checklist of a client's cycle groups, ticked where it is a member
-		internal DialogBase BuildCycleGroupsPickDialog(CharacterRow row, out CheckedListBox list)
-		{
-			this._cycleGroupsPickLoad = this._charactersProfileLoads;
-			DialogBase dialog = this.CreateDialog(LocalizationExtensions.Format(this.CharactersText("CycleGroupsPickTitle", "Cycle groups of {0}"), "Cycle groups of {0}", row.Label), new Size(360, 330));
-			Label prompt = new Label { Text = this.CharactersText("CycleGroupsPickPrompt", "Tick the cycle groups this client is in:"), Location = new Point(9, 10), Size = new Size(340, 20) };
-			CheckedListBox groups = new CheckedListBox { Location = new Point(12, 34), Size = new Size(336, 240), IntegralHeight = false, CheckOnClick = true };
-			for (int i = 0; i < this._cycleGroupNames.Count; i++)
-			{
-				groups.Items.Add(this._cycleGroupNames[i], MainForm.CyclePositionOf(row, i) > 0);
-			}
-
-			dialog.Controls.Add(prompt);
-			dialog.Controls.Add(groups);
-			dialog.AddDialogButtons(290);
-			dialog.ResumeLayout(false);
-			dialog.PerformLayout();
-
-			this.StyleSettingsPopup(dialog);
-			this.ThemeSettingsPopup(dialog);
-
-			list = groups;
-			return dialog;
-		}
-
-		private void PromptCharacterCycleGroups(CharacterRow row)
-		{
-			using (DialogBase dialog = this.BuildCycleGroupsPickDialog(row, out CheckedListBox list))
-			{
-				if (this.ShowModalDialog(dialog) == DialogResult.OK)
-				{
-					this.ApplyCharacterCycleGroupPick(row, list);
-				}
-			}
-		}
-
-		// The groups ticked in the checklist go to the presenter as one request (one save, one registration of the hotkeys),
-		// and in a grid event: a push of the rows meanwhile waits for it, as for a click on a group column. Nothing is sent
-		// when no tick differs from the groups the client is in
-		internal void ApplyCharacterCycleGroupPick(CharacterRow row, CheckedListBox list)
-		{
-			if (this._cycleGroupsPickLoad != this._charactersProfileLoads)
-			{
-				return;
-			}
-
-			List<int> picked = new List<int>();
-			bool changed = false;
-			for (int i = 0; i < list.Items.Count; i++)
-			{
-				bool ticked = list.GetItemChecked(i);
-				changed |= ticked != (MainForm.CyclePositionOf(row, i) > 0);
-				if (ticked)
-				{
-					picked.Add(i);
-				}
-			}
-
-			if (changed)
-			{
-				this.InCharactersGridEvent(() => this.CharacterCycleGroupsSet?.Invoke(row.Title, picked));
 			}
 		}
 	}

@@ -8,9 +8,9 @@ using EveOPreview.Configuration.Implementation;
 namespace EveOPreview.View
 {
 	// The "Characters" page, part 1 (settings GUI plan 4, step 8): the page itself (its intro line and its three columns,: the cycle groups
-	// on the left, the group "Known characters" in the middle with the filter box, the Show filter, "+ Add character…", the two tabs and the
-	// grid, which takes the page's height, and the settings of the picked character or group on the right), the rows the presenter pushes and
-	// the filter over them. The grid, its columns and its edits are in MainForm.CharactersGrid.cs; each row's gear opens its menu
+	// on the left, the group "Known characters" in the middle with the filter box, "+ Add character…", the three tabs and the grid, which
+	// takes the page's height, and the settings of the picked character or group on the right), the rows the presenter pushes and the filter
+	// over them. The grid, its columns and its edits are in MainForm.CharactersGrid.cs; each row's gear opens its menu
 	// (MainForm.CharactersGear.cs), whose first item opens the character's own window (MainForm.CharacterOther.cs); the Cores and Login
 	// screens windows open from the General page. It replaces the Active Clients tab (its Hide preview ticks), the Hotkeys page's per-client
 	// rows and the ticks of the group member list
@@ -24,19 +24,16 @@ namespace EveOPreview.View
 		private FlowLayoutPanel _charactersToolbar;
 		private ToolTip _charactersToolTip;
 		private TextBox _charactersFilterBox;
-		private ComboBox _charactersShowCombo;
 		private Button _addCharacterButton;
 		// The menu of "+ Add…": Character…, Application… and Characters on this PC… (BuildCharactersAddMenu)
 		private ContextMenuStrip _charactersAddMenu;
-		private Button _characterMoveUpButton;
-		private Button _characterMoveDownButton;
 		private Button _cycleGroupsButton;
 		private bool _suppressCharacterEvents;
 		// The rows arrived while the page was hidden, or while the grid was in one of its own events: shown at the next chance
 		private bool _charactersDirty;
 		private IReadOnlyList<CharacterRow> _characterRows = Array.Empty<CharacterRow>();
 		private IReadOnlyList<string> _cycleGroupNames = Array.Empty<string>();
-		// The rows the grid shows: _characterRows through the filter box and the Show filter
+		// The rows the grid shows: _characterRows through the filter box and the tab in front
 		private readonly List<CharacterRow> _shownCharacterRows = new List<CharacterRow>();
 		// A title to select when its row arrives ("+ Add character…")
 		private string _characterTitleToSelect;
@@ -45,9 +42,7 @@ namespace EveOPreview.View
 
 		private Label _charactersIntroLabel;
 		private GroupBox _charactersGroupBox;
-		private Label _charactersGroupColumnsHint;
 		private Label _charactersFilterLabel;
-		private Label _charactersShowLabel;
 
 		public UserControl CharactersTabPage
 		{
@@ -94,15 +89,6 @@ namespace EveOPreview.View
 			}
 		}
 
-		public Label CharactersShowLabel
-		{
-			get
-			{
-				this.EnsurePageBuilt("CharactersTabPage");
-				return this._charactersShowLabel;
-			}
-		}
-
 		internal int CharactersProfileLoads => this._charactersProfileLoads;
 
 		public Button CycleGroupsButton
@@ -111,15 +97,6 @@ namespace EveOPreview.View
 			{
 				this.EnsurePageBuilt("CharactersTabPage");
 				return this._cycleGroupsButton;
-			}
-		}
-
-		public ComboBox CharactersShowCombo
-		{
-			get
-			{
-				this.EnsurePageBuilt("CharactersTabPage");
-				return this._charactersShowCombo;
 			}
 		}
 
@@ -138,24 +115,6 @@ namespace EveOPreview.View
 			{
 				this.EnsurePageBuilt("CharactersTabPage");
 				return this._charactersAddMenu;
-			}
-		}
-
-		public Button CharacterMoveUpButton
-		{
-			get
-			{
-				this.EnsurePageBuilt("CharactersTabPage");
-				return this._characterMoveUpButton;
-			}
-		}
-
-		public Button CharacterMoveDownButton
-		{
-			get
-			{
-				this.EnsurePageBuilt("CharactersTabPage");
-				return this._characterMoveDownButton;
 			}
 		}
 
@@ -178,14 +137,6 @@ namespace EveOPreview.View
 		// (title, the indexes of the cycle groups the client is to be in): the "Groups" checklist
 		public Action<string, List<int>> CharacterCycleGroupsSet { get; set; }
 		public Action<int, string, int> CharacterCycleGroupPositionChanged { get; set; }
-
-		// The Show filter's choices, in the order the list shows them
-		private enum CharactersShown
-		{
-			All,
-			Characters,
-			OtherPrograms
-		}
 
 		internal string CharactersText(string keySuffix, string fallback)
 		{
@@ -274,28 +225,6 @@ namespace EveOPreview.View
 			};
 			this._charactersFilterBox.TextChanged += (s, e) => this.RefreshShownCharacterRows();
 
-			this._charactersShowLabel = new Label
-			{
-				Name = "CharactersShowLabel",
-				Text = this.CharactersText("CharactersShowLabel", "Show:"),
-				AutoSize = true,
-				Margin = new Padding(0, 5, 4, 0)
-			};
-			this._charactersShowCombo = new ComboBox
-			{
-				Name = "CharactersShowCombo",
-				DropDownStyle = ComboBoxStyle.DropDownList,
-				Width = this.LogicalToDeviceUnits(100),
-				Margin = new Padding(0, 1, 8, 0)
-			};
-			this._charactersShowCombo.SelectedIndexChanged += (s, e) =>
-			{
-				if (!this._suppressCharacterEvents)
-				{
-					this.RefreshShownCharacterRows();
-				}
-			};
-
 			this._addCharacterButton = new Button
 			{
 				Name = "AddCharacterButton",
@@ -310,34 +239,6 @@ namespace EveOPreview.View
 			this._addCharacterButton.Click += (s, e) => this._charactersAddMenu.Show(this._addCharacterButton, new Point(0, this._addCharacterButton.Height));
 			this._charactersAddMenu = this.BuildCharactersAddMenu();
 
-			this._characterMoveUpButton = new Button
-			{
-				Name = "CharacterMoveUpButton",
-				Text = this.CharactersText("CharacterMoveUpButton", "Move up"),
-				AutoSize = true,
-				AutoSizeMode = AutoSizeMode.GrowAndShrink,
-				Height = this.LogicalToDeviceUnits(26),
-				MinimumSize = new Size(0, this.LogicalToDeviceUnits(26)),
-				MaximumSize = new Size(0, this.LogicalToDeviceUnits(26)),
-				Margin = new Padding(0, 0, 4, 0),
-				Enabled = false
-			};
-			this._characterMoveUpButton.Click += (s, e) => this.RunAfterClick(() => this.MoveSelectedInView(-1));
-
-			this._characterMoveDownButton = new Button
-			{
-				Name = "CharacterMoveDownButton",
-				Text = this.CharactersText("CharacterMoveDownButton", "Move down"),
-				AutoSize = true,
-				AutoSizeMode = AutoSizeMode.GrowAndShrink,
-				Height = this.LogicalToDeviceUnits(26),
-				MinimumSize = new Size(0, this.LogicalToDeviceUnits(26)),
-				MaximumSize = new Size(0, this.LogicalToDeviceUnits(26)),
-				Margin = new Padding(0, 0, 4, 0),
-				Enabled = false
-			};
-			this._characterMoveDownButton.Click += (s, e) => this.RunAfterClick(() => this.MoveSelectedInView(1));
-
 			// The cycle groups window stays a button of the page: a profile with no cycle group has no section header and no gear to add
 			// the first group from
 			this._cycleGroupsButton = this.NewCharactersWindowButton("CycleGroupsWindowButton", "Cycle groups…");
@@ -345,16 +246,16 @@ namespace EveOPreview.View
 
 			this._charactersToolbar.Controls.Add(this._charactersFilterLabel);
 			this._charactersToolbar.Controls.Add(this._charactersFilterBox);
-			this._charactersToolbar.Controls.Add(this._charactersShowLabel);
-			this._charactersToolbar.Controls.Add(this._charactersShowCombo);
 			this._charactersToolbar.Controls.Add(this._addCharacterButton);
 			this._charactersToolbar.Controls.Add(this._cycleGroupsButton);
 
-			// Fill first, then the docked rows (the last added docks outermost): the toolbar, the tabs, the row of move buttons
+			// Fill first, then the docked rows (the last added docks outermost): the toolbar, the tabs, the row of the Move to group…
+			// button and the Available characters tab's filter
 			this._charactersGroupBox.Controls.Add(this.BuildCharactersGrid());
-			// The Other programs tab's list takes the grid's place while its tab is in front (MainForm.CharactersOtherPrograms.cs)
+			// The Other programs tab's list takes the grid's place while its tab is in front, with its line under it
+			// (MainForm.CharactersOtherPrograms.cs)
 			this._charactersGroupBox.Controls.Add(this.BuildOpenWindowsList());
-			this._charactersGroupBox.Controls.Add(this.BuildCharactersGroupColumnsHint());
+			this._charactersGroupBox.Controls.Add(this.BuildOpenWindowsHint());
 			this._charactersGroupBox.Controls.Add(this.BuildCharactersPlaceholder());
 			this._charactersGroupBox.Controls.Add(this.BuildCharactersViewBar());
 			this._charactersGroupBox.Controls.Add(this.BuildCharactersTabs());
@@ -369,32 +270,6 @@ namespace EveOPreview.View
 
 			// Coming back to the window from a preview or another program: the rows may be out of date (a preview was resized)
 			this.Activated += (sender, e) => this.OnCharactersWindowActivated();
-		}
-
-		// One grey line under the grid: the group columns take a place number typed into the cell, which the cells do not say
-		private Label BuildCharactersGroupColumnsHint()
-		{
-			this._charactersGroupColumnsHint = new Label
-			{
-				Name = "CharactersGroupColumnsHintLabel",
-				Dock = DockStyle.Bottom,
-				AutoSize = false,
-				AutoEllipsis = true,
-				Height = this.LogicalToDeviceUnits(20),
-				TextAlign = ContentAlignment.MiddleLeft,
-				Padding = new Padding(0, 2, 0, 0),
-				ForeColor = SystemColors.GrayText
-			};
-			return this._charactersGroupColumnsHint;
-		}
-
-		public Label CharactersGroupColumnsHintLabel
-		{
-			get
-			{
-				this.EnsurePageBuilt("CharactersTabPage");
-				return this._charactersGroupColumnsHint;
-			}
 		}
 
 		private void RegisterCharactersPage()
@@ -503,47 +378,24 @@ namespace EveOPreview.View
 			}
 
 			this._charactersDirty = false;
-			this.RebuildCycleGroupColumns();
 			this.RefreshCycleGroupsColumn();
 			this.RefreshShownCharacterRows();
 			this.RefreshCharactersSettingsPanel();
 		}
 
-		// The Show filter on "Other programs": the search's results of other programs' settings show their rows (GUI G7 step 3)
-		internal void ShowOtherProgramRows()
+		// The search's results of other programs' settings (GUI G7 step 3) open the Other programs tab, which lists their windows
+		internal void ShowOtherProgramsTab()
 		{
-			if (this._otherProgramsTabShown)
+			if ((this._charactersTabs != null) && !this._otherProgramsTabShown)
 			{
-				// The rows the search found are the grid's: its tab comes back (the strip's change shows the grid)
-				this._charactersTabs.SelectedIndex = (this.CharactersViewMode == CharactersView.Groups) ? 0 : 1;
-			}
-
-			if ((this._charactersShowCombo != null) && (this._charactersShowCombo.Items.Count > (int)CharactersShown.OtherPrograms))
-			{
-				this._charactersShowCombo.SelectedIndex = (int)CharactersShown.OtherPrograms;
+				// The strip's change shows the tab's list (ChooseOtherProgramsTab)
+				this._charactersTabs.SelectedTab = this._otherProgramsTabPage;
 			}
 		}
 
-		private CharactersShown ShownKind()
+		// The filter box matches the label or the title in any case
+		private static bool CharacterRowShown(CharacterRow row, string filter)
 		{
-			int index = this._charactersShowCombo?.SelectedIndex ?? 0;
-			return (index >= 0) && (index <= (int)CharactersShown.OtherPrograms) ? (CharactersShown)index : CharactersShown.All;
-		}
-
-		// The filter box matches the label or the title in any case; the Show filter keeps characters (every EVE title) or
-		// other programs' windows
-		private static bool CharacterRowShown(CharacterRow row, string filter, CharactersShown shown)
-		{
-			if ((shown == CharactersShown.Characters) && (row.Kind == KnownCharacterKind.OtherProgram))
-			{
-				return false;
-			}
-
-			if ((shown == CharactersShown.OtherPrograms) && (row.Kind != KnownCharacterKind.OtherProgram))
-			{
-				return false;
-			}
-
 			return (filter.Length == 0)
 				|| (row.Label.IndexOf(filter, StringComparison.CurrentCultureIgnoreCase) >= 0)
 				|| (row.Title.IndexOf(filter, StringComparison.CurrentCultureIgnoreCase) >= 0);
@@ -557,12 +409,11 @@ namespace EveOPreview.View
 			}
 
 			string filter = (this._charactersFilterBox?.Text ?? string.Empty).Trim();
-			CharactersShown shown = this.ShownKind();
 			List<CharacterRow> rows = new List<CharacterRow>();
 			foreach (CharacterRow row in this._characterRows)
 			{
 				// The Available characters tab's own filter leaves out the picked group's members (MainForm.CharactersTabs.cs)
-				if (MainForm.CharacterRowShown(row, filter, shown) && !this.ExcludedFromAvailable(row))
+				if (MainForm.CharacterRowShown(row, filter) && !this.ExcludedFromAvailable(row))
 				{
 					rows.Add(row);
 				}
@@ -608,24 +459,14 @@ namespace EveOPreview.View
 			this.CharacterAddRequested?.Invoke(name.Trim());
 		}
 
-		// The texts that aren't a control's own (ApplyLocalization sets those): the Show filter's choices, the column headers
-		// and the tooltips. Also called when the language changes
+		// The texts that aren't a control's own (ApplyLocalization sets those): the menu of "+ Add…", the column headers and the
+		// tooltips. Also called when the language changes
 		private void RefreshCharactersTexts()
 		{
-			if (this._charactersShowCombo == null)
+			if (this._charactersAddMenu == null)
 			{
 				return;
 			}
-
-			bool suppress = this._suppressCharacterEvents;
-			this._suppressCharacterEvents = true;
-			int shown = Math.Max(0, this._charactersShowCombo.SelectedIndex);
-			this._charactersShowCombo.Items.Clear();
-			this._charactersShowCombo.Items.Add(this.CharactersText("ShowAll", "All"));
-			this._charactersShowCombo.Items.Add(this.CharactersText("ShowCharacters", "Characters"));
-			this._charactersShowCombo.Items.Add(this.CharactersText("ShowOtherPrograms", "Other programs"));
-			this._charactersShowCombo.SelectedIndex = shown;
-			this._suppressCharacterEvents = suppress;
 
 			ToolStripItem addCharacter = this._charactersAddMenu.Items["AddCharacterMenuItem"];
 			addCharacter.Text = this.CharactersText("AddCharacterMenuItem", "Character…");
@@ -635,8 +476,6 @@ namespace EveOPreview.View
 			addApplication.Text = this.CharactersText("AddApplicationMenuItem", "Application…");
 			addApplication.ToolTipText = this.CharactersText("AddApplicationMenuItem.ToolTip",
 				"A row for another program's window (a browser, Discord, a map): pick the program, then one of its open windows, or name its entry. Default: none");
-			this._characterMoveUpButton.Text = this.CharactersText("CharacterMoveUpButton", "Move up");
-			this._characterMoveDownButton.Text = this.CharactersText("CharacterMoveDownButton", "Move down");
 			this._cycleGroupsButton.Text = this.CharactersText("CycleGroupsWindowButton", "Cycle groups…");
 			this.RefreshCharactersGridTexts();
 			this.RefreshCharactersTabsTexts();
@@ -675,8 +514,6 @@ namespace EveOPreview.View
 			this._charactersToolTip ??= FormToolTips.For(this);
 			this._charactersToolTip.SetToolTip(this._charactersFilterBox, this.CharactersText("CharactersFilterBox.ToolTip",
 				"Shows only the rows whose name contains this text. Default: empty"));
-			this._charactersToolTip.SetToolTip(this._charactersShowCombo, this.CharactersText("CharactersShowCombo.ToolTip",
-				"All rows, the EVE characters only, or the windows of other programs only. Default: All"));
 			this._charactersToolTip.SetToolTip(this._addCharacterButton, this.CharactersText("AddCharacterButton.ToolTip",
 				"Adds a row: Character… for a character that hasn't logged in yet, Application… for another program's window. Default: none"));
 			this._charactersToolTip.SetToolTip(this._cycleGroupsButton, this.CharactersText("CycleGroupsWindowButton.ToolTip",
@@ -684,8 +521,8 @@ namespace EveOPreview.View
 			this.InitCharactersTabsToolTips();
 			this.InitCycleGroupsColumnToolTips();
 			this.InitCharactersSettingsPanelToolTips();
-			// The hint under the grid and the tooltips of Move up and Move down say what they do in the tab the page is on
-			this.RefreshCharactersViewHints();
+			this._charactersToolTip.SetToolTip(this._characterMoveToGroupButton, this.CharactersText("MoveToGroupButton.ToolTip",
+				"Moves the selected character to another cycle group, adds it to one more, or takes it out of its group. Default: none"));
 		}
 
 		// The words after a row's name: what is known about the title besides its settings
