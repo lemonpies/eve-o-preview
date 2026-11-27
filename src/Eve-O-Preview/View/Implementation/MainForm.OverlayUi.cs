@@ -371,7 +371,20 @@ namespace EveOPreview.View
 				MainForm.AddGridRow(this.StatusEffectsList, this.BuildGameLogBox(row), bleed.Reach, bleed.Strength, bleed.Colour);
 			}
 
-			MainForm.AddGridRow(lists, this.StatusEventsList, this.StatusEffectsList);
+			// The effects stand in a column of their own beside the events: their rows are not the events' rows, so their boxes start at
+			// the column's edge, not at the page's (the alignment rule's right column, MainForm.Alignment.cs)
+			FlowLayoutPanel effectsColumn = new FlowLayoutPanel
+			{
+				Name = "StatusEffectsColumn",
+				FlowDirection = FlowDirection.TopDown,
+				WrapContents = false,
+				AutoSize = true,
+				AutoSizeMode = AutoSizeMode.GrowAndShrink,
+				Padding = Padding.Empty,
+				Margin = Padding.Empty
+			};
+			effectsColumn.Controls.Add(this.StatusEffectsList);
+			MainForm.AddGridRow(lists, this.StatusEventsList, effectsColumn);
 			MainForm.TabByCells(this.StatusEventsList);
 			MainForm.TabByCells(this.StatusEffectsList);
 			MainForm.TabByCells(lists);
