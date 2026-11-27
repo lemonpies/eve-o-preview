@@ -9,7 +9,9 @@ namespace EveOPreview.View
 		// The EVE launcher's logs
 		Launcher,
 		// The profile brought in on the Bring in settings screen: one of its cycle groups, as it came in
-		BroughtIn
+		BroughtIn,
+		// The wizard's own offer of a first group, made of the characters brought in, typed or open
+		FirstGroup
 	}
 
 	// A group offered as a cycle group: a launch group of the EVE launcher, or a cycle group of a profile brought. Its name, the characters a

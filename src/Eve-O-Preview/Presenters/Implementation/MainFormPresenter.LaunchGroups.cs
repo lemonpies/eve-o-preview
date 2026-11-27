@@ -39,6 +39,8 @@ namespace EveOPreview.Presenters
 		// The cycle groups of the profile brought in, as it came in (by reference): each is offered with a tick that takes it out and puts
 		// it back
 		private readonly List<CycleGroupConfiguration> _wizardImportedGroups = new List<CycleGroupConfiguration>();
+		// The group the first-group offer's tick made in this wizard run (null: none)
+		private CycleGroupConfiguration _wizardFirstGroup;
 
 		// Test seam as well: the window wires itself (InitWizardGroups); a test's guarded view is an IMainFormView only, so the test gives
 		// its form here
@@ -153,8 +155,8 @@ namespace EveOPreview.Presenters
 				this._wizardLaunchGroups = this.ReadLaunchGroups();
 			}
 
+			// In the launcher's order whatever a group's tick, so a tick never moves a row under the player's next click
 			HashSet<string> imported = new HashSet<string>(offers.Select(offer => offer.Name), StringComparer.OrdinalIgnoreCase);
-			List<LaunchGroup> untaken = new List<LaunchGroup>();
 			foreach (LaunchGroup launch in this._wizardLaunchGroups)
 			{
 				if (this._wizardTickedLaunchGroups.TryGetValue(launch.Name, out CycleGroupConfiguration made) && groups.Contains(made))
@@ -168,12 +170,40 @@ namespace EveOPreview.Presenters
 				}
 				else if (!imported.Contains(launch.Name))
 				{
-					untaken.Add(launch);
+					offers.AddRange(this.LaunchGroupOffers(new[] { launch }));
 				}
 			}
 
-			offers.AddRange(this.LaunchGroupOffers(untaken));
+			LaunchGroupOffer first = this.WizardFirstGroupOffer(groups);
+			if (first != null)
+			{
+				offers.Add(first);
+			}
+
 			return offers;
+		}
+
+		// The first group the wizard offers (the brief's "the first group it offers to make"): the characters brought in, typed or open, as
+		// one group, while the profile has no group; unticked until the player ticks it. It stays offered, ticked, while the group its tick
+		// made is a cycle group. Last in the list, so it going away after another group's tick moves no row above it
+		private LaunchGroupOffer WizardFirstGroupOffer(List<CycleGroupConfiguration> groups)
+		{
+			List<string> titles = this.WizardCharacterTitles().ToList();
+			if (titles.Count == 0)
+			{
+				return null;
+			}
+
+			string name = MainFormPresenter.CharactersText("CycleGroupDefaultName", "Group 1");
+			if ((this._wizardFirstGroup != null) && groups.Contains(this._wizardFirstGroup))
+			{
+				return new LaunchGroupOffer(this._wizardFirstGroup.Name, MainFormPresenter.MembersInOrder(this._wizardFirstGroup),
+					MainFormPresenter.MembersInOrder(this._wizardFirstGroup).Select(KnownCharacters.NameOfTitle).ToList(), LaunchGroupSource.FirstGroup, true);
+			}
+
+			return (groups.Count == 0)
+				? new LaunchGroupOffer(name, titles, titles.Select(KnownCharacters.NameOfTitle).ToList(), LaunchGroupSource.FirstGroup)
+				: null;
 		}
 
 		// A group's members in cycle order (lowest place first)
@@ -198,11 +228,29 @@ namespace EveOPreview.Presenters
 				return;
 			}
 
-			this._wizardTickedLaunchGroups.TryGetValue(offer.Name, out CycleGroupConfiguration made);
+			bool first = offer.Source == LaunchGroupSource.FirstGroup;
+			CycleGroupConfiguration made = null;
+			if (first)
+			{
+				made = this._wizardFirstGroup;
+			}
+			else
+			{
+				this._wizardTickedLaunchGroups.TryGetValue(offer.Name, out made);
+			}
+
 			int index = (made != null) ? this.CycleGroups.IndexOf(made) : -1;
 			if (!ticked)
 			{
-				this._wizardTickedLaunchGroups.Remove(offer.Name);
+				if (first)
+				{
+					this._wizardFirstGroup = null;
+				}
+				else
+				{
+					this._wizardTickedLaunchGroups.Remove(offer.Name);
+				}
+
 				if (index >= 0)
 				{
 					this._wizardGroupsMade.Remove(made);
@@ -226,7 +274,15 @@ namespace EveOPreview.Presenters
 			CycleGroupConfiguration group = this.MakeWizardGroup(offer.Name);
 			if (group != null)
 			{
-				this._wizardTickedLaunchGroups[offer.Name] = group;
+				if (first)
+				{
+					this._wizardFirstGroup = group;
+				}
+				else
+				{
+					this._wizardTickedLaunchGroups[offer.Name] = group;
+				}
+
 				this.AddCycleGroupMembers(this.CycleGroups.IndexOf(group), offer.Titles.ToList());
 			}
 		}

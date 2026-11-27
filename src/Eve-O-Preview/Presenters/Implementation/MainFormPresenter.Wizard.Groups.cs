@@ -44,6 +44,7 @@ namespace EveOPreview.Presenters
 			this._wizardLaunchGroups = null;
 			this._wizardTickedLaunchGroups.Clear();
 			this._wizardImportedGroups.Clear();
+			this._wizardFirstGroup = null;
 		}
 
 		// The characters brought in, typed or open: the import's and the names typed (in the order they came), the clients open since the
