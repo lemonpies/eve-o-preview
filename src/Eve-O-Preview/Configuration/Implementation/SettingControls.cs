@@ -433,7 +433,7 @@ namespace EveOPreview.Configuration
 		}
 	}
 
-	public static class SettingControls
+	public static partial class SettingControls
 	{
 		private static readonly List<SettingControlEntry> _entries = new List<SettingControlEntry>();
 		private static readonly List<SettingControlEntry> _helpEntries = new List<SettingControlEntry>();
