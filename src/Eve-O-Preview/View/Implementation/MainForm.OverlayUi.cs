@@ -217,8 +217,12 @@ namespace EveOPreview.View
 			this.FontColorHeaderLabel = this.NewHeader("FontColorHeaderLabel", "Font color");
 			this.EdgeColorHeaderLabel = this.NewHeader("EdgeColorHeaderLabel", "Edge color");
 			this.EdgeThicknessHeaderLabel = this.NewHeader("EdgeThicknessHeaderLabel", "Edge thickness");
+			Button open = this.BuildOpenDummyPreviewButton();
 			Label dummyHeader = this.NewHeader("DummyPreviewHeaderLabel", "Dummy preview");
 			dummyHeader.Margin = new Padding(this.LogicalToDeviceUnits(8), 2, 2, 0);
+			// The heading wraps over the button it names rather than widen the last column: the table does not narrow, and a longer
+			// language's heading took the column past the page's edge at the window's width
+			dummyHeader.MaximumSize = new Size(open.Width, 0);
 			MainForm.AddGridRow(table,
 				this.NewHeader("ComponentHeaderLabel", "Component"), this.NewHeader("SizeHeaderLabel", "Size"), this.NewHeader("PositionHeaderLabel", "Position"),
 				this.FontHeaderLabel, this.FontColorHeaderLabel, this.EdgeColorHeaderLabel, this.EdgeThicknessHeaderLabel, dummyHeader);
@@ -238,7 +242,6 @@ namespace EveOPreview.View
 				this.StyleSwatch(this.OverlayLabelColorButton, "MainForm.Accessible.LabelColor", "Label color"),
 				this.StyleSwatch(this.OverlayLabelOutlineColorButton, "MainForm.Accessible.LabelOutlineColor", "Label outline color"),
 				this.StyleThickness(this.OverlayLabelOutlineSizeNumericEdit));
-			Button open = this.BuildOpenDummyPreviewButton();
 			table.Controls.Add(open, MainForm.DummyColumn, nameRow);
 			table.SetRowSpan(open, 2);
 
