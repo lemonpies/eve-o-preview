@@ -150,6 +150,11 @@ namespace EveOPreview.View
 			IWin32Window parent = owner ?? (IWin32Window)this.ModalWindowToOpenOver(null) ?? this;
 			int closeGenBefore = this._closePopupsGeneration;
 			DialogResult result;
+			if (dialog is ICenteredCommonDialog centred)
+			{
+				centred.Opened = CenteredCommonDialog.CenterOnOwner;
+			}
+
 			this._openCommonDialogs.Add(parent);
 			try
 			{
