@@ -226,17 +226,9 @@ namespace EveOPreview.View
 
 			if ((setting.PageName == "CharactersTabPage") && (setting.ControlName == "AvailableCharactersTabPage") && (this._charactersTabs != null))
 			{
-				// The character order is the order of the Available characters tab: the tab comes to the front (the strip's change leaves the
-				// Other programs tab and picks it), and its rows are focused
-				if (this._charactersTabs.SelectedTab != this._availableCharactersTabPage)
-				{
-					this._charactersTabs.SelectedTab = this._availableCharactersTabPage;
-				}
-				else
-				{
-					this.ChooseCharactersView(false);
-				}
-
+				// The character order is the order of the Available characters tab: the tab comes to the front (its choice leaves the Other
+				// programs tab and picks it), and its rows are focused
+				this.BringCharactersTabToFront(this._availableCharactersTabPage);
 				this.FocusCharactersColumn(MainForm.CharacterNameColumn);
 				return;
 			}
@@ -265,15 +257,8 @@ namespace EveOPreview.View
 
 			if ((controlName == MainForm.CharacterPlaceColumn) && !this.GroupsLayout && (this._cycleGroupNames.Count > 0))
 			{
-				// The Place column is the Cycle groups tab's: the tab comes to the front (the strip's change leaves the Other programs tab)
-				if (this._charactersTabs.SelectedTab != this._cycleGroupsTabPage)
-				{
-					this._charactersTabs.SelectedTab = this._cycleGroupsTabPage;
-				}
-				else
-				{
-					this.ChooseCharactersView(true);
-				}
+				// The Place column is the Cycle groups tab's: the tab comes to the front (its choice leaves the Other programs tab)
+				this.BringCharactersTabToFront(this._cycleGroupsTabPage);
 			}
 
 			if (!this._charactersGrid.Columns.Contains(controlName))

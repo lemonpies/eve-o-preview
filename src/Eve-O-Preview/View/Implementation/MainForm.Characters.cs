@@ -256,6 +256,8 @@ namespace EveOPreview.View
 			// (MainForm.CharactersOtherPrograms.cs)
 			this._charactersGroupBox.Controls.Add(this.BuildOpenWindowsList());
 			this._charactersGroupBox.Controls.Add(this.BuildOpenWindowsHint());
+			// The line's height follows its text at the box's width before the box docks the line and the list (Layout is raised first)
+			this._charactersGroupBox.Layout += (sender, e) => this.FitOpenWindowsHintHeight();
 			this._charactersGroupBox.Controls.Add(this.BuildCharactersPlaceholder());
 			this._charactersGroupBox.Controls.Add(this.BuildCharactersViewBar());
 			this._charactersGroupBox.Controls.Add(this.BuildCharactersTabs());
@@ -386,10 +388,10 @@ namespace EveOPreview.View
 		// The search's results of other programs' settings (GUI G7 step 3) open the Other programs tab, which lists their windows
 		internal void ShowOtherProgramsTab()
 		{
-			if ((this._charactersTabs != null) && !this._otherProgramsTabShown)
+			if (this._charactersTabs != null)
 			{
-				// The strip's change shows the tab's list (ChooseOtherProgramsTab)
-				this._charactersTabs.SelectedTab = this._otherProgramsTabPage;
+				// The tab's choice shows its list (ChooseOtherProgramsTab)
+				this.BringCharactersTabToFront(this._otherProgramsTabPage);
 			}
 		}
 

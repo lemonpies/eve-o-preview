@@ -143,6 +143,34 @@ namespace EveOPreview.View
 			this.RefreshShownCharacterRows();
 		}
 
+		// Brings a tab of the strip to the front for the search, as a click on it does. The strip tells of the change only once it has a
+		// handle, which a page the search has just built may not have yet: then the tab's choice is made here
+		private void BringCharactersTabToFront(TabPage tab)
+		{
+			if (this._charactersTabs.SelectedTab != tab)
+			{
+				this._charactersTabs.SelectedTab = tab;
+				if (this._charactersTabs.IsHandleCreated)
+				{
+					// The strip's SelectedIndexChanged made the choice
+					return;
+				}
+			}
+
+			if (tab == this._otherProgramsTabPage)
+			{
+				if (!this._otherProgramsTabShown)
+				{
+					this.ChooseOtherProgramsTab();
+				}
+
+				return;
+			}
+
+			this.LeaveOtherProgramsTab();
+			this.ChooseCharactersView(tab == this._cycleGroupsTabPage);
+		}
+
 		// The strip shows the tab the grid lists for; the Other programs tab stays in front while the player has it there
 		private void SyncCharactersTabs()
 		{

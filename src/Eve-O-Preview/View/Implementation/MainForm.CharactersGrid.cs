@@ -21,9 +21,6 @@ namespace EveOPreview.View
 		private const string CharacterLabelColumn = "LabelColumn";
 		private const string CharacterHotkeyColumn = "HotkeyColumn";
 		private const string CharacterGearColumn = "GearColumn";
-		// The name of the "Groups" column, which this grid no longer has; the right click on a column's header
-		// (MainForm.CycleGroupsWindow.cs, CharactersGrid_ColumnHeaderMouseClick) still names it
-		private const string CharacterCycleGroupsColumn = "CycleGroupsColumn";
 		// The least width of the hotkey cell the box is placed over while the grid is scrolled sideways, in logical pixels
 		private const int MinHotkeyBoxWidth = 24;
 
@@ -134,7 +131,6 @@ namespace EveOPreview.View
 				_ = this.PlaceCharacterHotkeyEditor();
 			};
 			this._charactersGrid.ColumnWidthChanged += (sender, e) => _ = this.PlaceCharacterHotkeyEditor();
-			this._charactersGrid.ColumnHeaderMouseClick += this.CharactersGrid_ColumnHeaderMouseClick;
 			this.WireCharactersGroupView(this._charactersGrid);
 
 			return this._charactersGrid;

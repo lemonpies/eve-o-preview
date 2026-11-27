@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
@@ -9,7 +8,7 @@ using EveOPreview.Configuration.Implementation;
 namespace EveOPreview.View
 {
 	// The "Cycle groups…" window of the Characters page (CycleGroupsDialog), seen from the main window:
-	// creates and manages the dialog, routes group updates, handles column header context menus,
+	// creates and manages the dialog, routes group updates, builds a group's menu (the gear's, MainForm.CharactersAddMembers.cs),
 	// and provides the first-open prompt for cycle groups and the question of a new group's keys.
 	public partial class MainForm
 	{
@@ -235,43 +234,6 @@ namespace EveOPreview.View
 			menu.Items.Add(addItem);
 
 			return menu;
-		}
-
-		// CA2000 cannot follow the Closed and Click handlers ShowHeaderMenu adds, which dispose each header menu built here
-		[SuppressMessage("Reliability", "CA2000:Dispose objects before losing scope", Justification = "Task 566: ShowHeaderMenu disposes the menu once it has been used (its Closed event, or after the clicked item's Click)")]
-		internal void CharactersGrid_ColumnHeaderMouseClick(object sender, DataGridViewCellMouseEventArgs e)
-		{
-			if (e.Button != MouseButtons.Right || e.ColumnIndex < 0 || this._charactersGrid == null)
-			{
-				return;
-			}
-
-			DataGridViewColumn column = this._charactersGrid.Columns[e.ColumnIndex];
-			if (column.Tag is int groupIndex && groupIndex >= 0 && groupIndex < this._cycleGroupNames.Count)
-			{
-				this.ShowHeaderMenu(this.BuildCycleGroupHeaderMenu(groupIndex));
-			}
-			else if (column.Name == MainForm.CharacterCycleGroupsColumn || (column.Tag is int tag && tag < 0))
-			{
-				ContextMenuStrip menu = new ContextMenuStrip { Name = "CycleGroupsSummaryHeaderContextMenu" };
-				ToolStripMenuItem openItem = new ToolStripMenuItem
-				{
-					Name = "ConfigureGroupsMenuItem",
-					Text = this.CharactersText("CycleGroupsWindowButton", "Cycle groups…")
-				};
-				openItem.Click += (s, ev) => this.ShowCycleGroupsWindow();
-
-				ToolStripMenuItem addItem = new ToolStripMenuItem
-				{
-					Name = "AddNewGroupMenuItem",
-					Text = this.CharactersText("CycleGroupMenuAddNew", "Add new group…")
-				};
-				addItem.Click += (s, ev) => this.RequestNewCycleGroup();
-
-				menu.Items.Add(openItem);
-				menu.Items.Add(addItem);
-				this.ShowHeaderMenu(menu);
-			}
 		}
 
 		// test seam in the place of Show, with the menu, the grid and the point it was to open at, so a test

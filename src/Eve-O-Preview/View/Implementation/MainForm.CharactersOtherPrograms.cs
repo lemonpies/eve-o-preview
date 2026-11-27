@@ -155,7 +155,8 @@ namespace EveOPreview.View
 			return this._openWindowsList;
 		}
 
-		// One grey line under the list, while its tab is in front: a tick keeps a window, a drag puts it in a group
+		// One grey line under the list, while its tab is in front: a tick keeps a window, a drag puts it in a group. It wraps onto a second
+		// line where the column is too narrow for it (English needs 309 px of a 295 px column at the window's first width)
 		private Label BuildOpenWindowsHint()
 		{
 			this._openWindowsHint = new Label
@@ -163,14 +164,39 @@ namespace EveOPreview.View
 				Name = "OpenWindowsHintLabel",
 				Dock = DockStyle.Bottom,
 				AutoSize = false,
-				AutoEllipsis = true,
 				Height = this.LogicalToDeviceUnits(20),
 				TextAlign = ContentAlignment.MiddleLeft,
 				Padding = new Padding(0, 2, 0, 0),
 				ForeColor = SystemColors.GrayText,
 				Visible = false
 			};
+			// The page's styling sets the font after the line is built
+			this._openWindowsHint.FontChanged += (sender, e) => this.FitOpenWindowsHintHeight();
 			return this._openWindowsHint;
+		}
+
+		// The line takes the height its text needs at the width its box docks it to, one line at least. Called from the box's Layout
+		// event, before the box docks the line and the list, so the list takes the room the line leaves
+		private void FitOpenWindowsHintHeight()
+		{
+			Label hint = this._openWindowsHint;
+			if ((hint == null) || (hint.Parent == null))
+			{
+				return;
+			}
+
+			int width = hint.Parent.DisplayRectangle.Width - hint.Padding.Horizontal;
+			if (width <= 0)
+			{
+				return;
+			}
+
+			Size needed = TextRenderer.MeasureText(hint.Text, hint.Font, new Size(width, int.MaxValue), TextFormatFlags.NoPrefix | TextFormatFlags.WordBreak);
+			int height = Math.Max(this.LogicalToDeviceUnits(20), needed.Height + hint.Padding.Vertical + this.LogicalToDeviceUnits(2));
+			if (hint.Height != height)
+			{
+				hint.Height = height;
+			}
 		}
 
 		// The title column takes what the program column leaves
@@ -368,6 +394,7 @@ namespace EveOPreview.View
 			this._openWindowsList.Columns[0].Text = this.CharactersText("OpenWindowTitleColumn", "Window");
 			this._openWindowsList.Columns[1].Text = this.CharactersText("OpenWindowProgramColumn", "Program");
 			this._openWindowsHint.Text = this.CharactersText("OpenWindowsHintLabel", "Open windows: tick one to keep it, or drag it onto a cycle group.");
+			this.FitOpenWindowsHintHeight();
 		}
 
 		private void InitOtherProgramsToolTips()
