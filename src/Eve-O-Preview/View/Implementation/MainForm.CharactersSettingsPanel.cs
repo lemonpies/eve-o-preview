@@ -8,7 +8,7 @@ namespace EveOPreview.View
 {
 	// The "Characters" page, the third column: the settings of one subject, and it says which. A character, picked in the middle column's
 	// grid: its label, the tick boxes that were the row's (MainForm.CharacterPanelTicks.cs), and under them the rest of its settings as
-	// drawn (MainForm.CharacterPanel*.cs). A cycle group, whose settings the first column's gear opened: its name, its two cycle keys and
+	// drawn (EnsureCharacterPanelPart). A cycle group, whose settings the first column's gear opened: its name, its two cycle keys and
 	// whether it resumes where it left off, the work the Cycle groups window does; that window stays (the search, the reset menu and "Add
 	// from launcher…" open it), and this column is a second way. Every edit goes to the presenter by the path the grid or the window uses,
 	// and the presenter's pushes fill the column again
@@ -385,7 +385,7 @@ namespace EveOPreview.View
 						this._characterLabelBox.Modified = false;
 					}
 
-					// Its tick boxes under its label (MainForm.CharacterPanelTicks.cs), and the rest of its settings under them (MainForm.CharacterPanel*.cs)
+					// Its tick boxes under its label (MainForm.CharacterPanelTicks.cs), and the rest of its settings under them (FillCharacterPanel)
 					this.FillCharacterPanelTicks(character);
 					this.FillCharacterPanel(character);
 				}

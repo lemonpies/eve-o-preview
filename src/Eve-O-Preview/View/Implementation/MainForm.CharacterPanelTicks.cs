@@ -7,7 +7,7 @@ namespace EveOPreview.View
 	// The "Characters" page, the third column's daily tick boxes: Show name, Hide preview and Never minimize, which were columns of the grid's
 	// rows, and the Login mark, which was the grid's read-only dot. They stand under the custom label, each with its name, and their text wraps
 	// in the column, so a longer name in another language has its room where a column header had a word. They are made with the page, not with
-	// the rest of the character's part (MainForm.CharacterPanel.cs), so the settings registry, the search and the tooltips find them by name
+	// the rest of the character's part (EnsureCharacterPanelPart), so the settings registry, the search and the tooltips find them by name
 	// before a character is picked. Every tick goes to the presenter by the path the grid's cell used, and the presenter's push of the rows
 	// fills them again
 	public partial class MainForm
