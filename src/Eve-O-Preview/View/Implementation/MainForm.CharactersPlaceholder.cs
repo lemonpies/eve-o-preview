@@ -77,7 +77,7 @@ namespace EveOPreview.View
 		private void RefreshCharactersPlaceholderTexts()
 		{
 			this._charactersPlaceholderRowLabel.Text = this.CharactersText("PlaceholderRow",
-				"EVE - Example Pilot      Show name: yes      Label: Main      Hotkey: F5      Cycle group 1: #1");
+				"EVE - Example Pilot      Custom label: Main      Hotkey: F5");
 			this._charactersPlaceholderHintLabel.Text = this.CharactersText("PlaceholderHint",
 				"No characters yet. A character gets a row here when its client opens, or when you add or import one with the buttons above.");
 		}
