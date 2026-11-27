@@ -134,8 +134,8 @@ namespace EveOPreview.View
 			// Only the page in front sizes the window: a Characters page built and left behind another page gets its rows and its texts
 			// on a profile switch too, and a window widened then jumps to General (OnResize counts as the window's showing, which shows
 			// the start page once). The page widens the window when it is shown next (ActivatePage lays it out, the grid's Resize runs
-			// the fit)
-			if (this.CurrentPage != this._charactersPage)
+			// the fit). Lent to the wizard, it sizes nothing here: the window is behind the wizard
+			if (!this.CharactersPageSizesWindow)
 			{
 				return;
 			}
@@ -214,7 +214,8 @@ namespace EveOPreview.View
 				available = grid.ClientSize.Width - SystemInformation.VerticalScrollBarWidth - 4;
 				deficit = fixedWidth + natural.Sum() - available;
 			}
-			else if (groupCountChanged && (groupCount < this._lastFittedGroupCount) && !this._userResizedWindow && this._charactersFitWidened && (this.WindowState == FormWindowState.Normal))
+			else if (groupCountChanged && (groupCount < this._lastFittedGroupCount) && !this._userResizedWindow && this._charactersFitWidened && (this.WindowState == FormWindowState.Normal)
+				&& this.CharactersPageSizesWindow)
 			{
 				int compactWidth = this.LogicalToDeviceUnits(Ui.CompactWindowWidth) + this.NavPinExtra;
 				if ((this.ClientSize.Width > compactWidth) && (deficit < 0))
@@ -242,7 +243,7 @@ namespace EveOPreview.View
 
 			// The group count is kept only while the page is in front: a fit run behind another page widens nothing (EnsureCharactersGridFit), so
 			// the first fit with the page shown must still see the change
-			if (this.CurrentPage == this._charactersPage)
+			if (this.CharactersPageSizesWindow)
 			{
 				this._lastFittedGroupCount = groupCount;
 			}

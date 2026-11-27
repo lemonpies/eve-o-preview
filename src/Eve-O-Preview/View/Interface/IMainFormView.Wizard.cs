@@ -111,9 +111,6 @@ namespace EveOPreview.View
 		public bool DisableGameLogFeatures { get; set; }
 		// Minimize to tray (a profile setting, off by default): the Done screen adds that closing the window ends EVE-O only while it is off
 		public bool MinimizeToTray { get; set; }
-		// The keys the Cycle keys screen shows for the first cycle group: its first keys (None: an empty box)
-		public Keys ForwardKey { get; set; }
-		public Keys BackwardKey { get; set; }
 		public bool HideActiveClientPreview { get; set; }
 		// The Switching screen's "Hotkeys should be disabled while I'm using other applications ..." (ContextualDisable, off by default)
 		public bool OutsideCheck { get; set; }
@@ -179,11 +176,9 @@ namespace EveOPreview.View
 		// Screen 3: how inactive clients are handled, and the previews' place
 		Action<WizardSwitchingChoice> WizardSwitchingChosen { get; set; }
 		Action<bool> WizardPreviewsOnTopChosen { get; set; }
-		// (row, isForward, key): a key typed into one of a Cycle keys row's boxes (the row is the group's place in the profile's groups); the
-		// presenter refuses a key something else holds
-		Action<int, bool, Keys> WizardCycleKeyChosen { get; set; }
-		// Next on the Cycle keys screen: for each group the wizard made, with both boxes empty, it gets the default keys
-		Action WizardCycleKeysNext { get; set; }
+		// Next on the Cycle groups screen: each group the wizard made that still has no key gets the default keys (the keys are set in the
+		// Characters page's settings column, so the Cycle keys screen that asked is gone)
+		Action WizardGroupsNext { get; set; }
 		// The Done screen's note on the keys the groups the wizard made got by themselves (null: none were given)
 		Func<string> WizardCycleKeysNoticeRequested { get; set; }
 		// Screen 4: the size editor's size and lock
@@ -208,8 +203,8 @@ namespace EveOPreview.View
 		// message-loop turn, so this returns before it has opened: closed is called once, when the wizard has closed (or was
 		// never shown), however it ended
 		void ShowSetupWizard(WizardState state, Action closed);
-		// After the import panel's Bring in: the titles of the characters it brought in, in the import's order (the Cycle groups screen puts
-		// them in a group). Does nothing while the wizard is not open
+		// After the import panel's Bring in: the titles of the characters it brought in, in the import's order (the Cycle groups screen is
+		// in the steps while there is one). Does nothing while the wizard is not open
 		void SetWizardImported(IReadOnlyList<string> titles);
 		// Selects the Characters page (the standalone Bring characters in screen lands there; the wizard goes through ShowPage)
 		void ShowCharactersPage();

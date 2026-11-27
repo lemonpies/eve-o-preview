@@ -140,12 +140,12 @@ namespace EveOPreview.View
 			this._openWindowsList.ItemDrag += this.OpenWindowsList_ItemDrag;
 			this._openWindowsList.Resize += (sender, e) => this.FitOpenWindowsColumns();
 
-			// The tab asks for a read only while it is in front, the page is the one shown and the window is up: a tick with nothing to
-			// read does no work (the presenter reads off the UI thread, and not twice at once)
+			// The tab asks for a read only while it is in front, the page is the one shown (here, or on the wizard's screen it is lent to) and
+			// the window is up: a tick with nothing to read does no work (the presenter reads off the UI thread, and not twice at once)
 			this._openWindowsTimer = new System.Windows.Forms.Timer { Interval = MainForm.OpenWindowsRefreshMilliseconds };
 			this._openWindowsTimer.Tick += (sender, e) =>
 			{
-				if (this._otherProgramsTabShown && this.Visible && (this._charactersPage != null) && (this.CurrentPage == this._charactersPage))
+				if (this._otherProgramsTabShown && this.Visible && this.CharactersPageInFront)
 				{
 					this.OpenWindowsRefreshRequested?.Invoke();
 				}

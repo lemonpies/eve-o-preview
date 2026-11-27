@@ -313,8 +313,13 @@ namespace EveOPreview.View
 			this._cycleGroupNames = cycleGroupNames ?? Array.Empty<string>();
 			this.ShowRowsInCharacterOther();
 			this._charactersDirty = true;
+			// The wizard's Cycle groups screen shows the page: its ticks follow the groups
+			if (this._charactersLentTo != null)
+			{
+				this._charactersLentTo.ShowFoundGroups();
+			}
 
-			if ((this._charactersPage != null) && (this.CurrentPage == this._charactersPage) && (this._charactersGridEventDepth == 0))
+			if (this.CharactersPageInFront && (this._charactersGridEventDepth == 0))
 			{
 				// While a cell is being edited the rows wait: changing them would end the edit, and a presenter's push
 				// drops what the edit then reports (UserEdit does nothing during a push), so a typed label would be lost.

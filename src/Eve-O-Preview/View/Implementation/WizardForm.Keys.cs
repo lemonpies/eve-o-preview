@@ -76,18 +76,49 @@ namespace EveOPreview.View
 			}
 		}
 
+		// The control of the lent Characters page that has the focus (WizardForm.CycleGroups.cs), when it is one that takes Enter and Esc
+		// itself in the settings window: a text box (the label and name boxes, the grid's cell being typed in) and a key box take both, the
+		// grid takes Enter. Without this, Enter there would be Next and Esc the question to leave the wizard
+		private bool LentPageTakesKey(Keys keyData)
+		{
+			Keys keyCode = keyData & Keys.KeyCode;
+			if (((keyCode != Keys.Enter) && (keyCode != Keys.Escape)) || (this.CurrentScreen != WizardScreenId.CycleGroups))
+			{
+				return false;
+			}
+
+			Control focused = this.ActiveControl;
+			while ((focused is ContainerControl container) && (container.ActiveControl != null))
+			{
+				focused = container.ActiveControl;
+			}
+
+			if ((focused == null) || !this.GroupsPageHost.Contains(focused))
+			{
+				return false;
+			}
+
+			return (focused is TextBoxBase) || (focused is HotkeyInputControl) || ((keyCode == Keys.Enter) && (focused is DataGridView));
+		}
+
+		// Enter and Esc in a box of the lent page go to the box, as they do in the settings window (LentPageTakesKey): not to Next or Skip
+		protected override bool ProcessDialogKey(Keys keyData)
+		{
+			return !this.LentPageTakesKey(keyData) && base.ProcessDialogKey(keyData);
+		}
+
 		protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
 		{
+			if (this.LentPageTakesKey(keyData))
+			{
+				return base.ProcessCmdKey(ref msg, keyData);
+			}
+
 			Keys keyCode = keyData & Keys.KeyCode;
 			if (keyCode == Keys.Enter)
 			{
 				// A number typed in a box is parsed only when the box validates or its Value is read; this runs before the control sees the key
 				this.CommitActiveNumericUpDown();
-
-				if (this.IsKeyBoxFocused())
-				{
-					return true;
-				}
 
 				// With the name box empty Enter is not swallowed: it falls through to the accept button (Next, or Finish in standalone mode)
 				if ((this.CurrentScreen == WizardScreenId.SetupByHand) && (this.ManualNameTextBox != null)
@@ -95,17 +126,6 @@ namespace EveOPreview.View
 					&&!string.IsNullOrWhiteSpace(this.ManualNameTextBox.Text))
 				{
 					this.AddManualName();
-					return true;
-				}
-
-				// Enter in the group name box renames the group, as the manual name box adds its name
-				if ((this.CurrentScreen == WizardScreenId.CycleGroups) && this.GroupNameBox.Focused)
-				{
-					if (this.GroupRenameButton.Enabled)
-					{
-						this.GroupRenameButton.PerformClick();
-					}
-
 					return true;
 				}
 

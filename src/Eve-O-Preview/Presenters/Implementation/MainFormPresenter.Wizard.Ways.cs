@@ -14,33 +14,20 @@ namespace EveOPreview.Presenters
 	// it closes. Every write goes through what the pages write through
 	public partial class MainFormPresenter
 	{
-		// The keys the first cycle group had in a profile made earlier (F14 and Control+F14 forward, F13 and Control+F13 back, the legacy
-		// CycleGroup1 defaults). A key pressed on the Cycle keys screen is the one key of its direction, so the second of these, which the
-		// screen never shows, goes with it, as it does when the box is emptied (WizardChooseCycleKey)
-		private static readonly Lazy<(List<string> Forward, List<string> Backward)> ShippedCycleKeys = new Lazy<(List<string>, List<string>)>(() =>
-		{
-			ThumbnailConfiguration shipped = new ThumbnailConfiguration();
-			return (shipped.CycleGroup1ForwardHotkeys, shipped.CycleGroup1BackwardHotkeys);
-		});
-
-		private static List<string> ShippedCycleList(bool isForward)
-		{
-			return isForward ? MainFormPresenter.ShippedCycleKeys.Value.Forward : MainFormPresenter.ShippedCycleKeys.Value.Backward;
-		}
-
-		// Next on the Cycle keys screen with both boxes of a group empty is Skip for that group. Each group the wizard made in this run gets
-		// the lowest free default pair (GiveDefaultCycleKeys: F13 and Ctrl+F13 on a new profile), saved and registered, and the Done screen
-		// says so (WizardCycleKeysNotice). A group that was there before the wizard keeps what it has, and no group is made here
-		private async void WizardCycleKeysNext()
+		// a group the wizard made (a found group ticked on the Cycle groups screen) that still has no key either way when the player presses
+		// Next there is Skip for that group: it gets the lowest free default pair (GiveDefaultCycleKeys: F13 and Ctrl+F13 on a new profile),
+		// saved and registered, and the Done screen says so (WizardCycleKeysNotice). its keys are set in the Characters page's settings
+		// column, so Next on the Cycle groups screen is that answer now, the Cycle keys screen having gone. A group that was there before the
+		// wizard keeps what it has, and no group is made here
+		private async void WizardGroupsNext()
 		{
 			if (this.GiveWizardGroupsDefaultKeys().Count == 0)
 			{
 				return;
 			}
 
-			this.PushWizardCycleKeys();
 			await this.RefreshAllHotkeys();
-			this.PushSelectedCycleGroupDetail();
+			this.PushCycleGroupsToView();
 		}
 
 		// The wizard closed (Skip setup, Esc or the close box) while a group it made in this run still has no key: leaving without an answer
@@ -108,7 +95,7 @@ namespace EveOPreview.Presenters
 			return string.Join("\n", kept.Select(entry => this.DefaultCycleKeysNotice(entry.Group.Name, (entry.Forward, entry.Backward))));
 		}
 
-		// The wizard closed before its Done screen said it (Skip setup, Esc or the close box after the Cycle keys screen): a message says it
+		// The wizard closed before its Done screen said it (Skip setup, Esc or the close box after the Cycle groups screen): a message says it
 		private void TellWizardDefaultKeysOnClose()
 		{
 			List<(CycleGroupConfiguration Group, Keys Forward, Keys Backward)> kept = this.WizardGroupsWithDefaultKeys();
