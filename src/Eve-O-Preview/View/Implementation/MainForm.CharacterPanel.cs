@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.Drawing;
 using System.Windows.Forms;
 using EveOPreview.Configuration.Implementation;
@@ -7,10 +6,11 @@ using EveOPreview.View.Controls;
 
 namespace EveOPreview.View
 {
-	// The "Characters" page, the third column's character part (the drawing of 2026-11-24,
-	// docs/owner/characters-page-third-column-2026-11-24.png): under the custom label (MainForm.CharactersSettingsPanel.cs), top to bottom,
-	// the client state, the preview mode with what a plain preview shows, the own value overrides, the core mask, what the character does
-	// not show, its login screen opt out and its saved places. Nothing here is per group. The long sections fold (the overrides, the core
+	// The "Characters" page, the third column's character part (the drawing of 2026-11-24, docs/owner/characters-page-third-column-2026-11-24.png):
+	// under the custom label and the row's tick boxes (MainForm.CharactersSettingsPanel.cs, MainForm.CharacterPanelTicks.cs), top to bottom, the
+	// client state, the preview mode with what a plain preview shows, the own value overrides, the core mask, what the character does not show, its
+	// login screen opt out and its saved places. Nothing here is per group. The long sections fold (the preview mode by design, the overrides, the
+	// core
 		// mask, the not-shown list, the saved places), closed at first, so that the panel fits the page at its default size with no scroll bar (the
 		// design rule of 2026-11-20; MainForm.CharacterPanelFolds.cs). The part is made the first time a character is
 	// picked (plan 9.2 rule 1: a page that is visited with nobody picked pays nothing for it); this file builds it, the sections that hold
@@ -23,7 +23,7 @@ namespace EveOPreview.View
 
 		private FlowLayoutPanel _characterPanelPart;
 		private Label _characterStateLabel;
-		private Label _characterModeLabel;
+		private Button _characterModeButton;
 		private FlowLayoutPanel _characterModeRow;
 		private SegmentedButton _characterGlobalRadio;
 		private SegmentedButton _characterPlainRadio;
@@ -58,6 +58,7 @@ namespace EveOPreview.View
 
 		internal FlowLayoutPanel CharacterPanelPart => this._characterPanelPart;
 		internal Label CharacterStateLabel => this._characterStateLabel;
+		internal Button CharacterModeButton => this._characterModeButton;
 		internal SegmentedButton CharacterGlobalRadio => this._characterGlobalRadio;
 		internal SegmentedButton CharacterPlainRadio => this._characterPlainRadio;
 		internal SegmentedButton CharacterLiveRadio => this._characterLiveRadio;
@@ -138,12 +139,6 @@ namespace EveOPreview.View
 					this.ApplyLightFallbackTheme(this._characterPanelPart);
 				}
 			}
-
-			// The section headers keep the bold of the column's subject, which the label style leaves alone
-			foreach (Label header in this.CharacterPanelHeaders())
-			{
-				header.Font = MainForm.BodyBoldFont;
-			}
 		}
 
 		private Label NewCharacterPanelLabel(string name, bool header)
@@ -200,10 +195,10 @@ namespace EveOPreview.View
 			};
 		}
 
-		// --- Preview mode: Global, Plain preview or Live, and under it what a plain preview shows: a colour or an image ---
+		// --- Preview mode, a section that folds: Global, Plain preview or Live, and under it what a plain preview shows: a colour or an image.
+		// It folds by design put the row's tick boxes above it, which left the column no room for it open; its header names the mode ---
 		private void BuildCharacterPanelMode()
 		{
-			this._characterModeLabel = this.NewCharacterPanelLabel("CharacterPanelModeLabel", true);
 			this._characterGlobalRadio = this.NewCharacterPanelModeRadio("CharacterPanelGlobalRadio", CharacterPreviewMode.Global, SegmentPosition.First);
 			this._characterPlainRadio = this.NewCharacterPanelModeRadio("CharacterPanelPlainRadio", CharacterPreviewMode.PlainColor, SegmentPosition.Middle);
 			this._characterLiveRadio = this.NewCharacterPanelModeRadio("CharacterPanelLiveRadio", CharacterPreviewMode.Live, SegmentPosition.Last);
@@ -268,7 +263,16 @@ namespace EveOPreview.View
 			};
 			this._characterPlainBlock.Controls.AddRange(new Control[] { this._characterPlainShowsLabel, showsRow, this._characterPlainColorCheckBox, colorRow, this._characterImageRow });
 
-			this._characterPanelPart.Controls.AddRange(new Control[] { this._characterModeLabel, this._characterModeRow, this._characterPlainBlock });
+			FlowLayoutPanel body = this.NewCharacterPanelSection("CharacterPanelModeBody");
+			body.Controls.AddRange(new Control[] { this._characterModeRow, this._characterPlainBlock });
+			this._characterModeButton = this.NewCharacterPanelFold("CharacterPanelModeButton", "CharacterPreviewModePanel", "Preview mode", body, this.CharacterPanelModeText);
+			this._characterPanelPart.Controls.AddRange(new Control[] { this._characterModeButton, body });
+		}
+
+		// The mode picked, which the folded section's header names
+		private string CharacterPanelModeText()
+		{
+			return this._characterPlainRadio.Checked ? this._characterPlainRadio.Text : this._characterLiveRadio.Checked ? this._characterLiveRadio.Text : this._characterGlobalRadio.Text;
 		}
 
 		private SegmentedButton NewCharacterPanelModeRadio(string name, CharacterPreviewMode mode, SegmentPosition position)
@@ -284,6 +288,7 @@ namespace EveOPreview.View
 						this.CharacterPreviewModeChanged?.Invoke(row.Title, mode);
 					});
 					this.ShowCharacterPlainBlock(mode);
+					this.RefreshCharacterFoldTexts();
 				}
 			};
 			return radio;
@@ -356,12 +361,6 @@ namespace EveOPreview.View
 				Width = this.LogicalToDeviceUnits(64),
 				Margin = new Padding(0, 0, this.LogicalToDeviceUnits(4), 0)
 			};
-		}
-
-		// The headers of the part's sections, in the bold of the column's subject
-		private IEnumerable<Label> CharacterPanelHeaders()
-		{
-			return new[] { this._characterModeLabel };
 		}
 	}
 }

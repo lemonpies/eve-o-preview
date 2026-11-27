@@ -218,6 +218,12 @@ namespace EveOPreview.View
 				return;
 			}
 
+			if ((setting.PageName == "CharactersTabPage") && this.FocusCharacterPanelControl(setting.ControlName))
+			{
+				// One character's setting in the Settings column: the column shows a character, and the control is focused there
+				return;
+			}
+
 			UserControl page = this._pages[pageIndex];
 			Control[] found = page.Controls.Find(setting.ControlName, true);
 			if (found.Length > 0)
@@ -231,6 +237,8 @@ namespace EveOPreview.View
 			}
 		}
 
+		// The settings the grid still shows in columns: the hotkey and the cycle groups (the row's tick boxes and its label are edited in the
+		// Settings column by design: FocusCharacterPanelControl)
 		private bool FocusCharactersColumn(string controlName)
 		{
 			if (this._charactersGrid == null)

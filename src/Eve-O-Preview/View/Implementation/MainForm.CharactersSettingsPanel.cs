@@ -7,10 +7,11 @@ using EveOPreview.Configuration.Implementation;
 namespace EveOPreview.View
 {
 	// The "Characters" page, the third column: the settings of one subject, and it says which. A character, picked in the middle column's
-	// grid: its label, and under it the rest of its settings as drawn (MainForm.CharacterPanel*.cs; the row's tick boxes join them). A cycle
-	// group, whose settings the first column's gear opened: its name, its two cycle keys and whether it resumes where it left off, the work
-	// the Cycle groups window does; that window stays (the search, the reset menu and "Add from launcher…" open it), and this column is a
-	// second way. Every edit goes to the presenter by the path the grid or the window uses, and the presenter's pushes fill the column again
+	// grid: its label, the tick boxes that were the row's (MainForm.CharacterPanelTicks.cs), and under them the rest of its settings as
+	// drawn (MainForm.CharacterPanel*.cs). A cycle group, whose settings the first column's gear opened: its name, its two cycle keys and
+	// whether it resumes where it left off, the work the Cycle groups window does; that window stays (the search, the reset menu and "Add
+	// from launcher…" open it), and this column is a second way. Every edit goes to the presenter by the path the grid or the window uses,
+	// and the presenter's pushes fill the column again
 	public partial class MainForm
 	{
 		private const int SettingsPanelKeyBoxWidth = 120;
@@ -132,6 +133,7 @@ namespace EveOPreview.View
 			this._characterLabelBox.KeyDown += (sender, e) => MainForm.SettingsPanelBoxKey(e, this.CommitCharacterLabel, this.RefreshCharactersSettingsPanel);
 			this._characterSettingsPanel.Controls.Add(this._characterLabelLabel);
 			this._characterSettingsPanel.Controls.Add(this._characterLabelBox);
+			this.BuildCharacterPanelTicks();
 
 			this._groupSettingsPanel = MainForm.NewSettingsPanelPart("GroupSettingsPanel");
 			this._groupNameLabel = MainForm.NewSettingsPanelLabel("GroupNameLabel", "Name:");
@@ -291,6 +293,7 @@ namespace EveOPreview.View
 
 			int inner = Math.Max(this.LogicalToDeviceUnits(60), this._settingsPanelFlow.Width - SystemInformation.VerticalScrollBarWidth - this.LogicalToDeviceUnits(2));
 			this.FitCharacterPanelWidths(inner);
+			this.FitCharacterPanelTicks(inner);
 			this._settingsSubjectLabel.MaximumSize = new Size(inner, 0);
 			this._characterLabelBox.Width = inner;
 			this._groupNameBox.Width = inner;
@@ -382,7 +385,8 @@ namespace EveOPreview.View
 						this._characterLabelBox.Modified = false;
 					}
 
-					// The rest of the character's settings, under its label (MainForm.CharacterPanel*.cs)
+					// Its tick boxes under its label (MainForm.CharacterPanelTicks.cs), and the rest of its settings under them (MainForm.CharacterPanel*.cs)
+					this.FillCharacterPanelTicks(character);
 					this.FillCharacterPanel(character);
 				}
 				else if (this._settingsPanelGroupIndex >= 0)
@@ -414,7 +418,7 @@ namespace EveOPreview.View
 			}
 		}
 
-		// The label box: the same request as the grid's Label column, and the row shows it at once
+		// The label box: the request the grid's Label column made while it was edited there, and the row shows it at once
 		private void CommitCharacterLabel()
 		{
 			CharacterRow row = (this._settingsPanelCharacterTitle == null) ? null : this._characterRows.FirstOrDefault(r => r.Title == this._settingsPanelCharacterTitle);
@@ -473,6 +477,7 @@ namespace EveOPreview.View
 			this._groupKeepPlaceCheckBox.Text = this.TabText("CharactersTabPage", "CycleGroupKeepPlaceCheckBox", "Resume where this group left off");
 			this._groupForwardKeyBox.FitToEmptyText(this.LogicalToDeviceUnits(MainForm.SettingsPanelKeyBoxWidth));
 			this._groupBackKeyBox.FitToEmptyText(this.LogicalToDeviceUnits(MainForm.SettingsPanelKeyBoxWidth));
+			this.RefreshCharacterPanelTickTexts();
 			this.RefreshCharacterPanelTexts();
 			this.FitSettingsPanelWidths();
 			this.RefreshCharactersSettingsPanel();
@@ -482,6 +487,7 @@ namespace EveOPreview.View
 		{
 			this._charactersToolTip.SetToolTip(this._characterLabelBox, this.CharactersText(MainForm.CharacterLabelColumn + ".ToolTip",
 				"A role or any text for this character (\"Scout\", \"Hauler\"), drawn on its preview at the Label position of the Overlay page whenever it is set. Default: none"));
+			this.InitCharacterPanelTickToolTips();
 			this._charactersToolTip.SetToolTip(this._groupNameBox, this.CharactersText("GroupNameBox.ToolTip",
 				"Renames the cycle group: type the new name and press Enter, or leave the box. Default: the name it was made with"));
 			this._charactersToolTip.SetToolTip(this._groupKeepPlaceCheckBox, this.TabText("CharactersTabPage", "CycleGroupKeepPlaceCheckBox.ToolTip", MainForm.CycleKeepPlaceToolTipText));
