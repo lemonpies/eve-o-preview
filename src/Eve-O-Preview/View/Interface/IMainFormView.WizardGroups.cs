@@ -14,10 +14,9 @@ namespace EveOPreview.View
 		FirstGroup
 	}
 
-	// A group offered as a cycle group: a launch group of the EVE launcher, or a cycle group of a profile brought. Its name, the characters a
-	// cycle group of it gets (those with a known name, as their window titles, in cycle order), every character seen in it as the player
-	// reads it (its name, or its id when no name is known), where it was found, and whether the wizard's tick for it is set (it is a cycle
-	// group of the profile now)
+	// A group offered as a cycle group: a launch group of the EVE launcher, or a cycle group of a profile brought in, or the wizard's first group (`LaunchGroupSource.FirstGroup`, a tick makes it from the characters brought in, typed or open). Its name, the
+	// characters a cycle group of it gets (those with a known name, as their window titles, in cycle order), every character seen in it as the player reads it (its name, or its id when no name is known), where it was found, and whether the wizard's tick for it is
+	// set (it is a cycle group of the profile now)
 	public sealed class LaunchGroupOffer
 	{
 		public LaunchGroupOffer(string name, IReadOnlyList<string> titles, IReadOnlyList<string> labels, LaunchGroupSource source = LaunchGroupSource.Launcher, bool ticked = false)
