@@ -340,7 +340,6 @@ namespace EveOPreview.View
 			lists.Padding = new Padding(2, this.LogicalToDeviceUnits(6), 2, 0);
 
 			this.StatusEventsList = this.NewGrid("StatusEventsList", 1);
-			this.StatusEventsList.Margin = new Padding(0, 0, this.LogicalToDeviceUnits(24), 0);
 			this.StatusEventsTitleLabel = this.NewTitle("StatusEventsTitleLabel", "Status events (symbols)");
 			MainForm.AddGridRow(this.StatusEventsList, this.StatusEventsTitleLabel);
 			MainForm.AddGridRow(this.StatusEventsList, this.NewHeader("StatusEventsEventHeaderLabel", "Event"));
@@ -371,20 +370,18 @@ namespace EveOPreview.View
 				MainForm.AddGridRow(this.StatusEffectsList, this.BuildGameLogBox(row), bleed.Reach, bleed.Strength, bleed.Colour);
 			}
 
-			// The effects stand in a column of their own beside the events: their rows are not the events' rows, so their boxes start at
-			// the column's edge, not at the page's (the alignment rule's right column, MainForm.Alignment.cs)
-			FlowLayoutPanel effectsColumn = new FlowLayoutPanel
+			// The gap between the two lists is the left margin of the effects' first column: their rows are not the events' rows, so their
+			// boxes are placed on purpose further in than the page's edge (the alignment rule, MainForm.Alignment.cs)
+			int listsGap = this.LogicalToDeviceUnits(24);
+			foreach (Control cell in this.StatusEffectsList.Controls)
 			{
-				Name = "StatusEffectsColumn",
-				FlowDirection = FlowDirection.TopDown,
-				WrapContents = false,
-				AutoSize = true,
-				AutoSizeMode = AutoSizeMode.GrowAndShrink,
-				Padding = Padding.Empty,
-				Margin = Padding.Empty
-			};
-			effectsColumn.Controls.Add(this.StatusEffectsList);
-			MainForm.AddGridRow(lists, this.StatusEventsList, effectsColumn);
+				if (this.StatusEffectsList.GetColumn(cell) == 0)
+				{
+					cell.Margin = new Padding(cell.Margin.Left + listsGap, cell.Margin.Top, cell.Margin.Right, cell.Margin.Bottom);
+				}
+			}
+
+			MainForm.AddGridRow(lists, this.StatusEventsList, this.StatusEffectsList);
 			MainForm.TabByCells(this.StatusEventsList);
 			MainForm.TabByCells(this.StatusEffectsList);
 			MainForm.TabByCells(lists);
