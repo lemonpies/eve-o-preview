@@ -48,6 +48,7 @@ namespace EveOPreview.View
 		private Label _characterNotShownHintLabel;
 		private Button _characterNotShownButton;
 		private FlowLayoutPanel _characterNotShownList;
+		private bool _characterNotShownListOpen;
 		private Label _characterEventsLabel;
 		private Label _characterEffectsLabel;
 		private readonly Dictionary<GameLogFeature, CheckBox> _characterMarkerBoxes = new Dictionary<GameLogFeature, CheckBox>();
@@ -204,10 +205,12 @@ namespace EveOPreview.View
 			}
 		}
 
-		// The list folds: it is long (fifteen markers and the system name), and a character that shows what the profile shows needs none of it
+		// The list folds: it is long (fifteen markers and the system name), and a character that shows what the profile shows needs none of it.
+		// Whether it is open is kept here: Visible answers false for every control of a window not shown yet
 		private void ToggleCharacterNotShownList()
 		{
-			this._characterNotShownList.Visible = !this._characterNotShownList.Visible;
+			this._characterNotShownListOpen = !this._characterNotShownListOpen;
+			this._characterNotShownList.Visible = this._characterNotShownListOpen;
 			this.RefreshCharacterNotShownButtonText();
 			this.FitSettingsPanelWidths();
 		}

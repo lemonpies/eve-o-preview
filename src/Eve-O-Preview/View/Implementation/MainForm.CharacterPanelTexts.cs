@@ -71,7 +71,7 @@ namespace EveOPreview.View
 
 		private void RefreshCharacterNotShownButtonText()
 		{
-			this._characterNotShownButton.Text = this._characterNotShownList.Visible
+			this._characterNotShownButton.Text = this._characterNotShownListOpen
 				? this.CharactersText("NotShownHideButton", "Hide the list")
 				: this.CharactersText("NotShownShowButton", "Show the list");
 		}
