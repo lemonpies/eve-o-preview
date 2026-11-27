@@ -216,8 +216,8 @@ namespace EveOPreview.View
 		// CharacterCycleGroupPositionChanged
 		void SetCharacters(IReadOnlyList<CharacterRow> rows, IReadOnlyList<string> cycleGroupNames);
 
-		// Ends an edit that is open in the grid without reporting its text: called before the rows of another profile
-		// are pushed
+		// Ends an edit that is open in the grid, and the settings panel's label box, without reporting its text: called before
+		// the rows of another profile are pushed
 		void CancelCharactersEdit();
 
 		// The Characters page is on screen again (shown, or the window was activated while it is shown): the rows are those of

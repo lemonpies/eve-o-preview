@@ -120,8 +120,10 @@ namespace EveOPreview.View
 			// Rows the presenter pushed while a cell was being edited wait for the edit to end (SetCharacters)
 			this._charactersGrid.CellEndEdit += (sender, e) => this.ShowCharactersPushedDuringEdit();
 			this._charactersGrid.KeyDown += this.CharactersGrid_KeyDown;
-			// The grid raises DataError for a value a cell can't take (a push of a null into a check box cell); it is shown
-			// as the cell's default, not as a dialog, as the Other programs grid does
+			// The grid raises DataError for a value a cell can't take. Nothing in this grid is known to raise it: its columns are text
+			// box columns and button columns (CreateCharacterTextColumn, BuildCharacterRemoveColumn), a text cell takes any string, and
+			// a non-text push into the Place column reads as an empty text (ApplyCycleGroupPositionEdit, `as string`). The handler stays
+			// so that such a value is shown as the cell's default, not as a dialog, as the Other programs grid does
 			this._charactersGrid.DataError += (sender, e) => e.ThrowException = false;
 			// The hotkey box sits over its cell: it follows the cell, and goes when the cell scrolls out of sight
 			this._charactersGrid.Scroll += (sender, e) => _ = this.PlaceCharacterHotkeyEditor();

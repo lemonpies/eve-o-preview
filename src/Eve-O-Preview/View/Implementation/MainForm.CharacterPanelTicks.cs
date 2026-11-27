@@ -140,8 +140,9 @@ namespace EveOPreview.View
 				"Listed as a login-screen character (set in the Login screens… window on the General page)."));
 		}
 
-		// The profile changes under a label being typed (CancelCharactersEdit, before the other profile's rows are pushed): the typed text goes,
-		// so leaving the box writes nothing into the other profile, as the grid's Label cell ended its edit while the label was typed there
+		// The label being typed is reverted (the typed text goes) when the profile changes (CancelCharactersEdit, before the other profile's rows
+		// are pushed) and on Esc in the label box (SettingsPanelBoxKey): either way leaving the box writes nothing into the other profile, as the
+		// grid's Label cell ended its edit while the label was typed there. It does not depend on which control has the focus
 		private void CancelCharacterLabelEdit()
 		{
 			if ((this._characterLabelBox == null) || !this._characterLabelBox.Modified)

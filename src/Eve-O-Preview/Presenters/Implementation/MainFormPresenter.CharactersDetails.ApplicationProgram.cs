@@ -160,16 +160,16 @@ namespace EveOPreview.Presenters
 		}
 
 		// "Remove this entry…" of an entry's row, after the page's question: the entry leaves its program; the settings saved under its
-		// name stay in the profile (a row of its own while one does). The window closes. The last entry of a program on "only windows with
-		// an entry" takes the program off the list with it, and its question says so (No is its default): without an entry none of the
-		// program's windows gets a preview, and the program would have no row left whose window shows its settings heldByGroups: the cycle
-		// groups that hold the entry, when the Other programs tab's untick asks: the question then says what they keep
-		// (PromptUntickOpenWindow) in place of the two above
+		// name stay in the profile (a row of its own while one does). The window closes. The last entry of a program on "only windows
+		// with an entry" takes the program off the list with it, and its question says so (No is its default): without an entry none of
+		// the program's windows gets a preview, and the program would have no row left whose window shows its settings
 		private void RemoveApplicationEntry(string title)
 		{
 			this.RemoveApplicationEntry(title, null);
 		}
 
+		// heldByGroups: the cycle groups that hold the entry, when the Other programs tab's untick asks: the question then says what they
+		// keep (PromptUntickOpenWindow) in place of the question above
 		private async void RemoveApplicationEntry(string title, IReadOnlyList<string> heldByGroups)
 		{
 			(string program, OtherProgramEntry entry) = this.ApplicationEntryOf(title);

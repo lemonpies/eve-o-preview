@@ -88,7 +88,7 @@ namespace EveOPreview.View
 
 		private string PreviewsIntroText() => this.TabText(PreviewsPage, "IntroLabel", "Preview size, opacity, grid snapping and zoom on hover.");
 
-		private string ProfilesIntroText() => this.TabText(ProfilesPage, "IntroLabel", "Manage profiles, assign hotkeys and icons, and view configuration files and logs.");
+		private string ProfilesIntroText() => this.TabText(ProfilesPage, "IntroLabel", "Manage profiles and assign profile hotkeys and icons.");
 
 		private string AboutIntroText() => this.TabText(AboutPage, "IntroLabel", "Version, contributors, and documentation for EVE-O Preview.");
 
