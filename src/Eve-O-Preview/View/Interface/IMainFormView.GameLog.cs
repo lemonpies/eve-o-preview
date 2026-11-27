@@ -4,8 +4,8 @@ using EveOPreview.Services;
 
 namespace EveOPreview.View
 {
-	// The game log settings as the settings window holds them (game-log design 4.1): the main switch on the Overlay page's card, and
-	// the tick boxes, the icon row and the folder in the "Which events…" window. Features says which tick box is which
+	// The game log settings as the settings window holds them (game-log design 4.1), all on the Overlay page: the main switch in the
+	// Status events row, the tick boxes of the two lists, the icon row and the folder. Features says which tick box is which
 	public sealed class GameLogChoices
 	{
 		public bool Enabled { get; set; }
@@ -46,7 +46,7 @@ namespace EveOPreview.View
 		GameLogChoices GameLogChoices { get; set; }
 		// One of them was edited: the whole set, as it is now
 		Action<GameLogChoices> GameLogChoicesChanged { get; set; }
-		// The status line of the card and the counts of the "Which events…" window
+		// The status line under the logs location on the Overlay page: whether the log folder was found and how many clients are bound
 		void ShowGameLogReport(GameLogReport report);
 		// (title, opted out): the "Other…" window's opt out of a character
 		Action<string, bool> CharacterGameLogOptOutChanged { get; set; }

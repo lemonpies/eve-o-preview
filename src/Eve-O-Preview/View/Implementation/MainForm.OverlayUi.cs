@@ -25,9 +25,14 @@ namespace EveOPreview.View
 		internal const int EdgeThicknessColumn = 6;
 		internal const int DummyColumn = 7;
 
-		// The column headings the three text rows share: the registry names them as the label of each row's setting (the search shows
-		// "Character name: Font color"), but a right click on one resets nothing, as it would reset only the first row's
-		internal static readonly string[] SharedOverlayHeaders = { "FontHeaderLabel", "FontColorHeaderLabel", "EdgeColorHeaderLabel", "EdgeThicknessHeaderLabel" };
+		// The column headings the three text rows and the seven status effects share: the registry names them as the label of each row's
+		// setting (the search shows "Character name: Font color", "Warp scrambled: Intensity X"), but a right click on one resets nothing,
+		// as it would reset only the first row's
+		internal static readonly string[] SharedOverlayHeaders =
+		{
+			"FontHeaderLabel", "FontColorHeaderLabel", "EdgeColorHeaderLabel", "EdgeThicknessHeaderLabel",
+			"StatusEffectsIntensityXHeaderLabel", "StatusEffectsIntensityYHeaderLabel", "StatusEffectsColorHeaderLabel"
+		};
 
 		// The smallest and largest point size a component's size slider gives its font
 		internal const int FontSizeMinimum = 6;

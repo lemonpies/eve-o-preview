@@ -49,6 +49,12 @@ namespace EveOPreview.Configuration
 		// settings' pickers had on the pages (null: the control's own)
 		public string TextsKey { get; }
 
+		// The words the tooltip and the Reset menu name the default in, for a setting whose default is that it is unset (DefaultValue null) and
+		// whose control shows what the unset setting draws: a status effect's bleed sliders and colour (null: the default is DefaultValue's text)
+		private readonly Func<string> _defaultText;
+
+		public bool HasDefaultText => this._defaultText != null;
+
 		private const string TextsKeyPrefix = "MainForm.ContentTabControl.";
 
 		public const string CoresWindow = "Cores";
@@ -86,8 +92,10 @@ namespace EveOPreview.Configuration
 			string windowName = null,
 			bool shownInverted = false,
 			string localePageName = null,
-			string textsKey = null)
+			string textsKey = null,
+			Func<string> defaultText = null)
 		{
+			this._defaultText = defaultText;
 			this.TextsKey = textsKey;
 			this.LocalePageName = localePageName;
 			this.PropertyName = propertyName;
@@ -187,6 +195,11 @@ namespace EveOPreview.Configuration
 
 		public string GetDefaultValueDisplayText()
 		{
+			if (this._defaultText != null)
+			{
+				return this._defaultText();
+			}
+
 			if (this.DefaultValue == null)
 			{
 				return NoneDefaultText();
@@ -444,7 +457,7 @@ namespace EveOPreview.Configuration
 		public static IReadOnlyList<SettingControlEntry> PreviewsPageControls =>
 			Entries.Where(e => e.PageName == "ThumbnailTabPage").ToList();
 
-		// The settings on the Overlay page itself: not the ones in the game log's "Which events…" window
+		// The settings on the Overlay page itself: not the ones in its "Where things sit on a preview…" window
 		public static IReadOnlyList<SettingControlEntry> OverlayPageControls =>
 			Entries.Where(e => e.PageName == "OverlayTabPage" && e.WindowName == null).ToList();
 
@@ -777,6 +790,7 @@ namespace EveOPreview.Configuration
 			// Status events' box: the game log's main switch, which the setup wizard's refusal turns off
 			Register("GameLogEnabled", "GameLogEnabledCheckBox", "OverlayTabPage", SettingLevel.Normal, defaults.GameLogEnabled, c => c.GameLogEnabled, (c, v) => c.GameLogEnabled = (bool)v);
 			RegisterGameLogControls(defaults);
+			RegisterBleedControls();
 			RegisterPreviewLayoutWindow(defaults);
 
 			// The Intel page's card "Intel button": its on/off box. Its window's place is JSON-only; the card's button resets it
