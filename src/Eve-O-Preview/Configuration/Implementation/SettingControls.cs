@@ -662,7 +662,7 @@ namespace EveOPreview.Configuration
 			Register("ClientHotkey", "HotkeyColumn", "CharactersTabPage", SettingLevel.Normal, null, c => c.GetClientHotkeys());
 			Register("DisableThumbnail", "HidePreviewCheckBox", "CharactersTabPage", SettingLevel.Normal, null, c => null);
 			Register(new SettingControlEntry("CycleGroups", "PlaceColumn", "CharactersTabPage", SettingLevel.Normal, null, c => c.CycleGroups,
-				contextControlName: "CharactersTabs.CycleGroupsTabPage"));
+				labelControlName: "CharactersTabs.CycleGroupsTabPage"));
 			Register("PriorityClients", "NeverAutoMinimizeCheckBox", "CharactersTabPage", SettingLevel.Normal, null, c => null);
 
 			// The "Other…" window of a character (plan 4.2, rows 7 to 13; made when a row's button is clicked).
