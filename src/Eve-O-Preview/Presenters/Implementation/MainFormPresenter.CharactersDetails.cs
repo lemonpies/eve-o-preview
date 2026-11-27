@@ -44,6 +44,7 @@ namespace EveOPreview.Presenters
 			this.View.ApplicationEntryChanged = this.UserEdit<string, OtherProgramEntry>(this.SaveApplicationEntry);
 			this.View.ApplicationEntryCreateRequested = this.UserEdit<string>(this.CreateApplicationEntry);
 			this.InitApplicationProgram();
+			this.InitCharacterPanel();
 		}
 
 		// The "Other…" window's values of a title, from the profile: the entries, and the global values that apply without one
@@ -56,7 +57,7 @@ namespace EveOPreview.Presenters
 				mode = plain ? CharacterPreviewMode.PlainColor : CharacterPreviewMode.Live;
 			}
 
-			return new CharacterDetails
+			CharacterDetails details = new CharacterDetails
 			{
 				PreviewMode = mode,
 				PlainColor = MainFormPresenter.EntryOf(profile.PerClientPreventPreviewColor, title),
@@ -77,6 +78,9 @@ namespace EveOPreview.Presenters
 				GameLogOptedOut = this._configurationStorage.AppSettings.IsGameLogOptedOut(KnownCharacters.NameOfTitle(title)),
 				Application = this.ApplicationDetailsOf(title)
 			};
+			// What only the settings column shows (MainFormPresenter.CharactersPanel.cs)
+			this.FillCharacterPanelDetails(details, title);
+			return details;
 		}
 
 		// The entry of a title, or null when the setting has none ("no entry" is not "an entry equal to the global value")
