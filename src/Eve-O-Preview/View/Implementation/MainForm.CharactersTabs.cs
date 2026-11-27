@@ -4,21 +4,20 @@ using System.Windows.Forms;
 
 namespace EveOPreview.View
 {
-	// The "Characters" page, the middle column's tabs: "Cycle groups" shows the members of the group the first column has picked,
-	// "Available characters" every character EVE-O knows, once each in the character order (CharacterOrder, which a drag of a row changes,
-	// MainForm.CharactersDrag.cs), with a tick box that leaves out the picked group's members. The two tabs choose which rows the one grid
-	// shows (the Groups layout of MainForm.CharactersGroupView.cs narrowed to one group, or the list), not which columns: the grid under
-	// them is the same, so the tab pages hold nothing and the strip is what the player sees. The tab picked is kept while EVE-O runs, not
-	// saved (took out the app setting the View box before the tabs had). A third tab, Other programs
-	// (MainForm.CharactersOtherPrograms.cs), shows a list of the open windows in the grid's place; it is not kept, the page opens on one
-	// of the two
+	// The "Characters" page, the middle column's tabs: "Cycle groups" shows the members of the group the first column has picked, "Available characters" every
+	// character EVE-O knows, once each in the character order (CharacterOrder, which a drag of a row changes, MainForm.CharactersDrag.cs), with a tick box that leaves
+	// out the picked group's members. The two tabs choose which rows the one grid shows (the Groups layout of MainForm.CharactersGroupView.cs narrowed to one group,
+	// or the list), not which columns: the grid under them is the same, so the tab pages hold nothing and the strip is what the player sees. The tab picked is saved
+	// with the app settings (CharactersGroupsView; previously omitted), and the page opens on it at every start. A third tab, Other programs
+	// (MainForm.CharactersOtherPrograms.cs), shows a list of the open windows in the grid's place; it is not saved, the page opens on one of the two
 	public partial class MainForm
 	{
 		private TabControl _charactersTabs;
 		private TabPage _cycleGroupsTabPage;
 		private TabPage _availableCharactersTabPage;
 		private CheckBox _excludeSelectedGroupCheckBox;
-		// The player's choice of tab (true: Cycle groups); null until they chose, then the tab follows the groups the profile has
+		// The tab in this run (true: Cycle groups); null until the player chose one, then the tab follows the groups the profile has. The presenter
+		// pushes the saved choice here (CharactersGroupsView)
 		private bool? _charactersGroupsChoice;
 
 		public TabControl CharactersTabs
@@ -57,13 +56,23 @@ namespace EveOPreview.View
 			}
 		}
 
-		// The player's choice of tab in this run (true: Cycle groups), null while they made none. Internal so the tests can open a window
-		// on a tab, or with no choice made
-		internal bool? CharactersTabChoice
+		// The player's choice of tab (true: Cycle groups), null while they made none. The presenter pushes the saved choice before the rows, and
+		// the page's own pick goes back to it through CharactersGroupsViewChanged. While the page is lent to the setup wizard the push is not
+		// taken: the wizard opens the page with no choice made (LendCharactersPage), and the choice the window had comes back on return
+		public bool? CharactersGroupsView
 		{
 			get => this._charactersGroupsChoice;
-			set => this._charactersGroupsChoice = value;
+			set
+			{
+				if (this._charactersLentTo == null)
+				{
+					this._charactersGroupsChoice = value;
+				}
+			}
 		}
+
+		// The player picked a tab (true: Cycle groups): the presenter saves it with the app settings
+		public Action<bool> CharactersGroupsViewChanged { get; set; }
 
 		// How the grid lists now: Groups (the Cycle groups tab) by the player's choice, else while the profile has a cycle group; Available
 		// (the Available characters tab) by their choice, else while it has none
@@ -145,10 +154,16 @@ namespace EveOPreview.View
 				&& (picked >= 0) && (MainForm.CyclePositionOf(row, picked) > 0);
 		}
 
-		// The player picked a tab: kept while EVE-O runs, and the rows are listed again
+		// The player picked a tab: saved (CharactersGroupsViewChanged), and the rows are listed again. A pick made in the setup wizard, on the page
+		// lent to it, is not saved: the window shows the choice it had when the wizard came back
 		internal void ChooseCharactersView(bool groups)
 		{
 			this._charactersGroupsChoice = groups;
+			if (this._charactersLentTo == null)
+			{
+				this.CharactersGroupsViewChanged?.Invoke(groups);
+			}
+
 			this.RefreshShownCharacterRows();
 		}
 
