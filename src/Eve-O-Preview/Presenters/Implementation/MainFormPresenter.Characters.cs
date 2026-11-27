@@ -57,6 +57,7 @@ namespace EveOPreview.Presenters
 			this.View.CharacterCycleGroupPositionChanged = this.UserEdit<int, string, int>(this.SetCycleGroupMemberPosition);
 			// A row dragged on the Available characters tab, or Alt+Up and Alt+Down there
 			this.View.CharacterOrderMoveRequested = this.UserEdit<string, int>(this.MoveCharacterOrder);
+			this.View.CharactersGroupsViewChanged = this.UserEdit<bool>(this.SaveCharactersGroupsView);
 			this.View.CycleGroupMoveRequested = this.UserEdit<int, int>(this.MoveCycleGroup);
 			this.View.CharactersRefreshRequested = this.UserEdit(this.PushCharactersToView);
 			this.InitCharacterDetails();
@@ -91,10 +92,19 @@ namespace EveOPreview.Presenters
 			List<CharacterRow> rows = all.Select(character => this.CharacterRowOf(character, groups, added.Contains(character.Title, StringComparer.Ordinal))).ToList();
 			rows = this.OrderCharacterRows(rows);
 
+			// The tab the player chose last goes first: SetCharacters shows the rows on it
+			this.View.CharactersGroupsView = this._configurationStorage.AppSettings.CharactersGroupsView;
 			this.PushCycleGroupHeadersToView();
 			this.View.SetCharacters(rows, groups.Select(group => group.Name).ToList());
 			// The Other programs tab's ticks follow the entries the rows were just made from (an entry made or removed elsewhere)
 			this.PublishOpenWindows();
+		}
+
+		// The player picked the Cycle groups or the Available characters tab: remembered in the app settings, for every profile and every start
+		private void SaveCharactersGroupsView(bool groups)
+		{
+			this._configurationStorage.AppSettings.CharactersGroupsView = groups;
+			this._configurationStorage.SaveAppSettings();
 		}
 
 		private List<string> CurrentCharacterTitlesOrder()

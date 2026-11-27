@@ -258,6 +258,12 @@ namespace EveOPreview.View
 		// (title, offset): move the character that many places earlier (< 0) or later (> 0) in the character order (CharacterOrder), the
 		// order of the Available characters tab: a row dragged there, or Alt+Up and Alt+Down
 		Action<string, int> CharacterOrderMoveRequested { get; set; }
+		// The tab the player chose last (true: Cycle groups; false: Available characters), or null when they chose none. The presenter pushes the
+		// saved choice (the app settings' CharactersGroupsView) before the rows; the page opens on Cycle groups while the profile has a cycle
+		// group and on Available characters while it has none, until a choice is made
+		bool? CharactersGroupsView { get; set; }
+		// The player picked a tab (true: Cycle groups): the presenter saves it with the app settings
+		Action<bool> CharactersGroupsViewChanged { get; set; }
 		// (groupIndex, offset): move a cycle group earlier (-1) or later (+1) in the list of groups
 		Action<int, int> CycleGroupMoveRequested { get; set; }
 		// What each cycle group's section header and gear menu show, in the order of the names given to SetCharacters: its first forward and

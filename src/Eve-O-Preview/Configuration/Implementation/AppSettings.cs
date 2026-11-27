@@ -68,6 +68,9 @@ namespace EveOPreview.Configuration
 			public bool SetupWizardShown { get; set; }
 			// The characters whose game log is not read (game-log design 4.1)
 			public List<string> GameLogOptedOutCharacters { get; set; }
+			// The tab the Characters page's player picked last (true: Cycle groups, false: Available characters); left out while they picked none
+			[JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
+			public bool? CharactersGroupsView { get; set; }
 			// Legacy key (the page the settings window was left on): read so an old file loads, never written; the window opens on
 			// General at every start. Left out when null, so a save never writes the key
 			[JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
@@ -354,6 +357,21 @@ namespace EveOPreview.Configuration
 			}
 		}
 
+		private bool? _charactersGroupsView;
+		private bool _charactersGroupsViewSet;
+
+		// The tab the Characters page's player picked last: true Cycle groups, false Available characters, null none yet (the page then
+		// follows the profile's cycle groups). Left out of the file while null
+		public bool? CharactersGroupsView
+		{
+			get => this._charactersGroupsView;
+			set
+			{
+				this._charactersGroupsView = value;
+				this._charactersGroupsViewSet = true;
+			}
+		}
+
 		private bool _lastPageSet;
 
 		// Legacy: the page the settings window was left on (its key, such as "CharactersTabPage"), written by older versions. It is read
@@ -559,6 +577,7 @@ namespace EveOPreview.Configuration
 				ImportedCharacters = this._importedCharacters,
 				SetupWizardShown = this.SetupWizardShown,
 				GameLogOptedOutCharacters = this._gameLogOptedOut,
+				CharactersGroupsView = this.CharactersGroupsView,
 				LastStorageLocation = this.LastStorageLocation,
 				UnknownKeys = this._unknownKeys
 			}, Formatting.Indented);
@@ -612,6 +631,7 @@ namespace EveOPreview.Configuration
 				}
 
 				settings._gameLogOptedOutSet.Clear();
+				settings._charactersGroupsView = data.CharactersGroupsView;
 				settings.LastPage = data.LastPage;
 				settings._lastPageSet = false;
 				settings._lastStorageLocation = data.LastStorageLocation;
@@ -751,6 +771,11 @@ namespace EveOPreview.Configuration
 				{
 					this._gameLogOptedOut.Add(name);
 				}
+			}
+
+			if (!this._charactersGroupsViewSet)
+			{
+				this._charactersGroupsView = older._charactersGroupsView;
 			}
 
 			if (!this._lastPageSet)
