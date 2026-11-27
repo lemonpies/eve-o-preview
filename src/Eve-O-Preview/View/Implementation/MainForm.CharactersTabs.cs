@@ -85,15 +85,24 @@ namespace EveOPreview.View
 				Multiline = false,
 				SizeMode = TabSizeMode.Normal,
 				Padding = new Point(this.LogicalToDeviceUnits(10), this.LogicalToDeviceUnits(3)),
-				Margin = new Padding(0),
-				// The Available characters tab says on its tab how its order is changed (RefreshCharactersTabsTexts)
-				ShowToolTips = true
+				Margin = new Padding(0)
 			};
 			this._charactersTabs.TabPages.Add(this._cycleGroupsTabPage);
 			this._charactersTabs.TabPages.Add(this._availableCharactersTabPage);
 			// The third tab (MainForm.CharactersOtherPrograms.cs) is no view of the grid: it takes the grid's place, and the choice of the two
 			// tabs before it is the one that is kept
 			this._charactersTabs.TabPages.Add(this.BuildOtherProgramsTabPage());
+			// Every tab page takes the strip's page area, not only the one in front: the strip sizes the others only when its handle is made,
+			// so a theme change (RecreateWindow, which makes every handle again) left them another size than before
+			this._charactersTabs.Layout += (sender, e) =>
+			{
+				foreach (TabPage page in this._charactersTabs.TabPages)
+				{
+					page.Bounds = this._charactersTabs.DisplayRectangle;
+				}
+			};
+			this._charactersTabs.MouseMove += (sender, e) => this.ShowCharactersTabToolTipAt(e.Location);
+			this._charactersTabs.MouseLeave += (sender, e) => this.ShowCharactersTabToolTipAt(new Point(-1, -1));
 			this._charactersTabs.SelectedIndexChanged += (sender, e) =>
 			{
 				if (this._suppressCharacterEvents)
@@ -198,14 +207,50 @@ namespace EveOPreview.View
 
 			this._cycleGroupsTabPage.Text = this.CharactersText("CharactersTabs.CycleGroupsTabPage", "Cycle groups");
 			this._availableCharactersTabPage.Text = this.CharactersText("CharactersTabs.AvailableCharactersTabPage", "Available characters");
-			this._availableCharactersTabPage.ToolTipText = this.CharactersText("CharactersTabs.AvailableCharactersTabPage.ToolTip",
-				"Every character EVE-O knows, once each. Drag a row up or down to change their order (Alt+Up and Alt+Down move the selected one). Default: alphabetical order");
 			this._excludeSelectedGroupCheckBox.Text = this.CharactersText("ExcludeSelectedGroupCheckBox", "Exclude already in selected cycle group");
 			this.RefreshOtherProgramsTexts();
 		}
 
+		// The text a tab of the strip shows as its tooltip, empty for none
+		internal string CharactersTabToolTip(TabPage tab)
+		{
+			return this._charactersToolTip?.GetToolTip(tab) ?? string.Empty;
+		}
+
+		// The text the strip shows now (the tooltip of the tab last under the mouse)
+		internal string CharactersTabsShownToolTip => this._charactersToolTip?.GetToolTip(this._charactersTabs) ?? string.Empty;
+
+		// The tooltip of the tab under the mouse, on the strip; none off the tabs (a point outside the strip). A tab's text is its page's in
+		// the page's ToolTip (InitCharactersTabsToolTips): the tab page's own ToolTipText, which the strip shows with ShowToolTips, was lost
+		// when a theme change made the strip's handle again (RecreateWindow)
+		internal void ShowCharactersTabToolTipAt(Point location)
+		{
+			if (this._charactersToolTip == null)
+			{
+				return;
+			}
+
+			string text = string.Empty;
+			for (int i = 0; i < this._charactersTabs.TabCount; i++)
+			{
+				if (this._charactersTabs.GetTabRect(i).Contains(location))
+				{
+					text = this._charactersToolTip.GetToolTip(this._charactersTabs.TabPages[i]);
+					break;
+				}
+			}
+
+			if (this._charactersToolTip.GetToolTip(this._charactersTabs) != text)
+			{
+				this._charactersToolTip.SetToolTip(this._charactersTabs, text);
+			}
+		}
+
 		private void InitCharactersTabsToolTips()
 		{
+			// The Available characters tab says how its order is changed (shown over its tab: ShowCharactersTabToolTipAt)
+			this._charactersToolTip.SetToolTip(this._availableCharactersTabPage, this.CharactersText("CharactersTabs.AvailableCharactersTabPage.ToolTip",
+				"Every character EVE-O knows, once each. Drag a row up or down to change their order (Alt+Up and Alt+Down move the selected one). Default: alphabetical order"));
 			this.InitOtherProgramsToolTips();
 			this._charactersToolTip.SetToolTip(this._excludeSelectedGroupCheckBox, this.CharactersText("ExcludeSelectedGroupCheckBox.ToolTip",
 				"Leaves out the characters that are in the cycle group picked on the left, so the list shows who could still join it. Default: Off"));

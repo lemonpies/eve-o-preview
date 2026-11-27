@@ -201,11 +201,11 @@ namespace EveOPreview.View
 				if (MainForm.CharacterColumnFloors.ContainsKey(column.Name))
 				{
 					// Its width is set by the grid's budget below, which leaves a hidden column (the Place column on the Available characters
-					// tab) as it is: that one is made wide enough for its header now
+					// tab) as it is: that one takes its natural width in this language now, so a language and back leave it as it was
 					this.NoteCharacterColumnNaturalWidth(column, targetWidth);
 					if (!column.Visible)
 					{
-						column.Width = Math.Max(column.Width, targetWidth);
+						column.Width = this._characterColumnNaturalWidths[column.Name];
 					}
 				}
 				else if (column.AutoSizeMode == DataGridViewAutoSizeColumnMode.Fill)
@@ -355,6 +355,13 @@ namespace EveOPreview.View
 			if ((row == null) || (e.ColumnIndex < 0) || (e.ColumnIndex >= this._charactersGrid.ColumnCount))
 			{
 				return;
+			}
+
+			if (row.Title != this._settingsPanelCharacterTitle)
+			{
+				// A click picks the character even on the row that is current already: the rows' refresh makes the first row current
+				// without its being a pick (UpdateCharactersSelection), so the current cell does not change for a click there
+				this.ShowCharacterInSettingsPanel(row.Title);
 			}
 
 			DataGridViewColumn column = this._charactersGrid.Columns[e.ColumnIndex];
