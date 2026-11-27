@@ -114,10 +114,50 @@ namespace EveOPreview.View
 			}
 		}
 
+		// the Cycle groups screen holds the settings window's Characters page, whose three columns need more than the 720 logical pixels in a
+		// language with longer words (the middle card's title was cut short in the pseudo-locale). The window grows wider by what the page
+		// lacks, measured after the window's own layout placed the host; once it is shown only, never past the work area, and it keeps the
+		// width on the screens after. true: it grew
+		private bool GrowToGroupsPage()
+		{
+			if (!this.IsHandleCreated || !this._groupsPageLent || (this.CurrentScreen != WizardScreenId.CycleGroups))
+			{
+				return false;
+			}
+
+			int missing = this.GroupsPageMissingWidthRequested?.Invoke() ?? 0;
+			Rectangle workArea = System.Windows.Forms.Screen.FromControl(this).WorkingArea;
+			if (workArea.Width > 0)
+			{
+				missing = Math.Min(missing, workArea.Width - this.Width);
+			}
+
+			if (missing <= 0)
+			{
+				return false;
+			}
+
+			this.ClientSize = new Size(this.ClientSize.Width + missing, this.ClientSize.Height);
+			if ((workArea.Width > 0) && (this.Right > workArea.Right))
+			{
+				this.Left = Math.Max(workArea.Left, workArea.Right - this.Width);
+			}
+
+			return true;
+		}
+
+		// A size set while the window lays out does not lay it out again (the layout asked for then is dropped), so the window that grew for
+		// the groups page lays out once more at its new width: the texts' wrap widths and the docked rows. The page's outer columns can take
+		// some of the new width, so it is measured again, a bounded number of times
 		protected override void OnLayout(LayoutEventArgs levent)
 		{
 			this.ApplyWidths();
 			base.OnLayout(levent);
+			for (int pass = 0; (pass < 3) && this.GrowToGroupsPage(); pass++)
+			{
+				this.ApplyWidths();
+				base.OnLayout(levent);
+			}
 		}
 	}
 }

@@ -23,6 +23,9 @@ namespace EveOPreview.View
 		// window). GroupsPageLeft: the screen is left or the wizard closes, the page goes back
 		public Func<Panel, bool> GroupsPageShown { get; set; }
 		public Action GroupsPageLeft { get; set; }
+		// What the lent page lacks in width in the host as it is laid out now, in its language (0: nothing); the window widens by it
+		// (WizardForm.Layout.cs)
+		public Func<int> GroupsPageMissingWidthRequested { get; set; }
 		// The characters brought in, typed or open now: the screen is in the steps while there is one
 		public Func<IReadOnlyList<string>> CharactersRequested { get; set; }
 		// How many cycle groups the profile has: after a profile was brought in, the screen is in the steps while it has one

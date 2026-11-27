@@ -1,3 +1,4 @@
+using System;
 using System.Drawing;
 using System.Windows.Forms;
 
@@ -12,6 +13,10 @@ namespace EveOPreview.View
 	// settings column and its filter
 	public partial class MainForm
 	{
+		// The least width of the middle column in the wizard, in logical pixels, and the room beside its card's title (the group box's frame)
+		private const int MinLentMiddleColumnWidth = 150;
+		private const int LentCardTitleRoom = 24;
+
 		// The wizard the page is lent to, or null while it is here
 		private WizardForm _charactersLentTo;
 		private Label _charactersLentLabel;
@@ -97,6 +102,31 @@ namespace EveOPreview.View
 			this.RefreshCharactersIfDirty();
 			this.SyncCharactersTabs();
 			return true;
+		}
+
+		// What the page's middle column lacks in the wizard's host, as the host is laid out now: the outer columns take what their texts need in
+		// this language, and the middle must still hold the "Known characters" card's title, which the wizard's narrower window cut short in
+		// the pseudo-locale (the wizard widens by it, WizardForm.Layout.cs). 0: nothing lacks, or the page is not lent
+		private int CharactersPageMissingWidth()
+		{
+			if ((this._charactersLentTo == null) || (this._charactersColumns == null))
+			{
+				return 0;
+			}
+
+			this.RefreshCharactersColumnWidths();
+			this._charactersColumns.PerformLayout();
+			int[] widths = this._charactersColumns.GetColumnWidths();
+			if (widths.Length < 3)
+			{
+				return 0;
+			}
+
+			int title = TextRenderer.MeasureText(this._charactersGroupBox.Text, MainForm.SectionTitleFont, Size.Empty,
+				TextFormatFlags.NoPrefix | TextFormatFlags.NoPadding | TextFormatFlags.SingleLine).Width;
+			int middle = Math.Max(this.LogicalToDeviceUnits(MainForm.MinLentMiddleColumnWidth),
+				title + this.LogicalToDeviceUnits(MainForm.LentCardTitleRoom) + (2 * this.LogicalToDeviceUnits(Ui.GroupGap / 2)));
+			return Math.Max(0, middle - widths[1]);
 		}
 
 		// The wizard's screen is left or the wizard closes: the content comes back here, as the page showed it before it was lent
