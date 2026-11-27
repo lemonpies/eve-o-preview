@@ -7,10 +7,10 @@ using EveOPreview.Configuration.Implementation;
 namespace EveOPreview.View
 {
 	// The "Characters" page, the third column: the settings of one subject, and it says which. A character, picked in the middle column's
-	// grid: its label for now (the row's tick boxes join it). A cycle group, whose settings the first column's gear opened: its name, its
-	// two cycle keys and whether it resumes where it left off, the work the Cycle groups window does; that window stays (the search, the
-	// reset menu and "Add from launcher…" open it), and this column is a second way. Every edit goes to the presenter by the path the grid
-	// or the window uses, and the presenter's pushes fill the column again
+	// grid: its label, and under it the rest of its settings as drawn (MainForm.CharacterPanel*.cs; the row's tick boxes join them). A cycle
+	// group, whose settings the first column's gear opened: its name, its two cycle keys and whether it resumes where it left off, the work
+	// the Cycle groups window does; that window stays (the search, the reset menu and "Add from launcher…" open it), and this column is a
+	// second way. Every edit goes to the presenter by the path the grid or the window uses, and the presenter's pushes fill the column again
 	public partial class MainForm
 	{
 		private const int SettingsPanelKeyBoxWidth = 120;
@@ -105,12 +105,15 @@ namespace EveOPreview.View
 		private GroupBox BuildCharactersSettingsPanel()
 		{
 			this._settingsColumnGroupBox = this.NewCharactersCard("SettingsColumnGroupBox", "Settings");
+			// A character's panel fits the page with its folding sections closed, as they are at first, so the column shows no scroll bar at the
+			// default size; the sections the player opens may pass the page, and the column then scrolls down, never sideways
 			this._settingsPanelFlow = new FlowLayoutPanel
 			{
 				Name = "CharactersSettingsFlowPanel",
 				Dock = DockStyle.Fill,
 				FlowDirection = FlowDirection.TopDown,
 				WrapContents = false,
+				AutoScroll = true,
 				Padding = new Padding(0, 2, 0, 0),
 				Margin = new Padding(0)
 			};
@@ -262,7 +265,8 @@ namespace EveOPreview.View
 			e.SuppressKeyPress = true;
 		}
 
-		// The width the column needs for its rows in the window's language: a key box with its button, or the widest label
+		// The width the column needs for its rows in the window's language: a key box with its button, the widest label, or a character's preview
+		// mode row, and room for the scroll bar the sections a player opens may need
 		private int SettingsPanelWantedWidth()
 		{
 			if (this._settingsPanelFlow == null)
@@ -273,10 +277,11 @@ namespace EveOPreview.View
 			int keyRow = this._groupForwardKeyBox.Width + this._groupForwardKeyBox.Margin.Horizontal
 				+ Math.Max(this._groupForwardKeysButton.GetPreferredSize(Size.Empty).Width, this._groupBackKeysButton.GetPreferredSize(Size.Empty).Width);
 			int labels = new[] { this._characterLabelLabel, this._groupNameLabel, this._groupForwardLabel, this._groupBackLabel }.Max(label => label.GetPreferredSize(Size.Empty).Width);
-			return Math.Max(keyRow, labels);
+			return Math.Max(Math.Max(keyRow, labels), this.CharacterPanelWantedWidth()) + SystemInformation.VerticalScrollBarWidth;
 		}
 
-		// The boxes take the column's width, and the texts that are longer wrap in it
+		// The boxes take the column's width less the scroll bar's, whether it shows or not (a width that followed the bar would make it come and
+		// go), and the texts that are longer wrap in it
 		private void FitSettingsPanelWidths()
 		{
 			if (this._settingsPanelFlow == null)
@@ -284,7 +289,8 @@ namespace EveOPreview.View
 				return;
 			}
 
-			int inner = Math.Max(this.LogicalToDeviceUnits(60), this._settingsPanelFlow.ClientSize.Width - this.LogicalToDeviceUnits(2));
+			int inner = Math.Max(this.LogicalToDeviceUnits(60), this._settingsPanelFlow.Width - SystemInformation.VerticalScrollBarWidth - this.LogicalToDeviceUnits(2));
+			this.FitCharacterPanelWidths(inner);
 			this._settingsSubjectLabel.MaximumSize = new Size(inner, 0);
 			this._characterLabelBox.Width = inner;
 			this._groupNameBox.Width = inner;
@@ -298,9 +304,15 @@ namespace EveOPreview.View
 		// The grid's current character: the column shows its settings
 		internal void ShowCharacterInSettingsPanel(string title)
 		{
+			bool another = title != this._settingsPanelCharacterTitle;
 			this._settingsPanelCharacterTitle = title;
 			this._settingsPanelGroupIndex = -1;
 			this.RefreshCharactersSettingsPanel();
+			if (another && (this._settingsPanelFlow != null))
+			{
+				// Another character's panel starts at its top
+				this._settingsPanelFlow.AutoScrollPosition = Point.Empty;
+			}
 		}
 
 		// A group's gear in the first column: the column shows the group's settings, and the group is the picked one
@@ -369,6 +381,9 @@ namespace EveOPreview.View
 						this._characterLabelBox.Text = character.ClientLabel;
 						this._characterLabelBox.Modified = false;
 					}
+
+					// The rest of the character's settings, under its label (MainForm.CharacterPanel*.cs)
+					this.FillCharacterPanel(character);
 				}
 				else if (this._settingsPanelGroupIndex >= 0)
 				{
@@ -458,6 +473,7 @@ namespace EveOPreview.View
 			this._groupKeepPlaceCheckBox.Text = this.TabText("CharactersTabPage", "CycleGroupKeepPlaceCheckBox", "Resume where this group left off");
 			this._groupForwardKeyBox.FitToEmptyText(this.LogicalToDeviceUnits(MainForm.SettingsPanelKeyBoxWidth));
 			this._groupBackKeyBox.FitToEmptyText(this.LogicalToDeviceUnits(MainForm.SettingsPanelKeyBoxWidth));
+			this.RefreshCharacterPanelTexts();
 			this.FitSettingsPanelWidths();
 			this.RefreshCharactersSettingsPanel();
 		}

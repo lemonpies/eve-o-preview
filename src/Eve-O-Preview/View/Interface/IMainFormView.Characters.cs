@@ -112,6 +112,20 @@ namespace EveOPreview.View
 		// can be reset in the window, which removes only this title's entry
 		public bool HasSavedPreviewPosition { get; set; }
 		public bool HasSavedWindowLayout { get; set; }
+		// The saved places as the Characters page's settings column shows them. PreviewPosition is where the character's preview goes while
+		// the character itself is in front (with EnablePerClientThumbnailLayouts off, the one place it has), or null when none is saved for
+		// that; PreviewPositionCount is how many entries its Reset takes out, every client in front's own included, as PerClientLayouts says
+		// whether there is one per client in front. WindowLayout is the saved client window (ClientLayout), or null
+		public Point? PreviewPosition { get; set; }
+		public int PreviewPositionCount { get; set; }
+		public bool PerClientLayouts { get; set; }
+		public Rectangle? WindowLayout { get; set; }
+		public bool WindowLayoutMaximized { get; set; }
+		// What the character's preview leaves out on top of the profile's game log boxes: the markers (names of GameLogFeature members),
+		// the system name, and whether it is left out of login screen support. Never null; empty follows the profile
+		public IReadOnlyList<string> RefusedMarkers { get; set; } = Array.Empty<string>();
+		public bool HideSystemName { get; set; }
+		public bool NoLoginSupport { get; set; }
 		// Forget is offered: the client is not open and something of the title is saved (or listed) to forget
 		public bool CanForget { get; set; }
 		// The character's game log is not read (the app-wide opt out, game-log design 4.1)
@@ -269,6 +283,11 @@ namespace EveOPreview.View
 		Action<string, string> CharacterCoreMaskChanged { get; set; }
 		// (title, which): the window's reset of a saved place; only this title's entry goes
 		Action<string, CharacterLayoutKind> CharacterLayoutResetRequested { get; set; }
+		// The settings column's refusals of a character (the settings), one way each: (title, marker, refused) for a marker, the name of a
+		// GameLogFeature member; (title, hidden) for the system name; (title, left out) for login screen support
+		Action<string, string, bool> CharacterMarkerRefusedChanged { get; set; }
+		Action<string, bool> CharacterHideSystemNameChanged { get; set; }
+		Action<string, bool> CharacterNoLoginSupportChanged { get; set; }
 		// The "Other…" window of an application row (GUI G7 step 2). (title, the entry as edited): an entry's name, title contains,
 		// app window, keep until closed, background and restore position, saved as the former Other programs page saved an entry's row
 		Action<string, OtherProgramEntry> ApplicationEntryChanged { get; set; }
