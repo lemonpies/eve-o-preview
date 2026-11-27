@@ -846,6 +846,31 @@ namespace EveOPreview.View
 				case "GameLogDecloakEffect":
 					this.GameLogChoicesEdited(choices => choices.DecloakEffect = (bool)entry.DefaultValue);
 					break;
+				// A status effect's bleed reach, strength or colour: the reset leaves it unset, which is the default look, and the effect's
+				// row shows that look at once
+				case "GameLogUnderFireBleedReach":
+				case "GameLogUnderFireBleedStrength":
+				case "GameLogUnderFireBleedColor":
+				case "GameLogWarpScrambleBleedReach":
+				case "GameLogWarpScrambleBleedStrength":
+				case "GameLogWarpScrambleBleedColor":
+				case "GameLogWarpDisruptionBleedReach":
+				case "GameLogWarpDisruptionBleedStrength":
+				case "GameLogWarpDisruptionBleedColor":
+				case "GameLogDidntWarpBleedReach":
+				case "GameLogDidntWarpBleedStrength":
+				case "GameLogDidntWarpBleedColor":
+				case "GameLogNeutralizerOnYouBleedReach":
+				case "GameLogNeutralizerOnYouBleedStrength":
+				case "GameLogNeutralizerOnYouBleedColor":
+				case "GameLogNosferatuOnYouBleedReach":
+				case "GameLogNosferatuOnYouBleedStrength":
+				case "GameLogNosferatuOnYouBleedColor":
+				case "GameLogDecloakEffectBleedReach":
+				case "GameLogDecloakEffectBleedStrength":
+				case "GameLogDecloakEffectBleedColor":
+					this.ResetBleedSetting(entry.PropertyName);
+					break;
 				case "IntelButtonEnabled":
 					this.IntelButtonEnabledEdited((bool)entry.DefaultValue);
 					break;
