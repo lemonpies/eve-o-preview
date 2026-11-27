@@ -2,6 +2,7 @@ using System;
 using System.Collections.Frozen;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Text;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
@@ -334,6 +335,22 @@ namespace EveOPreview.Configuration.Import
 			return RetiredKeys.Contains(key);
 		}
 
+		// The name a thing takes when the one it came with is taken: "Name (2)", "Name (3)", the first that is free. The profile import's
+		// duplicate names (MainFormPresenter.MakeUniqueProfileName) and the imported cycle groups' (ProfileImportCycleGroups) both take it,
+		// so the product has one form for it
+		public static string UniqueName(string baseName, Func<string, bool> isTaken)
+		{
+			string candidateName = baseName;
+			int suffix = 2;
+			while (isTaken(candidateName))
+			{
+				candidateName = baseName + " (" + suffix + ")";
+				suffix++;
+			}
+
+			return candidateName;
+		}
+
 		public static bool IsSamplePlaceholder(string name)
 		{
 			if (string.IsNullOrWhiteSpace(name))
@@ -344,6 +361,76 @@ namespace EveOPreview.Configuration.Import
 			return SamplePlaceholders.Contains(name) ||
 				SamplePlaceholders.Contains("EVE - " + name) ||
 				(name.StartsWith("EVE - ", StringComparison.OrdinalIgnoreCase) && SamplePlaceholders.Contains(name.Substring(6)));
+		}
+	}
+
+	// What AddBeside did: the groups it added in the order they came, the groups that came in under another name (the name the file
+	// gave, the name they have now), and the keys left off a group because something else held them (the group's name now, the key)
+	public sealed class AddedCycleGroups
+	{
+		public List<CycleGroupConfiguration> Groups { get; } = new List<CycleGroupConfiguration>();
+		public List<(string From, string To)> Renamed { get; } = new List<(string From, string To)>();
+		public List<(string Group, string Key)> KeysLeftOff { get; } = new List<(string Group, string Key)>();
+	}
+
+	// The Characters page's Import cycle groups: the groups of a configuration come in beside the ones there are. A group is never
+	// replaced, merged into or dropped, and the groups there are left as they are
+	public static class ProfileImportCycleGroups
+	{
+		// The name of a group that came with none, as the group editors name a blank one
+		private const string BlankGroupName = "New Group";
+
+		// Adds a copy of each imported group to the end of groups: its name (renamed to "Name (2)" and so on when another group, or
+		// one added before it, has it in any case), its keep place, its members in their order (a name no character is known by yet
+		// stays as a name, as the profile import keeps one) and its forward and backward keys. A key that keyIsTaken says is held
+		// already, by another group, a character or anything else, is left off the copy and listed; so is a key the copy would hold
+		// twice. keyIsTaken is asked while the copy is in groups with the keys it has so far, so a key an earlier group of this
+		// import took is taken too
+		public static AddedCycleGroups AddBeside(List<CycleGroupConfiguration> groups, IEnumerable<CycleGroupConfiguration> imported, Func<string, bool> keyIsTaken)
+		{
+			AddedCycleGroups result = new AddedCycleGroups();
+			foreach (CycleGroupConfiguration source in imported)
+			{
+				string wanted = string.IsNullOrWhiteSpace(source.Name) ? BlankGroupName : source.Name.Trim();
+				string name = ProfileImportSections.UniqueName(wanted, candidate => groups.Any(group => string.Equals(group.Name, candidate, StringComparison.OrdinalIgnoreCase)));
+				CycleGroupConfiguration added = new CycleGroupConfiguration
+				{
+					Name = name,
+					KeepPlace = source.KeepPlace,
+					ClientsOrder = new Dictionary<string, int>(source.ClientsOrder ?? new Dictionary<string, int>())
+				};
+				groups.Add(added);
+				TakeKeys(result, added, source.ForwardHotkeys, added.ForwardHotkeys, keyIsTaken);
+				TakeKeys(result, added, source.BackwardHotkeys, added.BackwardHotkeys, keyIsTaken);
+
+				if (!string.Equals(name, wanted, StringComparison.Ordinal))
+				{
+					result.Renamed.Add((wanted, name));
+				}
+
+				result.Groups.Add(added);
+			}
+
+			return result;
+		}
+
+		private static void TakeKeys(AddedCycleGroups result, CycleGroupConfiguration added, IEnumerable<string> keys, List<string> into, Func<string, bool> keyIsTaken)
+		{
+			foreach (string key in keys ?? Enumerable.Empty<string>())
+			{
+				if (string.IsNullOrWhiteSpace(key) || added.ForwardHotkeys.Concat(added.BackwardHotkeys).Contains(key, StringComparer.OrdinalIgnoreCase))
+				{
+					continue;
+				}
+
+				if (keyIsTaken(key))
+				{
+					result.KeysLeftOff.Add((added.Name, key));
+					continue;
+				}
+
+				into.Add(key);
+			}
 		}
 	}
 }

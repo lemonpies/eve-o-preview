@@ -408,14 +408,7 @@ namespace EveOPreview.Presenters
 		private string MakeUniqueProfileName(string rawName)
 		{
 			string baseName = ConfigurationStorage.IsValidProfileName(rawName) ? rawName : "Imported";
-			string candidateName = baseName;
-			int suffix = 2;
-			while (this._configurationStorage.GetProfileNames().Contains(candidateName, StringComparer.OrdinalIgnoreCase))
-			{
-				candidateName = baseName + " (" + suffix + ")";
-				suffix++;
-			}
-			return candidateName;
+			return ProfileImportSections.UniqueName(baseName, name => this._configurationStorage.GetProfileNames().Contains(name, StringComparer.OrdinalIgnoreCase));
 		}
 
 		// The failure streak's tray notice has been shown

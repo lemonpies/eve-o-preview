@@ -140,6 +140,25 @@ namespace EveOPreview.Configuration.Import
 			return (kept.Count + changed.Count + dropped.Count == 0) ? report : report.WithPermissions(kept, changed, dropped);
 		}
 
+		// Only the cycle groups of a file: read as the profile import reads it (the same checks, the same placeholders and empty groups
+		// dropped, the same keys and members), and taken from the configuration the import would build with its Cycle groups and hotkeys
+		// section alone. A file of several profiles gives those of its default profile. null: the file can't be read as a configuration, and
+		// refusalReason says why; an empty list: it holds no cycle group. Nothing is changed either way
+		public static IReadOnlyList<CycleGroupConfiguration> ReadCycleGroups(string sourcePath, out string refusalReason)
+		{
+			ProfileImportReport report = Read(sourcePath);
+			if (!report.IsValidProfile)
+			{
+				refusalReason = report.RefusalReason;
+				return null;
+			}
+
+			refusalReason = null;
+			ThumbnailConfiguration config = report.GetReportForProfile(report.DefaultProfileName)
+				.CreateConfiguration(new HashSet<ProfileImportSection> { ProfileImportSection.CycleAndHotkeys });
+			return (config.CycleGroups ?? new List<CycleGroupConfiguration>()).Where(group => group != null).ToList();
+		}
+
 		// An EVE-O Preview configuration, or a folder holding one: EVE-X, EVE MultiPreview, EVE-APM and EVE-O Plus keep no such file
 		private static bool IsEveOPreviewImport(ProfileImportReport report)
 		{
