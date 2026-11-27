@@ -413,7 +413,8 @@ namespace EveOPreview.View
 		}
 
 		// The page's components that are on: the character name, the system name and the status events while the game log is read, and
-		// the custom label
+		// the custom label. With the character name off a real preview's overlay is label-only (ThumbnailView.IsLabelOnlyOverlay): it
+		// paints the custom label and nothing else, so the window draws the same
 		internal List<LayoutPart> DummyPreviewParts()
 		{
 			List<LayoutPart> parts = new List<LayoutPart>();
@@ -422,7 +423,7 @@ namespace EveOPreview.View
 				parts.Add(LayoutPart.Name);
 			}
 
-			if (this._gameLogChoices.Enabled && this._gameLogChoices.SystemName)
+			if (this.ShowThumbnailOverlays && this._gameLogChoices.Enabled && this._gameLogChoices.SystemName)
 			{
 				parts.Add(LayoutPart.SystemName);
 			}
@@ -432,7 +433,7 @@ namespace EveOPreview.View
 				parts.Add(LayoutPart.Label);
 			}
 
-			if (this._gameLogChoices.Enabled)
+			if (this.ShowThumbnailOverlays && this._gameLogChoices.Enabled)
 			{
 				parts.Add(LayoutPart.IconRow);
 			}
@@ -440,10 +441,10 @@ namespace EveOPreview.View
 			return parts;
 		}
 
-		// The effects the window has a toggle for: those the page ticks, while the status effects and the game log are on
+		// The effects the window has a toggle for: those the page ticks, while the status effects, the game log and the overlay are on
 		internal IReadOnlyList<GameLogMarkerKind> DummyPreviewEffects()
 		{
-			if (!this._gameLogChoices.Enabled || !this._gameLogChoices.StatusBleed)
+			if (!this.ShowThumbnailOverlays || !this._gameLogChoices.Enabled || !this._gameLogChoices.StatusBleed)
 			{
 				return Array.Empty<GameLogMarkerKind>();
 			}
