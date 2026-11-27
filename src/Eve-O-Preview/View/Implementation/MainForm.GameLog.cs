@@ -351,7 +351,9 @@ namespace EveOPreview.View
 				Margin = new Padding(0, 0, 8, 0)
 			};
 			this.GameLogFolderBrowseButton.Click += (s, e) => this.BrowseGameLogFolder();
-			this.GameLogStatusLabel = new Label { Name = "GameLogStatusLabel", AutoSize = true, ForeColor = SystemColors.GrayText, Margin = new Padding(0, 6, 2, 0) };
+			// In the hint's smaller font, so the row stays one line, and in the theme's body text: a fore colour set here is the theme's hint
+			// mark only on its first pass, so a theme changed and back would give the line another colour
+			this.GameLogStatusLabel = new Label { Name = "GameLogStatusLabel", AutoSize = true, Font = MainForm.HintFont, Margin = new Padding(0, 6, 2, 0) };
 			this.RefreshGameLogStatus();
 			row.Controls.AddRange(new Control[] { this.GameLogFolderCheckBox, this.GameLogFolderTextBox, this.GameLogFolderBrowseButton, this.GameLogStatusLabel });
 			return row;

@@ -4,6 +4,7 @@ using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
 using EveOPreview.Configuration;
+using EveOPreview.Configuration.Implementation;
 using EveOPreview.Services;
 using EveOPreview.View.Controls;
 
@@ -259,8 +260,32 @@ namespace EveOPreview.View
 				Padding = new Padding(this.U(2)),
 				Margin = Padding.Empty
 			};
+			// Esc closes the window as its title bar's X does: the Close button under the toggles is the window's CancelButton
+			FlowLayoutPanel closeRow = new FlowLayoutPanel
+			{
+				Name = "DummyPreviewCloseRow",
+				Dock = DockStyle.Bottom,
+				FlowDirection = FlowDirection.RightToLeft,
+				WrapContents = false,
+				AutoSize = true,
+				AutoSizeMode = AutoSizeMode.GrowAndShrink,
+				Padding = new Padding(this.U(2)),
+				Margin = Padding.Empty
+			};
+			this.CloseButton = new Button
+			{
+				Name = "DummyPreviewCloseButton",
+				AutoSize = true,
+				AutoSizeMode = AutoSizeMode.GrowAndShrink,
+				MinimumSize = new Size(this.U(80), this.U(26)),
+				Margin = Padding.Empty
+			};
+			this.CloseButton.Click += (s, e) => this.Close();
+			closeRow.Controls.Add(this.CloseButton);
+			this.CancelButton = this.CloseButton;
 			this.Controls.Add(this.View);
 			this.Controls.Add(this.Toggles);
+			this.Controls.Add(closeRow);
 
 			this.ApplyTexts();
 			this._owner.StyleSettingsPopup(this);
@@ -271,6 +296,7 @@ namespace EveOPreview.View
 		public DummyPreviewView View { get; }
 		// The row of effect toggles along the bottom
 		public FlowLayoutPanel Toggles { get; }
+		public Button CloseButton { get; }
 		public IReadOnlyList<CheckBox> EffectToggles => this._toggles;
 		public GameLogMarkerKind? ShownEffect => this._shownEffect;
 
@@ -293,6 +319,7 @@ namespace EveOPreview.View
 			this.Text = MainForm.GameLogText("DummyPreviewWindowTitle", "Dummy preview");
 			this.View.AccessibleName = this.Text;
 			this.Toggles.AccessibleName = MainForm.GameLogText("DummyPreviewToggles", "Show a status effect");
+			this.CloseButton.Text = LocalizationExtensions.GetString("MainForm.DialogCloseButton", "Close");
 		}
 
 		// The settings window's language or theme changed while the window is open
@@ -342,6 +369,7 @@ namespace EveOPreview.View
 					Name = "DummyPreviewToggle" + kind,
 					Tag = kind,
 					Appearance = Appearance.Button,
+					TextAlign = ContentAlignment.MiddleCenter,
 					AutoSize = true,
 					Text = this._owner.StatusEffectName(kind),
 					Checked = this._shownEffect == kind,
@@ -351,6 +379,11 @@ namespace EveOPreview.View
 				toggle.CheckedChanged += this.ToggleChanged;
 				this._toggles.Add(toggle);
 				this.Toggles.Controls.Add(toggle);
+				// As wide as its text and the room of a tick mark, in the font it took from the window: the settings window's layout rules
+				// give every check box's text that room, drawn as a button too, and an effect's name in a longer language gets it here
+				int text = TextRenderer.MeasureText(toggle.Text, toggle.Font, new Size(int.MaxValue, int.MaxValue),
+					TextFormatFlags.NoPrefix | TextFormatFlags.NoPadding | TextFormatFlags.SingleLine).Width;
+				toggle.MinimumSize = new Size(text + this.U(26), 0);
 			}
 
 			this.Toggles.ResumeLayout(true);

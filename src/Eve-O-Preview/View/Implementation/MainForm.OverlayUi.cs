@@ -275,7 +275,13 @@ namespace EveOPreview.View
 			// under the edge colour's and its thickness under the edge thickness'
 			this.ActiveClientOutlineStyleLabel.Text = MainForm.GameLogText("ActiveClientOutlineStyleLabel", "Highlight style");
 			this.HighlightColorLabel.Text = MainForm.GameLogText("HighlightColorLabel", "Highlight color");
-			this.HighlightThicknessLabel = new Label { Name = "HighlightThicknessLabel", Text = MainForm.GameLogText("HighlightThicknessLabel", "Highlight thickness") };
+			this.HighlightThicknessLabel = new Label
+			{
+				Name = "HighlightThicknessLabel",
+				Text = MainForm.GameLogText("HighlightThicknessLabel", "Highlight thickness"),
+				Visible = this.ShowAdvancedOptions
+			};
+			this._overlayTableCountedAdvanced = this.ShowAdvancedOptions;
 			MainForm.AddGridRow(table, this.NewHeader("HighlightComponentHeaderLabel", "Component", true), null, null,
 				this.StyleHeader(this.ActiveClientOutlineStyleLabel, true), null, this.StyleHeader(this.HighlightColorLabel, true),
 				this.StyleHeader(this.HighlightThicknessLabel, true));

@@ -58,7 +58,6 @@ namespace EveOPreview.View
 			{
 				Name = name,
 				DropDownStyle = ComboBoxStyle.DropDownList,
-				Width = this.LogicalToDeviceUnits(96),
 				Margin = new Padding(2, 1, 2, 1)
 			};
 			this._positionPickers[part] = picker;
@@ -86,6 +85,11 @@ namespace EveOPreview.View
 					picker.Items.Add(AnchorCellNames.Of(cell));
 				}
 			});
+			// As wide as its longest cell name needs in the window's language, and never narrower than the page drew it
+			Font font = (picker.Parent != null) ? picker.Font : this.Font;
+			int widest = picker.Items.Cast<object>().Max(item => TextRenderer.MeasureText(item.ToString(), font, new Size(int.MaxValue, int.MaxValue),
+				TextFormatFlags.NoPrefix | TextFormatFlags.NoPadding | TextFormatFlags.SingleLine).Width);
+			picker.Width = Math.Max(this.LogicalToDeviceUnits(96), widest + this.LogicalToDeviceUnits(30));
 			this.ShowPositionPicker(part);
 		}
 

@@ -27,6 +27,9 @@ namespace EveOPreview.View
 		public NumericUpDown ActiveClientHighlightThicknessNumericEdit { get; private set; }
 		public FlowLayoutPanel HighlightThicknessRow { get; private set; }
 
+		// The switch's value the components' table last counted its thickness cells with (UpdateOverlayLayout)
+		private bool _overlayTableCountedAdvanced;
+
 		public ColorSwatch SystemNameLabelColorButton { get; private set; }
 		public ColorSwatch SystemNameLabelOutlineColorButton { get; private set; }
 		public NumericUpDown SystemNameLabelOutlineSizeNumericEdit { get; private set; }
@@ -478,6 +481,14 @@ namespace EveOPreview.View
 				// places it
 				this.HighlightThicknessRow.Visible = this.ShowAdvancedOptions;
 				this.HighlightThicknessLabel.Visible = this.ShowAdvancedOptions;
+				// On a page that is not shown the flags change no visibility WinForms sees, so the table is not told and keeps the cells it
+				// counted before (the thickness heading's width stayed in its column); its own layout makes it count them again
+				if (this._overlayTableCountedAdvanced != this.ShowAdvancedOptions)
+				{
+					this._overlayTableCountedAdvanced = this.ShowAdvancedOptions;
+					this.OverlayComponentsTable.PerformLayout();
+				}
+
 				this.FitPickerLabels(overlayPanel.ClientSize.Width);
 				this.OverlayIntroLabel.MaximumSize = new Size(Math.Max(1, overlayPanel.ClientSize.Width - this.LogicalToDeviceUnits(12)), 0);
 				overlayPanel.PerformLayout();
