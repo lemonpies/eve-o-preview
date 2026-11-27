@@ -176,8 +176,9 @@ namespace EveOPreview.View
 			base.OnMouseUp(e);
 			if (e.Button == MouseButtons.Left)
 			{
-				this.Capture = false;
+				// The drop comes first: letting go of the capture raises OnMouseCaptureChanged at once, which cancels a drag still held
 				this.Drop(e.Location);
+				this.Capture = false;
 			}
 		}
 
