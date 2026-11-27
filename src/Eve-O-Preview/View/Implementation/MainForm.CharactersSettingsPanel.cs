@@ -130,7 +130,8 @@ namespace EveOPreview.View
 			this._characterLabelLabel = MainForm.NewSettingsPanelLabel("CharacterLabelLabel", "Label:");
 			this._characterLabelBox = new TextBox { Name = "CharacterLabelBox", MaxLength = 64, Margin = new Padding(0, 0, 0, 6) };
 			this._characterLabelBox.Leave += (sender, e) => this.CommitCharacterLabel();
-			this._characterLabelBox.KeyDown += (sender, e) => MainForm.SettingsPanelBoxKey(e, this.CommitCharacterLabel, this.RefreshCharactersSettingsPanel);
+			// Esc reverts through CancelCharacterLabelEdit, not the refresh: the refresh keeps the text of a focused, modified box, and the box has the focus when Esc comes
+			this._characterLabelBox.KeyDown += (sender, e) => MainForm.SettingsPanelBoxKey(e, this.CommitCharacterLabel, this.CancelCharacterLabelEdit);
 			this._characterSettingsPanel.Controls.Add(this._characterLabelLabel);
 			this._characterSettingsPanel.Controls.Add(this._characterLabelBox);
 			this.BuildCharacterPanelTicks();
