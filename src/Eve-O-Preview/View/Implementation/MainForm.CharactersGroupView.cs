@@ -104,12 +104,6 @@ namespace EveOPreview.View
 			return string.Join(" / ", new[] { forward, backward }.Where(key => key != Keys.None).Select(HotkeyText.Format));
 		}
 
-		// Whether the group resumes where it left off, as last pushed
-		internal bool GroupKeepsPlace(int groupIndex)
-		{
-			return (groupIndex >= 0) && (groupIndex < this._cycleGroupHeaders.Count) && this._cycleGroupHeaders[groupIndex].KeepPlace;
-		}
-
 		// The wiring of the grid for sections: called when the grid is built
 		private void WireCharactersGroupView(DataGridView grid)
 		{
