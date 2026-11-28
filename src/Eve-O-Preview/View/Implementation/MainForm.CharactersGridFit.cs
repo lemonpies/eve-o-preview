@@ -293,7 +293,7 @@ namespace EveOPreview.View
 		// characters tab's tick box counts on every tab, so it sits beside the box when that tab is picked
 		private int CharactersFilterBarWantedWidth()
 		{
-			FlowLayoutPanel toolbar = this._charactersFilterBar;
+			FlowLayoutPanel toolbar = this._charactersToolbar;
 			if (toolbar == null)
 			{
 				return 0;

@@ -345,7 +345,7 @@ namespace EveOPreview.View
 			this._openWindowsHint.Visible = shown;
 			this._charactersGrid.Visible = !shown;
 			// The filter row filters the grid's rows, not this list: it goes with the grid
-			this._charactersFilterBar.Visible = !shown;
+			this._charactersToolbar.Visible = !shown;
 
 			if (shown)
 			{

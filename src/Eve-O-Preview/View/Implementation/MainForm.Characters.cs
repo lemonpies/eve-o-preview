@@ -22,7 +22,7 @@ namespace EveOPreview.View
 		private Panel _charactersPanel;
 		private FlowLayoutPanel _charactersTopPanel;
 		// The row right above the grid: the filter, and the Available characters tab's tick box beside it on that tab
-		private FlowLayoutPanel _charactersFilterBar;
+		private FlowLayoutPanel _charactersToolbar;
 		private ToolTip _charactersToolTip;
 		private TextBox _charactersFilterBox;
 		private bool _suppressCharacterEvents;
@@ -93,7 +93,7 @@ namespace EveOPreview.View
 			get
 			{
 				this.EnsurePageBuilt("CharactersTabPage");
-				return this._charactersFilterBar;
+				return this._charactersToolbar;
 			}
 		}
 
@@ -173,7 +173,7 @@ namespace EveOPreview.View
 			// --- Group "Known characters", the middle column: the three tabs, the filter row and the grid ---
 			this._charactersGroupBox = this.NewCharactersCard("CharactersGroupBox", "Known characters");
 
-			this._charactersFilterBar = new FlowLayoutPanel
+			this._charactersToolbar = new FlowLayoutPanel
 			{
 				Name = "CharactersFilterFlowPanel",
 				Dock = DockStyle.Top,
@@ -203,10 +203,10 @@ namespace EveOPreview.View
 			};
 			this._charactersFilterBox.TextChanged += (s, e) => this.RefreshShownCharacterRows();
 
-			this._charactersFilterBar.Controls.Add(this._charactersFilterLabel);
-			this._charactersFilterBar.Controls.Add(this._charactersFilterBox);
+			this._charactersToolbar.Controls.Add(this._charactersFilterLabel);
+			this._charactersToolbar.Controls.Add(this._charactersFilterBox);
 			// The Available characters tab's own filter, beside the box on that tab (the tabs above choose, MainForm.CharactersTabs.cs)
-			this._charactersFilterBar.Controls.Add(this.BuildExcludeSelectedGroupCheckBox());
+			this._charactersToolbar.Controls.Add(this.BuildExcludeSelectedGroupCheckBox());
 
 			// Fill first, then the docked rows (the last added docks outermost): the tabs on top, the placeholder, and the filter row right
 			// above the grid
@@ -217,7 +217,7 @@ namespace EveOPreview.View
 			this._charactersGroupBox.Controls.Add(this.BuildOpenWindowsHint());
 			// The line's height follows its text at the box's width before the box docks the line and the list (Layout is raised first)
 			this._charactersGroupBox.Layout += (sender, e) => this.FitOpenWindowsHintHeight();
-			this._charactersGroupBox.Controls.Add(this._charactersFilterBar);
+			this._charactersGroupBox.Controls.Add(this._charactersToolbar);
 			this._charactersGroupBox.Controls.Add(this.BuildCharactersPlaceholder());
 			this._charactersGroupBox.Controls.Add(this.BuildCharactersTabs());
 
@@ -387,8 +387,8 @@ namespace EveOPreview.View
 			this.RefreshCharactersGrid(rows);
 		}
 
-		// The first column's Add character… (plan 10.10 SHOULD-3; "Character…" of the "+ Add…" menu previously): a row for an alt that
-		// hasn't logged in yet, under the title EVE - <name>
+		// The first column's Add character… (plan 10.10; "Character…" of the "+ Add…" menu previously): a row for an alt that hasn't
+		// logged in yet, under the title EVE - <name>
 		private void AddCharacterByName()
 		{
 			int loads = this._charactersProfileLoads;
@@ -408,7 +408,7 @@ namespace EveOPreview.View
 		// tooltips. Also called when the language changes
 		private void RefreshCharactersTexts()
 		{
-			if (this._charactersFilterBar == null)
+			if (this._charactersToolbar == null)
 			{
 				return;
 			}
