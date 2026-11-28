@@ -250,7 +250,7 @@ namespace EveOPreview.View
 			"Shows the solar system the character is in on its preview, from EVE's log files; the other components don't change it. Default: On",
 			c => c.SystemName, (c, on) => c.SystemName = on);
 
-		// The glow's pulse (the design rule of 2026-11-27), the box under the list of the effects: on, the glow pulses about once a second
+		// The glow's pulse (the design rule of 2026-11-27), the box beside Status effects' own: on, the glow pulses about once a second
 		// (shape E); off, it stands still, with a light tint over the whole preview (shape B). Greyed with Status effects off
 		internal static readonly GameLogBoxRow StatusBleedPulseRow = new GameLogBoxRow("GameLogStatusBleedPulseCheckBox", "Pulse the glow",
 			"The glow of a status effect pulses, about once a second. Off, it stands still, with a light tint over the whole preview. Default: On",

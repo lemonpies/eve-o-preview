@@ -89,10 +89,6 @@ namespace EveOPreview.Services.Implementation
 		// cells). The dither went; the strength keeps its 64 steps and this default, which the glow maps onto its alpha at the edge
 		// (OverlayLayout.GlowEdgeAlpha)
 		public const double BleedEdgeStrength = 0.20;
-		// The dither's spread and all-over tint (0.04 and 0). The glow uses neither; they stay while the test suite's reading of the
-		// bleed (tests/suite MarkerReading) pins them in this file, and go when it reads the glow
-		public const double BleedSpreadFraction = 0.04;
-		public const double BleedTint = 0.0;
 		public const int BleedFadeFloorPixels = 3;
 		// Half of the old quarter, in step with the fade; 0.125 is exact in binary, so a floor-sized fade fits from 24 px up
 		public const double BleedFadeCeilingFraction = 0.125;

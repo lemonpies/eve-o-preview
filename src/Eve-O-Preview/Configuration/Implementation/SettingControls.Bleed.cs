@@ -18,7 +18,7 @@ namespace EveOPreview.Configuration
 
 	// The 21 bleed settings of the Overlay page's Status effects list: a slider each for the reach and the strength and a dropdown for the
 	// colour, per effect. Every one is unset (null) by default, which is the default look the painter draws, so a reset leaves the key out
-	// of the profile again. Then the glow's pulse box under them
+	// of the profile again. Then the glow's pulse box
 	public static partial class SettingControls
 	{
 		// The Status effects list's headers over the columns: their text is the part's name in the search ("Warp scrambled: Intensity X")
@@ -85,11 +85,11 @@ namespace EveOPreview.Configuration
 				c => c.GameLogDecloakEffectBleedStrength, (c, v) => c.GameLogDecloakEffectBleedStrength = v,
 				c => c.GameLogDecloakEffectBleedColor, (c, v) => c.GameLogDecloakEffectBleedColor = v);
 
-			// The glow's pulse, the box under the list's effects: on, the glow pulses (shape E), off it stands still (shape B). Under the
-			// list's title in the search, as the effects' boxes are
+			// The glow's pulse, the box beside the bleed's own box (Status effects): on, the glow pulses (shape E), off it stands still
+			// (shape B). Under that box in the search
 			ThumbnailConfiguration defaults = new ThumbnailConfiguration();
 			Register(new SettingControlEntry("GameLogStatusBleedPulse", "GameLogStatusBleedPulseCheckBox", "OverlayTabPage", SettingLevel.Normal, defaults.GameLogStatusBleedPulse,
-				c => c.GameLogStatusBleedPulse, (c, v) => c.GameLogStatusBleedPulse = (bool)v, contextControlName: "StatusEffectsTitleLabel"));
+				c => c.GameLogStatusBleedPulse, (c, v) => c.GameLogStatusBleedPulse = (bool)v, contextControlName: "GameLogStatusBleedCheckBox"));
 		}
 
 		// One effect's three settings. The tooltip and the search words of the reach and the strength are the same for every effect (the

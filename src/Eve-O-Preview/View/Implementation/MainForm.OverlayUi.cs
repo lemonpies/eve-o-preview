@@ -276,8 +276,12 @@ namespace EveOPreview.View
 				}
 			};
 			MainForm.AddGridRow(table, this.GameLogEnabledCheckBox, this.GameLogIconSizeSlider, this.BuildPositionPicker(LayoutPart.IconRow, "GameLogIconAnchorPicker"));
+			// The glow's pulse beside the bleed's box, from the size column on: the row has room for it, and the page none for a row more
+			// at the default window's height
 			this.GameLogStatusBleedCheckBox = this.BuildGameLogBox(MainForm.StatusEffectsRow);
-			MainForm.AddGridRow(table, this.GameLogStatusBleedCheckBox);
+			CheckBox pulse = this.BuildGameLogBox(MainForm.StatusBleedPulseRow);
+			MainForm.AddGridRow(table, this.GameLogStatusBleedCheckBox, pulse);
+			table.SetColumnSpan(pulse, MainForm.DummyColumn - MainForm.SizeColumn);
 
 			// Block 3: Highlight active client, its name over the size and position columns, its style under the font's heading, its colour
 			// under the edge colour's and its thickness under the edge thickness'
@@ -383,11 +387,6 @@ namespace EveOPreview.View
 				BleedRowControls bleed = this.BuildBleedControls(row.Kind);
 				MainForm.AddGridRow(this.StatusEffectsList, this.BuildGameLogBox(row), bleed.Reach, bleed.Strength, bleed.Colour);
 			}
-
-			// The glow's pulse, under the effects and their bleeds, across the list's columns
-			CheckBox pulse = this.BuildGameLogBox(MainForm.StatusBleedPulseRow);
-			MainForm.AddGridRow(this.StatusEffectsList, pulse);
-			this.StatusEffectsList.SetColumnSpan(pulse, 4);
 
 			// The gap between the two lists is the left margin of the effects' first column: their rows are not the events' rows, so their
 			// boxes are placed on purpose further in than the page's edge (the alignment rule, MainForm.Alignment.cs)
