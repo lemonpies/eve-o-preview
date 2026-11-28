@@ -6,18 +6,18 @@ using System.Windows.Forms;
 
 namespace EveOPreview.View
 {
-	// The Characters page, Groups view: drag-and-drop of a character's row. A drop on another group's row or header moves the character
-	// there (Ctrl: adds it to that group as well and keeps it in the one it came); a drop between two rows of a group puts it there; a drop
-	// on "Not in a group" takes it out of the group it was dragged. The same requests as Move to group… and the Place cells send:
+	// The Characters page, Groups view: drag-and-drop of a character's row. A drop on another group's row or header moves the character there
+	// (Ctrl: adds it to that group as well and keeps it in the one it came); a drop between two rows of a group puts it there; a drop on "Not
+	// in a group" takes it out of the group it was dragged. The same requests as Move to group… and the Place cells send:
 	// CharacterCycleGroupsSet for the groups, then CycleGroupMembershipRenumberRequested for the order, which gives the members the group's
-	// positions in the new order (CycleGroupPositions.Reorder), so typed gaps stay. Only the mouse starts a drag; the keyboard has Alt+Up,
-	// Alt+Down and the row menu. A drag stays inside the window and shows only a line between rows. The Available characters tab (the list)
-	// has a drag of its own: the selected characters, or the one under the mouse, go onto a group of the first column or onto New group
+	// positions in the new order (CycleGroupPositions.Reorder), so typed gaps stay. Only the mouse starts a drag; the keyboard has Alt+Up and
+	// Alt+Down (the row menu went). A drag stays inside the window and shows only a line between rows. The Available characters tab (the
+	// list) has a drag of its own: the selected characters, or the one under the mouse, go onto a group of the first column or onto New group
 	// (MainForm.CharactersGroupsColumn.cs), and one character dropped between two rows of the list moves there in the character order
 	// (CharacterOrder,: what Move up and Move down did), through CharacterOrderMoveRequested. The two drags are told apart by what they
 	// carry: a reorder drag of the Cycle groups tab carries the member's CharacterGridItem and starts only in the Groups layout; the
-	// Available drag carries a CharacterDragSelection and starts only on the Available characters tab. This grid reads a CharacterGridItem
-	// in the Groups layout and a CharacterDragSelection of one character on the list, and answers None to the rest; the first column reads a
+	// Available drag carries a CharacterDragSelection and starts only on the Available characters tab. This grid reads a CharacterGridItem in
+	// the Groups layout and a CharacterDragSelection of one character on the list, and answers None to the rest; the first column reads a
 	// CharacterDragSelection alone
 	public partial class MainForm
 	{

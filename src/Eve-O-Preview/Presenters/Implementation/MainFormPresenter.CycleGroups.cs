@@ -106,7 +106,8 @@ namespace EveOPreview.Presenters
 			this.View.SetCycleGroupDetail(this.FirstHotkey(group.ForwardHotkeys), this.FirstHotkey(group.BackwardHotkeys), members, group.KeepPlace);
 		}
 
-		// The Characters page's section headers show each group's keys, and its gear menu whether it resumes where it left off
+		// The Characters page's section headers and first column show each group's keys, and the first column and the Settings column
+		// whether it resumes where it left off
 		private void PushCycleGroupHeadersToView()
 		{
 			this.View.CycleGroupHeaders = this.CycleGroups
@@ -266,8 +267,8 @@ namespace EveOPreview.Presenters
 			this.PushSelectedCycleGroupDetail();
 		}
 
-		// The Characters page's group menu: the group moves one place earlier (-1) or later (+1) in the groups' order, which is the order
-		// of the sections and of the group columns. The group editor's selection stays on the same group
+		// The Characters page's Move group up and Move group down (the Settings column's by design, the group's menu before): the group moves one place earlier (-1) or later
+		// (+1) in the groups' order, which is the order of the first column's rows. The group editor's selection stays on the same group
 		private async void MoveCycleGroup(int index, int offset)
 		{
 			List<CycleGroupConfiguration> groups = this.CycleGroups;

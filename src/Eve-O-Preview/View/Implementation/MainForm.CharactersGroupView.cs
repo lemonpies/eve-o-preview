@@ -25,7 +25,7 @@ namespace EveOPreview.View
 	// groups tab (the one section of the group the first column has picked) the Place column shows each member's place, and Alt+Up and
 	// Alt+Down move the selected member in its group's cycle, as a drag does (MainForm.CharactersDrag.cs); on the Available characters tab
 	// they move the character in the character order, as a drag there does. Which tab the grid lists for: MainForm.CharactersTabs.cs. The
-	// "Add member…" picker and the group's menu are in MainForm.CharactersAddMembers.cs
+	// "Add member…" picker is in MainForm.CharactersAddMembers.cs
 	public partial class MainForm
 	{
 		private const string CharacterPlaceColumn = "PlaceColumn";
@@ -79,7 +79,7 @@ namespace EveOPreview.View
 		private IReadOnlyList<(Keys Forward, Keys Backward, bool KeepPlace)> _cycleGroupHeaders = Array.Empty<(Keys, Keys, bool)>();
 
 		// The keys and the resume choice of each group, pushed by the presenter; the section header and the first column's rows show the
-		// keys, the gear menu and the settings column the choice
+		// keys, the first column's rows and the settings column the choice
 		public IReadOnlyList<(Keys Forward, Keys Backward, bool KeepPlace)> CycleGroupHeaders
 		{
 			get => this._cycleGroupHeaders;
@@ -484,8 +484,8 @@ namespace EveOPreview.View
 
 		// --- Keys and mouse on the grid ---
 
-		// Alt+Up and Alt+Down move the selected row; Enter on a group's header opens "Add member…"; the menu key (or Shift+F10) opens the
-		// menu of the row or header. true: the key is handled
+		// Alt+Up and Alt+Down move the selected row; Enter on a group's header opens "Add member…". The page has no menus, so the menu
+		// key and Shift+F10 are the grid's own. true: the key is handled
 		private bool HandleCharactersGroupKey(KeyEventArgs e)
 		{
 			if (this.CharactersTextEditIsOpen())
@@ -496,10 +496,6 @@ namespace EveOPreview.View
 			if (e.Alt && !e.Control && !e.Shift && ((e.KeyCode == Keys.Up) || (e.KeyCode == Keys.Down)))
 			{
 				this.MoveSelectedInView((e.KeyCode == Keys.Up) ? -1 : 1);
-			}
-			else if ((e.KeyCode == Keys.Apps) || (e.Shift && (e.KeyCode == Keys.F10)))
-			{
-				this.ShowMenuOfGridItem(this.CurrentGridItem());
 			}
 			else if ((e.KeyCode == Keys.Enter) && (this.CurrentGridItem() is CharacterGridItem header) && header.IsHeader && (header.GroupIndex >= 0))
 			{
@@ -525,50 +521,21 @@ namespace EveOPreview.View
 			}
 		}
 
-		// A click on a header's "Add member…" or its gear, a right click on a header (the group's menu) or on a character's row (its group
-		// menu). The rest is the grid's own
+		// A click on a header's "Add member…". The rest is the grid's own: a right click opens no menu (the Settings column holds every
+		// action)
 		private void CharactersGrid_MouseClick(object sender, MouseEventArgs e)
 		{
 			DataGridView.HitTestInfo hit = this._charactersGrid.HitTest(e.X, e.Y);
 			CharacterGridItem item = (hit.Type == DataGridViewHitTestType.Cell) ? this.GridItemAt(hit.RowIndex) : null;
-			if (item == null)
+			if ((item == null) || (e.Button != MouseButtons.Left) || !item.IsHeader || (item.GroupIndex < 0))
 			{
 				return;
 			}
 
-			if (e.Button == MouseButtons.Right)
+			GroupHeaderPart part = this.HitGroupHeaderPart(hit.RowIndex, e.Location);
+			if (part != GroupHeaderPart.None)
 			{
-				this._charactersGrid.CurrentCell = this._charactersGrid.Rows[hit.RowIndex].Cells[hit.ColumnIndex];
-				this.RunAfterClick(() => this.ShowMenuOfGridItem(item));
-			}
-			else if ((e.Button == MouseButtons.Left) && item.IsHeader && (item.GroupIndex >= 0))
-			{
-				GroupHeaderPart part = this.HitGroupHeaderPart(hit.RowIndex, e.Location);
-				if (part != GroupHeaderPart.None)
-				{
-					this.RunAfterClick(() => this.ActivateGroupHeader(item.GroupIndex, part));
-				}
-			}
-		}
-
-		// The menu of a header (the group's) or of a character's row (its groups)
-		private void ShowMenuOfGridItem(CharacterGridItem item)
-		{
-			if (item == null)
-			{
-				return;
-			}
-
-			if (item.IsHeader)
-			{
-				if (item.GroupIndex >= 0)
-				{
-					this.ShowHeaderMenu(this.BuildGroupSectionMenu(item.GroupIndex));
-				}
-			}
-			else if (this._cycleGroupNames.Count > 0)
-			{
-				this.ShowHeaderMenu(this.BuildCharacterGroupMenu(item));
+				this.RunAfterClick(() => this.ActivateGroupHeader(item.GroupIndex, part));
 			}
 		}
 
@@ -577,28 +544,25 @@ namespace EveOPreview.View
 		internal enum GroupHeaderPart
 		{
 			None,
-			Add,
-			Gear
+			Add
 		}
 
-		private const string GroupGearGlyph = "⚙";
-
-		// Where "Add member…" and the gear are in a header's band; empty for "Not in a group", which has neither
-		private (Rectangle Add, Rectangle Gear) GroupHeaderParts(Rectangle band, bool hasGroupActions)
+		// Where "Add member…" is in a header's band, at its right end; empty for "Not in a group", which has none. The gear that stood after
+		// it went: the group's actions are in the Settings column
+		private Rectangle GroupHeaderAddPart(Rectangle band, bool hasGroupActions)
 		{
 			if (!hasGroupActions)
 			{
-				return (Rectangle.Empty, Rectangle.Empty);
+				return Rectangle.Empty;
 			}
 
 			int pad = this.LogicalToDeviceUnits(6);
-			Rectangle gear = new Rectangle(band.Right - this.LogicalToDeviceUnits(26) - pad, band.Y, this.LogicalToDeviceUnits(26), band.Height);
 			int addWidth = TextRenderer.MeasureText(this.CharactersText("AddMemberLink", "Add member…"), MainForm.BodyFont).Width + (2 * pad);
-			return (new Rectangle(gear.X - addWidth, band.Y, addWidth, band.Height), gear);
+			return new Rectangle(band.Right - pad - addWidth, band.Y, addWidth, band.Height);
 		}
 
 		// The width of a header's band: the grid's client area without the vertical scroll bar, which the grid shows over its right edge
-		// when the rows need one (the gear would lie half under it)
+		// when the rows need one ("Add member…" would lie half under it)
 		internal int GroupHeaderBandWidth()
 		{
 			return this.CharacterScrollingArea().Right;
@@ -613,26 +577,16 @@ namespace EveOPreview.View
 		// Which part of a group's header a point of the grid (its client coordinates) is on
 		internal GroupHeaderPart HitGroupHeaderPart(int rowIndex, Point clientPoint)
 		{
-			Rectangle band = this.GroupHeaderBand(rowIndex);
-			(Rectangle add, Rectangle gear) = this.GroupHeaderParts(band, true);
-			if (gear.Contains(clientPoint))
-			{
-				return GroupHeaderPart.Gear;
-			}
-
+			Rectangle add = this.GroupHeaderAddPart(this.GroupHeaderBand(rowIndex), true);
 			return add.Contains(clientPoint) ? GroupHeaderPart.Add : GroupHeaderPart.None;
 		}
 
-		// "Add member…" opens the picker for the group, the gear its menu
+		// "Add member…" opens the picker for the group
 		internal void ActivateGroupHeader(int groupIndex, GroupHeaderPart part)
 		{
 			if (part == GroupHeaderPart.Add)
 			{
 				this.PromptAddMembers(groupIndex);
-			}
-			else if (part == GroupHeaderPart.Gear)
-			{
-				this.ShowHeaderMenu(this.BuildGroupSectionMenu(groupIndex));
 			}
 		}
 
@@ -643,8 +597,8 @@ namespace EveOPreview.View
 				: this.CharactersText("NotInAGroup", "Not in a group");
 		}
 
-		// A section header is painted over the whole row: its name and size, then "Add member…" and the gear, in the palette's colors. The
-		// grid does not paint the row's cells
+		// A section header is painted over the whole row: its name and size, then "Add member…", in the palette's colors. The grid does not
+		// paint the row's cells
 		private void CharactersGrid_RowPrePaint(object sender, DataGridViewRowPrePaintEventArgs e)
 		{
 			CharacterGridItem item = this.GridItemAt(e.RowIndex);
@@ -667,7 +621,7 @@ namespace EveOPreview.View
 				e.Graphics.DrawLine(line, band.Left, band.Bottom - 1, band.Right, band.Bottom - 1);
 			}
 
-			(Rectangle add, Rectangle gear) = this.GroupHeaderParts(band, item.GroupIndex >= 0);
+			Rectangle add = this.GroupHeaderAddPart(band, item.GroupIndex >= 0);
 			int right = (item.GroupIndex >= 0) ? add.X : band.Right;
 			Rectangle text = new Rectangle(band.X + this.LogicalToDeviceUnits(6), band.Y, Math.Max(0, right - band.X - this.LogicalToDeviceUnits(10)), band.Height);
 			TextFormatFlags flags = TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix | TextFormatFlags.EndEllipsis;
@@ -686,11 +640,6 @@ namespace EveOPreview.View
 			{
 				TextRenderer.DrawText(e.Graphics, this.CharactersText("AddMemberLink", "Add member…"), MainForm.BodyFont, add, palette.HeaderLinkText,
 					TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix);
-				using (Font symbols = new Font("Segoe UI Symbol", MainForm.BodyFont.Size + 3f))
-				{
-					TextRenderer.DrawText(e.Graphics, MainForm.GroupGearGlyph, symbols, gear, palette.BodyText,
-						TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix);
-				}
 			}
 
 			if (current && grid.Focused)

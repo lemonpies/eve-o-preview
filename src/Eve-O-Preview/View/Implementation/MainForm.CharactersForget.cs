@@ -5,11 +5,11 @@ using EveOPreview.Configuration.Implementation;
 
 namespace EveOPreview.View
 {
-	// The "Characters" page, part 5: Forget (settings GUI plan 4.1, 4.8 item 7) and its confirmation. Forget is an item of the row's gear
-	// menu (MainForm.CharactersGear.cs), offered with the switch on or off (plan 10.11 P12); it acts on the row whose gear was clicked, on
-	// the Available characters tab (a member's row of the Cycle groups tab has the bin instead). The presenter takes the settings out; the
-	// view asks first, and says what goes: the settings of the character in this profile by name and number, the cycle groups that still
-	// hold it by name, and the imported rows, which leave every profile.
+	// The "Characters" page, part 5: Forget (settings GUI plan 4.1, 4.8 item 7) and its confirmation. Forget is a button of the Settings
+	// column (MainForm.CharactersSettingsActions.cs; an item of the row's gear menu until then), offered with the switch on or off (plan
+	// 10.11 P12); it acts on the character the column shows. The presenter takes the settings out; the view asks first, and says what
+	// goes: the settings of the character in this profile by name and number, the cycle groups that still hold it by name, and the
+	// imported rows, which leave every profile.
 	public partial class MainForm
 	{
 		// The grid's current row changed, or the rows were replaced: the placeholder row is shown with no rows, the Available characters

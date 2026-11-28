@@ -7,13 +7,12 @@ using EveOPreview.Configuration.Implementation;
 
 namespace EveOPreview.View
 {
-	// The "Characters" page, part 1 (settings GUI plan 4, step 8): the page itself (its intro line and its three columns,: the cycle groups on the
-	// left with the ways in on top, the group "Known characters" in the middle with the three tabs on top and the filter row right above the grid,
-	// which takes the page's height, and the settings of the picked character or group on the right), the rows the presenter pushes and the filter
-	// over them. The grid, its columns and its edits are in MainForm.CharactersGrid.cs; each row's gear opens its menu
-	// (MainForm.CharactersGear.cs), whose first item opens the character's own window (MainForm.CharacterOther.cs); the Cores and Login screens
-	// windows open from the General page. It replaces the Active Clients tab (its Hide preview ticks), the Hotkeys page's per-client rows and the
-	// ticks of the group member list
+	// The "Characters" page, part 1 (settings GUI plan 4, step 8): the page itself (its intro line and its three columns,: the cycle groups on the left with the ways in on top, the
+	// group "Known characters" in the middle with the three tabs on top and the filter row right above the grid, which takes the page's height, and the settings of the picked
+	// character or group on the right), the rows the presenter pushes and the filter over them. The grid, its columns and its edits are in MainForm.CharactersGrid.cs; a click on a
+	// row or a group shows it in the settings column, whose "More settings…" opens the character's own window (MainForm.CharactersSettingsActions.cs, MainForm.CharacterOther.cs);
+	// the Cores and Login screens windows open from the General page. It replaces the Active Clients tab (its Hide preview ticks), the Hotkeys page's per-client rows and the ticks
+	// of the group member list
 	public partial class MainForm
 	{
 		private const string CharactersKeyPrefix = ".ContentTabControl.CharactersTabPage.";

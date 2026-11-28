@@ -7,18 +7,18 @@ using EveOPreview.Configuration.Implementation;
 
 namespace EveOPreview.View
 {
-	// The "Characters" page, the first column (laid out top down as did on 2026-11-27): the buttons Import characters, Import cycle
-	// groups, Import launch groups and Add character…, a gap, New group, then one row per cycle group with its name, its member count,
-	// both cycle keys and whether it resumes where it left off. The picked row is the group the middle column's Cycle groups tab shows;
-	// the row's gear opens the group's settings in the third column. With no cycle group at all the column holds its buttons and nothing
-	// else: nothing here makes a group for the player. The rows and the New group button are the drop targets of a drag from the Available
-	// characters tab (MainForm.CharactersDrag.cs): they take only its CharacterDragSelection (a member's reorder drag carries a
-	// CharacterGridItem, which they refuse), both show they will take the drop for the length of the drag, a drop on a row adds the
-	// characters to that group's end, and a drop on the button asks the New group question with them in the group it makes
+	// The "Characters" page, the first column (laid out top down as did on 2026-11-27): the buttons Import characters, Import cycle groups,
+	// Import launch groups and Add character…, a gap, New group, then one row per cycle group with its name, its member count, both cycle
+	// keys and whether it resumes where it left off. The picked row is the group the middle column's Cycle groups tab shows, and a click on
+	// a row (the keyboard moving to it) also shows the group's settings in the third column, every time (the row's gear did until then).
+	// With no cycle group at all the column holds its buttons and nothing else: nothing here makes a group for the player. The rows and the
+	// New group button are the drop targets of a drag from the Available characters tab (MainForm.CharactersDrag.cs): they take only its
+	// CharacterDragSelection (a member's reorder drag carries a CharacterGridItem, which they refuse), both show they will take the drop for
+	// the length of the drag, a drop on a row adds the characters to that group's end, and a drop on the button asks the New group question
+	// with them in the group it makes
 	public partial class MainForm
 	{
 		private const string CycleGroupNameColumn = "GroupColumn";
-		private const string CycleGroupSettingsColumn = "GroupSettingsColumn";
 		// The frame the drop targets show while a drag is on, in logical pixels
 		private const int DropTargetFrameWidth = 2;
 
@@ -212,7 +212,7 @@ namespace EveOPreview.View
 			return new[] { this._charactersImportButton, this._importCycleGroupsButton, this._importLaunchGroupsButton, this._addCharacterByNameButton, this._newCycleGroupButton };
 		}
 
-		// The rows: one text cell painted as two lines (the name with the member count, then the keys and the resume choice) and the gear
+		// The rows: one text cell painted as two lines (the name with the member count, then the keys and the resume choice)
 		private DataGridView BuildCycleGroupsGrid()
 		{
 			this._cycleGroupsGrid = new DataGridView
@@ -246,51 +246,32 @@ namespace EveOPreview.View
 				ReadOnly = true,
 				SortMode = DataGridViewColumnSortMode.NotSortable
 			});
-			this._cycleGroupsGrid.Columns.Add(new DataGridViewButtonColumn
-			{
-				Name = MainForm.CycleGroupSettingsColumn,
-				HeaderText = string.Empty,
-				Width = this.LogicalToDeviceUnits(32),
-				SortMode = DataGridViewColumnSortMode.NotSortable,
-				Text = MainForm.GroupGearGlyph,
-				UseColumnTextForButtonValue = true,
-				FlatStyle = FlatStyle.Standard
-			});
 
 			this._cycleGroupsGrid.CellPainting += this.CycleGroupsGrid_CellPainting;
-			this._cycleGroupsGrid.CellContentClick += (sender, e) =>
-			{
-				if ((e.RowIndex >= 0) && (e.ColumnIndex == this._cycleGroupsGrid.Columns[MainForm.CycleGroupSettingsColumn].Index))
-				{
-					this.ShowGroupInSettingsPanel(e.RowIndex);
-				}
-			};
+			// The keyboard (or a click) moved the current row to another group: that group is picked. A row the column's own refresh made
+			// current is no pick (_cycleGroupsGridSync), nor is the row that holds the picked group already
 			this._cycleGroupsGrid.SelectionChanged += (sender, e) =>
 			{
 				int row = this._cycleGroupsGrid.CurrentCell?.RowIndex ?? -1;
-				if ((this._cycleGroupsGridSync == 0) && (row >= 0))
+				if ((this._cycleGroupsGridSync == 0) && (row >= 0) && (row != this.PickedCycleGroupIndex))
 				{
 					this.PickCycleGroup(row);
 				}
 			};
-			// Enter on a row opens the group's settings, as its gear does
-			this._cycleGroupsGrid.KeyDown += (sender, e) =>
+			// A click on a row picks its group even when the row is current already, so the Settings column shows the group again after a
+			// character was shown there (the GUI walk of 2026-11-28, item 10)
+			this._cycleGroupsGrid.CellClick += (sender, e) =>
 			{
-				int row = this._cycleGroupsGrid.CurrentCell?.RowIndex ?? -1;
-				if ((e.KeyCode == Keys.Enter) && (row >= 0))
+				if (e.RowIndex >= 0)
 				{
-					this.ShowGroupInSettingsPanel(row);
-					e.Handled = true;
-					e.SuppressKeyPress = true;
+					this.PickCycleGroup(e.RowIndex);
 				}
 			};
 			this._cycleGroupsGrid.CellToolTipTextNeeded += (sender, e) =>
 			{
 				if ((e.RowIndex >= 0) && (e.ColumnIndex >= 0))
 				{
-					e.ToolTipText = (e.ColumnIndex == this._cycleGroupsGrid.Columns[MainForm.CycleGroupSettingsColumn].Index)
-						? this._cycleGroupsGrid.Columns[MainForm.CycleGroupSettingsColumn].ToolTipText
-						: this.CycleGroupRowTitleText(e.RowIndex) + Environment.NewLine + this.CycleGroupRowDetailText(e.RowIndex);
+					e.ToolTipText = this.CycleGroupRowTitleText(e.RowIndex) + Environment.NewLine + this.CycleGroupRowDetailText(e.RowIndex);
 				}
 			};
 			// A value a cell can't take is shown as the cell's default, not as a dialog, as the Characters grid does
@@ -531,29 +512,38 @@ namespace EveOPreview.View
 			}
 		}
 
-		// The player picked a group (a click on its row, or a test): the Cycle groups tab shows its members, the presenter's selection
-		// follows (the Cycle groups window opens on it), and the settings column, while it shows a group, shows this one
+		// The player picked a group (a click on its row, the keyboard moving to it, or a test): the group is the one the Cycle groups tab
+		// shows (SelectCycleGroup), and the settings column shows its settings, whatever it showed before (before, only while it showed a
+		// group, so a group picked after a character did not reach it)
 		internal void PickCycleGroup(int index)
+		{
+			if (!this.SelectCycleGroup(index))
+			{
+				return;
+			}
+
+			this.ShowGroupInSettingsPanel(index);
+		}
+
+		// The group the Cycle groups tab shows: its members there, and the presenter's selection follows (the Cycle groups window opens on
+		// it). The settings column is left as it is. false: there is no such group
+		private bool SelectCycleGroup(int index)
 		{
 			if ((index < 0) || (index >= this._cycleGroupNames.Count))
 			{
-				return;
+				return false;
 			}
 
 			bool changed = index != this.PickedCycleGroupIndex;
 			this._selectedCycleGroupIndex = index;
 			this.SyncCycleGroupsGridSelection();
-			if (!changed)
+			if (changed)
 			{
-				return;
+				this.CycleGroupSelected?.Invoke(index);
+				this.RefreshShownCharacterRows();
 			}
 
-			this.CycleGroupSelected?.Invoke(index);
-			this.RefreshShownCharacterRows();
-			if (this._settingsPanelGroupIndex >= 0)
-			{
-				this.ShowGroupInSettingsPanel(index);
-			}
+			return true;
 		}
 
 		// "Fleet · 2 members"
@@ -613,9 +603,9 @@ namespace EveOPreview.View
 			e.Handled = true;
 		}
 
-		// "New group" (the button) and the header menus' "Add new group…" (MainForm.CycleGroupsWindow.cs): the presenter asks the one question
-		// (PromptNewCycleGroup: the name, the keys, the resume choice) and adds the group, which the column then picks. An empty name gives the
-		// next free "Cycle group N". A drop on the button asks the same question with the dropped characters (DropOnNewGroup)
+		// "New group" (the button; the header menus' "Add new group…" previously): the presenter asks the one question (PromptNewCycleGroup:
+		// the name, the keys, the resume choice) and adds the group, which the column then picks. An empty name gives the next free "Cycle
+		// group N". A drop on the button asks the same question with the dropped characters (DropOnNewGroup)
 		private void RequestNewCycleGroup()
 		{
 			this.CycleGroupCreateRequested?.Invoke(new List<string>());
@@ -646,8 +636,6 @@ namespace EveOPreview.View
 			this._charactersImportButton.Text = this.CharactersText("CharactersImportButton", "Import characters");
 			this._importLaunchGroupsButton.Text = this.CharactersText("ImportLaunchGroupsButton", "Import launch groups");
 			this._addCharacterByNameButton.Text = this.CharactersText("AddCharacterByNameButton", "Add character…");
-			this._cycleGroupsGrid.Columns[MainForm.CycleGroupSettingsColumn].ToolTipText = this.CharactersText(MainForm.CycleGroupSettingsColumn + ".ToolTip",
-				"Opens this group's settings in the Settings column: its name, its keys and whether it resumes where it left off. Default: none");
 			this.RefreshCycleGroupsColumn();
 		}
 

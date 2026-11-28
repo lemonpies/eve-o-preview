@@ -4,7 +4,7 @@ namespace EveOPreview.View
 {
 	// The "Characters" page, part 2b: the hotkey cell's accessible default action. A text cell's own default action only selects it,
 	// so an accessibility tool's Invoke (a screen reader, Narrator) never opened the hotkey box that a click or F2 opens. The cell
-	// answers it with the click's own path (CharactersGrid_CellClick), as the gear does through its button cell
+	// answers it with the click's own path (CharactersGrid_CellClick), as the bin does through its button cell
 	public partial class MainForm
 	{
 		private sealed class CharacterHotkeyCell : DataGridViewTextBoxCell

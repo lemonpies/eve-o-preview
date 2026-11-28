@@ -6,12 +6,13 @@ using EveOPreview.Configuration.Implementation;
 
 namespace EveOPreview.View
 {
-	// The "Characters" page, the third column: the settings of one subject, and it says which. A character, picked in the middle column's
-	// grid: its label, the tick boxes that were the row's (MainForm.CharacterPanelTicks.cs), and under them the rest of its settings as
-	// drawn (EnsureCharacterPanelPart). A cycle group, whose settings the first column's gear opened: its name, its two cycle keys and
-	// whether it resumes where it left off, the work the Cycle groups window does; that window stays (the search, the reset menu and "Add
-	// from launcher…" open it), and this column is a second way. Every edit goes to the presenter by the path the grid or the window uses,
-	// and the presenter's pushes fill the column again
+	// The "Characters" page, the third column: the settings of one subject, and it says which: the character clicked in the middle column's
+	// grid or the group clicked in the first column, whichever was clicked last. A character: its label, the tick boxes that were the row's
+	// (MainForm.CharacterPanelTicks.cs), under them the rest of its settings as drawn (EnsureCharacterPanelPart), and its actions. A cycle
+	// group: its name, its two cycle keys and whether it resumes where it left off, the work the Cycle groups window does (that window
+	// stays: the search and the presenter open it), and its actions. The actions are what the gears and the right-click menus held
+	// (MainForm.CharactersSettingsActions.cs). Every edit goes to the presenter by the path the grid or the window uses, and the
+	// presenter's pushes fill the column again
 	public partial class MainForm
 	{
 		private const int SettingsPanelKeyBoxWidth = 120;
@@ -167,10 +168,13 @@ namespace EveOPreview.View
 			this._groupSettingsPanel.Controls.Add(this._groupBackLabel);
 			this._groupSettingsPanel.Controls.Add(MainForm.NewSettingsPanelKeyRow("GroupBackKeyRow", this._groupBackKeyBox, this._groupBackKeysButton));
 			this._groupSettingsPanel.Controls.Add(this._groupKeepPlaceCheckBox);
+			this._groupSettingsPanel.Controls.Add(this.BuildGroupActions());
 
 			this._settingsPanelFlow.Controls.Add(this._settingsSubjectLabel);
 			this._settingsPanelFlow.Controls.Add(this._characterSettingsPanel);
 			this._settingsPanelFlow.Controls.Add(this._groupSettingsPanel);
+			// The character's actions stand under the whole of its settings, which are made the first time a character is picked
+			this._settingsPanelFlow.Controls.Add(this.BuildCharacterActions());
 			this._settingsPanelFlow.Resize += (sender, e) => this.FitSettingsPanelWidths();
 			this._settingsColumnGroupBox.Controls.Add(this._settingsPanelFlow);
 			this.RefreshCharactersSettingsPanel();
@@ -268,8 +272,8 @@ namespace EveOPreview.View
 			e.SuppressKeyPress = true;
 		}
 
-		// The width the column needs for its rows in the window's language: a key box with its button, the widest label, or a character's preview
-		// mode row, and room for the scroll bar the sections a player opens may need
+		// The width the column needs for its rows in the window's language: a key box with its button, the widest label, a character's preview
+		// mode row or the widest action button, and room for the scroll bar the sections a player opens may need
 		private int SettingsPanelWantedWidth()
 		{
 			if (this._settingsPanelFlow == null)
@@ -280,7 +284,8 @@ namespace EveOPreview.View
 			int keyRow = this._groupForwardKeyBox.Width + this._groupForwardKeyBox.Margin.Horizontal
 				+ Math.Max(this._groupForwardKeysButton.GetPreferredSize(Size.Empty).Width, this._groupBackKeysButton.GetPreferredSize(Size.Empty).Width);
 			int labels = new[] { this._characterLabelLabel, this._groupNameLabel, this._groupForwardLabel, this._groupBackLabel }.Max(label => label.GetPreferredSize(Size.Empty).Width);
-			return Math.Max(Math.Max(keyRow, labels), this.CharacterPanelWantedWidth()) + SystemInformation.VerticalScrollBarWidth;
+			int rows = Math.Max(Math.Max(keyRow, labels), Math.Max(this.CharacterPanelWantedWidth(), this.SettingsActionsWantedWidth()));
+			return rows + SystemInformation.VerticalScrollBarWidth;
 		}
 
 		// The boxes take the column's width less the scroll bar's, whether it shows or not (a width that followed the bar would make it come and
@@ -298,6 +303,7 @@ namespace EveOPreview.View
 			this._settingsSubjectLabel.MaximumSize = new Size(inner, 0);
 			this._characterLabelBox.Width = inner;
 			this._groupNameBox.Width = inner;
+			this.FitSettingsActions(inner);
 			// The resume box wraps when the column is narrower than its words (the native glyph takes about 20 px)
 			int glyph = this.LogicalToDeviceUnits(20);
 			Size words = TextRenderer.MeasureText(this._groupKeepPlaceCheckBox.Text, this._groupKeepPlaceCheckBox.Font, new Size(Math.Max(1, inner - glyph - 2), int.MaxValue), TextFormatFlags.NoPrefix | TextFormatFlags.WordBreak);
@@ -305,7 +311,7 @@ namespace EveOPreview.View
 			this._groupKeepPlaceCheckBox.Size = new Size(inner, Math.Max(this.LogicalToDeviceUnits(20), words.Height + this.LogicalToDeviceUnits(4)));
 		}
 
-		// The grid's current character: the column shows its settings
+		// The grid's current character, or a click on a character's row: the column shows its settings
 		internal void ShowCharacterInSettingsPanel(string title)
 		{
 			bool another = title != this._settingsPanelCharacterTitle;
@@ -319,17 +325,11 @@ namespace EveOPreview.View
 			}
 		}
 
-		// A group's gear in the first column: the column shows the group's settings, and the group is the picked one
-		internal void ShowGroupInSettingsPanel(int groupIndex)
+		// A group picked in the first column (PickCycleGroup, which has checked the index): the column shows the group's settings
+		private void ShowGroupInSettingsPanel(int groupIndex)
 		{
-			if ((groupIndex < 0) || (groupIndex >= this._cycleGroupNames.Count))
-			{
-				return;
-			}
-
 			this._settingsPanelGroupIndex = groupIndex;
 			this._settingsPanelCharacterTitle = null;
-			this.PickCycleGroup(groupIndex);
 			this.RefreshCharactersSettingsPanel();
 		}
 
@@ -389,6 +389,7 @@ namespace EveOPreview.View
 					// Its tick boxes under its label (MainForm.CharacterPanelTicks.cs), and the rest of its settings under them (FillCharacterPanel)
 					this.FillCharacterPanelTicks(character);
 					this.FillCharacterPanel(character);
+					this.FillCharacterActions(character);
 				}
 				else if (this._settingsPanelGroupIndex >= 0)
 				{
@@ -404,6 +405,7 @@ namespace EveOPreview.View
 					this._groupForwardKeyBox.SetHotkeySilently(forward);
 					this._groupBackKeyBox.SetHotkeySilently(backward);
 					this._groupKeepPlaceCheckBox.Checked = keepPlace;
+					this.FillGroupActions(index);
 				}
 				else
 				{
@@ -411,6 +413,7 @@ namespace EveOPreview.View
 				}
 
 				this._characterSettingsPanel.Visible = character != null;
+				this._characterActionsPanel.Visible = character != null;
 				this._groupSettingsPanel.Visible = (character == null) && (this._settingsPanelGroupIndex >= 0);
 			}
 			finally
@@ -440,8 +443,8 @@ namespace EveOPreview.View
 			this.CharacterLabelChanged?.Invoke(row.Title, label);
 		}
 
-		// The name box: the same request as Rename… of the group's menu. The presenter refuses a name another group has and pushes nothing
-		// then, so the box shows the group's name again
+		// The name box: the request Rename… of the group's menu made previously took the menu away. The presenter refuses a name another
+		// group has and pushes nothing then, so the box shows the group's name again
 		private void CommitGroupName()
 		{
 			int index = this._settingsPanelGroupIndex;
@@ -478,6 +481,7 @@ namespace EveOPreview.View
 			this._groupKeepPlaceCheckBox.Text = this.TabText("CharactersTabPage", "CycleGroupKeepPlaceCheckBox", "Resume where this group left off");
 			this._groupForwardKeyBox.FitToEmptyText(this.LogicalToDeviceUnits(MainForm.SettingsPanelKeyBoxWidth));
 			this._groupBackKeyBox.FitToEmptyText(this.LogicalToDeviceUnits(MainForm.SettingsPanelKeyBoxWidth));
+			this.RefreshSettingsActionTexts();
 			this.RefreshCharacterPanelTickTexts();
 			this.RefreshCharacterPanelTexts();
 			this.FitSettingsPanelWidths();
@@ -492,6 +496,7 @@ namespace EveOPreview.View
 			this._charactersToolTip.SetToolTip(this._groupNameBox, this.CharactersText("GroupNameBox.ToolTip",
 				"Renames the cycle group: type the new name and press Enter, or leave the box. Default: the name it was made with"));
 			this._charactersToolTip.SetToolTip(this._groupKeepPlaceCheckBox, this.TabText("CharactersTabPage", "CycleGroupKeepPlaceCheckBox.ToolTip", MainForm.CycleKeepPlaceToolTipText));
+			this.InitSettingsActionToolTips();
 		}
 	}
 }

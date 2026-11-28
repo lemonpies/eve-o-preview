@@ -7,10 +7,11 @@ using EveOPreview.Configuration.Implementation;
 
 namespace EveOPreview.View
 {
-	// The "Characters" page, part 7: what the groups view does to a group's members. "Add member…" in a group's header (the picker that
-	// the group editor had before the Hotkeys page went, 88aaf1818), the group's menu (the gear) and the menu of a character's row
-	// (Move to group…, Also add to…, Remove from…). Every change goes to the presenter as a request, which saves it and pushes the rows
-	// again
+	// The "Characters" page, part 7: what the groups view does to a group's members. "Add member…" in a group's header and in the group's
+	// Settings column (the picker that the group editor had before the Hotkeys page went, 88aaf1818), and the request that puts a character
+	// in exactly the groups given (the drag, the bin). The group's menu and the menu of a character's row went: the Settings column holds
+	// their actions, and a drag or the bin moves a member. Every change goes to the presenter as a request, which saves it and pushes the
+	// rows again
 	public partial class MainForm
 	{
 		// The profile load the open "Add member…" picker was built in: a profile switch while it is open drops what it picked
@@ -123,114 +124,6 @@ namespace EveOPreview.View
 
 			List<string> picked = titles.ToList();
 			this.InCharactersGridEvent(() => this.CycleGroupMembersAddRequested?.Invoke(groupIndex, picked));
-		}
-
-		// The menu of a group's gear (and of a right click on its header): Add member…, the group's keys, Rename, Move group up and down,
-		// Resume where it left off, Remove, and Add new group… (BuildCycleGroupHeaderMenu's menu, with the group's own entries added)
-		internal ContextMenuStrip BuildGroupSectionMenu(int groupIndex)
-		{
-			ContextMenuStrip menu = this.BuildCycleGroupHeaderMenu(groupIndex);
-			menu.Name = "CharactersGroupSectionMenu";
-
-			ToolStripMenuItem addMember = new ToolStripMenuItem
-			{
-				Name = "AddMemberMenuItem",
-				Text = this.CharactersText("AddMemberLink", "Add member…")
-			};
-			addMember.Click += (s, e) => this.RunAfterClick(() => this.PromptAddMembers(groupIndex));
-
-			ToolStripMenuItem moveUp = new ToolStripMenuItem
-			{
-				Name = "MoveGroupUpMenuItem",
-				Text = this.CharactersText("GroupMenuMoveUp", "Move group up"),
-				Enabled = groupIndex > 0
-			};
-			moveUp.Click += (s, e) => this.CycleGroupMoveRequested?.Invoke(groupIndex, -1);
-
-			ToolStripMenuItem moveDown = new ToolStripMenuItem
-			{
-				Name = "MoveGroupDownMenuItem",
-				Text = this.CharactersText("GroupMenuMoveDown", "Move group down"),
-				Enabled = groupIndex < this._cycleGroupNames.Count - 1
-			};
-			moveDown.Click += (s, e) => this.CycleGroupMoveRequested?.Invoke(groupIndex, 1);
-
-			// The group's choice to go on where it left off (the Cycle groups window's check box), shown as it was last pushed
-			bool keepsPlace = this.GroupKeepsPlace(groupIndex);
-			ToolStripMenuItem resume = new ToolStripMenuItem
-			{
-				Name = "ResumeGroupMenuItem",
-				Text = this.TabText("CharactersTabPage", "CycleGroupKeepPlaceCheckBox", "Resume where this group left off"),
-				ToolTipText = this.TabText("CharactersTabPage", "CycleGroupKeepPlaceCheckBox.ToolTip", MainForm.CycleKeepPlaceToolTipText),
-				Checked = keepsPlace,
-				CheckOnClick = false
-			};
-			resume.Click += (s, e) => this.CycleGroupKeepPlaceChanged?.Invoke(groupIndex, !keepsPlace);
-
-			// The menu holds Configure hotkeys…, Rename, Remove, a separator and Add new group…: Add member… goes first, the resume
-			// choice after the keys, the moves after Rename
-			menu.Items.Insert(0, addMember);
-			menu.Items.Insert(2, resume);
-			menu.Items.Insert(4, moveUp);
-			menu.Items.Insert(5, moveDown);
-			return menu;
-		}
-
-		// The menu of a character's row in the Groups view: where it can go from the group it is listed under. A character in no group can
-		// only be added; in a group it can move to another (which takes it out of this one), be added to another as well, or be taken out
-		internal ContextMenuStrip BuildCharacterGroupMenu(CharacterGridItem item)
-		{
-			CharacterRow row = item.Row;
-			int from = item.GroupIndex;
-			List<int> current = this.GroupIndexesOf(row).ToList();
-			ContextMenuStrip menu = new ContextMenuStrip { Name = "CharactersRowGroupMenu" };
-			List<int> free = Enumerable.Range(0, this._cycleGroupNames.Count).Where(group => !current.Contains(group)).ToList();
-
-			if (from < 0)
-			{
-				foreach (int group in free)
-				{
-					menu.Items.Add(this.NewCharacterGroupMenuItem("AddToGroupMenuItem" + group, "RowMenuAddTo", "Add to {0}", group, row, current.Concat(new[] { group })));
-				}
-
-				return menu;
-			}
-
-			foreach (int group in free)
-			{
-				menu.Items.Add(this.NewCharacterGroupMenuItem("MoveToGroupMenuItem" + group, "RowMenuMoveTo", "Move to {0}", group, row, current.Where(other => other != from).Concat(new[] { group })));
-			}
-
-			if (free.Count > 0)
-			{
-				menu.Items.Add(new ToolStripSeparator());
-			}
-
-			foreach (int group in free)
-			{
-				menu.Items.Add(this.NewCharacterGroupMenuItem("AlsoAddToGroupMenuItem" + group, "RowMenuAlsoAdd", "Also add to {0}", group, row, current.Concat(new[] { group })));
-			}
-
-			if (free.Count > 0)
-			{
-				menu.Items.Add(new ToolStripSeparator());
-			}
-
-			menu.Items.Add(this.NewCharacterGroupMenuItem("RemoveFromGroupMenuItem", "RowMenuRemove", "Remove from {0}", from, row, current.Where(other => other != from)));
-			return menu;
-		}
-
-		// An item that puts the character in exactly the groups given when clicked; its text names the group
-		private ToolStripMenuItem NewCharacterGroupMenuItem(string name, string key, string english, int groupIndex, CharacterRow row, IEnumerable<int> groupsAfter)
-		{
-			ToolStripMenuItem menuItem = new ToolStripMenuItem
-			{
-				Name = name,
-				Text = LocalizationExtensions.Format(this.CharactersText(key, english), english, this._cycleGroupNames[groupIndex])
-			};
-			List<int> after = groupsAfter.OrderBy(group => group).ToList();
-			menuItem.Click += (s, e) => this.ApplyCharacterGroups(row, after);
-			return menuItem;
 		}
 
 		// The character is to be in exactly these groups: one request, in a grid event, and only when that differs from its groups now
