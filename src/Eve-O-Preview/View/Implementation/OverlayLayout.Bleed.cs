@@ -162,45 +162,13 @@ namespace EveOPreview.View
 		}
 	}
 
-	// The colour bleed's dither (status-effects design 3.2), worked out without WinForms: an inset edge fade with a faint wash over the
-	// whole preview, as the colour-keyed overlay painted it previously. No window or picture draws it now: the smooth glow below does. What
-	// stays of it in use is the strength's steps (BleedEdgeCells, BleedStrengthOf: the Overlay page's strength slider counts the dither's
-	// cells, and the profile's numbers keep their meaning); the pixels themselves (BleedPixels and the fade it is made) are still pinned by
-	// GameLog.Tests' BleedSettings1011Tests, which do not reach, and go with those tests
+	// An effect's reach and strength as the profile holds them. The colour-keyed overlay painted them as an 8 x 8 ordered dither
+	// previously, and the smooth glow below draws them now; what stays of the dither is the strength's steps (BleedEdgeCells,
+	// BleedStrengthOf: the Overlay page's strength slider counts the dither's 64 cells, and the profile's numbers keep their meaning)
 	public static partial class OverlayLayout
 	{
-		// The ordered-dither matrix of 8 by 8 (0 to 63): a pixel is painted when its coverage is above its place in this. The overlay was a
-		// colour-keyed window, so a pixel was either see-through or opaque and a translucent fill would hide the client: the opacity was
-		// the share of the pixels painted in the colour, spread evenly
-		private const int BleedDitherSize = 8;
-		private static readonly int[,] BleedDither = OverlayLayout.BuildBleedDither();
-
-		private static int[,] BuildBleedDither()
-		{
-			int[,] matrix = { { 0 } };
-			for (int size = 1; size < OverlayLayout.BleedDitherSize; size *= 2)
-			{
-				int[,] next = new int[size * 2, size * 2];
-				for (int row = 0; row < size; row++)
-				{
-					for (int column = 0; column < size; column++)
-					{
-						int value = matrix[row, column] * 4;
-						next[row, column] = value;
-						next[row, column + size] = value + 2;
-						next[row + size, column] = value + 3;
-						next[row + size, column + size] = value + 1;
-					}
-				}
-
-				matrix = next;
-			}
-
-			return matrix;
-		}
-
-		// A reach held from the floor at the reference preview up to the ceiling: a larger one would only be cut by the painter, a
-		// smaller one only raised to the floor. A number that is none (NaN, from a hand-edited file) is the default
+		// A reach held from the floor at the reference preview up to the ceiling: a larger one would make the glow a frame over the client,
+		// a smaller one would be no bleed. A number that is none (NaN, from a hand-edited file) is the default
 		public static double BleedReachOf(double reach)
 		{
 			if (double.IsNaN(reach))
@@ -211,27 +179,25 @@ namespace EveOPreview.View
 			return Math.Max(GameLogLayout.BleedReachMinFraction, Math.Min(reach, GameLogLayout.BleedFadeCeilingFraction));
 		}
 
-		// How many of the dither's 64 cells a strength paints at the edge: each place of the 8 x 8 matrix once (BleedPainted)
+		// How many of the dither's 64 cells a strength painted at the edge: the 8 x 8 matrix held each place from 0 to 63 once, and a cell
+		// was painted when the strength was above its place's middle, (place + 0.5) / 64
 		public static int BleedEdgeCells(double strength)
 		{
 			int cells = 0;
-			for (int y = 0; y < OverlayLayout.BleedDitherSize; y++)
+			for (int place = 0; place < GameLogLayout.BleedDitherCells; place++)
 			{
-				for (int x = 0; x < OverlayLayout.BleedDitherSize; x++)
+				if (strength > ((place + 0.5) / GameLogLayout.BleedDitherCells))
 				{
-					if (OverlayLayout.BleedPainted(x, y, strength))
-					{
-						cells++;
-					}
+					cells++;
 				}
 			}
 
 			return cells;
 		}
 
-		// A strength rounded to the cells the dither can paint, from 1 of 64 to all of them: finer steps would paint the same. A
-		// step is a whole cell from the default (BleedEdgeStrength, 13 cells), so the default stays the constant exactly and every
-		// other value paints its own count of cells. A number that is none (NaN) is the default
+		// A strength rounded to the cells the dither could paint, from 1 of 64 to all of them, the slider's 64 steps. A step is a whole
+		// cell from the default (BleedEdgeStrength, 13 cells), so the default stays the constant exactly and every other value has its
+		// own count of cells. A number that is none (NaN) is the default
 		public static double BleedStrengthOf(double strength)
 		{
 			if (double.IsNaN(strength))
@@ -242,95 +208,6 @@ namespace EveOPreview.View
 			int cells = Math.Max(1, Math.Min(OverlayLayout.BleedEdgeCells(strength), GameLogLayout.BleedDitherCells));
 			int steps = cells - OverlayLayout.BleedEdgeCells(GameLogLayout.BleedEdgeStrength);
 			return (steps == 0) ? GameLogLayout.BleedEdgeStrength : GameLogLayout.BleedEdgeStrength + ((double)steps / GameLogLayout.BleedDitherCells);
-		}
-
-		// The fade's width in pixels at a preview of this size: a fraction of the shorter side, no less than the floor, and no more
-		// than the ceiling, which wins on a preview so small that the two meet. Without a reach: the default one
-		public static int BleedFadeWidth(int width, int height)
-		{
-			return OverlayLayout.BleedFadeWidth(width, height, GameLogLayout.BleedFadeFraction);
-		}
-
-		public static int BleedFadeWidth(int width, int height, double reach)
-		{
-			int shorter = Math.Max(0, Math.Min(width, height));
-			int fade = (int)Math.Round(shorter * reach, MidpointRounding.AwayFromZero);
-			fade = Math.Max(fade, GameLogLayout.BleedFadeFloorPixels);
-			return Math.Min(fade, (int)(shorter * GameLogLayout.BleedFadeCeilingFraction));
-		}
-
-		// The part of the fade next to the edge that keeps the full strength, in pixels: a fraction of the shorter side, and always
-		// less than the fade, so the fall has somewhere to go
-		public static int BleedSpreadWidth(int width, int height)
-		{
-			return OverlayLayout.BleedSpreadWidth(width, height, GameLogLayout.BleedFadeFraction);
-		}
-
-		public static int BleedSpreadWidth(int width, int height, double reach)
-		{
-			int shorter = Math.Max(0, Math.Min(width, height));
-			int spread = (int)Math.Round(shorter * GameLogLayout.BleedSpreadFraction, MidpointRounding.AwayFromZero);
-			return Math.Max(0, Math.Min(spread, OverlayLayout.BleedFadeWidth(width, height, reach) - 1));
-		}
-
-		// The fade's strength at a pixel this far from the nearest edge (0 for the outermost pixel): the edge strength through the
-		// spread, then down in a line to 0 where the fade ends. Without a strength: the default one
-		public static double BleedFade(int distance, int fadeWidth, int spread)
-		{
-			return OverlayLayout.BleedFade(distance, fadeWidth, spread, GameLogLayout.BleedEdgeStrength);
-		}
-
-		public static double BleedFade(int distance, int fadeWidth, int spread, double strength)
-		{
-			if (distance < spread)
-			{
-				return strength;
-			}
-
-			if (distance >= fadeWidth)
-			{
-				return 0.0;
-			}
-
-			return strength * (fadeWidth - distance) / (fadeWidth - spread);
-		}
-
-		// The two layers together: the fade, then the wash over it
-		public static double BleedCoverageOf(double fade)
-		{
-			return 1.0 - ((1.0 - fade) * (1.0 - GameLogLayout.BleedTint));
-		}
-
-		// Whether a pixel is painted at this coverage (0 to 1): the dither's place of the pixel is below it
-		public static bool BleedPainted(int x, int y, double coverage)
-		{
-			int place = OverlayLayout.BleedDither[y % OverlayLayout.BleedDitherSize, x % OverlayLayout.BleedDitherSize];
-			return coverage > ((place + 0.5) / (OverlayLayout.BleedDitherSize * OverlayLayout.BleedDitherSize));
-		}
-
-		// The bleed's pixels at a preview of this size, row by row: the look's colour (BleedLook.Argb) where the coverage paints one, 0
-		// (see-through) elsewhere
-		public static int[] BleedPixels(int width, int height, BleedLook look)
-		{
-			int fadeWidth = OverlayLayout.BleedFadeWidth(width, height, look.Reach);
-			int spread = OverlayLayout.BleedSpreadWidth(width, height, look.Reach);
-			double wash = OverlayLayout.BleedCoverageOf(0.0);
-			int argb = look.Argb;
-			int[] pixels = new int[Math.Max(0, width) * Math.Max(0, height)];
-			for (int y = 0; y < height; y++)
-			{
-				for (int x = 0; x < width; x++)
-				{
-					int distance = Math.Min(Math.Min(x, y), Math.Min(width - 1 - x, height - 1 - y));
-					double coverage = (distance < fadeWidth) ? OverlayLayout.BleedCoverageOf(OverlayLayout.BleedFade(distance, fadeWidth, spread, look.Strength)) : wash;
-					if (OverlayLayout.BleedPainted(x, y, coverage))
-					{
-						pixels[(y * width) + x] = argb;
-					}
-				}
-			}
-
-			return pixels;
 		}
 	}
 

@@ -79,25 +79,22 @@ namespace EveOPreview.Services.Implementation
 		public const int DecloakEffectRgb = 0x00BFFF;
 
 		// The bleed's look at the reference preview of 230 x 129 (design 3.2): every width is a fraction of the shorter side, so the
-		// look is the same at every size. Strength and tint are opacities and do not scale.
+		// look is the same at every size. The strength is an opacity and does not scale.
 		public const int BleedReferenceWidth = 230;
 		public const int BleedReferenceHeight = 129;
-		// A tenth of the shorter side (down from a fifth): 13 px at 230 x 129 and 22 px at 384 x 216, so the bleed is a glow at the edge and
-		// no longer a frame reaching 40 px into the client
+		// A tenth of the shorter side (down from a fifth): 13 px at 230 x 129 and 22 px at 384 x 216, so the bleed is a glow at the edge and no
+		// longer a frame reaching 40 px into the client. by design it is the default reach, which the glow maps onto its depth
 		public const double BleedFadeFraction = 0.10;
-		public const double BleedSpreadFraction = 0.04;
-		// Strength and tint are shares of painted pixels in the 8 x 8 dither (the overlay is colour-keyed). tuned them to 0.27 and 0.04; went
-		// on after the look at the pictures: the all-over tint is 0, so nothing is painted over the middle of the client (that was the dot
-		// grid), and the edge share is 0.20, about 13 of 64 cells, so the outermost pixels are a stipple of the colour with the client showing
-		// through, not a solid band.
+		// The strength was the share of painted pixels in the 8 x 8 dither of the colour-keyed overlay (tuned to 0.20, about 13 of 64
+		// cells). The dither went; the strength keeps its 64 steps and this default, which the glow maps onto its alpha at the edge
+		// (OverlayLayout.GlowEdgeAlpha)
 		public const double BleedEdgeStrength = 0.20;
-		public const double BleedTint = 0.0;
 		public const int BleedFadeFloorPixels = 3;
 		// Half of the old quarter, in step with the fade; 0.125 is exact in binary, so a floor-sized fade fits from 24 px up
 		public const double BleedFadeCeilingFraction = 0.125;
-		// every effect has its own reach and strength (the Intensity X and Y), and the two numbers above are their defaults. The
-		// reach is held from the floor at the reference preview (3 of its 129 px) up to the ceiling, so no setting asks for a fade
-		// the painter would cut; the strength is held to whole cells of the dither, from 1 of 64 to all of them
+		// every effect has its own reach and strength (the Intensity X and Y), and the two numbers above are their defaults. The reach is held
+		// from the floor at the reference preview (3 of its 129 px) up to the ceiling, so no setting asks for a glow that is a frame over the
+		// client; the strength is held to whole 64ths (the dither's cells previously), from 1 to all 64
 		public const double BleedReachMinFraction = (double)BleedFadeFloorPixels / BleedReferenceHeight;
 		public const int BleedDitherCells = 64;
 

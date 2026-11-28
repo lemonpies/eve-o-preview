@@ -843,6 +843,9 @@ namespace EveOPreview.View
 				case "GameLogStatusBleed":
 					this.GameLogChoicesEdited(choices => choices.StatusBleed = (bool)entry.DefaultValue);
 					break;
+				case "GameLogStatusBleedPulse":
+					this.GameLogChoicesEdited(choices => choices.StatusBleedPulse = (bool)entry.DefaultValue);
+					break;
 				case "GameLogDecloakEffect":
 					this.GameLogChoicesEdited(choices => choices.DecloakEffect = (bool)entry.DefaultValue);
 					break;
