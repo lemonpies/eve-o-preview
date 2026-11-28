@@ -631,7 +631,7 @@ namespace EveOPreview.View
 			this.SetGlowTopMost(enableTopmost);
 			this._overlay.IsTopMost = enableTopmost;
 			ThumbnailView.SetTopMostAction(this._overlay, enableTopmost);
-			this.RaiseGlowOverOverlay(enableTopmost);
+			this.RaiseGlowOverOverlay();
 
 			// Read after both calls, not after the preview's alone: which of the two leaves the preview without the bit isn't known
 			if (enableTopmost && !ThumbnailView.ReadTopMostAction(this))
@@ -669,7 +669,7 @@ namespace EveOPreview.View
 			ThumbnailView.SetTopMostAction(this, true);
 			this.SetGlowTopMost(true);
 			ThumbnailView.SetTopMostAction(this._overlay, true);
-			this.RaiseGlowOverOverlay(true);
+			this.RaiseGlowOverOverlay();
 		}
 
 		// The suite's preview-topmost-toggle, since r94: with always on top back on, one preview stayed without WS_EX_TOPMOST
@@ -685,7 +685,7 @@ namespace EveOPreview.View
 			ThumbnailView.SetTopMostAction(this, true);
 			this.SetGlowTopMost(true);
 			ThumbnailView.SetTopMostAction(this._overlay, true);
-			this.RaiseGlowOverOverlay(true);
+			this.RaiseGlowOverOverlay();
 
 			ThumbnailManager.WriteTopMostRetry(this.Title, ThumbnailView.ReadTopMostAction(this), ThumbnailView.ReadTopMostAction(this._overlay), this.Visible);
 		}

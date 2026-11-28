@@ -1,4 +1,5 @@
 using EveOPreview.Services.Interop;
+using System;
 using System.Drawing;
 
 namespace EveOPreview.View
@@ -50,6 +51,10 @@ namespace EveOPreview.View
 				this._glowOverOverlay = !this._glowOverOverlay;
 				this.RestackGlow();
 			}
+			else
+			{
+				this.RaiseGlowOverOverlay();
+			}
 		}
 
 		// The fake preview's opaque fill is the overlay's (ThumbnailOverlay.ShowFakeBackground), so under the overlay the glow would be
@@ -75,7 +80,7 @@ namespace EveOPreview.View
 
 			if (this._glowOverOverlay)
 			{
-				ThumbnailView.SetTopMostAction(this._glow, this._windowTopMost);
+				this.RaiseGlowOverOverlay();
 			}
 			else if (this._glow.IsHandleCreated && this._overlay.IsHandleCreated)
 			{
@@ -83,12 +88,25 @@ namespace EveOPreview.View
 			}
 		}
 
-		// After the overlay's own move in the topmost paths: a glow over the overlay goes to the top of the band once the overlay is there
-		private void RaiseGlowOverOverlay(bool topMost)
+		// Test seam: puts the glow right over the overlay, as the view does at its creation, after each re-raise of the overlay (the
+		// topmost paths here and the manager's ReapplyTopMost) and at each refresh while the preview is a fake one
+		internal static Action<BleedGlowWindow, ThumbnailOverlay> PlaceOverAction = ThumbnailView.PlaceGlowOverOverlay;
+
+		private static void PlaceGlowOverOverlay(BleedGlowWindow glow, ThumbnailOverlay overlay)
+		{
+			if (glow.IsHandleCreated && overlay.IsHandleCreated)
+			{
+				glow.PlaceOver(overlay.Handle);
+			}
+		}
+
+		// A glow over the overlay is put back over it whenever the overlay was raised: by the topmost paths, and at each refresh for the
+		// manager's re-raise, which moves the preview and the overlay only
+		private void RaiseGlowOverOverlay()
 		{
 			if ((this._glow != null) && this._glowOverOverlay)
 			{
-				ThumbnailView.SetTopMostAction(this._glow, topMost);
+				ThumbnailView.PlaceOverAction(this._glow, this._overlay);
 			}
 		}
 

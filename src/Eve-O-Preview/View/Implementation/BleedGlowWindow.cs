@@ -107,7 +107,7 @@ namespace EveOPreview.View
 
 		// Shows the window right under the overlay (above), without taking the foreground. The picture goes first: a layered window shows
 		// nothing until it has one
-		// With overOverlay (the fake preview's opaque fill is the overlay's) it is left where a newly shown owned window goes, on top
+		// With overOverlay (the fake preview's opaque fill is the overlay's) it goes right over the overlay instead (PlaceOver)
 		internal void ShowUnder(IntPtr above, bool overOverlay = false)
 		{
 			if (!this.IsHandleCreated)
@@ -121,10 +121,22 @@ namespace EveOPreview.View
 				this.Show();
 			}
 
-			if (!overOverlay)
+			if (overOverlay)
+			{
+				this.PlaceOver(above);
+			}
+			else
 			{
 				User32NativeMethods.PlaceGlowUnder(this.Handle, above);
 			}
+		}
+
+		// Right over the overlay, swapping the two in place: the glow goes right under the overlay, then the overlay right under the glow.
+		// Neither leaves its band and neither rises over another program's window, whichever band they are in
+		internal void PlaceOver(IntPtr overlay)
+		{
+			User32NativeMethods.PlaceGlowUnder(this.Handle, overlay);
+			User32NativeMethods.PlaceGlowUnder(overlay, this.Handle);
 		}
 
 		// A step of the pulse: the constant alpha alone, and only when it changed
