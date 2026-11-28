@@ -140,6 +140,7 @@ namespace EveOPreview.Configuration.Import
 				{ "GameLogNosferatuOnYou", ProfileImportSection.ColorsAndOverlay },
 				{ "GameLogDecloakEffect", ProfileImportSection.ColorsAndOverlay },
 				{ "GameLogStatusBleed", ProfileImportSection.ColorsAndOverlay },
+				{ "GameLogStatusBleedPulse", ProfileImportSection.ColorsAndOverlay },
 				// Each status effect's bleed reach, strength and colour, with the bleed's box
 				{ "GameLogUnderFireBleedReach", ProfileImportSection.ColorsAndOverlay },
 				{ "GameLogUnderFireBleedStrength", ProfileImportSection.ColorsAndOverlay },

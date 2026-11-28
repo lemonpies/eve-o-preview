@@ -168,6 +168,8 @@ namespace EveOPreview.Configuration.Implementation
 			this.GameLogEnergyOnYou = true;
 			this.GameLogNosferatuOnYou = true;
 			this.GameLogStatusBleed = true;
+			// The glow pulses (the design rule of 2026-11-27)
+			this.GameLogStatusBleedPulse = true;
 			this.GameLogDecloakEffect = false;
 			// Each effect's bleed reach, strength and colour start unset (null, a nullable's own default, so nothing is assigned here): the
 			// painter then draws the look all of them had before, from GameLogLayout's constants (BleedLooks.LookOf), which stay the

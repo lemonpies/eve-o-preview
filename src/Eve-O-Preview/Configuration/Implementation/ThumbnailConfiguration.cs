@@ -457,6 +457,9 @@ namespace EveOPreview.Configuration.Implementation
 		public bool GameLogDecloakEffect { get; set; }
 		[JsonProperty(Order = 547, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
 		public bool GameLogStatusBleed { get; set; }
+		// the bleed's glow pulses (the shape E, on by default) or stands still (shape B); written only when off
+		[JsonProperty(Order = 548, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
+		public bool GameLogStatusBleedPulse { get; set; }
 		// Each status effect's own bleed (the page spec, conditions 11 and 12): the reach is their Intensity X (how far in from the edge the
 		// glow goes, the fade's fraction of the shorter side), the strength their Intensity Y (the share of the 8 x 8 dither's cells painted
 		// at the edge), and the colour is written as every colour of the profile is: a name for a named colour (one of

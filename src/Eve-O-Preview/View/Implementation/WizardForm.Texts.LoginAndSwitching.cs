@@ -20,7 +20,7 @@ namespace EveOPreview.View
 				"Helps performance: minimized clients use less of your graphics card, so it suits many clients on one PC. But the previews of minimized clients are not live.");
 			this.SwitchPrewarmCheckBox.Text = WizardForm.WizardText("SwitchPrewarm", "Unminimize the next client in cycle to prewarm.");
 			this._switchPrewarmHintLabel.Text = WizardForm.WizardText("SwitchPrewarmHint",
-				"EVE-O gets the next client in your cycle ready behind the one in front, so switching to it stays quick. Off by default; experimental.");
+				"EVE-O gets the next client in your cycle ready behind the one in front, so switching to it stays quick. Experimental: new setups start with it off, and the box shows the setting as it is now.");
 			this.SwitchKeepOpenRadio.Text = WizardForm.WizardText("SwitchKeepOpen", "Don't minimize inactive clients");
 			this._switchKeepOpenHintLabel.Text = WizardForm.WizardText("SwitchKeepOpenHint",
 				"Every client stays open and keeps drawing, so every preview stays live. It uses more of your graphics card and processor, so it suits a few clients on several monitors.");

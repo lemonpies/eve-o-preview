@@ -28,6 +28,8 @@ namespace EveOPreview.View
 		public bool NosferatuOnYou { get; set; }
 		public bool DecloakEffect { get; set; }
 		public bool StatusBleed { get; set; }
+		// The bleed's glow pulses
+		public bool StatusBleedPulse { get; set; }
 		public ZoomAnchor IconAnchor { get; set; }
 		public int IconSizePercent { get; set; }
 		// Empty: EVE\logs under Documents

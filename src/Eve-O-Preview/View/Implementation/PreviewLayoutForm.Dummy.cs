@@ -223,8 +223,9 @@ namespace EveOPreview.View
 	// the small X of its title bar, which shows the page's components that are on, as the page's settings draw them, and follows every edit
 	// of the page at once. A component is dragged between the nine cells and snaps to one when it is let go; the place is the page's
 	// Position setting, so its dropdown follows. Along the bottom, one toggle per status effect the page has ticked shows that effect's
-	// bleed as its settings draw it, one at a time: a preview control and no setting, without the effects' own timers. The window holds no
-	// state of the settings: it reads and writes them through the main window, which closes it with the page
+	// bleed as its settings draw it, one at a time: a preview control and no setting, without the effects' own timers, pulsing as the
+	// previews' glow does when the page's Pulse the glow box is on. The window holds no state of the settings: it reads and writes them
+	// through the main window, which closes it with the page
 	internal sealed class DummyPreviewForm : SettingsPopup
 	{
 		private readonly MainForm _owner;
@@ -339,7 +340,10 @@ namespace EveOPreview.View
 		internal void ShowValues()
 		{
 			this.RebuildToggles(force: false);
-			this.View.ShowPlaces(this._owner.DummyPreviewStyle(this._shownEffect), this._owner.DummyPreviewPlaces());
+			DummyStyle style = this._owner.DummyPreviewStyle(this._shownEffect);
+			// The effect's glow pulses as the previews' does, by the page's Pulse the glow box
+			style.BleedPulse = this._owner.StatusBleedPulse;
+			this.View.ShowPlaces(style, this._owner.DummyPreviewPlaces());
 		}
 
 		// One toggle per effect the page ticks, in the page's order; made again only when that list changed. An effect that was shown

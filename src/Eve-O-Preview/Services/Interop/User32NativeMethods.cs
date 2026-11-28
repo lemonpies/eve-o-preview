@@ -1,4 +1,5 @@
 using System;
+using System.Drawing;
 using System.Runtime.InteropServices;
 
 namespace EveOPreview.Services.Interop
@@ -70,6 +71,68 @@ namespace EveOPreview.Services.Interop
 			public uint dwFlags;
 			[MarshalAs(UnmanagedType.ByValTStr, SizeConst = CCHDEVICENAME)]
 			public string szDevice;
+		}
+
+		// The status-effect glow's own window (BleedGlowWindow): its picture, place and constant alpha, or its constant alpha alone (the
+		// pulse), through UpdateLayeredWindow, and its place in the z-order right under the preview's overlay. Only on EVE-O's own window,
+		// and nothing is read from the screen. The bodies are in User32NativeMethods.Imports.cs, beside the import; the test builds leave
+		// that file out (L1.Tests, SettingsWindow.Tests), and the compiler the calls with it, so there the glow keeps its state and nothing
+		// reaches Windows. Each sets done when it ran
+		static partial void PushLayeredPicture(IntPtr window, Bitmap picture, Rectangle bounds, byte constantAlpha, ref bool done);
+		static partial void PushLayeredAlpha(IntPtr window, byte constantAlpha, ref bool done);
+		static partial void PlaceLayeredUnder(IntPtr window, IntPtr above, ref bool done);
+
+		// Whether the call reached Windows: false in the test builds
+		public static bool UpdateGlowPicture(IntPtr window, Bitmap picture, Rectangle bounds, byte constantAlpha)
+		{
+			bool done = false;
+			User32NativeMethods.PushLayeredPicture(window, picture, bounds, constantAlpha, ref done);
+			return done;
+		}
+
+		public static bool UpdateGlowAlpha(IntPtr window, byte constantAlpha)
+		{
+			bool done = false;
+			User32NativeMethods.PushLayeredAlpha(window, constantAlpha, ref done);
+			return done;
+		}
+
+		public static bool PlaceGlowUnder(IntPtr window, IntPtr above)
+		{
+			bool done = false;
+			User32NativeMethods.PlaceLayeredUnder(window, above, ref done);
+			return done;
+		}
+
+		// The glow window's own extended styles; the others it has are InteropConstants'
+		public const uint WS_EX_TRANSPARENT = 0x00000020;
+		public const uint WS_EX_LAYERED = 0x00080000;
+
+		public const uint ULW_ALPHA = 0x00000002;
+		public const byte AC_SRC_OVER = 0x00;
+		public const byte AC_SRC_ALPHA = 0x01;
+
+		[StructLayout(LayoutKind.Sequential)]
+		public struct POINT
+		{
+			public int X;
+			public int Y;
+		}
+
+		[StructLayout(LayoutKind.Sequential)]
+		public struct SIZE
+		{
+			public int CX;
+			public int CY;
+		}
+
+		[StructLayout(LayoutKind.Sequential, Pack = 1)]
+		public struct BLENDFUNCTION
+		{
+			public byte BlendOp;
+			public byte BlendFlags;
+			public byte SourceConstantAlpha;
+			public byte AlphaFormat;
 		}
 
 		[StructLayout(LayoutKind.Sequential)]

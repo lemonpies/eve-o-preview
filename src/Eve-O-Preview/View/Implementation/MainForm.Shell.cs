@@ -184,81 +184,6 @@ namespace EveOPreview.View
 			this.ActivatePage(this._navList.SelectedIndex);
 		}
 
-		private void EnsurePageStyled(UserControl page)
-		{
-			if (page == null || this._styledPages.Contains(page))
-			{
-				return;
-			}
-
-			this.WithoutPageLayout(() =>
-			{
-				this.ApplyV6PageStyle(page);
-
-				if (MainForm.NeedsDarkThemeFallback())
-				{
-					if (this.IsEffectiveDarkTheme())
-					{
-						this.ApplyDarkFallbackTheme(page);
-					}
-					else
-					{
-						this.ApplyLightFallbackTheme(page);
-					}
-				}
-				else
-				{
-					MainForm.ApplyGridsSystemColorsIn(page);
-				}
-			});
-
-			this._styledPages.Add(page);
-		}
-
-		private void ActivatePage(int index)
-		{
-			if (index < 0 || index >= this._pages.Count)
-			{
-				return;
-			}
-
-			this.EnsurePageBuilt(index);
-
-			UserControl page = this._pages[index];
-			if (this._pageHost.Controls.Count == 1 && this._pageHost.Controls[0] == page)
-			{
-				return;
-			}
-
-			this.WithoutPageLayout(() =>
-			{
-				this._pageHost.SuspendLayout();
-				this._pageHost.Controls.Clear();
-				page.Dock = DockStyle.None;
-				page.Location = Point.Empty;
-				if (this._pageHost.ClientSize.Width > 0 && this._pageHost.ClientSize.Height > 0)
-				{
-					page.Size = this._pageHost.ClientSize;
-				}
-				this._pageHost.Controls.Add(page);
-				this.EnsurePageStyled(page);
-				this._pageHost.ResumeLayout(false);
-			});
-
-			this.UpdatePageHostLayout();
-
-			if (page.Name == ProfileGeneralTab)
-			{
-				this.PushSelectedCycleGroupDetailRequested?.Invoke();
-			}
-
-			// Rows pushed while the page was hidden are shown now (plan 9.2 rule 3), after the presenter has pushed them again
-			if (page == this._charactersPage)
-			{
-				this.OnCharactersPageShown();
-			}
-		}
-
 		// Selects the page with this key, building it if it is lazy; does nothing for a key no page has
 		public bool ShowPage(string pageName)
 		{
@@ -270,33 +195,6 @@ namespace EveOPreview.View
 			}
 
 			return false;
-		}
-
-		public void EnsurePageBuilt(int index)
-		{
-			if (index < 0 || index >= this._pages.Count)
-			{
-				return;
-			}
-
-			string pageName = this._pageLocaleKeys[index];
-			if (this.IsPageBuilt(pageName) || this._buildingPages.Contains(pageName))
-			{
-				return;
-			}
-
-			this._buildingPages.Add(pageName);
-			try
-			{
-				this.BuildPage(pageName);
-			}
-			finally
-			{
-				this._buildingPages.Remove(pageName);
-			}
-
-			this._builtPages.Add(pageName);
-			this.PageShown?.Invoke(pageName);
 		}
 
 		public void EnsurePageBuilt(string pageName)

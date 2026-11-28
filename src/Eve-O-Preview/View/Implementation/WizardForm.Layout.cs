@@ -9,6 +9,24 @@ namespace EveOPreview.View
 	// moved out of WizardForm.cs unchanged to leave that file room for the wizard's own screens and flow
 	public sealed partial class WizardForm
 	{
+		// the wizard opens as large as the settings window's page area (its page host), so it covers the page it sits over. Never smaller
+		// than LogicalClientSize, and never larger than the work area of the screen the window is on (the frame counted). The page area and
+		// the work area are in device pixels, at the window's DPI (pageDpi); the client size is set as the constructor sets it, in the
+		// logical units the form's own autoscale turns into pixels when it is shown
+		internal void FitToPageArea(Size pageArea, int pageDpi, Rectangle workArea)
+		{
+			double perDevice = 96.0 / Math.Max(1, pageDpi);
+			int width = Math.Max(WizardForm.LogicalClientSize.Width, (int)Math.Ceiling(pageArea.Width * perDevice));
+			int height = Math.Max(WizardForm.LogicalClientSize.Height, (int)Math.Ceiling(pageArea.Height * perDevice));
+			if ((workArea.Width > 0) && (workArea.Height > 0))
+			{
+				width = Math.Min(width, (int)((workArea.Width - (this.Width - this.ClientSize.Width)) * perDevice));
+				height = Math.Min(height, (int)((workArea.Height - (this.Height - this.ClientSize.Height)) * perDevice));
+			}
+
+			this.ClientSize = new Size(width, height);
+		}
+
 		// The labels and choices wrap to the screen's width
 		private void ApplyWidths()
 		{
