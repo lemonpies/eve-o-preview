@@ -9,7 +9,15 @@ namespace EveOPreview.View
 	{
 		private void EnsurePageStyled(UserControl page)
 		{
-			if (page == null || this._styledPages.Contains(page))
+			if (page == null)
+			{
+				return;
+			}
+
+			// A page lent out without being put in front (the Characters page to the setup wizard) has its handles from before a theme change
+			// made again here; ActivatePage has done it already for a page put in front
+			this.RemakeHandlesAfterTheme(page);
+			if (this._styledPages.Contains(page))
 			{
 				return;
 			}
@@ -59,6 +67,15 @@ namespace EveOPreview.View
 
 			this.WithoutPageLayout(() =>
 			{
+				// The first visit after a theme change that left the page for later (RecreateWindow): its handles are made again before it is
+				// put in, styled and laid out, so it is never seen in the old theme
+				int? remade = this.RemakeHandlesAfterTheme(page);
+				timing?.Lap(PageStep.Recreate, remade.HasValue);
+				if (timing != null && remade.HasValue)
+				{
+					timing.Row.Handles = remade;
+				}
+
 				this._pageHost.SuspendLayout();
 				this._pageHost.Controls.Clear();
 				page.Dock = DockStyle.None;

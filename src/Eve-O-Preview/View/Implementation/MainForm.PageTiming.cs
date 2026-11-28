@@ -7,9 +7,9 @@ using EveOPreview.Services.Diagnostics;
 namespace EveOPreview.View
 {
 	// The settings window times its own page switches and DPI changes, so a page that is slow to come up can be measured: one row per switch
-	// (ActivatePage) and one per DPI change in EVE-O-Preview-page-timing.csv, whose columns PageTimingLog documents. Only in debug mode
-	// (PageTimingLog.IsOn): with it off no Stopwatch runs, no handler is hooked and nothing is written. What is timed is EVE-O's own work on
-	// its own window and the moment its own Paint events and its message loop's idle follow: no screen is read.
+	// (ActivatePage), one per DPI change and one per theme change in EVE-O-Preview-page-timing.csv, whose columns PageTimingLog documents.
+	// Only in debug mode (PageTimingLog.IsOn): with it off no Stopwatch runs, no handler is hooked and nothing is written. What is timed is
+	// EVE-O's own work on its own window and the moment its own Paint events and its message loop's idle follow: no screen is read.
 	public partial class MainForm
 	{
 		private enum PageStep
@@ -18,7 +18,8 @@ namespace EveOPreview.View
 			Style,
 			Swap,
 			Layout,
-			After
+			After,
+			Recreate
 		}
 
 		// The clock of one row: the start, and laps that add the time since the last lap to the part that just ended
@@ -65,10 +66,19 @@ namespace EveOPreview.View
 					case PageStep.Layout:
 						this.Row.LayoutMs = (this.Row.LayoutMs ?? 0) + ms;
 						break;
+					case PageStep.Recreate:
+						this.Row.RecreateMs = (this.Row.RecreateMs ?? 0) + ms;
+						break;
 					default:
 						this.Row.AfterMs = (this.Row.AfterMs ?? 0) + ms;
 						break;
 				}
+			}
+
+			// The time since the last lap goes to no part (a theme row's wait for the window that defers the recreation)
+			public void SkipLap()
+			{
+				this._lap = Stopwatch.GetTimestamp();
 			}
 
 			private static double ToMs(long ticks)
@@ -143,6 +153,61 @@ namespace EveOPreview.View
 			});
 			base.OnDpiChanged(e);
 			timing.Row.DpiHandlerMs = timing.ElapsedMs();
+			this.AwaitFirstPaint(timing, (front >= 0) ? this._pages[front] : null);
+		}
+
+		// The theme row's clock: started at the theme's choice (Theme) and taken by the recreation that follows it (RecreateWindow), which an open
+		// Preferences and look window, files and logs window or setup wizard makes wait until it has closed. Null unless debug mode is on; a later
+		// choice before the recreation starts it again
+		private PageSwitchTiming _themeTimingPending;
+
+		private PageSwitchTiming BeginThemeTiming()
+		{
+			if (!PageTimingLog.IsOn)
+			{
+				this._themeTimingPending = null;
+				return null;
+			}
+
+			this._themeTimingPending = this.NewThemeTiming();
+			return this._themeTimingPending;
+		}
+
+		private PageSwitchTiming NewThemeTiming()
+		{
+			int front = (this._pageHost == null) ? -1 : this.HostedPageIndex();
+			return new PageSwitchTiming(new PageTimingRow
+			{
+				Time = DateTime.Now.ToString("HH:mm:ss.fff"),
+				Event = "theme",
+				Page = (front >= 0) ? this._pageLocaleKeys[front] : string.Empty
+			});
+		}
+
+		// The recreation starts: the choice's clock, or one of its own when no choice was timed (debug mode was turned on in between). The wait
+		// since the choice goes to no part, only to the total
+		private PageSwitchTiming TakeThemeTiming()
+		{
+			PageSwitchTiming timing = PageTimingLog.IsOn ? (this._themeTimingPending ?? this.NewThemeTiming()) : null;
+			this._themeTimingPending = null;
+			timing?.SkipLap();
+			return timing;
+		}
+
+		// The recreation has ended: the row waits for the window's first paint and its idle after it, as a switch's does
+		private void EndThemeTiming(PageSwitchTiming timing, int handles, int laterPages)
+		{
+			if (timing == null)
+			{
+				return;
+			}
+
+			timing.Lap(PageStep.Recreate);
+			timing.Row.Handles = handles;
+			timing.Row.LaterPages = laterPages;
+			this.FlushPageTiming();
+			timing.Row.TotalMs = timing.ElapsedMs();
+			int front = this.HostedPageIndex();
 			this.AwaitFirstPaint(timing, (front >= 0) ? this._pages[front] : null);
 		}
 

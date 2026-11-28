@@ -815,56 +815,36 @@ namespace EveOPreview.View
 				return;
 			}
 
+			// Null unless debug mode is on: then nothing is timed
+			PageSwitchTiming timing = this.TakeThemeTiming();
 			int page = this.SelectedPageIndex;
 			Point loc = this.CurrentWindowLocation;
 			Size sz = this.CurrentWindowSize;
 			bool minimized = this.IsCurrentlyMinimized;
 
 			this.SuspendLayout();
-			this.RecreateHandle();
-			for (int i = 0; i < this._pages.Count; i++)
-			{
-				UserControl p = this._pages[i];
-				if (p.Parent != null || !this.IsPageBuilt(this._pageLocaleKeys[i]))
-				{
-					continue;
-				}
-
-				RecreateControlHandles(p);
-			}
+			// The shell and the page in front; the other built pages are made again and styled on their next visit (MainForm.ThemingHandles.cs)
+			int handles = MainForm.RemakeHandles(this);
+			int laterPages = this.LeavePagesForTheirNextVisit();
 			this.RestoreWindowPlacement(loc, sz, minimized);
 			this.SelectedPageIndex = page;
 			if (MainForm.NeedsDarkThemeFallback())
 			{
 				if (this.IsEffectiveDarkTheme())
 				{
-					this.ApplyDarkFallbackTheme();
+					this.ApplyDarkFallbackTheme(this);
 				}
 				else
 				{
-					this.ApplyLightFallbackTheme();
+					this.ApplyLightFallbackTheme(this);
 				}
 			}
 			else
 			{
-				this.ApplyAllGridsSystemColors();
+				MainForm.ApplyGridsSystemColorsIn(this);
 			}
 			this.ResumeLayout(true);
-		}
-
-		private static readonly System.Reflection.MethodInfo RecreateHandleMethod =
-			typeof(Control).GetMethod("RecreateHandle", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
-
-		private static void RecreateControlHandles(Control control)
-		{
-			if (control.IsHandleCreated)
-			{
-				RecreateHandleMethod?.Invoke(control, null);
-			}
-			foreach (Control child in control.Controls)
-			{
-				RecreateControlHandles(child);
-			}
+			this.EndThemeTiming(timing, handles, laterPages);
 		}
 
 		internal static int GetControlBottomIn(Control control, Control container)
