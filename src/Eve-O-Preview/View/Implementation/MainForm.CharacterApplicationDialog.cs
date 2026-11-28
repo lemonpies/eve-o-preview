@@ -6,26 +6,12 @@ using EveOPreview.Configuration.Implementation;
 
 namespace EveOPreview.View
 {
-	// Application… of "+ Add…" of the Characters page (GUI G7 step 1, design note 2.1), with the add dialogs of other programs
-	// (MainForm.OtherPrograms.Dialogs.cs). The presenter asks in two steps, so it looks at the windows of one program only: first the
-	// program, in the "Add program" dialog under this page's title; then its entry, in the "New entry from window" dialog when the program
-	// has a window open, or in the one here, by a name and what its window's title contains, when it has none
+	// The entry dialog of a program with no window open (GUI G7 step 1, design note 2.1), beside the other programs' dialogs
+	// (MainForm.OtherPrograms.Dialogs.cs): "Create a permanent entry for this window" of an application row's Other… window asks for the
+	// entry in the "New entry from window" dialog when the program has a window open, or in the one here, by a name and what its window's
+	// title contains, when it has none. Application… of "+ Add…", which asked for the program first, went with
 	public partial class MainForm
 	{
-		// The "Add program" dialog: one of the running programs, or a name typed in
-		internal DialogBase BuildAddApplicationDialog(IReadOnlyList<string> runningPrograms, out TextBox nameBox)
-		{
-			return this.BuildAddProgramDialog(runningPrograms, out nameBox, out _);
-		}
-
-		public string PromptAddApplication(IReadOnlyList<string> runningPrograms)
-		{
-			using (DialogBase dialog = this.BuildAddApplicationDialog(runningPrograms, out TextBox name))
-			{
-				return (this.ShowModalDialog(dialog) == DialogResult.OK) ? name.Text.Trim() : null;
-			}
-		}
-
 		// An entry for a program with no window open: its name (suggested free) and "title contains" (a * alone: the first of its
 		// windows). Refused while the name can't be an entry's: the dialog stays open
 		internal DialogBase BuildApplicationEntryDialog(string program, string suggestedName, Func<string, string> nameProblem, out TextBox nameBox, out TextBox matchBox)

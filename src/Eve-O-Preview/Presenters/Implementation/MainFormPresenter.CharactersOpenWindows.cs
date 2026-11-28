@@ -160,7 +160,7 @@ namespace EveOPreview.Presenters
 			this.PublishOpenWindows();
 		}
 
-		// The entry a tick or a drop makes for an open window, through the checks and the edit Application… of "+ Add…" makes: the program
+		// The entry a tick or a drop makes for an open window, through the checks and the edit of the Other programs page's code: the program
 		// is added showing only its windows with an entry when it is new to the list, the name is a free one made from the title (as "New
 		// entry from window…" suggests it), and the settings saved under the window's title go to the entry only when the entry takes that
 		// window (as "Create a permanent entry for this window" decides). The first entry of a listed program asks its one question

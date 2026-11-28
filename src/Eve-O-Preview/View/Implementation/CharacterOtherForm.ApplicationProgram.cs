@@ -101,7 +101,7 @@ namespace EveOPreview.View
 			this.ApplicationPreviewLabel.Text = this.T("ApplicationPreviewLabel", "Windows of the program with a preview:");
 			this.ApplicationPreviewCombo.AccessibleName = this.ApplicationPreviewLabel.Text.TrimEnd(':', ' ', '：');
 			string previewTip = this.T("ApplicationPreviewLabel.ToolTip",
-				"Which windows of the program get a preview: only those with an entry, every window (those without an entry share one row under the program's name), or its main window only, by its title. It applies to every window of the program. On a row of windows without an entry a change asks first, then closes this window: the row no longer stands for them. Only windows with an entry needs an entry first. Default: Only windows with an entry for a program added with Application…; Main window only (as before) for one listed earlier");
+				"Which windows of the program get a preview: only those with an entry, every window (those without an entry share one row under the program's name), or its main window only, by its title. It applies to every window of the program. On a row of windows without an entry a change asks first, then closes this window: the row no longer stands for them. Only windows with an entry needs an entry first. Default: Only windows with an entry for a program added on the Other programs tab; Main window only (as before) for one listed earlier");
 			this._toolTip.SetToolTip(this.ApplicationPreviewLabel, previewTip);
 			this._toolTip.SetToolTip(this.ApplicationPreviewCombo, previewTip);
 
