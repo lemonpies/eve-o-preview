@@ -86,7 +86,7 @@ namespace EveOPreview.View.Controls
 			{
 				try
 				{
-					using (FontDialog dialog = new FontDialog())
+					using (FontDialog dialog = new CenteredFontDialog())
 					{
 						dialog.Font = this.Value ?? this.Font;
 						dialog.ShowColor = false;

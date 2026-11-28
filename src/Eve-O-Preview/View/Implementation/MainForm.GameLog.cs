@@ -7,6 +7,7 @@ using EveOPreview.Configuration;
 using EveOPreview.Configuration.Implementation;
 using EveOPreview.Services;
 using EveOPreview.Services.Implementation;
+using EveOPreview.View.Controls;
 
 namespace EveOPreview.View
 {
@@ -562,7 +563,7 @@ namespace EveOPreview.View
 				return;
 			}
 
-			using (ColorDialog dialog = new ColorDialog { FullOpen = true, Color = Color.FromArgb(this.StatusEffectLook(controls.Kind).Argb) })
+			using (ColorDialog dialog = new CenteredColorDialog { FullOpen = true, Color = Color.FromArgb(this.StatusEffectLook(controls.Kind).Argb) })
 			{
 				if (this.ShowCommonDialog(dialog, this) == DialogResult.OK)
 				{

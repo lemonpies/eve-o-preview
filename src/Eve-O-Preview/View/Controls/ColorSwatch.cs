@@ -31,6 +31,53 @@ namespace EveOPreview.View.Controls
 		}
 	}
 
+	// A common dialog that says when its window exists, before it is shown, so that the settings window that shows it (MainForm.ShowCommonDialog)
+	// can put it over its owner: Windows opens the colour and font dialogs in the middle of the screen whatever their owner is. The call on
+	// the window is in CenteredCommonDialog, which the EveoLogic test project does not compile with this file
+	internal interface ICenteredCommonDialog
+	{
+		/// <summary>Called with the dialog's window handle on WM_INITDIALOG, after the dialog's own set-up.</summary>
+		Action<IntPtr> Opened { get; set; }
+	}
+
+	internal sealed class CenteredColorDialog : ColorDialog, ICenteredCommonDialog
+	{
+		private const int WM_INITDIALOG = 0x0110;
+
+		public Action<IntPtr> Opened { get; set; }
+
+		// After the base class: its WM_INITDIALOG puts the dialog in the middle of the screen, and the move has to come after that
+		protected override IntPtr HookProc(IntPtr hWnd, int msg, IntPtr wparam, IntPtr lparam)
+		{
+			IntPtr result = base.HookProc(hWnd, msg, wparam, lparam);
+			if (msg == WM_INITDIALOG)
+			{
+				this.Opened?.Invoke(hWnd);
+			}
+
+			return result;
+		}
+	}
+
+	internal sealed class CenteredFontDialog : FontDialog, ICenteredCommonDialog
+	{
+		private const int WM_INITDIALOG = 0x0110;
+
+		public Action<IntPtr> Opened { get; set; }
+
+		// After the base class: its WM_INITDIALOG puts the dialog in the middle of the screen, and the move has to come after that
+		protected override IntPtr HookProc(IntPtr hWnd, int msg, IntPtr wparam, IntPtr lparam)
+		{
+			IntPtr result = base.HookProc(hWnd, msg, wparam, lparam);
+			if (msg == WM_INITDIALOG)
+			{
+				this.Opened?.Invoke(hWnd);
+			}
+
+			return result;
+		}
+	}
+
 	/// <summary>
 	/// Displays a colour swatch, allowing the user to pick a colour via a dialog.
 	/// </summary>
@@ -145,7 +192,7 @@ namespace EveOPreview.View.Controls
 			}
 			else
 			{
-				using (ColorDialog dialog = new ColorDialog())
+				using (ColorDialog dialog = new CenteredColorDialog())
 				{
 					dialog.Color = this.Value;
 					DialogResult result = CommonDialogOfControl.Show(this, dialog);
