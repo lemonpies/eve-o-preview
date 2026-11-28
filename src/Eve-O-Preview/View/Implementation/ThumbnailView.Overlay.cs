@@ -144,6 +144,8 @@ namespace EveOPreview.View
 			bool overlayStale = this.IsOverlayStale();
 			bool repaint = forceRefresh || this._isSizeChanged || overlayStale;
 			this.RefreshOverlay(repaint || this._isLocationChanged, repaint);
+			// The bleed's glow window follows the overlay as it now is (ThumbnailView.Glow.cs)
+			this.RefreshGlow();
 
 			this._isSizeChanged = false;
 			// A refresh sets no border: what it changed on the overlay is no flash for KeepHotkeysOffMark to undo
@@ -194,7 +196,8 @@ namespace EveOPreview.View
 		}
 
 		// The game log's components on the Overlay page, Status events, System name and Status effects: while one of them is on the window
-		// is there, as it is with the character name on, so what the game log hands paints on a window that is already up and makes none
+		// is there, as it is with the character name on, so what the game log hands paints on a window that is already up and makes none.
+		// A status effect's glow is a window of its own beside it (ThumbnailView.Glow.cs), made only while a bleed is shown
 		private bool NeedsOverlayForGameLog()
 		{
 			return this._config.GameLogEnabled || this._config.GameLogSystemName || this._config.GameLogStatusBleed;
@@ -436,7 +439,7 @@ namespace EveOPreview.View
 			});
 		}
 
-		// The colour's alpha is dropped: the overlay paints opaque pixels only. An empty colour (a file's "") is unset
+		// The colour's alpha is dropped: the glow's alpha is its own (OverlayLayout.GlowPixels). An empty colour (a file's "") is unset
 		private static BleedLook BleedLookOf(GameLogMarkerKind kind, double? reach, double? strength, Color? colour)
 		{
 			int? rgb = (colour.HasValue && !colour.Value.IsEmpty) ? colour.Value.ToArgb() & 0xFFFFFF : (int?)null;

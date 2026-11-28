@@ -40,6 +40,8 @@ namespace EveOPreview.View
 		public bool Spread { get; set; }
 		// One status effect's bleed under the parts, or none: the Dummy preview window's effect toggles
 		public BleedLook? Bleed { get; set; }
+		// Its glow pulses as a preview's does (the page's Pulse the glow box); off, it is the still shape
+		public bool BleedPulse { get; set; }
 
 		public bool IsShown(LayoutPart part)
 		{
@@ -90,18 +92,39 @@ namespace EveOPreview.View
 		// part's pixels are. hits receives the rectangle each drawn part took
 		public static void Paint(Graphics g, Size size, DummyStyle style, IReadOnlyDictionary<LayoutPart, ZoomAnchor> places, LayoutPart? only, Dictionary<LayoutPart, Rectangle> hits)
 		{
-			g.SmoothingMode = SmoothingMode.AntiAlias;
-			g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAlias;
-			hits?.Clear();
 			if (only == null)
 			{
-				PreviewDummyPainter.PaintBackground(g, size);
+				PreviewDummyPainter.PaintBackdrop(g, size);
 				if (style.Bleed.HasValue)
 				{
-					PreviewDummyPainter.PaintBleed(g, size, style.Bleed.Value);
+					using (Bitmap glow = PreviewDummyPainter.GlowPicture(size, style.Bleed.Value, style.BleedPulse))
+					{
+						PreviewDummyPainter.DrawGlow(g, glow, 1.0);
+					}
 				}
 			}
 
+			PreviewDummyPainter.PaintParts(g, size, style, places, only, hits);
+		}
+
+		// The made-up background alone, as Paint draws it under everything
+		public static void PaintBackdrop(Graphics g, Size size)
+		{
+			PreviewDummyPainter.Prepare(g);
+			PreviewDummyPainter.PaintBackground(g, size);
+		}
+
+		private static void Prepare(Graphics g)
+		{
+			g.SmoothingMode = SmoothingMode.AntiAlias;
+			g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAlias;
+		}
+
+		// The parts alone, over what g already holds (nothing, for the control's own layer of them): only one of them, or every one shown
+		public static void PaintParts(Graphics g, Size size, DummyStyle style, IReadOnlyDictionary<LayoutPart, ZoomAnchor> places, LayoutPart? only, Dictionary<LayoutPart, Rectangle> hits)
+		{
+			PreviewDummyPainter.Prepare(g);
+			hits?.Clear();
 			Dictionary<LayoutPart, Rectangle> taken = new Dictionary<LayoutPart, Rectangle>();
 			foreach (LayoutPart part in PreviewDummyPainter.DrawOrder)
 			{
@@ -250,27 +273,52 @@ namespace EveOPreview.View
 			return place;
 		}
 
-		// One status effect's bleed, with the overlay's own pixels of it (OverlayLayout.BleedPixels): its colour where its dither paints,
-		// the picture elsewhere
-		private static void PaintBleed(Graphics g, Size size, BleedLook look)
+		// One status effect's glow with a preview's own alpha of it (OverlayLayout.GlowPixels, straight: an ordinary window draws it with
+		// plain alpha), at the top of its pulse for the pulsing shape. The caller disposes it
+		public static Bitmap GlowPicture(Size size, BleedLook look, bool pulse)
 		{
-			int[] pixels = OverlayLayout.BleedPixels(size.Width, size.Height, look);
-			using (Bitmap bleed = new Bitmap(size.Width, size.Height, System.Drawing.Imaging.PixelFormat.Format32bppArgb))
+			int[] pixels = OverlayLayout.GlowPixels(size.Width, size.Height, look, pulse, premultiplied: false);
+			Bitmap glow = new Bitmap(size.Width, size.Height, System.Drawing.Imaging.PixelFormat.Format32bppArgb);
+			System.Drawing.Imaging.BitmapData data = glow.LockBits(new Rectangle(Point.Empty, size), System.Drawing.Imaging.ImageLockMode.WriteOnly, System.Drawing.Imaging.PixelFormat.Format32bppArgb);
+			try
 			{
-				System.Drawing.Imaging.BitmapData data = bleed.LockBits(new Rectangle(Point.Empty, size), System.Drawing.Imaging.ImageLockMode.WriteOnly, System.Drawing.Imaging.PixelFormat.Format32bppArgb);
-				try
+				for (int y = 0; y < size.Height; y++)
 				{
-					for (int y = 0; y < size.Height; y++)
-					{
-						System.Runtime.InteropServices.Marshal.Copy(pixels, y * size.Width, data.Scan0 + (y * data.Stride), size.Width);
-					}
+					System.Runtime.InteropServices.Marshal.Copy(pixels, y * size.Width, data.Scan0 + (y * data.Stride), size.Width);
 				}
-				finally
+			}
+			finally
+			{
+				glow.UnlockBits(data);
+			}
+
+			return glow;
+		}
+
+		// The glow over the picture, its alpha times the pulse's level (1: all of it), one pixel of it to one pixel
+		public static void DrawGlow(Graphics g, Bitmap glow, double level)
+		{
+			Rectangle all = new Rectangle(Point.Empty, glow.Size);
+			GraphicsState saved = g.Save();
+			try
+			{
+				g.InterpolationMode = InterpolationMode.NearestNeighbor;
+				g.PixelOffsetMode = PixelOffsetMode.Half;
+				if (level >= 1.0)
 				{
-					bleed.UnlockBits(data);
+					g.DrawImage(glow, all, 0, 0, glow.Width, glow.Height, GraphicsUnit.Pixel);
+					return;
 				}
 
-				g.DrawImageUnscaled(bleed, 0, 0);
+				using (System.Drawing.Imaging.ImageAttributes faded = new System.Drawing.Imaging.ImageAttributes())
+				{
+					faded.SetColorMatrix(new System.Drawing.Imaging.ColorMatrix { Matrix33 = (float)Math.Max(0.0, level) });
+					g.DrawImage(glow, all, 0, 0, glow.Width, glow.Height, GraphicsUnit.Pixel, faded);
+				}
+			}
+			finally
+			{
+				g.Restore(saved);
 			}
 		}
 
@@ -329,14 +377,28 @@ namespace EveOPreview.View.Controls
 	// The control that shows the picture, read only: the dummy preview with every part at the place the settings hold, drawn as the
 	// settings draw it (ShowPlaces gives it both; it holds no setting of its own). The Dummy preview window's DummyPreviewView is one with
 	// the drag of a part between the cells on top; the "Where things sit" window's PreviewDummy one with the grid and its clicks
-	internal class PreviewPartsView : Control
+	internal class PreviewPartsView : Control, IBleedPulsed
 	{
 		private readonly Dictionary<LayoutPart, ZoomAnchor> _places = new Dictionary<LayoutPart, ZoomAnchor>();
 		private readonly Dictionary<LayoutPart, Rectangle> _hits = new Dictionary<LayoutPart, Rectangle>();
 		private DummyStyle _style = new DummyStyle();
+		// The picture in three layers, so the glow's pulse draws them again without painting anything anew: the background, the bleed's
+		// glow (none without a bleed) and the parts on nothing
 		private Bitmap _picture;
+		private Bitmap _glow;
+		private Bitmap _parts;
+		// The pulse's level the glow is drawn at: 1 (all of it) unless it pulses
+		private double _level = 1.0;
 		// The palette the picture was drawn with: the icon row takes the settings window's palette, so a theme change draws the picture again
 		private UiPalette _paintedPalette;
+
+		// The one timer of the glow's pulse (BleedGlowPulse.Shared), which a test replaces by its own
+		internal BleedGlowPulse PulseSource { get; set; } = BleedGlowPulse.Shared;
+
+		// The glow pulses now: a bleed is shown with the pulse on. It is driven only while the control is on the screen (UpdatePulse)
+		internal bool IsPulsing => (this._glow != null) && this._style.BleedPulse;
+
+		internal double GlowLevel => this._level;
 
 		public PreviewPartsView()
 		{
@@ -407,15 +469,63 @@ namespace EveOPreview.View.Controls
 				return;
 			}
 
-			this._picture?.Dispose();
+			this.DisposePicture();
 			this._picture = new Bitmap(size.Width, size.Height, System.Drawing.Imaging.PixelFormat.Format32bppArgb);
 			this._paintedPalette = Ui.CurrentPalette;
 			using (Graphics g = Graphics.FromImage(this._picture))
 			{
-				PreviewDummyPainter.Paint(g, size, this._style, this._places, null, this._hits);
+				PreviewDummyPainter.PaintBackdrop(g, size);
 			}
 
+			this._glow = this._style.Bleed.HasValue ? PreviewDummyPainter.GlowPicture(size, this._style.Bleed.Value, this._style.BleedPulse) : null;
+			this._parts = new Bitmap(size.Width, size.Height, System.Drawing.Imaging.PixelFormat.Format32bppArgb);
+			using (Graphics g = Graphics.FromImage(this._parts))
+			{
+				PreviewDummyPainter.PaintParts(g, size, this._style, this._places, null, this._hits);
+			}
+
+			this.UpdatePulse();
 			this.Invalidate();
+		}
+
+		// The glow joins the pulse while it pulses on a control that is on the screen, and leaves it otherwise, at the top of its pulse
+		private void UpdatePulse()
+		{
+			if (this.IsPulsing && this.Visible && this.IsHandleCreated)
+			{
+				this.PulseSource.Join(this);
+				this._level = this.PulseSource.Level;
+			}
+			else
+			{
+				this.PulseSource.Leave(this);
+				this._level = 1.0;
+			}
+		}
+
+		// A step of the pulse: the layers are drawn again at the new level
+		void IBleedPulsed.Pulse(double level)
+		{
+			this._level = level;
+			this.Invalidate();
+		}
+
+		protected override void OnVisibleChanged(EventArgs e)
+		{
+			base.OnVisibleChanged(e);
+			this.UpdatePulse();
+		}
+
+		protected override void OnHandleCreated(EventArgs e)
+		{
+			base.OnHandleCreated(e);
+			this.UpdatePulse();
+		}
+
+		protected override void OnHandleDestroyed(EventArgs e)
+		{
+			this.PulseSource.Leave(this);
+			base.OnHandleDestroyed(e);
 		}
 
 		protected override void OnPaint(PaintEventArgs e)
@@ -429,14 +539,31 @@ namespace EveOPreview.View.Controls
 			if (this._picture != null)
 			{
 				e.Graphics.DrawImageUnscaled(this._picture, 0, 0);
+				if (this._glow != null)
+				{
+					PreviewDummyPainter.DrawGlow(e.Graphics, this._glow, this._level);
+				}
+
+				e.Graphics.DrawImageUnscaled(this._parts, 0, 0);
 			}
+		}
+
+		private void DisposePicture()
+		{
+			this._picture?.Dispose();
+			this._glow?.Dispose();
+			this._parts?.Dispose();
+			this._picture = null;
+			this._glow = null;
+			this._parts = null;
 		}
 
 		protected override void Dispose(bool disposing)
 		{
 			if (disposing)
 			{
-				this._picture?.Dispose();
+				this.PulseSource.Leave(this);
+				this.DisposePicture();
 			}
 
 			base.Dispose(disposing);

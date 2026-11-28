@@ -45,7 +45,8 @@ namespace EveOPreview.Presenters
 				NeutralizerOnYou = profile.GameLogEnergyOnYou,
 				NosferatuOnYou = profile.GameLogNosferatuOnYou,
 				DecloakEffect = profile.GameLogDecloakEffect,
-				StatusBleed = profile.GameLogStatusBleed
+				StatusBleed = profile.GameLogStatusBleed,
+				StatusBleedPulse = profile.GameLogStatusBleedPulse
 			};
 		}
 
@@ -128,6 +129,7 @@ namespace EveOPreview.Presenters
 			profile.GameLogNosferatuOnYou = choices.NosferatuOnYou;
 			profile.GameLogDecloakEffect = choices.DecloakEffect;
 			profile.GameLogStatusBleed = choices.StatusBleed;
+			profile.GameLogStatusBleedPulse = choices.StatusBleedPulse;
 			await this._mediator.Send(new SaveConfiguration());
 		}
 

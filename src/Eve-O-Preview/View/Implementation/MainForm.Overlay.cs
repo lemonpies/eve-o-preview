@@ -439,9 +439,9 @@ namespace EveOPreview.View
 			foreach (BleedRowControls bleed in this._bleedControls.Values)
 			{
 				this.SetOverlayTip(bleed.Reach, "StatusEffectBleedReach.ToolTip",
-					"Intensity X: how far in from the edge of the preview the effect's glow reaches, in thousandths of its shorter side. Default: 100");
+					"Intensity X: how far in from the edge of the preview the effect's glow reaches; 100 is the standard depth, and 50 half as far. Default: 100");
 				this.SetOverlayTip(bleed.Strength, "StatusEffectBleedStrength.ToolTip",
-					"Intensity Y: how much of the edge the effect's glow covers, in 64ths. Default: 13");
+					"Intensity Y: how strong the effect's glow is at the edge of the preview, from 1 (faint) to 64 (near solid). Default: 13");
 				this.SetOverlayTip(bleed.Colour, "StatusEffectBleedColor.ToolTip", "The color of the effect's glow: its own, one of the set, or any other. Default: Its own");
 			}
 

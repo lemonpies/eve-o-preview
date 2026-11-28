@@ -204,6 +204,8 @@ namespace EveOPreview.View
 					controls.Colour.Enabled = drawn;
 				}
 			}
+
+			this.SetEnabled(this.GameLogBox(MainForm.StatusBleedPulseRow.Name), choices.StatusBleed);
 		}
 
 		private void SetEnabled(Control control, bool enabled)
@@ -230,6 +232,8 @@ namespace EveOPreview.View
 			{
 				yield return row;
 			}
+
+			yield return MainForm.StatusBleedPulseRow;
 		}
 
 		// The component rows' boxes of the game log, each its own switch: Status events, System name and Status effects. EVE-O reads EVE's
@@ -245,6 +249,15 @@ namespace EveOPreview.View
 		private static readonly GameLogBoxRow SystemNameRow = new GameLogBoxRow("GameLogSystemNameCheckBox", "System name",
 			"Shows the solar system the character is in on its preview, from EVE's log files; the other components don't change it. Default: On",
 			c => c.SystemName, (c, on) => c.SystemName = on);
+
+		// The glow's pulse (the design rule of 2026-11-27), the box beside Status effects' own: on, the glow pulses about once a second
+		// (shape E); off, it stands still, with a light tint over the whole preview (shape B). Greyed with Status effects off
+		internal static readonly GameLogBoxRow StatusBleedPulseRow = new GameLogBoxRow("GameLogStatusBleedPulseCheckBox", "Pulse the glow",
+			"The glow of a status effect pulses, about once a second. Off, it stands still, with a light tint over the whole preview. Default: On",
+			c => c.StatusBleedPulse, (c, on) => c.StatusBleedPulse = on);
+
+		// Whether the page has the glow pulse now (the Dummy preview's glow follows it)
+		internal bool StatusBleedPulse => this._gameLogChoices.StatusBleedPulse;
 
 		// A box of the game log, registered by its name, which reports its choice
 		private CheckBox BuildGameLogBox(GameLogBoxRow row)
@@ -419,8 +432,9 @@ namespace EveOPreview.View
 		}
 
 		// Each status effect's bleed (the Intensity X, Intensity Y and Color): its two sliders and its colour on the page. The reach slider
-		// counts thousandths of the preview's shorter side, the strength slider the dither's cells painted at the edge (1 to 64): every
-		// value of either is one the painter draws as its own
+		// counts thousandths of the preview's shorter side, the strength slider 64ths (the cells of the dither earlier, 1 to 64); the glow
+		// takes them as its depth and its alpha at the edge (OverlayLayout.GlowDepthFraction, GlowEdgeAlpha), so every value of either draws
+		// as its own
 		internal sealed class BleedRowControls
 		{
 			public BleedRowControls(GameLogMarkerKind kind, TrackBar reach, TrackBar strength, ComboBox colour)
