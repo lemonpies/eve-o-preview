@@ -71,18 +71,8 @@ namespace EveOPreview.View
 		private bool _characterGridGroupsLayout;
 		// Above zero while RefreshCharactersGrid replaces the rows: the current cell changes it makes are not the player picking a character
 		private int _charactersGridRefreshDepth;
-		private Button _characterMoveToGroupButton;
 
 		public Action<int, int> CycleGroupMoveRequested { get; set; }
-
-		public Button CharacterMoveToGroupButton
-		{
-			get
-			{
-				this.EnsurePageBuilt("CharactersTabPage");
-				return this._characterMoveToGroupButton;
-			}
-		}
 
 		internal IReadOnlyList<CharacterGridItem> CharacterGridItems => this._characterGridItems;
 
@@ -118,31 +108,6 @@ namespace EveOPreview.View
 		internal bool GroupKeepsPlace(int groupIndex)
 		{
 			return (groupIndex >= 0) && (groupIndex < this._cycleGroupHeaders.Count) && this._cycleGroupHeaders[groupIndex].KeepPlace;
-		}
-
-		private Button BuildCharactersMoveToGroupButton()
-		{
-			this._characterMoveToGroupButton = new Button
-			{
-				Name = "CharacterMoveToGroupButton",
-				Text = this.CharactersText("MoveToGroupButton", "Move to group…"),
-				AutoSize = true,
-				AutoSizeMode = AutoSizeMode.GrowAndShrink,
-				Height = this.LogicalToDeviceUnits(26),
-				MinimumSize = new Size(0, this.LogicalToDeviceUnits(26)),
-				MaximumSize = new Size(0, this.LogicalToDeviceUnits(26)),
-				Margin = new Padding(0, 0, 4, 0),
-				Enabled = false
-			};
-			this._characterMoveToGroupButton.Click += (s, e) => this.RunAfterClick(() =>
-			{
-				CharacterGridItem item = this.CurrentGridItem();
-				if ((item != null) && !item.IsHeader)
-				{
-					this.ShowHeaderMenu(this.BuildCharacterGroupMenu(item));
-				}
-			});
-			return this._characterMoveToGroupButton;
 		}
 
 		// The wiring of the grid for sections: called when the grid is built
@@ -190,7 +155,7 @@ namespace EveOPreview.View
 			column.Visible = visible;
 		}
 
-		// The texts of this part, in the window's language: the Place column and Move to group…. Called with the grid's texts
+		// The texts of this part, in the window's language: the Place column. Called with the grid's texts
 		private void RefreshCharactersGroupViewTexts()
 		{
 			DataGridView grid = this._charactersGrid;
@@ -203,11 +168,6 @@ namespace EveOPreview.View
 			place.HeaderText = this.CharactersText(MainForm.CharacterPlaceColumn, "Place");
 			place.ToolTipText = this.CharactersText(MainForm.CharacterPlaceColumn + ".ToolTip",
 				"This character's place in its group's cycle order; the cycle keys skip places nobody holds. Type a number from 1 to 999 to set it; a character that had that number leaves the group (0 or empty removes the character from the group). Default: last in the group");
-
-			if (this._characterMoveToGroupButton != null)
-			{
-				this._characterMoveToGroupButton.Text = this.CharactersText("MoveToGroupButton", "Move to group…");
-			}
 		}
 
 		// --- The rows of the grid ---
@@ -461,19 +421,10 @@ namespace EveOPreview.View
 
 		// --- Alt+Up, Alt+Down ---
 
-		// The row above the grid follows the selected row: Move to group… on the Cycle groups tab, the Available characters tab's filter
-		// on that tab
-		private void UpdateCharactersViewBar()
+		// The Available characters tab's own filter shows beside the filter box on that tab, while there is a group to leave out the
+		// members of
+		private void UpdateExcludeSelectedGroupCheckBox()
 		{
-			if (this._characterMoveToGroupButton == null)
-			{
-				return;
-			}
-
-			CharacterGridItem item = this.CurrentGridItem();
-			// Move to group… is a Cycle groups tab button: the Available characters tab's filter takes its place there
-			this._characterMoveToGroupButton.Visible = this._characterGridGroupsLayout;
-			this._characterMoveToGroupButton.Enabled = this._characterGridGroupsLayout && (item != null) && !item.IsHeader;
 			if (this._excludeSelectedGroupCheckBox != null)
 			{
 				this._excludeSelectedGroupCheckBox.Visible = !this._characterGridGroupsLayout && (this._cycleGroupNames.Count > 0);

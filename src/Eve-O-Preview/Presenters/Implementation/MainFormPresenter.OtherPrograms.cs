@@ -10,8 +10,8 @@ using System.Linq;
 namespace EveOPreview.Presenters
 {
 	// Other programs: the programs of ExecutablesToPreview, each one's Preview setting and entries (OtherPrograms), and moving settings
-	// saved under a window title to an entry. Since GUI G7 their windows are rows of the Characters page: Application… of "+ Add…"
-	// (MainFormPresenter.Characters.cs) adds a program and its entry, and an application row's "Other…" window edits the entry, makes
+	// saved under a window title to an entry. Since GUI G7 their windows are rows of the Characters page: a tick or a drop on the Other
+	// programs tab's list (MainFormPresenter.CharactersOpenWindows.cs) adds a program and its entry, and an application row's "Other…" window edits the entry, makes
 	// one for its window, sets the program's Preview and removes an entry or the program (MainFormPresenter.CharactersDetails.Application*.cs).
 	// The checks and edits here are the Other programs page's own, which step 3 took out: they are shared by those paths. Every edit is
 	// saved at once and the windows are named again (OtherProgramsChanged, see ThumbnailManager.RefreshOtherPrograms).
@@ -40,28 +40,6 @@ namespace EveOPreview.Presenters
 		private static bool IsEveProgram(string program)
 		{
 			return Services.Implementation.ProcessMonitor.IsEveProcessName((program ?? "").Trim());
-		}
-
-		// A program name as Application… of "+ Add…" takes it, picked or typed: trimmed, without ".exe", and spelled as the running
-		// program of that name in any case is (running: the names the dialog offered, process names as Windows gives them). The
-		// resolver keys the program's windows by that spelling and every setting keys a name exactly, so a typed "discord" for
-		// Discord.exe is added as "Discord". Null, with the reason shown, when it can't be a process name (empty, or a character a
-		// file name can't have)
-		private string ProgramNameOrNull(string typed, IEnumerable<string> running)
-		{
-			string name = (typed ?? "").Trim();
-			if (name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
-			{
-				name = name.Substring(0, name.Length - 4).Trim();
-			}
-
-			if ((name.Length == 0) || (name.IndexOfAny(new[] { '\\', '/', ':', '*', '?', '"', '<', '>', '|' }) >= 0))
-			{
-				this.View.ShowMessage(MainFormPresenter.OtherProgramsText("ProgramNameInvalid", "\"{0}\" isn't a program name.", name));
-				return null;
-			}
-
-			return (running ?? Enumerable.Empty<string>()).FirstOrDefault(program => string.Equals(program, name, StringComparison.OrdinalIgnoreCase)) ?? name;
 		}
 
 		// A program new to the list whose windows without an entry would go by its name, which an entry has: refused, with the
@@ -172,7 +150,7 @@ namespace EveOPreview.Presenters
 				.ToList();
 		}
 
-		// The entry an Application… of "+ Add…" or "Create a permanent entry for this window" answer makes, once its name passed the
+		// The entry an open window's tick or drop or a "Create a permanent entry for this window" answer makes, once its name passed the
 		// checks. At a listed program's first entry the player is asked whether to show only its windows with an entry
 		// (AskOnlyWindowsWithEntry); a program new to the list (newProgram) is added showing only those. The entry has a new entry's
 		// defaults (keep until closed, the placeholder, its position not restored). False: the profile was loaded meanwhile, and
@@ -239,7 +217,7 @@ namespace EveOPreview.Presenters
 		}
 
 		// "Entry", "Entry 2", …: a name no entry, program or EVE client has. newProgram: a program about to be added to the
-		// list (Application… of "+ Add…"), whose name counts as a program's already
+		// list (an open window's tick or drop), whose name counts as a program's already
 		private string FreeEntryName(string wanted, string newProgram = null)
 		{
 			string name = string.IsNullOrWhiteSpace(wanted) ? MainFormPresenter.OtherProgramsText("NewEntryName", "Entry") : wanted.Trim();
@@ -263,7 +241,7 @@ namespace EveOPreview.Presenters
 		}
 
 		// Why a name can't be an entry's, in the window's language, or null. newProgram: a program about to be added to the list
-		// (Application… of "+ Add…"), whose name an entry can't have either
+		// (an open window's tick or drop), whose name an entry can't have either
 		private string EntryNameProblemText(string name, OtherProgramEntry self, string newProgram = null)
 		{
 			IEnumerable<string> listed = this._configuration.GetExecutablesToPreview();

@@ -10,15 +10,13 @@ using EveOPreview.View;
 
 namespace EveOPreview.Presenters
 {
-	// the EVE launcher's launch groups offered as cycle groups, on the setup wizard's Cycle groups screen and behind the Cycle groups window's
-	// "Add from launcher…". The groups come from the launcher's log files, read only, through the reader the identity route uses
-	// (LauncherLogReader.ReadAll), and of each "Queued client" block only its group and characterId (LaunchGroups). A character's name is what
-	// EVE-O knows already (the identity store, with the names of the opt-in ESI lookup); one without a name shows as its id and is not added.
-	// A group a cycle group already has the name of is not offered. A ticked group becomes a cycle group with its characters in the launcher's
-	// order, and its keys by the existing rule: a wizard group gets the default pair when Next on the wizard's Cycle groups screen or its
-	// close gives one (MakeWizardGroup), a window group gets it at once (GiveDefaultCycleKeys). After that it is a cycle group like any other:
-	// nothing changes it by itself. (the wizard spec of 2026-11-21, items 5 and 6): on the wizard's screen a tick makes the group and taking
-	// it off removes the group the tick made, and the cycle groups of a profile brought in are offered the same way, ticked as they came in
+	// the EVE launcher's launch groups offered as cycle groups, on the setup wizard's Cycle groups screen and behind the Cycle groups window's "Add from launcher…" and the Characters page's Import
+	// launch groups. The groups come from the launcher's log files, read only, through the reader the identity route uses (LauncherLogReader.ReadAll), and of each "Queued client" block only its group
+	// and characterId (LaunchGroups). A character's name is what EVE-O knows already (the identity store, with the names of the opt-in ESI lookup); one without a name shows as its id and is not added.
+	// A group a cycle group already has the name of is not offered. A ticked group becomes a cycle group with its characters in the launcher's order, and its keys by the existing rule: a wizard group
+	// gets the default pair when Next on the wizard's Cycle groups screen or its close gives one (MakeWizardGroup), a window group gets it at once (GiveDefaultCycleKeys). After that it is a cycle
+	// group like any other: nothing changes it by itself. (the wizard spec of 2026-11-21, items 5 and 6): on the wizard's screen a tick makes the group and taking it off removes the group the tick
+	// made, and the cycle groups of a profile brought in are offered the same way, ticked as they came in
 	public partial class MainFormPresenter
 	{
 		// How long one reading of the launcher's logs may take, and the largest file it reads. The reading runs on the window thread when the
@@ -328,8 +326,9 @@ namespace EveOPreview.Presenters
 			this.PushCycleGroupsToView();
 		}
 
-		// The Cycle groups window's "Add from launcher…": the groups to offer, the player's ticks, then each ticked one a cycle group with
-		// its characters and the lowest free pair of F13 to F24 (the player is told which)
+		// The Cycle groups window's "Add from launcher…" and the Characters page's Import launch groups (one path): the groups to offer, the
+		// player's ticks, then each ticked one a cycle group with its characters and the lowest free pair of F13 to F24 (the player is told
+		// which)
 		private async void AddLaunchGroupsAsking()
 		{
 			List<LaunchGroupOffer> offers = this.LaunchGroupOffers(this.ReadLaunchGroups());

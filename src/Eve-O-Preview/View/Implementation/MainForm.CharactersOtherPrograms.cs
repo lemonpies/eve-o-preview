@@ -9,13 +9,13 @@ using EveOPreview.Configuration.Implementation;
 namespace EveOPreview.View
 {
 	// The "Characters" page, the third tab of the middle column (the design of 2026-11-24): Other programs lists the windows of other
-	// programs that are open now, by their title, each with a tick. It is a picker of what is open, not a list of what EVE-O keeps: a
-	// tick makes the window an entry (the presenter's path of Application… of "+ Add…"), which then shows in Available characters and,
-	// for a group that holds it, in Cycle groups; an untick takes the entry away. A window may be dragged onto a group of the first
-	// column as a character of Available characters may (MainForm.CharactersDrag.cs): the drop makes the entry and puts it in the group.
-	// EVE's own clients are characters and are not listed (the presenter's read leaves EVE's program out). The list is read again every
-	// few seconds while the tab is in front, so a program started after the page opened appears; the read is the presenter's
-	// (MainFormPresenter.CharactersOpenWindows.cs). While the tab is in front it takes the grid's place: the grid, the buttons above it
+	// programs that are open now, by their title, each with a tick. It is a picker of what is open, not a list of what EVE-O keeps: a tick
+	// makes the window an entry (MainFormPresenter.CharactersOpenWindows.cs), which then shows in Available characters and, for a group
+	// that holds it, in Cycle groups; an untick takes the entry away. A window may be dragged onto a group of the first column as a
+	// character of Available characters may (MainForm.CharactersDrag.cs): the drop makes the entry and puts it in the group. EVE's own
+	// clients are characters and are not listed (the presenter's read leaves EVE's program out). The list is read again every few seconds
+	// while the tab is in front, so a program started after the page opened appears; the read is the presenter's
+	// (MainFormPresenter.CharactersOpenWindows.cs). While the tab is in front it takes the grid's place: the grid, the filter row above it
 	// and the placeholder are hidden, the strip stays on the tab, and a line under the list says what a tick and a drag do
 	public partial class MainForm
 	{
@@ -344,11 +344,8 @@ namespace EveOPreview.View
 			this._openWindowsList.Visible = shown;
 			this._openWindowsHint.Visible = shown;
 			this._charactersGrid.Visible = !shown;
-			Control viewBar = this._characterMoveToGroupButton?.Parent;
-			if (viewBar != null)
-			{
-				viewBar.Visible = !shown;
-			}
+			// The filter row filters the grid's rows, not this list: it goes with the grid
+			this._charactersToolbar.Visible = !shown;
 
 			if (shown)
 			{

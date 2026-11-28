@@ -230,17 +230,13 @@ namespace EveOPreview.View
 		Action<string, string> CharacterLabelChanged { get; set; }
 		// (title, on): the Settings column's Never minimize box (PriorityClients)
 		Action<string, bool> CharacterNeverAutoMinimizeChanged { get; set; }
-		// "+ Add character…": a character name typed in; its row is the title "EVE - <name>"
+		// The first column's Add character…: a character name typed in; its row is the title "EVE - <name>"
 		Action<string> CharacterAddRequested { get; set; }
-		// Application… of "+ Add…" (GUI G7 step 1): the presenter asks for the program, then for its entry
-		Action ApplicationAddRequested { get; set; }
 		// The row of this title is selected at the next push of the rows (the row an add made)
 		void SelectCharacterOnNextPush(string title);
-		// Application… of "+ Add…", first: one of these running programs, or a name typed in; null if cancelled
-		string PromptAddApplication(IReadOnlyList<string> runningPrograms);
-		// Application… of "+ Add…" for a program with no window open: the new entry's name and what its window's title contains
-		// (WindowTitle and AppWindow null, MoveSettings false); null if cancelled. nameProblem: why a name can't be an entry's,
-		// or null
+		// An entry for a program with no window open (an application row's Other… window): the new entry's name and what its window's
+		// title contains (WindowTitle and AppWindow null, MoveSettings false); null if cancelled. nameProblem: why a name can't be an
+		// entry's, or null
 		NewEntryChoice PromptApplicationEntry(string program, string suggestedName, Func<string, string> nameProblem);
 		// The group editor's "Add member…", and a drop of characters from the Available characters tab on a group of the first column:
 		// (groupIndex, the titles picked or dropped, in the order they go to the end of the group)

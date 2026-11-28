@@ -10,9 +10,9 @@ using OpenWindowRead = (string Program, string Title, string AppId);
 namespace EveOPreview.Presenters
 {
 	// The Characters page's Other programs tab: a picker of the windows that are open now. The read composes the two reads the Add program
-	// and Add application dialogs use (IProcessMonitor.GetProgramsWithWindows, then GetProgramWindows of each program), so it takes
-	// nothing that isn't taken already (a title and an app ID) and never lists EVE's own program: its clients are the characters of the
-	// other two tabs. A tick makes the window an entry through the path Application… of "+ Add…" takes (AddEntryFromChoice,
+	// dialog uses (IProcessMonitor.GetProgramsWithWindows, then GetProgramWindows of each program), so it takes nothing that isn't taken
+	// already (a title and an app ID) and never lists EVE's own program: its clients are the characters of the other two tabs. A tick
+	// makes the window an entry through the path Application… of "+ Add…" took before it was removed (AddEntryFromChoice,
 	// SaveOtherPrograms), an untick takes the entry away through the path "Remove this entry…" takes (RemoveApplicationEntry), and a
 	// window dragged onto a group is made an entry first (AddCycleGroupMembersFromPicker). The tab keeps no list of what EVE-O keeps: what
 	// it shows as ticked is read from the entries the profile has
@@ -160,7 +160,7 @@ namespace EveOPreview.Presenters
 			this.PublishOpenWindows();
 		}
 
-		// The entry a tick or a drop makes for an open window, through the checks and the edit Application… of "+ Add…" makes: the program
+		// The entry a tick or a drop makes for an open window, through the checks and the edit of the Other programs page's code: the program
 		// is added showing only its windows with an entry when it is new to the list, the name is a free one made from the title (as "New
 		// entry from window…" suggests it), and the settings saved under the window's title go to the entry only when the entry takes that
 		// window (as "Create a permanent entry for this window" decides). The first entry of a listed program asks its one question

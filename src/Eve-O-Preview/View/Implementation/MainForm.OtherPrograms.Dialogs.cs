@@ -6,10 +6,10 @@ using System.Windows.Forms;
 
 namespace EveOPreview.View
 {
-	// The dialogs and questions of other programs, whose windows are rows of the Characters page since GUI G7: Application… of
-	// "+ Add…" and "Create a permanent entry for this window" pick a program and make an entry with them, and an application row's
-	// "Other…" window asks with them before an entry or a program goes. They came from the Other programs page, which step 3 took out;
-	// their texts keep that page's locale keys (OtherProgramsLocaleSection), translated in every language
+	// The dialogs and questions of other programs, whose windows are rows of the Characters page since GUI G7: "Create a permanent entry for this
+	// window" makes an entry with them (Application… of "+ Add…" picked a program with them too previously), and an application row's "Other…" window
+	// asks with them before an entry or a program goes. They came from the Other programs page, which step 3 took out; their texts keep that page's
+	// locale keys (OtherProgramsLocaleSection), translated in every language
 	public partial class MainForm
 	{
 		// The locale keys of other programs' dialogs and messages: "MainForm.ContentTabControl.OtherProgramsTabPage.<name>". A key
@@ -71,45 +71,6 @@ namespace EveOPreview.View
 				: LocalizationExtensions.Format(this.CharactersText("ApplicationRowGoesRenamedPrompt", renamedEnglish), renamedEnglish, program);
 			string title = this.CharactersText("ApplicationPreviewLabel", "Windows of the program with a preview:").TrimEnd(':', ' ', '：');
 			return this.ShowConfirmDialog(prompt, title, defaultNo: true);
-		}
-
-		// The program of Application… of "+ Add…" (BuildAddApplicationDialog): one of the running programs, or a name typed in
-		internal DialogBase BuildAddProgramDialog(IReadOnlyList<string> runningPrograms, out TextBox nameBox, out ListBox listBox)
-		{
-			DialogBase dialog = this.CreateDialog(this.CharactersText("AddApplicationTitle", "Add Application"), new Size(360, 330));
-			Label prompt = new Label { Text = this.OtherProgramsText("AddProgramPrompt", "Pick a running program, or type its name (without .exe):"), Location = new Point(9, 10), Size = new Size(340, 20) };
-			// The boxes are named after the prompt: the name box follows the list, so no label stands just before it for a screen reader
-			string promptName = MainForm.AccessibleNameOf(prompt);
-			ListBox list = new ListBox { Location = new Point(12, 34), Size = new Size(336, 200), IntegralHeight = false, AccessibleName = promptName };
-			foreach (string program in runningPrograms ?? new List<string>())
-			{
-				list.Items.Add(program);
-			}
-			TextBox name = new TextBox { Location = new Point(12, 242), Size = new Size(336, 23), AccessibleName = promptName };
-			list.SelectedIndexChanged += (sender, e) => name.Text = list.SelectedItem?.ToString() ?? name.Text;
-			list.DoubleClick += (sender, e) =>
-			{
-				if (list.SelectedItem != null)
-				{
-					dialog.DialogResult = DialogResult.OK;
-				}
-			};
-
-			dialog.Controls.Add(prompt);
-			dialog.Controls.Add(list);
-			dialog.Controls.Add(name);
-			dialog.AddDialogButtons(290);
-			dialog.ResumeLayout(false);
-			dialog.PerformLayout();
-
-			this.StyleSettingsPopup(dialog);
-			this.ThemeSettingsPopup(dialog);
-
-			dialog.Shown += (sender, e) => name.Focus();
-
-			nameBox = name;
-			listBox = list;
-			return dialog;
 		}
 
 		// A label's text without its colon: the name a box gets for a screen reader

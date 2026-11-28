@@ -16,7 +16,7 @@ namespace EveOPreview.Presenters
 	//   sets the program's Preview and removes the entry or the program: MainFormPresenter.CharactersDetails.ApplicationProgram.cs.
 	// - The row of a program's windows without an entry, where they bind (an "every window" program's name, a "main window only"
 	// window's title, or a setting under such a name): "Create a permanent entry for this window" goes through the same guarded
-	// path as Application… of "+ Add…" (ProgramWindowsForEntry, PromptNewEntryFromWindow or PromptApplicationEntry,
+	// path as Application… of "+ Add…" took previously (ProgramWindowsForEntry, PromptNewEntryFromWindow or PromptApplicationEntry,
 	// EntryNameProblemText, the profile-load guard after the dialog, AddEntryFromChoice). The program of a window that goes by its
 	// title is found from the open window; never guessed or typed, so its settings can't go to an entry of another program. The
 	// settings saved under the row's name move to the new entry only without loss: from a window title the player kept ticked in
