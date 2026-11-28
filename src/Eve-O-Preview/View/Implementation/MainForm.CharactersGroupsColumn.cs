@@ -249,8 +249,9 @@ namespace EveOPreview.View
 
 			this._cycleGroupsGrid.CellPainting += this.CycleGroupsGrid_CellPainting;
 			// The keyboard (or a click) moved the current row to another group: that group is picked. A row the column's own refresh made
-			// current is no pick (_cycleGroupsGridSync), nor is the row that holds the picked group already
-			this._cycleGroupsGrid.SelectionChanged += (sender, e) =>
+			// current is no pick (_cycleGroupsGridSync), nor is the row that holds the picked group already. Read once the current cell has
+			// moved: while the selection changes, CurrentCell still names the row it leaves
+			this._cycleGroupsGrid.CurrentCellChanged += (sender, e) =>
 			{
 				int row = this._cycleGroupsGrid.CurrentCell?.RowIndex ?? -1;
 				if ((this._cycleGroupsGridSync == 0) && (row >= 0) && (row != this.PickedCycleGroupIndex))
