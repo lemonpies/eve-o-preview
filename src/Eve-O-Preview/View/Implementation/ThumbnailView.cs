@@ -631,6 +631,7 @@ namespace EveOPreview.View
 			this.SetGlowTopMost(enableTopmost);
 			this._overlay.IsTopMost = enableTopmost;
 			ThumbnailView.SetTopMostAction(this._overlay, enableTopmost);
+			this.RaiseGlowOverOverlay(enableTopmost);
 
 			// Read after both calls, not after the preview's alone: which of the two leaves the preview without the bit isn't known
 			if (enableTopmost && !ThumbnailView.ReadTopMostAction(this))
@@ -645,7 +646,7 @@ namespace EveOPreview.View
 		// preview stayed under the neighbours that cover it. The refresh asks the same SetTopMost(true) of every preview on each
 		// tick, but not while a hover is on (ThumbnailManager.RefreshThumbnails): a shown preview with the pointer over it that is
 		// asked again is the hovered one. It goes to the top of the band once, and again after the hover on it has ended
-		// (ThumbnailLostFocus) or the pointer has been off it for a tick. Only EVE-O's own two windows, no activation
+		// (ThumbnailLostFocus) or the pointer has been off it for a tick. Only EVE-O's own windows (the preview, its glow and its overlay), no activation
 		private void RaiseUnderPointer()
 		{
 			Point pointer = this.ReadMousePosition();
@@ -668,13 +669,14 @@ namespace EveOPreview.View
 			ThumbnailView.SetTopMostAction(this, true);
 			this.SetGlowTopMost(true);
 			ThumbnailView.SetTopMostAction(this._overlay, true);
+			this.RaiseGlowOverOverlay(true);
 		}
 
 		// The suite's preview-topmost-toggle, since r94: with always on top back on, one preview stayed without WS_EX_TOPMOST
 		// while the overlay it owns had it, and HWND_TOPMOST again and Hide() and Show() (see PreviewLayerWatch) didn't help.
 		// Windows allows a topmost window under an owner that isn't, so both leave the band and come back together: the
 		// overlay out first, so the preview goes up with nothing it owns already above it, and up last, to stay above the
-		// preview. Once: a preview that still misses it stays with the layer watch. Only EVE-O's own two windows, no activation
+		// preview. Once: a preview that still misses it stays with the layer watch. Only EVE-O's own windows (the preview, its glow and its overlay), no activation
 		private void RetryTopMost()
 		{
 			ThumbnailView.SetTopMostAction(this._overlay, false);
@@ -683,6 +685,7 @@ namespace EveOPreview.View
 			ThumbnailView.SetTopMostAction(this, true);
 			this.SetGlowTopMost(true);
 			ThumbnailView.SetTopMostAction(this._overlay, true);
+			this.RaiseGlowOverOverlay(true);
 
 			ThumbnailManager.WriteTopMostRetry(this.Title, ThumbnailView.ReadTopMostAction(this), ThumbnailView.ReadTopMostAction(this._overlay), this.Visible);
 		}

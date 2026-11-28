@@ -1,3 +1,4 @@
+using EveOPreview.Services.Interop;
 using System.Drawing;
 
 namespace EveOPreview.View
@@ -6,7 +7,7 @@ namespace EveOPreview.View
 	// own code for each part of its life:
 	// - made and placed at each refresh right after the overlay was (Refresh, after RefreshOverlay): over the overlay's bounds as
 	//   RefreshOverlay set them, which are the preview's client area on the screen, so it moves and sizes with the overlay;
-	// - shown right under the overlay (ShowGlow), owned by the preview as the overlay is, topmost when the overlay is (IsTopMost at its
+	// - shown right under the overlay (ShowGlow; over it on a fake preview, whose opaque fill would hide it), owned by the preview as the overlay is, topmost when the overlay is (IsTopMost at its
 	//   creation, then SetTopMost, RaiseUnderPointer and RetryTopMost move it between the preview and the overlay);
 	// - closed where the overlay is hidden or closed (Hide, Close, Dispose, and HideOverlayWhenUnneeded through the next RefreshGlow), and
 	//   as soon as no bleed is shown: the bleed's switch off, its effect over, or the overlay window not up. With the bleed off it never exists
@@ -40,15 +41,55 @@ namespace EveOPreview.View
 			this._glow.Apply(bounds, look.Value, this._config.GameLogStatusBleedPulse, this._overlay.Opacity);
 			if (made)
 			{
+				this._glowOverOverlay = this.IsPreventPreviews();
 				this.ShowGlow(this._glow);
+			}
+			else if (this._glowOverOverlay != this.IsPreventPreviews())
+			{
+				// The fake preview was switched on or off with the glow up: it changes sides of the overlay
+				this._glowOverOverlay = !this._glowOverOverlay;
+				this.RestackGlow();
 			}
 		}
 
-		// Test seam: puts a new glow window on the screen right under the overlay. The unit tests' views keep it off the screen, as a test
-		// shows nothing
+		// The fake preview's opaque fill is the overlay's (ThumbnailOverlay.ShowFakeBackground), so under the overlay the glow would be
+		// hidden by it. With a fake preview the glow lies over the overlay: it is click-through and see-through, so the labels are only tinted
+		private bool _glowOverOverlay;
+
+		internal bool GlowOverOverlay => this._glowOverOverlay;
+
+		// Test seam: puts a new glow window on the screen right under the overlay (over it for a fake preview). The unit tests' views keep
+		// it off the screen, as a test shows nothing
 		protected virtual void ShowGlow(BleedGlowWindow glow)
 		{
-			glow.ShowUnder(this._overlay.Handle);
+			glow.ShowUnder(this._overlay.Handle, this._glowOverOverlay);
+		}
+
+		// Puts an open glow on its side of the overlay again: over it at the top of its band, or right under it
+		private void RestackGlow()
+		{
+			if (this._glow == null)
+			{
+				return;
+			}
+
+			if (this._glowOverOverlay)
+			{
+				ThumbnailView.SetTopMostAction(this._glow, this._windowTopMost);
+			}
+			else if (this._glow.IsHandleCreated && this._overlay.IsHandleCreated)
+			{
+				User32NativeMethods.PlaceGlowUnder(this._glow.Handle, this._overlay.Handle);
+			}
+		}
+
+		// After the overlay's own move in the topmost paths: a glow over the overlay goes to the top of the band once the overlay is there
+		private void RaiseGlowOverOverlay(bool topMost)
+		{
+			if ((this._glow != null) && this._glowOverOverlay)
+			{
+				ThumbnailView.SetTopMostAction(this._glow, topMost);
+			}
 		}
 
 		private void CloseGlow()
