@@ -150,7 +150,9 @@ namespace EveOPreview.View
 				Visible = false
 			};
 
+			// The last part of the character's panel, shown with it
 			this._characterActionsPanel = MainForm.NewSettingsPanelPart("CharacterActionsPanel");
+			this._characterActionsPanel.Visible = true;
 			this._characterActionsPanel.Margin = new Padding(0, this.LogicalToDeviceUnits(8), 0, 0);
 			this._characterActionsPanel.Controls.AddRange(new Control[] { this._characterActionsRow, this._characterForgetHintLabel });
 			return this._characterActionsPanel;

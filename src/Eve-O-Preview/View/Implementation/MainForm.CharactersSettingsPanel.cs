@@ -136,6 +136,9 @@ namespace EveOPreview.View
 			this._characterSettingsPanel.Controls.Add(this._characterLabelLabel);
 			this._characterSettingsPanel.Controls.Add(this._characterLabelBox);
 			this.BuildCharacterPanelTicks();
+			// The character's actions end its part: shown and hidden with it, never laid out after the group's part (EnsureCharacterPanelPart
+			// keeps them last when it adds the rest of the character's settings)
+			this._characterSettingsPanel.Controls.Add(this.BuildCharacterActions());
 
 			this._groupSettingsPanel = MainForm.NewSettingsPanelPart("GroupSettingsPanel");
 			this._groupNameLabel = MainForm.NewSettingsPanelLabel("GroupNameLabel", "Name:");
@@ -173,8 +176,6 @@ namespace EveOPreview.View
 			this._settingsPanelFlow.Controls.Add(this._settingsSubjectLabel);
 			this._settingsPanelFlow.Controls.Add(this._characterSettingsPanel);
 			this._settingsPanelFlow.Controls.Add(this._groupSettingsPanel);
-			// The character's actions stand under the whole of its settings, which are made the first time a character is picked
-			this._settingsPanelFlow.Controls.Add(this.BuildCharacterActions());
 			this._settingsPanelFlow.Resize += (sender, e) => this.FitSettingsPanelWidths();
 			this._settingsColumnGroupBox.Controls.Add(this._settingsPanelFlow);
 			this.RefreshCharactersSettingsPanel();
@@ -413,7 +414,6 @@ namespace EveOPreview.View
 				}
 
 				this._characterSettingsPanel.Visible = character != null;
-				this._characterActionsPanel.Visible = character != null;
 				this._groupSettingsPanel.Visible = (character == null) && (this._settingsPanelGroupIndex >= 0);
 			}
 			finally

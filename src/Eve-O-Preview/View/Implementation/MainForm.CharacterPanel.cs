@@ -109,6 +109,8 @@ namespace EveOPreview.View
 				this.BuildCharacterPanelNotShown();
 				this.BuildCharacterPanelSaved();
 				this._characterSettingsPanel.Controls.Add(this._characterPanelPart);
+				// The character's actions (MainForm.CharactersSettingsActions.cs) stay under the whole of its settings
+				this._characterSettingsPanel.Controls.SetChildIndex(this._characterActionsPanel, this._characterSettingsPanel.Controls.Count - 1);
 
 				this.StyleCharacterPanelPart();
 				this.RefreshCharacterPanelTexts();
