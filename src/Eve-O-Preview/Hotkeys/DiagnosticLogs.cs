@@ -24,10 +24,11 @@ namespace EveOPreview.UI.Hotkeys
 		public const string Windows = "EVE-O-Preview-windows.csv";
 		public const string Prewarm = "EVE-O-Preview-prewarm.csv";
 		public const string Import = "EVE-O-Preview-import.csv";
+		public const string PageTiming = "EVE-O-Preview-page-timing.csv";
 
 		public static readonly IReadOnlyList<string> All = new[]
 		{
-			Cycle, CycleGroups, Hotkeys, MouseHotkeys, Animation, Priority, Prewarm, Previews, Windows, Exclusions, Identity, Import
+			Cycle, CycleGroups, Hotkeys, MouseHotkeys, Animation, Priority, Prewarm, Previews, Windows, Exclusions, Identity, Import, PageTiming
 		};
 
 		// What the folder holds now, in bytes: 0 when it is not there (debug mode never wrote) or can't be read

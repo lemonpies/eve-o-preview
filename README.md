@@ -786,7 +786,7 @@ With debug mode on, every log goes in **one folder, `logs\`**, made when the fir
 
 Debug mode stays on until you turn it off. Once it has been on for both 10 starts of EVE-O and 7 days, EVE-O asks you, in the first seconds after it starts (when the update notice shows, never during play), and says how much the logs take: **Turn it off**, **Remind me later** (asks again after another 10 starts and 7 days) or **Never remind me again** (debug mode stays on; the card still shows the folder's size). Closing the window or Esc is **Remind me later**. The app settings file keeps only what this needs: when the counts started (**DebugModeSince**), the starts since (**DebugModeSessions**) and the never answer (**DebugModeReminderOff**); turning debug mode off clears them.
 
-The list of logs in the **EVE-O files and logs** window is taken from the logs themselves, so it always names every log EVE-O writes. In debug mode EVE-O Preview writes these twelve CSV logs:
+The list of logs in the **EVE-O files and logs** window is taken from the logs themselves, so it always names every log EVE-O writes. In debug mode EVE-O Preview writes these thirteen CSV logs:
 
 * **EVE-O-Preview-cycle.csv**: Records cycle-key presses and switches (gated by the mouse-release wait, with fixed 20 ms settle / 60 ms max wait timings), as well as direct client switches triggered by thumbnail clicks or per-client hotkeys. Rows record key and switch timestamps, mouse-release wait times, from/to client titles, foreground refusal status, stack movement, switch outcome, and columns at the end for `queued_ms` (press queuing delay before EVE-O handling), `switch_ms` (switch execution duration), and `target` (the intended target client, also when refused or dropped).
 * **EVE-O-Preview-hotkeys.csv**: Records hotkey state changes (**CaretDisable**, **ContextualDisable**, or manual toggles) and hotkeys left unregistered.
@@ -800,6 +800,7 @@ The list of logs in the **EVE-O files and logs** window is taken from the logs t
 * **EVE-O-Preview-windows.csv**: Records client windows that went away and came back, and how long EVE-O kept their preview for them.
 * **EVE-O-Preview-exclusions.csv**: Records clients left out of the cycle keys or taken back in (Shift+click on a preview).
 * **EVE-O-Preview-import.csv**: Records profile imports (the file, what was taken over, and failures).
+* **EVE-O-Preview-page-timing.csv**: Records how long the settings window takes to put a page on screen, so a slow page can be measured: one `switch` row per page put in front (the page, `first_visit`, and in milliseconds the page's build and styling on its first visit, the swap and the layout of the page host, what the page does once shown, the total, then the time to the window's first paint after the switch, `paint_ms`, and to the idle after it, `idle_ms`, both empty when the window was not shown or another switch came first) and one `dpi` row per DPI change of the window (a move to a monitor of another scale: `old_dpi`, `new_dpi`, `dpi_handler_ms`, the page in front, and the same `paint_ms` and `idle_ms`). Only EVE-O's own work on its own window is timed; nothing is read from the screen or from another program, and the log holds no name.
 
 The crash dump is not a debug log and is always written:
 
