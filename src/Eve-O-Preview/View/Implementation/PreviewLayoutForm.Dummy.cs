@@ -176,8 +176,10 @@ namespace EveOPreview.View
 			base.OnMouseUp(e);
 			if (e.Button == MouseButtons.Left)
 			{
-				this.Capture = false;
+				// The drop comes first: letting go of the capture raises OnMouseCaptureChanged at once, which cancels a drag still held.
+				// WinForms does the same after this handler (Control.WmMouseUp releases the capture once OnMouseUp returns), so the drag must be done by then
 				this.Drop(e.Location);
+				this.Capture = false;
 			}
 		}
 
