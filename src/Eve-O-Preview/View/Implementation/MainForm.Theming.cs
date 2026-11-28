@@ -21,6 +21,8 @@ namespace EveOPreview.View
 			get => this._currentTheme;
 			set
 			{
+				// Null unless debug mode is on; the recreation that follows the choice writes the row (RecreateWindow)
+				PageSwitchTiming timing = this.BeginThemeTiming();
 				this._currentTheme = value;
 				this._suppressThemeEvents = true;
 				if (this._darkModeTrayItem != null)
@@ -36,17 +38,16 @@ namespace EveOPreview.View
 					kept.ReapplyLook?.Invoke();
 				}
 
+				// Only the page in front is styled now. Every built page is styled again on its next visit (EnsurePageStyled), the one in front
+				// too, as before: a page not in front is not seen until then, and is styled before it is laid out
 				this.ResetStyledPages();
-				if (this._pages != null)
+				int front = (this._pageHost == null) ? -1 : this.HostedPageIndex();
+				if (front >= 0 && front < this._pageLocaleKeys.Count && this.IsPageBuilt(this._pageLocaleKeys[front]))
 				{
-					for (int i = 0; i < this._pages.Count; i++)
-					{
-						if (i < this._pageLocaleKeys.Count && this.IsPageBuilt(this._pageLocaleKeys[i]))
-						{
-							this.ApplyV6PageStyle(this._pages[i]);
-						}
-					}
+					this.ApplyV6PageStyle(this._pages[front]);
 				}
+
+				timing?.Lap(PageStep.Style);
 			}
 		}
 
