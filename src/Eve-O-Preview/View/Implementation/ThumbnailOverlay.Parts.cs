@@ -61,6 +61,7 @@ namespace EveOPreview.View
 			if (this.SystemNameLabel.Text != string.Empty) parts |= PaintedParts.SystemName;
 			if (this._statusEvents && this._markerBorderOn) parts |= PaintedParts.Alert;
 			if (this._statusEvents && (this._markerSlots.Length > 0)) parts |= PaintedParts.Markers;
+			// The bleed is shown by the preview's glow window, not by this paint; it is a part of what the preview shows all the same
 			if (this.TopBleedSlot().HasValue) parts |= PaintedParts.Bleed;
 			if (this._statusEvents && (this._iskText.Length > 0)) parts |= PaintedParts.IskCounter;
 			if (this._showCycleGroupIndicator) parts |= PaintedParts.CycleGroup;

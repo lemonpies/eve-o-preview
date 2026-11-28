@@ -1,28 +1,28 @@
 using EveOPreview.Services;
 using EveOPreview.Services.Implementation;
 using System;
-using System.Drawing;
-using System.Drawing.Drawing2D;
-using System.Drawing.Imaging;
-using System.Runtime.InteropServices;
-using System.Windows.Forms;
 
 namespace EveOPreview.View
 {
-	// The colour bleed over the preview (status-effects design 3.2): the colour of the top status effect on the client, as an inset edge
-	// fade and a faint wash over the whole preview, in that effect's own reach, strength and colour (MarkerStyle.BleedLooks), painted first, under the labels, the system name and the icon row. It paints over
-	// the DWM thumbnail and changes nothing of what the thumbnail shows. Off (MarkerStyle.StatusBleed): nothing is looked at or painted
+	// The colour bleed over the preview (status-effects design 3.2): the colour of the top status effect on the client, in that effect's own
+	// reach, strength and colour (MarkerStyle.BleedLooks), under the labels, the system name and the icon row. The overlay chooses it and
+	// paints none of it by design: the preview's own glow window shows it, a smooth glow under this window (BleedGlowWindow,
+	// ThumbnailView.Glow.cs), which a colour-keyed window could only dither. Off (MarkerStyle.StatusBleed): nothing is looked at or shown
 	public partial class ThumbnailOverlay
 	{
-		// The painted pixels of the bleed at the last size and look (its reach, strength and colour), so a paint is a draw and not a
-		// computation. Disposed with the form
-		private Bitmap _bleedBitmap;
-		private Size _bleedSize;
-		private BleedLook _bleedLook;
-
 		// The status effect whose colour tints the preview now, null for none (the bleed is off, no effect is on, or only an outgoing
 		// neutralizer or nosferatu is). The ranking is the icon row's (GameLogRanking), and of two of one rank the newest wins
 		public GameLogMarkerKind? BleedKind => this.TopBleedSlot()?.Kind;
+
+		// That effect's look as the profile sets it, which the glow window draws; null for none
+		public BleedLook? ShownBleedLook
+		{
+			get
+			{
+				MarkerSlot? top = this.TopBleedSlot();
+				return top.HasValue ? this._markerStyle.BleedLooks.Of(top.Value.Kind) : null;
+			}
+		}
 
 		private MarkerSlot? TopBleedSlot()
 		{
@@ -65,63 +65,6 @@ namespace EveOPreview.View
 			}
 
 			return slot.Kind < other.Kind;
-		}
-
-		private void ShowBleed(PaintEventArgs e)
-		{
-			MarkerSlot? top = this.TopBleedSlot();
-			Size size = this.ClientSize;
-			if (!top.HasValue || (size.Width <= 0) || (size.Height <= 0))
-			{
-				return;
-			}
-
-			// The effect's own look, as the profile sets it
-			BleedLook look = this._markerStyle.BleedLooks.Of(top.Value.Kind).Value;
-			if ((this._bleedBitmap == null) || (this._bleedSize != size) || !this._bleedLook.Equals(look))
-			{
-				this._bleedBitmap?.Dispose();
-				this._bleedBitmap = ThumbnailOverlay.BuildBleed(size, look);
-				this._bleedSize = size;
-				this._bleedLook = look;
-			}
-
-			// One image pixel to one pixel, whatever the resolution the bitmap or the graphics carry
-			GraphicsState saved = e.Graphics.Save();
-			try
-			{
-				e.Graphics.InterpolationMode = InterpolationMode.NearestNeighbor;
-				e.Graphics.PixelOffsetMode = PixelOffsetMode.Half;
-				e.Graphics.DrawImage(this._bleedBitmap, new Rectangle(Point.Empty, size), 0, 0, size.Width, size.Height, GraphicsUnit.Pixel);
-			}
-			finally
-			{
-				e.Graphics.Restore(saved);
-			}
-		}
-
-		// The pixels the colour covers (OverlayLayout.BleedPixels): the others are see-through, so the overlay's key colour keeps showing the client
-		private static Bitmap BuildBleed(Size size, BleedLook look)
-		{
-			int[] pixels = OverlayLayout.BleedPixels(size.Width, size.Height, look);
-			Bitmap bitmap = new Bitmap(size.Width, size.Height, PixelFormat.Format32bppArgb);
-			BitmapData data = bitmap.LockBits(new Rectangle(Point.Empty, size), ImageLockMode.WriteOnly, PixelFormat.Format32bppArgb);
-			try
-			{
-				Marshal.Copy(pixels, 0, data.Scan0, pixels.Length);
-			}
-			finally
-			{
-				bitmap.UnlockBits(data);
-			}
-
-			return bitmap;
-		}
-
-		private void DisposeBleed()
-		{
-			this._bleedBitmap?.Dispose();
-			this._bleedBitmap = null;
 		}
 	}
 }

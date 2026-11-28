@@ -139,6 +139,8 @@ namespace EveOPreview.Configuration
 		bool GameLogEnergyOnYou { get; set; }
 		bool GameLogNosferatuOnYou { get; set; }
 		bool GameLogStatusBleed { get; set; }
+		// The bleed's glow pulses (on) or stands still
+		bool GameLogStatusBleedPulse { get; set; }
 		bool GameLogDecloakEffect { get; set; }
 		// Each status effect's own bleed: the reach (the Intensity X), the strength (Intensity Y) and the colour; null is the default
 		// look, GameLogLayout's constants

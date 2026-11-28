@@ -384,6 +384,11 @@ namespace EveOPreview.View
 				MainForm.AddGridRow(this.StatusEffectsList, this.BuildGameLogBox(row), bleed.Reach, bleed.Strength, bleed.Colour);
 			}
 
+			// The glow's pulse, under the effects and their bleeds, across the list's columns
+			CheckBox pulse = this.BuildGameLogBox(MainForm.StatusBleedPulseRow);
+			MainForm.AddGridRow(this.StatusEffectsList, pulse);
+			this.StatusEffectsList.SetColumnSpan(pulse, 4);
+
 			// The gap between the two lists is the left margin of the effects' first column: their rows are not the events' rows, so their
 			// boxes are placed on purpose further in than the page's edge (the alignment rule, MainForm.Alignment.cs)
 			int listsGap = this.LogicalToDeviceUnits(24);

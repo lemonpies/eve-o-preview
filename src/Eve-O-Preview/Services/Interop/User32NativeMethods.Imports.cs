@@ -1,4 +1,5 @@
 using System;
+using System.Drawing;
 using System.Runtime.InteropServices;
 using System.Text;
 
@@ -117,5 +118,80 @@ namespace EveOPreview.Services.Interop
 
 		[DllImport("user32.dll")]
 		public static extern short GetAsyncKeyState(int vKey);
+
+		// The status-effect glow's own layered window (BleedGlowWindow): per-pixel alpha from EVE-O's own bitmap, on EVE-O's own window
+		// only. The first form gives the picture, the place and the constant alpha; the second the constant alpha alone (no place, no size
+		// and no source: the window keeps its picture), which is how the pulse changes the glow without painting it again
+		[DllImport("user32.dll", SetLastError = true)]
+		[return: MarshalAs(UnmanagedType.Bool)]
+		public static extern bool UpdateLayeredWindow(IntPtr hwnd, IntPtr hdcDst, ref POINT pptDst, ref SIZE psize, IntPtr hdcSrc, ref POINT pptSrc, uint crKey, ref BLENDFUNCTION pblend, uint dwFlags);
+
+		[DllImport("user32.dll", SetLastError = true)]
+		[return: MarshalAs(UnmanagedType.Bool)]
+		public static extern bool UpdateLayeredWindow(IntPtr hwnd, IntPtr hdcDst, IntPtr pptDst, IntPtr psize, IntPtr hdcSrc, IntPtr pptSrc, uint crKey, ref BLENDFUNCTION pblend, uint dwFlags);
+
+		// The glow's picture into its window: a memory DC of EVE-O's own (no screen or window DC: hdcDst is null, the default palette)
+		// holding a bitmap made from the premultiplied picture, given to UpdateLayeredWindow with the place, the size and the constant
+		// alpha, then let go of again
+		static partial void PushLayeredPicture(IntPtr window, Bitmap picture, Rectangle bounds, byte constantAlpha, ref bool done)
+		{
+			IntPtr memory = Gdi32NativeMethods.CreateCompatibleDC(IntPtr.Zero);
+			if (memory == IntPtr.Zero)
+			{
+				return;
+			}
+
+			IntPtr bitmap = IntPtr.Zero;
+			IntPtr old = IntPtr.Zero;
+			try
+			{
+				bitmap = picture.GetHbitmap(Color.FromArgb(0));
+				old = Gdi32NativeMethods.SelectObject(memory, bitmap);
+				POINT place = new POINT { X = bounds.X, Y = bounds.Y };
+				SIZE size = new SIZE { CX = bounds.Width, CY = bounds.Height };
+				POINT source = new POINT();
+				BLENDFUNCTION blend = User32NativeMethods.GlowBlend(constantAlpha);
+				done = User32NativeMethods.UpdateLayeredWindow(window, IntPtr.Zero, ref place, ref size, memory, ref source, 0, ref blend, User32NativeMethods.ULW_ALPHA);
+			}
+			finally
+			{
+				if (old != IntPtr.Zero)
+				{
+					Gdi32NativeMethods.SelectObject(memory, old);
+				}
+
+				if (bitmap != IntPtr.Zero)
+				{
+					Gdi32NativeMethods.DeleteObject(bitmap);
+				}
+
+				Gdi32NativeMethods.DeleteDC(memory);
+			}
+		}
+
+		static partial void PushLayeredAlpha(IntPtr window, byte constantAlpha, ref bool done)
+		{
+			BLENDFUNCTION blend = User32NativeMethods.GlowBlend(constantAlpha);
+			done = User32NativeMethods.UpdateLayeredWindow(window, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero, 0, ref blend, User32NativeMethods.ULW_ALPHA);
+		}
+
+		// Right under the overlay, so the labels, the border and the icons stay over the glow; no move, no size and no activation
+		static partial void PlaceLayeredUnder(IntPtr window, IntPtr above, ref bool done)
+		{
+			done = User32NativeMethods.SetWindowPos(window, above, 0, 0, 0, 0,
+				User32NativeMethods.SWP_NOMOVE | User32NativeMethods.SWP_NOSIZE | User32NativeMethods.SWP_NOACTIVATE);
+		}
+
+		// The picture's own alpha per pixel (it is premultiplied), times the constant alpha
+		private static BLENDFUNCTION GlowBlend(byte constantAlpha)
+		{
+			return new BLENDFUNCTION
+			{
+				BlendOp = User32NativeMethods.AC_SRC_OVER,
+				BlendFlags = 0,
+				SourceConstantAlpha = constantAlpha,
+				AlphaFormat = User32NativeMethods.AC_SRC_ALPHA
+			};
+		}
 	}
 }

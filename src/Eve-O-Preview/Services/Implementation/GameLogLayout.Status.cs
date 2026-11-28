@@ -100,5 +100,17 @@ namespace EveOPreview.Services.Implementation
 		// the painter would cut; the strength is held to whole cells of the dither, from 1 of 64 to all of them
 		public const double BleedReachMinFraction = (double)BleedFadeFloorPixels / BleedReferenceHeight;
 		public const int BleedDitherCells = 64;
+
+		// the bleed is a smooth glow in a window of its own (BleedGlowWindow), in the two shapes picked from the mockups of 2026-11-27,
+		// at the default reach and strength. E, the pulse (on by default): a glow in from every edge, its depth a share of the shorter
+		// side, its alpha at the edge rising and falling between the two numbers once a period. B, with the pulse off: still, a light
+		// wash over the whole preview under an edge glow that reaches further. Each falls to nothing at its depth
+		public const double GlowPulseDepthFraction = 0.16;
+		public const double GlowPulseEdgeAlphaHigh = 0.80;
+		public const double GlowPulseEdgeAlphaLow = 0.35;
+		public const int GlowPulsePeriodMilliseconds = 1000;
+		public const double GlowStillDepthFraction = 0.22;
+		public const double GlowStillEdgeAlpha = 0.55;
+		public const double GlowStillWashAlpha = 0.18;
 	}
 }

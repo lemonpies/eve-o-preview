@@ -480,6 +480,7 @@ namespace EveOPreview.View
 			this.StopFlash();
 
 			this._isOverlayVisible = false;
+			this.CloseGlow();
 			this._overlay.Hide();
 			base.Hide();
 		}
@@ -491,6 +492,7 @@ namespace EveOPreview.View
 
 			this.IsActive = false;
 			this.StopFlash();
+			this.CloseGlow();
 			this._overlay.Close();
 			base.Close();
 		}
@@ -500,6 +502,7 @@ namespace EveOPreview.View
 			if (disposing)
 			{
 				this.StopFlash();
+				this.CloseGlow();
 				this.DropThumbnail();
 				// The shared overwrite image goes once no preview holds it
 				this.SetOverwriteImage(null);
@@ -625,6 +628,7 @@ namespace EveOPreview.View
 			// causes Windows 11 to suppress WS_EX_TOPMOST on the preview when switching the setting back on.
 			this._windowTopMost = enableTopmost;
 			ThumbnailView.SetTopMostAction(this, enableTopmost);
+			this.SetGlowTopMost(enableTopmost);
 			this._overlay.IsTopMost = enableTopmost;
 			ThumbnailView.SetTopMostAction(this._overlay, enableTopmost);
 
@@ -660,8 +664,9 @@ namespace EveOPreview.View
 			}
 
 			this._isRaisedUnderPointer = true;
-			// The preview first, then the overlay it owns, as SetTopMost does
+			// The preview first, then the glow and the overlay it owns, as SetTopMost does
 			ThumbnailView.SetTopMostAction(this, true);
+			this.SetGlowTopMost(true);
 			ThumbnailView.SetTopMostAction(this._overlay, true);
 		}
 
@@ -673,8 +678,10 @@ namespace EveOPreview.View
 		private void RetryTopMost()
 		{
 			ThumbnailView.SetTopMostAction(this._overlay, false);
+			this.SetGlowTopMost(false);
 			ThumbnailView.SetTopMostAction(this, false);
 			ThumbnailView.SetTopMostAction(this, true);
+			this.SetGlowTopMost(true);
 			ThumbnailView.SetTopMostAction(this._overlay, true);
 
 			ThumbnailManager.WriteTopMostRetry(this.Title, ThumbnailView.ReadTopMostAction(this), ThumbnailView.ReadTopMostAction(this._overlay), this.Visible);
