@@ -489,6 +489,7 @@ namespace EveOPreview.View
 					this.OverlayComponentsTable.PerformLayout();
 				}
 
+				this.FitHighlightHeadings(overlayPanel.ClientSize.Width);
 				this.FitPickerLabels(overlayPanel.ClientSize.Width);
 				this.OverlayIntroLabel.MaximumSize = new Size(Math.Max(1, overlayPanel.ClientSize.Width - this.LogicalToDeviceUnits(12)), 0);
 				overlayPanel.PerformLayout();

@@ -7,10 +7,9 @@ using EveOPreview.Configuration.Implementation;
 
 namespace EveOPreview.View
 {
-	// The Cycle groups window of the Characters page (CycleGroupsDialog; the search, a group's menu and the presenter open it, the page's
-	// "Cycle groups…" button did previously), seen from the main window: creates and manages the dialog, routes group updates, builds a
-	// group's menu (the gear's, MainForm.CharactersAddMembers.cs), and provides the first-open prompt for cycle groups and the question
-	// of a new group's keys.
+	// The Cycle groups window of the Characters page (CycleGroupsDialog; the search and the presenter open it, the page's "Cycle groups…"
+	// button did previously and a group's menu previously), seen from the main window: creates and manages the dialog, routes group
+	// updates, and provides the first-open prompt for cycle groups and the question of a new group's keys.
 	public partial class MainForm
 	{
 		private CycleGroupsDialog _cycleGroupsDialog;
@@ -155,138 +154,6 @@ namespace EveOPreview.View
 			this.StyleSettingsPopup(dialog);
 			this.ThemeSettingsPopup(dialog);
 			return dialog;
-		}
-
-		internal ContextMenuStrip BuildCycleGroupHeaderMenu(int groupIndex)
-		{
-			ContextMenuStrip menu = new ContextMenuStrip { Name = "CycleGroupHeaderContextMenu" };
-			// The group index belongs to the profile loaded now: a profile hotkey does not close the menu, and after a load the index
-			// names another profile's group, so Rename and Remove do nothing then
-			int menuLoads = this._charactersProfileLoads;
-
-			ToolStripMenuItem configItem = new ToolStripMenuItem
-			{
-				Name = "ConfigureHotkeysMenuItem",
-				Text = this.CharactersText("CycleGroupMenuConfigureHotkeys", "Configure hotkeys…")
-			};
-			configItem.Click += (s, e) => this.ShowCycleGroupsWindow(groupIndex);
-
-			ToolStripMenuItem renameItem = new ToolStripMenuItem
-			{
-				Name = "RenameGroupMenuItem",
-				Text = this.CharactersText("CycleGroupMenuRename", "Rename group…")
-			};
-			renameItem.Click += (s, e) =>
-			{
-				if (menuLoads != this._charactersProfileLoads)
-				{
-					return;
-				}
-
-				int loads = menuLoads;
-				string currentName = (groupIndex >= 0 && groupIndex < this._cycleGroupNames.Count) ? this._cycleGroupNames[groupIndex] : string.Empty;
-				string name = this.ShowTextInputDialog(
-					this.TabText("CharactersTabPage", "RenameCycleGroupPrompt", "New name:"),
-					this.TabText("CharactersTabPage", "RenameCycleGroupTitle", "Rename Cycle Group"),
-					currentName);
-				if (!string.IsNullOrWhiteSpace(name) && (loads == this._charactersProfileLoads))
-				{
-					this.CycleGroupRenameRequested?.Invoke(groupIndex, name);
-				}
-			};
-
-			ToolStripMenuItem removeItem = new ToolStripMenuItem
-			{
-				Name = "RemoveGroupMenuItem",
-				Text = this.CharactersText("CycleGroupMenuRemove", "Remove group")
-			};
-			removeItem.Click += (s, e) =>
-			{
-				if (menuLoads != this._charactersProfileLoads)
-				{
-					return;
-				}
-
-				// A profile loaded while the box is up has other groups at that index: the answer is dropped, as Rename's
-				int loads = menuLoads;
-				string currentName = (groupIndex >= 0 && groupIndex < this._cycleGroupNames.Count) ? this._cycleGroupNames[groupIndex] : string.Empty;
-				string prompt = LocalizationExtensions.Format(
-					this.TabText("CharactersTabPage", "RemoveCycleGroupPrompt", "Remove cycle group \"{0}\"?"),
-					"Remove cycle group \"{0}\"?",
-					currentName);
-				string title = this.TabText("CharactersTabPage", "RemoveCycleGroupTitle", "Remove Cycle Group");
-				if (this.ShowConfirmDialog(prompt, title) && (loads == this._charactersProfileLoads))
-				{
-					this.CycleGroupRemoveRequested?.Invoke(groupIndex);
-				}
-			};
-
-			ToolStripMenuItem addItem = new ToolStripMenuItem
-			{
-				Name = "AddNewGroupMenuItem",
-				Text = this.CharactersText("CycleGroupMenuAddNew", "Add new group…")
-			};
-			// The first column's New group button's one question: the name, the keys and the resume choice (RequestNewCycleGroup)
-			addItem.Click += (s, e) => this.RequestNewCycleGroup();
-
-			menu.Items.Add(configItem);
-			menu.Items.Add(renameItem);
-			menu.Items.Add(removeItem);
-			menu.Items.Add(new ToolStripSeparator());
-			menu.Items.Add(addItem);
-
-			return menu;
-		}
-
-		// test seam in the place of Show, with the menu, the grid and the point it was to open at, so a test
-		// never shows a menu. null: the menu is shown
-		internal Action<ContextMenuStrip, Control, Point> HeaderMenuShowSeam = null;
-
-		// A header menu is built for one right click and shown here. It is disposed once it has been used: when it closed without a
-		// click (Escape, a click elsewhere), or when the clicked item's handlers have run. It is never disposed while a handler of
-		// its item may still run: the menu closes before the item's Click is raised, and a handler may open a dialog and run a
-		// message loop of its own
-		private void ShowHeaderMenu(ContextMenuStrip menu)
-		{
-			menu.Closed += (s, e) =>
-			{
-				if (e.CloseReason != ToolStripDropDownCloseReason.ItemClicked)
-				{
-					this.DisposeMenuLater(menu);
-				}
-			};
-			foreach (ToolStripItem item in menu.Items)
-			{
-				if (item is ToolStripMenuItem)
-				{
-					// Subscribed after the handler the item was built with, so it runs after it
-					item.Click += (s, e) => this.DisposeMenuLater(menu);
-				}
-			}
-
-			Point pt = this._charactersGrid.PointToClient(Cursor.Position);
-			if (this.HeaderMenuShowSeam != null)
-			{
-				this.HeaderMenuShowSeam(menu, this._charactersGrid, pt);
-			}
-			else
-			{
-				menu.Show(this._charactersGrid, pt);
-			}
-		}
-
-		// Disposed in a message of its own, so the click that closed the menu has finished with it. Without a window handle there is
-		// no message loop to wait for
-		private void DisposeMenuLater(ContextMenuStrip menu)
-		{
-			if (this.IsHandleCreated && !this.IsDisposed)
-			{
-				this.BeginInvoke((Action)menu.Dispose);
-			}
-			else
-			{
-				menu.Dispose();
-			}
 		}
 	}
 }

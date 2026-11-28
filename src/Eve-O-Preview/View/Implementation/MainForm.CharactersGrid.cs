@@ -13,14 +13,14 @@ namespace EveOPreview.View
 	// on the first edit), and on the Cycle groups tab the Place column, "#N", the member's place in the group's cycle order (plan 4.3), and
 	// the bin. Show name, Hide preview, Never minimize and the login-screen mark were columns here previously moved them to the Settings
 	// column (MainForm.CharacterPanelTicks.cs); the column per cycle group of the Available characters tab went with, as the first column and
-	// the Cycle groups tab show the groups. Every edit goes to the presenter one at a time, to the path the old control used. The rows are the
-	// grid items of MainForm.CharactersGroupView.cs: a character's row, or a section header on the Cycle groups tab
+	// the Cycle groups tab show the groups. The gear at the end of every row went: a click on a row shows the character in the Settings
+	// column, which holds what the gear's menu did. Every edit goes to the presenter one at a time, to the path the old control used. The rows
+	// are the grid items of MainForm.CharactersGroupView.cs: a character's row, or a section header on the Cycle groups tab
 	public partial class MainForm
 	{
 		private const string CharacterNameColumn = "NameColumn";
 		private const string CharacterLabelColumn = "LabelColumn";
 		private const string CharacterHotkeyColumn = "HotkeyColumn";
-		private const string CharacterGearColumn = "GearColumn";
 		// The least width of the hotkey cell the box is placed over while the grid is scrolled sideways, in logical pixels
 		private const int MinHotkeyBoxWidth = 24;
 
@@ -91,21 +91,8 @@ namespace EveOPreview.View
 			placeColumn.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
 			placeColumn.Visible = false;
 			this._charactersGrid.Columns.Add(placeColumn);
-			// The bin of a member's row (MainForm.CharactersGear.cs) follows the Place column, so the gear stays the last column; the Groups
-			// layout shows it with the Place column
+			// The bin of a member's row (MainForm.CharactersBin.cs) is the last column; the Groups layout shows it with the Place column
 			this._charactersGrid.Columns.Add(this.BuildCharacterRemoveColumn());
-			// The gear of every row is the last column: narrow, with no header text (CharactersGrid_CellPainting draws the glyph; its click
-			// opens the row's menu, MainForm.CharactersGear.cs)
-			this._charactersGrid.Columns.Add(new DataGridViewButtonColumn
-			{
-				Name = MainForm.CharacterGearColumn,
-				HeaderText = string.Empty,
-				Width = this.LogicalToDeviceUnits(32),
-				SortMode = DataGridViewColumnSortMode.NotSortable,
-				Text = MainForm.GroupGearGlyph,
-				UseColumnTextForButtonValue = true,
-				FlatStyle = FlatStyle.Standard
-			});
 
 			this._charactersGrid.CellValueNeeded += this.CharactersGrid_CellValueNeeded;
 			this._charactersGrid.CellValuePushed += this.CharactersGrid_CellValuePushed;
@@ -115,7 +102,7 @@ namespace EveOPreview.View
 			this._charactersGrid.CellContentClick += this.CharactersGrid_CellContentClick;
 			this._charactersGrid.CellPainting += this.CharactersGrid_CellPainting;
 			this._charactersGrid.CellPainting += this.CharactersGrid_RemoveCellPainting;
-			// Move to group… and the Settings column follow the selected row
+			// The Settings column follows the selected row
 			this._charactersGrid.CurrentCellChanged += (sender, e) => this.UpdateCharactersSelection();
 			// Rows the presenter pushed while a cell was being edited wait for the edit to end (SetCharacters)
 			this._charactersGrid.CellEndEdit += (sender, e) => this.ShowCharactersPushedDuringEdit();
@@ -167,10 +154,7 @@ namespace EveOPreview.View
 			columns[MainForm.CharacterHotkeyColumn].HeaderText = this.CharactersText(MainForm.CharacterHotkeyColumn, "Hotkey");
 			columns[MainForm.CharacterHotkeyColumn].ToolTipText = this.CharactersText(MainForm.CharacterHotkeyColumn + ".ToolTip",
 				"The key, mouse button or wheel that switches to this client: click the cell, then press it; Backspace clears it. Default: none");
-			// The gear column has no header text; its tooltip, on the header and on the cells, says what the menu holds
-			columns[MainForm.CharacterGearColumn].ToolTipText = this.CharactersText(MainForm.CharacterGearColumn + ".ToolTip",
-				"Opens this character's menu: its settings window (preview mode, colors, preview size, zoom anchor, core mask, saved places), its cycle groups and, on the Available characters tab, Forget. Default: no overrides");
-			// The bin column has no header text either; its tooltip says what a click does, and that nothing is asked
+			// The bin column has no header text; its tooltip says what a click does, and that nothing is asked
 			columns[MainForm.CharacterRemoveColumn].ToolTipText = this.CharactersText(MainForm.CharacterRemoveColumn + ".ToolTip",
 				"Takes this character out of this cycle group only, with no question: its settings and its other groups stay, and a drag from the Available characters tab puts it back. Default: none");
 
@@ -345,7 +329,7 @@ namespace EveOPreview.View
 			{
 				e.ToolTipText = HotkeyText.Format(row.Hotkey);
 			}
-			else if ((column == MainForm.CharacterGearColumn) || (column == MainForm.CharacterRemoveColumn))
+			else if (column == MainForm.CharacterRemoveColumn)
 			{
 				e.ToolTipText = this._charactersGrid.Columns[column].ToolTipText;
 			}
@@ -378,9 +362,8 @@ namespace EveOPreview.View
 			this.HideCharacterHotkeyEditor();
 		}
 
-		// The gear and the bin are button cells: a click on the button and Space on the focused cell both raise this event, and so does the
-		// cell's accessible default action (Gear_AccessibleDefaultAction_OpensTheMenuOnce), so the menu opens once per click, and the bin
-		// takes the character out of its group once
+		// The bin is a button cell: a click on the button and Space on the focused cell both raise this event, and so does the cell's
+		// accessible default action, so the bin takes the character out of its group once per click
 		private void CharactersGrid_CellContentClick(object sender, DataGridViewCellEventArgs e)
 		{
 			if ((e.ColumnIndex < 0) || (e.ColumnIndex >= this._charactersGrid.ColumnCount))
@@ -388,21 +371,15 @@ namespace EveOPreview.View
 				return;
 			}
 
-			string column = this._charactersGrid.Columns[e.ColumnIndex].Name;
-			if (column == MainForm.CharacterGearColumn)
-			{
-				this.HideCharacterHotkeyEditor();
-				this.ShowCharacterGearMenu(this.GridItemAt(e.RowIndex));
-			}
-			else if (column == MainForm.CharacterRemoveColumn)
+			if (this._charactersGrid.Columns[e.ColumnIndex].Name == MainForm.CharacterRemoveColumn)
 			{
 				this.HideCharacterHotkeyEditor();
 				this.RemoveFromSection(this.GridItemAt(e.RowIndex));
 			}
 		}
 
-		// F2 or Enter on a hotkey cell opens the hotkey box, as a click does; on a gear cell they open its menu, on a bin cell they take the
-		// character out of its group (Space does both, as the cells are buttons)
+		// F2 or Enter on a hotkey cell opens the hotkey box, as a click does; on a bin cell they take the character out of its group (Space
+		// does it too, as the cell is a button)
 		private void CharactersGrid_KeyDown(object sender, KeyEventArgs e)
 		{
 			DataGridViewCell current = this._charactersGrid.CurrentCell;
@@ -416,10 +393,6 @@ namespace EveOPreview.View
 			{
 				this.ShowCharacterHotkeyEditor(current.RowIndex);
 				this._characterHotkeyBox?.StartCaptureTimeLimit();
-			}
-			else if (column == MainForm.CharacterGearColumn)
-			{
-				this.ShowCharacterGearMenu(this.GridItemAt(current.RowIndex));
 			}
 			else if (column == MainForm.CharacterRemoveColumn)
 			{

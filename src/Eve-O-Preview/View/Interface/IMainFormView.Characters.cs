@@ -241,16 +241,16 @@ namespace EveOPreview.View
 		// The group editor's "Add member…", and a drop of characters from the Available characters tab on a group of the first column:
 		// (groupIndex, the titles picked or dropped, in the order they go to the end of the group)
 		Action<int, List<string>> CycleGroupMembersAddRequested { get; set; }
-		// New group: the first column's button, or a drop of characters on it. The header menus' "Add new group…" raise it too, with no
-		// titles. Only the Cycle groups window's Add still raises CycleGroupAddRequested: the name, then the keys. The titles the group
-		// starts with, in the order they go in (none for the button and the menus): the presenter asks the one question
-		// (PromptNewCycleGroup) and makes the group
+		// New group: the first column's button, or a drop of characters on it (the header menus' "Add new group…"; previously took the
+		// menus away). Only the Cycle groups window's Add still raises CycleGroupAddRequested: the name, then the keys. The titles the
+		// group starts with, in the order they go in (none for the button): the presenter asks the one question (PromptNewCycleGroup) and
+		// makes the group
 		Action<List<string>> CycleGroupCreateRequested { get; set; }
 		// Import cycle groups: the first column's button. The presenter asks for the file (PromptImportPath) and adds the groups of the
 		// configuration it reads beside the ones there are
 		Action CycleGroupsImportRequested { get; set; }
-		// Move to group…, a row's group menu and a drag of a member's row: (title, the indexes of the groups the client is to be in);
-		// every group changed goes in one request
+		// A drag of a member's row and the bin: (title, the indexes of the groups the client is to be in); every group changed goes in one
+		// request
 		Action<string, List<int>> CharacterCycleGroupsSet { get; set; }
 		// The Place column of the grid: (groupIndex, title, targetPosition). 0 removes; > 0 moves/inserts at that 1-based place, and a character that held it leaves the group
 		Action<int, string, int> CharacterCycleGroupPositionChanged { get; set; }
@@ -263,9 +263,10 @@ namespace EveOPreview.View
 		bool? CharactersGroupsView { get; set; }
 		// The player picked a tab (true: Cycle groups): the presenter saves it with the app settings
 		Action<bool> CharactersGroupsViewChanged { get; set; }
-		// (groupIndex, offset): move a cycle group earlier (-1) or later (+1) in the list of groups
+		// (groupIndex, offset): move a cycle group earlier (-1) or later (+1) in the list of groups: the Settings column's Move group up and
+		// Move group down
 		Action<int, int> CycleGroupMoveRequested { get; set; }
-		// What each cycle group's section header and gear menu show, in the order of the names given to SetCharacters: its first forward and
+		// What each cycle group's section header, its row of the first column and the Settings column show, in the order of the names given to SetCharacters: its first forward and
 		// backward key (Keys.None: none) and whether it resumes where it left off. Pushed with the rows and again when a key or the choice
 		// changes; the choice is made with CycleGroupKeepPlaceChanged
 		IReadOnlyList<(Keys Forward, Keys Backward, bool KeepPlace)> CycleGroupHeaders { get; set; }

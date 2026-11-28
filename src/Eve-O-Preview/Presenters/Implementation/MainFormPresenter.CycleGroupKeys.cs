@@ -12,9 +12,9 @@ namespace EveOPreview.Presenters
 	// (PromptCycleGroupKeys); in the setup wizard, Next on the Cycle groups screen is that answer for a group it made from a tick (WizardGroupsNext). Skip, or both boxes left empty,
 	// gives the lowest free pair of F13 to F24 (CycleGroupDefaultKeys: Fx forward, Control+Fx back), and the player is told which keys the group got and that they can go on mouse
 	// buttons. A key set in a box gives exactly that key. Imported and existing groups, a profile reset and the legacy CycleGroup1 to 5 entries are not touched. the Characters page's
-	// New group button and a drop of characters on it ask one question for the name, the keys and Keep place (CreateCycleGroupAsking, PromptNewCycleGroup); by design its header menus'
-	// "Add new group…" asks that question too. An empty name gives "Cycle group N" by the next free number, the keys are read and refused as above, and the dropped characters are the
-	// group's first members in the order they were listed
+	// New group button and a drop of characters on it ask one question for the name, the keys and Keep place (CreateCycleGroupAsking, PromptNewCycleGroup); previously its header
+	// menus' "Add new group…" asked that question too. An empty name gives "Cycle group N" by the next free number, the keys are read and refused as above, and the dropped characters
+	// are the group's first members in the order they were listed
 	public partial class MainFormPresenter
 	{
 		private const string NewGroupKeysNoticeEnglish = "Cycle group \"{0}\" got {1} forward and {2} back. Most keyboards have no F13 to F24 keys: in your mouse's own software you can put these keys on mouse buttons, which then take you through the group.";
@@ -47,11 +47,10 @@ namespace EveOPreview.Presenters
 			this.PushCycleGroupsToView();
 		}
 
-		// The Characters page's New group and its header menus' "Add new group…": one question for the name, the keys and Keep place, then
-		// the group with the dropped characters (none for the button and the menus) as its first members, 1 to n in the order they were
-		// listed. Cancel makes no group. An empty name is the next free generic one; a taken name is refused by the question itself
-		// (NewCycleGroupNameProblem), and checked again here in case the groups changed while it was open. The keys go the way of every new
-		// group's (SetNewCycleGroupKeys)
+		// The Characters page's New group: one question for the name, the keys and Keep place, then the group with the dropped characters
+		// (none for the button) as its first members, 1 to n in the order they were listed. Cancel makes no group. An empty name is the
+		// next free generic one; a taken name is refused by the question itself (NewCycleGroupNameProblem), and checked again here in case
+		// the groups changed while it was open. The keys go the way of every new group's (SetNewCycleGroupKeys)
 		private async void CreateCycleGroupAsking(List<string> memberTitles)
 		{
 			int loads = this._profileLoads;

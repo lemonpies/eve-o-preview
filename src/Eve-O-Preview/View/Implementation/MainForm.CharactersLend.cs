@@ -179,10 +179,11 @@ namespace EveOPreview.View
 				this._suppressCharacterEvents = suppress;
 			}
 
-			// The group picked here before, while the profile still has it; the presenter's selection follows (PickCycleGroup)
+			// The group picked here before, while the profile still has it; the presenter's selection follows (SelectCycleGroup). The settings
+			// column's subject is put back just below
 			if ((before.PickedGroup >= 0) && (before.PickedGroup < this._cycleGroupNames.Count))
 			{
-				this.PickCycleGroup(before.PickedGroup);
+				this.SelectCycleGroup(before.PickedGroup);
 			}
 
 			this._settingsPanelCharacterTitle = before.SettingsCharacter;
