@@ -39,9 +39,20 @@ namespace EveOPreview.View
 #pragma warning disable WFO5001 // Application.IsDarkModeEnabled is experimental in .NET 10; uses native dark mode (plan 10.6)
 			bool dark = Application.IsDarkModeEnabled;
 #pragma warning restore WFO5001
+			HashSet<Control> sizedParents = new HashSet<Control>();
 			foreach (Button button in controls.OfType<Button>())
 			{
 				MainForm.RenewButtonLook(button, dark);
+				if (button.AutoSize && (button.Parent != null))
+				{
+					sizedParents.Add(button.Parent);
+				}
+			}
+
+			// The two adapters measure a text differently (2 pixels on a short one): a button that sizes itself to its text is laid out again
+			foreach (Control parent in sizedParents)
+			{
+				parent.PerformLayout();
 			}
 		}
 
