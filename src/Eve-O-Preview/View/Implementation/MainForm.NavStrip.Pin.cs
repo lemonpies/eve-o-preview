@@ -19,6 +19,8 @@ namespace EveOPreview.View
 	public partial class MainForm
 	{
 		private const string NavPinKey = "MainForm.ContentTabControl.GeneralTabPage.NavKeepOpenToggle";
+		// The text and tooltip of the toggle while the menu is minimized: what a click does then
+		private const string NavKeepOpenKey = NavPinKey + ".KeepOpen";
 
 		private NavPinToggle _navPinToggle;
 		private bool _navPinned;
@@ -48,7 +50,6 @@ namespace EveOPreview.View
 			this._navPinToggle = new NavPinToggle
 			{
 				Name = "NavKeepOpenToggle",
-				Text = LocalizationExtensions.GetString(NavPinKey, "Minimize menu"),
 				Height = this.LogicalToDeviceUnits(Ui.NavItemHeight),
 				Width = this.NavCollapsedWidth,
 				// The window starts as a menu that is minimized, until the presenter shows the saved setting (SetKeepMenuOpen)
@@ -57,6 +58,8 @@ namespace EveOPreview.View
 			this._navPinToggle.Paint += (s, e) => this.DrawV6NavPin(e.Graphics, this._navPinToggle);
 			this._navPinToggle.CheckedChanged += (s, e) =>
 			{
+				// The text names what a click does now, whoever changed the state (the player, or the saved setting shown)
+				this.RefreshNavPinText();
 				if (!this._suppressNavPinEvents)
 				{
 					this.SetKeepMenuOpen(!this._navPinToggle.Checked, true);
@@ -72,7 +75,9 @@ namespace EveOPreview.View
 			this.RefreshNavPinText();
 		}
 
-		// The toggle's text and tooltip, in the window's language
+		// The toggle's text and tooltip, in the window's language: what a click does now. With the menu open it minimizes it ("Minimize
+		// menu"); with the menu minimized (the toggle is checked) it opens it again ("Keep menu open"). The control's name, the setting's
+		// name and the search words are the ones of the first text (SettingControls, MainForm.Search.cs, MainForm.ResetMenu.cs)
 		private void RefreshNavPinText()
 		{
 			if (this._navPinToggle == null)
@@ -80,10 +85,20 @@ namespace EveOPreview.View
 				return;
 			}
 
-			this._navPinToggle.Text = LocalizationExtensions.GetString(NavPinKey, "Minimize menu");
+			if (this._navPinToggle.Checked)
+			{
+				this._navPinToggle.Text = LocalizationExtensions.GetString(NavKeepOpenKey, "Keep menu open");
+				FormToolTips.For(this).SetToolTip(this._navPinToggle, LocalizationExtensions.GetString(
+					NavKeepOpenKey + ".ToolTip", "Opens the page list again and keeps it open next to the page. The window gets wider by the list's width. Default: Off"));
+			}
+			else
+			{
+				this._navPinToggle.Text = LocalizationExtensions.GetString(NavPinKey, "Minimize menu");
+				FormToolTips.For(this).SetToolTip(this._navPinToggle, LocalizationExtensions.GetString(
+					NavPinKey + ".ToolTip", "Shrinks the page list to icons that slide out when the mouse is over them. The window gets narrower by the list's width. Default: Off"));
+			}
+
 			this._navPinToggle.AccessibleName = this._navPinToggle.Text;
-			FormToolTips.For(this).SetToolTip(this._navPinToggle, LocalizationExtensions.GetString(
-				NavPinKey + ".ToolTip", "Shrinks the page list to icons that slide out when the mouse is over them. The window gets narrower by the list's width. Default: Off"));
 			this._navPinToggle.Invalidate();
 		}
 

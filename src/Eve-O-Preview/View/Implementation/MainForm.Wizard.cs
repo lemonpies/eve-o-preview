@@ -79,6 +79,8 @@ namespace EveOPreview.View
 		internal WizardForm BuildSetupWizard(WizardState state)
 		{
 			WizardForm wizard = new WizardForm(state);
+			// As large as the page it sits over
+			wizard.FitToPageArea(this._pageHost.Size, this.DeviceDpi, Screen.FromRectangle(this.Bounds).WorkingArea);
 			wizard.WayChosen = way => this.WizardWayChosen?.Invoke(way);
 			wizard.BringInRequested = path => this.WizardBringInRequested?.Invoke(path);
 			wizard.BringInFolderRequested = () => this.WizardBringInFolderRequested?.Invoke();
