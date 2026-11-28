@@ -639,15 +639,16 @@ namespace EveOPreview.Configuration
 		}
 
 		// Other programs: the program list (ExecutablesToPreview) and each program's entries and Preview setting (OtherPrograms). Since GUI
-		// G7 step 3 they have no page of their own: a program and its first entry are added with Application… of the Characters page's "+
-		// Add…" button, and every window that goes by a name is a row of that page, with the entry's and the program's settings in its
-		// Other… window. Neither is a single value, so, as for the page's columns, the entries have no default or setter and the getter
-		// answers null (the presenter edits them). The search opens the Characters page on its Other programs tab (ShowsOtherPrograms) and
-		// focuses "+ Add…" (its Application… item names the entry) or the tab's list of open windows
+		// G7 step 3 they have no page of their own: a program and its first entry are added by ticking one of its windows on the Characters
+		// page's Other programs tab (Application… of "+ Add…" previously), and every window that goes by a name is a row of that page, with
+		// the entry's and the program's settings in its Other… window. Neither is a single value, so, as for the page's columns, the
+		// entries have no default or setter and the getter answers null (the presenter edits them). The search opens the Characters page on
+		// its Other programs tab (ShowsOtherPrograms) and focuses the tab's list of open windows; the program list is named by the list's
+		// Program column, with search words of its own (textsKey)
 		private static void RegisterOtherProgramsControls()
 		{
-			Register(new SettingControlEntry("ExecutablesToPreview", "AddCharacterButton", "CharactersTabPage", SettingLevel.Normal, null, c => null,
-				labelControlName: "AddApplicationMenuItem", contextControlName: "AddCharacterButton"));
+			Register(new SettingControlEntry("ExecutablesToPreview", "OpenWindowsList", "CharactersTabPage", SettingLevel.Normal, null, c => null,
+				labelControlName: "OpenWindowProgramColumn", contextControlName: "CharactersTabs.OtherProgramsTabPage", textsKey: "CharactersTabPage.OpenWindowProgramColumn"));
 			Register(new SettingControlEntry("OtherPrograms", "OpenWindowsList", "CharactersTabPage", SettingLevel.Normal, null, c => null,
 				labelControlName: "CharactersTabs.OtherProgramsTabPage"));
 		}

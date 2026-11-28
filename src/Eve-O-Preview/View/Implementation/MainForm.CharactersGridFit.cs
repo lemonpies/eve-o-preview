@@ -202,7 +202,7 @@ namespace EveOPreview.View
 			int deficit = fixedWidth + natural.Sum() - available;
 			// The window widens for the columns at their natural widths, not for what their floors can't absorb (in the middle column of
 			// three the grid is always short of room, and columns squeezed to their floors before the widening would cut every name), and
-			// for the frame around the grid: the toolbar on one row, the line under the Other programs tab's list whole
+			// for the frame around the grid: the filter row on one row, the line under the Other programs tab's list whole
 			int wanted = Math.Max(deficit, this.CharactersFrameWantedWidth() - grid.ClientSize.Width);
 			int groupCount = this._cycleGroupNames.Count;
 			bool groupCountChanged = (this._lastFittedGroupCount >= 0) && (groupCount != this._lastFittedGroupCount);
@@ -280,19 +280,20 @@ namespace EveOPreview.View
 			grid.PerformLayout();
 		}
 
-		// The width the frame around the grid needs in the window's language: the toolbar's controls on one row, or the line under the Other
-		// programs tab's list whole, whichever is wider. Measured against the grid's client width, which the toolbar and the line share but
-		// for the grid's border
+		// The width the frame around the grid needs in the window's language: the filter row's controls on one row, or the line under the
+		// Other programs tab's list whole, whichever is wider. Measured against the grid's client width, which the filter row and the line
+		// share but for the grid's border
 		private int CharactersFrameWantedWidth()
 		{
-			return Math.Max(this.CharactersToolbarWantedWidth(), this.CharactersHintWantedWidth());
+			return Math.Max(this.CharactersFilterBarWantedWidth(), this.CharactersHintWantedWidth());
 		}
 
-		// The width the toolbar's controls take on one row: each at its width (an AutoSize control at what its text needs, should its
-		// layout still be pending), with its margins, and a little room so a rounding of the flow doesn't wrap the last one
-		private int CharactersToolbarWantedWidth()
+		// The width the filter row's controls take on one row: each at its width (an AutoSize control at what its text needs, should its
+		// layout still be pending), with its margins, and a little room so a rounding of the flow doesn't wrap the last one. The Available
+		// characters tab's tick box counts on every tab, so it sits beside the box when that tab is picked
+		private int CharactersFilterBarWantedWidth()
 		{
-			FlowLayoutPanel toolbar = this._charactersToolbar;
+			FlowLayoutPanel toolbar = this._charactersFilterBar;
 			if (toolbar == null)
 			{
 				return 0;

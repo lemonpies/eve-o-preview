@@ -79,7 +79,7 @@ namespace EveOPreview.View
 			this._charactersPlaceholderRowLabel.Text = this.CharactersText("PlaceholderRow",
 				"EVE - Example Pilot      Custom label: Main      Hotkey: F5");
 			this._charactersPlaceholderHintLabel.Text = this.CharactersText("PlaceholderHint",
-				"No characters yet. A character gets a row here when its client opens, or when you add or import one with the buttons above.");
+				"No characters yet. A character gets a row here when its client opens, or when you add or import one with the buttons on the left.");
 		}
 
 		// Shown while the rows the presenter pushed are none (the filter and the Show choice don't count: a filter that hides every row is not "no characters")

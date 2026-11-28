@@ -7,9 +7,10 @@ using EveOPreview.Configuration.Implementation;
 
 namespace EveOPreview.View
 {
-	// The "Cycle groups…" window of the Characters page (CycleGroupsDialog), seen from the main window:
-	// creates and manages the dialog, routes group updates, builds a group's menu (the gear's, MainForm.CharactersAddMembers.cs),
-	// and provides the first-open prompt for cycle groups and the question of a new group's keys.
+	// The Cycle groups window of the Characters page (CycleGroupsDialog; the search, a group's menu and the presenter open it, the page's
+	// "Cycle groups…" button did previously), seen from the main window: creates and manages the dialog, routes group updates, builds a
+	// group's menu (the gear's, MainForm.CharactersAddMembers.cs), and provides the first-open prompt for cycle groups and the question
+	// of a new group's keys.
 	public partial class MainForm
 	{
 		private CycleGroupsDialog _cycleGroupsDialog;
@@ -103,11 +104,12 @@ namespace EveOPreview.View
 			}
 		}
 
-		// the Cycle groups window's "Add from launcher…"
+		// the Cycle groups window's "Add from launcher…", and the first column's Import launch groups
 		public Action LaunchGroupsAddRequested { get; set; }
 
 		// which of the launcher's launch groups become cycle groups. A tick box per group with its characters; OK gives the ticked ones,
-		// Cancel null. Modal over the Cycle groups window when it is open; a test runs it through ModalDialogSeam and never shows it
+		// Cancel null. Modal over the Cycle groups window when it is open, else over this window (Import launch groups); a test runs it
+		// through ModalDialogSeam and never shows it
 		public IReadOnlyList<LaunchGroupOffer> PromptLaunchGroups(IReadOnlyList<LaunchGroupOffer> offers)
 		{
 			using (DialogBase dialog = this.BuildLaunchGroupsDialog(offers, out CheckedListBox list))

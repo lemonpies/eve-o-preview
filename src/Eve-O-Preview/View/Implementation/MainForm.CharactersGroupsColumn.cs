@@ -7,14 +7,14 @@ using EveOPreview.Configuration.Implementation;
 
 namespace EveOPreview.View
 {
-	// The "Characters" page, the first column: one row per cycle group with its name, its member count, both cycle keys and whether it
-	// resumes where it left off, and the buttons New group, Import cycle groups and Import characters. The picked row is the group the
-	// middle column's Cycle groups tab shows; the row's gear opens the group's settings in the third column. With no cycle group at all
-	// the column holds its buttons and nothing else: nothing here makes a group for the player. The rows and the New group button are the
-	// drop targets of a drag from the Available characters tab (MainForm.CharactersDrag.cs): they take only its CharacterDragSelection (a
-	// member's reorder drag carries a CharacterGridItem, which they refuse), both show they will take the drop for the length of the drag,
-	// a drop on a row adds the characters to that group's end, and a drop on the button asks the New group question with them in the group
-	// it makes
+	// The "Characters" page, the first column (laid out top down as did on 2026-11-27): the buttons Import characters, Import cycle
+	// groups, Import launch groups and Add character…, a gap, New group, then one row per cycle group with its name, its member count,
+	// both cycle keys and whether it resumes where it left off. The picked row is the group the middle column's Cycle groups tab shows;
+	// the row's gear opens the group's settings in the third column. With no cycle group at all the column holds its buttons and nothing
+	// else: nothing here makes a group for the player. The rows and the New group button are the drop targets of a drag from the Available
+	// characters tab (MainForm.CharactersDrag.cs): they take only its CharacterDragSelection (a member's reorder drag carries a
+	// CharacterGridItem, which they refuse), both show they will take the drop for the length of the drag, a drop on a row adds the
+	// characters to that group's end, and a drop on the button asks the New group question with them in the group it makes
 	public partial class MainForm
 	{
 		private const string CycleGroupNameColumn = "GroupColumn";
@@ -46,6 +46,8 @@ namespace EveOPreview.View
 		private Button _newCycleGroupButton;
 		private Button _importCycleGroupsButton;
 		private Button _charactersImportButton;
+		private Button _importLaunchGroupsButton;
+		private Button _addCharacterByNameButton;
 		// Above zero while the rows of the column are rebuilt or its selection is set from the page: a selection change then picks nothing
 		private int _cycleGroupsGridSync;
 		private readonly List<CycleGroupListRow> _cycleGroupColumnRows = new List<CycleGroupListRow>();
@@ -104,6 +106,24 @@ namespace EveOPreview.View
 			}
 		}
 
+		public Button ImportLaunchGroupsButton
+		{
+			get
+			{
+				this.EnsurePageBuilt("CharactersTabPage");
+				return this._importLaunchGroupsButton;
+			}
+		}
+
+		public Button AddCharacterByNameButton
+		{
+			get
+			{
+				this.EnsurePageBuilt("CharactersTabPage");
+				return this._addCharacterByNameButton;
+			}
+		}
+
 		// The group the column has picked: the one the presenter selected last (SetCycleGroups) or the player picked here, else the first
 		// while there is one; -1 with no group
 		internal int PickedCycleGroupIndex
@@ -122,6 +142,37 @@ namespace EveOPreview.View
 		private GroupBox BuildCharactersGroupsColumn()
 		{
 			this._cycleGroupsColumnGroupBox = this.NewCharactersCard("CycleGroupsColumnGroupBox", "Cycle groups");
+
+			// The ways in, on top: they wrap onto more rows as the column needs, and a gap of a group's width parts them from New group
+			FlowLayoutPanel imports = new FlowLayoutPanel
+			{
+				Name = "CycleGroupsImportFlowPanel",
+				Dock = DockStyle.Top,
+				AutoSize = true,
+				AutoSizeMode = AutoSizeMode.GrowAndShrink,
+				WrapContents = true,
+				Padding = new Padding(0, 2, 0, this.LogicalToDeviceUnits(Ui.GroupGap)),
+				Margin = new Padding(0)
+			};
+			// The import we ship (the "Import characters" dialog, which the Setup page's button opens too)
+			this._charactersImportButton = this.NewCharactersWindowButton("CharactersImportButton", "Import characters");
+			this._charactersImportButton.Margin = new Padding(0, 0, 4, 4);
+			this._charactersImportButton.Click += (sender, e) => this.CharacterImportRequested?.Invoke();
+			this._importCycleGroupsButton = this.NewCharactersWindowButton("ImportCycleGroupsButton", "Import cycle groups");
+			this._importCycleGroupsButton.Margin = new Padding(0, 0, 4, 4);
+			this._importCycleGroupsButton.Click += (sender, e) => this.RunAfterClick(() => this.CycleGroupsImportRequested?.Invoke());
+			// The launch groups' question the Cycle groups window's "Add from launcher…" asks, in its own window over this one
+			// (PromptLaunchGroups)
+			this._importLaunchGroupsButton = this.NewCharactersWindowButton("ImportLaunchGroupsButton", "Import launch groups");
+			this._importLaunchGroupsButton.Margin = new Padding(0, 0, 4, 4);
+			this._importLaunchGroupsButton.Click += (sender, e) => this.RunAfterClick(() => this.LaunchGroupsAddRequested?.Invoke());
+			this._addCharacterByNameButton = this.NewCharactersWindowButton("AddCharacterByNameButton", "Add character…");
+			this._addCharacterByNameButton.Margin = new Padding(0, 0, 4, 4);
+			this._addCharacterByNameButton.Click += (sender, e) => this.RunAfterClick(this.AddCharacterByName);
+			imports.Controls.Add(this._charactersImportButton);
+			imports.Controls.Add(this._importCycleGroupsButton);
+			imports.Controls.Add(this._importLaunchGroupsButton);
+			imports.Controls.Add(this._addCharacterByNameButton);
 
 			FlowLayoutPanel toolbar = new FlowLayoutPanel
 			{
@@ -149,38 +200,16 @@ namespace EveOPreview.View
 			this._newCycleGroupButton.Paint += this.NewCycleGroupButton_Paint;
 			toolbar.Controls.Add(this._newCycleGroupButton);
 
-			// The two imports wrap onto a second row when the column is too narrow for both
-			FlowLayoutPanel imports = new FlowLayoutPanel
-			{
-				Name = "CycleGroupsImportFlowPanel",
-				Dock = DockStyle.Bottom,
-				AutoSize = true,
-				AutoSizeMode = AutoSizeMode.GrowAndShrink,
-				WrapContents = true,
-				Padding = new Padding(0, 4, 0, 0),
-				Margin = new Padding(0)
-			};
-			this._importCycleGroupsButton = this.NewCharactersWindowButton("ImportCycleGroupsButton", "Import cycle groups");
-			this._importCycleGroupsButton.Margin = new Padding(0, 0, 4, 4);
-			this._importCycleGroupsButton.Click += (sender, e) => this.RunAfterClick(() => this.CycleGroupsImportRequested?.Invoke());
-			// The import we ship (the "Characters on this PC…" dialog), as the "+ Add…" menu's item opens it. for a player who refused the log
-			// features goes before it once that task lands; until then the button behaves as the item does
-			this._charactersImportButton = this.NewCharactersWindowButton("CharactersImportButton", "Import characters");
-			this._charactersImportButton.Margin = new Padding(0, 0, 4, 4);
-			this._charactersImportButton.Click += (sender, e) => this.CharacterImportRequested?.Invoke();
-			imports.Controls.Add(this._importCycleGroupsButton);
-			imports.Controls.Add(this._charactersImportButton);
-
-			// Fill first, then the docked rows (the last added docks outermost)
+			// Fill first, then the docked rows (the last added docks outermost): the ways in on top, New group under them, then the list
 			this._cycleGroupsColumnGroupBox.Controls.Add(this.BuildCycleGroupsGrid());
-			this._cycleGroupsColumnGroupBox.Controls.Add(imports);
 			this._cycleGroupsColumnGroupBox.Controls.Add(toolbar);
+			this._cycleGroupsColumnGroupBox.Controls.Add(imports);
 			return this._cycleGroupsColumnGroupBox;
 		}
 
 		private IEnumerable<Button> GroupsColumnButtons()
 		{
-			return new[] { this._newCycleGroupButton, this._importCycleGroupsButton, this._charactersImportButton };
+			return new[] { this._charactersImportButton, this._importCycleGroupsButton, this._importLaunchGroupsButton, this._addCharacterByNameButton, this._newCycleGroupButton };
 		}
 
 		// The rows: one text cell painted as two lines (the name with the member count, then the keys and the resume choice) and the gear
@@ -615,6 +644,8 @@ namespace EveOPreview.View
 			this._newCycleGroupButton.Text = this.CharactersText("NewCycleGroupButton", "New group");
 			this._importCycleGroupsButton.Text = this.CharactersText("ImportCycleGroupsButton", "Import cycle groups");
 			this._charactersImportButton.Text = this.CharactersText("CharactersImportButton", "Import characters");
+			this._importLaunchGroupsButton.Text = this.CharactersText("ImportLaunchGroupsButton", "Import launch groups");
+			this._addCharacterByNameButton.Text = this.CharactersText("AddCharacterByNameButton", "Add character…");
 			this._cycleGroupsGrid.Columns[MainForm.CycleGroupSettingsColumn].ToolTipText = this.CharactersText(MainForm.CycleGroupSettingsColumn + ".ToolTip",
 				"Opens this group's settings in the Settings column: its name, its keys and whether it resumes where it left off. Default: none");
 			this.RefreshCycleGroupsColumn();
@@ -628,6 +659,10 @@ namespace EveOPreview.View
 				"Brings only the cycle groups of another configuration in, beside the ones you have: none is replaced or merged. A group whose name is taken comes in as \"Name (2)\", and a key another group already holds is left off. Default: none"));
 			this._charactersToolTip.SetToolTip(this._charactersImportButton, this.CharactersText("ImportCharactersButton.ToolTip",
 				"Lists the characters EVE knows on this PC (file names only, nothing is opened) and brings the ones you tick onto this page. Default: none"));
+			this._charactersToolTip.SetToolTip(this._importLaunchGroupsButton, this.CharactersText("ImportLaunchGroupsButton.ToolTip",
+				"Lists the launch groups the EVE launcher's logs show and makes the ones you tick cycle groups, with their characters in the launcher's order and the next free keys. Default: none"));
+			this._charactersToolTip.SetToolTip(this._addCharacterByNameButton, this.CharactersText("AddCharacterByNameButton.ToolTip",
+				"A row for a character that hasn't logged in yet, so its hotkey and cycle groups can be set before it does. Its window is titled EVE - <name>. Default: none"));
 		}
 	}
 }

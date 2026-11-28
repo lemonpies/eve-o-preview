@@ -7,13 +7,13 @@ using EveOPreview.Configuration.Implementation;
 
 namespace EveOPreview.View
 {
-	// The "Characters" page, part 1 (settings GUI plan 4, step 8): the page itself (its intro line and its three columns,: the cycle groups
-	// on the left, the group "Known characters" in the middle with the filter box, "+ Add character…", the three tabs and the grid, which
-	// takes the page's height, and the settings of the picked character or group on the right), the rows the presenter pushes and the filter
+	// The "Characters" page, part 1 (settings GUI plan 4, step 8): the page itself (its intro line and its three columns,: the cycle groups on the
+	// left with the ways in on top, the group "Known characters" in the middle with the three tabs on top and the filter row right above the grid,
+	// which takes the page's height, and the settings of the picked character or group on the right), the rows the presenter pushes and the filter
 	// over them. The grid, its columns and its edits are in MainForm.CharactersGrid.cs; each row's gear opens its menu
-	// (MainForm.CharactersGear.cs), whose first item opens the character's own window (MainForm.CharacterOther.cs); the Cores and Login
-	// screens windows open from the General page. It replaces the Active Clients tab (its Hide preview ticks), the Hotkeys page's per-client
-	// rows and the ticks of the group member list
+	// (MainForm.CharactersGear.cs), whose first item opens the character's own window (MainForm.CharacterOther.cs); the Cores and Login screens
+	// windows open from the General page. It replaces the Active Clients tab (its Hide preview ticks), the Hotkeys page's per-client rows and the
+	// ticks of the group member list
 	public partial class MainForm
 	{
 		private const string CharactersKeyPrefix = ".ContentTabControl.CharactersTabPage.";
@@ -21,13 +21,10 @@ namespace EveOPreview.View
 		private UserControl _charactersPage;
 		private Panel _charactersPanel;
 		private FlowLayoutPanel _charactersTopPanel;
-		private FlowLayoutPanel _charactersToolbar;
+		// The row right above the grid: the filter, and the Available characters tab's tick box beside it on that tab
+		private FlowLayoutPanel _charactersFilterBar;
 		private ToolTip _charactersToolTip;
 		private TextBox _charactersFilterBox;
-		private Button _addCharacterButton;
-		// The menu of "+ Add…": Character…, Application… and Characters on this PC… (BuildCharactersAddMenu)
-		private ContextMenuStrip _charactersAddMenu;
-		private Button _cycleGroupsButton;
 		private bool _suppressCharacterEvents;
 		// The rows arrived while the page was hidden, or while the grid was in one of its own events: shown at the next chance
 		private bool _charactersDirty;
@@ -35,7 +32,7 @@ namespace EveOPreview.View
 		private IReadOnlyList<string> _cycleGroupNames = Array.Empty<string>();
 		// The rows the grid shows: _characterRows through the filter box and the tab in front
 		private readonly List<CharacterRow> _shownCharacterRows = new List<CharacterRow>();
-		// A title to select when its row arrives ("+ Add character…")
+		// A title to select when its row arrives (Add character…)
 		private string _characterTitleToSelect;
 		// Incremented on each profile load/switch/reload so modal dialogs opened on MainForm drop edits across profile changes
 		private int _charactersProfileLoads;
@@ -91,30 +88,12 @@ namespace EveOPreview.View
 
 		internal int CharactersProfileLoads => this._charactersProfileLoads;
 
-		public Button CycleGroupsButton
+		public FlowLayoutPanel CharactersFilterBar
 		{
 			get
 			{
 				this.EnsurePageBuilt("CharactersTabPage");
-				return this._cycleGroupsButton;
-			}
-		}
-
-		public Button AddCharacterButton
-		{
-			get
-			{
-				this.EnsurePageBuilt("CharactersTabPage");
-				return this._addCharacterButton;
-			}
-		}
-
-		internal ContextMenuStrip CharactersAddMenu
-		{
-			get
-			{
-				this.EnsurePageBuilt("CharactersTabPage");
-				return this._charactersAddMenu;
+				return this._charactersFilterBar;
 			}
 		}
 
@@ -128,7 +107,6 @@ namespace EveOPreview.View
 		public Action<string, bool> ThumbnailStateChanged { get; set; }
 		public Action<string, bool> CharacterNeverAutoMinimizeChanged { get; set; }
 		public Action<string> CharacterAddRequested { get; set; }
-		public Action ApplicationAddRequested { get; set; }
 		public void SelectCharacterOnNextPush(string title) => this._characterTitleToSelect = title;
 		public Action<string, int> CharacterOrderMoveRequested { get; set; }
 		// The presenter is to push the rows again (OnCharactersPageShown)
@@ -192,14 +170,14 @@ namespace EveOPreview.View
 			// "N characters added" after an import, in the intro's place (MainForm.CharacterImport.cs)
 			this._charactersTopPanel.Controls.Add(this.BuildCharactersImportedLabel());
 
-			// --- Group "Known characters", the middle column: the toolbar row, the two tabs and the grid ---
+			// --- Group "Known characters", the middle column: the three tabs, the filter row and the grid ---
 			this._charactersGroupBox = this.NewCharactersCard("CharactersGroupBox", "Known characters");
 
-			this._charactersToolbar = new FlowLayoutPanel
+			this._charactersFilterBar = new FlowLayoutPanel
 			{
-				Name = "CharactersToolbarFlowPanel",
+				Name = "CharactersFilterFlowPanel",
 				Dock = DockStyle.Top,
-				// The buttons wrap onto a second row when a translation needs the room ("Login screens…" was cut at the right edge)
+				// The tick box wraps onto a second row when a translation needs the room ("Login screens…" was cut at the right edge)
 				MinimumSize = new Size(0, this.LogicalToDeviceUnits(30)),
 				AutoSize = true,
 				AutoSizeMode = AutoSizeMode.GrowAndShrink,
@@ -225,43 +203,23 @@ namespace EveOPreview.View
 			};
 			this._charactersFilterBox.TextChanged += (s, e) => this.RefreshShownCharacterRows();
 
-			this._addCharacterButton = new Button
-			{
-				Name = "AddCharacterButton",
-				Text = this.CharactersText("AddCharacterButton", "+ Add…"),
-				AutoSize = true,
-				AutoSizeMode = AutoSizeMode.GrowAndShrink,
-				Height = this.LogicalToDeviceUnits(26),
-				MinimumSize = new Size(0, this.LogicalToDeviceUnits(26)),
-				MaximumSize = new Size(0, this.LogicalToDeviceUnits(26)),
-				Margin = new Padding(0, 0, 4, 0)
-			};
-			this._addCharacterButton.Click += (s, e) => this._charactersAddMenu.Show(this._addCharacterButton, new Point(0, this._addCharacterButton.Height));
-			this._charactersAddMenu = this.BuildCharactersAddMenu();
+			this._charactersFilterBar.Controls.Add(this._charactersFilterLabel);
+			this._charactersFilterBar.Controls.Add(this._charactersFilterBox);
+			// The Available characters tab's own filter, beside the box on that tab (the tabs above choose, MainForm.CharactersTabs.cs)
+			this._charactersFilterBar.Controls.Add(this.BuildExcludeSelectedGroupCheckBox());
 
-			// The cycle groups window stays a button of the page: a profile with no cycle group has no section header and no gear to add
-			// the first group from
-			this._cycleGroupsButton = this.NewCharactersWindowButton("CycleGroupsWindowButton", "Cycle groups…");
-			this._cycleGroupsButton.Click += (s, e) => this.ShowCycleGroupsWindow();
-
-			this._charactersToolbar.Controls.Add(this._charactersFilterLabel);
-			this._charactersToolbar.Controls.Add(this._charactersFilterBox);
-			this._charactersToolbar.Controls.Add(this._addCharacterButton);
-			this._charactersToolbar.Controls.Add(this._cycleGroupsButton);
-
-			// Fill first, then the docked rows (the last added docks outermost): the toolbar, the tabs, the row of the Move to group…
-			// button and the Available characters tab's filter
+			// Fill first, then the docked rows (the last added docks outermost): the tabs on top, the placeholder, and the filter row right
+			// above the grid
 			this._charactersGroupBox.Controls.Add(this.BuildCharactersGrid());
-			// The Other programs tab's list takes the grid's place while its tab is in front, with its line under it
-			// (MainForm.CharactersOtherPrograms.cs)
+			// The Other programs tab's list takes the grid's place while its tab is in front, with its line under it; the filter row, which
+			// filters the grid only, is hidden then (MainForm.CharactersOtherPrograms.cs)
 			this._charactersGroupBox.Controls.Add(this.BuildOpenWindowsList());
 			this._charactersGroupBox.Controls.Add(this.BuildOpenWindowsHint());
 			// The line's height follows its text at the box's width before the box docks the line and the list (Layout is raised first)
 			this._charactersGroupBox.Layout += (sender, e) => this.FitOpenWindowsHintHeight();
+			this._charactersGroupBox.Controls.Add(this._charactersFilterBar);
 			this._charactersGroupBox.Controls.Add(this.BuildCharactersPlaceholder());
-			this._charactersGroupBox.Controls.Add(this.BuildCharactersViewBar());
 			this._charactersGroupBox.Controls.Add(this.BuildCharactersTabs());
-			this._charactersGroupBox.Controls.Add(this._charactersToolbar);
 
 			this._charactersPanel.Controls.Add(this.BuildCharactersColumns(this._charactersGroupBox));
 			this._charactersPanel.Controls.Add(this._charactersTopPanel);
@@ -429,28 +387,8 @@ namespace EveOPreview.View
 			this.RefreshCharactersGrid(rows);
 		}
 
-		// "+ Add…" (GUI G7 step 1): Character… (AddCharacterByName), Application… (the presenter's AddApplication) and Characters on
-		// this PC… (the import dialog, which had a button of its own). One button with a menu, not three buttons: the toolbar has no
-		// room for a second one in German at 100 %
-		// (CharactersToolbar_FitsOnSingleRowWithoutWrapping_InEnglishAndGerman_At100And150Pct)
-		private ContextMenuStrip BuildCharactersAddMenu()
-		{
-			ContextMenuStrip menu = new ContextMenuStrip { Name = "CharactersAddMenu", ShowItemToolTips = true };
-			ToolStripMenuItem character = new ToolStripMenuItem { Name = "AddCharacterMenuItem" };
-			character.Click += (s, e) => this.RunAfterClick(this.AddCharacterByName);
-			ToolStripMenuItem application = new ToolStripMenuItem { Name = "AddApplicationMenuItem" };
-			application.Click += (s, e) => this.RunAfterClick(() => this.ApplicationAddRequested?.Invoke());
-			// "Characters on this PC…": the import dialog (MainForm.CharacterImport.cs), the third way to add rows
-			ToolStripMenuItem import = new ToolStripMenuItem { Name = "ImportCharactersMenuItem" };
-			import.Click += (s, e) => this.CharacterImportRequested?.Invoke();
-			menu.Items.Add(character);
-			menu.Items.Add(application);
-			menu.Items.Add(import);
-			this.Disposed += (s, e) => menu.Dispose();
-			return menu;
-		}
-
-		// "Character…" of "+ Add…" (plan 10.10 SHOULD-3): a row for an alt that hasn't logged in yet, under the title EVE - <name>
+		// The first column's Add character… (plan 10.10 SHOULD-3; "Character…" of the "+ Add…" menu previously): a row for an alt that
+		// hasn't logged in yet, under the title EVE - <name>
 		private void AddCharacterByName()
 		{
 			int loads = this._charactersProfileLoads;
@@ -466,31 +404,21 @@ namespace EveOPreview.View
 			this.CharacterAddRequested?.Invoke(name.Trim());
 		}
 
-		// The texts that aren't a control's own (ApplyLocalization sets those): the menu of "+ Add…", the column headers and the
+		// The texts that aren't a control's own (ApplyLocalization sets those): the column headers, the buttons of the first column and the
 		// tooltips. Also called when the language changes
 		private void RefreshCharactersTexts()
 		{
-			if (this._charactersAddMenu == null)
+			if (this._charactersFilterBar == null)
 			{
 				return;
 			}
 
-			ToolStripItem addCharacter = this._charactersAddMenu.Items["AddCharacterMenuItem"];
-			addCharacter.Text = this.CharactersText("AddCharacterMenuItem", "Character…");
-			addCharacter.ToolTipText = this.CharactersText("AddCharacterMenuItem.ToolTip",
-				"A row for a character that hasn't logged in yet, so its hotkey and cycle groups can be set before it does. Its window is titled EVE - <name>. Default: none");
-			ToolStripItem addApplication = this._charactersAddMenu.Items["AddApplicationMenuItem"];
-			addApplication.Text = this.CharactersText("AddApplicationMenuItem", "Application…");
-			addApplication.ToolTipText = this.CharactersText("AddApplicationMenuItem.ToolTip",
-				"A row for another program's window (a browser, Discord, a map): pick the program, then one of its open windows, or name its entry. Default: none");
-			this._cycleGroupsButton.Text = this.CharactersText("CycleGroupsWindowButton", "Cycle groups…");
 			this.RefreshCharactersGridTexts();
 			this.RefreshCharactersTabsTexts();
 			this.RefreshCycleGroupsColumnTexts();
 			this.RefreshCharactersSettingsPanelTexts();
 			this.InitCharactersToolTips();
 			this.RefreshCharactersPlaceholderTexts();
-			this.RefreshCharacterImportTexts();
 			// The outer columns follow their texts' widths in the new language
 			this.RefreshCharactersColumnWidths();
 			this._charactersGrid?.Invalidate();
@@ -521,15 +449,9 @@ namespace EveOPreview.View
 			this._charactersToolTip ??= FormToolTips.For(this);
 			this._charactersToolTip.SetToolTip(this._charactersFilterBox, this.CharactersText("CharactersFilterBox.ToolTip",
 				"Shows only the rows whose name contains this text. Default: empty"));
-			this._charactersToolTip.SetToolTip(this._addCharacterButton, this.CharactersText("AddCharacterButton.ToolTip",
-				"Adds a row: Character… for a character that hasn't logged in yet, Application… for another program's window. Default: none"));
-			this._charactersToolTip.SetToolTip(this._cycleGroupsButton, this.CharactersText("CycleGroupsWindowButton.ToolTip",
-				"Opens the cycle groups window to manage groups, keys, and order. Default: None"));
 			this.InitCharactersTabsToolTips();
 			this.InitCycleGroupsColumnToolTips();
 			this.InitCharactersSettingsPanelToolTips();
-			this._charactersToolTip.SetToolTip(this._characterMoveToGroupButton, this.CharactersText("MoveToGroupButton.ToolTip",
-				"Moves the selected character to another cycle group, adds it to one more, or takes it out of its group. Default: none"));
 		}
 
 		// The words after a row's name: what is known about the title besides its settings

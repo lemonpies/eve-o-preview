@@ -48,7 +48,6 @@ namespace EveOPreview.Presenters
 			this.View.CharacterLabelChanged = this.UserEdit<string, string>(this.SaveCharacterLabel);
 			this.View.CharacterNeverAutoMinimizeChanged = this.UserEdit<string, bool>(this.SaveNeverAutoMinimize);
 			this.View.CharacterAddRequested = this.UserEdit<string>(this.AddCharacterRow);
-			this.View.ApplicationAddRequested = this.UserEdit(this.AddApplication);
 			// A window dragged from the Other programs tab is made an entry first (MainFormPresenter.CharactersOpenWindows.cs)
 			this.View.CycleGroupMembersAddRequested = this.UserEdit<int, List<string>>(this.AddCycleGroupMembersFromPicker);
 			// New group, and a drop of characters on it: the one question, then the group with them in it
@@ -267,65 +266,7 @@ namespace EveOPreview.Presenters
 			this.PushCharactersToView();
 		}
 
-		// Application… of "+ Add…" (GUI G7 step 1): the Other programs page's "Add program…" and "New entry from window…" in one go
-		// (the page itself went with step 3), through their checks (ProgramNameOrNull, ProgramNameIsEntryName, EntryNameProblemText,
-		// AddEntryFromChoice). First the program, picked from the running ones or typed; then its entry: from one of its open windows
-		// (one look at its windows), or, with none open, by a name and the text its title contains. A program new to the list shows
-		// only its windows with an entry, as "Add program…" added it. EVE's own program is refused: its clients are the character rows
-		private async void AddApplication()
-		{
-			int loads = this._profileLoads;
-			IReadOnlyList<string> running = this._processMonitor.GetProgramsWithWindows();
-			string typed = this.View.PromptAddApplication(running);
-			if (string.IsNullOrWhiteSpace(typed) || (loads != this._profileLoads))
-			{
-				return;
-			}
-
-			string program = this.ProgramNameOrNull(typed, running);
-			if (program == null)
-			{
-				return;
-			}
-
-			if (MainFormPresenter.IsEveProgram(program))
-			{
-				const string english = "\"{0}\" is EVE's own program: its clients are listed here as characters already.";
-				this.View.ShowMessage(LocalizationExtensions.Format(LocalizationExtensions.GetString("MainForm.ContentTabControl.CharactersTabPage.AddApplicationIsEve", english), english, program));
-				return;
-			}
-
-			string listed = this._configuration.GetExecutablesToPreview().FirstOrDefault(name => string.Equals(name, program, StringComparison.OrdinalIgnoreCase));
-			if ((listed == null) && this.ProgramNameIsEntryName(program))
-			{
-				return;
-			}
-
-			// A program new to the list: an entry can't have its name either
-			string newProgram = (listed == null) ? program : null;
-			program = listed ?? program;
-			List<OtherProgramWindow> windows = this.ProgramWindowsForEntry(program);
-			NewEntryChoice choice = (windows.Count > 0)
-				? this.View.PromptNewEntryFromWindow(program, windows,
-					title => this.FreeEntryName(WindowIdentity.SuggestMatch(title), newProgram),
-					name => this.EntryNameProblemText(name, null, newProgram))
-				: this.View.PromptApplicationEntry(program, this.FreeEntryName(null, newProgram), name => this.EntryNameProblemText(name, null, newProgram));
-			if ((choice == null) || (loads != this._profileLoads) || (this.EntryNameProblemText(choice.Name, null, newProgram) != null))
-			{
-				return;
-			}
-
-			if (!this.AddEntryFromChoice(program, newProgram != null, choice, loads, out bool moved))
-			{
-				return;
-			}
-
-			// The new entry's row, selected
-			this.View.SelectCharacterOnNextPush(choice.Name);
-			await this.SaveOtherPrograms(moved, true);
-		}
-
-		// "+ Add character…": a row for an alt that hasn't logged in yet, so its hotkey and groups can be set first. The row
+		// The first column's Add character…: a row for an alt that hasn't logged in yet, so its hotkey and groups can be set first. The row
 		// is kept in this session until a setting holds the title (then the settings list it)
 		private void AddCharacterRow(string name)
 		{
