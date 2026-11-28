@@ -34,8 +34,9 @@ namespace EveOPreview.Services.Diagnostics
 	// `time,event,page,first_visit,build_ms,style_ms,swap_ms,layout_ms,after_ms,total_ms,paint_ms,idle_ms,old_dpi,new_dpi,dpi_handler_ms`, times in
 	// milliseconds with one decimal:
 	// - `switch`: one row per page put in front (ActivatePage); first_visit is true the first time that page is put in front since the window
-	//   was made. build_ms: the page's construction, only when this switch built it. style_ms: its theming, only when this switch styled it (the
-	//   first visit, and again after a theme change). swap_ms: taking the old page out of the page host and putting the page in. layout_ms: the
+	//   was made. build_ms: the page's construction, only when this switch built it, with the theming the build itself does (a page built here
+	//   is styled by then). style_ms: the theming of a page that was built and is styled again, only when this switch did it (the first visit
+	//   after a theme change). swap_ms: taking the old page out of the page host and putting the page in. layout_ms: the
 	//   page host's layout of the page. after_ms: what the page does once shown (the Characters page takes the rows the presenter pushed while it
 	//   was hidden; the cycle group page asks for its group's detail). total_ms: from the start of the switch to its end;
 	// - `dpi`: one row per DPI change of the window, page being the page in front; old_dpi and new_dpi; dpi_handler_ms is the window's own
