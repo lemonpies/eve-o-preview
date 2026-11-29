@@ -506,7 +506,7 @@ namespace EveOPreview.View
 		// The tips the font buttons were given, before their font's full name was added
 		private readonly System.Collections.Generic.Dictionary<FontButton, string> _fontTipBase = new System.Collections.Generic.Dictionary<FontButton, string>();
 
-		// The font button's tip, then the font's full name and size on a line of its own: the text the button cuts
+		// The font's full name and size on a line of its own (the text the button cuts), then the font button's tip, which ends with its default
 		private void ShowFontNameInTip(FontButton font)
 		{
 			if ((this._overlayToolTip == null) || !this._fontTipBase.TryGetValue(font, out string tip))
@@ -514,7 +514,7 @@ namespace EveOPreview.View
 				return;
 			}
 
-			this._overlayToolTip.SetToolTip(font, string.IsNullOrEmpty(tip) ? font.Text : (tip + Environment.NewLine + font.Text));
+			this._overlayToolTip.SetToolTip(font, string.IsNullOrEmpty(tip) ? font.Text : (font.Text + Environment.NewLine + tip));
 		}
 
 		private ColorSwatch StyleSwatch(ColorSwatch swatch, string accessibleKey, string accessibleEnglish)
