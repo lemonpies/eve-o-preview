@@ -29,7 +29,9 @@ namespace EveOPreview.View
 			TableLayoutPanel table = this.OverlayComponentsTable;
 			Label[] headings = table.Controls.OfType<Label>().Where(label => (label != this._dummyPreviewHeader) && (table.GetColumnSpan(label) == 1)).ToArray();
 			CheckBox[] boxes = table.Controls.OfType<CheckBox>().Where(box => (table.GetColumn(box) == MainForm.ComponentColumn) && (table.GetColumnSpan(box) == 1)).ToArray();
-			this.WrapComponentsTable(headings, boxes, 0, tableWidth);
+			// The Highlight headings wrap whatever the width: they stand in the row of the Dummy preview's two-line heading, so the wrap
+			// costs no height, and the row is as high as it was before the Dummy preview's column fitted
+			this.WrapComponentsTable(headings, boxes, 1, tableWidth);
 			this.PlaceDummyPreview(inItsColumn: true);
 			if (MainForm.Fits(table, tableWidth))
 			{
@@ -52,7 +54,7 @@ namespace EveOPreview.View
 				this.WrapComponentsTable(headings, boxes, step, tableWidth);
 				if (fitsTheHost && (pageAsk() > host))
 				{
-					this.WrapComponentsTable(headings, boxes, step - 1, tableWidth);
+					this.WrapComponentsTable(headings, boxes, Math.Max(step - 1, 1), tableWidth);
 					return;
 				}
 
