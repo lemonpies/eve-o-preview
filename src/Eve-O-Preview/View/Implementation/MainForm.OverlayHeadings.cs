@@ -9,7 +9,8 @@ namespace EveOPreview.View
 	// a page of 756 and the Dummy preview's column lay past the window's edge (r326's pictures). The default window's host has about 20 px
 	// of height to spare, so the steps that cost no height come first, and each is taken only while the table does not fit:
 	//  1. The Dummy preview's heading and button leave the last column for the Status events block, whose cells from the font column on
-	//     are empty: the heading in the block's heading row, the button beside Status events, one line high like the font buttons above
+	//     are empty: the heading in the block's heading row, the button beside Status events, one line high like the font buttons above;
+// a longer text takes up to three of those cells (DummyButtonSpan) so it keeps its one line, and no row grows (fixer round 1)
 	//  2. The Highlight block's headings wrap at the width of the controls under them (a line of height)
 	//  3. The other headings wrap so too (another line)
 	//  4. The components' boxes wrap, the widest column in a longer language (their rows grow)
@@ -28,8 +29,7 @@ namespace EveOPreview.View
 		// window's edge, as earlier, but only in a language that has neither the width nor the height (none of the en-US or the
 		// pseudo-locale checks, SettingsWindowTests.Task1097_*); a page that scrolls already takes every step
 		private void FitComponentsTable(int tableWidth, Func<int> pageAsk)
-		{
-			TableLayoutPanel table = this.OverlayComponentsTable;
+		{			TableLayoutPanel table = this.OverlayComponentsTable;
 			Label[] headings = table.Controls.OfType<Label>().Where(label => (label != this._dummyPreviewHeader) && (table.GetColumnSpan(label) == 1)).ToArray();
 			CheckBox[] boxes = table.Controls.OfType<CheckBox>().Where(box => (table.GetColumn(box) == MainForm.ComponentColumn) && (table.GetColumnSpan(box) == 1)).ToArray();
 			// The host as it stands, and no more than the default window's: the page asks no more than that with the switch on either, whose
@@ -67,18 +67,8 @@ namespace EveOPreview.View
 
 				// Neither the width nor the height is enough for the column: the Dummy preview takes the Status events cells
 				this.WrapComponentsTable(headings, boxes, 0, tableWidth);
-				this.PlaceDummyPreview(inItsColumn: false);
-				bool fits = pageAsk() <= host;
-				for (int step = 1; (step <= 3) && !MainForm.Fits(table, tableWidth); step++)
-				{
-					this.WrapComponentsTable(headings, boxes, step, tableWidth);
-					if (fits && (pageAsk() > host))
-					{
-						this.WrapComponentsTable(headings, boxes, step - 1, tableWidth);
-						return;
-					}
-				}
-
+				this.PlaceDummyPreview(inItsColumn: false, wideButton: true);
+				this.WrapMovedDummy(headings, boxes, tableWidth, pageAsk, host);
 				return;
 			}
 
@@ -109,6 +99,23 @@ namespace EveOPreview.View
 
 				if (MainForm.Fits(table, tableWidth))
 				{
+					return;
+				}
+			}
+		}
+
+		// The wraps, one step at a time, with the Dummy preview in the Status events cells, until the table fits or the next wrap would make
+		// a page that fits the host scroll
+		private void WrapMovedDummy(Label[] headings, CheckBox[] boxes, int tableWidth, Func<int> pageAsk, int host)
+		{
+			TableLayoutPanel table = this.OverlayComponentsTable;
+			bool fits = pageAsk() <= host;
+			for (int step = 1; (step <= 3) && !MainForm.Fits(table, tableWidth); step++)
+			{
+				this.WrapComponentsTable(headings, boxes, step, tableWidth);
+				if (fits && (pageAsk() > host))
+				{
+					this.WrapComponentsTable(headings, boxes, step - 1, tableWidth);
 					return;
 				}
 			}
@@ -191,7 +198,7 @@ namespace EveOPreview.View
 
 		// The Dummy preview's heading and button: over each other in the table's last column, the button two rows high, or in the Status
 		// events block, the heading in its heading row and the button beside Status events, both in the font column
-		private void PlaceDummyPreview(bool inItsColumn)
+		private void PlaceDummyPreview(bool inItsColumn, bool wideButton = false)
 		{
 			TableLayoutPanel table = this.OverlayComponentsTable;
 			Label heading = this._dummyPreviewHeader;
@@ -216,6 +223,7 @@ namespace EveOPreview.View
 				table.SetCellPosition(heading, headingCell);
 				table.SetCellPosition(button, new TableLayoutPanelCellPosition(MainForm.DummyColumn, 1));
 				table.SetRowSpan(button, 2);
+					table.SetColumnSpan(button, 1);
 				heading.Margin = new Padding(gap, edge, edge, 0);
 				button.Margin = new Padding(gap, edge, edge, edge);
 			}
@@ -229,18 +237,37 @@ namespace EveOPreview.View
 				heading.Margin = table.GetControlFromPosition(MainForm.PositionColumn, eventsRow - 1).Margin;
 				button.Margin = this.btnLabelFont.Margin;
 				int room = new Control[] { this.btnLabelFont, this.SystemNameLabelFontButton, this.ClientLabelFontButton }.Max(font => font.Width);
-				int oneLine = TextRenderer.MeasureText(button.Text, button.Font, new Size(int.MaxValue, int.MaxValue), TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine).Width
-					+ this.LogicalToDeviceUnits(16);
-				if (oneLine <= room)
+				int oneLine;
+				// A longer text takes the font colour column's cell too (empty in these rows), so the button stays one line high
+				int span = this.DummyButtonSpan(wideButton, out oneLine);
+				table.SetColumnSpan(button, span);
+				if (span > 1)
+				{
+					button.Size = new Size(oneLine, this.btnLabelFont.Height);
+				}
+				else if (oneLine <= room)
 				{
 					button.Size = new Size(room, this.btnLabelFont.Height);
 				}
 			}
 
 			// The heading wraps over the button it names
+			table.SetColumnSpan(heading, table.GetColumnSpan(button));
 			heading.MaximumSize = new Size(button.Width, 0);
 			MainForm.TabByCells(table);
 			table.ResumeLayout(true);
+		}
+
+		// How many columns the button in the Status events cells takes, from the font column on: one where its text fits a font button's
+		// width, and more (the cells beside are empty) where it fits that on one line and wideButton is set; else one, with its two lines
+		private int DummyButtonSpan(bool wideButton, out int oneLine)
+		{
+			int room = new Control[] { this.btnLabelFont, this.SystemNameLabelFontButton, this.ClientLabelFontButton }.Max(font => font.Width);
+			oneLine = TextRenderer.MeasureText(this.OpenDummyPreviewButton.Text, this.OpenDummyPreviewButton.Font, new Size(int.MaxValue, int.MaxValue), TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine).Width
+				+ this.LogicalToDeviceUnits(16);
+			int swatch = this.OverlayLabelColorButton.Width + this.OverlayLabelColorButton.Margin.Horizontal;
+			// Up to nearly two swatches beyond the font button: a longer text (the pseudo-locale's) keeps the two lines of the font column
+			return ((oneLine <= room) || !wideButton) ? 1 : ((oneLine <= room + swatch) ? 2 : ((oneLine <= room + (7 * swatch / 4)) ? 3 : 1));
 		}
 
 		// The widest word of a control's text, as wide as the control needs it
