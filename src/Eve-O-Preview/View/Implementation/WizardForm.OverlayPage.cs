@@ -15,8 +15,10 @@ namespace EveOPreview.View
 		private Label _overlayIntroLabel;
 		// Whether the page is in the host now (OverlayPageShown answered with one)
 		private bool _overlayPageLent;
-		// The window's client size before it grew for the page (null: it has not grown), taken back when the screen is left
+		// The window's client size before it grew for the page (null: it has not grown), taken back when the screen is left, and whether it
+		// is being taken back now (GrowToScreen waits)
 		private Size? _sizeBeforeOverlayPage;
+		private bool _takingBackSize;
 
 		// Where the lent page goes: the screen's last row, which takes the height the line above it leaves and scrolls the page past that
 		public Panel OverlayPageHost { get; private set; }
@@ -59,15 +61,32 @@ namespace EveOPreview.View
 			this.OverlayPageLeft?.Invoke();
 		}
 
-		// The screen is left for another: the page goes back and the window takes back the size it had before it grew for the page
-		private void LeaveOverlayPage()
+		// The screen is left for another (the page went back before it, ReturnOverlayPage): the window takes back the size it had before it
+		// grew for the page. Once the other screen is shown, so a growth for its own rows (GrowToScreen) measures that screen laid out
+		private void TakeBackSizeBeforeOverlayPage()
 		{
-			this.ReturnOverlayPage();
-			if (this._sizeBeforeOverlayPage.HasValue)
+			if (!this._sizeBeforeOverlayPage.HasValue)
 			{
-				this.ClientSize = this._sizeBeforeOverlayPage.Value;
-				this._sizeBeforeOverlayPage = null;
+				return;
 			}
+
+			Size size = this._sizeBeforeOverlayPage.Value;
+			this._sizeBeforeOverlayPage = null;
+			// The rows are docked at the smaller size first, with GrowToScreen held: it runs before the docking in OnLayout, so it would
+			// measure the screen still laid out at the grown size, whose last row takes the height the window had, and grow the window back.
+			// Then the layout again, where it measures the screen as it is laid out now
+			this._takingBackSize = true;
+			try
+			{
+				this.ClientSize = size;
+				this.PerformLayout();
+			}
+			finally
+			{
+				this._takingBackSize = false;
+			}
+
+			this.PerformLayout();
 		}
 
 		// The window grows by what the lent page lacks, measured after the window's own layout placed the host (WizardForm.Layout.cs's

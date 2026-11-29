@@ -56,7 +56,8 @@ namespace EveOPreview.View
 		// a screen that fits leaves the window as it is
 		private void GrowToScreen()
 		{
-			if (!this.IsHandleCreated || !(this._screens[(int)this.CurrentScreen] is TableLayoutPanel screen))
+			// Not while the window takes back the size it had before the Overlay page (WizardForm.OverlayPage.cs): its rows are docked first
+			if (this._takingBackSize || !this.IsHandleCreated || !(this._screens[(int)this.CurrentScreen] is TableLayoutPanel screen))
 			{
 				return;
 			}

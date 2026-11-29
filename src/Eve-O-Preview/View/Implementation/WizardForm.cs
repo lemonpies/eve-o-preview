@@ -238,13 +238,19 @@ namespace EveOPreview.View
 
 			if (id != WizardScreenId.OverlayPage)
 			{
-				// So does the Overlay page, and the window takes back the size it had before it grew for that page (WizardForm.OverlayPage.cs)
-				this.LeaveOverlayPage();
+				// So does the Overlay page (WizardForm.OverlayPage.cs)
+				this.ReturnOverlayPage();
 			}
 
 			for (int i = 0; i < this._screens.Length; i++)
 			{
 				this._screens[i].Visible = i == (int)id;
+			}
+
+			if (id != WizardScreenId.OverlayPage)
+			{
+				// The window takes back the size it had before it grew for the Overlay page, laid out for the screen shown now
+				this.TakeBackSizeBeforeOverlayPage();
 			}
 
 			bool done = id == WizardScreenId.Done;
