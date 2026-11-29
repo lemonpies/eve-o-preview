@@ -329,6 +329,10 @@ namespace EveOPreview.View
 			MainForm.AddGridRow(table, this.EnableActiveClientHighlightCheckBox, null, null, this.ActiveClientOutlineStyleCombo, null,
 				this.StyleSwatch(this.ActiveClientHighlightColorButton, "MainForm.Accessible.HighlightColor", "Highlight color"), this.HighlightThicknessRow);
 			table.SetColumnSpan(this.EnableActiveClientHighlightCheckBox, 3);
+			// The Dummy preview's row under the blocks, empty (no height) while its heading and button stand in their column
+			// (MainForm.OverlayHeadings.cs moves them here when the page is too narrow for the eight columns)
+			this._dummyPreviewRow = MainForm.AddGridRow(table);
+			this._dummyPreviewHeader = dummyHeader;
 			MainForm.TabByCells(table);
 			return table;
 		}
