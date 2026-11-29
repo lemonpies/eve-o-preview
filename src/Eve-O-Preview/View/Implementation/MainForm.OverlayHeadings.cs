@@ -31,8 +31,7 @@ namespace EveOPreview.View
 		// The steps that cost height are weighed against the page host's height (pageAsk: the page's height as it stands): a step that would
 		// make a page that fits the host scroll is not taken, and the table keeps the width of the step before. A wider table is cut by the
 		// window's edge, as earlier, but only in a language that has neither the width nor the height (the longer languages;
-		// SettingsWindowTests.Task1097_* names which and by how many px in each language of its sweep); a page that scrolls already takes
-		// every step
+		// docs/language-debt.md names which and by how many px); a page that scrolls already takes every step
 		private void FitComponentsTable(int tableWidth, Func<int> pageAsk)
 		{
 			TableLayoutPanel table = this.OverlayComponentsTable;
