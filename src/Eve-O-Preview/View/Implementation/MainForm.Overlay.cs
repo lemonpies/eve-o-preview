@@ -502,8 +502,6 @@ namespace EveOPreview.View
 				}
 
 				this.FitPickerLabels(overlayPanel.ClientSize.Width);
-				// The style box is as wide as its widest choice in the window's language, before the table is fitted to its width
-				this.FitOutlineStyleBox();
 				this.OverlayIntroLabel.MaximumSize = new Size(Math.Max(1, overlayPanel.ClientSize.Width - this.LogicalToDeviceUnits(12)), 0);
 				// The table's fit last: it weighs the height its wraps cost against the host's, with the other rows laid out
 				this.FitComponentsTable(overlayPanel.ClientSize.Width, () => this.OverlayPageAsk(overlayPanel));

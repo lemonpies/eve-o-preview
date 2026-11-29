@@ -99,9 +99,11 @@ namespace EveOPreview.View
 			this._overlayToolTip.SetToolTip(box, cut ? choice + Environment.NewLine + this._outlineStyleTipBase : this._outlineStyleTipBase);
 		}
 
+		// The box is fitted again on each change of its selection: the language change refills the box and selects again, so the width follows
+		// the new words here, not in the layout pass (a fit inside the layout pass changed the lent page's table)
 		private void ActiveClientOutlineStyleCombo_SelectedIndexChanged(object sender, EventArgs e)
 		{
-			this.ShowOutlineStyleNameInTip();
+			this.FitOutlineStyleBox();
 		}
 	}
 }
