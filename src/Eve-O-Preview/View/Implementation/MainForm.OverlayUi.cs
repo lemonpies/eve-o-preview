@@ -477,7 +477,7 @@ namespace EveOPreview.View
 			font.Margin = new Padding(2, 0, 2, 0);
 			// The font's name and size are its text: as wide as they need, up to a width a long name is cut at with an ellipsis, its full
 			// text in the tooltip (the widest column of the components table, it kept the Dummy preview off the page)
-			int minimum = this.LogicalToDeviceUnits(120);
+			int minimum = this.LogicalToDeviceUnits(100);
 			int maximum = this.LogicalToDeviceUnits(MainForm.FontButtonMaximumWidth);
 			font.MinimumSize = new Size(minimum, 0);
 			font.AutoEllipsis = true;
@@ -501,7 +501,7 @@ namespace EveOPreview.View
 		}
 
 		// The widest a font button is, in logical pixels
-		private const int FontButtonMaximumWidth = 130;
+		private const int FontButtonMaximumWidth = 110;
 
 		// The tips the font buttons were given, before their font's full name was added
 		private readonly System.Collections.Generic.Dictionary<FontButton, string> _fontTipBase = new System.Collections.Generic.Dictionary<FontButton, string>();

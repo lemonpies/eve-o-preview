@@ -17,6 +17,9 @@ namespace EveOPreview.View
 	// a language change), so a window wide enough for the eight columns gets them back
 	public partial class MainForm
 	{
+		// What the window's width exceeds the page's by (the margins and the scroll bar's room), in logical pixels
+		private const int DefaultPageMargin = 60;
+
 		// The Dummy preview's heading (the button is OpenDummyPreviewButton)
 		private Label _dummyPreviewHeader;
 
@@ -33,6 +36,31 @@ namespace EveOPreview.View
 			// window is taller (Task958_TheOverlayPage_FitsTheDefaultWindowsHost_InEveryLanguage)
 			int defaultHost = this.LogicalToDeviceUnits(Ui.DefaultWindowHeight - Ui.TopBarHeight - Ui.FooterHeight);
 			int host = Math.Min(defaultHost, (this._pageHost != null) ? this._pageHost.Height : defaultHost);
+			// At the default window's width and above, the Dummy preview keeps its column and no row is added: the table gets its width from
+			// the font buttons' limit and from the wraps, each taken only while the table does not fit. Under it (scrolling is allowed
+			// there) the Dummy preview may leave the column
+			if (tableWidth >= this.LogicalToDeviceUnits(Ui.DefaultWindowWidth - MainForm.DefaultPageMargin))
+			{
+				this.PlaceDummyPreview(inItsColumn: true);
+				bool fits = pageAsk() <= host;
+				for (int step = 0; step <= 3; step++)
+				{
+					this.WrapComponentsTable(headings, boxes, step, tableWidth);
+					if (fits && (step > 0) && (pageAsk() > host))
+					{
+						this.WrapComponentsTable(headings, boxes, step - 1, tableWidth);
+						return;
+					}
+
+					if (MainForm.Fits(table, tableWidth))
+					{
+						return;
+					}
+				}
+
+				return;
+			}
+
 			// The Highlight headings wrap whatever the width. The Dummy preview keeps its column only where the table fits and the page still
 			// fits the host: its two-line heading and its wrapped neighbours cost height the Status events block's cells do not
 			this.WrapComponentsTable(headings, boxes, 1, tableWidth);
