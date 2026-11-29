@@ -42,7 +42,10 @@ namespace EveOPreview.View
 				return;
 			}
 
-			int host = (this._pageHost != null) ? this._pageHost.Height : int.MaxValue;
+			// The host as it stands, and no more than the default window's: the page asks no more than that with the switch on either, whose
+			// window is taller (Task958_TheOverlayPage_FitsTheDefaultWindowsHost_InEveryLanguage)
+			int defaultHost = this.LogicalToDeviceUnits(Ui.DefaultWindowHeight - Ui.TopBarHeight - Ui.FooterHeight);
+			int host = Math.Min(defaultHost, (this._pageHost != null) ? this._pageHost.Height : defaultHost);
 			bool fitsTheHost = pageAsk() <= host;
 			for (int step = 1; step <= 3; step++)
 			{
