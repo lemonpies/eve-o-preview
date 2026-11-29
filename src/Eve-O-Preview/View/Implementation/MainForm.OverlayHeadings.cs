@@ -18,7 +18,7 @@ namespace EveOPreview.View
 	public partial class MainForm
 	{
 		// What the window's width exceeds the page's by (the margins and the scroll bar's room), in logical pixels
-		private const int DefaultPageMargin = 60;
+		private const int DefaultPageMargin = 100;
 
 		// The Dummy preview's heading (the button is OpenDummyPreviewButton)
 		private Label _dummyPreviewHeader;
@@ -36,22 +36,37 @@ namespace EveOPreview.View
 			// window is taller (Task958_TheOverlayPage_FitsTheDefaultWindowsHost_InEveryLanguage)
 			int defaultHost = this.LogicalToDeviceUnits(Ui.DefaultWindowHeight - Ui.TopBarHeight - Ui.FooterHeight);
 			int host = Math.Min(defaultHost, (this._pageHost != null) ? this._pageHost.Height : defaultHost);
-			// At the default window's width and above, the Dummy preview keeps its column where the table fits there (its width from the font
-			// buttons' limit) and the page fits the host; no wrap is taken then. Else it takes the Status events cells and the wraps follow
-			// only while the page fits the host. Under that width (scrolling is allowed there) the steps below run
+			// At the default window's width and above (the scroll bar of a page that asks too much included), the Dummy preview keeps its
+			// column where the table fits there (its width from the font buttons' limit): no wrap, no added line. Else it takes the Status
+			// events cells and the wraps follow only while the page fits the host. Under that width (scrolling is allowed) the steps below run
 			if (tableWidth >= this.LogicalToDeviceUnits(Ui.DefaultWindowWidth - MainForm.DefaultPageMargin))
 			{
 				this.PlaceDummyPreview(inItsColumn: true);
 				// Unwrapped first, so the height compared is the page's as it stands without the wraps an earlier pass left
 				this.WrapComponentsTable(headings, boxes, 0, tableWidth);
-				if (MainForm.Fits(table, tableWidth) && (pageAsk() <= host))
+				if (MainForm.Fits(table, tableWidth))
 				{
 					return;
 				}
 
-				// The column as it stands asks more height than the host gives (measured: 560 of 540 in English, 538 with the heading and the
-				// button in the Status events cells), so the Dummy preview takes the cells, which add no row; then the wraps, while the page
-				// still fits the host
+				// The wraps, while the page still fits the host: the column asks no more height than the cells do
+				bool columnFitsTheHost = pageAsk() <= host;
+				for (int step = 1; step <= 3; step++)
+				{
+					this.WrapComponentsTable(headings, boxes, step, tableWidth);
+					if (columnFitsTheHost && (pageAsk() > host))
+					{
+						break;
+					}
+
+					if (MainForm.Fits(table, tableWidth))
+					{
+						return;
+					}
+				}
+
+				// Neither the width nor the height is enough for the column: the Dummy preview takes the Status events cells
+				this.WrapComponentsTable(headings, boxes, 0, tableWidth);
 				this.PlaceDummyPreview(inItsColumn: false);
 				bool fits = pageAsk() <= host;
 				for (int step = 1; (step <= 3) && !MainForm.Fits(table, tableWidth); step++)
@@ -124,6 +139,9 @@ namespace EveOPreview.View
 				MainForm.WrapBoxes(boxes, table.GetPreferredSize(Size.Empty).Width - tableWidth);
 				MainForm.WrapHeadings(table, headings.Where(heading => table.GetColumn(heading) == MainForm.ComponentColumn).ToArray());
 			}
+
+			// The table's own layout, so the width it asks next is the one of these wraps and not the one it counted before them
+			table.PerformLayout();
 		}
 
 		private static bool Fits(TableLayoutPanel table, int tableWidth)
