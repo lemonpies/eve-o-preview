@@ -5,61 +5,12 @@ using EveOPreview.Configuration.Implementation;
 
 namespace EveOPreview.View
 {
-	// The wizard's yes/no question (AskConfirmation) and the small dialog it builds when no test seam answers. Moved out of
-	// WizardForm.cs unchanged to leave that file room for the wizard's own screens and flow
+	// The wizard's yes/no question (AskConfirmation) and the small dialog it builds when no test seam answers. Moved out of WizardForm.cs
+	// unchanged to leave that file room for the wizard's own screens and flow. took the first page's two questions (setting up later, and
+	// the game log features before the character screen) away with the ways: the game log question is asked by the Characters page's
+	// import buttons now, in the presenter (MainFormPresenter.ConfirmGameLogFeaturesBack)
 	public sealed partial class WizardForm
 	{
-		// The player said yes to setting up later (ConfirmSetupLater): Back to the first screen and Next again do not ask a second time
-		private bool _setupLaterConfirmed;
-
-		// (the Decisions 16 and 22): Next on the first screen with the by-hand way ticked says what that way gives up and asks first. On
-		// Next, not when the way is ticked, so arrow keys over the ways ask nothing. Not on the standalone "Bring characters in" screen,
-		// where by hand means typing the names now. true: go on
-		private bool ConfirmSetupLater()
-		{
-			if (this._standalone || (this.Way != WizardWay.SetupByHand) || this._setupLaterConfirmed)
-			{
-				return true;
-			}
-
-			string message = WizardForm.WizardText("SetupLaterConfirm",
-				"Set up manually later? The wizard skips the character and cycle group steps: no cycle keys are set up and no cycle group is made. You can add characters later on the Characters page, or by launching them while EVE-O Preview is running.");
-			this._setupLaterConfirmed = this.AskConfirmation(message, WizardForm.WizardText("SetupLaterConfirmTitle", "Set up manually later"), defaultNo: true);
-			return this._setupLaterConfirmed;
-		}
-
-		// Next on the first screen with the character import's way ticked, while the first page's "Disable all game log related features" is
-		// ticked (now, or saved before the wizard opened), asks before the character screen opens, in the words the settings window asks with
-		// (MainForm.GameLogFeaturesBackPrompt). On the standalone "Bring characters in" screen too, whose hidden first page holds the same
-		// box. Yes opts the player: the box is unticked and the lifted refusal saved (GameLogFeaturesDisabledChosen), and the Login screens
-		// page stays as the refusal left it (_loginPrimed is kept). No stays on the first screen and changes nothing. true: go on
-		private bool ConfirmGameLogImport()
-		{
-			if ((this.Way != WizardWay.FindCharacters) || !this.DisableGameLogFeaturesCheckBox.Checked)
-			{
-				return true;
-			}
-
-			if (!this.AskConfirmation(MainForm.GameLogFeaturesBackPrompt(GameLogFeatureDoor.ImportCharacters), MainForm.GameLogFeaturesBackTitle()))
-			{
-				return false;
-			}
-
-			bool previous = this._suppress;
-			this._suppress = true;
-			try
-			{
-				this.DisableGameLogFeaturesCheckBox.Checked = false;
-			}
-			finally
-			{
-				this._suppress = previous;
-			}
-
-			this.GameLogFeaturesDisabledChosen?.Invoke(false);
-			return true;
-		}
-
 		internal bool AskConfirmation(string message, string title, bool defaultNo = false)
 		{
 			if (this.ConfirmDialogSeam != null)

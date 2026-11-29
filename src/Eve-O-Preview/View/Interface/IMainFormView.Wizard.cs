@@ -94,8 +94,6 @@ namespace EveOPreview.View
 	{
 		public string Language { get; set; } = "en-US";
 		public AppTheme Theme { get; set; } = AppTheme.Dark;
-		// The import panel of screen 2, nothing listed (the player clicks Look)
-		public CharacterImportState Import { get; set; } = new CharacterImportState();
 		public bool PreviewsOnTop { get; set; }
 		// The Previews screen's size editor asks for what it opens with whenever the screen is shown (null: the defaults of
 		// WizardPreviewSizeSource, as a test builds a bare state)
@@ -127,21 +125,17 @@ namespace EveOPreview.View
 		public string FoundAppVersion { get; set; }
 		// Older configs found and never taken over (FirstStartDecision.OlderConfigs); the first screen names them
 		public IReadOnlyList<string> OlderConfigs { get; set; } = Array.Empty<string>();
-		// The standalone "Bring characters in" screen of the Setup page instead of the whole wizard: the first screen's three ways without
-		// the language and the theme, and the character screen of the way ticked, nothing else
-		public bool BringCharactersInOnly { get; set; }
 	}
 
 	public partial interface IMainFormView
 	{
 		Action SetupWizardRequested { get; set; }
-		// The first screen: how the player starts (the screens that follow are the way's)
-		Action<WizardWay> WizardWayChosen { get; set; }
-		// The Bring in settings screen: the profile import for a file of the list (the path), or for a file the player picks (null)
+		// The wizard's Characters page's "Import configuration…" (the Bring in settings screen's until then): the profile import for a file
+		// found (the path), or for a file the player picks (null)
 		Action<string> WizardBringInRequested { get; set; }
-		// The Bring in settings screen's "Other folder": the profile import for a folder the player picks
+		// Its "Other folder…": the profile import for a folder the player picks
 		Action WizardBringInFolderRequested { get; set; }
-		// The Bring in settings screen's list: the settings files found on this PC
+		// Its menu's files: the settings files found on this PC
 		Func<IReadOnlyList<DiscoveredConfigFile>> WizardImportFilesRequested { get; set; }
 		// The found config screen: bring the found settings in; true when it worked (the wizard closes)
 		Func<bool> WizardFoundUseRequested { get; set; }
@@ -195,31 +189,24 @@ namespace EveOPreview.View
 		Func<string> WizardRecommendedPageRequested { get; set; }
 		// Screen 5's list: what is set, read back from the settings
 		Func<IReadOnlyList<string>> WizardSummaryRequested { get; set; }
-		// The Setup by hand screen: a character name typed, or the open clients requested
-		Action<string> WizardManualCharacterAdded { get; set; }
-		Func<IReadOnlyList<string>> WizardClientWindowsRequested { get; set; }
 
 		// Shows the wizard, modal, until the player closes it, starting from this state. On a shown window it opens on the next
 		// message-loop turn, so this returns before it has opened: closed is called once, when the wizard has closed (or was
 		// never shown), however it ended
 		void ShowSetupWizard(WizardState state, Action closed);
-		// After the import panel's Bring in: the titles of the characters it brought in, in the import's order (the Cycle groups screen is
-		// in the steps while there is one). Does nothing while the wizard is not open
+		// After the Characters page's Import characters or Add character… in the wizard: the titles of the characters brought in or typed
+		// in this run, in the order they came (the footer counts them). Does nothing while the wizard is not open
 		void SetWizardImported(IReadOnlyList<string> titles);
-		// Selects the Characters page (the standalone Bring characters in screen lands there; the wizard goes through ShowPage)
-		void ShowCharactersPage();
 		// Asks which of the profiles a file brought in to use (the player's choice, or null when the player leaves it). A dialog over the wizard
 		string PromptWizardProfilePick(IReadOnlyList<string> names);
 		// After a profile was brought in and made active: every screen shows its settings (state), and says whose they are
 		void SetWizardImportedProfile(WizardState state, string profileName);
-		// The line on the Bring in settings screen that says what the last try did (empty: nothing yet)
+		// The line on the wizard's Characters page that says what the last configuration import did (empty: nothing yet)
 		void SetWizardBringInStatus(string text);
-		// Pushes the list of recognized EVE client windows to the wizard while open
+		// The EVE client windows open changed while the wizard is open (the Characters page screen's first-group offer is made of them too)
 		void UpdateWizardClientWindows(IReadOnlyList<string> titles);
-		// The Setup page's "Bring characters in..." button: the standalone screen (ShowSetupWizard with WizardState.BringCharactersInOnly)
-		Action BringCharactersInRequested { get; set; }
-		// The standalone screen's character screen has done its work (the characters came in, or a profile was brought in and is active):
-		// the screen closes as finished and the window lands on the Characters page. Does nothing while it is not open
-		void CompleteBringCharactersIn();
+		// the refusal of the game log features was lifted (set) behind the first page's box, which shows it now. Does nothing while the
+		// wizard is not open
+		void SetWizardGameLogFeaturesDisabled(bool disabled);
 	}
 }

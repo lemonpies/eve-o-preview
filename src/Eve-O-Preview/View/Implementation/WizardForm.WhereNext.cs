@@ -114,7 +114,6 @@ namespace EveOPreview.View
 				Label line = new Label { Name = "WhereNext" + page.Key + "Line", AutoSize = true, Anchor = AnchorStyles.Left, Margin = new Padding(0, 2, 0, 2) };
 				button.Click += (sender, e) =>
 				{
-					this.FlushStagedNames();
 					this.MarkFinished();
 					this.OpenPageRequested?.Invoke(page.Key);
 				};

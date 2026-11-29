@@ -9,16 +9,17 @@ using EveOPreview.View;
 
 namespace EveOPreview.Presenters
 {
-	// The setup wizard's Bring in settings screen (wizard redesign, step 3): the settings files found on this PC, the profile import
-	// opened from the wizard (its preview dialog is owned by the wizard), the imported profile made the active one (the player picks
-	// when a file held several), and the wizard's screens after it showing that profile's settings. The import itself is the Profiles
-	// page's (ImportProfilesFrom): nothing is saved before the player's Import in the preview, and the source file is only read
+	// The setup wizard's configuration import (wizard redesign, step 3: the Characters page's "Import configuration…" in the wizard, where
+	// the Bring in settings screen went): the settings files found on this PC, the profile import opened from the wizard (its preview
+	// dialog is owned by the wizard), the imported profile made the active one (the player picks when a file held several), and the
+	// wizard's screens after it showing that profile's settings. The import itself is the Profiles page's (ImportProfilesFrom): nothing is
+	// saved before the player's Import in the preview, and the source file is only read
 	public partial class MainFormPresenter
 	{
 		// The profile the player brought in through the wizard and made active, or null
 		private string _wizardImportedProfile;
 
-		// The list on the screen: what the Profiles page's Import menu lists, and the older configs the first start found and never took
+		// The files the button's menu lists: what the Profiles page's Import menu lists, and the older configs the first start found and never took
 		// over (FirstStartDecision.OlderConfigs) that the list does not have yet
 		private IReadOnlyList<DiscoveredConfigFile> WizardImportFiles()
 		{
@@ -76,17 +77,13 @@ namespace EveOPreview.Presenters
 			ProfileImportOutcome outcome = this.ImportProfilesFrom(path);
 			if (outcome.Status == ProfileImportStatus.Cancelled)
 			{
-				this.View.SetWizardBringInStatus(this._bringCharactersIn
-					? MainFormPresenter.WizardText("StandaloneBringInCancelled", "Nothing was brought in. Pick another file, or cancel.")
-					: MainFormPresenter.WizardText("BringInCancelled", "Nothing was brought in. Pick another file, or go on without."));
+				this.View.SetWizardBringInStatus(MainFormPresenter.WizardText("BringInCancelled", "Nothing was brought in. Pick another file, or go on without."));
 				return;
 			}
 
 			if (outcome.Status != ProfileImportStatus.Imported)
 			{
-				this.View.SetWizardBringInStatus(this._bringCharactersIn
-					? MainFormPresenter.WizardText("StandaloneBringInFailed", "That file could not be brought in, and nothing was changed. Pick another file, or cancel.")
-					: MainFormPresenter.WizardText("BringInFailed", "That file could not be brought in, and nothing was changed. Pick another file, or go on without."));
+				this.View.SetWizardBringInStatus(MainFormPresenter.WizardText("BringInFailed", "That file could not be brought in, and nothing was changed. Pick another file, or go on without."));
 				this.View.ShowMessage(MainFormPresenter.ImportFailedText(outcome.Status));
 				return;
 			}
@@ -119,18 +116,13 @@ namespace EveOPreview.Presenters
 			}
 
 			this.WizardProfileSwitched(use, leaving.Notice);
-			// The standalone screen has nothing after the import: it ends here, on the Characters page
-			this.CompleteBringCharactersIn();
 		}
 
-		// The line when profiles came in and none is active (the pick was left, or the switch failed). The standalone screen has no next
-		// screens to show the settings of the profile that is active
+		// The line when profiles came in and none is active (the pick was left, or the switch failed)
 		private string BringInKeptText(IReadOnlyList<string> names)
 		{
-			return this._bringCharactersIn
-				? MainFormPresenter.WizardText("StandaloneBringInKept", "Brought in as {0}. None of them is active: they are in the Profiles list.", string.Join(", ", names))
-				: MainFormPresenter.WizardText("BringInKept",
-					"Brought in as {0}. None of them is active yet: they are in the Profiles list, and the next screens show the settings you have now.", string.Join(", ", names));
+			return MainFormPresenter.WizardText("BringInKept",
+				"Brought in as {0}. None of them is active yet: they are in the Profiles list, and the next screens show the settings you have now.", string.Join(", ", names));
 		}
 
 		// the active profile is about to be left for the one brought in, and every screen after the switch works on the new profile's groups.
@@ -183,10 +175,10 @@ namespace EveOPreview.Presenters
 		private void WizardProfileSwitched(string name, string leftNotice)
 		{
 			this._wizardImportedProfile = name;
-			// The cycle groups the Cycle groups screen worked on belonged to the profile that was left. so did the groups the wizard made and
+			// The cycle groups the Characters page worked on belonged to the profile that was left. so did the groups the wizard made and
 			// the keys they got (they stay in that profile): a group of this profile was there before the wizard, and keeps what it has. The
-			// characters brought in went into the profile that was left: the wizard no longer counts them. this profile's groups are the ones
-			// the Cycle groups screen offers with a tick, as it came in (WizardNoteImportedGroups)
+			// characters brought in went into the profile that was left: the wizard no longer counts them. this profile's groups are the
+			// ones the Characters page screen offers with a tick, as it came in (WizardNoteImportedGroups)
 			this.ResetWizardGroups();
 			this.WizardNoteImportedGroups();
 			this.View.SetWizardImported(this._wizardBroughtIn);

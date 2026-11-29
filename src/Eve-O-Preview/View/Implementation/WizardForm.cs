@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
-using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Windows.Forms;
 using EveOPreview.Configuration;
@@ -9,15 +8,14 @@ using EveOPreview.Configuration.Implementation;
 
 namespace EveOPreview.View
 {
-	// The setup wizard (settings GUI plan 3.10, step 13b; the ways: wizard redesign step 2): one modal form on DialogBase with Back,
-	// Next, Skip setup and Finish. The first screen asks for the language, the theme and how to start; the way ticked there decides
-	// which screens follow (WizardFlow). It is created when it is needed and disposed after (plan 9.2 rules 1 and 8), and it holds no
-	// setting: every choice is reported to the window (the Action properties), which hands it to the presenter, which writes it
-	// through the same methods the pages use. The Characters screen is the CharacterImportPanel of step 12c, in its mode that lists
-	// on showing. The screens are in WizardForm.Start.cs (found config, start, bring), WizardForm.Screens.cs, WizardForm.Login.cs and
-	// WizardForm.CycleGroups.cs (the settings window's Characters page, lent to it), the texts in WizardForm.Texts.cs. It follows the
-	// settings window's theme (DialogBase). The Setup page's "Bring characters in..." shows the same form with only the first
-	// screen's ways and the character screen of the way ticked (WizardState.BringCharactersInOnly, WizardForm.Standalone.cs)
+	// The setup wizard (settings GUI plan 3.10, step 13b): one modal form on DialogBase with Back, Next, Skip setup and Finish. The first
+	// screen asks for the language and the theme and holds the privacy notice and the two boxes; took its ways away, so the screens that
+	// follow are one list (WizardFlow), the settings window's Characters page first, where its top row brings characters and settings. It
+	// is created when it is needed and disposed after (plan 9.2 rules 1 and 8), and it holds no setting: every choice is reported to the
+	// window (the Action properties), which hands it to the presenter, which writes it through the same methods the pages use. The
+	// screens are in WizardForm.Start.cs (found config, start), WizardForm.Screens.cs, WizardForm.Login.cs and WizardForm.CycleGroups.cs
+	// (the settings window's Characters page, lent to it), the texts in WizardForm.Texts.cs. It follows the settings window's theme
+	// (DialogBase)
 	public sealed partial class WizardForm : DialogBase
 	{
 		public const string KeyPrefix = "MainForm.Wizard.";
@@ -38,10 +36,9 @@ namespace EveOPreview.View
 		private readonly List<Control> _hints = new List<Control>();
 		// Every label in the one muted grey (MarkMuted), taken again when the look is (ApplyMutedColors)
 		private readonly List<Label> _muted = new List<Label>();
-		private List<string> _importTitles = new List<string>();
-		// How many of them the footer counts as brought in or typed (ShowImported)
+		// How many characters the footer counts as brought in or typed (ShowImported)
 		private int _importedCounted;
-		private IReadOnlyList<WizardScreenId> _flow = WizardFlow.Screens(WizardWay.None);
+		private IReadOnlyList<WizardScreenId> _flow = WizardFlow.Screens;
 		private int _screen;
 		private bool _suppress;
 
@@ -49,16 +46,9 @@ namespace EveOPreview.View
 		public Button NextButton { get; }
 		public Button SkipButton { get; }
 		public Button FinishButton { get; }
-		// "N characters brought in", at the footer's left, after the import panel's Bring in
+		// "N characters brought in", at the footer's left, after the Characters page's imports or Add character…
 		public Label ImportedLabel { get; }
 
-		public Action<WizardWay> WayChosen { get; set; }
-		public Action<string> ManualCharacterAdded { get; set; }
-		public Func<IReadOnlyList<string>> LiveClientsRequested { get; set; }
-		// The Bring in settings screen: the picked file of the list (its path), or null for "Other file"; "Other folder"; the files found
-		public Action<string> BringInRequested { get; set; }
-		public Action BringInFolderRequested { get; set; }
-		public Func<IReadOnlyList<EveOPreview.Configuration.Import.DiscoveredConfigFile>> ImportFilesRequested { get; set; }
 		// The found config screen's Use these settings: true when they were brought in (the wizard closes), false when that failed
 		public Func<bool> FoundUseRequested { get; set; }
 		public Func<bool> FoundKeepRequested { get; set; }
@@ -88,15 +78,12 @@ namespace EveOPreview.View
 		public Func<string> RecommendedPageRequested { get; set; }
 		public Func<IReadOnlyList<string>> SummaryRequested { get; set; }
 
-		// The place of the screen shown in the screens of the way (0 for the first), and which screen it is
+		// The place of the screen shown in the wizard's screens (0 for the first), and which screen it is
 		public int Screen => this._screen;
 		public WizardScreenId CurrentScreen => this._flow[this._screen];
-		// The screens of the way ticked on the first screen, in order (only the first screen before one is ticked)
+		// The wizard's screens, in order (only the Found screen while the first start's offer is open)
 		public IReadOnlyList<WizardScreenId> Flow => this._flow;
-		public WizardWay Way { get; private set; }
 		public bool IsFinished { get; private set; }
-		// The panel is built with the form; the window wires its events (MainForm.BuildSetupWizard)
-		public CharacterImportPanel ImportPanel { get; private set; }
 
 		internal static bool ConsumeFinished(WizardState state)
 		{
@@ -123,7 +110,6 @@ namespace EveOPreview.View
 			// DialogBase's constructor suspended the layout
 			this._state = state ?? new WizardState();
 			state = this._state;
-			this._standalone = state.BringCharactersInOnly;
 			this.Name = "WizardForm";
 			this.ClientSize = WizardForm.LogicalClientSize;
 			this.Padding = Padding.Empty;
@@ -154,19 +140,9 @@ namespace EveOPreview.View
 			this.BackButton = this.CreateButton("BackButton", DialogResult.None);
 			this.NextButton = this.CreateButton("NextButton", DialogResult.None);
 			this.FinishButton = this.CreateButton("FinishButton", DialogResult.OK);
-			this.BackButton.Click += (sender, e) =>
-			{
-				// The place before the screen shown, whether or not the screen shown is still in the steps
-				this.RefreshFlow();
-				this.ShowScreen(this._screen - 1);
-			};
+			this.BackButton.Click += (sender, e) => this.ShowScreen(this._screen - 1);
 			this.NextButton.Click += (sender, e) => this.GoNext();
-			this.FinishButton.Click += (sender, e) =>
-			{
-				// On the standalone screen's by hand screen, Finish is what adds the names (nothing was added before)
-				this.FlushStagedNames();
-				this.MarkFinished();
-			};
+			this.FinishButton.Click += (sender, e) => this.MarkFinished();
 
 			FlowLayoutPanel buttons = new FlowLayoutPanel
 			{
@@ -206,21 +182,14 @@ namespace EveOPreview.View
 
 			this.BuildFoundScreen(state);
 			this.BuildStartScreen(state);
-			this.BuildBringInScreen();
-			this.BuildSetupByHandScreen();
-			this.BuildCharactersScreen(state);
 			this.BuildLoginScreen(state);
 			this.BuildCycleGroupsScreen();
 			this.BuildSwitchingScreen(state);
 			this.BuildPreviewsScreen(state);
 			this.BuildDoneScreen(state);
-			if (this._standalone)
+			if (!string.IsNullOrEmpty(state.FoundPath))
 			{
-				this.ConfigureStandalone();
-			}
-			else if (!string.IsNullOrEmpty(state.FoundPath))
-			{
-				// A config of 9.x.x.x or newer was found at the first start: its offer comes before the ways
+				// A config of 9.x.x.x or newer was found at the first start: its offer comes before the first page
 				this._flow = new[] { WizardScreenId.Found };
 			}
 
@@ -240,8 +209,8 @@ namespace EveOPreview.View
 
 		// A disabled check box or radio button paints its text in the palette's disabled colour, as the settings window's do (the system's
 		// own is near-black on the dark window, and the Login screens' second box is disabled while the first is off). The light theme is
-		// not touched: DisabledBoxText paints only on the dark palette. Reaches the boxes inside a screen's own panels too (the Characters
-		// screen's lookup box)
+		// not touched: DisabledBoxText paints only on the dark palette. Reaches the boxes inside a screen's own panels too (the Login screens
+		// screen's Dotlan section)
 		private static void AttachDisabledText(Control parent)
 		{
 			foreach (Control child in parent.Controls)
@@ -269,14 +238,14 @@ namespace EveOPreview.View
 			};
 		}
 
-		// Shows one screen of the way (the index is clamped to the way's screens) with the buttons that belong to it
+		// Shows one screen (the index is clamped to the wizard's screens) with the buttons that belong to it
 		public void ShowScreen(int index)
 		{
 			// Read before the screens change: the Done screen was already the one shown
 			bool wasOnDone = this._screens[(int)WizardScreenId.Done].Visible;
 			this._screen = Math.Min(Math.Max(index, 0), this._flow.Count - 1);
 			WizardScreenId id = this.CurrentScreen;
-			if (id != WizardScreenId.CycleGroups)
+			if (id != WizardScreenId.CharactersPage)
 			{
 				// The Characters page goes back to the settings window as soon as its screen is left (WizardForm.CycleGroups.cs)
 				this.ReturnGroupsPage();
@@ -291,17 +260,12 @@ namespace EveOPreview.View
 			this.BackButton.Visible = this._screen > 0;
 			// The found config screen has its own two buttons; Skip setup leaves
 			this.NextButton.Visible = !done && (id != WizardScreenId.Found);
-			this.NextButton.Enabled = (id != WizardScreenId.Start) || (this.Way != WizardWay.None);
 			this.SkipButton.Visible = !done;
 			this.FinishButton.Visible = done;
 			// Enter is Next (Finish on the last screen); on Found screen, Enter does not advance
 			this.AcceptButton = (id == WizardScreenId.Found) ? null : (done ? this.FinishButton : this.NextButton);
 			// Esc leaves: it skips the setup, or finishes it on the last screen (confirmation past first screen intercepted in ProcessCmdKey)
 			this.CancelButton = done ? (IButtonControl)this.FinishButton : this.SkipButton;
-			if (this._standalone)
-			{
-				this.ApplyStandaloneButtons();
-			}
 
 			if (done)
 			{
@@ -320,28 +284,12 @@ namespace EveOPreview.View
 				this.PrimePreviewSize();
 			}
 
-			if (id == WizardScreenId.CycleGroups)
+			if (id == WizardScreenId.CharactersPage)
 			{
 				this.PrimeCycleGroups();
 			}
 
-			if (id == WizardScreenId.BringIn)
-			{
-				this.FillBringInList();
-			}
-
-			if (id == WizardScreenId.SetupByHand)
-			{
-				this.PrimeSetupByHand();
-			}
-
-			if (id == WizardScreenId.Characters)
-			{
-				// the wizard's panel lists the characters the first time the screen is shown (the standalone screen's waits for its button)
-				this.ImportPanel.ListOnShow();
-			}
-
-			this.ImportedLabel.Visible = (id == WizardScreenId.Characters) && (this._importedCounted > 0);
+			this.ImportedLabel.Visible = (id == WizardScreenId.CharactersPage) && (this._importedCounted > 0);
 			this.RefreshScreenTexts();
 			this.ApplyWidths();
 			// The constructor shows the first screen before there is a handle, where there is no focus to settle
@@ -355,12 +303,9 @@ namespace EveOPreview.View
 		// Space on it closes the wizard without the question Esc asks. So when the focus is nowhere or on a footer button, it goes to the
 		// button that moves on (Next, or Finish on the last screen), never into the new screen: Enter there would press that screen's first
 		// button instead of moving on. The Found screen has no such button, so the focus goes to its first choice. A name box or any other
-		// control of the screen that holds the focus is left alone. The Start screen with no way ticked (as after a choice on the Found
-		// screen) has Next disabled, so no button moves on either: the focus goes to its first control, the language box, where Enter or Space does
-		// nothing harmful, unlike on Skip setup. The standalone screen hides the language box with the rest of the top (ConfigureStandalone), and
-		// focus on a hidden control falls through to Cancel, so there the screen itself takes it. A way's radio button would be wrong: focus
-		// ticks it and so picks a way for the player. On other screens the screen's own button would be wrong: Enter would press it instead of
-		// moving on
+		// control of the screen that holds the focus is left alone. The Start screen has nothing to choose before Next by design, so Next
+		// takes the focus there too (after a choice on the Found screen as well). On other screens the screen's own button would be wrong:
+		// Enter would press it instead of moving on
 		internal void SettleFocus(bool wasOnDone = false)
 		{
 			Control active = this.ActiveControl;
@@ -383,10 +328,6 @@ namespace EveOPreview.View
 			{
 				target = accept;
 			}
-			else if (this.CurrentScreen == WizardScreenId.Start)
-			{
-				target = this._standalone ? this.ScreenAt(WizardScreenId.Start) : this.LanguageCombo;
-			}
 
 			if (target != null)
 			{
@@ -394,34 +335,22 @@ namespace EveOPreview.View
 			}
 		}
 
-		// Next: the first screen on the by-hand way asks first (No stays there), and so does the first screen on the character import's way
-		// while the game log features are refused (No stays there), the Characters screen brings in the ticked characters, the Login screens
-		// screen hands over what it shows (it starts ticked, so Next accepts that), the Cycle groups screen says it was answered (a group the
-		// wizard made that still has no key gets the default pair), and the Previews screen of a fresh profile writes the size it showed
+		// Next: the Login screens screen hands over what it shows (it starts ticked, so Next accepts that), the Characters page says it was
+		// answered (a group the wizard made that still has no key gets the default pair), and the Previews screen of a fresh profile writes
+		// the size it showed. The first page asks nothing by design: an import that needs a refused game log feature asks at its own button
+		// on the Characters page (MainFormPresenter.ConfirmGameLogFeaturesBack)
 		private void GoNext()
 		{
 			this.CommitActiveNumericUpDown();
 			WizardScreenId leaving = this.CurrentScreen;
-			if ((leaving == WizardScreenId.Start) && (!this.ConfirmSetupLater() || !this.ConfirmGameLogImport()))
-			{
-				return;
-			}
-
 			if (leaving == WizardScreenId.LoginScreens)
 			{
 				this.ReportLogin();
 			}
 
-			if (leaving == WizardScreenId.CycleGroups)
+			if (leaving == WizardScreenId.CharactersPage)
 			{
 				this.GroupsNext?.Invoke();
-			}
-
-			// Next does what the panel's Continue does: the ticked rows with a name come in, the ticked ones without are left out (the
-			// standalone screen has its own Finish and no second way out)
-			if ((leaving == WizardScreenId.Characters) && !this._standalone)
-			{
-				this.ImportPanel.ContinueRequested?.Invoke();
 			}
 
 			if (leaving == WizardScreenId.Previews)
@@ -429,66 +358,7 @@ namespace EveOPreview.View
 				this.PreviewSizeNext();
 			}
 
-			bool stays = this.RefreshFlow();
-			this.ShowScreen(stays ? this._screen + 1 : this._screen);
-		}
-
-		// Whether a character was brought in, typed or is open
-		private bool CharactersExist()
-		{
-			return (this._importTitles.Count > 0) || ((this.CharactersRequested?.Invoke()?.Count ?? 0) > 0);
-		}
-
-		// Whether the Cycle groups screen has anything to show: a character brought in, typed or open, or (the Decision 15) a cycle group of
-		// the profile brought in on the Bring in settings screen, whose members the screen lists
-		private bool GroupsScreenHasContent()
-		{
-			return this.CharactersExist() || ((this._importedProfile != null) && ((this.GroupCountRequested?.Invoke() ?? 0) > 0));
-		}
-
-		// The screens of the way as they are now: the Cycle groups screen comes and goes with what it has to show. The screen shown stays
-		// the one shown (its place in the steps changes). false: it is not in the steps any more (the characters went while it was shown),
-		// and the place now holds the screen that followed it
-		private bool RefreshFlow()
-		{
-			if (this._standalone || (this.Way == WizardWay.None))
-			{
-				return true;
-			}
-
-			IReadOnlyList<WizardScreenId> flow = WizardFlow.Screens(this.Way, this.GroupsScreenHasContent());
-			if (flow.SequenceEqual(this._flow))
-			{
-				return true;
-			}
-
-			WizardScreenId current = this.CurrentScreen;
-			this._flow = flow;
-			int at = flow.ToList().IndexOf(current);
-			if (at < 0)
-			{
-				this._screen = Math.Min(this._screen, flow.Count - 1);
-				return false;
-			}
-
-			this._screen = at;
-			return true;
-		}
-
-		// A way ticked on the first screen: the screens after it are the way's
-		private void SelectWay(WizardWay way)
-		{
-			if (this._suppress || (way == this.Way))
-			{
-				return;
-			}
-
-			this.Way = way;
-			// Another way ticked: the by-hand way's question is asked again on its next Next
-			this._setupLaterConfirmed = false;
-			this._flow = this._standalone ? WizardFlow.CharactersOnly(way) : WizardFlow.Screens(way, this.GroupsScreenHasContent());
-			this.ShowScreen(0);
-			this.WayChosen?.Invoke(way);
+			this.ShowScreen(this._screen + 1);
 		}
 
 		private bool IsPastFirstScreen()

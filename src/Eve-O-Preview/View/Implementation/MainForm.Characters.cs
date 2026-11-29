@@ -270,7 +270,7 @@ namespace EveOPreview.View
 			this._cycleGroupNames = cycleGroupNames ?? Array.Empty<string>();
 			this.ShowRowsInCharacterOther();
 			this._charactersDirty = true;
-			// The wizard's Cycle groups screen shows the page: its ticks follow the groups
+			// The wizard's Characters page screen shows the page: its ticks follow the groups
 			if (this._charactersLentTo != null)
 			{
 				this._charactersLentTo.ShowFoundGroups();

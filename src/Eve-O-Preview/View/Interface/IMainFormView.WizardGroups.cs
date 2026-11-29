@@ -55,13 +55,8 @@ namespace EveOPreview.View
 		Action LaunchGroupsAddRequested { get; set; }
 		// The window with a tick box for each group: the groups ticked on OK, null on Cancel
 		IReadOnlyList<LaunchGroupOffer> PromptLaunchGroups(IReadOnlyList<LaunchGroupOffer> offers);
-	}
-
-	public partial interface IMainFormView
-	{
-		// The titles of the characters brought in, typed or open now (the Cycle groups screen is in the wizard's steps only while there is one)
-		Func<IReadOnlyList<string>> WizardCharactersRequested { get; set; }
-		// How many cycle groups the profile has (after a profile was brought in, the Cycle groups screen is in the steps while it has one)
-		Func<int> WizardGroupCountRequested { get; set; }
+		// the launcher's logs are among the game log features the wizard's first page refuses, so while they are refused the Characters
+		// page's Import launch groups asks firstwith its own name in them: true to go on
+		bool PromptLaunchGroupsGameLogFeaturesBack();
 	}
 }

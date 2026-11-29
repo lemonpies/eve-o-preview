@@ -11,12 +11,14 @@ using EveOPreview.View;
 namespace EveOPreview.Presenters
 {
 	// The setup wizard (settings GUI plan 3.10, step 13b; the ways: wizard redesign step 2). It writes no way of its own: every screen
-	// writes through what the pages write through (the Setup page's controls and SaveApplicationSettings, the app settings, the cycle
-	// group methods of the Hotkeys page with their key checks, the import's own presenter methods). It opens on the first run only,
-	// from OnViewShown, and on the Setup page's "Setup wizard..." button (OpenSetupWizard), and sets the app-wide SetupWizardShown
-	// flag when it closes, any way (Finish, Skip, the close box). The import panel of the Characters screen is the one of step 12c.
-	// The ways' screens are the form's (WizardFlow); the Login screens, Previews and Done screens' writes are in
-	// MainFormPresenter.Wizard.Ways.cs. A config of 9.x.x.x or newer found at the first start is offered on the wizard's first screen
+	// writes through what the pages write through (the Setup page's controls and SaveApplicationSettings, the app settings, the cycle group
+	// methods of the Hotkeys page with their key checks, the import's own presenter methods). It opens on the first run only, from
+	// OnViewShown, and on the Setup page's "Setup wizard..." button (OpenSetupWizard), and sets the app-wide SetupWizardShown flag when it
+	// closes, any way (Finish, Skip, the close box). Its screen after the first page is the settings window's Characters page, whose
+	// buttons import through their own presenter methods; what comes in while the wizard is open is noted for its footer and Done screen
+	// (WizardImported, WizardAddManualCharacter). The screens are the form's (WizardFlow); the Login screens, Previews and Done screens'
+	// writes are in MainFormPresenter.Wizard.Ways.cs. A config of 9.x.x.x or newer found at the first start is offered on the wizard's
+	// first screen
 	public partial class MainFormPresenter
 	{
 		private bool _wizardOpen;
@@ -54,7 +56,6 @@ namespace EveOPreview.Presenters
 		private void InitWizard()
 		{
 			this.View.SetupWizardRequested = this.UserEdit(this.OpenSetupWizard);
-			this.View.BringCharactersInRequested = this.UserEdit(this.OpenBringCharactersIn);
 			this.View.WizardBringInRequested = this.UserEdit<string>(this.WizardBringIn);
 			this.View.WizardBringInFolderRequested = this.UserEdit(this.WizardBringInFolder);
 			this.View.WizardImportFilesRequested = this.WizardImportFiles;
@@ -89,8 +90,6 @@ namespace EveOPreview.Presenters
 			this.View.WizardOpenPageRequested = this.UserEdit<string>(page => this._wizardNextPage = page);
 			this.View.WizardRecommendedPageRequested = this.WizardRecommendedPage;
 			this.View.WizardSummaryRequested = this.WizardSummary;
-			this.View.WizardManualCharacterAdded = this.UserEdit<string>(this.WizardAddManualCharacter);
-			this.View.WizardClientWindowsRequested = this.WizardGetOpenEveClients;
 		}
 
 		// The first run only: the storage created the active profile from the defaults (an upgrade has profiles, and the
@@ -135,8 +134,7 @@ namespace EveOPreview.Presenters
 			this.ShowWizardSession(state, this.OnSetupWizardClosed);
 		}
 
-		// What a wizard form (the wizard, or the standalone "Bring characters in" screen) starts from: it is open, and nothing is chosen or
-		// brought in yet
+		// What the wizard starts from: it is open, and nothing is chosen or brought in yet
 		private void BeginWizardSession(FoundConfig found)
 		{
 			this._wizardOpen = true;
@@ -245,7 +243,6 @@ namespace EveOPreview.Presenters
 			{
 				Language = !string.IsNullOrEmpty(this._configuration.Language) ? this._configuration.Language : "en-US",
 				Theme = app.Theme,
-				Import = this.CharacterImportStateOf(),
 				PreviewsOnTop = this._configuration.ShowThumbnailsAlwaysOnTop,
 				HideActiveClientPreview = this._configuration.HideActiveClientThumbnail,
 				HighlightActiveClient = this._configuration.EnableActiveClientHighlight,
@@ -435,8 +432,9 @@ namespace EveOPreview.Presenters
 			this.SaveApplicationSettings();
 		}
 
-		// The import panel's Bring in or Continue, while the wizard is open (FinishCharacterImport): the wizard learns which
-		// characters came in, and the main window is left where it is (the import dialog's page change would be behind the wizard)
+		// The import dialog's Bring in or Continue, while the wizard is open (FinishCharacterImport: opened by the Characters page's Import
+		// characters in the wizard): the wizard learns which characters came in, and the main window is left where it is (the import
+		// dialog's page change would be behind the wizard)
 		private void WizardImported(List<string> titles)
 		{
 			foreach (string title in titles ?? new List<string>())
@@ -445,8 +443,6 @@ namespace EveOPreview.Presenters
 			}
 
 			this.View.SetWizardImported(this._wizardBroughtIn);
-			// The standalone screen has nothing after the import's Bring in
-			this.CompleteBringCharactersIn(titles);
 		}
 
 		private bool WizardNoteBroughtIn(string title)
@@ -563,6 +559,8 @@ namespace EveOPreview.Presenters
 			return this.OpenClientTitles();
 		}
 
+		// A character added by name while the wizard is open (the Characters page's Add character…, AddCharacterByName): the page's
+		// row, as in the settings window, and the wizard counts it as brought in
 		private void WizardAddManualCharacter(string name)
 		{
 			if (string.IsNullOrWhiteSpace(name))
@@ -573,7 +571,6 @@ namespace EveOPreview.Presenters
 			string trimmed = name.Trim();
 			this.AddCharacterRow(trimmed);
 			string title = KnownCharacters.TitleOfName(trimmed);
-			this.NoteBringCharactersInAdded(title);
 			if (this.WizardNoteBroughtIn(title))
 			{
 				this.View.SetWizardImported(this._wizardBroughtIn);

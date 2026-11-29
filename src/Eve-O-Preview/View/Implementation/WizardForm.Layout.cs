@@ -132,13 +132,13 @@ namespace EveOPreview.View
 			}
 		}
 
-		// the Cycle groups screen holds the settings window's Characters page, whose three columns need more than the 720 logical pixels in a
-		// language with longer words (the middle card's title was cut short in the pseudo-locale). The window grows wider by what the page
+		// the Characters page screen holds the settings window's Characters page, whose three columns need more than the 720 logical pixels in
+		// a language with longer words (the middle card's title was cut short in the pseudo-locale). The window grows wider by what the page
 		// lacks, measured after the window's own layout placed the host; once it is shown only, never past the work area, and it keeps the
 		// width on the screens after. true: it grew
 		private bool GrowToGroupsPage()
 		{
-			if (!this.IsHandleCreated || !this._groupsPageLent || (this.CurrentScreen != WizardScreenId.CycleGroups))
+			if (!this.IsHandleCreated || !this._groupsPageLent || (this.CurrentScreen != WizardScreenId.CharactersPage))
 			{
 				return false;
 			}

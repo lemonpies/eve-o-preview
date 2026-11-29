@@ -10,7 +10,7 @@ using EveOPreview.View;
 
 namespace EveOPreview.Presenters
 {
-	// the EVE launcher's launch groups offered as cycle groups, on the setup wizard's Cycle groups screen and behind the Cycle groups window's "Add from launcher…" and the Characters page's Import
+	// the EVE launcher's launch groups offered as cycle groups, on the setup wizard's Characters page screen and behind the Cycle groups window's "Add from launcher…" and the Characters page's Import
 	// launch groups. The groups come from the launcher's log files, read only, through the reader the identity route uses (LauncherLogReader.ReadAll), and of each "Queued client" block only its group
 	// and characterId (LaunchGroups). A character's name is what EVE-O knows already (the identity store, with the names of the opt-in ESI lookup); one without a name shows as its id and is not added.
 	// A group a cycle group already has the name of is not offered. A ticked group becomes a cycle group with its characters in the launcher's order, and its keys by the existing rule: a wizard group
@@ -130,9 +130,10 @@ namespace EveOPreview.Presenters
 			this._wizardImportedGroups.AddRange(this.CycleGroups);
 		}
 
-		// What the wizard's Cycle groups screen offers, asked whenever it lists them: the groups of the profile brought in, ticked while each
-		// is a cycle group of the profile, then the launch groups, ticked while the group a tick made is one, the others as LaunchGroupOffers
-		// leaves them
+		// What the wizard's Characters page screen offers, asked whenever it lists them: the groups of the profile brought in, ticked while
+		// each is a cycle group of the profile, then the launch groups, ticked while the group a tick made is one, the others as
+		// LaunchGroupOffers leaves them. the screen is always in the steps, so while the game log features are refused the launcher's logs
+		// are not read for this list at all (the page's Import launch groups asks first, AddLaunchGroupsAsking)
 		private IReadOnlyList<LaunchGroupOffer> WizardFoundGroupOffers()
 		{
 			this._wizardGroupsScreenShown = true;
@@ -148,6 +149,23 @@ namespace EveOPreview.Presenters
 				return offers;
 			}
 
+			if (!this._configurationStorage.AppSettings.DisableGameLogFeatures)
+			{
+				this.AddWizardLaunchGroupOffers(offers, groups);
+			}
+
+			LaunchGroupOffer first = this.WizardFirstGroupOffer(groups);
+			if (first != null)
+			{
+				offers.Add(first);
+			}
+
+			return offers;
+		}
+
+		// The launch groups of the launcher's logs, read once in a wizard run, after the offers there are
+		private void AddWizardLaunchGroupOffers(List<LaunchGroupOffer> offers, List<CycleGroupConfiguration> groups)
+		{
 			if (this._wizardLaunchGroups == null)
 			{
 				this._wizardLaunchGroups = this.ReadLaunchGroups();
@@ -171,14 +189,6 @@ namespace EveOPreview.Presenters
 					offers.AddRange(this.LaunchGroupOffers(new[] { launch }));
 				}
 			}
-
-			LaunchGroupOffer first = this.WizardFirstGroupOffer(groups);
-			if (first != null)
-			{
-				offers.Add(first);
-			}
-
-			return offers;
 		}
 
 		// The first group the wizard offers (the brief's "the first group it offers to make"): the characters brought in, typed or open, as
@@ -328,9 +338,15 @@ namespace EveOPreview.Presenters
 
 		// The Cycle groups window's "Add from launcher…" and the Characters page's Import launch groups (one path): the groups to offer, the
 		// player's ticks, then each ticked one a cycle group with its characters and the lowest free pair of F13 to F24 (the player is told
-		// which)
+		// which). the launcher's logs are among the game log features the wizard's first page refuses, so while they are refused it asks first
+		// (naming the button); yes lifts the refusal and reads them, no reads nothing
 		private async void AddLaunchGroupsAsking()
 		{
+			if (!this.ConfirmGameLogFeaturesBack(() => this._launchGroupsView?.PromptLaunchGroupsGameLogFeaturesBack() ?? false))
+			{
+				return;
+			}
+
 			List<LaunchGroupOffer> offers = this.LaunchGroupOffers(this.ReadLaunchGroups());
 			if (offers.Count == 0)
 			{

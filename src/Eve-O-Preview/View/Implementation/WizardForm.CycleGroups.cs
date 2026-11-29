@@ -1,18 +1,21 @@
 using System;
-using System.Collections.Generic;
 using System.Windows.Forms;
 
 namespace EveOPreview.View
 {
-	// The Cycle groups screen, after the character screen of each way and shown only while a character was brought in, typed or is open, or
-	// the profile brought in has a cycle group. the screen is the settings window's own Characters page, its three columns (the groups with
+	// The Characters page screen (groups screen). the screen is the settings window's own Characters page, its three columns (the groups with
 	// New group, the tabs and the grid, the settings of the group or character picked) lent to the screen while it is shown and given back
 	// when it is left or the wizard closes (MainForm.CharactersLend.cs), so what a player does here is what the page does in the settings
-	// window, by the same code. The wizard keeps its intro line and, above the page, the tickable list of the groups found in the launcher's
-	// logs or in the profile brought in (WizardForm.LaunchGroups.cs). No group is made for the player: a tick or New group makes one
+	// window, by the same code. (the GUI walk, item 6): it is the screen after the first page, always: the page's top row brings characters
+	// and settings in (Import configuration…, which only the wizard's page shows, Import characters, Import cycle groups, Import launch
+	// groups, Add character…). The wizard keeps its intro line, the line that says what the last configuration import did, and above the page
+	// the tickable list of the groups found in the launcher's logs or in the profile brought in (WizardForm.LaunchGroups.cs). No group is
+	// made for the player: a tick or New group makes one
 	public sealed partial class WizardForm
 	{
 		private Label _groupsIntroLabel;
+		// the line above the intro that points at the page's top row
+		private Label _charactersImportsLabel;
 		// Whether the page is in the host now (GroupsPageShown answered with one)
 		private bool _groupsPageLent;
 
@@ -26,18 +29,17 @@ namespace EveOPreview.View
 		// What the lent page lacks in width in the host as it is laid out now, in its language (0: nothing); the window widens by it
 		// (WizardForm.Layout.cs)
 		public Func<int> GroupsPageMissingWidthRequested { get; set; }
-		// The characters brought in, typed or open now: the screen is in the steps while there is one
-		public Func<IReadOnlyList<string>> CharactersRequested { get; set; }
-		// How many cycle groups the profile has: after a profile was brought in, the screen is in the steps while it has one
-		public Func<int> GroupCountRequested { get; set; }
 
 		private void BuildCycleGroupsScreen()
 		{
-			TableLayoutPanel screen = this.NewScreen(WizardScreenId.CycleGroups, "CycleGroupsScreen");
+			TableLayoutPanel screen = this.NewScreen(WizardScreenId.CharactersPage, "CharactersPageScreen");
+			this._charactersImportsLabel = this.NewWrappingLabel("CharactersImportsLabel");
 			this._groupsIntroLabel = this.NewWrappingLabel("GroupsIntroLabel");
 			this.GroupsPageHost = new Panel { Name = "GroupsPageHost", Dock = DockStyle.Fill, Margin = new Padding(0) };
 
+			WizardForm.AddRow(screen, this._charactersImportsLabel);
 			WizardForm.AddRow(screen, this._groupsIntroLabel);
+			WizardForm.AddRow(screen, this.NewBringInStatusLabel());
 			this.BuildFoundGroupsSection(screen);
 			WizardForm.AddRow(screen, this.GroupsPageHost, true);
 		}
@@ -66,6 +68,8 @@ namespace EveOPreview.View
 
 		private void RefreshCycleGroupsTexts()
 		{
+			this._charactersImportsLabel.Text = WizardForm.WizardText("CharactersPageImports",
+				"Bring your characters in with the buttons at the top: import a configuration, characters, cycle groups or launch groups, or add a character by name.");
 			this._groupsIntroLabel.Text = WizardForm.WizardText("GroupsPageIntro",
 				"Each cycle group has its own keys, which take you through its characters in order. Press New group and drag characters onto it from Available characters; a group's keys are in its settings on the right. This is the Characters page of the settings window, where you find it again later.");
 			this.RefreshFoundGroupsTexts();
