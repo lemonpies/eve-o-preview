@@ -389,7 +389,15 @@ namespace EveOPreview.View
 		{
 			if (control != null)
 			{
-				this._overlayToolTip.SetToolTip(control, MainForm.GameLogText(key, english));
+				string tip = MainForm.GameLogText(key, english);
+				if (control is FontButton font)
+				{
+					this._fontTipBase[font] = tip;
+					this.ShowFontNameInTip(font);
+					return;
+				}
+
+				this._overlayToolTip.SetToolTip(control, tip);
 			}
 		}
 
@@ -451,6 +459,9 @@ namespace EveOPreview.View
 				"The folder that holds Gamelogs and Chatlogs, for EVE under Wine or Proton in another prefix than EVE-O's. Default: none");
 
 			this.InitClientLabelToolTips();
+			// That tip is set apart from SetOverlayTip: the full font name goes in front of it as it does for the other font buttons
+			this._fontTipBase[this.ClientLabelFontButton] = this._overlayToolTip.GetToolTip(this.ClientLabelFontButton);
+			this.ShowFontNameInTip(this.ClientLabelFontButton);
 		}
 
 		private bool _updatingOverlayLayout;
@@ -489,21 +500,12 @@ namespace EveOPreview.View
 					this.OverlayComponentsTable.PerformLayout();
 				}
 
-				this.FitHighlightHeadings(overlayPanel.ClientSize.Width);
 				this.FitPickerLabels(overlayPanel.ClientSize.Width);
 				this.OverlayIntroLabel.MaximumSize = new Size(Math.Max(1, overlayPanel.ClientSize.Width - this.LogicalToDeviceUnits(12)), 0);
-				overlayPanel.PerformLayout();
+				// The table's fit last: it weighs the height its wraps cost against the host's, with the other rows laid out
+				this.FitComponentsTable(overlayPanel.ClientSize.Width, () => this.OverlayPageAsk(overlayPanel));
 
-				int maxBottom = 0;
-				foreach (Control row in overlayPanel.Controls)
-				{
-					maxBottom = Math.Max(maxBottom, row.Bottom);
-				}
-
-				int borderHeight = Math.Max(2, overlayPanel.Height - overlayPanel.ClientSize.Height);
-				int frameAndPaddingH = this.OverlayTabPage.Padding.Vertical + borderHeight;
-				int innerPad = this.LogicalToDeviceUnits(Ui.PagePadding);
-				Size newMinSize = new Size(this.LogicalToDeviceUnits(495), Math.Max(this.LogicalToDeviceUnits(345), maxBottom + innerPad + frameAndPaddingH));
+				Size newMinSize = new Size(this.LogicalToDeviceUnits(495), Math.Max(this.LogicalToDeviceUnits(345), this.OverlayPageAsk(overlayPanel)));
 				if (this.OverlayTabPage.MinimumSize != newMinSize)
 				{
 					this.OverlayTabPage.MinimumSize = newMinSize;
@@ -513,6 +515,22 @@ namespace EveOPreview.View
 			{
 				this._updatingOverlayLayout = false;
 			}
+		}
+
+		// The height the page's rows need, laid out as they stand: the lowest row's bottom, the page's padding and the panel's frame
+		private int OverlayPageAsk(Panel overlayPanel)
+		{
+			overlayPanel.PerformLayout();
+			int maxBottom = 0;
+			foreach (Control row in overlayPanel.Controls)
+			{
+				maxBottom = Math.Max(maxBottom, row.Bottom);
+			}
+
+			int borderHeight = Math.Max(2, overlayPanel.Height - overlayPanel.ClientSize.Height);
+			int frameAndPaddingH = this.OverlayTabPage.Padding.Vertical + borderHeight;
+			int innerPad = this.LogicalToDeviceUnits(Ui.PagePadding);
+			return maxBottom + innerPad + frameAndPaddingH;
 		}
 	}
 }

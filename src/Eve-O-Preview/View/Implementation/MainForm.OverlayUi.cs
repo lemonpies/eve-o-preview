@@ -299,7 +299,8 @@ namespace EveOPreview.View
 				this.StyleHeader(this.HighlightThicknessLabel, true));
 			this.EnableActiveClientHighlightCheckBox.AutoSize = true;
 			this.EnableActiveClientHighlightCheckBox.Margin = new Padding(2, 2, 2, 1);
-			this.ActiveClientOutlineStyleCombo.Width = this.LogicalToDeviceUnits(110);
+			// As wide as the font buttons above it, which the Dummy preview's column needs the room of
+			this.ActiveClientOutlineStyleCombo.Width = this.LogicalToDeviceUnits(MainForm.FontButtonMaximumWidth);
 			this.ActiveClientOutlineStyleCombo.Margin = new Padding(2, 1, 2, 1);
 			this.ActiveClientHighlightThicknessNumericEdit = new NumericUpDown
 			{
@@ -329,6 +330,9 @@ namespace EveOPreview.View
 			MainForm.AddGridRow(table, this.EnableActiveClientHighlightCheckBox, null, null, this.ActiveClientOutlineStyleCombo, null,
 				this.StyleSwatch(this.ActiveClientHighlightColorButton, "MainForm.Accessible.HighlightColor", "Highlight color"), this.HighlightThicknessRow);
 			table.SetColumnSpan(this.EnableActiveClientHighlightCheckBox, 3);
+			// The Dummy preview's heading and button move to the Status events block when the page is too narrow for the eight columns
+			// (MainForm.OverlayHeadings.cs)
+			this._dummyPreviewHeader = dummyHeader;
 			MainForm.TabByCells(table);
 			return table;
 		}
@@ -472,9 +476,45 @@ namespace EveOPreview.View
 		{
 			font.Height = this.LogicalToDeviceUnits(26);
 			font.Margin = new Padding(2, 0, 2, 0);
-			// The font's name and size are its text: as wide as they need
-			this.KeepButtonWide(font, this.LogicalToDeviceUnits(120));
+			// The font's name and size are its text: as wide as they need, up to a width a long name is cut at with an ellipsis, its full
+			// text in the tooltip (the widest column of the components table, it kept the Dummy preview off the page)
+			int minimum = this.LogicalToDeviceUnits(88);
+			int maximum = this.LogicalToDeviceUnits(MainForm.FontButtonMaximumWidth);
+			font.MinimumSize = new Size(minimum, 0);			font.AutoEllipsis = true;
+			void Fit()
+			{
+				int needed = TextRenderer.MeasureText(font.Text, font.Font, new Size(int.MaxValue, int.MaxValue), TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine).Width
+					+ this.LogicalToDeviceUnits(16);
+				int width = Math.Min(maximum, Math.Max(minimum, needed));
+				if (font.Width != width)
+				{
+					font.Width = width;
+				}
+
+				this.ShowFontNameInTip(font);
+			}
+
+			font.TextChanged += (sender, e) => Fit();
+			font.FontChanged += (sender, e) => Fit();
+			Fit();
 			return font;
+		}
+
+		// The widest a font button is, in logical pixels
+		private const int FontButtonMaximumWidth = 96;
+
+		// The tips the font buttons were given, before their font's full name was added
+		private readonly System.Collections.Generic.Dictionary<FontButton, string> _fontTipBase = new System.Collections.Generic.Dictionary<FontButton, string>();
+
+		// The font's full name and size on a line of its own (the text the button cuts), then the font button's tip, which ends with its default
+		private void ShowFontNameInTip(FontButton font)
+		{
+			if ((this._overlayToolTip == null) || !this._fontTipBase.TryGetValue(font, out string tip))
+			{
+				return;
+			}
+
+			this._overlayToolTip.SetToolTip(font, string.IsNullOrEmpty(tip) ? font.Text : (font.Text + Environment.NewLine + tip));
 		}
 
 		private ColorSwatch StyleSwatch(ColorSwatch swatch, string accessibleKey, string accessibleEnglish)
