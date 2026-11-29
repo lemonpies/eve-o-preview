@@ -163,6 +163,8 @@ namespace EveOPreview.Configuration.Import
 				{ "GameLogDecloakEffectBleedReach", ProfileImportSection.ColorsAndOverlay },
 				{ "GameLogDecloakEffectBleedStrength", ProfileImportSection.ColorsAndOverlay },
 				{ "GameLogDecloakEffectBleedColor", ProfileImportSection.ColorsAndOverlay },
+				// The order of the status effects' bleeds, the list those rows stand in
+				{ "GameLogStatusEffectOrder", ProfileImportSection.ColorsAndOverlay },
 				// The Intel page's intel button: the import has no section of that page's own, so it comes with this one
 				{ "IntelButtonEnabled", ProfileImportSection.ColorsAndOverlay },
 				{ "IntelButtonLocation", ProfileImportSection.ColorsAndOverlay },

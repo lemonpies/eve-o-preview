@@ -414,7 +414,7 @@ namespace EveOPreview.View
 		{
 			Color decloak = MarkerIcon.BorderColour(GameLogMarkerKind.Decloak).Value;
 			return new MarkerStyle(this._config.GameLogIconAnchor, this._config.GameLogIconSizePercent, decloak, decloak, MarkerIcon.BorderWidth, this._config.GameLogStatusBleed,
-				ThumbnailView.BleedLooksOf(this._config));
+				ThumbnailView.BleedLooksOf(this._config), BleedOrder.KindsOf(this._config.GameLogStatusEffectOrder));
 		}
 
 		// Each status effect's bleed as the profile sets it: what it leaves unset is the default look

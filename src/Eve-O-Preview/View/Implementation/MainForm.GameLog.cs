@@ -74,22 +74,22 @@ namespace EveOPreview.View
 			"A status event, an hourglass, when a client that was getting bounty payout lines has had none for 3 minutes; the next one ends it. Default: Off",
 			c => c.RattingIdle, (c, on) => c.RattingIdle = on);
 
-		// The list "Status effects (bleed effects)", in the mock-up's order: the four that last while they act, a gap, then the three that
-		// end by themselves
+		// The status effects of the list "Status effects (bleed effects)", in the default order of their bleeds (BleedOrder.DefaultNames). The
+		// page shows their rows in the player's order (MainForm.OverlayBleedOrder.cs)
 		internal static readonly IReadOnlyList<StatusEffectRow> StatusEffectRows = new[]
 		{
 			new StatusEffectRow(GameLogMarkerKind.WarpScramble, "GameLogWarpScrambleCheckBox", "Warp scrambled", "A status effect while a ship is warp scrambling the client. Default: On",
 				c => c.WarpScramble, (c, on) => c.WarpScramble = on),
 			new StatusEffectRow(GameLogMarkerKind.WarpDisruption, "GameLogWarpDisruptionCheckBox", "Warp disrupted", "A status effect while a ship is warp disrupting the client. Default: On",
 				c => c.WarpDisruption, (c, on) => c.WarpDisruption = on),
+			new StatusEffectRow(GameLogMarkerKind.DidntWarp, "GameLogDidntWarpCheckBox", "Failed warp", "A status effect for a few seconds when the client followed a fleet warp but a bubble held it back. Default: On",
+				c => c.DidntWarp, (c, on) => c.DidntWarp = on),
+			new StatusEffectRow(GameLogMarkerKind.UnderFire, "GameLogUnderFireCheckBox", "Under fire", "A red bleed for 10 seconds after another player last hit the client; NPC fire gives none. Default: On",
+				c => c.UnderFire, (c, on) => c.UnderFire = on),
 			new StatusEffectRow(GameLogMarkerKind.NeutralizerOnYou, "GameLogEnergyOnYouCheckBox", "Neuts", "A status effect while an energy neutralizer is draining the client's capacitor. Default: On",
 				c => c.NeutralizerOnYou, (c, on) => c.NeutralizerOnYou = on),
 			new StatusEffectRow(GameLogMarkerKind.NosferatuOnYou, "GameLogNosferatuOnYouCheckBox", "Nosferatu", "A status effect while a nosferatu is draining the client's capacitor. Default: On",
 				c => c.NosferatuOnYou, (c, on) => c.NosferatuOnYou = on),
-			new StatusEffectRow(GameLogMarkerKind.UnderFire, "GameLogUnderFireCheckBox", "Under fire", "A red bleed for 10 seconds after another player last hit the client; NPC fire gives none. Default: On",
-				c => c.UnderFire, (c, on) => c.UnderFire = on),
-			new StatusEffectRow(GameLogMarkerKind.DidntWarp, "GameLogDidntWarpCheckBox", "Failed warp", "A status effect for a few seconds when the client followed a fleet warp but a bubble held it back. Default: On",
-				c => c.DidntWarp, (c, on) => c.DidntWarp = on),
 			new StatusEffectRow(GameLogMarkerKind.DecloakEffect, "GameLogDecloakEffectCheckBox", "Decloak", "A blue bleed when something near the client decloaks it, until the client is brought to the front. Default: Off",
 				c => c.DecloakEffect, (c, on) => c.DecloakEffect = on)
 		};
@@ -206,6 +206,7 @@ namespace EveOPreview.View
 			}
 
 			this.SetEnabled(this.GameLogBox(MainForm.StatusBleedPulseRow.Name), choices.StatusBleed);
+			this.UpdateStatusEffectMoveButtons();
 		}
 
 		private void SetEnabled(Control control, bool enabled)
