@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
-using System.Linq;
 using System.Windows.Forms;
 using EveOPreview.Configuration;
 using EveOPreview.Configuration.Implementation;
@@ -147,17 +146,6 @@ namespace EveOPreview.View
 				Margin = new Padding(0, 0, 0, 6),
 				Padding = new Padding(0)
 			};
-		}
-
-		// The Characters screen: the import panel of step 12c (its ESI box is the panel's own). In the wizard it lists the characters as the
-		// screen is first shown (ShowScreen); the standalone "Bring characters in" screen keeps the panel's Scan button
-		private void BuildCharactersScreen(WizardState state)
-		{
-			TableLayoutPanel screen = this.NewScreen(WizardScreenId.Characters, "CharactersScreen");
-			this.ImportPanel = new CharacterImportPanel { Dock = DockStyle.Fill, Margin = new Padding(0) };
-			this.ImportPanel.Mode = this._standalone ? CharacterImportPanelMode.ScanButton : CharacterImportPanelMode.ScanOnShow;
-			this.ImportPanel.ShowState(state.Import);
-			WizardForm.AddRow(screen, this.ImportPanel, true);
 		}
 
 		// The Switching screen: how inactive clients are handled, and (first on the page) whether the keys stand back while another program is
@@ -484,22 +472,19 @@ namespace EveOPreview.View
 			this.KeysNoticeLabel.Visible = !string.IsNullOrEmpty(notice);
 		}
 
-		// After the import panel's Bring in: the characters that came in, which the Cycle groups screen puts in a group (it joins the steps
-		// of the way from now on)
+		// After the Characters page's Import characters (its Bring in) or Add character…: the characters brought in or typed in this run,
+		// which the footer counts. The first group the found-groups list offers is made of them, so the list is asked for again while the
+		// page is shown (the page's own push of its rows came before the presenter noted them)
 		public void ShowImported(IReadOnlyList<string> titles)
 		{
-			this.ShowImported(titles, (titles != null) ? titles.Count : 0);
-		}
+			this._importedCounted = (titles != null) ? titles.Count : 0;
+			bool onPage = this.CurrentScreen == WizardScreenId.CharactersPage;
+			this.ImportedLabel.Visible = onPage && (this._importedCounted > 0);
+			if (onPage)
+			{
+				this.ShowFoundGroups();
+			}
 
-		// counted: how many of the titles the footer says were brought in or typed. On the by-hand screen the titles also hold the clients
-		// open, which the footer does not count (the Cycle groups screen does take them)
-		private void ShowImported(IReadOnlyList<string> titles, int counted)
-		{
-			this._importTitles = (titles != null) ? titles.ToList() : new List<string>();
-			this._importedCounted = counted;
-			bool any = counted > 0;
-			this.ImportedLabel.Visible = (this.CurrentScreen == WizardScreenId.Characters) && any;
-			this.RefreshFlow();
 			this.RefreshScreenTexts();
 			this.ApplyWidths();
 		}

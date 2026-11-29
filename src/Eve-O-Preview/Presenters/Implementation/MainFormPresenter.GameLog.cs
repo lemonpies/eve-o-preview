@@ -1,3 +1,4 @@
+using System;
 using EveOPreview.Configuration;
 using EveOPreview.Configuration.Implementation;
 using EveOPreview.Mediator.Messages;
@@ -73,29 +74,48 @@ namespace EveOPreview.Presenters
 
 		// the one helper every door asks through. While the player has refused the game log features (the wizard's first page,
 		// AppSettings.DisableGameLogFeatures) it asks with the view's one question; Yes is the player allowing them again, so the refusal is
-		// cleared and saved, and nothing else is switched on. Not refused: nothing is asked. true: go on. Only the player's own clicks in the
-		// settings window reach it (UserEdit handlers), so a profile switch, a push or EVE-O's own writes never ask. The wizard asks before
-		// its character screen opens with the same words (WizardForm.ConfirmGameLogImport), and its Yes clears the refusal through the first
-		// page's box (WizardChooseGameLogFeaturesDisabled). A lift shows the Keep box with the profile's value at once
+		// cleared and saved, and nothing else is switched on. Not refused: nothing is asked. true: go on. Only the player's own clicks reach it
+		// (UserEdit handlers), so a profile switch, a push or EVE-O's own writes never ask. A lift shows the Keep box with the profile's value
+		// at once. the wizard's first page asks nothing any more; its Characters page's import buttons are the doors, the same as on the page
+		// in the settings window, and a lift while the wizard is open shows its first page's box unticked
 		private bool ConfirmGameLogFeaturesBack(GameLogFeatureDoor door)
 		{
-			if (!this.AskGameLogFeaturesBack(door))
+			return this.ConfirmGameLogFeaturesBack(() => this.View.PromptGameLogFeaturesBack(door));
+		}
+
+		// The same, for a door whose question a view of its own asks (Import launch groups, ILaunchGroupsView). ask: true to go on
+		private bool ConfirmGameLogFeaturesBack(Func<bool> ask)
+		{
+			AppSettings app = this._configurationStorage.AppSettings;
+			if (!app.DisableGameLogFeatures)
+			{
+				return true;
+			}
+
+			if (!ask())
 			{
 				return false;
 			}
 
-			AppSettings app = this._configurationStorage.AppSettings;
-			if (app.DisableGameLogFeatures)
+			app.DisableGameLogFeatures = false;
+			this.SaveAppSettingsOrWarn();
+			using (this.PushingToView())
 			{
-				app.DisableGameLogFeatures = false;
-				this.SaveAppSettingsOrWarn();
-				using (this.PushingToView())
-				{
-					this.ShowKeepCharacterAfterLift();
-				}
+				this.ShowKeepCharacterAfterLift();
 			}
 
+			this.ShowWizardGameLogFeaturesDisabled();
 			return true;
+		}
+
+		// While the wizard is open its first page's "Disable all game log related features" shows the refusal as it is now, after a door or an
+		// imported configuration changed it behind the box
+		private void ShowWizardGameLogFeaturesDisabled()
+		{
+			if (this._wizardOpen)
+			{
+				this.View.SetWizardGameLogFeaturesDisabled(this._configurationStorage.AppSettings.DisableGameLogFeatures);
+			}
 		}
 
 		// The question alone, for the profile import, whose own answers lift the refusal once a profile came over (ApplyImportedPermissions)

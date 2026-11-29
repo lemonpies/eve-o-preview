@@ -47,7 +47,7 @@ namespace EveOPreview.Presenters
 			this.View.CharacterShowNameChanged = this.UserEdit<string, bool>(this.SaveCharacterShowName);
 			this.View.CharacterLabelChanged = this.UserEdit<string, string>(this.SaveCharacterLabel);
 			this.View.CharacterNeverAutoMinimizeChanged = this.UserEdit<string, bool>(this.SaveNeverAutoMinimize);
-			this.View.CharacterAddRequested = this.UserEdit<string>(this.AddCharacterRow);
+			this.View.CharacterAddRequested = this.UserEdit<string>(this.AddCharacterByName);
 			// A window dragged from the Other programs tab is made an entry first (MainFormPresenter.CharactersOpenWindows.cs)
 			this.View.CycleGroupMembersAddRequested = this.UserEdit<int, List<string>>(this.AddCycleGroupMembersFromPicker);
 			// New group, and a drop of characters on it: the one question, then the group with them in it
@@ -266,8 +266,21 @@ namespace EveOPreview.Presenters
 			this.PushCharactersToView();
 		}
 
-		// The first column's Add character…: a row for an alt that hasn't logged in yet, so its hotkey and groups can be set first. The row
-		// is kept in this session until a setting holds the title (then the settings list it)
+		// The first column's Add character…: in the setup wizard (the page lent to it) the wizard counts the character as brought in too
+		// (WizardAddManualCharacter), else the row alone
+		private void AddCharacterByName(string name)
+		{
+			if (this._wizardOpen)
+			{
+				this.WizardAddManualCharacter(name);
+				return;
+			}
+
+			this.AddCharacterRow(name);
+		}
+
+		// A row for an alt that hasn't logged in yet, so its hotkey and groups can be set first. The row is kept in this session until a
+		// setting holds the title (then the settings list it)
 		private void AddCharacterRow(string name)
 		{
 			string trimmed = (name ?? string.Empty).Trim();

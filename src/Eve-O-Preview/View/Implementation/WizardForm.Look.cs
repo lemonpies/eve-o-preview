@@ -30,15 +30,12 @@ namespace EveOPreview.View
 			{
 				label.ForeColor = muted;
 			}
-
-			this.ImportPanel?.ApplyMutedColors();
 		}
 
 		// The look of the form as the theme gives it: the fallback colours where the system's can't dark the controls, the system colours of
 		// its grids (the fallback pass is a no-op where the system's colours serve, so the header row would stay light), the palette's header
-		// row over them, the muted greys, and the caption (the handle's own creation does the caption when the form is not shown yet). Every
-		// screen is built with the form and sits in its host, so the walk reaches the Characters screen's grid whether or not that screen is
-		// the one shown
+		// row over them, the muted greys, and the caption (the handle's own creation does the caption when the form is not shown yet). The
+		// grids it reaches are those of the lent Characters page while that screen is shown
 		internal void ApplyLook()
 		{
 			this.PopupTheming?.Invoke(this);

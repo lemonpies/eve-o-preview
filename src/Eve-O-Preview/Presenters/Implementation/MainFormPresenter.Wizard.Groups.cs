@@ -8,12 +8,12 @@ using EveOPreview.View;
 
 namespace EveOPreview.Presenters
 {
-	// The setup wizard's Cycle groups screen. the screen is the settings window's Characters page, lent to it, so a group made, filled,
-	// ordered, renamed or removed there goes through the page's own presenter methods, as it does in the settings window. What is the
-	// wizard's own: whether the screen is in the steps (WizardCharacterTitles, the group count), the groups found in the launcher's logs or
-	// in a profile brought in, each with a tick (MainFormPresenter.LaunchGroups.cs), and the groups the wizard made from a tick in this run,
-	// which get the default keys when they still have none on Next or as the wizard closes; a group the profile had keeps what it has. The
-	// wizard makes no group of its own. The standalone "Bring characters in" screen has none of this
+	// The setup wizard's Characters page screen (groups screen). the screen is the settings window's Characters page, lent to it, so a group
+	// made, filled, ordered, renamed or removed there goes through the page's own presenter methods, as it does in the settings window. What
+	// is the wizard's own: the characters brought in, typed or open (WizardCharacterTitles, the first group it offers), the groups found in
+	// the launcher's logs or in a profile brought in, each with a tick (MainFormPresenter.LaunchGroups.cs), and the groups the wizard made
+	// from a tick in this run, which get the default keys when they still have none on Next or as the wizard closes; a group the profile had
+	// keeps what it has. The wizard makes no group of its own
 	public partial class MainFormPresenter
 	{
 		// The groups the wizard made in this run (by reference): only such a group gets the default pair, on Next or as the wizard closes
@@ -25,8 +25,6 @@ namespace EveOPreview.Presenters
 
 		private void InitWizardGroups()
 		{
-			this.View.WizardCharactersRequested = this.WizardCharacterTitles;
-			this.View.WizardGroupCountRequested = () => this.CycleGroups.Count;
 			this.WireLaunchGroups(this.View as ILaunchGroupsView);
 		}
 
@@ -48,7 +46,7 @@ namespace EveOPreview.Presenters
 		}
 
 		// The characters brought in, typed or open: the import's and the names typed (in the order they came), the clients open since the
-		// wizard opened, and the clients open now, in that order. The screen is in the wizard's steps while there is one
+		// wizard opened, and the clients open now, in that order: the first group the screen offers (WizardFirstGroupOffer)
 		private IReadOnlyList<string> WizardCharacterTitles()
 		{
 			List<string> titles = this._wizardBroughtIn.Distinct(StringComparer.Ordinal).ToList();

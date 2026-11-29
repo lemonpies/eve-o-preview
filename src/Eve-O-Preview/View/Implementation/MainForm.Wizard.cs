@@ -7,12 +7,11 @@ using EveOPreview.Configuration.Import;
 
 namespace EveOPreview.View
 {
-	// The setup wizard (settings GUI plan 3.10, step 13b): the view methods the presenter drives it with, and the events its screens
-	// report. The wizard form is created when it is opened and disposed when it closes (plan 9.2 rules 1 and 8); the window builds
-	// nothing of it before. Its screen 2 is the CharacterImportPanel of step 12c: the panel's events go to the same CharacterImport*
-	// actions the import dialog's go to, and the window's open panel is the wizard's while it is up. The standalone "Bring
-	// characters in" screen of the Setup page is this wizard form with only its ways and the character screen: the same events, the
-	// same open form
+	// The setup wizard (settings GUI plan 3.10, step 13b): the view methods the presenter drives it with, and the events its
+	// screens report. The wizard form is created when it is opened and disposed when it closes (plan 9.2 rules 1 and 8); the
+	// window builds nothing of it before. Its screen after the first page is this window's Characters page, lent to it
+	// (MainForm.CharactersLend.cs): the page's own buttons import, the same as here, and its "Import configuration…" (shown only
+	// there) goes to the wizard's configuration import (WizardBringInRequested, WizardBringInFolderRequested)
 	public partial class MainForm
 	{
 		private WizardForm _wizard;
@@ -20,9 +19,8 @@ namespace EveOPreview.View
 		private bool _wizardAwaitingShow;
 
 		public Action SetupWizardRequested { get; set; }
-		// The Setup page's "Bring characters in...": the same form as the wizard with only its ways and the character screen
-		public Action BringCharactersInRequested { get; set; }
-		public Action<WizardWay> WizardWayChosen { get; set; }
+		// The Characters page's "Import configuration…" while the page is in the wizard: a file found (its path) or one the player picks (null),
+		// or a folder the player picks; the files found on this PC
 		public Action<string> WizardBringInRequested { get; set; }
 		public Action WizardBringInFolderRequested { get; set; }
 		public Func<IReadOnlyList<DiscoveredConfigFile>> WizardImportFilesRequested { get; set; }
@@ -55,8 +53,6 @@ namespace EveOPreview.View
 		public Action<string> WizardOpenPageRequested { get; set; }
 		public Func<string> WizardRecommendedPageRequested { get; set; }
 		public Func<IReadOnlyList<string>> WizardSummaryRequested { get; set; }
-		public Action<string> WizardManualCharacterAdded { get; set; }
-		public Func<IReadOnlyList<string>> WizardClientWindowsRequested { get; set; }
 
 		// The open wizard, or null
 		public WizardForm SetupWizard => this._wizard;
@@ -81,10 +77,6 @@ namespace EveOPreview.View
 			WizardForm wizard = new WizardForm(state);
 			// As large as the page it sits over
 			wizard.FitToPageArea(this._pageHost.Size, this.DeviceDpi, Screen.FromRectangle(this.Bounds).WorkingArea);
-			wizard.WayChosen = way => this.WizardWayChosen?.Invoke(way);
-			wizard.BringInRequested = path => this.WizardBringInRequested?.Invoke(path);
-			wizard.BringInFolderRequested = () => this.WizardBringInFolderRequested?.Invoke();
-			wizard.ImportFilesRequested = () => this.WizardImportFilesRequested?.Invoke() ?? Array.Empty<DiscoveredConfigFile>();
 			wizard.FoundUseRequested = () => this.WizardFoundUseRequested?.Invoke() ?? false;
 			wizard.FoundKeepRequested = () => this.WizardFoundKeepRequested?.Invoke() ?? false;
 			wizard.FoundDeleteRequested = () => this.WizardFoundDeleteRequested?.Invoke() ?? false;
@@ -120,27 +112,16 @@ namespace EveOPreview.View
 			wizard.OpenPageRequested = page => this.WizardOpenPageRequested?.Invoke(page);
 			wizard.RecommendedPageRequested = () => this.WizardRecommendedPageRequested?.Invoke();
 			wizard.SummaryRequested = () => this.WizardSummaryRequested?.Invoke() ?? Array.Empty<string>();
-			wizard.ManualCharacterAdded = name => this.WizardManualCharacterAdded?.Invoke(name);
-			wizard.LiveClientsRequested = () => this.WizardClientWindowsRequested?.Invoke() ?? Array.Empty<string>();
-
-			CharacterImportPanel panel = wizard.ImportPanel;
-			panel.LookRequested = () => this.CharacterImportLookRequested?.Invoke();
-			panel.LookupChanged = on => this.CharacterImportLookupChanged?.Invoke(on);
-			panel.TicksChanged = ticked => this.CharacterImportTicksChanged?.Invoke(ticked);
-			panel.NameTyped = (id, tenant, name) => this.CharacterImportNameTyped?.Invoke(id, tenant, name);
-			panel.BringInRequested = () => this.CharacterImportBringInRequested?.Invoke();
-			panel.ContinueRequested = () => this.CharacterImportContinueRequested?.Invoke();
 
 			// The look of every popup the window opens: the fallback colours (Windows 10, Wine) and the muted greys on top of them
 			wizard.ApplyLook();
 
 			this._wizard = wizard;
-			// The presenter's pushes of the import's state (SetCharacterImport) go to the wizard's panel
-			this._characterImportPanel = panel;
 			return wizard;
 		}
 
-		// The wizard is gone: the import it hosted ends, as the dialog's does (CharacterImportClosed stops a lookup on its way)
+		// The wizard is gone. by design it hosts no import of its own: the Characters page's Import characters opens the import
+		// dialog over it, which ends by itself (EndCharacterImport)
 		internal void EndSetupWizard()
 		{
 			if (this._wizard == null)
@@ -153,17 +134,13 @@ namespace EveOPreview.View
 			// The Characters page comes back when the wizard's screen is left or the wizard is disposed (WizardForm.Dispose); a wizard that
 			// ends otherwise gives it back here
 			this.ReturnCharactersPage();
-			this._characterImportPanel = null;
-			this.CharacterImportClosed?.Invoke();
 		}
 
-		// The standalone "Bring characters in" screen has done its work: it closes as finished (the wizard is not touched)
-		public void CompleteBringCharactersIn()
+		// The first page's "Disable all game log related features" follows a refusal the presenter lifted or set behind it (a yes to an
+		// import of the Characters page that needs the game log features). Nothing while the wizard is not open
+		public void SetWizardGameLogFeaturesDisabled(bool disabled)
 		{
-			if ((this._wizard != null) && this._wizard.IsStandalone)
-			{
-				this._wizard.CompleteStandalone();
-			}
+			this._wizard?.ShowGameLogFeaturesDisabled(disabled);
 		}
 
 		public void SetWizardImportedProfile(WizardState state, string profileName)
@@ -181,19 +158,11 @@ namespace EveOPreview.View
 			this._wizard?.ShowImported(titles);
 		}
 
+		// The EVE clients open changed: the Characters page screen's first-group offer is made of them too, and the presenter has them
+		// (WizardCharacterTitles), so the wizard only asks again (WizardForm.OpenClientsChanged)
 		public void UpdateWizardClientWindows(IReadOnlyList<string> titles)
 		{
-			this._wizard?.UpdateLiveClients(titles);
-		}
-
-		// Selects the Characters page (the standalone Bring characters in screen lands there)
-		public void ShowCharactersPage()
-		{
-			int index = this._pages.IndexOf(this._charactersPage);
-			if ((index >= 0) && (this.SelectedPageIndex != index))
-			{
-				this.SelectedPageIndex = index;
-			}
+			this._wizard?.OpenClientsChanged();
 		}
 	}
 }

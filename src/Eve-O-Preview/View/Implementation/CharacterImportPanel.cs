@@ -8,22 +8,13 @@ using EveOPreview.Configuration.Implementation;
 
 namespace EveOPreview.View
 {
-	// When the panel lists the characters, set by its host. ScanButton: on its Scan button, as the "Import characters…" dialog and the
-	// standalone "Bring characters in" screen do. ScanOnShow: as the setup wizard's Characters screen is first shown, without the intro,
-	// the lookup box and the "look up now" bar (the way ticked on the wizard's first screen says the lookup happens)
-	public enum CharacterImportPanelMode
-	{
-		ScanButton,
-		ScanOnShow
-	}
-
-	// The character import panel (settings GUI plan 4.7, 4.8): one control, hosted by the "Import characters…" dialog, the standalone
-	// "Bring characters in" screen and the setup wizard's Characters screen (step 13b). It shows what the presenter pushes
-	// (CharacterImportState) and reports what the user does; it lists nothing itself and opens no file: the listing, the names and
-	// the bringing in are the presenter's and the CharacterImport services'. Before Look is clicked it says what the import does (4.8
-	// item 1); after it, the rows found, grouped by settings folder with a tick per group, a filter box from FilterThreshold rows, "n of
-	// m named" and where the lookup stands, and the Bring in and Continue without the rest buttons. The wizard's mode (Mode) asks for
-	// the listing itself (ListOnShow). The grid is in CharacterImportPanel.Grid.cs
+	// The character import panel (settings GUI plan 4.7, 4.8): one control, hosted by the "Import characters…" dialog (the setup
+	// wizard's Characters screen, which listed on showing, and the standalone "Bring characters in" screen went; in the wizard the
+	// Characters page's Import characters opens this dialog). It shows what the presenter pushes (CharacterImportState) and reports what
+	// the user does; it lists nothing itself and opens no file: the listing, the names and the bringing in are the presenter's and the
+	// CharacterImport services'. Before Look is clicked it says what the import does (4.8 item 1); after it, the rows found, grouped by
+	// settings folder with a tick per group, a filter box from FilterThreshold rows, "n of m named" and where the lookup stands, and the
+	// Bring in and Continue without the rest buttons. The grid is in CharacterImportPanel.Grid.cs
 	public partial class CharacterImportPanel : UserControl
 	{
 		public const string KeyPrefix = "MainForm.CharacterImport.";
@@ -38,11 +29,6 @@ namespace EveOPreview.View
 		private readonly ToolTip _toolTip = new ToolTip { AutoPopDelay = FormToolTips.PopDelay };
 		private CharacterImportState _state = new CharacterImportState();
 		private bool _suppressEvents;
-		private CharacterImportPanelMode _mode = CharacterImportPanelMode.ScanButton;
-		// The wizard's mode asked for the listing (ListOnShow): it asks once for the panel's life
-		private bool _listedOnShow;
-		// The labels in the wizard's muted grey (MarkMuted), coloured when the wizard applies its look (ApplyMutedColors)
-		private readonly List<Label> _muted = new List<Label>();
 
 		public Label IntroLabel { get; }
 		public CheckBox LookupCheckBox { get; }
@@ -71,42 +57,16 @@ namespace EveOPreview.View
 		// The state last pushed
 		public CharacterImportState State => this._state;
 
-		// When the panel lists (CharacterImportPanelMode); the host sets it once, after building the panel
-		public CharacterImportPanelMode Mode
-		{
-			get => this._mode;
-			set
-			{
-				this._mode = value;
-				this.RefreshTexts();
-				this.ShowState(this._state);
-			}
-		}
-
-		private bool ScansOnShow => this._mode == CharacterImportPanelMode.ScanOnShow;
-
 		public static string ImportText(string key, string english)
 		{
 			return LocalizationExtensions.GetString(CharacterImportPanel.KeyPrefix + key, english);
 		}
 
-		// A label in the wizard's muted grey. It starts as the system's grey, which the main window's Import characters
-		// dialog (MainForm.StyleV6.cs) takes as the sign of a hint; the wizard's ApplyMutedColors gives it the palette's
-		private Label MarkMuted(Label label)
+		// A label in the system's grey, which the main window's Import characters dialog (MainForm.StyleV6.cs) takes as the sign of a hint
+		private static Label MarkMuted(Label label)
 		{
 			label.ForeColor = SystemColors.GrayText;
-			this._muted.Add(label);
 			return label;
-		}
-
-		// Called by the wizard when its look is applied again
-		internal void ApplyMutedColors()
-		{
-			Color muted = WizardForm.MutedColor();
-			foreach (Label label in this._muted)
-			{
-				label.ForeColor = muted;
-			}
 		}
 
 		public CharacterImportPanel()
@@ -155,13 +115,13 @@ namespace EveOPreview.View
 			this._lookupRow.Controls.Add(this.LookButton);
 
 			this.StatusLabel = new Label { Name = "StatusLabel", AutoSize = true, Margin = new Padding(0, 4, 0, 0) };
-			this.HintLabel = this.MarkMuted(new Label { Name = "HintLabel", AutoSize = true, Margin = new Padding(0, 2, 0, 4) });
+			this.HintLabel = CharacterImportPanel.MarkMuted(new Label { Name = "HintLabel", AutoSize = true, Margin = new Padding(0, 2, 0, 4) });
 
 			this._esiBar = CharacterImportPanel.CreateRow("EsiBar");
 			this._esiBar.Margin = new Padding(0, 2, 0, 4);
 			this.EsiLookupNowButton = this.CreateButton("EsiLookupNowButton", 220);
 			this.EsiLookupNowButton.Click += (sender, e) => this.TriggerEsiLookupNow();
-			this.EsiLookupPrivacyLabel = this.MarkMuted(new Label
+			this.EsiLookupPrivacyLabel = CharacterImportPanel.MarkMuted(new Label
 			{
 				Name = "EsiLookupPrivacyLabel",
 				AutoSize = true,
@@ -303,10 +263,6 @@ namespace EveOPreview.View
 			this.LookButton.Text = CharacterImportPanel.ImportText("LookButton", "Scan EVE settings folder");
 			this._toolTip.SetToolTip(this.LookButton, CharacterImportPanel.ImportText("LookButton.ToolTip",
 				"Lists the file names now. Nothing is listed before you click. Default: none"));
-			// The wizard's mode shows neither the intro nor the button: what was listed is said on the status line's tooltip instead
-			this._toolTip.SetToolTip(this.StatusLabel, this.ScansOnShow ? CharacterImportPanel.ImportText("WizardStatusLabel.ToolTip",
-				"Listed when this page opened: the file names of EVE's character files, no file opened. Only the ids go to CCP's ESI, for the names. Default: none")
-				: null);
 			this.EsiLookupNowButton.Text = CharacterImportPanel.ImportText("EsiLookupNowButton", "Look up these names via CCP's ESI now");
 			this._toolTip.SetToolTip(this.EsiLookupNowButton, CharacterImportPanel.ImportText("EsiLookupNowButton.ToolTip",
 				"Turns on character name lookup at CCP's public ESI and requests names for the unnamed characters now. Default: none"));
@@ -345,9 +301,6 @@ namespace EveOPreview.View
 			}
 
 			bool found = this.Found;
-			// The wizard's mode leaves out the rows above the status line: the intro, the lookup box with the Scan button, and the bar
-			this.IntroLabel.Visible = !this.ScansOnShow;
-			this._lookupRow.Visible = !this.ScansOnShow;
 			this.StatusLabel.Visible = this._state.Listed || this._state.Scanning;
 			this._esiBar.Visible = this.EsiBarShowing;
 			this._filterRow.Visible = found && (this._state.CharacterCount >= CharacterImportPanel.FilterThreshold);
@@ -376,8 +329,8 @@ namespace EveOPreview.View
 		// Look was clicked and at least one character was found
 		private bool Found => this._state.Listed && (this._state.CharacterCount > 0);
 
-		// ESI lookup bar is showing above the grid (never in the wizard's mode)
-		private bool EsiBarShowing => !this.ScansOnShow && this.Found && !this._state.LookupOn && (this._state.NamedCount < this._state.TotalCount);
+		// ESI lookup bar is showing above the grid
+		private bool EsiBarShowing => this.Found && !this._state.LookupOn && (this._state.NamedCount < this._state.TotalCount);
 
 		// Names are still pending lookup from ESI (M15)
 		private bool NamesPending => this.Found && this._state.LookupOn && (this._state.NamedCount < this._state.TotalCount) && (this._state.Phase == CharacterImportLookupPhase.Asking || this._state.Phase == CharacterImportLookupPhase.Failed);
@@ -388,7 +341,6 @@ namespace EveOPreview.View
 			string truncated = (state.Listed && state.ListTruncated) ? " " + CharacterImportPanel.ImportText("StatusTruncated", "(The list stopped at its limit of folders and files.)") : string.Empty;
 			this.StatusLabel.Text = state.Scanning ? CharacterImportPanel.ImportText("StatusScanning", "Looking through the EVE settings folders…")
 				: !state.Listed ? string.Empty
-				: (this.Found && this.ScansOnShow) ? LocalizationExtensions.Format(CharacterImportPanel.ImportText("WizardStatusFound", "{0} unique characters found."), "{0} unique characters found.", state.CharacterCount) + truncated
 				: this.Found ? LocalizationExtensions.Format(CharacterImportPanel.ImportText("StatusFound", "{0} file names in {1} folders: {2} characters"), "{0} file names in {1} folders: {2} characters", state.FileNameCount, state.FolderCount, state.CharacterCount) + truncated
 				: LocalizationExtensions.Format(CharacterImportPanel.ImportText("StatusNothing",
 					"No EVE profile folders under {0}. EVE is not installed for this Windows user, or keeps its settings elsewhere. Characters appear on the page as they log in."), "No EVE profile folders under {0}. EVE is not installed for this Windows user, or keeps its settings elsewhere. Characters appear on the page as they log in.", state.RootPath);
@@ -424,10 +376,7 @@ namespace EveOPreview.View
 						return null;
 					}
 
-					// The wizard's mode shows no lookup box to tick
-					return this.ScansOnShow
-						? CharacterImportPanel.ImportText("WizardHintLookupOff", "Some rows have no name yet: type their names, or leave them unticked.")
-						: CharacterImportPanel.ImportText("HintLookupOff", "Tick the lookup above to get names from CCP's ESI, or type them.");
+					return CharacterImportPanel.ImportText("HintLookupOff", "Tick the lookup above to get names from CCP's ESI, or type them.");
 			}
 		}
 
@@ -445,20 +394,6 @@ namespace EveOPreview.View
 			this.TickAllNamedButton.Enabled = found && rows.Any(row => row.HasName && !row.Ticked);
 			this.UntickAllButton.Enabled = found && rows.Any(row => row.Ticked && !row.IsLocked);
 			this.EsiLookupNowButton.Enabled = found && !this._state.LookupOn && (this._state.NamedCount < this._state.TotalCount);
-		}
-
-		// The wizard's Characters screen is shown: in the wizard's mode the characters are listed now, without a click, the first time
-		// only; Back and Next into the screen again find the list as it was. The name lookup is left as the setting has it: on by
-		// default, off when the player refused it on the first page, and nothing here turns it on. Raises nothing in the other mode
-		public void ListOnShow()
-		{
-			if (!this.ScansOnShow || this._listedOnShow)
-			{
-				return;
-			}
-
-			this._listedOnShow = true;
-			this.LookRequested?.Invoke();
 		}
 
 		public void TriggerEsiLookupNow()

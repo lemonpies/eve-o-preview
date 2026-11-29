@@ -6,8 +6,8 @@ using System.Windows.Forms;
 namespace EveOPreview.View
 {
 	// ("Wizard will end up having a version of this new character main page instead of its current cyclegroup page"): the setup wizard's
-	// Cycle groups screen shows this page, not a copy of it. The page's content (its three columns with everything they are wired to) is lent
-	// to the screen while it is shown and given back when the screen is left or the wizard closes (WizardForm.CycleGroups.cs), so the
+	// Characters page screen shows this page, not a copy of it. The page's content (its three columns with everything they are wired to) is
+	// lent to the screen while it is shown and given back when the screen is left or the wizard closes (WizardForm.CycleGroups.cs), so the
 	// presenter's pushes, the drag, New group and the settings column are one code for both, and a group made in the wizard is in the
 	// settings window because it is the same page. While it is lent, the page in this window holds a line that says where it is, so the
 	// window, under the wizard, never shows an empty page; the page comes back as it was here: its tab, its picked group, the subject of its
@@ -78,8 +78,9 @@ namespace EveOPreview.View
 			this._charactersPage.Controls.Add(this.BuildCharactersLentLabel());
 			this._charactersPage.ResumeLayout(true);
 
-			// The wizard's screen has its own intro line above the page
+			// The wizard's screen has its own intro line above the page, and the page's top row the wizard's configuration import
 			this._charactersTopPanel.Visible = false;
+			this.ShowImportConfigurationButton(true);
 			this._charactersPanel.Font = font;
 			host.Controls.Add(this._charactersPanel);
 			this.MoveCharactersToolTips(FormToolTips.For(wizard));
@@ -128,6 +129,12 @@ namespace EveOPreview.View
 				TextFormatFlags.NoPrefix | TextFormatFlags.NoPadding | TextFormatFlags.SingleLine).Width;
 			int middle = Math.Max(this.LogicalToDeviceUnits(MainForm.MinLentMiddleColumnWidth),
 				title + this.LogicalToDeviceUnits(MainForm.LentCardTitleRoom) + (2 * this.LogicalToDeviceUnits(Ui.GroupGap / 2)));
+			// and the sample row of a page with no characters on one line, which the wizard's Import configuration… (the column's widest
+			// button) left too narrow at 1024 pixels: the card's frame and padding are what the column has beside the card's inside
+			Label row = this._charactersPlaceholderRowLabel;
+			int rowText = TextRenderer.MeasureText(row.Text, row.Font, Size.Empty, TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine).Width;
+			int cardRoom = Math.Max(0, widths[1] - this._charactersGroupBox.DisplayRectangle.Width);
+			middle = Math.Max(middle, rowText + row.Padding.Horizontal + cardRoom);
 			return Math.Max(0, middle - widths[1]);
 		}
 
@@ -144,6 +151,7 @@ namespace EveOPreview.View
 			this._charactersPanel.Parent?.Controls.Remove(this._charactersPanel);
 			this._charactersPanel.ResetFont();
 			this._charactersTopPanel.Visible = true;
+			this.ShowImportConfigurationButton(false);
 			this._charactersPage.SuspendLayout();
 			this._charactersPage.Controls.Remove(this._charactersLentLabel);
 			this._charactersPage.Controls.Add(this._charactersPanel);
@@ -244,7 +252,7 @@ namespace EveOPreview.View
 				Dock = DockStyle.Fill,
 				AutoSize = false,
 				TextAlign = ContentAlignment.MiddleCenter,
-				Text = this.CharactersText("LentToWizardLabel", "This page is open in the setup wizard, on its Cycle groups step. It comes back here when you leave that step.")
+				Text = this.CharactersText("LentToWizardLabel", "This page is open in the setup wizard, on its Characters step. It comes back here when you leave that step.")
 			};
 			return this._charactersLentLabel;
 		}

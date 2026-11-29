@@ -708,6 +708,8 @@ namespace EveOPreview.View
 				SpaceCharactersPageCards(page);
 			}
 
+			// Its buttons draw in the colour mode now, with the colours just set, as after a theme switch (MainForm.ThemingButtons.cs)
+			MainForm.RenewButtonLooks(page);
 			this._styledPages.Add(page);
 		}
 

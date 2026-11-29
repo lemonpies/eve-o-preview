@@ -6,8 +6,8 @@ namespace EveOPreview.View
 	// They are their own file so the key handling can change without touching the screens' code, moved out of WizardForm.cs unchanged
 	public sealed partial class WizardForm
 	{
-		// The enabled button of the screen shown that has the focus, or null. The form's ActiveControl stops at a nested UserControl (the
-		// character import panel), so the search goes down through each container's own ActiveControl. Footer buttons are not in the host
+		// The enabled button of the screen shown that has the focus, or null. The form's ActiveControl stops at a nested container control,
+		// so the search goes down through each container's own ActiveControl. Footer buttons are not in the host
 		internal Button FocusedScreenButton()
 		{
 			Control focused = this.ActiveControl;
@@ -24,8 +24,6 @@ namespace EveOPreview.View
 		{
 			if (button == this.BackButton)
 			{
-				// The place before the screen shown, whether or not the screen shown is still in the steps
-				this.RefreshFlow();
 				this.ShowScreen(this._screen - 1);
 			}
 			else if (button == this.NextButton)
@@ -34,7 +32,6 @@ namespace EveOPreview.View
 			}
 			else if (button == this.FinishButton)
 			{
-				this.FlushStagedNames();
 				this.MarkFinished();
 				this.DialogResult = DialogResult.OK;
 				this.Close();
@@ -82,7 +79,7 @@ namespace EveOPreview.View
 		private bool LentPageTakesKey(Keys keyData)
 		{
 			Keys keyCode = keyData & Keys.KeyCode;
-			if (((keyCode != Keys.Enter) && (keyCode != Keys.Escape)) || (this.CurrentScreen != WizardScreenId.CycleGroups))
+			if (((keyCode != Keys.Enter) && (keyCode != Keys.Escape)) || (this.CurrentScreen != WizardScreenId.CharactersPage))
 			{
 				return false;
 			}
@@ -120,15 +117,6 @@ namespace EveOPreview.View
 				// A number typed in a box is parsed only when the box validates or its Value is read; this runs before the control sees the key
 				this.CommitActiveNumericUpDown();
 
-				// With the name box empty Enter is not swallowed: it falls through to the accept button (Next, or Finish in standalone mode)
-				if ((this.CurrentScreen == WizardScreenId.SetupByHand) && (this.ManualNameTextBox != null)
-					&& (this.ManualNameTextBox.Focused || ReferenceEquals(this.ActiveControl, this.ManualNameTextBox))
-					&&!string.IsNullOrWhiteSpace(this.ManualNameTextBox.Text))
-				{
-					this.AddManualName();
-					return true;
-				}
-
 				// Enter on a focused choice of the Done screen's list is that choice, not Finish
 				if (this.ActiveControl is Button focused && this.IsWhereNextChoice(focused))
 				{
@@ -163,7 +151,6 @@ namespace EveOPreview.View
 					}
 					else if (accept == this.FinishButton)
 					{
-						this.FlushStagedNames();
 						this.MarkFinished();
 						this.DialogResult = DialogResult.OK;
 						this.Close();
@@ -178,14 +165,6 @@ namespace EveOPreview.View
 			}
 			else if (keyCode == Keys.Escape)
 			{
-				if (this._standalone)
-				{
-					// Nothing is saved before the player confirms, so leaving needs no question
-					this.DialogResult = DialogResult.Cancel;
-					this.Close();
-					return true;
-				}
-
 				if (this.IsPastFirstScreen())
 				{
 					string message = WizardForm.WizardText("ConfirmLeave", "Leave the setup? What you set stays.");

@@ -8,7 +8,8 @@ using EveOPreview.Configuration.Implementation;
 namespace EveOPreview.View
 {
 	// The "Characters" page, the first column (laid out top down as did on 2026-11-27): the buttons Import characters, Import cycle groups,
-	// Import launch groups and Add character…, a gap, New group, then one row per cycle group with its name, its member count, both cycle
+	// Import launch groups and Add character… (before them Import configuration…, only while the page is in the setup wizard;
+	// MainForm.CharactersImportConfiguration.cs), a gap, New group, then one row per cycle group with its name, its member count, both cycle
 	// keys and whether it resumes where it left off. The picked row is the group the middle column's Cycle groups tab shows, and a click on
 	// a row (the keyboard moving to it) also shows the group's settings in the third column, every time (the row's gear did until then).
 	// With no cycle group at all the column holds its buttons and nothing else: nothing here makes a group for the player. The rows and the
@@ -154,6 +155,7 @@ namespace EveOPreview.View
 				Padding = new Padding(0, 2, 0, this.LogicalToDeviceUnits(Ui.GroupGap)),
 				Margin = new Padding(0)
 			};
+			imports.Controls.Add(this.BuildImportConfigurationButton());
 			// The import we ship (the "Import characters" dialog, which the Setup page's button opens too)
 			this._charactersImportButton = this.NewCharactersWindowButton("CharactersImportButton", "Import characters");
 			this._charactersImportButton.Margin = new Padding(0, 0, 4, 4);
@@ -207,9 +209,11 @@ namespace EveOPreview.View
 			return this._cycleGroupsColumnGroupBox;
 		}
 
+		// The column's buttons, for its width: Import configuration… only while the page is in the wizard, the one place it is shown
 		private IEnumerable<Button> GroupsColumnButtons()
 		{
-			return new[] { this._charactersImportButton, this._importCycleGroupsButton, this._importLaunchGroupsButton, this._addCharacterByNameButton, this._newCycleGroupButton };
+			IEnumerable<Button> buttons = new[] { this._charactersImportButton, this._importCycleGroupsButton, this._importLaunchGroupsButton, this._addCharacterByNameButton, this._newCycleGroupButton };
+			return this.CharactersPageLent ? buttons.Prepend(this._importConfigurationButton) : buttons;
 		}
 
 		// The rows: one text cell painted as two lines (the name with the member count, then the keys and the resume choice)
@@ -637,6 +641,7 @@ namespace EveOPreview.View
 			this._charactersImportButton.Text = this.CharactersText("CharactersImportButton", "Import characters");
 			this._importLaunchGroupsButton.Text = this.CharactersText("ImportLaunchGroupsButton", "Import launch groups");
 			this._addCharacterByNameButton.Text = this.CharactersText("AddCharacterByNameButton", "Add character…");
+			this._importConfigurationButton.Text = this.CharactersText("ImportConfigurationButton", "Import configuration…");
 			this.RefreshCycleGroupsColumn();
 		}
 
@@ -652,6 +657,18 @@ namespace EveOPreview.View
 				"Lists the launch groups the EVE launcher's logs show and makes the ones you tick cycle groups, with their characters in the launcher's order and the next free keys. Default: none"));
 			this._charactersToolTip.SetToolTip(this._addCharacterByNameButton, this.CharactersText("AddCharacterByNameButton.ToolTip",
 				"A row for a character that hasn't logged in yet, so its hotkey and cycle groups can be set before it does. Its window is titled EVE - <name>. Default: none"));
+			this._charactersToolTip.SetToolTip(this._importConfigurationButton, this.CharactersText("ImportConfigurationButton.ToolTip",
+				"Brings in the settings of EVE-O Preview or another preview program: a file found on this PC, or a file or folder you pick, with a preview of what comes over. The profile brought in becomes the active one, and the next steps show its settings. Default: none"));
+		}
+
+		// Import launch groups reads the launcher's logs, which the wizard's first page refuses with the other game log features. While they
+		// are refused it asks with (MainForm.GameLogFeaturesBackPrompt's words), naming this button; modal to the wizard while the page is in
+		// it (ShowConfirmDialog)
+		public bool PromptLaunchGroupsGameLogFeaturesBack()
+		{
+			string prompt = LocalizationExtensions.Format(LocalizationExtensions.GetString("MainForm.GameLogFeaturesBack.Prompt", MainForm.GameLogFeaturesBackEnglish),
+				MainForm.GameLogFeaturesBackEnglish, this.CharactersText("ImportLaunchGroupsButton", "Import launch groups"));
+			return this.ShowConfirmDialog(prompt, MainForm.GameLogFeaturesBackTitle());
 		}
 	}
 }

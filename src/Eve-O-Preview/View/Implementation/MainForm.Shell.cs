@@ -836,13 +836,18 @@ namespace EveOPreview.View
 				}
 				else
 				{
+					// The reset takes the dark fallback's colours off the shell too; a window opened in the light theme has the shell in the
+					// palette, and the pages, reset, take its colours from the page host
 					this.ApplyLightFallbackTheme(this);
+					this.ApplyV6ShellStyle();
 				}
 			}
 			else
 			{
 				MainForm.ApplyGridsSystemColorsIn(this);
 			}
+			// The shell's buttons and those of the page in front draw in the new colour mode (MainForm.ThemingButtons.cs)
+			MainForm.RenewButtonLooks(this);
 			this.ResumeLayout(true);
 			this.EndThemeTiming(timing, handles, laterPages);
 		}

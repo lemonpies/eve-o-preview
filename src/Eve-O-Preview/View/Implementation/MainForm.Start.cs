@@ -6,18 +6,17 @@ using EveOPreview.Configuration.Implementation;
 
 namespace EveOPreview.View
 {
-	// The Setup page: a short header and one launcher card for each of the setup wizard, "Bring characters in…", the character import, the
-	// configuration import, the "Preferences and look…" window and the "EVE-O files and logs…" window, each with a line saying what it does
-	// and its button, and the "Hide advanced options" box (Setup design note; the answers, 2026-10-26). The settings that were on the page
-	// (Language, Theme, Minimize to system tray) are in the Preferences window (PreferencesForm). Its page key and these names are still
-	// GeneralTabPage and "General..." from when it was the Start page: not the General page, which is the profile-level page
-	// (MainForm.ProfileGeneral*.cs, key ProfileGeneralTabPage)
+	// The Setup page: a short header and one launcher card for each of the setup wizard, the character import, the configuration import,
+	// the "Preferences and look…" window and the "EVE-O files and logs…" window, each with a line saying what it does and its button, and
+	// the "Hide advanced options" box. took the "Bring characters in…" card away with the wizard's ways it opened on their own: the
+	// Characters page's top row and the two import cards here do what it did (Setup design note; the answers, 2026-10-26). The settings
+	// that were on the page (Language, Theme, Minimize to system tray) are in the Preferences window (PreferencesForm). Its page key and
+	// these names are still GeneralTabPage and "General..." from when it was the Start page: not the General page, which is the
+	// profile-level page (MainForm.ProfileGeneral*.cs, key ProfileGeneralTabPage)
 	public partial class MainForm
 	{
 		private Button SetupWizardButton;
 		public Button StartSetupWizardButton => this.SetupWizardButton;
-		private Button BringCharactersInButton;
-		public Button StartBringCharactersInButton => this.BringCharactersInButton;
 		private Button ImportCharactersButton;
 		private Button ImportConfigButton;
 		public Button StartImportConfigButton => this.ImportConfigButton;
@@ -26,13 +25,11 @@ namespace EveOPreview.View
 		private Button FilesAndLogsWindowButton;
 		public Button StartFilesAndLogsButton => this.FilesAndLogsWindowButton;
 		private GroupBox SetupWizardGroupBox;
-		private GroupBox BringCharactersInGroupBox;
 		private GroupBox ImportCharactersGroupBox;
 		private GroupBox ImportConfigGroupBox;
 		private GroupBox PreferencesGroupBox;
 		private GroupBox FilesAndLogsWindowGroupBox;
 		private Label SetupWizardDescriptionLabel;
-		private Label BringCharactersInDescriptionLabel;
 		private Label ImportCharactersDescriptionLabel;
 		private Label ImportConfigDescriptionLabel;
 		private Label PreferencesDescriptionLabel;
@@ -48,8 +45,8 @@ namespace EveOPreview.View
 		{
 			return new List<Control>
 			{
-				this.SetupWizardGroupBox, this.BringCharactersInGroupBox, this.ImportCharactersGroupBox, this.ImportConfigGroupBox, this.PreferencesGroupBox,
-				this.FilesAndLogsWindowGroupBox, this._startAdvancedPanel
+				this.SetupWizardGroupBox, this.ImportCharactersGroupBox, this.ImportConfigGroupBox, this.PreferencesGroupBox, this.FilesAndLogsWindowGroupBox,
+				this._startAdvancedPanel
 			};
 		}
 
@@ -117,9 +114,6 @@ namespace EveOPreview.View
 			// --- The launcher cards: a card is its title, a line saying what its button does, and the button ---
 			this.SetupWizardButton = this.NewLauncherButton("SetupWizardButton", "Setup wizard…");
 			this.SetupWizardButton.Click += (s, e) => this.SetupWizardRequested?.Invoke();
-			this.BringCharactersInButton = this.NewLauncherButton("BringCharactersInButton", "Bring characters in…");
-			// The wizard's first screen and the character screen of its way, on their own (MainForm.Wizard.cs, through the presenter)
-			this.BringCharactersInButton.Click += (s, e) => this.BringCharactersInRequested?.Invoke();
 			this.ImportCharactersButton = this.NewLauncherButton("ImportCharactersButton", "Import characters…");
 			// The import dialog (MainForm.CharacterImport.cs), through the presenter
 			this.ImportCharactersButton.Click += (s, e) => this.CharacterImportRequested?.Invoke();
@@ -135,8 +129,6 @@ namespace EveOPreview.View
 
 			this.SetupWizardDescriptionLabel = this.NewSetupDescription("SetupWizardDescriptionLabel",
 				"Set up step by step, bring in settings from another program, or find your characters.");
-			this.BringCharactersInDescriptionLabel = this.NewSetupDescription("BringCharactersInDescriptionLabel",
-				"Find your characters on this PC, bring in the settings of another program, or add characters by hand.");
 			this.ImportCharactersDescriptionLabel = this.NewSetupDescription("ImportCharactersDescriptionLabel",
 				"Brings the characters EVE knows on this PC onto the Characters page.");
 			this.ImportConfigDescriptionLabel = this.NewSetupDescription("ImportConfigDescriptionLabel",
@@ -147,7 +139,6 @@ namespace EveOPreview.View
 				"The profile and settings folders, debug mode and its logs, a snapshot and the diagnostics zip.");
 
 			this.SetupWizardGroupBox = this.NewLauncherCard("SetupWizardGroupBox", "Setup wizard", this.SetupWizardDescriptionLabel, this.SetupWizardButton);
-			this.BringCharactersInGroupBox = this.NewLauncherCard("BringCharactersInGroupBox", "Bring characters in", this.BringCharactersInDescriptionLabel, this.BringCharactersInButton);
 			this.ImportCharactersGroupBox = this.NewLauncherCard("ImportCharactersGroupBox", "Import characters", this.ImportCharactersDescriptionLabel, this.ImportCharactersButton);
 			this.ImportConfigGroupBox = this.NewLauncherCard("ImportConfigGroupBox", "Import configuration", this.ImportConfigDescriptionLabel, this.ImportConfigButton);
 			this.PreferencesGroupBox = this.NewLauncherCard("PreferencesGroupBox", "Preferences and look", this.PreferencesDescriptionLabel, this.PreferencesButton);
@@ -297,9 +288,6 @@ namespace EveOPreview.View
 			string page = $"{this.Name}.ContentTabControl.GeneralTabPage";
 			this._startPageToolTip.SetToolTip(this.SetupWizardButton, LocalizationExtensions.GetString(
 				$"{page}.SetupWizardButton.ToolTip", "Open the setup wizard to configure basic settings"));
-			this._startPageToolTip.SetToolTip(this.BringCharactersInButton, LocalizationExtensions.GetString(
-				$"{page}.BringCharactersInButton.ToolTip",
-				"Opens a small window to find your characters on this PC, bring in the settings of another program, or add characters by hand, and then the Characters page. Nothing is saved until you confirm in it, and Cancel changes nothing"));
 			this._startPageToolTip.SetToolTip(this.ImportCharactersButton, LocalizationExtensions.GetString(
 				$"{page}.ImportCharactersButton.ToolTip",
 				"Lists the characters EVE knows on this PC (file names only, nothing is opened) and brings the ones you tick onto the Characters page. Default: none"));
@@ -344,7 +332,7 @@ namespace EveOPreview.View
 			this.UpdateMultilineCheckBox(this._showAdvancedCheckBox, contentW);
 			foreach (Label description in new[]
 			{
-				this.SetupWizardDescriptionLabel, this.BringCharactersInDescriptionLabel, this.ImportCharactersDescriptionLabel, this.ImportConfigDescriptionLabel,
+				this.SetupWizardDescriptionLabel, this.ImportCharactersDescriptionLabel, this.ImportConfigDescriptionLabel,
 				this.PreferencesDescriptionLabel, this.FilesAndLogsWindowDescriptionLabel
 			})
 			{

@@ -41,6 +41,9 @@ namespace EveOPreview.View
 				{
 					MainForm.ApplyGridsSystemColorsIn(page);
 				}
+
+				// Its buttons draw in the colour mode now, with the colours just set (MainForm.ThemingButtons.cs)
+				MainForm.RenewButtonLooks(page);
 			});
 
 			this._styledPages.Add(page);

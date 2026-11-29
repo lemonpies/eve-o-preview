@@ -7,9 +7,9 @@ using EveOPreview.Configuration.Implementation;
 
 namespace EveOPreview.View
 {
-	// The first screens of the setup wizard (wizard redesign, step 2): the offer of a config found at the first start, the start
-	// screen (language, theme, the privacy notice, the two boxes that disable things and the three ways); the Bring in settings screen
-	// is in WizardForm.BringIn.cs
+	// The first screens of the setup wizard (wizard redesign, step 2): the offer of a config found at the first start, and the start
+	// screen (language, theme, the privacy notice, the two boxes that disable things, and by design one line on what comes next in place
+	// of the three ways)
 	public sealed partial class WizardForm
 	{
 		private Label _foundIntroLabel;
@@ -19,11 +19,6 @@ namespace EveOPreview.View
 		private Label _welcomeLabel;
 		private Label _languageLabel;
 		private Label _themeLabel;
-		private Label _waysHeadingLabel;
-		private Label _wayStepHintLabel;
-		private Label _wayBringInHintLabel;
-		private Label _wayCharactersHintLabel;
-		private Label _chooseWayLabel;
 
 		// The found config screen: the offer of a config of EVE-O 9.x.x.x or newer found elsewhere at the first start
 		public Button FoundUseButton { get; private set; }
@@ -32,10 +27,8 @@ namespace EveOPreview.View
 		// The start screen
 		public ComboBox LanguageCombo { get; private set; }
 		public ComboBox ThemeCombo { get; private set; }
-		public RadioButton WayStepRadio { get; private set; }
-		public RadioButton WaySetupByHandRadio => this.WayStepRadio;
-		public RadioButton WayBringInRadio { get; private set; }
-		public RadioButton WayCharactersRadio { get; private set; }
+		// "continue to import config, characters or setup manually", the one line under the two boxes
+		public Label ContinueLabel { get; private set; }
 		// The second of the two boxes: ticked, the game log features are off and their boxes further on are left unticked
 		public CheckBox DisableGameLogFeaturesCheckBox { get; private set; }
 		public Action<bool> GameLogFeaturesDisabledChosen { get; set; }
@@ -44,8 +37,7 @@ namespace EveOPreview.View
 		// Under the language and the theme: the privacy notice, a heading and one paragraph
 		public Label PrivacyNoticeHeadingLabel { get; private set; }
 		public Label PrivacyNoticeLabel { get; private set; }
-		// The top of the start screen, which belongs to the whole wizard: the language and the theme, the privacy notice, the two boxes
-		// that disable things and the older configs
+		// The top of the start screen: the language and the theme, the privacy notice, the two boxes that disable things and the older configs
 		public TableLayoutPanel StartTopPanel { get; private set; }
 
 		private string _foundPath;
@@ -118,12 +110,12 @@ namespace EveOPreview.View
 
 		private void LeaveFoundScreen()
 		{
-			this._flow = WizardFlow.Screens(this.Way);
+			this._flow = WizardFlow.Screens;
 			this.ShowScreen(0);
 		}
 
 		// The start screen: the language (applied at once, so the rest is translated), the theme, the privacy notice, the two boxes that
-		// disable things, and how to start. No way is ticked to start with, and Next waits for one
+		// disable things, and the line that says what the next page offers. Nothing to choose before Next
 		private void BuildStartScreen(WizardState state)
 		{
 			this._olderConfigs = state.OlderConfigs ?? Array.Empty<string>();
@@ -160,7 +152,7 @@ namespace EveOPreview.View
 				}
 			};
 
-			// The language and the theme share a row, to leave the room to the ways
+			// The language and the theme share a row
 			FlowLayoutPanel languageRow = this.NewRow("LanguageRow");
 			languageRow.Controls.Add(this._languageLabel);
 			languageRow.Controls.Add(this.LanguageCombo);
@@ -173,7 +165,7 @@ namespace EveOPreview.View
 			this.PrivacyNoticeHeadingLabel.Margin = new Padding(0, 8, 0, 0);
 			this.PrivacyNoticeLabel = this.MarkMuted(this.NewWrappingLabel("PrivacyNoticeLabel"));
 
-			// The top of the screen in one panel, so the standalone screen hides all of it at once (ConfigureStandalone)
+			// The top of the screen in one panel
 			this.StartTopPanel = new TableLayoutPanel
 			{
 				Name = "StartTopPanel",
@@ -192,33 +184,13 @@ namespace EveOPreview.View
 			this.BuildGameLogFeaturesRow(this.StartTopPanel, state);
 			WizardForm.AddRow(this.StartTopPanel, this.OlderConfigsLabel);
 
-			// A heading in the title's font, then the question, then the ways
-			this._waysHeadingLabel = this.NewWrappingLabel("WaysHeadingLabel");
-			this._waysHeadingLabel.Font = this._titleFont;
-			this._waysHeadingLabel.Margin = new Padding(0, 8, 0, 4);
-			this._chooseWayLabel = this.NewWrappingLabel("ChooseWayLabel");
-
-			this.WayBringInRadio = this.NewRadio("WayBringInRadio", true);
-			this._wayBringInHintLabel = this.NewHint("WayBringInHintLabel");
-			this.WayCharactersRadio = this.NewRadio("WayCharactersRadio", true);
-			this._wayCharactersHintLabel = this.NewHint("WayCharactersHintLabel");
-			this.WayStepRadio = this.NewRadio("WayStepRadio", true);
-			this._wayStepHintLabel = this.NewHint("WayStepHintLabel");
-			// Nothing is chosen for the player: the three start unticked
-			this.WayBringInRadio.CheckedChanged += (sender, e) => this.WayPicked(this.WayBringInRadio, WizardWay.BringIn);
-			this.WayCharactersRadio.CheckedChanged += (sender, e) => this.WayPicked(this.WayCharactersRadio, WizardWay.FindCharacters);
-			this.WayStepRadio.CheckedChanged += (sender, e) => this.WayPicked(this.WayStepRadio, WizardWay.SetupByHand);
+			// where the three ways were, one line; the Characters page that Next opens has the imports and Add character…
+			this.ContinueLabel = this.NewWrappingLabel("ContinueLabel");
+			this.ContinueLabel.Margin = new Padding(0, 8, 0, 8);
 
 			WizardForm.AddRow(screen, this._welcomeLabel);
 			WizardForm.AddRow(screen, this.StartTopPanel);
-			WizardForm.AddRow(screen, this._waysHeadingLabel);
-			WizardForm.AddRow(screen, this._chooseWayLabel);
-			WizardForm.AddRow(screen, this.WayBringInRadio);
-			WizardForm.AddRow(screen, this._wayBringInHintLabel);
-			WizardForm.AddRow(screen, this.WayCharactersRadio);
-			WizardForm.AddRow(screen, this._wayCharactersHintLabel);
-			WizardForm.AddRow(screen, this.WayStepRadio);
-			WizardForm.AddRow(screen, this._wayStepHintLabel);
+			WizardForm.AddRow(screen, this.ContinueLabel);
 			// The fill's row takes the height left over; the empty panel in it shows nothing. This screen's rows fill the window it grows to
 			// (GrowToScreen) exactly, leaving that row no height, where a shown panel would stick out past the bottom edge
 			Panel fill = WizardForm.NewFill("StartFill");
@@ -248,6 +220,34 @@ namespace EveOPreview.View
 			this.DisableGameLogFeaturesCheckBox.TextChanged += (sender, e) => this.WrapLongBox(this.DisableGameLogFeaturesCheckBox);
 
 			WizardForm.AddRow(screen, this.DisableGameLogFeaturesCheckBox);
+		}
+
+		// The refusal changed behind the box (MainForm.SetWizardGameLogFeaturesDisabled): the player said yes to an import of the Characters
+		// page that needs the game log features, or a configuration brought in carried another answer. The box shows it without saving
+		// anything (the presenter saved it). A lift leaves the Login screens page as the refusal left it (_loginPrimed is kept, as on the
+		// first page did); a refusal leaves it unticked, as a tick of the box does
+		public void ShowGameLogFeaturesDisabled(bool disabled)
+		{
+			if (this.DisableGameLogFeaturesCheckBox.Checked == disabled)
+			{
+				return;
+			}
+
+			bool previous = this._suppress;
+			this._suppress = true;
+			try
+			{
+				this.DisableGameLogFeaturesCheckBox.Checked = disabled;
+			}
+			finally
+			{
+				this._suppress = previous;
+			}
+
+			if (disabled)
+			{
+				this.LeaveLoginScreenUnticked(true);
+			}
 		}
 
 		// The sentences (this box's, and the Login screens page's three boxes') are longer than the screen is wide in most languages, and a
@@ -314,14 +314,6 @@ namespace EveOPreview.View
 			finally
 			{
 				this._suppress = previous;
-			}
-		}
-
-		private void WayPicked(RadioButton radio, WizardWay way)
-		{
-			if (radio.Checked)
-			{
-				this.SelectWay(way);
 			}
 		}
 

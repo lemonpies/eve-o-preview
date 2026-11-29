@@ -9,7 +9,8 @@ namespace EveOPreview.View
 	// wizard spec of 2026-11-21, items 5 and 6): the list stands at the top of the screen, above the Characters page, and holds the cycle
 	// groups of a profile brought in as well; a tick makes the group a cycle group of the page below and taking the tick off takes it out
 	// again (FoundGroupTicked; the presenter writes it), with no button between. The list is asked for again as the page's groups change, so a
-	// group removed on the page loses its tick. The section is hidden while there is nothing to offer
+	// group removed on the page loses its tick. The section is hidden while there is nothing to offer (the launcher's groups are not read
+	// while the game log features are refused, MainFormPresenter.WizardFoundGroupOffers)
 	public sealed partial class WizardForm
 	{
 		private Label _launchGroupsLabel;
@@ -72,6 +73,17 @@ namespace EveOPreview.View
 			}
 
 			this.SetFoundGroupsShown(offers.Count > 0);
+		}
+
+		// The EVE clients open changed (MainForm.UpdateWizardClientWindows): the first group the list offers is made of the characters brought
+		// in, typed or open, so the list is asked for again while the Characters page is the screen shown (the by-hand screen that listed the
+		// open clients is gone)
+		public void OpenClientsChanged()
+		{
+			if (this.CurrentScreen == WizardScreenId.CharactersPage)
+			{
+				this.ShowFoundGroups();
+			}
 		}
 
 		private void SetFoundGroupsShown(bool shown)

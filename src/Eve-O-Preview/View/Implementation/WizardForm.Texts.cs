@@ -12,11 +12,10 @@ namespace EveOPreview.View
 			this.Text = WizardForm.WizardText("Title", "Setup wizard");
 			this.RefreshFoundTexts();
 			this.RefreshStartTexts();
-			this.RefreshBringInTexts();
+			this.RefreshImportedNoteTexts();
 			this.RefreshLoginAndSwitchingTexts();
 			this.RefreshPreviewsTexts();
 			this.RefreshCycleGroupsTexts();
-			this.RefreshSetupByHandTexts();
 
 			this._doneIntroLabel.Text = WizardForm.WizardText("Screen5.Intro", "This is set now:");
 			this.MouseNoteLabel.Text = WizardForm.WizardText("MouseNote",
@@ -34,13 +33,6 @@ namespace EveOPreview.View
 			this.NextButton.Text = WizardForm.WizardText("NextButton", "Next");
 			this.SkipButton.Text = WizardForm.WizardText("SkipButton", "Skip setup");
 			this.FinishButton.Text = WizardForm.WizardText("FinishButton", "Finish");
-			if (this._standalone)
-			{
-				this.RefreshStandaloneTexts();
-			}
-
-			// The Characters screen's panel has its own texts
-			this.ImportPanel.RefreshTexts();
 			this.RefreshAccessibleNames();
 			this.RefreshScreenTexts();
 			if (this.CurrentScreen == WizardScreenId.Done)
@@ -59,10 +51,7 @@ namespace EveOPreview.View
 		// own beside it takes its screen's or section's title
 		private void RefreshAccessibleNames()
 		{
-			this.ManualNameTextBox.AccessibleName = WizardForm.NameFromLabel(this._manualTypeLabel.Text);
 			this.OpacityTrackBar.AccessibleName = WizardForm.NameFromLabel(this._opacityLabel.Text);
-			this.BringInList.AccessibleName = WizardForm.NameFromLabel(this._bringInFoundLabel.Text);
-			this.LiveClientsList.AccessibleName = WizardForm.NameFromLabel(this._liveClientsLabel.Text);
 			this.SummaryList.AccessibleName = WizardForm.NameFromLabel(this._doneIntroLabel.Text);
 			this.DotlanSystemKeyBox.AccessibleName = WizardForm.NameFromLabel(this._dotlanSystemKeyLabel.Text);
 			this.DotlanClipboardKeyBox.AccessibleName = WizardForm.NameFromLabel(this._dotlanClipboardKeyLabel.Text);
@@ -79,23 +68,15 @@ namespace EveOPreview.View
 				case WizardScreenId.Found:
 					title = WizardForm.WizardText("ScreenFound.Title", "Found your settings");
 					break;
-				case WizardScreenId.BringIn:
-					title = WizardForm.WizardText("ScreenBringIn.Title", "Import configuration");
-					break;
-				case WizardScreenId.Characters:
-					title = WizardForm.WizardText("Screen2.Title", "Find the characters on this PC");
-					break;
-				case WizardScreenId.SetupByHand:
-					title = WizardForm.WizardText("ScreenSetupByHand.Title", "Set up characters by hand");
-					break;
 				case WizardScreenId.LoginScreens:
 					title = WizardForm.WizardText("ScreenLogin.Title", "Login screens");
 					break;
 				case WizardScreenId.Switching:
 					title = WizardForm.WizardText("Screen3.Title", "Switching");
 					break;
-				case WizardScreenId.CycleGroups:
-					title = WizardForm.WizardText("ScreenGroups.Title", "Cycle groups");
+				case WizardScreenId.CharactersPage:
+					// The settings window's own name for the page the screen shows
+					title = LocalizationExtensions.GetString("MainForm.ContentTabControl.CharactersTabPage", "Characters");
 					break;
 				case WizardScreenId.Previews:
 					title = WizardForm.WizardText("Screen4.Title", "Previews");
@@ -104,13 +85,13 @@ namespace EveOPreview.View
 					title = WizardForm.WizardText("Screen5.Title", "Done");
 					break;
 				default:
-					title = this._standalone ? WizardForm.WizardText("StandaloneTitle", "Bring characters in") : WizardForm.WizardText("Screen1.Title", "Welcome");
+					title = WizardForm.WizardText("Screen1.Title", "Welcome");
 					break;
 			}
 
 			this._titleLabel.Text = title;
-			// The steps are the way's screens, so there is no count before a way is ticked (nor on the found config offer)
-			bool counted = (this.Way != WizardWay.None) && (this.CurrentScreen != WizardScreenId.Found);
+			// The steps are the wizard's screens (WizardFlow), the first page included; the found config offer is not one of them
+			bool counted = this.CurrentScreen != WizardScreenId.Found;
 			this._stepLabel.Text = counted
 				? LocalizationExtensions.Format(WizardForm.WizardText("StepFormat", "Step {0} of {1}"), "Step {0} of {1}", this._screen + 1, this._flow.Count)
 				: string.Empty;
