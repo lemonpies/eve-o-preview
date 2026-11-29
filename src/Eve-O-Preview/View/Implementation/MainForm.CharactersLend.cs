@@ -129,6 +129,12 @@ namespace EveOPreview.View
 				TextFormatFlags.NoPrefix | TextFormatFlags.NoPadding | TextFormatFlags.SingleLine).Width;
 			int middle = Math.Max(this.LogicalToDeviceUnits(MainForm.MinLentMiddleColumnWidth),
 				title + this.LogicalToDeviceUnits(MainForm.LentCardTitleRoom) + (2 * this.LogicalToDeviceUnits(Ui.GroupGap / 2)));
+			// and the sample row of a page with no characters on one line, which the wizard's Import configuration… (the column's widest
+			// button) left too narrow at 1024 pixels: the card's frame and padding are what the column has beside the card's inside
+			Label row = this._charactersPlaceholderRowLabel;
+			int rowText = TextRenderer.MeasureText(row.Text, row.Font, Size.Empty, TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine).Width;
+			int cardRoom = Math.Max(0, widths[1] - this._charactersGroupBox.DisplayRectangle.Width);
+			middle = Math.Max(middle, rowText + row.Padding.Horizontal + cardRoom);
 			return Math.Max(0, middle - widths[1]);
 		}
 

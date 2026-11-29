@@ -186,6 +186,9 @@ namespace EveOPreview.Presenters
 			// Runs up to its first wait here, so the window's pages show the new profile before the wizard writes anything
 			this.ApplyProfileSwitchToUi();
 			this.RefreshProfilesView();
+			// the import was made on the Characters page the wizard shows, which the switch above leaves for the settings window's next
+			// showing: it shows this profile's groups and characters now, as the window shows them when the page is opened
+			this.PushCycleGroupsToView();
 
 			WizardState state = this.WizardStateOf();
 			this.View.SetWizardImportedProfile(state, name);
