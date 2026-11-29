@@ -86,6 +86,8 @@ namespace EveOPreview.View
 			this.ActiveClientOutlineStyleCombo.ItemHeight = this.LogicalToDeviceUnits(17);
 			this.ActiveClientOutlineStyleCombo.DrawItem -= this.ActiveClientOutlineStyleCombo_DrawItem;
 			this.ActiveClientOutlineStyleCombo.DrawItem += this.ActiveClientOutlineStyleCombo_DrawItem;
+			this.ActiveClientOutlineStyleCombo.SelectedIndexChanged -= this.ActiveClientOutlineStyleCombo_SelectedIndexChanged;
+			this.ActiveClientOutlineStyleCombo.SelectedIndexChanged += this.ActiveClientOutlineStyleCombo_SelectedIndexChanged;
 			this.FillOutlineStyleChoices();
 
 			this.ActiveClientOutlineStyleLabel = overlayPanel.Controls["label2"] as Label ?? new Label();
@@ -301,8 +303,8 @@ namespace EveOPreview.View
 				this.StyleHeader(this.HighlightThicknessLabel, true));
 			this.EnableActiveClientHighlightCheckBox.AutoSize = true;
 			this.EnableActiveClientHighlightCheckBox.Margin = new Padding(2, 2, 2, 1);
-			// As wide as the font buttons above it, which the Dummy preview's column needs the room of
-			this.ActiveClientOutlineStyleCombo.Width = this.LogicalToDeviceUnits(MainForm.FontButtonMaximumWidth);
+			// As wide as its widest choice, at most as wide as the font buttons above it, which the Dummy preview's column needs the room of
+			this.FitOutlineStyleBox();
 			this.ActiveClientOutlineStyleCombo.Margin = new Padding(2, 1, 2, 1);
 			this.ActiveClientHighlightThicknessNumericEdit = new NumericUpDown
 			{

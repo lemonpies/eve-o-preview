@@ -291,21 +291,13 @@ namespace EveOPreview.View
 				e.Graphics.FillRectangle(backBrush, e.Bounds);
 			}
 
+			// One line, cut with an ellipsis where the box is too narrow for the choice; the box's tip then names it
 			string text = this.ActiveClientOutlineStyleCombo.Items[e.Index]?.ToString() ?? string.Empty;
 			using (SolidBrush textBrush = new SolidBrush(textColor))
 			{
-				using (StringFormat sf = new StringFormat
+				using (StringFormat sf = MainForm.OutlineStyleItemFormat())
 				{
-					LineAlignment = StringAlignment.Center,
-					Alignment = StringAlignment.Near
-				})
-				{
-					Rectangle textBounds = new Rectangle(
-						e.Bounds.X + this.LogicalToDeviceUnits(2),
-						e.Bounds.Y,
-						e.Bounds.Width - this.LogicalToDeviceUnits(4),
-						e.Bounds.Height);
-					e.Graphics.DrawString(text, e.Font, textBrush, textBounds, sf);
+					e.Graphics.DrawString(text, e.Font, textBrush, this.OutlineStyleTextBounds(e.Bounds), sf);
 				}
 			}
 
@@ -394,6 +386,14 @@ namespace EveOPreview.View
 				{
 					this._fontTipBase[font] = tip;
 					this.ShowFontNameInTip(font);
+					return;
+				}
+
+				// The style box's tip names its selected choice while the box cuts it
+				if (control == this.ActiveClientOutlineStyleCombo)
+				{
+					this._outlineStyleTipBase = tip;
+					this.ShowOutlineStyleNameInTip();
 					return;
 				}
 
