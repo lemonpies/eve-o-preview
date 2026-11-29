@@ -15,8 +15,8 @@ namespace EveOPreview.View
 	// - a character: More settings…, the character's own window (CharacterOtherForm), which still holds what this column does not (whether
 	// its game log is read, and another program's entry and program settings), and Forget…, greyed while its client is open, with the hint
 	// under it. The "Cycle groups" ticks of the gear's menu went: a drag, the bin and New group's drop set a character's groups. Forget is
-	// offered for a character whichever tab it was picked on: the column has no group context, and the question names the cycle groups
-	// that still hold it
+	// offered on the Available characters tab only, and its question names the cycle groups that still hold the character. For an entry of
+	// another program's window it takes the entry away, as the Other programs tab's untick does
 	public partial class MainForm
 	{
 		private FlowLayoutPanel _groupActionsPanel;
@@ -205,11 +205,16 @@ namespace EveOPreview.View
 			this._groupMoveDownButton.Enabled = groupIndex < this._cycleGroupNames.Count - 1;
 		}
 
-		// The character shown: Forget… while the presenter allows it (not while its client is open), and the hint while its client is open
+		// The character shown: Forget… while the presenter allows it (not while its client is open; an entry of another program's window open
+		// or not), and the hint while an open client holds it back. Both only on the Available characters tab: a character is forgotten from
+		// there alone, so the Cycle groups tab, where the bin takes a member out of its group, shows neither (ChooseCharactersView fills them
+		// again when the tab changes)
 		private void FillCharacterActions(CharacterRow row)
 		{
+			bool offered = this.CharactersViewMode == CharactersView.Available;
+			this._characterForgetButton.Visible = offered;
 			this._characterForgetButton.Enabled = row.Details.CanForget;
-			this._characterForgetHintLabel.Visible = row.IsOpen;
+			this._characterForgetHintLabel.Visible = offered && row.IsOpen && !row.Details.CanForget;
 		}
 
 		// Move group up or down: the menu item's request, and the column follows the group to its new place (the presenter's selection does
@@ -278,7 +283,7 @@ namespace EveOPreview.View
 			this._charactersToolTip.SetToolTip(this._characterOtherWindowButton, this.CharactersText("CharacterOtherWindowButton.ToolTip",
 				"Opens this character's own window, which also holds what this column does not: whether its game log is read and, for another program's window, its entry and its program's settings. Default: none"));
 			this._charactersToolTip.SetToolTip(this._characterForgetButton, this.CharactersText("CharacterForgetButton.ToolTip",
-				"Takes this character's settings out of this profile, after asking. Not available while its client is open. Default: none"));
+				"Takes this character's settings out of this profile, after asking. Not available while its client is open. For another program's window it takes away its entry, as unticking the window on the Other programs tab does. Default: none"));
 		}
 	}
 }

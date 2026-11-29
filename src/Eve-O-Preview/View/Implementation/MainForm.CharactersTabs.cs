@@ -165,6 +165,8 @@ namespace EveOPreview.View
 			}
 
 			this.RefreshShownCharacterRows();
+			// The Settings column offers Forget… on the Available characters tab only (FillCharacterActions)
+			this.RefreshCharactersSettingsPanel();
 		}
 
 		// Brings a tab of the strip to the front for the search, as a click on it does. The strip tells of the change only once it has a
