@@ -453,6 +453,8 @@ namespace EveOPreview.View
 				this.SetOverlayTip(bleed.Colour, "StatusEffectBleedColor.ToolTip", "The color of the effect's glow: its own, one of the set, or any other. Default: Its own");
 			}
 
+			this.InitStatusEffectOrderToolTips();
+
 			this.SetOverlayTip(this.GameLogFolderCheckBox, "GameLogFolderCheckBox.ToolTip",
 				"Reads the game logs from another folder than EVE\\logs under Documents, for EVE under Wine or Proton in another prefix. Default: Off");
 			this.SetOverlayTip(this.GameLogFolderTextBox, "GameLogFolderTextBox.ToolTip",

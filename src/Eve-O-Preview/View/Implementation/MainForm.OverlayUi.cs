@@ -377,24 +377,15 @@ namespace EveOPreview.View
 			// Ratting idle, which the mock-up does not show: its setting stays, and its box with it, after the mock-up's eight
 			MainForm.AddGridRow(this.StatusEventsList, this.BuildGameLogBox(MainForm.RattingIdleRow));
 
-			this.StatusEffectsList = this.NewGrid("StatusEffectsList", 4);
+			this.StatusEffectsList = this.NewGrid("StatusEffectsList", MainForm.StatusEffectColumns);
 			this.StatusEffectsTitleLabel = this.NewTitle("StatusEffectsTitleLabel", "Status effects (bleed effects)");
 			MainForm.AddGridRow(this.StatusEffectsList, this.StatusEffectsTitleLabel);
-			this.StatusEffectsList.SetColumnSpan(this.StatusEffectsTitleLabel, 4);
+			this.StatusEffectsList.SetColumnSpan(this.StatusEffectsTitleLabel, MainForm.StatusEffectColumns);
 			MainForm.AddGridRow(this.StatusEffectsList, this.NewHeader("StatusEffectsEffectHeaderLabel", "Effect"), this.NewHeader("StatusEffectsIntensityXHeaderLabel", "Intensity X"),
-				this.NewHeader("StatusEffectsIntensityYHeaderLabel", "Intensity Y"), this.NewHeader("StatusEffectsColorHeaderLabel", "Color"));
-			foreach (StatusEffectRow row in MainForm.StatusEffectRows)
-			{
-				// The mock-up's gap: the effects that last while they act, then those that end by themselves
-				if (row.Kind == GameLogMarkerKind.UnderFire)
-				{
-					this.StatusEffectsList.RowCount++;
-					this.StatusEffectsList.RowStyles.Add(new RowStyle(SizeType.Absolute, this.LogicalToDeviceUnits(6)));
-				}
-
-				BleedRowControls bleed = this.BuildBleedControls(row.Kind);
-				MainForm.AddGridRow(this.StatusEffectsList, this.BuildGameLogBox(row), bleed.Reach, bleed.Strength, bleed.Colour);
-			}
+				this.NewHeader("StatusEffectsIntensityYHeaderLabel", "Intensity Y"), this.NewHeader("StatusEffectsColorHeaderLabel", "Color"),
+				this.NewHeader(MainForm.StatusEffectPriorityHeaderName, "Priority"));
+			// The rows in the player's order of the bleeds, with no gap: the mock-up's two groups are the player's to order now
+			this.AddStatusEffectRows();
 
 			// The gap between the two lists is the left margin of the effects' first column: their rows are not the events' rows, so their
 			// boxes are placed on purpose further in than the page's edge (the alignment rule, MainForm.Alignment.cs)

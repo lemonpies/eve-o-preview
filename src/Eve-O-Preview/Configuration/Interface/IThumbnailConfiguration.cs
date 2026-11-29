@@ -165,6 +165,8 @@ namespace EveOPreview.Configuration
 		double? GameLogDecloakEffectBleedReach { get; set; }
 		double? GameLogDecloakEffectBleedStrength { get; set; }
 		Color? GameLogDecloakEffectBleedColor { get; set; }
+		// The order of the status effects' bleeds, first the one that shows over the others; null is the default order
+		List<string> GameLogStatusEffectOrder { get; set; }
 
 		// The intel button: shown or not, and where the player dragged its window
 		bool IntelButtonEnabled { get; set; }

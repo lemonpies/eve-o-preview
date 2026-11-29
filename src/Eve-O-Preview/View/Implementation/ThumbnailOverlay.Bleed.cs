@@ -1,6 +1,6 @@
 using EveOPreview.Services;
-using EveOPreview.Services.Implementation;
 using System;
+using System.Collections.Generic;
 
 namespace EveOPreview.View
 {
@@ -11,7 +11,9 @@ namespace EveOPreview.View
 	public partial class ThumbnailOverlay
 	{
 		// The status effect whose colour tints the preview now, null for none (the bleed is off, no effect is on, or only an outgoing
-		// neutralizer or nosferatu is). The ranking is the icon row's (GameLogRanking), and of two of one rank the newest wins
+		// neutralizer or nosferatu is). The order is the player's (GameLogStatusEffectOrder, MarkerStyle.EffectOrder), the one highest in
+		// it wins, and it holds every kind once, so there is no tie. The icon row's and the border's order is not the player's: it stays
+		// GameLogRanking's
 		public GameLogMarkerKind? BleedKind => this.TopBleedSlot()?.Kind;
 
 		// That effect's look as the profile sets it, which the glow window draws; null for none
@@ -32,39 +34,41 @@ namespace EveOPreview.View
 				return null;
 			}
 
-			// A marker past its end is no bleed even before the refresh drops it, so the two end together
+			// A marker past its end is no bleed even before the refresh drops it, so the two end together. The kinds with a bleed are the
+			// order's seven (BleedLooks.Kinds), so every slot that has one has a place in it
 			DateTime now = this.Clock();
+			IReadOnlyList<GameLogMarkerKind> order = this._markerStyle.EffectOrder;
 			MarkerSlot? best = null;
+			int bestPlace = int.MaxValue;
 			foreach (MarkerSlot slot in slots)
 			{
-				if ((slot.End > now) && MarkerIcon.BleedColour(slot.Kind).HasValue && (!best.HasValue || ThumbnailOverlay.BleedBeats(slot, best.Value)))
+				if ((slot.End <= now) || !MarkerIcon.BleedColour(slot.Kind).HasValue)
+				{
+					continue;
+				}
+
+				int place = ThumbnailOverlay.PlaceIn(order, slot.Kind);
+				if (place < bestPlace)
 				{
 					best = slot;
+					bestPlace = place;
 				}
 			}
 
 			return best;
 		}
 
-		// The better rank first, then the newer line (the later start of the timer), then the kind's place in the enum, so the choice is
-		// stable
-		private static bool BleedBeats(MarkerSlot slot, MarkerSlot other)
+		private static int PlaceIn(IReadOnlyList<GameLogMarkerKind> order, GameLogMarkerKind kind)
 		{
-			int rank = GameLogRanking.OfMarker(slot.Kind);
-			int otherRank = GameLogRanking.OfMarker(other.Kind);
-			if (rank != otherRank)
+			for (int i = 0; i < order.Count; i++)
 			{
-				return rank < otherRank;
+				if (order[i] == kind)
+				{
+					return i;
+				}
 			}
 
-			DateTime start = slot.End - slot.Life;
-			DateTime otherStart = other.End - other.Life;
-			if (start != otherStart)
-			{
-				return start > otherStart;
-			}
-
-			return slot.Kind < other.Kind;
+			return int.MaxValue;
 		}
 	}
 }

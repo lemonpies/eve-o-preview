@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using EveOPreview.Configuration;
 using EveOPreview.Services;
 
@@ -52,5 +53,10 @@ namespace EveOPreview.View
 		void ShowGameLogReport(GameLogReport report);
 		// (title, opted out): the "Other…" window's opt out of a character
 		Action<string, bool> CharacterGameLogOptOutChanged { get; set; }
+		// The order of the status effects' bleeds, the seven kinds, first the one whose bleed shows over the others': the Overlay page's rows
+		// stand in it. Pushed at every profile load
+		IReadOnlyList<GameLogMarkerKind> StatusEffectOrder { get; set; }
+		// The player moved a row, or reset the order: the whole order, as it is now
+		Action<IReadOnlyList<GameLogMarkerKind>> StatusEffectOrderChanged { get; set; }
 	}
 }

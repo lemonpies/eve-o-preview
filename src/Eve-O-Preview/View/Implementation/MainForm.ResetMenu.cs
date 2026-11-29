@@ -874,6 +874,10 @@ namespace EveOPreview.View
 				case "GameLogDecloakEffectBleedColor":
 					this.ResetBleedSetting(entry.PropertyName);
 					break;
+				// The bleeds' order: the default order, the rows with it, saved as unset
+				case "GameLogStatusEffectOrder":
+					this.StatusEffectOrderEdited(BleedOrder.DefaultKinds);
+					break;
 				case "IntelButtonEnabled":
 					this.IntelButtonEnabledEdited((bool)entry.DefaultValue);
 					break;

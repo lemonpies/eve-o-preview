@@ -27,6 +27,16 @@ namespace EveOPreview.Presenters
 			this.View.ClientLabelOutlineSizeChanged = this.UserEdit<int>(this.SaveClientLabelOutlineSize);
 			this.View.ClientLabelFontChanged = this.UserEdit<Font>(this.SaveClientLabelFont);
 			this.View.StatusEffectBleedChanged = this.UserEdit<GameLogMarkerKind, StatusEffectBleed>(this.SaveStatusEffectBleed);
+			this.View.StatusEffectOrderChanged = this.UserEdit<IReadOnlyList<GameLogMarkerKind>>(this.SaveStatusEffectOrder);
+		}
+
+		// The order of the bleeds: the profile keeps it, left out again when it is the default order (BleedOrder.SettingOf), and the
+		// previews set their overlays up again, which takes the order into the bleed's choice (ThumbnailView.MarkerStyleNow)
+		private async void SaveStatusEffectOrder(IReadOnlyList<GameLogMarkerKind> order)
+		{
+			this._configuration.GameLogStatusEffectOrder = BleedOrder.SettingOf(order);
+			await this._mediator.Send(new SaveConfiguration());
+			await this._mediator.Publish(new ThumbnailFrameSettingsUpdated());
 		}
 
 		// Each status effect's three bleed settings as the Overlay page shows them
@@ -108,6 +118,7 @@ namespace EveOPreview.Presenters
 			this.View.ClientLabelOutlineSize = this._configuration.ClientLabelOutlineSize;
 			this.View.ClientLabelFont = this._configuration.ClientLabelFont;
 			this.View.StatusEffectBleeds = this.StatusEffectBleedsOfProfile();
+			this.View.StatusEffectOrder = BleedOrder.KindsOf(this._configuration.GameLogStatusEffectOrder);
 		}
 
 		private async void SaveActiveClientHighlightThickness(int thickness)

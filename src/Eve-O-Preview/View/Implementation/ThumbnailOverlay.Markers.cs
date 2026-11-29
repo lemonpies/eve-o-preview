@@ -5,6 +5,7 @@ using EveOPreview.View.Implementation;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Linq;
 using System.Windows.Forms;
 
 namespace EveOPreview.View
@@ -13,12 +14,15 @@ namespace EveOPreview.View
 	// border's colour and width, and whether the top status effect also tints the preview (GameLogStatusBleed, on by default).
 	// AggressionColour was Under fire's border colour; no border uses it by design, and it stays only while a test outside that task's paths
 	// (OverlayBleedLookTests) builds the style with it. by design it also carries each status effect's own reach, strength and colour of the
-	// bleed (BleedLooks); a style given none paints every effect in its default look
+	// bleed (BleedLooks); a style given none paints every effect in its default look. by design it carries the player's order of the bleeds
+	// (GameLogStatusEffectOrder, BleedOrder); a style given none has the default order
 	public readonly struct MarkerStyle : IEquatable<MarkerStyle>
 	{
 		private readonly BleedLooks _bleedLooks;
+		private readonly IReadOnlyList<GameLogMarkerKind> _effectOrder;
 
-		public MarkerStyle(ZoomAnchor anchor, int sizePercent, Color decloakColour, Color aggressionColour, int borderWidth, bool statusBleed = false, BleedLooks bleedLooks = null)
+		public MarkerStyle(ZoomAnchor anchor, int sizePercent, Color decloakColour, Color aggressionColour, int borderWidth, bool statusBleed = false, BleedLooks bleedLooks = null,
+			IReadOnlyList<GameLogMarkerKind> effectOrder = null)
 		{
 			this.Anchor = anchor;
 			this.SizePercent = sizePercent;
@@ -27,6 +31,8 @@ namespace EveOPreview.View
 			this.BorderWidth = borderWidth;
 			this.StatusBleed = statusBleed;
 			this._bleedLooks = bleedLooks;
+			// Held to BleedOrder's rule, so the order always has the seven kinds once
+			this._effectOrder = (effectOrder == null) ? null : BleedOrder.KindsOf(effectOrder.Select(kind => kind.ToString()));
 		}
 
 		public ZoomAnchor Anchor { get; }
@@ -37,12 +43,14 @@ namespace EveOPreview.View
 		public bool StatusBleed { get; }
 		// Never null: the default looks for a style made without them, the struct's default one included
 		public BleedLooks BleedLooks => this._bleedLooks ?? BleedLooks.Default;
+		// The seven kinds with a bleed, first the one whose bleed shows over the others'; never null
+		public IReadOnlyList<GameLogMarkerKind> EffectOrder => this._effectOrder ?? BleedOrder.DefaultKinds;
 
 		public bool Equals(MarkerStyle other)
 		{
 			return (this.Anchor == other.Anchor) && (this.SizePercent == other.SizePercent) && (this.DecloakColour == other.DecloakColour)
 				&& (this.AggressionColour == other.AggressionColour) && (this.BorderWidth == other.BorderWidth) && (this.StatusBleed == other.StatusBleed)
-				&& this.BleedLooks.Equals(other.BleedLooks);
+				&& this.BleedLooks.Equals(other.BleedLooks) && this.EffectOrder.SequenceEqual(other.EffectOrder);
 		}
 
 		public override bool Equals(object obj)
@@ -52,7 +60,8 @@ namespace EveOPreview.View
 
 		public override int GetHashCode()
 		{
-			return HashCode.Combine(this.Anchor, this.SizePercent, this.DecloakColour, this.AggressionColour, this.BorderWidth, this.StatusBleed, this.BleedLooks);
+			// The order by its first kind: two equal styles have the same, as Equals compares the whole order
+			return HashCode.Combine(this.Anchor, this.SizePercent, this.DecloakColour, this.AggressionColour, this.BorderWidth, this.StatusBleed, this.BleedLooks, this.EffectOrder[0]);
 		}
 	}
 

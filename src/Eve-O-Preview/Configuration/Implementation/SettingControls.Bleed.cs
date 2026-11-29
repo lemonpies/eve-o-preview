@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Drawing;
 using System.Globalization;
 using EveOPreview.Configuration.Implementation;
@@ -17,8 +18,8 @@ namespace EveOPreview.Configuration
 	}
 
 	// The 21 bleed settings of the Overlay page's Status effects list: a slider each for the reach and the strength and a dropdown for the
-	// colour, per effect. Every one is unset (null) by default, which is the default look the painter draws, so a reset leaves the key out
-	// of the profile again. Then the glow's pulse box
+	// colour, per effect. Every one is unset (null) by default, which is the default look the painter draws, so a reset leaves the key out of
+	// the profile again. Then the glow's pulse box and the bleeds' order
 	public static partial class SettingControls
 	{
 		// The Status effects list's headers over the columns: their text is the part's name in the search ("Warp scrambled: Intensity X")
@@ -90,6 +91,13 @@ namespace EveOPreview.Configuration
 			ThumbnailConfiguration defaults = new ThumbnailConfiguration();
 			Register(new SettingControlEntry("GameLogStatusBleedPulse", "GameLogStatusBleedPulseCheckBox", "OverlayTabPage", SettingLevel.Normal, defaults.GameLogStatusBleedPulse,
 				c => c.GameLogStatusBleedPulse, (c, v) => c.GameLogStatusBleedPulse = (bool)v, contextControlName: "GameLogStatusBleedCheckBox"));
+
+			// The order of the bleeds: the list's Priority heading is its control, so its text is the search's ("Status effects (bleed
+			// effects): Priority") and a right click on it resets the order. Unset is the default order, which the tooltip and the Reset menu
+			// name in the effects' names as the page's boxes read them
+			Register(new SettingControlEntry("GameLogStatusEffectOrder", MainForm.StatusEffectPriorityHeaderName, "OverlayTabPage", SettingLevel.Normal, null,
+				c => c.GameLogStatusEffectOrder, (c, v) => c.GameLogStatusEffectOrder = (v is List<string> order) ? new List<string>(order) : null,
+				contextControlName: "StatusEffectsTitleLabel", defaultText: MainForm.StatusEffectOrderDefaultText));
 		}
 
 		// One effect's three settings. The tooltip and the search words of the reach and the strength are the same for every effect (the

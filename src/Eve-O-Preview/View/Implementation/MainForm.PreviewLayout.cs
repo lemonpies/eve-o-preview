@@ -443,7 +443,8 @@ namespace EveOPreview.View
 			return parts;
 		}
 
-		// The effects the window has a toggle for: those the page ticks, while the Status effects switch is on
+		// The effects the window has a toggle for: those the page ticks, while the Status effects switch is on, in the player's order of the
+		// bleeds, as the page's rows stand
 		internal IReadOnlyList<GameLogMarkerKind> DummyPreviewEffects()
 		{
 			if (!this._gameLogChoices.StatusBleed)
@@ -451,7 +452,7 @@ namespace EveOPreview.View
 				return Array.Empty<GameLogMarkerKind>();
 			}
 
-			return MainForm.StatusEffectRows.Where(row => row.Get(this._gameLogChoices)).Select(row => row.Kind).ToList();
+			return this._statusEffectOrder.Where(kind => MainForm.StatusEffectRows.Single(row => row.Kind == kind).Get(this._gameLogChoices)).ToList();
 		}
 
 		// The pickers whose value the drawing takes: a change by the player or a value the presenter pushes (both go through the control)

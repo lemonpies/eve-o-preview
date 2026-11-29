@@ -222,18 +222,17 @@ namespace EveOPreview.View
 	// The Dummy preview window (the page spec): its own small window, opened by the Overlay page's Open dummy preview button and closed by
 	// the small X of its title bar, which shows the page's components that are on, as the page's settings draw them, and follows every edit
 	// of the page at once. A component is dragged between the nine cells and snaps to one when it is let go; the place is the page's
-	// Position setting, so its dropdown follows. Along the bottom, one toggle per status effect the page has ticked shows that effect's
-	// bleed as its settings draw it, one at a time: a preview control and no setting, without the effects' own timers, pulsing as the
-	// previews' glow does when the page's Pulse the glow box is on. The window holds no state of the settings: it reads and writes them
-	// through the main window, which closes it with the page
+	// Position setting, so its dropdown follows. Along the bottom, one toggle per status effect the page has ticked, in the page's order of
+	// the bleeds: with one or several on, the bleed of the one the order puts first shows as its settings draw it, as a preview shows one
+	// bleed at a time. A preview control and no setting, without the effects' own timers, pulsing as the previews' glow does when the page's
+	// Pulse the glow box is on. The window holds no state of the settings: it reads and writes them through the main window, which closes it
+	// with the page
 	internal sealed class DummyPreviewForm : SettingsPopup
 	{
 		private readonly MainForm _owner;
 		private readonly List<CheckBox> _toggles = new List<CheckBox>();
-		// The effect whose bleed is shown, or null
-		private GameLogMarkerKind? _shownEffect;
-		// Above zero while the toggles are set from code: their events then change nothing
-		private int _settingToggles;
+		// The effects whose toggle is on; a toggle made again for its effect keeps its state
+		private readonly HashSet<GameLogMarkerKind> _toggledEffects = new HashSet<GameLogMarkerKind>();
 
 		public DummyPreviewForm(MainForm owner)
 		{
@@ -301,7 +300,16 @@ namespace EveOPreview.View
 		public FlowLayoutPanel Toggles { get; }
 		public Button CloseButton { get; }
 		public IReadOnlyList<CheckBox> EffectToggles => this._toggles;
-		public GameLogMarkerKind? ShownEffect => this._shownEffect;
+
+		// The effect whose bleed is shown: of those toggled on, the first in the order (the toggles stand in it), or null for none
+		public GameLogMarkerKind? ShownEffect
+		{
+			get
+			{
+				CheckBox first = this._toggles.FirstOrDefault(toggle => this._toggledEffects.Contains((GameLogMarkerKind)toggle.Tag));
+				return (first == null) ? (GameLogMarkerKind?)null : (GameLogMarkerKind)first.Tag;
+			}
+		}
 
 		// The toggle of an effect, or null when the page has it unticked
 		public CheckBox ToggleOf(GameLogMarkerKind kind)
@@ -340,14 +348,14 @@ namespace EveOPreview.View
 		internal void ShowValues()
 		{
 			this.RebuildToggles(force: false);
-			DummyStyle style = this._owner.DummyPreviewStyle(this._shownEffect);
+			DummyStyle style = this._owner.DummyPreviewStyle(this.ShownEffect);
 			// The effect's glow pulses as the previews' does, by the page's Pulse the glow box
 			style.BleedPulse = this._owner.StatusBleedPulse;
 			this.View.ShowPlaces(style, this._owner.DummyPreviewPlaces());
 		}
 
-		// One toggle per effect the page ticks, in the page's order; made again only when that list changed. An effect that was shown
-		// and is unticked now is shown no more
+		// One toggle per effect the page ticks, in the page's order; made again only when that list or its order changed. An effect that
+		// was toggled on and is unticked now is toggled off
 		private void RebuildToggles(bool force)
 		{
 			IReadOnlyList<GameLogMarkerKind> effects = this._owner.DummyPreviewEffects();
@@ -356,10 +364,7 @@ namespace EveOPreview.View
 				return;
 			}
 
-			if (this._shownEffect.HasValue && !effects.Contains(this._shownEffect.Value))
-			{
-				this._shownEffect = null;
-			}
+			this._toggledEffects.IntersectWith(effects);
 
 			this.Toggles.SuspendLayout();
 			foreach (CheckBox old in this._toggles)
@@ -378,7 +383,7 @@ namespace EveOPreview.View
 					TextAlign = ContentAlignment.MiddleCenter,
 					AutoSize = true,
 					Text = this._owner.StatusEffectName(kind),
-					Checked = this._shownEffect == kind,
+					Checked = this._toggledEffects.Contains(kind),
 					Margin = new Padding(this.U(1)),
 					UseMnemonic = false
 				};
@@ -395,35 +400,18 @@ namespace EveOPreview.View
 			this.Toggles.ResumeLayout(true);
 		}
 
-		// A toggle switched on shows its effect and switches the one shown before off; switched off, it shows none. No setting changes
+		// A toggle switched on or off: the bleed shown is that of the first effect toggled on (ShownEffect). No setting changes
 		private void ToggleChanged(object sender, EventArgs e)
 		{
-			if (this._settingToggles > 0)
-			{
-				return;
-			}
-
 			CheckBox toggle = (CheckBox)sender;
 			GameLogMarkerKind kind = (GameLogMarkerKind)toggle.Tag;
 			if (toggle.Checked)
 			{
-				this._shownEffect = kind;
-				this._settingToggles++;
-				try
-				{
-					foreach (CheckBox other in this._toggles.Where(other => !ReferenceEquals(other, toggle)))
-					{
-						other.Checked = false;
-					}
-				}
-				finally
-				{
-					this._settingToggles--;
-				}
+				this._toggledEffects.Add(kind);
 			}
-			else if (this._shownEffect == kind)
+			else
 			{
-				this._shownEffect = null;
+				this._toggledEffects.Remove(kind);
 			}
 
 			this.ShowValues();

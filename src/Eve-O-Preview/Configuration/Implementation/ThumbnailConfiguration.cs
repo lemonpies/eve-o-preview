@@ -508,6 +508,11 @@ namespace EveOPreview.Configuration.Implementation
 		public double? GameLogDecloakEffectBleedStrength { get; set; }
 		[JsonProperty(Order = 943, NullValueHandling = NullValueHandling.Ignore)]
 		public Color? GameLogDecloakEffectBleedColor { get; set; }
+		// The order of the status effects' bleeds: the seven kind names, first the one whose bleed shows over the others'. Unset (null) is
+		// the default order, and the key is written only once the player's order differs from it. What a file holds is read by BleedOrder's
+		// rule, which drops an unknown name and adds a missing one. After the bleeds' keys, whose rows it orders
+		[JsonProperty(Order = 944, NullValueHandling = NullValueHandling.Ignore)]
+		public List<string> GameLogStatusEffectOrder { get; set; }
 
 		[JsonProperty(Order = 501)]
 		public bool ShowThumbnailOverlays { get; set; }
