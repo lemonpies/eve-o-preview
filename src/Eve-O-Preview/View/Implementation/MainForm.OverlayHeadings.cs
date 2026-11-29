@@ -29,11 +29,15 @@ namespace EveOPreview.View
 			TableLayoutPanel table = this.OverlayComponentsTable;
 			Label[] headings = table.Controls.OfType<Label>().Where(label => (label != this._dummyPreviewHeader) && (table.GetColumnSpan(label) == 1)).ToArray();
 			CheckBox[] boxes = table.Controls.OfType<CheckBox>().Where(box => (table.GetColumn(box) == MainForm.ComponentColumn) && (table.GetColumnSpan(box) == 1)).ToArray();
-			// The Highlight headings wrap whatever the width: they stand in the row of the Dummy preview's two-line heading, so the wrap
-			// costs no height, and the row is as high as it was before the Dummy preview's column fitted
+			// The host as it stands, and no more than the default window's: the page asks no more than that with the switch on either, whose
+			// window is taller (Task958_TheOverlayPage_FitsTheDefaultWindowsHost_InEveryLanguage)
+			int defaultHost = this.LogicalToDeviceUnits(Ui.DefaultWindowHeight - Ui.TopBarHeight - Ui.FooterHeight);
+			int host = Math.Min(defaultHost, (this._pageHost != null) ? this._pageHost.Height : defaultHost);
+			// The Highlight headings wrap whatever the width. The Dummy preview keeps its column only where the table fits and the page still
+			// fits the host: its two-line heading and its wrapped neighbours cost height the Status events block's cells do not
 			this.WrapComponentsTable(headings, boxes, 1, tableWidth);
 			this.PlaceDummyPreview(inItsColumn: true);
-			if (MainForm.Fits(table, tableWidth))
+			if (MainForm.Fits(table, tableWidth) && (pageAsk() <= host))
 			{
 				return;
 			}
@@ -44,10 +48,6 @@ namespace EveOPreview.View
 				return;
 			}
 
-			// The host as it stands, and no more than the default window's: the page asks no more than that with the switch on either, whose
-			// window is taller (Task958_TheOverlayPage_FitsTheDefaultWindowsHost_InEveryLanguage)
-			int defaultHost = this.LogicalToDeviceUnits(Ui.DefaultWindowHeight - Ui.TopBarHeight - Ui.FooterHeight);
-			int host = Math.Min(defaultHost, (this._pageHost != null) ? this._pageHost.Height : defaultHost);
 			bool fitsTheHost = pageAsk() <= host;
 			for (int step = 1; step <= 3; step++)
 			{
