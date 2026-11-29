@@ -42,14 +42,21 @@ namespace EveOPreview.View
 			if (tableWidth >= this.LogicalToDeviceUnits(Ui.DefaultWindowWidth - MainForm.DefaultPageMargin))
 			{
 				this.PlaceDummyPreview(inItsColumn: true);
+				// Unwrapped first, so the height compared is the page's as it stands without the wraps an earlier pass left
+				this.WrapComponentsTable(headings, boxes, 0, tableWidth);
+				if (MainForm.Fits(table, tableWidth))
+				{
+					return;
+				}
+
 				bool fits = pageAsk() <= host;
-				for (int step = 0; step <= 3; step++)
+				for (int step = 1; step <= 3; step++)
 				{
 					this.WrapComponentsTable(headings, boxes, step, tableWidth);
-					if (fits && (step > 0) && (pageAsk() > host))
+					if (fits && (pageAsk() > host))
 					{
 						this.WrapComponentsTable(headings, boxes, step - 1, tableWidth);
-						return;
+						break;
 					}
 
 					if (MainForm.Fits(table, tableWidth))
@@ -58,7 +65,7 @@ namespace EveOPreview.View
 					}
 				}
 
-				return;
+				// A language whose eight columns fit neither the width nor the height leaves the column, as under the default width
 			}
 
 			// The Highlight headings wrap whatever the width. The Dummy preview keeps its column only where the table fits and the page still
