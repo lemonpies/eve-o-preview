@@ -475,9 +475,46 @@ namespace EveOPreview.View
 		{
 			font.Height = this.LogicalToDeviceUnits(26);
 			font.Margin = new Padding(2, 0, 2, 0);
-			// The font's name and size are its text: as wide as they need
-			this.KeepButtonWide(font, this.LogicalToDeviceUnits(120));
+			// The font's name and size are its text: as wide as they need, up to a width a long name is cut at with an ellipsis, its full
+			// text in the tooltip (the widest column of the components table, it kept the Dummy preview off the page)
+			int minimum = this.LogicalToDeviceUnits(120);
+			int maximum = this.LogicalToDeviceUnits(MainForm.FontButtonMaximumWidth);
+			font.MinimumSize = new Size(minimum, 0);
+			font.AutoEllipsis = true;
+			void Fit()
+			{
+				int needed = TextRenderer.MeasureText(font.Text, font.Font, new Size(int.MaxValue, int.MaxValue), TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine).Width
+					+ this.LogicalToDeviceUnits(16);
+				int width = Math.Min(maximum, Math.Max(minimum, needed));
+				if (font.Width != width)
+				{
+					font.Width = width;
+				}
+
+				this.ShowFontNameInTip(font);
+			}
+
+			font.TextChanged += (sender, e) => Fit();
+			font.FontChanged += (sender, e) => Fit();
+			Fit();
 			return font;
+		}
+
+		// The widest a font button is, in logical pixels
+		private const int FontButtonMaximumWidth = 130;
+
+		// The tips the font buttons were given, before their font's full name was added
+		private readonly System.Collections.Generic.Dictionary<FontButton, string> _fontTipBase = new System.Collections.Generic.Dictionary<FontButton, string>();
+
+		// The font button's tip, then the font's full name and size on a line of its own: the text the button cuts
+		private void ShowFontNameInTip(FontButton font)
+		{
+			if ((this._overlayToolTip == null) || !this._fontTipBase.TryGetValue(font, out string tip))
+			{
+				return;
+			}
+
+			this._overlayToolTip.SetToolTip(font, string.IsNullOrEmpty(tip) ? font.Text : (tip + Environment.NewLine + font.Text));
 		}
 
 		private ColorSwatch StyleSwatch(ColorSwatch swatch, string accessibleKey, string accessibleEnglish)

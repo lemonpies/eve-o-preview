@@ -389,7 +389,15 @@ namespace EveOPreview.View
 		{
 			if (control != null)
 			{
-				this._overlayToolTip.SetToolTip(control, MainForm.GameLogText(key, english));
+				string tip = MainForm.GameLogText(key, english);
+				if (control is FontButton font)
+				{
+					this._fontTipBase[font] = tip;
+					this.ShowFontNameInTip(font);
+					return;
+				}
+
+				this._overlayToolTip.SetToolTip(control, tip);
 			}
 		}
 
