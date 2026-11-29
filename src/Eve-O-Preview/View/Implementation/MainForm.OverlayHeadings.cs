@@ -7,14 +7,18 @@ namespace EveOPreview.View
 {
 	// The Overlay page's components table in a page narrower than the table asks. In English too: at the default window it asked 870 px of
 	// a page of 756 and the Dummy preview's column lay past the window's edge (r326's pictures). The default window's host has about 20 px
-	// of height to spare, so the steps that cost no height come first, and each is taken only while the table does not fit:
-	//  1. The Dummy preview's heading and button leave the last column for the Status events block, whose cells from the font column on
+	// of height to spare. At the default window's width and above, the Dummy preview keeps its column while the table fits there, and else
+	// takes the wraps below, each only while the table does not fit and the page still fits the host; where neither the width nor the
+	// height is enough, the Dummy preview moves to the Status events block (step 4) and the wraps run again. Under that width (the page
+	// may scroll there) the Highlight headings wrap whatever the width and the Dummy preview moves where the table or the host does not
+	// hold it. The steps:
+	//  1. The Highlight block's headings wrap at the width of the controls under them (a line of height)
+	//  2. The other headings wrap so too (another line)
+	//  3. The components' boxes wrap, the widest column in a longer language (their rows grow)
+	//  4. The Dummy preview's heading and button leave the last column for the Status events block, whose cells from the font column on
 	//     are empty: the heading in the block's heading row, the button beside Status events, one line high like the font buttons above;
-// a longer text takes up to three of those cells (DummyButtonSpan) so it keeps its one line, and no row grows (fixer round 1)
-	//  2. The Highlight block's headings wrap at the width of the controls under them (a line of height)
-	//  3. The other headings wrap so too (another line)
-	//  4. The components' boxes wrap, the widest column in a longer language (their rows grow)
-	// Steps 2 to 4 are not taken where they would make a page that fits the host scroll. A heading or a box wraps only at a space, so never narrower than its longest word. Done again whenever the page's layout is (a resize,
+	//     a longer text takes up to three of those cells (DummyButtonSpan) so it keeps its one line
+	// A heading or a box wraps only at a space, so never narrower than its longest word. Done again whenever the page's layout is (a resize,
 	// a language change), so a window wide enough for the eight columns gets them back
 	public partial class MainForm
 	{
@@ -26,10 +30,12 @@ namespace EveOPreview.View
 
 		// The steps that cost height are weighed against the page host's height (pageAsk: the page's height as it stands): a step that would
 		// make a page that fits the host scroll is not taken, and the table keeps the width of the step before. A wider table is cut by the
-		// window's edge, as earlier, but only in a language that has neither the width nor the height (none of the en-US or the
-		// pseudo-locale checks, SettingsWindowTests.Task1097_*); a page that scrolls already takes every step
+		// window's edge, as earlier, but only in a language that has neither the width nor the height (the longer languages;
+		// SettingsWindowTests.Task1097_* names which and by how many px in each language of its sweep); a page that scrolls already takes
+		// every step
 		private void FitComponentsTable(int tableWidth, Func<int> pageAsk)
-		{			TableLayoutPanel table = this.OverlayComponentsTable;
+		{
+			TableLayoutPanel table = this.OverlayComponentsTable;
 			Label[] headings = table.Controls.OfType<Label>().Where(label => (label != this._dummyPreviewHeader) && (table.GetColumnSpan(label) == 1)).ToArray();
 			CheckBox[] boxes = table.Controls.OfType<CheckBox>().Where(box => (table.GetColumn(box) == MainForm.ComponentColumn) && (table.GetColumnSpan(box) == 1)).ToArray();
 			// The host as it stands, and no more than the default window's: the page asks no more than that with the switch on either, whose
