@@ -6,36 +6,95 @@ using System.Windows.Forms;
 namespace EveOPreview.View
 {
 	// The Overlay page's components table in a page narrower than the table asks. In English too: at the default window it asked 870 px of
-	// a page of 756 and the Dummy preview's column lay past the window's edge (r326's pictures). Two steps, each taken only when the table
-	// does not fit without it: the column headings wrap at the width of the controls under them (never narrower than their longest word),
-	// and then the Dummy preview's heading and button leave the last column for a row of their own under the table's blocks, the heading in
-	// the components' column and the button beside it. Done again whenever the page's layout is (a resize, a language change), so a window
-	// wide enough for the eight columns gets them back
+	// a page of 756 and the Dummy preview's column lay past the window's edge (r326's pictures). The default window's host has about 20 px
+	// of height to spare, so the steps that cost no height come first, and each is taken only while the table does not fit:
+	//  1. The Dummy preview's heading and button leave the last column for the Status events block, whose cells from the font column on
+	//     are empty: the heading in the block's heading row, the button beside Status events, one line high like the font buttons above
+	//  2. The Highlight block's headings wrap at the width of the controls under them (a line of height)
+	//  3. The other headings wrap so too (another line)
+	//  4. The components' boxes wrap, the widest column in a longer language (their rows grow)
+	// Steps 2 to 4 are not taken where they would make a page that fits the host scroll. A heading or a box wraps only at a space, so never narrower than its longest word. Done again whenever the page's layout is (a resize,
+	// a language change), so a window wide enough for the eight columns gets them back
 	public partial class MainForm
 	{
-		// The empty row under the blocks the Dummy preview moves to, and its heading (the button is OpenDummyPreviewButton)
-		private int _dummyPreviewRow;
+		// The Dummy preview's heading (the button is OpenDummyPreviewButton)
 		private Label _dummyPreviewHeader;
 
-		// The margins the heading and the button have in their own column, kept for their way back from the row under the blocks
-		private Padding _dummyHeaderColumnMargin;
-		private Padding _dummyButtonColumnMargin;
-
-		private void FitComponentsTable(int tableWidth)
+		// The steps that cost height are weighed against the page host's height (pageAsk: the page's height as it stands): a step that would
+		// make a page that fits the host scroll is not taken, and the table keeps the width of the step before. A wider table is cut by the
+		// window's edge, as earlier, but only in a language that has neither the width nor the height (none of the en-US or the
+		// pseudo-locale checks, SettingsWindowTests.Task1097_*); a page that scrolls already takes every step
+		private void FitComponentsTable(int tableWidth, Func<int> pageAsk)
 		{
 			TableLayoutPanel table = this.OverlayComponentsTable;
 			Label[] headings = table.Controls.OfType<Label>().Where(label => (label != this._dummyPreviewHeader) && (table.GetColumnSpan(label) == 1)).ToArray();
-			foreach (Label heading in headings)
-			{
-				MainForm.SetMaximumWidth(heading, 0);
-			}
-
+			CheckBox[] boxes = table.Controls.OfType<CheckBox>().Where(box => (table.GetColumn(box) == MainForm.ComponentColumn) && (table.GetColumnSpan(box) == 1)).ToArray();
+			this.WrapComponentsTable(headings, boxes, 0, tableWidth);
 			this.PlaceDummyPreview(inItsColumn: true);
-			if (table.GetPreferredSize(Size.Empty).Width <= tableWidth)
+			if (MainForm.Fits(table, tableWidth))
 			{
 				return;
 			}
 
+			this.PlaceDummyPreview(inItsColumn: false);
+			if (MainForm.Fits(table, tableWidth))
+			{
+				return;
+			}
+
+			int host = (this._pageHost != null) ? this._pageHost.Height : int.MaxValue;
+			bool fitsTheHost = pageAsk() <= host;
+			for (int step = 1; step <= 3; step++)
+			{
+				this.WrapComponentsTable(headings, boxes, step, tableWidth);
+				if (fitsTheHost && (pageAsk() > host))
+				{
+					this.WrapComponentsTable(headings, boxes, step - 1, tableWidth);
+					return;
+				}
+
+				if (MainForm.Fits(table, tableWidth))
+				{
+					return;
+				}
+			}
+		}
+
+		// The wraps up to the step: none (0), the Highlight block's headings (1), every heading (2), the components' boxes too (3)
+		private void WrapComponentsTable(Label[] headings, CheckBox[] boxes, int step, int tableWidth)
+		{
+			TableLayoutPanel table = this.OverlayComponentsTable;
+			foreach (Control control in headings.Concat<Control>(boxes))
+			{
+				MainForm.SetMaximumWidth(control, 0);
+			}
+
+			if (step >= 1)
+			{
+				int highlightRow = table.GetRow(this.HighlightColorLabel);
+				MainForm.WrapHeadings(table, headings.Where(heading => table.GetRow(heading) == highlightRow).ToArray());
+			}
+
+			if (step >= 2)
+			{
+				MainForm.WrapHeadings(table, headings);
+			}
+
+			if (step >= 3)
+			{
+				MainForm.WrapBoxes(boxes, table.GetPreferredSize(Size.Empty).Width - tableWidth);
+				MainForm.WrapHeadings(table, headings.Where(heading => table.GetColumn(heading) == MainForm.ComponentColumn).ToArray());
+			}
+		}
+
+		private static bool Fits(TableLayoutPanel table, int tableWidth)
+		{
+			return table.GetPreferredSize(Size.Empty).Width <= tableWidth;
+		}
+
+		// Each heading as wide as the widest control under it in its column, or its longest word where that is wider
+		private static void WrapHeadings(TableLayoutPanel table, Label[] headings)
+		{
 			foreach (Label heading in headings)
 			{
 				int column = table.GetColumn(heading);
@@ -44,32 +103,46 @@ namespace EveOPreview.View
 					.Select(cell => (cell.AutoSize ? cell.GetPreferredSize(Size.Empty).Width : cell.Width) + cell.Margin.Horizontal)
 					.DefaultIfEmpty(0)
 					.Max() - heading.Margin.Horizontal;
-				// A heading wraps only at a space: a word longer than the column's controls widens the column to the word, not past it
 				room = Math.Max(room, MainForm.WidestWord(heading));
+				MainForm.SetMaximumWidth(heading, 0);
 				if (heading.GetPreferredSize(Size.Empty).Width > room)
 				{
 					MainForm.SetMaximumWidth(heading, room);
 				}
 			}
+		}
 
-			if (table.GetPreferredSize(Size.Empty).Width <= tableWidth)
+		// The components' boxes narrower by the width the table is too wide, each down to its longest word and its check mark
+		private static void WrapBoxes(CheckBox[] boxes, int excess)
+		{
+			if (boxes.Length == 0)
 			{
 				return;
 			}
 
-			this.PlaceDummyPreview(inItsColumn: false);
+			int target = boxes.Max(box => box.GetPreferredSize(Size.Empty).Width) - excess;
+			foreach (CheckBox box in boxes)
+			{
+				int width = box.GetPreferredSize(Size.Empty).Width;
+				if (width > target)
+				{
+					int checkMark = width - TextRenderer.MeasureText(box.Text, box.Font).Width;
+					MainForm.SetMaximumWidth(box, Math.Max(target, checkMark + MainForm.WidestWord(box)));
+				}
+			}
 		}
 
-		// The Dummy preview's heading and button: over each other in the table's last column, two rows high, or in the row under the blocks,
-		// the heading in the components' column and the button over the size and position columns, which are wider than it together
+		// The Dummy preview's heading and button: over each other in the table's last column, the button two rows high, or in the Status
+		// events block, the heading in its heading row and the button beside Status events, both in the font column
 		private void PlaceDummyPreview(bool inItsColumn)
 		{
 			TableLayoutPanel table = this.OverlayComponentsTable;
 			Label heading = this._dummyPreviewHeader;
 			Button button = this.OpenDummyPreviewButton;
+			int eventsRow = table.GetRow(this.GameLogEnabledCheckBox);
 			TableLayoutPanelCellPosition headingCell = inItsColumn
 				? new TableLayoutPanelCellPosition(MainForm.DummyColumn, 0)
-				: new TableLayoutPanelCellPosition(MainForm.ComponentColumn, this._dummyPreviewRow);
+				: new TableLayoutPanelCellPosition(MainForm.FontColumn, eventsRow - 1);
 			if (table.GetCellPosition(heading).Equals(headingCell))
 			{
 				return;
@@ -78,50 +151,57 @@ namespace EveOPreview.View
 			table.SuspendLayout();
 			if (inItsColumn)
 			{
-				table.SetColumnSpan(button, 1);
+				// The sizes BuildComponentsTable and BuildOpenDummyPreviewButton gave them, taken from the controls they match (two swatches
+				// wide, two font buttons high; the gap of a block's heading), so they follow a change of scale the page has had since
+				int gap = this.ActiveClientOutlineStyleLabel.Margin.Top;
+				int edge = this.btnLabelFont.Margin.Left;
+				button.Size = new Size(2 * this.OverlayLabelColorButton.Width, 2 * this.btnLabelFont.Height);
 				table.SetCellPosition(heading, headingCell);
 				table.SetCellPosition(button, new TableLayoutPanelCellPosition(MainForm.DummyColumn, 1));
 				table.SetRowSpan(button, 2);
-				heading.Margin = this._dummyHeaderColumnMargin;
-				heading.Anchor = AnchorStyles.Left | AnchorStyles.Bottom;
-				button.Margin = this._dummyButtonColumnMargin;
+				heading.Margin = new Padding(gap, edge, edge, 0);
+				button.Margin = new Padding(gap, edge, edge, edge);
 			}
 			else
 			{
-				this._dummyHeaderColumnMargin = heading.Margin;
-				this._dummyButtonColumnMargin = button.Margin;
 				table.SetRowSpan(button, 1);
 				table.SetCellPosition(heading, headingCell);
-				table.SetCellPosition(button, new TableLayoutPanelCellPosition(MainForm.SizeColumn, this._dummyPreviewRow));
-				table.SetColumnSpan(button, MainForm.FontColumn - MainForm.SizeColumn);
-				// A block of its own: the gap above it is the one above the Highlight block, and it starts at the components' edge
-				int left = this.ShowThumbnailOverlaysCheckBox.Margin.Left;
-				int top = this.ActiveClientOutlineStyleLabel.Margin.Top;
-				heading.Margin = new Padding(left, top, heading.Margin.Right, 0);
-				heading.Anchor = AnchorStyles.Left;
-				button.Margin = new Padding(left, top, button.Margin.Right, button.Margin.Bottom);
+				table.SetCellPosition(button, new TableLayoutPanelCellPosition(MainForm.FontColumn, eventsRow));
+				// The heading stands as the block's other headings do, and the button as the font buttons above it: as wide and as high, where
+				// its text fits them on one line, else the two lines of its own column
+				heading.Margin = table.GetControlFromPosition(MainForm.PositionColumn, eventsRow - 1).Margin;
+				button.Margin = this.btnLabelFont.Margin;
+				int room = new Control[] { this.btnLabelFont, this.SystemNameLabelFontButton, this.ClientLabelFontButton }.Max(font => font.Width);
+				int oneLine = TextRenderer.MeasureText(button.Text, button.Font, new Size(int.MaxValue, int.MaxValue), TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine).Width
+					+ this.LogicalToDeviceUnits(16);
+				if (oneLine <= room)
+				{
+					button.Size = new Size(room, this.btnLabelFont.Height);
+				}
 			}
 
+			// The heading wraps over the button it names
+			heading.MaximumSize = new Size(button.Width, 0);
 			MainForm.TabByCells(table);
 			table.ResumeLayout(true);
 		}
 
-		// The widest word of a label's text, as wide as the label needs it
-		private static int WidestWord(Label label)
+		// The widest word of a control's text, as wide as the control needs it
+		private static int WidestWord(Control control)
 		{
-			return label.Text.Split((char[])null, StringSplitOptions.RemoveEmptyEntries)
-				.Select(word => TextRenderer.MeasureText(word, label.Font).Width)
+			return control.Text.Split((char[])null, StringSplitOptions.RemoveEmptyEntries)
+				.Select(word => TextRenderer.MeasureText(word, control.Font).Width)
 				.DefaultIfEmpty(0)
-				.Max() + label.Padding.Horizontal;
+				.Max() + control.Padding.Horizontal;
 		}
 
-		// A width of 0 leaves the label as wide as its text
-		private static void SetMaximumWidth(Label label, int width)
+		// A width of 0 leaves the control as wide as its text
+		private static void SetMaximumWidth(Control control, int width)
 		{
 			Size maximum = new Size(width, 0);
-			if (label.MaximumSize != maximum)
+			if (control.MaximumSize != maximum)
 			{
-				label.MaximumSize = maximum;
+				control.MaximumSize = maximum;
 			}
 		}
 	}

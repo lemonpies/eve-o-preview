@@ -489,21 +489,12 @@ namespace EveOPreview.View
 					this.OverlayComponentsTable.PerformLayout();
 				}
 
-				this.FitComponentsTable(overlayPanel.ClientSize.Width);
 				this.FitPickerLabels(overlayPanel.ClientSize.Width);
 				this.OverlayIntroLabel.MaximumSize = new Size(Math.Max(1, overlayPanel.ClientSize.Width - this.LogicalToDeviceUnits(12)), 0);
-				overlayPanel.PerformLayout();
+				// The table's fit last: it weighs the height its wraps cost against the host's, with the other rows laid out
+				this.FitComponentsTable(overlayPanel.ClientSize.Width, () => this.OverlayPageAsk(overlayPanel));
 
-				int maxBottom = 0;
-				foreach (Control row in overlayPanel.Controls)
-				{
-					maxBottom = Math.Max(maxBottom, row.Bottom);
-				}
-
-				int borderHeight = Math.Max(2, overlayPanel.Height - overlayPanel.ClientSize.Height);
-				int frameAndPaddingH = this.OverlayTabPage.Padding.Vertical + borderHeight;
-				int innerPad = this.LogicalToDeviceUnits(Ui.PagePadding);
-				Size newMinSize = new Size(this.LogicalToDeviceUnits(495), Math.Max(this.LogicalToDeviceUnits(345), maxBottom + innerPad + frameAndPaddingH));
+				Size newMinSize = new Size(this.LogicalToDeviceUnits(495), Math.Max(this.LogicalToDeviceUnits(345), this.OverlayPageAsk(overlayPanel)));
 				if (this.OverlayTabPage.MinimumSize != newMinSize)
 				{
 					this.OverlayTabPage.MinimumSize = newMinSize;
@@ -513,6 +504,22 @@ namespace EveOPreview.View
 			{
 				this._updatingOverlayLayout = false;
 			}
+		}
+
+		// The height the page's rows need, laid out as they stand: the lowest row's bottom, the page's padding and the panel's frame
+		private int OverlayPageAsk(Panel overlayPanel)
+		{
+			overlayPanel.PerformLayout();
+			int maxBottom = 0;
+			foreach (Control row in overlayPanel.Controls)
+			{
+				maxBottom = Math.Max(maxBottom, row.Bottom);
+			}
+
+			int borderHeight = Math.Max(2, overlayPanel.Height - overlayPanel.ClientSize.Height);
+			int frameAndPaddingH = this.OverlayTabPage.Padding.Vertical + borderHeight;
+			int innerPad = this.LogicalToDeviceUnits(Ui.PagePadding);
+			return maxBottom + innerPad + frameAndPaddingH;
 		}
 	}
 }
