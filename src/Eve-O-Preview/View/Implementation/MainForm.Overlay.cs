@@ -479,7 +479,8 @@ namespace EveOPreview.View
 				return;
 			}
 
-			Panel overlayPanel = this.OverlayTabPage.Controls["OverlaySettingsPanel"] as Panel;
+			// The page's content, on the page or in the setup wizard's Overlay screen (MainForm.OverlayLend.cs), where it is fitted to the screen
+			Panel overlayPanel = this._overlaySettingsPanel;
 			if (overlayPanel == null || this.OverlayComponentsTable == null)
 			{
 				return;
@@ -504,6 +505,11 @@ namespace EveOPreview.View
 				this.OverlayIntroLabel.MaximumSize = new Size(Math.Max(1, overlayPanel.ClientSize.Width - this.LogicalToDeviceUnits(12)), 0);
 				// The table's fit last: it weighs the height its wraps cost against the host's, with the other rows laid out
 				this.FitComponentsTable(overlayPanel.ClientSize.Width, () => this.OverlayPageAsk(overlayPanel));
+				if (this.OverlayPageLent)
+				{
+					this.FitLentOverlayPanel(overlayPanel);
+					return;
+				}
 
 				Size newMinSize = new Size(this.LogicalToDeviceUnits(495), Math.Max(this.LogicalToDeviceUnits(345), this.OverlayPageAsk(overlayPanel)));
 				if (this.OverlayTabPage.MinimumSize != newMinSize)

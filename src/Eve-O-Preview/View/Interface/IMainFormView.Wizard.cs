@@ -181,12 +181,8 @@ namespace EveOPreview.View
 		string ThumbnailSizeMonitor { get; set; }
 		Action<int> WizardOpacityChosen { get; set; }
 		Action<bool> WizardSnapChosen { get; set; }
-		// Screen 5: Show advanced options, and the "Where next?" choice that closes the wizard as finished and opens that page (the
-		// page's key, e.g. "CharactersTabPage")
+		// Screen 5: Show advanced options (took its "Where next?" list of pages away: Finish leaves the window on its page)
 		Action<bool> WizardShowAdvancedChosen { get; set; }
-		Action<string> WizardOpenPageRequested { get; set; }
-		// Screen 5: the key of the page Finish goes to, which the list marks as recommended (read whenever the screen is shown)
-		Func<string> WizardRecommendedPageRequested { get; set; }
 		// Screen 5's list: what is set, read back from the settings
 		Func<IReadOnlyList<string>> WizardSummaryRequested { get; set; }
 

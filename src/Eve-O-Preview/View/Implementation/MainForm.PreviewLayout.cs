@@ -320,7 +320,8 @@ namespace EveOPreview.View
 			return this.OpenDummyPreviewButton;
 		}
 
-		// The button was clicked: the window, beside the settings window, or where it was when it closed last; an open one comes to the front
+		// The button was clicked: the window, beside the settings window (beside the setup wizard while the page is lent to it), or where it
+		// was when it closed last; an open one comes to the front
 		internal void ShowDummyPreviewWindow()
 		{
 			if (this._dummyPreviewWindow != null)
@@ -336,7 +337,7 @@ namespace EveOPreview.View
 			}
 			else
 			{
-				window.Show(this);
+				window.Show(this.DummyPreviewOwner);
 			}
 		}
 
@@ -346,8 +347,9 @@ namespace EveOPreview.View
 			DummyPreviewForm window = new DummyPreviewForm(this);
 			this.ThemeSettingsPopup(window);
 			this._dummyPreviewWindow = window;
+			Form owner = this.DummyPreviewOwner;
 			window.Bounds = this._dummyPreviewBounds ?? new Rectangle(
-				new Point(this.Right - window.Width - this.LogicalToDeviceUnits(24), this.Top + this.LogicalToDeviceUnits(80)), window.Size);
+				new Point(owner.Right - window.Width - this.LogicalToDeviceUnits(24), owner.Top + this.LogicalToDeviceUnits(80)), window.Size);
 			window.FormClosing += (sender, e) => this._dummyPreviewBounds = window.Bounds;
 			window.Disposed += (sender, e) =>
 			{
@@ -359,7 +361,8 @@ namespace EveOPreview.View
 			return window;
 		}
 
-		// The window goes with the page: when another page is shown, the settings window is hidden, or it closes (KeptOpenWindows)
+		// The window goes with the page: when another page is shown, the settings window is hidden, or it closes (KeptOpenWindows), and when
+		// the page is lent to the setup wizard or comes back from it (MainForm.OverlayLend.cs)
 		internal void CloseDummyPreviewWindow()
 		{
 			DummyPreviewForm window = this._dummyPreviewWindow;

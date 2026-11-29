@@ -46,8 +46,6 @@ namespace EveOPreview.View
 				hint.MaximumSize = new Size(width - hint.Margin.Left, 0);
 			}
 
-			this.ApplyWhereNextWidths(width);
-
 			this.GrowToScreen();
 		}
 
@@ -165,13 +163,14 @@ namespace EveOPreview.View
 		}
 
 		// A size set while the window lays out does not lay it out again (the layout asked for then is dropped), so the window that grew for
-		// the groups page lays out once more at its new width: the texts' wrap widths and the docked rows. The page's outer columns can take
-		// some of the new width, so it is measured again, a bounded number of times
+		// the groups page or the Overlay page (WizardForm.OverlayPage.cs) lays out once more at its new size: the texts' wrap widths and the
+		// docked rows. The pages take some of the new room (the Characters page's outer columns, the Overlay page's wraps), so they are
+		// measured again, a bounded number of times
 		protected override void OnLayout(LayoutEventArgs levent)
 		{
 			this.ApplyWidths();
 			base.OnLayout(levent);
-			for (int pass = 0; (pass < 3) && this.GrowToGroupsPage(); pass++)
+			for (int pass = 0; (pass < 3) && (this.GrowToGroupsPage() || this.GrowToOverlayPage()); pass++)
 			{
 				this.ApplyWidths();
 				base.OnLayout(levent);

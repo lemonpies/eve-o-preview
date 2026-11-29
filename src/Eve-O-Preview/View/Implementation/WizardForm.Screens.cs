@@ -50,6 +50,8 @@ namespace EveOPreview.View
 		// the main gestures on a preview, and where the list of every one is
 		public Label MouseNoteLabel { get; private set; }
 		public CheckBox ShowAdvancedCheckBox { get; private set; }
+		// The one line on window mode and keeping EVE-O running (with the tray setting off, it adds what closing the window does)
+		public Label StartNoteLabel { get; private set; }
 		// Keep my settings next to EVE-O (portable): ticked and unavailable once they are; not shown where the choice does not apply
 		public CheckBox PortableCheckBox { get; private set; }
 
@@ -380,15 +382,16 @@ namespace EveOPreview.View
 			WizardForm.AddRow(screen, WizardForm.NewFill("PreviewsFill"), true);
 		}
 
-		// The Done screen: what is set, as a list, Show advanced options, the "Where next?" list of pages, a line on window mode, and the
-		// choice of keeping the settings next to EVE-O
+		// The Done screen: what is set, as a list, Show advanced options, a line on window mode, and the choice of keeping the settings next to
+		// EVE-O. the "Where next?" list of pages is gone, as every page it named is a screen of the wizard now or will be; Finish leaves the
+		// settings window on the page it showed when the wizard opened
 		private void BuildDoneScreen(WizardState state)
 		{
 			TableLayoutPanel screen = this.NewScreen(WizardScreenId.Done, "DoneScreen");
 			this._doneIntroLabel = this.NewWrappingLabel("DoneIntroLabel");
 			// the list takes the height its lines need (ShowSummary), with its own scroll bar past that
 			this.SummaryList = new ListBox { Name = "SummaryList", Dock = DockStyle.Top, IntegralHeight = false, Margin = new Padding(0, 0, 0, 8), HorizontalScrollbar = true };
-			this.BuildWhereNext();
+			this.StartNoteLabel = this.NewWrappingLabel("StartNoteLabel");
 			this.ShowAdvancedCheckBox = this.NewCheckBox("ShowAdvancedCheckBox");
 			this.ShowAdvancedCheckBox.Checked = !state.ShowAdvancedOptions;
 			this.ShowAdvancedCheckBox.CheckedChanged += (sender, e) =>
@@ -397,10 +400,6 @@ namespace EveOPreview.View
 				{
 					this.ShowAdvancedChosen?.Invoke(!this.ShowAdvancedCheckBox.Checked);
 				}
-
-				// The list follows the box, whoever ticked it (the window's boxes set this one too)
-				this.RefreshWhereNextTexts();
-				this.ApplyWidths();
 			};
 
 			// The opt-out of the AppData default: asked for here, done when the wizard closes (so it copies the settings as they end up)
@@ -434,8 +433,6 @@ namespace EveOPreview.View
 			WizardForm.AddRow(screen, this.KeysNoticeLabel);
 			WizardForm.AddRow(screen, this.MouseNoteLabel);
 			WizardForm.AddRow(screen, this.ShowAdvancedCheckBox);
-			WizardForm.AddRow(screen, this._whereNextHeadingLabel);
-			WizardForm.AddRow(screen, this.WhereNextList);
 			WizardForm.AddRow(screen, this.StartNoteLabel);
 			WizardForm.AddRow(screen, this.PortableCheckBox);
 			WizardForm.AddRow(screen, this._portableHintLabel);

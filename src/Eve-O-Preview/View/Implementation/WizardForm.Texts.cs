@@ -16,13 +16,17 @@ namespace EveOPreview.View
 			this.RefreshLoginAndSwitchingTexts();
 			this.RefreshPreviewsTexts();
 			this.RefreshCycleGroupsTexts();
+			this.RefreshOverlayPageTexts();
 
 			this._doneIntroLabel.Text = WizardForm.WizardText("Screen5.Intro", "This is set now:");
 			this.MouseNoteLabel.Text = WizardForm.WizardText("MouseNote",
 				"On a preview, a click brings that client to the front, Shift + click leaves it out of cycling (or takes it back in) and a right-button drag moves the preview. The Previews page lists every mouse action under Mouse on previews.");
 			this.ShowAdvancedCheckBox.Text = WizardForm.WizardText("ShowAdvancedCheckBox", "Hide advanced options");
 			FormToolTips.For(this).SetToolTip(this.ShowAdvancedCheckBox, WizardForm.WizardText("ShowAdvancedCheckBox.ToolTip", "Hide advanced settings across all pages"));
-			this.RefreshWhereNextTexts();
+			// The tray line follows the profile brought in (ShowImportedProfile sets the state's setting, then calls this)
+			this.StartNoteLabel.Text = this._state.MinimizeToTray
+				? WizardForm.WizardText("StartNote", "Start your EVE clients in window mode, not fullscreen, and keep EVE-O running.")
+				: WizardForm.WizardText("StartNoteNoTray", "Start your EVE clients in window mode, not fullscreen, and keep EVE-O running. Closing this window ends EVE-O.");
 			this.PortableCheckBox.Text = WizardForm.WizardText("PortableCheckBox", "Keep my settings next to EVE-O (portable)");
 			this._portableHintLabel.Text = this._portableIsOn
 				? WizardForm.WizardText("PortableHintOn", "EVE-O keeps your settings in a Profiles folder next to EVE-O.exe, so the whole folder can be moved or copied.")
@@ -80,6 +84,9 @@ namespace EveOPreview.View
 					break;
 				case WizardScreenId.Previews:
 					title = WizardForm.WizardText("Screen4.Title", "Previews");
+					break;
+				case WizardScreenId.OverlayPage:
+					title = WizardForm.WizardText("ScreenOverlay.Title", "Overlay");
 					break;
 				case WizardScreenId.Done:
 					title = WizardForm.WizardText("Screen5.Title", "Done");
