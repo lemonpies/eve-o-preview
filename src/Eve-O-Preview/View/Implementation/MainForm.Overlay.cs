@@ -459,6 +459,9 @@ namespace EveOPreview.View
 				"The folder that holds Gamelogs and Chatlogs, for EVE under Wine or Proton in another prefix than EVE-O's. Default: none");
 
 			this.InitClientLabelToolTips();
+			// That tip is set apart from SetOverlayTip: the full font name goes in front of it as it does for the other font buttons
+			this._fontTipBase[this.ClientLabelFontButton] = this._overlayToolTip.GetToolTip(this.ClientLabelFontButton);
+			this.ShowFontNameInTip(this.ClientLabelFontButton);
 		}
 
 		private bool _updatingOverlayLayout;
