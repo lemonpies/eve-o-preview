@@ -128,7 +128,8 @@ namespace EveOPreview.View
 		public IReadOnlyList<string> RefusedMarkers { get; set; } = Array.Empty<string>();
 		public bool HideSystemName { get; set; }
 		public bool NoLoginSupport { get; set; }
-		// Forget is offered: the client is not open and something of the title is saved (or listed) to forget
+		// Forget is offered: the client is not open and something of the title is saved (listed) to forget; or the row is an entry of
+		// another program's window, open or not, which Forget takes away
 		public bool CanForget { get; set; }
 		// The character's game log is not read (the app-wide opt out, game-log design 4.1)
 		public bool GameLogOptedOut { get; set; }

@@ -6,11 +6,12 @@ using EveOPreview.Configuration.Implementation;
 
 namespace EveOPreview.Presenters
 {
-	// Forget on the Characters page (settings GUI plan 4.1, 4.8 item 7): the selected row leaves all 21 per-client settings of
-	// the active profile (ThumbnailConfiguration.ForgetClient), the rows added with "+ Add character…", and the imported rows
-	// of the app-wide list (those leave every profile). Settings the title has in other profiles stay; the launcher identity
-	// store is not touched. Refused for an open client, whose settings would be written again as it is used. The view confirms
-	// first and names what goes, the cycle groups that still hold the character among it.
+	// Forget on the Characters page (settings GUI plan 4.1, 4.8 item 7): the selected row leaves all 21 per-client settings of the active
+	// profile (ThumbnailConfiguration.ForgetClient), the rows added with "+ Add character…", and the imported rows of the app-wide list
+	// (those leave every profile). Settings the title has in other profiles stay; the launcher identity store is not touched. Refused for
+	// an open client, whose settings would be written again as it is used. The view confirms first and names what goes, the cycle groups
+	// that still hold the character among it. The row of another program's entry is no character's: its Forget takes the entry away, as
+	// the Other programs tab's untick does.
 	public partial class MainFormPresenter
 	{
 		// How many times a profile was loaded (LoadApplicationSettings: a switch, a reloaded file). A Forget question that was open
@@ -32,16 +33,26 @@ namespace EveOPreview.Presenters
 				&& string.Equals((known ?? string.Empty).Trim(), name, StringComparison.OrdinalIgnoreCase)).ToList();
 		}
 
-		// A row is offered for Forget when its client is not open and there is something to forget
+		// A row is offered for Forget when its client is not open and there is something to forget. An entry of another program's window
+		// is offered open or not: its Forget takes the entry away, as the Other programs tab's untick does for an open window
 		private bool CanForgetTitle(string title, bool isOpen, bool hasSettings, bool added)
 		{
-			return !isOpen && (hasSettings || added || (this.ImportedEntriesOf(title).Count > 0));
+			return (this.ApplicationEntryOf(title).Entry != null) || (!isOpen && (hasSettings || added || (this.ImportedEntriesOf(title).Count > 0)));
 		}
 
 		private void ForgetCharacter(string title)
 		{
 			if (!(this._configuration is ThumbnailConfiguration profile) || string.IsNullOrEmpty(title))
 			{
+				return;
+			}
+
+			if (this.ApplicationEntryOf(title).Entry != null)
+			{
+				// An entry of another program's window: it goes as the Other programs tab's untick takes it (TickOpenWindow), with the same
+				// question, which names the cycle groups that hold it; what is saved under its name stays
+				List<string> holding = this.CycleGroups.Where(group => MainFormPresenter.CyclePositionOf(group, title) > 0).Select(group => group.Name).ToList();
+				this.RemoveApplicationEntry(title, holding);
 				return;
 			}
 
