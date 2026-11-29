@@ -36,36 +36,35 @@ namespace EveOPreview.View
 			// window is taller (Task958_TheOverlayPage_FitsTheDefaultWindowsHost_InEveryLanguage)
 			int defaultHost = this.LogicalToDeviceUnits(Ui.DefaultWindowHeight - Ui.TopBarHeight - Ui.FooterHeight);
 			int host = Math.Min(defaultHost, (this._pageHost != null) ? this._pageHost.Height : defaultHost);
-			// At the default window's width and above, the Dummy preview keeps its column and no row is added: the table gets its width from
-			// the font buttons' limit and from the wraps, each taken only while the table does not fit. Under it (scrolling is allowed
-			// there) the Dummy preview may leave the column
+			// At the default window's width and above, the Dummy preview keeps its column where the table fits there (its width from the font
+			// buttons' limit) and the page fits the host; no wrap is taken then. Else it takes the Status events cells and the wraps follow
+			// only while the page fits the host. Under that width (scrolling is allowed there) the steps below run
 			if (tableWidth >= this.LogicalToDeviceUnits(Ui.DefaultWindowWidth - MainForm.DefaultPageMargin))
 			{
 				this.PlaceDummyPreview(inItsColumn: true);
 				// Unwrapped first, so the height compared is the page's as it stands without the wraps an earlier pass left
 				this.WrapComponentsTable(headings, boxes, 0, tableWidth);
-				if (MainForm.Fits(table, tableWidth))
+				if (MainForm.Fits(table, tableWidth) && (pageAsk() <= host))
 				{
 					return;
 				}
 
+				// The column as it stands asks more height than the host gives (measured: 560 of 540 in English, 538 with the heading and the
+				// button in the Status events cells), so the Dummy preview takes the cells, which add no row; then the wraps, while the page
+				// still fits the host
+				this.PlaceDummyPreview(inItsColumn: false);
 				bool fits = pageAsk() <= host;
-				for (int step = 1; step <= 3; step++)
+				for (int step = 1; (step <= 3) && !MainForm.Fits(table, tableWidth); step++)
 				{
 					this.WrapComponentsTable(headings, boxes, step, tableWidth);
 					if (fits && (pageAsk() > host))
 					{
 						this.WrapComponentsTable(headings, boxes, step - 1, tableWidth);
-						break;
-					}
-
-					if (MainForm.Fits(table, tableWidth))
-					{
 						return;
 					}
 				}
 
-				// A language whose eight columns fit neither the width nor the height leaves the column, as under the default width
+				return;
 			}
 
 			// The Highlight headings wrap whatever the width. The Dummy preview keeps its column only where the table fits and the page still
