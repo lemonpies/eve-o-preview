@@ -7,11 +7,12 @@ using EveOPreview.Configuration.Import;
 
 namespace EveOPreview.View
 {
-	// The setup wizard (settings GUI plan 3.10, step 13b): the view methods the presenter drives it with, and the events its
-	// screens report. The wizard form is created when it is opened and disposed when it closes (plan 9.2 rules 1 and 8); the
-	// window builds nothing of it before. Its screen after the first page is this window's Characters page, lent to it
-	// (MainForm.CharactersLend.cs): the page's own buttons import, the same as here, and its "Import configuration…" (shown only
-	// there) goes to the wizard's configuration import (WizardBringInRequested, WizardBringInFolderRequested)
+	// The setup wizard (settings GUI plan 3.10, step 13b): the view methods the presenter drives it with, and the events its screens report.
+	// The wizard form is created when it is opened and disposed when it closes (plan 9.2 rules 1 and 8); the window builds nothing of it
+	// before. Its screen after the first page is this window's Characters page, lent to it (MainForm.CharactersLend.cs): the page's own
+	// buttons import, the same as here, and its "Import configuration…" (shown only there) goes to the wizard's configuration import
+	// (WizardBringInRequested, WizardBringInFolderRequested). Its Overlay screen has this window's Overlay page the same way
+	// (MainForm.OverlayLend.cs)
 	public partial class MainForm
 	{
 		private WizardForm _wizard;
@@ -50,8 +51,6 @@ namespace EveOPreview.View
 		public Action<int> WizardOpacityChosen { get; set; }
 		public Action<bool> WizardSnapChosen { get; set; }
 		public Action<bool> WizardShowAdvancedChosen { get; set; }
-		public Action<string> WizardOpenPageRequested { get; set; }
-		public Func<string> WizardRecommendedPageRequested { get; set; }
 		public Func<IReadOnlyList<string>> WizardSummaryRequested { get; set; }
 
 		// The open wizard, or null
@@ -109,8 +108,7 @@ namespace EveOPreview.View
 			wizard.ShowAdvancedChosen = show => this.WizardShowAdvancedChosen?.Invoke(show);
 			wizard.CheckForUpdatesChosen = on => this.WizardCheckForUpdatesChosen?.Invoke(on);
 			wizard.GameLogFeaturesDisabledChosen = disabled => this.WizardGameLogFeaturesDisabledChosen?.Invoke(disabled);
-			wizard.OpenPageRequested = page => this.WizardOpenPageRequested?.Invoke(page);
-			wizard.RecommendedPageRequested = () => this.WizardRecommendedPageRequested?.Invoke();
+			this.WireWizardOverlay(wizard);
 			wizard.SummaryRequested = () => this.WizardSummaryRequested?.Invoke() ?? Array.Empty<string>();
 
 			// The look of every popup the window opens: the fallback colours (Windows 10, Wine) and the muted greys on top of them
@@ -131,9 +129,10 @@ namespace EveOPreview.View
 
 			this._wizard = null;
 			this._wizardAwaitingShow = false;
-			// The Characters page comes back when the wizard's screen is left or the wizard is disposed (WizardForm.Dispose); a wizard that
-			// ends otherwise gives it back here
+			// The Characters and Overlay pages come back when the wizard's screen is left or the wizard is disposed (WizardForm.Dispose); a
+			// wizard that ends otherwise gives them back here
 			this.ReturnCharactersPage();
+			this.ReturnOverlayPage();
 		}
 
 		// The first page's "Disable all game log related features" follows a refusal the presenter lifted or set behind it (a yes to an

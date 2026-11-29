@@ -74,12 +74,15 @@ namespace EveOPreview.View
 		}
 
 		// The control of the lent Characters page that has the focus (WizardForm.CycleGroups.cs), when it is one that takes Enter and Esc
-		// itself in the settings window: a text box (the label and name boxes, the grid's cell being typed in) and a key box take both, the
-		// grid takes Enter. Without this, Enter there would be Next and Esc the question to leave the wizard
+		// itself in the settings window: a text box (the label and name boxes, the grid's cell being typed) and a key box take both, the
+		// grid takes Enter. Without this, Enter there would be Next and Esc the question to leave the wizard. the lent Overlay page's text
+		// box (the logs location) the same (WizardForm.OverlayPage.cs)
 		private bool LentPageTakesKey(Keys keyData)
 		{
 			Keys keyCode = keyData & Keys.KeyCode;
-			if (((keyCode != Keys.Enter) && (keyCode != Keys.Escape)) || (this.CurrentScreen != WizardScreenId.CharactersPage))
+			Panel lentHost = (this.CurrentScreen == WizardScreenId.CharactersPage) ? this.GroupsPageHost
+				: ((this.CurrentScreen == WizardScreenId.OverlayPage) ? this.OverlayPageHost : null);
+			if (((keyCode != Keys.Enter) && (keyCode != Keys.Escape)) || (lentHost == null))
 			{
 				return false;
 			}
@@ -90,7 +93,7 @@ namespace EveOPreview.View
 				focused = container.ActiveControl;
 			}
 
-			if ((focused == null) || !this.GroupsPageHost.Contains(focused))
+			if ((focused == null) || !lentHost.Contains(focused))
 			{
 				return false;
 			}
@@ -117,14 +120,7 @@ namespace EveOPreview.View
 				// A number typed in a box is parsed only when the box validates or its Value is read; this runs before the control sees the key
 				this.CommitActiveNumericUpDown();
 
-				// Enter on a focused choice of the Done screen's list is that choice, not Finish
-				if (this.ActiveControl is Button focused && this.IsWhereNextChoice(focused))
-				{
-					focused.PerformClick();
-					return true;
-				}
-
-				// Enter on any other focused button of the screen (a panel's button, "+ Add", a group's button) presses that button,
+				// Enter on a focused button of the screen (a panel's button, "+ Add", a group's button) presses that button,
 				// as it does in a standard dialog
 					// A focused footer button is pressed too: Back goes back, Skip skips. Only with no button focused
 					// is Enter the default button, Next (Finish on the last screen)

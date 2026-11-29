@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.Drawing;
 using System.Windows.Forms;
 
@@ -11,7 +10,7 @@ namespace EveOPreview.View
 	// presenter's pushes, the drag, New group and the settings column are one code for both, and a group made in the wizard is in the
 	// settings window because it is the same page. While it is lent, the page in this window holds a line that says where it is, so the
 	// window, under the wizard, never shows an empty page; the page comes back as it was here: its tab, its picked group, the subject of its
-	// settings column and its filter
+	// settings column and its filter. What every lent page does alike is in MainForm.PageLend.cs
 	public partial class MainForm
 	{
 		// The least width of the middle column in the wizard, in logical pixels, and the room beside its card's title (the group box's frame)
@@ -73,10 +72,9 @@ namespace EveOPreview.View
 			this._charactersLentTo = wizard;
 			// The content takes the font it has here: in the wizard it would take the wizard's, and its columns were measured in this one
 			Font font = this._charactersPage.Font;
-			this._charactersPage.SuspendLayout();
-			this._charactersPage.Controls.Remove(this._charactersPanel);
-			this._charactersPage.Controls.Add(this.BuildCharactersLentLabel());
-			this._charactersPage.ResumeLayout(true);
+			this._charactersLentLabel = MainForm.BuildLentLabel("CharactersLentLabel",
+				this.CharactersText("LentToWizardLabel", "This page is open in the setup wizard, on its Characters step. It comes back here when you leave that step."));
+			MainForm.SwapPageContent(this._charactersPage, this._charactersPanel, this._charactersLentLabel);
 
 			// The wizard's screen has its own intro line above the page, and the page's top row the wizard's configuration import
 			this._charactersTopPanel.Visible = false;
@@ -152,10 +150,7 @@ namespace EveOPreview.View
 			this._charactersPanel.ResetFont();
 			this._charactersTopPanel.Visible = true;
 			this.ShowImportConfigurationButton(false);
-			this._charactersPage.SuspendLayout();
-			this._charactersPage.Controls.Remove(this._charactersLentLabel);
-			this._charactersPage.Controls.Add(this._charactersPanel);
-			this._charactersPage.ResumeLayout(true);
+			MainForm.SwapPageContent(this._charactersPage, this._charactersLentLabel, this._charactersPanel);
 			this._charactersLentLabel?.Dispose();
 			this._charactersLentLabel = null;
 
@@ -207,54 +202,16 @@ namespace EveOPreview.View
 
 		// The page's tooltips go with it: a ToolTip shows only while its own window is the active one (it has no ShowAlways), so the tips this
 		// window's ToolTip holds showed nothing in the wizard. Every tip on a control of the page moves to the given ToolTip, and the page's
-		// own tips set while it is lent go there too (_charactersToolTip, the zoom anchor's cells)
+		// own tips set while it is lent go there too (_charactersToolTip, the zoom anchor's cells). The move itself is every lent page's
+		// (MainForm.PageLend.cs)
 		private void MoveCharactersToolTips(ToolTip to)
 		{
-			ToolTip from = this._charactersToolTip ?? FormToolTips.For(this);
-			if (!ReferenceEquals(from, to))
-			{
-				foreach (Control control in MainForm.ControlsUnder(this._charactersPanel))
-				{
-					string text = from.GetToolTip(control);
-					if (!string.IsNullOrEmpty(text))
-					{
-						to.SetToolTip(control, text);
-						from.SetToolTip(control, null);
-					}
-				}
-			}
-
+			MainForm.MoveToolTips(this._charactersPanel, this._charactersToolTip ?? FormToolTips.For(this), to);
 			this._charactersToolTip = to;
 			if (this._characterZoomAnchorPicker != null)
 			{
 				this._characterZoomAnchorPicker.CellToolTipHost = to;
 			}
-		}
-
-		private static IEnumerable<Control> ControlsUnder(Control parent)
-		{
-			foreach (Control child in parent.Controls)
-			{
-				yield return child;
-				foreach (Control below in MainForm.ControlsUnder(child))
-				{
-					yield return below;
-				}
-			}
-		}
-
-		// "This page is open in the setup wizard", in the middle of the page
-		private Label BuildCharactersLentLabel()
-		{
-			this._charactersLentLabel = new Label
-			{
-				Name = "CharactersLentLabel",
-				Dock = DockStyle.Fill,
-				AutoSize = false,
-				TextAlign = ContentAlignment.MiddleCenter,
-				Text = this.CharactersText("LentToWizardLabel", "This page is open in the setup wizard, on its Characters step. It comes back here when you leave that step.")
-			};
-			return this._charactersLentLabel;
 		}
 	}
 }

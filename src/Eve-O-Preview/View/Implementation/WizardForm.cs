@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
-using System.Runtime.CompilerServices;
 using System.Windows.Forms;
 using EveOPreview.Configuration;
 using EveOPreview.Configuration.Implementation;
@@ -10,19 +9,18 @@ namespace EveOPreview.View
 {
 	// The setup wizard (settings GUI plan 3.10, step 13b): one modal form on DialogBase with Back, Next, Skip setup and Finish. The first
 	// screen asks for the language and the theme and holds the privacy notice and the two boxes; took its ways away, so the screens that
-	// follow are one list (WizardFlow), the settings window's Characters page first, where its top row brings characters and settings. It
-	// is created when it is needed and disposed after (plan 9.2 rules 1 and 8), and it holds no setting: every choice is reported to the
-	// window (the Action properties), which hands it to the presenter, which writes it through the same methods the pages use. The
-	// screens are in WizardForm.Start.cs (found config, start), WizardForm.Screens.cs, WizardForm.Login.cs and WizardForm.CycleGroups.cs
-	// (the settings window's Characters page, lent to it), the texts in WizardForm.Texts.cs. It follows the settings window's theme
-	// (DialogBase)
+	// follow are one list (WizardFlow), the settings window's Characters page first, where its top row brings characters and settings. It is
+	// created when it is needed and disposed after (plan 9.2 rules 1 and 8), and it holds no setting: every choice is reported to the window
+	// (the Action properties), which hands it to the presenter, which writes it through the same methods the pages use. The screens are in
+	// WizardForm.Start.cs (found config, start), WizardForm.Screens.cs, WizardForm.Login.cs, WizardForm.CycleGroups.cs and
+	// WizardForm.OverlayPage.cs (the settings window's Characters and Overlay pages, lent to it), the texts in WizardForm.Texts.cs. It
+	// follows the settings window's theme (DialogBase)
 	public sealed partial class WizardForm : DialogBase
 	{
 		public const string KeyPrefix = "MainForm.Wizard.";
 		// Wide and tall enough for the screens' texts to wrap without a scroll bar at 150 % (the texts say what each choice does). As tall as the
 		// settings window's page host at its default size (the window less the top bar and the footer), so the wizard covers it
 		public static readonly Size LogicalClientSize = new Size(720, Ui.CompactWindowHeight - Ui.TopBarHeight - Ui.FooterHeight);
-		private static readonly ConditionalWeakTable<WizardState, object> FinishedStates = new ConditionalWeakTable<WizardState, object>();
 
 		private readonly WizardState _state;
 		private readonly Control[] _screens = new Control[Enum.GetValues(typeof(WizardScreenId)).Length];
@@ -30,7 +28,6 @@ namespace EveOPreview.View
 		private readonly Label _titleLabel;
 		private readonly Label _stepLabel;
 		private readonly Font _titleFont;
-		private readonly Font _boldFont;
 		// The labels and choices that wrap to the width of the screen (see ApplyWidths), and the hints under a choice (indented)
 		private readonly List<Control> _wrapping = new List<Control>();
 		private readonly List<Control> _hints = new List<Control>();
@@ -72,10 +69,6 @@ namespace EveOPreview.View
 		public Action<int> OpacityChosen { get; set; }
 		public Action<bool> SnapChosen { get; set; }
 		public Action<bool> ShowAdvancedChosen { get; set; }
-		// A choice of the Done screen's "Where next?" list: the key of its page (the wizard closes as finished)
-		public Action<string> OpenPageRequested { get; set; }
-		// The key of the page Finish goes to, which the list marks as recommended
-		public Func<string> RecommendedPageRequested { get; set; }
 		public Func<IReadOnlyList<string>> SummaryRequested { get; set; }
 
 		// The place of the screen shown in the wizard's screens (0 for the first), and which screen it is
@@ -83,21 +76,13 @@ namespace EveOPreview.View
 		public WizardScreenId CurrentScreen => this._flow[this._screen];
 		// The wizard's screens, in order (only the Found screen while the first start's offer is open)
 		public IReadOnlyList<WizardScreenId> Flow => this._flow;
+		// Finish was pressed (Skip setup, Esc and the close box leave it false). the window lands on no page of its own for it, so the
+		// presenter no longer reads it; the settings window stays on the page it showed when the wizard opened
 		public bool IsFinished { get; private set; }
-
-		internal static bool ConsumeFinished(WizardState state)
-		{
-			return (state != null) && WizardForm.FinishedStates.Remove(state);
-		}
 
 		private void MarkFinished()
 		{
 			this.IsFinished = true;
-			if (this._state != null)
-			{
-				WizardForm.FinishedStates.Remove(this._state);
-				WizardForm.FinishedStates.Add(this._state, new object());
-			}
 		}
 
 		public static string WizardText(string key, string english)
@@ -114,7 +99,6 @@ namespace EveOPreview.View
 			this.ClientSize = WizardForm.LogicalClientSize;
 			this.Padding = Padding.Empty;
 			this._titleFont = new Font(this.Font.FontFamily, this.Font.Size + 3F, FontStyle.Bold);
-			this._boldFont = new Font(this.Font, FontStyle.Bold);
 
 			this._host = new Panel { Name = "WizardHost", Dock = DockStyle.Fill, Padding = new Padding(12, 4, 12, 4) };
 
@@ -186,6 +170,7 @@ namespace EveOPreview.View
 			this.BuildCycleGroupsScreen();
 			this.BuildSwitchingScreen(state);
 			this.BuildPreviewsScreen(state);
+			this.BuildOverlayPageScreen();
 			this.BuildDoneScreen(state);
 			if (!string.IsNullOrEmpty(state.FoundPath))
 			{
@@ -251,9 +236,21 @@ namespace EveOPreview.View
 				this.ReturnGroupsPage();
 			}
 
+			if (id != WizardScreenId.OverlayPage)
+			{
+				// So does the Overlay page (WizardForm.OverlayPage.cs)
+				this.ReturnOverlayPage();
+			}
+
 			for (int i = 0; i < this._screens.Length; i++)
 			{
 				this._screens[i].Visible = i == (int)id;
+			}
+
+			if (id != WizardScreenId.OverlayPage)
+			{
+				// The window takes back the size it had before it grew for the Overlay page, laid out for the screen shown now
+				this.TakeBackSizeBeforeOverlayPage();
 			}
 
 			bool done = id == WizardScreenId.Done;
@@ -270,8 +267,6 @@ namespace EveOPreview.View
 			if (done)
 			{
 				this.ShowSummary();
-				// The recommended page is read again each time the screen is shown (the characters may have changed)
-				this.RefreshWhereNextTexts();
 			}
 
 			if (id == WizardScreenId.LoginScreens)
@@ -289,9 +284,20 @@ namespace EveOPreview.View
 				this.PrimeCycleGroups();
 			}
 
+			if (id == WizardScreenId.OverlayPage)
+			{
+				this.PrimeOverlayPage();
+			}
+
 			this.ImportedLabel.Visible = (id == WizardScreenId.CharactersPage) && (this._importedCounted > 0);
 			this.RefreshScreenTexts();
 			this.ApplyWidths();
+			if (id == WizardScreenId.OverlayPage)
+			{
+				// The window's own layout measures the lent page in its host and grows for what it lacks (OnLayout, GrowToOverlayPage)
+				this.PerformLayout();
+			}
+
 			// The constructor shows the first screen before there is a handle, where there is no focus to settle
 			if (this.IsHandleCreated)
 			{
@@ -311,10 +317,12 @@ namespace EveOPreview.View
 			Control active = this.ActiveControl;
 			bool inFooter = ReferenceEquals(active, this.SkipButton) || ReferenceEquals(active, this.BackButton)
 				|| ReferenceEquals(active, this.NextButton) || ReferenceEquals(active, this.FinishButton);
-			// The Done screen shown now (Next on the screen before it) hides the focused button, and the focus may fall on its first Where-next
-				// choice: it goes to Finish. A choice the player picked while the screen was already shown keeps it (wasOnDone)
-				bool strayChoice = (this.CurrentScreen == WizardScreenId.Done) && !wasOnDone && (active is Button choice) && this.IsWhereNextChoice(choice);
-				if ((active != null) && !inFooter && !strayChoice)
+			// The Done screen shown now (Next on the screen before it) hides the focused button, and the focus may fall on a control of the
+			// screen: it goes to Finish. A control the player picked while the screen was already shown keeps it (wasOnDone). any control of
+			// the screen, now that its "Where next?" choices, where the focus fell before, are gone
+			bool strayOnDone = (this.CurrentScreen == WizardScreenId.Done) && !wasOnDone && (active != null)
+				&& this._screens[(int)WizardScreenId.Done].Contains(active);
+			if ((active != null) && !inFooter && !strayOnDone)
 			{
 				return;
 			}
@@ -387,10 +395,10 @@ namespace EveOPreview.View
 		{
 			if (disposing)
 			{
-				// The lent Characters page is the settings window's: it goes back before the wizard's controls are disposed with it
+				// The lent Characters and Overlay pages are the settings window's: they go back before the wizard's controls are disposed with it
 				this.ReturnGroupsPage();
+				this.ReturnOverlayPage();
 				this._titleFont.Dispose();
-				this._boldFont.Dispose();
 			}
 
 			base.Dispose(disposing);

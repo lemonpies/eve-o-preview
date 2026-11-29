@@ -38,9 +38,10 @@ namespace EveOPreview.View
 			Label[] headings = table.Controls.OfType<Label>().Where(label => (label != this._dummyPreviewHeader) && (table.GetColumnSpan(label) == 1)).ToArray();
 			CheckBox[] boxes = table.Controls.OfType<CheckBox>().Where(box => (table.GetColumn(box) == MainForm.ComponentColumn) && (table.GetColumnSpan(box) == 1)).ToArray();
 			// The host as it stands, and no more than the default window's: the page asks no more than that with the switch on either, whose
-			// window is taller (Task958_TheOverlayPage_FitsTheDefaultWindowsHost_InEveryLanguage)
+			// window is taller (Task958_TheOverlayPage_FitsTheDefaultWindowsHost_InEveryLanguage). While the page is lent to the setup wizard,
+			// the host is the wizard's screen (MainForm.OverlayLend.cs)
 			int defaultHost = this.LogicalToDeviceUnits(Ui.DefaultWindowHeight - Ui.TopBarHeight - Ui.FooterHeight);
-			int host = Math.Min(defaultHost, (this._pageHost != null) ? this._pageHost.Height : defaultHost);
+			int host = Math.Min(defaultHost, this.OverlayLentHostHeight() ?? ((this._pageHost != null) ? this._pageHost.Height : defaultHost));
 			// At the default window's width and above (the scroll bar of a page that asks too much included), the Dummy preview keeps its
 			// column where the table fits there (its width from the font buttons' limit): no wrap, no added line. Else it takes the Status
 			// events cells and the wraps follow only while the page fits the host. Under that width (scrolling is allowed) the steps below run

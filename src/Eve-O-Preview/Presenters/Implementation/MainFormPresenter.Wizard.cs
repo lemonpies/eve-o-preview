@@ -30,8 +30,6 @@ namespace EveOPreview.Presenters
 		// The theme was changed while the wizard was open: the window is recreated once it has closed (a modal dialog
 		// can't have its owner's window handle recreated under it)
 		private bool _wizardThemeChanged;
-		// The page the player chose in the Done screen's "Where next?" list (its key; null: none, Finish goes to the recommended one)
-		private string _wizardNextPage;
 		// The config found at the first start that this wizard offers (null: none), and whether the player used it
 		private FoundConfig _wizardFound;
 		private bool _wizardFoundUsed;
@@ -87,8 +85,6 @@ namespace EveOPreview.Presenters
 			this.View.WizardOpacityChosen = this.UserEdit<int>(this.WizardChooseOpacity);
 			this.View.WizardSnapChosen = this.UserEdit<bool>(this.WizardChooseSnap);
 			this.View.WizardShowAdvancedChosen = this.UserEdit<bool>(this.WizardChooseShowAdvanced);
-			this.View.WizardOpenPageRequested = this.UserEdit<string>(page => this._wizardNextPage = page);
-			this.View.WizardRecommendedPageRequested = this.WizardRecommendedPage;
 			this.View.WizardSummaryRequested = this.WizardSummary;
 		}
 
@@ -139,7 +135,6 @@ namespace EveOPreview.Presenters
 		{
 			this._wizardOpen = true;
 			this._wizardThemeChanged = false;
-			this._wizardNextPage = null;
 			this._wizardFound = found;
 			this._wizardFoundUsed = false;
 			this._wizardFoundChoiceMade = false;
@@ -152,7 +147,7 @@ namespace EveOPreview.Presenters
 		}
 
 		// Shows the wizard form for the state; onClosed runs once, when it has closed, however it ended
-		private void ShowWizardSession(WizardState state, Action<WizardState> onClosed)
+		private void ShowWizardSession(WizardState state, Action onClosed)
 		{
 			bool closed = false;
 			try
@@ -164,7 +159,7 @@ namespace EveOPreview.Presenters
 					if (!closed)
 					{
 						closed = true;
-						onClosed(state);
+						onClosed();
 					}
 				});
 			}
@@ -195,11 +190,12 @@ namespace EveOPreview.Presenters
 			}
 		}
 
-		// Runs once when the wizard has closed, any way (the view calls it when the wizard is disposed)
-		private void OnSetupWizardClosed(WizardState state)
+		// Runs once when the wizard has closed, any way (the view calls it when the wizard is disposed). however it closed, Finish included,
+		// the settings window stays on the page it showed when the wizard opened (the Done screen's "Where next?" list and the page Finish
+		// went to are gone)
+		private void OnSetupWizardClosed()
 		{
 			this._wizardOpen = false;
-			bool finished = WizardForm.ConsumeFinished(state);
 			// A choice on the Found screen is final; closing without a choice leaves the offer for the next start
 			if (this._wizardFound == null || this._wizardFoundChoiceMade)
 			{
@@ -221,12 +217,6 @@ namespace EveOPreview.Presenters
 			if (this._wizardThemeChanged)
 			{
 				this.View.RecreateWindow();
-			}
-
-			// Finished lands on the page chosen in the Done screen, or on the recommended one; Skip, Esc and the close box change no page
-			if (finished)
-			{
-				this.View.ShowPage(this._wizardNextPage ?? this.WizardRecommendedPage());
 			}
 
 			this.GiveWizardDefaultKeysOnClose();

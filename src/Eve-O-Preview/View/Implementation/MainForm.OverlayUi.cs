@@ -79,6 +79,8 @@ namespace EveOPreview.View
 				this.OverlayTabPage.Controls.Add(overlayPanel);
 			}
 
+			// The page's content, found here once: while it is lent to the setup wizard it is not on the page (MainForm.OverlayLend.cs)
+			this._overlaySettingsPanel = overlayPanel;
 			this.ActiveClientOutlineStyleCombo.Name = "ActiveClientOutlineStyleCombo";
 			this.ActiveClientOutlineStyleCombo.DrawMode = DrawMode.OwnerDrawFixed;
 			this.ActiveClientOutlineStyleCombo.ItemHeight = this.LogicalToDeviceUnits(17);

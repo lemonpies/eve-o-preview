@@ -14,18 +14,22 @@ namespace EveOPreview.View
 		LoginScreens,
 		Switching,
 		Previews,
+		// ("we need to add an overlay page for setup wizard"): the settings window's Overlay page, lent to the screen as the Characters
+		// page is, with its Dummy preview, its status events and effects and their glow
+		OverlayPage,
 		Done
 	}
 
 	// Which screens the wizard shows, in order (the step label counts them). ("basically all import options and setup manually option can be
 	// removed"): the first page has no ways to choose from, so there is one list, and the Characters page is on it whatever was brought. The
-	// Found screen stands before it when the first start found a config (WizardForm's constructor)
+	// Found screen stands before it when the first start found a config (WizardForm's constructor). the Overlay page comes after the Previews
+	// screen, before Done
 	public static class WizardFlow
 	{
 		private static readonly WizardScreenId[] All =
 		{
 			WizardScreenId.Start, WizardScreenId.CharactersPage, WizardScreenId.LoginScreens, WizardScreenId.Switching, WizardScreenId.Previews,
-			WizardScreenId.Done
+			WizardScreenId.OverlayPage, WizardScreenId.Done
 		};
 
 		public static IReadOnlyList<WizardScreenId> Screens => WizardFlow.All;
