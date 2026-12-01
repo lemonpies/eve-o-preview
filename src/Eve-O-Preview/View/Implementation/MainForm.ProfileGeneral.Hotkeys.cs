@@ -193,11 +193,11 @@ namespace EveOPreview.View
 			}
 
 			Size text = TextRenderer.MeasureText(label.Text, label.Font, new Size(int.MaxValue, int.MaxValue), TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix);
-			int needed = text.Width + this.LogicalToDeviceUnits(6);
+			int needed = text.Width + Ui.Px(this, 6);
 			// The width the text needs, never the widest it has had: a longer text of another language would otherwise leave the label
 			// (the row that wraps around it) wide after the change back
 			label.AutoSize = false;
-			label.Size = new Size(this._globalHotkeysStackedLineWidth > 0 ? Math.Max(needed, this._globalHotkeysStackedLineWidth - label.Margin.Horizontal) : needed, text.Height + this.LogicalToDeviceUnits(2));
+			label.Size = new Size(this._globalHotkeysStackedLineWidth > 0 ? Math.Max(needed, this._globalHotkeysStackedLineWidth - label.Margin.Horizontal) : needed, text.Height + Ui.Px(this, 2));
 		}
 
 		private void UpdateGlobalHotkeysCardLayout(int contentW)
@@ -207,9 +207,9 @@ namespace EveOPreview.View
 				return;
 			}
 
-			int boxHeight = this.LogicalToDeviceUnits(23);
-			int minKeysWidth = this.LogicalToDeviceUnits(56);
-			int boxWidth = this.LogicalToDeviceUnits(80);
+			int boxHeight = Ui.Px(this, 23);
+			int minKeysWidth = Ui.Px(this, 56);
+			int boxWidth = Ui.Px(this, 80);
 
 			void LayoutRow(FlowLayoutPanel row, HotkeyInputControl box, ViewHotkeyList list)
 			{
@@ -220,7 +220,7 @@ namespace EveOPreview.View
 
 				// The card text's width, and the little the label's floor (UpdateGlobalHotkeyLabelWidth) adds to the English label, so the
 				// rows of a language that fits still fit on one line
-				row.MaximumSize = new Size(contentW + this.LogicalToDeviceUnits(6), 0);
+				row.MaximumSize = new Size(contentW + Ui.Px(this, 6), 0);
 
 				if (this._hotkeyListButtons.TryGetValue(list, out Button keys))
 				{
@@ -256,7 +256,7 @@ namespace EveOPreview.View
 			{
 				int common = labels.Max(label => label.Width);
 				int widest = rows.Max(row => common - row.Controls[0].Width + row.Controls.Cast<Control>().Sum(child => child.Width + child.Margin.Horizontal));
-				int lineWidth = contentW + this.LogicalToDeviceUnits(6);
+				int lineWidth = contentW + Ui.Px(this, 6);
 				this._globalHotkeysStackedLineWidth = widest <= lineWidth ? 0 : lineWidth;
 				foreach (Label label in labels)
 				{

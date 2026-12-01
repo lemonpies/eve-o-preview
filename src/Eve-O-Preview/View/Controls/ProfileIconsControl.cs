@@ -781,10 +781,10 @@ namespace EveOPreview.View.Controls
 
 		private int ScalePixels(int logicalPx)
 		{
-			int dpi = this.DeviceDpi;
+			int dpi = Ui.Dpi(this);
 			if (dpi <= 0)
 			{
-				dpi = this.Parent?.DeviceDpi ?? 0;
+				dpi = this.Parent == null ? 0 : Ui.Dpi(this.Parent);
 			}
 
 			if (dpi <= 0)

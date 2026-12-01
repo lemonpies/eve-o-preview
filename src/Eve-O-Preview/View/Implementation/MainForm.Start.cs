@@ -87,7 +87,7 @@ namespace EveOPreview.View
 				AutoSize = true,
 				AutoSizeMode = AutoSizeMode.GrowAndShrink,
 				WrapContents = false,
-				Padding = new Padding(2, 2, 2, this.LogicalToDeviceUnits(4)),
+				Padding = new Padding(2, 2, 2, Ui.Px(this, 4)),
 				Margin = new Padding(0)
 			};
 			this.StartTitleLabel = new Label
@@ -152,7 +152,7 @@ namespace EveOPreview.View
 					$"{this.Name}.ContentTabControl.GeneralTabPage.ShowAdvancedCheckBox", "Hide advanced options"),
 				AutoSize = true,
 				// the panel has the cards' margin, so with none of its own the box starts at the cards' left edge
-				Margin = new Padding(0, this.LogicalToDeviceUnits(Ui.RowGap + 2), 2, 0)
+				Margin = new Padding(0, Ui.Px(this, Ui.RowGap + 2), 2, 0)
 			};
 			this._showAdvancedCheckBox.CheckedChanged += (s, e) =>
 			{
@@ -183,7 +183,7 @@ namespace EveOPreview.View
 				AutoSize = true,
 				AutoSizeMode = AutoSizeMode.GrowAndShrink,
 				Padding = new Padding(0),
-				Margin = new Padding(this.LogicalToDeviceUnits(Ui.GroupGap / 2))
+				Margin = new Padding(Ui.Px(this, Ui.GroupGap / 2))
 			};
 			this._startAdvancedPanel.Controls.Add(this._showAdvancedCheckBox);
 			this._startAdvancedPanel.Controls.Add(this._advancedSettingsDiffLabel);
@@ -241,9 +241,9 @@ namespace EveOPreview.View
 				Enabled = true,
 				AutoSize = true,
 				AutoSizeMode = AutoSizeMode.GrowAndShrink,
-				Height = this.LogicalToDeviceUnits(26),
-				MinimumSize = new Size(0, this.LogicalToDeviceUnits(26)),
-				MaximumSize = new Size(0, this.LogicalToDeviceUnits(26)),
+				Height = Ui.Px(this, 26),
+				MinimumSize = new Size(0, Ui.Px(this, 26)),
+				MaximumSize = new Size(0, Ui.Px(this, 26)),
 				Margin = new Padding(2, 0, 2, 2)
 			};
 		}
@@ -255,7 +255,7 @@ namespace EveOPreview.View
 			{
 				Name = name,
 				Text = LocalizationExtensions.GetString($"{this.Name}.ContentTabControl.GeneralTabPage.{name}", english),
-				Width = this.LogicalToDeviceUnits(245),
+				Width = Ui.Px(this, 245),
 				AutoSize = true,
 				AutoSizeMode = AutoSizeMode.GrowOnly,
 				Padding = new Padding(4, 1, 4, 1),
@@ -316,19 +316,19 @@ namespace EveOPreview.View
 			int availW = generalPanel.ClientSize.Width;
 			if (availW <= 0)
 			{
-				availW = this.LogicalToDeviceUnits(560);
+				availW = Ui.Px(this, 560);
 			}
 
-			int colW = Math.Max(this.LogicalToDeviceUnits(235), availW / 2 - this.LogicalToDeviceUnits(4));
-			int groupW = colW - this.LogicalToDeviceUnits(6);
+			int colW = Math.Max(Ui.Px(this, 235), availW / 2 - Ui.Px(this, 4));
+			int groupW = colW - Ui.Px(this, 6);
 
 			leftFlow.Margin = new Padding(0);
 			rightFlow.Margin = new Padding(0);
 
-			int contentW = Math.Min(groupW - this.LogicalToDeviceUnits(16), this.CardTextMaxWidth);
+			int contentW = Math.Min(groupW - Ui.Px(this, 16), this.CardTextMaxWidth);
 
 			// The header's line runs the width of the page
-			this.UpdateHintLabel(this.StartIntroLabel, Math.Max(this.LogicalToDeviceUnits(200), availW - this.LogicalToDeviceUnits(12)));
+			this.UpdateHintLabel(this.StartIntroLabel, Math.Max(Ui.Px(this, 200), availW - Ui.Px(this, 12)));
 			this.UpdateMultilineCheckBox(this._showAdvancedCheckBox, contentW);
 			foreach (Label description in new[]
 			{
@@ -336,7 +336,7 @@ namespace EveOPreview.View
 				this.PreferencesDescriptionLabel, this.FilesAndLogsWindowDescriptionLabel
 			})
 			{
-				this.UpdateHintLabel(description, contentW - this.LogicalToDeviceUnits(8));
+				this.UpdateHintLabel(description, contentW - Ui.Px(this, 8));
 			}
 
 			if (this._advancedSettingsDiffLabel != null)
@@ -424,7 +424,7 @@ namespace EveOPreview.View
 				box.MaximumSize = max;
 			}
 
-			int glyphW = this.LogicalToDeviceUnits(22);
+			int glyphW = Ui.Px(this, 22);
 			int textW = Math.Max(10, availableWidth - glyphW);
 			Size singleLine = TextRenderer.MeasureText(box.Text, box.Font);
 			if (singleLine.Width + glyphW > availableWidth)
@@ -446,7 +446,7 @@ namespace EveOPreview.View
 				{
 					box.TextAlign = ContentAlignment.TopLeft;
 				}
-				int h = Math.Max(this.LogicalToDeviceUnits(22), sz.Height + this.LogicalToDeviceUnits(8));
+				int h = Math.Max(Ui.Px(this, 22), sz.Height + Ui.Px(this, 8));
 				Size targetSize = new Size(availableWidth, h);
 				if (box.Size != targetSize)
 				{
@@ -479,7 +479,7 @@ namespace EveOPreview.View
 				Text = LocalizationExtensions.GetString($"{this.Name}.ContentTabControl.GeneralTabPage.{name}", english),
 				AutoSize = true,
 				ForeColor = SystemColors.GrayText,
-				Margin = new Padding(2, 2, 2, this.LogicalToDeviceUnits(6))
+				Margin = new Padding(2, 2, 2, Ui.Px(this, 6))
 			};
 		}
 

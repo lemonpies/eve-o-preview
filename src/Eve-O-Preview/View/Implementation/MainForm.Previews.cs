@@ -136,7 +136,7 @@ namespace EveOPreview.View
 			{
 				Name = "PreviewsTopFlowPanel",
 				Dock = DockStyle.Top,
-				Height = this.LogicalToDeviceUnits(26),
+				Height = Ui.Px(this, 26),
 				AutoSize = false,
 				WrapContents = false,
 				Padding = new Padding(2, 2, 2, 0),
@@ -185,7 +185,7 @@ namespace EveOPreview.View
 				Name = "DisplayGroupBox",
 				Text = LocalizationExtensions.GetString(
 					$"{this.Name}.ContentTabControl.ThumbnailTabPage.DisplayGroupBox", "Display"),
-				Width = this.LogicalToDeviceUnits(245),
+				Width = Ui.Px(this, 245),
 				AutoSize = true,
 				AutoSizeMode = AutoSizeMode.GrowOnly,
 				Padding = new Padding(4, 1, 4, 1),
@@ -217,8 +217,8 @@ namespace EveOPreview.View
 			};
 
 			this.OpacityLabel.Margin = new Padding(0, 3, 2, 0);
-			this.ThumbnailOpacityTrackBar.Width = this.LogicalToDeviceUnits(130);
-			this.ThumbnailOpacityTrackBar.Height = this.LogicalToDeviceUnits(30);
+			this.ThumbnailOpacityTrackBar.Width = Ui.Px(this, 130);
+			this.ThumbnailOpacityTrackBar.Height = Ui.Px(this, 30);
 			this.ThumbnailOpacityTrackBar.Margin = new Padding(0, 0, 4, 0);
 			this.ThumbnailOpacityTrackBar.Scroll += (s, e) => this.UpdateOpacityLabel();
 			this.ThumbnailOpacityTrackBar.ValueChanged += (s, e) => this.UpdateOpacityLabel();
@@ -251,7 +251,7 @@ namespace EveOPreview.View
 			this.DoNotDisplayPreviewColour.AutoSize = true;
 			this.DoNotDisplayPreviewColour.Margin = new Padding(0, 2, 2, 0);
 
-			this.PreventPreviewColorButton.Size = new Size(this.LogicalToDeviceUnits(48), this.LogicalToDeviceUnits(20));
+			this.PreventPreviewColorButton.Size = new Size(Ui.Px(this, 48), Ui.Px(this, 20));
 			this.PreventPreviewColorButton.Cursor = Cursors.Hand;
 			this.PreventPreviewColorButton.AccessibleName = LocalizationExtensions.GetString("MainForm.Accessible.PreviewColor", "Preview color");
 			this.PreventPreviewColorButton.Margin = new Padding(0, 1, 2, 0);
@@ -279,7 +279,7 @@ namespace EveOPreview.View
 				Name = "GridGroupBox",
 				Text = LocalizationExtensions.GetString(
 					$"{this.Name}.ContentTabControl.ThumbnailTabPage.GridGroupBox", "Snap to grid"),
-				Width = this.LogicalToDeviceUnits(245),
+				Width = Ui.Px(this, 245),
 				AutoSize = true,
 				AutoSizeMode = AutoSizeMode.GrowOnly,
 				Padding = new Padding(4, 1, 4, 1),
@@ -310,11 +310,11 @@ namespace EveOPreview.View
 			};
 
 			this.SnapXLabel.Margin = new Padding(0, 3, 2, 0);
-			this.ThumbnailSnapToGridSizeXNumericEdit.Width = this.LogicalToDeviceUnits(56);
+			this.ThumbnailSnapToGridSizeXNumericEdit.Width = Ui.Px(this, 56);
 			this.ThumbnailSnapToGridSizeXNumericEdit.Margin = new Padding(0, 0, 8, 0);
 
 			this.SnapYLabel.Margin = new Padding(0, 3, 2, 0);
-			this.ThumbnailSnapToGridSizeYNumericEdit.Width = this.LogicalToDeviceUnits(56);
+			this.ThumbnailSnapToGridSizeYNumericEdit.Width = Ui.Px(this, 56);
 			this.ThumbnailSnapToGridSizeYNumericEdit.Margin = new Padding(0, 0, 2, 0);
 
 			gridSizeRow.Controls.Add(this.SnapXLabel);
@@ -352,7 +352,7 @@ namespace EveOPreview.View
 				Name = "ZoomGroupBox",
 				Text = LocalizationExtensions.GetString(
 					$"{this.Name}.ContentTabControl.ThumbnailTabPage.ZoomGroupBox", "Zoom on hover"),
-				Width = this.LogicalToDeviceUnits(245),
+				Width = Ui.Px(this, 245),
 				AutoSize = true,
 				AutoSizeMode = AutoSizeMode.GrowOnly,
 				Padding = new Padding(4, 1, 4, 1),
@@ -383,7 +383,7 @@ namespace EveOPreview.View
 			};
 
 			this.ZoomFactorLabel.Margin = new Padding(0, 3, 2, 0);
-			this.ThumbnailZoomFactorNumericEdit.Width = this.LogicalToDeviceUnits(56);
+			this.ThumbnailZoomFactorNumericEdit.Width = Ui.Px(this, 56);
 			this.ThumbnailZoomFactorNumericEdit.Margin = new Padding(0, 0, 2, 0);
 
 			zoomFactorRow.Controls.Add(this.ZoomFactorLabel);
@@ -416,7 +416,7 @@ namespace EveOPreview.View
 				Name = "AdvancedGroupBox",
 				Text = LocalizationExtensions.GetString(
 					$"{this.Name}.ContentTabControl.ThumbnailTabPage.AdvancedGroupBox", "Edge snapping"),
-				Width = this.LogicalToDeviceUnits(245),
+				Width = Ui.Px(this, 245),
 				AutoSize = true,
 				AutoSizeMode = AutoSizeMode.GrowOnly,
 				Visible = this.ShowAdvancedOptions,
@@ -582,10 +582,10 @@ namespace EveOPreview.View
 			this._updatingPreviewsLayout = true;
 			try
 			{
-				int totalW = Math.Max(this.LogicalToDeviceUnits(495), thumbnailPanel.ClientSize.Width);
-				int colGap = this.LogicalToDeviceUnits(4);
-				int colW = Math.Max(this.LogicalToDeviceUnits(240), (totalW - colGap) / 2);
-				int groupW = colW - this.LogicalToDeviceUnits(4);
+				int totalW = Math.Max(Ui.Px(this, 495), thumbnailPanel.ClientSize.Width);
+				int colGap = Ui.Px(this, 4);
+				int colW = Math.Max(Ui.Px(this, 240), (totalW - colGap) / 2);
+				int groupW = colW - Ui.Px(this, 4);
 
 				SuspendRecursiveLayout(this._previewsColumnsPanel);
 				thumbnailPanel.SuspendLayout();
@@ -596,7 +596,7 @@ namespace EveOPreview.View
 						this.AdvancedGroupBox.Visible = this.ShowAdvancedOptions;
 					}
 
-					int contentW = Math.Min(groupW - this.LogicalToDeviceUnits(20), this.CardTextMaxWidth);
+					int contentW = Math.Min(groupW - Ui.Px(this, 20), this.CardTextMaxWidth);
 
 					this.RefreshPlaceLines();
 					this.UpdateMultilineCheckBox(this.ShowThumbnailFramesCheckBox, contentW);
@@ -649,11 +649,11 @@ namespace EveOPreview.View
 
 				int borderHeight = Math.Max(2, thumbnailPanel.Height - thumbnailPanel.ClientSize.Height);
 				int frameAndPaddingH = this.ThumbnailTabPage.Padding.Vertical + borderHeight;
-				int innerPad = this.LogicalToDeviceUnits(4);
+				int innerPad = Ui.Px(this, 4);
 				int requiredPageHeight = maxBottom + innerPad + frameAndPaddingH;
 
-				int baseMinW = this.LogicalToDeviceUnits(495);
-				int baseMinH = this.LogicalToDeviceUnits(345);
+				int baseMinW = Ui.Px(this, 495);
+				int baseMinH = Ui.Px(this, 345);
 				int minW = baseMinW;
 				int minH = Math.Max(baseMinH, requiredPageHeight);
 
@@ -689,7 +689,7 @@ namespace EveOPreview.View
 				Name = "PreventPreviewImageLabel",
 				Text = LocalizationExtensions.GetString($"{this.Name}.ContentTabControl.ThumbnailTabPage.PreventPreviewImageLabel", "Image file"),
 				AutoSize = true,
-				Margin = new Padding(0, this.LogicalToDeviceUnits(5), 2, 0)
+				Margin = new Padding(0, Ui.Px(this, 5), 2, 0)
 			};
 			this.PreventPreviewImageButton = new Button
 			{
@@ -704,7 +704,7 @@ namespace EveOPreview.View
 			{
 				AutoSize = false,
 				AutoEllipsis = true,
-				Size = new Size(this.LogicalToDeviceUnits(96), this.LogicalToDeviceUnits(22)),
+				Size = new Size(Ui.Px(this, 96), Ui.Px(this, 22)),
 				TextAlign = ContentAlignment.MiddleLeft,
 				Margin = new Padding(0, 1, 4, 0),
 				Visible = false

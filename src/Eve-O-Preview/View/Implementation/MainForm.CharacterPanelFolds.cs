@@ -33,7 +33,7 @@ namespace EveOPreview.View
 			Button header = this.NewCharactersWindowButton(name, english);
 			header.TextAlign = ContentAlignment.MiddleLeft;
 			header.AutoEllipsis = true;
-			header.Margin = new Padding(0, this.LogicalToDeviceUnits(8), 0, this.LogicalToDeviceUnits(4));
+			header.Margin = new Padding(0, Ui.Px(this, 8), 0, Ui.Px(this, 4));
 			body.Visible = false;
 			CharacterPanelFold fold = new CharacterPanelFold { Header = header, Body = body, TextKey = textKey, English = english, Value = value };
 			header.Click += (sender, e) =>
@@ -63,7 +63,7 @@ namespace EveOPreview.View
 			foreach (CharacterPanelFold fold in this._characterFolds)
 			{
 				fold.Header.AutoSize = false;
-				fold.Header.Size = new Size(inner, this.LogicalToDeviceUnits(26));
+				fold.Header.Size = new Size(inner, Ui.Px(this, 26));
 			}
 		}
 	}

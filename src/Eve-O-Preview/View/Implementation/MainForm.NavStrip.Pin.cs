@@ -50,7 +50,7 @@ namespace EveOPreview.View
 			this._navPinToggle = new NavPinToggle
 			{
 				Name = "NavKeepOpenToggle",
-				Height = this.LogicalToDeviceUnits(Ui.NavItemHeight),
+				Height = Ui.Px(this, Ui.NavItemHeight),
 				Width = this.NavCollapsedWidth,
 				// The window starts as a menu that is minimized, until the presenter shows the saved setting (SetKeepMenuOpen)
 				Checked = true
@@ -248,8 +248,8 @@ namespace EveOPreview.View
 				}
 			}
 
-			int iconSize = this.LogicalToDeviceUnits(12);
-			Rectangle icon = new Rectangle(bounds.X + this.LogicalToDeviceUnits(7), bounds.Y + (bounds.Height - iconSize) / 2, iconSize, iconSize);
+			int iconSize = Ui.Px(this, 12);
+			Rectangle icon = new Rectangle(bounds.X + Ui.Px(this, 7), bounds.Y + (bounds.Height - iconSize) / 2, iconSize, iconSize);
 			DrawV6MinimizeGlyph(g, icon, toggle.Checked ? pal.Accent : pal.MutedText, toggle.Checked);
 
 			if (toggle.Focused)
@@ -263,8 +263,8 @@ namespace EveOPreview.View
 				return;
 			}
 
-			int textLeft = icon.Right + this.LogicalToDeviceUnits(4);
-			int availableWidth = Math.Max(1, this.NavExpandedWidth - textLeft - this.LogicalToDeviceUnits(2));
+			int textLeft = icon.Right + Ui.Px(this, 4);
+			int availableWidth = Math.Max(1, this.NavExpandedWidth - textLeft - Ui.Px(this, 2));
 			Rectangle textRect = new Rectangle(textLeft, bounds.Y, availableWidth, bounds.Height);
 			using Font font = GetNavItemFont(toggle.Text, false, availableWidth, bounds.Height);
 			TextRenderer.DrawText(g, toggle.Text, font, textRect, toggle.Checked ? pal.NavSelectedText : pal.NavText,

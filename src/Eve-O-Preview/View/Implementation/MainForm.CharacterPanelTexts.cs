@@ -144,7 +144,7 @@ namespace EveOPreview.View
 		private int CharacterPanelWantedWidth()
 		{
 			Font font = this._settingsPanelFlow.Font;
-			int segment = this.LogicalToDeviceUnits(14);
+			int segment = Ui.Px(this, 14);
 			string[] modes =
 			{
 				this.CharactersText("PreviewModeGlobal", "Global"), this.CharactersText("PreviewModePlain", "Plain preview"), this.CharactersText("PreviewModeLive", "Live")
@@ -172,8 +172,8 @@ namespace EveOPreview.View
 				}
 			}
 
-			int indent = this.LogicalToDeviceUnits(MainForm.CharacterPanelIndent);
-			this._characterImageNameLabel.Width = Math.Max(this.LogicalToDeviceUnits(40), inner - indent - this._characterImageButton.GetPreferredSize(Size.Empty).Width - this._characterImageButton.Margin.Horizontal);
+			int indent = Ui.Px(this, MainForm.CharacterPanelIndent);
+			this._characterImageNameLabel.Width = Math.Max(Ui.Px(this, 40), inner - indent - this._characterImageButton.GetPreferredSize(Size.Empty).Width - this._characterImageButton.Margin.Horizontal);
 			this.FitCharacterCoresFlow(inner - indent);
 			this.FitCharacterFoldWidths(inner);
 		}
@@ -181,10 +181,10 @@ namespace EveOPreview.View
 		// A tick box as wide as the column and as high as its words wrapped in it (the native glyph takes about 20 px)
 		private void FitCharacterPanelCheckBox(CheckBox box, int width)
 		{
-			int glyph = this.LogicalToDeviceUnits(20);
+			int glyph = Ui.Px(this, 20);
 			Size words = TextRenderer.MeasureText(box.Text, box.Font, new Size(Math.Max(1, width - glyph - 2), int.MaxValue), TextFormatFlags.NoPrefix | TextFormatFlags.WordBreak);
 			box.AutoSize = false;
-			box.Size = new Size(Math.Max(1, width), Math.Max(this.LogicalToDeviceUnits(20), words.Height + this.LogicalToDeviceUnits(4)));
+			box.Size = new Size(Math.Max(1, width), Math.Max(Ui.Px(this, 20), words.Height + Ui.Px(this, 4)));
 		}
 
 		// The cores in rows of equal cells, as many to a row as the width holds; the flow as high as its rows

@@ -79,7 +79,7 @@ namespace EveOPreview.View
 			this._charactersGrid.Columns.Add(this.CreateCharacterTextColumn(MainForm.CharacterNameColumn, 96, readOnly: true, frozen: true));
 			// The label as the row shows it; the Settings column's box edits it
 			DataGridViewTextBoxColumn labelColumn = this.CreateCharacterTextColumn(MainForm.CharacterLabelColumn, 48, readOnly: true, frozen: false);
-			labelColumn.MinimumWidth = this.LogicalToDeviceUnits(48);
+			labelColumn.MinimumWidth = Ui.Px(this, 48);
 			labelColumn.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
 			this._charactersGrid.Columns.Add(labelColumn);
 			DataGridViewTextBoxColumn hotkeyColumn = this.CreateCharacterTextColumn(MainForm.CharacterHotkeyColumn, 62, readOnly: true, frozen: false);
@@ -130,7 +130,7 @@ namespace EveOPreview.View
 			return new DataGridViewTextBoxColumn
 			{
 				Name = name,
-				Width = this.LogicalToDeviceUnits(logicalWidth),
+				Width = Ui.Px(this, logicalWidth),
 				ReadOnly = readOnly,
 				Frozen = frozen,
 				SortMode = DataGridViewColumnSortMode.NotSortable,
@@ -183,7 +183,7 @@ namespace EveOPreview.View
 				string[] parts = (column.Name == MainForm.CharacterLabelColumn) ? new[] { column.HeaderText } : column.HeaderText.Split(' ');
 				int longest = parts.Max(word => TextRenderer.MeasureText(word, font, new Size(int.MaxValue, int.MaxValue), TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine).Width);
 				// The room around the header word: what the cell's padding takes (12 px, 8 logical px at larger scales)
-				int targetWidth = longest + Math.Max(12, this.LogicalToDeviceUnits(8));
+				int targetWidth = longest + Math.Max(12, Ui.Px(this, 8));
 				if (MainForm.CharacterColumnFloors.ContainsKey(column.Name))
 				{
 					// Its width is set by the grid's budget below, which leaves a hidden column (the Place column on the Available characters
@@ -518,7 +518,7 @@ namespace EveOPreview.View
 			// Only the part of the cell in the area that scrolls: the box never lies over the frozen name column or the grid's
 			// scroll bar, and goes when too little of the cell is left to type into
 			Rectangle visible = Rectangle.Intersect(this.CharacterCellBounds(MainForm.CharacterHotkeyColumn, this._characterHotkeyRowIndex), this.CharacterScrollingArea());
-			if (visible.Width < this.LogicalToDeviceUnits(MainForm.MinHotkeyBoxWidth))
+			if (visible.Width < Ui.Px(this, MainForm.MinHotkeyBoxWidth))
 			{
 				this._characterHotkeyBox.Visible = false;
 				return false;

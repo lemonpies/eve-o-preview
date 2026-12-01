@@ -310,7 +310,7 @@ namespace EveOPreview.View
 		private void ScrollGridWhileDragging(Point point)
 		{
 			DataGridView grid = this._charactersGrid;
-			int edge = this.LogicalToDeviceUnits(16);
+			int edge = Ui.Px(this, 16);
 			int first = grid.FirstDisplayedScrollingRowIndex;
 			if ((point.Y < grid.ColumnHeadersHeight + edge) && (first > 0))
 			{
@@ -450,7 +450,7 @@ namespace EveOPreview.View
 
 			CharacterGridItem item = this.GridItemAt(rowIndex);
 			bool atBottom = this._characterDropBelow || ((item != null) && item.IsHeader);
-			int thickness = Math.Max(2, this.LogicalToDeviceUnits(2));
+			int thickness = Math.Max(2, Ui.Px(this, 2));
 			int y = atBottom ? rowBounds.Bottom - thickness : rowBounds.Top;
 			using (SolidBrush brush = new SolidBrush(Ui.CurrentPalette.Accent))
 			{

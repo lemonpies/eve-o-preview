@@ -83,7 +83,7 @@ namespace EveOPreview.View
 			this._overlaySettingsPanel = overlayPanel;
 			this.ActiveClientOutlineStyleCombo.Name = "ActiveClientOutlineStyleCombo";
 			this.ActiveClientOutlineStyleCombo.DrawMode = DrawMode.OwnerDrawFixed;
-			this.ActiveClientOutlineStyleCombo.ItemHeight = this.LogicalToDeviceUnits(17);
+			this.ActiveClientOutlineStyleCombo.ItemHeight = Ui.Px(this, 17);
 			this.ActiveClientOutlineStyleCombo.DrawItem -= this.ActiveClientOutlineStyleCombo_DrawItem;
 			this.ActiveClientOutlineStyleCombo.DrawItem += this.ActiveClientOutlineStyleCombo_DrawItem;
 			this.ActiveClientOutlineStyleCombo.SelectedIndexChanged -= this.ActiveClientOutlineStyleCombo_SelectedIndexChanged;
@@ -208,7 +208,7 @@ namespace EveOPreview.View
 		{
 			header.AutoSize = true;
 			header.UseMnemonic = false;
-			header.Margin = new Padding(2, firstOfBlock ? this.LogicalToDeviceUnits(8) : 2, 2, 0);
+			header.Margin = new Padding(2, firstOfBlock ? Ui.Px(this, 8) : 2, 2, 0);
 			header.Anchor = AnchorStyles.Left | AnchorStyles.Bottom;
 			return header;
 		}
@@ -228,7 +228,7 @@ namespace EveOPreview.View
 			this.EdgeThicknessHeaderLabel = this.NewHeader("EdgeThicknessHeaderLabel", "Edge thickness");
 			Button open = this.BuildOpenDummyPreviewButton();
 			Label dummyHeader = this.NewHeader("DummyPreviewHeaderLabel", "Dummy preview");
-			dummyHeader.Margin = new Padding(this.LogicalToDeviceUnits(8), 2, 2, 0);
+			dummyHeader.Margin = new Padding(Ui.Px(this, 8), 2, 2, 0);
 			// The heading wraps over the button it names rather than widen the last column: the table does not narrow, and a longer
 			// language's heading took the column past the page's edge at the window's width
 			dummyHeader.MaximumSize = new Size(open.Width, 0);
@@ -363,7 +363,7 @@ namespace EveOPreview.View
 		{
 			TableLayoutPanel lists = this.NewGrid("OverlayListsTable", 2);
 			lists.Dock = DockStyle.Top;
-			lists.Padding = new Padding(2, this.LogicalToDeviceUnits(6), 2, 0);
+			lists.Padding = new Padding(2, Ui.Px(this, 6), 2, 0);
 
 			this.StatusEventsList = this.NewGrid("StatusEventsList", 1);
 			this.StatusEventsTitleLabel = this.NewTitle("StatusEventsTitleLabel", "Status events (symbols)");
@@ -389,7 +389,7 @@ namespace EveOPreview.View
 
 			// The gap between the two lists is the left margin of the effects' first column: their rows are not the events' rows, so their
 			// boxes are placed on purpose further in than the page's edge (the alignment rule, MainForm.Alignment.cs)
-			int listsGap = this.LogicalToDeviceUnits(24);
+			int listsGap = Ui.Px(this, 24);
 			foreach (Control cell in this.StatusEffectsList.Controls)
 			{
 				if (this.StatusEffectsList.GetColumn(cell) == 0)
@@ -431,7 +431,7 @@ namespace EveOPreview.View
 				Maximum = maximum,
 				SmallChange = 1,
 				LargeChange = Math.Max(1, (maximum - minimum) / 8),
-				Size = new Size(this.LogicalToDeviceUnits(logicalWidth), this.LogicalToDeviceUnits(24)),
+				Size = new Size(Ui.Px(this, logicalWidth), Ui.Px(this, 24)),
 				Margin = new Padding(2, 1, 2, 1)
 			};
 		}
@@ -469,17 +469,17 @@ namespace EveOPreview.View
 
 		private FontButton StyleFontButton(FontButton font)
 		{
-			font.Height = this.LogicalToDeviceUnits(26);
+			font.Height = Ui.Px(this, 26);
 			font.Margin = new Padding(2, 0, 2, 0);
 			// The font's name and size are its text: as wide as they need, up to a width a long name is cut at with an ellipsis, its full
 			// text in the tooltip (the widest column of the components table, it kept the Dummy preview off the page)
-			int minimum = this.LogicalToDeviceUnits(88);
-			int maximum = this.LogicalToDeviceUnits(MainForm.FontButtonMaximumWidth);
+			int minimum = Ui.Px(this, 88);
+			int maximum = Ui.Px(this, MainForm.FontButtonMaximumWidth);
 			font.MinimumSize = new Size(minimum, 0);			font.AutoEllipsis = true;
 			void Fit()
 			{
 				int needed = TextRenderer.MeasureText(font.Text, font.Font, new Size(int.MaxValue, int.MaxValue), TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine).Width
-					+ this.LogicalToDeviceUnits(16);
+					+ Ui.Px(this, 16);
 				int width = Math.Min(maximum, Math.Max(minimum, needed));
 				if (font.Width != width)
 				{
@@ -514,7 +514,7 @@ namespace EveOPreview.View
 
 		private ColorSwatch StyleSwatch(ColorSwatch swatch, string accessibleKey, string accessibleEnglish)
 		{
-			swatch.Size = new Size(this.LogicalToDeviceUnits(48), this.LogicalToDeviceUnits(20));
+			swatch.Size = new Size(Ui.Px(this, 48), Ui.Px(this, 20));
 			swatch.Cursor = Cursors.Hand;
 			swatch.AccessibleName = LocalizationExtensions.GetString(accessibleKey, accessibleEnglish);
 			swatch.Margin = new Padding(2, 3, 2, 1);
@@ -523,7 +523,7 @@ namespace EveOPreview.View
 
 		private NumericUpDown StyleThickness(NumericUpDown thickness)
 		{
-			thickness.Width = this.LogicalToDeviceUnits(52);
+			thickness.Width = Ui.Px(this, 52);
 			thickness.Margin = new Padding(2, 1, 2, 1);
 			return thickness;
 		}

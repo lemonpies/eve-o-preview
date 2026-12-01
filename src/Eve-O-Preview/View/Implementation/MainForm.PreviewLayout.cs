@@ -89,7 +89,7 @@ namespace EveOPreview.View
 			Font font = (picker.Parent != null) ? picker.Font : this.Font;
 			int widest = picker.Items.Cast<object>().Max(item => TextRenderer.MeasureText(item.ToString(), font, new Size(int.MaxValue, int.MaxValue),
 				TextFormatFlags.NoPrefix | TextFormatFlags.NoPadding | TextFormatFlags.SingleLine).Width);
-			picker.Width = Math.Max(this.LogicalToDeviceUnits(96), widest + this.LogicalToDeviceUnits(30));
+			picker.Width = Math.Max(Ui.Px(this, 96), widest + Ui.Px(this, 30));
 			this.ShowPositionPicker(part);
 		}
 
@@ -312,8 +312,8 @@ namespace EveOPreview.View
 				Name = "OpenDummyPreviewButton",
 				Text = MainForm.GameLogText("OpenDummyPreviewButton", "Open dummy preview"),
 				AutoSize = false,
-				Size = new Size(this.LogicalToDeviceUnits(96), this.LogicalToDeviceUnits(52)),
-				Margin = new Padding(this.LogicalToDeviceUnits(8), 2, 2, 2),
+				Size = new Size(Ui.Px(this, 96), Ui.Px(this, 52)),
+				Margin = new Padding(Ui.Px(this, 8), 2, 2, 2),
 				Anchor = AnchorStyles.Top | AnchorStyles.Left
 			};
 			this.OpenDummyPreviewButton.Click += (s, e) => this.ShowDummyPreviewWindow();
@@ -349,7 +349,7 @@ namespace EveOPreview.View
 			this._dummyPreviewWindow = window;
 			Form owner = this.DummyPreviewOwner;
 			window.Bounds = this._dummyPreviewBounds ?? new Rectangle(
-				new Point(owner.Right - window.Width - this.LogicalToDeviceUnits(24), owner.Top + this.LogicalToDeviceUnits(80)), window.Size);
+				new Point(owner.Right - window.Width - Ui.Px(this, 24), owner.Top + Ui.Px(this, 80)), window.Size);
 			window.FormClosing += (sender, e) => this._dummyPreviewBounds = window.Bounds;
 			window.Disposed += (sender, e) =>
 			{

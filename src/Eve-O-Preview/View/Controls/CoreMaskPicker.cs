@@ -42,8 +42,8 @@ namespace EveOPreview.View.Controls
 			this.AccessibleName = LocalizationExtensions.GetString("MainForm.Accessible.CoreMaskPicker", "Core affinity mask picker");
 			this.AccessibleRole = AccessibleRole.Grouping;
 			this.AutoSize = false;
-			this.Size = new Size(this.LogicalToDeviceUnits(360), this.LogicalToDeviceUnits(140));
-			this.Padding = new Padding(this.LogicalToDeviceUnits(4));
+			this.Size = new Size(Ui.Px(this, 360), Ui.Px(this, 140));
+			this.Padding = new Padding(Ui.Px(this, 4));
 
 			this._allCoresCheckBox = new CheckBox
 			{
@@ -55,7 +55,7 @@ namespace EveOPreview.View.Controls
 				TabIndex = 0,
 				Checked = true,
 				Dock = DockStyle.Top,
-				Margin = new Padding(this.LogicalToDeviceUnits(3))
+				Margin = new Padding(Ui.Px(this, 3))
 			};
 			this._allCoresCheckBox.CheckedChanged += this.OnAllCoresCheckedChanged;
 
@@ -66,8 +66,8 @@ namespace EveOPreview.View.Controls
 				AutoScroll = true,
 				Dock = DockStyle.Fill,
 				TabStop = false,
-				Padding = new Padding(this.LogicalToDeviceUnits(2)),
-				Margin = new Padding(0, this.LogicalToDeviceUnits(4), 0, 0)
+				Padding = new Padding(Ui.Px(this, 2)),
+				Margin = new Padding(0, Ui.Px(this, 4), 0, 0)
 			};
 			this._coresPanel.SuspendLayout();
 
@@ -83,7 +83,7 @@ namespace EveOPreview.View.Controls
 					TabStop = true,
 					TabIndex = i + 1,
 					Checked = true,
-					Margin = new Padding(this.LogicalToDeviceUnits(3))
+					Margin = new Padding(Ui.Px(this, 3))
 				};
 				cb.CheckedChanged += (s, e) => this.OnCoreCheckedChanged(coreIndex);
 				this._coreCheckBoxes.Add(cb);

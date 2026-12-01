@@ -142,8 +142,8 @@ namespace EveOPreview.View
 			this.ClientLabelFontButton = new FontButton
 			{
 				Name = "ClientLabelFontButton",
-				Width = this.LogicalToDeviceUnits(120),
-				Height = this.LogicalToDeviceUnits(26),
+				Width = Ui.Px(this, 120),
+				Height = Ui.Px(this, 26),
 				AccessibleName = LocalizationExtensions.GetString("MainForm.Accessible.Font", "Font")
 			};
 			this.ClientLabelFontButton.ValueChanged += (s, e) =>

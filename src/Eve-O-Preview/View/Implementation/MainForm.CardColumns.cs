@@ -14,7 +14,7 @@ namespace EveOPreview.View
 	{
 		// The widest a wrapped line of text in a card may be: wrapped check boxes and hints keep this width, so a long text doesn't
 		// stretch its card across the page
-		internal int CardTextMaxWidth => this.LogicalToDeviceUnits(Ui.CardTextMaxWidth);
+		internal int CardTextMaxWidth => Ui.Px(this, Ui.CardTextMaxWidth);
 
 		// The width a card needs for its content on one line (at most maxWidth): its widest child plus the card's own frame, and its title. A
 		// child placed by position counts by its right edge, a docked or flowing one by its preferred width; one that fills the card
@@ -49,7 +49,7 @@ namespace EveOPreview.View
 			int title = string.IsNullOrEmpty(card.Text)
 				? 0
 				: TextRenderer.MeasureText(card.Text, SectionTitleFont, new Size(int.MaxValue, int.MaxValue), TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine).Width
-					+ (2 * this.LogicalToDeviceUnits(Ui.CardInnerPadding));
+					+ (2 * Ui.Px(this, Ui.CardInnerPadding));
 			return Math.Min(maxWidth, Math.Max(content, title));
 		}
 
@@ -183,7 +183,7 @@ namespace EveOPreview.View
 				return;
 			}
 
-			columns[1].Margin = new Padding(this.LogicalToDeviceUnits(Ui.GroupGap / 2), 0, 0, 0);
+			columns[1].Margin = new Padding(Ui.Px(this, Ui.GroupGap / 2), 0, 0, 0);
 
 			List<Control> shown = items.Where(item => item != null).ToList();
 			int[] widths = new int[shown.Count];

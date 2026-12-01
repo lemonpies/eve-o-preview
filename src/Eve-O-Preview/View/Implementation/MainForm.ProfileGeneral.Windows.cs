@@ -163,7 +163,7 @@ namespace EveOPreview.View
 				Maximum = maximum,
 				Increment = 10,
 				Value = value,
-				Width = this.LogicalToDeviceUnits(64),
+				Width = Ui.Px(this, 64),
 				Margin = new Padding(0, 0, 2, 0)
 			};
 			edit.ValueChanged += (s, e) =>
@@ -224,7 +224,7 @@ namespace EveOPreview.View
 			{
 				(this.CaptionBarStyleLabel, this.CaptionBarStylePanel, this._captionBarRadios),
 				(this.AnimationStyleLabel, this.AnimationStylePanel, this._animationStyleRadios)
-			}, this.LogicalToDeviceUnits(Ui.RowGap));
+			}, Ui.Px(this, Ui.RowGap));
 
 			this.AnimationStyleAutoSwitchHintLabel = new Label
 			{
@@ -315,7 +315,7 @@ namespace EveOPreview.View
 				Name = "CompatibilityWindowsHintLabel",
 				Text = this.ProfileGeneralText("CompatibilityWindowsHintLabel", "The Windows build ignores the Wine compatibility mode: it works only in the Linux build under Wine."),
 				AutoSize = true,
-				MaximumSize = new Size(this.LogicalToDeviceUnits(210), 0),
+				MaximumSize = new Size(Ui.Px(this, 210), 0),
 				ForeColor = SystemColors.GrayText,
 				Margin = new Padding(2, 4, 2, 1)
 			};

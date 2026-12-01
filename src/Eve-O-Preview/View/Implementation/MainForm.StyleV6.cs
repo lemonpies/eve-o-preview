@@ -34,7 +34,7 @@ namespace EveOPreview.View
 
 			if (this._topBarPanel != null)
 			{
-				this._topBarPanel.Height = this.LogicalToDeviceUnits(Ui.TopBarHeight);
+				this._topBarPanel.Height = Ui.Px(this, Ui.TopBarHeight);
 				this._topBarPanel.BackColor = pal.TopBarBack;
 				this._topBarPanel.ForeColor = pal.BodyText;
 			}
@@ -57,7 +57,7 @@ namespace EveOPreview.View
 
 			if (this._footerPanel != null)
 			{
-				this._footerPanel.Height = this.LogicalToDeviceUnits(Ui.FooterHeight);
+				this._footerPanel.Height = Ui.Px(this, Ui.FooterHeight);
 				this._footerPanel.BackColor = pal.FooterBack;
 				this._footerPanel.ForeColor = pal.MutedText;
 			}
@@ -78,7 +78,7 @@ namespace EveOPreview.View
 			if (this._navList != null)
 			{
 				this.ApplyNavMetrics();
-				this._navList.ItemHeight = this.LogicalToDeviceUnits(Ui.NavItemHeight);
+				this._navList.ItemHeight = Ui.Px(this, Ui.NavItemHeight);
 				this._navList.Font = BodyFont;
 				this._navList.BackColor = pal.NavBack;
 				this._navList.ForeColor = pal.NavText;
@@ -110,8 +110,8 @@ namespace EveOPreview.View
 		// room, as padding (by its name, as the page is styled while it is built, before the field holds it)
 		private Padding PagePaddingOf(UserControl page)
 		{
-			int pad = this.LogicalToDeviceUnits(Ui.PagePadding);
-			int inset = page.Name == "ProfilesTabPage" ? this.LogicalToDeviceUnits(Ui.PageContentInset) : 0;
+			int pad = Ui.Px(this, Ui.PagePadding);
+			int inset = page.Name == "ProfilesTabPage" ? Ui.Px(this, Ui.PageContentInset) : 0;
 			return new Padding(pad + inset, pad, pad + inset, pad);
 		}
 
@@ -313,8 +313,8 @@ namespace EveOPreview.View
 			int padTop = 1;
 			if (group.FindForm() is MainForm main)
 			{
-				pad = main.LogicalToDeviceUnits(Ui.CardInnerPadding);
-				padTop = main.LogicalToDeviceUnits(1);
+				pad = Ui.Px(main, Ui.CardInnerPadding);
+				padTop = Ui.Px(main, 1);
 			}
 			else
 			{
@@ -348,9 +348,9 @@ namespace EveOPreview.View
 		private void StyleV6GroupBox(GroupBox group)
 		{
 			UiPalette pal = Ui.CurrentPalette;
-			int inner = this.LogicalToDeviceUnits(Ui.CardInnerPadding);
-			int padTop = this.LogicalToDeviceUnits(Ui.CardHeaderPadTop);
-			int half = this.LogicalToDeviceUnits(Math.Max(1, Ui.GroupGap / 2));
+			int inner = Ui.Px(this, Ui.CardInnerPadding);
+			int padTop = Ui.Px(this, Ui.CardHeaderPadTop);
+			int half = Ui.Px(this, Math.Max(1, Ui.GroupGap / 2));
 
 			group.BackColor = pal.CardBack;
 			group.ForeColor = pal.BodyText;
@@ -387,7 +387,7 @@ namespace EveOPreview.View
 			}
 
 			Rectangle card = new Rectangle(0, 0, r.Width - 1, r.Height - 1);
-			int radius = Math.Max(2, this.LogicalToDeviceUnits(4));
+			int radius = Math.Max(2, Ui.Px(this, 4));
 
 			SmoothingMode previous = g.SmoothingMode;
 			g.SmoothingMode = SmoothingMode.AntiAlias;
@@ -452,7 +452,7 @@ namespace EveOPreview.View
 		{
 			if (page.Controls["CharactersSettingsPanel"] is Panel panel)
 			{
-				int halfGap = this.LogicalToDeviceUnits(Math.Max(1, Ui.GroupGap / 2));
+				int halfGap = Ui.Px(this, Math.Max(1, Ui.GroupGap / 2));
 				panel.Padding = new Padding(halfGap);
 			}
 		}
@@ -483,10 +483,10 @@ namespace EveOPreview.View
 				g.FillRectangle(pal.NavSelectedBackBrush, bounds);
 
 				// The 3 px pill with rounded ends at the left
-				int pillLeft = bounds.X + this.LogicalToDeviceUnits(2);
-				int pillTop = bounds.Y + this.LogicalToDeviceUnits(6);
-				int pillWidth = this.LogicalToDeviceUnits(3);
-				int pillHeight = bounds.Height - this.LogicalToDeviceUnits(12);
+				int pillLeft = bounds.X + Ui.Px(this, 2);
+				int pillTop = bounds.Y + Ui.Px(this, 6);
+				int pillWidth = Ui.Px(this, 3);
+				int pillHeight = bounds.Height - Ui.Px(this, 12);
 				Rectangle pill = new Rectangle(pillLeft, pillTop, pillWidth, pillHeight);
 
 				SmoothingMode previous = g.SmoothingMode;
@@ -499,8 +499,8 @@ namespace EveOPreview.View
 			}
 
 			// 12x12 drawn glyph
-			int iconSize = this.LogicalToDeviceUnits(12);
-			int iconX = bounds.X + this.LogicalToDeviceUnits(7);
+			int iconSize = Ui.Px(this, 12);
+			int iconX = bounds.X + Ui.Px(this, 7);
 			int iconY = bounds.Y + (bounds.Height - iconSize) / 2;
 			Rectangle iconRect = new Rectangle(iconX, iconY, iconSize, iconSize);
 
@@ -513,9 +513,9 @@ namespace EveOPreview.View
 				return;
 			}
 
-			int textLeft = iconRect.Right + this.LogicalToDeviceUnits(4);
+			int textLeft = iconRect.Right + Ui.Px(this, 4);
 			string text = this._navList.Items[e.Index]?.ToString() ?? string.Empty;
-			int availableWidth = Math.Max(1, bounds.X + this.NavExpandedWidth - textLeft - this.LogicalToDeviceUnits(2));
+			int availableWidth = Math.Max(1, bounds.X + this.NavExpandedWidth - textLeft - Ui.Px(this, 2));
 			Rectangle textRect = new Rectangle(textLeft, bounds.Y, availableWidth, bounds.Height);
 
 			using Font navFont = GetNavItemFont(text, selected, availableWidth, bounds.Height);

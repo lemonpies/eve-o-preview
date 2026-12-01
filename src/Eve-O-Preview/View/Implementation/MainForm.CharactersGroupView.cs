@@ -550,7 +550,7 @@ namespace EveOPreview.View
 				return Rectangle.Empty;
 			}
 
-			int pad = this.LogicalToDeviceUnits(6);
+			int pad = Ui.Px(this, 6);
 			int addWidth = TextRenderer.MeasureText(this.CharactersText("AddMemberLink", "Add member…"), MainForm.BodyFont).Width + (2 * pad);
 			return new Rectangle(band.Right - pad - addWidth, band.Y, addWidth, band.Height);
 		}
@@ -617,7 +617,7 @@ namespace EveOPreview.View
 
 			Rectangle add = this.GroupHeaderAddPart(band, item.GroupIndex >= 0);
 			int right = (item.GroupIndex >= 0) ? add.X : band.Right;
-			Rectangle text = new Rectangle(band.X + this.LogicalToDeviceUnits(6), band.Y, Math.Max(0, right - band.X - this.LogicalToDeviceUnits(10)), band.Height);
+			Rectangle text = new Rectangle(band.X + Ui.Px(this, 6), band.Y, Math.Max(0, right - band.X - Ui.Px(this, 10)), band.Height);
 			TextFormatFlags flags = TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix | TextFormatFlags.EndEllipsis;
 			string title = this.GroupHeaderName(item) + "  (" + item.MemberCount + ")";
 			TextRenderer.DrawText(e.Graphics, title, MainForm.BodyBoldFont, text, palette.BodyText, flags);
@@ -625,7 +625,7 @@ namespace EveOPreview.View
 			if (keys.Length > 0)
 			{
 				// The keys follow the name in the muted color, in what room the name leaves
-				int keysX = text.X + TextRenderer.MeasureText(e.Graphics, title, MainForm.BodyBoldFont, text.Size, flags).Width + this.LogicalToDeviceUnits(12);
+				int keysX = text.X + TextRenderer.MeasureText(e.Graphics, title, MainForm.BodyBoldFont, text.Size, flags).Width + Ui.Px(this, 12);
 				Rectangle keysBox = new Rectangle(keysX, text.Y, Math.Max(0, text.Right - keysX), text.Height);
 				TextRenderer.DrawText(e.Graphics, keys, MainForm.BodyFont, keysBox, palette.HeaderMutedText, flags);
 			}

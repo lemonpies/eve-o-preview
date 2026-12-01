@@ -35,9 +35,9 @@ namespace EveOPreview.View
 		internal Rectangle OutlineStyleTextBounds(Rectangle face)
 		{
 			return new Rectangle(
-				face.X + this.LogicalToDeviceUnits(2),
+				face.X + Ui.Px(this, 2),
 				face.Y,
-				face.Width - this.LogicalToDeviceUnits(4),
+				face.Width - Ui.Px(this, 4),
 				face.Height);
 		}
 
@@ -47,7 +47,7 @@ namespace EveOPreview.View
 		{
 			using (Bitmap sheet = new Bitmap(1, 1))
 			{
-				sheet.SetResolution(this.DeviceDpi, this.DeviceDpi);
+				sheet.SetResolution(Ui.Dpi(this), Ui.Dpi(this));
 				using (Graphics g = Graphics.FromImage(sheet))
 				using (StringFormat format = MainForm.OutlineStyleItemFormat())
 				{
@@ -59,7 +59,7 @@ namespace EveOPreview.View
 		// The room the selected choice's text has in the box: the box less its drop-down arrow and the spare. A text that fits it is drawn whole
 		internal int OutlineStyleTextRoom(ComboBox box)
 		{
-			return box.Width - SystemInformation.HorizontalScrollBarArrowWidth - this.LogicalToDeviceUnits(MainForm.OutlineStyleSpareWidth);
+			return box.Width - SystemInformation.HorizontalScrollBarArrowWidth - Ui.Px(this, MainForm.OutlineStyleSpareWidth);
 		}
 
 		// The box as wide as its widest choice needs, with its drop-down arrow and the spare, between the minimum and the font buttons'
@@ -73,10 +73,10 @@ namespace EveOPreview.View
 			}
 
 			int widest = box.Items.Cast<object>().Max(item => this.OutlineStyleTextWidth(item.ToString()));
-			int needed = widest + SystemInformation.HorizontalScrollBarArrowWidth + this.LogicalToDeviceUnits(MainForm.OutlineStyleSpareWidth);
+			int needed = widest + SystemInformation.HorizontalScrollBarArrowWidth + Ui.Px(this, MainForm.OutlineStyleSpareWidth);
 			int width = Math.Min(
-				this.LogicalToDeviceUnits(MainForm.FontButtonMaximumWidth),
-				Math.Max(this.LogicalToDeviceUnits(MainForm.OutlineStyleMinimumWidth), needed));
+				Ui.Px(this, MainForm.FontButtonMaximumWidth),
+				Math.Max(Ui.Px(this, MainForm.OutlineStyleMinimumWidth), needed));
 			if (box.Width != width)
 			{
 				box.Width = width;

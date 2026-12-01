@@ -139,7 +139,7 @@ namespace EveOPreview.View
 			{
 				Name = "IntelGroupBox",
 				Text = MainForm.IntelCardText("IntelGroupBox", "Intel button"),
-				Width = this.LogicalToDeviceUnits(260),
+				Width = Ui.Px(this, 260),
 				AutoSize = true,
 				AutoSizeMode = AutoSizeMode.GrowAndShrink,
 				Padding = new Padding(4, 1, 4, 1),
@@ -209,9 +209,9 @@ namespace EveOPreview.View
 				Text = MainForm.IntelCardText("IntelButtonResetButton", "Reset its position"),
 				AutoSize = true,
 				AutoSizeMode = AutoSizeMode.GrowAndShrink,
-				Height = this.LogicalToDeviceUnits(26),
-				MinimumSize = new Size(0, this.LogicalToDeviceUnits(26)),
-				MaximumSize = new Size(0, this.LogicalToDeviceUnits(26)),
+				Height = Ui.Px(this, 26),
+				MinimumSize = new Size(0, Ui.Px(this, 26)),
+				MaximumSize = new Size(0, Ui.Px(this, 26)),
 				Margin = new Padding(2, 2, 2, 2)
 			};
 			this.IntelButtonResetButton.Click += (s, e) => this.IntelButtonPositionResetRequested?.Invoke();
@@ -248,7 +248,7 @@ namespace EveOPreview.View
 			}
 
 			HotkeyInputControl key = this.IntelClipboardHotkeyControl;
-			int wanted = this.LogicalToDeviceUnits(HotkeyInputControl.DialogBoxWidth);
+			int wanted = Ui.Px(this, HotkeyInputControl.DialogBoxWidth);
 			int fitted = Math.Min(wanted, Math.Max(1, width - key.Margin.Horizontal));
 			if (key.Width != fitted)
 			{

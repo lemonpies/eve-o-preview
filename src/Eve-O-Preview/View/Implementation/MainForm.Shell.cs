@@ -84,8 +84,8 @@ namespace EveOPreview.View
 			{
 				Name = "TopBarPanel",
 				Dock = DockStyle.Top,
-				Height = this.LogicalToDeviceUnits(Ui.TopBarHeight),
-				Padding = new Padding(this.LogicalToDeviceUnits(Ui.Gap), this.LogicalToDeviceUnits(4), this.LogicalToDeviceUnits(Ui.Gap), this.LogicalToDeviceUnits(4))
+				Height = Ui.Px(this, Ui.TopBarHeight),
+				Padding = new Padding(Ui.Px(this, Ui.Gap), Ui.Px(this, 4), Ui.Px(this, Ui.Gap), Ui.Px(this, 4))
 			};
 
 			this.InitProfileIconsRow();
@@ -97,8 +97,8 @@ namespace EveOPreview.View
 			{
 				Name = "FooterPanel",
 				Dock = DockStyle.Bottom,
-				Height = this.LogicalToDeviceUnits(Ui.FooterHeight),
-				Padding = new Padding(this.LogicalToDeviceUnits(Ui.Gap), this.LogicalToDeviceUnits(2), this.LogicalToDeviceUnits(Ui.Gap), this.LogicalToDeviceUnits(2))
+				Height = Ui.Px(this, Ui.FooterHeight),
+				Padding = new Padding(Ui.Px(this, Ui.Gap), Ui.Px(this, 2), Ui.Px(this, Ui.Gap), Ui.Px(this, 2))
 			};
 
 			this._saveStatusLabel = new Label
@@ -106,7 +106,7 @@ namespace EveOPreview.View
 				Name = "SaveStatusLabel",
 				Text = string.Empty,
 				AutoSize = true,
-				Location = new Point(this.LogicalToDeviceUnits(Ui.Gap), this.LogicalToDeviceUnits(4))
+				Location = new Point(Ui.Px(this, Ui.Gap), Ui.Px(this, 4))
 			};
 			this._footerPanel.Controls.Add(this._saveStatusLabel);
 
@@ -115,10 +115,10 @@ namespace EveOPreview.View
 			{
 				Name = "NavListBox",
 				Dock = DockStyle.None,
-				Width = this.LogicalToDeviceUnits(Ui.NavStripWidth),
+				Width = Ui.Px(this, Ui.NavStripWidth),
 				IntegralHeight = false,
 				DrawMode = DrawMode.OwnerDrawFixed,
-				ItemHeight = this.LogicalToDeviceUnits(Ui.NavItemHeight),
+				ItemHeight = Ui.Px(this, Ui.NavItemHeight),
 				BorderStyle = BorderStyle.None
 			};
 			this._navList.DrawItem += this.NavList_DrawItem;
@@ -291,8 +291,8 @@ namespace EveOPreview.View
 				this.UpdateProfileGeneralLayout();
 			}
 
-			int minW = page.MinimumSize.Width > 0 ? page.MinimumSize.Width : this.LogicalToDeviceUnits(560);
-			int minH = page.MinimumSize.Height > 0 ? page.MinimumSize.Height : this.LogicalToDeviceUnits(380);
+			int minW = page.MinimumSize.Width > 0 ? page.MinimumSize.Width : Ui.Px(this, 560);
+			int minH = page.MinimumSize.Height > 0 ? page.MinimumSize.Height : Ui.Px(this, 380);
 
 			bool fitsWithoutScroll = (minW <= this._pageHost.Width) && (minH <= this._pageHost.Height);
 			Size minScrollSize = fitsWithoutScroll ? Size.Empty : new Size(minW, minH);
@@ -421,12 +421,12 @@ namespace EveOPreview.View
 
 					int borderHeight = Math.Max(2, generalPanel.Height - generalPanel.ClientSize.Height);
 					int frameAndPaddingH = this.GeneralTabPage.Padding.Vertical + borderHeight;
-					int innerPad = this.LogicalToDeviceUnits(4);
+					int innerPad = Ui.Px(this, 4);
 
 					int requiredPageHeight = maxBottom + innerPad + frameAndPaddingH;
 
-					int baseMinW = this.LogicalToDeviceUnits(495);
-					int baseMinH = this.LogicalToDeviceUnits(345);
+					int baseMinW = Ui.Px(this, 495);
+					int baseMinH = Ui.Px(this, 345);
 					int minW = baseMinW;
 					int minH = Math.Max(baseMinH, requiredPageHeight);
 
@@ -462,15 +462,15 @@ namespace EveOPreview.View
 			Size minBeforePass = this.AboutTabPage.MinimumSize;
 			try
 			{
-				int padRight = this.LogicalToDeviceUnits(24);
+				int padRight = Ui.Px(this, 24);
 				int maxRight = Math.Min(
-					this.LogicalToDeviceUnits(460),
-					Math.Max(this.LogicalToDeviceUnits(100), aboutPanel.ClientSize.Width - padRight));
+					Ui.Px(this, 460),
+					Math.Max(Ui.Px(this, 100), aboutPanel.ClientSize.Width - padRight));
 				int noticeRight = Math.Max(maxRight, aboutPanel.ClientSize.Width - padRight);
-				int gap = this.LogicalToDeviceUnits(4);
+				int gap = Ui.Px(this, 4);
 
 				// the name and the lines under it start where the cards of the other pages do (the name stood 5 px in from the lines)
-				int left = this.LogicalToDeviceUnits(Ui.PageContentInset);
+				int left = Ui.Px(this, Ui.PageContentInset);
 				foreach (string leftName in new[] { "NameLabel", "DescriptionLabel", "CreditMaintLabel", "DocumentationLinkLabel", "DocumentationLink", "RuntimeRequirementLabel", CcpNoticeLabelName })
 				{
 					Control aligned = aboutPanel.Controls[leftName];
@@ -493,8 +493,8 @@ namespace EveOPreview.View
 				{
 					if (nameLabel != null)
 					{
-						int minVersionLeft = this.LogicalToDeviceUnits(155);
-						Point vlLoc = new Point(Math.Max(minVersionLeft, nameLabel.Right + this.LogicalToDeviceUnits(12)), vl.Top);
+						int minVersionLeft = Ui.Px(this, 155);
+						Point vlLoc = new Point(Math.Max(minVersionLeft, nameLabel.Right + Ui.Px(this, 12)), vl.Top);
 						if (vl.Location != vlLoc) vl.Location = vlLoc;
 					}
 					if (!vl.AutoSize) vl.AutoSize = true;
@@ -502,7 +502,7 @@ namespace EveOPreview.View
 					if (vl.MaximumSize != vlMax) vl.MaximumSize = vlMax;
 				}
 
-				int y = this.LogicalToDeviceUnits(34);
+				int y = Ui.Px(this, 34);
 				if (nameLabel != null)
 				{
 					y = Math.Max(y, nameLabel.Bottom + gap);
@@ -552,7 +552,7 @@ namespace EveOPreview.View
 				Control aboutTopPanel = this.AboutTabPage.Controls["AboutTopFlowPanel"];
 				int panelChrome = aboutPanel.Height - aboutPanel.ClientSize.Height;
 				int requiredPageHeight = (aboutTopPanel?.Height ?? 0) + panelChrome + maxBottom + gap + this.AboutTabPage.Padding.Vertical;
-				this.AboutTabPage.MinimumSize = new Size(this.LogicalToDeviceUnits(515), Math.Max(this.LogicalToDeviceUnits(345), requiredPageHeight));
+				this.AboutTabPage.MinimumSize = new Size(Ui.Px(this, 515), Math.Max(Ui.Px(this, 345), requiredPageHeight));
 			}
 			finally
 			{
@@ -647,7 +647,7 @@ namespace EveOPreview.View
 				{
 					Name = "AboutTopFlowPanel",
 					Dock = DockStyle.Top,
-					Height = this.LogicalToDeviceUnits(20),
+					Height = Ui.Px(this, 20),
 					AutoSize = false,
 					WrapContents = false,
 					Padding = new Padding(2, 2, 2, 0),

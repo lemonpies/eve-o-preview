@@ -15,7 +15,7 @@ namespace EveOPreview.View.Controls
 
 		public FontButton()
 		{
-			this.Size = new Size(this.LogicalToDeviceUnits(120), this.LogicalToDeviceUnits(26));
+			this.Size = new Size(Ui.Px(this, 120), Ui.Px(this, 26));
 			this.AccessibleRole = AccessibleRole.PushButton;
 			this.AccessibleName = LocalizationExtensions.GetString("MainForm.Accessible.Font", "Font");
 			this._value = new Font(FontFamily.GenericSansSerif, 10f, FontStyle.Bold);
@@ -68,7 +68,7 @@ namespace EveOPreview.View.Controls
 			made?.Dispose();
 		}
 
-		protected override Size DefaultSize =>new Size(this.LogicalToDeviceUnits(120), this.LogicalToDeviceUnits(26));
+		protected override Size DefaultSize =>new Size(Ui.Px(this, 120), Ui.Px(this, 26));
 
 		public void PromptFont()
 		{

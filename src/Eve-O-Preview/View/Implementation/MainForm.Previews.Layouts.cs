@@ -17,7 +17,7 @@ namespace EveOPreview.View
 			{
 				Name = "PreviewsGroupBox",
 				Text = LocalizationExtensions.GetString($"{this.Name}.ContentTabControl.ThumbnailTabPage.PreviewsGroupBox", "Previews and layouts"),
-				Width = this.LogicalToDeviceUnits(245),
+				Width = Ui.Px(this, 245),
 				AutoSize = true,
 				AutoSizeMode = AutoSizeMode.GrowOnly,
 				Padding = new Padding(4, 1, 4, 1),

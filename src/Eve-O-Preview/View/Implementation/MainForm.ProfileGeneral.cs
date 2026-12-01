@@ -84,7 +84,7 @@ namespace EveOPreview.View
 			{
 				Name = name,
 				Text = this.ProfileGeneralText(name, defaultTitle),
-				Width = this.LogicalToDeviceUnits(245),
+				Width = Ui.Px(this, 245),
 				AutoSize = true,
 				AutoSizeMode = AutoSizeMode.GrowOnly,
 				Padding = new Padding(4, 1, 4, 1),
@@ -123,8 +123,8 @@ namespace EveOPreview.View
 				AutoScroll = false,
 				Margin = new Padding(0),
 				Padding = new Padding(4),
-				MinimumSize = new Size(this.LogicalToDeviceUnits(515), this.LogicalToDeviceUnits(345)),
-				Size = new Size(this.LogicalToDeviceUnits(515), this.LogicalToDeviceUnits(345))
+				MinimumSize = new Size(Ui.Px(this, 515), Ui.Px(this, 345)),
+				Size = new Size(Ui.Px(this, 515), Ui.Px(this, 345))
 			};
 
 			this._profileGeneralPanel = new Panel
@@ -142,7 +142,7 @@ namespace EveOPreview.View
 			{
 				Name = "ProfileGeneralTopFlowPanel",
 				Dock = DockStyle.Top,
-				Height = this.LogicalToDeviceUnits(26),
+				Height = Ui.Px(this, 26),
 				AutoSize = false,
 				WrapContents = false,
 				Padding = new Padding(2, 2, 2, 0),
@@ -186,7 +186,7 @@ namespace EveOPreview.View
 			this.BuildShowAdvancedLine(leftFlow);
 			this._profileGeneralColumnsPanel.Controls.Add(leftFlow, 0, 0);
 			this._profileGeneralColumnsPanel.Controls.Add(rightFlow, 1, 0);
-			this._profileGeneralColumnsPanel.Padding = new Padding(0, this.LogicalToDeviceUnits(4), 0, 0);
+			this._profileGeneralColumnsPanel.Padding = new Padding(0, Ui.Px(this, 4), 0, 0);
 
 			// a docked card ignores its margin, so the EVE windows card lies in a host that keeps it where the cards of the columns are
 			// (their margin from the page's edge, Ui.PageContentInset)
@@ -196,7 +196,7 @@ namespace EveOPreview.View
 				Dock = DockStyle.Top,
 				AutoSize = true,
 				AutoSizeMode = AutoSizeMode.GrowAndShrink,
-				Padding = new Padding(this.LogicalToDeviceUnits(Ui.PageContentInset), 0, 0, 0),
+				Padding = new Padding(Ui.Px(this, Ui.PageContentInset), 0, 0, 0),
 				Margin = new Padding(0)
 			};
 			this._windowsStyleHost.Controls.Add(this.WindowsStyleGroupBox);
@@ -286,10 +286,10 @@ namespace EveOPreview.View
 			Size minBeforePass = this._profileGeneralPage.MinimumSize;
 			try
 			{
-				int totalW = Math.Max(this.LogicalToDeviceUnits(495), this.GeneralPanelWidth());
-				int colGap = this.LogicalToDeviceUnits(4);
-				int colW = Math.Max(this.LogicalToDeviceUnits(240), (totalW - colGap) / 2);
-				int groupW = colW - this.LogicalToDeviceUnits(4);
+				int totalW = Math.Max(Ui.Px(this, 495), this.GeneralPanelWidth());
+				int colGap = Ui.Px(this, 4);
+				int colW = Math.Max(Ui.Px(this, 240), (totalW - colGap) / 2);
+				int groupW = colW - Ui.Px(this, 4);
 
 				SuspendRecursiveLayout(this._profileGeneralColumnsPanel);
 				this._profileGeneralPanel.SuspendLayout();
@@ -299,7 +299,7 @@ namespace EveOPreview.View
 					this.UpdateCardsLayout(groupW);
 
 					// The hint wraps inside the group instead of widening it
-					Size hintMax = new Size(Math.Max(1, Math.Min(groupW - this.LogicalToDeviceUnits(24), this.CardTextMaxWidth)), 0);
+					Size hintMax = new Size(Math.Max(1, Math.Min(groupW - Ui.Px(this, 24), this.CardTextMaxWidth)), 0);
 					if (this.CompatibilityRestartHintLabel.MaximumSize != hintMax)
 					{
 						this.CompatibilityRestartHintLabel.MaximumSize = hintMax;
@@ -332,8 +332,8 @@ namespace EveOPreview.View
 					this._profileGeneralPanel.PerformLayout();
 				}
 
-				int baseMinW = this.LogicalToDeviceUnits(495);
-				int baseMinH = this.LogicalToDeviceUnits(345);
+				int baseMinW = Ui.Px(this, 495);
+				int baseMinH = Ui.Px(this, 345);
 
 				// The cards the layout just placed, never Visible (an unshown form reports false for every control): the page asks for
 				// the lowest card bottom, so the host scrolls instead of clipping what the columns grew past the panel
@@ -343,7 +343,7 @@ namespace EveOPreview.View
 					maxBottom = Math.Max(maxBottom, GetControlBottomIn(card, this._profileGeneralPanel));
 				}
 
-				int requiredPageHeight = maxBottom + this.LogicalToDeviceUnits(Ui.PagePadding) + this._profileGeneralPage.Padding.Vertical;
+				int requiredPageHeight = maxBottom + Ui.Px(this, Ui.PagePadding) + this._profileGeneralPage.Padding.Vertical;
 				if (!this._generalBestSplit && !this._generalSplitTried && requiredPageHeight > this._pageHost.Height)
 				{
 					requiredPageHeight = this.FitGeneralPageToHost(requiredPageHeight);

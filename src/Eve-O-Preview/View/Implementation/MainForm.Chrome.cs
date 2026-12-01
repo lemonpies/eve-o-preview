@@ -197,7 +197,7 @@ namespace EveOPreview.View
 
 		internal int ScaleLogical(int logicalPx)
 		{
-			int dpiScaled = this.LogicalToDeviceUnits(logicalPx);
+			int dpiScaled = Ui.Px(this, logicalPx);
 			if (this._topBarPanel != null && this._topBarPanel.Height > 0)
 			{
 				int barScaled = (int)Math.Round(logicalPx * (this._topBarPanel.Height / (double)Ui.TopBarHeight));
@@ -431,7 +431,7 @@ namespace EveOPreview.View
 
 			try
 			{
-				int sz = Math.Max(16, this.LogicalToDeviceUnits(16));
+				int sz = Math.Max(16, Ui.Px(this, 16));
 				using (Icon sized = new Icon(this.Icon, new Size(sz, sz)))
 				{
 					Image previous = this._windowIconBox.Image;

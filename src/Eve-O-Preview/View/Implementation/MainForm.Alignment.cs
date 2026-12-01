@@ -62,7 +62,7 @@ namespace EveOPreview.View
 		private int LabelNeed(Label label)
 		{
 			return TextRenderer.MeasureText(label.Text, label.Font, new Size(int.MaxValue, int.MaxValue), TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix).Width
-				+ this.LogicalToDeviceUnits(LabelColumnSlack);
+				+ Ui.Px(this, LabelColumnSlack);
 		}
 
 		/// <summary>The width the widest label text of a card's label rows needs (0 for a card without any)</summary>

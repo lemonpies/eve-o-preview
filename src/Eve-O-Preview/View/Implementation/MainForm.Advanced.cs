@@ -90,8 +90,8 @@ namespace EveOPreview.View
 		private System.Drawing.Size AutomaticWindowSize(bool advanced)
 		{
 			return advanced
-				? new System.Drawing.Size(this.LogicalToDeviceUnits(Ui.AdvancedWindowWidth) + this.NavPinExtra, this.LogicalToDeviceUnits(Ui.AdvancedWindowHeight))
-				: new System.Drawing.Size(this.LogicalToDeviceUnits(Ui.CompactWindowWidth) + this.NavPinExtra, this.LogicalToDeviceUnits(Ui.CompactWindowHeight));
+				? new System.Drawing.Size(Ui.Px(this, Ui.AdvancedWindowWidth) + this.NavPinExtra, Ui.Px(this, Ui.AdvancedWindowHeight))
+				: new System.Drawing.Size(Ui.Px(this, Ui.CompactWindowWidth) + this.NavPinExtra, Ui.Px(this, Ui.CompactWindowHeight));
 		}
 
 		// A player who never resized the window has the old automatic size in the profile, as the window saves its size on close. Kept as it
@@ -99,7 +99,7 @@ namespace EveOPreview.View
 		// it opens at today's automatic size. A size set by hand in this session stays: a theme change restores it through here too
 		private System.Drawing.Size WithoutOldAutomaticSize(System.Drawing.Size size)
 		{
-			System.Drawing.Size oldAdvanced = new System.Drawing.Size(this.LogicalToDeviceUnits(Ui.AdvancedWindowWidth) + this.NavPinExtra, this.LogicalToDeviceUnits(Ui.OldAdvancedWindowHeight));
+			System.Drawing.Size oldAdvanced = new System.Drawing.Size(Ui.Px(this, Ui.AdvancedWindowWidth) + this.NavPinExtra, Ui.Px(this, Ui.OldAdvancedWindowHeight));
 			return (size == oldAdvanced && !this._userResizedWindow) ? this.AutomaticWindowSize(this.ShowAdvancedOptions) : size;
 		}
 
@@ -110,8 +110,8 @@ namespace EveOPreview.View
 			{
 				return;
 			}
-			System.Drawing.Size compact = new System.Drawing.Size(this.LogicalToDeviceUnits(Ui.CompactWindowWidth) + this.NavPinExtra, this.LogicalToDeviceUnits(Ui.CompactWindowHeight));
-			System.Drawing.Size advanced = new System.Drawing.Size(this.LogicalToDeviceUnits(Ui.AdvancedWindowWidth) + this.NavPinExtra, this.LogicalToDeviceUnits(Ui.AdvancedWindowHeight));
+			System.Drawing.Size compact = new System.Drawing.Size(Ui.Px(this, Ui.CompactWindowWidth) + this.NavPinExtra, Ui.Px(this, Ui.CompactWindowHeight));
+			System.Drawing.Size advanced = new System.Drawing.Size(Ui.Px(this, Ui.AdvancedWindowWidth) + this.NavPinExtra, Ui.Px(this, Ui.AdvancedWindowHeight));
 			if (this.ClientSize != compact && this.ClientSize != advanced)
 			{
 				this._userResizedWindow = true;
@@ -125,8 +125,8 @@ namespace EveOPreview.View
 			{
 				return;
 			}
-			System.Drawing.Size compact = new System.Drawing.Size(this.LogicalToDeviceUnits(Ui.CompactWindowWidth) + this.NavPinExtra, this.LogicalToDeviceUnits(Ui.CompactWindowHeight));
-			System.Drawing.Size advanced = new System.Drawing.Size(this.LogicalToDeviceUnits(Ui.AdvancedWindowWidth) + this.NavPinExtra, this.LogicalToDeviceUnits(Ui.AdvancedWindowHeight));
+			System.Drawing.Size compact = new System.Drawing.Size(Ui.Px(this, Ui.CompactWindowWidth) + this.NavPinExtra, Ui.Px(this, Ui.CompactWindowHeight));
+			System.Drawing.Size advanced = new System.Drawing.Size(Ui.Px(this, Ui.AdvancedWindowWidth) + this.NavPinExtra, Ui.Px(this, Ui.AdvancedWindowHeight));
 			if (this.ClientSize != compact && this.ClientSize != advanced)
 			{
 				this._userResizedWindow = true;

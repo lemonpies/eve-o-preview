@@ -97,8 +97,8 @@ namespace EveOPreview.View.Controls
 					return Rectangle.Empty;
 				}
 
-				int pad = Math.Max(4, this.LogicalToDeviceUnits(Ui.CardInnerPadding));
-				int padTop = Math.Max(2, this.LogicalToDeviceUnits(Ui.CardHeaderPadTop));
+				int pad = Math.Max(4, Ui.Px(this, Ui.CardInnerPadding));
+				int padTop = Math.Max(2, Ui.Px(this, Ui.CardHeaderPadTop));
 				Size titleSize = this.EnsureTitleSize();
 				return new Rectangle(pad, padTop, Math.Max(1, this.ClientSize.Width - pad * 2), titleSize.Height);
 			}
@@ -108,10 +108,10 @@ namespace EveOPreview.View.Controls
 		{
 			get
 			{
-				int pad = Math.Max(4, this.LogicalToDeviceUnits(Ui.CardInnerPadding));
-				int padTop = Math.Max(2, this.LogicalToDeviceUnits(Ui.CardHeaderPadTop));
+				int pad = Math.Max(4, Ui.Px(this, Ui.CardInnerPadding));
+				int padTop = Math.Max(2, Ui.Px(this, Ui.CardHeaderPadTop));
 				int headerHeight = string.IsNullOrEmpty(this.Text) ? 0 : this.EnsureTitleSize().Height;
-				int top = padTop + headerHeight + this.LogicalToDeviceUnits(Ui.RowGap);
+				int top = padTop + headerHeight + Ui.Px(this, Ui.RowGap);
 				return new Rectangle(pad, top, Math.Max(1, this.ClientSize.Width - pad * 2), Math.Max(1, this.ClientSize.Height - top - pad));
 			}
 		}
@@ -138,7 +138,7 @@ namespace EveOPreview.View.Controls
 			}
 
 			Rectangle card = new Rectangle(0, 0, r.Width - 1, r.Height - 1);
-			int radius = Math.Max(2, this.LogicalToDeviceUnits(4));
+			int radius = Math.Max(2, Ui.Px(this, 4));
 
 			SmoothingMode previous = g.SmoothingMode;
 			g.SmoothingMode = SmoothingMode.AntiAlias;

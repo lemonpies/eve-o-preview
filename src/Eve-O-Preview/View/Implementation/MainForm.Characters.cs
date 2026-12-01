@@ -131,8 +131,8 @@ namespace EveOPreview.View
 				AutoScroll = false,
 				Margin = new Padding(0),
 				Padding = new Padding(4),
-				MinimumSize = new Size(this.LogicalToDeviceUnits(495), this.LogicalToDeviceUnits(345)),
-				Size = new Size(this.LogicalToDeviceUnits(515), this.LogicalToDeviceUnits(345))
+				MinimumSize = new Size(Ui.Px(this, 495), Ui.Px(this, 345)),
+				Size = new Size(Ui.Px(this, 515), Ui.Px(this, 345))
 			};
 
 			this._charactersPanel = new Panel
@@ -150,7 +150,7 @@ namespace EveOPreview.View
 			{
 				Name = "CharactersTopFlowPanel",
 				Dock = DockStyle.Top,
-				Height = this.LogicalToDeviceUnits(26),
+				Height = Ui.Px(this, 26),
 				AutoSize = false,
 				WrapContents = false,
 				// this page's panel already has the cards' margin as padding, so the intro line has none of its own at the left and starts
@@ -177,7 +177,7 @@ namespace EveOPreview.View
 				Name = "CharactersFilterFlowPanel",
 				Dock = DockStyle.Top,
 				// The tick box wraps onto a second row when a translation needs the room ("Login screens…" was cut at the right edge)
-				MinimumSize = new Size(0, this.LogicalToDeviceUnits(30)),
+				MinimumSize = new Size(0, Ui.Px(this, 30)),
 				AutoSize = true,
 				AutoSizeMode = AutoSizeMode.GrowAndShrink,
 				WrapContents = true,
@@ -197,7 +197,7 @@ namespace EveOPreview.View
 			this._charactersFilterBox = new TextBox
 			{
 				Name = "CharactersFilterBox",
-				Width = this.LogicalToDeviceUnits(90),
+				Width = Ui.Px(this, 90),
 				Margin = new Padding(0, 1, 8, 0)
 			};
 			this._charactersFilterBox.TextChanged += (s, e) => this.RefreshShownCharacterRows();
@@ -431,9 +431,9 @@ namespace EveOPreview.View
 				Text = this.CharactersText(name, defaultText),
 				AutoSize = true,
 				AutoSizeMode = AutoSizeMode.GrowAndShrink,
-				Height = this.LogicalToDeviceUnits(26),
-				MinimumSize = new Size(0, this.LogicalToDeviceUnits(26)),
-				MaximumSize = new Size(0, this.LogicalToDeviceUnits(26)),
+				Height = Ui.Px(this, 26),
+				MinimumSize = new Size(0, Ui.Px(this, 26)),
+				MaximumSize = new Size(0, Ui.Px(this, 26)),
 				Margin = new Padding(0, 0, 4, 0)
 			};
 		}

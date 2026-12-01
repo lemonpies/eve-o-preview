@@ -20,7 +20,7 @@ namespace EveOPreview.View
 				AutoSize = true,
 				Checked = !this.ShowAdvancedOptions,
 				// as far from the column's edge as the cards (their margin), so its left edge is the cards'
-				Margin = new System.Windows.Forms.Padding(this.LogicalToDeviceUnits(Ui.PageContentInset), this.LogicalToDeviceUnits(Ui.RowGap + 2), 2, 0)
+				Margin = new System.Windows.Forms.Padding(Ui.Px(this, Ui.PageContentInset), Ui.Px(this, Ui.RowGap + 2), 2, 0)
 			};
 			this.ProfileGeneralShowAdvancedCheckBox.CheckedChanged += (s, e) =>
 			{

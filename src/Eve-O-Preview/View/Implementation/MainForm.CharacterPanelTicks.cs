@@ -71,7 +71,7 @@ namespace EveOPreview.View
 				row.NeverAutoMinimize = on;
 				this.CharacterNeverAutoMinimizeChanged?.Invoke(row.Title, on);
 			});
-			this._characterShowNameCheckBox.Margin = new Padding(0, this.LogicalToDeviceUnits(2), 0, this.LogicalToDeviceUnits(2));
+			this._characterShowNameCheckBox.Margin = new Padding(0, Ui.Px(this, 2), 0, Ui.Px(this, 2));
 
 			// Read only, shown for a character listed as an account's login-screen character: it is set in the Login screens… window
 			this._characterLoginMarkLabel = new Label
@@ -79,7 +79,7 @@ namespace EveOPreview.View
 				Name = "LoginMarkLabel",
 				AutoSize = true,
 				Visible = false,
-				Margin = new Padding(0, this.LogicalToDeviceUnits(2), 0, this.LogicalToDeviceUnits(2))
+				Margin = new Padding(0, Ui.Px(this, 2), 0, Ui.Px(this, 2))
 			};
 
 			this._characterSettingsPanel.Controls.AddRange(new Control[]
@@ -95,7 +95,7 @@ namespace EveOPreview.View
 			{
 				Name = name,
 				AutoSize = true,
-				Margin = new Padding(0, 0, 0, this.LogicalToDeviceUnits(2))
+				Margin = new Padding(0, 0, 0, Ui.Px(this, 2))
 			};
 			box.CheckedChanged += (sender, e) =>
 			{

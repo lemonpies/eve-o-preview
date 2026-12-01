@@ -1,3 +1,4 @@
+using System;
 using System.Drawing;
 using System.Windows.Forms;
 using EveOPreview.Configuration;
@@ -106,6 +107,58 @@ namespace EveOPreview.View
 			GridHeaderBack = Color.FromArgb(226, 226, 226),
 			GridSelectionBack = Color.FromArgb(224, 242, 254)
 		};
+
+		// the test seam for the main window's DPI. A test process runs at 96 DPI and cannot be made to run at another (WinForms keeps the system DPI
+		// in an initonly field), so a test sets the DPI one main window answers at, and the window's own layout code (Px and Dpi below, in place of
+		// LogicalToDeviceUnits and DeviceDpi) then lays out as it would at that DPI. Only tests set it. It applies to the window it was set for, and
+		// to the controls inside it, on the thread that set it: a dialog, or a control nobody has put in that window yet, answers at the DPI
+		// WinForms gives it. With nothing set, Px and Dpi are the plain WinForms calls
+		[ThreadStatic]
+		private static Form _testDpiWindow;
+
+		[ThreadStatic]
+		private static int _testDpi;
+
+		/// <summary>The logical pixels as device pixels for a control: its LogicalToDeviceUnits, or the same scaling at the test DPI when the control is in the window a test set one for.</summary>
+		public static int Px(Control control, int logical)
+		{
+			int testDpi = Ui.TestDpiOf(control);
+			return testDpi == 0 ? control.LogicalToDeviceUnits(logical) : (int)Math.Round(logical * (testDpi / 96.0));
+		}
+
+		/// <summary>The DPI a control answers at: its DeviceDpi, or the test DPI when the control is in the window a test set one for.</summary>
+		public static int Dpi(Control control)
+		{
+			int testDpi = Ui.TestDpiOf(control);
+			return testDpi == 0 ? control.DeviceDpi : testDpi;
+		}
+
+		/// <summary>Tests only: the main window and its controls answer at this DPI (144 is 150 %) on this thread, until <see cref="ClearTestDpi"/>.</summary>
+		public static void SetTestDpi(Form window, int dpi)
+		{
+			Ui._testDpiWindow = window;
+			Ui._testDpi = dpi;
+		}
+
+		/// <summary>Tests only: takes the test DPI back, when it was set for this window.</summary>
+		public static void ClearTestDpi(Form window)
+		{
+			if (Ui._testDpiWindow == window)
+			{
+				Ui._testDpiWindow = null;
+				Ui._testDpi = 0;
+			}
+		}
+
+		private static int TestDpiOf(Control control)
+		{
+			if (Ui._testDpiWindow == null || control == null)
+			{
+				return 0;
+			}
+
+			return control.TopLevelControl == Ui._testDpiWindow ? Ui._testDpi : 0;
+		}
 
 		public static UiPalette CurrentPalette { get; set; } = DarkPalette;
 

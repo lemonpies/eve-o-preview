@@ -92,7 +92,7 @@ namespace EveOPreview.View
 				{
 					Name = "ProfileButtonsHintLabel",
 					AutoSize = true,
-					MaximumSize = new Size(this.LogicalToDeviceUnits(420), 0),
+					MaximumSize = new Size(Ui.Px(this, 420), 0),
 					Margin = new Padding(0, 3, 6, 3),
 					Visible = false
 				};

@@ -112,7 +112,7 @@ namespace EveOPreview.View
 			});
 
 			this._characterAllCoresCheckBox = this.NewCharacterPanelCheckBox("CharacterPanelAllCoresCheckBox");
-			this._characterAllCoresCheckBox.Margin = new Padding(this.LogicalToDeviceUnits(MainForm.CharacterPanelIndent), 0, 0, this.LogicalToDeviceUnits(2));
+			this._characterAllCoresCheckBox.Margin = new Padding(Ui.Px(this, MainForm.CharacterPanelIndent), 0, 0, Ui.Px(this, 2));
 			this._characterAllCoresCheckBox.CheckedChanged += (sender, e) => this.CharacterAllCoresChanged();
 
 			this._characterCoresFlow = new FlowLayoutPanel
@@ -122,13 +122,13 @@ namespace EveOPreview.View
 				WrapContents = true,
 				AutoSize = false,
 				Padding = new Padding(0),
-				Margin = new Padding(this.LogicalToDeviceUnits(MainForm.CharacterPanelIndent), 0, 0, this.LogicalToDeviceUnits(4))
+				Margin = new Padding(Ui.Px(this, MainForm.CharacterPanelIndent), 0, 0, Ui.Px(this, 4))
 			};
 			// As many as the mask holds (CoreAffinityMask.MAX_CORES): a core past them would never take effect
 			for (int core = 0; core < Math.Max(1, CoreAffinityMask.UsableCores(Environment.ProcessorCount)); core++)
 			{
 				CheckBox box = this.NewCharacterPanelCheckBox("CharacterPanelCore" + core);
-				box.Margin = new Padding(0, 0, this.LogicalToDeviceUnits(6), 0);
+				box.Margin = new Padding(0, 0, Ui.Px(this, 6), 0);
 				box.CheckedChanged += (sender, e) => this.CharacterCoreBoxChanged();
 				this._characterCoreBoxes.Add(box);
 				this._characterCoresFlow.Controls.Add(box);
@@ -149,7 +149,7 @@ namespace EveOPreview.View
 			this._characterNotShownLabel = this.NewCharacterPanelLabel("CharacterPanelNotShownLabel", true);
 			this._characterNotShownHintLabel = this.NewCharacterPanelLabel("CharacterPanelNotShownHintLabel", false);
 			this._characterNotShownButton = this.NewCharactersWindowButton("CharacterPanelNotShownButton", "Show the list");
-			this._characterNotShownButton.Margin = new Padding(0, 0, 0, this.LogicalToDeviceUnits(4));
+			this._characterNotShownButton.Margin = new Padding(0, 0, 0, Ui.Px(this, 4));
 			this._characterNotShownButton.Click += (sender, e) => this.ToggleCharacterNotShownList();
 
 			this._characterNotShownList = this.NewCharacterPanelSection("CharacterPanelNotShownList");
@@ -158,11 +158,11 @@ namespace EveOPreview.View
 			this._characterNotShownList.Controls.Add(this._characterEventsLabel);
 			this.AddCharacterMarkerBoxes(MainForm.CharacterPanelEvents);
 			this._characterEffectsLabel = this.NewCharacterPanelLabel("CharacterPanelEffectsLabel", false);
-			this._characterEffectsLabel.Margin = new Padding(0, this.LogicalToDeviceUnits(6), 0, this.LogicalToDeviceUnits(4));
+			this._characterEffectsLabel.Margin = new Padding(0, Ui.Px(this, 6), 0, Ui.Px(this, 4));
 			this._characterNotShownList.Controls.Add(this._characterEffectsLabel);
 			this.AddCharacterMarkerBoxes(MainForm.CharacterPanelEffects);
 			this._characterSystemNameCheckBox = this.NewCharacterPanelCheckBox("CharacterPanelSystemNameCheckBox");
-			this._characterSystemNameCheckBox.Margin = new Padding(0, this.LogicalToDeviceUnits(6), 0, this.LogicalToDeviceUnits(2));
+			this._characterSystemNameCheckBox.Margin = new Padding(0, Ui.Px(this, 6), 0, Ui.Px(this, 2));
 			this._characterSystemNameCheckBox.CheckedChanged += (sender, e) => this.CharacterPanelEdit(row =>
 			{
 				row.Details.HideSystemName = this._characterSystemNameCheckBox.Checked;
@@ -172,7 +172,7 @@ namespace EveOPreview.View
 			this._characterNotShownList.Controls.Add(this._characterSystemNameCheckBox);
 
 			this._characterNoLoginCheckBox = this.NewCharacterPanelCheckBox("CharacterPanelNoLoginCheckBox");
-			this._characterNoLoginCheckBox.Margin = new Padding(0, this.LogicalToDeviceUnits(8), 0, this.LogicalToDeviceUnits(2));
+			this._characterNoLoginCheckBox.Margin = new Padding(0, Ui.Px(this, 8), 0, Ui.Px(this, 2));
 			this._characterNoLoginCheckBox.CheckedChanged += (sender, e) => this.CharacterPanelEdit(row =>
 			{
 				row.Details.NoLoginSupport = this._characterNoLoginCheckBox.Checked;
@@ -193,7 +193,7 @@ namespace EveOPreview.View
 			{
 				GameLogFeature feature = marker.Feature;
 				CheckBox box = this.NewCharacterPanelCheckBox("CharacterPanelMarker" + feature);
-				box.Margin = new Padding(this.LogicalToDeviceUnits(MainForm.CharacterPanelIndent), 0, 0, this.LogicalToDeviceUnits(2));
+				box.Margin = new Padding(Ui.Px(this, MainForm.CharacterPanelIndent), 0, 0, Ui.Px(this, 2));
 				box.CheckedChanged += (sender, e) => this.CharacterPanelEdit(row =>
 				{
 					List<string> refused = new List<string>(row.Details.RefusedMarkers);
@@ -228,15 +228,15 @@ namespace EveOPreview.View
 			this._characterPreviewPlaceLabel = this.NewCharacterPanelLabel("CharacterPanelPreviewPlaceLabel", false);
 			this._characterPreviewPlaceLabel.Margin = new Padding(0);
 			this._characterPreviewPlaceValueLabel = this.NewCharacterPanelLabel("CharacterPanelPreviewPlaceValueLabel", false);
-			this._characterPreviewPlaceValueLabel.Margin = new Padding(this.LogicalToDeviceUnits(MainForm.CharacterPanelIndent), 0, 0, 0);
+			this._characterPreviewPlaceValueLabel.Margin = new Padding(Ui.Px(this, MainForm.CharacterPanelIndent), 0, 0, 0);
 			this._characterPreviewPlaceHintLabel = this.NewCharacterPanelLabel("CharacterPanelPreviewPlaceHintLabel", false);
-			this._characterPreviewPlaceHintLabel.Margin = new Padding(this.LogicalToDeviceUnits(MainForm.CharacterPanelIndent), 0, 0, 0);
+			this._characterPreviewPlaceHintLabel.Margin = new Padding(Ui.Px(this, MainForm.CharacterPanelIndent), 0, 0, 0);
 			this._characterResetPreviewButton = this.NewCharacterPanelResetButton("CharacterPanelResetPreviewButton", CharacterLayoutKind.PreviewPosition);
 
 			this._characterWindowPlaceLabel = this.NewCharacterPanelLabel("CharacterPanelWindowPlaceLabel", false);
 			this._characterWindowPlaceLabel.Margin = new Padding(0);
 			this._characterWindowPlaceValueLabel = this.NewCharacterPanelLabel("CharacterPanelWindowPlaceValueLabel", false);
-			this._characterWindowPlaceValueLabel.Margin = new Padding(this.LogicalToDeviceUnits(MainForm.CharacterPanelIndent), 0, 0, 0);
+			this._characterWindowPlaceValueLabel.Margin = new Padding(Ui.Px(this, MainForm.CharacterPanelIndent), 0, 0, 0);
 			this._characterResetWindowButton = this.NewCharacterPanelResetButton("CharacterPanelResetWindowButton", CharacterLayoutKind.WindowLayout);
 			// Why the Reset buttons wait while the client is open, as the "Other…" window says it: an open client writes its places again as
 			// it is used (a disabled button shows no tooltip)
@@ -256,7 +256,7 @@ namespace EveOPreview.View
 		private Button NewCharacterPanelResetButton(string name, CharacterLayoutKind kind)
 		{
 			Button button = this.NewCharactersWindowButton(name, "Reset");
-			button.Margin = new Padding(this.LogicalToDeviceUnits(MainForm.CharacterPanelIndent), this.LogicalToDeviceUnits(2), 0, this.LogicalToDeviceUnits(6));
+			button.Margin = new Padding(Ui.Px(this, MainForm.CharacterPanelIndent), Ui.Px(this, 2), 0, Ui.Px(this, 6));
 			button.Click += (sender, e) => this.CharacterPanelEdit(row => this.CharacterLayoutResetRequested?.Invoke(row.Title, kind));
 			return button;
 		}

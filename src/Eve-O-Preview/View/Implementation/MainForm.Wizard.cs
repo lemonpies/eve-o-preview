@@ -75,7 +75,7 @@ namespace EveOPreview.View
 		{
 			WizardForm wizard = new WizardForm(state);
 			// As large as the page it sits over
-			wizard.FitToPageArea(this._pageHost.Size, this.DeviceDpi, Screen.FromRectangle(this.Bounds).WorkingArea);
+			wizard.FitToPageArea(this._pageHost.Size, Ui.Dpi(this), Screen.FromRectangle(this.Bounds).WorkingArea);
 			wizard.FoundUseRequested = () => this.WizardFoundUseRequested?.Invoke() ?? false;
 			wizard.FoundKeepRequested = () => this.WizardFoundKeepRequested?.Invoke() ?? false;
 			wizard.FoundDeleteRequested = () => this.WizardFoundDeleteRequested?.Invoke() ?? false;

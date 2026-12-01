@@ -86,11 +86,11 @@ namespace EveOPreview.View
 			{
 				int width = TextRenderer.MeasureText(this.CharacterNameCellText(item), font, new Size(int.MaxValue, int.MaxValue), TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine).Width;
 				// The program icon of an application row, and the room around the text
-				width += (item.Row.Kind == KnownCharacterKind.OtherProgram) ? this.LogicalToDeviceUnits(24) : 0;
+				width += (item.Row.Kind == KnownCharacterKind.OtherProgram) ? Ui.Px(this, 24) : 0;
 				longest = Math.Max(longest, width);
 			}
 
-			this._characterNameWantedWidth = Math.Min(this.LogicalToDeviceUnits(MainForm.MaxCharacterNameColumnWidth), (longest == 0) ? 0 : longest + Math.Max(12, this.LogicalToDeviceUnits(8)));
+			this._characterNameWantedWidth = Math.Min(Ui.Px(this, MainForm.MaxCharacterNameColumnWidth), (longest == 0) ? 0 : longest + Math.Max(12, Ui.Px(this, 8)));
 		}
 
 		// The settings window widens itself once so the Characters page fits without dragging the edge
@@ -126,7 +126,7 @@ namespace EveOPreview.View
 			}
 
 			DataGridView grid = this._charactersGrid;
-			if (grid == null || !this.IsHandleCreated || !grid.IsHandleCreated || (this.ClientSize.Width < this.LogicalToDeviceUnits(Ui.CompactWindowWidth)))
+			if (grid == null || !this.IsHandleCreated || !grid.IsHandleCreated || (this.ClientSize.Width < Ui.Px(this, Ui.CompactWindowWidth)))
 			{
 				return;
 			}
@@ -142,7 +142,7 @@ namespace EveOPreview.View
 
 			// The grid has not been laid out in its column yet (the middle column of three, not the page's width): a deficit measured
 			// against a stale width would widen the window for nothing
-			if ((this._charactersMiddleColumn == null) || (grid.ClientSize.Width < this._charactersMiddleColumn.ClientSize.Width - this.LogicalToDeviceUnits(40)))
+			if ((this._charactersMiddleColumn == null) || (grid.ClientSize.Width < this._charactersMiddleColumn.ClientSize.Width - Ui.Px(this, 40)))
 			{
 				return;
 			}
@@ -164,7 +164,7 @@ namespace EveOPreview.View
 			this._charactersFitWidened = this._shownCharacterRows.Count > 0;
 			// The window, its frame counted, stays within the smallest screen's width; what the columns still lack, the grid scrolls for
 			int frame = this.Width - this.ClientSize.Width;
-			int targetWidth = Math.Min(this.ClientSize.Width + deficit, this.LogicalToDeviceUnits(MainForm.CharactersFitMaxWidth) - frame);
+			int targetWidth = Math.Min(this.ClientSize.Width + deficit, Ui.Px(this, MainForm.CharactersFitMaxWidth) - frame);
 
 			if (targetWidth > this.ClientSize.Width)
 			{
@@ -196,7 +196,7 @@ namespace EveOPreview.View
 				.Where(column => column.Visible && this._characterColumnNaturalWidths.ContainsKey(column.Name) && MainForm.CharacterColumnFloors.ContainsKey(column.Name)).ToList();
 			int fixedWidth = grid.Columns.Cast<DataGridViewColumn>().Where(column => column.Visible).Except(flexible).Sum(column => column.Width);
 			int[] natural = flexible.Select(column => this._characterColumnNaturalWidths[column.Name]).ToArray();
-			int[] hardFloor = flexible.Select((column, i) => Math.Min(natural[i], this.LogicalToDeviceUnits(MainForm.CharacterColumnFloors[column.Name]))).ToArray();
+			int[] hardFloor = flexible.Select((column, i) => Math.Min(natural[i], Ui.Px(this, MainForm.CharacterColumnFloors[column.Name]))).ToArray();
 			int[] wordFloor = flexible.Select((column, i) => Math.Max(hardFloor[i], Math.Min(natural[i], this._characterColumnWordWidths[column.Name]))).ToArray();
 
 			int deficit = fixedWidth + natural.Sum() - available;
@@ -217,7 +217,7 @@ namespace EveOPreview.View
 			else if (groupCountChanged && (groupCount < this._lastFittedGroupCount) && !this._userResizedWindow && this._charactersFitWidened && (this.WindowState == FormWindowState.Normal)
 				&& this.CharactersPageSizesWindow)
 			{
-				int compactWidth = this.LogicalToDeviceUnits(Ui.CompactWindowWidth) + this.NavPinExtra;
+				int compactWidth = Ui.Px(this, Ui.CompactWindowWidth) + this.NavPinExtra;
 				if ((this.ClientSize.Width > compactWidth) && (deficit < 0))
 				{
 					// The room the columns leave, as far as the frame leaves it too
@@ -299,7 +299,7 @@ namespace EveOPreview.View
 				return 0;
 			}
 
-			int width = toolbar.Padding.Horizontal + this.LogicalToDeviceUnits(4);
+			int width = toolbar.Padding.Horizontal + Ui.Px(this, 4);
 			foreach (Control control in toolbar.Controls)
 			{
 				int own = control.AutoSize ? Math.Max(control.Width, control.GetPreferredSize(Size.Empty).Width) : control.Width;
@@ -318,7 +318,7 @@ namespace EveOPreview.View
 				return 0;
 			}
 
-			return TextRenderer.MeasureText(hint.Text, hint.Font, new Size(int.MaxValue, int.MaxValue), TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine).Width + hint.Padding.Horizontal + this.LogicalToDeviceUnits(4);
+			return TextRenderer.MeasureText(hint.Text, hint.Font, new Size(int.MaxValue, int.MaxValue), TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine).Width + hint.Padding.Horizontal + Ui.Px(this, 4);
 		}
 
 		// Takes the deficit from the columns other than the name column first, down to their floors; what is left comes from the name
