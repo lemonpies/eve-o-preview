@@ -59,7 +59,7 @@ namespace EveOPreview.View.Controls
 			{
 				Name = "PreviewShapeComboBox",
 				DropDownStyle = ComboBoxStyle.DropDownList,
-				Width = this.LogicalToDeviceUnits(280),
+				Width = Ui.Px(this, 280),
 				Margin = new Padding(0, 1, 0, 1)
 			};
 			this.ShapeComboBox.SelectedIndexChanged += (sender, e) => this.ShapePicked();
@@ -68,8 +68,8 @@ namespace EveOPreview.View.Controls
 			{
 				Name = "PreviewSizeTrackBar",
 				AutoSize = false,
-				Width = this.LogicalToDeviceUnits(200),
-				Height = this.LogicalToDeviceUnits(24),
+				Width = Ui.Px(this, 200),
+				Height = Ui.Px(this, 24),
 				Margin = new Padding(0),
 				TickStyle = TickStyle.None,
 				TabStop = true,
@@ -87,7 +87,7 @@ namespace EveOPreview.View.Controls
 				}
 			};
 			this.SizeTrackBar.ValueChanged += (sender, e) => this.SliderMoved();
-			this._ticks = new TickStrip { Name = "PreviewSizeTicks", Width = this.SizeTrackBar.Width, Height = this.LogicalToDeviceUnits(7), Margin = new Padding(0) };
+			this._ticks = new TickStrip { Name = "PreviewSizeTicks", Width = this.SizeTrackBar.Width, Height = Ui.Px(this, 7), Margin = new Padding(0) };
 
 			this.WidthBox = this.NewBox("PreviewWidthBox");
 			this.HeightBox = this.NewBox("PreviewHeightBox");
@@ -97,7 +97,7 @@ namespace EveOPreview.View.Controls
 			this.LockToggle = new RatioLockToggle
 			{
 				Name = "PreviewRatioLockToggle",
-				Size = new Size(this.LogicalToDeviceUnits(26), this.LogicalToDeviceUnits(26)),
+				Size = new Size(Ui.Px(this, 26), Ui.Px(this, 26)),
 				Margin = new Padding(8, 0, 0, 0),
 				AccessibleName = LocalizationExtensions.GetString("MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailSizeRatioLockToggle.AccessibleName", "Lock aspect ratio")
 			};
@@ -133,13 +133,13 @@ namespace EveOPreview.View.Controls
 			this._example = new ExampleBox
 			{
 				Name = "PreviewExampleBox",
-				Size = new Size(this.LogicalToDeviceUnits(200), this.LogicalToDeviceUnits(80)),
+				Size = new Size(Ui.Px(this, 200), Ui.Px(this, 80)),
 				Margin = new Padding(16, 1, 0, 1)
 			};
 			// "Hint" in the name is what the Previews page's restyle (MainForm.StyleV6.cs) takes as the sign of a muted label: the grey text
 			// colour alone is only read on the first pass, so after one theme change the label would turn to body text
 			this.CoverageLabel = new Label { Name = "PreviewCoverageHintLabel",AutoSize = true, ForeColor = SystemColors.GrayText, Margin = new Padding(0, 4, 0, 0) };
-			this.CoverageLabel.MaximumSize = new Size(this.LogicalToDeviceUnits(680), 0);
+			this.CoverageLabel.MaximumSize = new Size(Ui.Px(this, 680), 0);
 
 			this._layout = new TableLayoutPanel
 			{
@@ -214,7 +214,7 @@ namespace EveOPreview.View.Controls
 				this._example.Margin = new Padding(0, 4, 0, 1);
 				this._layout.Controls.Add(this.CoverageLabel, 0, 4);
 				this._layout.SetColumnSpan(this.CoverageLabel, 2);
-				this.CoverageLabel.MaximumSize = new Size(this.LogicalToDeviceUnits(215), 0);
+				this.CoverageLabel.MaximumSize = new Size(Ui.Px(this, 215), 0);
 			}
 			else
 			{
@@ -228,10 +228,10 @@ namespace EveOPreview.View.Controls
 				this._example.Margin = new Padding(16, 1, 0, 1);
 				this._layout.Controls.Add(this.CoverageLabel, 0, 3);
 				this._layout.SetColumnSpan(this.CoverageLabel, 4);
-				this.CoverageLabel.MaximumSize = new Size(this.LogicalToDeviceUnits(680), 0);
+				this.CoverageLabel.MaximumSize = new Size(Ui.Px(this, 680), 0);
 			}
 
-			this.SizeTrackBar.Width = this.LogicalToDeviceUnits(this._compact ? 140 : 200);
+			this.SizeTrackBar.Width = Ui.Px(this, this._compact ? 140 : 200);
 			this._ticks.Width = this.SizeTrackBar.Width;
 			this._layout.ResumeLayout(true);
 		}
@@ -376,7 +376,7 @@ namespace EveOPreview.View.Controls
 				Name = name,
 				Minimum = 1,
 				Maximum = 99999,
-				Width = this.LogicalToDeviceUnits(56),
+				Width = Ui.Px(this, 56),
 				Margin = new Padding(0, 1, 0, 1),
 				TextAlign = HorizontalAlignment.Right
 			};
@@ -551,8 +551,8 @@ namespace EveOPreview.View.Controls
 
 			// The box is as wide as its longest entry (a language's words for "Like my main monitor (2560 x 1440)" differ a lot), the arrow included
 			// (the compact form keeps it narrow: the drop-down list is as wide as the longest entry anyway)
-			int wanted = Math.Max(this.LogicalToDeviceUnits(240), widest + this.LogicalToDeviceUnits(40));
-			this.ShapeComboBox.Width = this._compact ? this.LogicalToDeviceUnits(170) : wanted;
+			int wanted = Math.Max(Ui.Px(this, 240), widest + Ui.Px(this, 40));
+			this.ShapeComboBox.Width = this._compact ? Ui.Px(this, 170) : wanted;
 			this.ShapeComboBox.DropDownWidth = Math.Max(this.ShapeComboBox.Width, widest + SystemInformation.VerticalScrollBarWidth + 8);
 		}
 
@@ -806,7 +806,7 @@ namespace EveOPreview.View.Controls
 					return -1;
 				}
 
-				int pad = this.LogicalToDeviceUnits(7);
+				int pad = Ui.Px(this, 7);
 				double share = (double)(width - this._minimum) / (this._maximum - this._minimum);
 				return pad + (int)Math.Round(share * (this.Width - (2 * pad)));
 			}

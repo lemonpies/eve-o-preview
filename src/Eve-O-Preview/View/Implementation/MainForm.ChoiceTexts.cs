@@ -122,7 +122,7 @@ namespace EveOPreview.View
 				// The list is as wide as its longest word, also when that is wider than the box
 				int widest = box.Items.Cast<object>().Max(item => TextRenderer.MeasureText(item.ToString(), box.Font, new Size(int.MaxValue, int.MaxValue),
 					TextFormatFlags.NoPrefix | TextFormatFlags.NoPadding | TextFormatFlags.SingleLine).Width);
-				box.DropDownWidth = Math.Max(this.LogicalToDeviceUnits(110), widest + this.LogicalToDeviceUnits(8));
+				box.DropDownWidth = Math.Max(Ui.Px(this, 110), widest + Ui.Px(this, 8));
 				box.SelectedIndex = selected;
 			}
 			finally
@@ -145,7 +145,7 @@ namespace EveOPreview.View
 			int widest = this.IconCombo.Items.Cast<object>()
 				.Max(item => TextRenderer.MeasureText(item.ToString(), this.IconCombo.Font, new Size(int.MaxValue, int.MaxValue),
 					TextFormatFlags.NoPrefix | TextFormatFlags.NoPadding | TextFormatFlags.SingleLine).Width);
-			this.IconCombo.Width = Math.Max(this.LogicalToDeviceUnits(110), widest + this.LogicalToDeviceUnits(30));
+			this.IconCombo.Width = Math.Max(Ui.Px(this, 110), widest + Ui.Px(this, 30));
 		}
 
 		// The icon box's choices again, in the window's language, with the same icon selected and no change event (the icon did not change)

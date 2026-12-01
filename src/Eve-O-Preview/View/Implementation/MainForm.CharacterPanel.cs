@@ -150,7 +150,7 @@ namespace EveOPreview.View
 				Name = name,
 				AutoSize = true,
 				Font = header ? MainForm.BodyBoldFont : MainForm.BodyFont,
-				Margin = new Padding(0, header ? this.LogicalToDeviceUnits(8) : 0, 0, this.LogicalToDeviceUnits(4))
+				Margin = new Padding(0, header ? Ui.Px(this, 8) : 0, 0, Ui.Px(this, 4))
 			};
 		}
 
@@ -160,7 +160,7 @@ namespace EveOPreview.View
 			{
 				Name = name,
 				AutoSize = true,
-				Margin = new Padding(0, this.LogicalToDeviceUnits(2), 0, this.LogicalToDeviceUnits(2))
+				Margin = new Padding(0, Ui.Px(this, 2), 0, Ui.Px(this, 2))
 			};
 		}
 
@@ -175,7 +175,7 @@ namespace EveOPreview.View
 				AutoSize = true,
 				AutoSizeMode = AutoSizeMode.GrowAndShrink,
 				Padding = new Padding(0),
-				Margin = new Padding(this.LogicalToDeviceUnits(MainForm.CharacterPanelIndent), 0, 0, this.LogicalToDeviceUnits(4))
+				Margin = new Padding(Ui.Px(this, MainForm.CharacterPanelIndent), 0, 0, Ui.Px(this, 4))
 			};
 			row.Controls.AddRange(controls);
 			return row;
@@ -191,8 +191,8 @@ namespace EveOPreview.View
 			return new ColorSwatch
 			{
 				Name = name,
-				Size = new Size(this.LogicalToDeviceUnits(48), this.LogicalToDeviceUnits(20)),
-				Margin = new Padding(0, this.LogicalToDeviceUnits(1), 0, 0),
+				Size = new Size(Ui.Px(this, 48), Ui.Px(this, 20)),
+				Margin = new Padding(0, Ui.Px(this, 1), 0, 0),
 				AccessibleName = name
 			};
 		}
@@ -206,7 +206,7 @@ namespace EveOPreview.View
 			this._characterLiveRadio = this.NewCharacterPanelModeRadio("CharacterPanelLiveRadio", CharacterPreviewMode.Live, SegmentPosition.Last);
 			this._characterGlobalRadio.Checked = true;
 			this._characterModeRow = this.NewCharacterPanelValueRow("CharacterPanelModeRow", this._characterGlobalRadio, this._characterPlainRadio, this._characterLiveRadio);
-			this._characterModeRow.Margin = new Padding(0, 0, 0, this.LogicalToDeviceUnits(6));
+			this._characterModeRow.Margin = new Padding(0, 0, 0, Ui.Px(this, 6));
 
 			// The plain preview's question: its two answers are one choice, the colour (PerClientPreventPreviewColor, an override of the
 			// global colour) or the image (PerClientPreventPreviewImage, the overwrite image)
@@ -248,7 +248,7 @@ namespace EveOPreview.View
 				AutoSize = false,
 				AutoEllipsis = true,
 				TextAlign = ContentAlignment.MiddleLeft,
-				Size = new Size(this.LogicalToDeviceUnits(100), this.LogicalToDeviceUnits(26)),
+				Size = new Size(Ui.Px(this, 100), Ui.Px(this, 26)),
 				Margin = new Padding(0)
 			};
 			this._characterImageRow = this.NewCharacterPanelValueRow("CharacterPanelImageRow", this._characterImageButton, this._characterImageNameLabel);
@@ -313,7 +313,7 @@ namespace EveOPreview.View
 			this._characterSizeCheckBox = this.NewCharacterPanelCheckBox("CharacterPanelSizeCheckBox");
 			this._characterSizeWidthNumeric = this.NewCharacterPanelNumeric("CharacterPanelSizeWidthNumeric");
 			this._characterSizeHeightNumeric = this.NewCharacterPanelNumeric("CharacterPanelSizeHeightNumeric");
-			this._characterSizeTimesLabel = new Label { Name = "CharacterPanelSizeTimesLabel", Text = "×", AutoSize = true, Margin = new Padding(0, this.LogicalToDeviceUnits(4), this.LogicalToDeviceUnits(4), 0) };
+			this._characterSizeTimesLabel = new Label { Name = "CharacterPanelSizeTimesLabel", Text = "×", AutoSize = true, Margin = new Padding(0, Ui.Px(this, 4), Ui.Px(this, 4), 0) };
 			this._characterSizeCheckBox.CheckedChanged += (sender, e) => this.ReportCharacterOverrideSwitch(this._characterSizeCheckBox, CharacterOverride.PreviewSize, row =>
 			{
 				row.Details.PreviewSize = null;
@@ -328,7 +328,7 @@ namespace EveOPreview.View
 			{
 				Name = "CharacterPanelZoomAnchorPicker",
 				CellToolTipHost = this._charactersToolTip,
-				Size = new Size(this.LogicalToDeviceUnits(54), this.LogicalToDeviceUnits(54)),
+				Size = new Size(Ui.Px(this, 54), Ui.Px(this, 54)),
 				Margin = new Padding(0),
 				AccessibleName = LocalizationExtensions.GetString("MainForm.Accessible.CharacterZoomAnchor", "Zoom anchor of this character")
 			};
@@ -360,8 +360,8 @@ namespace EveOPreview.View
 				Maximum = EveOPreview.Configuration.Implementation.ThumbnailLimits.MaxThumbnailDimension,
 				Increment = 1,
 				Value = EveOPreview.Configuration.Implementation.ThumbnailLimits.MinThumbnailDimension,
-				Width = this.LogicalToDeviceUnits(64),
-				Margin = new Padding(0, 0, this.LogicalToDeviceUnits(4), 0)
+				Width = Ui.Px(this, 64),
+				Margin = new Padding(0, 0, Ui.Px(this, 4), 0)
 			};
 		}
 	}

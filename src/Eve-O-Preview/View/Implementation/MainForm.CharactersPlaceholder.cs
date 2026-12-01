@@ -47,7 +47,7 @@ namespace EveOPreview.View
 				Dock = DockStyle.Top,
 				AutoSize = false,
 				AutoEllipsis = true,
-				Height = this.LogicalToDeviceUnits(24),
+				Height = Ui.Px(this, 24),
 				TextAlign = ContentAlignment.MiddleLeft,
 				Padding = new Padding(4, 0, 0, 0),
 				ForeColor = Ui.CurrentPalette.MutedText
@@ -57,7 +57,7 @@ namespace EveOPreview.View
 				Name = "CharactersPlaceholderHintLabel",
 				Dock = DockStyle.Top,
 				AutoSize = false,
-				Height = this.LogicalToDeviceUnits(40),
+				Height = Ui.Px(this, 40),
 				TextAlign = ContentAlignment.TopLeft,
 				Padding = new Padding(4, 2, 0, 0),
 				ForeColor = Ui.CurrentPalette.MutedText
@@ -66,7 +66,7 @@ namespace EveOPreview.View
 			{
 				Name = "CharactersPlaceholderPanel",
 				Dock = DockStyle.Top,
-				Height = this.LogicalToDeviceUnits(68),
+				Height = Ui.Px(this, 68),
 				Visible = false
 			};
 			this._charactersPlaceholderPanel.Controls.Add(this._charactersPlaceholderHintLabel);

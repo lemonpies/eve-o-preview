@@ -44,8 +44,8 @@ namespace EveOPreview.View
 			int names = this._profilesList.Items.Cast<object>()
 				.Select(item => TextRenderer.MeasureText(item.ToString(), this._profilesList.Font, new Size(int.MaxValue, int.MaxValue), TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine).Width)
 				.DefaultIfEmpty(0).Max();
-			int list = names + SystemInformation.VerticalScrollBarWidth + (2 * this.LogicalToDeviceUnits(Ui.CardInnerPadding));
-			int content = Math.Min(this.LogicalToDeviceUnits(ProfilesCardMaxContent), Math.Max(this.LogicalToDeviceUnits(ProfilesCardMinContent), list));
+			int list = names + SystemInformation.VerticalScrollBarWidth + (2 * Ui.Px(this, Ui.CardInnerPadding));
+			int content = Math.Min(Ui.Px(this, ProfilesCardMaxContent), Math.Max(Ui.Px(this, ProfilesCardMinContent), list));
 			// What can't wrap or shrink is never cut, whatever the ceiling says: the hotkey row (fixed places), the active profile row and
 			// the widest button. The Files and logs card that was under it has its own window (MainForm.FilesAndLogs.cs)
 			this.PlaceProfileHotkeyBox();
@@ -71,8 +71,8 @@ namespace EveOPreview.View
 			}
 
 			label.AutoSize = false;
-			label.Width = TextRenderer.MeasureText(label.Text, label.Font, new Size(int.MaxValue, int.MaxValue), TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine).Width + this.LogicalToDeviceUnits(6);
-			this._profileHotkeyControl.Left = label.Right + this.LogicalToDeviceUnits(3);
+			label.Width = TextRenderer.MeasureText(label.Text, label.Font, new Size(int.MaxValue, int.MaxValue), TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine).Width + Ui.Px(this, 6);
+			this._profileHotkeyControl.Left = label.Right + Ui.Px(this, 3);
 		}
 
 		// The first row of buttons (up to the flow break) always fits on one line, so no single button ends up alone on a row below it

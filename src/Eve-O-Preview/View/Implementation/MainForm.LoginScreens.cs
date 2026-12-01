@@ -146,7 +146,7 @@ namespace EveOPreview.View
 			double pixelsPerLogical = sample.Width / (double)LoginScreensForgetButtonWidth;
 			TextFormatFlags flags = TextFormatFlags.NoPrefix | TextFormatFlags.NoPadding | TextFormatFlags.SingleLine;
 			int textWidth = Math.Max(TextRenderer.MeasureText(forgetText, sample.Font, Size.Empty, flags).Width, TextRenderer.MeasureText(undoText, sample.Font, Size.Empty, flags).Width);
-			int textInUnits = (int)Math.Ceiling(textWidth * pixelsPerLogical * 96.0 / dialog.DeviceDpi);
+			int textInUnits = (int)Math.Ceiling(textWidth * pixelsPerLogical * 96.0 / Ui.Dpi(dialog));
 			int width = Math.Max(sample.Width, textInUnits + (int)Math.Round(16 * pixelsPerLogical));
 			if (width == sample.Width)
 			{

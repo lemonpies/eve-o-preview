@@ -152,7 +152,7 @@ namespace EveOPreview.View
 				AutoSize = true,
 				AutoSizeMode = AutoSizeMode.GrowAndShrink,
 				WrapContents = true,
-				Padding = new Padding(0, 2, 0, this.LogicalToDeviceUnits(Ui.GroupGap)),
+				Padding = new Padding(0, 2, 0, Ui.Px(this, Ui.GroupGap)),
 				Margin = new Padding(0)
 			};
 			imports.Controls.Add(this.BuildImportConfigurationButton());
@@ -180,7 +180,7 @@ namespace EveOPreview.View
 			{
 				Name = "CycleGroupsToolbarFlowPanel",
 				Dock = DockStyle.Top,
-				MinimumSize = new Size(0, this.LogicalToDeviceUnits(30)),
+				MinimumSize = new Size(0, Ui.Px(this, 30)),
 				AutoSize = true,
 				AutoSizeMode = AutoSizeMode.GrowAndShrink,
 				WrapContents = true,
@@ -239,14 +239,14 @@ namespace EveOPreview.View
 				StandardTab = true
 			};
 			MainForm.ApplyGridSystemColors(this._cycleGroupsGrid);
-			this._cycleGroupsGrid.RowTemplate.Height = (2 * MainForm.BodyFont.Height) + this.LogicalToDeviceUnits(8);
+			this._cycleGroupsGrid.RowTemplate.Height = (2 * MainForm.BodyFont.Height) + Ui.Px(this, 8);
 			this._cycleGroupsGrid.Columns.Add(new DataGridViewTextBoxColumn
 			{
 				Name = MainForm.CycleGroupNameColumn,
 				// The headers are hidden; without a text of its own the header would be the column's name
 				HeaderText = string.Empty,
 				AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill,
-				MinimumWidth = this.LogicalToDeviceUnits(60),
+				MinimumWidth = Ui.Px(this, 60),
 				ReadOnly = true,
 				SortMode = DataGridViewColumnSortMode.NotSortable
 			});
@@ -416,7 +416,7 @@ namespace EveOPreview.View
 				}
 			}
 
-			MainForm.PaintDropTargetFrame(e.Graphics, band, accent, this.LogicalToDeviceUnits(MainForm.DropTargetFrameWidth));
+			MainForm.PaintDropTargetFrame(e.Graphics, band, accent, Ui.Px(this, MainForm.DropTargetFrameWidth));
 		}
 
 		// While a drag is on, the New group button wears the accent frame, thicker while the drag is over it
@@ -427,7 +427,7 @@ namespace EveOPreview.View
 				return;
 			}
 
-			int thickness = this.LogicalToDeviceUnits(MainForm.DropTargetFrameWidth) * (this._newGroupDropHover ? 2 : 1);
+			int thickness = Ui.Px(this, MainForm.DropTargetFrameWidth) * (this._newGroupDropHover ? 2 : 1);
 			MainForm.PaintDropTargetFrame(e.Graphics, this._newCycleGroupButton.ClientRectangle, Ui.CurrentPalette.Accent, thickness);
 		}
 
@@ -593,7 +593,7 @@ namespace EveOPreview.View
 			bool selected = (e.State & DataGridViewElementStates.Selected) != 0;
 			Color text = selected ? e.CellStyle.SelectionForeColor : e.CellStyle.ForeColor;
 			Color muted = selected ? e.CellStyle.SelectionForeColor : palette.HeaderMutedText;
-			int pad = this.LogicalToDeviceUnits(4);
+			int pad = Ui.Px(this, 4);
 			int lineHeight = MainForm.BodyFont.Height;
 			Rectangle first = new Rectangle(e.CellBounds.X + pad, e.CellBounds.Y + pad, Math.Max(0, e.CellBounds.Width - (2 * pad)), lineHeight);
 			Rectangle second = new Rectangle(first.X, first.Bottom, first.Width, lineHeight);

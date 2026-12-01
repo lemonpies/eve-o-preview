@@ -71,7 +71,7 @@ namespace EveOPreview.View
 			{
 				Name = "ActiveProfileTopPanel",
 				Dock = DockStyle.Top,
-				Height = this.LogicalToDeviceUnits(34),
+				Height = Ui.Px(this, 34),
 				FlowDirection = FlowDirection.LeftToRight,
 				WrapContents = false,
 				AutoSize = false,
@@ -102,7 +102,7 @@ namespace EveOPreview.View
 			{
 				Name = "IconCombo",
 				DropDownStyle = ComboBoxStyle.DropDownList,
-				Width = this.LogicalToDeviceUnits(110),
+				Width = Ui.Px(this, 110),
 				Margin = new Padding(2, 3, 4, 3)
 			};
 			this.IconCombo.Items.AddRange(this.BuildIconChoices());
@@ -271,7 +271,7 @@ namespace EveOPreview.View
 			{
 				Name = "ProfilesTopFlowPanel",
 				Dock = DockStyle.Top,
-				Height = this.LogicalToDeviceUnits(20),
+				Height = Ui.Px(this, 20),
 				AutoSize = false,
 				WrapContents = false,
 				// The page's padding carries Ui.PageContentInset on this page (ApplyV6PageStyle), where the other pages' intro lines carry it

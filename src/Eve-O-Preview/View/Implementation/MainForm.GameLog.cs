@@ -347,7 +347,7 @@ namespace EveOPreview.View
 				}
 			};
 			// 170 wide: the row's box, folder, button and status stay one line at the default window in every language
-			this.GameLogFolderTextBox = new TextBox { Name = "GameLogFolderTextBox", Width = this.LogicalToDeviceUnits(170), Margin = new Padding(0, 1, 2, 0) };
+			this.GameLogFolderTextBox = new TextBox { Name = "GameLogFolderTextBox", Width = Ui.Px(this, 170), Margin = new Padding(0, 1, 2, 0) };
 			// Taken when the box is left, not per key: every other text would make the reader start over on a half-typed path
 			this.GameLogFolderTextBox.Leave += (s, e) => this.TakeTypedGameLogFolder();
 			this.GameLogFolderBrowseButton = new Button
@@ -356,8 +356,8 @@ namespace EveOPreview.View
 				Text = MainForm.GameLogText("GameLogFolderBrowseButton", "Browse…"),
 				AutoSize = true,
 				AutoSizeMode = AutoSizeMode.GrowAndShrink,
-				MinimumSize = new Size(0, this.LogicalToDeviceUnits(26)),
-				MaximumSize = new Size(0, this.LogicalToDeviceUnits(26)),
+				MinimumSize = new Size(0, Ui.Px(this, 26)),
+				MaximumSize = new Size(0, Ui.Px(this, 26)),
 				Margin = new Padding(0, 0, 8, 0)
 			};
 			this.GameLogFolderBrowseButton.Click += (s, e) => this.BrowseGameLogFolder();
@@ -537,8 +537,8 @@ namespace EveOPreview.View
 				Name = $"GameLog{kind}BleedColorPicker",
 				DropDownStyle = ComboBoxStyle.DropDownList,
 				DrawMode = DrawMode.OwnerDrawFixed,
-				ItemHeight = this.LogicalToDeviceUnits(17),
-				Width = this.LogicalToDeviceUnits(104),
+				ItemHeight = Ui.Px(this, 17),
+				Width = Ui.Px(this, 104),
 				Margin = new Padding(2, 1, 2, 1)
 			};
 			BleedRowControls controls = new BleedRowControls(kind, reach, strength, colour);
@@ -671,12 +671,12 @@ namespace EveOPreview.View
 			}
 
 			BleedColourChoice choice = (BleedColourChoice)combo.Items[e.Index];
-			int x = e.Bounds.X + this.LogicalToDeviceUnits(2);
+			int x = e.Bounds.X + Ui.Px(this, 2);
 			if (!choice.Other)
 			{
 				GameLogMarkerKind kind = this._bleedControls.Values.First(controls => ReferenceEquals(controls.Colour, combo)).Kind;
 				Color swatch = choice.Colour ?? MarkerIcon.BleedColour(kind).Value;
-				Rectangle box = new Rectangle(x, e.Bounds.Y + 2, this.LogicalToDeviceUnits(16), e.Bounds.Height - 5);
+				Rectangle box = new Rectangle(x, e.Bounds.Y + 2, Ui.Px(this, 16), e.Bounds.Height - 5);
 				using (SolidBrush fill = new SolidBrush(swatch))
 				{
 					e.Graphics.FillRectangle(fill, box);
@@ -687,7 +687,7 @@ namespace EveOPreview.View
 					e.Graphics.DrawRectangle(edge, box);
 				}
 
-				x = box.Right + this.LogicalToDeviceUnits(4);
+				x = box.Right + Ui.Px(this, 4);
 			}
 
 			TextRenderer.DrawText(e.Graphics, choice.Text, e.Font, new Rectangle(x, e.Bounds.Y, e.Bounds.Right - x, e.Bounds.Height), textColor,

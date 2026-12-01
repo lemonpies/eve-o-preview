@@ -283,7 +283,7 @@ namespace EveOPreview.View
 			{
 				Name = "DotlanGroupBox",
 				Text = MainForm.IntelCardText("DotlanGroupBox", "Dotlan button"),
-				Width = this.LogicalToDeviceUnits(260),
+				Width = Ui.Px(this, 260),
 				AutoSize = true,
 				AutoSizeMode = AutoSizeMode.GrowAndShrink,
 				Padding = new Padding(4, 1, 4, 1),
@@ -403,9 +403,9 @@ namespace EveOPreview.View
 				Text = MainForm.IntelCardText("DotlanButtonResetButton", "Reset its position"),
 				AutoSize = true,
 				AutoSizeMode = AutoSizeMode.GrowAndShrink,
-				Height = this.LogicalToDeviceUnits(26),
-				MinimumSize = new Size(0, this.LogicalToDeviceUnits(26)),
-				MaximumSize = new Size(0, this.LogicalToDeviceUnits(26)),
+				Height = Ui.Px(this, 26),
+				MinimumSize = new Size(0, Ui.Px(this, 26)),
+				MaximumSize = new Size(0, Ui.Px(this, 26)),
 				Margin = new Padding(2, 2, 2, 2)
 			};
 			this.DotlanButtonResetButton.Click += (s, e) => this.DotlanButtonPositionResetRequested?.Invoke();
@@ -561,7 +561,7 @@ namespace EveOPreview.View
 				else if (row.Controls[1] is HotkeyInputControl key)
 				{
 					int room = row.MaximumSize.Width;
-					int wanted = this.LogicalToDeviceUnits(HotkeyInputControl.DialogBoxWidth);
+					int wanted = Ui.Px(this, HotkeyInputControl.DialogBoxWidth);
 					int width = room > 0 ? Math.Min(wanted, Math.Max(1, room - key.Margin.Horizontal)) : wanted;
 					if (key.Width != width)
 					{
@@ -634,7 +634,7 @@ namespace EveOPreview.View
 
 			int widest = box.Items.Cast<object>().Max(item => TextRenderer.MeasureText(item.ToString(), box.Font, new Size(int.MaxValue, int.MaxValue),
 				TextFormatFlags.NoPrefix | TextFormatFlags.NoPadding | TextFormatFlags.SingleLine).Width);
-			int wanted = Math.Max(this.LogicalToDeviceUnits(160), widest + this.LogicalToDeviceUnits(30));
+			int wanted = Math.Max(Ui.Px(this, 160), widest + Ui.Px(this, 30));
 			int room = row?.MaximumSize.Width ?? 0;
 			int width = room > 0 ? Math.Min(wanted, Math.Max(1, room - box.Margin.Horizontal)) : wanted;
 			if (box.Width != width)

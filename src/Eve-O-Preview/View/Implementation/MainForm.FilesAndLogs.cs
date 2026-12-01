@@ -145,8 +145,8 @@ namespace EveOPreview.View
 				Text = this.TabText(FilesAndLogsPage, "FilesAndLogsGroupBox", "EVE-O files and logs"),
 				AutoSize = true,
 				AutoSizeMode = AutoSizeMode.GrowAndShrink,
-				Padding = new Padding(this.LogicalToDeviceUnits(6), this.LogicalToDeviceUnits(4), this.LogicalToDeviceUnits(6), this.LogicalToDeviceUnits(6)),
-				Margin = new Padding(this.LogicalToDeviceUnits(3), this.LogicalToDeviceUnits(4), this.LogicalToDeviceUnits(3), this.LogicalToDeviceUnits(2))
+				Padding = new Padding(Ui.Px(this, 6), Ui.Px(this, 4), Ui.Px(this, 6), Ui.Px(this, 6)),
+				Margin = new Padding(Ui.Px(this, 3), Ui.Px(this, 4), Ui.Px(this, 3), Ui.Px(this, 2))
 			};
 
 			TableLayoutPanel filesTable = new TableLayoutPanel
@@ -236,11 +236,11 @@ namespace EveOPreview.View
 			{
 				Name = "OpenFolderButton",
 				Text = this.TabText(FilesAndLogsPage, "OpenFolderButton", "Open folder"),
-				Width = this.LogicalToDeviceUnits(105),
-				Height = this.LogicalToDeviceUnits(26),
+				Width = Ui.Px(this, 105),
+				Height = Ui.Px(this, 26),
 				Margin = new Padding(0, 0, 6, 0)
 			};
-			this.KeepButtonWide(this._openFolderButton, this.LogicalToDeviceUnits(105));
+			this.KeepButtonWide(this._openFolderButton, Ui.Px(this, 105));
 			// The presenter opens the folder (MainFormPresenter.OpenProfilesFolder, through OpenFolder); it always sets both actions
 			this._openFolderButton.Click += (sender, e) => this.OpenProfilesFolderRequested?.Invoke();
 
@@ -248,22 +248,22 @@ namespace EveOPreview.View
 			{
 				Name = "OpenLogFolderButton",
 				Text = this.TabText(FilesAndLogsPage, "OpenLogFolderButton", "Open log folder"),
-				Width = this.LogicalToDeviceUnits(120),
-				Height = this.LogicalToDeviceUnits(26),
+				Width = Ui.Px(this, 120),
+				Height = Ui.Px(this, 26),
 				Margin = new Padding(0, 0, 6, 0)
 			};
-			this.KeepButtonWide(this._openLogFolderButton, this.LogicalToDeviceUnits(120));
+			this.KeepButtonWide(this._openLogFolderButton, Ui.Px(this, 120));
 			this._openLogFolderButton.Click += (sender, e) => this.OpenLogFolderRequested?.Invoke();
 
 			this._deleteLogsButton = new Button
 			{
 				Name = "DeleteLogsButton",
 				Text = this.TabText(FilesAndLogsPage, "DeleteLogsButton", "Delete the logs"),
-				Width = this.LogicalToDeviceUnits(120),
-				Height = this.LogicalToDeviceUnits(26),
+				Width = Ui.Px(this, 120),
+				Height = Ui.Px(this, 26),
 				Margin = new Padding(0, 0, 6, 0)
 			};
-			this.KeepButtonWide(this._deleteLogsButton, this.LogicalToDeviceUnits(120));
+			this.KeepButtonWide(this._deleteLogsButton, Ui.Px(this, 120));
 			this._deleteLogsButton.Click += (sender, e) => this.DeleteLogsRequested?.Invoke();
 
 			this._filesButtonRow.Controls.Add(this._openFolderButton);
@@ -410,7 +410,7 @@ namespace EveOPreview.View
 			int rows = Math.Max(this.RowNeed(this._filesButtonRow), Math.Max(this.RowNeed(this._filesLogRow), this.RowNeed(this._diagnostics.Row)));
 			int notes = new[] { this._debugModeNoteLabel, this._logFolderSizeLabel, this._snapshot.Note, this._diagnostics.Note }
 				.Max(note => note.GetPreferredSize(new Size(note.MaximumSize.Width, 0)).Width + note.Margin.Horizontal);
-			int width = Math.Max(this.LogicalToDeviceUnits(ProfilesCardMaxContent), Math.Max(rows, notes)) + frame;
+			int width = Math.Max(Ui.Px(this, ProfilesCardMaxContent), Math.Max(rows, notes)) + frame;
 			card.MinimumSize = new Size(width, 0);
 			card.MaximumSize = new Size(width, short.MaxValue);
 		}
@@ -517,8 +517,8 @@ namespace EveOPreview.View
 				Text = this.TabText(FilesAndLogsPage, "DebugModeNoteLabel",
 					"The logs hold character names, window titles, labels and process ids. Look at them before you send them."),
 				AutoSize = true,
-				MaximumSize = new Size(this.LogicalToDeviceUnits(560), 0),
-				Margin = new Padding(this.LogicalToDeviceUnits(17), 0, 0, 3)
+				MaximumSize = new Size(Ui.Px(this, 560), 0),
+				Margin = new Padding(Ui.Px(this, 17), 0, 0, 3)
 			};
 
 			this._logFolderTitleLabel = new Label
@@ -548,8 +548,8 @@ namespace EveOPreview.View
 				Name = "LogFolderSizeLabel",
 				Text = this.LogFolderSizeText(),
 				AutoSize = true,
-				MaximumSize = new Size(this.LogicalToDeviceUnits(560), 0),
-				Margin = new Padding(this.LogicalToDeviceUnits(17), 0, 0, 3)
+				MaximumSize = new Size(Ui.Px(this, 560), 0),
+				Margin = new Padding(Ui.Px(this, 17), 0, 0, 3)
 			};
 		}
 

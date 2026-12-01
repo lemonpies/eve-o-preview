@@ -109,7 +109,7 @@ namespace EveOPreview.View
 				Text = arrow,
 				AccessibleName = MainForm.GameLogText(textKey, english),
 				UseMnemonic = false,
-				Size = new Size(this.LogicalToDeviceUnits(22), this.LogicalToDeviceUnits(22)),
+				Size = new Size(Ui.Px(this, 22), Ui.Px(this, 22)),
 				Margin = new Padding(1, 2, 1, 2),
 				Padding = Padding.Empty,
 				TabStop = true

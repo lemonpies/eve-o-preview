@@ -51,15 +51,15 @@ namespace EveOPreview.View
 		/// <summary>How many slide timers have been created in this window's life.</summary>
 		public int NavSlideTimersCreated { get; private set; }
 
-		internal int NavCollapsedWidth => this.LogicalToDeviceUnits(Ui.NavStripWidth);
+		internal int NavCollapsedWidth => Ui.Px(this, Ui.NavStripWidth);
 
-		internal int NavExpandedWidth => this.LogicalToDeviceUnits(Ui.NavListWidth);
+		internal int NavExpandedWidth => Ui.Px(this, Ui.NavListWidth);
 
 		/// <summary>The width a page name can use in the open strip (after the pill and the icon, before the right margin).</summary>
-		internal int NavTextWidth => this.NavExpandedWidth - this.NavTextLeft - this.LogicalToDeviceUnits(2);
+		internal int NavTextWidth => this.NavExpandedWidth - this.NavTextLeft - Ui.Px(this, 2);
 
 		/// <summary>Where a page name starts in a row of the strip: the icon's left (7), its size (12) and a gap (4).</summary>
-		internal int NavTextLeft => this.LogicalToDeviceUnits(7) + this.LogicalToDeviceUnits(12) + this.LogicalToDeviceUnits(4);
+		internal int NavTextLeft => Ui.Px(this, 7) + Ui.Px(this, 12) + Ui.Px(this, 4);
 
 		// The hover is asked of the system for the strip's own window (never another program's): TME_HOVER with the hover time below,
 		// so a resting mouse opens the strip after NavHoverDelayMs and no timer object is needed. A test replaces the call.

@@ -184,7 +184,7 @@ namespace EveOPreview.View
 				this.ShowInTaskbar = true;
 				this.AutoSize = true;
 				this.AutoSizeMode = AutoSizeMode.GrowAndShrink;
-				this.Padding = new Padding(this.LogicalToDeviceUnits(12));
+				this.Padding = new Padding(Ui.Px(this, 12));
 				this.Text = DebugModeReminderForm.T("Title", "EVE-O debug mode is on");
 
 				FlowLayoutPanel root = new FlowLayoutPanel
@@ -200,16 +200,16 @@ namespace EveOPreview.View
 				{
 					Name = "DebugModeReminderMessageLabel",
 					AutoSize = true,
-					MaximumSize = new Size(this.LogicalToDeviceUnits(420), 0),
-					Margin = new Padding(0, 0, 0, this.LogicalToDeviceUnits(6)),
+					MaximumSize = new Size(Ui.Px(this, 420), 0),
+					Margin = new Padding(0, 0, 0, Ui.Px(this, 6)),
 					Text = message
 				};
 				Label hint = new Label
 				{
 					Name = "DebugModeReminderHintLabel",
 					AutoSize = true,
-					MaximumSize = new Size(this.LogicalToDeviceUnits(420), 0),
-					Margin = new Padding(0, 0, 0, this.LogicalToDeviceUnits(12)),
+					MaximumSize = new Size(Ui.Px(this, 420), 0),
+					Margin = new Padding(0, 0, 0, Ui.Px(this, 12)),
 					Text = DebugModeReminderForm.T("Hint", "The logs are for a bug report. The EVE-O files and logs window of the Setup page shows the folder and can delete the logs.")
 				};
 
@@ -256,9 +256,9 @@ namespace EveOPreview.View
 					Text = text,
 					AutoSize = true,
 					AutoSizeMode = AutoSizeMode.GrowAndShrink,
-					MinimumSize = new Size(this.LogicalToDeviceUnits(84), this.LogicalToDeviceUnits(26)),
-					MaximumSize = new Size(0, this.LogicalToDeviceUnits(26)),
-					Margin = new Padding(0, 0, this.LogicalToDeviceUnits(8), 0)
+					MinimumSize = new Size(Ui.Px(this, 84), Ui.Px(this, 26)),
+					MaximumSize = new Size(0, Ui.Px(this, 26)),
+					Margin = new Padding(0, 0, Ui.Px(this, 8), 0)
 				};
 				button.Click += (sender, e) =>
 				{

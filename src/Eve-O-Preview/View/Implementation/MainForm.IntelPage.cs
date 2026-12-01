@@ -59,7 +59,7 @@ namespace EveOPreview.View
 			{
 				Name = "IntelTopFlowPanel",
 				Dock = DockStyle.Top,
-				Height = this.LogicalToDeviceUnits(26),
+				Height = Ui.Px(this, 26),
 				AutoSize = false,
 				WrapContents = false,
 				Padding = new Padding(2, 2, 2, 0),
@@ -134,8 +134,8 @@ namespace EveOPreview.View
 			this._updatingIntelLayout = true;
 			try
 			{
-				int available = Math.Max(this.LogicalToDeviceUnits(240), this._intelCardsPanel.Parent.ClientSize.Width - this.LogicalToDeviceUnits(4));
-				int groupW = Math.Min(available, this.CardTextMaxWidth + this.LogicalToDeviceUnits(16));
+				int available = Math.Max(Ui.Px(this, 240), this._intelCardsPanel.Parent.ClientSize.Width - Ui.Px(this, 4));
+				int groupW = Math.Min(available, this.CardTextMaxWidth + Ui.Px(this, 16));
 
 				this.UpdateMultilineCheckBox(this.IntelButtonCheckBox, this.IntelCardLineWidth(this.IntelGroupBox, groupW, this.IntelButtonCheckBox));
 				this.UpdateMultilineCheckBox(this.IntelButtonHideCheckBox, this.IntelCardLineWidth(this.IntelGroupBox, groupW, this.IntelButtonHideCheckBox));

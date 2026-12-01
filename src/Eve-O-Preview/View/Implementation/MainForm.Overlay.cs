@@ -325,8 +325,8 @@ namespace EveOPreview.View
 			this.SystemNameLabelFontButton = new FontButton
 			{
 				Name = "SystemNameLabelFontButton",
-				Width = this.LogicalToDeviceUnits(120),
-				Height = this.LogicalToDeviceUnits(26)
+				Width = Ui.Px(this, 120),
+				Height = Ui.Px(this, 26)
 			};
 			this.SystemNameLabelFontButton.ValueChanged += (s, e) =>
 			{
@@ -504,7 +504,7 @@ namespace EveOPreview.View
 				}
 
 				this.FitPickerLabels(overlayPanel.ClientSize.Width);
-				this.OverlayIntroLabel.MaximumSize = new Size(Math.Max(1, overlayPanel.ClientSize.Width - this.LogicalToDeviceUnits(12)), 0);
+				this.OverlayIntroLabel.MaximumSize = new Size(Math.Max(1, overlayPanel.ClientSize.Width - Ui.Px(this, 12)), 0);
 				// The table's fit last: it weighs the height its wraps cost against the host's, with the other rows laid out
 				this.FitComponentsTable(overlayPanel.ClientSize.Width, () => this.OverlayPageAsk(overlayPanel));
 				if (this.OverlayPageLent)
@@ -513,7 +513,7 @@ namespace EveOPreview.View
 					return;
 				}
 
-				Size newMinSize = new Size(this.LogicalToDeviceUnits(495), Math.Max(this.LogicalToDeviceUnits(345), this.OverlayPageAsk(overlayPanel)));
+				Size newMinSize = new Size(Ui.Px(this, 495), Math.Max(Ui.Px(this, 345), this.OverlayPageAsk(overlayPanel)));
 				if (this.OverlayTabPage.MinimumSize != newMinSize)
 				{
 					this.OverlayTabPage.MinimumSize = newMinSize;
@@ -537,7 +537,7 @@ namespace EveOPreview.View
 
 			int borderHeight = Math.Max(2, overlayPanel.Height - overlayPanel.ClientSize.Height);
 			int frameAndPaddingH = this.OverlayTabPage.Padding.Vertical + borderHeight;
-			int innerPad = this.LogicalToDeviceUnits(Ui.PagePadding);
+			int innerPad = Ui.Px(this, Ui.PagePadding);
 			return maxBottom + innerPad + frameAndPaddingH;
 		}
 	}

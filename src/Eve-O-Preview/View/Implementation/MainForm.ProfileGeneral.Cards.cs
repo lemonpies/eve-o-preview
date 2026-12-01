@@ -305,7 +305,7 @@ namespace EveOPreview.View
 			for (int i = 0; i < cuts.Length; i++)
 			{
 				int words = rows.Max(row => TextRenderer.MeasureText(row[i].Text, row[i].Font).Width);
-				cuts[i] = Math.Max(0, Math.Min(remaining, rows[0][i].Width - (words + this.LogicalToDeviceUnits(4))));
+				cuts[i] = Math.Max(0, Math.Min(remaining, rows[0][i].Width - (words + Ui.Px(this, 4))));
 				remaining -= cuts[i];
 			}
 
@@ -374,8 +374,8 @@ namespace EveOPreview.View
 			// What the rest of a row takes beside its label (the label's own margin, the box and the Keys... button with theirs), and the 10 px
 			// the line has beyond the card's inner width (the row's margin and the 6 px the line adds to the card's text)
 			int rest = rows.Max(row => row.Controls.Cast<Control>().Sum(child => child.Margin.Horizontal) + row.Controls.Cast<Control>().Skip(1).Sum(child => child.Width));
-			int wrapWidth = this._globalHotkeysStackedLineWidth - rest - this.LogicalToDeviceUnits(10);
-			if (wrapWidth < this.LogicalToDeviceUnits(60))
+			int wrapWidth = this._globalHotkeysStackedLineWidth - rest - Ui.Px(this, 10);
+			if (wrapWidth < Ui.Px(this, 60))
 			{
 				return;
 			}
@@ -384,7 +384,7 @@ namespace EveOPreview.View
 			foreach (Label label in labels)
 			{
 				int oneLine = TextRenderer.MeasureText(label.Text, label.Font, new Size(int.MaxValue, int.MaxValue), TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix).Height;
-				int wrapped = TextRenderer.MeasureText(label.Text, label.Font, new Size(wrapWidth - this.LogicalToDeviceUnits(2), int.MaxValue), TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix).Height;
+				int wrapped = TextRenderer.MeasureText(label.Text, label.Font, new Size(wrapWidth - Ui.Px(this, 2), int.MaxValue), TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix).Height;
 				if (wrapped > 2 * oneLine)
 				{
 					return;
@@ -398,7 +398,7 @@ namespace EveOPreview.View
 			foreach (Label label in labels)
 			{
 				label.AutoSize = false;
-				label.Size = new Size(wrapWidth, tallest + this.LogicalToDeviceUnits(2));
+				label.Size = new Size(wrapWidth, tallest + Ui.Px(this, 2));
 			}
 		}
 
@@ -412,7 +412,7 @@ namespace EveOPreview.View
 			// The column's whole width, not the card text's 300: a text that wraps in 300 and fits in the column stays on one line (the General
 			// page is the tallest, and in the languages with long texts every wrapped line of it is a line of the scroll bar) less the card's
 			// frame, and 3 px for the borders the scaling doesn't scale (a box this wide stuck out of its card at 150 %)
-			int contentW = Math.Max(1, groupW - this.LogicalToDeviceUnits(24) - 3);
+			int contentW = Math.Max(1, groupW - Ui.Px(this, 24) - 3);
 			foreach (CheckBox box in new[]
 			{
 				this.MinimizeInactiveClientsCheckBox, this.UseLazyMinimizeCheckBox, this.HideActiveClientThumbnailCheckBox, this.LockThumbnailLocationCheckbox,
@@ -424,8 +424,8 @@ namespace EveOPreview.View
 				this.UpdateMultilineCheckBox(box, contentW);
 			}
 
-			this.UpdateMultilineCheckBox(this.UnminimizeNextInCycleCheckBox, contentW - this.LogicalToDeviceUnits(14));
-			this.UpdateHintLabel(this.CycleKeepStackOrderHintLabel, contentW - this.LogicalToDeviceUnits(16));
+			this.UpdateMultilineCheckBox(this.UnminimizeNextInCycleCheckBox, contentW - Ui.Px(this, 14));
+			this.UpdateHintLabel(this.CycleKeepStackOrderHintLabel, contentW - Ui.Px(this, 16));
 			this.UpdateGlobalHotkeysCardLayout(contentW);
 		}
 	}

@@ -207,9 +207,9 @@ namespace EveOPreview.View
 			HotkeyInputControl box = new HotkeyInputControl
 			{
 				Name = name,
-				Width = this.LogicalToDeviceUnits(MainForm.SettingsPanelKeyBoxWidth),
-				Height = this.LogicalToDeviceUnits(23),
-				Margin = new Padding(0, 0, this.LogicalToDeviceUnits(4), 0)
+				Width = Ui.Px(this, MainForm.SettingsPanelKeyBoxWidth),
+				Height = Ui.Px(this, 23),
+				Margin = new Padding(0, 0, Ui.Px(this, 4), 0)
 			};
 			box.HotkeyChanged += (sender, e) =>
 			{
@@ -298,7 +298,7 @@ namespace EveOPreview.View
 				return;
 			}
 
-			int inner = Math.Max(this.LogicalToDeviceUnits(60), this._settingsPanelFlow.Width - SystemInformation.VerticalScrollBarWidth - this.LogicalToDeviceUnits(2));
+			int inner = Math.Max(Ui.Px(this, 60), this._settingsPanelFlow.Width - SystemInformation.VerticalScrollBarWidth - Ui.Px(this, 2));
 			this.FitCharacterPanelWidths(inner);
 			this.FitCharacterPanelTicks(inner);
 			this._settingsSubjectLabel.MaximumSize = new Size(inner, 0);
@@ -306,10 +306,10 @@ namespace EveOPreview.View
 			this._groupNameBox.Width = inner;
 			this.FitSettingsActions(inner);
 			// The resume box wraps when the column is narrower than its words (the native glyph takes about 20 px)
-			int glyph = this.LogicalToDeviceUnits(20);
+			int glyph = Ui.Px(this, 20);
 			Size words = TextRenderer.MeasureText(this._groupKeepPlaceCheckBox.Text, this._groupKeepPlaceCheckBox.Font, new Size(Math.Max(1, inner - glyph - 2), int.MaxValue), TextFormatFlags.NoPrefix | TextFormatFlags.WordBreak);
 			this._groupKeepPlaceCheckBox.AutoSize = false;
-			this._groupKeepPlaceCheckBox.Size = new Size(inner, Math.Max(this.LogicalToDeviceUnits(20), words.Height + this.LogicalToDeviceUnits(4)));
+			this._groupKeepPlaceCheckBox.Size = new Size(inner, Math.Max(Ui.Px(this, 20), words.Height + Ui.Px(this, 4)));
 		}
 
 		// The grid's current character, or a click on a character's row: the column shows its settings
@@ -479,8 +479,8 @@ namespace EveOPreview.View
 			this._groupForwardKeysButton.Text = keys;
 			this._groupBackKeysButton.Text = keys;
 			this._groupKeepPlaceCheckBox.Text = this.TabText("CharactersTabPage", "CycleGroupKeepPlaceCheckBox", "Resume where this group left off");
-			this._groupForwardKeyBox.FitToEmptyText(this.LogicalToDeviceUnits(MainForm.SettingsPanelKeyBoxWidth));
-			this._groupBackKeyBox.FitToEmptyText(this.LogicalToDeviceUnits(MainForm.SettingsPanelKeyBoxWidth));
+			this._groupForwardKeyBox.FitToEmptyText(Ui.Px(this, MainForm.SettingsPanelKeyBoxWidth));
+			this._groupBackKeyBox.FitToEmptyText(Ui.Px(this, MainForm.SettingsPanelKeyBoxWidth));
 			this.RefreshSettingsActionTexts();
 			this.RefreshCharacterPanelTickTexts();
 			this.RefreshCharacterPanelTexts();

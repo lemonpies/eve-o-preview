@@ -90,10 +90,10 @@ namespace EveOPreview.View
 			{
 				Name = "CharactersTabs",
 				Dock = DockStyle.Top,
-				Height = this.LogicalToDeviceUnits(26),
+				Height = Ui.Px(this, 26),
 				Multiline = false,
 				SizeMode = TabSizeMode.Normal,
-				Padding = new Point(this.LogicalToDeviceUnits(10), this.LogicalToDeviceUnits(3)),
+				Padding = new Point(Ui.Px(this, 10), Ui.Px(this, 3)),
 				Margin = new Padding(0)
 			};
 			this._charactersTabs.TabPages.Add(this._cycleGroupsTabPage);

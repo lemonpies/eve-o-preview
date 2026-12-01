@@ -125,8 +125,8 @@ namespace EveOPreview.View
 
 			int title = TextRenderer.MeasureText(this._charactersGroupBox.Text, MainForm.SectionTitleFont, Size.Empty,
 				TextFormatFlags.NoPrefix | TextFormatFlags.NoPadding | TextFormatFlags.SingleLine).Width;
-			int middle = Math.Max(this.LogicalToDeviceUnits(MainForm.MinLentMiddleColumnWidth),
-				title + this.LogicalToDeviceUnits(MainForm.LentCardTitleRoom) + (2 * this.LogicalToDeviceUnits(Ui.GroupGap / 2)));
+			int middle = Math.Max(Ui.Px(this, MainForm.MinLentMiddleColumnWidth),
+				title + Ui.Px(this, MainForm.LentCardTitleRoom) + (2 * Ui.Px(this, Ui.GroupGap / 2)));
 			// and the sample row of a page with no characters on one line, which the wizard's Import configuration… (the column's widest
 			// button) left too narrow at 1024 pixels: the card's frame and padding are what the column has beside the card's inside
 			Label row = this._charactersPlaceholderRowLabel;

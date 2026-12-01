@@ -135,7 +135,7 @@ namespace EveOPreview.View
 				Visible = false
 			};
 			this._openWindowsList.Columns.Add(new ColumnHeader { Name = "OpenWindowTitleColumn" });
-			this._openWindowsList.Columns.Add(new ColumnHeader { Name = "OpenWindowProgramColumn", Width = this.LogicalToDeviceUnits(MainForm.OpenWindowsProgramColumnWidth) });
+			this._openWindowsList.Columns.Add(new ColumnHeader { Name = "OpenWindowProgramColumn", Width = Ui.Px(this, MainForm.OpenWindowsProgramColumnWidth) });
 			this._openWindowsList.ItemChecked += this.OpenWindowsList_ItemChecked;
 			this._openWindowsList.ItemDrag += this.OpenWindowsList_ItemDrag;
 			this._openWindowsList.Resize += (sender, e) => this.FitOpenWindowsColumns();
@@ -164,7 +164,7 @@ namespace EveOPreview.View
 				Name = "OpenWindowsHintLabel",
 				Dock = DockStyle.Bottom,
 				AutoSize = false,
-				Height = this.LogicalToDeviceUnits(20),
+				Height = Ui.Px(this, 20),
 				TextAlign = ContentAlignment.MiddleLeft,
 				Padding = new Padding(0, 2, 0, 0),
 				ForeColor = SystemColors.GrayText,
@@ -192,7 +192,7 @@ namespace EveOPreview.View
 			}
 
 			Size needed = TextRenderer.MeasureText(hint.Text, hint.Font, new Size(width, int.MaxValue), TextFormatFlags.NoPrefix | TextFormatFlags.WordBreak);
-			int height = Math.Max(this.LogicalToDeviceUnits(20), needed.Height + hint.Padding.Vertical + this.LogicalToDeviceUnits(2));
+			int height = Math.Max(Ui.Px(this, 20), needed.Height + hint.Padding.Vertical + Ui.Px(this, 2));
 			if (hint.Height != height)
 			{
 				hint.Height = height;
@@ -207,9 +207,9 @@ namespace EveOPreview.View
 				return;
 			}
 
-			int program = this.LogicalToDeviceUnits(MainForm.OpenWindowsProgramColumnWidth);
+			int program = Ui.Px(this, MainForm.OpenWindowsProgramColumnWidth);
 			this._openWindowsList.Columns[1].Width = program;
-			this._openWindowsList.Columns[0].Width = Math.Max(this.LogicalToDeviceUnits(60), this._openWindowsList.ClientSize.Width - program);
+			this._openWindowsList.Columns[0].Width = Math.Max(Ui.Px(this, 60), this._openWindowsList.ClientSize.Width - program);
 		}
 
 		// Shows the rows pushed, keeping the selected windows selected; nothing is done while the list shows them as they are

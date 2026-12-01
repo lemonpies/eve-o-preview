@@ -21,7 +21,7 @@ namespace EveOPreview.View
 			{
 				Name = MainForm.CharacterRemoveColumn,
 				HeaderText = string.Empty,
-				Width = this.LogicalToDeviceUnits(32),
+				Width = Ui.Px(this, 32),
 				SortMode = DataGridViewColumnSortMode.NotSortable,
 				Text = MainForm.RemoveGlyph,
 				UseColumnTextForButtonValue = true,

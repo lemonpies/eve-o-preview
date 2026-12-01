@@ -20,7 +20,7 @@ namespace EveOPreview.View
 			this._profileIconsRow = new ProfileIconsControl
 			{
 				Name = "ProfileIconsRow",
-				Height = this.LogicalToDeviceUnits(24)
+				Height = Ui.Px(this, 24)
 			};
 
 			this._profileIconsRow.ProfileActivateRequested = name =>

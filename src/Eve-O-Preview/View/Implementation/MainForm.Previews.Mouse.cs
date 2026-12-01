@@ -23,7 +23,7 @@ namespace EveOPreview.View
 			{
 				Name = "MouseGroupBox",
 				Text = LocalizationExtensions.GetString(prefix + "MouseGroupBox", "Mouse on previews"),
-				Width = this.LogicalToDeviceUnits(245),
+				Width = Ui.Px(this, 245),
 				AutoSize = true,
 				AutoSizeMode = AutoSizeMode.GrowOnly,
 				Padding = new Padding(4, 1, 4, 1),
@@ -58,9 +58,9 @@ namespace EveOPreview.View
 				Text = LocalizationExtensions.GetString(prefix + "MouseActionsButton", "Mouse action list…"),
 				AutoSize = true,
 				AutoSizeMode = AutoSizeMode.GrowAndShrink,
-				Height = this.LogicalToDeviceUnits(26),
-				MinimumSize = new Size(0, this.LogicalToDeviceUnits(26)),
-				MaximumSize = new Size(0, this.LogicalToDeviceUnits(26)),
+				Height = Ui.Px(this, 26),
+				MinimumSize = new Size(0, Ui.Px(this, 26)),
+				MaximumSize = new Size(0, Ui.Px(this, 26)),
 				Margin = new Padding(2, 0, 2, 2)
 			};
 			this.MouseActionsButton.Click += (sender, e) => this.ShowMouseActionsWindow();

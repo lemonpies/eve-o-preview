@@ -204,14 +204,14 @@ namespace EveOPreview.View
 
 			e.Paint(e.ClipBounds, DataGridViewPaintParts.Background | DataGridViewPaintParts.Border | DataGridViewPaintParts.SelectionBackground | DataGridViewPaintParts.Focus);
 
-			int iconSize = Math.Min(this.LogicalToDeviceUnits(16), Math.Max(12, e.CellBounds.Height - this.LogicalToDeviceUnits(6)));
-			int iconX = e.CellBounds.X + this.LogicalToDeviceUnits(4);
+			int iconSize = Math.Min(Ui.Px(this, 16), Math.Max(12, e.CellBounds.Height - Ui.Px(this, 6)));
+			int iconX = e.CellBounds.X + Ui.Px(this, 4);
 			int iconY = e.CellBounds.Y + ((e.CellBounds.Height - iconSize) / 2);
 			MainForm.DrawApplicationIcon(e.Graphics, new Rectangle(iconX, iconY, iconSize, iconSize));
 
 			// The text in the cell style's colours: CharactersGrid_CellFormatting greys a row that isn't open
-			int textX = iconX + iconSize + this.LogicalToDeviceUnits(4);
-			Rectangle text = new Rectangle(textX, e.CellBounds.Y, Math.Max(0, e.CellBounds.Right - textX - this.LogicalToDeviceUnits(2)), e.CellBounds.Height);
+			int textX = iconX + iconSize + Ui.Px(this, 4);
+			Rectangle text = new Rectangle(textX, e.CellBounds.Y, Math.Max(0, e.CellBounds.Right - textX - Ui.Px(this, 2)), e.CellBounds.Height);
 			bool selected = (e.State & DataGridViewElementStates.Selected) != 0;
 			TextRenderer.DrawText(e.Graphics, e.FormattedValue?.ToString() ?? string.Empty, e.CellStyle.Font, text, selected ? e.CellStyle.SelectionForeColor : e.CellStyle.ForeColor,
 				TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix | TextFormatFlags.EndEllipsis);

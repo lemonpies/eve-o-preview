@@ -115,7 +115,7 @@ namespace EveOPreview.View
 			this._groupRemoveButton.Click += (sender, e) => this.RunAfterClick(this.RemoveSettingsPanelGroup);
 
 			this._groupActionsPanel = MainForm.NewSettingsActionsRow("GroupActionsPanel");
-			this._groupActionsPanel.Margin = new Padding(0, this.LogicalToDeviceUnits(8), 0, 0);
+			this._groupActionsPanel.Margin = new Padding(0, Ui.Px(this, 8), 0, 0);
 			this._groupActionsPanel.Controls.AddRange(new Control[] { this._groupAddMemberButton, this._groupMoveUpButton, this._groupMoveDownButton, this._groupRemoveButton });
 			return this._groupActionsPanel;
 		}
@@ -146,14 +146,14 @@ namespace EveOPreview.View
 			{
 				Name = "CharacterForgetHintLabel",
 				AutoSize = true,
-				Margin = new Padding(0, this.LogicalToDeviceUnits(2), 0, 0),
+				Margin = new Padding(0, Ui.Px(this, 2), 0, 0),
 				Visible = false
 			};
 
 			// The last part of the character's panel, shown with it
 			this._characterActionsPanel = MainForm.NewSettingsPanelPart("CharacterActionsPanel");
 			this._characterActionsPanel.Visible = true;
-			this._characterActionsPanel.Margin = new Padding(0, this.LogicalToDeviceUnits(8), 0, 0);
+			this._characterActionsPanel.Margin = new Padding(0, Ui.Px(this, 8), 0, 0);
 			this._characterActionsPanel.Controls.AddRange(new Control[] { this._characterActionsRow, this._characterForgetHintLabel });
 			return this._characterActionsPanel;
 		}
@@ -161,7 +161,7 @@ namespace EveOPreview.View
 		private Button NewSettingsActionButton(string name, string defaultText)
 		{
 			Button button = this.NewCharactersWindowButton(name, defaultText);
-			button.Margin = new Padding(0, 0, this.LogicalToDeviceUnits(4), this.LogicalToDeviceUnits(4));
+			button.Margin = new Padding(0, 0, Ui.Px(this, 4), Ui.Px(this, 4));
 			return button;
 		}
 
