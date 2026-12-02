@@ -16,24 +16,28 @@ namespace EveOPreview.View
 			return this.LogicalToDeviceUnits(logical);
 		}
 
-		// The core mask picker as high as its cores need, up to four rows (then it scrolls): a picker taller than its cores shows an
-		// empty scroll bar track, a dark stub in the dark look. Run after the font is set
-		protected void FitCoreMaskPicker(CoreMaskPicker picker, int logicalWidth)
+		// The core mask picker as high as its cores need, up to maxVisibleRows whole rows (then it scrolls in whole rows): a picker
+		// taller than its cores shows an empty scroll bar track, a dark stub in the dark look. It is wide enough for its four
+		// columns and the scroll bar, which is reserved always so that a scroll bar never turns four columns into three. Run after
+		// the font is set
+		protected void FitCoreMaskPicker(CoreMaskPicker picker, int logicalWidth, int maxVisibleRows = 4)
 		{
 			CheckBox first = picker.CoreCheckBoxes[0];
 			Size box = first.GetPreferredSize(Size.Empty);
 			foreach (CheckBox core in picker.CoreCheckBoxes)
 			{
+				// The style pass of the window gave the boxes 1 px above and below: the rows below are counted with 3 on each side
+				core.Margin = new Padding(this.U(3));
 				box.Width = Math.Max(box.Width, core.GetPreferredSize(Size.Empty).Width);
 			}
 
-			int cell = box.Width + this.U(6);
-			int width = this.U(logicalWidth);
-			int perRow = Math.Max(1, (width - this.U(8) - this.U(4)) / cell);
-			int rows = Math.Min(4, (picker.ProcessorCount + perRow - 1) / perRow);
-			int allCores = picker.AllCoresCheckBox.GetPreferredSize(Size.Empty).Height + this.U(6);
-			// The picker's padding, the all-cores row, the cores panel's top margin and padding, and the rows
-			int height = this.U(8) + allCores + this.U(4) + this.U(4) + rows * (box.Height + this.U(6)) + this.U(2);
+			// box is in device pixels already; 6 is the boxes' margin, 29 the picker's padding 4 on each side, the cores panel's padding 2 on each side and the scroll bar 17
+			int width = Math.Max(this.U(logicalWidth), (CoreMaskPicker.Columns * (box.Width + this.U(6))) + this.U(29));
+			int rows = Math.Min(maxVisibleRows, (picker.ProcessorCount + CoreMaskPicker.Columns - 1) / CoreMaskPicker.Columns);
+			int allCores = picker.AllCoresCheckBox.GetPreferredSize(Size.Empty).Height;
+			// The picker's padding, the all-cores row (docked: its margin takes no room, and nor does the cores panel's, which is docked
+			// too), the cores panel's padding, and the whole rows: the cores area is exactly its rows high, so none is cut
+			int height = this.U(8) + allCores + this.U(4) + rows * (box.Height + this.U(6));
 			picker.Size = new Size(width, height);
 		}
 

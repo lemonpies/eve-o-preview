@@ -56,7 +56,10 @@ namespace EveOPreview.View
 			this.ApplyTexts();
 			// The V6 look of the settings window's pages, then the sizes that depend on its font
 			this._owner.StyleSettingsPopup(this);
-			this.FitCoreMaskPicker(this.DefaultCoreAffinityPicker, 300);
+			this.FitCoreMaskPicker(this.DefaultCoreAffinityPicker, 300, maxVisibleRows: 6);
+			this.CoresLimitLabel.MaximumSize = new Size(this.DefaultCoreAffinityPicker.Width, 0);
+			// No height cap (R4): the button is as high as its font needs
+			this.CloseButton.MinimumSize = new Size(this.U(84), Math.Max(this.U(26), this.Font.Height + this.U(10)));
 			this.SizeCards();
 			this.ResumeLayout(true);
 			this.PerformLayout();
@@ -101,7 +104,6 @@ namespace EveOPreview.View
 			// line says so
 			this._countedCores = (processorCount > 0) ? processorCount : Environment.ProcessorCount;
 			this.DefaultCoreAffinityPicker = new CoreMaskPicker(CoreAffinityMask.UsableCores(this._countedCores)) { Name = "DefaultCoreAffinityPicker", Margin = Padding.Empty };
-			this.DefaultCoreAffinityPicker.Size = new Size(this.U(300), this.U(72));
 			this.DefaultCoreAffinityPicker.ValueChanged += (sender, e) =>
 			{
 				if (this._filling > 0)
@@ -138,7 +140,6 @@ namespace EveOPreview.View
 				AutoSize = true,
 				Visible = this._countedCores > CoreAffinityMask.MAX_CORES,
 				ForeColor = SystemColors.GrayText,
-				MaximumSize = new Size(this.U(300), 0),
 				Margin = new Padding(0, this.U(4), 0, 0)
 			};
 
@@ -170,8 +171,7 @@ namespace EveOPreview.View
 				DialogResult = DialogResult.Cancel,
 				AutoSize = true,
 				AutoSizeMode = AutoSizeMode.GrowAndShrink,
-				MinimumSize = new Size(this.U(84), this.U(26)),
-				MaximumSize = new Size(0, this.U(26)),
+				MinimumSize = new Size(this.U(84), 0),
 				Margin = Padding.Empty
 			};
 			row.Controls.Add(this.CloseButton);

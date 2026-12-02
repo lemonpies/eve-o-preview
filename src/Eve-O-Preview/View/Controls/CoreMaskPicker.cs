@@ -12,9 +12,12 @@ namespace EveOPreview.View.Controls
 	// "All cores" writes an empty string. Any cores beyond the shown count retain their original values.
 	public class CoreMaskPicker : UserControl
 	{
+		// The columns of the cores grid: fixed, never computed from the width
+		public const int Columns = 4;
+
 		private readonly CheckBox _allCoresCheckBox;
 		private readonly List<CheckBox> _coreCheckBoxes;
-		private readonly FlowLayoutPanel _coresPanel;
+		private readonly TableLayoutPanel _coresPanel;
 		private readonly int _processorCount;
 
 		private string _extraSuffix = string.Empty;
@@ -59,10 +62,12 @@ namespace EveOPreview.View.Controls
 			};
 			this._allCoresCheckBox.CheckedChanged += this.OnAllCoresCheckedChanged;
 
-			this._coresPanel = new FlowLayoutPanel
+			// Four columns of equal width, rows as high as their boxes, filled left to right (rule R5)
+			this._coresPanel = new TableLayoutPanel
 			{
-				FlowDirection = FlowDirection.LeftToRight,
-				WrapContents = true,
+				ColumnCount = CoreMaskPicker.Columns,
+				RowCount = 0,
+				GrowStyle = TableLayoutPanelGrowStyle.AddRows,
 				AutoScroll = true,
 				Dock = DockStyle.Fill,
 				TabStop = false,
@@ -70,6 +75,10 @@ namespace EveOPreview.View.Controls
 				Margin = new Padding(0, Ui.Px(this, 4), 0, 0)
 			};
 			this._coresPanel.SuspendLayout();
+			for (int column = 0; column < CoreMaskPicker.Columns; column++)
+			{
+				this._coresPanel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F / CoreMaskPicker.Columns));
+			}
 
 			for (int i = 0; i < this._processorCount; i++)
 			{
