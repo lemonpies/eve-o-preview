@@ -85,33 +85,64 @@ namespace EveOPreview.View
 		// Standard OK and Cancel button row at the dialog's bottom right
 		public Button AddDialogButtons(int top)
 		{
-			int btnW = 75;
-			int btnH = 26;
-			int cancelX = this.ClientSize.Width - 87;
-			int okX = this.ClientSize.Width - 166;
-
+			// MinimumSize and Padding in plain logical px: this dialog's AutoScaleMode.Dpi scales every control added to it once (R4, R6); the
+			// side padding is the room a text needs beyond its own width, and it grows with the scale as the H4 rule's does
 			Button okButton = new Button
 			{
 				Name = "OkButton",
 				Text = LocalizationExtensions.GetString("MainForm.DialogOkButton", "OK"),
-				DialogResult = DialogResult.OK
+				DialogResult = DialogResult.OK,
+				AutoSize = true,
+				AutoSizeMode = AutoSizeMode.GrowAndShrink,
+				Padding = new Padding(3, 0, 3, 0),
+				MinimumSize = new Size(75, 26)
 			};
-			okButton.SetBounds(okX, top, btnW, btnH);
+			okButton.SetBounds(this.ClientSize.Width - 166, top, 75, 26);
 
 			Button cancelButton = new Button
 			{
 				Name = "CancelButton",
 				Text = LocalizationExtensions.GetString("MainForm.DialogCancelButton", "Cancel"),
-				DialogResult = DialogResult.Cancel
+				DialogResult = DialogResult.Cancel,
+				AutoSize = true,
+				AutoSizeMode = AutoSizeMode.GrowAndShrink,
+				Padding = new Padding(3, 0, 3, 0),
+				MinimumSize = new Size(75, 26)
 			};
-			cancelButton.SetBounds(cancelX, top, btnW, btnH);
+			cancelButton.SetBounds(this.ClientSize.Width - 87, top, 75, 26);
 
 			this.Controls.Add(okButton);
 			this.Controls.Add(cancelButton);
 			this.AcceptButton = okButton;
 			this.CancelButton = cancelButton;
+			this._okButton = okButton;
+			this._cancelButton = cancelButton;
 
 			return okButton;
+		}
+
+		private Button _okButton;
+		private Button _cancelButton;
+
+		// The one row of the two buttons keeps its place when a button's text or the dialog's width changes: the right edge 12 logical px inside
+		// the client width, 4 between the buttons, each at the Top the caller gave it. The height (OPEN-B: 26 logical px, 39 at 150 %) is the
+		// minimum the dialog's scale gives the buttons
+		protected override void OnLayout(LayoutEventArgs levent)
+		{
+			base.OnLayout(levent);
+			if (this._okButton == null || this._cancelButton == null)
+			{
+				return;
+			}
+
+			this._cancelButton.Left = this.ClientSize.Width - this.LogicalToDeviceUnits(12) - this._cancelButton.Width;
+			this._okButton.Left = this._cancelButton.Left - this.LogicalToDeviceUnits(4) - this._okButton.Width;
+		}
+
+		// A window whose content was built in device units by its owner (the Files and logs card): nothing it holds is scaled a second time
+		protected void BuildInDeviceUnits()
+		{
+			this.AutoScaleMode = AutoScaleMode.None;
 		}
 	}
 }

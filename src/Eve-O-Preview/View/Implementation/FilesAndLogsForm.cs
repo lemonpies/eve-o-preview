@@ -1,3 +1,4 @@
+using System;
 using System.Drawing;
 using System.Windows.Forms;
 using EveOPreview.Configuration.Implementation;
@@ -14,12 +15,13 @@ namespace EveOPreview.View
 
 		public FilesAndLogsForm(MainForm owner)
 		{
-			// DialogBase's constructor suspended the layout
+			// DialogBase's constructor suspended the layout. The card comes built in the device units: nothing here is scaled again
+			this.BuildInDeviceUnits();
 			this._owner = owner;
 			this.Name = "FilesAndLogsForm";
 			this.AutoSize = true;
 			this.AutoSizeMode = AutoSizeMode.GrowAndShrink;
-			this.Padding = new Padding(this.U(12));
+			this.Padding = new Padding(this._owner.LogicalToDeviceUnits(12));
 
 			FlowLayoutPanel root = new FlowLayoutPanel
 			{
@@ -59,7 +61,7 @@ namespace EveOPreview.View
 				AutoSizeMode = AutoSizeMode.GrowAndShrink,
 				Anchor = AnchorStyles.Right,
 				Padding = Padding.Empty,
-				Margin = new Padding(0, this.U(8), 0, 0)
+				Margin = new Padding(0, this._owner.LogicalToDeviceUnits(8), 0, 0)
 			};
 			this.CloseButton = new Button
 			{
@@ -67,8 +69,7 @@ namespace EveOPreview.View
 				DialogResult = DialogResult.Cancel,
 				AutoSize = true,
 				AutoSizeMode = AutoSizeMode.GrowAndShrink,
-				MinimumSize = new Size(this.U(84), this.U(26)),
-				MaximumSize = new Size(0, this.U(26)),
+				MinimumSize = new Size(this._owner.LogicalToDeviceUnits(84), Math.Max(this._owner.LogicalToDeviceUnits(26), this.Font.Height + this._owner.LogicalToDeviceUnits(10))),
 				Margin = Padding.Empty
 			};
 			row.Controls.Add(this.CloseButton);
