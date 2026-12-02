@@ -59,6 +59,17 @@ namespace EveOPreview.View
 				this.TabText("ProfilesTabPage", "ResetTitle", "Reset to Defaults"));
 		}
 
+		public bool PromptUseImportedProfile(string profileName)
+		{
+			string prompt = LocalizationExtensions.Format(
+				this.TabText("ProfilesTabPage", "ImportUseNowPrompt", "Profile \"{0}\" was imported. Use it now?"),
+				"Profile \"{0}\" was imported. Use it now?",
+				profileName ?? "");
+			return this.ShowConfirmDialog(
+				prompt,
+				this.TabText("ProfilesTabPage", "ImportUseNowTitle", "Profile imported"));
+		}
+
 		public string PromptExportPath()
 		{
 			using (SaveFileDialog dialog = new SaveFileDialog())
