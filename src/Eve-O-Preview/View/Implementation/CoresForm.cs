@@ -171,7 +171,7 @@ namespace EveOPreview.View
 				DialogResult = DialogResult.Cancel,
 				AutoSize = true,
 				AutoSizeMode = AutoSizeMode.GrowAndShrink,
-				MinimumSize = new Size(this.U(84), this.U(26)),
+				MinimumSize = new Size(this.U(84), 0),
 				Margin = Padding.Empty
 			};
 			row.Controls.Add(this.CloseButton);

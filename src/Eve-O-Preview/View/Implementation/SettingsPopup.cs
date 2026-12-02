@@ -31,7 +31,7 @@ namespace EveOPreview.View
 				box.Width = Math.Max(box.Width, core.GetPreferredSize(Size.Empty).Width);
 			}
 
-			// box is in device pixels already; 6 is the boxes' margin, 29 the cores panel's padding 4, the picker's padding 8 and the scroll bar 17
+			// box is in device pixels already; 6 is the boxes' margin, 29 the picker's padding 4 on each side, the cores panel's padding 2 on each side and the scroll bar 17
 			int width = Math.Max(this.U(logicalWidth), (CoreMaskPicker.Columns * (box.Width + this.U(6))) + this.U(29));
 			int rows = Math.Min(maxVisibleRows, (picker.ProcessorCount + CoreMaskPicker.Columns - 1) / CoreMaskPicker.Columns);
 			int allCores = picker.AllCoresCheckBox.GetPreferredSize(Size.Empty).Height;
