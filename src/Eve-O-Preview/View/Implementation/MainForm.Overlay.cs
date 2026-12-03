@@ -46,9 +46,9 @@ namespace EveOPreview.View
 
 		// The places of the parts (MainForm.PreviewLayout.cs): the Overlay page's Position dropdowns, its Dummy preview window and the
 		// "Where things sit on a preview…" window change them. Held here, from the profile, whether or not a page is built
-		private ZoomAnchor _overlayLabelAnchor = ZoomAnchor.NW;
-		private ZoomAnchor _cycleGroupIndicatorAnchor = ZoomAnchor.NW;
-		private ZoomAnchor _systemNameLabelAnchor = ZoomAnchor.NE;
+		private ZoomAnchor _overlayLabelAnchor = ThumbnailLimits.OverlayLabelAnchorDefault;
+		private ZoomAnchor _cycleGroupIndicatorAnchor = ThumbnailLimits.CycleGroupIndicatorAnchorDefault;
+		private ZoomAnchor _systemNameLabelAnchor = ThumbnailLimits.SystemNameLabelAnchorDefault;
 
 		public ViewZoomAnchor OverlayLabelAnchor
 		{
@@ -429,11 +429,11 @@ namespace EveOPreview.View
 				this.SetOverlayTip(size, "FontSizeSlider.ToolTip", "The size of the text in points: the size of the font beside it. Default: 10");
 			}
 
-			this.SetOverlayTip(this.OverlayLabelPositionPicker, "OverlayLabelAnchorPicker.ToolTip", "Corner or edge of the preview where the character name is placed. Default: Top left");
-			this.SetOverlayTip(this.SystemNameLabelPositionPicker, "SystemNameLabelAnchorPicker.ToolTip", "Corner or edge of the preview where the system name is placed. Default: Top right");
+			this.SetOverlayTip(this.OverlayLabelPositionPicker, "OverlayLabelAnchorPicker.ToolTip", "Corner or edge of the preview where the character name is placed. Default: NW");
+			this.SetOverlayTip(this.SystemNameLabelPositionPicker, "SystemNameLabelAnchorPicker.ToolTip", "Corner or edge of the preview where the system name is placed. Default: Bottom right");
 			this.SetOverlayTip(this.ClientLabelPositionPicker, "ClientLabelAnchorPicker.ToolTip",
-				"Corner or edge of the preview where a character's custom label (the Custom label column on the Characters page) is drawn. Default: Bottom");
-			this.SetOverlayTip(this.GameLogIconAnchorPicker, "GameLogIconAnchorPicker.ToolTip", "The corner of the preview where the row of status events starts. Default: Bottom right");
+				"Corner or edge of the preview where a character's custom label (the Custom label column on the Characters page) is drawn. Default: Right");
+			this.SetOverlayTip(this.GameLogIconAnchorPicker, "GameLogIconAnchorPicker.ToolTip", "The place of the preview where the row of status events starts. Default: Left");
 			this.SetOverlayTip(this.GameLogIconSizeSlider, "GameLogIconSizeSlider.ToolTip", "The size of the status events in percent of the size that follows the preview (50 to 200). Default: 100");
 			this.SetOverlayTip(this.OpenDummyPreviewButton, "OpenDummyPreviewButton.ToolTip",
 				"Opens a small window with a made-up preview that shows the components that are on, as this page draws them. Drag a component to another cell to move it. Default: none");
