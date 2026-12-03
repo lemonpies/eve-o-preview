@@ -7,32 +7,34 @@ namespace EveOPreview.Services.Implementation
 	// colours and the bleed numbers are the painter's defaults (BleedLooks in OverlayLayout.Bleed.cs), the lives the hub's: set here once.
 	public static partial class GameLogLayout
 	{
-		// "<pilot>[corp](ship)": the [corp] tag must be there and not empty, as in IncomingPlayerHit. Matched, never kept.
-		private const string StatusWho = @"[^\[\]\r\n]{1,100}\[[^\[\]\r\n]{1,64}\]\([^()\r\n]{1,100}\)";
+		// Any non-empty overview label (player or NPC; brackets, dashes, plus signs and multiple spaces before the separator follow
+		// the player's overview settings). Matched, never kept.
+		private const string WarpSource = @"(?!you\b)\S(?:(?! to you!)[^\r\n]){0,300}";
+		private const string StatusLabel = @"\S[^\r\n]{0,300}";
 
-		// (combat) "Warp scramble attempt from <pilot>[corp](ship) to you!". Only "to you!" counts: the line of a third party ends in
-		// another target and gives no event (design 1.1).
+		// (combat) "Warp scramble attempt from <label> to you!": any source not starting "you", NPC or player alike. Only "to you!"
+		// counts: an outgoing line ("from you") or a third party's ("to <other>") gives no event (design 1.1). Trailing spaces tolerated.
 		public static readonly Regex WarpScramble = new Regex(
-			@"^Warp scramble attempt from " + StatusWho + @" to you!$",
+			@"^Warp scramble attempt from " + WarpSource + @" to you! *$",
 			RegexOptions.CultureInvariant | RegexOptions.Compiled, MatchTimeout);
 
 		public static readonly Regex WarpDisruption = new Regex(
-			@"^Warp disruption attempt from " + StatusWho + @" to you!$",
+			@"^Warp disruption attempt from " + WarpSource + @" to you! *$",
 			RegexOptions.CultureInvariant | RegexOptions.Compiled, MatchTimeout);
 
-		// (combat) "<n> GJ energy neutralized <pilot>[corp](ship) - <module>": the line reads the same both ways, the direction is the
-		// first colour of the raw text (NeutIncomingColour, NeutOutgoingColour). The module's name is not kept (design 1.2).
+		// (combat) "<n> GJ energy neutralized <label> - <module>": the line reads the same both ways, the direction is the
+		// first colour of the raw text (NeutIncomingColour, NeutOutgoingColour). The label and module name are not kept (design 1.2).
 		public static readonly Regex EnergyNeutralized = new Regex(
-			@"^\d{1,6} GJ energy neutralized " + StatusWho + @" - [^\r\n]{1,100}$",
+			@"^\d{1,6} GJ energy neutralized " + StatusLabel + @" - \S[^\r\n]{0,99}$",
 			RegexOptions.CultureInvariant | RegexOptions.Compiled, MatchTimeout);
 
 		// (combat) nosferatu: the sign tells the direction, so no colour is read (design 1.3)
 		public static readonly Regex EnergyDrainedIncoming = new Regex(
-			@"^-\d{1,6} GJ energy drained to " + StatusWho + @" - [^\r\n]{1,100}$",
+			@"^-\d{1,6} GJ energy drained to " + StatusLabel + @" - \S[^\r\n]{0,99}$",
 			RegexOptions.CultureInvariant | RegexOptions.Compiled, MatchTimeout);
 
 		public static readonly Regex EnergyDrainedOutgoing = new Regex(
-			@"^\+\d{1,6} GJ energy drained from " + StatusWho + @" - [^\r\n]{1,100}$",
+			@"^\+\d{1,6} GJ energy drained from " + StatusLabel + @" - \S[^\r\n]{0,99}$",
 			RegexOptions.CultureInvariant | RegexOptions.Compiled, MatchTimeout);
 
 		// (any tag) a fleet warp that this character took part in (design 1.5): "Following <pilot> in warp", or a "Regrouping..." line,
