@@ -48,6 +48,24 @@ namespace EveOPreview.Services.Interop
 
 		// SendMessage that waits uTimeout ms at most; 0 if it failed or timed out
 		public const uint SMTO_NORMAL = 0x0000;
+		public const uint SMTO_BLOCK = 0x0001;
+		public const uint SMTO_ABORTIFHUNG = 0x0002;
+
+		// Read-only window icon query for another program's window (never EVE)
+		public const uint WM_GETICON = 0x007F;
+		public static readonly IntPtr ICON_SMALL = new IntPtr(0);
+		public static readonly IntPtr ICON_BIG = new IntPtr(1);
+		public static readonly IntPtr ICON_SMALL2 = new IntPtr(2);
+		public const int GCLP_HICON = -14;
+		public const int GCLP_HICONSM = -34;
+		public const uint WINDOW_ICON_TIMEOUT_MS = 100;
+
+		// Read-only icon handle lookup for another program's window (never EVE). The returned handle
+		// belongs to the other program and is never destroyed by EVE-O.
+		public static IntPtr GetWindowIconHandle(IntPtr window, int processId, string programName, Func<int, bool> isKnownEveClient = null)
+		{
+			return IntPtr.Zero;
+		}
 
 		public const uint MONITOR_DEFAULTTONEAREST = 2;
 		public const int WPF_RESTORETOMAXIMIZED = 0x0002;

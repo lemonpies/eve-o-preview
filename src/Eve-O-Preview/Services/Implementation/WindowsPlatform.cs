@@ -2,6 +2,8 @@
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Diagnostics;
+using System.Drawing;
+using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Threading;
@@ -93,6 +95,18 @@ namespace EveOPreview.Services.Implementation
 		public IProcessStartTimeSource ProcessStartTimes { get; } = new ProcessStartTimeSource();
 
 		public ICharacterNameLookup CharacterNameLookup { get; } = new EsiCharacterNameLookup();
+
+		public ProgramIconCache ProgramIcons => ProgramIconCache.Shared;
+
+		public Bitmap TryReadWindowIcon(IntPtr window, int processId, string programName, Func<int, bool> isKnownEveClient = null)
+		{
+			return null;
+		}
+
+		internal static Bitmap CopyIconHandleToBitmap(IntPtr iconHandle)
+		{
+			return null;
+		}
 
 		// The start time and the mask are read through a PROCESS_QUERY_LIMITED_INFORMATION handle; the client is opened with
 		// PROCESS_SET_INFORMATION only when its mask must change, and that handle checks the start time again first, so a pid

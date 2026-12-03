@@ -3,6 +3,7 @@ using System.Drawing;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
 using EveOPreview.Configuration;
+using EveOPreview.Services.Implementation;
 
 namespace EveOPreview.View
 {
@@ -174,8 +175,8 @@ namespace EveOPreview.View
 			}
 		}
 
-		// An application row's icon: Windows' own generic program icon, never one taken from a process
-		private static void DrawApplicationIcon(Graphics graphics, Rectangle bounds)
+		// An application row's icon: the program's cached window icon when known, else Windows' generic program icon
+		internal static void DrawApplicationIcon(Graphics graphics, Rectangle bounds, string program = null, ProgramIconCache cache = null)
 		{
 			try
 			{
