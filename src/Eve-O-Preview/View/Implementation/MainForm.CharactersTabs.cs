@@ -223,7 +223,7 @@ namespace EveOPreview.View
 			}
 
 			this._cycleGroupsTabPage.Text = this.CharactersText("CharactersTabs.CycleGroupsTabPage", "Cycle groups");
-			this._availableCharactersTabPage.Text = this.CharactersText("CharactersTabs.AvailableCharactersTabPage", "Available characters");
+			this._availableCharactersTabPage.Text = this.CharactersText("CharactersTabs.AvailableCharactersTabPage", "Per character");
 			this._excludeSelectedGroupCheckBox.Text = this.CharactersText("ExcludeSelectedGroupCheckBox", "Exclude already in selected cycle group");
 			this.RefreshOtherProgramsTexts();
 		}

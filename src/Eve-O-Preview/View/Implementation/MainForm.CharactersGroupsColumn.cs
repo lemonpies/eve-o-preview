@@ -518,13 +518,20 @@ namespace EveOPreview.View
 		}
 
 		// The player picked a group (a click on its row, the keyboard moving to it, or a test): the group is the one the Cycle groups tab
-		// shows (SelectCycleGroup), and the settings column shows its settings, whatever it showed before (before, only while it showed a
-		// group, so a group picked after a character did not reach it)
+		// shows (SelectCycleGroup), column 2 opens the Cycle groups tab (except while the page is lent to the setup wizard) and saves the
+		// tab choice, and the settings column shows its settings, whatever it showed before (before, only while it showed a group, so a
+		// group picked after a character did not reach it)
 		internal void PickCycleGroup(int index)
 		{
 			if (!this.SelectCycleGroup(index))
 			{
 				return;
+			}
+
+			if (!this.CharactersPageLent && (this._charactersTabs != null)
+				&& ((this._charactersTabs.SelectedTab != this._cycleGroupsTabPage) || this._otherProgramsTabShown || (this.CharactersViewMode != CharactersView.Groups)))
+			{
+				this.BringCharactersTabToFront(this._cycleGroupsTabPage);
 			}
 
 			this.ShowGroupInSettingsPanel(index);
