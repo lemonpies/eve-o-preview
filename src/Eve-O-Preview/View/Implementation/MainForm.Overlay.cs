@@ -430,9 +430,9 @@ namespace EveOPreview.View
 			}
 
 			this.SetOverlayTip(this.OverlayLabelPositionPicker, "OverlayLabelAnchorPicker.ToolTip", "Corner or edge of the preview where the character name is placed. Default: NW");
-			this.SetOverlayTip(this.SystemNameLabelPositionPicker, "SystemNameLabelAnchorPicker.ToolTip", "Corner or edge of the preview where the system name is placed. Default: SE");
+			this.SetOverlayTip(this.SystemNameLabelPositionPicker, "SystemNameLabelAnchorPicker.ToolTip", "Corner or edge of the preview where the system name is placed. Default: Bottom right");
 			this.SetOverlayTip(this.ClientLabelPositionPicker, "ClientLabelAnchorPicker.ToolTip",
-				"Corner or edge of the preview where a character's custom label (the Custom label column on the Characters page) is drawn. Default: E");
+				"Corner or edge of the preview where a character's custom label (the Custom label column on the Characters page) is drawn. Default: Right");
 			this.SetOverlayTip(this.GameLogIconAnchorPicker, "GameLogIconAnchorPicker.ToolTip", "The place of the preview where the row of status events starts. Default: Left");
 			this.SetOverlayTip(this.GameLogIconSizeSlider, "GameLogIconSizeSlider.ToolTip", "The size of the status events in percent of the size that follows the preview (50 to 200). Default: 100");
 			this.SetOverlayTip(this.OpenDummyPreviewButton, "OpenDummyPreviewButton.ToolTip",

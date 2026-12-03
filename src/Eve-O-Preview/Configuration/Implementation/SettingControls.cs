@@ -322,8 +322,10 @@ namespace EveOPreview.Configuration
 
 			if (this.DefaultValue is ZoomAnchor za)
 			{
-				// The icon row's box lists its places by name; the other anchors are 3 x 3 grids
-				return (this.PropertyName == "GameLogIconAnchor") ? EveOPreview.View.Controls.AnchorCellNames.Of(za) : za.ToString();
+				// The Overlay page's Position dropdowns list places by name; the remaining anchors stay compass codes
+				return (this.PropertyName == "GameLogIconAnchor" || this.PropertyName == "SystemNameLabelAnchor" || this.PropertyName == "ClientLabelAnchor")
+					? EveOPreview.View.Controls.AnchorCellNames.Of(za)
+					: za.ToString();
 			}
 
 			if (this.DefaultValue is OutlineStyle os)
