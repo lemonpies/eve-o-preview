@@ -174,8 +174,8 @@ namespace EveOPreview.View
 				// Lay out the new page while the old page is still visible, then flip visibility and clear any stale scroll bars
 				this.LayoutPageInHost(page);
 				this._activePage = page;
+				// Only one page of the host is visible, so none needs to be put in front: the pages keep their places in the host
 				page.Visible = true;
-				page.BringToFront();
 				if (oldPage != null && oldPage != page)
 				{
 					oldPage.Visible = false;
