@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
-using System.Runtime.InteropServices;
 
 namespace EveOPreview.Services.Implementation
 {
@@ -117,36 +116,21 @@ namespace EveOPreview.Services.Implementation
 					return false;
 				}
 
+				InterpolationMode previousInterpolation = graphics.InterpolationMode;
+				PixelOffsetMode previousOffset = graphics.PixelOffsetMode;
 				try
 				{
-					InterpolationMode previousInterpolation = graphics.InterpolationMode;
-					PixelOffsetMode previousOffset = graphics.PixelOffsetMode;
-					try
-					{
-						graphics.InterpolationMode = InterpolationMode.HighQualityBicubic;
-						graphics.PixelOffsetMode = PixelOffsetMode.HighQuality;
-						graphics.DrawImage(entry.Icon, bounds);
-					}
-					finally
-					{
-						graphics.InterpolationMode = previousInterpolation;
-						graphics.PixelOffsetMode = previousOffset;
-					}
+					graphics.InterpolationMode = InterpolationMode.HighQualityBicubic;
+					graphics.PixelOffsetMode = PixelOffsetMode.HighQuality;
+					graphics.DrawImage(entry.Icon, bounds);
+				}
+				finally
+				{
+					graphics.InterpolationMode = previousInterpolation;
+					graphics.PixelOffsetMode = previousOffset;
+				}
 
-					return true;
-				}
-				catch (ExternalException)
-				{
-					// GDI+ throws ExternalException when the target Graphics surface cannot accept DrawImage;
-					// fall back to DrawApplicationIcon's SystemIcons.Application / outline fallback
-					return false;
-				}
-				catch (ArgumentException)
-				{
-					// GDI+ throws ArgumentException when Graphics state or bounds are rejected;
-					// fall back to the generic icon rather than breaking grid paint
-					return false;
-				}
+				return true;
 			}
 		}
 
