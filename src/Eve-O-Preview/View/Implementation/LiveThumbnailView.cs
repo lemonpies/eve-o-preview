@@ -31,6 +31,12 @@ namespace EveOPreview.View
 				return;
 			}
 
+			// A hidden preview takes no thumbnail: a settings, size or activation refresh must not register one (Show() does)
+			if (this.IsHidden)
+			{
+				return;
+			}
+
 			// To prevent flickering the old broken thumbnail is removed AFTER the new shiny one is created
 			IDwmThumbnail obsoleteThumbnail = forceRefresh ? this._thumbnail : null;
 

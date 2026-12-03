@@ -492,6 +492,8 @@ namespace EveOPreview.View
 			this._isOverlayVisible = false;
 			this.CloseGlow();
 			this.IsHidden = true;
+			// The thumbnail goes back to DWM while the preview is hidden; Show() takes a new one
+			this.DropThumbnail();
 			this._overlay.Hide();
 			base.Hide();
 		}
