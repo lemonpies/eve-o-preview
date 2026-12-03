@@ -72,7 +72,6 @@ namespace EveOPreview.View
 			};
 			this._charactersGrid.ColumnHeadersDefaultCellStyle.WrapMode = DataGridViewTriState.True;
 			this._charactersGrid.ColumnHeadersDefaultCellStyle.Font = MainForm.BodyBoldFont;
-			MainForm.ApplyGridSystemColors(this._charactersGrid);
 
 			// Compact widths (plan 10.10 MUST-4, A9): the fixed columns fit the pane at the default window size and at 150 % bounds without
 			// horizontal clipping; LabelColumn takes the slack (Fill)

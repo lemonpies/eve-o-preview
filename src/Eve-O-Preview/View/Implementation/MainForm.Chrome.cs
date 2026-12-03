@@ -866,8 +866,8 @@ namespace EveOPreview.View
 				return;
 			}
 
-			// ActivatePage swaps pages inside _pageHost via _pageHost.Controls.Clear();
-			// the 10 permanent pages in _pages live for the lifetime of MainForm.
+			// ActivatePage keeps built pages in _pageHost; LeavePagesForTheirNextVisit detaches hidden pages on a theme change;
+			// the permanent pages in _pages live for the lifetime of MainForm.
 			if (sender == this._pageHost && e.Control is UserControl page && this._pages != null && this._pages.Contains(page))
 			{
 				return;

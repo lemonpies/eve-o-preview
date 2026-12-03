@@ -143,10 +143,17 @@ namespace EveOPreview.View
 			this.InitOverlayToolTips();
 			// The pickers of this page draw the Dummy preview window again when their value changes
 			this.HookDummyPreviewSources();
-			// The window goes with the page: another page shown, or the settings window hidden
+			// The window goes with the page: another page shown (page hidden or detached), or the settings window hidden
 			this.OverlayTabPage.ParentChanged += (s, e) =>
 			{
 				if (this.OverlayTabPage.Parent == null)
+				{
+					this.CloseDummyPreviewWindow();
+				}
+			};
+			this.OverlayTabPage.VisibleChanged += (s, e) =>
+			{
+				if (!this.OverlayTabPage.Visible)
 				{
 					this.CloseDummyPreviewWindow();
 				}
@@ -159,7 +166,7 @@ namespace EveOPreview.View
 				}
 			};
 
-			overlayPanel.ResumeLayout(true);
+			overlayPanel.ResumeLayout(false);
 		}
 
 		private TableLayoutPanel NewGrid(string name, int columns)

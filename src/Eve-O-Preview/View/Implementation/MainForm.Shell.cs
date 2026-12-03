@@ -13,6 +13,7 @@ namespace EveOPreview.View
 		private Panel _topBarPanel;
 		private ListBox _navList;
 		private Panel _pageHost;
+		private UserControl _activePage;
 		private Panel _footerPanel;
 		private Label _saveStatusLabel;
 
@@ -126,7 +127,7 @@ namespace EveOPreview.View
 			this.InitNavStrip();
 
 			// Page host: Dock = Fill, AutoScroll = true
-			this._pageHost = new Panel
+			this._pageHost = new PageHostPanel
 			{
 				Name = "PageHostPanel",
 				Dock = DockStyle.Fill,
@@ -215,61 +216,79 @@ namespace EveOPreview.View
 			}
 
 			UserControl page = this._pages[index];
-			page.SuspendLayout();
-			this.WithoutPageLayout(() =>
+			HashSet<Control> suspended = new HashSet<Control>();
+			MainForm.SuspendEveryLayout(page, suspended);
+			try
 			{
-				switch (pageName)
+				page.Font = MainForm.BodyFont;
+				this.WithoutPageLayout(() =>
 				{
-					case "GeneralTabPage":
-						this.InitStartPage();
-						break;
-					case "CharactersTabPage":
-						this.InitCharactersPage();
-						this._pages[index] = this._charactersPage;
-						break;
-					case "ThumbnailTabPage":
-						this.InitPreviewsPage();
-						this.UpdatePreviewsAdvancedOptions();
-						break;
-					case "OverlayTabPage":
-						this.InitOverlayPage();
-						this.UpdateOverlayAdvancedOptions();
-						break;
-					case MainForm.IntelPage:
-						this.InitIntelPage();
-						break;
-					case MainForm.ProfileGeneralTab:
-						this.InitProfileGeneralPage();
-						this._pages[index] = this._profileGeneralPage;
-						this.InitProfileGeneralToolTips();
-						this.UpdateProfileGeneralAdvancedOptions();
-						this.RefreshHotkeyListButtons();
-						break;
-					case "AboutTabPage":
-						this.UpdateAboutLayout();
-						break;
-					case "ProfilesTabPage":
-						this.InitProfilesTab();
-						this._pages[index] = this._profilesPage;
-						this.RefreshActiveProfileLabel();
-						break;
-				}
+					switch (pageName)
+					{
+						case "GeneralTabPage":
+							this.InitStartPage();
+							break;
+						case "CharactersTabPage":
+							this.InitCharactersPage();
+							this._pages[index] = this._charactersPage;
+							break;
+						case "ThumbnailTabPage":
+							this.InitPreviewsPage();
+							this.UpdatePreviewsAdvancedOptions();
+							break;
+						case "OverlayTabPage":
+							this.InitOverlayPage();
+							this.UpdateOverlayAdvancedOptions();
+							break;
+						case MainForm.IntelPage:
+							this.InitIntelPage();
+							break;
+						case MainForm.ProfileGeneralTab:
+							this.InitProfileGeneralPage();
+							this._pages[index] = this._profileGeneralPage;
+							this.UpdateProfileGeneralAdvancedOptions();
+							this.RefreshHotkeyListButtons();
+							break;
+						case "AboutTabPage":
+							this.UpdateAboutLayout();
+							break;
+						case "ProfilesTabPage":
+							this.InitProfilesTab();
+							this._pages[index] = this._profilesPage;
+							this.RefreshActiveProfileLabel();
+							break;
+					}
 
-				page = this._pages[index];
-				this.ApplyPageLocalizationAndStyle(page, $"{this.Name}.ContentTabControl.{pageName}");
-			});
-			page.ResumeLayout(false);
+					page = this._pages[index];
+					MainForm.SuspendEveryLayout(page, suspended);
+					this.ApplyPageLocalizationAndStyle(page, $"{this.Name}.ContentTabControl.{pageName}");
+				});
+			}
+			finally
+			{
+				MainForm.ResumeEveryLayoutWithoutLayingOut(suspended);
+			}
 		}
 
 		public void UpdatePageHostLayout()
 		{
-			if (this.BatchingPageLayout || this._pageHost == null || this._pageHost.Controls.Count == 0)
+			if (this.BatchingPageLayout || this._pageHost == null)
 			{
 				return;
 			}
 
-			UserControl page = this._pageHost.Controls[0] as UserControl;
+			UserControl page = this.HostedPage();
 			if (page == null)
+			{
+				return;
+			}
+
+			this.LayoutPageInHost(page);
+		}
+
+		private void LayoutPageInHost(UserControl page)
+		{
+			if (this.BatchingPageLayout || this._pageHost == null || page == null)
 			{
 				return;
 			}
@@ -289,6 +308,10 @@ namespace EveOPreview.View
 			else if (page == this._profileGeneralPage)
 			{
 				this.UpdateProfileGeneralLayout();
+			}
+			else if (page == this._intelPage)
+			{
+				this.UpdateIntelLayout();
 			}
 
 			int minW = page.MinimumSize.Width > 0 ? page.MinimumSize.Width : Ui.Px(this, 560);
@@ -342,12 +365,41 @@ namespace EveOPreview.View
 					{
 						this.UpdateProfileGeneralLayout();
 					}
+					else if (page == this._intelPage)
+					{
+						this.UpdateIntelLayout();
+					}
 				}
 			}
-			else if (stacked)
+			else
 			{
 				this.WithoutPageLayout(page.PerformLayout);
 			}
+
+			this.ClearUnusedHostScrollBars(page);
+
+			if (page == this.AboutTabPage)
+			{
+				this.UpdateAboutLayout();
+				// A pass nested in the resize above (the host is batching then) wrote a new minimum the host did not tell itself of: lay out again with it
+				if (!this._syncingAboutHost && (page.MinimumSize.Width != minW || page.MinimumSize.Height != minH))
+				{
+					this.SyncAboutHost(page);
+				}
+			}
+		}
+
+		private void ClearUnusedHostScrollBars(UserControl page)
+		{
+			if (this._pageHost == null || page == null)
+			{
+				return;
+			}
+
+			int minW = page.MinimumSize.Width > 0 ? page.MinimumSize.Width : Ui.Px(this, 560);
+			int minH = page.MinimumSize.Height > 0 ? page.MinimumSize.Height : Ui.Px(this, 380);
+			bool fitsWithoutScroll = (minW <= this._pageHost.Width) && (minH <= this._pageHost.Height);
+			Size minScrollSize = fitsWithoutScroll ? Size.Empty : new Size(minW, minH);
 
 			if (page == this.OverlayTabPage && !fitsWithoutScroll && this._pageHost.HorizontalScroll.Visible && minW <= this._pageHost.ClientSize.Width && page.Width <= this._pageHost.ClientSize.Width)
 			{
@@ -361,16 +413,6 @@ namespace EveOPreview.View
 			{
 				this._pageHost.AutoScroll = false;
 				this._pageHost.AutoScroll = true;
-			}
-
-			if (page == this.AboutTabPage)
-			{
-				this.UpdateAboutLayout();
-				// A pass nested in the resize above (the host is batching then) wrote a new minimum the host did not tell itself of: lay out again with it
-				if (!this._syncingAboutHost && (page.MinimumSize.Width != minW || page.MinimumSize.Height != minH))
-				{
-					this.SyncAboutHost();
-				}
 			}
 		}
 
@@ -561,10 +603,9 @@ namespace EveOPreview.View
 
 			// The host sizes the page in front and decides its scroll bar from this minimum: when what the page asks changes without the
 			// host being resized (a language change), it is told, so a bar the old minimum asked for goes away with it
-			if (!this._syncingAboutHost && minBeforePass != this.AboutTabPage.MinimumSize && this._pageHost != null
-				&& this._pageHost.Controls.Count > 0 && this._pageHost.Controls[0] == this.AboutTabPage)
+			if (!this._syncingAboutHost && minBeforePass != this.AboutTabPage.MinimumSize && this.HostedPage() == this.AboutTabPage)
 			{
-				this.SyncAboutHost();
+				this.SyncAboutHost(this.AboutTabPage);
 			}
 		}
 
@@ -572,12 +613,12 @@ namespace EveOPreview.View
 		// never call each other more than once, even at a width where the wrap flips the minimum each time
 		private bool _syncingAboutHost;
 
-		private void SyncAboutHost()
+		private void SyncAboutHost(UserControl page)
 		{
 			this._syncingAboutHost = true;
 			try
 			{
-				this.UpdatePageHostLayout();
+				this.LayoutPageInHost(page);
 			}
 			finally
 			{
@@ -723,15 +764,22 @@ namespace EveOPreview.View
 			this._suppressNavEvents = false;
 		}
 
-		// The index of the page the page host holds (ActivatePage puts one page in it), -1 when it holds none
-		private int HostedPageIndex()
+		// The page currently shown in the page host (built pages stay in the host hidden), or null when none is shown
+		internal UserControl HostedPage()
 		{
-			if (this._pageHost.Controls.Count == 0)
+			if (this._pageHost == null || this._activePage == null || this._activePage.Parent != this._pageHost)
 			{
-				return -1;
+				return null;
 			}
 
-			return this._pages.IndexOf(this._pageHost.Controls[0] as UserControl);
+			return this._activePage;
+		}
+
+		// The index of the page currently shown in the page host, -1 when it holds none
+		private int HostedPageIndex()
+		{
+			UserControl page = this.HostedPage();
+			return (page == null) ? -1 : this._pages.IndexOf(page);
 		}
 
 		// Keyboard navigation: Ctrl+Tab and Ctrl+Shift+Tab move between pages (SHOULD-10);
@@ -823,9 +871,10 @@ namespace EveOPreview.View
 			bool minimized = this.IsCurrentlyMinimized;
 
 			this.SuspendLayout();
-			// The shell and the page in front; the other built pages are made again and styled on their next visit (MainForm.ThemingHandles.cs)
-			int handles = MainForm.RemakeHandles(this);
+			// The shell and the page in front; the other built pages are detached before RecreateHandle so their handles stay untouched
+			// until their next visit (MainForm.ThemingHandles.cs)
 			int laterPages = this.LeavePagesForTheirNextVisit();
+			int handles = MainForm.RemakeHandles(this);
 			this.RestoreWindowPlacement(loc, sz, minimized);
 			this.SelectedPageIndex = page;
 			if (MainForm.NeedsDarkThemeFallback())

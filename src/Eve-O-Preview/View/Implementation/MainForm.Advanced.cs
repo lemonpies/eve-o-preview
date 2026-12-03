@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Windows.Forms;
 using EveOPreview.Configuration.Implementation;
 
@@ -250,13 +251,43 @@ namespace EveOPreview.View
 			parent.ResumeLayout(false);
 		}
 
+		// Suspends layout on parent and every descendant with children, recording each control suspended so a second pass after new
+		// children are added suspends only the new containers and never double-suspends an existing one
+		private static void SuspendEveryLayout(Control parent, HashSet<Control> suspended)
+		{
+			if (suspended.Add(parent))
+			{
+				parent.SuspendLayout();
+			}
+
+			foreach (Control child in parent.Controls)
+			{
+				if (child.HasChildren)
+				{
+					SuspendEveryLayout(child, suspended);
+				}
+			}
+		}
+
+		// Lifts the suspension on every control recorded by SuspendEveryLayout without triggering layout
+		private static void ResumeEveryLayoutWithoutLayingOut(HashSet<Control> suspended)
+		{
+			foreach (Control control in suspended)
+			{
+				if (!control.IsDisposed)
+				{
+					control.ResumeLayout(false);
+				}
+			}
+		}
+
 		private void UpdateAdvancedOptionsUi()
 		{
 			// Only the page in front is laid out, once: a page that is not shown gets its layout when it is shown (ActivatePage ->
 			// UpdatePageHostLayout), so the switch costs one page's layout, not four times the page's several passes (lab r145: 1.7 to
 			// 1.9 s on the switch)
 			bool advanced = this.ShowAdvancedOptions;
-			Control front = (this._pageHost != null && this._pageHost.Controls.Count > 0) ? this._pageHost.Controls[0] : null;
+			Control front = this.HostedPage();
 			this.WithoutPageLayout(() =>
 			{
 				// A card on a page behind gets its flag with its layout suspended; the page's layout when shown (UpdatePreviewsLayout,

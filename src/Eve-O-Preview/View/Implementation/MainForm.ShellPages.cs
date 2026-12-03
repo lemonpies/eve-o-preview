@@ -1,12 +1,44 @@
+using System;
 using System.Drawing;
 using System.Windows.Forms;
 
 namespace EveOPreview.View
 {
 	// Putting a page in front: building it on its first visit, theming it, swapping it into the page host and laying it out. Moved out of
-	// MainForm.Shell.cs so the page timing (MainForm.PageTiming.cs) fits beside it; the work itself is as it was
+	// MainForm.Shell.cs so the page timing (MainForm.PageTiming.cs) fits beside it; keeps built pages hidden in the host and pauses host
+	// drawing with WM_SETREDRAW so each switch paints once, with the old page on screen until the new one is ready
 	public partial class MainForm
 	{
+		private sealed class PageHostPanel : Panel
+		{
+			private const int WM_SETREDRAW = 0x000B;
+
+			internal int RedrawResumeCount { get; private set; }
+			internal bool IsRedrawPaused { get; private set; }
+
+			// Stops or resumes painting of the page host and its children on its own handle only (never on another window)
+			internal void SetRedraw(bool enabled)
+			{
+				if (!this.IsHandleCreated)
+				{
+					this.IsRedrawPaused = !enabled;
+					return;
+				}
+
+				Message msg = Message.Create(this.Handle, WM_SETREDRAW, enabled ? (IntPtr)1 : IntPtr.Zero, IntPtr.Zero);
+				this.DefWndProc(ref msg);
+				this.IsRedrawPaused = !enabled;
+				if (enabled)
+				{
+					this.RedrawResumeCount++;
+					this.Invalidate(true);
+				}
+			}
+		}
+
+		internal int PageHostRedrawResumeCount => (this._pageHost as PageHostPanel)?.RedrawResumeCount ?? 0;
+		internal bool IsPageHostRedrawPaused => (this._pageHost as PageHostPanel)?.IsRedrawPaused ?? false;
+
 		private void EnsurePageStyled(UserControl page)
 		{
 			if (page == null)
@@ -58,60 +90,150 @@ namespace EveOPreview.View
 
 			// Null unless debug mode is on: then nothing is timed
 			PageSwitchTiming timing = this.BeginPageSwitchTiming(index);
-			bool building = (timing != null) && !this.IsPageBuilt(this._pageLocaleKeys[index]);
-			this.EnsurePageBuilt(index);
+			bool needBuild = !this.IsPageBuilt(this._pageLocaleKeys[index]);
+			bool building = (timing != null) && needBuild;
+			if (needBuild)
+			{
+				// Show wait feedback only on a first visit that builds the page; already-built pages switch without flashing the cursor
+				bool wasWaiting = this.UseWaitCursor;
+				this.UseWaitCursor = true;
+				try
+				{
+					this.EnsurePageBuilt(index);
+				}
+				finally
+				{
+					this.UseWaitCursor = wasWaiting;
+				}
+			}
+			else
+			{
+				this.EnsurePageBuilt(index);
+			}
 			timing?.Lap(PageStep.Build, building);
 
 			UserControl page = this._pages[index];
-			if (this._pageHost.Controls.Count == 1 && this._pageHost.Controls[0] == page)
+			UserControl oldPage = this.HostedPage();
+			if (oldPage == page)
 			{
 				return;
 			}
 
-			this.WithoutPageLayout(() =>
+			PageHostPanel host = this._pageHost as PageHostPanel;
+			bool pausedRedraw = (host != null) && host.IsHandleCreated;
+			if (pausedRedraw)
 			{
-				// The first visit after a theme change that left the page for later (RecreateWindow): its handles are made again before it is
-				// put in, styled and laid out, so it is never seen in the old theme
-				int? remade = this.RemakeHandlesAfterTheme(page);
-				timing?.Lap(PageStep.Recreate, remade.HasValue);
-				if (timing != null && remade.HasValue)
-				{
-					timing.Row.Handles = remade;
-				}
-
-				this._pageHost.SuspendLayout();
-				this._pageHost.Controls.Clear();
-				page.Dock = DockStyle.None;
-				page.Location = Point.Empty;
-				if (this._pageHost.ClientSize.Width > 0 && this._pageHost.ClientSize.Height > 0)
-				{
-					page.Size = this._pageHost.ClientSize;
-				}
-				this._pageHost.Controls.Add(page);
-				timing?.Lap(PageStep.Swap);
-				bool styling = (timing != null) && !this._styledPages.Contains(page);
-				this.EnsurePageStyled(page);
-				timing?.Lap(PageStep.Style, styling);
-				this._pageHost.ResumeLayout(false);
-				timing?.Lap(PageStep.Swap);
-			});
-
-			this.UpdatePageHostLayout();
-			timing?.Lap(PageStep.Layout);
-
-			if (page.Name == ProfileGeneralTab)
-			{
-				this.PushSelectedCycleGroupDetailRequested?.Invoke();
+				host.SetRedraw(false);
 			}
 
-			// Rows pushed while the page was hidden are shown now (plan 9.2 rule 3), after the presenter has pushed them again
-			if (page == this._charactersPage)
+			bool isCharacters = (page == this._charactersPage);
+			if (isCharacters)
 			{
-				this.OnCharactersPageShown();
+				// Creating or showing the Characters DataGridView during a page switch can set its current cell and raise
+				// CurrentCellChanged; that is not a player pick
+				this._charactersGridRefreshDepth++;
 			}
 
-			timing?.Lap(PageStep.After);
+			try
+			{
+				this.WithoutPageLayout(() =>
+				{
+					// The first visit after a theme change that left the page for later (RecreateWindow): its handles are made again before it is
+					// put in, styled and laid out, so it is never seen in the old theme
+					int? remade = this.RemakeHandlesAfterTheme(page);
+					timing?.Lap(PageStep.Recreate, remade.HasValue);
+					if (timing != null && remade.HasValue)
+					{
+						timing.Row.Handles = remade;
+					}
+
+					this._pageHost.SuspendLayout();
+					if (this._pageHost.AutoScrollPosition != Point.Empty)
+					{
+						this._pageHost.AutoScrollPosition = Point.Empty;
+					}
+					page.Dock = DockStyle.None;
+					page.Location = Point.Empty;
+					if (page.Parent != this._pageHost)
+					{
+						page.Visible = false;
+						this._pageHost.Controls.Add(page);
+					}
+					if (this._pageHost.ClientSize.Width > 0 && this._pageHost.ClientSize.Height > 0 && page.Size != this._pageHost.ClientSize)
+					{
+						page.Size = this._pageHost.ClientSize;
+					}
+					timing?.Lap(PageStep.Swap);
+					bool styling = (timing != null) && !this._styledPages.Contains(page);
+					this.EnsurePageStyled(page);
+					timing?.Lap(PageStep.Style, styling);
+					this._pageHost.ResumeLayout(false);
+					timing?.Lap(PageStep.Swap);
+				});
+
+				// Lay out the new page while the old page is still visible, then flip visibility and clear any stale scroll bars
+				this.LayoutPageInHost(page);
+				this._activePage = page;
+				// Only one page of the host is visible, so none needs to be put in front: the pages keep their places in the host
+				page.Visible = true;
+				if (oldPage != null && oldPage != page)
+				{
+					oldPage.Visible = false;
+					if (oldPage == this.OverlayTabPage)
+					{
+						this.CloseDummyPreviewWindow();
+					}
+					else if (oldPage == this._charactersPage)
+					{
+						// The notice stays on the page now (it is no longer taken out of the host), and a label on a hidden page reads Visible false
+						// whatever its own state is: the two labels are set by their own state, the intro and the notice never showing together
+						this.HideCharactersImportedNoticeOnLeaving();
+					}
+				}
+				this.ClearUnusedHostScrollBars(page);
+				timing?.Lap(PageStep.Layout);
+
+				if (isCharacters)
+				{
+					this._charactersGridRefreshDepth--;
+					isCharacters = false;
+				}
+
+				if (page.Name == ProfileGeneralTab)
+				{
+					this.PushSelectedCycleGroupDetailRequested?.Invoke();
+				}
+
+				// Rows pushed while the page was hidden are shown now (plan 9.2 rule 3), after the presenter has pushed them again
+				if (page == this._charactersPage)
+				{
+					this.OnCharactersPageShown();
+				}
+
+				timing?.Lap(PageStep.After);
+			}
+			finally
+			{
+				if (isCharacters)
+				{
+					this._charactersGridRefreshDepth--;
+				}
+				if (pausedRedraw && host.IsHandleCreated)
+				{
+					host.SetRedraw(true);
+				}
+			}
+
 			this.EndPageSwitchTiming(timing, page);
+		}
+
+		private void HideCharactersImportedNoticeOnLeaving()
+		{
+			if (this._charactersImportedLabel != null)
+			{
+				this._charactersImportedLabel.Visible = false;
+				this.CharactersIntroLabel.Visible = true;
+			}
 		}
 
 		public void EnsurePageBuilt(int index)

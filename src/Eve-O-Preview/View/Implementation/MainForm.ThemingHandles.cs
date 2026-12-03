@@ -18,21 +18,36 @@ namespace EveOPreview.View
 		private static readonly MethodInfo RecreateHandleMethod =
 			typeof(Control).GetMethod("RecreateHandle", BindingFlags.Instance | BindingFlags.NonPublic);
 
-		// The built pages not in the page host keep their handles and their styling until their next visit; returns how many there are
+		// The built pages other than the one in front keep their handles and their styling until their next visit; detaching hidden pages
+		// from _pageHost first keeps MainForm.RecreateHandle from destroying their handles. Returns how many there are
 		private int LeavePagesForTheirNextVisit()
 		{
+			UserControl front = this.HostedPage();
 			int left = 0;
-			for (int i = 0; i < this._pages.Count; i++)
+			this._pageHost?.SuspendLayout();
+			try
 			{
-				UserControl p = this._pages[i];
-				if (p.Parent != null || !this.IsPageBuilt(this._pageLocaleKeys[i]))
+				for (int i = 0; i < this._pages.Count; i++)
 				{
-					continue;
-				}
+					UserControl p = this._pages[i];
+					if (p == front || !this.IsPageBuilt(this._pageLocaleKeys[i]))
+					{
+						continue;
+					}
 
-				this._pagesWithOldHandles.Add(p);
-				this._styledPages.Remove(p);
-				left++;
+					if (p.Parent == this._pageHost)
+					{
+						this._pageHost.Controls.Remove(p);
+					}
+
+					this._pagesWithOldHandles.Add(p);
+					this._styledPages.Remove(p);
+					left++;
+				}
+			}
+			finally
+			{
+				this._pageHost?.ResumeLayout(false);
 			}
 
 			return left;
@@ -44,6 +59,20 @@ namespace EveOPreview.View
 			if (!this._pagesWithOldHandles.Remove(page))
 			{
 				return null;
+			}
+
+			if (page == this._charactersPage)
+			{
+				// Recreating the grid's handle after it was hidden can set its current cell and raise CurrentCellChanged; that is not a player pick
+				this._charactersGridRefreshDepth++;
+				try
+				{
+					return MainForm.RemakeHandles(page);
+				}
+				finally
+				{
+					this._charactersGridRefreshDepth--;
+				}
 			}
 
 			return MainForm.RemakeHandles(page);

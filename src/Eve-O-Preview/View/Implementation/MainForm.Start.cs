@@ -213,7 +213,7 @@ namespace EveOPreview.View
 			columnsPanel.BringToFront();
 
 			this.UpdateStartPageLayout(generalPanel, columnsPanel);
-			generalPanel.ResumeLayout(true);
+			generalPanel.ResumeLayout(false);
 		}
 
 		private FlowLayoutPanel NewStartColumn(string name)
