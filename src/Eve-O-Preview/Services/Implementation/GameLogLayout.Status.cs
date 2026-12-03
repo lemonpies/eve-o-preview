@@ -22,10 +22,12 @@ namespace EveOPreview.Services.Implementation
 			@"^Warp disruption attempt from " + WarpSource + @" to you! *$",
 			RegexOptions.CultureInvariant | RegexOptions.Compiled, MatchTimeout);
 
-		// (combat) "<n> GJ energy neutralized <label> - <module>": the line reads the same both ways, the direction is the
-		// first colour of the raw text (NeutIncomingColour, NeutOutgoingColour). The label and module name are not kept (design 1.2).
+		// (combat) "<n> GJ energy neutralized <label> - <module>": the line reads the same both ways, the direction is the first
+		// colour of the raw text (NeutIncomingColour, NeutOutgoingColour). The label and module name are not kept (design 1.2). The
+		// wide label would take "from <A> to <B>", a neut between two other pilots, as one label, and its first colour would make it a
+		// neut on you: a label that starts "from " and holds " to " and a second label before " - " gives no event.
 		public static readonly Regex EnergyNeutralized = new Regex(
-			@"^\d{1,6} GJ energy neutralized " + StatusLabel + @" - \S[^\r\n]{0,99}$",
+			@"^\d{1,6} GJ energy neutralized (?!from \S[^\r\n]{0,300}? to \S[^\r\n]{0,300}? - )" + StatusLabel + @" - \S[^\r\n]{0,99}$",
 			RegexOptions.CultureInvariant | RegexOptions.Compiled, MatchTimeout);
 
 		// (combat) nosferatu: the sign tells the direction, so no colour is read (design 1.3)
