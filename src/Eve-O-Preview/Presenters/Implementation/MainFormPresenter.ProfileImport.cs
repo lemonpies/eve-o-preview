@@ -32,11 +32,17 @@ namespace EveOPreview.Presenters
 		public List<string> Names { get; }
 		public List<string> NotSavedNames { get; }
 
-		public ProfileImportOutcome(ProfileImportStatus status, List<string> names = null, List<string> notSavedNames = null)
+		// Where the syntax error of an unreadable file is, both 0 when the refusal has no position
+		public int RefusalLine { get; }
+		public int RefusalColumn { get; }
+
+		public ProfileImportOutcome(ProfileImportStatus status, List<string> names = null, List<string> notSavedNames = null, int refusalLine = 0, int refusalColumn = 0)
 		{
 			this.Status = status;
 			this.Names = names ?? new List<string>();
 			this.NotSavedNames = notSavedNames ?? new List<string>();
+			this.RefusalLine = refusalLine;
+			this.RefusalColumn = refusalColumn;
 		}
 	}
 
@@ -61,7 +67,7 @@ namespace EveOPreview.Presenters
 				ProfileImportLog.WriteRefusal(path, report.RefusalReason);
 				return new ProfileImportOutcome(string.Equals(report.RefusalReason, ProfileImportReader.EveFolderRefusalReason, StringComparison.Ordinal)
 					? ProfileImportStatus.EveFolder
-					: ProfileImportStatus.Unreadable);
+					: ProfileImportStatus.Unreadable, null, null, report.RefusalLine, report.RefusalColumn);
 			}
 
 			string baseName = !string.IsNullOrEmpty(report.DefaultProfileName) ? report.DefaultProfileName : Path.GetFileNameWithoutExtension(path);
@@ -233,6 +239,18 @@ namespace EveOPreview.Presenters
 		private static string ImportNotSavedText(List<string> notSavedNames)
 		{
 			return MainFormPresenter.ProfilesTabText("ImportSomeNotSaved", "These profiles could not be saved: {0}. Check that the Profiles folder is writable and the disk is not full.", string.Join(", ", notSavedNames));
+		}
+
+		// The Profiles page's message: the text of the status, and for a file whose JSON can't be read the line and column of the error
+		private static string ImportFailedText(ProfileImportOutcome outcome)
+		{
+			string text = MainFormPresenter.ImportFailedText(outcome.Status);
+			if (outcome.Status == ProfileImportStatus.Unreadable && outcome.RefusalLine > 0)
+			{
+				text += Environment.NewLine + MainFormPresenter.ProfilesTabText("ImportFailedPosition", "Line {0}, column {1}.", outcome.RefusalLine, outcome.RefusalColumn);
+			}
+
+			return text;
 		}
 
 		private static string ImportFailedText(ProfileImportStatus status)

@@ -164,6 +164,8 @@ namespace EveOPreview.View
 		string PromptForProfileDuplicate(string activeName);
 		string PromptForProfileRename(string currentName);
 		bool PromptResetToDefaults();
+		// One profile was imported on the Profiles page: use it now, as the Activate button would? (Yes/No)
+		bool PromptUseImportedProfile(string profileName);
 		// the player refused the game log features on the setup wizard's first page, and this (door) would use them: go on, which
 		// allows them again? (Yes/No)
 		bool PromptGameLogFeaturesBack(GameLogFeatureDoor door);

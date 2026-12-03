@@ -379,7 +379,7 @@ namespace EveOPreview.Presenters
 
 			if (outcome.Status != ProfileImportStatus.Imported)
 			{
-				this.View.ShowMessage(MainFormPresenter.ImportFailedText(outcome.Status));
+				this.View.ShowMessage(MainFormPresenter.ImportFailedText(outcome));
 				return;
 			}
 
@@ -390,7 +390,16 @@ namespace EveOPreview.Presenters
 			if (importedNames.Count == 1)
 			{
 				string name = importedNames[0];
-				this.View.ShowMessage(MainFormPresenter.ProfilesTabText("ImportDone", "Imported as profile \"{0}\". Select it in the list and click Activate to use it.", name));
+				// One profile came over: Yes makes it the active one as the Activate button does, No leaves it in the list
+				if (this.View.PromptUseImportedProfile(name))
+				{
+					this.ActivateProfile(name);
+				}
+				else
+				{
+					this.View.ShowMessage(MainFormPresenter.ProfilesTabText("ImportDone", "Imported as profile \"{0}\". Select it in the list and click Activate to use it.", name));
+				}
+
 				this.ShowProfileHotkeysTaken(name, this._configurationStorage.GetProfileConfigurations()
 					.Where(profile => string.Equals(profile.Key, name, StringComparison.OrdinalIgnoreCase)).Select(profile => profile.Value).FirstOrDefault());
 			}

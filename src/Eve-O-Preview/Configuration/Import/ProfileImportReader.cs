@@ -207,17 +207,11 @@ namespace EveOPreview.Configuration.Import
 			}
 
 			JObject root;
+			List<ProfileImportEntry> brokenSettings;
 			try
 			{
-				using (StringReader sr = new StringReader(json))
-				using (JsonTextReader reader = new JsonTextReader(sr))
-				{
-					root = JObject.Load(reader, new JsonLoadSettings
-					{
-						CommentHandling = CommentHandling.Ignore,
-						DuplicatePropertyNameHandling = DuplicatePropertyNameHandling.Replace
-					});
-				}
+				// A property with a syntax error is cut out and reported, up to 10 of them (ProfileImportReader.BrokenSettings.cs)
+				root = LoadRootSkippingBrokenSettings(json, out brokenSettings);
 			}
 			catch (Exception ex) when (ex is JsonException || ex is IOException || ex is FormatException || ex is InvalidCastException) // Malformed JSON syntax
 			{
@@ -225,7 +219,7 @@ namespace EveOPreview.Configuration.Import
 				{
 					return ReadEveApm(json, sourcePath);
 				}
-				return new ProfileImportReport(sourcePath, false, "Not a valid JSON file: " + ex.Message, null, null, null, null);
+				return RefusedJson(sourcePath, ex);
 			}
 
 			if (root == null || !root.HasValues)
@@ -241,7 +235,7 @@ namespace EveOPreview.Configuration.Import
 			// EVE-X / MultiPreview has a dedicated multi-profile reader
 			if (dialect == ProfileImportDialect.EveX)
 			{
-				return ReadEveX(root, sourcePath);
+				return ReadEveX(root, sourcePath).WithBrokenSettings(brokenSettings);
 			}
 
 			List<ProfileImportEntry> kept = new List<ProfileImportEntry>();
@@ -297,7 +291,7 @@ namespace EveOPreview.Configuration.Import
 			// Step 6: Factory lambda for building final configuration based on enabled sections
 			Func<ISet<ProfileImportSection>, ThumbnailConfiguration> factory = ProfileImportHelpers.CreateFilteredConfigFactory(root);
 
-			return new ProfileImportReport(sourcePath, true, null, dialect, kept, changed, dropped, factory);
+			return new ProfileImportReport(sourcePath, true, null, dialect, kept, changed, dropped, factory).WithBrokenSettings(brokenSettings);
 		}
 
 		private static void PreProcessRoot(

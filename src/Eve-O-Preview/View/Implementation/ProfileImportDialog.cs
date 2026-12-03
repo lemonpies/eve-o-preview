@@ -19,6 +19,7 @@ namespace EveOPreview.View
 		private readonly TabPage _summaryPage;
 		private readonly ListView _summaryView;
 		private readonly Label _summaryFooter;
+		private readonly Label _brokenSettingsLabel;
 		private readonly Func<string, bool> _isNameTaken;
 		private readonly bool _isMultiProfile;
 		private readonly TextBox _nameTextBox;
@@ -261,11 +262,25 @@ namespace EveOPreview.View
 			};
 			this._saveReportButton.Click += (s, e) => this.RunAfterSaveClick(() => this.SaveReportClick(s, e));
 
+			// Import and Cancel sit in a row docked to the right of the bottom row, so they follow its right edge at any width and scale
+			// (a fixed x with an Anchor was taken against the bottom panel's width before it was docked, and put both outside the dialog)
+			FlowLayoutPanel buttonRow = new FlowLayoutPanel
+			{
+				Name = "ImportButtonRow",
+				Dock = DockStyle.Right,
+				FlowDirection = FlowDirection.RightToLeft,
+				WrapContents = false,
+				AutoSize = true,
+				AutoSizeMode = AutoSizeMode.GrowAndShrink,
+				Padding = Padding.Empty,
+				Margin = Padding.Empty
+			};
+
 			this._importButton = new Button
 			{
-				Anchor = AnchorStyles.Top | AnchorStyles.Right,
-				Location = new Point(480, 8),
+				Name = "ImportButton",
 				Size = new Size(90, 26),
+				Margin = new Padding(8, 0, 0, 0),
 				Text = LocalizationExtensions.GetString("MainForm.ContentTabControl.ProfilesTabPage.ProfileImportButton", "Import"),
 				DialogResult = DialogResult.None
 			};
@@ -273,22 +288,40 @@ namespace EveOPreview.View
 
 			Button cancelButton = new Button
 			{
-				Anchor = AnchorStyles.Top | AnchorStyles.Right,
-				Location = new Point(578, 8),
+				Name = "ImportCancelButton",
 				Size = new Size(90, 26),
+				Margin = new Padding(8, 0, 0, 0),
 				Text = LocalizationExtensions.GetString("MainForm.DialogCancelButton", "Cancel"),
 				DialogResult = DialogResult.Cancel
 			};
 
+			// Right to left: the first button added is the rightmost
+			buttonRow.Controls.Add(cancelButton);
+			buttonRow.Controls.Add(this._importButton);
+
 			bottomPanel.Controls.Add(this._saveReportButton);
-			bottomPanel.Controls.Add(this._importButton);
-			bottomPanel.Controls.Add(cancelButton);
+			bottomPanel.Controls.Add(buttonRow);
 
 			this.AcceptButton = this._importButton;
 			this.CancelButton = cancelButton;
 
+			// Settings the reader cut out of a broken file: one line above the section boxes, none when nothing was cut
+			this._brokenSettingsLabel = new Label
+			{
+				Name = "ImportBrokenSettingsLabel",
+				Dock = DockStyle.Top,
+				AutoSize = true,
+				// The names come from the file and may hold an "&"
+				UseMnemonic = false,
+				ForeColor = Color.Red,
+				Padding = new Padding(8, 2, 8, 4),
+				Text = BrokenSettingsText(report.Dropped)
+			};
+			this._brokenSettingsLabel.Visible = this._brokenSettingsLabel.Text.Length > 0;
+
 			this.Controls.Add(listsTabControl);
 			this.Controls.Add(sectionsGroup);
+			this.Controls.Add(this._brokenSettingsLabel);
 			this.Controls.Add(topPanel);
 			this.Controls.Add(bottomPanel);
 

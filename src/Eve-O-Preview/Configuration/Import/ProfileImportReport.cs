@@ -65,6 +65,11 @@ namespace EveOPreview.Configuration.Import
 		public string SourcePath { get; }
 		public bool IsValidProfile { get; }
 		public string RefusalReason { get; }
+
+		// Where the JSON syntax error of a refused file is, 1-based; both 0 for a refusal that has no position
+		public int RefusalLine { get; internal set; }
+		public int RefusalColumn { get; internal set; }
+
 		public string Dialect { get; }
 		public IReadOnlyList<ProfileImportEntry> Kept { get; }
 		public IReadOnlyList<ProfileImportEntry> Changed { get; }
@@ -121,6 +126,17 @@ namespace EveOPreview.Configuration.Import
 				this.AvailableProfiles,
 				this.DefaultProfileName,
 				profileReports);
+		}
+
+		// The report with the settings the reader cut out of a broken file added to the Dropped lists, as WithPermissions adds its entries
+		internal ProfileImportReport WithBrokenSettings(IReadOnlyList<ProfileImportEntry> broken)
+		{
+			if (broken.Count == 0)
+			{
+				return this;
+			}
+
+			return this.WithPermissions(Array.Empty<ProfileImportEntry>(), Array.Empty<ProfileImportEntry>(), broken);
 		}
 
 		// The app-wide answers the import sets: those of the Permissions section that differ from the player's, none when the section is

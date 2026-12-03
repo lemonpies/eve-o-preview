@@ -22,6 +22,32 @@ namespace EveOPreview.View
 		internal TabPage SummaryPage => this._summaryPage;
 		internal ListView SummaryView => this._summaryView;
 		internal Label SummaryFooter => this._summaryFooter;
+		internal Label BrokenSettingsLabel => this._brokenSettingsLabel;
+
+		// The most settings the line above the section boxes names; the rest are counted
+		private const int MaxBrokenNamesShown = 3;
+
+		// The line that names the settings the reader cut out of a broken file: the first three with their line, then "and N more";
+		// empty when none was cut
+		internal static string BrokenSettingsText(IReadOnlyList<ProfileImportEntry> dropped)
+		{
+			List<ProfileImportEntry> broken = dropped.Where(e => e.Reason == ProfileImportReader.BrokenReason).ToList();
+			if (broken.Count == 0)
+			{
+				return "";
+			}
+
+			string names = string.Join(", ", broken.Take(MaxBrokenNamesShown)
+				.Select(e => FormatText("ImportBrokenSettingItem", "{0} (line {1})", e.Key, ProfileImportReader.BrokenLineOf(e))));
+			if (broken.Count > MaxBrokenNamesShown)
+			{
+				names = FormatText("ImportBrokenSettingsMore", "{0} and {1} more", names, broken.Count - MaxBrokenNamesShown);
+			}
+
+			return broken.Count == 1
+				? FormatText("ImportBrokenSettingsOne", "A setting could not be read and will not be imported: {0}", names)
+				: FormatText("ImportBrokenSettings", "{0} settings could not be read and will not be imported: {1}", broken.Count, names);
+		}
 
 		// The bold font of the heading rows, made from the list's own font so it follows the dialog to a monitor with another scale
 		private Font _headingFont;
@@ -302,6 +328,7 @@ namespace EveOPreview.View
 			{ "converted", "ImportReasonConverted" },
 			{ "clamped", "ImportReasonClamped" },
 			{ "syntax", "ImportReasonSyntax" },
+			{ "broken", "ImportReasonBroken" },
 			{ "placeholder", "ImportReasonPlaceholder" },
 			{ "no equivalent", "ImportReasonNoEquivalent" },
 			{ "extra key", "ImportReasonExtraKey" },
