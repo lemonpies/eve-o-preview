@@ -126,6 +126,14 @@ namespace EveOPreview.View
 				host.SetRedraw(false);
 			}
 
+			bool isCharacters = (page == this._charactersPage);
+			if (isCharacters)
+			{
+				// Creating or showing the Characters DataGridView during a page switch can set its current cell and raise
+				// CurrentCellChanged; that is not a player pick
+				this._charactersGridRefreshDepth++;
+			}
+
 			try
 			{
 				this.WithoutPageLayout(() =>
@@ -166,23 +174,7 @@ namespace EveOPreview.View
 				// Lay out the new page while the old page is still visible, then flip visibility and clear any stale scroll bars
 				this.LayoutPageInHost(page);
 				this._activePage = page;
-				if (page == this._charactersPage)
-				{
-					// Showing a hidden DataGridView makes its first row current and fires SelectionChanged; that is not a player pick
-					this._charactersGridRefreshDepth++;
-					try
-					{
-						page.Visible = true;
-					}
-					finally
-					{
-						this._charactersGridRefreshDepth--;
-					}
-				}
-				else
-				{
-					page.Visible = true;
-				}
+				page.Visible = true;
 				page.BringToFront();
 				if (oldPage != null && oldPage != page)
 				{
@@ -191,9 +183,21 @@ namespace EveOPreview.View
 					{
 						this.CloseDummyPreviewWindow();
 					}
+					else if (oldPage == this._charactersPage)
+					{
+						// The notice stays on the page now (it is no longer taken out of the host), and a label on a hidden page reads Visible false
+						// whatever its own state is: the two labels are set by their own state, the intro and the notice never showing together
+						this.HideCharactersImportedNoticeOnLeaving();
+					}
 				}
 				this.ClearUnusedHostScrollBars(page);
 				timing?.Lap(PageStep.Layout);
+
+				if (isCharacters)
+				{
+					this._charactersGridRefreshDepth--;
+					isCharacters = false;
+				}
 
 				if (page.Name == ProfileGeneralTab)
 				{
@@ -210,6 +214,10 @@ namespace EveOPreview.View
 			}
 			finally
 			{
+				if (isCharacters)
+				{
+					this._charactersGridRefreshDepth--;
+				}
 				if (pausedRedraw && host.IsHandleCreated)
 				{
 					host.SetRedraw(true);
@@ -217,6 +225,15 @@ namespace EveOPreview.View
 			}
 
 			this.EndPageSwitchTiming(timing, page);
+		}
+
+		private void HideCharactersImportedNoticeOnLeaving()
+		{
+			if (this._charactersImportedLabel != null)
+			{
+				this._charactersImportedLabel.Visible = false;
+				this.CharactersIntroLabel.Visible = true;
+			}
 		}
 
 		public void EnsurePageBuilt(int index)
