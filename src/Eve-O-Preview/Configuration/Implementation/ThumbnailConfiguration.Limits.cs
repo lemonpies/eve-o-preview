@@ -89,12 +89,20 @@ namespace EveOPreview.Configuration.Implementation
 		public const OutlineStyle ActiveClientHighlightDashStyleDefault = OutlineStyle.Solid;
 		public const ZoomAnchor ThumbnailZoomAnchorDefault = ZoomAnchor.NW;
 		public const ZoomAnchor OverlayLabelAnchorDefault = ZoomAnchor.NW;
-		public const ZoomAnchor SystemNameLabelAnchorDefault = ZoomAnchor.NE;
-		// The character label's own place: bottom centre, which no other overlay element uses by default (the character label NW, the
-		// system label NE, the cycle group indicator NW; a marker's border is drawn only while the marker lasts)
-		public const ZoomAnchor ClientLabelAnchorDefault = ZoomAnchor.S;
+		public const ZoomAnchor SystemNameLabelAnchorDefault = ZoomAnchor.SE;
+		// The character label's own place: middle of the right edge, which no other overlay element uses by default (character name NW,
+		// system name SE, status events W, cycle group indicator NW)
+		public const ZoomAnchor ClientLabelAnchorDefault = ZoomAnchor.E;
 		public const ZoomAnchor CycleGroupIndicatorAnchorDefault = ZoomAnchor.NW;
-		public const ZoomAnchor GameLogIconAnchorDefault = ZoomAnchor.SE;
+		public const ZoomAnchor GameLogIconAnchorDefault = ZoomAnchor.W;
+
+		// The six places offered for the status event row: the four corners plus the middle of the left and right edges (N, C and S fall back to W)
+		public static bool IsGameLogIconAnchorAllowed(ZoomAnchor anchor)
+		{
+			return (anchor == ZoomAnchor.NW) || (anchor == ZoomAnchor.NE)
+				|| (anchor == ZoomAnchor.W) || (anchor == ZoomAnchor.E)
+				|| (anchor == ZoomAnchor.SW) || (anchor == ZoomAnchor.SE);
+		}
 		#endregion
 
 		#region Game log

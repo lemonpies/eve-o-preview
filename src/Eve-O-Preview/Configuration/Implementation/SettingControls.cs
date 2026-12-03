@@ -322,7 +322,7 @@ namespace EveOPreview.Configuration
 
 			if (this.DefaultValue is ZoomAnchor za)
 			{
-				// The icon row's box lists its corners by name; the other anchors are 3 x 3 grids
+				// The icon row's box lists its places by name; the other anchors are 3 x 3 grids
 				return (this.PropertyName == "GameLogIconAnchor") ? EveOPreview.View.Controls.AnchorCellNames.Of(za) : za.ToString();
 			}
 
@@ -827,8 +827,8 @@ namespace EveOPreview.Configuration
 		}
 
 		// The game log's settings on the Overlay page: the System name's box, the two lists' boxes under their titles ("Status events
-		// (symbols): Disconnected"), the status events' size and corner and the alternative logs location. In the order the "Which
-		// events…" window had them, which the profile file keeps
+		// (symbols): Disconnected"), the status events' size and place and the alternative logs location. In the order the "Which events…"
+		// window had them, which the profile file keeps
 		private static void RegisterGameLogControls(ThumbnailConfiguration defaults)
 		{
 			const string events = "StatusEventsTitleLabel";

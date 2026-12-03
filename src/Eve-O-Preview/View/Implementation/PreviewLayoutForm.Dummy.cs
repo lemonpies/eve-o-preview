@@ -317,8 +317,8 @@ namespace EveOPreview.View
 			return this._toggles.FirstOrDefault(toggle => (GameLogMarkerKind)toggle.Tag == kind);
 		}
 
-		// A part let go over a cell: the page's setting takes it. The status events take a corner only (the overlay reads a side cell as
-		// its corner)
+		// A part let go over a cell: the page's setting takes it. The status events take a corner or the left or right edge (the overlay
+		// reads N, C and S as a corner)
 		private void PlacePart(LayoutPart part, ZoomAnchor cell)
 		{
 			this._owner.SetPreviewLayoutPlace(part, (part == LayoutPart.IconRow) ? OverlayLayout.IconCorner(cell) : cell);

@@ -38,17 +38,20 @@ namespace EveOPreview.View
 		// The Overlay page's Position dropdowns, by the part each places
 		private readonly Dictionary<LayoutPart, ComboBox> _positionPickers = new Dictionary<LayoutPart, ComboBox>();
 
-		// The nine cells in the dropdown's order (top left to bottom right, row by row), and the four corners the status events take
+		// The nine cells in the dropdown's order (top left to bottom right, row by row), and the six places the status events take
 		private static readonly ZoomAnchor[] AllCells =
 		{
 			ZoomAnchor.NW, ZoomAnchor.N, ZoomAnchor.NE, ZoomAnchor.W, ZoomAnchor.C, ZoomAnchor.E, ZoomAnchor.SW, ZoomAnchor.S, ZoomAnchor.SE
 		};
 
-		private static readonly ZoomAnchor[] Corners = { ZoomAnchor.NW, ZoomAnchor.NE, ZoomAnchor.SW, ZoomAnchor.SE };
+		private static readonly ZoomAnchor[] IconRowPlaces =
+		{
+			ZoomAnchor.NW, ZoomAnchor.NE, ZoomAnchor.W, ZoomAnchor.E, ZoomAnchor.SW, ZoomAnchor.SE
+		};
 
 		internal static IReadOnlyList<ZoomAnchor> CellsOf(LayoutPart part)
 		{
-			return (part == LayoutPart.IconRow) ? MainForm.Corners : MainForm.AllCells;
+			return (part == LayoutPart.IconRow) ? MainForm.IconRowPlaces : MainForm.AllCells;
 		}
 
 		// The Position dropdown of a component: its cells' names, the choice the place the main window holds
