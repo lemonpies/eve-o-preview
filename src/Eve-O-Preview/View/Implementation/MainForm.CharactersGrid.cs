@@ -156,7 +156,7 @@ namespace EveOPreview.View
 				"The key, mouse button or wheel that switches to this client: click the cell, then press it; Backspace clears it. Default: none");
 			// The bin column has no header text; its tooltip says what a click does, and that nothing is asked
 			columns[MainForm.CharacterRemoveColumn].ToolTipText = this.CharactersText(MainForm.CharacterRemoveColumn + ".ToolTip",
-				"Takes this character out of this cycle group only, with no question: its settings and its other groups stay, and a drag from the Available characters tab puts it back. Default: none");
+				"Takes this character out of this cycle group only, with no question: its settings and its other groups stay, and a drag from the Per character tab puts it back. Default: none");
 
 			this.RefreshCharactersGroupViewTexts();
 			this.FitCharacterColumnHeaders();

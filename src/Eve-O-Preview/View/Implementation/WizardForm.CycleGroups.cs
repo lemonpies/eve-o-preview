@@ -71,7 +71,7 @@ namespace EveOPreview.View
 			this._charactersImportsLabel.Text = WizardForm.WizardText("CharactersPageImports",
 				"Bring your characters in with the buttons at the top: import a configuration, characters, cycle groups or launch groups, or add a character by name.");
 			this._groupsIntroLabel.Text = WizardForm.WizardText("GroupsPageIntro",
-				"Each cycle group has its own keys, which take you through its characters in order. Press New group and drag characters onto it from Available characters; a group's keys are in its settings on the right. This is the Characters page of the settings window, where you find it again later.");
+				"Each cycle group has its own keys, which take you through its characters in order. Press New group and drag characters onto it from Per character; a group's keys are in its settings on the right. This is the Characters page of the settings window, where you find it again later.");
 			this.RefreshFoundGroupsTexts();
 		}
 	}

@@ -655,7 +655,7 @@ namespace EveOPreview.View
 		private void InitCycleGroupsColumnToolTips()
 		{
 			this._charactersToolTip.SetToolTip(this._newCycleGroupButton, this.CharactersText("NewCycleGroupButton.ToolTip",
-				"Makes a cycle group: it asks for the name, the keys and whether it resumes where it left off. Drop characters from the Available characters tab on it to start the group with them. Default: none"));
+				"Makes a cycle group: it asks for the name, the keys and whether it resumes where it left off. Drop characters from the Per character tab on it to start the group with them. Default: none"));
 			this._charactersToolTip.SetToolTip(this._importCycleGroupsButton, this.CharactersText("ImportCycleGroupsButton.ToolTip",
 				"Brings only the cycle groups of another configuration in, beside the ones you have: none is replaced or merged. A group whose name is taken comes in as \"Name (2)\", and a key another group already holds is left off. Default: none"));
 			this._charactersToolTip.SetToolTip(this._charactersImportButton, this.CharactersText("ImportCharactersButton.ToolTip",
