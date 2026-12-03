@@ -402,7 +402,7 @@ namespace EveOPreview.View
 			}
 
 			this._charactersToolTip.SetToolTip(this._openWindowsList, this.CharactersText("OpenWindowsList.ToolTip",
-				"The windows of other programs open now. Tick one to keep it as an entry: it then shows under Available characters, and in the cycle groups that hold it. Unticking takes the entry away. Drag a window onto a cycle group to add it there. EVE's own clients are characters and are not listed. Default: none ticked"));
+				"The windows of other programs open now. Tick one to keep it as an entry: it then shows under Per character, and in the cycle groups that hold it. Unticking takes the entry away. Drag a window onto a cycle group to add it there. EVE's own clients are characters and are not listed. Default: none ticked"));
 		}
 
 		// The question before an unticked window's entry goes while cycle groups hold it (the presenter's untick): what the groups keep. The
