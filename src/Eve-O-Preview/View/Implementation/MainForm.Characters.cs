@@ -126,6 +126,7 @@ namespace EveOPreview.View
 			{
 				Name = "CharactersTabPage",
 				Text = "Characters",
+				Font = MainForm.BodyFont,
 				AutoScaleMode = AutoScaleMode.Dpi,
 				AutoScaleDimensions = new SizeF(96F, 96F),
 				AutoScroll = false,
@@ -225,7 +226,7 @@ namespace EveOPreview.View
 			this._charactersTopPanel.SendToBack();
 
 			this.RefreshCharactersTexts();
-			this._charactersPanel.ResumeLayout(true);
+			this._charactersPanel.ResumeLayout(false);
 
 			// Coming back to the window from a preview or another program: the rows may be out of date (a preview was resized)
 			this.Activated += (sender, e) => this.OnCharactersWindowActivated();

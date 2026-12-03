@@ -238,7 +238,6 @@ namespace EveOPreview.View
 				ShowCellToolTips = true,
 				StandardTab = true
 			};
-			MainForm.ApplyGridSystemColors(this._cycleGroupsGrid);
 			this._cycleGroupsGrid.RowTemplate.Height = (2 * MainForm.BodyFont.Height) + Ui.Px(this, 8);
 			this._cycleGroupsGrid.Columns.Add(new DataGridViewTextBoxColumn
 			{

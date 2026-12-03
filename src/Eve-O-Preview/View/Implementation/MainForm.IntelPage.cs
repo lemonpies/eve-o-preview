@@ -125,7 +125,7 @@ namespace EveOPreview.View
 		// left the reset button past the card's bottom where its line wraps longer (de-DE at 100%, nl-NL at 150%; WindowWalkerTests)
 		private void UpdateIntelLayout()
 		{
-			if (this._updatingIntelLayout || (this._intelCardsPanel == null) || (this.IntelGroupBox == null) || (this.DotlanGroupBox == null) || (this._dotlanPageRow == null)
+			if (this.BatchingPageLayout || this._updatingIntelLayout || (this._intelCardsPanel == null) || (this.IntelGroupBox == null) || (this.DotlanGroupBox == null) || (this._dotlanPageRow == null)
 				|| (this._intelKeyRow == null))
 			{
 				return;

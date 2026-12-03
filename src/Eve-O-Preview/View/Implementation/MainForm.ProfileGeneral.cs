@@ -118,6 +118,7 @@ namespace EveOPreview.View
 			{
 				Name = ProfileGeneralTab,
 				Text = "General",
+				Font = MainForm.BodyFont,
 				AutoScaleMode = AutoScaleMode.Dpi,
 				AutoScaleDimensions = new SizeF(96F, 96F),
 				AutoScroll = false,
@@ -215,7 +216,7 @@ namespace EveOPreview.View
 
 			this._profileGeneralPanel.Resize += (s, e) => this.UpdateProfileGeneralLayout();
 
-			this._profileGeneralPanel.ResumeLayout(true);
+			this._profileGeneralPanel.ResumeLayout(false);
 		}
 
 		private void InitProfileGeneralToolTips()
@@ -361,7 +362,7 @@ namespace EveOPreview.View
 					// The host sizes the page in front and decides its scroll bar from this minimum: when what the page asks changes without
 					// the host being resized (a language change), it is told, so a bar the old minimum asked for goes away with it
 					if (!this._generalBestSplit && !this._generalSplitTried && !this._generalBesideBar
-						&& this._pageHost.Controls.Count > 0 && this._pageHost.Controls[0] == this._profileGeneralPage)
+						&& this.HostedPage() == this._profileGeneralPage)
 					{
 						this.UpdatePageHostLayout();
 					}

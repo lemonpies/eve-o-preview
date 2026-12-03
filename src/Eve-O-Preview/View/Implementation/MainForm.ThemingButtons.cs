@@ -40,19 +40,28 @@ namespace EveOPreview.View
 			bool dark = Application.IsDarkModeEnabled;
 #pragma warning restore WFO5001
 			HashSet<Control> sizedParents = new HashSet<Control>();
-			foreach (Button button in controls.OfType<Button>())
+			root.SuspendLayout();
+			try
 			{
-				MainForm.RenewButtonLook(button, dark);
-				if (button.AutoSize && (button.Parent != null))
+				foreach (Button button in controls.OfType<Button>())
 				{
-					sizedParents.Add(button.Parent);
+					MainForm.RenewButtonLook(button, dark);
+					if (button.AutoSize && (button.Parent != null))
+					{
+						sizedParents.Add(button.Parent);
+					}
+				}
+
+				// The two adapters measure a text differently (2 pixels on a short one): lay out the AutoSize buttons' parents while root
+				// is suspended so root itself lays out once at the end
+				foreach (Control parent in sizedParents)
+				{
+					parent.PerformLayout();
 				}
 			}
-
-			// The two adapters measure a text differently (2 pixels on a short one): a button that sizes itself to its text is laid out again
-			foreach (Control parent in sizedParents)
+			finally
 			{
-				parent.PerformLayout();
+				root.ResumeLayout(sizedParents.Count > 0);
 			}
 		}
 
