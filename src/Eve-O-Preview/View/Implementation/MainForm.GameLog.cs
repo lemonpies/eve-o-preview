@@ -84,7 +84,7 @@ namespace EveOPreview.View
 				c => c.WarpDisruption, (c, on) => c.WarpDisruption = on),
 			new StatusEffectRow(GameLogMarkerKind.DidntWarp, "GameLogDidntWarpCheckBox", "Failed warp", "A status effect for a few seconds when the client followed a fleet warp but a bubble held it back. Default: On",
 				c => c.DidntWarp, (c, on) => c.DidntWarp = on),
-			new StatusEffectRow(GameLogMarkerKind.UnderFire, "GameLogUnderFireCheckBox", "Under fire", "A red bleed for 10 seconds after another player last hit the client; NPC fire gives none. Default: On",
+			new StatusEffectRow(GameLogMarkerKind.UnderFire, "GameLogUnderFireCheckBox", "Under fire", "A red bleed for 10 seconds after the client was last hit by a player or an NPC. Default: On",
 				c => c.UnderFire, (c, on) => c.UnderFire = on),
 			new StatusEffectRow(GameLogMarkerKind.NeutralizerOnYou, "GameLogEnergyOnYouCheckBox", "Neuts", "A status effect while an energy neutralizer is draining the client's capacitor. Default: On",
 				c => c.NeutralizerOnYou, (c, on) => c.NeutralizerOnYou = on),

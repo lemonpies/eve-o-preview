@@ -11,10 +11,9 @@ namespace EveOPreview.Services.Implementation
 	// Line shape: "[ yyyy.MM.dd HH:mm:ss ] (tag) text", the text with markup tags (<b>, <color=...>, <localized ...>) that the
 	// parser removes before it matches. The Local chat log has "[ yyyy.MM.dd HH:mm:ss ] Speaker > text" and only the speaker
 	// "EVE System" is read (design 1.6).
-	// Not verified: that the tags (None, info, notify, question, combat, bounty) don't follow the client's language. The test of
-	// 2026-11-05 confirmed that "[corp](ship)" tells a player from an NPC (design question 13). The shapes come from the lines
-	// the logs showed the coordinator, one sample each; the tests use made-up names. No WinForms and no Windows, so unit tests
-	// can cover it.
+	// Not verified: that the tags (None, info, notify, question, combat, bounty) don't follow the client's language. Combat lines
+	// count NPCs and players alike (the design rule, 2026-12-03): only the fixed words, direction and colour are matched, never
+	// the overview label between them. The tests use made-up names. No WinForms and no Windows, so unit tests can cover it.
 	public static partial class GameLogLayout
 	{
 		// The reader discards the rest of a line past this length (design 1.5); the parser gives no event for such a line.
@@ -121,11 +120,16 @@ namespace EveOPreview.Services.Implementation
 			@"^" + PilotName + @" is inviting you to a conversation\.?$",
 			RegexOptions.CultureInvariant | RegexOptions.Compiled, MatchTimeout);
 
-		// An incoming hit: "<n> from <pilot>[corp](ship) - weapon - Hits". The [corp] tag must be there and not empty: that is what
-		// makes the attacker a player (design 2). A miss line ("<pilot> misses you completely - weapon"), an outgoing "<n> to ..."
-		// line and remote help don't have this shape. Names are matched but never read out.
-		public static readonly Regex IncomingPlayerHit = new Regex(
-			@"^\d{1,9} from [^\[\]\r\n]{1,100}\[[^\[\]\r\n]{1,64}\]\([^()\r\n]{1,100}\) - [^\r\n]{1,100} - [A-Za-z ]{1,24}$",
+		// The first colour of an incoming damage line's raw text, read before markup is removed: any other colour (such as remote
+		// repair) or none gives no UnderFire event even when an overview label contains " - ".
+		public const string IncomingHitColour = "0xffcc0000";
+
+		// An incoming hit: "<n> from <attacker> - <weapon> - <quality>" (or "<n> from <npc> - <quality>"), player and NPC alike.
+		// Paired with IncomingHitColour on the raw text so remote help and other non-hit combat lines do not match. A miss line
+		// ("<attacker> misses you completely - weapon") and an outgoing "<n> to ..." line don't have this shape. Names are matched
+		// and never read out.
+		public static readonly Regex IncomingHit = new Regex(
+			@"^\d{1,9} from \S[^\r\n]{0,400} - [A-Za-z][A-Za-z ]{0,23}$",
 			RegexOptions.CultureInvariant | RegexOptions.Compiled, MatchTimeout);
 
 		public static readonly Regex Bounty = new Regex(

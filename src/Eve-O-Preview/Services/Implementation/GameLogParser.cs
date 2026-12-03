@@ -111,7 +111,7 @@ namespace EveOPreview.Services.Implementation
 				case GameLogLayout.TagQuestion:
 					return Make(GameLogLayout.FleetInvite, text, GameLogEventKind.InviteFleet, time, out result);
 				case GameLogLayout.TagCombat:
-					return Make(GameLogLayout.IncomingPlayerHit, text, GameLogEventKind.UnderFire, time, out result)
+					return TryIncomingHit(head.Groups["text"].Value, text, time, out result)
 						|| TryCombatStatus(head.Groups["text"].Value, text, time, out result);
 				case GameLogLayout.TagBounty:
 					Match bounty = GameLogLayout.Bounty.Match(text);
@@ -181,6 +181,25 @@ namespace EveOPreview.Services.Implementation
 
 			result = new GameLogEvent(GameLogEventKind.SystemChanged, time, channel.Groups["system"].Value.Trim());
 			return true;
+		}
+
+		private static bool TryIncomingHit(string rawText, string text, DateTime time, out GameLogEvent result)
+		{
+			if (GameLogLayout.IncomingHit.IsMatch(text) && IsIncomingHitColour(rawText))
+			{
+				result = new GameLogEvent(GameLogEventKind.UnderFire, time, string.Empty);
+				return true;
+			}
+
+			result = default;
+			return false;
+		}
+
+		private static bool IsIncomingHitColour(string rawText)
+		{
+			Match colour = GameLogLayout.FirstColour.Match(rawText);
+			return colour.Success
+				&& string.Equals(colour.Groups["argb"].Value, GameLogLayout.IncomingHitColour, StringComparison.OrdinalIgnoreCase);
 		}
 
 		private static bool Make(Regex pattern, string text, GameLogEventKind kind, DateTime time, out GameLogEvent result)
