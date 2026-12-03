@@ -453,9 +453,19 @@ namespace EveOPreview.View
 			this._overwriteImagePath = path;
 			this._overwriteImage = image;
 		}
+		// A hidden preview holds no DWM thumbnail and takes none at a refresh (LiveThumbnailView.RefreshThumbnail); Show() ends that
+		// before its own forced refresh, which then registers the one new thumbnail. IsActive is set only after that refresh, so it can't tell
+		protected bool IsHidden { get; private set; }
+
+		internal void LeaveHidden()
+		{
+			this.IsHidden = false;
+		}
+
 		public new void Show()
 		{
 			this.SuppressResizeEvent();
+			this.LeaveHidden();
 
 			base.Show();
 
@@ -481,6 +491,9 @@ namespace EveOPreview.View
 
 			this._isOverlayVisible = false;
 			this.CloseGlow();
+			this.IsHidden = true;
+			// The thumbnail goes back to DWM while the preview is hidden; Show() takes a new one
+			this.DropThumbnail();
 			this._overlay.Hide();
 			base.Hide();
 		}
