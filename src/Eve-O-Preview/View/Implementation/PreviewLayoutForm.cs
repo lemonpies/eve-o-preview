@@ -171,8 +171,8 @@ namespace EveOPreview.View
 			this.Dummy.Selected = part;
 		}
 
-		// The chosen part is put in a cell, the settings take it and the window shows what they hold. The icon row takes a corner only (the
-		// overlay reads a side cell as its corner), so a side cell is put as that corner
+		// The chosen part is put in a cell, the settings take it and the window shows what they hold. The icon row takes the four corners
+		// and the left or right edge (the overlay reads N, C and S as a corner)
 		public void PlaceSelected(ZoomAnchor cell)
 		{
 			ZoomAnchor place = (this._selected == LayoutPart.IconRow) ? OverlayLayout.IconCorner(cell) : cell;
@@ -180,13 +180,14 @@ namespace EveOPreview.View
 			this.ShowValues();
 		}
 
-		// An arrow key: the chosen part one cell up, down, left or right, where there is one. The icon row goes from corner to corner
+		// An arrow key: the chosen part one cell up, down, left or right, where there is one. The icon row visits NW, W, SW on the left
+		// and NE, E, SE on the right (column step 2 skips N, C and S)
 		public void MoveSelected(int rowDelta, int columnDelta)
 		{
 			ZoomAnchor current = this._owner.PreviewLayoutPlaceOf(this._selected);
-			int step = (this._selected == LayoutPart.IconRow) ? 2 : 1;
-			int row = Math.Max(0, Math.Min(2, ((int)current / 3) + (rowDelta * step)));
-			int column = Math.Max(0, Math.Min(2, ((int)current % 3) + (columnDelta * step)));
+			int columnStep = (this._selected == LayoutPart.IconRow) ? 2 : 1;
+			int row = Math.Max(0, Math.Min(2, ((int)current / 3) + rowDelta));
+			int column = Math.Max(0, Math.Min(2, ((int)current % 3) + (columnDelta * columnStep)));
 			ZoomAnchor next = (ZoomAnchor)((row * 3) + column);
 			if (next != current)
 			{

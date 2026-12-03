@@ -48,6 +48,65 @@ namespace EveOPreview.Services.Interop
 
 		// SendMessage that waits uTimeout ms at most; 0 if it failed or timed out
 		public const uint SMTO_NORMAL = 0x0000;
+		public const uint SMTO_BLOCK = 0x0001;
+		public const uint SMTO_ABORTIFHUNG = 0x0002;
+
+		// Read-only window icon query for another program's window (never EVE)
+		public const uint WM_GETICON = 0x007F;
+		public static readonly IntPtr ICON_SMALL = new IntPtr(0);
+		public static readonly IntPtr ICON_BIG = new IntPtr(1);
+		public static readonly IntPtr ICON_SMALL2 = new IntPtr(2);
+		public const int GCLP_HICON = -14;
+		public const int GCLP_HICONSM = -34;
+		public const uint WINDOW_ICON_TIMEOUT_MS = 100;
+
+		// Read-only icon handle lookup for another program's window (never EVE). The returned handle
+		// belongs to the other program and is never destroyed by EVE-O.
+		public static IntPtr GetWindowIconHandle(IntPtr window, int processId, string programName, Func<int, bool> isKnownEveClient = null)
+		{
+			if ((window == IntPtr.Zero) || (processId <= 0) || string.IsNullOrWhiteSpace(programName)
+				|| Implementation.ProcessMonitor.IsEveProcessName(programName.Trim()))
+			{
+				return IntPtr.Zero;
+			}
+
+			User32NativeMethods.GetWindowThreadProcessId(window, out uint owner);
+			if (owner != (uint)processId)
+			{
+				return IntPtr.Zero;
+			}
+
+			// Right before the read: never a window of an EVE client EVE-O knows, should Windows have reused the process id
+			if ((isKnownEveClient != null) && isKnownEveClient((int)owner))
+			{
+				return IntPtr.Zero;
+			}
+
+			const uint flags = User32NativeMethods.SMTO_ABORTIFHUNG | User32NativeMethods.SMTO_BLOCK;
+			IntPtr[] sizes = { User32NativeMethods.ICON_SMALL2, User32NativeMethods.ICON_SMALL, User32NativeMethods.ICON_BIG };
+			foreach (IntPtr size in sizes)
+			{
+				IntPtr sent = User32NativeMethods.SendMessageTimeout(window, User32NativeMethods.WM_GETICON, size, IntPtr.Zero, flags, User32NativeMethods.WINDOW_ICON_TIMEOUT_MS, out IntPtr icon);
+				if (sent == IntPtr.Zero)
+				{
+					// Hung window (timed out) or window gone: stop at once so we wait at most 100 ms and fall back to the generic icon
+					return IntPtr.Zero;
+				}
+
+				if (icon != IntPtr.Zero)
+				{
+					return icon;
+				}
+			}
+
+			IntPtr smallClassIcon = User32NativeMethods.GetClassLongPtr(window, User32NativeMethods.GCLP_HICONSM);
+			if (smallClassIcon != IntPtr.Zero)
+			{
+				return smallClassIcon;
+			}
+
+			return User32NativeMethods.GetClassLongPtr(window, User32NativeMethods.GCLP_HICON);
+		}
 
 		public const uint MONITOR_DEFAULTTONEAREST = 2;
 		public const int WPF_RESTORETOMAXIMIZED = 0x0002;

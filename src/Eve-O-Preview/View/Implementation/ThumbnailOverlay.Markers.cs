@@ -83,11 +83,36 @@ namespace EveOPreview.View
 				this.Kind = kind;
 				this.Life = life;
 				this.End = end;
+				this.IsEnding = false;
+				this.EndedAt = default(DateTime);
+				this.FrozenRing = 0.0;
+			}
+
+			private MarkerSlot(GameLogMarkerKind kind, TimeSpan life, DateTime endedAt, double frozenRing)
+			{
+				this.Kind = kind;
+				this.Life = life;
+				// DateTime.MinValue so TopBleedSlot (slot.End <= now) never treats an ending icon as an active bleed,
+				// even if the clock steps backward
+				this.End = DateTime.MinValue;
+				this.IsEnding = true;
+				this.EndedAt = endedAt;
+				this.FrozenRing = frozenRing;
 			}
 
 			public GameLogMarkerKind Kind { get; }
 			public TimeSpan Life { get; }
 			public DateTime End { get; }
+			public bool IsEnding { get; }
+			public DateTime EndedAt { get; }
+			public double FrozenRing { get; }
+
+			public DateTime RemoveAt => this.EndedAt + ThumbnailOverlay.MarkerLingerDuration + ThumbnailOverlay.MarkerFadeDuration;
+
+			public MarkerSlot AsEnding(DateTime endedAt, double frozenRing)
+			{
+				return new MarkerSlot(this.Kind, this.Life, endedAt, frozenRing);
+			}
 		}
 
 		// A restart of a marker's timer moves its end by more than this; less is the hub's list arriving again
@@ -144,7 +169,7 @@ namespace EveOPreview.View
 			{
 				foreach (MarkerSlot slot in this._iconSlots)
 				{
-					if (slot.Kind == GameLogMarkerKind.Aggression)
+					if (!slot.IsEnding && (slot.Kind == GameLogMarkerKind.Aggression))
 					{
 						return true;
 					}
@@ -154,22 +179,82 @@ namespace EveOPreview.View
 			}
 		}
 
-		// The hub's list, most urgent first. A marker with no time left is not shown; the call paints again only when the list
-		// changed (a kind came or went, a timer was restarted, or the style differs)
+		// The hub's list, most urgent first. A marker with no time left is not shown; an icon-row symbol that leaves the list
+		// enters the ending state (3 s linger, 2 s shrink and fade) at its current row position while bleed-only markers end at once.
+		// The call paints again only when the list changed (a kind came, ended, went, a timer was restarted, or the style differs)
 		public void SetMarkers(IReadOnlyList<GameLogMarker> markers, MarkerStyle style)
 		{
+			if (this.IsDisposed || this.Disposing)
+			{
+				this.ClearMarkers();
+				return;
+			}
+
 			DateTime now = this.Clock();
-			List<MarkerSlot> slots = new List<MarkerSlot>();
+			List<MarkerSlot> incomingBleedOnly = new List<MarkerSlot>();
+			List<MarkerSlot> incomingIcons = new List<MarkerSlot>();
+			HashSet<GameLogMarkerKind> incomingKinds = new HashSet<GameLogMarkerKind>();
 			if (markers != null)
 			{
 				foreach (GameLogMarker marker in markers)
 				{
 					if (marker.Remaining > TimeSpan.Zero)
 					{
-						slots.Add(new MarkerSlot(marker.Kind, marker.Life, now + marker.Remaining));
+						MarkerSlot slot = new MarkerSlot(marker.Kind, marker.Life, now + marker.Remaining);
+						incomingKinds.Add(marker.Kind);
+						if (GameLogMarker.IsBleedOnlyKind(marker.Kind))
+						{
+							incomingBleedOnly.Add(slot);
+						}
+						else
+						{
+							incomingIcons.Add(slot);
+						}
 					}
 				}
 			}
+
+			// Keep missing icon slots as ending in their prior row places so other icons do not jump while they linger and fade
+			List<(int Index, MarkerSlot Slot)> endingIcons = new List<(int, MarkerSlot)>();
+			MarkerSlot[] previousIcons = this._iconSlots;
+			for (int i = 0; i < previousIcons.Length; i++)
+			{
+				MarkerSlot previous = previousIcons[i];
+				if (incomingKinds.Contains(previous.Kind))
+				{
+					continue;
+				}
+
+				MarkerSlot ending;
+				if (previous.IsEnding)
+				{
+					ending = previous;
+				}
+				else
+				{
+					DateTime endedAt = (previous.End <= now) ? previous.End : now;
+					double frozenRing = (previous.Life > TimeSpan.Zero)
+						? Math.Max(0.0, Math.Min(1.0, (previous.End - now).TotalSeconds / previous.Life.TotalSeconds))
+						: 0.0;
+					ending = previous.AsEnding(endedAt, frozenRing);
+				}
+
+				if (now < ending.RemoveAt)
+				{
+					endingIcons.Add((i, ending));
+				}
+			}
+
+			List<MarkerSlot> mergedIcons = new List<MarkerSlot>(incomingIcons);
+			foreach ((int index, MarkerSlot slot) in endingIcons)
+			{
+				int place = (index < mergedIcons.Count) ? index : mergedIcons.Count;
+				mergedIcons.Insert(place, slot);
+			}
+
+			List<MarkerSlot> slots = new List<MarkerSlot>(incomingBleedOnly.Count + mergedIcons.Count);
+			slots.AddRange(incomingBleedOnly);
+			slots.AddRange(mergedIcons);
 
 			bool changed = !ThumbnailOverlay.SameMarkers(this._markerSlots, slots) || ((slots.Count > 0) && !style.Equals(this._markerStyle));
 			this.TakeSlots(slots.ToArray());
@@ -179,14 +264,29 @@ namespace EveOPreview.View
 				changed = true;
 			}
 
+			this.UpdateMarkerFadeSubscription();
 			if (changed)
 			{
 				this.PaintVersion++;
 			}
 		}
 
-		// An icon past its end goes by itself, without waiting for the hub's next list: the view asks at every refresh, a paint does too.
-		// The same ask notices a change of the settings window's theme: the boxes are painted again in the new palette
+		// Removes every marker and the marker border at once with no linger or fade (when the client closes)
+		public void ClearMarkers()
+		{
+			bool hadAnything = (this._markerSlots.Length > 0) || this._markerBorderOn;
+			this.TakeSlots(new MarkerSlot[0]);
+			this._markerBorderOn = false;
+			this.UpdateMarkerFadeSubscription();
+			if (hadAnything)
+			{
+				this.PaintVersion++;
+			}
+		}
+
+		// An icon past its end enters its linger and fade by itself, and leaves once the fade finishes, without waiting for the hub's
+		// next list: the view asks at every refresh, a paint and the fade timer do too. The same ask notices a change of the settings
+		// window's theme: the boxes are painted again in the new palette
 		public void DropEndedMarkers()
 		{
 			UiPalette palette = Ui.CurrentPalette;
@@ -203,36 +303,83 @@ namespace EveOPreview.View
 			MarkerSlot[] slots = this._markerSlots;
 			if (slots.Length == 0)
 			{
+				this.UpdateMarkerFadeSubscription();
 				return;
 			}
 
 			DateTime now = this.Clock();
-			int kept = 0;
-			foreach (MarkerSlot slot in slots)
+			bool changed = false;
+			if (this._markerBorderOn && (now >= this._markerBorderEnd))
 			{
+				this._markerBorderOn = false;
+				changed = true;
+			}
+
+			List<MarkerSlot> left = null;
+			for (int i = 0; i < slots.Length; i++)
+			{
+				MarkerSlot slot = slots[i];
+				if (slot.IsEnding)
+				{
+					if (now >= slot.RemoveAt)
+					{
+						if (left == null)
+						{
+							left = ThumbnailOverlay.CopyPrefix(slots, i);
+						}
+
+						changed = true;
+						continue;
+					}
+
+					left?.Add(slot);
+					continue;
+				}
+
 				if (slot.End > now)
 				{
-					kept++;
+					left?.Add(slot);
+					continue;
+				}
+
+				if (left == null)
+				{
+					left = ThumbnailOverlay.CopyPrefix(slots, i);
+				}
+
+				changed = true;
+				if (!GameLogMarker.IsBleedOnlyKind(slot.Kind))
+				{
+					MarkerSlot ending = slot.AsEnding(slot.End, 0.0);
+					if (now < ending.RemoveAt)
+					{
+						left.Add(ending);
+					}
 				}
 			}
 
-			if (kept == slots.Length)
+			if (changed)
 			{
-				return;
-			}
-
-			MarkerSlot[] left = new MarkerSlot[kept];
-			int next = 0;
-			foreach (MarkerSlot slot in slots)
-			{
-				if (slot.End > now)
+				if (left != null)
 				{
-					left[next++] = slot;
+					this.TakeSlots(left.ToArray());
 				}
+
+				this.PaintVersion++;
 			}
 
-			this.TakeSlots(left);
-			this.PaintVersion++;
+			this.UpdateMarkerFadeSubscription();
+		}
+
+		private static List<MarkerSlot> CopyPrefix(MarkerSlot[] slots, int count)
+		{
+			List<MarkerSlot> prefix = new List<MarkerSlot>(slots.Length);
+			for (int i = 0; i < count; i++)
+			{
+				prefix.Add(slots[i]);
+			}
+
+			return prefix;
 		}
 
 		private void TakeSlots(MarkerSlot[] slots)
@@ -250,8 +397,23 @@ namespace EveOPreview.View
 
 			for (int i = 0; i < old.Length; i++)
 			{
+				if ((old[i].Kind != slots[i].Kind) || (old[i].IsEnding != slots[i].IsEnding))
+				{
+					return false;
+				}
+
+				if (old[i].IsEnding)
+				{
+					if (old[i].EndedAt != slots[i].EndedAt)
+					{
+						return false;
+					}
+
+					continue;
+				}
+
 				TimeSpan moved = (slots[i].End - old[i].End).Duration();
-				if ((old[i].Kind != slots[i].Kind) || (old[i].Life != slots[i].Life) || (moved > MarkerEndTolerance))
+				if ((old[i].Life != slots[i].Life) || (moved > MarkerEndTolerance))
 				{
 					return false;
 				}
@@ -350,23 +512,38 @@ namespace EveOPreview.View
 			OverlayLayout.IconRowPlan row = this.GetMarkerRow();
 			DateTime now = this.Clock();
 			UiPalette palette = Ui.CurrentPalette;
+			Color fadeTarget = this.TransparencyKey;
 			for (int i = 0; i < row.Icons.Count; i++)
 			{
 				MarkerSlot slot = this._iconSlots[i];
+				double fade = slot.IsEnding ? ThumbnailOverlay.FadeOf(slot.EndedAt, now) : 0.0;
 				if (row.AsDots)
 				{
-					MarkerIcon.DrawDot(e.Graphics, row.Icons[i], slot.Kind, palette);
+					MarkerIcon.DrawDot(e.Graphics, row.Icons[i], slot.Kind, palette, fade, fadeTarget);
 				}
 				else
 				{
-					double ring = (slot.Life > TimeSpan.Zero) ? (slot.End - now).TotalSeconds / slot.Life.TotalSeconds : 0.0;
-					MarkerIcon.Draw(e.Graphics, slot.Kind, row.Icons[i], palette, ring);
+					double ring = slot.IsEnding
+						? slot.FrozenRing
+						: ((slot.Life > TimeSpan.Zero) ? (slot.End - now).TotalSeconds / slot.Life.TotalSeconds : 0.0);
+					MarkerIcon.Draw(e.Graphics, slot.Kind, row.Icons[i], palette, ring, fade, fadeTarget);
 				}
 			}
 
 			if (row.HasMore)
 			{
-				MarkerIcon.DrawMore(e.Graphics, row.More, row.Hidden, palette);
+				double moreFade = 1.0;
+				for (int i = row.Icons.Count; i < this._iconSlots.Length; i++)
+				{
+					MarkerSlot slot = this._iconSlots[i];
+					double slotFade = slot.IsEnding ? ThumbnailOverlay.FadeOf(slot.EndedAt, now) : 0.0;
+					if (slotFade < moreFade)
+					{
+						moreFade = slotFade;
+					}
+				}
+
+				MarkerIcon.DrawMore(e.Graphics, row.More, row.Hidden, palette, moreFade, fadeTarget);
 			}
 		}
 	}

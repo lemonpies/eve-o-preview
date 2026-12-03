@@ -76,6 +76,15 @@ namespace EveOPreview.View
 			this.DoubleBuffered = true;
 
 			InitializeComponent();
+			// Stop any marker fade timer and clear slots immediately when the overlay is disposed (client closing)
+			this.Disposed += (s, e) => this.ClearMarkers();
+		}
+
+		// Clear markers and leave the fade timer at once when the overlay closes with its preview
+		protected override void OnFormClosed(FormClosedEventArgs e)
+		{
+			this.ClearMarkers();
+			base.OnFormClosed(e);
 		}
 
 		// As the preview's (ThumbnailView.OnDpiChanged): the overlay covers the preview's client area in physical pixels, and

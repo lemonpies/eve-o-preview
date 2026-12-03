@@ -125,7 +125,10 @@ namespace EveOPreview.Configuration.Implementation
 			this.SystemNameLabelAnchor = ThumbnailConfiguration.DefinedOr(this.SystemNameLabelAnchor, ThumbnailLimits.SystemNameLabelAnchorDefault);
 			this.ClientLabelAnchor = ThumbnailConfiguration.DefinedOr(this.ClientLabelAnchor, ThumbnailLimits.ClientLabelAnchorDefault);
 			this.CycleGroupIndicatorAnchor = ThumbnailConfiguration.DefinedOr(this.CycleGroupIndicatorAnchor, ThumbnailLimits.CycleGroupIndicatorAnchorDefault);
-			this.GameLogIconAnchor = ThumbnailConfiguration.DefinedOr(this.GameLogIconAnchor, ThumbnailLimits.GameLogIconAnchorDefault);
+			// Only the four corners and the left/right edges (NW, NE, W, E, SW, SE) are offered for the status event row: N, C, S or an unknown number falls back to W
+			this.GameLogIconAnchor = ThumbnailLimits.IsGameLogIconAnchorAllowed(this.GameLogIconAnchor)
+				? this.GameLogIconAnchor
+				: ThumbnailLimits.GameLogIconAnchorDefault;
 			// A page a newer EVE-O wrote, or a hand-edited number: the system's own page
 			this.DotlanButtonPage = ThumbnailConfiguration.DefinedOr(this.DotlanButtonPage, DotlanPage.System);
 			this.GameLogIconSizePercent = ThumbnailConfiguration.ApplyRestrictions(this.GameLogIconSizePercent, ThumbnailLimits.GameLogIconSizePercentMin, ThumbnailLimits.GameLogIconSizePercentMax);

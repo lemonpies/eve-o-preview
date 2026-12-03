@@ -3,6 +3,7 @@ using System.Drawing;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
 using EveOPreview.Configuration;
+using EveOPreview.Services.Implementation;
 
 namespace EveOPreview.View
 {
@@ -15,6 +16,11 @@ namespace EveOPreview.View
 	{
 		// The open "Other…" window, or null
 		private CharacterOtherForm _characterOther;
+		private ProgramIconCache _wiredProgramIcons;
+		private Action<string> _programIconHandler;
+
+		// Optional test seam for the session icon cache (null: ProgramIconCache.Shared)
+		internal ProgramIconCache ProgramIcons { get; set; }
 
 		// Test seam: runs the window in place of ShowDialog (null: shown modally). A test acts on the window while it is open,
 		// and no window is shown
@@ -174,9 +180,14 @@ namespace EveOPreview.View
 			}
 		}
 
-		// An application row's icon: Windows' own generic program icon, never one taken from a process
-		private static void DrawApplicationIcon(Graphics graphics, Rectangle bounds)
+		// An application row's icon: the program's cached window icon when known, else Windows' generic program icon
+		internal static void DrawApplicationIcon(Graphics graphics, Rectangle bounds, string program = null, ProgramIconCache cache = null)
 		{
+			if (!string.IsNullOrWhiteSpace(program) && (cache ?? ProgramIconCache.Shared).TryDraw(program, graphics, bounds))
+			{
+				return;
+			}
+
 			try
 			{
 				graphics.DrawIcon(SystemIcons.Application, bounds);
@@ -204,10 +215,11 @@ namespace EveOPreview.View
 
 			e.Paint(e.ClipBounds, DataGridViewPaintParts.Background | DataGridViewPaintParts.Border | DataGridViewPaintParts.SelectionBackground | DataGridViewPaintParts.Focus);
 
+			this.EnsureProgramIconInvalidationWired();
 			int iconSize = Math.Min(Ui.Px(this, 16), Math.Max(12, e.CellBounds.Height - Ui.Px(this, 6)));
 			int iconX = e.CellBounds.X + Ui.Px(this, 4);
 			int iconY = e.CellBounds.Y + ((e.CellBounds.Height - iconSize) / 2);
-			MainForm.DrawApplicationIcon(e.Graphics, new Rectangle(iconX, iconY, iconSize, iconSize));
+			MainForm.DrawApplicationIcon(e.Graphics, new Rectangle(iconX, iconY, iconSize, iconSize), row.Details?.Application?.Program, this.ProgramIcons);
 
 			// The text in the cell style's colours: CharactersGrid_CellFormatting greys a row that isn't open
 			int textX = iconX + iconSize + Ui.Px(this, 4);
@@ -217,6 +229,56 @@ namespace EveOPreview.View
 				TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix | TextFormatFlags.EndEllipsis);
 
 			e.Handled = true;
+		}
+
+		// Repaint the Characters grid when a program's cached icon arrives later in the session; unsubscribes on Dispose
+		private void EnsureProgramIconInvalidationWired()
+		{
+			ProgramIconCache cache = this.ProgramIcons ?? ProgramIconCache.Shared;
+			if (ReferenceEquals(this._wiredProgramIcons, cache))
+			{
+				return;
+			}
+
+			if ((this._wiredProgramIcons != null) && (this._programIconHandler != null))
+			{
+				this._wiredProgramIcons.IconUpdated -= this._programIconHandler;
+			}
+
+			if (this._programIconHandler == null)
+			{
+				this._programIconHandler = _ => this.InvalidateApplicationIcons();
+				this.Disposed += (sender, e) =>
+				{
+					if (this._wiredProgramIcons != null)
+					{
+						this._wiredProgramIcons.IconUpdated -= this._programIconHandler;
+						this._wiredProgramIcons = null;
+					}
+				};
+			}
+
+			this._wiredProgramIcons = cache;
+			cache.IconUpdated += this._programIconHandler;
+		}
+
+		private void InvalidateApplicationIcons()
+		{
+			if (this.IsDisposed || (this._charactersGrid == null) || this._charactersGrid.IsDisposed)
+			{
+				return;
+			}
+
+			if (this._charactersGrid.InvokeRequired)
+			{
+				if (this._charactersGrid.IsHandleCreated)
+				{
+					this._charactersGrid.BeginInvoke((Action)this.InvalidateApplicationIcons);
+				}
+				return;
+			}
+
+			this._charactersGrid.Invalidate();
 		}
 
 		// An application row's name cell has its icon (PaintApplicationNameCell)

@@ -88,29 +88,62 @@ namespace EveOPreview.View
 		// ring: for Aggression the ring's size from 1 (the whole marker has time left) to 0 (none); other icons ignore it
 		public static void Draw(Graphics g, GameLogMarkerKind kind, Rectangle cell, UiPalette palette, double ring)
 		{
-			MarkerIcon.Draw(g, kind, cell, palette, ring, MarkerIcon.PictureOf(kind));
+			MarkerIcon.Draw(g, kind, cell, palette, ring, MarkerIcon.PictureOf(kind), 0.0, Color.Empty);
+		}
+
+		// The same with fade in [0, 1] (0 = full look, 1 = gone): shrinks toward the cell's centre and blends colours toward fadeTarget
+		public static void Draw(Graphics g, GameLogMarkerKind kind, Rectangle cell, UiPalette palette, double ring, double fade, Color fadeTarget)
+		{
+			MarkerIcon.Draw(g, kind, cell, palette, ring, MarkerIcon.PictureOf(kind), fade, fadeTarget);
 		}
 
 		// The same with the picture the cell holds instead of the drawn glyph (null: the drawn glyph)
 		public static void Draw(Graphics g, GameLogMarkerKind kind, Rectangle cell, UiPalette palette, double ring, Image picture)
 		{
+			MarkerIcon.Draw(g, kind, cell, palette, ring, picture, 0.0, Color.Empty);
+		}
+
+		// The same with a picture (null: drawn glyph) and fade in [0, 1]
+		public static void Draw(Graphics g, GameLogMarkerKind kind, Rectangle cell, UiPalette palette, double ring, Image picture, double fade, Color fadeTarget)
+		{
+			double amount = MarkerIcon.ClampFade(fade);
+			if (amount >= 1.0)
+			{
+				return;
+			}
+
+			Rectangle drawn = (amount > 0.0) ? MarkerIcon.ScaleCell(cell, 1.0 - amount) : cell;
+			if ((drawn.Width <= 0) || (drawn.Height <= 0))
+			{
+				return;
+			}
+
+			Color back = MarkerIcon.BoxBack(kind, palette);
+			Color border = MarkerIcon.BoxBorder(kind, palette);
+			Color glyph = MarkerIcon.GlyphColour(kind, palette);
+			if (amount > 0.0)
+			{
+				back = MarkerIcon.BlendColour(back, fadeTarget, amount);
+				border = MarkerIcon.BlendColour(border, fadeTarget, amount);
+				glyph = MarkerIcon.BlendColour(glyph, fadeTarget, amount);
+			}
+
 			GraphicsState saved = g.Save();
 			try
 			{
-				MarkerIcon.DrawBox(g, cell, MarkerIcon.BoxBack(kind, palette), MarkerIcon.BoxBorder(kind, palette));
+				MarkerIcon.DrawBox(g, drawn, back, border);
 				if (picture != null)
 				{
-					MarkerIcon.DrawPicture(g, cell, picture);
+					MarkerIcon.DrawPicture(g, drawn, picture, amount, fadeTarget);
 					return;
 				}
 
 				g.SmoothingMode = SmoothingMode.AntiAlias;
-				g.TranslateTransform(cell.X, cell.Y);
-				g.ScaleTransform(cell.Width / DesignSize, cell.Height / DesignSize);
+				g.TranslateTransform(drawn.X, drawn.Y);
+				g.ScaleTransform(drawn.Width / DesignSize, drawn.Height / DesignSize);
 				List<Shape> shapes = MarkerIcon.ShapesOf(kind, Math.Max(0.0, Math.Min(1.0, ring)));
 				try
 				{
-					Color glyph = MarkerIcon.GlyphColour(kind, palette);
 					foreach (Shape shape in shapes)
 					{
 						shape.Draw(g, glyph);
@@ -134,13 +167,40 @@ namespace EveOPreview.View
 		// whether it is urgent
 		public static void DrawDot(Graphics g, Rectangle cell, GameLogMarkerKind kind, UiPalette palette)
 		{
+			MarkerIcon.DrawDot(g, cell, kind, palette, 0.0, Color.Empty);
+		}
+
+		public static void DrawDot(Graphics g, Rectangle cell, GameLogMarkerKind kind, UiPalette palette, double fade, Color fadeTarget)
+		{
+			double amount = MarkerIcon.ClampFade(fade);
+			if (amount >= 1.0)
+			{
+				return;
+			}
+
+			Rectangle drawn = (amount > 0.0) ? MarkerIcon.ScaleCell(cell, 1.0 - amount) : cell;
+			if ((drawn.Width <= 0) || (drawn.Height <= 0))
+			{
+				return;
+			}
+
+			Color back = MarkerIcon.BoxBack(kind, palette);
+			Color glyph = MarkerIcon.GlyphColour(kind, palette);
+			if (amount > 0.0)
+			{
+				back = MarkerIcon.BlendColour(back, fadeTarget, amount);
+				glyph = MarkerIcon.BlendColour(glyph, fadeTarget, amount);
+			}
+
 			GraphicsState saved = g.Save();
 			try
 			{
 				g.SmoothingMode = SmoothingMode.AntiAlias;
-				RectangleF ring = new RectangleF(cell.X + 0.75f, cell.Y + 0.75f, cell.Width - 1.5f, cell.Height - 1.5f);
-				using (Brush brush = new SolidBrush(MarkerIcon.BoxBack(kind, palette)))
-				using (Pen pen = new Pen(MarkerIcon.GlyphColour(kind, palette), 1.5f))
+				float inset = Math.Min(0.75f, Math.Min(drawn.Width, drawn.Height) / 4f);
+				RectangleF ring = new RectangleF(drawn.X + inset, drawn.Y + inset, drawn.Width - (2f * inset), drawn.Height - (2f * inset));
+				float penWidth = (amount > 0.0) ? Math.Max(0.5f, 1.5f * (float)(1.0 - amount)) : 1.5f;
+				using (Brush brush = new SolidBrush(back))
+				using (Pen pen = new Pen(glyph, penWidth))
 				{
 					g.FillEllipse(brush, ring);
 					g.DrawEllipse(pen, ring);
@@ -155,16 +215,84 @@ namespace EveOPreview.View
 		// The "+N" for the markers that had no room, as text in a plain button box
 		public static void DrawMore(Graphics g, Rectangle cell, int hidden, UiPalette palette)
 		{
+			MarkerIcon.DrawMore(g, cell, hidden, palette, 0.0, Color.Empty);
+		}
+
+		public static void DrawMore(Graphics g, Rectangle cell, int hidden, UiPalette palette, double fade, Color fadeTarget)
+		{
+			double amount = MarkerIcon.ClampFade(fade);
+			if (amount >= 1.0)
+			{
+				return;
+			}
+
+			Rectangle drawn = (amount > 0.0) ? MarkerIcon.ScaleCell(cell, 1.0 - amount) : cell;
+			if ((drawn.Width <= 0) || (drawn.Height <= 0))
+			{
+				return;
+			}
+
+			Color back = palette.ButtonBack;
+			Color border = palette.ButtonBorder;
+			Color text = palette.BodyText;
+			if (amount > 0.0)
+			{
+				back = MarkerIcon.BlendColour(back, fadeTarget, amount);
+				border = MarkerIcon.BlendColour(border, fadeTarget, amount);
+				text = MarkerIcon.BlendColour(text, fadeTarget, amount);
+			}
+
 			GraphicsState saved = g.Save();
 			try
 			{
-				MarkerIcon.DrawBox(g, cell, palette.ButtonBack, palette.ButtonBorder);
-				MarkerIcon.DrawFittedText(g, "+" + hidden, cell, palette.BodyText);
+				MarkerIcon.DrawBox(g, drawn, back, border);
+				// DrawFittedText subtracts 2 * MoreTextPad (4 px) from width and scales by height
+				if ((drawn.Width > 4) && (drawn.Height > 4))
+				{
+					MarkerIcon.DrawFittedText(g, "+" + hidden, drawn, text);
+				}
 			}
 			finally
 			{
 				g.Restore(saved);
 			}
+		}
+
+		private static double ClampFade(double fade)
+		{
+			if (double.IsNaN(fade) || (fade <= 0.0))
+			{
+				return 0.0;
+			}
+
+			return (fade >= 1.0) ? 1.0 : fade;
+		}
+
+		private static Rectangle ScaleCell(Rectangle cell, double scale)
+		{
+			int width = (int)Math.Round(cell.Width * scale);
+			int height = (int)Math.Round(cell.Height * scale);
+			if ((width <= 0) || (height <= 0))
+			{
+				return Rectangle.Empty;
+			}
+
+			int x = cell.X + ((cell.Width - width) / 2);
+			int y = cell.Y + ((cell.Height - height) / 2);
+			return new Rectangle(x, y, width, height);
+		}
+
+		private static Color BlendColour(Color colour, Color target, double amount)
+		{
+			int r = (int)Math.Round(colour.R + ((target.R - colour.R) * amount));
+			int g = (int)Math.Round(colour.G + ((target.G - colour.G) * amount));
+			int b = (int)Math.Round(colour.B + ((target.B - colour.B) * amount));
+			return Color.FromArgb(colour.A, MarkerIcon.ClampByte(r), MarkerIcon.ClampByte(g), MarkerIcon.ClampByte(b));
+		}
+
+		private static int ClampByte(int value)
+		{
+			return (value < 0) ? 0 : (value > 255) ? 255 : value;
 		}
 
 		// The box as the GUI draws a button (RatioLockToggle): the fill, and a 1 px border on the pixels of the cell's edge
@@ -175,7 +303,10 @@ namespace EveOPreview.View
 			using (Pen pen = new Pen(border, 1f))
 			{
 				g.FillRectangle(brush, cell);
-				g.DrawRectangle(pen, cell.X, cell.Y, cell.Width - 1, cell.Height - 1);
+				if ((cell.Width >= 2) && (cell.Height >= 2))
+				{
+					g.DrawRectangle(pen, cell.X, cell.Y, cell.Width - 1, cell.Height - 1);
+				}
 			}
 		}
 

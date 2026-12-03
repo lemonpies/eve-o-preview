@@ -2,6 +2,8 @@
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Diagnostics;
+using System.Drawing;
+using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Threading;
@@ -93,6 +95,42 @@ namespace EveOPreview.Services.Implementation
 		public IProcessStartTimeSource ProcessStartTimes { get; } = new ProcessStartTimeSource();
 
 		public ICharacterNameLookup CharacterNameLookup { get; } = new EsiCharacterNameLookup();
+
+		public ProgramIconCache ProgramIcons => ProgramIconCache.Shared;
+
+		public Bitmap TryReadWindowIcon(IntPtr window, int processId, string programName, Func<int, bool> isKnownEveClient = null)
+		{
+			IntPtr iconHandle = User32NativeMethods.GetWindowIconHandle(window, processId, programName, isKnownEveClient);
+			return WindowsPlatform.CopyIconHandleToBitmap(iconHandle);
+		}
+
+		// Clones a non-owned HICON into a managed Bitmap EVE-O owns. Icon.FromHandle creates a non-owning wrapper,
+		// so disposing it never calls DestroyIcon on the other program's handle.
+		internal static Bitmap CopyIconHandleToBitmap(IntPtr iconHandle)
+		{
+			if (iconHandle == IntPtr.Zero)
+			{
+				return null;
+			}
+
+			try
+			{
+				using (Icon icon = Icon.FromHandle(iconHandle))
+				{
+					return icon.ToBitmap();
+				}
+			}
+			catch (ArgumentException)
+			{
+				// Icon.FromHandle throws ArgumentException when the HICON is invalid or was freed by the other program
+				return null;
+			}
+			catch (ExternalException)
+			{
+				// Icon.ToBitmap throws Win32Exception/ExternalException when GDI+ cannot convert a stale or invalid HICON
+				return null;
+			}
+		}
 
 		// The start time and the mask are read through a PROCESS_QUERY_LIMITED_INFORMATION handle; the client is opened with
 		// PROCESS_SET_INFORMATION only when its mask must change, and that handle checks the start time again first, so a pid

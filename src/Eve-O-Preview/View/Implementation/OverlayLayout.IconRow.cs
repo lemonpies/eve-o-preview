@@ -22,10 +22,10 @@ namespace EveOPreview.View
 
 		public const int IconGap = 3;
 
-		// The row sits at the bottom right unless the anchor setting (GameLogIconAnchor) says otherwise
+		// The row sits at the middle of the left edge unless the anchor setting (GameLogIconAnchor) says otherwise
 		public const ZoomAnchor DefaultIconAnchor = ThumbnailLimits.GameLogIconAnchorDefault;
 
-		// Where the row ended up and what it holds. Icons[0] is the most urgent, nearest the corner; More is the "+N" cell behind the
+		// Where the row ended up and what it holds. Icons[0] is the most urgent, nearest the anchor; More is the "+N" cell behind the
 		// last icon, only when Hidden markers had no room and there was room for the cell
 		public readonly struct IconRowPlan
 		{
@@ -45,7 +45,7 @@ namespace EveOPreview.View
 			// Markers that were given and have no icon (with or without a "+N" cell)
 			public int Hidden { get; }
 			public int IconSize { get; }
-			// The corner the row sits in: the anchor's, or the next free one
+			// The place the row sits at: W, E, the anchor's corner, or the next free corner
 			public ZoomAnchor Corner { get; }
 			public bool AsDots => OverlayLayout.IsDot(this.IconSize);
 		}
@@ -69,45 +69,62 @@ namespace EveOPreview.View
 		}
 
 		// The row for count markers (most urgent first) in an overlay width by height. labels are the rectangles the row keeps off: the
-		// labels', and the aggression dot's and the cycle group X's while they are painted. Only the four corners are rows' places: another anchor is read as the corner on its right and bottom side (E as SE, N as NE)
+		// labels', and the aggression dot's and the cycle group X's while they are painted. Offered places are the four corners plus W
+		// (middle of left edge, growing right) and E (middle of right edge, growing left); N, C and S are read as the corner on their right
+		// and bottom side (N as NE, C and S as SE). When W or E has no room, the row falls back to the free corners in the same order
 		public static IconRowPlan IconRow(ZoomAnchor anchor, int count, int width, int height, int borderWidth, int sizePercent, IReadOnlyList<Rectangle> labels)
 		{
 			int size = IconSize(height, sizePercent);
 			int margin = IconMargin(borderWidth);
 			bool right = OverlayLayout.IsRightSide(anchor);
 			bool bottom = OverlayLayout.IsBottomSide(anchor);
-			ZoomAnchor firstCorner = OverlayLayout.CornerOf(right, bottom);
+			ZoomAnchor firstPlace = OverlayLayout.IconCorner(anchor);
 			if (count <= 0)
 			{
-				return new IconRowPlan(new Rectangle[0], false, Rectangle.Empty, 0, size, firstCorner);
+				return new IconRowPlan(new Rectangle[0], false, Rectangle.Empty, 0, size, firstPlace);
+			}
+
+			List<(ZoomAnchor Place, bool Right, int Y)> candidates = new List<(ZoomAnchor, bool, int)>(5);
+			if ((firstPlace == ZoomAnchor.W) || (firstPlace == ZoomAnchor.E))
+			{
+				candidates.Add((firstPlace, right, (height - size) / 2));
 			}
 
 			bool[] rights = { right, !right, right, !right };
 			bool[] bottoms = { bottom, bottom, !bottom, !bottom };
-			IconRowPlan? crowded = null;
 			for (int i = 0; i < rights.Length; i++)
 			{
-				int y = bottoms[i] ? height - margin - size : margin;
-				int capacity = OverlayLayout.Capacity(rights[i], width, margin, size, y, labels, out int edge);
+				candidates.Add((OverlayLayout.CornerOf(rights[i], bottoms[i]), rights[i], bottoms[i] ? height - margin - size : margin));
+			}
+
+			IconRowPlan? crowded = null;
+			foreach ((ZoomAnchor place, bool candidateRight, int y) in candidates)
+			{
+				int capacity = OverlayLayout.Capacity(candidateRight, width, margin, size, y, labels, out int edge);
 				// All of them, or at least one icon and the "+N" cell
 				if ((capacity >= count) || (capacity >= 2))
 				{
-					return OverlayLayout.Build(rights[i], bottoms[i], capacity, count, width, edge, y, size);
+					return OverlayLayout.Build(place, candidateRight, capacity, count, width, edge, y, size);
 				}
 
 				if ((capacity == 1) && !crowded.HasValue)
 				{
-					crowded = OverlayLayout.Build(rights[i], bottoms[i], capacity, count, width, edge, y, size);
+					crowded = OverlayLayout.Build(place, candidateRight, capacity, count, width, edge, y, size);
 				}
 			}
 
-			// No corner has room for the "+N" cell: the most urgent icon alone, where it fits
-			return crowded ?? new IconRowPlan(new Rectangle[0], false, Rectangle.Empty, count, size, firstCorner);
+			// No place has room for the "+N" cell: the most urgent icon alone, where it fits
+			return crowded ?? new IconRowPlan(new Rectangle[0], false, Rectangle.Empty, count, size, firstPlace);
 		}
 
-		// The corner an anchor stands for
+		// The offered place an anchor stands for: W and E stay at the left/right edge, corners stay, N/C/S map to their corner
 		public static ZoomAnchor IconCorner(ZoomAnchor anchor)
 		{
+			if ((anchor == ZoomAnchor.W) || (anchor == ZoomAnchor.E))
+			{
+				return anchor;
+			}
+
 			return OverlayLayout.CornerOf(OverlayLayout.IsRightSide(anchor), OverlayLayout.IsBottomSide(anchor));
 		}
 
@@ -178,7 +195,7 @@ namespace EveOPreview.View
 			return new Rectangle(width - rect.Right, rect.Y, rect.Width, rect.Height);
 		}
 
-		private static IconRowPlan Build(bool right, bool bottom, int capacity, int count, int width, int edge, int y, int size)
+		private static IconRowPlan Build(ZoomAnchor place, bool right, int capacity, int count, int width, int edge, int y, int size)
 		{
 			bool all = capacity >= count;
 			int shown = all ? count : ((capacity >= 2) ? capacity - 1 : capacity);
@@ -190,7 +207,7 @@ namespace EveOPreview.View
 			}
 
 			Rectangle more = hasMore ? OverlayLayout.Cell(right, width, edge - size - (shown * (size + IconGap)), y, size) : Rectangle.Empty;
-			return new IconRowPlan(icons, hasMore, more, count - shown, size, OverlayLayout.CornerOf(right, bottom));
+			return new IconRowPlan(icons, hasMore, more, count - shown, size, place);
 		}
 
 		// A cell worked out right-aligned (x from the left in that frame) goes back to the real frame for a left corner

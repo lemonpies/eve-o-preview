@@ -57,6 +57,10 @@ namespace EveOPreview.Services.Interop
 		[DllImport("user32.dll", SetLastError = true)]
 		public static extern IntPtr SendMessageTimeout(IntPtr hWnd, uint Msg, IntPtr wParam, IntPtr lParam, uint fuFlags, uint uTimeout, out IntPtr lpdwResult);
 
+		// Read only, on another program's window (never EVE): class icon fallback when WM_GETICON gives none
+		[DllImport("user32.dll", EntryPoint = "GetClassLongPtrW", CharSet = CharSet.Unicode, SetLastError = true)]
+		public static extern IntPtr GetClassLongPtr(IntPtr hWnd, int nIndex);
+
 		[DllImport("user32.dll", SetLastError = true)]
 		public static extern UInt32 GetWindowLong(IntPtr hWnd, int nIndex);
 
