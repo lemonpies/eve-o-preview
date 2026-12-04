@@ -80,7 +80,7 @@ namespace EveOPreview.View
 			// and clears WS_MAXIMIZEBOX, while WM_NCCALCSIZE keeps ClientSize == Size.
 			this.FormBorderStyle = FormBorderStyle.None;
 
-			// Top bar: Icon and title on left, Active profile and Minimize/Close buttons on right
+			// Top bar: Icon and title on left, search and Minimize/Close buttons on right
 			this._topBarPanel = new Panel
 			{
 				Name = "TopBarPanel",
@@ -89,7 +89,6 @@ namespace EveOPreview.View
 				Padding = new Padding(Ui.Px(this, Ui.Gap), Ui.Px(this, 4), Ui.Px(this, Ui.Gap), Ui.Px(this, 4))
 			};
 
-			this.InitProfileIconsRow();
 			this._topBarPanel.Resize += (s, e) => this.UpdateTopBarLayout();
 			this._topBarPanel.Layout += (s, e) => this.UpdateTopBarLayout();
 
@@ -154,7 +153,7 @@ namespace EveOPreview.View
 
 		public void UpdateTopBarLayout()
 		{
-			if (this._updatingTopBarLayout || this._profileIconsRow == null || this._topBarPanel == null)
+			if (this._updatingTopBarLayout || this._topBarPanel == null)
 			{
 				return;
 			}

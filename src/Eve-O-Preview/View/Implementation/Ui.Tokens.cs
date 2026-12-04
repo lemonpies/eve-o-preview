@@ -268,9 +268,10 @@ namespace EveOPreview.View
 			KeyBoxUnsetText = Color.FromArgb(108, 108, 108)
 		};
 
-		// The flat colour square of each profile icon: the list and the combo draw only these, never the icon pictures (the
-		// mock-up doesn't use them). Default, Mint and Cherry are the mock-up's; Dark, Amber, Blue, Dal (Teal), Purple and Urns
-		// are measured from the main colour of each icon
+		// The flat colour square of each profile icon: the list and the combo draw only these, never the icon pictures (the mock-up
+		// doesn't use them). Default (Grey), Mint and Cherry are the mock-up's; Dark (Charcoal), Amber (Orange), Blue, Dal (Pink),
+		// Purple (Indigo) and Urns (Violet) are measured from the main colour of each icon. Each icon's name in the combo says this
+		// colour (MainForm.IconNames)
 		private static readonly (string Id, Color Swatch)[] IconSwatches =
 		{
 			("IconDefault", Color.FromArgb(72, 72, 76)),

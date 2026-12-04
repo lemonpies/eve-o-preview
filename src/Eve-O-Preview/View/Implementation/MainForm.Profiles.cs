@@ -261,7 +261,7 @@ namespace EveOPreview.View
 			ToolTip iconToolTip = FormToolTips.For(this);
 			string iconTip = LocalizationExtensions.GetString(
 				$"{this.Name}.ContentTabControl.ProfilesTabPage.ProfileIcon.ToolTip",
-				"The colour that shows which profile is active in the window's top-left corner, the taskbar and the tray");
+				"The colour of the profile's square in the profile list");
 			iconToolTip.SetToolTip(this.IconCombo, iconTip);
 			iconToolTip.SetToolTip(this.IconLabel, iconTip);
 
@@ -330,14 +330,13 @@ namespace EveOPreview.View
 		{
 			this._activeProfileName = activeName;
 			this._profileNames = names?.ToList() ?? new List<string>();
-			this.SetProfileIconsRowProfiles(this._profileNames, activeName, icons);
+			this.StoreProfileIcons(icons);
 			// The list keeps its selection while the profile is still there (nothing is selected for the active profile)
 			this.FillProfilesList();
 			this.ShowCardProfile();
 			this.UpdateProfileActionButtons();
 
 			this.RebuildProfilesTrayMenu(this._profileNames, activeName);
-			this.UpdateTopBarLayout();
 		}
 
 		private void RebuildProfilesTrayMenu(IReadOnlyList<string> names, string activeName)
@@ -380,7 +379,8 @@ namespace EveOPreview.View
 		public Action<string, string> ProfileIconChanged { get; set; }
 
 		// The icon box edits the profile the settings card shows: the live IconName for the active profile (saved with the configuration, as
-		// every setting), that profile's file for another one (through the presenter); the window's icon changes only for the active one
+		// every setting), that profile's file for another one (through the presenter). It picks only the profile's colour square: the window,
+		// taskbar and tray keep EVE-O's original icon
 		private void IconCombo_SelectedIndexChanged(object sender, EventArgs e)
 		{
 			if (this._suppressEvents || this._cardProfile == null)

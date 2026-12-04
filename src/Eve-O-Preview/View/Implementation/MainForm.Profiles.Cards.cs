@@ -2,7 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
+using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
 using System.Windows.Forms;
 using EveOPreview.Configuration.Implementation;
 using EveOPreview.UI.Hotkeys;
@@ -26,26 +28,94 @@ namespace EveOPreview.View
 		/// <summary>The profile the list has selected, or null.</summary>
 		public string SelectedProfileName => this._profilesList?.SelectedItem as string;
 
-		// The icon of a profile as the page shows it: the live icon for the active profile, the one the presenter sent for another
+		// The icon a profile names, as the presenter sent it or as its file was read: it picks the profile's colour square
+		private readonly Dictionary<string, string> _profileIcons = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+
+		// The icon of a profile as the page shows it: the live icon for the active profile, the one the presenter sent for another, and when it
+		// sent none, the one the profile's file names (kept, so the file is read once)
 		private string ProfileIconOf(string profileName)
 		{
+			if (string.IsNullOrEmpty(profileName))
+			{
+				return AppIcon.DEFAULT_NAME;
+			}
+
 			if (string.Equals(profileName, this._activeProfileName, StringComparison.OrdinalIgnoreCase))
 			{
 				return string.IsNullOrEmpty(this._appIcon.Name) ? AppIcon.DEFAULT_NAME : this._appIcon.Name;
 			}
 
-			return this._profileIcons.TryGetValue(profileName, out string icon) && !string.IsNullOrEmpty(icon) ? icon : AppIcon.DEFAULT_NAME;
+			if (this._profileIcons.TryGetValue(profileName, out string icon) && !string.IsNullOrEmpty(icon))
+			{
+				return icon;
+			}
+
+			if (!string.IsNullOrEmpty(this._profilesDirectory))
+			{
+				try
+				{
+					string filePath = Path.Combine(this._profilesDirectory, profileName + ".json");
+					if (File.Exists(filePath))
+					{
+						// A file too big, or without a string IconName, gets the default icon once: it is not read again at every fill of the list
+						string normalized = MainForm.ProfileIconOfFile(filePath);
+						this._profileIcons[profileName] = normalized;
+						return normalized;
+					}
+				}
+				// Moved with the top bar's profile row, as it was: a profile file locked or unreadable for a moment gives the default square now,
+				// and the file is read again at the next fill
+				catch (Exception)
+				{
+				}
+			}
+
+			return AppIcon.DEFAULT_NAME;
+		}
+
+		// The icon a profile file names, with the profile reads' size limit (a file planted in the Profiles folder is not read
+		// whole): the default icon when the file is too big or names none. A file that can't be read throws, as File.ReadAllText
+		internal static string ProfileIconOfFile(string filePath)
+		{
+			if (ConfigurationStorage.TryReadProfileText(filePath, out string content))
+			{
+				Match match = Regex.Match(content, @"""IconName""\s*:\s*""([^""]*)""");
+				if (match.Success && !string.IsNullOrEmpty(match.Groups[1].Value))
+				{
+					return match.Groups[1].Value;
+				}
+			}
+
+			return AppIcon.DEFAULT_NAME;
+		}
+
+		public void SetProfileIcon(string profileName, string iconName)
+		{
+			if (string.IsNullOrEmpty(profileName))
+			{
+				return;
+			}
+
+			this._profileIcons[profileName] = string.IsNullOrEmpty(iconName) ? AppIcon.DEFAULT_NAME : iconName;
+		}
+
+		// The icons the presenter sent with the profile names (SetProfiles); null sends none
+		private void StoreProfileIcons(IReadOnlyDictionary<string, string> icons)
+		{
+			if (icons == null)
+			{
+				return;
+			}
+
+			foreach (KeyValuePair<string, string> pair in icons)
+			{
+				this.SetProfileIcon(pair.Key, pair.Value);
+			}
 		}
 
 		public void SetProfileDetails(IReadOnlyDictionary<string, string> icons, IReadOnlyDictionary<string, Keys> hotkeys)
 		{
-			if (icons != null)
-			{
-				foreach (KeyValuePair<string, string> pair in icons)
-				{
-					this.SetProfileIcon(pair.Key, pair.Value);
-				}
-			}
+			this.StoreProfileIcons(icons);
 
 			this._profileHotkeys.Clear();
 			if (hotkeys != null)

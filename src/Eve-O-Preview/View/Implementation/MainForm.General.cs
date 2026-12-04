@@ -9,7 +9,8 @@ namespace EveOPreview.View
 {
 	public partial class MainForm
 	{
-		// EVE-O's own icon: applied only when it changes (see AppIcon.Set)
+		// The active profile's icon (IconName), which picks its colour square: the page is updated only when it changes (see AppIcon.Set).
+		// it is no longer put on the window or the tray, which keep the original icon (ShowOriginalIcon)
 		private readonly AppIcon _appIcon = new AppIcon(name => Properties.Resources.ResourceManager.GetObject(name) != null);
 
 		private ToolTip _unminimizeNextInCycleToolTip;
@@ -43,36 +44,15 @@ namespace EveOPreview.View
 			{
 				this._iconNameHandedIn = value;
 
-				// The same icon as shown: nothing is loaded or applied (every profile switch sets it)
+				// The same icon as before: nothing changes (every profile switch sets it)
 				if (!this._appIcon.Set(value))
 				{
 					return;
 				}
 
-				// pull icon from resources
-				try
-				{
-					var iconObject = Properties.Resources.ResourceManager.GetObject(this._appIcon.Name);
-					if (iconObject is Icon icon)
-					{
-						this.Icon = icon;
-						this.NotifyIcon.Icon = icon;
-						this.SyncWindowChromeIcon();
-						this._appIcon.Applied();
-					}
-					else if (iconObject is byte[] iconBytes)
-					{
-						using var ms = new MemoryStream(iconBytes);
-						this.Icon = new Icon(ms);
-						this.NotifyIcon.Icon = this.Icon;
-						this.SyncWindowChromeIcon();
-						this._appIcon.Applied();
-					}
-				}
-				// Missing or invalid icon resource: the previous icon stays and _appIcon.Applied() is skipped
-				catch (Exception)
-				{
-				}
+				// the profile's icon only picks its colour square on the Profiles page. The window's top left, the taskbar and
+				// the tray always show EVE-O's original icon, whatever profile is active (ShowOriginalIcon)
+				this._appIcon.Applied();
 
 				// The Profiles page's icon box shows the live icon while its card shows the active profile or none (another profile's icon is
 				// that profile's own)
@@ -89,6 +69,33 @@ namespace EveOPreview.View
 				}
 				this.FillProfilesList();
 			}
+		}
+
+		// EVE-O's original icon (IconDefault, the picture of original-icon.ico) on the window, its top-left box, the taskbar and the tray: set
+		// once, when the window is made (InitChrome); no profile and no icon setting changes it
+		private void ShowOriginalIcon()
+		{
+			try
+			{
+				object iconObject = Properties.Resources.ResourceManager.GetObject(AppIcon.DEFAULT_NAME);
+				if (iconObject is Icon icon)
+				{
+					this.Icon = icon;
+					this.NotifyIcon.Icon = icon;
+				}
+				else if (iconObject is byte[] iconBytes)
+				{
+					using MemoryStream ms = new MemoryStream(iconBytes);
+					this.Icon = new Icon(ms);
+					this.NotifyIcon.Icon = this.Icon;
+				}
+			}
+			// Missing or invalid icon resource: the window and the tray keep the icon the designer set
+			catch (Exception)
+			{
+			}
+
+			this.SyncWindowChromeIcon();
 		}
 
 		public bool EnableClientLayoutTracking

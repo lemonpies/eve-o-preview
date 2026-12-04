@@ -46,19 +46,19 @@ namespace EveOPreview.View
 			(OutlineStyle.DashDotDot, "Dash-dot-dot")
 		};
 
-		// The English name of each profile icon: the key is IconCombo.<the id without its Icon prefix>. The Dal icon is named after a nation of
-		// EVE, whose name is the one argument of every icon text ({0}) and is not translated
+		// The English name of each profile icon: the key is IconCombo.<the id without its Icon prefix>. Each name says the colour of the
+		// icon's square (UiTokens.IconSwatch); the ids stay, so saved profiles keep their icon
 		private static readonly (string Id, string English)[] IconNames =
 		{
-			("IconDefault", "Default"),
-			("IconAmber", "Amber"),
+			("IconDefault", "Grey"),
+			("IconAmber", "Orange"),
 			("IconBlue", "Blue"),
 			("IconCherry", "Cherry"),
-			("IconDal", "Teal ({0})"),
-			("IconDark", "Dark"),
+			("IconDal", "Pink"),
+			("IconDark", "Charcoal"),
 			("IconMint", "Mint"),
-			("IconPurple", "Purple"),
-			("IconUrns", "Urns")
+			("IconPurple", "Indigo"),
+			("IconUrns", "Violet")
 		};
 
 		// The word of an outline style in the window's language: the text of the style box's choice, and the default the style tooltip and the
@@ -74,8 +74,7 @@ namespace EveOPreview.View
 		internal static string IconNameText(string id)
 		{
 			string english = IconNames.First(icon => icon.Id == id).English;
-			return LocalizationExtensions.Format(
-				LocalizationExtensions.GetString($"MainForm.ContentTabControl.{ProfilesPage}.IconCombo.{id.Substring("Icon".Length)}", english), english, "Dal");
+			return LocalizationExtensions.GetString($"MainForm.ContentTabControl.{ProfilesPage}.IconCombo.{id.Substring("Icon".Length)}", english);
 		}
 
 		private static readonly string[] CaptionBarChoiceNames = { "CaptionBarDoNothingRadioButton", "CaptionBarForceCaptionRadioButton", "CaptionBarForceNoCaptionRadioButton" };

@@ -242,7 +242,7 @@ namespace EveOPreview.View
 					this.OpenWindowSystemMenu();
 				}
 			};
-			this.SyncWindowChromeIcon();
+			this.ShowOriginalIcon();
 
 			this._windowTitleLabel = new Label
 			{
@@ -410,23 +410,12 @@ namespace EveOPreview.View
 				rightLimit = this._minimizeButton.Left - this.ScaleLogical(10);
 			}
 
-			if (this._profileIconsRow != null)
+			// The search button and, while open, its box sit left of the minimize button (MainForm.Search.cs); the title hides before them.
+			// the row of profile icons that stood between them is gone on every page
+			int leftEdge = this.LayoutSearchControls(rightLimit, topBarH, edge);
+			if (this._windowTitleLabel != null)
 			{
-				int searchNeed = this.ScaleLogical(28) + gap + (this._searchOpen ? this.ScaleLogical(SearchBoxLogicalWidth) + gap : 0);
-				int minLeft = this.ScaleLogical(120) + searchNeed;
-				int maxAvailable = Math.Max(this.ScaleLogical(40), rightLimit - minLeft);
-				int rowW = this._profileIconsRow.CalculatePreferredWidth(maxAvailable);
-				int rowX = Math.Max(0, rightLimit - rowW);
-				int rowH = this._profileIconsRow.Height;
-				int rowY = Math.Max(edge, (topBarH - rowH) / 2);
-				this._profileIconsRow.Bounds = new Rectangle(rowX, rowY, rowW, rowH);
-
-				// The search button and, while open, its box sit left of the profile row (MainForm.Search.cs); the title hides before them
-				int leftEdge = this.LayoutSearchControls(rowX, topBarH, edge);
-				if (this._windowTitleLabel != null)
-				{
-					this._windowTitleLabel.Visible = (this._windowTitleLabel.Right + this.ScaleLogical(8) <= leftEdge);
-				}
+				this._windowTitleLabel.Visible = (this._windowTitleLabel.Right + this.ScaleLogical(8) <= leftEdge);
 			}
 		}
 
@@ -509,7 +498,6 @@ namespace EveOPreview.View
 		{
 			this._chromeToolTip = this._chromeToolTip ?? FormToolTips.For(this);
 			this.RefreshSearchLocalization();
-			this._profileIconsRow?.RefreshLocalization();
 			string minText = LocalizationExtensions.GetString("MainForm.WindowMenu.Minimize", "Minimize");
 			string closeText = LocalizationExtensions.GetString("MainForm.WindowMenu.Close", "Close");
 			string moveText = LocalizationExtensions.GetString("MainForm.WindowMenu.Move", "Move");

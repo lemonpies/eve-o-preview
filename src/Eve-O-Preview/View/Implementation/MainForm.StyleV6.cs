@@ -45,13 +45,6 @@ namespace EveOPreview.View
 				this.WindowTitleLabel.ForeColor = pal.BodyText;
 			}
 
-			if (this._profileIconsRow != null)
-			{
-				this._profileIconsRow.Font = BodyFont;
-				this._profileIconsRow.BackColor = pal.TopBarBack;
-				this._profileIconsRow.Invalidate();
-			}
-
 			StyleChromeButton(this.WindowMinimizeButton);
 			StyleChromeButton(this.WindowCloseButton);
 
