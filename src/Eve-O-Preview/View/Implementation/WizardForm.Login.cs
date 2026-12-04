@@ -89,10 +89,11 @@ namespace EveOPreview.View
 			}
 		}
 
-		// A section's title, in the screen title's font
+		// A section's title, in the screen title's font. Close to its rows (3 px above, 1 px below): the size row took the page's last free
+		// height, so in a language with longer words the window would have to grow
 		private Label NewSectionTitle(string name)
 		{
-			return new Label { Name = name, AutoSize = true, Font = this._titleFont, Margin = new Padding(0, 6, 0, 4) };
+			return new Label { Name = name, AutoSize = true, Font = this._titleFont, Margin = new Padding(0, 3, 0, 1) };
 		}
 
 		// The intel button's box, its hide box and its paste key, and the three routes of a paste under them (what IntelPaste tells
@@ -218,7 +219,7 @@ namespace EveOPreview.View
 				LargeChange = ThumbnailLimits.IntelButtonScalePercentStep,
 				Width = this.LogicalToDeviceUnits(180),
 				AutoSize = false,
-				Height = this.LogicalToDeviceUnits(26),
+				Height = this.LogicalToDeviceUnits(24),
 				Margin = new Padding(0)
 			};
 			this.ButtonScaleValueLabel = new Label { Name = "ButtonScaleValueLabel", AutoSize = true, Margin = new Padding(8, 6, 0, 0), Text = ThumbnailLimits.IntelButtonScalePercentDefault + "%" };
@@ -233,6 +234,8 @@ namespace EveOPreview.View
 			};
 			this.ButtonScaleTrackBar.ValueChanged += (sender, e) => this.ButtonScaleMoved();
 			FlowLayoutPanel row = WizardForm.NewKeyRow(this.NewRow("ButtonScaleRow"));
+			// The screen's last row, with the fill under it: no gap below it, so the page keeps its height in the pseudo-locale
+			row.Margin = new Padding(row.Margin.Left, row.Margin.Top, row.Margin.Right, 0);
 			row.Controls.Add(this._buttonScaleLabel);
 			row.Controls.Add(this.ButtonScaleTrackBar);
 			row.Controls.Add(this.ButtonScaleValueLabel);
