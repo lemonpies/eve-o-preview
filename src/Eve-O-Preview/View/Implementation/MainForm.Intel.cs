@@ -261,7 +261,7 @@ namespace EveOPreview.View
 			flow.Controls.Add(this._intelKeyRow);
 			flow.Controls.Add(this.IntelButtonHintLabel);
 			// the one size of both buttons, in the card below its other rows, a row like the key row's
-			this.IntelButtonScaleLabel = MainForm.DotlanRowLabel("IntelButtonScaleLabel", "Button size (Intel and Dotlan):");
+			this.IntelButtonScaleLabel = MainForm.DotlanRowLabel("IntelButtonScaleLabel", "Button size (intel and Dotlan):");
 			this.IntelButtonScaleSlider = this.NewSlider("IntelButtonScaleSlider", ThumbnailLimits.IntelButtonScalePercentMin, ThumbnailLimits.IntelButtonScalePercentMax,
 				MainForm.IntelScaleSliderWidth);
 			this.IntelButtonScaleSlider.SmallChange = ThumbnailLimits.IntelButtonScalePercentStep;
