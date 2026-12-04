@@ -44,7 +44,11 @@ namespace EveOPreview.View
 			this._owner.FitFilesAndLogsCard();
 			this.ResumeLayout(true);
 			this.PerformLayout();
+			this._built = true;
 		}
+
+		// Set at the end of the constructor: a font change before it is the window's own look (StyleSettingsPopup), which the constructor fits
+		private bool _built;
 
 		// The card, the main window's FilesAndLogsGroupBox while this window is open
 		public GroupBox Card { get; }
@@ -94,6 +98,20 @@ namespace EveOPreview.View
 			this.ApplyCaptionTheme();
 			this._owner.FitFilesAndLogsCard();
 			this.PerformLayout();
+		}
+
+		// The window's font changed after it was built: opened on a monitor of another scale, Windows gives it that DPI and its font grows
+		// with it (1.5 times at 150 %), and AutoScaleMode.None scales nothing else. The buttons have widened for the new font (KeepButtonWide)
+		// by the time the base returns, so the card is fitted again at the window's DPI (rule R6: the limits are measured at the current DPI,
+		// never kept from build time; D2 and REG-1). The card's limits were measured with the font of the window's build
+		protected override void OnFontChanged(EventArgs e)
+		{
+			base.OnFontChanged(e);
+			if (this._built)
+			{
+				this._owner.FitFilesAndLogsCard();
+				this.PerformLayout();
+			}
 		}
 	}
 }
