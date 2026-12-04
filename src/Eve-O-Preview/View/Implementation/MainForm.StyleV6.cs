@@ -534,63 +534,6 @@ namespace EveOPreview.View
 				TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix);
 		}
 
-		private static void DrawV6Glyph(Graphics g, string pageName, Rectangle r, Color color)
-		{
-			SmoothingMode previous = g.SmoothingMode;
-			g.SmoothingMode = SmoothingMode.AntiAlias;
-			int mx = r.X + r.Width / 2;
-			int my = r.Y + r.Height / 2;
-
-			using (Pen pen = new Pen(color, 1.2f))
-			{
-				switch (pageName)
-				{
-					case "GeneralTabPage": // house
-						g.DrawPolygon(pen, new[] { new Point(r.X, my), new Point(mx, r.Y), new Point(r.Right, my) });
-						g.DrawRectangle(pen, r.X + 2, my, r.Width - 4, r.Height - my + r.Y - 1);
-						break;
-					case "CharactersTabPage": // head and shoulders
-						g.DrawEllipse(pen, mx - 3, r.Y, 6, 6);
-						g.DrawArc(pen, r.X, r.Y + 5, r.Width, r.Height, 180, 180);
-						break;
-					case "ThumbnailTabPage": // four previews
-						int hw = (r.Width - 2) / 2;
-						int hh = (r.Height - 2) / 2;
-						g.DrawRectangle(pen, r.X, r.Y, hw, hh);
-						g.DrawRectangle(pen, r.X + hw + 2, r.Y, hw, hh);
-						g.DrawRectangle(pen, r.X, r.Y + hh + 2, hw, hh);
-						g.DrawRectangle(pen, r.X + hw + 2, r.Y + hh + 2, hw, hh);
-						break;
-					case "OverlayTabPage": // two layered frames
-						g.DrawRectangle(pen, r.X, r.Y, r.Width - 4, r.Height - 4);
-						g.DrawRectangle(pen, r.X + 4, r.Y + 4, r.Width - 4, r.Height - 4);
-						break;
-					case MainForm.IntelPage: // two scan arcs over their centre
-						g.DrawArc(pen, r.X, r.Y, r.Width - 1, r.Height - 1, 200, 140);
-						g.DrawArc(pen, r.X + 3, r.Y + 3, r.Width - 7, r.Height - 7, 200, 140);
-						g.DrawEllipse(pen, mx - 1, my - 1, 2, 2);
-						break;
-					case "ProfileGeneralTabPage": // window with caption bar
-						g.DrawRectangle(pen, r.X, r.Y + 1, r.Width - 1, r.Height - 2);
-						g.DrawLine(pen, r.X, r.Y + 4, r.Right - 1, r.Y + 4);
-						break;
-					case "ProfilesTabPage": // folder
-						g.DrawRectangle(pen, r.X, r.Y + 3, r.Width - 1, r.Height - 4);
-						g.DrawLine(pen, r.X + 1, r.Y + 1, mx, r.Y + 1);
-						g.DrawLine(pen, mx, r.Y + 1, mx + 2, r.Y + 3);
-						break;
-					case "AboutTabPage": // i in circle
-					default:
-						g.DrawEllipse(pen, r.X, r.Y, r.Width - 1, r.Height - 1);
-						g.DrawLine(pen, mx, my - 1, mx, r.Bottom - 3);
-						g.DrawLine(pen, mx, r.Y + 3, mx, r.Y + 4);
-						break;
-				}
-			}
-
-			g.SmoothingMode = previous;
-		}
-
 		internal void ApplyPageLocalizationAndStyle(UserControl page, string localePath)
 		{
 			if (page == null)
