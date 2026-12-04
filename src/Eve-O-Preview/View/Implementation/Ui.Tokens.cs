@@ -268,18 +268,20 @@ namespace EveOPreview.View
 			KeyBoxUnsetText = Color.FromArgb(108, 108, 108)
 		};
 
-		// The colour of each profile icon's swatch. Default, Mint and Cherry are the mock-up's; the others follow the icon's name
+		// The flat colour square of each profile icon: the list and the combo draw only these, never the icon pictures (the
+		// mock-up doesn't use them). Default, Mint and Cherry are the mock-up's; Dark, Amber, Blue, Dal (Teal), Purple and Urns
+		// are measured from the main colour of each icon
 		private static readonly (string Id, Color Swatch)[] IconSwatches =
 		{
 			("IconDefault", Color.FromArgb(72, 72, 76)),
-			("IconAmber", Color.FromArgb(245, 158, 11)),
-			("IconBlue", Color.FromArgb(59, 130, 246)),
+			("IconAmber", Color.FromArgb(172, 69, 2)),
+			("IconBlue", Color.FromArgb(25, 110, 174)),
 			("IconCherry", Color.FromArgb(190, 30, 60)),
-			("IconDal", Color.FromArgb(20, 184, 166)),
+			("IconDal", Color.FromArgb(253, 37, 85)),
 			("IconDark", Color.FromArgb(40, 40, 44)),
 			("IconMint", Color.FromArgb(62, 180, 137)),
-			("IconPurple", Color.FromArgb(139, 92, 246)),
-			("IconUrns", Color.FromArgb(176, 132, 84))
+			("IconPurple", Color.FromArgb(73, 59, 174)),
+			("IconUrns", Color.FromArgb(136, 38, 248))
 		};
 
 		/// <summary>The swatch colour of a profile icon (its id, "IconMint"); the default icon's for an id it doesn't know.</summary>
