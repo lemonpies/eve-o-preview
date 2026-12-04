@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using System.Windows.Forms;
 using EveOPreview.Configuration;
+using EveOPreview.Configuration.Implementation;
 using EveOPreview.Services.Implementation.Intel;
 
 namespace EveOPreview.View
@@ -28,6 +29,9 @@ namespace EveOPreview.View
 		private Label _dotlanClipboardKeyLabel;
 		private Label _dotlanPageLabel;
 		private Label _intelPasteKeyLabel;
+		// The size row under the Dotlan section: its label, and a drag of its slider that reports once, when it is let go
+		private Label _buttonScaleLabel;
+		private bool _buttonScaleDragging;
 		// The intel box was ticked as the screen was first shown (it reads no game log, so the refusal leaves it alone)
 		private bool _routingPrimed;
 
@@ -41,6 +45,8 @@ namespace EveOPreview.View
 		public HotkeyInputControl DotlanSystemKeyBox { get; private set; }
 		public HotkeyInputControl DotlanClipboardKeyBox { get; private set; }
 		public ComboBox DotlanPageCombo { get; private set; }
+		public TrackBar ButtonScaleTrackBar { get; private set; }
+		public Label ButtonScaleValueLabel { get; private set; }
 
 		// The intel and Dotlan sections read what they show whenever the screen is shown (null: nothing to show), and write as the Intel
 		// page's cards write
@@ -52,6 +58,7 @@ namespace EveOPreview.View
 		public Action<bool> IntelHideChosen { get; set; }
 		public Action<Keys> IntelHotkeyChosen { get; set; }
 		public Action<bool> DotlanHideChosen { get; set; }
+		public Action<int> ButtonScaleChosen { get; set; }
 
 		private void BuildLoginScreen(WizardState state)
 		{
@@ -82,10 +89,11 @@ namespace EveOPreview.View
 			}
 		}
 
-		// A section's title, in the screen title's font
+		// A section's title, in the screen title's font. Close to its rows (3 px above, 1 px below): the size row took the page's last free
+		// height, so in a language with longer words the window would have to grow
 		private Label NewSectionTitle(string name)
 		{
-			return new Label { Name = name, AutoSize = true, Font = this._titleFont, Margin = new Padding(0, 6, 0, 4) };
+			return new Label { Name = name, AutoSize = true, Font = this._titleFont, Margin = new Padding(0, 3, 0, 1) };
 		}
 
 		// The intel button's box, its hide box and its paste key, and the three routes of a paste under them (what IntelPaste tells
@@ -192,6 +200,71 @@ namespace EveOPreview.View
 			WizardForm.AddRow(screen, systemRow);
 			WizardForm.AddRow(screen, clipboardRow);
 			WizardForm.AddRow(screen, pageRow);
+			WizardForm.AddRow(screen, this.BuildButtonScaleRow());
+		}
+
+		// The one size of both buttons, the Intel page's slider in the wizard's own row: written as it is moved, snapped to a step of 10, and
+		// a drag reports once, when it is let go, as the opacity slider's does
+		private FlowLayoutPanel BuildButtonScaleRow()
+		{
+			this._buttonScaleLabel = WizardForm.NewRowLabel("ButtonScaleLabel");
+			this.ButtonScaleTrackBar = new TrackBar
+			{
+				Name = "ButtonScaleTrackBar",
+				Minimum = ThumbnailLimits.IntelButtonScalePercentMin,
+				Maximum = ThumbnailLimits.IntelButtonScalePercentMax,
+				Value = ThumbnailLimits.IntelButtonScalePercentDefault,
+				TickStyle = TickStyle.None,
+				SmallChange = ThumbnailLimits.IntelButtonScalePercentStep,
+				LargeChange = ThumbnailLimits.IntelButtonScalePercentStep,
+				Width = this.LogicalToDeviceUnits(180),
+				AutoSize = false,
+				Height = this.LogicalToDeviceUnits(24),
+				Margin = new Padding(0)
+			};
+			this.ButtonScaleValueLabel = new Label { Name = "ButtonScaleValueLabel", AutoSize = true, Margin = new Padding(8, 6, 0, 0), Text = ThumbnailLimits.IntelButtonScalePercentDefault + "%" };
+			this.ButtonScaleTrackBar.MouseDown += (sender, e) => this._buttonScaleDragging = true;
+			this.ButtonScaleTrackBar.MouseUp += (sender, e) =>
+			{
+				this._buttonScaleDragging = false;
+				if (!this._suppress)
+				{
+					this.ButtonScaleChosen?.Invoke(this.ButtonScaleTrackBar.Value);
+				}
+			};
+			this.ButtonScaleTrackBar.ValueChanged += (sender, e) => this.ButtonScaleMoved();
+			FlowLayoutPanel row = WizardForm.NewKeyRow(this.NewRow("ButtonScaleRow"));
+			// The screen's last row, with the fill under it: no gap below it, so the page keeps its height in the pseudo-locale
+			row.Margin = new Padding(row.Margin.Left, row.Margin.Top, row.Margin.Right, 0);
+			row.Controls.Add(this._buttonScaleLabel);
+			row.Controls.Add(this.ButtonScaleTrackBar);
+			row.Controls.Add(this.ButtonScaleValueLabel);
+			return row;
+		}
+
+		// The slider moved: onto a step of 10 (which moves it again, once), its value shown, and written unless the screen was only showing it
+		// or a drag is going on
+		private void ButtonScaleMoved()
+		{
+			int snapped = ThumbnailLimits.SnapIntelButtonScalePercent(this.ButtonScaleTrackBar.Value);
+			if (!this._suppress && (snapped != this.ButtonScaleTrackBar.Value))
+			{
+				this._suppress = true;
+				try
+				{
+					this.ButtonScaleTrackBar.Value = snapped;
+				}
+				finally
+				{
+					this._suppress = false;
+				}
+			}
+
+			this.ButtonScaleValueLabel.Text = this.ButtonScaleTrackBar.Value + "%";
+			if (!this._suppress && !this._buttonScaleDragging)
+			{
+				this.ButtonScaleChosen?.Invoke(this.ButtonScaleTrackBar.Value);
+			}
 		}
 
 		// A row of a key box or the page box: 2 px under it rather than a screen row's 6, so the rows stand as one block and the page, with
@@ -286,6 +359,7 @@ namespace EveOPreview.View
 				this.SelectDotlanPage(routing.DotlanPage);
 				this.IntelHideCheckBox.Checked = routing.IntelButtonHidden;
 				this.DotlanHideCheckBox.Checked = routing.DotlanButtonHidden;
+				this.ButtonScaleTrackBar.Value = Math.Max(ThumbnailLimits.IntelButtonScalePercentMin, Math.Min(ThumbnailLimits.IntelButtonScalePercentMax, routing.ButtonScalePercent));
 			}
 			finally
 			{

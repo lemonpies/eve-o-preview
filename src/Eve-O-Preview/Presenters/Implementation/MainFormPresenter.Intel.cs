@@ -33,6 +33,7 @@ namespace EveOPreview.Presenters
 			this.View.IntelButtonEnabledChanged = this.UserEdit<bool>(this.SaveIntelButtonEnabled);
 			this.View.IntelButtonHiddenChanged = this.UserEdit<bool>(this.SaveIntelButtonHidden);
 			this.View.IntelClipboardHotkeyChanged = this.UserEdit<Keys>(this.SaveIntelHotkey);
+			this.View.IntelButtonScalePercentChanged = this.UserEdit<int>(this.SaveIntelButtonScale);
 			this.View.IntelButtonPositionResetRequested = this.UserEdit(this.ResetIntelButtonLocation);
 			this.View.IntelButtonMoved = this.UserEdit<Point>(this.SaveIntelButtonLocation);
 			this.View.IntelButtonPressed = this.OnIntelButtonPressed;
@@ -54,6 +55,13 @@ namespace EveOPreview.Presenters
 			this.View.IntelButtonEnabled = this._configuration.IntelButtonEnabled;
 			this.View.IntelButtonHidden = this._configuration.IntelButtonHidden;
 			this.View.IntelClipboardHotkey = this._configuration.StringToKey(this._configuration.IntelClipboardHotkey);
+			this.PushIntelButtonScaleToView();
+		}
+
+		// The one size of both buttons, kept by the view: its next SetIntelButton and SetDotlanButton size their windows with it
+		private void PushIntelButtonScaleToView()
+		{
+			this.View.IntelButtonScalePercent = this._configuration.IntelButtonScalePercent;
 		}
 
 		// MainForm.Show started the message loop (OnRunStarting): the press's logic, without a client to send with in a suite build.
@@ -75,6 +83,7 @@ namespace EveOPreview.Presenters
 		{
 			if (this._intelButtonLive)
 			{
+				this.PushIntelButtonScaleToView();
 				this.View.SetIntelButton(this._configuration.IntelButtonEnabled, this._configuration.IntelButtonHidden, this._configuration.IntelButtonLocation);
 			}
 		}
@@ -93,6 +102,21 @@ namespace EveOPreview.Presenters
 		{
 			this._configuration.IntelButtonHidden = hidden;
 			this.ShowIntelButton();
+			await this._mediator.Send(new SaveConfiguration());
+		}
+
+		// The size slider, the Intel card's or the wizard's: one size for both buttons, so both windows are sized and placed again at once,
+		// each keeping its saved top-left
+		private async void SaveIntelButtonScale(int percent)
+		{
+			if (this._configuration.IntelButtonScalePercent == percent)
+			{
+				return;
+			}
+
+			this._configuration.IntelButtonScalePercent = percent;
+			this.ShowIntelButton();
+			this.ShowDotlanButton();
 			await this._mediator.Send(new SaveConfiguration());
 		}
 

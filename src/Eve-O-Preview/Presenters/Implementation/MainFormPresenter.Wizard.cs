@@ -69,6 +69,7 @@ namespace EveOPreview.Presenters
 			this.View.WizardIntelHideChosen = this.UserEdit<bool>(this.WizardChooseIntelHide);
 			this.View.WizardIntelHotkeyChosen = this.UserEdit<Keys>(this.SaveIntelHotkey);
 			this.View.WizardDotlanHideChosen = this.UserEdit<bool>(this.WizardChooseDotlanHide);
+			this.View.WizardButtonScaleChosen = this.UserEdit<int>(this.WizardChooseButtonScale);
 			this.View.WizardHideActiveChosen = this.UserEdit<bool>(this.WizardChooseHideActive);
 			this.View.WizardHighlightActiveChosen = this.UserEdit<bool>(this.WizardChooseHighlightActive);
 			this.View.WizardPortableChosen = this.UserEdit<bool>(wanted => this._wizardPortableWanted = wanted);
@@ -264,8 +265,21 @@ namespace EveOPreview.Presenters
 				DotlanClipboardKey = this._configuration.StringToKey(this._configuration.DotlanClipboardHotkey),
 				IntelButtonHidden = this._configuration.IntelButtonHidden,
 				IntelClipboardKey = this._configuration.StringToKey(this._configuration.IntelClipboardHotkey),
-				DotlanButtonHidden = this._configuration.DotlanButtonHidden
+				DotlanButtonHidden = this._configuration.DotlanButtonHidden,
+				ButtonScalePercent = this._configuration.IntelButtonScalePercent
 			};
+		}
+
+		// the page's size slider writes what the Intel card's slider writes: the card is made to show it (a push, so it saves nothing
+		// itself) and the card's own save runs, which sizes both buttons' windows
+		private void WizardChooseButtonScale(int percent)
+		{
+			using (this.PushingToView())
+			{
+				this.View.IntelButtonScalePercent = percent;
+			}
+
+			this.SaveIntelButtonScale(percent);
 		}
 
 		// the page's two hide boxes write what the cards' hide boxes write, at once; its paste key box goes through the card's key save

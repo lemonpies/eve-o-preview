@@ -131,6 +131,8 @@ namespace EveOPreview.Configuration.Implementation
 				: ThumbnailLimits.GameLogIconAnchorDefault;
 			// A page a newer EVE-O wrote, or a hand-edited number: the system's own page
 			this.DotlanButtonPage = ThumbnailConfiguration.DefinedOr(this.DotlanButtonPage, DotlanPage.System);
+			// An imported or hand-edited size outside 50 to 300 percent
+			this.IntelButtonScalePercent = ThumbnailConfiguration.ApplyRestrictions(this.IntelButtonScalePercent, ThumbnailLimits.IntelButtonScalePercentMin, ThumbnailLimits.IntelButtonScalePercentMax);
 			this.GameLogIconSizePercent = ThumbnailConfiguration.ApplyRestrictions(this.GameLogIconSizePercent, ThumbnailLimits.GameLogIconSizePercentMin, ThumbnailLimits.GameLogIconSizePercentMax);
 			// null is what a hand-edited profile can hold: the field shows and the reader asks for an empty text
 			this.GameLogFolder = (this.GameLogFolder ?? string.Empty).Trim();

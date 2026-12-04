@@ -182,6 +182,8 @@ namespace EveOPreview.Configuration
 		bool DotlanButtonHidden { get; set; }
 		DotlanPage DotlanButtonPage { get; set; }
 		Point DotlanButtonLocation { get; set; }
+		// the one size of both buttons, in percent of 30 logical pixels (50 to 300)
+		int IntelButtonScalePercent { get; set; }
 		// Its two actions: the one a click runs (main) and the one only its hotkey runs (side), each the other's opposite, and each
 		// action's hotkey as the profile writes a key (KeyToString), empty for none
 		DotlanAction DotlanMainAction { get; set; }

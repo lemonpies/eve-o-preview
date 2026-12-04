@@ -404,6 +404,9 @@ namespace EveOPreview.Configuration.Implementation
 		public string DotlanClipboardHotkey { get; set; }
 		[JsonProperty(Order = 919, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(typeof(Point), "-32000, -32000")]
 		public Point DotlanButtonLocation { get; set; }
+		// The one size of the intel and the Dotlan button, in percent of 30 logical pixels; written only off its default
+		[JsonProperty(Order = 660, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(ThumbnailLimits.IntelButtonScalePercentDefault)]
+		public int IntelButtonScalePercent { get; set; }
 
 		[JsonProperty(Order = 527,DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
 		public bool GameLogSystemName { get; set; }

@@ -181,6 +181,8 @@ namespace EveOPreview.Configuration.Import
 				{ "DotlanSideAction", ProfileImportSection.ColorsAndOverlay },
 				{ "DotlanSystemHotkey", ProfileImportSection.ColorsAndOverlay },
 				{ "DotlanClipboardHotkey", ProfileImportSection.ColorsAndOverlay },
+				// The one size of both buttons, with them
+				{ "IntelButtonScalePercent", ProfileImportSection.ColorsAndOverlay },
 
 				// Behaviour
 				{ "ConfigVersion", ProfileImportSection.Behaviour },
