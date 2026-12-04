@@ -26,6 +26,10 @@ namespace EveOPreview.View
 		// and no window is shown
 		internal Action<DialogBase> CharacterOtherDialogRun { get; set; }
 
+		// Test seam: the PC's logical core count for the window's CoreMaskPicker (0: Environment.ProcessorCount), as
+		// CoresWindowProcessorCount is for the Cores window
+		internal int CharacterOtherProcessorCount { get; set; }
+
 		// The open window, or null
 		internal CharacterOtherForm CharacterOtherDialog => this._characterOther;
 

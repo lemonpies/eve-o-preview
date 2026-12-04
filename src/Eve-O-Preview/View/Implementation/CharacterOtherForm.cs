@@ -294,7 +294,7 @@ namespace EveOPreview.View
 			// Core mask: the picker (its "All cores" is the empty text, never a mask of zeros) and why it may be greyed
 			this.CoreMaskCheckBox = this.NewCheckBox("CharacterCoreMaskCheckBox");
 			this.CoreMaskCheckBox.Margin = new Padding(0, this.U(2), this.U(10), this.U(6));
-			this.CoreMaskPicker = new CoreMaskPicker
+			this.CoreMaskPicker = new CoreMaskPicker(this._owner.CharacterOtherProcessorCount)
 			{
 				Name = "CharacterCoreMaskPicker",
 				Margin = Padding.Empty,
@@ -629,6 +629,15 @@ namespace EveOPreview.View
 		private void SizeCoreMaskPicker()
 		{
 			this.FitCoreMaskPicker(this.CoreMaskPicker, 300);
+		}
+
+		// The picker was fitted again at the window's final font and DPI (SettingsPopup.RefitCoreMaskPickers): the overrides table is
+		// as large as its rows again once the content is laid out, and the cards beside it follow its new width
+		protected override void OnCoreMaskPickersRefitted()
+		{
+			this._content.PerformLayout();
+			this.SizeApplicationCard();
+			this.SizeSavedCard();
 		}
 
 		// Typed size numbers are taken whichever way the window closes: Esc and the title bar's X skip the validation that Close
