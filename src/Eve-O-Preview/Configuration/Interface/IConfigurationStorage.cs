@@ -78,6 +78,13 @@ namespace EveOPreview.Configuration
 		IReadOnlyList<string> GetProfileNames();
 		bool CreateProfile(string name);
 		bool DuplicateProfile(string name);
+		// a copy of any profile (the Profiles page's Duplicate copies the selected one), and the icon of any profile: the active one's is the
+		// live IconName, another one's is in its file (written with its other content and encoding kept). Default members: a storage without them
+		// copies only the active profile and knows no other profile's icon
+		bool DuplicateProfile(string sourceName, string name) =>
+			(string.IsNullOrEmpty(sourceName) || string.Equals(sourceName, this.ActiveProfileName, StringComparison.OrdinalIgnoreCase)) && this.DuplicateProfile(name);
+		string GetProfileIcon(string profileName) => null;
+		bool SetProfileIcon(string profileName, string iconName) => false;
 		bool RenameProfile(string oldName, string newName);
 		bool DeleteProfile(string name);
 		bool SwitchProfile(string name);

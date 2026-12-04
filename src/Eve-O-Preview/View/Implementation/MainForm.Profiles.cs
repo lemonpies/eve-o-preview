@@ -1,11 +1,9 @@
 using EveOPreview.Configuration;
 using EveOPreview.Configuration.Implementation;
-using EveOPreview.UI.Hotkeys;
+using EveOPreview.View.Controls;
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.Drawing;
-using System.IO;
 using System.Linq;
 using System.Windows.Forms;
 
@@ -28,29 +26,62 @@ namespace EveOPreview.View
 
 	public partial class MainForm : IDebugModeView
 	{
+		// The Profiles card's widest content earlier gave the card its own limits: the Files and logs card is never narrower than it
+		// (MainForm.FilesAndLogs.cs)
+		private const int ProfilesCardMaxContent = 440;
+
 		private string _activeProfileName;
-		// Profiles tab + tray submenu.
-		private ListBox _profilesList;
-		private Button _profileNewButton;
-		private Button _profileDuplicateButton;
-		private Button _profileRenameButton;
-		private Button _profileActivateButton;
-		private Button _profileDeleteButton;
-		private Label _activeProfileLabel;
+		// the Profiles page as the mock-up draws it (05-profiles.md): the intro, the list's card at the left, the settings card and the Backup &
+		// reset card at the right. The tray's Profiles submenu
+		private ProfileListControl _profilesList;
+		private MockupButton _profileNewButton;
+		private MockupButton _profileImportButton;
+		private MockupButton _profileDuplicateButton;
+		private MockupButton _profileRenameButton;
+		private MockupButton _profileActivateButton;
+		private MockupButton _profileDeleteButton;
+		private MockupButton _profileExportButton;
+		private MockupButton _profileResetButton;
 		private ToolStripMenuItem _profilesTrayMenuItem;
 		private HotkeyInputControl _profileHotkeyControl;
+		private KeyBoxFrame _profileHotkeyFrame;
 		private Label IconLabel;
 		private ComboBox IconCombo;
-		private PictureBox IconPreviewBox;
+		private TableLayoutPanel _profilesColumns;
+		private FlowLayoutPanel _profilesDetailColumn;
+		private MockupCard _profilesCard;
+		private MockupCard _profileSettingsCard;
+		private MockupCard _profileBackupCard;
+		private TokenLabel _profilesCardTitle;
+		private TokenLabel _profileSettingsTitle;
+		private TokenLabel _profileHotkeyLabel;
+		private TokenLabel _profileBackupTitle;
+		private TokenLabel _profileBackupActive;
+		private TokenLabel _profileExportTitle;
+		private TokenLabel _profileExportText;
+		private TokenLabel _profileResetTitle;
+		private TokenLabel _profileResetText;
+		private StatusPill _profileSettingsPill;
+		private SeparatorLine _profileBackupSeparator;
+		private bool _updatingProfilesLayout;
 
-		public ListBox ProfilesList => this._profilesList;
+		public ProfileListControl ProfilesList => this._profilesList;
 		public Button ProfileNewButton => this._profileNewButton;
+		public Button ProfileImportButton => this._profileImportButton;
 		public Button ProfileDuplicateButton => this._profileDuplicateButton;
 		public Button ProfileRenameButton => this._profileRenameButton;
-		public Label ActiveProfileLabel => this._activeProfileLabel;
+		public Button ProfileExportButton => this._profileExportButton;
+		public Button ProfileResetButton => this._profileResetButton;
 		public HotkeyInputControl ProfileHotkeyControl => this._profileHotkeyControl;
 		public Label ProfilesIntroLabel { get; private set; }
-		public GroupBox ProfilesGroupBox { get; private set; }
+		public GroupBox ProfilesGroupBox => this._profilesCard;
+		public GroupBox ProfileSettingsGroupBox => this._profileSettingsCard;
+		public GroupBox ProfileBackupGroupBox => this._profileBackupCard;
+		internal Label ProfileSettingsTitleLabel => this._profileSettingsTitle;
+		internal Control ProfileSettingsActivePill => this._profileSettingsPill;
+		internal Label ProfileBackupActiveLabel => this._profileBackupActive;
+		internal Control ProfileHotkeyBox => this._profileHotkeyFrame;
+		internal ComboBox ProfileIconCombo => this.IconCombo;
 
 		internal sealed class IconChoiceItem
 		{
@@ -64,177 +95,129 @@ namespace EveOPreview.View
 			public override int GetHashCode() => this.Id != null ? StringComparer.OrdinalIgnoreCase.GetHashCode(this.Id) : 0;
 		}
 
+		// A button of the page: its name is its locale key (ApplyLocalization sets its text), the English text until then
+		private MockupButton NewProfilesButton(string name, string english, bool small, MockupButtonKind kind = MockupButtonKind.Standard)
+		{
+			return new MockupButton
+			{
+				Name = name,
+				Text = english,
+				Kind = kind,
+				Small = small,
+				Font = small ? HintFont : BodyFont
+			};
+		}
+
 		// --- Profiles tab + tray submenu ---
 		private void InitProfilesTab()
 		{
-			FlowLayoutPanel activeProfileTopPanel = new FlowLayoutPanel
+			ProfilesPageControl profilesPage = new ProfilesPageControl
 			{
-				Name = "ActiveProfileTopPanel",
-				Dock = DockStyle.Top,
-				Height = Ui.Px(this, 34),
-				FlowDirection = FlowDirection.LeftToRight,
+				Name = "ProfilesTabPage",
+				Dock = DockStyle.Fill,
+				AutoScroll = false,
+				MinimumSize = new Size(400, 345)
+			};
+			profilesPage.SuspendLayout();
+			// The page lays itself out in the window's device px (UpdateProfilesLayout): nothing of it is scaled by WinForms as well
+			profilesPage.AutoScaleMode = AutoScaleMode.None;
+			profilesPage.Opened += (sender, e) => this._profilesList.SelectedIndex = -1;
+
+			this.ProfilesIntroLabel = new TokenLabel(TokenTextRole.Intro) { Name = "ProfilesIntro", Text = this.ProfilesIntroText(), Font = BodyFont };
+
+			this.BuildProfilesListCard();
+			this.BuildProfileSettingsCard();
+			this.BuildProfileBackupCard();
+
+			this._profilesDetailColumn = new FlowLayoutPanel
+			{
+				Name = "ProfilesDetailColumn",
+				FlowDirection = FlowDirection.TopDown,
 				WrapContents = false,
 				AutoSize = false,
-				// this row, the list, the hotkey row and the buttons all start at the card's content edge (no padding or margin at the
-				// left)
-				Padding = new Padding(0, 2, 2, 2),
-				Margin = new Padding(0)
+				Margin = new Padding(0),
+				Padding = new Padding(0)
 			};
+			this._profilesDetailColumn.Controls.Add(this._profileSettingsCard);
+			this._profilesDetailColumn.Controls.Add(this._profileBackupCard);
 
-			this._activeProfileLabel = new Label
+			// Two columns, the list's card in the first and the other two cards in the second; one under the other where the page is too narrow
+			this._profilesColumns = new TableLayoutPanel
 			{
-				Name = "ActiveProfileLabel",
-				Text = "Active profile:",
-				AutoSize = true,
-				Margin = new Padding(0, 7, 12, 3)
+				Name = "ProfilesColumns",
+				ColumnCount = 2,
+				RowCount = 1,
+				Margin = new Padding(0),
+				Padding = new Padding(0),
+				GrowStyle = TableLayoutPanelGrowStyle.FixedSize
 			};
+			this._profilesColumns.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 1));
+			this._profilesColumns.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 1));
+			this._profilesColumns.RowStyles.Add(new RowStyle(SizeType.Absolute, 1));
+			this._profilesColumns.Controls.Add(this._profilesCard, 0, 0);
+			this._profilesColumns.Controls.Add(this._profilesDetailColumn, 1, 0);
 
-			this.IconLabel = new Label
+			profilesPage.Controls.Add(this.ProfilesIntroLabel);
+			profilesPage.Controls.Add(this._profilesColumns);
+			profilesPage.Resize += (sender, e) => this.UpdateProfilesLayout();
+			foreach (Control card in new Control[] { this._profilesCard, this._profileSettingsCard, this._profileBackupCard })
 			{
-				Name = "ProfileIconLabel",
-				Text = LocalizationExtensions.GetString(
-					$"{this.Name}.ContentTabControl.ProfilesTabPage.ProfileIconLabel", "Profile icon:"),
-				AutoSize = true,
-				Margin = new Padding(8, 7, 2, 3)
-			};
+				// A text or a font that changes a button's or a line's size lays the page out again
+				card.Layout += (sender, e) => this.UpdateProfilesLayout();
+			}
 
-			this.IconCombo = new ComboBox
+			profilesPage.ResumeLayout(false);
+			this._profilesPage = profilesPage;
+			this.FillProfilesList();
+			this.ShowCardProfile();
+			this.UpdateProfileActionButtons();
+		}
+
+		private void BuildProfilesListCard()
+		{
+			this._profilesCard = new MockupCard
 			{
-				Name = "IconCombo",
-				DropDownStyle = ComboBoxStyle.DropDownList,
-				Width = Ui.Px(this, 110),
-				Margin = new Padding(2, 3, 4, 3)
+				Name = "ProfilesGroupBox",
+				Text = LocalizationExtensions.GetString($"{this.Name}.ContentTabControl.{ProfilesPage}.ProfilesGroupBox", "Profiles")
 			};
-			this.IconCombo.Items.AddRange(this.BuildIconChoices());
-			this.FitIconComboWidth();
-			this.IconCombo.SelectedItem = this._appIcon.Name ?? AppIcon.DEFAULT_NAME;
-			this.IconCombo.SelectedIndexChanged += this.IconCombo_SelectedIndexChanged;
+			this._profilesCardTitle = new TokenLabel(TokenTextRole.CardTitle) { Name = "ProfilesCardTitle", Font = SectionTitleFont };
 
-			this.IconPreviewBox = new PictureBox
-			{
-				Name = "IconPreviewBox",
-				// (R3x, rule R6): logical px, which the page's AutoScaleMode.Dpi scales once (24 at 150 %), with the picture zoomed to the box:
-				// CenterImage drew the 16 px picture in the middle of a scaled box
-				Size = new Size(16, 16),
-				SizeMode = PictureBoxSizeMode.Zoom,
-				Margin = new Padding(2, 6, 8, 3)
-			};
-			this.UpdateIconPreview(this._appIcon.Name);
+			this._profileNewButton = this.NewProfilesButton("ProfileNewButton", "+ New", true, MockupButtonKind.Primary);
+			this._profileNewButton.Click += (sender, e) => this.RunAfterClick(() => this.ProfileNewRequested?.Invoke());
+			this._profileImportButton = this.NewProfilesButton("ProfileImportButton", "Import…", true);
+			this._profileImportButton.Click += (sender, e) => this.HandleImportButtonClick(this._profileImportButton);
 
-			ToolTip iconToolTip = FormToolTips.For(this);
-			string iconTip = LocalizationExtensions.GetString(
-				$"{this.Name}.ContentTabControl.ProfilesTabPage.ProfileIcon.ToolTip",
-				"The colour that shows which profile is active in the window's top-left corner, the taskbar and the tray");
-			iconToolTip.SetToolTip(this.IconCombo, iconTip);
-			iconToolTip.SetToolTip(this.IconLabel, iconTip);
-
-			activeProfileTopPanel.Controls.Add(this._activeProfileLabel);
-			activeProfileTopPanel.Controls.Add(this.IconLabel);
-			activeProfileTopPanel.Controls.Add(this.IconCombo);
-			activeProfileTopPanel.Controls.Add(this.IconPreviewBox);
-
-			this._profilesList = new ListBox
-			{
-				Dock = DockStyle.Fill,
-				IntegralHeight = false
-			};
-			this._profilesList.DoubleClick += (sender, e) => this.RunAfterClick(this.RaiseActivateSelected);
+			this._profilesList = new ProfileListControl { Name = "ProfilesList", Font = BodyFont };
+			this._profilesList.ActivateRequested = name => this.RunAfterClick(() => this.ProfileActivateRequested?.Invoke(name));
 			this._profilesList.SelectedIndexChanged += (sender, e) =>
 			{
+				this.ShowCardProfile();
 				this.UpdateProfileActionButtons();
-				string selected = this._profilesList.SelectedItem?.ToString();
+				string selected = this.SelectedProfileName;
 				if (!string.IsNullOrEmpty(selected))
 				{
-					this._profileHotkeyControl.Enabled = true;
 					this.ProfileSelected?.Invoke(selected);
 				}
-				else
+			};
+
+			this._profileActivateButton = this.NewProfilesButton("ProfileActivateButton", "Activate", true);
+			this._profileActivateButton.Click += (sender, e) => this.RunAfterClick(this.RaiseActivateSelected);
+			this._profileDuplicateButton = this.NewProfilesButton("ProfileDuplicateButton", "Duplicate", true);
+			this._profileDuplicateButton.Click += (sender, e) => this.RunAfterClick(() => this.ProfileDuplicateRequested?.Invoke());
+			this._profileRenameButton = this.NewProfilesButton("ProfileRenameButton", "Rename", true);
+			this._profileRenameButton.Click += (sender, e) => this.RunAfterClick(() =>
+			{
+				string selected = this.SelectedProfileName;
+				if (selected != null)
 				{
-					this._profileHotkeyControl.Enabled = false;
-					this._profileHotkeyControl.SetHotkeySilently(Keys.None);
-				}
-			};
-
-			Panel hotkeyPanel = new Panel
-			{
-				Dock = DockStyle.Bottom,
-				Height = 32,
-				Padding = new Padding(3)
-			};
-
-			Label hotkeyLabel = new Label
-			{
-				Name = "ProfileHotkeyLabel",
-				Text = "Profile hotkey:",
-				Location = new Point(0, 7),
-				Size = new Size(150, 20),
-				TextAlign = ContentAlignment.MiddleLeft
-			};
-
-			this._profileHotkeyControl = new HotkeyInputControl
-			{
-				Name = "ProfileHotkeyInputControl",
-				Location = new Point(156, 5),
-				Size = new Size(200, 23),
-				Enabled = false
-			};
-			this._profileHotkeyControl.HotkeyChanged += (sender, e) =>
-			{
-				string selected = this._profilesList.SelectedItem?.ToString();
-				if (!string.IsNullOrEmpty(selected))
-				{
-					this.ProfileHotkeyChanged?.Invoke(selected, this._profileHotkeyControl.Hotkey);
-				}
-			};
-
-			hotkeyPanel.Controls.Add(hotkeyLabel);
-			hotkeyPanel.Controls.Add(this._profileHotkeyControl);
-
-			FlowLayoutPanel buttons = new FlowLayoutPanel
-			{
-				Dock = DockStyle.Bottom,
-				AutoSize = true,
-				AutoSizeMode = AutoSizeMode.GrowAndShrink,
-				FlowDirection = FlowDirection.LeftToRight,
-				WrapContents = true,
-				Margin = new Padding(0)
-			};
-
-			// The margins of the buttons: the first of each row starts at the card's content edge, and the gap between two buttons is 6 px
-			Button activateButton = new Button { Name = "ProfileActivateButton", Text = "Activate", Size = new Size(90, 26), Margin = new Padding(0, 3, 6, 3) };
-			this.KeepButtonWide(activateButton, 90);
-			activateButton.Click += (sender, e) => this.RunAfterClick(this.RaiseActivateSelected);
-			this._profileActivateButton = activateButton;
-
-			// (R4x, rule R4): no button narrower than 75. The page scales these sizes itself (AutoScaleMode.Dpi below), so they stay logical
-			// px here: Ui.Px would scale them twice
-			Button newButton = new Button { Name = "ProfileNewButton", Text = "New", Size = new Size(75, 26), Margin = new Padding(0, 3, 6, 3) };
-			this.KeepButtonWide(newButton, 75);
-			newButton.Click += (sender, e) => this.RunAfterClick(() => this.ProfileNewRequested?.Invoke());
-			this._profileNewButton = newButton;
-
-			Button duplicateButton = new Button { Name = "ProfileDuplicateButton", Text = "Duplicate", Size = new Size(85, 26), Margin = new Padding(0, 3, 6, 3) };
-			this.KeepButtonWide(duplicateButton, 85);
-			duplicateButton.Click += (sender, e) => this.RunAfterClick(() => this.ProfileDuplicateRequested?.Invoke());
-			this._profileDuplicateButton = duplicateButton;
-
-			Button renameButton = new Button { Name = "ProfileRenameButton", Text = "Rename", Size = new Size(75, 26), Margin = new Padding(0, 3, 6, 3) };
-			this.KeepButtonWide(renameButton, 75);
-			renameButton.Click += (sender, e) => this.RunAfterClick(() =>
-			{
-				if (this._profilesList.SelectedItem != null)
-				{
-					this.ProfileRenameRequested?.Invoke(this._profilesList.SelectedItem.ToString());
+					this.ProfileRenameRequested?.Invoke(selected);
 				}
 			});
-			this._profileRenameButton = renameButton;
-
-			Button deleteButton = new Button { Name = "ProfileDeleteButton", Text = "Delete", Size = new Size(75, 26), Margin = new Padding(0, 3, 6, 3) };
-			this.KeepButtonWide(deleteButton, 75);
-			this._profileDeleteButton = deleteButton;
-			deleteButton.Click += (sender, e) => this.RunAfterClick(() =>
+			this._profileDeleteButton = this.NewProfilesButton("ProfileDeleteButton", "Delete", true);
+			this._profileDeleteButton.LeadingIcon = MockupButtonIcon.Trash;
+			this._profileDeleteButton.Click += (sender, e) => this.RunAfterClick(() =>
 			{
-				string selected = this._profilesList.SelectedItem?.ToString();
+				string selected = this.SelectedProfileName;
 				if (!string.IsNullOrEmpty(selected))
 				{
 					string prompt = LocalizationExtensions.Format(
@@ -249,94 +232,92 @@ namespace EveOPreview.View
 				}
 			});
 
-			Button importButton = new Button { Name = "ProfileImportButton", Text = "Import", Size = new Size(80, 26), Margin = new Padding(0, 3, 6, 3) };
-			this.KeepButtonWide(importButton, 80);
-			importButton.Click += (sender, e) => this.HandleImportButtonClick(importButton);
-
-			Button exportButton = new Button { Name = "ProfileExportButton", Text = "Export Active", Size = new Size(110, 26), Margin = new Padding(0, 3, 6, 3) };
-			this.KeepButtonWide(exportButton, 110);
-			exportButton.Click += (sender, e) => this.RunAfterClick(() => this.ProfileExportRequested?.Invoke());
-
-			Button resetButton = new Button { Name = "ProfileResetButton", Text = "Reset Active to Defaults", Size = new Size(200, 26), Margin = new Padding(0, 3, 6, 3) };
-			this.KeepButtonWide(resetButton, 200);
-			resetButton.Click += (sender, e) => this.RunAfterClick(() => this.ProfileResetRequested?.Invoke());
-
-			buttons.Controls.Add(activateButton);
-			buttons.Controls.Add(newButton);
-			buttons.Controls.Add(duplicateButton);
-			buttons.Controls.Add(renameButton);
-			buttons.Controls.Add(deleteButton);
-			buttons.Controls.Add(importButton);
-			buttons.SetFlowBreak(importButton, true);
-			buttons.Controls.Add(exportButton);
-			buttons.Controls.Add(resetButton);
-
-			FlowLayoutPanel topPanel = new FlowLayoutPanel
+			this._profilesCard.Controls.AddRange(new Control[]
 			{
-				Name = "ProfilesTopFlowPanel",
-				Dock = DockStyle.Top,
-				Height = Ui.Px(this, 20),
-				AutoSize = false,
-				WrapContents = false,
-				// The page's padding carries Ui.PageContentInset on this page (ApplyV6PageStyle), where the other pages' intro lines carry it
-				Padding = new Padding(0, 2, 2, 0),
-				Margin = new Padding(0)
-			};
+				this._profilesCardTitle, this._profileNewButton, this._profileImportButton, this._profilesList,
+				this._profileActivateButton, this._profileDuplicateButton, this._profileRenameButton, this._profileDeleteButton
+			});
+		}
 
-			this.ProfilesIntroLabel = new Label
+		private void BuildProfileSettingsCard()
+		{
+			this._profileSettingsCard = new MockupCard { Name = "ProfileSettingsGroupBox" };
+			this._profileSettingsTitle = new TokenLabel(TokenTextRole.CardTitle) { Name = "ProfileSettingsTitle", Font = SectionTitleFont };
+			this._profileSettingsPill = new StatusPill { Name = "ProfileSettingsActivePill", Font = BodyFont };
+
+			this.IconLabel = new TokenLabel(TokenTextRole.FormLabel)
 			{
-				Name = "ProfilesIntroLabel",
-				Text = this.ProfilesIntroText(),
-				AutoSize = true,
-				Margin = new Padding(0, 2, 2, 0)
+				Name = "ProfileIconLabel",
+				Text = LocalizationExtensions.GetString($"{this.Name}.ContentTabControl.ProfilesTabPage.ProfileIconLabel", "Profile icon:"),
+				Font = BodyFont
 			};
-			topPanel.Controls.Add(this.ProfilesIntroLabel);
+			IconComboBox iconCombo = new IconComboBox { Name = "IconCombo", Font = BodyFont };
+			this.IconCombo = iconCombo;
+			this.IconCombo.Items.AddRange(this.BuildIconChoices());
+			this.IconCombo.SelectedItem = this._appIcon.Name ?? AppIcon.DEFAULT_NAME;
+			this.IconCombo.SelectedIndexChanged += this.IconCombo_SelectedIndexChanged;
+			iconCombo.FocusedWhileDrawnDisabled = this.SelectActiveProfileForCard;
 
-			GroupBox profilesGroup = new GroupBox
+			ToolTip iconToolTip = FormToolTips.For(this);
+			string iconTip = LocalizationExtensions.GetString(
+				$"{this.Name}.ContentTabControl.ProfilesTabPage.ProfileIcon.ToolTip",
+				"The colour that shows which profile is active in the window's top-left corner, the taskbar and the tray");
+			iconToolTip.SetToolTip(this.IconCombo, iconTip);
+			iconToolTip.SetToolTip(this.IconLabel, iconTip);
+
+			this._profileHotkeyLabel = new TokenLabel(TokenTextRole.FormLabel) { Name = "ProfileHotkeyLabel", Text = "Profile hotkey:", Font = BodyFont };
+			this._profileHotkeyControl = new HotkeyInputControl { Name = "ProfileHotkeyInputControl", Font = BodyFont };
+			this._profileHotkeyControl.HotkeyChanged += (sender, e) =>
 			{
-				Name = "ProfilesGroupBox",
-				Text = LocalizationExtensions.GetString(
-					$"{this.Name}.ContentTabControl.ProfilesTabPage.ProfilesGroupBox", "Profiles"),
-				Dock = DockStyle.Fill
+				string selected = this.SelectedProfileName;
+				if (string.IsNullOrEmpty(selected))
+				{
+					// Nothing is selected: no profile gets the key, and the box stays empty
+					this._profileHotkeyControl.SetHotkeySilently(Keys.None);
+					return;
+				}
+
+				this._profileHotkeys[selected] = this._profileHotkeyControl.Hotkey;
+				this.FillProfilesList();
+				this.ProfileHotkeyChanged?.Invoke(selected, this._profileHotkeyControl.Hotkey);
 			};
-			this.ProfilesGroupBox = profilesGroup;
+			this._profileHotkeyFrame = new KeyBoxFrame(this._profileHotkeyControl) { Name = "ProfileHotkeyBox", Font = BodyFont };
+			this._profileHotkeyFrame.FocusedWhileDrawnDisabled = this.SelectActiveProfileForCard;
 
-			profilesGroup.Controls.Add(this._profilesList);
-			profilesGroup.Controls.Add(hotkeyPanel);
-			profilesGroup.Controls.Add(buttons);
-			profilesGroup.Controls.Add(activeProfileTopPanel);
-			activeProfileTopPanel.SendToBack();
-			this._profilesList.BringToFront();
-
-			UserControl profilesPage = new UserControl
+			this._profileSettingsCard.Controls.AddRange(new Control[]
 			{
-				Name = "ProfilesTabPage",
-				Dock = DockStyle.Fill,
-				AutoScroll = true,
-				MinimumSize = new Size(400, 345)
-			};
-			profilesPage.SuspendLayout();
-			profilesPage.AutoScaleMode = AutoScaleMode.Dpi;
-			profilesPage.AutoScaleDimensions = new SizeF(96F, 96F);
-			profilesPage.Padding = new Padding(6);
+				this._profileSettingsTitle, this._profileSettingsPill, this.IconLabel, this.IconCombo, this._profileHotkeyLabel, this._profileHotkeyFrame
+			});
+		}
 
-			// The page's one card: the Files and logs card that was under it is in the Setup page's "EVE-O files and logs" window
-			profilesPage.Controls.Add(profilesGroup);
-			profilesPage.Controls.Add(topPanel);
-			topPanel.SendToBack();
-			profilesGroup.BringToFront();
+		private void BuildProfileBackupCard()
+		{
+			this._profileBackupCard = new MockupCard { Name = "ProfileBackupGroupBox" };
+			this._profileBackupTitle = new TokenLabel(TokenTextRole.CardTitle) { Name = "ProfileBackupTitle", Font = SectionTitleFont };
+			this._profileBackupActive = new TokenLabel(TokenTextRole.HeaderMeta) { Name = "ProfileBackupActive", Font = HintFont };
+			this._profileExportTitle = new TokenLabel(TokenTextRole.ActionTitle) { Name = "ProfileExportTitle", Font = BodyBoldFont };
+			this._profileExportText = new TokenLabel(TokenTextRole.ActionDescription) { Name = "ProfileExportText", Font = HintFont };
+			this._profileExportButton = this.NewProfilesButton("ProfileExportButton", "Export Active…", false);
+			this._profileExportButton.Click += (sender, e) => this.RunAfterClick(() => this.ProfileExportRequested?.Invoke());
+			this._profileBackupSeparator = new SeparatorLine { Name = "ProfileBackupSeparator" };
+			this._profileResetTitle = new TokenLabel(TokenTextRole.ActionTitle) { Name = "ProfileResetTitle", Font = BodyBoldFont };
+			this._profileResetText = new TokenLabel(TokenTextRole.ActionDescription) { Name = "ProfileResetText", Font = HintFont };
+			this._profileResetButton = this.NewProfilesButton("ProfileResetButton", "Reset Active…", false, MockupButtonKind.Danger);
+			this._profileResetButton.Click += (sender, e) => this.RunAfterClick(() => this.ProfileResetRequested?.Invoke());
 
-			profilesPage.ResumeLayout(false);
-			profilesPage.PerformLayout();
-
-			this._profilesPage = profilesPage;
+			this._profileBackupCard.Controls.AddRange(new Control[]
+			{
+				this._profileBackupTitle, this._profileBackupActive, this._profileExportTitle, this._profileExportText, this._profileExportButton,
+				this._profileBackupSeparator, this._profileResetTitle, this._profileResetText, this._profileResetButton
+			});
 		}
 
 		private void RaiseActivateSelected()
 		{
-			if (this._profilesList?.SelectedItem != null)
+			string selected = this.SelectedProfileName;
+			if (selected != null)
 			{
-				this.ProfileActivateRequested?.Invoke(this._profilesList.SelectedItem.ToString());
+				this.ProfileActivateRequested?.Invoke(selected);
 			}
 		}
 
@@ -347,36 +328,15 @@ namespace EveOPreview.View
 
 		public void SetProfiles(IReadOnlyList<string> names, string activeName, IReadOnlyDictionary<string, string> icons)
 		{
-			if (this._profilesList != null)
-			{
-				this._profilesList.BeginUpdate();
-				this._profilesList.Items.Clear();
-				foreach (string name in names)
-				{
-					this._profilesList.Items.Add(name);
-				}
-				this._profilesList.SelectedItem = activeName;
-				this._profilesList.EndUpdate();
-			}
-
 			this._activeProfileName = activeName;
-			this.SetProfileIconsRowProfiles(names, activeName, icons);
+			this._profileNames = names?.ToList() ?? new List<string>();
+			this.SetProfileIconsRowProfiles(this._profileNames, activeName, icons);
+			// The list keeps its selection while the profile is still there (nothing is selected for the active profile)
+			this.FillProfilesList();
+			this.ShowCardProfile();
 			this.UpdateProfileActionButtons();
-			this.RefreshActiveProfileLabel();
 
-			this.RebuildProfilesTrayMenu(names, activeName);
-			this.UpdateTopBarLayout();
-		}
-
-		// "Active profile: <name>", in the window's language. The label has no name of its own: ApplyLocalization would
-		// replace its text with the text without the profile's name
-		private void RefreshActiveProfileLabel()
-		{
-			if (this._activeProfileLabel != null)
-			{
-				this._activeProfileLabel.Text = LocalizationExtensions.Format(this.TabText("ProfilesTabPage", "ActiveProfileText", "Active profile: {0}"), "Active profile: {0}", this._activeProfileName);
-			}
-
+			this.RebuildProfilesTrayMenu(this._profileNames, activeName);
 			this.UpdateTopBarLayout();
 		}
 
@@ -417,60 +377,356 @@ namespace EveOPreview.View
 		public Func<IReadOnlyList<Configuration.Import.DiscoveredConfigFile>> DiscoveredImportFilesRequested { get; set; }
 		public Action<string> ProfileSelected { get; set; }
 		public Action<string, Keys> ProfileHotkeyChanged { get; set; }
+		public Action<string, string> ProfileIconChanged { get; set; }
 
+		// The icon box edits the profile the settings card shows: the live IconName for the active profile (saved with the configuration, as
+		// every setting), that profile's file for another one (through the presenter); the window's icon changes only for the active one
 		private void IconCombo_SelectedIndexChanged(object sender, EventArgs e)
 		{
-			if (this._suppressEvents)
+			if (this._suppressEvents || this._cardProfile == null)
 			{
 				return;
 			}
 
 			string selected = (this.IconCombo.SelectedItem as IconChoiceItem)?.Id ?? this.IconCombo.SelectedItem?.ToString();
-			if (!string.IsNullOrEmpty(selected))
-			{
-				this.IconName = selected;
-				this.UpdateIconPreview(selected);
-				this.OptionChanged_Handler(sender, e);
-			}
-		}
-
-		private void UpdateIconPreview(string iconName)
-		{
-			if (this.IconPreviewBox == null)
+			if (string.IsNullOrEmpty(selected))
 			{
 				return;
 			}
 
+			if (this.CardShowsOtherProfile)
+			{
+				string profile = this._cardProfile;
+				this.SetProfileIcon(profile, selected);
+				this.FillProfilesList();
+				this.ProfileIconChanged?.Invoke(profile, selected);
+				return;
+			}
+
+			this.IconName = selected;
+			this.FillProfilesList();
+			this.OptionChanged_Handler(sender, e);
+		}
+
+		// --- The page's layout (05-profiles.md "Layout"), in the window's device px. Every edge is worked out unrounded from the host's inner
+		// origin and rounded once, so the page stands where the measured mock-up does (UiTokens.LayoutHairline) ---
+		private void UpdateProfilesLayout()
+		{
+			if (this._updatingProfilesLayout || this.BatchingPageLayout || this._profilesColumns == null || this._profilesPage == null)
+			{
+				return;
+			}
+
+			this._updatingProfilesLayout = true;
 			try
 			{
-				string name = string.IsNullOrEmpty(iconName) ? AppIcon.DEFAULT_NAME : iconName;
-				// The icon's own image at the window's DPI, so the box shows it sharp at 150 % (R3x)
-				Size pictureSize = new Size(Ui.Px(this, 16), Ui.Px(this, 16));
-				object res = Properties.Resources.ResourceManager.GetObject(name);
-				if (res is Icon icon)
-				{
-					using (icon)
-					using (Icon smallIcon = new Icon(icon, pictureSize))
-					{
-						Bitmap bmp = smallIcon.ToBitmap();
-						this.IconPreviewBox.Image?.Dispose();
-						this.IconPreviewBox.Image = bmp;
-					}
-				}
-				else if (res is byte[] bytes)
-				{
-					using var ms = new System.IO.MemoryStream(bytes);
-					using Icon iconFromStream = new Icon(ms);
-					using Icon smallIcon = new Icon(iconFromStream, pictureSize);
-					Bitmap bmp = smallIcon.ToBitmap();
-					this.IconPreviewBox.Image?.Dispose();
-					this.IconPreviewBox.Image = bmp;
-				}
+				this.LayOutProfilesPage(this._profilesPage);
 			}
-			catch (Exception)
+			finally
 			{
-				// Ignore icon load failure
+				this._updatingProfilesLayout = false;
 			}
+		}
+
+		// The width a row of controls needs on one line (a wrapping row: its widest control); the Files and logs window measures its rows with it
+		private int RowNeed(Control row)
+		{
+			if (row == null)
+			{
+				return 0;
+			}
+
+			// An empty proposed size means "no limit", which would measure a wrapping row as one long line
+			if (row is FlowLayoutPanel flow && flow.WrapContents)
+			{
+				return flow.Controls.Cast<Control>().Select(child => child.Width + child.Margin.Horizontal).DefaultIfEmpty(0).Max() + flow.Padding.Horizontal + flow.Margin.Horizontal;
+			}
+
+			return row.GetPreferredSize(Size.Empty).Width + row.Margin.Horizontal;
+		}
+
+		private static int Edge(float value) => (int)Math.Round(value, MidpointRounding.AwayFromZero);
+
+		// A control at these page edges (unrounded), inside its parent, whose place on the page is known
+		private static void PlaceOnPage(Control control, Point parentOrigin, float left, float top, float right, float bottom)
+		{
+			Rectangle bounds = Rectangle.FromLTRB(Edge(left) - parentOrigin.X, Edge(top) - parentOrigin.Y, Edge(right) - parentOrigin.X, Math.Max(Edge(bottom), Edge(top) + 1) - parentOrigin.Y);
+			if (control.Bounds != bounds)
+			{
+				control.Bounds = bounds;
+			}
+		}
+
+		private static Point OriginOnPage(Control control, Control page)
+		{
+			Point origin = Point.Empty;
+			for (Control walk = control; walk != null && walk != page; walk = walk.Parent)
+			{
+				origin.Offset(walk.Location);
+			}
+
+			return origin;
+		}
+
+		private static int TextWidth(Control control)
+		{
+			return string.IsNullOrEmpty(control.Text) ? 0 : TextRenderer.MeasureText(control.Text, control.Font, new Size(int.MaxValue, int.MaxValue),
+				TextFormatFlags.NoPrefix | TextFormatFlags.NoPadding | TextFormatFlags.SingleLine).Width;
+		}
+
+		private void LayOutProfilesPage(UserControl page)
+		{
+			float S(float logical) => UiTokens.ScaledF(page, logical);
+			float line = S(UiTokens.LayoutHairline);
+			float pad = S(UiTokens.PagePadding);
+			float gap = S(UiTokens.Gap);
+			float content = Math.Max(1f, Math.Min(page.ClientSize.Width - (2 * pad), S(UiTokens.ContentCap)));
+			float inset = line + S(UiTokens.CardPaddingSide);
+			float frame = 2 * inset;
+
+			foreach (MockupButton button in new[] { this._profileNewButton, this._profileImportButton, this._profileActivateButton, this._profileDuplicateButton,
+				this._profileRenameButton, this._profileDeleteButton, this._profileExportButton, this._profileResetButton })
+			{
+				button.FitSize();
+			}
+
+			// The intro, the whole content's width, as many lines as its text takes
+			TokenLabel intro = (TokenLabel)this.ProfilesIntroLabel;
+			float introHeight = S(UiTokens.IntroPaddingTop) + (intro.LinesAt(Edge(content)) * S(UiTokens.IntroLine));
+			PlaceOnPage(intro, Point.Empty, pad, pad, pad + content, pad + introHeight);
+			float top = pad + introHeight + gap;
+
+			// The columns: the list's from 356 (the 930 x 560 window) to 396 (the content cap), the other one the rest; one column when the two
+			// don't fit what can't shrink (the buttons, the label column and the 164 px boxes)
+			float labelColumn = Math.Max(S(UiTokens.LabelColumnWidth), Math.Max(TextWidth(this.IconLabel), TextWidth(this._profileHotkeyLabel)));
+			float actionButtons = Math.Max(this._profileExportButton.Width, this._profileResetButton.Width);
+			float rightMin = frame + Math.Max(labelColumn + S(UiTokens.FormLabelGap) + S(UiTokens.InputWidth), S(UiTokens.InputWidth) + S(UiTokens.ActionRowGap) + actionButtons);
+			float headerNeed = TextWidth(this._profilesCardTitle) + S(UiTokens.HeaderGap) + this._profileNewButton.Width + S(UiTokens.ButtonGap) + this._profileImportButton.Width;
+			float actionNeed = this._profileActivateButton.Width + S(UiTokens.HeaderGap) + this._profileDuplicateButton.Width + this._profileRenameButton.Width
+				+ this._profileDeleteButton.Width + (2 * S(UiTokens.ButtonGap));
+			float leftMin = frame + Math.Max(headerNeed, actionNeed);
+			float leftWidth = S(UiTokens.ProfilesListWidth) + ((content - S(UiTokens.ProfilesListBaseContent))
+				* (UiTokens.ProfilesListWidthAtCap - UiTokens.ProfilesListWidth) / (UiTokens.ContentCap - UiTokens.ProfilesListBaseContent));
+			leftWidth = Math.Min(Math.Min(leftWidth, S(UiTokens.ProfilesListWidthAtCap)), content - gap - rightMin);
+			bool twoColumns = leftWidth >= leftMin;
+			if (!twoColumns)
+			{
+				leftWidth = content;
+			}
+
+			float rightLeft = twoColumns ? pad + leftWidth + gap : pad;
+			float rightRight = pad + content;
+
+			// The heights: the settings card's two rows, the Backup & reset card's two action rows (a description wraps under its title)
+			float header = line + S(UiTokens.CardPaddingTop) + S(UiTokens.CardHeaderHeight) + S(UiTokens.CardHeaderGap);
+			float settingsHeight = header + (2 * S(UiTokens.FormRowHeight)) + S(UiTokens.FormRowGap) + S(UiTokens.CardPaddingBottom) + line;
+			float innerRight = rightRight - rightLeft - frame;
+			float exportRow = this.ActionRowHeight(this._profileExportText, this._profileExportButton, innerRight, S);
+			float resetRow = this.ActionRowHeight(this._profileResetText, this._profileResetButton, innerRight, S);
+			float backupHeight = header + exportRow + (2 * S(UiTokens.SeparatorMargin)) + line + resetRow + S(UiTokens.CardPaddingBottom) + line;
+			float rightHeight = settingsHeight + gap + backupHeight;
+
+			// The list's card grows with its rows to the page's bottom (in one column: to where the other two cards still fit under it); then its
+			// list scrolls inside
+			float leftFixed = header + S(UiTokens.CardHeaderGap) + S(UiTokens.SmallButtonHeight) + S(UiTokens.CardPaddingBottom) + line;
+			float bottom = page.ClientSize.Height - pad;
+			float listRoom = bottom - top - leftFixed - (twoColumns ? 0 : gap + rightHeight);
+			float listMin = S(UiTokens.ProfilesListMinHeight);
+			float listHeight = Math.Max(listMin, Math.Min(this._profilesList.NaturalHeight, listRoom));
+			float leftHeight = leftFixed + listHeight;
+
+			float rightTop = twoColumns ? top : top + leftHeight + gap;
+			float contentBottom = twoColumns ? Math.Max(top + leftFixed + listMin, top + rightHeight) : top + leftFixed + listMin + gap + rightHeight;
+			Size minimum = new Size(Edge(frame + Math.Max(leftMin, rightMin) + (2 * pad)), Edge(contentBottom + pad));
+			if (page.MinimumSize != minimum)
+			{
+				page.MinimumSize = minimum;
+			}
+
+			this.ArrangeProfilesColumns(twoColumns, pad, top, leftWidth, leftHeight, rightLeft, rightRight, rightTop, settingsHeight, backupHeight, gap);
+
+			this.PlaceProfilesListCard(page, S, pad, top, pad + leftWidth, listHeight);
+			this.PlaceProfileSettingsCard(page, S, rightLeft, rightTop, rightRight, labelColumn);
+			this.PlaceProfileBackupCard(page, S, rightLeft, rightTop + settingsHeight + gap, rightRight, exportRow, resetRow);
+		}
+
+		// An action row's height: its title and its description (wrapped at the room its button leaves), at least the button's
+		private float ActionRowHeight(TokenLabel description, MockupButton button, float innerWidth, Func<float, float> S)
+		{
+			int copy = Math.Max(1, Edge(innerWidth - S(UiTokens.ActionRowGap) - button.Width));
+			float text = S(UiTokens.BodyLine) + S(UiTokens.ProfileRowLineGap) + (description.LinesAt(copy) * S(UiTokens.DescriptionLine));
+			return Math.Max(button.Height, text);
+		}
+
+		// The two columns (or the one): the table's cells and the second column's flow, so the cards stand at the page edges worked out
+		private void ArrangeProfilesColumns(bool twoColumns, float left, float top, float leftWidth, float leftHeight, float rightLeft, float rightRight,
+			float rightTop, float settingsHeight, float backupHeight, float gap)
+		{
+			TableLayoutPanel table = this._profilesColumns;
+			int tableLeft = Edge(left);
+			int tableTop = Edge(top);
+			int leftColumn = Edge(left + leftWidth) - tableLeft;
+			int rightBottom = Edge(rightTop + settingsHeight + gap + backupHeight);
+			int height = Math.Max(Edge(top + leftHeight), rightBottom) - tableTop;
+			int width = Edge(rightRight) - tableLeft;
+
+			table.SuspendLayout();
+			try
+			{
+				if (twoColumns && table.ColumnCount != 2)
+				{
+					table.RowCount = 1;
+					table.ColumnCount = 2;
+					table.SetCellPosition(this._profilesDetailColumn, new TableLayoutPanelCellPosition(1, 0));
+				}
+				else if (!twoColumns && table.ColumnCount != 1)
+				{
+					table.ColumnCount = 1;
+					table.RowCount = 2;
+					table.SetCellPosition(this._profilesDetailColumn, new TableLayoutPanelCellPosition(0, 1));
+				}
+
+				while (table.RowStyles.Count < table.RowCount)
+				{
+					table.RowStyles.Add(new RowStyle(SizeType.Absolute, 1));
+				}
+
+				int leftBottom = Edge(top + leftHeight);
+				int detailTop = Edge(rightTop);
+				table.ColumnStyles[0].Width = twoColumns ? leftColumn : width;
+				table.ColumnStyles[1].Width = twoColumns ? width - leftColumn : 0;
+				table.RowStyles[0].Height = twoColumns ? height : leftBottom - tableTop;
+				if (!twoColumns)
+				{
+					table.RowStyles[1].Height = height - (leftBottom - tableTop);
+				}
+
+				this._profilesCard.Size = new Size(leftColumn, leftBottom - tableTop);
+				this._profilesDetailColumn.Margin = twoColumns ? new Padding(Edge(rightLeft) - Edge(left + leftWidth), 0, 0, 0) : new Padding(0, detailTop - leftBottom, 0, 0);
+				int detailWidth = Edge(rightRight) - Edge(rightLeft);
+				int settingsBottom = Edge(rightTop + settingsHeight);
+				this._profileSettingsCard.Size = new Size(detailWidth, settingsBottom - detailTop);
+				this._profileBackupCard.Margin = new Padding(0, Edge(rightTop + settingsHeight + gap) - settingsBottom, 0, 0);
+				this._profileBackupCard.Size = new Size(detailWidth, rightBottom - Edge(rightTop + settingsHeight + gap));
+				this._profilesDetailColumn.Size = new Size(detailWidth, rightBottom - detailTop);
+				table.Bounds = new Rectangle(tableLeft, tableTop, width, height);
+			}
+			finally
+			{
+				table.ResumeLayout(true);
+			}
+
+			this._profilesDetailColumn.PerformLayout();
+		}
+
+		private void PlaceProfilesListCard(UserControl page, Func<float, float> S, float left, float top, float right, float listHeight)
+		{
+			Point origin = OriginOnPage(this._profilesCard, page);
+			float line = S(UiTokens.LayoutHairline);
+			float inLeft = left + line + S(UiTokens.CardPaddingSide);
+			float inRight = right - line - S(UiTokens.CardPaddingSide);
+			float headerTop = top + line + S(UiTokens.CardPaddingTop);
+			float headerHeight = S(UiTokens.CardHeaderHeight);
+
+			float importLeft = inRight - this._profileImportButton.Width;
+			float newLeft = importLeft - S(UiTokens.ButtonGap) - this._profileNewButton.Width;
+			PlaceOnPage(this._profileImportButton, origin, importLeft, headerTop + ((headerHeight - this._profileImportButton.Height) / 2), inRight,
+				headerTop + ((headerHeight + this._profileImportButton.Height) / 2));
+			PlaceOnPage(this._profileNewButton, origin, newLeft, headerTop + ((headerHeight - this._profileNewButton.Height) / 2), newLeft + this._profileNewButton.Width,
+				headerTop + ((headerHeight + this._profileNewButton.Height) / 2));
+			this.PlaceCardTitle(this._profilesCardTitle, origin, S, inLeft, headerTop, newLeft - S(UiTokens.HeaderGap));
+
+			float listTop = headerTop + headerHeight + S(UiTokens.CardHeaderGap);
+			PlaceOnPage(this._profilesList, origin, inLeft, listTop, inRight, listTop + listHeight);
+
+			float buttonsTop = listTop + listHeight + S(UiTokens.CardHeaderGap);
+			float x = inRight;
+			foreach (MockupButton button in new[] { this._profileDeleteButton, this._profileRenameButton, this._profileDuplicateButton })
+			{
+				PlaceOnPage(button, origin, x - button.Width, buttonsTop, x, buttonsTop + button.Height);
+				x -= button.Width + S(UiTokens.ButtonGap);
+			}
+
+			PlaceOnPage(this._profileActivateButton, origin, inLeft, buttonsTop, inLeft + this._profileActivateButton.Width, buttonsTop + this._profileActivateButton.Height);
+		}
+
+		// A card's title: in the middle of the header row, as wide as its text up to the room it has (an ellipsis past it)
+		private void PlaceCardTitle(TokenLabel title, Point origin, Func<float, float> S, float left, float headerTop, float right)
+		{
+			float height = S(UiTokens.CardTitleLine);
+			float titleTop = headerTop + ((S(UiTokens.CardHeaderHeight) - height) / 2);
+			PlaceOnPage(title, origin, left, titleTop, Math.Max(left + 1, Math.Min(left + TextWidth(title), right)), titleTop + height);
+		}
+
+		private void PlaceProfileSettingsCard(UserControl page, Func<float, float> S, float left, float top, float right, float labelColumn)
+		{
+			Point origin = OriginOnPage(this._profileSettingsCard, page);
+			float line = S(UiTokens.LayoutHairline);
+			float inLeft = left + line + S(UiTokens.CardPaddingSide);
+			float inRight = right - line - S(UiTokens.CardPaddingSide);
+			float headerTop = top + line + S(UiTokens.CardPaddingTop);
+			float headerHeight = S(UiTokens.CardHeaderHeight);
+
+			float titleRight = inRight;
+			if (this._settingsPillShown)
+			{
+				float pillWidth = this._profileSettingsPill.PillWidth;
+				float pillHeight = S(UiTokens.PillHeight);
+				float pillTop = headerTop + ((headerHeight - pillHeight) / 2);
+				PlaceOnPage(this._profileSettingsPill, origin, inRight - pillWidth, pillTop, inRight, pillTop + pillHeight);
+				titleRight = inRight - pillWidth - S(UiTokens.HeaderGap);
+			}
+
+			this.PlaceCardTitle(this._profileSettingsTitle, origin, S, inLeft, headerTop, titleRight);
+
+			float rowTop = headerTop + headerHeight + S(UiTokens.CardHeaderGap);
+			foreach ((Label label, Control input) in new (Label, Control)[] { (this.IconLabel, this.IconCombo), (this._profileHotkeyLabel, this._profileHotkeyFrame) })
+			{
+				float rowHeight = S(UiTokens.FormRowHeight);
+				float labelHeight = S(UiTokens.BodyLine);
+				PlaceOnPage(label, origin, inLeft, rowTop + ((rowHeight - labelHeight) / 2), inLeft + labelColumn, rowTop + ((rowHeight + labelHeight) / 2));
+				float inputLeft = inLeft + labelColumn + S(UiTokens.FormLabelGap);
+				float inputHeight = S(UiTokens.InputHeight);
+				float inputTop = rowTop + ((rowHeight - inputHeight) / 2);
+				PlaceOnPage(input, origin, inputLeft, inputTop, inputLeft + S(UiTokens.InputWidth), inputTop + inputHeight);
+				rowTop += rowHeight + S(UiTokens.FormRowGap);
+			}
+
+			((IconComboBox)this.IconCombo).FitHeight(Edge(S(UiTokens.InputHeight)));
+		}
+
+		private void PlaceProfileBackupCard(UserControl page, Func<float, float> S, float left, float top, float right, float exportRow, float resetRow)
+		{
+			Point origin = OriginOnPage(this._profileBackupCard, page);
+			float line = S(UiTokens.LayoutHairline);
+			float inLeft = left + line + S(UiTokens.CardPaddingSide);
+			float inRight = right - line - S(UiTokens.CardPaddingSide);
+			float headerTop = top + line + S(UiTokens.CardPaddingTop);
+			float headerHeight = S(UiTokens.CardHeaderHeight);
+
+			float metaHeight = S(UiTokens.SmallLine);
+			float metaLeft = Math.Max(inLeft, inRight - TextWidth(this._profileBackupActive));
+			float metaTop = headerTop + ((headerHeight - metaHeight) / 2);
+			PlaceOnPage(this._profileBackupActive, origin, metaLeft, metaTop, inRight, metaTop + metaHeight);
+			this.PlaceCardTitle(this._profileBackupTitle, origin, S, inLeft, headerTop, metaLeft - S(UiTokens.HeaderGap));
+
+			float rowTop = headerTop + headerHeight + S(UiTokens.CardHeaderGap);
+			this.PlaceActionRow(origin, S, inLeft, inRight, rowTop, exportRow, this._profileExportTitle, this._profileExportText, this._profileExportButton);
+			float separatorTop = rowTop + exportRow + S(UiTokens.SeparatorMargin);
+			PlaceOnPage(this._profileBackupSeparator, origin, inLeft, separatorTop, inRight, separatorTop + line);
+			rowTop = separatorTop + line + S(UiTokens.SeparatorMargin);
+			this.PlaceActionRow(origin, S, inLeft, inRight, rowTop, resetRow, this._profileResetTitle, this._profileResetText, this._profileResetButton);
+		}
+
+		private void PlaceActionRow(Point origin, Func<float, float> S, float left, float right, float top, float height, TokenLabel title, TokenLabel description, MockupButton button)
+		{
+			float buttonLeft = right - button.Width;
+			float buttonTop = top + ((height - button.Height) / 2);
+			PlaceOnPage(button, origin, buttonLeft, buttonTop, right, buttonTop + button.Height);
+			float copyRight = buttonLeft - S(UiTokens.ActionRowGap);
+			PlaceOnPage(title, origin, left, top, copyRight, top + S(UiTokens.BodyLine));
+			float descriptionTop = top + S(UiTokens.BodyLine) + S(UiTokens.ProfileRowLineGap);
+			PlaceOnPage(description, origin, left, descriptionTop, copyRight, top + height);
 		}
 	}
 }

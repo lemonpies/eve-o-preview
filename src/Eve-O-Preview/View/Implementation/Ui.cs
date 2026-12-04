@@ -60,11 +60,8 @@ namespace EveOPreview.View
 		// Below these page-host widths a page's cards stand in one column (R5): the general card pages, and Intel's two cards
 		public const int CardColumnBreakpoint = 640;
 		public const int IntelBreakpoint = 520;
-		// The narrowest a card in a column may be, and the Profiles card's limits (outer, with its frame): its list scrolls inside
+		// The narrowest a card in a column may be (the Profiles page takes its sizes from the mock-up's tokens: UiTokens)
 		public const int CardMinWidth = 240;
-		public const int ProfilesCardMinWidth = 360;
-		public const int ProfilesCardMaxWidth = 760;
-		public const int ProfilesCardMaxHeight = 480;
 
 		public static readonly UiPalette DarkPalette = new UiPalette
 		{

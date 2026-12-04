@@ -255,7 +255,7 @@ namespace EveOPreview.View
 						case "ProfilesTabPage":
 							this.InitProfilesTab();
 							this._pages[index] = this._profilesPage;
-							this.RefreshActiveProfileLabel();
+							this.RefreshProfilesCardTexts();
 							break;
 					}
 
@@ -326,8 +326,6 @@ namespace EveOPreview.View
 			int targetH = Math.Max(minH, availH);
 
 			Size targetSize = new Size(targetW, targetH);
-			// the stacked cards are fitted to the width the page is about to get (the page's own width is one layout behind)
-			bool stacked = this.FitStackedPageCards(page, targetW);
 			if (page.Size != targetSize)
 			{
 				bool widthChanged = page.Width != targetSize.Width;
@@ -363,7 +361,7 @@ namespace EveOPreview.View
 		private bool HasOwnPageLayout(UserControl page)
 		{
 			return page == this.GeneralTabPage || page == this.ThumbnailTabPage || page == this.OverlayTabPage
-				|| page == this._profileGeneralPage || page == this._intelPage;
+				|| page == this._profileGeneralPage || page == this._intelPage || page == this._profilesPage;
 		}
 
 		private void RunOwnPageLayout(UserControl page)
@@ -387,6 +385,10 @@ namespace EveOPreview.View
 			else if (page == this._intelPage)
 			{
 				this.UpdateIntelLayout();
+			}
+			else if (page == this._profilesPage)
+			{
+				this.UpdateProfilesLayout();
 			}
 		}
 

@@ -451,19 +451,8 @@ namespace EveOPreview.View
 					this.OptionChanged_Handler(this, EventArgs.Empty);
 					break;
 				case "IconName":
-					if (this.IconCombo != null)
-					{
-						string target = (string)entry.DefaultValue ?? AppIcon.DEFAULT_NAME;
-						var match = this.IconCombo.Items.OfType<IconChoiceItem>().FirstOrDefault(i => string.Equals(i.Id, target, StringComparison.OrdinalIgnoreCase));
-						if (match != null)
-						{
-							this.IconCombo.SelectedItem = match;
-						}
-						else
-						{
-							this.IconCombo.SelectedItem = target;
-						}
-					}
+					// The live setting, the active profile's icon (the Profiles page's icon box may show another profile's)
+					this.ResetLiveIconName((string)entry.DefaultValue ?? AppIcon.DEFAULT_NAME);
 					break;
 				case "DebugMode":
 					// As the box's own tick: the presenter saves it and clears the reminder's counts (MainFormPresenter.SaveDebugMode)

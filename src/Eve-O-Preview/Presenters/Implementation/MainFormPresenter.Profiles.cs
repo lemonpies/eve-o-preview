@@ -18,9 +18,14 @@ namespace EveOPreview.Presenters
 		// --- Profiles ---
 		private void RefreshProfilesView()
 		{
-			this.View.SetProfiles(this._configurationStorage.GetProfileNames(), this._configurationStorage.ActiveProfileName);
+			IReadOnlyList<string> names = this._configurationStorage.GetProfileNames();
+			this.View.SetProfiles(names, this._configurationStorage.ActiveProfileName);
 			this.View.IconName = this._configuration.IconName;
-			this.SelectProfile(this._configurationStorage.ActiveProfileName);
+			this.PushProfileDetails(names);
+			// the icon picked for a profile that is not the active one is saved in its file. Wired where the page's data is pushed (Activate,
+			// and each time the page is opened), before the page can be used
+			this.View.ProfileIconChanged = this.UserEdit<string, string>(this.SaveProfileIcon);
+			this.SelectProfile(this.View.SelectedProfileName ?? this._configurationStorage.ActiveProfileName);
 			this.View.SetStorageDetails(
 				this._configurationStorage.ProfilesDirectory,
 				this._configurationStorage.AppSettingsDirectory,
@@ -159,6 +164,50 @@ namespace EveOPreview.Presenters
 			}
 		}
 
+		// the icon and the hotkey of every profile, for the Profiles page's list and its settings card
+		private void PushProfileDetails(IReadOnlyList<string> names)
+		{
+			Dictionary<string, string> icons = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+			foreach (string name in names)
+			{
+				string icon = this._configurationStorage.GetProfileIcon(name);
+				if (!string.IsNullOrEmpty(icon))
+				{
+					icons[name] = icon;
+				}
+			}
+
+			Dictionary<string, Keys> hotkeys = new Dictionary<string, Keys>(StringComparer.OrdinalIgnoreCase);
+			foreach (KeyValuePair<string, string> pair in this._configurationStorage.GetProfileHotkeys())
+			{
+				Keys key = this._configuration.StringToKey(pair.Value);
+				if (key != Keys.None)
+				{
+					hotkeys[pair.Key] = key;
+				}
+			}
+
+			this.View.SetProfileDetails(icons, hotkeys);
+		}
+
+		// the icon the settings card picked for a profile that is not the active one goes into that profile's file (the active one's is the live
+		// IconName setting, saved with the configuration). The list shows what the files hold afterwards, whether it was saved or not
+		private void SaveProfileIcon(string profileName, string iconName)
+		{
+			if (string.IsNullOrEmpty(profileName) || string.IsNullOrEmpty(iconName)
+				|| string.Equals(profileName, this._configurationStorage.ActiveProfileName, StringComparison.OrdinalIgnoreCase))
+			{
+				return;
+			}
+
+			if (!this._configurationStorage.SetProfileIcon(profileName, iconName))
+			{
+				this.View.ShowMessage(MainFormPresenter.ProfilesTabText("IconNotSaved", "Could not save the icon of profile \"{0}\": its file is locked or can't be written.", profileName));
+			}
+
+			this.PushProfileDetails(this._configurationStorage.GetProfileNames());
+		}
+
 		private Keys GetProfileHotkey(string profileName)
 		{
 			return this._configurationStorage.GetProfileHotkeys().TryGetValue(profileName, out string hotkey)
@@ -184,6 +233,7 @@ namespace EveOPreview.Presenters
 			{
 				this.View.ShowMessage(conflict);
 				this.View.SetProfileHotkey(profileName, current);
+				this.PushProfileDetails(this._configurationStorage.GetProfileNames());
 				return;
 			}
 
@@ -195,6 +245,8 @@ namespace EveOPreview.Presenters
 			}
 
 			this.SyncProfileHotkeys();
+			// The list's second line of the profile shows its key
+			this.PushProfileDetails(this._configurationStorage.GetProfileNames());
 		}
 
 		// The Profiles tab's messages, the same way (the tab's own texts are in MainForm.TabText)
@@ -224,14 +276,20 @@ namespace EveOPreview.Presenters
 		private async void DuplicateProfile()
 		{
 			int loads = this._profileLoads;
-			string activeName = this._configurationStorage.ActiveProfileName;
-			string name = this.View.PromptForProfileDuplicate(activeName);
+			// the copy is of the profile selected on the page (the active one when none is)
+			string sourceName = this.View.SelectedProfileName;
+			if (string.IsNullOrEmpty(sourceName))
+			{
+				sourceName = this._configurationStorage.ActiveProfileName;
+			}
+
+			string name = this.View.PromptForProfileDuplicate(sourceName);
 			if (string.IsNullOrWhiteSpace(name) || (loads != this._profileLoads))
 			{
 				return;
 			}
 
-			if (!this._configurationStorage.DuplicateProfile(name))
+			if (!this._configurationStorage.DuplicateProfile(sourceName, name))
 			{
 				this.View.ShowMessage(MainFormPresenter.ProfilesTabText("DuplicateFailed", "Could not duplicate profile. The name may be invalid or already in use."));
 				return;
@@ -247,6 +305,7 @@ namespace EveOPreview.Presenters
 			{
 				this.View.ShowMessage(MainFormPresenter.ProfileHotkeyText("SwitchFailed", "Could not switch to profile \"{0}\".", name));
 				this.RefreshProfilesView();
+				this.View.SelectProfileInList(name);
 				return;
 			}
 
@@ -257,6 +316,8 @@ namespace EveOPreview.Presenters
 			{
 				this.RefreshProfilesView();
 			}
+			// the new profile is the one selected on the page
+			this.View.SelectProfileInList(name);
 			this.View.SetSaveStatus(MainFormPresenter.ProfilesTabText("SwitchedToNewProfile", "Switched to the new profile \"{0}\".", name));
 		}
 

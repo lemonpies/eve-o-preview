@@ -74,18 +74,20 @@ namespace EveOPreview.View
 				{
 				}
 
-				if (this.IconCombo != null)
+				// The Profiles page's icon box shows the live icon while its card shows the active profile or none (another profile's icon is
+				// that profile's own)
+				if (this.IconCombo != null && !this.CardShowsOtherProfile)
 				{
 					bool suppress = this._suppressEvents;
 					this._suppressEvents = true;
 					this.IconCombo.SelectedItem = this._appIcon.Name ?? AppIcon.DEFAULT_NAME;
 					this._suppressEvents = suppress;
 				}
-				this.UpdateIconPreview(this._appIcon.Name);
 				if (!string.IsNullOrEmpty(this._activeProfileName))
 				{
 					this.SetProfileIcon(this._activeProfileName, this._appIcon.Name);
 				}
+				this.FillProfilesList();
 			}
 		}
 

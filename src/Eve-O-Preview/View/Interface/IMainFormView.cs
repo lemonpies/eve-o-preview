@@ -160,6 +160,16 @@ namespace EveOPreview.View
 		void SetProfiles(IReadOnlyList<string> names, string activeName);
 		void SetProfileHotkey(string profileName, Keys hotkey);
 		void SelectProfileInList(string name);
+		// the Profiles page's list shows every profile's icon and hotkey, and its settings card edits the selected profile, its icon included;
+		// Duplicate copies the selected profile. Default members, so a view without that page ignores them: the icon and hotkey of every profile
+		// (icon ids by profile name), the icon picked for a profile that is not the active one (the active one's is IconName), and the profile
+		// the list has selected (null for none)
+		void SetProfileDetails(IReadOnlyDictionary<string, string> icons, IReadOnlyDictionary<string, Keys> hotkeys)
+		{
+		}
+
+		Action<string, string> ProfileIconChanged { get => null; set { } }
+		string SelectedProfileName => null;
 		string PromptForProfileName();
 		string PromptForProfileDuplicate(string activeName);
 		string PromptForProfileRename(string currentName);
