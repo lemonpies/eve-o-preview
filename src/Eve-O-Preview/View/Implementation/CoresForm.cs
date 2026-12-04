@@ -209,6 +209,14 @@ namespace EveOPreview.View
 			SettingsPopup.SizeCardAround(this._coresCard, this._coresContent);
 		}
 
+		// The picker was fitted again at the window's final font and DPI (SettingsPopup.RefitCoreMaskPickers): the limit line as wide as
+		// it, and the card around it
+		protected override void OnCoreMaskPickersRefitted()
+		{
+			this.CoresLimitLabel.MaximumSize = new Size(this.DefaultCoreAffinityPicker.Width, 0);
+			this.SizeCards();
+		}
+
 		// "Allows N of M cores" under the picker, while the mask leaves cores out
 		private void ShowAllowed()
 		{

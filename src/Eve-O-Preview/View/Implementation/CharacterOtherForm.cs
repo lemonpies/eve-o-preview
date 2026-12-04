@@ -631,6 +631,15 @@ namespace EveOPreview.View
 			this.FitCoreMaskPicker(this.CoreMaskPicker, 300);
 		}
 
+		// The picker was fitted again at the window's final font and DPI (SettingsPopup.RefitCoreMaskPickers): the overrides table is
+		// as large as its rows again once the content is laid out, and the cards beside it follow its new width
+		protected override void OnCoreMaskPickersRefitted()
+		{
+			this._content.PerformLayout();
+			this.SizeApplicationCard();
+			this.SizeSavedCard();
+		}
+
 		// Typed size numbers are taken whichever way the window closes: Esc and the title bar's X skip the validation that Close
 		// causes, and a typed text reaches ValueChanged (and the presenter) only when it is taken in, which reading Value does. So
 		// is an application row's typed entry text (CharacterOtherForm.Application.cs)
