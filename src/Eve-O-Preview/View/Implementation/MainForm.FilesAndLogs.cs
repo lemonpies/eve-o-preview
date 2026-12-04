@@ -47,6 +47,8 @@ namespace EveOPreview.View
 		private FlowLayoutPanel _filesButtonRow;
 		private FlowLayoutPanel _filesLogRow;
 		private ToolTip _filesToolTip;
+		// The card's row margins in logical px, kept at its first fit (ScaleFilesAndLogsMargins)
+		private Dictionary<Control, Padding> _filesAndLogsMargins;
 
 		private string _profilesDirectory;
 		private string _appSettingsDirectory;
@@ -395,7 +397,7 @@ namespace EveOPreview.View
 
 		// The card as wide as its widest row needs that can't wrap (the button row, the log line, the diagnostics row) and as its notes
 		// need to wrap at their own width, and never narrower than the Profiles card's widest (ProfilesCardMaxContent): the long folder
-		// paths end in "...". Again when its texts change
+		// paths end in "...". Again when its texts change, and when the window's font or DPI does (FilesAndLogsForm.OnFontChanged)
 		internal void FitFilesAndLogsCard()
 		{
 			GroupBox card = this._filesAndLogsGroup;
@@ -404,6 +406,7 @@ namespace EveOPreview.View
 				return;
 			}
 
+			this.ScaleFilesAndLogsMargins(card);
 			card.MinimumSize = Size.Empty;
 			card.MaximumSize = Size.Empty;
 			int frame = Math.Max(0, card.Width - card.DisplayRectangle.Width);
@@ -413,6 +416,35 @@ namespace EveOPreview.View
 			int width = Math.Max(Ui.Px(this, ProfilesCardMaxContent), Math.Max(rows, notes)) + frame;
 			card.MinimumSize = new Size(width, 0);
 			card.MaximumSize = new Size(width, short.MaxValue);
+		}
+
+		// The card's row margins at the window's DPI (rule R6). The window is built in device units (AutoScaleMode.None), so nothing else
+		// scales them: they are set from their logical values, kept at the first fit (once the window's look has given the check boxes their
+		// row gap), so a fit again at the same DPI changes nothing and none is scaled twice. Until the window has a handle its card is in the
+		// device units; then at the window's own DPI. The sizes taken from the DPI are not touched
+		private void ScaleFilesAndLogsMargins(GroupBox card)
+		{
+			if (this._filesAndLogsMargins == null)
+			{
+				Control[] rows =
+				{
+					this._profilesFolderTitleLabel, this._profilesFolderPathLabel, this._appSettingsFolderTitleLabel, this._appSettingsFolderPathLabel,
+					this._storageSourceTitleLabel, this._storageSourceValueLabel, this._filesButtonRow, this._openFolderButton, this._openLogFolderButton,
+					this._deleteLogsButton, this._filesLogRow, this._logFilesTitleLabel, this._logFilesListLabel, this._debugModeCheckBox,
+					this._logFolderTitleLabel, this._logFolderPathLabel, this._snapshot.Button, this._snapshot.Note, this._diagnostics.Button,
+					this._diagnostics.LeaveNamesOut, this._diagnostics.Row, this._diagnostics.Note
+				};
+				this._filesAndLogsMargins = rows.ToDictionary(row => row, row => row.Margin);
+			}
+
+			Form window = card.FindForm();
+			int dpi = ((window != null) && window.IsHandleCreated) ? window.DeviceDpi : Ui.Dpi(this);
+			int Scaled(int logical) => (int)Math.Round(logical * (dpi / 96.0));
+			foreach (KeyValuePair<Control, Padding> row in this._filesAndLogsMargins)
+			{
+				Padding logical = row.Value;
+				row.Key.Margin = new Padding(Scaled(logical.Left), Scaled(logical.Top), Scaled(logical.Right), Scaled(logical.Bottom));
+			}
 		}
 
 		// The window has closed: its card went with it
@@ -440,6 +472,7 @@ namespace EveOPreview.View
 			this._deleteLogsButton = null;
 			this._snapshot = null;
 			this._diagnostics = null;
+			this._filesAndLogsMargins = null;
 		}
 
 		public void SetStorageDetails(string profilesDirectory, string appSettingsDirectory, StorageLocationSource storageSource)
