@@ -294,7 +294,7 @@ namespace EveOPreview.View
 			// Core mask: the picker (its "All cores" is the empty text, never a mask of zeros) and why it may be greyed
 			this.CoreMaskCheckBox = this.NewCheckBox("CharacterCoreMaskCheckBox");
 			this.CoreMaskCheckBox.Margin = new Padding(0, this.U(2), this.U(10), this.U(6));
-			this.CoreMaskPicker = new CoreMaskPicker
+			this.CoreMaskPicker = new CoreMaskPicker(this._owner.CharacterOtherProcessorCount)
 			{
 				Name = "CharacterCoreMaskPicker",
 				Margin = Padding.Empty,
