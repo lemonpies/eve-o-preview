@@ -343,19 +343,20 @@ namespace EveOPreview.View.Controls
 					g.DrawRectangle(pen, focusRect);
 				}
 
-				// Draw profile icon
+				// Draw profile icon: IconSize logical px, at the window's DPI (S3: it stayed 16 device px at 150 %)
 				string iconName = this.GetProfileIcon(profile);
-				Image iconImg = this.GetOrCreateIconImage(iconName);
+				int iconPx = this.ScalePixels(IconSize);
+				Image iconImg = this.GetOrCreateIconImage(iconName, iconPx);
 				if (iconImg != null)
 				{
-					int iconX = bounds.X + (bounds.Width - IconSize) / 2;
-					int iconY = bounds.Y + (bounds.Height - IconSize) / 2;
+					int iconX = bounds.X + (bounds.Width - iconPx) / 2;
+					int iconY = bounds.Y + (bounds.Height - iconPx) / 2;
 					if (isActive)
 					{
 						// Slightly offset upward to balance bottom indicator bar
 						iconY = Math.Max(bounds.Y + 1, iconY - 1);
 					}
-					g.DrawImage(iconImg, new Rectangle(iconX, iconY, IconSize, IconSize));
+					g.DrawImage(iconImg, new Rectangle(iconX, iconY, iconPx, iconPx));
 				}
 			}
 
@@ -410,9 +411,12 @@ namespace EveOPreview.View.Controls
 			}
 		}
 
-		private Image GetOrCreateIconImage(string iconName)
+		// The icon as a bitmap of pixelSize px, made from the icon's own image of that size. Kept per size: a bitmap the overflow menu shows
+		// stays valid when the DPI changes
+		private Image GetOrCreateIconImage(string iconName, int pixelSize)
 		{
-			string key = string.IsNullOrEmpty(iconName) ? AppIcon.DEFAULT_NAME : iconName;
+			string name = string.IsNullOrEmpty(iconName) ? AppIcon.DEFAULT_NAME : iconName;
+			string key = $"{pixelSize}:{name}";
 			if (this._iconCache.TryGetValue(key, out Image cached))
 			{
 				return cached;
@@ -420,8 +424,8 @@ namespace EveOPreview.View.Controls
 
 			try
 			{
-				object res = Properties.Resources.ResourceManager.GetObject(key);
-				if (res == null && key != AppIcon.DEFAULT_NAME)
+				object res = Properties.Resources.ResourceManager.GetObject(name);
+				if (res == null && name != AppIcon.DEFAULT_NAME)
 				{
 					res = Properties.Resources.ResourceManager.GetObject(AppIcon.DEFAULT_NAME);
 				}
@@ -429,7 +433,7 @@ namespace EveOPreview.View.Controls
 				if (res is Icon icon)
 				{
 					using (icon)
-					using (Icon small = new Icon(icon, new Size(IconSize, IconSize)))
+					using (Icon small = new Icon(icon, new Size(pixelSize, pixelSize)))
 					{
 						Bitmap bmp = small.ToBitmap();
 						this._iconCache[key] = bmp;
@@ -439,7 +443,7 @@ namespace EveOPreview.View.Controls
 				else if (res is byte[] bytes)
 				{
 					using var ms = new MemoryStream(bytes);
-					using var iconStream = new Icon(ms, new Size(IconSize, IconSize));
+					using var iconStream = new Icon(ms, new Size(pixelSize, pixelSize));
 					Bitmap bmp = iconStream.ToBitmap();
 					this._iconCache[key] = bmp;
 					return bmp;
@@ -724,7 +728,7 @@ namespace EveOPreview.View.Controls
 			foreach (string profile in this._overflowProfiles)
 			{
 				string captured = profile;
-				Image iconImg = this.GetOrCreateIconImage(this.GetProfileIcon(captured));
+				Image iconImg = this.GetOrCreateIconImage(this.GetProfileIcon(captured), this.ScalePixels(IconSize));
 				ToolStripMenuItem item = new ToolStripMenuItem(captured, iconImg)
 				{
 					Checked = this.IsActive(captured)

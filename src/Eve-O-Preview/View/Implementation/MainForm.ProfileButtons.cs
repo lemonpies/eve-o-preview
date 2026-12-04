@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Drawing;
 using System.Windows.Forms;
 
 namespace EveOPreview.View
@@ -92,11 +91,12 @@ namespace EveOPreview.View
 				{
 					Name = "ProfileButtonsHintLabel",
 					AutoSize = true,
-					MaximumSize = new Size(Ui.Px(this, 420), 0),
 					Margin = new Padding(0, 3, 6, 3),
 					Visible = false
 				};
 				buttons.Controls.Add(this._profileButtonsHint);
+				// It wraps at the card's inner width (R1x), set again when the card's width changes (FitProfilesCards)
+				this.FitProfileButtonsHint(this.ProfilesGroupBox.DisplayRectangle.Width);
 				this.StyleV6Control(this._profileButtonsHint);
 			}
 

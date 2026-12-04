@@ -263,9 +263,15 @@ namespace EveOPreview.View
 			control.Margin = new Padding(m.Left, Ui.RowGap / 2, m.Right, Ui.RowGap / 2);
 		}
 
-		internal static Font GetNavItemFont(string text, bool bold, int availableWidth, int availableHeight)
+		// The font a page name or the toggle's text is drawn: the page list's own font, which the window's DPI scales (S2: it was the static
+		// body font, so a 150 % window drew the names at the 100 % size), shrunk only when the text neither stands on one line in the room nor
+		// wraps inside it. The smaller sizes it tries are the body font's (8.25 to 6.5 pt) at the list font's scale
+		internal Font GetNavItemFont(string text, bool bold, int availableWidth, int availableHeight)
 		{
-			Font baseFont = bold ? BodyBoldFont : BodyFont;
+			Font listFont = this._navList?.Font ?? BodyFont;
+			FontStyle style = bold ? FontStyle.Bold : FontStyle.Regular;
+			float scale = listFont.SizeInPoints / BodyFont.SizeInPoints;
+			using Font baseFont = new Font(listFont.FontFamily, listFont.SizeInPoints, style);
 			Size singleSize = TextRenderer.MeasureText(text, baseFont, new Size(int.MaxValue, int.MaxValue), TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine);
 			if (singleSize.Width <= availableWidth)
 			{
@@ -280,7 +286,7 @@ namespace EveOPreview.View
 
 			for (float size = 8.25f; size >= 6.5f; size -= 0.5f)
 			{
-				Font candidate = new Font(FontFamily.GenericSansSerif, size, bold ? FontStyle.Bold : FontStyle.Regular);
+				Font candidate = new Font(FontFamily.GenericSansSerif, size * scale, style);
 				Size sz = TextRenderer.MeasureText(text, candidate, new Size(availableWidth, int.MaxValue), TextFormatFlags.NoPrefix | TextFormatFlags.WordBreak);
 				if (sz.Height <= availableHeight && sz.Width <= availableWidth)
 				{
@@ -294,7 +300,7 @@ namespace EveOPreview.View
 				candidate.Dispose();
 			}
 
-			return new Font(FontFamily.GenericSansSerif, 6.5f, bold ? FontStyle.Bold : FontStyle.Regular);
+			return new Font(FontFamily.GenericSansSerif, 6.5f * scale, style);
 		}
 
 		public static Rectangle GetCardTitleRectangle(GroupBox group, Graphics g = null)
@@ -518,7 +524,7 @@ namespace EveOPreview.View
 			int availableWidth = Math.Max(1, bounds.X + this.NavExpandedWidth - textLeft - Ui.Px(this, 2));
 			Rectangle textRect = new Rectangle(textLeft, bounds.Y, availableWidth, bounds.Height);
 
-			using Font navFont = GetNavItemFont(text, selected, availableWidth, bounds.Height);
+			using Font navFont = this.GetNavItemFont(text, selected, availableWidth, bounds.Height);
 			TextRenderer.DrawText(
 				g,
 				text,

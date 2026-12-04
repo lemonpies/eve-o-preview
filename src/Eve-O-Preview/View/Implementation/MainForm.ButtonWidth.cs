@@ -14,8 +14,9 @@ namespace EveOPreview.View
 
 			void Fit()
 			{
+				// Rule R4: the text and 12 px
 				int needed = TextRenderer.MeasureText(button.Text, button.Font, new Size(int.MaxValue, int.MaxValue), TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine).Width
-					+ Ui.Px(this, 16);
+					+ Ui.Px(this, 12);
 				int width = System.Math.Max(button.MinimumSize.Width, needed);
 				if (button.Width != width)
 				{
@@ -37,7 +38,7 @@ namespace EveOPreview.View
 				foreach (Button button in buttons)
 				{
 					int needed = TextRenderer.MeasureText(button.Text, button.Font, new Size(int.MaxValue, int.MaxValue), TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine).Width
-						+ Ui.Px(this, 16);
+						+ Ui.Px(this, 12);
 					width = System.Math.Max(width, needed);
 				}
 

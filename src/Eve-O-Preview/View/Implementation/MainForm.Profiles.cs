@@ -113,8 +113,10 @@ namespace EveOPreview.View
 			this.IconPreviewBox = new PictureBox
 			{
 				Name = "IconPreviewBox",
+				// (R3x, rule R6): logical px, which the page's AutoScaleMode.Dpi scales once (24 at 150 %), with the picture zoomed to the box:
+				// CenterImage drew the 16 px picture in the middle of a scaled box
 				Size = new Size(16, 16),
-				SizeMode = PictureBoxSizeMode.CenterImage,
+				SizeMode = PictureBoxSizeMode.Zoom,
 				Margin = new Padding(2, 6, 8, 3)
 			};
 			this.UpdateIconPreview(this._appIcon.Name);
@@ -204,8 +206,10 @@ namespace EveOPreview.View
 			activateButton.Click += (sender, e) => this.RunAfterClick(this.RaiseActivateSelected);
 			this._profileActivateButton = activateButton;
 
-			Button newButton = new Button { Name = "ProfileNewButton", Text = "New", Size = new Size(70, 26), Margin = new Padding(0, 3, 6, 3) };
-			this.KeepButtonWide(newButton, 70);
+			// (R4x, rule R4): no button narrower than 75. The page scales these sizes itself (AutoScaleMode.Dpi below), so they stay logical
+			// px here: Ui.Px would scale them twice
+			Button newButton = new Button { Name = "ProfileNewButton", Text = "New", Size = new Size(75, 26), Margin = new Padding(0, 3, 6, 3) };
+			this.KeepButtonWide(newButton, 75);
 			newButton.Click += (sender, e) => this.RunAfterClick(() => this.ProfileNewRequested?.Invoke());
 			this._profileNewButton = newButton;
 
@@ -214,8 +218,8 @@ namespace EveOPreview.View
 			duplicateButton.Click += (sender, e) => this.RunAfterClick(() => this.ProfileDuplicateRequested?.Invoke());
 			this._profileDuplicateButton = duplicateButton;
 
-			Button renameButton = new Button { Name = "ProfileRenameButton", Text = "Rename", Size = new Size(70, 26), Margin = new Padding(0, 3, 6, 3) };
-			this.KeepButtonWide(renameButton, 70);
+			Button renameButton = new Button { Name = "ProfileRenameButton", Text = "Rename", Size = new Size(75, 26), Margin = new Padding(0, 3, 6, 3) };
+			this.KeepButtonWide(renameButton, 75);
 			renameButton.Click += (sender, e) => this.RunAfterClick(() =>
 			{
 				if (this._profilesList.SelectedItem != null)
@@ -225,8 +229,8 @@ namespace EveOPreview.View
 			});
 			this._profileRenameButton = renameButton;
 
-			Button deleteButton = new Button { Name = "ProfileDeleteButton", Text = "Delete", Size = new Size(70, 26), Margin = new Padding(0, 3, 6, 3) };
-			this.KeepButtonWide(deleteButton, 70);
+			Button deleteButton = new Button { Name = "ProfileDeleteButton", Text = "Delete", Size = new Size(75, 26), Margin = new Padding(0, 3, 6, 3) };
+			this.KeepButtonWide(deleteButton, 75);
 			this._profileDeleteButton = deleteButton;
 			deleteButton.Click += (sender, e) => this.RunAfterClick(() =>
 			{
@@ -440,11 +444,13 @@ namespace EveOPreview.View
 			try
 			{
 				string name = string.IsNullOrEmpty(iconName) ? AppIcon.DEFAULT_NAME : iconName;
+				// The icon's own image at the window's DPI, so the box shows it sharp at 150 % (R3x)
+				Size pictureSize = new Size(Ui.Px(this, 16), Ui.Px(this, 16));
 				object res = Properties.Resources.ResourceManager.GetObject(name);
 				if (res is Icon icon)
 				{
 					using (icon)
-					using (Icon smallIcon = new Icon(icon, new Size(16, 16)))
+					using (Icon smallIcon = new Icon(icon, pictureSize))
 					{
 						Bitmap bmp = smallIcon.ToBitmap();
 						this.IconPreviewBox.Image?.Dispose();
@@ -455,7 +461,7 @@ namespace EveOPreview.View
 				{
 					using var ms = new System.IO.MemoryStream(bytes);
 					using Icon iconFromStream = new Icon(ms);
-					using Icon smallIcon = new Icon(iconFromStream, new Size(16, 16));
+					using Icon smallIcon = new Icon(iconFromStream, pictureSize);
 					Bitmap bmp = smallIcon.ToBitmap();
 					this.IconPreviewBox.Image?.Dispose();
 					this.IconPreviewBox.Image = bmp;

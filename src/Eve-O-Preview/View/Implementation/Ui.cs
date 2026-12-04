@@ -49,6 +49,23 @@ namespace EveOPreview.View
 		// a card in a column. A page that docks its cards on the page itself (Profiles) or places its labels (About) adds it
 		public const int PageContentInset = 4;
 
+		// (layout plan rules R1 to R5, logical pixels): the widest a page's content stands (R1), and the Characters page's own
+		public const int PageMaxWidth = 1080;
+		public const int CharactersPageMaxWidth = 1360;
+		// The widest a line of standalone prose or a notice wraps at (R2), and how far a sub-bullet's lines stand past its heading
+		public const int ReadingWidth = 600;
+		public const int HangingIndent = 16;
+		// A dialog's outer padding (R3)
+		public const int DialogPadding = 12;
+		// Below these page-host widths a page's cards stand in one column (R5): the general card pages, and Intel's two cards
+		public const int CardColumnBreakpoint = 640;
+		public const int IntelBreakpoint = 520;
+		// The narrowest a card in a column may be, and the Profiles card's limits (outer, with its frame): its list scrolls inside
+		public const int CardMinWidth = 240;
+		public const int ProfilesCardMinWidth = 360;
+		public const int ProfilesCardMaxWidth = 760;
+		public const int ProfilesCardMaxHeight = 480;
+
 		public static readonly UiPalette DarkPalette = new UiPalette
 		{
 			WindowBack = Color.FromArgb(32, 32, 32),
