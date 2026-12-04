@@ -292,17 +292,18 @@ Profiles store separate configuration sets in the `Profiles\` folder. Switching 
 
 | Option | Description |
 | --- | --- |
-| Profiles list | Lists all available profiles. Selecting a profile displays its name and lets you assign a profile hotkey or perform profile actions |
+| Profiles list | Lists all profiles, two lines each: a colour square in the profile's icon colour, its name, and its hotkey or "No hotkey set"; the active profile carries an **Active** tag. Nothing is selected each time the page is opened: click a profile, or use the up and down keys, to select it. Enter or a double click activates it. The buttons that act on a profile, and the profile settings card, are greyed out until a profile is selected; their tooltips say why |
+| Profile settings | Edits the selected profile: its icon and its hotkey |
 | Profile hotkey | The hotkey that switches directly to the selected profile while playing, without opening the EVE-O Preview window (**ProfileHotkeys**). Saved in `Profiles\EVE-O-Preview.profile-hotkeys`. See _Switching profiles with hotkeys_ |
-| Activate | Switches to the selected profile immediately |
-| New | Prompts for a profile name and creates a new clean profile from default settings (no characters, hotkeys or cycle groups), activating it immediately |
-| Duplicate | Prompts for a profile name and creates a copy of the active profile's settings, activating it immediately |
+| Profile icon | The icon of the selected profile (**IconName**, per profile): **IconDefault** (also for an empty or invalid value), **IconAmber**, **IconBlue**, **IconCherry**, **IconDal**, **IconDark**, **IconMint**, **IconPurple** or **IconUrns**. The active profile's icon is the one EVE-O uses for its window, taskbar and tray; another profile's is saved in that profile's file and shows when it becomes the active one |
+| Activate | Switches to the selected profile immediately (greyed out for the active profile) |
+| + New | Prompts for a profile name and creates a new clean profile from default settings (no characters, hotkeys or cycle groups), activating it immediately and selecting it |
+| Duplicate | Prompts for a profile name and creates a copy of the selected profile's settings, activating it immediately and selecting it |
 | Rename | Prompts for a new profile name and renames the selected profile, updating its file, active pointer, and profile hotkey mapping |
-| Delete | Deletes the selected profile (cannot delete the active profile) |
-| Export Active | Exports the active profile to a JSON file |
-| Import | Discovers and imports older EVE-O, EveOPlus, EVE-X-Preview / EVE MultiPreview, and EVE-APM Preview profiles, showing a preview report of kept, changed and dropped settings before saving |
-| Reset Active to Defaults | Resets the active profile back to default settings |
-| Profile icon | The icon EVE-O uses (**IconName**, per profile): **IconDefault** (also for an empty or invalid value), **IconAmber**, **IconBlue**, **IconCherry**, **IconDal**, **IconDark**, **IconMint**, **IconPurple** or **IconUrns** |
+| Delete | Deletes the selected profile (greyed out for the active profile and the last one); afterwards nothing is selected |
+| Export Active… | Exports the active profile to a JSON file |
+| Import… | Discovers and imports older EVE-O, EveOPlus, EVE-X-Preview / EVE MultiPreview, and EVE-APM Preview profiles, showing a preview report of kept, changed and dropped settings before saving |
+| Reset Active… | Resets the active profile back to default settings |
 
 #### **Setup** Tab
 A hub of launchers. Under a short header are five cards, each with a title, one line saying what it does and a button (**Setup wizard**, **Import characters**, **Import configuration**, **Preferences and look**, **EVE-O files and logs**), then **Hide advanced options**. The details of what a button starts are behind it, not on the page. The window opens on **General** at every start, not on this page.
