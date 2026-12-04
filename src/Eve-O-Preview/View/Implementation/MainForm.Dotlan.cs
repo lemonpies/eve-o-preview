@@ -637,18 +637,6 @@ namespace EveOPreview.View
 			int wanted = Math.Max(Ui.Px(this, 160), widest + Ui.Px(this, 30));
 			int room = row?.MaximumSize.Width ?? 0;
 			int width = room > 0 ? Math.Min(wanted, Math.Max(1, room - box.Margin.Horizontal)) : wanted;
-			// (I3): the box stands beside its label, narrower than it wants, while its longest choice still shows whole (the text, the drop-down
-			// arrow and the box's frame); only a line with less room puts it under its label. A German label ("Hauptaktion (ein Klick):") put it
-			// under itself in a half-page card for 8 px
-			if (room > 0 && row.Controls.Count > 1 && row.Controls[0] is Label label)
-			{
-				int beside = room - label.PreferredSize.Width - label.Margin.Horizontal - box.Margin.Horizontal;
-				if (beside < width && beside >= widest + Ui.Px(this, 24))
-				{
-					width = beside;
-				}
-			}
-
 			if (box.Width != width)
 			{
 				box.Width = width;

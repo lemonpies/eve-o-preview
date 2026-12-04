@@ -9,6 +9,10 @@ namespace EveOPreview.View
 	// too are gone) fits them to the width the page is about to get, as wide as the profile list needs, not the whole page
 	public partial class MainForm
 	{
+		// The Profiles card's widest content earlier gave the card its own limits (Ui.ProfilesCardMinWidth to Ui.ProfilesCardMaxWidth): the
+		// Files and logs card is never narrower than it (MainForm.FilesAndLogs.cs)
+		private const int ProfilesCardMaxContent = 440;
+
 		/// <summary>
 		/// Fits the cards of a stacked page for the page width it is about to get; false for any other page
 		/// </summary>

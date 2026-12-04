@@ -17,8 +17,10 @@ namespace EveOPreview.View
 		private bool _syncingAboutHost;
 
 		// (A2): the description's bullet lines and the lines after them, each a label of its own under DescriptionLabel, with how far (logical
-		// px) its text stands past the description's. A bullet's wrapped lines then start under its own text, not at the page's edge
+		// px) its text stands past the description's. A bullet's wrapped lines then start under its own text, not at the page's edge. They
+		// stand in a flow of their own, indented by their margins, as a row placed further in on purpose does (the alignment rule)
 		private readonly List<(Label Label, int Indent)> _aboutDescriptionParts = new List<(Label, int)>();
+		private FlowLayoutPanel _aboutDescriptionPartsPanel;
 
 		// The text the split left in DescriptionLabel: another text there is a new one (the page's localization) and is split again
 		private string _aboutDescriptionHead;
@@ -102,21 +104,18 @@ namespace EveOPreview.View
 					CcpNoticeLabelName
 				};
 
+				// The labels' own padding (4 above and 4 below) keeps their paragraphs apart: with a gap between them too, the German page asked 548
+				// of the 540 the host has at 780x600 once the notice wrapped at the reading width (A1)
 				foreach (string controlName in stackedNames)
 				{
 					if (aboutPanel.Controls[controlName] is Label label)
 					{
-						y = this.PlaceAboutLabel(label, left, 0, readingWidth, room, y);
+						y = this.PlaceAboutLabel(label, left, readingWidth, room, y);
 						if (controlName == "DescriptionLabel")
 						{
-							// The description's parts follow it with no gap: they are its lines
-							foreach ((Label part, int indent) in this._aboutDescriptionParts)
-							{
-								y = this.PlaceAboutLabel(part, left, Ui.Px(this, indent), readingWidth, room, y);
-							}
+							// The description's parts follow it: they are its lines
+							y = this.PlaceAboutDescriptionParts(label, left, readingWidth, room, y);
 						}
-
-						y += gap;
 					}
 				}
 
@@ -125,7 +124,7 @@ namespace EveOPreview.View
 				int maxBottom = 0;
 				foreach (Control placed in aboutPanel.Controls)
 				{
-					if (placed is Label)
+					if (placed is Label || placed == this._aboutDescriptionPartsPanel)
 					{
 						maxBottom = Math.Max(maxBottom, placed.Bottom);
 					}
@@ -149,17 +148,46 @@ namespace EveOPreview.View
 			}
 		}
 
-		// Puts a label of the stack at y, its text indent px past the others' left, wrapping at min(the room, the reading width) from the
-		// others' left, so an indented part ends where the description does. The y under it is returned
-		private int PlaceAboutLabel(Label label, int left, int indent, int readingWidth, int room, int y)
+		// Puts a label of the stack at y, its text at the stack's left, wrapping at min(the room, the reading width). The y under it is returned
+		private int PlaceAboutLabel(Label label, int left, int readingWidth, int room, int y)
 		{
 			if (!label.AutoSize) label.AutoSize = true;
 			int baseLeft = left - label.Padding.Left;
-			Size maxSz = new Size(Math.Max(1, Math.Min(readingWidth, room - baseLeft) - indent), 0);
+			Size maxSz = new Size(Math.Max(1, Math.Min(readingWidth, room - baseLeft)), 0);
 			if (label.MaximumSize != maxSz) label.MaximumSize = maxSz;
-			Point loc = new Point(baseLeft + indent, y);
+			Point loc = new Point(baseLeft, y);
 			if (label.Location != loc) label.Location = loc;
 			return label.Bottom;
+		}
+
+		// The description's parts under it, in their flow at the description's left and width: each part indented by its margin and wrapping
+		// where the description does. The y under them is returned
+		private int PlaceAboutDescriptionParts(Label description, int left, int readingWidth, int room, int y)
+		{
+			FlowLayoutPanel panel = this._aboutDescriptionPartsPanel;
+			if (panel == null)
+			{
+				return y;
+			}
+
+			int baseLeft = left - description.Padding.Left;
+			int width = Math.Max(1, Math.Min(readingWidth, room - baseLeft));
+			// A text with no bullets left no parts: the flow is empty and takes no height
+			int height = 0;
+			foreach ((Label part, int indent) in this._aboutDescriptionParts)
+			{
+				int indentPx = Ui.Px(this, indent);
+				Padding margin = new Padding(indentPx, 0, 0, 0);
+				if (part.Margin != margin) part.Margin = margin;
+				Size max = new Size(Math.Max(1, width - indentPx), 0);
+				if (part.MaximumSize != max) part.MaximumSize = max;
+				height += part.Height;
+			}
+
+			Rectangle bounds = new Rectangle(baseLeft, y, width, height);
+			if (panel.Bounds != bounds) panel.Bounds = bounds;
+			panel.PerformLayout();
+			return panel.Bottom;
 		}
 
 		// (A2): DescriptionLabel's localized text is lines joined by a line feed. Its lines up to the first bullet stay in it; every bullet
@@ -175,7 +203,7 @@ namespace EveOPreview.View
 
 			foreach ((Label old, _) in this._aboutDescriptionParts)
 			{
-				aboutPanel.Controls.Remove(old);
+				old.Parent?.Controls.Remove(old);
 				old.Dispose();
 			}
 
@@ -201,6 +229,22 @@ namespace EveOPreview.View
 				return;
 			}
 
+			if (this._aboutDescriptionPartsPanel == null)
+			{
+				this._aboutDescriptionPartsPanel = new FlowLayoutPanel
+				{
+					Name = "DescriptionPartsPanel",
+					FlowDirection = FlowDirection.TopDown,
+					WrapContents = false,
+					AutoSize = false,
+					BackColor = Color.Transparent,
+					Margin = new Padding(0),
+					Padding = new Padding(0),
+					Size = Size.Empty
+				};
+				aboutPanel.Controls.Add(this._aboutDescriptionPartsPanel);
+			}
+
 			List<string> block = new List<string>();
 			bool underBullet = false;
 			for (int i = first; i < lines.Length; i++)
@@ -214,14 +258,14 @@ namespace EveOPreview.View
 					continue;
 				}
 
-				this.AddAboutDescriptionPart(aboutPanel, description, open, string.Join("\n", block), close, 0);
+				this.AddAboutDescriptionPart(description, open, string.Join("\n", block), close, 0);
 				block.Clear();
 				underBullet |= bullet;
 				int depth = subBullet && underBullet ? 2 : 1;
-				this.AddAboutDescriptionPart(aboutPanel, description, open, lines[i].TrimStart(), close, depth * Ui.HangingIndent);
+				this.AddAboutDescriptionPart(description, open, lines[i].TrimStart(), close, depth * Ui.HangingIndent);
 			}
 
-			this.AddAboutDescriptionPart(aboutPanel, description, open, string.Join("\n", block), close, 0);
+			this.AddAboutDescriptionPart(description, open, string.Join("\n", block), close, 0);
 
 			// The description and its parts read as one block: the space under it (as much as above it) goes under its last part
 			Padding p = description.Padding;
@@ -258,7 +302,8 @@ namespace EveOPreview.View
 			return line.TrimStart().StartsWith("- ", StringComparison.Ordinal);
 		}
 
-		private void AddAboutDescriptionPart(Panel aboutPanel, Label description, string open, string text, string close, int indent)
+		// A part in the description's look, in the parts' flow; its margin and width are the layout's (PlaceAboutDescriptionParts)
+		private void AddAboutDescriptionPart(Label description, string open, string text, string close, int indent)
 		{
 			if (string.IsNullOrWhiteSpace(text))
 			{
@@ -273,10 +318,10 @@ namespace EveOPreview.View
 				BackColor = description.BackColor,
 				ForeColor = description.ForeColor,
 				Font = description.Font,
-				Margin = description.Margin,
+				Margin = new Padding(0),
 				Padding = new Padding(description.Padding.Left, 0, description.Padding.Right, 0)
 			};
-			aboutPanel.Controls.Add(part);
+			this._aboutDescriptionPartsPanel.Controls.Add(part);
 			this._aboutDescriptionParts.Add((part, indent));
 		}
 

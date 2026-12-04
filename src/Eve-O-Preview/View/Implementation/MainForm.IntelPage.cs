@@ -139,26 +139,15 @@ namespace EveOPreview.View
 				int room = Math.Min(this._intelCardsPanel.Parent.ClientSize.Width, Ui.Px(this, Ui.PageMaxWidth));
 				int host = this._pageHost?.ClientSize.Width ?? room;
 				bool twoColumns = host >= Ui.Px(this, Ui.IntelBreakpoint);
-				int edge = Ui.Px(this, 2);
-				int halfGap = Ui.Px(this, Ui.GroupGap) / 2;
-				Padding first = twoColumns ? new Padding(edge, edge, halfGap, edge) : new Padding(edge);
-				Padding second = twoColumns ? new Padding(halfGap, edge, edge, edge) : new Padding(edge);
-				int groupW = twoColumns ? (room - first.Horizontal - second.Horizontal) / 2 : room - first.Horizontal;
+				// The cards' margins are half of Ui.GroupGap on each side (StyleV6GroupBox): two cards side by side are a gap apart
+				int first = this.IntelGroupBox.Margin.Horizontal;
+				int second = this.DotlanGroupBox.Margin.Horizontal;
+				int groupW = twoColumns ? (room - first - second) / 2 : room - first;
 				groupW = Math.Max(Ui.Px(this, Ui.CardMinWidth), groupW);
 				FlowDirection direction = twoColumns ? FlowDirection.LeftToRight : FlowDirection.TopDown;
 				if (this._intelCardsPanel.FlowDirection != direction)
 				{
 					this._intelCardsPanel.FlowDirection = direction;
-				}
-
-				if (this.IntelGroupBox.Margin != first)
-				{
-					this.IntelGroupBox.Margin = first;
-				}
-
-				if (this.DotlanGroupBox.Margin != second)
-				{
-					this.DotlanGroupBox.Margin = second;
 				}
 
 				this.FitIntelCheckBox(this.IntelButtonCheckBox, this.IntelCardLineWidth(this.IntelGroupBox, groupW, this.IntelButtonCheckBox));
