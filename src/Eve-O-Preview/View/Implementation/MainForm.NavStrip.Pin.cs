@@ -99,6 +99,8 @@ namespace EveOPreview.View
 			}
 
 			this._navPinToggle.AccessibleName = this._navPinToggle.Text;
+			// The other text may need another line
+			this.LayoutNavPinToggle();
 			this._navPinToggle.Invalidate();
 		}
 
@@ -208,7 +210,8 @@ namespace EveOPreview.View
 			}
 		}
 
-		// The toggle lies on the bottom of the list and is as wide as the list; the list's edge goes on over it
+		// The toggle lies on the bottom of the list and is as wide as the list; the list's edge goes on over it. The list ends on the footer,
+		// so the toggle's bottom stays above it
 		private void LayoutNavPinToggle()
 		{
 			if (this._navPinToggle == null || this._navList == null)
@@ -216,11 +219,28 @@ namespace EveOPreview.View
 				return;
 			}
 
-			int height = this._navPinToggle.Height;
+			int height = this.NavPinToggleHeight();
 			this._navPinToggle.SetBounds(this._navList.Left, this._navList.Bottom - height, this._navList.Width, height);
 			this._navPinToggle.EdgeVisible = this.NavStrip.EdgeVisible;
 			this._navPinToggle.EdgeColor = this.NavStrip.EdgeColor;
 			this._navPinToggle.Invalidate();
+		}
+
+		// (S1, rule R4): the toggle is as high as its text needs at the page list's font, wrapped at the room the open list gives it: one line
+		// or two, never more, with room above and below; never less than a page's row. Its text was shrunk to fit a row's height
+		private int NavPinToggleHeight()
+		{
+			int rowHeight = Ui.Px(this, Ui.NavItemHeight);
+			if (string.IsNullOrEmpty(this._navPinToggle.Text))
+			{
+				return rowHeight;
+			}
+
+			Font font = this._navList.Font;
+			TextFormatFlags flags = TextFormatFlags.NoPrefix;
+			int oneLine = TextRenderer.MeasureText(this._navPinToggle.Text, font, new Size(int.MaxValue, int.MaxValue), flags | TextFormatFlags.SingleLine).Height;
+			int wrapped = TextRenderer.MeasureText(this._navPinToggle.Text, font, new Size(Math.Max(1, this.NavTextWidth), int.MaxValue), flags | TextFormatFlags.WordBreak).Height;
+			return Math.Max(rowHeight, Math.Min(wrapped, 2 * oneLine) + Ui.Px(this, 8));
 		}
 
 		// The list over the page, the toggle over the list
@@ -266,7 +286,7 @@ namespace EveOPreview.View
 			int textLeft = icon.Right + Ui.Px(this, 4);
 			int availableWidth = Math.Max(1, this.NavExpandedWidth - textLeft - Ui.Px(this, 2));
 			Rectangle textRect = new Rectangle(textLeft, bounds.Y, availableWidth, bounds.Height);
-			using Font font = GetNavItemFont(toggle.Text, false, availableWidth, bounds.Height);
+			using Font font = this.GetNavItemFont(toggle.Text, false, availableWidth, bounds.Height);
 			TextRenderer.DrawText(g, toggle.Text, font, textRect, toggle.Checked ? pal.NavSelectedText : pal.NavText,
 				TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix);
 		}

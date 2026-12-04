@@ -293,25 +293,14 @@ namespace EveOPreview.View
 				return;
 			}
 
-			if (page == this.GeneralTabPage)
+			// (S5): a page with a layout of its own gets the size the host gives it first, and its layout runs once, at that width. It ran
+			// before the page was sized and again after it, when the width changed; now it runs again only when its own layout changed the
+			// minimum so far that the page's width changes with it
+			bool ownLayout = this.HasOwnPageLayout(page);
+			if (ownLayout)
 			{
-				this.UpdateGeneralLayout();
-			}
-			else if (page == this.ThumbnailTabPage)
-			{
-				this.UpdatePreviewsLayout();
-			}
-			else if (page == this.OverlayTabPage)
-			{
-				this.UpdateOverlayLayout();
-			}
-			else if (page == this._profileGeneralPage)
-			{
-				this.UpdateProfileGeneralLayout();
-			}
-			else if (page == this._intelPage)
-			{
-				this.UpdateIntelLayout();
+				this.SizePageInHost(page);
+				this.RunOwnPageLayout(page);
 			}
 
 			int minW = page.MinimumSize.Width > 0 ? page.MinimumSize.Width : Ui.Px(this, 560);
@@ -347,28 +336,9 @@ namespace EveOPreview.View
 					page.Size = targetSize;
 					page.PerformLayout();
 				});
-				if (widthChanged)
+				if (widthChanged && ownLayout)
 				{
-					if (page == this.GeneralTabPage)
-					{
-						this.UpdateGeneralLayout();
-					}
-					else if (page == this.ThumbnailTabPage)
-					{
-						this.UpdatePreviewsLayout();
-					}
-					else if (page == this.OverlayTabPage)
-					{
-						this.UpdateOverlayLayout();
-					}
-					else if (page == this._profileGeneralPage)
-					{
-						this.UpdateProfileGeneralLayout();
-					}
-					else if (page == this._intelPage)
-					{
-						this.UpdateIntelLayout();
-					}
+					this.RunOwnPageLayout(page);
 				}
 			}
 			else
@@ -386,6 +356,57 @@ namespace EveOPreview.View
 				{
 					this.SyncAboutHost(page);
 				}
+			}
+		}
+
+		// The pages whose layout the host runs itself (RunOwnPageLayout)
+		private bool HasOwnPageLayout(UserControl page)
+		{
+			return page == this.GeneralTabPage || page == this.ThumbnailTabPage || page == this.OverlayTabPage
+				|| page == this._profileGeneralPage || page == this._intelPage;
+		}
+
+		private void RunOwnPageLayout(UserControl page)
+		{
+			if (page == this.GeneralTabPage)
+			{
+				this.UpdateGeneralLayout();
+			}
+			else if (page == this.ThumbnailTabPage)
+			{
+				this.UpdatePreviewsLayout();
+			}
+			else if (page == this.OverlayTabPage)
+			{
+				this.UpdateOverlayLayout();
+			}
+			else if (page == this._profileGeneralPage)
+			{
+				this.UpdateProfileGeneralLayout();
+			}
+			else if (page == this._intelPage)
+			{
+				this.UpdateIntelLayout();
+			}
+		}
+
+		// The page at the size the host gives it with the minimum it asked last: the host's size, and its client size when that minimum
+		// makes it scroll
+		private void SizePageInHost(UserControl page)
+		{
+			int minW = page.MinimumSize.Width > 0 ? page.MinimumSize.Width : Ui.Px(this, 560);
+			int minH = page.MinimumSize.Height > 0 ? page.MinimumSize.Height : Ui.Px(this, 380);
+			bool fitsWithoutScroll = (minW <= this._pageHost.Width) && (minH <= this._pageHost.Height);
+			Size size = new Size(
+				Math.Max(minW, fitsWithoutScroll ? this._pageHost.Width : this._pageHost.ClientSize.Width),
+				Math.Max(minH, fitsWithoutScroll ? this._pageHost.Height : this._pageHost.ClientSize.Height));
+			if (page.Size != size)
+			{
+				this.WithoutPageLayout(() =>
+				{
+					page.Size = size;
+					page.PerformLayout();
+				});
 			}
 		}
 
@@ -485,147 +506,6 @@ namespace EveOPreview.View
 			}
 		}
 
-		private bool _updatingAboutLayout;
-
-		public void UpdateAboutLayout()
-		{
-			if (this._updatingAboutLayout || this.AboutTabPage == null)
-			{
-				return;
-			}
-
-			Panel aboutPanel = this.AboutTabPage.Controls["AboutPanel"] as Panel;
-			if (aboutPanel == null || aboutPanel.ClientSize.Width <= 0)
-			{
-				return;
-			}
-
-			this._updatingAboutLayout = true;
-			Size minBeforePass = this.AboutTabPage.MinimumSize;
-			try
-			{
-				int padRight = Ui.Px(this, 24);
-				int maxRight = Math.Min(
-					Ui.Px(this, 460),
-					Math.Max(Ui.Px(this, 100), aboutPanel.ClientSize.Width - padRight));
-				int noticeRight = Math.Max(maxRight, aboutPanel.ClientSize.Width - padRight);
-				int gap = Ui.Px(this, 4);
-
-				// the name and the lines under it start where the cards of the other pages do (the name stood 5 px in from the lines)
-				int left = Ui.Px(this, Ui.PageContentInset);
-				foreach (string leftName in new[] { "NameLabel", "DescriptionLabel", "CreditMaintLabel", "DocumentationLinkLabel", "DocumentationLink", "RuntimeRequirementLabel", CcpNoticeLabelName })
-				{
-					Control aligned = aboutPanel.Controls[leftName];
-					// The text starts at the control's left plus its padding: the lines under the name carry a 9 px left padding
-					if (aligned != null && aligned.Left != left - aligned.Padding.Left)
-					{
-						aligned.Left = left - aligned.Padding.Left;
-					}
-				}
-
-				Control nameLabel = aboutPanel.Controls["NameLabel"];
-				Control versionLabel = aboutPanel.Controls["VersionLabel"];
-				if (nameLabel is Label nl)
-				{
-					if (!nl.AutoSize) nl.AutoSize = true;
-					Size nlMax = new Size(Math.Max(1, maxRight - nl.Left), 0);
-					if (nl.MaximumSize != nlMax) nl.MaximumSize = nlMax;
-				}
-				if (versionLabel is Label vl)
-				{
-					if (nameLabel != null)
-					{
-						int minVersionLeft = Ui.Px(this, 155);
-						Point vlLoc = new Point(Math.Max(minVersionLeft, nameLabel.Right + Ui.Px(this, 12)), vl.Top);
-						if (vl.Location != vlLoc) vl.Location = vlLoc;
-					}
-					if (!vl.AutoSize) vl.AutoSize = true;
-					Size vlMax = new Size(Math.Max(1, maxRight - vl.Left), 0);
-					if (vl.MaximumSize != vlMax) vl.MaximumSize = vlMax;
-				}
-
-				int y = Ui.Px(this, 34);
-				if (nameLabel != null)
-				{
-					y = Math.Max(y, nameLabel.Bottom + gap);
-				}
-				if (versionLabel != null)
-				{
-					y = Math.Max(y, versionLabel.Bottom + gap);
-				}
-
-				string[] stackedNames = new string[]
-				{
-					"DescriptionLabel",
-					"CreditMaintLabel",
-					"DocumentationLinkLabel",
-					"DocumentationLink",
-					"RuntimeRequirementLabel",
-					CcpNoticeLabelName
-				};
-
-				foreach (string controlName in stackedNames)
-				{
-					if (aboutPanel.Controls[controlName] is Label label)
-					{
-						if (!label.AutoSize) label.AutoSize = true;
-						// The notice is a long block of legal text: it takes the panel's width, not the 460 px the short lines keep, so that it
-						// is the fewest lines and the page fits the host at the default size without a scroll bar
-						int labelRight = controlName == CcpNoticeLabelName ? noticeRight : maxRight;
-						Size maxSz = new Size(Math.Max(1, labelRight - label.Left), 0);
-						if (label.MaximumSize != maxSz) label.MaximumSize = maxSz;
-						Point loc = new Point(label.Left, y);
-						if (label.Location != loc) label.Location = loc;
-						y = label.Bottom + gap;
-					}
-				}
-
-				// The labels the layout just placed, never Visible (an unshown form reports false for every control): the page asks for the
-				// lowest label bottom, so the host scrolls instead of clipping the notice that the stack puts last
-				int maxBottom = 0;
-				foreach (Control placed in aboutPanel.Controls)
-				{
-					if (placed is Label)
-					{
-						maxBottom = Math.Max(maxBottom, placed.Bottom);
-					}
-				}
-
-				Control aboutTopPanel = this.AboutTabPage.Controls["AboutTopFlowPanel"];
-				int panelChrome = aboutPanel.Height - aboutPanel.ClientSize.Height;
-				int requiredPageHeight = (aboutTopPanel?.Height ?? 0) + panelChrome + maxBottom + gap + this.AboutTabPage.Padding.Vertical;
-				this.AboutTabPage.MinimumSize = new Size(Ui.Px(this, 515), Math.Max(Ui.Px(this, 345), requiredPageHeight));
-			}
-			finally
-			{
-				this._updatingAboutLayout = false;
-			}
-
-			// The host sizes the page in front and decides its scroll bar from this minimum: when what the page asks changes without the
-			// host being resized (a language change), it is told, so a bar the old minimum asked for goes away with it
-			if (!this._syncingAboutHost && minBeforePass != this.AboutTabPage.MinimumSize && this.HostedPage() == this.AboutTabPage)
-			{
-				this.SyncAboutHost(this.AboutTabPage);
-			}
-		}
-
-		// One host pass may follow a changed minimum; the pass it starts neither asks for another nor repeats itself, so the two layouts
-		// never call each other more than once, even at a width where the wrap flips the minimum each time
-		private bool _syncingAboutHost;
-
-		private void SyncAboutHost(UserControl page)
-		{
-			this._syncingAboutHost = true;
-			try
-			{
-				this.LayoutPageInHost(page);
-			}
-			finally
-			{
-				this._syncingAboutHost = false;
-			}
-		}
-
 		private void RegisterAllPages()
 		{
 			this._pages.Clear();
@@ -713,6 +593,12 @@ namespace EveOPreview.View
 				aboutPanel.Controls.Add(this.CreateCcpNoticeLabel());
 				aboutPanel.BringToFront();
 				aboutPanel.Resize += (s, e) => this.UpdateAboutLayout();
+				// A new language puts the whole description back in its label: it is split into its parts again (MainForm.About.cs)
+				if (aboutPanel.Controls["DescriptionLabel"] is Label description)
+				{
+					description.TextChanged += (s, e) => this.UpdateAboutLayout();
+				}
+
 				this.UpdateAboutLayout();
 			}
 

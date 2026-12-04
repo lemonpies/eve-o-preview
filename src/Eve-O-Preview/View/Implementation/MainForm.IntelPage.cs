@@ -120,9 +120,11 @@ namespace EveOPreview.View
 			this.UpdateIntelLayout();
 		}
 
-		// A card as wide as a card's text may be (Ui.CardTextMaxWidth) plus its frame, narrower only when the page is: its box and its line
-		// wrap inside it. Its height is measured as the two-column pages measure theirs (NaturalCardHeight): the group box's own auto-size
-		// left the reset button past the card's bottom where its line wraps longer (de-DE at 100%, nl-NL at 150%; WindowWalkerTests)
+		// (I1, I2, rules R1, R2, R5): the two cards stand side by side in two columns of one width, Ui.GroupGap apart, in a page host from
+		// Ui.IntelBreakpoint wide, and one under the other in a narrower one; the content is no wider than Ui.PageMaxWidth and a card no
+		// narrower than Ui.CardMinWidth. Their boxes and lines wrap at the card's inner width. A card's height is measured as the
+		// two-column pages measure theirs (NaturalCardHeight): the group box's own auto-size left the reset button past the card's bottom
+		// where its line wraps longer (de-DE at 100%, nl-NL at 150%; WindowWalkerTests). The page asks the height its cards take
 		private void UpdateIntelLayout()
 		{
 			if (this.BatchingPageLayout || this._updatingIntelLayout || (this._intelCardsPanel == null) || (this.IntelGroupBox == null) || (this.DotlanGroupBox == null) || (this._dotlanPageRow == null)
@@ -134,19 +136,31 @@ namespace EveOPreview.View
 			this._updatingIntelLayout = true;
 			try
 			{
-				int available = Math.Max(Ui.Px(this, 240), this._intelCardsPanel.Parent.ClientSize.Width - Ui.Px(this, 4));
-				int groupW = Math.Min(available, this.CardTextMaxWidth + Ui.Px(this, 16));
+				int room = Math.Min(this._intelCardsPanel.Parent.ClientSize.Width, Ui.Px(this, Ui.PageMaxWidth));
+				int host = this._pageHost?.ClientSize.Width ?? room;
+				bool twoColumns = host >= Ui.Px(this, Ui.IntelBreakpoint);
+				// The cards' margins are half of Ui.GroupGap on each side (StyleV6GroupBox): two cards side by side are a gap apart
+				int first = this.IntelGroupBox.Margin.Horizontal;
+				int second = this.DotlanGroupBox.Margin.Horizontal;
+				int groupW = twoColumns ? (room - first - second) / 2 : room - first;
+				groupW = Math.Max(Ui.Px(this, Ui.CardMinWidth), groupW);
+				FlowDirection direction = twoColumns ? FlowDirection.LeftToRight : FlowDirection.TopDown;
+				if (this._intelCardsPanel.FlowDirection != direction)
+				{
+					this._intelCardsPanel.FlowDirection = direction;
+				}
 
-				this.UpdateMultilineCheckBox(this.IntelButtonCheckBox, this.IntelCardLineWidth(this.IntelGroupBox, groupW, this.IntelButtonCheckBox));
-				this.UpdateMultilineCheckBox(this.IntelButtonHideCheckBox, this.IntelCardLineWidth(this.IntelGroupBox, groupW, this.IntelButtonHideCheckBox));
+				this.FitIntelCheckBox(this.IntelButtonCheckBox, this.IntelCardLineWidth(this.IntelGroupBox, groupW, this.IntelButtonCheckBox));
+				this.FitIntelCheckBox(this.IntelButtonHideCheckBox, this.IntelCardLineWidth(this.IntelGroupBox, groupW, this.IntelButtonHideCheckBox));
 				this.FitIntelKeyRow(this.IntelCardLineWidth(this.IntelGroupBox, groupW, this._intelKeyRow));
 				this.UpdateHintLabel(this.IntelButtonHintLabel, this.IntelCardLineWidth(this.IntelGroupBox, groupW, this.IntelButtonHintLabel));
-				this.UpdateMultilineCheckBox(this.DotlanButtonCheckBox, this.IntelCardLineWidth(this.DotlanGroupBox, groupW, this.DotlanButtonCheckBox));
-				this.UpdateMultilineCheckBox(this.DotlanButtonHideCheckBox, this.IntelCardLineWidth(this.DotlanGroupBox, groupW, this.DotlanButtonHideCheckBox));
+				this.FitIntelCheckBox(this.DotlanButtonCheckBox, this.IntelCardLineWidth(this.DotlanGroupBox, groupW, this.DotlanButtonCheckBox));
+				this.FitIntelCheckBox(this.DotlanButtonHideCheckBox, this.IntelCardLineWidth(this.DotlanGroupBox, groupW, this.DotlanButtonHideCheckBox));
 				this.FitDotlanPageRow(this.IntelCardLineWidth(this.DotlanGroupBox, groupW, this._dotlanPageRow));
 				this.UpdateHintLabel(this.DotlanButtonHintLabel, this.IntelCardLineWidth(this.DotlanGroupBox, groupW, this.DotlanButtonHintLabel));
 				this.FitIntelCard(this.IntelGroupBox, groupW);
 				this.FitIntelCard(this.DotlanGroupBox, groupW);
+				this.FitIntelPageHeight();
 			}
 			finally
 			{
@@ -154,13 +168,67 @@ namespace EveOPreview.View
 			}
 		}
 
+		// I1: the page's minimum height is its lowest card's bottom and the page's padding under it, measured on every layout (it was a fixed
+		// 345, so the host never scrolled a page that was taller and cut it)
+		private void FitIntelPageHeight()
+		{
+			this._intelCardsPanel.PerformLayout();
+			int bottom = 0;
+			foreach (Control card in new Control[] { this.IntelGroupBox, this.DotlanGroupBox })
+			{
+				bottom = Math.Max(bottom, MainForm.GetControlBottomIn(card, this._intelPage) + card.Margin.Bottom);
+			}
+
+			Size min = new Size(Ui.Px(this, 515), bottom + this._intelPage.Padding.Bottom);
+			if (this._intelPage.MinimumSize != min)
+			{
+				this._intelPage.MinimumSize = min;
+			}
+		}
+
 		// How wide a line of a card the width given may be: inside the card's frame (its padding and border as they are scaled now) and the
-		// line's own margins, and never wider than a card's text may be. A fixed 16 px frame left the Dotlan card's hint 10 px past the card's
-		// inner edge once a scale had grown the padding (sv-SE at 150%; WindowWalkerTests)
+		// line's own margins. A fixed 16 px frame left the Dotlan card's hint 10 px past the card's inner edge once a scale had grown the
+		// padding (sv-SE at 150%; WindowWalkerTests)
 		private int IntelCardLineWidth(GroupBox card, int groupW, Control line)
 		{
 			int frame = Math.Max(0, card.Width - card.DisplayRectangle.Width);
-			return Math.Max(1, Math.Min(this.CardTextMaxWidth, groupW - frame - line.Margin.Horizontal));
+			return Math.Max(1, groupW - frame - line.Margin.Horizontal);
+		}
+
+		// (I3): a check box of the page as wide as its line and as high as its text, wrapped at that width less the check glyph and measured
+		// without padding, as the text is drawn. The page sized its boxes with the shared helper (UpdateMultilineCheckBox), which measures
+		// with the padding and a wider glyph: a text that fits on one line was given two lines' height (25 px under the Dotlan box)
+		private void FitIntelCheckBox(CheckBox box, int width)
+		{
+			Size max = new Size(width, 0);
+			if (box.MaximumSize != max)
+			{
+				box.MaximumSize = max;
+			}
+
+			TextFormatFlags flags = (box.UseMnemonic ? TextFormatFlags.Default : TextFormatFlags.NoPrefix) | TextFormatFlags.NoPadding | TextFormatFlags.WordBreak;
+			int textWidth = Math.Max(1, width - Ui.Px(this, 20));
+			int textHeight = TextRenderer.MeasureText(box.Text, box.Font, new Size(textWidth, int.MaxValue), flags).Height;
+			if (box.AutoSize)
+			{
+				box.AutoSize = false;
+			}
+
+			if (box.CheckAlign != ContentAlignment.TopLeft)
+			{
+				box.CheckAlign = ContentAlignment.TopLeft;
+			}
+
+			if (box.TextAlign != ContentAlignment.TopLeft)
+			{
+				box.TextAlign = ContentAlignment.TopLeft;
+			}
+
+			Size size = new Size(width, Math.Max(Ui.Px(this, 17), textHeight + Ui.Px(this, 4)));
+			if (box.Size != size)
+			{
+				box.Size = size;
+			}
 		}
 
 		// One card of the page at the width given and at the height its lines need

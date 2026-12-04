@@ -100,6 +100,12 @@ namespace EveOPreview.View
 			this._navList.Enter += (s, e) => this.NavFocusEntered();
 			this._navList.Leave += (s, e) => this.NavFocusLeft();
 			this._navList.KeyDown += this.NavList_KeyDown;
+			// A new font (the window's DPI changed) changes the rows and the toggle's text
+			this._navList.FontChanged += (s, e) =>
+			{
+				this.ApplyNavItemHeight();
+				this.LayoutNavPinToggle();
+			};
 
 			this.InitNavPinToggle();
 
@@ -165,8 +171,20 @@ namespace EveOPreview.View
 				return;
 			}
 
+			this.ApplyNavItemHeight();
 			this._navList.SetBounds(this._navSpacer.Left, this._navSpacer.Top, this._navList.Width, this._navSpacer.Height);
 			this.LayoutNavPinToggle();
+		}
+
+		// (S2, rule R6): a page's row is NavItemHeight at the window's DPI. Set again when the list is laid out or its font changes, as a move
+		// to a screen of another DPI does both; it was set once, when the window was made
+		private void ApplyNavItemHeight()
+		{
+			int itemHeight = Ui.Px(this, Ui.NavItemHeight);
+			if (this._navList.ItemHeight != itemHeight)
+			{
+				this._navList.ItemHeight = itemHeight;
+			}
 		}
 
 		private void SetNavWidth(int width)

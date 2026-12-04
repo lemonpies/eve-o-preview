@@ -59,6 +59,8 @@ namespace EveOPreview.View
 			?? typeof(Control).GetField("clientHeight", BindingFlags.Instance | BindingFlags.NonPublic);
 
 		private PictureBox _windowIconBox;
+		// The size of the image the icon box holds, in px (0: none made yet)
+		private int _windowChromeIconSize;
 		private Label _windowTitleLabel;
 		private Button _minimizeButton;
 		private Button _closeButton;
@@ -229,7 +231,7 @@ namespace EveOPreview.View
 			this._windowIconBox = new PictureBox
 			{
 				Name = "WindowIconBox",
-				SizeMode = PictureBoxSizeMode.StretchImage,
+				SizeMode = PictureBoxSizeMode.Zoom,
 				Size = new Size(this.ScaleLogical(16), this.ScaleLogical(16)),
 				TabStop = false
 			};
@@ -373,6 +375,12 @@ namespace EveOPreview.View
 				int iconSz = this.ScaleLogical(16);
 				int iconY = Math.Max(edge, (topBarH - iconSz) / 2);
 				this._windowIconBox.Bounds = new Rectangle(gap, iconY, iconSz, iconSz);
+				// (S3): the icon is drawn from its own image of the box's size, made again when the DPI changes the box's size (it was made
+				// once, when the window was made, and stretched)
+				if (this._windowChromeIconSize != Math.Max(16, iconSz))
+				{
+					this.SyncWindowChromeIcon();
+				}
 			}
 
 			if (this._windowTitleLabel != null)
@@ -431,7 +439,8 @@ namespace EveOPreview.View
 
 			try
 			{
-				int sz = Math.Max(16, Ui.Px(this, 16));
+				int sz = Math.Max(16, this.ScaleLogical(16));
+				this._windowChromeIconSize = sz;
 				using (Icon sized = new Icon(this.Icon, new Size(sz, sz)))
 				{
 					Image previous = this._windowIconBox.Image;
