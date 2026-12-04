@@ -22,6 +22,9 @@ namespace EveOPreview.View.Controls
 
 		private string _extraSuffix = string.Empty;
 		private bool _updating;
+		private int _maxVisibleRows = 4;
+		private int _logicalMinimumWidth;
+		private bool _sizingToPreferred;
 
 		public event EventHandler ValueChanged;
 
@@ -45,6 +48,7 @@ namespace EveOPreview.View.Controls
 			this.AccessibleName = LocalizationExtensions.GetString("MainForm.Accessible.CoreMaskPicker", "Core affinity mask picker");
 			this.AccessibleRole = AccessibleRole.Grouping;
 			this.AutoSize = false;
+			this.AutoSizeMode = AutoSizeMode.GrowAndShrink;
 			this.Size = new Size(Ui.Px(this, 360), Ui.Px(this, 140));
 			this.Padding = new Padding(Ui.Px(this, 4));
 
@@ -109,6 +113,116 @@ namespace EveOPreview.View.Controls
 		}
 
 		public int ProcessorCount => this._processorCount;
+
+		// Whole core rows shown without scrolling when AutoSize is on (4 for More settings, 6 for Cores; rule R5)
+		public int MaxVisibleRows
+		{
+			get => this._maxVisibleRows;
+			set
+			{
+				int clamped = (value > 0) ? value : 1;
+				if (this._maxVisibleRows != clamped)
+				{
+					this._maxVisibleRows = clamped;
+					this.PerformLayout();
+					this.Parent?.PerformLayout();
+				}
+			}
+		}
+
+		// Minimum width in logical pixels (96 DPI), converted at the control's current DPI each time preferred size is asked (rule R6)
+		public int LogicalMinimumWidth
+		{
+			get => this._logicalMinimumWidth;
+			set
+			{
+				int clamped = (value > 0) ? value : 0;
+				if (this._logicalMinimumWidth != clamped)
+				{
+					this._logicalMinimumWidth = clamped;
+					this.PerformLayout();
+					this.Parent?.PerformLayout();
+				}
+			}
+		}
+
+		// Computes the picker's size from its current boxes, font, margins, paddings and DPI every time it is asked: no device-pixel
+		// size is stored, so a scale pass has nothing to multiply (OPEN-G, rules R5 and R6)
+		public override Size GetPreferredSize(Size proposedSize)
+		{
+			if (this._coreCheckBoxes.Count == 0)
+			{
+				return base.GetPreferredSize(proposedSize);
+			}
+
+			CheckBox first = this._coreCheckBoxes[0];
+			Size box = first.GetPreferredSize(Size.Empty);
+			for (int i = 1; i < this._coreCheckBoxes.Count; i++)
+			{
+				Size preferred = this._coreCheckBoxes[i].GetPreferredSize(Size.Empty);
+				if (preferred.Width > box.Width)
+				{
+					box.Width = preferred.Width;
+				}
+
+				if (preferred.Height > box.Height)
+				{
+					box.Height = preferred.Height;
+				}
+			}
+
+			// box is in device pixels; margins and paddings are read as WinForms' scaling left them (6, 8 and 4 at 100 %, plus
+			// 17 for the reserved scroll bar = 29, keeping OPEN-G: 4 x (widest box + 6) + 29 = 329 at 100 %)
+			int chromeWidth = this.Padding.Horizontal + this._coresPanel.Padding.Horizontal + Ui.Px(this, 17);
+			int width = Math.Max(Ui.Px(this, this._logicalMinimumWidth), (CoreMaskPicker.Columns * (box.Width + first.Margin.Horizontal)) + chromeWidth);
+			int rows = Math.Min(this._maxVisibleRows, (this._processorCount + CoreMaskPicker.Columns - 1) / CoreMaskPicker.Columns);
+			int allCores = this._allCoresCheckBox.GetPreferredSize(Size.Empty).Height;
+			// A row is a box and its margin above and below, as the cores panel lays it out
+			int pitch = box.Height + first.Margin.Vertical;
+			// The picker's padding, the all-cores row (docked: its margin takes no room, and nor does the cores panel's, which is docked
+			// too), the cores panel's padding, and the whole rows: the cores area is exactly its rows high, so none is cut
+			int height = this.Padding.Vertical + allCores + this._coresPanel.Padding.Vertical + (rows * pitch);
+			return new Size(width, height);
+		}
+
+		// When AutoSize is on, keep the control at its freshly measured preferred size, keep the docked all-cores box from staying
+		// inflated after a Scale pass, and lay out the cores panel at the exact inner area so no stale scrollbar remains
+		protected override void OnLayout(LayoutEventArgs e)
+		{
+			if (this.AutoSize && !this._sizingToPreferred)
+			{
+				this._sizingToPreferred = true;
+				try
+				{
+					Size preferred = this.GetPreferredSize(Size.Empty);
+					if (this.AutoSizeMode == AutoSizeMode.GrowOnly)
+					{
+						preferred = new Size(Math.Max(this.Width, preferred.Width), Math.Max(this.Height, preferred.Height));
+					}
+
+					if (this.Size != preferred)
+					{
+						this.Size = preferred;
+					}
+
+					int allCoresHeight = this._allCoresCheckBox.GetPreferredSize(Size.Empty).Height;
+					if (this._allCoresCheckBox.Height != allCoresHeight)
+					{
+						this._allCoresCheckBox.Height = allCoresHeight;
+					}
+
+					base.OnLayout(e);
+					this._coresPanel.PerformLayout();
+					return;
+				}
+				finally
+				{
+					this._sizingToPreferred = false;
+				}
+			}
+
+			base.OnLayout(e);
+		}
 
 		public bool IsAllCores => this._allCoresCheckBox.Checked;
 
