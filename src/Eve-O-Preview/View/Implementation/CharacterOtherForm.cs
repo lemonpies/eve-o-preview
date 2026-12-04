@@ -565,16 +565,16 @@ namespace EveOPreview.View
 			this.Text = LocalizationExtensions.Format(this.T("OtherTitle", "Other settings of {0}"), "Other settings of {0}", this._row?.Label ?? this._characterTitle);
 		}
 
-		// A window shown beside the settings window (not modal) is centred on it; WinForms centres only modal forms on CenterParent.
-		// The screen keeps it on screen
+		// A window shown beside the settings window (not modal) is centred on it; WinForms centres only modal forms on CenterParent. Run
+		// base.OnLoad first so WinForms finishes initial load and auto-scaling before CenterToParent moves the window onto the monitor (so
+		// WM_DPICHANGED fires on a loaded form, as modal CenterParent does). The screen keeps it on screen
 		protected override void OnLoad(EventArgs e)
 		{
+			base.OnLoad(e);
 			if (!this.Modal && (this.Owner != null) && (this.StartPosition == FormStartPosition.CenterParent))
 			{
 				this.CenterToParent();
 			}
-
-			base.OnLoad(e);
 		}
 
 		private string T(string key, string fallback)
@@ -631,10 +631,12 @@ namespace EveOPreview.View
 			this.FitCoreMaskPicker(this.CoreMaskPicker, 300);
 		}
 
-		// The picker was fitted again at the window's final font and DPI (SettingsPopup.RefitCoreMaskPickers): the overrides table is
-		// as large as its rows again once the content is laid out, and the cards beside it follow its new width
+		// The picker was fitted again at the window's final font and DPI (SettingsPopup.RefitCoreMaskPickers): shrink the overrides table to
+		// its new preferred size before laying out _content so ContentWidthBeside never sees a pre-refit scaled width
 		protected override void OnCoreMaskPickersRefitted()
 		{
+			this._overrides.Size = this._overrides.GetPreferredSize(Size.Empty);
+			this._overrides.PerformLayout();
 			this._content.PerformLayout();
 			this.SizeApplicationCard();
 			this.SizeSavedCard();
