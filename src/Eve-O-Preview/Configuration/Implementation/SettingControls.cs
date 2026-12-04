@@ -812,6 +812,9 @@ namespace EveOPreview.Configuration
 			Register("DotlanSideAction", "DotlanSideActionCombo", "IntelTabPage", SettingLevel.Normal, defaults.DotlanSideAction, c => c.DotlanSideAction, (c, v) => c.DotlanSideAction = (DotlanAction)v, labelControlName: "DotlanSideActionLabel", contextControlName: "DotlanGroupBox");
 			Register("DotlanSystemHotkey", "DotlanSystemHotkeyControl", "IntelTabPage", SettingLevel.Normal, defaults.DotlanSystemHotkey, c => c.DotlanSystemHotkey, (c, v) => c.DotlanSystemHotkey = (string)v, labelControlName: "DotlanSystemHotkeyLabel", contextControlName: "DotlanGroupBox");
 			Register("DotlanClipboardHotkey", "DotlanClipboardHotkeyControl", "IntelTabPage", SettingLevel.Normal, defaults.DotlanClipboardHotkey, c => c.DotlanClipboardHotkey, (c, v) => c.DotlanClipboardHotkey = (string)v, labelControlName: "DotlanClipboardHotkeyLabel", contextControlName: "DotlanGroupBox");
+
+			// The one size of both buttons, in the Intel button card below its other rows
+			Register("IntelButtonScalePercent", "IntelButtonScaleSlider", "IntelTabPage", SettingLevel.Normal, defaults.IntelButtonScalePercent, c => c.IntelButtonScalePercent, (c, v) => c.IntelButtonScalePercent = (int)v, labelControlName: "IntelButtonScaleLabel", contextControlName: "IntelGroupBox");
 		}
 
 		// The "Where things sit on a preview…" window: one row per place, the only control of its setting (the pages show them in a line of

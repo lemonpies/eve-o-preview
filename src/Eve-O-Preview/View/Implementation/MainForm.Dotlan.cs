@@ -697,7 +697,7 @@ namespace EveOPreview.View
 
 		// Drawn: made the first time, placed where the profile has it (moved onto the nearest monitor when it is on none; never placed, just
 		// right of where the intel button starts), and shown without taking the foreground. Not drawn, the feature off or the button hidden:
-		// hidden, and kept for the next time
+		// hidden, and kept for the next time. Its size is the one both buttons share
 		public void SetDotlanButton(bool enabled, bool hidden, Point location)
 		{
 			if (!enabled || hidden)
@@ -706,6 +706,16 @@ namespace EveOPreview.View
 				return;
 			}
 
+			IntelButtonForm window = this.PrepareDotlanButton(location);
+			if (!window.Visible)
+			{
+				window.Show();
+			}
+		}
+
+		// The window of SetDotlanButton made, sized, hinted and placed, and not shown (see PrepareIntelButton). Internal for the tests
+		internal IntelButtonForm PrepareDotlanButton(Point location)
+		{
 			if (this._dotlanButtonWindow == null)
 			{
 				this._dotlanButtonWindow = new IntelButtonForm
@@ -721,14 +731,11 @@ namespace EveOPreview.View
 			this._dotlanButtonWindow.SetHint((this._dotlanMainAction == DotlanAction.Clipboard)
 				? MainForm.DotlanButtonText("HintClipboard", "Dotlan: click to open the system name you copied. Drag to move.")
 				: MainForm.DotlanButtonText("Hint", "Dotlan: click to open the system of the client in front. Drag to move."));
-			List<Rectangle> workAreas = Screen.AllScreens.Select(screen => screen.WorkingArea).ToList();
-			Rectangle primary = Screen.PrimaryScreen?.WorkingArea ?? workAreas.FirstOrDefault();
+			this._dotlanButtonWindow.SetScale(this._intelButtonScalePercent);
+			(List<Rectangle> workAreas, Rectangle primary) = this.ReadMonitors();
 			this._dotlanButtonWindow.Location = IntelButtonPlacement.Place(location, this._dotlanButtonWindow.Size, workAreas, primary, slot: 1);
 			this._dotlanButtonWindow.Invalidate();
-			if (!this._dotlanButtonWindow.Visible)
-			{
-				this._dotlanButtonWindow.Show();
-			}
+			return this._dotlanButtonWindow;
 		}
 
 		// The line under the button, only while the button is drawn: a hotkey's press while it is hidden shows nothing

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.Windows.Forms;
 using EveOPreview.Configuration;
+using EveOPreview.Configuration.Implementation;
 using EveOPreview.Configuration.Import;
 
 namespace EveOPreview.View
@@ -86,6 +87,8 @@ namespace EveOPreview.View
 		public bool IntelButtonHidden { get; set; }
 		public Keys IntelClipboardKey { get; set; }
 		public bool DotlanButtonHidden { get; set; }
+		// the one size of both buttons, in percent
+		public int ButtonScalePercent { get; set; } = ThumbnailLimits.IntelButtonScalePercentDefault;
 	}
 
 	// What the wizard shows when it opens, pushed whole by the presenter: the settings as they are now (every screen starts from
@@ -156,6 +159,8 @@ namespace EveOPreview.View
 		Action<bool> WizardIntelHideChosen { get; set; }
 		Action<Keys> WizardIntelHotkeyChosen { get; set; }
 		Action<bool> WizardDotlanHideChosen { get; set; }
+		// Their one size slider, in percent of 30 logical pixels, written as the Intel page's Intel card writes it
+		Action<int> WizardButtonScaleChosen { get; set; }
 		// The Previews screen: hide the preview of the client in front
 		Action<bool> WizardHideActiveChosen { get; set; }
 		// The Previews screen: Highlight active client

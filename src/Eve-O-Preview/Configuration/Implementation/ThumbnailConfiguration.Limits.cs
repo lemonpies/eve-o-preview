@@ -1,4 +1,5 @@
-﻿using System.Drawing;
+﻿using System;
+using System.Drawing;
 using EveOPreview.Services;
 
 namespace EveOPreview.Configuration.Implementation
@@ -110,6 +111,21 @@ namespace EveOPreview.Configuration.Implementation
 		public const int GameLogIconSizePercentMin = 50;
 		public const int GameLogIconSizePercentMax = 200;
 		public const int GameLogIconSizePercentDefault = 100;
+		#endregion
+
+		#region Intel and Dotlan buttons
+		// The one size of both floating buttons, in percent of their 30 logical pixels
+		public const int IntelButtonScalePercentMin = 50;
+		public const int IntelButtonScalePercentMax = 300;
+		public const int IntelButtonScalePercentDefault = 100;
+		public const int IntelButtonScalePercentStep = 10;
+
+		// What a slider reports (any whole number of its range) as a step of the slider: the nearest 10, inside 50 to 300
+		public static int SnapIntelButtonScalePercent(int percent)
+		{
+			int stepped = ((percent + (IntelButtonScalePercentStep / 2)) / IntelButtonScalePercentStep) * IntelButtonScalePercentStep;
+			return Math.Max(IntelButtonScalePercentMin, Math.Min(IntelButtonScalePercentMax, stepped));
+		}
 		#endregion
 
 		#region Fonts

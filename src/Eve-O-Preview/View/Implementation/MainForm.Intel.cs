@@ -18,21 +18,29 @@ namespace EveOPreview.View
 		private bool _intelButtonEnabled;
 		private bool _intelButtonHidden;
 		private Keys _intelClipboardHotkey;
+		// The size slider's width in logical pixels, narrower than a line of the narrowest card (Ui.CardMinWidth)
+		private const int IntelScaleSliderWidth = 150;
+		private int _intelButtonScalePercent = ThumbnailLimits.IntelButtonScalePercentDefault;
 		private IntelButtonForm _intelButtonWindow;
 		// The paste hotkey's row: its label and its box, fitted to the card's line (FitIntelKeyRow)
 		private FlowLayoutPanel _intelKeyRow;
+		// The size row: its label and its slider, fitted to the card's line (FitIntelScaleRow)
+		private FlowLayoutPanel _intelScaleRow;
 
 		public GroupBox IntelGroupBox { get; private set; }
 		public CheckBox IntelButtonCheckBox { get; private set; }
 		public CheckBox IntelButtonHideCheckBox { get; private set; }
 		public Label IntelClipboardHotkeyLabel { get; private set; }
 		public HotkeyInputControl IntelClipboardHotkeyControl { get; private set; }
+		public Label IntelButtonScaleLabel { get; private set; }
+		public TrackBar IntelButtonScaleSlider { get; private set; }
 		public Label IntelButtonHintLabel { get; private set; }
 		public Button IntelButtonResetButton { get; private set; }
 
 		public Action<bool> IntelButtonEnabledChanged { get; set; }
 		public Action<bool> IntelButtonHiddenChanged { get; set; }
 		public Action<Keys> IntelClipboardHotkeyChanged { get; set; }
+		public Action<int> IntelButtonScalePercentChanged { get; set; }
 		public Action IntelButtonPositionResetRequested { get; set; }
 		public Action IntelButtonPressed { get; set; }
 		public Action<Point> IntelButtonMoved { get; set; }
@@ -120,6 +128,38 @@ namespace EveOPreview.View
 		{
 			this.IntelClipboardHotkey = hotkey;
 			this.IntelClipboardHotkeyChanged?.Invoke(hotkey);
+		}
+
+		// The size slider of both buttons, pushed without an event. A value outside 50 to 300 is held at the nearest end
+		public int IntelButtonScalePercent
+		{
+			get => this._intelButtonScalePercent;
+			set
+			{
+				this._intelButtonScalePercent = Math.Max(ThumbnailLimits.IntelButtonScalePercentMin, Math.Min(ThumbnailLimits.IntelButtonScalePercentMax, value));
+				if ((this.IntelButtonScaleSlider == null) || (this.IntelButtonScaleSlider.Value == this._intelButtonScalePercent))
+				{
+					return;
+				}
+
+				bool suppress = this._suppressEvents;
+				this._suppressEvents = true;
+				try
+				{
+					this.IntelButtonScaleSlider.Value = this._intelButtonScalePercent;
+				}
+				finally
+				{
+					this._suppressEvents = suppress;
+				}
+			}
+		}
+
+		// The slider was moved, or its reset menu put the default back: a step of 10, kept, shown and reported (the presenter saves it)
+		internal void IntelButtonScalePercentEdited(int value)
+		{
+			this.IntelButtonScalePercent = ThumbnailLimits.SnapIntelButtonScalePercent(value);
+			this.IntelButtonScalePercentChanged?.Invoke(this._intelButtonScalePercent);
 		}
 
 		internal static string IntelCardText(string key, string fallback)
@@ -220,7 +260,24 @@ namespace EveOPreview.View
 			flow.Controls.Add(this.IntelButtonHideCheckBox);
 			flow.Controls.Add(this._intelKeyRow);
 			flow.Controls.Add(this.IntelButtonHintLabel);
+			// the one size of both buttons, in the card below its other rows, a row like the key row's
+			this.IntelButtonScaleLabel = MainForm.DotlanRowLabel("IntelButtonScaleLabel", "Button size (Intel and Dotlan):");
+			this.IntelButtonScaleSlider = this.NewSlider("IntelButtonScaleSlider", ThumbnailLimits.IntelButtonScalePercentMin, ThumbnailLimits.IntelButtonScalePercentMax,
+				MainForm.IntelScaleSliderWidth);
+			this.IntelButtonScaleSlider.SmallChange = ThumbnailLimits.IntelButtonScalePercentStep;
+			this.IntelButtonScaleSlider.LargeChange = ThumbnailLimits.IntelButtonScalePercentStep;
+			this.IntelButtonScaleSlider.Value = this._intelButtonScalePercent;
+			this.IntelButtonScaleSlider.ValueChanged += (s, e) =>
+			{
+				if (!this._suppressEvents)
+				{
+					this.IntelButtonScalePercentEdited(this.IntelButtonScaleSlider.Value);
+				}
+			};
+			this._intelScaleRow = MainForm.DotlanRow("IntelButtonScaleRow", this.IntelButtonScaleLabel, this.IntelButtonScaleSlider);
+
 			flow.Controls.Add(this.IntelButtonResetButton);
+			flow.Controls.Add(this._intelScaleRow);
 			this.IntelGroupBox.Controls.Add(flow);
 			return this.IntelGroupBox;
 		}
@@ -236,6 +293,26 @@ namespace EveOPreview.View
 			// A key box's tooltip is its own (HotkeyInputControl): these words go after its input instruction, so the default word comes last
 			this.IntelClipboardHotkeyControl.HintSuffix = MainForm.IntelCardText("IntelClipboardHotkeyControl.ToolTip",
 				"A hotkey that does what a click on the intel button does: EVE-O reads the clipboard once, at the press, and sends what you copied. It works only while the intel button is on. Default: none");
+			toolTip.SetToolTip(this.IntelButtonScaleSlider, MainForm.IntelCardText("IntelButtonScaleSlider.ToolTip",
+				"The size of the intel button and the Dotlan button, both the same, in percent of their usual size (50 to 300). Default: 100"));
+		}
+
+		// The size row no wider than the card's line, its slider no wider than what the line has left under the label
+		private void FitIntelScaleRow(int width)
+		{
+			Size max = new Size(width, 0);
+			if (this._intelScaleRow.MaximumSize != max)
+			{
+				this._intelScaleRow.MaximumSize = max;
+			}
+
+			TrackBar slider = this.IntelButtonScaleSlider;
+			int wanted = Ui.Px(this, IntelScaleSliderWidth);
+			int fitted = Math.Min(wanted, Math.Max(1, width - slider.Margin.Horizontal));
+			if (slider.Width != fitted)
+			{
+				slider.Width = fitted;
+			}
 		}
 
 		// The paste hotkey's row no wider than the card's line, its box as wide as the Dotlan card's key boxes (HotkeyInputControl.DialogBoxWidth)
@@ -256,8 +333,16 @@ namespace EveOPreview.View
 			}
 		}
 
-		// Drawn: made the first time, placed where the profile has it (moved onto the nearest monitor when it is on none), and shown without
-		// taking the foreground. Not drawn, the feature off or the button hidden: hidden, and kept for the next time
+		// Test seam: the monitors' work areas and the main one's, as both buttons' windows are placed on them, so a test places a window on
+		// areas of its own and never on the desktop it runs on
+		internal Func<(List<Rectangle> WorkAreas, Rectangle Primary)> ReadMonitors = () =>
+		{
+			List<Rectangle> workAreas = Screen.AllScreens.Select(screen => screen.WorkingArea).ToList();
+			return (workAreas, Screen.PrimaryScreen?.WorkingArea ?? workAreas.FirstOrDefault());
+		};
+
+		// Drawn: made the first time, sized by the scale, placed where the profile has it (moved onto the nearest monitor when it is on
+		// none), and shown without taking the foreground. Not drawn, the feature off or the button hidden: hidden, and kept for the next time
 		public void SetIntelButton(bool enabled, bool hidden, Point location)
 		{
 			if (!enabled || hidden)
@@ -266,6 +351,17 @@ namespace EveOPreview.View
 				return;
 			}
 
+			IntelButtonForm window = this.PrepareIntelButton(location);
+			if (!window.Visible)
+			{
+				window.Show();
+			}
+		}
+
+		// The window of SetIntelButton made, sized and placed, and not shown: the size is set before the place, so a window that grew keeps its
+		// top-left and is moved only as far onto a monitor as its new size needs. Internal for the tests, which show nothing
+		internal IntelButtonForm PrepareIntelButton(Point location)
+		{
 			if (this._intelButtonWindow == null)
 			{
 				this._intelButtonWindow = new IntelButtonForm
@@ -277,14 +373,11 @@ namespace EveOPreview.View
 			}
 
 			this._intelButtonWindow.SetHint(MainForm.IntelButtonText("Hint", "Intel: copy a character name, a local list or a d-scan, then click. Drag to move."));
-			List<Rectangle> workAreas = Screen.AllScreens.Select(screen => screen.WorkingArea).ToList();
-			Rectangle primary = Screen.PrimaryScreen?.WorkingArea ?? workAreas.FirstOrDefault();
+			this._intelButtonWindow.SetScale(this._intelButtonScalePercent);
+			(List<Rectangle> workAreas, Rectangle primary) = this.ReadMonitors();
 			this._intelButtonWindow.Location = IntelButtonPlacement.Place(location, this._intelButtonWindow.Size, workAreas, primary);
 			this._intelButtonWindow.Invalidate();
-			if (!this._intelButtonWindow.Visible)
-			{
-				this._intelButtonWindow.Show();
-			}
+			return this._intelButtonWindow;
 		}
 
 		public string ReadIntelClipboard()

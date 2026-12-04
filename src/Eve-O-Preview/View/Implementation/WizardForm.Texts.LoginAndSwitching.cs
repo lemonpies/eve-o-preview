@@ -47,6 +47,9 @@ namespace EveOPreview.View
 			this._dotlanSystemKeyLabel.Text = WizardForm.WizardText("DotlanSystemKey", "Current system to Dotlan");
 			this._dotlanClipboardKeyLabel.Text = WizardForm.WizardText("DotlanClipboardKey", "Pasted system to Dotlan");
 			this._dotlanPageLabel.Text = WizardForm.WizardText("DotlanPage", "Default Dotlan page to open:");
+			// the size of both buttons, in the Intel page's words
+			this._buttonScaleLabel.Text = WizardForm.WizardText("ButtonScale", "Button size (Intel and Dotlan)");
+			this.ButtonScaleTrackBar.AccessibleName = WizardForm.NameFromLabel(this._buttonScaleLabel.Text);
 			// The page names follow the language too
 			this.FillDotlanPageChoices();
 		}

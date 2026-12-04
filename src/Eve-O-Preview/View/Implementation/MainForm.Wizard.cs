@@ -37,6 +37,7 @@ namespace EveOPreview.View
 		public Action<bool> WizardIntelHideChosen { get; set; }
 		public Action<Keys> WizardIntelHotkeyChosen { get; set; }
 		public Action<bool> WizardDotlanHideChosen { get; set; }
+		public Action<int> WizardButtonScaleChosen { get; set; }
 		public Action<bool> WizardHideActiveChosen { get; set; }
 		public Action<bool> WizardHighlightActiveChosen { get; set; }
 		public Action<bool> WizardPortableChosen { get; set; }
@@ -91,6 +92,7 @@ namespace EveOPreview.View
 			wizard.IntelHideChosen = hide => this.WizardIntelHideChosen?.Invoke(hide);
 			wizard.IntelHotkeyChosen = key => this.WizardIntelHotkeyChosen?.Invoke(key);
 			wizard.DotlanHideChosen = hide => this.WizardDotlanHideChosen?.Invoke(hide);
+			wizard.ButtonScaleChosen = percent => this.WizardButtonScaleChosen?.Invoke(percent);
 			wizard.HideActiveChosen = hide => this.WizardHideActiveChosen?.Invoke(hide);
 			wizard.HighlightActiveChosen = highlight => this.WizardHighlightActiveChosen?.Invoke(highlight);
 			wizard.PortableChosen = wanted => this.WizardPortableChosen?.Invoke(wanted);

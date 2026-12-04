@@ -92,7 +92,7 @@ namespace EveOPreview.View
 			// A text, a font or a scale that changes the cards' lines changes their height: measured again then (UpdateIntelLayout)
 			foreach (Control control in new Control[]
 			{
-				this.IntelButtonCheckBox, this.IntelButtonHideCheckBox, this.IntelClipboardHotkeyLabel, this.IntelButtonHintLabel, this.IntelButtonResetButton,
+				this.IntelButtonCheckBox, this.IntelButtonHideCheckBox, this.IntelClipboardHotkeyLabel, this.IntelButtonHintLabel, this.IntelButtonResetButton, this.IntelButtonScaleLabel,
 				this.DotlanButtonCheckBox, this.DotlanButtonHideCheckBox, this.DotlanPageLabel, this.DotlanButtonHintLabel, this.DotlanButtonResetButton
 			})
 			{
@@ -128,7 +128,7 @@ namespace EveOPreview.View
 		private void UpdateIntelLayout()
 		{
 			if (this.BatchingPageLayout || this._updatingIntelLayout || (this._intelCardsPanel == null) || (this.IntelGroupBox == null) || (this.DotlanGroupBox == null) || (this._dotlanPageRow == null)
-				|| (this._intelKeyRow == null))
+				|| (this._intelKeyRow == null) || (this._intelScaleRow == null))
 			{
 				return;
 			}
@@ -154,6 +154,7 @@ namespace EveOPreview.View
 				this.FitIntelCheckBox(this.IntelButtonHideCheckBox, this.IntelCardLineWidth(this.IntelGroupBox, groupW, this.IntelButtonHideCheckBox));
 				this.FitIntelKeyRow(this.IntelCardLineWidth(this.IntelGroupBox, groupW, this._intelKeyRow));
 				this.UpdateHintLabel(this.IntelButtonHintLabel, this.IntelCardLineWidth(this.IntelGroupBox, groupW, this.IntelButtonHintLabel));
+				this.FitIntelScaleRow(this.IntelCardLineWidth(this.IntelGroupBox, groupW, this._intelScaleRow));
 				this.FitIntelCheckBox(this.DotlanButtonCheckBox, this.IntelCardLineWidth(this.DotlanGroupBox, groupW, this.DotlanButtonCheckBox));
 				this.FitIntelCheckBox(this.DotlanButtonHideCheckBox, this.IntelCardLineWidth(this.DotlanGroupBox, groupW, this.DotlanButtonHideCheckBox));
 				this.FitDotlanPageRow(this.IntelCardLineWidth(this.DotlanGroupBox, groupW, this._dotlanPageRow));

@@ -22,6 +22,11 @@ namespace EveOPreview.View
 		Action IntelButtonPressed { get; set; }
 		Action<Point> IntelButtonMoved { get; set; }
 
+		// The size slider of both buttons, in percent of 30 logical pixels, and an edit of it. The value is kept: the next
+		// SetIntelButton and SetDotlanButton size their windows with it before they place them
+		int IntelButtonScalePercent { get; set; }
+		Action<int> IntelButtonScalePercentChanged { get; set; }
+
 		// Shows the button's window at the profile's place (moved onto a monitor when it is on none), or hides it: hidden while the feature
 		// is off (enabled false), and while it is on but the player hid the button (hidden true). A window of its own, always on top: only
 		// once EVE-O's message loop runs, which a test never starts

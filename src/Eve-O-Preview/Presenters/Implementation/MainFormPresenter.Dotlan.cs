@@ -92,6 +92,7 @@ namespace EveOPreview.Presenters
 		{
 			if (this._dotlanButtonLive)
 			{
+				this.PushIntelButtonScaleToView();
 				this.View.SetDotlanButton(this._configuration.DotlanButtonEnabled, this._configuration.DotlanButtonHidden, this._configuration.DotlanButtonLocation);
 			}
 		}

@@ -888,6 +888,10 @@ namespace EveOPreview.View
 				case "IntelClipboardHotkey":
 					this.IntelClipboardHotkeyEdited(HotkeyText.Parse((string)entry.DefaultValue));
 					break;
+				// The one size of both buttons
+				case "IntelButtonScalePercent":
+					this.IntelButtonScalePercentEdited((int)entry.DefaultValue);
+					break;
 				case "DotlanButtonEnabled":
 					this.DotlanButtonEnabledEdited((bool)entry.DefaultValue);
 					break;

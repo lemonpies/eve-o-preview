@@ -2,17 +2,16 @@ using System;
 using System.Diagnostics;
 using System.Drawing;
 using System.Windows.Forms;
+using EveOPreview.Configuration.Implementation;
 using EveOPreview.Services;
 
 namespace EveOPreview.View
 {
-	// The intel button: a small window of its own, borderless and always on top like a preview, that never takes the foreground
-	// (WS_EX_NOACTIVATE and MA_NOACTIVATE, as ThumbnailView.Actions does), so a press leaves the client in front where it is. A left
-	// click presses it; a left drag moves it, past the previews' drag threshold, and where it ends is reported. It draws a home-style
-	// glyph (MarkerIcon.Intel.cs) in the settings window's palette; its only texts are its tooltips. One size, no resize. After a press
-	// it glows with what came of it (Glow): it emerges over GlowRiseMs, holds, and fades out over GlowFadeMs. The glow's timer is made
-	// when a glow starts and disposed when it ends, and only its tick reads the clock: a button that is not glowing has no timer, asks
-	// for no paint and reads no clock
+	// The intel button: a small window of its own, borderless and always on top like a preview, that never takes the foreground (WS_EX_NOACTIVATE and MA_NOACTIVATE, as ThumbnailView.Actions does), so a
+	// press leaves the client in front where it is. A left click presses it; a left drag moves it, past the previews' drag threshold, and where it ends is reported. It draws a home-style glyph
+	// (MarkerIcon.Intel.cs) in the settings window's palette; its only texts are its tooltips. One size at a time, the profile's scale (SetScale); the player does not resize it. After a press it glows with
+	// what came of it (Glow): it emerges over GlowRiseMs, holds, and fades out over GlowFadeMs. The glow's timer is made when a glow starts and disposed when it ends, and only its tick reads the clock: a
+	// button that is not glowing has no timer, asks for no paint and reads no clock
 	public sealed class IntelButtonForm : Form
 	{
 		internal const int LogicalSide = 30;
@@ -41,9 +40,26 @@ namespace EveOPreview.View
 			this.ControlBox = false;
 			this.Text = string.Empty;
 			this.DoubleBuffered = true;
-			int side = this.LogicalToDeviceUnits(IntelButtonForm.LogicalSide);
-			this.ClientSize = new Size(side, side);
+			this.SetScale(ThumbnailLimits.IntelButtonScalePercentDefault);
 			this._tip = new ToolTip { ShowAlways = true, AutoPopDelay = FormToolTips.PopDelay };
+		}
+
+		// The side in logical pixels at a scale in percent: the one size of both buttons
+		internal static int LogicalSideAt(int scalePercent)
+		{
+			return (IntelButtonForm.LogicalSide * scalePercent) / 100;
+		}
+
+		// Its size at a scale in percent of LogicalSide, converted for this window's DPI. The window's top-left stays, so a bigger button grows
+		// right and down; the caller places it again after (IntelButtonPlacement.Place)
+		public void SetScale(int scalePercent)
+		{
+			int side = this.LogicalToDeviceUnits(IntelButtonForm.LogicalSideAt(scalePercent));
+			Size size = new Size(side, side);
+			if (this.ClientSize != size)
+			{
+				this.ClientSize = size;
+			}
 		}
 
 		// What the pointer resting on the button shows, in the settings window's language

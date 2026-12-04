@@ -189,6 +189,8 @@ namespace EveOPreview.Configuration.Implementation
 			this.DotlanSideAction = DotlanAction.Clipboard;
 			this.DotlanSystemHotkey = "";
 			this.DotlanClipboardHotkey = "";
+			// Both buttons at their own 30 logical pixels
+			this.IntelButtonScalePercent = ThumbnailLimits.IntelButtonScalePercentDefault;
 
 			this.IconName = "";
 
