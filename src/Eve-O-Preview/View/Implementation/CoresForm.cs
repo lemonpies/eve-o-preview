@@ -23,6 +23,7 @@ namespace EveOPreview.View
 		private FlowLayoutPanel _coresContent;
 		// The PC's logical cores (or the test seam's), before the cap CoreAffinityMask.MAX_CORES
 		private int _countedCores;
+		private bool _layingOutCards;
 
 		public CoresForm(MainForm owner)
 			: this(owner, 0)
@@ -57,7 +58,7 @@ namespace EveOPreview.View
 			// The V6 look of the settings window's pages, then the sizes that depend on its font
 			this._owner.StyleSettingsPopup(this);
 			this.FitCoreMaskPicker(this.DefaultCoreAffinityPicker, 300, maxVisibleRows: 6);
-			this.CoresLimitLabel.MaximumSize = new Size(this.DefaultCoreAffinityPicker.Width, 0);
+			this.CoresLimitLabel.MaximumSize = new Size(this.DefaultCoreAffinityPicker.GetPreferredSize(Size.Empty).Width, 0);
 			// No height cap (R4): the button is as high as its font needs
 			this.CloseButton.MinimumSize = new Size(this.U(84), Math.Max(this.U(26), this.Font.Height + this.U(10)));
 			this.SizeCards();
@@ -209,13 +210,32 @@ namespace EveOPreview.View
 			SettingsPopup.SizeCardAround(this._coresCard, this._coresContent);
 		}
 
-		// The picker was fitted again at the window's final font and DPI (SettingsPopup.RefitCoreMaskPickers): the limit line as wide as
-		// it, the content panel laid out to its new size, and the card around it
-		protected override void OnCoreMaskPickersRefitted()
+		// Keep the self-sizing picker, limit label and card synced to current contents on every layout pass, so any scaling pass
+		// (whether through Form.Scale or child scaling) leaves the card and dialog single-scaled
+		protected override void OnLayout(LayoutEventArgs levent)
 		{
-			this.CoresLimitLabel.MaximumSize = new Size(this.DefaultCoreAffinityPicker.Width, 0);
-			this._coresContent.PerformLayout();
-			this.SizeCards();
+			if (!this._layingOutCards && this.DefaultCoreAffinityPicker != null && this._coresCard != null && this._coresContent != null)
+			{
+				this._layingOutCards = true;
+				try
+				{
+					this.DefaultCoreAffinityPicker.PerformLayout();
+					Size limitMax = new Size(this.DefaultCoreAffinityPicker.Width, 0);
+					if (this.CoresLimitLabel.MaximumSize != limitMax)
+					{
+						this.CoresLimitLabel.MaximumSize = limitMax;
+					}
+
+					this._coresContent.PerformLayout();
+					this.SizeCards();
+				}
+				finally
+				{
+					this._layingOutCards = false;
+				}
+			}
+
+			base.OnLayout(levent);
 		}
 
 		// "Allows N of M cores" under the picker, while the mask leaves cores out

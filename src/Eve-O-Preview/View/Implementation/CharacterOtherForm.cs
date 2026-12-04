@@ -35,6 +35,7 @@ namespace EveOPreview.View
 		private TableLayoutPanel _overrides;
 		private Label _timesLabel;
 		private CardControl _savedGroup;
+		private bool _layingOutCards;
 
 		public CharacterOtherForm(MainForm owner, CharacterRow row)
 		{
@@ -300,7 +301,6 @@ namespace EveOPreview.View
 				Margin = Padding.Empty,
 				Enabled = false
 			};
-			this.CoreMaskPicker.Size = new Size(this.U(300), this.U(72));
 			this.CoreMaskHintLabel = new Label
 			{
 				Name = "CharacterCoreMaskHintLabel",
@@ -631,15 +631,36 @@ namespace EveOPreview.View
 			this.FitCoreMaskPicker(this.CoreMaskPicker, 300);
 		}
 
-		// The picker was fitted again at the window's final font and DPI (SettingsPopup.RefitCoreMaskPickers): shrink the overrides table to
-		// its new preferred size before laying out _content so ContentWidthBeside never sees a pre-refit scaled width
-		protected override void OnCoreMaskPickersRefitted()
+		// Keep the self-sizing picker, overrides table, and application/saved cards synced to current contents on every layout pass,
+		// so any scaling pass (whether through Form.Scale or child scaling) leaves cards and dialog single-scaled
+		protected override void OnLayout(LayoutEventArgs levent)
 		{
-			this._overrides.Size = this._overrides.GetPreferredSize(Size.Empty);
-			this._overrides.PerformLayout();
-			this._content.PerformLayout();
-			this.SizeApplicationCard();
-			this.SizeSavedCard();
+			if (!this._layingOutCards && this.CoreMaskPicker != null && this._overrides != null && this._content != null && this._savedGroup != null)
+			{
+				this._layingOutCards = true;
+				try
+				{
+					this.CoreMaskPicker.PerformLayout();
+					this.CoreMaskPicker.Parent?.PerformLayout();
+					Size overridesPreferred = this._overrides.GetPreferredSize(Size.Empty);
+					if (this._overrides.Size != overridesPreferred)
+					{
+						this._overrides.Size = overridesPreferred;
+					}
+
+					this._overrides.PerformLayout();
+					this._content.PerformLayout();
+					this.SizeApplicationCard();
+					this.SizeSavedCard();
+					this._content.PerformLayout();
+				}
+				finally
+				{
+					this._layingOutCards = false;
+				}
+			}
+
+			base.OnLayout(levent);
 		}
 
 		// Typed size numbers are taken whichever way the window closes: Esc and the title bar's X skip the validation that Close
