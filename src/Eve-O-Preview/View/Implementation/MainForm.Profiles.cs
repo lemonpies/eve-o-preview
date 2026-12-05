@@ -720,7 +720,8 @@ namespace EveOPreview.View
 			float headerTop = top + line + S(UiTokens.CardPaddingTop);
 			float headerHeight = S(UiTokens.CardHeaderHeight);
 
-			float metaHeight = S(UiTokens.SmallLine);
+			// As high as Windows draws its line, so the rounding of its top (which moves with the intro's lines) never cuts it
+			float metaHeight = UiTokens.LineBoxHeight(this._profileBackupActive, this._profileBackupActive.Font, UiTokens.SmallLine);
 			float metaLeft = Math.Max(inLeft, inRight - TextWidth(this._profileBackupActive));
 			float metaTop = headerTop + ((headerHeight - metaHeight) / 2);
 			PlaceOnPage(this._profileBackupActive, origin, metaLeft, metaTop, inRight, metaTop + metaHeight);
