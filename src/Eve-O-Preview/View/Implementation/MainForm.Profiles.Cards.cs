@@ -347,8 +347,30 @@ namespace EveOPreview.View
 				}
 
 				int textWidth = Math.Max(1, width - (2 * this.TextInset));
+				if (this.Role == TokenTextRole.Intro)
+				{
+					using (Bitmap scratch = new Bitmap(1, 1))
+					using (Graphics g = Graphics.FromImage(scratch))
+					using (StringFormat format = IntroFormat())
+					{
+						g.PageUnit = GraphicsUnit.Pixel;
+						float lineHeight = this.Font.GetHeight(g);
+						SizeF measured = g.MeasureString(this.Text, this.Font, new SizeF(textWidth, 100000f), format);
+						return Math.Max(1, (int)Math.Round(measured.Height / lineHeight, MidpointRounding.AwayFromZero));
+					}
+				}
+
 				Size size = TextRenderer.MeasureText(this.Text, this.Font, new Size(textWidth, int.MaxValue), TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix | TextFormatFlags.NoPadding);
 				return Math.Max(1, (int)Math.Round(size.Height / (double)Math.Max(1, this.Font.Height), MidpointRounding.AwayFromZero));
+			}
+
+			// Wrapping, no trimming, at the font's pixel advances (the typographic format)
+			private static StringFormat IntroFormat()
+			{
+				StringFormat format = new StringFormat(StringFormat.GenericTypographic);
+				format.FormatFlags &= ~StringFormatFlags.NoWrap;
+				format.Trimming = StringTrimming.Word;
+				return format;
 			}
 
 			protected override void OnPaintBackground(PaintEventArgs pevent)
@@ -363,6 +385,20 @@ namespace EveOPreview.View
 			{
 				int inset = this.TextInset;
 				Rectangle area = new Rectangle(inset, inset, Math.Max(1, this.Width - (2 * inset)), Math.Max(1, this.Height - inset));
+				if (this.Role == TokenTextRole.Intro)
+				{
+					// The intro is drawn by GDI+ at the font's exact size (8.75 pt = 11.67 px, as the browser drew it): GDI rounds that to a 12 px
+					// font, whose text is 3 % wider and takes a second line at 1280 x 800
+					e.Graphics.TextRenderingHint = System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
+					using (SolidBrush brush = new SolidBrush(this.TextColor(UiTokens.Colors)))
+					using (StringFormat format = IntroFormat())
+					{
+						e.Graphics.DrawString(this.Text, this.Font, brush, area, format);
+					}
+
+					return;
+				}
+
 				TextFormatFlags flags = TextFormatFlags.NoPrefix | TextFormatFlags.NoPadding | TextFormatFlags.Left
 					| (this.Wraps ? TextFormatFlags.WordBreak | TextFormatFlags.Top : TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis | TextFormatFlags.VerticalCenter);
 				TextRenderer.DrawText(e.Graphics, this.Text, this.Font, area, this.TextColor(UiTokens.Colors), flags);
