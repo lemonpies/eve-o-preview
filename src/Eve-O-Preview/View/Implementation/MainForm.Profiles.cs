@@ -62,7 +62,6 @@ namespace EveOPreview.View
 		private TokenLabel _profileResetTitle;
 		private TokenLabel _profileResetText;
 		private StatusPill _profileSettingsPill;
-		private SeparatorLine _profileBackupSeparator;
 		private bool _updatingProfilesLayout;
 
 		public ProfileListControl ProfilesList => this._profilesList;
@@ -296,7 +295,6 @@ namespace EveOPreview.View
 			this._profileExportText = new TokenLabel(TokenTextRole.ActionDescription) { Name = "ProfileExportText", Font = HintFont };
 			this._profileExportButton = this.NewProfilesButton("ProfileExportButton", "Export Active…", false);
 			this._profileExportButton.Click += (sender, e) => this.RunAfterClick(() => this.ProfileExportRequested?.Invoke());
-			this._profileBackupSeparator = new SeparatorLine { Name = "ProfileBackupSeparator" };
 			this._profileResetTitle = new TokenLabel(TokenTextRole.ActionTitle) { Name = "ProfileResetTitle", Font = BodyBoldFont };
 			this._profileResetText = new TokenLabel(TokenTextRole.ActionDescription) { Name = "ProfileResetText", Font = HintFont };
 			this._profileResetButton = this.NewProfilesButton("ProfileResetButton", "Reset Active…", false, MockupButtonKind.Danger);
@@ -305,7 +303,7 @@ namespace EveOPreview.View
 			this._profileBackupCard.Controls.AddRange(new Control[]
 			{
 				this._profileBackupTitle, this._profileBackupActive, this._profileExportTitle, this._profileExportText, this._profileExportButton,
-				this._profileBackupSeparator, this._profileResetTitle, this._profileResetText, this._profileResetButton
+				this._profileResetTitle, this._profileResetText, this._profileResetButton
 			});
 		}
 
@@ -380,7 +378,7 @@ namespace EveOPreview.View
 		// taskbar and tray keep EVE-O's original icon
 		private void IconCombo_SelectedIndexChanged(object sender, EventArgs e)
 		{
-			if (this._suppressEvents || this._cardProfile == null)
+			if (this._suppressEvents)
 			{
 				return;
 			}
@@ -389,6 +387,22 @@ namespace EveOPreview.View
 			if (string.IsNullOrEmpty(selected))
 			{
 				return;
+			}
+
+			if (this._cardProfile == null)
+			{
+				// Nothing is selected: the box is drawn disabled and takes no click, key or wheel, so a change that reaches it is the box set as the
+				// live IconName setting's control (SettingControls): it is the active profile's, which the card then shows
+				this.SelectActiveProfileForCard();
+				if (this._cardProfile == null)
+				{
+					return;
+				}
+
+				bool suppress = this._suppressEvents;
+				this._suppressEvents = true;
+				this.IconCombo.SelectedItem = selected;
+				this._suppressEvents = suppress;
 			}
 
 			if (this.CardShowsOtherProfile)
@@ -620,7 +634,8 @@ namespace EveOPreview.View
 		{
 			Point origin = OriginOnPage(this._profilesCard, page);
 			float line = S(UiTokens.LayoutHairline);
-			float inLeft = left + line + S(UiTokens.CardPaddingSide);
+			// From the card's rounded edge, so every card's rows start the same px in (the alignment rule)
+			float inLeft = Edge(left) + line + S(UiTokens.CardPaddingSide);
 			float inRight = right - line - S(UiTokens.CardPaddingSide);
 			float headerTop = top + line + S(UiTokens.CardPaddingTop);
 			float headerHeight = S(UiTokens.CardHeaderHeight);
@@ -660,7 +675,8 @@ namespace EveOPreview.View
 		{
 			Point origin = OriginOnPage(this._profileSettingsCard, page);
 			float line = S(UiTokens.LayoutHairline);
-			float inLeft = left + line + S(UiTokens.CardPaddingSide);
+			// From the card's rounded edge, so every card's rows start the same px in (the alignment rule)
+			float inLeft = Edge(left) + line + S(UiTokens.CardPaddingSide);
 			float inRight = right - line - S(UiTokens.CardPaddingSide);
 			float headerTop = top + line + S(UiTokens.CardPaddingTop);
 			float headerHeight = S(UiTokens.CardHeaderHeight);
@@ -697,7 +713,8 @@ namespace EveOPreview.View
 		{
 			Point origin = OriginOnPage(this._profileBackupCard, page);
 			float line = S(UiTokens.LayoutHairline);
-			float inLeft = left + line + S(UiTokens.CardPaddingSide);
+			// From the card's rounded edge, so every card's rows start the same px in (the alignment rule)
+			float inLeft = Edge(left) + line + S(UiTokens.CardPaddingSide);
 			float inRight = right - line - S(UiTokens.CardPaddingSide);
 			float headerTop = top + line + S(UiTokens.CardPaddingTop);
 			float headerHeight = S(UiTokens.CardHeaderHeight);
@@ -711,7 +728,9 @@ namespace EveOPreview.View
 			float rowTop = headerTop + headerHeight + S(UiTokens.CardHeaderGap);
 			this.PlaceActionRow(origin, S, inLeft, inRight, rowTop, exportRow, this._profileExportTitle, this._profileExportText, this._profileExportButton);
 			float separatorTop = rowTop + exportRow + S(UiTokens.SeparatorMargin);
-			PlaceOnPage(this._profileBackupSeparator, origin, inLeft, separatorTop, inRight, separatorTop + line);
+			// The line between the two rows: the card draws it (MockupCard.Separator), in its own px
+			this._profileBackupCard.Separator = Rectangle.FromLTRB(Edge(inLeft) - origin.X, Edge(separatorTop) - origin.Y, Edge(inRight) - origin.X,
+				Math.Max(Edge(separatorTop + line), Edge(separatorTop) + 1) - origin.Y);
 			rowTop = separatorTop + line + S(UiTokens.SeparatorMargin);
 			this.PlaceActionRow(origin, S, inLeft, inRight, rowTop, resetRow, this._profileResetTitle, this._profileResetText, this._profileResetButton);
 		}

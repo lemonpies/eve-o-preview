@@ -226,13 +226,32 @@ namespace EveOPreview.View
 			this.OptionChanged_Handler(this, EventArgs.Empty);
 		}
 
-		/// <summary>The card of a page built from a mock-up: the rounded frame and the card colours of the tokens. Its title is a label of its own.</summary>
+		/// <summary>
+		/// The card of a page built from a mock-up: the rounded frame and the card colours of the tokens. Its title is a label of its own. It draws
+		/// the 1 px line between two of its action rows itself (Separator: a control for it was one window more on the page)
+		/// </summary>
 		internal sealed class MockupCard : CardControl
 		{
+			private Rectangle _separator;
+
 			public MockupCard()
 			{
 				this.Margin = new Padding(0);
 				this.Padding = new Padding(0);
+			}
+
+			/// <summary>Where the card draws its separator line, in its own px (empty: none).</summary>
+			public Rectangle Separator
+			{
+				get => this._separator;
+				set
+				{
+					if (this._separator != value)
+					{
+						this._separator = value;
+						this.Invalidate();
+					}
+				}
 			}
 
 			protected override void OnPaint(PaintEventArgs e)
@@ -261,6 +280,13 @@ namespace EveOPreview.View
 				}
 
 				g.SmoothingMode = smoothing;
+				if (!this._separator.IsEmpty)
+				{
+					using (SolidBrush line = new SolidBrush(colors.Separator))
+					{
+						g.FillRectangle(line, this._separator);
+					}
+				}
 			}
 		}
 
@@ -556,14 +582,7 @@ namespace EveOPreview.View
 				this._box.BorderStyle = BorderStyle.None;
 				// The frame sets the box's height (OnLayout), which an auto-sized text box would not take
 				this._box.AutoSize = false;
-				// The page's styling gives every text box a single border at each theme change; this one stands in the frame, which is its border
-				this._box.BorderStyleChanged += (sender, e) =>
-				{
-					if (this._box.BorderStyle != BorderStyle.None)
-					{
-						this._box.BorderStyle = BorderStyle.None;
-					}
-				};
+				// The page's styling leaves this box without a border of its own (StyleV6Control): the frame is its border
 				this._box.GotFocus += (sender, e) => this.UpdateCover();
 				this._box.LostFocus += (sender, e) => this.UpdateCover();
 				this._box.HotkeyChanged += (sender, e) => this.UpdateCover();
@@ -700,34 +719,6 @@ namespace EveOPreview.View
 				if (opening)
 				{
 					this.Opened?.Invoke(this, EventArgs.Empty);
-				}
-			}
-		}
-
-		/// <summary>The 1 px line between two action rows of a card, in the separator colour.</summary>
-		internal sealed class SeparatorLine : Control
-		{
-			public SeparatorLine()
-			{
-				this.SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
-				this.SetStyle(ControlStyles.Selectable, false);
-				this.TabStop = false;
-				this.Margin = new Padding(0);
-			}
-
-			protected override void OnPaintBackground(PaintEventArgs pevent)
-			{
-				using (SolidBrush back = new SolidBrush(this.Parent?.BackColor ?? UiTokens.Colors.CardBack))
-				{
-					pevent.Graphics.FillRectangle(back, this.ClientRectangle);
-				}
-			}
-
-			protected override void OnPaint(PaintEventArgs e)
-			{
-				using (SolidBrush line = new SolidBrush(UiTokens.Colors.Separator))
-				{
-					e.Graphics.FillRectangle(line, 0, 0, this.Width, UiTokens.Hairline);
 				}
 			}
 		}

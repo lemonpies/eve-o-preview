@@ -220,7 +220,8 @@ namespace EveOPreview.View
 				case TextBox text:
 					text.BackColor = pal.InputBack;
 					text.ForeColor = pal.BodyText;
-					text.BorderStyle = BorderStyle.FixedSingle;
+					// The Profiles page's key box stands in a frame that is its border: a border of its own would make its handle again
+					text.BorderStyle = (text.Parent is KeyBoxFrame) ? BorderStyle.None : BorderStyle.FixedSingle;
 					break;
 				case DataGridView grid:
 					StyleV6Grid(grid);
