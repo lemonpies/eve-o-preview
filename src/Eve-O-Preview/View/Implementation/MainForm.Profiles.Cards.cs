@@ -354,6 +354,7 @@ namespace EveOPreview.View
 					using (StringFormat format = IntroFormat())
 					{
 						g.PageUnit = GraphicsUnit.Pixel;
+						ApplyIntroHint(g);
 						float lineHeight = this.Font.GetHeight(g);
 						SizeF measured = g.MeasureString(this.Text, this.Font, new SizeF(textWidth, 100000f), format);
 						return Math.Max(1, (int)Math.Round(measured.Height / lineHeight, MidpointRounding.AwayFromZero));
@@ -364,7 +365,15 @@ namespace EveOPreview.View
 				return Math.Max(1, (int)Math.Round(size.Height / (double)Math.Max(1, this.Font.Height), MidpointRounding.AwayFromZero));
 			}
 
-			// Wrapping, no trimming, at the font's pixel advances (the typographic format)
+			// The text rendering the intro is measured and drawn with, so the width LinesAt measures is the width OnPaint draws
+			internal const System.Drawing.Text.TextRenderingHint IntroTextHint = System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
+
+			internal static void ApplyIntroHint(Graphics g)
+			{
+				g.TextRenderingHint = IntroTextHint;
+			}
+
+			// Wrapping at the font's pixel advances (the typographic format); a line that doesn't fit is cut at a word boundary, with no ellipsis
 			private static StringFormat IntroFormat()
 			{
 				StringFormat format = new StringFormat(StringFormat.GenericTypographic);
@@ -389,7 +398,7 @@ namespace EveOPreview.View
 				{
 					// The intro is drawn by GDI+ at the font's exact size (8.75 pt = 11.67 px, as the browser drew it): GDI rounds that to a 12 px
 					// font, whose text is 3 % wider and takes a second line at 1280 x 800
-					e.Graphics.TextRenderingHint = System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
+					ApplyIntroHint(e.Graphics);
 					using (SolidBrush brush = new SolidBrush(this.TextColor(UiTokens.Colors)))
 					using (StringFormat format = IntroFormat())
 					{
