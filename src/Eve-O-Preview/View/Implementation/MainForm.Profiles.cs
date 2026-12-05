@@ -220,12 +220,9 @@ namespace EveOPreview.View
 				string selected = this.SelectedProfileName;
 				if (!string.IsNullOrEmpty(selected))
 				{
-					string prompt = LocalizationExtensions.Format(
-						this.TabText("ProfilesTabPage", "DeletePrompt", "Delete profile \"{0}\"? This cannot be undone."),
-						"Delete profile \"{0}\"? This cannot be undone.",
-						selected);
-					string title = this.TabText("ProfilesTabPage", "DeleteTitle", "Delete Profile");
-					if (this.ShowConfirmDialog(prompt, title))
+					// The mock-up's Delete question: the warning icon and Yes in the danger style
+					(string title, string prompt) = this.DeleteProfileDialogTexts(selected);
+					if (this.ShowMockupConfirmDialog(prompt, title, danger: true))
 					{
 						this.ProfileDeleteRequested?.Invoke(selected);
 					}

@@ -294,7 +294,7 @@
         "MainForm.ContentTabControl.ProfilesTabPage.DuplicateProfileTitle": "Duplicate Profile",
         "MainForm.ContentTabControl.ProfilesTabPage.RenameProfilePrompt": "New profile name:",
         "MainForm.ContentTabControl.ProfilesTabPage.RenameProfileTitle": "Rename Profile",
-        "MainForm.ContentTabControl.ProfilesTabPage.ResetPrompt": "Reset profile \"{0}\" to default settings? This cannot be undone.",
+        "MainForm.ContentTabControl.ProfilesTabPage.ResetPrompt": "Reset profile “{0}” to default settings? This cannot be undone.",
         "MainForm.ContentTabControl.ProfilesTabPage.ResetTitle": "Reset to Defaults",
         "MainForm.ContentTabControl.ProfilesTabPage.ExportTitle": "Export Configuration",
         "MainForm.ContentTabControl.ProfilesTabPage.ImportTitle": "Import Configuration",

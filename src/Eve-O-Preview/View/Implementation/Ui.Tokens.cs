@@ -71,6 +71,18 @@ namespace EveOPreview.View
 		public const int DialogGap = 8;
 		public const int DialogButtonGap = 6;
 		public const int PrimaryButtonMinWidth = 74;
+		// A mock-up dialog's title bar (MockupDialog): 8 px side padding, the 16 px icon square with its 10 px glyph, 7 px to the title, and
+		// the 24 x 22 close button; the footer's buttons stand 8 px in from its right
+		public const int DialogBarPadding = 8;
+		public const int DialogIconSize = 16;
+		public const int DialogGlyphSize = 10;
+		public const int DialogTitleGap = 7;
+		public const int DialogCloseWidth = 24;
+		public const int DialogCloseHeight = 22;
+		// The close button's x: the mock-up's 14 px "×", drawn as two lines in a square of this side
+		public const float DialogCloseGlyph = 7f;
+		// A dialog message's line (line height 1.35 of the body font)
+		public const float DialogMessageLine = 15.75f;
 		public const int SeparatorMargin = 8;
 		public const int Hairline = 1;
 		// The room a hairline takes in a layout, in logical px: the mock-up was measured at 150 %, where its 1 px lines are 2/3 logical px, so a
@@ -203,7 +215,8 @@ namespace EveOPreview.View
 			ActionTitle = Color.FromArgb(236, 236, 240),
 			ActionDescription = Color.FromArgb(166, 166, 174),
 			HeaderMeta = Color.FromArgb(156, 156, 162),
-			KeyBoxUnsetText = Color.FromArgb(142, 142, 148)
+			KeyBoxUnsetText = Color.FromArgb(142, 142, 148),
+			WarningGlyph = Color.FromArgb(252, 206, 210)
 		};
 
 		// The mock-up's light values; the ones it has none for are the light palette's (Ui.LightPalette)
@@ -265,7 +278,9 @@ namespace EveOPreview.View
 			ActionTitle = Ui.LightPalette.BodyText,
 			ActionDescription = Ui.LightPalette.MutedText,
 			HeaderMeta = Ui.LightPalette.MutedText,
-			KeyBoxUnsetText = Color.FromArgb(108, 108, 108)
+			KeyBoxUnsetText = Color.FromArgb(108, 108, 108),
+			// The mock-up has no light dialog: the warning glyph is the danger button's text colour
+			WarningGlyph = Color.FromArgb(185, 28, 28)
 		};
 
 		// The flat colour square of each profile icon: the list and the combo draw only these, never the icon pictures (the mock-up
@@ -360,5 +375,7 @@ namespace EveOPreview.View
 		public Color ActionDescription { get; init; }
 		public Color HeaderMeta { get; init; }
 		public Color KeyBoxUnsetText { get; init; }
+		// The warning glyph on a mock-up dialog's danger square (Reset and Delete; the profile glyph is CardTitle on the primary square)
+		public Color WarningGlyph { get; init; }
 	}
 }

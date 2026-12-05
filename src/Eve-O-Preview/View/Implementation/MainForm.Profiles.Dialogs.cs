@@ -9,26 +9,61 @@ namespace EveOPreview.View
 {
 	public partial class MainForm
 	{
-		public string PromptForProfileName()
+		// the Profiles page's dialogs are the mock-up's (05-profiles.md "Dialogs", MockupDialog). Their texts: the title, the prompt line
+		// (null: none) and the placeholder (null: none) of New, Duplicate and Rename, the title and the question of Reset and Delete
+		internal (string Title, string Prompt, string Placeholder) NewProfileDialogTexts()
 		{
-			return this.ShowTextInputDialog(this.TabText("ProfilesTabPage", "NewProfilePrompt", "Name of the new profile (starts from the defaults):"),
-				this.TabText("ProfilesTabPage", "NewProfileTitle", "New Profile"), "");
+			return (this.TabText("ProfilesTabPage", "NewProfileTitle", "New Profile"), null,
+				this.TabText("ProfilesTabPage", "NewProfilePlaceholder", "Enter profile name…"));
 		}
 
+		internal (string Title, string Prompt, string Placeholder) DuplicateProfileDialogTexts()
+		{
+			return (this.TabText("ProfilesTabPage", "DuplicateProfileTitle", "Duplicate Profile"), null,
+				this.TabText("ProfilesTabPage", "CopyNamePlaceholder", "Enter copy name…"));
+		}
+
+		internal (string Title, string Prompt, string Placeholder) RenameProfileDialogTexts()
+		{
+			return (this.TabText("ProfilesTabPage", "RenameProfileTitle", "Rename Profile"), this.TabText("ProfilesTabPage", "RenameProfilePrompt", "New profile name:"), null);
+		}
+
+		internal (string Title, string Message) ResetProfileDialogTexts(string profileName)
+		{
+			string message = LocalizationExtensions.Format(
+				this.TabText("ProfilesTabPage", "ResetPrompt", "Reset profile “{0}” to default settings? This cannot be undone."),
+				"Reset profile “{0}” to default settings? This cannot be undone.",
+				profileName ?? "");
+			return (this.TabText("ProfilesTabPage", "ResetTitle", "Reset to Defaults"), message);
+		}
+
+		internal (string Title, string Message) DeleteProfileDialogTexts(string profileName)
+		{
+			string message = LocalizationExtensions.Format(
+				this.TabText("ProfilesTabPage", "DeletePrompt", "Delete profile \"{0}\"? This cannot be undone."),
+				"Delete profile \"{0}\"? This cannot be undone.",
+				profileName ?? "");
+			return (this.TabText("ProfilesTabPage", "DeleteTitle", "Delete Profile"), message);
+		}
+
+		public string PromptForProfileName()
+		{
+			(string title, string prompt, string placeholder) = this.NewProfileDialogTexts();
+			return this.ShowMockupTextInputDialog(prompt, title, "", placeholder);
+		}
+
+		// The dialog asks for the copy's name only: its title and placeholder say what it is, not which profile it copies (05-profiles.md,
+		// owner decision 3); the presenter copies the profile it names
 		public string PromptForProfileDuplicate(string activeName)
 		{
-			string prompt = LocalizationExtensions.Format(
-				this.TabText("ProfilesTabPage", "DuplicateProfilePrompt", "Name of the copy of \"{0}\":"),
-				"Name of the copy of \"{0}\":",
-				activeName ?? "");
-			return this.ShowTextInputDialog(prompt,
-				this.TabText("ProfilesTabPage", "DuplicateProfileTitle", "Duplicate Profile"), "");
+			(string title, string prompt, string placeholder) = this.DuplicateProfileDialogTexts();
+			return this.ShowMockupTextInputDialog(prompt, title, "", placeholder);
 		}
 
 		public string PromptForProfileRename(string currentName)
 		{
-			return this.ShowTextInputDialog(this.TabText("ProfilesTabPage", "RenameProfilePrompt", "New profile name:"),
-				this.TabText("ProfilesTabPage", "RenameProfileTitle", "Rename Profile"), currentName ?? "");
+			(string title, string prompt, string placeholder) = this.RenameProfileDialogTexts();
+			return this.ShowMockupTextInputDialog(prompt, title, currentName ?? "", placeholder);
 		}
 
 		public void SelectProfileInList(string name)
@@ -49,14 +84,8 @@ namespace EveOPreview.View
 
 		public bool PromptResetToDefaults()
 		{
-			string profileName = this._activeProfileName ?? "current";
-			string prompt = LocalizationExtensions.Format(
-				this.TabText("ProfilesTabPage", "ResetPrompt", "Reset profile \"{0}\" to default settings? This cannot be undone."),
-				"Reset profile \"{0}\" to default settings? This cannot be undone.",
-				profileName);
-			return this.ShowConfirmDialog(
-				prompt,
-				this.TabText("ProfilesTabPage", "ResetTitle", "Reset to Defaults"));
+			(string title, string message) = this.ResetProfileDialogTexts(this._activeProfileName ?? "current");
+			return this.ShowMockupConfirmDialog(message, title, danger: true);
 		}
 
 		public bool PromptUseImportedProfile(string profileName)

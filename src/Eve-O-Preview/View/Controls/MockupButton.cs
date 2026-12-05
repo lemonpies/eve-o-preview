@@ -272,7 +272,7 @@ namespace EveOPreview.View.Controls
 		}
 	}
 
-	/// <summary>The mock-up's small line icons (a 12 x 12 grid, drawn into any square): the trash can of Delete, the keycap of an empty key box, and a combo box's arrow.</summary>
+	/// <summary>The mock-up's small line icons (a 12 x 12 grid, drawn into any square): the trash can of Delete, the keycap of an empty key box, a combo box's arrow, and a dialog's profile, warning and close glyphs.</summary>
 	internal static class MockupGlyphs
 	{
 		private static PointF P(RectangleF r, float x, float y)
@@ -319,6 +319,51 @@ namespace EveOPreview.View.Controls
 				g.DrawLine(pen, P(r, 5.4f, 4.6f), P(r, 6.6f, 4.6f));
 				g.DrawLine(pen, P(r, 7.8f, 4.6f), P(r, 9f, 4.6f));
 				g.DrawLine(pen, P(r, 3.6f, 7.4f), P(r, 8.4f, 7.4f));
+			}
+
+			g.SmoothingMode = smoothing;
+		}
+
+		// A mock-up dialog's profile glyph (the mock-up's i-prof): the outline of a folder tab
+		public static void DrawProfile(Graphics g, RectangleF r, Color color)
+		{
+			SmoothingMode smoothing = g.SmoothingMode;
+			g.SmoothingMode = SmoothingMode.AntiAlias;
+			using (Pen pen = MockupGlyphs.GlyphPen(r, color, 1.2f))
+			{
+				g.DrawPolygon(pen, new[] { P(r, 0.8f, 2f), P(r, 4.7f, 2f), P(r, 6.1f, 3.6f), P(r, 11.2f, 3.6f), P(r, 11.2f, 8.9f), P(r, 9.6f, 10.5f), P(r, 0.8f, 10.5f) });
+			}
+
+			g.SmoothingMode = smoothing;
+		}
+
+		// A mock-up dialog's warning glyph (the mock-up's i-warn): a triangle with an exclamation mark
+		public static void DrawWarning(Graphics g, RectangleF r, Color color)
+		{
+			SmoothingMode smoothing = g.SmoothingMode;
+			g.SmoothingMode = SmoothingMode.AntiAlias;
+			using (Pen pen = MockupGlyphs.GlyphPen(r, color, 1.15f))
+			using (SolidBrush dot = new SolidBrush(color))
+			{
+				g.DrawPolygon(pen, new[] { P(r, 6f, 1.2f), P(r, 11f, 10.4f), P(r, 1f, 10.4f) });
+				g.DrawLine(pen, P(r, 6f, 4.5f), P(r, 6f, 7.2f));
+				float radius = 0.55f * r.Width / 12f;
+				PointF centre = P(r, 6f, 8.8f);
+				g.FillEllipse(dot, centre.X - radius, centre.Y - radius, 2 * radius, 2 * radius);
+			}
+
+			g.SmoothingMode = smoothing;
+		}
+
+		// A mock-up dialog's close "×": two crossing lines corner to corner of the square
+		public static void DrawClose(Graphics g, RectangleF r, Color color, float width)
+		{
+			SmoothingMode smoothing = g.SmoothingMode;
+			g.SmoothingMode = SmoothingMode.AntiAlias;
+			using (Pen pen = new Pen(color, width) { StartCap = LineCap.Round, EndCap = LineCap.Round })
+			{
+				g.DrawLine(pen, r.Left, r.Top, r.Right, r.Bottom);
+				g.DrawLine(pen, r.Right, r.Top, r.Left, r.Bottom);
 			}
 
 			g.SmoothingMode = smoothing;
