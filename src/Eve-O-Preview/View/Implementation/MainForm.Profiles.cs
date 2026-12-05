@@ -487,7 +487,8 @@ namespace EveOPreview.View
 
 		private void LayOutProfilesPage(UserControl page)
 		{
-			float S(float logical) => UiTokens.ScaledF(page, logical);
+			float scale = page is ProfilesPageControl own ? own.LayoutScale : Ui.Dpi(page) / 96f;
+			float S(float logical) => logical * scale;
 			float line = S(UiTokens.LayoutHairline);
 			float pad = S(UiTokens.PagePadding);
 			float gap = S(UiTokens.Gap);

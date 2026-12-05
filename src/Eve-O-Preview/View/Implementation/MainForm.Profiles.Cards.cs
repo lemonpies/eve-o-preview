@@ -709,7 +709,24 @@ namespace EveOPreview.View
 		{
 			private bool _shown = true;
 
+			// The factor WinForms scaled the page by (Control.Scale), multiplied up over the page's life
+			private float _winFormsScale = 1f;
+
 			public event EventHandler Opened;
+
+			/// <summary>
+			/// Device px per logical px for the page's own layout. The running program scales the window, built at 96 DPI, by its DPI's factor (at
+			/// the start and on each move to a monitor of another scale) and the page's DPI is that DPI, so the two are the same; a test applies
+			/// one of them only (Ui.SetTestDpi, or Control.Scale as the alignment rule's 150 % does). The larger of the two is the scale the page
+			/// stands at, and the two are never multiplied
+			/// </summary>
+			public float LayoutScale => Math.Max(Ui.Dpi(this) / 96f, this._winFormsScale);
+
+			protected override void ScaleControl(SizeF factor, BoundsSpecified specified)
+			{
+				this._winFormsScale *= factor.Height;
+				base.ScaleControl(factor, specified);
+			}
 
 			protected override void SetVisibleCore(bool value)
 			{
