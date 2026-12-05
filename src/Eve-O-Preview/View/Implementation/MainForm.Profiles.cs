@@ -647,10 +647,11 @@ namespace EveOPreview.View
 			PlaceOnPage(this._profileActivateButton, origin, inLeft, buttonsTop, inLeft + this._profileActivateButton.Width, buttonsTop + this._profileActivateButton.Height);
 		}
 
-		// A card's title: in the middle of the header row, as wide as its text up to the room it has (an ellipsis past it)
+		// A card's title: in the middle of the header row, as wide as its text up to the room it has (an ellipsis past it), as high as its line
+		// (UiTokens.LineBoxHeight)
 		private void PlaceCardTitle(TokenLabel title, Point origin, Func<float, float> S, float left, float headerTop, float right)
 		{
-			float height = S(UiTokens.CardTitleLine);
+			float height = UiTokens.LineBoxHeight(title, title.Font, UiTokens.CardTitleLine);
 			float titleTop = headerTop + ((S(UiTokens.CardHeaderHeight) - height) / 2);
 			PlaceOnPage(title, origin, left, titleTop, Math.Max(left + 1, Math.Min(left + TextWidth(title), right)), titleTop + height);
 		}
@@ -680,7 +681,7 @@ namespace EveOPreview.View
 			foreach ((Label label, Control input) in new (Label, Control)[] { (this.IconLabel, this.IconCombo), (this._profileHotkeyLabel, this._profileHotkeyFrame) })
 			{
 				float rowHeight = S(UiTokens.FormRowHeight);
-				float labelHeight = S(UiTokens.BodyLine);
+				float labelHeight = UiTokens.LineBoxHeight(label, label.Font, UiTokens.BodyLine);
 				PlaceOnPage(label, origin, inLeft, rowTop + ((rowHeight - labelHeight) / 2), inLeft + labelColumn, rowTop + ((rowHeight + labelHeight) / 2));
 				float inputLeft = inLeft + labelColumn + S(UiTokens.FormLabelGap);
 				float inputHeight = S(UiTokens.InputHeight);
@@ -721,7 +722,10 @@ namespace EveOPreview.View
 			float buttonTop = top + ((height - button.Height) / 2);
 			PlaceOnPage(button, origin, buttonLeft, buttonTop, right, buttonTop + button.Height);
 			float copyRight = buttonLeft - S(UiTokens.ActionRowGap);
-			PlaceOnPage(title, origin, left, top, copyRight, top + S(UiTokens.BodyLine));
+			// The title's line box is the row's first BodyLine; the label is as high as its line, centred on that box
+			float titleMiddle = top + (S(UiTokens.BodyLine) / 2);
+			float titleHeight = UiTokens.LineBoxHeight(title, title.Font, UiTokens.BodyLine);
+			PlaceOnPage(title, origin, left, titleMiddle - (titleHeight / 2), copyRight, titleMiddle + (titleHeight / 2));
 			float descriptionTop = top + S(UiTokens.BodyLine) + S(UiTokens.ProfileRowLineGap);
 			PlaceOnPage(description, origin, left, descriptionTop, copyRight, top + height);
 		}

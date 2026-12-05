@@ -31,7 +31,7 @@ namespace EveOPreview.View
 
 		private readonly MockupDialogIcon _icon;
 		private readonly DialogText _titleLabel;
-		private readonly CloseButton _closeButton;
+		private readonly CloseX _closeButton;
 		private readonly Panel _buttonHost;
 		private readonly List<Control> _bodyParts = new List<Control>();
 		private readonly List<MockupButton> _buttons = new List<MockupButton>();
@@ -69,7 +69,7 @@ namespace EveOPreview.View
 				BackColor = colors.TopBarBack,
 				ForeColor = colors.Text
 			};
-			this._closeButton = new CloseButton
+			this._closeButton = new CloseX
 			{
 				Name = "MockupDialogCloseButton",
 				BackColor = colors.TopBarBack,
@@ -186,7 +186,7 @@ namespace EveOPreview.View
 			this._closeButton.Bounds = Edges(closeLeft, barMiddle - (closeHeight / 2f), closeLeft + closeWidth, barMiddle + (closeHeight / 2f));
 
 			float titleLeft = iconLeft + icon + S(UiTokens.DialogTitleGap);
-			float titleHeight = Math.Max(S(UiTokens.BodyLine), DialogText.LineHeight(titleFont));
+			float titleHeight = UiTokens.LineBoxHeight(this, titleFont, UiTokens.BodyLine);
 			float titleRight = Math.Min(titleLeft + DialogText.TextWidth(this._titleLabel.Text, titleFont), closeLeft - S(UiTokens.HeaderGap));
 			this._titleLabel.Bounds = Edges(titleLeft, barMiddle - (titleHeight / 2f), titleRight, barMiddle + (titleHeight / 2f));
 
@@ -409,12 +409,6 @@ namespace EveOPreview.View
 				this.SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
 			}
 
-			/// <summary>The height of one line of a font, as Windows draws it.</summary>
-			public static float LineHeight(Font font)
-			{
-				return TextRenderer.MeasureText("Xg", font, new Size(int.MaxValue, int.MaxValue), TextFormatFlags.NoPadding | TextFormatFlags.SingleLine).Height;
-			}
-
 			/// <summary>The width of a text on one line, as Windows draws it.</summary>
 			public static float TextWidth(string text, Font font)
 			{
@@ -463,9 +457,9 @@ namespace EveOPreview.View
 		}
 
 		/// <summary>The title bar's close x (24 x 22): it answers as the dialog's cancel button. Out of the Tab order, as the settings window's own.</summary>
-		internal sealed class CloseButton : Button
+		internal sealed class CloseX : Button
 		{
-			public CloseButton()
+			public CloseX()
 			{
 				this.TabStop = false;
 				this.Margin = new Padding(0);
@@ -504,6 +498,8 @@ namespace EveOPreview.View
 				{
 					Name = "PromptTextBox",
 					BorderStyle = BorderStyle.None,
+					// The frame sets its height (OnLayout)
+					AutoSize = false,
 					BackColor = colors.InputBack,
 					ForeColor = colors.Text,
 					Placeholder = placeholder ?? string.Empty,
@@ -525,7 +521,8 @@ namespace EveOPreview.View
 			{
 				base.OnLayout(levent);
 				int left = UiTokens.Scaled(this, UiTokens.InputPaddingLeft);
-				int height = this.TextBox.Height;
+				// As high as Windows draws its line (UiTokens.DrawnLineHeight), which is more than the borderless box asks for
+				int height = Math.Max(this.TextBox.PreferredHeight, UiTokens.DrawnLineHeight(this.TextBox.Font));
 				this.TextBox.Bounds = new Rectangle(left, Math.Max(0, (this.Height - height) / 2), Math.Max(1, this.Width - (2 * left)), height);
 			}
 

@@ -142,6 +142,22 @@ namespace EveOPreview.View
 			return logical * Ui.Dpi(control) / 96f;
 		}
 
+		/// <summary>
+		/// The height Windows draws one line of a font in (TextRenderer, no padding). It is more than the token line heights (CSS line height
+		/// 1.15 of the font's size), so a label or a text box holding one line is this high, centred where the mock-up's line box is, and its
+		/// text stands where the mock-up's does (the window walker's text-fit rule measures the line so)
+		/// </summary>
+		public static int DrawnLineHeight(Font font)
+		{
+			return TextRenderer.MeasureText("Xg", font, new Size(int.MaxValue, int.MaxValue), TextFormatFlags.NoPrefix | TextFormatFlags.NoPadding | TextFormatFlags.SingleLine).Height;
+		}
+
+		/// <summary>The height of a one-line text of a font in a box the token's line height (logical px) asks for: the larger of the two, in device px.</summary>
+		public static float LineBoxHeight(Control control, Font font, float tokenLine)
+		{
+			return Math.Max(UiTokens.ScaledF(control, tokenLine), UiTokens.DrawnLineHeight(font));
+		}
+
 		/// <summary>A font of another token size, made from a control's own font: the control's font follows the window's DPI (and a test's scaled font), and so does this one.</summary>
 		public static Font FontLike(Font controlFont, float controlFontPt, float wantedPt, FontStyle style)
 		{

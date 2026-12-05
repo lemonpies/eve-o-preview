@@ -554,6 +554,8 @@ namespace EveOPreview.View
 				this.Margin = new Padding(0);
 				this._box = box;
 				this._box.BorderStyle = BorderStyle.None;
+				// The frame sets the box's height (OnLayout), which an auto-sized text box would not take
+				this._box.AutoSize = false;
 				// The page's styling gives every text box a single border at each theme change; this one stands in the frame, which is its border
 				this._box.BorderStyleChanged += (sender, e) =>
 				{
@@ -637,7 +639,8 @@ namespace EveOPreview.View
 				base.OnLayout(levent);
 				float line = UiTokens.ScaledF(this, UiTokens.LayoutHairline);
 				int left = (int)Math.Round(line + UiTokens.ScaledF(this, UiTokens.InputPaddingLeft), MidpointRounding.AwayFromZero);
-				int boxHeight = this._box.PreferredHeight;
+				// As high as Windows draws its line (UiTokens.DrawnLineHeight), which is more than the borderless box asks for
+				int boxHeight = Math.Max(this._box.PreferredHeight, UiTokens.DrawnLineHeight(this._box.Font));
 				this._box.SetBounds(left, Math.Max(0, (this.Height - boxHeight) / 2), Math.Max(1, this.Width - (2 * left)), boxHeight);
 				int radius = UiTokens.Scaled(this, UiTokens.InputRadius);
 				this._cover.SetBounds(radius, UiTokens.Hairline, Math.Max(1, this.Width - (2 * radius)), Math.Max(1, this.Height - (2 * UiTokens.Hairline)));
