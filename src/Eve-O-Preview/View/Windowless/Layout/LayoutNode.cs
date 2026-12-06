@@ -78,6 +78,10 @@ namespace EveOPreview.View.Windowless.Layout
 				case "row":
 					node = data.Descendants().Any(c => c.Growth == "D2" && c.Group == data.Name) ? new EqualSharesNode(data) : new RowNode(data);
 					break;
+				case "cell" when data.Children.Any(c => c.Inline):
+					// A table cell holding inline-level boxes (a drop-down beside a spinner) flows them on lines, as a block does its inline boxes
+					node = new WrapNode(data);
+					break;
 				case "column":
 				case "cell":
 					node = data.Tokens.TryGetValue("fill", out string fill) && fill == "CardBack" ? new CardNode(data) : new ColumnNode(data);

@@ -44,8 +44,11 @@ namespace EveOPreview.View.Windowless.Layout
 				child.MeasureWidth(pass);
 			}
 
-			float widest = this.Flow.Select(c => c.NeedW + c.Data.MarginAt(1) + c.Data.MarginAt(3)).DefaultIfEmpty(0f).Max();
-			this.NeedW = Math.Max(this.Floor.Width, widest + this.InsetStart(true) + this.InsetEnd(true));
+			// An item may grow into the room right of it on its English line (an item the mock-up lets overflow needs nothing more); past that
+			// the box needs the rest, since one item never wraps
+			float right = this.Floor.Right - this.InsetEnd(true);
+			float growth = this.Flow.Select(c => (c.NeedW - c.Floor.Width) - Math.Max(0f, right - c.Floor.Right - c.Data.MarginAt(1))).DefaultIfEmpty(0f).Max();
+			this.NeedW = this.Floor.Width + Math.Max(0f, growth);
 			this.MinW = this.NeedW;
 		}
 

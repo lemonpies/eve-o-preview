@@ -153,6 +153,7 @@ namespace EveOPreview.View.Windowless.Layout
 				case "flex-end":
 				case "end":
 				case "self-end":
+				case "flow-end":
 					return "end";
 				default:
 					return "start";
@@ -366,6 +367,7 @@ namespace EveOPreview.View.Windowless.Layout
 				case "flex-end":
 				case "end":
 				case "right":
+				case "flow-end":
 					if (n > 0)
 					{
 						wBefore[0] = 1f;

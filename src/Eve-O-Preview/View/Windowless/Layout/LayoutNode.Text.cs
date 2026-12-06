@@ -39,6 +39,7 @@ namespace EveOPreview.View.Windowless.Layout
 				case "right":
 				case "end":
 				case "flex-end":
+				case "flow-end":
 					return spare;
 				default:
 					return 0f;
