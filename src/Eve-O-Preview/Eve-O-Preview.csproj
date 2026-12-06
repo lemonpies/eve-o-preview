@@ -67,5 +67,8 @@
          original icon, read by IconRegistry under these names -->
     <EmbeddedResource Include="..\..\docs\design\icons\**\*.svg;..\..\docs\design\icons\**\*.png" LogicalName="EveOPreview.Windowless.Icons.%(RecursiveDir)%(Filename)%(Extension)" />
     <EmbeddedResource Include="original-icon.ico" LogicalName="EveOPreview.Windowless.Icons.original-icon.ico" />
+    <!-- The pages' layout data and the layout tools' tables (task 1165, docs/design/mockups/README.md section 10), read by LayoutData under
+         these names -->
+    <EmbeddedResource Include="View\Windowless\LayoutData\*" LogicalName="EveOPreview.Windowless.LayoutData.%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>

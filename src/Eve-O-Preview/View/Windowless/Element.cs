@@ -63,6 +63,7 @@ namespace EveOPreview.View.Windowless
 		private bool _enabled = true;
 		private bool _visible = true;
 		private RectangleF _bounds;
+		private IReadOnlyList<Layout.LayoutLine> _layoutLines;
 
 		protected Element(string name)
 		{
@@ -102,6 +103,33 @@ namespace EveOPreview.View.Windowless
 		/// element with text is named by its text
 		/// </summary>
 		public string ScreenReaderName { get; set; }
+
+		/// <summary>
+		/// The lines the layout gave the element's text (PageFromData's elements, laid out by the canvas), or null where no layout gave any:
+		/// then the kind places its text itself
+		/// </summary>
+		public IReadOnlyList<Layout.LayoutLine> LayoutLines
+		{
+			get => this._layoutLines;
+			set
+			{
+				this._layoutLines = value;
+				this.Invalidate();
+			}
+		}
+
+		/// <summary>A kind that draws several texts (a segmented bar's options, a tab strip's tabs): each part's lines, in order.</summary>
+		public IReadOnlyList<IReadOnlyList<Layout.LayoutLine>> PartLines { get; set; }
+
+		/// <summary>The places the layout gave the parts a kind draws itself (its icon, arrow, dot or bar), by the mock-up's class or tag.</summary>
+		public IReadOnlyDictionary<string, RectangleF> LayoutPlaces { get; set; }
+
+		/// <summary>A part's place from the layout, if it gave one.</summary>
+		internal bool TryPlace(string part, out RectangleF place)
+		{
+			place = RectangleF.Empty;
+			return this.LayoutPlaces != null && this.LayoutPlaces.TryGetValue(part, out place);
+		}
 
 		/// <summary>What the element holds (a text box's text, a key, the chosen item), or null.</summary>
 		public virtual string Value => null;

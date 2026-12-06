@@ -162,6 +162,17 @@ namespace EveOPreview.View.Windowless
 			// Capturing: the accent border only
 			context.Box(this.Bounds, BoxRadius, fill, this.Capturing ? Token.Accent : border);
 			RectangleF b = this.Bounds;
+			if (this._box.Hotkey == Keys.None && this.LayoutLines != null)
+			{
+				if (this.TryPlace("svg", out RectangleF placedKeycap))
+				{
+					context.Icon(IconName.Keycap, placedKeycap, Token.KeyBoxUnsetText);
+				}
+
+				LayoutText.Draw(context, this.LayoutLines, Token.KeyBoxUnsetText);
+				return;
+			}
+
 			if (this._box.Hotkey == Keys.None)
 			{
 				RectangleF keycap = new RectangleF(b.Left + Inset, b.Top + ((b.Height - KeycapSize) / 2f), KeycapSize, KeycapSize);

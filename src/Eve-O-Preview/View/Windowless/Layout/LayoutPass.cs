@@ -88,6 +88,15 @@ namespace EveOPreview.View.Windowless.Layout
 
 		public bool IsEnglish => this.Language == English;
 
+		/// <summary>
+		/// Whether every text with a key is measured, English too: a run-time dialog's floor is its shape with the least content, not an
+		/// English mock-up (DialogLayout)
+		/// </summary>
+		public bool MeasureEveryText { get; set; }
+
+		/// <summary>Where the view's texts come from in a language.</summary>
+		public LayoutTexts Texts => this._texts;
+
 		public LayoutNode Root { get; }
 
 		/// <summary>The form each one-line text takes where it doesn't fit (by element name); one line where not set.</summary>

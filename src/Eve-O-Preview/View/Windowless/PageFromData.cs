@@ -1,0 +1,275 @@
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Linq;
+using System.Text.RegularExpressions;
+using System.Windows.Forms;
+using EveOPreview.View.Windowless.Layout;
+
+namespace EveOPreview.View.Windowless
+{
+	/// <summary>
+	/// A view's element tree from its layout data (README sections 6 and 10): one drawn element per mock-up element, of the kind kinds.tsv
+	/// gave it, named as the data names it, so a page's code only binds behaviour to elements by name. A kind draws the parts its row says
+	/// it draws (a button its icon and text, a drop-down its value and arrow); those are not elements of their own. A list's row template
+	/// comes from the data (Templates), never its sample rows: the page adds its real rows, the pictures the mock-up's sample data. The
+	/// mock-up document's own furniture is never built
+	/// </summary>
+	public static class PageFromData
+	{
+		private static readonly Regex Markers = new Regex(@"\{/?\d+/?\}", RegexOptions.Compiled);
+
+		/// <summary>What Build made: the elements by name and each list's row template (its first drawn row in the data).</summary>
+		public sealed class Built
+		{
+			public Dictionary<string, Element> Elements { get; } = new Dictionary<string, Element>();
+
+			public Dictionary<string, ElementData> Templates { get; } = new Dictionary<string, ElementData>();
+
+			public Dictionary<Element, LayoutLink> Links { get; } = new Dictionary<Element, LayoutLink>();
+		}
+
+		/// <summary>Builds a view's elements on a canvas (under its root) and lays them out in the canvas's language.</summary>
+		public static Built Build(Canvas canvas, ViewData view, LayoutTexts texts = null)
+		{
+			LayoutTexts source = texts ?? LayoutPass.LocaleText;
+			Built built = new Built();
+			PageFromData.Add(canvas.Root, view.Root, built, source, canvas.Language);
+			canvas.UseLayout(view, source, built.Links);
+			return built;
+		}
+
+		private static void Add(Element parent, ElementData data, Built built, LayoutTexts texts, string language)
+		{
+			if (data.Furniture || data.DrawnBy != null)
+			{
+				return;
+			}
+
+			if (data.Kind == nameof(ElementKind.ListRow) && data.Parent != null)
+			{
+				// The row template, never the sample rows (README 8.8): the first drawn row of each list
+				ElementData list = data.Parent;
+				while (list != null && list.Kind != nameof(ElementKind.ListBox))
+				{
+					list = list.Parent;
+				}
+
+				if (list != null && !built.Templates.ContainsKey(list.Name))
+				{
+					built.Templates[list.Name] = data;
+				}
+
+				return;
+			}
+
+			Element element = PageFromData.Create(data, texts, language);
+			if (element == null)
+			{
+				foreach (ElementData child in data.Children)
+				{
+					PageFromData.Add(parent, child, built, texts, language);
+				}
+
+				return;
+			}
+
+			parent.Add(element);
+			built.Elements[data.Name] = element;
+			built.Links[element] = PageFromData.Link(data);
+			foreach (ElementData child in data.Children)
+			{
+				PageFromData.Add(element, child, built, texts, language);
+			}
+		}
+
+		private static LayoutLink Link(ElementData data)
+		{
+			LayoutLink link = new LayoutLink { Node = data.Name };
+			List<ElementData> drawn = data.Descendants().Skip(1).Where(d => d.DrawnBy == data.Name).ToList();
+			if (data.Text != null)
+			{
+				link.TextNode = data.Name;
+			}
+			else
+			{
+				link.TextNode = drawn.FirstOrDefault(d => d.Text != null)?.Name;
+			}
+
+			if (data.Kind == nameof(ElementKind.Segmented) || data.Kind == nameof(ElementKind.TabStrip))
+			{
+				link.TextNode = null;
+				link.PartTexts.AddRange(data.Descendants().Skip(1).Where(d => d.Text != null).Select(d => d.Name));
+			}
+
+			foreach (ElementData part in drawn.Where(d => d.Text == null))
+			{
+				string key = part.Classes?.Split(' ')[0] ?? part.Layout;
+				key = part.Classes == null ? PageFromData.Tag(part) : key;
+				if (!link.Places.ContainsKey(key))
+				{
+					link.Places[key] = part.Name;
+				}
+			}
+
+			return link;
+		}
+
+		// An element without a class is named by its tag (svg, span): the key a kind looks its part up by
+		private static string Tag(ElementData data)
+		{
+			string name = data.Name;
+			int end = name.IndexOfAny(new[] { ':', '#', '.' });
+			return end < 0 ? name : name.Substring(0, end);
+		}
+
+		private static Token? TokenOf(ElementData data, string channel)
+		{
+			return data.Tokens.TryGetValue(channel, out string name) && Enum.TryParse(name, out Token token) ? token : (Token?)null;
+		}
+
+		private static string TextOf(ElementData data, LayoutTexts texts, string language)
+		{
+			ElementData node = data.Text != null ? data : data.Descendants().FirstOrDefault(d => d.Text != null && d.DrawnBy == data.Name);
+			if (node == null)
+			{
+				return string.Empty;
+			}
+
+			string text = language == LayoutPass.English || node.Text.Key == null ? node.Text.Source : texts(node, language);
+			return PageFromData.Markers.Replace(text ?? string.Empty, string.Empty).Trim();
+		}
+
+		private static IconName? IconOf(ElementData data)
+		{
+			ElementData icon = data.Icon != null ? data : data.Descendants().Skip(1).FirstOrDefault(d => d.Icon != null && d.DrawnBy == data.Name);
+			return icon != null && Enum.TryParse(icon.Icon, out IconName name) ? name : (IconName?)null;
+		}
+
+		/// <summary>The element of a node's kind, or null for a layout box that draws nothing (its children go to its parent element).</summary>
+		public static Element Create(ElementData data, LayoutTexts texts, string language)
+		{
+			string text = PageFromData.TextOf(data, texts, language);
+			Token textToken = PageFromData.TokenOf(data, "text") ?? Token.Text;
+			FontRole role = TextRuns.RoleOf(data.Text?.Role);
+			switch (data.Kind)
+			{
+				case nameof(ElementKind.Label):
+					return new LabelElement(data.Name, text, role, textToken)
+					{
+						Wrap = data.Text?.Reflows == true,
+						UserData = data.Text != null && data.Text.Sample && data.Text.Ellipsis,
+					};
+				case nameof(ElementKind.Icon):
+					if (data.Icon == "Logo")
+					{
+						return new LogoElement(data.Name);
+					}
+
+					IconName? icon = PageFromData.IconOf(data);
+					return icon.HasValue ? new IconElement(data.Name, icon.Value, textToken) : null;
+				case nameof(ElementKind.Separator):
+					return new SeparatorElement(data.Name);
+				case nameof(ElementKind.Pill):
+					return new PillElement(data.Name, text);
+				case nameof(ElementKind.Swatch):
+					return new SwatchElement(data.Name, PageFromData.TokenOf(data, "fill") ?? Token.SwatchGrey, data.Radius?[0] ?? 0f);
+				case nameof(ElementKind.Button):
+					return new ButtonElement(data.Name, text, Enum.TryParse(data.Style, out ButtonStyle style) ? style : ButtonStyle.Normal)
+					{
+						Small = PageFromData.Descendant(data)?.Text?.Role == nameof(FontRole.Small),
+						Icon = PageFromData.IconOf(data),
+						Enabled = data.State != nameof(ElementStates.Disabled),
+					};
+				case nameof(ElementKind.TextField):
+					return new TextFieldElement(data.Name, string.Empty, text);
+				case nameof(ElementKind.KeyBox):
+					return new KeyBoxElement(data.Name) { UnsetText = text };
+				case nameof(ElementKind.DropDown):
+					return new DropDownElement(data.Name);
+				case nameof(ElementKind.ListBox):
+					ElementData row = data.Descendants().FirstOrDefault(d => d.Kind == nameof(ElementKind.ListRow));
+					return new ListBoxElement(data.Name, row?.Box.Height ?? 0f);
+				case nameof(ElementKind.SideMenu):
+					return new SideMenuElement(data.Name);
+				case nameof(ElementKind.MenuItem):
+					return new MenuItemElement(data.Name, text, PageFromData.IconOf(data) ?? IconName.MenuGeneral);
+				case nameof(ElementKind.CheckBox):
+					return new CheckBoxElement(data.Name, text, Enum.TryParse(data.Style, out CheckBoxStyle check) ? check : CheckBoxStyle.Glyph);
+				case nameof(ElementKind.Segmented):
+					return new SegmentedElement(data.Name, PageFromData.Parts(data, texts, language), Enum.TryParse(data.Style, out SegmentedStyle seg) ? seg : SegmentedStyle.Fill);
+				case nameof(ElementKind.TabStrip):
+					return new TabStripElement(data.Name, PageFromData.Parts(data, texts, language).Select(t => new TabItem(t)), Enum.TryParse(data.Style, out TabStyle tab) ? tab : TabStyle.Raised);
+				case nameof(ElementKind.Chip):
+					return new ChipElement(data.Name, text, Color.Empty);
+				case nameof(ElementKind.Slider):
+					return new SliderElement(data.Name, Enum.TryParse(data.Style, out SliderStyle slider) ? slider : SliderStyle.Flat);
+				case nameof(ElementKind.ColorTile):
+					return new ColorTileElement(data.Name, Color.Empty, Enum.TryParse(data.Style, out TileStyle tile) ? tile : TileStyle.Wide);
+				default:
+					return PageFromData.Box(data);
+			}
+		}
+
+		private static ElementData Descendant(ElementData data)
+		{
+			return data.Text != null ? data : data.Descendants().FirstOrDefault(d => d.Text != null && d.DrawnBy == data.Name);
+		}
+
+		private static List<string> Parts(ElementData data, LayoutTexts texts, string language)
+		{
+			return data.Descendants().Skip(1).Where(d => d.Text != null)
+				.Select(d => PageFromData.Markers.Replace(language == LayoutPass.English || d.Text.Key == null ? d.Text.Source : texts(d, language), string.Empty).Trim())
+				.ToList();
+		}
+
+		// A layout box: drawn only where it fills or borders (a card, a bar, the window); a box that draws nothing is no element of its own
+		private static Element Box(ElementData data)
+		{
+			Token? fill = PageFromData.TokenOf(data, "fill");
+			Token? border = PageFromData.TokenOf(data, "border");
+			bool root = data.Parent == null;
+			if (fill == null && border == null && !root)
+			{
+				return null;
+			}
+
+			BoxElement box = new BoxElement(data.Name) { Fill = fill, Radius = data.Radius?[0] ?? 0f };
+			float[] widths = data.Border ?? new float[4];
+			if (border.HasValue && widths.All(w => w > 0f))
+			{
+				box.Border = border;
+			}
+			else if (border.HasValue)
+			{
+				box.TopLine = widths[0] > 0f ? border : null;
+				box.BottomLine = widths[2] > 0f ? border : null;
+				box.RightLine = widths[1] > 0f ? border : null;
+			}
+
+			return box;
+		}
+
+		/// <summary>EVE-O's original icon where the mock-up draws its logo (README section 5: top left, whatever the mock-up draws).</summary>
+		private sealed class LogoElement : Element
+		{
+			public LogoElement(string name)
+				: base(name)
+			{
+			}
+
+			public override ElementKind Kind => ElementKind.Icon;
+
+			public override AccessibleRole Role => AccessibleRole.Graphic;
+
+			public override void Paint(PaintContext context)
+			{
+				Rectangle device = context.Device(this.Bounds);
+				using (Icon logo = IconRegistry.Logo(device.Size))
+				{
+					context.Graphics.DrawIcon(logo, device);
+				}
+			}
+		}
+	}
+}

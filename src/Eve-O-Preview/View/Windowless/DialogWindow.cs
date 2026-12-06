@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Linq;
 using System.Windows.Forms;
 using EveOPreview.Services.Interop;
+using EveOPreview.View.Windowless.Layout;
 
 namespace EveOPreview.View.Windowless
 {
@@ -52,6 +54,7 @@ namespace EveOPreview.View.Windowless
 		private TextFieldElement _field;
 		private DialogResult _accept = DialogResult.OK;
 		private DialogResult _cancel = DialogResult.Cancel;
+		private bool _hostsView;
 
 		public DialogWindow(string title, DialogKind kind, IconName icon)
 		{
@@ -149,56 +152,81 @@ namespace EveOPreview.View.Windowless
 			}
 		}
 
-		/// <summary>Lays every part out at the canvas's scale and language, and sizes the window to them. Called again when the language or scale changes.</summary>
+		/// <summary>
+		/// Lays every part out at the canvas's scale and language through LayoutPass, so the dialog grows by the same rules as a page: a longer
+		/// button grows into the footer's free room, a longer title widens the dialog, the message wraps and makes it taller. The window takes the
+		/// size the parts need. Called again when the language or scale changes
+		/// </summary>
 		public void LayoutDialog()
 		{
-			string language = this._canvas.Language;
-			float inner = DialogWidth - (2 * Border);
-			this.TitleBar.Bounds = new RectangleF(Border, Border, inner, TitleBarHeight);
-			// The bar's content stands in its height above its bottom line
-			float barMiddle = Border + ((TitleBarHeight - Border) / 2f);
-			RectangleF square = new RectangleF(Border + BarPadding, barMiddle - (IconSize / 2f), IconSize, IconSize);
+			if (this._hostsView)
+			{
+				this.LayoutResult = this._canvas.LayoutResult;
+				this.ClientSize = this._canvas.ToDevice(this._canvas.LayoutResult?.Size ?? this._canvas.LayoutView.Size);
+				return;
+			}
+
+			List<(string Name, string Text)> buttons = this._buttons.Select(b => (b.Button.Name, b.Button.Text)).ToList();
+			ViewData view = DialogLayout.View(((LabelElement)this._canvas.Find("Title")).Text, this._message?.Text, this._field != null, buttons);
+			LayoutPass pass = new LayoutPass(view, this._canvas.Language, (element, language) => element.Text.Source) { MeasureEveryText = true };
+			float width = pass.MeasureWidth();
+			float height = pass.MeasureHeight(width);
+			LayoutResult result = pass.Arrange(width, height);
+			this.LayoutResult = result;
+			RectangleF Place(string name) => result.Bounds[name];
+			this.TitleBar.Bounds = Place("TitleBar");
+			RectangleF square = Place("IconSquare");
 			this._canvas.Find("IconSquare").Bounds = square;
 			this._canvas.Find("IconGlyph").Bounds = new RectangleF(square.Left + ((IconSize - GlyphSize) / 2f), square.Top + ((IconSize - GlyphSize) / 2f), GlyphSize, GlyphSize);
-			RectangleF close = new RectangleF(Border + inner - BarPadding - CloseWidth, barMiddle - (CloseHeight / 2f), CloseWidth, CloseHeight);
-			this._canvas.Find("Close").Bounds = close;
-			float titleLeft = square.Right + TitleGap;
-			this._canvas.Find("Title").Bounds = new RectangleF(titleLeft, Border, Math.Max(0f, close.Left - titleLeft), TitleBarHeight - Border);
-
-			float top = Border + TitleBarHeight + BodyPadding;
-			float bodyWidth = inner - (2 * BodyPadding);
-			float left = Border + BodyPadding;
+			this._canvas.Find("Close").Bounds = Place("Close");
+			Element title = this._canvas.Find("Title");
+			title.Bounds = Place("Title");
+			title.LayoutLines = result.Lines["Title"];
 			if (this._message != null)
 			{
-				// Wrapped at the scale it is drawn at (the label wraps in its device width)
-				float scale = this._canvas.EngineScale;
-				int lines = Math.Max(1, MockupText.Wrap(this._message.Text, EngineFonts.Get(FontRole.Body, scale, language), bodyWidth * scale).Count);
-				float height = lines * MessageLine * EngineFonts.SizePx(FontRole.Body);
-				this._message.Bounds = new RectangleF(left, top, bodyWidth, height);
-				top += height + (this._field != null ? BodyGap : 0f);
+				this._message.Bounds = Place("Message");
+				this._message.LayoutLines = result.Lines["Message"];
 			}
 
 			if (this._field != null)
 			{
-				this._field.Bounds = new RectangleF(left, top, bodyWidth, TextFieldElement.Height);
-				top += TextFieldElement.Height;
+				this._field.Bounds = Place("Field");
 			}
 
-			float footerTop = top + BodyPadding;
-			this.Footer.Bounds = new RectangleF(Border, footerTop, inner, FooterHeight);
-			float right = Border + inner - BarPadding;
-			float buttonTop = footerTop + Border + ((FooterHeight - Border - ButtonElement.NormalHeight) / 2f);
-			for (int i = this._buttons.Count - 1; i >= 0; i--)
+			this.Footer.Bounds = Place("Footer");
+			foreach ((ButtonElement button, DialogResult _) in this._buttons)
 			{
-				ButtonElement button = this._buttons[i].Button;
-				float width = button.WidthFor(language, i == 0 ? PrimaryMinWidth : 0f);
-				button.Bounds = new RectangleF(right - width, buttonTop, width, ButtonElement.NormalHeight);
-				right -= width + ButtonGap;
+				button.Bounds = Place(button.Name);
+				button.LayoutLines = result.Lines[button.Name];
 			}
 
-			SizeF size = new SizeF(DialogWidth, footerTop + FooterHeight + Border);
-			this._frame.Bounds = new RectangleF(Border, Border, inner, size.Height - (2 * Border));
+			SizeF size = result.Size;
+			this._frame.Bounds = new RectangleF(Border, Border, size.Width - (2 * Border), size.Height - (2 * Border));
 			this.ClientSize = this._canvas.ToDevice(size);
+		}
+
+		/// <summary>The last layout of the dialog's parts: their bounds, lines and report (the test seam's check reads it).</summary>
+		public LayoutResult LayoutResult { get; private set; }
+
+		/// <summary>
+		/// A dialog view of a page's layout data (its own dialogs, at their own widths), built on the canvas by PageFromData in place of the
+		/// run-time parts; its buttons and fields are found by their names in the data
+		/// </summary>
+		public PageFromData.Built HostView(ViewData view, LayoutTexts texts = null)
+		{
+			foreach (Element child in this._canvas.Root.Children.ToList())
+			{
+				this._canvas.Root.Remove(child);
+			}
+
+			this._buttons.Clear();
+			this._message = null;
+			this._field = null;
+			this._hostsView = true;
+			this._canvas.Background = Token.DialogBorder;
+			PageFromData.Built built = PageFromData.Build(this._canvas, view, texts);
+			this.LayoutDialog();
+			return built;
 		}
 
 		protected override void OnHandleCreated(EventArgs e)

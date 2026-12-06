@@ -53,7 +53,7 @@ namespace EveOPreview.View.Windowless.Layout
 		/// </summary>
 		internal bool AsEnglish(LayoutPass pass)
 		{
-			return pass.IsEnglish || (this.Text.Key == null && !EngineFonts.IsChinese(pass.Language));
+			return (pass.IsEnglish && !pass.MeasureEveryText) || (this.Text.Key == null && !EngineFonts.IsChinese(pass.Language));
 		}
 
 		internal float OwnNeedW(LayoutPass pass)

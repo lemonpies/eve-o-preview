@@ -137,6 +137,12 @@ namespace EveOPreview.View.Windowless
 				context.Glyph(Tick, size, this.Style != CheckBoxStyle.Glyph, tick, box);
 			}
 
+			if (this.LayoutLines != null)
+			{
+				LayoutText.Draw(context, this.LayoutLines, label);
+				return;
+			}
+
 			RectangleF b = this.Bounds;
 			float left = box.Right + this.LabelGap;
 			RectangleF text = new RectangleF(left, b.Top, Math.Max(0f, b.Right - left), b.Height);
@@ -268,6 +274,12 @@ namespace EveOPreview.View.Windowless
 			RectangleF dot = new RectangleF(b.Left + BorderWidth + Padding, b.Top + ((b.Height - Dot) / 2f), Dot, Dot);
 			Rectangle device = context.Device(dot);
 			context.FillRoundedDevice(device, device.Width / 2, this.DotColor);
+			if (this.LayoutLines != null)
+			{
+				LayoutText.Draw(context, this.LayoutLines, text);
+				return;
+			}
+
 			float left = dot.Right + DotGap;
 			context.Text(this.Text, FontRole.Small, text, new RectangleF(left, b.Top, Math.Max(0f, b.Right - BorderWidth - Padding - left), b.Height));
 		}

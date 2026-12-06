@@ -131,6 +131,17 @@ namespace EveOPreview.View.Windowless
 			}
 
 			context.Box(this.Bounds, ButtonRadius, fill, border);
+			if (this.LayoutLines != null)
+			{
+				if (this.Icon.HasValue && this.TryPlace("svg", out RectangleF place))
+				{
+					context.Icon(this.Icon.Value, place, text);
+				}
+
+				LayoutText.Draw(context, this.LayoutLines, text);
+				return;
+			}
+
 			float iconWidth = this.Icon.HasValue ? IconSize + (string.IsNullOrEmpty(this.Text) ? 0f : IconGap) : 0f;
 			float textWidth = MockupText.Width(this.Text, context.Font(this.FontRole)) / context.Scale;
 			float left = this.Bounds.Left + ((this.Bounds.Width - iconWidth - textWidth) / 2f);

@@ -171,6 +171,12 @@ namespace EveOPreview.View.Windowless
 				}
 
 				FontRole font = chosen ? FontRole.BodyBold : FontRole.Body;
+				if (this.PartLines != null && i < this.PartLines.Count)
+				{
+					LayoutText.Draw(context, this.PartLines[i], color, font);
+					continue;
+				}
+
 				float width = MockupText.Width(this._options[i], context.Font(font)) / context.Scale;
 				context.Text(this._options[i], font, color, new RectangleF(option.Left + ((option.Width - width) / 2f), option.Top, width, option.Height));
 			}
@@ -389,7 +395,14 @@ namespace EveOPreview.View.Windowless
 			FontRole font = chosen ? FontRole.BodyBold : FontRole.Body;
 			float textWidth = MockupText.Width(tab.Text, context.Font(font)) / context.Scale;
 			float left = bounds.Left + this.Padding;
-			context.Text(tab.Text, font, color, new RectangleF(left, room.Top, textWidth, room.Height));
+			if (this.PartLines != null && index < this.PartLines.Count)
+			{
+				LayoutText.Draw(context, this.PartLines[index], color, font);
+			}
+			else
+			{
+				context.Text(tab.Text, font, color, new RectangleF(left, room.Top, textWidth, room.Height));
+			}
 			if (!string.IsNullOrEmpty(tab.Badge))
 			{
 				float badgeWidth = TabStripElement.BadgeWidth(tab.Badge, context.Language);

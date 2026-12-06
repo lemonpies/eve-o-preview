@@ -120,6 +120,13 @@ namespace EveOPreview.View.Windowless
 
 		public override void Paint(PaintContext context)
 		{
+			if (this.LayoutLines != null)
+			{
+				(Token _, Token _, Token laid) = Palette.Resolve(ElementKind.Label, this.State, this.Color, this.Color, this.Color);
+				LayoutText.Draw(context, this.LayoutLines, laid, null, null, this.UserData && !this.Wrap ? this.Bounds.Right : 0f);
+				return;
+			}
+
 			if (this.Wrap)
 			{
 				(Token _, Token _, Token wrapped) = Palette.Resolve(ElementKind.Label, this.State, this.Color, this.Color, this.Color);
@@ -214,12 +221,18 @@ namespace EveOPreview.View.Windowless
 			RectangleF b = this.Bounds;
 			(Token back, Token border, Token text) = Palette.Resolve(ElementKind.Pill, this.State, Token.PillBack, Token.PillBorder, Token.PillText);
 			context.Box(b, PillRadius, back, border);
-			RectangleF dot = new RectangleF(b.Left + BorderWidth + Padding, b.Top + ((b.Height - Dot) / 2f), Dot, Dot);
+			RectangleF dot = this.TryPlace("dot", out RectangleF placed) ? placed : new RectangleF(b.Left + BorderWidth + Padding, b.Top + ((b.Height - Dot) / 2f), Dot, Dot);
 			Rectangle device = context.Device(dot);
 			System.Drawing.Drawing2D.SmoothingMode smoothing = context.Graphics.SmoothingMode;
 			context.Graphics.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
 			context.Graphics.FillEllipse(context.Palette.Brush(Token.PillDot), device);
 			context.Graphics.SmoothingMode = smoothing;
+			if (this.LayoutLines != null)
+			{
+				LayoutText.Draw(context, this.LayoutLines, text);
+				return;
+			}
+
 			context.Text(this.Text, FontRole.Pill, text, new RectangleF(dot.Right + Gap, b.Top, Math.Max(0f, b.Right - BorderWidth - Padding - dot.Right - Gap), b.Height));
 		}
 	}

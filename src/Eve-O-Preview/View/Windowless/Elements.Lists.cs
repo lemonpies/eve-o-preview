@@ -600,6 +600,22 @@ namespace EveOPreview.View.Windowless
 			context.Box(b, BoxRadius, fill, border);
 			float left = b.Left + Inset;
 			DropDownItem item = this._selected >= 0 ? this._items[this._selected] : null;
+			if (this.LayoutLines != null)
+			{
+				if (item?.Swatch != null && this.TryPlace("pico", out RectangleF swatch))
+				{
+					context.Box(swatch, SwatchRadius, item.Swatch.Value, Token.SwatchBorder);
+				}
+
+				LayoutText.Draw(context, this.LayoutLines, text, null, item?.Text ?? string.Empty);
+				if (this.TryPlace("ca", out RectangleF placedArrow))
+				{
+					context.Icon(IconName.DropArrow, placedArrow, disabled ? Token.DisabledText : Token.InputArrow);
+				}
+
+				return;
+			}
+
 			if (item?.Swatch != null)
 			{
 				context.Box(new RectangleF(left, b.Top + ((b.Height - SwatchSize) / 2f), SwatchSize, SwatchSize), SwatchRadius, item.Swatch.Value, Token.SwatchBorder);

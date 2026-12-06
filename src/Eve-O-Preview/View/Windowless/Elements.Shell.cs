@@ -170,11 +170,18 @@ namespace EveOPreview.View.Windowless
 
 			if (selected)
 			{
-				context.Box(new RectangleF(b.Left + BarLeft, b.Top + ((b.Height - BarHeight) / 2f), BarWidth, BarHeight), BarRadius, Token.Accent, null);
+				RectangleF bar = this.TryPlace("bar", out RectangleF placedBar) ? placedBar : new RectangleF(b.Left + BarLeft, b.Top + ((b.Height - BarHeight) / 2f), BarWidth, BarHeight);
+				context.Box(bar, BarRadius, Token.Accent, null);
 			}
 
-			RectangleF icon = new RectangleF(b.Left + LeftPadding, b.Top + ((b.Height - IconSize) / 2f), IconSize, IconSize);
+			RectangleF icon = this.TryPlace("ni", out RectangleF placedIcon) ? placedIcon : new RectangleF(b.Left + LeftPadding, b.Top + ((b.Height - IconSize) / 2f), IconSize, IconSize);
 			context.Icon(this.Icon, icon, selected ? Token.Accent : Token.NavIcon);
+			if (this.LayoutLines != null)
+			{
+				LayoutText.Draw(context, this.LayoutLines, text, selected ? FontRole.BodyBold : FontRole.Body);
+				return;
+			}
+
 			context.Text(this.Text, selected ? FontRole.BodyBold : FontRole.Body, text, new RectangleF(icon.Right + IconGap, b.Top, Math.Max(0f, b.Right - icon.Right - IconGap), b.Height));
 		}
 	}

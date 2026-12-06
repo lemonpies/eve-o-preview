@@ -66,6 +66,7 @@ namespace EveOPreview.View.Windowless
 			set
 			{
 				this._language = value ?? string.Empty;
+				this.LayOut();
 				this.LayoutHiddenControls();
 				this.Invalidate();
 			}
@@ -78,6 +79,7 @@ namespace EveOPreview.View.Windowless
 		internal void SetTestScale(float scale)
 		{
 			this._testScale = scale;
+			this.LayOut();
 			this.LayoutHiddenControls();
 			this.Invalidate();
 		}
@@ -523,6 +525,7 @@ namespace EveOPreview.View.Windowless
 		protected override void OnDpiChangedAfterParent(EventArgs e)
 		{
 			base.OnDpiChangedAfterParent(e);
+			this.LayOut();
 			this.LayoutHiddenControls();
 			this.Invalidate();
 		}
