@@ -217,13 +217,14 @@ namespace EveOPreview.View.Windowless
 
 	/// <summary>
 	/// A colour tile (02 411-415, 03 182-183 with 822's radius): a user's colour with a 1 px border over its edge; disabled the whole tile is
-	/// drawn see-through (02: 38 %, 03: 45 % opaque) and 02's border takes its disabled colour. A click, Space or Enter raises Clicked (the colour
+	/// drawn see-through (02: 38 % opaque, 42 % in the light theme, 579; 03: 45 %) and 02's border takes its disabled colour. A click, Space or Enter raises Clicked (the colour
 	/// picker it opens is an empty slot, StateSlot.ColorPicker); its focus look is an empty slot
 	/// </summary>
 	public class ColorTileElement : Element
 	{
 		public const float TileRadius = 4f;
 		public const float WideDisabledOpacity = 0.38f;
+		public const float WideDisabledOpacityLight = 0.42f;
 		public const float SmallDisabledOpacity = 0.45f;
 
 		private Color _color;
@@ -278,7 +279,9 @@ namespace EveOPreview.View.Windowless
 			bool disabled = (states & ElementStates.Disabled) != 0;
 			Token border = this.Style == TileStyle.Small ? Token.SmallTileBorder : disabled ? Token.TileDisabledBorder : Token.TileBorder;
 			(Token _, border, Token _) = Palette.Resolve(ElementKind.ColorTile, states, border, border, border);
-			float opacity = !disabled ? 1f : this.Style == TileStyle.Small ? SmallDisabledOpacity : WideDisabledOpacity;
+			float opacity = !disabled ? 1f
+				: this.Style == TileStyle.Small ? SmallDisabledOpacity
+				: context.Palette.Theme == Theme.Light ? WideDisabledOpacityLight : WideDisabledOpacity;
 			// The browser draws the tile whole and then lays it over at its opacity: the colour inside the border and the border are drawn
 			// apart, each at that opacity, so nothing is laid over twice
 			Rectangle device = context.Device(this.Bounds);
