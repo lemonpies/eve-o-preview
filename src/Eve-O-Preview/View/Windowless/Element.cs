@@ -398,6 +398,9 @@ namespace EveOPreview.View.Windowless
 		/// <summary>Whether the element's children are drawn only inside its bounds (a list whose rows scroll).</summary>
 		public virtual bool ClipsChildren => false;
 
+		/// <summary>The radius of the rounded inside its children are clipped to (a list box's 6: the mock-up's overflow hidden with radius), 0 square.</summary>
+		internal virtual float ClipRadius => 0f;
+
 		/// <summary>
 		/// Where the keyboard focus's mark goes while the element has the focus (logical px), and the corner radius of what it follows; null
 		/// where no drawing gives this element's focus a look (StateSlot.KeyboardFocus says which ring a kind draws)

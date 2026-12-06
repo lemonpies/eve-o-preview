@@ -27,13 +27,27 @@ namespace EveOPreview.View.Windowless
 			public Dictionary<string, ElementData> Templates { get; } = new Dictionary<string, ElementData>();
 
 			public Dictionary<Element, LayoutLink> Links { get; } = new Dictionary<Element, LayoutLink>();
+
+			/// <summary>Whether the mock-up's sample rows were built (the pictures only).</summary>
+			public bool SampleRows { get; set; }
 		}
 
-		/// <summary>Builds a view's elements on a canvas (under its root) and lays them out in the canvas's language.</summary>
-		public static Built Build(Canvas canvas, ViewData view, LayoutTexts texts = null)
+		/// <summary>
+		/// Builds a view's elements on a canvas (under its root) and lays them out in the canvas's language. sampleRows: the mock-up's own list
+		/// rows are built too, as drawn (the layout tools' pictures, which show the mock-up's sample data, README 8.8); a page never asks for them
+		/// </summary>
+		public static Built Build(Canvas canvas, ViewData view, LayoutTexts texts = null, bool sampleRows = false)
 		{
 			LayoutTexts source = texts ?? LayoutPass.LocaleText;
-			Built built = new Built();
+			Built built = new Built { SampleRows = sampleRows };
+			// The window's rounded edge, as the mock-up's window cuts it (its radius with overflow hidden): outside it the canvas shows the
+			// window's border colour, as DialogWindow's canvas does
+			if (view.Root.Radius != null && view.Root.Radius[0] > 0f)
+			{
+				canvas.WindowRadius = view.Root.Radius[0];
+				canvas.Background = PageFromData.TokenOf(view.Root, "border") ?? PageFromData.TokenOf(view.Root, "fill") ?? canvas.Background;
+			}
+
 			PageFromData.Add(canvas.Root, view.Root, built, source, canvas.Language);
 			canvas.UseLayout(view, source, built.Links);
 			return built;
@@ -60,7 +74,10 @@ namespace EveOPreview.View.Windowless
 					built.Templates[list.Name] = data;
 				}
 
-				return;
+				if (!built.SampleRows)
+				{
+					return;
+				}
 			}
 
 			Element element = PageFromData.Create(data, texts, language);
@@ -182,7 +199,12 @@ namespace EveOPreview.View.Windowless
 						Enabled = data.State != nameof(ElementStates.Disabled),
 					};
 				case nameof(ElementKind.TextField):
-					return new TextFieldElement(data.Name, string.Empty, text);
+					// A box drawn with its placeholder (.tb.ph) or with a value (the rename dialog's name)
+					return data.Classes != null && data.Classes.Split(' ').Contains("ph")
+						? new TextFieldElement(data.Name, string.Empty, text)
+						: new TextFieldElement(data.Name, text, string.Empty);
+				case nameof(ElementKind.ListRow):
+					return new ListRowElement(data.Name, text);
 				case nameof(ElementKind.KeyBox):
 					return new KeyBoxElement(data.Name) { UnsetText = text };
 				case nameof(ElementKind.DropDown):

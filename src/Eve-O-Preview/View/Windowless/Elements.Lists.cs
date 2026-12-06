@@ -51,6 +51,9 @@ namespace EveOPreview.View.Windowless
 
 		public override bool ClipsChildren => true;
 
+		// The rows stop at the list's rounded inside, as the browser clips them (the reference renders' row corners)
+		internal override float ClipRadius => BoxRadius;
+
 		public override AccessibleRole Role => AccessibleRole.List;
 
 		// A focused list draws its focus on its selected row (00 section 2, .foc-row), inside the list's border

@@ -229,6 +229,15 @@ namespace EveOPreview.View.Windowless
 			Rectangle inner = Rectangle.Intersect(clip, Rectangle.Inflate(device, -context.Hairline, -context.Hairline));
 			System.Drawing.Drawing2D.GraphicsState state = context.Graphics.Save();
 			context.Graphics.SetClip(inner, System.Drawing.Drawing2D.CombineMode.Intersect);
+			if (element.ClipRadius > 0f)
+			{
+				Rectangle inside = Rectangle.Inflate(device, -context.Hairline, -context.Hairline);
+				using (System.Drawing.Drawing2D.GraphicsPath round = PaintContext.RoundedPath(inside, Math.Max(0, context.Px(element.ClipRadius) - context.Hairline)))
+				{
+					context.Graphics.SetClip(round, System.Drawing.Drawing2D.CombineMode.Intersect);
+				}
+			}
+
 			foreach (Element child in element.Children)
 			{
 				this.PaintElement(context, child, inner);
