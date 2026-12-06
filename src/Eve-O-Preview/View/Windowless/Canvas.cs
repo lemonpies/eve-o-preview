@@ -37,6 +37,14 @@ namespace EveOPreview.View.Windowless
 		/// <summary>The token the canvas's background is filled with.</summary>
 		public Token Background { get; set; } = Token.WindowBack;
 
+		/// <summary>
+		/// The window's corner radius in logical px (tokens.md "window 8"), 0 for square. Above 0, after the elements the canvas paints all
+		/// outside the window's rounded inside (the 1 px border and the corners beyond it) in the background colour, so the bands that fill to
+		/// the edge are cut round as the mock-up's window cuts them (its border-radius with overflow hidden). DWM rounds the window itself on
+		/// Windows 11 (DialogWindow.OnHandleCreated); elsewhere the window stays square and only its inside is round
+		/// </summary>
+		public float WindowRadius { get; set; }
+
 		/// <summary>Whether a press on the background (an element that moves the window) and a drag move the borderless window (README section 6).</summary>
 		public bool MovesWindow { get; set; }
 
@@ -166,14 +174,23 @@ namespace EveOPreview.View.Windowless
 			this.PaintCanvas(e.Graphics, e.ClipRectangle);
 		}
 
-		/// <summary>The canvas's paint path, which WM_PAINT runs and a picture or a test runs the same way: the background, then every shown element in reading order.</summary>
+		/// <summary>
+		/// The canvas's paint path, which WM_PAINT runs and a picture or a test runs the same way: the background, then every shown element in
+		/// reading order, then the rounded window edge (<see cref="WindowRadius"/>)
+		/// </summary>
 		public void PaintCanvas(Graphics graphics, Rectangle clip)
 		{
 			PaintContext context = new PaintContext(graphics, this.EngineScale, this.Palette, this._language);
-			context.FillDevice(new Rectangle(Point.Empty, this.ClientSize), this.Background);
+			Rectangle whole = new Rectangle(Point.Empty, this.ClientSize);
+			context.FillDevice(whole, this.Background);
 			foreach (Element child in this.Root.Children)
 			{
 				this.PaintElement(context, child, Rectangle.Inflate(clip, 1, 1));
+			}
+
+			if (this.WindowRadius > 0f)
+			{
+				context.WindowEdge(whole, this.WindowRadius, this.Background);
 			}
 		}
 

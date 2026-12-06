@@ -126,14 +126,20 @@ namespace EveOPreview.View.Windowless
 		}
 
 		/// <summary>
-		/// A press on the box: on the "×" the key goes; any other press reaches the capture as a press on the box did (the left button asks for a
-		/// key, the middle and side buttons are recorded, the right is refused)
+		/// A press on the box: on the "×" the key goes; the right button is not taken and changes nothing, so a capture goes on and its running
+		/// out at the time limit is the only sign (a capturing box shows no other text); any other press reaches the capture as a press on the
+		/// box did (the left button asks for a key, the middle and side buttons are recorded)
 		/// </summary>
 		public override void PointerDown(PointF point, MouseButtons button, bool shift)
 		{
 			if (button == MouseButtons.Left && this.OnClear(point))
 			{
 				this._box.Hotkey = Keys.None;
+				return;
+			}
+
+			if (button == MouseButtons.Right)
+			{
 				return;
 			}
 

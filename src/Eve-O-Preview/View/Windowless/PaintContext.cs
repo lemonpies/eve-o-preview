@@ -232,6 +232,38 @@ namespace EveOPreview.View.Windowless
 			this.Graphics.SmoothingMode = smoothing;
 		}
 
+		/// <summary>
+		/// A rounded window's edge (<see cref="Canvas.WindowRadius"/>): all of the device rectangle outside its rounded inside, a hairline in and
+		/// with the radius less a hairline, as the browser draws a 1 px border with border-radius and cuts what is inside to it
+		/// </summary>
+		public void WindowEdge(Rectangle device, float radius, Token token)
+		{
+			Rectangle inside = Rectangle.Inflate(device, -this.Hairline, -this.Hairline);
+			if (inside.Width <= 0 || inside.Height <= 0)
+			{
+				this.FillDevice(device, token);
+				return;
+			}
+
+			SmoothingMode smoothing = this.Graphics.SmoothingMode;
+			PixelOffsetMode offset = this.Graphics.PixelOffsetMode;
+			this.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+			this.Graphics.PixelOffsetMode = PixelOffsetMode.Half;
+			using (GraphicsPath edge = new GraphicsPath(FillMode.Alternate))
+			{
+				edge.AddRectangle(device);
+				using (GraphicsPath insidePath = PaintContext.RoundedPath(inside, Math.Max(0, this.Px(radius) - this.Hairline)))
+				{
+					edge.AddPath(insidePath, false);
+				}
+
+				this.Graphics.FillPath(this.Palette.Brush(token), edge);
+			}
+
+			this.Graphics.PixelOffsetMode = offset;
+			this.Graphics.SmoothingMode = smoothing;
+		}
+
 		/// <summary>A rounded rectangle's outline on device px (radius 0: a plain rectangle).</summary>
 		public static GraphicsPath RoundedPath(Rectangle r, int radius)
 		{

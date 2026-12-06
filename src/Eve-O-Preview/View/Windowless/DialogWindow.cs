@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Windows.Forms;
+using EveOPreview.Services.Interop;
 
 namespace EveOPreview.View.Windowless
 {
@@ -17,7 +18,7 @@ namespace EveOPreview.View.Windowless
 
 	/// <summary>
 	/// A dialog in the mock-up dialog style, drawn by the engine (README section 6; 05-profiles.geometry.txt's dialogs; tokens.md "Dialog"):
-	/// 368 wide with a 1 px border; its own 32 px title bar (the icon square 16 px, 8 px in; the bold title 7 px after it; the close "×" in a
+	/// 368 wide with a 1 px border and tokens.md's window radius (8, round on Windows 11 by DWM); its own 32 px title bar (the icon square 16 px, 8 px in; the bold title 7 px after it; the close "×" in a
 	/// 24 x 22 box 8 px from the right; a 1 px line at its bottom), which moves the window; the body with 10 px padding (the message wrapped
 	/// at a line of 1.35, a text box 8 px below it); the 34 px footer (its 1 px line at the top) with the buttons on the right, 6 px apart, 8 px
 	/// from the edge, the first the accept (a primary at least 74 wide, a danger one in a critical dialog). Enter is the accept, Esc and the
@@ -27,6 +28,7 @@ namespace EveOPreview.View.Windowless
 	{
 		public const float DialogWidth = 368f;
 		public const float Border = 1f;
+		public const float WindowRadius = 8f;
 		public const float TitleBarHeight = 32f;
 		public const float FooterHeight = 34f;
 		public const float BarPadding = 8f;
@@ -60,7 +62,7 @@ namespace EveOPreview.View.Windowless
 			this.ShowInTaskbar = false;
 			this.AutoScaleMode = AutoScaleMode.None;
 			this.KeyPreview = false;
-			this._canvas = new Canvas { Dock = DockStyle.Fill, Background = Token.DialogBorder };
+			this._canvas = new Canvas { Dock = DockStyle.Fill, Background = Token.DialogBorder, WindowRadius = WindowRadius };
 			this.Controls.Add(this._canvas);
 			this._canvas.AcceptAction = () => this.Finish(this._accept);
 			this._canvas.CancelAction = () => this.Finish(this._cancel);
@@ -197,6 +199,30 @@ namespace EveOPreview.View.Windowless
 			SizeF size = new SizeF(DialogWidth, footerTop + FooterHeight + Border);
 			this._frame.Bounds = new RectangleF(Border, Border, inner, size.Height - (2 * Border));
 			this.ClientSize = this._canvas.ToDevice(size);
+		}
+
+		protected override void OnHandleCreated(EventArgs e)
+		{
+			base.OnHandleCreated(e);
+
+			// Windows 11's round corners (8 px, tokens.md's window radius) and no system border over the drawn one, on EVE-O's own window only, as
+			// MockupDialog and the settings window ask for theirs. Windows 10 and Wine ignore both: the window stays square
+			// and only its inside is drawn round (Canvas.WindowRadius)
+			this.SetOwnWindowAttribute(DwmNativeMethods.DWMWA_WINDOW_CORNER_PREFERENCE, DwmNativeMethods.DWMWCP_ROUND);
+			this.SetOwnWindowAttribute(DwmNativeMethods.DWMWA_BORDER_COLOR, DwmNativeMethods.DWMWA_COLOR_NONE);
+		}
+
+		private void SetOwnWindowAttribute(int attribute, int value)
+		{
+			try
+			{
+				DwmNativeMethods.DwmSetWindowAttribute(this.Handle, attribute, ref value, sizeof(int));
+			}
+			catch (InvalidOperationException)
+			{
+				// The unit tests' stand-in for dwmapi (DwmNativeMethods.Sim) throws this when a test runs no simulated desktop; dwmapi itself
+				// answers with an HRESULT, which a look needs no check of
+			}
 		}
 
 		protected override void OnLoad(EventArgs e)
