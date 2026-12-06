@@ -122,7 +122,8 @@ namespace EveOPreview.View.Windowless
 		{
 			if (this.Wrap)
 			{
-				context.Wrapped(this.Text, this.Font, this.Color, this.Bounds, this.LineFactor);
+				(Token _, Token _, Token wrapped) = Palette.Resolve(ElementKind.Label, this.State, this.Color, this.Color, this.Color);
+				context.Wrapped(this.Text, this.Font, wrapped, this.Bounds, this.LineFactor);
 				return;
 			}
 
@@ -134,7 +135,8 @@ namespace EveOPreview.View.Windowless
 				box = new RectangleF(left, box.Top, width, box.Height);
 			}
 
-			context.Text(this.Text, this.Font, this.Color, box, this.UserData, this.LineFactor);
+			(Token _, Token _, Token color) = Palette.Resolve(ElementKind.Label, this.State, this.Color, this.Color, this.Color);
+			context.Text(this.Text, this.Font, color, box, this.UserData, this.LineFactor);
 		}
 	}
 
@@ -158,7 +160,8 @@ namespace EveOPreview.View.Windowless
 
 		public override void Paint(PaintContext context)
 		{
-			context.Icon(this.Icon, this.Bounds, this.Color);
+			(Token _, Token _, Token color) = Palette.Resolve(ElementKind.Icon, this.State, this.Color, this.Color, this.Color);
+			context.Icon(this.Icon, this.Bounds, color);
 		}
 	}
 
@@ -209,14 +212,15 @@ namespace EveOPreview.View.Windowless
 		public override void Paint(PaintContext context)
 		{
 			RectangleF b = this.Bounds;
-			context.Box(b, PillRadius, Token.PillBack, Token.PillBorder);
+			(Token back, Token border, Token text) = Palette.Resolve(ElementKind.Pill, this.State, Token.PillBack, Token.PillBorder, Token.PillText);
+			context.Box(b, PillRadius, back, border);
 			RectangleF dot = new RectangleF(b.Left + BorderWidth + Padding, b.Top + ((b.Height - Dot) / 2f), Dot, Dot);
 			Rectangle device = context.Device(dot);
 			System.Drawing.Drawing2D.SmoothingMode smoothing = context.Graphics.SmoothingMode;
 			context.Graphics.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
 			context.Graphics.FillEllipse(context.Palette.Brush(Token.PillDot), device);
 			context.Graphics.SmoothingMode = smoothing;
-			context.Text(this.Text, FontRole.Pill, Token.PillText, new RectangleF(dot.Right + Gap, b.Top, Math.Max(0f, b.Right - BorderWidth - Padding - dot.Right - Gap), b.Height));
+			context.Text(this.Text, FontRole.Pill, text, new RectangleF(dot.Right + Gap, b.Top, Math.Max(0f, b.Right - BorderWidth - Padding - dot.Right - Gap), b.Height));
 		}
 	}
 
@@ -240,7 +244,8 @@ namespace EveOPreview.View.Windowless
 
 		public override void Paint(PaintContext context)
 		{
-			context.Box(this.Bounds, this.Radius, this.Color, Token.SwatchBorder);
+			(Token fill, Token border, Token _) = Palette.Resolve(ElementKind.Swatch, this.State, this.Color, Token.SwatchBorder, this.Color);
+			context.Box(this.Bounds, this.Radius, fill, border);
 		}
 	}
 }

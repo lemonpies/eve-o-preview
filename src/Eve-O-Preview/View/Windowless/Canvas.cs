@@ -240,13 +240,14 @@ namespace EveOPreview.View.Windowless
 
 			Element old = this._focused;
 			this._focused = element;
-			// The real focus first (a hidden control's, else the canvas's), so the element sees it when told
+			// The real focus first (a hidden control's, else the canvas's), so the element sees it when told; a hidden box that loses its
+			// element's focus gives the real focus back to the canvas, so nothing types into it or captures with it any more
 			Control hidden = element?.HiddenControl;
 			if (hidden != null && hidden.CanFocus)
 			{
 				hidden.Focus();
 			}
-			else if (element != null && this.CanFocus && !this.Focused)
+			else if ((element != null || (old?.HiddenControl?.ContainsFocus ?? false)) && this.CanFocus && !this.Focused)
 			{
 				this.Focus();
 			}
@@ -287,6 +288,12 @@ namespace EveOPreview.View.Windowless
 			switch (key)
 			{
 				case Keys.Tab when (keyData & (Keys.Control | Keys.Alt)) == Keys.None:
+					// With no Tab stop the key goes on to the window (a hosted old page keeps its own Tab order)
+					if (this.TabStops.Count == 0)
+					{
+						return false;
+					}
+
 					this.MoveFocus(!shift);
 					return true;
 				case Keys.Escape:
@@ -401,6 +408,29 @@ namespace EveOPreview.View.Windowless
 			if (Under(this._drag))
 			{
 				this.CancelDrag();
+			}
+		}
+
+		// An element went live or out (enabled, disabled, shown, hidden, its own or a parent's): each hidden box takes its element's state, so a
+		// box behind a disabled or hidden face can't keep the focus, type or capture; a hosted page shows while its element does
+		internal void LiveChanged()
+		{
+			foreach (Element element in this.Elements)
+			{
+				Control control = element.HiddenControl;
+				if (control == null)
+				{
+					continue;
+				}
+
+				if (element.Kind == ElementKind.Host)
+				{
+					control.Visible = element.IsShown;
+				}
+				else
+				{
+					control.Enabled = element.IsLive;
+				}
 			}
 		}
 

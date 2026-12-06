@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Linq;
 using System.Windows.Forms;
 
 namespace EveOPreview.View.Windowless
@@ -114,6 +115,7 @@ namespace EveOPreview.View.Windowless
 				}
 
 				this.EnabledChanged();
+				this.Canvas?.LiveChanged();
 				this.Invalidate();
 			}
 		}
@@ -135,6 +137,7 @@ namespace EveOPreview.View.Windowless
 				}
 
 				this.VisibleChanged();
+				this.Canvas?.LiveChanged();
 				this.Canvas?.Invalidate();
 			}
 		}
@@ -196,6 +199,12 @@ namespace EveOPreview.View.Windowless
 
 		/// <summary>Whether the element takes the keyboard focus (a Tab stop) when it is live: a disabled element is never one (README section 6).</summary>
 		public virtual bool Focusable => false;
+
+		/// <summary>
+		/// Whether a press, a click, a double-click and a drag act on the element itself; a press on an element that doesn't (a row's text, swatch
+		/// or pill) acts on the nearest one above it that does
+		/// </summary>
+		public virtual bool TakesPointer => this.Focusable || this.Draggable;
 
 		/// <summary>Whether a press on the element and a drag from it move the borderless window (README section 6: the background).</summary>
 		public virtual bool MovesWindow => false;
@@ -358,7 +367,10 @@ namespace EveOPreview.View.Windowless
 		{
 			float dx = target.X - this._bounds.X;
 			float dy = target.Y - this._bounds.Y;
-			foreach (Element element in this.Descendants())
+			// Every element moves first; only then each one lays out what it holds (a list its rows), on bounds that are all in place, so
+			// nothing is moved twice
+			List<Element> moving = this.Descendants().ToList();
+			foreach (Element element in moving)
 			{
 				RectangleF moved = element._bounds;
 				moved.Offset(dx, dy);
@@ -368,6 +380,10 @@ namespace EveOPreview.View.Windowless
 				}
 
 				element._bounds = moved;
+			}
+
+			foreach (Element element in moving)
+			{
 				element.BoundsChanged();
 			}
 

@@ -138,6 +138,9 @@ namespace EveOPreview.View.Windowless
 		Tooltip,
 		// Not in mockup-missing.md: the selected characters of a text box (drew it in the system's colours; asked)
 		TextSelection,
+		// The disabled look of the kinds whose disabled state no mock-up draws (a label, an icon, a list, a row, a side-menu item, a pill, a
+		// swatch); buttons, text boxes, key boxes and drop-downs draw tokens.md's disabled colours
+		Disabled,
 	}
 
 	/// <summary>A state's look over an element's drawn one: the tokens it changes (null: unchanged). Filled from the drawing.</summary>
@@ -443,13 +446,14 @@ namespace EveOPreview.View.Windowless
 		}
 
 		/// <summary>
-		/// An element's tokens in its states: each of the hover, pressed and keyboard-focus slots that has a look for the kind changes the tokens
+		/// An element's tokens in its states: each of the disabled, hover, pressed and keyboard-focus slots that has a look for the kind changes the tokens
 		/// it names, in that order; with the slots empty the drawn look is returned unchanged
 		/// </summary>
 		public static (Token Fill, Token Border, Token Text) Resolve(ElementKind kind, ElementStates states, Token fill, Token border, Token text)
 		{
 			(ElementStates State, StateSlot Slot)[] order =
 			{
+				(ElementStates.Disabled, StateSlot.Disabled),
 				(ElementStates.Hovered, StateSlot.Hover),
 				(ElementStates.Pressed, StateSlot.Pressed),
 				(ElementStates.Focused, StateSlot.KeyboardFocus),

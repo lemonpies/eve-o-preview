@@ -95,23 +95,18 @@ namespace EveOPreview.View.Windowless
 				return false;
 			}
 
-			switch (key)
+			if (key != Keys.Up && key != Keys.Down && key != Keys.Home && key != Keys.End)
 			{
-				case Keys.Up:
-					this.SelectedIndex = Math.Max(0, this._selected - 1);
-					return true;
-				case Keys.Down:
-					this.SelectedIndex = Math.Min(count - 1, this._selected + 1);
-					return true;
-				case Keys.Home:
-					this.SelectedIndex = 0;
-					return true;
-				case Keys.End:
-					this.SelectedIndex = count - 1;
-					return true;
-				default:
-					return false;
+				return false;
 			}
+
+			int next = ListBoxElement.ArrowTarget(this.Items.Select(i => i.IsLive).ToList(), this._selected, key);
+			if (next >= 0)
+			{
+				this.SelectedIndex = next;
+			}
+
+			return true;
 		}
 	}
 
@@ -138,6 +133,8 @@ namespace EveOPreview.View.Windowless
 		}
 
 		public override ElementKind Kind => ElementKind.MenuItem;
+
+		public override bool TakesPointer => true;
 
 		public IconName Icon { get; }
 
@@ -205,11 +202,6 @@ namespace EveOPreview.View.Windowless
 		internal override void JoinedCanvas(Canvas canvas)
 		{
 			canvas.AddHiddenControl(this, this.Page);
-			this.Page.Visible = this.IsShown;
-		}
-
-		protected override void VisibleChanged()
-		{
 			this.Page.Visible = this.IsShown;
 		}
 

@@ -103,6 +103,8 @@ namespace EveOPreview.View.Windowless
 
 			public override ElementKind Kind => ElementKind.ListRow;
 
+			public override bool TakesPointer => true;
+
 			public override AccessibleRole Role => AccessibleRole.ListItem;
 
 			protected override ElementStates OwnStates => this._popup.Highlighted == this._index ? ElementStates.Selected : ElementStates.None;

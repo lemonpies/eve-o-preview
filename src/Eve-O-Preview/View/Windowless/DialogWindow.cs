@@ -168,7 +168,9 @@ namespace EveOPreview.View.Windowless
 			float left = Border + BodyPadding;
 			if (this._message != null)
 			{
-				int lines = Math.Max(1, MockupText.Wrap(this._message.Text, EngineFonts.Get(FontRole.Body, 1f, language), bodyWidth).Count);
+				// Wrapped at the scale it is drawn at (the label wraps in its device width)
+				float scale = this._canvas.EngineScale;
+				int lines = Math.Max(1, MockupText.Wrap(this._message.Text, EngineFonts.Get(FontRole.Body, scale, language), bodyWidth * scale).Count);
 				float height = lines * MessageLine * EngineFonts.SizePx(FontRole.Body);
 				this._message.Bounds = new RectangleF(left, top, bodyWidth, height);
 				top += height + (this._field != null ? BodyGap : 0f);

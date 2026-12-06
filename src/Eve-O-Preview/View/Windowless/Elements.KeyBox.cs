@@ -35,6 +35,7 @@ namespace EveOPreview.View.Windowless
 				AutoSize = false,
 				TabStop = false,
 				HintShown = false,
+				PaintsCaptureState = false,
 			};
 			this._box.Region = new Region(Rectangle.Empty);
 			// The face shows each change of the box: its key, the focus, and its capturing state (started and ended by the box itself)

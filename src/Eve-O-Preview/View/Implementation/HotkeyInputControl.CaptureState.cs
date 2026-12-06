@@ -32,6 +32,12 @@ namespace EveOPreview.View
 		/// <summary>True while the capturing state is shown (and the box has not taken a key, button or wheel, or been left, since it began).</summary>
 		internal bool IsCaptureShown => this._captureShown;
 
+		/// <summary>
+		/// Whether the box paints its capturing state itself (after WM_PAINT) and runs the bar's repaint timer. False for the windowless engine's
+		/// key box, whose drawn face shows the capture (README section 6: nothing painted after Windows paints)
+		/// </summary>
+		internal bool PaintsCaptureState { get; set; } = true;
+
 		/// <summary>What the capturing state writes in the box: the prompt, or the pending prefix or refusal when the box shows one (never the key).</summary>
 		internal string CaptureDisplayText
 		{
@@ -77,6 +83,12 @@ namespace EveOPreview.View
 		// The bar needs a repaint now and then: the time limit's own timer fires once, at the end
 		private void RunProgressTimer()
 		{
+			// A box whose owner draws its face (the windowless engine's key box) shows no bar and needs no repaints for it
+			if (!this.PaintsCaptureState)
+			{
+				return;
+			}
+
 			if (this._progressTimer == null)
 			{
 				this._progressTimer = new Timer { Interval = HotkeyInputControl.ProgressTickMs };
@@ -89,7 +101,7 @@ namespace EveOPreview.View
 		// Called by WndProc after the box painted itself
 		private void PaintCaptureStateOver(ref Message m)
 		{
-			if (m.Msg == WM_PAINT && this._captureShown && this.IsHandleCreated)
+			if (m.Msg == WM_PAINT && this._captureShown && this.PaintsCaptureState && this.IsHandleCreated)
 			{
 				using (Graphics graphics = Graphics.FromHwnd(this.Handle))
 				{

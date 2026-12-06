@@ -299,7 +299,16 @@ namespace EveOPreview.View.Windowless
 		/// <summary>The whole field with the caret as it is while it has the focus (focused) or not: a picture of either state.</summary>
 		internal void PaintField(PaintContext context, bool caret)
 		{
-			(Token fill, Token border, Token text) = Palette.Resolve(ElementKind.TextField, this.State, Token.InputBack, Token.InputBorder, Token.InputText);
+			ElementStates states = this.State;
+			(Token fill, Token border, Token text) = Palette.Resolve(ElementKind.TextField, states, Token.InputBack, Token.InputBorder, Token.InputText);
+			// Disabled: drawn in tokens.md's disabled colours, as the key box and the drop-down, with no caret (README section 6)
+			bool disabled = (states & ElementStates.Disabled) != 0;
+			if (disabled)
+			{
+				(fill, border, text) = (Token.DisabledBack, Token.DisabledBorder, Token.DisabledText);
+				caret = false;
+			}
+
 			context.Box(this.Bounds, FieldRadius, fill, border);
 			Rectangle device = context.Device(this.Bounds);
 			Graphics g = context.Graphics;
@@ -310,7 +319,7 @@ namespace EveOPreview.View.Windowless
 			string shown = empty ? this.Placeholder : this._box.Text;
 			float line = context.LineBox(FontRole.Body, 1.15f);
 			float lineTop = device.Top + ((device.Height - line) / 2f);
-			MockupText.DrawLine(g, shown, this.DrawFont, context.Palette[empty ? Token.Placeholder : text], this.TextOrigin(), lineTop, line);
+			MockupText.DrawLine(g, shown, this.DrawFont, context.Palette[empty && !disabled ? Token.Placeholder : text], this.TextOrigin(), lineTop, line);
 			Rectangle caretBounds = this.CaretBounds(caret);
 			if (!caretBounds.IsEmpty)
 			{

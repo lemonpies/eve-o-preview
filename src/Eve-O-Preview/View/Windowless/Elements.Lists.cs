@@ -128,21 +128,37 @@ namespace EveOPreview.View.Windowless
 				return false;
 			}
 
-			int next = key switch
-			{
-				Keys.Up => Math.Max(0, this._selected - 1),
-				Keys.Down => Math.Min(count - 1, this._selected + 1),
-				Keys.Home => 0,
-				Keys.End => count - 1,
-				_ => this._selected,
-			};
 			if (key != Keys.Up && key != Keys.Down && key != Keys.Home && key != Keys.End)
 			{
 				return false;
 			}
 
-			this.SelectedIndex = next;
+			int next = ArrowTarget(this.Rows.Select(r => r.IsLive).ToList(), this._selected, key);
+			if (next >= 0)
+			{
+				this.SelectedIndex = next;
+			}
+
 			return true;
+		}
+
+		/// <summary>
+		/// The entry an arrow key, Home or End goes to in a list of entries (live: whether each one can be chosen), passing disabled ones; -1
+		/// when there is none that way
+		/// </summary>
+		internal static int ArrowTarget(IReadOnlyList<bool> live, int current, Keys key)
+		{
+			int step = key == Keys.Up || key == Keys.End ? -1 : 1;
+			int at = key == Keys.Home ? -1 : key == Keys.End ? live.Count : current;
+			for (int i = at + step; i >= 0 && i < live.Count; i += step)
+			{
+				if (live[i])
+				{
+					return i;
+				}
+			}
+
+			return -1;
 		}
 
 		public override bool Wheel(int delta)
@@ -221,6 +237,8 @@ namespace EveOPreview.View.Windowless
 		public event EventHandler Activated;
 
 		public override ElementKind Kind => ElementKind.ListRow;
+
+		public override bool TakesPointer => true;
 
 		/// <summary>The alternate row colour (the mock-up marks which rows have it).</summary>
 		public bool Alternate { get; set; }

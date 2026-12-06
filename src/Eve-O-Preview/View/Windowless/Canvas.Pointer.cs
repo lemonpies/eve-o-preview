@@ -61,31 +61,48 @@ namespace EveOPreview.View.Windowless
 			return hit.IsLive ? hit : null;
 		}
 
+		// The element a pointer on the hit one acts on: itself or the nearest above it that takes the pointer (a row for its text), or null
+		private static Element ActorOf(Element hit)
+		{
+			for (Element walk = hit; walk != null; walk = walk.Parent)
+			{
+				if (walk.TakesPointer)
+				{
+					return walk;
+				}
+			}
+
+			return null;
+		}
+
 		private void SetHovered(Element element)
 		{
-			if (ReferenceEquals(element, this._hovered))
+			// The hover is the element the pointer would act on; the tooltip is the cut text under it
+			Element hovered = Canvas.ActorOf(element) ?? element;
+			this._tooltipText = element is LabelElement label && label.UserData && label.IsCut ? label.Text : null;
+			if (ReferenceEquals(hovered, this._hovered))
 			{
 				return;
 			}
 
 			Element old = this._hovered;
-			this._hovered = element;
+			this._hovered = hovered;
 			old?.Invalidate();
-			element?.Invalidate();
-			this._tooltipText = element is LabelElement label && label.UserData && label.IsCut ? label.Text : null;
+			hovered?.Invalidate();
 		}
 
 		/// <summary>A button pressed at a logical point (clicks: 2 for the second press of a double-click).</summary>
 		public void PointerDown(PointF point, MouseButtons button, int clicks = 1, bool shift = false)
 		{
 			Element hit = this.LiveHit(point);
+			Element actor = Canvas.ActorOf(hit);
 			// A press anywhere but on the open drop-down closes its list
-			if (this._openDropDown != null && !ReferenceEquals(hit, this._openDropDown))
+			if (this._openDropDown != null && !ReferenceEquals(actor, this._openDropDown))
 			{
 				this._openDropDown.Close();
 			}
 
-			this._pressed = hit;
+			this._pressed = actor ?? hit;
 			this._pressPoint = point;
 			if (hit == null)
 			{
@@ -102,9 +119,9 @@ namespace EveOPreview.View.Windowless
 			}
 
 			// A press on the background, or on a text or icon standing on it (nothing that acts), moves the borderless window
-			if (button == MouseButtons.Left && this.FindForm() is Form form)
+			if (actor == null && button == MouseButtons.Left && this.FindForm() is Form form)
 			{
-				for (Element walk = hit; walk != null && !walk.Focusable; walk = walk.Parent)
+				for (Element walk = hit; walk != null; walk = walk.Parent)
 				{
 					if (walk.MovesWindow)
 					{
@@ -116,16 +133,17 @@ namespace EveOPreview.View.Windowless
 				}
 			}
 
+			Element target = this._pressed;
 			if (clicks >= 2 && button == MouseButtons.Left)
 			{
-				hit.DoubleClick(point);
+				target.DoubleClick(point);
 			}
 			else
 			{
-				hit.PointerDown(point, button, shift);
+				target.PointerDown(point, button, shift);
 			}
 
-			hit.Invalidate();
+			target.Invalidate();
 		}
 
 		/// <summary>The pointer moved to a logical point, with these buttons held.</summary>
