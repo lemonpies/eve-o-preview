@@ -193,6 +193,10 @@ namespace EveOPreview.View.Windowless.Layout
 		[JsonProperty("alignSelf")]
 		public string AlignSelf { get; set; }
 
+		/// <summary>An inline-level box (inline-block, inline-flex): in a block container it keeps its own width, never stretched.</summary>
+		[JsonProperty("inline")]
+		public bool Inline { get; set; }
+
 		[JsonProperty("grow")]
 		public float Grow { get; set; }
 

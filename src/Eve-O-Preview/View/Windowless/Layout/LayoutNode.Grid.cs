@@ -281,6 +281,25 @@ namespace EveOPreview.View.Windowless.Layout
 		protected override void PlaceOthers(LayoutPass pass, bool horizontal)
 		{
 			base.PlaceOthers(pass, horizontal);
+			// The column groups and columns (colgroup, col) follow their columns: a column's left moves by the growth of the columns before it,
+			// its width by its own; down they span the table
+			List<LayoutNode> tableCells = this.Cells.ToList();
+			foreach (LayoutNode col in this.Descendants().Where(d => d.Data.Layout == "tcol"))
+			{
+				if (horizontal)
+				{
+					float before = tableCells.Where(c => c.Floor.Right <= col.Floor.X + 0.5f).Select(c => c.Bounds.Right - c.Floor.Right).DefaultIfEmpty(this.Bounds.X - this.Floor.X).Max();
+					float end = tableCells.Where(c => c.Floor.Right <= col.Floor.Right + 0.5f).Select(c => c.Bounds.Right - c.Floor.Right).DefaultIfEmpty(this.Bounds.X - this.Floor.X).Max();
+					col.Bounds.X = col.Floor.X + before;
+					col.Bounds.Width = col.Floor.Width + end - before;
+				}
+				else
+				{
+					col.Bounds.Y = col.Floor.Y + (this.Bounds.Y - this.Floor.Y);
+					col.Bounds.Height = col.Floor.Height + (this.Bounds.Height - this.Floor.Height);
+				}
+			}
+
 			foreach (LayoutNode row in this.Descendants().Where(d => d.Data.Layout == "trow" || d.Data.Layout == "rowgroup").Reverse())
 			{
 				List<LayoutNode> cells = row.Descendants().Where(d => d.Parent != null && d.Parent.Data.Layout == "trow").ToList();

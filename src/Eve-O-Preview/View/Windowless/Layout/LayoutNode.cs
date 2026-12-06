@@ -246,7 +246,7 @@ namespace EveOPreview.View.Windowless.Layout
 		internal bool Stretches(bool horizontal, string parentAlign)
 		{
 			string align = this.Data.AlignSelf ?? parentAlign ?? "normal";
-			return (align == "normal" || align == "stretch") && this.FixedSize(horizontal) == null && !(this is TextNode text && !text.Data.Text.Reflows && horizontal && text.ContentSized);
+			return !this.Data.Inline && (align == "normal" || align == "stretch") && this.FixedSize(horizontal) == null && !(this is TextNode text && !text.Data.Text.Reflows && horizontal && text.ContentSized);
 		}
 
 		public override string ToString()
