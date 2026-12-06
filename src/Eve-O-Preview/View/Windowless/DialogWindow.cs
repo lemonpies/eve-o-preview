@@ -69,15 +69,15 @@ namespace EveOPreview.View.Windowless
 			this._frame = root.Add(new BoxElement("Frame") { Fill = Token.WindowBack });
 			this.TitleBar = root.Add(new BoxElement("TitleBar") { Fill = Token.DialogTitleBack, BottomLine = Token.DialogTitleLine, MovesWindowOnDrag = true });
 			bool critical = kind == DialogKind.Critical;
-			root.Add(new BoxElement("IconSquare")
+			this.TitleBar.Add(new BoxElement("IconSquare")
 			{
 				Fill = critical ? Token.WarningIconBack : Token.DialogIconBack,
 				Border = critical ? Token.WarningIconBorder : Token.DialogIconBorder,
 				Radius = IconRadius,
 			});
-			root.Add(new IconElement("IconGlyph", critical ? IconName.Warn : icon, critical ? Token.WarningIconGlyph : Token.DialogIconGlyph));
-			root.Add(new LabelElement("Title", title, FontRole.BodyBold, Token.DialogTitle));
-			ButtonElement close = root.Add(new ButtonElement("Close", string.Empty, ButtonStyle.Bare) { Icon = IconName.Cross, BareIconSize = IconRegistry.CrossWidth });
+			this.TitleBar.Add(new IconElement("IconGlyph", critical ? IconName.Warn : icon, critical ? Token.WarningIconGlyph : Token.DialogIconGlyph));
+			this.TitleBar.Add(new LabelElement("Title", title, FontRole.BodyBold, Token.DialogTitle));
+			ButtonElement close = this.TitleBar.Add(new ButtonElement("Close", string.Empty, ButtonStyle.Bare) { Icon = IconName.Cross, BareIconSize = IconRegistry.CrossWidth });
 			close.Clicked += (sender, e) => this.Finish(this._cancel);
 			this.Footer = root.Add(new BoxElement("Footer") { Fill = Token.DialogFooterBack, TopLine = Token.DialogFooterLine });
 		}

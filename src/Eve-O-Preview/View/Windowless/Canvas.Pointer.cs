@@ -101,12 +101,19 @@ namespace EveOPreview.View.Windowless
 				}
 			}
 
-			if (button == MouseButtons.Left && hit.MovesWindow && this.FindForm() is Form form)
+			// A press on the background, or on a text or icon standing on it (nothing that acts), moves the borderless window
+			if (button == MouseButtons.Left && this.FindForm() is Form form)
 			{
-				this._movingWindow = true;
-				this._moveStartScreen = this.PointToScreen(this.ToDevice(new RectangleF(point, SizeF.Empty)).Location);
-				this._moveStartWindow = form.Location;
-				return;
+				for (Element walk = hit; walk != null && !walk.Focusable; walk = walk.Parent)
+				{
+					if (walk.MovesWindow)
+					{
+						this._movingWindow = true;
+						this._moveStartScreen = this.PointToScreen(this.ToDevice(new RectangleF(point, SizeF.Empty)).Location);
+						this._moveStartWindow = form.Location;
+						return;
+					}
+				}
 			}
 
 			if (clicks >= 2 && button == MouseButtons.Left)

@@ -401,11 +401,6 @@ namespace EveOPreview.View.Windowless
 			}
 		}
 
-		public static Palette For(Theme theme)
-		{
-			return theme == Theme.Light ? Palette.Light : Palette.Dark;
-		}
-
 		/// <summary>A token's colour in this theme; every token has one in both themes.</summary>
 		public Color this[Token token] => this._values[token];
 

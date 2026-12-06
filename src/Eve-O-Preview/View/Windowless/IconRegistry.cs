@@ -172,12 +172,6 @@ namespace EveOPreview.View.Windowless
 			}
 		}
 
-		/// <summary>Whether an icon is one of the drawn glyphs (Cross, Minimize, DropArrow) rather than a vector icon.</summary>
-		public static bool IsGlyph(IconName icon)
-		{
-			return icon == IconName.Cross || icon == IconName.Minimize || icon == IconName.DropArrow;
-		}
-
 		/// <summary>
 		/// Draws an icon into a device rectangle in a colour. A vector icon fills the square; a drawn glyph stands at the rectangle's top left at
 		/// the scale of the rectangle's width to the glyph's own (6 px at 100 %)
