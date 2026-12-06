@@ -613,7 +613,9 @@ namespace EveOPreview.View.Windowless
 				LayoutText.Draw(context, this.LayoutLines, text, null, item?.Text ?? string.Empty);
 				if (this.TryPlace("ca", out RectangleF placedArrow))
 				{
-					context.Icon(IconName.DropArrow, placedArrow, disabled ? Token.DisabledText : Token.InputArrow);
+					// The glyph at its own size in the middle of the place the mock-up's "▼" stands in
+					RectangleF glyph = new RectangleF(placedArrow.Left + ((placedArrow.Width - IconRegistry.CrossWidth) / 2f), placedArrow.Top + ((placedArrow.Height - IconRegistry.DropArrowHeight) / 2f), IconRegistry.CrossWidth, IconRegistry.DropArrowHeight);
+					context.Icon(IconName.DropArrow, glyph, disabled ? Token.DisabledText : Token.InputArrow);
 				}
 
 				return;

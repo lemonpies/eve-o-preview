@@ -196,6 +196,8 @@ namespace EveOPreview.View.Windowless
 					{
 						Small = PageFromData.Descendant(data)?.Text?.Role == nameof(FontRole.Small),
 						Icon = PageFromData.IconOf(data),
+						// A glyph button (the title bar's "−" and "×", a dialog's close) draws its glyph at the glyph's own size
+						BareIconSize = data.Icon == nameof(IconName.Cross) || data.Icon == nameof(IconName.Minimize) ? IconRegistry.CrossWidth : 12f,
 						Enabled = data.State != nameof(ElementStates.Disabled),
 					};
 				case nameof(ElementKind.TextField):
