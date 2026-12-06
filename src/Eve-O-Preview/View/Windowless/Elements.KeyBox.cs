@@ -1,0 +1,168 @@
+using System;
+using System.Drawing;
+using System.Windows.Forms;
+using EveOPreview.UI.Hotkeys;
+
+namespace EveOPreview.View.Windowless
+{
+	/// <summary>
+	/// The key-capture box as the mock-up draws it (carriedbox; 05-profiles.geometry.txt "keybox unset" and "keybox set": 164 x 22, radius 5,
+	/// the input colours). With no key: the keycap and the unset words ("Click to capture") 8 px; with a key: the key 8 px in and the small "×"
+	/// 8 px from the right, which clears it as Backspace does. The capture itself is EVE-O's HotkeyInputControl, hidden behind the face (an
+	/// empty window region; no tooltip). While it captures, the box keeps its drawn look, set or unset, and only its border takes the accent
+	/// colour: no other text, no bar, no size change. Drawn disabled it is empty in the disabled colours and no Tab stop
+	/// </summary>
+	public class KeyBoxElement : Element
+	{
+		public const float Width = 164f;
+		public const float Height = 22f;
+		public const float BoxRadius = 5f;
+		// The 1 px border and the 7 px padding before the keycap or the key; the "×" as far from the right
+		public const float Inset = 8f;
+		public const float KeycapSize = 12f;
+		public const float KeycapGap = 5f;
+
+		private readonly HotkeyInputControl _box;
+		private string _unsetText = string.Empty;
+
+		public KeyBoxElement(string name)
+			: base(name)
+		{
+			this._box = new HotkeyInputControl
+			{
+				Name = name + "Box",
+				BorderStyle = BorderStyle.None,
+				AutoSize = false,
+				TabStop = false,
+				HintShown = false,
+			};
+			this._box.Region = new Region(Rectangle.Empty);
+			// The face shows each change of the box: its key, the focus, and its capturing state (started and ended by the box itself)
+			this._box.GotFocus += (sender, e) => this.Invalidate();
+			this._box.LostFocus += (sender, e) => this.Invalidate();
+			this._box.HotkeyChanged += (sender, e) =>
+			{
+				this.Invalidate();
+				this.HotkeyChanged?.Invoke(this, EventArgs.Empty);
+			};
+			this._box.TextChanged += (sender, e) => this.Invalidate();
+			this._box.Invalidated += (sender, e) => this.Invalidate();
+		}
+
+		/// <summary>Raised when the key changes (also when it is cleared).</summary>
+		public event EventHandler HotkeyChanged;
+
+		public override ElementKind Kind => ElementKind.KeyBox;
+
+		/// <summary>The capture behind the face (its time limit, its mouse buttons, the wheel).</summary>
+		internal HotkeyInputControl Box => this._box;
+
+		internal override Control HiddenControl => this._box;
+
+		public Keys Hotkey
+		{
+			get => this._box.Hotkey;
+			set => this._box.Hotkey = value;
+		}
+
+		/// <summary>The words of an empty box ("Click to capture").</summary>
+		public string UnsetText
+		{
+			get => this._unsetText;
+			set
+			{
+				this._unsetText = value ?? string.Empty;
+				this.Invalidate();
+			}
+		}
+
+		/// <summary>The key's text, or none.</summary>
+		public override string Value => this._box.Hotkey == Keys.None ? null : HotkeyText.Format(this._box.Hotkey);
+
+		public override bool Focusable => true;
+
+		public override AccessibleRole Role => AccessibleRole.HotkeyField;
+
+		/// <summary>Whether the box is capturing a key now.</summary>
+		public bool Capturing => this._box.IsCaptureShown;
+
+		protected override ElementStates OwnStates => this.Capturing ? ElementStates.Capturing : ElementStates.None;
+
+		/// <summary>Whether the "×" shows: a key is set and the box is live.</summary>
+		public bool ClearShown => this._box.Hotkey != Keys.None && this.IsLive;
+
+		/// <summary>The "×" glyph's place in logical px (6 x 5, 8 px from the right, in the middle).</summary>
+		public RectangleF ClearBounds => new RectangleF(this.Bounds.Right - Inset - IconRegistry.CrossWidth, this.Bounds.Top + ((this.Bounds.Height - IconRegistry.CrossHeight) / 2f), IconRegistry.CrossWidth, IconRegistry.CrossHeight);
+
+		// A click on the "×" counts on the glyph and the padding around it, to the box's right edge
+		private bool OnClear(PointF point)
+		{
+			RectangleF glyph = this.ClearBounds;
+			return this.ClearShown && point.X >= glyph.Left - Inset && point.X <= this.Bounds.Right;
+		}
+
+		internal override void JoinedCanvas(Canvas canvas)
+		{
+			canvas.AddHiddenControl(this, this._box);
+		}
+
+		internal override void PlaceControl(Control control, Rectangle device, float scale)
+		{
+			Canvas canvas = this.Canvas;
+			this._box.Font = EngineFonts.Get(FontRole.Body, scale, canvas?.Language ?? EngineFonts.CurrentLanguage);
+			// As large as the inside, so the wheel over the box is over the capture (HotkeyInputControl.IsRecordingWheel)
+			this._box.Bounds = Rectangle.Inflate(device, -1, -1);
+		}
+
+		// The focus coming to the box (Tab, a click, the settings search) asks for a key and waits with the time limit, as WinForms' Tab did
+		// (HotkeyInputControl.StartCaptureTimeLimit: nothing while the box hasn't the focus)
+		public override void FocusChanged(bool focused)
+		{
+			if (focused)
+			{
+				this._box.StartCaptureTimeLimit();
+			}
+		}
+
+		/// <summary>
+		/// A press on the box: on the "×" the key goes; any other press reaches the capture as a press on the box did (the left button asks for a
+		/// key, the middle and side buttons are recorded, the right is refused)
+		/// </summary>
+		public override void PointerDown(PointF point, MouseButtons button, bool shift)
+		{
+			if (button == MouseButtons.Left && this.OnClear(point))
+			{
+				this._box.Hotkey = Keys.None;
+				return;
+			}
+
+			this._box.HandleMouseButton(button);
+		}
+
+		public override void Paint(PaintContext context)
+		{
+			ElementStates states = this.State;
+			if ((states & ElementStates.Disabled) != 0)
+			{
+				context.Box(this.Bounds, BoxRadius, Token.DisabledBack, Token.DisabledBorder);
+				return;
+			}
+
+			(Token fill, Token border, Token text) = Palette.Resolve(ElementKind.KeyBox, states, Token.InputBack, Token.InputBorder, Token.InputText);
+			// Capturing: the accent border only
+			context.Box(this.Bounds, BoxRadius, fill, this.Capturing ? Token.Accent : border);
+			RectangleF b = this.Bounds;
+			if (this._box.Hotkey == Keys.None)
+			{
+				RectangleF keycap = new RectangleF(b.Left + Inset, b.Top + ((b.Height - KeycapSize) / 2f), KeycapSize, KeycapSize);
+				context.Icon(IconName.Keycap, keycap, Token.KeyBoxUnsetText);
+				context.Text(this._unsetText, FontRole.Body, Token.KeyBoxUnsetText, new RectangleF(keycap.Right + KeycapGap, b.Top, Math.Max(0f, b.Right - Inset - keycap.Right - KeycapGap), b.Height));
+				return;
+			}
+
+			RectangleF clear = this.ClearBounds;
+			context.Text(this.Value, FontRole.Body, text, new RectangleF(b.Left + Inset, b.Top, Math.Max(0f, clear.Left - b.Left - Inset), b.Height));
+			context.Icon(IconName.Cross, clear, Token.KeyClear);
+		}
+	}
+}

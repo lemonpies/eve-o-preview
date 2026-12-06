@@ -1,0 +1,444 @@
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Windows.Forms;
+
+namespace EveOPreview.View.Windowless
+{
+	/// <summary>What an element is: its look, its keyboard behaviour and its role for a screen reader follow from it.</summary>
+	public enum ElementKind
+	{
+		Box,
+		Label,
+		Icon,
+		Separator,
+		Pill,
+		Swatch,
+		Button,
+		TextField,
+		KeyBox,
+		DropDown,
+		ListBox,
+		ListRow,
+		SideMenu,
+		MenuItem,
+		Host,
+	}
+
+	/// <summary>The states an element can be in (README section 6; the test seam and the accessibility tree read them).</summary>
+	[Flags]
+	public enum ElementStates
+	{
+		None = 0,
+		Disabled = 1,
+		Hovered = 2,
+		Pressed = 4,
+		Focused = 8,
+		Selected = 16,
+		Capturing = 32,
+		Open = 64,
+		Dragging = 128,
+		// A user-data text the layout cut with "…" (README section 2): its full text shows on hover
+		Cut = 256,
+	}
+
+	/// <summary>
+	/// One drawn element of a windowless window (README section 6): data, not a child control. Its bounds are logical px at 100 %, in the
+	/// canvas's coordinates (the page's layout data puts them there); it paints itself whole in the canvas's paint path, and its children
+	/// paint after it, in their order, which is also the reading order of Tab and of a screen reader (the mock-up's own document order)
+	/// </summary>
+	public abstract class Element
+	{
+		private readonly List<Element> _children = new List<Element>();
+		private string _text = string.Empty;
+		private bool _enabled = true;
+		private bool _visible = true;
+		private RectangleF _bounds;
+
+		protected Element(string name)
+		{
+			this.Name = name ?? string.Empty;
+		}
+
+		/// <summary>The element's name: the test seam and the page's code find it by this.</summary>
+		public string Name { get; }
+
+		public abstract ElementKind Kind { get; }
+
+		/// <summary>The bounds in logical px (100 %), in the canvas's coordinates.</summary>
+		public RectangleF Bounds
+		{
+			get => this._bounds;
+			set
+			{
+				this._bounds = value;
+				this.BoundsChanged();
+				this.Invalidate();
+			}
+		}
+
+		/// <summary>The text the element shows, in the current language (empty for an element without one).</summary>
+		public string Text
+		{
+			get => this._text;
+			set
+			{
+				this._text = value ?? string.Empty;
+				this.Invalidate();
+			}
+		}
+
+		/// <summary>
+		/// The name a screen reader says for an element that shows only an icon (README section 6: under the Locale rule, never shown); an
+		/// element with text is named by its text
+		/// </summary>
+		public string ScreenReaderName { get; set; }
+
+		/// <summary>What the element holds (a text box's text, a key, the chosen item), or null.</summary>
+		public virtual string Value => null;
+
+		public bool Enabled
+		{
+			get => this._enabled;
+			set
+			{
+				if (this._enabled == value)
+				{
+					return;
+				}
+
+				this._enabled = value;
+				if (!value)
+				{
+					this.Canvas?.ElementDisabled(this);
+				}
+
+				this.EnabledChanged();
+				this.Invalidate();
+			}
+		}
+
+		public bool Visible
+		{
+			get => this._visible;
+			set
+			{
+				if (this._visible == value)
+				{
+					return;
+				}
+
+				this._visible = value;
+				if (!value)
+				{
+					this.Canvas?.ElementDisabled(this);
+				}
+
+				this.VisibleChanged();
+				this.Canvas?.Invalidate();
+			}
+		}
+
+		/// <summary>Enabled and visible, and so are all its parents.</summary>
+		public bool IsLive
+		{
+			get
+			{
+				for (Element walk = this; walk != null; walk = walk.Parent)
+				{
+					if (!walk._enabled || !walk._visible)
+					{
+						return false;
+					}
+				}
+
+				return true;
+			}
+		}
+
+		public bool IsShown
+		{
+			get
+			{
+				for (Element walk = this; walk != null; walk = walk.Parent)
+				{
+					if (!walk._visible)
+					{
+						return false;
+					}
+				}
+
+				return true;
+			}
+		}
+
+		public Element Parent { get; private set; }
+
+		public IReadOnlyList<Element> Children => this._children;
+
+		/// <summary>The canvas the element is drawn on, or null before it is in one.</summary>
+		public Canvas Canvas
+		{
+			get
+			{
+				Element root = this;
+				while (root.Parent != null)
+				{
+					root = root.Parent;
+				}
+
+				return root.OwnerCanvas;
+			}
+		}
+
+		// Set on the root element only
+		internal Canvas OwnerCanvas { get; set; }
+
+		/// <summary>Whether the element takes the keyboard focus (a Tab stop) when it is live: a disabled element is never one (README section 6).</summary>
+		public virtual bool Focusable => false;
+
+		/// <summary>Whether a press on the element and a drag from it move the borderless window (README section 6: the background).</summary>
+		public virtual bool MovesWindow => false;
+
+		/// <summary>Whether the element can be dragged (a row the mock-up draws a drag for); a page sets it.</summary>
+		public bool Draggable { get; set; }
+
+		/// <summary>
+		/// The element's own states beside the canvas's (hover, press, focus): selected, capturing, open, cut. The test seam and the accessibility
+		/// tree read State, which adds the canvas's
+		/// </summary>
+		protected virtual ElementStates OwnStates => ElementStates.None;
+
+		public ElementStates State
+		{
+			get
+			{
+				ElementStates states = this.OwnStates;
+				if (!this.IsLive)
+				{
+					states |= ElementStates.Disabled;
+				}
+
+				Canvas canvas = this.Canvas;
+				if (canvas != null)
+				{
+					states |= canvas.StatesOf(this);
+				}
+
+				return states;
+			}
+		}
+
+		/// <summary>The role a screen reader announces.</summary>
+		public virtual AccessibleRole Role => AccessibleRole.Grouping;
+
+		/// <summary>The name a screen reader says: the screen-reader name, else the text.</summary>
+		public virtual string AccessibleNameText => string.IsNullOrEmpty(this.ScreenReaderName) ? this.Text : this.ScreenReaderName;
+
+		public T Add<T>(T child) where T : Element
+		{
+			if (child.Parent != null)
+			{
+				throw new InvalidOperationException($"{child.Name} is already in {child.Parent.Name}");
+			}
+
+			child.Parent = this;
+			this._children.Add(child);
+			child.Attached();
+			this.Canvas?.Invalidate();
+			return child;
+		}
+
+		public void Remove(Element child)
+		{
+			if (this._children.Remove(child))
+			{
+				this.Canvas?.ElementRemoved(child);
+				child.Detached();
+				child.Parent = null;
+				this.Canvas?.Invalidate();
+			}
+		}
+
+		/// <summary>The element and every element under it, in reading order (depth first).</summary>
+		public IEnumerable<Element> Descendants()
+		{
+			yield return this;
+			foreach (Element child in this._children)
+			{
+				foreach (Element below in child.Descendants())
+				{
+					yield return below;
+				}
+			}
+		}
+
+		/// <summary>The element of this name under this one (this one included), or null.</summary>
+		public Element Find(string name)
+		{
+			foreach (Element element in this.Descendants())
+			{
+				if (element.Name == name)
+				{
+					return element;
+				}
+			}
+
+			return null;
+		}
+
+		/// <summary>Repaints the element's place on its canvas.</summary>
+		public void Invalidate()
+		{
+			this.Canvas?.InvalidateElement(this);
+		}
+
+		/// <summary>Whether a point (logical px) is on the element.</summary>
+		public virtual bool HitTest(PointF point)
+		{
+			return this._bounds.Contains(point);
+		}
+
+		/// <summary>Draws the element whole (its children draw after it).</summary>
+		public abstract void Paint(PaintContext context);
+
+		/// <summary>A click on the live element (a press and a release on it with the left button).</summary>
+		public virtual void Click(PointF point)
+		{
+		}
+
+		/// <summary>A double-click on the live element.</summary>
+		public virtual void DoubleClick(PointF point)
+		{
+		}
+
+		/// <summary>A press on the live element, before the click.</summary>
+		public virtual void PointerDown(PointF point, MouseButtons button, bool shift)
+		{
+		}
+
+		/// <summary>A move with a button held after a press on the element.</summary>
+		public virtual void PointerDrag(PointF point, MouseButtons button)
+		{
+		}
+
+		/// <summary>Space or Enter on the focused element (README section 6: they act).</summary>
+		public virtual void Activate()
+		{
+		}
+
+		/// <summary>An arrow key (or Home, End) on the focused element: true when it moved within a choice, list or slider.</summary>
+		public virtual bool Arrow(Keys key)
+		{
+			return false;
+		}
+
+		/// <summary>The wheel over the element: true when it scrolled.</summary>
+		public virtual bool Wheel(int delta)
+		{
+			return false;
+		}
+
+		/// <summary>The element got or lost the keyboard focus.</summary>
+		public virtual void FocusChanged(bool focused)
+		{
+		}
+
+		/// <summary>Esc on the focused element: true when it closed something of its own (an open list).</summary>
+		public virtual bool Cancel()
+		{
+			return false;
+		}
+
+		/// <summary>Whether the element's children are drawn only inside its bounds (a list whose rows scroll).</summary>
+		public virtual bool ClipsChildren => false;
+
+		/// <summary>Moves the element and everything under it so its bounds become target (a row a list lays out).</summary>
+		public void MoveTo(RectangleF target)
+		{
+			float dx = target.X - this._bounds.X;
+			float dy = target.Y - this._bounds.Y;
+			foreach (Element element in this.Descendants())
+			{
+				RectangleF moved = element._bounds;
+				moved.Offset(dx, dy);
+				if (ReferenceEquals(element, this))
+				{
+					moved.Size = target.Size;
+				}
+
+				element._bounds = moved;
+				element.BoundsChanged();
+			}
+
+			this.Canvas?.LayoutHiddenControls();
+		}
+
+		/// <summary>Puts a child at another place in the order (its reading order and its place in a list).</summary>
+		protected void MoveChild(Element child, int index)
+		{
+			if (this._children.Remove(child))
+			{
+				this._children.Insert(Math.Max(0, Math.Min(index, this._children.Count)), child);
+			}
+		}
+
+		/// <summary>Whether a drag of another element may be dropped here at a point (a valid place, README section 6).</summary>
+		public virtual bool AcceptsDrop(Element dragged, PointF point)
+		{
+			return false;
+		}
+
+		/// <summary>A drag dropped on a valid place: the element moves the dragged one there.</summary>
+		public virtual void Drop(Element dragged, PointF point)
+		{
+		}
+
+		/// <summary>The real control behind the element, if it has one (a text box's, a key box's, an old page's).</summary>
+		internal virtual Control HiddenControl => null;
+
+		/// <summary>Puts the element's real control in place, the element's bounds in device px at a scale (default: the whole bounds).</summary>
+		internal virtual void PlaceControl(Control control, Rectangle device, float scale)
+		{
+			control.Bounds = device;
+		}
+
+		protected virtual void Attached()
+		{
+			Canvas canvas = this.Canvas;
+			if (canvas != null)
+			{
+				foreach (Element element in this.Descendants())
+				{
+					element.JoinedCanvas(canvas);
+				}
+			}
+		}
+
+		protected virtual void Detached()
+		{
+		}
+
+		/// <summary>The element came onto a canvas (a page added it, or its tree was put on one).</summary>
+		internal virtual void JoinedCanvas(Canvas canvas)
+		{
+		}
+
+		protected virtual void BoundsChanged()
+		{
+		}
+
+		protected virtual void EnabledChanged()
+		{
+		}
+
+		protected virtual void VisibleChanged()
+		{
+		}
+
+		public override string ToString()
+		{
+			return $"{this.Kind} {this.Name}";
+		}
+	}
+}

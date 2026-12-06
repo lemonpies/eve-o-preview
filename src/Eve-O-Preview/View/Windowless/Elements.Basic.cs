@@ -1,0 +1,246 @@
+using System;
+using System.Drawing;
+using System.Windows.Forms;
+
+namespace EveOPreview.View.Windowless
+{
+	/// <summary>
+	/// A drawn box: a window band, a card, a list's frame, a body. Its fill and 1 px border (inside the box) by token, its corner radius in
+	/// logical px, and 1 px lines along any of its edges (the top bar's bottom line, the footer's top line, the side menu's right line)
+	/// </summary>
+	public class BoxElement : Element
+	{
+		public BoxElement(string name)
+			: base(name)
+		{
+		}
+
+		public override ElementKind Kind => ElementKind.Box;
+
+		public Token? Fill { get; set; }
+
+		public Token? Border { get; set; }
+
+		public float Radius { get; set; }
+
+		public Token? TopLine { get; set; }
+
+		public Token? BottomLine { get; set; }
+
+		public Token? RightLine { get; set; }
+
+		/// <summary>A press on the box and a drag move the borderless window (its background: the top bar, the window's empty parts).</summary>
+		public bool MovesWindowOnDrag { get; set; }
+
+		public override bool MovesWindow => this.MovesWindowOnDrag;
+
+		public override AccessibleRole Role => AccessibleRole.Grouping;
+
+		public override void Paint(PaintContext context)
+		{
+			context.Box(this.Bounds, this.Radius, this.Fill, this.Border);
+			Rectangle device = context.Device(this.Bounds);
+			if (this.TopLine.HasValue)
+			{
+				context.HorizontalHairline(device, true, this.TopLine.Value);
+			}
+
+			if (this.BottomLine.HasValue)
+			{
+				context.HorizontalHairline(device, false, this.BottomLine.Value);
+			}
+
+			if (this.RightLine.HasValue)
+			{
+				context.VerticalHairline(device, false, this.RightLine.Value);
+			}
+		}
+	}
+
+	/// <summary>Where a one-line text stands in its box.</summary>
+	public enum TextAlign
+	{
+		Left,
+		Right,
+		Center,
+	}
+
+	/// <summary>
+	/// A drawn text (README section 9: MockupText, never a Label, TextRenderer or GDI): one line in its CSS line box in the middle of its
+	/// bounds, or wrapped from its top. A mock-up text is never cut (README section 2: the layout makes room); user data (a profile, character
+	/// or group name, a path) is cut with "…" at its right edge, and only while it is cut its full text shows on hover (the one tooltip allowed)
+	/// </summary>
+	public class LabelElement : Element
+	{
+		public LabelElement(string name, string text, FontRole font, Token color)
+			: base(name)
+		{
+			this.Text = text;
+			this.Font = font;
+			this.Color = color;
+		}
+
+		public override ElementKind Kind => ElementKind.Label;
+
+		public FontRole Font { get; set; }
+
+		public Token Color { get; set; }
+
+		/// <summary>The CSS line height as a factor of the font's size (1.15 the mock-ups' body text).</summary>
+		public float LineFactor { get; set; } = 1.15f;
+
+		/// <summary>The text wraps in its width (a text the mock-up wraps).</summary>
+		public bool Wrap { get; set; }
+
+		public TextAlign Align { get; set; } = TextAlign.Left;
+
+		/// <summary>The text is user data, which has no length limit: it is cut with "…" where the box ends (README section 2).</summary>
+		public bool UserData { get; set; }
+
+		public override AccessibleRole Role => AccessibleRole.StaticText;
+
+		/// <summary>Whether the text is cut now: user data wider than its box at the canvas's scale.</summary>
+		public bool IsCut
+		{
+			get
+			{
+				if (!this.UserData || this.Wrap)
+				{
+					return false;
+				}
+
+				Canvas canvas = this.Canvas;
+				float scale = canvas?.EngineScale ?? 1f;
+				string language = canvas?.Language ?? EngineFonts.CurrentLanguage;
+				return MockupText.IsCut(this.Text, EngineFonts.Get(this.Font, scale, language), this.Bounds.Width * scale);
+			}
+		}
+
+		protected override ElementStates OwnStates => this.IsCut ? ElementStates.Cut : ElementStates.None;
+
+		public override void Paint(PaintContext context)
+		{
+			if (this.Wrap)
+			{
+				context.Wrapped(this.Text, this.Font, this.Color, this.Bounds, this.LineFactor);
+				return;
+			}
+
+			RectangleF box = this.Bounds;
+			if (this.Align != TextAlign.Left && !this.UserData)
+			{
+				float width = MockupText.Width(this.Text, context.Font(this.Font)) / context.Scale;
+				float left = this.Align == TextAlign.Right ? box.Right - width : box.Left + ((box.Width - width) / 2f);
+				box = new RectangleF(left, box.Top, width, box.Height);
+			}
+
+			context.Text(this.Text, this.Font, this.Color, box, this.UserData, this.LineFactor);
+		}
+	}
+
+	/// <summary>An icon of the registry in a token's colour; an icon-only element is named for screen readers by ScreenReaderName.</summary>
+	public class IconElement : Element
+	{
+		public IconElement(string name, IconName icon, Token color)
+			: base(name)
+		{
+			this.Icon = icon;
+			this.Color = color;
+		}
+
+		public override ElementKind Kind => ElementKind.Icon;
+
+		public IconName Icon { get; set; }
+
+		public Token Color { get; set; }
+
+		public override AccessibleRole Role => AccessibleRole.Graphic;
+
+		public override void Paint(PaintContext context)
+		{
+			context.Icon(this.Icon, this.Bounds, this.Color);
+		}
+	}
+
+	/// <summary>The mock-up's separator: a 1 px line across its bounds' top.</summary>
+	public class SeparatorElement : Element
+	{
+		public SeparatorElement(string name)
+			: base(name)
+		{
+		}
+
+		public override ElementKind Kind => ElementKind.Separator;
+
+		public override AccessibleRole Role => AccessibleRole.Separator;
+
+		public override void Paint(PaintContext context)
+		{
+			context.HorizontalHairline(context.Device(this.Bounds), true, Token.Separator);
+		}
+	}
+
+	/// <summary>A status pill (tokens.md: 17 high, a 1 px border and 7 px side padding, a 5 px dot, 4 px gap, radius 9, the 10 px font).</summary>
+	public class PillElement : Element
+	{
+		public const float Height = 17f;
+		public const float Padding = 7f;
+		public const float Dot = 5f;
+		public const float Gap = 4f;
+		public const float PillRadius = 9f;
+		public const float BorderWidth = 1f;
+
+		public PillElement(string name, string text)
+			: base(name)
+		{
+			this.Text = text;
+		}
+
+		public override ElementKind Kind => ElementKind.Pill;
+
+		public override AccessibleRole Role => AccessibleRole.StaticText;
+
+		/// <summary>The pill's width for its text in a language, in logical px.</summary>
+		public static float WidthFor(string text, string language)
+		{
+			return (2 * (BorderWidth + Padding)) + Dot + Gap + EngineFonts.TextWidth(text, FontRole.Pill, language);
+		}
+
+		public override void Paint(PaintContext context)
+		{
+			RectangleF b = this.Bounds;
+			context.Box(b, PillRadius, Token.PillBack, Token.PillBorder);
+			RectangleF dot = new RectangleF(b.Left + BorderWidth + Padding, b.Top + ((b.Height - Dot) / 2f), Dot, Dot);
+			Rectangle device = context.Device(dot);
+			System.Drawing.Drawing2D.SmoothingMode smoothing = context.Graphics.SmoothingMode;
+			context.Graphics.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+			context.Graphics.FillEllipse(context.Palette.Brush(Token.PillDot), device);
+			context.Graphics.SmoothingMode = smoothing;
+			context.Text(this.Text, FontRole.Pill, Token.PillText, new RectangleF(dot.Right + Gap, b.Top, Math.Max(0f, b.Right - BorderWidth - Padding - dot.Right - Gap), b.Height));
+		}
+	}
+
+	/// <summary>A profile's colour square: its colour, and its 1 px border (white or black at 22 %) laid over its own edge.</summary>
+	public class SwatchElement : Element
+	{
+		public SwatchElement(string name, Token color, float radius)
+			: base(name)
+		{
+			this.Color = color;
+			this.Radius = radius;
+		}
+
+		public override ElementKind Kind => ElementKind.Swatch;
+
+		public Token Color { get; set; }
+
+		public float Radius { get; set; }
+
+		public override AccessibleRole Role => AccessibleRole.Graphic;
+
+		public override void Paint(PaintContext context)
+		{
+			context.Box(this.Bounds, this.Radius, this.Color, Token.SwatchBorder);
+		}
+	}
+}

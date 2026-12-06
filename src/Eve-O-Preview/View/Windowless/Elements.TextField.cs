@@ -1,0 +1,408 @@
+using System;
+using System.Drawing;
+using System.Windows.Forms;
+
+namespace EveOPreview.View.Windowless
+{
+	/// <summary>
+	/// A text box as the mock-up draws it (carriedtext box; tokens.md "Text box": 22 high, radius 5, the input colours; its text, or its
+	/// placeholder while it is empty, 8 px in (the 1 px border and 7 px padding); the 1 x 12 caret 1 px after the text while it has the focus).
+	/// The engine draws all of it with MockupText; a real borderless TextBox under it, with an empty window region so nothing of it ever shows,
+	/// does the typing: the caret position, the selection, the clipboard and input methods (README section 6). A plain single click puts the
+	/// caret on the character boundary nearest as drawn; a drag selects from there; Shift+click extends from the anchor; a double-click selects
+	/// the word as the box's own double-click does (README section 9 point 3). The selection's look is an empty slot (StateSlot.TextSelection),
+	/// asked of
+	/// </summary>
+	public class TextFieldElement : Element
+	{
+		public const float Height = 22f;
+		public const float FieldRadius = 5f;
+		// The 1 px border and the 7 px padding before the text
+		public const float TextInset = 8f;
+		public const float CaretWidth = 1f;
+		public const float CaretHeight = 12f;
+		public const float CaretGap = 1f;
+
+		private readonly HiddenTextBox _box;
+		private readonly Timer _blink;
+		private bool _caretOn = true;
+		private int _anchor;
+		private bool _dragging;
+		private bool _caretAtStart;
+
+		public TextFieldElement(string name, string value, string placeholder)
+			: base(name)
+		{
+			this.Placeholder = placeholder ?? string.Empty;
+			this._box = new HiddenTextBox
+			{
+				Name = name + "Box",
+				BorderStyle = BorderStyle.None,
+				AutoSize = false,
+				TabStop = false,
+				Text = value ?? string.Empty,
+			};
+			// The caret after the text, nothing selected: a text box whose selection was never set selects its whole text when it first gets
+			// the focus
+			this._box.Select(this._box.TextLength, 0);
+			this._anchor = this._box.TextLength;
+			this._box.TextChanged += (sender, e) =>
+			{
+				if (this._box.SelectionLength == 0)
+				{
+					this._anchor = this._box.SelectionStart;
+					this._caretAtStart = false;
+				}
+
+				this.ShowCaretNow();
+				this.ValueChanged?.Invoke(this, EventArgs.Empty);
+			};
+			this._box.KeyDown += (sender, e) => this.ShowCaretNow();
+			this._box.KeyUp += (sender, e) => this.AfterKey(e.KeyCode);
+			this._box.GotFocus += (sender, e) => this.StartBlink();
+			this._box.LostFocus += (sender, e) => this.StopBlink();
+			this._blink = new Timer { Interval = Math.Max(100, SystemInformation.CaretBlinkTime) };
+			this._blink.Tick += (sender, e) =>
+			{
+				this._caretOn = !this._caretOn;
+				this.Invalidate();
+			};
+		}
+
+		/// <summary>Raised when the text changes.</summary>
+		public event EventHandler ValueChanged;
+
+		public override ElementKind Kind => ElementKind.TextField;
+
+		public string Placeholder { get; set; }
+
+		public override string Value => this._box.Text;
+
+		/// <summary>The text box's text (setting it puts the caret after it).</summary>
+		public string TextValue
+		{
+			get => this._box.Text;
+			set
+			{
+				this._box.Text = value ?? string.Empty;
+				this._box.Select(this._box.TextLength, 0);
+				this._anchor = this._box.TextLength;
+			}
+		}
+
+		/// <summary>The hidden box (behaviour only): its caret and selection are the field's.</summary>
+		internal TextBox Box => this._box;
+
+		internal override Control HiddenControl => this._box;
+
+		public override bool Focusable => true;
+
+		public override AccessibleRole Role => AccessibleRole.Text;
+
+		/// <summary>A field with no label beside it is named by its placeholder for a screen reader.</summary>
+		public override string AccessibleNameText => string.IsNullOrEmpty(this.ScreenReaderName) ? this.Placeholder : this.ScreenReaderName;
+
+		/// <summary>Whether Shift is down (a test seam: a test can't hold the key).</summary>
+		internal Func<bool> ShiftHeld { get; set; } = () => (Control.ModifierKeys & Keys.Shift) == Keys.Shift;
+
+		/// <summary>Whether the caret stands at the selection's start (selected leftward).</summary>
+		internal bool CaretAtStart => this._caretAtStart && this._box.SelectionLength > 0;
+
+		internal override void JoinedCanvas(Canvas canvas)
+		{
+			canvas.AddHiddenControl(this, this._box);
+		}
+
+		protected override void Detached()
+		{
+			this._blink.Stop();
+		}
+
+		internal override void PlaceControl(Control control, Rectangle device, float scale)
+		{
+			Canvas canvas = this.Canvas;
+			this._box.Font = EngineFonts.Get(FontRole.Body, scale, canvas?.Language ?? EngineFonts.CurrentLanguage);
+			int inset = PaintContext.ToDevice(TextInset, scale);
+			int height = Math.Min(device.Height, this._box.PreferredHeight);
+			this._box.Bounds = new Rectangle(device.Left + inset, device.Top + ((device.Height - height) / 2), Math.Max(1, device.Width - (2 * inset)), Math.Max(1, height));
+		}
+
+		private void ShowCaretNow()
+		{
+			this._caretOn = true;
+			if (this._blink.Enabled)
+			{
+				this._blink.Stop();
+				this._blink.Start();
+			}
+
+			this.Invalidate();
+		}
+
+		private void StartBlink()
+		{
+			this._caretOn = true;
+			if (SystemInformation.CaretBlinkTime > 0)
+			{
+				this._blink.Start();
+			}
+
+			this.Invalidate();
+		}
+
+		private void StopBlink()
+		{
+			this._blink.Stop();
+			this.Invalidate();
+		}
+
+		// After a key the box handled: without Shift the anchor is the selection's start; with it the anchor stays and the caret is the
+		// selection's other end. Shift, Ctrl and Alt alone change nothing
+		private void AfterKey(Keys key)
+		{
+			if (key != Keys.ShiftKey && key != Keys.ControlKey && key != Keys.Menu)
+			{
+				if (!this.ShiftHeld())
+				{
+					this._anchor = this._box.SelectionStart;
+					this._caretAtStart = false;
+				}
+				else
+				{
+					this._caretAtStart = this._box.SelectionLength > 0 && this._box.SelectionStart < this._anchor;
+				}
+			}
+
+			this.ShowCaretNow();
+		}
+
+		public override void PointerDown(PointF point, MouseButtons button, bool shift)
+		{
+			if (button != MouseButtons.Left || this._box.TextLength == 0)
+			{
+				this.ShowCaretNow();
+				return;
+			}
+
+			int index = this.IndexAt(point.X);
+			if (!shift && !this.ShiftHeld())
+			{
+				this._anchor = index;
+			}
+
+			this.SelectTo(index);
+			this._dragging = true;
+			this.ShowCaretNow();
+		}
+
+		public override void PointerDrag(PointF point, MouseButtons button)
+		{
+			if (this._dragging && this._box.TextLength > 0)
+			{
+				this.SelectTo(this.IndexAt(point.X));
+				this.ShowCaretNow();
+			}
+		}
+
+		public override void Click(PointF point)
+		{
+			this._dragging = false;
+		}
+
+		/// <summary>A double-click: the word the box's own double-click selects around the character there, the caret at its end.</summary>
+		public override void DoubleClick(PointF point)
+		{
+			this._dragging = false;
+			int index = this.IndexAt(point.X);
+			(int start, int end) = this._box.WordAround(index);
+			this._anchor = start;
+			this._box.SelectFromTo(start, end);
+			this._caretAtStart = false;
+			this.ShowCaretNow();
+		}
+
+		// The selection from the anchor to index, its direction kept: the box's caret is at index (Shift and an arrow key go on from there)
+		private void SelectTo(int index)
+		{
+			this._box.SelectFromTo(this._anchor, index);
+			this._caretAtStart = index < this._anchor;
+		}
+
+		private float Scale => this.Canvas?.EngineScale ?? 1f;
+
+		private Font DrawFont => EngineFonts.Get(FontRole.Body, this.Scale, this.Canvas?.Language ?? EngineFonts.CurrentLanguage);
+
+		// A text's width as the field draws it (MockupText), in device px
+		private float Measure(string text)
+		{
+			return MockupText.Width(text, this.DrawFont);
+		}
+
+		// Where the first character stands, in device px: a text longer than the box is scrolled so the caret stays inside it
+		private float TextOrigin()
+		{
+			float scale = this.Scale;
+			float left = PaintContext.ToDevice(this.Bounds.Left + TextInset, scale);
+			float room = Math.Max(1f, ((this.Bounds.Width - (2 * TextInset)) * scale) - ((CaretGap + CaretWidth) * scale));
+			int end = this.CaretAtStart ? this._box.SelectionStart : this._box.SelectionStart + this._box.SelectionLength;
+			float caret = this.Measure(this._box.Text.Substring(0, Math.Min(end, this._box.TextLength)));
+			return left - Math.Max(0f, caret - room);
+		}
+
+		/// <summary>The character boundary nearest to a logical x, on the text as the field draws it.</summary>
+		internal int IndexAt(float logicalX)
+		{
+			float x = logicalX * this.Scale;
+			string text = this._box.Text;
+			float origin = this.TextOrigin();
+			int best = 0;
+			float distance = float.MaxValue;
+			for (int i = 0; i <= text.Length; i++)
+			{
+				float away = Math.Abs(origin + this.Measure(text.Substring(0, i)) - x);
+				if (away < distance)
+				{
+					best = i;
+					distance = away;
+				}
+			}
+
+			return best;
+		}
+
+		/// <summary>The caret's bounds in device px (1 x 12, 1 px after the text before the caret, or after the placeholder), or empty while none shows.</summary>
+		internal Rectangle CaretBounds(bool focused)
+		{
+			if (!focused || this._box.SelectionLength > 0)
+			{
+				return Rectangle.Empty;
+			}
+
+			float scale = this.Scale;
+			float before = this._box.TextLength == 0
+				? this.Measure(this.Placeholder)
+				: this.Measure(this._box.Text.Substring(0, Math.Min(this._box.SelectionStart, this._box.TextLength)));
+			int x = (int)Math.Round(this.TextOrigin() + before, MidpointRounding.AwayFromZero) + PaintContext.ToDevice(CaretGap, scale);
+			int height = PaintContext.ToDevice(CaretHeight, scale);
+			Rectangle device = PaintContext.ToDevice(this.Bounds, scale);
+			return new Rectangle(x, device.Top + ((device.Height - height) / 2), Math.Max(1, PaintContext.ToDevice(CaretWidth, scale)), height);
+		}
+
+		/// <summary>Whether the caret shows now: the box has the focus and the blink is on.</summary>
+		internal bool CaretShown => this._box.Focused && this._caretOn;
+
+		public override void Paint(PaintContext context)
+		{
+			this.PaintField(context, this.CaretShown);
+		}
+
+		/// <summary>The whole field with the caret as it is while it has the focus (focused) or not: a picture of either state.</summary>
+		internal void PaintField(PaintContext context, bool caret)
+		{
+			(Token fill, Token border, Token text) = Palette.Resolve(ElementKind.TextField, this.State, Token.InputBack, Token.InputBorder, Token.InputText);
+			context.Box(this.Bounds, FieldRadius, fill, border);
+			Rectangle device = context.Device(this.Bounds);
+			Graphics g = context.Graphics;
+			System.Drawing.Drawing2D.GraphicsState state = g.Save();
+			// The text stays inside the border (a long text scrolls)
+			g.SetClip(Rectangle.Inflate(device, -context.Hairline, -context.Hairline));
+			bool empty = this._box.TextLength == 0;
+			string shown = empty ? this.Placeholder : this._box.Text;
+			float line = context.LineBox(FontRole.Body, 1.15f);
+			float lineTop = device.Top + ((device.Height - line) / 2f);
+			MockupText.DrawLine(g, shown, this.DrawFont, context.Palette[empty ? Token.Placeholder : text], this.TextOrigin(), lineTop, line);
+			Rectangle caretBounds = this.CaretBounds(caret);
+			if (!caretBounds.IsEmpty)
+			{
+				context.FillDevice(caretBounds, Token.Caret);
+			}
+
+			g.Restore(state);
+		}
+
+		/// <summary>
+		/// The borderless system text box behind the field: it edits (keys, the clipboard, input methods) and never shows (an empty window
+		/// region: no text, back colour, border or caret of its own reaches the screen). Its margins are none
+		/// </summary>
+		private sealed class HiddenTextBox : TextBox
+		{
+			private const int EM_SETSEL = 0x00B1;
+			private const int EM_SETMARGINS = 0x00D3;
+			private const int EM_POSFROMCHAR = 0x00D6;
+			private const int WM_LBUTTONDBLCLK = 0x0203;
+			private const int WM_LBUTTONUP = 0x0202;
+			private const int MK_LBUTTON = 0x0001;
+			private const int EC_LEFTMARGIN = 0x0001;
+			private const int EC_RIGHTMARGIN = 0x0002;
+
+			public HiddenTextBox()
+			{
+				this.Region = new Region(Rectangle.Empty);
+			}
+
+			/// <summary>Selects from anchor to caret with the caret at caret (EM_SETSEL keeps the direction; Select puts the caret at the end).</summary>
+			internal void SelectFromTo(int anchor, int caret)
+			{
+				if (!this.IsHandleCreated)
+				{
+					this.Select(Math.Min(anchor, caret), Math.Abs(caret - anchor));
+					return;
+				}
+
+				Message select = Message.Create(this.Handle, EM_SETSEL, (IntPtr)anchor, (IntPtr)caret);
+				this.DefWndProc(ref select);
+			}
+
+			/// <summary>
+			/// The word around a character index as the box's own double-click selects it: the double-click is handed to the box's window
+			/// procedure at the place where the box itself lays out that character (EM_POSFROMCHAR), and the box's selection is read back
+			/// </summary>
+			internal (int Start, int End) WordAround(int index)
+			{
+				string text = this.Text;
+				if (!this.IsHandleCreated || text.Length == 0)
+				{
+					// Before the box has a window: the words between spaces, with the spaces after one, as the box's default word rule
+					int start = Math.Min(index, text.Length);
+					while (start > 0 && text[start - 1] != ' ')
+					{
+						start--;
+					}
+
+					int end = Math.Min(index, text.Length);
+					while (end < text.Length && text[end] != ' ')
+					{
+						end++;
+					}
+
+					while (end < text.Length && text[end] == ' ')
+					{
+						end++;
+					}
+
+					return (start, end);
+				}
+
+				Message position = Message.Create(this.Handle, EM_POSFROMCHAR, (IntPtr)Math.Min(index, text.Length - 1), IntPtr.Zero);
+				this.DefWndProc(ref position);
+				long packed = (long)position.Result;
+				int x = (short)(packed & 0xFFFF) + 1;
+				int y = (short)((packed >> 16) & 0xFFFF) + 1;
+				IntPtr point = (IntPtr)((y << 16) | (x & 0xFFFF));
+				Message down = Message.Create(this.Handle, WM_LBUTTONDBLCLK, (IntPtr)MK_LBUTTON, point);
+				this.DefWndProc(ref down);
+				Message up = Message.Create(this.Handle, WM_LBUTTONUP, IntPtr.Zero, point);
+				this.DefWndProc(ref up);
+				return (this.SelectionStart, this.SelectionStart + this.SelectionLength);
+			}
+
+			protected override void OnHandleCreated(EventArgs e)
+			{
+				base.OnHandleCreated(e);
+				// No margins (the box's own default, through its window procedure): its characters start at its left edge
+				Message margins = Message.Create(this.Handle, EM_SETMARGINS, (IntPtr)(EC_LEFTMARGIN | EC_RIGHTMARGIN), IntPtr.Zero);
+				this.DefWndProc(ref margins);
+			}
+		}
+	}
+}

@@ -1,0 +1,296 @@
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Drawing.Text;
+using System.Text;
+
+namespace EveOPreview.View.Windowless
+{
+	/// <summary>
+	/// A text of a window built from a mock-up, measured and drawn as the browser drew the mock-up (carried, README section 9 point 1): by
+	/// GDI+ at the font's exact size (11.67, 12.33 or 10.67 px; GDI rounds a font to whole px), at the font's own advances, no padding, and a
+	/// bold text as the regular one drawn twice 1 px apart (the mock-up's font has no bold face: the browser makes its bold without widening
+	/// the advance; GDI's bold is 15 to 23 % wider). zh-CN draws in Microsoft YaHei, whose bold is its own face, as the browser's (README
+	/// section 2). A line stands in its CSS line box (the line height times the font's size) where the browser puts it, and is never clipped
+	/// below its box (a descender shows whole). The layout tools measure with the same code, so a measured width is the drawn width in every
+	/// language
+	/// </summary>
+	public static class MockupText
+	{
+		// Unhinted and grey, as the browser drew it: every glyph at its own advance, so a space keeps its width (grid-fitted, the glyphs took
+		// the room of the spaces between them: "Reset to Defaults" read "Resetto Defaults")
+		public const TextRenderingHint Hint = TextRenderingHint.AntiAlias;
+
+		/// <summary>The family zh-CN draws in (README section 2).</summary>
+		public const string ChineseFamily = "Microsoft YaHei";
+
+		// The browser's 11.67 px body font, the size the bold's 1 px is made for
+		private const float BodyPx = 11.67f;
+
+		/// <summary>A font's size in the px of the Graphics it draws on (a font in px, as the engine's are, is that size).</summary>
+		public static float Px(Font font, Graphics g)
+		{
+			return font.Unit == GraphicsUnit.Pixel ? font.Size : font.SizeInPoints * g.DpiY / 72f;
+		}
+
+		private static StringFormat LineFormat(bool ellipsis)
+		{
+			StringFormat format = new StringFormat(StringFormat.GenericTypographic);
+			format.FormatFlags |= StringFormatFlags.NoWrap | StringFormatFlags.MeasureTrailingSpaces | StringFormatFlags.NoClip;
+			format.Trimming = ellipsis ? StringTrimming.EllipsisCharacter : StringTrimming.None;
+			return format;
+		}
+
+		private static bool HasOwnBold(Font font)
+		{
+			return string.Equals(font.FontFamily.Name, ChineseFamily, StringComparison.OrdinalIgnoreCase);
+		}
+
+		/// <summary>Whether a bold text is the regular face drawn twice (every family but Microsoft YaHei, whose bold face the browser uses).</summary>
+		public static bool SyntheticBold(Font font)
+		{
+			return font.Bold && !MockupText.HasOwnBold(font);
+		}
+
+		// The face the text is drawn in: the regular one of the font's family and size for a synthetic bold, else the font itself (null)
+		private static Font RegularOf(Font font)
+		{
+			return MockupText.SyntheticBold(font) ? new Font(font, font.Style & ~FontStyle.Bold) : null;
+		}
+
+		/// <summary>The width of a text on one line, in the font's px (the window's px: the engine's fonts are made at its scale).</summary>
+		public static float Width(string text, Font font)
+		{
+			if (string.IsNullOrEmpty(text))
+			{
+				return 0f;
+			}
+
+			using (Bitmap scratch = new Bitmap(1, 1))
+			using (Graphics g = Graphics.FromImage(scratch))
+			{
+				return MockupText.Width(g, text, font);
+			}
+		}
+
+		private static float Width(Graphics g, string text, Font font)
+		{
+			Font regular = RegularOf(font);
+			try
+			{
+				g.TextRenderingHint = Hint;
+				using (StringFormat format = LineFormat(false))
+				{
+					float width = g.MeasureString(text, regular ?? font, new PointF(0, 0), format).Width;
+					return regular != null ? width + BoldOffset(font, g) : width;
+				}
+			}
+			finally
+			{
+				regular?.Dispose();
+			}
+		}
+
+		private static float BoldOffset(Font font, Graphics g)
+		{
+			return Math.Max(1f, (float)Math.Round(Px(font, g) / BodyPx, MidpointRounding.AwayFromZero));
+		}
+
+		/// <summary>Whether a one-line text is wider than maxWidth, so DrawLine cuts it with "…" (user data only, README section 2).</summary>
+		public static bool IsCut(string text, Font font, float maxWidth)
+		{
+			return maxWidth > 0f && MockupText.Width(text, font) > maxWidth;
+		}
+
+		/// <summary>
+		/// One line of text: its left at x, in the CSS line box from lineTop, lineHeight high (in the Graphics' px); cut with an ellipsis where it
+		/// would pass maxWidth (0: never cut). Only user data is ever cut (README section 2)
+		/// </summary>
+		public static void DrawLine(Graphics g, string text, Font font, Color color, float x, float lineTop, float lineHeight, float maxWidth = 0f)
+		{
+			if (string.IsNullOrEmpty(text))
+			{
+				return;
+			}
+
+			TextRenderingHint hint = g.TextRenderingHint;
+			Font regular = RegularOf(font);
+			try
+			{
+				g.TextRenderingHint = Hint;
+				Font face = regular ?? font;
+				// GDI+ draws the baseline its rounded ascent below the point it draws at, and an unhinted text at a fractional point blurred over
+				// an extra row (R5): so the point is a whole px
+				float cell = face.GetHeight(g);
+				float top = MockupText.Baseline(face, g, lineTop, lineHeight) - Ascent(face, g);
+				float bold = regular != null ? BoldOffset(font, g) : 0f;
+				float width = maxWidth > 0f ? Math.Max(1f, maxWidth - bold) : 100000f;
+				using (SolidBrush brush = new SolidBrush(color))
+				using (StringFormat format = LineFormat(maxWidth > 0f))
+				{
+					g.DrawString(text, face, brush, new RectangleF(x, top, width, cell), format);
+					if (bold > 0f)
+					{
+						g.DrawString(text, face, brush, new RectangleF(x + bold, top, width, cell), format);
+					}
+				}
+			}
+			finally
+			{
+				regular?.Dispose();
+				g.TextRenderingHint = hint;
+			}
+		}
+
+		private static float Ascent(Font face, Graphics g)
+		{
+			return (float)Math.Round(Px(face, g) * face.FontFamily.GetCellAscent(face.Style) / face.FontFamily.GetEmHeight(face.Style), MidpointRounding.AwayFromZero);
+		}
+
+		/// <summary>
+		/// The row a line's baseline stands on, as the browser puts it: the font's ascent and descent, each rounded to whole px, centred in the
+		/// line box (the CSS half-leading), the baseline on a whole px (a half rounded up the page)
+		/// </summary>
+		public static float Baseline(Font font, Graphics g, float lineTop, float lineHeight)
+		{
+			Font regular = RegularOf(font);
+			try
+			{
+				Font face = regular ?? font;
+				float ascent = Ascent(face, g);
+				float descent = (float)Math.Round(Px(face, g) * face.FontFamily.GetCellDescent(face.Style) / face.FontFamily.GetEmHeight(face.Style), MidpointRounding.AwayFromZero);
+				return (float)Math.Ceiling(lineTop + ((lineHeight - ascent - descent) / 2f) + ascent - 0.5f);
+			}
+			finally
+			{
+				regular?.Dispose();
+			}
+		}
+
+		/// <summary>
+		/// The lines a text wraps to at a width. A line breaks only where the language allows a break (README section 3): after a space, and
+		/// between two characters of which one is a Chinese, Japanese or Korean ideograph, but never before a closing mark or after an opening
+		/// one (UAX #14's rule for those, as the browser applies it). A word is never split: a word wider than the width stands alone on its line
+		/// </summary>
+		public static IReadOnlyList<string> Wrap(string text, Font font, float width)
+		{
+			List<string> lines = new List<string>();
+			if (string.IsNullOrEmpty(text))
+			{
+				return lines;
+			}
+
+			using (Bitmap scratch = new Bitmap(1, 1))
+			using (Graphics g = Graphics.FromImage(scratch))
+			{
+				foreach (string paragraph in text.Replace("\r\n", "\n").Split('\n'))
+				{
+					string line = string.Empty;
+					foreach (string piece in MockupText.BreakPieces(paragraph))
+					{
+						string candidate = line + piece;
+						if (line.Length > 0 && MockupText.Width(g, candidate.TrimEnd(' '), font) > width)
+						{
+							lines.Add(line.TrimEnd(' '));
+							line = piece;
+						}
+						else
+						{
+							line = candidate;
+						}
+					}
+
+					lines.Add(line.TrimEnd(' '));
+				}
+			}
+
+			return lines;
+		}
+
+		/// <summary>A paragraph cut at every place a line may break: each piece keeps its trailing space.</summary>
+		public static IReadOnlyList<string> BreakPieces(string paragraph)
+		{
+			List<string> pieces = new List<string>();
+			StringBuilder piece = new StringBuilder();
+			for (int i = 0; i < paragraph.Length; i++)
+			{
+				char c = paragraph[i];
+				piece.Append(c);
+				bool last = i == paragraph.Length - 1;
+				if (!last && MockupText.BreakAfter(c, paragraph[i + 1]))
+				{
+					pieces.Add(piece.ToString());
+					piece.Clear();
+				}
+			}
+
+			if (piece.Length > 0)
+			{
+				pieces.Add(piece.ToString());
+			}
+
+			return pieces;
+		}
+
+		private static bool BreakAfter(char c, char next)
+		{
+			if (next == ' ')
+			{
+				return false;
+			}
+
+			if (c == ' ')
+			{
+				return true;
+			}
+
+			if (!MockupText.IsIdeograph(c) && !MockupText.IsIdeograph(next))
+			{
+				return false;
+			}
+
+			return !MockupText.IsClosing(next) && !MockupText.IsOpening(c);
+		}
+
+		private static bool IsIdeograph(char c)
+		{
+			return (c >= '⺀' && c <= '鿿') || (c >= '가' && c <= '힯') || (c >= '豈' && c <= '﫿') || (c >= '＀' && c <= '￯');
+		}
+
+		// UAX #14 classes CL, CP, EX, IS, NS of the CJK texts: no line starts with one
+		private static bool IsClosing(char c)
+		{
+			return "，。、．：；！？）」』】》〉〕〗〙〛’”…‥ー々〻～·・%)]},.:;!?".IndexOf(c) >= 0;
+		}
+
+		// UAX #14 class OP: no line ends with one
+		private static bool IsOpening(char c)
+		{
+			return "（「『【《〈〔〖〘〚‘“([{".IndexOf(c) >= 0;
+		}
+
+		/// <summary>The CSS line box of a font with a line height of factor (1.15 for the mock-up's body text), in the Graphics' px.</summary>
+		public static float LineBox(Font font, Graphics g, float factor)
+		{
+			Font regular = RegularOf(font);
+			try
+			{
+				return factor * Px(regular ?? font, g);
+			}
+			finally
+			{
+				regular?.Dispose();
+			}
+		}
+
+		/// <summary>A wrapped text: its lines from top, one line box of lineHeight each (the CSS line height), each at most width wide.</summary>
+		public static void DrawWrapped(Graphics g, string text, Font font, Color color, float x, float top, float width, float lineHeight)
+		{
+			IReadOnlyList<string> lines = MockupText.Wrap(text, font, width);
+			for (int i = 0; i < lines.Count; i++)
+			{
+				MockupText.DrawLine(g, lines[i], font, color, x, top + (i * lineHeight), lineHeight);
+			}
+		}
+	}
+}

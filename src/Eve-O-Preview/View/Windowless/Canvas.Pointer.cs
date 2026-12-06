@@ -1,0 +1,276 @@
+using System;
+using System.Drawing;
+using System.Windows.Forms;
+
+namespace EveOPreview.View.Windowless
+{
+	// The mouse on the canvas: hover, press and click, a double-click, the wheel, a drag of a row (dropped on a valid place it moves there,
+	// anywhere else it goes back and nothing changes) and the borderless window moved by its background (README section 6). Each handler
+	// turns the device point into logical px and calls the same entry point a test calls (the test seam)
+	public partial class Canvas
+	{
+		private Element _drag;
+		private Element _dropTarget;
+		private PointF _pressPoint;
+		private bool _movingWindow;
+		private Point _moveStartScreen;
+		private Point _moveStartWindow;
+		private string _tooltipText;
+
+		/// <summary>The element being dragged, or null.</summary>
+		public Element DraggedElement => this._drag;
+
+		/// <summary>The element a drag would drop on now (a valid place), or null: the place's look is an empty slot (StateSlot.DropPlace).</summary>
+		public Element DropTarget => this._dropTarget;
+
+		/// <summary>
+		/// The full text of the cut user-data name under the pointer, or null (README section 6: the one tooltip allowed, only while the name is
+		/// cut). Its look is an empty slot (StateSlot.Tooltip): nothing is drawn until the drawing is in
+		/// </summary>
+		public string TooltipText => this._tooltipText;
+
+		/// <summary>The deepest shown element at a logical point (the last painted on top), the root when none.</summary>
+		public Element HitTest(PointF point)
+		{
+			return Canvas.HitTest(this.Root, point) ?? this.Root;
+		}
+
+		private static Element HitTest(Element element, PointF point)
+		{
+			if (!element.Visible)
+			{
+				return null;
+			}
+
+			for (int i = element.Children.Count - 1; i >= 0; i--)
+			{
+				Element hit = Canvas.HitTest(element.Children[i], point);
+				if (hit != null)
+				{
+					return hit;
+				}
+			}
+
+			return element.HitTest(point) ? element : null;
+		}
+
+		// The element a press acts on: the hit one when it is live; a press on a disabled element does nothing (README section 6)
+		private Element LiveHit(PointF point)
+		{
+			Element hit = this.HitTest(point);
+			return hit.IsLive ? hit : null;
+		}
+
+		private void SetHovered(Element element)
+		{
+			if (ReferenceEquals(element, this._hovered))
+			{
+				return;
+			}
+
+			Element old = this._hovered;
+			this._hovered = element;
+			old?.Invalidate();
+			element?.Invalidate();
+			this._tooltipText = element is LabelElement label && label.UserData && label.IsCut ? label.Text : null;
+		}
+
+		/// <summary>A button pressed at a logical point (clicks: 2 for the second press of a double-click).</summary>
+		public void PointerDown(PointF point, MouseButtons button, int clicks = 1, bool shift = false)
+		{
+			Element hit = this.LiveHit(point);
+			// A press anywhere but on the open drop-down closes its list
+			if (this._openDropDown != null && !ReferenceEquals(hit, this._openDropDown))
+			{
+				this._openDropDown.Close();
+			}
+
+			this._pressed = hit;
+			this._pressPoint = point;
+			if (hit == null)
+			{
+				return;
+			}
+
+			for (Element walk = hit; walk != null; walk = walk.Parent)
+			{
+				if (walk.Focusable)
+				{
+					this.FocusElement(walk);
+					break;
+				}
+			}
+
+			if (button == MouseButtons.Left && hit.MovesWindow && this.FindForm() is Form form)
+			{
+				this._movingWindow = true;
+				this._moveStartScreen = this.PointToScreen(this.ToDevice(new RectangleF(point, SizeF.Empty)).Location);
+				this._moveStartWindow = form.Location;
+				return;
+			}
+
+			if (clicks >= 2 && button == MouseButtons.Left)
+			{
+				hit.DoubleClick(point);
+			}
+			else
+			{
+				hit.PointerDown(point, button, shift);
+			}
+
+			hit.Invalidate();
+		}
+
+		/// <summary>The pointer moved to a logical point, with these buttons held.</summary>
+		public void PointerMove(PointF point, MouseButtons buttons)
+		{
+			if (this._movingWindow && (buttons & MouseButtons.Left) == MouseButtons.Left && this.FindForm() is Form form)
+			{
+				Point screen = this.PointToScreen(this.ToDevice(new RectangleF(point, SizeF.Empty)).Location);
+				form.Location = new Point(this._moveStartWindow.X + screen.X - this._moveStartScreen.X, this._moveStartWindow.Y + screen.Y - this._moveStartScreen.Y);
+				return;
+			}
+
+			if (this._pressed == null || (buttons & MouseButtons.Left) != MouseButtons.Left)
+			{
+				this.SetHovered(this.LiveHit(point));
+				return;
+			}
+
+			if (this._drag == null && this._pressed.Draggable && this.PastDragSize(point))
+			{
+				this._drag = this._pressed;
+				this._drag.Invalidate();
+			}
+
+			if (this._drag != null)
+			{
+				this._dropTarget = this.DropTargetAt(point);
+				return;
+			}
+
+			this._pressed.PointerDrag(point, buttons);
+		}
+
+		/// <summary>A button released at a logical point: a click when it was pressed and released on the same live element, a drop when a drag is under way.</summary>
+		public void PointerUp(PointF point, MouseButtons button)
+		{
+			Element pressed = this._pressed;
+			this._pressed = null;
+			this._movingWindow = false;
+			if (this._drag != null)
+			{
+				Element dragged = this._drag;
+				Element target = this.DropTargetAt(point);
+				this.CancelDrag();
+				// Dropped on a valid place it moves there; anywhere else it goes back and nothing changes
+				target?.Drop(dragged, point);
+				return;
+			}
+
+			if (pressed == null)
+			{
+				return;
+			}
+
+			pressed.Invalidate();
+			if (button == MouseButtons.Left && pressed.IsLive && pressed.HitTest(point))
+			{
+				pressed.Click(point);
+			}
+		}
+
+		/// <summary>The wheel turned over a logical point: the element under it, or the first above it that scrolls.</summary>
+		public bool PointerWheel(PointF point, int delta)
+		{
+			for (Element walk = this.LiveHit(point); walk != null; walk = walk.Parent)
+			{
+				if (walk.Wheel(delta))
+				{
+					return true;
+				}
+			}
+
+			return false;
+		}
+
+		/// <summary>The pointer left the canvas.</summary>
+		public void PointerLeave()
+		{
+			this.SetHovered(null);
+		}
+
+		private void CancelDrag()
+		{
+			Element dragged = this._drag;
+			this._drag = null;
+			this._dropTarget = null;
+			dragged?.Invalidate();
+		}
+
+		private bool PastDragSize(PointF point)
+		{
+			Size drag = SystemInformation.DragSize;
+			return Math.Abs(point.X - this._pressPoint.X) * this.EngineScale > drag.Width / 2f || Math.Abs(point.Y - this._pressPoint.Y) * this.EngineScale > drag.Height / 2f;
+		}
+
+		private Element DropTargetAt(PointF point)
+		{
+			for (Element walk = this.HitTest(point); walk != null; walk = walk.Parent)
+			{
+				if (walk.IsLive && !ReferenceEquals(walk, this._drag) && walk.AcceptsDrop(this._drag, point))
+				{
+					return walk;
+				}
+			}
+
+			return null;
+		}
+
+		protected override void OnMouseDown(MouseEventArgs e)
+		{
+			base.OnMouseDown(e);
+			this.PointerDown(this.ToLogical(e.Location), e.Button, e.Clicks, (Control.ModifierKeys & Keys.Shift) == Keys.Shift);
+		}
+
+		protected override void OnMouseMove(MouseEventArgs e)
+		{
+			base.OnMouseMove(e);
+			this.PointerMove(this.ToLogical(e.Location), e.Button);
+		}
+
+		protected override void OnMouseUp(MouseEventArgs e)
+		{
+			base.OnMouseUp(e);
+			this.PointerUp(this.ToLogical(e.Location), e.Button);
+		}
+
+		protected override void OnMouseLeave(EventArgs e)
+		{
+			base.OnMouseLeave(e);
+			this.PointerLeave();
+		}
+
+		protected override void OnMouseWheel(MouseEventArgs e)
+		{
+			base.OnMouseWheel(e);
+			bool used = this.PointerWheel(this.ToLogical(e.Location), e.Delta);
+			if (used && e is HandledMouseEventArgs handled)
+			{
+				handled.Handled = true;
+			}
+		}
+
+		// A capture lost mid-press (another window took the mouse) ends the press, a drag goes back and the window stops moving
+		protected override void OnMouseCaptureChanged(EventArgs e)
+		{
+			base.OnMouseCaptureChanged(e);
+			if (!this.Capture)
+			{
+				this._pressed = null;
+				this._movingWindow = false;
+				this.CancelDrag();
+			}
+		}
+	}
+}

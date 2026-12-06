@@ -1,0 +1,208 @@
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Windows.Forms;
+
+namespace EveOPreview.View.Windowless
+{
+	/// <summary>Which of the mock-up's two dialog shapes (README section 6).</summary>
+	public enum DialogKind
+	{
+		// Every question or message that is not critical: the shape of the Profiles mock-up's dialogs 2a to 2c, no red button
+		Message,
+		// Delete, forget, reset: exactly the shape of the Profiles mock-up's "Reset to Defaults" dialog (2d), the warning square and the red
+		// confirm button
+		Critical,
+	}
+
+	/// <summary>
+	/// A dialog in the mock-up dialog style, drawn by the engine (README section 6; 05-profiles.geometry.txt's dialogs; tokens.md "Dialog"):
+	/// 368 wide with a 1 px border; its own 32 px title bar (the icon square 16 px, 8 px in; the bold title 7 px after it; the close "×" in a
+	/// 24 x 22 box 8 px from the right; a 1 px line at its bottom), which moves the window; the body with 10 px padding (the message wrapped
+	/// at a line of 1.35, a text box 8 px below it); the 34 px footer (its 1 px line at the top) with the buttons on the right, 6 px apart, 8 px
+	/// from the edge, the first the accept (a primary at least 74 wide, a danger one in a critical dialog). Enter is the accept, Esc and the
+	/// close "×" the cancel. Its window size follows its content at 368 wide; other languages' sizes come from the layout tools
+	/// </summary>
+	public sealed class DialogWindow : Form
+	{
+		public const float DialogWidth = 368f;
+		public const float Border = 1f;
+		public const float TitleBarHeight = 32f;
+		public const float FooterHeight = 34f;
+		public const float BarPadding = 8f;
+		public const float IconSize = 16f;
+		public const float IconRadius = 4f;
+		public const float GlyphSize = 10f;
+		public const float TitleGap = 7f;
+		public const float CloseWidth = 24f;
+		public const float CloseHeight = 22f;
+		public const float BodyPadding = 10f;
+		public const float BodyGap = 8f;
+		public const float MessageLine = 1.35f;
+		public const float ButtonGap = 6f;
+		public const float PrimaryMinWidth = 74f;
+
+		private readonly Canvas _canvas;
+		private readonly DialogKind _kind;
+		private readonly BoxElement _frame;
+		private readonly List<(ButtonElement Button, DialogResult Result)> _buttons = new List<(ButtonElement Button, DialogResult Result)>();
+		private LabelElement _message;
+		private TextFieldElement _field;
+		private DialogResult _accept = DialogResult.OK;
+		private DialogResult _cancel = DialogResult.Cancel;
+
+		public DialogWindow(string title, DialogKind kind, IconName icon)
+		{
+			this._kind = kind;
+			this.Text = title;
+			this.FormBorderStyle = FormBorderStyle.None;
+			this.StartPosition = FormStartPosition.CenterParent;
+			this.ShowInTaskbar = false;
+			this.AutoScaleMode = AutoScaleMode.None;
+			this.KeyPreview = false;
+			this._canvas = new Canvas { Dock = DockStyle.Fill, Background = Token.DialogBorder };
+			this.Controls.Add(this._canvas);
+			this._canvas.AcceptAction = () => this.Finish(this._accept);
+			this._canvas.CancelAction = () => this.Finish(this._cancel);
+
+			Element root = this._canvas.Root;
+			this._frame = root.Add(new BoxElement("Frame") { Fill = Token.WindowBack });
+			this.TitleBar = root.Add(new BoxElement("TitleBar") { Fill = Token.DialogTitleBack, BottomLine = Token.DialogTitleLine, MovesWindowOnDrag = true });
+			bool critical = kind == DialogKind.Critical;
+			root.Add(new BoxElement("IconSquare")
+			{
+				Fill = critical ? Token.WarningIconBack : Token.DialogIconBack,
+				Border = critical ? Token.WarningIconBorder : Token.DialogIconBorder,
+				Radius = IconRadius,
+			});
+			root.Add(new IconElement("IconGlyph", critical ? IconName.Warn : icon, critical ? Token.WarningIconGlyph : Token.DialogIconGlyph));
+			root.Add(new LabelElement("Title", title, FontRole.BodyBold, Token.DialogTitle));
+			ButtonElement close = root.Add(new ButtonElement("Close", string.Empty, ButtonStyle.Bare) { Icon = IconName.Cross, BareIconSize = IconRegistry.CrossWidth });
+			close.Clicked += (sender, e) => this.Finish(this._cancel);
+			this.Footer = root.Add(new BoxElement("Footer") { Fill = Token.DialogFooterBack, TopLine = Token.DialogFooterLine });
+		}
+
+		/// <summary>The dialog's canvas (the test seam reads its elements).</summary>
+		public Canvas DialogCanvas => this._canvas;
+
+		public BoxElement TitleBar { get; }
+
+		public BoxElement Footer { get; }
+
+		/// <summary>The name a screen reader says for the close "×" (an icon-only element; README section 6).</summary>
+		public string CloseScreenReaderName
+		{
+			get => this._canvas.Find("Close").ScreenReaderName;
+			set => this._canvas.Find("Close").ScreenReaderName = value;
+		}
+
+		/// <summary>The message (wrapped).</summary>
+		public LabelElement AddMessage(string text)
+		{
+			this._message = this._canvas.Root.Add(new LabelElement("Message", text, FontRole.Body, Token.DialogMessage) { Wrap = true, LineFactor = MessageLine });
+			return this._message;
+		}
+
+		/// <summary>The body's text box, below the message.</summary>
+		public TextFieldElement AddTextField(string value, string placeholder)
+		{
+			this._field = this._canvas.Root.Add(new TextFieldElement("Field", value, placeholder));
+			return this._field;
+		}
+
+		/// <summary>
+		/// A footer button after the ones before it. The first one added is the accept (Enter): a primary button, or the red confirm of a
+		/// critical dialog, at least 74 wide; the one marked cancel is Esc's and the close "×"'s answer
+		/// </summary>
+		public ButtonElement AddButton(string name, string text, DialogResult result, bool cancel = false)
+		{
+			bool accept = this._buttons.Count == 0;
+			ButtonStyle style = !accept ? ButtonStyle.Normal : this._kind == DialogKind.Critical ? ButtonStyle.Danger : ButtonStyle.Primary;
+			ButtonElement button = this._canvas.Root.Add(new ButtonElement(name, text, style));
+			button.Clicked += (sender, e) => this.Finish(result);
+			this._buttons.Add((button, result));
+			if (accept)
+			{
+				this._accept = result;
+			}
+
+			if (cancel)
+			{
+				this._cancel = result;
+			}
+
+			return button;
+		}
+
+		/// <summary>The answer the dialog closed with (also a test's: the dialog is never shown in a test).</summary>
+		public DialogResult Answer { get; private set; } = DialogResult.None;
+
+		private void Finish(DialogResult result)
+		{
+			this.Answer = result;
+			this.DialogResult = result;
+			if (this.Modal || this.Visible)
+			{
+				this.Close();
+			}
+		}
+
+		/// <summary>Lays every part out at the canvas's scale and language, and sizes the window to them. Called again when the language or scale changes.</summary>
+		public void LayoutDialog()
+		{
+			string language = this._canvas.Language;
+			float inner = DialogWidth - (2 * Border);
+			this.TitleBar.Bounds = new RectangleF(Border, Border, inner, TitleBarHeight);
+			// The bar's content stands in its height above its bottom line
+			float barMiddle = Border + ((TitleBarHeight - Border) / 2f);
+			RectangleF square = new RectangleF(Border + BarPadding, barMiddle - (IconSize / 2f), IconSize, IconSize);
+			this._canvas.Find("IconSquare").Bounds = square;
+			this._canvas.Find("IconGlyph").Bounds = new RectangleF(square.Left + ((IconSize - GlyphSize) / 2f), square.Top + ((IconSize - GlyphSize) / 2f), GlyphSize, GlyphSize);
+			RectangleF close = new RectangleF(Border + inner - BarPadding - CloseWidth, barMiddle - (CloseHeight / 2f), CloseWidth, CloseHeight);
+			this._canvas.Find("Close").Bounds = close;
+			float titleLeft = square.Right + TitleGap;
+			this._canvas.Find("Title").Bounds = new RectangleF(titleLeft, Border, Math.Max(0f, close.Left - titleLeft), TitleBarHeight - Border);
+
+			float top = Border + TitleBarHeight + BodyPadding;
+			float bodyWidth = inner - (2 * BodyPadding);
+			float left = Border + BodyPadding;
+			if (this._message != null)
+			{
+				int lines = Math.Max(1, MockupText.Wrap(this._message.Text, EngineFonts.Get(FontRole.Body, 1f, language), bodyWidth).Count);
+				float height = lines * MessageLine * EngineFonts.SizePx(FontRole.Body);
+				this._message.Bounds = new RectangleF(left, top, bodyWidth, height);
+				top += height + (this._field != null ? BodyGap : 0f);
+			}
+
+			if (this._field != null)
+			{
+				this._field.Bounds = new RectangleF(left, top, bodyWidth, TextFieldElement.Height);
+				top += TextFieldElement.Height;
+			}
+
+			float footerTop = top + BodyPadding;
+			this.Footer.Bounds = new RectangleF(Border, footerTop, inner, FooterHeight);
+			float right = Border + inner - BarPadding;
+			float buttonTop = footerTop + Border + ((FooterHeight - Border - ButtonElement.NormalHeight) / 2f);
+			for (int i = this._buttons.Count - 1; i >= 0; i--)
+			{
+				ButtonElement button = this._buttons[i].Button;
+				float width = button.WidthFor(language, i == 0 ? PrimaryMinWidth : 0f);
+				button.Bounds = new RectangleF(right - width, buttonTop, width, ButtonElement.NormalHeight);
+				right -= width + ButtonGap;
+			}
+
+			SizeF size = new SizeF(DialogWidth, footerTop + FooterHeight + Border);
+			this._frame.Bounds = new RectangleF(Border, Border, inner, size.Height - (2 * Border));
+			this.ClientSize = this._canvas.ToDevice(size);
+		}
+
+		protected override void OnLoad(EventArgs e)
+		{
+			this.LayoutDialog();
+			base.OnLoad(e);
+			// The text box takes the focus first, else the accept button
+			this._canvas.FocusElement((Element)this._field ?? (this._buttons.Count > 0 ? this._buttons[0].Button : null));
+		}
+	}
+}

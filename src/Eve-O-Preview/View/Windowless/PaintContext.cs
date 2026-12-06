@@ -1,0 +1,296 @@
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Drawing.Drawing2D;
+using System.Globalization;
+
+namespace EveOPreview.View.Windowless
+{
+	/// <summary>The mock-ups' fonts by use (tokens.md "Font"): their px size at 100 % and their weight.</summary>
+	public enum FontRole
+	{
+		// Body, labels, inputs, normal buttons: 11.67 px
+		Body,
+		// Window or dialog title, a selected side-menu item, a row's name, an action title: body size, bold
+		BodyBold,
+		// A card's title: 12.33 px, bold
+		CardTitle,
+		// A small button, a sub-line, a hint, a meta text, the footer: 10.67 px
+		Small,
+		// A status pill: 10 px
+		Pill,
+	}
+
+	/// <summary>
+	/// The engine's fonts: each role at its px size times the window's scale, in px (never Windows' automatic scaling, README section 6), in
+	/// Microsoft Sans Serif, or Microsoft YaHei for zh-CN (README section 2). Made once per thread and kept
+	/// </summary>
+	public static class EngineFonts
+	{
+		public const string Family = "Microsoft Sans Serif";
+
+		[ThreadStatic]
+		private static Dictionary<(FontRole, float, bool), Font> _fonts;
+
+		/// <summary>A role's size in px at 100 %.</summary>
+		public static float SizePx(FontRole role)
+		{
+			switch (role)
+			{
+				case FontRole.CardTitle:
+					return 12.33f;
+				case FontRole.Small:
+					return 10.67f;
+				case FontRole.Pill:
+					return 10f;
+				default:
+					return 11.67f;
+			}
+		}
+
+		/// <summary>Whether a language draws in Microsoft YaHei (zh-CN, and any other Chinese).</summary>
+		public static bool IsChinese(string language)
+		{
+			return !string.IsNullOrEmpty(language) && language.StartsWith("zh", StringComparison.OrdinalIgnoreCase);
+		}
+
+		/// <summary>The font of a role at a scale in a language; kept: never disposed by the caller.</summary>
+		public static Font Get(FontRole role, float scale, string language)
+		{
+			bool chinese = EngineFonts.IsChinese(language);
+			Dictionary<(FontRole, float, bool), Font> fonts = EngineFonts._fonts ??= new Dictionary<(FontRole, float, bool), Font>();
+			if (!fonts.TryGetValue((role, scale, chinese), out Font font))
+			{
+				FontStyle style = role == FontRole.BodyBold || role == FontRole.CardTitle ? FontStyle.Bold : FontStyle.Regular;
+				font = new Font(chinese ? MockupText.ChineseFamily : EngineFonts.Family, EngineFonts.SizePx(role) * scale, style, GraphicsUnit.Pixel);
+				fonts[(role, scale, chinese)] = font;
+			}
+
+			return font;
+		}
+
+		/// <summary>A one-line text's width in logical px (100 %), as MockupText draws it: what the layout measures with.</summary>
+		public static float TextWidth(string text, FontRole role, string language)
+		{
+			return MockupText.Width(text, EngineFonts.Get(role, 1f, language));
+		}
+
+		/// <summary>The language a new canvas draws in: the user interface's.</summary>
+		public static string CurrentLanguage => CultureInfo.CurrentUICulture.Name;
+	}
+
+	/// <summary>
+	/// What an element paints with: the Graphics, the window's scale and palette and language, and the drawing helpers every element uses so
+	/// the mock-up's rules hold everywhere (README section 9): a logical px times the scale, rounded to a whole device px; a hairline is 1 device
+	/// px at every scale; lines and bands filled without smoothing, only curves smoothed; a box's border drawn inside its box, as the browser
+	/// draws it; text by MockupText
+	/// </summary>
+	public sealed class PaintContext
+	{
+		public PaintContext(Graphics graphics, float scale, Palette palette, string language)
+		{
+			this.Graphics = graphics;
+			this.Scale = scale;
+			this.Palette = palette;
+			this.Language = language;
+		}
+
+		public Graphics Graphics { get; }
+
+		public float Scale { get; }
+
+		public Palette Palette { get; }
+
+		public string Language { get; }
+
+		/// <summary>A logical length in device px, rounded (a half away from zero).</summary>
+		public int Px(float logical)
+		{
+			return PaintContext.ToDevice(logical, this.Scale);
+		}
+
+		public static int ToDevice(float logical, float scale)
+		{
+			return (int)Math.Round(logical * scale, MidpointRounding.AwayFromZero);
+		}
+
+		/// <summary>A logical rectangle in device px: each edge rounded on its own, so neighbours meet without a gap.</summary>
+		public Rectangle Device(RectangleF logical)
+		{
+			return PaintContext.ToDevice(logical, this.Scale);
+		}
+
+		public static Rectangle ToDevice(RectangleF logical, float scale)
+		{
+			int left = PaintContext.ToDevice(logical.Left, scale);
+			int top = PaintContext.ToDevice(logical.Top, scale);
+			return Rectangle.FromLTRB(left, top, Math.Max(left, PaintContext.ToDevice(logical.Right, scale)), Math.Max(top, PaintContext.ToDevice(logical.Bottom, scale)));
+		}
+
+		/// <summary>A hairline's width: 1 device px at every scale (tokens.md).</summary>
+		public int Hairline => 1;
+
+		public Font Font(FontRole role)
+		{
+			return EngineFonts.Get(role, this.Scale, this.Language);
+		}
+
+		/// <summary>A band or a square: filled on whole device px without smoothing.</summary>
+		public void FillRect(RectangleF logical, Token token)
+		{
+			this.FillDevice(this.Device(logical), token);
+		}
+
+		public void FillDevice(Rectangle device, Token token)
+		{
+			if (device.Width <= 0 || device.Height <= 0)
+			{
+				return;
+			}
+
+			SmoothingMode smoothing = this.Graphics.SmoothingMode;
+			this.Graphics.SmoothingMode = SmoothingMode.None;
+			this.Graphics.FillRectangle(this.Palette.Brush(token), device);
+			this.Graphics.SmoothingMode = smoothing;
+		}
+
+		/// <summary>A 1 px line across a device rectangle's top (top true) or bottom row.</summary>
+		public void HorizontalHairline(Rectangle device, bool top, Token token)
+		{
+			this.FillDevice(new Rectangle(device.Left, top ? device.Top : device.Bottom - this.Hairline, device.Width, this.Hairline), token);
+		}
+
+		/// <summary>A 1 px line down a device rectangle's left (left true) or right column.</summary>
+		public void VerticalHairline(Rectangle device, bool left, Token token)
+		{
+			this.FillDevice(new Rectangle(left ? device.Left : device.Right - this.Hairline, device.Top, this.Hairline, device.Height), token);
+		}
+
+		/// <summary>
+		/// A box with rounded corners (a logical radius), filled, and its 1 px border laid over the box's own edge (border null: none), as the
+		/// browser draws a border inside its box (rule). Edges on whole px (PixelOffsetMode.Half), the corners smoothed; a box with no radius
+		/// is filled without smoothing
+		/// </summary>
+		public void Box(RectangleF logical, float radius, Token? fill, Token? border)
+		{
+			Rectangle device = this.Device(logical);
+			if (device.Width <= 0 || device.Height <= 0)
+			{
+				return;
+			}
+
+			int r = this.Px(radius);
+			if (r <= 0)
+			{
+				if (fill.HasValue)
+				{
+					this.FillDevice(device, fill.Value);
+				}
+
+				if (border.HasValue)
+				{
+					this.HorizontalHairline(device, true, border.Value);
+					this.HorizontalHairline(device, false, border.Value);
+					this.VerticalHairline(device, true, border.Value);
+					this.VerticalHairline(device, false, border.Value);
+				}
+
+				return;
+			}
+
+			SmoothingMode smoothing = this.Graphics.SmoothingMode;
+			PixelOffsetMode offset = this.Graphics.PixelOffsetMode;
+			this.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+			this.Graphics.PixelOffsetMode = PixelOffsetMode.Half;
+			using (GraphicsPath outer = PaintContext.RoundedPath(device, r))
+			{
+				if (fill.HasValue)
+				{
+					this.Graphics.FillPath(this.Palette.Brush(fill.Value), outer);
+				}
+
+				if (border.HasValue)
+				{
+					using (GraphicsPath ring = PaintContext.RoundedPath(device, r))
+					{
+						Rectangle inner = Rectangle.Inflate(device, -this.Hairline, -this.Hairline);
+						if (inner.Width > 0 && inner.Height > 0)
+						{
+							using (GraphicsPath innerPath = PaintContext.RoundedPath(inner, Math.Max(0, r - this.Hairline)))
+							{
+								ring.AddPath(innerPath, false);
+							}
+						}
+
+						ring.FillMode = FillMode.Alternate;
+						this.Graphics.FillPath(this.Palette.Brush(border.Value), ring);
+					}
+				}
+			}
+
+			this.Graphics.PixelOffsetMode = offset;
+			this.Graphics.SmoothingMode = smoothing;
+		}
+
+		/// <summary>A rounded rectangle's outline on device px (radius 0: a plain rectangle).</summary>
+		public static GraphicsPath RoundedPath(Rectangle r, int radius)
+		{
+			GraphicsPath path = new GraphicsPath();
+			int d = Math.Min(2 * radius, Math.Min(r.Width, r.Height));
+			if (d <= 0)
+			{
+				path.AddRectangle(r);
+				return path;
+			}
+
+			path.AddArc(r.Left, r.Top, d, d, 180, 90);
+			path.AddArc(r.Right - d, r.Top, d, d, 270, 90);
+			path.AddArc(r.Right - d, r.Bottom - d, d, d, 0, 90);
+			path.AddArc(r.Left, r.Bottom - d, d, d, 90, 90);
+			path.CloseFigure();
+			return path;
+		}
+
+		/// <summary>The CSS line box of a role's font at a line-height factor, in device px.</summary>
+		public float LineBox(FontRole role, float factor)
+		{
+			return factor * EngineFonts.SizePx(role) * this.Scale;
+		}
+
+		/// <summary>
+		/// One line of text by MockupText: its left at a logical x, its CSS line box (factor times the font's size, 1.15 by default) centred on
+		/// the logical rectangle's middle; cut with "…" at the rectangle's right only when cut is true (user data, README section 2)
+		/// </summary>
+		public void Text(string text, FontRole role, Token color, RectangleF logical, bool cut = false, float factor = 1.15f)
+		{
+			if (string.IsNullOrEmpty(text))
+			{
+				return;
+			}
+
+			float line = this.LineBox(role, factor);
+			float left = this.Px(logical.Left);
+			float top = (logical.Top * this.Scale) + (((logical.Height * this.Scale) - line) / 2f);
+			float maxWidth = cut ? Math.Max(1f, (logical.Right * this.Scale) - left) : 0f;
+			MockupText.DrawLine(this.Graphics, text, this.Font(role), this.Palette[color], left, top, line, maxWidth);
+		}
+
+		/// <summary>A wrapped text from a logical top-left, each line one CSS line box (factor times the font's size) high.</summary>
+		public void Wrapped(string text, FontRole role, Token color, RectangleF logical, float factor)
+		{
+			if (string.IsNullOrEmpty(text))
+			{
+				return;
+			}
+
+			float line = this.LineBox(role, factor);
+			MockupText.DrawWrapped(this.Graphics, text, this.Font(role), this.Palette[color], this.Px(logical.Left), logical.Top * this.Scale, logical.Width * this.Scale, line);
+		}
+
+		/// <summary>An icon of the registry, in a token's colour, into a logical square.</summary>
+		public void Icon(IconName icon, RectangleF logical, Token color)
+		{
+			IconRegistry.Draw(this.Graphics, icon, this.Device(logical), this.Palette[color]);
+		}
+	}
+}

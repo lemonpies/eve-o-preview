@@ -33,6 +33,7 @@ namespace EveOPreview.View
 		private ToolTip _inputHint;
 		private string _hintPrefix;
 		private string _hintSuffix;
+		private bool _hintShown = true;
 		private static string MouseRefused
 		{
 			get { return LocalizationExtensions.GetString("MainForm.HotkeyInputControl.MouseRefused", "Left and right buttons can't be hotkeys"); }
@@ -180,7 +181,19 @@ namespace EveOPreview.View
 				this._inputHint = tip;
 			}
 
-			tip.SetToolTip(this, this.HintText);
+			// A box behind a windowless engine's drawn face has no tooltip (README section 6: no tooltips)
+			tip.SetToolTip(this, this.HintShown ? this.HintText : null);
+		}
+
+		/// <summary>Whether the box shows its tooltip (false for the windowless engine's key box: README section 6, no tooltips).</summary>
+		internal bool HintShown
+		{
+			get => this._hintShown;
+			set
+			{
+				this._hintShown = value;
+				this.ApplyHint();
+			}
 		}
 
 		protected override void OnParentChanged(EventArgs e)

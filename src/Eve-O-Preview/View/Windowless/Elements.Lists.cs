@@ -1,0 +1,494 @@
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Linq;
+using System.Windows.Forms;
+
+namespace EveOPreview.View.Windowless
+{
+	/// <summary>
+	/// A list box (tokens.md: radius 6, the list colours): its rows are its children, stacked from its top inside its 1 px border, each
+	/// RowHeight high; it is one Tab stop, the arrow keys, Home and End move the selection, the wheel scrolls it (a list the mock-up draws
+	/// scrolling keeps its drawn height; its scroll bar is an empty slot, StateSlot.ScrollBar). With ReorderByDrag a row dragged onto the list
+	/// moves to the place it is dropped on; dropped anywhere else it goes back and nothing changes
+	/// </summary>
+	public class ListBoxElement : Element
+	{
+		public const float BoxRadius = 6f;
+
+		private int _selected = -1;
+		private float _scroll;
+
+		public ListBoxElement(string name, float rowHeight)
+			: base(name)
+		{
+			this.RowHeight = rowHeight;
+		}
+
+		/// <summary>Raised when the selected row changes.</summary>
+		public event EventHandler SelectionChanged;
+
+		/// <summary>Raised after a drag moved a row: the row's old and new index.</summary>
+		public event EventHandler<(int From, int To)> RowMoved;
+
+		public override ElementKind Kind => ElementKind.ListBox;
+
+		public float RowHeight { get; }
+
+		public bool ReorderByDrag { get; set; }
+
+		public override bool Focusable => true;
+
+		public override bool ClipsChildren => true;
+
+		public override AccessibleRole Role => AccessibleRole.List;
+
+		public IReadOnlyList<ListRowElement> Rows => this.Children.OfType<ListRowElement>().ToList();
+
+		public int SelectedIndex
+		{
+			get => this._selected;
+			set
+			{
+				int index = value < -1 || value >= this.Rows.Count ? -1 : value;
+				if (index == this._selected)
+				{
+					return;
+				}
+
+				this._selected = index;
+				this.ScrollIntoView(index);
+				this.Invalidate();
+				this.SelectionChanged?.Invoke(this, EventArgs.Empty);
+			}
+		}
+
+		public override string Value => this._selected >= 0 ? this.Rows[this._selected].AccessibleNameText : null;
+
+		/// <summary>The rows' scroll in logical px.</summary>
+		public float ScrollOffset => this._scroll;
+
+		private float InnerTop => this.Bounds.Top + 1f;
+
+		private float InnerHeight => Math.Max(0f, this.Bounds.Height - 2f);
+
+		/// <summary>Adds a row at the end and lays the rows out.</summary>
+		public ListRowElement AddRow(ListRowElement row)
+		{
+			this.Add(row);
+			this.LayoutRows();
+			return row;
+		}
+
+		/// <summary>Puts every row in its place (after rows were added, moved, or the list's bounds changed).</summary>
+		public void LayoutRows()
+		{
+			IReadOnlyList<ListRowElement> rows = this.Rows;
+			float maxScroll = Math.Max(0f, (rows.Count * this.RowHeight) - this.InnerHeight);
+			this._scroll = Math.Min(Math.Max(0f, this._scroll), maxScroll);
+			for (int i = 0; i < rows.Count; i++)
+			{
+				RectangleF target = new RectangleF(this.Bounds.Left + 1f, this.InnerTop + (i * this.RowHeight) - this._scroll, this.Bounds.Width - 2f, this.RowHeight);
+				rows[i].MoveTo(target);
+			}
+
+			this.Canvas?.Invalidate();
+		}
+
+		protected override void BoundsChanged()
+		{
+			this.LayoutRows();
+		}
+
+		private void ScrollIntoView(int index)
+		{
+			if (index < 0)
+			{
+				return;
+			}
+
+			float top = index * this.RowHeight;
+			if (top < this._scroll)
+			{
+				this._scroll = top;
+			}
+			else if (top + this.RowHeight > this._scroll + this.InnerHeight)
+			{
+				this._scroll = top + this.RowHeight - this.InnerHeight;
+			}
+
+			this.LayoutRows();
+		}
+
+		public override bool Arrow(Keys key)
+		{
+			int count = this.Rows.Count;
+			if (count == 0)
+			{
+				return false;
+			}
+
+			int next = key switch
+			{
+				Keys.Up => Math.Max(0, this._selected - 1),
+				Keys.Down => Math.Min(count - 1, this._selected + 1),
+				Keys.Home => 0,
+				Keys.End => count - 1,
+				_ => this._selected,
+			};
+			if (key != Keys.Up && key != Keys.Down && key != Keys.Home && key != Keys.End)
+			{
+				return false;
+			}
+
+			this.SelectedIndex = next;
+			return true;
+		}
+
+		public override bool Wheel(int delta)
+		{
+			float before = this._scroll;
+			this._scroll -= Math.Sign(delta) * this.RowHeight;
+			this.LayoutRows();
+			return Math.Abs(before - this._scroll) > 0.01f;
+		}
+
+		public override bool AcceptsDrop(Element dragged, PointF point)
+		{
+			return this.ReorderByDrag && dragged is ListRowElement row && ReferenceEquals(row.Parent, this) && this.Bounds.Contains(point);
+		}
+
+		/// <summary>The index a row dropped at a point takes: the row under the point (the end below the last).</summary>
+		public int DropIndex(PointF point)
+		{
+			int index = (int)Math.Floor((point.Y - this.InnerTop + this._scroll) / this.RowHeight);
+			return Math.Max(0, Math.Min(this.Rows.Count - 1, index));
+		}
+
+		public override void Drop(Element dragged, PointF point)
+		{
+			if (!(dragged is ListRowElement row))
+			{
+				return;
+			}
+
+			int from = this.Rows.ToList().IndexOf(row);
+			int to = this.DropIndex(point);
+			if (from < 0 || from == to)
+			{
+				return;
+			}
+
+			ListRowElement selected = this._selected >= 0 ? this.Rows[this._selected] : null;
+			this.MoveChild(row, to);
+			this._selected = selected == null ? -1 : this.Rows.ToList().IndexOf(selected);
+			this.LayoutRows();
+			this.RowMoved?.Invoke(this, (from, to));
+		}
+
+		/// <summary>The rows' own row was clicked: it becomes the selected one.</summary>
+		internal void RowClicked(ListRowElement row)
+		{
+			this.SelectedIndex = this.Rows.ToList().IndexOf(row);
+		}
+
+		public override void Paint(PaintContext context)
+		{
+			(Token fill, Token border, Token _) = Palette.Resolve(ElementKind.ListBox, this.State, Token.ListBack, Token.ListBorder, Token.Text);
+			context.Box(this.Bounds, BoxRadius, fill, border);
+		}
+	}
+
+	/// <summary>
+	/// A list's row (tokens.md "list row"): the row's colour (plain, alternate as the page marks it, or selected), its 1 px line at the
+	/// bottom, and while selected the 3 px bar at its left (2 px in, 5 px from top and bottom, radius 3). Its content (a swatch, a name, a
+	/// sub-line, a pill) is its children, which the page lays out in it
+	/// </summary>
+	public class ListRowElement : Element
+	{
+		public const float BarWidth = 3f;
+		public const float BarLeft = 2f;
+		public const float BarInset = 5f;
+		public const float BarRadius = 3f;
+
+		public ListRowElement(string name, string accessibleName)
+			: base(name)
+		{
+			this.ScreenReaderName = accessibleName;
+		}
+
+		/// <summary>Raised by a double-click, or Enter on the list with this row selected.</summary>
+		public event EventHandler Activated;
+
+		public override ElementKind Kind => ElementKind.ListRow;
+
+		/// <summary>The alternate row colour (the mock-up marks which rows have it).</summary>
+		public bool Alternate { get; set; }
+
+		public ListBoxElement List => this.Parent as ListBoxElement;
+
+		public bool Selected => this.List != null && this.List.SelectedIndex >= 0 && ReferenceEquals(this.List.Rows[this.List.SelectedIndex], this);
+
+		protected override ElementStates OwnStates => this.Selected ? ElementStates.Selected : ElementStates.None;
+
+		public override AccessibleRole Role => AccessibleRole.ListItem;
+
+		public override void Click(PointF point)
+		{
+			this.List?.RowClicked(this);
+		}
+
+		public override void DoubleClick(PointF point)
+		{
+			this.List?.RowClicked(this);
+			this.Activated?.Invoke(this, EventArgs.Empty);
+		}
+
+		public override void Activate()
+		{
+			this.List?.RowClicked(this);
+			this.Activated?.Invoke(this, EventArgs.Empty);
+		}
+
+		public override void Paint(PaintContext context)
+		{
+			Token back = this.Selected ? Token.RowSelectedBack : this.Alternate ? Token.RowAlternate : Token.RowBack;
+			(back, Token line, Token _) = Palette.Resolve(ElementKind.ListRow, this.State, back, Token.RowLine, Token.RowName);
+			Rectangle device = context.Device(this.Bounds);
+			context.FillDevice(device, back);
+			context.HorizontalHairline(device, false, line);
+			if (this.Selected)
+			{
+				context.Box(new RectangleF(this.Bounds.Left + BarLeft, this.Bounds.Top + BarInset, BarWidth, this.Bounds.Height - (2 * BarInset)), BarRadius, Token.RowSelectedBar, null);
+			}
+		}
+	}
+
+	/// <summary>One item of a drop-down: its text and, for a colour list, its swatch.</summary>
+	public sealed class DropDownItem
+	{
+		public DropDownItem(string text, Token? swatch = null)
+		{
+			this.Text = text;
+			this.Swatch = swatch;
+		}
+
+		public string Text { get; }
+
+		public Token? Swatch { get; }
+	}
+
+	/// <summary>
+	/// A drop-down box, closed as the mock-up draws it (tokens.md "Combo": 164 x 22, radius 5, the input colours; a 12 px swatch, radius 3, 8
+	/// px in and 6 px before the text; the "▼" 6 px wide at the right). The arrow keys, Home and End choose within it; a click, Space or Enter
+	/// opens its list, which is one drawn popup window (DropDownPopup); while the list is open the arrows move in it, Enter chooses and Esc
+	/// closes it. The open list's look is an empty slot (StateSlot.OpenList): its window is not shown until the drawing is in
+	/// </summary>
+	public class DropDownElement : Element
+	{
+		public const float Width = 164f;
+		public const float Height = 22f;
+		public const float BoxRadius = 5f;
+		public const float Inset = 8f;
+		public const float SwatchSize = 12f;
+		public const float SwatchRadius = 3f;
+		public const float SwatchGap = 6f;
+		// The "▼": its ink 6 wide and 5.3 high, its right edge 1 px inside the 6 px right padding, 1 px above the middle (R4)
+		public const float ArrowPaddingRight = 6f;
+		public const float ArrowInset = 1f;
+		public const float ArrowDrop = -1f;
+
+		private readonly List<DropDownItem> _items = new List<DropDownItem>();
+		private int _selected = -1;
+		private DropDownPopup _popup;
+
+		public DropDownElement(string name)
+			: base(name)
+		{
+		}
+
+		public event EventHandler SelectionChanged;
+
+		public override ElementKind Kind => ElementKind.DropDown;
+
+		public IReadOnlyList<DropDownItem> Items => this._items;
+
+		public override bool Focusable => true;
+
+		public override AccessibleRole Role => AccessibleRole.ComboBox;
+
+		public override string Value => this._selected >= 0 ? this._items[this._selected].Text : null;
+
+		public bool IsOpen => this._popup != null;
+
+		/// <summary>The open list's window (null while closed).</summary>
+		public DropDownPopup Popup => this._popup;
+
+		protected override ElementStates OwnStates => this.IsOpen ? ElementStates.Open : ElementStates.None;
+
+		public void SetItems(IEnumerable<DropDownItem> items)
+		{
+			this.Close();
+			this._items.Clear();
+			this._items.AddRange(items);
+			this._selected = this._items.Count == 0 ? -1 : Math.Min(Math.Max(this._selected, -1), this._items.Count - 1);
+			this.Invalidate();
+		}
+
+		public int SelectedIndex
+		{
+			get => this._selected;
+			set
+			{
+				int index = value < -1 || value >= this._items.Count ? -1 : value;
+				if (index == this._selected)
+				{
+					return;
+				}
+
+				this._selected = index;
+				this.Invalidate();
+				this.SelectionChanged?.Invoke(this, EventArgs.Empty);
+			}
+		}
+
+		public override void Click(PointF point)
+		{
+			this.Activate();
+		}
+
+		/// <summary>A click, Space or Enter: opens the list, or chooses its highlighted item and closes it.</summary>
+		public override void Activate()
+		{
+			if (!this.IsLive)
+			{
+				return;
+			}
+
+			if (this.IsOpen)
+			{
+				this.Choose(this._popup.Highlighted);
+				return;
+			}
+
+			this.Open();
+		}
+
+		/// <summary>Opens the list on the current item.</summary>
+		public void Open()
+		{
+			if (this.IsOpen || this._items.Count == 0)
+			{
+				return;
+			}
+
+			this._popup = new DropDownPopup(this);
+			this.Canvas?.DropDownOpened(this);
+			this._popup.ShowIfDrawn();
+			this.Invalidate();
+		}
+
+		/// <summary>Closes the list without choosing.</summary>
+		public void Close()
+		{
+			DropDownPopup popup = this._popup;
+			if (popup == null)
+			{
+				return;
+			}
+
+			this._popup = null;
+			this.Canvas?.DropDownClosed(this);
+			popup.Dispose();
+			this.Invalidate();
+		}
+
+		/// <summary>Chooses an item and closes the list.</summary>
+		public void Choose(int index)
+		{
+			this.Close();
+			if (index >= 0)
+			{
+				this.SelectedIndex = index;
+			}
+		}
+
+		public override bool Arrow(Keys key)
+		{
+			if (this._items.Count == 0)
+			{
+				return false;
+			}
+
+			int current = this.IsOpen ? this._popup.Highlighted : this._selected;
+			int next = key switch
+			{
+				Keys.Up or Keys.Left => Math.Max(0, current - 1),
+				Keys.Down or Keys.Right => Math.Min(this._items.Count - 1, current + 1),
+				Keys.Home => 0,
+				Keys.End => this._items.Count - 1,
+				_ => current,
+			};
+			if (this.IsOpen)
+			{
+				this._popup.Highlighted = next;
+			}
+			else
+			{
+				this.SelectedIndex = next;
+			}
+
+			return true;
+		}
+
+		public override bool Cancel()
+		{
+			if (!this.IsOpen)
+			{
+				return false;
+			}
+
+			this.Close();
+			return true;
+		}
+
+		public override void FocusChanged(bool focused)
+		{
+			if (!focused)
+			{
+				this.Close();
+			}
+		}
+
+		protected override void Detached()
+		{
+			this.Close();
+		}
+
+		public override void Paint(PaintContext context)
+		{
+			(Token fill, Token border, Token text) = Palette.Resolve(ElementKind.DropDown, this.State, Token.InputBack, Token.InputBorder, Token.InputText);
+			bool disabled = !this.IsLive;
+			if (disabled)
+			{
+				(fill, border, text) = (Token.DisabledBack, Token.DisabledBorder, Token.DisabledText);
+			}
+
+			RectangleF b = this.Bounds;
+			context.Box(b, BoxRadius, fill, border);
+			float left = b.Left + Inset;
+			DropDownItem item = this._selected >= 0 ? this._items[this._selected] : null;
+			if (item?.Swatch != null)
+			{
+				context.Box(new RectangleF(left, b.Top + ((b.Height - SwatchSize) / 2f), SwatchSize, SwatchSize), SwatchRadius, item.Swatch.Value, Token.SwatchBorder);
+				left += SwatchSize + SwatchGap;
+			}
+
+			float arrowLeft = b.Right - ArrowPaddingRight - ArrowInset - IconRegistry.CrossWidth;
+			context.Text(item?.Text, FontRole.Body, text, new RectangleF(left, b.Top, Math.Max(0f, arrowLeft - left), b.Height));
+			float arrowTop = b.Top + ((b.Height - IconRegistry.CrossWidth) / 2f) + ArrowDrop;
+			RectangleF arrow = new RectangleF(arrowLeft, arrowTop, IconRegistry.CrossWidth, IconRegistry.DropArrowHeight);
+			context.Icon(IconName.DropArrow, arrow, disabled ? Token.DisabledText : Token.InputArrow);
+		}
+	}
+}

@@ -1,0 +1,509 @@
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Linq;
+using System.Windows.Forms;
+
+namespace EveOPreview.View.Windowless
+{
+	/// <summary>
+	/// One window's canvas (README section 6): the engine lays out and draws a tree of elements (data, not child controls) in its own paint
+	/// path, at the engine's own scale (a logical px times the window's DPI over 96; Windows' automatic control scaling is not used). Its only
+	/// child windows are the hidden real controls behind a drawn face (a text box, a key box), which never show (an empty window region), and an
+	/// old page hosted unchanged while the pages are rebuilt (HostElement). It keeps the hover, the press, the keyboard focus and a drag, and
+	/// gives tests its elements and the same entry points its mouse and key handlers use (the test seam)
+	/// </summary>
+	public partial class Canvas : Control
+	{
+		private readonly RootElement _root;
+		private float? _testScale;
+		private Palette _palette;
+		private string _language = EngineFonts.CurrentLanguage;
+		private Element _hovered;
+		private Element _pressed;
+		private Element _focused;
+
+		public Canvas()
+		{
+			this.SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw | ControlStyles.Selectable | ControlStyles.StandardDoubleClick, true);
+			this.TabStop = true;
+			this._root = new RootElement(this);
+			Palette.Changed += this.PaletteChanged;
+		}
+
+		/// <summary>The window's element tree: a page adds its elements here.</summary>
+		public Element Root => this._root;
+
+		/// <summary>The token the canvas's background is filled with.</summary>
+		public Token Background { get; set; } = Token.WindowBack;
+
+		/// <summary>Whether a press on the background (an element that moves the window) and a drag move the borderless window (README section 6).</summary>
+		public bool MovesWindow { get; set; }
+
+		/// <summary>The palette the canvas draws in: the current theme's, unless one is set (a picture of a theme).</summary>
+		public Palette Palette
+		{
+			get => this._palette ?? Palette.Current;
+			set
+			{
+				this._palette = value;
+				this.Invalidate();
+			}
+		}
+
+		/// <summary>The language the canvas draws in (zh-CN draws in Microsoft YaHei).</summary>
+		public string Language
+		{
+			get => this._language;
+			set
+			{
+				this._language = value ?? string.Empty;
+				this.LayoutHiddenControls();
+				this.Invalidate();
+			}
+		}
+
+		/// <summary>The engine's scale: the window's DPI over 96, or the test's (SetTestScale).</summary>
+		public float EngineScale => this._testScale ?? (this.DeviceDpi / 96f);
+
+		/// <summary>The test seam of scaling: the canvas lays out and draws at this scale (1.5 for 150 %); only tests set it.</summary>
+		internal void SetTestScale(float scale)
+		{
+			this._testScale = scale;
+			this.LayoutHiddenControls();
+			this.Invalidate();
+		}
+
+		/// <summary>A logical size in device px at the canvas's scale.</summary>
+		public Size ToDevice(SizeF logical)
+		{
+			return new Size(PaintContext.ToDevice(logical.Width, this.EngineScale), PaintContext.ToDevice(logical.Height, this.EngineScale));
+		}
+
+		public Rectangle ToDevice(RectangleF logical)
+		{
+			return PaintContext.ToDevice(logical, this.EngineScale);
+		}
+
+		/// <summary>A device point in logical px.</summary>
+		public PointF ToLogical(Point device)
+		{
+			return new PointF(device.X / this.EngineScale, device.Y / this.EngineScale);
+		}
+
+		/// <summary>The element with the keyboard focus, or null.</summary>
+		public Element FocusedElement => this._focused;
+
+		/// <summary>The element under the pointer, or null.</summary>
+		public Element HoveredElement => this._hovered;
+
+		/// <summary>Enter, unless the focused element is a button: a dialog's accept (README section 6, the dialogs' Enter).</summary>
+		public Action AcceptAction { get; set; }
+
+		/// <summary>Esc: a dialog's cancel.</summary>
+		public Action CancelAction { get; set; }
+
+		/// <summary>Every element of the canvas, in reading order (the test seam: name, kind, state, value and bounds).</summary>
+		public IEnumerable<Element> Elements => this._root.Descendants().Skip(1);
+
+		/// <summary>The element of a name, or null.</summary>
+		public Element Find(string name)
+		{
+			return this.Elements.FirstOrDefault(e => e.Name == name);
+		}
+
+		internal ElementStates StatesOf(Element element)
+		{
+			ElementStates states = ElementStates.None;
+			if (ReferenceEquals(element, this._hovered))
+			{
+				states |= ElementStates.Hovered;
+			}
+
+			if (ReferenceEquals(element, this._pressed) && this._drag == null)
+			{
+				states |= ElementStates.Pressed;
+			}
+
+			if (ReferenceEquals(element, this._focused))
+			{
+				states |= ElementStates.Focused;
+			}
+
+			if (ReferenceEquals(element, this._drag))
+			{
+				states |= ElementStates.Dragging;
+			}
+
+			return states;
+		}
+
+		private void PaletteChanged(object sender, EventArgs e)
+		{
+			if (this._palette == null)
+			{
+				this.Invalidate();
+			}
+		}
+
+		protected override void Dispose(bool disposing)
+		{
+			if (disposing)
+			{
+				Palette.Changed -= this.PaletteChanged;
+			}
+
+			base.Dispose(disposing);
+		}
+
+		protected override void OnPaintBackground(PaintEventArgs pevent)
+		{
+			// OnPaint paints the whole canvas
+		}
+
+		protected override void OnPaint(PaintEventArgs e)
+		{
+			this.PaintCanvas(e.Graphics, e.ClipRectangle);
+		}
+
+		/// <summary>The canvas's paint path, which WM_PAINT runs and a picture or a test runs the same way: the background, then every shown element in reading order.</summary>
+		public void PaintCanvas(Graphics graphics, Rectangle clip)
+		{
+			PaintContext context = new PaintContext(graphics, this.EngineScale, this.Palette, this._language);
+			context.FillDevice(new Rectangle(Point.Empty, this.ClientSize), this.Background);
+			foreach (Element child in this.Root.Children)
+			{
+				this.PaintElement(context, child, Rectangle.Inflate(clip, 1, 1));
+			}
+		}
+
+		// An element, then its children in order; a list's rows inside its border only
+		private void PaintElement(PaintContext context, Element element, Rectangle clip)
+		{
+			if (!element.Visible)
+			{
+				return;
+			}
+
+			Rectangle device = this.ToDevice(element.Bounds);
+			if (device.IntersectsWith(clip))
+			{
+				element.Paint(context);
+			}
+
+			if (element.Children.Count == 0)
+			{
+				return;
+			}
+
+			if (!element.ClipsChildren)
+			{
+				foreach (Element child in element.Children)
+				{
+					this.PaintElement(context, child, clip);
+				}
+
+				return;
+			}
+
+			Rectangle inner = Rectangle.Intersect(clip, Rectangle.Inflate(device, -context.Hairline, -context.Hairline));
+			System.Drawing.Drawing2D.GraphicsState state = context.Graphics.Save();
+			context.Graphics.SetClip(inner, System.Drawing.Drawing2D.CombineMode.Intersect);
+			foreach (Element child in element.Children)
+			{
+				this.PaintElement(context, child, inner);
+			}
+
+			context.Graphics.Restore(state);
+		}
+
+		internal void InvalidateElement(Element element)
+		{
+			if (this.IsHandleCreated)
+			{
+				this.Invalidate(Rectangle.Inflate(this.ToDevice(element.Bounds), 1, 1));
+			}
+		}
+
+		// --- The keyboard (README section 6) ---
+
+		/// <summary>The live focusable elements in reading order: the Tab stops.</summary>
+		public IReadOnlyList<Element> TabStops => this.Elements.Where(e => e.Focusable && e.IsLive).ToList();
+
+		/// <summary>Gives an element the keyboard focus (null: none); the real focus goes to its hidden control, or to the canvas.</summary>
+		public void FocusElement(Element element)
+		{
+			if (element != null && (!element.Focusable || !element.IsLive || element.Canvas != this))
+			{
+				return;
+			}
+
+			Element old = this._focused;
+			this._focused = element;
+			// The real focus first (a hidden control's, else the canvas's), so the element sees it when told
+			Control hidden = element?.HiddenControl;
+			if (hidden != null && hidden.CanFocus)
+			{
+				hidden.Focus();
+			}
+			else if (element != null && this.CanFocus && !this.Focused)
+			{
+				this.Focus();
+			}
+
+			if (!ReferenceEquals(element, old))
+			{
+				old?.FocusChanged(false);
+				element?.FocusChanged(true);
+				old?.Invalidate();
+				element?.Invalidate();
+				this.FocusMoved();
+			}
+		}
+
+		/// <summary>Tab (forward) or Shift+Tab: the next or the previous Tab stop in reading order, round.</summary>
+		public void MoveFocus(bool forward)
+		{
+			IReadOnlyList<Element> stops = this.TabStops;
+			if (stops.Count == 0)
+			{
+				return;
+			}
+
+			int at = this._focused == null ? -1 : stops.ToList().IndexOf(this._focused);
+			int next = at < 0 ? (forward ? 0 : stops.Count - 1) : (at + (forward ? 1 : -1) + stops.Count) % stops.Count;
+			this.FocusElement(stops[next]);
+		}
+
+		/// <summary>
+		/// A key the canvas acts on (the test seam; the key handlers call it): Tab and Shift+Tab move the focus, Space acts, Enter acts on a
+		/// focused button and is the accept otherwise, Esc ends a drag or is the cancel, the arrows, Home and End move within the focused choice,
+		/// list or slider. True when the key was used
+		/// </summary>
+		public bool PressKey(Keys keyData)
+		{
+			Keys key = keyData & Keys.KeyCode;
+			bool shift = (keyData & Keys.Shift) == Keys.Shift;
+			switch (key)
+			{
+				case Keys.Tab when (keyData & (Keys.Control | Keys.Alt)) == Keys.None:
+					this.MoveFocus(!shift);
+					return true;
+				case Keys.Escape:
+					if (this._drag != null)
+					{
+						this.CancelDrag();
+						return true;
+					}
+
+					if (this._focused != null && this._focused.Cancel())
+					{
+						return true;
+					}
+
+					if (this.CancelAction != null)
+					{
+						this.CancelAction();
+						return true;
+					}
+
+					return false;
+				case Keys.Enter:
+					if (this._focused is ButtonElement || this.AcceptAction == null)
+					{
+						if (this._focused == null)
+						{
+							return false;
+						}
+
+						this._focused.Activate();
+						return true;
+					}
+
+					this.AcceptAction();
+					return true;
+				case Keys.Space:
+					if (this._focused == null)
+					{
+						return false;
+					}
+
+					this._focused.Activate();
+					return true;
+				case Keys.Left:
+				case Keys.Right:
+				case Keys.Up:
+				case Keys.Down:
+				case Keys.Home:
+				case Keys.End:
+					return this._focused != null && this._focused.Arrow(key);
+				default:
+					return false;
+			}
+		}
+
+		protected override bool IsInputKey(Keys keyData)
+		{
+			switch (keyData & Keys.KeyCode)
+			{
+				case Keys.Left:
+				case Keys.Right:
+				case Keys.Up:
+				case Keys.Down:
+				case Keys.Home:
+				case Keys.End:
+					return true;
+				default:
+					return base.IsInputKey(keyData);
+			}
+		}
+
+		// Tab, Enter and Esc reach the canvas here, from itself and from a hidden text box or key box inside it
+		protected override bool ProcessDialogKey(Keys keyData)
+		{
+			Keys key = keyData & Keys.KeyCode;
+			if ((key == Keys.Tab || key == Keys.Enter || key == Keys.Escape) && this.PressKey(keyData))
+			{
+				return true;
+			}
+
+			return base.ProcessDialogKey(keyData);
+		}
+
+		protected override void OnKeyDown(KeyEventArgs e)
+		{
+			base.OnKeyDown(e);
+			if (!e.Handled && this.PressKey(e.KeyData))
+			{
+				e.Handled = true;
+			}
+		}
+
+		// An element that went out (disabled, hidden or removed) gives up the focus, the hover and the press it held
+		internal void ElementDisabled(Element element)
+		{
+			bool Under(Element e) => e != null && element.Descendants().Contains(e);
+			if (Under(this._focused))
+			{
+				this.FocusElement(null);
+			}
+
+			if (Under(this._hovered))
+			{
+				this.SetHovered(null);
+			}
+
+			if (Under(this._pressed))
+			{
+				this._pressed = null;
+			}
+
+			if (Under(this._drag))
+			{
+				this.CancelDrag();
+			}
+		}
+
+		internal void ElementRemoved(Element element)
+		{
+			this.ElementDisabled(element);
+			foreach (Element gone in element.Descendants())
+			{
+				Control hidden = gone.HiddenControl;
+				if (hidden != null && this.Controls.Contains(hidden))
+				{
+					this.Controls.Remove(hidden);
+				}
+			}
+		}
+
+		// --- The open drop-down list ---
+
+		private DropDownElement _openDropDown;
+
+		/// <summary>The drop-down whose list is open, or null.</summary>
+		public DropDownElement OpenDropDown => this._openDropDown;
+
+		internal void DropDownOpened(DropDownElement dropDown)
+		{
+			if (!ReferenceEquals(this._openDropDown, dropDown))
+			{
+				this._openDropDown?.Close();
+			}
+
+			this._openDropDown = dropDown;
+		}
+
+		internal void DropDownClosed(DropDownElement dropDown)
+		{
+			if (ReferenceEquals(this._openDropDown, dropDown))
+			{
+				this._openDropDown = null;
+			}
+		}
+
+		// --- The hidden controls and the hosted old pages ---
+
+		/// <summary>An element's real control joins the canvas (a hidden text box or key box, or a hosted old page).</summary>
+		internal void AddHiddenControl(Element element, Control control)
+		{
+			if (!this.Controls.Contains(control))
+			{
+				this.Controls.Add(control);
+			}
+
+			this.PlaceHiddenControl(element, control);
+		}
+
+		private void PlaceHiddenControl(Element element, Control control)
+		{
+			element.PlaceControl(control, this.ToDevice(element.Bounds), this.EngineScale);
+		}
+
+		internal void LayoutHiddenControls()
+		{
+			foreach (Element element in this.Elements)
+			{
+				Control hidden = element.HiddenControl;
+				if (hidden != null && this.Controls.Contains(hidden))
+				{
+					this.PlaceHiddenControl(element, hidden);
+				}
+			}
+		}
+
+		protected override void OnDpiChangedAfterParent(EventArgs e)
+		{
+			base.OnDpiChangedAfterParent(e);
+			this.LayoutHiddenControls();
+			this.Invalidate();
+		}
+
+		/// <summary>The root of the tree: the canvas's background (a press on it moves a borderless window).</summary>
+		private sealed class RootElement : Element
+		{
+			private readonly Canvas _canvas;
+
+			public RootElement(Canvas canvas)
+				: base("Root")
+			{
+				this._canvas = canvas;
+				this.OwnerCanvas = canvas;
+			}
+
+			public override ElementKind Kind => ElementKind.Box;
+
+			public override bool MovesWindow => this._canvas.MovesWindow;
+
+			public override bool HitTest(PointF point)
+			{
+				return true;
+			}
+
+			public override void Paint(PaintContext context)
+			{
+				// The canvas fills its background before the elements
+			}
+		}
+	}
+}
