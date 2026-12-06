@@ -253,7 +253,7 @@ namespace EveOPreview.View.Windowless
 			}
 		}
 
-		public override string Value => string.Format(CultureInfo.InvariantCulture, "#{0:X2}{1:X2}{2:X2}", this._color.R, this._color.G, this._color.B);
+		public override string Value => "#" + this._color.R.ToString("X2", CultureInfo.InvariantCulture) + this._color.G.ToString("X2", CultureInfo.InvariantCulture) + this._color.B.ToString("X2", CultureInfo.InvariantCulture);
 
 		public override bool Focusable => true;
 
