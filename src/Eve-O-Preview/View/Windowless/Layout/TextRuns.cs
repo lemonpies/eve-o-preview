@@ -1,0 +1,321 @@
+using System;
+using System.Collections.Concurrent;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Linq;
+using System.Text.RegularExpressions;
+
+namespace EveOPreview.View.Windowless.Layout
+{
+	/// <summary>One run of a laid-out line: a text in its font, or an inline element (an icon, a key chip), with its place.</summary>
+	public sealed class LayoutRun
+	{
+		public string Text { get; set; }
+
+		public FontRole Role { get; set; }
+
+		/// <summary>The inline element this run is (its name in the layout data), or null for the element's own text.</summary>
+		public string Element { get; set; }
+
+		/// <summary>The run's left in the view (logical px).</summary>
+		public float X { get; set; }
+
+		public float Width { get; set; }
+	}
+
+	/// <summary>One line of a laid-out text: its CSS line box and its runs.</summary>
+	public sealed class LayoutLine
+	{
+		public float Top { get; set; }
+
+		public float Height { get; set; }
+
+		public float Width { get; set; }
+
+		public List<LayoutRun> Runs { get; } = new List<LayoutRun>();
+	}
+
+	/// <summary>
+	/// A text with its markers, measured as the engine draws it (README sections 3 and 9): each run in its font through MockupText at the
+	/// real scale; an inline element ({1/}) as its box at its imported size; an inline element with text ({1}...{/1}) as that text in its own
+	/// font plus the element's padding, border and margins. In a flex box (an icon beside a text) the items stand apart by the box's gap and
+	/// the text wraps beside them. Lines break only where MockupText.BreakPieces allows (UAX #14 subset, zh-CN between characters); a word is
+	/// never split. One-line widths are cached per text, role, language and scale, so only wrapping depends on the width
+	/// </summary>
+	public sealed class TextRuns
+	{
+		private static readonly Regex Marker = new Regex(@"\{(\d+)\}(.*?)\{/\1\}|\{(\d+)/\}", RegexOptions.Compiled);
+		private static readonly Regex InnerMarker = new Regex(@"\{/?\d+/?\}", RegexOptions.Compiled);
+		private static readonly ConcurrentDictionary<(string, FontRole, string, float), float> Widths = new ConcurrentDictionary<(string, FontRole, string, float), float>();
+
+		private sealed class Segment
+		{
+			public string Text;
+			public FontRole Role;
+			public ElementData Element;
+			// An element's own room beside its text (padding, border, margins), or an element without text's whole box
+			public float Extra;
+			public List<string> Pieces;
+		}
+
+		private readonly List<Segment> _segments = new List<Segment>();
+		private readonly string _language;
+		private readonly float _scale;
+		private readonly bool _flex;
+		private readonly float _gap;
+
+		public TextRuns(ElementData unit, string text, string language, float scale, Func<string, ElementData> element)
+		{
+			this._language = language;
+			this._scale = scale;
+			this._flex = unit.Text.Flex;
+			this._gap = unit.Gap?[1] ?? 0f;
+			FontRole role = TextRuns.RoleOf(unit.Text.Role);
+			int last = 0;
+			foreach (Match m in TextRuns.Marker.Matches(text ?? string.Empty))
+			{
+				this.AddText(text.Substring(last, m.Index - last), role);
+				int index = int.Parse(m.Groups[m.Groups[1].Success ? 1 : 3].Value, System.Globalization.CultureInfo.InvariantCulture);
+				string name = index - 1 < unit.Text.Runs.Count ? unit.Text.Runs[index - 1] : null;
+				ElementData inline = name != null ? element(name) : null;
+				if (inline != null && !inline.IsAbsolute)
+				{
+					float margins = inline.MarginAt(1) + inline.MarginAt(3);
+					if (m.Groups[1].Success)
+					{
+						string inner = TextRuns.InnerMarker.Replace(m.Groups[2].Value, string.Empty);
+						float extra = inline.PadAt(1) + inline.PadAt(3) + inline.BorderAt(1) + inline.BorderAt(3) + margins;
+						this._segments.Add(new Segment { Text = inner, Role = TextRuns.RoleOf(inline.RunRole ?? unit.Text.Role), Element = inline, Extra = extra, Pieces = new List<string> { inner } });
+					}
+					else
+					{
+						this._segments.Add(new Segment { Text = string.Empty, Role = role, Element = inline, Extra = inline.Box.Width + margins, Pieces = new List<string>() });
+					}
+				}
+
+				last = m.Index + m.Length;
+			}
+
+			this.AddText(text == null ? string.Empty : text.Substring(last), role);
+		}
+
+		private void AddText(string text, FontRole role)
+		{
+			if (string.IsNullOrEmpty(text) || (this._flex && text.Trim().Length == 0))
+			{
+				return;
+			}
+
+			string t = this._flex ? text.Trim() : text;
+			this._segments.Add(new Segment { Text = t, Role = role, Pieces = MockupText.BreakPieces(t).ToList() });
+		}
+
+		public static FontRole RoleOf(string role)
+		{
+			return Enum.TryParse(role, out FontRole parsed) ? parsed : FontRole.Body;
+		}
+
+		/// <summary>The width of a text in a role, in logical px (measured at the scale, divided by it).</summary>
+		public float Measure(string text, FontRole role)
+		{
+			if (string.IsNullOrEmpty(text))
+			{
+				return 0f;
+			}
+
+			return TextRuns.Widths.GetOrAdd((text, role, this._language ?? string.Empty, this._scale), k => MockupText.Width(k.Item1, EngineFonts.Get(k.Item2, k.Item4, k.Item3)) / k.Item4);
+		}
+
+		/// <summary>Whether a line may break anywhere in the text (a single word or a run without a break point stays whole).</summary>
+		public bool CanBreak => this.Atoms().Count(a => a.BreakAfter) > 0;
+
+		/// <summary>The width of the whole text on one line.</summary>
+		public float OneLine => this.LineWidth(this.Atoms());
+
+		/// <summary>The widest piece that can't be broken (the narrowest a wrapping text can be).</summary>
+		public float WidestPiece
+		{
+			get
+			{
+				float widest = 0f;
+				List<Atom> run = new List<Atom>();
+				foreach (Atom atom in this.Atoms())
+				{
+					run.Add(atom);
+					if (atom.BreakAfter)
+					{
+						widest = Math.Max(widest, this.LineWidth(run));
+						run.Clear();
+					}
+				}
+
+				return Math.Max(widest, this.LineWidth(run));
+			}
+		}
+
+		private sealed class Atom
+		{
+			public Segment Segment;
+			public string Piece;
+			public bool BreakAfter;
+		}
+
+		private List<Atom> Atoms()
+		{
+			List<Atom> atoms = new List<Atom>();
+			foreach (Segment segment in this._segments)
+			{
+				if (segment.Element != null)
+				{
+					atoms.Add(new Atom { Segment = segment, Piece = segment.Text });
+					continue;
+				}
+
+				for (int i = 0; i < segment.Pieces.Count; i++)
+				{
+					string piece = segment.Pieces[i];
+					bool lastPiece = i == segment.Pieces.Count - 1;
+					atoms.Add(new Atom { Segment = segment, Piece = piece, BreakAfter = !lastPiece || piece.EndsWith(" ", StringComparison.Ordinal) });
+				}
+			}
+
+			if (atoms.Count > 0)
+			{
+				atoms[atoms.Count - 1].BreakAfter = false;
+			}
+
+			return atoms;
+		}
+
+		// A line's width: the text of each segment on it measured whole (trailing spaces at the line's end left out), plus the elements
+		// and, in a flex box, the gaps between its items
+		private float LineWidth(List<Atom> atoms)
+		{
+			float width = 0f;
+			int items = 0;
+			Segment current = null;
+			string text = string.Empty;
+			for (int i = 0; i <= atoms.Count; i++)
+			{
+				Atom atom = i < atoms.Count ? atoms[i] : null;
+				if (atom == null || atom.Segment != current)
+				{
+					if (current != null)
+					{
+						string measured = atom == null ? text.TrimEnd(' ') : text;
+						width += this.Measure(measured, current.Role) + current.Extra;
+						items++;
+					}
+
+					current = atom?.Segment;
+					text = string.Empty;
+				}
+
+				if (atom != null)
+				{
+					text += atom.Piece;
+				}
+			}
+
+			return width + (this._flex && items > 1 ? this._gap * (items - 1) : 0f);
+		}
+
+		/// <summary>The lines the text takes at a width (each line's runs placed from 0).</summary>
+		public IReadOnlyList<LayoutLine> Wrap(float width)
+		{
+			List<Atom> atoms = this.Atoms();
+			List<List<Atom>> lines = new List<List<Atom>>();
+			List<Atom> line = new List<Atom>();
+			List<Atom> sinceBreak = new List<Atom>();
+			foreach (Atom atom in atoms)
+			{
+				sinceBreak.Add(atom);
+				if (!atom.BreakAfter && atom != atoms[atoms.Count - 1])
+				{
+					continue;
+				}
+
+				List<Atom> candidate = line.Concat(sinceBreak).ToList();
+				if (line.Count > 0 && this.LineWidth(candidate) > width + 0.01f)
+				{
+					lines.Add(line);
+					line = new List<Atom>(sinceBreak);
+				}
+				else
+				{
+					line = candidate;
+				}
+
+				sinceBreak.Clear();
+			}
+
+			if (line.Count > 0 || lines.Count == 0)
+			{
+				lines.Add(line);
+			}
+
+			return lines.Select(this.Place).ToList();
+		}
+
+		/// <summary>The narrowest width at which the text takes at most a number of lines (the second-line form of a one-line text).</summary>
+		public float WidthFor(int lineCount)
+		{
+			float low = this.WidestPiece;
+			float high = this.OneLine;
+			if (this.Wrap(low).Count <= lineCount)
+			{
+				return low;
+			}
+
+			for (int i = 0; i < 24 && high - low > 0.05f; i++)
+			{
+				float mid = (low + high) / 2f;
+				if (this.Wrap(mid).Count <= lineCount)
+				{
+					high = mid;
+				}
+				else
+				{
+					low = mid;
+				}
+			}
+
+			return high;
+		}
+
+		private LayoutLine Place(List<Atom> atoms)
+		{
+			LayoutLine line = new LayoutLine { Width = this.LineWidth(atoms) };
+			float x = 0f;
+			int items = 0;
+			for (int i = 0; i < atoms.Count;)
+			{
+				Segment segment = atoms[i].Segment;
+				string text = string.Empty;
+				while (i < atoms.Count && atoms[i].Segment == segment)
+				{
+					text += atoms[i].Piece;
+					i++;
+				}
+
+				if (i == atoms.Count)
+				{
+					text = text.TrimEnd(' ');
+				}
+
+				if (this._flex && items > 0)
+				{
+					x += this._gap;
+				}
+
+				float lead = segment.Element != null ? segment.Element.MarginAt(3) : 0f;
+				float width = this.Measure(text, segment.Role) + segment.Extra;
+				line.Runs.Add(new LayoutRun { Text = text.Length == 0 ? null : text, Role = segment.Role, Element = segment.Element?.Name, X = x + lead, Width = width - (segment.Element != null ? segment.Element.MarginAt(1) + lead : 0f) });
+				x += width;
+				items++;
+			}
+
+			return line;
+		}
+	}
+}

@@ -1,0 +1,226 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace EveOPreview.View.Windowless.Layout
+{
+	/// <summary>The form a one-line text takes where it doesn't fit its English box (README section 3; the size solver chooses).</summary>
+	public enum TextForm
+	{
+		OneLine,
+		TwoLines,
+	}
+
+	/// <summary>
+	/// An element that holds a text (README section 3). Its room is its English box less padding and border; English never grows. A one-line
+	/// text in another language either stays on one line and grows wider, or takes a second line (where a break is allowed) and grows taller
+	/// by a line height; a text the mock-up already wraps reflows in its box and may take more lines. A user-data text in a box drawn with
+	/// an ellipsis (D5) is the same in every language and never grows the box
+	/// </summary>
+	public class TextNode : LayoutNode
+	{
+		public TextNode(ElementData data) : base(data)
+		{
+		}
+
+		public TextData Text => this.Data.Text;
+
+		/// <summary>The lines it was laid out in, placed in the view.</summary>
+		public IReadOnlyList<LayoutLine> Lines { get; private set; } = new List<LayoutLine>();
+
+		internal float Insets => this.InsetStart(true) + this.InsetEnd(true);
+
+		/// <summary>The English room for the text: the box less padding and border.</summary>
+		public float Room => this.Floor.Width - this.Insets;
+
+		/// <summary>Whether the browser sized the box to its text (a button, a pill), so a longer text makes the box itself wider.</summary>
+		public bool ContentSized => Math.Abs(this.Floor.Width - this.Text.MaxContent) <= 0.6f;
+
+		public float LineHeight => this.Text.LineHeight ?? (EngineFonts.SizePx(TextRuns.RoleOf(this.Text.Role)) * 1.15f);
+
+		/// <summary>The English line count the browser drew.</summary>
+		public int EnglishLines => Math.Max(1, this.Text.Lines.Count);
+
+		/// <summary>Whether the text may take a second line: not English, not kept on one line (D6), with a break point.</summary>
+		internal bool MayTakeSecondLine(LayoutPass pass)
+		{
+			return !pass.IsEnglish && this.Text.OneLine == null && !this.Text.Reflows && pass.Runs(this).CanBreak;
+		}
+
+		internal float OwnNeedW(LayoutPass pass)
+		{
+			if (pass.IsEnglish || (this.Text.Sample && this.Text.Ellipsis))
+			{
+				return this.Floor.Width;
+			}
+
+			TextRuns runs = pass.Runs(this);
+			float content;
+			if (this.Text.Reflows)
+			{
+				content = runs.WidestPiece;
+			}
+			else if (pass.FormOf(this) == TextForm.TwoLines && this.MayTakeSecondLine(pass))
+			{
+				content = Math.Min(runs.OneLine, Math.Max(this.Room, runs.WidthFor(2)));
+			}
+			else
+			{
+				content = runs.OneLine;
+			}
+
+			return Math.Max(this.Floor.Width, content + this.Insets);
+		}
+
+		internal override void MeasureWidth(LayoutPass pass)
+		{
+			foreach (LayoutNode child in this.Children)
+			{
+				child.MeasureWidth(pass);
+			}
+
+			this.NeedW = this.OwnNeedW(pass);
+		}
+
+		internal override void ArrangeX(LayoutPass pass, float x, float width)
+		{
+			this.Bounds.X = x;
+			this.Bounds.Width = width;
+			float content = width - this.Insets;
+			TextRuns runs = pass.Runs(this);
+			bool oneLine = !this.Text.Reflows && (pass.IsEnglish || pass.FormOf(this) == TextForm.OneLine || !this.MayTakeSecondLine(pass));
+			IReadOnlyList<LayoutLine> lines = oneLine ? runs.Wrap(float.MaxValue) : runs.Wrap(content);
+			if (pass.IsEnglish && this.Text.Reflows)
+			{
+				lines = runs.Wrap(this.Room);
+			}
+
+			float left = x + this.InsetStart(true);
+			foreach (LayoutLine line in lines)
+			{
+				float shift = this.Text.Align == "center" ? (content - line.Width) / 2f : (this.Text.Align == "right" || this.Text.Align == "end" ? content - line.Width : 0f);
+				foreach (LayoutRun run in line.Runs)
+				{
+					run.X += left + shift;
+				}
+			}
+
+			this.Lines = lines;
+			this.PlaceRunElementsX(pass);
+		}
+
+		/// <summary>
+		/// The inline elements (an icon, a key chip) where their runs stand. In English they keep the browser's places (the text is the mock-up's);
+		/// in another language each moves by how much its run moved against the English text's run, measured the same way
+		/// </summary>
+		private void PlaceRunElementsX(LayoutPass pass)
+		{
+			Dictionary<string, (float X, int Line)> english = pass.EnglishRunPlaces(this);
+			for (int k = 0; k < this.Lines.Count; k++)
+			{
+				foreach (LayoutRun run in this.Lines[k].Runs.Where(r => r.Element != null))
+				{
+					LayoutNode child = this.Children.FirstOrDefault(c => c.Name == run.Element);
+					if (child == null)
+					{
+						continue;
+					}
+
+					// The English text laid out in its English box gives the element's English run place: the element moves as its run moved
+					float x = english.TryGetValue(run.Element, out (float X, int Line) at) && at.Line == k ? child.Floor.X + (run.X - at.X) : run.X;
+
+					child.ArrangeX(pass, x, child.NeedW);
+				}
+			}
+
+			foreach (LayoutNode child in this.Children.Where(c => c.Data.IsAbsolute))
+			{
+				child.ArrangeX(pass, this.AnchoredX(child), child.NeedW);
+			}
+		}
+
+		internal override void MeasureHeight(LayoutPass pass)
+		{
+			foreach (LayoutNode child in this.Children)
+			{
+				child.MeasureHeight(pass);
+			}
+
+			int extra = Math.Max(0, this.Lines.Count - this.EnglishLines);
+			this.NeedH = this.Floor.Height + (extra * this.LineHeight);
+		}
+
+		internal override void ArrangeY(LayoutPass pass, float y, float height)
+		{
+			this.Bounds.Y = y;
+			this.Bounds.Height = height;
+			float top = y + this.FirstLineOffset();
+			for (int k = 0; k < this.Lines.Count; k++)
+			{
+				this.Lines[k].Top = top + (k * this.LineHeight);
+				this.Lines[k].Height = this.LineHeight;
+			}
+
+			Dictionary<string, (float X, int Line)> english = pass.EnglishRunPlaces(this);
+			for (int k = 0; k < this.Lines.Count; k++)
+			{
+				foreach (LayoutRun run in this.Lines[k].Runs.Where(r => r.Element != null))
+				{
+					LayoutNode child = this.Children.FirstOrDefault(c => c.Name == run.Element);
+					if (child == null)
+					{
+						continue;
+					}
+
+					int englishLine = english.TryGetValue(run.Element, out (float X, int Line) at) ? at.Line : 0;
+					// A flex item beside the text stays centred on the box; an inline one moves with its line
+					float moved = this.Text.Flex ? (height - this.Floor.Height) / 2f : (k - englishLine) * this.LineHeight;
+					child.ArrangeY(pass, child.Floor.Y + (y - this.Floor.Y) + moved, child.NeedH);
+				}
+			}
+
+			foreach (LayoutNode child in this.Children.Where(c => c.Data.IsAbsolute))
+			{
+				child.ArrangeY(pass, this.AnchoredY(child), child.NeedH);
+			}
+		}
+
+		/// <summary>
+		/// Where the first line box starts below the box's top: the padding and border for a block text; in a flex box the text block is
+		/// placed as the browser placed it (centred in the mock-ups' rows), so it keeps its English offset, less half the added lines when
+		/// centred
+		/// </summary>
+		private float FirstLineOffset()
+		{
+			float inset = this.InsetStart(false);
+			if (!this.Text.Flex || this.Text.Lines.Count == 0)
+			{
+				return inset;
+			}
+
+			float lineBoxTop = this.Text.Lines[0][1] - ((this.LineHeight - (this.Text.Lines[0][3] - this.Text.Lines[0][1])) / 2f);
+			float englishOffset = lineBoxTop - this.Floor.Y;
+			float contentHeight = this.Floor.Height - inset - this.InsetEnd(false);
+			float centred = inset + ((contentHeight - (this.EnglishLines * this.LineHeight)) / 2f);
+			return Math.Abs(englishOffset - centred) < Math.Abs(englishOffset - inset) ? centred : inset;
+		}
+	}
+
+	/// <summary>
+	/// A text of a label column (D1, a proposal to the form rows' label column, .frow .fl): the labels that share one fixed width in one
+	/// container grow as one column, so each needs what the widest needs
+	/// </summary>
+	public sealed class LabelColumnNode : TextNode
+	{
+		public LabelColumnNode(ElementData data) : base(data)
+		{
+		}
+
+		internal override void MeasureWidth(LayoutPass pass)
+		{
+			base.MeasureWidth(pass);
+			this.Widen(pass.GroupNeed(this.Data.Group));
+			pass.UseReading("D1", this);
+		}
+	}
+}

@@ -1,0 +1,485 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace EveOPreview.View.Windowless.Layout
+{
+	/// <summary>
+	/// A flex box (or a block box, which stacks its children like a column): its children along one axis, each at least its English size.
+	/// Main axis: growth takes the box's free space first (the room before, between and after the children that the CSS spreads, auto
+	/// margins, empty flex spacers), then makes the box need more. Room beyond the children's needs goes back to the free parts at their
+	/// English sizes, and what is left over goes where the browser put it in the importer's probe (else by flex-grow, else by
+	/// justify-content). Cross axis: a stretched child takes the box's size, any other keeps its English offset from the side it is
+	/// aligned to; elements in one row share the row's height (D7)
+	/// </summary>
+	public abstract class FlexNode : LayoutNode
+	{
+		protected FlexNode(ElementData data, bool horizontal) : base(data)
+		{
+			this.Horizontal = horizontal;
+		}
+
+		/// <summary>Whether the main axis runs across (a row) or down (a column).</summary>
+		public bool Horizontal { get; }
+
+		private sealed class Item
+		{
+			public LayoutNode Node;
+			public float Floor;
+			public float MarginLead;
+			public float MarginTrail;
+			public float FreeBefore;
+			public float MinBefore;
+			public bool Spacer;
+		}
+
+		private List<Item> Items(bool horizontal)
+		{
+			(float start, float size) = this.FloorContent(horizontal);
+			float gap = horizontal ? (this.Data.Gap?[1] ?? 0f) : (this.Data.Gap?[0] ?? 0f);
+			List<Item> items = new List<Item>();
+			float cursor = start;
+			int lead = horizontal ? 3 : 0;
+			int trail = horizontal ? 1 : 2;
+			foreach (LayoutNode child in this.Flow)
+			{
+				Item item = new Item { Node = child, Floor = LayoutNode.Size(child.Floor, horizontal) };
+				item.MarginLead = child.Data.AutoMargin(lead) ? 0f : child.Data.MarginAt(lead);
+				item.MarginTrail = child.Data.AutoMargin(trail) ? 0f : child.Data.MarginAt(trail);
+				float before = LayoutNode.Start(child.Floor, horizontal) - item.MarginLead - cursor;
+				item.MinBefore = items.Count > 0 ? gap : 0f;
+				item.FreeBefore = Math.Max(0f, before - item.MinBefore);
+				item.Spacer = child.Data.Grow > 0 && child.Children.Count == 0 && child.Data.Text == null && child.Data.Icon == null;
+				cursor = LayoutNode.Start(child.Floor, horizontal) + item.Floor + item.MarginTrail;
+				items.Add(item);
+			}
+
+			this._trailing = Math.Max(0f, start + size - cursor);
+			return items;
+		}
+
+		private float _trailing;
+
+		private float Slack(List<Item> items)
+		{
+			return items.Sum(i => i.FreeBefore + (i.Spacer ? i.Floor : 0f)) + this._trailing;
+		}
+
+		// A child's need along the main axis (a spacer needs nothing: its English size is free room)
+		private float ItemNeed(Item item, bool horizontal) => item.Spacer ? 0f : item.Node.Need(horizontal);
+
+		/// <summary>The size the box needs along its main axis: its English size plus the growth its free space can't take.</summary>
+		private float MainNeed(bool horizontal)
+		{
+			List<Item> items = this.Items(horizontal);
+			float growth = items.Where(i => !i.Spacer).Sum(i => Math.Max(0f, i.Node.Need(horizontal) - i.Floor));
+			float floor = this.FloorSize(horizontal);
+			// A box of fixed size along this axis passes a second line's height on whole (README section 3: a second line adds a line height)
+			if (!horizontal && this.FixedSize(false) != null)
+			{
+				return floor + growth;
+			}
+
+			return floor + Math.Max(0f, growth - this.Slack(items));
+		}
+
+		/// <summary>The size the box needs across: each child's growth beyond the room beside it, the largest (elements in one row share it).</summary>
+		private float CrossNeed(bool horizontal)
+		{
+			(float start, float size) = this.FloorContent(horizontal);
+			float floor = this.FloorSize(horizontal);
+			bool fixedSize = !horizontal && this.FixedSize(false) != null;
+			float growth = 0f;
+			int lead = horizontal ? 3 : 0;
+			int trail = horizontal ? 1 : 2;
+			foreach (LayoutNode child in this.Flow)
+			{
+				float need = child.Need(horizontal);
+				float childFloor = LayoutNode.Size(child.Floor, horizontal);
+				float before = LayoutNode.Start(child.Floor, horizontal) - child.Data.MarginAt(lead) - start;
+				float after = start + size - (LayoutNode.Start(child.Floor, horizontal) + childFloor + child.Data.MarginAt(trail));
+				float g = need - childFloor;
+				if (!fixedSize && !child.Stretches(horizontal, this.Data.Align))
+				{
+					switch (this.CrossAlign(child))
+					{
+						case "center":
+							g -= 2f * Math.Max(0f, Math.Min(before, after));
+							break;
+						case "end":
+							g -= Math.Max(0f, before);
+							break;
+						default:
+							g -= Math.Max(0f, after);
+							break;
+					}
+				}
+
+				growth = Math.Max(growth, g);
+			}
+
+			return floor + Math.Max(0f, growth);
+		}
+
+		private string CrossAlign(LayoutNode child)
+		{
+			string align = child.Data.AlignSelf ?? this.Data.Align ?? "normal";
+			switch (align)
+			{
+				case "center":
+					return "center";
+				case "flex-end":
+				case "end":
+				case "self-end":
+					return "end";
+				default:
+					return "start";
+			}
+		}
+
+		internal override void MeasureWidth(LayoutPass pass)
+		{
+			foreach (LayoutNode child in this.Children)
+			{
+				child.MeasureWidth(pass);
+			}
+
+			this.ChildrenMeasured(pass);
+			this.NeedW = Math.Max(this.Floor.Width, this.Horizontal ? this.MainNeed(true) : this.CrossNeed(true));
+			this.AdjustNeeds(pass, true);
+		}
+
+		/// <summary>A kind's own rule on its children's width needs, once they are measured (equal shares stay equal).</summary>
+		protected virtual void ChildrenMeasured(LayoutPass pass)
+		{
+		}
+
+		internal override void MeasureHeight(LayoutPass pass)
+		{
+			foreach (LayoutNode child in this.Children)
+			{
+				child.MeasureHeight(pass);
+			}
+
+			this.NeedH = Math.Max(this.Floor.Height, this.Horizontal ? this.CrossNeed(false) : this.MainNeed(false));
+			this.AdjustNeeds(pass, false);
+		}
+
+		/// <summary>A kind's own rule on its need (a scroll area keeps its English height).</summary>
+		protected virtual void AdjustNeeds(LayoutPass pass, bool horizontal)
+		{
+		}
+
+		protected override void ArrangeChildrenX(LayoutPass pass)
+		{
+			if (this.Horizontal)
+			{
+				this.ArrangeMain(pass, true);
+			}
+			else
+			{
+				this.ArrangeCross(pass, true);
+			}
+		}
+
+		protected override void ArrangeChildrenY(LayoutPass pass)
+		{
+			if (this.Horizontal)
+			{
+				this.ArrangeCross(pass, false);
+			}
+			else
+			{
+				this.ArrangeMain(pass, false);
+			}
+		}
+
+		private void ArrangeMain(LayoutPass pass, bool horizontal)
+		{
+			List<Item> items = this.Items(horizontal);
+			(float start, float size) = this.Content(horizontal);
+			float fixedPart = items.Sum(i => this.ItemNeed(i, horizontal) + i.MarginLead + i.MarginTrail + i.MinBefore);
+			float free = size - fixedPart;
+			float slack = this.Slack(items);
+			int n = items.Count;
+			// The free parts: before each child, after the last, and each spacer's size
+			float[] before = new float[n];
+			float[] spacer = new float[n];
+			float[] extra = new float[n];
+			float trailing;
+			if (free <= slack + 0.001f)
+			{
+				float k = slack > 0f ? Math.Max(0f, free) / slack : 0f;
+				for (int i = 0; i < n; i++)
+				{
+					before[i] = items[i].FreeBefore * k;
+					spacer[i] = items[i].Spacer ? items[i].Floor * k : 0f;
+				}
+
+				trailing = this._trailing * k;
+				if (free < -0.01f)
+				{
+					pass.Overflow(this, horizontal, -free);
+				}
+			}
+			else
+			{
+				float rest = free - slack;
+				float[] wItem = new float[n];
+				float[] wBefore = new float[n];
+				float wTrail = this.ExtraWeights(items, horizontal, wItem, wBefore);
+				for (int i = 0; i < n; i++)
+				{
+					before[i] = items[i].FreeBefore + (rest * wBefore[i]);
+					spacer[i] = items[i].Spacer ? items[i].Floor : 0f;
+					extra[i] = rest * wItem[i];
+				}
+
+				trailing = this._trailing + (rest * wTrail);
+			}
+
+			float cursor = start;
+			for (int i = 0; i < n; i++)
+			{
+				Item item = items[i];
+				cursor += item.MinBefore + before[i] + item.MarginLead;
+				float length = item.Spacer ? spacer[i] + extra[i] : this.ItemNeed(item, horizontal) + extra[i];
+				if (horizontal)
+				{
+					item.Node.ArrangeX(pass, cursor, length);
+				}
+				else
+				{
+					item.Node.ArrangeY(pass, cursor, length);
+				}
+
+				cursor += length + item.MarginTrail;
+			}
+
+			this.PlaceAbsolute(pass, horizontal);
+		}
+
+		/// <summary>
+		/// Where extra room goes, as weights summing to 1: the browser's own answer from the probe when the box grew there, else flex-grow,
+		/// else justify-content. Returns the trailing weight
+		/// </summary>
+		private float ExtraWeights(List<Item> items, bool horizontal, float[] wItem, float[] wBefore)
+		{
+			int n = items.Count;
+			bool wide = horizontal;
+			float total = this.ProbeGrowth(horizontal, wide);
+			if (total > 0.5f && n > 0)
+			{
+				float sum = 0f;
+				float contentStart = this.ProbeMove(horizontal, wide);
+				for (int i = 0; i < n; i++)
+				{
+					LayoutNode node = items[i].Node;
+					float move = node.ProbeMove(horizontal, wide);
+					float grow = node.ProbeGrowth(horizontal, wide);
+					float prev = i == 0 ? contentStart : items[i - 1].Node.ProbeMove(horizontal, wide) + items[i - 1].Node.ProbeGrowth(horizontal, wide);
+					wBefore[i] = Math.Max(0f, move - prev) / total;
+					wItem[i] = Math.Max(0f, grow) / total;
+					sum += wBefore[i] + wItem[i];
+				}
+
+				if (sum > 1f)
+				{
+					for (int i = 0; i < n; i++)
+					{
+						wBefore[i] /= sum;
+						wItem[i] /= sum;
+					}
+				}
+
+				return Math.Max(0f, 1f - sum);
+			}
+
+			float grows = items.Sum(i => i.Node.Data.Grow);
+			if (grows > 0f)
+			{
+				for (int i = 0; i < n; i++)
+				{
+					wItem[i] = items[i].Node.Data.Grow / grows;
+				}
+
+				return 0f;
+			}
+
+			switch (this.Data.Justify)
+			{
+				case "flex-end":
+				case "end":
+				case "right":
+					if (n > 0)
+					{
+						wBefore[0] = 1f;
+						return 0f;
+					}
+
+					return 1f;
+				case "center":
+					if (n > 0)
+					{
+						wBefore[0] = 0.5f;
+						return 0.5f;
+					}
+
+					return 1f;
+				case "space-between":
+					if (n > 1)
+					{
+						for (int i = 1; i < n; i++)
+						{
+							wBefore[i] = 1f / (n - 1);
+						}
+
+						return 0f;
+					}
+
+					return 1f;
+				case "space-around":
+				case "space-evenly":
+					for (int i = 0; i < n; i++)
+					{
+						wBefore[i] = 1f / (n + 1);
+					}
+
+					return 1f / (n + 1);
+				default:
+					return 1f;
+			}
+		}
+
+		private void ArrangeCross(LayoutPass pass, bool horizontal)
+		{
+			(float start, float size) = this.Content(horizontal);
+			(float floorStart, float floorSize) = this.FloorContent(horizontal);
+			int lead = horizontal ? 3 : 0;
+			int trail = horizontal ? 1 : 2;
+			float grown = size - floorSize;
+			foreach (LayoutNode child in this.Flow)
+			{
+				float offset = LayoutNode.Start(child.Floor, horizontal) - floorStart;
+				float childFloor = LayoutNode.Size(child.Floor, horizontal);
+				float need = child.Need(horizontal);
+				float pos;
+				float length;
+				if (child.Stretches(horizontal, this.Data.Align))
+				{
+					pos = start + child.Data.MarginAt(lead);
+					float stretched = size - child.Data.MarginAt(lead) - child.Data.MarginAt(trail);
+					length = Math.Max(need, Math.Min(stretched, child.MaxSize(horizontal) ?? float.MaxValue));
+				}
+				else
+				{
+					length = need;
+					switch (this.CrossAlign(child))
+					{
+						case "center":
+							pos = start + offset + (grown / 2f) - ((need - childFloor) / 2f);
+							break;
+						case "end":
+							pos = start + offset + grown - (need - childFloor);
+							break;
+						default:
+							pos = start + offset;
+							break;
+					}
+				}
+
+				if (horizontal)
+				{
+					child.ArrangeX(pass, pos, length);
+				}
+				else
+				{
+					child.ArrangeY(pass, pos, length);
+				}
+			}
+
+			this.PlaceAbsolute(pass, horizontal);
+		}
+
+		private void PlaceAbsolute(LayoutPass pass, bool horizontal)
+		{
+			foreach (LayoutNode child in this.Children.Where(c => c.Data.IsAbsolute))
+			{
+				if (horizontal)
+				{
+					child.ArrangeX(pass, this.AnchoredX(child), child.NeedW);
+				}
+				else
+				{
+					child.ArrangeY(pass, this.AnchoredY(child), child.NeedH);
+				}
+			}
+		}
+	}
+
+	/// <summary>A flex row: its children across.</summary>
+	public class RowNode : FlexNode
+	{
+		public RowNode(ElementData data) : base(data, true)
+		{
+		}
+	}
+
+	/// <summary>A flex column, or a block box whose children stack down.</summary>
+	public class ColumnNode : FlexNode
+	{
+		public ColumnNode(ElementData data) : base(data, false)
+		{
+		}
+	}
+
+	/// <summary>A card (the mock-up's .card: its fill and border drawn round a column of rows).</summary>
+	public sealed class CardNode : ColumnNode
+	{
+		public CardNode(ElementData data) : base(data)
+		{
+		}
+	}
+
+	/// <summary>
+	/// A scroll area or a list box: it counts its English drawn height, never its hidden rows (README section 3); extra height reaches it
+	/// through flex:1. Its rows keep their row height (D6), so their texts stay on one line
+	/// </summary>
+	public sealed class ScrollAreaNode : FlexNode
+	{
+		public ScrollAreaNode(ElementData data) : base(data, data.Layout == "row")
+		{
+		}
+
+		protected override void AdjustNeeds(LayoutPass pass, bool horizontal)
+		{
+			if (!horizontal)
+			{
+				this.NeedH = this.Floor.Height;
+			}
+		}
+	}
+
+	/// <summary>
+	/// A row of equal flex:1;min-width:0 shares (D2, a proposal to the segmented options, the wizard's steps): every share needs what its
+	/// widest neighbour needs, so they stay equal
+	/// </summary>
+	public sealed class EqualSharesNode : FlexNode
+	{
+		public EqualSharesNode(ElementData data) : base(data, true)
+		{
+		}
+
+		protected override void ChildrenMeasured(LayoutPass pass)
+		{
+			List<LayoutNode> shares = this.Flow.ToList();
+			float growth = shares.Count == 0 ? 0f : shares.Max(c => c.NeedW - c.Floor.Width);
+			foreach (LayoutNode share in shares)
+			{
+				share.Widen(share.Floor.Width + growth);
+			}
+
+			pass.UseReading("D2", this);
+		}
+	}
+}

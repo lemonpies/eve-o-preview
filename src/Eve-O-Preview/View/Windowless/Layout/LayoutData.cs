@@ -1,0 +1,386 @@
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using Newtonsoft.Json;
+
+namespace EveOPreview.View.Windowless.Layout
+{
+	/// <summary>
+	/// A page's layout data: what read from the mock-up in the browser, one file per page (LayoutData\NN-page.layout.json, built in as a
+	/// resource). It holds every view the mock-up draws (the page at 930 x 560, the 1280 x 800 stand-in, each dialog, the wizard's steps,
+	/// excerpts and the specimen), each as its element tree with the English boxes, the facts the layout needs, token and icon names and text
+	/// keys; never a colour value (README section 6)
+	/// </summary>
+	public sealed class LayoutData
+	{
+		private const string ResourcePrefix = "EveOPreview.Windowless.LayoutData.";
+		private const string ResourceSuffix = ".layout.json";
+
+		[JsonProperty("format")]
+		public int Format { get; set; }
+
+		[JsonProperty("page")]
+		public string Page { get; set; }
+
+		[JsonProperty("source")]
+		public string Source { get; set; }
+
+		[JsonProperty("sha256")]
+		public string Sha256 { get; set; }
+
+		[JsonProperty("edge")]
+		public string Edge { get; set; }
+
+		/// <summary>The growth readings not yet approved that this data was made with (empty in every committed file).</summary>
+		[JsonProperty("readings")]
+		public List<string> Readings { get; set; } = new List<string>();
+
+		[JsonProperty("views")]
+		public List<ViewData> Views { get; set; } = new List<ViewData>();
+
+		public ViewData View(string name)
+		{
+			return this.Views.FirstOrDefault(v => v.Name == name) ?? throw new KeyNotFoundException($"{this.Page} has no view {name}");
+		}
+
+		public static LayoutData Parse(string json)
+		{
+			LayoutData data = JsonConvert.DeserializeObject<LayoutData>(json) ?? throw new InvalidDataException("empty layout data");
+			foreach (ViewData view in data.Views)
+			{
+				view.Root.Link(null);
+			}
+
+			return data;
+		}
+
+		/// <summary>The pages with layout data built in (their resource names), in name order.</summary>
+		public static IReadOnlyList<string> Pages(Assembly assembly = null)
+		{
+			return (assembly ?? typeof(LayoutData).Assembly).GetManifestResourceNames()
+				.Where(n => n.StartsWith(ResourcePrefix, StringComparison.Ordinal) && n.EndsWith(ResourceSuffix, StringComparison.Ordinal))
+				.Select(n => n.Substring(ResourcePrefix.Length, n.Length - ResourcePrefix.Length - ResourceSuffix.Length))
+				.OrderBy(n => n, StringComparer.Ordinal)
+				.ToList();
+		}
+
+		/// <summary>A page's built-in layout data.</summary>
+		public static LayoutData Load(string page, Assembly assembly = null)
+		{
+			Assembly from = assembly ?? typeof(LayoutData).Assembly;
+			using (Stream stream = from.GetManifestResourceStream(ResourcePrefix + page + ResourceSuffix))
+			{
+				if (stream == null)
+				{
+					throw new FileNotFoundException($"no layout data for {page}");
+				}
+
+				using (StreamReader reader = new StreamReader(stream))
+				{
+					return LayoutData.Parse(reader.ReadToEnd());
+				}
+			}
+		}
+	}
+
+	/// <summary>One view the mock-up draws, at its own size.</summary>
+	public sealed class ViewData
+	{
+		[JsonProperty("name")]
+		public string Name { get; set; }
+
+		/// <summary>page, standin, dialog, wizard, excerpt or specimen.</summary>
+		[JsonProperty("kind")]
+		public string Kind { get; set; }
+
+		[JsonProperty("size")]
+		public float[] SizeValues { get; set; }
+
+		/// <summary>How much wider and taller the importer's two probe layouts were (the browser's distribution of extra room).</summary>
+		[JsonProperty("probe")]
+		public float[] ProbeValues { get; set; }
+
+		[JsonProperty("lightTwin")]
+		public bool LightTwin { get; set; }
+
+		[JsonProperty("lightOnly")]
+		public bool LightOnly { get; set; }
+
+		/// <summary>An excerpt: the name of the page element it shows.</summary>
+		[JsonProperty("shows")]
+		public string Shows { get; set; }
+
+		[JsonProperty("root")]
+		public ElementData Root { get; set; }
+
+		public SizeF Size => new SizeF(this.SizeValues[0], this.SizeValues[1]);
+
+		public SizeF Probe => new SizeF(this.ProbeValues[0], this.ProbeValues[1]);
+
+		/// <summary>Whether the view is a window the size solver lays out (not the specimen or an excerpt).</summary>
+		public bool IsWindow => this.Kind == "page" || this.Kind == "standin" || this.Kind == "dialog" || this.Kind == "wizard";
+
+		public IEnumerable<ElementData> Elements => this.Root.Descendants();
+
+		public ElementData Find(string name)
+		{
+			return this.Elements.FirstOrDefault(e => e.Name == name);
+		}
+	}
+
+	/// <summary>One element of a view as the browser laid it out (logical px at 100 %, in the view's coordinates).</summary>
+	public sealed class ElementData
+	{
+		[JsonProperty("name")]
+		public string Name { get; set; }
+
+		/// <summary>The ElementKind's name, "Box" for a layout box, "-" for the mock-up document's own furniture.</summary>
+		[JsonProperty("kind")]
+		public string Kind { get; set; }
+
+		/// <summary>row, column, wrap, inline, grid, table, rowgroup, trow, cell, text, icon or leaf.</summary>
+		[JsonProperty("layout")]
+		public string Layout { get; set; }
+
+		[JsonProperty("box")]
+		public float[] BoxValues { get; set; }
+
+		/// <summary>How the box moved and grew in the wider probe (x, y, w, h).</summary>
+		[JsonProperty("pw")]
+		public float[] ProbeW { get; set; }
+
+		/// <summary>How the box moved and grew in the taller probe (x, y, w, h).</summary>
+		[JsonProperty("ph")]
+		public float[] ProbeH { get; set; }
+
+		[JsonProperty("style")]
+		public string Style { get; set; }
+
+		[JsonProperty("state")]
+		public string State { get; set; }
+
+		[JsonProperty("cls")]
+		public string Classes { get; set; }
+
+		[JsonProperty("pad")]
+		public float[] Pad { get; set; }
+
+		[JsonProperty("border")]
+		public float[] Border { get; set; }
+
+		[JsonProperty("margin")]
+		public float[] Margin { get; set; }
+
+		[JsonProperty("marginAuto")]
+		public bool[] MarginAuto { get; set; }
+
+		/// <summary>The CSS row gap and column gap.</summary>
+		[JsonProperty("gap")]
+		public float[] Gap { get; set; }
+
+		[JsonProperty("radius")]
+		public float[] Radius { get; set; }
+
+		[JsonProperty("justify")]
+		public string Justify { get; set; }
+
+		[JsonProperty("align")]
+		public string Align { get; set; }
+
+		[JsonProperty("alignSelf")]
+		public string AlignSelf { get; set; }
+
+		[JsonProperty("grow")]
+		public float Grow { get; set; }
+
+		/// <summary>The width as computed ("930px", "100%"), null when auto.</summary>
+		[JsonProperty("specW")]
+		public string SpecW { get; set; }
+
+		[JsonProperty("specH")]
+		public string SpecH { get; set; }
+
+		[JsonProperty("minH")]
+		public string MinH { get; set; }
+
+		/// <summary>A CSS max-width in px ("900px": the page host's content cap), or null.</summary>
+		[JsonProperty("maxW")]
+		public string MaxW { get; set; }
+
+		[JsonProperty("maxH")]
+		public string MaxH { get; set; }
+
+		[JsonProperty("gridCols")]
+		public string GridCols { get; set; }
+
+		[JsonProperty("gridRows")]
+		public string GridRows { get; set; }
+
+		/// <summary>An absolutely placed element's insets as computed (top, right, bottom, left; "auto" where not set).</summary>
+		[JsonProperty("abs")]
+		public string[] Abs { get; set; }
+
+		[JsonProperty("scroll")]
+		public bool Scroll { get; set; }
+
+		[JsonProperty("clip")]
+		public bool Clip { get; set; }
+
+		/// <summary>The IconRegistry name of an icon or a font glyph ("Logo" for EVE-O's original icon).</summary>
+		[JsonProperty("icon")]
+		public string Icon { get; set; }
+
+		/// <summary>The Token of each colour the element draws: fill, border, text ("sample" for a sample value).</summary>
+		[JsonProperty("tokens")]
+		public Dictionary<string, string> Tokens { get; set; } = new Dictionary<string, string>();
+
+		/// <summary>The element whose kind draws this one itself (a drop-down's value and arrow, a key box's x).</summary>
+		[JsonProperty("drawnBy")]
+		public string DrawnBy { get; set; }
+
+		[JsonProperty("interactive")]
+		public bool Interactive { get; set; }
+
+		[JsonProperty("furniture")]
+		public bool Furniture { get; set; }
+
+		[JsonProperty("text")]
+		public TextData Text { get; set; }
+
+		/// <summary>An inline element with text inside another element's text (bold, a key chip): the FontRole its own text is drawn in.</summary>
+		[JsonProperty("runRole")]
+		public string RunRole { get; set; }
+
+		/// <summary>Where the text's growth goes: right, left, down, D1-D3 (proposals) or "spec: ..." (the page spec's reading).</summary>
+		[JsonProperty("growth")]
+		public string Growth { get; set; }
+
+		/// <summary>The shared-width group of a D1 label column or the row of D2 equal shares.</summary>
+		[JsonProperty("group")]
+		public string Group { get; set; }
+
+		[JsonProperty("children")]
+		public List<ElementData> Children { get; set; } = new List<ElementData>();
+
+		[JsonIgnore]
+		public ElementData Parent { get; private set; }
+
+		[JsonIgnore]
+		public RectangleF Box => new RectangleF(this.BoxValues[0], this.BoxValues[1], this.BoxValues[2], this.BoxValues[3]);
+
+		public float PadAt(int side) => this.Pad?[side] ?? 0f;
+
+		public float BorderAt(int side) => this.Border?[side] ?? 0f;
+
+		public float MarginAt(int side) => this.Margin?[side] ?? 0f;
+
+		public bool AutoMargin(int side) => this.MarginAuto != null && this.MarginAuto[side];
+
+		/// <summary>Whether the element is placed out of the flow (CSS position absolute or fixed).</summary>
+		public bool IsAbsolute => this.Abs != null;
+
+		/// <summary>A fixed size in px ("164px"), or null.</summary>
+		public static float? Px(string value)
+		{
+			if (value != null && value.EndsWith("px", StringComparison.Ordinal)
+				&& float.TryParse(value.Substring(0, value.Length - 2), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float px))
+			{
+				return px;
+			}
+
+			return null;
+		}
+
+		internal void Link(ElementData parent)
+		{
+			this.Parent = parent;
+			foreach (ElementData child in this.Children)
+			{
+				child.Link(this);
+			}
+		}
+
+		public IEnumerable<ElementData> Descendants()
+		{
+			yield return this;
+			foreach (ElementData child in this.Children)
+			{
+				foreach (ElementData below in child.Descendants())
+				{
+					yield return below;
+				}
+			}
+		}
+
+		public override string ToString()
+		{
+			return $"{this.Kind} {this.Name}";
+		}
+	}
+
+	/// <summary>An element's text: its key in the translations, its markers and its font.</summary>
+	public sealed class TextData
+	{
+		/// <summary>The translation study's key (null for sample data, which stays as the mock-up writes it in every language, README 8.8).</summary>
+		[JsonProperty("key")]
+		public string Key { get; set; }
+
+		/// <summary>The English text with its markers: {1}...{/1} around an inline element with text, {1/} for one without.</summary>
+		[JsonProperty("src")]
+		public string Source { get; set; }
+
+		[JsonProperty("en")]
+		public string English { get; set; }
+
+		[JsonProperty("sample")]
+		public bool Sample { get; set; }
+
+		/// <summary>The FontRole's name.</summary>
+		[JsonProperty("role")]
+		public string Role { get; set; }
+
+		[JsonProperty("lineHeight")]
+		public float? LineHeight { get; set; }
+
+		/// <summary>Each line as the browser laid it out (left, top, right, bottom in the view).</summary>
+		[JsonProperty("lines")]
+		public List<float[]> Lines { get; set; } = new List<float[]>();
+
+		[JsonProperty("maxContent")]
+		public float MaxContent { get; set; }
+
+		/// <summary>Drawn with text-overflow: ellipsis: user data there may end with "…" (README section 2, D5).</summary>
+		[JsonProperty("ellipsis")]
+		public bool Ellipsis { get; set; }
+
+		[JsonProperty("whiteSpace")]
+		public string WhiteSpace { get; set; }
+
+		[JsonProperty("align")]
+		public string Align { get; set; }
+
+		/// <summary>The text's element is a flex box: its inline elements stand beside the text, which wraps in its own column.</summary>
+		[JsonProperty("flex")]
+		public bool Flex { get; set; }
+
+		/// <summary>line: one line in the mock-up (it may grow wider or take a second line); reflow: it wraps in its box.</summary>
+		[JsonProperty("mode")]
+		public string Mode { get; set; }
+
+		/// <summary>The reading that keeps it on one line (D6: a row of a list that scrolls), or null.</summary>
+		[JsonProperty("oneLine")]
+		public string OneLine { get; set; }
+
+		/// <summary>The element of each marker, in marker order (marker 1 is the first).</summary>
+		[JsonProperty("runs")]
+		public List<string> Runs { get; set; } = new List<string>();
+
+		[JsonProperty("locale")]
+		public string Locale { get; set; }
+
+		public bool Reflows => this.Mode == "reflow";
+	}
+}
