@@ -84,6 +84,9 @@ namespace EveOPreview.View.Windowless
 
 		public override AccessibleRole Role => AccessibleRole.HotkeyField;
 
+		// While it captures only its border takes the accent (README section 6): 00's inset ring on a capturing box is not taken
+		internal override (RectangleF Bounds, float Radius)? FocusTarget => this.Capturing ? null : (this.Bounds, BoxRadius);
+
 		/// <summary>Whether the box is capturing a key now.</summary>
 		public bool Capturing => this._box.IsCaptureShown;
 

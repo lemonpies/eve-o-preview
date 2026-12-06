@@ -24,6 +24,12 @@ namespace EveOPreview.View.Windowless
 		SideMenu,
 		MenuItem,
 		Host,
+		CheckBox,
+		Slider,
+		Segmented,
+		TabStrip,
+		Chip,
+		ColorTile,
 	}
 
 	/// <summary>The states an element can be in (README section 6; the test seam and the accessibility tree read them).</summary>
@@ -41,6 +47,8 @@ namespace EveOPreview.View.Windowless
 		Dragging = 128,
 		// A user-data text the layout cut with "…" (README section 2): its full text shows on hover
 		Cut = 256,
+		// A ticked check box, a chip that is on
+		Checked = 512,
 	}
 
 	/// <summary>
@@ -361,6 +369,12 @@ namespace EveOPreview.View.Windowless
 
 		/// <summary>Whether the element's children are drawn only inside its bounds (a list whose rows scroll).</summary>
 		public virtual bool ClipsChildren => false;
+
+		/// <summary>
+		/// Where the keyboard focus's mark goes while the element has the focus (logical px), and the corner radius of what it follows; null
+		/// where no drawing gives this element's focus a look (StateSlot.KeyboardFocus says which ring a kind draws)
+		/// </summary>
+		internal virtual (RectangleF Bounds, float Radius)? FocusTarget => null;
 
 		/// <summary>Moves the element and everything under it so its bounds become target (a row a list lays out).</summary>
 		public void MoveTo(RectangleF target)

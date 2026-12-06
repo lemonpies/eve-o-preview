@@ -58,6 +58,10 @@ namespace EveOPreview.View.Windowless
 
 		public override AccessibleRole Role => AccessibleRole.PushButton;
 
+		// 00 draws the focus of a text button (normal and primary): the title bar's buttons, a dialog's x and an icon-only button are empty slots
+		internal override (RectangleF Bounds, float Radius)? FocusTarget =>
+			this.Style == ButtonStyle.Bare || string.IsNullOrEmpty(this.Text) ? null : (this.Bounds, ButtonRadius);
+
 		private FontRole FontRole => this.Small ? FontRole.Small : FontRole.Body;
 
 		/// <summary>The button's width for its text in a language: the text and icon, the side padding and the border (min: a primary dialog button's 74).</summary>

@@ -1,0 +1,47 @@
+using System.Drawing;
+using System.Drawing.Drawing2D;
+
+namespace EveOPreview.View.Windowless
+{
+	/// <summary>The keyboard focus's mark (StateSlot.KeyboardFocus; 00-shared-states-and-pickers.html section 2).</summary>
+	public partial class Canvas
+	{
+		/// <summary>
+		/// How far past its bounds an element may draw, in logical px: a slider's thumb at its ends (5) and the focus's mark round it (4 more).
+		/// A repaint of an element covers this much round it
+		/// </summary>
+		public const float Overhang = 10f;
+
+		private int PaintMargin => PaintContext.ToDevice(Canvas.Overhang, this.EngineScale);
+
+		// The focused element's mark, after every element so nothing covers it (the browser draws an outline over its neighbours), kept inside
+		// every list it stands in (a list draws its focus on a row of its own)
+		private void PaintFocus(PaintContext context)
+		{
+			Element focused = this._focused;
+			if (focused == null || !focused.IsShown)
+			{
+				return;
+			}
+
+			FocusRing? ring = Palette.Look(focused.Kind, StateSlot.KeyboardFocus)?.Ring;
+			(RectangleF Bounds, float Radius)? target = focused.FocusTarget;
+			if (ring == null || target == null)
+			{
+				return;
+			}
+
+			GraphicsState state = context.Graphics.Save();
+			for (Element walk = focused; walk != null; walk = walk.Parent)
+			{
+				if (walk.ClipsChildren && (!ReferenceEquals(walk, focused) || target.Value.Bounds != walk.Bounds))
+				{
+					context.Graphics.SetClip(Rectangle.Inflate(this.ToDevice(walk.Bounds), -context.Hairline, -context.Hairline), CombineMode.Intersect);
+				}
+			}
+
+			context.FocusRing(ring.Value, target.Value.Bounds, target.Value.Radius);
+			context.Graphics.Restore(state);
+		}
+	}
+}

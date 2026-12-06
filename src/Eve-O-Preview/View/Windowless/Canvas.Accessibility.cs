@@ -98,6 +98,11 @@ namespace EveOPreview.View.Windowless
 				accessible |= AccessibleStates.Selectable;
 			}
 
+			if ((states & ElementStates.Checked) != 0)
+			{
+				accessible |= AccessibleStates.Checked;
+			}
+
 			if ((states & ElementStates.Pressed) != 0)
 			{
 				accessible |= AccessibleStates.Pressed;

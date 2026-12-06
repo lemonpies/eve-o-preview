@@ -176,7 +176,7 @@ namespace EveOPreview.View.Windowless
 
 		/// <summary>
 		/// The canvas's paint path, which WM_PAINT runs and a picture or a test runs the same way: the background, then every shown element in
-		/// reading order, then the rounded window edge (<see cref="WindowRadius"/>)
+		/// reading order, then the keyboard focus's mark over them, then the rounded window edge (<see cref="WindowRadius"/>)
 		/// </summary>
 		public void PaintCanvas(Graphics graphics, Rectangle clip)
 		{
@@ -188,6 +188,7 @@ namespace EveOPreview.View.Windowless
 				this.PaintElement(context, child, Rectangle.Inflate(clip, 1, 1));
 			}
 
+			this.PaintFocus(context);
 			if (this.WindowRadius > 0f)
 			{
 				context.WindowEdge(whole, this.WindowRadius, this.Background);
@@ -203,7 +204,7 @@ namespace EveOPreview.View.Windowless
 			}
 
 			Rectangle device = this.ToDevice(element.Bounds);
-			if (device.IntersectsWith(clip))
+			if (Rectangle.Inflate(device, this.PaintMargin, this.PaintMargin).IntersectsWith(clip))
 			{
 				element.Paint(context);
 			}
@@ -238,7 +239,7 @@ namespace EveOPreview.View.Windowless
 		{
 			if (this.IsHandleCreated)
 			{
-				this.Invalidate(Rectangle.Inflate(this.ToDevice(element.Bounds), 1, 1));
+				this.Invalidate(Rectangle.Inflate(this.ToDevice(element.Bounds), this.PaintMargin, this.PaintMargin));
 			}
 		}
 

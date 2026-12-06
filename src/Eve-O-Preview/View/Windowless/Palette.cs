@@ -107,6 +107,103 @@ namespace EveOPreview.View.Windowless
 		SwatchMint,
 		SwatchIndigo,
 		SwatchViolet,
+		// The check box of 01, 02 and 07 (.ck .g); its label is Text, off and disabled CheckDisabledText
+		CheckBack,
+		CheckBorder,
+		CheckOnBack,
+		CheckOnBorder,
+		CheckTick,
+		CheckDisabledText,
+		CheckDisabledBack,
+		CheckDisabledBorder,
+		CheckDisabledOnBack,
+		CheckDisabledOnBorder,
+		CheckDisabledOnTick,
+		// The check box of 03 and 04 (.cb .box): its back is CheckBack, its label Text
+		FilledCheckBorder,
+		FilledCheckOn,
+		FilledCheckTick,
+		FilledCheckDisabledText,
+		FilledCheckDisabledBack,
+		FilledCheckDisabledBorder,
+		// The slider of 02, 05 and 07 (.sl), and the outline of its thumb while it has the keyboard focus (00 section 2)
+		SliderTrack,
+		SliderFill,
+		SliderThumb,
+		SliderThumbBorder,
+		SliderDisabledTrack,
+		SliderDisabledFill,
+		SliderDisabledThumb,
+		SliderDisabledThumbBorder,
+		SliderFocusRing,
+		// The slider of 03 (.sld)
+		KnobRail,
+		KnobFill,
+		KnobBack,
+		KnobBorder,
+		// The segmented bar of 05 (.seg); its selected option is also 07's
+		SegmentBack,
+		SegmentBorder,
+		SegmentText,
+		SegmentSelectedBack,
+		SegmentSelectedBorder,
+		SegmentSelectedText,
+		SegmentOffBack,
+		SegmentOffBorder,
+		SegmentOffText,
+		// 07's Theme bar (.seg)
+		InlineSegmentBack,
+		InlineSegmentBorder,
+		InlineSegmentText,
+		InlineSegmentOffBack,
+		InlineSegmentOffBorder,
+		InlineSegmentOffText,
+		// The tab strips: 02's (.tabstrip .tab), 03's and 04's (.tabs .tab), 07's (.tabstrip .tab, .tab-badge); the selected tab's line is Accent
+		RaisedTabLine,
+		RaisedTabText,
+		RaisedTabSelectedText,
+		RaisedTabSelectedBack,
+		UnderlineTabLine,
+		UnderlineTabText,
+		LineTabLine,
+		LineTabText,
+		TabBadgeBack,
+		TabBadgeText,
+		TabBadgeSelectedBack,
+		TabBadgeSelectedText,
+		// 02's chips (.chip); the dot is the chip's own colour
+		ChipBack,
+		ChipBorder,
+		ChipText,
+		ChipOnBack,
+		ChipOnBorder,
+		ChipOnText,
+		// The colour tiles' borders: 02's (.sw) and 03's (.swatch)
+		TileBorder,
+		TileDisabledBorder,
+		SmallTileBorder,
+		// The scroll bar of 03 and 04 (.vsb), the one scroll bar of every page
+		ScrollTrack,
+		ScrollLine,
+		ScrollThumb,
+		// Selected text in a text box, while the box has the keyboard focus and while it hasn't (all-pages-text-box-selected-text.html)
+		SelectionBack,
+		SelectionText,
+		SelectionUnfocusedBack,
+		SelectionUnfocusedText,
+	}
+
+	/// <summary>
+	/// How the keyboard focus is drawn (00-shared-states-and-pickers.html section 2): a 2 px ring in the accent colour, outside a standalone
+	/// control with a 1 px gap (Outer), inside the border of a box (Inset: the border and 1 px within it), inside a list row's edge (Row), or
+	/// 2 px around a slider's thumb in its own colour (Thumb)
+	/// </summary>
+	public enum FocusRing
+	{
+		Outer,
+		Inset,
+		Row,
+		Thumb,
 	}
 
 	/// <summary>
@@ -120,12 +217,14 @@ namespace EveOPreview.View.Windowless
 		Hover,
 		// mockup-missing.md 1: a button held down
 		Pressed,
-		// mockup-missing.md 2: the element with the keyboard focus
+		// The element with the keyboard focus: drawn for the kinds 00 section 2 draws (FocusRing); still empty for the tabs, chips, colour
+		// tiles, number boxes, the title bar's buttons, a key box's x, the up and down and icon buttons, 03's slider and the side menu
 		KeyboardFocus,
 		// mockup-missing.md 3: an open drop-down list (its popup, rows, the current and the hovered row)
 		OpenList,
-		// mockup-missing.md 4: a list's scroll bar
-		ScrollBar,
+		// The scroll bar's thumb under the pointer and while it is dragged (its rest look is drawn: the Scroll tokens)
+		ScrollThumbHover,
+		ScrollThumbDragged,
 		// mockup-missing.md 5: the dragged row while a drag is under way
 		DragUnderWay,
 		// mockup-missing.md 5: where a drop would land (the drop line, the box that takes it)
@@ -136,10 +235,9 @@ namespace EveOPreview.View.Windowless
 		FontPicker,
 		// mockup-missing.md "Still for all pages": a cut user-data name's full text on hover
 		Tooltip,
-		// Not in mockup-missing.md: the selected characters of a text box (drew it in the system's colours; asked)
-		TextSelection,
 		// The disabled look of the kinds whose disabled state no mock-up draws (a label, an icon, a list, a row, a side-menu item, a pill, a
-		// swatch); buttons, text boxes, key boxes and drop-downs draw tokens.md's disabled colours
+		// swatch, a segmented bar, a tab strip, a chip, 03's slider, and 03's check box while it is ticked); buttons, text boxes, key boxes,
+		// drop-downs, check boxes, 02's slider and the colour tiles draw their pages' disabled looks
 		Disabled,
 	}
 
@@ -153,6 +251,9 @@ namespace EveOPreview.View.Windowless
 		public Token? Text { get; init; }
 
 		public Token? Icon { get; init; }
+
+		/// <summary>The keyboard focus's mark (StateSlot.KeyboardFocus), drawn over the element after every element is drawn.</summary>
+		public FocusRing? Ring { get; init; }
 	}
 
 	/// <summary>
@@ -160,7 +261,7 @@ namespace EveOPreview.View.Windowless
 	/// thread and kept (a GDI+ object is used by one thread at a time). Palette.Current is the theme the windows draw in; setting it raises
 	/// Changed, and each canvas repaints from the other theme's palette
 	/// </summary>
-	public sealed class Palette
+	public sealed partial class Palette
 	{
 		// tokens.md "Colours, dark theme (default)"; values
 		private static readonly Dictionary<Token, Color> DarkValues = new Dictionary<Token, Color>
@@ -355,8 +456,20 @@ namespace EveOPreview.View.Windowless
 			["IconUrns"] = Token.SwatchViolet,
 		};
 
-		// The state looks the drawing give (StateSlot). Empty until they come: no slot has a look
-		private static readonly Dictionary<(ElementKind Kind, StateSlot Slot), StateLook> StateLooks = new Dictionary<(ElementKind Kind, StateSlot Slot), StateLook>();
+		// The state looks the drawing give (StateSlot); a slot without an entry for a kind is empty. The keyboard focus: 00 section 2 (rule
+		// lines 947-949): the outer ring on standalone controls, the inset one on boxes, the row's on a list's row (a list draws its focus on
+		// its selected row), and the slider's own ring round its thumb
+		private static readonly Dictionary<(ElementKind Kind, StateSlot Slot), StateLook> StateLooks = new Dictionary<(ElementKind Kind, StateSlot Slot), StateLook>
+		{
+			[(ElementKind.Button, StateSlot.KeyboardFocus)] = new StateLook { Ring = FocusRing.Outer },
+			[(ElementKind.CheckBox, StateSlot.KeyboardFocus)] = new StateLook { Ring = FocusRing.Outer },
+			[(ElementKind.Segmented, StateSlot.KeyboardFocus)] = new StateLook { Ring = FocusRing.Outer },
+			[(ElementKind.Slider, StateSlot.KeyboardFocus)] = new StateLook { Ring = FocusRing.Thumb },
+			[(ElementKind.TextField, StateSlot.KeyboardFocus)] = new StateLook { Ring = FocusRing.Inset },
+			[(ElementKind.KeyBox, StateSlot.KeyboardFocus)] = new StateLook { Ring = FocusRing.Inset },
+			[(ElementKind.DropDown, StateSlot.KeyboardFocus)] = new StateLook { Ring = FocusRing.Inset },
+			[(ElementKind.ListBox, StateSlot.KeyboardFocus)] = new StateLook { Ring = FocusRing.Row },
+		};
 
 		public static readonly Palette Dark = new Palette(Theme.Dark, DarkValues);
 
@@ -379,6 +492,11 @@ namespace EveOPreview.View.Windowless
 			foreach (KeyValuePair<Token, Color> swatch in SwatchValues)
 			{
 				this._values[swatch.Key] = swatch.Value;
+			}
+
+			foreach (KeyValuePair<Token, Color> control in Palette.ControlValues(theme))
+			{
+				this._values[control.Key] = control.Value;
 			}
 		}
 

@@ -10,8 +10,10 @@ namespace EveOPreview.View.Windowless
 	/// The engine draws all of it with MockupText; a real borderless TextBox under it, with an empty window region so nothing of it ever shows,
 	/// does the typing: the caret position, the selection, the clipboard and input methods (README section 6). A plain single click puts the
 	/// caret on the character boundary nearest as drawn; a drag selects from there; Shift+click extends from the anchor; a double-click selects
-	/// the word as the box's own double-click does (README section 9 point 3). The selection's look is an empty slot (StateSlot.TextSelection),
-	/// asked of
+	/// the word as the box's own double-click does (README section 9 point 3). Selected text (all-pages-text-box-selected-text.html) stands on a
+	/// band one line box and 1 px above and below it high, from its first letter to its last with nothing added at the sides, so no letter
+	/// moves; its letters take the selection's colour. While the box has the focus the band is the selection's colour and the caret stays at the
+	/// selection's moving end; without the focus the band is the unfocused one and there is no caret
 	/// </summary>
 	public class TextFieldElement : Element
 	{
@@ -22,6 +24,8 @@ namespace EveOPreview.View.Windowless
 		public const float CaretWidth = 1f;
 		public const float CaretHeight = 12f;
 		public const float CaretGap = 1f;
+		// The selection's band above and below the line box (.sel-txt's "padding: 1px"; its 1 px at the sides is not drawn)
+		public const float SelectionPadding = 1f;
 
 		private readonly HiddenTextBox _box;
 		private readonly Timer _blink;
@@ -98,6 +102,8 @@ namespace EveOPreview.View.Windowless
 		public override bool Focusable => true;
 
 		public override AccessibleRole Role => AccessibleRole.Text;
+
+		internal override (RectangleF Bounds, float Radius)? FocusTarget => (this.Bounds, FieldRadius);
 
 		/// <summary>A field with no label beside it is named by its placeholder for a screen reader.</summary>
 		public override string AccessibleNameText => string.IsNullOrEmpty(this.ScreenReaderName) ? this.Placeholder : this.ScreenReaderName;
@@ -270,10 +276,16 @@ namespace EveOPreview.View.Windowless
 			return best;
 		}
 
-		/// <summary>The caret's bounds in device px (1 x 12, 1 px after the text before the caret, or after the placeholder), or empty while none shows.</summary>
+		// The caret's index: the selection's moving end (its start while selected leftward)
+		private int CaretIndex => this.CaretAtStart || this._box.SelectionLength == 0 ? this._box.SelectionStart : this._box.SelectionStart + this._box.SelectionLength;
+
+		/// <summary>
+		/// The caret's bounds in device px (1 x 12, 1 px after the text before the caret, or after the placeholder; with a selection at its moving
+		/// end), or empty while none shows
+		/// </summary>
 		internal Rectangle CaretBounds(bool focused)
 		{
-			if (!focused || this._box.SelectionLength > 0)
+			if (!focused)
 			{
 				return Rectangle.Empty;
 			}
@@ -281,7 +293,7 @@ namespace EveOPreview.View.Windowless
 			float scale = this.Scale;
 			float before = this._box.TextLength == 0
 				? this.Measure(this.Placeholder)
-				: this.Measure(this._box.Text.Substring(0, Math.Min(this._box.SelectionStart, this._box.TextLength)));
+				: this.Measure(this._box.Text.Substring(0, Math.Min(this.CaretIndex, this._box.TextLength)));
 			int x = (int)Math.Round(this.TextOrigin() + before, MidpointRounding.AwayFromZero) + PaintContext.ToDevice(CaretGap, scale);
 			int height = PaintContext.ToDevice(CaretHeight, scale);
 			Rectangle device = PaintContext.ToDevice(this.Bounds, scale);
@@ -291,13 +303,36 @@ namespace EveOPreview.View.Windowless
 		/// <summary>Whether the caret shows now: the box has the focus and the blink is on.</summary>
 		internal bool CaretShown => this._box.Focused && this._caretOn;
 
-		public override void Paint(PaintContext context)
+		/// <summary>The selection's band in device px (empty with nothing selected): from its first letter to its last, as the field draws them.</summary>
+		internal RectangleF SelectionBounds
 		{
-			this.PaintField(context, this.CaretShown);
+			get
+			{
+				if (this._box.SelectionLength == 0 || this._box.TextLength == 0)
+				{
+					return RectangleF.Empty;
+				}
+
+				string text = this._box.Text;
+				int start = Math.Min(this._box.SelectionStart, text.Length);
+				int end = Math.Min(start + this._box.SelectionLength, text.Length);
+				float origin = this.TextOrigin();
+				float left = origin + this.Measure(text.Substring(0, start));
+				float right = origin + this.Measure(text.Substring(0, end));
+				float scale = this.Scale;
+				float height = (1.15f * EngineFonts.SizePx(FontRole.Body) * scale) + (2f * SelectionPadding * scale);
+				float middle = (this.Bounds.Top + (this.Bounds.Height / 2f)) * scale;
+				return new RectangleF(left, middle - (height / 2f), right - left, height);
+			}
 		}
 
-		/// <summary>The whole field with the caret as it is while it has the focus (focused) or not: a picture of either state.</summary>
-		internal void PaintField(PaintContext context, bool caret)
+		public override void Paint(PaintContext context)
+		{
+			this.PaintField(context, this._box.Focused, this.CaretShown);
+		}
+
+		/// <summary>The whole field as it is while it has the focus (focused; caret: the blink's on) or not: a picture of either state.</summary>
+		internal void PaintField(PaintContext context, bool focused, bool caret)
 		{
 			ElementStates states = this.State;
 			(Token fill, Token border, Token text) = Palette.Resolve(ElementKind.TextField, states, Token.InputBack, Token.InputBorder, Token.InputText);
@@ -320,7 +355,19 @@ namespace EveOPreview.View.Windowless
 			float line = context.LineBox(FontRole.Body, 1.15f);
 			float lineTop = device.Top + ((device.Height - line) / 2f);
 			MockupText.DrawLine(g, shown, this.DrawFont, context.Palette[empty && !disabled ? Token.Placeholder : text], this.TextOrigin(), lineTop, line);
-			Rectangle caretBounds = this.CaretBounds(caret);
+			RectangleF selection = disabled ? RectangleF.Empty : this.SelectionBounds;
+			if (!selection.IsEmpty)
+			{
+				// The band, and the same line again in the selection's colour inside it only: every letter where it was
+				(Token band, Token letters) = focused ? (Token.SelectionBack, Token.SelectionText) : (Token.SelectionUnfocusedBack, Token.SelectionUnfocusedText);
+				System.Drawing.Drawing2D.GraphicsState inside = g.Save();
+				g.SetClip(selection, System.Drawing.Drawing2D.CombineMode.Intersect);
+				g.FillRectangle(context.Palette.Brush(band), selection);
+				MockupText.DrawLine(g, shown, this.DrawFont, context.Palette[letters], this.TextOrigin(), lineTop, line);
+				g.Restore(inside);
+			}
+
+			Rectangle caretBounds = this.CaretBounds(focused && caret);
 			if (!caretBounds.IsEmpty)
 			{
 				context.FillDevice(caretBounds, Token.Caret);

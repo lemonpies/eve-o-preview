@@ -69,6 +69,26 @@ namespace EveOPreview.View.Windowless
 			return font;
 		}
 
+		/// <summary>The family the browser draws a symbol the mock-ups' font lacks in (a check box's "✓").</summary>
+		public const string SymbolFamily = "Segoe UI Symbol";
+
+		[ThreadStatic]
+		private static Dictionary<(float, bool), Font> _symbols;
+
+		/// <summary>The symbol font at a px size (100 %) times a scale; kept: never disposed by the caller.</summary>
+		public static Font Symbol(float sizePx, bool bold, float scale)
+		{
+			Dictionary<(float, bool), Font> symbols = EngineFonts._symbols ??= new Dictionary<(float, bool), Font>();
+			float size = sizePx * scale;
+			if (!symbols.TryGetValue((size, bold), out Font font))
+			{
+				font = new Font(EngineFonts.SymbolFamily, size, bold ? FontStyle.Bold : FontStyle.Regular, GraphicsUnit.Pixel);
+				symbols[(size, bold)] = font;
+			}
+
+			return font;
+		}
+
 		/// <summary>A one-line text's width in logical px (100 %), as MockupText draws it: what the layout measures with.</summary>
 		public static float TextWidth(string text, FontRole role, string language)
 		{
@@ -262,6 +282,113 @@ namespace EveOPreview.View.Windowless
 
 			this.Graphics.PixelOffsetMode = offset;
 			this.Graphics.SmoothingMode = smoothing;
+		}
+
+		/// <summary>
+		/// The keyboard focus's mark round a logical rectangle whose corners have a logical radius (00-shared-states-and-pickers.html 259-262):
+		/// Outer 2 px from 1 px outside it, Inset its 2 px inside edge (the 1 px border and the 1 px shadow within it), Row the 2 px inside a
+		/// row's edge, all in the accent colour; Thumb 2 px from 2 px outside a slider's thumb, in the slider's focus colour. An outline follows
+		/// the corner radius grown by its distance from the edge, as the browser draws it
+		/// </summary>
+		public void FocusRing(FocusRing ring, RectangleF logical, float radius)
+		{
+			Rectangle device = this.Device(logical);
+			int r = this.Px(radius);
+			(int from, int to, Token token) = ring switch
+			{
+				Windowless.FocusRing.Outer => (this.Px(1f), this.Px(3f), Token.Accent),
+				Windowless.FocusRing.Thumb => (this.Px(2f), this.Px(4f), Token.SliderFocusRing),
+				_ => (-this.Px(2f), 0, Token.Accent),
+			};
+			Rectangle outer = Rectangle.Inflate(device, to, to);
+			Rectangle inner = Rectangle.Inflate(device, from, from);
+			int outerRadius = r > 0 ? Math.Max(0, r + to) : 0;
+			int innerRadius = r > 0 ? Math.Max(0, r + from) : 0;
+			this.RingDevice(outer, outerRadius, inner, innerRadius, this.Palette[token]);
+		}
+
+		/// <summary>The band between two rounded device rectangles (the inner one inside the outer), in a colour; corners smoothed.</summary>
+		public void RingDevice(Rectangle outer, int outerRadius, Rectangle inner, int innerRadius, Color color)
+		{
+			if (outer.Width <= 0 || outer.Height <= 0)
+			{
+				return;
+			}
+
+			SmoothingMode smoothing = this.Graphics.SmoothingMode;
+			PixelOffsetMode offset = this.Graphics.PixelOffsetMode;
+			this.Graphics.SmoothingMode = outerRadius > 0 || innerRadius > 0 ? SmoothingMode.AntiAlias : SmoothingMode.None;
+			this.Graphics.PixelOffsetMode = PixelOffsetMode.Half;
+			using (GraphicsPath ring = PaintContext.RoundedPath(outer, outerRadius))
+			using (SolidBrush brush = new SolidBrush(color))
+			{
+				if (inner.Width > 0 && inner.Height > 0)
+				{
+					using (GraphicsPath hole = PaintContext.RoundedPath(inner, innerRadius))
+					{
+						ring.AddPath(hole, false);
+					}
+				}
+
+				ring.FillMode = FillMode.Alternate;
+				this.Graphics.FillPath(brush, ring);
+			}
+
+			this.Graphics.PixelOffsetMode = offset;
+			this.Graphics.SmoothingMode = smoothing;
+		}
+
+		/// <summary>A rounded device rectangle filled in a colour (user data: a colour tile's, a chip's dot), corners smoothed.</summary>
+		public void FillRoundedDevice(Rectangle device, int radius, Color color)
+		{
+			this.RingDevice(device, radius, Rectangle.Empty, 0, color);
+		}
+
+		/// <summary>A box rounded at its top corners only (a raised tab, CSS "radius r r 0 0"), filled.</summary>
+		public void TopRoundedBox(RectangleF logical, float radius, Token fill)
+		{
+			Rectangle r = this.Device(logical);
+			int d = Math.Min(2 * this.Px(radius), Math.Min(r.Width, 2 * r.Height));
+			if (r.Width <= 0 || r.Height <= 0)
+			{
+				return;
+			}
+
+			if (d <= 0)
+			{
+				this.FillDevice(r, fill);
+				return;
+			}
+
+			SmoothingMode smoothing = this.Graphics.SmoothingMode;
+			PixelOffsetMode offset = this.Graphics.PixelOffsetMode;
+			this.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+			this.Graphics.PixelOffsetMode = PixelOffsetMode.Half;
+			using (GraphicsPath path = new GraphicsPath())
+			{
+				path.AddArc(r.Left, r.Top, d, d, 180, 90);
+				path.AddArc(r.Right - d, r.Top, d, d, 270, 90);
+				path.AddLine(r.Right, r.Bottom, r.Left, r.Bottom);
+				path.CloseFigure();
+				this.Graphics.FillPath(this.Palette.Brush(fill), path);
+			}
+
+			this.Graphics.PixelOffsetMode = offset;
+			this.Graphics.SmoothingMode = smoothing;
+		}
+
+		/// <summary>
+		/// A symbol glyph (a check box's tick "✓") centred in a logical rectangle, at a px size with the CSS line height 1. The mock-ups' font has
+		/// no such glyph, and the browser draws it in Segoe UI Symbol, so the engine does too
+		/// </summary>
+		public void Glyph(string glyph, float sizePx, bool bold, Token color, RectangleF logical)
+		{
+			Font font = EngineFonts.Symbol(sizePx, bold, this.Scale);
+			float width = MockupText.Width(glyph, font);
+			float line = sizePx * this.Scale;
+			float left = (((logical.Left + logical.Right) / 2f) * this.Scale) - (width / 2f);
+			float top = (((logical.Top + logical.Bottom) / 2f) * this.Scale) - (line / 2f);
+			MockupText.DrawLine(this.Graphics, glyph, font, this.Palette[color], left, top, line);
 		}
 
 		/// <summary>A rounded rectangle's outline on device px (radius 0: a plain rectangle).</summary>

@@ -1,0 +1,275 @@
+using System;
+using System.Drawing;
+using System.Windows.Forms;
+
+namespace EveOPreview.View.Windowless
+{
+	/// <summary>
+	/// A check box's look: Glyph the 13 px box of 01, 02 and 07 (.ck .g, ticked in the accent's dark blue with a light tick), Filled the 13 px
+	/// box of 03 and 04 (.cb .box, filled with the accent and a dark bold tick when ticked), FilledSmall 03's 12 px one (.cb.sm)
+	/// </summary>
+	public enum CheckBoxStyle
+	{
+		Glyph,
+		Filled,
+		FilledSmall,
+	}
+
+	/// <summary>
+	/// A drawn check box and its label (02 321-330, 01 170-185, 07 258-273, 03 194-204): the box, radius 3 with a 1 px border, the "✓" in it
+	/// while ticked, and the label 6 px after it (5 px for the small one). A click on the box or the label, Space or Enter ticks or clears it.
+	/// Centred on its line, or with AlignTop its box 1 px below the label's top (the CSS "align-items: flex-start" with the box's 1 px top
+	/// margin), where a Wrap label wraps in its width
+	/// </summary>
+	public class CheckBoxElement : Element
+	{
+		public const float BoxSize = 13f;
+		public const float SmallBoxSize = 12f;
+		public const float BoxRadius = 3f;
+		public const float Gap = 6f;
+		public const float SmallGap = 5f;
+		public const float BoxTop = 1f;
+		public const string Tick = "✓";
+		public const float GlyphTickSize = 9.5f;
+		public const float FilledTickSize = 9f;
+		public const float SmallTickSize = 8.5f;
+
+		private bool _checked;
+
+		public CheckBoxElement(string name, string text, CheckBoxStyle style = CheckBoxStyle.Glyph)
+			: base(name)
+		{
+			this.Text = text;
+			this.Style = style;
+			this.AlignTop = style == CheckBoxStyle.Filled;
+			// 01's and 07's labels are 1.25 lines high (.ck line-height), 03's the body's 1.15
+			this.LineFactor = style == CheckBoxStyle.Glyph ? 1.25f : 1.15f;
+		}
+
+		/// <summary>Raised when the box is ticked or cleared (by the user or by the page).</summary>
+		public event EventHandler CheckedChanged;
+
+		public override ElementKind Kind => ElementKind.CheckBox;
+
+		public CheckBoxStyle Style { get; }
+
+		/// <summary>The box 1 px below the label's top instead of centred on its line (01's and 03's rows).</summary>
+		public bool AlignTop { get; set; }
+
+		/// <summary>The label wraps in its width (01's long labels); a wrapped label is top-aligned.</summary>
+		public bool Wrap { get; set; }
+
+		public float LineFactor { get; set; }
+
+		public bool Checked
+		{
+			get => this._checked;
+			set
+			{
+				if (this._checked == value)
+				{
+					return;
+				}
+
+				this._checked = value;
+				this.Invalidate();
+				this.CheckedChanged?.Invoke(this, EventArgs.Empty);
+			}
+		}
+
+		public override bool Focusable => true;
+
+		public override AccessibleRole Role => AccessibleRole.CheckButton;
+
+		protected override ElementStates OwnStates => this._checked ? ElementStates.Checked : ElementStates.None;
+
+		private bool Small => this.Style == CheckBoxStyle.FilledSmall;
+
+		private float Box => this.Small ? SmallBoxSize : BoxSize;
+
+		private float LabelGap => this.Small ? SmallGap : Gap;
+
+		private FontRole LabelFont => this.Small ? FontRole.Small : FontRole.Body;
+
+		/// <summary>The box's bounds in logical px.</summary>
+		public RectangleF BoxBounds
+		{
+			get
+			{
+				RectangleF b = this.Bounds;
+				float top = this.AlignTop || this.Wrap ? b.Top + BoxTop : b.Top + ((b.Height - this.Box) / 2f);
+				return new RectangleF(b.Left, top, this.Box, this.Box);
+			}
+		}
+
+		/// <summary>The width of the box, the gap and the one-line label in a language, in logical px.</summary>
+		public float WidthFor(string language)
+		{
+			return this.Box + this.LabelGap + EngineFonts.TextWidth(this.Text, this.LabelFont, language);
+		}
+
+		internal override (RectangleF Bounds, float Radius)? FocusTarget => (this.BoxBounds, BoxRadius);
+
+		public override void Click(PointF point)
+		{
+			this.Activate();
+		}
+
+		public override void Activate()
+		{
+			if (this.IsLive)
+			{
+				this.Checked = !this._checked;
+			}
+		}
+
+		public override void Paint(PaintContext context)
+		{
+			ElementStates states = this.State;
+			bool disabled = (states & ElementStates.Disabled) != 0;
+			(Token back, Token border, Token tick, Token label) = this.Tokens(disabled);
+			(back, border, label) = Palette.Resolve(ElementKind.CheckBox, states, back, border, label);
+			RectangleF box = this.BoxBounds;
+			context.Box(box, BoxRadius, back, border);
+			if (this._checked)
+			{
+				float size = this.Style == CheckBoxStyle.Glyph ? GlyphTickSize : this.Small ? SmallTickSize : FilledTickSize;
+				context.Glyph(Tick, size, this.Style != CheckBoxStyle.Glyph, tick, box);
+			}
+
+			RectangleF b = this.Bounds;
+			float left = box.Right + this.LabelGap;
+			RectangleF text = new RectangleF(left, b.Top, Math.Max(0f, b.Right - left), b.Height);
+			if (this.Wrap)
+			{
+				context.Wrapped(this.Text, this.LabelFont, label, text, this.LineFactor);
+			}
+			else if (this.AlignTop)
+			{
+				context.Text(this.Text, this.LabelFont, label, new RectangleF(left, b.Top, text.Width, this.LineFactor * EngineFonts.SizePx(this.LabelFont)), false, this.LineFactor);
+			}
+			else
+			{
+				context.Text(this.Text, this.LabelFont, label, text, false, this.LineFactor);
+			}
+		}
+
+		// The box's back, border and tick and the label's colour, as the style's page draws them ticked or not, disabled or not
+		private (Token Back, Token Border, Token Tick, Token Label) Tokens(bool disabled)
+		{
+			if (this.Style == CheckBoxStyle.Glyph)
+			{
+				if (disabled)
+				{
+					// 01 183-185 and 384-386
+					return this._checked
+						? (Token.CheckDisabledOnBack, Token.CheckDisabledOnBorder, Token.CheckDisabledOnTick, Token.CheckDisabledText)
+						: (Token.CheckDisabledBack, Token.CheckDisabledBorder, Token.CheckDisabledOnTick, Token.CheckDisabledText);
+				}
+
+				return this._checked
+					? (Token.CheckOnBack, Token.CheckOnBorder, Token.CheckTick, Token.Text)
+					: (Token.CheckBack, Token.CheckBorder, Token.CheckTick, Token.Text);
+			}
+
+			// 03 draws a disabled box only cleared (641-642); ticked and disabled it keeps the ticked box (the Disabled slot) beside the
+			// disabled label
+			if (disabled && !this._checked)
+			{
+				return (Token.FilledCheckDisabledBack, Token.FilledCheckDisabledBorder, Token.FilledCheckTick, Token.FilledCheckDisabledText);
+			}
+
+			return this._checked
+				? (Token.FilledCheckOn, Token.FilledCheckOn, Token.FilledCheckTick, disabled ? Token.FilledCheckDisabledText : Token.Text)
+				: (Token.CheckBack, Token.FilledCheckBorder, Token.FilledCheckTick, Token.Text);
+		}
+	}
+
+	/// <summary>
+	/// A chip (02 532-541: 22 high, 8 px side padding, radius 5, a 1 px border, the small font): a 7 px dot in the chip's own colour, 5 px
+	/// before its text; on, it takes the accent's colours. A click, Space or Enter turns it on or off. Its focus and disabled looks are empty
+	/// slots
+	/// </summary>
+	public class ChipElement : Element
+	{
+		public const float Height = 22f;
+		public const float Padding = 8f;
+		public const float Dot = 7f;
+		public const float DotGap = 5f;
+		public const float ChipRadius = 5f;
+		public const float BorderWidth = 1f;
+
+		private bool _on;
+
+		public ChipElement(string name, string text, Color dot)
+			: base(name)
+		{
+			this.Text = text;
+			this.DotColor = dot;
+		}
+
+		/// <summary>Raised when the chip is turned on or off.</summary>
+		public event EventHandler Toggled;
+
+		public override ElementKind Kind => ElementKind.Chip;
+
+		/// <summary>The dot's colour: the chip's own (user data, as a colour tile's).</summary>
+		public Color DotColor { get; set; }
+
+		public bool On
+		{
+			get => this._on;
+			set
+			{
+				if (this._on == value)
+				{
+					return;
+				}
+
+				this._on = value;
+				this.Invalidate();
+				this.Toggled?.Invoke(this, EventArgs.Empty);
+			}
+		}
+
+		public override bool Focusable => true;
+
+		public override AccessibleRole Role => AccessibleRole.CheckButton;
+
+		protected override ElementStates OwnStates => this._on ? ElementStates.Checked : ElementStates.None;
+
+		/// <summary>The chip's width for its text in a language, in logical px.</summary>
+		public static float WidthFor(string text, string language)
+		{
+			return (2f * (BorderWidth + Padding)) + Dot + DotGap + EngineFonts.TextWidth(text, FontRole.Small, language);
+		}
+
+		public override void Click(PointF point)
+		{
+			this.Activate();
+		}
+
+		public override void Activate()
+		{
+			if (this.IsLive)
+			{
+				this.On = !this._on;
+			}
+		}
+
+		public override void Paint(PaintContext context)
+		{
+			RectangleF b = this.Bounds;
+			(Token back, Token border, Token text) = this._on
+				? (Token.ChipOnBack, Token.ChipOnBorder, Token.ChipOnText)
+				: (Token.ChipBack, Token.ChipBorder, Token.ChipText);
+			(back, border, text) = Palette.Resolve(ElementKind.Chip, this.State, back, border, text);
+			context.Box(b, ChipRadius, back, border);
+			RectangleF dot = new RectangleF(b.Left + BorderWidth + Padding, b.Top + ((b.Height - Dot) / 2f), Dot, Dot);
+			Rectangle device = context.Device(dot);
+			context.FillRoundedDevice(device, device.Width / 2, this.DotColor);
+			float left = dot.Right + DotGap;
+			context.Text(this.Text, FontRole.Small, text, new RectangleF(left, b.Top, Math.Max(0f, b.Right - BorderWidth - Padding - left), b.Height));
+		}
+	}
+}
