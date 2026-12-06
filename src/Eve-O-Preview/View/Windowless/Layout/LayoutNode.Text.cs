@@ -25,6 +25,26 @@ namespace EveOPreview.View.Windowless.Layout
 
 		public TextData Text => this.Data.Text;
 
+		/// <summary>
+		/// How far a line stands from the content's left when it has room to spare: by text-align, or in a flex box (a button's text) by
+		/// justify-content, as the browser places it
+		/// </summary>
+		internal float AlignShift(float spare)
+		{
+			string align = this.Text.Flex && this.Data.Justify != null && this.Data.Justify != "normal" ? this.Data.Justify : this.Text.Align;
+			switch (align)
+			{
+				case "center":
+					return spare / 2f;
+				case "right":
+				case "end":
+				case "flex-end":
+					return spare;
+				default:
+					return 0f;
+			}
+		}
+
 		/// <summary>The lines it was laid out in, placed in the view.</summary>
 		public IReadOnlyList<LayoutLine> Lines { get; private set; } = new List<LayoutLine>();
 
@@ -109,7 +129,7 @@ namespace EveOPreview.View.Windowless.Layout
 			float left = x + this.InsetStart(true);
 			foreach (LayoutLine line in lines)
 			{
-				float shift = this.Text.Align == "center" ? (content - line.Width) / 2f : (this.Text.Align == "right" || this.Text.Align == "end" ? content - line.Width : 0f);
+				float shift = this.AlignShift(content - line.Width);
 				foreach (LayoutRun run in line.Runs)
 				{
 					run.X += left + shift;

@@ -149,7 +149,7 @@ namespace EveOPreview.View.Windowless.Layout
 				float left = node.Floor.X + node.Data.PadAt(3) + node.Data.BorderAt(3);
 				for (int k = 0; k < lines.Count; k++)
 				{
-					float shift = node.Text.Align == "center" ? (node.Room - lines[k].Width) / 2f : (node.Text.Align == "right" || node.Text.Align == "end" ? node.Room - lines[k].Width : 0f);
+					float shift = node.AlignShift(node.Room - lines[k].Width);
 					foreach (LayoutRun run in lines[k].Runs.Where(r => r.Element != null))
 					{
 						places[run.Element] = (left + shift + run.X, k);
@@ -177,7 +177,7 @@ namespace EveOPreview.View.Windowless.Layout
 
 		internal void Overflow(LayoutNode node, bool horizontal, float px)
 		{
-			this._overflows.Add($"{this.View.Name}/{node.Name}: its children need {px:0.##} px more {(horizontal ? "width" : "height")} than it has");
+			this._overflows.Add(FormattableString.Invariant($"{this.View.Name}/{node.Name}: its children need {px:0.##} px more {(horizontal ? "width" : "height")} than it has"));
 		}
 
 		/// <summary>The width the view needs with the current forms (at least its English width).</summary>
@@ -274,7 +274,7 @@ namespace EveOPreview.View.Windowless.Layout
 				}
 				else if (widest > content + 0.5f)
 				{
-					string entry = $"{view}/{text.Name}: \"{text.Text.English}\" needs {widest:0.##} px, has {content:0.##} px";
+					string entry = FormattableString.Invariant($"{view}/{text.Name}: \"{text.Text.English}\" needs {widest:0.##} px, has {content:0.##} px");
 					if (text.Text.Sample && text.Text.Ellipsis)
 					{
 						report.UserDataCut.Add(entry);
@@ -296,7 +296,7 @@ namespace EveOPreview.View.Windowless.Layout
 					float need = text.Lines.Count <= 1 ? scaled.OneLine : scaled.Wrap(content).Max(l => l.Width);
 					if (need > content + 0.5f)
 					{
-						report.ScaledCut.Add($"{view}/{text.Name} at {scale * 100:0} %: needs {need:0.##} px of {content:0.##} (100 % px)");
+						report.ScaledCut.Add(FormattableString.Invariant($"{view}/{text.Name} at {scale * 100:0} %: needs {need:0.##} px of {content:0.##} (100 % px)"));
 					}
 				}
 			}
@@ -319,7 +319,7 @@ namespace EveOPreview.View.Windowless.Layout
 				float over = LayoutPass.Outside(node.Bounds, parent.Bounds) - LayoutPass.Outside(node.Floor, parent.Floor);
 				if (over > 0.5f)
 				{
-					report.LeavesBox.Add($"{view}/{node.Name} leaves {parent.Name} by {over:0.##} px");
+					report.LeavesBox.Add(FormattableString.Invariant($"{view}/{node.Name} leaves {parent.Name} by {over:0.##} px"));
 				}
 			}
 
@@ -334,7 +334,7 @@ namespace EveOPreview.View.Windowless.Layout
 						float was = LayoutPass.Overlap(flow[i].Floor, flow[j].Floor);
 						if (now > was + 0.5f)
 						{
-							report.Overlaps.Add($"{view}/{flow[i].Name} overlaps {flow[j].Name} ({now:0.##} px²)");
+							report.Overlaps.Add(FormattableString.Invariant($"{view}/{flow[i].Name} overlaps {flow[j].Name} ({now:0.##} px²)"));
 						}
 					}
 				}
@@ -351,12 +351,12 @@ namespace EveOPreview.View.Windowless.Layout
 				// More than 1 px wider: 1 px itself is the synthetic bold's offset MockupText counts and the browser's advance doesn't
 				if (measured - text.Room > 1.005f && !(text.Text.Sample && text.Text.Ellipsis))
 				{
-					report.MeasuringDifferences.Add($"{entry} MockupText {measured:0.##} px, room {text.Room:0.##} px (the browser's {text.Text.MaxContent - text.Insets:0.##} px)");
+					report.MeasuringDifferences.Add(FormattableString.Invariant($"{entry} MockupText {measured:0.##} px, room {text.Room:0.##} px (the browser's {text.Text.MaxContent - text.Insets:0.##} px)"));
 				}
 			}
 			else if (runs.Wrap(text.Room).Count != text.EnglishLines)
 			{
-				report.MeasuringDifferences.Add($"{entry} MockupText wraps it in {runs.Wrap(text.Room).Count} lines at {text.Room:0.##} px, the browser in {text.EnglishLines}");
+				report.MeasuringDifferences.Add(FormattableString.Invariant($"{entry} MockupText wraps it in {runs.Wrap(text.Room).Count} lines at {text.Room:0.##} px, the browser in {text.EnglishLines}"));
 			}
 		}
 
