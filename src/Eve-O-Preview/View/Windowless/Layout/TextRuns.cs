@@ -220,10 +220,40 @@ namespace EveOPreview.View.Windowless.Layout
 			return width + (this._flex && items > 1 ? this._gap * (items - 1) : 0f);
 		}
 
-		/// <summary>The lines the text takes at a width (each line's runs placed from 0).</summary>
+		/// <summary>
+		/// The lines the text takes at a width (each line's runs placed from 0). In a flex box the elements before the text (a side-menu item's
+		/// icon) are items of their own beside it: the text wraps in its own column, so a second line starts where the text starts
+		/// </summary>
 		public IReadOnlyList<LayoutLine> Wrap(float width)
 		{
 			List<Atom> atoms = this.Atoms();
+			List<Atom> lead = this._flex ? atoms.TakeWhile(a => a.Segment.Element != null).ToList() : new List<Atom>();
+			if (lead.Count == 0 || lead.Count == atoms.Count)
+			{
+				return this.Break(atoms, width).Select(this.Place).ToList();
+			}
+
+			float column = this.LineWidth(lead) + this._gap;
+			List<List<Atom>> lines = this.Break(atoms.Skip(lead.Count).ToList(), width - column);
+			List<LayoutLine> placed = new List<LayoutLine> { this.Place(lead.Concat(lines[0]).ToList()) };
+			foreach (List<Atom> line in lines.Skip(1))
+			{
+				LayoutLine next = this.Place(line);
+				foreach (LayoutRun run in next.Runs)
+				{
+					run.X += column;
+				}
+
+				next.Width += column;
+				placed.Add(next);
+			}
+
+			return placed;
+		}
+
+		// The atoms on lines at a width: each line takes atoms up to a break point while they fit; a word never splits
+		private List<List<Atom>> Break(List<Atom> atoms, float width)
+		{
 			List<List<Atom>> lines = new List<List<Atom>>();
 			List<Atom> line = new List<Atom>();
 			List<Atom> sinceBreak = new List<Atom>();
@@ -254,7 +284,7 @@ namespace EveOPreview.View.Windowless.Layout
 				lines.Add(line);
 			}
 
-			return lines.Select(this.Place).ToList();
+			return lines;
 		}
 
 		/// <summary>The narrowest width at which the text takes at most a number of lines (the second-line form of a one-line text).</summary>
