@@ -34,7 +34,7 @@ namespace EveOPreview.View.Windowless.Layout
 		[JsonProperty("edge")]
 		public string Edge { get; set; }
 
-		/// <summary>The growth readings not yet approved that this data was made with (empty in every committed file).</summary>
+		/// <summary>The approved growth readings (D1-D3) this data was made with; one switched off where a mock-up draws otherwise.</summary>
 		[JsonProperty("readings")]
 		public List<string> Readings { get; set; } = new List<string>();
 
@@ -254,7 +254,7 @@ namespace EveOPreview.View.Windowless.Layout
 		[JsonProperty("runRole")]
 		public string RunRole { get; set; }
 
-		/// <summary>Where the text's growth goes: right, left, down, D1-D3 (proposals) or "spec: ..." (the page spec's reading).</summary>
+		/// <summary>Where the text's growth goes: right, left, down or D1-D3 (the approved readings, 2026-12-06), from the CSS or the page spec's growth table.</summary>
 		[JsonProperty("growth")]
 		public string Growth { get; set; }
 

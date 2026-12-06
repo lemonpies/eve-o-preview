@@ -219,8 +219,8 @@ namespace EveOPreview.View.Windowless.Layout
 	}
 
 	/// <summary>
-	/// A text of a label column (D1, a proposal to the form rows' label column, .frow .fl): the labels that share one fixed width in one
-	/// container grow as one column, so each needs what the widest needs
+	/// A text of a label column (D1, approved unless a mock-up draws otherwise: the form rows' label column, .frow .fl): the labels that share one fixed width in one container grow as
+	/// one column, so each needs what the widest needs
 	/// </summary>
 	public sealed class LabelColumnNode : TextNode
 	{

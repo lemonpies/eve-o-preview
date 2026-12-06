@@ -33,7 +33,7 @@ namespace EveOPreview.View.Windowless.Layout
 		/// <summary>Elements that grew, with how much: (name, px wider, px taller).</summary>
 		public List<(string Name, float Wider, float Taller)> Grew { get; } = new List<(string, float, float)>();
 
-		/// <summary>The proposals to (D1-D3) this layout applied, each with its element.</summary>
+		/// <summary>The approved readings D1-D3 this layout applied, each with its element (listed so each mock-up delivery can be checked against them).</summary>
 		public List<string> Readings { get; } = new List<string>();
 
 		/// <summary>Texts that don't fit their box at a scale (README section 4: reported, never fixed by moving the 100 % layout).</summary>

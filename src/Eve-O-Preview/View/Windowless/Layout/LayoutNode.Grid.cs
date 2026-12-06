@@ -139,9 +139,8 @@ namespace EveOPreview.View.Windowless.Layout
 	}
 
 	/// <summary>
-	/// A grid or a table: its cells in tracks by their English places. A cell that needs more widens its whole column and moves the columns
-	/// after it (a fixed-layout table widens: D3, a proposal to; its user-data column keeps at least its English width); a taller cell
-	/// makes its whole row taller
+	/// A grid or a table: its cells in tracks by their English places. A cell that needs more widens its whole column and moves the columns after it (a fixed-layout table widens:
+	/// D3, approved unless a mock-up draws otherwise; its user-data column keeps at least its English width); a taller cell makes its whole row taller
 	/// </summary>
 	public class GridNode : LayoutNode
 	{

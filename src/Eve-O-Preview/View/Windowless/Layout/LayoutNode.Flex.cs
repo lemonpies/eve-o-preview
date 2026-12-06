@@ -517,8 +517,8 @@ namespace EveOPreview.View.Windowless.Layout
 	}
 
 	/// <summary>
-	/// A row of equal flex:1;min-width:0 shares (D2, a proposal to the segmented options, the wizard's steps): every share needs what its
-	/// widest neighbour needs, so they stay equal
+	/// A row of equal flex:1;min-width:0 shares (D2, approved unless a mock-up draws otherwise: the segmented options, the wizard's steps): every share needs what its widest
+	/// neighbour needs, so they stay equal
 	/// </summary>
 	public sealed class EqualSharesNode : FlexNode
 	{
