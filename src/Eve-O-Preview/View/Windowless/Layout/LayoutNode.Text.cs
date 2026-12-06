@@ -44,12 +44,22 @@ namespace EveOPreview.View.Windowless.Layout
 		/// <summary>Whether the text may take a second line: not English, not kept on one line (D6), with a break point.</summary>
 		internal bool MayTakeSecondLine(LayoutPass pass)
 		{
-			return !pass.IsEnglish && this.Text.OneLine == null && !this.Text.Reflows && pass.Runs(this).CanBreak;
+			return !this.AsEnglish(pass) && this.Text.OneLine == null && !this.Text.Reflows && pass.Runs(this).CanBreak;
+		}
+
+		/// <summary>
+		/// Whether the text is drawn as in English: English itself, and sample data (the same in every language, README 8.8) in any language
+		/// but zh-CN, which draws in another font (README section 2)
+		/// </summary>
+		internal bool AsEnglish(LayoutPass pass)
+		{
+			return pass.IsEnglish || (this.Text.Key == null && !EngineFonts.IsChinese(pass.Language));
 		}
 
 		internal float OwnNeedW(LayoutPass pass)
 		{
-			if (pass.IsEnglish || (this.Text.Sample && this.Text.Ellipsis))
+			// Drawn as in English: the English box; user data in a box drawn with an ellipsis never grows it (D5)
+			if (this.AsEnglish(pass) || (this.Text.Sample && this.Text.Ellipsis))
 			{
 				return this.Floor.Width;
 			}
@@ -80,6 +90,7 @@ namespace EveOPreview.View.Windowless.Layout
 			}
 
 			this.NeedW = this.OwnNeedW(pass);
+			this.MinW = this.NeedW;
 		}
 
 		internal override void ArrangeX(LayoutPass pass, float x, float width)
@@ -88,9 +99,9 @@ namespace EveOPreview.View.Windowless.Layout
 			this.Bounds.Width = width;
 			float content = width - this.Insets;
 			TextRuns runs = pass.Runs(this);
-			bool oneLine = !this.Text.Reflows && (pass.IsEnglish || pass.FormOf(this) == TextForm.OneLine || !this.MayTakeSecondLine(pass));
+			bool oneLine = !this.Text.Reflows && (this.AsEnglish(pass) || pass.FormOf(this) == TextForm.OneLine || !this.MayTakeSecondLine(pass));
 			IReadOnlyList<LayoutLine> lines = oneLine ? runs.Wrap(float.MaxValue) : runs.Wrap(content);
-			if (pass.IsEnglish && this.Text.Reflows)
+			if (this.AsEnglish(pass) && this.Text.Reflows)
 			{
 				lines = runs.Wrap(this.Room);
 			}
@@ -148,6 +159,7 @@ namespace EveOPreview.View.Windowless.Layout
 
 			int extra = Math.Max(0, this.Lines.Count - this.EnglishLines);
 			this.NeedH = this.Floor.Height + (extra * this.LineHeight);
+			this.MinH = this.NeedH;
 		}
 
 		internal override void ArrangeY(LayoutPass pass, float y, float height)

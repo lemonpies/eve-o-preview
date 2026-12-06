@@ -35,6 +35,14 @@ namespace EveOPreview.View.Windowless.Layout
 		/// <summary>The border-box height the element needs at its arranged width (at least its English height).</summary>
 		public float NeedH { get; protected set; }
 
+		/// <summary>
+		/// The least width its content needs, which may be below its English width: a flex-grow box's English size came from free space the
+		/// browser gave it, so it may give that back (the stand-in's page host beside a wider side menu); every other box keeps its English size
+		/// </summary>
+		public float MinW { get; protected set; }
+
+		public float MinH { get; protected set; }
+
 		/// <summary>The arranged bounds, in the view's logical px.</summary>
 		public RectangleF Bounds;
 
@@ -110,6 +118,7 @@ namespace EveOPreview.View.Windowless.Layout
 			}
 
 			this.NeedW = this.Floor.Width;
+			this.MinW = this.NeedW;
 		}
 
 		internal virtual void ArrangeX(LayoutPass pass, float x, float width)
@@ -127,6 +136,7 @@ namespace EveOPreview.View.Windowless.Layout
 			}
 
 			this.NeedH = this.Floor.Height;
+			this.MinH = this.NeedH;
 		}
 
 		internal virtual void ArrangeY(LayoutPass pass, float y, float height)
@@ -210,10 +220,13 @@ namespace EveOPreview.View.Windowless.Layout
 
 		internal float Need(bool horizontal) => horizontal ? this.NeedW : this.NeedH;
 
+		internal float Min(bool horizontal) => horizontal ? this.MinW : this.MinH;
+
 		/// <summary>Raises the width need (a share of equal shares, a label of a label column).</summary>
 		internal void Widen(float width)
 		{
 			this.NeedW = Math.Max(this.NeedW, width);
+			this.MinW = Math.Max(this.MinW, width);
 		}
 
 		internal float FloorSize(bool horizontal) => horizontal ? this.Floor.Width : this.Floor.Height;

@@ -46,6 +46,7 @@ namespace EveOPreview.View.Windowless.Layout
 
 			float widest = this.Flow.Select(c => c.NeedW + c.Data.MarginAt(1) + c.Data.MarginAt(3)).DefaultIfEmpty(0f).Max();
 			this.NeedW = Math.Max(this.Floor.Width, widest + this.InsetStart(true) + this.InsetEnd(true));
+			this.MinW = this.NeedW;
 		}
 
 		protected override void ArrangeChildrenX(LayoutPass pass)
@@ -98,6 +99,7 @@ namespace EveOPreview.View.Windowless.Layout
 				.Select(k => this._line.Where(p => p.Value == k).Select(p => p.Key.NeedH).DefaultIfEmpty(0f).Max())
 				.Sum() + (rowGap * Math.Max(0, this._lines - 1));
 			this.NeedH = Math.Max(this.Floor.Height, this.Floor.Height + height - englishHeight);
+			this.MinH = this.NeedH;
 		}
 
 		protected override void ArrangeChildrenY(LayoutPass pass)
@@ -200,6 +202,7 @@ namespace EveOPreview.View.Windowless.Layout
 			}
 
 			this.NeedW = this.Floor.Width + this.Growth(true, out _).Sum();
+			this.MinW = this.NeedW;
 			if (this.Data.Layout == "table")
 			{
 				pass.UseReading("D3", this);
@@ -214,6 +217,7 @@ namespace EveOPreview.View.Windowless.Layout
 			}
 
 			this.NeedH = this.Floor.Height + this.Growth(false, out _).Sum();
+			this.MinH = this.NeedH;
 		}
 
 		protected override void ArrangeChildrenX(LayoutPass pass)

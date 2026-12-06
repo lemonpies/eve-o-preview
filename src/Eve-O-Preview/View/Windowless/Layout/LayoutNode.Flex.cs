@@ -31,6 +31,10 @@ namespace EveOPreview.View.Windowless.Layout
 			public float FreeBefore;
 			public float MinBefore;
 			public bool Spacer;
+			// The least size the item can take (a flex-grow item: what its content needs; any other: its need) and the room above that a
+			// flex-grow item holds from the browser's free space
+			public float Least;
+			public float Spare;
 		}
 
 		private List<Item> Items(bool horizontal)
@@ -50,6 +54,9 @@ namespace EveOPreview.View.Windowless.Layout
 				item.MinBefore = items.Count > 0 ? gap : 0f;
 				item.FreeBefore = Math.Max(0f, before - item.MinBefore);
 				item.Spacer = child.Data.Grow > 0 && child.Children.Count == 0 && child.Data.Text == null && child.Data.Icon == null;
+				bool flexible = !item.Spacer && child.Data.Grow > 0;
+				item.Least = item.Spacer ? 0f : (flexible ? Math.Min(child.Need(horizontal), child.Min(horizontal)) : child.Need(horizontal));
+				item.Spare = flexible ? Math.Max(0f, item.Floor - item.Least) : 0f;
 				cursor = LayoutNode.Start(child.Floor, horizontal) + item.Floor + item.MarginTrail;
 				items.Add(item);
 			}
@@ -62,25 +69,35 @@ namespace EveOPreview.View.Windowless.Layout
 
 		private float Slack(List<Item> items)
 		{
-			return items.Sum(i => i.FreeBefore + (i.Spacer ? i.Floor : 0f)) + this._trailing;
+			return items.Sum(i => i.FreeBefore + (i.Spacer ? i.Floor : 0f) + i.Spare) + this._trailing;
 		}
 
-		// A child's need along the main axis (a spacer needs nothing: its English size is free room)
-		private float ItemNeed(Item item, bool horizontal) => item.Spacer ? 0f : item.Node.Need(horizontal);
-
-		/// <summary>The size the box needs along its main axis: its English size plus the growth its free space can't take.</summary>
-		private float MainNeed(bool horizontal)
+		/// <summary>
+		/// The size the box needs along its main axis (its English size plus the growth its free space can't take) and the least size its
+		/// children need with every free part given up
+		/// </summary>
+		private (float Need, float Least) MainNeed(bool horizontal)
 		{
 			List<Item> items = this.Items(horizontal);
 			float growth = items.Where(i => !i.Spacer).Sum(i => Math.Max(0f, i.Node.Need(horizontal) - i.Floor));
 			float floor = this.FloorSize(horizontal);
+			float least = this.InsetStart(horizontal) + this.InsetEnd(horizontal) + items.Sum(i => i.Least + i.MarginLead + i.MarginTrail + i.MinBefore);
 			// A box of fixed size along this axis passes a second line's height on whole (README section 3: a second line adds a line height)
 			if (!horizontal && this.FixedSize(false) != null)
 			{
-				return floor + growth;
+				return (floor + growth, floor + growth);
 			}
 
-			return floor + Math.Max(0f, growth - this.Slack(items));
+			return (floor + Math.Max(0f, growth - this.Slack(items)), least);
+		}
+
+		/// <summary>The least size across: the widest child need with its margins and the box's own padding and border.</summary>
+		private float CrossLeast(bool horizontal)
+		{
+			int lead = horizontal ? 3 : 0;
+			int trail = horizontal ? 1 : 2;
+			float widest = this.Flow.Select(c => c.Need(horizontal) + c.Data.MarginAt(lead) + c.Data.MarginAt(trail)).DefaultIfEmpty(0f).Max();
+			return widest + this.InsetStart(horizontal) + this.InsetEnd(horizontal);
 		}
 
 		/// <summary>The size the box needs across: each child's growth beyond the room beside it, the largest (elements in one row share it).</summary>
@@ -99,7 +116,12 @@ namespace EveOPreview.View.Windowless.Layout
 				float before = LayoutNode.Start(child.Floor, horizontal) - child.Data.MarginAt(lead) - start;
 				float after = start + size - (LayoutNode.Start(child.Floor, horizontal) + childFloor + child.Data.MarginAt(trail));
 				float g = need - childFloor;
-				if (!fixedSize && !child.Stretches(horizontal, this.Data.Align))
+				if (!fixedSize && child.Stretches(horizontal, this.Data.Align))
+				{
+					// A stretched box stopped by its max size leaves room after it, which its growth takes first
+					g -= child.MaxSize(horizontal) != null ? Math.Max(0f, after) : 0f;
+				}
+				else if (!fixedSize)
 				{
 					switch (this.CrossAlign(child))
 					{
@@ -145,7 +167,7 @@ namespace EveOPreview.View.Windowless.Layout
 			}
 
 			this.ChildrenMeasured(pass);
-			this.NeedW = Math.Max(this.Floor.Width, this.Horizontal ? this.MainNeed(true) : this.CrossNeed(true));
+			this.Measured(true);
 			this.AdjustNeeds(pass, true);
 		}
 
@@ -161,8 +183,36 @@ namespace EveOPreview.View.Windowless.Layout
 				child.MeasureHeight(pass);
 			}
 
-			this.NeedH = Math.Max(this.Floor.Height, this.Horizontal ? this.CrossNeed(false) : this.MainNeed(false));
+			this.Measured(false);
 			this.AdjustNeeds(pass, false);
+		}
+
+		private void Measured(bool horizontal)
+		{
+			float need;
+			float least;
+			if (this.Horizontal == horizontal)
+			{
+				(need, least) = this.MainNeed(horizontal);
+			}
+			else
+			{
+				need = this.CrossNeed(horizontal);
+				least = this.CrossLeast(horizontal);
+			}
+
+			need = Math.Max(this.FloorSize(horizontal), need);
+			least = Math.Min(need, least);
+			if (horizontal)
+			{
+				this.NeedW = need;
+				this.MinW = least;
+			}
+			else
+			{
+				this.NeedH = need;
+				this.MinH = least;
+			}
 		}
 
 		/// <summary>A kind's own rule on its need (a scroll area keeps its English height).</summary>
@@ -198,13 +248,16 @@ namespace EveOPreview.View.Windowless.Layout
 		{
 			List<Item> items = this.Items(horizontal);
 			(float start, float size) = this.Content(horizontal);
-			float fixedPart = items.Sum(i => this.ItemNeed(i, horizontal) + i.MarginLead + i.MarginTrail + i.MinBefore);
+			float fixedPart = items.Sum(i => i.Least + i.MarginLead + i.MarginTrail + i.MinBefore);
 			float free = size - fixedPart;
+			// The mock-up's own overflow (children taller than their box in the browser too) is no finding
+			float englishFree = this.FloorContent(horizontal).Size - items.Sum(i => (i.Spacer ? 0f : i.Floor - i.Spare) + i.MarginLead + i.MarginTrail + i.MinBefore);
 			float slack = this.Slack(items);
 			int n = items.Count;
 			// The free parts: before each child, after the last, and each spacer's size
 			float[] before = new float[n];
 			float[] spacer = new float[n];
+			float[] spare = new float[n];
 			float[] extra = new float[n];
 			float trailing;
 			if (free <= slack + 0.001f)
@@ -214,12 +267,13 @@ namespace EveOPreview.View.Windowless.Layout
 				{
 					before[i] = items[i].FreeBefore * k;
 					spacer[i] = items[i].Spacer ? items[i].Floor * k : 0f;
+					spare[i] = items[i].Spare * k;
 				}
 
 				trailing = this._trailing * k;
-				if (free < -0.01f)
+				if (free < Math.Min(0f, englishFree) - 0.01f)
 				{
-					pass.Overflow(this, horizontal, -free);
+					pass.Overflow(this, horizontal, Math.Min(0f, englishFree) - free);
 				}
 			}
 			else
@@ -232,6 +286,7 @@ namespace EveOPreview.View.Windowless.Layout
 				{
 					before[i] = items[i].FreeBefore + (rest * wBefore[i]);
 					spacer[i] = items[i].Spacer ? items[i].Floor : 0f;
+					spare[i] = items[i].Spare;
 					extra[i] = rest * wItem[i];
 				}
 
@@ -243,7 +298,7 @@ namespace EveOPreview.View.Windowless.Layout
 			{
 				Item item = items[i];
 				cursor += item.MinBefore + before[i] + item.MarginLead;
-				float length = item.Spacer ? spacer[i] + extra[i] : this.ItemNeed(item, horizontal) + extra[i];
+				float length = item.Spacer ? spacer[i] + extra[i] : item.Least + spare[i] + extra[i];
 				if (horizontal)
 				{
 					item.Node.ArrangeX(pass, cursor, length);
@@ -456,6 +511,7 @@ namespace EveOPreview.View.Windowless.Layout
 			if (!horizontal)
 			{
 				this.NeedH = this.Floor.Height;
+				this.MinH = this.Floor.Height;
 			}
 		}
 	}

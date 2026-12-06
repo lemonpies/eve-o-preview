@@ -255,9 +255,13 @@ namespace EveOPreview.View.Windowless.Layout
 			{
 				float content = text.Bounds.Width - text.Insets;
 				float widest = text.Lines.Count == 0 ? 0f : text.Lines.Max(l => l.Width);
-				if (this.IsEnglish)
+				if (text.AsEnglish(this))
 				{
-					this.CheckEnglish(report, text);
+					// Drawn as in English: English's measuring rule (a difference is reported once, in English)
+					if (this.IsEnglish)
+					{
+						this.CheckEnglish(report, text);
+					}
 				}
 				else if (widest > content + 0.5f)
 				{
