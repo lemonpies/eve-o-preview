@@ -56,9 +56,33 @@ namespace EveOPreview.View.Windowless
 
 		public override AccessibleRole Role => AccessibleRole.List;
 
-		// A focused list draws its focus on its selected row (00 section 2, .foc-row), inside the list's border
+		// A focused list draws its focus on its selected row (00 section 2, .foc-row), inside the list's border; with nothing selected on its
+		// first live row, where the arrow keys start (E23); a list without a live row draws none
 		internal override (RectangleF Bounds, float Radius)? FocusTarget =>
-			this._selected >= 0 && this._selected < this.Rows.Count ? (this.Rows[this._selected].Bounds, 0f) : null;
+			this.FocusRow is int row ? (this.Rows[row].Bounds, 0f) : null;
+
+		// The row the focus mark stands on: the selected one, else the first live one; null when there is none
+		private int? FocusRow
+		{
+			get
+			{
+				IReadOnlyList<ListRowElement> rows = this.Rows;
+				if (this._selected >= 0 && this._selected < rows.Count)
+				{
+					return this._selected;
+				}
+
+				for (int i = 0; i < rows.Count; i++)
+				{
+					if (rows[i].IsLive)
+					{
+						return i;
+					}
+				}
+
+				return null;
+			}
+		}
 
 		public IReadOnlyList<ListRowElement> Rows => this.Children.OfType<ListRowElement>().ToList();
 
@@ -211,7 +235,7 @@ namespace EveOPreview.View.Windowless
 		}
 
 		/// <summary>The arrows move the selected row, which draws the list's focus.</summary>
-		internal override int? FocusMarkIndex => this._selected;
+		internal override int? FocusMarkIndex => this.FocusRow;
 
 		public override bool Arrow(Keys key)
 		{
