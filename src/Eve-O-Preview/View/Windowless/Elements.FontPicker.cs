@@ -204,7 +204,7 @@ namespace EveOPreview.View.Windowless
 				this._items = items;
 				for (int i = 0; i < items.Count; i++)
 				{
-					this.AddRow(new ItemRowElement(name + "Item" + i, items[i].Text, items[i].Style));
+					this.AddRow(new ItemRowElement(name + "Item" + i, items[i].Text, items[i].Style) { Last = i == items.Count - 1 });
 				}
 			}
 
@@ -229,6 +229,9 @@ namespace EveOPreview.View.Windowless
 
 			private readonly FontStyle _style;
 
+			/// <summary>The list's last row: no line under it (00 4215, 4229, 4245: border-bottom: none).</summary>
+			public bool Last { get; init; }
+
 			public ItemRowElement(string name, string text, FontStyle style)
 				: base(name, text)
 			{
@@ -247,8 +250,8 @@ namespace EveOPreview.View.Windowless
 					context.FillRect(new RectangleF(b.Left, b.Top, Bar, b.Height), Token.Accent);
 				}
 
-				// Each row's 1 px line, but the last row's (00 4215, 4229, 4245: border-bottom: none)
-				if (!ReferenceEquals(this.List?.Rows.LastOrDefault(), this))
+				// Each row's 1 px line, but the last row's
+				if (!this.Last)
 				{
 					context.HorizontalHairline(device, false, Token.FontItemLine);
 				}

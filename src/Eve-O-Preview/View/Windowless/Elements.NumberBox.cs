@@ -254,8 +254,20 @@ namespace EveOPreview.View.Windowless
 			(Ink back, Ink border, Ink text) = disabled
 				? (Token.NumberDisabledBack, Token.NumberDisabledBorder, compact ? Token.CompactNumberDisabledText : Token.NumberDisabledText)
 				: (Token.InputBack, Token.InputBorder, Token.InputText);
-			// The box hovered and pressed (00 10.3, 5098-5099: .num.hov, .num.prs)
-			(back, border, text) = Palette.Resolve(ElementKind.NumberBox, "Plain", states, back, border, text);
+			// The box hovered and pressed (00 10.3, 5098-5099: .num.hov, .num.prs); an arrow under the pointer or held leaves the box at rest
+			// (5100-5103, 2599-2600: the lit arrow in a box at rest)
+			ElementStates box = states;
+			if (this._arrowHot != 0)
+			{
+				box &= ~ElementStates.Hovered;
+			}
+
+			if (this._arrowDown != 0)
+			{
+				box &= ~ElementStates.Pressed;
+			}
+
+			(back, border, text) = Palette.Resolve(ElementKind.NumberBox, "Plain", box, back, border, text);
 			(Token? column, Token line, Token glyph) = compact
 				? ((Token?)null, Token.CompactArrowLine, Token.CompactArrowGlyph)
 				: disabled
