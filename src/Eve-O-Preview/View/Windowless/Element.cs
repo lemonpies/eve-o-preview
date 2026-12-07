@@ -288,9 +288,15 @@ namespace EveOPreview.View.Windowless
 					states |= canvas.StatesOf(this);
 				}
 
-				return states;
+				return states | this.ShownStates;
 			}
 		}
+
+		/// <summary>
+		/// States the element shows as if the pointer or the keyboard gave them (Hovered, Pressed, Focused): the test seam of stills, the layout
+		/// tools' pictures of a state a mock-up draws (E15). EVE-O never sets it; the focus mark itself is the canvas's (FocusVisible)
+		/// </summary>
+		internal ElementStates ShownStates { get; set; }
 
 		/// <summary>The role a screen reader announces.</summary>
 		public virtual AccessibleRole Role => AccessibleRole.Grouping;

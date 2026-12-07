@@ -122,23 +122,8 @@ namespace EveOPreview.View.Windowless
 		/// <summary>The item's look at a moment (ms on PressClock).</summary>
 		internal PressLook LookAt(long now)
 		{
-			if (this._start == long.MinValue)
-			{
-				return this.Target(this.Selected, this._down);
-			}
-
-			float p = Ease(this.Fraction(now, this._start, this._duration));
-			float ps = Ease(this.Fraction(now, this._start, this._shiftDuration));
-			PressLook look = new PressLook
-			{
-				Back = Palette.Mix(this._from.Back, this._to.Back, p),
-				Text = Palette.Mix(this._from.Text, this._to.Text, p),
-				Icon = Palette.Mix(this._from.Icon, this._to.Icon, p),
-				Shift = this._from.Shift + ((this._to.Shift - this._from.Shift) * ps),
-				BarOpacity = this._from.BarOpacity + ((this._to.BarOpacity - this._from.BarOpacity) * p),
-				BarScale = this._from.BarScale + ((this._to.BarScale - this._from.BarScale) * p),
-				Bold = this._to.Bold,
-			};
+			// No change has run yet (the item selected as the window opened): its own look, which a pulse still runs on (found with E15)
+			PressLook look = this._start == long.MinValue ? this.Target(this.Selected, this._down) : this.Between(now);
 			float duration = this.PressEffects() ? PressDuration : 0f;
 			if (this._nudgeStart.HasValue && now - this._nudgeStart.Value < duration)
 			{
@@ -155,6 +140,23 @@ namespace EveOPreview.View.Windowless
 			}
 
 			return look;
+		}
+
+		// The running change's look at a moment: from where it started to its target on the curve
+		private PressLook Between(long now)
+		{
+			float p = Ease(this.Fraction(now, this._start, this._duration));
+			float ps = Ease(this.Fraction(now, this._start, this._shiftDuration));
+			return new PressLook
+			{
+				Back = Palette.Mix(this._from.Back, this._to.Back, p),
+				Text = Palette.Mix(this._from.Text, this._to.Text, p),
+				Icon = Palette.Mix(this._from.Icon, this._to.Icon, p),
+				Shift = this._from.Shift + ((this._to.Shift - this._from.Shift) * ps),
+				BarOpacity = this._from.BarOpacity + ((this._to.BarOpacity - this._from.BarOpacity) * p),
+				BarScale = this._from.BarScale + ((this._to.BarScale - this._from.BarScale) * p),
+				Bold = this._to.Bold,
+			};
 		}
 
 		/// <summary>Whether the item is between looks at a moment (or held down): it then draws its animated look.</summary>
@@ -192,6 +194,52 @@ namespace EveOPreview.View.Windowless
 			this._pulseStart = null;
 			this._nudgeStart = selected ? now : (long?)null;
 			this.Retarget(from, this.Target(selected, false), PressDuration, PressDuration);
+		}
+
+		/// <summary>
+		/// The test seam of the press animation's stills (E15; shell-side-menu-press-animation.html, the layout tools' pictures): the item
+		/// shows a drawn frame and the clock stops there. "down": held down (SM 397-398); "mid-in": half the time into being chosen, from held
+		/// down, with its icon's nudge (SM 404-407); "mid-out": half the time out of being selected (SM 409-411); "sel-peak": the selected
+		/// item's pulse at its peak (SM 414-416). Each frame starts from the look the drawing's sequence gives it, whatever the menu selects.
+		/// Any other frame changes nothing and is false
+		/// </summary>
+		internal bool ShowFrame(string frame)
+		{
+			if (frame != "down" && frame != "mid-in" && frame != "mid-out" && frame != "sel-peak")
+			{
+				return false;
+			}
+
+			long clock = 0;
+			this.PressClock = () => clock;
+			this.PressEffects = () => true;
+			this._down = false;
+			this._pulseStart = null;
+			this._nudgeStart = null;
+			switch (frame)
+			{
+				case "down":
+					this._down = true;
+					this.Retarget(this.Target(this.Selected, false), this.Target(this.Selected, true), PressDuration, HeldShiftDuration);
+					clock = (long)PressDuration;
+					break;
+				case "mid-in":
+					this._nudgeStart = 0;
+					this.Retarget(this.Target(false, true), this.Target(true, false), PressDuration, PressDuration);
+					clock = (long)(PressDuration / 2f);
+					break;
+				case "mid-out":
+					this.Retarget(this.Target(true, false), this.Target(false, false), PressDuration, PressDuration);
+					clock = (long)(PressDuration / 2f);
+					break;
+				case "sel-peak":
+					this.Pulse(false);
+					clock = (long)Math.Round(PressDuration * PulsePeak);
+					break;
+			}
+
+			this.Invalidate();
+			return true;
 		}
 
 		/// <summary>The selected item pressed again: its pulse (no page change).</summary>
