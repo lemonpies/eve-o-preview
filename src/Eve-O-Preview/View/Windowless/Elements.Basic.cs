@@ -146,6 +146,7 @@ namespace EveOPreview.View.Windowless
 			if (this.LayoutLines != null)
 			{
 				(Ink _, Ink _, Ink laid) = Palette.Resolve(ElementKind.Label, this.State, this.Color, this.Color, this.Color);
+				laid = ListRowElement.DragTextOf(this, this.Color) ?? laid;
 				if (this.SubRuns != null && this.SubRuns.Count > 0)
 				{
 					Element row = this.Parent;
@@ -168,6 +169,7 @@ namespace EveOPreview.View.Windowless
 			if (this.Wrap)
 			{
 				(Ink _, Ink _, Ink wrapped) = Palette.Resolve(ElementKind.Label, this.State, this.Color, this.Color, this.Color);
+				wrapped = ListRowElement.DragTextOf(this, this.Color) ?? wrapped;
 				context.Wrapped(this.Text, this.Font, wrapped, this.Bounds, this.LineFactor);
 				return;
 			}
@@ -181,6 +183,8 @@ namespace EveOPreview.View.Windowless
 			}
 
 			(Ink _, Ink _, Ink color) = Palette.Resolve(ElementKind.Label, this.State, this.Color, this.Color, this.Color);
+			// In a dragged row: the ghost's or the lifted row's text (ListRowElement.DragTextOf)
+			color = ListRowElement.DragTextOf(this, this.Color) ?? color;
 			context.Text(this.Text, this.Font, color, box, this.UserData, this.LineFactor);
 		}
 	}

@@ -41,7 +41,7 @@ namespace EveOPreview.View.Windowless
 		// The scroll bar's thumb under the pointer and while it is dragged (its rest look is drawn: the Scroll tokens)
 		ScrollThumbHover,
 		ScrollThumbDragged,
-		// The dragged row while a drag is under way: its page's rows' look (00 section 5 draws only page rows); empty
+		// The dragged row while a drag is under way: its place left behind and the row lifted at the pointer (00 section 5, point 4)
 		DragUnderWay,
 		// mockup-missing.md 5: where a drop would land (the drop line, the box that takes it)
 		DropPlace,

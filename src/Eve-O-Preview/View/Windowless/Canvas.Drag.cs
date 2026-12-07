@@ -1,5 +1,7 @@
 using System;
 using System.Drawing;
+using System.Drawing.Drawing2D;
+using System.Drawing.Imaging;
 using System.Linq;
 
 namespace EveOPreview.View.Windowless
@@ -8,8 +10,8 @@ namespace EveOPreview.View.Windowless
 	/// Where a drag under way would drop (00-shared-states-and-pickers.html section 5, CSS 541 and 774-780): a row moved inside its own list
 	/// shows the 2 px drop line on the border between the rows where it would land (margin -1: centred on that border), with its 6 x 6 marker 2
 	/// px in and 2 px above the line (radius 1), drawn at 3994 (light 4049); a box that takes a drop from elsewhere shows a 2 px border in the
-	/// accent (.tbox.drop-active, drawn at 3834, light 3900). The dragged row's own looks (its place left behind, the row that follows the
-	/// pointer) are its page's rows'
+	/// accent (.tbox.drop-active, drawn at 3834, light 3900). The dragged row's own looks: its place left behind and the row lifted at the
+	/// pointer (ListRowElement, Elements.RowDrag.cs; point 4)
 	/// </summary>
 	public partial class Canvas
 	{
@@ -20,6 +22,82 @@ namespace EveOPreview.View.Windowless
 		public const float DropBorder = 2f;
 
 		private PointF _dragPoint;
+		private ListRowElement _floating;
+
+		// What the lifted row is painted against: everywhere (it stands over the window, outside its list)
+		private static readonly Rectangle Everywhere = new Rectangle(-100000, -100000, 200000, 200000);
+
+		/// <summary>The dragged row while the canvas paints it lifted at the pointer (ListRowElement.Lifted).</summary>
+		internal ListRowElement FloatingRow => this._floating;
+
+		/// <summary>
+		/// Where the lifted row stands while a row is dragged (logical px; empty: none): the point it was taken by stays under the pointer, at
+		/// the size of what is lifted (the row, or the page's own lifted row)
+		/// </summary>
+		public RectangleF FloatBounds
+		{
+			get
+			{
+				if (!(this._drag is ListRowElement row))
+				{
+					return RectangleF.Empty;
+				}
+
+				RectangleF lifted = (row.Float ?? row).Bounds;
+				return new RectangleF(row.Bounds.X + this._dragPoint.X - this._pressPoint.X, row.Bounds.Y + this._dragPoint.Y - this._pressPoint.Y, lifted.Width, lifted.Height);
+			}
+		}
+
+		// The lifted row over everything, moved by whole device px to where it stands
+		private void PaintFloat(PaintContext context)
+		{
+			if (!(this._drag is ListRowElement row))
+			{
+				return;
+			}
+
+			Element lifted = row.Float ?? row;
+			RectangleF at = this.FloatBounds;
+			GraphicsState state = context.Graphics.Save();
+			context.Graphics.ResetClip();
+			context.Graphics.TranslateTransform(context.Px(at.X - lifted.Bounds.X), context.Px(at.Y - lifted.Bounds.Y));
+			this._floating = row;
+			this.PaintElement(context, lifted, Everywhere);
+			this._floating = null;
+			context.Graphics.Restore(state);
+		}
+
+		// A faded ghost (07's rows): the row as it is, its children included, at 48 % over what is under it, and its dashed lines
+		private void PaintFaded(PaintContext context, ListRowElement row)
+		{
+			Rectangle device = context.Device(row.Bounds);
+			if (device.Width <= 0 || device.Height <= 0)
+			{
+				return;
+			}
+
+			using (Bitmap layer = new Bitmap(device.Width, device.Height, PixelFormat.Format32bppPArgb))
+			{
+				using (Graphics graphics = Graphics.FromImage(layer))
+				{
+					graphics.TranslateTransform(-device.X, -device.Y);
+					PaintContext inLayer = new PaintContext(graphics, context.Scale, context.Palette, context.Language);
+					row.Paint(inLayer);
+					foreach (Element child in row.Children)
+					{
+						this.PaintElement(inLayer, child, Everywhere);
+					}
+				}
+
+				using (ImageAttributes faded = new ImageAttributes())
+				{
+					faded.SetColorMatrix(new ColorMatrix { Matrix33 = ListRowElement.FadedOpacity });
+					context.Graphics.DrawImage(layer, device, 0, 0, device.Width, device.Height, GraphicsUnit.Pixel, faded);
+				}
+			}
+
+			row.PaintDashes(context, Palette.Look(ElementKind.ListRow, "Faded", StateSlot.DragUnderWay).Border.Value);
+		}
 
 		/// <summary>The drop line's place while a row would move inside its list (logical px; empty: none).</summary>
 		public RectangleF DropLineBounds

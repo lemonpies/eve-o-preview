@@ -418,7 +418,7 @@ namespace EveOPreview.View.Windowless
 	/// bottom, and while selected the 3 px bar at its left (2 px in, 5 px from top and bottom, radius 3). Its content (a swatch, a name, a
 	/// sub-line, a pill) is its children, which the page lays out in it
 	/// </summary>
-	public class ListRowElement : Element
+	public partial class ListRowElement : Element
 	{
 		public const float BarWidth = 3f;
 		public const float BarLeft = 2f;
@@ -471,6 +471,12 @@ namespace EveOPreview.View.Windowless
 
 		public override void Paint(PaintContext context)
 		{
+			// Dragged: its ghost in its place, or lifted at the pointer (Elements.RowDrag.cs)
+			if (this.PaintDragLook(context))
+			{
+				return;
+			}
+
 			Ink back = this.Selected ? Token.RowSelectedBack : this.Alternate ? Token.RowAlternate : Token.RowBack;
 			(back, Ink line, Ink _) = Palette.Resolve(ElementKind.ListRow, this.Selected ? "Selected" : this.Alternate ? "Alternate" : "Plain", this.State, back, Token.RowLine, Token.RowName);
 			Rectangle device = context.Device(this.Bounds);

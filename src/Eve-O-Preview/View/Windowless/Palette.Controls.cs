@@ -185,6 +185,8 @@ namespace EveOPreview.View.Windowless
 				[Token.PopupBack] = Pick(36, 36, 40, 255, 255, 255),
 				[Token.PopupBorder] = Pick(96, 96, 104, 156, 156, 164),
 				[Token.PopupShadow] = Pick(18, 18, 20, 210, 212, 218),
+				// A lifted row's 2 px shadow: 00's .st-row.dragged 672 (light 1179), .dnd-float-tr 785 (1212), .src-row.s07.dnd-float 1595 (1890)
+				[Token.DragShadow] = Pick(16, 16, 18, 198, 206, 216),
 				[Token.PopupText] = Pick(232, 232, 236, 26, 26, 26),
 				[Token.PopupCurrentBack] = Pick(30, 68, 92, 224, 242, 254),
 				[Token.PopupCurrentText] = Pick(240, 240, 240, 3, 105, 161),

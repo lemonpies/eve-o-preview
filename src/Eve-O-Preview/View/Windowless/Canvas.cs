@@ -180,7 +180,7 @@ namespace EveOPreview.View.Windowless
 
 		/// <summary>
 		/// The canvas's paint path, which WM_PAINT runs and a picture or a test runs the same way: the background, then every shown element in
-		/// reading order, then the keyboard focus's mark over them, then where a drag would drop, then the rounded window edge (<see cref="WindowRadius"/>); a cut name's tooltip is a window of its own, kept in step here
+		/// reading order, then the keyboard focus's mark over them, then where a drag would drop and the dragged row lifted at the pointer, then the rounded window edge (<see cref="WindowRadius"/>); a cut name's tooltip is a window of its own, kept in step here
 		/// </summary>
 		public void PaintCanvas(Graphics graphics, Rectangle clip)
 		{
@@ -194,6 +194,7 @@ namespace EveOPreview.View.Windowless
 
 			this.PaintFocus(context);
 			this.PaintDrop(context);
+			this.PaintFloat(context);
 			this.SyncTooltip();
 			if (this.WindowRadius > 0f)
 			{
@@ -206,6 +207,13 @@ namespace EveOPreview.View.Windowless
 		{
 			if (!element.Visible)
 			{
+				return;
+			}
+
+			// A dragged row left behind as a faded ghost (07's rows) is painted whole at 48 % (Canvas.Drag.cs)
+			if (element is ListRowElement row && row.LeftBehind && row.Ghost == RowGhost.Faded)
+			{
+				this.PaintFaded(context, row);
 				return;
 			}
 

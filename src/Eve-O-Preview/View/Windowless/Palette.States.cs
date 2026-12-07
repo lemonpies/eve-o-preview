@@ -209,6 +209,12 @@ namespace EveOPreview.View.Windowless
 			[(ElementKind.ListBox, "Reorder", StateSlot.DropPlace)] = new StateLook { Fill = S(56, 189, 248, 2, 132, 199) },
 			// 00:3834, light 00:3900 (.tbox.drop-active)
 			[(ElementKind.ListBox, "Target", StateSlot.DropPlace)] = new StateLook { Border = S(56, 189, 248, 2, 132, 199) },
+			// 00:3643, light 00:3707 (.st-row.ghost)
+			[(ElementKind.ListRow, "Ghost", StateSlot.DragUnderWay)] = new StateLook { Fill = S(28, 32, 36, 240, 246, 252), Border = S(74, 86, 98, 164, 192, 214), Text = S(122, 128, 136, 138, 148, 158) },
+			// 00:6124, light 00:6316 (.src-row.s07.ghost)
+			[(ElementKind.ListRow, "Faded", StateSlot.DragUnderWay)] = new StateLook { Border = S(76, 118, 146, 164, 192, 214) },
+			// 00:3682, light 00:3745 (.st-row.dragged)
+			[(ElementKind.ListRow, "Float", StateSlot.DragUnderWay)] = new StateLook { Fill = S(30, 68, 92, 224, 242, 254), Border = S(56, 189, 248, 2, 132, 199), Text = S(255, 255, 255, 15, 23, 42) },
 			// 00:5098, light 00:5322 (.num.n01.hov)
 			[(ElementKind.NumberBox, "Plain", StateSlot.Hover)] = new StateLook { Fill = S(60, 60, 64, 255, 255, 255), Border = S(122, 122, 130, 118, 132, 146) },
 			// 00:5099, light 00:5323 (.num.n01.prs)
