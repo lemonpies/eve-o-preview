@@ -7,7 +7,7 @@ namespace EveOPreview.View.Windowless
 	/// The state looks the drawings give for the states no page draws (README section 2: hover, pressed, keyboard focus, open-list rows, scroll
 	/// bars, drags, the tooltip), per element kind and variant: the variant is the rest look the state changes (a button's style, a selected or
 	/// alternate row, a chip that is on). Every value is the browser's computed style of the drawn specimen, dark and light, with its line: 00
-	/// = 00-shared-states-and-pickers.html. Generatedfrom the drawings (looks.spec); a value changes with its drawing
+	/// = 00-shared-states-and-pickers.html. Generated from states.spec and states.computed.tsv; never edited by hand
 	/// </summary>
 	public sealed partial class Palette
 	{
