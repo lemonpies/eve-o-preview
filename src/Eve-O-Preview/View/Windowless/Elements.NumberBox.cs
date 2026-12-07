@@ -202,14 +202,44 @@ namespace EveOPreview.View.Windowless
 			}
 		}
 
-		public override void PointerDown(PointF point, MouseButtons button, bool shift)
+		// The arrow under the pointer and the one held (+1 up, -1 down, 0 none): their hover and pressed looks (00 2599-2600, .nsp span.hov/.prs)
+		private int _arrowHot;
+		private int _arrowDown;
+
+		private int ArrowAt(PointF point)
 		{
 			RectangleF arrows = this.ArrowBounds;
-			if (arrows.Contains(point))
+			return !arrows.Contains(point) ? 0 : point.Y < arrows.Top + (arrows.Height / 2f) ? 1 : -1;
+		}
+
+		public override void PointerHover(PointF point)
+		{
+			int hot = this.ArrowAt(point);
+			if (hot != this._arrowHot)
+			{
+				this._arrowHot = hot;
+				this.Invalidate();
+			}
+		}
+
+		public override void PointerReleased()
+		{
+			if (this._arrowDown != 0)
+			{
+				this._arrowDown = 0;
+				this.Invalidate();
+			}
+		}
+
+		public override void PointerDown(PointF point, MouseButtons button, bool shift)
+		{
+			int arrow = this.ArrowAt(point);
+			if (arrow != 0)
 			{
 				if (button == MouseButtons.Left)
 				{
-					this.Step(point.Y < arrows.Top + (arrows.Height / 2f) ? 1 : -1);
+					this._arrowDown = arrow;
+					this.Step(arrow);
 				}
 
 				return;
@@ -249,8 +279,22 @@ namespace EveOPreview.View.Windowless
 				context.VerticalHairline(device, true, line);
 				float middle = arrows.Top + (arrows.Height / 2f);
 				float left = arrows.Left + 1f;
-				context.Glyph(Up, GlyphSize, false, glyph, new RectangleF(left, middle - GlyphLine, arrows.Right - left, GlyphLine));
-				context.Glyph(Down, GlyphSize, false, glyph, new RectangleF(left, middle, arrows.Right - left, GlyphLine));
+				RectangleF up = new RectangleF(left, middle - GlyphLine, arrows.Right - left, GlyphLine);
+				RectangleF down = new RectangleF(left, middle, arrows.Right - left, GlyphLine);
+				Ink upGlyph = glyph;
+				Ink downGlyph = glyph;
+				// The arrow held, else the one under the pointer, fills its glyph's box (14 x 7) in 00's look; the wide box only (03's .ud: 10.3)
+				int lit = disabled || compact ? 0 : this._arrowDown != 0 ? this._arrowDown : (states & ElementStates.Hovered) != 0 ? this._arrowHot : 0;
+				StateLook look = lit == 0 ? null : Palette.Look(ElementKind.NumberBox, "Arrow", this._arrowDown != 0 ? StateSlot.Pressed : StateSlot.Hover);
+				if (look?.Fill is Ink fill)
+				{
+					context.FillRect(lit > 0 ? up : down, fill);
+					Ink lifted = look.Text ?? glyph;
+					(upGlyph, downGlyph) = lit > 0 ? (lifted, upGlyph) : (downGlyph, lifted);
+				}
+
+				context.Glyph(Up, GlyphSize, false, upGlyph, up);
+				context.Glyph(Down, GlyphSize, false, downGlyph, down);
 			}
 
 			g.Restore(state);

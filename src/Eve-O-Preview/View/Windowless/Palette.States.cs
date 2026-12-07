@@ -115,6 +115,10 @@ namespace EveOPreview.View.Windowless
 			[(ElementKind.Slider, "Knob", StateSlot.Hover)] = new StateLook { Fill = S(96, 206, 250, 3, 105, 161), Border = S(255, 255, 255, 255, 255, 255) },
 			// 00:2711, light 00:2868 (.sld.prs)
 			[(ElementKind.Slider, "Knob", StateSlot.Pressed)] = new StateLook { Fill = S(24, 152, 212, 7, 89, 133), Border = S(186, 230, 253, 224, 242, 254) },
+			// 00:2599, light 00:2756 (.hov)
+			[(ElementKind.NumberBox, "Arrow", StateSlot.Hover)] = new StateLook { Fill = S(72, 72, 76, 232, 236, 242), Text = S(255, 255, 255, 15, 23, 42) },
+			// 00:2600, light 00:2757 (.prs)
+			[(ElementKind.NumberBox, "Arrow", StateSlot.Pressed)] = new StateLook { Fill = S(46, 46, 50, 216, 224, 234), Text = S(224, 224, 228, 15, 23, 42) },
 		};
 
 		// A state colour: its dark and its light value
