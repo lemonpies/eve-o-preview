@@ -209,12 +209,10 @@ namespace EveOPreview.View.Windowless
 			[(ElementKind.ListBox, "Reorder", StateSlot.DropPlace)] = new StateLook { Fill = S(56, 189, 248, 2, 132, 199) },
 			// 00:3834, light 00:3900 (.tbox.drop-active)
 			[(ElementKind.ListBox, "Target", StateSlot.DropPlace)] = new StateLook { Border = S(56, 189, 248, 2, 132, 199) },
-			// 00:8326, light 00:8528 (.cmb.dis)
-			[(ElementKind.DropDown, "Plain", StateSlot.Disabled)] = new StateLook { Fill = S(42, 42, 44, 236, 236, 238), Border = S(64, 64, 68, 206, 206, 210), Text = S(118, 118, 126, 126, 126, 132) },
-			// 00:8326, light 00:8528 (.cmb.dis)
-			[(ElementKind.DropDown, "Arrow", StateSlot.Disabled)] = new StateLook { Text = S(96, 96, 102, 90, 90, 96) },
 			// 00:7094, light 00:7111 (.keybox.unset.dis)
 			[(ElementKind.KeyBox, "Plain", StateSlot.Disabled)] = new StateLook { Fill = S(42, 42, 44, 236, 236, 238), Border = S(62, 62, 66, 206, 206, 210), Text = S(116, 116, 122, 126, 126, 132) },
+			// 05:1274, light 05:1313 (.kx)
+			[(ElementKind.KeyBox, "Clear", StateSlot.Disabled)] = new StateLook { Text = S(96, 96, 102, 146, 146, 152) },
 			// 00:3643, light 00:3707 (.st-row.ghost)
 			[(ElementKind.ListRow, "Ghost", StateSlot.DragUnderWay)] = new StateLook { Fill = S(28, 32, 36, 240, 246, 252), Border = S(74, 86, 98, 164, 192, 214), Text = S(122, 128, 136, 138, 148, 158) },
 			// 00:6124, light 00:6316 (.src-row.s07.ghost)

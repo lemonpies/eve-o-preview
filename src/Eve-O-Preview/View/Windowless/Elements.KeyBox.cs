@@ -10,7 +10,8 @@ namespace EveOPreview.View.Windowless
 	/// the input colours). With no key: the keycap and the unset words ("Click to capture") 8 px; with a key: the key 8 px in and the small "×" 8 px from
 	/// the right, which clears it as Backspace does. The capture itself is EVE-O's HotkeyInputControl, hidden behind the face (an empty window region; no
 	/// tooltip). While it captures, the box keeps its drawn look, set or unset, and only its border takes the accent colour: no other text, no bar, no
-	/// size change. Drawn disabled it is empty in the disabled colours and no Tab stop
+	/// size change. Disabled it draws 00's .keybox.dis with its content (the keycap and words, or the key) in that look's text colour and its "×" greyed
+	/// (05:1274), and is no Tab stop (E22)
 	/// </summary>
 	public class KeyBoxElement : Element
 	{
@@ -88,11 +89,13 @@ namespace EveOPreview.View.Windowless
 		/// </summary>
 		public bool UnsetFromLayout { get; set; }
 
+		// An unset specimen's words are its unset words; a set specimen's sample key is neither its words nor its name (the batch 1 review's
+		// finding 1: a screen reader named every such box by the sample key)
 		internal override void TakeLayoutText(string text)
 		{
-			base.TakeLayoutText(text);
 			if (this.UnsetFromLayout)
 			{
+				base.TakeLayoutText(text);
 				this.UnsetText = text;
 			}
 		}
@@ -141,9 +144,6 @@ namespace EveOPreview.View.Windowless
 			set => this._clear.ScreenReaderName = value;
 		}
 
-		/// <summary>Whether the "×" shows: a key is set and the box is live.</summary>
-		public bool ClearShown => this._box.Hotkey != Keys.None && this.IsLive;
-
 		/// <summary>The "×" glyph's place in logical px (6 x 5, 8 px from the right, in the middle).</summary>
 		public RectangleF ClearBounds => new RectangleF(this.Bounds.Right - Inset - IconRegistry.CrossWidth, this.Bounds.Top + ((this.Bounds.Height - IconRegistry.CrossHeight) / 2f), IconRegistry.CrossWidth, IconRegistry.CrossHeight);
 
@@ -161,10 +161,13 @@ namespace EveOPreview.View.Windowless
 			this._box.Hotkey = Keys.None;
 			if (focused)
 			{
-				// The box takes the focus back without asking for a key, as after Backspace
+				// The box takes the focus back without asking for a key, as after Backspace: the real focus coming to its hidden box starts
+				// a capture there (HotkeyInputControl's OnGotFocus), which ends again at once, without its message; the control's own call
+				// for a capture that is over (the batch 1 review's finding 2)
 				this._quietFocus = true;
 				this.Canvas?.FocusElement(this);
 				this._quietFocus = false;
+				this._box.RestoreCaptureTimeLimit((null, true));
 			}
 		}
 
@@ -225,7 +228,9 @@ namespace EveOPreview.View.Windowless
 			context.Box(this.Bounds, BoxRadius, fill, this.Capturing ? Token.Accent : border);
 			RectangleF b = this.Bounds;
 			Ink unset = disabled ? text : Token.KeyBoxUnsetText;
-			if (this._box.Hotkey == Keys.None && this.LayoutLines != null)
+			// The laid-out unset words of an unset specimen; a set specimen with no key draws the keycap and its unset words (finding 1: it drew
+			// its sample key in grey)
+			if (this._box.Hotkey == Keys.None && this.LayoutLines != null && this.UnsetFromLayout)
 			{
 				if (this.TryPlace("svg", out RectangleF placedKeycap))
 				{

@@ -356,7 +356,6 @@ namespace EveOPreview.View.Windowless.Layout
 		}
 	}
 
-	/// <summary>An element's text: its key in the translations, its markers and its font.</summary>
 	/// <summary>An element's four border sides as the importer records them where they differ: each its width and its token.</summary>
 	public sealed class BorderSides
 	{
@@ -408,6 +407,7 @@ namespace EveOPreview.View.Windowless.Layout
 		public string Token { get; set; }
 	}
 
+	/// <summary>An element's text: its key in the translations, its markers and its font.</summary>
 	public sealed class TextData
 	{
 		/// <summary>The translation study's key (null for sample data, which stays as the mock-up writes it in every language, README 8.8).</summary>

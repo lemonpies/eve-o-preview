@@ -193,8 +193,6 @@ namespace EveOPreview.View.Windowless
 		CompactArrowLine,
 		CompactArrowGlyph,
 		CompactNumberDisabledText,
-		CompactArrowDisabledBack,
-		CompactArrowDisabledLine,
 		// The toggle switches: 02's (.tgl, 26 x 14) and 07's (28 x 15); On is the same on both; its label is Text
 		ToggleOffBack,
 		ToggleOffBorder,

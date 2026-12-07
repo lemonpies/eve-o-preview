@@ -37,8 +37,24 @@ namespace EveOPreview.View.Windowless
 		/// <summary>The view the canvas's elements were built from, or null.</summary>
 		public ViewData LayoutView => this._layoutView;
 
-		/// <summary>The last layout: every element's bounds and lines, and its report.</summary>
-		public LayoutResult LayoutResult { get; private set; }
+		/// <summary>The last layout: every element's bounds and lines, and its report (a layout that is due runs first).</summary>
+		public LayoutResult LayoutResult
+		{
+			get
+			{
+				this.FlushLayout();
+				return this._layoutResult;
+			}
+
+			private set => this._layoutResult = value;
+		}
+
+		private LayoutResult _layoutResult;
+
+		// A layout is due (LayOut asked for one), one is posted to the message loop, one is running
+		private bool _layoutDue;
+		private bool _layoutPosted;
+		private bool _layingOut;
 
 		/// <summary>
 		/// Whether the view is laid out at the size it needs itself, not at least the canvas's (a dialog that hosts a page's dialog view takes
@@ -70,8 +86,55 @@ namespace EveOPreview.View.Windowless
 			this.LayOut();
 		}
 
-		/// <summary>Lays the elements out again: at the canvas's logical size (at least the view's), in its language.</summary>
+		/// <summary>
+		/// Asks for the elements to be laid out again (performance review M1): the pass runs once per turn of the message loop and only while
+		/// the canvas is shown (a profile switch with the settings window closed lays nothing out); reading LayoutResult or an element's
+		/// bounds runs a due pass at once, and showing the canvas runs it
+		/// </summary>
 		internal void LayOut()
+		{
+			if (this._layoutView == null)
+			{
+				return;
+			}
+
+			this._layoutDue = true;
+			if (this.IsHandleCreated && this.Visible && !this._layoutPosted)
+			{
+				this._layoutPosted = true;
+				this.BeginInvoke((Action)(() =>
+				{
+					this._layoutPosted = false;
+					this.FlushLayout();
+				}));
+			}
+		}
+
+		/// <summary>Runs a due layout now (once: a pass that reads bounds while it runs doesn't start another).</summary>
+		internal void FlushLayout()
+		{
+			if (!this._layoutDue || this._layingOut)
+			{
+				return;
+			}
+
+			this._layoutDue = false;
+			this._layingOut = true;
+			this.LayOutNow();
+			this._layingOut = false;
+		}
+
+		protected override void OnVisibleChanged(EventArgs e)
+		{
+			base.OnVisibleChanged(e);
+			if (this.Visible)
+			{
+				this.FlushLayout();
+			}
+		}
+
+		// The pass itself: at the canvas's logical size (at least the view's), in its language
+		private void LayOutNow()
 		{
 			ViewData view = this._layoutView;
 			if (view == null)
@@ -96,6 +159,10 @@ namespace EveOPreview.View.Windowless
 				{
 					pass.ChooseForms(width);
 				}
+
+				// A run-time text the table's width can't hold (an unbreakable name in 06's Reset dialog) widens the window, up to the ceiling
+				// (it was cut at the table's width)
+				width = Math.Min(Math.Max(width, pass.MeasureWidth()), Math.Max(view.Size.Width, LayoutPass.CeilingWidth));
 
 				// Its height as the solver gives it: a body that scrolls past the ceiling stops the window there (review F1)
 				height = pass.WindowHeight(width, LayoutPass.CeilingHeight);

@@ -163,6 +163,8 @@ namespace EveOPreview.View.Windowless
 				Palette.Changed -= this.PaletteChanged;
 				this._tooltip?.Dispose();
 				this._tooltip = null;
+				// The elements' timers stop with the canvas (performance review M3)
+				this.Root.DetachSubtree();
 			}
 
 			base.Dispose(disposing);
@@ -184,6 +186,8 @@ namespace EveOPreview.View.Windowless
 		/// </summary>
 		public void PaintCanvas(Graphics graphics, Rectangle clip)
 		{
+			// A due layout first (M1): a paint shows the elements where they stand now
+			this.FlushLayout();
 			PaintContext context = new PaintContext(graphics, this.EngineScale, this.Palette, this._language);
 			Rectangle whole = new Rectangle(Point.Empty, this.ClientSize);
 			context.FillDevice(whole, this.Background);
@@ -612,7 +616,14 @@ namespace EveOPreview.View.Windowless
 				if (hidden != null && this.Controls.Contains(hidden))
 				{
 					this.Controls.Remove(hidden);
+					// Its own text or key box goes with it: a window and a font each, kept until exit before (performance review M3)
+					if (gone.OwnsHiddenControl)
+					{
+						hidden.Dispose();
+					}
 				}
+
+				this._accessible.Remove(gone);
 			}
 		}
 

@@ -318,6 +318,15 @@ namespace EveOPreview.View.Windowless
 			[(ElementKind.SideMenu, StateSlot.KeyboardFocus)] = new StateLook { Ring = FocusRing.Inset },
 		};
 
+		// A variant's look taken from 00's rules where no specimen draws it (Palette.States.cs holds the recorded specimens). The plain
+		// disabled drop-down, 00's .s10 .cmb.dis and its "▼" (1289-1290, light 1636-1637; E22, the batch 1 review's finding 5): 00 draws
+		// it plain only in 07's wizard (8326, 8528), whose light rule is the wizard's own (2450-2451), so the look is the rules'; the
+		// wizard's look waits for its page
+		private static readonly Dictionary<(ElementKind Kind, string Variant, StateSlot Slot), StateLook> RuleLooks = new Dictionary<(ElementKind Kind, string Variant, StateSlot Slot), StateLook>
+		{
+			[(ElementKind.DropDown, "Plain", StateSlot.Disabled)] = new StateLook { Fill = S(42, 42, 44, 238, 238, 238), Border = S(64, 64, 68, 204, 204, 204), Text = S(118, 118, 126, 130, 130, 136), Icon = S(96, 96, 102, 156, 156, 164) },
+		};
+
 		public static readonly Palette Dark = new Palette(Theme.Dark, DarkValues);
 
 		public static readonly Palette Light = new Palette(Theme.Light, LightValues);
@@ -415,13 +424,18 @@ namespace EveOPreview.View.Windowless
 
 		/// <summary>
 		/// The look a state slot gives an element kind in a variant (a button's style, a selected or alternate row, a chip that is on: the
-		/// rest look the drawing changes; Palette.States.cs), else the kind's own look for the slot, else null (the slot is empty)
+		/// rest look the drawing changes; Palette.States.cs, else RuleLooks), else the kind's own look for the slot, else null (the slot is empty)
 		/// </summary>
 		public static StateLook Look(ElementKind kind, string variant, StateSlot slot)
 		{
 			if (variant != null && Palette.VariantLooks.TryGetValue((kind, variant, slot), out StateLook drawn))
 			{
 				return drawn;
+			}
+
+			if (variant != null && Palette.RuleLooks.TryGetValue((kind, variant, slot), out StateLook ruled))
+			{
+				return ruled;
 			}
 
 			return Palette.StateLooks.TryGetValue((kind, slot), out StateLook look) ? look : null;

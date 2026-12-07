@@ -284,10 +284,10 @@ namespace EveOPreview.View.Windowless
 			}
 
 			(back, border, text) = Palette.Resolve(ElementKind.NumberBox, "Plain", box, back, border, text);
+			// 03's compact box keeps its rest arrow column when disabled, as 03 draws it (no .num.dis .ud rule; 00's .n03 .ud rule wins over
+			// .num.dis .ud too: the batch 1 review's finding 3)
 			(Token? column, Token line, Token glyph) = compact
-				? disabled
-					? (Token.CompactArrowDisabledBack, Token.CompactArrowDisabledLine, Token.NumberArrowDisabledGlyph)
-					: ((Token?)null, Token.CompactArrowLine, Token.CompactArrowGlyph)
+				? ((Token?)null, Token.CompactArrowLine, Token.CompactArrowGlyph)
 				: disabled
 					? (Token.NumberArrowDisabledBack, Token.NumberArrowDisabledLine, Token.NumberArrowDisabledGlyph)
 					: (Token.NumberArrowBack, Token.NumberArrowLine, Token.NumberArrowGlyph);

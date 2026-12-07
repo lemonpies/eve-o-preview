@@ -182,8 +182,8 @@ namespace EveOPreview.View.Windowless
 					: (Token.CheckBack, Token.CheckBorder, Token.CheckTick, Token.Text);
 			}
 
-			// 03 draws a disabled box only cleared (641-642); ticked and disabled it keeps the ticked box (the Disabled slot) beside the
-			// disabled label
+			// A disabled box cleared: 00 E6.2's (00:6542, :6563; 03's light rule 641-642 gives the same light look). A ticked disabled box is
+			// drawn nowhere: it keeps the ticked box beside the disabled label until the designer's answer (v9 request, coordinator 2026-12-07)
 			if (disabled && !this._checked)
 			{
 				return (Token.FilledCheckDisabledBack, Token.FilledCheckDisabledBorder, Token.FilledCheckTick, Token.FilledCheckDisabledText);

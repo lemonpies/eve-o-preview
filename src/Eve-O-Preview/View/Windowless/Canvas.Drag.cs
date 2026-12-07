@@ -87,6 +87,9 @@ namespace EveOPreview.View.Windowless
 					{
 						this.PaintElement(inLayer, child, Everywhere);
 					}
+
+					// The dashes fade with the row: they stand on the same element as its opacity (00:1594; the batch 1 review's finding 4)
+					row.PaintDashes(inLayer, Palette.Look(ElementKind.ListRow, "Faded", StateSlot.DragUnderWay).Border.Value);
 				}
 
 				using (ImageAttributes faded = new ImageAttributes())
@@ -95,8 +98,6 @@ namespace EveOPreview.View.Windowless
 					context.Graphics.DrawImage(layer, device, 0, 0, device.Width, device.Height, GraphicsUnit.Pixel, faded);
 				}
 			}
-
-			row.PaintDashes(context, Palette.Look(ElementKind.ListRow, "Faded", StateSlot.DragUnderWay).Border.Value);
 		}
 
 		/// <summary>The drop line's place while a row would move inside its list (logical px; empty: none).</summary>

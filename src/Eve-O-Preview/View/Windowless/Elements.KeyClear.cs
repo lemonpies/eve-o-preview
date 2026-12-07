@@ -64,9 +64,11 @@ namespace EveOPreview.View.Windowless
 
 		public override void Paint(PaintContext context)
 		{
-			// A disabled box is drawn empty (KeyBoxElement)
+			// A disabled set key box draws its "×" greyed and acting on nothing (05:1274, light:1313; the coordinator's correction of
+			// 2026-12-07)
 			if (!this.IsLive)
 			{
+				context.Icon(IconName.Cross, this._box.ClearBounds, Palette.Look(ElementKind.KeyBox, "Clear", StateSlot.Disabled).Text.Value);
 				return;
 			}
 

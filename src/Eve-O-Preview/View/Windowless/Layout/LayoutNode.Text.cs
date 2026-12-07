@@ -94,9 +94,9 @@ namespace EveOPreview.View.Windowless.Layout
 		/// </summary>
 		internal float EnglishOver(LayoutPass pass)
 		{
-			// The mock-up's own text only: sample data and a text the page gives (a name, a slot's value) are user data, not a measuring
-			// difference (the E17-E20 review's F2; a given text is measured whole, AsEnglish)
-			if (this.Text.Reflows || this.Text.Sample || pass.TextOf(this) != this.Text.Source)
+			// The mock-up's own text only: a text the page gives (a name, a slot's value) is user data, measured whole (AsEnglish; the E17-E20
+			// review's F2, narrowed by the batch 1 review's N14: a sample drawn as written is the mock-up's text, under the design rule A)
+			if (this.Text.Reflows || pass.TextOf(this) != this.Text.Source)
 			{
 				return 0f;
 			}
@@ -153,7 +153,8 @@ namespace EveOPreview.View.Windowless.Layout
 			IReadOnlyList<LayoutLine> lines = oneLine ? runs.Wrap(float.MaxValue) : runs.Wrap(content);
 			if (this.AsEnglish(pass) && this.Text.Reflows)
 			{
-				lines = runs.Wrap(this.Room);
+				// English wraps in its own room, or in the box's when the window made it wider (a maximized page kept its 930 px lines)
+				lines = runs.Wrap(Math.Max(this.Room, content));
 			}
 
 			float left = x + this.InsetStart(true);
@@ -215,7 +216,9 @@ namespace EveOPreview.View.Windowless.Layout
 				child.MeasureHeight(pass);
 			}
 
-			int extra = Math.Max(0, this.Lines.Count - this.EnglishLines);
+			// A text the mock-up wraps loses lines in a box made wider than its floor, down to one; otherwise English's lines are the floor
+			bool wider = this.Text.Reflows && this.Bounds.Width > this.Floor.Width + 0.01f;
+			int extra = wider ? Math.Max(1, this.Lines.Count) - this.EnglishLines : Math.Max(0, this.Lines.Count - this.EnglishLines);
 			this.NeedH = this.Floor.Height + (extra * this.LineHeight);
 			this.MinH = this.NeedH;
 		}
@@ -224,7 +227,7 @@ namespace EveOPreview.View.Windowless.Layout
 		{
 			this.Bounds.Y = y;
 			this.Bounds.Height = height;
-			float top = y + this.FirstLineOffset();
+			float top = y + this.FirstLineOffset(height);
 			for (int k = 0; k < this.Lines.Count; k++)
 			{
 				this.Lines[k].Top = top + (k * this.LineHeight);
@@ -257,10 +260,10 @@ namespace EveOPreview.View.Windowless.Layout
 
 		/// <summary>
 		/// Where the first line box starts below the box's top: the padding and border for a block text; in a flex box the text block is
-		/// placed as the browser placed it (centred in the mock-ups' rows), so it keeps its English offset, less half the added lines when
-		/// centred
+		/// placed as the browser placed it: at the top, or centred (the mock-ups' rows), then centred in the box's arranged height with the
+		/// lines it has now, as its flex items beside it are (a stretched box kept the English top)
 		/// </summary>
-		private float FirstLineOffset()
+		private float FirstLineOffset(float height)
 		{
 			float inset = this.InsetStart(false);
 			if (!this.Text.Flex || this.Text.Lines.Count == 0)
@@ -270,9 +273,14 @@ namespace EveOPreview.View.Windowless.Layout
 
 			float lineBoxTop = this.Text.Lines[0][1] - ((this.LineHeight - (this.Text.Lines[0][3] - this.Text.Lines[0][1])) / 2f);
 			float englishOffset = lineBoxTop - this.Floor.Y;
-			float contentHeight = this.Floor.Height - inset - this.InsetEnd(false);
-			float centred = inset + ((contentHeight - (this.EnglishLines * this.LineHeight)) / 2f);
-			return Math.Abs(englishOffset - centred) < Math.Abs(englishOffset - inset) ? centred : inset;
+			float insets = inset + this.InsetEnd(false);
+			float centredInEnglish = inset + ((this.Floor.Height - insets - (this.EnglishLines * this.LineHeight)) / 2f);
+			if (Math.Abs(englishOffset - centredInEnglish) >= Math.Abs(englishOffset - inset))
+			{
+				return inset;
+			}
+
+			return inset + ((height - insets - (Math.Max(1, this.Lines.Count) * this.LineHeight)) / 2f);
 		}
 	}
 

@@ -379,13 +379,29 @@ namespace EveOPreview.View.Windowless
 
 			public override AccessibleRole Role => AccessibleRole.Graphic;
 
+			// The icon at the size it was last drawn: read from its 120 KB resource once per size, not on every paint (performance review M4)
+			private Icon _logo;
+			private Size _logoSize;
+
 			public override void Paint(PaintContext context)
 			{
 				Rectangle device = context.Device(this.Bounds);
-				using (Icon logo = IconRegistry.Logo(device.Size))
+				// Keyed by the size asked for: the icon file gives its nearest size, which may differ
+				if (this._logo == null || this._logoSize != device.Size)
 				{
-					context.Graphics.DrawIcon(logo, device);
+					this._logo?.Dispose();
+					this._logo = IconRegistry.Logo(device.Size);
+					this._logoSize = device.Size;
 				}
+
+				context.Graphics.DrawIcon(this._logo, device);
+			}
+
+			protected override void Detached()
+			{
+				this._logo?.Dispose();
+				this._logo = null;
+				base.Detached();
 			}
 		}
 	}

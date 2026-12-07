@@ -33,6 +33,8 @@ namespace EveOPreview.View.Windowless
 		/// <summary>The deepest shown element at a logical point (the last painted on top), the root when none.</summary>
 		public Element HitTest(PointF point)
 		{
+			// The elements stand where the due layout puts them (M1)
+			this.FlushLayout();
 			return Canvas.HitTest(this.Root, point) ?? this.Root;
 		}
 

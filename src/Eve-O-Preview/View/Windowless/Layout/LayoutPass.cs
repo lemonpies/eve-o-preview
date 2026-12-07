@@ -71,6 +71,9 @@ namespace EveOPreview.View.Windowless.Layout
 		/// <summary>Every window's ceiling height in logical px (README section 3: 1024 x 672; a body past it scrolls).</summary>
 		public const float CeilingHeight = 672f;
 
+		/// <summary>Every window's ceiling width in logical px (README section 3: 1024 x 672).</summary>
+		public const float CeilingWidth = 1024f;
+
 		/// <summary>
 		/// How much wider than its room an English text MockupText measures may be and still grow its box to fit, pushing what follows as a
 		/// translation does (the coordinator's decision 2026-12-07, E19); a text wider by more stays in its box, a measuring difference

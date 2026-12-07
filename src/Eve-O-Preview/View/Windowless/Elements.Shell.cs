@@ -344,6 +344,9 @@ namespace EveOPreview.View.Windowless
 
 		internal override Control HiddenControl => this.Page;
 
+		// The old page is its window's to keep (it may be hosted again)
+		internal override bool OwnsHiddenControl => false;
+
 		public override AccessibleRole Role => AccessibleRole.Client;
 
 		internal override void JoinedCanvas(Canvas canvas)

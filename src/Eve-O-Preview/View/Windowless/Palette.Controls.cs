@@ -47,7 +47,9 @@ namespace EveOPreview.View.Windowless
 				[Token.CheckDisabledOnBack] = Pick(56, 72, 82, 186, 198, 206),
 				[Token.CheckDisabledOnBorder] = Pick(78, 104, 120, 172, 184, 192),
 				[Token.CheckDisabledOnTick] = Pick(156, 170, 178, 255, 255, 255),
-				// 03 194-204, 638-642 and 823 (a disabled box's dark look: the box's own, 03 has no dark rule for it)
+				// 03 194-204, 638-642 and 823. A disabled box's dark look is the plain box's, as 00 E6.2 draws it (00:6542,:6563 on the base rule
+				// 00:330-332); 03's .cell-cb.dis (37,37,39 / 56,56,60, 03:224-226) is the grid-cell check box's, a control of its own (checked by
+				// the coordinator 2026-12-07)
 				[Token.FilledCheckBorder] = Pick(104, 104, 104, 140, 140, 140),
 				[Token.FilledCheckOn] = Pick(56, 189, 248, 2, 132, 199),
 				[Token.FilledCheckTick] = Pick(20, 24, 28, 255, 255, 255),
@@ -136,10 +138,6 @@ namespace EveOPreview.View.Windowless
 				[Token.CompactArrowLine] = Pick(76, 76, 76, 204, 204, 204),
 				[Token.CompactArrowGlyph] = Pick(182, 182, 182, 88, 88, 94),
 				[Token.CompactNumberDisabledText] = Pick(120, 120, 120, 108, 108, 108),
-				// 03's box disabled, its arrow column (00 10.3: .num.dis .ud 1296 and 1642, drawn 6814 and 6910): no fill of its own in dark (the
-				// box's disabled back), 232,232,234 in light; the line 64,64,68 / 204,204,204; the glyph NumberArrowDisabledGlyph's
-				[Token.CompactArrowDisabledBack] = Pick(42, 42, 44, 232, 232, 234),
-				[Token.CompactArrowDisabledLine] = Pick(64, 64, 68, 204, 204, 204),
 				// The toggles: 02 236-252 and 612-615, 07 292-304 and 966-968
 				[Token.ToggleOffBack] = Pick(62, 62, 68, 208, 210, 216),
 				[Token.ToggleOffBorder] = Pick(96, 96, 102, 170, 174, 180),

@@ -50,6 +50,20 @@ namespace EveOPreview.View.Windowless
 
 		protected override bool ShowWithoutActivation => true;
 
+		// The pointer goes through the tip to what is under it (the batch 1 review's N1: a tip over the next row took its click)
+		protected override void WndProc(ref Message m)
+		{
+			const int WM_NCHITTEST = 0x0084;
+			const int HTTRANSPARENT = -1;
+			if (m.Msg == WM_NCHITTEST)
+			{
+				m.Result = (IntPtr)HTTRANSPARENT;
+				return;
+			}
+
+			base.WndProc(ref m);
+		}
+
 		protected override CreateParams CreateParams
 		{
 			get

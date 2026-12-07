@@ -104,7 +104,7 @@ namespace EveOPreview.View.Windowless
 			}
 		}
 
-		public override string Value => this._selected >= 0 ? this.Rows[this._selected].AccessibleNameText : null;
+		public override string Value => this._selected >= 0 && this._selected < this.Rows.Count ? this.Rows[this._selected].AccessibleNameText : null;
 
 		/// <summary>The rows' scroll in logical px.</summary>
 		public float ScrollOffset => this._scroll;
@@ -196,12 +196,53 @@ namespace EveOPreview.View.Windowless
 		protected override void BoundsChanged()
 		{
 			this.LayoutRows();
+			// A row selected before the list had its height comes into view now
+			if (this._scrollPending && this.InnerHeight > 0f)
+			{
+				this._scrollPending = false;
+				this.ScrollIntoView(this._selected);
+			}
 		}
+
+		// A row removed: the selection stays on its row (the removed one selected: none), the rows close up
+		protected override void ChildRemoved(Element child, int index)
+		{
+			if (!(child is ListRowElement))
+			{
+				return;
+			}
+
+			int row = this.Children.Take(index).OfType<ListRowElement>().Count();
+			bool lost = row == this._selected;
+			if (lost)
+			{
+				this._selected = -1;
+			}
+			else if (row < this._selected)
+			{
+				this._selected--;
+			}
+
+			this.LayoutRows();
+			if (lost)
+			{
+				this.SelectionChanged?.Invoke(this, EventArgs.Empty);
+			}
+		}
+
+		// A row was selected while the list had no height yet: scrolled into view once it has one
+		private bool _scrollPending;
 
 		private void ScrollIntoView(int index)
 		{
 			if (index < 0)
 			{
+				return;
+			}
+
+			if (this.InnerHeight <= 0f)
+			{
+				this._scrollPending = true;
 				return;
 			}
 
@@ -235,7 +276,9 @@ namespace EveOPreview.View.Windowless
 		}
 
 		/// <summary>The arrows move the selected row, which draws the list's focus.</summary>
-		internal override int? FocusMarkIndex => this.FocusRow;
+		// The selection (-1 when none): an arrow that selects the row the mark already stood on still turns the mark on (the batch 1 review's
+		// N9)
+		internal override int? FocusMarkIndex => this._selected;
 
 		public override bool Arrow(Keys key)
 		{
@@ -384,7 +427,7 @@ namespace EveOPreview.View.Windowless
 				return;
 			}
 
-			ListRowElement selected = this._selected >= 0 ? this.Rows[this._selected] : null;
+			ListRowElement selected = this._selected >= 0 && this._selected < this.Rows.Count ? this.Rows[this._selected] : null;
 			this.MoveChild(row, to);
 			this._selected = selected == null ? -1 : this.Rows.ToList().IndexOf(selected);
 			this.LayoutRows();
@@ -470,7 +513,7 @@ namespace EveOPreview.View.Windowless
 
 		public ListBoxElement List => this.Parent as ListBoxElement;
 
-		public bool Selected => this.List != null && this.List.SelectedIndex >= 0 && ReferenceEquals(this.List.Rows[this.List.SelectedIndex], this);
+		public bool Selected => this.List != null && this.List.SelectedIndex >= 0 && this.List.SelectedIndex < this.List.Rows.Count && ReferenceEquals(this.List.Rows[this.List.SelectedIndex], this);
 
 		protected override ElementStates OwnStates => this.Selected ? ElementStates.Selected : ElementStates.None;
 
@@ -759,7 +802,7 @@ namespace EveOPreview.View.Windowless
 			// Disabled: 00's .cmb.dis (its "▼" in .cmb.dis .ca's colour, E22)
 			(Ink fill, Ink border, Ink text) = Palette.Resolve(ElementKind.DropDown, "Plain", states, Token.InputBack, Token.InputBorder, Token.InputText);
 			bool disabled = !this.IsLive;
-			Ink arrowInk = disabled ? Palette.Look(ElementKind.DropDown, "Arrow", StateSlot.Disabled).Text.Value : Token.InputArrow;
+			Ink arrowInk = disabled ? Palette.Look(ElementKind.DropDown, "Plain", StateSlot.Disabled).Icon.Value : Token.InputArrow;
 
 			RectangleF b = this.Bounds;
 			context.Box(b, BoxRadius, fill, border);

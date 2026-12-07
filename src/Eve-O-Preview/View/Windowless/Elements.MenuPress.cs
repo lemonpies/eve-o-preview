@@ -197,7 +197,8 @@ namespace EveOPreview.View.Windowless
 		internal void PressTo(bool selected)
 		{
 			long now = this.PressClock();
-			PressLook from = this._start == long.MinValue && !this._down ? this.Target(!selected, false) : this.LookAt(now);
+			// With no change running, from the item's look before this one (the batch 1 review's N12)
+			PressLook from = !this._down && !this.PressAnimating(now) ? this.Target(!selected, false) : this.LookAt(now);
 			this._down = false;
 			this._pulseStart = null;
 			this._nudgeStart = selected ? now : (long?)null;
