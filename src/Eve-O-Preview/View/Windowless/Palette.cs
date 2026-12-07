@@ -215,6 +215,14 @@ namespace EveOPreview.View.Windowless
 		ToggleOnBack,
 		ToggleOnBorder,
 		ToggleOnKnob,
+		// A disabled toggle (02-previews-greyed-states-and-picked-file.html), its label too
+		ToggleDisabledText,
+		ToggleDisabledBack,
+		ToggleDisabledBorder,
+		ToggleDisabledKnob,
+		ToggleDisabledOnBack,
+		ToggleDisabledOnBorder,
+		ToggleDisabledOnKnob,
 		// The radio buttons: 03's (.rb .rad) and 07's (.rad .o, the choice cards'); the label is Text
 		RadioBack,
 		RadioBorder,

@@ -436,6 +436,10 @@ namespace EveOPreview.View.Windowless
 		public const float SwatchSize = 12f;
 		public const float SwatchRadius = 3f;
 		public const float SwatchGap = 6f;
+		// 02's colour square (.csw: 11 px, radius 2, 5 px before the text, 02 355-362)
+		public const float ColourSquare = 11f;
+		public const float ColourRadius = 2f;
+		public const float ColourGap = 5f;
 		// The "▼": its ink 6 wide and 5.3 high, its right edge 1 px inside the 6 px right padding, 1 px above the middle (R4)
 		public const float ArrowPaddingRight = 6f;
 		public const float ArrowInset = 1f;
@@ -623,6 +627,13 @@ namespace EveOPreview.View.Windowless
 			this.Close();
 		}
 
+		// 02's colour square: the user's colour under its 1 px border (white or black at 28 % and 25 %, 02 359-362 and 586)
+		private void PaintColourSquare(PaintContext context, RectangleF square, Color colour)
+		{
+			context.FillRoundedDevice(context.Device(square), context.Px(ColourRadius), colour);
+			context.Box(square, ColourRadius, null, Token.PopupSwatchBorder);
+		}
+
 		public override void Paint(PaintContext context)
 		{
 			(Token fill, Token border, Token text) = Palette.Resolve(ElementKind.DropDown, this.State, Token.InputBack, Token.InputBorder, Token.InputText);
@@ -643,6 +654,11 @@ namespace EveOPreview.View.Windowless
 					context.Box(swatch, SwatchRadius, item.Swatch.Value, Token.SwatchBorder);
 				}
 
+				if (item?.SwatchColour != null && this.TryPlace("csw", out RectangleF square))
+				{
+					this.PaintColourSquare(context, square, item.SwatchColour.Value);
+				}
+
 				LayoutText.Draw(context, this.LayoutLines, text, null, item?.Text ?? string.Empty);
 				if (this.TryPlace("ca", out RectangleF placedArrow))
 				{
@@ -658,6 +674,11 @@ namespace EveOPreview.View.Windowless
 			{
 				context.Box(new RectangleF(left, b.Top + ((b.Height - SwatchSize) / 2f), SwatchSize, SwatchSize), SwatchRadius, item.Swatch.Value, Token.SwatchBorder);
 				left += SwatchSize + SwatchGap;
+			}
+			else if (item?.SwatchColour != null)
+			{
+				this.PaintColourSquare(context, new RectangleF(left, b.Top + ((b.Height - ColourSquare) / 2f), ColourSquare, ColourSquare), item.SwatchColour.Value);
+				left += ColourSquare + ColourGap;
 			}
 
 			float arrowLeft = b.Right - ArrowPaddingRight - ArrowInset - IconRegistry.CrossWidth;

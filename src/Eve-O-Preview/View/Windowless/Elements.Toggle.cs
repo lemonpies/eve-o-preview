@@ -15,8 +15,8 @@ namespace EveOPreview.View.Windowless
 	/// <summary>
 	/// A toggle switch and its label (02 236-252, 07 292-304; mockup-v14): the track with its 1 px border, the round knob 1 px below its top
 	/// border, at 1 px (02) or 2 px (07) from its left border while Off and 13 px while On, and the label 6 px after the track (.tgl-wrap). A
-	/// click on it or its label, Space or Enter flips it. Its disabled look (drawn only in 02-previews-greyed-states-and-picked-file.html), its
-	/// focus, hover and pressed looks are empty slots
+	/// click on it or its label, Space or Enter flips it. Disabled (02-previews-greyed-states-and-picked-file.html 105-120 and 300-310) the track,
+	/// knob and label take their disabled colours, Off or On, and it doesn't flip. Its focus, hover and pressed looks are empty slots
 	/// </summary>
 	public class ToggleElement : Element
 	{
@@ -114,9 +114,12 @@ namespace EveOPreview.View.Windowless
 		public override void Paint(PaintContext context)
 		{
 			bool large = this.Style == ToggleStyle.Large;
-			(Token back, Token border, Token knob) = this._on
-				? (Token.ToggleOnBack, Token.ToggleOnBorder, Token.ToggleOnKnob)
-				: large ? (Token.LargeToggleOffBack, Token.LargeToggleOffBorder, Token.LargeToggleKnob) : (Token.ToggleOffBack, Token.ToggleOffBorder, Token.ToggleKnob);
+			bool disabled = (this.State & ElementStates.Disabled) != 0;
+			(Token back, Token border, Token knob) = disabled
+				? this._on ? (Token.ToggleDisabledOnBack, Token.ToggleDisabledOnBorder, Token.ToggleDisabledOnKnob) : (Token.ToggleDisabledBack, Token.ToggleDisabledBorder, Token.ToggleDisabledKnob)
+				: this._on
+					? (Token.ToggleOnBack, Token.ToggleOnBorder, Token.ToggleOnKnob)
+					: large ? (Token.LargeToggleOffBack, Token.LargeToggleOffBorder, Token.LargeToggleKnob) : (Token.ToggleOffBack, Token.ToggleOffBorder, Token.ToggleKnob);
 			(back, border, knob) = Palette.Resolve(ElementKind.Toggle, this.State, back, border, knob);
 			RectangleF track = this.TrackBounds;
 			context.Box(track, track.Height / 2f, back, border);
@@ -125,7 +128,7 @@ namespace EveOPreview.View.Windowless
 			if (!string.IsNullOrEmpty(this.Text))
 			{
 				float left = track.Right + Gap;
-				context.Text(this.Text, FontRole.Body, Token.Text, new RectangleF(left, this.Bounds.Top, Math.Max(0f, this.Bounds.Right - left), this.Bounds.Height));
+				context.Text(this.Text, FontRole.Body, disabled ? Token.ToggleDisabledText : Token.Text, new RectangleF(left, this.Bounds.Top, Math.Max(0f, this.Bounds.Right - left), this.Bounds.Height));
 			}
 		}
 	}

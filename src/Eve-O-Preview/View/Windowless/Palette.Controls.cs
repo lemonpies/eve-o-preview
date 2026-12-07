@@ -145,6 +145,14 @@ namespace EveOPreview.View.Windowless
 				[Token.ToggleOnBack] = Pick(30, 68, 92, 2, 132, 199),
 				[Token.ToggleOnBorder] = Pick(56, 189, 248, 2, 132, 199),
 				[Token.ToggleOnKnob] = Pick(240, 240, 240, 255, 255, 255),
+				// 02-previews-greyed-states-and-picked-file.html 106, 117-120, 301 and 307-310 (07 draws no disabled toggle: these serve both, logged)
+				[Token.ToggleDisabledText] = Pick(134, 134, 140, 116, 116, 122),
+				[Token.ToggleDisabledBack] = Pick(46, 46, 50, 224, 224, 228),
+				[Token.ToggleDisabledBorder] = Pick(68, 68, 72, 194, 194, 200),
+				[Token.ToggleDisabledKnob] = Pick(104, 104, 110, 246, 246, 248),
+				[Token.ToggleDisabledOnBack] = Pick(42, 58, 68, 164, 188, 204),
+				[Token.ToggleDisabledOnBorder] = Pick(68, 92, 106, 146, 172, 190),
+				[Token.ToggleDisabledOnKnob] = Pick(140, 156, 166, 244, 248, 252),
 				// The radios: 03 206-216 and 643-646, 07 277-290 and 958-962
 				[Token.RadioBack] = Pick(54, 54, 54, 255, 255, 255),
 				[Token.RadioBorder] = Pick(108, 108, 108, 140, 140, 140),

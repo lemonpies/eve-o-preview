@@ -293,7 +293,10 @@ namespace EveOPreview.View.Windowless
 			base.OnMouseCaptureChanged(e);
 			if (!this.Capture)
 			{
+				// The pressed element hears the press is over (a side-menu item held down goes back)
+				Element pressed = this._pressed;
 				this._pressed = null;
+				pressed?.PointerReleased();
 				this._movingWindow = false;
 				this.CancelDrag();
 			}
