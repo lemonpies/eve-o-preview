@@ -24,6 +24,7 @@ namespace EveOPreview.View.Windowless
 
 		private readonly HotkeyInputControl _box;
 		private string _unsetText = string.Empty;
+		private bool _clearHot;
 
 		public KeyBoxElement(string name)
 			: base(name)
@@ -133,6 +134,17 @@ namespace EveOPreview.View.Windowless
 		/// out at the time limit is the only sign (a capturing box shows no other text); any other press reaches the capture as a press on the
 		/// box did (the left button asks for a key, the middle and side buttons are recorded)
 		/// </summary>
+		/// <summary>The pointer over the "×" gives it its hover look (00 2686, .kx.hov).</summary>
+		public override void PointerHover(PointF point)
+		{
+			bool hot = this.ClearShown && this.OnClear(point);
+			if (hot != this._clearHot)
+			{
+				this._clearHot = hot;
+				this.Invalidate();
+			}
+		}
+
 		public override void PointerDown(PointF point, MouseButtons button, bool shift)
 		{
 			if (button == MouseButtons.Left && this.OnClear(point))
@@ -183,7 +195,21 @@ namespace EveOPreview.View.Windowless
 
 			RectangleF clear = this.ClearBounds;
 			context.Text(this.Value, FontRole.Body, text, new RectangleF(b.Left + Inset, b.Top, Math.Max(0f, clear.Left - b.Left - Inset), b.Height));
-			context.Icon(IconName.Cross, clear, Token.KeyClear);
+			Ink glyph = Token.KeyClear;
+			StateLook hover = this._clearHot && (states & ElementStates.Hovered) != 0 ? Palette.Look(ElementKind.KeyBox, "Clear", StateSlot.Hover) : null;
+			if (hover != null)
+			{
+				// .kx.hov: the glyph's box (7.02 x 12) with 3 px at the sides and a 1 px border, 15.02 x 14, radius 3, centred on the glyph
+				PointF middle = new PointF(clear.Left + (clear.Width / 2f), clear.Top + (clear.Height / 2f));
+				context.Box(new RectangleF(middle.X - (ClearHoverWidth / 2f), middle.Y - (ClearHoverHeight / 2f), ClearHoverWidth, ClearHoverHeight), ClearHoverRadius, hover.Fill, hover.Border);
+				glyph = hover.Text ?? glyph;
+			}
+
+			context.Icon(IconName.Cross, clear, glyph);
 		}
+
+		public const float ClearHoverWidth = 15.02f;
+		public const float ClearHoverHeight = 14f;
+		public const float ClearHoverRadius = 3f;
 	}
 }

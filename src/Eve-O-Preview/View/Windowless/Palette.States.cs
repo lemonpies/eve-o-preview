@@ -73,6 +73,8 @@ namespace EveOPreview.View.Windowless
 			[(ElementKind.ListBox, "Plain", StateSlot.ScrollThumbDragged)] = new StateLook { Fill = S(56, 189, 248, 2, 132, 199) },
 			// 00:4357, light 00:4368 (.tt-tip)
 			[(ElementKind.Label, "Tooltip", StateSlot.Tooltip)] = new StateLook { Fill = S(24, 24, 28, 255, 255, 255), Border = S(106, 106, 114, 148, 148, 156), Text = S(240, 240, 240, 26, 26, 26) },
+			// 00:2686, light 00:2843 (.kx.hov)
+			[(ElementKind.KeyBox, "Clear", StateSlot.Hover)] = new StateLook { Fill = S(72, 72, 76, 232, 236, 242), Border = S(118, 118, 124, 148, 154, 164), Text = S(255, 255, 255, 15, 23, 42) },
 		};
 
 		// A state colour: its dark and its light value
