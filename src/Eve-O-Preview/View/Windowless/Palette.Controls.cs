@@ -136,6 +136,10 @@ namespace EveOPreview.View.Windowless
 				[Token.CompactArrowLine] = Pick(76, 76, 76, 204, 204, 204),
 				[Token.CompactArrowGlyph] = Pick(182, 182, 182, 88, 88, 94),
 				[Token.CompactNumberDisabledText] = Pick(120, 120, 120, 108, 108, 108),
+				// 03's box disabled, its arrow column (00 10.3: .num.dis .ud 1296 and 1642, drawn 6814 and 6910): no fill of its own in dark (the
+				// box's disabled back), 232,232,234 in light; the line 64,64,68 / 204,204,204; the glyph NumberArrowDisabledGlyph's
+				[Token.CompactArrowDisabledBack] = Pick(42, 42, 44, 232, 232, 234),
+				[Token.CompactArrowDisabledLine] = Pick(64, 64, 68, 204, 204, 204),
 				// The toggles: 02 236-252 and 612-615, 07 292-304 and 966-968
 				[Token.ToggleOffBack] = Pick(62, 62, 68, 208, 210, 216),
 				[Token.ToggleOffBorder] = Pick(96, 96, 102, 170, 174, 180),

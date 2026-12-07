@@ -269,7 +269,9 @@ namespace EveOPreview.View.Windowless
 
 			(back, border, text) = Palette.Resolve(ElementKind.NumberBox, "Plain", box, back, border, text);
 			(Token? column, Token line, Token glyph) = compact
-				? ((Token?)null, Token.CompactArrowLine, Token.CompactArrowGlyph)
+				? disabled
+					? (Token.CompactArrowDisabledBack, Token.CompactArrowDisabledLine, Token.NumberArrowDisabledGlyph)
+					: ((Token?)null, Token.CompactArrowLine, Token.CompactArrowGlyph)
 				: disabled
 					? (Token.NumberArrowDisabledBack, Token.NumberArrowDisabledLine, Token.NumberArrowDisabledGlyph)
 					: (Token.NumberArrowBack, Token.NumberArrowLine, Token.NumberArrowGlyph);
