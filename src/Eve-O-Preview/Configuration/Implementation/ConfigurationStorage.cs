@@ -797,6 +797,9 @@ namespace EveOPreview.Configuration.Implementation
 			return Path.Combine(GetAppSettingsDirectory(), APP_SETTINGS_NAME);
 		}
 
+		// Where GetAppSettingsPath points, without creating the folder: the profile import compares a path with it
+		internal static string AppSettingsPathUncreated => Path.Combine(GetAppDataDirectory(), CONFIG_FOLDER_NAME, APP_SETTINGS_NAME);
+
 		private string GetActiveProfilePointerPath()
 		{
 			return Path.Combine(this.GetProfilesDirectory(), ACTIVE_PROFILE_POINTER_NAME);
