@@ -210,6 +210,9 @@ namespace EveOPreview.View.Windowless
 			return true;
 		}
 
+		/// <summary>The arrows move the selected row, which draws the list's focus.</summary>
+		internal override int? FocusMarkIndex => this._selected;
+
 		public override bool Arrow(Keys key)
 		{
 			int count = this.Rows.Count;
@@ -370,9 +373,26 @@ namespace EveOPreview.View.Windowless
 			this.SelectedIndex = this.Rows.ToList().IndexOf(row);
 		}
 
+		/// <summary>The frame's fill and border where the data gives its own (the search results popup's), else the list's.</summary>
+		public Token? FrameFill { get; set; }
+
+		public Token? FrameBorder { get; set; }
+
+		/// <summary>
+		/// The popup's 2 px shadow below and right of the frame (DropDownPopup.Shadow, PopupShadow). Temporary bridge (E16): remove when the
+		/// importer records box-shadow
+		/// </summary>
+		public bool FrameShadow { get; set; }
+
 		public override void Paint(PaintContext context)
 		{
-			(Ink fill, Ink border, Ink _) = Palette.Resolve(ElementKind.ListBox, this.State, Token.ListBack, Token.ListBorder, Token.Text);
+			if (this.FrameShadow)
+			{
+				RectangleF b = this.Bounds;
+				context.Box(new RectangleF(b.Left + DropDownPopup.Shadow, b.Top + DropDownPopup.Shadow, b.Width, b.Height), BoxRadius, Token.PopupShadow, null);
+			}
+
+			(Ink fill, Ink border, Ink _) = Palette.Resolve(ElementKind.ListBox, this.State, this.FrameFill ?? Token.ListBack, this.FrameBorder ?? Token.ListBorder, Token.Text);
 			context.Box(this.Bounds, BoxRadius, fill, border);
 			this.PaintScrollBar(context);
 		}

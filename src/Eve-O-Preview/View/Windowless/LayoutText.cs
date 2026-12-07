@@ -1,5 +1,7 @@
+using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Linq;
 using EveOPreview.View.Windowless.Layout;
 
 namespace EveOPreview.View.Windowless
@@ -19,6 +21,24 @@ namespace EveOPreview.View.Windowless
 		public static void Draw(PaintContext context, IReadOnlyList<LayoutLine> lines, Ink color, FontRole? role = null, string value = null, float cutAt = 0f)
 		{
 			LayoutText.Draw(context, lines, context.Palette[color], role, value, cutAt);
+		}
+
+		/// <summary>Draws the lines with each run in its own colour (a search result's page and separator in the sub colour, E16).</summary>
+		public static void Draw(PaintContext context, IReadOnlyList<LayoutLine> lines, Func<LayoutRun, Color> inkOf)
+		{
+			if (lines == null)
+			{
+				return;
+			}
+
+			float scale = context.Scale;
+			foreach (LayoutLine line in lines)
+			{
+				foreach (LayoutRun run in line.Runs.Where(r => r.Text != null))
+				{
+					MockupText.DrawLine(context.Graphics, run.Text, context.Font(run.Role), inkOf(run), run.TextLeft * scale, line.Top * scale, line.Height * scale);
+				}
+			}
 		}
 
 		/// <summary>Draws the lines in a colour between two of the palette's (a side-menu item while its press animation runs).</summary>

@@ -288,9 +288,15 @@ namespace EveOPreview.View.Windowless
 					states |= canvas.StatesOf(this);
 				}
 
-				return states;
+				return states | this.ShownStates;
 			}
 		}
+
+		/// <summary>
+		/// States the element shows as if the pointer or the keyboard gave them (Hovered, Pressed, Focused): the test seam of stills, the layout
+		/// tools' pictures of a state a mock-up draws (E15). EVE-O never sets it; the focus mark itself is the canvas's (FocusVisible)
+		/// </summary>
+		internal ElementStates ShownStates { get; set; }
 
 		/// <summary>The role a screen reader announces.</summary>
 		public virtual AccessibleRole Role => AccessibleRole.Grouping;
@@ -437,6 +443,13 @@ namespace EveOPreview.View.Windowless
 
 		/// <summary>Whether Enter acts on the focused element rather than being the dialog's accept (a button, the side menu).</summary>
 		internal virtual bool TakesEnter => false;
+
+		/// <summary>
+		/// Where the element's focus mark stands among its entries, for an element whose arrows (Home, End) move it: a list's row, a segmented
+		/// bar's or a tab strip's choice, the side menu's item; null for one whose keys only change a value (a slider, a number box, a drop-down).
+		/// An arrow turns the mark on only when this changes (coordinator, 2026-12-07, reviews R1 and F2)
+		/// </summary>
+		internal virtual int? FocusMarkIndex => null;
 
 		/// <summary>
 		/// Enter on the focused element where Enter alone acts and Space doesn't (a list's selected row): true when it acted; false lets Enter
