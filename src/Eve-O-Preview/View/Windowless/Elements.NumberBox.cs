@@ -218,10 +218,10 @@ namespace EveOPreview.View.Windowless
 			base.PointerDown(point, button, shift);
 		}
 
-		protected override Token PaintFrame(PaintContext context, ElementStates states, bool disabled)
+		protected override Ink PaintFrame(PaintContext context, ElementStates states, bool disabled)
 		{
 			bool compact = this.Style == NumberBoxStyle.Compact;
-			(Token back, Token border, Token text) = disabled
+			(Ink back, Ink border, Ink text) = disabled
 				? (Token.NumberDisabledBack, Token.NumberDisabledBorder, compact ? Token.CompactNumberDisabledText : Token.NumberDisabledText)
 				: (Token.InputBack, Token.InputBorder, Token.InputText);
 			(back, border, text) = Palette.Resolve(ElementKind.NumberBox, states, back, border, text);

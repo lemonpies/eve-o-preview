@@ -115,7 +115,7 @@ namespace EveOPreview.View.Windowless
 		{
 			bool large = this.Style == ToggleStyle.Large;
 			bool disabled = (this.State & ElementStates.Disabled) != 0;
-			(Token back, Token border, Token knob) = disabled
+			(Ink back, Ink border, Ink knob) = disabled
 				? this._on ? (Token.ToggleDisabledOnBack, Token.ToggleDisabledOnBorder, Token.ToggleDisabledOnKnob) : (Token.ToggleDisabledBack, Token.ToggleDisabledBorder, Token.ToggleDisabledKnob)
 				: this._on
 					? (Token.ToggleOnBack, Token.ToggleOnBorder, Token.ToggleOnKnob)
@@ -289,9 +289,9 @@ namespace EveOPreview.View.Windowless
 		public override void Paint(PaintContext context)
 		{
 			bool card = this.Style == RadioStyle.Card;
-			Token back = card && this._selected ? Token.CardRadioOnBack : Token.RadioBack;
-			Token border = this._selected ? Token.RadioOn : card ? Token.CardRadioBorder : Token.RadioBorder;
-			(back, border, Token label) = Palette.Resolve(ElementKind.Radio, this.State, back, border, Token.Text);
+			Ink back = card && this._selected ? Token.CardRadioOnBack : Token.RadioBack;
+			Ink border = this._selected ? Token.RadioOn : card ? Token.CardRadioBorder : Token.RadioBorder;
+			(back, border, Ink label) = Palette.Resolve(ElementKind.Radio, this.State, back, border, Token.Text);
 			RectangleF circle = this.CircleBounds;
 			context.Box(circle, Circle / 2f, back, border);
 			if (this._selected)

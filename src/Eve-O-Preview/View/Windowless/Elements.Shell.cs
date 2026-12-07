@@ -295,7 +295,7 @@ namespace EveOPreview.View.Windowless
 			RectangleF b = this.Bounds;
 			// An item not selected has no back of its own (the menu's): only a state slot's look gives it one
 			Token rest = selected ? Token.NavSelectedBack : Token.NavBack;
-			(Token fill, Token _, Token text) = Palette.Resolve(ElementKind.MenuItem, this.State, rest, rest, this.ShowsFocus ? Token.NavFocusText : selected ? Token.NavSelectedText : Token.NavText);
+			(Ink fill, Ink _, Ink text) = Palette.Resolve(ElementKind.MenuItem, selected ? "Selected" : "Plain", this.State, rest, rest, this.ShowsFocus ? Token.NavFocusText : selected ? Token.NavSelectedText : Token.NavText);
 			if (selected || fill != rest)
 			{
 				context.Box(b, ItemRadius, fill, null);

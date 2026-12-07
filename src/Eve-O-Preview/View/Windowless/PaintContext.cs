@@ -262,12 +262,12 @@ namespace EveOPreview.View.Windowless
 		}
 
 		/// <summary>A band or a square: filled on whole device px without smoothing.</summary>
-		public void FillRect(RectangleF logical, Token token)
+		public void FillRect(RectangleF logical, Ink token)
 		{
 			this.FillDevice(this.Device(logical), token);
 		}
 
-		public void FillDevice(Rectangle device, Token token)
+		public void FillDevice(Rectangle device, Ink token)
 		{
 			if (device.Width <= 0 || device.Height <= 0)
 			{
@@ -281,13 +281,13 @@ namespace EveOPreview.View.Windowless
 		}
 
 		/// <summary>A 1 px line across a device rectangle's top (top true) or bottom row.</summary>
-		public void HorizontalHairline(Rectangle device, bool top, Token token)
+		public void HorizontalHairline(Rectangle device, bool top, Ink token)
 		{
 			this.FillDevice(new Rectangle(device.Left, top ? device.Top : device.Bottom - this.Hairline, device.Width, this.Hairline), token);
 		}
 
 		/// <summary>A 1 px line down a device rectangle's left (left true) or right column.</summary>
-		public void VerticalHairline(Rectangle device, bool left, Token token)
+		public void VerticalHairline(Rectangle device, bool left, Ink token)
 		{
 			this.FillDevice(new Rectangle(left ? device.Left : device.Right - this.Hairline, device.Top, this.Hairline, device.Height), token);
 		}
@@ -297,7 +297,7 @@ namespace EveOPreview.View.Windowless
 		/// browser draws a border inside its box (rule). Edges on whole px (PixelOffsetMode.Half), the corners smoothed; a box with no radius
 		/// is filled without smoothing
 		/// </summary>
-		public void Box(RectangleF logical, float radius, Token? fill, Token? border)
+		public void Box(RectangleF logical, float radius, Ink? fill, Ink? border)
 		{
 			Rectangle device = this.Device(logical);
 			if (device.Width <= 0 || device.Height <= 0)
@@ -362,7 +362,7 @@ namespace EveOPreview.View.Windowless
 		/// A rounded window's edge (<see cref="Canvas.WindowRadius"/>): all of the device rectangle outside its rounded inside, a hairline in and
 		/// with the radius less a hairline, as the browser draws a 1 px border with border-radius and cuts what is inside to it
 		/// </summary>
-		public void WindowEdge(Rectangle device, float radius, Token token)
+		public void WindowEdge(Rectangle device, float radius, Ink token)
 		{
 			Rectangle inside = Rectangle.Inflate(device, -this.Hairline, -this.Hairline);
 			if (inside.Width <= 0 || inside.Height <= 0)
@@ -451,7 +451,7 @@ namespace EveOPreview.View.Windowless
 		}
 
 		/// <summary>A box rounded at its top corners only (a raised tab, CSS "radius r r 0 0"), filled.</summary>
-		public void TopRoundedBox(RectangleF logical, float radius, Token fill)
+		public void TopRoundedBox(RectangleF logical, float radius, Ink fill)
 		{
 			Rectangle r = this.Device(logical);
 			int d = Math.Min(2 * this.Px(radius), Math.Min(r.Width, 2 * r.Height));
@@ -487,18 +487,18 @@ namespace EveOPreview.View.Windowless
 		/// A symbol glyph (a check box's tick "✓") centred in a logical rectangle, at a px size with the CSS line height 1. The mock-ups' font has
 		/// no such glyph, and the browser draws it in Segoe UI Symbol, so the engine does too
 		/// </summary>
-		public void Glyph(string glyph, float sizePx, bool bold, Token color, RectangleF logical)
+		public void Glyph(string glyph, float sizePx, bool bold, Ink color, RectangleF logical)
 		{
 			this.Glyph(glyph, EngineFonts.Symbol(sizePx, bold, this.Scale), sizePx, color, logical);
 		}
 
 		/// <summary>A glyph of the glyph rule (a symbols-only text no kind draws) centred in a logical rectangle, in its font (EngineFonts.GlyphFont).</summary>
-		public void GlyphText(string glyph, float sizePx, bool bold, Token color, RectangleF logical)
+		public void GlyphText(string glyph, float sizePx, bool bold, Ink color, RectangleF logical)
 		{
 			this.Glyph(glyph, EngineFonts.GlyphFont(glyph, sizePx, bold, this.Scale), sizePx, color, logical);
 		}
 
-		private void Glyph(string glyph, Font font, float sizePx, Token color, RectangleF logical)
+		private void Glyph(string glyph, Font font, float sizePx, Ink color, RectangleF logical)
 		{
 			float width = MockupText.Width(glyph, font);
 			float line = sizePx * this.Scale;
@@ -536,7 +536,7 @@ namespace EveOPreview.View.Windowless
 		/// One line of text by MockupText: its left at a logical x, its CSS line box (factor times the font's size, 1.15 by default) centred on
 		/// the logical rectangle's middle; cut with "…" at the rectangle's right only when cut is true (user data, README section 2)
 		/// </summary>
-		public void Text(string text, FontRole role, Token color, RectangleF logical, bool cut = false, float factor = 1.15f)
+		public void Text(string text, FontRole role, Ink color, RectangleF logical, bool cut = false, float factor = 1.15f)
 		{
 			this.Text(text, role, this.Palette[color], logical, cut, factor);
 		}
@@ -557,7 +557,7 @@ namespace EveOPreview.View.Windowless
 		}
 
 		/// <summary>A wrapped text from a logical top-left, each line one CSS line box (factor times the font's size) high.</summary>
-		public void Wrapped(string text, FontRole role, Token color, RectangleF logical, float factor)
+		public void Wrapped(string text, FontRole role, Ink color, RectangleF logical, float factor)
 		{
 			if (string.IsNullOrEmpty(text))
 			{
@@ -569,7 +569,7 @@ namespace EveOPreview.View.Windowless
 		}
 
 		/// <summary>An icon of the registry, in a token's colour, into a logical square.</summary>
-		public void Icon(IconName icon, RectangleF logical, Token color)
+		public void Icon(IconName icon, RectangleF logical, Ink color)
 		{
 			IconRegistry.Draw(this.Graphics, icon, this.Device(logical), this.Palette[color]);
 		}

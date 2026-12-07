@@ -228,7 +228,7 @@ namespace EveOPreview.View.Windowless
 			{
 				RectangleF b = this.Bounds;
 				bool current = this.Selected && !this._popup.IsMenu;
-				(Token back, Token _, Token text) = Palette.Resolve(ElementKind.ListRow, this.State, Token.PopupCurrentBack, Token.PopupCurrentBack, current ? Token.PopupCurrentText : Token.PopupText);
+				(Ink back, Ink _, Ink text) = Palette.Resolve(ElementKind.ListRow, this.State, Token.PopupCurrentBack, Token.PopupCurrentBack, current ? Token.PopupCurrentText : Token.PopupText);
 				if (current)
 				{
 					context.FillRect(b, back);

@@ -149,7 +149,7 @@ namespace EveOPreview.View.Windowless
 		public override void Paint(PaintContext context)
 		{
 			bool inline = this.Style == SegmentedStyle.Inline;
-			(Token back, Token border, Token text) = inline
+			(Ink back, Ink border, Ink text) = inline
 				? (Token.InlineSegmentBack, Token.InlineSegmentBorder, Token.InlineSegmentText)
 				: (Token.SegmentBack, Token.SegmentBorder, Token.SegmentText);
 			(back, border, text) = Palette.Resolve(ElementKind.Segmented, this.State, back, border, text);
@@ -158,7 +158,7 @@ namespace EveOPreview.View.Windowless
 			{
 				RectangleF option = this.OptionBounds(i);
 				bool chosen = i == this._selected;
-				Token color = text;
+				Ink color = text;
 				if (chosen)
 				{
 					(Token optionBack, Token optionBorder, Token optionText) = i != this.OffIndex
@@ -366,13 +366,13 @@ namespace EveOPreview.View.Windowless
 
 		public override void Paint(PaintContext context)
 		{
-			(Token line, Token text, Token chosenText) = this.Style switch
+			(Ink line, Ink text, Ink chosenText) = this.Style switch
 			{
 				TabStyle.Raised => (Token.RaisedTabLine, Token.RaisedTabText, Token.RaisedTabSelectedText),
 				TabStyle.Underline => (Token.UnderlineTabLine, Token.UnderlineTabText, Token.Text),
 				_ => (Token.LineTabLine, Token.LineTabText, Token.Text),
 			};
-			(Token _, line, text) = Palette.Resolve(ElementKind.TabStrip, this.State, line, line, text);
+			(Ink _, line, text) = Palette.Resolve(ElementKind.TabStrip, this.State, line, line, text);
 			context.HorizontalHairline(context.Device(this.Bounds), false, line);
 			for (int i = 0; i < this._tabs.Count; i++)
 			{
@@ -380,7 +380,7 @@ namespace EveOPreview.View.Windowless
 			}
 		}
 
-		private void PaintTab(PaintContext context, int index, Token color)
+		private void PaintTab(PaintContext context, int index, Ink color)
 		{
 			TabItem tab = this._tabs[index];
 			bool chosen = index == this._selected;

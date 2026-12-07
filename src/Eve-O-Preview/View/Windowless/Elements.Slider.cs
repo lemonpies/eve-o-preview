@@ -191,14 +191,14 @@ namespace EveOPreview.View.Windowless
 			RectangleF fill = new RectangleF(track.Left, track.Top, this.ValueX - track.Left, track.Height);
 			if (this.Style == SliderStyle.Knob)
 			{
-				(Token rail, Token knobBorder, Token _) = Palette.Resolve(ElementKind.Slider, states, Token.KnobRail, Token.KnobBorder, Token.KnobBack);
+				(Ink rail, Ink knobBorder, Ink _) = Palette.Resolve(ElementKind.Slider, states, Token.KnobRail, Token.KnobBorder, Token.KnobBack);
 				context.Box(track, RailRadius, rail, null);
 				context.Box(fill, RailRadius, Token.KnobFill, null);
 				context.Box(this.ThumbBounds, KnobRadius, Token.KnobBack, knobBorder);
 				return;
 			}
 
-			(Token trackToken, Token fillToken, Token thumb, Token thumbBorder) = disabled
+			(Ink trackToken, Ink fillToken, Ink thumb, Ink thumbBorder) = disabled
 				? (Token.SliderDisabledTrack, Token.SliderDisabledFill, Token.SliderDisabledThumb, Token.SliderDisabledThumbBorder)
 				: (Token.SliderTrack, Token.SliderFill, Token.SliderThumb, Token.SliderThumbBorder);
 			(thumb, thumbBorder, trackToken) = Palette.Resolve(ElementKind.Slider, states, thumb, thumbBorder, trackToken);
@@ -277,8 +277,8 @@ namespace EveOPreview.View.Windowless
 		{
 			ElementStates states = this.State;
 			bool disabled = (states & ElementStates.Disabled) != 0;
-			Token border = this.Style == TileStyle.Small ? Token.SmallTileBorder : disabled ? Token.TileDisabledBorder : Token.TileBorder;
-			(Token _, border, Token _) = Palette.Resolve(ElementKind.ColorTile, states, border, border, border);
+			Ink border = this.Style == TileStyle.Small ? Token.SmallTileBorder : disabled ? Token.TileDisabledBorder : Token.TileBorder;
+			(Ink _, border, Ink _) = Palette.Resolve(ElementKind.ColorTile, states, border, border, border);
 			float opacity = !disabled ? 1f
 				: this.Style == TileStyle.Small ? SmallDisabledOpacity
 				: context.Palette.Theme == Theme.Light ? WideDisabledOpacityLight : WideDisabledOpacity;

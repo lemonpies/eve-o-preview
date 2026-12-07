@@ -317,13 +317,13 @@ namespace EveOPreview.View.Windowless
 	/// <summary>A state's look over an element's drawn one: the tokens it changes (null: unchanged). Filled from the drawing.</summary>
 	public sealed class StateLook
 	{
-		public Token? Fill { get; init; }
+		public Ink? Fill { get; init; }
 
-		public Token? Border { get; init; }
+		public Ink? Border { get; init; }
 
-		public Token? Text { get; init; }
+		public Ink? Text { get; init; }
 
-		public Token? Icon { get; init; }
+		public Ink? Icon { get; init; }
 
 		/// <summary>The keyboard focus's mark (StateSlot.KeyboardFocus), drawn over the element after every element is drawn.</summary>
 		public FocusRing? Ring { get; init; }
@@ -555,10 +555,10 @@ namespace EveOPreview.View.Windowless
 		private readonly Dictionary<Token, Color> _values;
 
 		[ThreadStatic]
-		private static Dictionary<(Theme, Token), SolidBrush> _brushes;
+		private static Dictionary<(Theme, Ink), SolidBrush> _brushes;
 
 		[ThreadStatic]
-		private static Dictionary<(Theme, Token, float), Pen> _pens;
+		private static Dictionary<(Theme, Ink, float), Pen> _pens;
 
 		private Palette(Theme theme, Dictionary<Token, Color> values)
 		{
@@ -600,27 +600,30 @@ namespace EveOPreview.View.Windowless
 		/// <summary>A token's colour in this theme; every token has one in both themes.</summary>
 		public Color this[Token token] => this._values[token];
 
-		/// <summary>The solid brush of a token, made once per thread and kept: never disposed by the caller.</summary>
-		public SolidBrush Brush(Token token)
+		/// <summary>An ink's colour in this theme (a token's, or a state colour's).</summary>
+		public Color this[Ink ink] => ink.In(this);
+
+		/// <summary>The solid brush of an ink, made once per thread and kept: never disposed by the caller.</summary>
+		public SolidBrush Brush(Ink ink)
 		{
-			Dictionary<(Theme, Token), SolidBrush> brushes = Palette._brushes ??= new Dictionary<(Theme, Token), SolidBrush>();
-			if (!brushes.TryGetValue((this.Theme, token), out SolidBrush brush))
+			Dictionary<(Theme, Ink), SolidBrush> brushes = Palette._brushes ??= new Dictionary<(Theme, Ink), SolidBrush>();
+			if (!brushes.TryGetValue((this.Theme, ink), out SolidBrush brush))
 			{
-				brush = new SolidBrush(this[token]);
-				brushes[(this.Theme, token)] = brush;
+				brush = new SolidBrush(this[ink]);
+				brushes[(this.Theme, ink)] = brush;
 			}
 
 			return brush;
 		}
 
-		/// <summary>The pen of a token at a width in device px, made once per thread and kept: never disposed by the caller.</summary>
-		public Pen Pen(Token token, float width)
+		/// <summary>The pen of an ink at a width in device px, made once per thread and kept: never disposed by the caller.</summary>
+		public Pen Pen(Ink ink, float width)
 		{
-			Dictionary<(Theme, Token, float), Pen> pens = Palette._pens ??= new Dictionary<(Theme, Token, float), Pen>();
-			if (!pens.TryGetValue((this.Theme, token, width), out Pen pen))
+			Dictionary<(Theme, Ink, float), Pen> pens = Palette._pens ??= new Dictionary<(Theme, Ink, float), Pen>();
+			if (!pens.TryGetValue((this.Theme, ink, width), out Pen pen))
 			{
-				pen = new Pen(this[token], width);
-				pens[(this.Theme, token, width)] = pen;
+				pen = new Pen(this[ink], width);
+				pens[(this.Theme, ink, width)] = pen;
 			}
 
 			return pen;
@@ -635,6 +638,20 @@ namespace EveOPreview.View.Windowless
 		/// <summary>The look a state slot gives an element kind, or null while the drawing for it is not in (the slot is empty).</summary>
 		public static StateLook Look(ElementKind kind, StateSlot slot)
 		{
+			return Palette.Look(kind, null, slot);
+		}
+
+		/// <summary>
+		/// The look a state slot gives an element kind in a variant (a button's style, a selected or alternate row, a chip that is on: the
+		/// rest look the drawing changes; Palette.States.cs), else the kind's own look for the slot, else null (the slot is empty)
+		/// </summary>
+		public static StateLook Look(ElementKind kind, string variant, StateSlot slot)
+		{
+			if (variant != null && Palette.VariantLooks.TryGetValue((kind, variant, slot), out StateLook drawn))
+			{
+				return drawn;
+			}
+
 			return Palette.StateLooks.TryGetValue((kind, slot), out StateLook look) ? look : null;
 		}
 
@@ -642,7 +659,13 @@ namespace EveOPreview.View.Windowless
 		/// An element's tokens in its states: each of the disabled, hover, pressed and keyboard-focus slots that has a look for the kind changes the tokens
 		/// it names, in that order; with the slots empty the drawn look is returned unchanged
 		/// </summary>
-		public static (Token Fill, Token Border, Token Text) Resolve(ElementKind kind, ElementStates states, Token fill, Token border, Token text)
+		public static (Ink Fill, Ink Border, Ink Text) Resolve(ElementKind kind, ElementStates states, Ink fill, Ink border, Ink text)
+		{
+			return Palette.Resolve(kind, null, states, fill, border, text);
+		}
+
+		/// <summary>Resolve for an element in a variant (Look's variant): the variant's looks first, else the kind's.</summary>
+		public static (Ink Fill, Ink Border, Ink Text) Resolve(ElementKind kind, string variant, ElementStates states, Ink fill, Ink border, Ink text)
 		{
 			(ElementStates State, StateSlot Slot)[] order =
 			{
@@ -653,7 +676,7 @@ namespace EveOPreview.View.Windowless
 			};
 			foreach ((ElementStates state, StateSlot slot) in order)
 			{
-				StateLook look = (states & state) != 0 ? Palette.Look(kind, slot) : null;
+				StateLook look = (states & state) != 0 ? Palette.Look(kind, variant, slot) : null;
 				if (look != null)
 				{
 					fill = look.Fill ?? fill;

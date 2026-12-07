@@ -127,14 +127,14 @@ namespace EveOPreview.View.Windowless
 		{
 			if (this.LayoutLines != null)
 			{
-				(Token _, Token _, Token laid) = Palette.Resolve(ElementKind.Label, this.State, this.Color, this.Color, this.Color);
+				(Ink _, Ink _, Ink laid) = Palette.Resolve(ElementKind.Label, this.State, this.Color, this.Color, this.Color);
 				LayoutText.Draw(context, this.LayoutLines, laid, null, null, this.UserData && !this.Wrap ? this.Bounds.Right : 0f);
 				return;
 			}
 
 			if (this.Wrap)
 			{
-				(Token _, Token _, Token wrapped) = Palette.Resolve(ElementKind.Label, this.State, this.Color, this.Color, this.Color);
+				(Ink _, Ink _, Ink wrapped) = Palette.Resolve(ElementKind.Label, this.State, this.Color, this.Color, this.Color);
 				context.Wrapped(this.Text, this.Font, wrapped, this.Bounds, this.LineFactor);
 				return;
 			}
@@ -147,7 +147,7 @@ namespace EveOPreview.View.Windowless
 				box = new RectangleF(left, box.Top, width, box.Height);
 			}
 
-			(Token _, Token _, Token color) = Palette.Resolve(ElementKind.Label, this.State, this.Color, this.Color, this.Color);
+			(Ink _, Ink _, Ink color) = Palette.Resolve(ElementKind.Label, this.State, this.Color, this.Color, this.Color);
 			context.Text(this.Text, this.Font, color, box, this.UserData, this.LineFactor);
 		}
 	}
@@ -172,7 +172,7 @@ namespace EveOPreview.View.Windowless
 
 		public override void Paint(PaintContext context)
 		{
-			(Token _, Token _, Token color) = Palette.Resolve(ElementKind.Icon, this.State, this.Color, this.Color, this.Color);
+			(Ink _, Ink _, Ink color) = Palette.Resolve(ElementKind.Icon, this.State, this.Color, this.Color, this.Color);
 			context.Icon(this.Icon, this.Bounds, color);
 		}
 	}
@@ -206,7 +206,7 @@ namespace EveOPreview.View.Windowless
 
 		public override void Paint(PaintContext context)
 		{
-			(Token _, Token _, Token color) = Palette.Resolve(ElementKind.Icon, this.State, this.Color, this.Color, this.Color);
+			(Ink _, Ink _, Ink color) = Palette.Resolve(ElementKind.Icon, this.State, this.Color, this.Color, this.Color);
 			context.GlyphText(this.Glyph, this.SizePx, this.Bold, color, this.Bounds);
 		}
 	}
@@ -258,7 +258,7 @@ namespace EveOPreview.View.Windowless
 		public override void Paint(PaintContext context)
 		{
 			RectangleF b = this.Bounds;
-			(Token back, Token border, Token text) = Palette.Resolve(ElementKind.Pill, this.State, Token.PillBack, Token.PillBorder, Token.PillText);
+			(Ink back, Ink border, Ink text) = Palette.Resolve(ElementKind.Pill, this.State, Token.PillBack, Token.PillBorder, Token.PillText);
 			context.Box(b, PillRadius, back, border);
 			RectangleF dot = this.TryPlace("dot", out RectangleF placed) ? placed : new RectangleF(b.Left + BorderWidth + Padding, b.Top + ((b.Height - Dot) / 2f), Dot, Dot);
 			Rectangle device = context.Device(dot);
@@ -296,7 +296,7 @@ namespace EveOPreview.View.Windowless
 
 		public override void Paint(PaintContext context)
 		{
-			(Token fill, Token border, Token _) = Palette.Resolve(ElementKind.Swatch, this.State, this.Color, Token.SwatchBorder, this.Color);
+			(Ink fill, Ink border, Ink _) = Palette.Resolve(ElementKind.Swatch, this.State, this.Color, Token.SwatchBorder, this.Color);
 			context.Box(this.Bounds, this.Radius, fill, border);
 		}
 	}

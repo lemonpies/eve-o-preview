@@ -16,7 +16,7 @@ namespace EveOPreview.View.Windowless
 		/// selected); value: a text the kind shows in place of the layout's (a drop-down's chosen item, a key), drawn where the first text run
 		/// stands; cutAt: the right edge where user data is cut with "…" (0: never cut, README section 2)
 		/// </summary>
-		public static void Draw(PaintContext context, IReadOnlyList<LayoutLine> lines, Token color, FontRole? role = null, string value = null, float cutAt = 0f)
+		public static void Draw(PaintContext context, IReadOnlyList<LayoutLine> lines, Ink color, FontRole? role = null, string value = null, float cutAt = 0f)
 		{
 			LayoutText.Draw(context, lines, context.Palette[color], role, value, cutAt);
 		}

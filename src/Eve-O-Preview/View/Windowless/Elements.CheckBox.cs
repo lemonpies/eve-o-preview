@@ -127,7 +127,7 @@ namespace EveOPreview.View.Windowless
 		{
 			ElementStates states = this.State;
 			bool disabled = (states & ElementStates.Disabled) != 0;
-			(Token back, Token border, Token tick, Token label) = this.Tokens(disabled);
+			(Ink back, Ink border, Ink tick, Ink label) = this.Tokens(disabled);
 			(back, border, label) = Palette.Resolve(ElementKind.CheckBox, states, back, border, label);
 			RectangleF box = this.BoxBounds;
 			context.Box(box, BoxRadius, back, border);
@@ -266,7 +266,7 @@ namespace EveOPreview.View.Windowless
 		public override void Paint(PaintContext context)
 		{
 			RectangleF b = this.Bounds;
-			(Token back, Token border, Token text) = this._on
+			(Ink back, Ink border, Ink text) = this._on
 				? (Token.ChipOnBack, Token.ChipOnBorder, Token.ChipOnText)
 				: (Token.ChipBack, Token.ChipBorder, Token.ChipText);
 			(back, border, text) = Palette.Resolve(ElementKind.Chip, this.State, back, border, text);

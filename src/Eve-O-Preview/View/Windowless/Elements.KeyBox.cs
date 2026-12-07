@@ -158,7 +158,7 @@ namespace EveOPreview.View.Windowless
 				return;
 			}
 
-			(Token fill, Token border, Token text) = Palette.Resolve(ElementKind.KeyBox, states, Token.InputBack, Token.InputBorder, Token.InputText);
+			(Ink fill, Ink border, Ink text) = Palette.Resolve(ElementKind.KeyBox, "Plain", states, Token.InputBack, Token.InputBorder, Token.InputText);
 			// Capturing: the accent border only
 			context.Box(this.Bounds, BoxRadius, fill, this.Capturing ? Token.Accent : border);
 			RectangleF b = this.Bounds;

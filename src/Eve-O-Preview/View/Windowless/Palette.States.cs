@@ -1,0 +1,73 @@
+using System.Collections.Generic;
+using System.Drawing;
+
+namespace EveOPreview.View.Windowless
+{
+	/// <summary>
+	/// The state looks the drawings give for the states no page draws (README section 2: hover, pressed, keyboard focus, open-list rows, scroll
+	/// bars, drags, the tooltip), per element kind and variant: the variant is the rest look the state changes (a button's style, a selected or
+	/// alternate row, a chip that is on). Every value is the browser's computed style of the drawn specimen, dark and light, with its line: 00
+	/// = 00-shared-states-and-pickers.html. Generatedfrom the drawings (looks.spec); a value changes with its drawing
+	/// </summary>
+	public sealed partial class Palette
+	{
+		private static readonly Dictionary<(ElementKind Kind, string Variant, StateSlot Slot), StateLook> VariantLooks = new Dictionary<(ElementKind Kind, string Variant, StateSlot Slot), StateLook>
+		{
+			// 00:2569, light 00:2726 (.btn.hov)
+			[(ElementKind.Button, "Normal", StateSlot.Hover)] = new StateLook { Fill = S(72, 72, 76, 232, 236, 242), Border = S(118, 118, 124, 148, 154, 164), Text = S(255, 255, 255, 15, 23, 42) },
+			// 00:2570, light 00:2727 (.btn.prs)
+			[(ElementKind.Button, "Normal", StateSlot.Pressed)] = new StateLook { Fill = S(46, 46, 50, 216, 224, 234), Border = S(88, 88, 94, 132, 140, 152), Text = S(224, 224, 228, 15, 23, 42) },
+			// 00:2575, light 00:2732 (.btn.pri.hov)
+			[(ElementKind.Button, "Primary", StateSlot.Hover)] = new StateLook { Fill = S(38, 84, 114, 198, 232, 252), Border = S(125, 211, 252, 3, 105, 161), Text = S(255, 255, 255, 12, 74, 110) },
+			// 00:2576, light 00:2733 (.btn.pri.prs)
+			[(ElementKind.Button, "Primary", StateSlot.Pressed)] = new StateLook { Fill = S(22, 54, 74, 176, 222, 250), Border = S(56, 189, 248, 3, 105, 161), Text = S(224, 242, 254, 12, 74, 110) },
+			// 00:2581, light 00:2738 (.btn.danger.hov)
+			[(ElementKind.Button, "Danger", StateSlot.Hover)] = new StateLook { Fill = S(88, 48, 52, 252, 204, 204), Border = S(204, 102, 108, 185, 28, 28), Text = S(255, 228, 230, 153, 27, 27) },
+			// 00:2582, light 00:2739 (.btn.danger.prs)
+			[(ElementKind.Button, "Danger", StateSlot.Pressed)] = new StateLook { Fill = S(58, 30, 34, 248, 182, 182), Border = S(146, 72, 78, 153, 27, 27), Text = S(242, 192, 196, 127, 29, 29) },
+			// 00:2605, light 00:2762 (.tb-btn.hov)
+			[(ElementKind.Button, "Bare", StateSlot.Hover)] = new StateLook { Fill = S(52, 52, 56, 216, 220, 226), Text = S(240, 240, 240, 26, 26, 26) },
+			// 00:2606, light 00:2763 (.tb-btn.prs)
+			[(ElementKind.Button, "Bare", StateSlot.Pressed)] = new StateLook { Fill = S(38, 38, 42, 202, 208, 216), Text = S(210, 210, 214, 26, 26, 26) },
+			// 00:2605, light 00:2762 (.wb.close.hov)
+			[(ElementKind.Button, "WindowClose", StateSlot.Hover)] = new StateLook { Fill = S(196, 43, 28, 196, 43, 28), Text = S(255, 255, 255, 255, 255, 255) },
+			// 00:2606, light 00:2763 (.wb.close.prs)
+			[(ElementKind.Button, "WindowClose", StateSlot.Pressed)] = new StateLook { Fill = S(162, 34, 22, 162, 34, 22), Text = S(255, 232, 232, 255, 232, 232) },
+			// 00:2611, light 00:2768 (.nav-it.hov)
+			[(ElementKind.MenuItem, "Plain", StateSlot.Hover)] = new StateLook { Fill = S(38, 38, 42, 228, 232, 238), Text = S(240, 240, 240, 26, 26, 26) },
+			// 00:2617, light 00:2774 (.nav-it.sel.hov)
+			[(ElementKind.MenuItem, "Selected", StateSlot.Hover)] = new StateLook { Fill = S(52, 52, 56, 220, 226, 234), Text = S(240, 240, 240, 26, 26, 26) },
+			// 00:2698, light 00:2855 (.tb.hov)
+			[(ElementKind.TextField, "Plain", StateSlot.Hover)] = new StateLook { Fill = S(60, 60, 64, 255, 255, 255), Border = S(122, 122, 130, 118, 132, 146), Text = S(240, 240, 240, 26, 26, 26) },
+			// 00:2699, light 00:2856 (.tb.prs)
+			[(ElementKind.TextField, "Plain", StateSlot.Pressed)] = new StateLook { Fill = S(46, 46, 50, 246, 250, 254), Border = S(56, 189, 248, 2, 132, 199), Text = S(240, 240, 240, 26, 26, 26) },
+			// 00:2698, light 00:2855 (.cmb.hov)
+			[(ElementKind.DropDown, "Plain", StateSlot.Hover)] = new StateLook { Fill = S(60, 60, 64, 255, 255, 255), Border = S(122, 122, 130, 118, 132, 146), Text = S(240, 240, 240, 26, 26, 26) },
+			// 00:2699, light 00:2856 (.cmb.prs)
+			[(ElementKind.DropDown, "Plain", StateSlot.Pressed)] = new StateLook { Fill = S(46, 46, 50, 246, 250, 254), Border = S(56, 189, 248, 2, 132, 199), Text = S(240, 240, 240, 26, 26, 26) },
+			// 00:2686, light 00:2843 (.keybox.hov)
+			[(ElementKind.KeyBox, "Plain", StateSlot.Hover)] = new StateLook { Fill = S(60, 60, 64, 255, 255, 255), Border = S(122, 122, 130, 118, 132, 146) },
+			// 00:2687, light 00:2844 (.keybox.prs)
+			[(ElementKind.KeyBox, "Plain", StateSlot.Pressed)] = new StateLook { Fill = S(46, 46, 50, 246, 250, 254), Border = S(56, 189, 248, 2, 132, 199) },
+			// 00:2883, light 00:2924 (.prow.hov)
+			[(ElementKind.ListRow, "Plain", StateSlot.Hover)] = new StateLook { Fill = S(44, 48, 54, 240, 245, 250) },
+			// 00:2883, light 00:2924 (.prow.prs)
+			[(ElementKind.ListRow, "Plain", StateSlot.Pressed)] = new StateLook { Fill = S(36, 56, 72, 214, 234, 248) },
+			// 00:2883, light 00:2924 (.prow.sel.hov)
+			[(ElementKind.ListRow, "Selected", StateSlot.Hover)] = new StateLook { Fill = S(36, 78, 106, 206, 234, 252) },
+			// 00:2883, light 00:2924 (.prow.sel.prs)
+			[(ElementKind.ListRow, "Selected", StateSlot.Pressed)] = new StateLook { Fill = S(24, 58, 80, 186, 224, 248) },
+			// 00:2883, light 00:2924 (.prow.alt.hov)
+			[(ElementKind.ListRow, "Alternate", StateSlot.Hover)] = new StateLook { Fill = S(44, 48, 54, 240, 245, 250) },
+			// 00:2883, light 00:2924 (.prow.alt.prs)
+			[(ElementKind.ListRow, "Alternate", StateSlot.Pressed)] = new StateLook { Fill = S(36, 56, 72, 214, 234, 248) },
+			// 00:4577, light 00:4704 (.ms-x-btn.hov)
+			[(ElementKind.Button, "DialogClose", StateSlot.Hover)] = new StateLook { Fill = S(196, 43, 28, 196, 43, 28), Text = S(255, 255, 255, 255, 255, 255) },
+			// 00:4578, light 00:4705 (.ms-x-btn.prs)
+			[(ElementKind.Button, "DialogClose", StateSlot.Pressed)] = new StateLook { Fill = S(162, 34, 22, 162, 34, 22), Text = S(255, 232, 232, 255, 232, 232) },
+		};
+
+		// A state colour: its dark and its light value
+		private static Ink S(int r, int g, int b, int lr, int lg, int lb) => Ink.State(Color.FromArgb(r, g, b), Color.FromArgb(lr, lg, lb));
+	}
+}

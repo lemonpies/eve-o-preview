@@ -255,9 +255,9 @@ namespace EveOPreview.View.Windowless
 		}
 
 		/// <summary>Draws the box (and anything of its own beside the text); returns the text's colour.</summary>
-		protected virtual Token PaintFrame(PaintContext context, ElementStates states, bool disabled)
+		protected virtual Ink PaintFrame(PaintContext context, ElementStates states, bool disabled)
 		{
-			(Token fill, Token border, Token text) = Palette.Resolve(ElementKind.TextField, states, Token.InputBack, Token.InputBorder, Token.InputText);
+			(Ink fill, Ink border, Ink text) = Palette.Resolve(ElementKind.TextField, "Plain", states, Token.InputBack, Token.InputBorder, Token.InputText);
 			// Disabled: drawn in tokens.md's disabled colours, as the key box and the drop-down, with no caret (README section 6)
 			if (disabled)
 			{
@@ -374,7 +374,7 @@ namespace EveOPreview.View.Windowless
 			ElementStates states = this.State;
 			bool disabled = (states & ElementStates.Disabled) != 0;
 			caret &= !disabled;
-			Token text = this.PaintFrame(context, states, disabled);
+			Ink text = this.PaintFrame(context, states, disabled);
 			Rectangle device = context.Device(this.Bounds);
 			Graphics g = context.Graphics;
 			System.Drawing.Drawing2D.GraphicsState state = g.Save();

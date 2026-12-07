@@ -112,10 +112,10 @@ namespace EveOPreview.View.Windowless
 		{
 			bool disabled = (this.State & ElementStates.Disabled) != 0;
 			bool open = this._open && !disabled;
-			(Token back, Token border, Token header) = disabled
+			(Ink back, Ink border, Ink header) = disabled
 				? (Token.AccordionDisabledBack, Token.AccordionDisabledBorder, Token.AccordionDisabledHeader)
 				: (Token.AccordionBack, open ? Token.AccordionOpenBorder : Token.AccordionBorder, open ? Token.AccordionOpenHeader : Token.AccordionHeader);
-			(Token title, Token mark, Token value) = disabled
+			(Ink title, Ink mark, Ink value) = disabled
 				? (Token.AccordionDisabledTitle, Token.AccordionDisabledMark, Token.AccordionDisabledValue)
 				: (open ? Token.AccordionOpenTitle : Token.AccordionTitle, open ? Token.AccordionOpenArrow : Token.AccordionArrow, this.ValueSet ? Token.AccordionValueSet : Token.AccordionValue);
 			(header, border, title) = Palette.Resolve(ElementKind.Accordion, this.State, header, border, title);
@@ -165,7 +165,7 @@ namespace EveOPreview.View.Windowless
 		}
 
 		// The mock-up's #i-arr-r and #i-arr-d (viewBox 10 x 10: a 1.35 wide stroke, round ends and joins), drawn 10 px in the middle of the box
-		private static void PaintArrow(PaintContext context, RectangleF box, bool open, Token token)
+		private static void PaintArrow(PaintContext context, RectangleF box, bool open, Ink token)
 		{
 			float s = context.Scale;
 			float x = (box.Left + ((box.Width - ArrowSize) / 2f)) * s;

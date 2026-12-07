@@ -82,7 +82,7 @@ namespace EveOPreview.View.Windowless
 			});
 			this.TitleBar.Add(new IconElement("IconGlyph", critical ? IconName.Warn : icon, critical ? Token.WarningIconGlyph : Token.DialogIconGlyph));
 			this.TitleBar.Add(new LabelElement("Title", title, FontRole.BodyBold, Token.DialogTitle));
-			ButtonElement close = this.TitleBar.Add(new ButtonElement("Close", string.Empty, ButtonStyle.Bare) { Icon = IconName.Cross, BareIconSize = IconRegistry.CrossWidth });
+			ButtonElement close = this.TitleBar.Add(new ButtonElement("Close", string.Empty, ButtonStyle.Bare) { Icon = IconName.Cross, BareIconSize = IconRegistry.CrossWidth, LookVariant = "DialogClose" });
 			close.Clicked += (sender, e) => this.Finish(this._cancel);
 			this.Footer = root.Add(new BoxElement("Footer") { Fill = Token.DialogFooterBack, TopLine = Token.DialogFooterLine });
 		}

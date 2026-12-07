@@ -17,7 +17,7 @@ namespace EveOPreview.View.Windowless
 	/// <summary>
 	/// A drawn button (tokens.md: 24 high with 9 px side padding and the body font, small 22 high with 8 px and the small font, radius 5; a
 	/// width of its text plus padding, README section 2). Disabled it is drawn in the disabled colours, does nothing when clicked and is no
-	/// Tab stop (README section 6). Its hover, pressed and focus looks are the empty slots (StateSlot)
+	/// Tab stop (README section 6). Its hover, pressed and focus looks are 00-shared's (Palette.States.cs, by Variant)
 	/// </summary>
 	public class ButtonElement : Element, IPopupOwner
 	{
@@ -66,9 +66,15 @@ namespace EveOPreview.View.Windowless
 
 		public override AccessibleRole Role => AccessibleRole.PushButton;
 
-		// 00 draws the focus of a text button (normal and primary): the title bar's buttons, a dialog's x and an icon-only button are empty slots
-		internal override (RectangleF Bounds, float Radius)? FocusTarget =>
-			this.Style == ButtonStyle.Bare || string.IsNullOrEmpty(this.Text) ? null : (this.Bounds, ButtonRadius);
+		// 00 section 2 draws the outer ring on every button: text buttons (2981), icon-only ones (2985), the title bar's (2989) and a dialog's
+		// close x (4579), round the button at its own radius
+		internal override (RectangleF Bounds, float Radius)? FocusTarget => (this.Bounds, this.Style == ButtonStyle.Bare ? BareRadius : ButtonRadius);
+
+		/// <summary>The state looks' variant where the style alone doesn't say it (a dialog's close x: "DialogClose"); null: from the style.</summary>
+		public string LookVariant { get; set; }
+
+		/// <summary>The variant of Palette.States.cs this button's states take: a bare button with the cross is the window's close (00 2605).</summary>
+		internal string Variant => this.LookVariant ?? (this.Style == ButtonStyle.Bare && this.Icon == IconName.Cross ? "WindowClose" : this.Style.ToString());
 
 		private FontRole FontRole => this.Small ? FontRole.Small : FontRole.Body;
 
@@ -248,7 +254,7 @@ namespace EveOPreview.View.Windowless
 		{
 			ElementStates states = this.State;
 			bool disabled = (states & ElementStates.Disabled) != 0;
-			(Token fill, Token border, Token text) = this.Style switch
+			(Ink fill, Ink border, Ink text) = this.Style switch
 			{
 				ButtonStyle.Primary => (Token.PrimaryBack, Token.PrimaryBorder, Token.PrimaryText),
 				ButtonStyle.Danger => (Token.DangerBack, Token.DangerBorder, Token.DangerText),
@@ -261,14 +267,14 @@ namespace EveOPreview.View.Windowless
 				(fill, border, text) = (Token.DisabledBack, Token.DisabledBorder, Token.DisabledText);
 			}
 
-			(fill, border, text) = Palette.Resolve(ElementKind.Button, states, fill, border, text);
+			Ink rest = fill;
+			(fill, border, text) = Palette.Resolve(ElementKind.Button, this.Variant, states, fill, border, text);
 			if (this.Style == ButtonStyle.Bare)
 			{
-				// Transparent at rest (the mock-up's tb-btn, wb, ms-x): only a state slot's look fills it
-				StateLook hover = (states & ElementStates.Hovered) != 0 ? Palette.Look(ElementKind.Button, StateSlot.Hover) : null;
-				if (hover?.Fill != null)
+				// Transparent at rest (the mock-up's tb-btn, wb, ms-x): only a state's look fills it (hover and pressed, 00 2605-2606, 4577-4578)
+				if (fill != rest)
 				{
-					context.Box(this.Bounds, BareRadius, fill, hover.Border);
+					context.Box(this.Bounds, BareRadius, fill, null);
 				}
 
 				if (this.Icon.HasValue)

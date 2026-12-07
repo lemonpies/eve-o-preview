@@ -299,7 +299,7 @@ namespace EveOPreview.View.Windowless
 
 		public override void Paint(PaintContext context)
 		{
-			(Token fill, Token border, Token _) = Palette.Resolve(ElementKind.ListBox, this.State, Token.ListBack, Token.ListBorder, Token.Text);
+			(Ink fill, Ink border, Ink _) = Palette.Resolve(ElementKind.ListBox, this.State, Token.ListBack, Token.ListBorder, Token.Text);
 			context.Box(this.Bounds, BoxRadius, fill, border);
 			this.PaintScrollBar(context);
 		}
@@ -384,8 +384,8 @@ namespace EveOPreview.View.Windowless
 
 		public override void Paint(PaintContext context)
 		{
-			Token back = this.Selected ? Token.RowSelectedBack : this.Alternate ? Token.RowAlternate : Token.RowBack;
-			(back, Token line, Token _) = Palette.Resolve(ElementKind.ListRow, this.State, back, Token.RowLine, Token.RowName);
+			Ink back = this.Selected ? Token.RowSelectedBack : this.Alternate ? Token.RowAlternate : Token.RowBack;
+			(back, Ink line, Ink _) = Palette.Resolve(ElementKind.ListRow, this.Selected ? "Selected" : this.Alternate ? "Alternate" : "Plain", this.State, back, Token.RowLine, Token.RowName);
 			Rectangle device = context.Device(this.Bounds);
 			context.FillDevice(device, back);
 			context.HorizontalHairline(device, false, line);
@@ -636,7 +636,7 @@ namespace EveOPreview.View.Windowless
 
 		public override void Paint(PaintContext context)
 		{
-			(Token fill, Token border, Token text) = Palette.Resolve(ElementKind.DropDown, this.State, Token.InputBack, Token.InputBorder, Token.InputText);
+			(Ink fill, Ink border, Ink text) = Palette.Resolve(ElementKind.DropDown, "Plain", this.State, Token.InputBack, Token.InputBorder, Token.InputText);
 			bool disabled = !this.IsLive;
 			if (disabled)
 			{
