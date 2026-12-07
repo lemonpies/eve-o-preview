@@ -29,7 +29,7 @@ namespace EveOPreview.View.Windowless
 		public const float BorderWidth = 1f;
 		public const float IconSize = 11f;
 		public const float IconGap = 4f;
-		// The title bar's buttons and a dialog's close x (05-profiles.geometry.txt tb-btn, wb and ms-x: radius 4)
+		// The title bar's buttons and a dialog's close x (06-profiles.geometry.txt tb-btn, wb and ms-x: radius 4)
 		public const float BareRadius = 4f;
 
 		public ButtonElement(string name, string text, ButtonStyle style = ButtonStyle.Normal)
@@ -147,7 +147,9 @@ namespace EveOPreview.View.Windowless
 			}
 		}
 
-		/// <summary>The menu's width in logical px (00: at least 164 under 06's button, 176 under 07's; 0: the button's own).</summary>
+		/// <summary>
+		/// The menu's least width in logical px (00: 164 under 06's button, 176 under 07's; 0: the button's own); it grows to its widest row
+		/// </summary>
 		public float MenuWidth { get; set; }
 
 		/// <summary>The open menu's window (null while closed).</summary>
@@ -165,7 +167,7 @@ namespace EveOPreview.View.Windowless
 
 		int IPopupOwner.PopupCurrent => -1;
 
-		float IPopupOwner.PopupWidth => Math.Max(this.MenuWidth, this.Bounds.Width);
+		float IPopupOwner.PopupWidth => Math.Max(Math.Max(this.MenuWidth, this.Bounds.Width), DropDownPopup.MenuNeed(this._menu ?? Array.Empty<DropDownItem>(), this.Canvas?.Language ?? EngineFonts.CurrentLanguage));
 
 		/// <summary>Opens the menu (no row highlighted: the arrow keys start at its first).</summary>
 		public void OpenMenu()

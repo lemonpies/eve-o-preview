@@ -40,6 +40,19 @@ namespace EveOPreview.View.Windowless
 		/// <summary>The last layout: every element's bounds and lines, and its report.</summary>
 		public LayoutResult LayoutResult { get; private set; }
 
+		/// <summary>
+		/// Whether the view is laid out at the size it needs itself, not at least the canvas's (a dialog that hosts a page's dialog view takes
+		/// its own size, DialogWindow.HostView)
+		/// </summary>
+		internal bool LaysOutAtOwnSize { get; set; }
+
+		/// <summary>
+		/// The window the canvas lays a view out for, by its name in window-sizes.tsv ("settings", "page/view"; E8), or null. Set, each layout
+		/// chooses its texts' forms at the width it lays out at (LayoutPass.ChooseForms: a second line where the solver would take one) in place
+		/// of LayoutForms, and a view laid out at its own size takes the table's width for the language
+		/// </summary>
+		public string LayoutWindow { get; set; }
+
 		/// <summary>The form each one-line text takes where it doesn't fit (the size solver's choice for the language's size).</summary>
 		public Dictionary<string, TextForm> LayoutForms { get; } = new Dictionary<string, TextForm>();
 
@@ -67,14 +80,36 @@ namespace EveOPreview.View.Windowless
 			}
 
 			float scale = this.EngineScale;
-			float width = Math.Max(view.Size.Width, this.ClientSize.Width / scale);
-			// A view whose body scrolls past the ceiling is at least the ceiling's height, not its full drawn height
-			bool scrollBody = view.Elements.Any(e => e.ScrollPastCeiling);
-			float height = Math.Max(scrollBody ? Math.Min(view.Size.Height, LayoutPass.CeilingHeight) : view.Size.Height, this.ClientSize.Height / scale);
 			LayoutPass pass = new LayoutPass(view, this._language, this._layoutTexts);
 			foreach (KeyValuePair<string, TextForm> form in this.LayoutForms)
 			{
 				pass.Forms[form.Key] = form.Value;
+			}
+
+			float width;
+			float height;
+			if (this.LaysOutAtOwnSize)
+			{
+				SizeF? table = this.LayoutWindow != null ? WindowSizes.Of(this.LayoutWindow, this._language) : null;
+				width = table?.Width ?? pass.MeasureWidth();
+				if (this.LayoutWindow != null)
+				{
+					pass.ChooseForms(width);
+				}
+
+				// Its height as the solver gives it: a body that scrolls past the ceiling stops the window there (review F1)
+				height = pass.WindowHeight(width, LayoutPass.CeilingHeight);
+			}
+			else
+			{
+				width = Math.Max(view.Size.Width, this.ClientSize.Width / scale);
+				// A view whose body scrolls past the ceiling is at least the ceiling's height, not its full drawn height
+				bool scrollBody = view.Elements.Any(e => e.ScrollPastCeiling);
+				height = Math.Max(scrollBody ? Math.Min(view.Size.Height, LayoutPass.CeilingHeight) : view.Size.Height, this.ClientSize.Height / scale);
+				if (this.LayoutWindow != null)
+				{
+					pass.ChooseForms(width);
+				}
 			}
 
 			LayoutResult result = pass.Arrange(width, height);
@@ -91,7 +126,7 @@ namespace EveOPreview.View.Windowless
 				if (link.TextNode != null && result.Lines.TryGetValue(link.TextNode, out IReadOnlyList<LayoutLine> lines))
 				{
 					element.LayoutLines = lines;
-					element.Text = Canvas.Plain(pass, view.Find(link.TextNode));
+					element.TakeLayoutText(Canvas.Plain(pass, view.Find(link.TextNode)));
 				}
 
 				if (link.PartTexts.Count > 0)
@@ -117,8 +152,7 @@ namespace EveOPreview.View.Windowless
 				return string.Empty;
 			}
 
-			LayoutTexts texts = pass.Texts;
-			string text = pass.IsEnglish || node.Text.Key == null ? node.Text.Source : texts(node, pass.Language);
+			string text = pass.Texts(node, pass.Language);
 			return Canvas.Markers.Replace(text ?? string.Empty, string.Empty).Trim();
 		}
 	}

@@ -108,6 +108,15 @@ namespace EveOPreview.View.Windowless
 		}
 
 		/// <summary>
+		/// The text a layout gives the element in the canvas's language, at every layout (Canvas.LayOut): its Text; a text box built with its
+		/// placeholder and a key box's unset words take it too, so a change of language reaches them (E13)
+		/// </summary>
+		internal virtual void TakeLayoutText(string text)
+		{
+			this.Text = text;
+		}
+
+		/// <summary>
 		/// The name a screen reader says for an element that shows only an icon (README section 6: under the Locale rule, never shown); an
 		/// element with text is named by its text
 		/// </summary>
@@ -428,6 +437,15 @@ namespace EveOPreview.View.Windowless
 
 		/// <summary>Whether Enter acts on the focused element rather than being the dialog's accept (a button, the side menu).</summary>
 		internal virtual bool TakesEnter => false;
+
+		/// <summary>
+		/// Enter on the focused element where Enter alone acts and Space doesn't (a list's selected row): true when it acted; false lets Enter
+		/// go on as usual (the dialog's accept)
+		/// </summary>
+		internal virtual bool EnterKey()
+		{
+			return false;
+		}
 
 		/// <summary>Space down (true) or up: true when the element acts on Space's release and took this (the side menu); false: Space acts on its press.</summary>
 		internal virtual bool HoldSpace(bool down)

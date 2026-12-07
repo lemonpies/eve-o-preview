@@ -195,11 +195,11 @@ namespace EveOPreview.View.Windowless
 		}
 
 		/// <summary>The selected item pressed again: its pulse (no page change).</summary>
-		internal void Pulse()
+		internal void Pulse(bool byKeyboard)
 		{
-			// A click (the pointer on the item, the keyboard not in use) pulses from the hovered selected back (case 2a, SM 641-660); Enter or
-			// Space from the plain selected back (case 2b, SM 661-680)
-			bool pointer = (this.State & ElementStates.Hovered) != 0 && !(this.Canvas?.FocusVisible ?? false);
+			// A click (the pointer on the item) pulses from the hovered selected back (case 2a, SM 641-660); Enter or Space from the plain
+			// selected back (case 2b, SM 661-680)
+			bool pointer = !byKeyboard && (this.State & ElementStates.Hovered) != 0;
 			this._pulseFrom = pointer ? Palette.Look(ElementKind.MenuItem, "Selected", StateSlot.Hover)?.Fill ?? Token.NavSelectedBack : Token.NavSelectedBack;
 			this._nudgeStart = null;
 			this._pulseStart = this.PressClock();

@@ -92,6 +92,25 @@ namespace EveOPreview.View.Windowless
 			this.Region = DropDownPopup.Outline(PaintContext.ToDevice(new RectangleF(0f, 0f, width, height), scale), PaintContext.ToDevice(Shadow, scale), PaintContext.ToDevice(PopupRadius, scale));
 		}
 
+		/// <summary>
+		/// The width a menu needs for its widest row in a language, in logical px: the frame, the row's text inset, its colour square, its text
+		/// at its own width and the right padding (a menu never cuts a row; 06's "Import from config file" in eight languages, E9)
+		/// </summary>
+		internal static float MenuNeed(IReadOnlyList<DropDownItem> items, string language)
+		{
+			Font font = EngineFonts.Get(FontRole.Body, 1f, language);
+			float widest = 0f;
+			foreach (DropDownItem item in items)
+			{
+				float square = item.Swatch.HasValue ? PopupRowElement.ProfileSquare + PopupRowElement.SquareGap
+					: item.SwatchColour.HasValue ? PopupRowElement.ColorSquare + PopupRowElement.SquareGap : 0f;
+				widest = Math.Max(widest, square + MockupText.Width(item.Text, font));
+			}
+
+			float scrollBar = items.Count > MaxRows ? ListBoxElement.ScrollBarWidth : 0f;
+			return (float)Math.Ceiling(2f + PopupRowElement.MenuTextLeft + widest + PopupRowElement.RightPadding + scrollBar);
+		}
+
 		/// <summary>The list's canvas (its rows are its elements: the test seam and the accessibility tree read them).</summary>
 		public Canvas ListCanvas => this._canvas;
 

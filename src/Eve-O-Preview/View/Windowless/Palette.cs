@@ -99,16 +99,13 @@ namespace EveOPreview.View.Windowless
 		PillText,
 		PillDot,
 		SwatchBorder,
-		// A profile's colour square (README section 5: each name says the colour it shows; the ids stay IconDefault, IconAmber ...)
-		SwatchGrey,
-		SwatchOrange,
-		SwatchBlue,
-		SwatchCherry,
-		SwatchPink,
-		SwatchCharcoal,
+		// A profile's colour square: the six the mock-ups draw for 06 (README section 5), in their list's order
 		SwatchMint,
-		SwatchIndigo,
-		SwatchViolet,
+		SwatchSky,
+		SwatchAmber,
+		SwatchGrey,
+		SwatchRed,
+		SwatchPurple,
 		// The check box of 01, 02 and 07 (.ck .g); its label is Text, off and disabled CheckDisabledText
 		CheckBack,
 		CheckBorder,
@@ -329,6 +326,8 @@ namespace EveOPreview.View.Windowless
 		DropPlace,
 		// mockup-missing.md "Still for all pages": a cut user-data name's full text on hover
 		Tooltip,
+		// A key box whose key failed to register: its rest look (06 BM5, 00 .keybox.reg-err); its hover and pressed are the "Refused" variant's
+		Refused,
 		// The disabled look of the kinds whose disabled state no mock-up draws (a label, an icon, a list, a row, a side-menu item, a pill, a
 		// swatch, a segmented bar, a tab strip, a chip, 03's slider, and 03's check box while it is ticked); buttons, text boxes, key boxes,
 		// drop-downs, check boxes, 02's slider and the colour tiles draw their pages' disabled looks
@@ -526,33 +525,50 @@ namespace EveOPreview.View.Windowless
 			[Token.SwatchBorder] = Color.FromArgb(56, 0, 0, 0),
 		};
 
-		// The profile colour squares, the same in both themes: Grey, Mint and Cherry are the mock-up's, the others measured from each icon's
-		// main colour
+		// The profile colour squares, the same in both themes, as 06 and 00 draw them: Mint, Grey and Red on 06's sample profiles, Sky and Amber in
+		// 00's open Profile icon list (00:3242-3247), Purple on its sample profile (00:3542)
 		private static readonly Dictionary<Token, Color> SwatchValues = new Dictionary<Token, Color>
 		{
-			[Token.SwatchGrey] = Color.FromArgb(72, 72, 76),
-			[Token.SwatchOrange] = Color.FromArgb(172, 69, 2),
-			[Token.SwatchBlue] = Color.FromArgb(25, 110, 174),
-			[Token.SwatchCherry] = Color.FromArgb(190, 30, 60),
-			[Token.SwatchPink] = Color.FromArgb(253, 37, 85),
-			[Token.SwatchCharcoal] = Color.FromArgb(40, 40, 44),
 			[Token.SwatchMint] = Color.FromArgb(62, 180, 137),
-			[Token.SwatchIndigo] = Color.FromArgb(73, 59, 174),
-			[Token.SwatchViolet] = Color.FromArgb(136, 38, 248),
+			[Token.SwatchSky] = Color.FromArgb(56, 189, 248),
+			[Token.SwatchAmber] = Color.FromArgb(245, 158, 11),
+			[Token.SwatchGrey] = Color.FromArgb(72, 72, 76),
+			[Token.SwatchRed] = Color.FromArgb(190, 30, 60),
+			[Token.SwatchPurple] = Color.FromArgb(167, 139, 250),
 		};
 
-		// The profile icon ids and the swatch each names (ids unchanged, README section 5)
+		/// <summary>The six profile colours in the order the Profile icon list shows them (06 decision B34).</summary>
+		public static readonly IReadOnlyList<Token> ProfileColours = new[] { Token.SwatchMint, Token.SwatchSky, Token.SwatchAmber, Token.SwatchGrey, Token.SwatchRed, Token.SwatchPurple };
+
+		// A saved profile icon id and the colour it shows: each of the six by its name; an older id named for one of the six by that name (the
+		// player chose a colour called Amber, coordinator 2026-12-07); the other older ids by their old square's colour, the same colour where one
+		// of the six is it (Default = Grey, Cherry = Red), else the nearest of the six by CIELAB distance (06 B34)
 		private static readonly Dictionary<string, Token> IconSwatches = new Dictionary<string, Token>(StringComparer.OrdinalIgnoreCase)
 		{
+			["Mint"] = Token.SwatchMint,
+			["Sky"] = Token.SwatchSky,
+			["Amber"] = Token.SwatchAmber,
+			["Grey"] = Token.SwatchGrey,
+			["Red"] = Token.SwatchRed,
+			["Purple"] = Token.SwatchPurple,
+			// 72,72,76
 			["IconDefault"] = Token.SwatchGrey,
-			["IconAmber"] = Token.SwatchOrange,
-			["IconBlue"] = Token.SwatchBlue,
-			["IconCherry"] = Token.SwatchCherry,
-			["IconDal"] = Token.SwatchPink,
-			["IconDark"] = Token.SwatchCharcoal,
+			// By its name (its old square 172,69,2 is nearest Red)
+			["IconAmber"] = Token.SwatchAmber,
+			// 25,110,174: Sky at 31.5
+			["IconBlue"] = Token.SwatchSky,
+			// 190,30,60
+			["IconCherry"] = Token.SwatchRed,
+			// 253,37,85: Red at 21.4
+			["IconDal"] = Token.SwatchRed,
+			// 40,40,44: Grey at 14.5
+			["IconDark"] = Token.SwatchGrey,
+			// By its name (62,180,137, Mint's own colour)
 			["IconMint"] = Token.SwatchMint,
-			["IconPurple"] = Token.SwatchIndigo,
-			["IconUrns"] = Token.SwatchViolet,
+			// By its name (73,59,174, Purple at 32.7 too)
+			["IconPurple"] = Token.SwatchPurple,
+			// 136,38,248: Purple at 57.3
+			["IconUrns"] = Token.SwatchPurple,
 		};
 
 		// The state looks the drawing give (StateSlot); a slot without an entry for a kind is empty. The keyboard focus: 00 section 2 (rule
@@ -664,7 +680,7 @@ namespace EveOPreview.View.Windowless
 			return pen;
 		}
 
-		/// <summary>The colour square of a profile icon id (an unknown id: Grey, the default icon's).</summary>
+		/// <summary>The colour square of a saved profile icon id (an unknown id: Grey, the default icon's).</summary>
 		public static Token SwatchOf(string iconId)
 		{
 			return iconId != null && Palette.IconSwatches.TryGetValue(iconId, out Token token) ? token : Token.SwatchGrey;

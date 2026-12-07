@@ -196,6 +196,20 @@ namespace EveOPreview.View.Windowless
 			this.LayoutRows();
 		}
 
+		/// <summary>Enter on the list activates its selected row, when the row acts on activation (06 B10: Enter makes a profile active).</summary>
+		internal override bool EnterKey()
+		{
+			IReadOnlyList<ListRowElement> rows = this.Rows;
+			ListRowElement row = this._selected >= 0 && this._selected < rows.Count ? rows[this._selected] : null;
+			if (row == null || !row.Activates)
+			{
+				return false;
+			}
+
+			row.Activate();
+			return true;
+		}
+
 		public override bool Arrow(Keys key)
 		{
 			int count = this.Rows.Count;
@@ -411,6 +425,9 @@ namespace EveOPreview.View.Windowless
 
 		/// <summary>Raised by a double-click, or Enter on the list with this row selected.</summary>
 		public event EventHandler Activated;
+
+		/// <summary>Whether the row acts on activation (a handler is bound to Activated).</summary>
+		internal bool Activates => this.Activated != null;
 
 		public override ElementKind Kind => ElementKind.ListRow;
 

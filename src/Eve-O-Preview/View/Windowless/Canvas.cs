@@ -315,12 +315,6 @@ namespace EveOPreview.View.Windowless
 		public bool PressKey(Keys keyData)
 		{
 			Keys key = keyData & Keys.KeyCode;
-			// A modifier alone (Shift, Ctrl, Alt) does not count as the keyboard in use, as the browser's :focus-visible does not count it
-			if (key != Keys.ShiftKey && key != Keys.ControlKey && key != Keys.Menu)
-			{
-				this.KeyboardUsed();
-			}
-
 			bool shift = (keyData & Keys.Shift) == Keys.Shift;
 			switch (key)
 			{
@@ -331,6 +325,9 @@ namespace EveOPreview.View.Windowless
 						return false;
 					}
 
+					// A key that moves the focus turns its mark on (coordinator, 2026-12-07, F4): Tab, Shift+Tab and the arrows; typing,
+					// Enter, Esc and Space don't
+					this.KeyboardUsed();
 					this.MoveFocus(!shift);
 					return true;
 				case Keys.Escape:
@@ -353,6 +350,11 @@ namespace EveOPreview.View.Windowless
 
 					return false;
 				case Keys.Enter:
+					if (this._focused != null && this._focused.EnterKey())
+					{
+						return true;
+					}
+
 					if (this._focused is ButtonElement || (this._focused?.TakesEnter ?? false) || this.AcceptAction == null)
 					{
 						if (this._focused == null)
@@ -385,7 +387,13 @@ namespace EveOPreview.View.Windowless
 				case Keys.Down:
 				case Keys.Home:
 				case Keys.End:
-					return this._focused != null && this._focused.Arrow(key);
+					if (this._focused == null)
+					{
+						return false;
+					}
+
+					this.KeyboardUsed();
+					return this._focused.Arrow(key);
 				default:
 					return false;
 			}
@@ -452,12 +460,14 @@ namespace EveOPreview.View.Windowless
 		}
 
 		/// <summary>
-		/// Whether the keyboard is in use: set by a key the canvas acts on, cleared by a press of the pointer (the browser's :focus-visible).
-		/// The side menu draws its focus only while it is (the press-animation drawing, 493-494)
+		/// Whether the keyboard is in use: set by a key that moves the focus (Tab, Shift+Tab, the arrows, Home and End: coordinator, 2026-12-07),
+		/// cleared by a press of the pointer; typing, Enter, Esc and Space leave it as it is.
+		/// The focus's mark is drawn only while it is (Canvas.Focus.cs), the side menu's focus too (the press-animation drawing, 493-494)
 		/// </summary>
 		public bool FocusVisible { get; private set; }
 
-		private void KeyboardUsed()
+		/// <summary>The keyboard is in use (a key the canvas acts on; the test seam calls it to stand for one).</summary>
+		internal void KeyboardUsed()
 		{
 			if (!this.FocusVisible)
 			{

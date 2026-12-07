@@ -19,7 +19,7 @@ namespace EveOPreview.View.Windowless
 	}
 
 	/// <summary>
-	/// A dialog in the mock-up dialog style, drawn by the engine (README section 6; 05-profiles.geometry.txt's dialogs; tokens.md "Dialog"):
+	/// A dialog in the mock-up dialog style, drawn by the engine (README section 6; 06-profiles.geometry.txt's dialogs; tokens.md "Dialog"):
 	/// 368 wide with a 1 px border and tokens.md's window radius (8, round on Windows 11 by DWM); its own 32 px title bar (the icon square 16 px, 8 px in; the bold title 7 px after it; the close "×" in a
 	/// 24 x 22 box 8 px from the right; a 1 px line at its bottom), which moves the window; the body with 10 px padding (the message wrapped
 	/// at a line of 1.35, a text box 8 px below it); the 34 px footer (its 1 px line at the top) with the buttons on the right, 6 px apart, 8 px
@@ -246,9 +246,10 @@ namespace EveOPreview.View.Windowless
 
 		/// <summary>
 		/// A dialog view of a page's layout data (its own dialogs, at their own widths), built on the canvas by PageFromData in place of the
-		/// run-time parts; its buttons and fields are found by their names in the data
+		/// run-time parts; its buttons and fields are found by their names in the data. window: its name in window-sizes.tsv ("06-profiles/
+		/// dialog-new-profile"): its width in the language and its texts' forms there (E8); null: the view's own width
 		/// </summary>
-		public PageFromData.Built HostView(ViewData view, LayoutTexts texts = null)
+		public PageFromData.Built HostView(ViewData view, LayoutTexts texts = null, string window = null)
 		{
 			foreach (Element child in this._canvas.Root.Children.ToList())
 			{
@@ -260,6 +261,9 @@ namespace EveOPreview.View.Windowless
 			this._field = null;
 			this._hostsView = true;
 			this._canvas.Background = Token.DialogBorder;
+			// The dialog takes the view's own size (06's New 368 x 110), never the form's first one
+			this._canvas.LaysOutAtOwnSize = true;
+			this._canvas.LayoutWindow = window;
 			PageFromData.Built built = PageFromData.Build(this._canvas, view, texts);
 			this.LayoutDialog();
 			return built;
@@ -293,8 +297,17 @@ namespace EveOPreview.View.Windowless
 		{
 			this.LayoutDialog();
 			base.OnLoad(e);
-			// The text box takes the focus first, else the accept button
-			this._canvas.FocusElement((Element)this._field ?? (this._buttons.Count > 0 ? this._buttons[0].Button : null));
+			this.TakeFirstFocus();
+		}
+
+		/// <summary>
+		/// The focus as the dialog opens (OnLoad; the test seam): the text box first, else the accept button; in a hosted view its first text box
+		/// (06's New, Duplicate and Rename draw its caret on). The keyboard isn't in use yet, so no focus mark shows (Canvas.FocusVisible)
+		/// </summary>
+		internal void TakeFirstFocus()
+		{
+			Element first = this._hostsView ? this._canvas.TabStops.FirstOrDefault(e => e is TextFieldElement) : (Element)this._field ?? (this._buttons.Count > 0 ? this._buttons[0].Button : null);
+			this._canvas.FocusElement(first);
 		}
 	}
 }
