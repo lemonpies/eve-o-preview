@@ -213,7 +213,7 @@ namespace EveOPreview.View.Windowless
 				case nameof(ElementKind.TextField):
 					// A box drawn with its placeholder (.tb.ph) or with a value (the rename dialog's name)
 					return data.Classes != null && data.Classes.Split(' ').Contains("ph")
-						? new TextFieldElement(data.Name, string.Empty, text)
+						? new TextFieldElement(data.Name, string.Empty, text) { PlaceholderFromLayout = true }
 						: new TextFieldElement(data.Name, text, string.Empty);
 				case nameof(ElementKind.ListRow):
 					return new ListRowElement(data.Name, text);

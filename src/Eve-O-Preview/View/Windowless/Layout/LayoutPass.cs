@@ -61,7 +61,7 @@ namespace EveOPreview.View.Windowless.Layout
 	/// on the screen: MockupText measures on a bitmap's graphics. The size solver asks for the width the view needs, the height it needs at a
 	/// width, and the arrangement at a size
 	/// </summary>
-	public sealed class LayoutPass
+	public sealed partial class LayoutPass
 	{
 		public const string English = "en-US";
 
@@ -110,7 +110,9 @@ namespace EveOPreview.View.Windowless.Layout
 		/// <summary>
 		/// The locale's text of an element in the window's current language (sample data stays as the mock-up writes it, README 8.8): the
 		/// texts a page doesn't give itself. A page's own LayoutTexts gets every text node in every language, English and user data included
-		/// (its slot values, a profile's name), and returns this for the rest
+		/// (its slot values, a profile's name), and returns this for the rest. The language only tells English from the others: any other
+		/// language gets the current language's row (LocalizationExtensions holds English and the current language only), so switch languages
+		/// first (E14)
 		/// </summary>
 		public static string LocaleText(ElementData element, string language)
 		{

@@ -49,6 +49,18 @@ namespace EveOPreview.View.Windowless
 			[(ElementKind.KeyBox, "Plain", StateSlot.Hover)] = new StateLook { Fill = S(60, 60, 64, 255, 255, 255), Border = S(122, 122, 130, 118, 132, 146) },
 			// 00:2687, light 00:2844 (.keybox.prs)
 			[(ElementKind.KeyBox, "Plain", StateSlot.Pressed)] = new StateLook { Fill = S(46, 46, 50, 246, 250, 254), Border = S(56, 189, 248, 2, 132, 199) },
+			// 00:5292, light 00:5516 (.keybox.reg-err)
+			[(ElementKind.KeyBox, "Refused", StateSlot.Refused)] = new StateLook { Fill = S(72, 40, 44, 254, 226, 226), Border = S(164, 84, 90, 220, 38, 38), Text = S(252, 212, 216, 185, 28, 28) },
+			// 00:5293, light 00:5517 (.keybox.reg-err.hov)
+			[(ElementKind.KeyBox, "Refused", StateSlot.Hover)] = new StateLook { Fill = S(88, 48, 52, 252, 204, 204), Border = S(204, 102, 108, 185, 28, 28), Text = S(255, 228, 230, 153, 27, 27) },
+			// 00:5294, light 00:5518 (.keybox.reg-err.prs)
+			[(ElementKind.KeyBox, "Refused", StateSlot.Pressed)] = new StateLook { Fill = S(58, 30, 34, 248, 182, 182), Border = S(146, 72, 78, 153, 27, 27), Text = S(242, 192, 196, 127, 29, 29) },
+			// 00:5292, light 00:5516 (.kx)
+			[(ElementKind.KeyBox, "RefusedClear", StateSlot.Refused)] = new StateLook { Text = S(252, 212, 216, 185, 28, 28) },
+			// 00:5296, light 00:5520 (.kx.hov)
+			[(ElementKind.KeyBox, "RefusedClear", StateSlot.Hover)] = new StateLook { Fill = S(116, 56, 62, 248, 182, 182), Border = S(204, 102, 108, 185, 28, 28), Text = S(255, 255, 255, 127, 29, 29) },
+			// 00:5297, light 00:5521 (.kx.prs)
+			[(ElementKind.KeyBox, "RefusedClear", StateSlot.Pressed)] = new StateLook { Fill = S(52, 26, 30, 242, 154, 154), Border = S(146, 72, 78, 153, 27, 27), Text = S(242, 192, 196, 127, 29, 29) },
 			// 00:2883, light 00:2924 (.prow.hov)
 			[(ElementKind.ListRow, "Plain", StateSlot.Hover)] = new StateLook { Fill = S(44, 48, 54, 240, 245, 250) },
 			// 00:2883, light 00:2924 (.prow.prs)

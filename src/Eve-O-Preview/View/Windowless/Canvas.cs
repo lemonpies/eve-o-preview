@@ -458,11 +458,12 @@ namespace EveOPreview.View.Windowless
 
 		/// <summary>
 		/// Whether the keyboard is in use: set by a key the canvas acts on, cleared by a press of the pointer (the browser's :focus-visible).
-		/// The side menu draws its focus only while it is (the press-animation drawing, 493-494)
+		/// The focus's mark is drawn only while it is (Canvas.Focus.cs), the side menu's focus too (the press-animation drawing, 493-494)
 		/// </summary>
 		public bool FocusVisible { get; private set; }
 
-		private void KeyboardUsed()
+		/// <summary>The keyboard is in use (a key the canvas acts on; the test seam calls it to stand for one).</summary>
+		internal void KeyboardUsed()
 		{
 			if (!this.FocusVisible)
 			{

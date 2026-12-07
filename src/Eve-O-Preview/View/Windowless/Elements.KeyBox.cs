@@ -6,11 +6,11 @@ using EveOPreview.UI.Hotkeys;
 namespace EveOPreview.View.Windowless
 {
 	/// <summary>
-	/// The key-capture box as the mock-up draws it (carriedbox; 05-profiles.geometry.txt "keybox unset" and "keybox set": 164 x 22, radius 5,
-	/// the input colours). With no key: the keycap and the unset words ("Click to capture") 8 px; with a key: the key 8 px in and the small "×"
-	/// 8 px from the right, which clears it as Backspace does. The capture itself is EVE-O's HotkeyInputControl, hidden behind the face (an
-	/// empty window region; no tooltip). While it captures, the box keeps its drawn look, set or unset, and only its border takes the accent
-	/// colour: no other text, no bar, no size change. Drawn disabled it is empty in the disabled colours and no Tab stop
+	/// The key-capture box as the mock-up draws it (carriedbox; 06-profiles.geometry.txt "keybox.unset" and the specimen's "keybox": 164 x 22, radius 5,
+	/// the input colours). With no key: the keycap and the unset words ("Click to capture") 8 px; with a key: the key 8 px in and the small "×" 8 px from
+	/// the right, which clears it as Backspace does. The capture itself is EVE-O's HotkeyInputControl, hidden behind the face (an empty window region; no
+	/// tooltip). While it captures, the box keeps its drawn look, set or unset, and only its border takes the accent colour: no other text, no bar, no
+	/// size change. Drawn disabled it is empty in the disabled colours and no Tab stop
 	/// </summary>
 	public class KeyBoxElement : Element
 	{
@@ -25,6 +25,7 @@ namespace EveOPreview.View.Windowless
 		private readonly HotkeyInputControl _box;
 		private string _unsetText = string.Empty;
 		private bool _clearHot;
+		private bool _refused;
 
 		public KeyBoxElement(string name)
 			: base(name)
@@ -78,6 +79,12 @@ namespace EveOPreview.View.Windowless
 			}
 		}
 
+		internal override void TakeLayoutText(string text)
+		{
+			base.TakeLayoutText(text);
+			this.UnsetText = text;
+		}
+
 		/// <summary>The key's text, or none.</summary>
 		public override string Value => this._box.Hotkey == Keys.None ? null : HotkeyText.Format(this._box.Hotkey);
 
@@ -87,6 +94,23 @@ namespace EveOPreview.View.Windowless
 
 		// While it captures only its border takes the accent (README section 6): 00's inset ring on a capturing box is not taken
 		internal override (RectangleF Bounds, float Radius)? FocusTarget => this.Capturing ? null : (this.Bounds, BoxRadius);
+
+		/// <summary>
+		/// Whether the box's key failed to register (06 BM5): the box takes 00's refused look (.keybox.reg-err, Palette.States.cs "Refused"),
+		/// its hover and pressed and its x's too; capturing it shows the accent border as any key box
+		/// </summary>
+		public bool Refused
+		{
+			get => this._refused;
+			set
+			{
+				if (this._refused != value)
+				{
+					this._refused = value;
+					this.Invalidate();
+				}
+			}
+		}
 
 		/// <summary>Whether the box is capturing a key now.</summary>
 		public bool Capturing => this._box.IsCaptureShown;
@@ -170,7 +194,10 @@ namespace EveOPreview.View.Windowless
 				return;
 			}
 
-			(Ink fill, Ink border, Ink text) = Palette.Resolve(ElementKind.KeyBox, "Plain", states, Token.InputBack, Token.InputBorder, Token.InputText);
+			StateLook refused = this._refused ? Palette.Look(ElementKind.KeyBox, "Refused", StateSlot.Refused) : null;
+			(Ink fill, Ink border, Ink text) = refused != null
+				? Palette.Resolve(ElementKind.KeyBox, "Refused", states, refused.Fill.Value, refused.Border.Value, refused.Text.Value)
+				: Palette.Resolve(ElementKind.KeyBox, "Plain", states, Token.InputBack, Token.InputBorder, Token.InputText);
 			// Capturing: the accent border only
 			context.Box(this.Bounds, BoxRadius, fill, this.Capturing ? Token.Accent : border);
 			RectangleF b = this.Bounds;
@@ -195,8 +222,9 @@ namespace EveOPreview.View.Windowless
 
 			RectangleF clear = this.ClearBounds;
 			context.Text(this.Value, FontRole.Body, text, new RectangleF(b.Left + Inset, b.Top, Math.Max(0f, clear.Left - b.Left - Inset), b.Height));
-			Ink glyph = Token.KeyClear;
-			StateLook hover = this._clearHot && (states & ElementStates.Hovered) != 0 ? Palette.Look(ElementKind.KeyBox, "Clear", StateSlot.Hover) : null;
+			string clearVariant = refused != null ? "RefusedClear" : "Clear";
+			Ink glyph = refused != null ? Palette.Look(ElementKind.KeyBox, clearVariant, StateSlot.Refused).Text.Value : Token.KeyClear;
+			StateLook hover = this._clearHot && (states & ElementStates.Hovered) != 0 ? Palette.Look(ElementKind.KeyBox, clearVariant, StateSlot.Hover) : null;
 			if (hover != null)
 			{
 				// .kx.hov: the glyph's box (7.02 x 12) with 3 px at the sides and a 1 px border, 15.02 x 14, radius 3, centred on the glyph

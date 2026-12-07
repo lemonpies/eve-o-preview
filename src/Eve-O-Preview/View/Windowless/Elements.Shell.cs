@@ -234,7 +234,7 @@ namespace EveOPreview.View.Windowless
 	}
 
 	/// <summary>
-	/// One side-menu item (05-profiles.geometry.txt "it", "it sel", "bar"): 8 px in, its 12 px icon, 8 px, its text; selected: the selected
+	/// One side-menu item (06-profiles.geometry.txt "it", "it.sel", "bar"): 8 px in, its 12 px icon, 8 px, its text; selected: the selected
 	/// back (radius 5), the text bold in the selected colour, the icon and the 3 x 18 bar (2 px in, radius 3) in the accent colour
 	/// </summary>
 	public partial class MenuItemElement : Element

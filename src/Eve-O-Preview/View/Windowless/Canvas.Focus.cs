@@ -15,11 +15,12 @@ namespace EveOPreview.View.Windowless
 		private int PaintMargin => PaintContext.ToDevice(Canvas.Overhang, this.EngineScale);
 
 		// The focused element's mark, after every element so nothing covers it (the browser draws an outline over its neighbours), kept inside
-		// every list it stands in (a list draws its focus on a row of its own)
+		// every list it stands in (a list draws its focus on a row of its own). Only while the keyboard is in use (FocusVisible, the browser's
+		// :focus-visible): a click, or the focus a dialog gives its text box when it opens, shows no mark (06 2a-2c draw the caret alone)
 		private void PaintFocus(PaintContext context)
 		{
 			Element focused = this._focused;
-			if (focused == null || !focused.IsShown)
+			if (focused == null || !focused.IsShown || !this.FocusVisible)
 			{
 				return;
 			}

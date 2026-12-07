@@ -326,6 +326,8 @@ namespace EveOPreview.View.Windowless
 		DropPlace,
 		// mockup-missing.md "Still for all pages": a cut user-data name's full text on hover
 		Tooltip,
+		// A key box whose key failed to register: its rest look (06 BM5, 00 .keybox.reg-err); its hover and pressed are the "Refused" variant's
+		Refused,
 		// The disabled look of the kinds whose disabled state no mock-up draws (a label, an icon, a list, a row, a side-menu item, a pill, a
 		// swatch, a segmented bar, a tab strip, a chip, 03's slider, and 03's check box while it is ticked); buttons, text boxes, key boxes,
 		// drop-downs, check boxes, 02's slider and the colour tiles draw their pages' disabled looks
@@ -538,8 +540,9 @@ namespace EveOPreview.View.Windowless
 		/// <summary>The six profile colours in the order the Profile icon list shows them (06 decision B34).</summary>
 		public static readonly IReadOnlyList<Token> ProfileColours = new[] { Token.SwatchMint, Token.SwatchSky, Token.SwatchAmber, Token.SwatchGrey, Token.SwatchRed, Token.SwatchPurple };
 
-		// A saved profile icon id and the colour it shows: each of the six by its name, and the nine older ids by their old square's colour, the
-		// same colour where one of the six is it (Default = Grey, Mint, Cherry = Red), else the nearest of the six by CIELAB distance (06 B34)
+		// A saved profile icon id and the colour it shows: each of the six by its name; an older id named for one of the six by that name (the
+		// player chose a colour called Amber, coordinator 2026-12-07); the other older ids by their old square's colour, the same colour where one
+		// of the six is it (Default = Grey, Cherry = Red), else the nearest of the six by CIELAB distance (06 B34)
 		private static readonly Dictionary<string, Token> IconSwatches = new Dictionary<string, Token>(StringComparer.OrdinalIgnoreCase)
 		{
 			["Mint"] = Token.SwatchMint,
@@ -550,8 +553,8 @@ namespace EveOPreview.View.Windowless
 			["Purple"] = Token.SwatchPurple,
 			// 72,72,76
 			["IconDefault"] = Token.SwatchGrey,
-			// 172,69,2: Red at 34.9, Amber next
-			["IconAmber"] = Token.SwatchRed,
+			// By its name (its old square 172,69,2 is nearest Red)
+			["IconAmber"] = Token.SwatchAmber,
 			// 25,110,174: Sky at 31.5
 			["IconBlue"] = Token.SwatchSky,
 			// 190,30,60
@@ -560,9 +563,9 @@ namespace EveOPreview.View.Windowless
 			["IconDal"] = Token.SwatchRed,
 			// 40,40,44: Grey at 14.5
 			["IconDark"] = Token.SwatchGrey,
-			// 62,180,137
+			// By its name (62,180,137, Mint's own colour)
 			["IconMint"] = Token.SwatchMint,
-			// 73,59,174: Purple at 32.7
+			// By its name (73,59,174, Purple at 32.7 too)
 			["IconPurple"] = Token.SwatchPurple,
 			// 136,38,248: Purple at 57.3
 			["IconUrns"] = Token.SwatchPurple,

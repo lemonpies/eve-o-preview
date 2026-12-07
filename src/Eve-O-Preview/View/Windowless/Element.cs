@@ -108,6 +108,15 @@ namespace EveOPreview.View.Windowless
 		}
 
 		/// <summary>
+		/// The text a layout gives the element in the canvas's language, at every layout (Canvas.LayOut): its Text; a text box built with its
+		/// placeholder and a key box's unset words take it too, so a change of language reaches them (E13)
+		/// </summary>
+		internal virtual void TakeLayoutText(string text)
+		{
+			this.Text = text;
+		}
+
+		/// <summary>
 		/// The name a screen reader says for an element that shows only an icon (README section 6: under the Locale rule, never shown); an
 		/// element with text is named by its text
 		/// </summary>
