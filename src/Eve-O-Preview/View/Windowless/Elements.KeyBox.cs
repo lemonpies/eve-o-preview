@@ -190,35 +190,33 @@ namespace EveOPreview.View.Windowless
 		public override void Paint(PaintContext context)
 		{
 			ElementStates states = this.State;
-			if ((states & ElementStates.Disabled) != 0)
-			{
-				context.Box(this.Bounds, BoxRadius, Token.DisabledBack, Token.DisabledBorder);
-				return;
-			}
-
-			StateLook refused = this._refused ? Palette.Look(ElementKind.KeyBox, "Refused", StateSlot.Refused) : null;
+			// Disabled: 00's .keybox.dis, its content (the keycap and the unset words, or the key) in its text colour (E22); the "×" is gone
+			// (KeyClearElement)
+			bool disabled = (states & ElementStates.Disabled) != 0;
+			StateLook refused = this._refused && !disabled ? Palette.Look(ElementKind.KeyBox, "Refused", StateSlot.Refused) : null;
 			(Ink fill, Ink border, Ink text) = refused != null
 				? Palette.Resolve(ElementKind.KeyBox, "Refused", states, refused.Fill.Value, refused.Border.Value, refused.Text.Value)
 				: Palette.Resolve(ElementKind.KeyBox, "Plain", states, Token.InputBack, Token.InputBorder, Token.InputText);
 			// Capturing: the accent border only
 			context.Box(this.Bounds, BoxRadius, fill, this.Capturing ? Token.Accent : border);
 			RectangleF b = this.Bounds;
+			Ink unset = disabled ? text : Token.KeyBoxUnsetText;
 			if (this._box.Hotkey == Keys.None && this.LayoutLines != null)
 			{
 				if (this.TryPlace("svg", out RectangleF placedKeycap))
 				{
-					context.Icon(IconName.Keycap, placedKeycap, Token.KeyBoxUnsetText);
+					context.Icon(IconName.Keycap, placedKeycap, unset);
 				}
 
-				LayoutText.Draw(context, this.LayoutLines, Token.KeyBoxUnsetText);
+				LayoutText.Draw(context, this.LayoutLines, unset);
 				return;
 			}
 
 			if (this._box.Hotkey == Keys.None)
 			{
 				RectangleF keycap = new RectangleF(b.Left + Inset, b.Top + ((b.Height - KeycapSize) / 2f), KeycapSize, KeycapSize);
-				context.Icon(IconName.Keycap, keycap, Token.KeyBoxUnsetText);
-				context.Text(this._unsetText, FontRole.Body, Token.KeyBoxUnsetText, new RectangleF(keycap.Right + KeycapGap, b.Top, Math.Max(0f, b.Right - Inset - keycap.Right - KeycapGap), b.Height));
+				context.Icon(IconName.Keycap, keycap, unset);
+				context.Text(this._unsetText, FontRole.Body, unset, new RectangleF(keycap.Right + KeycapGap, b.Top, Math.Max(0f, b.Right - Inset - keycap.Right - KeycapGap), b.Height));
 				return;
 			}
 

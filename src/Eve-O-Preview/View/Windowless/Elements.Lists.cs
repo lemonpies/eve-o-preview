@@ -732,12 +732,10 @@ namespace EveOPreview.View.Windowless
 		{
 			// Open, the box draws its pressed look (00 3242 .cmb.prs, the 06 list drawn open)
 			ElementStates states = this.IsOpen ? this.State | ElementStates.Pressed : this.State;
+			// Disabled: 00's .cmb.dis (its "▼" in .cmb.dis .ca's colour, E22)
 			(Ink fill, Ink border, Ink text) = Palette.Resolve(ElementKind.DropDown, "Plain", states, Token.InputBack, Token.InputBorder, Token.InputText);
 			bool disabled = !this.IsLive;
-			if (disabled)
-			{
-				(fill, border, text) = (Token.DisabledBack, Token.DisabledBorder, Token.DisabledText);
-			}
+			Ink arrowInk = disabled ? Palette.Look(ElementKind.DropDown, "Arrow", StateSlot.Disabled).Text.Value : Token.InputArrow;
 
 			RectangleF b = this.Bounds;
 			context.Box(b, BoxRadius, fill, border);
@@ -760,7 +758,7 @@ namespace EveOPreview.View.Windowless
 				{
 					// The glyph at its own size in the middle of the place the mock-up's "▼" stands in
 					RectangleF glyph = new RectangleF(placedArrow.Left + ((placedArrow.Width - IconRegistry.CrossWidth) / 2f), placedArrow.Top + ((placedArrow.Height - IconRegistry.DropArrowHeight) / 2f), IconRegistry.CrossWidth, IconRegistry.DropArrowHeight);
-					context.Icon(IconName.DropArrow, glyph, disabled ? Token.DisabledText : Token.InputArrow);
+					context.Icon(IconName.DropArrow, glyph, arrowInk);
 				}
 
 				return;
@@ -781,7 +779,7 @@ namespace EveOPreview.View.Windowless
 			context.Text(item?.Text, FontRole.Body, text, new RectangleF(left, b.Top, Math.Max(0f, arrowLeft - left), b.Height));
 			float arrowTop = b.Top + ((b.Height - IconRegistry.CrossWidth) / 2f) + ArrowDrop;
 			RectangleF arrow = new RectangleF(arrowLeft, arrowTop, IconRegistry.CrossWidth, IconRegistry.DropArrowHeight);
-			context.Icon(IconName.DropArrow, arrow, disabled ? Token.DisabledText : Token.InputArrow);
+			context.Icon(IconName.DropArrow, arrow, arrowInk);
 		}
 	}
 }
