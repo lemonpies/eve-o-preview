@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.Drawing;
+using System.Linq;
 using System.Windows.Forms;
 
 namespace EveOPreview.View.Windowless
@@ -108,6 +110,13 @@ namespace EveOPreview.View.Windowless
 
 		public TextAlign Align { get; set; } = TextAlign.Left;
 
+		/// <summary>
+		/// The runs (by their inline element) drawn in the sub colour of the row the text stands in, RowSub or, in a selected row,
+		/// RowSelectedSub: a search result's page and separator (E16); null: every run in the text's colour. Temporary bridge: remove when the
+		/// importer records inline run colours
+		/// </summary>
+		public IReadOnlyCollection<string> SubRuns { get; set; }
+
 		/// <summary>The text is user data, which has no length limit: it is cut with "…" where the box ends (README section 2).</summary>
 		public bool UserData { get; set; }
 
@@ -137,6 +146,21 @@ namespace EveOPreview.View.Windowless
 			if (this.LayoutLines != null)
 			{
 				(Ink _, Ink _, Ink laid) = Palette.Resolve(ElementKind.Label, this.State, this.Color, this.Color, this.Color);
+				if (this.SubRuns != null && this.SubRuns.Count > 0)
+				{
+					Element row = this.Parent;
+					while (row != null && !(row is ListRowElement))
+					{
+						row = row.Parent;
+					}
+
+					bool selected = (row as ListRowElement)?.Selected ?? false;
+					Color sub = context.Palette[selected ? Token.RowSelectedSub : Token.RowSub];
+					Color main = context.Palette[laid];
+					LayoutText.Draw(context, this.LayoutLines, run => run.Element != null && this.SubRuns.Contains(run.Element) ? sub : main);
+					return;
+				}
+
 				LayoutText.Draw(context, this.LayoutLines, laid, null, null, this.UserData && !this.Wrap ? this.Bounds.Right : 0f);
 				return;
 			}

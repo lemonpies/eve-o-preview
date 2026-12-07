@@ -83,7 +83,7 @@ namespace EveOPreview.View.Windowless
 			Element element = PageFromData.Create(data, texts, language);
 			if (element == null)
 			{
-				foreach (ElementData child in data.Children)
+				foreach (ElementData child in PageFromData.InPaintOrder(data))
 				{
 					PageFromData.Add(parent, child, built, texts, language);
 				}
@@ -94,10 +94,18 @@ namespace EveOPreview.View.Windowless
 			parent.Add(element);
 			built.Elements[data.Name] = element;
 			built.Links[element] = PageFromData.Link(data);
-			foreach (ElementData child in data.Children)
+			foreach (ElementData child in PageFromData.InPaintOrder(data))
 			{
 				PageFromData.Add(element, child, built, texts, language);
 			}
+		}
+
+		// A node's children in the order they are painted: an absolutely placed child over its in-flow siblings, as CSS paints a positioned
+		// element (the top bar's search results popup over the page, shell-top-bar-search.html 265-266; E16). Per parent only: a positioned
+		// grandchild doesn't cover a later sibling of its parent, and z-index isn't recorded; no recorded page needs more yet
+		private static IEnumerable<ElementData> InPaintOrder(ElementData data)
+		{
+			return data.Children.Where(c => !c.IsAbsolute).Concat(data.Children.Where(c => c.IsAbsolute));
 		}
 
 		private static LayoutLink Link(ElementData data)
@@ -182,6 +190,9 @@ namespace EveOPreview.View.Windowless
 					{
 						Wrap = data.Text?.Reflows == true,
 						UserData = data.Text != null && data.Text.Sample && data.Text.Ellipsis,
+						// A search result's page and separator (.srch-pg, .srch-sep) in its row's sub colour (shell-top-bar-search.html 277-281).
+						// Temporary bridge (E16): remove when the importer records inline run colours
+						SubRuns = data.Classes != null && data.Classes.Split(' ').Contains("srch-txt") && data.Text != null ? data.Text.Runs : null,
 					};
 				case nameof(ElementKind.Icon):
 					if (data.Icon == "Logo")
@@ -223,7 +234,15 @@ namespace EveOPreview.View.Windowless
 					return new DropDownElement(data.Name);
 				case nameof(ElementKind.ListBox):
 					ElementData row = data.Descendants().FirstOrDefault(d => d.Kind == nameof(ElementKind.ListRow));
-					return new ListBoxElement(data.Name, row?.Box.Height ?? 0f);
+					return new ListBoxElement(data.Name, row?.Box.Height ?? 0f)
+					{
+						// The frame the data draws (the search results popup's PopupBack, PopupBorder), else the list's own
+						FrameFill = PageFromData.TokenOf(data, "fill"),
+						FrameBorder = PageFromData.TokenOf(data, "border"),
+						// The search results popup's 2 px shadow (shell-top-bar-search.html 271, light 343). Temporary bridge (E16): remove
+						// when the importer records box-shadow
+						FrameShadow = data.Classes != null && data.Classes.Split(' ').Contains("srch-pop"),
+					};
 				case nameof(ElementKind.SideMenu):
 					return new SideMenuElement(data.Name);
 				case nameof(ElementKind.MenuItem):

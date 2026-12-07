@@ -192,6 +192,9 @@ namespace EveOPreview.View.Windowless
 			return true;
 		}
 
+		/// <summary>Up and Down move the focused item.</summary>
+		internal override int? FocusMarkIndex => this._focused;
+
 		/// <summary>Up and Down move the focus only, round at the ends (the drawing's script); the page stays.</summary>
 		public override bool Arrow(Keys key)
 		{
