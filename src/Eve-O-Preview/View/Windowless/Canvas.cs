@@ -210,7 +210,18 @@ namespace EveOPreview.View.Windowless
 			Rectangle device = this.ToDevice(element.Bounds);
 			if (Rectangle.Inflate(device, this.PaintMargin, this.PaintMargin).IntersectsWith(clip))
 			{
+				// Its shadow (E21): an outer one under the element, an inset one over the element's own paint, under its children
+				BoxShadow shadow = element.Shadow;
+				if (shadow != null && !shadow.Inset)
+				{
+					shadow.PaintOuter(context, element.Bounds);
+				}
+
 				element.Paint(context);
+				if (shadow != null && shadow.Inset)
+				{
+					shadow.PaintInset(context, element.Bounds);
+				}
 			}
 
 			if (element.Children.Count == 0)

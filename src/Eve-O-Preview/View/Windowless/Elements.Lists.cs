@@ -378,20 +378,8 @@ namespace EveOPreview.View.Windowless
 
 		public Token? FrameBorder { get; set; }
 
-		/// <summary>
-		/// The popup's 2 px shadow below and right of the frame (DropDownPopup.Shadow, PopupShadow). Temporary bridge (E16): remove when the
-		/// importer records box-shadow
-		/// </summary>
-		public bool FrameShadow { get; set; }
-
 		public override void Paint(PaintContext context)
 		{
-			if (this.FrameShadow)
-			{
-				RectangleF b = this.Bounds;
-				context.Box(new RectangleF(b.Left + DropDownPopup.Shadow, b.Top + DropDownPopup.Shadow, b.Width, b.Height), BoxRadius, Token.PopupShadow, null);
-			}
-
 			(Ink fill, Ink border, Ink _) = Palette.Resolve(ElementKind.ListBox, this.State, this.FrameFill ?? Token.ListBack, this.FrameBorder ?? Token.ListBorder, Token.Text);
 			context.Box(this.Bounds, BoxRadius, fill, border);
 			this.PaintScrollBar(context);

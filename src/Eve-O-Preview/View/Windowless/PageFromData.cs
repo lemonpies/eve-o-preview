@@ -91,6 +91,7 @@ namespace EveOPreview.View.Windowless
 				return;
 			}
 
+			element.Shadow = PageFromData.ShadowOf(data);
 			parent.Add(element);
 			built.Elements[data.Name] = element;
 			built.Links[element] = PageFromData.Link(data);
@@ -163,6 +164,29 @@ namespace EveOPreview.View.Windowless
 
 			string text = texts(node, language);
 			return PageFromData.Markers.Replace(text ?? string.Empty, string.Empty).Trim();
+		}
+
+		/// <summary>
+		/// The shadow the data records (E21), or null. A shadow drawn in the keyboard-focus state is the focus mark (00's .foc-in and
+		/// .nav-it.foc), which the canvas draws only after a key that moves the focus (Canvas.PaintFocus), so it isn't the box's. The engine draws
+		/// hard shadows only: a blurred one, or one whose token the engine doesn't have, is a gap in the data, refused here and so by the layout
+		/// tests that build every recorded page
+		/// </summary>
+		private static BoxShadow ShadowOf(ElementData data)
+		{
+			ShadowData shadow = data.Shadow;
+			// The state may name several ("Focused, Selected": the side menu's selected item with the focus)
+			if (shadow == null || (Enum.TryParse(data.State, out ElementStates states) && (states & ElementStates.Focused) != 0))
+			{
+				return null;
+			}
+
+			if (shadow.Blur != 0f || !Enum.TryParse(shadow.Token, out Token token))
+			{
+				throw new NotSupportedException($"{data.Name}: a shadow the engine doesn't draw (blur {shadow.Blur}, token {shadow.Token})");
+			}
+
+			return new BoxShadow(shadow.X, shadow.Y, shadow.Spread, shadow.Inset, token) { Radius = data.Radius?[0] ?? 0f, Border = data.Border };
 		}
 
 		private static IconName? IconOf(ElementData data)
@@ -239,9 +263,6 @@ namespace EveOPreview.View.Windowless
 						// The frame the data draws (the search results popup's PopupBack, PopupBorder), else the list's own
 						FrameFill = PageFromData.TokenOf(data, "fill"),
 						FrameBorder = PageFromData.TokenOf(data, "border"),
-						// The search results popup's 2 px shadow (shell-top-bar-search.html 271, light 343). Temporary bridge (E16): remove
-						// when the importer records box-shadow
-						FrameShadow = data.Classes != null && data.Classes.Split(' ').Contains("srch-pop"),
 					};
 				case nameof(ElementKind.SideMenu):
 					return new SideMenuElement(data.Name);
@@ -282,7 +303,7 @@ namespace EveOPreview.View.Windowless
 			Token? fill = PageFromData.TokenOf(data, "fill");
 			Token? border = PageFromData.TokenOf(data, "border");
 			bool root = data.Parent == null;
-			if (fill == null && border == null && !root && !data.ScrollPastCeiling && data.Text == null)
+			if (fill == null && border == null && data.Shadow == null && !root && !data.ScrollPastCeiling && data.Text == null)
 			{
 				return null;
 			}

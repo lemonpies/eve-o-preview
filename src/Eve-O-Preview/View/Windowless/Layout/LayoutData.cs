@@ -184,6 +184,10 @@ namespace EveOPreview.View.Windowless.Layout
 		[JsonProperty("radius")]
 		public float[] Radius { get; set; }
 
+		/// <summary>Its box-shadow (one), or null: drawn by the engine (BoxShadow, E21).</summary>
+		[JsonProperty("shadow")]
+		public ShadowData Shadow { get; set; }
+
 		[JsonProperty("justify")]
 		public string Justify { get; set; }
 
@@ -346,6 +350,31 @@ namespace EveOPreview.View.Windowless.Layout
 	}
 
 	/// <summary>An element's text: its key in the translations, its markers and its font.</summary>
+	/// <summary>
+	/// An element's box-shadow as the importer records it: its offset, blur and spread in px, whether it draws inside the border (inset),
+	/// and the token whose dark and light values are its colours
+	/// </summary>
+	public sealed class ShadowData
+	{
+		[JsonProperty("x")]
+		public float X { get; set; }
+
+		[JsonProperty("y")]
+		public float Y { get; set; }
+
+		[JsonProperty("blur")]
+		public float Blur { get; set; }
+
+		[JsonProperty("spread")]
+		public float Spread { get; set; }
+
+		[JsonProperty("inset")]
+		public bool Inset { get; set; }
+
+		[JsonProperty("token")]
+		public string Token { get; set; }
+	}
+
 	public sealed class TextData
 	{
 		/// <summary>The translation study's key (null for sample data, which stays as the mock-up writes it in every language, README 8.8).</summary>

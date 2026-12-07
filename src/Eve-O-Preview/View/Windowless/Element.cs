@@ -298,6 +298,9 @@ namespace EveOPreview.View.Windowless
 		/// </summary>
 		internal ElementStates ShownStates { get; set; }
 
+		/// <summary>The box-shadow the layout data gives it (E21), painted by the canvas; null: none.</summary>
+		public BoxShadow Shadow { get; set; }
+
 		/// <summary>The role a screen reader announces.</summary>
 		public virtual AccessibleRole Role => AccessibleRole.Grouping;
 
