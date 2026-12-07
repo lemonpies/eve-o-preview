@@ -19,6 +19,10 @@ namespace EveOPreview.View.Windowless
 		Small,
 		// A status pill: 10 px
 		Pill,
+		// 03's number box value (.num .nv): 11 px
+		Value,
+		// 03's accordion title (.acc-title): 12 px, bold
+		SectionTitle,
 	}
 
 	/// <summary>
@@ -43,6 +47,10 @@ namespace EveOPreview.View.Windowless
 					return 10.67f;
 				case FontRole.Pill:
 					return 10f;
+				case FontRole.Value:
+					return 11f;
+				case FontRole.SectionTitle:
+					return 12f;
 				default:
 					return 11.67f;
 			}
@@ -61,7 +69,7 @@ namespace EveOPreview.View.Windowless
 			Dictionary<(FontRole, float, bool), Font> fonts = EngineFonts._fonts ??= new Dictionary<(FontRole, float, bool), Font>();
 			if (!fonts.TryGetValue((role, scale, chinese), out Font font))
 			{
-				FontStyle style = role == FontRole.BodyBold || role == FontRole.CardTitle ? FontStyle.Bold : FontStyle.Regular;
+				FontStyle style = role == FontRole.BodyBold || role == FontRole.CardTitle || role == FontRole.SectionTitle ? FontStyle.Bold : FontStyle.Regular;
 				font = new Font(chinese ? MockupText.ChineseFamily : EngineFonts.Family, EngineFonts.SizePx(role) * scale, style, GraphicsUnit.Pixel);
 				fonts[(role, scale, chinese)] = font;
 			}
@@ -422,6 +430,12 @@ namespace EveOPreview.View.Windowless
 		/// </summary>
 		public void Text(string text, FontRole role, Token color, RectangleF logical, bool cut = false, float factor = 1.15f)
 		{
+			this.Text(text, role, this.Palette[color], logical, cut, factor);
+		}
+
+		/// <summary>One line of text in a colour between two of the palette's (a side-menu item while its press animation runs).</summary>
+		public void Text(string text, FontRole role, Color color, RectangleF logical, bool cut = false, float factor = 1.15f)
+		{
 			if (string.IsNullOrEmpty(text))
 			{
 				return;
@@ -431,7 +445,7 @@ namespace EveOPreview.View.Windowless
 			float left = this.Px(logical.Left);
 			float top = (logical.Top * this.Scale) + (((logical.Height * this.Scale) - line) / 2f);
 			float maxWidth = cut ? Math.Max(1f, (logical.Right * this.Scale) - left) : 0f;
-			MockupText.DrawLine(this.Graphics, text, this.Font(role), this.Palette[color], left, top, line, maxWidth);
+			MockupText.DrawLine(this.Graphics, text, this.Font(role), color, left, top, line, maxWidth);
 		}
 
 		/// <summary>A wrapped text from a logical top-left, each line one CSS line box (factor times the font's size) high.</summary>

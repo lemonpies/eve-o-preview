@@ -1,0 +1,260 @@
+using System;
+using System.Drawing;
+using System.Drawing.Drawing2D;
+using System.Globalization;
+using System.Windows.Forms;
+
+namespace EveOPreview.View.Windowless
+{
+	/// <summary>
+	/// A number box's look: Wide the box of 01, 02 and 07 (.num with .nsp: 22 high, the value 6 px from its sides in the body font, a filled
+	/// arrow column 15 wide, 14 on 07), Compact 03's (.num with .ud: 20 high, the value 4 px in at 11 px, a 13 px column with no back)
+	/// </summary>
+	public enum NumberBoxStyle
+	{
+		Wide,
+		Compact,
+	}
+
+	/// <summary>
+	/// A number box with up and down arrows (01 462-478, 02 366-385, 03 163-173, 07 318-328; mockup-v14): the input's box, radius 5, its value
+	/// at the right of its room, and at its right the arrow column, a 1 px line at its left and "▲" over "▼" (6 px, 7 px lines) centred in it.
+	/// The value is typed through the text box's hidden box (point 3); a click on the upper or lower half of the column, Up or Down steps it by
+	/// Increment, kept between Minimum and Maximum; what was typed is taken when the box loses the focus or steps (a text that is no number puts
+	/// the value back). Its focus look and the arrows' hover and pressed looks are empty slots
+	/// </summary>
+	public class NumberBoxElement : TextFieldElement
+	{
+		public const float WideHeight = 22f;
+		public const float CompactHeight = 20f;
+		public const float WidePadding = 6f;
+		public const float CompactPadding = 4f;
+		public const float WideColumn = 15f;
+		public const float NarrowColumn = 14f;
+		public const float CompactColumn = 13f;
+		public const float GlyphSize = 6f;
+		public const float GlyphLine = 7f;
+		public const string Up = "▲";
+		public const string Down = "▼";
+
+		private decimal _minimum;
+		private decimal _maximum = 100m;
+		private decimal _number;
+		private int _decimals;
+
+		public NumberBoxElement(string name, NumberBoxStyle style = NumberBoxStyle.Wide)
+			: base(name, "0", string.Empty)
+		{
+			this.Style = style;
+			this.ArrowColumn = style == NumberBoxStyle.Compact ? CompactColumn : WideColumn;
+			this.Box.KeyPress += (sender, e) => e.Handled = !this.Accepts(e.KeyChar);
+			this.Box.KeyDown += (sender, e) =>
+			{
+				if ((e.KeyCode == Keys.Up || e.KeyCode == Keys.Down) && this.Arrow(e.KeyCode))
+				{
+					e.Handled = true;
+					e.SuppressKeyPress = true;
+				}
+			};
+		}
+
+		/// <summary>Raised when the value changes (by a step, a typed value taken, or the page).</summary>
+		public event EventHandler NumberChanged;
+
+		public override ElementKind Kind => ElementKind.NumberBox;
+
+		public override AccessibleRole Role => AccessibleRole.SpinButton;
+
+		public NumberBoxStyle Style { get; }
+
+		/// <summary>The arrow column's width: 15 (01, 02), 14 (07), 13 (03).</summary>
+		public float ArrowColumn { get; set; }
+
+		public decimal Increment { get; set; } = 1m;
+
+		public decimal Minimum
+		{
+			get => this._minimum;
+			set
+			{
+				this._minimum = value;
+				this._maximum = Math.Max(this._maximum, value);
+				this.Number = this._number;
+			}
+		}
+
+		public decimal Maximum
+		{
+			get => this._maximum;
+			set
+			{
+				this._maximum = Math.Max(value, this._minimum);
+				this.Number = this._number;
+			}
+		}
+
+		/// <summary>The digits after the point ("2.0": 1).</summary>
+		public int DecimalPlaces
+		{
+			get => this._decimals;
+			set
+			{
+				this._decimals = Math.Max(0, value);
+				this.TextValue = this.Format(this._number);
+			}
+		}
+
+		/// <summary>The value, kept between Minimum and Maximum and rounded to DecimalPlaces; its text is the box's.</summary>
+		public decimal Number
+		{
+			get => this._number;
+			set
+			{
+				decimal next = Math.Round(Math.Max(this._minimum, Math.Min(this._maximum, value)), this._decimals, MidpointRounding.AwayFromZero);
+				bool changed = next != this._number;
+				this._number = next;
+				if (this.TextValue != this.Format(next))
+				{
+					this.TextValue = this.Format(next);
+				}
+
+				if (changed)
+				{
+					this.NumberChanged?.Invoke(this, EventArgs.Empty);
+				}
+			}
+		}
+
+		public override string Value => this.Format(this._number);
+
+		protected override FontRole TextRole => this.Style == NumberBoxStyle.Compact ? FontRole.Value : FontRole.Body;
+
+		protected override bool RightAligned => true;
+
+		private float Padding => this.Style == NumberBoxStyle.Compact ? CompactPadding : WidePadding;
+
+		/// <summary>The arrow column's bounds in logical px (inside the box's border, its 1 px line included).</summary>
+		public RectangleF ArrowBounds => new RectangleF(this.Bounds.Right - 1f - this.ArrowColumn, this.Bounds.Top + 1f, this.ArrowColumn, Math.Max(0f, this.Bounds.Height - 2f));
+
+		protected override (float Left, float Right) TextRoom => (this.Bounds.Left + 1f + this.Padding, this.ArrowBounds.Left - this.Padding);
+
+		protected override Rectangle TextClip(PaintContext context)
+		{
+			RectangleF value = new RectangleF(this.Bounds.Left + 1f, this.Bounds.Top + 1f, Math.Max(0f, this.ArrowBounds.Left - this.Bounds.Left - 1f), Math.Max(0f, this.Bounds.Height - 2f));
+			return context.Device(value);
+		}
+
+		private string Format(decimal value)
+		{
+			return value.ToString("F" + this._decimals.ToString(CultureInfo.InvariantCulture), CultureInfo.InvariantCulture);
+		}
+
+		// Digits, the editing keys, and the point or the minus where the value can have them
+		private bool Accepts(char key)
+		{
+			return char.IsDigit(key) || char.IsControl(key) || (key == '.' && this._decimals > 0) || (key == '-' && this._minimum < 0m);
+		}
+
+		/// <summary>Takes what was typed: a number becomes the value (kept in bounds), anything else puts the value's text back.</summary>
+		public void Commit()
+		{
+			if (decimal.TryParse(this.TextValue, NumberStyles.Number, CultureInfo.InvariantCulture, out decimal typed))
+			{
+				this.Number = typed;
+			}
+
+			this.TextValue = this.Format(this._number);
+		}
+
+		/// <summary>One step up (+1) or down (-1) from what is typed.</summary>
+		public void Step(int direction)
+		{
+			if (!this.IsLive)
+			{
+				return;
+			}
+
+			this.Commit();
+			this.Number = this._number + (direction * this.Increment);
+		}
+
+		public override bool Arrow(Keys key)
+		{
+			switch (key)
+			{
+				case Keys.Up:
+					this.Step(1);
+					return true;
+				case Keys.Down:
+					this.Step(-1);
+					return true;
+				default:
+					return false;
+			}
+		}
+
+		public override void FocusChanged(bool focused)
+		{
+			base.FocusChanged(focused);
+			if (!focused)
+			{
+				this.Commit();
+			}
+		}
+
+		public override void PointerDown(PointF point, MouseButtons button, bool shift)
+		{
+			RectangleF arrows = this.ArrowBounds;
+			if (arrows.Contains(point))
+			{
+				if (button == MouseButtons.Left)
+				{
+					this.Step(point.Y < arrows.Top + (arrows.Height / 2f) ? 1 : -1);
+				}
+
+				return;
+			}
+
+			base.PointerDown(point, button, shift);
+		}
+
+		protected override Token PaintFrame(PaintContext context, ElementStates states, bool disabled)
+		{
+			bool compact = this.Style == NumberBoxStyle.Compact;
+			(Token back, Token border, Token text) = disabled
+				? (Token.NumberDisabledBack, Token.NumberDisabledBorder, compact ? Token.CompactNumberDisabledText : Token.NumberDisabledText)
+				: (Token.InputBack, Token.InputBorder, Token.InputText);
+			(back, border, text) = Palette.Resolve(ElementKind.NumberBox, states, back, border, text);
+			(Token? column, Token line, Token glyph) = compact
+				? ((Token?)null, Token.CompactArrowLine, Token.CompactArrowGlyph)
+				: disabled
+					? (Token.NumberArrowDisabledBack, Token.NumberArrowDisabledLine, Token.NumberArrowDisabledGlyph)
+					: (Token.NumberArrowBack, Token.NumberArrowLine, Token.NumberArrowGlyph);
+			context.Box(this.Bounds, FieldRadius, back, border);
+
+			// The column inside the box's rounded border (the mock-up's "overflow: hidden" with radius 5)
+			Graphics g = context.Graphics;
+			GraphicsState state = g.Save();
+			Rectangle inside = Rectangle.Inflate(context.Device(this.Bounds), -context.Hairline, -context.Hairline);
+			using (GraphicsPath clip = PaintContext.RoundedPath(inside, Math.Max(0, context.Px(FieldRadius) - context.Hairline)))
+			{
+				g.SetClip(clip, CombineMode.Intersect);
+				RectangleF arrows = this.ArrowBounds;
+				Rectangle device = context.Device(arrows);
+				if (column.HasValue)
+				{
+					context.FillDevice(device, column.Value);
+				}
+
+				context.VerticalHairline(device, true, line);
+				float middle = arrows.Top + (arrows.Height / 2f);
+				float left = arrows.Left + 1f;
+				context.Glyph(Up, GlyphSize, false, glyph, new RectangleF(left, middle - GlyphLine, arrows.Right - left, GlyphLine));
+				context.Glyph(Down, GlyphSize, false, glyph, new RectangleF(left, middle, arrows.Right - left, GlyphLine));
+			}
+
+			g.Restore(state);
+			return text;
+		}
+	}
+}

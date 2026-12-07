@@ -10,6 +10,16 @@ namespace EveOPreview.View.Windowless
 	/// </summary>
 	public sealed partial class Palette
 	{
+		/// <summary>The colour a share f of the way from a to b (a CSS transition between two colours).</summary>
+		public static Color Mix(Color a, Color b, float f)
+		{
+			return Color.FromArgb(
+				(int)System.Math.Round(a.A + ((b.A - a.A) * f)),
+				(int)System.Math.Round(a.R + ((b.R - a.R) * f)),
+				(int)System.Math.Round(a.G + ((b.G - a.G) * f)),
+				(int)System.Math.Round(a.B + ((b.B - a.B) * f)));
+		}
+
 		/// <summary>A colour laid over at an opacity (CSS "opacity": a disabled colour tile).</summary>
 		public static Color WithOpacity(Color color, float opacity)
 		{
@@ -109,6 +119,73 @@ namespace EveOPreview.View.Windowless
 				[Token.SelectionText] = Pick(240, 240, 240, 255, 255, 255),
 				[Token.SelectionUnfocusedBack] = Pick(72, 72, 72, 226, 232, 240),
 				[Token.SelectionUnfocusedText] = Pick(240, 240, 240, 26, 26, 26),
+				// from the mock-ups of 2026-12-07 (scratch\coordinator\mockup-v14\input; line numbers are those files'). The number box: 01
+				// 462-478 and 622-628, 07 318-328 and 953-956 (02 576 draws the light arrow column 244,244,246 / 204,204,208 / 80,80,86:
+				// logged); disabled 02 384-385 and 577-578
+				[Token.NumberArrowBack] = Pick(62, 62, 66, 242, 242, 245),
+				[Token.NumberArrowLine] = Pick(76, 76, 80, 204, 204, 204),
+				[Token.NumberArrowGlyph] = Pick(196, 196, 202, 72, 72, 78),
+				[Token.NumberDisabledBack] = Pick(42, 42, 44, 238, 238, 238),
+				[Token.NumberDisabledBorder] = Pick(64, 64, 68, 204, 204, 204),
+				[Token.NumberDisabledText] = Pick(120, 120, 126, 108, 108, 108),
+				[Token.NumberArrowDisabledBack] = Pick(46, 46, 48, 232, 232, 234),
+				[Token.NumberArrowDisabledLine] = Pick(62, 62, 66, 204, 204, 204),
+				[Token.NumberArrowDisabledGlyph] = Pick(96, 96, 102, 138, 138, 144),
+				// 03 163-173, 711-712
+				[Token.CompactArrowLine] = Pick(76, 76, 76, 204, 204, 204),
+				[Token.CompactArrowGlyph] = Pick(182, 182, 182, 88, 88, 94),
+				[Token.CompactNumberDisabledText] = Pick(120, 120, 120, 108, 108, 108),
+				// The toggles: 02 236-252 and 612-615, 07 292-304 and 966-968
+				[Token.ToggleOffBack] = Pick(62, 62, 68, 208, 210, 216),
+				[Token.ToggleOffBorder] = Pick(96, 96, 102, 170, 174, 180),
+				[Token.ToggleKnob] = Pick(210, 210, 216, 255, 255, 255),
+				[Token.LargeToggleOffBack] = Pick(58, 58, 64, 218, 218, 224),
+				[Token.LargeToggleOffBorder] = Pick(96, 96, 102, 174, 174, 180),
+				[Token.LargeToggleKnob] = Pick(196, 196, 202, 255, 255, 255),
+				[Token.ToggleOnBack] = Pick(30, 68, 92, 2, 132, 199),
+				[Token.ToggleOnBorder] = Pick(56, 189, 248, 2, 132, 199),
+				[Token.ToggleOnKnob] = Pick(240, 240, 240, 255, 255, 255),
+				// The radios: 03 206-216 and 643-646, 07 277-290 and 958-962
+				[Token.RadioBack] = Pick(54, 54, 54, 255, 255, 255),
+				[Token.RadioBorder] = Pick(108, 108, 108, 140, 140, 140),
+				[Token.RadioOn] = Pick(56, 189, 248, 2, 132, 199),
+				[Token.CardRadioBorder] = Pick(110, 110, 116, 148, 148, 154),
+				[Token.CardRadioOnBack] = Pick(30, 68, 92, 224, 242, 254),
+				[Token.CardRadioDot] = Pick(125, 211, 252, 2, 132, 199),
+				// The accordion: 03 431-461, 647-656 and 752; disabled 03-characters-more-settings-window.html 273-283 and 405-409
+				[Token.AccordionBack] = Pick(37, 37, 39, 245, 245, 245),
+				[Token.AccordionBorder] = Pick(62, 62, 66, 204, 204, 204),
+				[Token.AccordionOpenBorder] = Pick(74, 118, 144, 2, 132, 199),
+				[Token.AccordionHeader] = Pick(44, 44, 48, 238, 238, 238),
+				[Token.AccordionOpenHeader] = Pick(30, 58, 76, 224, 242, 254),
+				[Token.AccordionOpenLine] = Pick(56, 94, 118, 186, 230, 253),
+				[Token.AccordionArrow] = Pick(172, 172, 178, 102, 102, 102),
+				[Token.AccordionOpenArrow] = Pick(56, 189, 248, 2, 132, 199),
+				[Token.AccordionTitle] = Pick(240, 240, 240, 26, 26, 26),
+				[Token.AccordionOpenTitle] = Pick(125, 211, 252, 3, 105, 161),
+				[Token.AccordionValue] = Pick(162, 162, 168, 102, 102, 102),
+				[Token.AccordionValueSet] = Pick(125, 211, 252, 3, 105, 161),
+				[Token.AccordionBody] = Pick(34, 34, 36, 250, 250, 252),
+				[Token.AccordionDisabledBack] = Pick(34, 34, 36, 240, 240, 242),
+				[Token.AccordionDisabledBorder] = Pick(50, 50, 54, 214, 214, 218),
+				[Token.AccordionDisabledHeader] = Pick(37, 37, 40, 236, 236, 239),
+				[Token.AccordionDisabledMark] = Pick(88, 88, 94, 174, 174, 180),
+				[Token.AccordionDisabledTitle] = Pick(126, 126, 132, 128, 128, 134),
+				[Token.AccordionDisabledValue] = Pick(118, 118, 124, 134, 134, 140),
+				// The open list and the button menus: 00 731-756 and 1190-1197; the swatch 00 370 and 1075
+				[Token.PopupBack] = Pick(36, 36, 40, 255, 255, 255),
+				[Token.PopupBorder] = Pick(96, 96, 104, 156, 156, 164),
+				[Token.PopupShadow] = Pick(18, 18, 20, 210, 212, 218),
+				[Token.PopupText] = Pick(232, 232, 236, 26, 26, 26),
+				[Token.PopupCurrentBack] = Pick(30, 68, 92, 224, 242, 254),
+				[Token.PopupCurrentText] = Pick(240, 240, 240, 3, 105, 161),
+				[Token.PopupStrip] = Pick(56, 189, 248, 2, 132, 199),
+				[Token.PopupTick] = Pick(125, 211, 252, 2, 132, 199),
+				[Token.PopupSwatchBorder] = dark ? Color.FromArgb(71, 255, 255, 255) : Color.FromArgb(64, 0, 0, 0),
+				// The press animation: shell-side-menu-press-animation.html 472-473 and 501 (held down), 526-535 (the pulse's dip)
+				[Token.NavHeldBack] = Pick(42, 42, 46, 220, 226, 234),
+				[Token.NavHeldText] = Pick(240, 240, 240, 26, 26, 26),
+				[Token.NavPulseBack] = Pick(40, 40, 44, 214, 220, 228),
 			};
 		}
 	}

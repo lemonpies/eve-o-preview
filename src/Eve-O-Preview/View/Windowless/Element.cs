@@ -30,6 +30,10 @@ namespace EveOPreview.View.Windowless
 		TabStrip,
 		Chip,
 		ColorTile,
+		NumberBox,
+		Toggle,
+		Radio,
+		Accordion,
 	}
 
 	/// <summary>The states an element can be in (README section 6; the test seam and the accessibility tree read them).</summary>
@@ -359,6 +363,11 @@ namespace EveOPreview.View.Windowless
 
 		/// <summary>A press on the live element, before the click.</summary>
 		public virtual void PointerDown(PointF point, MouseButtons button, bool shift)
+		{
+		}
+
+		/// <summary>The button pressed on the element was released, wherever the pointer is (before the click, if it is one).</summary>
+		public virtual void PointerReleased()
 		{
 		}
 

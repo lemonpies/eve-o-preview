@@ -191,6 +191,71 @@ namespace EveOPreview.View.Windowless
 		SelectionText,
 		SelectionUnfocusedBack,
 		SelectionUnfocusedText,
+		// . The number box of 01, 02 and 07 (.num .nsp): its box is the input's; 02's disabled look (.num.dis)
+		NumberArrowBack,
+		NumberArrowLine,
+		NumberArrowGlyph,
+		NumberDisabledBack,
+		NumberDisabledBorder,
+		NumberDisabledText,
+		NumberArrowDisabledBack,
+		NumberArrowDisabledLine,
+		NumberArrowDisabledGlyph,
+		// 03's number box (.num .ud): no back of its own in its arrow column
+		CompactArrowLine,
+		CompactArrowGlyph,
+		CompactNumberDisabledText,
+		// The toggle switches: 02's (.tgl, 26 x 14) and 07's (28 x 15); On is the same on both; its label is Text
+		ToggleOffBack,
+		ToggleOffBorder,
+		ToggleKnob,
+		LargeToggleOffBack,
+		LargeToggleOffBorder,
+		LargeToggleKnob,
+		ToggleOnBack,
+		ToggleOnBorder,
+		ToggleOnKnob,
+		// The radio buttons: 03's (.rb .rad) and 07's (.rad .o, the choice cards'); the label is Text
+		RadioBack,
+		RadioBorder,
+		RadioOn,
+		CardRadioBorder,
+		CardRadioOnBack,
+		CardRadioDot,
+		// 03's accordion (.acc-item, .acc-hdr, .acc-body) closed, open and disabled (03 More settings)
+		AccordionBack,
+		AccordionBorder,
+		AccordionOpenBorder,
+		AccordionHeader,
+		AccordionOpenHeader,
+		AccordionOpenLine,
+		AccordionArrow,
+		AccordionOpenArrow,
+		AccordionTitle,
+		AccordionOpenTitle,
+		AccordionValue,
+		AccordionValueSet,
+		AccordionBody,
+		AccordionDisabledBack,
+		AccordionDisabledBorder,
+		AccordionDisabledHeader,
+		AccordionDisabledMark,
+		AccordionDisabledTitle,
+		AccordionDisabledValue,
+		// An open drop-down list and a button's menu (00 section 3: .dd-popup, .dd-item, .dd-item.cur, .chk, .csw)
+		PopupBack,
+		PopupBorder,
+		PopupShadow,
+		PopupText,
+		PopupCurrentBack,
+		PopupCurrentText,
+		PopupStrip,
+		PopupTick,
+		PopupSwatchBorder,
+		// The side menu's press animation (shell-side-menu-press-animation.html): an item held down, and the selected item's pulse
+		NavHeldBack,
+		NavHeldText,
+		NavPulseBack,
 	}
 
 	/// <summary>
@@ -220,8 +285,6 @@ namespace EveOPreview.View.Windowless
 		// The element with the keyboard focus: drawn for the kinds 00 section 2 draws (FocusRing); still empty for the tabs, chips, colour
 		// tiles, number boxes, the title bar's buttons, a key box's x, the up and down and icon buttons, 03's slider and the side menu
 		KeyboardFocus,
-		// mockup-missing.md 3: an open drop-down list (its popup, rows, the current and the hovered row)
-		OpenList,
 		// The scroll bar's thumb under the pointer and while it is dragged (its rest look is drawn: the Scroll tokens)
 		ScrollThumbHover,
 		ScrollThumbDragged,

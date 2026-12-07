@@ -85,9 +85,12 @@ namespace EveOPreview.View.Windowless
 		/// <summary>The rows' scroll in logical px.</summary>
 		public float ScrollOffset => this._scroll;
 
-		private float InnerTop => this.Bounds.Top + 1f;
+		/// <summary>The space above the first row and below the last, inside the border (an open list's 2 px, .dd-list).</summary>
+		protected virtual float RowsInset => 0f;
 
-		private float InnerHeight => Math.Max(0f, this.Bounds.Height - 2f);
+		private float InnerTop => this.Bounds.Top + 1f + this.RowsInset;
+
+		private float InnerHeight => Math.Max(0f, this.Bounds.Height - 2f - (2f * this.RowsInset));
 
 		private float ContentHeight => this.Rows.Count * this.RowHeight;
 
@@ -98,7 +101,7 @@ namespace EveOPreview.View.Windowless
 
 		/// <summary>The scroll bar's gutter in logical px (empty while the rows fit).</summary>
 		public RectangleF ScrollBarBounds => this.Scrolls
-			? new RectangleF(this.Bounds.Right - 1f - ScrollBarWidth, this.InnerTop, ScrollBarWidth, this.InnerHeight)
+			? new RectangleF(this.Bounds.Right - 1f - ScrollBarWidth, this.Bounds.Top + 1f, ScrollBarWidth, Math.Max(0f, this.Bounds.Height - 2f))
 			: RectangleF.Empty;
 
 		/// <summary>The thumb in logical px (empty while the rows fit): as long as the part shown, where it is.</summary>
@@ -298,6 +301,12 @@ namespace EveOPreview.View.Windowless
 		{
 			(Token fill, Token border, Token _) = Palette.Resolve(ElementKind.ListBox, this.State, Token.ListBack, Token.ListBorder, Token.Text);
 			context.Box(this.Bounds, BoxRadius, fill, border);
+			this.PaintScrollBar(context);
+		}
+
+		/// <summary>The scroll bar, while the rows don't fit.</summary>
+		protected void PaintScrollBar(PaintContext context)
+		{
 			if (!this.Scrolls)
 			{
 				return;
@@ -396,18 +405,29 @@ namespace EveOPreview.View.Windowless
 			this.Swatch = swatch;
 		}
 
+		/// <summary>An item with a colour square of a user's colour (02's Bleed color, .csw).</summary>
+		public DropDownItem(string text, Color color)
+		{
+			this.Text = text;
+			this.SwatchColour = color;
+		}
+
 		public string Text { get; }
 
+		/// <summary>A profile's colour square (.pico.sm).</summary>
 		public Token? Swatch { get; }
+
+		public Color? SwatchColour { get; }
 	}
 
 	/// <summary>
 	/// A drop-down box, closed as the mock-up draws it (tokens.md "Combo": 164 x 22, radius 5, the input colours; a 12 px swatch, radius 3, 8
 	/// px in and 6 px before the text; the "▼" 6 px wide at the right). The arrow keys, Home and End choose within it; a click, Space or Enter
 	/// opens its list, which is one drawn popup window (DropDownPopup); while the list is open the arrows move in it, Enter chooses and Esc
-	/// closes it. The open list's look is an empty slot (StateSlot.OpenList): its window is not shown until the drawing is in
+	/// closes it. While the list is open its current row (ticked) is the one the arrows move to: Enter takes it, Esc closes the list and keeps
+	/// the value. The list is as wide as the box unless the page gives the drawn width (ListWidth: 00 section 3 draws three lists wider)
 	/// </summary>
-	public class DropDownElement : Element
+	public class DropDownElement : Element, IPopupOwner
 	{
 		public const float Width = 164f;
 		public const float Height = 22f;
@@ -435,6 +455,19 @@ namespace EveOPreview.View.Windowless
 		public override ElementKind Kind => ElementKind.DropDown;
 
 		public IReadOnlyList<DropDownItem> Items => this._items;
+
+		/// <summary>The open list's width in logical px (0: the box's own).</summary>
+		public float ListWidth { get; set; }
+
+		Element IPopupOwner.Anchor => this;
+
+		IReadOnlyList<DropDownItem> IPopupOwner.PopupItems => this._items;
+
+		bool IPopupOwner.IsMenu => false;
+
+		int IPopupOwner.PopupCurrent => this._selected;
+
+		float IPopupOwner.PopupWidth => this.ListWidth > 0f ? this.ListWidth : this.Bounds.Width;
 
 		public override bool Focusable => true;
 
@@ -508,8 +541,8 @@ namespace EveOPreview.View.Windowless
 			}
 
 			this._popup = new DropDownPopup(this);
-			this.Canvas?.DropDownOpened(this);
-			this._popup.ShowIfDrawn();
+			this.Canvas?.PopupOpened(this);
+			this._popup.ShowBelow();
 			this.Invalidate();
 		}
 
@@ -523,7 +556,7 @@ namespace EveOPreview.View.Windowless
 			}
 
 			this._popup = null;
-			this.Canvas?.DropDownClosed(this);
+			this.Canvas?.PopupClosed(this);
 			popup.Dispose();
 			this.Invalidate();
 		}

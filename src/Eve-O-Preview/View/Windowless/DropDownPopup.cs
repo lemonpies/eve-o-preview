@@ -1,60 +1,111 @@
 using System;
+using System.Collections.Generic;
 using System.Drawing;
+using System.Drawing.Drawing2D;
 using System.Windows.Forms;
 
 namespace EveOPreview.View.Windowless
 {
+	/// <summary>What opens a popup list: a drop-down (its items, the current one ticked) or a button with a menu (its rows, none current).</summary>
+	internal interface IPopupOwner
+	{
+		/// <summary>The element the popup stands under.</summary>
+		Element Anchor { get; }
+
+		IReadOnlyList<DropDownItem> PopupItems { get; }
+
+		/// <summary>A button's menu: no tick and no current row, its rows' text 9 px in (.dd-item.no-chk).</summary>
+		bool IsMenu { get; }
+
+		/// <summary>The row drawn current when the popup opens (-1: none).</summary>
+		int PopupCurrent { get; }
+
+		/// <summary>The popup's width in logical px.</summary>
+		float PopupWidth { get; }
+
+		/// <summary>Chooses a row and closes the popup.</summary>
+		void Choose(int index);
+
+		/// <summary>Closes the popup without choosing.</summary>
+		void Close();
+	}
+
 	/// <summary>
-	/// An open drop-down's list: one drawn popup window (README section 6) with its own canvas, one element per item. It never takes the
-	/// activation from the window it belongs to (the keys stay with the drop-down). Its look (rows, the current and the hovered row, how far it
-	/// reaches before it scrolls) is the empty slot StateSlot.OpenList (mockup-missing.md 3): until the drawing is in, its items draw nothing,
-	/// its rows stand one box height each, and the window is not shown
+	/// An open drop-down's list or a button's menu (00-shared-states-and-pickers.html section 3, mockup-v14: .dd-popup 731-756, light
+	/// 1190-1197): one drawn popup window (README section 6) with its own canvas, 2 px below its box and at its left, as wide as says (the
+	/// box's width unless the page gives the drawn one). The popup: radius 6, a 1 px border, a solid 2 px shadow to its right and below;
+	/// its rows 24 high inside 2 px above and below, at most 8 shown (196 px) and then the 12 px scroll bar. A drop-down's current row is
+	/// bold in the current colours with its 2 px strip at its left and its "✓" 6 px; a colour square or a profile's square stands 20 px in,
+	/// 6 px before the text. The window never takes the activation from the window it belongs to (the keys stay). The rows' hover look is
+	/// an empty slot (StateSlot.Hover)
 	/// </summary>
 	public sealed class DropDownPopup : Form
 	{
+		public const float RowHeight = 24f;
+		public const float Inset = 2f;
+		public const int MaxRows = 8;
+		public const float ScrollingHeight = 196f;
+		public const float PopupRadius = 6f;
+		public const float Shadow = 2f;
+		public const float Gap = 2f;
+
 		private const int WS_EX_TOOLWINDOW = 0x00000080;
 		private const int WS_EX_NOACTIVATE = 0x08000000;
 
-		private readonly DropDownElement _owner;
+		private readonly IPopupOwner _owner;
 		private readonly Canvas _canvas;
-		private int _highlighted;
+		private readonly PopupListElement _list;
 
-		public DropDownPopup(DropDownElement owner)
+		internal DropDownPopup(IPopupOwner owner)
 		{
 			this._owner = owner;
 			this.FormBorderStyle = FormBorderStyle.None;
 			this.ShowInTaskbar = false;
 			this.StartPosition = FormStartPosition.Manual;
 			this.AutoScaleMode = AutoScaleMode.None;
-			this._canvas = new Canvas { Dock = DockStyle.Fill, TabStop = false, Language = owner.Canvas?.Language ?? EngineFonts.CurrentLanguage };
-			this.Controls.Add(this._canvas);
-			float width = owner.Bounds.Width;
-			float height = owner.Bounds.Height;
-			for (int i = 0; i < owner.Items.Count; i++)
+			Canvas from = owner.Anchor.Canvas;
+			this._canvas = new Canvas
 			{
-				PopupItemElement item = new PopupItemElement(this, i, owner.Items[i].Text);
-				this._canvas.Root.Add(item);
-				item.Bounds = new RectangleF(0f, i * height, width, height);
+				Dock = DockStyle.Fill,
+				TabStop = false,
+				Language = from?.Language ?? EngineFonts.CurrentLanguage,
+				Palette = from?.Palette,
+				Background = Token.PopupShadow,
+			};
+			float scale = from?.EngineScale ?? 1f;
+			if (from?.TestScale is float test)
+			{
+				this._canvas.SetTestScale(test);
+			}
+			this.Controls.Add(this._canvas);
+			IReadOnlyList<DropDownItem> items = owner.PopupItems;
+			float width = owner.PopupWidth;
+			float height = items.Count > MaxRows ? ScrollingHeight : (2f * (1f + Inset)) + (items.Count * RowHeight);
+			this._list = this._canvas.Root.Add(new PopupListElement(this) { Bounds = new RectangleF(0f, 0f, width, height) });
+			for (int i = 0; i < items.Count; i++)
+			{
+				this._list.AddRow(new PopupRowElement(this, i, items[i]));
 			}
 
-			float scale = owner.Canvas?.EngineScale ?? 1f;
-			this.ClientSize = new Size(PaintContext.ToDevice(width, scale), PaintContext.ToDevice(owner.Items.Count * height, scale));
-			this._highlighted = Math.Max(0, owner.SelectedIndex);
+			this._list.SelectedIndex = owner.PopupCurrent;
+			this.ClientSize = new Size(PaintContext.ToDevice(width + Shadow, scale), PaintContext.ToDevice(height + Shadow, scale));
+			this.Region = DropDownPopup.Outline(PaintContext.ToDevice(new RectangleF(0f, 0f, width, height), scale), PaintContext.ToDevice(Shadow, scale), PaintContext.ToDevice(PopupRadius, scale));
 		}
 
-		/// <summary>The list's canvas (its items are its elements: the test seam and the accessibility tree read them).</summary>
+		/// <summary>The list's canvas (its rows are its elements: the test seam and the accessibility tree read them).</summary>
 		public Canvas ListCanvas => this._canvas;
 
-		/// <summary>The item Enter chooses: the current one when the list opens, moved by the arrows and the pointer.</summary>
+		/// <summary>The list in the popup (its rows, its scroll).</summary>
+		public ListBoxElement List => this._list;
+
+		/// <summary>The row Enter chooses: the current one when the list opens (none in a menu), moved by the arrow keys.</summary>
 		public int Highlighted
 		{
-			get => this._highlighted;
-			set
-			{
-				this._highlighted = Math.Max(0, Math.Min(this._owner.Items.Count - 1, value));
-				this._canvas.Invalidate();
-			}
+			get => this._list.SelectedIndex;
+			set => this._list.SelectedIndex = this._owner.PopupItems.Count == 0 ? -1 : Math.Max(0, Math.Min(this._owner.PopupItems.Count - 1, value));
 		}
+
+		internal bool IsMenu => this._owner.IsMenu;
 
 		protected override bool ShowWithoutActivation => true;
 
@@ -68,17 +119,30 @@ namespace EveOPreview.View.Windowless
 			}
 		}
 
-		/// <summary>Shows the list below its box, only once the open list has its drawn look.</summary>
-		internal void ShowIfDrawn()
+		// The window's shape: the popup's rounded box and its shadow's, 2 px to the right and below (the corners outside both show nothing)
+		private static Region Outline(Rectangle popup, int shadow, int radius)
 		{
-			Canvas canvas = this._owner.Canvas;
-			if (!Palette.IsDrawn(StateSlot.OpenList) || canvas == null || !canvas.IsHandleCreated)
+			using (GraphicsPath box = PaintContext.RoundedPath(popup, radius))
+			using (GraphicsPath behind = PaintContext.RoundedPath(new Rectangle(popup.Left + shadow, popup.Top + shadow, popup.Width, popup.Height), radius))
+			{
+				Region region = new Region(box);
+				region.Union(behind);
+				return region;
+			}
+		}
+
+		/// <summary>Shows the popup 2 px below its owner's box, at its left (only on a window that is shown: never in a test).</summary>
+		internal void ShowBelow()
+		{
+			Canvas canvas = this._owner.Anchor.Canvas;
+			if (canvas == null || !canvas.IsHandleCreated)
 			{
 				return;
 			}
 
-			Rectangle box = canvas.RectangleToScreen(canvas.ToDevice(this._owner.Bounds));
-			this.Location = new Point(box.Left, box.Bottom);
+			RectangleF anchor = this._owner.Anchor.Bounds;
+			Rectangle box = canvas.RectangleToScreen(canvas.ToDevice(new RectangleF(anchor.Left, anchor.Bottom + Gap, anchor.Width, 0f)));
+			this.Location = new Point(box.Left, box.Top);
 			this.Show(canvas.FindForm());
 		}
 
@@ -87,51 +151,107 @@ namespace EveOPreview.View.Windowless
 			this._owner.Choose(index);
 		}
 
-		/// <summary>One item of the open list.</summary>
-		private sealed class PopupItemElement : Element
+		/// <summary>The popup's list: the box, its rows and its scroll bar; it takes no focus (the keys stay).</summary>
+		private sealed class PopupListElement : ListBoxElement
 		{
-			private readonly DropDownPopup _popup;
-			private readonly int _index;
-
-			public PopupItemElement(DropDownPopup popup, int index, string text)
-				: base("Item" + index)
+			public PopupListElement(DropDownPopup popup)
+				: base("PopupList", DropDownPopup.RowHeight)
 			{
-				this._popup = popup;
-				this._index = index;
-				this.Text = text;
+				this.Popup = popup;
 			}
 
-			public override ElementKind Kind => ElementKind.ListRow;
+			public DropDownPopup Popup { get; }
+
+			public override bool Focusable => false;
 
 			public override bool TakesPointer => true;
 
-			public override AccessibleRole Role => AccessibleRole.ListItem;
+			public override AccessibleRole Role => this.Popup.IsMenu ? AccessibleRole.MenuPopup : AccessibleRole.List;
 
-			protected override ElementStates OwnStates => this._popup.Highlighted == this._index ? ElementStates.Selected : ElementStates.None;
+			protected override float RowsInset => Inset;
+
+			public override void Paint(PaintContext context)
+			{
+				context.Box(this.Bounds, PopupRadius, Token.PopupBack, Token.PopupBorder);
+				this.PaintScrollBar(context);
+			}
+		}
+
+		/// <summary>One row of the open list or the menu.</summary>
+		private sealed class PopupRowElement : ListRowElement
+		{
+			public const float TickLeft = 6f;
+			public const float TickSize = 10f;
+			public const float TextLeft = 20f;
+			public const float MenuTextLeft = 9f;
+			public const float RightPadding = 8f;
+			public const float StripWidth = 2f;
+			public const float StripInset = 3f;
+			public const float ColorSquare = 11f;
+			public const float ColorRadius = 2f;
+			public const float ProfileSquare = 12f;
+			public const float ProfileRadius = 3f;
+			public const float SquareGap = 6f;
+
+			private readonly DropDownPopup _popup;
+			private readonly DropDownItem _item;
+
+			public PopupRowElement(DropDownPopup popup, int index, DropDownItem item)
+				: base("Item" + index, item.Text)
+			{
+				this._popup = popup;
+				this._item = item;
+				this.Index = index;
+				this.Text = item.Text;
+			}
+
+			public int Index { get; }
+
+			public override AccessibleRole Role => this._popup.IsMenu ? AccessibleRole.MenuItem : AccessibleRole.ListItem;
 
 			public override void Click(PointF point)
 			{
-				this._popup.Choose(this._index);
+				this._popup.Choose(this.Index);
+			}
+
+			public override void DoubleClick(PointF point)
+			{
+				this._popup.Choose(this.Index);
 			}
 
 			public override void Activate()
 			{
-				this._popup.Choose(this._index);
+				this._popup.Choose(this.Index);
 			}
 
 			public override void Paint(PaintContext context)
 			{
-				// The open list's look is the drawing (StateSlot.OpenList): nothing is drawn until it is in
-				StateLook look = Palette.Look(ElementKind.ListRow, StateSlot.OpenList);
-				if (look?.Fill != null)
+				RectangleF b = this.Bounds;
+				bool current = this.Selected && !this._popup.IsMenu;
+				(Token back, Token _, Token text) = Palette.Resolve(ElementKind.ListRow, this.State, Token.PopupCurrentBack, Token.PopupCurrentBack, current ? Token.PopupCurrentText : Token.PopupText);
+				if (current)
 				{
-					context.FillRect(this.Bounds, look.Fill.Value);
+					context.FillRect(b, back);
+					context.FillRect(new RectangleF(b.Left, b.Top + StripInset, StripWidth, b.Height - (2f * StripInset)), Token.PopupStrip);
+					float tick = MockupText.Width(CheckBoxElement.Tick, EngineFonts.Symbol(TickSize, false, context.Scale)) / context.Scale;
+					context.Glyph(CheckBoxElement.Tick, TickSize, false, Token.PopupTick, new RectangleF(b.Left + TickLeft, b.Top, tick, b.Height));
 				}
 
-				if (look?.Text != null)
+				float left = b.Left + (this._popup.IsMenu ? MenuTextLeft : TextLeft);
+				if (this._item.Swatch.HasValue)
 				{
-					context.Text(this.Text, FontRole.Body, look.Text.Value, this.Bounds);
+					context.Box(new RectangleF(left, b.Top + ((b.Height - ProfileSquare) / 2f), ProfileSquare, ProfileSquare), ProfileRadius, this._item.Swatch.Value, Token.SwatchBorder);
+					left += ProfileSquare + SquareGap;
 				}
+				else if (this._item.SwatchColour.HasValue)
+				{
+					RectangleF square = new RectangleF(left, b.Top + ((b.Height - ColorSquare) / 2f), ColorSquare, ColorSquare);
+					context.FillRoundedDevice(context.Device(square), context.Px(ColorRadius), this._item.SwatchColour.Value);
+					context.Box(square, ColorRadius, null, Token.PopupSwatchBorder);
+					left += ColorSquare + SquareGap;
+				}
+
+				context.Text(this.Text, current ? FontRole.BodyBold : FontRole.Body, text, new RectangleF(left, b.Top, Math.Max(0f, b.Right - RightPadding - left), b.Height));
 			}
 		}
 	}
