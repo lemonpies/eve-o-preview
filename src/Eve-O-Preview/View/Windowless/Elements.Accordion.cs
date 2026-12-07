@@ -6,13 +6,13 @@ using System.Windows.Forms;
 namespace EveOPreview.View.Windowless
 {
 	/// <summary>
-	/// A collapsible section (03's More settings window, .acc-item: 03 431-461, 647-656 and 752; mockup-v14): the item, radius 6 with a 1 px
-	/// border, and its 26 px header at its top: 8 px in, the 12 px arrow box (the 10 px "›" closed, "⌄" open), 6 px, the title (12 px bold) and
-	/// the value at the right (10.67 px; ValueSet: in the accent's light blue). Open, the item's border, the header's back, its arrow and title
-	/// take the open colours, a 1 px line runs under the header, and the body's back fills the rest of the item, where its children (the page's
-	/// rows, AddToBody) show; closed, they are hidden. A click on the header, Space or Enter opens and closes it. Disabled (03-characters-more-settings-
-	/// window.html 273-283, "EVE clients only"): its own colours and "—" for the arrow; it can't open and is no Tab stop. The page sets the
-	/// item's height for each state (OpenChanged). Its focus, hover and pressed looks are empty slots
+	/// A collapsible section (03's More settings window, .acc-item: 03 431-461, 647-656 and 752; mockup-v14): the item, radius 6 with a 1 px border, and
+	/// its 26 px header at its top: 8 px in, the 12 px arrow box (the 10 px "›" closed, "⌄" open), 6 px, the title (12 px bold) and the value at the
+	/// right (10.67 px; ValueSet: in the accent's light blue). Open, the item's border, the header's back, its arrow and title take the open colours, a
+	/// 1 px line runs under the header, and the body's back fills the rest of the item, where its children (the page's rows, AddToBody) show; closed,
+	/// they are hidden. A click on the header, Space or Enter opens and closes it. Disabled (03-characters-more-settings- window.html 273-283, "EVE
+	/// clients only"): its own colours and "—" for the arrow; it can't open and is no Tab stop. The page sets the item's height for each state
+	/// (OpenChanged). Its header's hover and pressed looks and its focus ring are 00 10.2's
 	/// </summary>
 	public class AccordionElement : Element
 	{

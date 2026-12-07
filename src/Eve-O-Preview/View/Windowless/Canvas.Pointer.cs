@@ -20,7 +20,7 @@ namespace EveOPreview.View.Windowless
 		/// <summary>The element being dragged, or null.</summary>
 		public Element DraggedElement => this._drag;
 
-		/// <summary>The element a drag would drop on now (a valid place), or null: the place's look is an empty slot (StateSlot.DropPlace).</summary>
+		/// <summary>The element a drag would drop on now (a valid place), or null: where it would drop is drawn by Canvas.Drag.cs (00 section 5).</summary>
 		public Element DropTarget => this._dropTarget;
 
 		/// <summary>

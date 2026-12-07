@@ -17,11 +17,11 @@ namespace EveOPreview.View.Windowless
 	}
 
 	/// <summary>
-	/// A number box with up and down arrows (01 462-478, 02 366-385, 03 163-173, 07 318-328; mockup-v14): the input's box, radius 5, its value
-	/// at the right of its room, and at its right the arrow column, a 1 px line at its left and "▲" over "▼" (6 px, 7 px lines) centred in it.
-	/// The value is typed through the text box's hidden box (point 3); a click on the upper or lower half of the column, Up or Down steps it by
-	/// Increment, kept between Minimum and Maximum; what was typed is taken when the box loses the focus or steps (a text that is no number puts
-	/// the value back). Its focus look and the arrows' hover and pressed looks are empty slots
+	/// A number box with up and down arrows (01 462-478, 02 366-385, 03 163-173, 07 318-328; mockup-v14): the input's box, radius 5, its value at the right of its room, and at its
+	/// right the arrow column, a 1 px line at its left and "▲" over "▼" (6 px, 7 px lines) centred in it. The value is typed through the text box's hidden box (point 3); a click on
+	/// the upper or lower half of the column, Up or Down steps it by Increment, kept between Minimum and Maximum; what was typed is taken when the box loses the focus or steps (a
+	/// text that is no number puts the value back). Its focus ring (the inset one) and the wide box's arrows' hover and pressed looks are 00's; the compact box's arrows keep their
+	/// look
 	/// </summary>
 	public class NumberBoxElement : TextFieldElement
 	{

@@ -296,7 +296,7 @@ namespace EveOPreview.View.Windowless
 	/// <summary>
 	/// A tab strip: its tabs from its left, each its text (bold while chosen) and padding, over a 1 px line across the strip's bottom; the
 	/// chosen tab's 2 px accent line lies over that line. One Tab stop: a click on a tab chooses it, the arrow keys, Home and End move the
-	/// choice. Its focus look is an empty slot
+	/// choice. Its tabs' hover and pressed looks and its focus ring are 00's
 	/// </summary>
 	public class TabStripElement : Element
 	{

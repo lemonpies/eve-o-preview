@@ -7,13 +7,12 @@ using System.Windows.Forms;
 namespace EveOPreview.View.Windowless
 {
 	/// <summary>
-	/// A list box (tokens.md: radius 6, the list colours): its rows are its children, stacked from its top inside its 1 px border, each
-	/// RowHeight high; it is one Tab stop, the arrow keys, Home and End move the selection, the wheel scrolls it (a list the mock-up draws
-	/// scrolling keeps its drawn height). While its rows don't fit, its scroll bar stands at its right inside the border (03 283-287, 04
-	/// 311-318: a 12 px gutter with a 1 px line at its left, a 7 px thumb 2 px after the line, radius 3) and the rows are that much narrower;
-	/// the thumb is as long as the part shown and stands where it is; dragging it scrolls, a press beside it scrolls a page. The thumb's hover
-	/// and dragged looks are empty slots. With ReorderByDrag a row dragged onto the list moves to the place it is dropped on; dropped anywhere
-	/// else it goes back and nothing changes
+	/// A list box (tokens.md: radius 6, the list colours): its rows are its children, stacked from its top inside its 1 px border, each RowHeight high; it is
+	/// one Tab stop, the arrow keys, Home and End move the selection, the wheel scrolls it (a list the mock-up draws scrolling keeps its drawn height). While
+	/// its rows don't fit, its scroll bar stands at its right inside the border (03 283-287, 04 311-318: a 12 px gutter with a 1 px line at its left, a 7 px
+	/// thumb 2 px after the line, radius 3) and the rows are that much narrower; the thumb is as long as the part shown and stands where it is; dragging it
+	/// scrolls, a press beside it scrolls a page. The thumb's hover and dragged looks are 00's (3524, 3528). With ReorderByDrag a row dragged onto the list
+	/// moves to the place it is dropped on; dropped anywhere else it goes back and nothing changes
 	/// </summary>
 	public class ListBoxElement : Element
 	{

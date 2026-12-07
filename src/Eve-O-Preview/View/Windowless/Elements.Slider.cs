@@ -13,10 +13,10 @@ namespace EveOPreview.View.Windowless
 	}
 
 	/// <summary>
-	/// A drawn slider (02 388-408, 03 185-191): its track across its bounds, centred on their height, filled from its left to the value, and
-	/// the thumb centred on the value's place (so at the ends half of it stands past the track, as the mock-up's "margin-left: -5px" puts it).
-	/// A press or a drag on it puts the value at the pointer; the arrow keys step it (Right and Up up, Left and Down down), Home and End take it
-	/// to its ends (README section 6). Flat draws 02's disabled look; Knob's disabled look and focus are empty slots
+	/// A drawn slider (02 388-408, 03 185-191): its track across its bounds, centred on their height, filled from its left to the value, and the thumb centred on the value's
+	/// place (so at the ends half of it stands past the track, as the mock-up's "margin-left: -5px" puts it). A press or a drag on it puts the value at the pointer; the
+	/// arrow keys step it (Right and Up up, Left and Down down), Home and End take it to its ends (README section 6). Flat draws 02's disabled look; Knob's disabled look is
+	/// an empty slot; both thumbs' hover, pressed and focus looks are 00's
 	/// </summary>
 	public class SliderElement : Element
 	{
@@ -218,9 +218,9 @@ namespace EveOPreview.View.Windowless
 	}
 
 	/// <summary>
-	/// A colour tile (02 411-415, 03 182-183 with 822's radius): a user's colour with a 1 px border over its edge; disabled the whole tile is
-	/// drawn see-through (02: 38 % opaque, 42 % in the light theme, 579; 03: 45 %) and 02's border takes its disabled colour. A click, Space or Enter raises Clicked (the colour
-	/// picker it opens is an empty slot, StateSlot.ColorPicker); its focus look is an empty slot
+	/// A colour tile (02 411-415, 03 182-183 with 822's radius): a user's colour with a 1 px border over its edge; disabled the whole tile is drawn see-through (02: 38 %
+	/// opaque, 42 % in the light theme, 579; 03: 45 %) and 02's border takes its disabled colour. A click, Space or Enter raises Clicked (the colour picker it opens is
+	/// ColorPicker.BuildColorPicker's window); its hover, pressed and focus looks are 00's
 	/// </summary>
 	public class ColorTileElement : Element
 	{

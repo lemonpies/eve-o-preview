@@ -307,9 +307,9 @@ namespace EveOPreview.View.Windowless
 	}
 
 	/// <summary>
-	/// The looks no mock-up draws yet (README section 8 point 2; the drawing requests, mockup-missing.md sections 1 to 7 and the tooltip).
-	/// Each is a named slot: while it is empty the engine draws nothing for it and the element keeps its drawn look. Nothing here is invented
-	/// and nothing is today's EVE-O look
+	/// The looks of the states no page draws (README section 2): 00-shared-states-and-pickers.html draws them, per element kind and variant in
+	/// Palette.States.cs. A slot a kind has no look for draws nothing: the element keeps its drawn look. Nothing here is invented and nothing is
+	/// today's EVE-O look
 	/// </summary>
 	public enum StateSlot
 	{
@@ -323,14 +323,10 @@ namespace EveOPreview.View.Windowless
 		// The scroll bar's thumb under the pointer and while it is dragged (its rest look is drawn: the Scroll tokens)
 		ScrollThumbHover,
 		ScrollThumbDragged,
-		// mockup-missing.md 5: the dragged row while a drag is under way
+		// The dragged row while a drag is under way: its page's rows' look (00 section 5 draws only page rows); empty
 		DragUnderWay,
 		// mockup-missing.md 5: where a drop would land (the drop line, the box that takes it)
 		DropPlace,
-		// mockup-missing.md 6: the colour picker window
-		ColorPicker,
-		// mockup-missing.md 7: the font picker window
-		FontPicker,
 		// mockup-missing.md "Still for all pages": a cut user-data name's full text on hover
 		Tooltip,
 		// The disabled look of the kinds whose disabled state no mock-up draws (a label, an icon, a list, a row, a side-menu item, a pill, a
