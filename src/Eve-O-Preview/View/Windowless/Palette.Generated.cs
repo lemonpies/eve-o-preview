@@ -9,6 +9,50 @@ namespace EveOPreview.View.Windowless
 	{
 		private static readonly Dictionary<Token, (Color Dark, Color Light)> GeneratedValues = new Dictionary<Token, (Color Dark, Color Light)>
 		{
+			// 03-characters-redesign.html
+			[Token.CharactersAccBodyMkSubBorder] = (Color.FromArgb(255, 48, 48, 52), Color.FromArgb(255, 214, 214, 220)),
+			// 03-characters-redesign.html
+			[Token.CharactersAccBodyMkSubText] = (Color.FromArgb(255, 182, 182, 188), Color.FromArgb(255, 72, 72, 78)),
+			// 03-characters-redesign.html
+			[Token.CharactersAltClblFieldEmptyText] = (Color.FromArgb(255, 120, 120, 124), Color.FromArgb(255, 108, 108, 114)),
+			// 03-characters-redesign.html
+			[Token.CharactersAltImpStWarnText] = (Color.FromArgb(255, 251, 191, 36), Color.FromArgb(255, 180, 106, 8)),
+			// 03-characters-redesign.html
+			[Token.CharactersGridImpStOpenText] = (Color.FromArgb(255, 134, 239, 172), Color.FromArgb(255, 21, 128, 61)),
+			// 03-characters-redesign.html
+			[Token.CharactersGrpBack] = (Color.FromArgb(255, 42, 42, 46), Color.FromArgb(255, 236, 242, 248)),
+			// 03-characters-redesign.html
+			[Token.CharactersGrpCBorder] = (Color.FromArgb(255, 58, 58, 62), Color.FromArgb(255, 198, 212, 224)),
+			// 03-characters-redesign.html
+			[Token.CharactersIndRowSwatchBack] = (Color.FromArgb(255, 28, 52, 78), Color.FromArgb(255, 28, 52, 78)),
+			// 03-characters-redesign.html
+			[Token.CharactersIndRowText] = (Color.FromArgb(255, 182, 182, 182), Color.FromArgb(255, 182, 182, 182)),
+			// 03-characters-redesign.html
+			[Token.CharactersMsFootBtnSmDisabledBorder] = (Color.FromArgb(255, 68, 68, 68), Color.FromArgb(255, 208, 208, 208)),
+			// 03-characters-redesign.html
+			[Token.CharactersMsTopSbadgeOfflineText] = (Color.FromArgb(255, 172, 172, 176), Color.FromArgb(255, 90, 90, 90)),
+			// 03-characters-redesign.html
+			[Token.CharactersNavDemoItText] = (Color.FromArgb(255, 182, 182, 182), Color.FromArgb(255, 72, 72, 72)),
+			// 03-characters-redesign.html
+			[Token.CharactersOvRowOvXText] = (Color.FromArgb(255, 160, 160, 160), Color.FromArgb(255, 102, 102, 102)),
+			// 03-characters-redesign.html
+			[Token.CharactersOvRowSwatchBack] = (Color.FromArgb(255, 56, 189, 248), Color.FromArgb(255, 56, 189, 248)),
+			// 03-characters-redesign.html
+			[Token.CharactersPlaceTbl2Text] = (Color.FromArgb(255, 232, 232, 232), Color.FromArgb(255, 26, 26, 26)),
+			// 03-characters-redesign.html
+			[Token.CharactersPlaceTblBorder] = (Color.FromArgb(255, 42, 42, 46), Color.FromArgb(255, 232, 232, 236)),
+			// 03-characters-redesign.html
+			[Token.CharactersPlaceTblCText] = (Color.FromArgb(255, 160, 160, 166), Color.FromArgb(255, 96, 96, 104)),
+			// 03-characters-redesign.html
+			[Token.CharactersPlaceTblText] = (Color.FromArgb(255, 166, 166, 170), Color.FromArgb(255, 88, 88, 94)),
+			// 03-characters-redesign.html
+			[Token.CharactersSpecRowBtnDisabledBack] = (Color.FromArgb(255, 46, 46, 46), Color.FromArgb(255, 238, 238, 238)),
+			// 03-characters-redesign.html
+			[Token.CharactersSpecRowClblFieldBack] = (Color.FromArgb(255, 44, 44, 47), Color.FromArgb(255, 255, 255, 255)),
+			// 03-characters-redesign.html
+			[Token.CharactersSpecRowSbadgeOfflineBack] = (Color.FromArgb(255, 44, 44, 46), Color.FromArgb(255, 234, 234, 234)),
+			// 03-characters-redesign.html
+			[Token.CharactersSpecRowText] = (Color.FromArgb(255, 72, 72, 76), Color.FromArgb(255, 184, 184, 188)),
 			// 01-general-accounts-and-characters-window.html
 			[Token.GeneralAccountsAndCharactersWindowCmbCa2Text] = (Color.FromArgb(255, 96, 96, 102), Color.FromArgb(255, 148, 148, 154)),
 			// 01-general-accounts-and-characters-window.html
