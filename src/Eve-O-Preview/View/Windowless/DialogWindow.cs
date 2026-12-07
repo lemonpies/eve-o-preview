@@ -52,6 +52,10 @@ namespace EveOPreview.View.Windowless
 		private readonly List<(ButtonElement Button, DialogResult Result)> _buttons = new List<(ButtonElement Button, DialogResult Result)>();
 		private LabelElement _message;
 		private TextFieldElement _field;
+		private Element _custom;
+		private SizeF _customSize;
+		private float _width = DialogWidth;
+		private float _buttonMin;
 		private DialogResult _accept = DialogResult.OK;
 		private DialogResult _cancel = DialogResult.Cancel;
 		private bool _hostsView;
@@ -106,6 +110,19 @@ namespace EveOPreview.View.Windowless
 		{
 			this._message = this._canvas.Root.Add(new LabelElement("Message", text, FontRole.Body, Token.DialogMessage) { Wrap = true, LineFactor = MessageLine });
 			return this._message;
+		}
+
+		/// <summary>
+		/// A body of the window's own (a picker, 00 sections 6 and 7): its fixed size in the body's padding, the dialog's width, and the least
+		/// width of every footer button. The body lays its parts out in its bounds (CustomBodyElement.LayoutParts)
+		/// </summary>
+		public T SetCustomBody<T>(T body, SizeF size, float dialogWidth, float buttonMin) where T : Element
+		{
+			this._custom = this._canvas.Root.Add(body);
+			this._customSize = size;
+			this._width = dialogWidth;
+			this._buttonMin = buttonMin;
+			return body;
 		}
 
 		/// <summary>The body's text box, below the message.</summary>
@@ -167,7 +184,7 @@ namespace EveOPreview.View.Windowless
 			}
 
 			List<(string Name, string Text)> buttons = this._buttons.Select(b => (b.Button.Name, b.Button.Text)).ToList();
-			ViewData view = DialogLayout.View(((LabelElement)this._canvas.Find("Title")).Text, this._message?.Text, this._field != null, buttons);
+			ViewData view = DialogLayout.View(((LabelElement)this._canvas.Find("Title")).Text, this._message?.Text, this._field != null, buttons, this._width, this._custom != null ? this._customSize : SizeF.Empty, this._buttonMin);
 			LayoutPass pass = new LayoutPass(view, this._canvas.Language, (element, language) => element.Text.Source) { MeasureEveryText = true };
 			float width = pass.MeasureWidth();
 			float height = pass.MeasureHeight(width);
@@ -191,6 +208,12 @@ namespace EveOPreview.View.Windowless
 			if (this._field != null)
 			{
 				this._field.Bounds = Place("Field");
+			}
+
+			if (this._custom != null)
+			{
+				this._custom.Bounds = Place("Custom");
+				(this._custom as CustomBodyElement)?.LayoutParts();
 			}
 
 			this.Footer.Bounds = Place("Footer");

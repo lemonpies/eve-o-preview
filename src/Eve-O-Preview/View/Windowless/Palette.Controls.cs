@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 
@@ -196,7 +197,62 @@ namespace EveOPreview.View.Windowless
 				[Token.NavPulseBack] = Pick(40, 40, 44, 214, 220, 228),
 				// the focused item's text, 494 and 509
 				[Token.NavFocusText] = Pick(240, 240, 240, 26, 26, 26),
+				// The colour picker: 00 875-906 and 1242-1249 (alpha: 0.45 and 0.22 of 255)
+				[Token.PickerFieldBorder] = Pick(88, 88, 94, 164, 164, 172),
+				[Token.PickerCompareBorder] = Pick(96, 96, 102, 164, 164, 172),
+				[Token.PickerLabel] = Pick(172, 172, 178, 88, 88, 94),
+				[Token.PickerMarkBorder] = Pick(255, 255, 255, 255, 255, 255),
+				[Token.PickerMarkShadow] = Pick(0, 0, 0, 0, 0, 0),
+				[Token.PickerHueMarkBack] = Color.FromArgb(115, 0, 0, 0),
+				[Token.PickerTileBorder] = dark ? Color.FromArgb(56, 255, 255, 255) : Color.FromArgb(56, 0, 0, 0),
+				[Token.PickerTileSelectedBorder] = Pick(255, 255, 255, 26, 26, 26),
 			};
 		}
+
+		/// <summary>An opaque colour of its red, green and blue (a colour the user chose: the colour picker's).</summary>
+		public static Color Rgb(int red, int green, int blue) => Color.FromArgb(red, green, blue);
+
+		/// <summary>A colour's hue in degrees (0-360), its saturation and its value (0-1), as the colour picker's field and bar show them.</summary>
+		public static (float Hue, float Saturation, float Brightness) ToHsv(Color color)
+		{
+			float r = color.R / 255f, g = color.G / 255f, b = color.B / 255f;
+			float max = Math.Max(r, Math.Max(g, b)), min = Math.Min(r, Math.Min(g, b)), delta = max - min;
+			float hue = delta == 0f ? 0f : max == r ? 60f * (((g - b) / delta) % 6f) : max == g ? 60f * (((b - r) / delta) + 2f) : 60f * (((r - g) / delta) + 4f);
+			return (hue < 0f ? hue + 360f : hue, max == 0f ? 0f : delta / max, max);
+		}
+
+		public static Color FromHsv(float hue, float saturation, float brightness)
+		{
+			float c = brightness * saturation;
+			float h = (hue % 360f) / 60f;
+			float x = c * (1f - Math.Abs((h % 2f) - 1f));
+			(float r, float g, float b) = h < 1f ? (c, x, 0f) : h < 2f ? (x, c, 0f) : h < 3f ? (0f, c, x) : h < 4f ? (0f, x, c) : h < 5f ? (x, 0f, c) : (c, 0f, x);
+			float m = brightness - c;
+			int Byte(float v) => (int)Math.Round((v + m) * 255f, MidpointRounding.AwayFromZero);
+			return Color.FromArgb(Byte(r), Byte(g), Byte(b));
+		}
+
+		/// <summary>The colour picker's hue bar, top to bottom (00 890: red, yellow, green, cyan, blue, magenta, red), at even steps.</summary>
+		public static readonly Color[] PickerHues =
+		{
+			Color.FromArgb(255, 0, 0), Color.FromArgb(255, 255, 0), Color.FromArgb(0, 255, 0), Color.FromArgb(0, 255, 255), Color.FromArgb(0, 0, 255),
+			Color.FromArgb(255, 0, 255), Color.FromArgb(255, 0, 0),
+		};
+
+		/// <summary>The colour field's white at its left and black at its bottom (00 879-880), and the clear end of the black.</summary>
+		public static readonly Color PickerFieldWhite = Color.FromArgb(255, 255, 255);
+
+		public static readonly Color PickerFieldBlack = Color.FromArgb(0, 0, 0);
+
+		public static readonly Color PickerFieldClear = Color.FromArgb(0, 0, 0, 0);
+
+		/// <summary>The colour picker's 16 preset tiles, in their order (00 4110-4125: .cp-sw).</summary>
+		public static readonly Color[] PickerPresets =
+		{
+			Color.FromArgb(239, 68, 68), Color.FromArgb(249, 115, 22), Color.FromArgb(250, 204, 21), Color.FromArgb(173, 255, 47),
+			Color.FromArgb(34, 197, 94), Color.FromArgb(56, 189, 248), Color.FromArgb(59, 130, 246), Color.FromArgb(168, 85, 247),
+			Color.FromArgb(255, 255, 255), Color.FromArgb(212, 212, 216), Color.FromArgb(156, 163, 175), Color.FromArgb(82, 82, 91),
+			Color.FromArgb(39, 39, 42), Color.FromArgb(0, 0, 0), Color.FromArgb(236, 72, 153), Color.FromArgb(20, 184, 166),
+		};
 	}
 }

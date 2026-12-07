@@ -1,0 +1,483 @@
+using System;
+using System.Drawing;
+using System.Drawing.Drawing2D;
+using System.Globalization;
+using System.Linq;
+using System.Windows.Forms;
+
+namespace EveOPreview.View.Windowless
+{
+	/// <summary>A dialog's body of its own (a picker): DialogWindow.SetCustomBody places it, and it lays its parts out in its bounds.</summary>
+	public abstract class CustomBodyElement : Element
+	{
+		protected CustomBodyElement(string name)
+			: base(name)
+		{
+		}
+
+		public override ElementKind Kind => ElementKind.CustomBody;
+
+		/// <summary>Puts every part in its place inside the body's bounds (after DialogWindow.LayoutDialog placed the body).</summary>
+		public abstract void LayoutParts();
+
+		public override void Paint(PaintContext context)
+		{
+			// The parts draw themselves
+		}
+	}
+
+	/// <summary>The colour picker's texts (the caller's, in the current language): its title, the inputs' labels and the two buttons.</summary>
+	public sealed class ColorPickerTexts
+	{
+		public string Title { get; init; } = "Select colour";
+
+		public string Hex { get; init; } = "Hex";
+
+		public string Red { get; init; } = "R";
+
+		public string Green { get; init; } = "G";
+
+		public string Blue { get; init; } = "B";
+
+		public string Ok { get; init; } = "OK";
+
+		public string Cancel { get; init; } = "Cancel";
+	}
+
+	/// <summary>
+	/// The colour picker window (00-shared-states-and-pickers.html section 6, drawn at 4086-4131, light 4133-4185, CSS 874-906 and 1242-1249):
+	/// 06's dialog 306 wide with the drop icon, OK first then Cancel, both at least 72 wide. Its body (284 x 248 in the 10 px padding): the
+	/// saturation and value field (254 x 144, its 1 px border, radius 2) with the reticle; 8 px after it the hue bar (22 x 144) with its mark;
+	/// 8 px below, the old and the new colour side by side (56 x 22, radius 4), 8 px after them "Hex" and its 80 px text box; 8 px below, R, G
+	/// and B with their 64 px number boxes, spread over the width; 8 px below, the 16 preset tiles in 8 columns 4 px apart (16 high, radius 2),
+	/// the one of the current colour selected (a 2 px border and the 1 px accent outline)
+	/// </summary>
+	public sealed class ColorPickerBody : CustomBodyElement
+	{
+		public const float BodyWidth = 284f;
+		public const float BodyHeight = 248f;
+		public const float FieldWidth = 254f;
+		public const float FieldHeight = 144f;
+		public const float HueWidth = 22f;
+		public const float Gap = 8f;
+		public const float RowHeight = 22f;
+		public const float CompareWidth = 56f;
+		public const float HexWidth = 80f;
+		public const float NumberWidth = 64f;
+		public const float LabelGap = 3f;
+		public const int PresetColumns = 8;
+		public const float PresetHeight = 16f;
+		public const float PresetGap = 4f;
+
+		private readonly ColorFieldElement _field;
+		private readonly HueBarElement _hue;
+		private readonly CompareElement _compare;
+		private readonly LabelElement[] _labels;
+		private readonly TextFieldElement _hex;
+		private readonly NumberBoxElement[] _rgb;
+		private readonly PresetElement[] _presets;
+		private bool _updating;
+
+		public ColorPickerBody(Color old, ColorPickerTexts texts)
+			: base("Picker")
+		{
+			this.Old = old;
+			this.Colour = old;
+			(this.Hue, this.Saturation, this.Brightness) = Palette.ToHsv(old);
+			this._field = this.Add(new ColorFieldElement(this));
+			this._hue = this.Add(new HueBarElement(this));
+			this._compare = this.Add(new CompareElement(this));
+			this._labels = new[] { texts.Hex, texts.Red, texts.Green, texts.Blue }.Select((t, i) => this.Add(new LabelElement("Label" + i, t, FontRole.Small, Token.PickerLabel))).ToArray();
+			this._hex = this.Add(new TextFieldElement("Hex", string.Empty, string.Empty) { ScreenReaderName = texts.Hex });
+			this._hex.ValueChanged += (sender, e) => this.HexTyped();
+			string[] names = { texts.Red, texts.Green, texts.Blue };
+			this._rgb = names.Select((n, i) => this.Add(new NumberBoxElement("Rgb" + i) { Minimum = 0, Maximum = 255, ScreenReaderName = n })).ToArray();
+			foreach (NumberBoxElement box in this._rgb)
+			{
+				box.ValueChanged += (sender, e) => this.RgbTyped();
+			}
+
+			this._presets = Palette.PickerPresets.Select((c, i) => this.Add(new PresetElement(this, i, c))).ToArray();
+			this.ShowValue(null);
+		}
+
+		/// <summary>Raised when the chosen colour changes.</summary>
+		public event EventHandler ValueChanged;
+
+		/// <summary>The colour the picker opened with (the left half of the compare box).</summary>
+		public Color Old { get; }
+
+		/// <summary>The chosen colour (the right half; OK takes it).</summary>
+		public Color Colour { get; private set; }
+
+		/// <summary>The hue in degrees (0-360), the saturation and the value (0-1): the field's and the bar's marks.</summary>
+		public float Hue { get; private set; }
+
+		public float Saturation { get; private set; }
+
+		public float Brightness { get; private set; }
+
+		internal ColorFieldElement Field => this._field;
+
+		internal HueBarElement HueBar => this._hue;
+
+		internal TextFieldElement HexBox => this._hex;
+
+		internal NumberBoxElement[] RgbBoxes => this._rgb;
+
+		internal PresetElement[] Presets => this._presets;
+
+		public override void LayoutParts()
+		{
+			RectangleF b = this.Bounds;
+			this._field.Bounds = new RectangleF(b.Left, b.Top, FieldWidth, FieldHeight);
+			this._hue.Bounds = new RectangleF(b.Left + FieldWidth + Gap, b.Top, HueWidth, FieldHeight);
+			float row = b.Top + FieldHeight + Gap;
+			this._compare.Bounds = new RectangleF(b.Left, row, CompareWidth, RowHeight);
+			float x = b.Left + CompareWidth + Gap;
+			x = this.PlaceLabel(this._labels[0], x, row);
+			this._hex.Bounds = new RectangleF(x, row, HexWidth, RowHeight);
+
+			// R, G and B: each label 3 px before its box, the three groups spread over the width (justify-content: space-between)
+			row += RowHeight + Gap;
+			float[] widths = Enumerable.Range(0, 3).Select(i => this.LabelWidth(this._labels[i + 1]) + LabelGap + NumberWidth).ToArray();
+			float spread = Math.Max(0f, (BodyWidth - widths.Sum()) / 2f);
+			x = b.Left;
+			for (int i = 0; i < 3; i++)
+			{
+				float boxLeft = this.PlaceLabel(this._labels[i + 1], x, row);
+				this._rgb[i].Bounds = new RectangleF(boxLeft, row, NumberWidth, RowHeight);
+				x += widths[i] + spread;
+			}
+
+			row += RowHeight + Gap;
+			float tile = (BodyWidth - ((PresetColumns - 1) * PresetGap)) / PresetColumns;
+			for (int i = 0; i < this._presets.Length; i++)
+			{
+				int column = i % PresetColumns;
+				int line = i / PresetColumns;
+				this._presets[i].Bounds = new RectangleF(b.Left + (column * (tile + PresetGap)), row + (line * (PresetHeight + PresetGap)), tile, PresetHeight);
+			}
+		}
+
+		private float LabelWidth(LabelElement label)
+		{
+			float scale = this.Canvas?.EngineScale ?? 1f;
+			return MockupText.Width(label.Text, EngineFonts.Get(FontRole.Small, scale, this.Canvas?.Language ?? EngineFonts.CurrentLanguage)) / scale;
+		}
+
+		// A label at x, centred in the row's height; returns where its box starts (3 px after it)
+		private float PlaceLabel(LabelElement label, float x, float row)
+		{
+			float width = this.LabelWidth(label);
+			label.Bounds = new RectangleF(x, row, width, RowHeight);
+			return x + width + LabelGap;
+		}
+
+		/// <summary>A colour chosen by the field, the bar or a tile (the hue kept where the colour has none).</summary>
+		internal void ChooseHsv(float hue, float saturation, float brightness)
+		{
+			this.Hue = Math.Max(0f, Math.Min(360f, hue));
+			this.Saturation = Math.Max(0f, Math.Min(1f, saturation));
+			this.Brightness = Math.Max(0f, Math.Min(1f, brightness));
+			this.ShowValue(Palette.FromHsv(this.Hue, this.Saturation, this.Brightness));
+		}
+
+		/// <summary>A colour chosen whole (a preset tile, the hex, R, G or B).</summary>
+		internal void ChooseColor(Color color)
+		{
+			(float hue, float saturation, float brightness) = Palette.ToHsv(color);
+			// A grey has no hue: the bar's mark stays where it was
+			this.Hue = saturation > 0f && brightness > 0f ? hue : this.Hue;
+			this.Saturation = saturation;
+			this.Brightness = brightness;
+			this.ShowValue(color);
+		}
+
+		private void ShowValue(Color? color)
+		{
+			if (color.HasValue)
+			{
+				this.Colour = Palette.Rgb(color.Value.R, color.Value.G, color.Value.B);
+			}
+
+			this._updating = true;
+			string hex = ColorPickerBody.HexOf(this.Colour);
+			if (!string.Equals(this._hex.Value, hex, StringComparison.OrdinalIgnoreCase))
+			{
+				this._hex.Box.Text = hex;
+			}
+
+			this._rgb[0].Number = this.Colour.R;
+			this._rgb[1].Number = this.Colour.G;
+			this._rgb[2].Number = this.Colour.B;
+			this._updating = false;
+			this.Canvas?.Invalidate();
+			if (color.HasValue)
+			{
+				this.ValueChanged?.Invoke(this, EventArgs.Empty);
+			}
+		}
+
+		private void HexTyped()
+		{
+			if (this._updating)
+			{
+				return;
+			}
+
+			string text = this._hex.Value.Trim().TrimStart('#');
+			if (text.Length == 6 && int.TryParse(text, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out int rgb))
+			{
+				this.ChooseColor(Palette.Rgb((rgb >> 16) & 0xFF, (rgb >> 8) & 0xFF, rgb & 0xFF));
+			}
+		}
+
+		private void RgbTyped()
+		{
+			if (!this._updating)
+			{
+				this.ChooseColor(Palette.Rgb((int)this._rgb[0].Number, (int)this._rgb[1].Number, (int)this._rgb[2].Number));
+			}
+		}
+
+		/// <summary>"#RRGGBB", as the drawing writes it (4101).</summary>
+		public static string HexOf(Color color) => "#" + color.R.ToString("X2", CultureInfo.InvariantCulture) + color.G.ToString("X2", CultureInfo.InvariantCulture) + color.B.ToString("X2", CultureInfo.InvariantCulture);
+
+		/// <summary>The saturation and value field: white to the hue's colour from left to right, black from the bottom; the reticle on the colour.</summary>
+		internal sealed class ColorFieldElement : Element
+		{
+			public const float Radius = 2f;
+			public const float Reticle = 11f;
+
+			private readonly ColorPickerBody _picker;
+
+			public ColorFieldElement(ColorPickerBody picker)
+				: base("Field")
+			{
+				this._picker = picker;
+			}
+
+			public override ElementKind Kind => ElementKind.ColorField;
+
+			public override bool TakesPointer => true;
+
+			public override AccessibleRole Role => AccessibleRole.Graphic;
+
+			public override string Value => ColorPickerBody.HexOf(this._picker.Colour);
+
+			private RectangleF Inner => RectangleF.Inflate(this.Bounds, -1f, -1f);
+
+			/// <summary>The reticle's middle: the colour's saturation from the left, its value from the bottom.</summary>
+			public PointF ReticleMiddle => new PointF(this.Inner.Left + (this._picker.Saturation * this.Inner.Width), this.Inner.Top + ((1f - this._picker.Brightness) * this.Inner.Height));
+
+			public override void PointerDown(PointF point, MouseButtons button, bool shift)
+			{
+				this.Pick(point);
+			}
+
+			public override void PointerDrag(PointF point, MouseButtons button)
+			{
+				this.Pick(point);
+			}
+
+			private void Pick(PointF point)
+			{
+				RectangleF inner = this.Inner;
+				this._picker.ChooseHsv(this._picker.Hue, (point.X - inner.Left) / inner.Width, 1f - ((point.Y - inner.Top) / inner.Height));
+			}
+
+			public override void Paint(PaintContext context)
+			{
+				Rectangle device = context.Device(this.Bounds);
+				int radius = context.Px(Radius);
+				Rectangle inside = Rectangle.Inflate(device, -context.Hairline, -context.Hairline);
+				Color pure = Palette.FromHsv(this._picker.Hue, 1f, 1f);
+				using (GraphicsPath clip = PaintContext.RoundedPath(inside, Math.Max(0, radius - context.Hairline)))
+				using (LinearGradientBrush across = new LinearGradientBrush(inside, Palette.PickerFieldWhite, pure, LinearGradientMode.Horizontal))
+				using (LinearGradientBrush down = new LinearGradientBrush(inside, Palette.PickerFieldClear, Palette.PickerFieldBlack, LinearGradientMode.Vertical))
+				{
+					context.Graphics.FillPath(across, clip);
+					context.Graphics.FillPath(down, clip);
+				}
+
+				context.RingDevice(device, radius, inside, Math.Max(0, radius - context.Hairline), context.Palette[Token.PickerFieldBorder]);
+				// The reticle: 11 px with a 2 px white border and a 1 px black ring outside it (.cp-ret)
+				PointF middle = this.ReticleMiddle;
+				RectangleF ret = new RectangleF(middle.X - (Reticle / 2f), middle.Y - (Reticle / 2f), Reticle, Reticle);
+				Rectangle r = context.Device(ret);
+				int two = context.Px(2f);
+				context.RingDevice(Rectangle.Inflate(r, context.Hairline, context.Hairline), (r.Width / 2) + context.Hairline, r, r.Width / 2, context.Palette[Token.PickerMarkShadow]);
+				context.RingDevice(r, r.Width / 2, Rectangle.Inflate(r, -two, -two), Math.Max(0, (r.Width / 2) - two), context.Palette[Token.PickerMarkBorder]);
+			}
+		}
+
+		/// <summary>The hue bar: the hues from red at the top round to red at the bottom; its mark's top edge at the hue (.cp-hmark: top N %).</summary>
+		internal sealed class HueBarElement : Element
+		{
+			public const float MarkHeight = 4f;
+			public const float MarkOverhang = 2f;
+
+			private readonly ColorPickerBody _picker;
+
+			public HueBarElement(ColorPickerBody picker)
+				: base("Hue")
+			{
+				this._picker = picker;
+			}
+
+			public override ElementKind Kind => ElementKind.HueBar;
+
+			public override bool TakesPointer => true;
+
+			public override AccessibleRole Role => AccessibleRole.Slider;
+
+			public override string Value => ((int)Math.Round(this._picker.Hue)).ToString(CultureInfo.InvariantCulture);
+
+			private RectangleF Inner => RectangleF.Inflate(this.Bounds, -1f, -1f);
+
+			/// <summary>The mark: 2 px past the bar's inside at both sides, 4 px high, its top at the hue.</summary>
+			public RectangleF MarkBounds => new RectangleF(this.Inner.Left - MarkOverhang, this.Inner.Top + (this._picker.Hue / 360f * this.Inner.Height), this.Inner.Width + (2f * MarkOverhang), MarkHeight);
+
+			public override void PointerDown(PointF point, MouseButtons button, bool shift)
+			{
+				this.Pick(point);
+			}
+
+			public override void PointerDrag(PointF point, MouseButtons button)
+			{
+				this.Pick(point);
+			}
+
+			private void Pick(PointF point)
+			{
+				RectangleF inner = this.Inner;
+				this._picker.ChooseHsv(360f * Math.Max(0f, Math.Min(1f, (point.Y - inner.Top) / inner.Height)), this._picker.Saturation, this._picker.Brightness);
+			}
+
+			public override void Paint(PaintContext context)
+			{
+				Rectangle device = context.Device(this.Bounds);
+				int radius = context.Px(ColorFieldElement.Radius);
+				Rectangle inside = Rectangle.Inflate(device, -context.Hairline, -context.Hairline);
+				using (GraphicsPath clip = PaintContext.RoundedPath(inside, Math.Max(0, radius - context.Hairline)))
+				using (LinearGradientBrush hues = new LinearGradientBrush(new Rectangle(inside.Left, inside.Top - 1, inside.Width, inside.Height + 2), Palette.PickerHues[0], Palette.PickerHues[0], LinearGradientMode.Vertical))
+				{
+					hues.InterpolationColors = new ColorBlend
+					{
+						Colors = Palette.PickerHues,
+						Positions = new[] { 0f, 1f / 6f, 2f / 6f, 3f / 6f, 4f / 6f, 5f / 6f, 1f },
+					};
+					context.Graphics.FillPath(hues, clip);
+				}
+
+				context.RingDevice(device, radius, inside, Math.Max(0, radius - context.Hairline), context.Palette[Token.PickerFieldBorder]);
+				context.Box(this.MarkBounds, 0f, Token.PickerHueMarkBack, Token.PickerMarkBorder);
+			}
+		}
+
+		/// <summary>The old colour and the new one side by side in a 1 px border, radius 4 (.cp-cmp).</summary>
+		internal sealed class CompareElement : Element
+		{
+			public const float Radius = 4f;
+
+			private readonly ColorPickerBody _picker;
+
+			public CompareElement(ColorPickerBody picker)
+				: base("Compare")
+			{
+				this._picker = picker;
+			}
+
+			public override ElementKind Kind => ElementKind.Box;
+
+			public override void Paint(PaintContext context)
+			{
+				Rectangle device = context.Device(this.Bounds);
+				int radius = context.Px(Radius);
+				Rectangle inside = Rectangle.Inflate(device, -context.Hairline, -context.Hairline);
+				Graphics g = context.Graphics;
+				GraphicsState state = g.Save();
+				using (GraphicsPath clip = PaintContext.RoundedPath(inside, Math.Max(0, radius - context.Hairline)))
+				using (SolidBrush old = new SolidBrush(this._picker.Old))
+				using (SolidBrush now = new SolidBrush(this._picker.Colour))
+				{
+					g.SetClip(clip, CombineMode.Intersect);
+					int half = inside.Width / 2;
+					g.FillRectangle(old, new Rectangle(inside.Left, inside.Top, half, inside.Height));
+					g.FillRectangle(now, new Rectangle(inside.Left + half, inside.Top, inside.Width - half, inside.Height));
+				}
+
+				g.Restore(state);
+				context.RingDevice(device, radius, inside, Math.Max(0, radius - context.Hairline), context.Palette[Token.PickerCompareBorder]);
+			}
+		}
+
+		/// <summary>A preset tile (.cp-sw): its colour in a 1 px border, radius 2; the current colour's tile a 2 px border and the 1 px accent outline.</summary>
+		internal sealed class PresetElement : Element
+		{
+			public const float Radius = 2f;
+
+			private readonly ColorPickerBody _picker;
+
+			public PresetElement(ColorPickerBody picker, int index, Color color)
+				: base("Preset" + index)
+			{
+				this._picker = picker;
+				this.Color = color;
+			}
+
+			public override ElementKind Kind => ElementKind.ColorPreset;
+
+			public override bool TakesPointer => true;
+
+			public override AccessibleRole Role => AccessibleRole.PushButton;
+
+			public override string AccessibleNameText => ColorPickerBody.HexOf(this.Color);
+
+			public Color Color { get; }
+
+			public bool Chosen => this._picker.Colour.ToArgb() == this.Color.ToArgb();
+
+			protected override ElementStates OwnStates => this.Chosen ? ElementStates.Selected : ElementStates.None;
+
+			public override void Click(PointF point)
+			{
+				this._picker.ChooseColor(this.Color);
+			}
+
+			public override void Paint(PaintContext context)
+			{
+				Rectangle device = context.Device(this.Bounds);
+				int radius = context.Px(Radius);
+				bool chosen = this.Chosen;
+				int border = context.Px(chosen ? 2f : 1f);
+				Rectangle inside = Rectangle.Inflate(device, -border, -border);
+				context.FillRoundedDevice(inside, Math.Max(0, radius - border), this.Color);
+				context.RingDevice(device, radius, inside, Math.Max(0, radius - border), context.Palette[chosen ? Token.PickerTileSelectedBorder : Token.PickerTileBorder]);
+				if (chosen)
+				{
+					context.RingDevice(Rectangle.Inflate(device, context.Hairline, context.Hairline), radius + context.Hairline, device, radius, context.Palette[Token.Accent]);
+				}
+			}
+		}
+	}
+
+	/// <summary>The colour picker window: 06's dialog with the picker's body (00 section 6).</summary>
+	public static class ColorPicker
+	{
+		public const float Width = 306f;
+		public const float ButtonMinWidth = 72f;
+
+		/// <summary>The picker on a colour, with its texts; OK's answer takes body.Colour.</summary>
+		public static DialogWindow BuildColorPicker(Color current, ColorPickerTexts texts, out ColorPickerBody body)
+		{
+			DialogWindow dialog = new DialogWindow(texts.Title, DialogKind.Message, IconName.Drop);
+			body = dialog.SetCustomBody(new ColorPickerBody(current, texts), new SizeF(ColorPickerBody.BodyWidth, ColorPickerBody.BodyHeight), Width, ButtonMinWidth);
+			dialog.AddButton("Ok", texts.Ok, DialogResult.OK);
+			dialog.AddButton("Cancel", texts.Cancel, DialogResult.Cancel, true);
+			dialog.LayoutDialog();
+			return dialog;
+		}
+	}
+}

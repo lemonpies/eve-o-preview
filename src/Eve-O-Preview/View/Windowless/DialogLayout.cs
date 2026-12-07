@@ -1,3 +1,4 @@
+using System.Drawing;
 using System.Collections.Generic;
 using EveOPreview.View.Windowless.Layout;
 
@@ -42,9 +43,18 @@ namespace EveOPreview.View.Windowless
 		/// <summary>The dialog's view: its texts (title, message), whether it has a text box, and its buttons (name and text, accept first).</summary>
 		public static ViewData View(string title, string message, bool field, IReadOnlyList<(string Name, string Text)> buttons)
 		{
+			return DialogLayout.View(title, message, field, buttons, DialogWindow.DialogWidth, SizeF.Empty, 0f);
+		}
+
+		/// <summary>
+		/// A dialog of its own width with a fixed-size body of its own (the pickers, 00 sections 6 and 7: "Custom", laid out by its window)
+		/// and a least width for every footer button (their "min-width: 72px"; 0: the accept's 74 and the others' padding)
+		/// </summary>
+		public static ViewData View(string title, string message, bool field, IReadOnlyList<(string Name, string Text)> buttons, float dialogWidth, SizeF custom, float buttonMin)
+		{
 			const float b = DialogWindow.Border;
-			float inner = DialogWindow.DialogWidth - (2 * b);
-			ElementData root = DialogLayout.Node("Dialog", "column", 0f, 0f, DialogWindow.DialogWidth, 0f);
+			float inner = dialogWidth - (2 * b);
+			ElementData root = DialogLayout.Node("Dialog", "column", 0f, 0f, dialogWidth, 0f);
 			root.Border = new[] { b, b, b, b };
 
 			ElementData bar = DialogLayout.Node("TitleBar", "row", b, b, inner, DialogWindow.TitleBarHeight);
@@ -87,6 +97,12 @@ namespace EveOPreview.View.Windowless
 				bodyHeight += TextFieldElement.Height;
 			}
 
+			if (!custom.IsEmpty)
+			{
+				body.Children.Add(DialogLayout.Node("Custom", "leaf", left, y, custom.Width, custom.Height));
+				bodyHeight += custom.Height;
+			}
+
 			body.BoxValues[3] = bodyHeight;
 			float footerTop = top + bodyHeight;
 			ElementData footer = DialogLayout.Node("Footer", "row", b, footerTop, inner, DialogWindow.FooterHeight);
@@ -102,7 +118,7 @@ namespace EveOPreview.View.Windowless
 			List<ElementData> row = new List<ElementData>();
 			for (int i = buttons.Count - 1; i >= 0; i--)
 			{
-				float w = i == 0 ? DialogWindow.PrimaryMinWidth : empty;
+				float w = buttonMin > 0f ? buttonMin : i == 0 ? DialogWindow.PrimaryMinWidth : empty;
 				ElementData button = DialogLayout.Text(buttons[i].Name, buttons[i].Text, FontRole.Body, false, BodyLine, right - w, buttonTop, w, ButtonElement.NormalHeight, w);
 				button.Pad = new[] { 0f, ButtonElement.NormalPadding, 0f, ButtonElement.NormalPadding };
 				button.Border = new[] { ButtonElement.BorderWidth, ButtonElement.BorderWidth, ButtonElement.BorderWidth, ButtonElement.BorderWidth };
@@ -114,7 +130,7 @@ namespace EveOPreview.View.Windowless
 			footer.Children.AddRange(row);
 			root.Children.AddRange(new[] { bar, body, footer });
 			root.BoxValues[3] = footerTop + DialogWindow.FooterHeight + b;
-			ViewData view = new ViewData { Name = "dialog", Kind = "dialog", SizeValues = new[] { DialogWindow.DialogWidth, root.BoxValues[3] }, ProbeValues = new[] { 94f, 112f }, Root = root };
+			ViewData view = new ViewData { Name = "dialog", Kind = "dialog", SizeValues = new[] { dialogWidth, root.BoxValues[3] }, ProbeValues = new[] { 94f, 112f }, Root = root };
 			root.Link(null);
 			return view;
 		}

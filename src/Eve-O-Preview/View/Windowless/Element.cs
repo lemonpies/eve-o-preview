@@ -34,6 +34,11 @@ namespace EveOPreview.View.Windowless
 		Toggle,
 		Radio,
 		Accordion,
+		// The pickers' parts: a window's own body, the colour field, the hue bar, a preset tile, the font picker's list
+		CustomBody,
+		ColorField,
+		HueBar,
+		ColorPreset,
 	}
 
 	/// <summary>The states an element can be in (README section 6; the test seam and the accessibility tree read them).</summary>

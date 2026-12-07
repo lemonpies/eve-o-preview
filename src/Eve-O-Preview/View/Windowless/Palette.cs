@@ -268,6 +268,15 @@ namespace EveOPreview.View.Windowless
 		NavPulseBack,
 		// The focused side-menu item's text (shell-side-menu-press-animation.html 494, 509)
 		NavFocusText,
+		// The colour picker (00-shared-states-and-pickers.html section 6, CSS 874-906, light 1242-1249)
+		PickerFieldBorder,
+		PickerCompareBorder,
+		PickerLabel,
+		PickerMarkBorder,
+		PickerMarkShadow,
+		PickerHueMarkBack,
+		PickerTileBorder,
+		PickerTileSelectedBorder,
 		// generated: values in Palette.Generated.cs end of generated
 	}
 
