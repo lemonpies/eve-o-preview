@@ -202,6 +202,13 @@ namespace EveOPreview.View.Windowless
 			}
 		}
 
+		// Enter takes what was typed, then goes on to the window's accept (a typed number was lost on Enter)
+		internal override bool EnterKey()
+		{
+			this.Commit();
+			return false;
+		}
+
 		// The arrow under the pointer and the one held (+1 up, -1 down, 0 none): their hover and pressed looks (00 2599-2600, .nsp span.hov/.prs)
 		private int _arrowHot;
 		private int _arrowDown;
@@ -228,6 +235,15 @@ namespace EveOPreview.View.Windowless
 			{
 				this._arrowDown = 0;
 				this.Invalidate();
+			}
+		}
+
+		// A double-click on an arrow is two steps (each press steps), not a word selected
+		public override void DoubleClick(PointF point)
+		{
+			if (this.ArrowAt(point) == 0)
+			{
+				base.DoubleClick(point);
 			}
 		}
 

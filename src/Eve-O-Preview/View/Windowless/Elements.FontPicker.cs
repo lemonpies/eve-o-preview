@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Drawing.Drawing2D;
 using System.Globalization;
 using System.Linq;
 using System.Windows.Forms;
@@ -151,9 +152,22 @@ namespace EveOPreview.View.Windowless
 			this._fonts.SelectedIndex = this._fonts.IndexOfText(font.Family);
 			this._styles.SelectedIndex = FontPickerBody.IndexOf(font.Style);
 			this._sizes.SelectedIndex = this._sizes.IndexOfText(font.Size.ToString(CultureInfo.InvariantCulture));
-			this._fontBox.Box.Text = font.Family;
-			this._styleBox.Box.Text = this._texts.Styles[FontPickerBody.IndexOf(font.Style)];
-			this._sizeBox.Number = font.Size;
+			// The box being typed in keeps what is typed and its caret (R-24: it was rewritten at the first match)
+			if (!ReferenceEquals(this._typing, this._fontBox))
+			{
+				this._fontBox.Box.Text = font.Family;
+			}
+
+			if (!ReferenceEquals(this._typing, this._styleBox))
+			{
+				this._styleBox.Box.Text = this._texts.Styles[FontPickerBody.IndexOf(font.Style)];
+			}
+
+			if (!ReferenceEquals(this._typing, this._sizeBox))
+			{
+				this._sizeBox.Number = font.Size;
+			}
+
 			this._updating = false;
 			this.Canvas?.Invalidate();
 			this.ValueChanged?.Invoke(this, EventArgs.Empty);
@@ -183,17 +197,28 @@ namespace EveOPreview.View.Windowless
 			int index = list.IndexStartingWith(box.Value);
 			if (index >= 0 && index != list.SelectedIndex)
 			{
+				this._typing = box;
 				list.SelectedIndex = index;
+				this._typing = null;
 			}
 		}
 
+		// The size as it is typed (its text, not its committed number): a size once it is a whole number in the box's bounds
 		private void SizeTyped()
 		{
-			if (!this._updating && this._sizeBox.Number > 0)
+			if (this._updating || !int.TryParse(this._sizeBox.TextValue, NumberStyles.Integer, CultureInfo.InvariantCulture, out int size)
+				|| size < this._sizeBox.Minimum || size > this._sizeBox.Maximum)
 			{
-				this.Choose((this.Chosen.Family, this.Chosen.Style, (int)this._sizeBox.Number));
+				return;
 			}
+
+			this._typing = this._sizeBox;
+			this.Choose((this.Chosen.Family, this.Chosen.Style, size));
+			this._typing = null;
 		}
+
+		// The box typed in while the font it gives is shown (Choose leaves its text alone)
+		private TextFieldElement _typing;
 
 		/// <summary>A column's list (.fp-list-wrap): its frame, its rows (.fp-item) and the scroll bar.</summary>
 		internal sealed class ItemListElement : ListBoxElement
@@ -301,6 +326,12 @@ namespace EveOPreview.View.Windowless
 				RectangleF b = this.Bounds;
 				(string family, FontStyle style, int size) = this._picker.Chosen;
 				float px = size * 96f / 72f * context.Scale;
+				string description = this._picker.Description;
+				float width = MockupText.Width(description, context.Font(FontRole.Pill)) / context.Scale;
+				RectangleF descriptionBox = new RectangleF(b.Right - 1f - PreviewPadX - width, b.Top, width, b.Height);
+				// The sample stays in the strip, before the description (a large size ran over it and out of the strip)
+				GraphicsState clip = context.Graphics.Save();
+				context.Graphics.SetClip(context.Device(RectangleF.FromLTRB(b.Left + 1f, b.Top + 1f, descriptionBox.Left - PreviewPadX, b.Bottom - 1f)), CombineMode.Intersect);
 				using (Font font = FontPickerBody.TryFont(family, px, style))
 				{
 					float line = 1.15f * px;
@@ -315,14 +346,14 @@ namespace EveOPreview.View.Windowless
 					MockupText.DrawLine(context.Graphics, this._picker.Sample, font, context.Palette[Token.FontPreviewText], x, top, line);
 				}
 
-				string description = this._picker.Description;
-				float width = MockupText.Width(description, context.Font(FontRole.Pill)) / context.Scale;
-				context.Text(description, FontRole.Pill, Token.FontPreviewSub, new RectangleF(b.Right - 1f - PreviewPadX - width, b.Top, width, b.Height));
+				context.Graphics.Restore(clip);
+				context.Text(description, FontRole.Pill, Token.FontPreviewSub, descriptionBox);
 			}
 		}
 
-		// The chosen family at a size and style (a style the family lacks: its regular face); a family Windows doesn't have (a picker opened on
-		// a removed font) draws in the body font's
+		// The chosen family at a size and style (a style the family lacks: its first face of regular, bold, italic, bold italic; a family with
+		// none of them, a symbol font, draws in the body font's); a family Windows doesn't have (a picker opened on a removed font) draws in
+		// the body font's
 		internal static Font TryFont(string family, float px, FontStyle style)
 		{
 			string name = family;
@@ -340,8 +371,16 @@ namespace EveOPreview.View.Windowless
 
 			using (found)
 			{
-				return new Font(name, Math.Max(1f, px), found.IsStyleAvailable(style) ? style : FontStyle.Regular, GraphicsUnit.Pixel);
+				foreach (FontStyle face in new[] { style, FontStyle.Regular, FontStyle.Bold, FontStyle.Italic, FontStyle.Bold | FontStyle.Italic })
+				{
+					if (found.IsStyleAvailable(face))
+					{
+						return new Font(name, Math.Max(1f, px), face, GraphicsUnit.Pixel);
+					}
+				}
 			}
+
+			return new Font(EngineFonts.Family, Math.Max(1f, px), FontStyle.Regular, GraphicsUnit.Pixel);
 		}
 	}
 

@@ -76,18 +76,27 @@ namespace EveOPreview.View.Windowless.Layout
 		/// </summary>
 		internal bool AsEnglish(LayoutPass pass)
 		{
+			// Only while the window shows the mock-up's own text: a slot's value or a name in its place (user data) is measured, in English too
+			// (the coordinator's rule of 2026-12-07: it grows, or a name drawn with "…" is cut and shown whole on hover or keyboard focus)
+			if (pass.TextOf(this) != this.Text.Source)
+			{
+				return false;
+			}
+
 			return (pass.IsEnglish && !pass.MeasureEveryText) || (this.Text.Key == null && !this.Text.Composed && !EngineFonts.IsChinese(pass.Language));
 		}
 
 		/// <summary>
 		/// How much a one-line text drawn as in English needs beyond its room: what MockupText measures past it, where that is more than the
 		/// measuring slack and at most LayoutPass.EnglishGrowth, so the box grows to fit and pushes what follows (the coordinator's decision
-		/// 2026-12-07, E19). 0 for a text that fits, one the mock-up wraps, user data drawn with an ellipsis (D5), and a text wider by more,
-		/// which stays a measuring difference (LayoutPass.CheckEnglish)
+		/// 2026-12-07, E19). 0 for a text that fits, one the mock-up wraps, sample data and a text the page gives (user data), and a text
+		/// wider by more, which stays a measuring difference (LayoutPass.CheckEnglish)
 		/// </summary>
 		internal float EnglishOver(LayoutPass pass)
 		{
-			if (this.Text.Reflows || (this.Text.Sample && this.Text.Ellipsis))
+			// The mock-up's own text only: sample data and a text the page gives (a name, a slot's value) are user data, not a measuring
+			// difference (the E17-E20 review's F2; a given text is measured whole, AsEnglish)
+			if (this.Text.Reflows || this.Text.Sample || pass.TextOf(this) != this.Text.Source)
 			{
 				return 0f;
 			}

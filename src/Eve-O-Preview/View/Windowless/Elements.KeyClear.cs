@@ -21,7 +21,12 @@ namespace EveOPreview.View.Windowless
 			: base(box.Name + "Clear")
 		{
 			this._box = box;
+			// Its screen-reader name: "Clear", row 719ea396ad (the names for icon-only elements, 2026-12-07); the page gives the row's
+			// text in its language (KeyBoxElement.ClearName)
+			this.ScreenReaderName = KeyClearElement.EnglishName;
 		}
+
+		internal const string EnglishName = "Clear";
 
 		public override ElementKind Kind => ElementKind.Button;
 

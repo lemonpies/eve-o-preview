@@ -94,7 +94,7 @@ namespace EveOPreview.View.Windowless
 			this._rgb = names.Select((n, i) => this.Add(new NumberBoxElement("Rgb" + i) { Minimum = 0, Maximum = 255, ScreenReaderName = n })).ToArray();
 			foreach (NumberBoxElement box in this._rgb)
 			{
-				box.ValueChanged += (sender, e) => this.RgbTyped();
+				box.ValueChanged += (sender, e) => this.RgbTyped(box);
 			}
 
 			this._presets = Palette.PickerPresets.Select((c, i) => this.Add(new PresetElement(this, i, c))).ToArray();
@@ -208,9 +208,16 @@ namespace EveOPreview.View.Windowless
 				this._hex.Box.Text = hex;
 			}
 
-			this._rgb[0].Number = this.Colour.R;
-			this._rgb[1].Number = this.Colour.G;
-			this._rgb[2].Number = this.Colour.B;
+			// The box being typed in keeps what is typed (each keystroke was put back to the old value)
+			int[] channels = { this.Colour.R, this.Colour.G, this.Colour.B };
+			for (int i = 0; i < 3; i++)
+			{
+				if (!ReferenceEquals(this._rgb[i], this._typing))
+				{
+					this._rgb[i].Number = channels[i];
+				}
+			}
+
 			this._updating = false;
 			this.Canvas?.Invalidate();
 			if (color.HasValue)
@@ -233,13 +240,30 @@ namespace EveOPreview.View.Windowless
 			}
 		}
 
-		private void RgbTyped()
+		// What the three boxes show as they are typed in (their text, not their committed numbers): a colour once each is a number 0-255
+		private void RgbTyped(NumberBoxElement typing)
 		{
-			if (!this._updating)
+			if (this._updating)
 			{
-				this.ChooseColor(Palette.Rgb((int)this._rgb[0].Number, (int)this._rgb[1].Number, (int)this._rgb[2].Number));
+				return;
 			}
+
+			int[] channels = new int[3];
+			for (int i = 0; i < 3; i++)
+			{
+				if (!int.TryParse(this._rgb[i].TextValue, NumberStyles.Integer, CultureInfo.InvariantCulture, out channels[i]) || channels[i] < 0 || channels[i] > 255)
+				{
+					return;
+				}
+			}
+
+			this._typing = typing;
+			this.ChooseColor(Palette.Rgb(channels[0], channels[1], channels[2]));
+			this._typing = null;
 		}
+
+		// The box typed in while the colour it gives is shown (ShowValue leaves its text alone)
+		private NumberBoxElement _typing;
 
 		/// <summary>"#RRGGBB", as the drawing writes it (4101).</summary>
 		public static string HexOf(Color color) => "#" + color.R.ToString("X2", CultureInfo.InvariantCulture) + color.G.ToString("X2", CultureInfo.InvariantCulture) + color.B.ToString("X2", CultureInfo.InvariantCulture);

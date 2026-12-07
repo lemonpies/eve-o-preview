@@ -280,7 +280,10 @@ namespace EveOPreview.View.Windowless
 
 		public override void Click(PointF point)
 		{
-			this.Menu?.ItemChosen(this, false);
+			if (this.TakeClick())
+			{
+				this.Menu?.ItemChosen(this, false);
+			}
 		}
 
 		public override void Activate()

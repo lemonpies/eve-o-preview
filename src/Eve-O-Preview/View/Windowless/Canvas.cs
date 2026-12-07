@@ -337,6 +337,13 @@ namespace EveOPreview.View.Windowless
 		{
 			Keys key = keyData & Keys.KeyCode;
 			bool shift = (keyData & Keys.Shift) == Keys.Shift;
+			// Enter, Space and the arrows with Alt or Ctrl held are someone else's keys (Alt+Space is the window menu)
+			bool chord = (keyData & (Keys.Control | Keys.Alt)) != Keys.None;
+			if (chord && key != Keys.Tab && key != Keys.Escape)
+			{
+				return false;
+			}
+
 			switch (key)
 			{
 				case Keys.Tab when (keyData & (Keys.Control | Keys.Alt)) == Keys.None:
@@ -354,7 +361,10 @@ namespace EveOPreview.View.Windowless
 				case Keys.Escape:
 					if (this._drag != null)
 					{
+						// The press ends with the drag: the next move doesn't start it again, the release drops nothing
 						this.CancelDrag();
+						this._pressed?.Invalidate();
+						this._pressed = null;
 						return true;
 					}
 
@@ -395,6 +405,13 @@ namespace EveOPreview.View.Windowless
 						return false;
 					}
 
+					// A held Space repeats its key-down: it acts once until it is let go, as the browser's button does
+					if (this._spaceHeld)
+					{
+						return true;
+					}
+
+					this._spaceHeld = true;
 					// An element that acts on Space's release (the side menu) shows it held now
 					if (!this._focused.HoldSpace(true))
 					{
@@ -468,8 +485,17 @@ namespace EveOPreview.View.Windowless
 		/// <summary>A key let go (the test seam; the key handler calls it): Space's release acts on an element that waits for it (the side menu).</summary>
 		public bool ReleaseKey(Keys keyData)
 		{
-			return (keyData & Keys.KeyCode) == Keys.Space && this._focused != null && this._focused.HoldSpace(false);
+			if ((keyData & Keys.KeyCode) != Keys.Space)
+			{
+				return false;
+			}
+
+			this._spaceHeld = false;
+			return this._focused != null && this._focused.HoldSpace(false);
 		}
+
+		// Space is down: its repeats do nothing (PressKey) until its release
+		private bool _spaceHeld;
 
 		protected override void OnKeyUp(KeyEventArgs e)
 		{
@@ -480,11 +506,25 @@ namespace EveOPreview.View.Windowless
 			}
 		}
 
+		// The real focus reaching the canvas while its focused element has a hidden control (a text box) goes on to that control: a window's
+		// first focus, given before it was shown (DialogWindow.TakeFirstFocus in OnLoad), when the control couldn't take it yet (no caret,
+		// and typing went nowhere)
+		protected override void OnGotFocus(EventArgs e)
+		{
+			base.OnGotFocus(e);
+			Control hidden = this._focused?.HiddenControl;
+			if (hidden != null && hidden.CanFocus && !hidden.ContainsFocus)
+			{
+				hidden.Focus();
+			}
+		}
+
 		// The window lost the keyboard (Alt+Tab, or the focus went to a hidden text box): a held key's release never comes here, so the focused
 		// element lets it go without acting, as the drawing's blur does
 		protected override void OnLostFocus(EventArgs e)
 		{
 			base.OnLostFocus(e);
+			this._spaceHeld = false;
 			this._focused?.LetGoHeldKey();
 		}
 

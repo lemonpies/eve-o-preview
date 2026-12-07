@@ -391,8 +391,8 @@ namespace EveOPreview.View.Windowless
 			Rectangle device = context.Device(this.Bounds);
 			Graphics g = context.Graphics;
 			System.Drawing.Drawing2D.GraphicsState state = g.Save();
-			// The text stays inside the border (a long text scrolls)
-			g.SetClip(this.TextClip(context));
+			// The text stays inside the border (a long text scrolls), and inside what clips the box (a scrolling body)
+			g.SetClip(this.TextClip(context), System.Drawing.Drawing2D.CombineMode.Intersect);
 			bool empty = this._box.TextLength == 0;
 			string shown = empty ? this.Placeholder : this._box.Text;
 			float line = context.LineBox(this.TextRole, 1.15f);

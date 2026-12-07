@@ -184,6 +184,13 @@ namespace EveOPreview.View.Windowless.Layout
 		[JsonProperty("radius")]
 		public float[] Radius { get; set; }
 
+		/// <summary>
+		/// Its border side by side where the drawn sides differ (01's table header cells: bottom 62,62,62, right 50,50,50; E24), or null:
+		/// then Border's widths and tokens.border stand
+		/// </summary>
+		[JsonProperty("borderSides")]
+		public BorderSides BorderSides { get; set; }
+
 		/// <summary>Its box-shadow (one), or null: drawn by the engine (BoxShadow, E21).</summary>
 		[JsonProperty("shadow")]
 		public ShadowData Shadow { get; set; }
@@ -350,6 +357,32 @@ namespace EveOPreview.View.Windowless.Layout
 	}
 
 	/// <summary>An element's text: its key in the translations, its markers and its font.</summary>
+	/// <summary>An element's four border sides as the importer records them where they differ: each its width and its token.</summary>
+	public sealed class BorderSides
+	{
+		[JsonProperty("top")]
+		public BorderSide Top { get; set; }
+
+		[JsonProperty("right")]
+		public BorderSide Right { get; set; }
+
+		[JsonProperty("bottom")]
+		public BorderSide Bottom { get; set; }
+
+		[JsonProperty("left")]
+		public BorderSide Left { get; set; }
+	}
+
+	/// <summary>One border side: its width in px (solid) and its token, present only where the width is above 0.</summary>
+	public sealed class BorderSide
+	{
+		[JsonProperty("w")]
+		public float Width { get; set; }
+
+		[JsonProperty("token")]
+		public string Token { get; set; }
+	}
+
 	/// <summary>
 	/// An element's box-shadow as the importer records it: its offset, blur and spread in px, whether it draws inside the border (inset),
 	/// and the token whose dark and light values are its colours
@@ -418,6 +451,14 @@ namespace EveOPreview.View.Windowless.Layout
 		/// <summary>The text's element is a flex box: its inline elements stand beside the text, which wraps in its own column.</summary>
 		[JsonProperty("flex")]
 		public bool Flex { get; set; }
+
+		/// <summary>A slot row's values ("Active: {0}" with "Mining ops" in slot 0), as the importer read them (SlotFill).</summary>
+		[JsonProperty("slots")]
+		public List<TextSlot> Slots { get; set; } = new List<TextSlot>();
+
+		/// <summary>The drawn number of each of the row's inline markers, by the row's own number (SlotFill).</summary>
+		[JsonProperty("markers")]
+		public Dictionary<int, int> Markers { get; set; } = new Dictionary<int, int>();
 
 		/// <summary>line: one line in the mock-up (it may grow wider or take a second line); reflow: it wraps in its box.</summary>
 		[JsonProperty("mode")]

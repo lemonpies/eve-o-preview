@@ -31,6 +31,9 @@ namespace EveOPreview.View.Windowless
 		public const float DialogWidth = 368f;
 		public const float Border = 1f;
 		public const float WindowRadius = 8f;
+
+		// The close "×"'s screen-reader name in English (row bbfa773e5a)
+		internal const string EnglishCloseName = "Close";
 		public const float TitleBarHeight = 32f;
 		public const float FooterHeight = 34f;
 		public const float BarPadding = 8f;
@@ -87,7 +90,9 @@ namespace EveOPreview.View.Windowless
 			});
 			this.TitleBar.Add(new IconElement("IconGlyph", critical ? IconName.Warn : icon, critical ? Token.WarningIconGlyph : Token.DialogIconGlyph));
 			this.TitleBar.Add(new LabelElement("Title", title, FontRole.BodyBold, Token.DialogTitle));
-			ButtonElement close = this.TitleBar.Add(new ButtonElement("Close", string.Empty, ButtonStyle.Bare) { Icon = IconName.Cross, BareIconSize = IconRegistry.CrossWidth, LookVariant = "DialogClose" });
+			// Its screen-reader name "Close", row bbfa773e5a (the names for icon-only elements, 2026-12-07); the caller gives the row's text in
+			// its language (CloseScreenReaderName)
+			ButtonElement close = this.TitleBar.Add(new ButtonElement("Close", string.Empty, ButtonStyle.Bare) { Icon = IconName.Cross, BareIconSize = IconRegistry.CrossWidth, LookVariant = "DialogClose", ScreenReaderName = DialogWindow.EnglishCloseName });
 			close.Clicked += (sender, e) => this.Finish(this._cancel);
 			this.Footer = root.Add(new BoxElement("Footer") { Fill = Token.DialogFooterBack, TopLine = Token.DialogFooterLine });
 		}

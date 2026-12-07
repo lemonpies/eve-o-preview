@@ -103,7 +103,10 @@ namespace EveOPreview.View.Windowless.Layout
 		{
 			int lead = horizontal ? 3 : 0;
 			int trail = horizontal ? 1 : 2;
-			float widest = this.Flow.Select(c => (c.Stretches(horizontal, this.Data.Align) ? Math.Min(c.Need(horizontal), c.Min(horizontal)) : c.Need(horizontal)) + c.Data.MarginAt(lead) + c.Data.MarginAt(trail)).DefaultIfEmpty(0f).Max();
+			// A box of fixed height keeps it: its stretched children count at their need, as its main axis does (MainNeed; the E17-E20
+			// review's F1)
+			bool fixedSize = !horizontal && this.FixedSize(false) != null;
+			float widest = this.Flow.Select(c => (!fixedSize && c.Stretches(horizontal, this.Data.Align) ? Math.Min(c.Need(horizontal), c.Min(horizontal)) : c.Need(horizontal)) + c.Data.MarginAt(lead) + c.Data.MarginAt(trail)).DefaultIfEmpty(0f).Max();
 			return widest + this.InsetStart(horizontal) + this.InsetEnd(horizontal);
 		}
 

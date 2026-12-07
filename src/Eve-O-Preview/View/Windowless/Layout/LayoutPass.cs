@@ -85,6 +85,7 @@ namespace EveOPreview.View.Windowless.Layout
 
 		private readonly LayoutTexts _texts;
 		private readonly Dictionary<TextNode, TextRuns> _runs = new Dictionary<TextNode, TextRuns>();
+		private readonly Dictionary<TextNode, string> _strings = new Dictionary<TextNode, string>();
 		private readonly Dictionary<TextNode, Dictionary<string, (float X, int Line)>> _englishPlaces = new Dictionary<TextNode, Dictionary<string, (float, int)>>();
 		private readonly Dictionary<string, float> _groupNeed = new Dictionary<string, float>();
 		private readonly Dictionary<string, ElementData> _byName;
@@ -149,11 +150,23 @@ namespace EveOPreview.View.Windowless.Layout
 		{
 			if (!this._runs.TryGetValue(node, out TextRuns runs))
 			{
-				runs = new TextRuns(node.Data, this._texts(node.Data, this.Language), this.Language, 1f, this.Element);
+				runs = new TextRuns(node.Data, this.TextOf(node), this.Language, 1f, this.Element);
 				this._runs[node] = runs;
 			}
 
 			return runs;
+		}
+
+		/// <summary>A text node's text in the pass's language as the window shows it (the page's: a slot's value, a name), asked once.</summary>
+		internal string TextOf(TextNode node)
+		{
+			if (!this._strings.TryGetValue(node, out string text))
+			{
+				text = this._texts(node.Data, this.Language);
+				this._strings[node] = text;
+			}
+
+			return text;
 		}
 
 		private ElementData Element(string name)

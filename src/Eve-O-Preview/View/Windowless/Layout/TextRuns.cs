@@ -89,7 +89,8 @@ namespace EveOPreview.View.Windowless.Layout
 			{
 				this.AddText(text.Substring(last, m.Index - last), role);
 				int index = int.Parse(m.Groups[m.Groups[1].Success ? 1 : 3].Value, System.Globalization.CultureInfo.InvariantCulture);
-				string name = index - 1 < unit.Text.Runs.Count ? unit.Text.Runs[index - 1] : null;
+				// A marker numbered 0, or past the recorded runs, has no element ("{0/}" in a name threw)
+				string name = index >= 1 && index - 1 < unit.Text.Runs.Count ? unit.Text.Runs[index - 1] : null;
 				ElementData inline = name != null ? element(name) : null;
 				if (inline != null && !inline.IsAbsolute)
 				{
@@ -104,6 +105,12 @@ namespace EveOPreview.View.Windowless.Layout
 					{
 						this._segments.Add(new Segment { Text = string.Empty, Role = role, Element = inline, Extra = inline.Box.Width + margins, Pieces = new List<string>() });
 					}
+				}
+				else if (inline == null && m.Groups[1].Success)
+				{
+					// A marked run whose number has no element keeps its text, in the text's own font ("Debug mode: {2}On…{/2}" drew "Debug mode:
+					// " only)
+					this.AddText(TextRuns.InnerMarker.Replace(m.Groups[2].Value, string.Empty), role);
 				}
 
 				last = m.Index + m.Length;

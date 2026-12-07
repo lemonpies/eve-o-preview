@@ -234,7 +234,7 @@ namespace EveOPreview.View.Windowless
 				FontRole font = chosen ? FontRole.BodyBold : FontRole.Body;
 				if (this.PartLines != null && i < this.PartLines.Count)
 				{
-					LayoutText.Draw(context, this.PartLines[i], color, font);
+					LayoutText.DrawCentred(context, this.PartLines[i], color, font);
 					continue;
 				}
 

@@ -82,10 +82,19 @@ namespace EveOPreview.View.Windowless
 			}
 		}
 
+		/// <summary>
+		/// Whether its unset words are its layout text (a box built from a .keybox.unset specimen); a set specimen's text is its sample key,
+		/// not words
+		/// </summary>
+		public bool UnsetFromLayout { get; set; }
+
 		internal override void TakeLayoutText(string text)
 		{
 			base.TakeLayoutText(text);
-			this.UnsetText = text;
+			if (this.UnsetFromLayout)
+			{
+				this.UnsetText = text;
+			}
 		}
 
 		/// <summary>The key's text, or none.</summary>
@@ -125,6 +134,13 @@ namespace EveOPreview.View.Windowless
 		/// <summary>The "×" (null-free: hidden while no key is set).</summary>
 		public KeyClearElement Clear => this._clear;
 
+		/// <summary>The "×"'s screen-reader name: row 719ea396ad's text in the page's language ("Clear" in English).</summary>
+		public string ClearName
+		{
+			get => this._clear.ScreenReaderName;
+			set => this._clear.ScreenReaderName = value;
+		}
+
 		/// <summary>Whether the "×" shows: a key is set and the box is live.</summary>
 		public bool ClearShown => this._box.Hotkey != Keys.None && this.IsLive;
 
@@ -145,9 +161,15 @@ namespace EveOPreview.View.Windowless
 			this._box.Hotkey = Keys.None;
 			if (focused)
 			{
+				// The box takes the focus back without asking for a key, as after Backspace
+				this._quietFocus = true;
 				this.Canvas?.FocusElement(this);
+				this._quietFocus = false;
 			}
 		}
+
+		// The focus comes back from the "×": no capture starts
+		private bool _quietFocus;
 
 		internal override void JoinedCanvas(Canvas canvas)
 		{
@@ -166,7 +188,7 @@ namespace EveOPreview.View.Windowless
 		// (HotkeyInputControl.StartCaptureTimeLimit: nothing while the box hasn't the focus)
 		public override void FocusChanged(bool focused)
 		{
-			if (focused)
+			if (focused && !this._quietFocus)
 			{
 				this._box.StartCaptureTimeLimit();
 			}
@@ -179,7 +201,9 @@ namespace EveOPreview.View.Windowless
 		/// </summary>
 		public override void PointerDown(PointF point, MouseButtons button, bool shift)
 		{
-			if (button == MouseButtons.Right)
+			// The press that brought the focus asks for a key with the left button; the middle and side buttons are not recorded by it (they
+			// were bound at once)
+			if (button == MouseButtons.Right || (button != MouseButtons.Left && (this.Canvas?.PressBroughtFocus ?? false)))
 			{
 				return;
 			}
@@ -220,9 +244,10 @@ namespace EveOPreview.View.Windowless
 				return;
 			}
 
-			// The key; the "×" is the KeyClearElement's, painted after the box
+			// The key; the "×" is the KeyClearElement's, painted after the box. A key wider than its room is cut at its end with "…", the "×"
+			// whole beside it (coordinator, 2026-12-07 11:06Z: a key's text is the user's data)
 			RectangleF clear = this.ClearBounds;
-			context.Text(this.Value, FontRole.Body, text, new RectangleF(b.Left + Inset, b.Top, Math.Max(0f, clear.Left - b.Left - Inset), b.Height));
+			context.Text(this.Value, FontRole.Body, text, new RectangleF(b.Left + Inset, b.Top, Math.Max(0f, clear.Left - b.Left - Inset), b.Height), true);
 		}
 
 		// .kx.hov and .kx.prs: the glyph's box (7.02 x 12) with 3 px at the sides and a 1 px border, 15.02 x 14, radius 3
