@@ -277,6 +277,19 @@ namespace EveOPreview.View.Windowless
 		PickerHueMarkBack,
 		PickerTileBorder,
 		PickerTileSelectedBorder,
+		// The font picker (00 section 7, CSS 909-932, light 1250-1256)
+		FontLabel,
+		FontListBack,
+		FontListBorder,
+		FontItemText,
+		FontItemLine,
+		FontItemSelectedBack,
+		FontItemSelectedText,
+		FontPreviewBack,
+		FontPreviewBorder,
+		FontPreviewText,
+		FontPreviewOutline,
+		FontPreviewSub,
 		// generated: values in Palette.Generated.cs end of generated
 	}
 

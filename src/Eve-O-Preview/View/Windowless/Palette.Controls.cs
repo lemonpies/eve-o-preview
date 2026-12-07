@@ -206,6 +206,19 @@ namespace EveOPreview.View.Windowless
 				[Token.PickerHueMarkBack] = Color.FromArgb(115, 0, 0, 0),
 				[Token.PickerTileBorder] = dark ? Color.FromArgb(56, 255, 255, 255) : Color.FromArgb(56, 0, 0, 0),
 				[Token.PickerTileSelectedBorder] = Pick(255, 255, 255, 26, 26, 26),
+				// The font picker: 00 909-932 and 1250-1256 (its preview strip stays dark in the light theme)
+				[Token.FontLabel] = Pick(182, 182, 188, 88, 88, 94),
+				[Token.FontListBack] = Pick(28, 28, 30, 255, 255, 255),
+				[Token.FontListBorder] = Pick(64, 64, 70, 188, 188, 194),
+				[Token.FontItemText] = Pick(232, 232, 236, 26, 26, 26),
+				[Token.FontItemLine] = Pick(38, 38, 42, 236, 236, 240),
+				[Token.FontItemSelectedBack] = Pick(30, 68, 92, 224, 242, 254),
+				[Token.FontItemSelectedText] = Pick(240, 240, 240, 3, 105, 161),
+				[Token.FontPreviewBack] = Pick(14, 18, 28, 14, 18, 28),
+				[Token.FontPreviewBorder] = Pick(68, 72, 82, 156, 162, 172),
+				[Token.FontPreviewText] = Pick(255, 165, 0, 255, 165, 0),
+				[Token.FontPreviewOutline] = Pick(0, 0, 0, 0, 0, 0),
+				[Token.FontPreviewSub] = Pick(156, 166, 182, 156, 166, 182),
 			};
 		}
 

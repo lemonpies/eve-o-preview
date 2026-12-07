@@ -56,6 +56,7 @@ namespace EveOPreview.View.Windowless
 		private SizeF _customSize;
 		private float _width = DialogWidth;
 		private float _buttonMin;
+		private ButtonElement _left;
 		private DialogResult _accept = DialogResult.OK;
 		private DialogResult _cancel = DialogResult.Cancel;
 		private bool _hostsView;
@@ -125,6 +126,13 @@ namespace EveOPreview.View.Windowless
 			return body;
 		}
 
+		/// <summary>A small button at the footer's left (it splits the footer, 00 4257-4258); it doesn't close the dialog.</summary>
+		public ButtonElement AddFooterLeftButton(string name, string text)
+		{
+			this._left = this._canvas.Root.Add(new ButtonElement(name, text) { Small = true });
+			return this._left;
+		}
+
 		/// <summary>The body's text box, below the message.</summary>
 		public TextFieldElement AddTextField(string value, string placeholder)
 		{
@@ -184,7 +192,7 @@ namespace EveOPreview.View.Windowless
 			}
 
 			List<(string Name, string Text)> buttons = this._buttons.Select(b => (b.Button.Name, b.Button.Text)).ToList();
-			ViewData view = DialogLayout.View(((LabelElement)this._canvas.Find("Title")).Text, this._message?.Text, this._field != null, buttons, this._width, this._custom != null ? this._customSize : SizeF.Empty, this._buttonMin);
+			ViewData view = DialogLayout.View(((LabelElement)this._canvas.Find("Title")).Text, this._message?.Text, this._field != null, buttons, this._width, this._custom != null ? this._customSize : SizeF.Empty, this._buttonMin, this._left != null ? (this._left.Name, this._left.Text) : null);
 			LayoutPass pass = new LayoutPass(view, this._canvas.Language, (element, language) => element.Text.Source) { MeasureEveryText = true };
 			float width = pass.MeasureWidth();
 			float height = pass.MeasureHeight(width);
@@ -217,6 +225,11 @@ namespace EveOPreview.View.Windowless
 			}
 
 			this.Footer.Bounds = Place("Footer");
+			if (this._left != null)
+			{
+				this._left.Bounds = Place(this._left.Name);
+				this._left.LayoutLines = result.Lines[this._left.Name];
+			}
 			foreach ((ButtonElement button, DialogResult _) in this._buttons)
 			{
 				button.Bounds = Place(button.Name);

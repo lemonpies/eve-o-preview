@@ -43,14 +43,15 @@ namespace EveOPreview.View.Windowless
 		/// <summary>The dialog's view: its texts (title, message), whether it has a text box, and its buttons (name and text, accept first).</summary>
 		public static ViewData View(string title, string message, bool field, IReadOnlyList<(string Name, string Text)> buttons)
 		{
-			return DialogLayout.View(title, message, field, buttons, DialogWindow.DialogWidth, SizeF.Empty, 0f);
+			return DialogLayout.View(title, message, field, buttons, DialogWindow.DialogWidth, SizeF.Empty, 0f, null);
 		}
 
 		/// <summary>
 		/// A dialog of its own width with a fixed-size body of its own (the pickers, 00 sections 6 and 7: "Custom", laid out by its window)
-		/// and a least width for every footer button (their "min-width: 72px"; 0: the accept's 74 and the others' padding)
+		/// and a least width for every footer button (their "min-width: 72px"; 0: the accept's 74 and the others' padding); a small button at the
+		/// footer's left splits it (.ms-foot.split: the font picker's "Reset to default", 00 4258)
 		/// </summary>
-		public static ViewData View(string title, string message, bool field, IReadOnlyList<(string Name, string Text)> buttons, float dialogWidth, SizeF custom, float buttonMin)
+		public static ViewData View(string title, string message, bool field, IReadOnlyList<(string Name, string Text)> buttons, float dialogWidth, SizeF custom, float buttonMin, (string Name, string Text)? leftButton)
 		{
 			const float b = DialogWindow.Border;
 			float inner = dialogWidth - (2 * b);
@@ -127,7 +128,29 @@ namespace EveOPreview.View.Windowless
 				right -= w + DialogWindow.ButtonGap;
 			}
 
-			footer.Children.AddRange(row);
+			if (leftButton.HasValue)
+			{
+				// Split: the small button 8 px in at the left, the others as one group at the right
+				float smallEmpty = 2f * (ButtonElement.SmallPadding + ButtonElement.BorderWidth);
+				float smallTop = footerTop + b + ((DialogWindow.FooterHeight - b - ButtonElement.SmallHeight) / 2f);
+				ElementData small = DialogLayout.Text(leftButton.Value.Name, leftButton.Value.Text, FontRole.Small, false, EngineFonts.SizePx(FontRole.Small) * 1.15f, b + DialogWindow.BarPadding, smallTop, smallEmpty, ButtonElement.SmallHeight, smallEmpty);
+				small.Pad = new[] { 0f, ButtonElement.SmallPadding, 0f, ButtonElement.SmallPadding };
+				small.Border = new[] { ButtonElement.BorderWidth, ButtonElement.BorderWidth, ButtonElement.BorderWidth, ButtonElement.BorderWidth };
+				small.Text.Flex = true;
+				float groupLeft = row.Count > 0 ? row[0].BoxValues[0] : b + inner - DialogWindow.BarPadding;
+				ElementData group = DialogLayout.Node("FooterRight", "row", groupLeft, buttonTop, b + inner - DialogWindow.BarPadding - groupLeft, ButtonElement.NormalHeight);
+				group.Gap = new[] { 0f, DialogWindow.ButtonGap };
+				group.Align = "center";
+				group.Children.AddRange(row);
+				footer.Justify = "space-between";
+				footer.Pad = new[] { 0f, DialogWindow.BarPadding, 0f, DialogWindow.BarPadding };
+				footer.Children.Add(small);
+				footer.Children.Add(group);
+			}
+			else
+			{
+				footer.Children.AddRange(row);
+			}
 			root.Children.AddRange(new[] { bar, body, footer });
 			root.BoxValues[3] = footerTop + DialogWindow.FooterHeight + b;
 			ViewData view = new ViewData { Name = "dialog", Kind = "dialog", SizeValues = new[] { dialogWidth, root.BoxValues[3] }, ProbeValues = new[] { 94f, 112f }, Root = root };
