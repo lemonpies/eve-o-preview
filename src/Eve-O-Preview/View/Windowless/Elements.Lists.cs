@@ -210,6 +210,9 @@ namespace EveOPreview.View.Windowless
 			return true;
 		}
 
+		/// <summary>The arrows move the selected row, which draws the list's focus.</summary>
+		internal override bool ArrowsMoveFocus => true;
+
 		public override bool Arrow(Keys key)
 		{
 			int count = this.Rows.Count;

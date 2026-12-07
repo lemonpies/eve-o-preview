@@ -445,6 +445,12 @@ namespace EveOPreview.View.Windowless
 		internal virtual bool TakesEnter => false;
 
 		/// <summary>
+		/// Whether the arrows (Home, End) move the element's focus mark when Arrow acts: a list's row, a choice, a tab, the side menu's item.
+		/// A key that only changes a value (a slider's, a number box's, a drop-down's) doesn't (coordinator, 2026-12-07, review R1)
+		/// </summary>
+		internal virtual bool ArrowsMoveFocus => false;
+
+		/// <summary>
 		/// Enter on the focused element where Enter alone acts and Space doesn't (a list's selected row): true when it acted; false lets Enter
 		/// go on as usual (the dialog's accept)
 		/// </summary>

@@ -134,6 +134,9 @@ namespace EveOPreview.View.Windowless
 			}
 		}
 
+		/// <summary>The arrows move the choice, which draws the focus.</summary>
+		internal override bool ArrowsMoveFocus => true;
+
 		public override bool Arrow(Keys key)
 		{
 			int next = ChoiceKeys.Target(this._selected, this._options.Count, key);
@@ -409,6 +412,9 @@ namespace EveOPreview.View.Windowless
 				}
 			}
 		}
+
+		/// <summary>The arrows move the chosen tab, which draws the focus.</summary>
+		internal override bool ArrowsMoveFocus => true;
 
 		public override bool Arrow(Keys key)
 		{

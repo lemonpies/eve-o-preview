@@ -325,8 +325,8 @@ namespace EveOPreview.View.Windowless
 						return false;
 					}
 
-					// A key that moves the focus turns its mark on (coordinator, 2026-12-07, F4): Tab, Shift+Tab and the arrows; typing,
-					// Enter, Esc and Space don't
+					// A key that moves the focus turns its mark on (coordinator, 2026-12-07, F4 and R1): Tab, Shift+Tab, and the arrows,
+					// Home and End where they move it; typing, Enter, Esc, Space and a key that only changes a value don't
 					this.KeyboardUsed();
 					this.MoveFocus(!shift);
 					return true;
@@ -387,13 +387,19 @@ namespace EveOPreview.View.Windowless
 				case Keys.Down:
 				case Keys.Home:
 				case Keys.End:
-					if (this._focused == null)
+					Element before = this._focused;
+					if (before == null || !before.Arrow(key))
 					{
 						return false;
 					}
 
-					this.KeyboardUsed();
-					return this._focused.Arrow(key);
+					// Only where the key moved the focus: to another element (a radio's group) or the element's own mark (a list's row)
+					if (before.ArrowsMoveFocus || !ReferenceEquals(before, this._focused))
+					{
+						this.KeyboardUsed();
+					}
+
+					return true;
 				default:
 					return false;
 			}
@@ -460,7 +466,8 @@ namespace EveOPreview.View.Windowless
 		}
 
 		/// <summary>
-		/// Whether the keyboard is in use: set by a key that moves the focus (Tab, Shift+Tab, the arrows, Home and End: coordinator, 2026-12-07),
+		/// Whether the keyboard is in use: set by a key that moves the focus (Tab, Shift+Tab, and the arrows, Home and End where they move it:
+		/// coordinator, 2026-12-07),
 		/// cleared by a press of the pointer; typing, Enter, Esc and Space leave it as it is.
 		/// The focus's mark is drawn only while it is (Canvas.Focus.cs), the side menu's focus too (the press-animation drawing, 493-494)
 		/// </summary>
