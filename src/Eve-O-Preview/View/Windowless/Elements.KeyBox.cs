@@ -130,6 +130,17 @@ namespace EveOPreview.View.Windowless
 		/// <summary>Whether the box is capturing a key now.</summary>
 		public bool Capturing => this._box.IsCaptureShown;
 
+		/// <summary>
+		/// Named test seam (/R-66, the coordinator's of 2026-12-07): a key to the box's capture as its hidden box takes it while it has the
+		/// focus (HotkeyInputControl.TakeKey), so only while the box is the canvas's focused element; true when the key was recorded. An
+		/// unshown window's hidden box never gets the system focus, so no key reaches its capture: a test types through here. A capture that
+		/// ended at its time limit records nothing, as in a shown window
+		/// </summary>
+		internal bool CaptureKey(Keys keyData)
+		{
+			return ReferenceEquals(this.Canvas?.FocusedElement, this) && this._box.TakeKey(keyData);
+		}
+
 		// The box shows the pointer's hover and press on its "×" too (00 2686-2687: .keybox.hov with .kx.hov, .keybox.prs with .kx.prs)
 		protected override ElementStates OwnStates => (this.Capturing ? ElementStates.Capturing : ElementStates.None)
 			| (this._clear.Visible ? this._clear.State & (ElementStates.Hovered | ElementStates.Pressed) : ElementStates.None);

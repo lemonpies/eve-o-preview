@@ -172,6 +172,28 @@ namespace EveOPreview.View.Windowless
 		/// <summary>The answer the dialog closed with (also a test's: the dialog is never shown in a test).</summary>
 		public DialogResult Answer { get; private set; } = DialogResult.None;
 
+		/// <summary>
+		/// Test seam (/R-66, the coordinator's of 2026-12-07): when set, it takes the place of showing a dialog (ShowOver, so
+		/// EngineMessages.Show and every page's dialog) and its answer is the dialog's; the test acts on the dialog's canvas meanwhile
+		/// (DialogCanvas), never shown. Per thread, as each test runs on its own STA thread
+		/// </summary>
+		[ThreadStatic]
+		internal static Func<DialogWindow, IWin32Window, DialogResult> ShowHook;
+
+		/// <summary>Shows the dialog modally over its owner window and gives its answer (Answer); a page shows every engine dialog through here.</summary>
+		public DialogResult ShowOver(IWin32Window owner)
+		{
+			Func<DialogWindow, IWin32Window, DialogResult> hook = DialogWindow.ShowHook;
+			if (hook != null)
+			{
+				this.Answer = hook(this, owner);
+				return this.Answer;
+			}
+
+			this.ShowDialog(owner);
+			return this.Answer;
+		}
+
 		private void Finish(DialogResult result)
 		{
 			this.Answer = result;

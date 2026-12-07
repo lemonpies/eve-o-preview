@@ -350,8 +350,13 @@ namespace EveOPreview.View.Windowless
 			return new Rectangle(x, device.Top + ((device.Height - height) / 2), Math.Max(1, PaintContext.ToDevice(CaretWidth, scale)), height);
 		}
 
-		/// <summary>Whether the caret shows now: the box has the focus and the blink is on.</summary>
-		internal bool CaretShown => this._box.Focused && this._caretOn;
+		/// <summary>Whether the caret shows now: the box has the focus and the blink is on (held on for a test, Canvas.TestWindowFocused).</summary>
+		internal bool CaretShown => this.HasSystemFocus && (this._caretOn || this.TestFocused);
+
+		// The system focus: its hidden box's, or a test's window focus on the canvas's focused element
+		private bool HasSystemFocus => this._box.Focused || this.TestFocused;
+
+		private bool TestFocused => this.Canvas != null && this.Canvas.TestWindowFocused && ReferenceEquals(this.Canvas.FocusedElement, this);
 
 		/// <summary>The selection's band in device px (empty with nothing selected): from its first letter to its last, as the field draws them.</summary>
 		internal RectangleF SelectionBounds
@@ -378,7 +383,7 @@ namespace EveOPreview.View.Windowless
 
 		public override void Paint(PaintContext context)
 		{
-			this.PaintField(context, this._box.Focused, this.CaretShown);
+			this.PaintField(context, this.HasSystemFocus, this.CaretShown);
 		}
 
 		/// <summary>The whole field as it is while it has the focus (focused; caret: the blink's on) or not: a picture of either state.</summary>

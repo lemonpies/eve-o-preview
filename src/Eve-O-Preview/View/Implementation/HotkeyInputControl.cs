@@ -323,30 +323,41 @@ namespace EveOPreview.View
 
 		protected override void OnKeyDown(KeyEventArgs e)
 		{
-			if (this._endedAtTimeLimit)
+			if (this.TakeKey(e.KeyData))
 			{
-				// Not capturing since the time limit: nothing is recorded until the box is clicked again
-				base.OnKeyDown(e);
+				e.SuppressKeyPress = true;
+				e.Handled = true;
 				return;
 			}
 
+			base.OnKeyDown(e);
+		}
+
+		// A key the box gets, as OnKeyDown takes it: true when it was recorded (the windowless key box's named test seam drives the capture
+		// through here, KeyBoxElement.CaptureKey)
+		internal bool TakeKey(Keys keyData)
+		{
+			if (this._endedAtTimeLimit)
+			{
+				// Not capturing since the time limit: nothing is recorded until the box is clicked again
+				return false;
+			}
+
 			// As in ProcessCmdKey: a lone modifier leaves the wait running
-			if (!IsLoneModifier(e.KeyData))
+			if (!IsLoneModifier(keyData))
 			{
 				this.StopCaptureTimeLimit();
 			}
 
-			if (IsNavigationKey(e.KeyData, HeldModifiers()))
+			if (IsNavigationKey(keyData, HeldModifiers()))
 			{
 				// Not recorded; the focus move, accept or cancel was done by ProcessCmdKey
 				this.ShowCaptureState(false);
-				base.OnKeyDown(e);
-				return;
+				return false;
 			}
 
-			HandleKey(e.KeyData);
-			e.SuppressKeyPress = true;
-			e.Handled = true;
+			HandleKey(keyData);
+			return true;
 		}
 
 		// While focused the mouse hotkeys let every button through (see MouseHotkeyHook), so a
