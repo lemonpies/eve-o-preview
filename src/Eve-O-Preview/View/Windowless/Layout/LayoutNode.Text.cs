@@ -12,10 +12,11 @@ namespace EveOPreview.View.Windowless.Layout
 	}
 
 	/// <summary>
-	/// An element that holds a text (README section 3). Its room is its English box less padding and border; English never grows. A one-line
-	/// text in another language either stays on one line and grows wider, or takes a second line (where a break is allowed) and grows taller
-	/// by a line height; a text the mock-up already wraps reflows in its box and may take more lines. A user-data text in a box drawn with
-	/// an ellipsis (D5) is the same in every language and never grows the box
+	/// An element that holds a text (README section 3). Its room is its English box less padding and border; English grows only where
+	/// MockupText measures the text a little wider than that room (EnglishOver, E19). A one-line text in another language either stays on
+	/// one line and grows wider, or takes a second line (where a break is allowed) and grows taller by a line height; a text the mock-up
+	/// already wraps reflows in its box and may take more lines. A user-data text in a box drawn with an ellipsis (D5) is the same in every
+	/// language and never grows the box
 	/// </summary>
 	public class TextNode : LayoutNode
 	{
@@ -78,12 +79,30 @@ namespace EveOPreview.View.Windowless.Layout
 			return (pass.IsEnglish && !pass.MeasureEveryText) || (this.Text.Key == null && !this.Text.Composed && !EngineFonts.IsChinese(pass.Language));
 		}
 
+		/// <summary>
+		/// How much a one-line text drawn as in English needs beyond its room: what MockupText measures past it, where that is more than the
+		/// measuring slack and at most LayoutPass.EnglishGrowth, so the box grows to fit and pushes what follows (the coordinator's decision
+		/// 2026-12-07, E19). 0 for a text that fits, one the mock-up wraps, user data drawn with an ellipsis (D5), and a text wider by more,
+		/// which stays a measuring difference (LayoutPass.CheckEnglish)
+		/// </summary>
+		internal float EnglishOver(LayoutPass pass)
+		{
+			if (this.Text.Reflows || (this.Text.Sample && this.Text.Ellipsis))
+			{
+				return 0f;
+			}
+
+			float over = pass.Runs(this).OneLine - this.Room;
+			return over > LayoutPass.MeasuringSlack && over <= LayoutPass.EnglishGrowth ? over : 0f;
+		}
+
 		internal float OwnNeedW(LayoutPass pass)
 		{
-			// Drawn as in English: the English box; user data in a box drawn with an ellipsis never grows it (D5)
+			// Drawn as in English: the English box, grown to fit a text MockupText measures a little wider; user data in a box drawn with an
+			// ellipsis never grows it (D5)
 			if (this.AsEnglish(pass) || (this.Text.Sample && this.Text.Ellipsis))
 			{
-				return this.Floor.Width;
+				return this.Floor.Width + this.EnglishOver(pass);
 			}
 
 			TextRuns runs = pass.Runs(this);

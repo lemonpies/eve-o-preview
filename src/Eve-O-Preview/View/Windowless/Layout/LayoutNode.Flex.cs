@@ -94,12 +94,16 @@ namespace EveOPreview.View.Windowless.Layout
 			return (floor + Math.Max(0f, growth - this.Slack(items)), least);
 		}
 
-		/// <summary>The least size across: the widest child need with its margins and the box's own padding and border.</summary>
+		/// <summary>
+		/// The least size across: the widest child need with its margins and the box's own padding and border. A stretched child counts with
+		/// its own least, not its stretched English size, as in CSS a flex box's minimum is its content's (E20: a list stretched in a grow
+		/// row gives up room to a second line above it, as the browser's list does)
+		/// </summary>
 		private float CrossLeast(bool horizontal)
 		{
 			int lead = horizontal ? 3 : 0;
 			int trail = horizontal ? 1 : 2;
-			float widest = this.Flow.Select(c => c.Need(horizontal) + c.Data.MarginAt(lead) + c.Data.MarginAt(trail)).DefaultIfEmpty(0f).Max();
+			float widest = this.Flow.Select(c => (c.Stretches(horizontal, this.Data.Align) ? Math.Min(c.Need(horizontal), c.Min(horizontal)) : c.Need(horizontal)) + c.Data.MarginAt(lead) + c.Data.MarginAt(trail)).DefaultIfEmpty(0f).Max();
 			return widest + this.InsetStart(horizontal) + this.InsetEnd(horizontal);
 		}
 
@@ -433,7 +437,8 @@ namespace EveOPreview.View.Windowless.Layout
 				{
 					pos = start + child.Data.MarginAt(lead);
 					float stretched = size - child.Data.MarginAt(lead) - child.Data.MarginAt(trail);
-					length = Math.Max(need, Math.Min(stretched, child.MaxSize(horizontal) ?? float.MaxValue));
+					// Stretched to the box's size, down to its own least (CrossLeast), not held at its English size (E20)
+					length = Math.Max(Math.Min(need, child.Min(horizontal)), Math.Min(stretched, child.MaxSize(horizontal) ?? float.MaxValue));
 				}
 				else
 				{

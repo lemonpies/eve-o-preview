@@ -12,7 +12,10 @@ namespace EveOPreview.View.Windowless.Layout
 	/// <summary>What a layout found (README section 10): every entry names the view and the element.</summary>
 	public sealed class LayoutReport
 	{
-		/// <summary>English texts MockupText measures more than 1 px wider than their room (wraps otherwise): for.</summary>
+		/// <summary>
+		/// English texts MockupText measures more than EnglishGrowth wider than their room (a text up to that much wider grows its box, E19), or
+		/// wraps otherwise: for the coordinator
+		/// </summary>
 		public List<string> MeasuringDifferences { get; } = new List<string>();
 
 		public List<string> Overlaps { get; } = new List<string>();
@@ -57,9 +60,9 @@ namespace EveOPreview.View.Windowless.Layout
 
 	/// <summary>
 	/// The measure and arrange pass of one view in one language (README sections 3 and 10). English is the floor and stands exactly where the
-	/// mock-up draws it; another language grows a box only past that floor, by the rules of the node kinds (LayoutNode). Nothing is measured
-	/// on the screen: MockupText measures on a bitmap's graphics. The size solver asks for the width the view needs, the height it needs at a
-	/// width, and the arrangement at a size
+	/// mock-up draws it, but for a text MockupText measures a little wider than its box (EnglishGrowth); another language grows a box only
+	/// past that floor, by the rules of the node kinds (LayoutNode). Nothing is measured on the screen: MockupText measures on a bitmap's
+	/// graphics. The size solver asks for the width the view needs, the height it needs at a width, and the arrangement at a size
 	/// </summary>
 	public sealed partial class LayoutPass
 	{
@@ -67,6 +70,18 @@ namespace EveOPreview.View.Windowless.Layout
 
 		/// <summary>Every window's ceiling height in logical px (README section 3: 1024 x 672; a body past it scrolls).</summary>
 		public const float CeilingHeight = 672f;
+
+		/// <summary>
+		/// How much wider than its room an English text MockupText measures may be and still grow its box to fit, pushing what follows as a
+		/// translation does (the coordinator's decision 2026-12-07, E19); a text wider by more stays in its box, a measuring difference
+		/// </summary>
+		public const float EnglishGrowth = 4f;
+
+		/// <summary>
+		/// How much wider than its room an English text may measure and still fit it: 1 px is the synthetic bold's offset MockupText counts and
+		/// the browser's advance doesn't
+		/// </summary>
+		internal const float MeasuringSlack = 1.005f;
 
 		private readonly LayoutTexts _texts;
 		private readonly Dictionary<TextNode, TextRuns> _runs = new Dictionary<TextNode, TextRuns>();
@@ -379,8 +394,8 @@ namespace EveOPreview.View.Windowless.Layout
 			if (!text.Text.Reflows)
 			{
 				float measured = runs.OneLine;
-				// More than 1 px wider: 1 px itself is the synthetic bold's offset MockupText counts and the browser's advance doesn't
-				if (measured - text.Room > 1.005f && !(text.Text.Sample && text.Text.Ellipsis))
+				// Up to EnglishGrowth wider, the box grew to fit it (TextNode.EnglishOver): only a text wider by more is a difference
+				if (measured - text.Room > LayoutPass.EnglishGrowth && !(text.Text.Sample && text.Text.Ellipsis))
 				{
 					report.MeasuringDifferences.Add(FormattableString.Invariant($"{entry} MockupText {measured:0.##} px, room {text.Room:0.##} px (the browser's {text.Text.MaxContent - text.Insets:0.##} px)"));
 				}
