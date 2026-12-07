@@ -180,6 +180,8 @@ namespace EveOPreview.View.Windowless
 			if (this._drag != null)
 			{
 				this._dropTarget = this.DropTargetAt(point);
+				this._dragPoint = point;
+				this.Invalidate();
 				return;
 			}
 

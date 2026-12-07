@@ -191,6 +191,10 @@ namespace EveOPreview.View.Windowless
 			[(ElementKind.TabStrip, "Line.Selected", StateSlot.Pressed)] = new StateLook { Fill = S(35, 35, 38, 210, 222, 234), Text = S(224, 224, 228, 15, 23, 42) },
 			// 00:4889, light 00:5070 (.opt.sel.prs)
 			[(ElementKind.Segmented, "Inline.Selected", StateSlot.Pressed)] = new StateLook { Fill = S(22, 54, 74, 176, 222, 250), Border = S(56, 189, 248, 3, 105, 161), Text = S(224, 242, 254, 12, 74, 110) },
+			// 00:3994, light 00:4049 (.dnd-line)
+			[(ElementKind.ListBox, "Reorder", StateSlot.DropPlace)] = new StateLook { Fill = S(56, 189, 248, 2, 132, 199) },
+			// 00:3834, light 00:3900 (.tbox.drop-active)
+			[(ElementKind.ListBox, "Target", StateSlot.DropPlace)] = new StateLook { Border = S(56, 189, 248, 2, 132, 199) },
 		};
 
 		// A state colour: its dark and its light value
