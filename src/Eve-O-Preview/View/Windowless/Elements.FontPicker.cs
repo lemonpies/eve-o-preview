@@ -4,6 +4,7 @@ using System.Drawing;
 using System.Globalization;
 using System.Linq;
 using System.Windows.Forms;
+using EveOPreview.Configuration.Implementation;
 
 namespace EveOPreview.View.Windowless
 {
@@ -25,7 +26,10 @@ namespace EveOPreview.View.Windowless
 		public string Sample { get; init; } = "Valkyrie Prime — Jita";
 
 		/// <summary>The preview's description: {0} the font, {1} the size, {2} the style.</summary>
-		public string Description { get; init; } = "{0}, {1} pt {2}";
+		public string Description { get; init; } = FontPickerTexts.EnglishDescription;
+
+		/// <summary>The English description, used when a translation's placeholders are broken.</summary>
+		internal const string EnglishDescription = "{0}, {1} pt {2}";
 
 		public string Reset { get; init; } = "Reset to default";
 
@@ -108,7 +112,7 @@ namespace EveOPreview.View.Windowless
 		internal PreviewElement Preview => this._preview;
 
 		/// <summary>The preview's description of the chosen font ("Microsoft Sans Serif, 9 pt Bold").</summary>
-		public string Description => string.Format(CultureInfo.CurrentCulture, this._texts.Description, this.Chosen.Family, this.Chosen.Size, this._texts.Styles[FontPickerBody.IndexOf(this.Chosen.Style)]);
+		public string Description => LocalizationExtensions.Format(this._texts.Description, FontPickerTexts.EnglishDescription, this.Chosen.Family, this.Chosen.Size, this._texts.Styles[FontPickerBody.IndexOf(this.Chosen.Style)]);
 
 		public string Sample => this._texts.Sample;
 
