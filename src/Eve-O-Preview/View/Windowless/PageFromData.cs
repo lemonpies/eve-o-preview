@@ -169,6 +169,12 @@ namespace EveOPreview.View.Windowless
 			string text = PageFromData.TextOf(data, texts, language);
 			Token textToken = PageFromData.TokenOf(data, "text") ?? Token.Text;
 			FontRole role = TextRuns.RoleOf(data.Text?.Role);
+			if (data.Glyph != null && (data.Kind == nameof(ElementKind.Label) || data.Kind == nameof(ElementKind.Icon)) && data.Icon == null)
+			{
+				// The glyph rule: a symbols-only text no IconName and no kind draws
+				return new GlyphElement(data.Name, data.Glyph, data.GlyphPx, data.GlyphBold, textToken);
+			}
+
 			switch (data.Kind)
 			{
 				case nameof(ElementKind.Label):
@@ -199,6 +205,10 @@ namespace EveOPreview.View.Windowless
 						// A glyph button (the title bar's "−" and "×", a dialog's close) draws its glyph at the glyph's own size
 						BareIconSize = data.Icon == nameof(IconName.Cross) || data.Icon == nameof(IconName.Minimize) ? IconRegistry.CrossWidth : 12f,
 						Enabled = data.State != nameof(ElementStates.Disabled),
+						// A button whose only content is a glyph of the glyph rule (00's small "▲" button)
+						Glyph = data.Icon == null ? data.Glyph : null,
+						GlyphPx = data.GlyphPx,
+						GlyphBold = data.GlyphBold,
 					};
 				case nameof(ElementKind.TextField):
 					// A box drawn with its placeholder (.tb.ph) or with a value (the rename dialog's name)
@@ -253,12 +263,13 @@ namespace EveOPreview.View.Windowless
 			Token? fill = PageFromData.TokenOf(data, "fill");
 			Token? border = PageFromData.TokenOf(data, "border");
 			bool root = data.Parent == null;
-			if (fill == null && border == null && !root)
+			if (fill == null && border == null && !root && !data.ScrollPastCeiling)
 			{
 				return null;
 			}
 
-			BoxElement box = new BoxElement(data.Name) { Fill = fill, Radius = data.Radius?[0] ?? 0f };
+			// A body that scrolls past the ceiling is an element of its own, which shows its children inside it only
+			BoxElement box = new BoxElement(data.Name) { Fill = fill, Radius = data.Radius?[0] ?? 0f, Clips = data.ScrollPastCeiling };
 			float[] widths = data.Border ?? new float[4];
 			if (border.HasValue && widths.All(w => w > 0f))
 			{

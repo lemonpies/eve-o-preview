@@ -158,6 +158,14 @@ namespace EveOPreview.View.Windowless.Layout
 						continue;
 					}
 
+					// An inline element with text (a bold run, a key chip) stands where its run is laid out, as wide as its text, where its text is
+					// drawn; in English it keeps its box
+					if (run.Text != null && !this.AsEnglish(pass))
+					{
+						child.ArrangeX(pass, run.X, run.Width);
+						continue;
+					}
+
 					// The English text laid out in its English box gives the element's English run place: the element moves as its run moved
 					float x = english.TryGetValue(run.Element, out (float X, int Line) at) && at.Line == k ? child.Floor.X + (run.X - at.X) : run.X;
 

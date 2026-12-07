@@ -237,6 +237,26 @@ namespace EveOPreview.View.Windowless.Layout
 		[JsonProperty("icon")]
 		public string Icon { get; set; }
 
+		/// <summary>
+		/// A text of symbols only that no IconName and no kind draws (a grip "⋮⋮", a rank "#", a "▲"): the glyph rule draws it as text centred in
+		/// the box, at its CSS size and weight (EngineFonts.GlyphFamily)
+		/// </summary>
+		[JsonProperty("glyph")]
+		public string Glyph { get; set; }
+
+		[JsonProperty("glyphPx")]
+		public float GlyphPx { get; set; }
+
+		[JsonProperty("glyphBold")]
+		public bool GlyphBold { get; set; }
+
+		/// <summary>
+		/// A body that scrolls once its window reaches the ceiling height (from 03-characters-more-settings-window.html section 1): the window
+		/// grows with it up to 672 px; past that the rest stays pinned and this body scrolls in what is left
+		/// </summary>
+		[JsonProperty("scrollPastCeiling")]
+		public bool ScrollPastCeiling { get; set; }
+
 		/// <summary>The Token of each colour the element draws: fill, border, text ("sample" for a sample value).</summary>
 		[JsonProperty("tokens")]
 		public Dictionary<string, string> Tokens { get; set; } = new Dictionary<string, string>();

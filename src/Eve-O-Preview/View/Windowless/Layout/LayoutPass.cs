@@ -65,6 +65,9 @@ namespace EveOPreview.View.Windowless.Layout
 	{
 		public const string English = "en-US";
 
+		/// <summary>Every window's ceiling height in logical px (README section 3: 1024 x 672; a body past it scrolls).</summary>
+		public const float CeilingHeight = 672f;
+
 		private readonly LayoutTexts _texts;
 		private readonly Dictionary<TextNode, TextRuns> _runs = new Dictionary<TextNode, TextRuns>();
 		private readonly Dictionary<TextNode, Dictionary<string, (float X, int Line)>> _englishPlaces = new Dictionary<TextNode, Dictionary<string, (float, int)>>();
@@ -204,13 +207,28 @@ namespace EveOPreview.View.Windowless.Layout
 			return this.Root.NeedH;
 		}
 
+		/// <summary>
+		/// The window height the view needs at a width with a ceiling: its height, or the ceiling where a body that scrolls past the ceiling
+		/// (ScrollBodyNode) takes the rest; never below the least the window can hold
+		/// </summary>
+		public float WindowHeight(float width, float ceiling)
+		{
+			float need = this.MeasureHeight(width);
+			return this.Root.HoldsScrollBody && need > ceiling + 0.01f ? Math.Max(this.Root.MinH, ceiling) : need;
+		}
+
+		// The least height a view is arranged at: its need; where a body scrolls past the ceiling and the need is past it, the ceiling (never
+		// below the least the window can hold): below the ceiling such a window grows as any other (review R1)
+		private float LeastHeight => this.Root.HoldsScrollBody ? Math.Min(this.Root.NeedH, Math.Max(this.Root.MinH, LayoutPass.CeilingHeight)) : this.Root.NeedH;
+
 		/// <summary>The view laid out at a size (logical px at 100 %), scaled, with its report.</summary>
 		public LayoutResult Arrange(float width, float height, float scale = 1f)
 		{
 			this._readings.Clear();
 			this.MeasureHeight(width);
-			this.Root.ArrangeY(this, 0f, Math.Max(height, this.Root.NeedH));
-			LayoutResult result = new LayoutResult { Size = new SizeF(width * scale, Math.Max(height, this.Root.NeedH) * scale) };
+			float arranged = Math.Max(height, this.LeastHeight);
+			this.Root.ArrangeY(this, 0f, arranged);
+			LayoutResult result = new LayoutResult { Size = new SizeF(width * scale, arranged * scale) };
 			foreach (LayoutNode node in this.Root.Descendants())
 			{
 				result.Bounds[node.Name] = LayoutPass.Scale(node.Bounds, scale);
@@ -251,7 +269,11 @@ namespace EveOPreview.View.Windowless.Layout
 			LayoutLine scaled = new LayoutLine { Top = line.Top * scale, Height = line.Height * scale, Width = line.Width * scale };
 			foreach (LayoutRun run in line.Runs)
 			{
-				scaled.Runs.Add(new LayoutRun { Text = run.Text, Role = run.Role, Element = run.Element, X = run.X * scale, Width = run.Width * scale });
+				scaled.Runs.Add(new LayoutRun
+				{
+					Text = run.Text, Role = run.Role, Element = run.Element, X = run.X * scale, Width = run.Width * scale,
+					TextInset = run.TextInset * scale, TextInsetEnd = run.TextInsetEnd * scale,
+				});
 			}
 
 			return scaled;
@@ -316,7 +338,11 @@ namespace EveOPreview.View.Windowless.Layout
 					continue;
 				}
 
-				float over = LayoutPass.Outside(node.Bounds, parent.Bounds) - LayoutPass.Outside(node.Floor, parent.Floor);
+				// A list's or a scrolling body's content runs on below it (README section 3): what doesn't fit down is scrolled to, not cut, so
+				// only leaving sideways counts there. And only past the parent's edge, beyond what English already drew there (a child that moved
+				// nearer an edge and stays inside, a wizard step's number in its step, is no finding)
+				bool scrolls = parent is ScrollAreaNode || (parent is ScrollBodyNode body && body.Scrolls);
+				float over = LayoutPass.Outside(node.Bounds, parent.Bounds, scrolls) - Math.Max(0f, LayoutPass.Outside(node.Floor, parent.Floor, scrolls));
 				if (over > 0.5f)
 				{
 					report.LeavesBox.Add(FormattableString.Invariant($"{view}/{node.Name} leaves {parent.Name} by {over:0.##} px"));
@@ -360,9 +386,10 @@ namespace EveOPreview.View.Windowless.Layout
 			}
 		}
 
-		private static float Outside(RectangleF child, RectangleF parent)
+		private static float Outside(RectangleF child, RectangleF parent, bool acrossOnly = false)
 		{
-			return Math.Max(Math.Max(parent.X - child.X, child.Right - parent.Right), Math.Max(parent.Y - child.Y, child.Bottom - parent.Bottom));
+			float across = Math.Max(parent.X - child.X, child.Right - parent.Right);
+			return acrossOnly ? across : Math.Max(across, Math.Max(parent.Y - child.Y, child.Bottom - parent.Bottom));
 		}
 
 		private static float Overlap(RectangleF a, RectangleF b)

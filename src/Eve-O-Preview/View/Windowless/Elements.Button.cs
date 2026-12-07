@@ -55,6 +55,13 @@ namespace EveOPreview.View.Windowless
 		/// <summary>A bare button's icon square in logical px (the glyph's own size: 6 for the "×" and "−", 12 for an icon).</summary>
 		public float BareIconSize { get; set; } = 12f;
 
+		/// <summary>A glyph of the glyph rule in place of a text (00's small "▲" button), centred, at its CSS size and weight; or null.</summary>
+		public string Glyph { get; set; }
+
+		public float GlyphPx { get; set; }
+
+		public bool GlyphBold { get; set; }
+
 		public override bool Focusable => true;
 
 		public override AccessibleRole Role => AccessibleRole.PushButton;
@@ -278,6 +285,12 @@ namespace EveOPreview.View.Windowless
 			}
 
 			context.Box(this.Bounds, ButtonRadius, fill, border);
+			if (this.Glyph != null)
+			{
+				context.GlyphText(this.Glyph, this.GlyphPx, this.GlyphBold, text, this.Bounds);
+				return;
+			}
+
 			if (this.LayoutLines != null)
 			{
 				if (this.Icon.HasValue && this.TryPlace("svg", out RectangleF place))

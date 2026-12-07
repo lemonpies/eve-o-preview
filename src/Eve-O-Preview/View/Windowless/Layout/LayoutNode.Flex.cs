@@ -35,6 +35,8 @@ namespace EveOPreview.View.Windowless.Layout
 			// flex-grow item holds from the browser's free space
 			public float Least;
 			public float Spare;
+			// How much a body that scrolls past the ceiling can give up down (ScrollBodyNode): only where its window is capped
+			public float Shrink;
 		}
 
 		private List<Item> Items(bool horizontal)
@@ -57,6 +59,7 @@ namespace EveOPreview.View.Windowless.Layout
 				bool flexible = !item.Spacer && child.Data.Grow > 0;
 				item.Least = item.Spacer ? 0f : (flexible ? Math.Min(child.Need(horizontal), child.Min(horizontal)) : child.Need(horizontal));
 				item.Spare = flexible ? Math.Max(0f, item.Floor - item.Least) : 0f;
+				item.Shrink = !horizontal && child.HoldsScrollBody ? Math.Max(0f, item.Least - child.Min(false)) : 0f;
 				cursor = LayoutNode.Start(child.Floor, horizontal) + item.Floor + item.MarginTrail;
 				items.Add(item);
 			}
@@ -81,7 +84,7 @@ namespace EveOPreview.View.Windowless.Layout
 			List<Item> items = this.Items(horizontal);
 			float growth = items.Where(i => !i.Spacer).Sum(i => Math.Max(0f, i.Node.Need(horizontal) - i.Floor));
 			float floor = this.FloorSize(horizontal);
-			float least = this.InsetStart(horizontal) + this.InsetEnd(horizontal) + items.Sum(i => i.Least + i.MarginLead + i.MarginTrail + i.MinBefore);
+			float least = this.InsetStart(horizontal) + this.InsetEnd(horizontal) + items.Sum(i => i.Least - i.Shrink + i.MarginLead + i.MarginTrail + i.MinBefore);
 			// A box of fixed size along this axis passes a second line's height on whole (README section 3: a second line adds a line height)
 			if (!horizontal && this.FixedSize(false) != null)
 			{
@@ -251,6 +254,10 @@ namespace EveOPreview.View.Windowless.Layout
 			(float start, float size) = this.Content(horizontal);
 			float fixedPart = items.Sum(i => i.Least + i.MarginLead + i.MarginTrail + i.MinBefore);
 			float free = size - fixedPart;
+			// A window capped at the ceiling: its scrolling body gives up the height the rest needs
+			float shrink = items.Sum(i => i.Shrink);
+			float cut = Math.Min(shrink, Math.Max(0f, -free));
+			free += cut;
 			// The mock-up's own overflow (children taller than their box in the browser too) is no finding
 			float englishFree = this.FloorContent(horizontal).Size - items.Sum(i => (i.Spacer ? 0f : i.Floor - i.Spare) + i.MarginLead + i.MarginTrail + i.MinBefore);
 			float slack = this.Slack(items);
@@ -299,7 +306,7 @@ namespace EveOPreview.View.Windowless.Layout
 			{
 				Item item = items[i];
 				cursor += item.MinBefore + before[i] + item.MarginLead;
-				float length = item.Spacer ? spacer[i] + extra[i] : item.Least + spare[i] + extra[i];
+				float length = item.Spacer ? spacer[i] + extra[i] : item.Least + spare[i] + extra[i] - (shrink > 0f ? cut * item.Shrink / shrink : 0f);
 				if (horizontal)
 				{
 					item.Node.ArrangeX(pass, cursor, length);
@@ -515,6 +522,37 @@ namespace EveOPreview.View.Windowless.Layout
 				this.NeedH = this.Floor.Height;
 				this.MinH = this.Floor.Height;
 			}
+		}
+	}
+
+	/// <summary>
+	/// A window's body that scrolls past the ceiling (03-characters-more-settings-window.html section 1): the window grows with it up to the
+	/// ceiling height (672 px), and past that the rest of the window stays pinned while this body keeps its content at its full height and shows
+	/// what fits (the scroll offset 0, its top). It needs its content's height, and can give all of it up but its padding
+	/// </summary>
+	public sealed class ScrollBodyNode : FlexNode
+	{
+		public ScrollBodyNode(ElementData data) : base(data, false)
+		{
+		}
+
+		/// <summary>Whether the last arrangement gave it less height than its content needs: it scrolls.</summary>
+		public bool Scrolls { get; private set; }
+
+		protected override void AdjustNeeds(LayoutPass pass, bool horizontal)
+		{
+			if (!horizontal)
+			{
+				this.MinH = this.InsetStart(false) + this.InsetEnd(false);
+			}
+		}
+
+		internal override void ArrangeY(LayoutPass pass, float y, float height)
+		{
+			// The content stands at its full height from the top; the body shows the part that fits
+			base.ArrangeY(pass, y, Math.Max(height, this.NeedH));
+			this.Bounds.Height = height;
+			this.Scrolls = height < this.NeedH - 0.01f;
 		}
 	}
 

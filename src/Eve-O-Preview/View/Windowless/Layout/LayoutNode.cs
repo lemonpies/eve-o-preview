@@ -50,6 +50,11 @@ namespace EveOPreview.View.Windowless.Layout
 
 		protected IEnumerable<LayoutNode> Flow => this.Children.Where(c => !c.Data.IsAbsolute);
 
+		private bool? _holdsScrollBody;
+
+		/// <summary>Whether it is, or holds, a body that scrolls past the ceiling: only such a box gives up height in a capped window.</summary>
+		internal bool HoldsScrollBody => this._holdsScrollBody ??= this is ScrollBodyNode || this.Children.Any(c => c.HoldsScrollBody);
+
 		public IEnumerable<LayoutNode> Descendants()
 		{
 			yield return this;
@@ -70,6 +75,9 @@ namespace EveOPreview.View.Windowless.Layout
 			{
 				case "text":
 					node = data.Growth == "D1" ? new LabelColumnNode(data) : new TextNode(data);
+					break;
+				case "column" when data.ScrollPastCeiling:
+					node = new ScrollBodyNode(data);
 					break;
 				case "row" when data.Scroll:
 				case "column" when data.Scroll:

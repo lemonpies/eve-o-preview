@@ -68,7 +68,9 @@ namespace EveOPreview.View.Windowless
 
 			float scale = this.EngineScale;
 			float width = Math.Max(view.Size.Width, this.ClientSize.Width / scale);
-			float height = Math.Max(view.Size.Height, this.ClientSize.Height / scale);
+			// A view whose body scrolls past the ceiling is at least the ceiling's height, not its full drawn height
+			bool scrollBody = view.Elements.Any(e => e.ScrollPastCeiling);
+			float height = Math.Max(scrollBody ? Math.Min(view.Size.Height, LayoutPass.CeilingHeight) : view.Size.Height, this.ClientSize.Height / scale);
 			LayoutPass pass = new LayoutPass(view, this._language, this._layoutTexts);
 			foreach (KeyValuePair<string, TextForm> form in this.LayoutForms)
 			{
