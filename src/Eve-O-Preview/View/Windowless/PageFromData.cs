@@ -263,13 +263,20 @@ namespace EveOPreview.View.Windowless
 			Token? fill = PageFromData.TokenOf(data, "fill");
 			Token? border = PageFromData.TokenOf(data, "border");
 			bool root = data.Parent == null;
-			if (fill == null && border == null && !root && !data.ScrollPastCeiling)
+			if (fill == null && border == null && !root && !data.ScrollPastCeiling && data.Text == null)
 			{
 				return null;
 			}
 
-			// A body that scrolls past the ceiling is an element of its own, which shows its children inside it only
-			BoxElement box = new BoxElement(data.Name) { Fill = fill, Radius = data.Radius?[0] ?? 0f, Clips = data.ScrollPastCeiling };
+			// A body that scrolls past the ceiling is an element of its own, which shows its children inside it only; a box with a text of its
+			// own draws it (06's footer)
+			BoxElement box = new BoxElement(data.Name)
+			{
+				Fill = fill,
+				Radius = data.Radius?[0] ?? 0f,
+				Clips = data.ScrollPastCeiling,
+				TextInk = data.Text != null ? PageFromData.TokenOf(data, "text") ?? Token.Text : (Token?)null,
+			};
 			float[] widths = data.Border ?? new float[4];
 			if (border.HasValue && widths.All(w => w > 0f))
 			{
