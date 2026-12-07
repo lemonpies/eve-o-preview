@@ -80,6 +80,19 @@ namespace EveOPreview.View.Windowless
 
 		public string Placeholder { get; set; }
 
+		/// <summary>Whether the layout's text is the box's placeholder (built from a mock-up's .tb.ph): a change of language re-texts it.</summary>
+		internal bool PlaceholderFromLayout { get; init; }
+
+		internal override void TakeLayoutText(string text)
+		{
+			base.TakeLayoutText(text);
+			if (this.PlaceholderFromLayout && this.Placeholder != text)
+			{
+				this.Placeholder = text;
+				this.Invalidate();
+			}
+		}
+
 		public override string Value => this._box.Text;
 
 		/// <summary>The text box's text (setting it puts the caret after it).</summary>

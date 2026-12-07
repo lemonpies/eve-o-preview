@@ -70,11 +70,12 @@ namespace EveOPreview.View.Windowless.Layout
 
 		/// <summary>
 		/// Whether the text is drawn as in English: English itself, and sample data (the same in every language, README 8.8) in any language
-		/// but zh-CN, which draws in another font (README section 2)
+		/// but zh-CN, which draws in another font (README section 2); a key-less text composed of translated parts (the search result's
+		/// page and label) is a translation, measured as one
 		/// </summary>
 		internal bool AsEnglish(LayoutPass pass)
 		{
-			return (pass.IsEnglish && !pass.MeasureEveryText) || (this.Text.Key == null && !EngineFonts.IsChinese(pass.Language));
+			return (pass.IsEnglish && !pass.MeasureEveryText) || (this.Text.Key == null && !this.Text.Composed && !EngineFonts.IsChinese(pass.Language));
 		}
 
 		internal float OwnNeedW(LayoutPass pass)

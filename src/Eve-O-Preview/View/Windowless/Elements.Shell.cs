@@ -87,7 +87,8 @@ namespace EveOPreview.View.Windowless
 			this.LayoutItems();
 		}
 
-		internal void ItemChosen(MenuItemElement item)
+		/// <summary>An item chosen by a click (byKeyboard false) or by Enter, Space or a screen reader: another page opens, or the open one pulses.</summary>
+		internal void ItemChosen(MenuItemElement item, bool byKeyboard)
 		{
 			int index = this.Items.ToList().IndexOf(item);
 			if (this._focused >= 0)
@@ -97,7 +98,7 @@ namespace EveOPreview.View.Windowless
 
 			if (index == this._selected)
 			{
-				item.Pulse();
+				item.Pulse(byKeyboard);
 				return;
 			}
 
@@ -156,7 +157,7 @@ namespace EveOPreview.View.Windowless
 			MenuItemElement item = this.FocusedItem ?? (this._selected >= 0 ? this.Items[this._selected] : null);
 			if (item != null)
 			{
-				this.ItemChosen(item);
+				this.ItemChosen(item, true);
 			}
 		}
 
@@ -234,7 +235,7 @@ namespace EveOPreview.View.Windowless
 	}
 
 	/// <summary>
-	/// One side-menu item (05-profiles.geometry.txt "it", "it sel", "bar"): 8 px in, its 12 px icon, 8 px, its text; selected: the selected
+	/// One side-menu item (06-profiles.geometry.txt "it", "it.sel", "bar"): 8 px in, its 12 px icon, 8 px, its text; selected: the selected
 	/// back (radius 5), the text bold in the selected colour, the icon and the 3 x 18 bar (2 px in, radius 3) in the accent colour
 	/// </summary>
 	public partial class MenuItemElement : Element
@@ -276,12 +277,12 @@ namespace EveOPreview.View.Windowless
 
 		public override void Click(PointF point)
 		{
-			this.Menu?.ItemChosen(this);
+			this.Menu?.ItemChosen(this, false);
 		}
 
 		public override void Activate()
 		{
-			this.Menu?.ItemChosen(this);
+			this.Menu?.ItemChosen(this, true);
 		}
 
 		public override void Paint(PaintContext context)

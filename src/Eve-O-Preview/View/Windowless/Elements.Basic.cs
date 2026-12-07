@@ -6,7 +6,8 @@ namespace EveOPreview.View.Windowless
 {
 	/// <summary>
 	/// A drawn box: a window band, a card, a list's frame, a body. Its fill and 1 px border (inside the box) by token, its corner radius in
-	/// logical px, and 1 px lines along any of its edges (the top bar's bottom line, the footer's top line, the side menu's right line)
+	/// logical px, and 1 px lines along any of its edges (the top bar's bottom line, the footer's top line, the side menu's right line). A box
+	/// the mock-up writes a text in (06's footer) draws its laid-out text in its text token
 	/// </summary>
 	public class BoxElement : Element
 	{
@@ -29,6 +30,9 @@ namespace EveOPreview.View.Windowless
 
 		public Token? RightLine { get; set; }
 
+		/// <summary>The colour of the box's own text (its LayoutLines), or null for a box without text.</summary>
+		public Token? TextInk { get; set; }
+
 		/// <summary>A press on the box and a drag move the borderless window (its background: the top bar, the window's empty parts).</summary>
 		public bool MovesWindowOnDrag { get; set; }
 
@@ -39,11 +43,16 @@ namespace EveOPreview.View.Windowless
 
 		public override bool ClipsChildren => this.Clips;
 
-		public override AccessibleRole Role => AccessibleRole.Grouping;
+		public override AccessibleRole Role => this.TextInk.HasValue ? AccessibleRole.StaticText : AccessibleRole.Grouping;
 
 		public override void Paint(PaintContext context)
 		{
 			context.Box(this.Bounds, this.Radius, this.Fill, this.Border);
+			if (this.TextInk.HasValue && this.LayoutLines != null)
+			{
+				LayoutText.Draw(context, this.LayoutLines, this.TextInk.Value);
+			}
+
 			Rectangle device = context.Device(this.Bounds);
 			if (this.TopLine.HasValue)
 			{

@@ -153,7 +153,7 @@ namespace EveOPreview.View.Windowless
 				return string.Empty;
 			}
 
-			string text = language == LayoutPass.English || node.Text.Key == null ? node.Text.Source : texts(node, language);
+			string text = texts(node, language);
 			return PageFromData.Markers.Replace(text ?? string.Empty, string.Empty).Trim();
 		}
 
@@ -213,7 +213,7 @@ namespace EveOPreview.View.Windowless
 				case nameof(ElementKind.TextField):
 					// A box drawn with its placeholder (.tb.ph) or with a value (the rename dialog's name)
 					return data.Classes != null && data.Classes.Split(' ').Contains("ph")
-						? new TextFieldElement(data.Name, string.Empty, text)
+						? new TextFieldElement(data.Name, string.Empty, text) { PlaceholderFromLayout = true }
 						: new TextFieldElement(data.Name, text, string.Empty);
 				case nameof(ElementKind.ListRow):
 					return new ListRowElement(data.Name, text);
@@ -253,7 +253,7 @@ namespace EveOPreview.View.Windowless
 		private static List<string> Parts(ElementData data, LayoutTexts texts, string language)
 		{
 			return data.Descendants().Skip(1).Where(d => d.Text != null)
-				.Select(d => PageFromData.Markers.Replace(language == LayoutPass.English || d.Text.Key == null ? d.Text.Source : texts(d, language), string.Empty).Trim())
+				.Select(d => PageFromData.Markers.Replace(texts(d, language), string.Empty).Trim())
 				.ToList();
 		}
 
@@ -263,13 +263,20 @@ namespace EveOPreview.View.Windowless
 			Token? fill = PageFromData.TokenOf(data, "fill");
 			Token? border = PageFromData.TokenOf(data, "border");
 			bool root = data.Parent == null;
-			if (fill == null && border == null && !root && !data.ScrollPastCeiling)
+			if (fill == null && border == null && !root && !data.ScrollPastCeiling && data.Text == null)
 			{
 				return null;
 			}
 
-			// A body that scrolls past the ceiling is an element of its own, which shows its children inside it only
-			BoxElement box = new BoxElement(data.Name) { Fill = fill, Radius = data.Radius?[0] ?? 0f, Clips = data.ScrollPastCeiling };
+			// A body that scrolls past the ceiling is an element of its own, which shows its children inside it only; a box with a text of its
+			// own draws it (06's footer)
+			BoxElement box = new BoxElement(data.Name)
+			{
+				Fill = fill,
+				Radius = data.Radius?[0] ?? 0f,
+				Clips = data.ScrollPastCeiling,
+				TextInk = data.Text != null ? PageFromData.TokenOf(data, "text") ?? Token.Text : (Token?)null,
+			};
 			float[] widths = data.Border ?? new float[4];
 			if (border.HasValue && widths.All(w => w > 0f))
 			{
