@@ -120,7 +120,7 @@ namespace EveOPreview.View.Windowless
 		}
 
 		// The window's shape: the popup's rounded box and its shadow's, 2 px to the right and below (the corners outside both show nothing)
-		private static Region Outline(Rectangle popup, int shadow, int radius)
+		internal static Region Outline(Rectangle popup, int shadow, int radius)
 		{
 			using (GraphicsPath box = PaintContext.RoundedPath(popup, radius))
 			using (GraphicsPath behind = PaintContext.RoundedPath(new Rectangle(popup.Left + shadow, popup.Top + shadow, popup.Width, popup.Height), radius))

@@ -93,10 +93,33 @@ namespace EveOPreview.View.Windowless
 
 		private float InnerHeight => Math.Max(0f, this.Bounds.Height - 2f - (2f * this.RowsInset));
 
-		private float ContentHeight => this.Rows.Count * this.RowHeight;
+		/// <summary>A row's height at a width of the rows: the list's one row height, unless a list's rows wrap (the search's results).</summary>
+		protected virtual float HeightOf(ListRowElement row, float width)
+		{
+			return this.RowHeight;
+		}
+
+		private float RowsWidth(bool scrolls) => this.Bounds.Width - 2f - (scrolls ? ScrollBarWidth : 0f);
+
+		private float ContentHeightAt(float width) => this.Rows.Sum(row => this.HeightOf(row, width));
+
+		private float ContentHeight => this.ContentHeightAt(this.RowsWidth(this.Scrolls));
 
 		/// <summary>Whether the rows don't fit, so the scroll bar shows.</summary>
-		public bool Scrolls => this.ContentHeight > this.InnerHeight + 0.01f;
+		public bool Scrolls => this.ContentHeightAt(this.RowsWidth(false)) > this.InnerHeight + 0.01f;
+
+		// Where a row starts below the first one's top, at the rows' width
+		private float TopOf(int index, float width)
+		{
+			IReadOnlyList<ListRowElement> rows = this.Rows;
+			float top = 0f;
+			for (int i = 0; i < index && i < rows.Count; i++)
+			{
+				top += this.HeightOf(rows[i], width);
+			}
+
+			return top;
+		}
 
 		private float MaxScroll => Math.Max(0f, this.ContentHeight - this.InnerHeight);
 
@@ -135,11 +158,13 @@ namespace EveOPreview.View.Windowless
 		{
 			IReadOnlyList<ListRowElement> rows = this.Rows;
 			this._scroll = Math.Min(Math.Max(0f, this._scroll), this.MaxScroll);
-			float width = this.Bounds.Width - 2f - (this.Scrolls ? ScrollBarWidth : 0f);
+			float width = this.RowsWidth(this.Scrolls);
+			float top = this.InnerTop - this._scroll;
 			for (int i = 0; i < rows.Count; i++)
 			{
-				RectangleF target = new RectangleF(this.Bounds.Left + 1f, this.InnerTop + (i * this.RowHeight) - this._scroll, width, this.RowHeight);
-				rows[i].MoveTo(target);
+				float height = this.HeightOf(rows[i], width);
+				rows[i].MoveTo(new RectangleF(this.Bounds.Left + 1f, top, width, height));
+				top += height;
 			}
 
 			this.Canvas?.Invalidate();
@@ -157,14 +182,16 @@ namespace EveOPreview.View.Windowless
 				return;
 			}
 
-			float top = index * this.RowHeight;
+			float width = this.RowsWidth(this.Scrolls);
+			float top = this.TopOf(index, width);
+			float height = index < this.Rows.Count ? this.HeightOf(this.Rows[index], width) : this.RowHeight;
 			if (top < this._scroll)
 			{
 				this._scroll = top;
 			}
-			else if (top + this.RowHeight > this._scroll + this.InnerHeight)
+			else if (top + height > this._scroll + this.InnerHeight)
 			{
-				this._scroll = top + this.RowHeight - this.InnerHeight;
+				this._scroll = top + height - this.InnerHeight;
 			}
 
 			this.LayoutRows();
@@ -288,7 +315,18 @@ namespace EveOPreview.View.Windowless
 		/// <summary>The index a row dropped at a point takes: the row under the point (the end below the last).</summary>
 		public int DropIndex(PointF point)
 		{
-			int index = (int)Math.Floor((point.Y - this.InnerTop + this._scroll) / this.RowHeight);
+			float y = point.Y - this.InnerTop + this._scroll;
+			float width = this.RowsWidth(this.Scrolls);
+			int index = 0;
+			for (float bottom = 0f; index < this.Rows.Count; index++)
+			{
+				bottom += this.HeightOf(this.Rows[index], width);
+				if (y < bottom)
+				{
+					break;
+				}
+			}
+
 			return Math.Max(0, Math.Min(this.Rows.Count - 1, index));
 		}
 
@@ -416,7 +454,8 @@ namespace EveOPreview.View.Windowless
 			context.HorizontalHairline(device, false, line);
 			if (this.Selected)
 			{
-				context.Box(new RectangleF(this.Bounds.Left + BarLeft, this.Bounds.Top + BarInset, BarWidth, this.Bounds.Height - (2 * BarInset)), BarRadius, Token.RowSelectedBar, null);
+				// The bar stands 5 px inside the row above its 1 px line (06 159-160: top 5, bottom 5 of the padding box; 31.69 in a 42.69 row, 06 476)
+				context.Box(new RectangleF(this.Bounds.Left + BarLeft, this.Bounds.Top + BarInset, BarWidth, this.Bounds.Height - 1f - (2 * BarInset)), BarRadius, Token.RowSelectedBar, null);
 			}
 		}
 	}

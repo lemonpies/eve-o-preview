@@ -31,6 +31,7 @@ namespace EveOPreview.View.Windowless
 		private float _shiftDuration;
 		private long? _nudgeStart;
 		private long? _pulseStart;
+		private Ink _pulseFrom = Token.NavSelectedBack;
 		private bool _down;
 		private Timer _timer;
 
@@ -57,18 +58,20 @@ namespace EveOPreview.View.Windowless
 
 		private Palette Colours => this.Canvas?.Palette ?? Palette.Current;
 
-		// The look of a state: selected or not, held down or not (SM 371-393, 472-479, light 500-506)
+		// The look of a state: selected or not, held down or not (SM 371-393, 472-479, light 500-506); under the pointer and not held, the
+		// hover look (SM 396, 402, 471, 477; 00 2611, 2617): the transitions end there while the pointer stays on the item
 		private PressLook Target(bool selected, bool down)
 		{
 			Palette p = this.Colours;
+			StateLook hover = !down && (this.State & ElementStates.Hovered) != 0 ? Palette.Look(ElementKind.MenuItem, selected ? "Selected" : "Plain", StateSlot.Hover) : null;
 			if (selected)
 			{
-				return new PressLook { Back = p[Token.NavSelectedBack], Text = p[Token.NavSelectedText], Icon = p[Token.Accent], Shift = down ? HeldShift : 0f, BarOpacity = 1f, BarScale = 1f, Bold = true };
+				return new PressLook { Back = p[hover?.Fill ?? Token.NavSelectedBack], Text = p[hover?.Text ?? Token.NavSelectedText], Icon = p[Token.Accent], Shift = down ? HeldShift : 0f, BarOpacity = 1f, BarScale = 1f, Bold = true };
 			}
 
 			return down
 				? new PressLook { Back = p[Token.NavHeldBack], Text = p[Token.NavHeldText], Icon = p[Token.NavIcon], Shift = HeldShift, BarOpacity = 0f, BarScale = BarRestScale }
-				: new PressLook { Back = p[Token.NavBack], Text = p[Token.NavText], Icon = p[Token.NavIcon], Shift = 0f, BarOpacity = 0f, BarScale = BarRestScale };
+				: new PressLook { Back = p[hover?.Fill ?? Token.NavBack], Text = p[hover?.Text ?? Token.NavText], Icon = p[Token.NavIcon], Shift = 0f, BarOpacity = 0f, BarScale = BarRestScale };
 		}
 
 		/// <summary>cubic-bezier(0.2, 0, 0, 1) at a time fraction: the share of the change done (0.5 of the time: 0.878, SM 404).</summary>
@@ -145,7 +148,7 @@ namespace EveOPreview.View.Windowless
 			if (this._pulseStart.HasValue && now - this._pulseStart.Value < duration)
 			{
 				float t = this.Fraction(now, this._pulseStart.Value, duration);
-				Color selected = this.Colours[Token.NavSelectedBack];
+				Color selected = this.Colours[this._pulseFrom];
 				look.Back = Palette.Mix(selected, this.Colours[Token.NavPulseBack], t < PulsePeak ? Ease(t / PulsePeak) : 1f - Ease((t - PulsePeak) / (1f - PulsePeak)));
 				look.BarScale = Keyframes(t, PulsePeak, 1f, PulseBarScale, 1f);
 				look.Shift = Keyframes(t, NudgePeak, 0f, HeldShift, 0f);
@@ -194,6 +197,10 @@ namespace EveOPreview.View.Windowless
 		/// <summary>The selected item pressed again: its pulse (no page change).</summary>
 		internal void Pulse()
 		{
+			// A click (the pointer on the item, the keyboard not in use) pulses from the hovered selected back (case 2a, SM 641-660); Enter or
+			// Space from the plain selected back (case 2b, SM 661-680)
+			bool pointer = (this.State & ElementStates.Hovered) != 0 && !(this.Canvas?.FocusVisible ?? false);
+			this._pulseFrom = pointer ? Palette.Look(ElementKind.MenuItem, "Selected", StateSlot.Hover)?.Fill ?? Token.NavSelectedBack : Token.NavSelectedBack;
 			this._nudgeStart = null;
 			this._pulseStart = this.PressClock();
 			this.Run();
