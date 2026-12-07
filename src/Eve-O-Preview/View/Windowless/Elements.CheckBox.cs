@@ -242,6 +242,9 @@ namespace EveOPreview.View.Windowless
 
 		public override bool Focusable => true;
 
+		// 00 3009: the outer ring round the chip (.chip.foc-out)
+		internal override (RectangleF Bounds, float Radius)? FocusTarget => (this.Bounds, ChipRadius);
+
 		public override AccessibleRole Role => AccessibleRole.CheckButton;
 
 		protected override ElementStates OwnStates => this._on ? ElementStates.Checked : ElementStates.None;

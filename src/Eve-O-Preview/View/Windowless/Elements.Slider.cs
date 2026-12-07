@@ -125,7 +125,8 @@ namespace EveOPreview.View.Windowless
 		}
 
 		// 00 draws the focus of 02's slider only (262): a ring round its thumb
-		internal override (RectangleF Bounds, float Radius)? FocusTarget => this.Style == SliderStyle.Flat ? (this.ThumbBounds, ThumbRadius) : null;
+		// 00 3013: both thumbs take the slider's own ring (2 px, 2 px out), 03's knob too (.sld.foc)
+		internal override (RectangleF Bounds, float Radius)? FocusTarget => (this.ThumbBounds, this.Style == SliderStyle.Flat ? ThumbRadius : KnobRadius);
 
 		public override bool HitTest(PointF point)
 		{
@@ -258,6 +259,9 @@ namespace EveOPreview.View.Windowless
 		public override string Value => "#" + this._color.R.ToString("X2", CultureInfo.InvariantCulture) + this._color.G.ToString("X2", CultureInfo.InvariantCulture) + this._color.B.ToString("X2", CultureInfo.InvariantCulture);
 
 		public override bool Focusable => true;
+
+		// 00 3017: the outer ring round the tile (.sw.foc-out, .swatch.foc-out)
+		internal override (RectangleF Bounds, float Radius)? FocusTarget => (this.Bounds, TileRadius);
 
 		public override AccessibleRole Role => AccessibleRole.PushButton;
 

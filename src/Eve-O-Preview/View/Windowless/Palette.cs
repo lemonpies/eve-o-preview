@@ -295,8 +295,8 @@ namespace EveOPreview.View.Windowless
 		Hover,
 		// mockup-missing.md 1: a button held down
 		Pressed,
-		// The element with the keyboard focus: drawn for the kinds 00 section 2 draws (FocusRing); still empty for the tabs, chips, colour tiles, number boxes,
-		// the title bar's buttons, a key box's x, the up and down and icon buttons and 03's slider; the side menu's is its item's
+		// The element with the keyboard focus: drawn for every kind 00 section 2 draws (FocusRing); a key box's x is no Tab stop, the side
+		// menu's is its item's
 		KeyboardFocus,
 		// The scroll bar's thumb under the pointer and while it is dragged (its rest look is drawn: the Scroll tokens)
 		ScrollThumbHover,
@@ -550,6 +550,11 @@ namespace EveOPreview.View.Windowless
 			[(ElementKind.KeyBox, StateSlot.KeyboardFocus)] = new StateLook { Ring = FocusRing.Inset },
 			[(ElementKind.DropDown, StateSlot.KeyboardFocus)] = new StateLook { Ring = FocusRing.Inset },
 			[(ElementKind.ListBox, StateSlot.KeyboardFocus)] = new StateLook { Ring = FocusRing.Row },
+			// 00 3001, 3009, 3017: the number box's inset ring, the chip's, the chosen tab's and the colour tile's outer ring
+			[(ElementKind.NumberBox, StateSlot.KeyboardFocus)] = new StateLook { Ring = FocusRing.Inset },
+			[(ElementKind.Chip, StateSlot.KeyboardFocus)] = new StateLook { Ring = FocusRing.Outer },
+			[(ElementKind.TabStrip, StateSlot.KeyboardFocus)] = new StateLook { Ring = FocusRing.Outer },
+			[(ElementKind.ColorTile, StateSlot.KeyboardFocus)] = new StateLook { Ring = FocusRing.Outer },
 			// The side menu draws it on its focused item: the 2 px inset ring (shell-side-menu-press-animation.html 494, 509)
 			[(ElementKind.SideMenu, StateSlot.KeyboardFocus)] = new StateLook { Ring = FocusRing.Inset },
 		};

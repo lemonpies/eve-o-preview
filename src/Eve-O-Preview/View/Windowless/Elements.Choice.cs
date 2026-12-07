@@ -350,6 +350,9 @@ namespace EveOPreview.View.Windowless
 
 		public override bool Focusable => true;
 
+		// 00 3009: the outer ring round the chosen tab (.tab.foc-out), at the tab's radius (02's 5, square elsewhere)
+		internal override (RectangleF Bounds, float Radius)? FocusTarget => this._selected >= 0 && this._selected < this._tabs.Count ? (this.TabBounds(this._selected), this.Style == TabStyle.Raised ? RaisedRadius : 0f) : null;
+
 		public override AccessibleRole Role => AccessibleRole.PageTabList;
 
 		private float Gap => this.Style == TabStyle.Line ? 2f : 4f;
