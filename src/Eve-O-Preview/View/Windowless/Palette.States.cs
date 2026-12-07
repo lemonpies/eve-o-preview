@@ -65,6 +65,14 @@ namespace EveOPreview.View.Windowless
 			[(ElementKind.Button, "DialogClose", StateSlot.Hover)] = new StateLook { Fill = S(196, 43, 28, 196, 43, 28), Text = S(255, 255, 255, 255, 255, 255) },
 			// 00:4578, light 00:4705 (.ms-x-btn.prs)
 			[(ElementKind.Button, "DialogClose", StateSlot.Pressed)] = new StateLook { Fill = S(162, 34, 22, 162, 34, 22), Text = S(255, 232, 232, 255, 232, 232) },
+			// 00:3246, light 00:3429 (.dd-item.hov)
+			[(ElementKind.ListRow, "Popup", StateSlot.Hover)] = new StateLook { Fill = S(52, 56, 64, 238, 243, 248), Text = S(255, 255, 255, 15, 23, 42) },
+			// 00:3524, light 00:3576 (.thumb)
+			[(ElementKind.ListBox, "Plain", StateSlot.ScrollThumbHover)] = new StateLook { Fill = S(124, 124, 134, 142, 142, 152) },
+			// 00:3528, light 00:3580 (.thumb)
+			[(ElementKind.ListBox, "Plain", StateSlot.ScrollThumbDragged)] = new StateLook { Fill = S(56, 189, 248, 2, 132, 199) },
+			// 00:4357, light 00:4368 (.tt-tip)
+			[(ElementKind.Label, "Tooltip", StateSlot.Tooltip)] = new StateLook { Fill = S(24, 24, 28, 255, 255, 255), Border = S(106, 106, 114, 148, 148, 156), Text = S(240, 240, 240, 26, 26, 26) },
 		};
 
 		// A state colour: its dark and its light value

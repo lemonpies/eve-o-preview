@@ -371,6 +371,11 @@ namespace EveOPreview.View.Windowless
 		{
 		}
 
+		/// <summary>The pointer moved over the hovered element with no button held (a part of it with a look of its own: a list's thumb).</summary>
+		public virtual void PointerHover(PointF point)
+		{
+		}
+
 		/// <summary>A move with a button held after a press on the element.</summary>
 		public virtual void PointerDrag(PointF point, MouseButtons button)
 		{

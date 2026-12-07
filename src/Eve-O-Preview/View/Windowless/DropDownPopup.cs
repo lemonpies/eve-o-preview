@@ -36,8 +36,8 @@ namespace EveOPreview.View.Windowless
 	/// box's width unless the page gives the drawn one). The popup: radius 6, a 1 px border, a solid 2 px shadow to its right and below;
 	/// its rows 24 high inside 2 px above and below, at most 8 shown (196 px) and then the 12 px scroll bar. A drop-down's current row is
 	/// bold in the current colours with its 2 px strip at its left and its "✓" 6 px; a colour square or a profile's square stands 20 px in,
-	/// 6 px before the text. The window never takes the activation from the window it belongs to (the keys stay). The rows' hover look is
-	/// an empty slot (StateSlot.Hover)
+	/// 6 px before the text. The window never takes the activation from the window it belongs to (the keys stay). A row under the pointer
+	/// takes 00's hovered row (00 3246, Palette.States.cs)
 	/// </summary>
 	public sealed class DropDownPopup : Form
 	{
@@ -228,7 +228,14 @@ namespace EveOPreview.View.Windowless
 			{
 				RectangleF b = this.Bounds;
 				bool current = this.Selected && !this._popup.IsMenu;
-				(Ink back, Ink _, Ink text) = Palette.Resolve(ElementKind.ListRow, this.State, Token.PopupCurrentBack, Token.PopupCurrentBack, current ? Token.PopupCurrentText : Token.PopupText);
+				// A row under the pointer: 00 3246's hovered row (the current row hovered is not drawn: it keeps its look)
+				Ink rest = current ? Token.PopupCurrentBack : Token.PopupBack;
+				(Ink back, Ink _, Ink text) = Palette.Resolve(ElementKind.ListRow, current ? "PopupCurrent" : "Popup", this.State, rest, rest, current ? Token.PopupCurrentText : Token.PopupText);
+				if (!current && back != rest)
+				{
+					context.FillRect(b, back);
+				}
+
 				if (current)
 				{
 					context.FillRect(b, back);

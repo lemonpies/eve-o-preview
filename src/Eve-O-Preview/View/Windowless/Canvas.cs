@@ -178,7 +178,7 @@ namespace EveOPreview.View.Windowless
 
 		/// <summary>
 		/// The canvas's paint path, which WM_PAINT runs and a picture or a test runs the same way: the background, then every shown element in
-		/// reading order, then the keyboard focus's mark over them, then the rounded window edge (<see cref="WindowRadius"/>)
+		/// reading order, then the keyboard focus's mark over them, then a cut name's tooltip, then the rounded window edge (<see cref="WindowRadius"/>)
 		/// </summary>
 		public void PaintCanvas(Graphics graphics, Rectangle clip)
 		{
@@ -191,6 +191,7 @@ namespace EveOPreview.View.Windowless
 			}
 
 			this.PaintFocus(context);
+			this.PaintTooltip(context);
 			if (this.WindowRadius > 0f)
 			{
 				context.WindowEdge(whole, this.WindowRadius, this.Background);

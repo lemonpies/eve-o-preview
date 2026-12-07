@@ -28,6 +28,7 @@ namespace EveOPreview.View.Windowless
 		private int _selected = -1;
 		private float _scroll;
 		private float? _thumbGrab;
+		private bool _thumbHot;
 
 		public ListBoxElement(string name, float rowHeight)
 			: base(name)
@@ -258,6 +259,27 @@ namespace EveOPreview.View.Windowless
 			this._thumbGrab = null;
 		}
 
+		/// <summary>The thumb lets go however the press ends (its dragged look ends with it).</summary>
+		public override void PointerReleased()
+		{
+			if (this._thumbGrab != null)
+			{
+				this._thumbGrab = null;
+				this.Invalidate();
+			}
+		}
+
+		/// <summary>The pointer over the thumb gives it its hover look (00 3524).</summary>
+		public override void PointerHover(PointF point)
+		{
+			bool hot = this.Scrolls && this.ThumbBounds.Contains(point);
+			if (hot != this._thumbHot)
+			{
+				this._thumbHot = hot;
+				this.Invalidate();
+			}
+		}
+
 		public override bool AcceptsDrop(Element dragged, PointF point)
 		{
 			return this.ReorderByDrag && dragged is ListRowElement row && ReferenceEquals(row.Parent, this) && this.Bounds.Contains(point);
@@ -322,7 +344,10 @@ namespace EveOPreview.View.Windowless
 				Rectangle gutter = context.Device(this.ScrollBarBounds);
 				context.FillDevice(gutter, Token.ScrollTrack);
 				context.VerticalHairline(gutter, true, Token.ScrollLine);
-				context.Box(this.ThumbBounds, ThumbRadius, Token.ScrollThumb, null);
+				// Held: the dragged look (00 3528); under the pointer: the hover look (00 3524)
+				StateLook look = this._thumbGrab != null ? Palette.Look(ElementKind.ListBox, "Plain", StateSlot.ScrollThumbDragged)
+					: this._thumbHot && (this.State & ElementStates.Hovered) != 0 ? Palette.Look(ElementKind.ListBox, "Plain", StateSlot.ScrollThumbHover) : null;
+				context.Box(this.ThumbBounds, ThumbRadius, look?.Fill ?? Token.ScrollThumb, null);
 			}
 
 			g.Restore(state);
@@ -636,7 +661,9 @@ namespace EveOPreview.View.Windowless
 
 		public override void Paint(PaintContext context)
 		{
-			(Ink fill, Ink border, Ink text) = Palette.Resolve(ElementKind.DropDown, "Plain", this.State, Token.InputBack, Token.InputBorder, Token.InputText);
+			// Open, the box draws its pressed look (00 3242 .cmb.prs, the 06 list drawn open)
+			ElementStates states = this.IsOpen ? this.State | ElementStates.Pressed : this.State;
+			(Ink fill, Ink border, Ink text) = Palette.Resolve(ElementKind.DropDown, "Plain", states, Token.InputBack, Token.InputBorder, Token.InputText);
 			bool disabled = !this.IsLive;
 			if (disabled)
 			{

@@ -15,7 +15,7 @@ namespace EveOPreview.View.Windowless
 		private bool _movingWindow;
 		private Point _moveStartScreen;
 		private Point _moveStartWindow;
-		private string _tooltipText;
+		private LabelElement _tooltipLabel;
 
 		/// <summary>The element being dragged, or null.</summary>
 		public Element DraggedElement => this._drag;
@@ -24,10 +24,11 @@ namespace EveOPreview.View.Windowless
 		public Element DropTarget => this._dropTarget;
 
 		/// <summary>
-		/// The full text of the cut user-data name under the pointer, or null (README section 6: the one tooltip allowed, only while the name is
-		/// cut). Its look is an empty slot (StateSlot.Tooltip): nothing is drawn until the drawing is in
+		/// The full text of the cut user-data name the tooltip shows, or null (README section 6: the one tooltip allowed, only while the name is
+		/// cut): the one under the pointer, else the one in the keyboard focus's mark (00 section 8: "on hover or keyboard focus"); drawn as 00
+		/// section 8 draws it (Canvas.Tooltip.cs)
 		/// </summary>
-		public string TooltipText => this._tooltipText;
+		public string TooltipText => this.TooltipLabel?.Text;
 
 		/// <summary>The deepest shown element at a logical point (the last painted on top), the root when none.</summary>
 		public Element HitTest(PointF point)
@@ -79,7 +80,13 @@ namespace EveOPreview.View.Windowless
 		{
 			// The hover is the element the pointer would act on; the tooltip is the cut text under it
 			Element hovered = Canvas.ActorOf(element) ?? element;
-			this._tooltipText = element is LabelElement label && label.UserData && label.IsCut ? label.Text : null;
+			LabelElement cut = element is LabelElement label && label.UserData && label.IsCut ? label : null;
+			if (!ReferenceEquals(cut, this._tooltipLabel))
+			{
+				this._tooltipLabel = cut;
+				this.Invalidate();
+			}
+
 			if (ReferenceEquals(hovered, this._hovered))
 			{
 				return;
@@ -160,6 +167,7 @@ namespace EveOPreview.View.Windowless
 			if (this._pressed == null || (buttons & MouseButtons.Left) != MouseButtons.Left)
 			{
 				this.SetHovered(this.LiveHit(point));
+				this._hovered?.PointerHover(point);
 				return;
 			}
 

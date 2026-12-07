@@ -252,7 +252,8 @@ namespace EveOPreview.View.Windowless
 
 		public override void Paint(PaintContext context)
 		{
-			ElementStates states = this.State;
+			// With its menu open, the button draws its pressed look (00 3300 .btn.sm.prs, 06's Import… menu)
+			ElementStates states = this.IsOpen ? this.State | ElementStates.Pressed : this.State;
 			bool disabled = (states & ElementStates.Disabled) != 0;
 			(Ink fill, Ink border, Ink text) = this.Style switch
 			{
