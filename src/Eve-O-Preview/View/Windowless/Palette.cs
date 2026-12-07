@@ -328,6 +328,9 @@ namespace EveOPreview.View.Windowless
 
 		public Ink? Icon { get; init; }
 
+		/// <summary>A 1 px outline round the element (a colour tile's hover and pressed, 00 2704-2705).</summary>
+		public Ink? Outline { get; init; }
+
 		/// <summary>The keyboard focus's mark (StateSlot.KeyboardFocus), drawn over the element after every element is drawn.</summary>
 		public FocusRing? Ring { get; init; }
 	}

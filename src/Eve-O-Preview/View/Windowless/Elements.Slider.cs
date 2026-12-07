@@ -191,17 +191,18 @@ namespace EveOPreview.View.Windowless
 			RectangleF fill = new RectangleF(track.Left, track.Top, this.ValueX - track.Left, track.Height);
 			if (this.Style == SliderStyle.Knob)
 			{
-				(Ink rail, Ink knobBorder, Ink _) = Palette.Resolve(ElementKind.Slider, states, Token.KnobRail, Token.KnobBorder, Token.KnobBack);
-				context.Box(track, RailRadius, rail, null);
+				// Hover and pressed change the knob (00 2710-2711, light 2867-2868); the rail stays
+				(Ink knob, Ink knobBorder, Ink _) = Palette.Resolve(ElementKind.Slider, "Knob", states, Token.KnobBack, Token.KnobBorder, Token.KnobRail);
+				context.Box(track, RailRadius, Token.KnobRail, null);
 				context.Box(fill, RailRadius, Token.KnobFill, null);
-				context.Box(this.ThumbBounds, KnobRadius, Token.KnobBack, knobBorder);
+				context.Box(this.ThumbBounds, KnobRadius, knob, knobBorder);
 				return;
 			}
 
 			(Ink trackToken, Ink fillToken, Ink thumb, Ink thumbBorder) = disabled
 				? (Token.SliderDisabledTrack, Token.SliderDisabledFill, Token.SliderDisabledThumb, Token.SliderDisabledThumbBorder)
 				: (Token.SliderTrack, Token.SliderFill, Token.SliderThumb, Token.SliderThumbBorder);
-			(thumb, thumbBorder, trackToken) = Palette.Resolve(ElementKind.Slider, states, thumb, thumbBorder, trackToken);
+			(thumb, thumbBorder, trackToken) = Palette.Resolve(ElementKind.Slider, "Flat", states, thumb, thumbBorder, trackToken);
 			context.Box(track, TrackRadius, trackToken, null);
 			context.Box(fill, TrackRadius, fillToken, null);
 			context.Box(this.ThumbBounds, ThumbRadius, thumb, thumbBorder);
@@ -278,7 +279,10 @@ namespace EveOPreview.View.Windowless
 			ElementStates states = this.State;
 			bool disabled = (states & ElementStates.Disabled) != 0;
 			Ink border = this.Style == TileStyle.Small ? Token.SmallTileBorder : disabled ? Token.TileDisabledBorder : Token.TileBorder;
-			(Ink _, border, Ink _) = Palette.Resolve(ElementKind.ColorTile, states, border, border, border);
+			(Ink _, border, Ink _) = Palette.Resolve(ElementKind.ColorTile, this.Style.ToString(), states, border, border, border);
+			// Hover and pressed add a 1 px outline round the tile (00 2704-2705: outline 1px, offset 0)
+			StateLook state = (states & ElementStates.Pressed) != 0 ? Palette.Look(ElementKind.ColorTile, this.Style.ToString(), StateSlot.Pressed)
+				: (states & ElementStates.Hovered) != 0 ? Palette.Look(ElementKind.ColorTile, this.Style.ToString(), StateSlot.Hover) : null;
 			float opacity = !disabled ? 1f
 				: this.Style == TileStyle.Small ? SmallDisabledOpacity
 				: context.Palette.Theme == Theme.Light ? WideDisabledOpacityLight : WideDisabledOpacity;
@@ -289,6 +293,10 @@ namespace EveOPreview.View.Windowless
 			Rectangle inside = Rectangle.Inflate(device, -context.Hairline, -context.Hairline);
 			context.FillRoundedDevice(inside, Math.Max(0, r - context.Hairline), Palette.WithOpacity(this._color, opacity));
 			context.RingDevice(device, r, inside, Math.Max(0, r - context.Hairline), Palette.WithOpacity(context.Palette[border], opacity));
+			if (state?.Outline is Ink outline)
+			{
+				context.RingDevice(Rectangle.Inflate(device, context.Hairline, context.Hairline), r + context.Hairline, device, r, context.Palette[outline]);
+			}
 		}
 	}
 }

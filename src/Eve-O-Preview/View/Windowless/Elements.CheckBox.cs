@@ -128,7 +128,9 @@ namespace EveOPreview.View.Windowless
 			ElementStates states = this.State;
 			bool disabled = (states & ElementStates.Disabled) != 0;
 			(Ink back, Ink border, Ink tick, Ink label) = this.Tokens(disabled);
-			(back, border, label) = Palette.Resolve(ElementKind.CheckBox, states, back, border, label);
+			// Hover and pressed change the box and its tick, never the label (00 2680-2681, light 2837-2838)
+			string variant = (this.Style == CheckBoxStyle.Glyph ? "Glyph" : "Filled") + (this._checked ? ".On" : string.Empty);
+			(back, border, tick) = Palette.Resolve(ElementKind.CheckBox, variant, states, back, border, tick);
 			RectangleF box = this.BoxBounds;
 			context.Box(box, BoxRadius, back, border);
 			if (this._checked)
@@ -269,7 +271,7 @@ namespace EveOPreview.View.Windowless
 			(Ink back, Ink border, Ink text) = this._on
 				? (Token.ChipOnBack, Token.ChipOnBorder, Token.ChipOnText)
 				: (Token.ChipBack, Token.ChipBorder, Token.ChipText);
-			(back, border, text) = Palette.Resolve(ElementKind.Chip, this.State, back, border, text);
+			(back, border, text) = Palette.Resolve(ElementKind.Chip, this._on ? "On" : "Off", this.State, back, border, text);
 			context.Box(b, ChipRadius, back, border);
 			RectangleF dot = new RectangleF(b.Left + BorderWidth + Padding, b.Top + ((b.Height - Dot) / 2f), Dot, Dot);
 			Rectangle device = context.Device(dot);

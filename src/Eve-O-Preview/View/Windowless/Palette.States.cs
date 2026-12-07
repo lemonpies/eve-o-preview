@@ -75,6 +75,46 @@ namespace EveOPreview.View.Windowless
 			[(ElementKind.Label, "Tooltip", StateSlot.Tooltip)] = new StateLook { Fill = S(24, 24, 28, 255, 255, 255), Border = S(106, 106, 114, 148, 148, 156), Text = S(240, 240, 240, 26, 26, 26) },
 			// 00:2686, light 00:2843 (.kx.hov)
 			[(ElementKind.KeyBox, "Clear", StateSlot.Hover)] = new StateLook { Fill = S(72, 72, 76, 232, 236, 242), Border = S(118, 118, 124, 148, 154, 164), Text = S(255, 255, 255, 15, 23, 42) },
+			// 00:2674, light 00:2831 (.chip.hov)
+			[(ElementKind.Chip, "Off", StateSlot.Hover)] = new StateLook { Fill = S(58, 58, 64, 232, 236, 242), Border = S(108, 108, 116, 148, 154, 164), Text = S(255, 255, 255, 15, 23, 42) },
+			// 00:2675, light 00:2832 (.chip.prs)
+			[(ElementKind.Chip, "Off", StateSlot.Pressed)] = new StateLook { Fill = S(38, 38, 42, 218, 226, 236), Border = S(74, 74, 80, 132, 140, 152), Text = S(210, 210, 216, 15, 23, 42) },
+			// 00:2674, light 00:2831 (.chip.on.hov)
+			[(ElementKind.Chip, "On", StateSlot.Hover)] = new StateLook { Fill = S(38, 84, 112, 198, 232, 252), Border = S(125, 211, 252, 3, 105, 161), Text = S(255, 255, 255, 12, 74, 110) },
+			// 00:2675, light 00:2832 (.chip.on.prs)
+			[(ElementKind.Chip, "On", StateSlot.Pressed)] = new StateLook { Fill = S(22, 54, 74, 176, 222, 250), Border = S(56, 189, 248, 3, 105, 161), Text = S(224, 242, 254, 12, 74, 110) },
+			// 00:2680, light 00:2837 (.ck.hov)
+			[(ElementKind.CheckBox, "Glyph", StateSlot.Hover)] = new StateLook { Fill = S(66, 66, 72, 242, 247, 252), Border = S(138, 138, 146, 2, 132, 199) },
+			// 00:2681, light 00:2838 (.ck.prs)
+			[(ElementKind.CheckBox, "Glyph", StateSlot.Pressed)] = new StateLook { Fill = S(44, 44, 48, 224, 242, 254), Border = S(56, 189, 248, 3, 105, 161) },
+			// 00:2680, light 00:2837 (.ck.hov)
+			[(ElementKind.CheckBox, "Glyph.On", StateSlot.Hover)] = new StateLook { Fill = S(38, 84, 114, 3, 105, 161), Border = S(125, 211, 252, 3, 105, 161), Text = S(255, 255, 255, 255, 255, 255) },
+			// 00:2681, light 00:2838 (.ck.prs)
+			[(ElementKind.CheckBox, "Glyph.On", StateSlot.Pressed)] = new StateLook { Fill = S(22, 54, 74, 7, 89, 133), Border = S(56, 189, 248, 7, 89, 133), Text = S(224, 242, 254, 255, 255, 255) },
+			// 00:2680, light 00:2837 (.cb.hov)
+			[(ElementKind.CheckBox, "Filled", StateSlot.Hover)] = new StateLook { Fill = S(66, 66, 72, 242, 247, 252), Border = S(146, 146, 154, 2, 132, 199) },
+			// 00:2681, light 00:2838 (.cb.prs)
+			[(ElementKind.CheckBox, "Filled", StateSlot.Pressed)] = new StateLook { Fill = S(44, 44, 48, 224, 242, 254), Border = S(56, 189, 248, 3, 105, 161) },
+			// 00:2680, light 00:2837 (.cb.hov)
+			[(ElementKind.CheckBox, "Filled.On", StateSlot.Hover)] = new StateLook { Fill = S(96, 206, 250, 3, 105, 161), Border = S(125, 211, 252, 3, 105, 161), Text = S(20, 24, 28, 255, 255, 255) },
+			// 00:2681, light 00:2838 (.cb.prs)
+			[(ElementKind.CheckBox, "Filled.On", StateSlot.Pressed)] = new StateLook { Fill = S(24, 152, 212, 7, 89, 133), Border = S(56, 189, 248, 7, 89, 133), Text = S(20, 24, 28, 255, 255, 255) },
+			// 00:2704, light 00:2861 (.sw.hov)
+			[(ElementKind.ColorTile, "Wide", StateSlot.Hover)] = new StateLook { Border = S(220, 220, 226, 36, 36, 40), Outline = S(125, 211, 252, 2, 132, 199) },
+			// 00:2705, light 00:2862 (.sw.prs)
+			[(ElementKind.ColorTile, "Wide", StateSlot.Pressed)] = new StateLook { Border = S(56, 189, 248, 2, 132, 199), Outline = S(56, 189, 248, 2, 132, 199) },
+			// 00:2704, light 00:2861 (.swatch.hov)
+			[(ElementKind.ColorTile, "Small", StateSlot.Hover)] = new StateLook { Border = S(220, 220, 226, 36, 36, 40), Outline = S(125, 211, 252, 2, 132, 199) },
+			// 00:2705, light 00:2862 (.swatch.prs)
+			[(ElementKind.ColorTile, "Small", StateSlot.Pressed)] = new StateLook { Border = S(56, 189, 248, 2, 132, 199), Outline = S(56, 189, 248, 2, 132, 199) },
+			// 00:2710, light 00:2867 (.sl.hov)
+			[(ElementKind.Slider, "Flat", StateSlot.Hover)] = new StateLook { Fill = S(255, 255, 255, 240, 249, 255), Border = S(125, 211, 252, 3, 105, 161) },
+			// 00:2711, light 00:2868 (.sl.prs)
+			[(ElementKind.Slider, "Flat", StateSlot.Pressed)] = new StateLook { Fill = S(186, 230, 253, 224, 242, 254), Border = S(56, 189, 248, 7, 89, 133) },
+			// 00:2710, light 00:2867 (.sld.hov)
+			[(ElementKind.Slider, "Knob", StateSlot.Hover)] = new StateLook { Fill = S(96, 206, 250, 3, 105, 161), Border = S(255, 255, 255, 255, 255, 255) },
+			// 00:2711, light 00:2868 (.sld.prs)
+			[(ElementKind.Slider, "Knob", StateSlot.Pressed)] = new StateLook { Fill = S(24, 152, 212, 7, 89, 133), Border = S(186, 230, 253, 224, 242, 254) },
 		};
 
 		// A state colour: its dark and its light value
