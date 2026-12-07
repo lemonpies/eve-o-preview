@@ -94,6 +94,7 @@ namespace EveOPreview.View.Windowless
 		/// <summary>A button pressed at a logical point (clicks: 2 for the second press of a double-click).</summary>
 		public void PointerDown(PointF point, MouseButtons button, int clicks = 1, bool shift = false)
 		{
+			this.PointerUsed();
 			Element hit = this.LiveHit(point);
 			Element actor = Canvas.ActorOf(hit);
 			// A press anywhere but on the open drop-down or menu button closes its popup

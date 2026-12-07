@@ -194,6 +194,8 @@ namespace EveOPreview.View.Windowless
 				[Token.NavHeldBack] = Pick(42, 42, 46, 220, 226, 234),
 				[Token.NavHeldText] = Pick(240, 240, 240, 26, 26, 26),
 				[Token.NavPulseBack] = Pick(40, 40, 44, 214, 220, 228),
+				// the focused item's text, 494 and 509
+				[Token.NavFocusText] = Pick(240, 240, 240, 26, 26, 26),
 			};
 		}
 	}

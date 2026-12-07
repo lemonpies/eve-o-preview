@@ -313,6 +313,7 @@ namespace EveOPreview.View.Windowless
 		public bool PressKey(Keys keyData)
 		{
 			Keys key = keyData & Keys.KeyCode;
+			this.KeyboardUsed();
 			bool shift = (keyData & Keys.Shift) == Keys.Shift;
 			switch (key)
 			{
@@ -345,7 +346,7 @@ namespace EveOPreview.View.Windowless
 
 					return false;
 				case Keys.Enter:
-					if (this._focused is ButtonElement || this.AcceptAction == null)
+					if (this._focused is ButtonElement || (this._focused?.TakesEnter ?? false) || this.AcceptAction == null)
 					{
 						if (this._focused == null)
 						{
@@ -364,7 +365,12 @@ namespace EveOPreview.View.Windowless
 						return false;
 					}
 
-					this._focused.Activate();
+					// An element that acts on Space's release (the side menu) shows it held now
+					if (!this._focused.HoldSpace(true))
+					{
+						this._focused.Activate();
+					}
+
 					return true;
 				case Keys.Left:
 				case Keys.Right:
@@ -412,6 +418,45 @@ namespace EveOPreview.View.Windowless
 			if (!e.Handled && this.PressKey(e.KeyData))
 			{
 				e.Handled = true;
+			}
+		}
+
+		/// <summary>A key let go (the test seam; the key handler calls it): Space's release acts on an element that waits for it (the side menu).</summary>
+		public bool ReleaseKey(Keys keyData)
+		{
+			return (keyData & Keys.KeyCode) == Keys.Space && this._focused != null && this._focused.HoldSpace(false);
+		}
+
+		protected override void OnKeyUp(KeyEventArgs e)
+		{
+			base.OnKeyUp(e);
+			if (!e.Handled && this.ReleaseKey(e.KeyData))
+			{
+				e.Handled = true;
+			}
+		}
+
+		/// <summary>
+		/// Whether the keyboard is in use: set by a key the canvas acts on, cleared by a press of the pointer (the browser's :focus-visible).
+		/// The side menu draws its focus only while it is (the press-animation drawing, 493-494)
+		/// </summary>
+		public bool FocusVisible { get; private set; }
+
+		private void KeyboardUsed()
+		{
+			if (!this.FocusVisible)
+			{
+				this.FocusVisible = true;
+				this._focused?.Invalidate();
+			}
+		}
+
+		internal void PointerUsed()
+		{
+			if (this.FocusVisible)
+			{
+				this.FocusVisible = false;
+				this._focused?.Invalidate();
 			}
 		}
 

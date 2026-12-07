@@ -219,6 +219,21 @@ namespace EveOPreview.View.Windowless
 			}
 		}
 
+		/// <summary>Space held down on the focused item (true) and let go: the held look, as a press of the pointer gives it.</summary>
+		internal void HoldByKey(bool down)
+		{
+			if (down)
+			{
+				PressLook from = this.LookAt(this.PressClock());
+				this._down = true;
+				this.Retarget(from, this.Target(this.Selected, true), PressDuration, HeldShiftDuration);
+			}
+			else if (this._down)
+			{
+				this.Release();
+			}
+		}
+
 		public override void PointerReleased()
 		{
 			if (this._down)
@@ -290,11 +305,11 @@ namespace EveOPreview.View.Windowless
 			FontRole role = look.Bold ? FontRole.BodyBold : FontRole.Body;
 			if (this.LayoutLines != null)
 			{
-				LayoutText.Draw(context, this.LayoutLines, look.Text, role);
+				LayoutText.Draw(context, this.LayoutLines, this.ShowsFocus ? context.Palette[Token.NavFocusText] : look.Text, role);
 				return true;
 			}
 
-			context.Text(this.Text, role, look.Text, new RectangleF(icon.Right + IconGap, b.Top, Math.Max(0f, b.Right - icon.Right - IconGap), b.Height));
+			context.Text(this.Text, role, this.ShowsFocus ? context.Palette[Token.NavFocusText] : look.Text, new RectangleF(icon.Right + IconGap, b.Top, Math.Max(0f, b.Right - icon.Right - IconGap), b.Height));
 			return true;
 		}
 	}

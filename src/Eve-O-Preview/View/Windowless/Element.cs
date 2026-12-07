@@ -416,6 +416,15 @@ namespace EveOPreview.View.Windowless
 		/// </summary>
 		internal virtual (RectangleF Bounds, float Radius)? FocusTarget => null;
 
+		/// <summary>Whether Enter acts on the focused element rather than being the dialog's accept (a button, the side menu).</summary>
+		internal virtual bool TakesEnter => false;
+
+		/// <summary>Space down (true) or up: true when the element acts on Space's release and took this (the side menu); false: Space acts on its press.</summary>
+		public virtual bool HoldSpace(bool down)
+		{
+			return false;
+		}
+
 		/// <summary>Moves the element and everything under it so its bounds become target (a row a list lays out).</summary>
 		public void MoveTo(RectangleF target)
 		{

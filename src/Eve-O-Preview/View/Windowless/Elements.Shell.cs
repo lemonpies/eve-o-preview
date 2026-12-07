@@ -7,10 +7,14 @@ using System.Windows.Forms;
 namespace EveOPreview.View.Windowless
 {
 	/// <summary>
-	/// The side menu (tokens.md "Nav rail"; README section 6): always open at its drawn width (126), with no minimize or fold control; it
-	/// never moves, slides or folds, only its items have the press animation (MenuItemElement). Its items stack from its top (4 px, then each
-	/// item 30 high with 1 px above and below and 6 px at the sides); one Tab stop, the arrow keys, Home and End choose the page, as a click
-	/// does; Space or Enter plays the selected item's pulse
+	/// The side menu (tokens.md "Nav rail"; README section 6): always open at its drawn width (126), with no minimize or fold control; it never
+	/// moves, slides or folds, only its items have the press animation (MenuItemElement). Its items stack from its top (4 px, then each item 30
+	/// high with 1 px above and below and 6 px at the sides). Its keyboard is the press-animation drawing's
+	/// (shell-side-menu-press-animation.html section 3, 1525-1531, script 2365-2395): one Tab stop; Tab in puts the focus on the open page's
+	/// item; Up and Down move only the focus, round at the ends, the page stays; Enter on the focused item opens its page with the press change,
+	/// or pulses the open page's item; Space shows the held look while it is down and acts on its release (a key repeat adds nothing); Tab out
+	/// leaves the open page's item selected without the focus. The focused item draws the 2 px inset ring and the focus text colour (493-494,
+	/// 509) once the keyboard is in use (the drawing's:focus-visible): never after a click
 	/// </summary>
 	public class SideMenuElement : BoxElement
 	{
@@ -86,6 +90,11 @@ namespace EveOPreview.View.Windowless
 		internal void ItemChosen(MenuItemElement item)
 		{
 			int index = this.Items.ToList().IndexOf(item);
+			if (this._focused >= 0)
+			{
+				this._focused = index;
+			}
+
 			if (index == this._selected)
 			{
 				item.Pulse();
@@ -95,7 +104,7 @@ namespace EveOPreview.View.Windowless
 			this.ChooseWithPress(index);
 		}
 
-		// The user chose another page (a click or an arrow key): the two items' press change runs (a page that sets SelectedIndex itself, as
+		// The user chose another page (a click, Enter or Space): the two items' press change runs (a page that sets SelectedIndex itself, as
 		// when the window opens, draws the selection at once)
 		private void ChooseWithPress(int index)
 		{
@@ -111,35 +120,112 @@ namespace EveOPreview.View.Windowless
 			items[index].PressTo(true);
 		}
 
-		/// <summary>Space or Enter on the menu: the selected item's pulse (its page is the one shown).</summary>
+		// --- The keyboard ---
+
+		private int _focused = -1;
+		private bool _spaceDown;
+
+		/// <summary>The item with the keyboard focus while the menu has it (-1: none).</summary>
+		public int FocusedIndex => this._focused;
+
+		/// <summary>The focused item, if the menu has the focus.</summary>
+		internal MenuItemElement FocusedItem => this._focused >= 0 && this._focused < this.Items.Count ? this.Items[this._focused] : null;
+
+		/// <summary>Whether the focused item shows the ring now: the menu has the focus and the keyboard is in use (:focus-visible).</summary>
+		internal bool ShowsFocus => this.FocusedItem != null && (this.Canvas?.FocusVisible ?? false) && ReferenceEquals(this.Canvas.FocusedElement, this);
+
+		internal override (RectangleF Bounds, float Radius)? FocusTarget => this.ShowsFocus ? (this.FocusedItem.Bounds, MenuItemElement.ItemRadius) : null;
+
+		internal override bool TakesEnter => true;
+
+		public override void FocusChanged(bool focused)
+		{
+			// Tab in: the open page's item; out: no item has it, and a held Space lets go without acting (the drawing's blur)
+			if (!focused && this._spaceDown)
+			{
+				this._spaceDown = false;
+				this.FocusedItem?.HoldByKey(false);
+			}
+
+			this._focused = focused ? this._selected : -1;
+			this.Canvas?.Invalidate();
+		}
+
+		/// <summary>Enter (and Space's release): the focused item's page opens with the press change; the open page's item pulses.</summary>
 		public override void Activate()
 		{
-			if (this._selected >= 0)
+			MenuItemElement item = this.FocusedItem ?? (this._selected >= 0 ? this.Items[this._selected] : null);
+			if (item != null)
 			{
-				this.Items[this._selected].Pulse();
+				this.ItemChosen(item);
 			}
 		}
 
+		/// <summary>Space down shows the focused item held (once: a repeat adds nothing); its release acts as Enter does.</summary>
+		public override bool HoldSpace(bool down)
+		{
+			MenuItemElement item = this.FocusedItem;
+			if (item == null)
+			{
+				return false;
+			}
+
+			if (down)
+			{
+				if (!this._spaceDown)
+				{
+					this._spaceDown = true;
+					item.HoldByKey(true);
+				}
+
+				return true;
+			}
+
+			if (!this._spaceDown)
+			{
+				return false;
+			}
+
+			this._spaceDown = false;
+			item.HoldByKey(false);
+			this.Activate();
+			return true;
+		}
+
+		/// <summary>Up and Down move the focus only, round at the ends (the drawing's script); the page stays.</summary>
 		public override bool Arrow(Keys key)
 		{
-			int count = this.Items.Count;
-			if (count == 0)
+			IReadOnlyList<MenuItemElement> items = this.Items;
+			if (items.Count == 0 || (key != Keys.Up && key != Keys.Down))
 			{
 				return false;
 			}
 
-			if (key != Keys.Up && key != Keys.Down && key != Keys.Home && key != Keys.End)
+			int step = key == Keys.Down ? 1 : -1;
+			int at = this._focused >= 0 ? this._focused : Math.Max(0, this._selected);
+			for (int i = 1; i <= items.Count; i++)
 			{
-				return false;
-			}
-
-			int next = ListBoxElement.ArrowTarget(this.Items.Select(i => i.IsLive).ToList(), this._selected, key);
-			if (next >= 0)
-			{
-				this.ChooseWithPress(next);
+				int next = (((at + (step * i)) % items.Count) + items.Count) % items.Count;
+				if (items[next].IsLive)
+				{
+					this.SetFocusedItem(next);
+					break;
+				}
 			}
 
 			return true;
+		}
+
+		private void SetFocusedItem(int index)
+		{
+			if (this._spaceDown)
+			{
+				this._spaceDown = false;
+				this.FocusedItem?.HoldByKey(false);
+			}
+
+			this._focused = index;
+			this.Canvas?.Invalidate();
 		}
 	}
 
@@ -175,7 +261,10 @@ namespace EveOPreview.View.Windowless
 
 		public bool Selected => this.Menu != null && this.Menu.SelectedIndex >= 0 && ReferenceEquals(this.Menu.Items[this.Menu.SelectedIndex], this);
 
-		protected override ElementStates OwnStates => this.Selected ? ElementStates.Selected : ElementStates.None;
+		protected override ElementStates OwnStates => (this.Selected ? ElementStates.Selected : ElementStates.None) | (this.ShowsFocus ? ElementStates.Focused : ElementStates.None);
+
+		/// <summary>Whether this item draws the menu's focus now (the ring and the focus text colour).</summary>
+		internal bool ShowsFocus => this.Menu != null && this.Menu.ShowsFocus && ReferenceEquals(this.Menu.FocusedItem, this);
 
 		public override AccessibleRole Role => AccessibleRole.PageTab;
 
@@ -200,7 +289,7 @@ namespace EveOPreview.View.Windowless
 			RectangleF b = this.Bounds;
 			// An item not selected has no back of its own (the menu's): only a state slot's look gives it one
 			Token rest = selected ? Token.NavSelectedBack : Token.NavBack;
-			(Token fill, Token _, Token text) = Palette.Resolve(ElementKind.MenuItem, this.State, rest, rest, selected ? Token.NavSelectedText : Token.NavText);
+			(Token fill, Token _, Token text) = Palette.Resolve(ElementKind.MenuItem, this.State, rest, rest, this.ShowsFocus ? Token.NavFocusText : selected ? Token.NavSelectedText : Token.NavText);
 			if (selected || fill != rest)
 			{
 				context.Box(b, ItemRadius, fill, null);

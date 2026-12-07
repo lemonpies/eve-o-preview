@@ -264,6 +264,8 @@ namespace EveOPreview.View.Windowless
 		NavHeldBack,
 		NavHeldText,
 		NavPulseBack,
+		// The focused side-menu item's text (shell-side-menu-press-animation.html 494, 509)
+		NavFocusText,
 	}
 
 	/// <summary>
@@ -290,8 +292,8 @@ namespace EveOPreview.View.Windowless
 		Hover,
 		// mockup-missing.md 1: a button held down
 		Pressed,
-		// The element with the keyboard focus: drawn for the kinds 00 section 2 draws (FocusRing); still empty for the tabs, chips, colour
-		// tiles, number boxes, the title bar's buttons, a key box's x, the up and down and icon buttons, 03's slider and the side menu
+		// The element with the keyboard focus: drawn for the kinds 00 section 2 draws (FocusRing); still empty for the tabs, chips, colour tiles, number boxes,
+		// the title bar's buttons, a key box's x, the up and down and icon buttons and 03's slider; the side menu's is its item's
 		KeyboardFocus,
 		// The scroll bar's thumb under the pointer and while it is dragged (its rest look is drawn: the Scroll tokens)
 		ScrollThumbHover,
@@ -540,6 +542,8 @@ namespace EveOPreview.View.Windowless
 			[(ElementKind.KeyBox, StateSlot.KeyboardFocus)] = new StateLook { Ring = FocusRing.Inset },
 			[(ElementKind.DropDown, StateSlot.KeyboardFocus)] = new StateLook { Ring = FocusRing.Inset },
 			[(ElementKind.ListBox, StateSlot.KeyboardFocus)] = new StateLook { Ring = FocusRing.Row },
+			// The side menu draws it on its focused item: the 2 px inset ring (shell-side-menu-press-animation.html 494, 509)
+			[(ElementKind.SideMenu, StateSlot.KeyboardFocus)] = new StateLook { Ring = FocusRing.Inset },
 		};
 
 		public static readonly Palette Dark = new Palette(Theme.Dark, DarkValues);
