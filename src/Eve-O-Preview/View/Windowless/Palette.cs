@@ -268,6 +268,7 @@ namespace EveOPreview.View.Windowless
 		NavPulseBack,
 		// The focused side-menu item's text (shell-side-menu-press-animation.html 494, 509)
 		NavFocusText,
+		// generated: values in Palette.Generated.cs end of generated
 	}
 
 	/// <summary>
