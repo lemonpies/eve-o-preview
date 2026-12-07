@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
+using EveOPreview.Configuration.Implementation;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
@@ -278,8 +279,8 @@ namespace EveOPreview.Configuration.Import
 		};
 
 		// The answers of the app-settings file beside the picked file (in the picked folder, or one folder up from a Profiles folder),
-		// those that are true or false. None for a file that is missing, in EVE's own folders or a link into them, over the size limit,
-		// or unreadable: the import goes on without them
+		// those that are true or false. None for a file that is missing, the player's own app-settings file, in EVE's own folders or a link
+		// into them, over the size limit, or unreadable: the import goes on without them
 		internal static Dictionary<string, bool> ReadPermissionAnswers(string sourcePath)
 		{
 			Dictionary<string, bool> values = new Dictionary<string, bool>(StringComparer.Ordinal);
@@ -298,7 +299,7 @@ namespace EveOPreview.Configuration.Import
 					}
 				}
 
-				if ((ProfileImportReader.EveFolderRefusal(path) != null) || !File.Exists(path) || (new FileInfo(path).Length > ProfileImportReader.MaxFileSizeBytes))
+				if (IsOwnAppSettingsFile(path) || (ProfileImportReader.EveFolderRefusal(path) != null) || !File.Exists(path) || (new FileInfo(path).Length > ProfileImportReader.MaxFileSizeBytes))
 				{
 					return values;
 				}
@@ -320,6 +321,14 @@ namespace EveOPreview.Configuration.Import
 			}
 
 			return values;
+		}
+
+		// The player's own current app-settings file: "Import automatically" looks in %APPDATA%\EVE-O Preview, where EVE-O keeps it, and
+		// its answers are the player's, not the imported configuration's. The same full path, compared as Windows compares paths (the
+		// full form, then the case ignored)
+		private static bool IsOwnAppSettingsFile(string path)
+		{
+			return string.Equals(Path.GetFullPath(path), Path.GetFullPath(ConfigurationStorage.AppSettingsPathUncreated), StringComparison.OrdinalIgnoreCase);
 		}
 
 		// The value of a permission key that allows its feature: an import never sets it, only the player's own answer does
