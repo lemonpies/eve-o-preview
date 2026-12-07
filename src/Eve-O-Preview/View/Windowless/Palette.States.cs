@@ -87,6 +87,8 @@ namespace EveOPreview.View.Windowless
 			[(ElementKind.Label, "Tooltip", StateSlot.Tooltip)] = new StateLook { Fill = S(24, 24, 28, 255, 255, 255), Border = S(106, 106, 114, 148, 148, 156), Text = S(240, 240, 240, 26, 26, 26) },
 			// 00:2686, light 00:2843 (.kx.hov)
 			[(ElementKind.KeyBox, "Clear", StateSlot.Hover)] = new StateLook { Fill = S(72, 72, 76, 232, 236, 242), Border = S(118, 118, 124, 148, 154, 164), Text = S(255, 255, 255, 15, 23, 42) },
+			// 00:2687, light 00:2844 (.kx.prs)
+			[(ElementKind.KeyBox, "Clear", StateSlot.Pressed)] = new StateLook { Fill = S(46, 46, 50, 216, 224, 234), Border = S(88, 88, 94, 132, 140, 152), Text = S(224, 224, 228, 15, 23, 42) },
 			// 00:2674, light 00:2831 (.chip.hov)
 			[(ElementKind.Chip, "Off", StateSlot.Hover)] = new StateLook { Fill = S(58, 58, 64, 232, 236, 242), Border = S(108, 108, 116, 148, 154, 164), Text = S(255, 255, 255, 15, 23, 42) },
 			// 00:2675, light 00:2832 (.chip.prs)

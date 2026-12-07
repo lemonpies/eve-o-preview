@@ -24,7 +24,7 @@ namespace EveOPreview.View.Windowless
 
 		private readonly HotkeyInputControl _box;
 		private string _unsetText = string.Empty;
-		private bool _clearHot;
+		private readonly KeyClearElement _clear;
 		private bool _refused;
 
 		public KeyBoxElement(string name)
@@ -45,11 +45,14 @@ namespace EveOPreview.View.Windowless
 			this._box.LostFocus += (sender, e) => this.Invalidate();
 			this._box.HotkeyChanged += (sender, e) =>
 			{
+				this._clear.Visible = this._box.Hotkey != Keys.None;
 				this.Invalidate();
 				this.HotkeyChanged?.Invoke(this, EventArgs.Empty);
 			};
 			this._box.TextChanged += (sender, e) => this.Invalidate();
 			this._box.Invalidated += (sender, e) => this.Invalidate();
+			// The "×": shown while a key is set
+			this._clear = this.Add(new KeyClearElement(this) { Visible = false });
 		}
 
 		/// <summary>Raised when the key changes (also when it is cleared).</summary>
@@ -115,7 +118,12 @@ namespace EveOPreview.View.Windowless
 		/// <summary>Whether the box is capturing a key now.</summary>
 		public bool Capturing => this._box.IsCaptureShown;
 
-		protected override ElementStates OwnStates => this.Capturing ? ElementStates.Capturing : ElementStates.None;
+		// The box shows the pointer's hover and press on its "×" too (00 2686-2687: .keybox.hov with .kx.hov, .keybox.prs with .kx.prs)
+		protected override ElementStates OwnStates => (this.Capturing ? ElementStates.Capturing : ElementStates.None)
+			| (this._clear.Visible ? this._clear.State & (ElementStates.Hovered | ElementStates.Pressed) : ElementStates.None);
+
+		/// <summary>The "×" (null-free: hidden while no key is set).</summary>
+		public KeyClearElement Clear => this._clear;
 
 		/// <summary>Whether the "×" shows: a key is set and the box is live.</summary>
 		public bool ClearShown => this._box.Hotkey != Keys.None && this.IsLive;
@@ -123,11 +131,22 @@ namespace EveOPreview.View.Windowless
 		/// <summary>The "×" glyph's place in logical px (6 x 5, 8 px from the right, in the middle).</summary>
 		public RectangleF ClearBounds => new RectangleF(this.Bounds.Right - Inset - IconRegistry.CrossWidth, this.Bounds.Top + ((this.Bounds.Height - IconRegistry.CrossHeight) / 2f), IconRegistry.CrossWidth, IconRegistry.CrossHeight);
 
-		// A click on the "×" counts on the glyph and the padding around it, to the box's right edge
-		private bool OnClear(PointF point)
+		// The "×" counts clicks on the glyph and the padding around it, to the box's right edge
+		protected override void BoundsChanged()
 		{
 			RectangleF glyph = this.ClearBounds;
-			return this.ClearShown && point.X >= glyph.Left - Inset && point.X <= this.Bounds.Right;
+			this._clear.Bounds = new RectangleF(glyph.Left - Inset, this.Bounds.Top, this.Bounds.Right - glyph.Left + Inset, this.Bounds.Height);
+		}
+
+		/// <summary>The "×" acted (a click, Space or Enter): the key goes; the box takes the focus back from the "×", which is gone.</summary>
+		internal void ClearKey()
+		{
+			bool focused = ReferenceEquals(this.Canvas?.FocusedElement, this._clear);
+			this._box.Hotkey = Keys.None;
+			if (focused)
+			{
+				this.Canvas?.FocusElement(this);
+			}
 		}
 
 		internal override void JoinedCanvas(Canvas canvas)
@@ -153,30 +172,13 @@ namespace EveOPreview.View.Windowless
 			}
 		}
 
-		/// <summary>The pointer over the "×" gives it its hover look (00 2686, .kx.hov).</summary>
-		public override void PointerHover(PointF point)
-		{
-			bool hot = this.ClearShown && this.OnClear(point);
-			if (hot != this._clearHot)
-			{
-				this._clearHot = hot;
-				this.Invalidate();
-			}
-		}
-
 		/// <summary>
-		/// A press on the box: on the "×" the key goes; the right button is not taken and changes nothing, so a capture goes on and its running
-		/// out at the time limit is the only sign (a capturing box shows no other text); any other press reaches the capture as a press on the
-		/// box did (the left button asks for a key, the middle and side buttons are recorded)
+		/// A press on the box (the "×" takes its own, KeyClearElement): the right button is not taken and changes nothing, so a capture goes on
+		/// and its running out at the time limit is the only sign (a capturing box shows no other text); any other press reaches the capture as
+		/// a press on the box did (the left button asks for a key, the middle and side buttons are recorded)
 		/// </summary>
 		public override void PointerDown(PointF point, MouseButtons button, bool shift)
 		{
-			if (button == MouseButtons.Left && this.OnClear(point))
-			{
-				this._box.Hotkey = Keys.None;
-				return;
-			}
-
 			if (button == MouseButtons.Right)
 			{
 				return;
@@ -220,22 +222,13 @@ namespace EveOPreview.View.Windowless
 				return;
 			}
 
+			// The key; the "×" is the KeyClearElement's, painted after the box
 			RectangleF clear = this.ClearBounds;
 			context.Text(this.Value, FontRole.Body, text, new RectangleF(b.Left + Inset, b.Top, Math.Max(0f, clear.Left - b.Left - Inset), b.Height));
-			string clearVariant = refused != null ? "RefusedClear" : "Clear";
-			Ink glyph = refused != null ? Palette.Look(ElementKind.KeyBox, clearVariant, StateSlot.Refused).Text.Value : Token.KeyClear;
-			StateLook hover = this._clearHot && (states & ElementStates.Hovered) != 0 ? Palette.Look(ElementKind.KeyBox, clearVariant, StateSlot.Hover) : null;
-			if (hover != null)
-			{
-				// .kx.hov: the glyph's box (7.02 x 12) with 3 px at the sides and a 1 px border, 15.02 x 14, radius 3, centred on the glyph
-				PointF middle = new PointF(clear.Left + (clear.Width / 2f), clear.Top + (clear.Height / 2f));
-				context.Box(new RectangleF(middle.X - (ClearHoverWidth / 2f), middle.Y - (ClearHoverHeight / 2f), ClearHoverWidth, ClearHoverHeight), ClearHoverRadius, hover.Fill, hover.Border);
-				glyph = hover.Text ?? glyph;
-			}
-
-			context.Icon(IconName.Cross, clear, glyph);
 		}
 
+		// .kx.hov and .kx.prs: the glyph's box (7.02 x 12) with 3 px at the sides and a 1 px border, 15.02 x 14, radius 3
+		public const float ClearHoverPadding = 3f;
 		public const float ClearHoverWidth = 15.02f;
 		public const float ClearHoverHeight = 14f;
 		public const float ClearHoverRadius = 3f;
