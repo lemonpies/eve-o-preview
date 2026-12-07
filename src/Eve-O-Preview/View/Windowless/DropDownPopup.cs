@@ -131,7 +131,18 @@ namespace EveOPreview.View.Windowless
 			}
 		}
 
-		/// <summary>Shows the popup 2 px below its owner's box, at its left (only on a window that is shown: never in a test).</summary>
+		/// <summary>
+		/// Where a popup of a size opens for its box (screen px): below the box at its left, the gap between; when that would leave the screen's
+		/// work area at the bottom, above the box (the browser's rule for a select list: below, else above; point)
+		/// </summary>
+		internal static Point PlaceBelowOrAbove(Rectangle box, Size popup, Rectangle workArea, int gap)
+		{
+			int below = box.Bottom + gap;
+			int top = below + popup.Height > workArea.Bottom && box.Top - gap - popup.Height >= workArea.Top ? box.Top - gap - popup.Height : below;
+			return new Point(box.Left, top);
+		}
+
+		/// <summary>Shows the popup 2 px below its owner's box, at its left, or above it where below leaves the screen (only on a window that is shown: never in a test).</summary>
 		internal void ShowBelow()
 		{
 			Canvas canvas = this._owner.Anchor.Canvas;
@@ -140,9 +151,8 @@ namespace EveOPreview.View.Windowless
 				return;
 			}
 
-			RectangleF anchor = this._owner.Anchor.Bounds;
-			Rectangle box = canvas.RectangleToScreen(canvas.ToDevice(new RectangleF(anchor.Left, anchor.Bottom + Gap, anchor.Width, 0f)));
-			this.Location = new Point(box.Left, box.Top);
+			Rectangle box = canvas.RectangleToScreen(canvas.ToDevice(this._owner.Anchor.Bounds));
+			this.Location = DropDownPopup.PlaceBelowOrAbove(box, this.Size, Screen.FromControl(canvas).WorkingArea, PaintContext.ToDevice(Gap, canvas.EngineScale));
 			this.Show(canvas.FindForm());
 		}
 

@@ -556,6 +556,46 @@ namespace EveOPreview.View.Windowless
 			}
 
 			this._openPopup = owner;
+			this.WatchDeactivation();
+		}
+
+		private Form _watched;
+
+		// The window that owns an open popup: its deactivation closes the popup (point; the browser closes a select list when its window
+		// loses the activation)
+		internal void WatchDeactivation()
+		{
+			Form form = this.FindForm();
+			if (ReferenceEquals(form, this._watched))
+			{
+				return;
+			}
+
+			if (this._watched != null)
+			{
+				this._watched.Deactivate -= this.OwnerDeactivated;
+			}
+
+			this._watched = form;
+			if (form != null)
+			{
+				form.Deactivate += this.OwnerDeactivated;
+			}
+		}
+
+		private void OwnerDeactivated(object sender, EventArgs e)
+		{
+			this.WindowDeactivated();
+		}
+
+		/// <summary>The canvas's window lost the activation (the form's Deactivate; the test seam): an open list, menu or search result list closes.</summary>
+		internal void WindowDeactivated()
+		{
+			this._openPopup?.Close();
+			foreach (SearchBoxElement search in this.Elements.OfType<SearchBoxElement>())
+			{
+				search.CloseResults();
+			}
 		}
 
 		internal void PopupClosed(IPopupOwner owner)

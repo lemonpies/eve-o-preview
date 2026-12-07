@@ -85,6 +85,7 @@ namespace EveOPreview.View.Windowless
 				{
 					this.ResultsPopup = new SearchResultsPopup(this);
 					this.ResultsPopup.ShowBelow();
+					this.Canvas?.WatchDeactivation();
 				}
 			}
 		}
@@ -166,7 +167,8 @@ namespace EveOPreview.View.Windowless
 			base.Detached();
 		}
 
-		private void CloseResults()
+		/// <summary>The results close (the box stays): its window lost the activation.</summary>
+		internal void CloseResults()
 		{
 			if (this.ResultsPopup != null)
 			{
@@ -296,9 +298,8 @@ namespace EveOPreview.View.Windowless
 				return;
 			}
 
-			RectangleF anchor = this._box.Bounds;
-			Rectangle place = canvas.RectangleToScreen(canvas.ToDevice(new RectangleF(anchor.Left, anchor.Bottom + Gap, anchor.Width, 0f)));
-			this.Location = new Point(place.Left, place.Top);
+			Rectangle box = canvas.RectangleToScreen(canvas.ToDevice(this._box.Bounds));
+			this.Location = DropDownPopup.PlaceBelowOrAbove(box, this.Size, Screen.FromControl(canvas).WorkingArea, PaintContext.ToDevice(Gap, canvas.EngineScale));
 			this.Show(canvas.FindForm());
 		}
 
