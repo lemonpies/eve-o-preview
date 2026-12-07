@@ -429,6 +429,15 @@ namespace EveOPreview.View.Windowless
 		/// <summary>Whether Enter acts on the focused element rather than being the dialog's accept (a button, the side menu).</summary>
 		internal virtual bool TakesEnter => false;
 
+		/// <summary>
+		/// Enter on the focused element where Enter alone acts and Space doesn't (a list's selected row): true when it acted; false lets Enter
+		/// go on as usual (the dialog's accept)
+		/// </summary>
+		internal virtual bool EnterKey()
+		{
+			return false;
+		}
+
 		/// <summary>Space down (true) or up: true when the element acts on Space's release and took this (the side menu); false: Space acts on its press.</summary>
 		internal virtual bool HoldSpace(bool down)
 		{

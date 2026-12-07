@@ -353,6 +353,11 @@ namespace EveOPreview.View.Windowless
 
 					return false;
 				case Keys.Enter:
+					if (this._focused != null && this._focused.EnterKey())
+					{
+						return true;
+					}
+
 					if (this._focused is ButtonElement || (this._focused?.TakesEnter ?? false) || this.AcceptAction == null)
 					{
 						if (this._focused == null)
