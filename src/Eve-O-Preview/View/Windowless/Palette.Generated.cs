@@ -14,9 +14,15 @@ namespace EveOPreview.View.Windowless
 			// 01-general-accounts-and-characters-window.html
 			[Token.GeneralAccountsAndCharactersWindowCmbCaText] = (Color.FromArgb(255, 160, 160, 160), Color.FromArgb(255, 90, 90, 96)),
 			// 01-general-redesign.html
+			[Token.GeneralAltBack] = (Color.FromArgb(255, 36, 36, 36), Color.FromArgb(255, 248, 248, 250)),
+			// 01-general-redesign.html
+			[Token.GeneralAltClblFieldBack] = (Color.FromArgb(255, 44, 44, 47), Color.FromArgb(255, 255, 255, 255)),
+			// 01-general-redesign.html
 			[Token.GeneralAltClblFieldBorder] = (Color.FromArgb(255, 68, 68, 72), Color.FromArgb(255, 184, 184, 184)),
 			// 01-general-redesign.html
 			[Token.GeneralAltHkCellUnsetBack] = (Color.FromArgb(255, 39, 39, 41), Color.FromArgb(255, 246, 246, 246)),
+			// 01-general-redesign.html
+			[Token.GeneralAltHkCellUnsetBorder] = (Color.FromArgb(255, 58, 58, 62), Color.FromArgb(255, 196, 196, 196)),
 			// 01-general-redesign.html
 			[Token.GeneralAltHkCellUnsetText] = (Color.FromArgb(255, 146, 146, 152), Color.FromArgb(255, 102, 102, 102)),
 			// 01-general-redesign.html
@@ -70,6 +76,8 @@ namespace EveOPreview.View.Windowless
 			// 01-general-redesign.html
 			[Token.GeneralCnameSbadgeRowStOfflineBorder] = (Color.FromArgb(255, 62, 62, 68), Color.FromArgb(255, 206, 206, 212)),
 			// 01-general-redesign.html
+			[Token.GeneralCnameSbadgeRowStOfflineText] = (Color.FromArgb(255, 146, 146, 152), Color.FromArgb(255, 118, 118, 124)),
+			// 01-general-redesign.html
 			[Token.GeneralCnameSbadgeRowStOnline2Border] = (Color.FromArgb(255, 48, 108, 76), Color.FromArgb(255, 134, 239, 172)),
 			// 01-general-redesign.html
 			[Token.GeneralCnameSbadgeRowStOnlineBack] = (Color.FromArgb(255, 26, 48, 38), Color.FromArgb(255, 220, 252, 231)),
@@ -78,13 +86,23 @@ namespace EveOPreview.View.Windowless
 			// 01-general-redesign.html
 			[Token.GeneralCnameSbadgeRowStOnlineText] = (Color.FromArgb(255, 166, 240, 196), Color.FromArgb(255, 21, 128, 61)),
 			// 01-general-redesign.html
+			[Token.GeneralCtrlColHintMutText] = (Color.FromArgb(255, 136, 136, 142), Color.FromArgb(255, 108, 108, 108)),
+			// 01-general-redesign.html
+			[Token.GeneralEveRowHintText] = (Color.FromArgb(255, 164, 164, 172), Color.FromArgb(255, 102, 102, 102)),
+			// 01-general-redesign.html
 			[Token.GeneralFrowSlValText] = (Color.FromArgb(255, 220, 220, 226), Color.FromArgb(255, 26, 26, 26)),
 			// 01-general-redesign.html
 			[Token.GeneralFvSpawnSlotBack] = (Color.FromArgb(255, 26, 30, 36), Color.FromArgb(255, 232, 244, 252)),
 			// 01-general-redesign.html
 			[Token.GeneralFvSpawnSlotBorder] = (Color.FromArgb(255, 74, 114, 138), Color.FromArgb(255, 125, 184, 218)),
 			// 01-general-redesign.html
+			[Token.GeneralGrid2Back] = (Color.FromArgb(255, 33, 33, 33), Color.FromArgb(255, 255, 255, 255)),
+			// 01-general-redesign.html
+			[Token.GeneralGridBack] = (Color.FromArgb(255, 42, 42, 44), Color.FromArgb(255, 238, 238, 240)),
+			// 01-general-redesign.html
 			[Token.GeneralGridBorder] = (Color.FromArgb(255, 50, 50, 50), Color.FromArgb(255, 218, 218, 222)),
+			// 01-general-redesign.html
+			[Token.GeneralGridCBorder] = (Color.FromArgb(255, 62, 62, 62), Color.FromArgb(255, 204, 204, 208)),
 			// 01-general-redesign.html
 			[Token.GeneralGridClblFieldEmptyBack] = (Color.FromArgb(255, 39, 39, 41), Color.FromArgb(255, 248, 248, 250)),
 			// 01-general-redesign.html
@@ -132,11 +150,15 @@ namespace EveOPreview.View.Windowless
 			// 02-previews-redesign.html
 			[Token.PreviewsCScMswNoneText] = (Color.FromArgb(255, 110, 110, 118), Color.FromArgb(255, 138, 138, 146)),
 			// 02-previews-redesign.html
+			[Token.PreviewsCardSepBorder] = (Color.FromArgb(255, 52, 52, 56), Color.FromArgb(255, 206, 206, 210)),
+			// 02-previews-redesign.html
 			[Token.PreviewsCardVsepBack] = (Color.FromArgb(255, 56, 56, 60), Color.FromArgb(255, 204, 204, 210)),
 			// 02-previews-redesign.html
 			[Token.PreviewsCkGBorder] = (Color.FromArgb(255, 104, 104, 108), Color.FromArgb(255, 136, 136, 142)),
 			// 02-previews-redesign.html
 			[Token.PreviewsCmbCswBorder] = (Color.FromArgb(71, 255, 255, 255), Color.FromArgb(64, 0, 0, 0)),
+			// 02-previews-redesign.html
+			[Token.PreviewsDispRightMonBoxBack] = (Color.FromArgb(255, 22, 26, 36), Color.FromArgb(255, 22, 26, 36)),
 			// 02-previews-redesign.html
 			[Token.PreviewsDispRightMonBoxBorder] = (Color.FromArgb(255, 82, 88, 102), Color.FromArgb(255, 148, 154, 166)),
 			// 02-previews-redesign.html
@@ -148,6 +170,8 @@ namespace EveOPreview.View.Windowless
 			// 02-previews-redesign.html
 			[Token.PreviewsDlgBodyText] = (Color.FromArgb(255, 162, 162, 170), Color.FromArgb(255, 162, 162, 170)),
 			// 02-previews-redesign.html
+			[Token.PreviewsDlgBorder] = (Color.FromArgb(255, 78, 78, 82), Color.FromArgb(255, 180, 180, 180)),
+			// 02-previews-redesign.html
 			[Token.PreviewsDprevCanvasDprevGv1Border] = (Color.FromArgb(56, 255, 255, 255), Color.FromArgb(56, 255, 255, 255)),
 			// 02-previews-redesign.html
 			[Token.PreviewsDprevCanvasDprevLblBorder] = (Color.FromArgb(66, 255, 255, 255), Color.FromArgb(66, 255, 255, 255)),
@@ -158,7 +182,11 @@ namespace EveOPreview.View.Windowless
 			// 02-previews-redesign.html
 			[Token.PreviewsDprevCanvasDprevSymsBorder] = (Color.FromArgb(107, 125, 211, 252), Color.FromArgb(107, 125, 211, 252)),
 			// 02-previews-dummy-preview-and-cycle-group-indicator.html
+			[Token.PreviewsDummyPreviewAndCycleGroupIndicatorDprevCanvasDprevSymsEmptyBack] = (Color.FromArgb(117, 14, 18, 28), Color.FromArgb(117, 14, 18, 28)),
+			// 02-previews-dummy-preview-and-cycle-group-indicator.html
 			[Token.PreviewsDummyPreviewAndCycleGroupIndicatorDprevCanvasDprevSymsEmptyBorder] = (Color.FromArgb(87, 125, 211, 252), Color.FromArgb(87, 125, 211, 252)),
+			// 02-previews-dummy-preview-and-cycle-group-indicator.html
+			[Token.PreviewsDummyPreviewAndCycleGroupIndicatorDprevPairDprevCycBack] = (Color.FromArgb(82, 14, 18, 28), Color.FromArgb(82, 14, 18, 28)),
 			// 02-previews-dummy-preview-and-cycle-group-indicator.html
 			[Token.PreviewsDummyPreviewAndCycleGroupIndicatorDprevPairDprevCycBorder] = (Color.FromArgb(76, 255, 255, 255), Color.FromArgb(76, 255, 255, 255)),
 			// 02-previews-dummy-preview-and-cycle-group-indicator.html
@@ -200,13 +228,23 @@ namespace EveOPreview.View.Windowless
 			// 02-previews-greyed-states-and-picked-file.html
 			[Token.PreviewsGreyedStatesAndPickedFileFrowMutLabDisabledText] = (Color.FromArgb(255, 134, 134, 142), Color.FromArgb(255, 140, 140, 146)),
 			// 02-previews-greyed-states-and-picked-file.html
+			[Token.PreviewsGreyedStatesAndPickedFileMgrpMgrpLblText] = (Color.FromArgb(255, 120, 120, 126), Color.FromArgb(255, 134, 134, 140)),
+			// 02-previews-greyed-states-and-picked-file.html
 			[Token.PreviewsGreyedStatesAndPickedFileSbSbThumbBack] = (Color.FromArgb(255, 66, 66, 72), Color.FromArgb(255, 206, 206, 212)),
 			// 02-previews-greyed-states-and-picked-file.html
 			[Token.PreviewsGreyedStatesAndPickedFileSpecStripSpecCardBorder] = (Color.FromArgb(255, 68, 68, 72), Color.FromArgb(255, 180, 180, 180)),
 			// 02-previews-greyed-states-and-picked-file.html
+			[Token.PreviewsGreyedStatesAndPickedFileStHeadCNmText] = (Color.FromArgb(255, 134, 134, 140), Color.FromArgb(255, 120, 120, 126)),
+			// 02-previews-greyed-states-and-picked-file.html
 			[Token.PreviewsGreyedStatesAndPickedFileStHeadCRkText] = (Color.FromArgb(255, 104, 104, 112), Color.FromArgb(255, 156, 156, 164)),
 			// 02-previews-greyed-states-and-picked-file.html
 			[Token.PreviewsGreyedStatesAndPickedFileStHeadCSyText] = (Color.FromArgb(255, 124, 124, 132), Color.FromArgb(255, 134, 134, 140)),
+			// 02-previews-greyed-states-and-picked-file.html
+			[Token.PreviewsGreyedStatesAndPickedFileStRowsStRowAltBack] = (Color.FromArgb(255, 36, 36, 38), Color.FromArgb(255, 245, 246, 248)),
+			// 02-previews-greyed-states-and-picked-file.html
+			[Token.PreviewsGreyedStatesAndPickedFileStRowsStRowBack] = (Color.FromArgb(255, 33, 33, 35), Color.FromArgb(255, 250, 250, 251)),
+			// 02-previews-greyed-states-and-picked-file.html
+			[Token.PreviewsGreyedStatesAndPickedFileStWrapStHeadBack] = (Color.FromArgb(255, 38, 38, 42), Color.FromArgb(255, 242, 242, 244)),
 			// 02-previews-redesign.html
 			[Token.PreviewsMaTblMdText] = (Color.FromArgb(255, 206, 206, 212), Color.FromArgb(255, 72, 72, 78)),
 			// 02-previews-redesign.html
@@ -229,6 +267,8 @@ namespace EveOPreview.View.Windowless
 			[Token.PreviewsNumNspBorder] = (Color.FromArgb(255, 76, 76, 80), Color.FromArgb(255, 204, 204, 208)),
 			// 02-previews-redesign.html
 			[Token.PreviewsNumNspText] = (Color.FromArgb(255, 196, 196, 202), Color.FromArgb(255, 80, 80, 86)),
+			// 02-previews-redesign.html
+			[Token.PreviewsOvTblText] = (Color.FromArgb(255, 166, 166, 174), Color.FromArgb(255, 92, 92, 98)),
 			// 02-previews-redesign.html
 			[Token.PreviewsStHeadCRkText] = (Color.FromArgb(255, 146, 146, 154), Color.FromArgb(255, 102, 102, 102)),
 			// 02-previews-redesign.html
