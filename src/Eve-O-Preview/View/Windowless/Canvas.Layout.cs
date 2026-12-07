@@ -97,7 +97,8 @@ namespace EveOPreview.View.Windowless
 					pass.ChooseForms(width);
 				}
 
-				height = pass.MeasureHeight(width);
+				// Its height as the solver gives it: a body that scrolls past the ceiling stops the window there (review F1)
+				height = pass.WindowHeight(width, LayoutPass.CeilingHeight);
 			}
 			else
 			{

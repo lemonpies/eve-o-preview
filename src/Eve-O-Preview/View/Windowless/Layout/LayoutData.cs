@@ -405,6 +405,23 @@ namespace EveOPreview.View.Windowless.Layout
 		[JsonProperty("locale")]
 		public string Locale { get; set; }
 
+		/// <summary>A key-less text composed of parts the importer found (the search result's page, separator and label), each its own row.</summary>
+		[JsonProperty("parts")]
+		public List<TextPart> Parts { get; set; } = new List<TextPart>();
+
+		/// <summary>Whether the text is composed of translated parts: it is translated, so it isn't drawn as in English.</summary>
+		public bool Composed => this.Parts.Any(p => p.Key != null);
+
 		public bool Reflows => this.Mode == "reflow";
+	}
+
+	/// <summary>One part of a composed text: its source and its key (null for a part that stays as written).</summary>
+	public sealed class TextPart
+	{
+		[JsonProperty("src")]
+		public string Source { get; set; }
+
+		[JsonProperty("key")]
+		public string Key { get; set; }
 	}
 }

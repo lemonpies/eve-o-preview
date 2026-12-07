@@ -87,7 +87,8 @@ namespace EveOPreview.View.Windowless
 			this.LayoutItems();
 		}
 
-		internal void ItemChosen(MenuItemElement item)
+		/// <summary>An item chosen by a click (byKeyboard false) or by Enter, Space or a screen reader: another page opens, or the open one pulses.</summary>
+		internal void ItemChosen(MenuItemElement item, bool byKeyboard)
 		{
 			int index = this.Items.ToList().IndexOf(item);
 			if (this._focused >= 0)
@@ -97,7 +98,7 @@ namespace EveOPreview.View.Windowless
 
 			if (index == this._selected)
 			{
-				item.Pulse();
+				item.Pulse(byKeyboard);
 				return;
 			}
 
@@ -156,7 +157,7 @@ namespace EveOPreview.View.Windowless
 			MenuItemElement item = this.FocusedItem ?? (this._selected >= 0 ? this.Items[this._selected] : null);
 			if (item != null)
 			{
-				this.ItemChosen(item);
+				this.ItemChosen(item, true);
 			}
 		}
 
@@ -276,12 +277,12 @@ namespace EveOPreview.View.Windowless
 
 		public override void Click(PointF point)
 		{
-			this.Menu?.ItemChosen(this);
+			this.Menu?.ItemChosen(this, false);
 		}
 
 		public override void Activate()
 		{
-			this.Menu?.ItemChosen(this);
+			this.Menu?.ItemChosen(this, true);
 		}
 
 		public override void Paint(PaintContext context)
