@@ -555,6 +555,10 @@ namespace EveOPreview.View.Windowless
 			[(ElementKind.Chip, StateSlot.KeyboardFocus)] = new StateLook { Ring = FocusRing.Outer },
 			[(ElementKind.TabStrip, StateSlot.KeyboardFocus)] = new StateLook { Ring = FocusRing.Outer },
 			[(ElementKind.ColorTile, StateSlot.KeyboardFocus)] = new StateLook { Ring = FocusRing.Outer },
+			// 00 10.2 (4732-4803): the toggle's, the radio's and the accordion's outer ring
+			[(ElementKind.Toggle, StateSlot.KeyboardFocus)] = new StateLook { Ring = FocusRing.Outer },
+			[(ElementKind.Radio, StateSlot.KeyboardFocus)] = new StateLook { Ring = FocusRing.Outer },
+			[(ElementKind.Accordion, StateSlot.KeyboardFocus)] = new StateLook { Ring = FocusRing.Outer },
 			// The side menu draws it on its focused item: the 2 px inset ring (shell-side-menu-press-animation.html 494, 509)
 			[(ElementKind.SideMenu, StateSlot.KeyboardFocus)] = new StateLook { Ring = FocusRing.Inset },
 		};

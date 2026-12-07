@@ -75,6 +75,22 @@ namespace EveOPreview.View.Windowless
 		protected override ElementStates OwnStates => this._open ? ElementStates.Open : ElementStates.None;
 
 		/// <summary>The header's bounds in logical px: inside the item's 1 px border at its top.</summary>
+		private bool _headerHot;
+
+		// 00 4796, 4803: the outer ring round the whole item, at its radius
+		internal override (RectangleF Bounds, float Radius)? FocusTarget => (this.Bounds, ItemRadius);
+
+		/// <summary>The pointer over the header gives it its hover look.</summary>
+		public override void PointerHover(PointF point)
+		{
+			bool hot = this.HeaderBounds.Contains(point);
+			if (hot != this._headerHot)
+			{
+				this._headerHot = hot;
+				this.Invalidate();
+			}
+		}
+
 		public RectangleF HeaderBounds => new RectangleF(this.Bounds.Left + 1f, this.Bounds.Top + 1f, Math.Max(0f, this.Bounds.Width - 2f), HeaderHeight);
 
 		/// <summary>Adds a row of the body: shown only while the section is open.</summary>
@@ -118,7 +134,14 @@ namespace EveOPreview.View.Windowless
 			(Ink title, Ink mark, Ink value) = disabled
 				? (Token.AccordionDisabledTitle, Token.AccordionDisabledMark, Token.AccordionDisabledValue)
 				: (open ? Token.AccordionOpenTitle : Token.AccordionTitle, open ? Token.AccordionOpenArrow : Token.AccordionArrow, this.ValueSet ? Token.AccordionValueSet : Token.AccordionValue);
-			(header, border, title) = Palette.Resolve(ElementKind.Accordion, this.State, header, border, title);
+			// Hover and pressed change the header only, while the pointer is on it (00 10.2, 4794-4802)
+			ElementStates states = this.State;
+			if (!this._headerHot)
+			{
+				states &= ~(ElementStates.Hovered | ElementStates.Pressed);
+			}
+
+			(header, border, title) = Palette.Resolve(ElementKind.Accordion, open ? "Open" : "Closed", states, header, border, title);
 			context.Box(this.Bounds, ItemRadius, back, border);
 
 			// The header and the body inside the item's rounded border ("overflow: hidden" with radius 6)

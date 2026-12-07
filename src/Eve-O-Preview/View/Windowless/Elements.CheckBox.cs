@@ -108,7 +108,9 @@ namespace EveOPreview.View.Windowless
 			return this.Box + this.LabelGap + EngineFonts.TextWidth(this.Text, this.LabelFont, language);
 		}
 
-		internal override (RectangleF Bounds, float Radius)? FocusTarget => (this.BoxBounds, BoxRadius);
+		// The ring round the box (00 2997: 01/02/07's .ck .g); 03's filled box takes it round the whole check box and its label, square (00 10.2,
+		// 4810, 4817: .cb.top03.foc-out, .cb.sm.foc-out)
+		internal override (RectangleF Bounds, float Radius)? FocusTarget => this.Style == CheckBoxStyle.Glyph ? (this.BoxBounds, BoxRadius) : (this.Bounds, 0f);
 
 		public override void Click(PointF point)
 		{

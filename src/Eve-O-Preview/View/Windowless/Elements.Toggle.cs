@@ -16,7 +16,7 @@ namespace EveOPreview.View.Windowless
 	/// A toggle switch and its label (02 236-252, 07 292-304; mockup-v14): the track with its 1 px border, the round knob 1 px below its top
 	/// border, at 1 px (02) or 2 px (07) from its left border while Off and 13 px while On, and the label 6 px after the track (.tgl-wrap). A
 	/// click on it or its label, Space or Enter flips it. Disabled (02-previews-greyed-states-and-picked-file.html 105-120 and 300-310) the track,
-	/// knob and label take their disabled colours, Off or On, and it doesn't flip. Its focus, hover and pressed looks are empty slots
+	/// knob and label take their disabled colours, Off or On, and it doesn't flip. Its hover, pressed and focus looks are 00 10.2's
 	/// </summary>
 	public class ToggleElement : Element
 	{
@@ -71,6 +71,9 @@ namespace EveOPreview.View.Windowless
 		private SizeF TrackSize => this.Style == ToggleStyle.Large ? new SizeF(LargeWidth, LargeHeight) : new SizeF(SmallWidth, SmallHeight);
 
 		/// <summary>The track's bounds in logical px: at the element's left, centred on its height.</summary>
+		// 00 4732, 4746: the outer ring round the track, at its radius
+		internal override (RectangleF Bounds, float Radius)? FocusTarget => (this.TrackBounds, this.TrackBounds.Height / 2f);
+
 		public RectangleF TrackBounds
 		{
 			get
@@ -120,7 +123,8 @@ namespace EveOPreview.View.Windowless
 				: this._on
 					? (Token.ToggleOnBack, Token.ToggleOnBorder, Token.ToggleOnKnob)
 					: large ? (Token.LargeToggleOffBack, Token.LargeToggleOffBorder, Token.LargeToggleKnob) : (Token.ToggleOffBack, Token.ToggleOffBorder, Token.ToggleKnob);
-			(back, border, knob) = Palette.Resolve(ElementKind.Toggle, this.State, back, border, knob);
+			// Hover and pressed change the track (00 10.2, 4730-4752)
+			(back, border, knob) = Palette.Resolve(ElementKind.Toggle, this.Style + (this.On ? ".On" : ".Off"), this.State, back, border, knob);
 			RectangleF track = this.TrackBounds;
 			context.Box(track, track.Height / 2f, back, border);
 			RectangleF k = this.KnobBounds;
@@ -221,6 +225,9 @@ namespace EveOPreview.View.Windowless
 		private FontRole Font => this.Bold ? FontRole.BodyBold : FontRole.Body;
 
 		/// <summary>The circle's bounds in logical px: centred on the row (Plain) or 1 px below the label's top (Card).</summary>
+		// 00 4760, 4767: the outer ring round the radio and its label, square (03's .rb03.foc-out); 07's cards draw theirs on the card (page layout)
+		internal override (RectangleF Bounds, float Radius)? FocusTarget => this.Style == RadioStyle.Plain ? (this.Bounds, 0f) : null;
+
 		public RectangleF CircleBounds
 		{
 			get
@@ -291,7 +298,8 @@ namespace EveOPreview.View.Windowless
 			bool card = this.Style == RadioStyle.Card;
 			Ink back = card && this._selected ? Token.CardRadioOnBack : Token.RadioBack;
 			Ink border = this._selected ? Token.RadioOn : card ? Token.CardRadioBorder : Token.RadioBorder;
-			(back, border, Ink label) = Palette.Resolve(ElementKind.Radio, this.State, back, border, Token.Text);
+			// Hover and pressed change the circle (00 10.2, 4758-4766; 03's radio; 07's choice cards are page layout)
+			(back, border, Ink label) = Palette.Resolve(ElementKind.Radio, this.Style + (this._selected ? ".On" : ".Off"), this.State, back, border, Token.Text);
 			RectangleF circle = this.CircleBounds;
 			context.Box(circle, Circle / 2f, back, border);
 			if (this._selected)

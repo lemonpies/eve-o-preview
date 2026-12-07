@@ -153,6 +153,44 @@ namespace EveOPreview.View.Windowless
 			[(ElementKind.Segmented, "Inline.Selected", StateSlot.Hover)] = new StateLook { Fill = S(38, 82, 110, 198, 232, 252), Border = S(125, 211, 252, 3, 105, 161), Text = S(255, 255, 255, 12, 74, 110) },
 			// 00:2667, light 00:2824 (.opt.prs)
 			[(ElementKind.Segmented, "Inline.Option", StateSlot.Pressed)] = new StateLook { Fill = S(36, 36, 40, 224, 228, 236), Text = S(220, 220, 224, 26, 26, 26) },
+			// 00:4730, light 00:4911 (.tgl02.hov)
+			[(ElementKind.Toggle, "Small.Off", StateSlot.Hover)] = new StateLook { Fill = S(74, 74, 82, 192, 196, 204), Border = S(124, 124, 132, 142, 148, 158) },
+			// 00:4731, light 00:4912 (.tgl02.prs)
+			[(ElementKind.Toggle, "Small.Off", StateSlot.Pressed)] = new StateLook { Fill = S(50, 50, 56, 176, 184, 196), Border = S(56, 189, 248, 2, 132, 199) },
+			// 00:4737, light 00:4918 (.tgl02.on.hov)
+			[(ElementKind.Toggle, "Small.On", StateSlot.Hover)] = new StateLook { Fill = S(38, 84, 114, 3, 105, 161), Border = S(125, 211, 252, 3, 105, 161) },
+			// 00:4738, light 00:4919 (.tgl02.on.prs)
+			[(ElementKind.Toggle, "Small.On", StateSlot.Pressed)] = new StateLook { Fill = S(22, 54, 74, 7, 89, 133), Border = S(56, 189, 248, 7, 89, 133) },
+			// 00:4744, light 00:4925 (.tgl07.hov)
+			[(ElementKind.Toggle, "Large.Off", StateSlot.Hover)] = new StateLook { Fill = S(72, 72, 80, 200, 202, 210), Border = S(124, 124, 132, 144, 148, 156) },
+			// 00:4745, light 00:4926 (.tgl07.prs)
+			[(ElementKind.Toggle, "Large.Off", StateSlot.Pressed)] = new StateLook { Fill = S(48, 48, 54, 184, 190, 200), Border = S(56, 189, 248, 2, 132, 199) },
+			// 00:4751, light 00:4932 (.tgl07.on.hov)
+			[(ElementKind.Toggle, "Large.On", StateSlot.Hover)] = new StateLook { Fill = S(38, 84, 114, 3, 105, 161), Border = S(125, 211, 252, 3, 105, 161) },
+			// 00:4752, light 00:4933 (.tgl07.on.prs)
+			[(ElementKind.Toggle, "Large.On", StateSlot.Pressed)] = new StateLook { Fill = S(22, 54, 74, 7, 89, 133), Border = S(56, 189, 248, 7, 89, 133) },
+			// 00:4758, light 00:4939 (.rb03.hov)
+			[(ElementKind.Radio, "Plain.Off", StateSlot.Hover)] = new StateLook { Fill = S(66, 66, 72, 242, 247, 252), Border = S(146, 146, 154, 2, 132, 199) },
+			// 00:4759, light 00:4940 (.rb03.prs)
+			[(ElementKind.Radio, "Plain.Off", StateSlot.Pressed)] = new StateLook { Fill = S(44, 44, 48, 224, 242, 254), Border = S(56, 189, 248, 3, 105, 161) },
+			// 00:4765, light 00:4946 (.rb03.hov)
+			[(ElementKind.Radio, "Plain.On", StateSlot.Hover)] = new StateLook { Fill = S(66, 66, 72, 242, 247, 252), Border = S(125, 211, 252, 3, 105, 161) },
+			// 00:4766, light 00:4947 (.rb03.prs)
+			[(ElementKind.Radio, "Plain.On", StateSlot.Pressed)] = new StateLook { Fill = S(30, 68, 92, 224, 242, 254), Border = S(56, 189, 248, 7, 89, 133) },
+			// 00:4794, light 00:4975 (.acc-hdr.hov)
+			[(ElementKind.Accordion, "Closed", StateSlot.Hover)] = new StateLook { Fill = S(54, 54, 60, 228, 232, 238) },
+			// 00:4795, light 00:4976 (.acc-hdr.prs)
+			[(ElementKind.Accordion, "Closed", StateSlot.Pressed)] = new StateLook { Fill = S(36, 36, 40, 216, 224, 234) },
+			// 00:4801, light 00:4982 (.acc-hdr.hov)
+			[(ElementKind.Accordion, "Open", StateSlot.Hover)] = new StateLook { Fill = S(36, 70, 92, 206, 234, 252) },
+			// 00:4802, light 00:4983 (.acc-hdr.prs)
+			[(ElementKind.Accordion, "Open", StateSlot.Pressed)] = new StateLook { Fill = S(24, 48, 64, 186, 224, 248) },
+			// 00:4887, light 00:5068 (.opt.sel.prs)
+			[(ElementKind.Segmented, "Fill.Selected", StateSlot.Pressed)] = new StateLook { Fill = S(22, 54, 74, 176, 222, 250), Border = S(56, 189, 248, 3, 105, 161), Text = S(224, 242, 254, 12, 74, 110) },
+			// 00:4888, light 00:5069 (.tab.sel.prs)
+			[(ElementKind.TabStrip, "Line.Selected", StateSlot.Pressed)] = new StateLook { Fill = S(35, 35, 38, 210, 222, 234), Text = S(224, 224, 228, 15, 23, 42) },
+			// 00:4889, light 00:5070 (.opt.sel.prs)
+			[(ElementKind.Segmented, "Inline.Selected", StateSlot.Pressed)] = new StateLook { Fill = S(22, 54, 74, 176, 222, 250), Border = S(56, 189, 248, 3, 105, 161), Text = S(224, 242, 254, 12, 74, 110) },
 		};
 
 		// A state colour: its dark and its light value
