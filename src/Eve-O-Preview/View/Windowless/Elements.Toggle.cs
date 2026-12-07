@@ -70,10 +70,10 @@ namespace EveOPreview.View.Windowless
 
 		private SizeF TrackSize => this.Style == ToggleStyle.Large ? new SizeF(LargeWidth, LargeHeight) : new SizeF(SmallWidth, SmallHeight);
 
-		/// <summary>The track's bounds in logical px: at the element's left, centred on its height.</summary>
 		// 00 4732, 4746: the outer ring round the track, at its radius
 		internal override (RectangleF Bounds, float Radius)? FocusTarget => (this.TrackBounds, this.TrackBounds.Height / 2f);
 
+		/// <summary>The track's bounds in logical px: at the element's left, centred on its height.</summary>
 		public RectangleF TrackBounds
 		{
 			get
@@ -224,10 +224,10 @@ namespace EveOPreview.View.Windowless
 
 		private FontRole Font => this.Bold ? FontRole.BodyBold : FontRole.Body;
 
-		/// <summary>The circle's bounds in logical px: centred on the row (Plain) or 1 px below the label's top (Card).</summary>
 		// 00 4760, 4767: the outer ring round the radio and its label, square (03's .rb03.foc-out); 07's cards draw theirs on the card (page layout)
 		internal override (RectangleF Bounds, float Radius)? FocusTarget => this.Style == RadioStyle.Plain ? (this.Bounds, 0f) : null;
 
+		/// <summary>The circle's bounds in logical px: centred on the row (Plain) or 1 px below the label's top (Card).</summary>
 		public RectangleF CircleBounds
 		{
 			get

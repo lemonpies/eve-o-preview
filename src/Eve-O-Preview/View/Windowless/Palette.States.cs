@@ -195,6 +195,14 @@ namespace EveOPreview.View.Windowless
 			[(ElementKind.ListBox, "Reorder", StateSlot.DropPlace)] = new StateLook { Fill = S(56, 189, 248, 2, 132, 199) },
 			// 00:3834, light 00:3900 (.tbox.drop-active)
 			[(ElementKind.ListBox, "Target", StateSlot.DropPlace)] = new StateLook { Border = S(56, 189, 248, 2, 132, 199) },
+			// 00:5098, light 00:5322 (.num.n01.hov)
+			[(ElementKind.NumberBox, "Plain", StateSlot.Hover)] = new StateLook { Fill = S(60, 60, 64, 255, 255, 255), Border = S(122, 122, 130, 118, 132, 146) },
+			// 00:5099, light 00:5323 (.num.n01.prs)
+			[(ElementKind.NumberBox, "Plain", StateSlot.Pressed)] = new StateLook { Fill = S(46, 46, 50, 246, 250, 254), Border = S(56, 189, 248, 2, 132, 199) },
+			// 00:5132, light 00:5356 (.hov)
+			[(ElementKind.NumberBox, "CompactArrow", StateSlot.Hover)] = new StateLook { Fill = S(72, 72, 76, 232, 236, 242), Text = S(255, 255, 255, 15, 23, 42) },
+			// 00:5133, light 00:5357 (.prs)
+			[(ElementKind.NumberBox, "CompactArrow", StateSlot.Pressed)] = new StateLook { Fill = S(46, 46, 50, 216, 224, 234), Text = S(224, 224, 228, 15, 23, 42) },
 		};
 
 		// A state colour: its dark and its light value

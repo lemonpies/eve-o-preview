@@ -247,7 +247,11 @@ namespace EveOPreview.View.Windowless
 					context.FillRect(new RectangleF(b.Left, b.Top, Bar, b.Height), Token.Accent);
 				}
 
-				context.HorizontalHairline(device, false, Token.FontItemLine);
+				// Each row's 1 px line, but the last row's (00 4215, 4229, 4245: border-bottom: none)
+				if (!ReferenceEquals(this.List?.Rows.LastOrDefault(), this))
+				{
+					context.HorizontalHairline(device, false, Token.FontItemLine);
+				}
 				FontStyle style = this._style | (selected ? FontStyle.Bold : FontStyle.Regular);
 				Font plain = context.Font(FontRole.Body);
 				using (Font font = new Font(plain.FontFamily, plain.Size, style & ~FontStyle.Bold, GraphicsUnit.Pixel))

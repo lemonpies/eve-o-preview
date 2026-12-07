@@ -74,7 +74,6 @@ namespace EveOPreview.View.Windowless
 
 		protected override ElementStates OwnStates => this._open ? ElementStates.Open : ElementStates.None;
 
-		/// <summary>The header's bounds in logical px: inside the item's 1 px border at its top.</summary>
 		private bool _headerHot;
 
 		// 00 4796, 4803: the outer ring round the whole item, at its radius
@@ -91,6 +90,7 @@ namespace EveOPreview.View.Windowless
 			}
 		}
 
+		/// <summary>The header's bounds in logical px: inside the item's 1 px border at its top.</summary>
 		public RectangleF HeaderBounds => new RectangleF(this.Bounds.Left + 1f, this.Bounds.Top + 1f, Math.Max(0f, this.Bounds.Width - 2f), HeaderHeight);
 
 		/// <summary>Adds a row of the body: shown only while the section is open.</summary>

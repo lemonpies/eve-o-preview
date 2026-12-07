@@ -17,11 +17,11 @@ namespace EveOPreview.View.Windowless
 	}
 
 	/// <summary>
-	/// A number box with up and down arrows (01 462-478, 02 366-385, 03 163-173, 07 318-328; mockup-v14): the input's box, radius 5, its value at the right of its room, and at its
-	/// right the arrow column, a 1 px line at its left and "▲" over "▼" (6 px, 7 px lines) centred in it. The value is typed through the text box's hidden box (point 3); a click on
-	/// the upper or lower half of the column, Up or Down steps it by Increment, kept between Minimum and Maximum; what was typed is taken when the box loses the focus or steps (a
-	/// text that is no number puts the value back). Its focus ring (the inset one) and the wide box's arrows' hover and pressed looks are 00's; the compact box's arrows keep their
-	/// look
+	/// A number box with up and down arrows (01 462-478, 02 366-385, 03 163-173, 07 318-328; mockup-v14): the input's box, radius 5, its value
+	/// at the right of its room, and at its right the arrow column, a 1 px line at its left and "▲" over "▼" (6 px, 7 px lines) centred in it.
+	/// The value is typed through the text box's hidden box (point 3); a click on the upper or lower half of the column, Up or Down steps it by
+	/// Increment, kept between Minimum and Maximum; what was typed is taken when the box loses the focus or steps (a text that is no number puts
+	/// the value back). Its focus ring (the inset one), its own hover and pressed looks and its arrows' are 00's
 	/// </summary>
 	public class NumberBoxElement : TextFieldElement
 	{
@@ -254,7 +254,8 @@ namespace EveOPreview.View.Windowless
 			(Ink back, Ink border, Ink text) = disabled
 				? (Token.NumberDisabledBack, Token.NumberDisabledBorder, compact ? Token.CompactNumberDisabledText : Token.NumberDisabledText)
 				: (Token.InputBack, Token.InputBorder, Token.InputText);
-			(back, border, text) = Palette.Resolve(ElementKind.NumberBox, states, back, border, text);
+			// The box hovered and pressed (00 10.3, 5098-5099: .num.hov, .num.prs)
+			(back, border, text) = Palette.Resolve(ElementKind.NumberBox, "Plain", states, back, border, text);
 			(Token? column, Token line, Token glyph) = compact
 				? ((Token?)null, Token.CompactArrowLine, Token.CompactArrowGlyph)
 				: disabled
@@ -283,9 +284,10 @@ namespace EveOPreview.View.Windowless
 				RectangleF down = new RectangleF(left, middle, arrows.Right - left, GlyphLine);
 				Ink upGlyph = glyph;
 				Ink downGlyph = glyph;
-				// The arrow held, else the one under the pointer, fills its glyph's box (14 x 7) in 00's look; the wide box only (03's .ud: 10.3)
-				int lit = disabled || compact ? 0 : this._arrowDown != 0 ? this._arrowDown : (states & ElementStates.Hovered) != 0 ? this._arrowHot : 0;
-				StateLook look = lit == 0 ? null : Palette.Look(ElementKind.NumberBox, "Arrow", this._arrowDown != 0 ? StateSlot.Pressed : StateSlot.Hover);
+				// The arrow held, else the one under the pointer, fills its glyph's box in 00's look (the wide box's .nsp span, 00 2599-2600; 03's
+				// compact .ud span, 10.3 5132-5133)
+				int lit = disabled ? 0 : this._arrowDown != 0 ? this._arrowDown : (states & ElementStates.Hovered) != 0 ? this._arrowHot : 0;
+				StateLook look = lit == 0 ? null : Palette.Look(ElementKind.NumberBox, compact ? "CompactArrow" : "Arrow", this._arrowDown != 0 ? StateSlot.Pressed : StateSlot.Hover);
 				if (look?.Fill is Ink fill)
 				{
 					context.FillRect(lit > 0 ? up : down, fill);
