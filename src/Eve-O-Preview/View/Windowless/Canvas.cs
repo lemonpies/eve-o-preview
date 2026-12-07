@@ -161,6 +161,8 @@ namespace EveOPreview.View.Windowless
 			if (disposing)
 			{
 				Palette.Changed -= this.PaletteChanged;
+				this._tooltip?.Dispose();
+				this._tooltip = null;
 			}
 
 			base.Dispose(disposing);
@@ -178,7 +180,7 @@ namespace EveOPreview.View.Windowless
 
 		/// <summary>
 		/// The canvas's paint path, which WM_PAINT runs and a picture or a test runs the same way: the background, then every shown element in
-		/// reading order, then the keyboard focus's mark over them, then where a drag would drop, then a cut name's tooltip, then the rounded window edge (<see cref="WindowRadius"/>)
+		/// reading order, then the keyboard focus's mark over them, then where a drag would drop, then the rounded window edge (<see cref="WindowRadius"/>); a cut name's tooltip is a window of its own, kept in step here
 		/// </summary>
 		public void PaintCanvas(Graphics graphics, Rectangle clip)
 		{
@@ -192,7 +194,7 @@ namespace EveOPreview.View.Windowless
 
 			this.PaintFocus(context);
 			this.PaintDrop(context);
-			this.PaintTooltip(context);
+			this.SyncTooltip();
 			if (this.WindowRadius > 0f)
 			{
 				context.WindowEdge(whole, this.WindowRadius, this.Background);
