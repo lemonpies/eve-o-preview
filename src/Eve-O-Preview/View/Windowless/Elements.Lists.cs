@@ -211,7 +211,7 @@ namespace EveOPreview.View.Windowless
 		}
 
 		/// <summary>The arrows move the selected row, which draws the list's focus.</summary>
-		internal override bool ArrowsMoveFocus => true;
+		internal override int? FocusMarkIndex => this._selected;
 
 		public override bool Arrow(Keys key)
 		{
@@ -378,7 +378,10 @@ namespace EveOPreview.View.Windowless
 
 		public Token? FrameBorder { get; set; }
 
-		/// <summary>The popup's 2 px shadow below and right of the frame (DropDownPopup.Shadow, PopupShadow).</summary>
+		/// <summary>
+		/// The popup's 2 px shadow below and right of the frame (DropDownPopup.Shadow, PopupShadow). Temporary bridge (E16): remove when the
+		/// importer records box-shadow
+		/// </summary>
 		public bool FrameShadow { get; set; }
 
 		public override void Paint(PaintContext context)

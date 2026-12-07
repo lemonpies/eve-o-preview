@@ -112,7 +112,8 @@ namespace EveOPreview.View.Windowless
 
 		/// <summary>
 		/// The runs (by their inline element) drawn in the sub colour of the row the text stands in, RowSub or, in a selected row,
-		/// RowSelectedSub: a search result's page and separator (E16); null: every run in the text's colour
+		/// RowSelectedSub: a search result's page and separator (E16); null: every run in the text's colour. Temporary bridge: remove when the
+		/// importer records inline run colours
 		/// </summary>
 		public IReadOnlyCollection<string> SubRuns { get; set; }
 

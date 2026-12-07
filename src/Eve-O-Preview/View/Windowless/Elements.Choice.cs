@@ -134,8 +134,11 @@ namespace EveOPreview.View.Windowless
 			}
 		}
 
-		/// <summary>The arrows move the choice, which draws the focus.</summary>
-		internal override bool ArrowsMoveFocus => true;
+		/// <summary>
+		/// The arrows move the choice: the bar counts as a radio group, whose arrows move the focus with the choice (coordinator, 2026-12-07,
+		/// review F3), though its mark is the whole bar
+		/// </summary>
+		internal override int? FocusMarkIndex => this.SelectedIndex;
 
 		public override bool Arrow(Keys key)
 		{
@@ -414,7 +417,7 @@ namespace EveOPreview.View.Windowless
 		}
 
 		/// <summary>The arrows move the chosen tab, which draws the focus.</summary>
-		internal override bool ArrowsMoveFocus => true;
+		internal override int? FocusMarkIndex => this.SelectedIndex;
 
 		public override bool Arrow(Keys key)
 		{

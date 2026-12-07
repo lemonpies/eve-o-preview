@@ -233,6 +233,8 @@ namespace EveOPreview.View.Windowless
 					clock = (long)(PressDuration / 2f);
 					break;
 				case "sel-peak":
+					// The selected look under the pulse, whatever the menu selects and whatever change ran before (review F1)
+					this.Retarget(this.Target(true, false), this.Target(true, false), PressDuration, PressDuration);
 					this.Pulse(false);
 					clock = (long)Math.Round(PressDuration * PulsePeak);
 					break;

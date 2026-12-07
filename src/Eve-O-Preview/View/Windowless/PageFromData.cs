@@ -101,7 +101,8 @@ namespace EveOPreview.View.Windowless
 		}
 
 		// A node's children in the order they are painted: an absolutely placed child over its in-flow siblings, as CSS paints a positioned
-		// element (the top bar's search results popup over the page, shell-top-bar-search.html 265-266; E16)
+		// element (the top bar's search results popup over the page, shell-top-bar-search.html 265-266; E16). Per parent only: a positioned
+		// grandchild doesn't cover a later sibling of its parent, and z-index isn't recorded; no recorded page needs more yet
 		private static IEnumerable<ElementData> InPaintOrder(ElementData data)
 		{
 			return data.Children.Where(c => !c.IsAbsolute).Concat(data.Children.Where(c => c.IsAbsolute));
@@ -189,7 +190,8 @@ namespace EveOPreview.View.Windowless
 					{
 						Wrap = data.Text?.Reflows == true,
 						UserData = data.Text != null && data.Text.Sample && data.Text.Ellipsis,
-						// A search result's page and separator (.srch-pg, .srch-sep) in its row's sub colour (shell-top-bar-search.html 277-281)
+						// A search result's page and separator (.srch-pg, .srch-sep) in its row's sub colour (shell-top-bar-search.html 277-281).
+						// Temporary bridge (E16): remove when the importer records inline run colours
 						SubRuns = data.Classes != null && data.Classes.Split(' ').Contains("srch-txt") && data.Text != null ? data.Text.Runs : null,
 					};
 				case nameof(ElementKind.Icon):
@@ -237,7 +239,8 @@ namespace EveOPreview.View.Windowless
 						// The frame the data draws (the search results popup's PopupBack, PopupBorder), else the list's own
 						FrameFill = PageFromData.TokenOf(data, "fill"),
 						FrameBorder = PageFromData.TokenOf(data, "border"),
-						// The search results popup's 2 px shadow (shell-top-bar-search.html 271, light 343): the importer records no box-shadow
+						// The search results popup's 2 px shadow (shell-top-bar-search.html 271, light 343). Temporary bridge (E16): remove
+						// when the importer records box-shadow
 						FrameShadow = data.Classes != null && data.Classes.Split(' ').Contains("srch-pop"),
 					};
 				case nameof(ElementKind.SideMenu):

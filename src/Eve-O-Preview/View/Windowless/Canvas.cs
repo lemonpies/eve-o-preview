@@ -388,13 +388,15 @@ namespace EveOPreview.View.Windowless
 				case Keys.Home:
 				case Keys.End:
 					Element before = this._focused;
+					int? mark = before?.FocusMarkIndex;
 					if (before == null || !before.Arrow(key))
 					{
 						return false;
 					}
 
-					// Only where the key moved the focus: to another element (a radio's group) or the element's own mark (a list's row)
-					if (before.ArrowsMoveFocus || !ReferenceEquals(before, this._focused))
+					// Only where the key moved the focus: to another element (a radio's group) or the element's own mark (a list's row); an
+					// arrow at the end, which moves nothing, doesn't
+					if (!ReferenceEquals(before, this._focused) || (mark.HasValue && mark != before.FocusMarkIndex))
 					{
 						this.KeyboardUsed();
 					}
