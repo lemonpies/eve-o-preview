@@ -146,6 +146,54 @@ namespace EveOPreview.View.Windowless
 			return true;
 		}
 
+		// The option under the pointer and the one held (-1: none): their hover and pressed looks (00 2654-2658, 2666-2667)
+		private int _hot = -1;
+		private int _down = -1;
+
+		private int OptionAt(PointF point)
+		{
+			for (int i = 0; i < this._options.Count; i++)
+			{
+				if (this.OptionBounds(i).Contains(point))
+				{
+					return i;
+				}
+			}
+
+			return -1;
+		}
+
+		public override void PointerHover(PointF point)
+		{
+			int hot = this.OptionAt(point);
+			if (hot != this._hot)
+			{
+				this._hot = hot;
+				this.Invalidate();
+			}
+		}
+
+		public override void PointerDown(PointF point, MouseButtons button, bool shift)
+		{
+			this._down = button == MouseButtons.Left ? this.OptionAt(point) : -1;
+		}
+
+		public override void PointerReleased()
+		{
+			this._down = -1;
+			this.Invalidate();
+		}
+
+		// An option's state look: held (pressed), else under the pointer (hover); by the bar's style and the option's kind
+		private StateLook OptionLook(int index, bool chosen)
+		{
+			ElementStates states = this.State;
+			StateSlot? slot = index == this._down && (states & ElementStates.Pressed) != 0 ? StateSlot.Pressed
+				: index == this._hot && (states & ElementStates.Hovered) != 0 ? StateSlot.Hover : (StateSlot?)null;
+			string kind = !chosen ? "Option" : index == this.OffIndex ? "Off" : "Selected";
+			return slot.HasValue ? Palette.Look(ElementKind.Segmented, this.Style + "." + kind, slot.Value) : null;
+		}
+
 		public override void Paint(PaintContext context)
 		{
 			bool inline = this.Style == SegmentedStyle.Inline;
@@ -159,6 +207,7 @@ namespace EveOPreview.View.Windowless
 				RectangleF option = this.OptionBounds(i);
 				bool chosen = i == this._selected;
 				Ink color = text;
+				StateLook look = this.OptionLook(i, chosen);
 				if (chosen)
 				{
 					(Token optionBack, Token optionBorder, Token optionText) = i != this.OffIndex
@@ -166,8 +215,14 @@ namespace EveOPreview.View.Windowless
 						: inline
 							? (Token.InlineSegmentOffBack, Token.InlineSegmentOffBorder, Token.InlineSegmentOffText)
 							: (Token.SegmentOffBack, Token.SegmentOffBorder, Token.SegmentOffText);
-					context.Box(option, OptionRadius, optionBack, optionBorder);
-					color = optionText;
+					context.Box(option, OptionRadius, look?.Fill ?? optionBack, look?.Border ?? optionBorder);
+					color = look?.Text ?? optionText;
+				}
+				else if (look != null)
+				{
+					// An option not chosen has no box at rest: its hover and pressed fill one (its border stays transparent)
+					context.Box(option, OptionRadius, look.Fill, look.Border);
+					color = look.Text ?? color;
 				}
 
 				FontRole font = chosen ? FontRole.BodyBold : FontRole.Body;
@@ -364,6 +419,44 @@ namespace EveOPreview.View.Windowless
 			return true;
 		}
 
+		// The tab under the pointer and the one held (-1: none): their hover and pressed looks (00 2625-2644)
+		private int _hot = -1;
+		private int _down = -1;
+
+		private int TabAt(PointF point)
+		{
+			for (int i = 0; i < this._tabs.Count; i++)
+			{
+				if (this.TabBounds(i).Contains(point))
+				{
+					return i;
+				}
+			}
+
+			return -1;
+		}
+
+		public override void PointerHover(PointF point)
+		{
+			int hot = this.TabAt(point);
+			if (hot != this._hot)
+			{
+				this._hot = hot;
+				this.Invalidate();
+			}
+		}
+
+		public override void PointerDown(PointF point, MouseButtons button, bool shift)
+		{
+			this._down = button == MouseButtons.Left ? this.TabAt(point) : -1;
+		}
+
+		public override void PointerReleased()
+		{
+			this._down = -1;
+			this.Invalidate();
+		}
+
 		public override void Paint(PaintContext context)
 		{
 			(Ink line, Ink text, Ink chosenText) = this.Style switch
@@ -385,9 +478,26 @@ namespace EveOPreview.View.Windowless
 			TabItem tab = this._tabs[index];
 			bool chosen = index == this._selected;
 			RectangleF bounds = this.TabBounds(index);
+			ElementStates states = this.State;
+			StateSlot? slot = index == this._down && (states & ElementStates.Pressed) != 0 ? StateSlot.Pressed
+				: index == this._hot && (states & ElementStates.Hovered) != 0 ? StateSlot.Hover : (StateSlot?)null;
+			StateLook look = slot.HasValue ? Palette.Look(ElementKind.TabStrip, this.Style + (chosen ? ".Selected" : ".Tab"), slot.Value) : null;
+			color = look?.Text ?? color;
 			if (chosen && this.Style == TabStyle.Raised)
 			{
-				context.TopRoundedBox(bounds, RaisedRadius, Token.RaisedTabSelectedBack);
+				context.TopRoundedBox(bounds, RaisedRadius, look?.Fill ?? Token.RaisedTabSelectedBack);
+			}
+			else if (look?.Fill is Ink fill)
+			{
+				// 02's tabs round their top corners (5 px); 03/04's and 07's are square (00 217-249)
+				if (this.Style == TabStyle.Raised)
+				{
+					context.TopRoundedBox(bounds, RaisedRadius, fill);
+				}
+				else
+				{
+					context.FillRect(bounds, fill);
+				}
 			}
 
 			// The text's room: an Underline tab's 2 px bottom border is under it

@@ -119,6 +119,40 @@ namespace EveOPreview.View.Windowless
 			[(ElementKind.NumberBox, "Arrow", StateSlot.Hover)] = new StateLook { Fill = S(72, 72, 76, 232, 236, 242), Text = S(255, 255, 255, 15, 23, 42) },
 			// 00:2600, light 00:2757 (.prs)
 			[(ElementKind.NumberBox, "Arrow", StateSlot.Pressed)] = new StateLook { Fill = S(46, 46, 50, 216, 224, 234), Text = S(224, 224, 228, 15, 23, 42) },
+			// 00:2625, light 00:2782 (.tab.sel.hov)
+			[(ElementKind.TabStrip, "Raised.Selected", StateSlot.Hover)] = new StateLook { Fill = S(46, 46, 50, 222, 230, 238), Text = S(255, 255, 255, 15, 23, 42) },
+			// 00:2626, light 00:2783 (.tab.hov)
+			[(ElementKind.TabStrip, "Raised.Tab", StateSlot.Hover)] = new StateLook { Fill = S(44, 44, 48, 232, 236, 242), Text = S(240, 240, 240, 26, 26, 26) },
+			// 00:2627, light 00:2784 (.tab.prs)
+			[(ElementKind.TabStrip, "Raised.Tab", StateSlot.Pressed)] = new StateLook { Fill = S(35, 35, 38, 220, 226, 234), Text = S(224, 224, 228, 26, 26, 26) },
+			// 00:2636, light 00:2793 (.tab.hov)
+			[(ElementKind.TabStrip, "Underline.Tab", StateSlot.Hover)] = new StateLook { Fill = S(44, 44, 48, 232, 236, 242), Text = S(240, 240, 240, 26, 26, 26) },
+			// 00:2637, light 00:2794 (.tab.sel.hov)
+			[(ElementKind.TabStrip, "Underline.Selected", StateSlot.Hover)] = new StateLook { Fill = S(44, 44, 48, 232, 236, 242), Text = S(255, 255, 255, 15, 23, 42) },
+			// 00:2638, light 00:2795 (.tab.prs)
+			[(ElementKind.TabStrip, "Underline.Tab", StateSlot.Pressed)] = new StateLook { Fill = S(36, 36, 40, 220, 226, 234), Text = S(224, 224, 228, 26, 26, 26) },
+			// 00:2642, light 00:2799 (.tab.sel.hov)
+			[(ElementKind.TabStrip, "Line.Selected", StateSlot.Hover)] = new StateLook { Fill = S(46, 46, 50, 222, 230, 238), Text = S(255, 255, 255, 15, 23, 42) },
+			// 00:2643, light 00:2800 (.tab.hov)
+			[(ElementKind.TabStrip, "Line.Tab", StateSlot.Hover)] = new StateLook { Fill = S(44, 44, 48, 232, 236, 242), Text = S(240, 240, 240, 26, 26, 26) },
+			// 00:2644, light 00:2801 (.tab.prs)
+			[(ElementKind.TabStrip, "Line.Tab", StateSlot.Pressed)] = new StateLook { Fill = S(35, 35, 38, 220, 226, 234), Text = S(224, 224, 228, 26, 26, 26) },
+			// 00:2654, light 00:2811 (.opt.hov)
+			[(ElementKind.Segmented, "Fill.Option", StateSlot.Hover)] = new StateLook { Fill = S(44, 44, 48, 242, 244, 248), Text = S(240, 240, 240, 26, 26, 26) },
+			// 00:2655, light 00:2812 (.opt.prs)
+			[(ElementKind.Segmented, "Fill.Option", StateSlot.Pressed)] = new StateLook { Fill = S(36, 36, 40, 220, 226, 234), Text = S(220, 220, 224, 26, 26, 26) },
+			// 00:2655, light 00:2812 (.opt.sel.hov)
+			[(ElementKind.Segmented, "Fill.Selected", StateSlot.Hover)] = new StateLook { Fill = S(38, 82, 110, 198, 232, 252), Border = S(125, 211, 252, 3, 105, 161), Text = S(255, 255, 255, 12, 74, 110) },
+			// 00:2657, light 00:2814 (.opt.sel-off.hov)
+			[(ElementKind.Segmented, "Fill.Off", StateSlot.Hover)] = new StateLook { Fill = S(62, 62, 68, 242, 245, 249), Border = S(116, 116, 124, 142, 146, 154), Text = S(255, 255, 255, 15, 23, 42) },
+			// 00:2658, light 00:2815 (.opt.sel-off.prs)
+			[(ElementKind.Segmented, "Fill.Off", StateSlot.Pressed)] = new StateLook { Fill = S(42, 42, 46, 228, 232, 238), Border = S(84, 84, 90, 132, 138, 146), Text = S(216, 216, 220, 26, 26, 26) },
+			// 00:2666, light 00:2823 (.opt.hov)
+			[(ElementKind.Segmented, "Inline.Option", StateSlot.Hover)] = new StateLook { Fill = S(56, 56, 62, 246, 248, 250), Text = S(240, 240, 240, 26, 26, 26) },
+			// 00:2667, light 00:2824 (.opt.sel.hov)
+			[(ElementKind.Segmented, "Inline.Selected", StateSlot.Hover)] = new StateLook { Fill = S(38, 82, 110, 198, 232, 252), Border = S(125, 211, 252, 3, 105, 161), Text = S(255, 255, 255, 12, 74, 110) },
+			// 00:2667, light 00:2824 (.opt.prs)
+			[(ElementKind.Segmented, "Inline.Option", StateSlot.Pressed)] = new StateLook { Fill = S(36, 36, 40, 224, 228, 236), Text = S(220, 220, 224, 26, 26, 26) },
 		};
 
 		// A state colour: its dark and its light value
