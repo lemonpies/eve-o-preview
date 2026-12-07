@@ -423,5 +423,25 @@ namespace EveOPreview.View.Windowless.Layout
 
 		[JsonProperty("key")]
 		public string Key { get; set; }
+
+		/// <summary>
+		/// A slot row's values, as a text's: the part "Hotkey (F5)" is the row "Hotkey ({0})" with F5 in its slot 0, so each language's row
+		/// is drawn with them (E17)
+		/// </summary>
+		[JsonProperty("slots")]
+		public List<TextSlot> Slots { get; set; } = new List<TextSlot>();
+	}
+
+	/// <summary>One value in a slot row's slot: the slot's number, the value as the mock-up draws it, and its key (null for sample data, which stays as written).</summary>
+	public sealed class TextSlot
+	{
+		[JsonProperty("slot")]
+		public int Slot { get; set; }
+
+		[JsonProperty("src")]
+		public string Source { get; set; }
+
+		[JsonProperty("key")]
+		public string Key { get; set; }
 	}
 }
