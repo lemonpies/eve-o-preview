@@ -177,8 +177,14 @@ namespace EveOPreview.View.Windowless
 		/// EngineMessages.Show and every page's dialog) and its answer is the dialog's; the test acts on the dialog's canvas meanwhile
 		/// (DialogCanvas), never shown. Per thread, as each test runs on its own STA thread
 		/// </summary>
+		internal static Func<DialogWindow, IWin32Window, DialogResult> ShowHook
+		{
+			get => DialogWindow._showHook;
+			set => DialogWindow._showHook = value;
+		}
+
 		[ThreadStatic]
-		internal static Func<DialogWindow, IWin32Window, DialogResult> ShowHook;
+		private static Func<DialogWindow, IWin32Window, DialogResult> _showHook;
 
 		/// <summary>Shows the dialog modally over its owner window and gives its answer (Answer); a page shows every engine dialog through here.</summary>
 		public DialogResult ShowOver(IWin32Window owner)
