@@ -40,8 +40,8 @@ namespace EveOPreview.View.Windowless
 					}
 
 					string text = value ?? run.Text;
-					float maxWidth = cutAt > 0f ? (cutAt - run.X) * scale : 0f;
-					MockupText.DrawLine(context.Graphics, text, context.Font(role ?? run.Role), ink, run.X * scale, line.Top * scale, line.Height * scale, maxWidth);
+					float maxWidth = cutAt > 0f ? (cutAt - run.TextLeft) * scale : 0f;
+					MockupText.DrawLine(context.Graphics, text, context.Font(role ?? run.Role), ink, run.TextLeft * scale, line.Top * scale, line.Height * scale, maxWidth);
 					if (value != null)
 					{
 						return;

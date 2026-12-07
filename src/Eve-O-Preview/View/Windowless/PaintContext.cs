@@ -19,10 +19,30 @@ namespace EveOPreview.View.Windowless
 		Small,
 		// A status pill: 10 px
 		Pill,
-		// 03's number box value (.num .nv): 11 px
+		// 03's number box value (.num .nv), a search text, a mute label (.st, .mut-lab): 11 px
 		Value,
-		// 03's accordion title (.acc-title): 12 px, bold
+		// 03's accordion title (.acc-title), a dummy preview's label (.dprev-lbl): 12 px, bold
 		SectionTitle,
+		// A table head, a status table's column head, a bold run in a hint (th, .c-nm, .mk-sub, .map-dst, b): 10.67 px, bold
+		SmallBold,
+		// A status pill in a list row, a scope pill (.sbadge.row-st, .scope-pill): 9.8 px
+		RowPill,
+		// A small tag, a drag grip (.prog-tag, .grip): 9.5 px
+		Tag,
+		// A wizard step's number, a count badge (.wn, .cbadge): 9.5 px, bold
+		TagBold,
+		// A cycle group's detail line (.gd): 10.33 px
+		Detail,
+		// A monitor's caption in the placement picture (.mon-cap): 10.3 px
+		Caption,
+		// A key chip in a tip (.kbd): 10 px, bold
+		KeyChip,
+		// An info box's heading (.ib-h): 11 px, bold
+		ValueBold,
+		// A setup section's heading (.s10-h3): 12.67 px, bold
+		Heading,
+		// The About page's product name (.hero-name): 14.5 px, bold
+		Hero,
 	}
 
 	/// <summary>
@@ -51,8 +71,47 @@ namespace EveOPreview.View.Windowless
 					return 11f;
 				case FontRole.SectionTitle:
 					return 12f;
+				case FontRole.SmallBold:
+					return 10.67f;
+				case FontRole.RowPill:
+					return 9.8f;
+				case FontRole.Tag:
+				case FontRole.TagBold:
+					return 9.5f;
+				case FontRole.Detail:
+					return 10.33f;
+				case FontRole.Caption:
+					return 10.3f;
+				case FontRole.KeyChip:
+					return 10f;
+				case FontRole.ValueBold:
+					return 11f;
+				case FontRole.Heading:
+					return 12.67f;
+				case FontRole.Hero:
+					return 14.5f;
 				default:
 					return 11.67f;
+			}
+		}
+
+		/// <summary>Whether a role is drawn bold.</summary>
+		public static bool IsBold(FontRole role)
+		{
+			switch (role)
+			{
+				case FontRole.BodyBold:
+				case FontRole.CardTitle:
+				case FontRole.SectionTitle:
+				case FontRole.SmallBold:
+				case FontRole.TagBold:
+				case FontRole.KeyChip:
+				case FontRole.ValueBold:
+				case FontRole.Heading:
+				case FontRole.Hero:
+					return true;
+				default:
+					return false;
 			}
 		}
 
@@ -69,7 +128,7 @@ namespace EveOPreview.View.Windowless
 			Dictionary<(FontRole, float, bool), Font> fonts = EngineFonts._fonts ??= new Dictionary<(FontRole, float, bool), Font>();
 			if (!fonts.TryGetValue((role, scale, chinese), out Font font))
 			{
-				FontStyle style = role == FontRole.BodyBold || role == FontRole.CardTitle || role == FontRole.SectionTitle ? FontStyle.Bold : FontStyle.Regular;
+				FontStyle style = EngineFonts.IsBold(role) ? FontStyle.Bold : FontStyle.Regular;
 				font = new Font(chinese ? MockupText.ChineseFamily : EngineFonts.Family, EngineFonts.SizePx(role) * scale, style, GraphicsUnit.Pixel);
 				fonts[(role, scale, chinese)] = font;
 			}
@@ -92,6 +151,45 @@ namespace EveOPreview.View.Windowless
 			{
 				font = new Font(EngineFonts.SymbolFamily, size, bold ? FontStyle.Bold : FontStyle.Regular, GraphicsUnit.Pixel);
 				symbols[(size, bold)] = font;
+			}
+
+			return font;
+		}
+
+		[ThreadStatic]
+		private static Dictionary<(float, bool), Font> _glyphs;
+
+		/// <summary>
+		/// Whether a glyph of the glyph rule is drawn in the mock-ups' own font: Microsoft Sans Serif has Latin and the general punctuation
+		/// (below U+2100: "#", "+", "—"); for any other symbol ("▲", "⋮", "■") the browser falls back to Segoe UI Symbol, and so does the engine
+		/// </summary>
+		public static bool InMockupFont(string glyph)
+		{
+			foreach (char c in glyph)
+			{
+				if (c >= '℀')
+				{
+					return false;
+				}
+			}
+
+			return true;
+		}
+
+		/// <summary>The font a glyph of the glyph rule is drawn in, at a px size (100 %) times a scale; kept: never disposed by the caller.</summary>
+		public static Font GlyphFont(string glyph, float sizePx, bool bold, float scale)
+		{
+			if (!EngineFonts.InMockupFont(glyph))
+			{
+				return EngineFonts.Symbol(sizePx, bold, scale);
+			}
+
+			Dictionary<(float, bool), Font> glyphs = EngineFonts._glyphs ??= new Dictionary<(float, bool), Font>();
+			float size = sizePx * scale;
+			if (!glyphs.TryGetValue((size, bold), out Font font))
+			{
+				font = new Font(EngineFonts.Family, size, bold ? FontStyle.Bold : FontStyle.Regular, GraphicsUnit.Pixel);
+				glyphs[(size, bold)] = font;
 			}
 
 			return font;
@@ -391,7 +489,17 @@ namespace EveOPreview.View.Windowless
 		/// </summary>
 		public void Glyph(string glyph, float sizePx, bool bold, Token color, RectangleF logical)
 		{
-			Font font = EngineFonts.Symbol(sizePx, bold, this.Scale);
+			this.Glyph(glyph, EngineFonts.Symbol(sizePx, bold, this.Scale), sizePx, color, logical);
+		}
+
+		/// <summary>A glyph of the glyph rule (a symbols-only text no kind draws) centred in a logical rectangle, in its font (EngineFonts.GlyphFont).</summary>
+		public void GlyphText(string glyph, float sizePx, bool bold, Token color, RectangleF logical)
+		{
+			this.Glyph(glyph, EngineFonts.GlyphFont(glyph, sizePx, bold, this.Scale), sizePx, color, logical);
+		}
+
+		private void Glyph(string glyph, Font font, float sizePx, Token color, RectangleF logical)
+		{
 			float width = MockupText.Width(glyph, font);
 			float line = sizePx * this.Scale;
 			float left = (((logical.Left + logical.Right) / 2f) * this.Scale) - (width / 2f);

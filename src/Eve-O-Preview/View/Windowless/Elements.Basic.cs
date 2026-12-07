@@ -34,6 +34,11 @@ namespace EveOPreview.View.Windowless
 
 		public override bool MovesWindow => this.MovesWindowOnDrag;
 
+		/// <summary>A body that scrolls past the ceiling: its children are painted inside it only.</summary>
+		public bool Clips { get; set; }
+
+		public override bool ClipsChildren => this.Clips;
+
 		public override AccessibleRole Role => AccessibleRole.Grouping;
 
 		public override void Paint(PaintContext context)
@@ -169,6 +174,40 @@ namespace EveOPreview.View.Windowless
 		{
 			(Token _, Token _, Token color) = Palette.Resolve(ElementKind.Icon, this.State, this.Color, this.Color, this.Color);
 			context.Icon(this.Icon, this.Bounds, color);
+		}
+	}
+
+	/// <summary>
+	/// A glyph of the glyph rule: a symbols-only text that no IconName and no kind draws (a grip "⋮⋮", a rank "#"), drawn as text centred in
+	/// its box at its CSS size and weight, in the mock-ups' font or Segoe UI Symbol as the browser draws it (EngineFonts.GlyphFont)
+	/// </summary>
+	public class GlyphElement : Element
+	{
+		public GlyphElement(string name, string glyph, float sizePx, bool bold, Token color)
+			: base(name)
+		{
+			this.Glyph = glyph;
+			this.SizePx = sizePx;
+			this.Bold = bold;
+			this.Color = color;
+		}
+
+		public override ElementKind Kind => ElementKind.Icon;
+
+		public string Glyph { get; }
+
+		public float SizePx { get; }
+
+		public bool Bold { get; }
+
+		public Token Color { get; set; }
+
+		public override AccessibleRole Role => AccessibleRole.Graphic;
+
+		public override void Paint(PaintContext context)
+		{
+			(Token _, Token _, Token color) = Palette.Resolve(ElementKind.Icon, this.State, this.Color, this.Color, this.Color);
+			context.GlyphText(this.Glyph, this.SizePx, this.Bold, color, this.Bounds);
 		}
 	}
 

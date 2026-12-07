@@ -21,6 +21,19 @@ namespace EveOPreview.View.Windowless.Layout
 		public float X { get; set; }
 
 		public float Width { get; set; }
+
+		/// <summary>
+		/// An inline element's padding and border before and after its text (a key chip's "Click"): its text stands that far inside the run; 0
+		/// for the element's own text
+		/// </summary>
+		public float TextInset { get; set; }
+
+		public float TextInsetEnd { get; set; }
+
+		/// <summary>Where the run's text starts and ends (logical px).</summary>
+		public float TextLeft => this.X + this.TextInset;
+
+		public float TextRight => this.X + this.Width - this.TextInsetEnd;
 	}
 
 	/// <summary>One line of a laid-out text: its CSS line box and its runs.</summary>
@@ -340,7 +353,14 @@ namespace EveOPreview.View.Windowless.Layout
 
 				float lead = segment.Element != null ? segment.Element.MarginAt(3) : 0f;
 				float width = this.Measure(text, segment.Role) + segment.Extra;
-				line.Runs.Add(new LayoutRun { Text = text.Length == 0 ? null : text, Role = segment.Role, Element = segment.Element?.Name, X = x + lead, Width = width - (segment.Element != null ? segment.Element.MarginAt(1) + lead : 0f) });
+				ElementData chip = text.Length > 0 ? segment.Element : null;
+				line.Runs.Add(new LayoutRun
+				{
+					Text = text.Length == 0 ? null : text, Role = segment.Role, Element = segment.Element?.Name, X = x + lead,
+					Width = width - (segment.Element != null ? segment.Element.MarginAt(1) + lead : 0f),
+					TextInset = chip != null ? chip.PadAt(3) + chip.BorderAt(3) : 0f,
+					TextInsetEnd = chip != null ? chip.PadAt(1) + chip.BorderAt(1) : 0f,
+				});
 				x += width;
 				items++;
 			}
