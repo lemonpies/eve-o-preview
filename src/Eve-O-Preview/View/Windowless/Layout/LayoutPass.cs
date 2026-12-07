@@ -217,8 +217,9 @@ namespace EveOPreview.View.Windowless.Layout
 			return this.Root.HoldsScrollBody && need > ceiling + 0.01f ? Math.Max(this.Root.MinH, ceiling) : need;
 		}
 
-		// The least height a view is arranged at: its need, or where a body scrolls past the ceiling the least the window can hold
-		private float LeastHeight => this.Root.HoldsScrollBody ? this.Root.MinH : this.Root.NeedH;
+		// The least height a view is arranged at: its need; where a body scrolls past the ceiling and the need is past it, the ceiling (never
+		// below the least the window can hold): below the ceiling such a window grows as any other (review R1)
+		private float LeastHeight => this.Root.HoldsScrollBody ? Math.Min(this.Root.NeedH, Math.Max(this.Root.MinH, LayoutPass.CeilingHeight)) : this.Root.NeedH;
 
 		/// <summary>The view laid out at a size (logical px at 100 %), scaled, with its report.</summary>
 		public LayoutResult Arrange(float width, float height, float scale = 1f)
