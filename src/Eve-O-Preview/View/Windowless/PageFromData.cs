@@ -153,7 +153,7 @@ namespace EveOPreview.View.Windowless
 				return string.Empty;
 			}
 
-			string text = language == LayoutPass.English || node.Text.Key == null ? node.Text.Source : texts(node, language);
+			string text = texts(node, language);
 			return PageFromData.Markers.Replace(text ?? string.Empty, string.Empty).Trim();
 		}
 
@@ -253,7 +253,7 @@ namespace EveOPreview.View.Windowless
 		private static List<string> Parts(ElementData data, LayoutTexts texts, string language)
 		{
 			return data.Descendants().Skip(1).Where(d => d.Text != null)
-				.Select(d => PageFromData.Markers.Replace(language == LayoutPass.English || d.Text.Key == null ? d.Text.Source : texts(d, language), string.Empty).Trim())
+				.Select(d => PageFromData.Markers.Replace(texts(d, language), string.Empty).Trim())
 				.ToList();
 		}
 

@@ -107,7 +107,11 @@ namespace EveOPreview.View.Windowless.Layout
 
 		public IEnumerable<TextNode> TextNodes => this.Root.Descendants().OfType<TextNode>();
 
-		/// <summary>The locale's text of an element in the window's current language (sample data stays as the mock-up writes it, README 8.8).</summary>
+		/// <summary>
+		/// The locale's text of an element in the window's current language (sample data stays as the mock-up writes it, README 8.8): the
+		/// texts a page doesn't give itself. A page's own LayoutTexts gets every text node in every language, English and user data included
+		/// (its slot values, a profile's name), and returns this for the rest
+		/// </summary>
 		public static string LocaleText(ElementData element, string language)
 		{
 			TextData text = element.Text;
@@ -128,8 +132,7 @@ namespace EveOPreview.View.Windowless.Layout
 		{
 			if (!this._runs.TryGetValue(node, out TextRuns runs))
 			{
-				string text = this.IsEnglish || node.Text.Key == null ? node.Text.Source : this._texts(node.Data, this.Language);
-				runs = new TextRuns(node.Data, text, this.Language, 1f, this.Element);
+				runs = new TextRuns(node.Data, this._texts(node.Data, this.Language), this.Language, 1f, this.Element);
 				this._runs[node] = runs;
 			}
 
@@ -314,7 +317,7 @@ namespace EveOPreview.View.Windowless.Layout
 
 				if (scale != 1f && text.Text.Key != null)
 				{
-					TextRuns scaled = new TextRuns(text.Data, this.IsEnglish ? text.Text.Source : this._texts(text.Data, this.Language), this.Language, scale, this.Element);
+					TextRuns scaled = new TextRuns(text.Data, this._texts(text.Data, this.Language), this.Language, scale, this.Element);
 					float need = text.Lines.Count <= 1 ? scaled.OneLine : scaled.Wrap(content).Max(l => l.Width);
 					if (need > content + 0.5f)
 					{

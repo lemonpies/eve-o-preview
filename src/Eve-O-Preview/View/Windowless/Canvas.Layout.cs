@@ -117,8 +117,7 @@ namespace EveOPreview.View.Windowless
 				return string.Empty;
 			}
 
-			LayoutTexts texts = pass.Texts;
-			string text = pass.IsEnglish || node.Text.Key == null ? node.Text.Source : texts(node, pass.Language);
+			string text = pass.Texts(node, pass.Language);
 			return Canvas.Markers.Replace(text ?? string.Empty, string.Empty).Trim();
 		}
 	}
