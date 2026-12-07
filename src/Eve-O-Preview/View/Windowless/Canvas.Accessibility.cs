@@ -108,7 +108,7 @@ namespace EveOPreview.View.Windowless
 				accessible |= AccessibleStates.Pressed;
 			}
 
-			if (element.Kind == ElementKind.DropDown)
+			if (element.Kind == ElementKind.DropDown || element.Kind == ElementKind.Accordion)
 			{
 				accessible |= (states & ElementStates.Open) != 0 ? AccessibleStates.Expanded : AccessibleStates.Collapsed;
 			}

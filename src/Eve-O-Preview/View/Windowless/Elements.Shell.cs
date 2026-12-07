@@ -7,9 +7,10 @@ using System.Windows.Forms;
 namespace EveOPreview.View.Windowless
 {
 	/// <summary>
-	/// The side menu (tokens.md "Nav rail"; README section 6): always open at its drawn width (126), with no minimize or fold control and no
-	/// animation of any kind. Its items stack from its top (4 px, then each item 30 high with 1 px above and below and 6 px at the sides);
-	/// one Tab stop, the arrow keys, Home and End choose the page, as a click does
+	/// The side menu (tokens.md "Nav rail"; README section 6): always open at its drawn width (126), with no minimize or fold control; it
+	/// never moves, slides or folds, only its items have the press animation (MenuItemElement). Its items stack from its top (4 px, then each
+	/// item 30 high with 1 px above and below and 6 px at the sides); one Tab stop, the arrow keys, Home and End choose the page, as a click
+	/// does; Space or Enter plays the selected item's pulse
 	/// </summary>
 	public class SideMenuElement : BoxElement
 	{
@@ -84,7 +85,39 @@ namespace EveOPreview.View.Windowless
 
 		internal void ItemChosen(MenuItemElement item)
 		{
-			this.SelectedIndex = this.Items.ToList().IndexOf(item);
+			int index = this.Items.ToList().IndexOf(item);
+			if (index == this._selected)
+			{
+				item.Pulse();
+				return;
+			}
+
+			this.ChooseWithPress(index);
+		}
+
+		// The user chose another page (a click or an arrow key): the two items' press change runs (a page that sets SelectedIndex itself, as
+		// when the window opens, draws the selection at once)
+		private void ChooseWithPress(int index)
+		{
+			IReadOnlyList<MenuItemElement> items = this.Items;
+			MenuItemElement before = this._selected >= 0 ? items[this._selected] : null;
+			this.SelectedIndex = index;
+			if (this._selected != index || ReferenceEquals(before, items[index]))
+			{
+				return;
+			}
+
+			before?.PressTo(false);
+			items[index].PressTo(true);
+		}
+
+		/// <summary>Space or Enter on the menu: the selected item's pulse (its page is the one shown).</summary>
+		public override void Activate()
+		{
+			if (this._selected >= 0)
+			{
+				this.Items[this._selected].Pulse();
+			}
 		}
 
 		public override bool Arrow(Keys key)
@@ -103,7 +136,7 @@ namespace EveOPreview.View.Windowless
 			int next = ListBoxElement.ArrowTarget(this.Items.Select(i => i.IsLive).ToList(), this._selected, key);
 			if (next >= 0)
 			{
-				this.SelectedIndex = next;
+				this.ChooseWithPress(next);
 			}
 
 			return true;
@@ -114,7 +147,7 @@ namespace EveOPreview.View.Windowless
 	/// One side-menu item (05-profiles.geometry.txt "it", "it sel", "bar"): 8 px in, its 12 px icon, 8 px, its text; selected: the selected
 	/// back (radius 5), the text bold in the selected colour, the icon and the 3 x 18 bar (2 px in, radius 3) in the accent colour
 	/// </summary>
-	public class MenuItemElement : Element
+	public partial class MenuItemElement : Element
 	{
 		public const float ItemRadius = 5f;
 		public const float LeftPadding = 8f;
@@ -158,6 +191,11 @@ namespace EveOPreview.View.Windowless
 
 		public override void Paint(PaintContext context)
 		{
+			if (this.PaintPress(context))
+			{
+				return;
+			}
+
 			bool selected = this.Selected;
 			RectangleF b = this.Bounds;
 			// An item not selected has no back of its own (the menu's): only a state slot's look gives it one

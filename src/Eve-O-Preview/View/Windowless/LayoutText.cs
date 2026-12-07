@@ -18,13 +18,18 @@ namespace EveOPreview.View.Windowless
 		/// </summary>
 		public static void Draw(PaintContext context, IReadOnlyList<LayoutLine> lines, Token color, FontRole? role = null, string value = null, float cutAt = 0f)
 		{
+			LayoutText.Draw(context, lines, context.Palette[color], role, value, cutAt);
+		}
+
+		/// <summary>Draws the lines in a colour between two of the palette's (a side-menu item while its press animation runs).</summary>
+		public static void Draw(PaintContext context, IReadOnlyList<LayoutLine> lines, Color ink, FontRole? role = null, string value = null, float cutAt = 0f)
+		{
 			if (lines == null)
 			{
 				return;
 			}
 
 			float scale = context.Scale;
-			Color ink = context.Palette[color];
 			foreach (LayoutLine line in lines)
 			{
 				foreach (LayoutRun run in line.Runs)

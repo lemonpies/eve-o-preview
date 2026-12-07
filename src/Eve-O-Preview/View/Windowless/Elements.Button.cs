@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Drawing;
 using System.Windows.Forms;
 
@@ -18,7 +19,7 @@ namespace EveOPreview.View.Windowless
 	/// width of its text plus padding, README section 2). Disabled it is drawn in the disabled colours, does nothing when clicked and is no
 	/// Tab stop (README section 6). Its hover, pressed and focus looks are the empty slots (StateSlot)
 	/// </summary>
-	public class ButtonElement : Element
+	public class ButtonElement : Element, IPopupOwner
 	{
 		public const float NormalHeight = 24f;
 		public const float NormalPadding = 9f;
@@ -82,12 +83,158 @@ namespace EveOPreview.View.Windowless
 			this.Activate();
 		}
 
+		/// <summary>A click, Space or Enter: raises Clicked; on a menu button it opens the menu, or chooses its highlighted row and closes it.</summary>
 		public override void Activate()
 		{
-			if (this.IsLive)
+			if (!this.IsLive)
+			{
+				return;
+			}
+
+			if (this._menu == null)
 			{
 				this.Clicked?.Invoke(this, EventArgs.Empty);
+				return;
 			}
+
+			if (this._popup != null)
+			{
+				int highlighted = this._popup.Highlighted;
+				if (highlighted >= 0)
+				{
+					this.Choose(highlighted);
+				}
+				else
+				{
+					this.Close();
+				}
+
+				return;
+			}
+
+			this.OpenMenu();
+		}
+
+		// --- A button's menu (00 section 3: 06's "Import…" and 07's "Import configuration…"; no arrow is added to the button) ---
+
+		private DropDownItem[] _menu;
+		private DropDownPopup _popup;
+
+		/// <summary>Raised when a row of the button's menu is chosen: its index.</summary>
+		public event EventHandler<int> MenuChosen;
+
+		/// <summary>The rows of the button's menu (null: a plain button). Set, a click, Space or Enter opens the menu instead of Clicked.</summary>
+		public string[] MenuItems
+		{
+			get => this._menu == null ? null : Array.ConvertAll(this._menu, item => item.Text);
+			set
+			{
+				this.Close();
+				this._menu = value == null ? null : Array.ConvertAll(value, text => new DropDownItem(text));
+			}
+		}
+
+		/// <summary>The menu's width in logical px (00: at least 164 under 06's button, 176 under 07's; 0: the button's own).</summary>
+		public float MenuWidth { get; set; }
+
+		/// <summary>The open menu's window (null while closed).</summary>
+		public DropDownPopup Popup => this._popup;
+
+		public bool IsOpen => this._popup != null;
+
+		protected override ElementStates OwnStates => this.IsOpen ? ElementStates.Open : ElementStates.None;
+
+		Element IPopupOwner.Anchor => this;
+
+		IReadOnlyList<DropDownItem> IPopupOwner.PopupItems => this._menu ?? Array.Empty<DropDownItem>();
+
+		bool IPopupOwner.IsMenu => true;
+
+		int IPopupOwner.PopupCurrent => -1;
+
+		float IPopupOwner.PopupWidth => Math.Max(this.MenuWidth, this.Bounds.Width);
+
+		/// <summary>Opens the menu (no row highlighted: the arrow keys start at its first).</summary>
+		public void OpenMenu()
+		{
+			if (this._popup != null || this._menu == null || this._menu.Length == 0)
+			{
+				return;
+			}
+
+			this._popup = new DropDownPopup(this);
+			this.Canvas?.PopupOpened(this);
+			this._popup.ShowBelow();
+			this.Invalidate();
+		}
+
+		/// <summary>Closes the menu without choosing.</summary>
+		public void Close()
+		{
+			DropDownPopup popup = this._popup;
+			if (popup == null)
+			{
+				return;
+			}
+
+			this._popup = null;
+			this.Canvas?.PopupClosed(this);
+			popup.Dispose();
+			this.Invalidate();
+		}
+
+		/// <summary>Chooses a row of the menu and closes it.</summary>
+		public void Choose(int index)
+		{
+			this.Close();
+			if (index >= 0 && this._menu != null && index < this._menu.Length)
+			{
+				this.MenuChosen?.Invoke(this, index);
+			}
+		}
+
+		public override bool Arrow(Keys key)
+		{
+			if (this._popup == null)
+			{
+				return false;
+			}
+
+			int count = this._menu.Length;
+			int current = this._popup.Highlighted;
+			this._popup.Highlighted = key switch
+			{
+				Keys.Up => current < 0 ? count - 1 : Math.Max(0, current - 1),
+				Keys.Down => current < 0 ? 0 : Math.Min(count - 1, current + 1),
+				Keys.Home => 0,
+				Keys.End => count - 1,
+				_ => current,
+			};
+			return true;
+		}
+
+		public override bool Cancel()
+		{
+			if (this._popup == null)
+			{
+				return false;
+			}
+
+			this.Close();
+			return true;
+		}
+
+		public override void FocusChanged(bool focused)
+		{
+			if (!focused)
+			{
+				this.Close();
+			}
+		}
+
+		protected override void Detached()
+		{
+			this.Close();
 		}
 
 		public override void Paint(PaintContext context)

@@ -476,28 +476,34 @@ namespace EveOPreview.View.Windowless
 			}
 		}
 
-		// --- The open drop-down list ---
+		// --- The open drop-down list or button menu ---
 
-		private DropDownElement _openDropDown;
+		private IPopupOwner _openPopup;
 
 		/// <summary>The drop-down whose list is open, or null.</summary>
-		public DropDownElement OpenDropDown => this._openDropDown;
+		public DropDownElement OpenDropDown => this._openPopup as DropDownElement;
 
-		internal void DropDownOpened(DropDownElement dropDown)
+		/// <summary>The element whose popup (a list or a menu) is open, or null.</summary>
+		public Element OpenPopupOwner => this._openPopup?.Anchor;
+
+		/// <summary>The test scale, if a test set one (a popup takes its owner's).</summary>
+		internal float? TestScale => this._testScale;
+
+		internal void PopupOpened(IPopupOwner owner)
 		{
-			if (!ReferenceEquals(this._openDropDown, dropDown))
+			if (!ReferenceEquals(this._openPopup, owner))
 			{
-				this._openDropDown?.Close();
+				this._openPopup?.Close();
 			}
 
-			this._openDropDown = dropDown;
+			this._openPopup = owner;
 		}
 
-		internal void DropDownClosed(DropDownElement dropDown)
+		internal void PopupClosed(IPopupOwner owner)
 		{
-			if (ReferenceEquals(this._openDropDown, dropDown))
+			if (ReferenceEquals(this._openPopup, owner))
 			{
-				this._openDropDown = null;
+				this._openPopup = null;
 			}
 		}
 

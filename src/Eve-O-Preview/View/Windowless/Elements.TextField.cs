@@ -127,10 +127,11 @@ namespace EveOPreview.View.Windowless
 		internal override void PlaceControl(Control control, Rectangle device, float scale)
 		{
 			Canvas canvas = this.Canvas;
-			this._box.Font = EngineFonts.Get(FontRole.Body, scale, canvas?.Language ?? EngineFonts.CurrentLanguage);
-			int inset = PaintContext.ToDevice(TextInset, scale);
+			this._box.Font = EngineFonts.Get(this.TextRole, scale, canvas?.Language ?? EngineFonts.CurrentLanguage);
+			(float roomLeft, float roomRight) = this.TextRoom;
+			int left = PaintContext.ToDevice(roomLeft, scale);
 			int height = Math.Min(device.Height, this._box.PreferredHeight);
-			this._box.Bounds = new Rectangle(device.Left + inset, device.Top + ((device.Height - height) / 2), Math.Max(1, device.Width - (2 * inset)), Math.Max(1, height));
+			this._box.Bounds = new Rectangle(left, device.Top + ((device.Height - height) / 2), Math.Max(1, PaintContext.ToDevice(roomRight, scale) - left), Math.Max(1, height));
 		}
 
 		private void ShowCaretNow()
@@ -236,7 +237,36 @@ namespace EveOPreview.View.Windowless
 
 		private float Scale => this.Canvas?.EngineScale ?? 1f;
 
-		private Font DrawFont => EngineFonts.Get(FontRole.Body, this.Scale, this.Canvas?.Language ?? EngineFonts.CurrentLanguage);
+		private Font DrawFont => EngineFonts.Get(this.TextRole, this.Scale, this.Canvas?.Language ?? EngineFonts.CurrentLanguage);
+
+		/// <summary>The font the value is drawn and typed in (a number box of 03: its 11 px).</summary>
+		protected virtual FontRole TextRole => FontRole.Body;
+
+		/// <summary>The logical left and right of the room the text stands in (a text box: 8 px inside each side).</summary>
+		protected virtual (float Left, float Right) TextRoom => (this.Bounds.Left + TextInset, this.Bounds.Right - TextInset);
+
+		/// <summary>The text stands at the room's right while it fits (a number box's value, .nv "justify-content: flex-end").</summary>
+		protected virtual bool RightAligned => false;
+
+		/// <summary>The device rectangle the text is clipped to: inside the border (a number box: its value's part).</summary>
+		protected virtual Rectangle TextClip(PaintContext context)
+		{
+			return Rectangle.Inflate(context.Device(this.Bounds), -context.Hairline, -context.Hairline);
+		}
+
+		/// <summary>Draws the box (and anything of its own beside the text); returns the text's colour.</summary>
+		protected virtual Token PaintFrame(PaintContext context, ElementStates states, bool disabled)
+		{
+			(Token fill, Token border, Token text) = Palette.Resolve(ElementKind.TextField, states, Token.InputBack, Token.InputBorder, Token.InputText);
+			// Disabled: drawn in tokens.md's disabled colours, as the key box and the drop-down, with no caret (README section 6)
+			if (disabled)
+			{
+				(fill, border, text) = (Token.DisabledBack, Token.DisabledBorder, Token.DisabledText);
+			}
+
+			context.Box(this.Bounds, FieldRadius, fill, border);
+			return text;
+		}
 
 		// A text's width as the field draws it (MockupText), in device px
 		private float Measure(string text)
@@ -248,10 +278,17 @@ namespace EveOPreview.View.Windowless
 		private float TextOrigin()
 		{
 			float scale = this.Scale;
-			float left = PaintContext.ToDevice(this.Bounds.Left + TextInset, scale);
-			float room = Math.Max(1f, ((this.Bounds.Width - (2 * TextInset)) * scale) - ((CaretGap + CaretWidth) * scale));
+			(float roomLeft, float roomRight) = this.TextRoom;
+			float left = PaintContext.ToDevice(roomLeft, scale);
+			float room = Math.Max(1f, ((roomRight - roomLeft) * scale) - ((CaretGap + CaretWidth) * scale));
 			int end = this.CaretAtStart ? this._box.SelectionStart : this._box.SelectionStart + this._box.SelectionLength;
 			float caret = this.Measure(this._box.Text.Substring(0, Math.Min(end, this._box.TextLength)));
+			float whole = this.Measure(this._box.Text);
+			if (this.RightAligned && whole <= (roomRight - roomLeft) * scale)
+			{
+				return (roomRight * scale) - whole;
+			}
+
 			return left - Math.Max(0f, caret - room);
 		}
 
@@ -320,7 +357,7 @@ namespace EveOPreview.View.Windowless
 				float left = origin + this.Measure(text.Substring(0, start));
 				float right = origin + this.Measure(text.Substring(0, end));
 				float scale = this.Scale;
-				float height = (1.15f * EngineFonts.SizePx(FontRole.Body) * scale) + (2f * SelectionPadding * scale);
+				float height = (1.15f * EngineFonts.SizePx(this.TextRole) * scale) + (2f * SelectionPadding * scale);
 				float middle = (this.Bounds.Top + (this.Bounds.Height / 2f)) * scale;
 				return new RectangleF(left, middle - (height / 2f), right - left, height);
 			}
@@ -335,24 +372,17 @@ namespace EveOPreview.View.Windowless
 		internal void PaintField(PaintContext context, bool focused, bool caret)
 		{
 			ElementStates states = this.State;
-			(Token fill, Token border, Token text) = Palette.Resolve(ElementKind.TextField, states, Token.InputBack, Token.InputBorder, Token.InputText);
-			// Disabled: drawn in tokens.md's disabled colours, as the key box and the drop-down, with no caret (README section 6)
 			bool disabled = (states & ElementStates.Disabled) != 0;
-			if (disabled)
-			{
-				(fill, border, text) = (Token.DisabledBack, Token.DisabledBorder, Token.DisabledText);
-				caret = false;
-			}
-
-			context.Box(this.Bounds, FieldRadius, fill, border);
+			caret &= !disabled;
+			Token text = this.PaintFrame(context, states, disabled);
 			Rectangle device = context.Device(this.Bounds);
 			Graphics g = context.Graphics;
 			System.Drawing.Drawing2D.GraphicsState state = g.Save();
 			// The text stays inside the border (a long text scrolls)
-			g.SetClip(Rectangle.Inflate(device, -context.Hairline, -context.Hairline));
+			g.SetClip(this.TextClip(context));
 			bool empty = this._box.TextLength == 0;
 			string shown = empty ? this.Placeholder : this._box.Text;
-			float line = context.LineBox(FontRole.Body, 1.15f);
+			float line = context.LineBox(this.TextRole, 1.15f);
 			float lineTop = device.Top + ((device.Height - line) / 2f);
 			MockupText.DrawLine(g, shown, this.DrawFont, context.Palette[empty && !disabled ? Token.Placeholder : text], this.TextOrigin(), lineTop, line);
 			RectangleF selection = disabled ? RectangleF.Empty : this.SelectionBounds;

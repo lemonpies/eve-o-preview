@@ -96,10 +96,10 @@ namespace EveOPreview.View.Windowless
 		{
 			Element hit = this.LiveHit(point);
 			Element actor = Canvas.ActorOf(hit);
-			// A press anywhere but on the open drop-down closes its list
-			if (this._openDropDown != null && !ReferenceEquals(actor, this._openDropDown))
+			// A press anywhere but on the open drop-down or menu button closes its popup
+			if (this._openPopup != null && !ReferenceEquals(actor, this._openPopup.Anchor))
 			{
-				this._openDropDown.Close();
+				this._openPopup.Close();
 			}
 
 			this._pressed = actor ?? hit;
@@ -199,6 +199,7 @@ namespace EveOPreview.View.Windowless
 			}
 
 			pressed.Invalidate();
+			pressed.PointerReleased();
 			if (button == MouseButtons.Left && pressed.IsLive && pressed.HitTest(point))
 			{
 				pressed.Click(point);
@@ -292,7 +293,10 @@ namespace EveOPreview.View.Windowless
 			base.OnMouseCaptureChanged(e);
 			if (!this.Capture)
 			{
+				// The pressed element hears the press is over (a side-menu item held down goes back)
+				Element pressed = this._pressed;
 				this._pressed = null;
+				pressed?.PointerReleased();
 				this._movingWindow = false;
 				this.CancelDrag();
 			}
