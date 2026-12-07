@@ -313,7 +313,12 @@ namespace EveOPreview.View.Windowless
 		public bool PressKey(Keys keyData)
 		{
 			Keys key = keyData & Keys.KeyCode;
-			this.KeyboardUsed();
+			// A modifier alone (Shift, Ctrl, Alt) does not count as the keyboard in use, as the browser's :focus-visible does not count it
+			if (key != Keys.ShiftKey && key != Keys.ControlKey && key != Keys.Menu)
+			{
+				this.KeyboardUsed();
+			}
+
 			bool shift = (keyData & Keys.Shift) == Keys.Shift;
 			switch (key)
 			{
@@ -434,6 +439,14 @@ namespace EveOPreview.View.Windowless
 			{
 				e.Handled = true;
 			}
+		}
+
+		// The window lost the keyboard (Alt+Tab, or the focus went to a hidden text box): a held key's release never comes here, so the focused
+		// element lets it go without acting, as the drawing's blur does
+		protected override void OnLostFocus(EventArgs e)
+		{
+			base.OnLostFocus(e);
+			this._focused?.LetGoHeldKey();
 		}
 
 		/// <summary>

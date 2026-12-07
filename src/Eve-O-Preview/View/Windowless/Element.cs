@@ -420,9 +420,14 @@ namespace EveOPreview.View.Windowless
 		internal virtual bool TakesEnter => false;
 
 		/// <summary>Space down (true) or up: true when the element acts on Space's release and took this (the side menu); false: Space acts on its press.</summary>
-		public virtual bool HoldSpace(bool down)
+		internal virtual bool HoldSpace(bool down)
 		{
 			return false;
+		}
+
+		/// <summary>The keyboard went elsewhere while a key was held (the side menu's Space): the held look ends without acting.</summary>
+		internal virtual void LetGoHeldKey()
+		{
 		}
 
 		/// <summary>Moves the element and everything under it so its bounds become target (a row a list lays out).</summary>

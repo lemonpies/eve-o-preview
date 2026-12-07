@@ -126,7 +126,7 @@ namespace EveOPreview.View.Windowless
 		private bool _spaceDown;
 
 		/// <summary>The item with the keyboard focus while the menu has it (-1: none).</summary>
-		public int FocusedIndex => this._focused;
+		internal int FocusedIndex => this._focused;
 
 		/// <summary>The focused item, if the menu has the focus.</summary>
 		internal MenuItemElement FocusedItem => this._focused >= 0 && this._focused < this.Items.Count ? this.Items[this._focused] : null;
@@ -141,10 +141,9 @@ namespace EveOPreview.View.Windowless
 		public override void FocusChanged(bool focused)
 		{
 			// Tab in: the open page's item; out: no item has it, and a held Space lets go without acting (the drawing's blur)
-			if (!focused && this._spaceDown)
+			if (!focused)
 			{
-				this._spaceDown = false;
-				this.FocusedItem?.HoldByKey(false);
+				this.LetGoHeldKey();
 			}
 
 			this._focused = focused ? this._selected : -1;
@@ -162,7 +161,7 @@ namespace EveOPreview.View.Windowless
 		}
 
 		/// <summary>Space down shows the focused item held (once: a repeat adds nothing); its release acts as Enter does.</summary>
-		public override bool HoldSpace(bool down)
+		internal override bool HoldSpace(bool down)
 		{
 			MenuItemElement item = this.FocusedItem;
 			if (item == null)
@@ -218,14 +217,19 @@ namespace EveOPreview.View.Windowless
 
 		private void SetFocusedItem(int index)
 		{
+			this.LetGoHeldKey();
+			this._focused = index;
+			this.Canvas?.Invalidate();
+		}
+
+		/// <summary>A held Space lets go without acting: the focus moved on or out, or the window lost the keyboard (the drawing's blur).</summary>
+		internal override void LetGoHeldKey()
+		{
 			if (this._spaceDown)
 			{
 				this._spaceDown = false;
 				this.FocusedItem?.HoldByKey(false);
 			}
-
-			this._focused = index;
-			this.Canvas?.Invalidate();
 		}
 	}
 
@@ -261,7 +265,9 @@ namespace EveOPreview.View.Windowless
 
 		public bool Selected => this.Menu != null && this.Menu.SelectedIndex >= 0 && ReferenceEquals(this.Menu.Items[this.Menu.SelectedIndex], this);
 
-		protected override ElementStates OwnStates => (this.Selected ? ElementStates.Selected : ElementStates.None) | (this.ShowsFocus ? ElementStates.Focused : ElementStates.None);
+		// Focused follows the menu's focused item whether or not the ring shows (after a click too), so assistive technology finds the item;
+		// the ring and the focus text follow ShowsFocus alone. No MenuItem focus look exists, so the drawing does not read it
+		protected override ElementStates OwnStates => (this.Selected ? ElementStates.Selected : ElementStates.None) | (this.Menu != null && ReferenceEquals(this.Menu.FocusedItem, this) ? ElementStates.Focused : ElementStates.None);
 
 		/// <summary>Whether this item draws the menu's focus now (the ring and the focus text colour).</summary>
 		internal bool ShowsFocus => this.Menu != null && this.Menu.ShowsFocus && ReferenceEquals(this.Menu.FocusedItem, this);
