@@ -84,6 +84,8 @@ namespace EveOPreview.View.Windowless
 
 		public override AccessibleRole Role => AccessibleRole.CheckButton;
 
+		protected override bool NamedByContent => true;
+
 		protected override ElementStates OwnStates => this._checked ? ElementStates.Checked : ElementStates.None;
 
 		private bool Small => this.Style == CheckBoxStyle.FilledSmall;

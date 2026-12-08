@@ -66,6 +66,8 @@ namespace EveOPreview.View.Windowless
 
 		public override AccessibleRole Role => AccessibleRole.CheckButton;
 
+		protected override bool NamedByContent => true;
+
 		protected override ElementStates OwnStates => this._on ? ElementStates.Checked : ElementStates.None;
 
 		private SizeF TrackSize => this.Style == ToggleStyle.Large ? new SizeF(LargeWidth, LargeHeight) : new SizeF(SmallWidth, SmallHeight);
@@ -221,6 +223,8 @@ namespace EveOPreview.View.Windowless
 		public override bool TakesPointer => true;
 
 		public override AccessibleRole Role => AccessibleRole.RadioButton;
+
+		protected override bool NamedByContent => true;
 
 		protected override ElementStates OwnStates => this._selected ? ElementStates.Checked : ElementStates.None;
 

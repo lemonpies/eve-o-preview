@@ -566,6 +566,8 @@ namespace EveOPreview.View.Windowless
 
 		public override AccessibleRole Role => AccessibleRole.ListItem;
 
+		protected override bool NamedByContent => true;
+
 		public override void Click(PointF point)
 		{
 			this.List?.RowClicked(this);
