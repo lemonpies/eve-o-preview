@@ -19,13 +19,13 @@ namespace EveOPreview.View.Windowless
 	{
 		private static readonly Regex Markers = new Regex(@"\{/?\d+/?\}", RegexOptions.Compiled);
 
-		/// <summary>What Build made: the elements by name and each list's row template (its first drawn row in the data).</summary>
+		/// <summary>What Build made: the elements by name and each list's row template (its drawn rows' variants and their parts, RowTemplate).</summary>
 		public sealed class Built
 		{
 			/// <summary>The built elements by their stable ids (a page's names file, P1-3), or by name where the record gives no id.</summary>
 			public Dictionary<string, Element> Elements { get; } = new Dictionary<string, Element>();
 
-			public Dictionary<string, ElementData> Templates { get; } = new Dictionary<string, ElementData>();
+			public Dictionary<string, RowTemplate> Templates { get; } = new Dictionary<string, RowTemplate>();
 
 			public Dictionary<Element, LayoutLink> Links { get; } = new Dictionary<Element, LayoutLink>();
 
@@ -75,10 +75,11 @@ namespace EveOPreview.View.Windowless
 				return;
 			}
 
+			ElementData list = null;
 			if (data.Kind == nameof(ElementKind.ListRow) && data.Parent != null)
 			{
-				// The row template, never the sample rows (README 8.8): the first drawn row of each list
-				ElementData list = data.Parent;
+				// The row template, never the sample rows (README 8.8): every row variant the list draws and their parts (RowTemplate)
+				list = data.Parent;
 				while (list != null && list.Kind != nameof(ElementKind.ListBox))
 				{
 					list = list.Parent;
@@ -90,7 +91,7 @@ namespace EveOPreview.View.Windowless
 				{
 					if (!built.Templates.ContainsKey(list.Name))
 					{
-						built.Templates[list.Name] = data;
+						built.Templates[list.Name] = RowTemplate.Of(list);
 					}
 
 					if (!built.SampleRows)
@@ -101,6 +102,12 @@ namespace EveOPreview.View.Windowless
 			}
 
 			Element element = PageFromData.Create(data, texts, language, built);
+			// A sample row as high as it is drawn: a list's rows differ (06's alternate row, 04's and 07's header rows)
+			if (list != null && element is ListRowElement sample)
+			{
+				sample.DrawnHeight = data.Box.Height;
+			}
+
 			if (element == null)
 			{
 				foreach (ElementData child in PageFromData.InPaintOrder(data))
@@ -198,7 +205,7 @@ namespace EveOPreview.View.Windowless
 			return data.Tokens.TryGetValue(channel, out string name) && Enum.TryParse(name, out Token token) ? token : (Token?)null;
 		}
 
-		private static string TextOf(ElementData data, LayoutTexts texts, string language)
+		internal static string TextOf(ElementData data, LayoutTexts texts, string language)
 		{
 			ElementData node = data.Text != null ? data : data.Descendants().FirstOrDefault(d => d.Text != null && d.DrawnBy == data.Name);
 			if (node == null)
@@ -375,7 +382,9 @@ namespace EveOPreview.View.Windowless
 						? new TextFieldElement(data.Name, string.Empty, text) { PlaceholderFromLayout = true }
 						: new TextFieldElement(data.Name, text, string.Empty);
 				case nameof(ElementKind.ListRow):
-					return new ListRowElement(data.Name, text);
+					// A row that carries its own text draws it as the record does (00's font picker rows), not as its accessible name only
+					RowTextLook own = PageFromData.RowTextOf(data);
+					return new ListRowElement(data.Name, text) { OwnText = own, Text = own != null ? text : null };
 				case nameof(ElementKind.KeyBox):
 					// Its unset words from an unset specimen only (.keybox.unset); a set one draws its sample key
 					bool unset = data.Classes != null && data.Classes.Split(' ').Contains("unset");
@@ -385,6 +394,8 @@ namespace EveOPreview.View.Windowless
 					// as the record draws it
 					return new DropDownElement(data.Name) { Enabled = data.State != nameof(ElementStates.Disabled) };
 				case nameof(ElementKind.ListBox):
+					// The list's row height is its first drawn row's; a sample row or a template row is as high as its own drawn row
+					// (ListRowElement.DrawnHeight)
 					ElementData row = data.Descendants().FirstOrDefault(d => d.Kind == nameof(ElementKind.ListRow));
 					if (row == null)
 					{
@@ -446,6 +457,33 @@ namespace EveOPreview.View.Windowless
 				default:
 					return PageFromData.Box(data);
 			}
+		}
+
+		/// <summary>
+		/// How a row draws the text it carries itself (the record's row text: no label of its own holds it), or null for a row whose parts draw
+		/// its texts: the role, the colour the record names (a state's look where it names "state"), the text's place in the row and its line
+		/// box as drawn, a font's name drawn in that font (style SampleFont), cut where the record cuts it
+		/// </summary>
+		internal static RowTextLook RowTextOf(ElementData row)
+		{
+			TextData text = row.Text;
+			if (text == null)
+			{
+				return null;
+			}
+
+			RectangleF box = row.Box;
+			float[] line = text.Lines.FirstOrDefault() ?? throw new NotSupportedException($"{row.Name}: a row's own text with no drawn line");
+			return new RowTextLook
+			{
+				Role = TextRuns.RoleOf(text.Role),
+				Ink = PageFromData.TokenOf(row, "text"),
+				OwnFamily = row.Style == "SampleFont",
+				At = new PointF(line[0] - box.X, line[1] - box.Y),
+				LineHeight = text.LineHeight ?? (line[3] - line[1]),
+				RightInset = row.PadAt(1) + row.BorderAt(1),
+				Cut = text.Ellipsis,
+			};
 		}
 
 		// Each run's own text token, where its inline element records one (null: none does)

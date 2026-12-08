@@ -131,10 +131,10 @@ namespace EveOPreview.View.Windowless
 
 		private float InnerHeight => Math.Max(0f, this.Bounds.Height - 2f - (2f * this.RowsInset));
 
-		/// <summary>A row's height at a width of the rows: the list's one row height, unless a list's rows wrap (the search's results).</summary>
+		/// <summary>A row's height at a width of the rows: its drawn row's, else the list's one row height, unless a list's rows wrap (the search's results).</summary>
 		protected virtual float HeightOf(ListRowElement row, float width)
 		{
-			return this.RowHeight;
+			return row.DrawnHeight ?? this.RowHeight;
 		}
 
 		private float RowsWidth(bool scrolls) => this.Bounds.Width - 2f - (scrolls ? ScrollBarWidth : 0f);
@@ -594,7 +594,7 @@ namespace EveOPreview.View.Windowless
 			}
 
 			Ink back = this.Selected ? Token.RowSelectedBack : this.Alternate ? Token.RowAlternate : Token.RowBack;
-			(back, Ink line, Ink _) = Palette.Resolve(ElementKind.ListRow, this.Selected ? "Selected" : this.Alternate ? "Alternate" : "Plain", this.State, back, Token.RowLine, Token.RowName);
+			(back, Ink line, Ink text) = Palette.Resolve(ElementKind.ListRow, this.Selected ? "Selected" : this.Alternate ? "Alternate" : "Plain", this.State, back, Token.RowLine, Token.RowName);
 			Rectangle device = context.Device(this.Bounds);
 			context.FillDevice(device, back);
 			context.HorizontalHairline(device, false, line);
@@ -603,6 +603,8 @@ namespace EveOPreview.View.Windowless
 				// The bar stands 5 px inside the row above its 1 px line (06 159-160: top 5, bottom 5 of the padding box; 31.69 in a 42.69 row, 06 476)
 				context.Box(new RectangleF(this.Bounds.Left + BarLeft, this.Bounds.Top + BarInset, BarWidth, this.Bounds.Height - 1f - (2 * BarInset)), BarRadius, Token.RowSelectedBar, null);
 			}
+
+			this.PaintOwnText(context, text);
 		}
 	}
 

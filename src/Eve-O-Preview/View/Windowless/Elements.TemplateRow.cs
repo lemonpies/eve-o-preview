@@ -7,43 +7,103 @@ using EveOPreview.View.Windowless.Layout;
 namespace EveOPreview.View.Windowless
 {
 	/// <summary>
-	/// A list row built from the record's row template (the tooling review's P2-2; PageFromData.Built.Templates: a list's first drawn row):
-	/// each part the template draws, interactive ones included, as its kind, placed where the template draws it in the row. A part keeps its
-	/// left offset; a text part grows with the row (it ends as far from the row's right as drawn), a part on the row's right half that isn't a
-	/// text keeps its right offset (a pill, a button). The page sets each part's value by its key (Part, SetText)
+	/// A list row built from the record's row template (the tooling review's P2-2; PageFromData.Built.Templates, RowTemplate): each part of the
+	/// template, interactive ones included, as its kind, placed where its variant's drawn row draws it, and shown only in a row of a variant
+	/// that draws it (from the tools' T3). A part keeps its left offset; a text part grows with the row (it ends as far from the row's right as
+	/// drawn), a part on the row's right half that isn't a text keeps its right offset (a pill, a button). The row is as high as its variant's
+	/// drawn row and carries that row's own text where it has one (06's plain and hovered drop-down rows). The page sets each part's value by
+	/// its key (Part, SetText)
 	/// </summary>
 	public sealed class TemplateRowElement : ListRowElement
 	{
-		private readonly ElementData _template;
-		private readonly List<(Element Part, ElementData Data)> _parts = new List<(Element Part, ElementData Data)>();
+		private readonly RowTemplate _template;
+		private readonly LayoutTexts _texts;
+		private readonly string _language;
+		private readonly List<(Element Part, RowTemplatePart Data)> _parts = new List<(Element Part, RowTemplatePart Data)>();
+		private int _variant;
 
+		/// <summary>A row of one drawn row, every part of it drawn (RowTemplate.OfRow).</summary>
 		public TemplateRowElement(string name, string accessibleName, ElementData template, LayoutTexts texts, string language)
+			: this(name, accessibleName, RowTemplate.OfRow(template ?? throw new ArgumentNullException(nameof(template))), 0, texts, language)
+		{
+		}
+
+		/// <summary>A row of a list's template, drawn as one of its variants (RowTemplate.Variants).</summary>
+		public TemplateRowElement(string name, string accessibleName, RowTemplate template, int variant, LayoutTexts texts, string language)
 			: base(name, accessibleName)
 		{
 			this._template = template ?? throw new ArgumentNullException(nameof(template));
-			foreach (ElementData child in template.Children)
+			this._texts = texts ?? LayoutPass.LocaleText;
+			this._language = language;
+			Dictionary<string, Element> built = new Dictionary<string, Element>();
+			foreach (RowTemplatePart part in template.Parts)
 			{
-				this.AddPart(this, child, texts ?? LayoutPass.LocaleText, language);
+				if (TemplateRowElement.LeftOut(part))
+				{
+					continue;
+				}
+
+				Element element = PageFromData.Create(part.Data, this._texts, language);
+				if (element == null)
+				{
+					continue;
+				}
+
+				// Under the nearest part it stands in that is an element: a box that draws nothing hands its parts to the one above it
+				string above = part.Above.FirstOrDefault(built.ContainsKey);
+				(above == null ? this : built[above]).Add(element);
+				built[part.Name] = element;
+				this._parts.Add((element, part));
+			}
+
+			this.Variant = variant;
+		}
+
+		/// <summary>The row's parts, in the template's order (those its variant doesn't draw hidden).</summary>
+		public IReadOnlyList<Element> Parts => this._parts.Select(p => p.Part).ToList();
+
+		/// <summary>The variant the row is drawn as: the parts it shows, its height and its own text are that variant's drawn row's.</summary>
+		public int Variant
+		{
+			get => this._variant;
+			set
+			{
+				if (value < 0 || value >= this._template.Variants.Count)
+				{
+					throw new ArgumentOutOfRangeException(nameof(value), value, "the template has " + this._template.Variants.Count + " variants");
+				}
+
+				this._variant = value;
+				ElementData row = this._template.Variants[value];
+				foreach ((Element part, RowTemplatePart data) in this._parts)
+				{
+					// A part drawn hidden (R-46) stays hidden in every variant
+					part.Visible = data.In.Contains(value) && !data.Data.Hidden;
+				}
+
+				this.DrawnHeight = row.Box.Height;
+				this.OwnText = PageFromData.RowTextOf(row);
+				this.Text = this.OwnText != null ? PageFromData.TextOf(row, this._texts, this._language) : null;
+				this.BoundsChanged();
+				this.List?.LayoutRows();
+				this.Invalidate();
 			}
 		}
 
-		/// <summary>The row's parts, in the template's order.</summary>
-		public IReadOnlyList<Element> Parts => this._parts.Select(p => p.Part).ToList();
-
 		/// <summary>
-		/// A part by its key: the record's id or name ("pname:808d7dca8a"), or its name without the sample's number ("pico" for "pico#0");
-		/// null where the template draws none
+		/// A part by its key: the record's id or name ("pname:808d7dca8a"), its name in every row ("pmain/pname"), or its name without the
+		/// sample's number ("pico" for "pico#0"); null where the template draws none
 		/// </summary>
 		public Element Part(string key)
 		{
-			return this._parts.FirstOrDefault(p => p.Data.Key == key || p.Data.Name == key).Part
-				?? this._parts.FirstOrDefault(p => TemplateRowElement.Stem(p.Data.Name) == key).Part;
+			return this._parts.FirstOrDefault(p => p.Data.Data.Key == key || p.Data.Data.Name == key || p.Data.Name == key).Part
+				?? this._parts.FirstOrDefault(p => TemplateRowElement.Stem(p.Data.Data.Name) == key).Part;
 		}
 
 		/// <summary>Sets a part's text (a value the page gives: user data, cut with its tooltip where it doesn't fit).</summary>
 		public void SetText(string key, string text)
 		{
-			Element part = this.Part(key) ?? throw new KeyNotFoundException(this._template.Name + " draws no part " + key);
+			Element part = this.Part(key) ?? throw new KeyNotFoundException(this._template.Variants[this._variant].Name + " draws no part " + key);
 			part.Text = text;
 			if (part is LabelElement label)
 			{
@@ -53,13 +113,14 @@ namespace EveOPreview.View.Windowless
 
 		protected override void BoundsChanged()
 		{
-			RectangleF drawn = this._template.Box;
-			float grown = this.Bounds.Width - drawn.Width;
-			foreach ((Element part, ElementData data) in this._parts)
+			foreach ((Element part, RowTemplatePart template) in this._parts)
 			{
-				RectangleF box = data.Box;
+				// Each part where the drawn row its data is from draws it
+				RectangleF drawn = template.Row.Box;
+				float grown = this.Bounds.Width - drawn.Width;
+				RectangleF box = template.Data.Box;
 				float left = box.X - drawn.X;
-				bool text = data.Text != null && data.Kind != nameof(ElementKind.Button);
+				bool text = template.Data.Text != null && template.Data.Kind != nameof(ElementKind.Button);
 				bool right = !text && box.X + (box.Width / 2f) > drawn.X + (drawn.Width / 2f);
 				float x = right ? this.Bounds.Right - (drawn.Right - box.X) : this.Bounds.X + left;
 				float width = text ? Math.Max(0f, box.Width + grown) : box.Width;
@@ -67,30 +128,18 @@ namespace EveOPreview.View.Windowless
 			}
 		}
 
-		private void AddPart(Element parent, ElementData data, LayoutTexts texts, string language)
+		// Left out with everything under it, as PageFromData.Add leaves them: the mock-up document's furniture, a part its element draws
+		private static bool LeftOut(RowTemplatePart part)
 		{
-			if (data.Furniture || data.DrawnBy != null)
+			for (ElementData data = part.Data; data != null && data != part.Row; data = data.Parent)
 			{
-				return;
-			}
-
-			Element part = PageFromData.Create(data, texts, language);
-			if (part == null)
-			{
-				foreach (ElementData child in data.Children)
+				if (data.Furniture || data.DrawnBy != null)
 				{
-					this.AddPart(parent, child, texts, language);
+					return true;
 				}
-
-				return;
 			}
 
-			parent.Add(part);
-			this._parts.Add((part, data));
-			foreach (ElementData child in data.Children)
-			{
-				this.AddPart(part, child, texts, language);
-			}
+			return false;
 		}
 
 		private static string Stem(string name)

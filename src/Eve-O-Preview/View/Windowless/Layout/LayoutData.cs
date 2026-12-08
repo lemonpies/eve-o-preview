@@ -170,6 +170,17 @@ namespace EveOPreview.View.Windowless.Layout
 		[JsonProperty("entries")]
 		public List<EntryData> Entries { get; set; }
 
+		/// <summary>
+		/// A drawn list's rows, one per variant (T3, mockup_growth.py Model._row_variants): the drawn row standing for each, in drawn order;
+		/// its row template is built from all of them (RowTemplate), not its first row. None on other elements
+		/// </summary>
+		[JsonProperty("rowVariants")]
+		public List<RowVariant> RowVariants { get; set; }
+
+		/// <summary>The union of those variants' parts, in paint order, each with the variants that draw it (T3). None on other elements.</summary>
+		[JsonProperty("rowParts")]
+		public List<RowPart> RowParts { get; set; }
+
 		/// <summary>The ElementKind's name, "Box" for a layout box, "-" for the mock-up document's own furniture.</summary>
 		[JsonProperty("kind")]
 		public string Kind { get; set; }
@@ -700,6 +711,71 @@ namespace EveOPreview.View.Windowless.Layout
 		/// <summary>An alternate's own twins, as a text's (its singular, "{1}=1"); a page takes one by its slot values (TextAlternates.Alternate)</summary>
 		[JsonProperty("twins")]
 		public List<TextAlternate> Twins { get; set; }
+	}
+
+	/// <summary>
+	/// One variant of a list's rows (T3): its drawn row (by id), its classes and states, its own text where the row carries it, how many
+	/// drawn rows it stands for, and its parts. Rows with the same classes, parts, part states and kind of text are one variant
+	/// </summary>
+	public sealed class RowVariant
+	{
+		/// <summary>The drawn row standing for the variant: its id (ElementData.Key).</summary>
+		[JsonProperty("row")]
+		public string Row { get; set; }
+
+		/// <summary>The row's first class (or its tag), the same in every variant of a list.</summary>
+		[JsonProperty("base")]
+		public string Base { get; set; }
+
+		[JsonProperty("classes")]
+		public List<string> Classes { get; set; } = new List<string>();
+
+		/// <summary>The ElementStates the variant's classes draw ("Selected", "Hovered").</summary>
+		[JsonProperty("states")]
+		public List<string> States { get; set; } = new List<string>();
+
+		/// <summary>The row's own text where the row carries it: its key, "sample" or "composed".</summary>
+		[JsonProperty("text")]
+		public string Text { get; set; }
+
+		/// <summary>Where the rows the variant stands for carry other fixed keys: every one, in drawn order.</summary>
+		[JsonProperty("keys")]
+		public List<string> Keys { get; set; }
+
+		/// <summary>How many drawn rows the variant stands for.</summary>
+		[JsonProperty("rows")]
+		public int Rows { get; set; }
+
+		[JsonProperty("parts")]
+		public List<RowVariantPart> Parts { get; set; } = new List<RowVariantPart>();
+	}
+
+	/// <summary>A part of a variant's row: its name in every row of the list (RowTemplate.PartName), the states it draws, its text's key or kind.</summary>
+	public sealed class RowVariantPart
+	{
+		[JsonProperty("part")]
+		public string Part { get; set; }
+
+		[JsonProperty("states")]
+		public List<string> States { get; set; } = new List<string>();
+
+		/// <summary>Its text's key, "sample" or "composed"; null for a part with no text.</summary>
+		[JsonProperty("text")]
+		public string Text { get; set; }
+
+		/// <summary>Where the rows the variant stands for carry other fixed keys in this part: every one, in drawn order.</summary>
+		[JsonProperty("keys")]
+		public List<string> Keys { get; set; }
+	}
+
+	/// <summary>One part of a list's union row (T3): its name and the variants that draw it (indexes into the list's RowVariants).</summary>
+	public sealed class RowPart
+	{
+		[JsonProperty("part")]
+		public string Part { get; set; }
+
+		[JsonProperty("in")]
+		public List<int> In { get; set; } = new List<int>();
 	}
 
 	/// <summary>One value in a slot row's slot: the slot's number, the value as the mock-up draws it, and its key (null for sample data, which stays as written).</summary>
