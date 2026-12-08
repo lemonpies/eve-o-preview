@@ -171,11 +171,15 @@ namespace EveOPreview.View.Windowless
 		/// <summary>Whether the item is between looks at a moment (or held down): it then draws its animated look.</summary>
 		internal bool PressAnimating(long now)
 		{
-			if (this._down)
-			{
-				return true;
-			}
+			return this._down || this.Changing(now);
+		}
 
+		/// <summary>
+		/// Whether a change runs at a moment: the timer repaints only then. Held down after its change ended, the item keeps its held look
+		/// without a frame a tick (performance review W3)
+		/// </summary>
+		internal bool Changing(long now)
+		{
 			float duration = this.PressEffects() ? PressDuration : 0f;
 			return (this._start != long.MinValue && now - this._start < Math.Max(this._duration, this._shiftDuration))
 				|| (this._nudgeStart.HasValue && now - this._nudgeStart.Value < duration)
@@ -339,7 +343,7 @@ namespace EveOPreview.View.Windowless
 				this._timer = new Timer { Interval = 15 };
 				this._timer.Tick += (sender, e) =>
 				{
-					if (!this.PressAnimating(this.PressClock()))
+					if (!this.Changing(this.PressClock()))
 					{
 						this._timer.Stop();
 					}

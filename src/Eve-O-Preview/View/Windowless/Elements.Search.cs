@@ -393,11 +393,24 @@ namespace EveOPreview.View.Windowless
 
 			public int Index { get; }
 
+			// The list reads a row's height many times per layout (its content, whether it scrolls, each row's place): the text is wrapped once
+			// for each width and language (performance review W6)
 			public float HeightAt(float width)
 			{
-				int lines = Math.Max(1, MockupText.Wrap(this.Text, EngineFonts.Get(FontRole.Body, 1f, this.Language), Math.Max(1f, width - PadLeft - PadRight)).Count);
-				return (2f * PadTop) + (lines * EngineFonts.SizePx(FontRole.Body) * LineHeight) + 1f;
+				if (width != this._heightWidth || this.Language != this._heightLanguage || this.Text != this._heightText)
+				{
+					int lines = Math.Max(1, MockupText.Wrap(this.Text, EngineFonts.Get(FontRole.Body, 1f, this.Language), Math.Max(1f, width - PadLeft - PadRight)).Count);
+					this._height = (2f * PadTop) + (lines * EngineFonts.SizePx(FontRole.Body) * LineHeight) + 1f;
+					(this._heightWidth, this._heightLanguage, this._heightText) = (width, this.Language, this.Text);
+				}
+
+				return this._height;
 			}
+
+			private float _height;
+			private float _heightWidth = float.NaN;
+			private string _heightLanguage;
+			private string _heightText;
 
 			private string Language => this._popup._canvas.Language;
 

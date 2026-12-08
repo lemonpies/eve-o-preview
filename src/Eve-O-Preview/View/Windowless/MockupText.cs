@@ -38,13 +38,46 @@ namespace EveOPreview.View.Windowless
 
 		// The two cuts with "…": this one (GDI+'s EllipsisCharacter trimming, through DrawLine's maxWidth) cuts a whole one-line text at its end;
 		// Cut cuts only a slotted name part (LayoutText.Draw's namePart), so the fixed words around it stay whole (R-35)
+		// Made once per thread and kept, never disposed by a caller (a GDI+ object is used by one thread at a time; performance review W6)
 		private static StringFormat LineFormat(bool ellipsis)
 		{
-			StringFormat format = new StringFormat(StringFormat.GenericTypographic);
-			format.FormatFlags |= StringFormatFlags.NoWrap | StringFormatFlags.MeasureTrailingSpaces | StringFormatFlags.NoClip;
-			format.Trimming = ellipsis ? StringTrimming.EllipsisCharacter : StringTrimming.None;
-			return format;
+			ref StringFormat kept = ref ellipsis ? ref MockupText._ellipsisFormat : ref MockupText._plainFormat;
+			if (kept == null)
+			{
+				kept = new StringFormat(StringFormat.GenericTypographic);
+				kept.FormatFlags |= StringFormatFlags.NoWrap | StringFormatFlags.MeasureTrailingSpaces | StringFormatFlags.NoClip;
+				kept.Trimming = ellipsis ? StringTrimming.EllipsisCharacter : StringTrimming.None;
+			}
+
+			return kept;
 		}
+
+		[ThreadStatic]
+		private static StringFormat _plainFormat;
+
+		[ThreadStatic]
+		private static StringFormat _ellipsisFormat;
+
+		// The Graphics every measure without one of its own takes: made once per thread and kept (performance review W6)
+		private static Graphics Measuring
+		{
+			get
+			{
+				if (MockupText._measuring == null)
+				{
+					MockupText._measuringImage = new Bitmap(1, 1);
+					MockupText._measuring = Graphics.FromImage(MockupText._measuringImage);
+				}
+
+				return MockupText._measuring;
+			}
+		}
+
+		[ThreadStatic]
+		private static Bitmap _measuringImage;
+
+		[ThreadStatic]
+		private static Graphics _measuring;
 
 		private static bool HasOwnBold(Font font)
 		{
@@ -57,11 +90,29 @@ namespace EveOPreview.View.Windowless
 			return font.Bold && !MockupText.HasOwnBold(font);
 		}
 
-		// The face the text is drawn in: the regular one of the font's family and size for a synthetic bold, else the font itself (null)
+		// The face the text is drawn in: the regular one of the font's family and size for a synthetic bold, else the font itself (null). Made
+		// once per thread for each family, size and style and kept (a few faces), keyed by their values: the bold font itself may be disposed by
+		// its maker (performance review W6)
 		private static Font RegularOf(Font font)
 		{
-			return MockupText.SyntheticBold(font) ? new Font(font, font.Style & ~FontStyle.Bold) : null;
+			if (!MockupText.SyntheticBold(font))
+			{
+				return null;
+			}
+
+			(string, float, GraphicsUnit, FontStyle, byte) key = (font.FontFamily.Name, font.Size, font.Unit, font.Style, font.GdiCharSet);
+			MockupText._regulars ??= new Dictionary<(string, float, GraphicsUnit, FontStyle, byte), Font>();
+			if (!MockupText._regulars.TryGetValue(key, out Font regular))
+			{
+				regular = new Font(font, font.Style & ~FontStyle.Bold);
+				MockupText._regulars[key] = regular;
+			}
+
+			return regular;
 		}
+
+		[ThreadStatic]
+		private static Dictionary<(string, float, GraphicsUnit, FontStyle, byte), Font> _regulars;
 
 		/// <summary>The width of a text on one line, in the font's px (the window's px: the engine's fonts are made at its scale).</summary>
 		public static float Width(string text, Font font)
@@ -71,29 +122,15 @@ namespace EveOPreview.View.Windowless
 				return 0f;
 			}
 
-			using (Bitmap scratch = new Bitmap(1, 1))
-			using (Graphics g = Graphics.FromImage(scratch))
-			{
-				return MockupText.Width(g, text, font);
-			}
+			return MockupText.Width(MockupText.Measuring, text, font);
 		}
 
 		private static float Width(Graphics g, string text, Font font)
 		{
 			Font regular = RegularOf(font);
-			try
-			{
-				g.TextRenderingHint = Hint;
-				using (StringFormat format = LineFormat(false))
-				{
-					float width = g.MeasureString(text, regular ?? font, new PointF(0, 0), format).Width;
-					return regular != null ? width + BoldOffset(font, g) : width;
-				}
-			}
-			finally
-			{
-				regular?.Dispose();
-			}
+			g.TextRenderingHint = Hint;
+			float width = g.MeasureString(text, regular ?? font, new PointF(0, 0), LineFormat(false)).Width;
+			return regular != null ? width + BoldOffset(font, g) : width;
 		}
 
 		private static float BoldOffset(Font font, Graphics g)
@@ -166,17 +203,9 @@ namespace EveOPreview.View.Windowless
 		/// </summary>
 		public static (float Y, float Thickness) Strike(Graphics g, Font font, float lineTop, float lineHeight)
 		{
-			Font regular = RegularOf(font);
-			try
-			{
-				Font face = regular ?? font;
-				float em = Px(face, g);
-				return (MockupText.Baseline(face, g, lineTop, lineHeight) - (float)Math.Round(0.26f * em), Math.Max(1f, (float)Math.Round(em / 14f)));
-			}
-			finally
-			{
-				regular?.Dispose();
-			}
+			Font face = RegularOf(font) ?? font;
+			float em = Px(face, g);
+			return (MockupText.Baseline(face, g, lineTop, lineHeight) - (float)Math.Round(0.26f * em), Math.Max(1f, (float)Math.Round(em / 14f)));
 		}
 
 		/// <summary>
@@ -203,8 +232,8 @@ namespace EveOPreview.View.Windowless
 				float top = MockupText.Baseline(face, g, lineTop, lineHeight) - Ascent(face, g);
 				float bold = regular != null ? BoldOffset(font, g) : 0f;
 				float width = maxWidth > 0f ? Math.Max(1f, maxWidth - bold) : 100000f;
+				StringFormat format = LineFormat(maxWidth > 0f);
 				using (SolidBrush brush = new SolidBrush(color))
-				using (StringFormat format = LineFormat(maxWidth > 0f))
 				{
 					g.DrawString(text, face, brush, new RectangleF(x, top, width, cell), format);
 					if (bold > 0f)
@@ -215,7 +244,6 @@ namespace EveOPreview.View.Windowless
 			}
 			finally
 			{
-				regular?.Dispose();
 				g.TextRenderingHint = hint;
 			}
 		}
@@ -231,18 +259,10 @@ namespace EveOPreview.View.Windowless
 		/// </summary>
 		public static float Baseline(Font font, Graphics g, float lineTop, float lineHeight)
 		{
-			Font regular = RegularOf(font);
-			try
-			{
-				Font face = regular ?? font;
-				float ascent = Ascent(face, g);
-				float descent = (float)Math.Round(Px(face, g) * face.FontFamily.GetCellDescent(face.Style) / face.FontFamily.GetEmHeight(face.Style), MidpointRounding.AwayFromZero);
-				return (float)Math.Ceiling(lineTop + ((lineHeight - ascent - descent) / 2f) + ascent - 0.5f);
-			}
-			finally
-			{
-				regular?.Dispose();
-			}
+			Font face = RegularOf(font) ?? font;
+			float ascent = Ascent(face, g);
+			float descent = (float)Math.Round(Px(face, g) * face.FontFamily.GetCellDescent(face.Style) / face.FontFamily.GetEmHeight(face.Style), MidpointRounding.AwayFromZero);
+			return (float)Math.Ceiling(lineTop + ((lineHeight - ascent - descent) / 2f) + ascent - 0.5f);
 		}
 
 		/// <summary>
@@ -259,33 +279,30 @@ namespace EveOPreview.View.Windowless
 				return lines;
 			}
 
-			using (Bitmap scratch = new Bitmap(1, 1))
-			using (Graphics g = Graphics.FromImage(scratch))
+			Graphics g = MockupText.Measuring;
+			foreach (string paragraph in text.Replace("\r\n", "\n").Split('\n'))
 			{
-				foreach (string paragraph in text.Replace("\r\n", "\n").Split('\n'))
+				string line = string.Empty;
+				foreach (string piece in MockupText.BreakPieces(paragraph))
 				{
-					string line = string.Empty;
-					foreach (string piece in MockupText.BreakPieces(paragraph))
+					string candidate = line + piece;
+					if (line.Length > 0 && MockupText.Width(g, candidate.TrimEnd(' '), font) > width)
 					{
-						string candidate = line + piece;
-						if (line.Length > 0 && MockupText.Width(g, candidate.TrimEnd(' '), font) > width)
-						{
-							lines.Add(line.TrimEnd(' '));
-							line = piece;
-						}
-						else
-						{
-							line = candidate;
-						}
+						lines.Add(line.TrimEnd(' '));
+						line = piece;
 					}
-
-					lines.Add(line.TrimEnd(' '));
+					else
+					{
+						line = candidate;
+					}
 				}
 
-				if (anywhere)
-				{
-					return MockupText.SplitWide(lines, g, font, width);
-				}
+				lines.Add(line.TrimEnd(' '));
+			}
+
+			if (anywhere)
+			{
+				return MockupText.SplitWide(lines, g, font, width);
 			}
 
 			return lines;

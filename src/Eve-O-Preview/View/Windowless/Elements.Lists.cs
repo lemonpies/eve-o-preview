@@ -84,7 +84,15 @@ namespace EveOPreview.View.Windowless
 			}
 		}
 
-		public IReadOnlyList<ListRowElement> Rows => this.Children.OfType<ListRowElement>().ToList();
+		/// <summary>The rows in order, kept until the children change (read many times per layout and paint: performance review W5).</summary>
+		public IReadOnlyList<ListRowElement> Rows => this._rows ??= this.Children.OfType<ListRowElement>().ToList();
+
+		private List<ListRowElement> _rows;
+
+		protected override void ChildrenChanged()
+		{
+			this._rows = null;
+		}
 
 		public int SelectedIndex
 		{
@@ -196,14 +204,27 @@ namespace EveOPreview.View.Windowless
 			this._scroll = Math.Min(Math.Max(0f, this._scroll), this.MaxScroll);
 			float width = this.RowsWidth(this.Scrolls);
 			float top = this.InnerTop - this._scroll;
-			for (int i = 0; i < rows.Count; i++)
+			void Place()
 			{
-				float height = this.HeightOf(rows[i], width);
-				rows[i].MoveTo(new RectangleF(this.Bounds.Left + 1f, top, width, height));
-				top += height;
+				for (int i = 0; i < rows.Count; i++)
+				{
+					float height = this.HeightOf(rows[i], width);
+					rows[i].MoveTo(new RectangleF(this.Bounds.Left + 1f, top, width, height));
+					top += height;
+				}
 			}
 
-			this.Canvas?.Invalidate();
+			if (this.Canvas != null)
+			{
+				this.Canvas.PlaceHiddenControlsAfter(Place);
+			}
+			else
+			{
+				Place();
+			}
+
+			// The rows stand inside the list, which clips them: the list alone is repainted (performance review W5)
+			this.Invalidate();
 		}
 
 		protected override void BoundsChanged()

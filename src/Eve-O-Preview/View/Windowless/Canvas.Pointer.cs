@@ -100,10 +100,19 @@ namespace EveOPreview.View.Windowless
 				return;
 			}
 
+			// Only an element that takes the pointer changes its look under it (every kind with a hover look does): an inert box, card or bar
+			// keeps its pixels, so it isn't repainted whole (performance review W1); it stays the hovered element for the pointer's moves
 			Element old = this._hovered;
 			this._hovered = hovered;
-			old?.Invalidate();
-			hovered?.Invalidate();
+			if (old?.TakesPointer == true)
+			{
+				old.Invalidate();
+			}
+
+			if (hovered?.TakesPointer == true)
+			{
+				hovered.Invalidate();
+			}
 		}
 
 		/// <summary>Whether the press under way gave the focus to the element it is on (a key box records no button with it).</summary>
@@ -209,9 +218,24 @@ namespace EveOPreview.View.Windowless
 
 			if (this._drag != null)
 			{
+				// What the drag draws before and after the move is repainted, not the whole window (performance review W4)
+				RectangleF? before = this.DragPicture();
 				this._dropTarget = this.DropTargetAt(point);
 				this._dragPoint = point;
-				this.Invalidate();
+				RectangleF? after = this.DragPicture();
+				if (before is RectangleF was && after is RectangleF now)
+				{
+					if (was != now)
+					{
+						this.InvalidateLogical(was);
+						this.InvalidateLogical(now);
+					}
+				}
+				else
+				{
+					this.Invalidate();
+				}
+
 				return;
 			}
 

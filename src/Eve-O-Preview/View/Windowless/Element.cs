@@ -409,6 +409,7 @@ namespace EveOPreview.View.Windowless
 
 			child.Parent = this;
 			this._children.Add(child);
+			this.ChildrenChanged();
 			child.Attached();
 			this.Canvas?.Invalidate();
 			return child;
@@ -419,12 +420,18 @@ namespace EveOPreview.View.Windowless
 			int index = this._children.IndexOf(child);
 			if (this._children.Remove(child))
 			{
+				this.ChildrenChanged();
 				this.Canvas?.ElementRemoved(child);
 				child.DetachSubtree();
 				child.Parent = null;
 				this.ChildRemoved(child, index);
 				this.Canvas?.Invalidate();
 			}
+		}
+
+		/// <summary>The children or their order changed (a list's cached rows go: performance review W5).</summary>
+		protected virtual void ChildrenChanged()
+		{
 		}
 
 		/// <summary>A child left the element; index: where it stood among the children (a list keeps its selection right).</summary>
@@ -614,6 +621,7 @@ namespace EveOPreview.View.Windowless
 			if (this._children.Remove(child))
 			{
 				this._children.Insert(Math.Max(0, Math.Min(index, this._children.Count)), child);
+				this.ChildrenChanged();
 			}
 		}
 

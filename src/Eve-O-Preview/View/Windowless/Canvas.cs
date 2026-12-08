@@ -792,6 +792,28 @@ namespace EveOPreview.View.Windowless
 			this.PlaceHiddenControl(element, control);
 		}
 
+		// Moves under way whose hidden boxes are placed once after them (PlaceHiddenControlsAfter)
+		private int _placingHeld;
+
+		/// <summary>
+		/// Runs work that moves many elements (a list placing its rows), then places the hidden boxes once: each element's move would place them
+		/// all (performance review W5)
+		/// </summary>
+		internal void PlaceHiddenControlsAfter(Action work)
+		{
+			this._placingHeld++;
+			try
+			{
+				work();
+			}
+			finally
+			{
+				this._placingHeld--;
+			}
+
+			this.LayoutHiddenControls();
+		}
+
 		private void PlaceHiddenControl(Element element, Control control)
 		{
 			element.PlaceControl(control, this.ToDevice(element.Bounds), this.EngineScale);
@@ -799,8 +821,9 @@ namespace EveOPreview.View.Windowless
 
 		internal void LayoutHiddenControls()
 		{
-			// A due pass places them when it runs (M1): reading the elements' bounds now would run it
-			if (this._layoutDue && !this._layingOut)
+			// A due pass places them when it runs (M1): reading the elements' bounds now would run it; while many elements move at once they
+			// are placed once after (PlaceHiddenControlsAfter)
+			if ((this._layoutDue && !this._layingOut) || this._placingHeld > 0)
 			{
 				return;
 			}
