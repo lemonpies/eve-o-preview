@@ -73,6 +73,7 @@ namespace EveOPreview.View.Windowless
 		private string _text = string.Empty;
 		private bool _enabled = true;
 		private bool _visible = true;
+		private (float Dark, float Light) _opacity = (1f, 1f);
 		private RectangleF _bounds;
 		private IReadOnlyList<Layout.LayoutLine> _layoutLines;
 
@@ -288,6 +289,24 @@ namespace EveOPreview.View.Windowless
 				this.Canvas?.Invalidate();
 			}
 		}
+
+		/// <summary>
+		/// How opaque the element is drawn, with its children, in the dark and the light theme (the record's opacity,: 02's dimmed swatches
+		/// at 0.68 and 0.65, a disabled combo's swatch at 0.35); 1 in both where it isn't see-through. The drawing's value for the state it
+		/// draws: a page that changes the element's state sets the opacity that state draws (Canvas.PaintSeeThrough)
+		/// </summary>
+		public (float Dark, float Light) Opacity
+		{
+			get => this._opacity;
+			set
+			{
+				this._opacity = value;
+				this.Invalidate();
+			}
+		}
+
+		/// <summary>The opacity in a theme.</summary>
+		internal float OpacityIn(Theme theme) => theme == Theme.Light ? this._opacity.Light : this._opacity.Dark;
 
 		/// <summary>Enabled and visible, and so are all its parents.</summary>
 		public bool IsLive

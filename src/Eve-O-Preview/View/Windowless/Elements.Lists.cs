@@ -657,6 +657,12 @@ namespace EveOPreview.View.Windowless
 
 		private readonly List<DropDownItem> _items = new List<DropDownItem>();
 		private int _selected = -1;
+
+		/// <summary>
+		/// The colour square's opacity while the box is disabled, in the dark and the light theme, where the record draws one (02's .cmb.dis
+		/// .csw: 0.35), or null: drawn opaque (PageFromData.TakePartOpacity)
+		/// </summary>
+		public (float Dark, float Light)? DisabledSquareOpacity { get; set; }
 		private DropDownPopup _popup;
 
 		public DropDownElement(string name)
@@ -850,11 +856,21 @@ namespace EveOPreview.View.Windowless
 			this.Close();
 		}
 
-		// 02's colour square: the user's colour under its 1 px border (white or black at 28 % and 25 %, 02 359-362 and 586)
+		// 02's colour square: the user's colour under its 1 px border (white or black at 28 % and 25 %, 02 359-362 and 586); disabled, the
+		// square and its border at the record's opacity (02's .cmb.dis .csw), each laid over once
 		private void PaintColourSquare(PaintContext context, RectangleF square, Color colour)
 		{
-			context.FillRoundedDevice(context.Device(square), context.Px(ColourRadius), colour);
-			context.Box(square, ColourRadius, null, Token.PopupSwatchBorder);
+			if (this.IsLive || !(this.DisabledSquareOpacity is (float dark, float light)))
+			{
+				context.FillRoundedDevice(context.Device(square), context.Px(ColourRadius), colour);
+				context.Box(square, ColourRadius, null, Token.PopupSwatchBorder);
+				return;
+			}
+
+			float opacity = context.Palette.Theme == Theme.Light ? light : dark;
+			Color border = Palette.WithOpacity(context.Palette[Token.PopupSwatchBorder], opacity);
+			context.FillRoundedDevice(context.Device(square), context.Px(ColourRadius), Palette.WithOpacity(colour, opacity));
+			context.Box(square, ColourRadius, null, Ink.State(border, border));
 		}
 
 		public override void Paint(PaintContext context)

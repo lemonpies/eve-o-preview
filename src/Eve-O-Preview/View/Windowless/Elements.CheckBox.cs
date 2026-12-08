@@ -244,6 +244,12 @@ namespace EveOPreview.View.Windowless
 		/// <summary>The dot's colour: the chip's own (user data, as a colour tile's).</summary>
 		public Color DotColor { get; set; }
 
+		/// <summary>
+		/// The dot's opacity while the chip is disabled, in the dark and the light theme, where the record draws one (02's .chip.dis .cd: 0.35),
+		/// or null: drawn opaque (PageFromData.TakePartOpacity)
+		/// </summary>
+		public (float Dark, float Light)? DisabledDotOpacity { get; set; }
+
 		public bool On
 		{
 			get => this._on;
@@ -298,7 +304,8 @@ namespace EveOPreview.View.Windowless
 			context.Box(b, ChipRadius, back, border);
 			RectangleF dot = new RectangleF(b.Left + BorderWidth + Padding, b.Top + ((b.Height - Dot) / 2f), Dot, Dot);
 			Rectangle device = context.Device(dot);
-			context.FillRoundedDevice(device, device.Width / 2, this.DotColor);
+			float opacity = !this.IsLive && this.DisabledDotOpacity is (float dark, float light) ? (context.Palette.Theme == Theme.Light ? light : dark) : 1f;
+			context.FillRoundedDevice(device, device.Width / 2, Palette.WithOpacity(this.DotColor, opacity));
 			if (this.LayoutLines != null)
 			{
 				LayoutText.Draw(context, this.LayoutLines, text);
