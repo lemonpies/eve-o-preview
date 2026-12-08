@@ -124,8 +124,10 @@ namespace EveOPreview.Presenters
 		private void WizardProfileSwitched(string name)
 		{
 			this._wizardImportedProfile = name;
-			// The cycle groups the Characters page worked on belonged to the profile that was left, and so did the groups the wizard made (they stay in that profile): a group of this profile was there before the wizard, and keeps what it
-			// has. The characters brought in went into the profile that was left: the wizard no longer counts them. this profile's groups are the ones the Characters page screen offers with a tick, as it came in (WizardNoteImportedGroups)
+			// The cycle groups the Characters page worked on belonged to the profile that was left, and so did the groups the wizard made
+			// (they stay in that profile): a group of this profile was there before the wizard, and keeps what it has. The characters
+			// brought in went into the profile that was left: the wizard no longer counts them. this profile's groups are the ones the
+			// Characters page screen offers with a tick, as it came in (WizardNoteImportedGroups)
 			this.ResetWizardGroups();
 			this.WizardNoteImportedGroups();
 			this.View.SetWizardImported(this._wizardBroughtIn);

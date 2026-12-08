@@ -1,16 +1,14 @@
 namespace EveOPreview.Configuration
 {
-	// The Dotlan button's page: the system's own page, or its region's map with the system marked and one of the map's overlays.
-	// The profile keeps the number, so a value is never renumbered; DotlanTargets holds each page's compiled address
+	// The Dotlan button's page (the three pages): the system's own page, its region's map with the system marked, or its constellation's
+	// page. The profile keeps the number, so a value is never renumbered; DotlanTargets holds each page's compiled address. 2 to 6 were
+	// the region map with one of the map's overlays (jumps, ship kills, pod kills, NPC kills, NPC kill delta) previously: a profile that
+	// holds one loads as Region (ThumbnailConfiguration.ApplyRestrictions), so those numbers are never reused
 	public enum DotlanPage
 	{
 		System = 0,
-		RegionMap = 1,
-		Jumps = 2,
-		ShipKills = 3,
-		PodKills = 4,
-		NpcKills = 5,
-		NpcDelta = 6
+		Region = 1,
+		Constellation = 7
 	}
 
 	// The Dotlan button's two actions: which system a press looks up. The profile keeps the number, so a value is never
