@@ -300,32 +300,7 @@ namespace EveOPreview.View
 			this.ThumbnailSnapToGridCheckBox.AutoSize = true;
 			this.ThumbnailSnapToGridCheckBox.Margin = new Padding(2, 1, 2, 1);
 
-			FlowLayoutPanel gridSizeRow = new FlowLayoutPanel
-			{
-				FlowDirection = FlowDirection.LeftToRight,
-				WrapContents = false,
-				AutoSize = true,
-				AutoSizeMode = AutoSizeMode.GrowAndShrink,
-				Margin = new Padding(2, 1, 2, 1)
-			};
-
-			this.SnapXLabel.Margin = new Padding(0, 3, 2, 0);
-			this.ThumbnailSnapToGridSizeXNumericEdit.Width = Ui.Px(this, 56);
-			this.ThumbnailSnapToGridSizeXNumericEdit.Margin = new Padding(0, 0, 8, 0);
-
-			this.SnapYLabel.Margin = new Padding(0, 3, 2, 0);
-			this.ThumbnailSnapToGridSizeYNumericEdit.Width = Ui.Px(this, 56);
-			this.ThumbnailSnapToGridSizeYNumericEdit.Margin = new Padding(0, 0, 2, 0);
-
-			gridSizeRow.Controls.Add(this.SnapXLabel);
-			gridSizeRow.Controls.Add(this.ThumbnailSnapToGridSizeXNumericEdit);
-			gridSizeRow.Controls.Add(this.SnapYLabel);
-			gridSizeRow.Controls.Add(this.ThumbnailSnapToGridSizeYNumericEdit);
-
 			gridFlow.Controls.Add(this.ThumbnailSnapToGridCheckBox);
-			gridFlow.Controls.Add(gridSizeRow);
-			this.ThumbnailSnapToGridCheckBox.CheckedChanged += (s, e) => this.UpdateThumbnailSnapToGridEnabledState();
-			this.UpdateThumbnailSnapToGridEnabledState();
 			this.GridGroupBox.Controls.Add(gridFlow);
 
 			leftFlow.Controls.Add(this.DisplayGroupBox);
@@ -531,14 +506,6 @@ namespace EveOPreview.View
 			this._previewsToolTip.SetToolTip(this.ThumbnailSnapToGridCheckBox, LocalizationExtensions.GetString(
 				$"{this.Name}.ContentTabControl.ThumbnailTabPage.ThumbnailSnapToGridCheckBox.ToolTip",
 				"Snap preview positions to a grid when dragged. Default: On"));
-
-			this._previewsToolTip.SetToolTip(this.ThumbnailSnapToGridSizeXNumericEdit, LocalizationExtensions.GetString(
-				$"{this.Name}.ContentTabControl.ThumbnailTabPage.ThumbnailSnapToGridSizeXNumericEdit.ToolTip",
-				"Horizontal grid cell width in pixels. Default: 100"));
-
-			this._previewsToolTip.SetToolTip(this.ThumbnailSnapToGridSizeYNumericEdit, LocalizationExtensions.GetString(
-				$"{this.Name}.ContentTabControl.ThumbnailTabPage.ThumbnailSnapToGridSizeYNumericEdit.ToolTip",
-				"Vertical grid cell height in pixels. Default: 50"));
 
 			this._previewsToolTip.SetToolTip(this.EnableThumbnailZoomCheckBox, LocalizationExtensions.GetString(
 				$"{this.Name}.ContentTabControl.ThumbnailTabPage.EnableThumbnailZoomCheckBox.ToolTip",

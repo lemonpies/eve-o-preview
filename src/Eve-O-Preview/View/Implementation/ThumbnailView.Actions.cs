@@ -1,3 +1,4 @@
+using EveOPreview.Configuration.Implementation;
 using EveOPreview.Services;
 using EveOPreview.UI.Hotkeys;
 using System;
@@ -376,7 +377,7 @@ namespace EveOPreview.View
 				if (_config.ThumbnailSnapToGrid && this.WindowMoved)
 				{
 					this._isPlayerSnap = true;
-					this.Location = PreviewMoveAll.SnapToGrid(this.Location, _config.ThumbnailSnapToGridSizeX, _config.ThumbnailSnapToGridSizeY);
+					this.Location = PreviewMoveAll.SnapToGrid(this.Location, ThumbnailLimits.SnapToGridDistanceX, ThumbnailLimits.SnapToGridDistanceY);
 					this._isPlayerSnap = false;
 					this._baseZoomLocation = this.Location;
 

@@ -102,18 +102,6 @@ namespace EveOPreview.Configuration.Implementation
 			this.ClientLabelOutlineSize = ThumbnailConfiguration.ApplyRestrictions(this.ClientLabelOutlineSize, ThumbnailLimits.ClientLabelOutlineSizeMin, ThumbnailLimits.ClientLabelOutlineSizeMax);
 			this.ActiveClientHighlightThickness = ThumbnailConfiguration.ApplyRestrictions(this.ActiveClientHighlightThickness, ThumbnailLimits.ActiveClientHighlightThicknessMin, ThumbnailLimits.ActiveClientHighlightThicknessMax);
 
-			// A grid cell of 0 (or less) would snap a dropped thumbnail to x or y 0: it takes the default
-			if (this.ThumbnailSnapToGridSizeX < ThumbnailLimits.SnapToGridSizeMin)
-			{
-				this.ThumbnailSnapToGridSizeX = ThumbnailLimits.SnapToGridSizeXDefault;
-			}
-			if (this.ThumbnailSnapToGridSizeY < ThumbnailLimits.SnapToGridSizeMin)
-			{
-				this.ThumbnailSnapToGridSizeY = ThumbnailLimits.SnapToGridSizeYDefault;
-			}
-			this.ThumbnailSnapToGridSizeX = Math.Min(this.ThumbnailSnapToGridSizeX, ThumbnailLimits.SnapToGridSizeMax);
-			this.ThumbnailSnapToGridSizeY = Math.Min(this.ThumbnailSnapToGridSizeY, ThumbnailLimits.SnapToGridSizeMax);
-
 			// A number an enum doesn't define (a hand-edited profile) would make the settings window throw when it shows it
 			this.CaptionOnClientsStyle = ThumbnailConfiguration.DefinedOr(this.CaptionOnClientsStyle, ThumbnailLimits.CaptionOnClientsStyleDefault);
 			if (!Enum.IsDefined(typeof(AnimationStyle), this.WindowsAnimationStyle))
@@ -122,7 +110,8 @@ namespace EveOPreview.Configuration.Implementation
 				this.WindowsAnimationStyle = ThumbnailLimits.WindowsAnimationStyleDefault;
 				this.WindowsAnimationStyleChosen = false;
 			}
-			this.ActiveClientHighlightDashStyle = ThumbnailConfiguration.DefinedOr(this.ActiveClientHighlightDashStyle, ThumbnailLimits.ActiveClientHighlightDashStyleDefault);
+			// Dotted, dash-dotted or dash-dot-dotted from an EVE-O earlier (2 to 4): a patterned line stays patterned, as Dash
+			this.ActiveClientHighlightDashStyle = ThumbnailConfiguration.LoadedOutlineStyle(this.ActiveClientHighlightDashStyle);
 			this.ThumbnailZoomAnchor = ThumbnailConfiguration.DefinedOr(this.ThumbnailZoomAnchor, ThumbnailLimits.ThumbnailZoomAnchorDefault);
 			this.OverlayLabelAnchor = ThumbnailConfiguration.DefinedOr(this.OverlayLabelAnchor, ThumbnailLimits.OverlayLabelAnchorDefault);
 			this.SystemNameLabelAnchor = ThumbnailConfiguration.DefinedOr(this.SystemNameLabelAnchor, ThumbnailLimits.SystemNameLabelAnchorDefault);
@@ -280,6 +269,18 @@ namespace EveOPreview.Configuration.Implementation
 			return ((number >= ThumbnailConfiguration.FirstOldMapView) && (number <= ThumbnailConfiguration.LastOldMapView))
 				? DotlanPage.Region
 				: ThumbnailConfiguration.DefinedOr(page, DotlanPage.System);
+		}
+
+		// The numbers 2 to 4 the patterned styles other than Dash had earlier (OutlineStyle's comment)
+		private const int FirstOldPatternedStyle = 2;
+		private const int LastOldPatternedStyle = 4;
+
+		internal static OutlineStyle LoadedOutlineStyle(OutlineStyle style)
+		{
+			int number = (int)style;
+			return ((number >= ThumbnailConfiguration.FirstOldPatternedStyle) && (number <= ThumbnailConfiguration.LastOldPatternedStyle))
+				? OutlineStyle.Dash
+				: ThumbnailConfiguration.DefinedOr(style, ThumbnailLimits.ActiveClientHighlightDashStyleDefault);
 		}
 
 		private static int ApplyRestrictions(int value, int minimum, int maximum)
