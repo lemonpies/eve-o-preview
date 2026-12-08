@@ -125,6 +125,24 @@ namespace EveOPreview.View.Windowless
 		public ListBoxElement List => this._list;
 
 		/// <summary>
+		/// Test seam (E-r9-5, Canvas.Parts.cs): paints the open popup as its window shows it, its shadow under the list's rounded box, with the
+		/// list's top left at a point (logical px) of another canvas's paint (a part view's frame)
+		/// </summary>
+		internal void PaintAt(PaintContext context, PointF at)
+		{
+			Point offset = Canvas.DeviceOffset(this._list.Bounds.Location, at, context.Scale);
+			Rectangle list = PaintContext.ToDevice(this._list.Bounds, context.Scale);
+			list.Offset(offset);
+			using (Region shape = DropDownPopup.Outline(list, PaintContext.ToDevice(Shadow, context.Scale), PaintContext.ToDevice(PopupRadius, context.Scale)))
+			using (SolidBrush shadow = new SolidBrush(context.Palette[Token.PopupShadow]))
+			{
+				context.Graphics.FillRegion(shadow, shape);
+			}
+
+			this._canvas.PaintElementAt(context, this._list, at);
+		}
+
+		/// <summary>
 		/// The row Enter chooses: the current one when the list opens (none in a menu), then the one the last arrow key (this setter) or move
 		/// of the pointer onto a row put it on; it shows from that first input on
 		/// </summary>

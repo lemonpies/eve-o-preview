@@ -46,7 +46,7 @@ namespace EveOPreview.View.Windowless
 				}
 
 				Element row = Canvas.RowOf(label);
-				SizeF size = Canvas.TooltipSize(label.Text, this.EngineScale, this._language);
+				SizeF size = Canvas.TooltipSize(Canvas.TipTextOf(label), this.EngineScale, this._language);
 				return new RectangleF(row.Bounds.Left + TooltipLeft, row.Bounds.Bottom + TooltipGap, size.Width, size.Height);
 			}
 		}
@@ -70,6 +70,9 @@ namespace EveOPreview.View.Windowless
 			float room = Math.Max(0f, width - 2f - (2f * TooltipPadX));
 			return MockupText.Wrap(text, EngineFonts.Get(FontRole.Body, scale, language), (room * scale) + 0.01f, true);
 		}
+
+		// What the tip shows: a name inside a fixed text (a slot's user data) is the name alone, else the whole text
+		private static string TipTextOf(LabelElement label) => label.NamePart ?? label.Text;
 
 		// The name's row is its list row (the drawing's .tt-row), else the name itself
 		private static Element RowOf(LabelElement label)
@@ -110,7 +113,7 @@ namespace EveOPreview.View.Windowless
 			LabelElement label = this.TooltipLabel;
 			RectangleF bounds = this.TooltipBounds;
 			TooltipWindow tip = this._tooltip;
-			if (tip != null && (label == null || tip.Tip.Text != label.Text || tip.TipCanvas.Palette != this.Palette || tip.TipCanvas.Language != this.Language || tip.Tip.Bounds.Size != bounds.Size))
+			if (tip != null && (label == null || tip.Tip.Text != Canvas.TipTextOf(label) || tip.TipCanvas.Palette != this.Palette || tip.TipCanvas.Language != this.Language || tip.Tip.Bounds.Size != bounds.Size))
 			{
 				this._tooltip = null;
 				tip.Dispose();
@@ -124,7 +127,7 @@ namespace EveOPreview.View.Windowless
 
 			if (tip == null)
 			{
-				tip = new TooltipWindow(this, label.Text, bounds.Size);
+				tip = new TooltipWindow(this, Canvas.TipTextOf(label), bounds.Size);
 				this._tooltip = tip;
 			}
 

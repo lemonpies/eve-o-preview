@@ -40,7 +40,7 @@ namespace EveOPreview.View.Windowless
 			ElementData gutter = PageFromData.DrawnParts(data).FirstOrDefault(d => PageFromData.HasClass(d, "vsb"));
 			ElementData thumb = gutter == null ? null : PageFromData.DrawnParts(data).FirstOrDefault(d => PageFromData.HasClass(d, "thumb"));
 			ElementData body = data.Descendants().FirstOrDefault(d => d.ScrollPastCeiling);
-			if (thumb == null || body == null || !(built.Elements.TryGetValue(body.Name, out Element made) && made is ScrollBoxElement scroll))
+			if (thumb == null || body == null || !(built.Elements.TryGetValue(body.Key, out Element made) && made is ScrollBoxElement scroll))
 			{
 				return;
 			}
@@ -51,7 +51,7 @@ namespace EveOPreview.View.Windowless
 			ScrollBarElement bar = new ScrollBarElement(gutter.Name, scroll, PageFromData.TokenOf(gutter, "fill") ?? Token.ScrollTrack, gutter.Border?[3] > 0f ? PageFromData.TokenOf(gutter, "border") : null,
 				PageFromData.TokenOf(thumb, "fill") ?? Token.ScrollThumb, thumb.Box.Left - gutter.Box.Left, inset, thumb.Box.Width, thumb.Radius?[0] ?? 0f);
 			parent.Add(bar);
-			built.Elements[gutter.Name] = bar;
+			built.Elements[gutter.Key] = bar;
 			built.Links[bar] = new LayoutLink { Node = gutter.Name };
 		}
 

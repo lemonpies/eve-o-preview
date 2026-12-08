@@ -157,6 +157,12 @@ namespace EveOPreview.View.Windowless
 		/// <summary>CSS letter-spacing in logical px after each character (the record's text.letterSpacing).</summary>
 		public float LetterSpacing { get; set; }
 
+		/// <summary>
+		/// The user data inside a fixed text ("Active: {0}" with a profile's name, Canvas.SetSlot), or null: the text is cut with "…" in it, at
+		/// the box's end, and the tooltip shows it whole
+		/// </summary>
+		public string NamePart { get; set; }
+
 		/// <summary>The text is user data, which has no length limit: it is cut with "…" where the box ends (README section 2).</summary>
 		public bool UserData { get; set; }
 

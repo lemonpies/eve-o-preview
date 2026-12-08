@@ -22,6 +22,7 @@ namespace EveOPreview.View.Windowless
 		/// <summary>What Build made: the elements by name and each list's row template (its first drawn row in the data).</summary>
 		public sealed class Built
 		{
+			/// <summary>The built elements by their stable ids (a page's names file, P1-3), or by name where the record gives no id.</summary>
 			public Dictionary<string, Element> Elements { get; } = new Dictionary<string, Element>();
 
 			public Dictionary<string, ElementData> Templates { get; } = new Dictionary<string, ElementData>();
@@ -99,7 +100,7 @@ namespace EveOPreview.View.Windowless
 
 			element.Shadow = PageFromData.ShadowOf(data);
 			parent.Add(element);
-			built.Elements[data.Name] = element;
+			built.Elements[data.Key] = element;
 			built.Links[element] = PageFromData.Link(data);
 			foreach (ElementData child in PageFromData.InPaintOrder(data))
 			{

@@ -124,6 +124,11 @@ namespace EveOPreview.View.Windowless.Layout
 		/// <summary>The form each one-line text takes where it doesn't fit (by element name); one line where not set.</summary>
 		public Dictionary<string, TextForm> Forms { get; } = new Dictionary<string, TextForm>();
 
+		/// <summary>The rows a list holds now, by the list's node name (a page's real entries): the list grows with them (ScrollAreaNode).</summary>
+		public Dictionary<string, int> RowCounts { get; } = new Dictionary<string, int>();
+
+		internal int? RowCountOf(string node) => this.RowCounts.TryGetValue(node, out int rows) ? rows : (int?)null;
+
 		public IEnumerable<TextNode> TextNodes => this.Root.Descendants().OfType<TextNode>();
 
 		/// <summary>

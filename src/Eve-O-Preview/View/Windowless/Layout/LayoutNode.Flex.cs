@@ -59,7 +59,7 @@ namespace EveOPreview.View.Windowless.Layout
 				bool flexible = !item.Spacer && child.Data.Grow > 0;
 				item.Least = item.Spacer ? 0f : (flexible ? Math.Min(child.Need(horizontal), child.Min(horizontal)) : child.Need(horizontal));
 				item.Spare = flexible ? Math.Max(0f, item.Floor - item.Least) : 0f;
-				item.Shrink = !horizontal && child.HoldsScrollBody ? Math.Max(0f, item.Least - child.Min(false)) : 0f;
+				item.Shrink = !horizontal && child.Shrinks ? Math.Max(0f, item.Least - child.Min(false)) : 0f;
 				cursor = LayoutNode.Start(child.Floor, horizontal) + item.Floor + item.MarginTrail;
 				items.Add(item);
 			}
@@ -523,11 +523,23 @@ namespace EveOPreview.View.Windowless.Layout
 		{
 		}
 
+		/// <summary>The list holds more rows than it draws (LayoutPass.RowCounts): it needs their height, and gives it up again where the window has no room.</summary>
+		internal override bool GrowsWithRows => this._grown;
+
+		private bool _grown;
+
 		protected override void AdjustNeeds(LayoutPass pass, bool horizontal)
 		{
 			if (!horizontal)
 			{
-				this.NeedH = this.Floor.Height;
+				// A list told its row count (06's B6: the card grows to the page bottom, then the list scrolls): its drawn height and a
+				// row's height for each row past the drawn ones; it can still shrink back to its drawn height
+				List<ElementData> rows = this.Data.Descendants().Where(d => d.Kind == "ListRow").ToList();
+				float rowHeight = rows.Count > 0 ? rows[0].Box.Height : 0f;
+				int? count = pass.RowCountOf(this.Name);
+				float grown = count.HasValue && rowHeight > 0f ? Math.Max(0f, (count.Value - rows.Count) * rowHeight) : 0f;
+				this._grown = grown > 0f;
+				this.NeedH = this.Floor.Height + grown;
 				this.MinH = this.Floor.Height;
 			}
 		}
