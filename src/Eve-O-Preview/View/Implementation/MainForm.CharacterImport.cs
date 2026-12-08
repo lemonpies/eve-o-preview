@@ -28,7 +28,7 @@ namespace EveOPreview.View
 
 		public Action CharacterImportRequested { get; set; }
 		public Action CharacterImportLookRequested { get; set; }
-		public Action<bool> CharacterImportLookupChanged { get; set; }
+		public Action CharacterImportLookupRequested { get; set; }
 		public Action<IReadOnlyList<ImportedCharacterEntry>> CharacterImportTicksChanged { get; set; }
 		public Action<long, string, string> CharacterImportNameTyped { get; set; }
 		public Action CharacterImportBringInRequested { get; set; }
@@ -54,7 +54,7 @@ namespace EveOPreview.View
 
 			CharacterImportPanel created = new CharacterImportPanel { Dock = DockStyle.Fill };
 			created.LookRequested = () => this.CharacterImportLookRequested?.Invoke();
-			created.LookupChanged = on => this.CharacterImportLookupChanged?.Invoke(on);
+			created.EsiLookupNowRequested = () => this.CharacterImportLookupRequested?.Invoke();
 			created.TicksChanged = ticked => this.CharacterImportTicksChanged?.Invoke(ticked);
 			created.NameTyped = (id, tenant, name) => this.CharacterImportNameTyped?.Invoke(id, tenant, name);
 			created.BringInRequested = () => this.CharacterImportBringInRequested?.Invoke();

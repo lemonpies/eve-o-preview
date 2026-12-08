@@ -72,7 +72,7 @@ namespace EveOPreview.Services.Implementation.CharacterImport
 					this._utcNow,
 					wrappedPostToUi,
 					(eventName, detail) => this._log?.Invoke($"{eventName}: {detail}"),
-					() => this.LookUpCharacterNames,
+					() => this.NameLookupAllowed,
 					TimeSpan.FromSeconds(2));
 			}
 
@@ -84,7 +84,7 @@ namespace EveOPreview.Services.Implementation.CharacterImport
 
 		public IReadOnlyList<ImportCharacterRow> Rows => this._rows;
 
-		public bool LookUpCharacterNames
+		public bool NameLookupAllowed
 		{
 			get => this._lookUpCharacterNames;
 			set => this._lookUpCharacterNames = value;
@@ -189,7 +189,7 @@ namespace EveOPreview.Services.Implementation.CharacterImport
 				return;
 			}
 
-			if (this.LookUpCharacterNames)
+			if (this.NameLookupAllowed)
 			{
 				this._scheduler.Tick();
 			}

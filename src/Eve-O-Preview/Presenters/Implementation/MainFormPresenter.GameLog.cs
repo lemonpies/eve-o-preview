@@ -74,10 +74,11 @@ namespace EveOPreview.Presenters
 
 		// the one helper every door asks through. While the player has refused the game log features (the wizard's first page,
 		// AppSettings.DisableGameLogFeatures) it asks with the view's one question; Yes is the player allowing them again, so the refusal is
-		// cleared and saved, and nothing else is switched on. Not refused: nothing is asked. true: go on. Only the player's own clicks reach it
-		// (UserEdit handlers), so a profile switch, a push or EVE-O's own writes never ask. A lift shows the Keep box with the profile's value
-		// at once. the wizard's first page asks nothing any more; its Characters page's import buttons are the doors, the same as on the page
-		// in the settings window, and a lift while the wizard is open shows its first page's box unticked
+		// cleared and saved, and the name lookup, which has no switch of its own, comes on with them (an open import's panel asks at once);
+		// nothing else is switched on. Not refused: nothing is asked. true: go on. Only the player's own clicks reach it (UserEdit handlers),
+		// so a profile switch, a push or EVE-O's own writes never ask. A lift shows the Keep box with the profile's value at once. the
+		// wizard's first page asks nothing any more; its Characters page's import buttons are the doors, the same as on the page in the
+		// settings window, and a lift while the wizard is open shows its first page's box unticked
 		private bool ConfirmGameLogFeaturesBack(GameLogFeatureDoor door)
 		{
 			return this.ConfirmGameLogFeaturesBack(() => this.View.PromptGameLogFeaturesBack(door));
@@ -105,6 +106,7 @@ namespace EveOPreview.Presenters
 			}
 
 			this.ShowWizardGameLogFeaturesDisabled();
+			this.SyncCharacterImportLookup();
 			return true;
 		}
 

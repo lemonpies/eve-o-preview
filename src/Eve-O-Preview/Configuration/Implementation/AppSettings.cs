@@ -46,7 +46,6 @@ namespace EveOPreview.Configuration
 			public bool KeepMenuOpen { get; set; } = true;
 			public bool TellLoginScreensApart { get; set; }
 			public bool LauncherBackfillDone { get; set; }
-			public bool LookUpCharacterNames { get; set; } = true;
 			public bool CheckForUpdates { get; set; } = true;
 			// The version the player skipped in the update notice; left out while none was
 			[JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
@@ -169,22 +168,6 @@ namespace EveOPreview.Configuration
 		// The launcher's older log files were read once for what they teach (accounts' characters, ids, names; see
 		// LauncherBackfillRunner), the first time the route was on. Never read again after that
 		public bool LauncherBackfillDone { get; set; }
-
-		private bool _lookUpCharacterNames = true;
-		private bool _lookUpSet;
-
-		// Look up the names of character ids learned from the launcher's log at CCP's public ESI (only the ids are sent, see
-		// CharacterNameLookup). Needs the launcher-log setting. On by default: an opt-out, refused by the setup wizard's "Disable all
-		// game log related features" or this setting's own box
-		public bool LookUpCharacterNames
-		{
-			get => this._lookUpCharacterNames;
-			set
-			{
-				this._lookUpCharacterNames = value;
-				this._lookUpSet = true;
-			}
-		}
 
 		private bool _checkForUpdates = true;
 		private bool _checkForUpdatesSet;
@@ -563,7 +546,6 @@ namespace EveOPreview.Configuration
 				KeepMenuOpen = this.KeepMenuOpen,
 				TellLoginScreensApart = this.TellLoginScreensApart,
 				LauncherBackfillDone = this.LauncherBackfillDone,
-				LookUpCharacterNames = this.LookUpCharacterNames,
 				DisableGameLogFeatures = this.DisableGameLogFeatures,
 				CheckForUpdates = this.CheckForUpdates,
 				UpdateSkippedVersion = this.UpdateSkippedVersion,
@@ -610,8 +592,6 @@ namespace EveOPreview.Configuration
 				settings.TellLoginScreensApart = data.TellLoginScreensApart;
 				settings._checkboxSet = false;
 				settings.LauncherBackfillDone = data.LauncherBackfillDone;
-				settings.LookUpCharacterNames = data.LookUpCharacterNames;
-				settings._lookUpSet = false;
 				settings.ReadGameLogFeatures(data);
 				settings._checkForUpdates = data.CheckForUpdates;
 				settings.UpdateSkippedVersion = data.UpdateSkippedVersion;
@@ -724,12 +704,6 @@ namespace EveOPreview.Configuration
 			}
 
 			this.LauncherBackfillDone |= older.LauncherBackfillDone;
-			if (!this._lookUpSet)
-			{
-				this.LookUpCharacterNames = older.LookUpCharacterNames;
-				this._lookUpSet = false;
-			}
-
 			this.TakeInGameLogFeatures(older);
 			if (!this._checkForUpdatesSet)
 			{

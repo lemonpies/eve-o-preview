@@ -123,10 +123,8 @@ namespace EveOPreview.Presenters
 			}));
 		}
 
-		// The Login screens… window's boxes of login-screen support (Clients keep their character, Tell login screens apart, and the name
-		// lookup), ticked by the player while the game log features are refused, ask first. No unticks them again and saves nothing; a
-		// coalesced edit still waiting is left to its own timer. The wizard writes them through this save as well and asks nothing (its boxes
-		// are not asked about), and a window whose values are stale shows none the player ticked
+		// The Login screens… window's boxes of login-screen support (Clients keep their character and Tell login screens apart), ticked by the player while the game log features are refused, ask first. No unticks them again and saves nothing; a
+		// coalesced edit still waiting is left to its own timer. The wizard writes them through this save as well and asks nothing (its boxes are not asked about), and a window whose values are stale shows none the player ticked
 		private bool ConfirmLoginScreenSupportBack()
 		{
 			AppSettings app = this._configurationStorage.AppSettings;
@@ -138,8 +136,7 @@ namespace EveOPreview.Presenters
 			// the Keep box is compared with what it was last shown with (_keepCharacterShown), unticked while the features are refused. A
 			// Yes lifts the refusal, and the save shows a Keep box the player left unticked with their own value again
 			bool switchedOn = (this.View.KeepCharacterAfterLogOff && !this._keepCharacterShown)
-				|| (this.View.TellLoginScreensApart && !app.TellLoginScreensApart)
-				|| (this.View.LookUpCharacterNames && !app.LookUpCharacterNames);
+				|| (this.View.TellLoginScreensApart && !app.TellLoginScreensApart);
 			if (!switchedOn || this.ConfirmGameLogFeaturesBack(GameLogFeatureDoor.LoginScreens))
 			{
 				return true;
@@ -149,7 +146,6 @@ namespace EveOPreview.Presenters
 			{
 				this.ShowKeepCharacter();
 				this.View.TellLoginScreensApart = app.TellLoginScreensApart;
-				this.View.LookUpCharacterNames = app.LookUpCharacterNames;
 			}
 
 			return false;
@@ -340,13 +336,6 @@ namespace EveOPreview.Presenters
 			if (this._configurationStorage.AppSettings.TellLoginScreensApart != this.View.TellLoginScreensApart)
 			{
 				this._configurationStorage.AppSettings.TellLoginScreensApart = this.View.TellLoginScreensApart;
-				this.SaveAppSettingsOrWarn();
-			}
-
-			// Likewise app-wide (the thumbnail manager takes it up at its next refresh, see CharacterNameLookupScheduler)
-			if (this._configurationStorage.AppSettings.LookUpCharacterNames != this.View.LookUpCharacterNames)
-			{
-				this._configurationStorage.AppSettings.LookUpCharacterNames = this.View.LookUpCharacterNames;
 				this.SaveAppSettingsOrWarn();
 			}
 

@@ -6,14 +6,14 @@ using EveOPreview.View.Controls;
 
 namespace EveOPreview.View
 {
-	// The "Login screens…" window of the Characters page: everything the Login screens page held. Login
-	// screen previews (exclude login screens together, no preview for a client at the login screen, and, Advanced, where those
-	// previews start), the launcher (clients keep their character, tell login screens apart by the launcher's log, and the
-	// button of the dialog that picks a character for each account) and the character names lookup. The window is made when
-	// its button is clicked and disposed when it closes (plan 9.2 rule 1), so it holds no state: the main window keeps the values
-	// (MainForm.LoginWindow.cs) and the window shows them when it is made and while it is open; an edit goes back through the
-	// same actions the page had. The greyed-out chain of the first three is that of the Setup page and of the page before it:
-	// the launcher-log setting needs the keep-character one, and the button needs the launcher-log one.
+	// The "Login screens…" window of the Characters page: everything the Login screens page held. Login screen previews (exclude login
+	// screens together, no preview for a client at the login screen, and, Advanced, where those previews start), the launcher (clients
+	// keep their character, tell login screens apart by the launcher's log, and the button of the dialog that picks a character for
+	// each account); the character names lookup has no box of its own any more (it asks while the game log features are allowed). The
+	// window is made when its button is clicked and disposed when it closes (plan 9.2 rule 1), so it holds no state: the main window
+	// keeps the values (MainForm.LoginWindow.cs) and the window shows them when it is made and while it is open; an edit goes back
+	// through the same actions the page had. The greyed-out chain of the first three is that of the Setup page and of the page before
+	// it: the launcher-log setting needs the keep-character one, and the button needs the launcher-log one.
 	internal sealed class LoginScreensForm : SettingsPopup
 	{
 		private const int CardContentLogicalWidth = 330;
@@ -29,8 +29,6 @@ namespace EveOPreview.View
 		private FlowLayoutPanel _previewsContent;
 		private CardControl _launcherCard;
 		private FlowLayoutPanel _launcherContent;
-		private CardControl _namesCard;
-		private FlowLayoutPanel _namesContent;
 		private FlowLayoutPanel _locationRow;
 
 		public LoginScreensForm(MainForm owner)
@@ -55,7 +53,6 @@ namespace EveOPreview.View
 			};
 			root.Controls.Add(this.BuildPreviewsCard());
 			root.Controls.Add(this.BuildLauncherCard());
-			root.Controls.Add(this.BuildNamesCard());
 			root.Controls.Add(this.BuildCloseRow());
 			this.Controls.Add(root);
 
@@ -80,12 +77,9 @@ namespace EveOPreview.View
 		public CheckBox TellLoginScreensApartCheckBox { get; private set; }
 		public Label TellLoginScreensApartHintLabel { get; private set; }
 		public Button LoginScreensButton { get; private set; }
-		public CheckBox LookUpCharacterNamesCheckBox { get; private set; }
-		public Label LookUpCharacterNamesHintLabel { get; private set; }
 		public Button CloseButton { get; private set; }
 		public CardControl PreviewsCard => this._previewsCard;
 		public CardControl LauncherCard => this._launcherCard;
-		public CardControl NamesCard => this._namesCard;
 		public FlowLayoutPanel LocationRow => this._locationRow;
 
 		private static FlowLayoutPanel NewColumn(string name)
@@ -233,25 +227,6 @@ namespace EveOPreview.View
 			return this._launcherCard;
 		}
 
-		// The name lookup is out of the chain above (its own rule: always usable)
-		private Control BuildNamesCard()
-		{
-			this._namesCard = this.NewCard("LoginNamesGroupBox");
-			this._namesContent = LoginScreensForm.NewColumn("LoginNamesContent");
-			this.LookUpCharacterNamesCheckBox = this.NewCheckBox("LookUpCharacterNamesCheckBox", (sender, e) =>
-			{
-				if (this._filling == 0)
-				{
-					this._owner.LookUpCharacterNamesEdited(this.LookUpCharacterNamesCheckBox.Checked);
-				}
-			});
-			this.LookUpCharacterNamesHintLabel = this.NewHint("LookUpCharacterNamesHintLabel", true);
-			this._namesContent.Controls.Add(this.LookUpCharacterNamesCheckBox);
-			this._namesContent.Controls.Add(this.LookUpCharacterNamesHintLabel);
-			this._namesCard.Controls.Add(this._namesContent);
-			return this._namesCard;
-		}
-
 		private Control BuildCloseRow()
 		{
 			FlowLayoutPanel row = new FlowLayoutPanel
@@ -291,7 +266,6 @@ namespace EveOPreview.View
 			this.Text = this.T("LoginScreensWindowTitle", "Login screens");
 			this._previewsCard.Text = this.T("LoginPreviewsGroupBox", "Login screen previews");
 			this._launcherCard.Text = this.T("LoginLauncherGroupBox", "Characters and the launcher");
-			this._namesCard.Text = this.T("LoginNamesGroupBox", "Character names");
 			this.ExcludeLoginScreensTogetherCheckBox.Text = this.T("ExcludeLoginScreensTogetherCheckBox", "Exclude login screens together");
 			this.HideLoginClientThumbnailCheckBox.Text = this.T("HideLoginClientThumbnailCheckBox", "No preview for a client at the login screen");
 			this.LoginThumbnailLocationXLabel.Text = this.T("LoginThumbnailLocationXLabel", "Login screen preview X:");
@@ -302,8 +276,6 @@ namespace EveOPreview.View
 			this.TellLoginScreensApartCheckBox.Text = this.T("TellLoginScreensApartCheckBox", "Tell login screens apart by the EVE launcher's log");
 			this.TellLoginScreensApartHintLabel.Text = this.T("TellLoginScreensApartHintLabel", "Needs: Clients keep their character after logging off. Applies to every profile");
 			this.LoginScreensButton.Text = this.T("LoginScreensButton", "Accounts and their characters…");
-			this.LookUpCharacterNamesCheckBox.Text = this.T("LookUpCharacterNamesCheckBox", "Look up character names from CCP's public API");
-			this.LookUpCharacterNamesHintLabel.Text = this.T("LookUpCharacterNamesHintLabel", "Sends only character ids to esi.evetech.net. Applies to every profile");
 			this.CloseButton.Text = LocalizationExtensions.GetString("MainForm.DialogCloseButton", "Close");
 
 			this._toolTip.SetToolTip(this.KeepCharacterAfterLogOffCheckBox, this.T(
@@ -315,9 +287,6 @@ namespace EveOPreview.View
 			this._toolTip.SetToolTip(this.LoginScreensButton, this.T(
 				"LoginScreensButton.ToolTip",
 				"Pick the character a login screen goes as for each account EVE-O knows, in the active profile (each profile is a preset), or forget an account. Without a pick, the login screen of an account with one known character goes by that character, and one with several stays plain EVE. Default: No character picked"));
-			this._toolTip.SetToolTip(this.LookUpCharacterNamesCheckBox, this.T(
-				"LookUpCharacterNamesCheckBox.ToolTip",
-				"For characters EVE-O knows only by their id (from the launcher's log), so it can show their names without waiting for them to log in. EVE-O asks CCP's public ESI (esi.evetech.net, POST /universe/names/) for the names of those ids, over the internet. Only character ids are sent: no account, no name, no token, nothing from the logs. The character import (Find my characters) uses this setting too, with or without the two settings above. This setting applies to every profile, not just the active one. Default: Off"));
 			this._toolTip.SetToolTip(this.ExcludeLoginScreensTogetherCheckBox, this.T(
 				"ExcludeLoginScreensTogetherCheckBox.ToolTip",
 				"Hold Shift while clicking a login screen preview to toggle excluding all login screens. Default: Off"));
@@ -351,7 +320,6 @@ namespace EveOPreview.View
 			}
 
 			this._owner.UpdateHintLabel(this.TellLoginScreensApartHintLabel, contentWidth - this.U(16));
-			this._owner.UpdateHintLabel(this.LookUpCharacterNamesHintLabel, contentWidth - this.U(16));
 		}
 
 		private CheckBox[] WrappingCheckBoxes()
@@ -359,7 +327,7 @@ namespace EveOPreview.View
 			return new[]
 			{
 				this.ExcludeLoginScreensTogetherCheckBox, this.HideLoginClientThumbnailCheckBox, this.KeepCharacterAfterLogOffCheckBox,
-				this.TellLoginScreensApartCheckBox, this.LookUpCharacterNamesCheckBox
+				this.TellLoginScreensApartCheckBox
 			};
 		}
 
@@ -369,7 +337,7 @@ namespace EveOPreview.View
 		protected override void OnLayout(LayoutEventArgs levent)
 		{
 			base.OnLayout(levent);
-			if (this._rewrapping || this._namesCard == null)
+			if (this._rewrapping || this._launcherCard == null)
 			{
 				return;
 			}
@@ -411,16 +379,13 @@ namespace EveOPreview.View
 		{
 			SettingsPopup.SizeCardAround(this._previewsCard, this._previewsContent);
 			SettingsPopup.SizeCardAround(this._launcherCard, this._launcherContent);
-			SettingsPopup.SizeCardAround(this._namesCard, this._namesContent);
-			int width = Math.Max(this._previewsCard.Width, Math.Max(this._launcherCard.Width, this._namesCard.Width));
+			int width = Math.Max(this._previewsCard.Width, this._launcherCard.Width);
 			this._previewsCard.Width = width;
 			this._launcherCard.Width = width;
-			this._namesCard.Width = width;
 		}
 
 		// The launcher-log setting needs the keep-character one: it is greyed out (and keeps its value) while that is off, and a small
-		// hint says why. The Login screens button works while the launcher-log setting is on (and so usable). The name lookup is not part
-		// of this chain
+		// hint says why. The Login screens button works while the launcher-log setting is on (and so usable)
 		private void UpdateChain()
 		{
 			bool locationEnabled = !this.HideLoginClientThumbnailCheckBox.Checked;
@@ -445,7 +410,6 @@ namespace EveOPreview.View
 				LoginScreensForm.Set(this.HideLoginClientThumbnailCheckBox, this._owner.HideLoginClientThumbnail);
 				LoginScreensForm.Set(this.KeepCharacterAfterLogOffCheckBox, this._owner.KeepCharacterAfterLogOff);
 				LoginScreensForm.Set(this.TellLoginScreensApartCheckBox, this._owner.TellLoginScreensApart);
-				LoginScreensForm.Set(this.LookUpCharacterNamesCheckBox, this._owner.LookUpCharacterNames);
 
 				// The place as the profile has it; the boxes show it clamped to their range
 				Point place = this._owner.LoginThumbnailLocation;
