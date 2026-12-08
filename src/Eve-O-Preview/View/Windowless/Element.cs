@@ -596,6 +596,12 @@ namespace EveOPreview.View.Windowless
 		internal virtual float ClipRadius => 0f;
 
 		/// <summary>
+		/// Whether its children are clipped a hairline inside its bounds, inside its 1 px border, when it clips them: false for a box with no
+		/// border whose child draws on its edge (02's dashed-host canvas, whose svg outline is its outermost px; NineCellElement)
+		/// </summary>
+		internal virtual bool ClipsInsideHairline => true;
+
+		/// <summary>
 		/// Where the keyboard focus's mark goes while the element has the focus (logical px), and the corner radius of what it follows; null
 		/// where no drawing gives this element's focus a look (StateSlot.KeyboardFocus says which ring a kind draws)
 		/// </summary>

@@ -289,6 +289,11 @@ namespace EveOPreview.View.Windowless
 						RunInks = PageFromData.RunInks(data),
 					};
 				case nameof(ElementKind.Icon):
+					if (data.Stroke != null)
+					{
+						return PageFromData.DashedFrame(data, textToken);
+					}
+
 					if (data.Icon == "Logo")
 					{
 						return new LogoElement(data.Name);

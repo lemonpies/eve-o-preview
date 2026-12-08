@@ -179,5 +179,15 @@ namespace EveOPreview.View.Windowless
 			section.Open = PageFromData.DrawnIn(data, ElementStates.Open);
 			return section;
 		}
+
+		// The dashed outline an inline svg draws (.dprev-dash-svg): its stroke as the record gives it (StrokeData), in its token's colour
+		private static Element DashedFrame(ElementData data, Token textToken)
+		{
+			StrokeData stroke = data.Stroke;
+			Token colour = Enum.TryParse(stroke.Token, out Token token) ? token : textToken;
+			float dash = stroke.Dash != null && stroke.Dash.Length > 0 ? stroke.Dash[0] : 0f;
+			float gap = stroke.Dash != null && stroke.Dash.Length > 1 ? stroke.Dash[1] : dash;
+			return new DashedFrameElement(data.Name, stroke.Width, dash, gap, stroke.Inset, stroke.Radius, colour);
+		}
 	}
 }
