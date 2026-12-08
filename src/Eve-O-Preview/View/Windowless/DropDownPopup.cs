@@ -33,11 +33,15 @@ namespace EveOPreview.View.Windowless
 	/// <summary>
 	/// An open drop-down's list or a button's menu (00-shared-states-and-pickers.html section 3, mockup-v14: .dd-popup 731-756, light
 	/// 1190-1197): one drawn popup window (README section 6) with its own canvas, 2 px below its box and at its left, as wide as says (the
-	/// box's width unless the page gives the drawn one). The popup: radius 6, a 1 px border, a solid 2 px shadow to its right and below;
-	/// its rows 24 high inside 2 px above and below, at most 8 shown (196 px) and then the 12 px scroll bar. A drop-down's current row is
-	/// bold in the current colours with its 2 px strip at its left and its "✓" 6 px; a colour square or a profile's square stands 20 px in,
-	/// 6 px before the text. The window never takes the activation from the window it belongs to (the keys stay). A row under the pointer
-	/// takes 00's hovered row (00 3246, Palette.States.cs)
+	/// box's width unless the page gives the drawn one). The popup: radius 6, a 1 px border, a solid 2 px shadow to its right and below; its
+	/// rows 24 high inside 2 px above and below, at most 8 shown (196 px) and then the 12 px scroll bar. A drop-down's current row is bold in
+	/// the current colours with its 2 px strip at its left and its "✓" 6 px; a colour square or a profile's square stands 20 px in, 6 px
+	/// before the text. The window never takes the activation from the window it belongs to (the keys stay). ONE row is highlighted, the one
+	/// the last input put it on, a move of the pointer onto it or an arrow key, and Enter takes it; none shows until the first such input. The
+	/// highlighted row takes 00's hovered row (00 3246, Palette.States.cs); the current row highlighted keeps its text, bold, strip and tick
+	/// and takes the selected row's hover fill (ListRow, Selected, Hover). A row held down takes the tray menu's drawn pressed row, the list
+	/// rows' pressed fill with the hovered row's text; the current row held down keeps its strip, tick and bold (the coordinator's choice,
+	/// 2026-12-08)
 	/// </summary>
 	public sealed class DropDownPopup : Form
 	{
@@ -55,6 +59,8 @@ namespace EveOPreview.View.Windowless
 		private readonly IPopupOwner _owner;
 		private readonly Canvas _canvas;
 		private readonly PopupListElement _list;
+		private readonly int _current;
+		private bool _highlightShown;
 
 		internal DropDownPopup(IPopupOwner owner)
 		{
@@ -87,6 +93,7 @@ namespace EveOPreview.View.Windowless
 				this._list.AddRow(new PopupRowElement(this, i, items[i]));
 			}
 
+			this._current = owner.IsMenu ? -1 : owner.PopupCurrent;
 			this._list.SelectedIndex = owner.PopupCurrent;
 			this.ClientSize = new Size(PaintContext.ToDevice(width + Shadow, scale), PaintContext.ToDevice(height + Shadow, scale));
 			this.Region = DropDownPopup.Outline(PaintContext.ToDevice(new RectangleF(0f, 0f, width, height), scale), PaintContext.ToDevice(Shadow, scale), PaintContext.ToDevice(PopupRadius, scale));
@@ -117,12 +124,26 @@ namespace EveOPreview.View.Windowless
 		/// <summary>The list in the popup (its rows, its scroll).</summary>
 		public ListBoxElement List => this._list;
 
-		/// <summary>The row Enter chooses: the current one when the list opens (none in a menu), moved by the arrow keys.</summary>
+		/// <summary>
+		/// The row Enter chooses: the current one when the list opens (none in a menu), then the one the last arrow key (this setter) or move
+		/// of the pointer onto a row put it on; it shows from that first input on
+		/// </summary>
 		public int Highlighted
 		{
 			get => this._list.SelectedIndex;
-			set => this._list.SelectedIndex = this._owner.PopupItems.Count == 0 ? -1 : Math.Max(0, Math.Min(this._owner.PopupItems.Count - 1, value));
+			set
+			{
+				this._list.SelectedIndex = this._owner.PopupItems.Count == 0 ? -1 : Math.Max(0, Math.Min(this._owner.PopupItems.Count - 1, value));
+				this._highlightShown = true;
+				this._canvas.Invalidate();
+			}
 		}
+
+		/// <summary>The row drawn current (its value: bold, strip and tick), fixed while the list is open; -1 in a menu.</summary>
+		public int Current => this._current;
+
+		/// <summary>The row drawn highlighted, or -1 before the first input.</summary>
+		public int ShownHighlight => this._highlightShown ? this._list.SelectedIndex : -1;
 
 		internal bool IsMenu => this._owner.IsMenu;
 
@@ -243,6 +264,15 @@ namespace EveOPreview.View.Windowless
 				this._popup.Choose(this.Index);
 			}
 
+			// The pointer moved onto the row: it is the highlighted one now
+			public override void PointerHover(PointF point)
+			{
+				if (this._popup.ShownHighlight != this.Index)
+				{
+					this._popup.Highlighted = this.Index;
+				}
+			}
+
 			public override void DoubleClick(PointF point)
 			{
 				this._popup.Choose(this.Index);
@@ -256,15 +286,25 @@ namespace EveOPreview.View.Windowless
 			public override void Paint(PaintContext context)
 			{
 				RectangleF b = this.Bounds;
-				bool menu = this._popup.IsMenu;
-				bool current = this.Selected && !menu;
-				// A row under the pointer: 00 3246's hovered row. The looks no drawing gives take it too (coordinator, 2026-12-07): the current
-				// row hovered (its strip and tick kept), a row held down, and a menu's row the arrow keys highlight
-				bool hot = (this.State & (ElementStates.Hovered | ElementStates.Pressed)) != 0 || (menu && this.Selected);
-				StateLook hover = hot ? Palette.Look(ElementKind.ListRow, "Popup", StateSlot.Hover) : null;
+				bool current = this.Index == this._popup.Current;
+				bool pressed = (this.State & ElementStates.Pressed) != 0;
+				// A still of a hovered row (Element.ShownStates, the layout tools' pictures) shows the highlight
+				bool highlighted = this.Index == this._popup.ShownHighlight || (this.ShownStates & ElementStates.Hovered) != 0;
+				StateLook hovered = Palette.Look(ElementKind.ListRow, "Popup", StateSlot.Hover);
 				Ink rest = current ? Token.PopupCurrentBack : Token.PopupBack;
-				Ink back = hover?.Fill ?? rest;
-				Ink text = hover?.Text ?? (current ? Token.PopupCurrentText : Token.PopupText);
+				Ink back = rest;
+				Ink text = current ? Token.PopupCurrentText : Token.PopupText;
+				if (pressed)
+				{
+					back = Palette.Look(ElementKind.ListRow, "Plain", StateSlot.Pressed).Fill.Value;
+					text = hovered.Text.Value;
+				}
+				else if (highlighted)
+				{
+					back = current ? Palette.Look(ElementKind.ListRow, "Selected", StateSlot.Hover).Fill.Value : hovered.Fill.Value;
+					text = current ? text : hovered.Text.Value;
+				}
+
 				if (!current && back != rest)
 				{
 					context.FillRect(b, back);

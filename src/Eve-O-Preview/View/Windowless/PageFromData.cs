@@ -15,7 +15,7 @@ namespace EveOPreview.View.Windowless
 	/// comes from the data (Templates), never its sample rows: the page adds its real rows, the pictures the mock-up's sample data. The
 	/// mock-up document's own furniture is never built
 	/// </summary>
-	public static class PageFromData
+	public static partial class PageFromData
 	{
 		private static readonly Regex Markers = new Regex(@"\{/?\d+/?\}", RegexOptions.Compiled);
 
@@ -104,6 +104,15 @@ namespace EveOPreview.View.Windowless
 			{
 				PageFromData.Add(element, child, built, texts, language);
 			}
+
+			// A closed section shows its body only once it opens (AccordionElement.AddToBody)
+			if (element is AccordionElement accordion)
+			{
+				foreach (Element child in accordion.Children)
+				{
+					child.Visible = accordion.Open;
+				}
+			}
 		}
 
 		// A node's children in the order they are painted: an absolutely placed child over its in-flow siblings, as CSS paints a positioned
@@ -131,6 +140,12 @@ namespace EveOPreview.View.Windowless
 			{
 				link.TextNode = null;
 				link.PartTexts.AddRange(data.Descendants().Skip(1).Where(d => d.Text != null).Select(d => d.Name));
+			}
+
+			// A section's value beside its title (AccordionElement.TakeLayoutParts)
+			if (data.Kind == nameof(ElementKind.Accordion))
+			{
+				link.PartTexts.AddRange(drawn.Where(d => d.Text != null).Skip(1).Select(d => d.Name));
 			}
 
 			foreach (ElementData part in drawn.Where(d => d.Text == null))
@@ -219,9 +234,8 @@ namespace EveOPreview.View.Windowless
 					{
 						Wrap = data.Text?.Reflows == true,
 						UserData = data.Text != null && data.Text.Sample && data.Text.Ellipsis,
-						// A search result's page and separator (.srch-pg, .srch-sep) in its row's sub colour (shell-top-bar-search.html 277-281).
-						// Temporary bridge (E16): remove when the importer records inline run colours
-						SubRuns = data.Classes != null && data.Classes.Split(' ').Contains("srch-txt") && data.Text != null ? data.Text.Runs : null,
+						// Runs in their own recorded colour (a search result's page and separator, shell-top-bar-search.html 277-281)
+						RunInks = PageFromData.RunInks(data),
 					};
 				case nameof(ElementKind.Icon):
 					if (data.Icon == "Logo")
@@ -295,9 +309,33 @@ namespace EveOPreview.View.Windowless
 					return new SliderElement(data.Name, Enum.TryParse(data.Style, out SliderStyle slider) ? slider : SliderStyle.Flat);
 				case nameof(ElementKind.ColorTile):
 					return new ColorTileElement(data.Name, Color.Empty, Enum.TryParse(data.Style, out TileStyle tile) ? tile : TileStyle.Wide);
+				case nameof(ElementKind.NumberBox):
+					return PageFromData.NumberBox(data, text);
+				case nameof(ElementKind.Toggle):
+					return PageFromData.Toggle(data);
+				case nameof(ElementKind.Radio):
+					return PageFromData.Radio(data);
+				case nameof(ElementKind.Accordion):
+					return PageFromData.Accordion(data, texts, language);
 				default:
 					return PageFromData.Box(data);
 			}
+		}
+
+		// Each run's own text token, where its inline element records one (null: none does)
+		private static IReadOnlyDictionary<string, Token> RunInks(ElementData data)
+		{
+			Dictionary<string, Token> inks = new Dictionary<string, Token>();
+			foreach (string run in data.Text?.Runs ?? new List<string>())
+			{
+				ElementData inline = data.Children.FirstOrDefault(c => c.Name == run);
+				if (inline != null && PageFromData.TokenOf(inline, "text") is Token ink)
+				{
+					inks[run] = ink;
+				}
+			}
+
+			return inks.Count > 0 ? inks : null;
 		}
 
 		private static ElementData Descendant(ElementData data)

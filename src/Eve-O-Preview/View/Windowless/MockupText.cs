@@ -171,9 +171,10 @@ namespace EveOPreview.View.Windowless
 		/// <summary>
 		/// The lines a text wraps to at a width. A line breaks only where the language allows a break (README section 3): after a space, and
 		/// between two characters of which one is a Chinese, Japanese or Korean ideograph, but never before a closing mark or after an opening
-		/// one (UAX #14's rule for those, as the browser applies it). A word is never split: a word wider than the width stands alone on its line
+		/// one (UAX #14's rule for those, as the browser applies it). A word is never split: a word wider than the width stands alone on its line,
+		/// unless anywhere (CSS overflow-wrap: anywhere, the cut-name tooltip): then it breaks between any two of its characters where it must
 		/// </summary>
-		public static IReadOnlyList<string> Wrap(string text, Font font, float width)
+		public static IReadOnlyList<string> Wrap(string text, Font font, float width, bool anywhere = false)
 		{
 			List<string> lines = new List<string>();
 			if (string.IsNullOrEmpty(text))
@@ -203,9 +204,39 @@ namespace EveOPreview.View.Windowless
 
 					lines.Add(line.TrimEnd(' '));
 				}
+
+				if (anywhere)
+				{
+					return MockupText.SplitWide(lines, g, font, width);
+				}
 			}
 
 			return lines;
+		}
+
+		// Each line wider than the width broken between characters, as many on a line as fit (at least one)
+		private static List<string> SplitWide(List<string> lines, Graphics g, Font font, float width)
+		{
+			List<string> split = new List<string>();
+			foreach (string line in lines)
+			{
+				string rest = line;
+				while (rest.Length > 1 && MockupText.Width(g, rest, font) > width)
+				{
+					int take = 1;
+					while (take < rest.Length && MockupText.Width(g, rest.Substring(0, take + 1).TrimEnd(' '), font) <= width)
+					{
+						take++;
+					}
+
+					split.Add(rest.Substring(0, take).TrimEnd(' '));
+					rest = rest.Substring(take).TrimStart(' ');
+				}
+
+				split.Add(rest);
+			}
+
+			return split;
 		}
 
 		/// <summary>A paragraph cut at every place a line may break: each piece keeps its trailing space.</summary>

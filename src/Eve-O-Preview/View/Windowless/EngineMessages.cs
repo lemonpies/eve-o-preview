@@ -6,8 +6,9 @@ namespace EveOPreview.View.Windowless
 	/// The messages and questions no mock-up draws (README section 6): the drawn dialog in the mock-ups' style. A message has one OK, the primary
 	/// button; a question Yes and No in the style of 06's dialogs 2a-2c (a primary Yes), or, when it is critical (delete, forget, reset), exactly the
 	/// shape of 06's "Reset to Defaults" dialog (2d: the warning square and the red Yes). Esc and the close "x" answer OK in a message and No in a
-	/// question. Every page shows them through here in place of the old ShowMessage and ShowConfirmDialog. Their texts are today's ('s Locale rule) and
-	/// the icon of the title bar's square is the caller's (the open question, (c))
+	/// question. Every page shows them through here in place of the old ShowMessage and ShowConfirmDialog. Their texts are the caller's, and only
+	/// -approved texts of the translation tables may be given (README section 6: EVE-O's current texts are never used); the icon of the title bar's
+	/// square is the caller's (the open question, (c))
 	/// </summary>
 	public static class EngineMessages
 	{

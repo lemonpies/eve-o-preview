@@ -114,6 +114,8 @@ namespace EveOPreview.View.Windowless
 		FilledCheckDisabledText,
 		FilledCheckDisabledBack,
 		FilledCheckDisabledBorder,
+		FilledCheckDisabledOnBack,
+		FilledCheckDisabledOnBorder,
 		// The slider of 02, 05 and 07 (.sl), and the outline of its thumb while it has the keyboard focus (00 section 2)
 		SliderTrack,
 		SliderFill,
@@ -272,11 +274,9 @@ namespace EveOPreview.View.Windowless
 		FontItemLine,
 		FontItemSelectedBack,
 		FontItemSelectedText,
+		// The overlay text's back and colour, which 02's Dummy preview draws its labels in (the font window's preview strip is gone)
 		FontPreviewBack,
-		FontPreviewBorder,
 		FontPreviewText,
-		FontPreviewOutline,
-		FontPreviewSub,
 		// generated: values in Palette.Generated.cs
 		CharactersAccBodyMkSubBorder,
 		CharactersAccBodyMkSubText,

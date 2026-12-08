@@ -22,12 +22,14 @@ namespace EveOPreview.View.Windowless
 		internal bool TestWindowFocused { get; set; }
 
 		// The focused element's mark, after every element so nothing covers it (the browser draws an outline over its neighbours), kept inside
-		// every list it stands in (a list draws its focus on a row of its own). Only while the keyboard is in use (FocusVisible, the browser's
-		// :focus-visible): a click, or the focus a dialog gives its text box when it opens, shows no mark (06 2a-2c draw the caret alone)
+		// every list it stands in (a list draws its focus on a row of its own). Only while the keyboard is in use (FocusVisible, the
+		// browser's:focus-visible), but on a text box whenever it has the focus, as the browser's:focus-visible does for a text input: at a
+		// dialog's opening and through a press, a drag or a double-click in it (all-pages-text-box-selected-text.html 165-182, 217-234; 1173
+		// round 9's R9-8)
 		private void PaintFocus(PaintContext context)
 		{
 			Element focused = this._focused;
-			if (focused == null || !focused.IsShown || !this.FocusVisible)
+			if (focused == null || !focused.IsShown || !(this.FocusVisible || focused.RingWhenFocused))
 			{
 				return;
 			}

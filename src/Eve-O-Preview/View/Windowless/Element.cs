@@ -128,6 +128,17 @@ namespace EveOPreview.View.Windowless
 			this.Text = text;
 		}
 
+		/// <summary>Whether a press on the canvas off the focused element, where nothing else takes the focus, takes the focus off it (the search box).</summary>
+		internal virtual bool LeavesOnPressElsewhere => false;
+
+		/// <summary>Whether the element's focus mark shows whenever it has the focus, by the pointer too (a text box), not only while the keyboard is in use.</summary>
+		internal virtual bool RingWhenFocused => false;
+
+		/// <summary>The texts of the parts a kind draws beside its own text, in the canvas's language, at every layout (a section's value).</summary>
+		internal virtual void TakeLayoutParts(IReadOnlyList<string> texts)
+		{
+		}
+
 		/// <summary>
 		/// The name a screen reader says for an element that shows only an icon (README section 6: under the Locale rule, never shown); an
 		/// element with text is named by its text

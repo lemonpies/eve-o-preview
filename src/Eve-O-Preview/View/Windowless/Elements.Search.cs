@@ -29,8 +29,10 @@ namespace EveOPreview.View.Windowless
 	/// The top bar's search box (shell-top-bar-search.html section 1, CSS 244-262, drawn at 409, light 539-542): a click on the magnifier
 	/// (.tb-btn) puts the 356 x 22 box in its place, its right edge where the magnifier's was, with the prompt and the caret after it. The box
 	/// is 03's .searchbox: the text box's colours, its 12 px magnifier icon 7 px inside the border, the text 6 px after the icon. Typing opens
-	/// the results (section 2, SearchResultsPopup) once there is a word; Enter opens the selected result, as a click on it does; Esc closes the
-	/// results and the box. What the search finds is the page's: QueryChanged asks it, Results answers
+	/// the results (section 2, SearchResultsPopup) once there is a word, the first one selected as drawn (state 2); Enter opens the selected
+	/// result, as a click on it does; Esc closes the results and the box. The focus leaving the box, a press elsewhere on the canvas included,
+	/// closes the results and clears the box back to its resting look, the magnifier. What the search finds is the page's: QueryChanged asks
+	/// it, Results answers
 	/// </summary>
 	public class SearchBoxElement : TextFieldElement
 	{
@@ -110,19 +112,24 @@ namespace EveOPreview.View.Windowless
 			}
 
 			this.Visible = true;
+			// Its hidden box where it now stands
+			this.Canvas?.LayoutHiddenControls();
 			this.Canvas?.FocusElement(this);
 		}
 
-		// The focus leaving the box closes its results; the box stays open with its word (whether it closes too is the question). A click in the
-		// results window leaves the canvas's focus on the box
+		// The focus leaving the box closes its results and clears it back to the magnifier, the focus staying where it went (341). A click in
+		// the results window leaves the canvas's focus on the box
 		public override void FocusChanged(bool focused)
 		{
 			base.FocusChanged(focused);
-			if (!focused)
+			if (!focused && this.Visible)
 			{
-				this.CloseResults();
+				this.Shut(false);
 			}
 		}
+
+		/// <summary>A press on the canvas off the box and its results takes the focus off it, as the browser's press on the page does.</summary>
+		internal override bool LeavesOnPressElsewhere => true;
 
 		/// <summary>Esc: the results close, then the box (the magnifier is back with the focus).</summary>
 		public override bool Cancel()
@@ -131,16 +138,26 @@ namespace EveOPreview.View.Windowless
 			return true;
 		}
 
-		/// <summary>Closes the results and the box; the word is cleared.</summary>
+		/// <summary>Closes the results and the box; the word is cleared, and the magnifier takes the focus.</summary>
 		public void Close()
 		{
+			this.Shut(true);
+		}
+
+		// The results and the box close, the word is cleared and the magnifier is back; it takes the focus when the box gives it (Esc, a result
+		// chosen), not when the focus went elsewhere. Hidden first, so the focus leaving it on the way doesn't shut it again
+		private void Shut(bool focusMagnifier)
+		{
+			this.Visible = false;
 			this.CloseResults();
 			this.Box.Text = string.Empty;
-			this.Visible = false;
 			if (this._magnifier != null)
 			{
 				this._magnifier.Visible = true;
-				this.Canvas?.FocusElement(this._magnifier);
+				if (focusMagnifier)
+				{
+					this.Canvas?.FocusElement(this._magnifier);
+				}
 			}
 
 			this.Closed?.Invoke(this, EventArgs.Empty);
@@ -331,10 +348,13 @@ namespace EveOPreview.View.Windowless
 
 			public override AccessibleRole Role => AccessibleRole.List;
 
-			/// <summary>The height that shows at most a number of rows (the 2 px of the border included), at the width without a scroll bar.</summary>
+			/// <summary>
+			/// The height that shows at most a number of rows (the 2 px of the border included), at the rows' width: beside the 12 px scroll bar
+			/// where more rows follow (a row that wraps beside the bar is taller)
+			/// </summary>
 			public float ShownHeight(float rows)
 			{
-				float width = this.Bounds.Width - 2f;
+				float width = this.Bounds.Width - 2f - (this.Rows.Count > rows ? ScrollBarWidth : 0f);
 				return 2f + this.Rows.Take((int)rows).Sum(row => this.HeightOf(row, width));
 			}
 

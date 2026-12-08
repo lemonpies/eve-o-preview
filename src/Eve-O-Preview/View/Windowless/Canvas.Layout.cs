@@ -184,6 +184,7 @@ namespace EveOPreview.View.Windowless
 
 			this.LayoutHiddenControls();
 			this.Invalidate();
+			this.SyncTooltip();
 		}
 
 		protected override void OnVisibleChanged(EventArgs e)
@@ -281,6 +282,7 @@ namespace EveOPreview.View.Windowless
 				if (link.PartTexts.Count > 0)
 				{
 					element.PartLines = link.PartTexts.Select(p => result.Lines.TryGetValue(p, out IReadOnlyList<LayoutLine> part) ? part : new List<LayoutLine>()).ToList();
+					element.TakeLayoutParts(link.PartTexts.Select(p => Canvas.Plain(pass, view.Find(p))).ToList());
 				}
 
 				if (link.Places.Count > 0)

@@ -143,11 +143,10 @@ namespace EveOPreview.View.Windowless
 		public TextAlign Align { get; set; } = TextAlign.Left;
 
 		/// <summary>
-		/// The runs (by their inline element) drawn in the sub colour of the row the text stands in, RowSub or, in a selected row,
-		/// RowSelectedSub: a search result's page and separator (E16); null: every run in the text's colour. Temporary bridge: remove when the
-		/// importer records inline run colours
+		/// The runs (by their inline element) drawn in a colour of their own, as the layout data records each run's text token (a search
+		/// result's page and separator, .srch-pg and .srch-sep, shell-top-bar-search.layout.json); null: every run in the text's colour
 		/// </summary>
-		public IReadOnlyCollection<string> SubRuns { get; set; }
+		public IReadOnlyDictionary<string, Token> RunInks { get; set; }
 
 		/// <summary>The text is user data, which has no length limit: it is cut with "…" where the box ends (README section 2).</summary>
 		public bool UserData { get; set; }
@@ -179,18 +178,10 @@ namespace EveOPreview.View.Windowless
 			{
 				(Ink _, Ink _, Ink laid) = Palette.Resolve(ElementKind.Label, this.State, this.Color, this.Color, this.Color);
 				laid = ListRowElement.DragTextOf(this, this.Color) ?? laid;
-				if (this.SubRuns != null && this.SubRuns.Count > 0)
+				if (this.RunInks != null && this.RunInks.Count > 0)
 				{
-					Element row = this.Parent;
-					while (row != null && !(row is ListRowElement))
-					{
-						row = row.Parent;
-					}
-
-					bool selected = (row as ListRowElement)?.Selected ?? false;
-					Color sub = context.Palette[selected ? Token.RowSelectedSub : Token.RowSub];
 					Color main = context.Palette[laid];
-					LayoutText.Draw(context, this.LayoutLines, run => run.Element != null && this.SubRuns.Contains(run.Element) ? sub : main);
+					LayoutText.Draw(context, this.LayoutLines, run => run.Element != null && this.RunInks.TryGetValue(run.Element, out Token ink) ? context.Palette[ink] : main);
 					return;
 				}
 

@@ -56,6 +56,7 @@ namespace EveOPreview.View.Windowless
 			{
 				this._palette = value;
 				this.Invalidate();
+				this.SyncTooltip();
 			}
 		}
 
@@ -200,7 +201,6 @@ namespace EveOPreview.View.Windowless
 			this.PaintFocus(context);
 			this.PaintDrop(context);
 			this.PaintFloat(context);
-			this.SyncTooltip();
 			if (this.WindowRadius > 0f)
 			{
 				context.WindowEdge(whole, this.WindowRadius, this.Background);
@@ -276,6 +276,12 @@ namespace EveOPreview.View.Windowless
 
 		internal void InvalidateElement(Element element)
 		{
+			// A user-data name that changed (its text or its place) may start or stop being cut: the tooltip follows it (performance review W7)
+			if (element is LabelElement name && name.UserData)
+			{
+				this.SyncTooltip();
+			}
+
 			// Off screen nothing is repainted, and a due pass repaints the whole canvas: reading the element's bounds here would run that pass
 			// at once (performance review M1, batch-2 review finding 1)
 			if (this.OnScreen && !this._layoutDue)
@@ -318,6 +324,7 @@ namespace EveOPreview.View.Windowless
 				old?.Invalidate();
 				element?.Invalidate();
 				this.FocusMoved();
+				this.SyncTooltip();
 			}
 		}
 
@@ -550,6 +557,7 @@ namespace EveOPreview.View.Windowless
 			{
 				this.FocusVisible = true;
 				this._focused?.Invalidate();
+				this.SyncTooltip();
 			}
 		}
 
@@ -559,6 +567,7 @@ namespace EveOPreview.View.Windowless
 			{
 				this.FocusVisible = false;
 				this._focused?.Invalidate();
+				this.SyncTooltip();
 			}
 		}
 

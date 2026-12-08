@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
@@ -40,6 +41,16 @@ namespace EveOPreview.View.Windowless
 
 		/// <summary>The header's right-hand text (a count or the current setting), or null.</summary>
 		public string ValueText { get; set; }
+
+		// A section built from layout data takes its value in the canvas's language at each layout (PageFromData)
+		internal override void TakeLayoutParts(IReadOnlyList<string> texts)
+		{
+			if (texts.Count > 0)
+			{
+				this.ValueText = texts[0];
+				this.Invalidate();
+			}
+		}
 
 		/// <summary>The value is a set one (.acc-val.set: the accent's light blue).</summary>
 		public bool ValueSet { get; set; }

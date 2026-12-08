@@ -598,8 +598,8 @@ namespace EveOPreview.View.Windowless
 	/// A drop-down box, closed as the mock-up draws it (tokens.md "Combo": 164 x 22, radius 5, the input colours; a 12 px swatch, radius 3, 8
 	/// px in and 6 px before the text; the "▼" 6 px wide at the right). The arrow keys, Home and End choose within it; a click, Space or Enter
 	/// opens its list, which is one drawn popup window (DropDownPopup); while the list is open the arrows move in it, Enter chooses and Esc
-	/// closes it. While the list is open its current row (ticked) is the one the arrows move to: Enter takes it, Esc closes the list and keeps
-	/// the value. The list is as wide as the box unless the page gives the drawn width (ListWidth: 00 section 3 draws three lists wider)
+	/// closes it. While the list is open the arrows move its one highlighted row (DropDownPopup; the current row keeps its tick): Enter takes
+	/// it, Esc closes the list and keeps the value. The list is as wide as the box unless the page gives the drawn width (ListWidth: 00 section 3 draws three lists wider)
 	/// </summary>
 	public class DropDownElement : Element, IPopupOwner
 	{
