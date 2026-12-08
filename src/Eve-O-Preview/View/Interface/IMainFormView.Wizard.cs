@@ -87,7 +87,7 @@ namespace EveOPreview.View
 		public bool IntelButtonHidden { get; set; }
 		public Keys IntelClipboardKey { get; set; }
 		public bool DotlanButtonHidden { get; set; }
-		// the one size of both buttons, in percent
+		// the intel button's size in percent, which the screen's one slider sets for both buttons
 		public int ButtonScalePercent { get; set; } = ThumbnailLimits.IntelButtonScalePercentDefault;
 	}
 
@@ -159,7 +159,7 @@ namespace EveOPreview.View
 		Action<bool> WizardIntelHideChosen { get; set; }
 		Action<Keys> WizardIntelHotkeyChosen { get; set; }
 		Action<bool> WizardDotlanHideChosen { get; set; }
-		// Their one size slider, in percent of 30 logical pixels, written as the Intel page's Intel card writes it
+		// Their one size slider, in percent of 22 logical pixels, written as the Intel page's Intel card writes it
 		Action<int> WizardButtonScaleChosen { get; set; }
 		// The Previews screen: hide the preview of the client in front
 		Action<bool> WizardHideActiveChosen { get; set; }

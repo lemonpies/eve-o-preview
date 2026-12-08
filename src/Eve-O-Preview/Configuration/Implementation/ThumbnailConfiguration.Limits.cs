@@ -114,7 +114,8 @@ namespace EveOPreview.Configuration.Implementation
 		#endregion
 
 		#region Intel and Dotlan buttons
-		// The one size of both floating buttons, in percent of their 30 logical pixels
+		// The size of each floating button, in percent of its 22 logical pixels (100 % is the drawn 22 px icon, and each button has its
+		// own size)
 		public const int IntelButtonScalePercentMin = 50;
 		public const int IntelButtonScalePercentMax = 300;
 		public const int IntelButtonScalePercentDefault = 100;
