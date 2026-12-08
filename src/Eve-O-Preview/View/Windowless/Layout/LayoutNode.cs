@@ -234,13 +234,19 @@ namespace EveOPreview.View.Windowless.Layout
 		}
 
 		/// <summary>
-		/// An absolute child's width: set on both sides with no width of its own (left and right, width auto: 07's .half-l::before, left
-		/// calc(50% + 1px), right 4px), it stretches between them: its recorded width and what the parent grew, less the insets' shares of it;
-		/// else its own need
+		/// An absolute child's width: given in % of the parent (02's Dummy canvas guides, .dprev-gh1 width 100%), its recorded width and its
+		/// share of what the parent grew or gave up (a canvas scaled down at the ceiling, ScalingCanvasNode; 09:44Z); set on both sides with
+		/// no width of its own (left and right, width auto: 07's .half-l:before, left calc(50% + 1px), right 4px), it stretches between
+		/// them: its recorded width and what the parent grew, less the insets' shares of it; else its own need
 		/// </summary>
 		protected float AnchoredWidth(LayoutNode child)
 		{
 			string[] inset = child.Data.Abs;
+			if (inset != null && LayoutNode.IsPercent(child.Data.SpecW))
+			{
+				return Math.Max(0f, child.Floor.Width + (LayoutNode.Share(child.Data.SpecW) * (this.Bounds.Width - this.Floor.Width)));
+			}
+
 			if (inset != null && inset[1] != "auto" && inset[3] != "auto" && (child.Data.SpecW == null || child.Data.SpecW == "auto"))
 			{
 				float grown = this.Bounds.Width - this.Floor.Width;
@@ -250,9 +256,15 @@ namespace EveOPreview.View.Windowless.Layout
 			return child.NeedW;
 		}
 
+		/// <summary>An absolute child's height, as its width (AnchoredWidth): in % of the parent (.dprev-gv1 height 100%), set on both sides, or its need.</summary>
 		protected float AnchoredHeight(LayoutNode child)
 		{
 			string[] inset = child.Data.Abs;
+			if (inset != null && LayoutNode.IsPercent(child.Data.SpecH))
+			{
+				return Math.Max(0f, child.Floor.Height + (LayoutNode.Share(child.Data.SpecH) * (this.Bounds.Height - this.Floor.Height)));
+			}
+
 			if (inset != null && inset[0] != "auto" && inset[2] != "auto" && (child.Data.SpecH == null || child.Data.SpecH == "auto"))
 			{
 				float grown = this.Bounds.Height - this.Floor.Height;
@@ -261,6 +273,9 @@ namespace EveOPreview.View.Windowless.Layout
 
 			return child.NeedH;
 		}
+
+		// Whether a recorded size is given in % of the parent ("100%", "calc(100% - 2px)")
+		private static bool IsPercent(string value) => value != null && value.Contains('%');
 
 		/// <summary>The share of the parent's size a CSS inset takes: "50%" and "calc(50% + 1px)" 0.5; "4px", "auto" and any other form 0.</summary>
 		internal static float Share(string value)

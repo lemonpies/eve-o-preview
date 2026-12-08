@@ -335,8 +335,10 @@ namespace EveOPreview.Presenters
 			this.PushCycleGroupsToView();
 		}
 
-		// The Cycle groups window's "Add from launcher…" and the Characters page's Import launch groups (one path): the groups to offer, the player's ticks, then each ticked one a cycle group with its characters and no keys.
-		// the launcher's logs are among the game log features the wizard's first page refuses, so while they are refused it asks first (naming the button); yes lifts the refusal and reads them, no reads nothing
+		// The Cycle groups window's "Add from launcher…" and the Characters page's Import launch groups (one path): the groups to offer, the
+		// player's ticks, then each ticked one a cycle group with its characters and no keys. the launcher's logs are among the game log
+		// features the wizard's first page refuses, so while they are refused it asks first (naming the button); yes lifts the refusal and
+		// reads them, no reads nothing
 		private async void AddLaunchGroupsAsking()
 		{
 			if (!this.ConfirmGameLogFeaturesBack(() => this._launchGroupsView?.PromptLaunchGroupsGameLogFeaturesBack() ?? false))

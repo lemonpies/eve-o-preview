@@ -177,9 +177,7 @@ namespace EveOPreview.Configuration.Import
 				{ "DotlanButtonHidden", ProfileImportSection.ColorsAndOverlay },
 				{ "DotlanButtonPage", ProfileImportSection.ColorsAndOverlay },
 				{ "DotlanButtonLocation", ProfileImportSection.ColorsAndOverlay },
-				// Its two actions and their hotkeys, with it: the card's settings stay together
-				{ "DotlanMainAction", ProfileImportSection.ColorsAndOverlay },
-				{ "DotlanSideAction", ProfileImportSection.ColorsAndOverlay },
+				// Its two actions' hotkeys, with it: the card's settings stay together
 				{ "DotlanSystemHotkey", ProfileImportSection.ColorsAndOverlay },
 				{ "DotlanClipboardHotkey", ProfileImportSection.ColorsAndOverlay },
 				// The one size of both buttons, with them
@@ -218,7 +216,8 @@ namespace EveOPreview.Configuration.Import
 		// Keys an old file can carry that no profile holds any more are listed here, so reading one is no failure: the import drops them and says
 		// so. DarkMode and the four debug mode keys are app-wide settings now. GameLogFolder is a fact about the PC EVE-O runs on, not about a
 		// profile's author: a file's folder, a remote share's included, is never taken, and EVE-O finds its own. The seven keys of the Alerts and
-		// markers card styled only the named pipe's alerts, and went with it. GameLogEnergyByYou went with the neut and the nosferatu by you
+		// markers card styled only the named pipe's alerts, and went with it. GameLogEnergyByYou went with the neut and the nosferatu by you. The
+		// Dotlan button's main and side action went when its press was fixed, a click the front system's and a Ctrl+click the clipboard's
 		public static readonly FrozenSet<string> RetiredKeys = new[]
 		{
 			"AlertColors",
@@ -243,7 +242,9 @@ namespace EveOPreview.Configuration.Import
 			"UnminimizeNextInCycleAdaptive",
 			"CycleWaitForMouseRelease",
 			"CycleMouseReleaseSettleMs",
-			"CycleMouseReleaseMaxWaitMs"
+			"CycleMouseReleaseMaxWaitMs",
+			"DotlanMainAction",
+			"DotlanSideAction"
 		}.ToFrozenSet(StringComparer.OrdinalIgnoreCase);
 
 		public static readonly FrozenSet<string> SamplePlaceholders = new[]

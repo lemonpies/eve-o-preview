@@ -84,6 +84,9 @@ namespace EveOPreview.View.Windowless
 		/// <summary>The canvas's inside: where its cells are (its padding box).</summary>
 		public RectangleF Inner => new RectangleF(this.Bounds.X + this._border, this.Bounds.Y + this._border, Math.Max(0f, this.Bounds.Width - (2f * this._border)), Math.Max(0f, this.Bounds.Height - (2f * this._border)));
 
+		// A canvas with no border (02's .dashed-host) clips its children at its edge, where its svg's outline is drawn; one with a border at Inner
+		internal override bool ClipsInsideHairline => this._border > 0f;
+
 		/// <summary>The parts, in the order they stand in their cells.</summary>
 		public IReadOnlyList<Element> Parts => this._order;
 

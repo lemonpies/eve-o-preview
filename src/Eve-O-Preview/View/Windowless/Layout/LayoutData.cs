@@ -232,6 +232,10 @@ namespace EveOPreview.View.Windowless.Layout
 		[JsonProperty("shadow")]
 		public ShadowData Shadow { get; set; }
 
+		/// <summary>The outline an inline svg draws with its one shape's stroke (02's .dprev-dash-svg), or null (DashedFrameElement).</summary>
+		[JsonProperty("stroke")]
+		public StrokeData Stroke { get; set; }
+
 		[JsonProperty("justify")]
 		public string Justify { get; set; }
 
@@ -465,6 +469,29 @@ namespace EveOPreview.View.Windowless.Layout
 
 		[JsonProperty("inset")]
 		public bool Inset { get; set; }
+
+		[JsonProperty("token")]
+		public string Token { get; set; }
+	}
+
+	/// <summary>
+	/// The outline an inline svg draws as its one rounded rect's stroke (02-previews-dummy-preview-and-picked-file-states.html 462, 506:
+	/// .dprev-dash-svg; 09:44Z): the stroke's width in px, its stroke-dasharray (dash, gap) in px, how far the rect stands inside the svg's
+	/// box (its x and y: half the width), its corner radius (rx) and its colour's token
+	/// </summary>
+	public sealed class StrokeData
+	{
+		[JsonProperty("width")]
+		public float Width { get; set; }
+
+		[JsonProperty("dash")]
+		public float[] Dash { get; set; }
+
+		[JsonProperty("inset")]
+		public float Inset { get; set; }
+
+		[JsonProperty("radius")]
+		public float Radius { get; set; }
 
 		[JsonProperty("token")]
 		public string Token { get; set; }
