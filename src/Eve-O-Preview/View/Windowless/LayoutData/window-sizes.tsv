@@ -1,6 +1,6 @@
 # The window size per language (task 1165, README section 10), written by SizeSolver; never typed. WidthWeight 1.1
 window	language	width	height	set_by
-settings	en-US	932	560	04-cycle-groups-members-and-add-to-group excerpt-2 +2 px wide ("Maximilian von Ravenscroft-Voss" +1.2 px)
+settings	en-US	930	560	
 settings	zh-CN	953	560	01-general-refused-key-long-key-and-long-name excerpt-3 +23 px wide ("Wardmaster Magnus Hammersworth-Moonga" +22.9 px, "Archon Commander Aurelius Vex" +22.6 px)
 settings	de-DE	974	587	07-setup page +44 px wide ("Setup wizard…" +43.1 px, "Dark" +12.8 px); 07-setup page-light +44 px wide ("Setup wizard…" +43.1 px, "Dark" +11.8 px); 07-setup-page-row-states page +44 px wide ("Setup wizard…" +43.1 px, "Dark" +12.8 px); 07-setup-page-row-states page-light +44 px wide ("Setup wizard…" +43.1 px, "Dark" +11.8 px); all-pages-ticked-greyed-check-box excerpt-1 +27 px tall ("No cycle groups yet. Click + New or Import… to create one." +14.4 px, "Select or create a group first." +14.4 px)
 settings	es-ES	980	560	
@@ -674,10 +674,10 @@ all-pages-cut-name-tooltip-and-colour-palette-states/dialog-select-colour-cp-hma
 02-previews-dummy-preview-and-picked-file-states/dialog-dummy-preview-dark-666-531-px	nb-NO	666	559	02-previews-dummy-preview-and-picked-file-states dialog-dummy-preview-dark-666-531-px +27 px tall ()
 02-previews-dummy-preview-and-picked-file-states/dialog-dummy-preview-dark-964-672-px-canvas-scaled-960-540-93	en-US	964	672	
 02-previews-dummy-preview-and-picked-file-states/dialog-dummy-preview-dark-964-672-px-canvas-scaled-960-540-93	zh-CN	964	672	
-02-previews-dummy-preview-and-picked-file-states/dialog-dummy-preview-dark-964-672-px-canvas-scaled-960-540-93	de-DE	none	none	02-previews-dummy-preview-and-picked-file-states dialog-dummy-preview-dark-964-672-px-canvas-scaled-960-540-93 needs 12.4 px more height than the ceiling leaves it (672) at 1024 wide ("Failed warp" +12.3 px); proposal: let these grow wider on one line, or move a card beside another
+02-previews-dummy-preview-and-picked-file-states/dialog-dummy-preview-dark-964-672-px-canvas-scaled-960-540-93	de-DE	964	672	
 02-previews-dummy-preview-and-picked-file-states/dialog-dummy-preview-dark-964-672-px-canvas-scaled-960-540-93	es-ES	964	672	
 02-previews-dummy-preview-and-picked-file-states/dialog-dummy-preview-dark-964-672-px-canvas-scaled-960-540-93	fr-FR	964	672	
-02-previews-dummy-preview-and-picked-file-states/dialog-dummy-preview-dark-964-672-px-canvas-scaled-960-540-93	ru-RU	none	none	02-previews-dummy-preview-and-picked-file-states dialog-dummy-preview-dark-964-672-px-canvas-scaled-960-540-93 needs 12.4 px more height than the ceiling leaves it (672) at 1024 wide ("Neutralizer / Nosferatu" +12.3 px); proposal: let these grow wider on one line, or move a card beside another
+02-previews-dummy-preview-and-picked-file-states/dialog-dummy-preview-dark-964-672-px-canvas-scaled-960-540-93	ru-RU	964	672	
 02-previews-dummy-preview-and-picked-file-states/dialog-dummy-preview-dark-964-672-px-canvas-scaled-960-540-93	pl-PL	964	672	
 02-previews-dummy-preview-and-picked-file-states/dialog-dummy-preview-dark-964-672-px-canvas-scaled-960-540-93	nl-NL	964	672	
 02-previews-dummy-preview-and-picked-file-states/dialog-dummy-preview-dark-964-672-px-canvas-scaled-960-540-93	sv-SE	964	672	
