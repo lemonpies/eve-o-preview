@@ -2237,7 +2237,8 @@
         "Windowless.t.5edc629067": "Open settings window",
         "Windowless.t.a2b5bc13a9": "Close Eve-O-Preview",
         "Windowless.t.6d118bfc76": "{0} groups",
-        "Windowless.t.52f48d9166": "{0} group"
+        "Windowless.t.52f48d9166": "{0} group",
+        "Windowless.t.b0f7dc0fe1": "default {0}"
     },
     "zh-CN": {
         "MainForm": "EVE-O-Preview zh-CN",
@@ -4371,7 +4372,8 @@
         "Windowless.t.5edc629067": "打开设置窗口",
         "Windowless.t.a2b5bc13a9": "关闭 Eve-O-Preview",
         "Windowless.t.6d118bfc76": "{0} 个组",
-        "Windowless.t.52f48d9166": "{0} 个组"
+        "Windowless.t.52f48d9166": "{0} 个组",
+        "Windowless.t.b0f7dc0fe1": "默认 {0}"
     },
     "de-DE": {
         "MainForm": "EVE-O-Preview de-DE",
@@ -6505,7 +6507,8 @@
         "Windowless.t.5edc629067": "Einstellungsfenster öffnen",
         "Windowless.t.a2b5bc13a9": "Eve-O-Preview schließen",
         "Windowless.t.6d118bfc76": "{0} Gruppen",
-        "Windowless.t.52f48d9166": "{0} Gruppe"
+        "Windowless.t.52f48d9166": "{0} Gruppe",
+        "Windowless.t.b0f7dc0fe1": "Standard {0}"
     },
     "es-ES": {
         "MainForm": "EVE-O-Preview es-ES",
@@ -8639,7 +8642,8 @@
         "Windowless.t.5edc629067": "Abrir la ventana de ajustes",
         "Windowless.t.a2b5bc13a9": "Cerrar Eve-O-Preview",
         "Windowless.t.6d118bfc76": "{0} grupos",
-        "Windowless.t.52f48d9166": "{0} grupo"
+        "Windowless.t.52f48d9166": "{0} grupo",
+        "Windowless.t.b0f7dc0fe1": "por defecto {0}"
     },
     "fr-FR": {
         "MainForm": "EVE-O-Preview fr-FR",
@@ -10773,7 +10777,8 @@
         "Windowless.t.5edc629067": "Ouvrir la fenêtre des paramètres",
         "Windowless.t.a2b5bc13a9": "Fermer Eve-O-Preview",
         "Windowless.t.6d118bfc76": "{0} groupes",
-        "Windowless.t.52f48d9166": "{0} groupe"
+        "Windowless.t.52f48d9166": "{0} groupe",
+        "Windowless.t.b0f7dc0fe1": "par défaut {0}"
     },
     "ru-RU": {
         "MainForm": "EVE-O-Preview ru-RU",
@@ -12907,7 +12912,8 @@
         "Windowless.t.5edc629067": "Открыть окно настроек",
         "Windowless.t.a2b5bc13a9": "Закрыть Eve-O-Preview",
         "Windowless.t.6d118bfc76": "Групп: {0}",
-        "Windowless.t.52f48d9166": "Групп: {0}"
+        "Windowless.t.52f48d9166": "Групп: {0}",
+        "Windowless.t.b0f7dc0fe1": "по умолчанию {0}"
     },
     "pl-PL": {
         "MainForm": "EVE-O-Preview pl-PL",
@@ -15041,7 +15047,8 @@
         "Windowless.t.5edc629067": "Otwórz okno ustawień",
         "Windowless.t.a2b5bc13a9": "Zamknij Eve-O-Preview",
         "Windowless.t.6d118bfc76": "Grupy: {0}",
-        "Windowless.t.52f48d9166": "Grupy: {0}"
+        "Windowless.t.52f48d9166": "Grupy: {0}",
+        "Windowless.t.b0f7dc0fe1": "domyślna {0}"
     },
     "nl-NL": {
         "MainForm": "EVE-O-Preview nl-NL",
@@ -17175,7 +17182,8 @@
         "Windowless.t.5edc629067": "Instellingenvenster openen",
         "Windowless.t.a2b5bc13a9": "Eve-O-Preview sluiten",
         "Windowless.t.6d118bfc76": "{0} groepen",
-        "Windowless.t.52f48d9166": "{0} groep"
+        "Windowless.t.52f48d9166": "{0} groep",
+        "Windowless.t.b0f7dc0fe1": "standaard {0}"
     },
     "sv-SE": {
         "MainForm": "EVE-O-Preview sv-SE",
@@ -19309,7 +19317,8 @@
         "Windowless.t.5edc629067": "Öppna inställningsfönstret",
         "Windowless.t.a2b5bc13a9": "Stäng Eve-O-Preview",
         "Windowless.t.6d118bfc76": "{0} grupper",
-        "Windowless.t.52f48d9166": "{0} grupp"
+        "Windowless.t.52f48d9166": "{0} grupp",
+        "Windowless.t.b0f7dc0fe1": "standard {0}"
     },
     "da-DK": {
         "MainForm": "EVE-O-Preview da-DK",
@@ -21443,7 +21452,8 @@
         "Windowless.t.5edc629067": "Åbn indstillingsvinduet",
         "Windowless.t.a2b5bc13a9": "Luk Eve-O-Preview",
         "Windowless.t.6d118bfc76": "{0} grupper",
-        "Windowless.t.52f48d9166": "{0} gruppe"
+        "Windowless.t.52f48d9166": "{0} gruppe",
+        "Windowless.t.b0f7dc0fe1": "standard {0}"
     },
     "fi-FI": {
         "MainForm": "EVE-O-Preview fi-FI",
@@ -23577,7 +23587,8 @@
         "Windowless.t.5edc629067": "Avaa asetusikkuna",
         "Windowless.t.a2b5bc13a9": "Sulje Eve-O-Preview",
         "Windowless.t.6d118bfc76": "{0} ryhmää",
-        "Windowless.t.52f48d9166": "{0} ryhmä"
+        "Windowless.t.52f48d9166": "{0} ryhmä",
+        "Windowless.t.b0f7dc0fe1": "oletus {0}"
     },
     "nb-NO": {
         "MainForm": "EVE-O-Preview nb-NO",
@@ -25711,6 +25722,7 @@
         "Windowless.t.5edc629067": "Åpne innstillingsvinduet",
         "Windowless.t.a2b5bc13a9": "Lukk Eve-O-Preview",
         "Windowless.t.6d118bfc76": "{0} grupper",
-        "Windowless.t.52f48d9166": "{0} gruppe"
+        "Windowless.t.52f48d9166": "{0} gruppe",
+        "Windowless.t.b0f7dc0fe1": "standard {0}"
     }
 }
