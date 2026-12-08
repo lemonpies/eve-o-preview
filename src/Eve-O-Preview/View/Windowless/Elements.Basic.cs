@@ -54,6 +54,11 @@ namespace EveOPreview.View.Windowless
 
 		public override bool ClipsChildren => this.Clips;
 
+		/// <summary>The radius its children are clipped at inside its border, while it clips (a list's frame round a table: radius 6); 0: square.</summary>
+		public float ClipCorner { get; set; }
+
+		internal override float ClipRadius => this.Clips ? this.ClipCorner : 0f;
+
 		public override AccessibleRole Role => this.TextInk.HasValue ? AccessibleRole.StaticText : AccessibleRole.Grouping;
 
 		public override void Paint(PaintContext context)
@@ -248,6 +253,43 @@ namespace EveOPreview.View.Windowless
 		}
 
 		protected override ElementStates OwnStates => this.IsCut ? ElementStates.Cut : ElementStates.None;
+
+		/// <summary>
+		/// A cut name that no Tab stop holds is a Tab stop of its own while it is cut, so the keyboard reaches its tooltip: 06's cut "Source: …"
+		/// line takes the outer ring on keyboard focus and shows its full path (06-profiles-import-preview-source-line-focus.html 171, 255,
+		/// 422-429; 00:723, the tooltip on keyboard focus 00:4327). A name in a row is reached through its row's focus (Canvas.FocusedCutLabel)
+		/// </summary>
+		public override bool Focusable => this.IsCut && !this.HeldByTabStop;
+
+		// A press on a name focuses nothing: only the keyboard brings it the focus (a dragged part's label still takes its drag)
+		public override bool TakesPointer => this.Draggable;
+
+		internal override (RectangleF Bounds, float Radius)? FocusTarget => this.Focusable ? (this.Bounds, 0f) : null;
+
+		private bool HeldByTabStop
+		{
+			get
+			{
+				for (Element walk = this.Parent; walk != null; walk = walk.Parent)
+				{
+					if (walk.Focusable)
+					{
+						return true;
+					}
+				}
+
+				return false;
+			}
+		}
+
+		/// <summary>
+		/// The tooltip's max-width where the drawing gives the name's tip its own (06's .tt-tip, 596 px: 06-profiles-import-preview.html 238), and
+		/// where the tip stands from the name's left and bottom where the drawing puts it apart from 00's rule (06: 40 px right, 2.25 px below);
+		/// null: 00's (Canvas.TooltipMaxWidth; Canvas.TooltipLeft and TooltipGap from its row)
+		/// </summary>
+		public float? TipMaxWidth { get; set; }
+
+		public PointF? TipOffset { get; set; }
 
 		public override void Paint(PaintContext context)
 		{

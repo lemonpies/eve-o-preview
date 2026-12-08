@@ -67,6 +67,12 @@ namespace EveOPreview.View.Windowless
 				return;
 			}
 
+			if (PageFromData.HasClass(data, "tt-tip"))
+			{
+				PageFromData.TakeTip(data, built);
+				return;
+			}
+
 			if (data.Kind == nameof(ElementKind.ListRow) && data.Parent != null)
 			{
 				// The row template, never the sample rows (README 8.8): the first drawn row of each list
@@ -340,6 +346,11 @@ namespace EveOPreview.View.Windowless
 					return new DropDownElement(data.Name);
 				case nameof(ElementKind.ListBox):
 					ElementData row = data.Descendants().FirstOrDefault(d => d.Kind == nameof(ElementKind.ListRow));
+					if (row == null)
+					{
+						return PageFromData.FramedBox(data);
+					}
+
 					return new ListBoxElement(data.Name, row?.Box.Height ?? 0f)
 					{
 						// The frame the data draws (the search results popup's PopupBack, PopupBorder), else the list's own

@@ -317,6 +317,9 @@ namespace EveOPreview.View.Windowless
 			[(ElementKind.Toggle, StateSlot.KeyboardFocus)] = new StateLook { Ring = FocusRing.Outer },
 			[(ElementKind.Radio, StateSlot.KeyboardFocus)] = new StateLook { Ring = FocusRing.Outer },
 			[(ElementKind.Accordion, StateSlot.KeyboardFocus)] = new StateLook { Ring = FocusRing.Outer },
+			// A cut name that is a Tab stop of its own (LabelElement.Focusable): 06's .foc-out, the outer ring (2 px, 1 px off the box;
+			// 06-profiles-import-preview-source-line-focus.html 170-171, 00:723)
+			[(ElementKind.Label, StateSlot.KeyboardFocus)] = new StateLook { Ring = FocusRing.Outer },
 			// The side menu draws it on its focused item: the 2 px inset ring (shell-side-menu-press-animation.html 494, 509)
 			[(ElementKind.SideMenu, StateSlot.KeyboardFocus)] = new StateLook { Ring = FocusRing.Inset },
 			// The Select colour window (v9 A2, all-pages-cut-name-tooltip-and-colour-palette-states.html 130, 139, 151): the slider thumb's ring

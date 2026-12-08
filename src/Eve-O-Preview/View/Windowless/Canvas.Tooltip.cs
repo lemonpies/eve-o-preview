@@ -45,20 +45,22 @@ namespace EveOPreview.View.Windowless
 					return RectangleF.Empty;
 				}
 
+				// Where the drawing puts the name's own tip (LabelElement.TipOffset: 06's Source line), else 00's place under its row
 				Element row = Canvas.RowOf(label);
-				SizeF size = Canvas.TooltipSize(Canvas.TipTextOf(label), this.EngineScale, this._language);
-				return new RectangleF(row.Bounds.Left + TooltipLeft, row.Bounds.Bottom + TooltipGap, size.Width, size.Height);
+				SizeF size = Canvas.TooltipSize(Canvas.TipTextOf(label), this.EngineScale, this._language, label.TipMaxWidth ?? TooltipMaxWidth);
+				PointF offset = label.TipOffset ?? new PointF(TooltipLeft, TooltipGap);
+				return new RectangleF(row.Bounds.Left + offset.X, row.Bounds.Bottom + offset.Y, size.Width, size.Height);
 			}
 		}
 
 		/// <summary>
-		/// A tip's size in logical px for a name: the name's width and the frame, up to the max-width; its lines as the name wraps in the room
-		/// inside (Canvas.TooltipLines)
+		/// A tip's size in logical px for a name: the name's width and the frame, up to a max-width (00's 320 px, or the name's own:
+		/// LabelElement.TipMaxWidth); its lines as the name wraps in the room inside (Canvas.TooltipLines)
 		/// </summary>
-		internal static SizeF TooltipSize(string text, float scale, string language)
+		internal static SizeF TooltipSize(string text, float scale, string language, float maxWidth = TooltipMaxWidth)
 		{
 			float name = MockupText.Width(text, EngineFonts.Get(FontRole.Body, scale, language)) / scale;
-			float width = Math.Min(TooltipMaxWidth, (float)Math.Ceiling(name + (2f * TooltipPadX) + 2f));
+			float width = Math.Min(maxWidth, (float)Math.Ceiling(name + (2f * TooltipPadX) + 2f));
 			int lines = Math.Max(1, Canvas.TooltipLines(text, width, scale, language).Count);
 			float height = (lines * (float)Math.Round(EngineFonts.SizePx(FontRole.Body) * TooltipLineHeight)) + (2f * TooltipPadY) + 2f;
 			return new SizeF(width, height);
