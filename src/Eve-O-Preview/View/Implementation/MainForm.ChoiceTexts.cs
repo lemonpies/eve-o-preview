@@ -40,10 +40,7 @@ namespace EveOPreview.View
 		private static readonly (OutlineStyle Style, string English)[] OutlineStyleWords =
 		{
 			(OutlineStyle.Solid, "Solid"),
-			(OutlineStyle.Dash, "Dashed"),
-			(OutlineStyle.Dot, "Dotted"),
-			(OutlineStyle.DashDot, "Dash-dot"),
-			(OutlineStyle.DashDotDot, "Dash-dot-dot")
+			(OutlineStyle.Dash, "Dashed")
 		};
 
 		// The English name of each profile icon: the key is IconCombo.<the id without its Icon prefix>. Each name says the colour of the
