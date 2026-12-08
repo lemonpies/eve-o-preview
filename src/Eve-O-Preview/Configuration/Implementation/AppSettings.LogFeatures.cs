@@ -1,4 +1,7 @@
-using Newtonsoft.Json;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Newtonsoft.Json.Linq;
 
 namespace EveOPreview.Configuration
 {
@@ -8,17 +11,14 @@ namespace EveOPreview.Configuration
 	// profile switch never changes it. The ESI name lookup has no switch of its own: it asks exactly while the features are allowed
 	public sealed partial class AppSettings
 	{
-		// The lookup's own switch of files written before 2026-12-07: read, never written (RetiredLookUpKey). An imported configuration's
+		// The lookup's own switch of files written before 2026-12-07: no key of the file any more, so an older file's value arrives with the
+		// unknown keys; it is read there and taken out, so it is never written back (ReadGameLogFeatures). An imported configuration's
 		// app-settings file is read by this name too (ProfileImportSections.ReadPermissionAnswers)
 		public const string RetiredLookUpKey = "LookUpCharacterNames";
 
 		private sealed partial class FileData
 		{
 			public bool DisableGameLogFeatures { get; set; }
-
-			// Null when the file has no such key; never set on a save, so the key is left out from then on
-			[JsonProperty(RetiredLookUpKey, NullValueHandling = NullValueHandling.Ignore)]
-			public bool? RetiredLookUp { get; set; }
 		}
 
 		private bool _disableGameLogFeatures;
@@ -45,8 +45,28 @@ namespace EveOPreview.Configuration
 		// next save writes the refusal and no lookup key
 		private void ReadGameLogFeatures(FileData data)
 		{
-			this._disableGameLogFeatures = data.DisableGameLogFeatures || (data.RetiredLookUp == false);
+			this._disableGameLogFeatures = data.DisableGameLogFeatures || AppSettings.TakeOutRetiredLookUpOff(data.UnknownKeys);
 			this._disableGameLogFeaturesSet = false;
+		}
+
+		// Whether the file's old lookup switch was off (a JSON false; any other value refuses nothing, as the import reads it). The key is
+		// taken out of the unknown keys, whatever its value or the case of its name, so the next save leaves it out
+		private static bool TakeOutRetiredLookUpOff(IDictionary<string, JToken> unknownKeys)
+		{
+			if (unknownKeys == null)
+			{
+				return false;
+			}
+
+			bool off = false;
+			foreach (string key in unknownKeys.Keys.Where(k => string.Equals(k, RetiredLookUpKey, StringComparison.OrdinalIgnoreCase)).ToList())
+			{
+				JToken value = unknownKeys[key];
+				off |= value.Type == JTokenType.Boolean && !value.Value<bool>();
+				unknownKeys.Remove(key);
+			}
+
+			return off;
 		}
 
 		// A file locked at load and read later (TakeInTheFile): what was set since stays, otherwise the file's value is taken
