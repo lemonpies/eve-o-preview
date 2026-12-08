@@ -61,7 +61,8 @@ namespace EveOPreview.View.Windowless
 			this.PaintBox(context, this.Fill, this.Border);
 			if (this.TextInk.HasValue && this.LayoutLines != null)
 			{
-				LayoutText.Draw(context, this.LayoutLines, this.TextInk.Value);
+				// In a dragged row its text takes the ghost's or the lifted row's colour, as a label's does
+				LayoutText.Draw(context, this.LayoutLines, ListRowElement.DragTextOf(this, this.TextInk.Value) ?? this.TextInk.Value);
 			}
 
 			Rectangle device = context.Device(this.Bounds);
@@ -80,16 +81,26 @@ namespace EveOPreview.View.Windowless
 				context.VerticalHairline(device, false, this.RightLine.Value);
 			}
 
-			BoxElement.PaintSides(context, this.Bounds, this.Sides, this.Dashed);
+			BoxElement.PaintSides(context, this.Bounds, this.Sides, this.Dashed, this.Radius);
 		}
 
 		/// <summary>
 		/// A border drawn side by side (top, right, bottom, left; null or a width of 0: none) inside its bounds: a 1 px side a hairline on whole
-		/// device px (dashed where the border is), a wider one a band of its width. A box's and a label's own box (LabelElement.BoxSides)
+		/// device px (dashed where the border is), a wider one a band of its width. One width wider than 1 px all round in one colour on a rounded
+		/// box is a ring that follows the radius outside and the radius less the width inside, as the browser draws it (02's dummy preview, 4 px
+		/// at radius 3; the batch-1 review's N16). A box's and a label's own box (LabelElement.BoxSides)
 		/// </summary>
-		internal static void PaintSides(PaintContext context, RectangleF b, (float Width, Token Ink)?[] sides, bool dashed)
+		internal static void PaintSides(PaintContext context, RectangleF b, (float Width, Token Ink)?[] sides, bool dashed, float radius)
 		{
 			Rectangle device = context.Device(b);
+			if (radius > 0f && !dashed && sides != null && sides.Length == 4 && sides[0] is (float all, Token one) && all > 1f && sides.All(s => s == sides[0]))
+			{
+				int width = context.Px(all);
+				int outer = context.Px(radius);
+				context.RingDevice(device, outer, Rectangle.Inflate(device, -width, -width), Math.Max(0, outer - width), context.Palette[one]);
+				return;
+			}
+
 			for (int i = 0; sides != null && i < 4 && i < sides.Length; i++)
 			{
 				if (!(sides[i] is (float width, Token ink)) || width <= 0f)
@@ -261,7 +272,7 @@ namespace EveOPreview.View.Windowless
 				}
 			}
 
-			BoxElement.PaintSides(context, this.Bounds, sides, dashed);
+			BoxElement.PaintSides(context, this.Bounds, sides, dashed, this.BoxRadius);
 
 			if (outline.HasValue)
 			{

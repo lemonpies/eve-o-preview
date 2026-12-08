@@ -64,6 +64,8 @@ namespace EveOPreview.View.Windowless
 		private float _buttonMin;
 		private ButtonElement _left;
 		private DialogResult _accept = DialogResult.OK;
+		// The accept button (Enter's), or null: a dialog without one accepts on Enter as before
+		private ButtonElement _acceptButton;
 		private DialogResult _cancel = DialogResult.Cancel;
 		private bool _hostsView;
 		private Form _besideOwner;
@@ -79,7 +81,14 @@ namespace EveOPreview.View.Windowless
 			this.KeyPreview = false;
 			this._canvas = new Canvas { Dock = DockStyle.Fill, Background = Token.DialogBorder, WindowRadius = WindowRadius };
 			this.Controls.Add(this._canvas);
-			this._canvas.AcceptAction = () => this.Finish(this._accept);
+			// Enter accepts as the accept button does, so not while that button is greyed or hidden
+			this._canvas.AcceptAction = () =>
+			{
+				if (this._acceptButton == null || this._acceptButton.IsLive)
+				{
+					this.Finish(this._accept);
+				}
+			};
 			this._canvas.CancelAction = () => this.Finish(this._cancel);
 
 			Element root = this._canvas.Root;
@@ -163,6 +172,7 @@ namespace EveOPreview.View.Windowless
 			if (accept)
 			{
 				this._accept = result;
+				this._acceptButton = button;
 			}
 
 			if (cancel)
@@ -180,6 +190,7 @@ namespace EveOPreview.View.Windowless
 		internal void BindHostedButtons(ButtonElement accept, IEnumerable<ButtonElement> cancels)
 		{
 			this._accept = DialogResult.OK;
+			this._acceptButton = accept;
 			this._cancel = DialogResult.Cancel;
 			accept.Clicked += (sender, e) => this.Finish(DialogResult.OK);
 			foreach (ButtonElement cancel in cancels)

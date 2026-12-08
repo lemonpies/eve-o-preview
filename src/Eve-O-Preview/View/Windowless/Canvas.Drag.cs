@@ -150,10 +150,11 @@ namespace EveOPreview.View.Windowless
 				return;
 			}
 
-			// A box that takes the row from elsewhere: its 2 px border in the accent, at its radius
+			// A box that takes the row from elsewhere: its 2 px border in the accent, at the box's own radius (.tbox.drop-active keeps
+			// .tbox's --rad-box; its focus target is a row, square)
 			Ink border = Palette.Look(ElementKind.ListBox, "Target", StateSlot.DropPlace).Border.Value;
 			Rectangle device = context.Device(this._dropTarget.Bounds);
-			int radius = context.Px(this._dropTarget.FocusTarget?.Radius ?? 0f);
+			int radius = context.Px(this._dropTarget.ClipRadius);
 			int width = context.Px(DropBorder);
 			context.RingDevice(device, radius, Rectangle.Inflate(device, -width, -width), Math.Max(0, radius - width), context.Palette[border]);
 		}

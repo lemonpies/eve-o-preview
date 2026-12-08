@@ -58,12 +58,13 @@ namespace EveOPreview.View.Windowless
 
 		private Palette Colours => this.Canvas?.Palette ?? Palette.Current;
 
-		// The look of a state: selected or not, held down or not (SM 371-393, 472-479, light 500-506); under the pointer and not held, the
-		// hover look (SM 396, 402, 471, 477; 00 2611, 2617): the transitions end there while the pointer stays on the item
+		// The look of a state: selected or not, held down or not (SM 371-393, 472-479, light 500-506); under the pointer the hover look (SM
+		// 396, 402, 471, 477; 00 2611, 2617), held down too while selected (.it.sel:hover; the held look is .is-down:not(.sel), SM
+		// 1135-1140): the transitions end there while the pointer stays on the item
 		private PressLook Target(bool selected, bool down)
 		{
 			Palette p = this.Colours;
-			StateLook hover = !down && (this.State & ElementStates.Hovered) != 0 ? Palette.Look(ElementKind.MenuItem, selected ? "Selected" : "Plain", StateSlot.Hover) : null;
+			StateLook hover = (selected || !down) && (this.State & ElementStates.Hovered) != 0 ? Palette.Look(ElementKind.MenuItem, selected ? "Selected" : "Plain", StateSlot.Hover) : null;
 			if (selected)
 			{
 				return new PressLook { Back = p[hover?.Fill ?? Token.NavSelectedBack], Text = p[hover?.Text ?? Token.NavSelectedText], Icon = p[Token.Accent], Shift = down ? HeldShift : 0f, BarOpacity = 1f, BarScale = 1f, Bold = true };

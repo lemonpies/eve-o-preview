@@ -109,9 +109,17 @@ namespace EveOPreview.View.Windowless
 		/// <summary>Whether the press under way gave the focus to the element it is on (a key box records no button with it).</summary>
 		internal bool PressBroughtFocus { get; private set; }
 
+		// The button of the press under way: another button pressed or released meanwhile neither replaces it nor ends it, a drag included
+		private MouseButtons _pressedButton;
+
 		/// <summary>A button pressed at a logical point (clicks: 2 for the second press of a double-click).</summary>
 		public void PointerDown(PointF point, MouseButtons button, int clicks = 1, bool shift = false)
 		{
+			if (this._pressed != null && button != this._pressedButton)
+			{
+				return;
+			}
+
 			this.PointerUsed();
 			Element hit = this.LiveHit(point);
 			Element actor = Canvas.ActorOf(hit);
@@ -122,6 +130,7 @@ namespace EveOPreview.View.Windowless
 			}
 
 			this._pressed = actor ?? hit;
+			this._pressedButton = button;
 			this._pressPoint = point;
 			this.PressBroughtFocus = false;
 			if (hit == null)
@@ -212,6 +221,11 @@ namespace EveOPreview.View.Windowless
 		/// <summary>A button released at a logical point: a click when it was pressed and released on the same live element, a drop when a drag is under way.</summary>
 		public void PointerUp(PointF point, MouseButtons button)
 		{
+			if (this._pressed != null && button != this._pressedButton)
+			{
+				return;
+			}
+
 			Element pressed = this._pressed;
 			this._pressed = null;
 			this._movingWindow = false;

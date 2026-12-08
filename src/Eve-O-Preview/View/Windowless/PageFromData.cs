@@ -200,16 +200,17 @@ namespace EveOPreview.View.Windowless
 		}
 
 		/// <summary>
-		/// The shadow the data records (E21), or null. A shadow drawn in the keyboard-focus state is the focus mark (00's .foc-in and
-		/// .nav-it.foc), which the canvas draws only after a key that moves the focus (Canvas.PaintFocus), so it isn't the box's. The engine draws
-		/// hard shadows only: a blurred one, or one whose token the engine doesn't have, is a gap in the data, refused here and so by the layout
-		/// tests that build every recorded page
+		/// The shadow the data records (E21), or null. A zero-offset inset shadow drawn in the keyboard-focus state is the focus mark (00's .foc-in
+		/// and .nav-it.foc), which the canvas draws only after a key that moves the focus (Canvas.PaintFocus), so it isn't the box's; an offset one
+		/// (a selection bar, 00:572) is the box's in every state (the batch-1 review's N7). The engine draws hard shadows only: a blurred one, or
+		/// one whose token the engine doesn't have, is a gap in the data, refused here and so by the layout tests that build every recorded page
 		/// </summary>
 		private static BoxShadow ShadowOf(ElementData data)
 		{
 			ShadowData shadow = data.Shadow;
 			// The state may name several ("Focused, Selected": the side menu's selected item with the focus)
-			if (shadow == null || (Enum.TryParse(data.State, out ElementStates states) && (states & ElementStates.Focused) != 0))
+			bool focusMark = shadow != null && shadow.Inset && shadow.X == 0f && shadow.Y == 0f;
+			if (shadow == null || (focusMark && Enum.TryParse(data.State, out ElementStates states) && (states & ElementStates.Focused) != 0))
 			{
 				return null;
 			}
@@ -228,8 +229,24 @@ namespace EveOPreview.View.Windowless
 			return icon != null && Enum.TryParse(icon.Icon, out IconName name) ? name : (IconName?)null;
 		}
 
-		/// <summary>The element of a node's kind, or null for a layout box that draws nothing (its children go to its parent element).</summary>
+		/// <summary>
+		/// The element of a node's kind, or null for a layout box that draws nothing (its children go to its parent element). Sides drawn apart
+		/// (borderSides) are drawn by a box and a label only: on any other element they are a gap in the data, refused here and so by the layout
+		/// tests that build every recorded page (the batch-1 review's N8)
+		/// </summary>
 		public static Element Create(ElementData data, LayoutTexts texts, string language)
+		{
+			Element element = PageFromData.CreateOfKind(data, texts, language);
+			Type type = element?.GetType();
+			if (data.BorderSides != null && type != typeof(LabelElement) && type != typeof(BoxElement) && type != typeof(ScrollBoxElement) && type != typeof(NineCellElement))
+			{
+				throw new NotSupportedException($"{data.Name}: sides drawn apart (borderSides) on a {type?.Name ?? "box that draws nothing"}, which doesn't draw them");
+			}
+
+			return element;
+		}
+
+		private static Element CreateOfKind(ElementData data, LayoutTexts texts, string language)
 		{
 			string text = PageFromData.TextOf(data, texts, language);
 			Token textToken = PageFromData.TokenOf(data, "text") ?? Token.Text;

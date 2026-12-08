@@ -343,10 +343,16 @@ namespace EveOPreview.View.Windowless
 
 		public override bool Wheel(int delta)
 		{
-			float before = this._scroll;
-			this._scroll -= Math.Sign(delta) * this.RowHeight;
+			// A row per notch, a fine wheel's smaller delta a part of one; no relayout at an end (W5)
+			float target = Math.Min(Math.Max(0f, this._scroll - (delta / 120f * this.RowHeight)), this.MaxScroll);
+			if (Math.Abs(target - this._scroll) <= 0.01f)
+			{
+				return false;
+			}
+
+			this._scroll = target;
 			this.LayoutRows();
-			return Math.Abs(before - this._scroll) > 0.01f;
+			return true;
 		}
 
 		/// <summary>A press on the scroll bar: on the thumb it takes it, beside it a page up or down.</summary>

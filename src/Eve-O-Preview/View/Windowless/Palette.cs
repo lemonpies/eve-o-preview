@@ -71,6 +71,9 @@ namespace EveOPreview.View.Windowless
 
 		/// <summary>The keyboard focus's mark (StateSlot.KeyboardFocus), drawn over the element after every element is drawn.</summary>
 		public FocusRing? Ring { get; init; }
+
+		/// <summary>A hard shadow under the element: its offset in px and its colour (00's .st-row.dragged, 2px 2px; states_palette.py's shadow).</summary>
+		public (float X, float Y, Ink Ink)? Shadow { get; init; }
 	}
 
 	/// <summary>
