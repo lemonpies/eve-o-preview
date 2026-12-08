@@ -112,8 +112,10 @@ namespace EveOPreview.View.Windowless
 		}
 
 		// The ring round the box (00 2997: 01/02/07's .ck .g; and 04's filled box, RingOnBox: 04-cycle-groups-redesign.html 2987, .cb .box.foc-out);
-		// 03's filled box takes it round the whole check box and its label, square (00 10.2, 4810, 4817: .cb.top03.foc-out, .cb.sm.foc-out)
-		internal override (RectangleF Bounds, float Radius)? FocusTarget => this.Style == CheckBoxStyle.Glyph || this.RingOnBox ? (this.BoxBounds, BoxRadius) : (this.Bounds, 0f);
+		// 03's filled box takes it round the whole check box and its label, square (00 10.2, 4810, 4817: .cb.top03.foc-out, .cb.sm.foc-out); a table
+		// cell's box round itself at its 3 px radius, as the outline follows it (00 4820-4847, .cell-cb.foc-out)
+		internal override (RectangleF Bounds, float Radius)? FocusTarget => this.Cell != null ? (this.BoxBounds, GridCell.CheckRadius)
+			: this.Style == CheckBoxStyle.Glyph || this.RingOnBox ? (this.BoxBounds, BoxRadius) : (this.Bounds, 0f);
 
 		/// <summary>A filled box whose focus ring goes round its box only, not its label (04's .cb with .box.foc-out; the batch-1 brief's N1).</summary>
 		public bool RingOnBox { get; set; }

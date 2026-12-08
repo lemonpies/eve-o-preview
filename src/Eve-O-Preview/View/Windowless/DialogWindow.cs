@@ -283,7 +283,7 @@ namespace EveOPreview.View.Windowless
 		}
 
 		// hid: a dialog shown beside it closes with it
-		internal void OwnerVisibleChanged(object sender, EventArgs e)
+		private void OwnerVisibleChanged(object sender, EventArgs e)
 		{
 			if (sender is Control owner && !owner.Visible && this.Answer == DialogResult.None)
 			{
