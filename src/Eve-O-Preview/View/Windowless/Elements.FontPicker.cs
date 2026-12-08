@@ -1,11 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
-using System.Drawing.Drawing2D;
 using System.Globalization;
 using System.Linq;
 using System.Windows.Forms;
-using EveOPreview.Configuration.Implementation;
 
 namespace EveOPreview.View.Windowless
 {
@@ -23,15 +21,6 @@ namespace EveOPreview.View.Windowless
 		/// <summary>Regular, Bold, Italic and Bold Italic, in that order.</summary>
 		public IReadOnlyList<string> Styles { get; init; } = new[] { "Regular", "Bold", "Italic", "Bold Italic" };
 
-		/// <summary>The preview's sample line (the overlay's text).</summary>
-		public string Sample { get; init; } = "Valkyrie Prime — Jita";
-
-		/// <summary>The preview's description: {0} the font, {1} the size, {2} the style.</summary>
-		public string Description { get; init; } = FontPickerTexts.EnglishDescription;
-
-		/// <summary>The English description, used when a translation's placeholders are broken.</summary>
-		internal const string EnglishDescription = "{0}, {1} pt {2}";
-
 		public string Reset { get; init; } = "Reset to default";
 
 		public string Ok { get; init; } = "OK";
@@ -43,21 +32,21 @@ namespace EveOPreview.View.Windowless
 	/// The font picker window's body (00-shared-states-and-pickers.html section 7, drawn at 4196-4262, light 4267-4333, CSS 909-932 and
 	/// 1250-1256): three columns 8 px apart, Font (214), Style (110) and Size (the rest, 78), each its bold 10.67 px label, 4 px, its box (a text
 	/// box; for the size a number box) and 4 px below its list (146 high, radius 6: rows 22 high with 7 px padding and a 1 px line, the chosen one
-	/// filled, bold, with a 2 px accent bar inside its left edge; past its height the 12 px scroll bar); 8 px below, the preview strip (35.8 high,
-	/// radius 6, 10 x 12 px padding): the sample in the chosen font, orange with a 1 px black outline, and the description at its right
+	/// filled, bold, with a 2 px accent bar inside its left edge; past its height the 12 px scroll bar). The Font column's rows each in their own
+	/// font, at the list's size and weight; the boxes keep the UI font. No preview strip: the chosen font shows live on the Dummy preview (-333),
+	/// through ValueChanged at each pick (the page wires it, page 02's work); Revert puts the font the window opened on back, which the window
+	/// does on any answer but OK
 	/// </summary>
 	public sealed class FontPickerBody : CustomBodyElement
 	{
 		public const float BodyWidth = 418f;
-		public const float BodyHeight = 232.07f;
+		public const float BodyHeight = 188.27f;
 		public const float Gap = 8f;
 		public const float InnerGap = 4f;
 		public const float FontColumn = 214f;
 		public const float StyleColumn = 110f;
 		public const float LabelHeight = 12.27f;
 		public const float ListHeight = 146f;
-		public const float PreviewHeight = 35.8f;
-		public const float PreviewPadX = 12f;
 		public const float ItemHeight = 22f;
 
 		private readonly LabelElement[] _labels;
@@ -67,9 +56,9 @@ namespace EveOPreview.View.Windowless
 		private readonly ItemListElement _fonts;
 		private readonly ItemListElement _styles;
 		private readonly ItemListElement _sizes;
-		private readonly PreviewElement _preview;
 		private readonly FontPickerTexts _texts;
 		private readonly (string Family, FontStyle Style, int Size) _default;
+		private readonly (string Family, FontStyle Style, int Size) _opened;
 		private bool _updating;
 
 		public FontPickerBody(IReadOnlyList<string> families, IReadOnlyList<int> sizes, (string Family, FontStyle Style, int Size) current, (string Family, FontStyle Style, int Size) defaults, FontPickerTexts texts)
@@ -77,14 +66,14 @@ namespace EveOPreview.View.Windowless
 		{
 			this._texts = texts;
 			this._default = defaults;
+			this._opened = current;
 			this._labels = new[] { texts.Font, texts.Style, texts.Size }.Select((t, i) => this.Add(new LabelElement("Label" + i, t, FontRole.SmallBold, Token.FontLabel))).ToArray();
 			this._fontBox = this.Add(new TextFieldElement("FontBox", string.Empty, string.Empty) { ScreenReaderName = texts.Font });
 			this._styleBox = this.Add(new TextFieldElement("StyleBox", string.Empty, string.Empty) { ScreenReaderName = texts.Style });
 			this._sizeBox = this.Add(new NumberBoxElement("SizeBox") { Minimum = 1, Maximum = 72, ScreenReaderName = texts.Size });
-			this._fonts = this.Add(new ItemListElement("Fonts", families.Select(f => (f, FontStyle.Regular)).ToList()));
+			this._fonts = this.Add(new ItemListElement("Fonts", families.Select(f => (f, FontStyle.Regular)).ToList(), true));
 			this._styles = this.Add(new ItemListElement("Styles", texts.Styles.Select((s, i) => (s, FontPickerBody.StyleAt(i))).ToList()));
 			this._sizes = this.Add(new ItemListElement("Sizes", sizes.Select(s => (s.ToString(CultureInfo.InvariantCulture), FontStyle.Regular)).ToList()));
-			this._preview = this.Add(new PreviewElement(this));
 			this._fonts.SelectionChanged += (sender, e) => this.ListChose();
 			this._styles.SelectionChanged += (sender, e) => this.ListChose();
 			this._sizes.SelectionChanged += (sender, e) => this.ListChose();
@@ -94,7 +83,7 @@ namespace EveOPreview.View.Windowless
 			this.Choose(current);
 		}
 
-		/// <summary>Raised when the chosen font changes.</summary>
+		/// <summary>Raised when the chosen font changes (each pick, a reset and a revert): the "pick changed" notice the Dummy preview follows.</summary>
 		public event EventHandler ValueChanged;
 
 		/// <summary>The chosen font: its family, its style and its size in points.</summary>
@@ -109,13 +98,6 @@ namespace EveOPreview.View.Windowless
 		internal TextFieldElement FontBox => this._fontBox;
 
 		internal NumberBoxElement SizeBox => this._sizeBox;
-
-		internal PreviewElement Preview => this._preview;
-
-		/// <summary>The preview's description of the chosen font ("Microsoft Sans Serif, 9 pt Bold").</summary>
-		public string Description => LocalizationExtensions.Format(this._texts.Description, FontPickerTexts.EnglishDescription, this.Chosen.Family, this.Chosen.Size, this._texts.Styles[FontPickerBody.IndexOf(this.Chosen.Style)]);
-
-		public string Sample => this._texts.Sample;
 
 		private static FontStyle StyleAt(int index) => index switch { 1 => FontStyle.Bold, 2 => FontStyle.Italic, 3 => FontStyle.Bold | FontStyle.Italic, _ => FontStyle.Regular };
 
@@ -134,8 +116,12 @@ namespace EveOPreview.View.Windowless
 				boxes[i].Bounds = new RectangleF(lefts[i], b.Top + LabelHeight + InnerGap, widths[i], TextFieldElement.Height);
 				lists[i].Bounds = new RectangleF(lefts[i], b.Top + LabelHeight + InnerGap + TextFieldElement.Height + InnerGap, widths[i], ListHeight);
 			}
+		}
 
-			this._preview.Bounds = new RectangleF(b.Left, b.Bottom - PreviewHeight, b.Width, PreviewHeight);
+		/// <summary>The font the window opened on, chosen again (Cancel, Esc, the "×": the Dummy preview shows the old font again).</summary>
+		public void Revert()
+		{
+			this.Choose(this._opened);
 		}
 
 		/// <summary>"Reset to default": the caller's default font.</summary>
@@ -227,13 +213,13 @@ namespace EveOPreview.View.Windowless
 
 			private readonly List<(string Text, FontStyle Style)> _items;
 
-			public ItemListElement(string name, List<(string Text, FontStyle Style)> items)
+			public ItemListElement(string name, List<(string Text, FontStyle Style)> items, bool ownFamilies = false)
 				: base(name, ItemHeight)
 			{
 				this._items = items;
 				for (int i = 0; i < items.Count; i++)
 				{
-					this.AddRow(new ItemRowElement(name + "Item" + i, items[i].Text, items[i].Style) { Last = i == items.Count - 1 });
+					this.AddRow(new ItemRowElement(name + "Item" + i, items[i].Text, items[i].Style) { Last = i == items.Count - 1, OwnFamily = ownFamilies });
 				}
 			}
 
@@ -261,6 +247,9 @@ namespace EveOPreview.View.Windowless
 			/// <summary>The list's last row: no line under it (00 4215, 4229, 4245: border-bottom: none).</summary>
 			public bool Last { get; init; }
 
+			/// <summary>The row's text is a font's name, drawn in that font (00 4199-4205: font-family of its own name).</summary>
+			public bool OwnFamily { get; init; }
+
 			public ItemRowElement(string name, string text, FontStyle style)
 				: base(name, text)
 			{
@@ -286,7 +275,7 @@ namespace EveOPreview.View.Windowless
 				}
 				FontStyle style = this._style | (selected ? FontStyle.Bold : FontStyle.Regular);
 				Font plain = context.Font(FontRole.Body);
-				using (Font font = new Font(plain.FontFamily, plain.Size, style & ~FontStyle.Bold, GraphicsUnit.Pixel))
+				using (Font font = this.OwnFamily ? FontPickerBody.TryFont(this.Text, plain.Size, style & ~FontStyle.Bold) : new Font(plain.FontFamily, plain.Size, style & ~FontStyle.Bold, GraphicsUnit.Pixel))
 				{
 					// Bold is the regular face drawn twice 1 px apart (README section 9: the browser's synthetic bold)
 					float line = context.LineBox(FontRole.Body, 1.15f);
@@ -300,54 +289,6 @@ namespace EveOPreview.View.Windowless
 						MockupText.DrawLine(context.Graphics, this.Text, font, color, x + context.Px(1f), top, line, width);
 					}
 				}
-			}
-		}
-
-		/// <summary>The preview strip (.fp-prev-box): the sample in the chosen font, orange with a 1 px black outline; the description at the right.</summary>
-		internal sealed class PreviewElement : Element
-		{
-			public const float Radius = 6f;
-
-			private readonly FontPickerBody _picker;
-
-			public PreviewElement(FontPickerBody picker)
-				: base("Preview")
-			{
-				this._picker = picker;
-			}
-
-			public override ElementKind Kind => ElementKind.Box;
-
-			public override string Value => this._picker.Description;
-
-			public override void Paint(PaintContext context)
-			{
-				context.Box(this.Bounds, Radius, Token.FontPreviewBack, Token.FontPreviewBorder);
-				RectangleF b = this.Bounds;
-				(string family, FontStyle style, int size) = this._picker.Chosen;
-				float px = size * 96f / 72f * context.Scale;
-				string description = this._picker.Description;
-				float width = MockupText.Width(description, context.Font(FontRole.Pill)) / context.Scale;
-				RectangleF descriptionBox = new RectangleF(b.Right - 1f - PreviewPadX - width, b.Top, width, b.Height);
-				// The sample stays in the strip, before the description (a large size ran over it and out of the strip)
-				GraphicsState clip = context.Graphics.Save();
-				context.Graphics.SetClip(context.Device(RectangleF.FromLTRB(b.Left + 1f, b.Top + 1f, descriptionBox.Left - PreviewPadX, b.Bottom - 1f)), CombineMode.Intersect);
-				using (Font font = FontPickerBody.TryFont(family, px, style))
-				{
-					float line = 1.15f * px;
-					float top = context.Device(b).Top + ((context.Device(b).Height - line) / 2f);
-					float x = context.Px(b.Left + 1f + PreviewPadX);
-					Color outline = context.Palette[Token.FontPreviewOutline];
-					foreach ((int dx, int dy) in new[] { (-1, 0), (1, 0), (0, -1), (0, 1) })
-					{
-						MockupText.DrawLine(context.Graphics, this._picker.Sample, font, outline, x + context.Px(dx), top + context.Px(dy), line);
-					}
-
-					MockupText.DrawLine(context.Graphics, this._picker.Sample, font, context.Palette[Token.FontPreviewText], x, top, line);
-				}
-
-				context.Graphics.Restore(clip);
-				context.Text(description, FontRole.Pill, Token.FontPreviewSub, descriptionBox);
 			}
 		}
 
@@ -397,6 +338,14 @@ namespace EveOPreview.View.Windowless
 			FontPickerBody picker = dialog.SetCustomBody(new FontPickerBody(families, sizes, current, defaults, texts), new SizeF(FontPickerBody.BodyWidth, FontPickerBody.BodyHeight), Width, ButtonMinWidth);
 			ButtonElement reset = dialog.AddFooterLeftButton("Reset", texts.Reset);
 			reset.Clicked += (sender, e) => picker.Reset();
+			// Any answer but OK puts the old font back on the Dummy preview
+			dialog.Finished += (sender, answer) =>
+			{
+				if (answer != DialogResult.OK)
+				{
+					picker.Revert();
+				}
+			};
 			dialog.AddButton("Ok", texts.Ok, DialogResult.OK);
 			dialog.AddButton("Cancel", texts.Cancel, DialogResult.Cancel, true);
 			dialog.LayoutDialog();

@@ -56,6 +56,9 @@ namespace EveOPreview.View.Windowless
 				[Token.FilledCheckDisabledText] = Pick(142, 142, 142, 148, 148, 152),
 				[Token.FilledCheckDisabledBack] = Pick(54, 54, 54, 232, 232, 234),
 				[Token.FilledCheckDisabledBorder] = Pick(104, 104, 104, 196, 196, 200),
+				// The ticked greyed box (all-pages-ticked-greyed-check-box.html 118, light 233; v10 C): its tick stays FilledCheckTick
+				[Token.FilledCheckDisabledOnBack] = Pick(122, 144, 158, 168, 186, 198),
+				[Token.FilledCheckDisabledOnBorder] = Pick(122, 144, 158, 150, 170, 184),
 				// 02 388-408 and 568-573, 05 220-240 and 318-320 (07 956 draws the light track 206,206,212: logged); the focus outline 00 262 and 604
 				[Token.SliderTrack] = Pick(62, 62, 68, 208, 212, 218),
 				[Token.SliderFill] = Pick(56, 189, 248, 2, 132, 199),
@@ -210,7 +213,7 @@ namespace EveOPreview.View.Windowless
 				[Token.PickerHueMarkBack] = Color.FromArgb(115, 0, 0, 0),
 				[Token.PickerTileBorder] = dark ? Color.FromArgb(56, 255, 255, 255) : Color.FromArgb(56, 0, 0, 0),
 				[Token.PickerTileSelectedBorder] = Pick(255, 255, 255, 26, 26, 26),
-				// The font picker: 00 909-932 and 1250-1256 (its preview strip stays dark in the light theme)
+				// The font picker: 00 909-932 and 1250-1256
 				[Token.FontLabel] = Pick(182, 182, 188, 88, 88, 94),
 				[Token.FontListBack] = Pick(28, 28, 30, 255, 255, 255),
 				[Token.FontListBorder] = Pick(64, 64, 70, 188, 188, 194),
@@ -219,10 +222,8 @@ namespace EveOPreview.View.Windowless
 				[Token.FontItemSelectedBack] = Pick(30, 68, 92, 224, 242, 254),
 				[Token.FontItemSelectedText] = Pick(240, 240, 240, 3, 105, 161),
 				[Token.FontPreviewBack] = Pick(14, 18, 28, 14, 18, 28),
-				[Token.FontPreviewBorder] = Pick(68, 72, 82, 156, 162, 172),
 				[Token.FontPreviewText] = Pick(255, 165, 0, 255, 165, 0),
-				[Token.FontPreviewOutline] = Pick(0, 0, 0, 0, 0, 0),
-				[Token.FontPreviewSub] = Pick(156, 166, 182, 156, 166, 182),
+				[Token.MarkerHalo] = Color.FromArgb(242, 0, 0, 0),
 			};
 		}
 

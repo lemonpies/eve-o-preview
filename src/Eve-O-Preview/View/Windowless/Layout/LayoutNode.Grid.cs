@@ -84,7 +84,7 @@ namespace EveOPreview.View.Windowless.Layout
 			this._lines = line + 1;
 			foreach (LayoutNode child in this.Children.Where(c => c.Data.IsAbsolute))
 			{
-				child.ArrangeX(pass, this.AnchoredX(child), child.NeedW);
+				child.ArrangeX(pass, this.AnchoredX(child), this.AnchoredWidth(child));
 			}
 		}
 
@@ -136,7 +136,7 @@ namespace EveOPreview.View.Windowless.Layout
 
 			foreach (LayoutNode child in this.Children.Where(c => c.Data.IsAbsolute))
 			{
-				child.ArrangeY(pass, this.AnchoredY(child), child.NeedH);
+				child.ArrangeY(pass, this.AnchoredY(child), this.AnchoredHeight(child));
 			}
 		}
 	}
@@ -288,11 +288,11 @@ namespace EveOPreview.View.Windowless.Layout
 			{
 				if (horizontal)
 				{
-					child.ArrangeX(pass, this.AnchoredX(child), child.NeedW);
+					child.ArrangeX(pass, this.AnchoredX(child), this.AnchoredWidth(child));
 				}
 				else
 				{
-					child.ArrangeY(pass, this.AnchoredY(child), child.NeedH);
+					child.ArrangeY(pass, this.AnchoredY(child), this.AnchoredHeight(child));
 				}
 			}
 		}

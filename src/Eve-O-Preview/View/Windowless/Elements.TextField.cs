@@ -128,6 +128,9 @@ namespace EveOPreview.View.Windowless
 
 		public override AccessibleRole Role => AccessibleRole.Text;
 
+		// Its inset ring in every focused state (all-pages-text-box-selected-text.html 165-182, 217-234)
+		internal override bool RingWhenFocused => true;
+
 		internal override (RectangleF Bounds, float Radius)? FocusTarget => (this.Bounds, FieldRadius);
 
 		/// <summary>A field with no label beside it is named by its placeholder for a screen reader.</summary>

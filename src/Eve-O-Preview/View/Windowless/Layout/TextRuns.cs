@@ -59,7 +59,7 @@ namespace EveOPreview.View.Windowless.Layout
 	{
 		private static readonly Regex Marker = new Regex(@"\{(\d+)\}(.*?)\{/\1\}|\{(\d+)/\}", RegexOptions.Compiled);
 		private static readonly Regex InnerMarker = new Regex(@"\{/?\d+/?\}", RegexOptions.Compiled);
-		private static readonly ConcurrentDictionary<(string, FontRole, string, float), float> Widths = new ConcurrentDictionary<(string, FontRole, string, float), float>();
+		private static readonly ConcurrentDictionary<(string, FontRole, string, float, bool, float), float> Widths = new ConcurrentDictionary<(string, FontRole, string, float, bool, float), float>();
 
 		private sealed class Segment
 		{
@@ -78,6 +78,9 @@ namespace EveOPreview.View.Windowless.Layout
 		private readonly float _scale;
 		private readonly bool _flex;
 		private readonly float _gap;
+		// The text's style beside its role (text.italic, text.letterSpacing; step 3): it is measured as drawn
+		private readonly bool _italic;
+		private readonly float _spacing;
 
 		public TextRuns(ElementData unit, string text, string language, float scale, Func<string, ElementData> element)
 		{
@@ -85,6 +88,8 @@ namespace EveOPreview.View.Windowless.Layout
 			this._scale = scale;
 			this._flex = unit.Text.Flex;
 			this._gap = unit.Gap?[1] ?? 0f;
+			this._italic = unit.Text.Italic;
+			this._spacing = unit.Text.LetterSpacing;
 			FontRole role = TextRuns.RoleOf(unit.Text.Role);
 			int last = 0;
 			foreach (Match m in TextRuns.Marker.Matches(text ?? string.Empty))
@@ -153,7 +158,8 @@ namespace EveOPreview.View.Windowless.Layout
 				return 0f;
 			}
 
-			return TextRuns.Widths.GetOrAdd((text, role, this._language ?? string.Empty, this._scale), k => MockupText.Width(k.Item1, EngineFonts.Get(k.Item2, k.Item4, k.Item3)) / k.Item4);
+			return TextRuns.Widths.GetOrAdd((text, role, this._language ?? string.Empty, this._scale, this._italic, this._spacing),
+				k => MockupText.Width(k.Item1, k.Item5 ? EngineFonts.Italic(k.Item2, k.Item4, k.Item3) : EngineFonts.Get(k.Item2, k.Item4, k.Item3), k.Item6 * k.Item4) / k.Item4);
 		}
 
 		/// <summary>Whether a line may break anywhere in the text (a single word or a run without a break point stays whole).</summary>

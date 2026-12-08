@@ -39,6 +39,8 @@ namespace EveOPreview.View.Windowless
 		ColorField,
 		HueBar,
 		ColorPreset,
+		// A status marker's slot with its corner marks (02 .mk-slot; step 3)
+		MarkerSlot,
 	}
 
 	/// <summary>The states an element can be in (README section 6; the test seam and the accessibility tree read them).</summary>
@@ -126,6 +128,27 @@ namespace EveOPreview.View.Windowless
 		internal virtual void TakeLayoutText(string text)
 		{
 			this.Text = text;
+		}
+
+		/// <summary>A layout pass has given the element and everything under it their places (a scrolling body puts its scroll back on).</summary>
+		internal virtual void LaidOut()
+		{
+		}
+
+		/// <summary>The keyboard focus came to an element under this one: a scrolling body scrolls it into view.</summary>
+		internal virtual void ShowDescendant(Element element)
+		{
+		}
+
+		/// <summary>Whether a press on the canvas off the focused element, where nothing else takes the focus, takes the focus off it (the search box).</summary>
+		internal virtual bool LeavesOnPressElsewhere => false;
+
+		/// <summary>Whether the element's focus mark shows whenever it has the focus, by the pointer too (a text box), not only while the keyboard is in use.</summary>
+		internal virtual bool RingWhenFocused => false;
+
+		/// <summary>The texts of the parts a kind draws beside its own text, in the canvas's language, at every layout (a section's value).</summary>
+		internal virtual void TakeLayoutParts(IReadOnlyList<string> texts)
+		{
 		}
 
 		/// <summary>

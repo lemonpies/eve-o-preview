@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Text;
+using System.Linq;
 using System.Text;
 
 namespace EveOPreview.View.Windowless
@@ -17,6 +18,8 @@ namespace EveOPreview.View.Windowless
 	/// </summary>
 	public static class MockupText
 	{
+		private const string Ellipsis = "\u2026";
+
 		// Unhinted and grey, as the browser drew it: every glyph at its own advance, so a space keeps its width (grid-fitted, the glyphs took
 		// the room of the spaces between them: "Reset to Defaults" read "Resetto Defaults")
 		public const TextRenderingHint Hint = TextRenderingHint.AntiAlias;
@@ -103,6 +106,75 @@ namespace EveOPreview.View.Windowless
 		}
 
 		/// <summary>
+		/// A one-line text cut with "…" to fit maxWidth (device px): whole where it fits, "…" alone where nothing more does; a surrogate pair
+		/// is never split (the name part of a slotted text)
+		/// </summary>
+		public static string Cut(string text, Font font, float maxWidth)
+		{
+			if (string.IsNullOrEmpty(text) || (maxWidth > 0f && MockupText.Width(text, font) <= maxWidth))
+			{
+				return text;
+			}
+
+			for (int length = text.Length - 1; length > 0; length--)
+			{
+				string cut = text.Substring(0, length) + Ellipsis;
+				if (!char.IsHighSurrogate(text[length - 1]) && MockupText.Width(cut, font) <= maxWidth)
+				{
+					return cut;
+				}
+			}
+
+			return Ellipsis;
+		}
+
+		/// <summary>A text's width in device px with CSS letter-spacing: each character's width and the spacing after it (step 3).</summary>
+		public static float Width(string text, Font font, float spacing)
+		{
+			if (spacing == 0f || string.IsNullOrEmpty(text))
+			{
+				return MockupText.Width(text, font);
+			}
+
+			return text.Sum(c => MockupText.Width(c.ToString(), font) + spacing);
+		}
+
+		/// <summary>A line with CSS letter-spacing (device px): character by character, the spacing after each.</summary>
+		public static void DrawSpaced(Graphics g, string text, Font font, Color color, float x, float lineTop, float lineHeight, float spacing)
+		{
+			if (spacing == 0f)
+			{
+				MockupText.DrawLine(g, text, font, color, x, lineTop, lineHeight);
+				return;
+			}
+
+			foreach (char c in text ?? string.Empty)
+			{
+				MockupText.DrawLine(g, c.ToString(), font, color, x, lineTop, lineHeight);
+				x += MockupText.Width(c.ToString(), font) + spacing;
+			}
+		}
+
+		/// <summary>
+		/// Where a line-through stands (device px): 0.26 em above the baseline, about the middle of the x-height (the faces' strikeout position;
+		/// GDI+ doesn't give it), and its thickness: the font's px over 14, at least 1 device px (1 px at 11.67 px and 100 %)
+		/// </summary>
+		public static (float Y, float Thickness) Strike(Graphics g, Font font, float lineTop, float lineHeight)
+		{
+			Font regular = RegularOf(font);
+			try
+			{
+				Font face = regular ?? font;
+				float em = Px(face, g);
+				return (MockupText.Baseline(face, g, lineTop, lineHeight) - (float)Math.Round(0.26f * em), Math.Max(1f, (float)Math.Round(em / 14f)));
+			}
+			finally
+			{
+				regular?.Dispose();
+			}
+		}
+
+		/// <summary>
 		/// One line of text: its left at x, in the CSS line box from lineTop, lineHeight high (in the Graphics' px); cut with an ellipsis where it
 		/// would pass maxWidth (0: never cut). Only user data is ever cut (README section 2)
 		/// </summary>
@@ -171,9 +243,10 @@ namespace EveOPreview.View.Windowless
 		/// <summary>
 		/// The lines a text wraps to at a width. A line breaks only where the language allows a break (README section 3): after a space, and
 		/// between two characters of which one is a Chinese, Japanese or Korean ideograph, but never before a closing mark or after an opening
-		/// one (UAX #14's rule for those, as the browser applies it). A word is never split: a word wider than the width stands alone on its line
+		/// one (UAX #14's rule for those, as the browser applies it). A word is never split: a word wider than the width stands alone on its line,
+		/// unless anywhere (CSS overflow-wrap: anywhere, the cut-name tooltip): then it breaks between any two of its characters where it must
 		/// </summary>
-		public static IReadOnlyList<string> Wrap(string text, Font font, float width)
+		public static IReadOnlyList<string> Wrap(string text, Font font, float width, bool anywhere = false)
 		{
 			List<string> lines = new List<string>();
 			if (string.IsNullOrEmpty(text))
@@ -203,9 +276,39 @@ namespace EveOPreview.View.Windowless
 
 					lines.Add(line.TrimEnd(' '));
 				}
+
+				if (anywhere)
+				{
+					return MockupText.SplitWide(lines, g, font, width);
+				}
 			}
 
 			return lines;
+		}
+
+		// Each line wider than the width broken between characters, as many on a line as fit (at least one)
+		private static List<string> SplitWide(List<string> lines, Graphics g, Font font, float width)
+		{
+			List<string> split = new List<string>();
+			foreach (string line in lines)
+			{
+				string rest = line;
+				while (rest.Length > 1 && MockupText.Width(g, rest, font) > width)
+				{
+					int take = 1;
+					while (take < rest.Length && MockupText.Width(g, rest.Substring(0, take + 1).TrimEnd(' '), font) <= width)
+					{
+						take++;
+					}
+
+					split.Add(rest.Substring(0, take).TrimEnd(' '));
+					rest = rest.Substring(take).TrimStart(' ');
+				}
+
+				split.Add(rest);
+			}
+
+			return split;
 		}
 
 		/// <summary>A paragraph cut at every place a line may break: each piece keeps its trailing space.</summary>
@@ -213,12 +316,13 @@ namespace EveOPreview.View.Windowless
 		{
 			List<string> pieces = new List<string>();
 			StringBuilder piece = new StringBuilder();
+			HashSet<int> whole = MockupText.InsideNames(paragraph);
 			for (int i = 0; i < paragraph.Length; i++)
 			{
 				char c = paragraph[i];
 				piece.Append(c);
 				bool last = i == paragraph.Length - 1;
-				if (!last && MockupText.BreakAfter(c, paragraph[i + 1]))
+				if (!last && !whole.Contains(i) && MockupText.BreakAfter(i > 0 ? paragraph[i - 1] : ' ', c, paragraph[i + 1]))
 				{
 					pieces.Add(piece.ToString());
 					piece.Clear();
@@ -233,7 +337,46 @@ namespace EveOPreview.View.Windowless
 			return pieces;
 		}
 
-		private static bool BreakAfter(char c, char next)
+		// The product's name is one word: no line breaks at its hyphens (the coordinator's od decision of 2026-12-08T03:30Z; README section 3,
+		// a word is never split); its short name "EVE-O" too (the coordinator, 2026-12-08T03:53Z)
+		private static readonly string[] WholeNames = { "Eve-O-Preview", "EVE-O" };
+
+		// The places inside a name that keeps whole: no break after them. A name counts only as a word of its own, with no letter or digit of
+		// a spaced script right before or after it: German's "EVE-Ordner" (the EVE folder) is not the short name and may break after its
+		// hyphen; an ideograph, kana or hangul beside it is a word of its own (UAX #14 ID, CJ, H2, H3): Chinese writes "在EVE-O也" with no space
+		// (the reviewc)
+		private static HashSet<int> InsideNames(string paragraph)
+		{
+			HashSet<int> inside = new HashSet<int>();
+			foreach (string name in MockupText.WholeNames)
+			{
+				for (int at = paragraph.IndexOf(name, StringComparison.Ordinal); at >= 0; at = paragraph.IndexOf(name, at + name.Length, StringComparison.Ordinal))
+				{
+					int end = at + name.Length;
+					if ((at > 0 && MockupText.InWord(paragraph[at - 1])) || (end < paragraph.Length && MockupText.InWord(paragraph[end])))
+					{
+						continue;
+					}
+
+					for (int i = at; i < end - 1; i++)
+					{
+						inside.Add(i);
+					}
+				}
+			}
+
+			return inside;
+		}
+
+		// A letter or digit that joins a name into a longer word: not an ideograph, kana or hangul syllable
+		private static bool InWord(char c)
+		{
+			return char.IsLetterOrDigit(c) && !MockupText.IsIdeograph(c);
+		}
+
+		// Whether a line may break between c and next (prev before c; a space at the paragraph's start): after spaces, around CJK ideographs,
+		// and after a hyphen or dash as the browser breaks (UAX #14)
+		private static bool BreakAfter(char prev, char c, char next)
 		{
 			if (next == ' ')
 			{
@@ -245,12 +388,53 @@ namespace EveOPreview.View.Windowless
 				return true;
 			}
 
+			// No break beside a no-break space (UAX #14 GL: the French texts' space before ":", ";", "!", "?", "%" and inside « »; the
+			// coordinator's od decision of 2026-12-08T03:30Z)
+			if (MockupText.IsNoBreakSpace(c) || MockupText.IsNoBreakSpace(next))
+			{
+				return false;
+			}
+
+			// No line starts with a hyphen or a closing mark (LB21, LB13); an em dash takes a break before it (LB31)
+			if (MockupText.IsHyphen(next) || MockupText.IsClosing(next))
+			{
+				return false;
+			}
+
+			if (next == '—')
+			{
+				return c != '—' && !MockupText.IsOpening(c);
+			}
+
+			// After a hyphen: not before a digit ("-5", LB25), nor after one that starts a word ("-Wort", LB20.1); after a dash always
+			if (c == '-')
+			{
+				return !char.IsDigit(next) && prev != ' ';
+			}
+
+			if (MockupText.IsHyphen(c) || c == '—')
+			{
+				return true;
+			}
+
 			if (!MockupText.IsIdeograph(c) && !MockupText.IsIdeograph(next))
 			{
 				return false;
 			}
 
 			return !MockupText.IsClosing(next) && !MockupText.IsOpening(c);
+		}
+
+		// UAX #14 class GL's spaces: the no-break space, the narrow one and the figure space
+		private static bool IsNoBreakSpace(char c)
+		{
+			return c == '\u00A0' || c == '\u202F' || c == '\u2007';
+		}
+
+		// UAX #14 classes HY and BA's hyphens: the hyphen-minus, the hyphen, the en dash
+		private static bool IsHyphen(char c)
+		{
+			return c == '-' || c == '‐' || c == '–';
 		}
 
 		private static bool IsIdeograph(char c)

@@ -108,9 +108,12 @@ namespace EveOPreview.View.Windowless
 			return this.Box + this.LabelGap + EngineFonts.TextWidth(this.Text, this.LabelFont, language);
 		}
 
-		// The ring round the box (00 2997: 01/02/07's .ck .g); 03's filled box takes it round the whole check box and its label, square (00 10.2,
-		// 4810, 4817: .cb.top03.foc-out, .cb.sm.foc-out)
-		internal override (RectangleF Bounds, float Radius)? FocusTarget => this.Style == CheckBoxStyle.Glyph ? (this.BoxBounds, BoxRadius) : (this.Bounds, 0f);
+		// The ring round the box (00 2997: 01/02/07's .ck .g; and 04's filled box, RingOnBox: 04-cycle-groups-redesign.html 2987, .cb .box.foc-out);
+		// 03's filled box takes it round the whole check box and its label, square (00 10.2, 4810, 4817: .cb.top03.foc-out, .cb.sm.foc-out)
+		internal override (RectangleF Bounds, float Radius)? FocusTarget => this.Style == CheckBoxStyle.Glyph || this.RingOnBox ? (this.BoxBounds, BoxRadius) : (this.Bounds, 0f);
+
+		/// <summary>A filled box whose focus ring goes round its box only, not its label (04's .cb with .box.foc-out; the batch-1 brief's N1).</summary>
+		public bool RingOnBox { get; set; }
 
 		public override void Click(PointF point)
 		{
@@ -182,16 +185,17 @@ namespace EveOPreview.View.Windowless
 					: (Token.CheckBack, Token.CheckBorder, Token.CheckTick, Token.Text);
 			}
 
-			// A disabled box cleared: 00 E6.2's (00:6542, :6563; 03's light rule 641-642 gives the same light look). A ticked disabled box of
-			// this filled .cb form is drawn by v10 (owner-decisions 2026-12-07T23:58Z, C-3), not yet built here: it keeps the ticked box beside
-			// the disabled label until then (01's .ck form draws its own ticked disabled look, 01:2664; the batch-2 review's note 15)
-			if (disabled && !this._checked)
+			// A disabled box cleared: 00 E6.2's (00:6542,:6563; 03's light rule 641-642 gives the same light look); ticked, v10's greyed accent
+			// with the dark tick (all-pages-ticked-greyed-check-box.html 118, light 233), .cb and .cb.sm alike
+			if (disabled)
 			{
-				return (Token.FilledCheckDisabledBack, Token.FilledCheckDisabledBorder, Token.FilledCheckTick, Token.FilledCheckDisabledText);
+				return this._checked
+					? (Token.FilledCheckDisabledOnBack, Token.FilledCheckDisabledOnBorder, Token.FilledCheckTick, Token.FilledCheckDisabledText)
+					: (Token.FilledCheckDisabledBack, Token.FilledCheckDisabledBorder, Token.FilledCheckTick, Token.FilledCheckDisabledText);
 			}
 
 			return this._checked
-				? (Token.FilledCheckOn, Token.FilledCheckOn, Token.FilledCheckTick, disabled ? Token.FilledCheckDisabledText : Token.Text)
+				? (Token.FilledCheckOn, Token.FilledCheckOn, Token.FilledCheckTick, Token.Text)
 				: (Token.CheckBack, Token.FilledCheckBorder, Token.FilledCheckTick, Token.Text);
 		}
 	}

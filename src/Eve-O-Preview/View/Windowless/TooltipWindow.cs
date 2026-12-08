@@ -6,8 +6,8 @@ using System.Windows.Forms;
 namespace EveOPreview.View.Windowless
 {
 	/// <summary>
-	/// The cut name's tooltip in a window of its own (point 3), so it can stand past its canvas's window: as wide as the name with no cap (00
-	/// .tt-tip, drawn at 4357, light 4368), up to the screen's work area, and moved left, or above its row, where it would leave the work
+	/// The cut name's tooltip in a window of its own (point 3), so it can stand past its canvas's window: as wide as the name up to 00's
+	/// 320 px, wrapped below that (00 .tt-tip, drawn at 4357, light 4368), and moved left, or above its row, where it would leave the work
 	/// area (Place). Its own canvas draws the tip (TipElement) as the drawing does; it never takes the activation from its owner (the keys
 	/// stay there), and it shows only while its canvas's window is shown, never in a test
 	/// </summary>
@@ -33,9 +33,9 @@ namespace EveOPreview.View.Windowless
 				Palette = from.Palette,
 				Background = Token.WindowBack,
 			};
-			if (from.TestScale is float test)
+			if (from.GivenScale is float given)
 			{
-				this._canvas.SetTestScale(test);
+				this._canvas.UseScale(given);
 			}
 
 			this.Controls.Add(this._canvas);
@@ -97,8 +97,8 @@ namespace EveOPreview.View.Windowless
 
 		/// <summary>
 		/// Where a tip of a size stands (screen px): where the drawing puts it (wanted: 18 px right of its row's left, the gap below the row),
-		/// moved left to end at the work area's right and kept from its left; above its row, the gap between, where below would leave the
-		/// work area's bottom; never wider than the work area (a name wider than the screen is cut there)
+		/// moved left only as far as it must to end at the work area's right, and kept from its left; above its row, the gap between, where
+		/// below would leave the work area's bottom; never wider than the work area
 		/// </summary>
 		internal static Rectangle Place(Rectangle wanted, Rectangle row, Rectangle workArea, int gap)
 		{
@@ -108,7 +108,7 @@ namespace EveOPreview.View.Windowless
 			return new Rectangle(left, Math.Max(workArea.Top, top), width, wanted.Height);
 		}
 
-		/// <summary>The tip itself: its box and the name on one line, in 00's tooltip look.</summary>
+		/// <summary>The tip itself: its box and the name's lines, in 00's tooltip look.</summary>
 		public sealed class TipElement : Element
 		{
 			public TipElement(string text)
@@ -128,8 +128,13 @@ namespace EveOPreview.View.Windowless
 				RectangleF tip = this.Bounds;
 				context.Box(tip, Canvas.TooltipRadius, look.Fill, look.Border);
 				RectangleF text = new RectangleF(tip.Left + 1f + Canvas.TooltipPadX, tip.Top + 1f + Canvas.TooltipPadY, Math.Max(0f, tip.Width - 2f - (2f * Canvas.TooltipPadX)), tip.Height - 2f - (2f * Canvas.TooltipPadY));
-				// Cut only where the screen is narrower than the name (Place)
-				context.Text(this.Text, FontRole.Body, look.Text.Value, text, true, Canvas.TooltipLineHeight);
+				// The name wrapped as the tip's size was measured (Canvas.TooltipSize), each line one 1.2 line box
+				float line = (float)Math.Round(EngineFonts.SizePx(FontRole.Body) * Canvas.TooltipLineHeight);
+				System.Collections.Generic.IReadOnlyList<string> lines = Canvas.TooltipLines(this.Text, tip.Width, context.Scale, context.Language);
+				for (int i = 0; i < lines.Count; i++)
+				{
+					context.Text(lines[i], FontRole.Body, look.Text.Value, new RectangleF(text.Left, text.Top + (i * line), text.Width, line), false, Canvas.TooltipLineHeight);
+				}
 			}
 		}
 	}

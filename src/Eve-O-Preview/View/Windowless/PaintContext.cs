@@ -136,6 +136,24 @@ namespace EveOPreview.View.Windowless
 			return font;
 		}
 
+		[ThreadStatic]
+		private static Dictionary<(FontRole, float, bool), Font> _italics;
+
+		/// <summary>The font of a role, italic (a text the mock-up draws in font-style italic: text.italic); kept: never disposed by the caller.</summary>
+		public static Font Italic(FontRole role, float scale, string language)
+		{
+			bool chinese = EngineFonts.IsChinese(language);
+			Dictionary<(FontRole, float, bool), Font> fonts = EngineFonts._italics ??= new Dictionary<(FontRole, float, bool), Font>();
+			if (!fonts.TryGetValue((role, scale, chinese), out Font font))
+			{
+				Font plain = EngineFonts.Get(role, scale, language);
+				font = new Font(plain, plain.Style | FontStyle.Italic);
+				fonts[(role, scale, chinese)] = font;
+			}
+
+			return font;
+		}
+
 		/// <summary>The family the browser draws a symbol the mock-ups' font lacks in (a check box's "✓").</summary>
 		public const string SymbolFamily = "Segoe UI Symbol";
 
@@ -259,6 +277,12 @@ namespace EveOPreview.View.Windowless
 		public Font Font(FontRole role)
 		{
 			return EngineFonts.Get(role, this.Scale, this.Language);
+		}
+
+		/// <summary>The font of a role, italic where asked (text.italic).</summary>
+		public Font Font(FontRole role, bool italic)
+		{
+			return italic ? EngineFonts.Italic(role, this.Scale, this.Language) : EngineFonts.Get(role, this.Scale, this.Language);
 		}
 
 		/// <summary>A band or a square: filled on whole device px without smoothing.</summary>
@@ -493,18 +517,19 @@ namespace EveOPreview.View.Windowless
 		}
 
 		/// <summary>A glyph of the glyph rule (a symbols-only text no kind draws) centred in a logical rectangle, in its font (EngineFonts.GlyphFont).</summary>
-		public void GlyphText(string glyph, float sizePx, bool bold, Ink color, RectangleF logical)
+		public void GlyphText(string glyph, float sizePx, bool bold, Ink color, RectangleF logical, float spacing = 0f)
 		{
-			this.Glyph(glyph, EngineFonts.GlyphFont(glyph, sizePx, bold, this.Scale), sizePx, color, logical);
+			this.Glyph(glyph, EngineFonts.GlyphFont(glyph, sizePx, bold, this.Scale), sizePx, color, logical, spacing);
 		}
 
-		private void Glyph(string glyph, Font font, float sizePx, Ink color, RectangleF logical)
+		// Centred with its letter-spacing (logical px after each character: 02's grips "⋮⋮", glyphSpacing -1)
+		private void Glyph(string glyph, Font font, float sizePx, Ink color, RectangleF logical, float spacing = 0f)
 		{
-			float width = MockupText.Width(glyph, font);
+			float width = MockupText.Width(glyph, font, spacing * this.Scale);
 			float line = sizePx * this.Scale;
 			float left = (((logical.Left + logical.Right) / 2f) * this.Scale) - (width / 2f);
 			float top = (((logical.Top + logical.Bottom) / 2f) * this.Scale) - (line / 2f);
-			MockupText.DrawLine(this.Graphics, glyph, font, this.Palette[color], left, top, line);
+			MockupText.DrawSpaced(this.Graphics, glyph, font, this.Palette[color], left, top, line, spacing * this.Scale);
 		}
 
 		/// <summary>A rounded rectangle's outline on device px (radius 0: a plain rectangle).</summary>

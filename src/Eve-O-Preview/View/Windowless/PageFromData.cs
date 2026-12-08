@@ -15,13 +15,14 @@ namespace EveOPreview.View.Windowless
 	/// comes from the data (Templates), never its sample rows: the page adds its real rows, the pictures the mock-up's sample data. The
 	/// mock-up document's own furniture is never built
 	/// </summary>
-	public static class PageFromData
+	public static partial class PageFromData
 	{
 		private static readonly Regex Markers = new Regex(@"\{/?\d+/?\}", RegexOptions.Compiled);
 
 		/// <summary>What Build made: the elements by name and each list's row template (its first drawn row in the data).</summary>
 		public sealed class Built
 		{
+			/// <summary>The built elements by their stable ids (a page's names file, P1-3), or by name where the record gives no id.</summary>
 			public Dictionary<string, Element> Elements { get; } = new Dictionary<string, Element>();
 
 			public Dictionary<string, ElementData> Templates { get; } = new Dictionary<string, ElementData>();
@@ -30,6 +31,9 @@ namespace EveOPreview.View.Windowless
 
 			/// <summary>Whether the mock-up's sample rows were built (the pictures only).</summary>
 			public bool SampleRows { get; set; }
+
+			/// <summary>The page whose view was built (ViewData.Page), or none.</summary>
+			public string Page { get; set; }
 		}
 
 		/// <summary>
@@ -39,7 +43,7 @@ namespace EveOPreview.View.Windowless
 		public static Built Build(Canvas canvas, ViewData view, LayoutTexts texts = null, bool sampleRows = false)
 		{
 			LayoutTexts source = texts ?? LayoutPass.LocaleText;
-			Built built = new Built { SampleRows = sampleRows };
+			Built built = new Built { SampleRows = sampleRows, Page = view.Page };
 			// The window's rounded edge, as the mock-up's window cuts it (its radius with overflow hidden): outside it the canvas shows the
 			// window's border colour, as DialogWindow's canvas does
 			if (view.Root.Radius != null && view.Root.Radius[0] > 0f)
@@ -93,16 +97,29 @@ namespace EveOPreview.View.Windowless
 					PageFromData.Add(parent, child, built, texts, language);
 				}
 
+				PageFromData.AddScrollBar(parent, data, built);
 				return;
 			}
 
 			element.Shadow = PageFromData.ShadowOf(data);
+			PageFromData.TakeLookVariant(element, data, built);
 			parent.Add(element);
-			built.Elements[data.Name] = element;
+			built.Elements[data.Key] = element;
 			built.Links[element] = PageFromData.Link(data);
 			foreach (ElementData child in PageFromData.InPaintOrder(data))
 			{
 				PageFromData.Add(element, child, built, texts, language);
+			}
+
+			PageFromData.AddScrollBar(element, data, built);
+
+			// A closed section shows its body only once it opens (AccordionElement.AddToBody)
+			if (element is AccordionElement accordion)
+			{
+				foreach (Element child in accordion.Children)
+				{
+					child.Visible = accordion.Open;
+				}
 			}
 		}
 
@@ -131,6 +148,12 @@ namespace EveOPreview.View.Windowless
 			{
 				link.TextNode = null;
 				link.PartTexts.AddRange(data.Descendants().Skip(1).Where(d => d.Text != null).Select(d => d.Name));
+			}
+
+			// A section's value beside its title (AccordionElement.TakeLayoutParts)
+			if (data.Kind == nameof(ElementKind.Accordion))
+			{
+				link.PartTexts.AddRange(drawn.Where(d => d.Text != null).Skip(1).Select(d => d.Name));
 			}
 
 			foreach (ElementData part in drawn.Where(d => d.Text == null))
@@ -209,7 +232,7 @@ namespace EveOPreview.View.Windowless
 			if (data.Glyph != null && (data.Kind == nameof(ElementKind.Label) || data.Kind == nameof(ElementKind.Icon)) && data.Icon == null)
 			{
 				// The glyph rule: a symbols-only text no IconName and no kind draws
-				return new GlyphElement(data.Name, data.Glyph, data.GlyphPx, data.GlyphBold, textToken);
+				return new GlyphElement(data.Name, data.Glyph, data.GlyphPx, data.GlyphBold, textToken) { Spacing = data.GlyphSpacing ?? 0f };
 			}
 
 			switch (data.Kind)
@@ -218,15 +241,22 @@ namespace EveOPreview.View.Windowless
 					return new LabelElement(data.Name, text, role, textToken)
 					{
 						Wrap = data.Text?.Reflows == true,
+						Strike = data.Text?.Strike == true,
+						Italic = data.Text?.Italic == true,
+						LetterSpacing = data.Text?.LetterSpacing ?? 0f,
 						UserData = data.Text != null && data.Text.Sample && data.Text.Ellipsis,
-						// A search result's page and separator (.srch-pg, .srch-sep) in its row's sub colour (shell-top-bar-search.html 277-281).
-						// Temporary bridge (E16): remove when the importer records inline run colours
-						SubRuns = data.Classes != null && data.Classes.Split(' ').Contains("srch-txt") && data.Text != null ? data.Text.Runs : null,
+						// Runs in their own recorded colour (a search result's page and separator, shell-top-bar-search.html 277-281)
+						RunInks = PageFromData.RunInks(data),
 					};
 				case nameof(ElementKind.Icon):
 					if (data.Icon == "Logo")
 					{
 						return new LogoElement(data.Name);
+					}
+
+					if (data.Picture != null && Enum.TryParse(data.Picture, out PictureName picture))
+					{
+						return new PictureElement(data.Name, picture);
 					}
 
 					IconName? icon = PageFromData.IconOf(data);
@@ -284,6 +314,9 @@ namespace EveOPreview.View.Windowless
 						box.AlignTop = data.Align == "flex-start" || data.Align == "start";
 					}
 
+					// The ring on the box only where the drawing focuses its box and not the check box (04's .cb .box.foc-out)
+					box.RingOnBox = !PageFromData.DrawnIn(data, ElementStates.Focused) && PageFromData.DrawnParts(data).Any(d => PageFromData.DrawnIn(d, ElementStates.Focused));
+
 					return box;
 				case nameof(ElementKind.Segmented):
 					return new SegmentedElement(data.Name, PageFromData.Parts(data, texts, language), Enum.TryParse(data.Style, out SegmentedStyle seg) ? seg : SegmentedStyle.Fill);
@@ -295,9 +328,35 @@ namespace EveOPreview.View.Windowless
 					return new SliderElement(data.Name, Enum.TryParse(data.Style, out SliderStyle slider) ? slider : SliderStyle.Flat);
 				case nameof(ElementKind.ColorTile):
 					return new ColorTileElement(data.Name, Color.Empty, Enum.TryParse(data.Style, out TileStyle tile) ? tile : TileStyle.Wide);
+				case nameof(ElementKind.MarkerSlot):
+					return new MarkerSlotElement(data.Name, PageFromData.TokenOf(data, "mark") ?? textToken);
+				case nameof(ElementKind.NumberBox):
+					return PageFromData.NumberBox(data, text);
+				case nameof(ElementKind.Toggle):
+					return PageFromData.Toggle(data);
+				case nameof(ElementKind.Radio):
+					return PageFromData.Radio(data);
+				case nameof(ElementKind.Accordion):
+					return PageFromData.Accordion(data, texts, language);
 				default:
 					return PageFromData.Box(data);
 			}
+		}
+
+		// Each run's own text token, where its inline element records one (null: none does)
+		private static IReadOnlyDictionary<string, Token> RunInks(ElementData data)
+		{
+			Dictionary<string, Token> inks = new Dictionary<string, Token>();
+			foreach (string run in data.Text?.Runs ?? new List<string>())
+			{
+				ElementData inline = data.Children.FirstOrDefault(c => c.Name == run);
+				if (inline != null && PageFromData.TokenOf(inline, "text") is Token ink)
+				{
+					inks[run] = ink;
+				}
+			}
+
+			return inks.Count > 0 ? inks : null;
 		}
 
 		private static ElementData Descendant(ElementData data)
@@ -323,15 +382,12 @@ namespace EveOPreview.View.Windowless
 				return null;
 			}
 
-			// A body that scrolls past the ceiling is an element of its own, which shows its children inside it only; a box with a text of its
-			// own draws it (06's footer)
-			BoxElement box = new BoxElement(data.Name)
-			{
-				Fill = fill,
-				Radius = data.Radius?[0] ?? 0f,
-				Clips = data.ScrollPastCeiling,
-				TextInk = data.Text != null ? PageFromData.TokenOf(data, "text") ?? Token.Text : (Token?)null,
-			};
+			// A body that scrolls past the ceiling is an element of its own, which shows its children inside it only and scrolls them
+			// (ScrollBoxElement); a box with a text of its own draws it (06's footer)
+			BoxElement box = data.ScrollPastCeiling ? new ScrollBoxElement(data.Name, data.PadAt(2)) : new BoxElement(data.Name);
+			box.Fill = fill;
+			box.Radius = data.Radius?[0] ?? 0f;
+			box.TextInk = data.Text != null ? PageFromData.TokenOf(data, "text") ?? Token.Text : (Token?)null;
 			// The border: its sides as drawn where they differ (E24), else one token on the sides that have a width; a 1 px border all round is
 			// the box's own (its corners follow the radius), any other border is drawn side by side, a left-only one and wider ones included
 			float[] widths = data.Border ?? new float[4];

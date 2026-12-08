@@ -1,0 +1,151 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using EveOPreview.View.Windowless.Layout;
+
+namespace EveOPreview.View.Windowless
+{
+	/// <summary>
+	/// The controls PageFromData builds from the data's number box, toggle, radio and section (step 2, grouped A1): each as its kind, in the
+	/// state the mock-up draws it. The parts a kind draws itself (the arrow column, the track, the circle, the section's header) are no
+	/// elements; a label beside a toggle or a radio is a text of its own, laid out where the mock-up draws it, as a check box's label is, and a
+	/// press on it acts on its control
+	/// </summary>
+	public static partial class PageFromData
+	{
+		// Whether the node is drawn in a state (the data may name several: "Disabled, Checked")
+		private static bool DrawnIn(ElementData data, ElementStates state)
+		{
+			return data != null && Enum.TryParse(data.State, out ElementStates states) && (states & state) != 0;
+		}
+
+		private static bool HasClass(ElementData data, string name)
+		{
+			return data?.Classes != null && data.Classes.Split(' ').Contains(name);
+		}
+
+		/// <summary>
+		/// The state looks a recorded element takes where 00 draws its class apart (R-124): a small icon button (.btn.ico-xs) takes 04's (00
+		/// section 1, "04 .ico-xs"), 07's its own (00's .i07: its hover and pressed are 07's .btn's, its greyed look its own), 03's are its
+		/// .btn's (00's .i03); the cell controls take theirs with the grid cell (step 6)
+		/// </summary>
+		private static void TakeLookVariant(Element element, ElementData data, Built built)
+		{
+			if (element is ButtonElement button && PageFromData.HasClass(data, "ico-xs") && button.Style == ButtonStyle.Normal)
+			{
+				string page = built.Page ?? string.Empty;
+				button.LookVariant = page.StartsWith("04-", StringComparison.Ordinal) ? "IconXs" : page.StartsWith("07-", StringComparison.Ordinal) ? "IconXs07" : null;
+			}
+		}
+
+		// The parts a kind draws itself, in reading order
+		private static IEnumerable<ElementData> DrawnParts(ElementData data)
+		{
+			return data.Descendants().Skip(1).Where(d => d.DrawnBy == data.Name);
+		}
+
+		/// <summary>
+		/// The scroll bar a node draws beside its scrolling body (03's .ms-scroll-wrap with its .vsb and .thumb parts): a ScrollBarElement at the
+		/// gutter's place, bound to the body, its thumb inset, as wide and as long as drawn
+		/// </summary>
+		private static void AddScrollBar(Element parent, ElementData data, Built built)
+		{
+			ElementData gutter = PageFromData.DrawnParts(data).FirstOrDefault(d => PageFromData.HasClass(d, "vsb"));
+			ElementData thumb = gutter == null ? null : PageFromData.DrawnParts(data).FirstOrDefault(d => PageFromData.HasClass(d, "thumb"));
+			ElementData body = data.Descendants().FirstOrDefault(d => d.ScrollPastCeiling);
+			if (thumb == null || body == null || !(built.Elements.TryGetValue(body.Key, out Element made) && made is ScrollBoxElement scroll))
+			{
+				return;
+			}
+
+			// The thumb's inset from the side its CSS sets: its top, or its bottom where the drawn thumb of a scrolled state stands at the end
+			// (03's borin-kestrel-2, bottom:4px); the box's own place only where neither is set in px
+			float inset = PageFromData.AbsPx(thumb, 0) ?? PageFromData.AbsPx(thumb, 2) ?? (thumb.Box.Top - gutter.Box.Top);
+			ScrollBarElement bar = new ScrollBarElement(gutter.Name, scroll, PageFromData.TokenOf(gutter, "fill") ?? Token.ScrollTrack, gutter.Border?[3] > 0f ? PageFromData.TokenOf(gutter, "border") : null,
+				PageFromData.TokenOf(thumb, "fill") ?? Token.ScrollThumb, thumb.Box.Left - gutter.Box.Left, inset, thumb.Box.Width, thumb.Box.Height, thumb.Radius?[0] ?? 0f);
+			parent.Add(bar);
+			built.Elements[gutter.Key] = bar;
+			built.Links[bar] = new LayoutLink { Node = gutter.Name };
+		}
+
+		/// <summary>An absolute box's side (0 top, 1 right, 2 bottom, 3 left) where its CSS sets it in px</summary>
+		private static float? AbsPx(ElementData data, int side)
+		{
+			string value = data.Abs != null && data.Abs.Length > side ? data.Abs[side] : null;
+			return value != null && value.EndsWith("px", StringComparison.Ordinal)
+				&& float.TryParse(value.Substring(0, value.Length - 2), NumberStyles.Float, CultureInfo.InvariantCulture, out float px) ? px : (float?)null;
+		}
+
+		/// <summary>
+		/// A number box (.num, 01 462-478, 02, 03's compact .num with .ud, 07): its arrow column as wide as drawn (07's 14 px), and the value the
+		/// mock-up draws (its sample, README 8.8; a page sets its own) with its digits after the point, inside the box's bounds
+		/// </summary>
+		private static NumberBoxElement NumberBox(ElementData data, string text)
+		{
+			NumberBoxStyle style = Enum.TryParse(data.Style, out NumberBoxStyle drawnStyle) ? drawnStyle : NumberBoxStyle.Wide;
+			NumberBoxElement box = new NumberBoxElement(data.Name, style) { Enabled = !PageFromData.DrawnIn(data, ElementStates.Disabled) };
+			ElementData column = PageFromData.DrawnParts(data).FirstOrDefault(d => PageFromData.HasClass(d, "nsp") || PageFromData.HasClass(d, "ud"));
+			if (column != null && column.BoxValues != null && column.Box.Width > 0f)
+			{
+				box.ArrowColumn = column.Box.Width;
+			}
+
+			if (decimal.TryParse(text, NumberStyles.Number, CultureInfo.InvariantCulture, out decimal drawn))
+			{
+				int point = text.IndexOf('.');
+				box.DecimalPlaces = point < 0 ? 0 : text.Length - point - 1;
+				box.Minimum = Math.Min(0m, drawn);
+				box.Maximum = Math.Max(box.Maximum, drawn);
+				box.Number = drawn;
+			}
+
+			return box;
+		}
+
+		/// <summary>
+		/// A toggle (.tgl-wrap with its .tgl, 02 236-252): the wrapper is the toggle, its track a part it draws, on and greyed as the track or the
+		/// wrapper is drawn; its label is the wrapper's text of its own
+		/// </summary>
+		private static ToggleElement Toggle(ElementData data)
+		{
+			ElementData track = PageFromData.DrawnParts(data).FirstOrDefault(d => d.Kind == nameof(ElementKind.Toggle)) ?? data;
+			return new ToggleElement(data.Name, string.Empty, Enum.TryParse(data.Style, out ToggleStyle style) ? style : ToggleStyle.Small)
+			{
+				On = PageFromData.DrawnIn(track, ElementStates.Checked),
+				Enabled = !PageFromData.DrawnIn(data, ElementStates.Disabled) && !PageFromData.DrawnIn(track, ElementStates.Disabled),
+			};
+		}
+
+		/// <summary>
+		/// A radio (.rb with its .rad, 03 206-216): selected where its circle is drawn on (.rad.on); the radios under one box are one group
+		/// </summary>
+		private static RadioElement Radio(ElementData data)
+		{
+			ElementData circle = PageFromData.DrawnParts(data).FirstOrDefault();
+			return new RadioElement(data.Name, string.Empty, data.Parent?.Name, Enum.TryParse(data.Style, out RadioStyle style) ? style : RadioStyle.Plain)
+			{
+				Selected = PageFromData.HasClass(circle, "on") || PageFromData.DrawnIn(data, ElementStates.Checked),
+				Enabled = !PageFromData.DrawnIn(data, ElementStates.Disabled),
+			};
+		}
+
+		/// <summary>
+		/// A collapsible section (.acc-item, 03 431-461): its header's title and value are parts it draws (the value in the accent's light blue
+		/// where drawn .set), open and greyed as drawn; its body is a box of its own, shown while it is open
+		/// </summary>
+		private static AccordionElement Accordion(ElementData data, LayoutTexts texts, string language)
+		{
+			List<ElementData> words = PageFromData.DrawnParts(data).Where(d => d.Text != null).ToList();
+			ElementData value = words.Skip(1).FirstOrDefault();
+			AccordionElement section = new AccordionElement(data.Name, words.Count > 0 ? PageFromData.TextOf(words[0], texts, language) : string.Empty)
+			{
+				ValueText = value != null ? PageFromData.TextOf(value, texts, language) : null,
+				ValueSet = PageFromData.HasClass(value, "set"),
+				Enabled = !PageFromData.DrawnIn(data, ElementStates.Disabled),
+			};
+			section.Open = PageFromData.DrawnIn(data, ElementStates.Open);
+			return section;
+		}
+	}
+}

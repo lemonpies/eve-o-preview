@@ -15,7 +15,8 @@ namespace EveOPreview.View.Windowless
 		private bool _movingWindow;
 		private Point _moveStartScreen;
 		private Point _moveStartWindow;
-		private LabelElement _tooltipLabel;
+		// The user-data name under the pointer, cut or not (its tooltip shows while it is cut: Canvas.TooltipLabel)
+		private LabelElement _hoverName;
 
 		/// <summary>The element being dragged, or null.</summary>
 		public Element DraggedElement => this._drag;
@@ -28,7 +29,7 @@ namespace EveOPreview.View.Windowless
 		/// cut): the one under the pointer, else the one in the keyboard focus's mark (00 section 8: "on hover or keyboard focus"); drawn as 00
 		/// section 8 draws it (Canvas.Tooltip.cs)
 		/// </summary>
-		public string TooltipText => this.TooltipLabel?.Text;
+		public string TooltipText => this.TooltipLabel is LabelElement label ? Canvas.TipTextOf(label) : null;
 
 		/// <summary>The deepest shown element at a logical point (the last painted on top), the root when none.</summary>
 		public Element HitTest(PointF point)
@@ -87,11 +88,11 @@ namespace EveOPreview.View.Windowless
 		{
 			// The hover is the element the pointer would act on; the tooltip is the cut text under it
 			Element hovered = Canvas.ActorOf(element) ?? element;
-			LabelElement cut = element is LabelElement label && label.UserData && label.IsCut ? label : null;
-			if (!ReferenceEquals(cut, this._tooltipLabel))
+			LabelElement name = element is LabelElement label && label.UserData ? label : null;
+			if (!ReferenceEquals(name, this._hoverName))
 			{
-				this._tooltipLabel = cut;
-				this.Invalidate();
+				this._hoverName = name;
+				this.SyncTooltip();
 			}
 
 			if (ReferenceEquals(hovered, this._hovered))
@@ -129,13 +130,21 @@ namespace EveOPreview.View.Windowless
 			}
 
 			Element before = this._focused;
+			bool focusTaken = false;
 			for (Element walk = hit; walk != null; walk = walk.Parent)
 			{
 				if (walk.Focusable)
 				{
 					this.FocusElement(walk);
+					focusTaken = true;
 					break;
 				}
+			}
+
+			// A press off an element that gives up the focus so (the search box), where nothing else takes it
+			if (!focusTaken && before != null && before.LeavesOnPressElsewhere && !System.Linq.Enumerable.Contains(before.Descendants(), hit))
+			{
+				this.FocusElement(null);
 			}
 
 			this.PressBroughtFocus = !ReferenceEquals(before, this._focused);

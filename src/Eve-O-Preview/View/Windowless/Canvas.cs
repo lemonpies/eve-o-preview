@@ -16,7 +16,7 @@ namespace EveOPreview.View.Windowless
 	public partial class Canvas : Control
 	{
 		private readonly RootElement _root;
-		private float? _testScale;
+		private float? _givenScale;
 		private Palette _palette;
 		private string _language = EngineFonts.CurrentLanguage;
 		private Element _hovered;
@@ -56,6 +56,7 @@ namespace EveOPreview.View.Windowless
 			{
 				this._palette = value;
 				this.Invalidate();
+				this.SyncTooltip();
 			}
 		}
 
@@ -73,16 +74,26 @@ namespace EveOPreview.View.Windowless
 			}
 		}
 
-		/// <summary>The engine's scale: the window's DPI over 96, or the test's (SetTestScale).</summary>
-		public float EngineScale => this._testScale ?? (this.DeviceDpi / 96f);
+		/// <summary>The engine's scale: the window's DPI over 96, or the one its window gives it (UseScale) or a test's (SetTestScale).</summary>
+		public float EngineScale => this._givenScale ?? (this.DeviceDpi / 96f);
 
-		/// <summary>The test seam of scaling: the canvas lays out and draws at this scale (1.5 for 150 %); only tests set it.</summary>
-		internal void SetTestScale(float scale)
+		/// <summary>
+		/// The scale the canvas's window gives it, where that isn't the DPI's (the settings window scaled by its own factor; 1173's R8-8: the
+		/// window called the test seam for it): the canvas lays out and draws at it from now on
+		/// </summary>
+		public void UseScale(float scale)
 		{
-			this._testScale = scale;
+			this._givenScale = scale;
 			this.LayOut();
+			// The due pass places the hidden boxes (M1); a canvas not built from data places them here
 			this.LayoutHiddenControls();
 			this.Invalidate();
+		}
+
+		/// <summary>The test seam of scaling: the canvas lays out and draws at this scale (1.5 for 150 %), as UseScale does.</summary>
+		internal void SetTestScale(float scale)
+		{
+			this.UseScale(scale);
 		}
 
 		/// <summary>A logical size in device px at the canvas's scale.</summary>
@@ -200,7 +211,6 @@ namespace EveOPreview.View.Windowless
 			this.PaintFocus(context);
 			this.PaintDrop(context);
 			this.PaintFloat(context);
-			this.SyncTooltip();
 			if (this.WindowRadius > 0f)
 			{
 				context.WindowEdge(whole, this.WindowRadius, this.Background);
@@ -276,6 +286,15 @@ namespace EveOPreview.View.Windowless
 
 		internal void InvalidateElement(Element element)
 		{
+			// What a screen reader reached in it may have changed
+			this.AccessibleChanged(element);
+
+			// A user-data name that changed (its text or its place) may start or stop being cut: the tooltip follows it (performance review W7)
+			if (element is LabelElement name && name.UserData)
+			{
+				this.SyncTooltip();
+			}
+
 			// Off screen nothing is repainted, and a due pass repaints the whole canvas: reading the element's bounds here would run that pass
 			// at once (performance review M1, batch-2 review finding 1)
 			if (this.OnScreen && !this._layoutDue)
@@ -317,7 +336,13 @@ namespace EveOPreview.View.Windowless
 				element?.FocusChanged(true);
 				old?.Invalidate();
 				element?.Invalidate();
+				for (Element walk = element?.Parent; walk != null; walk = walk.Parent)
+				{
+					walk.ShowDescendant(element);
+				}
+
 				this.FocusMoved();
+				this.SyncTooltip();
 			}
 		}
 
@@ -341,6 +366,28 @@ namespace EveOPreview.View.Windowless
 		/// list or slider. True when the key was used
 		/// </summary>
 		public bool PressKey(Keys keyData)
+		{
+			Keys before = this._pressingKey;
+			this._pressingKey = keyData & Keys.KeyCode;
+			try
+			{
+				return this.ActOnKey(keyData);
+			}
+			finally
+			{
+				this._pressingKey = before;
+			}
+		}
+
+		/// <summary>
+		/// The key whose press the canvas acts on now (PressKey), or none: an element acting on Space or Enter reads which key it was (the key
+		/// box's "×" holds it, so its repeats don't start a capture: the coordinator's F3 of 2026-12-08)
+		/// </summary>
+		internal Keys PressingKey => this._pressingKey;
+
+		private Keys _pressingKey;
+
+		private bool ActOnKey(Keys keyData)
 		{
 			Keys key = keyData & Keys.KeyCode;
 			bool shift = (keyData & Keys.Shift) == Keys.Shift;
@@ -550,6 +597,7 @@ namespace EveOPreview.View.Windowless
 			{
 				this.FocusVisible = true;
 				this._focused?.Invalidate();
+				this.SyncTooltip();
 			}
 		}
 
@@ -559,6 +607,7 @@ namespace EveOPreview.View.Windowless
 			{
 				this.FocusVisible = false;
 				this._focused?.Invalidate();
+				this.SyncTooltip();
 			}
 		}
 
@@ -626,7 +675,7 @@ namespace EveOPreview.View.Windowless
 					}
 				}
 
-				this._accessible.Remove(gone);
+				this.ForgetAccessible(gone);
 			}
 		}
 
@@ -640,8 +689,8 @@ namespace EveOPreview.View.Windowless
 		/// <summary>The element whose popup (a list or a menu) is open, or null.</summary>
 		public Element OpenPopupOwner => this._openPopup?.Anchor;
 
-		/// <summary>The test scale, if a test set one (a popup takes its owner's).</summary>
-		internal float? TestScale => this._testScale;
+		/// <summary>The scale the window (UseScale) or a test gave the canvas, if one did: a popup takes its owner's.</summary>
+		internal float? GivenScale => this._givenScale;
 
 		internal void PopupOpened(IPopupOwner owner)
 		{
@@ -715,6 +764,12 @@ namespace EveOPreview.View.Windowless
 			if (!this.Controls.Contains(control))
 			{
 				this.Controls.Add(control);
+			}
+
+			// A due pass places it when it runs, as LayoutHiddenControls does (M1): reading the element's bounds now would run it (the F1)
+			if (this._layoutDue && !this._layingOut)
+			{
+				return;
 			}
 
 			this.PlaceHiddenControl(element, control);
