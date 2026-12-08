@@ -91,8 +91,6 @@ namespace EveOPreview.Configuration
 		bool LockThumbnailLocation { get; set; }
 		bool ThumbnailSnapToGrid { get; set; }
 		bool CoreAffinity { get; set; }
-		int ThumbnailSnapToGridSizeX { get; set; }
-		int ThumbnailSnapToGridSizeY { get; set; }
 
 		bool EnableActiveClientHighlight { get; set; }
 		Color ActiveClientHighlightColor { get; set; }

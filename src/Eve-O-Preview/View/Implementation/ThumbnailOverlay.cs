@@ -35,7 +35,7 @@ namespace EveOPreview.View
 		private Image _fakeImage;
 		private bool _fakeImageAnimating;
 		private readonly EventHandler _fakeImageFrameChanged;
-		private DashStyle _showBorderDashStyle = DashStyle.Solid;
+		private OutlineStyle _showBorderStyle = OutlineStyle.Solid;
 		#endregion
 
 		// Topmost for the window's creation; set by ThumbnailView.SetTopMost, which doesn't use Form.TopMost
@@ -174,7 +174,7 @@ namespace EveOPreview.View
 			this._showBorder = showBorder;
 			this._showBorderColour = borderColor;
 			this._showBorderWidth = borderWidth;
-			this._showBorderDashStyle = (DashStyle)ds;
+			this._showBorderStyle = ds;
 			this.PaintVersion++;
 		}
 
@@ -493,12 +493,26 @@ namespace EveOPreview.View
 			}
 
 			// main border
-			using (Pen pp = new Pen(_showBorderColour, _showBorderWidth))
+			using (Pen pp = ThumbnailOverlay.BorderPen(_showBorderColour, _showBorderWidth, _showBorderStyle))
 			{
-				pp.DashStyle = _showBorderDashStyle;
 				e.Graphics.DrawRectangle(pp, halfSize, halfSize, ClientSize.Width - _showBorderWidth, ClientSize.Height - _showBorderWidth);
 			}
 		}
+
+		// The highlight's line in its colour and thickness t: Solid, or Dash as dash 3t, gap 2t (the Dummy canvas's 1 px dashed lines are
+		// 3 on, 2 off). GDI+ scales a dash pattern by the pen's width, so the pattern is { 3, 2 } at every thickness
+		internal static Pen BorderPen(Color colour, int width, OutlineStyle style)
+		{
+			Pen pen = new Pen(colour, width);
+			if (style == OutlineStyle.Dash)
+			{
+				pen.DashPattern = ThumbnailOverlay.DashPattern;
+			}
+
+			return pen;
+		}
+
+		private static readonly float[] DashPattern = { 3F, 2F };
 
 		// The markers' border (ActiveBorder), then its end once it has run out
 		private void ShowAlert(PaintEventArgs e)

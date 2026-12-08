@@ -528,14 +528,6 @@ namespace EveOPreview.View
 					this.ThumbnailSnapToGrid = (bool)entry.DefaultValue;
 					this.OptionChanged_Handler(this.ThumbnailSnapToGridCheckBox, EventArgs.Empty);
 					break;
-				case "ThumbnailSnapToGridSizeX":
-					this.ThumbnailSnapToGridSizeX = (int)entry.DefaultValue;
-					this.OptionChanged_Handler(this.ThumbnailSnapToGridSizeXNumericEdit, EventArgs.Empty);
-					break;
-				case "ThumbnailSnapToGridSizeY":
-					this.ThumbnailSnapToGridSizeY = (int)entry.DefaultValue;
-					this.OptionChanged_Handler(this.ThumbnailSnapToGridSizeYNumericEdit, EventArgs.Empty);
-					break;
 				case "EnableThumbnailZoom":
 					this.EnableThumbnailZoom = (bool)entry.DefaultValue;
 					this.OptionChanged_Handler(this.EnableThumbnailZoomCheckBox, EventArgs.Empty);

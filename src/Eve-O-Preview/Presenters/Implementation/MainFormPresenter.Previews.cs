@@ -21,8 +21,6 @@ namespace EveOPreview.Presenters
 			this.View.ThumbnailSize = this._configuration.ThumbnailSize;
 			this.View.EnableThumbnailSnap = this._configuration.EnableThumbnailSnap;
 			this.View.ThumbnailSnapToGrid = this._configuration.ThumbnailSnapToGrid;
-			this.View.ThumbnailSnapToGridSizeX = this._configuration.ThumbnailSnapToGridSizeX;
-			this.View.ThumbnailSnapToGridSizeY = this._configuration.ThumbnailSnapToGridSizeY;
 			this.View.PreventPreviewColor = this._configuration.PreventPreviewColor;
 			this.View.PreventPreviewImage = this._configuration.PreventPreviewImage ?? string.Empty;
 			this.View.EnableThumbnailZoom = this._configuration.ThumbnailZoomEnabled;

@@ -76,17 +76,17 @@ namespace EveOPreview.Configuration.Implementation
 		#endregion
 
 		#region Snap to Grid
-		public const int SnapToGridSizeMin = 1;
-		public const int SnapToGridSizeMax = 999999;
-
-		public const int SnapToGridSizeXDefault = 100;
-		public const int SnapToGridSizeYDefault = 50;
+		// The grid's distance is fixed (the 02 mock-up draws the snap switch without the two size boxes): a profile that still
+		// holds ThumbnailSnapToGrid's old SizeX / SizeY keys loads, and they are no longer read or written
+		public const int SnapToGridDistanceX = 100;
+		public const int SnapToGridDistanceY = 50;
 		#endregion
 
 		#region Enum Fallbacks
 		public const CaptionBarStyle CaptionOnClientsStyleDefault = CaptionBarStyle.DoNothing;
 		public const AnimationStyle WindowsAnimationStyleDefault = AnimationStyle.NoAnimationGlobal;
-		// A solid line by default (was DashDotDot); a saved profile always holds its own style and keeps it
+		// A solid line by default (was dash-dot-dot); a saved profile always holds its own style and keeps it (a style of earlier other
+		// than Solid as Dash, ThumbnailConfiguration.LoadedOutlineStyle)
 		public const OutlineStyle ActiveClientHighlightDashStyleDefault = OutlineStyle.Solid;
 		public const ZoomAnchor ThumbnailZoomAnchorDefault = ZoomAnchor.NW;
 		public const ZoomAnchor OverlayLabelAnchorDefault = ZoomAnchor.NW;

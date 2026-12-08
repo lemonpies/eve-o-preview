@@ -76,10 +76,6 @@ namespace EveOPreview.View
 			PreventPreviewColorButton = new ColorSwatch();
 			PreventPreviewsCheckBox = new CheckBox();
 			ThumbnailSnapToGridCheckBox = new CheckBox();
-			ThumbnailSnapToGridSizeYNumericEdit = new NumericUpDown();
-			SnapYLabel = new Label();
-			ThumbnailSnapToGridSizeXNumericEdit = new NumericUpDown();
-			SnapXLabel = new Label();
 			LockThumbnailLocationCheckbox = new CheckBox();
 			ThumbnailOpacityTrackBar = new TrackBar();
 			EnableThumbnailZoomCheckBox = new CheckBox();
@@ -129,8 +125,6 @@ namespace EveOPreview.View
 			GeneralSettingsPanel.SuspendLayout();
 			ThumbnailTabPage.SuspendLayout();
 			ThumbnailSettingsPanel.SuspendLayout();
-			((System.ComponentModel.ISupportInitialize)ThumbnailSnapToGridSizeYNumericEdit).BeginInit();
-			((System.ComponentModel.ISupportInitialize)ThumbnailSnapToGridSizeXNumericEdit).BeginInit();
 			((System.ComponentModel.ISupportInitialize)ThumbnailOpacityTrackBar).BeginInit();
 			ZoomSettingsPanel.SuspendLayout();
 			((System.ComponentModel.ISupportInitialize)ThumbnailZoomFactorNumericEdit).BeginInit();
@@ -334,10 +328,6 @@ namespace EveOPreview.View
 			ThumbnailSettingsPanel.Controls.Add(PreventPreviewsCheckBox);
 			ThumbnailSettingsPanel.Controls.Add(ShowThumbnailFramesCheckBox);
 			ThumbnailSettingsPanel.Controls.Add(ThumbnailSnapToGridCheckBox);
-			ThumbnailSettingsPanel.Controls.Add(ThumbnailSnapToGridSizeYNumericEdit);
-			ThumbnailSettingsPanel.Controls.Add(SnapYLabel);
-			ThumbnailSettingsPanel.Controls.Add(ThumbnailSnapToGridSizeXNumericEdit);
-			ThumbnailSettingsPanel.Controls.Add(SnapXLabel);
 			ThumbnailSettingsPanel.Controls.Add(LockThumbnailLocationCheckbox);
 			ThumbnailSettingsPanel.Controls.Add(ThumbnailOpacityTrackBar);
 			ThumbnailSettingsPanel.Controls.Add(OpacityLabel);
@@ -389,58 +379,6 @@ namespace EveOPreview.View
 			ThumbnailSnapToGridCheckBox.Text = "Snap previews to grid";
 			ThumbnailSnapToGridCheckBox.UseVisualStyleBackColor = true;
 			ThumbnailSnapToGridCheckBox.CheckedChanged += OptionChanged_Handler;
-			// 
-			// ThumbnailSnapToGridSizeYNumericEdit
-			// 
-			ThumbnailSnapToGridSizeYNumericEdit.BackColor = SystemColors.Window;
-			ThumbnailSnapToGridSizeYNumericEdit.BorderStyle = BorderStyle.FixedSingle;
-			ThumbnailSnapToGridSizeYNumericEdit.CausesValidation = false;
-			ThumbnailSnapToGridSizeYNumericEdit.Increment = new decimal(new int[] { 10, 0, 0, 0 });
-			ThumbnailSnapToGridSizeYNumericEdit.Location = new Point(173, 141);
-			ThumbnailSnapToGridSizeYNumericEdit.Margin = new Padding(4);
-			ThumbnailSnapToGridSizeYNumericEdit.Maximum = new decimal(new int[] { 999999, 0, 0, 0 });
-			ThumbnailSnapToGridSizeYNumericEdit.Minimum = new decimal(new int[] { 1, 0, 0, 0 });
-			ThumbnailSnapToGridSizeYNumericEdit.Name = "ThumbnailSnapToGridSizeYNumericEdit";
-			ThumbnailSnapToGridSizeYNumericEdit.Size = new Size(56, 23);
-			ThumbnailSnapToGridSizeYNumericEdit.TabIndex = 31;
-			ThumbnailSnapToGridSizeYNumericEdit.Value = new decimal(new int[] { 100, 0, 0, 0 });
-			ThumbnailSnapToGridSizeYNumericEdit.ValueChanged += OptionChanged_Handler;
-			// 
-			// SnapYLabel
-			// 
-			SnapYLabel.AutoSize = true;
-			SnapYLabel.Location = new Point(149, 143);
-			SnapYLabel.Margin = new Padding(4, 0, 4, 0);
-			SnapYLabel.Name = "SnapYLabel";
-			SnapYLabel.Size = new Size(14, 15);
-			SnapYLabel.TabIndex = 30;
-			SnapYLabel.Text = "Y:";
-			// 
-			// ThumbnailSnapToGridSizeXNumericEdit
-			// 
-			ThumbnailSnapToGridSizeXNumericEdit.BackColor = SystemColors.Window;
-			ThumbnailSnapToGridSizeXNumericEdit.BorderStyle = BorderStyle.FixedSingle;
-			ThumbnailSnapToGridSizeXNumericEdit.CausesValidation = false;
-			ThumbnailSnapToGridSizeXNumericEdit.Increment = new decimal(new int[] { 10, 0, 0, 0 });
-			ThumbnailSnapToGridSizeXNumericEdit.Location = new Point(86, 141);
-			ThumbnailSnapToGridSizeXNumericEdit.Margin = new Padding(4);
-			ThumbnailSnapToGridSizeXNumericEdit.Maximum = new decimal(new int[] { 999999, 0, 0, 0 });
-			ThumbnailSnapToGridSizeXNumericEdit.Minimum = new decimal(new int[] { 1, 0, 0, 0 });
-			ThumbnailSnapToGridSizeXNumericEdit.Name = "ThumbnailSnapToGridSizeXNumericEdit";
-			ThumbnailSnapToGridSizeXNumericEdit.Size = new Size(56, 23);
-			ThumbnailSnapToGridSizeXNumericEdit.TabIndex = 29;
-			ThumbnailSnapToGridSizeXNumericEdit.Value = new decimal(new int[] { 100, 0, 0, 0 });
-			ThumbnailSnapToGridSizeXNumericEdit.ValueChanged += OptionChanged_Handler;
-			// 
-			// SnapXLabel
-			// 
-			SnapXLabel.AutoSize = true;
-			SnapXLabel.Location = new Point(9, 143);
-			SnapXLabel.Margin = new Padding(4, 0, 4, 0);
-			SnapXLabel.Name = "SnapXLabel";
-			SnapXLabel.Size = new Size(43, 15);
-			SnapXLabel.TabIndex = 28;
-			SnapXLabel.Text = "X:";
 			// 
 			// LockThumbnailLocationCheckbox
 			// 
@@ -906,8 +844,6 @@ namespace EveOPreview.View
 			ThumbnailTabPage.ResumeLayout(false);
 			ThumbnailSettingsPanel.ResumeLayout(false);
 			ThumbnailSettingsPanel.PerformLayout();
-			((System.ComponentModel.ISupportInitialize)ThumbnailSnapToGridSizeYNumericEdit).EndInit();
-			((System.ComponentModel.ISupportInitialize)ThumbnailSnapToGridSizeXNumericEdit).EndInit();
 			((System.ComponentModel.ISupportInitialize)ThumbnailOpacityTrackBar).EndInit();
 			ZoomSettingsPanel.ResumeLayout(false);
 			ZoomSettingsPanel.PerformLayout();
@@ -949,10 +885,6 @@ namespace EveOPreview.View
 		private CheckBox MinimizeInactiveClientsCheckBox;
 		private CheckBox UnminimizeNextInCycleCheckBox;
         private CheckBox LockThumbnailLocationCheckbox;
-        private NumericUpDown ThumbnailSnapToGridSizeYNumericEdit;
-        private Label SnapYLabel;
-        private NumericUpDown ThumbnailSnapToGridSizeXNumericEdit;
-        private Label SnapXLabel;
         private CheckBox ThumbnailSnapToGridCheckBox;
         private Label OverlayPositionLabel;
         private Label OverlayLabelColourLabel;

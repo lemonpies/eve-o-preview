@@ -1,4 +1,5 @@
 using EveOPreview.Configuration;
+using EveOPreview.Configuration.Implementation;
 using EveOPreview.Mediator.Messages;
 using EveOPreview.Services.Interop;
 using EveOPreview.View;
@@ -573,7 +574,7 @@ namespace EveOPreview.Services
 			if (this._thumbnailViews.TryGetValue(id, out IThumbnailView dragged))
 			{
 				finalOffset = PreviewMoveAll.FinalOffset(new Rectangle(this._moveAllStarts[id], dragged.ThumbnailSize), offset,
-					this._configuration.ThumbnailSnapToGrid, this._configuration.ThumbnailSnapToGridSizeX, this._configuration.ThumbnailSnapToGridSizeY,
+					this._configuration.ThumbnailSnapToGrid, ThumbnailLimits.SnapToGridDistanceX, ThumbnailLimits.SnapToGridDistanceY,
 					this._windowManager.GetAllMonitorBounds(), this._windowManager.GetNearestWorkArea);
 			}
 

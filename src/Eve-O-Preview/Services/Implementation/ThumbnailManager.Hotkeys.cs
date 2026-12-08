@@ -464,35 +464,14 @@ namespace EveOPreview.Services
 		// toggle-hotkeys hotkey exists
 		private void ConfigureHotkeyHold()
 		{
-			// Once for each manager, however often the hotkeys are refreshed: before the first Configure, and before the
-			// toggle-hotkeys hotkey is registered, the only ways the hold leaves its start (hotkeys on)
-			this._hotkeyHold.ToggledOffChanged -= this.OnHotkeysToggledOff;
-			this._hotkeyHold.ToggledOffChanged += this.OnHotkeysToggledOff;
-
 			bool hasGlobalToggle = (this._configuration.ToggleHotkeysHotkeys ?? new List<string>()).Any(x => this._configuration.StringToKey(x) != Keys.None);
 			this._hotkeyHold.Configure(this._configuration.CaretDisable, this._configuration.ContextualDisable, hasGlobalToggle);
-		}
-
-		// The contract: a player can always see that the toggle-hotkeys hotkey holds their hotkeys off, whatever their
-		// highlight settings. Each edge goes to every preview (a hidden one shows its mark when it is shown again); a preview
-		// that comes while they are off gets it in RegisterClientHotkey. The view draws the mark and keeps the player's own
-		// highlight as it was (ThumbnailView.SetHotkeysOffMark)
-		private void OnHotkeysToggledOff(bool off)
-		{
-			foreach (IThumbnailView view in this._thumbnailViews.Values)
-			{
-				view.SetHotkeysOffMark(off);
-			}
 		}
 
 		// A client's own hotkey, by its name. A name several windows share has it on one of them only: the first to come,
 		// then the next when that one goes or changes its name (previousKey: the name it had, when it changes)
 		private void RegisterClientHotkey(IThumbnailView view, string previousKey = null)
 		{
-			// Every preview that joins the live ones comes here (a new window, one back within its grace): it shows the
-			// hotkeys-off mark as the others do (OnHotkeysToggledOff)
-			view.SetHotkeysOffMark(this._hotkeyHold.IsToggledOff);
-
 			if ((previousKey != null) && (previousKey != view.Title))
 			{
 				this.ForgetClientHotkeyFailure(previousKey);
