@@ -9,14 +9,14 @@ namespace EveOPreview.View.Windowless
 	/// every value; when it holds its cap it becomes the older and a new one starts, and a value found in the older moves into the newer. Safe
 	/// on any number of threads: a value is a pure function of its key, so a race only makes or places it twice
 	/// </summary>
-	public sealed class GenerationCache<TKey, TValue>
+	internal sealed class GenerationCache<TKey, TValue>
 	{
 		private readonly int _cap;
 		private Generation _newer = new Generation();
 		private Generation _older = new Generation();
 
 		/// <summary>A cache whose newer generation holds at most <paramref name="cap"/> values.</summary>
-		public GenerationCache(int cap)
+		internal GenerationCache(int cap)
 		{
 			if (cap < 1)
 			{
@@ -27,7 +27,7 @@ namespace EveOPreview.View.Windowless
 		}
 
 		/// <summary>The key's value: the one kept, or the one <paramref name="make"/> makes, which is then kept.</summary>
-		public TValue Get(TKey key, Func<TKey, TValue> make)
+		internal TValue Get(TKey key, Func<TKey, TValue> make)
 		{
 			Generation newer = Volatile.Read(ref this._newer);
 			if (newer.Values.TryGetValue(key, out TValue value))
