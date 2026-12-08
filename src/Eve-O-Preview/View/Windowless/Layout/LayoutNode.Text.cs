@@ -107,9 +107,15 @@ namespace EveOPreview.View.Windowless.Layout
 
 		internal float OwnNeedW(LayoutPass pass)
 		{
-			// Drawn as in English: the English box, grown to fit a text MockupText measures a little wider; user data in a box drawn with an
-			// ellipsis never grows it (D5)
-			if (this.AsEnglish(pass) || (this.Text.Sample && this.Text.Ellipsis))
+			// User data in a box drawn with an ellipsis never grows it (D5), not even by what MockupText measures wider than the browser: the
+			// mock-up draws it cut (04-members excerpt-2's 'Maximilian von Ravenscroft-Voss', box 171.3 px, the browser's 172.52; 09:07Z)
+			if (this.Text.Sample && this.Text.Ellipsis)
+			{
+				return this.Floor.Width;
+			}
+
+			// Drawn as in English: the English box, grown to fit a text MockupText measures a little wider
+			if (this.AsEnglish(pass))
 			{
 				return this.Floor.Width + this.EnglishOver(pass);
 			}

@@ -174,27 +174,30 @@ namespace EveOPreview.View.Windowless
 			return x + width + LabelGap;
 		}
 
-		/// <summary>A colour chosen by the field, the bar or a tile (the hue kept where the colour has none).</summary>
-		internal void ChooseHsv(float hue, float saturation, float brightness)
+		/// <summary>
+		/// A colour chosen by the field, the bar or a tile (the hue kept where the colour has none). by: the part that chose it, whose canvas is
+		/// repainted where the picker itself stands on none (a page built from its record: PageFromData.Picker.cs)
+		/// </summary>
+		internal void ChooseHsv(float hue, float saturation, float brightness, Element by = null)
 		{
 			this.Hue = Math.Max(0f, Math.Min(360f, hue));
 			this.Saturation = Math.Max(0f, Math.Min(1f, saturation));
 			this.Brightness = Math.Max(0f, Math.Min(1f, brightness));
-			this.ShowValue(Palette.FromHsv(this.Hue, this.Saturation, this.Brightness));
+			this.ShowValue(Palette.FromHsv(this.Hue, this.Saturation, this.Brightness), by);
 		}
 
 		/// <summary>A colour chosen whole (a preset tile, the hex, R, G or B).</summary>
-		internal void ChooseColor(Color color)
+		internal void ChooseColor(Color color, Element by = null)
 		{
 			(float hue, float saturation, float brightness) = Palette.ToHsv(color);
 			// A grey has no hue: the bar's mark stays where it was
 			this.Hue = saturation > 0f && brightness > 0f ? hue : this.Hue;
 			this.Saturation = saturation;
 			this.Brightness = brightness;
-			this.ShowValue(color);
+			this.ShowValue(color, by);
 		}
 
-		private void ShowValue(Color? color)
+		private void ShowValue(Color? color, Element by = null)
 		{
 			if (color.HasValue)
 			{
@@ -219,7 +222,7 @@ namespace EveOPreview.View.Windowless
 			}
 
 			this._updating = false;
-			this.Canvas?.Invalidate();
+			(this.Canvas ?? by?.Canvas)?.Invalidate();
 			if (color.HasValue)
 			{
 				this.ValueChanged?.Invoke(this, EventArgs.Empty);
@@ -276,8 +279,8 @@ namespace EveOPreview.View.Windowless
 
 			private readonly ColorPickerBody _picker;
 
-			public ColorFieldElement(ColorPickerBody picker)
-				: base("Field")
+			public ColorFieldElement(ColorPickerBody picker, string name = "Field")
+				: base(name)
 			{
 				this._picker = picker;
 			}
@@ -309,7 +312,7 @@ namespace EveOPreview.View.Windowless
 					default: return false;
 				}
 
-				this._picker.ChooseHsv(this._picker.Hue, saturation, brightness);
+				this._picker.ChooseHsv(this._picker.Hue, saturation, brightness, this);
 				return true;
 			}
 
@@ -354,7 +357,7 @@ namespace EveOPreview.View.Windowless
 			private void Pick(PointF point)
 			{
 				RectangleF inner = this.Inner;
-				this._picker.ChooseHsv(this._picker.Hue, (point.X - inner.Left) / inner.Width, 1f - ((point.Y - inner.Top) / inner.Height));
+				this._picker.ChooseHsv(this._picker.Hue, (point.X - inner.Left) / inner.Width, 1f - ((point.Y - inner.Top) / inner.Height), this);
 			}
 
 			public override void Paint(PaintContext context)
@@ -388,8 +391,8 @@ namespace EveOPreview.View.Windowless
 
 			private readonly ColorPickerBody _picker;
 
-			public HueBarElement(ColorPickerBody picker)
-				: base("Hue")
+			public HueBarElement(ColorPickerBody picker, string name = "Hue")
+				: base(name)
 			{
 				this._picker = picker;
 			}
@@ -419,7 +422,7 @@ namespace EveOPreview.View.Windowless
 					return false;
 				}
 
-				this._picker.ChooseHsv(hue, this._picker.Saturation, this._picker.Brightness);
+				this._picker.ChooseHsv(hue, this._picker.Saturation, this._picker.Brightness, this);
 				return true;
 			}
 
@@ -468,7 +471,7 @@ namespace EveOPreview.View.Windowless
 			private void Pick(float y)
 			{
 				RectangleF inner = this.Inner;
-				this._picker.ChooseHsv(360f * Math.Max(0f, Math.Min(1f, (y - inner.Top) / inner.Height)), this._picker.Saturation, this._picker.Brightness);
+				this._picker.ChooseHsv(360f * Math.Max(0f, Math.Min(1f, (y - inner.Top) / inner.Height)), this._picker.Saturation, this._picker.Brightness, this);
 			}
 
 			public override void Paint(PaintContext context)
@@ -536,8 +539,8 @@ namespace EveOPreview.View.Windowless
 
 			private readonly ColorPickerBody _picker;
 
-			public PresetElement(ColorPickerBody picker, int index, Color color)
-				: base("Preset" + index)
+			public PresetElement(ColorPickerBody picker, int index, Color color, string name = null)
+				: base(name ?? "Preset" + index)
 			{
 				this._picker = picker;
 				this.Color = color;
@@ -569,7 +572,7 @@ namespace EveOPreview.View.Windowless
 
 			public override void Activate()
 			{
-				this._picker.ChooseColor(this.Color);
+				this._picker.ChooseColor(this.Color, this);
 			}
 
 			/// <summary>
