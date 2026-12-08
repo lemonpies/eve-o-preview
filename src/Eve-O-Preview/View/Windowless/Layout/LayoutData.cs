@@ -635,6 +635,13 @@ namespace EveOPreview.View.Windowless.Layout
 		public string Key { get; set; }
 
 		/// <summary>
+		/// A keyed part's own locale row (Windowless.t.&lt;key&gt;, or the override its element takes; the tools' locale_import walks the parts):
+		/// the part's text in each language. Null for a part that stays as written and for a list's separator (ListText.SeparatorKey)
+		/// </summary>
+		[JsonProperty("locale")]
+		public string Locale { get; set; }
+
+		/// <summary>
 		/// A slot row's values, as a text's: the part "Hotkey (F5)" is the row "Hotkey ({0})" with F5 in its slot 0, so each language's row
 		/// is drawn with them (E17)
 		/// </summary>

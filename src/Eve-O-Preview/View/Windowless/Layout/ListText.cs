@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using EveOPreview.Configuration.Implementation;
@@ -40,32 +41,39 @@ namespace EveOPreview.View.Windowless.Layout
 		}
 
 		/// <summary>
-		/// A recorded list's text in a language (LayoutPass.LocaleText): each item its row's text in the current language, found by its key on the
-		/// element of the same view that shows that row (the source where none does, or in English), with its slots filled; the separator
-		/// parts the language's separator
+		/// A recorded composed text in a language (LayoutPass.LocaleText): a list, or a text of keyed parts with no key of its own (03's More
+		/// settings hint). Each keyed part is its own locale row in the current language (TextPart.Locale; its source in English, and where the
+		/// locale has no row for it, as LocalizationExtensions.GetString falls back), with its slots filled; a list's separator parts are the
+		/// language's separator; a part with no key stays as written
 		/// </summary>
 		public static string Compose(ElementData element, string language)
 		{
-			ElementData root = element;
-			while (root.Parent != null)
-			{
-				root = root.Parent;
-			}
+			return ListText.Compose(element, language, LocalizationExtensions.GetString);
+		}
 
+		// The test seam: row gives a locale row's text in the current language, or the source where the locale has none
+		// (LocalizationExtensions.GetString); a test gives the final translations, which the locale doesn't hold yet
+		internal static string Compose(ElementData element, string language, Func<string, string, string> row)
+		{
 			Dictionary<string, string> locales = new Dictionary<string, string>();
-			foreach (ElementData node in root.Descendants().Where(d => d.Text?.Key != null && d.Text.Locale != null))
+			foreach (TextPart part in element.Text.Parts.Where(p => p.Key != null && p.Locale != null))
 			{
-				locales.TryAdd(node.Text.Key, node.Text.Locale);
+				locales.TryAdd(part.Key, part.Locale);
 			}
 
 			return SlotFill.Composed(element.Text, (key, source) =>
 			{
-				if (key == SeparatorKey)
+				if (language == LayoutPass.English)
 				{
-					return ListText.Separator(language);
+					return key == SeparatorKey ? EnglishSeparator : source;
 				}
 
-				return key == null || language == LayoutPass.English || !locales.TryGetValue(key, out string locale) ? source : LocalizationExtensions.GetString(locale, source);
+				if (key == SeparatorKey)
+				{
+					return row(SeparatorLocale, EnglishSeparator);
+				}
+
+				return key != null && locales.TryGetValue(key, out string locale) ? row(locale, source) : source;
 			}) ?? element.Text.Source;
 		}
 	}
