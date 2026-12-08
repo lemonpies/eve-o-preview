@@ -80,14 +80,24 @@ namespace EveOPreview.View.Windowless
 				context.VerticalHairline(device, false, this.RightLine.Value);
 			}
 
-			for (int i = 0; this.Sides != null && i < 4 && i < this.Sides.Length; i++)
+			BoxElement.PaintSides(context, this.Bounds, this.Sides, this.Dashed);
+		}
+
+		/// <summary>
+		/// A border drawn side by side (top, right, bottom, left; null or a width of 0: none) inside its bounds: a 1 px side a hairline on whole
+		/// device px (dashed where the border is), a wider one a band of its width. A box's and a label's own box (LabelElement.BoxSides)
+		/// </summary>
+		internal static void PaintSides(PaintContext context, RectangleF b, (float Width, Token Ink)?[] sides, bool dashed)
+		{
+			Rectangle device = context.Device(b);
+			for (int i = 0; sides != null && i < 4 && i < sides.Length; i++)
 			{
-				if (!(this.Sides[i] is (float width, Token ink)) || width <= 0f)
+				if (!(sides[i] is (float width, Token ink)) || width <= 0f)
 				{
 					continue;
 				}
 
-				if (width == 1f && this.Dashed)
+				if (width == 1f && dashed)
 				{
 					context.DashedSide(device, i, ink);
 					continue;
@@ -107,7 +117,6 @@ namespace EveOPreview.View.Windowless
 					continue;
 				}
 
-				RectangleF b = this.Bounds;
 				context.FillRect(i == 0 ? new RectangleF(b.Left, b.Top, b.Width, width) : i == 1 ? new RectangleF(b.Right - width, b.Top, width, b.Height)
 					: i == 2 ? new RectangleF(b.Left, b.Bottom - width, b.Width, width) : new RectangleF(b.Left, b.Top, width, b.Height), ink);
 			}
@@ -188,12 +197,15 @@ namespace EveOPreview.View.Windowless
 		public bool UserData { get; set; }
 
 		/// <summary>
-		/// The label's own box where it draws one (02's Dummy canvas labels, .dprev-lbl: a 1 px dashed border, radius 2; step 6): its fill and
-		/// border by token (null: none), its radius, and whether the border is dashed
+		/// The label's own box where its record draws one (.sbadge, .g.on, a table's header cell, 02's dashed .dprev-lbl; step 6): its fill
+		/// and 1 px border all round by token (null: none), or its border side by side as a box draws it (BoxElement.Sides), its radius, and
+		/// whether the border is dashed
 		/// </summary>
 		public Token? BoxFill { get; set; }
 
 		public Token? BoxBorder { get; set; }
+
+		public (float Width, Token Ink)?[] BoxSides { get; set; }
 
 		public float BoxRadius { get; set; }
 
@@ -228,14 +240,14 @@ namespace EveOPreview.View.Windowless
 
 		public override void Paint(PaintContext context)
 		{
-			this.PaintLook(context, this.BoxFill, this.BoxBorder, this.BoxDashed, null, this.Outline);
+			this.PaintLook(context, this.BoxFill, this.BoxBorder, this.BoxDashed, null, this.Outline, this.BoxSides);
 		}
 
 		/// <summary>
-		/// The label in a look (its own, or a dragged part's: NineCellElement): its box's fill and border, dashed or not, its text in a colour
-		/// (null: its own) with an outline (null: none)
+		/// The label in a look (its own, or a dragged part's: NineCellElement): its box's fill and border, dashed or not, and its border's
+		/// sides (null: none), its text in a colour (null: its own) with an outline (null: none)
 		/// </summary>
-		internal void PaintLook(PaintContext context, Ink? fill, Ink? border, bool dashed, Ink? text, Ink? outline)
+		internal void PaintLook(PaintContext context, Ink? fill, Ink? border, bool dashed, Ink? text, Ink? outline, (float Width, Token Ink)?[] sides = null)
 		{
 			if (fill.HasValue || border.HasValue)
 			{
@@ -248,6 +260,8 @@ namespace EveOPreview.View.Windowless
 					context.Box(this.Bounds, this.BoxRadius, fill, border);
 				}
 			}
+
+			BoxElement.PaintSides(context, this.Bounds, sides, dashed);
 
 			if (outline.HasValue)
 			{

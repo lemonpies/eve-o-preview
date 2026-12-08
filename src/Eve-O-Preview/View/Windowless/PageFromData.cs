@@ -243,15 +243,16 @@ namespace EveOPreview.View.Windowless
 			switch (data.Kind)
 			{
 				case nameof(ElementKind.Label):
-					// Its own box where the record draws it dashed (02's Dummy canvas labels; the solid boxes recorded on labels stay with their
-					// pages), and its text's outline (tokens.outline)
-					bool dashed = data.BorderStyle == "dashed";
+					// Its own box as the record draws it (the record is the drawing: .sbadge, .nsp, .g.on, a table's header cell, 02's dashed
+					// Dummy canvas labels; coordinator 2026-12-08T05:59Z), with its border as a box's, and its text's outline (tokens.outline)
+					(Token? boxBorder, (float Width, Token Ink)?[] boxSides) = PageFromData.BorderOf(data, PageFromData.TokenOf(data, "border"));
 					return new LabelElement(data.Name, text, role, textToken)
 					{
-						BoxFill = dashed ? PageFromData.TokenOf(data, "fill") : null,
-						BoxBorder = dashed ? PageFromData.TokenOf(data, "border") : null,
+						BoxFill = PageFromData.TokenOf(data, "fill"),
+						BoxBorder = boxBorder,
+						BoxSides = boxSides,
 						BoxRadius = data.Radius?[0] ?? 0f,
-						BoxDashed = dashed,
+						BoxDashed = data.BorderStyle == "dashed",
 						Outline = PageFromData.TokenOf(data, "outline"),
 						Wrap = data.Text?.Reflows == true,
 						Strike = data.Text?.Strike == true,
@@ -404,23 +405,27 @@ namespace EveOPreview.View.Windowless
 			box.Dashed = data.BorderStyle == "dashed";
 			box.Radius = data.Radius?[0] ?? 0f;
 			box.TextInk = data.Text != null ? PageFromData.TokenOf(data, "text") ?? Token.Text : (Token?)null;
-			// The border: its sides as drawn where they differ (E24), else one token on the sides that have a width; a 1 px border all round is
-			// the box's own (its corners follow the radius), any other border is drawn side by side, a left-only one and wider ones included
+			(box.Border, box.Sides) = PageFromData.BorderOf(data, border);
+			return box;
+		}
+
+		// A record's border as a box or a label draws it: its sides as drawn where they differ (E24), else one token on the sides that have a
+		// width; a 1 px border all round is the box's own (its corners follow the radius), any other border is drawn side by side, a left-only
+		// one and wider ones included
+		private static (Token? Border, (float Width, Token Ink)?[] Sides) BorderOf(ElementData data, Token? border)
+		{
 			float[] widths = data.Border ?? new float[4];
 			if (data.BorderSides is BorderSides sides)
 			{
-				box.Sides = new[] { sides.Top, sides.Right, sides.Bottom, sides.Left }.Select(PageFromData.SideOf).ToArray();
-			}
-			else if (border.HasValue && widths.All(w => w == 1f))
-			{
-				box.Border = border;
-			}
-			else if (border.HasValue)
-			{
-				box.Sides = widths.Select(w => w > 0f ? (w, border.Value) : ((float, Token)?)null).ToArray();
+				return (null, new[] { sides.Top, sides.Right, sides.Bottom, sides.Left }.Select(PageFromData.SideOf).ToArray());
 			}
 
-			return box;
+			if (border.HasValue && widths.All(w => w == 1f))
+			{
+				return (border, null);
+			}
+
+			return border.HasValue ? (null, widths.Select(w => w > 0f ? (w, border.Value) : ((float, Token)?)null).ToArray()) : (null, null);
 		}
 
 		// One side as the box draws it, or null for none; a side with a width needs a token the engine has, else the data has a gap
