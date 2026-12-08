@@ -298,7 +298,7 @@ namespace EveOPreview.View.Windowless.Layout
 				}
 
 				trailing = this._trailing * k;
-				if (free < Math.Min(0f, englishFree) - 0.01f)
+				if (free < Math.Min(0f, englishFree) - LayoutPass.RecordedStep)
 				{
 					pass.Overflow(this, horizontal, Math.Min(0f, englishFree) - free);
 				}

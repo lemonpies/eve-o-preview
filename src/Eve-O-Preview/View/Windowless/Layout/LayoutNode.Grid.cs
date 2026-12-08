@@ -315,6 +315,7 @@ namespace EveOPreview.View.Windowless.Layout
 				List<LayoutNode> cells = row.Descendants().Where(d => d.Parent != null && d.Parent.Data.Layout == "trow").ToList();
 				if (cells.Count == 0)
 				{
+					this.PlaceEmpty(row, horizontal);
 					continue;
 				}
 
@@ -331,6 +332,23 @@ namespace EveOPreview.View.Windowless.Layout
 					row.Bounds.Height = cells.Max(c => c.Bounds.Bottom) - top;
 				}
 			}
+		}
+
+		// A row group or row with no cells (an empty list's tbody, drawn 431 x 0 at its table's bottom edge; 08:04Z) stands where it is
+		// drawn inside its table: across, from the table's start, as wide as drawn plus what the table grew; down, as far from the table's
+		// bottom as drawn when every cell is drawn above it, else as far from its top
+		private void PlaceEmpty(LayoutNode row, bool horizontal)
+		{
+			if (horizontal)
+			{
+				row.Bounds.X = this.Bounds.X + (row.Floor.X - this.Floor.X);
+				row.Bounds.Width = Math.Max(0f, row.Floor.Width + (this.Bounds.Width - this.Floor.Width));
+				return;
+			}
+
+			bool last = this.Cells.All(c => c.Floor.Bottom < row.Floor.Top + 0.5f);
+			row.Bounds.Y = last ? this.Bounds.Bottom - (this.Floor.Bottom - row.Floor.Y) : this.Bounds.Y + (row.Floor.Y - this.Floor.Y);
+			row.Bounds.Height = row.Floor.Height;
 		}
 	}
 }
