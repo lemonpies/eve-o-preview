@@ -146,14 +146,20 @@ namespace EveOPreview.View.Windowless.Layout
 		/// texts a page doesn't give itself. A page's own LayoutTexts gets every text node in every language, English and user data included
 		/// (its slot values, a profile's name), and returns this for the rest. The language only tells English from the others: any other
 		/// language gets the current language's row (LocalizationExtensions holds English and the current language only), so switch languages
-		/// first (E14)
+		/// first (E14). A composed text (a list, or keyed parts) is its parts' own rows (ListText.Compose)
 		/// </summary>
 		public static string LocaleText(ElementData element, string language)
 		{
+			return LayoutPass.LocaleText(element, language, LocalizationExtensions.GetString);
+		}
+
+		// The test seam: row gives a locale row's text in the current language (ListText.Compose)
+		internal static string LocaleText(ElementData element, string language, Func<string, string, string> row)
+		{
 			TextData text = element.Text;
-			if (text.List)
+			if (text.Composed)
 			{
-				return ListText.Compose(element, language);
+				return ListText.Compose(element, language, row);
 			}
 
 			if (text.Key == null || text.Locale == null || language == English)
@@ -161,7 +167,7 @@ namespace EveOPreview.View.Windowless.Layout
 				return text.Source;
 			}
 
-			return LocalizationExtensions.GetString(text.Locale, text.Source);
+			return row(text.Locale, text.Source);
 		}
 
 		internal TextForm FormOf(TextNode node)
