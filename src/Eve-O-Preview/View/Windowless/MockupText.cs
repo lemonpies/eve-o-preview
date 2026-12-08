@@ -338,10 +338,11 @@ namespace EveOPreview.View.Windowless
 		}
 
 		// The product's name is one word: no line breaks at its hyphens (the coordinator's od decision of 2026-12-08T03:30Z; README section 3,
-		// a word is never split)
-		private static readonly string[] WholeNames = { "Eve-O-Preview" };
+		// a word is never split); its short name "EVE-O" too (the coordinator, 2026-12-08T03:53Z)
+		private static readonly string[] WholeNames = { "Eve-O-Preview", "EVE-O" };
 
-		// The places inside a name that keeps whole: no break after them
+		// The places inside a name that keeps whole: no break after them. A name counts only as a word of its own, with no letter or digit
+		// right before or after it: German's "EVE-Ordner" (the EVE folder) is not the short name and may break after its hyphen
 		private static HashSet<int> InsideNames(string paragraph)
 		{
 			HashSet<int> inside = new HashSet<int>();
@@ -349,7 +350,13 @@ namespace EveOPreview.View.Windowless
 			{
 				for (int at = paragraph.IndexOf(name, StringComparison.Ordinal); at >= 0; at = paragraph.IndexOf(name, at + name.Length, StringComparison.Ordinal))
 				{
-					for (int i = at; i < at + name.Length - 1; i++)
+					int end = at + name.Length;
+					if ((at > 0 && char.IsLetterOrDigit(paragraph[at - 1])) || (end < paragraph.Length && char.IsLetterOrDigit(paragraph[end])))
+					{
+						continue;
+					}
+
+					for (int i = at; i < end - 1; i++)
 					{
 						inside.Add(i);
 					}
