@@ -602,9 +602,6 @@ namespace EveOPreview.View.Windowless.Layout
 		{
 		}
 
-		/// <summary>The share of its needed size the last arrangement gave it (1: as drawn).</summary>
-		public float Scale { get; private set; } = 1f;
-
 		protected override void AdjustNeeds(LayoutPass pass, bool horizontal)
 		{
 			if (!horizontal)
@@ -615,10 +612,11 @@ namespace EveOPreview.View.Windowless.Layout
 
 		internal override void ArrangeY(LayoutPass pass, float y, float height)
 		{
-			this.Scale = this.NeedH > 0.01f ? Math.Min(1f, height / this.NeedH) : 1f;
-			if (this.Scale < 0.9999f)
+			// The share of its needed size it is given (1: as drawn)
+			float scale = this.NeedH > 0.01f ? Math.Min(1f, height / this.NeedH) : 1f;
+			if (scale < 0.9999f)
 			{
-				this.ArrangeX(pass, this.Bounds.X, this.Bounds.Width * this.Scale);
+				this.ArrangeX(pass, this.Bounds.X, this.Bounds.Width * scale);
 			}
 
 			base.ArrangeY(pass, y, height);

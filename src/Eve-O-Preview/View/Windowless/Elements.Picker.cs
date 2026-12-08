@@ -577,8 +577,9 @@ namespace EveOPreview.View.Windowless
 
 			/// <summary>
 			/// A cell as the drawing gives it (all-pages-cut-name-tooltip-and-colour-palette-states.html 146-151): pressed, the accent border and a
-			/// 1 px accent outline; chosen, a 2 px border and the accent outline (00 906); hovered, a neutral 1 px border and no outline, so it
-			/// stays apart from the chosen one; else its faint border
+			/// 1 px accent outline (.prs sets the border's colour only, so a chosen cell pressed keeps its 2 px width); chosen, a 2 px border and
+			/// the accent outline (00 906); hovered, a neutral 1 px border and no outline, so it stays apart from the chosen one; else its faint
+			/// border
 			/// </summary>
 			public override void Paint(PaintContext context)
 			{
@@ -589,7 +590,7 @@ namespace EveOPreview.View.Windowless
 				bool chosen = look == null && this.Chosen;
 				Rectangle device = context.Device(this.Bounds);
 				int radius = context.Px(Radius);
-				int border = context.Px(chosen ? 2f : 1f);
+				int border = context.Px(this.Chosen ? 2f : 1f);
 				Rectangle inside = Rectangle.Inflate(device, -border, -border);
 				Color ring = look?.Border is Ink drawn ? context.Palette[drawn] : context.Palette[chosen ? Token.PickerTileSelectedBorder : Token.PickerTileBorder];
 				context.FillRoundedDevice(inside, Math.Max(0, radius - border), this.Color);

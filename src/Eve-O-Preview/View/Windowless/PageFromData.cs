@@ -291,7 +291,7 @@ namespace EveOPreview.View.Windowless
 				case nameof(ElementKind.Icon):
 					if (data.Stroke != null)
 					{
-						return PageFromData.DashedFrame(data, textToken);
+						return PageFromData.DashedFrame(data);
 					}
 
 					if (data.Icon == "Logo")
