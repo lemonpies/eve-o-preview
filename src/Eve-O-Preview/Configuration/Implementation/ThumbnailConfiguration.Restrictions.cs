@@ -137,6 +137,11 @@ namespace EveOPreview.Configuration.Implementation
 			this.DotlanButtonPage = ThumbnailConfiguration.LoadedDotlanPage(this.DotlanButtonPage);
 			// An imported or hand-edited size outside 50 to 300 percent
 			this.IntelButtonScalePercent = ThumbnailConfiguration.ApplyRestrictions(this.IntelButtonScalePercent, ThumbnailLimits.IntelButtonScalePercentMin, ThumbnailLimits.IntelButtonScalePercentMax);
+			// The Dotlan button's own, only where the profile holds one: one it does not hold stays the intel button's
+			if (this._dotlanButtonScalePercent.HasValue)
+			{
+				this.DotlanButtonScalePercent = ThumbnailConfiguration.ApplyRestrictions(this.DotlanButtonScalePercent, ThumbnailLimits.IntelButtonScalePercentMin, ThumbnailLimits.IntelButtonScalePercentMax);
+			}
 			this.GameLogIconSizePercent = ThumbnailConfiguration.ApplyRestrictions(this.GameLogIconSizePercent, ThumbnailLimits.GameLogIconSizePercentMin, ThumbnailLimits.GameLogIconSizePercentMax);
 			// null is what a hand-edited profile can hold: the field shows and the reader asks for an empty text
 			this.GameLogFolder = (this.GameLogFolder ?? string.Empty).Trim();

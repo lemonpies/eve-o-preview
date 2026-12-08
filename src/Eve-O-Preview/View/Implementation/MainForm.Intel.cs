@@ -9,10 +9,10 @@ using EveOPreview.Services.Implementation.Intel;
 
 namespace EveOPreview.View
 {
-	// the intel button as the settings window shows it. The Intel page's card "Intel button" (MainForm.IntelPage.cs) holds the on/off box, a line that says
-	// what a press sends and where, and a button that puts the window back where a button never placed goes (for one left off screen). The button's window
-	// (IntelButtonForm) is made the first time it is shown and kept until EVE-O closes; the presenter shows it only once EVE-O's message loop runs
-	// (MainFormPresenter.Intel.cs). The clipboard is read here, once per press, and never written
+	// the intel button as the settings window shows it. The Intel page's card "Intel button" (MainForm.IntelPage.cs) holds the on/off box,
+	// a line that says what a press sends and where, and a button that puts the window next to it (for one left off screen). The button's
+	// window (IntelButtonForm) is made the first time it is shown and kept until EVE-O closes; the presenter shows it only once EVE-O's
+	// message loop runs (MainFormPresenter.Intel.cs). The clipboard is read here, once per press, and never written
 	public partial class MainForm
 	{
 		private bool _intelButtonEnabled;
@@ -22,6 +22,9 @@ namespace EveOPreview.View
 		private const int IntelScaleSliderWidth = 150;
 		private int _intelButtonScalePercent = ThumbnailLimits.IntelButtonScalePercentDefault;
 		private IntelButtonForm _intelButtonWindow;
+		// The place and size the window was last given, and the centre of the spawn slot an open page shows, or null
+		private FloatingButtonShown _intelButtonShown;
+		private Point? _intelSlotCentre;
 		// The paste hotkey's row: its label and its box, fitted to the card's line (FitIntelKeyRow)
 		private FlowLayoutPanel _intelKeyRow;
 		// The size row: its label and its slider, fitted to the card's line (FitIntelScaleRow)
@@ -130,7 +133,7 @@ namespace EveOPreview.View
 			this.IntelClipboardHotkeyChanged?.Invoke(hotkey);
 		}
 
-		// The size slider of both buttons, pushed without an event. A value outside 50 to 300 is held at the nearest end
+		// The size slider, pushed without an event. A value outside 50 to 300 is held at the nearest end
 		public int IntelButtonScalePercent
 		{
 			get => this._intelButtonScalePercent;
@@ -155,7 +158,8 @@ namespace EveOPreview.View
 			}
 		}
 
-		// The slider was moved, or its reset menu put the default back: a step of 10, kept, shown and reported (the presenter saves it)
+		// The slider was moved, or its reset menu put the default back: a step of 10, kept, shown and reported (the presenter saves it as the
+		// size of both buttons)
 		internal void IntelButtonScalePercentEdited(int value)
 		{
 			this.IntelButtonScalePercent = ThumbnailLimits.SnapIntelButtonScalePercent(value);
@@ -165,11 +169,6 @@ namespace EveOPreview.View
 		internal static string IntelCardText(string key, string fallback)
 		{
 			return LocalizationExtensions.GetString($"MainForm.ContentTabControl.{MainForm.IntelPage}.{key}", fallback);
-		}
-
-		internal static string IntelButtonText(string key, string fallback)
-		{
-			return LocalizationExtensions.GetString($"MainForm.IntelButton.{key}", fallback);
 		}
 
 		// The card, built with the Intel page
@@ -260,7 +259,7 @@ namespace EveOPreview.View
 			flow.Controls.Add(this.IntelButtonHideCheckBox);
 			flow.Controls.Add(this._intelKeyRow);
 			flow.Controls.Add(this.IntelButtonHintLabel);
-			// the one size of both buttons, in the card below its other rows, a row like the key row's
+			// the size of both buttons (each has its own, this slider sets both), in the card below its other rows, a row like the key row's
 			this.IntelButtonScaleLabel = MainForm.DotlanRowLabel("IntelButtonScaleLabel", "Button size (intel and Dotlan):");
 			this.IntelButtonScaleSlider = this.NewSlider("IntelButtonScaleSlider", ThumbnailLimits.IntelButtonScalePercentMin, ThumbnailLimits.IntelButtonScalePercentMax,
 				MainForm.IntelScaleSliderWidth);
@@ -341,9 +340,10 @@ namespace EveOPreview.View
 			return (workAreas, Screen.PrimaryScreen?.WorkingArea ?? workAreas.FirstOrDefault());
 		};
 
-		// Drawn: made the first time, sized by the scale, placed where the profile has it (moved onto the nearest monitor when it is on
-		// none), and shown without taking the foreground. Not drawn, the feature off or the button hidden: hidden, and kept for the next time
-		public void SetIntelButton(bool enabled, bool hidden, Point location)
+		// Drawn: made the first time, sized by its scale, placed where the profile has it (moved onto the nearest monitor when it is on none;
+		// on the spawn slot while it stands there), and shown without taking the foreground. Not drawn, the feature off or the button hidden:
+		// hidden, and kept for the next time
+		public void SetIntelButton(bool enabled, bool hidden, Point location, int scalePercent)
 		{
 			if (!enabled || hidden)
 			{
@@ -351,16 +351,23 @@ namespace EveOPreview.View
 				return;
 			}
 
-			IntelButtonForm window = this.PrepareIntelButton(location);
+			IntelButtonForm window = this.PrepareIntelButton(location, scalePercent);
 			if (!window.Visible)
 			{
 				window.Show();
 			}
 		}
 
-		// The window of SetIntelButton made, sized and placed, and not shown: the size is set before the place, so a window that grew keeps its
-		// top-left and is moved only as far onto a monitor as its new size needs. Internal for the tests, which show nothing
-		internal IntelButtonForm PrepareIntelButton(Point location)
+		// The window of SetIntelButton made, sized and placed, and not shown (PlaceFloatingButton). Internal for the tests, which show nothing
+		internal IntelButtonForm PrepareIntelButton(Point location, int scalePercent)
+		{
+			this._intelButtonShown = new FloatingButtonShown(location, scalePercent);
+			this.PlaceFloatingButton(this.IntelButtonWindowMade(), this._intelButtonShown, this._intelSlotCentre, 0);
+			return this._intelButtonWindow;
+		}
+
+		// The window, made the first time it is asked for. A drag that ends saves where the window is then (DroppedFloatingButton)
+		private IntelButtonForm IntelButtonWindowMade()
 		{
 			if (this._intelButtonWindow == null)
 			{
@@ -368,17 +375,29 @@ namespace EveOPreview.View
 				{
 					// Ctrl changes nothing on the intel button: only the Dotlan button's Ctrl+click is a press of its own
 					Pressed = _ => this.IntelButtonPressed?.Invoke(),
-					Moved = place => this.IntelButtonMoved?.Invoke(place)
+					Moved = place => this.IntelButtonMoved?.Invoke(this.DroppedFloatingButton(this._intelButtonWindow, this._intelButtonShown, place))
 				};
 				this.Disposed += (s, e) => this._intelButtonWindow?.Dispose();
 			}
 
-			this._intelButtonWindow.SetHint(MainForm.IntelButtonText("Hint", "Intel: copy a character name, a local list or a d-scan, then click. Drag to move."));
-			this._intelButtonWindow.SetScale(this._intelButtonScalePercent);
-			(List<Rectangle> workAreas, Rectangle primary) = this.ReadMonitors();
-			this._intelButtonWindow.Location = IntelButtonPlacement.Place(location, this._intelButtonWindow.Size, workAreas, primary);
-			this._intelButtonWindow.Invalidate();
 			return this._intelButtonWindow;
+		}
+
+		// next to Reset position, at a size: on the open page's spawn slot, or next to this card's reset button
+		public Point? IntelButtonResetPlace(int scalePercent)
+		{
+			return this.FloatingButtonResetPlace(this._intelButtonWindow, scalePercent, this._intelSlotCentre, this.IntelButtonResetButton);
+		}
+
+		// the page that draws the Intel card's spawn slot tells where its centre is on the screen while it shows it, and null once it no longer
+		// does; a button standing on the slot is placed again
+		public void ShowIntelButtonSlot(Point? centre)
+		{
+			this._intelSlotCentre = centre;
+			if ((this._intelButtonWindow != null) && (this._intelButtonShown != null))
+			{
+				this.PlaceFloatingButton(this._intelButtonWindow, this._intelButtonShown, centre, 0);
+			}
 		}
 
 		public string ReadIntelClipboard()
@@ -388,68 +407,10 @@ namespace EveOPreview.View
 				return Clipboard.ContainsText() ? Clipboard.GetText() : null;
 			}
 			// Another program holds the clipboard open, and Windows refuses it to EVE-O (Microsoft's note on Clipboard.GetText:
-			// ExternalException): read as no text, and the press says so; the next press reads it again
+			// ExternalException): read as no text, and the press opens nothing; the next press reads it again
 			catch (ExternalException)
 			{
 				return null;
-			}
-		}
-
-		// The line under the button, only while the button is drawn: a hotkey's press while it is hidden shows nothing
-		public void ShowIntelMessage(IntelOutcome outcome)
-		{
-			string text = MainForm.IntelMessage(outcome);
-			if ((text != null) && (this._intelButtonWindow?.Visible == true))
-			{
-				this._intelButtonWindow.ShowMessage(text);
-			}
-		}
-
-		public void GlowIntelButton(ButtonGlow glow)
-		{
-			this._intelButtonWindow?.Glow(glow);
-		}
-
-		// The one line a press that opened nothing shows, in the settings window's language; null for a press that needs none
-		internal static string IntelMessage(IntelOutcome outcome)
-		{
-			switch (outcome.Kind)
-			{
-				case IntelOutcomeKind.Refused:
-					return MainForm.IntelRefusalMessage(outcome.Refusal);
-				case IntelOutcomeKind.UnknownName:
-					return MainForm.IntelButtonText("UnknownName", "No character of that name is known.");
-				case IntelOutcomeKind.Waiting:
-					const string waiting = "The site asks EVE-O to wait: try again in {0} s.";
-					return LocalizationExtensions.Format(MainForm.IntelButtonText("Waiting", waiting), waiting, outcome.WaitSeconds);
-				case IntelOutcomeKind.SiteError:
-					const string error = "The site answered with an error ({0}); nothing was opened.";
-					return LocalizationExtensions.Format(MainForm.IntelButtonText("SiteError", error), error, outcome.Status);
-				case IntelOutcomeKind.NoAnswer:
-					return MainForm.IntelButtonText("NoAnswer", "No answer from the site; nothing was opened.");
-				case IntelOutcomeKind.NoLink:
-					return MainForm.IntelButtonText("NoLink", "The site's answer held no link to its own pages; nothing was opened.");
-				case IntelOutcomeKind.Unavailable:
-					return MainForm.IntelButtonText("Unavailable", "This build for the test suite sends nothing.");
-				default:
-					return null;
-			}
-		}
-
-		private static string IntelRefusalMessage(IntelRefusal refusal)
-		{
-			switch (refusal)
-			{
-				case IntelRefusal.NotText:
-					return MainForm.IntelButtonText("NotText", "The clipboard holds no text.");
-				case IntelRefusal.TooLong:
-					return MainForm.IntelButtonText("TooLong", "The copied text is too long.");
-				case IntelRefusal.NotAName:
-					return MainForm.IntelButtonText("NotAName", "That is no character name, so zkillboard has nothing to show.");
-				case IntelRefusal.NotRecognised:
-					return MainForm.IntelButtonText("NotRecognized", "That is no name, local list or d-scan.");
-				default:
-					return MainForm.IntelButtonText("Empty", "Nothing is copied: copy a name, a local list or a d-scan first.");
 			}
 		}
 	}

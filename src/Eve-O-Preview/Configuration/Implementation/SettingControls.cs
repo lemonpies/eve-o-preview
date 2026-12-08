@@ -806,7 +806,9 @@ namespace EveOPreview.Configuration
 			Register("DotlanSystemHotkey", "DotlanSystemHotkeyControl", "IntelTabPage", SettingLevel.Normal, defaults.DotlanSystemHotkey, c => c.DotlanSystemHotkey, (c, v) => c.DotlanSystemHotkey = (string)v, labelControlName: "DotlanSystemHotkeyLabel", contextControlName: "DotlanGroupBox");
 			Register("DotlanClipboardHotkey", "DotlanClipboardHotkeyControl", "IntelTabPage", SettingLevel.Normal, defaults.DotlanClipboardHotkey, c => c.DotlanClipboardHotkey, (c, v) => c.DotlanClipboardHotkey = (string)v, labelControlName: "DotlanClipboardHotkeyLabel", contextControlName: "DotlanGroupBox");
 
-			// The one size of both buttons, in the Intel button card below its other rows
+			// The size of the buttons, in the Intel button card below its other rows. Each button has its own; this page's one slider is
+			// the intel button's and sets both, so the Dotlan button's size has no control of its own here and is a JSON-only key until the
+			// Dotlan card draws its own
 			Register("IntelButtonScalePercent", "IntelButtonScaleSlider", "IntelTabPage", SettingLevel.Normal, defaults.IntelButtonScalePercent, c => c.IntelButtonScalePercent, (c, v) => c.IntelButtonScalePercent = (int)v, labelControlName: "IntelButtonScaleLabel", contextControlName: "IntelGroupBox");
 		}
 

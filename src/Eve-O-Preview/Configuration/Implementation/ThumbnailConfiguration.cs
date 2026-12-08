@@ -369,7 +369,7 @@ namespace EveOPreview.Configuration.Implementation
 
 		// The intel button: off until the player turns it on. Its box is on the Intel page, which follows Overlay, so it follows
 		// the Overlay page's keys and Other programs' (601, 602) in the file. Its window's place is written when the player drags
-		// it, and set back to IntelButtonPlacement.Unplaced by the card's reset (the top of the main monitor)
+		// it, or puts it next to Reset position (the card's reset, and switching it on where it was never placed)
 		[JsonProperty(Order = 650, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(false)]
 		public bool IntelButtonEnabled { get; set; }
 		// Written only once placed: a profile that never had the button writes no key for it, as older profiles and the lab's hold none
@@ -401,9 +401,22 @@ namespace EveOPreview.Configuration.Implementation
 		public string DotlanClipboardHotkey { get; set; }
 		[JsonProperty(Order = 919, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(typeof(Point), "-32000, -32000")]
 		public Point DotlanButtonLocation { get; set; }
-		// The one size of the intel and the Dotlan button, in percent of 30 logical pixels; written only off its default
+		// The intel button's size, in percent of its 22 logical pixels (the drawn 22 px icon is 100 %); written only off its default
 		[JsonProperty(Order = 660, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(ThumbnailLimits.IntelButtonScalePercentDefault)]
 		public int IntelButtonScalePercent { get; set; }
+		// The Dotlan button's own size, in percent as the intel button's. A profile that holds none takes the intel button's value, so
+		// both keep one size until the player sizes one of them: the key is written only while it differs from the intel button's, which
+		// a profile that never had it never does, and a fresh profile (both 100) writes none
+		[JsonProperty(Order = 661)]
+		public int DotlanButtonScalePercent
+		{
+			get => this._dotlanButtonScalePercent ?? this.IntelButtonScalePercent;
+			set => this._dotlanButtonScalePercent = value;
+		}
+
+		private int? _dotlanButtonScalePercent;
+
+		public bool ShouldSerializeDotlanButtonScalePercent() => this.DotlanButtonScalePercent != this.IntelButtonScalePercent;
 
 		[JsonProperty(Order = 527,DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
 		public bool GameLogSystemName { get; set; }
