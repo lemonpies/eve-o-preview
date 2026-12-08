@@ -169,6 +169,21 @@ namespace EveOPreview.View.Windowless
 			return button;
 		}
 
+		/// <summary>
+		/// A hosted view's buttons (DialogFromData): its accept button answers OK, as Enter; each cancel (the other button, the record's "×")
+		/// Cancel, as Esc
+		/// </summary>
+		internal void BindHostedButtons(ButtonElement accept, IEnumerable<ButtonElement> cancels)
+		{
+			this._accept = DialogResult.OK;
+			this._cancel = DialogResult.Cancel;
+			accept.Clicked += (sender, e) => this.Finish(DialogResult.OK);
+			foreach (ButtonElement cancel in cancels)
+			{
+				cancel.Clicked += (sender, e) => this.Finish(DialogResult.Cancel);
+			}
+		}
+
 		/// <summary>The answer the dialog closed with (also a test's: the dialog is never shown in a test).</summary>
 		public DialogResult Answer { get; private set; } = DialogResult.None;
 
