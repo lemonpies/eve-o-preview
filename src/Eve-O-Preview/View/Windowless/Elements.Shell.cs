@@ -280,7 +280,10 @@ namespace EveOPreview.View.Windowless
 
 		public override void Click(PointF point)
 		{
-			this.Menu?.ItemChosen(this, false);
+			if (this.TakeClick())
+			{
+				this.Menu?.ItemChosen(this, false);
+			}
 		}
 
 		public override void Activate()
@@ -340,6 +343,9 @@ namespace EveOPreview.View.Windowless
 		public Control Page { get; }
 
 		internal override Control HiddenControl => this.Page;
+
+		// The old page is its window's to keep (it may be hosted again)
+		internal override bool OwnsHiddenControl => false;
 
 		public override AccessibleRole Role => AccessibleRole.Client;
 

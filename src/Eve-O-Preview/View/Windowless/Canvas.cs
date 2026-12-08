@@ -67,6 +67,7 @@ namespace EveOPreview.View.Windowless
 			{
 				this._language = value ?? string.Empty;
 				this.LayOut();
+				// The due pass places the hidden boxes (M1: not a pass now); a canvas not built from data places them here
 				this.LayoutHiddenControls();
 				this.Invalidate();
 			}
@@ -161,6 +162,10 @@ namespace EveOPreview.View.Windowless
 			if (disposing)
 			{
 				Palette.Changed -= this.PaletteChanged;
+				this._tooltip?.Dispose();
+				this._tooltip = null;
+				// The elements' timers stop with the canvas (performance review M3)
+				this.Root.DetachSubtree();
 			}
 
 			base.Dispose(disposing);
@@ -178,10 +183,12 @@ namespace EveOPreview.View.Windowless
 
 		/// <summary>
 		/// The canvas's paint path, which WM_PAINT runs and a picture or a test runs the same way: the background, then every shown element in
-		/// reading order, then the keyboard focus's mark over them, then where a drag would drop, then a cut name's tooltip, then the rounded window edge (<see cref="WindowRadius"/>)
+		/// reading order, then the keyboard focus's mark over them, then where a drag would drop and the dragged row lifted at the pointer, then the rounded window edge (<see cref="WindowRadius"/>); a cut name's tooltip is a window of its own, kept in step here
 		/// </summary>
 		public void PaintCanvas(Graphics graphics, Rectangle clip)
 		{
+			// A due layout first (M1): a paint shows the elements where they stand now
+			this.FlushLayout();
 			PaintContext context = new PaintContext(graphics, this.EngineScale, this.Palette, this._language);
 			Rectangle whole = new Rectangle(Point.Empty, this.ClientSize);
 			context.FillDevice(whole, this.Background);
@@ -192,7 +199,8 @@ namespace EveOPreview.View.Windowless
 
 			this.PaintFocus(context);
 			this.PaintDrop(context);
-			this.PaintTooltip(context);
+			this.PaintFloat(context);
+			this.SyncTooltip();
 			if (this.WindowRadius > 0f)
 			{
 				context.WindowEdge(whole, this.WindowRadius, this.Background);
@@ -207,10 +215,28 @@ namespace EveOPreview.View.Windowless
 				return;
 			}
 
+			// A dragged row left behind as a faded ghost (07's rows) is painted whole at 48 % (Canvas.Drag.cs)
+			if (element is ListRowElement row && row.LeftBehind && row.Ghost == RowGhost.Faded)
+			{
+				this.PaintFaded(context, row);
+				return;
+			}
+
 			Rectangle device = this.ToDevice(element.Bounds);
 			if (Rectangle.Inflate(device, this.PaintMargin, this.PaintMargin).IntersectsWith(clip))
 			{
+				// Its shadow (E21): an outer one under the element, an inset one over the element's own paint, under its children
+				BoxShadow shadow = element.Shadow;
+				if (shadow != null && !shadow.Inset)
+				{
+					shadow.PaintOuter(context, element.Bounds);
+				}
+
 				element.Paint(context);
+				if (shadow != null && shadow.Inset)
+				{
+					shadow.PaintInset(context, element.Bounds);
+				}
 			}
 
 			if (element.Children.Count == 0)
@@ -250,7 +276,9 @@ namespace EveOPreview.View.Windowless
 
 		internal void InvalidateElement(Element element)
 		{
-			if (this.IsHandleCreated)
+			// Off screen nothing is repainted, and a due pass repaints the whole canvas: reading the element's bounds here would run that pass
+			// at once (performance review M1, batch-2 review finding 1)
+			if (this.OnScreen && !this._layoutDue)
 			{
 				this.Invalidate(Rectangle.Inflate(this.ToDevice(element.Bounds), this.PaintMargin, this.PaintMargin));
 			}
@@ -316,6 +344,13 @@ namespace EveOPreview.View.Windowless
 		{
 			Keys key = keyData & Keys.KeyCode;
 			bool shift = (keyData & Keys.Shift) == Keys.Shift;
+			// Enter, Space and the arrows with Alt or Ctrl held are someone else's keys (Alt+Space is the window menu)
+			bool chord = (keyData & (Keys.Control | Keys.Alt)) != Keys.None;
+			if (chord && key != Keys.Tab && key != Keys.Escape)
+			{
+				return false;
+			}
+
 			switch (key)
 			{
 				case Keys.Tab when (keyData & (Keys.Control | Keys.Alt)) == Keys.None:
@@ -333,7 +368,10 @@ namespace EveOPreview.View.Windowless
 				case Keys.Escape:
 					if (this._drag != null)
 					{
+						// The press ends with the drag: the next move doesn't start it again, the release drops nothing
 						this.CancelDrag();
+						this._pressed?.Invalidate();
+						this._pressed = null;
 						return true;
 					}
 
@@ -374,6 +412,13 @@ namespace EveOPreview.View.Windowless
 						return false;
 					}
 
+					// A held Space repeats its key-down: it acts once until it is let go, as the browser's button does
+					if (this._spaceHeld)
+					{
+						return true;
+					}
+
+					this._spaceHeld = true;
 					// An element that acts on Space's release (the side menu) shows it held now
 					if (!this._focused.HoldSpace(true))
 					{
@@ -447,8 +492,17 @@ namespace EveOPreview.View.Windowless
 		/// <summary>A key let go (the test seam; the key handler calls it): Space's release acts on an element that waits for it (the side menu).</summary>
 		public bool ReleaseKey(Keys keyData)
 		{
-			return (keyData & Keys.KeyCode) == Keys.Space && this._focused != null && this._focused.HoldSpace(false);
+			if ((keyData & Keys.KeyCode) != Keys.Space)
+			{
+				return false;
+			}
+
+			this._spaceHeld = false;
+			return this._focused != null && this._focused.HoldSpace(false);
 		}
+
+		// Space is down: its repeats do nothing (PressKey) until its release
+		private bool _spaceHeld;
 
 		protected override void OnKeyUp(KeyEventArgs e)
 		{
@@ -459,11 +513,25 @@ namespace EveOPreview.View.Windowless
 			}
 		}
 
+		// The real focus reaching the canvas while its focused element has a hidden control (a text box) goes on to that control: a window's
+		// first focus, given before it was shown (DialogWindow.TakeFirstFocus in OnLoad), when the control couldn't take it yet (no caret,
+		// and typing went nowhere)
+		protected override void OnGotFocus(EventArgs e)
+		{
+			base.OnGotFocus(e);
+			Control hidden = this._focused?.HiddenControl;
+			if (hidden != null && hidden.CanFocus && !hidden.ContainsFocus)
+			{
+				hidden.Focus();
+			}
+		}
+
 		// The window lost the keyboard (Alt+Tab, or the focus went to a hidden text box): a held key's release never comes here, so the focused
 		// element lets it go without acting, as the drawing's blur does
 		protected override void OnLostFocus(EventArgs e)
 		{
 			base.OnLostFocus(e);
+			this._spaceHeld = false;
 			this._focused?.LetGoHeldKey();
 		}
 
@@ -551,7 +619,14 @@ namespace EveOPreview.View.Windowless
 				if (hidden != null && this.Controls.Contains(hidden))
 				{
 					this.Controls.Remove(hidden);
+					// Its own text or key box goes with it: a window and a font each, kept until exit before (performance review M3)
+					if (gone.OwnsHiddenControl)
+					{
+						hidden.Dispose();
+					}
 				}
+
+				this._accessible.Remove(gone);
 			}
 		}
 
@@ -631,6 +706,12 @@ namespace EveOPreview.View.Windowless
 		/// <summary>An element's real control joins the canvas (a hidden text box or key box, or a hosted old page).</summary>
 		internal void AddHiddenControl(Element element, Control control)
 		{
+			// An element that left its canvas gave its hidden box away (M3): it is not added again (the batch-2 review's note 2)
+			if (control.IsDisposed)
+			{
+				throw new InvalidOperationException(element.Name + ": its hidden control was disposed when it left a canvas; an element removed from a canvas is not added again");
+			}
+
 			if (!this.Controls.Contains(control))
 			{
 				this.Controls.Add(control);
@@ -646,6 +727,12 @@ namespace EveOPreview.View.Windowless
 
 		internal void LayoutHiddenControls()
 		{
+			// A due pass places them when it runs (M1): reading the elements' bounds now would run it
+			if (this._layoutDue && !this._layingOut)
+			{
+				return;
+			}
+
 			foreach (Element element in this.Elements)
 			{
 				Control hidden = element.HiddenControl;

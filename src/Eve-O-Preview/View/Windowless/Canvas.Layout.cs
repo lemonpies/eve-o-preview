@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
 using System.Text.RegularExpressions;
+using System.Windows.Forms;
 using EveOPreview.View.Windowless.Layout;
 
 namespace EveOPreview.View.Windowless
@@ -37,8 +38,56 @@ namespace EveOPreview.View.Windowless
 		/// <summary>The view the canvas's elements were built from, or null.</summary>
 		public ViewData LayoutView => this._layoutView;
 
-		/// <summary>The last layout: every element's bounds and lines, and its report.</summary>
-		public LayoutResult LayoutResult { get; private set; }
+		/// <summary>The last layout: every element's bounds and lines, and its report (a layout that is due runs first).</summary>
+		public LayoutResult LayoutResult
+		{
+			get
+			{
+				this.FlushLayout();
+				return this._layoutResult;
+			}
+
+			private set => this._layoutResult = value;
+		}
+
+		private LayoutResult _layoutResult;
+
+		// A layout is due (LayOut asked for one), one is posted to the message loop, one is running
+		private bool _layoutDue;
+		private bool _layoutPosted;
+		private bool _layingOut;
+
+		// The engine's own work that reads the layout and waits for the due pass instead of running it (AfterLayout)
+		private readonly List<(Element Element, Action Work)> _afterLayout = new List<(Element Element, Action Work)>();
+
+		/// <summary>The layout passes the canvas has run: the test seam of performance review M1's tests (deferred and coalesced passes).</summary>
+		internal int LayoutPasses { get; private set; }
+
+		/// <summary>
+		/// Whether the canvas is on screen: its window made and shown, and its form not minimized (a settings window hidden to the tray, or
+		/// minimized without the tray, lays nothing out; performance review M1, batch-2 review finding 1 (c))
+		/// </summary>
+		internal bool OnScreen => this.IsHandleCreated && this.Visible && this.FindForm()?.WindowState != FormWindowState.Minimized;
+
+		/// <summary>
+		/// The engine's own work that reads the layout (a list laying its rows out, scrolling a row into view, placing the hidden boxes) waits
+		/// for a due pass instead of running it (M1): true when the work was kept, to run once after that pass; false when no pass is due and
+		/// the caller runs it now. Reads from outside the engine (an element's bounds, text or lines) still run the due pass at once
+		/// </summary>
+		internal bool AfterLayout(Element element, Action work)
+		{
+			if (!this._layoutDue || this._layingOut)
+			{
+				return false;
+			}
+
+			if (!this._afterLayout.Any(w => ReferenceEquals(w.Element, element) && w.Work == work))
+			{
+				this._afterLayout.Add((element, work));
+			}
+
+			return true;
+		}
 
 		/// <summary>
 		/// Whether the view is laid out at the size it needs itself, not at least the canvas's (a dialog that hosts a page's dialog view takes
@@ -70,8 +119,98 @@ namespace EveOPreview.View.Windowless
 			this.LayOut();
 		}
 
-		/// <summary>Lays the elements out again: at the canvas's logical size (at least the view's), in its language.</summary>
+		/// <summary>
+		/// Asks for the elements to be laid out again (performance review M1): it only marks a pass due. While the canvas is on screen
+		/// (<see cref="OnScreen"/>) one pass is posted to the message loop, so the requests of one turn run one pass; off screen (hidden to
+		/// the tray, minimized, never shown) none is posted, and the pass runs when the canvas is shown or painted. Until then the engine's
+		/// own reads wait for it (repaints, a list's rows, the hidden boxes: <see cref="AfterLayout"/>); reading LayoutResult or an
+		/// element's bounds, text, lines or places from outside runs it at once
+		/// </summary>
 		internal void LayOut()
+		{
+			if (this._layoutView == null)
+			{
+				return;
+			}
+
+			this._layoutDue = true;
+			this.PostLayout();
+		}
+
+		private void PostLayout()
+		{
+			if (!this._layoutDue || this._layoutPosted || !this.OnScreen)
+			{
+				return;
+			}
+
+			this._layoutPosted = true;
+			this.BeginInvoke((Action)(() =>
+			{
+				this._layoutPosted = false;
+				this.FlushLayout();
+			}));
+		}
+
+		/// <summary>Runs a due layout now (once: a pass that reads bounds while it runs doesn't start another), then the work that waited for it.</summary>
+		internal void FlushLayout()
+		{
+			if (!this._layoutDue || this._layingOut)
+			{
+				return;
+			}
+
+			this._layoutDue = false;
+			this._layingOut = true;
+			try
+			{
+				this.LayoutPasses++;
+				this.LayOutNow();
+				List<(Element Element, Action Work)> waiting = this._afterLayout.ToList();
+				this._afterLayout.Clear();
+				foreach ((Element element, Action work) in waiting)
+				{
+					if (ReferenceEquals(element.Canvas, this))
+					{
+						work();
+					}
+				}
+			}
+			finally
+			{
+				// No catch: an exception still ends the pass, so a later flush isn't a no-op (batch-2 review note 10)
+				this._layingOut = false;
+			}
+
+			this.LayoutHiddenControls();
+			this.Invalidate();
+		}
+
+		protected override void OnVisibleChanged(EventArgs e)
+		{
+			base.OnVisibleChanged(e);
+			if (this.Visible)
+			{
+				this.FlushLayout();
+			}
+		}
+
+		// A pass posted to a window that is then destroyed never runs (a theme change remakes the handles): post again on the new window
+		// (batch-2 review note 3)
+		protected override void OnHandleDestroyed(EventArgs e)
+		{
+			this._layoutPosted = false;
+			base.OnHandleDestroyed(e);
+		}
+
+		protected override void OnHandleCreated(EventArgs e)
+		{
+			base.OnHandleCreated(e);
+			this.PostLayout();
+		}
+
+		// The pass itself: at the canvas's logical size (at least the view's), in its language
+		private void LayOutNow()
 		{
 			ViewData view = this._layoutView;
 			if (view == null)
@@ -94,6 +233,16 @@ namespace EveOPreview.View.Windowless
 				width = table?.Width ?? pass.MeasureWidth();
 				if (this.LayoutWindow != null)
 				{
+					pass.ChooseForms(width);
+				}
+
+				// A run-time text the table's width can't hold (an unbreakable name in 06's Reset dialog) widens the window, up to the ceiling
+				// (it was cut at the table's width)
+				float tableWidth = width;
+				width = Math.Min(Math.Max(width, pass.MeasureWidth()), Math.Max(view.Size.Width, LayoutPass.CeilingWidth));
+				if (this.LayoutWindow != null && width > tableWidth + 0.01f)
+				{
+					// The texts that took a second line at the table's width may fit on one at the wider width (the batch-2 review's note 1)
 					pass.ChooseForms(width);
 				}
 
@@ -140,8 +289,6 @@ namespace EveOPreview.View.Windowless
 				}
 			}
 
-			this.LayoutHiddenControls();
-			this.Invalidate();
 		}
 
 		/// <summary>A node's text in the canvas's language without its markers (what the element shows and a screen reader says).</summary>
@@ -152,8 +299,22 @@ namespace EveOPreview.View.Windowless
 				return string.Empty;
 			}
 
-			string text = pass.Texts(node, pass.Language);
-			return Canvas.Markers.Replace(text ?? string.Empty, string.Empty).Trim();
+			// A drawn <br> (the run "br" at its {n/} marker, R-03) parts two sentences: a space in the plain text, which a screen reader says
+			// (the batch-2 review's note 6)
+			string text = pass.Texts(node, pass.Language) ?? string.Empty;
+			return Canvas.Markers.Replace(text, m => Canvas.IsBr(node, m.Value) ? " " : string.Empty).Trim();
+		}
+
+		// A self-closing marker "{n/}" whose recorded run is "br"
+		private static bool IsBr(ElementData node, string marker)
+		{
+			if (!marker.EndsWith("/}", StringComparison.Ordinal) || marker.StartsWith("{/", StringComparison.Ordinal))
+			{
+				return false;
+			}
+
+			int index = int.Parse(marker.Substring(1, marker.Length - 3), System.Globalization.CultureInfo.InvariantCulture);
+			return index >= 1 && index - 1 < node.Text.Runs.Count && node.Text.Runs[index - 1] == "br";
 		}
 	}
 }

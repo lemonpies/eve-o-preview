@@ -142,6 +142,14 @@ namespace EveOPreview.View.Windowless
 			return look;
 		}
 
+		// What the item shows now: the running change's look, else its own look (a change that ended long ago may have been overtaken by a
+		// hover or the selection: a change starts from the look on the screen, not from the last target)
+		private PressLook Current()
+		{
+			long now = this.PressClock();
+			return this.PressAnimating(now) ? this.LookAt(now) : this.Target(this.Selected, this._down);
+		}
+
 		// The running change's look at a moment: from where it started to its target on the curve
 		private PressLook Between(long now)
 		{
@@ -189,7 +197,8 @@ namespace EveOPreview.View.Windowless
 		internal void PressTo(bool selected)
 		{
 			long now = this.PressClock();
-			PressLook from = this._start == long.MinValue && !this._down ? this.Target(!selected, false) : this.LookAt(now);
+			// With no change running, from the item's look before this one (the batch 1 review's N12)
+			PressLook from = !this._down && !this.PressAnimating(now) ? this.Target(!selected, false) : this.LookAt(now);
 			this._down = false;
 			this._pulseStart = null;
 			this._nudgeStart = selected ? now : (long?)null;
@@ -263,17 +272,31 @@ namespace EveOPreview.View.Windowless
 				return;
 			}
 
-			PressLook from = this.LookAt(this.PressClock());
+			PressLook from = this.Current();
 			this._down = true;
+			this._pressCancelled = false;
 			this.Retarget(from, this.Target(this.Selected, true), PressDuration, HeldShiftDuration);
 		}
 
+		// A press that left the item is cancelled: its release back on the item chooses nothing, as the drawing's (SM 2354: pointerleave)
 		public override void PointerDrag(PointF point, MouseButtons button)
 		{
 			if (this._down && !this.Bounds.Contains(point))
 			{
+				this._pressCancelled = true;
 				this.Release();
 			}
+		}
+
+		// The pointer's press under way left the item
+		private bool _pressCancelled;
+
+		/// <summary>Whether the click that ends a press chooses the item: not after the press left it (the flag is spent here).</summary>
+		internal bool TakeClick()
+		{
+			bool cancelled = this._pressCancelled;
+			this._pressCancelled = false;
+			return !cancelled;
 		}
 
 		/// <summary>Space held down on the focused item (true) and let go: the held look, as a press of the pointer gives it.</summary>
@@ -281,7 +304,7 @@ namespace EveOPreview.View.Windowless
 		{
 			if (down)
 			{
-				PressLook from = this.LookAt(this.PressClock());
+				PressLook from = this.Current();
 				this._down = true;
 				this.Retarget(from, this.Target(this.Selected, true), PressDuration, HeldShiftDuration);
 			}
@@ -302,7 +325,7 @@ namespace EveOPreview.View.Windowless
 		// Held down no more: back to its look (a click that follows takes it on from there)
 		private void Release()
 		{
-			PressLook from = this.LookAt(this.PressClock());
+			PressLook from = this.Current();
 			this._down = false;
 			this.Retarget(from, this.Target(this.Selected, false), PressDuration, PressDuration);
 		}

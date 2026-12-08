@@ -14,6 +14,13 @@ namespace EveOPreview.View.Windowless
 
 		private int PaintMargin => PaintContext.ToDevice(Canvas.Overhang, this.EngineScale);
 
+		/// <summary>
+		/// Test seam (/R-66, the coordinator's of 2026-12-07): the canvas paints as if its window had the system focus, through the normal
+		/// paint: the focused text field's caret shows with its blink held on and its selection takes the focused colours. An unshown window's
+		/// hidden controls never get the system focus
+		/// </summary>
+		internal bool TestWindowFocused { get; set; }
+
 		// The focused element's mark, after every element so nothing covers it (the browser draws an outline over its neighbours), kept inside
 		// every list it stands in (a list draws its focus on a row of its own). Only while the keyboard is in use (FocusVisible, the browser's
 		// :focus-visible): a click, or the focus a dialog gives its text box when it opens, shows no mark (06 2a-2c draw the caret alone)

@@ -71,6 +71,9 @@ namespace EveOPreview.View.Windowless.Layout
 		/// <summary>Every window's ceiling height in logical px (README section 3: 1024 x 672; a body past it scrolls).</summary>
 		public const float CeilingHeight = 672f;
 
+		/// <summary>Every window's ceiling width in logical px (README section 3: 1024 x 672).</summary>
+		public const float CeilingWidth = 1024f;
+
 		/// <summary>
 		/// How much wider than its room an English text MockupText measures may be and still grow its box to fit, pushing what follows as a
 		/// translation does (the coordinator's decision 2026-12-07, E19); a text wider by more stays in its box, a measuring difference
@@ -85,6 +88,7 @@ namespace EveOPreview.View.Windowless.Layout
 
 		private readonly LayoutTexts _texts;
 		private readonly Dictionary<TextNode, TextRuns> _runs = new Dictionary<TextNode, TextRuns>();
+		private readonly Dictionary<TextNode, string> _strings = new Dictionary<TextNode, string>();
 		private readonly Dictionary<TextNode, Dictionary<string, (float X, int Line)>> _englishPlaces = new Dictionary<TextNode, Dictionary<string, (float, int)>>();
 		private readonly Dictionary<string, float> _groupNeed = new Dictionary<string, float>();
 		private readonly Dictionary<string, ElementData> _byName;
@@ -149,11 +153,23 @@ namespace EveOPreview.View.Windowless.Layout
 		{
 			if (!this._runs.TryGetValue(node, out TextRuns runs))
 			{
-				runs = new TextRuns(node.Data, this._texts(node.Data, this.Language), this.Language, 1f, this.Element);
+				runs = new TextRuns(node.Data, this.TextOf(node), this.Language, 1f, this.Element);
 				this._runs[node] = runs;
 			}
 
 			return runs;
+		}
+
+		/// <summary>A text node's text in the pass's language as the window shows it (the page's: a slot's value, a name), asked once.</summary>
+		internal string TextOf(TextNode node)
+		{
+			if (!this._strings.TryGetValue(node, out string text))
+			{
+				text = this._texts(node.Data, this.Language);
+				this._strings[node] = text;
+			}
+
+			return text;
 		}
 
 		private ElementData Element(string name)

@@ -56,9 +56,33 @@ namespace EveOPreview.View.Windowless
 
 		public override AccessibleRole Role => AccessibleRole.List;
 
-		// A focused list draws its focus on its selected row (00 section 2, .foc-row), inside the list's border
+		// A focused list draws its focus on its selected row (00 section 2, .foc-row), inside the list's border; with nothing selected on its
+		// first live row, where the arrow keys start (E23); a list without a live row draws none
 		internal override (RectangleF Bounds, float Radius)? FocusTarget =>
-			this._selected >= 0 && this._selected < this.Rows.Count ? (this.Rows[this._selected].Bounds, 0f) : null;
+			this.FocusRow is int row ? (this.Rows[row].Bounds, 0f) : null;
+
+		// The row the focus mark stands on: the selected one, else the first live one; null when there is none
+		private int? FocusRow
+		{
+			get
+			{
+				IReadOnlyList<ListRowElement> rows = this.Rows;
+				if (this._selected >= 0 && this._selected < rows.Count)
+				{
+					return this._selected;
+				}
+
+				for (int i = 0; i < rows.Count; i++)
+				{
+					if (rows[i].IsLive)
+					{
+						return i;
+					}
+				}
+
+				return null;
+			}
+		}
 
 		public IReadOnlyList<ListRowElement> Rows => this.Children.OfType<ListRowElement>().ToList();
 
@@ -80,7 +104,7 @@ namespace EveOPreview.View.Windowless
 			}
 		}
 
-		public override string Value => this._selected >= 0 ? this.Rows[this._selected].AccessibleNameText : null;
+		public override string Value => this._selected >= 0 && this._selected < this.Rows.Count ? this.Rows[this._selected].AccessibleNameText : null;
 
 		/// <summary>The rows' scroll in logical px.</summary>
 		public float ScrollOffset => this._scroll;
@@ -155,6 +179,12 @@ namespace EveOPreview.View.Windowless
 		/// <summary>Puts every row in its place (after rows were added, moved, or the list's bounds changed).</summary>
 		public void LayoutRows()
 		{
+			// A due layout pass gives the list its bounds first: the rows wait for it (performance review M1)
+			if (this.Canvas?.AfterLayout(this, this.SettleRows) == true)
+			{
+				return;
+			}
+
 			IReadOnlyList<ListRowElement> rows = this.Rows;
 			this._scroll = Math.Min(Math.Max(0f, this._scroll), this.MaxScroll);
 			float width = this.RowsWidth(this.Scrolls);
@@ -171,13 +201,61 @@ namespace EveOPreview.View.Windowless
 
 		protected override void BoundsChanged()
 		{
-			this.LayoutRows();
+			this.SettleRows();
 		}
+
+		// The rows in their places, and a selection made before the list had its height (or while a pass was due) scrolled into view
+		private void SettleRows()
+		{
+			this.LayoutRows();
+			// A row selected before the list had its height comes into view now
+			if (this._scrollPending && this.InnerHeight > 0f)
+			{
+				this._scrollPending = false;
+				this.ScrollIntoView(this._selected);
+			}
+		}
+
+		// A row removed: the selection stays on its row (the removed one selected: none), the rows close up
+		protected override void ChildRemoved(Element child, int index)
+		{
+			if (!(child is ListRowElement))
+			{
+				return;
+			}
+
+			int row = this.Children.Take(index).OfType<ListRowElement>().Count();
+			bool lost = row == this._selected;
+			if (lost)
+			{
+				this._selected = -1;
+			}
+			else if (row < this._selected)
+			{
+				this._selected--;
+			}
+
+			this.LayoutRows();
+			if (lost)
+			{
+				this.SelectionChanged?.Invoke(this, EventArgs.Empty);
+			}
+		}
+
+		// A row was selected while the list had no height yet: scrolled into view once it has one
+		private bool _scrollPending;
 
 		private void ScrollIntoView(int index)
 		{
 			if (index < 0)
 			{
+				return;
+			}
+
+			// The list's height is not known yet, or a due layout pass may change it (M1): scrolled once the rows settle
+			if (this.Canvas?.AfterLayout(this, this.SettleRows) == true || this.InnerHeight <= 0f)
+			{
+				this._scrollPending = true;
 				return;
 			}
 
@@ -211,6 +289,8 @@ namespace EveOPreview.View.Windowless
 		}
 
 		/// <summary>The arrows move the selected row, which draws the list's focus.</summary>
+		// The selection (-1 when none): an arrow that selects the row the mark already stood on still turns the mark on (the batch 1 review's
+		// N9)
 		internal override int? FocusMarkIndex => this._selected;
 
 		public override bool Arrow(Keys key)
@@ -360,7 +440,7 @@ namespace EveOPreview.View.Windowless
 				return;
 			}
 
-			ListRowElement selected = this._selected >= 0 ? this.Rows[this._selected] : null;
+			ListRowElement selected = this._selected >= 0 && this._selected < this.Rows.Count ? this.Rows[this._selected] : null;
 			this.MoveChild(row, to);
 			this._selected = selected == null ? -1 : this.Rows.ToList().IndexOf(selected);
 			this.LayoutRows();
@@ -378,20 +458,8 @@ namespace EveOPreview.View.Windowless
 
 		public Token? FrameBorder { get; set; }
 
-		/// <summary>
-		/// The popup's 2 px shadow below and right of the frame (DropDownPopup.Shadow, PopupShadow). Temporary bridge (E16): remove when the
-		/// importer records box-shadow
-		/// </summary>
-		public bool FrameShadow { get; set; }
-
 		public override void Paint(PaintContext context)
 		{
-			if (this.FrameShadow)
-			{
-				RectangleF b = this.Bounds;
-				context.Box(new RectangleF(b.Left + DropDownPopup.Shadow, b.Top + DropDownPopup.Shadow, b.Width, b.Height), BoxRadius, Token.PopupShadow, null);
-			}
-
 			(Ink fill, Ink border, Ink _) = Palette.Resolve(ElementKind.ListBox, this.State, this.FrameFill ?? Token.ListBack, this.FrameBorder ?? Token.ListBorder, Token.Text);
 			context.Box(this.Bounds, BoxRadius, fill, border);
 			this.PaintScrollBar(context);
@@ -430,7 +498,7 @@ namespace EveOPreview.View.Windowless
 	/// bottom, and while selected the 3 px bar at its left (2 px in, 5 px from top and bottom, radius 3). Its content (a swatch, a name, a
 	/// sub-line, a pill) is its children, which the page lays out in it
 	/// </summary>
-	public class ListRowElement : Element
+	public partial class ListRowElement : Element
 	{
 		public const float BarWidth = 3f;
 		public const float BarLeft = 2f;
@@ -458,7 +526,7 @@ namespace EveOPreview.View.Windowless
 
 		public ListBoxElement List => this.Parent as ListBoxElement;
 
-		public bool Selected => this.List != null && this.List.SelectedIndex >= 0 && ReferenceEquals(this.List.Rows[this.List.SelectedIndex], this);
+		public bool Selected => this.List != null && this.List.SelectedIndex >= 0 && this.List.SelectedIndex < this.List.Rows.Count && ReferenceEquals(this.List.Rows[this.List.SelectedIndex], this);
 
 		protected override ElementStates OwnStates => this.Selected ? ElementStates.Selected : ElementStates.None;
 
@@ -483,6 +551,12 @@ namespace EveOPreview.View.Windowless
 
 		public override void Paint(PaintContext context)
 		{
+			// Dragged: its ghost in its place, or lifted at the pointer (Elements.RowDrag.cs)
+			if (this.PaintDragLook(context))
+			{
+				return;
+			}
+
 			Ink back = this.Selected ? Token.RowSelectedBack : this.Alternate ? Token.RowAlternate : Token.RowBack;
 			(back, Ink line, Ink _) = Palette.Resolve(ElementKind.ListRow, this.Selected ? "Selected" : this.Alternate ? "Alternate" : "Plain", this.State, back, Token.RowLine, Token.RowName);
 			Rectangle device = context.Device(this.Bounds);
@@ -738,12 +812,10 @@ namespace EveOPreview.View.Windowless
 		{
 			// Open, the box draws its pressed look (00 3242 .cmb.prs, the 06 list drawn open)
 			ElementStates states = this.IsOpen ? this.State | ElementStates.Pressed : this.State;
+			// Disabled: 00's .cmb.dis (its "▼" in .cmb.dis .ca's colour, E22)
 			(Ink fill, Ink border, Ink text) = Palette.Resolve(ElementKind.DropDown, "Plain", states, Token.InputBack, Token.InputBorder, Token.InputText);
 			bool disabled = !this.IsLive;
-			if (disabled)
-			{
-				(fill, border, text) = (Token.DisabledBack, Token.DisabledBorder, Token.DisabledText);
-			}
+			Ink arrowInk = disabled ? Palette.Look(ElementKind.DropDown, "Plain", StateSlot.Disabled).Icon.Value : Token.InputArrow;
 
 			RectangleF b = this.Bounds;
 			context.Box(b, BoxRadius, fill, border);
@@ -766,7 +838,7 @@ namespace EveOPreview.View.Windowless
 				{
 					// The glyph at its own size in the middle of the place the mock-up's "▼" stands in
 					RectangleF glyph = new RectangleF(placedArrow.Left + ((placedArrow.Width - IconRegistry.CrossWidth) / 2f), placedArrow.Top + ((placedArrow.Height - IconRegistry.DropArrowHeight) / 2f), IconRegistry.CrossWidth, IconRegistry.DropArrowHeight);
-					context.Icon(IconName.DropArrow, glyph, disabled ? Token.DisabledText : Token.InputArrow);
+					context.Icon(IconName.DropArrow, glyph, arrowInk);
 				}
 
 				return;
@@ -787,7 +859,7 @@ namespace EveOPreview.View.Windowless
 			context.Text(item?.Text, FontRole.Body, text, new RectangleF(left, b.Top, Math.Max(0f, arrowLeft - left), b.Height));
 			float arrowTop = b.Top + ((b.Height - IconRegistry.CrossWidth) / 2f) + ArrowDrop;
 			RectangleF arrow = new RectangleF(arrowLeft, arrowTop, IconRegistry.CrossWidth, IconRegistry.DropArrowHeight);
-			context.Icon(IconName.DropArrow, arrow, disabled ? Token.DisabledText : Token.InputArrow);
+			context.Icon(IconName.DropArrow, arrow, arrowInk);
 		}
 	}
 }

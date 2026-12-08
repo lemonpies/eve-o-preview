@@ -113,6 +113,17 @@ namespace EveOPreview.View.Windowless
 			this.Canvas?.FocusElement(this);
 		}
 
+		// The focus leaving the box closes its results; the box stays open with its word (whether it closes too is the question). A click in the
+		// results window leaves the canvas's focus on the box
+		public override void FocusChanged(bool focused)
+		{
+			base.FocusChanged(focused);
+			if (!focused)
+			{
+				this.CloseResults();
+			}
+		}
+
 		/// <summary>Esc: the results close, then the box (the magnifier is back with the focus).</summary>
 		public override bool Cancel()
 		{

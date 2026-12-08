@@ -87,7 +87,14 @@ namespace EveOPreview.View.Windowless
 		/// <summary>The bounds in logical px (100 %), in the canvas's coordinates.</summary>
 		public RectangleF Bounds
 		{
-			get => this._bounds;
+			// A layout that is due runs before what it gives an element is read: its bounds, text, lines and places (Canvas.LayOut,
+			// performance review M1)
+			get
+			{
+				this.Canvas?.FlushLayout();
+				return this._bounds;
+			}
+
 			set
 			{
 				this._bounds = value;
@@ -99,7 +106,12 @@ namespace EveOPreview.View.Windowless
 		/// <summary>The text the element shows, in the current language (empty for an element without one).</summary>
 		public string Text
 		{
-			get => this._text;
+			get
+			{
+				this.Canvas?.FlushLayout();
+				return this._text;
+			}
+
 			set
 			{
 				this._text = value ?? string.Empty;
@@ -128,7 +140,12 @@ namespace EveOPreview.View.Windowless
 		/// </summary>
 		public IReadOnlyList<Layout.LayoutLine> LayoutLines
 		{
-			get => this._layoutLines;
+			get
+			{
+				this.Canvas?.FlushLayout();
+				return this._layoutLines;
+			}
+
 			set
 			{
 				this._layoutLines = value;
@@ -137,10 +154,32 @@ namespace EveOPreview.View.Windowless
 		}
 
 		/// <summary>A kind that draws several texts (a segmented bar's options, a tab strip's tabs): each part's lines, in order.</summary>
-		public IReadOnlyList<IReadOnlyList<Layout.LayoutLine>> PartLines { get; set; }
+		public IReadOnlyList<IReadOnlyList<Layout.LayoutLine>> PartLines
+		{
+			get
+			{
+				this.Canvas?.FlushLayout();
+				return this._partLines;
+			}
+
+			set => this._partLines = value;
+		}
+
+		private IReadOnlyList<IReadOnlyList<Layout.LayoutLine>> _partLines;
 
 		/// <summary>The places the layout gave the parts a kind draws itself (its icon, arrow, dot or bar), by the mock-up's class or tag.</summary>
-		public IReadOnlyDictionary<string, RectangleF> LayoutPlaces { get; set; }
+		public IReadOnlyDictionary<string, RectangleF> LayoutPlaces
+		{
+			get
+			{
+				this.Canvas?.FlushLayout();
+				return this._layoutPlaces;
+			}
+
+			set => this._layoutPlaces = value;
+		}
+
+		private IReadOnlyDictionary<string, RectangleF> _layoutPlaces;
 
 		/// <summary>A part's place from the layout, if it gave one.</summary>
 		internal bool TryPlace(string part, out RectangleF place)
@@ -298,6 +337,9 @@ namespace EveOPreview.View.Windowless
 		/// </summary>
 		internal ElementStates ShownStates { get; set; }
 
+		/// <summary>The box-shadow the layout data gives it (E21), painted by the canvas; null: none.</summary>
+		public BoxShadow Shadow { get; set; }
+
 		/// <summary>The role a screen reader announces.</summary>
 		public virtual AccessibleRole Role => AccessibleRole.Grouping;
 
@@ -320,13 +362,20 @@ namespace EveOPreview.View.Windowless
 
 		public void Remove(Element child)
 		{
+			int index = this._children.IndexOf(child);
 			if (this._children.Remove(child))
 			{
 				this.Canvas?.ElementRemoved(child);
-				child.Detached();
+				child.DetachSubtree();
 				child.Parent = null;
+				this.ChildRemoved(child, index);
 				this.Canvas?.Invalidate();
 			}
+		}
+
+		/// <summary>A child left the element; index: where it stood among the children (a list keeps its selection right).</summary>
+		protected virtual void ChildRemoved(Element child, int index)
+		{
 		}
 
 		/// <summary>The element and every element under it, in reading order (depth first).</summary>
@@ -521,6 +570,21 @@ namespace EveOPreview.View.Windowless
 
 		/// <summary>The real control behind the element, if it has one (a text box's, a key box's, an old page's).</summary>
 		internal virtual Control HiddenControl => null;
+
+		/// <summary>Whether the hidden control is the element's own, disposed with it (a text box's, a key box's; not a hosted old page).</summary>
+		internal virtual bool OwnsHiddenControl => this.HiddenControl != null;
+
+		/// <summary>
+		/// The element and everything under it leave the canvas: each stops what runs for it (a caret's or a press's timer, a popup), not only
+		/// the element removed (performance review M3)
+		/// </summary>
+		internal void DetachSubtree()
+		{
+			foreach (Element gone in this.Descendants().ToList())
+			{
+				gone.Detached();
+			}
+		}
 
 		/// <summary>Puts the element's real control in place, the element's bounds in device px at a scale (default: the whole bounds).</summary>
 		internal virtual void PlaceControl(Control control, Rectangle device, float scale)

@@ -78,7 +78,19 @@ namespace EveOPreview.View.Windowless
 
 		public override ElementKind Kind => ElementKind.TextField;
 
-		public string Placeholder { get; set; }
+		/// <summary>The words of an empty box; a due layout runs first, since a layout built from a mock-up's .tb.ph re-texts it (M1).</summary>
+		public string Placeholder
+		{
+			get
+			{
+				this.Canvas?.FlushLayout();
+				return this._placeholder;
+			}
+
+			set => this._placeholder = value;
+		}
+
+		private string _placeholder;
 
 		/// <summary>Whether the layout's text is the box's placeholder (built from a mock-up's .tb.ph): a change of language re-texts it.</summary>
 		internal bool PlaceholderFromLayout { get; init; }
@@ -350,8 +362,13 @@ namespace EveOPreview.View.Windowless
 			return new Rectangle(x, device.Top + ((device.Height - height) / 2), Math.Max(1, PaintContext.ToDevice(CaretWidth, scale)), height);
 		}
 
-		/// <summary>Whether the caret shows now: the box has the focus and the blink is on.</summary>
-		internal bool CaretShown => this._box.Focused && this._caretOn;
+		/// <summary>Whether the caret shows now: the box has the focus and the blink is on (held on for a test, Canvas.TestWindowFocused).</summary>
+		internal bool CaretShown => this.HasSystemFocus && (this._caretOn || this.TestFocused);
+
+		// The system focus: its hidden box's, or a test's window focus on the canvas's focused element
+		private bool HasSystemFocus => this._box.Focused || this.TestFocused;
+
+		private bool TestFocused => this.Canvas != null && this.Canvas.TestWindowFocused && ReferenceEquals(this.Canvas.FocusedElement, this);
 
 		/// <summary>The selection's band in device px (empty with nothing selected): from its first letter to its last, as the field draws them.</summary>
 		internal RectangleF SelectionBounds
@@ -378,7 +395,7 @@ namespace EveOPreview.View.Windowless
 
 		public override void Paint(PaintContext context)
 		{
-			this.PaintField(context, this._box.Focused, this.CaretShown);
+			this.PaintField(context, this.HasSystemFocus, this.CaretShown);
 		}
 
 		/// <summary>The whole field as it is while it has the focus (focused; caret: the blink's on) or not: a picture of either state.</summary>
@@ -391,8 +408,8 @@ namespace EveOPreview.View.Windowless
 			Rectangle device = context.Device(this.Bounds);
 			Graphics g = context.Graphics;
 			System.Drawing.Drawing2D.GraphicsState state = g.Save();
-			// The text stays inside the border (a long text scrolls)
-			g.SetClip(this.TextClip(context));
+			// The text stays inside the border (a long text scrolls), and inside what clips the box (a scrolling body)
+			g.SetClip(this.TextClip(context), System.Drawing.Drawing2D.CombineMode.Intersect);
 			bool empty = this._box.TextLength == 0;
 			string shown = empty ? this.Placeholder : this._box.Text;
 			float line = context.LineBox(this.TextRole, 1.15f);

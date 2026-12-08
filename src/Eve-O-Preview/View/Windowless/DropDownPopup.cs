@@ -256,10 +256,15 @@ namespace EveOPreview.View.Windowless
 			public override void Paint(PaintContext context)
 			{
 				RectangleF b = this.Bounds;
-				bool current = this.Selected && !this._popup.IsMenu;
-				// A row under the pointer: 00 3246's hovered row (the current row hovered is not drawn: it keeps its look)
+				bool menu = this._popup.IsMenu;
+				bool current = this.Selected && !menu;
+				// A row under the pointer: 00 3246's hovered row. The looks no drawing gives take it too (coordinator, 2026-12-07): the current
+				// row hovered (its strip and tick kept), a row held down, and a menu's row the arrow keys highlight
+				bool hot = (this.State & (ElementStates.Hovered | ElementStates.Pressed)) != 0 || (menu && this.Selected);
+				StateLook hover = hot ? Palette.Look(ElementKind.ListRow, "Popup", StateSlot.Hover) : null;
 				Ink rest = current ? Token.PopupCurrentBack : Token.PopupBack;
-				(Ink back, Ink _, Ink text) = Palette.Resolve(ElementKind.ListRow, current ? "PopupCurrent" : "Popup", this.State, rest, rest, current ? Token.PopupCurrentText : Token.PopupText);
+				Ink back = hover?.Fill ?? rest;
+				Ink text = hover?.Text ?? (current ? Token.PopupCurrentText : Token.PopupText);
 				if (!current && back != rest)
 				{
 					context.FillRect(b, back);

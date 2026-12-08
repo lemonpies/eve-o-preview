@@ -31,6 +31,9 @@ namespace EveOPreview.View.Windowless
 		public const float DialogWidth = 368f;
 		public const float Border = 1f;
 		public const float WindowRadius = 8f;
+
+		// The close "×"'s screen-reader name in English (row bbfa773e5a)
+		internal const string EnglishCloseName = "Close";
 		public const float TitleBarHeight = 32f;
 		public const float FooterHeight = 34f;
 		public const float BarPadding = 8f;
@@ -87,7 +90,9 @@ namespace EveOPreview.View.Windowless
 			});
 			this.TitleBar.Add(new IconElement("IconGlyph", critical ? IconName.Warn : icon, critical ? Token.WarningIconGlyph : Token.DialogIconGlyph));
 			this.TitleBar.Add(new LabelElement("Title", title, FontRole.BodyBold, Token.DialogTitle));
-			ButtonElement close = this.TitleBar.Add(new ButtonElement("Close", string.Empty, ButtonStyle.Bare) { Icon = IconName.Cross, BareIconSize = IconRegistry.CrossWidth, LookVariant = "DialogClose" });
+			// Its screen-reader name "Close", row bbfa773e5a (the names for icon-only elements, 2026-12-07); the caller gives the row's text in
+			// its language (CloseScreenReaderName)
+			ButtonElement close = this.TitleBar.Add(new ButtonElement("Close", string.Empty, ButtonStyle.Bare) { Icon = IconName.Cross, BareIconSize = IconRegistry.CrossWidth, LookVariant = "DialogClose", ScreenReaderName = DialogWindow.EnglishCloseName });
 			close.Clicked += (sender, e) => this.Finish(this._cancel);
 			this.Footer = root.Add(new BoxElement("Footer") { Fill = Token.DialogFooterBack, TopLine = Token.DialogFooterLine });
 		}
@@ -166,6 +171,34 @@ namespace EveOPreview.View.Windowless
 
 		/// <summary>The answer the dialog closed with (also a test's: the dialog is never shown in a test).</summary>
 		public DialogResult Answer { get; private set; } = DialogResult.None;
+
+		/// <summary>
+		/// Test seam (/R-66, the coordinator's of 2026-12-07): when set, it takes the place of showing a dialog (ShowOver, so
+		/// EngineMessages.Show and every page's dialog) and its answer is the dialog's; the test acts on the dialog's canvas meanwhile
+		/// (DialogCanvas), never shown. Per thread, as each test runs on its own STA thread
+		/// </summary>
+		internal static Func<DialogWindow, IWin32Window, DialogResult> ShowHook
+		{
+			get => DialogWindow._showHook;
+			set => DialogWindow._showHook = value;
+		}
+
+		[ThreadStatic]
+		private static Func<DialogWindow, IWin32Window, DialogResult> _showHook;
+
+		/// <summary>Shows the dialog modally over its owner window and gives its answer (Answer); a page shows every engine dialog through here.</summary>
+		public DialogResult ShowOver(IWin32Window owner)
+		{
+			Func<DialogWindow, IWin32Window, DialogResult> hook = DialogWindow.ShowHook;
+			if (hook != null)
+			{
+				this.Answer = hook(this, owner);
+				return this.Answer;
+			}
+
+			this.ShowDialog(owner);
+			return this.Answer;
+		}
 
 		private void Finish(DialogResult result)
 		{
