@@ -25,8 +25,8 @@ namespace EveOPreview.View.Windowless
 
 		/// <summary>
 		/// Draws centred lines in a font they weren't laid out in (a segmented option chosen after the layout: bold where the mock-up drew it
-		/// regular, or regular where it drew it bold): each run centred where the laid-out run was centred (it kept the drawn run's left, off
-		/// centre)
+		/// regular, or regular where it drew it bold): each line's runs together, centred where the laid-out runs were, the room between two
+		/// runs kept (it kept the drawn run's left, off centre; batch 1 note N24: each run centred alone overlapped its neighbour)
 		/// </summary>
 		public static void DrawCentred(PaintContext context, IReadOnlyList<LayoutLine> lines, Ink color, FontRole role)
 		{
@@ -39,11 +39,19 @@ namespace EveOPreview.View.Windowless
 			Color ink = context.Palette[color];
 			foreach (LayoutLine line in lines)
 			{
-				foreach (LayoutRun run in line.Runs.Where(r => r.Text != null))
+				List<LayoutRun> runs = line.Runs.Where(r => r.Text != null).ToList();
+				if (runs.Count == 0)
 				{
-					float centre = (run.TextLeft + run.TextRight) / 2f;
-					float width = MockupText.Width(run.Text, context.Font(role)) / scale;
-					MockupText.DrawLine(context.Graphics, run.Text, context.Font(role), ink, (centre - (width / 2f)) * scale, line.Top * scale, line.Height * scale);
+					continue;
+				}
+
+				float[] widths = runs.Select(r => MockupText.Width(r.Text, context.Font(role)) / scale).ToArray();
+				float gaps = runs.Skip(1).Select((r, i) => r.TextLeft - runs[i].TextRight).Sum();
+				float left = ((runs[0].TextLeft + runs[runs.Count - 1].TextRight) / 2f) - ((widths.Sum() + gaps) / 2f);
+				for (int i = 0; i < runs.Count; i++)
+				{
+					MockupText.DrawLine(context.Graphics, runs[i].Text, context.Font(role), ink, left * scale, line.Top * scale, line.Height * scale);
+					left += widths[i] + (i + 1 < runs.Count ? runs[i + 1].TextLeft - runs[i].TextRight : 0f);
 				}
 			}
 		}
@@ -108,6 +116,8 @@ namespace EveOPreview.View.Windowless
 
 					if (style.Spacing != 0f)
 					{
+						// Cut where it passes cutAt as a text without spacing is (the)
+						text = maxWidth > 0f ? MockupText.Cut(text, font, maxWidth, style.Spacing * scale) : text;
 						MockupText.DrawSpaced(context.Graphics, text, font, ink, run.TextLeft * scale, line.Top * scale, line.Height * scale, style.Spacing * scale);
 					}
 					else

@@ -199,12 +199,12 @@ namespace EveOPreview.View.Windowless
 					TextSlot sample = element.Text?.Slots.FirstOrDefault(s => s.Slot == value.Key);
 					if (text.Contains(marker, StringComparison.Ordinal))
 					{
-						text = text.Replace(marker, value.Value, StringComparison.Ordinal);
+						text = text.Replace(marker, TextRuns.Escape(value.Value), StringComparison.Ordinal);
 					}
 					else if (sample != null && !string.IsNullOrEmpty(sample.Source))
 					{
 						int at = text.IndexOf(sample.Source, StringComparison.Ordinal);
-						text = at < 0 ? text : text.Substring(0, at) + value.Value + text.Substring(at + sample.Source.Length);
+						text = at < 0 ? text : text.Substring(0, at) + TextRuns.Escape(value.Value) + text.Substring(at + sample.Source.Length);
 					}
 				}
 
@@ -453,7 +453,7 @@ namespace EveOPreview.View.Windowless
 			// (the batch-2 review's note 6), one space with the spaces beside it (the nit)
 			string text = pass.Texts(node, pass.Language) ?? string.Empty;
 			text = Canvas.Markers.Replace(text, m => Canvas.IsBr(node, m.Value) ? "\n" : string.Empty);
-			return Canvas.BrSpace.Replace(text, " ").Trim();
+			return TextRuns.Unescape(Canvas.BrSpace.Replace(text, " ").Trim());
 		}
 
 		// A drawn <br> and the spaces beside it

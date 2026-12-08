@@ -59,7 +59,31 @@ namespace EveOPreview.View.Windowless.Layout
 	{
 		private static readonly Regex Marker = new Regex(@"\{(\d+)\}(.*?)\{/\1\}|\{(\d+)/\}", RegexOptions.Compiled);
 		private static readonly Regex InnerMarker = new Regex(@"\{/?\d+/?\}", RegexOptions.Compiled);
-		private static readonly ConcurrentDictionary<(string, FontRole, string, float, bool, float), float> Widths = new ConcurrentDictionary<(string, FontRole, string, float, bool, float), float>();
+		// The one-line widths in two generations (one cache filled with user data, a search's every keystroke, for the process's life): the
+		// newer takes every width; when it holds WidthsCap it becomes the older and a new one starts, and a width found only in the older
+		// moves back to the newer. So what is measured now stays, and what nothing measured for a generation goes
+		private static ConcurrentDictionary<(string, FontRole, string, float, bool, float), float> _widths = new ConcurrentDictionary<(string, FontRole, string, float, bool, float), float>();
+		private static ConcurrentDictionary<(string, FontRole, string, float, bool, float), float> _olderWidths = new ConcurrentDictionary<(string, FontRole, string, float, bool, float), float>();
+
+		/// <summary>How many one-line widths a generation of the cache holds (a sweep of every page in every language stays well inside two).</summary>
+		public const int WidthsCap = 500000;
+
+		// A user value's braces while it stands in a text (batch 1 note N13: a profile named "Alts {1/}" lost its "{1/}" as a marker):
+		// private-use stand-ins no marker matches, put back where the text is drawn or said (Unescape)
+		private const char OpenBrace = '';
+		private const char CloseBrace = '';
+
+		/// <summary>A user value as it stands in a text with markers: its braces are no marker's.</summary>
+		public static string Escape(string value)
+		{
+			return value?.Replace('{', OpenBrace).Replace('}', CloseBrace);
+		}
+
+		/// <summary>A text's user values with their own braces again (Escape).</summary>
+		public static string Unescape(string text)
+		{
+			return text?.Replace(OpenBrace, '{').Replace(CloseBrace, '}');
+		}
 
 		private sealed class Segment
 		{
@@ -112,7 +136,7 @@ namespace EveOPreview.View.Windowless.Layout
 					float margins = inline.MarginAt(1) + inline.MarginAt(3);
 					if (m.Groups[1].Success)
 					{
-						string inner = TextRuns.InnerMarker.Replace(m.Groups[2].Value, string.Empty);
+						string inner = TextRuns.Unescape(TextRuns.InnerMarker.Replace(m.Groups[2].Value, string.Empty));
 						float extra = inline.PadAt(1) + inline.PadAt(3) + inline.BorderAt(1) + inline.BorderAt(3) + margins;
 						this._segments.Add(new Segment { Text = inner, Role = TextRuns.RoleOf(inline.RunRole ?? unit.Text.Role), Element = inline, Extra = extra, Pieces = new List<string> { inner } });
 					}
@@ -141,7 +165,7 @@ namespace EveOPreview.View.Windowless.Layout
 				return;
 			}
 
-			string t = this._flex ? text.Trim() : text;
+			string t = TextRuns.Unescape(this._flex ? text.Trim() : text);
 			this._segments.Add(new Segment { Text = t, Role = role, Pieces = MockupText.BreakPieces(t).ToList() });
 		}
 
@@ -158,8 +182,27 @@ namespace EveOPreview.View.Windowless.Layout
 				return 0f;
 			}
 
-			return TextRuns.Widths.GetOrAdd((text, role, this._language ?? string.Empty, this._scale, this._italic, this._spacing),
-				k => MockupText.Width(k.Item1, k.Item5 ? EngineFonts.Italic(k.Item2, k.Item4, k.Item3) : EngineFonts.Get(k.Item2, k.Item4, k.Item3), k.Item6 * k.Item4) / k.Item4);
+			(string, FontRole, string, float, bool, float) key = (text, role, this._language ?? string.Empty, this._scale, this._italic, this._spacing);
+			ConcurrentDictionary<(string, FontRole, string, float, bool, float), float> widths = TextRuns._widths;
+			if (widths.TryGetValue(key, out float width))
+			{
+				return width;
+			}
+
+			if (!TextRuns._olderWidths.TryGetValue(key, out width))
+			{
+				width = MockupText.Width(text, this._italic ? EngineFonts.Italic(role, this._scale, key.Item3) : EngineFonts.Get(role, this._scale, key.Item3), this._spacing * this._scale) / this._scale;
+			}
+
+			if (widths.Count >= WidthsCap)
+			{
+				TextRuns._olderWidths = widths;
+				widths = new ConcurrentDictionary<(string, FontRole, string, float, bool, float), float>();
+				TextRuns._widths = widths;
+			}
+
+			widths[key] = width;
+			return width;
 		}
 
 		/// <summary>Whether a line may break anywhere in the text (a single word or a run without a break point stays whole).</summary>

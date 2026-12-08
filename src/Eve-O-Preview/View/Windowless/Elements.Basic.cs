@@ -232,7 +232,7 @@ namespace EveOPreview.View.Windowless
 				Canvas canvas = this.Canvas;
 				float scale = canvas?.EngineScale ?? 1f;
 				string language = canvas?.Language ?? EngineFonts.CurrentLanguage;
-				return MockupText.IsCut(this.Text, EngineFonts.Get(this.Font, scale, language), this.Bounds.Width * scale);
+				return MockupText.IsCut(this.Text, EngineFonts.Get(this.Font, scale, language), this.Bounds.Width * scale, this.LetterSpacing * scale);
 			}
 		}
 
