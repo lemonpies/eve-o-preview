@@ -18,6 +18,7 @@ namespace EveOPreview.View.Windowless
 
 		private float _scroll;
 		private float _applied;
+		private (float Drawn, bool AtEnd)? _drawn;
 
 		public ScrollBoxElement(string name, float paddingBottom)
 			: base(name)
@@ -71,10 +72,26 @@ namespace EveOPreview.View.Windowless
 			}
 		}
 
-		// The pass put the children back unscrolled: the scroll goes on again
+		/// <summary>
+		/// The scroll the view draws (PageFromData.TakeDrawnScroll): taken after the first layout pass, when the content's height is known; at
+		/// the end (atEnd) or by the drawn px, kept between 0 and MaxScroll
+		/// </summary>
+		public void StartScrolled(float drawn, bool atEnd)
+		{
+			this._drawn = (drawn, atEnd);
+		}
+
+		// The pass put the children back unscrolled: the scroll goes on again (the drawn one after the first pass)
 		internal override void LaidOut()
 		{
 			this._applied = 0f;
+			if (this._drawn is (float drawn, bool atEnd))
+			{
+				this._drawn = null;
+				this.ScrollTo(atEnd ? this.MaxScroll : drawn);
+				return;
+			}
+
 			this.ScrollTo(this._scroll);
 		}
 

@@ -441,6 +441,7 @@ namespace EveOPreview.View.Windowless.Layout
 			int lead = horizontal ? 3 : 0;
 			int trail = horizontal ? 1 : 2;
 			float grown = size - floorSize;
+			float buttonsGrown = this.ButtonsGrown(horizontal);
 			foreach (LayoutNode child in this.Flow)
 			{
 				float offset = LayoutNode.Start(child.Floor, horizontal) - floorStart;
@@ -457,14 +458,15 @@ namespace EveOPreview.View.Windowless.Layout
 				}
 				else
 				{
-					length = need;
+					// A button beside a button that takes a second line is as much taller, centred or not (D7)
+					length = FlexNode.IsButton(child) ? Math.Max(need, childFloor + buttonsGrown) : need;
 					switch (this.CrossAlign(child))
 					{
 						case "center":
-							pos = start + offset + (grown / 2f) - ((need - childFloor) / 2f);
+							pos = start + offset + (grown / 2f) - ((length - childFloor) / 2f);
 							break;
 						case "end":
-							pos = start + offset + grown - (need - childFloor);
+							pos = start + offset + grown - (length - childFloor);
 							break;
 						default:
 							pos = start + offset;
@@ -484,6 +486,25 @@ namespace EveOPreview.View.Windowless.Layout
 
 			this.PlaceAbsolute(pass, horizontal);
 		}
+
+		/// <summary>
+		/// How much taller than drawn the tallest button of a row is (a second line in a language), or 0: the design rule D7: in a row of
+		/// buttons (06's profile actions, a dialog's footer), when one button's text takes a second line its sibling buttons grow to the same
+		/// height, also where the row centres them; their content stays centred in them as drawn, nothing else moves. 0 across a column, and in
+		/// English, where no button takes a second line
+		/// </summary>
+		private float ButtonsGrown(bool horizontal)
+		{
+			if (horizontal)
+			{
+				return 0f;
+			}
+
+			float grown = this.Flow.Where(FlexNode.IsButton).Select(c => c.Need(false) - LayoutNode.Size(c.Floor, false)).DefaultIfEmpty(0f).Max();
+			return grown > 0.5f ? grown : 0f;
+		}
+
+		private static bool IsButton(LayoutNode node) => node.Data.Kind == nameof(ElementKind.Button);
 
 		private void PlaceAbsolute(LayoutPass pass, bool horizontal)
 		{
