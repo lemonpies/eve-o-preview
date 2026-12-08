@@ -60,11 +60,12 @@ namespace EveOPreview.View.Windowless
 
 		// The look of a state: selected or not, held down or not (SM 371-393, 472-479, light 500-506); under the pointer the hover look (SM
 		// 396, 402, 471, 477; 00 2611, 2617), held down too while selected (.it.sel:hover; the held look is .is-down:not(.sel), SM
-		// 1135-1140): the transitions end there while the pointer stays on the item
-		private PressLook Target(bool selected, bool down)
+		// 1135-1140): the transitions end there while the pointer stays on the item. hovered: as if the pointer were on it or not (the look
+		// before a hover change), else as it is
+		private PressLook Target(bool selected, bool down, bool? hovered = null)
 		{
 			Palette p = this.Colours;
-			StateLook hover = (selected || !down) && (this.State & ElementStates.Hovered) != 0 ? Palette.Look(ElementKind.MenuItem, selected ? "Selected" : "Plain", StateSlot.Hover) : null;
+			StateLook hover = (selected || !down) && (hovered ?? (this.State & ElementStates.Hovered) != 0) ? Palette.Look(ElementKind.MenuItem, selected ? "Selected" : "Plain", StateSlot.Hover) : null;
 			if (selected)
 			{
 				return new PressLook { Back = p[hover?.Fill ?? Token.NavSelectedBack], Text = p[hover?.Text ?? Token.NavSelectedText], Icon = p[Token.Accent], Shift = down ? HeldShift : 0f, BarOpacity = 1f, BarScale = 1f, Bold = true };
@@ -256,6 +257,15 @@ namespace EveOPreview.View.Windowless
 
 			this.Invalidate();
 			return true;
+		}
+
+		// The pointer came onto the item or left it: its hover look fades in or out over the 160 ms the drawing's production CSS gives the
+		// background and the colours (shell-side-menu-press-animation.html 454-470), from what it shows now
+		internal override void HoverChanged(bool hovered)
+		{
+			long now = this.PressClock();
+			PressLook from = this.PressAnimating(now) ? this.LookAt(now) : this.Target(this.Selected, this._down, !hovered);
+			this.Retarget(from, this.Target(this.Selected, this._down), PressDuration, PressDuration);
 		}
 
 		/// <summary>The selected item pressed again: its pulse (no page change).</summary>

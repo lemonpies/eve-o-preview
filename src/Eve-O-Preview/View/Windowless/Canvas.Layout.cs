@@ -315,6 +315,7 @@ namespace EveOPreview.View.Windowless
 
 			this.LayoutHiddenControls();
 			this.Invalidate();
+			this.Rehover();
 			this.SyncTooltip();
 		}
 
@@ -329,12 +330,19 @@ namespace EveOPreview.View.Windowless
 			}
 		}
 
+		// Shown, the due pass runs and the tip comes back where a cut name still wants one; hidden (its window to the tray), the tip goes with it,
+		// the keyboard's too (the)
 		protected override void OnVisibleChanged(EventArgs e)
 		{
 			base.OnVisibleChanged(e);
 			if (this.Visible)
 			{
 				this.FlushLayout();
+				this.SyncTooltip();
+			}
+			else
+			{
+				this.DropTooltip();
 			}
 		}
 

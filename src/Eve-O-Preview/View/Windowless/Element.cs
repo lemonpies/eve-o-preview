@@ -506,6 +506,11 @@ namespace EveOPreview.View.Windowless
 		{
 		}
 
+		/// <summary>The element became the hovered one (true) or stopped being it, its Hovered state already the new one (a side menu item fades its hover).</summary>
+		internal virtual void HoverChanged(bool hovered)
+		{
+		}
+
 		/// <summary>A move with a button held after a press on the element.</summary>
 		public virtual void PointerDrag(PointF point, MouseButtons button)
 		{

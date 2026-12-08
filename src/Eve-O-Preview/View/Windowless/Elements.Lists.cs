@@ -744,6 +744,19 @@ namespace EveOPreview.View.Windowless
 			this.Open();
 		}
 
+		// Enter on the open list chooses its highlighted item, and only that: a dialog it stands in isn't accepted with it; closed, Enter goes
+		// on as usual
+		internal override bool EnterKey()
+		{
+			if (!this.IsOpen || !this.IsLive)
+			{
+				return false;
+			}
+
+			this.Choose(this._popup.Highlighted);
+			return true;
+		}
+
 		/// <summary>Opens the list on the current item.</summary>
 		public void Open()
 		{

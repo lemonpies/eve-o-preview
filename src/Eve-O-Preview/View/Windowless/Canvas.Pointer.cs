@@ -104,6 +104,8 @@ namespace EveOPreview.View.Windowless
 			// keeps its pixels, so it isn't repainted whole (performance review W1); it stays the hovered element for the pointer's moves
 			Element old = this._hovered;
 			this._hovered = hovered;
+			old?.HoverChanged(false);
+			hovered?.HoverChanged(true);
 			if (old?.TakesPointer == true)
 			{
 				old.Invalidate();
@@ -193,9 +195,24 @@ namespace EveOPreview.View.Windowless
 			target.Invalidate();
 		}
 
+		// Where the pointer stands over the canvas (logical px), or null when it left: a scroll or a layout moves what is under it
+		private PointF? _pointerAt;
+
+		// The element under the pointer again, where a scroll or a layout moved what stands there while the pointer stayed: its hover, the hovered
+		// list row and the cut name's tooltip follow; not during a press, whose element keeps the pointer
+		private void Rehover()
+		{
+			if (this._pointerAt is PointF at && this._pressed == null)
+			{
+				this.SetHovered(this.LiveHit(at));
+				this._hovered?.PointerHover(at);
+			}
+		}
+
 		/// <summary>The pointer moved to a logical point, with these buttons held.</summary>
 		public void PointerMove(PointF point, MouseButtons buttons)
 		{
+			this._pointerAt = point;
 			if (this._movingWindow && (buttons & MouseButtons.Left) == MouseButtons.Left && this.FindForm() is Form form)
 			{
 				Point screen = this.PointToScreen(this.ToDevice(new RectangleF(point, SizeF.Empty)).Location);
@@ -283,6 +300,8 @@ namespace EveOPreview.View.Windowless
 			{
 				if (walk.Wheel(delta))
 				{
+					this._pointerAt = point;
+					this.Rehover();
 					return true;
 				}
 			}
@@ -293,6 +312,7 @@ namespace EveOPreview.View.Windowless
 		/// <summary>The pointer left the canvas.</summary>
 		public void PointerLeave()
 		{
+			this._pointerAt = null;
 			this.SetHovered(null);
 		}
 

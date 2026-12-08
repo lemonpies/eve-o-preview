@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
+using System.Linq;
 using System.Windows.Forms;
 
 namespace EveOPreview.View.Windowless
@@ -27,6 +28,8 @@ namespace EveOPreview.View.Windowless
 		public const string DisabledMark = "—";
 
 		private bool _open;
+		// The body's children the section hid as it closed (took in closed): opening shows these, not a row the page hid itself
+		private readonly HashSet<Element> _hiddenByClose = new HashSet<Element>();
 
 		public AccordionElement(string name, string title)
 			: base(name)
@@ -55,21 +58,38 @@ namespace EveOPreview.View.Windowless
 		/// <summary>The value is a set one (.acc-val.set: the accent's light blue).</summary>
 		public bool ValueSet { get; set; }
 
+		/// <summary>Open or closed; a disabled section stays closed, one under a hidden or disabled parent opens as asked.</summary>
 		public bool Open
 		{
 			get => this._open;
 			set
 			{
-				bool open = value && this.IsLive;
+				bool open = value && this.Enabled;
 				if (this._open == open)
 				{
 					return;
 				}
 
 				this._open = open;
-				foreach (Element child in this.Children)
+				if (open)
 				{
-					child.Visible = open;
+					foreach (Element child in this._hiddenByClose)
+					{
+						child.Visible = true;
+					}
+
+					this._hiddenByClose.Clear();
+				}
+				else
+				{
+					foreach (Element child in this.Children)
+					{
+						if (child.Visible)
+						{
+							child.Visible = false;
+							this._hiddenByClose.Add(child);
+						}
+					}
 				}
 
 				this.Canvas?.Invalidate();
@@ -107,8 +127,19 @@ namespace EveOPreview.View.Windowless
 		/// <summary>Adds a row of the body: shown only while the section is open.</summary>
 		public T AddToBody<T>(T child) where T : Element
 		{
-			child.Visible = this._open;
+			if (!this._open && child.Visible)
+			{
+				child.Visible = false;
+				this._hiddenByClose.Add(child);
+			}
+
 			return this.Add(child);
+		}
+
+		// A child taken out of the body is no longer the section's to show
+		protected override void ChildrenChanged()
+		{
+			this._hiddenByClose.RemoveWhere(child => !this.Children.Contains(child));
 		}
 
 		protected override void EnabledChanged()

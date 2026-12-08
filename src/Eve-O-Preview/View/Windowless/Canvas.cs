@@ -88,7 +88,11 @@ namespace EveOPreview.View.Windowless
 			// The due pass places the hidden boxes (M1); a canvas not built from data places them here
 			this.LayoutHiddenControls();
 			this.Invalidate();
+			this.ScaleChanged?.Invoke(this, EventArgs.Empty);
 		}
+
+		/// <summary>The canvas's scale changed (its window moved to a screen of another DPI, or UseScale) and it laid itself out at it (a dialog sizes its window again).</summary>
+		public event EventHandler ScaleChanged;
 
 		/// <summary>The test seam of scaling: the canvas lays out and draws at this scale (1.5 for 150 %), as UseScale does.</summary>
 		internal void SetTestScale(float scale)
@@ -844,6 +848,7 @@ namespace EveOPreview.View.Windowless
 			this.LayOut();
 			this.LayoutHiddenControls();
 			this.Invalidate();
+			this.ScaleChanged?.Invoke(this, EventArgs.Empty);
 		}
 
 		/// <summary>The root of the tree: the canvas's background (a press on it moves a borderless window).</summary>
