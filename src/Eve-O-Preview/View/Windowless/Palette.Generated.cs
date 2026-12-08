@@ -203,6 +203,38 @@ namespace EveOPreview.View.Windowless
 			[Token.GeneralSelHkCellBack] = (Color.FromArgb(255, 24, 54, 74), Color.FromArgb(255, 255, 255, 255)),
 			// 01-general-redesign.html
 			[Token.GeneralSelRmDisabledText] = (Color.FromArgb(255, 72, 114, 138), Color.FromArgb(255, 148, 186, 208)),
+			// 00-shared-states-and-pickers.html
+			[Token.PickerPreset01] = (Color.FromArgb(255, 239, 68, 68), Color.FromArgb(255, 239, 68, 68)),
+			// 00-shared-states-and-pickers.html
+			[Token.PickerPreset02] = (Color.FromArgb(255, 249, 115, 22), Color.FromArgb(255, 249, 115, 22)),
+			// 00-shared-states-and-pickers.html
+			[Token.PickerPreset03] = (Color.FromArgb(255, 250, 204, 21), Color.FromArgb(255, 250, 204, 21)),
+			// 00-shared-states-and-pickers.html
+			[Token.PickerPreset04] = (Color.FromArgb(255, 173, 255, 47), Color.FromArgb(255, 173, 255, 47)),
+			// 00-shared-states-and-pickers.html
+			[Token.PickerPreset05] = (Color.FromArgb(255, 34, 197, 94), Color.FromArgb(255, 34, 197, 94)),
+			// 00-shared-states-and-pickers.html
+			[Token.PickerPreset06] = (Color.FromArgb(255, 56, 189, 248), Color.FromArgb(255, 56, 189, 248)),
+			// 00-shared-states-and-pickers.html
+			[Token.PickerPreset07] = (Color.FromArgb(255, 59, 130, 246), Color.FromArgb(255, 59, 130, 246)),
+			// 00-shared-states-and-pickers.html
+			[Token.PickerPreset08] = (Color.FromArgb(255, 168, 85, 247), Color.FromArgb(255, 168, 85, 247)),
+			// 00-shared-states-and-pickers.html
+			[Token.PickerPreset09] = (Color.FromArgb(255, 255, 255, 255), Color.FromArgb(255, 255, 255, 255)),
+			// 00-shared-states-and-pickers.html
+			[Token.PickerPreset10] = (Color.FromArgb(255, 212, 212, 216), Color.FromArgb(255, 212, 212, 216)),
+			// 00-shared-states-and-pickers.html
+			[Token.PickerPreset11] = (Color.FromArgb(255, 156, 163, 175), Color.FromArgb(255, 156, 163, 175)),
+			// 00-shared-states-and-pickers.html
+			[Token.PickerPreset12] = (Color.FromArgb(255, 82, 82, 91), Color.FromArgb(255, 82, 82, 91)),
+			// 00-shared-states-and-pickers.html
+			[Token.PickerPreset13] = (Color.FromArgb(255, 39, 39, 42), Color.FromArgb(255, 39, 39, 42)),
+			// 00-shared-states-and-pickers.html
+			[Token.PickerPreset14] = (Color.FromArgb(255, 0, 0, 0), Color.FromArgb(255, 0, 0, 0)),
+			// 00-shared-states-and-pickers.html
+			[Token.PickerPreset15] = (Color.FromArgb(255, 236, 72, 153), Color.FromArgb(255, 236, 72, 153)),
+			// 00-shared-states-and-pickers.html
+			[Token.PickerPreset16] = (Color.FromArgb(255, 20, 184, 166), Color.FromArgb(255, 20, 184, 166)),
 			// 02-previews-redesign.html
 			[Token.PreviewsCRkGrip2Text] = (Color.FromArgb(255, 156, 214, 246), Color.FromArgb(255, 3, 105, 161)),
 			// 02-previews-redesign.html
