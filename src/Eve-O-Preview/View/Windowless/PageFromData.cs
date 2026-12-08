@@ -291,8 +291,8 @@ namespace EveOPreview.View.Windowless
 						Italic = data.Text?.Italic == true,
 						LetterSpacing = data.Text?.LetterSpacing ?? 0f,
 						UserData = data.Text != null && data.Text.Sample && data.Text.Ellipsis,
-						// A label the record marks as taking the focus: its style (the tools' controls.tsv FocusOuter), or its drawn .foc-out
-						TakesFocus = data.Style == "FocusOuter" || PageFromData.HasClass(data, "foc-out"),
+						// A label the record marks as taking the focus: its style (the tools' controls.tsv FocusOuter)
+						TakesFocus = data.Style == "FocusOuter",
 						// Runs in their own recorded colour (a search result's page and separator, shell-top-bar-search.html 277-281)
 						RunInks = PageFromData.RunInks(data),
 					};

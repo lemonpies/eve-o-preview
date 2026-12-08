@@ -255,7 +255,7 @@ namespace EveOPreview.View.Windowless
 		protected override ElementStates OwnStates => this.IsCut ? ElementStates.Cut : ElementStates.None;
 
 		/// <summary>
-		/// The label is one the drawing marks as taking the focus (06's cut "Source: …" line, .foc-out; the tools' controls.tsv FocusOuter): while
+		/// The label is one the record marks as taking the focus (06's cut "Source: …" line, .foc-out; its style FocusOuter, controls.tsv): while
 		/// it is cut it is a Tab stop of its own, so the keyboard reaches its tooltip; it takes the outer ring on keyboard focus and shows its
 		/// full path (06-profiles-import-preview-source-line-focus.html 171, 255, 422-429; 00:723, the tooltip on keyboard focus 00:4327). Any
 		/// other cut name is no Tab stop: a name in a row is reached through its row's focus (Canvas.FocusedCutLabel)
