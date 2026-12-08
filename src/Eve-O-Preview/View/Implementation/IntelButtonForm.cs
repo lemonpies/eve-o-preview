@@ -64,24 +64,33 @@ namespace EveOPreview.View
 			this.SetScale(ThumbnailLimits.IntelButtonScalePercentDefault);
 		}
 
-		// Its size at a scale in percent: the window's IntelButtonPlacement.WindowSideAt (the 26 drawn pixels times the scale), converted
-		// for this window's DPI. The window's top-left stays; the caller places it again after (IntelButtonPlacement.Place)
+		// Its size at a scale in percent: the drawn button, IntelButtonPlacement.WindowSideAt (the 26 drawn pixels times the scale) converted
+		// for this window's DPI, and under it one more see-through drawn row for the pressed look, which is one drawn pixel lower (00 E6.8
+		// draws the pressed ring whole). The window's top-left stays; the caller places it again after (IntelButtonPlacement.Place)
 		public void SetScale(int scalePercent)
 		{
 			this._scalePercent = scalePercent;
-			Size size = this.SizeAt(scalePercent);
+			Size drawn = this.SizeAt(scalePercent);
+			Size size = new Size(drawn.Width, drawn.Height + IntelButtonForm.PressRoom(drawn.Width));
 			if (this.ClientSize != size)
 			{
 				this.ClientSize = size;
 			}
 		}
 
-		// The window's size at a scale, in this window's device pixels
+		// The drawn button's size at a scale, in this window's device pixels: what is placed and centred (the window is PressRoom taller)
 		internal Size SizeAt(int scalePercent)
 		{
 			int side = this.LogicalToDeviceUnits(IntelButtonPlacement.WindowSideAt(scalePercent));
 			return new Size(side, side);
 		}
+
+		// The drawn button's size now: the window without the pressed look's row under it
+		internal Size DrawnSize => new Size(this.ClientSize.Width, this.ClientSize.Width);
+
+		// How much lower the pressed look is drawn, and so the see-through room under the drawn button: one drawn pixel at a side in device
+		// pixels, at least one device pixel
+		internal static int PressRoom(int side) => Math.Max(1, (int)Math.Round(side / (float)IntelButtonPlacement.LogicalWindow, MidpointRounding.AwayFromZero));
 
 		// The scale the window was last given
 		internal int ScalePercent => this._scalePercent;
@@ -170,14 +179,14 @@ namespace EveOPreview.View
 			}
 		}
 
-		// The window's picture at a side in device pixels, premultiplied as UpdateLayeredWindow takes it. One drawn pixel is the side over
-		// 26 (IntelButtonPlacement.LogicalWindow). At rest only the icon, 22 drawn pixels in the middle, and nothing round it. Hovered and
-		// pressed, as 00 .fbtn-wrap: the fill on the 24 x 24 box round the icon (corners of 4), the icon, the 1 px ring outside the box, all
-		// of it brightened (hover) or darkened (pressed) as the wrap's filter does; pressed, all of it one drawn pixel lower, so the ring's
-		// lowest line falls outside the window (00 draws the press inside the 30 px spawn slot, which has the room)
+		// The window's picture at the drawn button's side in device pixels, premultiplied as UpdateLayeredWindow takes it: side wide and
+		// PressRoom(side) taller than wide. One drawn pixel is the side over 26 (IntelButtonPlacement.LogicalWindow). At rest only the icon,
+		// 22 drawn pixels in the middle of the top side x side square, and nothing round it. Hovered and pressed, as 00 .fbtn-wrap: the fill
+		// on the 24 x 24 box round the icon (corners of 4), the icon, the 1 px ring outside the box, all of it brightened (hover) or darkened
+		// (pressed) as the wrap's filter does; pressed, all of it one drawn pixel lower, into the room under the square, so the ring is whole
 		internal static Bitmap Render(int side, IconName icon, FloatingButtonLook look, bool dark)
 		{
-			Bitmap picture = new Bitmap(side, side, PixelFormat.Format32bppPArgb);
+			Bitmap picture = new Bitmap(side, side + IntelButtonForm.PressRoom(side), PixelFormat.Format32bppPArgb);
 			float unit = side / (float)IntelButtonPlacement.LogicalWindow;
 			float iconInset = (IntelButtonPlacement.LogicalWindow - IntelButtonPlacement.LogicalIcon) / 2f;
 			RectangleF iconBox = new RectangleF(iconInset * unit, iconInset * unit, IntelButtonPlacement.LogicalIcon * unit, IntelButtonPlacement.LogicalIcon * unit);
@@ -225,7 +234,7 @@ namespace EveOPreview.View
 						new[] { 0f, 0f, 0f, 1f, 0f },
 						new[] { 0f, 0f, 0f, 0f, 1f }
 					});
-					int shift = pressed ? Math.Max(1, (int)Math.Round(unit, MidpointRounding.AwayFromZero)) : 0;
+					int shift = pressed ? IntelButtonForm.PressRoom(side) : 0;
 					using (ImageAttributes attributes = new ImageAttributes())
 					{
 						attributes.SetColorMatrix(filter);
