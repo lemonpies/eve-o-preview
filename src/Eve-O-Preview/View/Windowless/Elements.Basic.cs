@@ -41,6 +41,9 @@ namespace EveOPreview.View.Windowless
 		/// <summary>The colour of the box's own text (its LayoutLines), or null for a box without text.</summary>
 		public Token? TextInk { get; set; }
 
+		/// <summary>Its 1 px border, and its 1 px sides, are dashed (the record's borderStyle; 02's Dummy canvas, PaintContext.Dashes.cs).</summary>
+		public bool Dashed { get; set; }
+
 		/// <summary>A press on the box and a drag move the borderless window (its background: the top bar, the window's empty parts).</summary>
 		public bool MovesWindowOnDrag { get; set; }
 
@@ -55,7 +58,7 @@ namespace EveOPreview.View.Windowless
 
 		public override void Paint(PaintContext context)
 		{
-			context.Box(this.Bounds, this.Radius, this.Fill, this.Border);
+			this.PaintBox(context, this.Fill, this.Border);
 			if (this.TextInk.HasValue && this.LayoutLines != null)
 			{
 				LayoutText.Draw(context, this.LayoutLines, this.TextInk.Value);
@@ -84,6 +87,12 @@ namespace EveOPreview.View.Windowless
 					continue;
 				}
 
+				if (width == 1f && this.Dashed)
+				{
+					context.DashedSide(device, i, ink);
+					continue;
+				}
+
 				if (width == 1f)
 				{
 					if (i % 2 == 0)
@@ -102,6 +111,18 @@ namespace EveOPreview.View.Windowless
 				context.FillRect(i == 0 ? new RectangleF(b.Left, b.Top, b.Width, width) : i == 1 ? new RectangleF(b.Right - width, b.Top, width, b.Height)
 					: i == 2 ? new RectangleF(b.Left, b.Bottom - width, b.Width, width) : new RectangleF(b.Left, b.Top, width, b.Height), ink);
 			}
+		}
+
+		/// <summary>The box's fill and its 1 px border in a look (its own, or a dragged part's: NineCellElement), dashed where it is.</summary>
+		internal void PaintBox(PaintContext context, Ink? fill, Ink? border)
+		{
+			if (this.Dashed && border.HasValue)
+			{
+				context.DashedBox(this.Bounds, this.Radius, fill, border.Value);
+				return;
+			}
+
+			context.Box(this.Bounds, this.Radius, fill, border);
 		}
 	}
 
@@ -166,6 +187,24 @@ namespace EveOPreview.View.Windowless
 		/// <summary>The text is user data, which has no length limit: it is cut with "…" where the box ends (README section 2).</summary>
 		public bool UserData { get; set; }
 
+		/// <summary>
+		/// The label's own box where it draws one (02's Dummy canvas labels, .dprev-lbl: a 1 px dashed border, radius 2; step 6): its fill and
+		/// border by token (null: none), its radius, and whether the border is dashed
+		/// </summary>
+		public Token? BoxFill { get; set; }
+
+		public Token? BoxBorder { get; set; }
+
+		public float BoxRadius { get; set; }
+
+		public bool BoxDashed { get; set; }
+
+		/// <summary>
+		/// The 1 px outline round the text (CSS text-shadow: -1px 0, 1px 0, 0 -1px, 0 1px in one colour; 02's .dprev-lbl, the record's
+		/// tokens.outline), or null: none. The text is drawn in it at the four offsets, then itself over them
+		/// </summary>
+		public Token? Outline { get; set; }
+
 		public override AccessibleRole Role => AccessibleRole.StaticText;
 
 		/// <summary>Whether the text is cut now: user data wider than its box at the canvas's scale.</summary>
@@ -189,11 +228,50 @@ namespace EveOPreview.View.Windowless
 
 		public override void Paint(PaintContext context)
 		{
+			this.PaintLook(context, this.BoxFill, this.BoxBorder, this.BoxDashed, null, this.Outline);
+		}
+
+		/// <summary>
+		/// The label in a look (its own, or a dragged part's: NineCellElement): its box's fill and border, dashed or not, its text in a colour
+		/// (null: its own) with an outline (null: none)
+		/// </summary>
+		internal void PaintLook(PaintContext context, Ink? fill, Ink? border, bool dashed, Ink? text, Ink? outline)
+		{
+			if (fill.HasValue || border.HasValue)
+			{
+				if (dashed && border.HasValue)
+				{
+					context.DashedBox(this.Bounds, this.BoxRadius, fill, border.Value);
+				}
+				else
+				{
+					context.Box(this.Bounds, this.BoxRadius, fill, border);
+				}
+			}
+
+			if (outline.HasValue)
+			{
+				int px = context.Px(1f);
+				foreach (Point offset in new[] { new Point(-px, 0), new Point(px, 0), new Point(0, -px), new Point(0, px) })
+				{
+					System.Drawing.Drawing2D.GraphicsState state = context.Graphics.Save();
+					context.Graphics.TranslateTransform(offset.X, offset.Y);
+					this.PaintText(context, outline);
+					context.Graphics.Restore(state);
+				}
+			}
+
+			this.PaintText(context, text);
+		}
+
+		// The text in its colour, or in another (over: an outline, a ghost's)
+		private void PaintText(PaintContext context, Ink? over)
+		{
 			if (this.LayoutLines != null)
 			{
 				(Ink _, Ink _, Ink laid) = Palette.Resolve(ElementKind.Label, this.State, this.Color, this.Color, this.Color);
-				laid = ListRowElement.DragTextOf(this, this.Color) ?? laid;
-				if (this.RunInks != null && this.RunInks.Count > 0)
+				laid = over ?? ListRowElement.DragTextOf(this, this.Color) ?? laid;
+				if (this.RunInks != null && this.RunInks.Count > 0 && !over.HasValue)
 				{
 					Color main = context.Palette[laid];
 					LayoutText.Draw(context, this.LayoutLines, run => run.Element != null && this.RunInks.TryGetValue(run.Element, out Token ink) ? context.Palette[ink] : main);
@@ -207,7 +285,7 @@ namespace EveOPreview.View.Windowless
 			if (this.Wrap)
 			{
 				(Ink _, Ink _, Ink wrapped) = Palette.Resolve(ElementKind.Label, this.State, this.Color, this.Color, this.Color);
-				wrapped = ListRowElement.DragTextOf(this, this.Color) ?? wrapped;
+				wrapped = over ?? ListRowElement.DragTextOf(this, this.Color) ?? wrapped;
 				context.Wrapped(this.Text, this.Font, wrapped, this.Bounds, this.LineFactor);
 				return;
 			}
@@ -222,7 +300,7 @@ namespace EveOPreview.View.Windowless
 
 			(Ink _, Ink _, Ink color) = Palette.Resolve(ElementKind.Label, this.State, this.Color, this.Color, this.Color);
 			// In a dragged row: the ghost's or the lifted row's text (ListRowElement.DragTextOf)
-			color = ListRowElement.DragTextOf(this, this.Color) ?? color;
+			color = over ?? ListRowElement.DragTextOf(this, this.Color) ?? color;
 			context.Text(this.Text, this.Font, color, box, this.UserData, this.LineFactor);
 		}
 	}

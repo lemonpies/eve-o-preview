@@ -27,6 +27,11 @@ namespace EveOPreview.View.Windowless
 		// What the lifted row is painted against: everywhere (it stands over the window, outside its list)
 		private static readonly Rectangle Everywhere = new Rectangle(-100000, -100000, 200000, 200000);
 
+		/// <summary>Where the pointer is while a drag is under way, and where the dragged element was taken (logical px).</summary>
+		internal PointF DragPoint => this._dragPoint;
+
+		internal PointF PressPoint => this._pressPoint;
+
 		/// <summary>The dragged row while the canvas paints it lifted at the pointer (ListRowElement.Lifted).</summary>
 		internal ListRowElement FloatingRow => this._floating;
 

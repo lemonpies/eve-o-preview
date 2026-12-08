@@ -104,6 +104,11 @@ namespace EveOPreview.View.Windowless
 			element.Shadow = PageFromData.ShadowOf(data);
 			PageFromData.TakeLookVariant(element, data, built);
 			parent.Add(element);
+			if (parent is NineCellElement nine && NineCellElement.PartOf(data) is NinePart part)
+			{
+				nine.TakePart(element, part);
+			}
+
 			built.Elements[data.Key] = element;
 			built.Links[element] = PageFromData.Link(data);
 			foreach (ElementData child in PageFromData.InPaintOrder(data))
@@ -238,8 +243,16 @@ namespace EveOPreview.View.Windowless
 			switch (data.Kind)
 			{
 				case nameof(ElementKind.Label):
+					// Its own box where the record draws it dashed (02's Dummy canvas labels; the solid boxes recorded on labels stay with their
+					// pages), and its text's outline (tokens.outline)
+					bool dashed = data.BorderStyle == "dashed";
 					return new LabelElement(data.Name, text, role, textToken)
 					{
+						BoxFill = dashed ? PageFromData.TokenOf(data, "fill") : null,
+						BoxBorder = dashed ? PageFromData.TokenOf(data, "border") : null,
+						BoxRadius = data.Radius?[0] ?? 0f,
+						BoxDashed = dashed,
+						Outline = PageFromData.TokenOf(data, "outline"),
 						Wrap = data.Text?.Reflows == true,
 						Strike = data.Text?.Strike == true,
 						Italic = data.Text?.Italic == true,
@@ -384,8 +397,11 @@ namespace EveOPreview.View.Windowless
 
 			// A body that scrolls past the ceiling is an element of its own, which shows its children inside it only and scrolls them
 			// (ScrollBoxElement); a box with a text of its own draws it (06's footer)
-			BoxElement box = data.ScrollPastCeiling ? new ScrollBoxElement(data.Name, data.PadAt(2)) : new BoxElement(data.Name);
+			BoxElement box = data.ScrollPastCeiling ? new ScrollBoxElement(data.Name, data.PadAt(2))
+				: PageFromData.HasClass(data, NineCellElement.CanvasClass) ? new NineCellElement(data.Name, data.Border?[0] ?? 0f)
+				: new BoxElement(data.Name);
 			box.Fill = fill;
+			box.Dashed = data.BorderStyle == "dashed";
 			box.Radius = data.Radius?[0] ?? 0f;
 			box.TextInk = data.Text != null ? PageFromData.TokenOf(data, "text") ?? Token.Text : (Token?)null;
 			// The border: its sides as drawn where they differ (E24), else one token on the sides that have a width; a 1 px border all round is

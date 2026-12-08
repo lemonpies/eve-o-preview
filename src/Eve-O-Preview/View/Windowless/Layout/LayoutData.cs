@@ -224,6 +224,10 @@ namespace EveOPreview.View.Windowless.Layout
 		[JsonProperty("borderSides")]
 		public BorderSides BorderSides { get; set; }
 
+		/// <summary>Its border's style as drawn: "dashed" (02's Dummy canvas: its grid lines and its parts; step 6), or null: solid.</summary>
+		[JsonProperty("borderStyle")]
+		public string BorderStyle { get; set; }
+
 		/// <summary>Its box-shadow (one), or null: drawn by the engine (BoxShadow, E21).</summary>
 		[JsonProperty("shadow")]
 		public ShadowData Shadow { get; set; }

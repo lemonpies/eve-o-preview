@@ -211,6 +211,37 @@ namespace EveOPreview.View.Windowless
 			return this.LayoutPlaces != null && this.LayoutPlaces.TryGetValue(part, out place);
 		}
 
+		/// <summary>
+		/// Moves what the layout gave the element (its lines, its parts' lines and places) by an offset in logical px, as MoveTo moves its bounds:
+		/// for an element placed after the pass (a part of 02's Dummy canvas, NineCellElement). Read without a layout: it runs in LaidOut
+		/// </summary>
+		internal void ShiftLaidOut(float dx, float dy)
+		{
+			this._layoutLines = Element.Shifted(this._layoutLines, dx, dy);
+			this._partLines = this._partLines?.Select(lines => Element.Shifted(lines, dx, dy)).ToList();
+			this._layoutPlaces = this._layoutPlaces?.ToDictionary(p => p.Key, p => new RectangleF(p.Value.X + dx, p.Value.Y + dy, p.Value.Width, p.Value.Height));
+		}
+
+		// Copies of laid-out lines moved by an offset (the pass's own lines stay as they were)
+		private static IReadOnlyList<Layout.LayoutLine> Shifted(IReadOnlyList<Layout.LayoutLine> lines, float dx, float dy)
+		{
+			return lines?.Select(line =>
+			{
+				Layout.LayoutLine moved = new Layout.LayoutLine { Top = line.Top + dy, Height = line.Height, Width = line.Width };
+				moved.Runs.AddRange(line.Runs.Select(run => new Layout.LayoutRun
+				{
+					Text = run.Text,
+					Role = run.Role,
+					Element = run.Element,
+					X = run.X + dx,
+					Width = run.Width,
+					TextInset = run.TextInset,
+					TextInsetEnd = run.TextInsetEnd,
+				}));
+				return moved;
+			}).ToList();
+		}
+
 		/// <summary>What the element holds (a text box's text, a key, the chosen item), or null.</summary>
 		public virtual string Value => null;
 
@@ -503,6 +534,12 @@ namespace EveOPreview.View.Windowless
 
 		/// <summary>Whether the element's children are drawn only inside its bounds (a list whose rows scroll).</summary>
 		public virtual bool ClipsChildren => false;
+
+		/// <summary>
+		/// Paints its children itself, in its own order and places, inside the clip the canvas set (02's Dummy canvas: its parts where their cells
+		/// put them, and a drag's looks between them; NineCellElement): true when it did, false to leave them to the canvas
+		/// </summary>
+		internal virtual bool PaintChildren(PaintContext context, Rectangle clip) => false;
 
 		/// <summary>The radius of the rounded inside its children are clipped to (a list box's 6: the mock-up's overflow hidden with radius), 0 square.</summary>
 		internal virtual float ClipRadius => 0f;

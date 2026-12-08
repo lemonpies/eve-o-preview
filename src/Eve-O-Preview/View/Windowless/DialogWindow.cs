@@ -49,6 +49,9 @@ namespace EveOPreview.View.Windowless
 		public const float ButtonGap = 6f;
 		public const float PrimaryMinWidth = 74f;
 
+		/// <summary>The gap between the window a dialog is shown beside and the dialog (ShowBeside; my proposal Q2).</summary>
+		public const float BesideGap = 8f;
+
 		private readonly Canvas _canvas;
 		private readonly DialogKind _kind;
 		private readonly BoxElement _frame;
@@ -63,6 +66,7 @@ namespace EveOPreview.View.Windowless
 		private DialogResult _accept = DialogResult.OK;
 		private DialogResult _cancel = DialogResult.Cancel;
 		private bool _hostsView;
+		private Form _besideOwner;
 
 		public DialogWindow(string title, DialogKind kind, IconName icon)
 		{
@@ -189,8 +193,9 @@ namespace EveOPreview.View.Windowless
 
 		/// <summary>
 		/// Test seam (/R-66, the coordinator's of 2026-12-07): when set, it takes the place of showing a dialog (ShowOver, so
-		/// EngineMessages.Show and every page's dialog) and its answer is the dialog's; the test acts on the dialog's canvas meanwhile
-		/// (DialogCanvas), never shown. Per thread, as each test runs on its own STA thread
+		/// EngineMessages.Show and every page's dialog, and ShowBeside, step 6, whose answer it ignores: a dialog shown beside its owner
+		/// answers later) and its answer is the dialog's; the test acts on the dialog's canvas meanwhile (DialogCanvas), never shown. Per
+		/// thread, as each test runs on its own STA thread
 		/// </summary>
 		internal static Func<DialogWindow, IWin32Window, DialogResult> ShowHook
 		{
@@ -216,6 +221,54 @@ namespace EveOPreview.View.Windowless
 		}
 
 		/// <summary>
+		/// Shows the dialog without blocking its owner (modeless: 02's Dummy preview, step 6): beside, BesideGap right of it and top aligned,
+		/// moved into the work area where it would leave it (PlaceBeside); shown again while it is open, it comes to the front. It closes with
+		/// Cancel when its owner hides (the settings window goes to the tray). Under ShowHook (the test seam) the hook takes the show's place, as
+		/// for ShowOver
+		/// </summary>
+		public void ShowBeside(Form owner)
+		{
+			if (this._besideOwner != null)
+			{
+				this.Activate();
+				return;
+			}
+
+			this._besideOwner = owner;
+			owner.VisibleChanged += this.OwnerVisibleChanged;
+			Func<DialogWindow, IWin32Window, DialogResult> hook = DialogWindow.ShowHook;
+			if (hook != null)
+			{
+				hook(this, owner);
+				return;
+			}
+
+			this.LayoutDialog();
+			this.StartPosition = FormStartPosition.Manual;
+			this.Location = DialogWindow.PlaceBeside(owner.Bounds, this.Size, Screen.FromControl(owner).WorkingArea, owner.DeviceDpi / 96f);
+			this.Show(owner);
+		}
+
+		/// <summary>Where a window of a size goes beside its owner: BesideGap (at a scale) right of it, top aligned, kept inside a work area.</summary>
+		public static Point PlaceBeside(Rectangle owner, Size size, Rectangle workArea, float scale)
+		{
+			int x = owner.Right + (int)Math.Round(BesideGap * scale, MidpointRounding.AwayFromZero);
+			int y = owner.Top;
+			x = Math.Max(workArea.Left, Math.Min(x, workArea.Right - size.Width));
+			y = Math.Max(workArea.Top, Math.Min(y, workArea.Bottom - size.Height));
+			return new Point(x, y);
+		}
+
+		// hid: a dialog shown beside it closes with it
+		internal void OwnerVisibleChanged(object sender, EventArgs e)
+		{
+			if (sender is Control owner && !owner.Visible && this.Answer == DialogResult.None)
+			{
+				this.Finish(DialogResult.Cancel);
+			}
+		}
+
+		/// <summary>
 		/// The dialog was answered (a button, Enter, Esc or the "×"), or closed another way (Alt+F4: Cancel); raised before it closes, also in a
 		/// test, where the dialog is never shown (the font window puts the old font back on anything but OK)
 		/// </summary>
@@ -223,6 +276,11 @@ namespace EveOPreview.View.Windowless
 
 		private void Finish(DialogResult result)
 		{
+			if (this._besideOwner != null)
+			{
+				this._besideOwner.VisibleChanged -= this.OwnerVisibleChanged;
+			}
+
 			this.Answer = result;
 			this.DialogResult = result;
 			this.Finished?.Invoke(this, result);
@@ -234,6 +292,11 @@ namespace EveOPreview.View.Windowless
 
 		protected override void OnFormClosed(FormClosedEventArgs e)
 		{
+			if (this._besideOwner != null)
+			{
+				this._besideOwner.VisibleChanged -= this.OwnerVisibleChanged;
+			}
+
 			if (this.Answer == DialogResult.None)
 			{
 				this.Finished?.Invoke(this, DialogResult.Cancel);
