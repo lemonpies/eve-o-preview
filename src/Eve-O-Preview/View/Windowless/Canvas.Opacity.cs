@@ -14,10 +14,11 @@ namespace EveOPreview.View.Windowless
 		// The elements whose layer is being drawn: inside its layer an element is drawn as it is
 		private readonly HashSet<Element> _seeThrough = new HashSet<Element>();
 
-		private void PaintSeeThrough(PaintContext context, Element element)
+		private void PaintSeeThrough(PaintContext context, Element element, Rectangle clip)
 		{
-			// Its outer shadow and anything else it draws past its bounds are on the layer too
-			Rectangle device = Rectangle.Inflate(context.Device(element.Bounds), this.PaintMargin, this.PaintMargin);
+			// Its outer shadow and anything else it draws past its bounds are on the layer too; only the part the paint asks for, so an element
+			// outside it makes no layer (02's greyed view has some 50 see-through swatches)
+			Rectangle device = Rectangle.Intersect(Rectangle.Inflate(context.Device(element.Bounds), this.PaintMargin, this.PaintMargin), clip);
 			if (device.Width <= 0 || device.Height <= 0)
 			{
 				return;
@@ -30,7 +31,7 @@ namespace EveOPreview.View.Windowless
 					graphics.TranslateTransform(-device.X, -device.Y);
 					PaintContext inLayer = new PaintContext(graphics, context.Scale, context.Palette, context.Language);
 					this._seeThrough.Add(element);
-					this.PaintElement(inLayer, element, Everywhere);
+					this.PaintElement(inLayer, element, device);
 					this._seeThrough.Remove(element);
 				}
 

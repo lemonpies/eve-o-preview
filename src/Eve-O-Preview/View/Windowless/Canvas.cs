@@ -232,7 +232,7 @@ namespace EveOPreview.View.Windowless
 			// An element drawn see-through: it and its children as one layer at its opacity (Canvas.Opacity.cs)
 			if (element.OpacityIn(context.Palette.Theme) < 1f && !this._seeThrough.Contains(element))
 			{
-				this.PaintSeeThrough(context, element);
+				this.PaintSeeThrough(context, element, clip);
 				return;
 			}
 
