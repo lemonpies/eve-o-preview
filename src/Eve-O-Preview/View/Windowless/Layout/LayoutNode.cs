@@ -11,8 +11,8 @@ namespace EveOPreview.View.Windowless.Layout
 	/// mock-up, and a box grows only where its text needs more room than English left it. A container gives growth room from its own free
 	/// space first (a spacer, a gap the CSS spreads, the room left after the last item), then grows; extra room it is given goes where the
 	/// browser put it in the importer's wider and taller probes (flex:1 parts, spacers). So in English every element stands exactly where the
-	/// mock-up draws it, at 930 x 560 and at any larger size the browser was probed at. The pass runs in four steps: widths up, places across,
-	/// heights up (texts wrap in the widths they got), places down
+	/// mock-up draws it at its drawn size; at a larger size extra room goes where the probes put it, a match with the browser only as far as
+	/// the probes reach. The pass runs in four steps: widths up, places across, heights up (texts wrap in the widths they got), places down
 	/// </summary>
 	public abstract class LayoutNode
 	{

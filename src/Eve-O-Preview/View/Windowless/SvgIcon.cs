@@ -68,9 +68,13 @@ namespace EveOPreview.View.Windowless
 			float[] box = Numbers(Attr(root, "viewBox") ?? "0 0 12 12");
 			List<Shape> shapes = new List<Shape>();
 			Style style = new Style();
-			foreach (XElement child in root.Elements())
+			// The matrices are the reading's own, disposed with it
+			using (Matrix identity = new Matrix())
 			{
-				SvgIcon.Read(child, style, new Matrix(), shapes);
+				foreach (XElement child in root.Elements())
+				{
+					SvgIcon.Read(child, style, identity, shapes);
+				}
 			}
 
 			return new SvgIcon(new RectangleF(box[0], box[1], box[2], box[3]), shapes);
@@ -136,7 +140,7 @@ namespace EveOPreview.View.Windowless
 		private static void Read(XElement element, Style inherited, Matrix transform, List<Shape> shapes)
 		{
 			Style style = inherited.With(element);
-			Matrix matrix = transform.Clone();
+			using Matrix matrix = transform.Clone();
 			string transformText = Attr(element, "transform");
 			if (transformText != null)
 			{

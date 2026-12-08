@@ -397,8 +397,47 @@ namespace EveOPreview.View.Windowless
 		/// <summary>The role a screen reader announces.</summary>
 		public virtual AccessibleRole Role => AccessibleRole.Grouping;
 
-		/// <summary>The name a screen reader says: the screen-reader name, else the text.</summary>
-		public virtual string AccessibleNameText => string.IsNullOrEmpty(this.ScreenReaderName) ? this.Text : this.ScreenReaderName;
+		/// <summary>
+		/// The name a screen reader says: the screen-reader name, else the text, else, for a kind named by what it draws inside, the texts of
+		/// its label children (ContentName)
+		/// </summary>
+		public virtual string AccessibleNameText => !string.IsNullOrEmpty(this.ScreenReaderName) ? this.ScreenReaderName
+			: !string.IsNullOrEmpty(this.Text) || !this.NamedByContent ? this.Text
+			: this.ContentName();
+
+		/// <summary>
+		/// Whether its name is what it draws inside when it has no text of its own: a check box, radio, switch, list row or button the records
+		/// build with its label as a child (01's .ck, 01's .hk-row with .hk-lbl, 02's .tgl-wrap), as WAI-ARIA names those roles from content.
+		/// A text box, number box, key box, slider or list is named by a label beside it instead, which is the page's to give (ScreenReaderName)
+		/// </summary>
+		protected virtual bool NamedByContent => false;
+
+		// The texts its shown children draw, in order, a space between; an acting child (a list row's key box or button) is left out with what
+		// it holds, as it has a name of its own
+		private string ContentName()
+		{
+			List<string> texts = new List<string>();
+			Element.AddContent(this, texts);
+			return string.Join(" ", texts);
+		}
+
+		private static void AddContent(Element parent, List<string> texts)
+		{
+			foreach (Element child in parent.Children)
+			{
+				if (!child.IsShown || child.TakesPointer)
+				{
+					continue;
+				}
+
+				if (!string.IsNullOrEmpty(child.Text))
+				{
+					texts.Add(child.Text);
+				}
+
+				Element.AddContent(child, texts);
+			}
+		}
 
 		public T Add<T>(T child) where T : Element
 		{
@@ -409,6 +448,7 @@ namespace EveOPreview.View.Windowless
 
 			child.Parent = this;
 			this._children.Add(child);
+			this.ChildrenChanged();
 			child.Attached();
 			this.Canvas?.Invalidate();
 			return child;
@@ -419,12 +459,18 @@ namespace EveOPreview.View.Windowless
 			int index = this._children.IndexOf(child);
 			if (this._children.Remove(child))
 			{
+				this.ChildrenChanged();
 				this.Canvas?.ElementRemoved(child);
 				child.DetachSubtree();
 				child.Parent = null;
 				this.ChildRemoved(child, index);
 				this.Canvas?.Invalidate();
 			}
+		}
+
+		/// <summary>The children or their order changed (a list's cached rows go: performance review W5).</summary>
+		protected virtual void ChildrenChanged()
+		{
 		}
 
 		/// <summary>A child left the element; index: where it stood among the children (a list keeps its selection right).</summary>
@@ -496,6 +542,11 @@ namespace EveOPreview.View.Windowless
 
 		/// <summary>The pointer moved over the hovered element with no button held (a part of it with a look of its own: a list's thumb).</summary>
 		public virtual void PointerHover(PointF point)
+		{
+		}
+
+		/// <summary>The element became the hovered one (true) or stopped being it, its Hovered state already the new one (a side menu item fades its hover).</summary>
+		internal virtual void HoverChanged(bool hovered)
 		{
 		}
 
@@ -614,6 +665,7 @@ namespace EveOPreview.View.Windowless
 			if (this._children.Remove(child))
 			{
 				this._children.Insert(Math.Max(0, Math.Min(index, this._children.Count)), child);
+				this.ChildrenChanged();
 			}
 		}
 

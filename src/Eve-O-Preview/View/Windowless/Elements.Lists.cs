@@ -84,7 +84,15 @@ namespace EveOPreview.View.Windowless
 			}
 		}
 
-		public IReadOnlyList<ListRowElement> Rows => this.Children.OfType<ListRowElement>().ToList();
+		/// <summary>The rows in order, kept until the children change (read many times per layout and paint: performance review W5).</summary>
+		public IReadOnlyList<ListRowElement> Rows => this._rows ??= this.Children.OfType<ListRowElement>().ToList();
+
+		private List<ListRowElement> _rows;
+
+		protected override void ChildrenChanged()
+		{
+			this._rows = null;
+		}
 
 		public int SelectedIndex
 		{
@@ -196,14 +204,27 @@ namespace EveOPreview.View.Windowless
 			this._scroll = Math.Min(Math.Max(0f, this._scroll), this.MaxScroll);
 			float width = this.RowsWidth(this.Scrolls);
 			float top = this.InnerTop - this._scroll;
-			for (int i = 0; i < rows.Count; i++)
+			void Place()
 			{
-				float height = this.HeightOf(rows[i], width);
-				rows[i].MoveTo(new RectangleF(this.Bounds.Left + 1f, top, width, height));
-				top += height;
+				for (int i = 0; i < rows.Count; i++)
+				{
+					float height = this.HeightOf(rows[i], width);
+					rows[i].MoveTo(new RectangleF(this.Bounds.Left + 1f, top, width, height));
+					top += height;
+				}
 			}
 
-			this.Canvas?.Invalidate();
+			if (this.Canvas != null)
+			{
+				this.Canvas.PlaceHiddenControlsAfter(Place);
+			}
+			else
+			{
+				Place();
+			}
+
+			// The rows stand inside the list, which clips them: the list alone is repainted (performance review W5)
+			this.Invalidate();
 		}
 
 		protected override void BoundsChanged()
@@ -343,10 +364,16 @@ namespace EveOPreview.View.Windowless
 
 		public override bool Wheel(int delta)
 		{
-			float before = this._scroll;
-			this._scroll -= Math.Sign(delta) * this.RowHeight;
+			// A row per notch, a fine wheel's smaller delta a part of one; no relayout at an end (W5)
+			float target = Math.Min(Math.Max(0f, this._scroll - (delta / 120f * this.RowHeight)), this.MaxScroll);
+			if (Math.Abs(target - this._scroll) <= 0.01f)
+			{
+				return false;
+			}
+
+			this._scroll = target;
 			this.LayoutRows();
-			return Math.Abs(before - this._scroll) > 0.01f;
+			return true;
 		}
 
 		/// <summary>A press on the scroll bar: on the thumb it takes it, beside it a page up or down.</summary>
@@ -539,6 +566,8 @@ namespace EveOPreview.View.Windowless
 
 		public override AccessibleRole Role => AccessibleRole.ListItem;
 
+		protected override bool NamedByContent => true;
+
 		public override void Click(PointF point)
 		{
 			this.List?.RowClicked(this);
@@ -715,6 +744,19 @@ namespace EveOPreview.View.Windowless
 			}
 
 			this.Open();
+		}
+
+		// Enter on the open list chooses its highlighted item, and only that: a dialog it stands in isn't accepted with it; closed, Enter goes
+		// on as usual
+		internal override bool EnterKey()
+		{
+			if (!this.IsOpen || !this.IsLive)
+			{
+				return false;
+			}
+
+			this.Choose(this._popup.Highlighted);
+			return true;
 		}
 
 		/// <summary>Opens the list on the current item.</summary>

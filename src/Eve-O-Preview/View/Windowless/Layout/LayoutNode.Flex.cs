@@ -527,7 +527,8 @@ namespace EveOPreview.View.Windowless.Layout
 
 	/// <summary>
 	/// A scroll area or a list box: it counts its English drawn height, never its hidden rows (README section 3); extra height reaches it
-	/// through flex:1. Its rows keep their row height (D6), so their texts stay on one line
+	/// through flex:1. Its rows keep their row height (D6), so their one-line texts stay on one line (a reflow text in a row, a search
+	/// result's, wraps and its row grows)
 	/// </summary>
 	public sealed class ScrollAreaNode : FlexNode
 	{

@@ -115,8 +115,7 @@ namespace EveOPreview.View.Windowless
 			TooltipWindow tip = this._tooltip;
 			if (tip != null && (label == null || tip.Tip.Text != Canvas.TipTextOf(label) || tip.TipCanvas.Palette != this.Palette || tip.TipCanvas.Language != this.Language || tip.Tip.Bounds.Size != bounds.Size))
 			{
-				this._tooltip = null;
-				tip.Dispose();
+				this.DropTooltip();
 				tip = null;
 			}
 
@@ -132,7 +131,7 @@ namespace EveOPreview.View.Windowless
 			}
 
 			Form owner = this.FindForm();
-			if (tip.Visible || !this.IsHandleCreated || owner == null || !owner.Visible)
+			if (!this.IsHandleCreated || owner == null || !owner.Visible)
 			{
 				return;
 			}
@@ -140,6 +139,13 @@ namespace EveOPreview.View.Windowless
 			Rectangle row = this.RectangleToScreen(this.ToDevice(Canvas.RowOf(label).Bounds));
 			Rectangle wanted = this.RectangleToScreen(this.ToDevice(bounds));
 			Rectangle place = TooltipWindow.Place(wanted, row, Screen.FromControl(this).WorkingArea, PaintContext.ToDevice(TooltipGap, this.EngineScale));
+			// A tip on screen moves with its row (a scroll or a layout moved it: the review's note 6b)
+			if (tip.Visible)
+			{
+				tip.Location = place.Location;
+				return;
+			}
+
 			this.BeginInvoke((Action)(() =>
 			{
 				if (ReferenceEquals(tip, this._tooltip) && !tip.IsDisposed && !tip.Visible)
@@ -147,6 +153,14 @@ namespace EveOPreview.View.Windowless
 					tip.ShowAt(place, owner);
 				}
 			}));
+		}
+
+		// The tip's window goes (no name wants one, it shows another, or the canvas hid)
+		private void DropTooltip()
+		{
+			TooltipWindow tip = this._tooltip;
+			this._tooltip = null;
+			tip?.Dispose();
 		}
 	}
 }

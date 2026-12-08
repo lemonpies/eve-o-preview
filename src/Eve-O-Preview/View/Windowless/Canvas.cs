@@ -88,7 +88,11 @@ namespace EveOPreview.View.Windowless
 			// The due pass places the hidden boxes (M1); a canvas not built from data places them here
 			this.LayoutHiddenControls();
 			this.Invalidate();
+			this.ScaleChanged?.Invoke(this, EventArgs.Empty);
 		}
+
+		/// <summary>The canvas's scale changed (its window moved to a screen of another DPI, or UseScale) and it laid itself out at it (a dialog sizes its window again).</summary>
+		public event EventHandler ScaleChanged;
 
 		/// <summary>The test seam of scaling: the canvas lays out and draws at this scale (1.5 for 150 %), as UseScale does.</summary>
 		internal void SetTestScale(float scale)
@@ -604,7 +608,10 @@ namespace EveOPreview.View.Windowless
 		/// </summary>
 		public bool FocusVisible { get; private set; }
 
-		/// <summary>The keyboard is in use (a key the canvas acts on; the test seam calls it to stand for one).</summary>
+		/// <summary>
+		/// The keyboard is in use (a key the canvas acts on; the test seam calls it to stand for one). Whoever adds a key the canvas acts on
+		/// (an access key, a shortcut) calls it too, so the focus's mark shows (the first round's r2 review note)
+		/// </summary>
 		internal void KeyboardUsed()
 		{
 			if (!this.FocusVisible)
@@ -789,6 +796,28 @@ namespace EveOPreview.View.Windowless
 			this.PlaceHiddenControl(element, control);
 		}
 
+		// Moves under way whose hidden boxes are placed once after them (PlaceHiddenControlsAfter)
+		private int _placingHeld;
+
+		/// <summary>
+		/// Runs work that moves many elements (a list placing its rows), then places the hidden boxes once: each element's move would place them
+		/// all (performance review W5)
+		/// </summary>
+		internal void PlaceHiddenControlsAfter(Action work)
+		{
+			this._placingHeld++;
+			try
+			{
+				work();
+			}
+			finally
+			{
+				this._placingHeld--;
+			}
+
+			this.LayoutHiddenControls();
+		}
+
 		private void PlaceHiddenControl(Element element, Control control)
 		{
 			element.PlaceControl(control, this.ToDevice(element.Bounds), this.EngineScale);
@@ -796,8 +825,9 @@ namespace EveOPreview.View.Windowless
 
 		internal void LayoutHiddenControls()
 		{
-			// A due pass places them when it runs (M1): reading the elements' bounds now would run it
-			if (this._layoutDue && !this._layingOut)
+			// A due pass places them when it runs (M1): reading the elements' bounds now would run it; while many elements move at once they
+			// are placed once after (PlaceHiddenControlsAfter)
+			if ((this._layoutDue && !this._layingOut) || this._placingHeld > 0)
 			{
 				return;
 			}
@@ -818,6 +848,7 @@ namespace EveOPreview.View.Windowless
 			this.LayOut();
 			this.LayoutHiddenControls();
 			this.Invalidate();
+			this.ScaleChanged?.Invoke(this, EventArgs.Empty);
 		}
 
 		/// <summary>The root of the tree: the canvas's background (a press on it moves a borderless window).</summary>

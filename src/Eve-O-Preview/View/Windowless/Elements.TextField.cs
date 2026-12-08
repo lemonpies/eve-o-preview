@@ -61,8 +61,8 @@ namespace EveOPreview.View.Windowless
 				this.ShowCaretNow();
 				this.ValueChanged?.Invoke(this, EventArgs.Empty);
 			};
-			this._box.KeyDown += (sender, e) => this.ShowCaretNow();
-			this._box.KeyUp += (sender, e) => this.AfterKey(e.KeyCode);
+			// After the box handled each key-down, a held key's repeats included: the caret and the selection's direction follow at once
+			this._box.KeyHandled += this.AfterKey;
 			this._box.GotFocus += (sender, e) => this.StartBlink();
 			this._box.LostFocus += (sender, e) => this.StopBlink();
 			this._blink = new Timer { Interval = Math.Max(100, SystemInformation.CaretBlinkTime) };
@@ -121,6 +121,9 @@ namespace EveOPreview.View.Windowless
 
 		/// <summary>The hidden box (behaviour only): its caret and selection are the field's.</summary>
 		internal TextBox Box => this._box;
+
+		/// <summary>Test seam (step 7): a key-down handed to the hidden box, as the keyboard does.</summary>
+		internal void KeyDownForTest(Keys key) => this._box.KeyDownForTest(key);
 
 		internal override Control HiddenControl => this._box;
 
@@ -296,13 +299,8 @@ namespace EveOPreview.View.Windowless
 				return cellText;
 			}
 
+			// Disabled: 00's .tb.dis (its own colours, not the button's), with no caret (README section 6)
 			(Ink fill, Ink border, Ink text) = Palette.Resolve(ElementKind.TextField, "Plain", states, Token.InputBack, Token.InputBorder, Token.InputText);
-			// Disabled: drawn in tokens.md's disabled colours, as the key box and the drop-down, with no caret (README section 6)
-			if (disabled)
-			{
-				(fill, border, text) = (Token.DisabledBack, Token.DisabledBorder, Token.DisabledText);
-			}
-
 			context.Box(this.Bounds, FieldRadius, fill, border);
 			return text;
 		}
@@ -459,6 +457,7 @@ namespace EveOPreview.View.Windowless
 		/// </summary>
 		private sealed class HiddenTextBox : TextBox
 		{
+			private const int WM_KEYDOWN = 0x0100;
 			private const int EM_SETSEL = 0x00B1;
 			private const int EM_SETMARGINS = 0x00D3;
 			private const int EM_POSFROMCHAR = 0x00D6;
@@ -471,6 +470,25 @@ namespace EveOPreview.View.Windowless
 			public HiddenTextBox()
 			{
 				this.Region = new Region(Rectangle.Empty);
+			}
+
+			/// <summary>Raised after the box's own window procedure handled a key-down, its caret and selection moved.</summary>
+			internal event Action<Keys> KeyHandled;
+
+			/// <summary>Test seam (step 7): hands a key-down to the box's message handling, as the keyboard does.</summary>
+			internal void KeyDownForTest(Keys key)
+			{
+				Message down = Message.Create(this.Handle, WM_KEYDOWN, (IntPtr)key, IntPtr.Zero);
+				this.WndProc(ref down);
+			}
+
+			protected override void WndProc(ref Message m)
+			{
+				base.WndProc(ref m);
+				if (m.Msg == WM_KEYDOWN)
+				{
+					this.KeyHandled?.Invoke((Keys)(int)m.WParam);
+				}
 			}
 
 			/// <summary>Selects from anchor to caret with the caret at caret (EM_SETSEL keeps the direction; Select puts the caret at the end).</summary>

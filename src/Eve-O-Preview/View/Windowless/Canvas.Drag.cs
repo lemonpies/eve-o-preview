@@ -53,6 +53,56 @@ namespace EveOPreview.View.Windowless
 			}
 		}
 
+		/// <summary>
+		/// What a row's drag draws beside the elements in their places (logical px): the lifted row with its shadow, the drop line with its
+		/// marker, and the drop target (its border, and any look it takes as the target). Null for another drag (a dummy preview's part): the
+		/// canvas repaints whole for it
+		/// </summary>
+		private RectangleF? DragPicture()
+		{
+			if (!(this._drag is ListRowElement))
+			{
+				return null;
+			}
+
+			RectangleF area = RectangleF.Empty;
+			void Take(RectangleF part)
+			{
+				area = area.IsEmpty ? part : part.IsEmpty ? area : RectangleF.Union(area, part);
+			}
+
+			RectangleF lifted = this.FloatBounds;
+			Take(lifted);
+			if (Palette.Look(ElementKind.ListRow, "Float", StateSlot.DragUnderWay)?.Shadow is (float x, float y, Ink _))
+			{
+				lifted.Offset(x, y);
+				Take(lifted);
+			}
+
+			RectangleF line = this.DropLineBounds;
+			if (!line.IsEmpty)
+			{
+				Take(line);
+				Take(new RectangleF(line.Left + DropMarkerInset, line.Top - DropMarkerInset, DropMarkerSize, DropMarkerSize));
+			}
+
+			if (this._dropTarget != null)
+			{
+				Take(this._dropTarget.Bounds);
+			}
+
+			return area;
+		}
+
+		// Repaints a logical area with the paint margin (nothing off screen, nor while a due pass will repaint everything)
+		private void InvalidateLogical(RectangleF area)
+		{
+			if (!area.IsEmpty && this.OnScreen && !this._layoutDue)
+			{
+				this.Invalidate(Rectangle.Inflate(this.ToDevice(area), this.PaintMargin, this.PaintMargin));
+			}
+		}
+
 		// The lifted row over everything, moved by whole device px to where it stands
 		private void PaintFloat(PaintContext context)
 		{
@@ -150,10 +200,11 @@ namespace EveOPreview.View.Windowless
 				return;
 			}
 
-			// A box that takes the row from elsewhere: its 2 px border in the accent, at its radius
+			// A box that takes the row from elsewhere: its 2 px border in the accent, at the box's own radius (.tbox.drop-active keeps
+			// .tbox's --rad-box; its focus target is a row, square)
 			Ink border = Palette.Look(ElementKind.ListBox, "Target", StateSlot.DropPlace).Border.Value;
 			Rectangle device = context.Device(this._dropTarget.Bounds);
-			int radius = context.Px(this._dropTarget.FocusTarget?.Radius ?? 0f);
+			int radius = context.Px(this._dropTarget.ClipRadius);
 			int width = context.Px(DropBorder);
 			context.RingDevice(device, radius, Rectangle.Inflate(device, -width, -width), Math.Max(0, radius - width), context.Palette[border]);
 		}

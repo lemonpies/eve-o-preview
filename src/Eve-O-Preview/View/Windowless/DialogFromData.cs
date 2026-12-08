@@ -24,7 +24,7 @@ namespace EveOPreview.View.Windowless
 			this.Cancel = buttons.FirstOrDefault(b => b != this.Accept && b.Style == ButtonStyle.Normal);
 			this.Close = buttons.FirstOrDefault(b => DialogFromData.IsClose(b.Name));
 			this.Field = built.Elements.Values.OfType<TextFieldElement>().FirstOrDefault();
-			dialog.BindHostedButtons(this.Accept, new[] { this.Cancel, this.Close }.Where(b => b != null));
+			dialog.BindHostedButtons(this.Accept, this.Cancel, this.Close);
 		}
 
 		public DialogWindow Dialog { get; }

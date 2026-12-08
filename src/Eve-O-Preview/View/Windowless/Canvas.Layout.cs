@@ -67,7 +67,16 @@ namespace EveOPreview.View.Windowless
 		/// Whether the canvas is on screen: its window made and shown, and its form not minimized (a settings window hidden to the tray, or
 		/// minimized without the tray, lays nothing out; performance review M1, batch-2 review finding 1 (c))
 		/// </summary>
-		internal bool OnScreen => this.IsHandleCreated && this.Visible && this.FindForm()?.WindowState != FormWindowState.Minimized;
+		internal bool OnScreen => Canvas.OnScreenFor(this.IsHandleCreated, this.Visible, this.FindForm()?.WindowState);
+
+		/// <summary>
+		/// Test seam (step 7, the): OnScreen from its three inputs, a minimized form included (a form never shown can't be minimized in a
+		/// test); no form (a canvas not in one yet) counts as not minimized
+		/// </summary>
+		internal static bool OnScreenFor(bool handleCreated, bool visible, FormWindowState? state)
+		{
+			return handleCreated && visible && state != FormWindowState.Minimized;
+		}
 
 		/// <summary>
 		/// The engine's own work that reads the layout (a list laying its rows out, scrolling a row into view, placing the hidden boxes) waits
@@ -199,12 +208,12 @@ namespace EveOPreview.View.Windowless
 					TextSlot sample = element.Text?.Slots.FirstOrDefault(s => s.Slot == value.Key);
 					if (text.Contains(marker, StringComparison.Ordinal))
 					{
-						text = text.Replace(marker, value.Value, StringComparison.Ordinal);
+						text = text.Replace(marker, TextRuns.Escape(value.Value), StringComparison.Ordinal);
 					}
 					else if (sample != null && !string.IsNullOrEmpty(sample.Source))
 					{
 						int at = text.IndexOf(sample.Source, StringComparison.Ordinal);
-						text = at < 0 ? text : text.Substring(0, at) + value.Value + text.Substring(at + sample.Source.Length);
+						text = at < 0 ? text : text.Substring(0, at) + TextRuns.Escape(value.Value) + text.Substring(at + sample.Source.Length);
 					}
 				}
 
@@ -306,6 +315,7 @@ namespace EveOPreview.View.Windowless
 
 			this.LayoutHiddenControls();
 			this.Invalidate();
+			this.Rehover();
 			this.SyncTooltip();
 		}
 
@@ -320,12 +330,21 @@ namespace EveOPreview.View.Windowless
 			}
 		}
 
+		// Shown, the due pass runs and the tip comes back where a cut name still wants one; hidden (its window to the tray), the tip goes with it,
+		// the keyboard's too (the)
 		protected override void OnVisibleChanged(EventArgs e)
 		{
 			base.OnVisibleChanged(e);
 			if (this.Visible)
 			{
 				this.FlushLayout();
+				this.SyncTooltip();
+			}
+			else
+			{
+				this.DropTooltip();
+				// A hidden window has no pointer over it: the next pass after it shows again hovers nothing until the pointer moves
+				this.PointerLeave();
 			}
 		}
 
@@ -453,7 +472,7 @@ namespace EveOPreview.View.Windowless
 			// (the batch-2 review's note 6), one space with the spaces beside it (the nit)
 			string text = pass.Texts(node, pass.Language) ?? string.Empty;
 			text = Canvas.Markers.Replace(text, m => Canvas.IsBr(node, m.Value) ? "\n" : string.Empty);
-			return Canvas.BrSpace.Replace(text, " ").Trim();
+			return TextRuns.Unescape(Canvas.BrSpace.Replace(text, " ").Trim());
 		}
 
 		// A drawn <br> and the spaces beside it

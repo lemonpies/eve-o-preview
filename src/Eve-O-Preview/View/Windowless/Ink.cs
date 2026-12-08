@@ -25,7 +25,10 @@ namespace EveOPreview.View.Windowless
 
 		public static implicit operator Ink(Token token) => new Ink(token, Color.Empty, Color.Empty);
 
-		/// <summary>A state colour of the palette (Palette.States.cs only): its dark and its light value.</summary>
+		/// <summary>
+		/// A state colour of the palette (Palette.States.cs): its dark and its light value; also a colour the engine computes from the palette's
+		/// (a faded border), so it takes the palette's kept brush (PaintContext.RingDevice)
+		/// </summary>
 		internal static Ink State(Color dark, Color light) => new Ink(null, dark, light);
 
 		/// <summary>The ink's colour in a palette's theme.</summary>

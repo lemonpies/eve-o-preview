@@ -66,6 +66,8 @@ namespace EveOPreview.View.Windowless
 
 		public override AccessibleRole Role => AccessibleRole.PushButton;
 
+		protected override bool NamedByContent => true;
+
 		// 00 section 2 draws the outer ring on every button: text buttons (2981), icon-only ones (2985), the title bar's (2989) and a dialog's
 		// close x (4579), round the button at its own radius
 		internal override (RectangleF Bounds, float Radius)? FocusTarget => (this.Bounds, this.Style == ButtonStyle.Bare ? BareRadius : ButtonRadius);
