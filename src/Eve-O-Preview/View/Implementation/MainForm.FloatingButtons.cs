@@ -36,19 +36,20 @@ namespace EveOPreview.View
 		internal Func<Control, Rectangle?> ReadShownOnScreen = control => control.Visible ? control.RectangleToScreen(control.ClientRectangle) : (Rectangle?)null;
 
 		// The window at its place: on the slot, the drawn 26 px (100 %), while the place is the one the slot gives a button of its size;
-		// elsewhere its own size at its place, moved onto a monitor when it is on none (unplacedSlot: Place's top-centre order)
+		// elsewhere its own size at its place, moved onto a monitor when it is on none (unplacedSlot: Place's top-centre order). Places and
+		// centres are the drawn button's (DrawnSize); the see-through row for the pressed look hangs under it
 		private void PlaceFloatingButton(IntelButtonForm window, FloatingButtonShown shown, Point? slotCentre, int unplacedSlot)
 		{
 			(List<Rectangle> workAreas, Rectangle primary) = this.ReadMonitors();
 			if (slotCentre.HasValue && (shown.Location == IntelButtonPlacement.PlaceOn(slotCentre.Value, window.SizeAt(shown.ScalePercent), workAreas, primary)))
 			{
 				window.SetScale(ThumbnailLimits.IntelButtonScalePercentDefault);
-				window.Location = IntelButtonPlacement.CentredOn(slotCentre.Value, window.Size);
+				window.Location = IntelButtonPlacement.CentredOn(slotCentre.Value, window.DrawnSize);
 				return;
 			}
 
 			window.SetScale(shown.ScalePercent);
-			window.Location = IntelButtonPlacement.Place(shown.Location, window.Size, workAreas, primary, unplacedSlot);
+			window.Location = IntelButtonPlacement.Place(shown.Location, window.DrawnSize, workAreas, primary, unplacedSlot);
 		}
 
 		// Where a drag ended, as it is saved: a window at its own size, where it is; one dragged off the slot takes its own size about its
@@ -58,9 +59,9 @@ namespace EveOPreview.View
 			if (window.ScalePercent != shown.ScalePercent)
 			{
 				(List<Rectangle> workAreas, Rectangle primary) = this.ReadMonitors();
-				Point centre = IntelButtonPlacement.CentreOf(new Rectangle(place, window.Size));
+				Point centre = IntelButtonPlacement.CentreOf(new Rectangle(place, window.DrawnSize));
 				window.SetScale(shown.ScalePercent);
-				place = IntelButtonPlacement.PlaceOn(centre, window.Size, workAreas, primary);
+				place = IntelButtonPlacement.PlaceOn(centre, window.DrawnSize, workAreas, primary);
 				window.Location = place;
 			}
 
