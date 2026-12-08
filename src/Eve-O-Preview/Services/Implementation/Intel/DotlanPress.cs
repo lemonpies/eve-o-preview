@@ -28,8 +28,8 @@ namespace EveOPreview.Services.Implementation.Intel
 		Opened,
 		// No system to open (DotlanOutcome.Refusal says why)
 		NoSystem,
-		// For a map page, the system is not in EVE-O's table (DotlanRegions): not a system, or one newer than the table. For any page, a
-		// name Dotlan's addresses cannot carry
+		// For the region or constellation page, the system is not in EVE-O's table (DotlanRegions): not a system, or one newer than the
+		// table. For any page, a name Dotlan's addresses cannot carry
 		UnknownSystem,
 		// The address built is not on Dotlan's own host: nothing opened
 		NoLink,
@@ -86,11 +86,12 @@ namespace EveOPreview.Services.Implementation.Intel
 
 	// One press of the Dotlan button, of one of its two actions. The front system's action: the system of the client last in front, as
 	// EVE-O already shows it on that client's preview, on the page the player chose. The system's own page is built from that name alone;
-	// a map page needs the system's region, which EVE-O's own table gives (DotlanRegions). The clipboard's action: the text the player
-	// copied, read once at the press and never kept, trimmed and matched against that table without regard to case, so no page is asked
-	// for a system that does not exist; a text the table does not know opens nothing and says so. A press sends no request: the only
-	// network it leads to is the browser opening the page, and only when the address is on Dotlan's own host (DotlanTargets.IsAllowed). A
-	// log line says the action, the page and the outcome, never the text. Not thread-safe: the UI thread presses
+	// the region and constellation pages need the system's region and constellation, which EVE-O's own table gives (DotlanRegions). The
+	// clipboard's action: the text the player copied, read once at the press and never kept, trimmed and matched against that table
+	// without regard to case, so no page is asked for a system that does not exist; a text the table does not know opens nothing and says
+	// so. A press sends no request: the only network it leads to is the browser opening the page, and only when the address is on Dotlan's
+	// own host (DotlanTargets.IsAllowed). A log line says the action, the page and the outcome, never the text. Not thread-safe: the UI
+	// thread presses
 	public sealed class DotlanPress
 	{
 		private readonly DotlanRegions _regions;
@@ -126,8 +127,9 @@ namespace EveOPreview.Services.Implementation.Intel
 		{
 		}
 
-		// Test seam: the page's address from its page, system and region (DotlanTargets.Build), so a test can hand an address off the host
-		internal Func<DotlanPage, string, string, Uri> Build { get; set; } = DotlanTargets.Build;
+		// Test seam: the page's address from its page, system and the system's place (DotlanTargets.Build), so a test can hand an address
+		// off the host
+		internal Func<DotlanPage, string, DotlanPlace, Uri> Build { get; set; } = DotlanTargets.Build;
 
 		// Test seam: the region table (null in a build for the test suite), so a test can see when it is read
 		internal DotlanRegions Regions => this._regions;
@@ -138,7 +140,8 @@ namespace EveOPreview.Services.Implementation.Intel
 			return this.Press(DotlanAction.FrontSystem);
 		}
 
-		// One activation of the action: a click on the button (its main action) or the action's hotkey, the two being the same thing here
+		// One activation of the action: a click on the button (a plain click the front system's, a click with Ctrl held the clipboard's)
+		// or the action's hotkey, the two being the same thing here
 		public async Task<DotlanOutcome> Press(DotlanAction action)
 		{
 			DateTime now = this._utcNow();
@@ -170,12 +173,12 @@ namespace EveOPreview.Services.Implementation.Intel
 			}
 
 			string system;
-			string region = null;
+			DotlanPlace place = default;
 			if (action == DotlanAction.Clipboard)
 			{
 				// Read once, for this press; what it held is not kept past the page's address
 				system = this._readClipboard()?.Trim();
-				if (string.IsNullOrEmpty(system) || !this._regions.TryKnown(system, out region))
+				if (string.IsNullOrEmpty(system) || !this._regions.TryKnown(system, out place))
 				{
 					return new DotlanOutcome(DotlanOutcomeKind.NoSystem, DotlanRefusal.NotASystem);
 				}
@@ -189,13 +192,13 @@ namespace EveOPreview.Services.Implementation.Intel
 				}
 
 				system = front.System;
-				if (DotlanTargets.NeedsRegion(page) && !this._regions.TryKnown(system, out region))
+				if (DotlanTargets.NeedsTable(page) && !this._regions.TryKnown(system, out place))
 				{
 					return new DotlanOutcome(DotlanOutcomeKind.UnknownSystem);
 				}
 			}
 
-			Uri link = this.Build(page, system, region);
+			Uri link = this.Build(page, system, place);
 			if (link == null)
 			{
 				return new DotlanOutcome(DotlanOutcomeKind.UnknownSystem);

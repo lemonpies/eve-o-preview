@@ -205,9 +205,9 @@ namespace EveOPreview.View
 				this.IntelIntroLabel.Text = this.IntelIntroText();
 			}
 
-			// The Dotlan button's page box and its two action boxes, once its page is built
+			// The Dotlan button's page box and its two key boxes, once its page is built
 			this.FillDotlanPageChoices();
-			this.FillDotlanActionChoices();
+			this.FillDotlanKeyRows();
 			// The card was measured at each text change above, while the other texts and the boxes still held the old language: measured
 			// again now that they all hold the new one, its height is the new language's (RoundTripTests)
 			this.UpdateIntelLayout();

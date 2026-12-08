@@ -19,19 +19,15 @@ namespace EveOPreview.View
 		bool DotlanButtonHidden { get; set; }
 		Action<bool> DotlanButtonHiddenChanged { get; set; }
 
-		// The card's two action boxes and two key boxes: the main action (a click's), the side action (its key's only), the key of the
-		// front system's action and the key of the clipboard's, and an edit of each. Keys.None: no key
-		DotlanAction DotlanMainAction { get; set; }
-		DotlanAction DotlanSideAction { get; set; }
+		// The card's two key boxes: the key of the front system's action and the key of the clipboard's, and an edit of each. Keys.None:
+		// no key
 		Keys DotlanSystemHotkey { get; set; }
 		Keys DotlanClipboardHotkey { get; set; }
-		Action<DotlanAction> DotlanMainActionChanged { get; set; }
-		Action<DotlanAction> DotlanSideActionChanged { get; set; }
 		Action<Keys> DotlanSystemHotkeyChanged { get; set; }
 		Action<Keys> DotlanClipboardHotkeyChanged { get; set; }
 
-		// The button's own window: a press (not a drag), and where a drag left it
-		Action DotlanButtonPressed { get; set; }
+		// The button's own window: a press (not a drag), true when Ctrl was held, and where a drag left it
+		Action<bool> DotlanButtonPressed { get; set; }
 		Action<Point> DotlanButtonMoved { get; set; }
 
 		// Shows the button's window at the profile's place (moved onto a monitor when it is on none), or hides it: hidden while the feature

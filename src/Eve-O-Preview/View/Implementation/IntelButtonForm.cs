@@ -25,6 +25,8 @@ namespace EveOPreview.View
 		private Point _pressPointer;
 		private Point _pressLocation;
 		private bool _pressed;
+		// Ctrl was held when the press began (the Dotlan button's Ctrl+click)
+		private bool _pressCtrl;
 		private bool _dragging;
 		private readonly Stopwatch _glowClock = new Stopwatch();
 		private Timer _glowTimer;
@@ -68,8 +70,8 @@ namespace EveOPreview.View
 			this._tip.SetToolTip(this, hint);
 		}
 
-		// A left click that was no drag
-		public Action Pressed { get; set; }
+		// A left click that was no drag, and whether Ctrl was held when it began (the Dotlan button opens the copied system then)
+		public Action<bool> Pressed { get; set; }
 
 		// A drag ended here
 		public Action<Point> Moved { get; set; }
@@ -219,7 +221,8 @@ namespace EveOPreview.View
 		protected override void OnMouseDown(MouseEventArgs e)
 		{
 			base.OnMouseDown(e);
-			this.PointerDown(e.Button);
+			// The modifier keys of EVE-O's own process at this press: no call on another window
+			this.PointerDown(e.Button, Control.ModifierKeys);
 		}
 
 		protected override void OnMouseMove(MouseEventArgs e)
@@ -234,7 +237,7 @@ namespace EveOPreview.View
 			this.PointerUp(e.Button);
 		}
 
-		internal void PointerDown(MouseButtons button)
+		internal void PointerDown(MouseButtons button, Keys modifiers)
 		{
 			if (button != MouseButtons.Left)
 			{
@@ -242,6 +245,7 @@ namespace EveOPreview.View
 			}
 
 			this._pressed = true;
+			this._pressCtrl = (modifiers & Keys.Control) == Keys.Control;
 			this._dragging = false;
 			this._pressPointer = this.ReadMousePosition();
 			this._pressLocation = this.Location;
@@ -283,7 +287,7 @@ namespace EveOPreview.View
 			}
 			else
 			{
-				this.Pressed?.Invoke();
+				this.Pressed?.Invoke(this._pressCtrl);
 			}
 		}
 

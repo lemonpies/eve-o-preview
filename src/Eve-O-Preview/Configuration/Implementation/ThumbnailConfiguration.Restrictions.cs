@@ -132,8 +132,9 @@ namespace EveOPreview.Configuration.Implementation
 			this.GameLogIconAnchor = ThumbnailLimits.IsGameLogIconAnchorAllowed(this.GameLogIconAnchor)
 				? this.GameLogIconAnchor
 				: ThumbnailLimits.GameLogIconAnchorDefault;
-			// A page a newer EVE-O wrote, or a hand-edited number: the system's own page
-			this.DotlanButtonPage = ThumbnailConfiguration.DefinedOr(this.DotlanButtonPage, DotlanPage.System);
+			// A map view of an EVE-O earlier (2 to 6, the region map with an overlay): the region map it was. A page a newer EVE-O wrote,
+			// or a hand-edited number: the system's own page
+			this.DotlanButtonPage = ThumbnailConfiguration.LoadedDotlanPage(this.DotlanButtonPage);
 			// An imported or hand-edited size outside 50 to 300 percent
 			this.IntelButtonScalePercent = ThumbnailConfiguration.ApplyRestrictions(this.IntelButtonScalePercent, ThumbnailLimits.IntelButtonScalePercentMin, ThumbnailLimits.IntelButtonScalePercentMax);
 			this.GameLogIconSizePercent = ThumbnailConfiguration.ApplyRestrictions(this.GameLogIconSizePercent, ThumbnailLimits.GameLogIconSizePercentMin, ThumbnailLimits.GameLogIconSizePercentMax);
@@ -262,6 +263,18 @@ namespace EveOPreview.Configuration.Implementation
 		private static T DefinedOr<T>(T value, T fallback) where T : struct, Enum
 		{
 			return Enum.IsDefined(typeof(T), value) ? value : fallback;
+		}
+
+		// The numbers 2 to 6 the map views had earlier (DotlanPage's comment)
+		private const int FirstOldMapView = 2;
+		private const int LastOldMapView = 6;
+
+		private static DotlanPage LoadedDotlanPage(DotlanPage page)
+		{
+			int number = (int)page;
+			return ((number >= ThumbnailConfiguration.FirstOldMapView) && (number <= ThumbnailConfiguration.LastOldMapView))
+				? DotlanPage.Region
+				: ThumbnailConfiguration.DefinedOr(page, DotlanPage.System);
 		}
 
 		private static int ApplyRestrictions(int value, int minimum, int maximum)

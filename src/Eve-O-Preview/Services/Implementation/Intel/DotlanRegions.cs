@@ -6,42 +6,62 @@ using System.Text;
 
 namespace EveOPreview.Services.Implementation.Intel
 {
-	// The region of a system, for the Dotlan button's map pages: read from the table EVE-O ships (DotlanSystems.txt, every system of
-	// one release of CCP's static data, wormhole space included, made by the release build), with no request at all. The table is read
-	// the first time a map page asks, never at a start, and kept for as long as EVE-O runs. A name not in it is no system Dotlan can
-	// map: not a system, or one newer than the table. Not thread-safe: the UI thread presses
+	// Where a system lies, by EVE-O's table: its region and its constellation
+	public readonly struct DotlanPlace
+	{
+		public DotlanPlace(string region, string constellation)
+		{
+			this.Region = region;
+			this.Constellation = constellation;
+		}
+
+		public string Region { get; }
+
+		public string Constellation { get; }
+	}
+
+	// The region and constellation of a system, for the Dotlan button's region and constellation pages: read from the table EVE-O ships
+	// (DotlanSystems.txt, every system of one release of CCP's static data, wormhole space included, made by the release build), with no
+	// request at all. The table is read the first time such a page asks, never at a start, and kept for as long as EVE-O runs. A name not
+	// in it is no system Dotlan can map: not a system, or one newer than the table. Not thread-safe: the UI thread presses
 	public sealed class DotlanRegions
 	{
 		// The table's name in the assembly: Eve-O-Preview.csproj embeds DotlanSystems.txt under it, and so does LauncherIdentity.Tests.csproj
 		internal const string TableName = "EveOPreview.Intel.DotlanSystems.txt";
 
-		private readonly Lazy<Dictionary<string, string>> _table = new Lazy<Dictionary<string, string>>(DotlanRegions.Load);
+		private readonly Lazy<Dictionary<string, DotlanPlace>> _table = new Lazy<Dictionary<string, DotlanPlace>>(DotlanRegions.Load);
 
 		// Test seam: whether the table has been read yet
 		internal bool IsLoaded => this._table.IsValueCreated;
 
-		public bool TryKnown(string system, out string region)
+		public bool TryKnown(string system, out DotlanPlace place)
 		{
-			return this._table.Value.TryGetValue(system, out region);
+			return this._table.Value.TryGetValue(system, out place);
 		}
 
-		// The table as the script writes it: the count of systems, then each region's name on a line of its own, followed by its systems'
-		// names, one per line after a tab (LF, UTF-8). Names match without regard to case, as the table holds no two that differ only so
-		private static Dictionary<string, string> Load()
+		// The table as the script writes it: the count of systems, then each region's name on a line of its own, followed by its
+		// constellations' names, each on a line after a tab, each followed by its systems' names, one per line after two tabs (LF, UTF-8).
+		// Names match without regard to case, as the table holds no two systems that differ only so
+		private static Dictionary<string, DotlanPlace> Load()
 		{
 			using (Stream stream = typeof(DotlanRegions).Assembly.GetManifestResourceStream(DotlanRegions.TableName)
 				?? throw new InvalidOperationException(DotlanRegions.TableName + " is not embedded"))
 			using (StreamReader reader = new StreamReader(stream, new UTF8Encoding(false)))
 			{
 				int count = int.Parse(reader.ReadLine(), NumberStyles.None, CultureInfo.InvariantCulture);
-				Dictionary<string, string> table = new Dictionary<string, string>(count, StringComparer.OrdinalIgnoreCase);
+				Dictionary<string, DotlanPlace> table = new Dictionary<string, DotlanPlace>(count, StringComparer.OrdinalIgnoreCase);
 				string region = null;
+				DotlanPlace place = default;
 				string line;
 				while ((line = reader.ReadLine()) != null)
 				{
-					if (line.StartsWith('\t'))
+					if (line.StartsWith("\t\t", StringComparison.Ordinal))
 					{
-						table.Add(line.Substring(1), region);
+						table.Add(line.Substring(2), place);
+					}
+					else if (line.StartsWith('\t'))
+					{
+						place = new DotlanPlace(region, line.Substring(1));
 					}
 					else
 					{
