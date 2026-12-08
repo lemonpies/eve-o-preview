@@ -254,6 +254,12 @@ namespace EveOPreview.View.Windowless
 		/// <summary>Raised by a click, Space or Enter on the live tile.</summary>
 		public event EventHandler Clicked;
 
+		/// <summary>
+		/// Its opacity disabled in the dark and the light theme where the record draws it (02's 0.38 and 0.42, 07's wizard 0.48 and 0.42), or null:
+		/// the style's own (WideDisabledOpacity, WideDisabledOpacityLight, SmallDisabledOpacity)
+		/// </summary>
+		public (float Dark, float Light)? DisabledOpacity { get; set; }
+
 		public override ElementKind Kind => ElementKind.ColorTile;
 
 		public TileStyle Style { get; }
@@ -301,6 +307,7 @@ namespace EveOPreview.View.Windowless
 			StateLook state = (states & ElementStates.Pressed) != 0 ? Palette.Look(ElementKind.ColorTile, this.Style.ToString(), StateSlot.Pressed)
 				: (states & ElementStates.Hovered) != 0 ? Palette.Look(ElementKind.ColorTile, this.Style.ToString(), StateSlot.Hover) : null;
 			float opacity = !disabled ? 1f
+				: this.DisabledOpacity is (float dark, float light) ? (context.Palette.Theme == Theme.Light ? light : dark)
 				: this.Style == TileStyle.Small ? SmallDisabledOpacity
 				: context.Palette.Theme == Theme.Light ? WideDisabledOpacityLight : WideDisabledOpacity;
 			// The browser draws the tile whole and then lays it over at its opacity: the colour inside the border and the border are drawn

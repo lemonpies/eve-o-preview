@@ -229,6 +229,13 @@ namespace EveOPreview.View.Windowless
 				return;
 			}
 
+			// An element drawn see-through: it and its children as one layer at its opacity (Canvas.Opacity.cs)
+			if (element.OpacityIn(context.Palette.Theme) < 1f && !this._seeThrough.Contains(element))
+			{
+				this.PaintSeeThrough(context, element, clip);
+				return;
+			}
+
 			// A dragged row left behind as a faded ghost (07's rows) is painted whole at 48 % (Canvas.Drag.cs)
 			if (element is ListRowElement row && row.LeftBehind && row.Ghost == RowGhost.Faded)
 			{
