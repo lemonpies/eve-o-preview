@@ -290,7 +290,6 @@ namespace EveOPreview.View.Windowless
 					element.LayoutPlaces = link.Places.Where(p => result.Bounds.ContainsKey(p.Value)).ToDictionary(p => p.Key, p => result.Bounds[p.Value]);
 				}
 			}
-
 		}
 
 		/// <summary>A node's text in the canvas's language without its markers (what the element shows and a screen reader says).</summary>
@@ -302,10 +301,14 @@ namespace EveOPreview.View.Windowless
 			}
 
 			// A drawn <br> (the run "br" at its {n/} marker, R-03) parts two sentences: a space in the plain text, which a screen reader says
-			// (the batch-2 review's note 6)
+			// (the batch-2 review's note 6), one space with the spaces beside it (the nit)
 			string text = pass.Texts(node, pass.Language) ?? string.Empty;
-			return Canvas.Markers.Replace(text, m => Canvas.IsBr(node, m.Value) ? " " : string.Empty).Trim();
+			text = Canvas.Markers.Replace(text, m => Canvas.IsBr(node, m.Value) ? "\n" : string.Empty);
+			return Canvas.BrSpace.Replace(text, " ").Trim();
 		}
+
+		// A drawn <br> and the spaces beside it
+		private static readonly Regex BrSpace = new Regex(" *\n *", RegexOptions.CultureInvariant);
 
 		// A self-closing marker "{n/}" whose recorded run is "br"
 		private static bool IsBr(ElementData node, string marker)
