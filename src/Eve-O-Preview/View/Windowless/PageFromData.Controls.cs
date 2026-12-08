@@ -180,11 +180,16 @@ namespace EveOPreview.View.Windowless
 			return section;
 		}
 
-		// The dashed outline an inline svg draws (.dprev-dash-svg): its stroke as the record gives it (StrokeData), in its token's colour
-		private static Element DashedFrame(ElementData data, Token textToken)
+		// The dashed outline an inline svg draws (.dprev-dash-svg): its stroke as the record gives it (StrokeData), in its token's colour; a
+		// stroke with no token the engine has is a gap in the data, as a border side's (SideOf)
+		private static Element DashedFrame(ElementData data)
 		{
 			StrokeData stroke = data.Stroke;
-			Token colour = Enum.TryParse(stroke.Token, out Token token) ? token : textToken;
+			if (!Enum.TryParse(stroke.Token, out Token colour))
+			{
+				throw new NotSupportedException($"{data.Name}: a stroke of {stroke.Width} px with no token the engine has ({stroke.Token})");
+			}
+
 			float dash = stroke.Dash != null && stroke.Dash.Length > 0 ? stroke.Dash[0] : 0f;
 			float gap = stroke.Dash != null && stroke.Dash.Length > 1 ? stroke.Dash[1] : dash;
 			return new DashedFrameElement(data.Name, stroke.Width, dash, gap, stroke.Inset, stroke.Radius, colour);
