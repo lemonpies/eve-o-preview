@@ -33,9 +33,9 @@ namespace EveOPreview.View.Windowless
 				Palette = from.Palette,
 				Background = Token.WindowBack,
 			};
-			if (from.TestScale is float test)
+			if (from.GivenScale is float given)
 			{
-				this._canvas.SetTestScale(test);
+				this._canvas.UseScale(given);
 			}
 
 			this.Controls.Add(this._canvas);

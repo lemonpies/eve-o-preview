@@ -16,7 +16,7 @@ namespace EveOPreview.View.Windowless
 	public partial class Canvas : Control
 	{
 		private readonly RootElement _root;
-		private float? _testScale;
+		private float? _givenScale;
 		private Palette _palette;
 		private string _language = EngineFonts.CurrentLanguage;
 		private Element _hovered;
@@ -75,7 +75,7 @@ namespace EveOPreview.View.Windowless
 		}
 
 		/// <summary>The engine's scale: the window's DPI over 96, or the one its window gives it (UseScale) or a test's (SetTestScale).</summary>
-		public float EngineScale => this._testScale ?? (this.DeviceDpi / 96f);
+		public float EngineScale => this._givenScale ?? (this.DeviceDpi / 96f);
 
 		/// <summary>
 		/// The scale the canvas's window gives it, where that isn't the DPI's (the settings window scaled by its own factor; 1173's R8-8: the
@@ -83,7 +83,7 @@ namespace EveOPreview.View.Windowless
 		/// </summary>
 		public void UseScale(float scale)
 		{
-			this._testScale = scale;
+			this._givenScale = scale;
 			this.LayOut();
 			// The due pass places the hidden boxes (M1); a canvas not built from data places them here
 			this.LayoutHiddenControls();
@@ -689,8 +689,8 @@ namespace EveOPreview.View.Windowless
 		/// <summary>The element whose popup (a list or a menu) is open, or null.</summary>
 		public Element OpenPopupOwner => this._openPopup?.Anchor;
 
-		/// <summary>The scale the window or a test gave the canvas, if one did (a popup takes its owner's).</summary>
-		internal float? TestScale => this._testScale;
+		/// <summary>The scale the window (UseScale) or a test gave the canvas, if one did: a popup takes its owner's.</summary>
+		internal float? GivenScale => this._givenScale;
 
 		internal void PopupOpened(IPopupOwner owner)
 		{

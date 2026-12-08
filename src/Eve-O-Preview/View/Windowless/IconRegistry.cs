@@ -207,6 +207,15 @@ namespace EveOPreview.View.Windowless
 		}
 
 		/// <summary>
+		/// Draws a vector icon's halo into a device rectangle: its shapes in a colour, grown by width device px on every side (a marker slot's
+		/// icon under 02's drop-shadow; the drawn glyphs of the title bar and drop-down never stand in a slot)
+		/// </summary>
+		public static void DrawHalo(Graphics g, IconName icon, Rectangle device, Color colour, float width)
+		{
+			IconRegistry.Vector(icon).DrawHalo(g, device, colour, width);
+		}
+
+		/// <summary>
 		/// The mock-up's small "×" as the browser drew it (F3, F4): 6 x 5 px, two 2 px arms stepping 1 px a row and meeting in the middle
 		/// row, solid to their tips, on whole px (the scale's px for each of the mock-up's)
 		/// </summary>

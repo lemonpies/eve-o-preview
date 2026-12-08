@@ -1,6 +1,7 @@
 using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
+using System.Linq;
 using System.Windows.Forms;
 
 namespace EveOPreview.View.Windowless
@@ -8,14 +9,19 @@ namespace EveOPreview.View.Windowless
 	/// <summary>
 	/// A status marker's slot (02-previews-redesign.html .mk-slot, 428-466; part 7, A): four corner marks in the slot's colour (--mk-col: the
 	/// data's "mark" token), each an arm 26 % of the side long and 1.5 px thick along both edges of its corner, under a 0.7 px dark halo (the
-	/// drawing's drop-shadow(0 0 0.7px rgba(0,0,0,0.95)), drawn as a hard 0.7 px edge: the engine draws no blur). What stands in the slot is
-	/// its child: the marker's icon (an IconElement in the slot's colour) or an official CCP picture (PictureElement)
+	/// drawing's drop-shadow(0 0 0.7px rgba(0,0,0,0.95)) on the whole svg, drawn as three rings fading outwards at the window's scale: the
+	/// engine draws no blur). What stands in the slot is its child: the marker's icon (an IconElement in the slot's colour, under the same
+	/// halo) or an official CCP picture (PictureElement, which the drawing gives none)
 	/// </summary>
 	public sealed class MarkerSlotElement : Element
 	{
 		public const float ArmShare = 0.26f;
 		public const float Thickness = 1.5f;
 		public const float Halo = 0.7f;
+
+		// The halo's drop-shadow blur (0.7 px, at the window's scale) as three rings, the outer ones fainter: its share of the halo's
+		// reach and of the halo colour's alpha (0.95, 0.5, 0.2 of full; 's review F6)
+		private static readonly (float Extent, float Alpha)[] HaloRings = { (1f, 0.2f / 0.95f), (2f / 3f, 0.5f / 0.95f), (1f / 3f, 1f) };
 
 		private readonly Token _mark;
 
@@ -58,15 +64,29 @@ namespace EveOPreview.View.Windowless
 			g.SmoothingMode = SmoothingMode.AntiAlias;
 			g.PixelOffsetMode = PixelOffsetMode.Half;
 			float s = context.Scale;
-			using (Brush halo = new SolidBrush(context.Palette[Token.MarkerHalo]))
-			using (Brush mark = new SolidBrush(context.Palette[this._mark]))
+			Color haloColour = context.Palette[Token.MarkerHalo];
+			// The drawing's filter is on the whole svg (02:455-458): its child icon takes the halo too, under the icon's own paint
+			IconElement[] icons = this.Children.OfType<IconElement>().Where(i => i.IsShown).ToArray();
+			foreach ((float extent, float alpha) in HaloRings)
 			{
-				foreach (RectangleF arm in this.Arms)
+				Color ring = Palette.WithOpacity(haloColour, alpha);
+				using (Brush halo = new SolidBrush(ring))
 				{
-					RectangleF device = new RectangleF(arm.X * s, arm.Y * s, arm.Width * s, arm.Height * s);
-					g.FillRectangle(halo, RectangleF.Inflate(device, Halo * s, Halo * s));
+					foreach (RectangleF arm in this.Arms)
+					{
+						RectangleF device = new RectangleF(arm.X * s, arm.Y * s, arm.Width * s, arm.Height * s);
+						g.FillRectangle(halo, RectangleF.Inflate(device, Halo * extent * s, Halo * extent * s));
+					}
 				}
 
+				foreach (IconElement icon in icons)
+				{
+					IconRegistry.DrawHalo(g, icon.Icon, context.Device(icon.Bounds), ring, Halo * extent * s);
+				}
+			}
+
+			using (Brush mark = new SolidBrush(context.Palette[this._mark]))
+			{
 				foreach (RectangleF arm in this.Arms)
 				{
 					g.FillRectangle(mark, new RectangleF(arm.X * s, arm.Y * s, arm.Width * s, arm.Height * s));

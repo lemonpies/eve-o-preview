@@ -268,9 +268,9 @@ namespace EveOPreview.View.Windowless
 				Background = Token.PopupShadow,
 			};
 			float scale = from?.EngineScale ?? 1f;
-			if (from?.TestScale is float test)
+			if (from?.GivenScale is float given)
 			{
-				this._canvas.SetTestScale(test);
+				this._canvas.UseScale(given);
 			}
 
 			this.Controls.Add(this._canvas);

@@ -18,6 +18,8 @@ namespace EveOPreview.View.Windowless
 	/// </summary>
 	public static class MockupText
 	{
+		private const string Ellipsis = "\u2026";
+
 		// Unhinted and grey, as the browser drew it: every glyph at its own advance, so a space keeps its width (grid-fitted, the glyphs took
 		// the room of the spaces between them: "Reset to Defaults" read "Resetto Defaults")
 		public const TextRenderingHint Hint = TextRenderingHint.AntiAlias;
@@ -104,9 +106,28 @@ namespace EveOPreview.View.Windowless
 		}
 
 		/// <summary>
-		/// One line of text: its left at x, in the CSS line box from lineTop, lineHeight high (in the Graphics' px); cut with an ellipsis where it
-		/// would pass maxWidth (0: never cut). Only user data is ever cut (README section 2)
+		/// A one-line text cut with "…" to fit maxWidth (device px): whole where it fits, "…" alone where nothing more does; a surrogate pair
+		/// is never split (the name part of a slotted text)
 		/// </summary>
+		public static string Cut(string text, Font font, float maxWidth)
+		{
+			if (string.IsNullOrEmpty(text) || (maxWidth > 0f && MockupText.Width(text, font) <= maxWidth))
+			{
+				return text;
+			}
+
+			for (int length = text.Length - 1; length > 0; length--)
+			{
+				string cut = text.Substring(0, length) + Ellipsis;
+				if (!char.IsHighSurrogate(text[length - 1]) && MockupText.Width(cut, font) <= maxWidth)
+				{
+					return cut;
+				}
+			}
+
+			return Ellipsis;
+		}
+
 		/// <summary>A text's width in device px with CSS letter-spacing: each character's width and the spacing after it (step 3).</summary>
 		public static float Width(string text, Font font, float spacing)
 		{
@@ -153,6 +174,10 @@ namespace EveOPreview.View.Windowless
 			}
 		}
 
+		/// <summary>
+		/// One line of text: its left at x, in the CSS line box from lineTop, lineHeight high (in the Graphics' px); cut with an ellipsis where it
+		/// would pass maxWidth (0: never cut). Only user data is ever cut (README section 2)
+		/// </summary>
 		public static void DrawLine(Graphics g, string text, Font font, Color color, float x, float lineTop, float lineHeight, float maxWidth = 0f)
 		{
 			if (string.IsNullOrEmpty(text))

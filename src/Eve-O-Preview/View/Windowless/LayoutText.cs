@@ -72,8 +72,11 @@ namespace EveOPreview.View.Windowless
 			LayoutText.Draw(context, lines, ink, role, value, cutAt, default);
 		}
 
-		/// <summary>Draws the lines in a style beside the role: italic, letter-spaced, struck through (step 3).</summary>
-		public static void Draw(PaintContext context, IReadOnlyList<LayoutLine> lines, Color ink, FontRole? role, string value, float cutAt, TextStyle style)
+		/// <summary>
+		/// Draws the lines in a style beside the role: italic, letter-spaced, struck through (step 3); namePart: the user data inside a fixed
+		/// text, which alone is cut where the text passes cutAt
+		/// </summary>
+		public static void Draw(PaintContext context, IReadOnlyList<LayoutLine> lines, Color ink, FontRole? role, string value, float cutAt, TextStyle style, string namePart = null)
 		{
 			if (lines == null)
 			{
@@ -93,6 +96,16 @@ namespace EveOPreview.View.Windowless
 					string text = value ?? run.Text;
 					float maxWidth = cutAt > 0f ? (cutAt - run.TextLeft) * scale : 0f;
 					Font font = context.Font(role ?? run.Role, style.Italic);
+					// R-35: a slot's user data is cut in its own part, so the fixed words before and after it stay whole
+					int at = string.IsNullOrEmpty(namePart) || style.Spacing != 0f || !MockupText.IsCut(text, font, maxWidth) ? -1 : text.IndexOf(namePart, StringComparison.Ordinal);
+					if (at >= 0)
+					{
+						string before = text.Substring(0, at);
+						string after = text.Substring(at + namePart.Length);
+						text = before + MockupText.Cut(namePart, font, maxWidth - MockupText.Width(before, font) - MockupText.Width(after, font)) + after;
+						maxWidth = MockupText.IsCut(text, font, maxWidth) ? maxWidth : 0f;
+					}
+
 					if (style.Spacing != 0f)
 					{
 						MockupText.DrawSpaced(context.Graphics, text, font, ink, run.TextLeft * scale, line.Top * scale, line.Height * scale, style.Spacing * scale);

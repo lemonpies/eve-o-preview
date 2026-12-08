@@ -158,8 +158,8 @@ namespace EveOPreview.View.Windowless
 		public float LetterSpacing { get; set; }
 
 		/// <summary>
-		/// The user data inside a fixed text ("Active: {0}" with a profile's name, Canvas.SetSlot), or null: the text is cut with "…" in it, at
-		/// the box's end, and the tooltip shows it whole
+		/// The user data inside a fixed text ("Active: {0}" with a profile's name, Canvas.SetSlot), or null: where the text passes the box's end,
+		/// this part alone is cut with "…", the fixed words around it stay whole, and the tooltip shows it whole
 		/// </summary>
 		public string NamePart { get; set; }
 
@@ -200,7 +200,7 @@ namespace EveOPreview.View.Windowless
 					return;
 				}
 
-				LayoutText.Draw(context, this.LayoutLines, context.Palette[laid], null, null, this.UserData && !this.Wrap ? this.Bounds.Right : 0f, new TextStyle(this.Italic, this.LetterSpacing, this.Strike));
+				LayoutText.Draw(context, this.LayoutLines, context.Palette[laid], null, null, this.UserData && !this.Wrap ? this.Bounds.Right : 0f, new TextStyle(this.Italic, this.LetterSpacing, this.Strike), this.NamePart);
 				return;
 			}
 

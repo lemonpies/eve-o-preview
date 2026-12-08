@@ -102,8 +102,8 @@ namespace EveOPreview.View.Windowless
 
 	/// <summary>
 	/// The scroll bar a mock-up draws beside a scrolling body (03-characters-more-settings-window.html .ms-scroll-wrap .vsb .thumb): the
-	/// recorded gutter (its fill and its left line) and the thumb, inset as drawn (2 px after the line, 4 px from the ends), as long as the
-	/// part shown and where it is; dragging the thumb scrolls, a press beside it scrolls a page. The thumb's hover and dragged looks are 00's
+	/// recorded gutter (its fill and its left line) and the thumb, inset as drawn (2 px after the line, 4 px from the ends), as long as drawn
+	/// (03 draws it 246 px in both its states, whatever the content: the drawing settles it) and where the scroll is; dragging the thumb scrolls, a press beside it scrolls a page. The thumb's hover and dragged looks are 00's
 	/// (3524, 3528). Drawn only while the body scrolls
 	/// </summary>
 	public sealed class ScrollBarElement : Element
@@ -115,11 +115,12 @@ namespace EveOPreview.View.Windowless
 		private readonly float _thumbLeft;
 		private readonly float _thumbInset;
 		private readonly float _thumbWidth;
+		private readonly float _thumbLength;
 		private readonly float _thumbRadius;
 		private float? _grab;
 		private bool _hot;
 
-		public ScrollBarElement(string name, ScrollBoxElement body, Token track, Token? line, Token thumb, float thumbLeft, float thumbInset, float thumbWidth, float thumbRadius)
+		public ScrollBarElement(string name, ScrollBoxElement body, Token track, Token? line, Token thumb, float thumbLeft, float thumbInset, float thumbWidth, float thumbLength, float thumbRadius)
 			: base(name)
 		{
 			this._body = body;
@@ -129,6 +130,7 @@ namespace EveOPreview.View.Windowless
 			this._thumbLeft = thumbLeft;
 			this._thumbInset = thumbInset;
 			this._thumbWidth = thumbWidth;
+			this._thumbLength = thumbLength;
 			this._thumbRadius = thumbRadius;
 			body.Scrolled += (sender, e) => this.Invalidate();
 		}
@@ -154,7 +156,7 @@ namespace EveOPreview.View.Windowless
 
 				RectangleF b = this.Bounds;
 				float track = Math.Max(0f, b.Height - (2f * this._thumbInset));
-				float length = Math.Min(track, Math.Max(ListBoxElement.MinThumbLength, track * this._body.Bounds.Height / this._body.ContentHeight));
+				float length = Math.Min(track, this._thumbLength);
 				float top = b.Top + this._thumbInset + ((track - length) * this._body.ScrollOffset / max);
 				return new RectangleF(b.Left + this._thumbLeft, top, this._thumbWidth, length);
 			}

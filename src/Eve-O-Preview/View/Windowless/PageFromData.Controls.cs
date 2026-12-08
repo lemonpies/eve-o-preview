@@ -47,7 +47,7 @@ namespace EveOPreview.View.Windowless
 
 		/// <summary>
 		/// The scroll bar a node draws beside its scrolling body (03's .ms-scroll-wrap with its .vsb and .thumb parts): a ScrollBarElement at the
-		/// gutter's place, bound to the body, its thumb inset and sized as drawn
+		/// gutter's place, bound to the body, its thumb inset, as wide and as long as drawn
 		/// </summary>
 		private static void AddScrollBar(Element parent, ElementData data, Built built)
 		{
@@ -59,14 +59,22 @@ namespace EveOPreview.View.Windowless
 				return;
 			}
 
-			// The thumb's inset from its CSS top (the drawn thumb of a scrolled state stands lower: 03's borin-kestrel-2)
-			float inset = thumb.Abs != null && thumb.Abs.Length > 0 && thumb.Abs[0].EndsWith("px", StringComparison.Ordinal)
-				&& float.TryParse(thumb.Abs[0].Substring(0, thumb.Abs[0].Length - 2), NumberStyles.Float, CultureInfo.InvariantCulture, out float top) ? top : thumb.Box.Top - gutter.Box.Top;
+			// The thumb's inset from the side its CSS sets: its top, or its bottom where the drawn thumb of a scrolled state stands at the end
+			// (03's borin-kestrel-2, bottom:4px); the box's own place only where neither is set in px
+			float inset = PageFromData.AbsPx(thumb, 0) ?? PageFromData.AbsPx(thumb, 2) ?? (thumb.Box.Top - gutter.Box.Top);
 			ScrollBarElement bar = new ScrollBarElement(gutter.Name, scroll, PageFromData.TokenOf(gutter, "fill") ?? Token.ScrollTrack, gutter.Border?[3] > 0f ? PageFromData.TokenOf(gutter, "border") : null,
-				PageFromData.TokenOf(thumb, "fill") ?? Token.ScrollThumb, thumb.Box.Left - gutter.Box.Left, inset, thumb.Box.Width, thumb.Radius?[0] ?? 0f);
+				PageFromData.TokenOf(thumb, "fill") ?? Token.ScrollThumb, thumb.Box.Left - gutter.Box.Left, inset, thumb.Box.Width, thumb.Box.Height, thumb.Radius?[0] ?? 0f);
 			parent.Add(bar);
 			built.Elements[gutter.Key] = bar;
 			built.Links[bar] = new LayoutLink { Node = gutter.Name };
+		}
+
+		/// <summary>An absolute box's side (0 top, 1 right, 2 bottom, 3 left) where its CSS sets it in px</summary>
+		private static float? AbsPx(ElementData data, int side)
+		{
+			string value = data.Abs != null && data.Abs.Length > side ? data.Abs[side] : null;
+			return value != null && value.EndsWith("px", StringComparison.Ordinal)
+				&& float.TryParse(value.Substring(0, value.Length - 2), NumberStyles.Float, CultureInfo.InvariantCulture, out float px) ? px : (float?)null;
 		}
 
 		/// <summary>

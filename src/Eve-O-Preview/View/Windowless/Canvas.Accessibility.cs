@@ -20,8 +20,17 @@ namespace EveOPreview.View.Windowless
 		private readonly Dictionary<Element, int> _accessibleIds = new Dictionary<Element, int>();
 		private readonly Dictionary<int, Element> _accessibleById = new Dictionary<int, Element>();
 
-		/// <summary>The accessibility events the canvas raised, in order (the test seam: an unshown window tells Windows nothing).</summary>
-		internal List<(AccessibleEvents Event, Element Element)> RaisedAccessibleEvents { get; } = new List<(AccessibleEvents Event, Element Element)>();
+		/// <summary>
+		/// The accessibility events the canvas raised, in order, while a test records them (the test seam: an unshown window tells Windows
+		/// nothing); null in production, which keeps no list
+		/// </summary>
+		internal List<(AccessibleEvents Event, Element Element)> RaisedAccessibleEvents { get; private set; }
+
+		/// <summary>The test seam that starts recording the raised events (an empty list from here on).</summary>
+		internal void RecordAccessibleEvents()
+		{
+			this.RaisedAccessibleEvents = new List<(AccessibleEvents Event, Element Element)>();
+		}
 
 		/// <summary>The child id an element's events carry (its accessible object is the canvas object's child of that id).</summary>
 		internal int AccessibleId(Element element)
@@ -69,7 +78,7 @@ namespace EveOPreview.View.Windowless
 
 		internal void RaiseAccessible(Element element, AccessibleEvents accessibleEvent)
 		{
-			this.RaisedAccessibleEvents.Add((accessibleEvent, element));
+			this.RaisedAccessibleEvents?.Add((accessibleEvent, element));
 			if (this.IsHandleCreated)
 			{
 				this.AccessibilityNotifyClients(accessibleEvent, this.AccessibleId(element));
