@@ -9,6 +9,16 @@ namespace EveOPreview.View.Windowless
 	{
 		private static readonly Dictionary<Token, (Color Dark, Color Light)> GeneratedValues = new Dictionary<Token, (Color Dark, Color Light)>
 		{
+			// 08-about-redesign.html
+			[Token.AboutCardThanksLineText] = (Color.FromArgb(255, 182, 182, 188), Color.FromArgb(255, 96, 96, 102)),
+			// 08-about-redesign.html
+			[Token.AboutElistBack] = (Color.FromArgb(255, 148, 148, 156), Color.FromArgb(255, 108, 108, 114)),
+			// 08-about-redesign.html
+			[Token.AboutElistText] = (Color.FromArgb(255, 224, 224, 228), Color.FromArgb(255, 36, 36, 40)),
+			// 08-about-redesign.html
+			[Token.AboutHeroLeftHeroEmblemBack] = (Color.FromArgb(255, 26, 44, 58), Color.FromArgb(255, 224, 242, 254)),
+			// 08-about-redesign.html
+			[Token.AboutHeroLeftHeroEmblemBorder] = (Color.FromArgb(255, 46, 108, 146), Color.FromArgb(255, 125, 211, 252)),
 			// 03-characters-redesign.html
 			[Token.CharactersAccBodyMkSubBorder] = (Color.FromArgb(255, 48, 48, 52), Color.FromArgb(255, 214, 214, 220)),
 			// 03-characters-redesign.html
@@ -75,6 +85,70 @@ namespace EveOPreview.View.Windowless
 			[Token.CharactersSpecRowNavDemoBorder] = (Color.FromArgb(255, 56, 56, 56), Color.FromArgb(255, 204, 204, 204)),
 			// 03-characters-redesign.html
 			[Token.CharactersSpecRowText] = (Color.FromArgb(255, 72, 72, 76), Color.FromArgb(255, 184, 184, 188)),
+			// 04-cycle-groups-redesign.html
+			[Token.CycleGroupsGlistRowsCbadgeBack] = (Color.FromArgb(255, 52, 52, 56), Color.FromArgb(255, 232, 232, 236)),
+			// 04-cycle-groups-redesign.html
+			[Token.CycleGroupsGlistRowsCbadgeText] = (Color.FromArgb(255, 182, 182, 182), Color.FromArgb(255, 80, 80, 86)),
+			// 04-cycle-groups-redesign.html
+			[Token.CycleGroupsGlistRowsGdText] = (Color.FromArgb(255, 208, 236, 252), Color.FromArgb(255, 3, 105, 161)),
+			// 04-cycle-groups-groups-list-duplicate-and-move.html
+			[Token.CycleGroupsGroupsListDuplicateAndMoveGlistRowsGripText] = (Color.FromArgb(255, 122, 128, 136), Color.FromArgb(255, 138, 148, 158)),
+			// 04-cycle-groups-groups-list-duplicate-and-move.html
+			[Token.CycleGroupsGroupsListDuplicateAndMoveGlistRowsGrowGhostBack] = (Color.FromArgb(255, 28, 32, 36), Color.FromArgb(255, 240, 246, 252)),
+			// 04-cycle-groups-groups-list-duplicate-and-move.html
+			[Token.CycleGroupsGroupsListDuplicateAndMoveGlistRowsGrowGhostBorder] = (Color.FromArgb(255, 74, 86, 98), Color.FromArgb(255, 164, 192, 214)),
+			// 04-cycle-groups-groups-list-duplicate-and-move.html
+			[Token.CycleGroupsGroupsListDuplicateAndMoveMsBodyHintMutText] = (Color.FromArgb(255, 142, 142, 142), Color.FromArgb(255, 108, 108, 114)),
+			// 04-cycle-groups-groups-list-duplicate-and-move.html
+			[Token.CycleGroupsGroupsListDuplicateAndMoveTboxAlsoTagText] = (Color.FromArgb(255, 166, 214, 242), Color.FromArgb(255, 3, 105, 161)),
+			// 04-cycle-groups-import-launcher-table.html
+			[Token.CycleGroupsImportLauncherTableMsBodyMsLeadText] = (Color.FromArgb(255, 220, 220, 224), Color.FromArgb(255, 36, 36, 40)),
+			// 04-cycle-groups-members-and-add-to-group.html
+			[Token.CycleGroupsMembersAndAddToGroupTboxProgTagRowSt2Text] = (Color.FromArgb(255, 172, 218, 242), Color.FromArgb(255, 3, 105, 161)),
+			// 04-cycle-groups-members-and-add-to-group.html
+			[Token.CycleGroupsMembersAndAddToGroupTboxProgTagRowStBack] = (Color.FromArgb(255, 24, 54, 74), Color.FromArgb(255, 186, 230, 253)),
+			// 04-cycle-groups-members-and-add-to-group.html
+			[Token.CycleGroupsMembersAndAddToGroupTboxProgTagRowStBorder] = (Color.FromArgb(255, 66, 118, 148), Color.FromArgb(255, 56, 189, 248)),
+			// 04-cycle-groups-members-and-add-to-group.html
+			[Token.CycleGroupsMembersAndAddToGroupTboxProgTagRowStText] = (Color.FromArgb(255, 172, 172, 180), Color.FromArgb(255, 88, 88, 96)),
+			// 04-cycle-groups-redesign.html
+			[Token.CycleGroupsRmText] = (Color.FromArgb(255, 210, 236, 250), Color.FromArgb(255, 3, 105, 161)),
+			// 04-cycle-groups-redesign.html
+			[Token.CycleGroupsSearchboxStText] = (Color.FromArgb(255, 142, 142, 142), Color.FromArgb(255, 26, 26, 26)),
+			// 04-cycle-groups-redesign.html
+			[Token.CycleGroupsSrcRowBtnIcoAddText] = (Color.FromArgb(255, 210, 240, 255), Color.FromArgb(255, 3, 105, 161)),
+			// 04-cycle-groups-redesign.html
+			[Token.CycleGroupsSrcRowStxText] = (Color.FromArgb(255, 148, 148, 154), Color.FromArgb(255, 118, 118, 124)),
+			// 04-cycle-groups-redesign.html
+			[Token.CycleGroupsTboxAlsoTagText] = (Color.FromArgb(255, 142, 142, 148), Color.FromArgb(255, 108, 108, 114)),
+			// 04-cycle-groups-redesign.html
+			[Token.CycleGroupsTboxBtnIcoXsBack] = (Color.FromArgb(255, 48, 48, 52), Color.FromArgb(255, 245, 245, 245)),
+			// 04-cycle-groups-redesign.html
+			[Token.CycleGroupsTboxBtnIcoXsText] = (Color.FromArgb(255, 206, 206, 212), Color.FromArgb(255, 56, 56, 62)),
+			// 04-cycle-groups-redesign.html
+			[Token.CycleGroupsTboxOrd2Text] = (Color.FromArgb(255, 186, 226, 248), Color.FromArgb(255, 3, 105, 161)),
+			// 04-cycle-groups-redesign.html
+			[Token.CycleGroupsTboxOrdText] = (Color.FromArgb(255, 162, 162, 168), Color.FromArgb(255, 96, 96, 104)),
+			// shell-tray-icon-menu.html
+			[Token.DdItemText] = (Color.FromArgb(255, 255, 255, 255), Color.FromArgb(255, 15, 23, 42)),
+			// shell-tray-icon-menu.html
+			[Token.DdListDdSepBack] = (Color.FromArgb(255, 58, 58, 64), Color.FromArgb(255, 220, 220, 226)),
+			// all-pages-cut-name-tooltip-and-colour-palette-states.html
+			[Token.EdgeBoxTtRowBack] = (Color.FromArgb(255, 44, 48, 54), Color.FromArgb(255, 240, 245, 250)),
+			// all-pages-cut-name-tooltip-and-colour-palette-states.html
+			[Token.EdgeBoxTtRowBorder] = (Color.FromArgb(255, 68, 74, 84), Color.FromArgb(255, 184, 198, 214)),
+			// all-pages-cut-name-tooltip-and-colour-palette-states.html
+			[Token.EdgeBoxTtTipBack] = (Color.FromArgb(255, 24, 24, 28), Color.FromArgb(255, 255, 255, 255)),
+			// all-pages-cut-name-tooltip-and-colour-palette-states.html
+			[Token.EdgeBoxTtTipBorder] = (Color.FromArgb(255, 106, 106, 114), Color.FromArgb(255, 148, 148, 156)),
+			// all-pages-ticked-greyed-check-box.html
+			[Token.EmptyBoxText] = (Color.FromArgb(255, 146, 146, 154), Color.FromArgb(255, 108, 108, 114)),
+			// all-pages-ticked-greyed-check-box.html
+			[Token.FvKeyboxUnsetDisabledBack] = (Color.FromArgb(255, 42, 42, 44), Color.FromArgb(255, 236, 236, 238)),
+			// all-pages-ticked-greyed-check-box.html
+			[Token.FvKeyboxUnsetDisabledBorder] = (Color.FromArgb(255, 62, 62, 66), Color.FromArgb(255, 206, 206, 210)),
+			// all-pages-ticked-greyed-check-box.html
+			[Token.GactBtnSmDisabledBorder] = (Color.FromArgb(255, 68, 68, 68), Color.FromArgb(255, 204, 204, 204)),
 			// 01-general-accounts-and-characters-window.html
 			[Token.GeneralAccountsAndCharactersWindowCmbCa2Text] = (Color.FromArgb(255, 96, 96, 102), Color.FromArgb(255, 148, 148, 154)),
 			// 01-general-accounts-and-characters-window.html
@@ -189,6 +263,22 @@ namespace EveOPreview.View.Windowless
 			[Token.GeneralMsBodyBtnDisabledText] = (Color.FromArgb(255, 118, 118, 126), Color.FromArgb(255, 108, 108, 108)),
 			// 01-general-redesign.html
 			[Token.GeneralOffClblFieldText] = (Color.FromArgb(255, 170, 170, 174), Color.FromArgb(255, 108, 108, 114)),
+			// 01-general-refused-key-long-key-and-long-name.html
+			[Token.GeneralRefusedKeyLongKeyAndLongNameDdPopupBack] = (Color.FromArgb(255, 36, 36, 40), Color.FromArgb(255, 36, 36, 40)),
+			// 01-general-refused-key-long-key-and-long-name.html
+			[Token.GeneralRefusedKeyLongKeyAndLongNameDdPopupBorder] = (Color.FromArgb(255, 96, 96, 104), Color.FromArgb(255, 96, 96, 104)),
+			// 01-general-refused-key-long-key-and-long-name.html
+			[Token.GeneralRefusedKeyLongKeyAndLongNameKeyboxBack] = (Color.FromArgb(255, 54, 54, 54), Color.FromArgb(255, 54, 54, 54)),
+			// 01-general-refused-key-long-key-and-long-name.html
+			[Token.GeneralRefusedKeyLongKeyAndLongNameKeyboxBorder] = (Color.FromArgb(255, 88, 88, 88), Color.FromArgb(255, 88, 88, 88)),
+			// 01-general-refused-key-long-key-and-long-name.html
+			[Token.GeneralRefusedKeyLongKeyAndLongNameKeyboxKxText] = (Color.FromArgb(255, 156, 156, 162), Color.FromArgb(255, 156, 156, 162)),
+			// 01-general-refused-key-long-key-and-long-name.html
+			[Token.GeneralRefusedKeyLongKeyAndLongNameKlistBack] = (Color.FromArgb(255, 31, 31, 31), Color.FromArgb(255, 31, 31, 31)),
+			// 01-general-refused-key-long-key-and-long-name.html
+			[Token.GeneralRefusedKeyLongKeyAndLongNameKlistBorder] = (Color.FromArgb(255, 58, 58, 58), Color.FromArgb(255, 58, 58, 58)),
+			// 01-general-refused-key-long-key-and-long-name.html
+			[Token.GeneralRefusedKeyLongKeyAndLongNameMswinBack] = (Color.FromArgb(255, 32, 32, 32), Color.FromArgb(255, 32, 32, 32)),
 			// 01-general-redesign.html
 			[Token.GeneralSbadgeDotOffBack] = (Color.FromArgb(255, 116, 116, 116), Color.FromArgb(255, 156, 156, 164)),
 			// 01-general-redesign.html
@@ -203,6 +293,50 @@ namespace EveOPreview.View.Windowless
 			[Token.GeneralSelHkCellBack] = (Color.FromArgb(255, 24, 54, 74), Color.FromArgb(255, 255, 255, 255)),
 			// 01-general-redesign.html
 			[Token.GeneralSelRmDisabledText] = (Color.FromArgb(255, 72, 114, 138), Color.FromArgb(255, 148, 186, 208)),
+			// 05-intel-redesign.html
+			[Token.IntelBtnText] = (Color.FromArgb(255, 124, 124, 130), Color.FromArgb(255, 126, 126, 132)),
+			// 05-intel-redesign.html
+			[Token.IntelCardBack] = (Color.FromArgb(255, 37, 37, 37), Color.FromArgb(255, 37, 37, 37)),
+			// 05-intel-redesign.html
+			[Token.IntelCardBorder] = (Color.FromArgb(255, 62, 62, 62), Color.FromArgb(255, 62, 62, 62)),
+			// 05-intel-redesign.html
+			[Token.IntelCmbCaText] = (Color.FromArgb(255, 98, 98, 104), Color.FromArgb(255, 146, 146, 152)),
+			// 05-intel-redesign.html
+			[Token.IntelFrowFlText] = (Color.FromArgb(255, 128, 128, 134), Color.FromArgb(255, 108, 108, 114)),
+			// all-pages-ticked-greyed-check-box.html
+			[Token.KeyboxText] = (Color.FromArgb(255, 116, 116, 122), Color.FromArgb(255, 126, 126, 132)),
+			// 00-shared-states-and-pickers.html
+			[Token.PickerPreset01] = (Color.FromArgb(255, 239, 68, 68), Color.FromArgb(255, 239, 68, 68)),
+			// 00-shared-states-and-pickers.html
+			[Token.PickerPreset02] = (Color.FromArgb(255, 249, 115, 22), Color.FromArgb(255, 249, 115, 22)),
+			// 00-shared-states-and-pickers.html
+			[Token.PickerPreset03] = (Color.FromArgb(255, 250, 204, 21), Color.FromArgb(255, 250, 204, 21)),
+			// 00-shared-states-and-pickers.html
+			[Token.PickerPreset04] = (Color.FromArgb(255, 173, 255, 47), Color.FromArgb(255, 173, 255, 47)),
+			// 00-shared-states-and-pickers.html
+			[Token.PickerPreset05] = (Color.FromArgb(255, 34, 197, 94), Color.FromArgb(255, 34, 197, 94)),
+			// 00-shared-states-and-pickers.html
+			[Token.PickerPreset06] = (Color.FromArgb(255, 56, 189, 248), Color.FromArgb(255, 56, 189, 248)),
+			// 00-shared-states-and-pickers.html
+			[Token.PickerPreset07] = (Color.FromArgb(255, 59, 130, 246), Color.FromArgb(255, 59, 130, 246)),
+			// 00-shared-states-and-pickers.html
+			[Token.PickerPreset08] = (Color.FromArgb(255, 168, 85, 247), Color.FromArgb(255, 168, 85, 247)),
+			// 00-shared-states-and-pickers.html
+			[Token.PickerPreset09] = (Color.FromArgb(255, 255, 255, 255), Color.FromArgb(255, 255, 255, 255)),
+			// 00-shared-states-and-pickers.html
+			[Token.PickerPreset10] = (Color.FromArgb(255, 212, 212, 216), Color.FromArgb(255, 212, 212, 216)),
+			// 00-shared-states-and-pickers.html
+			[Token.PickerPreset11] = (Color.FromArgb(255, 156, 163, 175), Color.FromArgb(255, 156, 163, 175)),
+			// 00-shared-states-and-pickers.html
+			[Token.PickerPreset12] = (Color.FromArgb(255, 82, 82, 91), Color.FromArgb(255, 82, 82, 91)),
+			// 00-shared-states-and-pickers.html
+			[Token.PickerPreset13] = (Color.FromArgb(255, 39, 39, 42), Color.FromArgb(255, 39, 39, 42)),
+			// 00-shared-states-and-pickers.html
+			[Token.PickerPreset14] = (Color.FromArgb(255, 0, 0, 0), Color.FromArgb(255, 0, 0, 0)),
+			// 00-shared-states-and-pickers.html
+			[Token.PickerPreset15] = (Color.FromArgb(255, 236, 72, 153), Color.FromArgb(255, 236, 72, 153)),
+			// 00-shared-states-and-pickers.html
+			[Token.PickerPreset16] = (Color.FromArgb(255, 20, 184, 166), Color.FromArgb(255, 20, 184, 166)),
 			// 02-previews-redesign.html
 			[Token.PreviewsCRkGrip2Text] = (Color.FromArgb(255, 156, 214, 246), Color.FromArgb(255, 3, 105, 161)),
 			// 02-previews-redesign.html
@@ -247,6 +381,8 @@ namespace EveOPreview.View.Windowless
 			[Token.PreviewsDprevCanvasDprevSymsBack] = (Color.FromArgb(89, 14, 18, 28), Color.FromArgb(89, 14, 18, 28)),
 			// 02-previews-redesign.html
 			[Token.PreviewsDprevCanvasDprevSymsBorder] = (Color.FromArgb(107, 125, 211, 252), Color.FromArgb(107, 125, 211, 252)),
+			// 02-previews-redesign.html
+			[Token.PreviewsDprevLblOutline] = (Color.FromArgb(255, 0, 0, 0), Color.FromArgb(255, 0, 0, 0)),
 			// 02-previews-dummy-preview-and-cycle-group-indicator.html
 			[Token.PreviewsDummyPreviewAndCycleGroupIndicatorDprevCanvasDprevSymsEmptyBack] = (Color.FromArgb(117, 14, 18, 28), Color.FromArgb(117, 14, 18, 28)),
 			// 02-previews-dummy-preview-and-cycle-group-indicator.html
@@ -257,6 +393,8 @@ namespace EveOPreview.View.Windowless
 			[Token.PreviewsDummyPreviewAndCycleGroupIndicatorDprevPairDprevCycBorder] = (Color.FromArgb(76, 255, 255, 255), Color.FromArgb(76, 255, 255, 255)),
 			// 02-previews-dummy-preview-and-cycle-group-indicator.html
 			[Token.PreviewsDummyPreviewAndCycleGroupIndicatorDprevSymsDprevSymsPhText] = (Color.FromArgb(255, 164, 184, 204), Color.FromArgb(255, 164, 184, 204)),
+			// 02-previews-dummy-preview-and-picked-file-states.html
+			[Token.PreviewsDummyPreviewAndPickedFileStatesDprevCanvasDprevIskText] = (Color.FromArgb(255, 234, 179, 8), Color.FromArgb(255, 234, 179, 8)),
 			// 02-previews-redesign.html
 			[Token.PreviewsFrow2Text] = (Color.FromArgb(255, 232, 232, 236), Color.FromArgb(255, 232, 232, 236)),
 			// 02-previews-redesign.html
@@ -347,6 +485,298 @@ namespace EveOPreview.View.Windowless
 			[Token.PreviewsTabstripTabDummyBack] = (Color.FromArgb(255, 52, 52, 56), Color.FromArgb(255, 236, 236, 238)),
 			// 02-previews-redesign.html
 			[Token.PreviewsTabstripTabDummyBorder] = (Color.FromArgb(255, 92, 92, 98), Color.FromArgb(255, 184, 184, 188)),
+			// 07-setup-redesign.html
+			[Token.SetupAltBorder] = (Color.FromArgb(255, 44, 44, 48), Color.FromArgb(255, 232, 232, 236)),
+			// 07-setup-redesign.html
+			[Token.SetupAltClblFieldBack] = (Color.FromArgb(255, 46, 46, 50), Color.FromArgb(255, 255, 255, 255)),
+			// 07-setup-redesign.html
+			[Token.SetupAltClblFieldBorder] = (Color.FromArgb(255, 76, 76, 82), Color.FromArgb(255, 184, 184, 184)),
+			// 07-setup-redesign.html
+			[Token.SetupAltHkCellUnsetBack] = (Color.FromArgb(255, 39, 39, 41), Color.FromArgb(255, 246, 246, 248)),
+			// 07-setup-redesign.html
+			[Token.SetupAltOrdText] = (Color.FromArgb(255, 166, 166, 174), Color.FromArgb(255, 96, 96, 104)),
+			// 07-setup-redesign.html
+			[Token.SetupCCellCbDisabledBorder] = (Color.FromArgb(255, 62, 62, 68), Color.FromArgb(255, 196, 196, 202)),
+			// 07-setup-redesign.html
+			[Token.SetupCGearBtnBack] = (Color.FromArgb(255, 52, 52, 56), Color.FromArgb(255, 245, 245, 245)),
+			// 07-setup-redesign.html
+			[Token.SetupCGearBtnBorder] = (Color.FromArgb(255, 82, 82, 88), Color.FromArgb(255, 188, 188, 188)),
+			// 07-setup-redesign.html
+			[Token.SetupCardBtnDangerBack] = (Color.FromArgb(255, 66, 34, 38), Color.FromArgb(255, 254, 226, 226)),
+			// 07-setup-redesign.html
+			[Token.SetupCardBtnDangerBorder] = (Color.FromArgb(255, 158, 68, 74), Color.FromArgb(255, 220, 38, 38)),
+			// 07-setup-redesign.html
+			[Token.SetupCardBtnDangerText] = (Color.FromArgb(255, 252, 210, 214), Color.FromArgb(255, 185, 28, 28)),
+			// 07-setup-redesign.html
+			[Token.SetupCardHintText] = (Color.FromArgb(255, 218, 218, 224), Color.FromArgb(255, 218, 218, 224)),
+			// 07-setup-redesign.html
+			[Token.SetupCardIgridHasSbBack] = (Color.FromArgb(255, 29, 29, 31), Color.FromArgb(255, 255, 255, 255)),
+			// 07-setup-redesign.html
+			[Token.SetupCardIgridHasSbBorder] = (Color.FromArgb(255, 58, 58, 64), Color.FromArgb(255, 196, 196, 202)),
+			// 07-setup-redesign.html
+			[Token.SetupCardOptBoxBack] = (Color.FromArgb(255, 32, 32, 34), Color.FromArgb(255, 246, 246, 248)),
+			// 07-setup-redesign.html
+			[Token.SetupCardOptBoxBorder] = (Color.FromArgb(255, 56, 56, 62), Color.FromArgb(255, 204, 204, 210)),
+			// 07-setup-redesign.html
+			[Token.SetupCardOptBoxSelectedBack] = (Color.FromArgb(255, 30, 44, 54), Color.FromArgb(255, 224, 242, 254)),
+			// 07-setup-redesign.html
+			[Token.SetupCardOptBoxSelectedBorder] = (Color.FromArgb(255, 56, 134, 174), Color.FromArgb(255, 2, 132, 199)),
+			// 07-setup-redesign.html
+			[Token.SetupCardStWrapBorder] = (Color.FromArgb(255, 58, 58, 64), Color.FromArgb(255, 204, 204, 204)),
+			// 07-setup-redesign.html
+			[Token.SetupCardSumBoxBack] = (Color.FromArgb(255, 29, 29, 31), Color.FromArgb(255, 248, 248, 250)),
+			// 07-setup-redesign.html
+			[Token.SetupCardThintText] = (Color.FromArgb(255, 166, 166, 174), Color.FromArgb(255, 102, 102, 108)),
+			// 07-setup-redesign.html
+			[Token.SetupCardToolRowBack] = (Color.FromArgb(255, 32, 32, 34), Color.FromArgb(255, 248, 248, 250)),
+			// 07-setup-redesign.html
+			[Token.SetupCardToolRowBorder] = (Color.FromArgb(255, 52, 52, 56), Color.FromArgb(255, 210, 210, 214)),
+			// 07-setup-redesign.html
+			[Token.SetupCardVsepBack] = (Color.FromArgb(255, 58, 58, 64), Color.FromArgb(255, 204, 204, 210)),
+			// 07-setup-redesign.html
+			[Token.SetupCleftProgTagBack] = (Color.FromArgb(255, 48, 48, 54), Color.FromArgb(255, 236, 236, 240)),
+			// 07-setup-redesign.html
+			[Token.SetupCleftProgTagBorder] = (Color.FromArgb(255, 74, 74, 82), Color.FromArgb(255, 196, 196, 204)),
+			// 07-setup-redesign.html
+			[Token.SetupCleftProgTagText] = (Color.FromArgb(255, 180, 180, 188), Color.FromArgb(255, 88, 88, 96)),
+			// 07-setup-redesign.html
+			[Token.SetupCleftTxText] = (Color.FromArgb(255, 146, 146, 154), Color.FromArgb(255, 118, 118, 124)),
+			// 07-setup-redesign.html
+			[Token.SetupCnameSbadgeRowStOfflineBack] = (Color.FromArgb(255, 42, 42, 46), Color.FromArgb(255, 236, 236, 240)),
+			// 07-setup-redesign.html
+			[Token.SetupCnameSbadgeRowStOfflineBorder] = (Color.FromArgb(255, 64, 64, 70), Color.FromArgb(255, 196, 196, 202)),
+			// 07-setup-redesign.html
+			[Token.SetupCnameSbadgeRowStOfflineText] = (Color.FromArgb(255, 146, 146, 152), Color.FromArgb(255, 96, 96, 102)),
+			// 07-setup-redesign.html
+			[Token.SetupCnameSbadgeRowStOnlineBack] = (Color.FromArgb(255, 24, 52, 38), Color.FromArgb(255, 220, 252, 231)),
+			// 07-setup-redesign.html
+			[Token.SetupCnameSbadgeRowStOnlineBorder] = (Color.FromArgb(255, 52, 128, 84), Color.FromArgb(255, 134, 239, 172)),
+			// 07-setup-redesign.html
+			[Token.SetupDiagMetaDiagDivBack] = (Color.FromArgb(255, 60, 60, 66), Color.FromArgb(255, 200, 200, 206)),
+			// 07-setup-redesign.html
+			[Token.SetupDiagMetaText] = (Color.FromArgb(255, 176, 176, 182), Color.FromArgb(255, 92, 92, 98)),
+			// 07-setup-redesign.html
+			[Token.SetupDispRightMonBoxBack] = (Color.FromArgb(255, 22, 24, 28), Color.FromArgb(255, 22, 24, 28)),
+			// 07-setup-redesign.html
+			[Token.SetupDispRightMonBoxBorder] = (Color.FromArgb(255, 78, 82, 90), Color.FromArgb(255, 148, 154, 166)),
+			// 07-setup-redesign.html
+			[Token.SetupDispRightMonCapText] = (Color.FromArgb(255, 156, 156, 164), Color.FromArgb(255, 96, 96, 104)),
+			// 07-setup-redesign.html
+			[Token.SetupFrowFlText] = (Color.FromArgb(255, 216, 216, 222), Color.FromArgb(255, 26, 26, 26)),
+			// 07-setup-redesign.html
+			[Token.SetupFrowMouseTxtText] = (Color.FromArgb(255, 146, 146, 154), Color.FromArgb(255, 96, 96, 104)),
+			// 07-setup-redesign.html
+			[Token.SetupFrowMutLabText] = (Color.FromArgb(255, 176, 176, 184), Color.FromArgb(255, 96, 96, 104)),
+			// 07-setup-redesign.html
+			[Token.SetupFrowSwDisabledBorder] = (Color.FromArgb(255, 80, 80, 86), Color.FromArgb(255, 176, 176, 182)),
+			// 07-setup-redesign.html
+			[Token.SetupGearBtnText] = (Color.FromArgb(255, 186, 186, 194), Color.FromArgb(255, 80, 80, 86)),
+			// 07-setup-redesign.html
+			[Token.SetupGrowItCbadge2Back] = (Color.FromArgb(255, 22, 52, 72), Color.FromArgb(255, 186, 230, 253)),
+			// 07-setup-redesign.html
+			[Token.SetupGrowItCbadgeBack] = (Color.FromArgb(255, 48, 48, 54), Color.FromArgb(255, 232, 232, 238)),
+			// 07-setup-redesign.html
+			[Token.SetupGrowItCbadgeText] = (Color.FromArgb(255, 196, 196, 204), Color.FromArgb(255, 72, 72, 78)),
+			// 07-setup-redesign.html
+			[Token.SetupGrowItGd2Text] = (Color.FromArgb(255, 206, 236, 252), Color.FromArgb(255, 3, 105, 161)),
+			// 07-setup-redesign.html
+			[Token.SetupGrowItGdText] = (Color.FromArgb(255, 176, 176, 184), Color.FromArgb(255, 102, 102, 108)),
+			// 07-setup-redesign.html
+			[Token.SetupGrowItText] = (Color.FromArgb(255, 250, 204, 21), Color.FromArgb(255, 202, 138, 4)),
+			// 07-setup-redesign.html
+			[Token.SetupHkCellHxText] = (Color.FromArgb(255, 146, 146, 152), Color.FromArgb(255, 102, 102, 108)),
+			// 07-setup-redesign.html
+			[Token.SetupHkCellText] = (Color.FromArgb(255, 138, 138, 144), Color.FromArgb(255, 102, 102, 108)),
+			// 07-setup-redesign.html
+			[Token.SetupIbClickBarKbdBorder] = (Color.FromArgb(255, 76, 76, 82), Color.FromArgb(255, 184, 184, 192)),
+			// 07-setup-redesign.html
+			[Token.SetupIbItemText] = (Color.FromArgb(255, 240, 240, 244), Color.FromArgb(255, 26, 26, 26)),
+			// 07-setup-redesign.html
+			[Token.SetupIgridScroll2Back] = (Color.FromArgb(255, 33, 33, 35), Color.FromArgb(255, 33, 33, 35)),
+			// 07-setup-redesign.html
+			[Token.SetupIgridScrollBack] = (Color.FromArgb(255, 42, 42, 46), Color.FromArgb(255, 238, 238, 240)),
+			// 07-setup-redesign.html
+			[Token.SetupIgridScrollBorder] = (Color.FromArgb(255, 58, 58, 64), Color.FromArgb(255, 204, 204, 208)),
+			// 07-setup-redesign.html
+			[Token.SetupIgridScrollText] = (Color.FromArgb(255, 186, 186, 194), Color.FromArgb(255, 88, 88, 94)),
+			// 07-setup-redesign.html
+			[Token.SetupInfoboxIbClickBarBorder] = (Color.FromArgb(255, 46, 46, 50), Color.FromArgb(255, 214, 214, 220)),
+			// 07-setup-redesign.html
+			[Token.SetupMonBoxMonPBack] = (Color.FromArgb(87, 56, 189, 248), Color.FromArgb(92, 2, 132, 199)),
+			// 07-setup-redesign.html
+			[Token.SetupMsTopMsStepTagText] = (Color.FromArgb(255, 168, 168, 174), Color.FromArgb(255, 96, 96, 102)),
+			// 07-setup-redesign.html
+			[Token.SetupMswinMsFootBack] = (Color.FromArgb(255, 26, 26, 28), Color.FromArgb(255, 234, 234, 234)),
+			// 07-setup-redesign.html
+			[Token.SetupMswinWizStepsBack] = (Color.FromArgb(255, 28, 28, 30), Color.FromArgb(255, 238, 238, 240)),
+			// 07-setup-redesign.html
+			[Token.SetupMswinWizStepsBorder] = (Color.FromArgb(255, 50, 50, 56), Color.FromArgb(255, 204, 204, 204)),
+			// 07-setup-redesign.html
+			[Token.SetupMvPairBtnIcoXsDisabledBack] = (Color.FromArgb(255, 44, 44, 46), Color.FromArgb(255, 236, 236, 238)),
+			// 07-setup-redesign.html
+			[Token.SetupMvPairBtnIcoXsDisabledBorder] = (Color.FromArgb(255, 66, 66, 70), Color.FromArgb(255, 206, 206, 210)),
+			// 07-setup-redesign.html
+			[Token.SetupMvPairBtnIcoXsDisabledText] = (Color.FromArgb(255, 118, 118, 126), Color.FromArgb(255, 126, 126, 132)),
+			// 07-setup-redesign.html
+			[Token.SetupOptBoxHintInd16Text] = (Color.FromArgb(255, 206, 226, 238), Color.FromArgb(255, 3, 105, 161)),
+			// 07-setup-redesign.html
+			[Token.SetupOvTblBorder] = (Color.FromArgb(255, 52, 52, 58), Color.FromArgb(255, 206, 206, 212)),
+			// 07-setup-redesign.html
+			[Token.SetupOvTblText] = (Color.FromArgb(255, 160, 160, 168), Color.FromArgb(255, 92, 92, 98)),
+			// 07-setup-redesign.html
+			[Token.SetupPathGridHintText] = (Color.FromArgb(255, 220, 220, 226), Color.FromArgb(255, 220, 220, 226)),
+			// 07-setup-redesign.html
+			[Token.SetupPathGridPathKText] = (Color.FromArgb(255, 176, 176, 182), Color.FromArgb(255, 88, 88, 94)),
+			// 07-setup-redesign.html
+			[Token.SetupPathGridPathVBorder] = (Color.FromArgb(255, 54, 54, 60), Color.FromArgb(255, 196, 196, 202)),
+			// 07-setup-redesign.html
+			[Token.SetupPathGridPathVText] = (Color.FromArgb(255, 228, 228, 234), Color.FromArgb(255, 26, 26, 26)),
+			// 07-setup-redesign.html
+			[Token.SetupPrivBoxText] = (Color.FromArgb(255, 216, 232, 242), Color.FromArgb(255, 28, 44, 58)),
+			// 07-setup-redesign.html
+			[Token.SetupRmText] = (Color.FromArgb(255, 74, 74, 80), Color.FromArgb(255, 188, 188, 194)),
+			// 07-setup-redesign.html
+			[Token.SetupSearchboxStText] = (Color.FromArgb(255, 156, 156, 162), Color.FromArgb(255, 108, 108, 114)),
+			// 07-setup-redesign.html
+			[Token.SetupSearchboxText] = (Color.FromArgb(255, 146, 146, 152), Color.FromArgb(255, 108, 108, 114)),
+			// 07-setup-redesign.html
+			[Token.SetupSelClblFieldEmptyText] = (Color.FromArgb(255, 136, 136, 142), Color.FromArgb(255, 108, 108, 114)),
+			// 07-setup-redesign.html
+			[Token.SetupSrcBoxSrcDivBack] = (Color.FromArgb(255, 42, 42, 46), Color.FromArgb(255, 238, 238, 242)),
+			// 07-setup-redesign.html
+			[Token.SetupSrcBoxSrcDivBorder] = (Color.FromArgb(255, 54, 54, 60), Color.FromArgb(255, 208, 208, 214)),
+			// 07-setup-redesign.html
+			[Token.SetupSrcDivText] = (Color.FromArgb(255, 166, 166, 174), Color.FromArgb(255, 88, 88, 94)),
+			// 07-setup-redesign.html
+			[Token.SetupSrcRowBtnIcoRemBack] = (Color.FromArgb(255, 62, 34, 38), Color.FromArgb(255, 254, 226, 226)),
+			// 07-setup-redesign.html
+			[Token.SetupSrcRowBtnIcoRemBorder] = (Color.FromArgb(255, 138, 66, 74), Color.FromArgb(255, 220, 38, 38)),
+			// 07-setup-redesign.html
+			[Token.SetupSrcRowBtnIcoRemText] = (Color.FromArgb(255, 252, 165, 165), Color.FromArgb(255, 185, 28, 28)),
+			// 07-setup-redesign.html
+			[Token.SetupSrcRowStxText] = (Color.FromArgb(255, 232, 232, 238), Color.FromArgb(255, 26, 26, 26)),
+			// 07-setup-redesign.html
+			[Token.SetupStRowCmbSmDisabledBorder] = (Color.FromArgb(255, 64, 64, 68), Color.FromArgb(255, 206, 206, 210)),
+			// 07-setup-redesign.html
+			[Token.SetupSumBoxSumKText] = (Color.FromArgb(255, 160, 160, 168), Color.FromArgb(255, 96, 96, 104)),
+			// 07-setup-redesign.html
+			[Token.SetupTipsRowKbdBack] = (Color.FromArgb(255, 46, 46, 52), Color.FromArgb(255, 255, 255, 255)),
+			// 07-setup-redesign.html
+			[Token.SetupTipsRowKbdBorder] = (Color.FromArgb(255, 78, 78, 86), Color.FromArgb(255, 184, 184, 192)),
+			// 07-setup-redesign.html
+			[Token.SetupTipsRowText] = (Color.FromArgb(255, 218, 218, 224), Color.FromArgb(255, 64, 64, 70)),
+			// 07-setup-redesign.html
+			[Token.SetupWizBodyPrivBoxBack] = (Color.FromArgb(255, 30, 38, 46), Color.FromArgb(255, 232, 244, 252)),
+			// 07-setup-redesign.html
+			[Token.SetupWizBodyPrivBoxBorder] = (Color.FromArgb(255, 54, 88, 112), Color.FromArgb(255, 147, 197, 230)),
+			// 07-setup-redesign.html
+			[Token.SetupWizBodyWizLeadText] = (Color.FromArgb(255, 216, 216, 222), Color.FromArgb(255, 36, 36, 40)),
+			// 07-setup-wizard-states.html
+			[Token.SetupWizardStatesCardBodyCopyText] = (Color.FromArgb(255, 218, 218, 224), Color.FromArgb(255, 36, 36, 40)),
+			// 07-setup-wizard-states.html
+			[Token.SetupWizardStatesCardHintBodyCopyText] = (Color.FromArgb(255, 218, 218, 224), Color.FromArgb(255, 102, 102, 102)),
+			// 07-setup-wizard-states.html
+			[Token.SetupWizardStatesCkGCheckedBack] = (Color.FromArgb(255, 56, 72, 82), Color.FromArgb(255, 148, 178, 196)),
+			// 07-setup-wizard-states.html
+			[Token.SetupWizardStatesCkGCheckedBorder] = (Color.FromArgb(255, 90, 114, 128), Color.FromArgb(255, 128, 162, 184)),
+			// 07-setup-wizard-states.html
+			[Token.SetupWizardStatesCkGCheckedText] = (Color.FromArgb(255, 196, 210, 218), Color.FromArgb(255, 255, 255, 255)),
+			// 07-setup-wizard-states.html
+			[Token.SetupWizardStatesCkText] = (Color.FromArgb(255, 150, 150, 156), Color.FromArgb(255, 108, 108, 114)),
+			// 07-setup-redesign.html
+			[Token.SetupWstep2Text] = (Color.FromArgb(255, 186, 194, 202), Color.FromArgb(255, 54, 62, 70)),
+			// 07-setup-redesign.html
+			[Token.SetupWstepText] = (Color.FromArgb(255, 138, 138, 146), Color.FromArgb(255, 110, 110, 116)),
+			// 07-setup-redesign.html
+			[Token.SetupWstepWn2Back] = (Color.FromArgb(255, 26, 56, 74), Color.FromArgb(255, 224, 242, 254)),
+			// 07-setup-redesign.html
+			[Token.SetupWstepWn2Text] = (Color.FromArgb(255, 16, 24, 32), Color.FromArgb(255, 255, 255, 255)),
+			// 07-setup-redesign.html
+			[Token.SetupWstepWnBack] = (Color.FromArgb(255, 44, 44, 50), Color.FromArgb(255, 226, 226, 230)),
+			// 07-setup-redesign.html
+			[Token.SetupWstepWnBorder] = (Color.FromArgb(255, 72, 72, 80), Color.FromArgb(255, 188, 188, 194)),
+			// 07-setup-redesign.html
+			[Token.SetupWstepWnText] = (Color.FromArgb(255, 166, 166, 174), Color.FromArgb(255, 90, 90, 96)),
+			// 07-setup-redesign.html
+			[Token.SetupWstepWstepHalfLBack] = (Color.FromArgb(255, 56, 60, 68), Color.FromArgb(255, 200, 206, 214)),
+			// 00-shared-states-and-pickers.html
+			[Token.SharedStatesAndPickersMsBodyBtnBack] = (Color.FromArgb(255, 245, 245, 245), Color.FromArgb(255, 245, 245, 245)),
+			// 00-shared-states-and-pickers.html
+			[Token.SharedStatesAndPickersMsBodyBtnBorder] = (Color.FromArgb(255, 188, 188, 188), Color.FromArgb(255, 188, 188, 188)),
+			// 00-shared-states-and-pickers.html
+			[Token.SharedStatesAndPickersMsBodyHintImpIntroSubText] = (Color.FromArgb(255, 72, 72, 78), Color.FromArgb(255, 72, 72, 78)),
+			// 00-shared-states-and-pickers.html
+			[Token.SharedStatesAndPickersMsBodyImpIntroText] = (Color.FromArgb(255, 56, 56, 62), Color.FromArgb(255, 56, 56, 62)),
+			// 00-shared-states-and-pickers.html
+			[Token.SharedStatesAndPickersMsBodyTbBorder] = (Color.FromArgb(255, 184, 184, 184), Color.FromArgb(255, 184, 184, 184)),
+			// 00-shared-states-and-pickers.html
+			[Token.SharedStatesAndPickersMsBodyTboxBorder] = (Color.FromArgb(255, 196, 196, 202), Color.FromArgb(255, 196, 196, 202)),
+			// 00-shared-states-and-pickers.html
+			[Token.SharedStatesAndPickersMsIcoText] = (Color.FromArgb(255, 3, 105, 161), Color.FromArgb(255, 3, 105, 161)),
+			// 00-shared-states-and-pickers.html
+			[Token.SharedStatesAndPickersMsTopMsIcoBack] = (Color.FromArgb(255, 224, 242, 254), Color.FromArgb(255, 224, 242, 254)),
+			// 00-shared-states-and-pickers.html
+			[Token.SharedStatesAndPickersMsTopMsIcoBorder] = (Color.FromArgb(255, 2, 132, 199), Color.FromArgb(255, 2, 132, 199)),
+			// 00-shared-states-and-pickers.html
+			[Token.SharedStatesAndPickersMsTopMsTitleText] = (Color.FromArgb(255, 26, 26, 26), Color.FromArgb(255, 26, 26, 26)),
+			// 00-shared-states-and-pickers.html
+			[Token.SharedStatesAndPickersMsTopMsXText] = (Color.FromArgb(255, 82, 82, 88), Color.FromArgb(255, 82, 82, 88)),
+			// 00-shared-states-and-pickers.html
+			[Token.SharedStatesAndPickersMswinImpdlgP03DlgLightBack] = (Color.FromArgb(255, 243, 243, 243), Color.FromArgb(255, 243, 243, 243)),
+			// 00-shared-states-and-pickers.html
+			[Token.SharedStatesAndPickersMswinImpdlgP03DlgLightBorder] = (Color.FromArgb(255, 180, 180, 180), Color.FromArgb(255, 180, 180, 180)),
+			// 00-shared-states-and-pickers.html
+			[Token.SharedStatesAndPickersMswinMsTopBack] = (Color.FromArgb(255, 234, 234, 234), Color.FromArgb(255, 234, 234, 234)),
+			// 00-shared-states-and-pickers.html
+			[Token.SharedStatesAndPickersMswinMsTopBorder] = (Color.FromArgb(255, 204, 204, 204), Color.FromArgb(255, 204, 204, 204)),
+			// 00-shared-states-and-pickers.html
+			[Token.SharedStatesAndPickersTabsTabText] = (Color.FromArgb(255, 102, 102, 102), Color.FromArgb(255, 102, 102, 102)),
+			// 00-shared-states-and-pickers.html
+			[Token.SharedStatesAndPickersTboxBorder] = (Color.FromArgb(255, 204, 204, 208), Color.FromArgb(255, 204, 204, 208)),
+			// 00-shared-states-and-pickers.html
+			[Token.SharedStatesAndPickersTboxC2Back] = (Color.FromArgb(255, 236, 242, 248), Color.FromArgb(255, 236, 242, 248)),
+			// 00-shared-states-and-pickers.html
+			[Token.SharedStatesAndPickersTboxC2Border] = (Color.FromArgb(255, 198, 212, 224), Color.FromArgb(255, 198, 212, 224)),
+			// 00-shared-states-and-pickers.html
+			[Token.SharedStatesAndPickersTboxC3Back] = (Color.FromArgb(255, 248, 248, 250), Color.FromArgb(255, 248, 248, 250)),
+			// 00-shared-states-and-pickers.html
+			[Token.SharedStatesAndPickersTboxCBack] = (Color.FromArgb(255, 238, 238, 240), Color.FromArgb(255, 238, 238, 240)),
+			// 00-shared-states-and-pickers.html
+			[Token.SharedStatesAndPickersTboxCBorder] = (Color.FromArgb(255, 218, 218, 222), Color.FromArgb(255, 218, 218, 222)),
+			// 00-shared-states-and-pickers.html
+			[Token.SharedStatesAndPickersTboxCellCbBorder] = (Color.FromArgb(255, 148, 148, 154), Color.FromArgb(255, 148, 148, 154)),
+			// 00-shared-states-and-pickers.html
+			[Token.SharedStatesAndPickersTboxCellCbCheckedBack] = (Color.FromArgb(255, 2, 132, 199), Color.FromArgb(255, 2, 132, 199)),
+			// 00-shared-states-and-pickers.html
+			[Token.SharedStatesAndPickersTboxClblFieldEmptyBorder] = (Color.FromArgb(255, 204, 204, 210), Color.FromArgb(255, 204, 204, 210)),
+			// 00-shared-states-and-pickers.html
+			[Token.SharedStatesAndPickersTboxClblFieldEmptyText] = (Color.FromArgb(255, 108, 108, 114), Color.FromArgb(255, 108, 108, 114)),
+			// 00-shared-states-and-pickers.html
+			[Token.SharedStatesAndPickersTboxImpStOpenText] = (Color.FromArgb(255, 21, 128, 61), Color.FromArgb(255, 21, 128, 61)),
+			// 00-shared-states-and-pickers.html
+			[Token.SharedStatesAndPickersTboxImpStText] = (Color.FromArgb(255, 96, 96, 102), Color.FromArgb(255, 96, 96, 102)),
+			// 00-shared-states-and-pickers.html
+			[Token.SharedStatesAndPickersTboxImpStWarnText] = (Color.FromArgb(255, 180, 106, 8), Color.FromArgb(255, 180, 106, 8)),
+			// 00-shared-states-and-pickers.html
+			[Token.SharedStatesAndPickersTboxText] = (Color.FromArgb(255, 88, 88, 94), Color.FromArgb(255, 88, 88, 94)),
+			// 00-shared-states-and-pickers.html
+			[Token.SharedStatesAndPickersTboxThumbBack] = (Color.FromArgb(255, 184, 184, 192), Color.FromArgb(255, 184, 184, 192)),
+			// 00-shared-states-and-pickers.html
+			[Token.SharedStatesAndPickersTboxVsbBack] = (Color.FromArgb(255, 242, 242, 245), Color.FromArgb(255, 242, 242, 245)),
+			// 00-shared-states-and-pickers.html
+			[Token.SharedStatesAndPickersTboxVsbBorder] = (Color.FromArgb(255, 214, 214, 220), Color.FromArgb(255, 214, 214, 220)),
+			// all-pages-ticked-greyed-check-box.html
+			[Token.SrcBoxSrcDivBorder] = (Color.FromArgb(255, 54, 54, 58), Color.FromArgb(255, 198, 212, 224)),
+			// all-pages-ticked-greyed-check-box.html
+			[Token.SrcBoxSrcRowAltDisRowBack] = (Color.FromArgb(255, 36, 36, 38), Color.FromArgb(255, 248, 248, 250)),
+			// all-pages-ticked-greyed-check-box.html
+			[Token.SrcRowBtnIcoAddDisabledBack] = (Color.FromArgb(255, 39, 39, 42), Color.FromArgb(255, 238, 238, 240)),
+			// all-pages-ticked-greyed-check-box.html
+			[Token.SrcRowBtnIcoAddDisabledBorder] = (Color.FromArgb(255, 58, 58, 62), Color.FromArgb(255, 208, 208, 212)),
+			// all-pages-ticked-greyed-check-box.html
+			[Token.SrcRowBtnIcoAddDisabledText] = (Color.FromArgb(255, 96, 96, 102), Color.FromArgb(255, 146, 146, 152)),
+			// all-pages-cut-name-tooltip-and-colour-palette-states.html
+			[Token.TtRowTtStText] = (Color.FromArgb(255, 156, 156, 162), Color.FromArgb(255, 102, 102, 108)),
 		};
 
 		// Runs after every static field of the class is set, the two palettes included: each takes its generated values
