@@ -158,6 +158,8 @@ namespace EveOPreview.View.Windowless
 		DummyDragShadow,
 		DummySymsGhostBorder,
 		DummyCycGhostBorder,
+		TrayMenuArrow,
+		TrayMenuSeparator,
 		// The slider of 02, 05 and 07 (.sl), and the outline of its thumb while it has the keyboard focus (00 section 2)
 		SliderTrack,
 		SliderFill,

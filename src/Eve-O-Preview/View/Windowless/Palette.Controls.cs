@@ -107,6 +107,9 @@ namespace EveOPreview.View.Windowless
 				[Token.DummyDragShadow] = Pick(16, 16, 18, 16, 16, 18),
 				[Token.DummySymsGhostBorder] = Color.FromArgb(140, 125, 211, 252),
 				[Token.DummyCycGhostBorder] = Color.FromArgb(153, 125, 211, 252),
+				// The tray icon's menu: shell-tray-icon-menu.html 62 and 72 (.sub-arr), 67 and 76 (.dd-sep)
+				[Token.TrayMenuArrow] = Pick(172, 172, 178, 90, 90, 96),
+				[Token.TrayMenuSeparator] = Pick(58, 58, 64, 220, 220, 226),
 				// 02 388-408 and 568-573, 05 220-240 and 318-320 (07 956 draws the light track 206,206,212: logged); the focus outline 00 262 and 604
 				[Token.SliderTrack] = Pick(62, 62, 68, 208, 212, 218),
 				[Token.SliderFill] = Pick(56, 189, 248, 2, 132, 199),
