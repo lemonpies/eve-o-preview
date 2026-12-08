@@ -103,6 +103,56 @@ namespace EveOPreview.View.Windowless
 		}
 
 		/// <summary>
+		/// A part its owner's kind draws itself, drawn see-through in the record (R-48): draws it at that opacity while disabled, as the
+		/// record draws it in a disabled owner (02's .cmb.dis .csw and .chip.dis .cd at 0.35). The side menu's bar is the press animation's
+		/// own (MenuItemElement's frames, the drawing's values: EngineRound6StillsTests). Any other is refused: its kind doesn't draw it
+		/// see-through
+		/// </summary>
+		private static void TakePartOpacity(ViewData view, Built built)
+		{
+			foreach (ElementData part in view.Elements.Where(e => e.DrawnBy != null && e.Opacity != null))
+			{
+				ElementData owner = view.Elements.FirstOrDefault(e => e.Name == part.DrawnBy);
+				if (PageFromData.InFurniture(owner))
+				{
+					// The mock-up document's own (02's specimen rows): no element of its owner is built, nor of it
+					continue;
+				}
+
+				Element made = owner != null && built.Elements.TryGetValue(owner.Key, out Element element) ? element : null;
+				(float Dark, float Light) opacity = (part.Opacity[0], part.Opacity[1]);
+				string stem = part.Name.Split('#')[0];
+				switch (made)
+				{
+					case DropDownElement box when stem == "csw" && !box.Enabled:
+						box.DisabledSquareOpacity = opacity;
+						break;
+					case ChipElement chip when stem == "cd" && !chip.Enabled:
+						chip.DisabledDotOpacity = opacity;
+						break;
+					case MenuItemElement _ when stem == "bar":
+						break;
+					default:
+						throw new NotSupportedException($"{part.Name}: drawn see-through by {part.DrawnBy}, whose kind doesn't draw it so");
+				}
+			}
+		}
+
+		// Whether a node is the mock-up document's furniture or stands in it
+		private static bool InFurniture(ElementData data)
+		{
+			for (ElementData walk = data; walk != null; walk = walk.Parent)
+			{
+				if (walk.Furniture)
+				{
+					return true;
+				}
+			}
+
+			return false;
+		}
+
+		/// <summary>
 		/// A viewport the view draws scrolled (03's scrolled view: ms-scroll-inner by 101.39 px): the scrolling body in it starts scrolled as
 		/// drawn, at its end where the drawing scrolls it to the end of its drawn content (101.39 + 578 = ms-body's contentHeight 679.39), so it
 		/// stays at the end in a language whose content is taller or shorter; by the drawn px otherwise

@@ -325,6 +325,13 @@ namespace EveOPreview.View.Windowless.Layout
 		public bool Hidden { get; set; }
 
 		/// <summary>
+		/// How opaque the element is drawn, with its children, in the dark and the light theme (02's dimmed and disabled swatches, 02's dummy
+		/// preview's symbols at 30 %, the side menu's bar mid-press), or null where it is drawn opaque
+		/// </summary>
+		[JsonProperty("opacity")]
+		public float[] Opacity { get; set; }
+
+		/// <summary>
 		/// A viewport drawn scrolled by this many px (03's ms-scroll-inner in its view scrolled to the end), or null: the scrolling body in it
 		/// starts scrolled as drawn (PageFromData.TakeDrawnScroll)
 		/// </summary>

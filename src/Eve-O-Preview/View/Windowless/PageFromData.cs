@@ -57,6 +57,7 @@ namespace EveOPreview.View.Windowless
 
 			PageFromData.Add(canvas.Root, view.Root, built, source, canvas.Language);
 			PageFromData.TakeDrawnScroll(view, built);
+			PageFromData.TakePartOpacity(view, built);
 			canvas.UseLayout(view, source, built.Links);
 			return built;
 		}
@@ -273,6 +274,26 @@ namespace EveOPreview.View.Windowless
 				}
 			}
 
+			// Drawn see-through (R-48): a disabled colour tile draws its own (the colour and the border apart), any other element is drawn with
+			// its children on a layer at the opacity
+			if (data.Opacity != null)
+			{
+				(float Dark, float Light) opacity = (data.Opacity[0], data.Opacity[1]);
+				if (element == null)
+				{
+					throw new NotSupportedException($"{data.Name}: drawn see-through, but it builds no element to draw it with");
+				}
+
+				if (element is ColorTileElement tile && !tile.Enabled)
+				{
+					tile.DisabledOpacity = opacity;
+				}
+				else
+				{
+					element.Opacity = opacity;
+				}
+			}
+
 			return element;
 		}
 
@@ -360,7 +381,9 @@ namespace EveOPreview.View.Windowless
 					bool unset = data.Classes != null && data.Classes.Split(' ').Contains("unset");
 					return new KeyBoxElement(data.Name) { UnsetText = unset ? text : string.Empty, UnsetFromLayout = unset };
 				case nameof(ElementKind.DropDown):
-					return new DropDownElement(data.Name);
+					// Drawn disabled (02's colour combos of a setting that is off): built disabled, drawn in its disabled look and its colour square
+					// as the record draws it
+					return new DropDownElement(data.Name) { Enabled = data.State != nameof(ElementStates.Disabled) };
 				case nameof(ElementKind.ListBox):
 					ElementData row = data.Descendants().FirstOrDefault(d => d.Kind == nameof(ElementKind.ListRow));
 					if (row == null)
@@ -396,11 +419,16 @@ namespace EveOPreview.View.Windowless
 				case nameof(ElementKind.TabStrip):
 					return new TabStripElement(data.Name, PageFromData.Parts(data, texts, language).Select(t => new TabItem(t)), Enum.TryParse(data.Style, out TabStyle tab) ? tab : TabStyle.Raised);
 				case nameof(ElementKind.Chip):
-					return new ChipElement(data.Name, text, Color.Empty);
+					// Drawn disabled (02's chips of a dummy preview that is off): built disabled, its dot as the record draws it
+					return new ChipElement(data.Name, text, Color.Empty) { Enabled = data.State != nameof(ElementStates.Disabled) };
 				case nameof(ElementKind.Slider):
 					return new SliderElement(data.Name, Enum.TryParse(data.Style, out SliderStyle slider) ? slider : SliderStyle.Flat);
 				case nameof(ElementKind.ColorTile):
-					return new ColorTileElement(data.Name, Color.Empty, Enum.TryParse(data.Style, out TileStyle tile) ? tile : TileStyle.Wide);
+					return new ColorTileElement(data.Name, Color.Empty, Enum.TryParse(data.Style, out TileStyle tile) ? tile : TileStyle.Wide)
+					{
+						// Drawn disabled (02's tile of a display that is off): built disabled, drawn see-through as the record draws it
+						Enabled = data.State != nameof(ElementStates.Disabled),
+					};
 				case nameof(ElementKind.MarkerSlot):
 					return new MarkerSlotElement(data.Name, PageFromData.TokenOf(data, "mark") ?? textToken);
 				case nameof(ElementKind.ColorField):
@@ -448,13 +476,15 @@ namespace EveOPreview.View.Windowless
 				.ToList();
 		}
 
-		// A layout box: drawn only where it fills or borders (a card, a bar, the window); a box that draws nothing is no element of its own
+		// A layout box: drawn only where it fills or borders (a card, a bar, the window); a box that draws nothing is no element of its own,
+		// unless it is drawn see-through (02's marker slots at 30 %): its element draws its children on one layer at its opacity
 		private static Element Box(ElementData data)
 		{
 			Token? fill = PageFromData.TokenOf(data, "fill");
 			Token? border = PageFromData.TokenOf(data, "border");
 			bool root = data.Parent == null;
-			if (fill == null && border == null && data.Shadow == null && data.BorderSides == null && !root && !data.ScrollPastCeiling && data.Text == null)
+			if (fill == null && border == null && data.Shadow == null && data.BorderSides == null && !root && !data.ScrollPastCeiling && data.Text == null
+				&& data.Opacity == null)
 			{
 				return null;
 			}
