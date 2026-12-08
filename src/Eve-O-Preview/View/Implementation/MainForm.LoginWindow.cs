@@ -7,7 +7,7 @@ namespace EveOPreview.View
 	// The "Login screens…" window of the Characters page (LoginScreensForm), seen from the main window: the values of its settings,
 	// which the window shows while it is open and the presenter reads whether or not it is, and the actions it reports its edits
 	// through. These settings were on the Login screens page; they keep their keys, their presenter methods (SaveApplicationSettings
-	// for the four that were read there, an action of their own for the other two) and their save timing. The window is made when
+	// for the three that were read there, an action of their own for the other two) and their save timing. The window is made when
 	// the button is clicked and disposed when it closes (plan 9.2 rule 1): nothing of it exists at start-up or while it is closed.
 	public partial class MainForm
 	{
@@ -22,7 +22,6 @@ namespace EveOPreview.View
 		private bool _excludeLoginScreensTogether;
 		private bool _keepCharacterAfterLogOff = true;
 		private bool _tellLoginScreensApart;
-		private bool _lookUpCharacterNames;
 		private bool _hideLoginClientThumbnail;
 		// The place as the profile has it, or as the user last typed it. The boxes show it clamped to their range; an edit sends the
 		// place with only the edited coordinate changed, so a value the boxes can't show stays as the profile has it
@@ -69,16 +68,6 @@ namespace EveOPreview.View
 			}
 		}
 
-		public bool LookUpCharacterNames
-		{
-			get => this._lookUpCharacterNames;
-			set
-			{
-				this._lookUpCharacterNames = value;
-				this._loginScreensWindow?.ShowValues();
-			}
-		}
-
 		public bool HideLoginClientThumbnail
 		{
 			get => this._hideLoginClientThumbnail;
@@ -99,7 +88,7 @@ namespace EveOPreview.View
 			}
 		}
 
-		// The four that the page's settings changed event saved (SaveApplicationSettings, which reads them back through the view)
+		// The three that the page's settings changed event saved (SaveApplicationSettings, which reads them back through the view)
 		internal void ExcludeLoginScreensTogetherEdited(bool value)
 		{
 			this._excludeLoginScreensTogether = value;
@@ -115,12 +104,6 @@ namespace EveOPreview.View
 		internal void TellLoginScreensApartEdited(bool value)
 		{
 			this._tellLoginScreensApart = value;
-			this.ApplicationSettingsChanged?.Invoke();
-		}
-
-		internal void LookUpCharacterNamesEdited(bool value)
-		{
-			this._lookUpCharacterNames = value;
 			this.ApplicationSettingsChanged?.Invoke();
 		}
 

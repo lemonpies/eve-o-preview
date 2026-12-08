@@ -46,8 +46,6 @@ namespace EveOPreview.View
 		bool TellLoginScreensApart { get; set; }
 		// The "Login screens…" button under it (enabled while TellLoginScreensApart is on)
 		Action LoginScreensRequested { get; set; }
-		// App-wide, off by default, usable on its own (not part of the keep-character chain): look up the names of character ids at CCP's public ESI (ids only)
-		bool LookUpCharacterNames { get; set; }
 		// The Login screens dialog: one answer for each account listed, or null if cancelled
 		IReadOnlyList<LoginScreenChoice> PromptLoginScreens(string profileName, IReadOnlyList<LoginScreenAccount> accounts);
 

@@ -29,7 +29,6 @@ namespace EveOPreview.Presenters
 			this.View.ExcludeLoginScreensTogether = this._configuration.ExcludeLoginScreensTogether;
 			this.ShowKeepCharacter();
 			this.View.TellLoginScreensApart = this._configurationStorage.AppSettings.TellLoginScreensApart;
-			this.View.LookUpCharacterNames = this._configurationStorage.AppSettings.LookUpCharacterNames;
 		}
 
 		// Shows the Keep the character box with KeepCharacterShown and remembers it as shown. Called under a push

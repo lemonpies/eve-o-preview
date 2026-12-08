@@ -93,7 +93,7 @@ namespace EveOPreview.Services
 
 			this.WriteIdentityLog("route", "on");
 			this._nameLookup = new CharacterNameLookupScheduler(store, this._platform.CharacterNameLookup, () => this._clock.UtcNow, action => this._platform.Post(action),
-				this.WriteIdentityLog, () => this._configurationStorage.AppSettings.LookUpCharacterNames);
+				this.WriteIdentityLog, () => this._configurationStorage.AppSettings.CharacterNameLookupAllowed);
 			this._nameLookupRevision = 0;
 			this.StartBackfillIfDue(store);
 		}

@@ -269,13 +269,13 @@ namespace EveOPreview.Configuration.Import
 			"EVE - Example Char"
 		}.ToFrozenSet(StringComparer.Ordinal);
 
-		// The Permissions section's keys: the app-wide answers read from the app-settings file beside an EVE-O Preview
-		// configuration, by their names there. Nothing else of that file is read
+		// The Permissions section's keys: the app-wide answers read from the app-settings file beside an EVE-O Preview configuration, by their
+		// names there. The game log features have one answer: the name lookup has no switch of its own, and a file that has one is read with
+		// it (ReadPermissionAnswers). Nothing else of that file is read
 		public static readonly IReadOnlyList<string> PermissionKeys = new[]
 		{
 			"CheckForUpdates",
-			"DisableGameLogFeatures",
-			"LookUpCharacterNames"
+			"DisableGameLogFeatures"
 		};
 
 		// The answers of the app-settings file beside the picked file (in the picked folder, or one folder up from a Profiles folder),
@@ -312,6 +312,15 @@ namespace EveOPreview.Configuration.Import
 					{
 						values[key] = token.Value<bool>();
 					}
+				}
+
+				// A file written before 2026-12-07 with the lookup switched off on its own refuses the game log features as a whole ("an
+				// imported configuration or settings file with the lookup off and the features allowed refuses the game-log features as a
+				// whole"), whatever its own refusal says
+				JToken lookUp = root.GetValue(AppSettings.RetiredLookUpKey, StringComparison.OrdinalIgnoreCase);
+				if (lookUp != null && lookUp.Type == JTokenType.Boolean && !lookUp.Value<bool>())
+				{
+					values["DisableGameLogFeatures"] = true;
 				}
 			}
 			// A file that can't be read (locked, access denied, a link that loops) or is not a JSON object: no answers, as with no file
