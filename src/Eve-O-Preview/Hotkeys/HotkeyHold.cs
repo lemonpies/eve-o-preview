@@ -104,11 +104,6 @@ namespace EveOPreview.UI.Hotkeys
 		// The toggle-hotkeys hotkey turned the hotkeys off
 		public bool IsToggledOff => this._held.HasFlag(HotkeyDisableMode.GlobalDisable);
 
-		// IsToggledOff changed (its new value): raised from Update, the one place it changes, so the toggle-hotkeys hotkey, a
-		// profile without one (Configure) and a check at a key press all reach it. The manager marks the previews with it
-		// (ThumbnailManager.OnHotkeysToggledOff); a presenter can listen too
-		public event Action<bool> ToggledOffChanged;
-
 		// The toggle-hotkeys hotkey
 		public void ToggleGlobal()
 		{
@@ -188,7 +183,6 @@ namespace EveOPreview.UI.Hotkeys
 				return;
 			}
 
-			bool toggledOffChanged = (held & HotkeyDisableMode.GlobalDisable) != (this._held & HotkeyDisableMode.GlobalDisable);
 			if (held != this._held)
 			{
 				this._held = held;
@@ -203,11 +197,6 @@ namespace EveOPreview.UI.Hotkeys
 			Log.Write(string.Join(",", _clock.Now.ToString("HH:mm:ss.fff"), (held != HotkeyDisableMode.None) ? "off" : "on", why,
 				this._on.HasFlag(HotkeyDisableMode.CaretDisable) ? "on" : "off", this._on.HasFlag(HotkeyDisableMode.ContextualDisable) ? "on" : "off",
 				CsvLog.Quote(inFront)));
-
-			if (toggledOffChanged)
-			{
-				this.ToggledOffChanged?.Invoke(this.IsToggledOff);
-			}
 		}
 	}
 }

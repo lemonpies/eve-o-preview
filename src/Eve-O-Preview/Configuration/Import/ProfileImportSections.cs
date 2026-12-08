@@ -30,8 +30,6 @@ namespace EveOPreview.Configuration.Import
 				{ "LockThumbnailLocation", ProfileImportSection.Previews },
 				{ "EnableThumbnailSnap", ProfileImportSection.Previews },
 				{ "ThumbnailSnapToGrid", ProfileImportSection.Previews },
-				{ "ThumbnailSnapToGridSizeX", ProfileImportSection.Previews },
-				{ "ThumbnailSnapToGridSizeY", ProfileImportSection.Previews },
 				{ "ShowThumbnailFrames", ProfileImportSection.Previews },
 				{ "LockThumbnailSizeRatio", ProfileImportSection.Previews },
 				{ "ShowThumbnailsAlwaysOnTop", ProfileImportSection.Previews },

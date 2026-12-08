@@ -536,10 +536,6 @@ namespace EveOPreview.Configuration.Implementation
 		public bool LockThumbnailLocation { get; set; }
 		[JsonProperty(Order = 407)]
 		public bool ThumbnailSnapToGrid { get; set; }
-		[JsonProperty(Order = 408)]
-		public int ThumbnailSnapToGridSizeX { get; set; }
-		[JsonProperty(Order = 409)]
-		public int ThumbnailSnapToGridSizeY { get; set; }
 
 		[JsonProperty(Order = 509)]
 		public bool EnableActiveClientHighlight { get; set; }

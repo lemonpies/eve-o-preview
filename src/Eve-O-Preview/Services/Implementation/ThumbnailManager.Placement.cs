@@ -1,3 +1,4 @@
+using EveOPreview.Configuration.Implementation;
 using EveOPreview.View;
 using System;
 using System.Collections.Generic;
@@ -145,7 +146,7 @@ namespace EveOPreview.Services
 				.ToList();
 			Rectangle workArea = PreviewPlacement.ChooseWorkArea(monitors, placed);
 			Size grid = this._configuration.ThumbnailSnapToGrid
-				? new Size(this._configuration.ThumbnailSnapToGridSizeX, this._configuration.ThumbnailSnapToGridSizeY)
+				? new Size(ThumbnailLimits.SnapToGridDistanceX, ThumbnailLimits.SnapToGridDistanceY)
 				: Size.Empty;
 
 			return PreviewPlacement.FindSpot(size + frame, placed, taken, workArea, ThumbnailManager.PREVIEW_PLACEMENT_GAP, grid);

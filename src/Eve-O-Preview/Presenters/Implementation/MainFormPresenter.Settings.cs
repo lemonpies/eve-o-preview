@@ -239,8 +239,6 @@ namespace EveOPreview.Presenters
 				this._configuration.ThumbnailZoomFactor = this.View.ThumbnailZoomFactor;
 				this._configuration.ThumbnailZoomAnchor = ViewZoomAnchorConverter.Convert(this.View.ThumbnailZoomAnchor);
 				this._configuration.ThumbnailSnapToGrid = this.View.ThumbnailSnapToGrid;
-				this._configuration.ThumbnailSnapToGridSizeX = this.View.ThumbnailSnapToGridSizeX;
-				this._configuration.ThumbnailSnapToGridSizeY = this.View.ThumbnailSnapToGridSizeY;
 				if (this._configuration.ShowThumbnailFrames != this.View.ShowThumbnailFrames)
 				{
 					this._configuration.ShowThumbnailFrames = this.View.ShowThumbnailFrames;
@@ -377,8 +375,6 @@ namespace EveOPreview.Presenters
 			{
 				this._configuration.ThumbnailOpacity = (float)this.View.ThumbnailOpacity;
 				this._configuration.ThumbnailZoomFactor = this.View.ThumbnailZoomFactor;
-				this._configuration.ThumbnailSnapToGridSizeX = this.View.ThumbnailSnapToGridSizeX;
-				this._configuration.ThumbnailSnapToGridSizeY = this.View.ThumbnailSnapToGridSizeY;
 				this._configuration.ShowThumbnailFrames = this.View.ShowThumbnailFrames;
 				// One publish for the frames, whether or not that setting changed (ThumbnailManager.UpdateThumbnailFrames reads them all)
 				this.View.RefreshZoomSettings();

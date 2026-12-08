@@ -8,9 +8,6 @@ namespace EveOPreview.View
 	public enum ViewOutlineStyle
 	{
 		Solid = 0,
-		Dash = 1,
-		Dot = 2,
-		DashDot = 3,
-		DashDotDot = 4
+		Dash = 1
 	}
 }
