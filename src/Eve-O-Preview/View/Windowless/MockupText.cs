@@ -127,7 +127,7 @@ namespace EveOPreview.View.Windowless
 				return 0f;
 			}
 
-			return MockupText.Widths.Get((text, font.FontFamily.Name, font.Size, font.Unit, font.Style, font.GdiCharSet), _ => MockupText.Width(MockupText.Measuring, text, font));
+			return MockupText.Widths.Get((text, font.FontFamily.Name, font.Size, font.Unit, font.Style, font.GdiCharSet), font, static (key, measured) => MockupText.Width(MockupText.Measuring, key.Item1, measured));
 		}
 
 		/// <summary>

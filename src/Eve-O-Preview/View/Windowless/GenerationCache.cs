@@ -26,8 +26,11 @@ namespace EveOPreview.View.Windowless
 			this._cap = cap;
 		}
 
-		/// <summary>The key's value: the one kept, or the one <paramref name="make"/> makes, which is then kept.</summary>
-		internal TValue Get(TKey key, Func<TKey, TValue> make)
+		/// <summary>
+		/// The key's value: the one kept, or the one <paramref name="make"/> makes from the key and <paramref name="state"/>, which is then kept
+		/// (the state passed in, so a caller's make captures nothing and a hit allocates nothing)
+		/// </summary>
+		internal TValue Get<TState>(TKey key, TState state, Func<TKey, TState, TValue> make)
 		{
 			Generation newer = Volatile.Read(ref this._newer);
 			if (newer.Values.TryGetValue(key, out TValue value))
@@ -37,7 +40,7 @@ namespace EveOPreview.View.Windowless
 
 			if (!Volatile.Read(ref this._older).Values.TryGetValue(key, out value))
 			{
-				value = make(key);
+				value = make(key, state);
 			}
 
 			// Counted as added, not read from the dictionary (its Count takes every bucket's lock); the one thread that fills it starts the next
