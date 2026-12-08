@@ -59,6 +59,41 @@ namespace EveOPreview.View.Windowless
 				// The ticked greyed box (all-pages-ticked-greyed-check-box.html 118, light 233; v10 C): its tick stays FilledCheckTick
 				[Token.FilledCheckDisabledOnBack] = Pick(122, 144, 158, 168, 186, 198),
 				[Token.FilledCheckDisabledOnBorder] = Pick(122, 144, 158, 150, 170, 184),
+				// The grid cells (GridCell): 03's .cell-cb 218-227 (light 642, 714-716), .clbl-field 336-345 (light 632, 718, 742-744), .hk-cell
+				// 348-361 (light 633-634, 719, 745-747); 01's .p03-card cells are 03's (01:340-346). A selected row's unset key cell keeps the
+				// selected fill and accent border (tr.sel .hk-cell outranks .hk-cell.unset), as its empty text box keeps the selected border
+				[Token.CellCheckBorder] = Pick(104, 104, 104, 148, 148, 154),
+				[Token.CellCheckDisabledBack] = Pick(37, 37, 39, 232, 232, 234),
+				[Token.CellCheckDisabledBorder] = Pick(56, 56, 60, 196, 196, 200),
+				[Token.CellCheckSelectedDisabledBack] = Pick(27, 52, 68, 214, 230, 240),
+				[Token.CellCheckSelectedDisabledBorder] = Pick(52, 84, 104, 164, 196, 216),
+				[Token.CellBack] = Pick(44, 44, 47, 255, 255, 255),
+				[Token.CellKeyBorder] = Pick(72, 72, 76, 184, 184, 184),
+				[Token.CellKeyUnsetBack] = Pick(39, 39, 41, 246, 246, 246),
+				[Token.CellKeyUnsetBorder] = Pick(58, 58, 62, 196, 196, 196),
+				[Token.CellKeyUnsetText] = Pick(146, 146, 152, 102, 102, 102),
+				[Token.CellKeyClear] = Pick(150, 150, 156, 102, 102, 108),
+				[Token.CellFieldBorder] = Pick(68, 68, 72, 184, 184, 184),
+				[Token.CellFieldEmptyBack] = Pick(39, 39, 41, 248, 248, 250),
+				[Token.CellFieldEmptyBorder] = Pick(58, 58, 62, 204, 204, 210),
+				[Token.CellFieldEmptyText] = Pick(120, 120, 124, 108, 108, 114),
+				[Token.CellFieldOffText] = Pick(170, 170, 174, 108, 108, 114),
+				[Token.CellSelectedBack] = Pick(24, 54, 74, 255, 255, 255),
+				[Token.CellSelectedEmptyBack] = Pick(24, 54, 74, 244, 250, 254),
+				[Token.CellSelectedFieldBorder] = Pick(74, 134, 168, 56, 189, 248),
+				[Token.CellSelectedMark] = Pick(125, 211, 252, 3, 105, 161),
+				[Token.CellSelectedEmptyText] = Pick(156, 196, 218, 88, 124, 148),
+				// 07's cells: .cell-cb 442-447 (light 988-990), .clbl-field 449-455 (light 991-992), .hk-cell 476-486 (light 995-996, 1057); its
+				// ticked box is the .ck .g box's (CheckOnBack, CheckOnBorder, CheckTick), its empty and unset borders are 03's empty one
+				[Token.Cell07CheckDisabledBack] = Pick(42, 42, 46, 236, 236, 240),
+				[Token.Cell07CheckDisabledBorder] = Pick(62, 62, 68, 196, 196, 202),
+				[Token.Cell07Back] = Pick(46, 46, 50, 255, 255, 255),
+				[Token.Cell07Border] = Pick(76, 76, 82, 184, 184, 184),
+				[Token.Cell07FieldText] = Pick(236, 236, 240, 26, 26, 26),
+				[Token.Cell07FieldEmptyText] = Pick(136, 136, 142, 108, 108, 114),
+				[Token.Cell07KeyUnsetBack] = Pick(39, 39, 41, 246, 246, 248),
+				[Token.Cell07KeyUnsetText] = Pick(138, 138, 144, 102, 102, 108),
+				[Token.Cell07KeyClear] = Pick(146, 146, 152, 102, 102, 108),
 				// 02 388-408 and 568-573, 05 220-240 and 318-320 (07 956 draws the light track 206,206,212: logged); the focus outline 00 262 and 604
 				[Token.SliderTrack] = Pick(62, 62, 68, 208, 212, 218),
 				[Token.SliderFill] = Pick(56, 189, 248, 2, 132, 199),

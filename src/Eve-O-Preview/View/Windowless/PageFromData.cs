@@ -281,8 +281,8 @@ namespace EveOPreview.View.Windowless
 						GlyphBold = data.GlyphBold,
 					};
 				case nameof(ElementKind.TextField):
-					// A box drawn with its placeholder (.tb.ph) or with a value (the rename dialog's name)
-					return data.Classes != null && data.Classes.Split(' ').Contains("ph")
+					// A box drawn with its placeholder (.tb.ph, a cell's .clbl-field.empty) or with a value (the rename dialog's name)
+					return PageFromData.HasClass(data, "ph") || (PageFromData.HasClass(data, "clbl-field") && PageFromData.HasClass(data, "empty"))
 						? new TextFieldElement(data.Name, string.Empty, text) { PlaceholderFromLayout = true }
 						: new TextFieldElement(data.Name, text, string.Empty);
 				case nameof(ElementKind.ListRow):
