@@ -38,13 +38,46 @@ namespace EveOPreview.View.Windowless
 
 		// The two cuts with "…": this one (GDI+'s EllipsisCharacter trimming, through DrawLine's maxWidth) cuts a whole one-line text at its end;
 		// Cut cuts only a slotted name part (LayoutText.Draw's namePart), so the fixed words around it stay whole (R-35)
+		// Made once per thread and kept, never disposed by a caller (a GDI+ object is used by one thread at a time; performance review W6)
 		private static StringFormat LineFormat(bool ellipsis)
 		{
-			StringFormat format = new StringFormat(StringFormat.GenericTypographic);
-			format.FormatFlags |= StringFormatFlags.NoWrap | StringFormatFlags.MeasureTrailingSpaces | StringFormatFlags.NoClip;
-			format.Trimming = ellipsis ? StringTrimming.EllipsisCharacter : StringTrimming.None;
-			return format;
+			ref StringFormat kept = ref ellipsis ? ref MockupText._ellipsisFormat : ref MockupText._plainFormat;
+			if (kept == null)
+			{
+				kept = new StringFormat(StringFormat.GenericTypographic);
+				kept.FormatFlags |= StringFormatFlags.NoWrap | StringFormatFlags.MeasureTrailingSpaces | StringFormatFlags.NoClip;
+				kept.Trimming = ellipsis ? StringTrimming.EllipsisCharacter : StringTrimming.None;
+			}
+
+			return kept;
 		}
+
+		[ThreadStatic]
+		private static StringFormat _plainFormat;
+
+		[ThreadStatic]
+		private static StringFormat _ellipsisFormat;
+
+		// The Graphics every measure without one of its own takes: made once per thread and kept (performance review W6)
+		private static Graphics Measuring
+		{
+			get
+			{
+				if (MockupText._measuring == null)
+				{
+					MockupText._measuringImage = new Bitmap(1, 1);
+					MockupText._measuring = Graphics.FromImage(MockupText._measuringImage);
+				}
+
+				return MockupText._measuring;
+			}
+		}
+
+		[ThreadStatic]
+		private static Bitmap _measuringImage;
+
+		[ThreadStatic]
+		private static Graphics _measuring;
 
 		private static bool HasOwnBold(Font font)
 		{
@@ -57,11 +90,29 @@ namespace EveOPreview.View.Windowless
 			return font.Bold && !MockupText.HasOwnBold(font);
 		}
 
-		// The face the text is drawn in: the regular one of the font's family and size for a synthetic bold, else the font itself (null)
+		// The face the text is drawn in: the regular one of the font's family and size for a synthetic bold, else the font itself (null). Made
+		// once per thread for each family, size and style and kept (a few faces), keyed by their values: the bold font itself may be disposed by
+		// its maker (performance review W6)
 		private static Font RegularOf(Font font)
 		{
-			return MockupText.SyntheticBold(font) ? new Font(font, font.Style & ~FontStyle.Bold) : null;
+			if (!MockupText.SyntheticBold(font))
+			{
+				return null;
+			}
+
+			(string, float, GraphicsUnit, FontStyle, byte) key = (font.FontFamily.Name, font.Size, font.Unit, font.Style, font.GdiCharSet);
+			MockupText._regulars ??= new Dictionary<(string, float, GraphicsUnit, FontStyle, byte), Font>();
+			if (!MockupText._regulars.TryGetValue(key, out Font regular))
+			{
+				regular = new Font(font, font.Style & ~FontStyle.Bold);
+				MockupText._regulars[key] = regular;
+			}
+
+			return regular;
 		}
+
+		[ThreadStatic]
+		private static Dictionary<(string, float, GraphicsUnit, FontStyle, byte), Font> _regulars;
 
 		/// <summary>The width of a text on one line, in the font's px (the window's px: the engine's fonts are made at its scale).</summary>
 		public static float Width(string text, Font font)
@@ -71,29 +122,15 @@ namespace EveOPreview.View.Windowless
 				return 0f;
 			}
 
-			using (Bitmap scratch = new Bitmap(1, 1))
-			using (Graphics g = Graphics.FromImage(scratch))
-			{
-				return MockupText.Width(g, text, font);
-			}
+			return MockupText.Width(MockupText.Measuring, text, font);
 		}
 
 		private static float Width(Graphics g, string text, Font font)
 		{
 			Font regular = RegularOf(font);
-			try
-			{
-				g.TextRenderingHint = Hint;
-				using (StringFormat format = LineFormat(false))
-				{
-					float width = g.MeasureString(text, regular ?? font, new PointF(0, 0), format).Width;
-					return regular != null ? width + BoldOffset(font, g) : width;
-				}
-			}
-			finally
-			{
-				regular?.Dispose();
-			}
+			g.TextRenderingHint = Hint;
+			float width = g.MeasureString(text, regular ?? font, new PointF(0, 0), LineFormat(false)).Width;
+			return regular != null ? width + BoldOffset(font, g) : width;
 		}
 
 		private static float BoldOffset(Font font, Graphics g)
@@ -101,19 +138,22 @@ namespace EveOPreview.View.Windowless
 			return Math.Max(1f, (float)Math.Round(Px(font, g) / BodyPx, MidpointRounding.AwayFromZero));
 		}
 
-		/// <summary>Whether a one-line text is wider than maxWidth, so DrawLine cuts it with "…" (user data only, README section 2).</summary>
-		public static bool IsCut(string text, Font font, float maxWidth)
+		/// <summary>
+		/// Whether a one-line text is wider than maxWidth, so DrawLine cuts it with "…" (user data only, README section 2), with its CSS
+		/// letter-spacing in device px (0: none)
+		/// </summary>
+		public static bool IsCut(string text, Font font, float maxWidth, float spacing = 0f)
 		{
-			return maxWidth > 0f && MockupText.Width(text, font) > maxWidth;
+			return maxWidth > 0f && MockupText.Width(text, font, spacing) > maxWidth;
 		}
 
 		/// <summary>
-		/// A one-line text cut with "…" to fit maxWidth (device px): whole where it fits, "…" alone where nothing more does; a surrogate pair
-		/// is never split (the name part of a slotted text)
+		/// A one-line text cut with "…" to fit maxWidth (device px): whole where it fits, "…" alone where nothing more does; a surrogate pair is
+		/// never split (the name part of a slotted text); with its CSS letter-spacing in device px (0: none; a letter-spaced user data text, the)
 		/// </summary>
-		public static string Cut(string text, Font font, float maxWidth)
+		public static string Cut(string text, Font font, float maxWidth, float spacing = 0f)
 		{
-			if (string.IsNullOrEmpty(text) || (maxWidth > 0f && MockupText.Width(text, font) <= maxWidth))
+			if (string.IsNullOrEmpty(text) || (maxWidth > 0f && MockupText.Width(text, font, spacing) <= maxWidth))
 			{
 				return text;
 			}
@@ -121,7 +161,7 @@ namespace EveOPreview.View.Windowless
 			for (int length = text.Length - 1; length > 0; length--)
 			{
 				string cut = text.Substring(0, length) + Ellipsis;
-				if (!char.IsHighSurrogate(text[length - 1]) && MockupText.Width(cut, font) <= maxWidth)
+				if (!char.IsHighSurrogate(text[length - 1]) && MockupText.Width(cut, font, spacing) <= maxWidth)
 				{
 					return cut;
 				}
@@ -163,17 +203,9 @@ namespace EveOPreview.View.Windowless
 		/// </summary>
 		public static (float Y, float Thickness) Strike(Graphics g, Font font, float lineTop, float lineHeight)
 		{
-			Font regular = RegularOf(font);
-			try
-			{
-				Font face = regular ?? font;
-				float em = Px(face, g);
-				return (MockupText.Baseline(face, g, lineTop, lineHeight) - (float)Math.Round(0.26f * em), Math.Max(1f, (float)Math.Round(em / 14f)));
-			}
-			finally
-			{
-				regular?.Dispose();
-			}
+			Font face = RegularOf(font) ?? font;
+			float em = Px(face, g);
+			return (MockupText.Baseline(face, g, lineTop, lineHeight) - (float)Math.Round(0.26f * em), Math.Max(1f, (float)Math.Round(em / 14f)));
 		}
 
 		/// <summary>
@@ -200,8 +232,8 @@ namespace EveOPreview.View.Windowless
 				float top = MockupText.Baseline(face, g, lineTop, lineHeight) - Ascent(face, g);
 				float bold = regular != null ? BoldOffset(font, g) : 0f;
 				float width = maxWidth > 0f ? Math.Max(1f, maxWidth - bold) : 100000f;
+				StringFormat format = LineFormat(maxWidth > 0f);
 				using (SolidBrush brush = new SolidBrush(color))
-				using (StringFormat format = LineFormat(maxWidth > 0f))
 				{
 					g.DrawString(text, face, brush, new RectangleF(x, top, width, cell), format);
 					if (bold > 0f)
@@ -212,7 +244,6 @@ namespace EveOPreview.View.Windowless
 			}
 			finally
 			{
-				regular?.Dispose();
 				g.TextRenderingHint = hint;
 			}
 		}
@@ -228,18 +259,10 @@ namespace EveOPreview.View.Windowless
 		/// </summary>
 		public static float Baseline(Font font, Graphics g, float lineTop, float lineHeight)
 		{
-			Font regular = RegularOf(font);
-			try
-			{
-				Font face = regular ?? font;
-				float ascent = Ascent(face, g);
-				float descent = (float)Math.Round(Px(face, g) * face.FontFamily.GetCellDescent(face.Style) / face.FontFamily.GetEmHeight(face.Style), MidpointRounding.AwayFromZero);
-				return (float)Math.Ceiling(lineTop + ((lineHeight - ascent - descent) / 2f) + ascent - 0.5f);
-			}
-			finally
-			{
-				regular?.Dispose();
-			}
+			Font face = RegularOf(font) ?? font;
+			float ascent = Ascent(face, g);
+			float descent = (float)Math.Round(Px(face, g) * face.FontFamily.GetCellDescent(face.Style) / face.FontFamily.GetEmHeight(face.Style), MidpointRounding.AwayFromZero);
+			return (float)Math.Ceiling(lineTop + ((lineHeight - ascent - descent) / 2f) + ascent - 0.5f);
 		}
 
 		/// <summary>
@@ -256,33 +279,30 @@ namespace EveOPreview.View.Windowless
 				return lines;
 			}
 
-			using (Bitmap scratch = new Bitmap(1, 1))
-			using (Graphics g = Graphics.FromImage(scratch))
+			Graphics g = MockupText.Measuring;
+			foreach (string paragraph in text.Replace("\r\n", "\n").Split('\n'))
 			{
-				foreach (string paragraph in text.Replace("\r\n", "\n").Split('\n'))
+				string line = string.Empty;
+				foreach (string piece in MockupText.BreakPieces(paragraph))
 				{
-					string line = string.Empty;
-					foreach (string piece in MockupText.BreakPieces(paragraph))
+					string candidate = line + piece;
+					if (line.Length > 0 && MockupText.Width(g, candidate.TrimEnd(' '), font) > width)
 					{
-						string candidate = line + piece;
-						if (line.Length > 0 && MockupText.Width(g, candidate.TrimEnd(' '), font) > width)
-						{
-							lines.Add(line.TrimEnd(' '));
-							line = piece;
-						}
-						else
-						{
-							line = candidate;
-						}
+						lines.Add(line.TrimEnd(' '));
+						line = piece;
 					}
-
-					lines.Add(line.TrimEnd(' '));
+					else
+					{
+						line = candidate;
+					}
 				}
 
-				if (anywhere)
-				{
-					return MockupText.SplitWide(lines, g, font, width);
-				}
+				lines.Add(line.TrimEnd(' '));
+			}
+
+			if (anywhere)
+			{
+				return MockupText.SplitWide(lines, g, font, width);
 			}
 
 			return lines;
@@ -295,12 +315,13 @@ namespace EveOPreview.View.Windowless
 			foreach (string line in lines)
 			{
 				string rest = line;
-				while (rest.Length > 1 && MockupText.Width(g, rest, font) > width)
+				while (rest.Length > MockupText.NextChar(rest, 0) && MockupText.Width(g, rest, font) > width)
 				{
-					int take = 1;
-					while (take < rest.Length && MockupText.Width(g, rest.Substring(0, take + 1).TrimEnd(' '), font) <= width)
+					// Whole characters only: a surrogate pair (an emoji in a name) is never split (note 9)
+					int take = MockupText.NextChar(rest, 0);
+					while (take < rest.Length && MockupText.Width(g, rest.Substring(0, MockupText.NextChar(rest, take)).TrimEnd(' '), font) <= width)
 					{
-						take++;
+						take = MockupText.NextChar(rest, take);
 					}
 
 					split.Add(rest.Substring(0, take).TrimEnd(' '));
@@ -311,6 +332,12 @@ namespace EveOPreview.View.Windowless
 			}
 
 			return split;
+		}
+
+		// Where the character after the one at i starts: past a surrogate pair whole
+		private static int NextChar(string text, int i)
+		{
+			return i + (char.IsHighSurrogate(text[i]) && i + 1 < text.Length && char.IsLowSurrogate(text[i + 1]) ? 2 : 1);
 		}
 
 		/// <summary>A paragraph cut at every place a line may break: each piece keeps its trailing space.</summary>
@@ -373,7 +400,7 @@ namespace EveOPreview.View.Windowless
 		// A letter or digit that joins a name into a longer word: not an ideograph, kana or hangul syllable
 		private static bool InWord(char c)
 		{
-			return char.IsLetterOrDigit(c) && !MockupText.IsIdeograph(c);
+			return char.IsLetterOrDigit(c) && !MockupText.IsIdeograph(c) && !MockupText.IsJamo(c);
 		}
 
 		// Whether a line may break between c and next (prev before c; a space at the paragraph's start): after spaces, around CJK ideographs,
@@ -408,10 +435,16 @@ namespace EveOPreview.View.Windowless
 				return c != '—' && !MockupText.IsOpening(c);
 			}
 
-			// After a hyphen: not before a digit ("-5", LB25), nor after one that starts a word ("-Wort", LB20.1); after a dash always
+			// After a hyphen: not before a digit ("-5", LB25), nor after one that starts a word ("-Wort", LB20a, which takes U+2010 too;
+			// the); after a dash always
 			if (c == '-')
 			{
 				return !char.IsDigit(next) && prev != ' ';
+			}
+
+			if (c == '‐')
+			{
+				return prev != ' ';
 			}
 
 			if (MockupText.IsHyphen(c) || c == '—')
@@ -419,7 +452,14 @@ namespace EveOPreview.View.Windowless
 				return true;
 			}
 
-			if (!MockupText.IsIdeograph(c) && !MockupText.IsIdeograph(next))
+			// Conjoining hangul jamo make one syllable with their neighbour (LB26, LB27): no break inside it; beside other text as an ideograph
+			if ((MockupText.IsJamo(c) && (MockupText.IsJamo(next) || MockupText.IsHangulSyllable(next)))
+				|| (MockupText.IsJamo(next) && MockupText.IsHangulSyllable(c)))
+			{
+				return false;
+			}
+
+			if (!MockupText.IsIdeograph(c) && !MockupText.IsIdeograph(next) && !MockupText.IsJamo(c) && !MockupText.IsJamo(next))
 			{
 				return false;
 			}
@@ -444,6 +484,18 @@ namespace EveOPreview.View.Windowless
 			return (c >= '⺀' && c <= '鿿') || (c >= '가' && c <= '힯') || (c >= '豈' && c <= '﫿') || (c >= '＀' && c <= '￯');
 		}
 
+		// UAX #14 classes JL, JV, JT: the conjoining hangul jamo (U+1100-11FF and their extensions A and B; the 3d review's low note)
+		private static bool IsJamo(char c)
+		{
+			return (c >= 'ᄀ' && c <= 'ᇿ') || (c >= 'ꥠ' && c <= '꥿') || (c >= 'ힰ' && c <= '퟿');
+		}
+
+		// UAX #14 classes H2 and H3: a hangul syllable
+		private static bool IsHangulSyllable(char c)
+		{
+			return c >= '가' && c <= '힣';
+		}
+
 		// UAX #14 classes CL, CP, EX, IS, NS of the CJK texts: no line starts with one
 		private static bool IsClosing(char c)
 		{
@@ -454,20 +506,6 @@ namespace EveOPreview.View.Windowless
 		private static bool IsOpening(char c)
 		{
 			return "（「『【《〈〔〖〘〚‘“([{".IndexOf(c) >= 0;
-		}
-
-		/// <summary>The CSS line box of a font with a line height of factor (1.15 for the mock-up's body text), in the Graphics' px.</summary>
-		public static float LineBox(Font font, Graphics g, float factor)
-		{
-			Font regular = RegularOf(font);
-			try
-			{
-				return factor * Px(regular ?? font, g);
-			}
-			finally
-			{
-				regular?.Dispose();
-			}
 		}
 
 		/// <summary>A wrapped text: its lines from top, one line box of lineHeight each (the CSS line height), each at most width wide.</summary>

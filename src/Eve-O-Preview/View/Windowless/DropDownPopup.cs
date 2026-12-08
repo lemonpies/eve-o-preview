@@ -194,13 +194,15 @@ namespace EveOPreview.View.Windowless
 
 		/// <summary>
 		/// Where a popup of a size opens for its box (screen px): below the box at its left, the gap between; when that would leave the screen's
-		/// work area at the bottom, above the box (the browser's rule for a select list: below, else above; point)
+		/// work area at the bottom, above the box (the browser's rule for a select list: below, else above; point); moved left where it would
+		/// leave the work area at the right, never past its left
 		/// </summary>
 		internal static Point PlaceBelowOrAbove(Rectangle box, Size popup, Rectangle workArea, int gap)
 		{
 			int below = box.Bottom + gap;
 			int top = below + popup.Height > workArea.Bottom && box.Top - gap - popup.Height >= workArea.Top ? box.Top - gap - popup.Height : below;
-			return new Point(box.Left, top);
+			int left = Math.Max(workArea.Left, Math.Min(box.Left, workArea.Right - popup.Width));
+			return new Point(left, top);
 		}
 
 		/// <summary>Shows the popup 2 px below its owner's box, at its left, or above it where below leaves the screen (only on a window that is shown: never in a test).</summary>

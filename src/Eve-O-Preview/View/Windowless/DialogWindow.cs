@@ -64,9 +64,16 @@ namespace EveOPreview.View.Windowless
 		private float _buttonMin;
 		private ButtonElement _left;
 		private DialogResult _accept = DialogResult.OK;
+		// The accept button (Enter's), or null: a dialog without one accepts on Enter as before
+		private ButtonElement _acceptButton;
 		private DialogResult _cancel = DialogResult.Cancel;
 		private bool _hostsView;
 		private Form _besideOwner;
+		// The code-made title bar and footer; null once a view is hosted, which draws its own
+		private BoxElement _titleBar;
+		private BoxElement _footer;
+		// The "×" on screen: the code-made one, a hosted view's (BindHostedButtons), or null where the view draws none
+		private ButtonElement _close;
 
 		public DialogWindow(string title, DialogKind kind, IconName icon)
 		{
@@ -79,40 +86,53 @@ namespace EveOPreview.View.Windowless
 			this.KeyPreview = false;
 			this._canvas = new Canvas { Dock = DockStyle.Fill, Background = Token.DialogBorder, WindowRadius = WindowRadius };
 			this.Controls.Add(this._canvas);
-			this._canvas.AcceptAction = () => this.Finish(this._accept);
+			// Enter accepts as the accept button does, so not while that button is greyed or hidden
+			this._canvas.AcceptAction = () =>
+			{
+				if (this._acceptButton == null || this._acceptButton.IsLive)
+				{
+					this.Finish(this._accept);
+				}
+			};
 			this._canvas.CancelAction = () => this.Finish(this._cancel);
+			this._canvas.ScaleChanged += this.CanvasScaleChanged;
 
 			Element root = this._canvas.Root;
 			this._frame = root.Add(new BoxElement("Frame") { Fill = Token.WindowBack });
-			this.TitleBar = root.Add(new BoxElement("TitleBar") { Fill = Token.DialogTitleBack, BottomLine = Token.DialogTitleLine, MovesWindowOnDrag = true });
+			this._titleBar = root.Add(new BoxElement("TitleBar") { Fill = Token.DialogTitleBack, BottomLine = Token.DialogTitleLine, MovesWindowOnDrag = true });
 			bool critical = kind == DialogKind.Critical;
-			this.TitleBar.Add(new BoxElement("IconSquare")
+			this._titleBar.Add(new BoxElement("IconSquare")
 			{
 				Fill = critical ? Token.WarningIconBack : Token.DialogIconBack,
 				Border = critical ? Token.WarningIconBorder : Token.DialogIconBorder,
 				Radius = IconRadius,
 			});
-			this.TitleBar.Add(new IconElement("IconGlyph", critical ? IconName.Warn : icon, critical ? Token.WarningIconGlyph : Token.DialogIconGlyph));
-			this.TitleBar.Add(new LabelElement("Title", title, FontRole.BodyBold, Token.DialogTitle));
+			this._titleBar.Add(new IconElement("IconGlyph", critical ? IconName.Warn : icon, critical ? Token.WarningIconGlyph : Token.DialogIconGlyph));
+			this._titleBar.Add(new LabelElement("Title", title, FontRole.BodyBold, Token.DialogTitle));
 			// Its screen-reader name "Close", row bbfa773e5a (the names for icon-only elements, 2026-12-07); the caller gives the row's text in
 			// its language (CloseScreenReaderName)
-			ButtonElement close = this.TitleBar.Add(new ButtonElement("Close", string.Empty, ButtonStyle.Bare) { Icon = IconName.Cross, BareIconSize = IconRegistry.CrossWidth, LookVariant = "DialogClose", ScreenReaderName = DialogWindow.EnglishCloseName });
-			close.Clicked += (sender, e) => this.Finish(this._cancel);
-			this.Footer = root.Add(new BoxElement("Footer") { Fill = Token.DialogFooterBack, TopLine = Token.DialogFooterLine });
+			this._close = this._titleBar.Add(new ButtonElement("Close", string.Empty, ButtonStyle.Bare) { Icon = IconName.Cross, BareIconSize = IconRegistry.CrossWidth, LookVariant = "DialogClose", ScreenReaderName = DialogWindow.EnglishCloseName });
+			this._close.Clicked += (sender, e) => this.Finish(this._cancel);
+			this._footer = root.Add(new BoxElement("Footer") { Fill = Token.DialogFooterBack, TopLine = Token.DialogFooterLine });
 		}
 
 		/// <summary>The dialog's canvas (the test seam reads its elements).</summary>
 		public Canvas DialogCanvas => this._canvas;
 
-		public BoxElement TitleBar { get; }
-
-		public BoxElement Footer { get; }
-
-		/// <summary>The name a screen reader says for the close "×" (an icon-only element; README section 6).</summary>
+		/// <summary>
+		/// The name a screen reader says for the close "×" (an icon-only element; README section 6): the one on screen, a hosted view's after
+		/// HostView; null, and nothing to name, where a hosted view draws none
+		/// </summary>
 		public string CloseScreenReaderName
 		{
-			get => this._canvas.Find("Close").ScreenReaderName;
-			set => this._canvas.Find("Close").ScreenReaderName = value;
+			get => this._close?.ScreenReaderName;
+			set
+			{
+				if (this._close != null)
+				{
+					this._close.ScreenReaderName = value;
+				}
+			}
 		}
 
 		/// <summary>The message (wrapped).</summary>
@@ -163,6 +183,7 @@ namespace EveOPreview.View.Windowless
 			if (accept)
 			{
 				this._accept = result;
+				this._acceptButton = button;
 			}
 
 			if (cancel)
@@ -174,17 +195,19 @@ namespace EveOPreview.View.Windowless
 		}
 
 		/// <summary>
-		/// A hosted view's buttons (DialogFromData): its accept button answers OK, as Enter; each cancel (the other button, the record's "×")
-		/// Cancel, as Esc
+		/// A hosted view's buttons (DialogFromData): its accept button answers OK, as Enter; its other button and its "×" (close, the one
+		/// CloseScreenReaderName names; either may be null) Cancel, as Esc
 		/// </summary>
-		internal void BindHostedButtons(ButtonElement accept, IEnumerable<ButtonElement> cancels)
+		internal void BindHostedButtons(ButtonElement accept, ButtonElement cancel, ButtonElement close)
 		{
 			this._accept = DialogResult.OK;
+			this._acceptButton = accept;
 			this._cancel = DialogResult.Cancel;
+			this._close = close;
 			accept.Clicked += (sender, e) => this.Finish(DialogResult.OK);
-			foreach (ButtonElement cancel in cancels)
+			foreach (ButtonElement button in new[] { cancel, close }.Where(b => b != null))
 			{
-				cancel.Clicked += (sender, e) => this.Finish(DialogResult.Cancel);
+				button.Clicked += (sender, e) => this.Finish(DialogResult.Cancel);
 			}
 		}
 
@@ -260,7 +283,7 @@ namespace EveOPreview.View.Windowless
 		}
 
 		// hid: a dialog shown beside it closes with it
-		internal void OwnerVisibleChanged(object sender, EventArgs e)
+		private void OwnerVisibleChanged(object sender, EventArgs e)
 		{
 			if (sender is Control owner && !owner.Visible && this.Answer == DialogResult.None)
 			{
@@ -305,10 +328,23 @@ namespace EveOPreview.View.Windowless
 			base.OnFormClosed(e);
 		}
 
+		// The canvas's scale changed (the dialog moved to a screen of another DPI, also right after it was centred over its owner there): the
+		// window takes its size at the new scale, a shown one's centre kept where it stood (one not shown yet is placed as it shows)
+		private void CanvasScaleChanged(object sender, EventArgs e)
+		{
+			Point centre = new Point(this.Left + (this.Width / 2), this.Top + (this.Height / 2));
+			this.LayoutDialog();
+			if (this.Visible)
+			{
+				this.Location = new Point(centre.X - (this.Width / 2), centre.Y - (this.Height / 2));
+			}
+		}
+
 		/// <summary>
 		/// Lays every part out at the canvas's scale and language through LayoutPass, so the dialog grows by the same rules as a page: a longer
 		/// button grows into the footer's free room, a longer title widens the dialog, the message wraps and makes it taller. The window takes the
-		/// size the parts need. Called again when the language or scale changes
+		/// size the parts need. Called as the dialog loads, when it hosts a view or is shown beside its owner, and again when the canvas's scale
+		/// changes (ScaleChanged)
 		/// </summary>
 		public void LayoutDialog()
 		{
@@ -327,11 +363,11 @@ namespace EveOPreview.View.Windowless
 			LayoutResult result = pass.Arrange(width, height);
 			this.LayoutResult = result;
 			RectangleF Place(string name) => result.Bounds[name];
-			this.TitleBar.Bounds = Place("TitleBar");
+			this._titleBar.Bounds = Place("TitleBar");
 			RectangleF square = Place("IconSquare");
 			this._canvas.Find("IconSquare").Bounds = square;
 			this._canvas.Find("IconGlyph").Bounds = new RectangleF(square.Left + ((IconSize - GlyphSize) / 2f), square.Top + ((IconSize - GlyphSize) / 2f), GlyphSize, GlyphSize);
-			this._canvas.Find("Close").Bounds = Place("Close");
+			this._close.Bounds = Place("Close");
 			Element title = this._canvas.Find("Title");
 			title.Bounds = Place("Title");
 			title.LayoutLines = result.Lines["Title"];
@@ -352,7 +388,7 @@ namespace EveOPreview.View.Windowless
 				(this._custom as CustomBodyElement)?.LayoutParts();
 			}
 
-			this.Footer.Bounds = Place("Footer");
+			this._footer.Bounds = Place("Footer");
 			if (this._left != null)
 			{
 				this._left.Bounds = Place(this._left.Name);
@@ -387,6 +423,12 @@ namespace EveOPreview.View.Windowless
 			this._buttons.Clear();
 			this._message = null;
 			this._field = null;
+			this._custom = null;
+			this._left = null;
+			this._acceptButton = null;
+			this._titleBar = null;
+			this._footer = null;
+			this._close = null;
 			this._hostsView = true;
 			this._canvas.Background = Token.DialogBorder;
 			// The dialog takes the view's own size (06's New 368 x 110), never the form's first one

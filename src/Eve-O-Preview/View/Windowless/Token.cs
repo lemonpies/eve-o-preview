@@ -1,8 +1,9 @@
 namespace EveOPreview.View.Windowless
 {
 	/// <summary>
-	/// Every colour the engine draws, by its use (the values measured). A page names a token, never a colour: a colour change is an edit of
-	/// Palette.cs only (README section 6)
+	/// Every colour the engine draws, by its use (the values measured). A page names a token, never a colour: a colour change is an edit of the
+	/// palette only (README section 6): Palette.Generated.cs from the mock-ups' tokens (gen_tokens.py), the hand tokens in Palette.Controls.cs,
+	/// the state colours in Palette.States.cs
 	/// </summary>
 	public enum Token
 	{

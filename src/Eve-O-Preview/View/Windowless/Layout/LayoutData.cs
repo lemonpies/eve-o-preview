@@ -555,7 +555,10 @@ namespace EveOPreview.View.Windowless.Layout
 		[JsonProperty("mode")]
 		public string Mode { get; set; }
 
-		/// <summary>The reading that keeps it on one line (D6: a row of a list that scrolls), or null.</summary>
+		/// <summary>
+		/// The reading that keeps a one-line text on one line (D6: a row of a list that scrolls), or null; a reflow text wraps whatever it says
+		/// (the search rows, which the mock-up lets wrap and grow)
+		/// </summary>
 		[JsonProperty("oneLine")]
 		public string OneLine { get; set; }
 
@@ -627,6 +630,10 @@ namespace EveOPreview.View.Windowless.Layout
 		/// <summary>A twin's condition ("{1}=1"; several joined with ", "), an alternate's state or reading.</summary>
 		[JsonProperty("when")]
 		public string When { get; set; }
+
+		/// <summary>An alternate's own twins, as a text's (its singular, "{1}=1"); a page takes one by its slot values (TextAlternates.Alternate)</summary>
+		[JsonProperty("twins")]
+		public List<TextAlternate> Twins { get; set; }
 	}
 
 	/// <summary>One value in a slot row's slot: the slot's number, the value as the mock-up draws it, and its key (null for sample data, which stays as written).</summary>

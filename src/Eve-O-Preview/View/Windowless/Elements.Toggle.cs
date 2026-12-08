@@ -66,6 +66,8 @@ namespace EveOPreview.View.Windowless
 
 		public override AccessibleRole Role => AccessibleRole.CheckButton;
 
+		protected override bool NamedByContent => true;
+
 		protected override ElementStates OwnStates => this._on ? ElementStates.Checked : ElementStates.None;
 
 		private SizeF TrackSize => this.Style == ToggleStyle.Large ? new SizeF(LargeWidth, LargeHeight) : new SizeF(SmallWidth, SmallHeight);
@@ -200,7 +202,11 @@ namespace EveOPreview.View.Windowless
 				}
 
 				this.Invalidate();
-				this.SelectedChanged?.Invoke(this, EventArgs.Empty);
+				if (value)
+				{
+					// Only the radio that becomes the selected one, as its summary says (the others raised it too)
+					this.SelectedChanged?.Invoke(this, EventArgs.Empty);
+				}
 			}
 		}
 
@@ -217,6 +223,8 @@ namespace EveOPreview.View.Windowless
 		public override bool TakesPointer => true;
 
 		public override AccessibleRole Role => AccessibleRole.RadioButton;
+
+		protected override bool NamedByContent => true;
 
 		protected override ElementStates OwnStates => this._selected ? ElementStates.Checked : ElementStates.None;
 

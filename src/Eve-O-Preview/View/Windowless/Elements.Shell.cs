@@ -148,7 +148,8 @@ namespace EveOPreview.View.Windowless
 			}
 
 			this._focused = focused ? this._selected : -1;
-			this.Canvas?.Invalidate();
+			// Its focus mark stands on one of its items: the menu alone is repainted (performance review W8)
+			this.Invalidate();
 		}
 
 		/// <summary>Enter (and Space's release): the focused item's page opens with the press change; the open page's item pulses.</summary>
@@ -223,7 +224,7 @@ namespace EveOPreview.View.Windowless
 		{
 			this.LetGoHeldKey();
 			this._focused = index;
-			this.Canvas?.Invalidate();
+			this.Invalidate();
 		}
 
 		/// <summary>A held Space lets go without acting: the focus moved on or out, or the window lost the keyboard (the drawing's blur).</summary>

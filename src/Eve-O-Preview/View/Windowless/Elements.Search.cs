@@ -242,7 +242,7 @@ namespace EveOPreview.View.Windowless
 	public sealed class SearchResultsPopup : Form
 	{
 		public const float Gap = 2.5f;
-		public const float MaxRows = 8;
+		public const int MaxRows = 8;
 
 		private const int WS_EX_TOOLWINDOW = 0x00000080;
 		private const int WS_EX_NOACTIVATE = 0x08000000;
@@ -275,7 +275,7 @@ namespace EveOPreview.View.Windowless
 
 			this.Controls.Add(this._canvas);
 			float width = box.Bounds.Width;
-			this._list = this._canvas.Root.Add(new ResultsListElement(this) { Bounds = new RectangleF(0f, 0f, width, 0f) });
+			this._list = this._canvas.Root.Add(new ResultsListElement() { Bounds = new RectangleF(0f, 0f, width, 0f) });
 			IReadOnlyList<SearchResult> results = box.Results;
 			if (results.Count == 0)
 			{
@@ -335,13 +335,10 @@ namespace EveOPreview.View.Windowless
 		/// <summary>The results' list: the open list's frame, 06's rows that wrap, the scroll bar past 8 rows; it takes no focus.</summary>
 		private sealed class ResultsListElement : ListBoxElement
 		{
-			public ResultsListElement(SearchResultsPopup popup)
+			public ResultsListElement()
 				: base("Results", ResultRowElement.MinHeight)
 			{
-				this.Popup = popup;
 			}
-
-			public SearchResultsPopup Popup { get; }
 
 			public override bool Focusable => false;
 
@@ -353,10 +350,10 @@ namespace EveOPreview.View.Windowless
 			/// The height that shows at most a number of rows (the 2 px of the border included), at the rows' width: beside the 12 px scroll bar
 			/// where more rows follow (a row that wraps beside the bar is taller)
 			/// </summary>
-			public float ShownHeight(float rows)
+			public float ShownHeight(int rows)
 			{
 				float width = this.Bounds.Width - 2f - (this.Rows.Count > rows ? ScrollBarWidth : 0f);
-				return 2f + this.Rows.Take((int)rows).Sum(row => this.HeightOf(row, width));
+				return 2f + this.Rows.Take(rows).Sum(row => this.HeightOf(row, width));
 			}
 
 			protected override float HeightOf(ListRowElement row, float width)
@@ -396,11 +393,24 @@ namespace EveOPreview.View.Windowless
 
 			public int Index { get; }
 
+			// The list reads a row's height many times per layout (its content, whether it scrolls, each row's place): the text is wrapped once
+			// for each width and language (performance review W6)
 			public float HeightAt(float width)
 			{
-				int lines = Math.Max(1, MockupText.Wrap(this.Text, EngineFonts.Get(FontRole.Body, 1f, this.Language), Math.Max(1f, width - PadLeft - PadRight)).Count);
-				return (2f * PadTop) + (lines * EngineFonts.SizePx(FontRole.Body) * LineHeight) + 1f;
+				if (width != this._heightWidth || this.Language != this._heightLanguage || this.Text != this._heightText)
+				{
+					int lines = Math.Max(1, MockupText.Wrap(this.Text, EngineFonts.Get(FontRole.Body, 1f, this.Language), Math.Max(1f, width - PadLeft - PadRight)).Count);
+					this._height = (2f * PadTop) + (lines * EngineFonts.SizePx(FontRole.Body) * LineHeight) + 1f;
+					(this._heightWidth, this._heightLanguage, this._heightText) = (width, this.Language, this.Text);
+				}
+
+				return this._height;
 			}
+
+			private float _height;
+			private float _heightWidth = float.NaN;
+			private string _heightLanguage;
+			private string _heightText;
 
 			private string Language => this._popup._canvas.Language;
 

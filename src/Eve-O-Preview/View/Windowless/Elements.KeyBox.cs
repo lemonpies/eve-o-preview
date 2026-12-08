@@ -392,9 +392,13 @@ namespace EveOPreview.View.Windowless
 
 			if (this._box.Hotkey == Keys.None)
 			{
-				RectangleF keycap = new RectangleF(b.Left + Inset, b.Top + ((b.Height - KeycapSize) / 2f), KeycapSize, KeycapSize);
+				// The keycap and the words as one group in the middle, 5 px apart (.keybox.unset: justify-content center, gap 5px); a
+				// group wider than the room starts at the inset and its words are cut
+				float words = string.IsNullOrEmpty(this._unsetText) ? 0f : KeycapGap + (MockupText.Width(this._unsetText, context.Font(FontRole.Body)) / context.Scale);
+				float left = Math.Max(b.Left + Inset, b.Left + ((b.Width - KeycapSize - words) / 2f));
+				RectangleF keycap = new RectangleF(left, b.Top + ((b.Height - KeycapSize) / 2f), KeycapSize, KeycapSize);
 				context.Icon(IconName.Keycap, keycap, unset);
-				context.Text(this._unsetText, FontRole.Body, unset, new RectangleF(keycap.Right + KeycapGap, b.Top, Math.Max(0f, b.Right - Inset - keycap.Right - KeycapGap), b.Height));
+				context.Text(this._unsetText, FontRole.Body, unset, new RectangleF(keycap.Right + KeycapGap, b.Top, Math.Max(0f, b.Right - Inset - keycap.Right - KeycapGap), b.Height), true);
 				return;
 			}
 

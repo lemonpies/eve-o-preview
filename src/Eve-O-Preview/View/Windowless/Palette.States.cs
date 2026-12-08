@@ -41,6 +41,8 @@ namespace EveOPreview.View.Windowless
 			[(ElementKind.TextField, "Plain", StateSlot.Hover)] = new StateLook { Fill = S(60, 60, 64, 255, 255, 255), Border = S(122, 122, 130, 118, 132, 146), Text = S(240, 240, 240, 26, 26, 26) },
 			// 00:2689, light 00:2846 (.tb.prs)
 			[(ElementKind.TextField, "Plain", StateSlot.Pressed)] = new StateLook { Fill = S(46, 46, 50, 246, 250, 254), Border = S(56, 189, 248, 2, 132, 199), Text = S(240, 240, 240, 26, 26, 26) },
+			// 00:6520, light 00:6580 (.tb.dis)
+			[(ElementKind.TextField, "Plain", StateSlot.Disabled)] = new StateLook { Fill = S(42, 42, 44, 238, 238, 238), Border = S(64, 64, 68, 204, 204, 204), Text = S(120, 120, 120, 108, 108, 108) },
 			// 00:2688, light 00:2845 (.cmb.hov)
 			[(ElementKind.DropDown, "Plain", StateSlot.Hover)] = new StateLook { Fill = S(60, 60, 64, 255, 255, 255), Border = S(122, 122, 130, 118, 132, 146), Text = S(240, 240, 240, 26, 26, 26) },
 			// 00:2689, light 00:2846 (.cmb.prs)
@@ -218,7 +220,7 @@ namespace EveOPreview.View.Windowless
 			// 00:6106, light 00:6298 (.src-row.s07.ghost)
 			[(ElementKind.ListRow, "Faded", StateSlot.DragUnderWay)] = new StateLook { Border = S(76, 118, 146, 164, 192, 214) },
 			// 00:3672, light 00:3735 (.st-row.dragged)
-			[(ElementKind.ListRow, "Float", StateSlot.DragUnderWay)] = new StateLook { Fill = S(30, 68, 92, 224, 242, 254), Border = S(56, 189, 248, 2, 132, 199), Text = S(255, 255, 255, 15, 23, 42) },
+			[(ElementKind.ListRow, "Float", StateSlot.DragUnderWay)] = new StateLook { Fill = S(30, 68, 92, 224, 242, 254), Border = S(56, 189, 248, 2, 132, 199), Text = S(255, 255, 255, 15, 23, 42), Shadow = (2f, 2f, S(16, 16, 18, 198, 206, 216)) },
 			// 00:5080, light 00:5304 (.num.n01.hov)
 			[(ElementKind.NumberBox, "Plain", StateSlot.Hover)] = new StateLook { Fill = S(60, 60, 64, 255, 255, 255), Border = S(122, 122, 130, 118, 132, 146) },
 			// 00:5081, light 00:5305 (.num.n01.prs)

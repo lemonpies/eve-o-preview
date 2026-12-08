@@ -100,18 +100,37 @@ namespace EveOPreview.View.Windowless
 				return;
 			}
 
+			// Only an element that takes the pointer changes its look under it (every kind with a hover look does): an inert box, card or bar
+			// keeps its pixels, so it isn't repainted whole (performance review W1); it stays the hovered element for the pointer's moves
 			Element old = this._hovered;
 			this._hovered = hovered;
-			old?.Invalidate();
-			hovered?.Invalidate();
+			old?.HoverChanged(false);
+			hovered?.HoverChanged(true);
+			if (old?.TakesPointer == true)
+			{
+				old.Invalidate();
+			}
+
+			if (hovered?.TakesPointer == true)
+			{
+				hovered.Invalidate();
+			}
 		}
 
 		/// <summary>Whether the press under way gave the focus to the element it is on (a key box records no button with it).</summary>
 		internal bool PressBroughtFocus { get; private set; }
 
+		// The button of the press under way: another button pressed or released meanwhile neither replaces it nor ends it, a drag included
+		private MouseButtons _pressedButton;
+
 		/// <summary>A button pressed at a logical point (clicks: 2 for the second press of a double-click).</summary>
 		public void PointerDown(PointF point, MouseButtons button, int clicks = 1, bool shift = false)
 		{
+			if (this._pressed != null && button != this._pressedButton)
+			{
+				return;
+			}
+
 			this.PointerUsed();
 			Element hit = this.LiveHit(point);
 			Element actor = Canvas.ActorOf(hit);
@@ -122,6 +141,7 @@ namespace EveOPreview.View.Windowless
 			}
 
 			this._pressed = actor ?? hit;
+			this._pressedButton = button;
 			this._pressPoint = point;
 			this.PressBroughtFocus = false;
 			if (hit == null)
@@ -175,9 +195,24 @@ namespace EveOPreview.View.Windowless
 			target.Invalidate();
 		}
 
+		// Where the pointer stands over the canvas (logical px), or null when it left: a scroll or a layout moves what is under it
+		private PointF? _pointerAt;
+
+		// The element under the pointer again, where a scroll or a layout moved what stands there while the pointer stayed: its hover, the hovered
+		// list row and the cut name's tooltip follow; not during a press, whose element keeps the pointer
+		private void Rehover()
+		{
+			if (this._pointerAt is PointF at && this._pressed == null)
+			{
+				this.SetHovered(this.LiveHit(at));
+				this._hovered?.PointerHover(at);
+			}
+		}
+
 		/// <summary>The pointer moved to a logical point, with these buttons held.</summary>
 		public void PointerMove(PointF point, MouseButtons buttons)
 		{
+			this._pointerAt = point;
 			if (this._movingWindow && (buttons & MouseButtons.Left) == MouseButtons.Left && this.FindForm() is Form form)
 			{
 				Point screen = this.PointToScreen(this.ToDevice(new RectangleF(point, SizeF.Empty)).Location);
@@ -200,9 +235,24 @@ namespace EveOPreview.View.Windowless
 
 			if (this._drag != null)
 			{
+				// What the drag draws before and after the move is repainted, not the whole window (performance review W4)
+				RectangleF? before = this.DragPicture();
 				this._dropTarget = this.DropTargetAt(point);
 				this._dragPoint = point;
-				this.Invalidate();
+				RectangleF? after = this.DragPicture();
+				if (before is RectangleF was && after is RectangleF now)
+				{
+					if (was != now)
+					{
+						this.InvalidateLogical(was);
+						this.InvalidateLogical(now);
+					}
+				}
+				else
+				{
+					this.Invalidate();
+				}
+
 				return;
 			}
 
@@ -212,6 +262,11 @@ namespace EveOPreview.View.Windowless
 		/// <summary>A button released at a logical point: a click when it was pressed and released on the same live element, a drop when a drag is under way.</summary>
 		public void PointerUp(PointF point, MouseButtons button)
 		{
+			if (this._pressed != null && button != this._pressedButton)
+			{
+				return;
+			}
+
 			Element pressed = this._pressed;
 			this._pressed = null;
 			this._movingWindow = false;
@@ -245,6 +300,8 @@ namespace EveOPreview.View.Windowless
 			{
 				if (walk.Wheel(delta))
 				{
+					this._pointerAt = point;
+					this.Rehover();
 					return true;
 				}
 			}
@@ -255,6 +312,7 @@ namespace EveOPreview.View.Windowless
 		/// <summary>The pointer left the canvas.</summary>
 		public void PointerLeave()
 		{
+			this._pointerAt = null;
 			this.SetHovered(null);
 		}
 

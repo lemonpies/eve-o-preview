@@ -192,7 +192,7 @@ namespace EveOPreview.View.Windowless
 			switch (icon)
 			{
 				case IconName.Cross:
-					IconRegistry.DrawCross(g, device.Left, device.Top, device.Width / (float)CrossWidth, colour);
+					IconRegistry.DrawCross(g, device, colour);
 					return;
 				case IconName.Minimize:
 					IconRegistry.DrawBar(g, device.Left, device.Top, device.Width / (float)CrossWidth, colour);
@@ -219,25 +219,38 @@ namespace EveOPreview.View.Windowless
 		/// The mock-up's small "×" as the browser drew it (F3, F4): 6 x 5 px, two 2 px arms stepping 1 px a row and meeting in the middle
 		/// row, solid to their tips, on whole px (the scale's px for each of the mock-up's)
 		/// </summary>
-		private static void DrawCross(Graphics g, float left, float top, float scale, Color colour)
+		private static void DrawCross(Graphics g, Rectangle device, Color colour)
 		{
 			using (SolidBrush brush = new SolidBrush(colour))
 			{
-				foreach (RectangleF arm in IconRegistry.CrossArms(left, top, scale))
+				foreach (Rectangle arm in IconRegistry.CrossArms(device))
 				{
 					g.FillRectangle(brush, arm);
 				}
 			}
 		}
 
-		/// <summary>The rectangles the "×" fills, a row at a time: each row's left and right arm.</summary>
-		public static IEnumerable<RectangleF> CrossArms(float left, float top, float scale)
+		/// <summary>
+		/// The rectangles the "×" fills in its device rectangle, a row at a time: each row's left and right arm, on whole px and mirrored
+		/// exactly left to right and top to bottom at any scale (at 125 % and 150 % the arms came out uneven). Each edge is snapped from the
+		/// nearer side, so the right arm and the lower rows are the mirror of the left arm and the upper rows
+		/// </summary>
+		public static IEnumerable<Rectangle> CrossArms(Rectangle device)
 		{
+			float sx = device.Width / (float)CrossWidth;
+			float sy = device.Height / (float)CrossHeight;
+			int Snap(float value) => (int)Math.Round(value, MidpointRounding.AwayFromZero);
+			int arm = Math.Max(1, Snap(2f * sx));
+			int middle = CrossHeight / 2;
 			for (int row = 0; row < CrossHeight; row++)
 			{
 				int step = Math.Min(row, CrossHeight - 1 - row);
-				yield return new RectangleF(left + (step * scale), top + (row * scale), 2 * scale, scale);
-				yield return new RectangleF(left + ((CrossWidth - 2 - step) * scale), top + (row * scale), 2 * scale, scale);
+				int x = Snap(step * sx);
+				// The rows above the middle from the top, the ones below as their mirror from the bottom, the middle row between them
+				int top = row <= middle ? Snap(row * sy) : device.Height - Snap((CrossHeight - row) * sy);
+				int bottom = row < middle ? Snap((row + 1) * sy) : row == middle ? device.Height - Snap(middle * sy) : device.Height - Snap((CrossHeight - 1 - row) * sy);
+				yield return new Rectangle(device.Left + x, device.Top + top, arm, bottom - top);
+				yield return new Rectangle(device.Right - x - arm, device.Top + top, arm, bottom - top);
 			}
 		}
 

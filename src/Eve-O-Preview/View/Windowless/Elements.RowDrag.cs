@@ -21,9 +21,8 @@ namespace EveOPreview.View.Windowless
 	/// </summary>
 	public partial class ListRowElement
 	{
-		// --rad-cell (00 27) and the 2 px shadow (00 672)
+		// --rad-cell (00 27); its shadow is its look's (.st-row.dragged, StateLook.Shadow)
 		public const float LiftedRadius = 4f;
-		public const float LiftedShadow = 2f;
 		// .src-row.s07.ghost: opacity 0.48 (00 1594)
 		public const float FadedOpacity = 0.48f;
 		// A 1 px dashed line as the browser draws it: 3 px dashes 3 px apart
@@ -74,7 +73,11 @@ namespace EveOPreview.View.Windowless
 			if (this.Lifted)
 			{
 				StateLook lifted = Palette.Look(ElementKind.ListRow, "Float", StateSlot.DragUnderWay);
-				context.Box(new RectangleF(b.X + LiftedShadow, b.Y + LiftedShadow, b.Width, b.Height), LiftedRadius, Token.DragShadow, null);
+				if (lifted.Shadow is (float x, float y, Ink shadow))
+				{
+					context.Box(new RectangleF(b.X + x, b.Y + y, b.Width, b.Height), LiftedRadius, shadow, null);
+				}
+
 				context.Box(b, LiftedRadius, lifted.Fill, lifted.Border);
 				return true;
 			}

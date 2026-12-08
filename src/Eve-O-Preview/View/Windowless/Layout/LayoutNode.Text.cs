@@ -139,7 +139,8 @@ namespace EveOPreview.View.Windowless.Layout
 				child.MeasureWidth(pass);
 			}
 
-			this.NeedW = this.OwnNeedW(pass);
+			// A fixed-width text (02's slider value, 32 to 34) blends toward its 1280 form as a box does (B5)
+			this.NeedW = pass.Blended(this, this.OwnNeedW(pass));
 			// User data (a slot's value the page set: a profile's name) grows its text where there is room; where its row has none it gives the
 			// width up down to its drawn width and is cut, shown whole on hover or keyboard focus (the coordinator's rule of 2026-12-07; E-r9-3)
 			this.ShowsUserData = pass.TextOf(this) != this.Text.Source && this.Text.Slots.Any(s => s.Key == null);
