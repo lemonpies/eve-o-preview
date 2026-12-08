@@ -3,7 +3,6 @@ using System.Collections.Frozen;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Text;
 using EveOPreview.Configuration.Implementation;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
@@ -279,8 +278,8 @@ namespace EveOPreview.Configuration.Import
 		};
 
 		// The answers of the app-settings file beside the picked file (in the picked folder, or one folder up from a Profiles folder),
-		// those that are true or false. None for a file that is missing, the player's own app-settings file, in EVE's own folders or a link
-		// into them, over the size limit, or unreadable: the import goes on without them
+		// those that are true or false. None for a file that is missing, the player's own app-settings file, over the size limit, or
+		// unreadable: the import goes on without them
 		internal static Dictionary<string, bool> ReadPermissionAnswers(string sourcePath)
 		{
 			Dictionary<string, bool> values = new Dictionary<string, bool>(StringComparer.Ordinal);
@@ -299,12 +298,12 @@ namespace EveOPreview.Configuration.Import
 					}
 				}
 
-				if (IsOwnAppSettingsFile(path) || (ProfileImportReader.EveFolderRefusal(path) != null) || !File.Exists(path) || (new FileInfo(path).Length > ProfileImportReader.MaxFileSizeBytes))
+				if (IsOwnAppSettingsFile(path) || !File.Exists(path) || (new FileInfo(path).Length > ProfileImportReader.MaxFileSizeBytes))
 				{
 					return values;
 				}
 
-				JObject root = JObject.Parse(File.ReadAllText(path, Encoding.UTF8));
+				JObject root = JObject.Parse(ProfileImportHelpers.ReadSharedText(path));
 				foreach (string key in PermissionKeys)
 				{
 					JToken token = root.GetValue(key, StringComparison.OrdinalIgnoreCase);
@@ -323,7 +322,7 @@ namespace EveOPreview.Configuration.Import
 					values["DisableGameLogFeatures"] = true;
 				}
 			}
-			// A file that can't be read (locked, access denied, a link that loops) or is not a JSON object: no answers, as with no file
+			// A file that can't be read (locked, access denied) or is not a JSON object: no answers, as with no file
 			catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is ArgumentException || ex is NotSupportedException || ex is JsonException)
 			{
 				values.Clear();

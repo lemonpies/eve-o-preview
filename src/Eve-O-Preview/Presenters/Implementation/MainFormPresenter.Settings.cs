@@ -35,10 +35,6 @@ namespace EveOPreview.Presenters
 				{
 					this.View.ShowNotice(MainFormPresenter.ProfileHotkeyText("ProfileUnreadable", "Profile \"{0}\" couldn't be read; using defaults until restart.", this._configurationStorage.ActiveProfileName));
 				}
-				else if (this._configurationStorage.PortableProfilesGoneAtStart)
-				{
-					this.View.ShowNotice(MainFormPresenter.ProfileHotkeyText("PortableProfilesGone", "The Profiles folder next to the executable is gone; using profiles in %APPDATA%\\EVE-O Preview. Create EVE-O-Preview.portable next to the executable to go back."));
-				}
 			}
 
 

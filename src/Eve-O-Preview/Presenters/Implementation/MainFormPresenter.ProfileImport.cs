@@ -16,8 +16,6 @@ namespace EveOPreview.Presenters
 		Cancelled,
 		// The file could not be read as a configuration: nothing was changed
 		Unreadable,
-		// The file or folder lies in EVE's own folders and was not opened (ProfileImportReader.EveFolderRefusal): nothing was changed
-		EveFolder,
 		// The player confirmed, but the storage saved no profile: nothing was changed
 		NothingSaved,
 		// One profile or more were saved as new profiles (none of them is active)
@@ -64,9 +62,7 @@ namespace EveOPreview.Presenters
 			if (!report.IsValidProfile)
 			{
 				ProfileImportLog.WriteRefusal(path, report.RefusalReason);
-				return new ProfileImportOutcome(string.Equals(report.RefusalReason, ProfileImportReader.EveFolderRefusalReason, StringComparison.Ordinal)
-					? ProfileImportStatus.EveFolder
-					: ProfileImportStatus.Unreadable, null, null, report.RefusalLine, report.RefusalColumn);
+				return new ProfileImportOutcome(ProfileImportStatus.Unreadable, null, null, report.RefusalLine, report.RefusalColumn);
 			}
 
 			string baseName = !string.IsNullOrEmpty(report.DefaultProfileName) ? report.DefaultProfileName : Path.GetFileNameWithoutExtension(path);
@@ -220,8 +216,8 @@ namespace EveOPreview.Presenters
 			}
 		}
 
-		// The message for an import that saved nothing (the Profiles page and the wizard): a pick in EVE's own folders says why, and a
-		// write that failed after the player's Import blames the Profiles folder, not the file
+		// The message for an import that saved nothing (the Profiles page and the wizard): a write that failed after the player's Import
+		// blames the Profiles folder, not the file
 		// The message for the profiles of a multi-profile import that were not saved while others were: names them
 		private static string ImportNotSavedText(List<string> notSavedNames)
 		{
@@ -244,8 +240,6 @@ namespace EveOPreview.Presenters
 		{
 			switch (status)
 			{
-				case ProfileImportStatus.EveFolder:
-					return MainFormPresenter.ProfilesTabText("ImportEveFolder", "Importing from this EVE Online folder is not supported. Please move the configuration file to another folder before importing.");
 				case ProfileImportStatus.NothingSaved:
 					return MainFormPresenter.ProfilesTabText("ImportNothingSaved", "The profile could not be saved: nothing was written to the Profiles folder. Check that the folder is writable and the disk is not full.");
 				default:

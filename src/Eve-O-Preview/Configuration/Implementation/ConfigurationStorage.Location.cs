@@ -314,8 +314,6 @@ namespace EveOPreview.Configuration.Implementation
 			{
 				Program.UseAppdata = false;
 				StorageSource = StorageLocationSource.ApplicationDirectory;
-				this.AppSettings.LastStorageLocation = StorageLocationSource.ApplicationDirectory;
-				this.SaveAppSettings();
 				// The live state goes to the exe copy (it can differ from the AppData file just copied), then the watcher follows
 				this.Save(true);
 				this.WriteActiveProfilePointer(this._activeProfileName);

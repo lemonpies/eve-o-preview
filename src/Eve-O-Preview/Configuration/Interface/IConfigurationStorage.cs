@@ -47,9 +47,6 @@ namespace EveOPreview.Configuration
 		string ActiveProfileName { get; }
 		bool ActiveProfileCorruptedAtStart { get; }
 		bool ActiveProfileUnreadableAtStart { get; }
-		// The first Load found that the portable Profiles\ folder next to the exe is gone and fell back to AppData profiles:
-		// the user is notified once where profiles are now and how to go back. A default member, like the one below
-		bool PortableProfilesGoneAtStart => false;
 		// The first Load found no profile file at all (no Profiles\*.json and no legacy file to lift) and wrote the active profile
 		// from the defaults: a first run. An upgrade has profiles, so it is false there (settings GUI plan 3.10, the setup wizard).
 		// A default member: implementations that never start from nothing need not say

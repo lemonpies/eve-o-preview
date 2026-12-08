@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
 using System.Linq;
-using System.Text;
 using System.Windows.Forms;
 using EveOPreview.Configuration;
 using EveOPreview.Configuration.Implementation;
@@ -26,8 +25,7 @@ namespace EveOPreview.Configuration.Import
 			return ConvertEveApmProfile(reader, sourcePath, dialect);
 		}
 
-		// Only through Read, which has refused a folder in EVE's own folders. A file of the folder that is a link into them is skipped.
-		// The picked folder is searched, top level only, and when it holds no profile there, its Profiles subfolder is searched the same
+		// Only through Read. The picked folder is searched, top level only, and when it holds no profile there, its Profiles subfolder is searched the same
 		// way: EVE-O keeps its profiles in a Profiles folder of its config folder, which is the folder a player calls "where the config is".
 		// That is the one hop made, and only for that one name: no other subfolder is looked into, and nothing below the Profiles folder is entered either
 		private static ProfileImportReport ReadDirectory(string directoryPath)
@@ -46,13 +44,6 @@ namespace EveOPreview.Configuration.Import
 			string profilesPath = Path.Combine(directoryPath, ConfigurationStorage.PROFILES_FOLDER_NAME);
 			if (Directory.Exists(profilesPath))
 			{
-				// The subfolder takes the same check as the pick, before it is listed: it may be a link into EVE's own folders
-				string refusal = EveFolderRefusal(profilesPath);
-				if (refusal != null)
-				{
-					return new ProfileImportReport(directoryPath, false, refusal, null, null, null, null);
-				}
-
 				found = ReadFolderLevel(profilesPath);
 				if (found != null)
 				{
@@ -169,14 +160,14 @@ namespace EveOPreview.Configuration.Import
 				try
 				{
 					// A file over the size limit counts as unreadable (the import of a single file has the same limit)
-					if ((EveFolderRefusal(globalIniPath) == null) && (new FileInfo(globalIniPath).Length <= MaxFileSizeBytes))
+					if (new FileInfo(globalIniPath).Length <= MaxFileSizeBytes)
 					{
-						string globalText = File.ReadAllText(globalIniPath);
+						string globalText = ProfileImportHelpers.ReadSharedText(globalIniPath);
 						QtIniReader globalReader = QtIniReader.Parse(globalText);
 						defaultProfile = globalReader.GetString("global", "lastUsedProfile", null);
 					}
 				}
-				catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException) // Access failure reading settings.global.ini, or a link to it that loops or can't be read
+				catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException) // Access failure reading settings.global.ini
 				{
 					// Fall through, defaultProfile stays null
 				}
@@ -194,13 +185,13 @@ namespace EveOPreview.Configuration.Import
 
 				try
 				{
-					// A file over the size limit, or a link into EVE's own folders, is skipped like an unreadable one
-					if ((EveFolderRefusal(file) != null) || (new FileInfo(file).Length > MaxFileSizeBytes))
+					// A file over the size limit is skipped like an unreadable one
+					if (new FileInfo(file).Length > MaxFileSizeBytes)
 					{
 						continue;
 					}
 
-					string content = File.ReadAllText(file);
+					string content = ProfileImportHelpers.ReadSharedText(file);
 					ProfileImportReport report = ReadEveApm(content, file);
 					if (report.IsValidProfile)
 					{
@@ -208,7 +199,7 @@ namespace EveOPreview.Configuration.Import
 						profileReports[profileName] = report;
 					}
 				}
-				catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException) // Skip unreadable file in directory (a link that loops or can't be read too)
+				catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException) // Skip unreadable file in directory
 				{
 				}
 			}
@@ -225,19 +216,19 @@ namespace EveOPreview.Configuration.Import
 			{
 				try
 				{
-					// A file over the size limit, or a link into EVE's own folders, is skipped like an unreadable one
-					if ((EveFolderRefusal(file) != null) || (new FileInfo(file).Length > MaxFileSizeBytes))
+					// A file over the size limit is skipped like an unreadable one
+					if (new FileInfo(file).Length > MaxFileSizeBytes)
 					{
 						continue;
 					}
 
-					ProfileImportReport report = ReadJson(File.ReadAllText(file, Encoding.UTF8), file);
+					ProfileImportReport report = ReadJson(ProfileImportHelpers.ReadSharedText(file), file);
 					if (report.IsValidProfile)
 					{
 						reports.Add(new KeyValuePair<string, ProfileImportReport>(file, report));
 					}
 				}
-				catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException) // Skip unreadable file in directory (a link that loops or can't be read too)
+				catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException) // Skip unreadable file in directory
 				{
 				}
 			}

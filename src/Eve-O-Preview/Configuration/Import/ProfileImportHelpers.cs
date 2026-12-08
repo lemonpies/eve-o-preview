@@ -2,7 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Globalization;
+using System.IO;
 using System.Linq;
+using System.Text;
 using EveOPreview.Configuration.Implementation;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
@@ -15,6 +17,19 @@ namespace EveOPreview.Configuration.Import
 		{
 			ObjectCreationHandling = ObjectCreationHandling.Replace
 		};
+
+		// A file of the player's pick (or beside it), read whole as File.ReadAllText reads it: UTF-8, or the encoding its byte order
+		// mark names. The pick may lie in another program's folder, EVE's included, so the file is opened read only and shared for
+		// writing and deleting: the program that owns it is never kept from writing, renaming or deleting it while it is read.
+		// IO errors throw as File.ReadAllText's do
+		internal static string ReadSharedText(string path)
+		{
+			using (FileStream stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
+			using (StreamReader reader = new StreamReader(stream, Encoding.UTF8, true))
+			{
+				return reader.ReadToEnd();
+			}
+		}
 
 		public static bool TryParseColor(string str, out Color color)
 		{

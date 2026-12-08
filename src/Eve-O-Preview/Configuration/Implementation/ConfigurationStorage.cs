@@ -88,7 +88,6 @@ namespace EveOPreview.Configuration.Implementation
 		public string ActiveProfileName => this._activeProfileName;
 		public bool ActiveProfileCorruptedAtStart => this._activeProfileCorruptedAtStart;
 		public bool ActiveProfileUnreadableAtStart => this._activeProfileUnreadableAtStart;
-		public bool PortableProfilesGoneAtStart => this._portableProfilesGoneAtStart;
 		// Set by the first Load only: no profile file existed, so the active profile was written from the defaults (a first run)
 		public bool ProfileCreatedFromDefaultsAtStart => this._profileCreatedFromDefaultsAtStart;
 		// What the first start does (FirstStartDecision); Nothing unless the first Load created the profile from the defaults
@@ -96,7 +95,6 @@ namespace EveOPreview.Configuration.Implementation
 		private FirstStartDecision _firstStart = FirstStartDecision.Nothing;
 		private bool _activeProfileCorruptedAtStart;
 		private bool _activeProfileUnreadableAtStart;
-		private bool _portableProfilesGoneAtStart;
 		private bool _profileCreatedFromDefaultsAtStart;
 		// Volatile: the session block reads it on the log's writer thread
 		private volatile bool _loadedOnce;
@@ -141,7 +139,6 @@ namespace EveOPreview.Configuration.Implementation
 
 			this._activeProfileCorruptedAtStart = false;
 			this._activeProfileUnreadableAtStart = false;
-			this._portableProfilesGoneAtStart = false;
 			// A new load starts a new streak of failed or skipped saves
 			this._saveFailureLogged = false;
 			this._saveSkipLogged = false;
@@ -150,27 +147,6 @@ namespace EveOPreview.Configuration.Implementation
 			this.MigrateAppSettings();
 			// Debug mode is app-wide: the configuration every load copies into reads and writes it in these settings
 			this._thumbnailConfiguration.AppWide = this.AppSettings;
-
-			if (!this._loadedOnce)
-			{
-				if ((this.AppSettings.LastStorageLocation == StorageLocationSource.ApplicationDirectory)
-					&& (StorageSource == StorageLocationSource.DefaultAppData))
-				{
-					this._portableProfilesGoneAtStart = true;
-					LogRow("note", "the Profiles folder next to the exe is gone: the profiles are read from AppData");
-					this.AppSettings.LastStorageLocation = StorageSource;
-					this.SaveAppSettings();
-				}
-				else if (File.Exists(GetAppSettingsPath()))
-				{
-					this.AppSettings.LastStorageLocation = StorageSource;
-					this.SaveAppSettings();
-				}
-				else
-				{
-					this.AppSettings.LastStorageLocation = StorageSource;
-				}
-			}
 
 			string active = this.ReadActiveProfilePointer();
 			if (string.IsNullOrEmpty(active) || !IsValidProfileName(active) || !File.Exists(this.GetProfilePath(active)))
@@ -662,7 +638,6 @@ namespace EveOPreview.Configuration.Implementation
 		{
 			try
 			{
-				this.AppSettings.LastStorageLocation = StorageSource;
 				return this.AppSettings.Save(GetAppSettingsPath());
 			}
 			// The path helper creates the AppData folder and can throw; failed save sets SavePending and returns false
