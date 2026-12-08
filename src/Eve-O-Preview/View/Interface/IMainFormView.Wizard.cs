@@ -175,11 +175,6 @@ namespace EveOPreview.View
 		// Screen 3: how inactive clients are handled, and the previews' place
 		Action<WizardSwitchingChoice> WizardSwitchingChosen { get; set; }
 		Action<bool> WizardPreviewsOnTopChosen { get; set; }
-		// Next on the Cycle groups screen: each group the wizard made that still has no key gets the default keys (the keys are set in the
-		// Characters page's settings column, so the Cycle keys screen that asked is gone)
-		Action WizardGroupsNext { get; set; }
-		// The Done screen's note on the keys the groups the wizard made got by themselves (null: none were given)
-		Func<string> WizardCycleKeysNoticeRequested { get; set; }
 		// Screen 4: the size editor's size and lock
 		Action<WizardPreviewSize> WizardPreviewSizeChosen { get; set; }
 		// The Previews page's saved monitor for the size editor: empty when none

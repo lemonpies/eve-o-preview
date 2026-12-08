@@ -40,6 +40,9 @@ namespace EveOPreview.Configuration.Implementation
 					group.ForwardHotkeys?.RemoveAll(h => h == null);
 					group.BackwardHotkeys?.RemoveAll(h => h == null);
 				}
+
+				// One priority group: of a profile saved with several, the topmost keeps it
+				CycleGroupPriority.KeepTopmost(this.CycleGroups);
 			}
 
 			this.CleanOtherProgramsRestrictions();

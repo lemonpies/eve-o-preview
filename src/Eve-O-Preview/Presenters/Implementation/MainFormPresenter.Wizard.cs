@@ -43,10 +43,6 @@ namespace EveOPreview.Presenters
 		// The clients open when the wizard opened or since: the Cycle groups screen's characters after the ones brought in. Never counted as
 		// brought in
 		private List<string> _wizardImportTitles = new List<string>();
-		// whether the player has been told which keys the groups the wizard made got by themselves (the Done screen, or the message
-		// as the wizard closes)
-		private bool _wizardDefaultKeysTold;
-
 		// Test seam: whether the settings window is on screen as far as the wizard is concerned. null: it is
 		// (IsSettingsWindowShowing). A test never shows a window, so Visible is never true in one
 		internal Func<bool> WizardWindowShowing { get; set; }
@@ -78,9 +74,7 @@ namespace EveOPreview.Presenters
 			this.View.WizardGameLogFeaturesDisabledChosen = this.UserEdit<bool>(this.WizardChooseGameLogFeaturesDisabled);
 			this.View.WizardSwitchingChosen = this.UserEdit<WizardSwitchingChoice>(this.WizardChooseSwitching);
 			this.View.WizardPreviewsOnTopChosen = this.UserEdit<bool>(this.WizardChoosePreviewsOnTop);
-			this.View.WizardGroupsNext = this.UserEdit(this.WizardGroupsNext);
 			this.InitWizardGroups();
-			this.View.WizardCycleKeysNoticeRequested = this.WizardCycleKeysNotice;
 			this.View.WizardOutsideCheckChosen = this.UserEdit<bool>(this.WizardChooseOutsideCheck);
 			this.View.WizardPreviewSizeChosen = this.UserEdit<WizardPreviewSize>(this.WizardChoosePreviewSize);
 			this.View.WizardOpacityChosen = this.UserEdit<int>(this.WizardChooseOpacity);
@@ -219,8 +213,6 @@ namespace EveOPreview.Presenters
 			{
 				this.View.RecreateWindow();
 			}
-
-			this.GiveWizardDefaultKeysOnClose();
 
 			// the start's update check, held until now when this start opened the wizard (a later wizard run finds none held)
 			this.RunStartUpdateCheck();

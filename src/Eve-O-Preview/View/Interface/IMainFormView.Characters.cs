@@ -155,8 +155,8 @@ namespace EveOPreview.View
 	}
 
 	// The answer of the New group question (IMainFormView.PromptNewCycleGroup): the name typed (trimmed; empty: the generic name the
-	// question offered), the keys as the keys window answers them (CycleGroupKeysChoice: two empty boxes take the default pair) and whether
-	// the group resumes where it left off
+	// question offered), the keys as the keys window answers them (CycleGroupKeysChoice: two empty boxes give no keys) and whether the
+	// group resumes where it left off
 	public sealed class NewCycleGroupChoice
 	{
 		public NewCycleGroupChoice(string name, CycleGroupKeysChoice keys, bool keepPlace)
@@ -325,15 +325,15 @@ namespace EveOPreview.View
 		// First-open prompt for cycle groups on the Characters page
 		string PromptCycleGroupSetup();
 		void ShowCycleGroupsWindow(int selectedIndex = -1);
-		// the keys of a new cycle group, asked right after its name (a forward and a back box, OK and Skip). skipHint says what Skip
-		// gives. refuse is called for every key pressed into a box with (isForward, the key, the other box's key): true when the key
-		// is refused (the presenter has said why) and the box keeps the key it had
-		CycleGroupKeysChoice PromptCycleGroupKeys(string groupName, string skipHint, Func<bool, Keys, Keys, bool> refuse);
+		// the keys of a new cycle group, asked right after its name (a forward and a back box, OK and Skip; Skip gives no keys). refuse
+		// is called for every key pressed into a box with (isForward, the key, the other box's key): true when the key is refused (the
+		// presenter has said why) and the box keeps the key it had
+		CycleGroupKeysChoice PromptCycleGroupKeys(string groupName, Func<bool, Keys, Keys, bool> refuse);
 		// the one question of a new cycle group, from New group or a drop of characters on it: its name (empty gives genericName, the next
 		// free "Cycle group N"), its keys (the boxes and the refuse check of PromptCycleGroupKeys, no second way to read a key) and whether
-		// it resumes where it left off. memberCount is how many dropped characters it starts with (0 for the button); emptyKeysHint says
-		// what two empty boxes give. nameProblem says why a typed name can't be the group's (null: it can), and the window keeps asking
-		// until the name passes. Null: cancelled, and no group is made
-		NewCycleGroupChoice PromptNewCycleGroup(string genericName, int memberCount, string emptyKeysHint, Func<bool, Keys, Keys, bool> refuse, Func<string, string> nameProblem);
+		// it resumes where it left off. memberCount is how many dropped characters it starts with (0 for the button). nameProblem says why a
+		// typed name can't be the group's (null: it can), and the window keeps asking until the name passes. Null: cancelled, and no group
+		// is made
+		NewCycleGroupChoice PromptNewCycleGroup(string genericName, int memberCount, Func<bool, Keys, Keys, bool> refuse, Func<string, string> nameProblem);
 	}
 }

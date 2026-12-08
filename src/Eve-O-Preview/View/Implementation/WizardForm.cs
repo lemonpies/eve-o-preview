@@ -61,10 +61,6 @@ namespace EveOPreview.View
 		public Action<AppTheme> ThemeChosen { get; set; }
 		public Action<WizardSwitchingChoice> SwitchingChosen { get; set; }
 		public Action<bool> PreviewsOnTopChosen { get; set; }
-		// Next on the Cycle groups screen (a group the wizard made that still has no key gets the default pair)
-		public Action GroupsNext { get; set; }
-		// The Done screen's note on the keys the groups got by themselves (null or empty: none)
-		public Func<string> CycleKeysNoticeRequested { get; set; }
 		public Action<WizardPreviewSize> PreviewSizeChosen { get; set; }
 		public Action<int> OpacityChosen { get; set; }
 		public Action<bool> SnapChosen { get; set; }
@@ -343,10 +339,9 @@ namespace EveOPreview.View
 			}
 		}
 
-		// Next: the Login screens screen hands over what it shows (it starts ticked, so Next accepts that), the Characters page says it was
-		// answered (a group the wizard made that still has no key gets the default pair), and the Previews screen of a fresh profile writes
-		// the size it showed. The first page asks nothing by design: an import that needs a refused game log feature asks at its own button
-		// on the Characters page (MainFormPresenter.ConfirmGameLogFeaturesBack)
+		// Next: the Login screens screen hands over what it shows (it starts ticked, so Next accepts that), and the Previews screen of a fresh
+		// profile writes the size it showed. The first page asks nothing by design: an import that needs a refused game log feature asks at
+		// its own button on the Characters page (MainFormPresenter.ConfirmGameLogFeaturesBack)
 		private void GoNext()
 		{
 			this.CommitActiveNumericUpDown();
@@ -354,11 +349,6 @@ namespace EveOPreview.View
 			if (leaving == WizardScreenId.LoginScreens)
 			{
 				this.ReportLogin();
-			}
-
-			if (leaving == WizardScreenId.CharactersPage)
-			{
-				this.GroupsNext?.Invoke();
 			}
 
 			if (leaving == WizardScreenId.Previews)
