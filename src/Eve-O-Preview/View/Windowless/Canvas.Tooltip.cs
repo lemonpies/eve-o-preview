@@ -106,8 +106,9 @@ namespace EveOPreview.View.Windowless
 			return element;
 		}
 
-		// A cut text the keyboard focus shows, while the keyboard is in use: a focused key box's own key (also while it captures, when it draws
-		// no ring: its key stays drawn, README section 6), else a cut user-data name inside the focused element's mark
+		// A cut text the keyboard focus shows, while the keyboard is in use (README section 2's cut-name rule: the full text on hover or keyboard
+		// focus, while it is cut): a focused key box's own key (also while it captures, when it draws no ring: its key stays drawn, README
+		// section 6), else a cut user-data name inside the focused element's mark
 		private Element FocusedCutText()
 		{
 			if (this.FocusVisible && this._focused is KeyBoxElement key)

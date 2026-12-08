@@ -55,13 +55,49 @@ namespace EveOPreview.View.Windowless.Layout
 		// (LocalizationExtensions.GetString); a test gives the final translations, which the locale doesn't hold yet
 		internal static string Compose(ElementData element, string language, Func<string, string, string> row)
 		{
+			return SlotFill.Composed(element.Text, ListText.InLanguage(element.Text.Parts, language, row)) ?? element.Text.Source;
+		}
+
+		/// <summary>
+		/// A slot's composed value in a language (TextSlot.Parts), for a page that fills a slot from its own data with the record's rows (06's
+		/// unticked groups, the settings it could not read; then Canvas.SetSlot): each keyed part its own locale row (TextPart.Locale) with its
+		/// slots filled, a separator part the language's list separator, a part with no key as written
+		/// </summary>
+		public static string ComposeParts(IEnumerable<TextPart> parts, string language)
+		{
+			return ListText.ComposeParts(parts, language, LocalizationExtensions.GetString);
+		}
+
+		// The test seam, as Compose's: row gives a locale row's text in the current language
+		internal static string ComposeParts(IEnumerable<TextPart> parts, string language, Func<string, string, string> row)
+		{
+			List<TextPart> list = parts.ToList();
+			return SlotFill.Parts(list, ListText.InLanguage(list, language, row));
+		}
+
+		// A part's text in a language from its key and source: English's source and separator; else the separator's row, a keyed part's own
+		// locale row (from the parts and, inside their slots, their slots' parts: TextSlot.Parts), and a part with no row as written
+		private static Func<string, string, string> InLanguage(IEnumerable<TextPart> parts, string language, Func<string, string, string> row)
+		{
 			Dictionary<string, string> locales = new Dictionary<string, string>();
-			foreach (TextPart part in element.Text.Parts.Where(p => p.Key != null && p.Locale != null))
+			void Gather(IEnumerable<TextPart> some)
 			{
-				locales.TryAdd(part.Key, part.Locale);
+				foreach (TextPart part in some)
+				{
+					if (part.Key != null && part.Locale != null)
+					{
+						locales.TryAdd(part.Key, part.Locale);
+					}
+
+					foreach (TextSlot slot in part.Slots)
+					{
+						Gather(slot.Parts);
+					}
+				}
 			}
 
-			return SlotFill.Composed(element.Text, (key, source) =>
+			Gather(parts);
+			return (key, source) =>
 			{
 				if (language == LayoutPass.English)
 				{
@@ -74,7 +110,7 @@ namespace EveOPreview.View.Windowless.Layout
 				}
 
 				return key != null && locales.TryGetValue(key, out string locale) ? row(locale, source) : source;
-			}) ?? element.Text.Source;
+			};
 		}
 	}
 }

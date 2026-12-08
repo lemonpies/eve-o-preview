@@ -292,7 +292,8 @@ namespace EveOPreview.View.Windowless
 		}
 
 		// The fonts OwnFont made on this thread, as EngineFonts keeps its own: one per family, size and style asked for, kept for the thread's
-		// life (the installed families bound it; the low: a font made at every paint of a row)
+		// life (the low: a font made at every paint of a row). It is bounded: the installed families, times the body font's pixel sizes at the
+		// scales a window is drawn at (a few), times the four faces (the low)
 		[ThreadStatic]
 		private static Dictionary<(string Family, float Px, FontStyle Style), Font> _ownFonts;
 

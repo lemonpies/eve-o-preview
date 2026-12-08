@@ -778,7 +778,10 @@ namespace EveOPreview.View.Windowless.Layout
 		public List<int> In { get; set; } = new List<int>();
 	}
 
-	/// <summary>One value in a slot row's slot: the slot's number, the value as the mock-up draws it, and its key (null for sample data, which stays as written).</summary>
+	/// <summary>
+	/// One value in a slot row's slot: the slot's number, the value as the mock-up draws it, and its key (null for sample data, which stays as
+	/// written); or a value composed of parts (Parts)
+	/// </summary>
 	public sealed class TextSlot
 	{
 		[JsonProperty("slot")]
@@ -789,5 +792,18 @@ namespace EveOPreview.View.Windowless.Layout
 
 		[JsonProperty("key")]
 		public string Key { get; set; }
+
+		/// <summary>
+		/// A value that is itself composed (the tools' 2026-12-08T22:45Z shape; 06's "Unticked: {0}." whose {0} is a list of keyed rows, and
+		/// "Could not read {0} settings: {1}" whose {1} is a list of "{0} (line {1})" rows ending in "+ {0} more"): its parts as a composed
+		/// text's (TextData.Parts), each a keyed row with its own slots or a sample, and a list's separator parts (ListText.SeparatorKey).
+		/// Such a slot has no key of its own: its value in a language is its parts' (SlotFill.Parts)
+		/// </summary>
+		[JsonProperty("parts")]
+		public List<TextPart> Parts { get; set; } = new List<TextPart>();
+
+		/// <summary>The parts are a list: the separator parts between its items are each language's list separator (as TextData.List).</summary>
+		[JsonProperty("list")]
+		public bool List { get; set; }
 	}
 }

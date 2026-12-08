@@ -217,7 +217,8 @@ namespace EveOPreview.View.Windowless
 
 		/// <summary>
 		/// Whether its key is cut now: wider at the canvas's scale than the room Paint gives it before the "×". A cut key shows whole on hover
-		/// and on keyboard focus, in the cut-name tooltip (Canvas.TooltipSource)
+		/// and on keyboard focus, in the cut-name tooltip (Canvas.TooltipSource). A disabled box shows it on hover too: it still draws its key
+		/// cut, and the tip only reads it (it is no Tab stop, so the keyboard doesn't reach it)
 		/// </summary>
 		public bool IsCut
 		{
