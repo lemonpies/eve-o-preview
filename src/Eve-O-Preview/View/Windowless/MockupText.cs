@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Text;
@@ -118,11 +117,7 @@ namespace EveOPreview.View.Windowless
 		// The one-line widths by text and font, in two generations as TextRuns keeps its own: GDI+ measures under one lock for the whole
 		// process, so the size solver's threads waited on each other (113 s alone, 70.5 s on 24 threads). Every thread measures on a Graphics
 		// of the same kind (Measuring), so a width found by one is the width any finds
-		private static ConcurrentDictionary<(string, string, float, GraphicsUnit, FontStyle, byte), float> _widths = new ConcurrentDictionary<(string, string, float, GraphicsUnit, FontStyle, byte), float>();
-		private static ConcurrentDictionary<(string, string, float, GraphicsUnit, FontStyle, byte), float> _olderWidths = new ConcurrentDictionary<(string, string, float, GraphicsUnit, FontStyle, byte), float>();
-
-		/// <summary>How many widths a generation of the cache holds (as TextRuns.WidthsCap).</summary>
-		public const int WidthsCap = 500000;
+		private static readonly GenerationCache<(string, string, float, GraphicsUnit, FontStyle, byte), float> Widths = new GenerationCache<(string, string, float, GraphicsUnit, FontStyle, byte), float>(500000);
 
 		/// <summary>The width of a text on one line, in the font's px (the window's px: the engine's fonts are made at its scale).</summary>
 		public static float Width(string text, Font font)
@@ -132,27 +127,16 @@ namespace EveOPreview.View.Windowless
 				return 0f;
 			}
 
-			(string, string, float, GraphicsUnit, FontStyle, byte) key = (text, font.FontFamily.Name, font.Size, font.Unit, font.Style, font.GdiCharSet);
-			ConcurrentDictionary<(string, string, float, GraphicsUnit, FontStyle, byte), float> widths = MockupText._widths;
-			if (widths.TryGetValue(key, out float width))
-			{
-				return width;
-			}
+			return MockupText.Widths.Get((text, font.FontFamily.Name, font.Size, font.Unit, font.Style, font.GdiCharSet), _ => MockupText.Width(MockupText.Measuring, text, font));
+		}
 
-			if (!MockupText._olderWidths.TryGetValue(key, out width))
-			{
-				width = MockupText.Width(MockupText.Measuring, text, font);
-			}
-
-			if (widths.Count >= WidthsCap)
-			{
-				MockupText._olderWidths = widths;
-				widths = new ConcurrentDictionary<(string, string, float, GraphicsUnit, FontStyle, byte), float>();
-				MockupText._widths = widths;
-			}
-
-			widths[key] = width;
-			return width;
+		/// <summary>
+		/// The width of a text on one line measured now, past the cache (test seam: EngineRound6MockupTextTests compares every cached width with
+		/// it, so a font part missing from the cache's key shows)
+		/// </summary>
+		public static float MeasuredWidth(string text, Font font)
+		{
+			return string.IsNullOrEmpty(text) ? 0f : MockupText.Width(MockupText.Measuring, text, font);
 		}
 
 		private static float Width(Graphics g, string text, Font font)
