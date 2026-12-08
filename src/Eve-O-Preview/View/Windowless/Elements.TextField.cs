@@ -78,7 +78,19 @@ namespace EveOPreview.View.Windowless
 
 		public override ElementKind Kind => ElementKind.TextField;
 
-		public string Placeholder { get; set; }
+		/// <summary>The words of an empty box; a due layout runs first, since a layout built from a mock-up's .tb.ph re-texts it (M1).</summary>
+		public string Placeholder
+		{
+			get
+			{
+				this.Canvas?.FlushLayout();
+				return this._placeholder;
+			}
+
+			set => this._placeholder = value;
+		}
+
+		private string _placeholder;
 
 		/// <summary>Whether the layout's text is the box's placeholder (built from a mock-up's .tb.ph): a change of language re-texts it.</summary>
 		internal bool PlaceholderFromLayout { get; init; }

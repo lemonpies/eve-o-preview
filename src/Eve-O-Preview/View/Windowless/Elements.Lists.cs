@@ -179,6 +179,12 @@ namespace EveOPreview.View.Windowless
 		/// <summary>Puts every row in its place (after rows were added, moved, or the list's bounds changed).</summary>
 		public void LayoutRows()
 		{
+			// A due layout pass gives the list its bounds first: the rows wait for it (performance review M1)
+			if (this.Canvas?.AfterLayout(this, this.SettleRows) == true)
+			{
+				return;
+			}
+
 			IReadOnlyList<ListRowElement> rows = this.Rows;
 			this._scroll = Math.Min(Math.Max(0f, this._scroll), this.MaxScroll);
 			float width = this.RowsWidth(this.Scrolls);
@@ -194,6 +200,12 @@ namespace EveOPreview.View.Windowless
 		}
 
 		protected override void BoundsChanged()
+		{
+			this.SettleRows();
+		}
+
+		// The rows in their places, and a selection made before the list had its height (or while a pass was due) scrolled into view
+		private void SettleRows()
 		{
 			this.LayoutRows();
 			// A row selected before the list had its height comes into view now
@@ -240,7 +252,8 @@ namespace EveOPreview.View.Windowless
 				return;
 			}
 
-			if (this.InnerHeight <= 0f)
+			// The list's height is not known yet, or a due layout pass may change it (M1): scrolled once the rows settle
+			if (this.Canvas?.AfterLayout(this, this.SettleRows) == true || this.InnerHeight <= 0f)
 			{
 				this._scrollPending = true;
 				return;

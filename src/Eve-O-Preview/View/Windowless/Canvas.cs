@@ -67,6 +67,7 @@ namespace EveOPreview.View.Windowless
 			{
 				this._language = value ?? string.Empty;
 				this.LayOut();
+				// The due pass places the hidden boxes (M1: not a pass now); a canvas not built from data places them here
 				this.LayoutHiddenControls();
 				this.Invalidate();
 			}
@@ -275,7 +276,9 @@ namespace EveOPreview.View.Windowless
 
 		internal void InvalidateElement(Element element)
 		{
-			if (this.IsHandleCreated)
+			// Off screen nothing is repainted, and a due pass repaints the whole canvas: reading the element's bounds here would run that pass
+			// at once (performance review M1, batch-2 review finding 1)
+			if (this.OnScreen && !this._layoutDue)
 			{
 				this.Invalidate(Rectangle.Inflate(this.ToDevice(element.Bounds), this.PaintMargin, this.PaintMargin));
 			}
@@ -703,6 +706,12 @@ namespace EveOPreview.View.Windowless
 		/// <summary>An element's real control joins the canvas (a hidden text box or key box, or a hosted old page).</summary>
 		internal void AddHiddenControl(Element element, Control control)
 		{
+			// An element that left its canvas gave its hidden box away (M3): it is not added again (the batch-2 review's note 2)
+			if (control.IsDisposed)
+			{
+				throw new InvalidOperationException(element.Name + ": its hidden control was disposed when it left a canvas; an element removed from a canvas is not added again");
+			}
+
 			if (!this.Controls.Contains(control))
 			{
 				this.Controls.Add(control);
@@ -718,6 +727,12 @@ namespace EveOPreview.View.Windowless
 
 		internal void LayoutHiddenControls()
 		{
+			// A due pass places them when it runs (M1): reading the elements' bounds now would run it
+			if (this._layoutDue && !this._layingOut)
+			{
+				return;
+			}
+
 			foreach (Element element in this.Elements)
 			{
 				Control hidden = element.HiddenControl;

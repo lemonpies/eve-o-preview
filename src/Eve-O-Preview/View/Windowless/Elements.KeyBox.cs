@@ -11,7 +11,8 @@ namespace EveOPreview.View.Windowless
 	/// the right, which clears it as Backspace does. The capture itself is EVE-O's HotkeyInputControl, hidden behind the face (an empty window region; no
 	/// tooltip). While it captures, the box keeps its drawn look, set or unset, and only its border takes the accent colour: no other text, no bar, no
 	/// size change. Disabled it draws 00's .keybox.dis with its content (the keycap and words, or the key) in that look's text colour and its "×" greyed
-	/// (05:1274), and is no Tab stop (E22)
+	/// (05:1274), and is no Tab stop (E22). A box built from layout data takes its unset words only from an unset specimen; one built from a set specimen
+	/// has neither words nor a key until its page gives them (UnsetText, Hotkey: the batch-2 review's note 4)
 	/// </summary>
 	public class KeyBoxElement : Element
 	{
@@ -52,6 +53,15 @@ namespace EveOPreview.View.Windowless
 			};
 			this._box.TextChanged += (sender, e) => this.Invalidate();
 			this._box.Invalidated += (sender, e) => this.Invalidate();
+			// Space on the box reaches its hidden control, not the canvas (it is no dialog key): a box that doesn't capture starts a capture
+			this._box.KeyDown += (sender, e) =>
+			{
+				if (e.KeyData == Keys.Space && this.StartCaptureByKey())
+				{
+					e.Handled = true;
+					e.SuppressKeyPress = true;
+				}
+			};
 			// The "×": shown while a key is set
 			this._clear = this.Add(new KeyClearElement(this) { Visible = false });
 		}
@@ -75,7 +85,13 @@ namespace EveOPreview.View.Windowless
 		/// <summary>The words of an empty box ("Click to capture").</summary>
 		public string UnsetText
 		{
-			get => this._unsetText;
+			// A due layout runs first: it re-texts the unset words of a box built from layout data (M1, batch-2 review note 9)
+			get
+			{
+				this.Canvas?.FlushLayout();
+				return this._unsetText;
+			}
+
 			set
 			{
 				this._unsetText = value ?? string.Empty;
@@ -98,6 +114,33 @@ namespace EveOPreview.View.Windowless
 				base.TakeLayoutText(text);
 				this.UnsetText = text;
 			}
+		}
+
+		/// <summary>
+		/// Space or Enter on the focused box while it doesn't capture (after the "×" cleared its key, or after the time limit) starts a capture,
+		/// as a click on it does; the key that started it is not recorded (coordinator, 2026-12-08, decision (a); README section 6 "Space and
+		/// Enter act"). True when a capture started; while the box captures, Enter still accepts and Space is recorded as a key
+		/// </summary>
+		internal bool StartCaptureByKey()
+		{
+			if (!ReferenceEquals(this.Canvas?.FocusedElement, this) || !this._box.CaptureTimeLimitState.EndedAtTimeLimit)
+			{
+				return false;
+			}
+
+			this._box.StartCaptureTimeLimit();
+			return true;
+		}
+
+		// Space through the canvas (its test seam, PressKey) does what Space on the hidden box does
+		public override void Activate()
+		{
+			this.StartCaptureByKey();
+		}
+
+		internal override bool EnterKey()
+		{
+			return this.StartCaptureByKey();
 		}
 
 		/// <summary>The key's text, or none.</summary>
@@ -165,7 +208,10 @@ namespace EveOPreview.View.Windowless
 			this._clear.Bounds = new RectangleF(glyph.Left - Inset, this.Bounds.Top, this.Bounds.Right - glyph.Left + Inset, this.Bounds.Height);
 		}
 
-		/// <summary>The "×" acted (a click, Space or Enter): the key goes; the box takes the focus back from the "×", which is gone.</summary>
+		/// <summary>
+		/// The "×" acted (a click, Space or Enter): the key goes; the box takes the focus back from the "×", which is gone, and doesn't capture
+		/// (as after the time limit: the batch-2 review's note 5); Space or Enter on it then starts a capture (StartCaptureByKey)
+		/// </summary>
 		internal void ClearKey()
 		{
 			bool focused = ReferenceEquals(this.Canvas?.FocusedElement, this._clear);
@@ -228,8 +274,8 @@ namespace EveOPreview.View.Windowless
 		public override void Paint(PaintContext context)
 		{
 			ElementStates states = this.State;
-			// Disabled: 00's .keybox.dis, its content (the keycap and the unset words, or the key) in its text colour (E22); the "×" is gone
-			// (KeyClearElement)
+			// Disabled: 00's .keybox.dis, its content (the keycap and the unset words, or the key) in its text colour (E22); the "×" of a set
+			// box is drawn greyed (05:1274, light:1313; KeyClearElement)
 			bool disabled = (states & ElementStates.Disabled) != 0;
 			StateLook refused = this._refused && !disabled ? Palette.Look(ElementKind.KeyBox, "Refused", StateSlot.Refused) : null;
 			(Ink fill, Ink border, Ink text) = refused != null
