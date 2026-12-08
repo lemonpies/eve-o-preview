@@ -22,12 +22,12 @@ namespace EveOPreview.Services
 		// pointer on every mouse move, as in a single drag; the others are moved in steps, and the last step is the release
 		public const int STEP_MS = 16;
 
-		// A single drag's grid snap on release (ThumbnailView.MouseUp_Handler): the nearest grid point. A grid size below 1
-		// (never in a profile: ThumbnailConfiguration's restrictions keep it at 1 or more) leaves that coordinate as it is
+		// A single drag's grid snap on release (ThumbnailView.MouseUp_Handler): the nearest grid point. The grid is the fixed
+		// distance (ThumbnailLimits.SnapToGridDistanceX / Y), which every caller passes
 		public static Point SnapToGrid(Point location, int gridX, int gridY)
 		{
-			int x = (gridX >= 1) ? (int)Math.Round((double)location.X / (double)gridX) * gridX : location.X;
-			int y = (gridY >= 1) ? (int)Math.Round((double)location.Y / (double)gridY) * gridY : location.Y;
+			int x = (int)Math.Round((double)location.X / (double)gridX) * gridX;
+			int y = (int)Math.Round((double)location.Y / (double)gridY) * gridY;
 			return new Point(x, y);
 		}
 

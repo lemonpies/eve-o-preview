@@ -53,20 +53,7 @@ namespace EveOPreview.View
 		public bool ThumbnailSnapToGrid
 		{
 			get => this.ThumbnailSnapToGridCheckBox.Checked;
-			set
-			{
-				this.ThumbnailSnapToGridCheckBox.Checked = value;
-				this.UpdateThumbnailSnapToGridEnabledState();
-			}
-		}
-
-		private void UpdateThumbnailSnapToGridEnabledState()
-		{
-			bool enabled = this.ThumbnailSnapToGridCheckBox.Checked;
-			if (this.SnapXLabel != null) this.SnapXLabel.Enabled = enabled;
-			if (this.ThumbnailSnapToGridSizeXNumericEdit != null) this.ThumbnailSnapToGridSizeXNumericEdit.Enabled = enabled;
-			if (this.SnapYLabel != null) this.SnapYLabel.Enabled = enabled;
-			if (this.ThumbnailSnapToGridSizeYNumericEdit != null) this.ThumbnailSnapToGridSizeYNumericEdit.Enabled = enabled;
+			set => this.ThumbnailSnapToGridCheckBox.Checked = value;
 		}
 
 		private void UpdatePreventPreviewEnabledState()
@@ -74,16 +61,6 @@ namespace EveOPreview.View
 			bool enabled = this.PreventPreviewsCheckBox.Checked;
 			if (this.DoNotDisplayPreviewColour != null) this.DoNotDisplayPreviewColour.Enabled = enabled;
 			if (this.PreventPreviewColorButton != null) this.PreventPreviewColorButton.Enabled = enabled;
-		}
-		public int ThumbnailSnapToGridSizeX
-		{
-			get => (int)ThumbnailSnapToGridSizeXNumericEdit.Value;
-			set => ThumbnailSnapToGridSizeXNumericEdit.Value = value;
-		}
-		public int ThumbnailSnapToGridSizeY
-		{
-			get => (int)ThumbnailSnapToGridSizeYNumericEdit.Value;
-			set => ThumbnailSnapToGridSizeYNumericEdit.Value = value;
 		}
 
 		public void SetThumbnailSizeLimitations(Size minimumSize, Size maximumSize)

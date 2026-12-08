@@ -35,85 +35,15 @@ namespace EveOPreview.View
 				this.StopFlash();
 			}
 
-			this.ApplyBorder();
+			this._overlay.SetBorder(this._isHighlightRequested, this._highlightColor, this._highlightWidth, this._highlightDashStyle);
 			this._overlay.Invalidate();
 			this._isSizeChanged = true;
 			// The border's width moves the destination: the next refresh puts it there
 			this._followedClientSize = null;
 		}
 
-		// The hotkeys-off mark (SetHotkeysOffMark), and the overlay's PaintVersion when the mark was last put on its border or a
-		// refresh last looked at it (KeepHotkeysOffMark)
-		private bool _hotkeysOffMark;
-		private int _hotkeysOffMarkVersion = -1;
-		// Whether this preview was the client in front when the mark was last put on its border
-		private bool _hotkeysOffMarkFront;
-
-		// while the toggle-hotkeys hotkey holds the hotkeys off, every preview shows it, whatever the highlight settings: a border
-		// in this preview's highlight colour (its per-client colour, else the active-client highlight colour) and the highlight
-		// thickness, in a style that is never the player's own highlight style. It needs no new setting or colour. The player's
-		// highlight (its on/off, colour, width and style) is kept as SetHighlight set it, and is painted again as it was when the
-		// mark goes. the contract is that while the hotkeys are off a player sees both that they are off (every preview, a lone
-		// one included, shows a border its hotkeys-on look doesn't have) and which client is in front (its border's style differs
-		// from the other previews'). Only the style differs between the two marks, see HotkeysOffMarkStyle
-		public void SetHotkeysOffMark(bool on)
-		{
-			if (this._hotkeysOffMark == on)
-			{
-				return;
-			}
-
-			this._hotkeysOffMark = on;
-			this.StopFlash();
-			this.ApplyBorder();
-			this._overlay.Invalidate();
-		}
-
 		// The client in front, as the manager has it (a view without a manager is never in front)
 		private bool IsFrontClient => this._thumbnailManager?.GetActiveClient()?.Id == this.Id;
-
-		// The one place the two marks' styles are chosen: the others dashed (dotted when the player's highlight is dashed), the
-		// client in front dash-dotted (dash-dot-dotted when the player's highlight is dash-dotted). The four differ pairwise from
-		// each other and from the player's own style
-		private OutlineStyle HotkeysOffMarkStyle(bool front)
-		{
-			OutlineStyle own = this._config.ActiveClientHighlightDashStyle;
-			if (front)
-			{
-				return (own == OutlineStyle.DashDot) ? OutlineStyle.DashDotDot : OutlineStyle.DashDot;
-			}
-
-			return (own == OutlineStyle.Dash) ? OutlineStyle.Dot : OutlineStyle.Dash;
-		}
-
-		// The border the overlay paints: the hotkeys-off mark while it is on, the player's highlight otherwise
-		private void ApplyBorder()
-		{
-			if (this._hotkeysOffMark)
-			{
-				bool front = this.IsFrontClient;
-				this._overlay.SetBorder(true, this.BorderColor, this._config.ActiveClientHighlightThickness, this.HotkeysOffMarkStyle(front));
-				this._hotkeysOffMarkFront = front;
-				this._hotkeysOffMarkVersion = this._overlay.PaintVersion;
-			}
-			else
-			{
-				this._overlay.SetBorder(this._isHighlightRequested, this._highlightColor, this._highlightWidth, this._highlightDashStyle);
-			}
-		}
-
-		// A border flash (FlashBorder, Flash.cs) paints the player's highlight, and leaves it on when it ends: the mark is put back
-		// at the first refresh after the overlay changed outside a refresh, once no flash runs. Only then: each SetBorder is a
-		// repaint of the overlay. It is put again too when this preview came to the front or left it since (the mark's style
-		// says which client is in front)
-		private void KeepHotkeysOffMark()
-		{
-			if (this._hotkeysOffMark && !this.IsFlashing
-				&& ((this._overlay.PaintVersion != this._hotkeysOffMarkVersion) || (this.IsFrontClient != this._hotkeysOffMarkFront)))
-			{
-				this.ApplyBorder();
-			}
-		}
 
 		public void ClearBorder()
 		{
@@ -135,7 +65,6 @@ namespace EveOPreview.View
 
 		public void Refresh(bool forceRefresh)
 		{
-			this.KeepHotkeysOffMark();
 			this.KeepFocusMarkers();
 			this.RefreshThumbnail(forceRefresh);
 			this.HighlightThumbnail(this._isSizeChanged && (this._followedClientSize != this.ClientSize));
@@ -148,8 +77,6 @@ namespace EveOPreview.View
 			this.RefreshGlow();
 
 			this._isSizeChanged = false;
-			// A refresh sets no border: what it changed on the overlay is no flash for KeepHotkeysOffMark to undo
-			this._hotkeysOffMarkVersion = this._overlay.PaintVersion;
 		}
 
 		// The character's own label (the Label column) is drawn only while the Custom label switch is on: set while it is off, it is kept
@@ -220,11 +147,10 @@ namespace EveOPreview.View
 		// border can be painted on the client in front. Every preview, not only the one in front: a switch then only paints a
 		// border on a window that is already there, as with the switch on, and makes no window (the first switch to each client
 		// would otherwise show a new one from the switching path). A preview told to draw its border (the setting just turned
-		// off, before the next refresh clears it) has one too, and so does one that shows the hotkeys-off mark
-		// (SetHotkeysOffMark), with the setting off
+		// off, before the next refresh clears it) has one too
 		private bool NeedsOverlayForHighlight()
 		{
-			return this._config.EnableActiveClientHighlight || this._isHighlightRequested || this._hotkeysOffMark;
+			return this._config.EnableActiveClientHighlight || this._isHighlightRequested;
 		}
 
 		protected abstract void RefreshThumbnail(bool forceRefresh);
