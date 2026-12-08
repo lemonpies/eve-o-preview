@@ -336,23 +336,37 @@ namespace EveOPreview.View.Windowless.Layout
 
 		/// <summary>
 		/// The lines the text takes at a width (each line's runs placed from 0). In a flex box the elements before the text (a side-menu item's
-		/// icon) are items of their own beside it: the text wraps in its own column, so a second line starts where the text starts
+		/// icon) and after it (a text box's caret, a name chip) are items of their own beside it: the text wraps in its own column, so a second
+		/// line starts where the text starts, and an element after it stands right of the column's widest line, on the first line's runs (the
+		/// flex box centres it on its height)
 		/// </summary>
 		public IReadOnlyList<LayoutLine> Wrap(float width)
 		{
 			List<Atom> atoms = this.Atoms();
 			List<Atom> lead = this._flex ? atoms.TakeWhile(a => a.Segment.Element != null).ToList() : new List<Atom>();
-			if (lead.Count == 0 || lead.Count == atoms.Count)
+			List<Atom> rest = atoms.Skip(lead.Count).ToList();
+			int trailCount = this._flex ? Enumerable.Reverse(rest).TakeWhile(a => a.Segment.Element != null).Count() : 0;
+			List<Atom> trail = rest.Skip(rest.Count - trailCount).ToList();
+			List<Atom> middle = rest.Take(rest.Count - trailCount).ToList();
+			if (middle.Count == 0 || (lead.Count == 0 && trail.Count == 0))
 			{
 				return this.Break(atoms, width).Select(this.Place).ToList();
 			}
 
-			float column = this.LineWidth(lead) + this._gap;
-			List<List<Atom>> lines = this.Break(atoms.Skip(lead.Count).ToList(), width - column);
+			float column = lead.Count > 0 ? this.LineWidth(lead) + this._gap : 0f;
+			float tail = trail.Count > 0 ? this._gap + this.LineWidth(trail) : 0f;
+			List<List<Atom>> lines = this.Break(middle, width - column - tail);
+			if (lines.Count == 1)
+			{
+				return new List<LayoutLine> { this.Place(lead.Concat(lines[0]).Concat(trail).ToList()) };
+			}
+
 			List<LayoutLine> placed = new List<LayoutLine> { this.Place(lead.Concat(lines[0]).ToList()) };
+			float widest = placed[0].Width - column;
 			foreach (List<Atom> line in lines.Skip(1))
 			{
 				LayoutLine next = this.Place(line);
+				widest = Math.Max(widest, next.Width);
 				foreach (LayoutRun run in next.Runs)
 				{
 					run.X += column;
@@ -360,6 +374,18 @@ namespace EveOPreview.View.Windowless.Layout
 
 				next.Width += column;
 				placed.Add(next);
+			}
+
+			if (trail.Count > 0)
+			{
+				LayoutLine after = this.Place(trail);
+				foreach (LayoutRun run in after.Runs)
+				{
+					run.X += column + widest + this._gap;
+					placed[0].Runs.Add(run);
+				}
+
+				placed[0].Width = column + widest + this._gap + after.Width;
 			}
 
 			return placed;

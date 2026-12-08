@@ -555,7 +555,10 @@ namespace EveOPreview.View.Windowless.Layout
 		[JsonProperty("mode")]
 		public string Mode { get; set; }
 
-		/// <summary>The reading that keeps it on one line (D6: a row of a list that scrolls), or null.</summary>
+		/// <summary>
+		/// The reading that keeps a one-line text on one line (D6: a row of a list that scrolls), or null; a reflow text wraps whatever it says
+		/// (the search rows, which the mock-up lets wrap and grow)
+		/// </summary>
 		[JsonProperty("oneLine")]
 		public string OneLine { get; set; }
 
