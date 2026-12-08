@@ -187,7 +187,7 @@ namespace EveOPreview.View.Windowless.Layout
 			}
 
 			this.ChildrenMeasured(pass);
-			this.Measured(true);
+			this.Measured(pass, true);
 			this.AdjustNeeds(pass, true);
 		}
 
@@ -203,11 +203,11 @@ namespace EveOPreview.View.Windowless.Layout
 				child.MeasureHeight(pass);
 			}
 
-			this.Measured(false);
+			this.Measured(pass, false);
 			this.AdjustNeeds(pass, false);
 		}
 
-		private void Measured(bool horizontal)
+		private void Measured(LayoutPass pass, bool horizontal)
 		{
 			float need;
 			float least;
@@ -222,6 +222,8 @@ namespace EveOPreview.View.Windowless.Layout
 			}
 
 			need = Math.Max(this.FloorSize(horizontal), need);
+			// A fixed column the blend toward the 1280 form widens (FormBlend, B5)
+			need = horizontal ? pass.Blended(this, need) : need;
 			least = Math.Min(need, least);
 			if (horizontal)
 			{
