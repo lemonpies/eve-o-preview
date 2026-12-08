@@ -343,6 +343,8 @@ namespace EveOPreview.View.Windowless
 			else
 			{
 				this.DropTooltip();
+				// A hidden window has no pointer over it: the next pass after it shows again hovers nothing until the pointer moves
+				this.PointerLeave();
 			}
 		}
 
