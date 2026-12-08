@@ -29,7 +29,7 @@ namespace EveOPreview.View.Windowless
 		/// cut): the one under the pointer, else the one in the keyboard focus's mark (00 section 8: "on hover or keyboard focus"); drawn as 00
 		/// section 8 draws it (Canvas.Tooltip.cs)
 		/// </summary>
-		public string TooltipText => this.TooltipLabel?.Text;
+		public string TooltipText => this.TooltipLabel is LabelElement label ? Canvas.TipTextOf(label) : null;
 
 		/// <summary>The deepest shown element at a logical point (the last painted on top), the root when none.</summary>
 		public Element HitTest(PointF point)

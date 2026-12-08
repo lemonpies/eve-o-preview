@@ -124,6 +124,14 @@ namespace EveOPreview.View.Windowless.Layout
 		/// <summary>The form each one-line text takes where it doesn't fit (by element name); one line where not set.</summary>
 		public Dictionary<string, TextForm> Forms { get; } = new Dictionary<string, TextForm>();
 
+		/// <summary>The rows a list holds now, by the list's node name (a page's real entries): the list grows with them (ScrollAreaNode).</summary>
+		public Dictionary<string, int> RowCounts { get; } = new Dictionary<string, int>();
+
+		internal int? RowCountOf(string node) => !this._withoutRows && this.RowCounts.TryGetValue(node, out int rows) ? rows : (int?)null;
+
+		// While the view is measured as drawn, without the rows its lists were told (Arrange's least height)
+		private bool _withoutRows;
+
 		public IEnumerable<TextNode> TextNodes => this.Root.Descendants().OfType<TextNode>();
 
 		/// <summary>
@@ -136,6 +144,11 @@ namespace EveOPreview.View.Windowless.Layout
 		public static string LocaleText(ElementData element, string language)
 		{
 			TextData text = element.Text;
+			if (text.List)
+			{
+				return ListText.Compose(element, language);
+			}
+
 			if (text.Key == null || text.Locale == null || language == English)
 			{
 				return text.Source;
@@ -262,7 +275,19 @@ namespace EveOPreview.View.Windowless.Layout
 		{
 			this._readings.Clear();
 			this.MeasureHeight(width);
-			float arranged = Math.Max(height, this.LeastHeight);
+			float least = this.LeastHeight;
+			if (this.RowCounts.Count > 0)
+			{
+				// A list grown with its rows (R-37) takes the room the window has and gives the rest up: it never makes the window taller
+				// than the view needs with the rows it draws (06's B6: the card grows to the page bottom, then the list scrolls)
+				this._withoutRows = true;
+				this.MeasureHeight(width);
+				least = Math.Min(least, this.LeastHeight);
+				this._withoutRows = false;
+				this.MeasureHeight(width);
+			}
+
+			float arranged = Math.Max(height, least);
 			this.Root.ArrangeY(this, 0f, arranged);
 			LayoutResult result = new LayoutResult { Size = new SizeF(width * scale, arranged * scale) };
 			foreach (LayoutNode node in this.Root.Descendants())

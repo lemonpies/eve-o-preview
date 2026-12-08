@@ -89,19 +89,26 @@ namespace EveOPreview.View.Windowless
 		public int SelectedIndex
 		{
 			get => this._selected;
-			set
-			{
-				int index = value < -1 || value >= this.Rows.Count ? -1 : value;
-				if (index == this._selected)
-				{
-					return;
-				}
+			set => this.Select(value, true);
+		}
 
-				this._selected = index;
-				this.ScrollIntoView(index);
-				this.Invalidate();
-				this.SelectionChanged?.Invoke(this, EventArgs.Empty);
+		/// <summary>Selects a row, scrolled into view or (a popup row the pointer moved onto: the note) where it is.</summary>
+		internal void Select(int value, bool intoView)
+		{
+			int index = value < -1 || value >= this.Rows.Count ? -1 : value;
+			if (index == this._selected)
+			{
+				return;
 			}
+
+			this._selected = index;
+			if (intoView)
+			{
+				this.ScrollIntoView(index);
+			}
+
+			this.Invalidate();
+			this.SelectionChanged?.Invoke(this, EventArgs.Empty);
 		}
 
 		public override string Value => this._selected >= 0 && this._selected < this.Rows.Count ? this.Rows[this._selected].AccessibleNameText : null;

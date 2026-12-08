@@ -362,6 +362,42 @@ namespace EveOPreview.View.Windowless
 			g.SmoothingMode = smoothing;
 		}
 
+		/// <summary>The icon's halo: each shape filled and outlined in one colour, grown by width device px on every side.</summary>
+		public void DrawHalo(Graphics g, RectangleF device, Color colour, float width)
+		{
+			float scale = Math.Min(device.Width / this.ViewBox.Width, device.Height / this.ViewBox.Height);
+			SmoothingMode smoothing = g.SmoothingMode;
+			PixelOffsetMode offset = g.PixelOffsetMode;
+			g.SmoothingMode = SmoothingMode.AntiAlias;
+			g.PixelOffsetMode = PixelOffsetMode.Half;
+			using (Matrix matrix = new Matrix())
+			using (SolidBrush brush = new SolidBrush(colour))
+			{
+				matrix.Translate(device.X - (this.ViewBox.X * scale), device.Y - (this.ViewBox.Y * scale));
+				matrix.Scale(scale, scale);
+				foreach (Shape shape in this.Shapes)
+				{
+					using (GraphicsPath path = (GraphicsPath)shape.Path.Clone())
+					{
+						path.Transform(matrix);
+						if (shape.Fill.HasValue)
+						{
+							g.FillPath(brush, path);
+						}
+
+						float stroke = (shape.Stroke.HasValue ? shape.StrokeWidth * scale : 0f) + (2f * width);
+						using (Pen pen = new Pen(colour, stroke) { StartCap = LineCap.Round, EndCap = LineCap.Round, LineJoin = LineJoin.Round })
+						{
+							g.DrawPath(pen, path);
+						}
+					}
+				}
+			}
+
+			g.PixelOffsetMode = offset;
+			g.SmoothingMode = smoothing;
+		}
+
 		private Color Resolve(Color paint, Color colour)
 		{
 			if (paint == Color.Empty || this.FixedColourCount <= 1)

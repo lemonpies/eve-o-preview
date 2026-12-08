@@ -277,6 +277,8 @@ namespace EveOPreview.View.Windowless
 		// The overlay text's back and colour, which 02's Dummy preview draws its labels in (the font window's preview strip is gone)
 		FontPreviewBack,
 		FontPreviewText,
+		// The dark halo under a marker slot's corner marks (02 .mk-slot::before: drop-shadow rgba(0, 0, 0, 0.95))
+		MarkerHalo,
 		// generated: values in Palette.Generated.cs
 		CharactersAccBodyMkSubBorder,
 		CharactersAccBodyMkSubText,

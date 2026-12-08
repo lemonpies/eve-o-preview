@@ -105,6 +105,122 @@ namespace EveOPreview.View.Windowless
 		/// <summary>The form each one-line text takes where it doesn't fit (the size solver's choice for the language's size).</summary>
 		public Dictionary<string, TextForm> LayoutForms { get; } = new Dictionary<string, TextForm>();
 
+		private readonly Dictionary<string, int> _rowCounts = new Dictionary<string, int>();
+
+		// The slot values a page set (SetSlot), by text node and slot number
+		private readonly Dictionary<string, Dictionary<int, string>> _slotValues = new Dictionary<string, Dictionary<int, string>>();
+
+		/// <summary>
+		/// Sets a slot of an element's text built from layout data ("Active: {0}": the profile's name in slot 0; tooling review P2-2), in every
+		/// language: the layout fills it from now on. A value that is user data (a slot the record holds no row for) is cut with "…" where its
+		/// box ends and shows whole in the cut-name tooltip
+		/// </summary>
+		public void SetSlot(Element element, int slot, string value)
+		{
+			this.SetSlotValue(element, slot, value, true);
+		}
+
+		private void SetSlotValue(Element element, int slot, string value, bool userData)
+		{
+			if (!this._links.TryGetValue(element, out LayoutLink link) || link.TextNode == null)
+			{
+				throw new InvalidOperationException(element.Name + ": not built from layout data with a text, so it has no slot");
+			}
+
+			if (!this._slotValues.TryGetValue(link.TextNode, out Dictionary<int, string> values))
+			{
+				values = new Dictionary<int, string>();
+				this._slotValues[link.TextNode] = values;
+			}
+
+			values[slot] = value ?? string.Empty;
+			TextSlot recorded = this._layoutView?.Find(link.TextNode)?.Text?.Slots.FirstOrDefault(s => s.Slot == slot);
+			if (userData && element is LabelElement label && recorded != null && recorded.Key == null)
+			{
+				label.UserData = true;
+				label.NamePart = value;
+			}
+
+			this.LayOut();
+		}
+
+		/// <summary>
+		/// Sets a slot to a count (P2-2): its digits, so the text takes its singular twin for 1 (and 0 in French) and its plural row else; a
+		/// count is no name (the cut-name tooltip never shows it alone)
+		/// </summary>
+		public void SetCount(Element element, int slot, int count)
+		{
+			this.SetSlotValue(element, slot, count.ToString(System.Globalization.CultureInfo.InvariantCulture), false);
+		}
+
+		/// <summary>
+		/// Sets a slot to a clock time in the canvas's language's long time format (the footer's save time, "Saved 20:18:28"; the approved
+		/// note's "formatted for the culture"; the tools measure the same form, SlotTexts.Sample)
+		/// </summary>
+		public void SetTimeSlot(Element element, int slot, DateTime time)
+		{
+			this.SetSlot(element, slot, time.ToString("T", System.Globalization.CultureInfo.GetCultureInfo(this.Language)));
+		}
+
+		// The page's texts with the slot values it set: the twin those values choose, if any; then each "{n}" of the language's row, or in a
+		// text drawn with its sample value (English's source), that sample
+		private LayoutTexts WithSlots(LayoutTexts texts)
+		{
+			if (this._slotValues.Count == 0)
+			{
+				return texts;
+			}
+
+			return (element, language) =>
+			{
+				string text = texts(element, language);
+				if (text == null || !this._slotValues.TryGetValue(element.Name, out Dictionary<int, string> values))
+				{
+					return text;
+				}
+
+				// The values may make it its twin (one character, not two: P1-5; none in French for 0 too), or a drawn twin its plural; the
+				// rows have the same markers
+				TextAlternate row = TextAlternates.RowFor(element.Text, values, language);
+				if (row != null)
+				{
+					text = TextAlternates.Text(row, language, text);
+				}
+
+				foreach (KeyValuePair<int, string> value in values)
+				{
+					string marker = "{" + value.Key.ToString(System.Globalization.CultureInfo.InvariantCulture) + "}";
+					TextSlot sample = element.Text?.Slots.FirstOrDefault(s => s.Slot == value.Key);
+					if (text.Contains(marker, StringComparison.Ordinal))
+					{
+						text = text.Replace(marker, value.Value, StringComparison.Ordinal);
+					}
+					else if (sample != null && !string.IsNullOrEmpty(sample.Source))
+					{
+						int at = text.IndexOf(sample.Source, StringComparison.Ordinal);
+						text = at < 0 ? text : text.Substring(0, at) + value.Value + text.Substring(at + sample.Source.Length);
+					}
+				}
+
+				return text;
+			};
+		}
+
+		/// <summary>
+		/// The seam of a list's row count (06's B6): a list built from layout data holds this many rows; it grows by their height to the
+		/// page's bottom and scrolls past that. The page tells it whenever it fills the list
+		/// </summary>
+		public void SetRowCount(string node, int rows)
+		{
+			if (this._rowCounts.TryGetValue(node, out int was) && was == rows)
+			{
+				return;
+			}
+
+			this._rowCounts[node] = rows;
+			this.LayOut();
+		}
+
 		/// <summary>Lays the canvas's elements out from a view's data (PageFromData calls it once the tree is built).</summary>
 		public void UseLayout(ViewData view, LayoutTexts texts, IReadOnlyDictionary<Element, LayoutLink> links)
 		{
@@ -187,6 +303,17 @@ namespace EveOPreview.View.Windowless
 			this.SyncTooltip();
 		}
 
+		// A canvas laid out at its window's size lays out again when that size changes (1173's R8-8: the window asked for it on its Resize); one
+		// laid out at its own size sets the window's size itself
+		protected override void OnResize(EventArgs e)
+		{
+			base.OnResize(e);
+			if (!this.LaysOutAtOwnSize)
+			{
+				this.LayOut();
+			}
+		}
+
 		protected override void OnVisibleChanged(EventArgs e)
 		{
 			base.OnVisibleChanged(e);
@@ -220,10 +347,15 @@ namespace EveOPreview.View.Windowless
 			}
 
 			float scale = this.EngineScale;
-			LayoutPass pass = new LayoutPass(view, this._language, this._layoutTexts);
+			LayoutPass pass = new LayoutPass(view, this._language, this.WithSlots(this._layoutTexts));
 			foreach (KeyValuePair<string, TextForm> form in this.LayoutForms)
 			{
 				pass.Forms[form.Key] = form.Value;
+			}
+
+			foreach (KeyValuePair<string, int> rows in this._rowCounts)
+			{
+				pass.RowCounts[rows.Key] = rows.Value;
 			}
 
 			float width;
@@ -289,6 +421,11 @@ namespace EveOPreview.View.Windowless
 				{
 					element.LayoutPlaces = link.Places.Where(p => result.Bounds.ContainsKey(p.Value)).ToDictionary(p => p.Key, p => result.Bounds[p.Value]);
 				}
+			}
+
+			foreach (Element element in this.Elements.ToList())
+			{
+				element.LaidOut();
 			}
 		}
 

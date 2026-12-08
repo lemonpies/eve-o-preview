@@ -16,7 +16,7 @@ namespace EveOPreview.View.Windowless
 	public partial class Canvas : Control
 	{
 		private readonly RootElement _root;
-		private float? _testScale;
+		private float? _givenScale;
 		private Palette _palette;
 		private string _language = EngineFonts.CurrentLanguage;
 		private Element _hovered;
@@ -74,16 +74,26 @@ namespace EveOPreview.View.Windowless
 			}
 		}
 
-		/// <summary>The engine's scale: the window's DPI over 96, or the test's (SetTestScale).</summary>
-		public float EngineScale => this._testScale ?? (this.DeviceDpi / 96f);
+		/// <summary>The engine's scale: the window's DPI over 96, or the one its window gives it (UseScale) or a test's (SetTestScale).</summary>
+		public float EngineScale => this._givenScale ?? (this.DeviceDpi / 96f);
 
-		/// <summary>The test seam of scaling: the canvas lays out and draws at this scale (1.5 for 150 %); only tests set it.</summary>
-		internal void SetTestScale(float scale)
+		/// <summary>
+		/// The scale the canvas's window gives it, where that isn't the DPI's (the settings window scaled by its own factor; 1173's R8-8: the
+		/// window called the test seam for it): the canvas lays out and draws at it from now on
+		/// </summary>
+		public void UseScale(float scale)
 		{
-			this._testScale = scale;
+			this._givenScale = scale;
 			this.LayOut();
+			// The due pass places the hidden boxes (M1); a canvas not built from data places them here
 			this.LayoutHiddenControls();
 			this.Invalidate();
+		}
+
+		/// <summary>The test seam of scaling: the canvas lays out and draws at this scale (1.5 for 150 %), as UseScale does.</summary>
+		internal void SetTestScale(float scale)
+		{
+			this.UseScale(scale);
 		}
 
 		/// <summary>A logical size in device px at the canvas's scale.</summary>
@@ -276,6 +286,9 @@ namespace EveOPreview.View.Windowless
 
 		internal void InvalidateElement(Element element)
 		{
+			// What a screen reader reached in it may have changed
+			this.AccessibleChanged(element);
+
 			// A user-data name that changed (its text or its place) may start or stop being cut: the tooltip follows it (performance review W7)
 			if (element is LabelElement name && name.UserData)
 			{
@@ -323,6 +336,11 @@ namespace EveOPreview.View.Windowless
 				element?.FocusChanged(true);
 				old?.Invalidate();
 				element?.Invalidate();
+				for (Element walk = element?.Parent; walk != null; walk = walk.Parent)
+				{
+					walk.ShowDescendant(element);
+				}
+
 				this.FocusMoved();
 				this.SyncTooltip();
 			}
@@ -657,7 +675,7 @@ namespace EveOPreview.View.Windowless
 					}
 				}
 
-				this._accessible.Remove(gone);
+				this.ForgetAccessible(gone);
 			}
 		}
 
@@ -671,8 +689,8 @@ namespace EveOPreview.View.Windowless
 		/// <summary>The element whose popup (a list or a menu) is open, or null.</summary>
 		public Element OpenPopupOwner => this._openPopup?.Anchor;
 
-		/// <summary>The test scale, if a test set one (a popup takes its owner's).</summary>
-		internal float? TestScale => this._testScale;
+		/// <summary>The scale the window (UseScale) or a test gave the canvas, if one did: a popup takes its owner's.</summary>
+		internal float? GivenScale => this._givenScale;
 
 		internal void PopupOpened(IPopupOwner owner)
 		{

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Globalization;
 using System.Linq;
 
 namespace EveOPreview.View.Windowless.Layout
@@ -54,6 +55,12 @@ namespace EveOPreview.View.Windowless.Layout
 
 		/// <summary>Whether it is, or holds, a body that scrolls past the ceiling: only such a box gives up height in a capped window.</summary>
 		internal bool HoldsScrollBody => this._holdsScrollBody ??= this is ScrollBodyNode || this.Children.Any(c => c.HoldsScrollBody);
+
+		/// <summary>A list that grew with its rows past its drawn height (ScrollAreaNode with a row count): it gives that height up where there is no room.</summary>
+		internal virtual bool GrowsWithRows => false;
+
+		/// <summary>Whether the node, or one inside it, can give up height in a column that has too little: a scrolling body, a list grown with its rows.</summary>
+		internal bool Shrinks => this.HoldsScrollBody || this.GrowsWithRows || this.Children.Any(c => c.Shrinks);
 
 		public IEnumerable<LayoutNode> Descendants()
 		{
@@ -163,7 +170,7 @@ namespace EveOPreview.View.Windowless.Layout
 		{
 			foreach (LayoutNode child in this.Children)
 			{
-				child.ArrangeX(pass, this.AnchoredX(child), child.NeedW);
+				child.ArrangeX(pass, this.AnchoredX(child), this.AnchoredWidth(child));
 			}
 		}
 
@@ -171,33 +178,94 @@ namespace EveOPreview.View.Windowless.Layout
 		{
 			foreach (LayoutNode child in this.Children)
 			{
-				child.ArrangeY(pass, this.AnchoredY(child), child.NeedH);
+				child.ArrangeY(pass, this.AnchoredY(child), this.AnchoredHeight(child));
 			}
 		}
 
-		/// <summary>An absolute child's left: from the side it is anchored to (a right anchor follows the parent's right edge and grows left).</summary>
+		/// <summary>
+		/// An absolute child's left: from the side it is anchored to (a right anchor follows the parent's right edge and grows left), at its
+		/// recorded offset (which holds a transform's move too); an inset given in % of the parent (calc(50% + 1px): 07's
+		/// .wstep.cur.half-l:before) moves by its share of what the parent grew (POINT 1 note). A text in the flow placed at its recorded
+		/// offset keeps the edge its record names (text.anchor): its right edge or its centre, as far from the parent's as drawn, growing away
+		/// from it (decision (c), E-r9-3; a flex row places its own by its justify-content)
+		/// </summary>
 		protected float AnchoredX(LayoutNode child)
 		{
 			string[] inset = child.Data.Abs;
+			float grown = this.Bounds.Width - this.Floor.Width;
+			string anchor = inset == null ? child.Data.Text?.Anchor : null;
+			if (anchor == "right")
+			{
+				return this.Bounds.Right - (this.Floor.Right - child.Floor.Right) - this.AnchoredWidth(child);
+			}
+
+			if (anchor == "centre")
+			{
+				float middle = this.Bounds.X + (this.Bounds.Width / 2f) + ((child.Floor.X + (child.Floor.Width / 2f)) - (this.Floor.X + (this.Floor.Width / 2f)));
+				return middle - (this.AnchoredWidth(child) / 2f);
+			}
+
 			bool right = inset != null && inset[1] != "auto" && inset[3] == "auto";
 			if (right)
 			{
-				return this.Bounds.Right - (this.Floor.Right - child.Floor.Right) - child.NeedW;
+				return this.Bounds.Right - (this.Floor.Right - child.Floor.Right) - (LayoutNode.Share(inset[1]) * grown) - this.AnchoredWidth(child);
 			}
 
-			return this.Bounds.X + (child.Floor.X - this.Floor.X);
+			return this.Bounds.X + (child.Floor.X - this.Floor.X) + (inset == null ? 0f : LayoutNode.Share(inset[3]) * grown);
 		}
 
 		protected float AnchoredY(LayoutNode child)
 		{
 			string[] inset = child.Data.Abs;
+			float grown = this.Bounds.Height - this.Floor.Height;
 			bool bottom = inset != null && inset[2] != "auto" && inset[0] == "auto";
 			if (bottom)
 			{
-				return this.Bounds.Bottom - (this.Floor.Bottom - child.Floor.Bottom) - child.NeedH;
+				return this.Bounds.Bottom - (this.Floor.Bottom - child.Floor.Bottom) - (LayoutNode.Share(inset[2]) * grown) - this.AnchoredHeight(child);
 			}
 
-			return this.Bounds.Y + (child.Floor.Y - this.Floor.Y);
+			return this.Bounds.Y + (child.Floor.Y - this.Floor.Y) + (inset == null ? 0f : LayoutNode.Share(inset[0]) * grown);
+		}
+
+		/// <summary>
+		/// An absolute child's width: set on both sides with no width of its own (left and right, width auto: 07's .half-l::before, left
+		/// calc(50% + 1px), right 4px), it stretches between them: its recorded width and what the parent grew, less the insets' shares of it;
+		/// else its own need
+		/// </summary>
+		protected float AnchoredWidth(LayoutNode child)
+		{
+			string[] inset = child.Data.Abs;
+			if (inset != null && inset[1] != "auto" && inset[3] != "auto" && (child.Data.SpecW == null || child.Data.SpecW == "auto"))
+			{
+				float grown = this.Bounds.Width - this.Floor.Width;
+				return Math.Max(0f, child.Floor.Width + (grown * (1f - LayoutNode.Share(inset[1]) - LayoutNode.Share(inset[3]))));
+			}
+
+			return child.NeedW;
+		}
+
+		protected float AnchoredHeight(LayoutNode child)
+		{
+			string[] inset = child.Data.Abs;
+			if (inset != null && inset[0] != "auto" && inset[2] != "auto" && (child.Data.SpecH == null || child.Data.SpecH == "auto"))
+			{
+				float grown = this.Bounds.Height - this.Floor.Height;
+				return Math.Max(0f, child.Floor.Height + (grown * (1f - LayoutNode.Share(inset[0]) - LayoutNode.Share(inset[2]))));
+			}
+
+			return child.NeedH;
+		}
+
+		/// <summary>The share of the parent's size a CSS inset takes: "50%" and "calc(50% + 1px)" 0.5; "4px", "auto" and any other form 0.</summary>
+		internal static float Share(string value)
+		{
+			if (string.IsNullOrEmpty(value))
+			{
+				return 0f;
+			}
+
+			System.Text.RegularExpressions.Match percent = System.Text.RegularExpressions.Regex.Match(value, @"(-?\d+(?:\.\d+)?)%");
+			return percent.Success && float.TryParse(percent.Groups[1].Value, NumberStyles.Float, CultureInfo.InvariantCulture, out float share) ? share / 100f : 0f;
 		}
 
 		// ------------------------------------------------------------------ box edges

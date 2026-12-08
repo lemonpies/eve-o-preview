@@ -41,6 +41,16 @@ namespace EveOPreview.View.Windowless.Layout
 		[JsonProperty("views")]
 		public List<ViewData> Views { get; set; } = new List<ViewData>();
 
+		/// <summary>The page's rows no view draws (1175's R6-3: each its key and locale key), which the page's code shows by key (FileText).</summary>
+		[JsonProperty("texts")]
+		public List<TextAlternate> Texts { get; set; } = new List<TextAlternate>();
+
+		/// <summary>A row of the page no view draws, by its key; null where the record lists none.</summary>
+		public TextAlternate FileText(string key)
+		{
+			return this.Texts.FirstOrDefault(t => string.Equals(t.Key, key, StringComparison.Ordinal));
+		}
+
 		public ViewData View(string name)
 		{
 			return this.Views.FirstOrDefault(v => v.Name == name) ?? throw new KeyNotFoundException($"{this.Page} has no view {name}");
@@ -52,6 +62,7 @@ namespace EveOPreview.View.Windowless.Layout
 			foreach (ViewData view in data.Views)
 			{
 				view.Root.Link(null);
+				view.Page = data.Page;
 			}
 
 			return data;
@@ -116,6 +127,10 @@ namespace EveOPreview.View.Windowless.Layout
 		[JsonProperty("root")]
 		public ElementData Root { get; set; }
 
+		/// <summary>The page whose record holds the view ("04-cycle-groups"); none for a view made in code.</summary>
+		[JsonIgnore]
+		public string Page { get; set; }
+
 		public SizeF Size => new SizeF(this.SizeValues[0], this.SizeValues[1]);
 
 		public SizeF Probe => new SizeF(this.ProbeValues[0], this.ProbeValues[1]);
@@ -136,6 +151,24 @@ namespace EveOPreview.View.Windowless.Layout
 	{
 		[JsonProperty("name")]
 		public string Name { get; set; }
+
+		/// <summary>
+		/// Its stable id (the tooling review's P1-3, 1175's import): the same element has the same id in every view of its window, and a page's
+		/// generated names file binds by it; none in a record imported before it
+		/// </summary>
+		[JsonProperty("id")]
+		public string Id { get; set; }
+
+		/// <summary>What a page finds the element by in what PageFromData built: its stable id, or its name where it has none.</summary>
+		[JsonIgnore]
+		public string Key => this.Id ?? this.Name;
+
+		/// <summary>
+		/// A drawn list's whole entry list (list-entries.tsv; 06's profile icon list): each entry with its text key, its English text and
+		/// its locale key; the rows the list draws are some of them (the tooling review's P1-7). None on other elements
+		/// </summary>
+		[JsonProperty("entries")]
+		public List<EntryData> Entries { get; set; }
 
 		/// <summary>The ElementKind's name, "Box" for a layout box, "-" for the mock-up document's own furniture.</summary>
 		[JsonProperty("kind")]
@@ -247,6 +280,14 @@ namespace EveOPreview.View.Windowless.Layout
 		/// <summary>The IconRegistry name of an icon or a font glyph ("Logo" for EVE-O's original icon).</summary>
 		[JsonProperty("icon")]
 		public string Icon { get; set; }
+
+		/// <summary>A glyph's letter-spacing in logical px, after each character (02's grips "⋮⋮": -1), or null.</summary>
+		[JsonProperty("glyphSpacing")]
+		public float? GlyphSpacing { get; set; }
+
+		/// <summary>A picture of the icon registry the element shows (PictureName: an official CCP symbol in a marker slot), or null.</summary>
+		[JsonProperty("picture")]
+		public string Picture { get; set; }
 
 		/// <summary>
 		/// A text of symbols only that no IconName and no kind draws (a grip "⋮⋮", a rank "#", a "▲"): the glyph rule draws it as text centred in
@@ -382,6 +423,24 @@ namespace EveOPreview.View.Windowless.Layout
 		public string Token { get; set; }
 	}
 
+	/// <summary>One entry of a drawn list (ElementData.Entries).</summary>
+	public sealed class EntryData
+	{
+		[JsonProperty("key")]
+		public string Key { get; set; }
+
+		/// <summary>Its English text.</summary>
+		[JsonProperty("src")]
+		public string Source { get; set; }
+
+		[JsonProperty("locale")]
+		public string Locale { get; set; }
+
+		/// <summary>What a page stores for it (list-entries.tsv's value column, 1175); its text key where the record gives none.</summary>
+		[JsonProperty("value")]
+		public string Value { get; set; }
+	}
+
 	/// <summary>
 	/// An element's box-shadow as the importer records it: its offset, blur and spread in px, whether it draws inside the border (inset),
 	/// and the token whose dark and light values are its colours
@@ -456,6 +515,34 @@ namespace EveOPreview.View.Windowless.Layout
 		[JsonProperty("slots")]
 		public List<TextSlot> Slots { get; set; } = new List<TextSlot>();
 
+		/// <summary>
+		/// The text's twins: a row the text becomes for some slot values, as its singular ("{1}=1": one character); the layout takes it
+		/// while a page's values match (TextAlternates, the tooling review's P1-5)
+		/// </summary>
+		[JsonProperty("twins")]
+		public List<TextAlternate> Twins { get; set; } = new List<TextAlternate>();
+
+		/// <summary>
+		/// The rows no view draws that stand in this text (an undrawn state, a mechanical gap row; P1-5): each with its key, locale key and
+		/// when; a page takes one by its when (TextAlternates.Text)
+		/// </summary>
+		[JsonProperty("alternates")]
+		public List<TextAlternate> Alternates { get; set; } = new List<TextAlternate>();
+
+		/// <summary>
+		/// A drawn singular twin's plural row (1175's text.singularOf: its key and the twin's when): the text becomes it while a page's slot
+		/// values don't meet the when (a count of 5 in "1 member"); its locale key is the row's own (Windowless.t.key) where the record gives none
+		/// </summary>
+		[JsonProperty("singularOf")]
+		public TextAlternate SingularOf { get; set; }
+
+		/// <summary>
+		/// The edge the text keeps when its language or a slot's value makes it longer: left, right or centre (1175's decision (b), from the
+		/// drawing's CSS; the coordinator's decision (c), 1173's E-r9-3); none in a record imported before it (left)
+		/// </summary>
+		[JsonProperty("anchor")]
+		public string Anchor { get; set; }
+
 		/// <summary>The drawn number of each of the row's inline markers, by the row's own number (SlotFill).</summary>
 		[JsonProperty("markers")]
 		public Dictionary<int, int> Markers { get; set; } = new Dictionary<int, int>();
@@ -479,6 +566,25 @@ namespace EveOPreview.View.Windowless.Layout
 		[JsonProperty("parts")]
 		public List<TextPart> Parts { get; set; } = new List<TextPart>();
 
+		/// <summary>
+		/// A list of texts that each have a row (03's "Label, Hotkey (F5), Custom Preview"): its parts are the items and, between them, the
+		/// reserved separator part (key list-separator), joined in each language by its own separator ((a); ListText)
+		/// </summary>
+		[JsonProperty("list")]
+		public bool List { get; set; }
+
+		/// <summary>Drawn with a line through it (text-decoration line-through: 01's forgotten account name).</summary>
+		[JsonProperty("strike")]
+		public bool Strike { get; set; }
+
+		/// <summary>Drawn in the italic face (font-style italic).</summary>
+		[JsonProperty("italic")]
+		public bool Italic { get; set; }
+
+		/// <summary>CSS letter-spacing in logical px, after each character (0: none).</summary>
+		[JsonProperty("letterSpacing")]
+		public float LetterSpacing { get; set; }
+
 		/// <summary>Whether the text is composed of translated parts: it is translated, so it isn't drawn as in English.</summary>
 		public bool Composed => this.Parts.Any(p => p.Key != null);
 
@@ -500,6 +606,23 @@ namespace EveOPreview.View.Windowless.Layout
 		/// </summary>
 		[JsonProperty("slots")]
 		public List<TextSlot> Slots { get; set; } = new List<TextSlot>();
+	}
+
+	/// <summary>
+	/// A row standing in a text: a twin (for some slot values), an alternate (TextData.Twins, TextData.Alternates), the plural a drawn twin
+	/// is the singular of (TextData.SingularOf), or a page's row no view draws (LayoutData.Texts)
+	/// </summary>
+	public sealed class TextAlternate
+	{
+		[JsonProperty("key")]
+		public string Key { get; set; }
+
+		[JsonProperty("locale")]
+		public string Locale { get; set; }
+
+		/// <summary>A twin's condition ("{1}=1"; several joined with ", "), an alternate's state or reading.</summary>
+		[JsonProperty("when")]
+		public string When { get; set; }
 	}
 
 	/// <summary>One value in a slot row's slot: the slot's number, the value as the mock-up draws it, and its key (null for sample data, which stays as written).</summary>

@@ -69,6 +69,15 @@ namespace EveOPreview.View.Windowless
 		/// <summary>Draws the lines in a colour between two of the palette's (a side-menu item while its press animation runs).</summary>
 		public static void Draw(PaintContext context, IReadOnlyList<LayoutLine> lines, Color ink, FontRole? role = null, string value = null, float cutAt = 0f)
 		{
+			LayoutText.Draw(context, lines, ink, role, value, cutAt, default);
+		}
+
+		/// <summary>
+		/// Draws the lines in a style beside the role: italic, letter-spaced, struck through (step 3); namePart: the user data inside a fixed
+		/// text, which alone is cut where the text passes cutAt
+		/// </summary>
+		public static void Draw(PaintContext context, IReadOnlyList<LayoutLine> lines, Color ink, FontRole? role, string value, float cutAt, TextStyle style, string namePart = null)
+		{
 			if (lines == null)
 			{
 				return;
@@ -86,7 +95,37 @@ namespace EveOPreview.View.Windowless
 
 					string text = value ?? run.Text;
 					float maxWidth = cutAt > 0f ? (cutAt - run.TextLeft) * scale : 0f;
-					MockupText.DrawLine(context.Graphics, text, context.Font(role ?? run.Role), ink, run.TextLeft * scale, line.Top * scale, line.Height * scale, maxWidth);
+					Font font = context.Font(role ?? run.Role, style.Italic);
+					// R-35: a slot's user data is cut in its own part, so the fixed words before and after it stay whole
+					int at = string.IsNullOrEmpty(namePart) || style.Spacing != 0f || !MockupText.IsCut(text, font, maxWidth) ? -1 : text.IndexOf(namePart, StringComparison.Ordinal);
+					if (at >= 0)
+					{
+						string before = text.Substring(0, at);
+						string after = text.Substring(at + namePart.Length);
+						text = before + MockupText.Cut(namePart, font, maxWidth - MockupText.Width(before, font) - MockupText.Width(after, font)) + after;
+						maxWidth = MockupText.IsCut(text, font, maxWidth) ? maxWidth : 0f;
+					}
+
+					if (style.Spacing != 0f)
+					{
+						MockupText.DrawSpaced(context.Graphics, text, font, ink, run.TextLeft * scale, line.Top * scale, line.Height * scale, style.Spacing * scale);
+					}
+					else
+					{
+						MockupText.DrawLine(context.Graphics, text, font, ink, run.TextLeft * scale, line.Top * scale, line.Height * scale, maxWidth);
+					}
+
+					if (style.Strike)
+					{
+						// Across the run's text as drawn, to the cut where it is cut
+						(float y, float thickness) = MockupText.Strike(context.Graphics, font, line.Top * scale, line.Height * scale);
+						float right = Math.Min(run.TextLeft * scale + MockupText.Width(text, font, style.Spacing * scale), maxWidth > 0f ? (run.TextLeft * scale) + maxWidth : float.MaxValue);
+						using (SolidBrush brush = new SolidBrush(ink))
+						{
+							context.Graphics.FillRectangle(brush, (float)Math.Round(run.TextLeft * scale), y, (float)Math.Round(right - (run.TextLeft * scale)), thickness);
+						}
+					}
+
 					if (value != null)
 					{
 						return;
@@ -95,4 +134,7 @@ namespace EveOPreview.View.Windowless
 			}
 		}
 	}
+
+	/// <summary>A text's style beside its role, as the record gives it (text.italic, text.letterSpacing, text.strike; step 3).</summary>
+	public readonly record struct TextStyle(bool Italic, float Spacing, bool Strike);
 }

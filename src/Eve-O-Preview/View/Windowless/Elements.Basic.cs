@@ -148,6 +148,21 @@ namespace EveOPreview.View.Windowless
 		/// </summary>
 		public IReadOnlyDictionary<string, Token> RunInks { get; set; }
 
+		/// <summary>A line through the text (text-decoration line-through: 01's forgotten account name; the record's text.strike).</summary>
+		public bool Strike { get; set; }
+
+		/// <summary>The italic face (the record's text.italic).</summary>
+		public bool Italic { get; set; }
+
+		/// <summary>CSS letter-spacing in logical px after each character (the record's text.letterSpacing).</summary>
+		public float LetterSpacing { get; set; }
+
+		/// <summary>
+		/// The user data inside a fixed text ("Active: {0}" with a profile's name, Canvas.SetSlot), or null: where the text passes the box's end,
+		/// this part alone is cut with "…", the fixed words around it stay whole, and the tooltip shows it whole
+		/// </summary>
+		public string NamePart { get; set; }
+
 		/// <summary>The text is user data, which has no length limit: it is cut with "…" where the box ends (README section 2).</summary>
 		public bool UserData { get; set; }
 
@@ -185,7 +200,7 @@ namespace EveOPreview.View.Windowless
 					return;
 				}
 
-				LayoutText.Draw(context, this.LayoutLines, laid, null, null, this.UserData && !this.Wrap ? this.Bounds.Right : 0f);
+				LayoutText.Draw(context, this.LayoutLines, context.Palette[laid], null, null, this.UserData && !this.Wrap ? this.Bounds.Right : 0f, new TextStyle(this.Italic, this.LetterSpacing, this.Strike), this.NamePart);
 				return;
 			}
 
@@ -262,12 +277,15 @@ namespace EveOPreview.View.Windowless
 
 		public Token Color { get; set; }
 
+		/// <summary>The glyph's letter-spacing in logical px after each character (02's grips "⋮⋮": -1, the record's glyphSpacing).</summary>
+		public float Spacing { get; set; }
+
 		public override AccessibleRole Role => AccessibleRole.Graphic;
 
 		public override void Paint(PaintContext context)
 		{
 			(Ink _, Ink _, Ink color) = Palette.Resolve(ElementKind.Icon, this.State, this.Color, this.Color, this.Color);
-			context.GlyphText(this.Glyph, this.SizePx, this.Bold, color, this.Bounds);
+			context.GlyphText(this.Glyph, this.SizePx, this.Bold, color, this.Bounds, this.Spacing);
 		}
 	}
 

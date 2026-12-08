@@ -25,10 +25,56 @@ namespace EveOPreview.View.Windowless
 			return data?.Classes != null && data.Classes.Split(' ').Contains(name);
 		}
 
+		/// <summary>
+		/// The state looks a recorded element takes where 00 draws its class apart (R-124): a small icon button (.btn.ico-xs) takes 04's (00
+		/// section 1, "04 .ico-xs"), 07's its own (00's .i07: its hover and pressed are 07's .btn's, its greyed look its own), 03's are its
+		/// .btn's (00's .i03); the cell controls take theirs with the grid cell (step 6)
+		/// </summary>
+		private static void TakeLookVariant(Element element, ElementData data, Built built)
+		{
+			if (element is ButtonElement button && PageFromData.HasClass(data, "ico-xs") && button.Style == ButtonStyle.Normal)
+			{
+				string page = built.Page ?? string.Empty;
+				button.LookVariant = page.StartsWith("04-", StringComparison.Ordinal) ? "IconXs" : page.StartsWith("07-", StringComparison.Ordinal) ? "IconXs07" : null;
+			}
+		}
+
 		// The parts a kind draws itself, in reading order
 		private static IEnumerable<ElementData> DrawnParts(ElementData data)
 		{
 			return data.Descendants().Skip(1).Where(d => d.DrawnBy == data.Name);
+		}
+
+		/// <summary>
+		/// The scroll bar a node draws beside its scrolling body (03's .ms-scroll-wrap with its .vsb and .thumb parts): a ScrollBarElement at the
+		/// gutter's place, bound to the body, its thumb inset, as wide and as long as drawn
+		/// </summary>
+		private static void AddScrollBar(Element parent, ElementData data, Built built)
+		{
+			ElementData gutter = PageFromData.DrawnParts(data).FirstOrDefault(d => PageFromData.HasClass(d, "vsb"));
+			ElementData thumb = gutter == null ? null : PageFromData.DrawnParts(data).FirstOrDefault(d => PageFromData.HasClass(d, "thumb"));
+			ElementData body = data.Descendants().FirstOrDefault(d => d.ScrollPastCeiling);
+			if (thumb == null || body == null || !(built.Elements.TryGetValue(body.Key, out Element made) && made is ScrollBoxElement scroll))
+			{
+				return;
+			}
+
+			// The thumb's inset from the side its CSS sets: its top, or its bottom where the drawn thumb of a scrolled state stands at the end
+			// (03's borin-kestrel-2, bottom:4px); the box's own place only where neither is set in px
+			float inset = PageFromData.AbsPx(thumb, 0) ?? PageFromData.AbsPx(thumb, 2) ?? (thumb.Box.Top - gutter.Box.Top);
+			ScrollBarElement bar = new ScrollBarElement(gutter.Name, scroll, PageFromData.TokenOf(gutter, "fill") ?? Token.ScrollTrack, gutter.Border?[3] > 0f ? PageFromData.TokenOf(gutter, "border") : null,
+				PageFromData.TokenOf(thumb, "fill") ?? Token.ScrollThumb, thumb.Box.Left - gutter.Box.Left, inset, thumb.Box.Width, thumb.Box.Height, thumb.Radius?[0] ?? 0f);
+			parent.Add(bar);
+			built.Elements[gutter.Key] = bar;
+			built.Links[bar] = new LayoutLink { Node = gutter.Name };
+		}
+
+		/// <summary>An absolute box's side (0 top, 1 right, 2 bottom, 3 left) where its CSS sets it in px</summary>
+		private static float? AbsPx(ElementData data, int side)
+		{
+			string value = data.Abs != null && data.Abs.Length > side ? data.Abs[side] : null;
+			return value != null && value.EndsWith("px", StringComparison.Ordinal)
+				&& float.TryParse(value.Substring(0, value.Length - 2), NumberStyles.Float, CultureInfo.InvariantCulture, out float px) ? px : (float?)null;
 		}
 
 		/// <summary>

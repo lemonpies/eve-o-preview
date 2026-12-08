@@ -286,9 +286,35 @@ namespace EveOPreview.View.Windowless
 
 			public override bool TakesPointer => true;
 
+			// A Tab stop: the arrow keys move the reticle (README section 6: the arrows move within a choice; TF:132)
+			public override bool Focusable => true;
+
 			public override AccessibleRole Role => AccessibleRole.Graphic;
 
 			public override string Value => ColorPickerBody.HexOf(this._picker.Colour);
+
+			/// <summary>The arrows move the reticle 1 % (left and right the saturation, up and down the value); Home and End to the field's left and right.</summary>
+			public override bool Arrow(Keys key)
+			{
+				float saturation = this._picker.Saturation;
+				float brightness = this._picker.Brightness;
+				switch (key)
+				{
+					case Keys.Left: saturation -= KeyStep; break;
+					case Keys.Right: saturation += KeyStep; break;
+					case Keys.Up: brightness += KeyStep; break;
+					case Keys.Down: brightness -= KeyStep; break;
+					case Keys.Home: saturation = 0f; break;
+					case Keys.End: saturation = 1f; break;
+					default: return false;
+				}
+
+				this._picker.ChooseHsv(this._picker.Hue, saturation, brightness);
+				return true;
+			}
+
+			/// <summary>One arrow key's move of the reticle: 1 % of the field.</summary>
+			public const float KeyStep = 0.01f;
 
 			private RectangleF Inner => RectangleF.Inflate(this.Bounds, -1f, -1f);
 
@@ -361,7 +387,30 @@ namespace EveOPreview.View.Windowless
 
 			public override bool TakesPointer => true;
 
+			// A Tab stop: the arrow keys move the hue (TF:132)
+			public override bool Focusable => true;
+
 			public override AccessibleRole Role => AccessibleRole.Slider;
+
+			/// <summary>Up and Left 1° back, Down and Right 1° on (the hue grows down the bar), Home and End to 0 and 360.</summary>
+			public override bool Arrow(Keys key)
+			{
+				float hue = key switch
+				{
+					Keys.Up or Keys.Left => this._picker.Hue - 1f,
+					Keys.Down or Keys.Right => this._picker.Hue + 1f,
+					Keys.Home => 0f,
+					Keys.End => 360f,
+					_ => float.NaN,
+				};
+				if (float.IsNaN(hue))
+				{
+					return false;
+				}
+
+				this._picker.ChooseHsv(hue, this._picker.Saturation, this._picker.Brightness);
+				return true;
+			}
 
 			public override string Value => ((int)Math.Round(this._picker.Hue)).ToString(CultureInfo.InvariantCulture);
 

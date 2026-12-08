@@ -6,12 +6,84 @@ using System.Windows.Forms;
 namespace EveOPreview.View.Windowless
 {
 	// The accessibility tree (README section 6,: yes): Windows gets one accessible object per element, built from the same elements the
-	// canvas draws: its name (the text in the current language, or an icon-only element's screen-reader name), role, state, value and
-	// place, and the keyboard focus. An element with a hidden real control (a text box, a key box) is that control's own accessible
-	// object, named as the element, so the hidden box is not a second element. Nothing changes on screen
+	// canvas draws: its name (the text in the current language, or an icon-only element's screen-reader name), role, state, value and place,
+	// and the keyboard focus. An element with a hidden real control (a text box, a key box) is that control's own accessible object, named as
+	// the element, so the hidden box is not a second element. Nothing changes on screen. A change of an element's state, value or selection
+	// is told to Windows as its event, for every element a screen reader has reached; its child id finds the element's object again
+	// (CanvasAccessibleObject.GetChild)
 	public partial class Canvas
 	{
+		// The ids of the events' child ids: above any index of the canvas's own children
+		private const int AccessibleIdBase = 0x10000;
+
 		private readonly Dictionary<Element, ElementAccessibleObject> _accessible = new Dictionary<Element, ElementAccessibleObject>();
+		private readonly Dictionary<Element, int> _accessibleIds = new Dictionary<Element, int>();
+		private readonly Dictionary<int, Element> _accessibleById = new Dictionary<int, Element>();
+
+		/// <summary>
+		/// The accessibility events the canvas raised, in order, while a test records them (the test seam: an unshown window tells Windows
+		/// nothing); null in production, which keeps no list
+		/// </summary>
+		internal List<(AccessibleEvents Event, Element Element)> RaisedAccessibleEvents { get; private set; }
+
+		/// <summary>The test seam that starts recording the raised events (an empty list from here on).</summary>
+		internal void RecordAccessibleEvents()
+		{
+			this.RaisedAccessibleEvents = new List<(AccessibleEvents Event, Element Element)>();
+		}
+
+		/// <summary>The child id an element's events carry (its accessible object is the canvas object's child of that id).</summary>
+		internal int AccessibleId(Element element)
+		{
+			if (!this._accessibleIds.TryGetValue(element, out int id))
+			{
+				id = AccessibleIdBase + this._accessibleIds.Count + this._removedIds;
+				this._accessibleIds[element] = id;
+				this._accessibleById[id] = element;
+			}
+
+			return id;
+		}
+
+		private int _removedIds;
+
+		// An element left the canvas: its object and id go (M3)
+		private void ForgetAccessible(Element element)
+		{
+			this._accessible.Remove(element);
+			if (this._accessibleIds.TryGetValue(element, out int id))
+			{
+				this._accessibleIds.Remove(element);
+				this._accessibleById.Remove(id);
+				this._removedIds++;
+			}
+		}
+
+		// An element changed on screen: each object a screen reader reached in it tells its changed state, value or selection
+		private void AccessibleChanged(Element element)
+		{
+			if (this._accessible.Count == 0)
+			{
+				return;
+			}
+
+			foreach (Element changed in element.Descendants())
+			{
+				if (this._accessible.TryGetValue(changed, out ElementAccessibleObject accessible))
+				{
+					accessible.Notice();
+				}
+			}
+		}
+
+		internal void RaiseAccessible(Element element, AccessibleEvents accessibleEvent)
+		{
+			this.RaisedAccessibleEvents?.Add((accessibleEvent, element));
+			if (this.IsHandleCreated)
+			{
+				this.AccessibilityNotifyClients(accessibleEvent, this.AccessibleId(element));
+			}
+		}
 
 		protected override AccessibleObject CreateAccessibilityInstance()
 		{
@@ -138,6 +210,12 @@ namespace EveOPreview.View.Windowless
 
 			public override AccessibleObject GetChild(int index)
 			{
+				// An event's child id (RaiseAccessible) finds its element, wherever it stands in the tree
+				if (index >= AccessibleIdBase)
+				{
+					return this._canvas._accessibleById.TryGetValue(index, out Element element) ? this._canvas.AccessibleOf(element) : null;
+				}
+
 				List<Element> children = Canvas.AccessibleChildren(this._canvas.Root);
 				return index >= 0 && index < children.Count ? this._canvas.AccessibleOf(children[index]) : null;
 			}
@@ -159,13 +237,41 @@ namespace EveOPreview.View.Windowless
 		{
 			private readonly Canvas _canvas;
 
+			private AccessibleStates _told;
+			private string _toldValue;
+
 			public ElementAccessibleObject(Canvas canvas, Element element)
 			{
 				this._canvas = canvas;
 				this.Element = element;
+				this._told = Canvas.StatesFor(element);
+				this._toldValue = element.Value;
 			}
 
 			public Element Element { get; }
+
+			// What changed since the screen reader was last told: the state (a selection too) and the value
+			internal void Notice()
+			{
+				AccessibleStates now = Canvas.StatesFor(this.Element) & ~AccessibleStates.Focused;
+				string value = this.Element.Value;
+				AccessibleStates was = this._told & ~AccessibleStates.Focused;
+				this._told = now;
+				if (now != was)
+				{
+					this._canvas.RaiseAccessible(this.Element, AccessibleEvents.StateChange);
+					if ((now & AccessibleStates.Selected) != 0 && (was & AccessibleStates.Selected) == 0)
+					{
+						this._canvas.RaiseAccessible(this.Element, AccessibleEvents.Selection);
+					}
+				}
+
+				if (value != this._toldValue)
+				{
+					this._toldValue = value;
+					this._canvas.RaiseAccessible(this.Element, AccessibleEvents.ValueChange);
+				}
+			}
 
 			public override string Name
 			{
