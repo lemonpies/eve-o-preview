@@ -37,8 +37,7 @@ namespace EveOPreview.View.Windowless
 		{
 			using (dialog)
 			{
-				dialog.ShowDialog(owner);
-				return dialog.Answer;
+				return dialog.ShowOver(owner);
 			}
 		}
 	}

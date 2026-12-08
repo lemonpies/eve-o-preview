@@ -33,6 +33,8 @@ namespace EveOPreview.View.Windowless
 		/// <summary>The deepest shown element at a logical point (the last painted on top), the root when none.</summary>
 		public Element HitTest(PointF point)
 		{
+			// The elements stand where the due layout puts them (M1)
+			this.FlushLayout();
 			return Canvas.HitTest(this.Root, point) ?? this.Root;
 		}
 
@@ -43,12 +45,17 @@ namespace EveOPreview.View.Windowless
 				return null;
 			}
 
-			for (int i = element.Children.Count - 1; i >= 0; i--)
+			// A clipping element (a list, a scrolling body) shows its children inside it only: outside it they take no pointer (a row
+			// scrolled out of a list took clicks, hover, the wheel and drops)
+			if (!element.ClipsChildren || element.Bounds.Contains(point))
 			{
-				Element hit = Canvas.HitTest(element.Children[i], point);
-				if (hit != null)
+				for (int i = element.Children.Count - 1; i >= 0; i--)
 				{
-					return hit;
+					Element hit = Canvas.HitTest(element.Children[i], point);
+					if (hit != null)
+					{
+						return hit;
+					}
 				}
 			}
 
@@ -98,6 +105,9 @@ namespace EveOPreview.View.Windowless
 			hovered?.Invalidate();
 		}
 
+		/// <summary>Whether the press under way gave the focus to the element it is on (a key box records no button with it).</summary>
+		internal bool PressBroughtFocus { get; private set; }
+
 		/// <summary>A button pressed at a logical point (clicks: 2 for the second press of a double-click).</summary>
 		public void PointerDown(PointF point, MouseButtons button, int clicks = 1, bool shift = false)
 		{
@@ -112,11 +122,13 @@ namespace EveOPreview.View.Windowless
 
 			this._pressed = actor ?? hit;
 			this._pressPoint = point;
+			this.PressBroughtFocus = false;
 			if (hit == null)
 			{
 				return;
 			}
 
+			Element before = this._focused;
 			for (Element walk = hit; walk != null; walk = walk.Parent)
 			{
 				if (walk.Focusable)
@@ -125,6 +137,8 @@ namespace EveOPreview.View.Windowless
 					break;
 				}
 			}
+
+			this.PressBroughtFocus = !ReferenceEquals(before, this._focused);
 
 			// A press on the background, or on a text or icon standing on it (nothing that acts), moves the borderless window
 			if (actor == null && button == MouseButtons.Left && this.FindForm() is Form form)
@@ -141,14 +155,12 @@ namespace EveOPreview.View.Windowless
 				}
 			}
 
+			// Every press is a press, the second of a double-click too (a number arrow steps on each), and then a double-click
 			Element target = this._pressed;
+			target.PointerDown(point, button, shift);
 			if (clicks >= 2 && button == MouseButtons.Left)
 			{
 				target.DoubleClick(point);
-			}
-			else
-			{
-				target.PointerDown(point, button, shift);
 			}
 
 			target.Invalidate();
@@ -242,7 +254,11 @@ namespace EveOPreview.View.Windowless
 			Element dragged = this._drag;
 			this._drag = null;
 			this._dropTarget = null;
-			dragged?.Invalidate();
+			// The drop mark and the lifted row go with it
+			if (dragged != null)
+			{
+				this.Invalidate();
+			}
 		}
 
 		private bool PastDragSize(PointF point)

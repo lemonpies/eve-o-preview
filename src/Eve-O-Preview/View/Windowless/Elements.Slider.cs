@@ -14,9 +14,10 @@ namespace EveOPreview.View.Windowless
 
 	/// <summary>
 	/// A drawn slider (02 388-408, 03 185-191): its track across its bounds, centred on their height, filled from its left to the value, and the thumb centred on the value's
-	/// place (so at the ends half of it stands past the track, as the mock-up's "margin-left: -5px" puts it). A press or a drag on it puts the value at the pointer; the
-	/// arrow keys step it (Right and Up up, Left and Down down), Home and End take it to its ends (README section 6). Flat draws 02's disabled look; Knob's disabled look is
-	/// an empty slot; both thumbs' hover, pressed and focus looks are 00's
+	/// place (so at the ends half of it stands past the track, as the mock-up's "margin-left: -5px" puts it). A press on the bar outside the thumb puts the value at the pointer;
+	/// a press on the thumb takes it where it is held, so a drag moves it with the pointer and an off-centre grab makes no jump (coordinator, 2026-12-07 19:12Z); the arrow keys
+	/// step it (Right and Up up, Left and Down down), Home and End take it to its ends (README section 6). Flat draws 02's disabled look; Knob's disabled look is an empty slot;
+	/// both thumbs' hover, pressed and focus looks are 00's
 	/// </summary>
 	public class SliderElement : Element
 	{
@@ -135,19 +136,31 @@ namespace EveOPreview.View.Windowless
 
 		public override void PointerDown(PointF point, MouseButtons button, bool shift)
 		{
-			if (button == MouseButtons.Left)
+			if (button != MouseButtons.Left)
 			{
-				this.MoveTo(point.X);
+				return;
 			}
+
+			if (this.ThumbBounds.Contains(point))
+			{
+				this._grab = point.X - this.ValueX;
+				return;
+			}
+
+			this._grab = 0f;
+			this.MoveTo(point.X);
 		}
 
 		public override void PointerDrag(PointF point, MouseButtons button)
 		{
 			if ((button & MouseButtons.Left) == MouseButtons.Left)
 			{
-				this.MoveTo(point.X);
+				this.MoveTo(point.X - this._grab);
 			}
 		}
+
+		// Where the press took the thumb, from its centre in logical px (0 after a press on the bar): a drag keeps it
+		private float _grab;
 
 		// The value whose place is nearest to a logical x
 		private void MoveTo(float x)

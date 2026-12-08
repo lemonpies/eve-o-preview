@@ -32,6 +32,12 @@ namespace EveOPreview.View.Windowless
 
 		public Token? RightLine { get; set; }
 
+		/// <summary>
+		/// Its border side by side (top, right, bottom, left; null or a width of 0: none) where the drawn sides differ (E24): a 1 px side is a
+		/// hairline on whole device px, a wider one a band of its width, inside the box
+		/// </summary>
+		public (float Width, Token Ink)?[] Sides { get; set; }
+
 		/// <summary>The colour of the box's own text (its LayoutLines), or null for a box without text.</summary>
 		public Token? TextInk { get; set; }
 
@@ -69,6 +75,32 @@ namespace EveOPreview.View.Windowless
 			if (this.RightLine.HasValue)
 			{
 				context.VerticalHairline(device, false, this.RightLine.Value);
+			}
+
+			for (int i = 0; this.Sides != null && i < 4 && i < this.Sides.Length; i++)
+			{
+				if (!(this.Sides[i] is (float width, Token ink)) || width <= 0f)
+				{
+					continue;
+				}
+
+				if (width == 1f)
+				{
+					if (i % 2 == 0)
+					{
+						context.HorizontalHairline(device, i == 0, ink);
+					}
+					else
+					{
+						context.VerticalHairline(device, i == 3, ink);
+					}
+
+					continue;
+				}
+
+				RectangleF b = this.Bounds;
+				context.FillRect(i == 0 ? new RectangleF(b.Left, b.Top, b.Width, width) : i == 1 ? new RectangleF(b.Right - width, b.Top, width, b.Height)
+					: i == 2 ? new RectangleF(b.Left, b.Bottom - width, b.Width, width) : new RectangleF(b.Left, b.Top, width, b.Height), ink);
 			}
 		}
 	}
@@ -146,6 +178,7 @@ namespace EveOPreview.View.Windowless
 			if (this.LayoutLines != null)
 			{
 				(Ink _, Ink _, Ink laid) = Palette.Resolve(ElementKind.Label, this.State, this.Color, this.Color, this.Color);
+				laid = ListRowElement.DragTextOf(this, this.Color) ?? laid;
 				if (this.SubRuns != null && this.SubRuns.Count > 0)
 				{
 					Element row = this.Parent;
@@ -168,6 +201,7 @@ namespace EveOPreview.View.Windowless
 			if (this.Wrap)
 			{
 				(Ink _, Ink _, Ink wrapped) = Palette.Resolve(ElementKind.Label, this.State, this.Color, this.Color, this.Color);
+				wrapped = ListRowElement.DragTextOf(this, this.Color) ?? wrapped;
 				context.Wrapped(this.Text, this.Font, wrapped, this.Bounds, this.LineFactor);
 				return;
 			}
@@ -181,6 +215,8 @@ namespace EveOPreview.View.Windowless
 			}
 
 			(Ink _, Ink _, Ink color) = Palette.Resolve(ElementKind.Label, this.State, this.Color, this.Color, this.Color);
+			// In a dragged row: the ghost's or the lifted row's text (ListRowElement.DragTextOf)
+			color = ListRowElement.DragTextOf(this, this.Color) ?? color;
 			context.Text(this.Text, this.Font, color, box, this.UserData, this.LineFactor);
 		}
 	}

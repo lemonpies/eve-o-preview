@@ -47,7 +47,9 @@ namespace EveOPreview.View.Windowless
 				[Token.CheckDisabledOnBack] = Pick(56, 72, 82, 186, 198, 206),
 				[Token.CheckDisabledOnBorder] = Pick(78, 104, 120, 172, 184, 192),
 				[Token.CheckDisabledOnTick] = Pick(156, 170, 178, 255, 255, 255),
-				// 03 194-204, 638-642 and 823 (a disabled box's dark look: the box's own, 03 has no dark rule for it)
+				// 03 194-204, 638-642 and 823. A disabled box's dark look is the plain box's, as 00 E6.2 draws it (00:6542,:6563 on the base rule
+				// 00:330-332); 03's .cell-cb.dis (37,37,39 / 56,56,60, 03:224-226) is the grid-cell check box's, a control of its own (checked by
+				// the coordinator 2026-12-07)
 				[Token.FilledCheckBorder] = Pick(104, 104, 104, 140, 140, 140),
 				[Token.FilledCheckOn] = Pick(56, 189, 248, 2, 132, 199),
 				[Token.FilledCheckTick] = Pick(20, 24, 28, 255, 255, 255),
@@ -185,6 +187,8 @@ namespace EveOPreview.View.Windowless
 				[Token.PopupBack] = Pick(36, 36, 40, 255, 255, 255),
 				[Token.PopupBorder] = Pick(96, 96, 104, 156, 156, 164),
 				[Token.PopupShadow] = Pick(18, 18, 20, 210, 212, 218),
+				// A lifted row's 2 px shadow: 00's .st-row.dragged 672 (light 1179), .dnd-float-tr 785 (1212), .src-row.s07.dnd-float 1595 (1890)
+				[Token.DragShadow] = Pick(16, 16, 18, 198, 206, 216),
 				[Token.PopupText] = Pick(232, 232, 236, 26, 26, 26),
 				[Token.PopupCurrentBack] = Pick(30, 68, 92, 224, 242, 254),
 				[Token.PopupCurrentText] = Pick(240, 240, 240, 3, 105, 161),

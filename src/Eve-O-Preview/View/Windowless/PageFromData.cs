@@ -69,14 +69,19 @@ namespace EveOPreview.View.Windowless
 					list = list.Parent;
 				}
 
-				if (list != null && !built.Templates.ContainsKey(list.Name))
+				// A row under a list is its template, its sample rows left out; a row under a plain box (01's hk-row under hk-list) is built as
+				// the page draws it
+				if (list != null)
 				{
-					built.Templates[list.Name] = data;
-				}
+					if (!built.Templates.ContainsKey(list.Name))
+					{
+						built.Templates[list.Name] = data;
+					}
 
-				if (!built.SampleRows)
-				{
-					return;
+					if (!built.SampleRows)
+					{
+						return;
+					}
 				}
 			}
 
@@ -91,6 +96,7 @@ namespace EveOPreview.View.Windowless
 				return;
 			}
 
+			element.Shadow = PageFromData.ShadowOf(data);
 			parent.Add(element);
 			built.Elements[data.Name] = element;
 			built.Links[element] = PageFromData.Link(data);
@@ -165,6 +171,29 @@ namespace EveOPreview.View.Windowless
 			return PageFromData.Markers.Replace(text ?? string.Empty, string.Empty).Trim();
 		}
 
+		/// <summary>
+		/// The shadow the data records (E21), or null. A shadow drawn in the keyboard-focus state is the focus mark (00's .foc-in and
+		/// .nav-it.foc), which the canvas draws only after a key that moves the focus (Canvas.PaintFocus), so it isn't the box's. The engine draws
+		/// hard shadows only: a blurred one, or one whose token the engine doesn't have, is a gap in the data, refused here and so by the layout
+		/// tests that build every recorded page
+		/// </summary>
+		private static BoxShadow ShadowOf(ElementData data)
+		{
+			ShadowData shadow = data.Shadow;
+			// The state may name several ("Focused, Selected": the side menu's selected item with the focus)
+			if (shadow == null || (Enum.TryParse(data.State, out ElementStates states) && (states & ElementStates.Focused) != 0))
+			{
+				return null;
+			}
+
+			if (shadow.Blur != 0f || !Enum.TryParse(shadow.Token, out Token token))
+			{
+				throw new NotSupportedException($"{data.Name}: a shadow the engine doesn't draw (blur {shadow.Blur}, token {shadow.Token})");
+			}
+
+			return new BoxShadow(shadow.X, shadow.Y, shadow.Spread, shadow.Inset, token) { Radius = data.Radius?[0] ?? 0f, Border = data.Border };
+		}
+
 		private static IconName? IconOf(ElementData data)
 		{
 			ElementData icon = data.Icon != null ? data : data.Descendants().Skip(1).FirstOrDefault(d => d.Icon != null && d.DrawnBy == data.Name);
@@ -229,7 +258,9 @@ namespace EveOPreview.View.Windowless
 				case nameof(ElementKind.ListRow):
 					return new ListRowElement(data.Name, text);
 				case nameof(ElementKind.KeyBox):
-					return new KeyBoxElement(data.Name) { UnsetText = text };
+					// Its unset words from an unset specimen only (.keybox.unset); a set one draws its sample key
+					bool unset = data.Classes != null && data.Classes.Split(' ').Contains("unset");
+					return new KeyBoxElement(data.Name) { UnsetText = unset ? text : string.Empty, UnsetFromLayout = unset };
 				case nameof(ElementKind.DropDown):
 					return new DropDownElement(data.Name);
 				case nameof(ElementKind.ListBox):
@@ -239,16 +270,21 @@ namespace EveOPreview.View.Windowless
 						// The frame the data draws (the search results popup's PopupBack, PopupBorder), else the list's own
 						FrameFill = PageFromData.TokenOf(data, "fill"),
 						FrameBorder = PageFromData.TokenOf(data, "border"),
-						// The search results popup's 2 px shadow (shell-top-bar-search.html 271, light 343). Temporary bridge (E16): remove
-						// when the importer records box-shadow
-						FrameShadow = data.Classes != null && data.Classes.Split(' ').Contains("srch-pop"),
 					};
 				case nameof(ElementKind.SideMenu):
 					return new SideMenuElement(data.Name);
 				case nameof(ElementKind.MenuItem):
 					return new MenuItemElement(data.Name, text, PageFromData.IconOf(data) ?? IconName.MenuGeneral);
 				case nameof(ElementKind.CheckBox):
-					return new CheckBoxElement(data.Name, text, Enum.TryParse(data.Style, out CheckBoxStyle check) ? check : CheckBoxStyle.Glyph);
+					// The box at the label's first line where the drawing aligns it so (01's and 07's .ck: align-items flex-start), else centred
+					// on the label; with no alignment recorded, the style's
+					CheckBoxElement box = new CheckBoxElement(data.Name, text, Enum.TryParse(data.Style, out CheckBoxStyle check) ? check : CheckBoxStyle.Glyph);
+					if (data.Align != null)
+					{
+						box.AlignTop = data.Align == "flex-start" || data.Align == "start";
+					}
+
+					return box;
 				case nameof(ElementKind.Segmented):
 					return new SegmentedElement(data.Name, PageFromData.Parts(data, texts, language), Enum.TryParse(data.Style, out SegmentedStyle seg) ? seg : SegmentedStyle.Fill);
 				case nameof(ElementKind.TabStrip):
@@ -282,7 +318,7 @@ namespace EveOPreview.View.Windowless
 			Token? fill = PageFromData.TokenOf(data, "fill");
 			Token? border = PageFromData.TokenOf(data, "border");
 			bool root = data.Parent == null;
-			if (fill == null && border == null && !root && !data.ScrollPastCeiling && data.Text == null)
+			if (fill == null && border == null && data.Shadow == null && data.BorderSides == null && !root && !data.ScrollPastCeiling && data.Text == null)
 			{
 				return null;
 			}
@@ -296,19 +332,39 @@ namespace EveOPreview.View.Windowless
 				Clips = data.ScrollPastCeiling,
 				TextInk = data.Text != null ? PageFromData.TokenOf(data, "text") ?? Token.Text : (Token?)null,
 			};
+			// The border: its sides as drawn where they differ (E24), else one token on the sides that have a width; a 1 px border all round is
+			// the box's own (its corners follow the radius), any other border is drawn side by side, a left-only one and wider ones included
 			float[] widths = data.Border ?? new float[4];
-			if (border.HasValue && widths.All(w => w > 0f))
+			if (data.BorderSides is BorderSides sides)
+			{
+				box.Sides = new[] { sides.Top, sides.Right, sides.Bottom, sides.Left }.Select(PageFromData.SideOf).ToArray();
+			}
+			else if (border.HasValue && widths.All(w => w == 1f))
 			{
 				box.Border = border;
 			}
 			else if (border.HasValue)
 			{
-				box.TopLine = widths[0] > 0f ? border : null;
-				box.BottomLine = widths[2] > 0f ? border : null;
-				box.RightLine = widths[1] > 0f ? border : null;
+				box.Sides = widths.Select(w => w > 0f ? (w, border.Value) : ((float, Token)?)null).ToArray();
 			}
 
 			return box;
+		}
+
+		// One side as the box draws it, or null for none; a side with a width needs a token the engine has, else the data has a gap
+		private static (float Width, Token Ink)? SideOf(BorderSide side)
+		{
+			if (side == null || side.Width <= 0f)
+			{
+				return null;
+			}
+
+			if (!Enum.TryParse(side.Token, out Token token))
+			{
+				throw new NotSupportedException($"a border side of {side.Width} px with no token the engine has ({side.Token})");
+			}
+
+			return (side.Width, token);
 		}
 
 		/// <summary>EVE-O's original icon where the mock-up draws its logo (README section 5: top left, whatever the mock-up draws).</summary>
@@ -323,13 +379,29 @@ namespace EveOPreview.View.Windowless
 
 			public override AccessibleRole Role => AccessibleRole.Graphic;
 
+			// The icon at the size it was last drawn: read from its 120 KB resource once per size, not on every paint (performance review M4)
+			private Icon _logo;
+			private Size _logoSize;
+
 			public override void Paint(PaintContext context)
 			{
 				Rectangle device = context.Device(this.Bounds);
-				using (Icon logo = IconRegistry.Logo(device.Size))
+				// Keyed by the size asked for: the icon file gives its nearest size, which may differ
+				if (this._logo == null || this._logoSize != device.Size)
 				{
-					context.Graphics.DrawIcon(logo, device);
+					this._logo?.Dispose();
+					this._logo = IconRegistry.Logo(device.Size);
+					this._logoSize = device.Size;
 				}
+
+				context.Graphics.DrawIcon(this._logo, device);
+			}
+
+			protected override void Detached()
+			{
+				this._logo?.Dispose();
+				this._logo = null;
+				base.Detached();
 			}
 		}
 	}

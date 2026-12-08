@@ -23,6 +23,31 @@ namespace EveOPreview.View.Windowless
 			LayoutText.Draw(context, lines, context.Palette[color], role, value, cutAt);
 		}
 
+		/// <summary>
+		/// Draws centred lines in a font they weren't laid out in (a segmented option chosen after the layout: bold where the mock-up drew it
+		/// regular, or regular where it drew it bold): each run centred where the laid-out run was centred (it kept the drawn run's left, off
+		/// centre)
+		/// </summary>
+		public static void DrawCentred(PaintContext context, IReadOnlyList<LayoutLine> lines, Ink color, FontRole role)
+		{
+			if (lines == null)
+			{
+				return;
+			}
+
+			float scale = context.Scale;
+			Color ink = context.Palette[color];
+			foreach (LayoutLine line in lines)
+			{
+				foreach (LayoutRun run in line.Runs.Where(r => r.Text != null))
+				{
+					float centre = (run.TextLeft + run.TextRight) / 2f;
+					float width = MockupText.Width(run.Text, context.Font(role)) / scale;
+					MockupText.DrawLine(context.Graphics, run.Text, context.Font(role), ink, (centre - (width / 2f)) * scale, line.Top * scale, line.Height * scale);
+				}
+			}
+		}
+
 		/// <summary>Draws the lines with each run in its own colour (a search result's page and separator in the sub colour, E16).</summary>
 		public static void Draw(PaintContext context, IReadOnlyList<LayoutLine> lines, Func<LayoutRun, Color> inkOf)
 		{

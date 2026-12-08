@@ -242,6 +242,7 @@ namespace EveOPreview.View.Windowless
 		PopupBack,
 		PopupBorder,
 		PopupShadow,
+		DragShadow,
 		PopupText,
 		PopupCurrentBack,
 		PopupCurrentText,

@@ -69,6 +69,8 @@ namespace EveOPreview.View.Windowless.Layout
 			// An element's own room beside its text (padding, border, margins), or an element without text's whole box
 			public float Extra;
 			public List<string> Pieces;
+			// A drawn <br>: the line ends here
+			public bool Break;
 		}
 
 		private readonly List<Segment> _segments = new List<Segment>();
@@ -89,7 +91,16 @@ namespace EveOPreview.View.Windowless.Layout
 			{
 				this.AddText(text.Substring(last, m.Index - last), role);
 				int index = int.Parse(m.Groups[m.Groups[1].Success ? 1 : 3].Value, System.Globalization.CultureInfo.InvariantCulture);
-				string name = index - 1 < unit.Text.Runs.Count ? unit.Text.Runs[index - 1] : null;
+				// A marker numbered 0, or past the recorded runs, has no element ("{0/}" in a name threw)
+				string name = index >= 1 && index - 1 < unit.Text.Runs.Count ? unit.Text.Runs[index - 1] : null;
+				if (name == "br" && !m.Groups[1].Success)
+				{
+					// A drawn <br> (the importer's run "br"): a hard line break in this text, the next line at the text's start
+					this._segments.Add(new Segment { Text = string.Empty, Role = role, Break = true, Pieces = new List<string>() });
+					last = m.Index + m.Length;
+					continue;
+				}
+
 				ElementData inline = name != null ? element(name) : null;
 				if (inline != null && !inline.IsAbsolute)
 				{
@@ -104,6 +115,12 @@ namespace EveOPreview.View.Windowless.Layout
 					{
 						this._segments.Add(new Segment { Text = string.Empty, Role = role, Element = inline, Extra = inline.Box.Width + margins, Pieces = new List<string>() });
 					}
+				}
+				else if (inline == null && m.Groups[1].Success)
+				{
+					// A marked run whose number has no element keeps its text, in the text's own font ("Debug mode: {2}On…{/2}" drew "Debug mode:
+					// " only)
+					this.AddText(TextRuns.InnerMarker.Replace(m.Groups[2].Value, string.Empty), role);
 				}
 
 				last = m.Index + m.Length;
@@ -140,10 +157,30 @@ namespace EveOPreview.View.Windowless.Layout
 		}
 
 		/// <summary>Whether a line may break anywhere in the text (a single word or a run without a break point stays whole).</summary>
-		public bool CanBreak => this.Atoms().Count(a => a.BreakAfter) > 0;
+		public bool CanBreak => this.Atoms().Any(a => a.BreakAfter || a.Forced);
 
-		/// <summary>The width of the whole text on one line.</summary>
-		public float OneLine => this.LineWidth(this.Atoms());
+		/// <summary>The width of the whole text on one line (with a drawn <br>, its widest line).</summary>
+		public float OneLine
+		{
+			get
+			{
+				float widest = 0f;
+				List<Atom> line = new List<Atom>();
+				foreach (Atom atom in this.Atoms())
+				{
+					if (atom.Forced)
+					{
+						widest = Math.Max(widest, this.LineWidth(line));
+						line.Clear();
+						continue;
+					}
+
+					line.Add(atom);
+				}
+
+				return Math.Max(widest, this.LineWidth(line));
+			}
+		}
 
 		/// <summary>The widest piece that can't be broken (the narrowest a wrapping text can be).</summary>
 		public float WidestPiece
@@ -154,6 +191,13 @@ namespace EveOPreview.View.Windowless.Layout
 				List<Atom> run = new List<Atom>();
 				foreach (Atom atom in this.Atoms())
 				{
+					if (atom.Forced)
+					{
+						widest = Math.Max(widest, this.LineWidth(run));
+						run.Clear();
+						continue;
+					}
+
 					run.Add(atom);
 					if (atom.BreakAfter)
 					{
@@ -171,6 +215,8 @@ namespace EveOPreview.View.Windowless.Layout
 			public Segment Segment;
 			public string Piece;
 			public bool BreakAfter;
+			// A drawn <br>: the line ends before the next atom
+			public bool Forced;
 		}
 
 		private List<Atom> Atoms()
@@ -178,6 +224,12 @@ namespace EveOPreview.View.Windowless.Layout
 			List<Atom> atoms = new List<Atom>();
 			foreach (Segment segment in this._segments)
 			{
+				if (segment.Break)
+				{
+					atoms.Add(new Atom { Segment = segment, Piece = string.Empty, Forced = true });
+					continue;
+				}
+
 				if (segment.Element != null)
 				{
 					atoms.Add(new Atom { Segment = segment, Piece = segment.Text });
@@ -272,6 +324,30 @@ namespace EveOPreview.View.Windowless.Layout
 			List<Atom> sinceBreak = new List<Atom>();
 			foreach (Atom atom in atoms)
 			{
+				if (atom.Forced)
+				{
+					// A drawn <br> ends the line: what came since the last break point joins it (or starts a line where it doesn't fit)
+					if (sinceBreak.Count > 0)
+					{
+						List<Atom> joined = line.Concat(sinceBreak).ToList();
+						if (line.Count > 0 && this.LineWidth(joined) > width + 0.01f)
+						{
+							lines.Add(line);
+							line = new List<Atom>(sinceBreak);
+						}
+						else
+						{
+							line = joined;
+						}
+
+						sinceBreak.Clear();
+					}
+
+					lines.Add(line);
+					line = new List<Atom>();
+					continue;
+				}
+
 				sinceBreak.Add(atom);
 				if (!atom.BreakAfter && atom != atoms[atoms.Count - 1])
 				{

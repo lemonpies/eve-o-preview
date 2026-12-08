@@ -235,6 +235,7 @@ namespace EveOPreview.View.Windowless.Layout
 		private void ArrangeTracks(LayoutPass pass, bool horizontal)
 		{
 			float[] growth = this.Growth(horizontal, out List<float> tracks);
+			this.ShareExtra(growth, tracks, horizontal);
 			float shift = horizontal ? this.Bounds.X - this.Floor.X : this.Bounds.Y - this.Floor.Y;
 			foreach (LayoutNode cell in this.Cells)
 			{
@@ -253,6 +254,31 @@ namespace EveOPreview.View.Windowless.Layout
 			}
 
 			this.PlaceOthers(pass, horizontal);
+		}
+
+		// Room beyond what the cells need (a 100 % table or a 1fr grid in a wider window) goes to the tracks the browser widened in the
+		// importer's probe, by how much it widened them (the rows ended short of their list); with no probe growth it stays after the last
+		// track, as before
+		private void ShareExtra(float[] growth, List<float> tracks, bool horizontal)
+		{
+			float extra = LayoutNode.Size(this.Bounds, horizontal) - LayoutNode.Size(this.Floor, horizontal) - growth.Sum();
+			if (extra <= 0.01f)
+			{
+				return;
+			}
+
+			float[] weights = new float[tracks.Count];
+			foreach (LayoutNode cell in this.Cells)
+			{
+				int t = GridNode.TrackOf(tracks, LayoutNode.Start(cell.Floor, horizontal));
+				weights[t] = Math.Max(weights[t], cell.ProbeGrowth(horizontal, horizontal));
+			}
+
+			float total = weights.Sum();
+			for (int t = 0; total > 0.01f && t < growth.Length; t++)
+			{
+				growth[t] += extra * weights[t] / total;
+			}
 		}
 
 		/// <summary>What isn't a cell: a table's rows and row groups take the union of their cells; an absolute child its anchor.</summary>

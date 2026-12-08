@@ -10,7 +10,9 @@ namespace EveOPreview.View.Windowless
 	/// the input colours). With no key: the keycap and the unset words ("Click to capture") 8 px; with a key: the key 8 px in and the small "×" 8 px from
 	/// the right, which clears it as Backspace does. The capture itself is EVE-O's HotkeyInputControl, hidden behind the face (an empty window region; no
 	/// tooltip). While it captures, the box keeps its drawn look, set or unset, and only its border takes the accent colour: no other text, no bar, no
-	/// size change. Drawn disabled it is empty in the disabled colours and no Tab stop
+	/// size change. Disabled it draws 00's .keybox.dis with its content (the keycap and words, or the key) in that look's text colour and its "×" greyed
+	/// (05:1274), and is no Tab stop (E22). A box built from layout data takes its unset words only from an unset specimen; one built from a set specimen
+	/// has neither words nor a key until its page gives them (UnsetText, Hotkey: the batch-2 review's note 4)
 	/// </summary>
 	public class KeyBoxElement : Element
 	{
@@ -24,7 +26,7 @@ namespace EveOPreview.View.Windowless
 
 		private readonly HotkeyInputControl _box;
 		private string _unsetText = string.Empty;
-		private bool _clearHot;
+		private readonly KeyClearElement _clear;
 		private bool _refused;
 
 		public KeyBoxElement(string name)
@@ -45,11 +47,23 @@ namespace EveOPreview.View.Windowless
 			this._box.LostFocus += (sender, e) => this.Invalidate();
 			this._box.HotkeyChanged += (sender, e) =>
 			{
+				this._clear.Visible = this._box.Hotkey != Keys.None;
 				this.Invalidate();
 				this.HotkeyChanged?.Invoke(this, EventArgs.Empty);
 			};
 			this._box.TextChanged += (sender, e) => this.Invalidate();
 			this._box.Invalidated += (sender, e) => this.Invalidate();
+			// Space on the box reaches its hidden control, not the canvas (it is no dialog key): a box that doesn't capture starts a capture
+			this._box.KeyDown += (sender, e) =>
+			{
+				if (e.KeyData == Keys.Space && this.StartCaptureByKey())
+				{
+					e.Handled = true;
+					e.SuppressKeyPress = true;
+				}
+			};
+			// The "×": shown while a key is set
+			this._clear = this.Add(new KeyClearElement(this) { Visible = false });
 		}
 
 		/// <summary>Raised when the key changes (also when it is cleared).</summary>
@@ -71,7 +85,13 @@ namespace EveOPreview.View.Windowless
 		/// <summary>The words of an empty box ("Click to capture").</summary>
 		public string UnsetText
 		{
-			get => this._unsetText;
+			// A due layout runs first: it re-texts the unset words of a box built from layout data (M1, batch-2 review note 9)
+			get
+			{
+				this.Canvas?.FlushLayout();
+				return this._unsetText;
+			}
+
 			set
 			{
 				this._unsetText = value ?? string.Empty;
@@ -79,10 +99,48 @@ namespace EveOPreview.View.Windowless
 			}
 		}
 
+		/// <summary>
+		/// Whether its unset words are its layout text (a box built from a .keybox.unset specimen); a set specimen's text is its sample key,
+		/// not words
+		/// </summary>
+		public bool UnsetFromLayout { get; set; }
+
+		// An unset specimen's words are its unset words; a set specimen's sample key is neither its words nor its name (the batch 1 review's
+		// finding 1: a screen reader named every such box by the sample key)
 		internal override void TakeLayoutText(string text)
 		{
-			base.TakeLayoutText(text);
-			this.UnsetText = text;
+			if (this.UnsetFromLayout)
+			{
+				base.TakeLayoutText(text);
+				this.UnsetText = text;
+			}
+		}
+
+		/// <summary>
+		/// Space or Enter on the focused box while it doesn't capture (after the "×" cleared its key, or after the time limit) starts a capture,
+		/// as a click on it does; the key that started it is not recorded (coordinator, 2026-12-08, decision (a); README section 6 "Space and
+		/// Enter act"). True when a capture started; while the box captures, Enter still accepts and Space is recorded as a key
+		/// </summary>
+		internal bool StartCaptureByKey()
+		{
+			if (!ReferenceEquals(this.Canvas?.FocusedElement, this) || !this._box.CaptureTimeLimitState.EndedAtTimeLimit)
+			{
+				return false;
+			}
+
+			this._box.StartCaptureTimeLimit();
+			return true;
+		}
+
+		// Space through the canvas (its test seam, PressKey) does what Space on the hidden box does
+		public override void Activate()
+		{
+			this.StartCaptureByKey();
+		}
+
+		internal override bool EnterKey()
+		{
+			return this.StartCaptureByKey();
 		}
 
 		/// <summary>The key's text, or none.</summary>
@@ -115,20 +173,63 @@ namespace EveOPreview.View.Windowless
 		/// <summary>Whether the box is capturing a key now.</summary>
 		public bool Capturing => this._box.IsCaptureShown;
 
-		protected override ElementStates OwnStates => this.Capturing ? ElementStates.Capturing : ElementStates.None;
+		/// <summary>
+		/// Named test seam (/R-66, the coordinator's of 2026-12-07): a key to the box's capture as its hidden box takes it while it has the
+		/// focus (HotkeyInputControl.TakeKey), so only while the box is the canvas's focused element; true when the key was recorded. An
+		/// unshown window's hidden box never gets the system focus, so no key reaches its capture: a test types through here. A capture that
+		/// ended at its time limit records nothing, as in a shown window
+		/// </summary>
+		internal bool CaptureKey(Keys keyData)
+		{
+			return ReferenceEquals(this.Canvas?.FocusedElement, this) && this._box.TakeKey(keyData);
+		}
 
-		/// <summary>Whether the "×" shows: a key is set and the box is live.</summary>
-		public bool ClearShown => this._box.Hotkey != Keys.None && this.IsLive;
+		// The box shows the pointer's hover and press on its "×" too (00 2686-2687: .keybox.hov with .kx.hov, .keybox.prs with .kx.prs)
+		protected override ElementStates OwnStates => (this.Capturing ? ElementStates.Capturing : ElementStates.None)
+			| (this._clear.Visible ? this._clear.State & (ElementStates.Hovered | ElementStates.Pressed) : ElementStates.None);
+
+		/// <summary>The "×" (null-free: hidden while no key is set).</summary>
+		public KeyClearElement Clear => this._clear;
+
+		/// <summary>The "×"'s screen-reader name: row 719ea396ad's text in the page's language ("Clear" in English).</summary>
+		public string ClearName
+		{
+			get => this._clear.ScreenReaderName;
+			set => this._clear.ScreenReaderName = value;
+		}
 
 		/// <summary>The "×" glyph's place in logical px (6 x 5, 8 px from the right, in the middle).</summary>
 		public RectangleF ClearBounds => new RectangleF(this.Bounds.Right - Inset - IconRegistry.CrossWidth, this.Bounds.Top + ((this.Bounds.Height - IconRegistry.CrossHeight) / 2f), IconRegistry.CrossWidth, IconRegistry.CrossHeight);
 
-		// A click on the "×" counts on the glyph and the padding around it, to the box's right edge
-		private bool OnClear(PointF point)
+		// The "×" counts clicks on the glyph and the padding around it, to the box's right edge
+		protected override void BoundsChanged()
 		{
 			RectangleF glyph = this.ClearBounds;
-			return this.ClearShown && point.X >= glyph.Left - Inset && point.X <= this.Bounds.Right;
+			this._clear.Bounds = new RectangleF(glyph.Left - Inset, this.Bounds.Top, this.Bounds.Right - glyph.Left + Inset, this.Bounds.Height);
 		}
+
+		/// <summary>
+		/// The "×" acted (a click, Space or Enter): the key goes; the box takes the focus back from the "×", which is gone, and doesn't capture
+		/// (as after the time limit: the batch-2 review's note 5); Space or Enter on it then starts a capture (StartCaptureByKey)
+		/// </summary>
+		internal void ClearKey()
+		{
+			bool focused = ReferenceEquals(this.Canvas?.FocusedElement, this._clear);
+			this._box.Hotkey = Keys.None;
+			if (focused)
+			{
+				// The box takes the focus back without asking for a key, as after Backspace: the real focus coming to its hidden box starts
+				// a capture there (HotkeyInputControl's OnGotFocus), which ends again at once, without its message; the control's own call
+				// for a capture that is over (the batch 1 review's finding 2)
+				this._quietFocus = true;
+				this.Canvas?.FocusElement(this);
+				this._quietFocus = false;
+				this._box.RestoreCaptureTimeLimit((null, true));
+			}
+		}
+
+		// The focus comes back from the "×": no capture starts
+		private bool _quietFocus;
 
 		internal override void JoinedCanvas(Canvas canvas)
 		{
@@ -147,37 +248,22 @@ namespace EveOPreview.View.Windowless
 		// (HotkeyInputControl.StartCaptureTimeLimit: nothing while the box hasn't the focus)
 		public override void FocusChanged(bool focused)
 		{
-			if (focused)
+			if (focused && !this._quietFocus)
 			{
 				this._box.StartCaptureTimeLimit();
 			}
 		}
 
-		/// <summary>The pointer over the "×" gives it its hover look (00 2686, .kx.hov).</summary>
-		public override void PointerHover(PointF point)
-		{
-			bool hot = this.ClearShown && this.OnClear(point);
-			if (hot != this._clearHot)
-			{
-				this._clearHot = hot;
-				this.Invalidate();
-			}
-		}
-
 		/// <summary>
-		/// A press on the box: on the "×" the key goes; the right button is not taken and changes nothing, so a capture goes on and its running
-		/// out at the time limit is the only sign (a capturing box shows no other text); any other press reaches the capture as a press on the
-		/// box did (the left button asks for a key, the middle and side buttons are recorded)
+		/// A press on the box (the "×" takes its own, KeyClearElement): the right button is not taken and changes nothing, so a capture goes on
+		/// and its running out at the time limit is the only sign (a capturing box shows no other text); any other press reaches the capture as
+		/// a press on the box did (the left button asks for a key, the middle and side buttons are recorded)
 		/// </summary>
 		public override void PointerDown(PointF point, MouseButtons button, bool shift)
 		{
-			if (button == MouseButtons.Left && this.OnClear(point))
-			{
-				this._box.Hotkey = Keys.None;
-				return;
-			}
-
-			if (button == MouseButtons.Right)
+			// The press that brought the focus asks for a key with the left button; the middle and side buttons are not recorded by it (they
+			// were bound at once)
+			if (button == MouseButtons.Right || (button != MouseButtons.Left && (this.Canvas?.PressBroughtFocus ?? false)))
 			{
 				return;
 			}
@@ -188,54 +274,46 @@ namespace EveOPreview.View.Windowless
 		public override void Paint(PaintContext context)
 		{
 			ElementStates states = this.State;
-			if ((states & ElementStates.Disabled) != 0)
-			{
-				context.Box(this.Bounds, BoxRadius, Token.DisabledBack, Token.DisabledBorder);
-				return;
-			}
-
-			StateLook refused = this._refused ? Palette.Look(ElementKind.KeyBox, "Refused", StateSlot.Refused) : null;
+			// Disabled: 00's .keybox.dis, its content (the keycap and the unset words, or the key) in its text colour (E22); the "×" of a set
+			// box is drawn greyed (05:1274, light:1313; KeyClearElement)
+			bool disabled = (states & ElementStates.Disabled) != 0;
+			StateLook refused = this._refused && !disabled ? Palette.Look(ElementKind.KeyBox, "Refused", StateSlot.Refused) : null;
 			(Ink fill, Ink border, Ink text) = refused != null
 				? Palette.Resolve(ElementKind.KeyBox, "Refused", states, refused.Fill.Value, refused.Border.Value, refused.Text.Value)
 				: Palette.Resolve(ElementKind.KeyBox, "Plain", states, Token.InputBack, Token.InputBorder, Token.InputText);
 			// Capturing: the accent border only
 			context.Box(this.Bounds, BoxRadius, fill, this.Capturing ? Token.Accent : border);
 			RectangleF b = this.Bounds;
-			if (this._box.Hotkey == Keys.None && this.LayoutLines != null)
+			Ink unset = disabled ? text : Token.KeyBoxUnsetText;
+			// The laid-out unset words of an unset specimen; a set specimen with no key draws the keycap and its unset words (finding 1: it drew
+			// its sample key in grey)
+			if (this._box.Hotkey == Keys.None && this.LayoutLines != null && this.UnsetFromLayout)
 			{
 				if (this.TryPlace("svg", out RectangleF placedKeycap))
 				{
-					context.Icon(IconName.Keycap, placedKeycap, Token.KeyBoxUnsetText);
+					context.Icon(IconName.Keycap, placedKeycap, unset);
 				}
 
-				LayoutText.Draw(context, this.LayoutLines, Token.KeyBoxUnsetText);
+				LayoutText.Draw(context, this.LayoutLines, unset);
 				return;
 			}
 
 			if (this._box.Hotkey == Keys.None)
 			{
 				RectangleF keycap = new RectangleF(b.Left + Inset, b.Top + ((b.Height - KeycapSize) / 2f), KeycapSize, KeycapSize);
-				context.Icon(IconName.Keycap, keycap, Token.KeyBoxUnsetText);
-				context.Text(this._unsetText, FontRole.Body, Token.KeyBoxUnsetText, new RectangleF(keycap.Right + KeycapGap, b.Top, Math.Max(0f, b.Right - Inset - keycap.Right - KeycapGap), b.Height));
+				context.Icon(IconName.Keycap, keycap, unset);
+				context.Text(this._unsetText, FontRole.Body, unset, new RectangleF(keycap.Right + KeycapGap, b.Top, Math.Max(0f, b.Right - Inset - keycap.Right - KeycapGap), b.Height));
 				return;
 			}
 
+			// The key; the "×" is the KeyClearElement's, painted after the box. A key wider than its room is cut at its end with "…", the "×"
+			// whole beside it (coordinator, 2026-12-07 11:06Z: a key's text is the user's data)
 			RectangleF clear = this.ClearBounds;
-			context.Text(this.Value, FontRole.Body, text, new RectangleF(b.Left + Inset, b.Top, Math.Max(0f, clear.Left - b.Left - Inset), b.Height));
-			string clearVariant = refused != null ? "RefusedClear" : "Clear";
-			Ink glyph = refused != null ? Palette.Look(ElementKind.KeyBox, clearVariant, StateSlot.Refused).Text.Value : Token.KeyClear;
-			StateLook hover = this._clearHot && (states & ElementStates.Hovered) != 0 ? Palette.Look(ElementKind.KeyBox, clearVariant, StateSlot.Hover) : null;
-			if (hover != null)
-			{
-				// .kx.hov: the glyph's box (7.02 x 12) with 3 px at the sides and a 1 px border, 15.02 x 14, radius 3, centred on the glyph
-				PointF middle = new PointF(clear.Left + (clear.Width / 2f), clear.Top + (clear.Height / 2f));
-				context.Box(new RectangleF(middle.X - (ClearHoverWidth / 2f), middle.Y - (ClearHoverHeight / 2f), ClearHoverWidth, ClearHoverHeight), ClearHoverRadius, hover.Fill, hover.Border);
-				glyph = hover.Text ?? glyph;
-			}
-
-			context.Icon(IconName.Cross, clear, glyph);
+			context.Text(this.Value, FontRole.Body, text, new RectangleF(b.Left + Inset, b.Top, Math.Max(0f, clear.Left - b.Left - Inset), b.Height), true);
 		}
 
+		// .kx.hov and .kx.prs: the glyph's box (7.02 x 12) with 3 px at the sides and a 1 px border, 15.02 x 14, radius 3
+		public const float ClearHoverPadding = 3f;
 		public const float ClearHoverWidth = 15.02f;
 		public const float ClearHoverHeight = 14f;
 		public const float ClearHoverRadius = 3f;
