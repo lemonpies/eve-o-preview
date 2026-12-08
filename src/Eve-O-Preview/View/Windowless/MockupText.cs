@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Text;
@@ -114,6 +115,15 @@ namespace EveOPreview.View.Windowless
 		[ThreadStatic]
 		private static Dictionary<(string, float, GraphicsUnit, FontStyle, byte), Font> _regulars;
 
+		// The one-line widths by text and font, in two generations as TextRuns keeps its own: GDI+ measures under one lock for the whole
+		// process, so the size solver's threads waited on each other (113 s alone, 70.5 s on 24 threads). Every thread measures on a Graphics
+		// of the same kind (Measuring), so a width found by one is the width any finds
+		private static ConcurrentDictionary<(string, string, float, GraphicsUnit, FontStyle, byte), float> _widths = new ConcurrentDictionary<(string, string, float, GraphicsUnit, FontStyle, byte), float>();
+		private static ConcurrentDictionary<(string, string, float, GraphicsUnit, FontStyle, byte), float> _olderWidths = new ConcurrentDictionary<(string, string, float, GraphicsUnit, FontStyle, byte), float>();
+
+		/// <summary>How many widths a generation of the cache holds (as TextRuns.WidthsCap).</summary>
+		public const int WidthsCap = 500000;
+
 		/// <summary>The width of a text on one line, in the font's px (the window's px: the engine's fonts are made at its scale).</summary>
 		public static float Width(string text, Font font)
 		{
@@ -122,7 +132,27 @@ namespace EveOPreview.View.Windowless
 				return 0f;
 			}
 
-			return MockupText.Width(MockupText.Measuring, text, font);
+			(string, string, float, GraphicsUnit, FontStyle, byte) key = (text, font.FontFamily.Name, font.Size, font.Unit, font.Style, font.GdiCharSet);
+			ConcurrentDictionary<(string, string, float, GraphicsUnit, FontStyle, byte), float> widths = MockupText._widths;
+			if (widths.TryGetValue(key, out float width))
+			{
+				return width;
+			}
+
+			if (!MockupText._olderWidths.TryGetValue(key, out width))
+			{
+				width = MockupText.Width(MockupText.Measuring, text, font);
+			}
+
+			if (widths.Count >= WidthsCap)
+			{
+				MockupText._olderWidths = widths;
+				widths = new ConcurrentDictionary<(string, string, float, GraphicsUnit, FontStyle, byte), float>();
+				MockupText._widths = widths;
+			}
+
+			widths[key] = width;
+			return width;
 		}
 
 		private static float Width(Graphics g, string text, Font font)
@@ -235,10 +265,16 @@ namespace EveOPreview.View.Windowless
 				StringFormat format = LineFormat(maxWidth > 0f);
 				using (SolidBrush brush = new SolidBrush(color))
 				{
-					g.DrawString(text, face, brush, new RectangleF(x, top, width, cell), format);
 					if (bold > 0f)
 					{
-						g.DrawString(text, face, brush, new RectangleF(x + bold, top, width, cell), format);
+						// Chrome's synthetic bold grows each glyph's outline on both sides: the face drawn half the offset left and half right of x
+						// (drawn at x and x + offset, 06's bold texts stood up to 2 px off the mock-up's ink on the left)
+						g.DrawString(text, face, brush, new RectangleF(x - (bold / 2f), top, width, cell), format);
+						g.DrawString(text, face, brush, new RectangleF(x + (bold / 2f), top, width, cell), format);
+					}
+					else
+					{
+						g.DrawString(text, face, brush, new RectangleF(x, top, width, cell), format);
 					}
 				}
 			}
