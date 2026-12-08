@@ -84,6 +84,8 @@ namespace EveOPreview.View.Windowless.Layout
 			{
 				foreach (TextPart part in some)
 				{
+					// A key met again keeps its first locale: a text's parts take each key's row from one element (Windowless.t.<key>, or the
+					// override that element takes), so a repeated key names the same row (the low)
 					if (part.Key != null && part.Locale != null)
 					{
 						locales.TryAdd(part.Key, part.Locale);
