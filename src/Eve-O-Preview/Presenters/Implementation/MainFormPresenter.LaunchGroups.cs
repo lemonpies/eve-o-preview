@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
-using System.Windows.Forms;
 using EveOPreview.Configuration;
 using EveOPreview.Configuration.Implementation;
 using EveOPreview.Services.Implementation;
@@ -13,10 +12,9 @@ namespace EveOPreview.Presenters
 	// the EVE launcher's launch groups offered as cycle groups, on the setup wizard's Characters page screen and behind the Cycle groups window's "Add from launcher…" and the Characters page's Import
 	// launch groups. The groups come from the launcher's log files, read only, through the reader the identity route uses (LauncherLogReader.ReadAll), and of each "Queued client" block only its group
 	// and characterId (LaunchGroups). A character's name is what EVE-O knows already (the identity store, with the names of the opt-in ESI lookup); one without a name shows as its id and is not added.
-	// A group a cycle group already has the name of is not offered. A ticked group becomes a cycle group with its characters in the launcher's order, and its keys by the existing rule: a wizard group
-	// gets the default pair when Next on the wizard's Cycle groups screen or its close gives one (MakeWizardGroup), a window group gets it at once (GiveDefaultCycleKeys). After that it is a cycle
-	// group like any other: nothing changes it by itself. (the wizard spec of 2026-11-21, items 5 and 6): on the wizard's screen a tick makes the group and taking it off removes the group the tick
-	// made, and the cycle groups of a profile brought in are offered the same way, ticked as they came in
+	// A group a cycle group already has the name of is not offered. A ticked group becomes a cycle group with its characters in the launcher's order, and no keys (EVE-O never gives a key by itself).
+	// After that it is a cycle group like any other: nothing changes it by itself. (the wizard spec of 2026-11-21, items 5 and 6): on the wizard's screen a tick makes the group and taking it off
+	// removes the group the tick made, and the cycle groups of a profile brought in are offered the same way, ticked as they came in
 	public partial class MainFormPresenter
 	{
 		// How long one reading of the launcher's logs may take, and the largest file it reads. The reading runs on the window thread when the
@@ -261,7 +259,6 @@ namespace EveOPreview.Presenters
 
 				if (index >= 0)
 				{
-					this._wizardGroupsMade.Remove(made);
 					this.RemoveCycleGroup(index);
 				}
 
@@ -325,10 +322,12 @@ namespace EveOPreview.Presenters
 				return;
 			}
 
-			// Back in its place among the groups it came with (a group made since stays after them)
+			// Back in its place among the groups it came with (a group made since stays after them). Ticked back with the priority it came
+			// with, it takes it from the group that has it now (CycleGroupPriority.BringIn)
 			int place = this._wizardImportedGroups.Take(this._wizardImportedGroups.IndexOf(group)).Count(this.CycleGroups.Contains);
 			this.NoteCycleGroups(MainFormPresenter.CycleGroupsChangedElsewhere);
 			this.CycleGroups.Insert(place, group);
+			CycleGroupPriority.BringIn(this.CycleGroups, new[] { (group, group.KeepPlace) });
 			this.NoteCycleGroups("wizard: group brought in again");
 			this._selectedCycleGroupIndex = place;
 			this._configurationStorage.Save();
@@ -336,10 +335,8 @@ namespace EveOPreview.Presenters
 			this.PushCycleGroupsToView();
 		}
 
-		// The Cycle groups window's "Add from launcher…" and the Characters page's Import launch groups (one path): the groups to offer, the
-		// player's ticks, then each ticked one a cycle group with its characters and the lowest free pair of F13 to F24 (the player is told
-		// which). the launcher's logs are among the game log features the wizard's first page refuses, so while they are refused it asks first
-		// (naming the button); yes lifts the refusal and reads them, no reads nothing
+		// The Cycle groups window's "Add from launcher…" and the Characters page's Import launch groups (one path): the groups to offer, the player's ticks, then each ticked one a cycle group with its characters and no keys.
+		// the launcher's logs are among the game log features the wizard's first page refuses, so while they are refused it asks first (naming the button); yes lifts the refusal and reads them, no reads nothing
 		private async void AddLaunchGroupsAsking()
 		{
 			if (!this.ConfirmGameLogFeaturesBack(() => this._launchGroupsView?.PromptLaunchGroupsGameLogFeaturesBack() ?? false))
@@ -363,7 +360,6 @@ namespace EveOPreview.Presenters
 				return;
 			}
 
-			List<string> notices = new List<string>();
 			bool added = false;
 			foreach (LaunchGroupOffer offer in picked)
 			{
@@ -385,12 +381,6 @@ namespace EveOPreview.Presenters
 				}
 
 				this.CycleGroups.Add(group);
-				(Keys Forward, Keys Backward)? given = this.GiveDefaultCycleKeys(group);
-				if (given.HasValue)
-				{
-					notices.Add(this.DefaultCycleKeysNotice(group.Name, given.Value));
-				}
-
 				this._selectedCycleGroupIndex = this.CycleGroups.Count - 1;
 				added = true;
 			}
@@ -401,11 +391,6 @@ namespace EveOPreview.Presenters
 			}
 
 			this._configurationStorage.Save();
-			if (notices.Count > 0)
-			{
-				this.View.ShowMessage(string.Join(Environment.NewLine + Environment.NewLine, notices));
-			}
-
 			await this.RefreshAllHotkeys();
 			this.PushCycleGroupsToView();
 		}

@@ -94,9 +94,9 @@ namespace EveOPreview.View
 
 		// the keys of a new cycle group, asked right after its name (CycleGroupKeysDialog), modal. A test runs the window through
 		// ModalDialogSeam and never shows it. A window that is not shown at all (the settings window is closing) answers Skip
-		public CycleGroupKeysChoice PromptCycleGroupKeys(string groupName, string skipHint, Func<bool, Keys, Keys, bool> refuse)
+		public CycleGroupKeysChoice PromptCycleGroupKeys(string groupName, Func<bool, Keys, Keys, bool> refuse)
 		{
-			using (CycleGroupKeysDialog dialog = new CycleGroupKeysDialog(this, groupName, skipHint, refuse))
+			using (CycleGroupKeysDialog dialog = new CycleGroupKeysDialog(this, groupName, refuse))
 			{
 				this.ThemeSettingsPopup(dialog);
 				return dialog.ChoiceFor(this.ShowModalDialog(dialog));
