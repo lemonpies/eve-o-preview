@@ -140,7 +140,7 @@ namespace EveOPreview.View.Windowless
 
 		// Whether a node is the mock-up document's furniture or stands in it; public for EngineRound6OpacityTests (test seam), which skips the
 		// same nodes
-		public static bool InFurniture(ElementData data)
+		internal static bool InFurniture(ElementData data)
 		{
 			for (ElementData walk = data; walk != null; walk = walk.Parent)
 			{

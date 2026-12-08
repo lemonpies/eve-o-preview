@@ -134,7 +134,7 @@ namespace EveOPreview.View.Windowless
 		/// The width of a text on one line measured now, past the cache (test seam: EngineRound6MockupTextTests compares every cached width with
 		/// it, so a font part missing from the cache's key shows)
 		/// </summary>
-		public static float MeasuredWidth(string text, Font font)
+		internal static float MeasuredWidth(string text, Font font)
 		{
 			return string.IsNullOrEmpty(text) ? 0f : MockupText.Width(MockupText.Measuring, text, font);
 		}
