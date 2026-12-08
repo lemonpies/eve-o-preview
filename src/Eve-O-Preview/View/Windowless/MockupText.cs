@@ -296,7 +296,7 @@ namespace EveOPreview.View.Windowless
 				char c = paragraph[i];
 				piece.Append(c);
 				bool last = i == paragraph.Length - 1;
-				if (!last && MockupText.BreakAfter(c, paragraph[i + 1]))
+				if (!last && MockupText.BreakAfter(i > 0 ? paragraph[i - 1] : ' ', c, paragraph[i + 1]))
 				{
 					pieces.Add(piece.ToString());
 					piece.Clear();
@@ -311,7 +311,9 @@ namespace EveOPreview.View.Windowless
 			return pieces;
 		}
 
-		private static bool BreakAfter(char c, char next)
+		// Whether a line may break between c and next (prev before c; a space at the paragraph's start): after spaces, around CJK ideographs,
+		// and after a hyphen or dash as the browser breaks (UAX #14)
+		private static bool BreakAfter(char prev, char c, char next)
 		{
 			if (next == ' ')
 			{
@@ -323,12 +325,40 @@ namespace EveOPreview.View.Windowless
 				return true;
 			}
 
+			// No line starts with a hyphen or a closing mark (LB21, LB13); an em dash takes a break before it (LB31)
+			if (MockupText.IsHyphen(next) || MockupText.IsClosing(next))
+			{
+				return false;
+			}
+
+			if (next == '—')
+			{
+				return c != '—' && !MockupText.IsOpening(c);
+			}
+
+			// After a hyphen: not before a digit ("-5", LB25), nor after one that starts a word ("-Wort", LB20.1); after a dash always
+			if (c == '-')
+			{
+				return !char.IsDigit(next) && prev != ' ';
+			}
+
+			if (MockupText.IsHyphen(c) || c == '—')
+			{
+				return true;
+			}
+
 			if (!MockupText.IsIdeograph(c) && !MockupText.IsIdeograph(next))
 			{
 				return false;
 			}
 
 			return !MockupText.IsClosing(next) && !MockupText.IsOpening(c);
+		}
+
+		// UAX #14 classes HY and BA's hyphens: the hyphen-minus, the hyphen, the en dash
+		private static bool IsHyphen(char c)
+		{
+			return c == '-' || c == '‐' || c == '–';
 		}
 
 		private static bool IsIdeograph(char c)

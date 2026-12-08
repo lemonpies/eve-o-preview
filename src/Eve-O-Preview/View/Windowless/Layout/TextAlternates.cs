@@ -26,20 +26,58 @@ namespace EveOPreview.View.Windowless.Layout
 		/// The twin whose every condition the slot values meet, the one with the most conditions where several do ("{0}=1, {1}=1" before
 		/// "{0}=1"), or null (the text itself)
 		/// </summary>
-		public static TextAlternate TwinFor(TextData text, IReadOnlyDictionary<int, string> values)
+		public static TextAlternate TwinFor(TextData text, IReadOnlyDictionary<int, string> values, string language)
 		{
 			if (text?.Twins == null || values == null || values.Count == 0)
 			{
 				return null;
 			}
 
-			return text.Twins.Where(twin => TextAlternates.Reads(twin.When))
-				.Select(twin => (Twin: twin, Conditions: twin.When.Split(',').Select(part => Condition.Match(part.Trim())).ToList()))
-				.Where(t => t.Conditions.All(match => values.TryGetValue(int.Parse(match.Groups[1].Value, CultureInfo.InvariantCulture), out string value)
-					&& string.Equals(value, match.Groups[2].Value, StringComparison.Ordinal)))
-				.OrderByDescending(t => t.Conditions.Count)
-				.Select(t => t.Twin)
+			return text.Twins.Where(twin => TextAlternates.Meets(twin.When, values, language))
+				.OrderByDescending(twin => twin.When.Split(',').Length)
 				.FirstOrDefault();
+		}
+
+		/// <summary>
+		/// The row a recorded text shows for the slot values a page set: its twin those values choose; a drawn singular twin's plural where they
+		/// don't meet its when (text.singularOf); else null (the text's own row)
+		/// </summary>
+		public static TextAlternate RowFor(TextData text, IReadOnlyDictionary<int, string> values, string language)
+		{
+			TextAlternate twin = TextAlternates.TwinFor(text, values, language);
+			if (twin != null)
+			{
+				return twin;
+			}
+
+			TextAlternate plural = text?.SingularOf;
+			if (plural?.Key == null || values == null || values.Count == 0 || !TextAlternates.Reads(plural.When) || TextAlternates.Meets(plural.When, values, language))
+			{
+				return null;
+			}
+
+			return new TextAlternate { Key = plural.Key, Locale = plural.Locale ?? TextAlternates.LocalePrefix + plural.Key };
+		}
+
+		// A row's locale key by its text key (1175's locale keys by text: Windowless.t.<key>)
+		private const string LocalePrefix = "Windowless.t.";
+
+		/// <summary>
+		/// Whether slot values meet a twin's when: each "{n}=value" holds; a count of 0 meets "=1" in a language whose singular takes 0 (French:
+		/// "0 membre"; the coordinator's rule)
+		/// </summary>
+		public static bool Meets(string when, IReadOnlyDictionary<int, string> values, string language)
+		{
+			return TextAlternates.Reads(when) && values != null && when.Split(',').Select(part => Condition.Match(part.Trim())).All(match =>
+				values.TryGetValue(int.Parse(match.Groups[1].Value, CultureInfo.InvariantCulture), out string value)
+				&& (string.Equals(value, match.Groups[2].Value, StringComparison.Ordinal)
+					|| (match.Groups[2].Value == "1" && value == "0" && TextAlternates.SingularTakesZero(language))));
+		}
+
+		/// <summary>Whether a language's singular takes a count of 0 (CLDR's "one" holds 0 among the twelve languages only in French).</summary>
+		public static bool SingularTakesZero(string language)
+		{
+			return language != null && language.StartsWith("fr", StringComparison.OrdinalIgnoreCase);
 		}
 
 		/// <summary>The alternate of a text with this when, or null.</summary>

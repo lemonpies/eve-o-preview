@@ -41,6 +41,16 @@ namespace EveOPreview.View.Windowless.Layout
 		[JsonProperty("views")]
 		public List<ViewData> Views { get; set; } = new List<ViewData>();
 
+		/// <summary>The page's rows no view draws (1175's R6-3: each its key and locale key), which the page's code shows by key (FileText).</summary>
+		[JsonProperty("texts")]
+		public List<TextAlternate> Texts { get; set; } = new List<TextAlternate>();
+
+		/// <summary>A row of the page no view draws, by its key; null where the record lists none.</summary>
+		public TextAlternate FileText(string key)
+		{
+			return this.Texts.FirstOrDefault(t => string.Equals(t.Key, key, StringComparison.Ordinal));
+		}
+
 		public ViewData View(string name)
 		{
 			return this.Views.FirstOrDefault(v => v.Name == name) ?? throw new KeyNotFoundException($"{this.Page} has no view {name}");
@@ -520,6 +530,13 @@ namespace EveOPreview.View.Windowless.Layout
 		public List<TextAlternate> Alternates { get; set; } = new List<TextAlternate>();
 
 		/// <summary>
+		/// A drawn singular twin's plural row (1175's text.singularOf: its key and the twin's when): the text becomes it while a page's slot
+		/// values don't meet the when (a count of 5 in "1 member"); its locale key is the row's own (Windowless.t.key) where the record gives none
+		/// </summary>
+		[JsonProperty("singularOf")]
+		public TextAlternate SingularOf { get; set; }
+
+		/// <summary>
 		/// The edge the text keeps when its language or a slot's value makes it longer: left, right or centre (1175's decision (b), from the
 		/// drawing's CSS; the coordinator's decision (c), 1173's E-r9-3); none in a record imported before it (left)
 		/// </summary>
@@ -591,8 +608,10 @@ namespace EveOPreview.View.Windowless.Layout
 		public List<TextSlot> Slots { get; set; } = new List<TextSlot>();
 	}
 
-	/// <summary>One value in a slot row's slot: the slot's number, the value as the mock-up draws it, and its key (null for sample data, which stays as written).</summary>
-	/// <summary>A row standing in a text: a twin (for some slot values) or an alternate (TextData.Twins, TextData.Alternates).</summary>
+	/// <summary>
+	/// A row standing in a text: a twin (for some slot values), an alternate (TextData.Twins, TextData.Alternates), the plural a drawn twin
+	/// is the singular of (TextData.SingularOf), or a page's row no view draws (LayoutData.Texts)
+	/// </summary>
 	public sealed class TextAlternate
 	{
 		[JsonProperty("key")]
@@ -606,6 +625,7 @@ namespace EveOPreview.View.Windowless.Layout
 		public string When { get; set; }
 	}
 
+	/// <summary>One value in a slot row's slot: the slot's number, the value as the mock-up draws it, and its key (null for sample data, which stays as written).</summary>
 	public sealed class TextSlot
 	{
 		[JsonProperty("slot")]

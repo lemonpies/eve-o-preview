@@ -156,11 +156,12 @@ namespace EveOPreview.View.Windowless
 					return text;
 				}
 
-				// The values may make it its twin (one character, not two: P1-5), whose row has the same markers
-				TextAlternate twin = TextAlternates.TwinFor(element.Text, values);
-				if (twin != null)
+				// The values may make it its twin (one character, not two: P1-5; none in French for 0 too), or a drawn twin its plural; the
+				// rows have the same markers
+				TextAlternate row = TextAlternates.RowFor(element.Text, values, language);
+				if (row != null)
 				{
-					text = TextAlternates.Text(twin, language, text);
+					text = TextAlternates.Text(row, language, text);
 				}
 
 				foreach (KeyValuePair<int, string> value in values)
