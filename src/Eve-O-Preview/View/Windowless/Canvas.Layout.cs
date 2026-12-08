@@ -102,6 +102,12 @@ namespace EveOPreview.View.Windowless
 		/// </summary>
 		public string LayoutWindow { get; set; }
 
+		/// <summary>
+		/// The page's 1280 x 800 form (FormBlend.WideFormOf), or null. Set, a page laid out wider than the language's default width blends its
+		/// fixed columns toward their 1280 widths (B5): the default width is LayoutWindow's for the language, else the view's own
+		/// </summary>
+		public ViewData WideForm { get; set; }
+
 		/// <summary>The form each one-line text takes where it doesn't fit (the size solver's choice for the language's size).</summary>
 		public Dictionary<string, TextForm> LayoutForms { get; } = new Dictionary<string, TextForm>();
 
@@ -356,6 +362,12 @@ namespace EveOPreview.View.Windowless
 			foreach (KeyValuePair<string, int> rows in this._rowCounts)
 			{
 				pass.RowCounts[rows.Key] = rows.Value;
+			}
+
+			if (this.WideForm != null)
+			{
+				SizeF? own = this.LayoutWindow != null ? WindowSizes.Of(this.LayoutWindow, this._language) : null;
+				pass.Blend = new FormBlend(view, this.WideForm, own?.Width ?? view.Size.Width);
 			}
 
 			float width;

@@ -136,7 +136,7 @@ namespace EveOPreview.View.Windowless.Layout
 				child.MeasureWidth(pass);
 			}
 
-			this.NeedW = this.Floor.Width;
+			this.NeedW = pass.Blended(this, this.Floor.Width);
 			this.MinW = this.NeedW;
 		}
 

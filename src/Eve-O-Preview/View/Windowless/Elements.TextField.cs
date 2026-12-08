@@ -131,7 +131,7 @@ namespace EveOPreview.View.Windowless
 		// Its inset ring in every focused state (all-pages-text-box-selected-text.html 165-182, 217-234)
 		internal override bool RingWhenFocused => true;
 
-		internal override (RectangleF Bounds, float Radius)? FocusTarget => (this.Bounds, FieldRadius);
+		internal override (RectangleF Bounds, float Radius)? FocusTarget => (this.Bounds, this.Cell != null ? GridCell.BoxRadius : FieldRadius);
 
 		/// <summary>A field with no label beside it is named by its placeholder for a screen reader.</summary>
 		public override string AccessibleNameText => string.IsNullOrEmpty(this.ScreenReaderName) ? this.Placeholder : this.ScreenReaderName;
@@ -271,7 +271,10 @@ namespace EveOPreview.View.Windowless
 		protected virtual FontRole TextRole => FontRole.Body;
 
 		/// <summary>The logical left and right of the room the text stands in (a text box: 8 px inside each side).</summary>
-		protected virtual (float Left, float Right) TextRoom => (this.Bounds.Left + TextInset, this.Bounds.Right - TextInset);
+		protected virtual (float Left, float Right) TextRoom => (this.Bounds.Left + (this.Cell?.FieldPadding ?? TextInset), this.Bounds.Right - (this.Cell?.FieldPadding ?? TextInset));
+
+		/// <summary>A text box in a table cell (.clbl-field), drawn as its page's grid draws it, or null; an empty one shows its words in the cell's colour.</summary>
+		public GridCell Cell { get; set; }
 
 		/// <summary>The text stands at the room's right while it fits (a number box's value, .nv "justify-content: flex-end").</summary>
 		protected virtual bool RightAligned => false;
@@ -285,6 +288,14 @@ namespace EveOPreview.View.Windowless
 		/// <summary>Draws the box (and anything of its own beside the text); returns the text's colour.</summary>
 		protected virtual Ink PaintFrame(PaintContext context, ElementStates states, bool disabled)
 		{
+			if (this.Cell != null && !disabled)
+			{
+				(Token back, Token edge, Token ink) = this.Cell.Field(this._box.TextLength == 0);
+				(Ink cellFill, Ink cellBorder, Ink cellText) = Palette.Resolve(ElementKind.TextField, this.Cell.BoxVariant, states, back, edge, ink);
+				context.Box(this.Bounds, GridCell.BoxRadius, cellFill, cellBorder);
+				return cellText;
+			}
+
 			(Ink fill, Ink border, Ink text) = Palette.Resolve(ElementKind.TextField, "Plain", states, Token.InputBack, Token.InputBorder, Token.InputText);
 			// Disabled: drawn in tokens.md's disabled colours, as the key box and the drop-down, with no caret (README section 6)
 			if (disabled)
@@ -417,7 +428,10 @@ namespace EveOPreview.View.Windowless
 			string shown = empty ? this.Placeholder : this._box.Text;
 			float line = context.LineBox(this.TextRole, 1.15f);
 			float lineTop = device.Top + ((device.Height - line) / 2f);
-			MockupText.DrawLine(g, shown, this.DrawFont, context.Palette[empty && !disabled ? Token.Placeholder : text], this.TextOrigin(), lineTop, line);
+			// A cell's empty words take the cell's colour (PaintFrame), 07's in italic (07:455)
+			bool cellWords = empty && this.Cell != null;
+			Font font = cellWords && this.Cell.EmptyItalic ? context.Font(this.TextRole, true) : this.DrawFont;
+			MockupText.DrawLine(g, shown, font, context.Palette[empty && !disabled && !cellWords ? Token.Placeholder : text], this.TextOrigin(), lineTop, line);
 			RectangleF selection = disabled ? RectangleF.Empty : this.SelectionBounds;
 			if (!selection.IsEmpty)
 			{

@@ -73,6 +73,12 @@ namespace EveOPreview.View.Windowless
 			}
 
 			ElementStates states = this.State;
+			if (this._box.Cell != null)
+			{
+				this.PaintInCell(context, states);
+				return;
+			}
+
 			string variant = this._box.Refused ? "RefusedClear" : "Clear";
 			Ink glyph = this._box.Refused ? Palette.Look(ElementKind.KeyBox, variant, StateSlot.Refused).Text.Value : Token.KeyClear;
 			StateSlot? slot = (states & ElementStates.Pressed) != 0 ? StateSlot.Pressed : (states & ElementStates.Hovered) != 0 ? StateSlot.Hover : (StateSlot?)null;
@@ -88,5 +94,26 @@ namespace EveOPreview.View.Windowless
 
 			context.Icon(IconName.Cross, clear, glyph);
 		}
+
+		// A key cell's "×" (.hk-cell .hx): its row's colour; hovered or held, the glyph's box with 2 px at its sides, radius 2, no border
+		// (00:1473-1474, light 1783-1784)
+		private void PaintInCell(PaintContext context, ElementStates states)
+		{
+			RectangleF clear = this._box.ClearBounds;
+			Ink glyph = this._box.Cell.KeyClear;
+			StateSlot? slot = (states & ElementStates.Pressed) != 0 ? StateSlot.Pressed : (states & ElementStates.Hovered) != 0 ? StateSlot.Hover : (StateSlot?)null;
+			StateLook look = slot.HasValue ? Palette.Look(ElementKind.KeyBox, "CellClear", slot.Value) : null;
+			if (look != null)
+			{
+				context.Box(RectangleF.Inflate(clear, CellHoverPadding, 0f), CellHoverRadius, look.Fill, null);
+				glyph = look.Text ?? glyph;
+			}
+
+			context.Icon(IconName.Cross, clear, glyph);
+		}
+
+		// .hk-cell .hx.hov: padding 0 2 px, radius 2
+		public const float CellHoverPadding = 2f;
+		public const float CellHoverRadius = 2f;
 	}
 }

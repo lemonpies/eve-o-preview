@@ -232,8 +232,29 @@ namespace EveOPreview.View.Windowless.Layout
 			this._overflows.Add(FormattableString.Invariant($"{this.View.Name}/{node.Name}: its children need {px:0.##} px more {(horizontal ? "width" : "height")} than it has"));
 		}
 
+		/// <summary>
+		/// The blend toward the page's 1280 form (B5), or null: then a fixed column keeps its width at every window width. It works while the
+		/// view is measured at a width (MeasureHeight, Arrange); the width the view needs (MeasureWidth) is its default form's
+		/// </summary>
+		public FormBlend Blend { get; set; }
+
+		// The window width the view is measured at now (MeasureHeight), or null: none, the default form (MeasureWidth)
+		private float? _blendAt;
+
+		/// <summary>A node's width need where the blend widens it at the width measured now (FormBlend.Width), else as it is.</summary>
+		internal float Blended(LayoutNode node, float need)
+		{
+			return this.Blend != null && this._blendAt is float width ? this.Blend.Width(node.Name, need, width) : need;
+		}
+
 		/// <summary>The width the view needs with the current forms (at least its English width).</summary>
 		public float MeasureWidth()
+		{
+			this._blendAt = null;
+			return this.MeasureWidthAt();
+		}
+
+		private float MeasureWidthAt()
 		{
 			this._groupNeed.Clear();
 			foreach (LabelColumnNode label in this.Root.Descendants().OfType<LabelColumnNode>())
@@ -250,7 +271,8 @@ namespace EveOPreview.View.Windowless.Layout
 		public float MeasureHeight(float width)
 		{
 			this._overflows.Clear();
-			this.MeasureWidth();
+			this._blendAt = width;
+			this.MeasureWidthAt();
 			this.Root.ArrangeX(this, 0f, width);
 			this.Root.MeasureHeight(this);
 			return this.Root.NeedH;
