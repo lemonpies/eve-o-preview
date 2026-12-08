@@ -51,19 +51,36 @@ namespace EveOPreview.View.Windowless.Layout
 			return string.Concat(text.Parts.Select(part =>
 			{
 				Match marked = SlotFill.Marked.Match(part.Source);
-				string piece = inLanguage(part.Key, marked.Success ? marked.Groups[2].Value : part.Source);
-				Dictionary<int, string> values = SlotFill.Values(part.Slots, inLanguage);
-				piece = SlotFill.Token.Replace(piece, m => m.Groups[1].Length == 0 && m.Groups[3].Length == 0 && values.TryGetValue(int.Parse(m.Groups[2].Value, CultureInfo.InvariantCulture), out string value) ? value : m.Value);
+				string piece = SlotFill.Piece(part, marked.Success ? marked.Groups[2].Value : part.Source, inLanguage);
 				return marked.Success ? "{" + marked.Groups[1].Value + "}" + piece + "{/" + marked.Groups[1].Value + "}" : piece;
 			}));
 		}
 
+		/// <summary>
+		/// A slot's value that is itself composed (TextSlot.Parts) in a language: each part its own row with its own slots filled (a sample as
+		/// written), a list's separator part the language's separator, in the parts' order; so each row keeps its language's word order inside
+		/// the outer row's (06's "Could not read {0} settings: {1}" with "{0} (line {1})" items and "+ {0} more")
+		/// </summary>
+		public static string Parts(IEnumerable<TextPart> parts, Func<string, string, string> inLanguage)
+		{
+			return string.Concat(parts.Select(part => SlotFill.Piece(part, part.Source, inLanguage)));
+		}
+
+		// One part in the language: its row (or the separator, or its sample) with its slots filled
+		private static string Piece(TextPart part, string source, Func<string, string, string> inLanguage)
+		{
+			string piece = inLanguage(part.Key, source);
+			Dictionary<int, string> values = SlotFill.Values(part.Slots, inLanguage);
+			return SlotFill.Token.Replace(piece, m => m.Groups[1].Length == 0 && m.Groups[3].Length == 0 && values.TryGetValue(int.Parse(m.Groups[2].Value, CultureInfo.InvariantCulture), out string value) ? value : m.Value);
+		}
+
+		// Each slot's value in the language: a composed one its parts' (TextSlot.Parts), else its row or its sample
 		private static Dictionary<int, string> Values(IEnumerable<TextSlot> slots, Func<string, string, string> inLanguage)
 		{
 			Dictionary<int, string> values = new Dictionary<int, string>();
 			foreach (TextSlot slot in slots)
 			{
-				values[slot.Slot] = inLanguage(slot.Key, slot.Source);
+				values[slot.Slot] = slot.Parts.Count > 0 ? SlotFill.Parts(slot.Parts, inLanguage) : inLanguage(slot.Key, slot.Source);
 			}
 
 			return values;

@@ -375,10 +375,29 @@ namespace EveOPreview.View.Windowless
 
 		public Token Color { get; set; }
 
+		/// <summary>
+		/// A dark halo under the icon, or null: a drawing's drop-shadow on the icon's svg (the cycle group mark's, 02 .dprev-cyc svg 173),
+		/// drawn as a marker slot draws its own: the icon's shapes grown by the blur, in three rings fading outwards (MarkerSlotElement.HaloRings)
+		/// </summary>
+		public Token? Halo { get; set; }
+
+		/// <summary>The halo's blur, in logical px.</summary>
+		public float HaloBlur { get; set; }
+
 		public override AccessibleRole Role => AccessibleRole.Graphic;
 
 		public override void Paint(PaintContext context)
 		{
+			if (this.Halo is Token halo)
+			{
+				Rectangle device = context.Device(this.Bounds);
+				Color haloColour = context.Palette[halo];
+				foreach ((float extent, float alpha) in MarkerSlotElement.HaloRings)
+				{
+					IconRegistry.DrawHalo(context.Graphics, this.Icon, device, Palette.WithOpacity(haloColour, alpha), this.HaloBlur * extent * context.Scale);
+				}
+			}
+
 			(Ink _, Ink _, Ink color) = Palette.Resolve(ElementKind.Icon, this.State, this.Color, this.Color, this.Color);
 			context.Icon(this.Icon, this.Bounds, color);
 		}

@@ -15,8 +15,8 @@ namespace EveOPreview.View.Windowless
 		private bool _movingWindow;
 		private Point _moveStartScreen;
 		private Point _moveStartWindow;
-		// The user-data name under the pointer, cut or not (its tooltip shows while it is cut: Canvas.TooltipLabel)
-		private LabelElement _hoverName;
+		// The user-data name or key box under the pointer, cut or not (its tooltip shows while it is cut: Canvas.TooltipSource)
+		private Element _hoverName;
 
 		/// <summary>The element being dragged, or null.</summary>
 		public Element DraggedElement => this._drag;
@@ -29,7 +29,7 @@ namespace EveOPreview.View.Windowless
 		/// cut): the one under the pointer, else the one in the keyboard focus's mark (00 section 8: "on hover or keyboard focus"); drawn as 00
 		/// section 8 draws it (Canvas.Tooltip.cs)
 		/// </summary>
-		public string TooltipText => this.TooltipLabel is LabelElement label ? Canvas.TipTextOf(label) : null;
+		public string TooltipText => this.TooltipSource is Element source ? Canvas.TipTextOf(source) : null;
 
 		/// <summary>The deepest shown element at a logical point (the last painted on top), the root when none.</summary>
 		public Element HitTest(PointF point)
@@ -86,9 +86,16 @@ namespace EveOPreview.View.Windowless
 
 		private void SetHovered(Element element)
 		{
-			// The hover is the element the pointer would act on; the tooltip is the cut text under it
+			// The hover is the element the pointer would act on; the tooltip is the cut text under it: a user-data name, or a key box's key (its
+			// "×" is part of the box)
 			Element hovered = Canvas.ActorOf(element) ?? element;
-			LabelElement name = element is LabelElement label && label.UserData ? label : null;
+			Element name = element switch
+			{
+				LabelElement { UserData: true } label => label,
+				KeyBoxElement key => key,
+				KeyClearElement { Parent: KeyBoxElement key } => key,
+				_ => null,
+			};
 			if (!ReferenceEquals(name, this._hoverName))
 			{
 				this._hoverName = name;

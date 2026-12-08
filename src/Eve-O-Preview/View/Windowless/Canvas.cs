@@ -315,8 +315,9 @@ namespace EveOPreview.View.Windowless
 			// What a screen reader reached in it may have changed
 			this.AccessibleChanged(element);
 
-			// A user-data name that changed (its text or its place) may start or stop being cut: the tooltip follows it (performance review W7)
-			if (element is LabelElement name && name.UserData)
+			// A user-data name or a key box that changed (its text or its place) may start or stop being cut: the tooltip follows it (performance
+			// review W7)
+			if ((element is LabelElement name && name.UserData) || element is KeyBoxElement)
 			{
 				this.SyncTooltip();
 			}

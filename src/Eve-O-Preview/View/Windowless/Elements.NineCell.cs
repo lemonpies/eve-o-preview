@@ -63,6 +63,9 @@ namespace EveOPreview.View.Windowless
 		/// <summary>A dragged box part's shadow: 2px 2px 0 (00 1614, 1616).</summary>
 		public const float DragShadowOffset = 2f;
 
+		/// <summary>The cycle group mark's icon halo: drop-shadow(0 0 1px rgba(0, 0, 0, 0.9)) (02 173; Token.CycleMarkHalo), its blur in px.</summary>
+		public const float CycleHaloBlur = 1f;
+
 		private static readonly Rectangle Everywhere = new Rectangle(-100000, -100000, 200000, 200000);
 
 		private readonly float _border;

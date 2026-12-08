@@ -215,6 +215,42 @@ namespace EveOPreview.View.Windowless
 		/// <summary>The key's text, or none.</summary>
 		public override string Value => this._box.Hotkey == Keys.None ? null : HotkeyText.Format(this._box.Hotkey);
 
+		/// <summary>
+		/// Whether its key is cut now: wider at the canvas's scale than the room Paint gives it before the "×". A cut key shows whole on hover
+		/// and on keyboard focus, in the cut-name tooltip (Canvas.TooltipSource). A disabled box shows it on hover too: it still draws its key
+		/// cut, and the tip only reads it (it is no Tab stop, so the keyboard doesn't reach it)
+		/// </summary>
+		public bool IsCut
+		{
+			get
+			{
+				string key = this.Value;
+				if (key == null)
+				{
+					return false;
+				}
+
+				Canvas canvas = this.Canvas;
+				float scale = canvas?.EngineScale ?? 1f;
+				string language = canvas?.Language ?? EngineFonts.CurrentLanguage;
+				(FontRole font, RectangleF room) = this.KeyRoom((this.State & ElementStates.Disabled) != 0);
+				// As PaintContext.Text cuts it: from the room's left in whole device px to its right
+				float maxWidth = Math.Max(1f, (room.Right * scale) - PaintContext.ToDevice(room.Left, scale));
+				return MockupText.IsCut(key, EngineFonts.Get(font, scale, language), maxWidth);
+			}
+		}
+
+		// The key's font and room as Paint draws it, up to the "×": a cell's small font inside its padding, else (a key box, or a disabled cell
+		// drawn as 00's .keybox.dis) the body font 8 px in
+		private (FontRole Font, RectangleF Room) KeyRoom(bool disabled)
+		{
+			RectangleF b = this.Bounds;
+			bool cell = this.Cell != null && !disabled;
+			float inset = cell ? this.SideInset : Inset;
+			RectangleF clear = this.ClearBounds;
+			return (cell ? FontRole.Small : FontRole.Body, new RectangleF(b.Left + inset, b.Top, Math.Max(0f, clear.Left - b.Left - inset), b.Height));
+		}
+
 		public override bool Focusable => true;
 
 		public override AccessibleRole Role => AccessibleRole.HotkeyField;
@@ -404,8 +440,8 @@ namespace EveOPreview.View.Windowless
 
 			// The key; the "×" is the KeyClearElement's, painted after the box. A key wider than its room is cut at its end with "…", the "×"
 			// whole beside it (coordinator, 2026-12-07 11:06Z: a key's text is the user's data)
-			RectangleF clear = this.ClearBounds;
-			context.Text(this.Value, FontRole.Body, text, new RectangleF(b.Left + Inset, b.Top, Math.Max(0f, clear.Left - b.Left - Inset), b.Height), true);
+			(FontRole font, RectangleF room) = this.KeyRoom(disabled);
+			context.Text(this.Value, font, text, room, true);
 		}
 
 		// A key cell (.hk-cell, GridCell): the key at its left in the small font, the "×" (KeyClearElement) at its right; unset, its words centred;
@@ -443,8 +479,8 @@ namespace EveOPreview.View.Windowless
 				return;
 			}
 
-			RectangleF clear = this.ClearBounds;
-			context.Text(this.Value, FontRole.Small, text, new RectangleF(b.Left + this.SideInset, b.Top, Math.Max(0f, clear.Left - b.Left - this.SideInset), b.Height), true);
+			(FontRole font, RectangleF room) = this.KeyRoom(false);
+			context.Text(this.Value, font, text, room, true);
 		}
 
 		/// <summary>A key cell's border while it captures (00:1458: 2 px in the accent).</summary>

@@ -324,6 +324,8 @@ namespace EveOPreview.View.Windowless
 		FontPreviewText,
 		// The dark halo under a marker slot's corner marks (02 .mk-slot::before: drop-shadow rgba(0, 0, 0, 0.95))
 		MarkerHalo,
+		// The dark halo under the cycle group mark's icon (02 .dprev-cyc svg: drop-shadow(0 0 1px rgba(0, 0, 0, 0.9)); its light look keeps it)
+		CycleMarkHalo,
 		// generated: values in Palette.Generated.cs
 		AboutCardThanksLineText,
 		AboutElistBack,
