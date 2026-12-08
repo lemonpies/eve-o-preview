@@ -236,29 +236,33 @@ namespace EveOPreview.UI.Hotkeys
 			}
 		}
 
-		// What a new file starts with: the block (this run's, once per file) and the column header. forNewFile: the file is made
-		// now, so it gets the block even when an earlier file of this name had it (the card's Delete the logs, or a rotation)
-		private string TakeBlock(bool forNewFile)
+		// What a new file starts with: the block (this run's) and the column header. The file is made now, so it gets the block even
+		// when an earlier file of this name had it (the card's Delete the logs, or a rotation)
+		private string TakeBlock()
 		{
 			if (this._block == null)
 			{
 				return null;
 			}
 
-			if (forNewFile)
-			{
-				CsvLog.BlocksWritten[this._blockKey] = true;
-				this._blockDone = true;
-				return this._block;
-			}
+			CsvLog.BlocksWritten[this._blockKey] = true;
+			this._blockDone = true;
+			return this._block;
+		}
 
-			if (this._blockDone)
+		// A file an earlier run left: this run's block goes in before this log's first line, once per file (another log of the file
+		// may have written it). Marked written only once it is: an append a reader refuses (the sharing violation the retry is for)
+		// writes it on the next try, where marking it first lost it. Under the file's lock, which every log of the file takes, so no
+		// other log of it checks or writes between
+		private void AppendBlockOnce()
+		{
+			if ((this._block != null) && !CsvLog.BlocksWritten.ContainsKey(this._blockKey))
 			{
-				return null;
+				File.AppendAllText(this._path, this._block + Environment.NewLine);
+				CsvLog.BlocksWritten[this._blockKey] = true;
 			}
 
 			this._blockDone = true;
-			return CsvLog.BlocksWritten.TryAdd(this._blockKey, true) ? this._block : null;
 		}
 
 		// The start-up check under the file's lock; when it fails the log pauses for RetryAfter, as after a failed write
@@ -270,7 +274,7 @@ namespace EveOPreview.UI.Hotkeys
 				capped = EnsureLogCapped(this._path, header, maxBytes, this._block, out bool startedWithBlock);
 				if (startedWithBlock)
 				{
-					this.TakeBlock(true);
+					this.TakeBlock();
 				}
 			}
 			if (!capped)
@@ -295,17 +299,12 @@ namespace EveOPreview.UI.Hotkeys
 				{
 					// The folder is made on demand: by the first line, or again after the card's Delete the logs or a player removed it
 					Directory.CreateDirectory(Path.GetDirectoryName(this._path));
-					string block = this.TakeBlock(true);
+					string block = this.TakeBlock();
 					File.WriteAllText(this._path, ((block != null) ? block + Environment.NewLine : string.Empty) + header + Environment.NewLine);
 				}
 				else if (!this._blockDone)
 				{
-					// A file an earlier run left: this run's block goes in before its first line, once
-					string block = this.TakeBlock(false);
-					if (block != null)
-					{
-						File.AppendAllText(this._path, block + Environment.NewLine);
-					}
+					this.AppendBlockOnce();
 				}
 				File.AppendAllText(this._path, text + Environment.NewLine);
 			}
