@@ -231,32 +231,58 @@ namespace EveOPreview.View.Windowless.Layout
 			}
 		}
 
-		/// <summary>The widest piece that can't be broken (the narrowest a wrapping text can be).</summary>
+		/// <summary>
+		/// The narrowest a wrapping text can be: its widest piece that can't be broken, beside the column a flex text's leading element takes
+		/// and the room its trailing one takes (02's chip: the dot and its 5 px gap before every line; 'Warp fehlgeschlagen' at the dot's
+		/// column plus 'fehlgeschlagen', 10:40Z), as Wrap lays them out
+		/// </summary>
 		public float WidestPiece
 		{
 			get
 			{
-				float widest = 0f;
-				List<Atom> run = new List<Atom>();
-				foreach (Atom atom in this.Atoms())
+				List<Atom> atoms = this.Atoms();
+				(List<Atom> lead, List<Atom> middle, List<Atom> trail) = this.Split(atoms);
+				if (middle.Count == 0 || (lead.Count == 0 && trail.Count == 0))
 				{
-					if (atom.Forced)
-					{
-						widest = Math.Max(widest, this.LineWidth(run));
-						run.Clear();
-						continue;
-					}
-
-					run.Add(atom);
-					if (atom.BreakAfter)
-					{
-						widest = Math.Max(widest, this.LineWidth(run));
-						run.Clear();
-					}
+					return this.WidestOf(atoms);
 				}
 
-				return Math.Max(widest, this.LineWidth(run));
+				return (lead.Count > 0 ? this.LineWidth(lead) + this._gap : 0f) + this.WidestOf(middle) + (trail.Count > 0 ? this._gap + this.LineWidth(trail) : 0f);
 			}
+		}
+
+		// The widest run of atoms between break points
+		private float WidestOf(List<Atom> atoms)
+		{
+			float widest = 0f;
+			List<Atom> run = new List<Atom>();
+			foreach (Atom atom in atoms)
+			{
+				if (atom.Forced)
+				{
+					widest = Math.Max(widest, this.LineWidth(run));
+					run.Clear();
+					continue;
+				}
+
+				run.Add(atom);
+				if (atom.BreakAfter)
+				{
+					widest = Math.Max(widest, this.LineWidth(run));
+					run.Clear();
+				}
+			}
+
+			return Math.Max(widest, this.LineWidth(run));
+		}
+
+		// A flex text's atoms as Wrap lays them out: the elements before the text (its own column), the text, and the elements after it
+		private (List<Atom> Lead, List<Atom> Middle, List<Atom> Trail) Split(List<Atom> atoms)
+		{
+			List<Atom> lead = this._flex ? atoms.TakeWhile(a => a.Segment.Element != null).ToList() : new List<Atom>();
+			List<Atom> rest = atoms.Skip(lead.Count).ToList();
+			int trailCount = this._flex ? Enumerable.Reverse(rest).TakeWhile(a => a.Segment.Element != null).Count() : 0;
+			return (lead, rest.Take(rest.Count - trailCount).ToList(), rest.Skip(rest.Count - trailCount).ToList());
 		}
 
 		private sealed class Atom
@@ -343,11 +369,7 @@ namespace EveOPreview.View.Windowless.Layout
 		public IReadOnlyList<LayoutLine> Wrap(float width)
 		{
 			List<Atom> atoms = this.Atoms();
-			List<Atom> lead = this._flex ? atoms.TakeWhile(a => a.Segment.Element != null).ToList() : new List<Atom>();
-			List<Atom> rest = atoms.Skip(lead.Count).ToList();
-			int trailCount = this._flex ? Enumerable.Reverse(rest).TakeWhile(a => a.Segment.Element != null).Count() : 0;
-			List<Atom> trail = rest.Skip(rest.Count - trailCount).ToList();
-			List<Atom> middle = rest.Take(rest.Count - trailCount).ToList();
+			(List<Atom> lead, List<Atom> middle, List<Atom> trail) = this.Split(atoms);
 			if (middle.Count == 0 || (lead.Count == 0 && trail.Count == 0))
 			{
 				return this.Break(atoms, width).Select(this.Place).ToList();
