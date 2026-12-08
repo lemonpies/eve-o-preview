@@ -127,6 +127,15 @@ namespace EveOPreview.View.Windowless
 				nine.TakePart(element, part);
 			}
 
+			// The cycle group mark's icon under the drawing's halo (.dprev-cyc svg: drop-shadow(0 0 1px rgba(0, 0, 0, 0.9)), 02 173; the tools'
+			// 1175 log, 2026-12-08T22:57Z), in its ghost and dragged looks too, which paint the mark's children
+			if (element is IconElement cycleIcon && parent.Parent is NineCellElement cycleCanvas && cycleCanvas.Parts.Contains(parent)
+				&& cycleCanvas.KindOf(parent) == NinePart.CycleMark)
+			{
+				cycleIcon.Halo = Token.CycleMarkHalo;
+				cycleIcon.HaloBlur = NineCellElement.CycleHaloBlur;
+			}
+
 			built.Elements[data.Key] = element;
 			built.Links[element] = PageFromData.Link(data);
 			foreach (ElementData child in PageFromData.InPaintOrder(data))

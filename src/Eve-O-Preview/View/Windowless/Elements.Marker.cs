@@ -19,9 +19,9 @@ namespace EveOPreview.View.Windowless
 		public const float Thickness = 1.5f;
 		public const float Halo = 0.7f;
 
-		// The halo's drop-shadow blur (0.7 px, at the window's scale) as three rings, the outer ones fainter: its share of the halo's
-		// reach and of the halo colour's alpha (0.95, 0.5, 0.2 of full; 's review F6)
-		private static readonly (float Extent, float Alpha)[] HaloRings = { (1f, 0.2f / 0.95f), (2f / 3f, 0.5f / 0.95f), (1f / 3f, 1f) };
+		// The halo's drop-shadow blur (0.7 px, at the window's scale) as three rings, the outer ones fainter: its share of the halo's reach
+		// and of the halo colour's alpha (0.95, 0.5, 0.2 of full; 's review F6). An icon's own halo is drawn the same way (IconElement.Halo)
+		internal static readonly (float Extent, float Alpha)[] HaloRings = { (1f, 0.2f / 0.95f), (2f / 3f, 0.5f / 0.95f), (1f / 3f, 1f) };
 
 		private readonly Token _mark;
 
