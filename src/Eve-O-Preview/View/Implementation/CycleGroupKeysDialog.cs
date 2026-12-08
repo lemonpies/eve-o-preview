@@ -115,7 +115,7 @@ namespace EveOPreview.View
 		public CycleGroupKeysChoice ChoiceFor(DialogResult result)
 		{
 			return (result == DialogResult.OK)
-				? new CycleGroupKeysChoice(false, this.ForwardKeyBox.Hotkey, this.BackKeyBox.Hotkey)
+				? new CycleGroupKeysChoice(this.ForwardKeyBox.Hotkey, this.BackKeyBox.Hotkey)
 				: CycleGroupKeysChoice.Skip;
 		}
 
