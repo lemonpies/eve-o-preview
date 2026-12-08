@@ -149,12 +149,15 @@ namespace EveOPreview.View.Windowless
 		public int Highlighted
 		{
 			get => this._list.SelectedIndex;
-			set
-			{
-				this._list.SelectedIndex = this._owner.PopupItems.Count == 0 ? -1 : Math.Max(0, Math.Min(this._owner.PopupItems.Count - 1, value));
-				this._highlightShown = true;
-				this._canvas.Invalidate();
-			}
+			set => this.Highlight(value, true);
+		}
+
+		// The pointer on a row highlights it where it stands: a half-shown row at the list's edge doesn't scroll the list under the pointer
+		private void Highlight(int value, bool intoView)
+		{
+			this._list.Select(this._owner.PopupItems.Count == 0 ? -1 : Math.Max(0, Math.Min(this._owner.PopupItems.Count - 1, value)), intoView);
+			this._highlightShown = true;
+			this._canvas.Invalidate();
 		}
 
 		/// <summary>The row drawn current (its value: bold, strip and tick), fixed while the list is open; -1 in a menu.</summary>
@@ -288,7 +291,7 @@ namespace EveOPreview.View.Windowless
 			{
 				if (this._popup.ShownHighlight != this.Index)
 				{
-					this._popup.Highlighted = this.Index;
+					this._popup.Highlight(this.Index, false);
 				}
 			}
 
