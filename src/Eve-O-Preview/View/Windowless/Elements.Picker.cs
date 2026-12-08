@@ -321,6 +321,19 @@ namespace EveOPreview.View.Windowless
 			/// <summary>The reticle's middle: the colour's saturation from the left, its value from the bottom.</summary>
 			public PointF ReticleMiddle => new PointF(this.Inner.Left + (this._picker.Saturation * this.Inner.Width), this.Inner.Top + ((1f - this._picker.Brightness) * this.Inner.Height));
 
+			/// <summary>The reticle's 11 px box round its middle (.cp-ret).</summary>
+			public RectangleF ReticleBounds
+			{
+				get
+				{
+					PointF middle = this.ReticleMiddle;
+					return new RectangleF(middle.X - (Reticle / 2f), middle.Y - (Reticle / 2f), Reticle, Reticle);
+				}
+			}
+
+			// The keyboard's ring round the reticle, round as it is (.cp-ret.foc: outline 2 px, 2 px out)
+			internal override (RectangleF Bounds, float Radius)? FocusTarget => (this.ReticleBounds, Reticle / 2f);
+
 			// The left button only, as the slider (coordinator, 2026-12-07 19:12Z)
 			public override void PointerDown(PointF point, MouseButtons button, bool shift)
 			{
@@ -360,9 +373,7 @@ namespace EveOPreview.View.Windowless
 
 				context.RingDevice(device, radius, inside, Math.Max(0, radius - context.Hairline), context.Palette[Token.PickerFieldBorder]);
 				// The reticle: 11 px with a 2 px white border and a 1 px black ring outside it (.cp-ret)
-				PointF middle = this.ReticleMiddle;
-				RectangleF ret = new RectangleF(middle.X - (Reticle / 2f), middle.Y - (Reticle / 2f), Reticle, Reticle);
-				Rectangle r = context.Device(ret);
+				Rectangle r = context.Device(this.ReticleBounds);
 				int two = context.Px(2f);
 				context.RingDevice(Rectangle.Inflate(r, context.Hairline, context.Hairline), (r.Width / 2) + context.Hairline, r, r.Width / 2, context.Palette[Token.PickerMarkShadow]);
 				context.RingDevice(r, r.Width / 2, Rectangle.Inflate(r, -two, -two), Math.Max(0, (r.Width / 2) - two), context.Palette[Token.PickerMarkBorder]);
@@ -418,6 +429,9 @@ namespace EveOPreview.View.Windowless
 
 			/// <summary>The mark: 2 px past the bar's inside at both sides, 4 px high, its top at the hue.</summary>
 			public RectangleF MarkBounds => new RectangleF(this.Inner.Left - MarkOverhang, this.Inner.Top + (this._picker.Hue / 360f * this.Inner.Height), this.Inner.Width + (2f * MarkOverhang), MarkHeight);
+
+			// The keyboard's ring round the mark (.cp-hmark.foc: outline 2 px, 2 px out)
+			internal override (RectangleF Bounds, float Radius)? FocusTarget => (this.MarkBounds, 0f);
 
 			// The left button only, as the slider; a press on the mark takes it where it is held, so a drag moves it with the pointer and an
 			// off-edge grab makes no jump, and a press on the bar beside it puts the hue at the pointer (coordinator, 2026-12-07 19:12Z)
@@ -533,6 +547,11 @@ namespace EveOPreview.View.Windowless
 
 			public override bool TakesPointer => true;
 
+			// A Tab stop: the drawing gives a palette cell the keyboard's ring (.cp-sw.foc-out); Space chooses it (Enter answers the window)
+			public override bool Focusable => true;
+
+			internal override (RectangleF Bounds, float Radius)? FocusTarget => (this.Bounds, Radius);
+
 			public override AccessibleRole Role => AccessibleRole.PushButton;
 
 			public override string AccessibleNameText => ColorPickerBody.HexOf(this.Color);
@@ -545,21 +564,37 @@ namespace EveOPreview.View.Windowless
 
 			public override void Click(PointF point)
 			{
+				this.Activate();
+			}
+
+			public override void Activate()
+			{
 				this._picker.ChooseColor(this.Color);
 			}
 
+			/// <summary>
+			/// A cell as the drawing gives it (all-pages-cut-name-tooltip-and-colour-palette-states.html 146-151): pressed, the accent border and a
+			/// 1 px accent outline; chosen, a 2 px border and the accent outline (00 906); hovered, a neutral 1 px border and no outline, so it
+			/// stays apart from the chosen one; else its faint border
+			/// </summary>
 			public override void Paint(PaintContext context)
 			{
+				ElementStates states = this.State;
+				StateLook look = (states & ElementStates.Pressed) != 0 ? Palette.Look(ElementKind.ColorPreset, "Plain", StateSlot.Pressed)
+					: this.Chosen ? null
+					: (states & ElementStates.Hovered) != 0 ? Palette.Look(ElementKind.ColorPreset, "Plain", StateSlot.Hover) : null;
+				bool chosen = look == null && this.Chosen;
 				Rectangle device = context.Device(this.Bounds);
 				int radius = context.Px(Radius);
-				bool chosen = this.Chosen;
 				int border = context.Px(chosen ? 2f : 1f);
 				Rectangle inside = Rectangle.Inflate(device, -border, -border);
+				Color ring = look?.Border is Ink drawn ? context.Palette[drawn] : context.Palette[chosen ? Token.PickerTileSelectedBorder : Token.PickerTileBorder];
 				context.FillRoundedDevice(inside, Math.Max(0, radius - border), this.Color);
-				context.RingDevice(device, radius, inside, Math.Max(0, radius - border), context.Palette[chosen ? Token.PickerTileSelectedBorder : Token.PickerTileBorder]);
-				if (chosen)
+				context.RingDevice(device, radius, inside, Math.Max(0, radius - border), ring);
+				Ink? outline = look != null ? look.Outline : chosen ? (Ink)Token.Accent : (Ink?)null;
+				if (outline is Ink outer)
 				{
-					context.RingDevice(Rectangle.Inflate(device, context.Hairline, context.Hairline), radius + context.Hairline, device, radius, context.Palette[Token.Accent]);
+					context.RingDevice(Rectangle.Inflate(device, context.Hairline, context.Hairline), radius + context.Hairline, device, radius, context.Palette[outer]);
 				}
 			}
 		}
