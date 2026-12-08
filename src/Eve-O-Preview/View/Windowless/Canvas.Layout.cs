@@ -117,6 +117,11 @@ namespace EveOPreview.View.Windowless
 		/// </summary>
 		public void SetSlot(Element element, int slot, string value)
 		{
+			this.SetSlotValue(element, slot, value, true);
+		}
+
+		private void SetSlotValue(Element element, int slot, string value, bool userData)
+		{
 			if (!this._links.TryGetValue(element, out LayoutLink link) || link.TextNode == null)
 			{
 				throw new InvalidOperationException(element.Name + ": not built from layout data with a text, so it has no slot");
@@ -130,13 +135,22 @@ namespace EveOPreview.View.Windowless
 
 			values[slot] = value ?? string.Empty;
 			TextSlot recorded = this._layoutView?.Find(link.TextNode)?.Text?.Slots.FirstOrDefault(s => s.Slot == slot);
-			if (element is LabelElement label && recorded != null && recorded.Key == null)
+			if (userData && element is LabelElement label && recorded != null && recorded.Key == null)
 			{
 				label.UserData = true;
 				label.NamePart = value;
 			}
 
 			this.LayOut();
+		}
+
+		/// <summary>
+		/// Sets a slot to a count (P2-2): its digits, so the text takes its singular twin for 1 (and 0 in French) and its plural row else; a
+		/// count is no name (the cut-name tooltip never shows it alone)
+		/// </summary>
+		public void SetCount(Element element, int slot, int count)
+		{
+			this.SetSlotValue(element, slot, count.ToString(System.Globalization.CultureInfo.InvariantCulture), false);
 		}
 
 		/// <summary>
