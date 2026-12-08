@@ -341,8 +341,10 @@ namespace EveOPreview.View.Windowless
 		// a word is never split); its short name "EVE-O" too (the coordinator, 2026-12-08T03:53Z)
 		private static readonly string[] WholeNames = { "Eve-O-Preview", "EVE-O" };
 
-		// The places inside a name that keeps whole: no break after them. A name counts only as a word of its own, with no letter or digit
-		// right before or after it: German's "EVE-Ordner" (the EVE folder) is not the short name and may break after its hyphen
+		// The places inside a name that keeps whole: no break after them. A name counts only as a word of its own, with no letter or digit of
+		// a spaced script right before or after it: German's "EVE-Ordner" (the EVE folder) is not the short name and may break after its
+		// hyphen; an ideograph, kana or hangul beside it is a word of its own (UAX #14 ID, CJ, H2, H3): Chinese writes "在EVE-O也" with no space
+		// (the reviewc)
 		private static HashSet<int> InsideNames(string paragraph)
 		{
 			HashSet<int> inside = new HashSet<int>();
@@ -351,7 +353,7 @@ namespace EveOPreview.View.Windowless
 				for (int at = paragraph.IndexOf(name, StringComparison.Ordinal); at >= 0; at = paragraph.IndexOf(name, at + name.Length, StringComparison.Ordinal))
 				{
 					int end = at + name.Length;
-					if ((at > 0 && char.IsLetterOrDigit(paragraph[at - 1])) || (end < paragraph.Length && char.IsLetterOrDigit(paragraph[end])))
+					if ((at > 0 && MockupText.InWord(paragraph[at - 1])) || (end < paragraph.Length && MockupText.InWord(paragraph[end])))
 					{
 						continue;
 					}
@@ -364,6 +366,12 @@ namespace EveOPreview.View.Windowless
 			}
 
 			return inside;
+		}
+
+		// A letter or digit that joins a name into a longer word: not an ideograph, kana or hangul syllable
+		private static bool InWord(char c)
+		{
+			return char.IsLetterOrDigit(c) && !MockupText.IsIdeograph(c);
 		}
 
 		// Whether a line may break between c and next (prev before c; a space at the paragraph's start): after spaces, around CJK ideographs,
