@@ -45,7 +45,9 @@ namespace EveOPreview.Configuration
 		// next save writes the refusal and no lookup key
 		private void ReadGameLogFeatures(FileData data)
 		{
-			this._disableGameLogFeatures = data.DisableGameLogFeatures || AppSettings.TakeOutRetiredLookUpOff(data.UnknownKeys);
+			// Taken out first, so a refused file loses the old key too
+			bool lookUpOff = AppSettings.TakeOutRetiredLookUpOff(data.UnknownKeys);
+			this._disableGameLogFeatures = data.DisableGameLogFeatures || lookUpOff;
 			this._disableGameLogFeaturesSet = false;
 		}
 
