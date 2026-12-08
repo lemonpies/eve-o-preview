@@ -86,6 +86,13 @@ namespace EveOPreview.View.Windowless.Layout
 		/// </summary>
 		internal const float MeasuringSlack = 1.005f;
 
+		/// <summary>
+		/// The step the importer records a box in (0.01 px) and a little for float arithmetic: boxes drawn side by side can end one step past
+		/// their parent (00's Select colour, cp-io-row#1: 220.88 + 74.13 = 295.01 in a row ending at 295), and that step passes down to a child
+		/// when a translation fills the row (zh-CN span#7: its children 0.01 px over; 09:07Z). A child short by up to one step is no overflow
+		/// </summary>
+		internal const float RecordedStep = 0.011f;
+
 		private readonly LayoutTexts _texts;
 		private readonly Dictionary<TextNode, TextRuns> _runs = new Dictionary<TextNode, TextRuns>();
 		private readonly Dictionary<TextNode, string> _strings = new Dictionary<TextNode, string>();
@@ -285,12 +292,12 @@ namespace EveOPreview.View.Windowless.Layout
 		public float WindowHeight(float width, float ceiling)
 		{
 			float need = this.MeasureHeight(width);
-			return this.Root.HoldsScrollBody && need > ceiling + 0.01f ? Math.Max(this.Root.MinH, ceiling) : need;
+			return this.Root.GivesWayAtCeiling && need > ceiling + 0.01f ? Math.Max(this.Root.MinH, ceiling) : need;
 		}
 
 		// The least height a view is arranged at: its need; where a body scrolls past the ceiling and the need is past it, the ceiling (never
 		// below the least the window can hold): below the ceiling such a window grows as any other (review R1)
-		private float LeastHeight => this.Root.HoldsScrollBody ? Math.Min(this.Root.NeedH, Math.Max(this.Root.MinH, LayoutPass.CeilingHeight)) : this.Root.NeedH;
+		private float LeastHeight => this.Root.GivesWayAtCeiling ? Math.Min(this.Root.NeedH, Math.Max(this.Root.MinH, LayoutPass.CeilingHeight)) : this.Root.NeedH;
 
 		/// <summary>The view laid out at a size (logical px at 100 %), scaled, with its report.</summary>
 		public LayoutResult Arrange(float width, float height, float scale = 1f)
@@ -443,7 +450,7 @@ namespace EveOPreview.View.Windowless.Layout
 						float was = LayoutPass.Overlap(flow[i].Floor, flow[j].Floor);
 						if (now > was + 0.5f)
 						{
-							report.Overlaps.Add(FormattableString.Invariant($"{view}/{flow[i].Name} overlaps {flow[j].Name} ({now:0.##} px²)"));
+							report.Overlaps.Add(FormattableString.Invariant($"{view}/{flow[i].Name} overlaps {flow[j].Name} ({now:0.##} px deep)"));
 						}
 					}
 				}
@@ -475,11 +482,14 @@ namespace EveOPreview.View.Windowless.Layout
 			return acrossOnly ? across : Math.Max(across, Math.Max(parent.Y - child.Y, child.Bottom - parent.Bottom));
 		}
 
-		private static float Overlap(RectangleF a, RectangleF b)
+		// How deep two boxes overlap: the shorter side of their common area. A drawn overlap that only grows along (a drag line over a row
+		// that widens: 04 duplicate-and-move excerpt-5, 229 px² as drawn and 231 at 2 px wider) is no deeper (08:04Z). Internal: the test
+		// seam of EngineRound6SolverAsksTests
+		internal static float Overlap(RectangleF a, RectangleF b)
 		{
 			float w = Math.Min(a.Right, b.Right) - Math.Max(a.X, b.X);
 			float h = Math.Min(a.Bottom, b.Bottom) - Math.Max(a.Y, b.Y);
-			return w > 0.5f && h > 0.5f ? w * h : 0f;
+			return w > 0.5f && h > 0.5f ? Math.Min(w, h) : 0f;
 		}
 	}
 }

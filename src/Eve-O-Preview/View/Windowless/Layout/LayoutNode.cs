@@ -51,16 +51,19 @@ namespace EveOPreview.View.Windowless.Layout
 
 		protected IEnumerable<LayoutNode> Flow => this.Children.Where(c => !c.Data.IsAbsolute);
 
-		private bool? _holdsScrollBody;
+		private bool? _givesWayAtCeiling;
 
-		/// <summary>Whether it is, or holds, a body that scrolls past the ceiling: only such a box gives up height in a capped window.</summary>
-		internal bool HoldsScrollBody => this._holdsScrollBody ??= this is ScrollBodyNode || this.Children.Any(c => c.HoldsScrollBody);
+		/// <summary>
+		/// Whether it is, or holds, a box that gives up height in a capped window: a body that scrolls past the ceiling, or 02's Dummy canvas,
+		/// which scales its picture down keeping its ratio (ScalingCanvasNode). Only such a box gives up height there
+		/// </summary>
+		internal bool GivesWayAtCeiling => this._givesWayAtCeiling ??= this is ScrollBodyNode || this is ScalingCanvasNode || this.Children.Any(c => c.GivesWayAtCeiling);
 
 		/// <summary>A list that grew with its rows past its drawn height (ScrollAreaNode with a row count): it gives that height up where there is no room.</summary>
 		internal virtual bool GrowsWithRows => false;
 
 		/// <summary>Whether the node, or one inside it, can give up height in a column that has too little: a scrolling body, a list grown with its rows.</summary>
-		internal bool Shrinks => this.HoldsScrollBody || this.GrowsWithRows || this.Children.Any(c => c.Shrinks);
+		internal bool Shrinks => this.GivesWayAtCeiling || this.GrowsWithRows || this.Children.Any(c => c.Shrinks);
 
 		public IEnumerable<LayoutNode> Descendants()
 		{
@@ -85,6 +88,9 @@ namespace EveOPreview.View.Windowless.Layout
 					break;
 				case "column" when data.ScrollPastCeiling:
 					node = new ScrollBodyNode(data);
+					break;
+				case "column" when data.Classes != null && data.Classes.Split(' ').Contains(NineCellElement.CanvasClass):
+					node = new ScalingCanvasNode(data);
 					break;
 				case "row" when data.Scroll:
 				case "column" when data.Scroll:

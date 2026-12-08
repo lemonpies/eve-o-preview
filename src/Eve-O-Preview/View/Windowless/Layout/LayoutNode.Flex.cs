@@ -298,7 +298,7 @@ namespace EveOPreview.View.Windowless.Layout
 				}
 
 				trailing = this._trailing * k;
-				if (free < Math.Min(0f, englishFree) - 0.01f)
+				if (free < Math.Min(0f, englishFree) - LayoutPass.RecordedStep)
 				{
 					pass.Overflow(this, horizontal, Math.Min(0f, englishFree) - free);
 				}
@@ -586,6 +586,42 @@ namespace EveOPreview.View.Windowless.Layout
 			base.ArrangeY(pass, y, Math.Max(height, this.NeedH));
 			this.Bounds.Height = height;
 			this.Scrolls = height < this.NeedH - 0.01f;
+		}
+	}
+
+	/// <summary>
+	/// 02's Dummy canvas (.dprev-canvas, NineCellElement): past the 1024 x 672 ceiling it scales down keeping its ratio
+	/// (02-previews-dummy-preview-and-picked-file-states.html 195: 960 x 540 to 938 x 528 so the dialog fits at 964 x 672). Where a
+	/// translation takes more height in a capped window (de-DE and ru-RU: the chips' second line, 12.4 px; 09:11Z, the coordinator's decision
+	/// (5)) it gives that height up as a body that scrolls past the ceiling does, and its width follows at its drawn ratio, at the body's left
+	/// (a narrower canvas sits at the left, DECIDED v9 C1). It can give up all its height but its border
+	/// </summary>
+	public sealed class ScalingCanvasNode : FlexNode
+	{
+		public ScalingCanvasNode(ElementData data) : base(data, false)
+		{
+		}
+
+		/// <summary>The share of its needed size the last arrangement gave it (1: as drawn).</summary>
+		public float Scale { get; private set; } = 1f;
+
+		protected override void AdjustNeeds(LayoutPass pass, bool horizontal)
+		{
+			if (!horizontal)
+			{
+				this.MinH = this.InsetStart(false) + this.InsetEnd(false);
+			}
+		}
+
+		internal override void ArrangeY(LayoutPass pass, float y, float height)
+		{
+			this.Scale = this.NeedH > 0.01f ? Math.Min(1f, height / this.NeedH) : 1f;
+			if (this.Scale < 0.9999f)
+			{
+				this.ArrangeX(pass, this.Bounds.X, this.Bounds.Width * this.Scale);
+			}
+
+			base.ArrangeY(pass, y, height);
 		}
 	}
 

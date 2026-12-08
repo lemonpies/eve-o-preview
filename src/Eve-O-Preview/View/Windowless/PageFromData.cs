@@ -34,6 +34,9 @@ namespace EveOPreview.View.Windowless
 
 			/// <summary>The page whose view was built (ViewData.Page), or none.</summary>
 			public string Page { get; set; }
+
+			// The picker the view's Select colour parts share (PageFromData.PickerPart), made with the first of them
+			internal ColorPickerBody Picker { get; set; }
 		}
 
 		/// <summary>
@@ -89,7 +92,7 @@ namespace EveOPreview.View.Windowless
 				}
 			}
 
-			Element element = PageFromData.Create(data, texts, language);
+			Element element = PageFromData.Create(data, texts, language, built);
 			if (element == null)
 			{
 				foreach (ElementData child in PageFromData.InPaintOrder(data))
@@ -236,7 +239,13 @@ namespace EveOPreview.View.Windowless
 		/// </summary>
 		public static Element Create(ElementData data, LayoutTexts texts, string language)
 		{
-			Element element = PageFromData.CreateOfKind(data, texts, language);
+			return PageFromData.Create(data, texts, language, null);
+		}
+
+		// built: the build the element is part of (its view's Select colour parts share one picker), or none (an element built alone)
+		private static Element Create(ElementData data, LayoutTexts texts, string language, Built built)
+		{
+			Element element = PageFromData.CreateOfKind(data, texts, language, built);
 			Type type = element?.GetType();
 			if (data.BorderSides != null && type != typeof(LabelElement) && type != typeof(BoxElement) && type != typeof(ScrollBoxElement) && type != typeof(NineCellElement))
 			{
@@ -246,7 +255,7 @@ namespace EveOPreview.View.Windowless
 			return element;
 		}
 
-		private static Element CreateOfKind(ElementData data, LayoutTexts texts, string language)
+		private static Element CreateOfKind(ElementData data, LayoutTexts texts, string language, Built built)
 		{
 			string text = PageFromData.TextOf(data, texts, language);
 			Token textToken = PageFromData.TokenOf(data, "text") ?? Token.Text;
@@ -361,6 +370,10 @@ namespace EveOPreview.View.Windowless
 					return new ColorTileElement(data.Name, Color.Empty, Enum.TryParse(data.Style, out TileStyle tile) ? tile : TileStyle.Wide);
 				case nameof(ElementKind.MarkerSlot):
 					return new MarkerSlotElement(data.Name, PageFromData.TokenOf(data, "mark") ?? textToken);
+				case nameof(ElementKind.ColorField):
+				case nameof(ElementKind.HueBar):
+				case nameof(ElementKind.ColorPreset):
+					return PageFromData.PickerPart(data, built);
 				case nameof(ElementKind.NumberBox):
 					return PageFromData.NumberBox(data, text);
 				case nameof(ElementKind.Toggle):
