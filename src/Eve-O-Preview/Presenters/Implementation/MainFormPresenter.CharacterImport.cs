@@ -55,7 +55,7 @@ namespace EveOPreview.Presenters
 		{
 			this.View.CharacterImportRequested = this.UserEdit(this.OpenCharacterImport);
 			this.View.CharacterImportLookRequested = this.UserEdit(this.LookForCharacters);
-			this.View.CharacterImportLookupChanged = this.UserEdit<bool>(this.EditCharacterImportLookup);
+			this.View.CharacterImportLookupRequested = this.UserEdit(this.RequestCharacterImportLookup);
 			this.View.CharacterImportTicksChanged = this.UserEdit<IReadOnlyList<ImportedCharacterEntry>>(this.SetCharacterImportTicks);
 			this.View.CharacterImportNameTyped = this.UserEdit<long, string, string>(this.SetCharacterImportName);
 			this.View.CharacterImportBringInRequested = this.UserEdit(this.BringInCharacters);
@@ -153,7 +153,7 @@ namespace EveOPreview.Presenters
 			this._characterImport?.Stop();
 			AppSettings app = this._configurationStorage.AppSettings;
 			this._characterImport = new CharacterImportService(app.LauncherIdentity, this._characterImportFound, this.CharacterImportLookup,
-				() => this.CharacterImportClock(), this.PostToUi, this.CharacterImportLog, this.CharacterImportLookupAllowed(app.LookUpCharacterNames));
+				() => this.CharacterImportClock(), this.PostToUi, this.CharacterImportLog, app.CharacterNameLookupAllowed);
 
 			this.LockKnownImportRows();
 			this.TickCharacterImport();
@@ -237,7 +237,7 @@ namespace EveOPreview.Presenters
 			AppSettings app = this._configurationStorage.AppSettings;
 			CharacterImportState state = new CharacterImportState
 			{
-				LookupOn = app.LookUpCharacterNames,
+				LookupOn = app.CharacterNameLookupAllowed,
 				RootPath = this._characterImportRoot,
 				Scanning = this._characterImportScanning
 			};
@@ -259,7 +259,7 @@ namespace EveOPreview.Presenters
 			// The ids ESI can be asked for: the tranquility tenant's rows without a name
 			int unnamedTranquility = service.Rows.Count(row => !row.HasName && string.Equals(row.Tenant, DiscoveredCharacter.TenantTranquility, StringComparison.OrdinalIgnoreCase));
 			CharacterNameLookupScheduler scheduler = service.Scheduler;
-			if (!service.LookUpCharacterNames)
+			if (!service.NameLookupAllowed)
 			{
 				state.Phase = CharacterImportLookupPhase.Off;
 			}
@@ -285,48 +285,29 @@ namespace EveOPreview.Presenters
 			return state;
 		}
 
-		// The panel's ESI box, ticked by the player: while the game log features are refused it asks first (the panel opens only after its
-		// own door asked, but the wizard's first page can refuse them again behind it). No unticks the box and saves nothing
-		private void EditCharacterImportLookup(bool on)
+		// The panel's "Look up these names via CCP's ESI now", shown while the game log features are refused: a door (the panel opens only
+		// after its own door asked, but the wizard's first page can refuse them again behind it). Yes lifts the refusal and the lookup
+		// comes on with the features (ConfirmGameLogFeaturesBack); No changes nothing and the panel shows the state again
+		private void RequestCharacterImportLookup()
 		{
-			if (on && !this._configurationStorage.AppSettings.LookUpCharacterNames && !this.ConfirmGameLogFeaturesBack(GameLogFeatureDoor.ImportCharacters))
+			if (!this.ConfirmGameLogFeaturesBack(GameLogFeatureDoor.ImportCharacters))
 			{
 				this.View.SetCharacterImport(this.CharacterImportStateOf());
+			}
+		}
+
+		// The open import's lookup follows the one rule (AppSettings.CharacterNameLookupAllowed) whenever the refusal changed: a door's yes,
+		// the wizard's first page, an imported configuration. After a lift the panel asks at once; after a refusal its ticks stop
+		private void SyncCharacterImportLookup()
+		{
+			if (this._characterImport == null)
+			{
 				return;
 			}
 
-			this.SaveCharacterImportLookup(on);
-		}
-
-		// The panel's ESI box: the app-wide setting, saved at once, the Login screens… window's box set to it (the view's value, set under a push, so its
-		// own save path doesn't run), and the lookup asked when it went on
-		private void SaveCharacterImportLookup(bool on)
-		{
-			AppSettings app = this._configurationStorage.AppSettings;
-			if (app.LookUpCharacterNames != on)
-			{
-				app.LookUpCharacterNames = on;
-				this.SaveAppSettingsOrWarn();
-				using (this.PushingToView())
-				{
-					this.View.LookUpCharacterNames = on;
-				}
-			}
-
-			if (this._characterImport != null)
-			{
-				this._characterImport.LookUpCharacterNames = this.CharacterImportLookupAllowed(on);
-				this.TickCharacterImport();
-				this.ScheduleCharacterImportTick();
-			}
-		}
-
-		// The import's lookup asks ESI only while its setting is on and the player has not refused the game log features
-		// (AppSettings.DisableGameLogFeatures). The refusal is read here, where the import's lookup is switched, and the setting itself is
-		// left as the player set it
-		private bool CharacterImportLookupAllowed(bool on)
-		{
-			return on && !this._configurationStorage.AppSettings.DisableGameLogFeatures;
+			this._characterImport.NameLookupAllowed = this._configurationStorage.AppSettings.CharacterNameLookupAllowed;
+			this.TickCharacterImport();
+			this.ScheduleCharacterImportTick();
 		}
 
 		// One round of the lookup (the scheduler decides whether a request is due), then the panel follows
@@ -350,7 +331,7 @@ namespace EveOPreview.Presenters
 			CharacterImportService service = this._characterImport;
 			// Without a UI synchronization context (a presenter made on a plain thread) there is no safe place to run the tick on: the
 			// lookup is then asked only when the user acts in the panel
-			if ((service == null) || !service.LookUpCharacterNames || (service.NamedCount == service.TotalCount) || (SynchronizationContext.Current == null))
+			if ((service == null) || !service.NameLookupAllowed || (service.NamedCount == service.TotalCount) || (SynchronizationContext.Current == null))
 			{
 				return;
 			}
