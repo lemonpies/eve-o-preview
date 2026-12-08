@@ -56,6 +56,7 @@ namespace EveOPreview.View.Windowless
 			}
 
 			PageFromData.Add(canvas.Root, view.Root, built, source, canvas.Language);
+			PageFromData.TakeDrawnScroll(view, built);
 			canvas.UseLayout(view, source, built.Links);
 			return built;
 		}
@@ -256,6 +257,20 @@ namespace EveOPreview.View.Windowless
 			if (data.BorderSides != null && type != typeof(LabelElement) && type != typeof(BoxElement) && type != typeof(ScrollBoxElement) && type != typeof(NineCellElement))
 			{
 				throw new NotSupportedException($"{data.Name}: sides drawn apart (borderSides) on a {type?.Name ?? "box that draws nothing"}, which doesn't draw them");
+			}
+
+			// Drawn hidden (R-46): its room laid out, nothing of it drawn. A hidden node that builds no element would leave its parts drawn
+			if (data.Hidden)
+			{
+				if (element == null && data.Children.Count > 0)
+				{
+					throw new NotSupportedException($"{data.Name}: drawn hidden, but it builds no element to hide its parts with");
+				}
+
+				if (element != null)
+				{
+					element.Visible = false;
+				}
 			}
 
 			return element;

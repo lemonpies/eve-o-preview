@@ -103,6 +103,27 @@ namespace EveOPreview.View.Windowless
 		}
 
 		/// <summary>
+		/// A viewport the view draws scrolled (03's scrolled view: ms-scroll-inner by 101.39 px): the scrolling body in it starts scrolled as
+		/// drawn, at its end where the drawing scrolls it to the end of its drawn content (101.39 + 578 = ms-body's contentHeight 679.39), so it
+		/// stays at the end in a language whose content is taller or shorter; by the drawn px otherwise
+		/// </summary>
+		private static void TakeDrawnScroll(ViewData view, Built built)
+		{
+			foreach (ElementData viewport in view.Elements.Where(e => e.Scrolled.HasValue))
+			{
+				ElementData body = viewport.Descendants().FirstOrDefault(d => d.ScrollPastCeiling);
+				if (body == null || !(built.Elements.TryGetValue(body.Key, out Element made) && made is ScrollBoxElement scroll))
+				{
+					throw new NotSupportedException($"{viewport.Name}: drawn scrolled, but it holds no scrolling body");
+				}
+
+				float drawn = viewport.Scrolled.Value;
+				bool atEnd = body.ContentHeight.HasValue && Math.Abs(drawn + viewport.Box.Height - body.ContentHeight.Value) < 0.5f;
+				scroll.StartScrolled(drawn, atEnd);
+			}
+		}
+
+		/// <summary>
 		/// A cut name's tooltip the drawing shows open (.tt-tip) is no element of the page: the canvas shows the tip itself while its name is cut
 		/// (Canvas.TooltipBounds). The name it belongs to, the nearest sibling before it that is or holds a cut user-data name, takes from it the
 		/// tip's drawn max-width (06's 596 px: 06-profiles-import-preview.html 238), its drawn place where the tip belongs to the name itself
