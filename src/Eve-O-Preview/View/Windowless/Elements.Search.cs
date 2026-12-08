@@ -242,7 +242,7 @@ namespace EveOPreview.View.Windowless
 	public sealed class SearchResultsPopup : Form
 	{
 		public const float Gap = 2.5f;
-		public const float MaxRows = 8;
+		public const int MaxRows = 8;
 
 		private const int WS_EX_TOOLWINDOW = 0x00000080;
 		private const int WS_EX_NOACTIVATE = 0x08000000;
@@ -275,7 +275,7 @@ namespace EveOPreview.View.Windowless
 
 			this.Controls.Add(this._canvas);
 			float width = box.Bounds.Width;
-			this._list = this._canvas.Root.Add(new ResultsListElement(this) { Bounds = new RectangleF(0f, 0f, width, 0f) });
+			this._list = this._canvas.Root.Add(new ResultsListElement() { Bounds = new RectangleF(0f, 0f, width, 0f) });
 			IReadOnlyList<SearchResult> results = box.Results;
 			if (results.Count == 0)
 			{
@@ -335,13 +335,10 @@ namespace EveOPreview.View.Windowless
 		/// <summary>The results' list: the open list's frame, 06's rows that wrap, the scroll bar past 8 rows; it takes no focus.</summary>
 		private sealed class ResultsListElement : ListBoxElement
 		{
-			public ResultsListElement(SearchResultsPopup popup)
+			public ResultsListElement()
 				: base("Results", ResultRowElement.MinHeight)
 			{
-				this.Popup = popup;
 			}
-
-			public SearchResultsPopup Popup { get; }
 
 			public override bool Focusable => false;
 
@@ -353,10 +350,10 @@ namespace EveOPreview.View.Windowless
 			/// The height that shows at most a number of rows (the 2 px of the border included), at the rows' width: beside the 12 px scroll bar
 			/// where more rows follow (a row that wraps beside the bar is taller)
 			/// </summary>
-			public float ShownHeight(float rows)
+			public float ShownHeight(int rows)
 			{
 				float width = this.Bounds.Width - 2f - (this.Rows.Count > rows ? ScrollBarWidth : 0f);
-				return 2f + this.Rows.Take((int)rows).Sum(row => this.HeightOf(row, width));
+				return 2f + this.Rows.Take(rows).Sum(row => this.HeightOf(row, width));
 			}
 
 			protected override float HeightOf(ListRowElement row, float width)

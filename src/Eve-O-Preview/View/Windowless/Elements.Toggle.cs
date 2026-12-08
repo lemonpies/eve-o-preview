@@ -200,7 +200,11 @@ namespace EveOPreview.View.Windowless
 				}
 
 				this.Invalidate();
-				this.SelectedChanged?.Invoke(this, EventArgs.Empty);
+				if (value)
+				{
+					// Only the radio that becomes the selected one, as its summary says (the others raised it too)
+					this.SelectedChanged?.Invoke(this, EventArgs.Empty);
+				}
 			}
 		}
 

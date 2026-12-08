@@ -439,8 +439,8 @@ namespace EveOPreview.View.Windowless
 			PixelOffsetMode offset = this.Graphics.PixelOffsetMode;
 			this.Graphics.SmoothingMode = outerRadius > 0 || innerRadius > 0 ? SmoothingMode.AntiAlias : SmoothingMode.None;
 			this.Graphics.PixelOffsetMode = PixelOffsetMode.Half;
+			SolidBrush brush = this.Palette.Brush(Ink.State(color, color));
 			using (GraphicsPath ring = PaintContext.RoundedPath(outer, outerRadius))
-			using (SolidBrush brush = new SolidBrush(color))
 			{
 				if (inner.Width > 0 && inner.Height > 0)
 				{

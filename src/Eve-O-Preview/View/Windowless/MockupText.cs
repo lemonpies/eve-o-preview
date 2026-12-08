@@ -491,20 +491,6 @@ namespace EveOPreview.View.Windowless
 			return "（「『【《〈〔〖〘〚‘“([{".IndexOf(c) >= 0;
 		}
 
-		/// <summary>The CSS line box of a font with a line height of factor (1.15 for the mock-up's body text), in the Graphics' px.</summary>
-		public static float LineBox(Font font, Graphics g, float factor)
-		{
-			Font regular = RegularOf(font);
-			try
-			{
-				return factor * Px(regular ?? font, g);
-			}
-			finally
-			{
-				regular?.Dispose();
-			}
-		}
-
 		/// <summary>A wrapped text: its lines from top, one line box of lineHeight each (the CSS line height), each at most width wide.</summary>
 		public static void DrawWrapped(Graphics g, string text, Font font, Color color, float x, float top, float width, float lineHeight)
 		{

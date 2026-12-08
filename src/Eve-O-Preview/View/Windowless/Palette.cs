@@ -338,9 +338,6 @@ namespace EveOPreview.View.Windowless
 		[ThreadStatic]
 		private static Dictionary<(Theme, Ink), SolidBrush> _brushes;
 
-		[ThreadStatic]
-		private static Dictionary<(Theme, Ink, float), Pen> _pens;
-
 		private Palette(Theme theme, Dictionary<Token, Color> values)
 		{
 			this.Theme = theme;
@@ -395,19 +392,6 @@ namespace EveOPreview.View.Windowless
 			}
 
 			return brush;
-		}
-
-		/// <summary>The pen of an ink at a width in device px, made once per thread and kept: never disposed by the caller.</summary>
-		public Pen Pen(Ink ink, float width)
-		{
-			Dictionary<(Theme, Ink, float), Pen> pens = Palette._pens ??= new Dictionary<(Theme, Ink, float), Pen>();
-			if (!pens.TryGetValue((this.Theme, ink, width), out Pen pen))
-			{
-				pen = new Pen(this[ink], width);
-				pens[(this.Theme, ink, width)] = pen;
-			}
-
-			return pen;
 		}
 
 		/// <summary>The colour square of a saved profile icon id (an unknown id: Grey, the default icon's).</summary>
@@ -472,20 +456,6 @@ namespace EveOPreview.View.Windowless
 			}
 
 			return (fill, border, text);
-		}
-
-		/// <summary>Whether any element kind has a look for the slot: a slot that draws a window or a mark of its own (an open list, a scroll bar, the tooltip) draws nothing while none has.</summary>
-		public static bool IsDrawn(StateSlot slot)
-		{
-			foreach ((ElementKind _, StateSlot drawn) in Palette.StateLooks.Keys)
-			{
-				if (drawn == slot)
-				{
-					return true;
-				}
-			}
-
-			return false;
 		}
 	}
 }

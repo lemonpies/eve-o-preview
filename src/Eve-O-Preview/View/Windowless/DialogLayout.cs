@@ -40,12 +40,6 @@ namespace EveOPreview.View.Windowless
 			return node;
 		}
 
-		/// <summary>The dialog's view: its texts (title, message), whether it has a text box, and its buttons (name and text, accept first).</summary>
-		public static ViewData View(string title, string message, bool field, IReadOnlyList<(string Name, string Text)> buttons)
-		{
-			return DialogLayout.View(title, message, field, buttons, DialogWindow.DialogWidth, SizeF.Empty, 0f, null);
-		}
-
 		/// <summary>
 		/// A dialog of its own width with a fixed-size body of its own (the pickers, 00 sections 6 and 7: "Custom", laid out by its window)
 		/// and a least width for every footer button (their "min-width: 72px"; 0: the accept's 74 and the others' padding); a small button at the

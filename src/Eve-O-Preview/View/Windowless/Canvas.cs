@@ -604,7 +604,10 @@ namespace EveOPreview.View.Windowless
 		/// </summary>
 		public bool FocusVisible { get; private set; }
 
-		/// <summary>The keyboard is in use (a key the canvas acts on; the test seam calls it to stand for one).</summary>
+		/// <summary>
+		/// The keyboard is in use (a key the canvas acts on; the test seam calls it to stand for one). Whoever adds a key the canvas acts on
+		/// (an access key, a shortcut) calls it too, so the focus's mark shows (the first round's r2 review note)
+		/// </summary>
 		internal void KeyboardUsed()
 		{
 			if (!this.FocusVisible)
