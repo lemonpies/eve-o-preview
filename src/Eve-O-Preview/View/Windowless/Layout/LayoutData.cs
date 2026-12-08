@@ -52,6 +52,7 @@ namespace EveOPreview.View.Windowless.Layout
 			foreach (ViewData view in data.Views)
 			{
 				view.Root.Link(null);
+				view.Page = data.Page;
 			}
 
 			return data;
@@ -115,6 +116,10 @@ namespace EveOPreview.View.Windowless.Layout
 
 		[JsonProperty("root")]
 		public ElementData Root { get; set; }
+
+		/// <summary>The page whose record holds the view ("04-cycle-groups"); none for a view made in code.</summary>
+		[JsonIgnore]
+		public string Page { get; set; }
 
 		public SizeF Size => new SizeF(this.SizeValues[0], this.SizeValues[1]);
 

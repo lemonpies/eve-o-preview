@@ -30,6 +30,9 @@ namespace EveOPreview.View.Windowless
 
 			/// <summary>Whether the mock-up's sample rows were built (the pictures only).</summary>
 			public bool SampleRows { get; set; }
+
+			/// <summary>The page whose view was built (ViewData.Page), or none.</summary>
+			public string Page { get; set; }
 		}
 
 		/// <summary>
@@ -39,7 +42,7 @@ namespace EveOPreview.View.Windowless
 		public static Built Build(Canvas canvas, ViewData view, LayoutTexts texts = null, bool sampleRows = false)
 		{
 			LayoutTexts source = texts ?? LayoutPass.LocaleText;
-			Built built = new Built { SampleRows = sampleRows };
+			Built built = new Built { SampleRows = sampleRows, Page = view.Page };
 			// The window's rounded edge, as the mock-up's window cuts it (its radius with overflow hidden): outside it the canvas shows the
 			// window's border colour, as DialogWindow's canvas does
 			if (view.Root.Radius != null && view.Root.Radius[0] > 0f)
@@ -98,6 +101,7 @@ namespace EveOPreview.View.Windowless
 			}
 
 			element.Shadow = PageFromData.ShadowOf(data);
+			PageFromData.TakeLookVariant(element, data, built);
 			parent.Add(element);
 			built.Elements[data.Name] = element;
 			built.Links[element] = PageFromData.Link(data);
