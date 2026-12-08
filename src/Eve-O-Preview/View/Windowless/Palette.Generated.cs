@@ -263,22 +263,6 @@ namespace EveOPreview.View.Windowless
 			[Token.GeneralMsBodyBtnDisabledText] = (Color.FromArgb(255, 118, 118, 126), Color.FromArgb(255, 108, 108, 108)),
 			// 01-general-redesign.html
 			[Token.GeneralOffClblFieldText] = (Color.FromArgb(255, 170, 170, 174), Color.FromArgb(255, 108, 108, 114)),
-			// 01-general-refused-key-long-key-and-long-name.html
-			[Token.GeneralRefusedKeyLongKeyAndLongNameDdPopupBack] = (Color.FromArgb(255, 36, 36, 40), Color.FromArgb(255, 36, 36, 40)),
-			// 01-general-refused-key-long-key-and-long-name.html
-			[Token.GeneralRefusedKeyLongKeyAndLongNameDdPopupBorder] = (Color.FromArgb(255, 96, 96, 104), Color.FromArgb(255, 96, 96, 104)),
-			// 01-general-refused-key-long-key-and-long-name.html
-			[Token.GeneralRefusedKeyLongKeyAndLongNameKeyboxBack] = (Color.FromArgb(255, 54, 54, 54), Color.FromArgb(255, 54, 54, 54)),
-			// 01-general-refused-key-long-key-and-long-name.html
-			[Token.GeneralRefusedKeyLongKeyAndLongNameKeyboxBorder] = (Color.FromArgb(255, 88, 88, 88), Color.FromArgb(255, 88, 88, 88)),
-			// 01-general-refused-key-long-key-and-long-name.html
-			[Token.GeneralRefusedKeyLongKeyAndLongNameKeyboxKxText] = (Color.FromArgb(255, 156, 156, 162), Color.FromArgb(255, 156, 156, 162)),
-			// 01-general-refused-key-long-key-and-long-name.html
-			[Token.GeneralRefusedKeyLongKeyAndLongNameKlistBack] = (Color.FromArgb(255, 31, 31, 31), Color.FromArgb(255, 31, 31, 31)),
-			// 01-general-refused-key-long-key-and-long-name.html
-			[Token.GeneralRefusedKeyLongKeyAndLongNameKlistBorder] = (Color.FromArgb(255, 58, 58, 58), Color.FromArgb(255, 58, 58, 58)),
-			// 01-general-refused-key-long-key-and-long-name.html
-			[Token.GeneralRefusedKeyLongKeyAndLongNameMswinBack] = (Color.FromArgb(255, 32, 32, 32), Color.FromArgb(255, 32, 32, 32)),
 			// 01-general-redesign.html
 			[Token.GeneralSbadgeDotOffBack] = (Color.FromArgb(255, 116, 116, 116), Color.FromArgb(255, 156, 156, 164)),
 			// 01-general-redesign.html
