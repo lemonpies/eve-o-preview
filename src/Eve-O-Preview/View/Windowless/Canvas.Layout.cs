@@ -139,6 +139,15 @@ namespace EveOPreview.View.Windowless
 			this.LayOut();
 		}
 
+		/// <summary>
+		/// Sets a slot to a clock time in the canvas's language's long time format (the footer's save time, "Saved 20:18:28"; the approved
+		/// note's "formatted for the culture"; the tools measure the same form, SlotTexts.Sample)
+		/// </summary>
+		public void SetTimeSlot(Element element, int slot, DateTime time)
+		{
+			this.SetSlot(element, slot, time.ToString("T", System.Globalization.CultureInfo.GetCultureInfo(this.Language)));
+		}
+
 		// The page's texts with the slot values it set: the twin those values choose, if any; then each "{n}" of the language's row, or in a
 		// text drawn with its sample value (English's source), that sample
 		private LayoutTexts WithSlots(LayoutTexts texts)
