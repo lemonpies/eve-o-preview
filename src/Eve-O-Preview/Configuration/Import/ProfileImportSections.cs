@@ -404,14 +404,16 @@ namespace EveOPreview.Configuration.Import
 		private const string BlankGroupName = "New Group";
 
 		// Adds a copy of each imported group to the end of groups: its name (renamed to "Name (2)" and so on when another group, or
-		// one added before it, has it in any case), its keep place, its members in their order (a name no character is known by yet
-		// stays as a name, as the profile import keeps one) and its forward and backward keys. A key that keyIsTaken says is held
-		// already, by another group, a character or anything else, is left off the copy and listed; so is a key the copy would hold
-		// twice. keyIsTaken is asked while the copy is in groups with the keys it has so far, so a key an earlier group of this
-		// import took is taken too
+		// one added before it, has it in any case), its members in their order (a name no character is known by yet stays as a name,
+		// as the profile import keeps one) and its forward and backward keys. A key that keyIsTaken says is held already, by another
+		// group, a character or anything else, is left off the copy and listed; so is a key the copy would hold twice. keyIsTaken is
+		// asked while the copy is in groups with the keys it has so far, so a key an earlier group of this import took is taken too.
+		// Its keep place goes the way of the one priority group (CycleGroupPriority.BringIn): the first imported group that has it
+		// takes it from the group there that had it, and the later ones come in without it
 		public static AddedCycleGroups AddBeside(List<CycleGroupConfiguration> groups, IEnumerable<CycleGroupConfiguration> imported, Func<string, bool> keyIsTaken)
 		{
 			AddedCycleGroups result = new AddedCycleGroups();
+			List<(CycleGroupConfiguration Group, bool Priority)> incoming = new List<(CycleGroupConfiguration Group, bool Priority)>();
 			foreach (CycleGroupConfiguration source in imported)
 			{
 				string wanted = string.IsNullOrWhiteSpace(source.Name) ? BlankGroupName : source.Name.Trim();
@@ -419,10 +421,10 @@ namespace EveOPreview.Configuration.Import
 				CycleGroupConfiguration added = new CycleGroupConfiguration
 				{
 					Name = name,
-					KeepPlace = source.KeepPlace,
 					ClientsOrder = new Dictionary<string, int>(source.ClientsOrder ?? new Dictionary<string, int>())
 				};
 				groups.Add(added);
+				incoming.Add((added, source.KeepPlace));
 				TakeKeys(result, added, source.ForwardHotkeys, added.ForwardHotkeys, keyIsTaken);
 				TakeKeys(result, added, source.BackwardHotkeys, added.BackwardHotkeys, keyIsTaken);
 
@@ -434,6 +436,7 @@ namespace EveOPreview.Configuration.Import
 				result.Groups.Add(added);
 			}
 
+			CycleGroupPriority.BringIn(groups, incoming);
 			return result;
 		}
 

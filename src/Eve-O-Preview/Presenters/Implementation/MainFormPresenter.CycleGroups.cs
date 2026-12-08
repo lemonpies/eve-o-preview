@@ -370,10 +370,10 @@ namespace EveOPreview.Presenters
 			this.PushCharactersToView();
 		}
 
-		// KeepPlace on or off for a group, saved at once. The cycle keys read it from the group when pressed, but the
-		// preparation before the next press works from predictions made with the old KeepPlace: the hotkey refresh, as after
-		// every other cycle group edit, drops them (and a place kept for a group with KeepPlace now off), so they are made
-		// again with the new one. Unchanged keys stay registered.
+		// KeepPlace on or off for a group, saved at once. On makes it the one priority group: every other group loses it in the same save
+		// (CycleGroupPriority). The cycle keys read it from the group when pressed, but the preparation before the next press works from
+		// predictions made with the old KeepPlace: the hotkey refresh, as after every other cycle group edit, drops them (a place kept
+		// for a group with KeepPlace now off), so they are made again with the new one. Unchanged keys stay registered.
 		private async void SaveCycleGroupKeepPlace(int index, bool keepPlace)
 		{
 			List<CycleGroupConfiguration> groups = this.CycleGroups;
@@ -382,7 +382,7 @@ namespace EveOPreview.Presenters
 				return;
 			}
 
-			groups[index].KeepPlace = keepPlace;
+			CycleGroupPriority.Set(groups, groups[index], keepPlace);
 			this._configurationStorage.Save();
 			await this.RefreshAllHotkeys();
 			this.PushCycleGroupHeadersToView();

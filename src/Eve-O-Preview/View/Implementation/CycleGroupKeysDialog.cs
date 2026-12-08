@@ -24,12 +24,11 @@ namespace EveOPreview.View
 
 	// The window that asks a new cycle group's keys right after its name (the design rule of 2026-10-27): the forward and the back key
 	// in the capture boxes of the Cycle groups window, with OK and Skip. Skip (also Esc and the close box), or OK with both boxes empty,
-	// leaves the keys to the presenter's default pair; a line says what that gives. Every key pressed is checked by the presenter as a
-	// hotkey box's key is (refuse): a refused key is named in a message and the box keeps the key it had. Made when it is asked and
-	// disposed when it closes; nothing is saved here. With a NewCycleGroupQuestion it is the one question of New group and of a drop of
-	// characters on it: a name box above the keys (empty: the generic name), the keys read by these same boxes, and the resume choice;
-	// its second button is Cancel, which makes no group (Esc and the close box too), and OK with both key boxes empty still gives the
-	// default pair
+	// gives the group no keys. Every key pressed is checked by the presenter as a hotkey box's key is (refuse): a refused key is named
+	// in a message and the box keeps the key it had. Made when it is asked and disposed when it closes; nothing is saved here. With a
+	// NewCycleGroupQuestion it is the one question of New group and of a drop of characters on it: a name box above the keys (empty: the
+	// generic name), the keys read by these same boxes, and the resume choice; its second button is Cancel, which makes no group (Esc
+	// and the close box too), and OK with both key boxes empty gives no keys
 	internal sealed class CycleGroupKeysDialog : SettingsPopup
 	{
 		private readonly MainForm _owner;
@@ -45,7 +44,7 @@ namespace EveOPreview.View
 		private Label _forwardLabel;
 		private Label _backLabel;
 
-		public CycleGroupKeysDialog(MainForm owner, string groupName, string skipHint, Func<bool, Keys, Keys, bool> refuse, NewCycleGroupQuestion newGroup = null)
+		public CycleGroupKeysDialog(MainForm owner, string groupName, Func<bool, Keys, Keys, bool> refuse, NewCycleGroupQuestion newGroup = null)
 		{
 			// DialogBase's constructor suspended the layout
 			this._owner = owner;
@@ -85,9 +84,6 @@ namespace EveOPreview.View
 				root.Controls.Add(this.KeepPlaceCheckBox);
 			}
 
-			this.SkipHintLabel = this.NewWrappingLabel("CycleGroupKeysSkipHintLabel");
-			this.SkipHintLabel.ForeColor = SystemColors.GrayText;
-			root.Controls.Add(this.SkipHintLabel);
 			// Esc and the close box are Skip, which still makes the group: said here so nobody takes Esc for "cancel the add"
 			this.EscHintLabel = this.NewWrappingLabel("CycleGroupKeysEscHintLabel");
 			this.EscHintLabel.ForeColor = SystemColors.GrayText;
@@ -95,7 +91,7 @@ namespace EveOPreview.View
 			root.Controls.Add(this.BuildButtonsRow());
 			this.Controls.Add(root);
 
-			this.ApplyTexts(groupName, skipHint);
+			this.ApplyTexts(groupName);
 			this._owner.StyleSettingsPopup(this);
 			this.ResumeLayout(true);
 			this.PerformLayout();
@@ -111,7 +107,6 @@ namespace EveOPreview.View
 		public CheckBox KeepPlaceCheckBox { get; }
 		public HotkeyInputControl ForwardKeyBox { get; private set; }
 		public HotkeyInputControl BackKeyBox { get; private set; }
-		public Label SkipHintLabel { get; }
 		public Label EscHintLabel { get; }
 		public Button OkButton { get; private set; }
 		public Button SkipButton { get; private set; }
@@ -303,12 +298,10 @@ namespace EveOPreview.View
 			};
 		}
 
-		private void ApplyTexts(string groupName, string skipHint)
+		private void ApplyTexts(string groupName)
 		{
 			this._forwardLabel.Text = this._owner.TabText("CharactersTabPage", "CycleGroupForwardLabel", "Forward:");
 			this._backLabel.Text = this._owner.TabText("CharactersTabPage", "CycleGroupBackLabel", "Back:");
-			this.SkipHintLabel.Text = skipHint ?? string.Empty;
-			this.SkipHintLabel.Visible = !string.IsNullOrEmpty(skipHint);
 			this.OkButton.Text = LocalizationExtensions.GetString("MainForm.DialogOkButton", "OK");
 			if (this._newGroup != null)
 			{

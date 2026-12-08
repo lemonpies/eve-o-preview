@@ -1,11 +1,8 @@
-using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Windows.Forms;
 using EveOPreview.Configuration;
 using EveOPreview.Configuration.Implementation;
 using EveOPreview.Mediator.Messages;
-using EveOPreview.UI.Hotkeys;
 using EveOPreview.View;
 
 namespace EveOPreview.Presenters
@@ -14,110 +11,6 @@ namespace EveOPreview.Presenters
 	// it closes. Every write goes through what the pages write through
 	public partial class MainFormPresenter
 	{
-		// a group the wizard made (a found group ticked on the Cycle groups screen) that still has no key either way when the player presses
-		// Next there is Skip for that group: it gets the lowest free default pair (GiveDefaultCycleKeys: F13 and Ctrl+F13 on a new profile),
-		// saved and registered, and the Done screen says so (WizardCycleKeysNotice). its keys are set in the Characters page's settings
-		// column, so Next on the Cycle groups screen is that answer now, the Cycle keys screen having gone. A group that was there before the
-		// wizard keeps what it has, and no group is made here
-		private async void WizardGroupsNext()
-		{
-			if (this.GiveWizardGroupsDefaultKeys().Count == 0)
-			{
-				return;
-			}
-
-			await this.RefreshAllHotkeys();
-			this.PushCycleGroupsToView();
-		}
-
-		// The wizard closed (Skip setup, Esc or the close box) while a group it made in this run still has no key: leaving without an answer
-		// is Skip too, as Next with both boxes empty is, so the group gets the default pair, saved and registered, and the message says
-		// which keys (TellWizardDefaultKeysOnClose). Without it the group would cycle nothing, and nobody would say so
-		private async void GiveWizardDefaultKeysOnClose()
-		{
-			bool given = this.GiveWizardGroupsDefaultKeys().Count > 0;
-			this.TellWizardDefaultKeysOnClose();
-			if (!given)
-			{
-				return;
-			}
-
-			await this.RefreshAllHotkeys();
-			this.PushSelectedCycleGroupDetail();
-		}
-
-		// Each group the wizard made in this run, while it has no key either way, gets the next free default pair (GiveDefaultCycleKeys), in
-		// the profile's order, saved once; the caller registers them. A group that was there before the wizard keeps what it has. Returns the
-		// groups that got a pair
-		private List<CycleGroupConfiguration> GiveWizardGroupsDefaultKeys()
-		{
-			List<CycleGroupConfiguration> given = new List<CycleGroupConfiguration>();
-			foreach (CycleGroupConfiguration group in this.CycleGroups.Where(this._wizardGroupsMade.Contains).ToList())
-			{
-				if ((this.FirstHotkey(group.ForwardHotkeys) != Keys.None) || (this.FirstHotkey(group.BackwardHotkeys) != Keys.None))
-				{
-					continue;
-				}
-
-				(Keys Forward, Keys Backward)? pair = this.GiveDefaultCycleKeys(group);
-				if (!pair.HasValue)
-				{
-					// No free pair is left: the group stays without keys, and the log says the wizard tried
-					CycleLog.Write(DateTime.Now.ToString("HH:mm:ss.fff") + ",note," + CycleLog.Quote($"wizard cycle group '{group.Name}' got no default keys: no free pair"));
-					continue;
-				}
-
-				this._wizardGivenKeys.RemoveAll(entry => ReferenceEquals(entry.Group, group));
-				this._wizardGivenKeys.Add((group, pair.Value.Forward, pair.Value.Backward));
-				given.Add(group);
-			}
-
-			if (given.Count > 0)
-			{
-				this._wizardDefaultKeysTold = false;
-				this._configurationStorage.Save();
-			}
-
-			return given;
-		}
-
-		// The Done screen's note (null: none): while the wizard's groups have the pairs they got on Next, which keys and that they can go on
-		// mouse buttons, a line for each group. Asked when the Done screen is shown, so the player has been told
-		private string WizardCycleKeysNotice()
-		{
-			List<(CycleGroupConfiguration Group, Keys Forward, Keys Backward)> kept = this.WizardGroupsWithDefaultKeys();
-			if (kept.Count == 0)
-			{
-				return null;
-			}
-
-			this._wizardDefaultKeysTold = true;
-			return string.Join("\n", kept.Select(entry => this.DefaultCycleKeysNotice(entry.Group.Name, (entry.Forward, entry.Backward))));
-		}
-
-		// The wizard closed before its Done screen said it (Skip setup, Esc or the close box after the Cycle groups screen): a message says it
-		private void TellWizardDefaultKeysOnClose()
-		{
-			List<(CycleGroupConfiguration Group, Keys Forward, Keys Backward)> kept = this.WizardGroupsWithDefaultKeys();
-			if ((kept.Count == 0) || this._wizardDefaultKeysTold)
-			{
-				return;
-			}
-
-			this._wizardDefaultKeysTold = true;
-			this.View.ShowMessage(string.Join("\n", kept.Select(entry => this.DefaultCycleKeysNotice(entry.Group.Name, (entry.Forward, entry.Backward)))));
-		}
-
-		// The wizard's groups whose first keys are still the pair they got on Next, in the profile's order
-		private List<(CycleGroupConfiguration Group, Keys Forward, Keys Backward)> WizardGroupsWithDefaultKeys()
-		{
-			return this.CycleGroups
-				.Select(group => this._wizardGivenKeys.FirstOrDefault(entry => ReferenceEquals(entry.Group, group)))
-				.Where(entry => (entry.Group != null)
-					&& (this.FirstHotkey(entry.Group.ForwardHotkeys) == entry.Forward) && (this.FirstHotkey(entry.Group.BackwardHotkeys) == entry.Backward))
-				.ToList();
-		}
-
 		// The Login screens screen: the Login screens window's two settings, written as the Characters page writes them. The ESI name
 		// lookup is not touched here: it is the Characters screen's own box and stays off unless the player ticks it
 		private void WizardChooseLogin(bool keepCharacter, bool tellLoginScreensApart)

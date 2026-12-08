@@ -356,10 +356,9 @@ namespace EveOPreview.Presenters
 			}
 
 			this.CycleGroups.Add(group);
-			(Keys Forward, Keys Backward)? given = this.SetNewCycleGroupKeys(group, choice);
+			this.SetNewCycleGroupKeys(group, choice);
 			this._selectedCycleGroupIndex = this.CycleGroups.Count - 1;
 			this._configurationStorage.Save();
-			this.TellDefaultCycleKeys(group, given);
 			await this.RefreshAllHotkeys();
 			this.PushCycleGroupsToView();
 
