@@ -180,8 +180,9 @@ namespace EveOPreview.Configuration.Import
 				// Its two actions' hotkeys, with it: the card's settings stay together
 				{ "DotlanSystemHotkey", ProfileImportSection.ColorsAndOverlay },
 				{ "DotlanClipboardHotkey", ProfileImportSection.ColorsAndOverlay },
-				// The one size of both buttons, with them
+				// The size of each button (the Dotlan button's own), with them
 				{ "IntelButtonScalePercent", ProfileImportSection.ColorsAndOverlay },
+				{ "DotlanButtonScalePercent", ProfileImportSection.ColorsAndOverlay },
 
 				// Behaviour
 				{ "ConfigVersion", ProfileImportSection.Behaviour },

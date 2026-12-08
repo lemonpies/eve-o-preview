@@ -870,8 +870,9 @@ namespace EveOPreview.View
 				case "IntelClipboardHotkey":
 					this.IntelClipboardHotkeyEdited(HotkeyText.Parse((string)entry.DefaultValue));
 					break;
-				// The one size of both buttons
+				// The size of the buttons: the one slider sets both, so either's reset puts the default back on both
 				case "IntelButtonScalePercent":
+				case "DotlanButtonScalePercent":
 					this.IntelButtonScalePercentEdited((int)entry.DefaultValue);
 					break;
 				case "DotlanButtonEnabled":

@@ -17,8 +17,9 @@ namespace EveOPreview.Presenters
 	// The button has two actions: a click runs the front system's and a Ctrl+click the clipboard's, and each has a hotkey of its own, an
 	// activation exactly as a click is. The front system's action asks which system the client last in front is in (DotlanFrontSystem: the
 	// name its preview's label shows); the clipboard's reads the clipboard once, through the view's one read (ReadIntelClipboard), and
-	// keeps nothing. Either opens Dotlan on the page the profile names (DotlanPress), or shows one line by the button saying why nothing
-	// opened. A build for the test suite shows the button when it is on but opens and sends nothing
+	// keeps nothing. Either opens Dotlan on the page the profile names (DotlanPress); a press that opens nothing shows nothing. A build for
+	// the test suite shows the button when it is on but opens and sends nothing. its own size, and Reset position and the first switch-on
+	// put it next to Reset position, as the intel button's do
 	public partial class MainFormPresenter
 	{
 		// The press's logic, made at the start of the message loop (test seam: a test hands one of its own)
@@ -88,8 +89,8 @@ namespace EveOPreview.Presenters
 		{
 			if (this._dotlanButtonLive)
 			{
-				this.PushIntelButtonScaleToView();
-				this.View.SetDotlanButton(this._configuration.DotlanButtonEnabled, this._configuration.DotlanButtonHidden, this._configuration.DotlanButtonLocation);
+				this.View.SetDotlanButton(this._configuration.DotlanButtonEnabled, this._configuration.DotlanButtonHidden, this._configuration.DotlanButtonLocation,
+					this._configuration.DotlanButtonScalePercent);
 			}
 		}
 
@@ -110,10 +111,16 @@ namespace EveOPreview.Presenters
 			this.SaveDotlanButtonEnabled(on);
 		}
 
-		// The box switches the whole feature: the button, and its two hotkeys with it (WantedDotlanHotkeys has none while it is off)
+		// The box switches the whole feature: the button, and its two hotkeys with it (WantedDotlanHotkeys has none while it is off). Switched
+		// on while it was never placed, and a page with its card is open, it goes next to Reset position (the B9)
 		private async void SaveDotlanButtonEnabled(bool on)
 		{
 			this._configuration.DotlanButtonEnabled = on;
+			if (on && (this._configuration.DotlanButtonLocation == IntelButtonPlacement.Unplaced))
+			{
+				this._configuration.DotlanButtonLocation = this.View.DotlanButtonResetPlace(this._configuration.DotlanButtonScalePercent) ?? IntelButtonPlacement.Unplaced;
+			}
+
 			this.ShowDotlanButton();
 			this.SyncDotlanHotkeys();
 			await this._mediator.Send(new SaveConfiguration());
@@ -139,10 +146,11 @@ namespace EveOPreview.Presenters
 			await this._mediator.Send(new SaveConfiguration());
 		}
 
-		// The card's "Reset its position": the place of a button never placed, by the top of the main monitor
+		// The card's "Reset its position" (the B9): next to Reset position, saved as a drag saves where it ended; would the view have no
+		// place, the place of a button never placed
 		private async void ResetDotlanButtonLocation()
 		{
-			this._configuration.DotlanButtonLocation = IntelButtonPlacement.Unplaced;
+			this._configuration.DotlanButtonLocation = this.View.DotlanButtonResetPlace(this._configuration.DotlanButtonScalePercent) ?? IntelButtonPlacement.Unplaced;
 			this.ShowDotlanButton();
 			await this._mediator.Send(new SaveConfiguration());
 		}
@@ -281,8 +289,8 @@ namespace EveOPreview.Presenters
 			await this.RunDotlanAction(action);
 		}
 
-		// One activation of an action, by a click or a hotkey: the press, its line by the button and its glow. Nothing before the message
-		// loop runs. Internal for the tests, which cannot press a registered hotkey
+		// One activation of an action, by a click or a hotkey: the press, which writes its outcome to the cycle log (nothing shows on the
+		// button). Nothing before the message loop runs. Internal for the tests, which cannot press a registered hotkey
 		internal async Task RunDotlanAction(DotlanAction action)
 		{
 			if (this.DotlanPress == null)
@@ -290,26 +298,7 @@ namespace EveOPreview.Presenters
 				return;
 			}
 
-			DotlanOutcome outcome = await this.DotlanPress.Press(action);
-			this.View.ShowDotlanMessage(outcome);
-			this.View.GlowDotlanButton(MainFormPresenter.GlowOf(outcome));
-		}
-
-		// What a press shows on the button: green when the page opened; nothing for a press that did nothing (within the floor of the last,
-		// or a build for the test suite, which opens nothing); red for every other, where the player asked and nothing opened (no system
-		// known, one not in the table, an address off Dotlan), and the line by the button says why
-		internal static ButtonGlow GlowOf(DotlanOutcome outcome)
-		{
-			switch (outcome.Kind)
-			{
-				case DotlanOutcomeKind.Opened:
-					return ButtonGlow.Success;
-				case DotlanOutcomeKind.Ignored:
-				case DotlanOutcomeKind.Unavailable:
-					return ButtonGlow.None;
-				default:
-					return ButtonGlow.Refusal;
-			}
+			await this.DotlanPress.Press(action);
 		}
 
 		// The page and the outcome of a press, into the cycle log (written only in debug mode)

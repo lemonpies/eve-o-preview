@@ -11,9 +11,10 @@ namespace EveOPreview.Presenters
 {
 	// the intel button. Its card's box and position reset save the profile; its window is shown only once EVE-O's message loop runs
 	// (OnRunStarting, which no test reaches), so no test shows it and none reaches the network. A press reads the clipboard once
-	// (IntelPress), sends it to the one site of its route and opens the page that comes back, or shows one line by the button saying why
-	// nothing opened. A build for the test suite shows the button when it is on but never sends anything. its hide box takes the window
-	// away and leaves the feature on; its paste hotkey is a press exactly as a click is (RunIntelPress)
+	// (IntelPress), sends it to the one site of its route and opens the page that comes back; a press that opens nothing shows nothing
+	// (the button has no text and no glow). A build for the test suite shows the button when it is on but never sends anything. its hide
+	// box takes the window away and leaves the feature on; its paste hotkey is a press exactly as a click is (RunIntelPress). Reset
+	// position, and switching the button on while it was never placed, put it next to Reset position and save that place as a drag does
 	public partial class MainFormPresenter
 	{
 		// The press's logic, made at the start of the message loop (test seam: a test hands one on a stub handler)
@@ -58,7 +59,7 @@ namespace EveOPreview.Presenters
 			this.PushIntelButtonScaleToView();
 		}
 
-		// The one size of both buttons, kept by the view: its next SetIntelButton and SetDotlanButton size their windows with it
+		// The Intel card's size slider, which shows the intel button's size
 		private void PushIntelButtonScaleToView()
 		{
 			this.View.IntelButtonScalePercent = this._configuration.IntelButtonScalePercent;
@@ -84,14 +85,21 @@ namespace EveOPreview.Presenters
 			if (this._intelButtonLive)
 			{
 				this.PushIntelButtonScaleToView();
-				this.View.SetIntelButton(this._configuration.IntelButtonEnabled, this._configuration.IntelButtonHidden, this._configuration.IntelButtonLocation);
+				this.View.SetIntelButton(this._configuration.IntelButtonEnabled, this._configuration.IntelButtonHidden, this._configuration.IntelButtonLocation,
+					this._configuration.IntelButtonScalePercent);
 			}
 		}
 
-		// The box switches the whole feature: the button, and its hotkey with it (SyncIntelHotkey registers it only while the feature is on)
+		// The box switches the whole feature: the button, and its hotkey with it (SyncIntelHotkey registers it only while the feature is on).
+		// Switched on while it was never placed, and a page with its card is open, it goes next to Reset position (the B9)
 		private async void SaveIntelButtonEnabled(bool on)
 		{
 			this._configuration.IntelButtonEnabled = on;
+			if (on && (this._configuration.IntelButtonLocation == IntelButtonPlacement.Unplaced))
+			{
+				this._configuration.IntelButtonLocation = this.View.IntelButtonResetPlace(this._configuration.IntelButtonScalePercent) ?? IntelButtonPlacement.Unplaced;
+			}
+
 			this.ShowIntelButton();
 			this.SyncIntelHotkey();
 			await this._mediator.Send(new SaveConfiguration());
@@ -105,16 +113,30 @@ namespace EveOPreview.Presenters
 			await this._mediator.Send(new SaveConfiguration());
 		}
 
-		// The size slider, the Intel card's or the wizard's: one size for both buttons, so both windows are sized and placed again at once,
-		// each keeping its saved top-left
+		// The size slider, the Intel card's or the wizard's: it sets the size of both buttons (each has its own, and the Dotlan card has no
+		// slider of its own yet), so both windows are sized and placed again at once, each keeping its saved top-left. A button standing where
+		// Reset position puts it stays there, at its new size (on the spawn slot, the drawn 26 px whatever the size)
 		private async void SaveIntelButtonScale(int percent)
 		{
-			if (this._configuration.IntelButtonScalePercent == percent)
+			if ((this._configuration.IntelButtonScalePercent == percent) && (this._configuration.DotlanButtonScalePercent == percent))
 			{
 				return;
 			}
 
+			Point? intelReset = this.View.IntelButtonResetPlace(this._configuration.IntelButtonScalePercent);
+			Point? dotlanReset = this.View.DotlanButtonResetPlace(this._configuration.DotlanButtonScalePercent);
 			this._configuration.IntelButtonScalePercent = percent;
+			this._configuration.DotlanButtonScalePercent = percent;
+			if (this._configuration.IntelButtonLocation == intelReset)
+			{
+				this._configuration.IntelButtonLocation = this.View.IntelButtonResetPlace(percent) ?? this._configuration.IntelButtonLocation;
+			}
+
+			if (this._configuration.DotlanButtonLocation == dotlanReset)
+			{
+				this._configuration.DotlanButtonLocation = this.View.DotlanButtonResetPlace(percent) ?? this._configuration.DotlanButtonLocation;
+			}
+
 			this.ShowIntelButton();
 			this.ShowDotlanButton();
 			await this._mediator.Send(new SaveConfiguration());
@@ -126,10 +148,11 @@ namespace EveOPreview.Presenters
 			await this._mediator.Send(new SaveConfiguration());
 		}
 
-		// The card's "Reset its position": the place of a button never placed, the top of the main monitor
+		// The card's "Reset its position" (the B9): next to Reset position, saved as a drag saves where it ended. The button is on the
+		// open page, so the view has the place; would it not, the place of a button never placed
 		private async void ResetIntelButtonLocation()
 		{
-			this._configuration.IntelButtonLocation = IntelButtonPlacement.Unplaced;
+			this._configuration.IntelButtonLocation = this.View.IntelButtonResetPlace(this._configuration.IntelButtonScalePercent) ?? IntelButtonPlacement.Unplaced;
 			this.ShowIntelButton();
 			await this._mediator.Send(new SaveConfiguration());
 		}
@@ -140,7 +163,8 @@ namespace EveOPreview.Presenters
 			await this.RunIntelPress();
 		}
 
-		// One activation, by a click or the hotkey: the press, its line by the button and its glow. Nothing before the message loop runs
+		// One activation, by a click or the hotkey: the press, which writes its outcome to the cycle log (nothing shows on the button).
+		// Nothing before the message loop runs
 		private async Task RunIntelPress()
 		{
 			if (this.IntelPress == null)
@@ -148,9 +172,7 @@ namespace EveOPreview.Presenters
 				return;
 			}
 
-			IntelOutcome outcome = await this.IntelPress.Press();
-			this.View.ShowIntelMessage(outcome);
-			this.View.GlowIntelButton(MainFormPresenter.GlowOf(outcome));
+			await this.IntelPress.Press();
 		}
 
 		// The hotkey's box, as the Dotlan keys' boxes are: refused, with the old key pushed back, when another hotkey of the profile or
@@ -235,23 +257,6 @@ namespace EveOPreview.Presenters
 		{
 			this._intelHotkeyHandler?.Dispose();
 			this._intelHotkeyHandler = null;
-		}
-
-		// What a press shows on the button: green when the page opened; nothing for a press that did nothing (within the floor of the last,
-		// or a build for the test suite, which never sends); red for every other, where the player asked and nothing opened, and the line by
-		// the button says why
-		internal static ButtonGlow GlowOf(IntelOutcome outcome)
-		{
-			switch (outcome.Kind)
-			{
-				case IntelOutcomeKind.Opened:
-					return ButtonGlow.Success;
-				case IntelOutcomeKind.Ignored:
-				case IntelOutcomeKind.Unavailable:
-					return ButtonGlow.None;
-				default:
-					return ButtonGlow.Refusal;
-			}
 		}
 
 		// The route, the line count and the outcome of a press, into the cycle log (written only in debug mode): never the paste

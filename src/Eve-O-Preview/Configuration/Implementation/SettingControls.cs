@@ -508,8 +508,10 @@ namespace EveOPreview.Configuration
 			}
 		}
 
-		// What the search ranks: the settings, then the help entries
-		public static IReadOnlyList<SettingControlEntry> SearchEntries => Entries.Concat(HelpEntries).ToList();
+		// What the search ranks: the settings, one per control and text (the Intel page's one size slider sets two settings under one text;
+		// and is one hit), then the help entries
+		public static IReadOnlyList<SettingControlEntry> SearchEntries =>
+			Entries.GroupBy(entry => (entry.PageName, entry.ControlName, entry.LocaleKey, entry.ContextLocaleKey)).Select(same => same.First()).Concat(HelpEntries).ToList();
 
 		public static void Register(SettingControlEntry entry)
 		{
@@ -806,8 +808,10 @@ namespace EveOPreview.Configuration
 			Register("DotlanSystemHotkey", "DotlanSystemHotkeyControl", "IntelTabPage", SettingLevel.Normal, defaults.DotlanSystemHotkey, c => c.DotlanSystemHotkey, (c, v) => c.DotlanSystemHotkey = (string)v, labelControlName: "DotlanSystemHotkeyLabel", contextControlName: "DotlanGroupBox");
 			Register("DotlanClipboardHotkey", "DotlanClipboardHotkeyControl", "IntelTabPage", SettingLevel.Normal, defaults.DotlanClipboardHotkey, c => c.DotlanClipboardHotkey, (c, v) => c.DotlanClipboardHotkey = (string)v, labelControlName: "DotlanClipboardHotkeyLabel", contextControlName: "DotlanGroupBox");
 
-			// The one size of both buttons, in the Intel button card below its other rows
+			// The size of the buttons, in the Intel button card below its other rows. Each button has its own; this page's one slider sets
+			// both until the Dotlan card draws its own
 			Register("IntelButtonScalePercent", "IntelButtonScaleSlider", "IntelTabPage", SettingLevel.Normal, defaults.IntelButtonScalePercent, c => c.IntelButtonScalePercent, (c, v) => c.IntelButtonScalePercent = (int)v, labelControlName: "IntelButtonScaleLabel", contextControlName: "IntelGroupBox");
+			Register("DotlanButtonScalePercent", "IntelButtonScaleSlider", "IntelTabPage", SettingLevel.Normal, defaults.DotlanButtonScalePercent, c => c.DotlanButtonScalePercent, (c, v) => c.DotlanButtonScalePercent = (int)v, labelControlName: "IntelButtonScaleLabel", contextControlName: "IntelGroupBox");
 		}
 
 		// The "Where things sit on a preview…" window: one row per place, the only control of its setting (the pages show them in a line of

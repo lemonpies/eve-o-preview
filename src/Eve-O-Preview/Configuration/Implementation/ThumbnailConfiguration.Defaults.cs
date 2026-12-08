@@ -187,7 +187,7 @@ namespace EveOPreview.Configuration.Implementation
 			// Neither of its two actions has a key
 			this.DotlanSystemHotkey = "";
 			this.DotlanClipboardHotkey = "";
-			// Both buttons at their own 30 logical pixels
+			// The intel button at its own 22 logical pixels; the Dotlan button's size is set nowhere here: unset, it is the intel button's
 			this.IntelButtonScalePercent = ThumbnailLimits.IntelButtonScalePercentDefault;
 
 			this.IconName = "";

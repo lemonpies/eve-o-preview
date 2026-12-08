@@ -203,8 +203,8 @@ namespace EveOPreview.View
 			WizardForm.AddRow(screen, this.BuildButtonScaleRow());
 		}
 
-		// The one size of both buttons, the Intel page's slider in the wizard's own row: written as it is moved, snapped to a step of 10, and
-		// a drag reports once, when it is let go, as the opacity slider's does
+		// The size of both buttons (each has its own, this slider sets both), the Intel page's slider in the wizard's own row: written as it
+		// is moved, snapped to a step of 10, and a drag reports once, when it is let go, as the opacity slider's does
 		private FlowLayoutPanel BuildButtonScaleRow()
 		{
 			this._buttonScaleLabel = WizardForm.NewRowLabel("ButtonScaleLabel");
