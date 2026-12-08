@@ -7,7 +7,8 @@ namespace EveOPreview.View.Windowless
 	/// The state looks the drawings give for the states no page draws (README section 2: hover, pressed, keyboard focus, open-list rows, scroll
 	/// bars, drags, the tooltip), per element kind and variant: the variant is the rest look the state changes (a button's style, a selected or
 	/// alternate row, a chip that is on). Every value is the browser's computed style of the drawn specimen, dark and light, with its line: 00
-	/// = 00-shared-states-and-pickers.html. Generated from states.spec and states.computed.tsv; never edited by hand
+	/// = 00-shared-states-and-pickers.html, A2 = all-pages-cut-name-tooltip-and-colour-palette-states.html. Generated from states.spec and
+	/// states.computed.tsv; never edited by hand
 	/// </summary>
 	public sealed partial class Palette
 	{
@@ -123,6 +124,10 @@ namespace EveOPreview.View.Windowless
 			[(ElementKind.ColorTile, "Small", StateSlot.Hover)] = new StateLook { Border = S(220, 220, 226, 36, 36, 40), Outline = S(125, 211, 252, 2, 132, 199) },
 			// 00:2695, light 00:2852 (.swatch.prs)
 			[(ElementKind.ColorTile, "Small", StateSlot.Pressed)] = new StateLook { Border = S(56, 189, 248, 2, 132, 199), Outline = S(56, 189, 248, 2, 132, 199) },
+			// A2:275, light A2:293 (.cp-sw.hov)
+			[(ElementKind.ColorPreset, "Plain", StateSlot.Hover)] = new StateLook { Border = S(220, 220, 226, 36, 36, 40) },
+			// A2:316, light A2:334 (.cp-sw.prs)
+			[(ElementKind.ColorPreset, "Plain", StateSlot.Pressed)] = new StateLook { Border = S(56, 189, 248, 2, 132, 199), Outline = S(56, 189, 248, 2, 132, 199) },
 			// 00:2700, light 00:2857 (.sl.hov)
 			[(ElementKind.Slider, "Flat", StateSlot.Hover)] = new StateLook { Fill = S(255, 255, 255, 240, 249, 255), Border = S(125, 211, 252, 3, 105, 161) },
 			// 00:2701, light 00:2858 (.sl.prs)

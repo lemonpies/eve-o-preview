@@ -319,6 +319,11 @@ namespace EveOPreview.View.Windowless
 			[(ElementKind.Accordion, StateSlot.KeyboardFocus)] = new StateLook { Ring = FocusRing.Outer },
 			// The side menu draws it on its focused item: the 2 px inset ring (shell-side-menu-press-animation.html 494, 509)
 			[(ElementKind.SideMenu, StateSlot.KeyboardFocus)] = new StateLook { Ring = FocusRing.Inset },
+			// The Select colour window (v9 A2, all-pages-cut-name-tooltip-and-colour-palette-states.html 130, 139, 151): the slider thumb's ring
+			// (outline 2 px, 2 px out) round the colour field's reticle and the hue bar's mark, and the outer ring round a palette cell
+			[(ElementKind.ColorField, StateSlot.KeyboardFocus)] = new StateLook { Ring = FocusRing.Thumb },
+			[(ElementKind.HueBar, StateSlot.KeyboardFocus)] = new StateLook { Ring = FocusRing.Thumb },
+			[(ElementKind.ColorPreset, StateSlot.KeyboardFocus)] = new StateLook { Ring = FocusRing.Outer },
 		};
 
 		// A variant's look taken from 00's rules where no specimen draws it (Palette.States.cs holds the recorded specimens). The plain
