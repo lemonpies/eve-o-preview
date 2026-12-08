@@ -58,8 +58,7 @@ namespace EveOPreview.Presenters
 			Dictionary<string, bool> currentPermissions = new Dictionary<string, bool>(StringComparer.Ordinal)
 			{
 				{ nameof(AppSettings.CheckForUpdates), app.CheckForUpdates },
-				{ nameof(AppSettings.DisableGameLogFeatures), app.DisableGameLogFeatures },
-				{ nameof(AppSettings.LookUpCharacterNames), app.LookUpCharacterNames }
+				{ nameof(AppSettings.DisableGameLogFeatures), app.DisableGameLogFeatures }
 			};
 			ProfileImportReport report = ProfileImportReader.Read(path, currentPermissions);
 			if (!report.IsValidProfile)
@@ -81,8 +80,8 @@ namespace EveOPreview.Presenters
 
 			// the player refused the game log features and this configuration's answers allow them (the reader drops an allowing answer):
 			// asked before anything is applied, in the words of every other door. Going back applies nothing; going on takes the imported
-			// answers of the game log features (the refusal lifted, and the name lookup as the file has it) with the rest below. An import
-			// that leaves the refusal alone, or that only refuses where the player allowed, asks nothing
+			// answer of the game log features (the refusal lifted, the name lookup with them) with the rest below. An import that leaves
+			// the refusal alone, or that only refuses where the player allowed, asks nothing
 			Dictionary<string, bool> permissions = new Dictionary<string, bool>(report.PermissionsToApply(choice.EnabledSections), StringComparer.Ordinal);
 			Dictionary<string, bool> allowing = MainFormPresenter.AllowingGameLogAnswersOf(report, choice.EnabledSections);
 			if (allowing.ContainsKey(nameof(AppSettings.DisableGameLogFeatures)))
@@ -148,8 +147,8 @@ namespace EveOPreview.Presenters
 			return new ProfileImportOutcome(ProfileImportStatus.Imported, importedNames, notSavedNames);
 		}
 
-		// The allowing answers of the game log features the reader dropped (the refusal lifted, the name lookup on), while the Permissions
-		// section is on: carried only after the player's Yes to the game log question. The update check's is not the question's, and stays
+		// The allowing answer of the game log features the reader dropped (the refusal lifted), while the Permissions section is
+		// on: carried only after the player's Yes to the game log question. The update check's is not the question's, and stays
 		// dropped
 		private static Dictionary<string, bool> AllowingGameLogAnswersOf(ProfileImportReport report, ISet<ProfileImportSection> enabledSections)
 		{
@@ -161,7 +160,7 @@ namespace EveOPreview.Presenters
 
 			foreach (ProfileImportEntry entry in report.Dropped)
 			{
-				bool gameLogAnswer = (entry.Key == nameof(AppSettings.DisableGameLogFeatures)) || (entry.Key == nameof(AppSettings.LookUpCharacterNames));
+				bool gameLogAnswer = entry.Key == nameof(AppSettings.DisableGameLogFeatures);
 				if ((entry.Section == ProfileImportSection.Permissions) && gameLogAnswer && bool.TryParse(entry.NewValue, out bool value))
 				{
 					answers[entry.Key] = value;
@@ -172,7 +171,7 @@ namespace EveOPreview.Presenters
 		}
 
 		// The import's Permissions section, once a profile came over: the answers of the imported EVE-O Preview configuration that differ
-		// from the player's, set app-wide, saved once, with the boxes that show them and the name lookup following
+		// from the player's, set app-wide, saved once, with the boxes that show them and the name lookup following the refusal
 		private void ApplyImportedPermissions(IReadOnlyDictionary<string, bool> permissions)
 		{
 			if (permissions.Count == 0)
@@ -195,17 +194,10 @@ namespace EveOPreview.Presenters
 				app.DisableGameLogFeatures = disableGameLogFeatures;
 			}
 
-			bool lookUpChanged = permissions.TryGetValue(nameof(AppSettings.LookUpCharacterNames), out bool lookUp);
-			if (lookUpChanged)
-			{
-				app.LookUpCharacterNames = lookUp;
-			}
-
 			this.SaveAppSettingsOrWarn();
 			using (this.PushingToView())
 			{
 				this.View.CheckForUpdates = app.CheckForUpdates;
-				this.View.LookUpCharacterNames = app.LookUpCharacterNames;
 				// A lift shows the Keep box with the profile's value at once
 				if (refusalLifted)
 				{
@@ -223,13 +215,8 @@ namespace EveOPreview.Presenters
 			if (refusalLifted || refusalRaised)
 			{
 				this.ShowWizardGameLogFeaturesDisabled();
-			}
-
-			if (lookUpChanged && (this._characterImport != null))
-			{
-				this._characterImport.LookUpCharacterNames = lookUp;
-				this.TickCharacterImport();
-				this.ScheduleCharacterImportTick();
+				// The name lookup has no switch of its own: it follows the refusal
+				this.SyncCharacterImportLookup();
 			}
 		}
 

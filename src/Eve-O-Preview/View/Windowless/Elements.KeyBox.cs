@@ -118,6 +118,12 @@ namespace EveOPreview.View.Windowless
 		/// </summary>
 		public bool UnsetFromLayout { get; set; }
 
+		/// <summary>A key box in a table cell (.hk-cell), drawn as its page's grid draws it, or null.</summary>
+		public GridCell Cell { get; set; }
+
+		// Its text's inset from its sides: a cell's padding, else the key box's 8 px
+		private float SideInset => this.Cell?.KeyPadding ?? Inset;
+
 		// An unset specimen's words are its unset words; a set specimen's sample key is neither its words nor its name (the batch 1 review's
 		// finding 1: a screen reader named every such box by the sample key)
 		internal override void TakeLayoutText(string text)
@@ -214,7 +220,7 @@ namespace EveOPreview.View.Windowless
 		public override AccessibleRole Role => AccessibleRole.HotkeyField;
 
 		// While it captures only its border takes the accent (README section 6): 00's inset ring on a capturing box is not taken
-		internal override (RectangleF Bounds, float Radius)? FocusTarget => this.Capturing ? null : (this.Bounds, BoxRadius);
+		internal override (RectangleF Bounds, float Radius)? FocusTarget => this.Capturing ? null : (this.Bounds, this.Cell != null ? GridCell.BoxRadius : BoxRadius);
 
 		/// <summary>
 		/// Whether the box's key failed to register (06 BM5): the box takes 00's refused look (.keybox.reg-err, Palette.States.cs "Refused"),
@@ -262,13 +268,23 @@ namespace EveOPreview.View.Windowless
 		}
 
 		/// <summary>The "×" glyph's place in logical px (6 x 5, 8 px from the right, in the middle).</summary>
-		public RectangleF ClearBounds => new RectangleF(this.Bounds.Right - Inset - IconRegistry.CrossWidth, this.Bounds.Top + ((this.Bounds.Height - IconRegistry.CrossHeight) / 2f), IconRegistry.CrossWidth, IconRegistry.CrossHeight);
+		public RectangleF ClearBounds
+		{
+			get
+			{
+				// A cell's "×" is 11 px (GridCell.ClearScale), the key box's 12
+				float scale = this.Cell != null ? GridCell.ClearScale : 1f;
+				float width = IconRegistry.CrossWidth * scale;
+				float height = IconRegistry.CrossHeight * scale;
+				return new RectangleF(this.Bounds.Right - this.SideInset - width, this.Bounds.Top + ((this.Bounds.Height - height) / 2f), width, height);
+			}
+		}
 
 		// The "×" counts clicks on the glyph and the padding around it, to the box's right edge
 		protected override void BoundsChanged()
 		{
 			RectangleF glyph = this.ClearBounds;
-			this._clear.Bounds = new RectangleF(glyph.Left - Inset, this.Bounds.Top, this.Bounds.Right - glyph.Left + Inset, this.Bounds.Height);
+			this._clear.Bounds = new RectangleF(glyph.Left - this.SideInset, this.Bounds.Top, this.Bounds.Right - glyph.Left + this.SideInset, this.Bounds.Height);
 		}
 
 		/// <summary>
@@ -347,6 +363,12 @@ namespace EveOPreview.View.Windowless
 			// Disabled: 00's .keybox.dis, its content (the keycap and the unset words, or the key) in its text colour (E22); the "×" of a set
 			// box is drawn greyed (05:1274, light:1313; KeyClearElement)
 			bool disabled = (states & ElementStates.Disabled) != 0;
+			if (this.Cell != null && !disabled)
+			{
+				this.PaintCell(context, states);
+				return;
+			}
+
 			StateLook refused = this._refused && !disabled ? Palette.Look(ElementKind.KeyBox, "Refused", StateSlot.Refused) : null;
 			(Ink fill, Ink border, Ink text) = refused != null
 				? Palette.Resolve(ElementKind.KeyBox, "Refused", states, refused.Fill.Value, refused.Border.Value, refused.Text.Value)
@@ -381,6 +403,48 @@ namespace EveOPreview.View.Windowless
 			RectangleF clear = this.ClearBounds;
 			context.Text(this.Value, FontRole.Body, text, new RectangleF(b.Left + Inset, b.Top, Math.Max(0f, clear.Left - b.Left - Inset), b.Height), true);
 		}
+
+		// A key cell (.hk-cell, GridCell): the key at its left in the small font, the "×" (KeyClearElement) at its right; unset, its words centred;
+		// capturing, a 2 px border in the accent (00:1458-1472, light 1770-1774)
+		private void PaintCell(PaintContext context, ElementStates states)
+		{
+			bool set = this._box.Hotkey != Keys.None;
+			(Token back, Token edge, Token ink) = this.Cell.Key(set);
+			(Ink fill, Ink border, Ink text) = Palette.Resolve(ElementKind.KeyBox, this.Cell.BoxVariant, states, back, edge, ink);
+			RectangleF b = this.Bounds;
+			if (this.Capturing)
+			{
+				context.Box(b, GridCell.BoxRadius, fill, null);
+				Rectangle device = context.Device(b);
+				int width = context.Px(CaptureBorder);
+				int radius = context.Px(GridCell.BoxRadius);
+				context.RingDevice(device, radius, Rectangle.Inflate(device, -width, -width), Math.Max(0, radius - width), context.Palette[Token.Accent]);
+			}
+			else
+			{
+				context.Box(b, GridCell.BoxRadius, fill, border);
+			}
+
+			if (!set)
+			{
+				if (this.LayoutLines != null && this.UnsetFromLayout)
+				{
+					LayoutText.Draw(context, this.LayoutLines, text);
+					return;
+				}
+
+				// Centred in the box (.hk-cell.unset: justify-content center)
+				float words = MockupText.Width(this._unsetText, context.Font(FontRole.Small)) / context.Scale;
+				context.Text(this._unsetText, FontRole.Small, text, new RectangleF(b.Left + ((b.Width - words) / 2f), b.Top, words + 1f, b.Height));
+				return;
+			}
+
+			RectangleF clear = this.ClearBounds;
+			context.Text(this.Value, FontRole.Small, text, new RectangleF(b.Left + this.SideInset, b.Top, Math.Max(0f, clear.Left - b.Left - this.SideInset), b.Height), true);
+		}
+
+		/// <summary>A key cell's border while it captures (00:1458: 2 px in the accent).</summary>
+		public const float CaptureBorder = 2f;
 
 		// .kx.hov and .kx.prs: the glyph's box (7.02 x 12) with 3 px at the sides and a 1 px border, 15.02 x 14, radius 3
 		public const float ClearHoverPadding = 3f;

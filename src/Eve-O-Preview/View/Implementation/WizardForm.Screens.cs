@@ -46,7 +46,6 @@ namespace EveOPreview.View
 		public CheckBox HighlightActiveCheckBox { get; private set; }
 		// The Done screen
 		public ListBox SummaryList { get; private set; }
-		public Label KeysNoticeLabel { get; private set; }
 		// the main gestures on a preview, and where the list of every one is
 		public Label MouseNoteLabel { get; private set; }
 		public CheckBox ShowAdvancedCheckBox { get; private set; }
@@ -420,17 +419,12 @@ namespace EveOPreview.View
 				}
 			};
 
-			// which keys the cycle group got by itself, and that they can go on mouse buttons; shown only when it got them
-			this.KeysNoticeLabel = this.NewWrappingLabel("KeysNoticeLabel");
-			this.KeysNoticeLabel.Visible = false;
-
 			// a click, Shift + click and a right-button drag on a preview, and that the Previews page lists every mouse action (its card Mouse on
 			// previews)
 			this.MouseNoteLabel = this.NewWrappingLabel("MouseNoteLabel");
 
 			WizardForm.AddRow(screen, this._doneIntroLabel);
 			WizardForm.AddRow(screen, this.SummaryList);
-			WizardForm.AddRow(screen, this.KeysNoticeLabel);
 			WizardForm.AddRow(screen, this.MouseNoteLabel);
 			WizardForm.AddRow(screen, this.ShowAdvancedCheckBox);
 			WizardForm.AddRow(screen, this.StartNoteLabel);
@@ -463,10 +457,6 @@ namespace EveOPreview.View
 			int height = (shown * this.SummaryList.ItemHeight) + (2 * SystemInformation.Border3DSize.Height);
 			this.SummaryList.MinimumSize = new Size(0, height);
 			this.SummaryList.MaximumSize = new Size(0, height);
-
-			string notice = this.CycleKeysNoticeRequested?.Invoke();
-			this.KeysNoticeLabel.Text = notice ?? string.Empty;
-			this.KeysNoticeLabel.Visible = !string.IsNullOrEmpty(notice);
 		}
 
 		// After the Characters page's Import characters (its Bring in) or Add character…: the characters brought in or typed in this run,

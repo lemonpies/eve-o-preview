@@ -19,8 +19,8 @@ namespace EveOPreview.View.Windowless
 			this.Dialog = dialog;
 			this.Built = built;
 			ButtonElement[] buttons = built.Elements.Values.OfType<ButtonElement>().ToArray();
-			this.Accept = buttons.FirstOrDefault(b => b.Style == ButtonStyle.Primary || b.Style == ButtonStyle.Danger)
-				?? throw new InvalidOperationException("a dialog view draws no Primary or Danger button");
+			// Question checked that the record draws one
+			this.Accept = buttons.First(b => b.Style == ButtonStyle.Primary || b.Style == ButtonStyle.Danger);
 			this.Cancel = buttons.FirstOrDefault(b => b != this.Accept && b.Style == ButtonStyle.Normal);
 			this.Close = buttons.FirstOrDefault(b => DialogFromData.IsClose(b.Name));
 			this.Field = built.Elements.Values.OfType<TextFieldElement>().FirstOrDefault();
@@ -46,24 +46,43 @@ namespace EveOPreview.View.Windowless
 		/// <summary>A dialog view of buttons only, hosted in a language (window: its row in window-sizes.tsv, "06-profiles/dialog-reset-to-defaults").</summary>
 		public static DialogFromData Question(ViewData view, string language, LayoutTexts texts = null, string window = null)
 		{
+			// The record is checked before a window exists, so a view that can't be a dialog leaves no window behind (step 7, the 04:01Z note)
+			if (!view.Root.Descendants().Any(d => d.Kind == nameof(ElementKind.Button) && (d.Style == nameof(ButtonStyle.Primary) || d.Style == nameof(ButtonStyle.Danger))))
+			{
+				throw new InvalidOperationException(view.Name + " draws no Primary or Danger button");
+			}
+
 			// The kind and icon only name the window: the hosted view draws its own title bar (HostView clears the code-made one)
 			DialogWindow dialog = new DialogWindow(string.Empty, DialogFromData.IsCritical(view) ? DialogKind.Critical : DialogKind.Message, IconName.Warn);
-			dialog.DialogCanvas.Language = language;
-			PageFromData.Built built = dialog.HostView(view, texts, window);
-			DialogFromData made = new DialogFromData(dialog, built);
-			dialog.Text = made.Title;
-			return made;
+			bool handedOver = false;
+			try
+			{
+				dialog.DialogCanvas.Language = language;
+				PageFromData.Built built = dialog.HostView(view, texts, window);
+				DialogFromData made = new DialogFromData(dialog, built);
+				dialog.Text = made.Title;
+				handedOver = true;
+				return made;
+			}
+			finally
+			{
+				// A window the caller never gets is disposed here, whatever HostView threw
+				if (!handedOver)
+				{
+					dialog.Dispose();
+				}
+			}
 		}
 
 		/// <summary>A dialog view with a text box, hosted in a language with the box's text set (06's Rename: the name, its caret after it).</summary>
 		public static DialogFromData Text(ViewData view, string language, string text, LayoutTexts texts = null, string window = null)
 		{
-			DialogFromData made = DialogFromData.Question(view, language, texts, window);
-			if (made.Field == null)
+			if (!view.Root.Descendants().Any(d => d.Kind == nameof(ElementKind.TextField)))
 			{
 				throw new InvalidOperationException(view.Name + " draws no text box");
 			}
 
+			DialogFromData made = DialogFromData.Question(view, language, texts, window);
 			made.Field.TextValue = text ?? string.Empty;
 			return made;
 		}

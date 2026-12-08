@@ -28,10 +28,8 @@ namespace EveOPreview.View
 		private readonly FlowLayoutPanel _bottomRow;
 		private readonly ToolTip _toolTip = new ToolTip { AutoPopDelay = FormToolTips.PopDelay };
 		private CharacterImportState _state = new CharacterImportState();
-		private bool _suppressEvents;
 
 		public Label IntroLabel { get; }
-		public CheckBox LookupCheckBox { get; }
 		public Button LookButton { get; }
 		public Label StatusLabel { get; }
 		public Label HintLabel { get; }
@@ -48,7 +46,6 @@ namespace EveOPreview.View
 
 		public Action LookRequested { get; set; }
 		public Action EsiLookupNowRequested { get; set; }
-		public Action<bool> LookupChanged { get; set; }
 		public Action<IReadOnlyList<ImportedCharacterEntry>> TicksChanged { get; set; }
 		public Action<long, string, string> NameTyped { get; set; }
 		public Action BringInRequested { get; set; }
@@ -96,22 +93,12 @@ namespace EveOPreview.View
 
 			this.IntroLabel = new Label { Name = "IntroLabel", AutoSize = true, Margin = new Padding(0, 0, 0, 6) };
 
-			// The check box and the Scan button always one under the other (CH6): in a wrapping row the button sat beside the check box
-			// at a wide dialog and under it at a narrow one, and beside it read as a part of the tick
+			// The Scan button's row. The lookup has no box of its own any more: it asks while the game log features are allowed
 			this._lookupRow = CharacterImportPanel.CreateRow("LookupRow");
 			this._lookupRow.FlowDirection = FlowDirection.TopDown;
 			this._lookupRow.WrapContents = false;
-			this.LookupCheckBox = new CheckBox { Name = "LookupCheckBox", AutoSize = true, Margin = new Padding(0, 4, 10, 0) };
-			this.LookupCheckBox.CheckedChanged += (sender, e) =>
-			{
-				if (!this._suppressEvents)
-				{
-					this.LookupChanged?.Invoke(this.LookupCheckBox.Checked);
-				}
-			};
 			this.LookButton = this.CreateButton("LookButton", 200);
 			this.LookButton.Click += (sender, e) => this.LookRequested?.Invoke();
-			this._lookupRow.Controls.Add(this.LookupCheckBox);
 			this._lookupRow.Controls.Add(this.LookButton);
 
 			this.StatusLabel = new Label { Name = "StatusLabel", AutoSize = true, Margin = new Padding(0, 4, 0, 0) };
@@ -213,7 +200,6 @@ namespace EveOPreview.View
 				this.IntroLabel.MaximumSize = new Size(width, 0);
 				this.StatusLabel.MaximumSize = new Size(width, 0);
 				this.HintLabel.MaximumSize = new Size(width, 0);
-				this.LookupCheckBox.MaximumSize = new Size(width, 0);
 				if (this.EsiLookupPrivacyLabel != null)
 				{
 					this.EsiLookupPrivacyLabel.MaximumSize = new Size(width, 0);
@@ -257,9 +243,6 @@ namespace EveOPreview.View
 		{
 			this.IntroLabel.Text = CharacterImportPanel.ImportText("IntroLabel",
 				"EVE-O lists the file names core_char_<id>.dat under %LOCALAPPDATA%\\CCP\\EVE\\*\\settings_*\\. It opens no file. Only the ids go to CCP's ESI, and only if the box below is ticked.");
-			this.LookupCheckBox.Text = CharacterImportPanel.ImportText("LookupCheckBox", "Look up the names at CCP's ESI (character ids only, over the internet)");
-			this._toolTip.SetToolTip(this.LookupCheckBox, CharacterImportPanel.ImportText("LookupCheckBox.ToolTip",
-				"The same setting as in the Login screens… window of the Characters page. EVE-O asks CCP's public ESI (esi.evetech.net, POST /universe/names/) for the names of the ids it found; only the ids are sent. Off: the names come from what EVE-O knows already, or you type them. Default: Off"));
 			this.LookButton.Text = CharacterImportPanel.ImportText("LookButton", "Scan EVE settings folder");
 			this._toolTip.SetToolTip(this.LookButton, CharacterImportPanel.ImportText("LookButton.ToolTip",
 				"Lists the file names now. Nothing is listed before you click. Default: none"));
@@ -290,16 +273,6 @@ namespace EveOPreview.View
 		public void ShowState(CharacterImportState state)
 		{
 			this._state = state ?? new CharacterImportState();
-			this._suppressEvents = true;
-			try
-			{
-				this.LookupCheckBox.Checked = this._state.LookupOn;
-			}
-			finally
-			{
-				this._suppressEvents = false;
-			}
-
 			bool found = this.Found;
 			this.StatusLabel.Visible = this._state.Listed || this._state.Scanning;
 			this._esiBar.Visible = this.EsiBarShowing;
@@ -368,15 +341,10 @@ namespace EveOPreview.View
 					return CharacterImportPanel.ImportText("HintFailed", "ESI did not answer (no network): type the names or try again later");
 				case CharacterImportLookupPhase.NotKnown:
 					return LocalizationExtensions.Format(CharacterImportPanel.ImportText("HintNotKnown", "{0} named, {1} not known to ESI: type their names, or leave them unticked"), "{0} named, {1} not known to ESI: type their names, or leave them unticked", state.NamedCount, state.NotKnownCount);
-				case CharacterImportLookupPhase.Done:
-					return null;
 				default:
-					if (state.NamedCount >= state.TotalCount)
-					{
-						return null;
-					}
-
-					return CharacterImportPanel.ImportText("HintLookupOff", "Tick the lookup above to get names from CCP's ESI, or type them.");
+					// Done, or Off: the lookup is off only while the game log features are refused, and that line names no box any more;
+					// the page's rebuild draws the state from its mock-up (03)
+					return null;
 			}
 		}
 
@@ -396,17 +364,10 @@ namespace EveOPreview.View
 			this.EsiLookupNowButton.Enabled = found && !this._state.LookupOn && (this._state.NamedCount < this._state.TotalCount);
 		}
 
+		// The ESI bar's button: the game log features' door, as the presenter asks it (the lookup comes on with the features)
 		public void TriggerEsiLookupNow()
 		{
 			this.EsiLookupNowRequested?.Invoke();
-			if (!this.LookupCheckBox.Checked)
-			{
-				this.LookupCheckBox.Checked = true;
-			}
-			else
-			{
-				this.LookupChanged?.Invoke(true);
-			}
 		}
 
 		private void TickAllNamed()

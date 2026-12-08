@@ -256,6 +256,11 @@ namespace EveOPreview.View.Windowless
 
 			if (!element.ClipsChildren)
 			{
+				if (element.PaintChildren(context, clip))
+				{
+					return;
+				}
+
 				foreach (Element child in element.Children)
 				{
 					this.PaintElement(context, child, clip);
@@ -276,12 +281,21 @@ namespace EveOPreview.View.Windowless
 				}
 			}
 
-			foreach (Element child in element.Children)
+			if (!element.PaintChildren(context, inner))
 			{
-				this.PaintElement(context, child, inner);
+				foreach (Element child in element.Children)
+				{
+					this.PaintElement(context, child, inner);
+				}
 			}
 
 			context.Graphics.Restore(state);
+		}
+
+		/// <summary>A child as the canvas paints it, with what it holds, for an element that paints its children itself (Element.PaintChildren).</summary>
+		internal void PaintChild(PaintContext context, Element child, Rectangle clip)
+		{
+			this.PaintElement(context, child, clip);
 		}
 
 		internal void InvalidateElement(Element element)

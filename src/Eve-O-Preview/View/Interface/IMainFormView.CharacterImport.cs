@@ -90,8 +90,9 @@ namespace EveOPreview.View
 		Action CharacterImportRequested { get; set; }
 		// The panel's Look button: nothing is listed before it (only when the user starts it)
 		Action CharacterImportLookRequested { get; set; }
-		// The panel's ESI check box: the app-wide LookUpCharacterNames setting, with its own enable rule (decision 10)
-		Action<bool> CharacterImportLookupChanged { get; set; }
+		// The panel's "Look up these names via CCP's ESI now", shown while the game log features are refused: their door (the lookup
+		// has no switch of its own)
+		Action CharacterImportLookupRequested { get; set; }
 		// The rows ticked after a tick changed (a row, a folder group, Tick all named, Untick all): every ticked key
 		Action<IReadOnlyList<ImportedCharacterEntry>> CharacterImportTicksChanged { get; set; }
 		// (id, tenant, name): a name typed into the Name cell of a row without one

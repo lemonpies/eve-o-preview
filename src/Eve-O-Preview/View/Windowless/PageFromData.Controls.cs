@@ -28,15 +28,47 @@ namespace EveOPreview.View.Windowless
 		/// <summary>
 		/// The state looks a recorded element takes where 00 draws its class apart (R-124): a small icon button (.btn.ico-xs) takes 04's (00
 		/// section 1, "04 .ico-xs"), 07's its own (00's .i07: its hover and pressed are 07's .btn's, its greyed look its own), 03's are its
-		/// .btn's (00's .i03); the cell controls take theirs with the grid cell (step 6)
+		/// .btn's (00's .i03); a check box, key box or text box in a table cell (.cell-cb, .hk-cell, .clbl-field) is a grid cell (GridCell,
+		/// step 6): 07's look on 07, 03's elsewhere (01's .p03-card cells are 03's), by its row (tr.sel, tr.off)
 		/// </summary>
 		private static void TakeLookVariant(Element element, ElementData data, Built built)
 		{
+			string page = built.Page ?? string.Empty;
 			if (element is ButtonElement button && PageFromData.HasClass(data, "ico-xs") && button.Style == ButtonStyle.Normal)
 			{
-				string page = built.Page ?? string.Empty;
 				button.LookVariant = page.StartsWith("04-", StringComparison.Ordinal) ? "IconXs" : page.StartsWith("07-", StringComparison.Ordinal) ? "IconXs07" : null;
+				return;
 			}
+
+			GridCell cell = PageFromData.HasClass(data, "cell-cb") || PageFromData.HasClass(data, "hk-cell") || PageFromData.HasClass(data, "clbl-field")
+				? new GridCell(page.StartsWith("07-", StringComparison.Ordinal)) { SelectedRow = PageFromData.InRow(data, "sel"), OffRow = PageFromData.InRow(data, "off") }
+				: null;
+			switch (element)
+			{
+				case CheckBoxElement box when cell != null:
+					box.Cell = cell;
+					break;
+				case KeyBoxElement key when cell != null:
+					key.Cell = cell;
+					break;
+				case TextFieldElement field when cell != null:
+					field.Cell = cell;
+					break;
+			}
+		}
+
+		// Whether a node stands in a row of a class (a table's tr.sel or tr.off, recorded as its row box's classes)
+		private static bool InRow(ElementData data, string rowClass)
+		{
+			for (ElementData walk = data.Parent; walk != null; walk = walk.Parent)
+			{
+				if (PageFromData.HasClass(walk, rowClass))
+				{
+					return true;
+				}
+			}
+
+			return false;
 		}
 
 		// The parts a kind draws itself, in reading order

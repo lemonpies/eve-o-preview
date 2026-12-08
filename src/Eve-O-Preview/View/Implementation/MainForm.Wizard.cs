@@ -46,8 +46,6 @@ namespace EveOPreview.View
 		public Action<bool> WizardGameLogFeaturesDisabledChosen { get; set; }
 		public Action<WizardSwitchingChoice> WizardSwitchingChosen { get; set; }
 		public Action<bool> WizardPreviewsOnTopChosen { get; set; }
-		public Action WizardGroupsNext { get; set; }
-		public Func<string> WizardCycleKeysNoticeRequested { get; set; }
 		public Action<WizardPreviewSize> WizardPreviewSizeChosen { get; set; }
 		public Action<int> WizardOpacityChosen { get; set; }
 		public Action<bool> WizardSnapChosen { get; set; }
@@ -100,9 +98,7 @@ namespace EveOPreview.View
 			wizard.ThemeChosen = theme => this.WizardThemeChosen?.Invoke(theme);
 			wizard.SwitchingChosen = choice => this.WizardSwitchingChosen?.Invoke(choice);
 			wizard.PreviewsOnTopChosen = onTop => this.WizardPreviewsOnTopChosen?.Invoke(onTop);
-			wizard.GroupsNext = () => this.WizardGroupsNext?.Invoke();
 			this.WireWizardGroups(wizard);
-			wizard.CycleKeysNoticeRequested = () => this.WizardCycleKeysNoticeRequested?.Invoke();
 			wizard.OutsideCheckChosen = on => this.WizardOutsideCheckChosen?.Invoke(on);
 			wizard.PreviewSizeChosen = size => this.WizardPreviewSizeChosen?.Invoke(size);
 			wizard.OpacityChosen = percent => this.WizardOpacityChosen?.Invoke(percent);

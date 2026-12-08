@@ -43,10 +43,6 @@ namespace EveOPreview.Presenters
 		// The clients open when the wizard opened or since: the Cycle groups screen's characters after the ones brought in. Never counted as
 		// brought in
 		private List<string> _wizardImportTitles = new List<string>();
-		// whether the player has been told which keys the groups the wizard made got by themselves (the Done screen, or the message
-		// as the wizard closes)
-		private bool _wizardDefaultKeysTold;
-
 		// Test seam: whether the settings window is on screen as far as the wizard is concerned. null: it is
 		// (IsSettingsWindowShowing). A test never shows a window, so Visible is never true in one
 		internal Func<bool> WizardWindowShowing { get; set; }
@@ -78,9 +74,7 @@ namespace EveOPreview.Presenters
 			this.View.WizardGameLogFeaturesDisabledChosen = this.UserEdit<bool>(this.WizardChooseGameLogFeaturesDisabled);
 			this.View.WizardSwitchingChosen = this.UserEdit<WizardSwitchingChoice>(this.WizardChooseSwitching);
 			this.View.WizardPreviewsOnTopChosen = this.UserEdit<bool>(this.WizardChoosePreviewsOnTop);
-			this.View.WizardGroupsNext = this.UserEdit(this.WizardGroupsNext);
 			this.InitWizardGroups();
-			this.View.WizardCycleKeysNoticeRequested = this.WizardCycleKeysNotice;
 			this.View.WizardOutsideCheckChosen = this.UserEdit<bool>(this.WizardChooseOutsideCheck);
 			this.View.WizardPreviewSizeChosen = this.UserEdit<WizardPreviewSize>(this.WizardChoosePreviewSize);
 			this.View.WizardOpacityChosen = this.UserEdit<int>(this.WizardChooseOpacity);
@@ -220,8 +214,6 @@ namespace EveOPreview.Presenters
 				this.View.RecreateWindow();
 			}
 
-			this.GiveWizardDefaultKeysOnClose();
-
 			// the start's update check, held until now when this start opened the wizard (a later wizard run finds none held)
 			this.RunStartUpdateCheck();
 		}
@@ -336,13 +328,11 @@ namespace EveOPreview.Presenters
 			this.SaveDotlanButtonPage(page);
 		}
 
-		// The first screen's "Disable all game log related features": the player's refusal, saved app-wide. A tick also leaves the four
-		// features' boxes unticked wherever they are shown: the name lookup and Tell login screens apart (app-wide), and the active profile's
-		// status effect and event markers (the Overlay page's three components that run the reader, Status events, System name and Status
-		// effects) and Dotlan button; the Keep the character box is shown unticked and the profile keeps the player's value (the refusal
-		// unticking it is not the player doing it, so it empties no restart record, KeepCharacterShown). An untick only saves the setting: the
-		// other features are the player's to tick again, and Keep the character shows the player's own value again. Whether a feature runs
-		// while it is refused is not decided here
+		// The first screen's "Disable all game log related features": the player's refusal, saved app-wide. A tick also leaves the features' boxes unticked wherever they are shown: Tell login
+		// screens apart (app-wide), and the active profile's status effect and event markers (the Overlay page's three components that run the reader, Status events, System name and Status
+		// effects) and Dotlan button; the Keep the character box is shown unticked and the profile keeps the player's value (the refusal unticking it is not the player doing it, so it empties no
+		// restart record, KeepCharacterShown). The name lookup, which has no box of its own, stops with a tick and comes on with an untick. An untick otherwise only saves the setting: the other
+		// features are the player's to tick again, and Keep the character shows the player's own value again. Whether a feature runs while it is refused is not decided here
 		private void WizardChooseGameLogFeaturesDisabled(bool disabled)
 		{
 			AppSettings app = this._configurationStorage.AppSettings;
@@ -350,6 +340,8 @@ namespace EveOPreview.Presenters
 			{
 				app.DisableGameLogFeatures = disabled;
 				this.SaveAppSettingsOrWarn();
+				// The name lookup has no box of its own: it follows the refusal, in the wizard's open import panel too
+				this.SyncCharacterImportLookup();
 				if (!disabled)
 				{
 					using (this.PushingToView())
@@ -364,8 +356,6 @@ namespace EveOPreview.Presenters
 				return;
 			}
 
-			// The lookup's own save: the app setting, the Login screens… window's box and the wizard's open import panel
-			this.SaveCharacterImportLookup(false);
 			this._configuration.GameLogEnabled = false;
 			this._configuration.GameLogSystemName = false;
 			this._configuration.GameLogStatusBleed = false;

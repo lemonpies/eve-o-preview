@@ -229,7 +229,7 @@ namespace EveOPreview.View.Windowless
 	/// px at every scale; lines and bands filled without smoothing, only curves smoothed; a box's border drawn inside its box, as the browser
 	/// draws it; text by MockupText
 	/// </summary>
-	public sealed class PaintContext
+	public sealed partial class PaintContext
 	{
 		public PaintContext(Graphics graphics, float scale, Palette palette, string language)
 		{
@@ -361,18 +361,8 @@ namespace EveOPreview.View.Windowless
 
 				if (border.HasValue)
 				{
-					using (GraphicsPath ring = PaintContext.RoundedPath(device, r))
+					using (GraphicsPath ring = this.Ring(device, r))
 					{
-						Rectangle inner = Rectangle.Inflate(device, -this.Hairline, -this.Hairline);
-						if (inner.Width > 0 && inner.Height > 0)
-						{
-							using (GraphicsPath innerPath = PaintContext.RoundedPath(inner, Math.Max(0, r - this.Hairline)))
-							{
-								ring.AddPath(innerPath, false);
-							}
-						}
-
-						ring.FillMode = FillMode.Alternate;
 						this.Graphics.FillPath(this.Palette.Brush(border.Value), ring);
 					}
 				}

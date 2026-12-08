@@ -56,6 +56,9 @@ namespace EveOPreview.View.Windowless
 		/// <summary>The box 1 px below the label's top instead of centred on its line (01's and 03's rows).</summary>
 		public bool AlignTop { get; set; }
 
+		/// <summary>A check box in a table cell (.cell-cb), drawn as its page's grid draws it, or null.</summary>
+		public GridCell Cell { get; set; }
+
 		/// <summary>The label wraps in its width (01's long labels); a wrapped label is top-aligned.</summary>
 		public bool Wrap { get; set; }
 
@@ -134,14 +137,14 @@ namespace EveOPreview.View.Windowless
 			bool disabled = (states & ElementStates.Disabled) != 0;
 			(Ink back, Ink border, Ink tick, Ink label) = this.Tokens(disabled);
 			// Hover and pressed change the box and its tick, never the label (00 2680-2681, light 2837-2838)
-			string variant = (this.Style == CheckBoxStyle.Glyph ? "Glyph" : "Filled") + (this._checked ? ".On" : string.Empty);
+			string variant = this.Cell?.CheckVariant(this._checked) ?? (this.Style == CheckBoxStyle.Glyph ? "Glyph" : "Filled") + (this._checked ? ".On" : string.Empty);
 			(back, border, tick) = Palette.Resolve(ElementKind.CheckBox, variant, states, back, border, tick);
 			RectangleF box = this.BoxBounds;
 			context.Box(box, BoxRadius, back, border);
 			if (this._checked)
 			{
-				float size = this.Style == CheckBoxStyle.Glyph ? GlyphTickSize : this.Small ? SmallTickSize : FilledTickSize;
-				context.Glyph(Tick, size, this.Style != CheckBoxStyle.Glyph, tick, box);
+				float size = this.Cell?.TickSize ?? (this.Style == CheckBoxStyle.Glyph ? GlyphTickSize : this.Small ? SmallTickSize : FilledTickSize);
+				context.Glyph(Tick, size, this.Cell?.TickBold ?? this.Style != CheckBoxStyle.Glyph, tick, box);
 			}
 
 			if (this.LayoutLines != null)
@@ -170,6 +173,12 @@ namespace EveOPreview.View.Windowless
 		// The box's back, border and tick and the label's colour, as the style's page draws them ticked or not, disabled or not
 		private (Token Back, Token Border, Token Tick, Token Label) Tokens(bool disabled)
 		{
+			if (this.Cell != null)
+			{
+				(Token back, Token border, Token tick) = this.Cell.Check(this._checked, disabled);
+				return (back, border, tick, Token.Text);
+			}
+
 			if (this.Style == CheckBoxStyle.Glyph)
 			{
 				if (disabled)

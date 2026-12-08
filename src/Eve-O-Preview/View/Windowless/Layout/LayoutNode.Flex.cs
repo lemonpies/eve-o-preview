@@ -168,6 +168,12 @@ namespace EveOPreview.View.Windowless.Layout
 				case "self-end":
 				case "flow-end":
 					return "end";
+				case "baseline":
+				case "first baseline":
+					// 08's .rt-item and the .map-rows (align-items: baseline): the recorded English offsets are where the browser put each
+					// item's first baseline, and a text's first line keeps its offset from its box's top in every language (more lines go
+					// below it), so the items stay at their offsets, as at the start: their first baselines stay on one line
+					return "start";
 				default:
 					return "start";
 			}
@@ -181,7 +187,7 @@ namespace EveOPreview.View.Windowless.Layout
 			}
 
 			this.ChildrenMeasured(pass);
-			this.Measured(true);
+			this.Measured(pass, true);
 			this.AdjustNeeds(pass, true);
 		}
 
@@ -197,11 +203,11 @@ namespace EveOPreview.View.Windowless.Layout
 				child.MeasureHeight(pass);
 			}
 
-			this.Measured(false);
+			this.Measured(pass, false);
 			this.AdjustNeeds(pass, false);
 		}
 
-		private void Measured(bool horizontal)
+		private void Measured(LayoutPass pass, bool horizontal)
 		{
 			float need;
 			float least;
@@ -216,6 +222,8 @@ namespace EveOPreview.View.Windowless.Layout
 			}
 
 			need = Math.Max(this.FloorSize(horizontal), need);
+			// A fixed column the blend toward the 1280 form widens (FormBlend, B5)
+			need = horizontal ? pass.Blended(this, need) : need;
 			least = Math.Min(need, least);
 			if (horizontal)
 			{

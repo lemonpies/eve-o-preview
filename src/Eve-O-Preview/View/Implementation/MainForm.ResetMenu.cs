@@ -759,13 +759,6 @@ namespace EveOPreview.View
 						this._loginScreensWindow.TellLoginScreensApartCheckBox.Checked = (bool)entry.DefaultValue;
 					}
 					break;
-				case "LookUpCharacterNames":
-					this.LookUpCharacterNamesEdited((bool)entry.DefaultValue);
-					if (this._loginScreensWindow != null)
-					{
-						this._loginScreensWindow.LookUpCharacterNamesCheckBox.Checked = (bool)entry.DefaultValue;
-					}
-					break;
 				case "CheckForUpdates":
 					this.CheckForUpdatesEdited((bool)entry.DefaultValue);
 					break;

@@ -624,10 +624,10 @@ namespace EveOPreview.View
 
 		// the New group question, the keys window with a name box and the resume choice (CycleGroupKeysDialog), modal. A test runs the window
 		// through ModalDialogSeam and never shows it. A window that is not shown at all (the settings window is closing) is a Cancel
-		public NewCycleGroupChoice PromptNewCycleGroup(string genericName, int memberCount, string emptyKeysHint, Func<bool, Keys, Keys, bool> refuse, Func<string, string> nameProblem)
+		public NewCycleGroupChoice PromptNewCycleGroup(string genericName, int memberCount, Func<bool, Keys, Keys, bool> refuse, Func<string, string> nameProblem)
 		{
 			NewCycleGroupQuestion question = new NewCycleGroupQuestion(genericName, memberCount, nameProblem);
-			using (CycleGroupKeysDialog dialog = new CycleGroupKeysDialog(this, genericName, emptyKeysHint, refuse, question))
+			using (CycleGroupKeysDialog dialog = new CycleGroupKeysDialog(this, genericName, refuse, question))
 			{
 				this.ThemeSettingsPopup(dialog);
 				return dialog.NewGroupChoiceFor(this.ShowModalDialog(dialog));
