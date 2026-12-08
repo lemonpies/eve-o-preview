@@ -22,6 +22,9 @@ namespace EveOPreview.View.Windowless
 		private readonly List<(Element Part, RowTemplatePart Data)> _parts = new List<(Element Part, RowTemplatePart Data)>();
 		private int _variant;
 
+		// The text the variant gave the row (its drawn row's own text), so a text the page set since is told from it
+		private string _variantText = string.Empty;
+
 		/// <summary>A row of one drawn row, every part of it drawn (RowTemplate.OfRow).</summary>
 		public TemplateRowElement(string name, string accessibleName, ElementData template, LayoutTexts texts, string language)
 			: this(name, accessibleName, RowTemplate.OfRow(template ?? throw new ArgumentNullException(nameof(template))), 0, texts, language)
@@ -62,7 +65,7 @@ namespace EveOPreview.View.Windowless
 		/// <summary>The row's parts, in the template's order (those its variant doesn't draw hidden).</summary>
 		public IReadOnlyList<Element> Parts => this._parts.Select(p => p.Part).ToList();
 
-		/// <summary>The variant the row is drawn as: the parts it shows, its height and its own text are that variant's drawn row's.</summary>
+		/// <summary>The variant the row is drawn as: the parts it shows, its height and its own text are that variant's drawn row's (a text the page set stays).</summary>
 		public int Variant
 		{
 			get => this._variant;
@@ -83,7 +86,14 @@ namespace EveOPreview.View.Windowless
 
 				this.DrawnHeight = row.Box.Height;
 				this.OwnText = PageFromData.RowTextOf(row);
-				this.Text = this.OwnText != null ? PageFromData.TextOf(row, this._texts, this._language) : null;
+				// The drawn row's own text, unless the page set the row's text: that stays (the nit)
+				bool pageText = this.Text != this._variantText;
+				this._variantText = this.OwnText != null ? PageFromData.TextOf(row, this._texts, this._language) : string.Empty;
+				if (!pageText)
+				{
+					this.Text = this._variantText;
+				}
+
 				this.BoundsChanged();
 				this.List?.LayoutRows();
 				this.Invalidate();
