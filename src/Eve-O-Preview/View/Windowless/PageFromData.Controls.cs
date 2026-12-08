@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Drawing;
 using System.Globalization;
 using System.Linq;
 using EveOPreview.View.Windowless.Layout;
@@ -99,6 +100,60 @@ namespace EveOPreview.View.Windowless
 			parent.Add(bar);
 			built.Elements[gutter.Key] = bar;
 			built.Links[bar] = new LayoutLink { Node = gutter.Name };
+		}
+
+		/// <summary>
+		/// A cut name's tooltip the drawing shows open (.tt-tip) is no element of the page: the canvas shows the tip itself while its name is cut
+		/// (Canvas.TooltipBounds). The name it belongs to, the nearest sibling before it that is or holds a cut user-data name, takes from it the
+		/// tip's drawn max-width (06's 596 px: 06-profiles-import-preview.html 238), its drawn place where the tip belongs to the name itself
+		/// (06's Source line: 40 px right of the name's left, 2.25 px under its bottom) and, where the name's text holds the tip's text, that part
+		/// as the name the tip shows (06's path, after its fixed "Source:"). A tip with no such name is left out
+		/// </summary>
+		private static void TakeTip(ElementData tip, Built built)
+		{
+			List<ElementData> siblings = tip.Parent?.Children ?? new List<ElementData>();
+			for (int i = siblings.IndexOf(tip) - 1; i >= 0; i--)
+			{
+				ElementData name = siblings[i].Descendants().FirstOrDefault(d => d.Kind == nameof(ElementKind.Label) && d.Text != null && d.Text.Sample && d.Text.Ellipsis);
+				if (name == null || !built.Elements.TryGetValue(name.Key, out Element made) || !(made is LabelElement label))
+				{
+					continue;
+				}
+
+				label.TipMaxWidth = ElementData.Px(tip.MaxW);
+				if (ReferenceEquals(name, siblings[i]))
+				{
+					label.TipOffset = new PointF(tip.Box.Left - name.Box.Left, tip.Box.Top - name.Box.Bottom);
+				}
+
+				string shown = tip.Text?.Source;
+				if (!string.IsNullOrEmpty(shown) && shown != label.Text && label.Text.Contains(shown, StringComparison.Ordinal))
+				{
+					label.NamePart = shown;
+				}
+
+				return;
+			}
+		}
+
+		/// <summary>
+		/// A list's frame with no row of a list under it (.tbox round a table: 01's Login screens dialog, 03's overwrite confirmation and
+		/// characters table; od DECIDED 2026-12-08T11:36Z): nothing to select, so a box and no Tab stop, with the frame its record draws (the
+		/// .tbox's fill, border and radius 6; none where it draws none, as 04's glist-rows inside its glist) and its children clipped at its
+		/// rounded inside. It grows with its table's rows as any box does; the controls in the cells keep their own Tab stops, and a scrolling
+		/// one keeps its body and bar (AddScrollBar)
+		/// </summary>
+		private static BoxElement FramedBox(ElementData data)
+		{
+			BoxElement frame = new BoxElement(data.Name)
+			{
+				Fill = PageFromData.TokenOf(data, "fill"),
+				Radius = data.Radius?[0] ?? 0f,
+				Clips = true,
+			};
+			frame.ClipCorner = frame.Radius;
+			(frame.Border, frame.Sides) = PageFromData.BorderOf(data, PageFromData.TokenOf(data, "border"));
+			return frame;
 		}
 
 		/// <summary>An absolute box's side (0 top, 1 right, 2 bottom, 3 left) where its CSS sets it in px</summary>
