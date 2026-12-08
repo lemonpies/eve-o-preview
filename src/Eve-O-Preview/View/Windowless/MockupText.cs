@@ -291,12 +291,13 @@ namespace EveOPreview.View.Windowless
 		{
 			List<string> pieces = new List<string>();
 			StringBuilder piece = new StringBuilder();
+			HashSet<int> whole = MockupText.InsideNames(paragraph);
 			for (int i = 0; i < paragraph.Length; i++)
 			{
 				char c = paragraph[i];
 				piece.Append(c);
 				bool last = i == paragraph.Length - 1;
-				if (!last && MockupText.BreakAfter(i > 0 ? paragraph[i - 1] : ' ', c, paragraph[i + 1]))
+				if (!last && !whole.Contains(i) && MockupText.BreakAfter(i > 0 ? paragraph[i - 1] : ' ', c, paragraph[i + 1]))
 				{
 					pieces.Add(piece.ToString());
 					piece.Clear();
@@ -311,6 +312,28 @@ namespace EveOPreview.View.Windowless
 			return pieces;
 		}
 
+		// The product's name is one word: no line breaks at its hyphens (the coordinator's od decision of 2026-12-08T03:30Z; README section 3,
+		// a word is never split)
+		private static readonly string[] WholeNames = { "Eve-O-Preview" };
+
+		// The places inside a name that keeps whole: no break after them
+		private static HashSet<int> InsideNames(string paragraph)
+		{
+			HashSet<int> inside = new HashSet<int>();
+			foreach (string name in MockupText.WholeNames)
+			{
+				for (int at = paragraph.IndexOf(name, StringComparison.Ordinal); at >= 0; at = paragraph.IndexOf(name, at + name.Length, StringComparison.Ordinal))
+				{
+					for (int i = at; i < at + name.Length - 1; i++)
+					{
+						inside.Add(i);
+					}
+				}
+			}
+
+			return inside;
+		}
+
 		// Whether a line may break between c and next (prev before c; a space at the paragraph's start): after spaces, around CJK ideographs,
 		// and after a hyphen or dash as the browser breaks (UAX #14)
 		private static bool BreakAfter(char prev, char c, char next)
@@ -323,6 +346,13 @@ namespace EveOPreview.View.Windowless
 			if (c == ' ')
 			{
 				return true;
+			}
+
+			// No break beside a no-break space (UAX #14 GL: the French texts' space before ":", ";", "!", "?", "%" and inside « »; the
+			// coordinator's od decision of 2026-12-08T03:30Z)
+			if (MockupText.IsNoBreakSpace(c) || MockupText.IsNoBreakSpace(next))
+			{
+				return false;
 			}
 
 			// No line starts with a hyphen or a closing mark (LB21, LB13); an em dash takes a break before it (LB31)
@@ -353,6 +383,12 @@ namespace EveOPreview.View.Windowless
 			}
 
 			return !MockupText.IsClosing(next) && !MockupText.IsOpening(c);
+		}
+
+		// UAX #14 class GL's spaces: the no-break space, the narrow one and the figure space
+		private static bool IsNoBreakSpace(char c)
+		{
+			return c == '\u00A0' || c == '\u202F' || c == '\u2007';
 		}
 
 		// UAX #14 classes HY and BA's hyphens: the hyphen-minus, the hyphen, the en dash
