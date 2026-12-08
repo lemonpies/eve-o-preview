@@ -275,21 +275,38 @@ namespace EveOPreview.View.Windowless
 				}
 				FontStyle style = this._style | (selected ? FontStyle.Bold : FontStyle.Regular);
 				Font plain = context.Font(FontRole.Body);
-				using (Font font = this.OwnFamily ? FontPickerBody.TryFont(this.Text, plain.Size, style & ~FontStyle.Bold) : new Font(plain.FontFamily, plain.Size, style & ~FontStyle.Bold, GraphicsUnit.Pixel))
+				// The row's font is made once per family, size and style and kept (FontPickerBody.OwnFont), not made at each paint
+				Font font = FontPickerBody.OwnFont(this.OwnFamily ? this.Text : plain.FontFamily.Name, plain.Size, style & ~FontStyle.Bold);
+				// Bold is the regular face drawn twice 1 px apart (README section 9: the browser's synthetic bold)
+				float line = context.LineBox(FontRole.Body, 1.15f);
+				float top = device.Top + ((device.Height - line) / 2f);
+				float x = context.Px(b.Left + Padding);
+				Color color = context.Palette[selected ? Token.FontItemSelectedText : Token.FontItemText];
+				float width = (b.Width - (2f * Padding)) * context.Scale;
+				MockupText.DrawLine(context.Graphics, this.Text, font, color, x, top, line, width);
+				if ((style & FontStyle.Bold) != 0)
 				{
-					// Bold is the regular face drawn twice 1 px apart (README section 9: the browser's synthetic bold)
-					float line = context.LineBox(FontRole.Body, 1.15f);
-					float top = device.Top + ((device.Height - line) / 2f);
-					float x = context.Px(b.Left + Padding);
-					Color color = context.Palette[selected ? Token.FontItemSelectedText : Token.FontItemText];
-					float width = (b.Width - (2f * Padding)) * context.Scale;
-					MockupText.DrawLine(context.Graphics, this.Text, font, color, x, top, line, width);
-					if ((style & FontStyle.Bold) != 0)
-					{
-						MockupText.DrawLine(context.Graphics, this.Text, font, color, x + context.Px(1f), top, line, width);
-					}
+					MockupText.DrawLine(context.Graphics, this.Text, font, color, x + context.Px(1f), top, line, width);
 				}
 			}
+		}
+
+		// The fonts OwnFont made on this thread, as EngineFonts keeps its own: one per family, size and style asked for, kept for the thread's
+		// life (the installed families bound it; the low: a font made at every paint of a row)
+		[ThreadStatic]
+		private static Dictionary<(string Family, float Px, FontStyle Style), Font> _ownFonts;
+
+		/// <summary>A family's font at a size and style as TryFont makes it, made once on the thread and kept: the caller never disposes it.</summary>
+		internal static Font OwnFont(string family, float px, FontStyle style)
+		{
+			Dictionary<(string Family, float Px, FontStyle Style), Font> fonts = FontPickerBody._ownFonts ??= new Dictionary<(string Family, float Px, FontStyle Style), Font>();
+			if (!fonts.TryGetValue((family, px, style), out Font font))
+			{
+				font = FontPickerBody.TryFont(family, px, style);
+				fonts.Add((family, px, style), font);
+			}
+
+			return font;
 		}
 
 		// The chosen family at a size and style (a style the family lacks: its first face of regular, bold, italic, bold italic; a family with

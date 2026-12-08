@@ -47,15 +47,13 @@ namespace EveOPreview.View.Windowless
 				return;
 			}
 
+			// A font's name in its own font, made once per family and size and kept (FontPickerBody.OwnFont), not at each paint
 			Font plain = context.Font(look.Role);
-			Font own = look.OwnFamily ? FontPickerBody.TryFont(this.Text, plain.Size, plain.Style) : null;
-			using (own)
-			{
-				float x = context.Px(this.Bounds.Left + look.At.X);
-				float cutAt = look.Cut ? context.Px(this.Bounds.Right - look.RightInset) - x : 0f;
-				Color ink = context.Palette[look.Ink.HasValue ? look.Ink.Value : rowText];
-				MockupText.DrawLine(context.Graphics, this.Text, own ?? plain, ink, x, (this.Bounds.Top + look.At.Y) * context.Scale, look.LineHeight * context.Scale, cutAt);
-			}
+			Font font = look.OwnFamily ? FontPickerBody.OwnFont(this.Text, plain.Size, plain.Style) : plain;
+			float x = context.Px(this.Bounds.Left + look.At.X);
+			float cutAt = look.Cut ? context.Px(this.Bounds.Right - look.RightInset) - x : 0f;
+			Color ink = context.Palette[look.Ink.HasValue ? look.Ink.Value : rowText];
+			MockupText.DrawLine(context.Graphics, this.Text, font, ink, x, (this.Bounds.Top + look.At.Y) * context.Scale, look.LineHeight * context.Scale, cutAt);
 		}
 	}
 }

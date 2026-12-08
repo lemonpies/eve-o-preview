@@ -28,8 +28,11 @@ namespace EveOPreview.View.Windowless
 
 		private TooltipWindow _tooltip;
 
-		/// <summary>The cut name the tooltip shows: the one under the pointer, else the one inside the keyboard focus's mark (while it shows).</summary>
-		internal LabelElement TooltipLabel => (this._hoverName != null && this._hoverName.IsShown && this._hoverName.IsCut ? this._hoverName : null) ?? this.FocusedCutLabel();
+		/// <summary>
+		/// The cut text the tooltip shows, a user-data name or a key box's key (KeyBoxElement.IsCut): the one under the pointer, else the one the
+		/// keyboard focus's mark shows (while it shows)
+		/// </summary>
+		internal Element TooltipSource => (this._hoverName != null && this._hoverName.IsShown && Canvas.TipTextOf(this._hoverName) != null ? this._hoverName : null) ?? this.FocusedCutText();
 
 		/// <summary>The tooltip's window while a cut name shows one (the test seam: its canvas draws the tip), else null.</summary>
 		public TooltipWindow Tooltip => this._tooltip;
@@ -39,16 +42,17 @@ namespace EveOPreview.View.Windowless
 		{
 			get
 			{
-				LabelElement label = this.TooltipLabel;
-				if (label == null)
+				Element source = this.TooltipSource;
+				if (source == null)
 				{
 					return RectangleF.Empty;
 				}
 
 				// Where the drawing puts the name's own tip (LabelElement.TipOffset: 06's Source line), else 00's place under its row
-				Element row = Canvas.RowOf(label);
-				SizeF size = Canvas.TooltipSize(Canvas.TipTextOf(label), this.EngineScale, this._language, label.TipMaxWidth ?? TooltipMaxWidth);
-				PointF offset = label.TipOffset ?? new PointF(TooltipLeft, TooltipGap);
+				LabelElement label = source as LabelElement;
+				Element row = Canvas.RowOf(source);
+				SizeF size = Canvas.TooltipSize(Canvas.TipTextOf(source), this.EngineScale, this._language, label?.TipMaxWidth ?? TooltipMaxWidth);
+				PointF offset = label?.TipOffset ?? new PointF(TooltipLeft, TooltipGap);
 				return new RectangleF(row.Bounds.Left + offset.X, row.Bounds.Bottom + offset.Y, size.Width, size.Height);
 			}
 		}
@@ -73,13 +77,25 @@ namespace EveOPreview.View.Windowless
 			return MockupText.Wrap(text, EngineFonts.Get(FontRole.Body, scale, language), (room * scale) + 0.01f, true);
 		}
 
-		// What the tip shows: a name inside a fixed text (a slot's user data) is the name alone, else the whole text
-		private static string TipTextOf(LabelElement label) => label.NamePart ?? label.Text;
-
-		// The name's row is its list row (the drawing's .tt-row), else the name itself
-		private static Element RowOf(LabelElement label)
+		// What the tip shows while the text is cut, else null: a name inside a fixed text (a slot's user data) is the name alone, another
+		// name its whole text, a key box its key
+		private static string TipTextOf(Element element) => element switch
 		{
-			for (Element walk = label.Parent; walk != null; walk = walk.Parent)
+			LabelElement label when label.IsCut => label.NamePart ?? label.Text,
+			KeyBoxElement key when key.IsCut => key.Value,
+			_ => null,
+		};
+
+		// A name's row is its list row (the drawing's .tt-row), else the name itself; a key box's is the box itself: no drawing puts a key's tip,
+		// so it takes 00's place under the box as under a row
+		private static Element RowOf(Element element)
+		{
+			if (element is not LabelElement)
+			{
+				return element;
+			}
+
+			for (Element walk = element.Parent; walk != null; walk = walk.Parent)
 			{
 				if (walk is ListRowElement)
 				{
@@ -87,12 +103,18 @@ namespace EveOPreview.View.Windowless
 				}
 			}
 
-			return label;
+			return element;
 		}
 
-		// A cut user-data name inside the focused element's mark, while the mark shows (the keyboard is in use)
-		private LabelElement FocusedCutLabel()
+		// A cut text the keyboard focus shows, while the keyboard is in use: a focused key box's own key (also while it captures, when it draws
+		// no ring: its key stays drawn, README section 6), else a cut user-data name inside the focused element's mark
+		private Element FocusedCutText()
 		{
+			if (this.FocusVisible && this._focused is KeyBoxElement key)
+			{
+				return key.IsCut ? key : null;
+			}
+
 			if (!this.FocusVisible || this._focused?.FocusTarget is not (RectangleF Bounds, float _) target)
 			{
 				return null;
@@ -112,23 +134,23 @@ namespace EveOPreview.View.Windowless
 				return;
 			}
 
-			LabelElement label = this.TooltipLabel;
+			Element source = this.TooltipSource;
 			RectangleF bounds = this.TooltipBounds;
 			TooltipWindow tip = this._tooltip;
-			if (tip != null && (label == null || tip.Tip.Text != Canvas.TipTextOf(label) || tip.TipCanvas.Palette != this.Palette || tip.TipCanvas.Language != this.Language || tip.Tip.Bounds.Size != bounds.Size))
+			if (tip != null && (source == null || tip.Tip.Text != Canvas.TipTextOf(source) || tip.TipCanvas.Palette != this.Palette || tip.TipCanvas.Language != this.Language || tip.Tip.Bounds.Size != bounds.Size))
 			{
 				this.DropTooltip();
 				tip = null;
 			}
 
-			if (label == null)
+			if (source == null)
 			{
 				return;
 			}
 
 			if (tip == null)
 			{
-				tip = new TooltipWindow(this, Canvas.TipTextOf(label), bounds.Size);
+				tip = new TooltipWindow(this, Canvas.TipTextOf(source), bounds.Size);
 				this._tooltip = tip;
 			}
 
@@ -138,7 +160,7 @@ namespace EveOPreview.View.Windowless
 				return;
 			}
 
-			Rectangle row = this.RectangleToScreen(this.ToDevice(Canvas.RowOf(label).Bounds));
+			Rectangle row = this.RectangleToScreen(this.ToDevice(Canvas.RowOf(source).Bounds));
 			Rectangle wanted = this.RectangleToScreen(this.ToDevice(bounds));
 			Rectangle place = TooltipWindow.Place(wanted, row, Screen.FromControl(this).WorkingArea, PaintContext.ToDevice(TooltipGap, this.EngineScale));
 			// A tip on screen moves with its row (a scroll or a layout moved it: the review's note 6b)
