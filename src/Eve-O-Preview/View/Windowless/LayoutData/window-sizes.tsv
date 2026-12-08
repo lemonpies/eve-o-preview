@@ -1,7 +1,7 @@
 # The window size per language (task 1165, README section 10), written by SizeSolver; never typed. WidthWeight 1.1
 window	language	width	height	set_by
 settings	en-US	930	560	
-settings	zh-CN	953	560	01-general-refused-key-long-key-and-long-name excerpt-3 +23 px wide ("Wardmaster Magnus Hammersworth-Moonga" +22.9 px, "Archon Commander Aurelius Vex" +22.6 px)
+settings	zh-CN	935	560	
 settings	de-DE	974	587	07-setup page +44 px wide ("Setup wizard…" +43.1 px, "Dark" +12.8 px); 07-setup page-light +44 px wide ("Setup wizard…" +43.1 px, "Dark" +11.8 px); 07-setup-page-row-states page +44 px wide ("Setup wizard…" +43.1 px, "Dark" +12.8 px); 07-setup-page-row-states page-light +44 px wide ("Setup wizard…" +43.1 px, "Dark" +11.8 px); all-pages-ticked-greyed-check-box excerpt-1 +27 px tall ("No cycle groups yet. Click + New or Import… to create one." +14.4 px, "Select or create a group first." +14.4 px)
 settings	es-ES	980	560	
 settings	fr-FR	958	587	02-previews-greyed-states-and-picked-file excerpt-1 +28 px wide ("File" +15.3 px, "File" +15.3 px); 02-previews-greyed-states-and-picked-file excerpt-2 +28 px wide ("File" +15.3 px, "File" +15.3 px); 04-cycle-groups-groups-list-duplicate-and-move excerpt-3 +27 px tall ("Click to capture" +13.4 px, "Click to capture" +13.4 px)
