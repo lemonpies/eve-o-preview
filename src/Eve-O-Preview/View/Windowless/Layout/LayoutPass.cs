@@ -162,7 +162,7 @@ namespace EveOPreview.View.Windowless.Layout
 				return ListText.Compose(element, language, row);
 			}
 
-			if (text.Key == null || text.Locale == null || language == English)
+			if (text.Fixed || text.Key == null || text.Locale == null || language == English)
 			{
 				return text.Source;
 			}

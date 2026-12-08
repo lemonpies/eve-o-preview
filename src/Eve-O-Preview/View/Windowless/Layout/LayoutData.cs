@@ -317,6 +317,24 @@ namespace EveOPreview.View.Windowless.Layout
 		[JsonProperty("scrollPastCeiling")]
 		public bool ScrollPastCeiling { get; set; }
 
+		/// <summary>
+		/// Drawn hidden (visibility: hidden): its room is laid out, nothing of it is drawn (04's and 07's grips of the rows that can't be
+		/// dragged). Its element is built not visible (PageFromData.Create)
+		/// </summary>
+		[JsonProperty("hidden")]
+		public bool Hidden { get; set; }
+
+		/// <summary>
+		/// A viewport drawn scrolled by this many px (03's ms-scroll-inner in its view scrolled to the end), or null: the scrolling body in it
+		/// starts scrolled as drawn (PageFromData.TakeDrawnScroll)
+		/// </summary>
+		[JsonProperty("scrolled")]
+		public float? Scrolled { get; set; }
+
+		/// <summary>The drawn height of a scrolling body's content, its padding included, where it is taller than the body (03's ms-body), or null.</summary>
+		[JsonProperty("contentHeight")]
+		public float? ContentHeight { get; set; }
+
 		/// <summary>The Token of each colour the element draws: fill, border, text ("sample" for a sample value).</summary>
 		[JsonProperty("tokens")]
 		public Dictionary<string, string> Tokens { get; set; } = new Dictionary<string, string>();
@@ -595,6 +613,13 @@ namespace EveOPreview.View.Windowless.Layout
 
 		[JsonProperty("locale")]
 		public string Locale { get; set; }
+
+		/// <summary>
+		/// A fixed name (the tooling review's P1-7): the product name and the maker's name, drawn the same in every language, never translated
+		/// and never sample data (LayoutPass.LocaleText gives its source in every language)
+		/// </summary>
+		[JsonProperty("fixed")]
+		public bool Fixed { get; set; }
 
 		/// <summary>A key-less text composed of parts the importer found (the search result's page, separator and label), each its own row.</summary>
 		[JsonProperty("parts")]
