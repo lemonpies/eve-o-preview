@@ -25,6 +25,20 @@ namespace EveOPreview.View.Windowless
 			return data?.Classes != null && data.Classes.Split(' ').Contains(name);
 		}
 
+		/// <summary>
+		/// The state looks a recorded element takes where 00 draws its class apart (R-124): a small icon button (.btn.ico-xs) takes 04's (00
+		/// section 1, "04 .ico-xs"), 07's its own (00's .i07: its hover and pressed are 07's .btn's, its greyed look its own), 03's are its
+		/// .btn's (00's .i03); the cell controls take theirs with the grid cell (step 6)
+		/// </summary>
+		private static void TakeLookVariant(Element element, ElementData data, Built built)
+		{
+			if (element is ButtonElement button && PageFromData.HasClass(data, "ico-xs") && button.Style == ButtonStyle.Normal)
+			{
+				string page = built.Page ?? string.Empty;
+				button.LookVariant = page.StartsWith("04-", StringComparison.Ordinal) ? "IconXs" : page.StartsWith("07-", StringComparison.Ordinal) ? "IconXs07" : null;
+			}
+		}
+
 		// The parts a kind draws itself, in reading order
 		private static IEnumerable<ElementData> DrawnParts(ElementData data)
 		{
