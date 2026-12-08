@@ -36,6 +36,8 @@ namespace EveOPreview.View.Windowless
 			return font.Unit == GraphicsUnit.Pixel ? font.Size : font.SizeInPoints * g.DpiY / 72f;
 		}
 
+		// The two cuts with "…": this one (GDI+'s EllipsisCharacter trimming, through DrawLine's maxWidth) cuts a whole one-line text at its end;
+		// Cut cuts only a slotted name part (LayoutText.Draw's namePart), so the fixed words around it stay whole (R-35)
 		private static StringFormat LineFormat(bool ellipsis)
 		{
 			StringFormat format = new StringFormat(StringFormat.GenericTypographic);
