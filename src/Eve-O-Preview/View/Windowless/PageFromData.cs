@@ -67,6 +67,12 @@ namespace EveOPreview.View.Windowless
 				return;
 			}
 
+			if (PageFromData.HasClass(data, "tt-tip"))
+			{
+				PageFromData.TakeTip(data, built);
+				return;
+			}
+
 			if (data.Kind == nameof(ElementKind.ListRow) && data.Parent != null)
 			{
 				// The row template, never the sample rows (README 8.8): the first drawn row of each list
@@ -285,6 +291,8 @@ namespace EveOPreview.View.Windowless
 						Italic = data.Text?.Italic == true,
 						LetterSpacing = data.Text?.LetterSpacing ?? 0f,
 						UserData = data.Text != null && data.Text.Sample && data.Text.Ellipsis,
+						// A label the record marks as taking the focus: its style (the tools' controls.tsv FocusOuter)
+						TakesFocus = data.Style == "FocusOuter",
 						// Runs in their own recorded colour (a search result's page and separator, shell-top-bar-search.html 277-281)
 						RunInks = PageFromData.RunInks(data),
 					};
@@ -340,7 +348,12 @@ namespace EveOPreview.View.Windowless
 					return new DropDownElement(data.Name);
 				case nameof(ElementKind.ListBox):
 					ElementData row = data.Descendants().FirstOrDefault(d => d.Kind == nameof(ElementKind.ListRow));
-					return new ListBoxElement(data.Name, row?.Box.Height ?? 0f)
+					if (row == null)
+					{
+						return PageFromData.FramedBox(data);
+					}
+
+					return new ListBoxElement(data.Name, row.Box.Height)
 					{
 						// The frame the data draws (the search results popup's PopupBack, PopupBorder), else the list's own
 						FrameFill = PageFromData.TokenOf(data, "fill"),
