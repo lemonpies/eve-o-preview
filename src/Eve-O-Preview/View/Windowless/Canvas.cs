@@ -286,6 +286,9 @@ namespace EveOPreview.View.Windowless
 
 		internal void InvalidateElement(Element element)
 		{
+			// What a screen reader reached in it may have changed
+			this.AccessibleChanged(element);
+
 			// A user-data name that changed (its text or its place) may start or stop being cut: the tooltip follows it (performance review W7)
 			if (element is LabelElement name && name.UserData)
 			{
@@ -650,7 +653,7 @@ namespace EveOPreview.View.Windowless
 					}
 				}
 
-				this._accessible.Remove(gone);
+				this.ForgetAccessible(gone);
 			}
 		}
 
