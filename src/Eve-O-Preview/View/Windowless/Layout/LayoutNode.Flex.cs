@@ -35,7 +35,8 @@ namespace EveOPreview.View.Windowless.Layout
 			// flex-grow item holds from the browser's free space
 			public float Least;
 			public float Spare;
-			// How much a body that scrolls past the ceiling can give up down (ScrollBodyNode): only where its window is capped
+			// How much the item gives up where its box has too little room: down, a body that scrolls past the ceiling (ScrollBodyNode, only
+			// where its window is capped) or a list grown with its rows; across, a text showing user data (TextNode.ShowsUserData)
 			public float Shrink;
 		}
 
@@ -59,7 +60,9 @@ namespace EveOPreview.View.Windowless.Layout
 				bool flexible = !item.Spacer && child.Data.Grow > 0;
 				item.Least = item.Spacer ? 0f : (flexible ? Math.Min(child.Need(horizontal), child.Min(horizontal)) : child.Need(horizontal));
 				item.Spare = flexible ? Math.Max(0f, item.Floor - item.Least) : 0f;
-				item.Shrink = !horizontal && child.Shrinks ? Math.Max(0f, item.Least - child.Min(false)) : 0f;
+				item.Shrink = horizontal
+					? (child is TextNode text && text.ShowsUserData ? Math.Max(0f, item.Least - child.Min(true)) : 0f)
+					: (child.Shrinks ? Math.Max(0f, item.Least - child.Min(false)) : 0f);
 				cursor = LayoutNode.Start(child.Floor, horizontal) + item.Floor + item.MarginTrail;
 				items.Add(item);
 			}
@@ -261,7 +264,8 @@ namespace EveOPreview.View.Windowless.Layout
 			(float start, float size) = this.Content(horizontal);
 			float fixedPart = items.Sum(i => i.Least + i.MarginLead + i.MarginTrail + i.MinBefore);
 			float free = size - fixedPart;
-			// A window capped at the ceiling: its scrolling body gives up the height the rest needs
+			// Too little room: the items that can give some up do (a window capped at the ceiling: its scrolling body; a list grown with its
+			// rows; a text showing user data, across)
 			float shrink = items.Sum(i => i.Shrink);
 			float cut = Math.Min(shrink, Math.Max(0f, -free));
 			free += cut;

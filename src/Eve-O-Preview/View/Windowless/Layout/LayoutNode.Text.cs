@@ -140,8 +140,14 @@ namespace EveOPreview.View.Windowless.Layout
 			}
 
 			this.NeedW = this.OwnNeedW(pass);
-			this.MinW = this.NeedW;
+			// User data (a slot's value the page set: a profile's name) grows its text where there is room; where its row has none it gives the
+			// width up down to its drawn width and is cut, shown whole on hover or keyboard focus (the coordinator's rule of 2026-12-07; E-r9-3)
+			this.ShowsUserData = pass.TextOf(this) != this.Text.Source && this.Text.Slots.Any(s => s.Key == null);
+			this.MinW = this.ShowsUserData ? Math.Min(this.NeedW, this.Floor.Width) : this.NeedW;
 		}
+
+		/// <summary>Whether the text shows a value the page set in a slot of its own (user data), as last measured.</summary>
+		internal bool ShowsUserData { get; private set; }
 
 		internal override void ArrangeX(LayoutPass pass, float x, float width)
 		{
