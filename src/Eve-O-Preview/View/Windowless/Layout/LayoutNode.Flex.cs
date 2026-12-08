@@ -442,6 +442,12 @@ namespace EveOPreview.View.Windowless.Layout
 			int trail = horizontal ? 1 : 2;
 			float grown = size - floorSize;
 			float buttonsGrown = this.ButtonsGrown(horizontal);
+			// A stretched box its least keeps past the box's size (a table taller in a language than the list it scrolls in) takes its stretched
+			// siblings along: the stretched boxes of a row share their size in every language, as in English (D7; the tools' row check, 1175
+			// 2026-12-08T21:46Z: 01's scroll bar stayed at its English height beside its taller table)
+			float past = this.Flow.Where(c => c.Stretches(horizontal, this.Data.Align))
+				.Select(c => Math.Min(c.Need(horizontal), c.Min(horizontal)) - (size - c.Data.MarginAt(lead) - c.Data.MarginAt(trail)))
+				.DefaultIfEmpty(0f).Max();
 			foreach (LayoutNode child in this.Flow)
 			{
 				float offset = LayoutNode.Start(child.Floor, horizontal) - floorStart;
@@ -452,7 +458,7 @@ namespace EveOPreview.View.Windowless.Layout
 				if (child.Stretches(horizontal, this.Data.Align))
 				{
 					pos = start + child.Data.MarginAt(lead);
-					float stretched = size - child.Data.MarginAt(lead) - child.Data.MarginAt(trail);
+					float stretched = size - child.Data.MarginAt(lead) - child.Data.MarginAt(trail) + Math.Max(0f, past);
 					// Stretched to the box's size, down to its own least (CrossLeast), not held at its English size (E20)
 					length = Math.Max(Math.Min(need, child.Min(horizontal)), Math.Min(stretched, child.MaxSize(horizontal) ?? float.MaxValue));
 				}
