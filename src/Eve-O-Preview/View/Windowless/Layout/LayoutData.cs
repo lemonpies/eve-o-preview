@@ -248,6 +248,14 @@ namespace EveOPreview.View.Windowless.Layout
 		[JsonProperty("icon")]
 		public string Icon { get; set; }
 
+		/// <summary>A glyph's letter-spacing in logical px, after each character (02's grips "⋮⋮": -1), or null.</summary>
+		[JsonProperty("glyphSpacing")]
+		public float? GlyphSpacing { get; set; }
+
+		/// <summary>A picture of the icon registry the element shows (PictureName: an official CCP symbol in a marker slot), or null.</summary>
+		[JsonProperty("picture")]
+		public string Picture { get; set; }
+
 		/// <summary>
 		/// A text of symbols only that no IconName and no kind draws (a grip "⋮⋮", a rank "#", a "▲"): the glyph rule draws it as text centred in
 		/// the box, at its CSS size and weight (EngineFonts.GlyphFamily)
@@ -478,6 +486,25 @@ namespace EveOPreview.View.Windowless.Layout
 		/// <summary>A key-less text composed of parts the importer found (the search result's page, separator and label), each its own row.</summary>
 		[JsonProperty("parts")]
 		public List<TextPart> Parts { get; set; } = new List<TextPart>();
+
+		/// <summary>
+		/// A list of texts that each have a row (03's "Label, Hotkey (F5), Custom Preview"): its parts are the items and, between them, the
+		/// reserved separator part (key list-separator), joined in each language by its own separator ((a); ListText)
+		/// </summary>
+		[JsonProperty("list")]
+		public bool List { get; set; }
+
+		/// <summary>Drawn with a line through it (text-decoration line-through: 01's forgotten account name).</summary>
+		[JsonProperty("strike")]
+		public bool Strike { get; set; }
+
+		/// <summary>Drawn in the italic face (font-style italic).</summary>
+		[JsonProperty("italic")]
+		public bool Italic { get; set; }
+
+		/// <summary>CSS letter-spacing in logical px, after each character (0: none).</summary>
+		[JsonProperty("letterSpacing")]
+		public float LetterSpacing { get; set; }
 
 		/// <summary>Whether the text is composed of translated parts: it is translated, so it isn't drawn as in English.</summary>
 		public bool Composed => this.Parts.Any(p => p.Key != null);

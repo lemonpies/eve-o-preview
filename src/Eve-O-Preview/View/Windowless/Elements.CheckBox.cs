@@ -108,9 +108,12 @@ namespace EveOPreview.View.Windowless
 			return this.Box + this.LabelGap + EngineFonts.TextWidth(this.Text, this.LabelFont, language);
 		}
 
-		// The ring round the box (00 2997: 01/02/07's .ck .g); 03's filled box takes it round the whole check box and its label, square (00 10.2,
-		// 4810, 4817: .cb.top03.foc-out, .cb.sm.foc-out)
-		internal override (RectangleF Bounds, float Radius)? FocusTarget => this.Style == CheckBoxStyle.Glyph ? (this.BoxBounds, BoxRadius) : (this.Bounds, 0f);
+		// The ring round the box (00 2997: 01/02/07's .ck .g; and 04's filled box, RingOnBox: 04-cycle-groups-redesign.html 2987, .cb .box.foc-out);
+		// 03's filled box takes it round the whole check box and its label, square (00 10.2, 4810, 4817: .cb.top03.foc-out, .cb.sm.foc-out)
+		internal override (RectangleF Bounds, float Radius)? FocusTarget => this.Style == CheckBoxStyle.Glyph || this.RingOnBox ? (this.BoxBounds, BoxRadius) : (this.Bounds, 0f);
+
+		/// <summary>A filled box whose focus ring goes round its box only, not its label (04's .cb with .box.foc-out; the batch-1 brief's N1).</summary>
+		public bool RingOnBox { get; set; }
 
 		public override void Click(PointF point)
 		{

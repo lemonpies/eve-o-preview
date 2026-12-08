@@ -223,6 +223,7 @@ namespace EveOPreview.View.Windowless
 				[Token.FontItemSelectedText] = Pick(240, 240, 240, 3, 105, 161),
 				[Token.FontPreviewBack] = Pick(14, 18, 28, 14, 18, 28),
 				[Token.FontPreviewText] = Pick(255, 165, 0, 255, 165, 0),
+				[Token.MarkerHalo] = Color.FromArgb(242, 0, 0, 0),
 			};
 		}
 

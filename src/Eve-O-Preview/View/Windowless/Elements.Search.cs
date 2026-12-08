@@ -321,7 +321,8 @@ namespace EveOPreview.View.Windowless
 		internal void ShowBelow()
 		{
 			Canvas canvas = this._box.Canvas;
-			if (canvas == null || !canvas.IsHandleCreated)
+			// Only over a window on screen: results given while the window is hidden or not shown yet never show on their own (1173's R8-8)
+			if (canvas == null || !canvas.OnScreen || canvas.FindForm() == null)
 			{
 				return;
 			}

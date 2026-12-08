@@ -479,11 +479,11 @@ namespace EveOPreview.View.Windowless.Layout
 			{
 				if (horizontal)
 				{
-					child.ArrangeX(pass, this.AnchoredX(child), child.NeedW);
+					child.ArrangeX(pass, this.AnchoredX(child), this.AnchoredWidth(child));
 				}
 				else
 				{
-					child.ArrangeY(pass, this.AnchoredY(child), child.NeedH);
+					child.ArrangeY(pass, this.AnchoredY(child), this.AnchoredHeight(child));
 				}
 			}
 		}

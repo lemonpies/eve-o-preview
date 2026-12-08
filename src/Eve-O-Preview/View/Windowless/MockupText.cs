@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Text;
+using System.Linq;
 using System.Text;
 
 namespace EveOPreview.View.Windowless
@@ -106,6 +107,52 @@ namespace EveOPreview.View.Windowless
 		/// One line of text: its left at x, in the CSS line box from lineTop, lineHeight high (in the Graphics' px); cut with an ellipsis where it
 		/// would pass maxWidth (0: never cut). Only user data is ever cut (README section 2)
 		/// </summary>
+		/// <summary>A text's width in device px with CSS letter-spacing: each character's width and the spacing after it (step 3).</summary>
+		public static float Width(string text, Font font, float spacing)
+		{
+			if (spacing == 0f || string.IsNullOrEmpty(text))
+			{
+				return MockupText.Width(text, font);
+			}
+
+			return text.Sum(c => MockupText.Width(c.ToString(), font) + spacing);
+		}
+
+		/// <summary>A line with CSS letter-spacing (device px): character by character, the spacing after each.</summary>
+		public static void DrawSpaced(Graphics g, string text, Font font, Color color, float x, float lineTop, float lineHeight, float spacing)
+		{
+			if (spacing == 0f)
+			{
+				MockupText.DrawLine(g, text, font, color, x, lineTop, lineHeight);
+				return;
+			}
+
+			foreach (char c in text ?? string.Empty)
+			{
+				MockupText.DrawLine(g, c.ToString(), font, color, x, lineTop, lineHeight);
+				x += MockupText.Width(c.ToString(), font) + spacing;
+			}
+		}
+
+		/// <summary>
+		/// Where a line-through stands (device px): 0.26 em above the baseline, about the middle of the x-height (the faces' strikeout position;
+		/// GDI+ doesn't give it), and its thickness: the font's px over 14, at least 1 device px (1 px at 11.67 px and 100 %)
+		/// </summary>
+		public static (float Y, float Thickness) Strike(Graphics g, Font font, float lineTop, float lineHeight)
+		{
+			Font regular = RegularOf(font);
+			try
+			{
+				Font face = regular ?? font;
+				float em = Px(face, g);
+				return (MockupText.Baseline(face, g, lineTop, lineHeight) - (float)Math.Round(0.26f * em), Math.Max(1f, (float)Math.Round(em / 14f)));
+			}
+			finally
+			{
+				regular?.Dispose();
+			}
+		}
+
 		public static void DrawLine(Graphics g, string text, Font font, Color color, float x, float lineTop, float lineHeight, float maxWidth = 0f)
 		{
 			if (string.IsNullOrEmpty(text))

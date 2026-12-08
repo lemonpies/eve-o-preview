@@ -205,7 +205,7 @@ namespace EveOPreview.View.Windowless.Layout
 
 			foreach (LayoutNode child in this.Children.Where(c => c.Data.IsAbsolute))
 			{
-				child.ArrangeX(pass, this.AnchoredX(child), child.NeedW);
+				child.ArrangeX(pass, this.AnchoredX(child), this.AnchoredWidth(child));
 			}
 		}
 
@@ -254,7 +254,7 @@ namespace EveOPreview.View.Windowless.Layout
 
 			foreach (LayoutNode child in this.Children.Where(c => c.Data.IsAbsolute))
 			{
-				child.ArrangeY(pass, this.AnchoredY(child), child.NeedH);
+				child.ArrangeY(pass, this.AnchoredY(child), this.AnchoredHeight(child));
 			}
 		}
 

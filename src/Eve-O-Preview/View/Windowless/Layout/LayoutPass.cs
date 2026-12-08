@@ -136,6 +136,11 @@ namespace EveOPreview.View.Windowless.Layout
 		public static string LocaleText(ElementData element, string language)
 		{
 			TextData text = element.Text;
+			if (text.List)
+			{
+				return ListText.Compose(element, language);
+			}
+
 			if (text.Key == null || text.Locale == null || language == English)
 			{
 				return text.Source;

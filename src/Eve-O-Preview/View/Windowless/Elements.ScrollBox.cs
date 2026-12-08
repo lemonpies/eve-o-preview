@@ -1,0 +1,239 @@
+using System;
+using System.Drawing;
+using System.Linq;
+using System.Windows.Forms;
+
+namespace EveOPreview.View.Windowless
+{
+	/// <summary>
+	/// A body that scrolls past the window's ceiling (03's More settings window, .ms-body): it shows its children inside it only, moved up by
+	/// its scroll. The wheel over it scrolls it (WheelStep per notch), the keyboard focus moving to an element inside it scrolls that element
+	/// into view, and its scroll bar, where the mock-up draws one (ScrollBarElement), follows it. A layout lays its children out unscrolled;
+	/// the scroll is put back on them after each pass (LaidOut)
+	/// </summary>
+	public sealed class ScrollBoxElement : BoxElement
+	{
+		/// <summary>The scroll of one wheel notch in logical px (three 14 px body lines; no drawing settles it: the task's log, 2026-12-08).</summary>
+		public const float WheelStep = 42f;
+
+		private float _scroll;
+		private float _applied;
+
+		public ScrollBoxElement(string name, float paddingBottom)
+			: base(name)
+		{
+			this.PaddingBottom = paddingBottom;
+			this.Clips = true;
+		}
+
+		/// <summary>The body's padding below its last child (its content ends there).</summary>
+		public float PaddingBottom { get; }
+
+		/// <summary>Raised when the scroll changes (its bar repaints).</summary>
+		public event EventHandler Scrolled;
+
+		/// <summary>The scroll in logical px.</summary>
+		public float ScrollOffset => this._scroll;
+
+		/// <summary>The content's height, unscrolled: from the body's top to its lowest child's bottom and its padding.</summary>
+		public float ContentHeight
+		{
+			get
+			{
+				float bottom = this.Children.Where(c => c.Visible).Select(c => c.Bounds.Bottom + this._applied).DefaultIfEmpty(this.Bounds.Top).Max();
+				return Math.Max(0f, bottom + this.PaddingBottom - this.Bounds.Top);
+			}
+		}
+
+		/// <summary>How far the body can scroll.</summary>
+		public float MaxScroll => Math.Max(0f, this.ContentHeight - this.Bounds.Height);
+
+		/// <summary>Scrolls to an offset, kept between 0 and MaxScroll.</summary>
+		public void ScrollTo(float offset)
+		{
+			float next = Math.Max(0f, Math.Min(this.MaxScroll, offset));
+			float move = this._applied - next;
+			if (Math.Abs(move) > 0.001f)
+			{
+				foreach (Element child in this.Children.ToList())
+				{
+					RectangleF b = child.Bounds;
+					child.MoveTo(new RectangleF(b.X, b.Y + move, b.Width, b.Height));
+				}
+			}
+
+			this._applied = next;
+			if (Math.Abs(next - this._scroll) > 0.001f || Math.Abs(move) > 0.001f)
+			{
+				this._scroll = next;
+				this.Canvas?.Invalidate();
+				this.Scrolled?.Invoke(this, EventArgs.Empty);
+			}
+		}
+
+		// The pass put the children back unscrolled: the scroll goes on again
+		internal override void LaidOut()
+		{
+			this._applied = 0f;
+			this.ScrollTo(this._scroll);
+		}
+
+		public override bool Wheel(int delta)
+		{
+			float before = this._scroll;
+			this.ScrollTo(this._scroll - (delta / 120f * WheelStep));
+			return Math.Abs(before - this._scroll) > 0.01f;
+		}
+
+		/// <summary>Scrolls an element inside the body into view (the keyboard focus came to it).</summary>
+		internal override void ShowDescendant(Element element)
+		{
+			RectangleF target = element.FocusTarget?.Bounds ?? element.Bounds;
+			if (target.Top < this.Bounds.Top)
+			{
+				this.ScrollTo(this._scroll - (this.Bounds.Top - target.Top));
+			}
+			else if (target.Bottom > this.Bounds.Bottom)
+			{
+				this.ScrollTo(this._scroll + (target.Bottom - this.Bounds.Bottom));
+			}
+		}
+	}
+
+	/// <summary>
+	/// The scroll bar a mock-up draws beside a scrolling body (03-characters-more-settings-window.html .ms-scroll-wrap .vsb .thumb): the
+	/// recorded gutter (its fill and its left line) and the thumb, inset as drawn (2 px after the line, 4 px from the ends), as long as the
+	/// part shown and where it is; dragging the thumb scrolls, a press beside it scrolls a page. The thumb's hover and dragged looks are 00's
+	/// (3524, 3528). Drawn only while the body scrolls
+	/// </summary>
+	public sealed class ScrollBarElement : Element
+	{
+		private readonly ScrollBoxElement _body;
+		private readonly Token _track;
+		private readonly Token? _line;
+		private readonly Token _thumb;
+		private readonly float _thumbLeft;
+		private readonly float _thumbInset;
+		private readonly float _thumbWidth;
+		private readonly float _thumbRadius;
+		private float? _grab;
+		private bool _hot;
+
+		public ScrollBarElement(string name, ScrollBoxElement body, Token track, Token? line, Token thumb, float thumbLeft, float thumbInset, float thumbWidth, float thumbRadius)
+			: base(name)
+		{
+			this._body = body;
+			this._track = track;
+			this._line = line;
+			this._thumb = thumb;
+			this._thumbLeft = thumbLeft;
+			this._thumbInset = thumbInset;
+			this._thumbWidth = thumbWidth;
+			this._thumbRadius = thumbRadius;
+			body.Scrolled += (sender, e) => this.Invalidate();
+		}
+
+		public override ElementKind Kind => ElementKind.Box;
+
+		public override bool TakesPointer => true;
+
+		public override AccessibleRole Role => AccessibleRole.ScrollBar;
+
+		public ScrollBoxElement Body => this._body;
+
+		/// <summary>The thumb in logical px (empty while the body doesn't scroll).</summary>
+		public RectangleF ThumbBounds
+		{
+			get
+			{
+				float max = this._body.MaxScroll;
+				if (max <= 0f)
+				{
+					return RectangleF.Empty;
+				}
+
+				RectangleF b = this.Bounds;
+				float track = Math.Max(0f, b.Height - (2f * this._thumbInset));
+				float length = Math.Min(track, Math.Max(ListBoxElement.MinThumbLength, track * this._body.Bounds.Height / this._body.ContentHeight));
+				float top = b.Top + this._thumbInset + ((track - length) * this._body.ScrollOffset / max);
+				return new RectangleF(b.Left + this._thumbLeft, top, this._thumbWidth, length);
+			}
+		}
+
+		public override void PointerDown(PointF point, MouseButtons button, bool shift)
+		{
+			this._grab = null;
+			RectangleF thumb = this.ThumbBounds;
+			if (button != MouseButtons.Left || thumb.IsEmpty)
+			{
+				return;
+			}
+
+			if (thumb.Contains(point))
+			{
+				this._grab = point.Y - thumb.Top;
+				this.Invalidate();
+				return;
+			}
+
+			this._body.ScrollTo(this._body.ScrollOffset + (point.Y < thumb.Top ? -this._body.Bounds.Height : this._body.Bounds.Height));
+		}
+
+		public override void PointerDrag(PointF point, MouseButtons button)
+		{
+			if (this._grab == null)
+			{
+				return;
+			}
+
+			RectangleF b = this.Bounds;
+			float travel = b.Height - (2f * this._thumbInset) - this.ThumbBounds.Height;
+			float top = point.Y - this._grab.Value - b.Top - this._thumbInset;
+			this._body.ScrollTo(travel > 0f ? this._body.MaxScroll * top / travel : 0f);
+		}
+
+		public override void PointerReleased()
+		{
+			if (this._grab != null)
+			{
+				this._grab = null;
+				this.Invalidate();
+			}
+		}
+
+		public override void PointerHover(PointF point)
+		{
+			bool hot = this.ThumbBounds.Contains(point);
+			if (hot != this._hot)
+			{
+				this._hot = hot;
+				this.Invalidate();
+			}
+		}
+
+		public override bool Wheel(int delta)
+		{
+			return this._body.Wheel(delta);
+		}
+
+		public override void Paint(PaintContext context)
+		{
+			RectangleF thumb = this.ThumbBounds;
+			if (thumb.IsEmpty)
+			{
+				return;
+			}
+
+			RectangleF b = this.Bounds;
+			context.FillRect(b, this._track);
+			if (this._line is Token line)
+			{
+				context.FillRect(new RectangleF(b.Left, b.Top, 1f, b.Height), line);
+			}
+
+			StateLook look = this._grab != null ? Palette.Look(ElementKind.ListBox, "Plain", StateSlot.ScrollThumbDragged)
+				: this._hot && (this.State & ElementStates.Hovered) != 0 ? Palette.Look(ElementKind.ListBox, "Plain", StateSlot.ScrollThumbHover) : null;
+			context.Box(thumb, this._thumbRadius, look?.Fill ?? this._thumb, null);
+		}
+	}
+}

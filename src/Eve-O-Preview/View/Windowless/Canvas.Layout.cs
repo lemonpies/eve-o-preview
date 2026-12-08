@@ -187,6 +187,17 @@ namespace EveOPreview.View.Windowless
 			this.SyncTooltip();
 		}
 
+		// A canvas laid out at its window's size lays out again when that size changes (1173's R8-8: the window asked for it on its Resize); one
+		// laid out at its own size sets the window's size itself
+		protected override void OnResize(EventArgs e)
+		{
+			base.OnResize(e);
+			if (!this.LaysOutAtOwnSize)
+			{
+				this.LayOut();
+			}
+		}
+
 		protected override void OnVisibleChanged(EventArgs e)
 		{
 			base.OnVisibleChanged(e);
@@ -289,6 +300,11 @@ namespace EveOPreview.View.Windowless
 				{
 					element.LayoutPlaces = link.Places.Where(p => result.Bounds.ContainsKey(p.Value)).ToDictionary(p => p.Key, p => result.Bounds[p.Value]);
 				}
+			}
+
+			foreach (Element element in this.Elements.ToList())
+			{
+				element.LaidOut();
 			}
 
 		}

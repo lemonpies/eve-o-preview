@@ -32,6 +32,30 @@ namespace EveOPreview.View.Windowless
 		}
 
 		/// <summary>
+		/// The scroll bar a node draws beside its scrolling body (03's .ms-scroll-wrap with its .vsb and .thumb parts): a ScrollBarElement at the
+		/// gutter's place, bound to the body, its thumb inset and sized as drawn
+		/// </summary>
+		private static void AddScrollBar(Element parent, ElementData data, Built built)
+		{
+			ElementData gutter = PageFromData.DrawnParts(data).FirstOrDefault(d => PageFromData.HasClass(d, "vsb"));
+			ElementData thumb = gutter == null ? null : PageFromData.DrawnParts(data).FirstOrDefault(d => PageFromData.HasClass(d, "thumb"));
+			ElementData body = data.Descendants().FirstOrDefault(d => d.ScrollPastCeiling);
+			if (thumb == null || body == null || !(built.Elements.TryGetValue(body.Name, out Element made) && made is ScrollBoxElement scroll))
+			{
+				return;
+			}
+
+			// The thumb's inset from its CSS top (the drawn thumb of a scrolled state stands lower: 03's borin-kestrel-2)
+			float inset = thumb.Abs != null && thumb.Abs.Length > 0 && thumb.Abs[0].EndsWith("px", StringComparison.Ordinal)
+				&& float.TryParse(thumb.Abs[0].Substring(0, thumb.Abs[0].Length - 2), NumberStyles.Float, CultureInfo.InvariantCulture, out float top) ? top : thumb.Box.Top - gutter.Box.Top;
+			ScrollBarElement bar = new ScrollBarElement(gutter.Name, scroll, PageFromData.TokenOf(gutter, "fill") ?? Token.ScrollTrack, gutter.Border?[3] > 0f ? PageFromData.TokenOf(gutter, "border") : null,
+				PageFromData.TokenOf(thumb, "fill") ?? Token.ScrollThumb, thumb.Box.Left - gutter.Box.Left, inset, thumb.Box.Width, thumb.Radius?[0] ?? 0f);
+			parent.Add(bar);
+			built.Elements[gutter.Name] = bar;
+			built.Links[bar] = new LayoutLink { Node = gutter.Name };
+		}
+
+		/// <summary>
 		/// A number box (.num, 01 462-478, 02, 03's compact .num with .ud, 07): its arrow column as wide as drawn (07's 14 px), and the value the
 		/// mock-up draws (its sample, README 8.8; a page sets its own) with its digits after the point, inside the box's bounds
 		/// </summary>
