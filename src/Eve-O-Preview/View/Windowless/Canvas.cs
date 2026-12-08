@@ -364,6 +364,28 @@ namespace EveOPreview.View.Windowless
 		/// </summary>
 		public bool PressKey(Keys keyData)
 		{
+			Keys before = this._pressingKey;
+			this._pressingKey = keyData & Keys.KeyCode;
+			try
+			{
+				return this.ActOnKey(keyData);
+			}
+			finally
+			{
+				this._pressingKey = before;
+			}
+		}
+
+		/// <summary>
+		/// The key whose press the canvas acts on now (PressKey), or none: an element acting on Space or Enter reads which key it was (the key
+		/// box's "×" holds it, so its repeats don't start a capture: the coordinator's F3 of 2026-12-08)
+		/// </summary>
+		internal Keys PressingKey => this._pressingKey;
+
+		private Keys _pressingKey;
+
+		private bool ActOnKey(Keys keyData)
+		{
 			Keys key = keyData & Keys.KeyCode;
 			bool shift = (keyData & Keys.Shift) == Keys.Shift;
 			// Enter, Space and the arrows with Alt or Ctrl held are someone else's keys (Alt+Space is the window menu)
@@ -739,6 +761,12 @@ namespace EveOPreview.View.Windowless
 			if (!this.Controls.Contains(control))
 			{
 				this.Controls.Add(control);
+			}
+
+			// A due pass places it when it runs, as LayoutHiddenControls does (M1): reading the element's bounds now would run it (the F1)
+			if (this._layoutDue && !this._layingOut)
+			{
+				return;
 			}
 
 			this.PlaceHiddenControl(element, control);

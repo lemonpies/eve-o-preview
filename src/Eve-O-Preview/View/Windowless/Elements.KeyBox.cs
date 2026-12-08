@@ -44,7 +44,12 @@ namespace EveOPreview.View.Windowless
 			this._box.Region = new Region(Rectangle.Empty);
 			// The face shows each change of the box: its key, the focus, and its capturing state (started and ended by the box itself)
 			this._box.GotFocus += (sender, e) => this.Invalidate();
-			this._box.LostFocus += (sender, e) => this.Invalidate();
+			this._box.LostFocus += (sender, e) =>
+			{
+				// The key's release goes elsewhere now: a held Space or Enter is let go without starting a capture
+				this._heldKey = Keys.None;
+				this.Invalidate();
+			};
 			this._box.HotkeyChanged += (sender, e) =>
 			{
 				this._clear.Visible = this._box.Hotkey != Keys.None;
@@ -56,10 +61,18 @@ namespace EveOPreview.View.Windowless
 			// Space on the box reaches its hidden control, not the canvas (it is no dialog key): a box that doesn't capture starts a capture
 			this._box.KeyDown += (sender, e) =>
 			{
-				if (e.KeyData == Keys.Space && this.StartCaptureByKey())
+				if (e.KeyData == Keys.Space && this.StartCaptureByKey(Keys.Space))
 				{
 					e.Handled = true;
 					e.SuppressKeyPress = true;
+				}
+			};
+			// The release of the Space or Enter that is to start a capture starts it (Enter's press reaches the canvas, its release the box)
+			this._box.KeyUp += (sender, e) =>
+			{
+				if (this.LetGoKey(e.KeyCode))
+				{
+					e.Handled = true;
 				}
 			};
 			// The "×": shown while a key is set
@@ -118,29 +131,79 @@ namespace EveOPreview.View.Windowless
 
 		/// <summary>
 		/// Space or Enter on the focused box while it doesn't capture (after the "×" cleared its key, or after the time limit) starts a capture,
-		/// as a click on it does; the key that started it is not recorded (coordinator, 2026-12-08, decision (a); README section 6 "Space and
-		/// Enter act"). True when a capture started; while the box captures, Enter still accepts and Space is recorded as a key
+		/// as a click on it does, at the key's release; the key that started it is not recorded (coordinator, 2026-12-08, decision (a); README
+		/// section 6 "Space and Enter act"). Until that release the key's repeats do nothing: a held Space isn't recorded as the key, a held
+		/// Enter doesn't reach the window's accept (the coordinator's F3, 2026-12-08). True when the key was taken; while the box captures,
+		/// Enter still accepts and Space is recorded as a key
 		/// </summary>
-		internal bool StartCaptureByKey()
+		internal bool StartCaptureByKey(Keys key)
 		{
-			if (!ReferenceEquals(this.Canvas?.FocusedElement, this) || !this._box.CaptureTimeLimitState.EndedAtTimeLimit)
+			if (!ReferenceEquals(this.Canvas?.FocusedElement, this))
 			{
 				return false;
 			}
 
-			this._box.StartCaptureTimeLimit();
+			if (this._heldKey != Keys.None)
+			{
+				// A repeat while the key that is to start the capture (or that cleared the key at the "×") is still down
+				return true;
+			}
+
+			if (!this._box.CaptureTimeLimitState.EndedAtTimeLimit)
+			{
+				return false;
+			}
+
+			this._heldKey = key;
+			this._startsOnRelease = true;
 			return true;
 		}
 
-		// Space through the canvas (its test seam, PressKey) does what Space on the hidden box does
+		// A key let go: true when it was the held Space or Enter, whose release starts the capture it was pressed for (none for the "×"'s key)
+		private bool LetGoKey(Keys key)
+		{
+			if (this._heldKey == Keys.None || key != this._heldKey)
+			{
+				return false;
+			}
+
+			this._heldKey = Keys.None;
+			if (this._startsOnRelease && ReferenceEquals(this.Canvas?.FocusedElement, this) && this._box.CaptureTimeLimitState.EndedAtTimeLimit)
+			{
+				this._box.StartCaptureTimeLimit();
+			}
+
+			return true;
+		}
+
+		// The Space or Enter that is down on the box, its repeats taken until its release, and whether that release starts a capture (false: it
+		// was the key that cleared the box at the "×")
+		private Keys _heldKey;
+		private bool _startsOnRelease;
+
+		// Space through the canvas (its test seam, PressKey and ReleaseKey) does what Space on the hidden box does
+		internal override bool HoldSpace(bool down)
+		{
+			return down ? this.StartCaptureByKey(Keys.Space) : this.LetGoKey(Keys.Space);
+		}
+
+		internal override void LetGoHeldKey()
+		{
+			this._heldKey = Keys.None;
+		}
+
+		// The default action (a screen reader's) starts a capture as a click does
 		public override void Activate()
 		{
-			this.StartCaptureByKey();
+			if (ReferenceEquals(this.Canvas?.FocusedElement, this) && this._box.CaptureTimeLimitState.EndedAtTimeLimit)
+			{
+				this._box.StartCaptureTimeLimit();
+			}
 		}
 
 		internal override bool EnterKey()
 		{
-			return this.StartCaptureByKey();
+			return this.StartCaptureByKey(Keys.Enter);
 		}
 
 		/// <summary>The key's text, or none.</summary>
@@ -225,6 +288,13 @@ namespace EveOPreview.View.Windowless
 				this.Canvas?.FocusElement(this);
 				this._quietFocus = false;
 				this._box.RestoreCaptureTimeLimit((null, true));
+				// The Space or Enter that cleared it is still down: its repeats and its release start no capture (F3)
+				Keys key = this.Canvas?.PressingKey ?? Keys.None;
+				if (key == Keys.Space || key == Keys.Enter)
+				{
+					this._heldKey = key;
+					this._startsOnRelease = false;
+				}
 			}
 		}
 
