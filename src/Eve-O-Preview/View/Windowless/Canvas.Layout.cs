@@ -67,7 +67,16 @@ namespace EveOPreview.View.Windowless
 		/// Whether the canvas is on screen: its window made and shown, and its form not minimized (a settings window hidden to the tray, or
 		/// minimized without the tray, lays nothing out; performance review M1, batch-2 review finding 1 (c))
 		/// </summary>
-		internal bool OnScreen => this.IsHandleCreated && this.Visible && this.FindForm()?.WindowState != FormWindowState.Minimized;
+		internal bool OnScreen => Canvas.OnScreenFor(this.IsHandleCreated, this.Visible, this.FindForm()?.WindowState);
+
+		/// <summary>
+		/// Test seam (step 7, the): OnScreen from its three inputs, a minimized form included (a form never shown can't be minimized in a
+		/// test); no form (a canvas not in one yet) counts as not minimized
+		/// </summary>
+		internal static bool OnScreenFor(bool handleCreated, bool visible, FormWindowState? state)
+		{
+			return handleCreated && visible && state != FormWindowState.Minimized;
+		}
 
 		/// <summary>
 		/// The engine's own work that reads the layout (a list laying its rows out, scrolling a row into view, placing the hidden boxes) waits

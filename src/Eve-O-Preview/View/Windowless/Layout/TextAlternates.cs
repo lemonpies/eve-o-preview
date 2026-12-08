@@ -28,12 +28,18 @@ namespace EveOPreview.View.Windowless.Layout
 		/// </summary>
 		public static TextAlternate TwinFor(TextData text, IReadOnlyDictionary<int, string> values, string language)
 		{
-			if (text?.Twins == null || values == null || values.Count == 0)
+			return TextAlternates.TwinAmong(text?.Twins, values, language);
+		}
+
+		// Of these twins, the one whose every condition the values meet, the most conditions first, or null
+		private static TextAlternate TwinAmong(List<TextAlternate> twins, IReadOnlyDictionary<int, string> values, string language)
+		{
+			if (twins == null || values == null || values.Count == 0)
 			{
 				return null;
 			}
 
-			return text.Twins.Where(twin => TextAlternates.Meets(twin.When, values, language))
+			return twins.Where(twin => TextAlternates.Meets(twin.When, values, language))
 				.OrderByDescending(twin => twin.When.Split(',').Length)
 				.FirstOrDefault();
 		}
@@ -80,10 +86,14 @@ namespace EveOPreview.View.Windowless.Layout
 			return language != null && language.StartsWith("fr", StringComparison.OrdinalIgnoreCase);
 		}
 
-		/// <summary>The alternate of a text with this when, or null.</summary>
-		public static TextAlternate Alternate(TextData text, string when)
+		/// <summary>
+		/// The alternate of a text with this when, or null; where the page's slot values meet one of the alternate's own twins, that twin (the
+		/// coordinator's 2026-12-08T04:08Z line: d93f67d182 is the {1}=1 twin of a606ac9e42, an alternate of b5f99fafef)
+		/// </summary>
+		public static TextAlternate Alternate(TextData text, string when, IReadOnlyDictionary<int, string> values = null, string language = null)
 		{
-			return text?.Alternates?.FirstOrDefault(a => string.Equals(a.When, when, StringComparison.Ordinal));
+			TextAlternate alternate = text?.Alternates?.FirstOrDefault(a => string.Equals(a.When, when, StringComparison.Ordinal));
+			return TextAlternates.TwinAmong(alternate?.Twins, values, language) ?? alternate;
 		}
 
 		/// <summary>

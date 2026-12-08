@@ -627,6 +627,10 @@ namespace EveOPreview.View.Windowless.Layout
 		/// <summary>A twin's condition ("{1}=1"; several joined with ", "), an alternate's state or reading.</summary>
 		[JsonProperty("when")]
 		public string When { get; set; }
+
+		/// <summary>An alternate's own twins, as a text's (its singular, "{1}=1"); a page takes one by its slot values (TextAlternates.Alternate)</summary>
+		[JsonProperty("twins")]
+		public List<TextAlternate> Twins { get; set; }
 	}
 
 	/// <summary>One value in a slot row's slot: the slot's number, the value as the mock-up draws it, and its key (null for sample data, which stays as written).</summary>
