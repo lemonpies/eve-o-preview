@@ -168,6 +168,12 @@ namespace EveOPreview.View.Windowless.Layout
 				case "self-end":
 				case "flow-end":
 					return "end";
+				case "baseline":
+				case "first baseline":
+					// 08's .rt-item and the .map-rows (align-items: baseline): the recorded English offsets are where the browser put each
+					// item's first baseline, and a text's first line keeps its offset from its box's top in every language (more lines go
+					// below it), so the items stay at their offsets, as at the start: their first baselines stay on one line
+					return "start";
 				default:
 					return "start";
 			}
