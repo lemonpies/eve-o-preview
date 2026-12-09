@@ -541,7 +541,9 @@ namespace EveOPreview.View.Windowless
 		// Centred with its letter-spacing (logical px after each character: 02's grips "⋮⋮", glyphSpacing -1)
 		private void Glyph(string glyph, Font font, float sizePx, Ink color, RectangleF logical, float spacing = 0f)
 		{
-			float width = MockupText.Width(glyph, font, spacing * this.Scale);
+			// Centred on its ink: a synthetic bold's ink is its advance and the bold offset (takes the offset off the advance; the tick
+			// trace's 8 x 8 px "✓" stands where Edge's does)
+			float width = MockupText.Width(glyph, font, spacing * this.Scale) + (MockupText.SyntheticBold(font) ? MockupText.BoldOffset(font, this.Graphics) : 0f);
 			float line = sizePx * this.Scale;
 			float left = (((logical.Left + logical.Right) / 2f) * this.Scale) - (width / 2f);
 			float top = (((logical.Top + logical.Bottom) / 2f) * this.Scale) - (line / 2f);

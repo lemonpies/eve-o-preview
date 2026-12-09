@@ -145,8 +145,10 @@ namespace EveOPreview.View.Windowless
 		{
 			Font regular = RegularOf(font);
 			g.TextRenderingHint = Hint;
-			float width = g.MeasureString(text, regular ?? font, new PointF(0, 0), LineFormat(false)).Width;
-			return regular != null ? width + BoldOffset(font, g) : width;
+			// A synthetic bold takes the regular face's advances: the browser grows its glyphs' ink, not their advances (every recorded
+			// one-line synthetic-bold text's width is its regular face's, BodyBold's median 0.98 px and CardTitle's 34 all 0.98 to 1.00 px
+			// under the regular width plus the offset; 06 view 18's 415.16 px path was cut with "…" at 416.15)
+			return g.MeasureString(text, regular ?? font, new PointF(0, 0), LineFormat(false)).Width;
 		}
 
 		internal static float BoldOffset(Font font, Graphics g)
@@ -247,7 +249,7 @@ namespace EveOPreview.View.Windowless
 				float cell = face.GetHeight(g) * 2f;
 				float top = MockupText.Baseline(face, g, lineTop, lineHeight) - Ascent(face, g);
 				float bold = regular != null ? BoldOffset(font, g) : 0f;
-				float width = maxWidth > 0f ? Math.Max(1f, maxWidth - bold) : 100000f;
+				float width = maxWidth > 0f ? maxWidth : 100000f;
 				StringFormat format = LineFormat(maxWidth > 0f);
 				using (SolidBrush brush = new SolidBrush(color))
 				{

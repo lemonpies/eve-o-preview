@@ -596,6 +596,14 @@ namespace EveOPreview.View.Windowless
 			box.Fill = fill;
 			box.Dashed = data.BorderStyle == "dashed";
 			box.Radius = data.Radius?[0] ?? 0f;
+			// A box its record clips (overflow: hidden) shows its children inside its rounded inside only (06 view 18's .dd-popup, radius 6,
+			// cuts its current row's top corners), as a framed list does (FramedBox)
+			if (data.Clip && !box.Clips)
+			{
+				box.Clips = true;
+				box.ClipCorner = box.Radius;
+			}
+
 			box.TextInk = data.Text != null ? PageFromData.TokenOf(data, "text") ?? Token.Text : (Token?)null;
 			(box.Border, box.Sides) = PageFromData.BorderOf(data, border);
 			return box;
