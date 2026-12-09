@@ -411,7 +411,14 @@ namespace EveOPreview.View.Windowless
 				case nameof(ElementKind.DropDown):
 					// Drawn disabled (02's colour combos of a setting that is off): built disabled, drawn in its disabled look and its colour square
 					// as the record draws it
-					return new DropDownElement(data.Name) { Enabled = data.State != nameof(ElementStates.Disabled) };
+					return new DropDownElement(data.Name)
+					{
+						Enabled = data.State != nameof(ElementStates.Disabled),
+						// Its "▼"'s colour as the record draws it, and its look while open: plain where its view draws its list open beside a box
+						// without .prs (06's view 18)
+						ArrowInk = PageFromData.DrawnParts(data).Where(d => PageFromData.HasClass(d, "ca")).Select(d => PageFromData.TokenOf(d, "text")).FirstOrDefault(),
+						PressedWhileOpen = PageFromData.HasClass(data, "prs") || !PageFromData.TopOf(data).Descendants().Any(d => PageFromData.HasClass(d, "dd-popup")),
+					};
 				case nameof(ElementKind.ListBox):
 					// The list's row height is its first drawn row's; a sample row or a template row is as high as its own drawn row
 					// (ListRowElement.DrawnHeight)

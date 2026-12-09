@@ -78,6 +78,17 @@ namespace EveOPreview.View.Windowless
 			return data.Descendants().Skip(1).Where(d => d.DrawnBy == data.Name);
 		}
 
+		// The root of the view a node stands in
+		private static ElementData TopOf(ElementData data)
+		{
+			while (data.Parent != null)
+			{
+				data = data.Parent;
+			}
+
+			return data;
+		}
+
 		/// <summary>
 		/// The scroll bar a node draws beside its scrolling body (03's .ms-scroll-wrap with its .vsb and .thumb parts): a ScrollBarElement at the
 		/// gutter's place, bound to the body, its thumb inset, as wide and as long as drawn

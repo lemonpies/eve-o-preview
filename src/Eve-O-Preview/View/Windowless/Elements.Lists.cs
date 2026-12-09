@@ -684,6 +684,19 @@ namespace EveOPreview.View.Windowless
 		/// .csw: 0.35), or null: drawn opaque (PageFromData.TakePartOpacity)
 		/// </summary>
 		public (float Dark, float Light)? DisabledSquareOpacity { get; set; }
+
+		/// <summary>
+		/// The "▼"'s colour while the box is live, where the record draws one (its .ca's: 01's, 03's and 06's 160,160,160 in the dark theme,
+		/// GeneralAccountsAndCharactersWindowCmbCaText; the 06 groups), or null: InputArrow
+		/// </summary>
+		public Token? ArrowInk { get; set; }
+
+		/// <summary>
+		/// Whether the box draws its pressed look while its list is open (00 3242 .cmb.prs, the 06 profile icon list drawn open): true unless
+		/// the record draws it open in its plain look (06's import preview, view 18: .cmb beside its open .dd-popup; the 06 groups)
+		/// </summary>
+		public bool PressedWhileOpen { get; set; } = true;
+
 		private DropDownPopup _popup;
 
 		public DropDownElement(string name)
@@ -896,12 +909,12 @@ namespace EveOPreview.View.Windowless
 
 		public override void Paint(PaintContext context)
 		{
-			// Open, the box draws its pressed look (00 3242 .cmb.prs, the 06 list drawn open)
-			ElementStates states = this.IsOpen ? this.State | ElementStates.Pressed : this.State;
+			// Open, the box draws its pressed look where the record draws it so (PressedWhileOpen)
+			ElementStates states = this.IsOpen && this.PressedWhileOpen ? this.State | ElementStates.Pressed : this.State;
 			// Disabled: 00's .cmb.dis (its "▼" in .cmb.dis .ca's colour, E22)
 			(Ink fill, Ink border, Ink text) = Palette.Resolve(ElementKind.DropDown, "Plain", states, Token.InputBack, Token.InputBorder, Token.InputText);
 			bool disabled = !this.IsLive;
-			Ink arrowInk = disabled ? Palette.Look(ElementKind.DropDown, "Plain", StateSlot.Disabled).Icon.Value : Token.InputArrow;
+			Ink arrowInk = disabled ? Palette.Look(ElementKind.DropDown, "Plain", StateSlot.Disabled).Icon.Value : this.ArrowInk ?? Token.InputArrow;
 
 			RectangleF b = this.Bounds;
 			context.Box(b, BoxRadius, fill, border);
