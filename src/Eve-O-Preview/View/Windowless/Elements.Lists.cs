@@ -574,6 +574,12 @@ namespace EveOPreview.View.Windowless
 		/// <summary>The alternate row colour (the mock-up marks which rows have it).</summary>
 		public bool Alternate { get; set; }
 
+		/// <summary>
+		/// A row of a drop-down's list a view draws open (.dd-popup's .dd-item: 06's view 18): no fill or line of its own at rest, the popup's
+		/// back shows through, and hovered in the popup's look (Palette.States.cs "Popup", as DropDownPopup draws its rows)
+		/// </summary>
+		public bool PopupRow { get; set; }
+
 		public ListBoxElement List => this.Parent as ListBoxElement;
 
 		public bool Selected => this.List != null && this.List.SelectedIndex >= 0 && this.List.SelectedIndex < this.List.Rows.Count && ReferenceEquals(this.List.Rows[this.List.SelectedIndex], this);
@@ -610,14 +616,21 @@ namespace EveOPreview.View.Windowless
 			}
 
 			Ink back = this.Selected ? Token.RowSelectedBack : this.Alternate ? Token.RowAlternate : Token.RowBack;
-			(back, Ink line, Ink text) = Palette.Resolve(ElementKind.ListRow, this.Selected ? "Selected" : this.Alternate ? "Alternate" : "Plain", this.State, back, Token.RowLine, Token.RowName);
+			Ink rest = back;
+			string variant = this.Selected ? "Selected" : this.PopupRow ? "Popup" : this.Alternate ? "Alternate" : "Plain";
+			(back, Ink line, Ink text) = Palette.Resolve(ElementKind.ListRow, variant, this.State, back, Token.RowLine, Token.RowName);
 			Rectangle device = context.Device(this.Bounds);
-			context.FillDevice(device, back);
-			if (this.BottomLine)
+			if (!this.PopupRow || this.Selected || back != rest)
+			{
+				context.FillDevice(device, back);
+			}
+
+			if (this.BottomLine && !this.PopupRow)
 			{
 				context.HorizontalHairline(device, false, line);
 			}
-			if (this.Selected)
+			// A drop-down's row has no bar: the view draws its strip (.dd-item.cur::before)
+			if (this.Selected && !this.PopupRow)
 			{
 				// The bar stands 5 px inside the row above its 1 px line (06 159-160: top 5, bottom 5 of the padding box; 31.69 in a 42.69 row, 06 476)
 				context.Box(new RectangleF(this.Bounds.Left + BarLeft, this.Bounds.Top + BarInset, BarWidth, this.Bounds.Height - 1f - (2 * BarInset)), BarRadius, Token.RowSelectedBar, null);

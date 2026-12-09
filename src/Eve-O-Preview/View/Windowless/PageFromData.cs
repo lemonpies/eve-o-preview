@@ -407,7 +407,7 @@ namespace EveOPreview.View.Windowless
 				case nameof(ElementKind.ListRow):
 					// A row that carries its own text draws it as the record does (00's font picker rows), not as its accessible name only
 					RowTextLook own = PageFromData.RowTextOf(data);
-					return new ListRowElement(data.Name, text) { OwnText = own, Text = own != null ? text : null };
+					return new ListRowElement(data.Name, text) { OwnText = own, Text = own != null ? text : null, PopupRow = PageFromData.HasClass(data, "dd-item") };
 				case nameof(ElementKind.KeyBox):
 					// Its unset words from an unset specimen only (.keybox.unset); a set one draws its sample key
 					bool unset = data.Classes != null && data.Classes.Split(' ').Contains("unset");
