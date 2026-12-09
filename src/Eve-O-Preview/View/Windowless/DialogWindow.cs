@@ -351,7 +351,7 @@ namespace EveOPreview.View.Windowless
 			if (this._hostsView)
 			{
 				this.LayoutResult = this._canvas.LayoutResult;
-				this.ClientSize = this._canvas.ToDevice(this._canvas.LayoutResult?.Size ?? this._canvas.LayoutView.Size);
+				this.ClientSize = this._canvas.WindowToDevice(this._canvas.LayoutResult?.Size ?? this._canvas.LayoutView.Size);
 				return;
 			}
 
@@ -402,7 +402,7 @@ namespace EveOPreview.View.Windowless
 
 			SizeF size = result.Size;
 			this._frame.Bounds = new RectangleF(Border, Border, size.Width - (2 * Border), size.Height - (2 * Border));
-			this.ClientSize = this._canvas.ToDevice(size);
+			this.ClientSize = this._canvas.WindowToDevice(size);
 		}
 
 		/// <summary>The last layout of the dialog's parts: their bounds, lines and report (the test seam's check reads it).</summary>

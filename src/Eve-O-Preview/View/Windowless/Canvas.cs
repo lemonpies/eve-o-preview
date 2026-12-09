@@ -111,6 +111,23 @@ namespace EveOPreview.View.Windowless
 			return PaintContext.ToDevice(logical, this.EngineScale);
 		}
 
+		/// <summary>
+		/// A window's client area in device px: the ceiling of its logical size at the canvas's scale, as the browser rasterises a box in the
+		/// pixels it touches (render_mockup.py pictures a view in its ceiled size). Rounded, 06's 135.25 px high "no configuration found"
+		/// dialog lost its last, half-covered row
+		/// </summary>
+		public Size WindowToDevice(SizeF logical)
+		{
+			return new Size(Canvas.CeilingPx(logical.Width, this.EngineScale), Canvas.CeilingPx(logical.Height, this.EngineScale));
+		}
+
+		// The whole px a logical length spans from 0 at a scale: its device length on Blink's grid of 1/64 px (LayoutUnit), so a float product
+		// such as 115.00001 for 100 px at 115 % spans 115 px, not 116, then rounded up
+		internal static int CeilingPx(float logical, float scale)
+		{
+			return (int)Math.Ceiling(Math.Round(logical * scale * 64f) / 64f);
+		}
+
 		/// <summary>A device point in logical px.</summary>
 		public PointF ToLogical(Point device)
 		{
