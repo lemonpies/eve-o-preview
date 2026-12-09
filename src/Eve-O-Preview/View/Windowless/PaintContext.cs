@@ -594,6 +594,12 @@ namespace EveOPreview.View.Windowless
 		// Centred with its letter-spacing (logical px after each character: 02's grips "⋮⋮", glyphSpacing -1)
 		private void Glyph(string glyph, Font font, float sizePx, Ink color, RectangleF logical, float spacing = 0f)
 		{
+			if (glyph == EngineFonts.Square)
+			{
+				this.Square(font, sizePx, color, logical);
+				return;
+			}
+
 			if (font.Bold && string.Equals(font.FontFamily.Name, EngineFonts.SymbolFamily, StringComparison.OrdinalIgnoreCase))
 			{
 				this.BoldSymbol(glyph, font, sizePx, color, logical, spacing);
@@ -618,12 +624,49 @@ namespace EveOPreview.View.Windowless
 		/// </summary>
 		private void BoldSymbol(string glyph, Font font, float sizePx, Ink color, RectangleF logical, float spacing)
 		{
-			float width = MockupText.Width(glyph, font, spacing * this.Scale);
+			float width = this.LayoutWidth(MockupText.Width(glyph, font, spacing * this.Scale));
 			float line = InheritedLine * sizePx * this.Scale;
 			float left = (((logical.Left + logical.Right) / 2f) * this.Scale) - (width / 2f);
 			float top = (((logical.Top + logical.Bottom) / 2f) * this.Scale) - (line / 2f);
 			float baseline = MockupText.FallbackBaseline(EngineFonts.MockupFace(sizePx, this.Scale), this.Graphics, top, line);
 			MockupText.DrawBoldGlyphs(this.Graphics, glyph, font, this.Palette[color], left, baseline, spacing * this.Scale);
+		}
+
+		/// <summary>
+		/// 00's mixed-state square "■" (Tahoma, EngineFonts.SquareFamily) where Edge draws it: filled from Tahoma's outline, its pen at the
+		/// box's middle less half its advance as the browser lays the advance out (whole 1/64 px, rounded up: Edge's text rect of 00's 8 px "■"
+		/// is 4.84375 px wide, 4.078125 px right of its 13 px box), on the baseline of the box's own line, as the bold tick's (BoldSymbol).
+		/// GDI+'s DrawString put its ink 0.154 px left of that place
+		/// </summary>
+		private void Square(Font font, float sizePx, Ink color, RectangleF logical)
+		{
+			float width = this.LayoutWidth(MockupText.Width(EngineFonts.Square, font));
+			float line = InheritedLine * sizePx * this.Scale;
+			float left = (((logical.Left + logical.Right) / 2f) * this.Scale) - (width / 2f);
+			float top = (((logical.Top + logical.Bottom) / 2f) * this.Scale) - (line / 2f);
+			float baseline = MockupText.FallbackBaseline(EngineFonts.MockupFace(sizePx, this.Scale), this.Graphics, top, line);
+			float px = MockupText.Px(font, this.Graphics);
+			float ascent = px * font.FontFamily.GetCellAscent(font.Style) / font.FontFamily.GetEmHeight(font.Style);
+			SmoothingMode smoothing = this.Graphics.SmoothingMode;
+			PixelOffsetMode offset = this.Graphics.PixelOffsetMode;
+			this.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+			this.Graphics.PixelOffsetMode = PixelOffsetMode.Half;
+			using (GraphicsPath path = new GraphicsPath())
+			using (SolidBrush brush = new SolidBrush(this.Palette[color]))
+			{
+				path.AddString(EngineFonts.Square, font.FontFamily, (int)font.Style, px, new PointF(left, baseline - ascent), StringFormat.GenericTypographic);
+				this.Graphics.FillPath(brush, path);
+			}
+
+			this.Graphics.PixelOffsetMode = offset;
+			this.Graphics.SmoothingMode = smoothing;
+		}
+
+		// A glyph's advance (device px) as the browser lays it out: in whole 1/64 logical px, rounded up (Blink's LayoutUnit; Edge's 9 px "✓"
+		// is 6.75 px wide where its advance is 6.7412, its 8 px "■" 4.84375 where it is 4.8320)
+		private float LayoutWidth(float device)
+		{
+			return (float)Math.Ceiling(device / this.Scale * 64f) / 64f * this.Scale;
 		}
 
 		// The mock-ups' body line height (html, body { line-height: 1.15 } in 00, 03 and 06), which a ticked box's line inherits

@@ -308,8 +308,10 @@ namespace EveOPreview.View.Windowless
 
 		/// <summary>
 		/// A synthetic-bold line of glyphs on a baseline (device px), its left at x, with its CSS letter-spacing in device px (0: none): the regular
-		/// face drawn four times, half the bold offset left and right of x and above and below the baseline, as the browser grows a synthetic bold
-		/// symbol's outline on every side (Edge's bold 9 px "✓" is 8 x 8 px where the regular face is 7 x 7)
+		/// face drawn four times, half the bold offset left and right of x and a quarter of it above and below the baseline, as the browser grows a
+		/// synthetic bold symbol's outline (Edge's bold 9 px "✓" is 8 x 8 px where the regular face is 7 x 7). Half the offset above and below drew
+		/// a faint row above Edge's tick; a quarter gives Edge's ink rows and columns in every ticked box of 00, 03 and 06 but where Edge's
+		/// light-theme colour fringes add a column
 		/// </summary>
 		public static void DrawBoldGlyphs(Graphics g, string text, Font font, Color color, float x, float baseline, float spacing)
 		{
@@ -331,7 +333,7 @@ namespace EveOPreview.View.Windowless
 				{
 					foreach (string piece in spacing == 0f ? new[] { text } : text.Select(c => c.ToString()))
 					{
-						foreach (float dy in new[] { -half, half })
+						foreach (float dy in new[] { -half / 2f, half / 2f })
 						{
 							foreach (float dx in new[] { -half, half })
 							{
