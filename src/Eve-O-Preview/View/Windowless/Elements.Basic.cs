@@ -267,6 +267,12 @@ namespace EveOPreview.View.Windowless
 		public bool UserData { get; set; }
 
 		/// <summary>
+		/// The mock-up draws this text past its room, cut with "…" (ElementData.DrawnPastRoom: 00's imp-st#2): it is cut as drawn where its
+		/// content ends, this far inside the box's right edge (its padding and border); null: a mock-up text, drawn whole
+		/// </summary>
+		public float? DrawnCutInset { get; set; }
+
+		/// <summary>
 		/// The label's own box where its record draws one (.sbadge, .g.on, a table's header cell, 02's dashed .dprev-lbl; step 6): its fill
 		/// and 1 px border all round by token (null: none), or its border side by side as a box draws it (BoxElement.Sides), its radius, and
 		/// whether the border is dashed
@@ -386,7 +392,8 @@ namespace EveOPreview.View.Windowless
 					return;
 				}
 
-				LayoutText.Draw(context, this.LayoutLines, context.Palette[laid], null, null, this.UserData && !this.Wrap ? this.Bounds.Right : 0f, new TextStyle(this.Italic, this.LetterSpacing, this.Strike), this.NamePart);
+				float cutAt = this.UserData && !this.Wrap ? this.Bounds.Right : this.DrawnCutInset.HasValue ? this.Bounds.Right - this.DrawnCutInset.Value : 0f;
+				LayoutText.Draw(context, this.LayoutLines, context.Palette[laid], null, null, cutAt, new TextStyle(this.Italic, this.LetterSpacing, this.Strike), this.NamePart);
 				return;
 			}
 
