@@ -59,6 +59,10 @@ namespace EveOPreview.View.Windowless
 
 		internal override float ClipRadius => this.Clips ? this.ClipCorner : 0f;
 
+		// A box clips inside its border, as CSS's overflow: hidden clips at the padding box; one with no border clips at its edge (06's import
+		// preview table body, .tscroll in the .tbox's 1 px border: its head row's fill met the border)
+		internal override bool ClipsInsideHairline => this.Border.HasValue || (this.Sides?.Any(s => s?.Width > 0f) ?? false);
+
 		public override AccessibleRole Role => this.TextInk.HasValue ? AccessibleRole.StaticText : AccessibleRole.Grouping;
 
 		public override void Paint(PaintContext context)
