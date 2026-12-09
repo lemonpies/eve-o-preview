@@ -528,22 +528,18 @@ namespace EveOPreview.View.Windowless
 			}
 
 			// The gutter inside the list's rounded border (the mock-up's box clips it: "overflow: hidden" with radius 6)
-			Graphics g = context.Graphics;
-			System.Drawing.Drawing2D.GraphicsState state = g.Save();
 			Rectangle inside = Rectangle.Inflate(context.Device(this.Bounds), -context.Hairline, -context.Hairline);
-			using (System.Drawing.Drawing2D.GraphicsPath clip = PaintContext.RoundedPath(inside, Math.Max(0, context.Px(BoxRadius) - context.Hairline)))
+			RoundedClip round = new RoundedClip(inside, Math.Max(0, context.Px(BoxRadius) - context.Hairline), System.Drawing.Drawing2D.CombineMode.Intersect);
+			context.Clipped(round, inside, (c, _) =>
 			{
-				context.ClipTo(clip, System.Drawing.Drawing2D.CombineMode.Intersect);
-				Rectangle gutter = context.Device(this.ScrollBarBounds);
-				context.FillDevice(gutter, Token.ScrollTrack);
-				context.VerticalHairline(gutter, true, Token.ScrollLine);
+				Rectangle gutter = c.Device(this.ScrollBarBounds);
+				c.FillDevice(gutter, Token.ScrollTrack);
+				c.VerticalHairline(gutter, true, Token.ScrollLine);
 				// Held: the dragged look (00 3528); under the pointer: the hover look (00 3524)
 				StateLook look = this._thumbGrab != null ? Palette.Look(ElementKind.ListBox, "Plain", StateSlot.ScrollThumbDragged)
 					: this._thumbHot && (this.State & ElementStates.Hovered) != 0 ? Palette.Look(ElementKind.ListBox, "Plain", StateSlot.ScrollThumbHover) : null;
-				context.Box(this.ThumbBounds, ThumbRadius, look?.Fill ?? Token.ScrollThumb, null);
-			}
-
-			g.Restore(state);
+				c.Box(this.ThumbBounds, ThumbRadius, look?.Fill ?? Token.ScrollThumb, null);
+			});
 		}
 	}
 

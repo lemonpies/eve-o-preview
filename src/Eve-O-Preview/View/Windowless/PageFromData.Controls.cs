@@ -128,6 +128,13 @@ namespace EveOPreview.View.Windowless
 				// a 100 px body and a 22.5 px one in 246). A thumb set at one end only is drawn at that end
 				FullAtRestGap = PageFromData.AbsPx(thumb, 0).HasValue ? PageFromData.AbsPx(thumb, 2) : null,
 			};
+
+			// The full thumb as drawn, with the sample data only: a live bar draws it by the scroll (drift C12)
+			if (bar.FullAtRestGap.HasValue && built.SampleRows)
+			{
+				bar.DrawFullUntilScrolled();
+			}
+
 			parent.Add(bar);
 			built.Elements[gutter.Key] = bar;
 			built.Links[bar] = new LayoutLink { Node = gutter.Name };

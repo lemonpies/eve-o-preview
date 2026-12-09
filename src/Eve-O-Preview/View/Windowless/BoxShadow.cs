@@ -43,15 +43,9 @@ namespace EveOPreview.View.Windowless
 		{
 			RectangleF shape = RectangleF.Inflate(new RectangleF(box.X + this.X, box.Y + this.Y, box.Width, box.Height), this.Spread, this.Spread);
 			float radius = this.Radius > 0f ? Math.Max(0f, this.Radius + this.Spread) : 0f;
-			GraphicsState state = context.Graphics.Save();
-			using (GraphicsPath own = PaintContext.RoundedPath(context.Device(box), context.Px(this.Radius)))
-			{
-				// The box hides its own shadow (CSS draws an outer shadow outside the border box only)
-				context.ClipTo(own, CombineMode.Exclude);
-			}
-
-			context.Box(shape, radius, this.Ink, null);
-			context.Graphics.Restore(state);
+			// The box hides its own shadow (CSS draws an outer shadow outside the border box only)
+			Rectangle area = Rectangle.Inflate(context.Device(shape), context.Hairline, context.Hairline);
+			context.Clipped(new RoundedClip(context.Device(box), context.Px(this.Radius), CombineMode.Exclude), area, (inner, _) => inner.Box(shape, radius, this.Ink, null));
 		}
 
 		internal void PaintInset(PaintContext context, RectangleF box)
@@ -64,27 +58,22 @@ namespace EveOPreview.View.Windowless
 			}
 
 			RectangleF hole = RectangleF.Intersect(RectangleF.Inflate(new RectangleF(padding.X + this.X, padding.Y + this.Y, padding.Width, padding.Height), -this.Spread, -this.Spread), padding);
-			GraphicsState state = context.Graphics.Save();
 			float inner = Math.Max(0f, this.Radius - Math.Max(Math.Max(border[0], border[1]), Math.Max(border[2], border[3])));
-			using (GraphicsPath round = PaintContext.RoundedPath(context.Device(padding), context.Px(inner)))
+			Rectangle device = context.Device(padding);
+			context.Clipped(new RoundedClip(device, context.Px(inner), CombineMode.Intersect), device, (c, _) =>
 			{
-				context.ClipTo(round, CombineMode.Intersect);
-			}
+				if (hole.Width <= 0f || hole.Height <= 0f)
+				{
+					c.FillRect(padding, this.Ink);
+					return;
+				}
 
-			if (hole.Width <= 0f || hole.Height <= 0f)
-			{
-				context.FillRect(padding, this.Ink);
-			}
-			else
-			{
 				// The bands round the hole: above, below, and beside it
-				context.FillRect(RectangleF.FromLTRB(padding.Left, padding.Top, padding.Right, hole.Top), this.Ink);
-				context.FillRect(RectangleF.FromLTRB(padding.Left, hole.Bottom, padding.Right, padding.Bottom), this.Ink);
-				context.FillRect(RectangleF.FromLTRB(padding.Left, hole.Top, hole.Left, hole.Bottom), this.Ink);
-				context.FillRect(RectangleF.FromLTRB(hole.Right, hole.Top, padding.Right, hole.Bottom), this.Ink);
-			}
-
-			context.Graphics.Restore(state);
+				c.FillRect(RectangleF.FromLTRB(padding.Left, padding.Top, padding.Right, hole.Top), this.Ink);
+				c.FillRect(RectangleF.FromLTRB(padding.Left, hole.Bottom, padding.Right, padding.Bottom), this.Ink);
+				c.FillRect(RectangleF.FromLTRB(padding.Left, hole.Top, hole.Left, hole.Bottom), this.Ink);
+				c.FillRect(RectangleF.FromLTRB(hole.Right, hole.Top, padding.Right, hole.Bottom), this.Ink);
+			});
 		}
 	}
 }

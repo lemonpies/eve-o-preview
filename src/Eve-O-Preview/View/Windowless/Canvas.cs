@@ -282,23 +282,31 @@ namespace EveOPreview.View.Windowless
 			context.Graphics.SetClip(inner, System.Drawing.Drawing2D.CombineMode.Intersect);
 			if (element.ClipRadius > 0f)
 			{
+				// Inside its rounded corners, anti-aliased as the browser clips them (drift A4)
 				Rectangle inside = Rectangle.Inflate(device, -edge, -edge);
-				using (System.Drawing.Drawing2D.GraphicsPath round = PaintContext.RoundedPath(inside, Math.Max(0, context.Px(element.ClipRadius) - edge)))
-				{
-					context.ClipTo(round, System.Drawing.Drawing2D.CombineMode.Intersect);
-				}
+				RoundedClip round = new RoundedClip(inside, Math.Max(0, context.Px(element.ClipRadius) - edge), System.Drawing.Drawing2D.CombineMode.Intersect);
+				context.Clipped(round, inner, (c, where) => this.PaintChildrenOf(c, element, where));
+			}
+			else
+			{
+				this.PaintChildrenOf(context, element, inner);
 			}
 
-			if (!element.PaintChildren(context, inner))
+			context.Graphics.Restore(state);
+		}
+
+		// The children of an element that clips them, and what it paints after them, inside its clip
+		private void PaintChildrenOf(PaintContext context, Element element, Rectangle clip)
+		{
+			if (!element.PaintChildren(context, clip))
 			{
 				foreach (Element child in element.Children)
 				{
-					this.PaintElement(context, child, inner);
+					this.PaintElement(context, child, clip);
 				}
 			}
 
 			element.PaintAfterChildren(context);
-			context.Graphics.Restore(state);
 		}
 
 		/// <summary>A child as the canvas paints it, with what it holds, for an element that paints its children itself (Element.PaintChildren).</summary>

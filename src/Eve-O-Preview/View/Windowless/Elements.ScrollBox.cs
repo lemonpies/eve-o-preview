@@ -47,19 +47,11 @@ namespace EveOPreview.View.Windowless
 		}
 
 		/// <summary>
-		/// How far the body can scroll: none while its content ends under one device px past it, which the browser shows with no scroll range
-		/// (06's empty table with the collapse mark is 100.5 tall in a 100 px body, as the browser's collapsed table adds half its last row's
-		/// bottom border, and the drawing shows the thumb filling the track); else the whole overflow, so a body drawn scrolled to its end
-		/// (03's More settings, 101.39 px) ends with its content's end
+		/// How far the body can scroll: its whole overflow, so a body drawn scrolled to its end (03's More settings, 101.39 px) ends with its
+		/// content's end. A part of a px scrolls too (drift C12: no rule drops it); the thumb a drawing draws filling its track over such a body
+		/// (06's empty table, 100.5 px in 100) is drawn from its record (ScrollBarElement.FullAtRestGap, DrawFullUntilScrolled)
 		/// </summary>
-		public float MaxScroll
-		{
-			get
-			{
-				float overflow = this.ContentHeight - this.Bounds.Height;
-				return overflow * (this.Canvas?.EngineScale ?? 1f) < 1f ? 0f : overflow;
-			}
-		}
+		public float MaxScroll => Math.Max(0f, this.ContentHeight - this.Bounds.Height);
 
 		/// <summary>Scrolls to an offset, kept between 0 and MaxScroll.</summary>
 		public void ScrollTo(float offset)
@@ -161,8 +153,15 @@ namespace EveOPreview.View.Windowless
 			this._thumbWidth = thumbWidth;
 			this._thumbLength = thumbLength;
 			this._thumbRadius = thumbRadius;
-			body.Scrolled += (sender, e) => this.Invalidate();
+			body.Scrolled += (sender, e) =>
+			{
+				this._drawnFull = false;
+				this.Invalidate();
+			};
 		}
+
+		// The full thumb the sample data draws, held until the body first scrolls (DrawFullUntilScrolled)
+		private bool _drawnFull;
 
 		public override ElementKind Kind => ElementKind.Box;
 
@@ -178,6 +177,16 @@ namespace EveOPreview.View.Windowless
 		/// </summary>
 		public float? FullAtRestGap { get; set; }
 
+		/// <summary>
+		/// Draws the full thumb (FullAtRestGap) until the body first scrolls, also over a body whose content overflows it by part of a px
+		/// (06's empty table, 100.5 px in 100: the drawing's .thumb.full, "scrollbar thumb fills track"). Fed with the mock-up's sample data
+		/// only (PageFromData, README 8 point 8): a live bar draws its thumb by the scroll (drift C12)
+		/// </summary>
+		public void DrawFullUntilScrolled()
+		{
+			this._drawnFull = true;
+		}
+
 		/// <summary>The thumb in logical px (empty while the body doesn't scroll).</summary>
 		public RectangleF ThumbBounds
 		{
@@ -185,7 +194,7 @@ namespace EveOPreview.View.Windowless
 			{
 				float max = this._body.MaxScroll;
 				RectangleF b = this.Bounds;
-				if (max <= 0f)
+				if (max <= 0f || (this._drawnFull && this.FullAtRestGap.HasValue))
 				{
 					return this.FullAtRestGap is float gap
 						? new RectangleF(b.Left + this._thumbLeft, b.Top + this._thumbInset, this._thumbWidth, Math.Max(0f, b.Height - this._thumbInset - gap))

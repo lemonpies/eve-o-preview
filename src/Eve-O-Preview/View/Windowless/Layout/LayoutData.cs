@@ -69,6 +69,16 @@ namespace EveOPreview.View.Windowless.Layout
 				}
 			}
 
+			// Each element's records across the page's views, by its stable id (ElementData.Records)
+			foreach (IGrouping<string, ElementData> same in data.Views.SelectMany(v => v.Elements).Where(e => e.Id != null).GroupBy(e => e.Id, StringComparer.Ordinal))
+			{
+				List<ElementData> records = same.ToList();
+				foreach (ElementData record in records)
+				{
+					record.Records = records;
+				}
+			}
+
 			return data;
 		}
 
@@ -166,6 +176,14 @@ namespace EveOPreview.View.Windowless.Layout
 		/// <summary>What a page finds the element by in what PageFromData built: its stable id, or its name where it has none.</summary>
 		[JsonIgnore]
 		public string Key => this.Id ?? this.Name;
+
+		/// <summary>
+		/// The element's records in every view of its page that draws it (the same stable id), this one included; null for an element with no
+		/// id or one not read by Parse. A look a view doesn't draw comes from the element's own records in the page's other views (drift C10:
+		/// 06's import preview draws its source file's box open in view 18 without .prs, so it opens plain in view 17 too)
+		/// </summary>
+		[JsonIgnore]
+		public IReadOnlyList<ElementData> Records { get; internal set; }
 
 		/// <summary>
 		/// A drawn list's whole entry list (list-entries.tsv; 06's profile icon list): each entry with its text key, its English text and
