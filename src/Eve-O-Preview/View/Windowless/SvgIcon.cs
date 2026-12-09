@@ -324,183 +324,46 @@ namespace EveOPreview.View.Windowless
 		}
 
 		/// <summary>
-		/// Draws the icon into a device rectangle: currentColor parts, and every part of an icon of one fixed colour, in colour; its edges where
-		/// the browser puts them (the viewBox's 0 is the rectangle's left edge), each px as much ink as the browser gives it: GDI+'s
-		/// anti-aliasing counted 4 rows of samples that missed half of a 1.2 px stroke's edge px (the General icon's top bar, Edge's 148 drawn
-		/// at 98). Each shape is laid out at 16 x 4 samples a px, as Edge's rasteriser counts a px (the General icon's straight strokes: Edge's
-		/// every px), through the graphics' whole transform; its colour goes on each px at the share of samples it covers, the shapes over one
-		/// another in their order, and the picture is set on whole device px
+		/// Draws the icon into a device rectangle: currentColor parts, and every part of an icon of one fixed colour, in colour; smoothed, its
+		/// edges where the browser puts them (PixelOffsetMode.Half: the viewBox's 0 is the rectangle's left edge)
 		/// </summary>
 		public void Draw(Graphics g, RectangleF device, Color colour)
 		{
 			float scale = Math.Min(device.Width / this.ViewBox.Width, device.Height / this.ViewBox.Height);
+			SmoothingMode smoothing = g.SmoothingMode;
+			PixelOffsetMode offset = g.PixelOffsetMode;
+			g.SmoothingMode = SmoothingMode.AntiAlias;
+			g.PixelOffsetMode = PixelOffsetMode.Half;
 			using (Matrix matrix = new Matrix())
-			using (Matrix world = g.Transform)
 			{
 				matrix.Translate(device.X - (this.ViewBox.X * scale), device.Y - (this.ViewBox.Y * scale));
 				matrix.Scale(scale, scale);
-				List<(GraphicsPath Path, Shape Shape)> placed = new List<(GraphicsPath, Shape)>();
-				try
+				foreach (Shape shape in this.Shapes)
 				{
-					RectangleF reach = RectangleF.Empty;
-					foreach (Shape shape in this.Shapes)
+					using (GraphicsPath path = (GraphicsPath)shape.Path.Clone())
 					{
-						GraphicsPath path = (GraphicsPath)shape.Path.Clone();
 						path.Transform(matrix);
-						placed.Add((path, shape));
-						float width = shape.Stroke.HasValue ? shape.StrokeWidth * scale * SvgIcon.Stretch(world) : 0f;
-						RectangleF bounds;
-						using (GraphicsPath onDevice = (GraphicsPath)path.Clone())
+						if (shape.Fill.HasValue)
 						{
-							onDevice.Transform(world);
-							bounds = RectangleF.Inflate(onDevice.GetBounds(), width, width);
-						}
-
-						reach = reach.IsEmpty ? bounds : RectangleF.Union(reach, bounds);
-					}
-
-					Rectangle box = Rectangle.FromLTRB((int)Math.Floor(reach.Left) - 1, (int)Math.Floor(reach.Top) - 1, (int)Math.Ceiling(reach.Right) + 1, (int)Math.Ceiling(reach.Bottom) + 1);
-					if (box.Width <= 0 || box.Height <= 0)
-					{
-						return;
-					}
-
-					using (Bitmap picture = new Bitmap(box.Width, box.Height, System.Drawing.Imaging.PixelFormat.Format32bppArgb))
-					{
-						using (Matrix samples = world.Clone())
-						{
-							// world units onto the picture's sample grid: the graphics' transform, the picture's place, the samples
-							samples.Translate(-box.X, -box.Y, MatrixOrder.Append);
-							samples.Scale(SamplesX, SamplesY, MatrixOrder.Append);
-							foreach ((GraphicsPath path, Shape shape) in placed)
+							using (SolidBrush brush = new SolidBrush(this.Resolve(shape.Fill.Value, colour)))
 							{
-								if (shape.Fill.HasValue)
-								{
-									SvgIcon.Cover(picture, samples, this.Resolve(shape.Fill.Value, colour), sample => sample.FillPath(Brushes.White, path));
-								}
-
-								if (shape.Stroke.HasValue)
-								{
-									using (Pen pen = new Pen(Color.White, shape.StrokeWidth * scale) { StartCap = shape.Cap, EndCap = shape.Cap, LineJoin = shape.Join })
-									{
-										SvgIcon.Cover(picture, samples, this.Resolve(shape.Stroke.Value, colour), sample => sample.DrawPath(pen, path));
-									}
-								}
+								g.FillPath(brush, path);
 							}
 						}
 
-						GraphicsState state = g.Save();
-						try
+						if (shape.Stroke.HasValue)
 						{
-							g.ResetTransform();
-							g.InterpolationMode = InterpolationMode.NearestNeighbor;
-							g.PixelOffsetMode = PixelOffsetMode.Half;
-							g.CompositingMode = CompositingMode.SourceOver;
-							g.DrawImage(picture, box, 0, 0, box.Width, box.Height, GraphicsUnit.Pixel);
+							using (Pen pen = new Pen(this.Resolve(shape.Stroke.Value, colour), shape.StrokeWidth * scale) { StartCap = shape.Cap, EndCap = shape.Cap, LineJoin = shape.Join })
+							{
+								g.DrawPath(pen, path);
+							}
 						}
-						finally
-						{
-							g.Restore(state);
-						}
-					}
-				}
-				finally
-				{
-					foreach ((GraphicsPath path, Shape _) in placed)
-					{
-						path.Dispose();
 					}
 				}
 			}
-		}
 
-		// The samples a device px is counted on, across and down (Draw)
-		private const int SamplesX = 16;
-		private const int SamplesY = 4;
-
-		// How much a transform stretches a length at most (its larger axis): a stroke's reach through it
-		private static float Stretch(Matrix m)
-		{
-			float[] e = m.Elements;
-			return Math.Max((float)Math.Sqrt((e[0] * e[0]) + (e[1] * e[1])), (float)Math.Sqrt((e[2] * e[2]) + (e[3] * e[3])));
-		}
-
-		// One shape's colour put over a picture (whole device px) at the share of each px's samples the shape covers: drawn unsmoothed onto a
-		// sample grid SamplesX x SamplesY times the picture (through samples: world units onto it), each sample in or out at its centre
-		private static void Cover(Bitmap picture, Matrix samples, Color colour, Action<Graphics> draw)
-		{
-			int w = picture.Width, h = picture.Height;
-			using (Bitmap grid = new Bitmap(w * SamplesX, h * SamplesY, System.Drawing.Imaging.PixelFormat.Format32bppArgb))
-			{
-				using (Graphics sample = Graphics.FromImage(grid))
-				{
-					sample.SmoothingMode = SmoothingMode.None;
-					sample.PixelOffsetMode = PixelOffsetMode.Half;
-					sample.Transform = samples;
-					draw(sample);
-				}
-
-				System.Drawing.Imaging.BitmapData read = grid.LockBits(new Rectangle(0, 0, grid.Width, grid.Height), System.Drawing.Imaging.ImageLockMode.ReadOnly, System.Drawing.Imaging.PixelFormat.Format32bppArgb);
-				System.Drawing.Imaging.BitmapData write = picture.LockBits(new Rectangle(0, 0, w, h), System.Drawing.Imaging.ImageLockMode.ReadWrite, System.Drawing.Imaging.PixelFormat.Format32bppArgb);
-				try
-				{
-					int[] cells = new int[grid.Width * grid.Height];
-					for (int row = 0; row < grid.Height; row++)
-					{
-						System.Runtime.InteropServices.Marshal.Copy(read.Scan0 + (row * read.Stride), cells, row * grid.Width, grid.Width);
-					}
-
-					int[] pixels = new int[w * h];
-					for (int row = 0; row < h; row++)
-					{
-						System.Runtime.InteropServices.Marshal.Copy(write.Scan0 + (row * write.Stride), pixels, row * w, w);
-					}
-
-					for (int y = 0; y < h; y++)
-					{
-						for (int x = 0; x < w; x++)
-						{
-							int inside = 0;
-							for (int j = 0; j < SamplesY; j++)
-							{
-								int at = (((y * SamplesY) + j) * grid.Width) + (x * SamplesX);
-								for (int i = 0; i < SamplesX; i++)
-								{
-									inside += (cells[at + i] >>> 24) > 127 ? 1 : 0;
-								}
-							}
-
-							if (inside > 0)
-							{
-								pixels[(y * w) + x] = SvgIcon.Over(pixels[(y * w) + x], colour, colour.A * inside / (float)(SamplesX * SamplesY));
-							}
-						}
-					}
-
-					for (int row = 0; row < h; row++)
-					{
-						System.Runtime.InteropServices.Marshal.Copy(pixels, row * w, write.Scan0 + (row * write.Stride), w);
-					}
-				}
-				finally
-				{
-					picture.UnlockBits(write);
-					grid.UnlockBits(read);
-				}
-			}
-		}
-
-		// A colour at an alpha (0..255) over an ARGB px (not premultiplied): source over
-		private static int Over(int under, Color colour, float alpha)
-		{
-			float a = alpha / 255f;
-			float b = (under >>> 24) / 255f;
-			float outA = a + (b * (1f - a));
-			int Channel(int top, int bottom) => outA <= 0f ? 0 : (int)Math.Round(((top * a) + (bottom * b * (1f - a))) / outA, MidpointRounding.AwayFromZero);
-			int red = Channel(colour.R, (under >> 16) & 0xFF);
-			int green = Channel(colour.G, (under >> 8) & 0xFF);
-			int blue = Channel(colour.B, under & 0xFF);
-			return ((int)Math.Round(outA * 255f, MidpointRounding.AwayFromZero) << 24) | (red << 16) | (green << 8) | blue;
+			g.PixelOffsetMode = offset;
+			g.SmoothingMode = smoothing;
 		}
 
 		/// <summary>The icon's halo: each shape filled and outlined in one colour, grown by width device px on every side.</summary>
