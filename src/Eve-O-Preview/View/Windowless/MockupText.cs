@@ -285,8 +285,68 @@ namespace EveOPreview.View.Windowless
 		{
 			Font face = RegularOf(font) ?? font;
 			float ascent = Ascent(face, g);
-			float descent = (float)Math.Round(Px(face, g) * face.FontFamily.GetCellDescent(face.Style) / face.FontFamily.GetEmHeight(face.Style), MidpointRounding.AwayFromZero);
-			return (float)Math.Ceiling(lineTop + ((lineHeight - ascent - descent) / 2f) + ascent - 0.5f);
+			return (float)Math.Ceiling(lineTop + ((lineHeight - ascent - Descent(face, g)) / 2f) + ascent - 0.5f);
+		}
+
+		private static float Descent(Font face, Graphics g)
+		{
+			return (float)Math.Round(Px(face, g) * face.FontFamily.GetCellDescent(face.Style) / face.FontFamily.GetEmHeight(face.Style), MidpointRounding.AwayFromZero);
+		}
+
+		/// <summary>
+		/// The row a glyph from a fallback font stands on in a line of another font (a "✓" of Segoe UI Symbol in a box whose font is the mock-ups'):
+		/// Blink lays the line out in the element's own font (primary), its ascent and descent each rounded, the half-leading above the baseline
+		/// floored to a whole px (its CalculateLeadingSpace), and draws the glyph on the nearest whole px (every ticked box of 00, 03 and 06 in
+		/// Edge's renders, at 9 and 8.5 px)
+		/// </summary>
+		public static float FallbackBaseline(Font primary, Graphics g, float lineTop, float lineHeight)
+		{
+			float ascent = Ascent(primary, g);
+			float above = (float)Math.Floor((lineHeight - ascent - Descent(primary, g)) / 2f);
+			return (float)Math.Floor(lineTop + above + ascent + 0.5f);
+		}
+
+		/// <summary>
+		/// A synthetic-bold line of glyphs on a baseline (device px), its left at x, with its CSS letter-spacing in device px (0: none): the regular
+		/// face drawn four times, half the bold offset left and right of x and above and below the baseline, as the browser grows a synthetic bold
+		/// symbol's outline on every side (Edge's bold 9 px "✓" is 8 x 8 px where the regular face is 7 x 7)
+		/// </summary>
+		public static void DrawBoldGlyphs(Graphics g, string text, Font font, Color color, float x, float baseline, float spacing)
+		{
+			if (string.IsNullOrEmpty(text))
+			{
+				return;
+			}
+
+			Font face = RegularOf(font) ?? font;
+			float half = BoldOffset(font, g) / 2f;
+			TextRenderingHint hint = g.TextRenderingHint;
+			try
+			{
+				g.TextRenderingHint = Hint;
+				float cell = face.GetHeight(g) * 2f;
+				float top = baseline - Ascent(face, g);
+				StringFormat format = LineFormat(false);
+				using (SolidBrush brush = new SolidBrush(color))
+				{
+					foreach (string piece in spacing == 0f ? new[] { text } : text.Select(c => c.ToString()))
+					{
+						foreach (float dy in new[] { -half, half })
+						{
+							foreach (float dx in new[] { -half, half })
+							{
+								g.DrawString(piece, face, brush, new RectangleF(x + dx, top + dy, 100000f, cell), format);
+							}
+						}
+
+						x += MockupText.Width(piece, font) + spacing;
+					}
+				}
+			}
+			finally
+			{
+				g.TextRenderingHint = hint;
+			}
 		}
 
 		/// <summary>

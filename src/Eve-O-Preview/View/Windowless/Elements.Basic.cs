@@ -551,11 +551,9 @@ namespace EveOPreview.View.Windowless
 			(Ink back, Ink border, Ink text) = Palette.Resolve(ElementKind.Pill, this.State, Token.PillBack, Token.PillBorder, Token.PillText);
 			context.Box(b, PillRadius, back, border);
 			RectangleF dot = this.TryPlace("dot", out RectangleF placed) ? placed : new RectangleF(b.Left + BorderWidth + Padding, b.Top + ((b.Height - Dot) / 2f), Dot, Dot);
-			Rectangle device = context.Device(dot);
-			System.Drawing.Drawing2D.SmoothingMode smoothing = context.Graphics.SmoothingMode;
-			context.Graphics.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
-			context.Graphics.FillEllipse(context.Palette.Brush(Token.PillDot), device);
-			context.Graphics.SmoothingMode = smoothing;
+			// The dot in its whole device px, as the browser snaps a box's background: 06's dot at 466.7,171.78 fills 467..471 and 172..176 as
+			// Edge's does, where GDI+'s ellipse, its px centred on the edges, spilled into 472 and 177
+			context.Disc(context.Device(dot), context.Palette[Token.PillDot]);
 			if (this.LayoutLines != null)
 			{
 				LayoutText.Draw(context, this.LayoutLines, text);

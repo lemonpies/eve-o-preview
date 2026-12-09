@@ -228,6 +228,20 @@ namespace EveOPreview.View.Windowless
 				return EngineFonts.Symbol(sizePx, bold, scale);
 			}
 
+			return EngineFonts.MockupFamily(sizePx, bold, scale);
+		}
+
+		/// <summary>
+		/// The mock-ups' own font, regular, at a px size (100 %) times a scale: the font a ticked box's line is laid out in, whatever font its
+		/// glyph falls back to; kept: never disposed by the caller
+		/// </summary>
+		public static Font MockupFace(float sizePx, float scale)
+		{
+			return EngineFonts.MockupFamily(sizePx, false, scale);
+		}
+
+		private static Font MockupFamily(float sizePx, bool bold, float scale)
+		{
 			Dictionary<(float, bool), Font> glyphs = EngineFonts._glyphs ??= new Dictionary<(float, bool), Font>();
 			float size = sizePx * scale;
 			if (!glyphs.TryGetValue((size, bold), out Font font))
@@ -490,6 +504,45 @@ namespace EveOPreview.View.Windowless
 			this.RingDevice(device, radius, Rectangle.Empty, 0, color);
 		}
 
+		/// <summary>
+		/// A disc filling a device rectangle (a "radius 50 %" box, 06's pill dot), each px laid over at the part of it the ellipse covers (16 x 16
+		/// samples a px): the same mirrored left to right and top to bottom, as the browser draws it. GDI+'s smoothed ellipse leant one step right
+		/// and low (06's dot at 467,172 had 52 and 56 on its top row where its mirror has the same)
+		/// </summary>
+		public void Disc(Rectangle device, Color color)
+		{
+			const int samples = 16;
+			float rx = device.Width / 2f, ry = device.Height / 2f;
+			SmoothingMode smoothing = this.Graphics.SmoothingMode;
+			this.Graphics.SmoothingMode = SmoothingMode.None;
+			for (int y = 0; y < device.Height; y++)
+			{
+				for (int x = 0; x < device.Width; x++)
+				{
+					int inside = 0;
+					for (int j = 0; j < samples; j++)
+					{
+						float dy = (y + ((j + 0.5f) / samples) - ry) / ry;
+						for (int i = 0; i < samples; i++)
+						{
+							float dx = (x + ((i + 0.5f) / samples) - rx) / rx;
+							inside += (dx * dx) + (dy * dy) <= 1f ? 1 : 0;
+						}
+					}
+
+					if (inside > 0)
+					{
+						using (SolidBrush brush = new SolidBrush(Palette.WithOpacity(color, inside / (float)(samples * samples))))
+						{
+							this.Graphics.FillRectangle(brush, device.Left + x, device.Top + y, 1, 1);
+						}
+					}
+				}
+			}
+
+			this.Graphics.SmoothingMode = smoothing;
+		}
+
 		/// <summary>A box rounded at its top corners only (a raised tab, CSS "radius r r 0 0"), filled.</summary>
 		public void TopRoundedBox(RectangleF logical, float radius, Ink fill)
 		{
@@ -541,6 +594,12 @@ namespace EveOPreview.View.Windowless
 		// Centred with its letter-spacing (logical px after each character: 02's grips "⋮⋮", glyphSpacing -1)
 		private void Glyph(string glyph, Font font, float sizePx, Ink color, RectangleF logical, float spacing = 0f)
 		{
+			if (font.Bold && string.Equals(font.FontFamily.Name, EngineFonts.SymbolFamily, StringComparison.OrdinalIgnoreCase))
+			{
+				this.BoldSymbol(glyph, font, sizePx, color, logical, spacing);
+				return;
+			}
+
 			// Centred on its ink: a synthetic bold's ink is its advance and the bold offset (takes the offset off the advance; the tick
 			// trace's 8 x 8 px "✓" stands where Edge's does)
 			float width = MockupText.Width(glyph, font, spacing * this.Scale) + (MockupText.SyntheticBold(font) ? MockupText.BoldOffset(font, this.Graphics) : 0f);
@@ -548,13 +607,27 @@ namespace EveOPreview.View.Windowless
 			float left = (((logical.Left + logical.Right) / 2f) * this.Scale) - (width / 2f);
 			float top = (((logical.Top + logical.Bottom) / 2f) * this.Scale) - (line / 2f);
 			MockupText.DrawSpaced(this.Graphics, glyph, font, this.Palette[color], left, top, line, spacing * this.Scale);
-			if (font.Bold && string.Equals(font.FontFamily.Name, EngineFonts.SymbolFamily, StringComparison.OrdinalIgnoreCase))
-			{
-				// The browser's synthetic bold grows a symbol down as well as across: Edge's bold 9 px "✓" is 8 x 8 px where the regular face
-				// drawn twice across is 8 x 7 (the tick trace); so a bold symbol is drawn again one bold offset lower
-				MockupText.DrawSpaced(this.Graphics, glyph, font, this.Palette[color], left, top + MockupText.BoldOffset(font, this.Graphics), line, spacing * this.Scale);
-			}
 		}
+
+		/// <summary>
+		/// A bold symbol (a ticked box's bold "✓", synthetic bold in Segoe UI Symbol) where Edge draws it: centred on its regular advance, as
+		/// the browser centres a synthetic bold, whose ink grows half the bold offset on every side (MockupText.DrawBoldGlyphs); and on the
+		/// baseline of its box's own line: the browser lays that line out in the element's font, the mock-ups' own, at the line height the box
+		/// inherits from the body (1.15), and the fallback glyph stands on it (MockupText.FallbackBaseline). Every ticked box of 00, 03 and 06
+		/// in Edge's renders: its ink centre within 0.26 px of Edge's
+		/// </summary>
+		private void BoldSymbol(string glyph, Font font, float sizePx, Ink color, RectangleF logical, float spacing)
+		{
+			float width = MockupText.Width(glyph, font, spacing * this.Scale);
+			float line = InheritedLine * sizePx * this.Scale;
+			float left = (((logical.Left + logical.Right) / 2f) * this.Scale) - (width / 2f);
+			float top = (((logical.Top + logical.Bottom) / 2f) * this.Scale) - (line / 2f);
+			float baseline = MockupText.FallbackBaseline(EngineFonts.MockupFace(sizePx, this.Scale), this.Graphics, top, line);
+			MockupText.DrawBoldGlyphs(this.Graphics, glyph, font, this.Palette[color], left, baseline, spacing * this.Scale);
+		}
+
+		// The mock-ups' body line height (html, body { line-height: 1.15 } in 00, 03 and 06), which a ticked box's line inherits
+		private const float InheritedLine = 1.15f;
 
 		/// <summary>A rounded rectangle's outline on device px (radius 0: a plain rectangle).</summary>
 		public static GraphicsPath RoundedPath(Rectangle r, int radius)
