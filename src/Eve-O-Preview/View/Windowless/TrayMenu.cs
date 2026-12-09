@@ -145,7 +145,9 @@ namespace EveOPreview.View.Windowless
 				widest = Math.Max(widest, text + (item.Submenu != null ? ArrowGap + ArrowPadding + ArrowSize : 0f));
 			}
 
-			return new SizeF((float)Math.Ceiling((2f * Border) + Gutter + widest + RightPadding), height);
+			// The browser lays the menu's right edge on the nearest pixel (H1: 144.03 px wide, its border at x 143, the submenu 88.39 at 146);
+			// rounded up, the border, the chevrons and the submenu stood a pixel right of the drawing
+			return new SizeF((float)Math.Round((2f * Border) + Gutter + widest + RightPadding, MidpointRounding.AwayFromZero), height);
 		}
 
 		// A row's text width, a name at most NameCap
@@ -216,6 +218,12 @@ namespace EveOPreview.View.Windowless
 		{
 			context.Box(this.Bounds, Radius, Token.PopupBack, Token.PopupBorder);
 		}
+
+		// Its rows inside its rounded inside, as the drawing's .dd-popup (overflow: hidden at radius 6): a lit first or last row's corners keep
+		// to the border's curve (H1 (5)'s hovered "Profiles")
+		public override bool ClipsChildren => true;
+
+		internal override float ClipRadius => Radius;
 
 		/// <summary>Chooses a row: its submenu opens (with the keys when chosen by Enter), any other row is chosen.</summary>
 		internal void Choose(int index, bool byKey)
