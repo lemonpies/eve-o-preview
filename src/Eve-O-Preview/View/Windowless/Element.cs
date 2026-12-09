@@ -193,6 +193,23 @@ namespace EveOPreview.View.Windowless
 
 		private IReadOnlyList<IReadOnlyList<Layout.LayoutLine>> _partLines;
 
+		/// <summary>
+		/// Each part's box as the layout lays it (a tab strip's tabs), in order, beside PartLines; empty where the layout gave a part none, null
+		/// where no layout gave any. A narrower language's part keeps English's width there: English is the layout's floor
+		/// </summary>
+		public IReadOnlyList<RectangleF> PartBoxes
+		{
+			get
+			{
+				this.Canvas?.FlushLayout();
+				return this._partBoxes;
+			}
+
+			set => this._partBoxes = value;
+		}
+
+		private IReadOnlyList<RectangleF> _partBoxes;
+
 		/// <summary>The places the layout gave the parts a kind draws itself (its icon, arrow, dot or bar), by the mock-up's class or tag.</summary>
 		public IReadOnlyDictionary<string, RectangleF> LayoutPlaces
 		{

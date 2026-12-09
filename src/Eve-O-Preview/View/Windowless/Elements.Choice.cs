@@ -383,8 +383,17 @@ namespace EveOPreview.View.Windowless
 			return EngineFonts.TextWidth(badge, FontRole.Pill, language) + (2f * BadgePadding);
 		}
 
+		// A tab's width: as the layout lays it (PartBoxes, where it draws the tab's text: a language whose text is narrower keeps English's
+		// width, 06's tabs in fr-FR and zh-CN; English's selected tab 104.11 as recorded, where the own measure gives 105.09), else its
+		// text's, bold where it is selected
 		private float TabWidth(int index, string language)
 		{
+			IReadOnlyList<RectangleF> laid = this.PartBoxes;
+			if (laid != null && index < laid.Count && laid[index].Width > 0f)
+			{
+				return laid[index].Width;
+			}
+
 			TabItem tab = this._tabs[index];
 			float width = EngineFonts.TextWidth(tab.Text, index == this._selected ? FontRole.BodyBold : FontRole.Body, language) + (2f * this.Padding);
 			return string.IsNullOrEmpty(tab.Badge) ? width : width + BadgeGap + TabStripElement.BadgeWidth(tab.Badge, language);

@@ -445,6 +445,7 @@ namespace EveOPreview.View.Windowless
 				if (link.PartTexts.Count > 0)
 				{
 					element.PartLines = link.PartTexts.Select(p => result.Lines.TryGetValue(p, out IReadOnlyList<LayoutLine> part) ? part : new List<LayoutLine>()).ToList();
+					element.PartBoxes = link.PartTexts.Select(p => result.Bounds.TryGetValue(p, out RectangleF box) ? box : RectangleF.Empty).ToList();
 					element.TakeLayoutParts(link.PartTexts.Select(p => Canvas.Plain(pass, view.Find(p))).ToList());
 				}
 
