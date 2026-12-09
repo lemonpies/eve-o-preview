@@ -669,6 +669,12 @@ namespace EveOPreview.View.Windowless
 					label.BoxSides = null;
 					label.BoxBorder = null;
 					return own;
+				case ButtonElement button when button.RecordedLook is BareLook look && (look.Sides != null || look.Border.HasValue):
+					// A bare button cell drawn in its record's look (03's .rm)
+					(float Width, Token Ink)?[] taken = look.Sides ?? PageFromData.AllSides(look.Border.Value);
+					look.Sides = null;
+					look.Border = null;
+					return taken;
 				default:
 					return null;
 			}

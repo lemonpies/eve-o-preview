@@ -321,6 +321,13 @@ namespace EveOPreview.View.Windowless
 						: this.Icon.Value == IconName.Minimize ? size / IconRegistry.CrossWidth
 						: size;
 					RectangleF square = new RectangleF(this.Bounds.Left + ((this.Bounds.Width - size) / 2f), this.Bounds.Top + ((this.Bounds.Height - height) / 2f), size, height);
+					// Where the record lays its icon, for a button drawn in its record's look (03's .rm cell, 26 px high, lays its 12 px icon
+					// 5.78 px under its top, not centred at 7)
+					if (own != null && this.TryPlace("svg", out RectangleF place))
+					{
+						square = place;
+					}
+
 					context.Icon(this.Icon.Value, square, text);
 				}
 
