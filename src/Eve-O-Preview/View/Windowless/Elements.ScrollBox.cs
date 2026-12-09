@@ -121,7 +121,7 @@ namespace EveOPreview.View.Windowless
 	/// The scroll bar a mock-up draws beside a scrolling body (03-characters-more-settings-window.html .ms-scroll-wrap .vsb .thumb): the
 	/// recorded gutter (its fill and its left line) and the thumb, inset as drawn (2 px after the line, 4 px from the ends), as long as drawn
 	/// (03 draws it 246 px in both its states, whatever the content: the drawing settles it) and where the scroll is; dragging the thumb scrolls, a press beside it scrolls a page. The thumb's hover and dragged looks are 00's
-	/// (3524, 3528). Drawn only while the body scrolls
+	/// (3524, 3528). Drawn only while the body scrolls, unless the drawing draws its thumb at rest (FullAtRestGap)
 	/// </summary>
 	public sealed class ScrollBarElement : Element
 	{
@@ -160,18 +160,26 @@ namespace EveOPreview.View.Windowless
 
 		public ScrollBoxElement Body => this._body;
 
+		/// <summary>
+		/// Where the drawing draws the bar while nothing scrolls, its thumb filling the track (06's import preview table, .vsb .thumb.full: top
+		/// 24px, bottom 2px; its note: "scrollbar thumb fills track"): the gap under that thumb. Null: no bar while nothing scrolls
+		/// </summary>
+		public float? FullAtRestGap { get; set; }
+
 		/// <summary>The thumb in logical px (empty while the body doesn't scroll).</summary>
 		public RectangleF ThumbBounds
 		{
 			get
 			{
 				float max = this._body.MaxScroll;
+				RectangleF b = this.Bounds;
 				if (max <= 0f)
 				{
-					return RectangleF.Empty;
+					return this.FullAtRestGap is float gap
+						? new RectangleF(b.Left + this._thumbLeft, b.Top + this._thumbInset, this._thumbWidth, Math.Max(0f, b.Height - this._thumbInset - gap))
+						: RectangleF.Empty;
 				}
 
-				RectangleF b = this.Bounds;
 				float track = Math.Max(0f, b.Height - (2f * this._thumbInset));
 				float length = Math.Min(track, this._thumbLength);
 				float top = b.Top + this._thumbInset + ((track - length) * this._body.ScrollOffset / max);

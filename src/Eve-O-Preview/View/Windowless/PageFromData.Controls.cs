@@ -86,7 +86,7 @@ namespace EveOPreview.View.Windowless
 		{
 			ElementData gutter = PageFromData.DrawnParts(data).FirstOrDefault(d => PageFromData.HasClass(d, "vsb"));
 			ElementData thumb = gutter == null ? null : PageFromData.DrawnParts(data).FirstOrDefault(d => PageFromData.HasClass(d, "thumb"));
-			ElementData body = data.Descendants().FirstOrDefault(d => d.ScrollPastCeiling);
+			ElementData body = data.Descendants().FirstOrDefault(d => d.ScrollPastCeiling || PageFromData.ScrollsInFrame(d));
 			if (thumb == null || body == null || !(built.Elements.TryGetValue(body.Key, out Element made) && made is ScrollBoxElement scroll))
 			{
 				return;
@@ -96,10 +96,28 @@ namespace EveOPreview.View.Windowless
 			// (03's borin-kestrel-2, bottom:4px); the box's own place only where neither is set in px
 			float inset = PageFromData.AbsPx(thumb, 0) ?? PageFromData.AbsPx(thumb, 2) ?? (thumb.Box.Top - gutter.Box.Top);
 			ScrollBarElement bar = new ScrollBarElement(gutter.Name, scroll, PageFromData.TokenOf(gutter, "fill") ?? Token.ScrollTrack, gutter.Border?[3] > 0f ? PageFromData.TokenOf(gutter, "border") : null,
-				PageFromData.TokenOf(thumb, "fill") ?? Token.ScrollThumb, thumb.Box.Left - gutter.Box.Left, inset, thumb.Box.Width, thumb.Box.Height, thumb.Radius?[0] ?? 0f);
+				PageFromData.TokenOf(thumb, "fill") ?? Token.ScrollThumb, thumb.Box.Left - gutter.Box.Left, inset, thumb.Box.Width, thumb.Box.Height, thumb.Radius?[0] ?? 0f)
+			{
+				// The thumb the drawing draws filling the track while nothing scrolls (.thumb.full: from its top to its bottom inset)
+				FullAtRestGap = PageFromData.HasClass(thumb, "full") ? PageFromData.AbsPx(thumb, 2) ?? (gutter.Box.Bottom - thumb.Box.Bottom) : (float?)null,
+			};
 			parent.Add(bar);
 			built.Elements[gutter.Key] = bar;
 			built.Links[bar] = new LayoutLink { Node = gutter.Name };
+		}
+
+		/// <summary>
+		/// A framed list's clipping body (.tbox .tscroll: 06's import preview table, 01's, 03's, 04's and 07's tables): its list scrolls, holds
+		/// no list row (a ListBoxElement scrolls its rows itself) and draws its scroll bar (.vsb with its .thumb), so the body scrolls in it as
+		/// a ScrollBoxElement and the bar follows it (AddScrollBar; 1174 log 2026-12-09)
+		/// </summary>
+		private static bool ScrollsInFrame(ElementData data)
+		{
+			ElementData list = data.Parent;
+			return data.Clip && list != null && list.Scroll && list.Kind == nameof(ElementKind.ListBox)
+				&& !list.Descendants().Any(d => d.Kind == nameof(ElementKind.ListRow))
+				&& PageFromData.DrawnParts(list).Any(d => PageFromData.HasClass(d, "vsb"))
+				&& PageFromData.DrawnParts(list).Any(d => PageFromData.HasClass(d, "thumb"));
 		}
 
 		/// <summary>

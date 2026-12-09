@@ -497,6 +497,29 @@ namespace EveOPreview.View.Windowless
 		{
 		}
 
+		/// <summary>
+		/// Where the element stands in its view's document (the record's elements depth first), where it was built from one: a positioned
+		/// element is added after its siblings, as it is painted over them (PageFromData.InPaintOrder), and still read in its place (InReadingOrder);
+		/// null for an element the engine adds itself, read after its built siblings
+		/// </summary>
+		internal int? DocumentIndex { get; set; }
+
+		/// <summary>
+		/// The element and every element under it in reading order: depth first, each element's children in their document order
+		/// (DocumentIndex), not their paint order (the top bar's search results popup before the side menu, shell-top-bar-search)
+		/// </summary>
+		internal IEnumerable<Element> InReadingOrder()
+		{
+			yield return this;
+			foreach (Element child in this._children.OrderBy(c => c.DocumentIndex ?? int.MaxValue))
+			{
+				foreach (Element below in child.InReadingOrder())
+				{
+					yield return below;
+				}
+			}
+		}
+
 		/// <summary>The element and every element under it, in reading order (depth first).</summary>
 		public IEnumerable<Element> Descendants()
 		{

@@ -35,6 +35,12 @@ namespace EveOPreview.View.Windowless
 		/// <summary>The row's height in its list, as its drawn row is high (06's alternate row, 04's and 07's header rows); null: the list's.</summary>
 		public float? DrawnHeight { get; set; }
 
+		/// <summary>
+		/// Whether the row draws its 1 px line at the bottom: a sample row as its record draws it (06's specimen's last row, border-bottom:0,
+		/// 05-profiles.html 819), every other row does
+		/// </summary>
+		public bool BottomLine { get; set; } = true;
+
 		/// <summary>How the row draws the text it carries itself (Text); null: the row draws no text of its own (its parts do).</summary>
 		public RowTextLook OwnText { get; set; }
 

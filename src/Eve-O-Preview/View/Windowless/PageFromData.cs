@@ -37,6 +37,9 @@ namespace EveOPreview.View.Windowless
 
 			// The picker the view's Select colour parts share (PageFromData.PickerPart), made with the first of them
 			internal ColorPickerBody Picker { get; set; }
+
+			// Each recorded element's place in the view's document, depth first (Element.DocumentIndex)
+			internal Dictionary<ElementData, int> Document { get; set; }
 		}
 
 		/// <summary>
@@ -47,6 +50,7 @@ namespace EveOPreview.View.Windowless
 		{
 			LayoutTexts source = texts ?? LayoutPass.LocaleText;
 			Built built = new Built { SampleRows = sampleRows, Page = view.Page };
+			built.Document = view.Elements.Select((e, i) => (e, i)).ToDictionary(p => p.e, p => p.i);
 			// The window's rounded edge, as the mock-up's window cuts it (its radius with overflow hidden): outside it the canvas shows the
 			// window's border colour, as DialogWindow's canvas does
 			if (view.Root.Radius != null && view.Root.Radius[0] > 0f)
@@ -102,10 +106,12 @@ namespace EveOPreview.View.Windowless
 			}
 
 			Element element = PageFromData.Create(data, texts, language, built);
-			// A sample row as high as it is drawn: a list's rows differ (06's alternate row, 04's and 07's header rows)
+			// A sample row as high as it is drawn: a list's rows differ (06's alternate row, 04's and 07's header rows); with its bottom
+			// line where its record draws one (06's specimen's last row draws none)
 			if (list != null && element is ListRowElement sample)
 			{
 				sample.DrawnHeight = data.Box.Height;
+				sample.BottomLine = data.Border != null && data.Border[2] > 0f;
 			}
 
 			if (element == null)
@@ -121,6 +127,7 @@ namespace EveOPreview.View.Windowless
 
 			element.Shadow = PageFromData.ShadowOf(data);
 			PageFromData.TakeLookVariant(element, data, built);
+			element.DocumentIndex = built.Document != null && built.Document.TryGetValue(data, out int place) ? place : (int?)null;
 			parent.Add(element);
 			if (parent is NineCellElement nine && NineCellElement.PartOf(data) is NinePart part)
 			{
@@ -530,15 +537,16 @@ namespace EveOPreview.View.Windowless
 			Token? fill = PageFromData.TokenOf(data, "fill");
 			Token? border = PageFromData.TokenOf(data, "border");
 			bool root = data.Parent == null;
-			if (fill == null && border == null && data.Shadow == null && data.BorderSides == null && !root && !data.ScrollPastCeiling && data.Text == null
+			bool scrolls = data.ScrollPastCeiling || PageFromData.ScrollsInFrame(data);
+			if (fill == null && border == null && data.Shadow == null && data.BorderSides == null && !root && !scrolls && data.Text == null
 				&& data.Opacity == null)
 			{
 				return null;
 			}
 
-			// A body that scrolls past the ceiling is an element of its own, which shows its children inside it only and scrolls them
-			// (ScrollBoxElement); a box with a text of its own draws it (06's footer)
-			BoxElement box = data.ScrollPastCeiling ? new ScrollBoxElement(data.Name, data.PadAt(2))
+			// A body that scrolls past the ceiling, or in a framed list that draws its scroll bar, is an element of its own, which shows its
+			// children inside it only and scrolls them (ScrollBoxElement); a box with a text of its own draws it (06's footer)
+			BoxElement box = scrolls ? new ScrollBoxElement(data.Name, data.PadAt(2))
 				: PageFromData.HasClass(data, NineCellElement.CanvasClass) ? new NineCellElement(data.Name, data.Border?[0] ?? 0f)
 				: new BoxElement(data.Name);
 			box.Fill = fill;
