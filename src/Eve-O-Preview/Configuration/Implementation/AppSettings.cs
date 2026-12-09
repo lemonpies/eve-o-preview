@@ -74,9 +74,6 @@ namespace EveOPreview.Configuration
 			// General at every start. Left out when null, so a save never writes the key
 			[JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
 			public string LastPage { get; set; }
-			[JsonConverter(typeof(LenientEnumConverter))]
-			[JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
-			public StorageLocationSource? LastStorageLocation { get; set; }
 			// The keys this version doesn't know (written by a newer EVE-O): kept and written back, so running an older version
 			// doesn't drop them
 			[JsonExtensionData]
@@ -370,20 +367,6 @@ namespace EveOPreview.Configuration
 			}
 		}
 
-		private StorageLocationSource? _lastStorageLocation;
-		private bool _lastStorageLocationSet;
-
-		// The storage location used by the previous run (ApplicationDirectory, DefaultAppData, etc.)
-		public StorageLocationSource? LastStorageLocation
-		{
-			get => this._lastStorageLocation;
-			set
-			{
-				this._lastStorageLocation = value;
-				this._lastStorageLocationSet = true;
-			}
-		}
-
 		// A save failed: it is to be tried again (until one succeeds), whether or not the route is on
 		public bool SavePending { get; set; }
 
@@ -560,7 +543,6 @@ namespace EveOPreview.Configuration
 				SetupWizardShown = this.SetupWizardShown,
 				GameLogOptedOutCharacters = this._gameLogOptedOut,
 				CharactersGroupsView = this.CharactersGroupsView,
-				LastStorageLocation = this.LastStorageLocation,
 				UnknownKeys = this._unknownKeys
 			}, Formatting.Indented);
 		}
@@ -614,8 +596,6 @@ namespace EveOPreview.Configuration
 				settings._charactersGroupsView = data.CharactersGroupsView;
 				settings.LastPage = data.LastPage;
 				settings._lastPageSet = false;
-				settings._lastStorageLocation = data.LastStorageLocation;
-				settings._lastStorageLocationSet = false;
 				settings._unknownKeys = data.UnknownKeys;
 				settings.LauncherIdentity = LauncherIdentityStore.FromData(data.LauncherIdentity, log);
 				if (data.ImportedCharacters != null)
@@ -756,12 +736,6 @@ namespace EveOPreview.Configuration
 			{
 				this.LastPage = older.LastPage;
 				this._lastPageSet = false;
-			}
-
-			if (!this._lastStorageLocationSet)
-			{
-				this._lastStorageLocation = older._lastStorageLocation;
-				this._lastStorageLocationSet = false;
 			}
 
 			this.LauncherIdentity.MergeUnder(older.LauncherIdentity.ToData());

@@ -10,7 +10,7 @@ namespace EveOPreview.Presenters
 	// there are. Nothing is replaced, merged into or dropped. A name that is taken comes in as "Name (2)", as a profile name does; a key
 	// another group, a character or a hotkey already holds is left off the imported group, and the player is told which groups lost which
 	// keys. The members of a group stay as the file has them, as the profile import keeps them. The file is only read
-	// (ProfileImportReader.ReadCycleGroups), never one in EVE's own folders
+	// (ProfileImportReader.ReadCycleGroups)
 	public partial class MainFormPresenter
 	{
 		private void InitImportCycleGroups()
@@ -30,9 +30,7 @@ namespace EveOPreview.Presenters
 			if (imported == null)
 			{
 				ProfileImportLog.WriteRefusal(path, refusalReason);
-				this.View.ShowMessage(MainFormPresenter.ImportFailedText(string.Equals(refusalReason, ProfileImportReader.EveFolderRefusalReason, StringComparison.Ordinal)
-					? ProfileImportStatus.EveFolder
-					: ProfileImportStatus.Unreadable));
+				this.View.ShowMessage(MainFormPresenter.ImportFailedText(ProfileImportStatus.Unreadable));
 				return;
 			}
 

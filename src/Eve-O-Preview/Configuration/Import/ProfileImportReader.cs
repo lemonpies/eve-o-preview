@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
 using System.Linq;
-using System.Text;
 using System.Windows.Forms;
 using EveOPreview.Configuration.Implementation;
 using EveOPreview.UI.Hotkeys;
@@ -42,21 +41,15 @@ namespace EveOPreview.Configuration.Import
 				return new ProfileImportReport(sourcePath, false, "Could not read file: path cannot be empty.", null, null, null, null);
 			}
 
+			// The pick is read wherever it lies, EVE's folders included, read only
 			try
 			{
-				// A pick in EVE's own folders is refused before anything is opened (ProfileImportReader.EveFolders.cs)
-				string refusal = EveFolderRefusal(sourcePath);
-				if (refusal != null)
-				{
-					return new ProfileImportReport(sourcePath, false, refusal, null, null, null, null);
-				}
-
 				if (Directory.Exists(sourcePath))
 				{
 					return ReadDirectory(sourcePath);
 				}
 			}
-			catch (Exception ex) when (ex is ArgumentException || ex is NotSupportedException || ex is IOException || ex is UnauthorizedAccessException) // Invalid path characters, a link on the path that loops or can't be read, unreadable directory or access denied
+			catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException) // Unreadable directory or access denied (an invalid path is not a directory: Directory.Exists gives false, and the file read below refuses it)
 			{
 				return new ProfileImportReport(sourcePath, false, "Could not read file: " + ex.Message, null, null, null, null);
 			}
@@ -70,7 +63,7 @@ namespace EveOPreview.Configuration.Import
 					return new ProfileImportReport(sourcePath, false, $"File exceeds maximum allowed size ({MaxFileSizeBytes / (1024 * 1024)} MB).", null, null, null, null);
 				}
 
-				content = File.ReadAllText(sourcePath, Encoding.UTF8);
+				content = ProfileImportHelpers.ReadSharedText(sourcePath);
 			}
 			catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is ArgumentException || ex is NotSupportedException) // Missing, locked, invalid or inaccessible source file during size check or read
 			{
