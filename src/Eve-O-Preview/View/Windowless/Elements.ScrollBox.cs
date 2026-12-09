@@ -46,8 +46,22 @@ namespace EveOPreview.View.Windowless
 			}
 		}
 
-		/// <summary>How far the body can scroll.</summary>
-		public float MaxScroll => Math.Max(0f, this.ContentHeight - this.Bounds.Height);
+		/// <summary>
+		/// How far the body can scroll: between its bottom and its content's on whole device px, as the engine places every edge
+		/// (PaintContext.ToDevice), so content that ends under one px past the body has no scroll range. 06's empty table with the collapse
+		/// mark is 100.5 tall in a 100 px body (the browser's collapsed table adds half its last row's bottom border): both end on px 186, and
+		/// the drawing shows the thumb filling the track
+		/// </summary>
+		public float MaxScroll
+		{
+			get
+			{
+				float scale = this.Canvas?.EngineScale ?? 1f;
+				int body = PaintContext.ToDevice(this.Bounds.Bottom, scale);
+				int content = PaintContext.ToDevice(this.Bounds.Top + this.ContentHeight, scale);
+				return Math.Max(0, content - body) / scale;
+			}
+		}
 
 		/// <summary>Scrolls to an offset, kept between 0 and MaxScroll.</summary>
 		public void ScrollTo(float offset)
