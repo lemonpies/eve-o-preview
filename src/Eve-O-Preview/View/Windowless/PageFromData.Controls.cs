@@ -98,8 +98,10 @@ namespace EveOPreview.View.Windowless
 			ScrollBarElement bar = new ScrollBarElement(gutter.Name, scroll, PageFromData.TokenOf(gutter, "fill") ?? Token.ScrollTrack, gutter.Border?[3] > 0f ? PageFromData.TokenOf(gutter, "border") : null,
 				PageFromData.TokenOf(thumb, "fill") ?? Token.ScrollThumb, thumb.Box.Left - gutter.Box.Left, inset, thumb.Box.Width, thumb.Box.Height, thumb.Radius?[0] ?? 0f)
 			{
-				// The thumb the drawing draws filling the track while nothing scrolls (.thumb.full: from its top to its bottom inset)
-				FullAtRestGap = PageFromData.HasClass(thumb, "full") ? PageFromData.AbsPx(thumb, 2) ?? (gutter.Box.Bottom - thumb.Box.Bottom) : (float?)null,
+				// The thumb the drawing draws filling the track while nothing scrolls: its CSS sets both its top and its bottom in px, so it
+				// stretches between them (.thumb.full, and the tallest 06's .thumb with top 24px and bottom 2px, drawn over a 100.5 px table in
+				// a 100 px body and a 22.5 px one in 246). A thumb set at one end only is drawn at that end
+				FullAtRestGap = PageFromData.AbsPx(thumb, 0).HasValue ? PageFromData.AbsPx(thumb, 2) : null,
 			};
 			parent.Add(bar);
 			built.Elements[gutter.Key] = bar;
