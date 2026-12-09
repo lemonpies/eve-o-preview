@@ -89,14 +89,15 @@ namespace EveOPreview.View.Windowless.Layout
 		/// <summary>
 		/// How much a one-line text drawn as in English needs beyond its room: what MockupText measures past it, where that is more than the
 		/// measuring slack and at most LayoutPass.EnglishGrowth, so the box grows to fit and pushes what follows (the coordinator's decision
-		/// 2026-12-07, E19). 0 for a text that fits, one the mock-up wraps, sample data and a text the page gives (user data), and a text
-		/// wider by more, which stays a measuring difference (LayoutPass.CheckEnglish)
+		/// 2026-12-07, E19). 0 for a text that fits, one the mock-up wraps, sample data and a text the page gives (user data), a text the
+		/// mock-up draws past its room (DrawnPastRoom: built cut, as drawn), and a text wider by more, which stays a measuring difference
+		/// (LayoutPass.CheckEnglish)
 		/// </summary>
 		internal float EnglishOver(LayoutPass pass)
 		{
 			// The mock-up's own text only: a text the page gives (a name, a slot's value) is user data, measured whole (AsEnglish; the E17-E20
 			// review's F2, narrowed by the batch 1 review's N14: a sample drawn as written is the mock-up's text, under the design rule A)
-			if (this.Text.Reflows || pass.TextOf(this) != this.Text.Source)
+			if (this.Text.Reflows || pass.TextOf(this) != this.Text.Source || this.DrawnPastRoom)
 			{
 				return 0f;
 			}
@@ -104,6 +105,9 @@ namespace EveOPreview.View.Windowless.Layout
 			float over = pass.Runs(this).OneLine - this.Room;
 			return over > LayoutPass.MeasuringSlack && over <= LayoutPass.EnglishGrowth ? over : 0f;
 		}
+
+		/// <summary>Whether the mock-up draws its one English line past its room, cut with its ellipsis (ElementData.DrawnPastRoom): built cut.</summary>
+		internal bool DrawnPastRoom => this.Data.DrawnPastRoom;
 
 		internal float OwnNeedW(LayoutPass pass)
 		{

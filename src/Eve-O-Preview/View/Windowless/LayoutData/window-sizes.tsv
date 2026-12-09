@@ -108,11 +108,11 @@ all-pages-cut-name-tooltip-and-colour-palette-states/dialog-select-colour-cp-hma
 00-shared-states-and-pickers/part-overlay-font	da-DK	440	277	
 00-shared-states-and-pickers/part-overlay-font	fi-FI	440	277	
 00-shared-states-and-pickers/part-overlay-font	nb-NO	440	277	
-00-shared-states-and-pickers/part-add-character-light	en-US	563	428	00-shared-states-and-pickers part-add-character-2-light +3 px wide ("CPU Affinity, Saved Preview Positions" +2.7 px); 03-characters dialog-add-character-4b-add-character-import-from-config-file +3 px wide ("CPU Affinity, Saved Preview Positions" +2.7 px)
-00-shared-states-and-pickers/part-add-character-2-light	en-US	563	354	00-shared-states-and-pickers part-add-character-2-light +3 px wide ("CPU Affinity, Saved Preview Positions" +2.7 px); 03-characters dialog-add-character-4b-add-character-import-from-config-file +3 px wide ("CPU Affinity, Saved Preview Positions" +2.7 px)
-03-characters/dialog-add-character	en-US	563	428	00-shared-states-and-pickers part-add-character-2-light +3 px wide ("CPU Affinity, Saved Preview Positions" +2.7 px); 03-characters dialog-add-character-4b-add-character-import-from-config-file +3 px wide ("CPU Affinity, Saved Preview Positions" +2.7 px)
-03-characters/dialog-add-character-4b-add-character-import-from-config-file	en-US	563	354	00-shared-states-and-pickers part-add-character-2-light +3 px wide ("CPU Affinity, Saved Preview Positions" +2.7 px); 03-characters dialog-add-character-4b-add-character-import-from-config-file +3 px wide ("CPU Affinity, Saved Preview Positions" +2.7 px)
-03-characters/dialog-add-character-4c-add-character-enter-manually-560-166-	en-US	563	160	00-shared-states-and-pickers part-add-character-2-light +3 px wide ("CPU Affinity, Saved Preview Positions" +2.7 px); 03-characters dialog-add-character-4b-add-character-import-from-config-file +3 px wide ("CPU Affinity, Saved Preview Positions" +2.7 px)
+00-shared-states-and-pickers/part-add-character-light	en-US	560	428	
+00-shared-states-and-pickers/part-add-character-2-light	en-US	560	354	
+03-characters/dialog-add-character	en-US	560	428	
+03-characters/dialog-add-character-4b-add-character-import-from-config-file	en-US	560	354	
+03-characters/dialog-add-character-4c-add-character-enter-manually-560-166-	en-US	560	160	
 00-shared-states-and-pickers/part-add-character-light	zh-CN	560	428	
 00-shared-states-and-pickers/part-add-character-2-light	zh-CN	560	354	
 03-characters/dialog-add-character	zh-CN	560	428	

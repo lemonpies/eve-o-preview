@@ -416,6 +416,27 @@ namespace EveOPreview.View.Windowless.Layout
 		public float BorderAt(int side) => this.CollapsedBorder?[side] ?? this.Border?[side] ?? 0f;
 
 		/// <summary>
+		/// Whether the mock-up draws the element's one text line past its room (its box less padding and border), cut with its ellipsis
+		/// (text-overflow: ellipsis; 00's import table, imp-st#2 "CPU Affinity, Saved Preview Positions", a 180.67 px line in a 178 px room):
+		/// the box keeps its drawn width and the text is built cut, as drawn. The line's two ends are each recorded to a
+		/// step (LayoutPass.RecordedStep), so a line up to two steps past its room still fits
+		/// </summary>
+		[JsonIgnore]
+		public bool DrawnPastRoom
+		{
+			get
+			{
+				if (this.Text == null || !this.Text.Ellipsis || this.Text.Lines.Count != 1)
+				{
+					return false;
+				}
+
+				float room = this.Box.Width - this.PadAt(1) - this.PadAt(3) - this.BorderAt(1) - this.BorderAt(3);
+				return this.Text.Lines[0][2] - this.Text.Lines[0][0] > room + (2f * LayoutPass.RecordedStep);
+			}
+		}
+
+		/// <summary>
 		/// A table's cell: a child of a table row, whatever its layout (a td holding only text is recorded as a text, one holding only an icon
 		/// as an icon: 503 of 06's 519 cells in collapsed tables are text; the 06 groups)
 		/// </summary>
