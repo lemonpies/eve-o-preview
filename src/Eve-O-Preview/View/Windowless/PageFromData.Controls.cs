@@ -96,7 +96,11 @@ namespace EveOPreview.View.Windowless
 			// (03's borin-kestrel-2, bottom:4px); the box's own place only where neither is set in px
 			float inset = PageFromData.AbsPx(thumb, 0) ?? PageFromData.AbsPx(thumb, 2) ?? (thumb.Box.Top - gutter.Box.Top);
 			ScrollBarElement bar = new ScrollBarElement(gutter.Name, scroll, PageFromData.TokenOf(gutter, "fill") ?? Token.ScrollTrack, gutter.Border?[3] > 0f ? PageFromData.TokenOf(gutter, "border") : null,
-				PageFromData.TokenOf(thumb, "fill") ?? Token.ScrollThumb, thumb.Box.Left - gutter.Box.Left, inset, thumb.Box.Width, thumb.Box.Height, thumb.Radius?[0] ?? 0f);
+				PageFromData.TokenOf(thumb, "fill") ?? Token.ScrollThumb, thumb.Box.Left - gutter.Box.Left, inset, thumb.Box.Width, thumb.Box.Height, thumb.Radius?[0] ?? 0f)
+			{
+				// The thumb the drawing draws filling the track while nothing scrolls (.thumb.full: from its top to its bottom inset)
+				FullAtRestGap = PageFromData.HasClass(thumb, "full") ? PageFromData.AbsPx(thumb, 2) ?? (gutter.Box.Bottom - thumb.Box.Bottom) : (float?)null,
+			};
 			parent.Add(bar);
 			built.Elements[gutter.Key] = bar;
 			built.Links[bar] = new LayoutLink { Node = gutter.Name };
