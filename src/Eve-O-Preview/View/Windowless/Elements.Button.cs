@@ -55,6 +55,13 @@ namespace EveOPreview.View.Windowless
 		/// <summary>A bare button's icon square in logical px (the glyph's own size: 6 for the "×" and "−", 12 for an icon).</summary>
 		public float BareIconSize { get; set; } = 12f;
 
+		/// <summary>
+		/// The look a bare button's record draws it in, whatever its state but hover and press (01's and 03's .gear-btn: a chip with its 1 px
+		/// border at radius 4; .rm: its row's fill and the row's line under it; 07's): null, transparent at rest (the title bar's buttons,
+		/// whose records name no colours).,
+		/// </summary>
+		public BareLook RecordedLook { get; set; }
+
 		/// <summary>A glyph of the glyph rule in place of a text (00's small "▲" button), centred, at its CSS size and weight; or null.</summary>
 		public string Glyph { get; set; }
 
@@ -292,9 +299,18 @@ namespace EveOPreview.View.Windowless
 			}
 			if (this.Style == ButtonStyle.Bare)
 			{
-				// Transparent at rest (the mock-up's tb-btn, wb, ms-x): only a state's look fills it (hover and pressed, 00 2605-2606, 4577-4578)
-				if (fill != rest)
+				BareLook own = this.RecordedLook;
+				bool pointed = (states & (ElementStates.Hovered | ElementStates.Pressed)) != 0;
+				if (own != null)
 				{
+					// The recorded look, a hover's or a press's fill over its own (a disabled one keeps the look its record draws)
+					context.Box(this.Bounds, own.Radius, pointed && fill != rest ? fill : own.Fill.HasValue ? own.Fill.Value : (Ink?)null, own.Border.HasValue ? own.Border.Value : (Ink?)null);
+					BoxElement.PaintSides(context, this.Bounds, own.Sides, false, own.Radius);
+					text = !pointed && own.Ink.HasValue ? own.Ink.Value : text;
+				}
+				else if (fill != rest)
+				{
+					// Transparent at rest (the mock-up's tb-btn, wb, ms-x): only a state's look fills it (hover and pressed, 00 2605-2606, 4577-4578)
 					context.Box(this.Bounds, BareRadius, fill, null);
 				}
 
@@ -339,5 +355,19 @@ namespace EveOPreview.View.Windowless
 
 			context.Text(this.Text, this.FontRole, text, new RectangleF(left + iconWidth, this.Bounds.Top, textWidth, this.Bounds.Height));
 		}
+	}
+
+	/// <summary>A bare button's recorded look (ButtonElement.RecordedLook): its fill, its border all round or its sides, its radius and its glyph's ink.</summary>
+	public sealed class BareLook
+	{
+		public Token? Fill { get; set; }
+
+		public Token? Border { get; set; }
+
+		public (float Width, Token Ink)?[] Sides { get; set; }
+
+		public float Radius { get; set; }
+
+		public Token? Ink { get; set; }
 	}
 }

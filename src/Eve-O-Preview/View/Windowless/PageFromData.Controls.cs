@@ -72,7 +72,21 @@ namespace EveOPreview.View.Windowless
 			return false;
 		}
 
-		// The parts a kind draws itself, in reading order
+		// The parts a kind draws itself, in reading order A bare button's look as its record draws it: its fill and border, or none where it
+		// names no colour (the title bar's buttons, transparent at rest); its glyph's ink from its drawn icon
+		private static BareLook BareLookOf(ElementData data)
+		{
+			Token? fill = PageFromData.TokenOf(data, "fill");
+			(Token? border, (float Width, Token Ink)?[] sides) = PageFromData.BorderOf(data, PageFromData.TokenOf(data, "border"));
+			if (fill == null && border == null && sides == null)
+			{
+				return null;
+			}
+
+			Token? ink = PageFromData.DrawnParts(data).Select(d => PageFromData.TokenOf(d, "text")).FirstOrDefault(t => t.HasValue);
+			return new BareLook { Fill = fill, Border = border, Sides = sides, Radius = data.Radius?[0] ?? 0f, Ink = ink };
+		}
+
 		private static IEnumerable<ElementData> DrawnParts(ElementData data)
 		{
 			return data.Descendants().Skip(1).Where(d => d.DrawnBy == data.Name);

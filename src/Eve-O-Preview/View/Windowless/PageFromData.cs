@@ -410,6 +410,7 @@ namespace EveOPreview.View.Windowless
 						DisabledFill = data.State == nameof(ElementStates.Disabled) ? PageFromData.TokenOf(data, "fill") : null,
 						DisabledBorder = data.State == nameof(ElementStates.Disabled) ? PageFromData.TokenOf(data, "border") : null,
 						DisabledInk = data.State == nameof(ElementStates.Disabled) ? PageFromData.TokenOf(data, "text") : null,
+						RecordedLook = style == ButtonStyle.Bare ? PageFromData.BareLookOf(data) : null,
 					};
 				case nameof(ElementKind.TextField):
 					// A box drawn with its placeholder (.tb.ph, a cell's .clbl-field.empty) or with a value (the rename dialog's name)
