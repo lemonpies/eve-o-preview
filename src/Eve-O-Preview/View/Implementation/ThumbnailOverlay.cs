@@ -483,19 +483,28 @@ namespace EveOPreview.View
 
 		private void ShowBorder(PaintEventArgs e)
 		{
-			int halfSize = (int)Math.Round((double)(_showBorderWidth / 2), 0);
+			ThumbnailOverlay.PaintBorder(e.Graphics, ClientSize, _showBorderColour, _showBorderWidth, _showBorderStyle);
+		}
+
+		// The highlight: a line of thickness t covering exactly the outer t pixels on all four sides. The pens are centred on the
+		// rectangle (t - 1) / 2 in from the edge: GDI+ puts a pixel's centre on the whole coordinate, so an odd t is centred on a
+		// pixel and an even t on the line between two, which is the half-pixel the old t / 2 (whole) missed. The glow is centred on
+		// the same rectangle. Internal so the tests can paint it into a bitmap
+		internal static void PaintBorder(Graphics g, Size size, Color colour, int thickness, OutlineStyle style)
+		{
+			float half = (thickness - 1) / 2F;
 
 			// glow
 			for (int i = 4; i >= 1; i--)
 			{
-				using (Pen glowPen = new Pen(Color.FromArgb(15 / i, _showBorderColour), _showBorderWidth + (i * 2)))
-					e.Graphics.DrawRectangle(glowPen, halfSize, halfSize, ClientSize.Width - _showBorderWidth, ClientSize.Height - _showBorderWidth);
+				using (Pen glowPen = new Pen(Color.FromArgb(15 / i, colour), thickness + (i * 2)))
+					g.DrawRectangle(glowPen, half, half, size.Width - thickness, size.Height - thickness);
 			}
 
 			// main border
-			using (Pen pp = ThumbnailOverlay.BorderPen(_showBorderColour, _showBorderWidth, _showBorderStyle))
+			using (Pen pp = ThumbnailOverlay.BorderPen(colour, thickness, style))
 			{
-				e.Graphics.DrawRectangle(pp, halfSize, halfSize, ClientSize.Width - _showBorderWidth, ClientSize.Height - _showBorderWidth);
+				g.DrawRectangle(pp, half, half, size.Width - thickness, size.Height - thickness);
 			}
 		}
 
@@ -597,23 +606,28 @@ namespace EveOPreview.View
 			}
 		}
 
-		private static void DrawCornerLines(Graphics g, Pen pen, int left, int top, int right, int bottom, int hLen, int vLen)
+		// The markers' border lines: an even pen is centred on a whole coordinate, which GDI+ rounds half a pixel to the right and
+		// down; the lines go half a pixel up and left then, so the line sits evenly on its coordinate. Internal for the tests
+		internal static void DrawCornerLines(Graphics g, Pen pen, int left, int top, int right, int bottom, int hLen, int vLen)
 		{
+			float shift = ((int)pen.Width % 2 == 0) ? -0.5F : 0F;
+			float l = left + shift, t = top + shift, r = right + shift, b = bottom + shift;
+
 			// TOP
-			g.DrawLine(pen, left, top, left + (hLen / 2), top);
-			g.DrawLine(pen, right - (hLen / 2), top, right, top);
+			g.DrawLine(pen, l, t, l + (hLen / 2), t);
+			g.DrawLine(pen, r - (hLen / 2), t, r, t);
 
 			// BOTTOM
-			g.DrawLine(pen, left, bottom, left + (hLen / 2), bottom);
-			g.DrawLine(pen, right - (hLen / 2), bottom, right, bottom);
+			g.DrawLine(pen, l, b, l + (hLen / 2), b);
+			g.DrawLine(pen, r - (hLen / 2), b, r, b);
 
 			// LEFT
-			g.DrawLine(pen, left, top, left, top + (vLen / 2));
-			g.DrawLine(pen, left, bottom - (vLen / 2), left, bottom);
+			g.DrawLine(pen, l, t, l, t + (vLen / 2));
+			g.DrawLine(pen, l, b - (vLen / 2), l, b);
 
 			// RIGHT
-			g.DrawLine(pen, right, top, right, top + (vLen / 2));
-			g.DrawLine(pen, right, bottom - (vLen / 2), right, bottom);
+			g.DrawLine(pen, r, t, r, t + (vLen / 2));
+			g.DrawLine(pen, r, b - (vLen / 2), r, b);
 		}
 
 		private void ShowCycleGroupIndicator(PaintEventArgs e)
