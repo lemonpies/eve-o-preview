@@ -620,17 +620,18 @@ namespace EveOPreview.View.Windowless
 			string variant = this.Selected ? "Selected" : this.PopupRow ? "Popup" : this.Alternate ? "Alternate" : "Plain";
 			(back, Ink line, Ink text) = Palette.Resolve(ElementKind.ListRow, variant, this.State, back, Token.RowLine, Token.RowName);
 			Rectangle device = context.Device(this.Bounds);
-			if (!this.PopupRow || this.Selected || back != rest)
+			RowRecordLook recorded = this.Recorded != null && this.Recorded.Selected == this.Selected && back == rest ? this.Recorded : null;
+			if (recorded != null ? recorded.Fill.HasValue : !this.PopupRow || this.Selected || back != rest)
 			{
-				context.FillDevice(device, back);
+				context.FillDevice(device, recorded != null ? recorded.Fill.Value : back);
 			}
 
 			if (this.BottomLine && !this.PopupRow)
 			{
-				context.HorizontalHairline(device, false, line);
+				context.HorizontalHairline(device, false, recorded?.Line is Token own ? own : line);
 			}
-			// A drop-down's row has no bar: the view draws its strip (.dd-item.cur::before)
-			if (this.Selected && !this.PopupRow)
+			// A drop-down's row has no bar: the view draws its strip (.dd-item.cur::before); nor has a row whose list draws its own
+			if (this.Selected && !this.PopupRow && this.Recorded?.OwnStrip != true)
 			{
 				// The bar stands 5 px inside the row above its 1 px line (06 159-160: top 5, bottom 5 of the padding box; 31.69 in a 42.69 row, 06 476)
 				context.Box(new RectangleF(this.Bounds.Left + BarLeft, this.Bounds.Top + BarInset, BarWidth, this.Bounds.Height - 1f - (2 * BarInset)), BarRadius, Token.RowSelectedBar, null);

@@ -113,6 +113,18 @@ namespace EveOPreview.View.Windowless
 			{
 				sample.DrawnHeight = data.Box.Height;
 				sample.BottomLine = data.Border != null && data.Border[2] > 0f;
+				// The fill and line its record names, in the state it draws it in (00's font picker rows show the list's back at rest, their
+				// lines and strip as drawn); a drop-down's drawn row keeps its own (PopupRow)
+				if (!sample.PopupRow)
+				{
+					sample.Recorded = new RowRecordLook
+					{
+						Selected = data.State != null && data.State.Contains(nameof(ElementStates.Selected), StringComparison.Ordinal),
+						Fill = PageFromData.TokenOf(data, "fill"),
+						Line = PageFromData.TokenOf(data, "border"),
+						OwnStrip = list.Descendants().Any(d => d.Kind == nameof(ElementKind.ListRow) && d.Shadow != null && d.Shadow.Inset && d.Shadow.X > 0f),
+					};
+				}
 			}
 
 			if (element == null)
@@ -529,6 +541,7 @@ namespace EveOPreview.View.Windowless
 				LineHeight = text.LineHeight ?? (line[3] - line[1]),
 				RightInset = row.PadAt(1) + row.BorderAt(1),
 				Cut = text.Ellipsis,
+				Italic = text.Italic,
 			};
 		}
 
