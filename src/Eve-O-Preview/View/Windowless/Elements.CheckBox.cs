@@ -122,6 +122,13 @@ namespace EveOPreview.View.Windowless
 		/// <summary>A filled box whose focus ring goes round its box only, not its label (04's .cb with .box.foc-out; the batch-1 brief's N1).</summary>
 		public bool RingOnBox { get; set; }
 
+		/// <summary>
+		/// The fill, border and tick the record draws the box with, and the state it draws them in (ticked or not, greyed or not), or null: in
+		/// that state the box takes them over its page's, as a box or a label takes its record's (00's .cell-cb.on: 2,132,199 in both themes;
+		/// the coordinator 2026-12-09 07:03)
+		/// </summary>
+		public (bool Checked, bool Disabled, Token? Back, Token? Border, Token? Tick)? DrawnLook { get; set; }
+
 		public override void Click(PointF point)
 		{
 			this.Activate();
@@ -174,8 +181,20 @@ namespace EveOPreview.View.Windowless
 			}
 		}
 
-		// The box's back, border and tick and the label's colour, as the style's page draws them ticked or not, disabled or not
+		// The box's back, border and tick and the label's colour: the record's where it draws the box in this state, else its page's
 		private (Token Back, Token Border, Token Tick, Token Label) Tokens(bool disabled)
+		{
+			(Token back, Token border, Token tick, Token label) = this.PageTokens(disabled);
+			if (this.DrawnLook is var drawn && drawn.HasValue && drawn.Value.Checked == this._checked && drawn.Value.Disabled == disabled)
+			{
+				return (drawn.Value.Back ?? back, drawn.Value.Border ?? border, drawn.Value.Tick ?? tick, label);
+			}
+
+			return (back, border, tick, label);
+		}
+
+		// The box's back, border and tick and the label's colour, as the style's page draws them ticked or not, disabled or not
+		private (Token Back, Token Border, Token Tick, Token Label) PageTokens(bool disabled)
 		{
 			if (this.Cell != null)
 			{
