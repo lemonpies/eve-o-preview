@@ -37,6 +37,9 @@ namespace EveOPreview.View.Windowless
 
 			// The picker the view's Select colour parts share (PageFromData.PickerPart), made with the first of them
 			internal ColorPickerBody Picker { get; set; }
+
+			// Each recorded element's place in the view's document, depth first (Element.DocumentIndex)
+			internal Dictionary<ElementData, int> Document { get; set; }
 		}
 
 		/// <summary>
@@ -47,6 +50,7 @@ namespace EveOPreview.View.Windowless
 		{
 			LayoutTexts source = texts ?? LayoutPass.LocaleText;
 			Built built = new Built { SampleRows = sampleRows, Page = view.Page };
+			built.Document = view.Elements.Select((e, i) => (e, i)).ToDictionary(p => p.e, p => p.i);
 			// The window's rounded edge, as the mock-up's window cuts it (its radius with overflow hidden): outside it the canvas shows the
 			// window's border colour, as DialogWindow's canvas does
 			if (view.Root.Radius != null && view.Root.Radius[0] > 0f)
@@ -123,6 +127,7 @@ namespace EveOPreview.View.Windowless
 
 			element.Shadow = PageFromData.ShadowOf(data);
 			PageFromData.TakeLookVariant(element, data, built);
+			element.DocumentIndex = built.Document != null && built.Document.TryGetValue(data, out int place) ? place : (int?)null;
 			parent.Add(element);
 			if (parent is NineCellElement nine && NineCellElement.PartOf(data) is NinePart part)
 			{

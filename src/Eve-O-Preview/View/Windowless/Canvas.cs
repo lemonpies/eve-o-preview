@@ -332,8 +332,8 @@ namespace EveOPreview.View.Windowless
 
 		// --- The keyboard (README section 6) ---
 
-		/// <summary>The live focusable elements in reading order: the Tab stops.</summary>
-		public IReadOnlyList<Element> TabStops => this.Elements.Where(e => e.Focusable && e.IsLive).ToList();
+		/// <summary>The live focusable elements in reading order (the document's, Element.InReadingOrder): the Tab stops.</summary>
+		public IReadOnlyList<Element> TabStops => this._root.InReadingOrder().Skip(1).Where(e => e.Focusable && e.IsLive).ToList();
 
 		/// <summary>Gives an element the keyboard focus (null: none); the real focus goes to its hidden control, or to the canvas.</summary>
 		public void FocusElement(Element element)
