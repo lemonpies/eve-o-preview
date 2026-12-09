@@ -191,11 +191,26 @@ namespace EveOPreview.View.Windowless
 			return open.Count == 0 || open.Any(r => PageFromData.HasClass(r, "prs"));
 		}
 
-		// A drop-down's record drawn open: in its open or pressed state, or beside its view's open list (.dd-popup)
+		// A drop-down's record drawn open: in its open or pressed state, or with its own list drawn open (OwnListDrawn)
 		private static bool DrawnOpen(ElementData data)
 		{
 			return data.State == nameof(ElementStates.Open) || PageFromData.HasClass(data, "open") || PageFromData.HasClass(data, "prs")
-				|| PageFromData.TopOf(data).Descendants().Any(d => PageFromData.HasClass(d, "dd-popup"));
+				|| PageFromData.OwnListDrawn(data);
+		}
+
+		// Its own open list: a .dd-popup after it among its siblings, before the next drop-down there, as the box and the list it opens stand
+		// side by side (06's view 18: .cmb and its .dd-popup in .src-pick-row). Another drop-down's open list in the view is not its own
+		// (review, finding 2)
+		private static bool OwnListDrawn(ElementData data)
+		{
+			if (data.Parent == null)
+			{
+				return false;
+			}
+
+			return data.Parent.Children.SkipWhile(c => !ReferenceEquals(c, data)).Skip(1)
+				.TakeWhile(c => c.Kind != nameof(ElementKind.DropDown))
+				.Any(c => PageFromData.HasClass(c, "dd-popup"));
 		}
 
 		// A node's children in the order they are painted: an absolutely placed child over its in-flow siblings, as CSS paints a positioned
