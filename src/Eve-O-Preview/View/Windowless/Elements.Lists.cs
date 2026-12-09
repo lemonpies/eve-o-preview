@@ -51,8 +51,11 @@ namespace EveOPreview.View.Windowless
 
 		public override bool ClipsChildren => true;
 
-		// The rows stop at the list's rounded inside, as the browser clips them (the reference renders' row corners)
-		internal override float ClipRadius => BoxRadius;
+		// The rows stop at the list's rounded inside, as the browser clips them (the reference renders' row corners); a list with no border
+		// of its own clips at its square edge, inside the frame that holds it
+		internal override float ClipRadius => this.Edge > 0f ? BoxRadius : 0f;
+
+		internal override bool ClipsInsideHairline => this.Edge > 0f;
 
 		public override AccessibleRole Role => AccessibleRole.List;
 
@@ -125,11 +128,20 @@ namespace EveOPreview.View.Windowless
 		public float ScrollOffset => this._scroll;
 
 		/// <summary>The space above the first row and below the last, inside the border (an open list's 2 px, .dd-list).</summary>
-		protected virtual float RowsInset => 0f;
+		protected virtual float RowsInset => this.RowsPad;
 
-		private float InnerTop => this.Bounds.Top + 1f + this.RowsInset;
+		/// <summary>The rows' padding above the first and below the last where the data draws one (06's .dd-list drawn open on the page: 2 px).</summary>
+		public float RowsPad { get; set; }
 
-		private float InnerHeight => Math.Max(0f, this.Bounds.Height - 2f - (2f * this.RowsInset));
+		/// <summary>
+		/// The list's border: 1 px, none where the data draws none round the rows (06's .dd-list, whose .dd-popup draws the frame; 02's
+		/// .st-rows): then the list paints no frame and its rows start at its edge
+		/// </summary>
+		public float Edge { get; set; } = 1f;
+
+		private float InnerTop => this.Bounds.Top + this.Edge + this.RowsInset;
+
+		private float InnerHeight => Math.Max(0f, this.Bounds.Height - (2f * this.Edge) - (2f * this.RowsInset));
 
 		/// <summary>A row's height at a width of the rows: its drawn row's, else the list's one row height, unless a list's rows wrap (the search's results).</summary>
 		protected virtual float HeightOf(ListRowElement row, float width)
@@ -137,7 +149,7 @@ namespace EveOPreview.View.Windowless
 			return row.DrawnHeight ?? this.RowHeight;
 		}
 
-		private float RowsWidth(bool scrolls) => this.Bounds.Width - 2f - (scrolls ? ScrollBarWidth : 0f);
+		private float RowsWidth(bool scrolls) => this.Bounds.Width - (2f * this.Edge) - (scrolls ? ScrollBarWidth : 0f);
 
 		private float ContentHeightAt(float width) => this.Rows.Sum(row => this.HeightOf(row, width));
 
@@ -163,7 +175,7 @@ namespace EveOPreview.View.Windowless
 
 		/// <summary>The scroll bar's gutter in logical px (empty while the rows fit).</summary>
 		public RectangleF ScrollBarBounds => this.Scrolls
-			? new RectangleF(this.Bounds.Right - 1f - ScrollBarWidth, this.Bounds.Top + 1f, ScrollBarWidth, Math.Max(0f, this.Bounds.Height - 2f))
+			? new RectangleF(this.Bounds.Right - this.Edge - ScrollBarWidth, this.Bounds.Top + this.Edge, ScrollBarWidth, Math.Max(0f, this.Bounds.Height - (2f * this.Edge)))
 			: RectangleF.Empty;
 
 		/// <summary>The thumb in logical px (empty while the rows fit): as long as the part shown, where it is.</summary>
@@ -209,7 +221,7 @@ namespace EveOPreview.View.Windowless
 				for (int i = 0; i < rows.Count; i++)
 				{
 					float height = this.HeightOf(rows[i], width);
-					rows[i].MoveTo(new RectangleF(this.Bounds.Left + 1f, top, width, height));
+					rows[i].MoveTo(new RectangleF(this.Bounds.Left + this.Edge, top, width, height));
 					top += height;
 				}
 			}
@@ -494,8 +506,12 @@ namespace EveOPreview.View.Windowless
 
 		public override void Paint(PaintContext context)
 		{
-			(Ink fill, Ink border, Ink _) = Palette.Resolve(ElementKind.ListBox, this.State, this.FrameFill ?? Token.ListBack, this.FrameBorder ?? Token.ListBorder, Token.Text);
-			context.Box(this.Bounds, BoxRadius, fill, border);
+			if (this.Edge > 0f)
+			{
+				(Ink fill, Ink border, Ink _) = Palette.Resolve(ElementKind.ListBox, this.State, this.FrameFill ?? Token.ListBack, this.FrameBorder ?? Token.ListBorder, Token.Text);
+				context.Box(this.Bounds, BoxRadius, fill, border);
+			}
+
 			this.PaintScrollBar(context);
 		}
 

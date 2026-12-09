@@ -425,6 +425,9 @@ namespace EveOPreview.View.Windowless
 						// The frame the data draws (the search results popup's PopupBack, PopupBorder), else the list's own
 						FrameFill = PageFromData.TokenOf(data, "fill"),
 						FrameBorder = PageFromData.TokenOf(data, "border"),
+						// No frame where the data draws no border (06's .dd-list in its .dd-popup), and the rows' padding it draws
+						Edge = (data.Border?.Any(w => w > 0f) ?? false) || data.BorderSides != null ? 1f : 0f,
+						RowsPad = data.PadAt(0),
 					};
 				case nameof(ElementKind.SideMenu):
 					return new SideMenuElement(data.Name);
