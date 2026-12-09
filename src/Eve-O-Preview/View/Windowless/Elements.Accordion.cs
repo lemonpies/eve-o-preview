@@ -187,46 +187,41 @@ namespace EveOPreview.View.Windowless
 			context.Box(this.Bounds, ItemRadius, back, border);
 
 			// The header and the body inside the item's rounded border ("overflow: hidden" with radius 6)
-			Graphics g = context.Graphics;
-			GraphicsState state = g.Save();
 			Rectangle inside = Rectangle.Inflate(context.Device(this.Bounds), -context.Hairline, -context.Hairline);
-			using (GraphicsPath clip = PaintContext.RoundedPath(inside, Math.Max(0, context.Px(ItemRadius) - context.Hairline)))
+			context.Clipped(new RoundedClip(inside, Math.Max(0, context.Px(ItemRadius) - context.Hairline), CombineMode.Intersect), inside, (c, _) =>
 			{
-				context.ClipTo(clip, CombineMode.Intersect);
 				RectangleF h = this.HeaderBounds;
 				if (open)
 				{
-					context.FillRect(new RectangleF(h.Left, h.Bottom, h.Width, Math.Max(0f, this.Bounds.Bottom - 1f - h.Bottom)), Token.AccordionBody);
+					c.FillRect(new RectangleF(h.Left, h.Bottom, h.Width, Math.Max(0f, this.Bounds.Bottom - 1f - h.Bottom)), Token.AccordionBody);
 				}
 
-				context.FillRect(h, header);
+				c.FillRect(h, header);
 				if (open)
 				{
-					context.HorizontalHairline(context.Device(h), false, Token.AccordionOpenLine);
+					c.HorizontalHairline(c.Device(h), false, Token.AccordionOpenLine);
 				}
 
 				RectangleF box = new RectangleF(h.Left + Padding, h.Top + ((h.Height - ArrowBox) / 2f), ArrowBox, ArrowBox);
 				if (disabled)
 				{
-					context.Glyph(DisabledMark, MarkSize, false, mark, box);
+					c.Glyph(DisabledMark, MarkSize, false, mark, box);
 				}
 				else
 				{
-					AccordionElement.PaintArrow(context, box, open, mark);
+					AccordionElement.PaintArrow(c, box, open, mark);
 				}
 
 				float left = box.Right + Gap;
-				float valueWidth = string.IsNullOrEmpty(this.ValueText) ? 0f : MockupText.Width(this.ValueText, context.Font(FontRole.Small)) / context.Scale;
+				float valueWidth = string.IsNullOrEmpty(this.ValueText) ? 0f : MockupText.Width(this.ValueText, c.Font(FontRole.Small)) / c.Scale;
 				float right = h.Right - Padding;
 				if (valueWidth > 0f)
 				{
-					context.Text(this.ValueText, FontRole.Small, value, new RectangleF(right - valueWidth, h.Top, valueWidth, h.Height));
+					c.Text(this.ValueText, FontRole.Small, value, new RectangleF(right - valueWidth, h.Top, valueWidth, h.Height));
 				}
 
-				context.Text(this.Text, FontRole.SectionTitle, title, new RectangleF(left, h.Top, Math.Max(0f, right - valueWidth - Gap - left), h.Height));
-			}
-
-			g.Restore(state);
+				c.Text(this.Text, FontRole.SectionTitle, title, new RectangleF(left, h.Top, Math.Max(0f, right - valueWidth - Gap - left), h.Height));
+			});
 		}
 
 		// The mock-up's #i-arr-r and #i-arr-d (viewBox 10 x 10: a 1.35 wide stroke, round ends and joins), drawn 10 px in the middle of the box

@@ -29,7 +29,10 @@ namespace EveOPreview.View.Windowless
 
 			public Dictionary<Element, LayoutLink> Links { get; } = new Dictionary<Element, LayoutLink>();
 
-			/// <summary>Whether the mock-up's sample rows were built (the pictures only).</summary>
+			/// <summary>
+			/// Whether the mock-up's sample data was fed (the pictures only, README 8 point 8): its sample rows, and the drawn places of the parts
+			/// a user moves (a reticle, a list's thumb), which a live window places by its state (drift C11)
+			/// </summary>
 			public bool SampleRows { get; set; }
 
 			/// <summary>The page whose view was built (ViewData.Page), or none.</summary>
@@ -174,6 +177,40 @@ namespace EveOPreview.View.Windowless
 					child.Visible = accordion.Open;
 				}
 			}
+		}
+
+		/// <summary>
+		/// Whether a drop-down draws its pressed look while its list is open: as the element's own records across its page's views draw it
+		/// open (drift C10; the page wins over 00's shared .cmb.prs): pressed where one of them draws it so (.prs: 06's profile icon list),
+		/// plain where they draw it open without (06's import preview, view 18, so its view 17 opens plain too; 01's refused-key .cmb.open).
+		/// A drop-down its page never draws open opens as 00 draws it, pressed
+		/// </summary>
+		private static bool PressedWhileOpenOf(ElementData data)
+		{
+			List<ElementData> open = (data.Records ?? new[] { data }).Where(PageFromData.DrawnOpen).ToList();
+			return open.Count == 0 || open.Any(r => PageFromData.HasClass(r, "prs"));
+		}
+
+		// A drop-down's record drawn open: in its open or pressed state, or with its own list drawn open (OwnListDrawn)
+		private static bool DrawnOpen(ElementData data)
+		{
+			return data.State == nameof(ElementStates.Open) || PageFromData.HasClass(data, "open") || PageFromData.HasClass(data, "prs")
+				|| PageFromData.OwnListDrawn(data);
+		}
+
+		// Its own open list: a .dd-popup after it among its siblings, before the next drop-down there, as the box and the list it opens stand
+		// side by side (06's view 18: .cmb and its .dd-popup in .src-pick-row). Another drop-down's open list in the view is not its own
+		// (review, finding 2)
+		private static bool OwnListDrawn(ElementData data)
+		{
+			if (data.Parent == null)
+			{
+				return false;
+			}
+
+			return data.Parent.Children.SkipWhile(c => !ReferenceEquals(c, data)).Skip(1)
+				.TakeWhile(c => c.Kind != nameof(ElementKind.DropDown))
+				.Any(c => PageFromData.HasClass(c, "dd-popup"));
 		}
 
 		// A node's children in the order they are painted: an absolutely placed child over its in-flow siblings, as CSS paints a positioned
@@ -433,10 +470,9 @@ namespace EveOPreview.View.Windowless
 					return new DropDownElement(data.Name)
 					{
 						Enabled = data.State != nameof(ElementStates.Disabled),
-						// Its "▼"'s colour as the record draws it, and its look while open: plain where its view draws its list open beside a box
-						// without .prs (06's view 18)
+						// Its "▼"'s colour as the record draws it, and its look while open as its own records draw it open (PressedWhileOpenOf)
 						ArrowInk = PageFromData.DrawnParts(data).Where(d => PageFromData.HasClass(d, "ca")).Select(d => PageFromData.TokenOf(d, "text")).FirstOrDefault(),
-						PressedWhileOpen = PageFromData.HasClass(data, "prs") || !PageFromData.TopOf(data).Descendants().Any(d => PageFromData.HasClass(d, "dd-popup")),
+						PressedWhileOpen = PageFromData.PressedWhileOpenOf(data),
 					};
 				case nameof(ElementKind.ListBox):
 					// The list's row height is its first drawn row's; a sample row or a template row is as high as its own drawn row
@@ -457,9 +493,10 @@ namespace EveOPreview.View.Windowless
 						RowsPad = data.PadAt(0),
 					};
 
-					// The thumb where the record draws it in its gutter (00's .vsb .thumb)
+					// The thumb where the record draws it in its gutter (00's .vsb .thumb), with the sample data only: a live list places it by
+					// its scroll (drift C11)
 					ElementData thumb = PageFromData.DrawnParts(data).FirstOrDefault(d => d.Name.Split('#')[0] == "thumb" && d.Parent != null);
-					if (thumb != null)
+					if (thumb != null && built != null && built.SampleRows)
 					{
 						list.DrawThumbAt(thumb.Box.Y - thumb.Parent.Box.Y, thumb.Box.Height);
 					}

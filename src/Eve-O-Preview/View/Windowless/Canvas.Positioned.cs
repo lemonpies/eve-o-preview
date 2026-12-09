@@ -16,9 +16,10 @@ namespace EveOPreview.View.Windowless
 		// The paint pass whose positioned elements wait for the in-flow ones: the context of the canvas's own pass, null outside it
 		private PaintContext _liftContext;
 
-		// The positioned elements met in the pass, in document order, with the clip their ancestors set: its bounds, and the region itself, a
-		// rounded ancestor's corners included (the review)
-		private List<(Element Element, Rectangle Clip, Region Region)> _lifted;
+		// The positioned elements met in the pass, in document order, with the clip their ancestors set: its bounds, the region itself, a
+		// rounded ancestor's corners included (the review), and the rounded clips it is inside, whose corners are blended
+		// (PaintContext.ClipToKeep, drift A4)
+		private List<(Element Element, Rectangle Clip, Region Region, RoundedClip[] Rounded)> _lifted;
 
 		// The canvas's positioned elements in document order, until the tree or a flag changes (the review: each pointer move walked every
 		// element)
@@ -30,7 +31,7 @@ namespace EveOPreview.View.Windowless
 		private void PaintInFlowThenPositioned(PaintContext context, Rectangle clip)
 		{
 			this._liftContext = context;
-			this._lifted = new List<(Element, Rectangle, Region)>();
+			this._lifted = new List<(Element, Rectangle, Region, RoundedClip[])>();
 			try
 			{
 				foreach (Element child in this.Root.Children)
@@ -41,18 +42,18 @@ namespace EveOPreview.View.Windowless
 				// One lifted inside another waits for it: it is added while its owner is painted, after it
 				for (int i = 0; i < this._lifted.Count; i++)
 				{
-					(Element element, Rectangle under, Region region) = this._lifted[i];
+					(Element element, Rectangle under, Region region, RoundedClip[] rounded) = this._lifted[i];
 					System.Drawing.Drawing2D.GraphicsState state = context.Graphics.Save();
 					context.Graphics.SetClip(region, System.Drawing.Drawing2D.CombineMode.Replace);
 					this._liftedNow = element;
-					this.PaintElement(context, element, under);
+					context.Clipped(rounded, under, (c, where) => this.PaintElement(c, element, where));
 					context.Graphics.Restore(state);
 				}
 			}
 			finally
 			{
 				// Ends the pass's state whatever happened in it: a later pass or a part painted alone (PaintChild) paints in place
-				foreach ((Element _, Rectangle _, Region region) in this._lifted)
+				foreach ((Element _, Rectangle _, Region region, RoundedClip[] _) in this._lifted)
 				{
 					region.Dispose();
 				}
@@ -66,13 +67,20 @@ namespace EveOPreview.View.Windowless
 		// Whether the element waits for the in-flow ones (it was taken into the list), or is painted now
 		private bool Lifts(PaintContext context, Element element, Rectangle clip)
 		{
-			if (!element.Positioned || this._lifted == null || !ReferenceEquals(context, this._liftContext) || ReferenceEquals(element, this._liftedNow))
+			if (!element.Positioned || this._lifted == null || ReferenceEquals(element, this._liftedNow))
 			{
 				return false;
 			}
 
+			if (!ReferenceEquals(context, this._liftContext))
+			{
+				// A rounded clip's corner layer in the pass (PaintContext.Clipped) leaves it out: the pass paints it at its end, its corners with it
+				return this._liftContext != null && ReferenceEquals(context.Root, this._liftContext);
+			}
+
 			// The Graphics' clip here is every ancestor's, rounded corners included (Canvas.PaintElement): a copy kept for the pass's end
-			this._lifted.Add((element, clip, context.Graphics.Clip));
+			(Region region, RoundedClip[] rounded) = context.ClipToKeep();
+			this._lifted.Add((element, clip, region, rounded));
 			return true;
 		}
 

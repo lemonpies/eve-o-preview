@@ -345,7 +345,8 @@ namespace EveOPreview.View.Windowless
 			/// <summary>
 			/// Places the reticle where the drawing does, as fractions of the field's inside, until the colour moves (00's .cp-ret stands at
 			/// left 77 %, top 22 % over #38BDF8, whose value puts it at 3 %; the coordinator's 10:02:44Z answer: a specimen draws it there, a
-			/// colour the user moves places it by its state)
+			/// colour the user moves places it by its state). Fed with the mock-up's sample data only: a live picker never calls it (drift C11,
+			/// README 8 point 8)
 			/// </summary>
 			public void DrawReticleAt(PointF place)
 			{
@@ -543,19 +544,17 @@ namespace EveOPreview.View.Windowless
 				Rectangle device = context.Device(this.Bounds);
 				int radius = context.Px(Radius);
 				Rectangle inside = Rectangle.Inflate(device, -context.Hairline, -context.Hairline);
-				Graphics g = context.Graphics;
-				GraphicsState state = g.Save();
-				using (GraphicsPath clip = PaintContext.RoundedPath(inside, Math.Max(0, radius - context.Hairline)))
 				using (SolidBrush old = new SolidBrush(this._picker.Old))
 				using (SolidBrush now = new SolidBrush(this._picker.Colour))
 				{
-					context.ClipTo(clip, CombineMode.Intersect);
-					int half = inside.Width / 2;
-					g.FillRectangle(old, new Rectangle(inside.Left, inside.Top, half, inside.Height));
-					g.FillRectangle(now, new Rectangle(inside.Left + half, inside.Top, inside.Width - half, inside.Height));
+					context.Clipped(new RoundedClip(inside, Math.Max(0, radius - context.Hairline), CombineMode.Intersect), inside, (c, _) =>
+					{
+						int half = inside.Width / 2;
+						c.Graphics.FillRectangle(old, new Rectangle(inside.Left, inside.Top, half, inside.Height));
+						c.Graphics.FillRectangle(now, new Rectangle(inside.Left + half, inside.Top, inside.Width - half, inside.Height));
+					});
 				}
 
-				g.Restore(state);
 				context.RingDevice(device, radius, inside, Math.Max(0, radius - context.Hairline), context.Palette[Token.PickerCompareBorder]);
 			}
 		}

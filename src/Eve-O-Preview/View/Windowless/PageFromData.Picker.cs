@@ -25,10 +25,11 @@ namespace EveOPreview.View.Windowless
 			switch (data.Kind)
 			{
 				case nameof(ElementKind.ColorField):
-					// The reticle where the record draws it (.cp-ret: its middle in the field's inside, inside the 1 px border),
+					// The reticle where the record draws it (.cp-ret: its middle in the field's inside, inside the 1 px border); with the
+					// sample data only: a live picker places it by its colour (drift C11)
 					ColorPickerBody.ColorFieldElement field = new ColorPickerBody.ColorFieldElement(picker, data.Name);
 					ElementData reticle = PageFromData.DrawnParts(data).FirstOrDefault(d => d.Name.Split('#')[0] == "cp-ret");
-					if (reticle != null && data.Box.Width > 2f && data.Box.Height > 2f)
+					if (reticle != null && built != null && built.SampleRows && data.Box.Width > 2f && data.Box.Height > 2f)
 					{
 						field.DrawReticleAt(new PointF(
 							(reticle.Box.X + (reticle.Box.Width / 2f) - data.Box.X - 1f) / (data.Box.Width - 2f),

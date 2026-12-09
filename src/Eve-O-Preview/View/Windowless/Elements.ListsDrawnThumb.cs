@@ -30,7 +30,10 @@ namespace EveOPreview.View.Windowless
 			}
 		}
 
-		/// <summary>Draws the thumb at its drawn top in the gutter (logical px) and length until the list scrolls.</summary>
+		/// <summary>
+		/// Draws the thumb at its drawn top in the gutter (logical px) and length until the list scrolls. Fed with the mock-up's sample data
+		/// only: a live list never calls it (drift C11, README 8 point 8)
+		/// </summary>
 		public void DrawThumbAt(float top, float length)
 		{
 			this._drawnThumb = (top, length);

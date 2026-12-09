@@ -300,20 +300,17 @@ namespace EveOPreview.View.Windowless
 			context.Box(this.Bounds, FieldRadius, back, border);
 
 			// The column inside the box's rounded border (the mock-up's "overflow: hidden" with radius 5)
-			Graphics g = context.Graphics;
-			GraphicsState state = g.Save();
 			Rectangle inside = Rectangle.Inflate(context.Device(this.Bounds), -context.Hairline, -context.Hairline);
-			using (GraphicsPath clip = PaintContext.RoundedPath(inside, Math.Max(0, context.Px(FieldRadius) - context.Hairline)))
+			context.Clipped(new RoundedClip(inside, Math.Max(0, context.Px(FieldRadius) - context.Hairline), CombineMode.Intersect), inside, (c, _) =>
 			{
-				context.ClipTo(clip, CombineMode.Intersect);
 				RectangleF arrows = this.ArrowBounds;
-				Rectangle device = context.Device(arrows);
+				Rectangle device = c.Device(arrows);
 				if (column.HasValue)
 				{
-					context.FillDevice(device, column.Value);
+					c.FillDevice(device, column.Value);
 				}
 
-				context.VerticalHairline(device, true, line);
+				c.VerticalHairline(device, true, line);
 				float middle = arrows.Top + (arrows.Height / 2f);
 				float left = arrows.Left + 1f;
 				RectangleF up = new RectangleF(left, middle - GlyphLine, arrows.Right - left, GlyphLine);
@@ -326,16 +323,15 @@ namespace EveOPreview.View.Windowless
 				StateLook look = lit == 0 ? null : Palette.Look(ElementKind.NumberBox, compact ? "CompactArrow" : "Arrow", this._arrowDown != 0 ? StateSlot.Pressed : StateSlot.Hover);
 				if (look?.Fill is Ink fill)
 				{
-					context.FillRect(lit > 0 ? up : down, fill);
+					c.FillRect(lit > 0 ? up : down, fill);
 					Ink lifted = look.Text ?? glyph;
 					(upGlyph, downGlyph) = lit > 0 ? (lifted, upGlyph) : (downGlyph, lifted);
 				}
 
-				context.Glyph(Up, GlyphSize, false, upGlyph, up);
-				context.Glyph(Down, GlyphSize, false, downGlyph, down);
-			}
+				c.Glyph(Up, GlyphSize, false, upGlyph, up);
+				c.Glyph(Down, GlyphSize, false, downGlyph, down);
+			});
 
-			g.Restore(state);
 			return text;
 		}
 	}
