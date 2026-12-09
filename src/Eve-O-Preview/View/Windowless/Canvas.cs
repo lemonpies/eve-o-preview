@@ -207,11 +207,7 @@ namespace EveOPreview.View.Windowless
 			PaintContext context = new PaintContext(graphics, this.EngineScale, this.Palette, this._language);
 			Rectangle whole = new Rectangle(Point.Empty, this.ClientSize);
 			context.FillDevice(whole, this.Background);
-			foreach (Element child in this.Root.Children)
-			{
-				this.PaintElement(context, child, Rectangle.Inflate(clip, 1, 1));
-			}
-
+			this.PaintInFlowThenPositioned(context, Rectangle.Inflate(clip, 1, 1));
 			this.PaintFocus(context);
 			this.PaintDrop(context);
 			this.PaintFloat(context);
@@ -224,7 +220,7 @@ namespace EveOPreview.View.Windowless
 		// An element, then its children in order; a list's rows inside its border only
 		private void PaintElement(PaintContext context, Element element, Rectangle clip)
 		{
-			if (!element.Visible)
+			if (!element.Visible || this.Lifts(context, element, clip))
 			{
 				return;
 			}
@@ -307,7 +303,7 @@ namespace EveOPreview.View.Windowless
 		/// <summary>A child as the canvas paints it, with what it holds, for an element that paints its children itself (Element.PaintChildren).</summary>
 		internal void PaintChild(PaintContext context, Element child, Rectangle clip)
 		{
-			this.PaintElement(context, child, clip);
+			this.PaintInPlace(context, child, clip);
 		}
 
 		internal void InvalidateElement(Element element)

@@ -47,12 +47,14 @@ namespace EveOPreview.View.Windowless
 			{
 				if (walk.ClipsChildren && (!ReferenceEquals(walk, focused) || target.Value.Bounds != walk.Bounds))
 				{
-					Rectangle inside = Rectangle.Inflate(this.ToDevice(walk.Bounds), -context.Hairline, -context.Hairline);
+					// Where its children are painted: inside its border, at its edge where it has none (BoxElement.ClipsInsideHairline)
+					int edge = walk.ClipsInsideHairline ? context.Hairline : 0;
+					Rectangle inside = Rectangle.Inflate(this.ToDevice(walk.Bounds), -edge, -edge);
 					context.Graphics.SetClip(inside, CombineMode.Intersect);
 					// Inside a rounded box's corners too, as its children are painted (Canvas.PaintElement)
 					if (walk.ClipRadius > 0f)
 					{
-						using (GraphicsPath round = PaintContext.RoundedPath(inside, Math.Max(0, context.Px(walk.ClipRadius) - context.Hairline)))
+						using (GraphicsPath round = PaintContext.RoundedPath(inside, Math.Max(0, context.Px(walk.ClipRadius) - edge)))
 						{
 							context.Graphics.SetClip(round, CombineMode.Intersect);
 						}
