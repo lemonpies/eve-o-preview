@@ -145,9 +145,17 @@ namespace EveOPreview.View.Windowless
 				widest = Math.Max(widest, text + (item.Submenu != null ? ArrowGap + ArrowPadding + ArrowSize : 0f));
 			}
 
-			// The browser lays the menu's right edge on the nearest pixel (H1: 144.03 px wide, its border at x 143, the submenu 88.39 at 146);
-			// rounded up, the border, the chevrons and the submenu stood a pixel right of the drawing
-			return new SizeF((float)Math.Round((2f * Border) + Gutter + widest + RightPadding, MidpointRounding.AwayFromZero), height);
+			// As wide as its widest row needs, never narrower: up to the next 1/64 px, so its rows' text boxes (this width less whole px) hold
+			// their text exactly. Its window and its border take the nearest device px, as the browser snaps the box's edge (H1: 144.03 px,
+			// the window 144, its border at x 143, the submenu 88.39 at 146); rounded up to whole px, the border, the chevrons and the submenu
+			// stood a pixel right of the drawing (its review)
+			return new SizeF(TrayMenuElement.UpTo64th((2f * Border) + Gutter + widest + RightPadding), height);
+		}
+
+		// A width up to the next 1/64 px: a binary fraction, so whole px taken off it leave it exact
+		private static float UpTo64th(float width)
+		{
+			return (float)(Math.Ceiling(width * 64.0) / 64.0);
 		}
 
 		// A row's text width, a name at most NameCap
