@@ -394,6 +394,10 @@ namespace EveOPreview.View.Windowless
 						Glyph = data.Icon == null ? data.Glyph : null,
 						GlyphPx = data.GlyphPx,
 						GlyphBold = data.GlyphBold,
+						// A disabled button takes its record's colours (06's greyed Import in CharactersMsFootBtnSm*)
+						DisabledFill = data.State == nameof(ElementStates.Disabled) ? PageFromData.TokenOf(data, "fill") : null,
+						DisabledBorder = data.State == nameof(ElementStates.Disabled) ? PageFromData.TokenOf(data, "border") : null,
+						DisabledInk = data.State == nameof(ElementStates.Disabled) ? PageFromData.TokenOf(data, "text") : null,
 					};
 				case nameof(ElementKind.TextField):
 					// A box drawn with its placeholder (.tb.ph, a cell's .clbl-field.empty) or with a value (the rename dialog's name)

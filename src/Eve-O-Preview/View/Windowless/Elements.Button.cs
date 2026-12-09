@@ -62,6 +62,16 @@ namespace EveOPreview.View.Windowless
 
 		public bool GlyphBold { get; set; }
 
+		/// <summary>
+		/// The fill, border and text the record draws the button in while it is disabled (each page names its own: 03's and 06's
+		/// CharactersMsFootBtnSm*, 05's and 07's SetupMvPairBtnIcoXs*), each over the engine's disabled look; null where the record names none
+		/// </summary>
+		public Token? DisabledFill { get; set; }
+
+		public Token? DisabledBorder { get; set; }
+
+		public Token? DisabledInk { get; set; }
+
 		public override bool Focusable => true;
 
 		public override AccessibleRole Role => AccessibleRole.PushButton;
@@ -274,6 +284,12 @@ namespace EveOPreview.View.Windowless
 
 			Ink rest = fill;
 			(fill, border, text) = Palette.Resolve(ElementKind.Button, this.Variant, states, fill, border, text);
+			if (disabled && this.Style != ButtonStyle.Bare)
+			{
+				fill = this.DisabledFill.HasValue ? this.DisabledFill.Value : fill;
+				border = this.DisabledBorder.HasValue ? this.DisabledBorder.Value : border;
+				text = this.DisabledInk.HasValue ? this.DisabledInk.Value : text;
+			}
 			if (this.Style == ButtonStyle.Bare)
 			{
 				// Transparent at rest (the mock-up's tb-btn, wb, ms-x): only a state's look fills it (hover and pressed, 00 2605-2606, 4577-4578)
