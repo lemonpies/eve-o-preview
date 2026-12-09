@@ -102,10 +102,12 @@ namespace EveOPreview.View.Windowless
 			}
 
 			Element element = PageFromData.Create(data, texts, language, built);
-			// A sample row as high as it is drawn: a list's rows differ (06's alternate row, 04's and 07's header rows)
+			// A sample row as high as it is drawn: a list's rows differ (06's alternate row, 04's and 07's header rows); with its bottom
+			// line where its record draws one (06's specimen's last row draws none)
 			if (list != null && element is ListRowElement sample)
 			{
 				sample.DrawnHeight = data.Box.Height;
+				sample.BottomLine = data.Border != null && data.Border[2] > 0f;
 			}
 
 			if (element == null)

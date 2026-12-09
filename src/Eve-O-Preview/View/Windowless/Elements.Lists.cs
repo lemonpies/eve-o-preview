@@ -597,7 +597,10 @@ namespace EveOPreview.View.Windowless
 			(back, Ink line, Ink text) = Palette.Resolve(ElementKind.ListRow, this.Selected ? "Selected" : this.Alternate ? "Alternate" : "Plain", this.State, back, Token.RowLine, Token.RowName);
 			Rectangle device = context.Device(this.Bounds);
 			context.FillDevice(device, back);
-			context.HorizontalHairline(device, false, line);
+			if (this.BottomLine)
+			{
+				context.HorizontalHairline(device, false, line);
+			}
 			if (this.Selected)
 			{
 				// The bar stands 5 px inside the row above its 1 px line (06 159-160: top 5, bottom 5 of the padding box; 31.69 in a 42.69 row, 06 476)
@@ -898,6 +901,13 @@ namespace EveOPreview.View.Windowless
 				if (item?.SwatchColour != null && this.TryPlace("csw", out RectangleF square))
 				{
 					this.PaintColourSquare(context, square, item.SwatchColour.Value);
+				}
+				else if (item?.SwatchColour != null && this.TryPlace("pico", out RectangleF profile))
+				{
+					// A colour where the drop-down draws a profile's square (06's .cmb .pico.sm, its colour a profile's own): the profile
+					// square's look in that colour
+					context.FillRoundedDevice(context.Device(profile), context.Px(SwatchRadius), item.SwatchColour.Value);
+					context.Box(profile, SwatchRadius, null, Token.SwatchBorder);
 				}
 
 				LayoutText.Draw(context, this.LayoutLines, text, null, item?.Text ?? string.Empty);
