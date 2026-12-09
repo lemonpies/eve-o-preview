@@ -505,6 +505,12 @@ namespace EveOPreview.View.Windowless
 		internal int? DocumentIndex { get; set; }
 
 		/// <summary>
+		/// Placed out of the flow (the record's position: absolute): painted over the canvas's in-flow elements and reached by the pointer
+		/// first (Canvas.Positioned.cs)
+		/// </summary>
+		internal bool Positioned { get; set; }
+
+		/// <summary>
 		/// The element and every element under it in reading order: depth first, each element's children in their document order
 		/// (DocumentIndex), not their paint order (the top bar's search results popup before the side menu, shell-top-bar-search)
 		/// </summary>

@@ -128,6 +128,7 @@ namespace EveOPreview.View.Windowless
 			element.Shadow = PageFromData.ShadowOf(data);
 			PageFromData.TakeLookVariant(element, data, built);
 			element.DocumentIndex = built.Document != null && built.Document.TryGetValue(data, out int place) ? place : (int?)null;
+			element.Positioned = data.IsAbsolute;
 			parent.Add(element);
 			if (parent is NineCellElement nine && NineCellElement.PartOf(data) is NinePart part)
 			{
@@ -163,8 +164,9 @@ namespace EveOPreview.View.Windowless
 		}
 
 		// A node's children in the order they are painted: an absolutely placed child over its in-flow siblings, as CSS paints a positioned
-		// element (the top bar's search results popup over the page, shell-top-bar-search.html 265-266; E16). Per parent only: a positioned
-		// grandchild doesn't cover a later sibling of its parent, and z-index isn't recorded; no recorded page needs more yet
+		// element (the top bar's search results popup over the page, shell-top-bar-search.html 265-266; E16). The canvas paints a positioned
+		// element over the in-flow elements of other parents too (Element.Positioned, Canvas.Positioned.cs); this order holds where it is
+		// painted in place (a see-through layer, a part its owner paints). z-index isn't recorded
 		private static IEnumerable<ElementData> InPaintOrder(ElementData data)
 		{
 			return data.Children.Where(c => !c.IsAbsolute).Concat(data.Children.Where(c => c.IsAbsolute));

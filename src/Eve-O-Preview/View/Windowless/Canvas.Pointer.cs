@@ -36,7 +36,7 @@ namespace EveOPreview.View.Windowless
 		{
 			// The elements stand where the due layout puts them (M1)
 			this.FlushLayout();
-			return Canvas.HitTest(this.Root, point) ?? this.Root;
+			return Canvas.HitPositioned(this.Root, point) ?? Canvas.HitTest(this.Root, point) ?? this.Root;
 		}
 
 		private static Element HitTest(Element element, PointF point)
