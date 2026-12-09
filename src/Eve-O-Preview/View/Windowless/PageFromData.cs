@@ -530,15 +530,16 @@ namespace EveOPreview.View.Windowless
 			Token? fill = PageFromData.TokenOf(data, "fill");
 			Token? border = PageFromData.TokenOf(data, "border");
 			bool root = data.Parent == null;
-			if (fill == null && border == null && data.Shadow == null && data.BorderSides == null && !root && !data.ScrollPastCeiling && data.Text == null
+			bool scrolls = data.ScrollPastCeiling || PageFromData.ScrollsInFrame(data);
+			if (fill == null && border == null && data.Shadow == null && data.BorderSides == null && !root && !scrolls && data.Text == null
 				&& data.Opacity == null)
 			{
 				return null;
 			}
 
-			// A body that scrolls past the ceiling is an element of its own, which shows its children inside it only and scrolls them
-			// (ScrollBoxElement); a box with a text of its own draws it (06's footer)
-			BoxElement box = data.ScrollPastCeiling ? new ScrollBoxElement(data.Name, data.PadAt(2))
+			// A body that scrolls past the ceiling, or in a framed list that draws its scroll bar, is an element of its own, which shows its
+			// children inside it only and scrolls them (ScrollBoxElement); a box with a text of its own draws it (06's footer)
+			BoxElement box = scrolls ? new ScrollBoxElement(data.Name, data.PadAt(2))
 				: PageFromData.HasClass(data, NineCellElement.CanvasClass) ? new NineCellElement(data.Name, data.Border?[0] ?? 0f)
 				: new BoxElement(data.Name);
 			box.Fill = fill;

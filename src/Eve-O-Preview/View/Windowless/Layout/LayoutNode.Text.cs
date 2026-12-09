@@ -282,14 +282,16 @@ namespace EveOPreview.View.Windowless.Layout
 		}
 
 		/// <summary>
-		/// Where the first line box starts below the box's top: the padding and border for a block text; in a flex box the text block is
-		/// placed as the browser placed it: at the top, or centred (the mock-ups' rows), then centred in the box's arranged height with the
-		/// lines it has now, as its flex items beside it are (a stretched box kept the English top)
+		/// Where the first line box starts below the box's top: the padding and border for a block text; in a flex box, and in a table's cell
+		/// (CSS's vertical-align: middle; 06's import preview, 1174 log 2026-12-09), the text block is placed as the browser placed it: at the
+		/// top, or centred (the mock-ups' rows and cells), then centred in the box's arranged height with the lines it has now, as its flex items
+		/// beside it are (a stretched box kept the English top)
 		/// </summary>
 		private float FirstLineOffset(float height)
 		{
 			float inset = this.InsetStart(false);
-			if (!this.Text.Flex || this.Text.Lines.Count == 0)
+			bool cell = this.Parent?.Data.Layout == "trow";
+			if (!(this.Text.Flex || cell) || this.Text.Lines.Count == 0)
 			{
 				return inset;
 			}
