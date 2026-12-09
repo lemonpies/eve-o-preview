@@ -507,12 +507,13 @@ namespace EveOPreview.View.Windowless
 				case nameof(ElementKind.MenuItem):
 					return new MenuItemElement(data.Name, text, PageFromData.IconOf(data) ?? IconName.MenuGeneral);
 				case nameof(ElementKind.CheckBox):
-					// The box at the label's first line where the drawing aligns it so (01's and 07's .ck: align-items flex-start), else centred
-					// on the label; with no alignment recorded, the style's
+					// The box at the label's first line where the drawing aligns it so (01's and 07's .ck: align-items flex-start; 03's and 06's .cb,
+					// recorded "flow-start": each draws its box 1 px below the row's top, 06's import dialog at 213.25 in a row at 212.25, where
+					// centred it stood at 212.75 and its tick 1 px high), else centred on the label; with no alignment recorded, the style's
 					CheckBoxElement box = new CheckBoxElement(data.Name, text, Enum.TryParse(data.Style, out CheckBoxStyle check) ? check : CheckBoxStyle.Glyph);
 					if (data.Align != null)
 					{
-						box.AlignTop = data.Align == "flex-start" || data.Align == "start";
+						box.AlignTop = data.Align == "flex-start" || data.Align == "start" || data.Align == "flow-start";
 					}
 
 					// The ring on the box only where the drawing focuses its box and not the check box (04's .cb .box.foc-out)
