@@ -209,6 +209,7 @@ namespace EveOPreview.Presenters
 				this.View.CancelCharactersEdit();
 				this._profileLoads++;
 				this._uiSettingsStale = true;
+				this.ShowFloatingButtons();
 			}
 
 			await this.UpdatePreviewSettings();
@@ -236,11 +237,21 @@ namespace EveOPreview.Presenters
 				this.View.CancelCharactersEdit();
 				this._profileLoads++;
 				this._uiSettingsStale = true;
+				this.ShowFloatingButtons();
 			}
 
 			await this.UpdatePreviewSettings();
 			await this._mediator.Publish(new Mediator.Messages.ThumbnailApplyAllClientsLayouts());
 			await this.RefreshAllHotkeys();
+		}
+
+		// with the settings window closed the controls stay deferred, but the floating intel and Dotlan buttons are part of the profile the
+		// player plays with, so they follow a reload or a switch at once (enabled, hidden, size, place), through the same calls the
+		// window-shown load ends with (ShowIntelButton, ShowDotlanButton). With the window shown, LoadApplicationSettings pushes them once
+		private void ShowFloatingButtons()
+		{
+			this.ShowIntelButton();
+			this.ShowDotlanButton();
 		}
 
 		private async Task UpdatePreviewSettings()
