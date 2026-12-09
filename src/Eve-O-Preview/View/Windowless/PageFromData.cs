@@ -446,6 +446,19 @@ namespace EveOPreview.View.Windowless
 					// The ring on the box only where the drawing focuses its box and not the check box (04's .cb .box.foc-out)
 					box.RingOnBox = !PageFromData.DrawnIn(data, ElementStates.Focused) && PageFromData.DrawnParts(data).Any(d => PageFromData.DrawnIn(d, ElementStates.Focused));
 
+					// The colours the record draws the box with, in the state it draws it (a table cell's check box: .cell-cb)
+					Token? drawnBack = PageFromData.TokenOf(data, "fill"), drawnBorder = PageFromData.TokenOf(data, "border"), drawnTick = PageFromData.TokenOf(data, "text");
+					if (drawnBack.HasValue || drawnBorder.HasValue || drawnTick.HasValue)
+					{
+						box.DrawnLook = (PageFromData.DrawnIn(data, ElementStates.Checked), PageFromData.DrawnIn(data, ElementStates.Disabled), drawnBack, drawnBorder, drawnTick);
+					}
+
+					// The mark the record draws in the ticked box ("■" or "✓", its size and weight)
+					if (!string.IsNullOrEmpty(data.Glyph) && data.GlyphPx > 0f)
+					{
+						box.Mark = (data.Glyph, data.GlyphPx, data.GlyphBold);
+					}
+
 					return box;
 				case nameof(ElementKind.Segmented):
 					return new SegmentedElement(data.Name, PageFromData.Parts(data, texts, language), Enum.TryParse(data.Style, out SegmentedStyle seg) ? seg : SegmentedStyle.Fill);
