@@ -27,10 +27,10 @@ namespace EveOPreview.View.Windowless
 	/// <summary>
 	/// The rounded clip, anti-aliased as the browser clips a box's content at its rounded edge (drift A4: the mock-ups blend the corner
 	/// pixels; 00's .cp-cmp, light, has 47C1F6, 6DC2E9 and A9B6C1 at (63..65,196) where an aliased clip painted 38BDF8, 38BDF8 and ACACB3).
-	/// The build's corner px still differ from Edge's (41BFF6 where Edge has 47C1F6 at 63,196); accepted. A GDI+ clip is aliased, so the
-	/// content is painted twice: once straight onto the surface inside the device px the shape covers whole (every fill reaches the surface,
-	/// and PaintRecorder, as before), and once into a small layer per corner, whose px the shape covers in part are laid over the surface at
-	/// the part covered (16 x 16 samples a px), as the browser lays a clipped layer
+	/// The build's corner px still differ from Edge's (41BFF6 where Edge has 47C1F6 at 63,196), 2026-12-09. A GDI+ clip is aliased, so the
+	/// content is painted twice: once straight onto the surface inside the device px the shape covers whole (every fill reaches the
+	/// surface, and PaintRecorder, as before), and once into a small layer per corner, whose px the shape covers in part are laid over the
+	/// surface at the part covered (16 x 16 samples a px), as the browser lays a clipped layer
 	/// </summary>
 	public sealed partial class PaintContext
 	{
