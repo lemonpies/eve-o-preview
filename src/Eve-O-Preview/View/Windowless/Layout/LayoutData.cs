@@ -63,6 +63,10 @@ namespace EveOPreview.View.Windowless.Layout
 			{
 				view.Root.Link(null);
 				view.Page = data.Page;
+				foreach (ElementData table in view.Root.Descendants().Where(e => e.Collapse))
+				{
+					table.CollapseCellBorders();
+				}
 			}
 
 			return data;
@@ -400,7 +404,76 @@ namespace EveOPreview.View.Windowless.Layout
 
 		public float PadAt(int side) => this.Pad?[side] ?? 0f;
 
-		public float BorderAt(int side) => this.Border?[side] ?? 0f;
+		/// <summary>
+		/// The border widths a cell of a table drawn border-collapse lays its content inside (CSS 2.1 17.6.2): on each side half the widest
+		/// border on that edge, its own, the facing side of the cell beside it, or the table's own on an outer edge; null outside such a table.
+		/// 06's second header cell sets its text 5.5 px in (5 px padding and half its neighbour's 1 px right border), a header cell centres its
+		/// line in 21.5 of its 22 px (half its bottom border), a body cell between two 1 px edges in 25 of its 26 (the 06 groups)
+		/// </summary>
+		[JsonIgnore]
+		public float[] CollapsedBorder { get; private set; }
+
+		public float BorderAt(int side) => this.CollapsedBorder?[side] ?? this.Border?[side] ?? 0f;
+
+		/// <summary>
+		/// A table's cell: a child of a table row, whatever its layout (a td holding only text is recorded as a text, one holding only an icon
+		/// as an icon: 503 of 06's 519 cells in collapsed tables are text; the 06 groups)
+		/// </summary>
+		[JsonIgnore]
+		public bool IsTableCell => this.Parent?.Layout == "trow";
+
+		/// <summary>The table an element lies in, the nearest; null outside a table.</summary>
+		[JsonIgnore]
+		public ElementData Table
+		{
+			get
+			{
+				ElementData up = this.Parent;
+				while (up != null && up.Layout != "table")
+				{
+					up = up.Parent;
+				}
+
+				return up;
+			}
+		}
+
+		// Gives every cell of this table drawn border-collapse its CollapsedBorder: two sides share an edge where they lie on one line (within
+		// 0.05 px) and overlap along it
+		internal void CollapseCellBorders()
+		{
+			List<ElementData> cells = this.Descendants().Where(d => d.IsTableCell && d.Table == this).ToList();
+			float Edge(RectangleF b, int side) => side == 0 ? b.Top : side == 1 ? b.Right : side == 2 ? b.Bottom : b.Left;
+			bool Overlap(RectangleF a, RectangleF b, int side) => side % 2 == 0
+				? Math.Min(a.Right, b.Right) - Math.Max(a.Left, b.Left) > 0.05f
+				: Math.Min(a.Bottom, b.Bottom) - Math.Max(a.Top, b.Top) > 0.05f;
+			foreach (ElementData cell in cells)
+			{
+				float[] half = new float[4];
+				for (int side = 0; side < 4; side++)
+				{
+					int facing = (side + 2) % 4;
+					float edge = Edge(cell.Box, side);
+					float widest = cell.Border?[side] ?? 0f;
+					foreach (ElementData other in cells)
+					{
+						if (other != cell && Math.Abs(Edge(other.Box, facing) - edge) <= 0.05f && Overlap(cell.Box, other.Box, side))
+						{
+							widest = Math.Max(widest, other.Border?[facing] ?? 0f);
+						}
+					}
+
+					if (Math.Abs(Edge(this.Box, side) - edge) <= 0.05f)
+					{
+						widest = Math.Max(widest, this.Border?[side] ?? 0f);
+					}
+
+					half[side] = widest / 2f;
+				}
+
+				cell.CollapsedBorder = half;
+			}
+		}
 
 		public float MarginAt(int side) => this.Margin?[side] ?? 0f;
 

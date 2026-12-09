@@ -592,7 +592,7 @@ namespace EveOPreview.View.Windowless
 				}
 
 				List<(Element, (float Width, Token Ink)?[])> borders = new List<(Element, (float Width, Token Ink)?[])>();
-				foreach (ElementData cell in table.Descendants().Where(d => d.Layout == "cell"))
+				foreach (ElementData cell in table.Descendants().Where(d => d.IsTableCell && d.Table == table))
 				{
 					if (built.Elements.TryGetValue(cell.Key, out Element element) && PageFromData.TakeSides(element) is var sides && sides != null)
 					{
