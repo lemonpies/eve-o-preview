@@ -16,8 +16,13 @@ namespace EveOPreview.View.Windowless
 		// The paint pass whose positioned elements wait for the in-flow ones: the context of the canvas's own pass, null outside it
 		private PaintContext _liftContext;
 
-		// The positioned elements met in the pass, in document order, with the clip their ancestors set
-		private List<(Element Element, Rectangle Clip)> _lifted;
+		// The positioned elements met in the pass, in document order, with the clip their ancestors set: its bounds, and the region itself, a
+		// rounded ancestor's corners included (the review)
+		private List<(Element Element, Rectangle Clip, Region Region)> _lifted;
+
+		// The canvas's positioned elements in document order, until the tree or a flag changes (the review: each pointer move walked every
+		// element)
+		private List<Element> _positioned;
 
 		// The lifted element being painted now (in the pass's end), painted in place
 		private Element _liftedNow;
@@ -25,7 +30,7 @@ namespace EveOPreview.View.Windowless
 		private void PaintInFlowThenPositioned(PaintContext context, Rectangle clip)
 		{
 			this._liftContext = context;
-			this._lifted = new List<(Element, Rectangle)>();
+			this._lifted = new List<(Element, Rectangle, Region)>();
 			try
 			{
 				foreach (Element child in this.Root.Children)
@@ -36,9 +41,9 @@ namespace EveOPreview.View.Windowless
 				// One lifted inside another waits for it: it is added while its owner is painted, after it
 				for (int i = 0; i < this._lifted.Count; i++)
 				{
-					(Element element, Rectangle under) = this._lifted[i];
+					(Element element, Rectangle under, Region region) = this._lifted[i];
 					System.Drawing.Drawing2D.GraphicsState state = context.Graphics.Save();
-					context.Graphics.SetClip(under);
+					context.Graphics.SetClip(region, System.Drawing.Drawing2D.CombineMode.Replace);
 					this._liftedNow = element;
 					this.PaintElement(context, element, under);
 					context.Graphics.Restore(state);
@@ -47,6 +52,11 @@ namespace EveOPreview.View.Windowless
 			finally
 			{
 				// Ends the pass's state whatever happened in it: a later pass or a part painted alone (PaintChild) paints in place
+				foreach ((Element _, Rectangle _, Region region) in this._lifted)
+				{
+					region.Dispose();
+				}
+
 				this._liftContext = null;
 				this._lifted = null;
 				this._liftedNow = null;
@@ -61,8 +71,15 @@ namespace EveOPreview.View.Windowless
 				return false;
 			}
 
-			this._lifted.Add((element, clip));
+			// The Graphics' clip here is every ancestor's, rounded corners included (Canvas.PaintElement): a copy kept for the pass's end
+			this._lifted.Add((element, clip, context.Graphics.Clip));
 			return true;
+		}
+
+		/// <summary>An element was added, removed or moved, or its Positioned flag changed: the positioned elements are found again.</summary>
+		internal void PositionedChanged()
+		{
+			this._positioned = null;
 		}
 
 		// A part its owner paints (NineCellElement's cells): in place, inside its owner's own paint
@@ -82,10 +99,12 @@ namespace EveOPreview.View.Windowless
 		}
 
 		// The positioned element on top at a point, the last painted first; null where none is
-		private static Element HitPositioned(Element root, PointF point)
+		private Element HitPositioned(PointF point)
 		{
-			foreach (Element lifted in root.Descendants().Where(e => e.Positioned).Reverse())
+			this._positioned ??= this.Root.Descendants().Where(e => e.Positioned).ToList();
+			for (int i = this._positioned.Count - 1; i >= 0; i--)
 			{
+				Element lifted = this._positioned[i];
 				if (Canvas.ShownAt(lifted, point) && Canvas.HitTest(lifted, point) is Element hit)
 				{
 					return hit;

@@ -70,6 +70,8 @@ namespace EveOPreview.View.Windowless
 	public abstract class Element
 	{
 		private readonly List<Element> _children = new List<Element>();
+
+		private bool _positionedFlag;
 		private string _text = string.Empty;
 		private bool _enabled = true;
 		private bool _visible = true;
@@ -468,6 +470,7 @@ namespace EveOPreview.View.Windowless
 			child.Parent = this;
 			this._children.Add(child);
 			this.ChildrenChanged();
+			this.Canvas?.PositionedChanged();
 			child.Attached();
 			this.Canvas?.Invalidate();
 			return child;
@@ -479,6 +482,7 @@ namespace EveOPreview.View.Windowless
 			if (this._children.Remove(child))
 			{
 				this.ChildrenChanged();
+				this.Canvas?.PositionedChanged();
 				this.Canvas?.ElementRemoved(child);
 				child.DetachSubtree();
 				child.Parent = null;
@@ -508,7 +512,15 @@ namespace EveOPreview.View.Windowless
 		/// Placed out of the flow (the record's position: absolute): painted over the canvas's in-flow elements and reached by the pointer
 		/// first (Canvas.Positioned.cs)
 		/// </summary>
-		internal bool Positioned { get; set; }
+		internal bool Positioned
+		{
+			get => this._positionedFlag;
+			set
+			{
+				this._positionedFlag = value;
+				this.Canvas?.PositionedChanged();
+			}
+		}
 
 		/// <summary>
 		/// The element and every element under it in reading order: depth first, each element's children in their document order
@@ -720,6 +732,7 @@ namespace EveOPreview.View.Windowless
 			{
 				this._children.Insert(Math.Max(0, Math.Min(index, this._children.Count)), child);
 				this.ChildrenChanged();
+				this.Canvas?.PositionedChanged();
 			}
 		}
 
