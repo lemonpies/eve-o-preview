@@ -770,12 +770,12 @@ all-pages-cut-name-tooltip-and-colour-palette-states/dialog-select-colour-cp-hma
 03-characters-more-settings-window/dialog-more-settings-general-discord	nb-NO	472	288	03-characters-more-settings-window dialog-more-settings-borin-kestrel-dark-472-672-px-scrolled-to-bottom-title +14 px tall ("Tick items to hide on this character's preview (unticked items follow the Previews page):" +13.3 px)
 03-characters/dialog-add-application	en-US	480	340	
 03-characters/dialog-add-application	zh-CN	480	340	
-03-characters/dialog-add-application	de-DE	506	340	03-characters dialog-add-application +26 px wide ("Refresh" +26.1 px, "Add" +25.1 px)
+03-characters/dialog-add-application	de-DE	505	340	03-characters dialog-add-application +25 px wide ("Refresh" +26.1 px, "Add" +24.6 px)
 03-characters/dialog-add-application	es-ES	480	340	
-03-characters/dialog-add-application	fr-FR	484	340	03-characters dialog-add-application +4 px wide ("Refresh" +10.5 px, "Close" +7.7 px)
-03-characters/dialog-add-application	ru-RU	499	340	03-characters dialog-add-application +19 px wide ("Add" +18.9 px, "Close" +16.1 px)
+03-characters/dialog-add-application	fr-FR	483	340	03-characters dialog-add-application +3 px wide ("Refresh" +10.5 px, "Close" +7.7 px)
+03-characters/dialog-add-application	ru-RU	499	340	03-characters dialog-add-application +19 px wide ("Add" +18.4 px, "Close" +16.1 px)
 03-characters/dialog-add-application	pl-PL	480	340	
-03-characters/dialog-add-application	nl-NL	505	340	03-characters dialog-add-application +25 px wide ("Add" +24.4 px, "Refresh" +20.8 px)
+03-characters/dialog-add-application	nl-NL	504	340	03-characters dialog-add-application +24 px wide ("Add" +23.9 px, "Refresh" +20.8 px)
 03-characters/dialog-add-application	sv-SE	480	340	
 03-characters/dialog-add-application	da-DK	480	340	
 03-characters/dialog-add-application	fi-FI	480	340	
