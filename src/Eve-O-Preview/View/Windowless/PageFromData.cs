@@ -587,11 +587,19 @@ namespace EveOPreview.View.Windowless
 					}
 				}
 
+				// The table's own border collapses with its outer cells' (03's place-tbl): last, as it loses to a cell's at equal width
+				if (PageFromData.TakeSides(box) is var own && own != null)
+				{
+					borders.Add((box, own));
+				}
+
 				box.CollapsedBorders = borders;
 			}
 		}
 
-		// A cell's solid border, side by side, taken off the cell (null where it draws none, or a dashed one)
+		// A cell's solid border, side by side, taken off the cell (null where it draws none). A dashed one stays with its cell, dashed inside its
+		// own box (PaintContext.DashedSide): collapsing it would run one dash pattern along the shared edge, which no recorded table draws (no
+		// mock-up table's cell is dashed)
 		private static (float Width, Token Ink)?[] TakeSides(Element cell)
 		{
 			switch (cell)

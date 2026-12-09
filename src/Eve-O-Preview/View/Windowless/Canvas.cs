@@ -258,6 +258,7 @@ namespace EveOPreview.View.Windowless
 
 			if (element.Children.Count == 0)
 			{
+				element.PaintAfterChildren(context);
 				return;
 			}
 

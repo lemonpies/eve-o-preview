@@ -43,7 +43,7 @@ namespace EveOPreview.View.Windowless
 		/// cell's edge and painted after all the cells, as the browser paints them (00's add-character table: the head's bottom line at
 		/// 144.92-145.92, pixel 145, where the cell's own line inside it stood at 144). Null: the cells paint their own
 		/// </summary>
-		internal List<(Element Cell, (float Width, Token Ink)?[] Sides)> CollapsedBorders { get; set; }
+		internal List<(Element Element, (float Width, Token Ink)?[] Sides)> CollapsedBorders { get; set; }
 
 		/// <summary>The colour of the box's own text (its LayoutLines), or null for a box without text.</summary>
 		public Token? TextInk { get; set; }
@@ -107,35 +107,40 @@ namespace EveOPreview.View.Windowless
 				return;
 			}
 
-			foreach ((Element cell, (float Width, Token Ink)?[] sides) in this.CollapsedBorders)
+			// The browser's rule for two borders on one edge (CSS 2.1 17.6.2.1): the wider wins; at equal width a cell's wins over the table's, and
+			// of two cells the one further up and left. Every side is painted, narrowest first and at equal width the table's, then the cells from
+			// the last to the first, so the winner of each edge is painted last
+			var order = this.CollapsedBorders.SelectMany((owner, index) => Enumerable.Range(0, Math.Min(4, owner.Sides.Length))
+					.Where(side => owner.Element.IsShown && owner.Sides[side] is (float width, Token _) && width > 0f)
+					.Select(side => (owner.Element, owner.Sides, Side: side, Index: index)))
+				.OrderBy(s => s.Sides[s.Side].Value.Width)
+				.ThenByDescending(s => s.Index);
+			foreach ((Element element, (float Width, Token Ink)?[] sides, int side, int _) in order)
 			{
-				if (!cell.IsShown)
-				{
-					continue;
-				}
-
-				RectangleF b = cell.Bounds;
-				Rectangle device = context.Device(b);
-				for (int i = 0; i < 4 && i < sides.Length; i++)
-				{
-					if (!(sides[i] is (float width, Token ink)) || width <= 0f)
-					{
-						continue;
-					}
-
-					// A 1 px side is one device px at every scale: the one whose middle is nearest the edge; a wider one a band of its width
-					float edge = i == 0 ? b.Top : i == 1 ? b.Right : i == 2 ? b.Bottom : b.Left;
-					if (width == 1f)
-					{
-						int at = (int)Math.Round((edge * context.Scale) - 0.5f, MidpointRounding.AwayFromZero);
-						context.FillDevice(i % 2 == 0 ? new Rectangle(device.Left, at, device.Width, 1) : new Rectangle(at, device.Top, 1, device.Height), ink);
-						continue;
-					}
-
-					float half = width / 2f;
-					context.FillRect(i % 2 == 0 ? new RectangleF(b.Left, edge - half, b.Width, width) : new RectangleF(edge - half, b.Top, width, b.Height), ink);
-				}
+				context.FillDevice(BoxElement.CollapsedSide(element.Bounds, sides, side, context.Scale), sides[side].Value.Ink);
 			}
+		}
+
+		/// <summary>
+		/// One side of a collapsed border in device px: centred on its edge, a 1 px side the one device px whose middle is nearest the edge, a
+		/// wider one a band of its width; along the edge it runs on to the middle of the crossing sides it meets, so the corners join as the
+		/// browser joins them (a table's outer corner included)
+		/// </summary>
+		internal static Rectangle CollapsedSide(RectangleF b, (float Width, Token Ink)?[] sides, int side, float scale)
+		{
+			float Half(int at) => at < sides.Length && sides[at] is (float width, Token _) && width > 0f ? (width == 1f ? 0.5f : width * scale / 2f) : 0f;
+			int Px(float device) => (int)Math.Round(device, MidpointRounding.AwayFromZero);
+			float edge = (side == 0 ? b.Top : side == 1 ? b.Right : side == 2 ? b.Bottom : b.Left) * scale;
+			int from = Px(edge - Half(side));
+			int to = Math.Max(from + 1, Px(edge + Half(side)));
+			if (side % 2 == 0)
+			{
+				int left = Px((b.Left * scale) - Half(3));
+				return new Rectangle(left, from, Math.Max(0, Px((b.Right * scale) + Half(1)) - left), to - from);
+			}
+
+			int top = Px((b.Top * scale) - Half(0));
+			return new Rectangle(from, top, to - from, Math.Max(0, Px((b.Bottom * scale) + Half(2)) - top));
 		}
 
 		/// <summary>
