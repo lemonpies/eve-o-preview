@@ -14,7 +14,7 @@ namespace EveOPreview.View.Windowless
 	/// scrolls, a press beside it scrolls a page. The thumb's hover and dragged looks are 00's (3524, 3528). With ReorderByDrag a row dragged onto the list
 	/// moves to the place it is dropped on; dropped anywhere else it goes back and nothing changes
 	/// </summary>
-	public class ListBoxElement : Element
+	public partial class ListBoxElement : Element
 	{
 		public const float BoxRadius = 6f;
 		public const float ScrollBarWidth = 12f;
@@ -25,7 +25,6 @@ namespace EveOPreview.View.Windowless
 		public const float MinThumbLength = 16f;
 
 		private int _selected = -1;
-		private float _scroll;
 		private float? _thumbGrab;
 		private bool _thumbHot;
 
@@ -125,7 +124,7 @@ namespace EveOPreview.View.Windowless
 		public override string Value => this._selected >= 0 && this._selected < this.Rows.Count ? this.Rows[this._selected].AccessibleNameText : null;
 
 		/// <summary>The rows' scroll in logical px.</summary>
-		public float ScrollOffset => this._scroll;
+		public float ScrollOffset => this.Scroll;
 
 		/// <summary>The space above the first row and below the last, inside the border (an open list's 2 px, .dd-list).</summary>
 		protected virtual float RowsInset => this.RowsPad;
@@ -189,8 +188,13 @@ namespace EveOPreview.View.Windowless
 					return RectangleF.Empty;
 				}
 
+				if (this.DrawnThumbIn(gutter) is RectangleF drawn)
+				{
+					return drawn;
+				}
+
 				float length = Math.Min(gutter.Height, Math.Max(MinThumbLength, gutter.Height * this.InnerHeight / this.ContentHeight));
-				float top = gutter.Top + ((gutter.Height - length) * (this.MaxScroll > 0f ? this._scroll / this.MaxScroll : 0f));
+				float top = gutter.Top + ((gutter.Height - length) * (this.MaxScroll > 0f ? this.Scroll / this.MaxScroll : 0f));
 				return new RectangleF(gutter.Left + 1f + ThumbLeft, top, ThumbWidth, length);
 			}
 		}
@@ -213,9 +217,9 @@ namespace EveOPreview.View.Windowless
 			}
 
 			IReadOnlyList<ListRowElement> rows = this.Rows;
-			this._scroll = Math.Min(Math.Max(0f, this._scroll), this.MaxScroll);
+			this.Scroll = Math.Min(Math.Max(0f, this.Scroll), this.MaxScroll);
 			float width = this.RowsWidth(this.Scrolls);
-			float top = this.InnerTop - this._scroll;
+			float top = this.InnerTop - this.Scroll;
 			void Place()
 			{
 				for (int i = 0; i < rows.Count; i++)
@@ -302,13 +306,13 @@ namespace EveOPreview.View.Windowless
 			float width = this.RowsWidth(this.Scrolls);
 			float top = this.TopOf(index, width);
 			float height = index < this.Rows.Count ? this.HeightOf(this.Rows[index], width) : this.RowHeight;
-			if (top < this._scroll)
+			if (top < this.Scroll)
 			{
-				this._scroll = top;
+				this.Scroll = top;
 			}
-			else if (top + height > this._scroll + this.InnerHeight)
+			else if (top + height > this.Scroll + this.InnerHeight)
 			{
-				this._scroll = top + height - this.InnerHeight;
+				this.Scroll = top + height - this.InnerHeight;
 			}
 
 			this.LayoutRows();
@@ -377,13 +381,13 @@ namespace EveOPreview.View.Windowless
 		public override bool Wheel(int delta)
 		{
 			// A row per notch, a fine wheel's smaller delta a part of one; no relayout at an end (W5)
-			float target = Math.Min(Math.Max(0f, this._scroll - (delta / 120f * this.RowHeight)), this.MaxScroll);
-			if (Math.Abs(target - this._scroll) <= 0.01f)
+			float target = Math.Min(Math.Max(0f, this.Scroll - (delta / 120f * this.RowHeight)), this.MaxScroll);
+			if (Math.Abs(target - this.Scroll) <= 0.01f)
 			{
 				return false;
 			}
 
-			this._scroll = target;
+			this.Scroll = target;
 			this.LayoutRows();
 			return true;
 		}
@@ -404,7 +408,7 @@ namespace EveOPreview.View.Windowless
 				return;
 			}
 
-			this._scroll += point.Y < thumb.Top ? -this.InnerHeight : this.InnerHeight;
+			this.Scroll += point.Y < thumb.Top ? -this.InnerHeight : this.InnerHeight;
 			this.LayoutRows();
 		}
 
@@ -419,7 +423,7 @@ namespace EveOPreview.View.Windowless
 			RectangleF gutter = this.ScrollBarBounds;
 			float travel = gutter.Height - this.ThumbBounds.Height;
 			float top = point.Y - this._thumbGrab.Value - gutter.Top;
-			this._scroll = travel > 0f ? this.MaxScroll * top / travel : 0f;
+			this.Scroll = travel > 0f ? this.MaxScroll * top / travel : 0f;
 			this.LayoutRows();
 		}
 
@@ -457,7 +461,7 @@ namespace EveOPreview.View.Windowless
 		/// <summary>The index a row dropped at a point takes: the row under the point (the end below the last).</summary>
 		public int DropIndex(PointF point)
 		{
-			float y = point.Y - this.InnerTop + this._scroll;
+			float y = point.Y - this.InnerTop + this.Scroll;
 			float width = this.RowsWidth(this.Scrolls);
 			int index = 0;
 			for (float bottom = 0f; index < this.Rows.Count; index++)

@@ -444,7 +444,7 @@ namespace EveOPreview.View.Windowless
 						return PageFromData.FramedBox(data);
 					}
 
-					return new ListBoxElement(data.Name, row.Box.Height)
+					ListBoxElement list = new ListBoxElement(data.Name, row.Box.Height)
 					{
 						// The frame the data draws (the search results popup's PopupBack, PopupBorder), else the list's own
 						FrameFill = PageFromData.TokenOf(data, "fill"),
@@ -453,6 +453,15 @@ namespace EveOPreview.View.Windowless
 						Edge = (data.Border?.Any(w => w > 0f) ?? false) || data.BorderSides != null ? 1f : 0f,
 						RowsPad = data.PadAt(0),
 					};
+
+					// The thumb where the record draws it in its gutter (00's .vsb .thumb)
+					ElementData thumb = PageFromData.DrawnParts(data).FirstOrDefault(d => d.Name.Split('#')[0] == "thumb" && d.Parent != null);
+					if (thumb != null)
+					{
+						list.DrawThumbAt(thumb.Box.Y - thumb.Parent.Box.Y, thumb.Box.Height);
+					}
+
+					return list;
 				case nameof(ElementKind.SideMenu):
 					return new SideMenuElement(data.Name);
 				case nameof(ElementKind.MenuItem):

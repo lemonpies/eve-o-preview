@@ -7,10 +7,10 @@ namespace EveOPreview.View.Windowless
 {
 	/// <summary>
 	/// The Select colour window's parts in a record (00-shared-states-and-pickers.html's part-select-colour and the dialogs of
-	/// all-pages-cut-name-tooltip-and-colour-palette-states.html; kinds.tsv's ColorField .cp-sv, HueBar .cp-hue and ColorPreset .cp-sw; task
-	/// 1175 09:07Z): each is built as the picker's own part, and the parts of one view share one picker. The picker opens with the colour of
-	/// the palette cell the record draws chosen (.cp-sw.sel), else the first cell's. A cell's colour is its grid place's (Palette.PickerPresets;
-	/// kinds.tsv: "by its grid place, a fixed colour"). The reticle and the hue mark are drawn by their parts (drawnBy), not built
+	/// all-pages-cut-name-tooltip-and-colour-palette-states.html; kinds.tsv's ColorField .cp-sv, HueBar .cp-hue and ColorPreset .cp-sw; 09:07Z):
+	/// each is built as the picker's own part, and the parts of one view share one picker. The picker opens with the colour of the palette cell
+	/// the record draws chosen (.cp-sw.sel), else the first cell's. A cell's colour is its grid place's (Palette.PickerPresets; kinds.tsv: "by
+	/// its grid place, a fixed colour"). The reticle and the hue mark are drawn by their parts (drawnBy), not built
 	/// </summary>
 	public static partial class PageFromData
 	{
@@ -25,7 +25,17 @@ namespace EveOPreview.View.Windowless
 			switch (data.Kind)
 			{
 				case nameof(ElementKind.ColorField):
-					return new ColorPickerBody.ColorFieldElement(picker, data.Name);
+					// The reticle where the record draws it (.cp-ret: its middle in the field's inside, inside the 1 px border),
+					ColorPickerBody.ColorFieldElement field = new ColorPickerBody.ColorFieldElement(picker, data.Name);
+					ElementData reticle = PageFromData.DrawnParts(data).FirstOrDefault(d => d.Name.Split('#')[0] == "cp-ret");
+					if (reticle != null && data.Box.Width > 2f && data.Box.Height > 2f)
+					{
+						field.DrawReticleAt(new PointF(
+							(reticle.Box.X + (reticle.Box.Width / 2f) - data.Box.X - 1f) / (data.Box.Width - 2f),
+							(reticle.Box.Y + (reticle.Box.Height / 2f) - data.Box.Y - 1f) / (data.Box.Height - 2f)));
+					}
+
+					return field;
 				case nameof(ElementKind.HueBar):
 					return new ColorPickerBody.HueBarElement(picker, data.Name);
 				default:

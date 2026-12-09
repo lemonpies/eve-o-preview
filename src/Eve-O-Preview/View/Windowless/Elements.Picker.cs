@@ -174,12 +174,16 @@ namespace EveOPreview.View.Windowless
 			return x + width + LabelGap;
 		}
 
+		// How many colours were chosen since the picker was made (ColorFieldElement.DrawReticleAt: the first ends the drawn place)
+		internal int Choices { get; private set; }
+
 		/// <summary>
 		/// A colour chosen by the field, the bar or a tile (the hue kept where the colour has none). by: the part that chose it, whose canvas is
 		/// repainted where the picker itself stands on none (a page built from its record: PageFromData.Picker.cs)
 		/// </summary>
 		internal void ChooseHsv(float hue, float saturation, float brightness, Element by = null)
 		{
+			this.Choices++;
 			this.Hue = Math.Max(0f, Math.Min(360f, hue));
 			this.Saturation = Math.Max(0f, Math.Min(1f, saturation));
 			this.Brightness = Math.Max(0f, Math.Min(1f, brightness));
@@ -189,6 +193,7 @@ namespace EveOPreview.View.Windowless
 		/// <summary>A colour chosen whole (a preset tile, the hex, R, G or B).</summary>
 		internal void ChooseColor(Color color, Element by = null)
 		{
+			this.Choices++;
 			(float hue, float saturation, float brightness) = Palette.ToHsv(color);
 			// A grey has no hue: the bar's mark stays where it was
 			this.Hue = saturation > 0f && brightness > 0f ? hue : this.Hue;
@@ -321,8 +326,31 @@ namespace EveOPreview.View.Windowless
 
 			private RectangleF Inner => RectangleF.Inflate(this.Bounds, -1f, -1f);
 
-			/// <summary>The reticle's middle: the colour's saturation from the left, its value from the bottom.</summary>
-			public PointF ReticleMiddle => new PointF(this.Inner.Left + (this._picker.Saturation * this.Inner.Width), this.Inner.Top + ((1f - this._picker.Brightness) * this.Inner.Height));
+			/// <summary>
+			/// The reticle's middle: the colour's saturation from the left, its value from the bottom; where the drawing places it by CSS
+			/// (DrawReticleAt), there until a colour is chosen (a choice of the same colour too)
+			/// </summary>
+			public PointF ReticleMiddle
+			{
+				get
+				{
+					PointF at = this._drawn is { } drawn && drawn.Choices == this._picker.Choices ? drawn.Place : new PointF(this._picker.Saturation, 1f - this._picker.Brightness);
+					return new PointF(this.Inner.Left + (at.X * this.Inner.Width), this.Inner.Top + (at.Y * this.Inner.Height));
+				}
+			}
+
+			// The reticle's drawn place in the field's inside (fractions) and the picker's choices when it was drawn
+			private (PointF Place, int Choices)? _drawn;
+
+			/// <summary>
+			/// Places the reticle where the drawing does, as fractions of the field's inside, until the colour moves (00's .cp-ret stands at
+			/// left 77 %, top 22 % over #38BDF8, whose value puts it at 3 %; the coordinator's 10:02:44Z answer: a specimen draws it there, a
+			/// colour the user moves places it by its state)
+			/// </summary>
+			public void DrawReticleAt(PointF place)
+			{
+				this._drawn = (place, this._picker.Choices);
+			}
 
 			/// <summary>The reticle's 11 px box round its middle (.cp-ret).</summary>
 			public RectangleF ReticleBounds
