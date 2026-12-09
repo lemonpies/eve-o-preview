@@ -290,6 +290,13 @@ namespace EveOPreview.View.Windowless.Layout
 		[JsonProperty("abs")]
 		public string[] Abs { get; set; }
 
+		/// <summary>
+		/// A table drawn border-collapse: collapse (00-shared-states-and-pickers.html 543, table.grid): its cells' borders are centred on the cell
+		/// edges and painted after the cells, as the browser paints them (BoxElement.CollapsedBorders); absent, each cell paints its own inside it
+		/// </summary>
+		[JsonProperty("collapse")]
+		public bool Collapse { get; set; }
+
 		[JsonProperty("scroll")]
 		public bool Scroll { get; set; }
 

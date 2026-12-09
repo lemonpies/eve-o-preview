@@ -263,16 +263,15 @@ namespace EveOPreview.View.Windowless
 
 			if (!element.ClipsChildren)
 			{
-				if (element.PaintChildren(context, clip))
+				if (!element.PaintChildren(context, clip))
 				{
-					return;
+					foreach (Element child in element.Children)
+					{
+						this.PaintElement(context, child, clip);
+					}
 				}
 
-				foreach (Element child in element.Children)
-				{
-					this.PaintElement(context, child, clip);
-				}
-
+				element.PaintAfterChildren(context);
 				return;
 			}
 
@@ -297,6 +296,7 @@ namespace EveOPreview.View.Windowless
 				}
 			}
 
+			element.PaintAfterChildren(context);
 			context.Graphics.Restore(state);
 		}
 

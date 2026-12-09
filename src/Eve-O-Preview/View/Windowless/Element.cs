@@ -652,6 +652,11 @@ namespace EveOPreview.View.Windowless
 		/// </summary>
 		internal virtual bool PaintChildren(PaintContext context, Rectangle clip) => false;
 
+		/// <summary>Paints over its children, inside the clip they were painted in (a collapsed table's cell borders: BoxElement.CollapsedBorders).</summary>
+		internal virtual void PaintAfterChildren(PaintContext context)
+		{
+		}
+
 		/// <summary>The radius of the rounded inside its children are clipped to (a list box's 6: the mock-up's overflow hidden with radius), 0 square.</summary>
 		internal virtual float ClipRadius => 0f;
 

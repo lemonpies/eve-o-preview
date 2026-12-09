@@ -62,6 +62,7 @@ namespace EveOPreview.View.Windowless
 			PageFromData.Add(canvas.Root, view.Root, built, source, canvas.Language);
 			PageFromData.TakeDrawnScroll(view, built);
 			PageFromData.TakePartOpacity(view, built);
+			PageFromData.TakeCollapsedBorders(view, built);
 			canvas.UseLayout(view, source, built.Links);
 			return built;
 		}
@@ -543,8 +544,9 @@ namespace EveOPreview.View.Windowless
 			Token? border = PageFromData.TokenOf(data, "border");
 			bool root = data.Parent == null;
 			bool scrolls = data.ScrollPastCeiling || PageFromData.ScrollsInFrame(data);
+			// A collapsed table is one: it paints its cells' borders over them (TakeCollapsedBorders)
 			if (fill == null && border == null && data.Shadow == null && data.BorderSides == null && !root && !scrolls && data.Text == null
-				&& data.Opacity == null)
+				&& data.Opacity == null && !data.Collapse)
 			{
 				return null;
 			}
@@ -561,6 +563,55 @@ namespace EveOPreview.View.Windowless
 			(box.Border, box.Sides) = PageFromData.BorderOf(data, border);
 			return box;
 		}
+
+		/// <summary>
+		/// A table the record draws border-collapse: collapse (ElementData.Collapse) takes its cells' borders (a box's or a label's own box, a
+		/// solid border only) and paints them over its cells, centred on their edges (BoxElement.CollapsedBorders). A table without the flag is
+		/// left as it is: each cell paints its own border inside it
+		/// </summary>
+		private static void TakeCollapsedBorders(ViewData view, Built built)
+		{
+			foreach (ElementData table in view.Elements.Where(e => e.Collapse))
+			{
+				if (!built.Elements.TryGetValue(table.Key, out Element made) || !(made is BoxElement box))
+				{
+					continue;
+				}
+
+				List<(Element, (float Width, Token Ink)?[])> borders = new List<(Element, (float Width, Token Ink)?[])>();
+				foreach (ElementData cell in table.Descendants().Where(d => d.Layout == "cell"))
+				{
+					if (built.Elements.TryGetValue(cell.Key, out Element element) && PageFromData.TakeSides(element) is var sides && sides != null)
+					{
+						borders.Add((element, sides));
+					}
+				}
+
+				box.CollapsedBorders = borders;
+			}
+		}
+
+		// A cell's solid border, side by side, taken off the cell (null where it draws none, or a dashed one)
+		private static (float Width, Token Ink)?[] TakeSides(Element cell)
+		{
+			switch (cell)
+			{
+				case BoxElement box when !box.Dashed && (box.Sides != null || box.Border.HasValue):
+					(float Width, Token Ink)?[] sides = box.Sides ?? PageFromData.AllSides(box.Border.Value);
+					box.Sides = null;
+					box.Border = null;
+					return sides;
+				case LabelElement label when !label.BoxDashed && (label.BoxSides != null || label.BoxBorder.HasValue):
+					(float Width, Token Ink)?[] own = label.BoxSides ?? PageFromData.AllSides(label.BoxBorder.Value);
+					label.BoxSides = null;
+					label.BoxBorder = null;
+					return own;
+				default:
+					return null;
+			}
+		}
+
+		private static (float Width, Token Ink)?[] AllSides(Token ink) => new (float Width, Token Ink)?[] { (1f, ink), (1f, ink), (1f, ink), (1f, ink) };
 
 		// A record's border as a box or a label draws it: its sides as drawn where they differ (E24), else one token on the sides that have a
 		// width; a 1 px border all round is the box's own (its corners follow the radius), any other border is drawn side by side, a left-only

@@ -38,6 +38,13 @@ namespace EveOPreview.View.Windowless
 		/// </summary>
 		public (float Width, Token Ink)?[] Sides { get; set; }
 
+		/// <summary>
+		/// A collapsed table's cell borders (the record's collapse, border-collapse: collapse), taken from its cells: each side centred on its
+		/// cell's edge and painted after all the cells, as the browser paints them (00's add-character table: the head's bottom line at
+		/// 144.92-145.92, pixel 145, where the cell's own line inside it stood at 144). Null: the cells paint their own
+		/// </summary>
+		internal List<(Element Cell, (float Width, Token Ink)?[] Sides)> CollapsedBorders { get; set; }
+
 		/// <summary>The colour of the box's own text (its LayoutLines), or null for a box without text.</summary>
 		public Token? TextInk { get; set; }
 
@@ -91,6 +98,44 @@ namespace EveOPreview.View.Windowless
 			}
 
 			BoxElement.PaintSides(context, this.Bounds, this.Sides, this.Dashed, this.Radius);
+		}
+
+		internal override void PaintAfterChildren(PaintContext context)
+		{
+			if (this.CollapsedBorders == null)
+			{
+				return;
+			}
+
+			foreach ((Element cell, (float Width, Token Ink)?[] sides) in this.CollapsedBorders)
+			{
+				if (!cell.IsShown)
+				{
+					continue;
+				}
+
+				RectangleF b = cell.Bounds;
+				Rectangle device = context.Device(b);
+				for (int i = 0; i < 4 && i < sides.Length; i++)
+				{
+					if (!(sides[i] is (float width, Token ink)) || width <= 0f)
+					{
+						continue;
+					}
+
+					// A 1 px side is one device px at every scale: the one whose middle is nearest the edge; a wider one a band of its width
+					float edge = i == 0 ? b.Top : i == 1 ? b.Right : i == 2 ? b.Bottom : b.Left;
+					if (width == 1f)
+					{
+						int at = (int)Math.Round((edge * context.Scale) - 0.5f, MidpointRounding.AwayFromZero);
+						context.FillDevice(i % 2 == 0 ? new Rectangle(device.Left, at, device.Width, 1) : new Rectangle(at, device.Top, 1, device.Height), ink);
+						continue;
+					}
+
+					float half = width / 2f;
+					context.FillRect(i % 2 == 0 ? new RectangleF(b.Left, edge - half, b.Width, width) : new RectangleF(edge - half, b.Top, width, b.Height), ink);
+				}
+			}
 		}
 
 		/// <summary>
