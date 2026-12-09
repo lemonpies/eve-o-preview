@@ -157,6 +157,18 @@ namespace EveOPreview.View.Windowless
 		/// <summary>The family the browser draws a symbol the mock-ups' font lacks in (a check box's "✓").</summary>
 		public const string SymbolFamily = "Segoe UI Symbol";
 
+		/// <summary>
+		/// The family the browser draws "■": Tahoma, the third font of 00's stack ("Microsoft Sans Serif", "MS Sans Serif", Tahoma, Arial), which
+		/// has the glyph where the first two lack it (an Edge probe: 00's 8 px bold "■" of .cell-cb.on is Tahoma's; the tick trace)
+		/// </summary>
+		public const string SquareFamily = "Tahoma";
+
+		/// <summary>The black square, drawn in SquareFamily.</summary>
+		public const string Square = "■";
+
+		[ThreadStatic]
+		private static Dictionary<(float, bool), Font> _squares;
+
 		[ThreadStatic]
 		private static Dictionary<(float, bool), Font> _symbols;
 
@@ -197,6 +209,19 @@ namespace EveOPreview.View.Windowless
 		/// <summary>The font a glyph of the glyph rule is drawn in, at a px size (100 %) times a scale; kept: never disposed by the caller.</summary>
 		public static Font GlyphFont(string glyph, float sizePx, bool bold, float scale)
 		{
+			if (glyph == EngineFonts.Square)
+			{
+				Dictionary<(float, bool), Font> squares = EngineFonts._squares ??= new Dictionary<(float, bool), Font>();
+				float px = sizePx * scale;
+				if (!squares.TryGetValue((px, bold), out Font square))
+				{
+					square = new Font(EngineFonts.SquareFamily, px, bold ? FontStyle.Bold : FontStyle.Regular, GraphicsUnit.Pixel);
+					squares[(px, bold)] = square;
+				}
+
+				return square;
+			}
+
 			if (!EngineFonts.InMockupFont(glyph))
 			{
 				return EngineFonts.Symbol(sizePx, bold, scale);
@@ -520,6 +545,12 @@ namespace EveOPreview.View.Windowless
 			float left = (((logical.Left + logical.Right) / 2f) * this.Scale) - (width / 2f);
 			float top = (((logical.Top + logical.Bottom) / 2f) * this.Scale) - (line / 2f);
 			MockupText.DrawSpaced(this.Graphics, glyph, font, this.Palette[color], left, top, line, spacing * this.Scale);
+			if (font.Bold && string.Equals(font.FontFamily.Name, EngineFonts.SymbolFamily, StringComparison.OrdinalIgnoreCase))
+			{
+				// The browser's synthetic bold grows a symbol down as well as across: Edge's bold 9 px "✓" is 8 x 8 px where the regular face
+				// drawn twice across is 8 x 7 (the tick trace); so a bold symbol is drawn again one bold offset lower
+				MockupText.DrawSpaced(this.Graphics, glyph, font, this.Palette[color], left, top + MockupText.BoldOffset(font, this.Graphics), line, spacing * this.Scale);
+			}
 		}
 
 		/// <summary>A rounded rectangle's outline on device px (radius 0: a plain rectangle).</summary>

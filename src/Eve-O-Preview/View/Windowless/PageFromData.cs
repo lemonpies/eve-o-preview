@@ -453,6 +453,12 @@ namespace EveOPreview.View.Windowless
 						box.DrawnLook = (PageFromData.DrawnIn(data, ElementStates.Checked), PageFromData.DrawnIn(data, ElementStates.Disabled), drawnBack, drawnBorder, drawnTick);
 					}
 
+					// The mark the record draws in the ticked box ("■" or "✓", its size and weight)
+					if (!string.IsNullOrEmpty(data.Glyph) && data.GlyphPx > 0f)
+					{
+						box.Mark = (data.Glyph, data.GlyphPx, data.GlyphBold);
+					}
+
 					return box;
 				case nameof(ElementKind.Segmented):
 					return new SegmentedElement(data.Name, PageFromData.Parts(data, texts, language), Enum.TryParse(data.Style, out SegmentedStyle seg) ? seg : SegmentedStyle.Fill);

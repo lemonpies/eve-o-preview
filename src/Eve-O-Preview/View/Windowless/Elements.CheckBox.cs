@@ -129,6 +129,12 @@ namespace EveOPreview.View.Windowless
 		/// </summary>
 		public (bool Checked, bool Disabled, Token? Back, Token? Border, Token? Tick)? DrawnLook { get; set; }
 
+		/// <summary>
+		/// The mark the record draws in the ticked box, its px size (100 %) and weight, or null: the style's "✓" (00's group rows draw "■" at 8 px
+		/// bold in their .cell-cb.on, the other rows "✓" at 9 px bold; the tick trace)
+		/// </summary>
+		public (string Glyph, float Px, bool Bold)? Mark { get; set; }
+
 		public override void Click(PointF point)
 		{
 			this.Activate();
@@ -154,8 +160,15 @@ namespace EveOPreview.View.Windowless
 			context.Box(box, BoxRadius, back, border);
 			if (this._checked)
 			{
-				float size = this.Cell?.TickSize ?? (this.Style == CheckBoxStyle.Glyph ? GlyphTickSize : this.Small ? SmallTickSize : FilledTickSize);
-				context.Glyph(Tick, size, this.Cell?.TickBold ?? this.Style != CheckBoxStyle.Glyph, tick, box);
+				if (this.Mark is var mark && mark.HasValue)
+				{
+					context.GlyphText(mark.Value.Glyph, mark.Value.Px, mark.Value.Bold, tick, box);
+				}
+				else
+				{
+					float size = this.Cell?.TickSize ?? (this.Style == CheckBoxStyle.Glyph ? GlyphTickSize : this.Small ? SmallTickSize : FilledTickSize);
+					context.Glyph(Tick, size, this.Cell?.TickBold ?? this.Style != CheckBoxStyle.Glyph, tick, box);
+				}
 			}
 
 			if (this.LayoutLines != null)

@@ -79,12 +79,14 @@ namespace EveOPreview.View.Windowless
 		[ThreadStatic]
 		private static Graphics _measuring;
 
+		// Microsoft YaHei and Tahoma have a bold face of their own, which the browser uses (Tahoma: 00's bold "■", EngineFonts.SquareFamily)
 		private static bool HasOwnBold(Font font)
 		{
-			return string.Equals(font.FontFamily.Name, ChineseFamily, StringComparison.OrdinalIgnoreCase);
+			return string.Equals(font.FontFamily.Name, ChineseFamily, StringComparison.OrdinalIgnoreCase)
+				|| string.Equals(font.FontFamily.Name, EngineFonts.SquareFamily, StringComparison.OrdinalIgnoreCase);
 		}
 
-		/// <summary>Whether a bold text is the regular face drawn twice (every family but Microsoft YaHei, whose bold face the browser uses).</summary>
+		/// <summary>Whether a bold text is the regular face drawn twice (every family but Microsoft YaHei and Tahoma, whose bold faces the browser uses).</summary>
 		public static bool SyntheticBold(Font font)
 		{
 			return font.Bold && !MockupText.HasOwnBold(font);
@@ -147,7 +149,7 @@ namespace EveOPreview.View.Windowless
 			return regular != null ? width + BoldOffset(font, g) : width;
 		}
 
-		private static float BoldOffset(Font font, Graphics g)
+		internal static float BoldOffset(Font font, Graphics g)
 		{
 			return Math.Max(1f, (float)Math.Round(Px(font, g) / BodyPx, MidpointRounding.AwayFromZero));
 		}
