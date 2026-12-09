@@ -299,7 +299,7 @@ namespace EveOPreview.View.Windowless
 			Rectangle inside = Rectangle.Inflate(context.Device(this.Bounds), -context.Hairline, -context.Hairline);
 			using (GraphicsPath clip = PaintContext.RoundedPath(inside, Math.Max(0, context.Px(FieldRadius) - context.Hairline)))
 			{
-				g.SetClip(clip, CombineMode.Intersect);
+				context.ClipTo(clip, CombineMode.Intersect);
 				RectangleF arrows = this.ArrowBounds;
 				Rectangle device = context.Device(arrows);
 				if (column.HasValue)

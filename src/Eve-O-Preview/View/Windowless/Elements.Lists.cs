@@ -529,7 +529,7 @@ namespace EveOPreview.View.Windowless
 			Rectangle inside = Rectangle.Inflate(context.Device(this.Bounds), -context.Hairline, -context.Hairline);
 			using (System.Drawing.Drawing2D.GraphicsPath clip = PaintContext.RoundedPath(inside, Math.Max(0, context.Px(BoxRadius) - context.Hairline)))
 			{
-				g.SetClip(clip, System.Drawing.Drawing2D.CombineMode.Intersect);
+				context.ClipTo(clip, System.Drawing.Drawing2D.CombineMode.Intersect);
 				Rectangle gutter = context.Device(this.ScrollBarBounds);
 				context.FillDevice(gutter, Token.ScrollTrack);
 				context.VerticalHairline(gutter, true, Token.ScrollLine);

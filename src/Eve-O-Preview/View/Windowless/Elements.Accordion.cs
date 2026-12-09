@@ -192,7 +192,7 @@ namespace EveOPreview.View.Windowless
 			Rectangle inside = Rectangle.Inflate(context.Device(this.Bounds), -context.Hairline, -context.Hairline);
 			using (GraphicsPath clip = PaintContext.RoundedPath(inside, Math.Max(0, context.Px(ItemRadius) - context.Hairline)))
 			{
-				g.SetClip(clip, CombineMode.Intersect);
+				context.ClipTo(clip, CombineMode.Intersect);
 				RectangleF h = this.HeaderBounds;
 				if (open)
 				{

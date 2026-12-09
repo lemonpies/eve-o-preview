@@ -554,6 +554,21 @@ namespace EveOPreview.View.Windowless
 			}
 		}
 
+		/// <summary>
+		/// Clips to a path (a RoundedPath) on the device px whose centres lie inside it, as the browser clips at a rounded edge and as the
+		/// engine's rounded fills and rings lie (PixelOffsetMode.Half). GDI+ lays a clip path in the pixel grid of the moment, and in its
+		/// default grid a pixel's centre stands at its top left corner, so a rounded clip stood half a px off: inside 06's table frame (radius
+		/// 6, a 1 px border) the frame's fill showed in the first header cell's corner pixels where the browser shows the cell's (the 06
+		/// header cells' ink)
+		/// </summary>
+		public void ClipTo(GraphicsPath path, CombineMode mode)
+		{
+			PixelOffsetMode offset = this.Graphics.PixelOffsetMode;
+			this.Graphics.PixelOffsetMode = PixelOffsetMode.Half;
+			this.Graphics.SetClip(path, mode);
+			this.Graphics.PixelOffsetMode = offset;
+		}
+
 		/// <summary>A rounded rectangle's outline on device px (radius 0: a plain rectangle).</summary>
 		public static GraphicsPath RoundedPath(Rectangle r, int radius)
 		{

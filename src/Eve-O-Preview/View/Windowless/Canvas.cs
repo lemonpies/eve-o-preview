@@ -285,7 +285,7 @@ namespace EveOPreview.View.Windowless
 				Rectangle inside = Rectangle.Inflate(device, -edge, -edge);
 				using (System.Drawing.Drawing2D.GraphicsPath round = PaintContext.RoundedPath(inside, Math.Max(0, context.Px(element.ClipRadius) - edge)))
 				{
-					context.Graphics.SetClip(round, System.Drawing.Drawing2D.CombineMode.Intersect);
+					context.ClipTo(round, System.Drawing.Drawing2D.CombineMode.Intersect);
 				}
 			}
 

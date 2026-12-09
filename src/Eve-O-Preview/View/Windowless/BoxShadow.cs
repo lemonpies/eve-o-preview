@@ -47,7 +47,7 @@ namespace EveOPreview.View.Windowless
 			using (GraphicsPath own = PaintContext.RoundedPath(context.Device(box), context.Px(this.Radius)))
 			{
 				// The box hides its own shadow (CSS draws an outer shadow outside the border box only)
-				context.Graphics.SetClip(own, CombineMode.Exclude);
+				context.ClipTo(own, CombineMode.Exclude);
 			}
 
 			context.Box(shape, radius, this.Ink, null);
@@ -68,7 +68,7 @@ namespace EveOPreview.View.Windowless
 			float inner = Math.Max(0f, this.Radius - Math.Max(Math.Max(border[0], border[1]), Math.Max(border[2], border[3])));
 			using (GraphicsPath round = PaintContext.RoundedPath(context.Device(padding), context.Px(inner)))
 			{
-				context.Graphics.SetClip(round, CombineMode.Intersect);
+				context.ClipTo(round, CombineMode.Intersect);
 			}
 
 			if (hole.Width <= 0f || hole.Height <= 0f)

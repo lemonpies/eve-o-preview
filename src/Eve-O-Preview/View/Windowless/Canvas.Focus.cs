@@ -56,7 +56,7 @@ namespace EveOPreview.View.Windowless
 					{
 						using (GraphicsPath round = PaintContext.RoundedPath(inside, Math.Max(0, context.Px(walk.ClipRadius) - edge)))
 						{
-							context.Graphics.SetClip(round, CombineMode.Intersect);
+							context.ClipTo(round, CombineMode.Intersect);
 						}
 					}
 				}

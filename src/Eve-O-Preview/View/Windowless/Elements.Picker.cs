@@ -521,7 +521,7 @@ namespace EveOPreview.View.Windowless
 				using (SolidBrush old = new SolidBrush(this._picker.Old))
 				using (SolidBrush now = new SolidBrush(this._picker.Colour))
 				{
-					g.SetClip(clip, CombineMode.Intersect);
+					context.ClipTo(clip, CombineMode.Intersect);
 					int half = inside.Width / 2;
 					g.FillRectangle(old, new Rectangle(inside.Left, inside.Top, half, inside.Height));
 					g.FillRectangle(now, new Rectangle(inside.Left + half, inside.Top, inside.Width - half, inside.Height));
