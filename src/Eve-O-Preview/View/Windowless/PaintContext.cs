@@ -159,7 +159,8 @@ namespace EveOPreview.View.Windowless
 
 		/// <summary>
 		/// The family the browser draws "■": Tahoma, the third font of 00's stack ("Microsoft Sans Serif", "MS Sans Serif", Tahoma, Arial), which
-		/// has the glyph where the first two lack it (an Edge probe: 00's 8 px bold "■" of .cell-cb.on is Tahoma's; the tick trace)
+		/// has the glyph where the first two lack it (an Edge probe: 00's 8 px bold "■" of .cell-cb.on is Tahoma's; the tick trace). 03's stack
+		/// ("Microsoft Sans Serif", sans-serif) falls back to Arial: the same 4 px square, one corner pixel's shade apart
 		/// </summary>
 		public const string SquareFamily = "Tahoma";
 
