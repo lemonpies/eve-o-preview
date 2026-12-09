@@ -70,6 +70,12 @@ namespace EveOPreview.View.Windowless
 		/// <summary>The arrow column's width: 15 (01, 02), 14 (07), 13 (03).</summary>
 		public float ArrowColumn { get; set; }
 
+		/// <summary>
+		/// The arrow column's fill, line and glyph its record names while the box is enabled (00's and 02's .nsp: PreviewsNumNsp*, light
+		/// 244,244,246, 204,204,208 and 80,80,86); null: the number box's own (NumberArrow*, 01's and 07's)
+		/// </summary>
+		public (Token Back, Token Line, Token Glyph)? RecordedArrows { get; set; }
+
 		public decimal Increment { get; set; } = 1m;
 
 		public decimal Minimum
@@ -290,7 +296,7 @@ namespace EveOPreview.View.Windowless
 				? ((Token?)null, Token.CompactArrowLine, Token.CompactArrowGlyph)
 				: disabled
 					? (Token.NumberArrowDisabledBack, Token.NumberArrowDisabledLine, Token.NumberArrowDisabledGlyph)
-					: (Token.NumberArrowBack, Token.NumberArrowLine, Token.NumberArrowGlyph);
+					: this.RecordedArrows ?? (Token.NumberArrowBack, Token.NumberArrowLine, Token.NumberArrowGlyph);
 			context.Box(this.Bounds, FieldRadius, back, border);
 
 			// The column inside the box's rounded border (the mock-up's "overflow: hidden" with radius 5)

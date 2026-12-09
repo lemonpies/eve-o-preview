@@ -281,6 +281,15 @@ namespace EveOPreview.View.Windowless
 				box.ArrowColumn = column.Box.Width;
 			}
 
+			// The column's look as its record names it, drawn enabled: its fill and line, its glyph its own text colour or its arrows' (00's
+			// .nsp span)
+			Token? glyph = column == null ? null : PageFromData.TokenOf(column, "text") ?? column.Children.Select(c => PageFromData.TokenOf(c, "text")).FirstOrDefault(t => t.HasValue);
+			if (column != null && box.Enabled && style != NumberBoxStyle.Compact && PageFromData.TokenOf(column, "fill") is Token back
+				&& PageFromData.TokenOf(column, "border") is Token line && glyph.HasValue)
+			{
+				box.RecordedArrows = (back, line, glyph.Value);
+			}
+
 			if (decimal.TryParse(text, NumberStyles.Number, CultureInfo.InvariantCulture, out decimal drawn))
 			{
 				int point = text.IndexOf('.');
