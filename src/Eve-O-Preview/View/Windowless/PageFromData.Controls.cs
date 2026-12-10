@@ -106,16 +106,11 @@ namespace EveOPreview.View.Windowless
 				return;
 			}
 
-			// The thumb's inset from the side its CSS sets: its top, or its bottom where the drawn thumb of a scrolled state stands at the end
-			// (03's borin-kestrel-2, bottom:4px); the box's own place only where neither is set in px
-			float inset = PageFromData.AbsPx(thumb, 0) ?? PageFromData.AbsPx(thumb, 2) ?? (thumb.Box.Top - gutter.Box.Top);
+			(float Left, float Inset, float Width, float Length, float Radius, float? FullAtRestGap) drawn = PageFromData.ThumbOf(gutter, thumb);
 			ScrollBarElement bar = new ScrollBarElement(gutter.Name, scroll, PageFromData.TokenOf(gutter, "fill") ?? Token.ScrollTrack, gutter.Border?[3] > 0f ? PageFromData.TokenOf(gutter, "border") : null,
-				PageFromData.TokenOf(thumb, "fill") ?? Token.ScrollThumb, thumb.Box.Left - gutter.Box.Left, inset, thumb.Box.Width, thumb.Box.Height, thumb.Radius?[0] ?? 0f)
+				PageFromData.TokenOf(thumb, "fill") ?? Token.ScrollThumb, drawn.Left, drawn.Inset, drawn.Width, drawn.Length, drawn.Radius)
 			{
-				// The thumb the drawing draws filling the track while nothing scrolls: its CSS sets both its top and its bottom in px, so it
-				// stretches between them (.thumb.full, and the tallest 06's .thumb with top 24px and bottom 2px, drawn over a 100.5 px table in
-				// a 100 px body and a 22.5 px one in 246). A thumb set at one end only is drawn at that end
-				FullAtRestGap = PageFromData.AbsPx(thumb, 0).HasValue ? PageFromData.AbsPx(thumb, 2) : null,
+				FullAtRestGap = drawn.FullAtRestGap,
 			};
 
 			// The full thumb as drawn, with the sample data only: a live bar draws it by the scroll (drift C12)
@@ -127,6 +122,20 @@ namespace EveOPreview.View.Windowless
 			parent.Add(bar);
 			built.Elements[gutter.Key] = bar;
 			built.Links[bar] = new LayoutLink { Node = gutter.Name };
+		}
+
+		/// <summary>
+		/// A drawn bar's thumb (.vsb .thumb): its left in the gutter; its inset from the side its CSS sets: its top, or its bottom where the drawn
+		/// thumb of a scrolled state stands at the end (03's borin-kestrel-2, bottom:4px), the box's own place only where neither is set in px; its
+		/// size and corner; and the gap under it where the drawing draws it filling the track while nothing scrolls: its CSS sets both its top and
+		/// its bottom in px, so it stretches between them (.thumb.full, and the tallest 06's .thumb with top 24px and bottom 2px, drawn over a
+		/// 100.5 px table in a 100 px body and a 22.5 px one in 246). A thumb set at one end only is drawn at that end
+		/// </summary>
+		internal static (float Left, float Inset, float Width, float Length, float Radius, float? FullAtRestGap) ThumbOf(ElementData gutter, ElementData thumb)
+		{
+			float inset = PageFromData.AbsPx(thumb, 0) ?? PageFromData.AbsPx(thumb, 2) ?? (thumb.Box.Top - gutter.Box.Top);
+			return (thumb.Box.Left - gutter.Box.Left, inset, thumb.Box.Width, thumb.Box.Height, thumb.Radius?[0] ?? 0f,
+				PageFromData.AbsPx(thumb, 0).HasValue ? PageFromData.AbsPx(thumb, 2) : null);
 		}
 
 		/// <summary>
