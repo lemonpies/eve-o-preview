@@ -41,8 +41,8 @@ namespace EveOPreview.View.Windowless
 	/// table's frame scrolls them. The template of a row is the kind the records draw: a band (.grp), a plain row, the alternate row (.alt)
 	/// every second data row after a band or the table's top where the table draws one, and the selected row (.sel) where the table draws one,
 	/// the only tables whose rows a click selects. A table with no rows draws its header only, as the records draw an empty one. A row keeps its
-	/// elements while its template stays (the keyboard focus and a tick stay); a row that changes template is built again with its ticks and
-	/// focus carried over
+	/// elements while its template stays (the keyboard focus and a tick stay); a row that changes template is built again with its controls'
+	/// state (ticks, texts and carets, keys, choices) and focus carried over
 	/// </summary>
 	public sealed class TableRows
 	{
@@ -250,7 +250,7 @@ namespace EveOPreview.View.Windowless
 			}
 		}
 
-		// The row's elements: kept while its template stays, else made again (the ticks and the focus carried over)
+		// The row's elements: kept while its template stays, else made again (its controls' state and the focus carried over: CarryOver)
 		private Made Make(TableRow row, Template template, ElementData copy, Element parent)
 		{
 			string id = template.Id;
@@ -293,24 +293,14 @@ namespace EveOPreview.View.Windowless
 			return next;
 		}
 
-		// A row's elements go (its texts and keys with them); the ticks and the focus go to the row made in its place, if any
+		// A row's elements go (its texts and keys with them); what the user set in its controls and the focus go to the row made in its place, if any
 		private void Unmake(string key, Made replacement)
 		{
 			Made made = this._made[key];
 			this._made.Remove(key);
 			if (replacement != null)
 			{
-				List<CheckBoxElement> was = TableRows.Below(made.Row).OfType<CheckBoxElement>().ToList();
-				List<CheckBoxElement> now = TableRows.Below(replacement.Row).OfType<CheckBoxElement>().ToList();
-				Element focused = this._states.Canvas.FocusedElement;
-				for (int i = 0; i < Math.Min(was.Count, now.Count); i++)
-				{
-					now[i].Checked = was[i].Checked;
-					if (ReferenceEquals(focused, was[i]))
-					{
-						this._states.Canvas.FocusElement(now[i]);
-					}
-				}
+				this.CarryOver(made.Row, replacement.Row);
 			}
 
 			if (TableRows.CollapsedTable(made.Row) is BoxElement table)
@@ -329,6 +319,56 @@ namespace EveOPreview.View.Windowless
 			}
 
 			made.Row.Parent?.Remove(made.Row);
+		}
+
+		// A row made again for another look (TemplateOf) takes the old row's controls' state, control by control of each kind in order: a tick,
+		// a text box's text and caret, a key, a drop-down's items and choice; and the focus where one of them had it
+		private void CarryOver(Element from, Element to)
+		{
+			List<Element> now = TableRows.Below(to).ToList();
+			Element focused = this._states.Canvas.FocusedElement;
+			Element focusTo = null;
+			foreach (IGrouping<Type, Element> kind in TableRows.Below(from).GroupBy(e => e.GetType()))
+			{
+				List<Element> made = now.Where(e => e.GetType() == kind.Key).ToList();
+				foreach ((Element was, Element next) in kind.Zip(made, (was, next) => (was, next)))
+				{
+					TableRows.Carry(was, next);
+					if (ReferenceEquals(focused, was))
+					{
+						focusTo = next;
+					}
+				}
+			}
+
+			if (focusTo != null)
+			{
+				this._states.Canvas.FocusElement(focusTo);
+			}
+		}
+
+		// One control's state to its like (the same type: CarryOver pairs them)
+		private static void Carry(Element was, Element next)
+		{
+			switch (was)
+			{
+				case CheckBoxElement tick:
+					((CheckBoxElement)next).Checked = tick.Checked;
+					break;
+				case TextFieldElement field:
+					TextFieldElement box = (TextFieldElement)next;
+					box.Box.Text = field.Box.Text;
+					box.Box.Select(field.Box.SelectionStart, field.Box.SelectionLength);
+					break;
+				case KeyBoxElement keys:
+					((KeyBoxElement)next).Hotkey = keys.Hotkey;
+					break;
+				case DropDownElement list:
+					DropDownElement choice = (DropDownElement)next;
+					choice.SetItems(list.Items);
+					choice.SelectedIndex = list.SelectedIndex;
+					break;
+			}
 		}
 
 		// The collapsed table a row stands in (its borders painted over its cells), or null
