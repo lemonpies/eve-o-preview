@@ -96,6 +96,8 @@ namespace EveOPreview.View.Windowless
 			};
 			this._canvas.CancelAction = () => this.Finish(this._cancel);
 			this._canvas.ScaleChanged += this.CanvasScaleChanged;
+			// A hosted view's window follows the height of the state shown (ViewStates.ShowView lays out another view)
+			this._canvas.LayoutDone += this.CanvasLaidOut;
 
 			Element root = this._canvas.Root;
 			this._frame = root.Add(new BoxElement("Frame") { Fill = Token.WindowBack });
@@ -415,6 +417,37 @@ namespace EveOPreview.View.Windowless
 		/// </summary>
 		public PageFromData.Built HostView(ViewData view, LayoutTexts texts = null, string window = null)
 		{
+			this.ClearForView(window);
+			PageFromData.Built built = PageFromData.Build(this._canvas, view, texts);
+			this.LayoutDialog();
+			return built;
+		}
+
+		/// <summary>
+		/// A dialog of a page's views, one per state (06's import preview: 20 views of one window), built by ViewStates and shown as the view
+		/// named first; showing another state (ViewStates.ShowView) lays the dialog out as that view, and the window takes its size, its top left
+		/// kept. window: the page's name in window-sizes.tsv ("06-profiles"), whose views' names follow it ("06-profiles/" + the view's name);
+		/// null: each view's own width
+		/// </summary>
+		public ViewStates HostStates(IReadOnlyList<ViewData> views, string first, LayoutTexts texts = null, string window = null)
+		{
+			this.ClearForView(window == null ? null : window + "/" + first);
+			ViewStates states = ViewStates.Build(this._canvas, views, first, texts);
+			this.LayoutDialog();
+			return states;
+		}
+
+		private void CanvasLaidOut(object sender, EventArgs e)
+		{
+			if (this._hostsView)
+			{
+				this.LayoutDialog();
+			}
+		}
+
+		// The run-time parts go: the dialog lays out the view it hosts at the view's own size
+		private void ClearForView(string window)
+		{
 			foreach (Element child in this._canvas.Root.Children.ToList())
 			{
 				this._canvas.Root.Remove(child);
@@ -434,9 +467,6 @@ namespace EveOPreview.View.Windowless
 			// The dialog takes the view's own size (06's New 368 x 110), never the form's first one
 			this._canvas.LaysOutAtOwnSize = true;
 			this._canvas.LayoutWindow = window;
-			PageFromData.Built built = PageFromData.Build(this._canvas, view, texts);
-			this.LayoutDialog();
-			return built;
 		}
 
 		protected override void OnHandleCreated(EventArgs e)

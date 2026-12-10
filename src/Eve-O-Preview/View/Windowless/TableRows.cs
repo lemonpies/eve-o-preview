@@ -1,0 +1,557 @@
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using EveOPreview.View.Windowless.Layout;
+
+namespace EveOPreview.View.Windowless
+{
+	/// <summary>One row a page puts in a table (TableRows): its key, and its cells' texts in column order; or a section band with its title.</summary>
+	public sealed class TableRow
+	{
+		/// <summary>A data row: its key (unique in its table) and its cells' texts, one per column (null for a cell that holds no text: a tick box).</summary>
+		public TableRow(string key, params string[] cells)
+		{
+			this.Key = key ?? throw new ArgumentNullException(nameof(key));
+			this.Cells = cells ?? Array.Empty<string>();
+		}
+
+		private TableRow(string key, string title, bool band)
+			: this(key, title)
+		{
+			this.IsBand = band;
+		}
+
+		/// <summary>A section band (06's .grp row: "Previews (3)"), across every column.</summary>
+		public static TableRow Band(string key, string title) => new TableRow(key, title, true);
+
+		public string Key { get; }
+
+		public bool IsBand { get; }
+
+		public IReadOnlyList<string> Cells { get; }
+	}
+
+	/// <summary>
+	/// A recorded table's rows at run time (06's import preview .tbox and .tbox.plist-tbl): the page sets them by key; each is built from a row
+	/// the table's records draw (its template) and laid out by the layout pass as a row of the table, so its cells take the columns of the view
+	/// shown (the header the view draws: 2, 3, 4 or 5 columns, one view per tab), cut a text that doesn't fit with "…" (user data), and the
+	/// table's frame scrolls them. The template of a row is the kind the records draw: a band (.grp), a plain row, the alternate row (.alt)
+	/// every second data row after a band or the table's top where the table draws one, and the selected row (.sel) where the table draws one,
+	/// the only tables whose rows a click selects. A table with no rows draws its header only, as the records draw an empty one. A row keeps its
+	/// elements while its template stays (the keyboard focus and a tick stay); a row that changes template is built again with its ticks and
+	/// focus carried over
+	/// </summary>
+	public sealed class TableRows
+	{
+		// A runtime row's place in its parent's reading order: after every recorded element (Element.DocumentIndex)
+		private const int RowsReadAfter = 1000000;
+
+		private readonly ViewStates _states;
+		private readonly string _frame;
+		private readonly string _place;
+		private readonly List<TableRow> _rows = new List<TableRow>();
+		private readonly Dictionary<string, Made> _made = new Dictionary<string, Made>(StringComparer.Ordinal);
+		private string _selected;
+		private bool _reveal;
+
+		// One row's elements: its template, the row element, and each element made for it with the node it is laid out by
+		private sealed class Made
+		{
+			public string Template;
+			public TableRowElement Row;
+			public List<(Element Element, string Node)> Parts = new List<(Element Element, string Node)>();
+
+			// Each cell's nodes, in column order (Cell)
+			public List<HashSet<string>> Cells = new List<HashSet<string>>();
+		}
+
+		internal TableRows(ViewStates states, string frame, string place)
+		{
+			this._states = states;
+			this._frame = frame;
+			this._place = place;
+			states.Canvas.LayoutDone += this.CanvasLaidOut;
+		}
+
+		/// <summary>The rows' keys, in order.</summary>
+		public IReadOnlyList<string> Keys => this._rows.Select(r => r.Key).ToList();
+
+		/// <summary>Raised when the selected row changes (a click, or SelectedKey set to another key).</summary>
+		public event EventHandler SelectionChanged;
+
+		/// <summary>Whether a row can be selected: one of the table's records draws a selected row (06's profile list).</summary>
+		public bool Selectable => this.Templates().Any(t => t.Kind == RowKind.Selected);
+
+		/// <summary>The selected row's key, or null; a key the table doesn't hold selects nothing. It is drawn as the records draw a selected row and scrolled into view.</summary>
+		public string SelectedKey
+		{
+			get => this._selected;
+			set
+			{
+				string key = value != null && this._rows.Any(r => r.Key == value && !r.IsBand) ? value : null;
+				if (key == this._selected)
+				{
+					return;
+				}
+
+				if (key != null && !this.Selectable)
+				{
+					throw new InvalidOperationException(this._frame + ": the table's records draw no selected row");
+				}
+
+				this._selected = key;
+				this._reveal = key != null;
+				this._states.LayOut();
+				this.SelectionChanged?.Invoke(this, EventArgs.Empty);
+			}
+		}
+
+		/// <summary>Sets the rows, in this order; the selected row stays selected where its key is still there.</summary>
+		public void SetRows(IEnumerable<TableRow> rows)
+		{
+			List<TableRow> next = rows.ToList();
+			string twice = next.GroupBy(r => r.Key, StringComparer.Ordinal).Where(g => g.Count() > 1).Select(g => g.Key).FirstOrDefault();
+			if (twice != null)
+			{
+				throw new ArgumentException(this._frame + ": the key " + twice + " is given to two rows", nameof(rows));
+			}
+
+			bool selectionGone = this._selected != null && !next.Any(r => r.Key == this._selected && !r.IsBand);
+			foreach (string gone in this._made.Keys.Where(k => !next.Any(r => r.Key == k)).ToList())
+			{
+				this.Unmake(gone, null);
+			}
+
+			this._rows.Clear();
+			this._rows.AddRange(next);
+			if (selectionGone)
+			{
+				this._selected = null;
+			}
+
+			this._states.LayOut();
+			if (selectionGone)
+			{
+				this.SelectionChanged?.Invoke(this, EventArgs.Empty);
+			}
+		}
+
+		/// <summary>A row's element, or null where the table has no row of that key or no view drawing the table was shown since it was set (in a view that doesn't draw the table it is hidden with the table's frame).</summary>
+		public TableRowElement RowOf(string key)
+		{
+			return this._made.TryGetValue(key, out Made made) ? made.Row : null;
+		}
+
+		/// <summary>
+		/// A row's cell: the element made for the column's cell (a text cell's label, a cell box), or the first element in it of a kind (06's
+		/// tick box in a profile row's first cell: Cell&lt;CheckBoxElement&gt;(key, 0)); null where there is none
+		/// </summary>
+		public T Cell<T>(string key, int column) where T : Element
+		{
+			if (!this._made.TryGetValue(key, out Made made) || column < 0 || column >= made.Cells.Count)
+			{
+				return null;
+			}
+
+			return made.Parts.Where(p => made.Cells[column].Contains(p.Node)).Select(p => p.Element).OfType<T>().FirstOrDefault();
+		}
+
+		// ------------------------------------------------------------------ laying the rows out in the view shown
+
+		/// <summary>
+		/// The rows into the shown view's copy (laid): a copy of each row's template, under the table's body, placed one below the other and
+		/// across the shown view's columns; the rows' elements made where they are new and linked to their copies (links)
+		/// </summary>
+		internal void Compose(ViewData shown, ViewData laid, Dictionary<Element, LayoutLink> links)
+		{
+			ElementData frame = this._states.At(shown, this._place);
+			if (frame == null)
+			{
+				return;
+			}
+
+			ElementData drawnGrid = frame.Descendants().First(d => d.Layout == "table");
+			ElementData grid = laid.Find(drawnGrid.Name);
+			ElementData head = grid.Children.First(c => ViewStates.Stem(c) == "thead");
+			ElementData body = grid.Children.First(c => ViewStates.Stem(c) == "tbody");
+			List<ElementData> columns = head.Children.First().Children;
+			string signature = TableRows.Signature(columns);
+			List<Template> templates = this.Templates().Where(t => t.Signature == signature).ToList();
+			Element parent = this.ParentElement(shown, drawnGrid);
+			float top = body.Box.Y;
+			float y = top;
+			float gridBelow = grid.Box.Bottom - body.Box.Bottom;
+			List<ElementData> rows = new List<ElementData>();
+			int inSection = 0;
+			for (int i = 0; i < this._rows.Count; i++)
+			{
+				TableRow row = this._rows[i];
+				Template template = this.TemplateOf(row, inSection, templates, shown);
+				inSection = row.IsBand ? 0 : inSection + 1;
+				string name = this._frame + "~" + row.Key;
+				ElementData copy = TableRows.CopyOf(template.Row, name, columns, y);
+				y += template.Row.Box.Height;
+				rows.Add(copy);
+				Made made = this.Make(row, template, copy, parent);
+				// In the reading order after the header's cells, in the rows' order
+				made.Row.DocumentIndex = RowsReadAfter + i;
+				links[made.Row] = new LayoutLink { Node = copy.Name };
+				Dictionary<string, ElementData> byName = copy.Descendants().ToDictionary(d => d.Name, StringComparer.Ordinal);
+				foreach ((Element element, string node) in made.Parts)
+				{
+					links[element] = PageFromData.Link(byName[node]);
+				}
+
+				this.GiveTexts(row, copy);
+			}
+
+			body.Children = rows;
+			body.BoxValues[3] = y - top;
+			grid.BoxValues[3] = (y - grid.Box.Y) + gridBelow;
+		}
+
+		// A row's template: a band's, the selected row's where it is selected, the alternate row's every second data row of a section, else
+		// the plain row's
+		private Template TemplateOf(TableRow row, int inSection, List<Template> templates, ViewData shown)
+		{
+			RowKind kind = row.IsBand ? RowKind.Band
+				: row.Key == this._selected ? RowKind.Selected
+				: inSection % 2 == 1 && templates.Any(t => t.Kind == RowKind.Alternate) ? RowKind.Alternate
+				: RowKind.Plain;
+			return templates.FirstOrDefault(t => t.Kind == kind)
+				?? throw new InvalidDataException(this._frame + ": no record draws a " + kind + " row of the table with the columns " + TableRows.Signature(this.ColumnsIn(shown)));
+		}
+
+		private List<ElementData> ColumnsIn(ViewData view)
+		{
+			ElementData frame = this._states.At(view, this._place);
+			return frame.Descendants().First(d => d.Layout == "table").Children.First(c => ViewStates.Stem(c) == "thead").Children.First().Children;
+		}
+
+		// The cells' texts the page gave, as user data of the copy's text nodes
+		private void GiveTexts(TableRow row, ElementData copy)
+		{
+			for (int c = 0; c < copy.Children.Count; c++)
+			{
+				string text = c < row.Cells.Count ? row.Cells[c] : null;
+				ElementData texted = copy.Children[c].Text != null ? copy.Children[c] : null;
+				if (texted == null && text != null)
+				{
+					throw new ArgumentException(this._frame + ": the row " + row.Key + "'s cell " + c.ToString(CultureInfo.InvariantCulture) + " holds no text");
+				}
+
+				if (texted != null)
+				{
+					this._states.Canvas.SetNodeText(texted.Name, text ?? string.Empty);
+				}
+			}
+		}
+
+		// The row's elements: kept while its template stays, else made again (the ticks and the focus carried over)
+		private Made Make(TableRow row, Template template, ElementData copy, Element parent)
+		{
+			string id = template.Id;
+			if (this._made.TryGetValue(row.Key, out Made made) && made.Template == id)
+			{
+				return made;
+			}
+
+			Made next = new Made { Template = id, Row = new TableRowElement(copy.Name, this, row.Key) };
+			next.Cells.AddRange(copy.Children.Select(c => new HashSet<string>(c.Descendants().Select(d => d.Name), StringComparer.Ordinal)));
+			parent.Add(next.Row);
+			PageFromData.Built built = this._states.Built;
+			HashSet<Element> before = new HashSet<Element>(built.Links.Keys);
+			foreach (ElementData cell in copy.Children)
+			{
+				PageFromData.Add(next.Row, cell, built, this._states.Texts, this._states.Canvas.Language);
+			}
+
+			foreach (KeyValuePair<Element, LayoutLink> link in built.Links.Where(l => !before.Contains(l.Key)).ToList())
+			{
+				next.Parts.Add((link.Key, link.Value.Node));
+				built.Links.Remove(link.Key);
+				if (link.Key is LabelElement label && copy.Descendants().Any(d => d.Name == link.Value.Node && d.Text != null))
+				{
+					label.UserData = true;
+				}
+			}
+
+			if (made != null)
+			{
+				this.Unmake(row.Key, next);
+			}
+
+			this._made[row.Key] = next;
+			if (TableRows.CollapsedTable(next.Row) is BoxElement table)
+			{
+				PageFromData.CollapseRuntimeCells(table, Array.Empty<Element>(), next.Parts.Select(p => p.Element));
+			}
+
+			return next;
+		}
+
+		// A row's elements go (its texts and keys with them); the ticks and the focus go to the row made in its place, if any
+		private void Unmake(string key, Made replacement)
+		{
+			Made made = this._made[key];
+			this._made.Remove(key);
+			if (replacement != null)
+			{
+				List<CheckBoxElement> was = TableRows.Below(made.Row).OfType<CheckBoxElement>().ToList();
+				List<CheckBoxElement> now = TableRows.Below(replacement.Row).OfType<CheckBoxElement>().ToList();
+				Element focused = this._states.Canvas.FocusedElement;
+				for (int i = 0; i < Math.Min(was.Count, now.Count); i++)
+				{
+					now[i].Checked = was[i].Checked;
+					if (ReferenceEquals(focused, was[i]))
+					{
+						this._states.Canvas.FocusElement(now[i]);
+					}
+				}
+			}
+
+			if (TableRows.CollapsedTable(made.Row) is BoxElement table)
+			{
+				PageFromData.CollapseRuntimeCells(table, made.Parts.Select(p => p.Element).ToList(), Array.Empty<Element>());
+			}
+
+			foreach ((Element element, string node) in made.Parts)
+			{
+				this._states.Canvas.SetNodeText(node, null);
+				string builtKey = this._states.Built.Elements.FirstOrDefault(e => ReferenceEquals(e.Value, element)).Key;
+				if (builtKey != null)
+				{
+					this._states.Built.Elements.Remove(builtKey);
+				}
+			}
+
+			made.Row.Parent?.Remove(made.Row);
+		}
+
+		// The collapsed table a row stands in (its borders painted over its cells), or null
+		private static BoxElement CollapsedTable(Element row)
+		{
+			for (Element walk = row.Parent; walk != null; walk = walk.Parent)
+			{
+				if (walk is BoxElement box && box.CollapsedBorders != null)
+				{
+					return box;
+				}
+			}
+
+			return null;
+		}
+
+		// The element the rows go under: the table's own (a collapsed table is one), else the nearest above it
+		private Element ParentElement(ViewData shown, ElementData grid)
+		{
+			Dictionary<string, ElementData> places = ViewStates.Places(shown);
+			for (ElementData walk = grid; walk != null; walk = walk.Parent)
+			{
+				string place = places.First(p => p.Value == walk).Key;
+				Element made = this._states.ElementAt(place);
+				if (made != null)
+				{
+					return made;
+				}
+			}
+
+			return this._states.Canvas.Root;
+		}
+
+		internal void RowClicked(string key)
+		{
+			if (this.Selectable)
+			{
+				this.SelectedKey = key;
+			}
+		}
+
+		// The selected row scrolled into view once the pass placed it
+		private void CanvasLaidOut(object sender, EventArgs e)
+		{
+			if (!this._reveal || this._selected == null || !this._made.TryGetValue(this._selected, out Made made))
+			{
+				return;
+			}
+
+			this._reveal = false;
+			for (Element walk = made.Row.Parent; walk != null; walk = walk.Parent)
+			{
+				if (walk is ScrollBoxElement scroll)
+				{
+					scroll.ShowDescendant(made.Row);
+					return;
+				}
+			}
+		}
+
+		private static IEnumerable<Element> Below(Element element)
+		{
+			foreach (Element child in element.Children)
+			{
+				yield return child;
+				foreach (Element under in TableRows.Below(child))
+				{
+					yield return under;
+				}
+			}
+		}
+
+		// ------------------------------------------------------------------ templates
+
+		private enum RowKind
+		{
+			Plain,
+			Alternate,
+			Selected,
+			Band,
+		}
+
+		// A row the table's records draw: its kind, the columns of its table's header, and the view it is drawn in
+		private sealed class Template
+		{
+			public RowKind Kind;
+			public string Signature;
+			public ViewData View;
+			public ElementData Row;
+
+			public string Id => this.Kind + "|" + this.Signature + "|" + this.View.Name + "|" + this.Row.Name;
+		}
+
+		private List<Template> _templates;
+
+		// Every row the table's records draw, the first of each kind and columns kept
+		private List<Template> Templates()
+		{
+			if (this._templates != null)
+			{
+				return this._templates;
+			}
+
+			this._templates = new List<Template>();
+			foreach (ViewData view in this._states.Views)
+			{
+				ElementData frame = this._states.At(view, this._place);
+				ElementData grid = frame?.Descendants().FirstOrDefault(d => d.Layout == "table");
+				ElementData body = grid?.Children.FirstOrDefault(c => ViewStates.Stem(c) == "tbody");
+				if (body == null)
+				{
+					continue;
+				}
+
+				string signature = TableRows.Signature(this.ColumnsIn(view));
+				foreach (ElementData row in body.Children.Where(r => r.Layout == "trow"))
+				{
+					RowKind kind = TableRows.KindOf(row);
+					if (!this._templates.Any(t => t.Kind == kind && t.Signature == signature && t.View == view))
+					{
+						this._templates.Add(new Template { Kind = kind, Signature = signature, View = view, Row = row });
+					}
+				}
+			}
+
+			return this._templates;
+		}
+
+		private static RowKind KindOf(ElementData row)
+		{
+			string classes = " " + (row.Classes ?? string.Empty) + " ";
+			return classes.Contains(" grp ", StringComparison.Ordinal) ? RowKind.Band
+				: classes.Contains(" sel ", StringComparison.Ordinal) || (row.State != null && row.State.Contains(nameof(ElementStates.Selected), StringComparison.Ordinal)) ? RowKind.Selected
+				: classes.Contains(" alt ", StringComparison.Ordinal) ? RowKind.Alternate
+				: RowKind.Plain;
+		}
+
+		// A header's columns by their keys without the record's number ("th:709a23220f|th:8dce170de2"; 06's profile list's first column "c")
+		private static string Signature(List<ElementData> columns) => string.Join("|", columns.Select(ViewStates.Stem));
+
+		/// <summary>
+		/// A copy of a template row for one runtime row: every node renamed under the row's name (its parts' links too), placed at y, and each cell
+		/// across its column of the shown header (a band's one cell across them all)
+		/// </summary>
+		private static ElementData CopyOf(ElementData template, string name, List<ElementData> columns, float y)
+		{
+			ElementData copy = ViewStates.Copy(template);
+			if (copy.Children.Count != columns.Count && copy.Children.Count != 1)
+			{
+				throw new InvalidDataException(template.Name + ": a row of " + copy.Children.Count.ToString(CultureInfo.InvariantCulture) + " cells under a header of " + columns.Count.ToString(CultureInfo.InvariantCulture));
+			}
+
+			float dy = y - template.Box.Y;
+			foreach (ElementData node in copy.Descendants())
+			{
+				node.Name = node == copy ? name : name + "/" + node.Name;
+				node.Id = null;
+				node.DrawnBy = node.DrawnBy == null ? null : name + "/" + node.DrawnBy;
+				node.Group = node.Group == null ? null : name + "/" + node.Group;
+				TableRows.Move(node, 0f, dy);
+			}
+
+			for (int c = 0; c < copy.Children.Count; c++)
+			{
+				ElementData cell = copy.Children[c];
+				ElementData first = copy.Children.Count == 1 ? columns[0] : columns[c];
+				ElementData last = copy.Children.Count == 1 ? columns[columns.Count - 1] : columns[c];
+				float dx = first.Box.X - cell.Box.X;
+				foreach (ElementData node in cell.Descendants())
+				{
+					TableRows.Move(node, dx, 0f);
+				}
+
+				cell.BoxValues[2] = last.Box.Right - first.Box.X;
+			}
+
+			float left = columns[0].Box.X;
+			copy.BoxValues[0] = left;
+			copy.BoxValues[2] = columns[columns.Count - 1].Box.Right - left;
+			return copy;
+		}
+
+		// A node and its recorded text lines moved
+		private static void Move(ElementData node, float dx, float dy)
+		{
+			node.BoxValues[0] += dx;
+			node.BoxValues[1] += dy;
+			foreach (float[] line in node.Text?.Lines ?? new List<float[]>())
+			{
+				line[0] += dx;
+				line[1] += dy;
+				line[2] += dx;
+				line[3] += dy;
+			}
+		}
+	}
+
+	/// <summary>A table's runtime row (TableRows): it holds its cells; a click on it selects it where its table draws a selected row.</summary>
+	public sealed class TableRowElement : Element
+	{
+		private readonly TableRows _table;
+
+		internal TableRowElement(string name, TableRows table, string key)
+			: base(name)
+		{
+			this._table = table;
+			this.Key = key;
+		}
+
+		public override ElementKind Kind => ElementKind.Box;
+
+		/// <summary>The row's key (TableRow.Key).</summary>
+		public string Key { get; }
+
+		public override bool TakesPointer => this._table.Selectable;
+
+		public override void Click(PointF point)
+		{
+			this._table.RowClicked(this.Key);
+		}
+
+		public override void Paint(PaintContext context)
+		{
+		}
+	}
+}

@@ -181,13 +181,19 @@ namespace EveOPreview.View.Windowless
 		// text drawn with its sample value (English's source), that sample
 		private LayoutTexts WithSlots(LayoutTexts texts)
 		{
-			if (this._slotValues.Count == 0)
+			if (this._slotValues.Count == 0 && this._nodeTexts.Count == 0)
 			{
 				return texts;
 			}
 
 			return (element, language) =>
 			{
+				// A whole text the page gave the node (SetNodeText: a runtime table cell) is user data in every language
+				if (this._nodeTexts.TryGetValue(element.Name, out string given))
+				{
+					return TextRuns.Escape(given);
+				}
+
 				string text = texts(element, language);
 				if (text == null || !this._slotValues.TryGetValue(element.Name, out Dictionary<int, string> values))
 				{
@@ -313,6 +319,7 @@ namespace EveOPreview.View.Windowless
 				this._layingOut = false;
 			}
 
+			this.RaiseLayoutDone();
 			this.LayoutHiddenControls();
 			this.Invalidate();
 			this.Rehover();

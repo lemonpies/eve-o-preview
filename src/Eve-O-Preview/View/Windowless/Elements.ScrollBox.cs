@@ -133,11 +133,11 @@ namespace EveOPreview.View.Windowless
 		private readonly Token _track;
 		private readonly Token? _line;
 		private readonly Token _thumb;
-		private readonly float _thumbLeft;
-		private readonly float _thumbInset;
-		private readonly float _thumbWidth;
-		private readonly float _thumbLength;
-		private readonly float _thumbRadius;
+		private float _thumbLeft;
+		private float _thumbInset;
+		private float _thumbWidth;
+		private float _thumbLength;
+		private float _thumbRadius;
 		private float? _grab;
 		private bool _hot;
 
@@ -185,6 +185,22 @@ namespace EveOPreview.View.Windowless
 		public void DrawFullUntilScrolled()
 		{
 			this._drawnFull = true;
+		}
+
+		/// <summary>
+		/// The thumb as the state its window shows draws it (ViewStates,: 06's import preview draws its table's thumb 142, 176 or 132 px long, or
+		/// filling the track while nothing scrolls, view by view): its place in the gutter, its size and corner, and the gap under it where it
+		/// fills the track at rest (FullAtRestGap; null: no bar while nothing scrolls)
+		/// </summary>
+		internal void TakeThumb((float Left, float Inset, float Width, float Length, float Radius, float? FullAtRestGap) thumb)
+		{
+			this._thumbLeft = thumb.Left;
+			this._thumbInset = thumb.Inset;
+			this._thumbWidth = thumb.Width;
+			this._thumbLength = thumb.Length;
+			this._thumbRadius = thumb.Radius;
+			this.FullAtRestGap = thumb.FullAtRestGap;
+			this.Invalidate();
 		}
 
 		/// <summary>The thumb in logical px (empty while the body doesn't scroll).</summary>

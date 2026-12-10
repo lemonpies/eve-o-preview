@@ -43,6 +43,9 @@ namespace EveOPreview.View.Windowless
 
 			// Each recorded element's place in the view's document, depth first (Element.DocumentIndex)
 			internal Dictionary<ElementData, int> Document { get; set; }
+
+			// The records left out of the build with everything under them (ViewStates: a table's recorded body rows, which TableRows makes)
+			internal Func<ElementData, bool> LeaveOut { get; set; }
 		}
 
 		/// <summary>
@@ -51,8 +54,14 @@ namespace EveOPreview.View.Windowless
 		/// </summary>
 		public static Built Build(Canvas canvas, ViewData view, LayoutTexts texts = null, bool sampleRows = false)
 		{
+			return PageFromData.Build(canvas, view, texts, sampleRows, null);
+		}
+
+		// leaveOut: the records left out with everything under them (Built.LeaveOut), or none
+		internal static Built Build(Canvas canvas, ViewData view, LayoutTexts texts, bool sampleRows, Func<ElementData, bool> leaveOut)
+		{
 			LayoutTexts source = texts ?? LayoutPass.LocaleText;
-			Built built = new Built { SampleRows = sampleRows, Page = view.Page };
+			Built built = new Built { SampleRows = sampleRows, Page = view.Page, LeaveOut = leaveOut };
 			built.Document = view.Elements.Select((e, i) => (e, i)).ToDictionary(p => p.e, p => p.i);
 			// The window's rounded edge, as the mock-up's window cuts it (its radius with overflow hidden): outside it the canvas shows the
 			// window's border colour, as DialogWindow's canvas does
@@ -70,9 +79,9 @@ namespace EveOPreview.View.Windowless
 			return built;
 		}
 
-		private static void Add(Element parent, ElementData data, Built built, LayoutTexts texts, string language)
+		internal static void Add(Element parent, ElementData data, Built built, LayoutTexts texts, string language)
 		{
-			if (data.Furniture || data.DrawnBy != null)
+			if (data.Furniture || data.DrawnBy != null || (built.LeaveOut?.Invoke(data) ?? false))
 			{
 				return;
 			}
@@ -222,7 +231,7 @@ namespace EveOPreview.View.Windowless
 			return data.Children.Where(c => !c.IsAbsolute).Concat(data.Children.Where(c => c.IsAbsolute));
 		}
 
-		private static LayoutLink Link(ElementData data)
+		internal static LayoutLink Link(ElementData data)
 		{
 			LayoutLink link = new LayoutLink { Node = data.Name };
 			List<ElementData> drawn = data.Descendants().Skip(1).Where(d => d.DrawnBy == data.Name).ToList();
@@ -434,7 +443,7 @@ namespace EveOPreview.View.Windowless
 				case nameof(ElementKind.Swatch):
 					return new SwatchElement(data.Name, PageFromData.TokenOf(data, "fill") ?? Token.SwatchGrey, data.Radius?[0] ?? 0f);
 				case nameof(ElementKind.Button):
-					return new ButtonElement(data.Name, text, Enum.TryParse(data.Style, out ButtonStyle style) ? style : ButtonStyle.Normal)
+					ButtonElement button = new ButtonElement(data.Name, text, Enum.TryParse(data.Style, out ButtonStyle style) ? style : ButtonStyle.Normal)
 					{
 						Small = PageFromData.Descendant(data)?.Text?.Role == nameof(FontRole.Small),
 						Icon = PageFromData.IconOf(data),
@@ -445,12 +454,10 @@ namespace EveOPreview.View.Windowless
 						Glyph = data.Icon == null ? data.Glyph : null,
 						GlyphPx = data.GlyphPx,
 						GlyphBold = data.GlyphBold,
-						// A disabled button takes its record's colours (06's greyed Import in CharactersMsFootBtnSm*)
-						DisabledFill = data.State == nameof(ElementStates.Disabled) ? PageFromData.TokenOf(data, "fill") : null,
-						DisabledBorder = data.State == nameof(ElementStates.Disabled) ? PageFromData.TokenOf(data, "border") : null,
-						DisabledInk = data.State == nameof(ElementStates.Disabled) ? PageFromData.TokenOf(data, "text") : null,
 						RecordedLook = style == ButtonStyle.Bare ? PageFromData.BareLookOf(data) : null,
 					};
+					PageFromData.TakeDisabledLook(button, data);
+					return button;
 				case nameof(ElementKind.TextField):
 					// A box drawn with its placeholder (.tb.ph, a cell's .clbl-field.empty) or with a value (the rename dialog's name)
 					return PageFromData.HasClass(data, "ph") || (PageFromData.HasClass(data, "clbl-field") && PageFromData.HasClass(data, "empty"))
@@ -718,6 +725,36 @@ namespace EveOPreview.View.Windowless
 				default:
 					return null;
 			}
+		}
+
+		/// <summary>
+		/// A disabled button takes its record's colours (06's greyed Import in CharactersMsFootBtnSm*), from the record that draws it disabled
+		/// (ViewStates: the view that draws it greyed, where the first view draws it enabled)
+		/// </summary>
+		internal static void TakeDisabledLook(ButtonElement button, ElementData data)
+		{
+			if (data.State == nameof(ElementStates.Disabled))
+			{
+				button.DisabledFill = PageFromData.TokenOf(data, "fill");
+				button.DisabledBorder = PageFromData.TokenOf(data, "border");
+				button.DisabledInk = PageFromData.TokenOf(data, "text");
+			}
+		}
+
+		/// <summary>
+		/// A collapsed table cell's solid border as a record draws it (ViewStates: the view shown, where a cell's sides differ by view, 06's
+		/// Reason header the last column of one tab and the third of another), side by side, as TakeSides takes it off a built cell; null
+		/// where the record draws none, or a dashed one, which stays with its cell
+		/// </summary>
+		internal static (float Width, Token Ink)?[] DrawnSides(ElementData data)
+		{
+			if (data.BorderStyle == "dashed")
+			{
+				return null;
+			}
+
+			(Token? border, (float Width, Token Ink)?[] sides) = PageFromData.BorderOf(data, PageFromData.TokenOf(data, "border"));
+			return sides ?? (border.HasValue ? PageFromData.AllSides(border.Value) : null);
 		}
 
 		private static (float Width, Token Ink)?[] AllSides(Token ink) => new (float Width, Token Ink)?[] { (1f, ink), (1f, ink), (1f, ink), (1f, ink) };
