@@ -18,15 +18,22 @@ namespace EveOPreview.View
 	// the presenter's Profiles view (IMainFormView's profile members): its list, its settings block, its dialogs and its messages
 	public partial class MainForm
 	{
-		// The approved rows of the page's messages (ProfilesMessage): title and text (approved-texts.md 06-7a to 06-14)
+		// The approved rows of the page's messages (ProfilesMessage): title and text (approved-texts.md 06-2 to 06-16)
 		private static readonly Dictionary<ProfilesMessage, (string Title, string Text)> ProfilesMessageRows = new Dictionary<ProfilesMessage, (string Title, string Text)>
 		{
+			[ProfilesMessage.Imported] = ("dea2e861ea", "1629d4cb88"),
+			[ProfilesMessage.ImportedSeveral] = ("be1b6e8102", "5b01f7d54b"),
+			[ProfilesMessage.ImportNotSaved] = ("ecc72e1d32", "c218363ced"),
+			[ProfilesMessage.ImportNothingSaved] = ("18830aab9c", "a67279ef8e"),
 			[ProfilesMessage.Exported] = ("46d9220ff2", "8e0a3c6063"),
 			[ProfilesMessage.NotExported] = ("93d50e9696", "ceeeffd2f7"),
 			[ProfilesMessage.DeleteRefused] = ("a8ec88b7e5", "0b6ad1fe6d"),
 			[ProfilesMessage.NotActivated] = ("4899c09bea", "d128d7994b"),
 			[ProfilesMessage.NotActivatedUnsaved] = ("4899c09bea", "ba5861bc1d"),
 			[ProfilesMessage.IconNotSaved] = ("5abc2e2f0d", "47cf03ccac"),
+			[ProfilesMessage.HotkeySwitchesToProfile] = ("6034b755f4", "d8f2b70aac"),
+			[ProfilesMessage.HotkeyUsedInProfile] = ("6034b755f4", "bf1ccc4fce"),
+			[ProfilesMessage.HotkeysAlsoUsed] = ("6034b755f4", "87a2bf854e"),
 		};
 
 		private Canvas _profilesCanvas;
@@ -37,6 +44,8 @@ namespace EveOPreview.View
 		// The profiles as the presenter gave them, in the list's order; the tray's Profiles submenu lists them too
 		private List<string> _profileNames = new List<string>();
 		private readonly Dictionary<string, Keys> _profileHotkeys = new Dictionary<string, Keys>(StringComparer.OrdinalIgnoreCase);
+		// The profiles whose hotkey failed to register (SetProfileHotkeysRefused)
+		private HashSet<string> _refusedProfileHotkeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 		// The icon a profile names, as the presenter sent it or as its file was read: it picks the profile's colour square
 		private readonly Dictionary<string, string> _profileIcons = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 
@@ -104,6 +113,20 @@ namespace EveOPreview.View
 			this.ShowProfiles();
 		}
 
+		// The profiles whose hotkey failed to register at the presenter's last sync (06 BM5/LM6): the key box of a selected one takes the
+		// refused look (KeyBoxElement.Refused)
+		public void SetProfileHotkeysRefused(IReadOnlyCollection<string> profileNames)
+		{
+			HashSet<string> refused = new HashSet<string>(profileNames ?? Array.Empty<string>(), StringComparer.OrdinalIgnoreCase);
+			if (refused.SetEquals(this._refusedProfileHotkeys))
+			{
+				return;
+			}
+
+			this._refusedProfileHotkeys = refused;
+			this.ShowProfiles();
+		}
+
 		// The page name the Profiles card's two settings are registered on (SettingControls.RegisterStartPageControls)
 		private const string ProfilesSearchPageName = "ProfilesTabPage";
 
@@ -155,6 +178,23 @@ namespace EveOPreview.View
 		{
 			string language = LocalizationExtensions.CurrentLanguage;
 			(string title, string text) = MainForm.ProfilesMessageRows[message];
+			if (message == ProfilesMessage.HotkeysAlsoUsed)
+			{
+				// 06-16's list: each key and the profile it switches to in the approved item row ("key (profile “name”)"), comma-separated
+				List<string> items = new List<string>();
+				for (int i = 1; i + 1 < args.Length; i += 2)
+				{
+					items.Add(ProfilesPage.Row("56c29c80ae", language, args[i], args[i + 1]));
+				}
+
+				args = new[] { args[0], string.Join(", ", items) };
+			}
+			else if (message == ProfilesMessage.HotkeyUsedInProfile)
+			{
+				// 06-15b's {2}: the use's drawn name, its row with its argument (the Q8, A)
+				args = new[] { args[0], args[1], ProfilesPage.Row(args[2], language, args.Skip(3).ToArray()) };
+			}
+
 			EngineMessages.Show(EngineMessages.BuildMessage(ProfilesPage.Row(title, language), ProfilesPage.Row(text, language, args),
 				ProfilesPage.Row("9ce3bd4224", language), Windowless.IconName.MenuProfiles), this);
 		}
@@ -180,12 +220,12 @@ namespace EveOPreview.View
 			}
 		}
 
-		// A name dialog: its text on OK, null on Cancel, Esc or the "x"
+		// A name dialog: its text on OK, without the spaces before and after it (as the old prompt gave it), null on Cancel, Esc or the "x"
 		private string AskProfileName(DialogFromData dialog)
 		{
 			using (dialog.Dialog)
 			{
-				return (dialog.Dialog.ShowOver(this) == DialogResult.OK) ? dialog.Field.TextValue : null;
+				return (dialog.Dialog.ShowOver(this) == DialogResult.OK) ? (dialog.Field.TextValue ?? string.Empty).Trim() : null;
 			}
 		}
 
@@ -310,7 +350,8 @@ namespace EveOPreview.View
 			this._profilesView?.SetProfiles(this._profileNames.Select(name => new ProfileEntry(name,
 				string.Equals(name, this._activeProfileName, StringComparison.OrdinalIgnoreCase),
 				this.ProfileIconOf(name),
-				this._profileHotkeys.TryGetValue(name, out Keys key) ? key : Keys.None)).ToList());
+				this._profileHotkeys.TryGetValue(name, out Keys key) ? key : Keys.None,
+				this._refusedProfileHotkeys.Contains(name))).ToList());
 		}
 
 		// The canvas of the item shown in front: the Profiles page's on the Profiles item, the shell record's on every other. A keyboard focus

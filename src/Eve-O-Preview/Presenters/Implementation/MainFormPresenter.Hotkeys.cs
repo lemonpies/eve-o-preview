@@ -7,6 +7,7 @@ using EveOPreview.Configuration;
 using EveOPreview.Configuration.Implementation;
 using EveOPreview.Mediator.Messages;
 using EveOPreview.UI.Hotkeys;
+using EveOPreview.View;
 
 namespace EveOPreview.Presenters
 {
@@ -15,26 +16,51 @@ namespace EveOPreview.Presenters
 		// The keys another application holds that the player was told of (InitHotkeyClashNotice)
 		private readonly Services.HotkeyClashNotice _hotkeyClashNotice = new Services.HotkeyClashNotice();
 
-		// Tells the player which profile hotkeys a profile's own keys take after an import or Reset to Defaults: while that
-		// profile is active, those keys do its own work, and those profile hotkeys are left out (see SyncProfileHotkeys)
-		private void ShowProfileHotkeysTaken(string profileName, IThumbnailConfiguration configuration)
+		// The profile hotkeys a profile's own keys take: while that profile is active, those keys do its own work, and those profile
+		// hotkeys are left out (see SyncProfileHotkeys). Each is the key's text and the profile it switches to
+		private List<(string Key, string Profile)> ProfileHotkeysTakenBy(string profileName, IThumbnailConfiguration configuration)
 		{
+			List<(string Key, string Profile)> taken = new List<(string Key, string Profile)>();
 			if (configuration == null)
 			{
-				return;
+				return taken;
 			}
 
 			List<(Keys Key, string Use)> own = MainFormPresenter.HotkeysOf(configuration).ToList();
-			List<string> taken = new List<string>();
 			foreach (KeyValuePair<string, string> entry in this._configurationStorage.GetProfileHotkeys())
 			{
 				Keys hotkey = this._configuration.StringToKey(entry.Value);
 				if ((hotkey != Keys.None) && !string.Equals(entry.Key, profileName, StringComparison.OrdinalIgnoreCase) && own.Any(used => used.Key == hotkey))
 				{
-					taken.Add(MainFormPresenter.ProfileHotkeyText("TakenItem", "{0} (switches to \"{1}\")", this._configuration.KeyToString(hotkey), entry.Key));
+					taken.Add((this._configuration.KeyToString(hotkey), entry.Key));
 				}
 			}
 
+			return taken;
+		}
+
+		// The Profiles page's 06-16 after an import or Reset to Defaults there: the approved row, through the page's message
+		private void ShowProfilesPageHotkeysTaken(string profileName, IThumbnailConfiguration configuration)
+		{
+			List<(string Key, string Profile)> taken = this.ProfileHotkeysTakenBy(profileName, configuration);
+			if (taken.Count > 0)
+			{
+				List<string> args = new List<string> { profileName };
+				foreach ((string key, string profile) in taken)
+				{
+					args.Add(key);
+					args.Add(profile);
+				}
+
+				this.View.ShowProfilesMessage(ProfilesMessage.HotkeysAlsoUsed, args.ToArray());
+			}
+		}
+
+		// The setup wizard's message of the same (its own approved row, wizard-15, is the wizard's task)
+		private void ShowProfileHotkeysTaken(string profileName, IThumbnailConfiguration configuration)
+		{
+			List<string> taken = this.ProfileHotkeysTakenBy(profileName, configuration)
+				.Select(item => MainFormPresenter.ProfileHotkeyText("TakenItem", "{0} (switches to \"{1}\")", item.Key, item.Profile)).ToList();
 			if (taken.Count > 0)
 			{
 				this.View.ShowMessage(MainFormPresenter.ProfileHotkeyText("TakenByProfile",
@@ -43,28 +69,86 @@ namespace EveOPreview.Presenters
 			}
 		}
 
-		// Why a key can't be a profile's key, or null: another profile's key, or a key any profile uses itself
-		private string FindProfileHotkeyConflict(Keys hotkey, string profileName)
+		// The other profile a key already switches to, or null
+		private string ProfileSwitchedToBy(Keys hotkey, string profileName)
 		{
-			string keyText = this._configuration.KeyToString(hotkey);
-			foreach (KeyValuePair<string, string> entry in this._configurationStorage.GetProfileHotkeys())
-			{
-				if (!string.Equals(entry.Key, profileName, StringComparison.OrdinalIgnoreCase) && (this._configuration.StringToKey(entry.Value) == hotkey))
-				{
-					return MainFormPresenter.ProfileHotkeyText("InUseByProfile", "{0} already switches to profile \"{1}\".", keyText, entry.Key);
-				}
-			}
+			return this._configurationStorage.GetProfileHotkeys()
+				.Where(entry => !string.Equals(entry.Key, profileName, StringComparison.OrdinalIgnoreCase) && (this._configuration.StringToKey(entry.Value) == hotkey))
+				.Select(entry => entry.Key).FirstOrDefault();
+		}
 
+		// A key any profile uses itself (06-15's second form, 06-15b; another profile's switch key, its first form, is ProfileSwitchedToBy),
+		// or null: the profile and the use's approved drawn name (its row key and argument), or for a use with no drawn name (the three
+		// 05-intel keys: a named gap, the Q8, A, 2026-12-10) today's message in Fallback
+		private (string Profile, string UseRow, string UseArg, string Fallback)? FindProfileHotkeyUse(Keys hotkey)
+		{
 			foreach (KeyValuePair<string, IThumbnailConfiguration> profile in this._configurationStorage.GetProfileConfigurations())
 			{
-				string use = MainFormPresenter.HotkeysOf(profile.Value).Where(used => used.Key == hotkey).Select(used => used.Use).FirstOrDefault();
-				if (use != null)
+				// DrawnHotkeyUsesOf walks the slots in HotkeySlotsOf's order, so both find the same first use
+				foreach ((Keys key, string row, string arg) in MainFormPresenter.DrawnHotkeyUsesOf(profile.Value))
 				{
-					return MainFormPresenter.ProfileHotkeyText("InUseInProfile", "{0} is already used in profile \"{1}\": {2}.", keyText, profile.Key, use);
+					if (key != hotkey)
+					{
+						continue;
+					}
+
+					if (row != null)
+					{
+						return (profile.Key, row, arg, null);
+					}
+
+					string use = MainFormPresenter.HotkeysOf(profile.Value).First(used => used.Key == hotkey).Use;
+					return (profile.Key, null, null, MainFormPresenter.ProfileHotkeyText("InUseInProfile", "{0} is already used in profile \"{1}\": {2}.",
+						this._configuration.KeyToString(hotkey), profile.Key, use));
 				}
 			}
 
 			return null;
+		}
+
+		// Each hotkey a profile's settings use with its approved drawn name for 06-15b (the Q8, A): the name's row and its argument, in
+		// HotkeySlotsOf's order. A client's key is Character “name” for a character's title ("EVE - name"), App “title” for any other;
+		// the three 05-intel keys have no drawn name (row null)
+		private static IEnumerable<(Keys Key, string Row, string Arg)> DrawnHotkeyUsesOf(IThumbnailConfiguration configuration)
+		{
+			foreach (KeyValuePair<string, Keys> client in configuration.GetClientHotkeys())
+			{
+				string character = KnownCharacters.NameOfTitle(client.Key);
+				yield return (client.Value, (character != null) ? "0325ca450d" : "04700c975a", character ?? client.Key);
+			}
+
+			foreach (CycleGroupConfiguration group in (configuration.CycleGroups ?? new List<CycleGroupConfiguration>()).Where(group => group != null))
+			{
+				foreach (string key in group.ForwardHotkeys ?? new List<string>())
+				{
+					yield return (configuration.StringToKey(key), "15bcc7687a", group.Name);
+				}
+
+				foreach (string key in group.BackwardHotkeys ?? new List<string>())
+				{
+					yield return (configuration.StringToKey(key), "411402ce54", group.Name);
+				}
+			}
+
+			foreach ((List<string> keys, string row) in new[] {
+				(configuration.MinimizeAllClientsHotkeys, "d5203c1894"),
+				(configuration.RefreshMinimizedClientsHotkeys, "576baf431f"),
+				(configuration.ToggleHideAllPreviewsHotkeys, "f27c4a5686"),
+				(configuration.ToggleHotkeysHotkeys, "9142c635f7") })
+			{
+				foreach (string key in keys ?? new List<string>())
+				{
+					yield return (configuration.StringToKey(key), row, null);
+				}
+			}
+
+			foreach (string key in new[] { configuration.IntelClipboardHotkey, configuration.DotlanSystemHotkey, configuration.DotlanClipboardHotkey })
+			{
+				if (!string.IsNullOrEmpty(key))
+				{
+					yield return (configuration.StringToKey(key), null, null);
+				}
+			}
 		}
 
 		// What holds a key as a profile's switch key, as a message (the profile it switches to), or null
@@ -187,6 +271,8 @@ namespace EveOPreview.Presenters
 		{
 			List<(Keys Key, string Use)> ownHotkeys = MainFormPresenter.HotkeysOf(this._configuration).ToList();
 			Dictionary<string, Keys> wanted = new Dictionary<string, Keys>(StringComparer.OrdinalIgnoreCase);
+			// The profiles whose key is not registered: the Profiles page's key box shows it refused (06 BM5)
+			List<string> refused = new List<string>();
 
 			foreach (KeyValuePair<string, string> entry in this._configurationStorage.GetProfileHotkeys())
 			{
@@ -201,6 +287,7 @@ namespace EveOPreview.Presenters
 				if (use != null)
 				{
 					HotkeyHold.LogNotRegistered(entry.Value, "profile " + profileName, "the active profile uses it: " + use);
+					refused.Add(profileName);
 					continue;
 				}
 
@@ -246,11 +333,14 @@ namespace EveOPreview.Presenters
 					this._configurationStorage.GetProfileHotkeys().TryGetValue(profileName, out string rawKey);
 					HotkeyHold.LogNotRegistered(rawKey ?? this._configuration.KeyToString(hotkey), "profile " + profileName, held);
 					handler.Dispose();
+					refused.Add(profileName);
 					continue;
 				}
 
 				this._profileHotkeyHandlers[profileName] = handler;
 			}
+
+			this.View.SetProfileHotkeysRefused(refused);
 
 			// The Dotlan button's two actions' keys and the intel button's paste key, the profile's own, registered with the profile keys'
 			// every sync

@@ -172,6 +172,11 @@ namespace EveOPreview.View
 		{
 		}
 
+		// The profiles whose hotkey failed to register at the last sync of the profile hotkeys (06 BM5)
+		void SetProfileHotkeysRefused(IReadOnlyCollection<string> profileNames)
+		{
+		}
+
 		Action<string, string> ProfileIconChanged { get => null; set { } }
 		string SelectedProfileName => null;
 		string PromptForProfileName();

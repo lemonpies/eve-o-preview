@@ -7,6 +7,8 @@ using EveOPreview.Configuration;
 using EveOPreview.Configuration.Implementation;
 using EveOPreview.Services.Interop;
 using EveOPreview.View.Controls;
+using EveOPreview.View.Windowless;
+using EveOPreview.View.Windowless.Pages;
 
 namespace EveOPreview.View
 {
@@ -234,16 +236,18 @@ namespace EveOPreview.View
 			return dialog;
 		}
 
-		// The message of a hotkey box whose capture ended at its time limit with nothing detected (HotkeyInputControl.TimeLimit.cs): a notice
-		// like ShowMessage's, over the window the box is in, this one or one it runs (the Keys… window, the Cycle groups window, the setup
-		// wizard), which gets the focus back when it closes. This window and each one it runs are registered as the box's host (the
-		// constructor, RunPopup, ShowModalDialog)
+		// The message of a hotkey box whose capture ended at its time limit with nothing detected (HotkeyInputControl.TimeLimit.cs): the drawn
+		// message (README section 6) with shared-4's approved rows (06 B41), over the window the box is in, this one or one it runs (the Keys…
+		// window, the Cycle groups window, the setup wizard), which gets the focus back when it closes. Its title-bar icon is the side-menu
+		// icon of the item this window shows (a page's dialog; the windows it runs draw no icon of their own). This window and each one it
+		// runs are registered as the box's host (the constructor, RunPopup, ShowModalDialog)
 		internal void ShowHotkeyNoKeyDetected(Form window)
 		{
-			using (DialogBase dialog = this.BuildMessageDialog(HotkeyInputControl.NoKeyDetectedText, "EVE-O Preview"))
-			{
-				this.ShowModalDialog(dialog, ReferenceEquals(window, this) ? null : window);
-			}
+			string language = LocalizationExtensions.CurrentLanguage;
+			IReadOnlyList<MenuItemElement> items = this.ShownShell?.Menu?.Items;
+			Windowless.IconName icon = (items != null && this._shownMenuItem >= 0 && this._shownMenuItem < items.Count) ? items[this._shownMenuItem].Icon : Windowless.IconName.MenuGeneral;
+			EngineMessages.Show(EngineMessages.BuildMessage(ProfilesPage.Row("3f27c80594", language), HotkeyInputControl.NoKeyDetectedText,
+				ProfilesPage.Row("9ce3bd4224", language), icon), window);
 		}
 
 		// A modal Yes/No confirmation dialog in the settings window's theme (replaces MessageBox.Show for confirmations)

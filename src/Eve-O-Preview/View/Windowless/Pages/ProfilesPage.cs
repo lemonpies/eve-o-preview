@@ -8,15 +8,19 @@ using EveOPreview.View.Windowless.Layout;
 
 namespace EveOPreview.View.Windowless.Pages
 {
-	/// <summary>A profile as the 06 Profiles page shows it: its name, whether it is the active one, its colour square and its hotkey.</summary>
+	/// <summary>
+	/// A profile as the 06 Profiles page shows it: its name, whether it is the active one, its colour square, its hotkey and whether that
+	/// hotkey failed to register.
+	/// </summary>
 	internal sealed class ProfileEntry
 	{
-		internal ProfileEntry(string name, bool active, string iconId, Keys hotkey)
+		internal ProfileEntry(string name, bool active, string iconId, Keys hotkey, bool hotkeyRefused = false)
 		{
 			this.Name = name ?? throw new ArgumentNullException(nameof(name));
 			this.Active = active;
 			this.IconId = iconId;
 			this.Hotkey = hotkey;
+			this.HotkeyRefused = hotkeyRefused;
 		}
 
 		internal string Name { get; }
@@ -27,6 +31,9 @@ namespace EveOPreview.View.Windowless.Pages
 		internal string IconId { get; }
 
 		internal Keys Hotkey { get; }
+
+		/// <summary>The hotkey failed to register (06 BM5/LM6): the key box takes the refused look.</summary>
+		internal bool HotkeyRefused { get; }
 	}
 
 	/// <summary>
@@ -167,6 +174,7 @@ namespace EveOPreview.View.Windowless.Pages
 				this._iconDropDown.SelectedIndex = none ? -1 : ProfilesPage.IndexOfIcon(selected.IconId);
 				this._hotkeyKeyBox.Hotkey = none ? Keys.None : selected.Hotkey;
 			});
+			this._hotkeyKeyBox.Refused = !none && selected.HotkeyRefused;
 		}
 	}
 }

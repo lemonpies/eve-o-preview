@@ -2,10 +2,22 @@ namespace EveOPreview.View
 {
 	/// <summary>
 	/// The Profiles page's messages after an action (06 B54): -approved rows the view shows in the drawn dialog style (README section 6;
-	/// ids 06-7a to 06-14). Each says what its arguments are
+	/// ids 06-2 to 06-16). Each says what its arguments are
 	/// </summary>
 	public enum ProfilesMessage
 	{
+		/// <summary>06-2: one profile was imported and not activated ({0} the profile).</summary>
+		Imported,
+
+		/// <summary>06-3: several profiles were imported ({0} the count, {1} the profiles, comma-separated).</summary>
+		ImportedSeveral,
+
+		/// <summary>06-4: some imported profiles were not saved ({0} the profiles, comma-separated).</summary>
+		ImportNotSaved,
+
+		/// <summary>06-5c: the imported profile could not be saved (no arguments).</summary>
+		ImportNothingSaved,
+
 		/// <summary>06-7a: the active profile was saved to a file ({0} the profile, {1} the file).</summary>
 		Exported,
 
@@ -23,5 +35,20 @@ namespace EveOPreview.View
 
 		/// <summary>06-14: another profile's icon could not be written to its file ({0} the profile).</summary>
 		IconNotSaved,
+
+		/// <summary>06-15 (its first form): the key already switches to another profile ({0} the key, {1} that profile).</summary>
+		HotkeySwitchesToProfile,
+
+		/// <summary>
+		/// 06-15b (its second form): a key a profile uses itself ({0} the key, {1} that profile, {2} the use's approved drawn name: its row
+		/// key and that row's one argument, which the view fills).
+		/// </summary>
+		HotkeyUsedInProfile,
+
+		/// <summary>
+		/// 06-16: profile hotkeys the newly active profile uses itself ({0} the profile; then, two by two, each key and the profile it
+		/// switches to, which the view lists as "key (profile “name”)", comma-separated).
+		/// </summary>
+		HotkeysAlsoUsed,
 	}
 }
