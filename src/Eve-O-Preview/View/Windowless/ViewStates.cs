@@ -17,7 +17,7 @@ namespace EveOPreview.View.Windowless
 	/// the elements it doesn't draw, and draws each scroll bar's thumb as that view draws it. A table's recorded body rows are never built: its rows are the
 	/// page's (TableRows); a drop-down's list another view draws open is the drop-down's own open state, never built as an element
 	/// </summary>
-	public sealed class ViewStates
+	public sealed partial class ViewStates
 	{
 		private readonly Canvas _canvas;
 		private readonly LayoutTexts _texts;
@@ -129,14 +129,6 @@ namespace EveOPreview.View.Windowless
 			rows = new TableRows(this, key, place);
 			this._tables[key] = rows;
 			return rows;
-		}
-
-		/// <summary>Shows the view of a name: its layout, its size and its elements; the elements it doesn't draw are hidden.</summary>
-		public void ShowView(string view)
-		{
-			ViewData shown = this._views.FirstOrDefault(v => v.Name == view) ?? throw new KeyNotFoundException("no view " + view + " among the states");
-			this.Shown = shown;
-			this.LayOut();
 		}
 
 		/// <summary>

@@ -459,7 +459,7 @@ namespace EveOPreview.View.Windowless
 			public ViewData View;
 			public ElementData Row;
 
-			public string Id => this.Kind + "|" + this.Signature + "|" + this.View.Name + "|" + this.Row.Name;
+			public string Id => this.Kind + "|" + this.Signature + "|" + this.View.Page + "/" + this.View.Name + "|" + this.Row.Name;
 		}
 
 		private List<Template> _templates;
@@ -552,7 +552,7 @@ namespace EveOPreview.View.Windowless
 		}
 
 		// A node and its recorded text lines moved
-		private static void Move(ElementData node, float dx, float dy)
+		internal static void Move(ElementData node, float dx, float dy)
 		{
 			node.BoxValues[0] += dx;
 			node.BoxValues[1] += dy;
