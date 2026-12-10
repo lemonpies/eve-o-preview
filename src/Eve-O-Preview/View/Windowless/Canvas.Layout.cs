@@ -394,7 +394,7 @@ namespace EveOPreview.View.Windowless
 			if (this.LaysOutAtOwnSize)
 			{
 				SizeF? table = this.LayoutWindow != null ? WindowSizes.Of(this.LayoutWindow, this._language) : null;
-				width = table?.Width ?? pass.MeasureWidth();
+				width = table.HasValue ? WindowSizes.Own(table.Value, view.Size).Width : pass.MeasureWidth();
 				if (this.LayoutWindow != null)
 				{
 					pass.ChooseForms(width);
@@ -415,10 +415,10 @@ namespace EveOPreview.View.Windowless
 			}
 			else
 			{
-				width = Math.Max(view.Size.Width, this.ClientSize.Width / scale);
+				width = Canvas.Spanned(view.Size.Width, this.ClientSize.Width, scale);
 				// A view whose body scrolls past the ceiling is at least the ceiling's height, not its full drawn height
 				bool scrollBody = view.Elements.Any(e => e.ScrollPastCeiling);
-				height = Math.Max(scrollBody ? Math.Min(view.Size.Height, LayoutPass.CeilingHeight) : view.Size.Height, this.ClientSize.Height / scale);
+				height = Canvas.Spanned(scrollBody ? Math.Min(view.Size.Height, LayoutPass.CeilingHeight) : view.Size.Height, this.ClientSize.Height, scale);
 				if (this.LayoutWindow != null)
 				{
 					pass.ChooseForms(width);
@@ -462,6 +462,14 @@ namespace EveOPreview.View.Windowless
 		}
 
 		/// <summary>A node's text in the canvas's language without its markers (what the element shows and a screen reader says).</summary>
+		// The length a view is laid out at in a client area: its own, exact, where the area is no larger than the px it spans (WindowToDevice),
+		// the area's where that is larger. The area's whole px laid 06's tallest import preview out 661 px high where the mock-up draws 660.5,
+		// its footer and buttons 0.5 px low
+		private static float Spanned(float drawn, int device, float scale)
+		{
+			return device <= Canvas.CeilingPx(drawn, scale) ? drawn : device / scale;
+		}
+
 		private static string Plain(LayoutPass pass, ElementData node)
 		{
 			if (node?.Text == null)

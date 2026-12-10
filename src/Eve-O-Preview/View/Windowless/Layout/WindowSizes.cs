@@ -25,6 +25,22 @@ namespace EveOPreview.View.Windowless.Layout
 			return table.TryGetValue((window, language), out SizeF size) ? size : (SizeF?)null;
 		}
 
+		/// <summary>
+		/// A window's own size from its row in the table: the row holds the whole px the window spans (the size solver grows a window by whole
+		/// px from its drawn size's ceiling), the window is that drawn size's fraction short of it on each side the row doesn't take below the
+		/// ceiling. 06's tallest import preview, drawn 660.5 px high, spans 661 rows and is 660.5 high, its footer on the mock-up's 625.5
+		/// </summary>
+		public static SizeF Own(SizeF row, SizeF drawn)
+		{
+			return new SizeF(WindowSizes.Own(row.Width, drawn.Width), WindowSizes.Own(row.Height, drawn.Height));
+		}
+
+		private static float Own(float row, float drawn)
+		{
+			float spanned = (float)Math.Ceiling(drawn);
+			return row >= spanned ? row - (spanned - drawn) : row;
+		}
+
 		/// <summary>The table built into an assembly (empty when it has none).</summary>
 		public static Dictionary<(string Window, string Language), SizeF> Read(Assembly assembly)
 		{
