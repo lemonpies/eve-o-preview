@@ -85,8 +85,6 @@ namespace EveOPreview.Presenters
 			{
 				this.PushCycleGroupsToView();
 			}
-			// The drawn Profiles page is always there: its profiles go with every push of the configuration
-			this.RefreshProfilesView();
 			if (this.View.IsPageBuilt("CharactersTabPage"))
 			{
 				this.PushCharactersToView();

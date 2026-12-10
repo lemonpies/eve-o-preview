@@ -211,6 +211,8 @@ namespace EveOPreview.Presenters
 				this._uiSettingsStale = false;
 				this.LoadApplicationSettings(loadFile: false);
 				this.View.RefreshZoomSettings();
+				// The drawn Profiles page is always there: the edited file's icon and hotkeys show on it at once
+				this.RefreshProfilesView();
 			}
 			else
 			{
