@@ -14,7 +14,7 @@ namespace EveOPreview.Configuration.Import
 	// top-level property (the outer braces, a truncated file, a file that is not JSON) still refuses the file, with its line and column
 	public static partial class ProfileImportReader
 	{
-		// The reason code of a cut property's Dropped row (ProfileImportDialog.ReasonKeys has its text)
+		// The reason code of a cut property's Dropped row (ProfilesImportPreviewRows.Reason gives its text)
 		internal const string BrokenReason = "broken";
 
 		// The most properties cut out of one file; the next syntax error refuses the file

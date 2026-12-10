@@ -34,6 +34,8 @@ namespace EveOPreview.View
 			[ProfilesMessage.HotkeySwitchesToProfile] = ("6034b755f4", "d8f2b70aac"),
 			[ProfilesMessage.HotkeyUsedInProfile] = ("6034b755f4", "bf1ccc4fce"),
 			[ProfilesMessage.HotkeysAlsoUsed] = ("6034b755f4", "87a2bf854e"),
+			[ProfilesMessage.FileNotRead] = ("a912a36971", "dab95d005a"),
+			[ProfilesMessage.FileNotReadAtLine] = ("a912a36971", "b953793a6f"),
 		};
 
 		private Canvas _profilesCanvas;
@@ -308,13 +310,19 @@ namespace EveOPreview.View
 				ProfilesPage.Row("8f05a0f3fb", language, name), ProfilesPage.Row("5397e0583f", language), ProfilesPage.Row("816c52fd2b", language)));
 		}
 
-		// The Import... menu's rows (part-import-menu): Import from config file opens Windows' open dialog. Import automatically (06 B21) is
-		// 's: until then it imports the first file the presenter finds where configurations are kept
+		// The Import... menu's rows (part-import-menu): Import from config file opens Windows' open dialog; Import automatically reads the files
+		// the presenter finds where configurations are kept (06 B21, ImportAutomatically)
 		private void ImportRowChosen(int row)
 		{
 			this.RunAfterClick(() =>
 			{
-				string path = row == 0 ? this.PromptImportConfigFile() : this.DiscoveredImportFilesRequested?.Invoke()?.FirstOrDefault()?.Path;
+				if (row != 0)
+				{
+					this.ImportAutomatically();
+					return;
+				}
+
+				string path = this.PromptImportConfigFile();
 				if (!string.IsNullOrEmpty(path))
 				{
 					this.ProfileImportRequested?.Invoke(path);

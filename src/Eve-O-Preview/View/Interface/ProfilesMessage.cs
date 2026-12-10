@@ -50,5 +50,11 @@ namespace EveOPreview.View
 		/// switches to, which the view lists as "key (profile “name”)", comma-separated).
 		/// </summary>
 		HotkeysAlsoUsed,
+
+		/// <summary>B25: a file chosen for import could not be read as a configuration file, no position known (no arguments).</summary>
+		FileNotRead,
+
+		/// <summary>B25: a file chosen for import could not be read as a configuration file ({0} the line of the error).</summary>
+		FileNotReadAtLine,
 	}
 }
