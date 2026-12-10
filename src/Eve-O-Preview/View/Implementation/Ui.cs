@@ -51,12 +51,7 @@ namespace EveOPreview.View
 		public static readonly UiPalette DarkPalette = new UiPalette
 		{
 			WindowBack = Color.FromArgb(32, 32, 32),
-			TopBarBack = Color.FromArgb(25, 25, 25),
-			FooterBack = Color.FromArgb(25, 25, 25),
-			NavBack = Color.FromArgb(28, 28, 28),
-			NavSelectedBack = Color.FromArgb(45, 45, 48),
 			NavSelectedText = Color.FromArgb(255, 255, 255),
-			NavText = Color.FromArgb(208, 208, 208),
 			PageBack = Color.FromArgb(32, 32, 32),
 			CardBack = Color.FromArgb(37, 37, 37),
 			CardBorder = Color.FromArgb(62, 62, 62),
@@ -80,12 +75,7 @@ namespace EveOPreview.View
 		public static readonly UiPalette LightPalette = new UiPalette
 		{
 			WindowBack = Color.FromArgb(243, 243, 243),
-			TopBarBack = Color.FromArgb(234, 234, 234),
-			FooterBack = Color.FromArgb(234, 234, 234),
-			NavBack = Color.FromArgb(238, 238, 238),
-			NavSelectedBack = Color.FromArgb(226, 232, 240),
 			NavSelectedText = Color.FromArgb(15, 23, 42),
-			NavText = Color.FromArgb(54, 54, 54),
 			PageBack = Color.FromArgb(243, 243, 243),
 			CardBack = Color.FromArgb(238, 238, 238),
 			CardBorder = Color.FromArgb(204, 204, 204),
@@ -172,13 +162,8 @@ namespace EveOPreview.View
 	public sealed class UiPalette
 	{
 		public Color WindowBack { get; init; }
-		// The old shell's colours, still read by the old Profiles page's mock-up colours (Ui.Tokens.cs) until page 06 is built
-		public Color TopBarBack { get; init; }
-		public Color FooterBack { get; init; }
-		public Color NavBack { get; init; }
-		public Color NavSelectedBack { get; init; }
+		// The selected text of a segmented choice (SegmentedChoiceControl)
 		public Color NavSelectedText { get; init; }
-		public Color NavText { get; init; }
 
 		public Color PageBack { get; init; }
 		public Color CardBack { get; init; }

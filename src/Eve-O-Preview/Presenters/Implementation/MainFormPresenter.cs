@@ -155,10 +155,6 @@ namespace EveOPreview.Presenters
 				case "HotkeysTabPage":
 					this.PushProfileGeneralToView();
 					break;
-				case "ProfilesTabPage":
-					this.View.IconName = this._configuration.IconName;
-					this.RefreshProfilesView();
-					break;
 				case "CharactersTabPage":
 					this.PushCycleGroupsToView();
 					this.PushCharactersToView();

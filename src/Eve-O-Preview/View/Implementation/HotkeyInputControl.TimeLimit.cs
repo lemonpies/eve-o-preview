@@ -40,10 +40,13 @@ namespace EveOPreview.View
 		private long? _captureDeadline;
 		private Timer _captureTimer;
 
-		/// <summary>The message shown when a capture ended at its time limit with nothing detected.</summary>
+		/// <summary>
+		/// The message shown when a capture ended at its time limit with nothing detected: shared-4's approved row (06 B41), read from the
+		/// locale directly (its English where the language has none), as the projects that compile this control have no windowless code
+		/// </summary>
 		internal static string NoKeyDetectedText
 		{
-			get { return LocalizationExtensions.GetString("MainForm.HotkeyInputControl.NoKeyDetected", "No key was detected. If you pressed a mouse button, bind it to a keyboard key in your mouse's own software, then capture the key again. If you pressed a key, another program may use it as its own hotkey, and Windows then gives this box nothing: choose another key, or change that program's hotkey."); }
+			get { return LocalizationExtensions.GetString("Windowless.t.40ce395245", string.Empty); }
 		}
 
 		/// <summary>The window shows the message of the boxes inside it with <paramref name="show"/>, which gets that window.</summary>

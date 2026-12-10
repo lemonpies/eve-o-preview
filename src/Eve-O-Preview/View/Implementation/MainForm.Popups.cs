@@ -7,6 +7,8 @@ using EveOPreview.Configuration;
 using EveOPreview.Configuration.Implementation;
 using EveOPreview.Services.Interop;
 using EveOPreview.View.Controls;
+using EveOPreview.View.Windowless;
+using EveOPreview.View.Windowless.Pages;
 
 namespace EveOPreview.View
 {
@@ -234,16 +236,18 @@ namespace EveOPreview.View
 			return dialog;
 		}
 
-		// The message of a hotkey box whose capture ended at its time limit with nothing detected (HotkeyInputControl.TimeLimit.cs): a notice
-		// like ShowMessage's, over the window the box is in, this one or one it runs (the Keys… window, the Cycle groups window, the setup
-		// wizard), which gets the focus back when it closes. This window and each one it runs are registered as the box's host (the
-		// constructor, RunPopup, ShowModalDialog)
+		// The message of a hotkey box whose capture ended at its time limit with nothing detected (HotkeyInputControl.TimeLimit.cs): the drawn
+		// message (README section 6) with shared-4's approved rows (06 B41), over the window the box is in, this one or one it runs (the Keys…
+		// window, the Cycle groups window, the setup wizard), which gets the focus back when it closes. Its title-bar icon is the side-menu
+		// icon of the item this window shows (a page's dialog; the windows it runs draw no icon of their own). This window and each one it
+		// runs are registered as the box's host (the constructor, RunPopup, ShowModalDialog)
 		internal void ShowHotkeyNoKeyDetected(Form window)
 		{
-			using (DialogBase dialog = this.BuildMessageDialog(HotkeyInputControl.NoKeyDetectedText, "EVE-O Preview"))
-			{
-				this.ShowModalDialog(dialog, ReferenceEquals(window, this) ? null : window);
-			}
+			string language = LocalizationExtensions.CurrentLanguage;
+			IReadOnlyList<MenuItemElement> items = this.ShownShell?.Menu?.Items;
+			Windowless.IconName icon = (items != null && this._shownMenuItem >= 0 && this._shownMenuItem < items.Count) ? items[this._shownMenuItem].Icon : Windowless.IconName.MenuGeneral;
+			EngineMessages.Show(EngineMessages.BuildMessage(ProfilesPage.Row("3f27c80594", language), HotkeyInputControl.NoKeyDetectedText,
+				ProfilesPage.Row("9ce3bd4224", language), icon), window);
 		}
 
 		// A modal Yes/No confirmation dialog in the settings window's theme (replaces MessageBox.Show for confirmations)
@@ -295,74 +299,6 @@ namespace EveOPreview.View
 			this.StyleSettingsPopup(dialog);
 			this.ThemeSettingsPopup(dialog);
 			return dialog;
-		}
-
-		// the text prompt in the borderless look of the mock-up (MockupDialog), for a page rebuilt from one (Profiles): a prompt line only
-		// when one is given, the box showing the placeholder while it is empty, OK (primary, at least 74 wide) and Cancel. Every other caller
-		// keeps BuildTextInputDialog's dialog
-		internal MockupDialog BuildMockupTextInputDialog(string prompt, string title, string currentValue, string placeholder, out TextBox textBox)
-		{
-			MockupDialog dialog = new MockupDialog(title, MockupDialogIcon.Profile);
-			if (!string.IsNullOrEmpty(prompt))
-			{
-				dialog.AddBodyText(prompt);
-			}
-
-			textBox = dialog.AddBodyTextBox(currentValue, placeholder);
-			MockupButton ok = dialog.AddFooterButton("OkButton", LocalizationExtensions.GetString("MainForm.DialogOkButton", "OK"), DialogResult.OK,
-				MockupButtonKind.Primary, UiTokens.PrimaryButtonMinWidth);
-			MockupButton cancel = dialog.AddFooterButton("CancelButton", LocalizationExtensions.GetString("MainForm.DialogCancelButton", "Cancel"), DialogResult.Cancel,
-				MockupButtonKind.Standard, 0);
-			dialog.Finish(ok, cancel);
-			return dialog;
-		}
-
-		// the Yes/No question in the mock-ups' borderless look: the warning icon and Yes in the danger style for a question about something that
-		// cannot be undone (danger), the profile icon and a primary Yes otherwise. Yes is at least 74 wide, No as wide as its text
-		internal MockupDialog BuildMockupConfirmDialog(string message, string title, bool danger)
-		{
-			MockupDialog dialog = new MockupDialog(title, danger ? MockupDialogIcon.Warning : MockupDialogIcon.Profile);
-			dialog.AddBodyText(message ?? string.Empty);
-			MockupButton yes = dialog.AddFooterButton("YesButton", LocalizationExtensions.GetString("MainForm.DialogYesButton", "Yes"), DialogResult.Yes,
-				danger ? MockupButtonKind.Danger : MockupButtonKind.Primary, UiTokens.PrimaryButtonMinWidth);
-			MockupButton no = dialog.AddFooterButton("NoButton", LocalizationExtensions.GetString("MainForm.DialogNoButton", "No"), DialogResult.No,
-				MockupButtonKind.Standard, 0);
-			dialog.Finish(yes, no);
-			return dialog;
-		}
-
-		// The mock-up text prompt, modal; the test seam (TextInputDialogSeam) takes its place as it does ShowTextInputDialog's, with an empty
-		// prompt when the dialog has none. The trimmed text on OK, else null
-		internal string ShowMockupTextInputDialog(string prompt, string title, string currentValue, string placeholder)
-		{
-			if (this.TextInputDialogSeam != null)
-			{
-				return this.TextInputDialogSeam(prompt ?? string.Empty, title, currentValue);
-			}
-
-			using (MockupDialog dialog = this.BuildMockupTextInputDialog(prompt, title, currentValue, placeholder, out TextBox textBox))
-			{
-				dialog.Shown += (s, e) => textBox.Focus();
-				return this.ShowModalDialog(dialog) == DialogResult.OK ? textBox.Text.Trim() : null;
-			}
-		}
-
-		// The mock-up question, modal; the test seam (ConfirmDialogSeam) takes its place as it does ShowConfirmDialog's
-		internal bool ShowMockupConfirmDialog(string message, string title, bool danger)
-		{
-			if (this.ConfirmDialogSeam != null)
-			{
-				bool? seamResult = this.ConfirmDialogSeam(message, title, false);
-				if (seamResult.HasValue)
-				{
-					return seamResult.Value;
-				}
-			}
-
-			using (MockupDialog dialog = this.BuildMockupConfirmDialog(message, title, danger))
-			{
-				return this.ShowModalDialog(dialog) == DialogResult.Yes;
-			}
 		}
 
 		internal Func<string, string, bool, bool?> ConfirmDialogSeam = null;

@@ -80,7 +80,7 @@ namespace EveOPreview.View.Windowless.Pages
 			Array.Empty<string>(),
 			// Intel
 			new[] { "IntelTabPage" },
-			// Profiles: an empty page until 06 is rebuilt
+			// Profiles: no old page; the drawn page 06 on its own record's canvas (MainForm.ProfilesPage.cs)
 			Array.Empty<string>(),
 			// Setup (its key is still GeneralTabPage)
 			new[] { "GeneralTabPage" },
@@ -95,7 +95,7 @@ namespace EveOPreview.View.Windowless.Pages
 		private FooterLine _footer;
 		private bool _quiet;
 
-		private SettingsShell(Canvas canvas, ViewData view)
+		private SettingsShell(Canvas canvas, ViewData view, Func<LayoutTexts, PageFromData.Built> build)
 		{
 			this._canvas = canvas;
 			this._view = view;
@@ -103,7 +103,7 @@ namespace EveOPreview.View.Windowless.Pages
 			canvas.MovesWindow = true;
 			// The texts take the forms the size solver chose at the window's width in the language
 			canvas.LayoutWindow = WindowName;
-			this.Built = PageFromData.Build(canvas, view, this.Texts);
+			this.Built = build(this.Texts);
 			this.Bind();
 		}
 
@@ -113,7 +113,7 @@ namespace EveOPreview.View.Windowless.Pages
 		/// <summary>The number of the side menu's drawn items.</summary>
 		public static int ItemCount => SettingsShell.Transition.Length;
 
-		/// <summary>The side menu's Profiles item (06, the 6th drawn item): an empty page in this slice.</summary>
+		/// <summary>The side menu's Profiles item (06, the 6th drawn item): the drawn page 06, its record's whole window.</summary>
 		public const int ProfilesItem = 5;
 
 		public Canvas Canvas => this._canvas;
@@ -163,7 +163,18 @@ namespace EveOPreview.View.Windowless.Pages
 		/// <summary>Builds the shell's view (page: the window's; 2a and 3a: the search's drawn states) on a canvas, in the canvas's language.</summary>
 		public static SettingsShell Create(Canvas canvas, ViewData view = null)
 		{
-			return new SettingsShell(canvas, view ?? SettingsShell.Data.View("page"));
+			view ??= SettingsShell.Data.View("page");
+			return new SettingsShell(canvas, view, texts => PageFromData.Build(canvas, view, texts));
+		}
+
+		/// <summary>
+		/// The shell round a rebuilt page: a page's record draws the whole window, the shell's parts under the same names round its page in the
+		/// host (06-profiles' page view). The page builds its view on the canvas with the shell's texts (the footer's line), then the shell binds
+		/// its parts in it; the magnifier the page's record draws takes the search box as the shell's does
+		/// </summary>
+		internal static SettingsShell Around(Canvas canvas, ViewData view, Func<LayoutTexts, PageFromData.Built> buildPage)
+		{
+			return new SettingsShell(canvas, view, buildPage);
 		}
 
 		/// <summary>The old pages a drawn side-menu item hosts until its page is rebuilt, in the order they stand one under the other.</summary>
@@ -202,9 +213,16 @@ namespace EveOPreview.View.Windowless.Pages
 			this.Menu.SelectionChanged += (sender, e) => this.MenuChose(this.Menu.SelectedIndex);
 			this.MinimizeButton.Clicked += (sender, e) => this.MinimizeRequested?.Invoke();
 			this.CloseButton.Clicked += (sender, e) => this.CloseRequested?.Invoke();
-			foreach (TextFieldElement box in this._canvas.Elements.OfType<TextFieldElement>().Where(b => b.Name.StartsWith(SearchBoxName, StringComparison.Ordinal)).ToList())
+			List<Element> drawnSearch = this._canvas.Elements.OfType<TextFieldElement>().Where(b => b.Name.StartsWith(SearchBoxName, StringComparison.Ordinal)).Cast<Element>().ToList();
+			// A page's record draws the magnifier at rest where the shell's draws the box open (06-profiles' tb-btn): it takes the box the same way
+			if (drawnSearch.Count == 0 && this._view.Name == "page" && Find<ButtonElement>(MagnifierName) is ButtonElement drawnMagnifier)
 			{
-				this.BindSearch(box);
+				drawnSearch.Add(drawnMagnifier);
+			}
+
+			foreach (Element drawn in drawnSearch)
+			{
+				this.BindSearch(drawn);
 			}
 
 			// The results the record draws open (2a: "preview", 3a: "No settings found"): a row picked opens its result, as a click on a row of
@@ -216,12 +234,14 @@ namespace EveOPreview.View.Windowless.Pages
 		}
 
 		// The view page draws the box open (state 1a, the prompt and the caret): at rest the window shows the magnifier in its place, the box
-		// the engine's search box over it (SearchBoxElement). A view that draws the box typed (2a, 3a) keeps it as drawn, its word the query
-		private void BindSearch(TextFieldElement drawn)
+		// the engine's search box over it (SearchBoxElement). A view that draws the box typed (2a, 3a) keeps it as drawn, its word the query. A
+		// page's record draws the magnifier itself: it is put in the same place the same way
+		private void BindSearch(Element drawn)
 		{
 			if (this._view.Name != "page")
 			{
-				drawn.ValueChanged += (sender, e) => this.SearchQueryChanged?.Invoke(drawn.Value);
+				TextFieldElement typed = (TextFieldElement)drawn;
+				typed.ValueChanged += (sender, e) => this.SearchQueryChanged?.Invoke(typed.Value);
 				return;
 			}
 

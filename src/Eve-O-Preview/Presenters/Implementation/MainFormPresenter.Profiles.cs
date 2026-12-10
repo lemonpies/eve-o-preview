@@ -6,6 +6,7 @@ using EveOPreview.UI.Hotkeys;
 using EveOPreview.View;
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
@@ -203,7 +204,7 @@ namespace EveOPreview.Presenters
 
 			if (!this._configurationStorage.SetProfileIcon(profileName, iconName))
 			{
-				this.View.ShowMessage(MainFormPresenter.ProfilesTabText("IconNotSaved", "Could not save the icon of profile \"{0}\": its file is locked or can't be written.", profileName));
+				this.View.ShowProfilesMessage(ProfilesMessage.IconNotSaved, profileName);
 			}
 
 			this.PushProfileDetails(this._configurationStorage.GetProfileNames());
@@ -229,10 +230,27 @@ namespace EveOPreview.Presenters
 				return;
 			}
 
-			string conflict = (hotkey == Keys.None) ? null : this.FindProfileHotkeyConflict(hotkey, profileName);
-			if (conflict != null)
+			// 06-15: another profile's switch key (06-15a), or a key a profile uses itself (06-15b) named by its drawn use; a use with no
+			// drawn name (the three 05-intel keys) keeps today's message, a named gap (the Q8, A, 2026-12-10)
+			string switchesTo = (hotkey == Keys.None) ? null : this.ProfileSwitchedToBy(hotkey, profileName);
+			(string Profile, string UseRow, string UseArg, string Fallback)? used = ((hotkey == Keys.None) || (switchesTo != null)) ? null : this.FindProfileHotkeyUse(hotkey);
+			if ((switchesTo != null) || (used != null))
 			{
-				this.View.ShowMessage(conflict);
+				string keyText = this._configuration.KeyToString(hotkey);
+				if (switchesTo != null)
+				{
+					this.View.ShowProfilesMessage(ProfilesMessage.HotkeySwitchesToProfile, keyText, switchesTo);
+				}
+				else if (used.Value.Fallback != null)
+				{
+					this.View.ShowMessage(used.Value.Fallback);
+				}
+				else
+				{
+					this.View.ShowProfilesMessage(ProfilesMessage.HotkeyUsedInProfile,
+						new[] { keyText, used.Value.Profile, used.Value.UseRow }.Concat((used.Value.UseArg != null) ? new[] { used.Value.UseArg } : Array.Empty<string>()).ToArray());
+				}
+
 				this.View.SetProfileHotkey(profileName, current);
 				this.PushProfileDetails(this._configurationStorage.GetProfileNames());
 				return;
@@ -372,6 +390,14 @@ namespace EveOPreview.Presenters
 				return;
 			}
 
+			if (string.Equals(name, this._configurationStorage.ActiveProfileName, StringComparison.OrdinalIgnoreCase))
+			{
+				// The page offers Delete only for a profile that is not the active one; this one became active while its question was open
+				this.View.ShowProfilesMessage(ProfilesMessage.DeleteRefused, name);
+				this.RefreshProfilesView();
+				return;
+			}
+
 			if (!this._configurationStorage.DeleteProfile(name))
 			{
 				this.View.ShowMessage(MainFormPresenter.ProfilesTabText("DeleteFailed", "Could not delete profile \"{0}\". The active profile and the last remaining profile cannot be deleted.", name));
@@ -395,7 +421,7 @@ namespace EveOPreview.Presenters
 			this._configurationStorage.ResetActiveProfileToDefaults();
 			await this.ApplyConfigurationToUi();
 			this.RefreshProfilesView();
-			this.ShowProfileHotkeysTaken(this._configurationStorage.ActiveProfileName, this._configuration);
+			this.ShowProfilesPageHotkeysTaken(this._configurationStorage.ActiveProfileName, this._configuration);
 		}
 
 		private void ChangeTheme(AppTheme theme)
@@ -414,9 +440,8 @@ namespace EveOPreview.Presenters
 				return;
 			}
 
-			this.View.ShowMessage(this._configurationStorage.ExportProfile(path)
-				? MainFormPresenter.ProfilesTabText("ExportDone", "Configuration exported.")
-				: MainFormPresenter.ProfilesTabText("ExportFailed", "Could not export the configuration."));
+			string name = this._configurationStorage.ActiveProfileName;
+			this.View.ShowProfilesMessage(this._configurationStorage.ExportProfile(path) ? ProfilesMessage.Exported : ProfilesMessage.NotExported, name, path);
 		}
 
 		// The Profiles page's import: the file pick, the preview of what comes over, the new profile(s), and the messages. The reading,
@@ -439,6 +464,13 @@ namespace EveOPreview.Presenters
 				return;
 			}
 
+			if (outcome.Status == ProfileImportStatus.NothingSaved)
+			{
+				// 06-5c (06 B24); a file that can't be read (B25's failure messages) is 's
+				this.View.ShowProfilesMessage(ProfilesMessage.ImportNothingSaved);
+				return;
+			}
+
 			if (outcome.Status != ProfileImportStatus.Imported)
 			{
 				this.View.ShowMessage(MainFormPresenter.ImportFailedText(outcome));
@@ -452,27 +484,27 @@ namespace EveOPreview.Presenters
 			if (importedNames.Count == 1)
 			{
 				string name = importedNames[0];
-				// One profile came over: Yes makes it the active one as the Activate button does, No leaves it in the list
+				// One profile came over: Yes makes it the active one as the Activate button does, No leaves it in the list (06-1, then 06-2)
 				if (this.View.PromptUseImportedProfile(name))
 				{
 					this.ActivateProfile(name);
 				}
 				else
 				{
-					this.View.ShowMessage(MainFormPresenter.ProfilesTabText("ImportDone", "Imported as profile \"{0}\". Select it in the list and click Activate to use it.", name));
+					this.View.ShowProfilesMessage(ProfilesMessage.Imported, name);
 				}
 
-				this.ShowProfileHotkeysTaken(name, this._configurationStorage.GetProfileConfigurations()
+				this.ShowProfilesPageHotkeysTaken(name, this._configurationStorage.GetProfileConfigurations()
 					.Where(profile => string.Equals(profile.Key, name, StringComparison.OrdinalIgnoreCase)).Select(profile => profile.Value).FirstOrDefault());
 			}
 			else
 			{
-				this.View.ShowMessage(MainFormPresenter.ProfilesTabText("ImportMultipleDone", "Imported {0} profiles: {1}. Select a profile in the list and click Activate to use it.", importedNames.Count, string.Join(", ", importedNames)));
+				this.View.ShowProfilesMessage(ProfilesMessage.ImportedSeveral, importedNames.Count.ToString(CultureInfo.CurrentCulture), string.Join(", ", importedNames));
 			}
 
 			if (outcome.NotSavedNames.Count > 0)
 			{
-				this.View.ShowMessage(MainFormPresenter.ImportNotSavedText(outcome.NotSavedNames));
+				this.View.ShowProfilesMessage(ProfilesMessage.ImportNotSaved, string.Join(", ", outcome.NotSavedNames));
 			}
 		}
 

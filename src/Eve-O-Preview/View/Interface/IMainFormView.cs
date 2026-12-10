@@ -172,6 +172,11 @@ namespace EveOPreview.View
 		{
 		}
 
+		// The profiles whose hotkey failed to register at the last sync of the profile hotkeys (06 BM5)
+		void SetProfileHotkeysRefused(IReadOnlyCollection<string> profileNames)
+		{
+		}
+
 		Action<string, string> ProfileIconChanged { get => null; set { } }
 		string SelectedProfileName => null;
 		string PromptForProfileName();
@@ -184,6 +189,8 @@ namespace EveOPreview.View
 		// allows them again? (Yes/No)
 		bool PromptGameLogFeaturesBack(GameLogFeatureDoor door);
 		void ShowMessage(string message);
+		// A message of the Profiles page after an action, in its approved texts (06 B54)
+		void ShowProfilesMessage(ProfilesMessage message, params string[] args);
 		void ShowNotice(string message);
 
 		// --- Other programs (rows of the Characters page and their "Other…" window since GUI G7; IMainFormView.Characters.cs) ---

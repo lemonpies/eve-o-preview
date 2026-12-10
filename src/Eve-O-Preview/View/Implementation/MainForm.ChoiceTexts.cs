@@ -16,7 +16,6 @@ namespace EveOPreview.View
 	{
 		private const string OverlayPage = "OverlayTabPage";
 		private const string PreviewsPage = "ThumbnailTabPage";
-		private const string ProfilesPage = "ProfilesTabPage";
 		private const string AboutPage = "AboutTabPage";
 
 		// A choice of the outline style box: the style, shown as the locale's word for it
@@ -43,35 +42,12 @@ namespace EveOPreview.View
 			(OutlineStyle.Dash, "Dashed")
 		};
 
-		// The English name of each profile icon: the key is IconCombo.<the id without its Icon prefix>. Each name says the colour of the
-		// icon's square (UiTokens.IconSwatch); the ids stay, so saved profiles keep their icon
-		private static readonly (string Id, string English)[] IconNames =
-		{
-			("IconDefault", "Grey"),
-			("IconAmber", "Orange"),
-			("IconBlue", "Blue"),
-			("IconCherry", "Cherry"),
-			("IconDal", "Pink"),
-			("IconDark", "Charcoal"),
-			("IconMint", "Mint"),
-			("IconPurple", "Indigo"),
-			("IconUrns", "Violet")
-		};
-
 		// The word of an outline style in the window's language: the text of the style box's choice, and the default the style tooltip and the
 		// Reset menu name (SettingControlEntry.GetDefaultValueDisplayText)
 		internal static string OutlineStyleText(OutlineStyle style)
 		{
 			string english = OutlineStyleWords.First(word => word.Style == style).English;
 			return LocalizationExtensions.GetString($"MainForm.ContentTabControl.{OverlayPage}.ActiveClientOutlineStyleCombo.{style}", english);
-		}
-
-		// The name of a profile icon (its id, "IconDefault") in the window's language: the text of the icon box's choice, and the default
-		// the icon tooltip and the Reset menu name
-		internal static string IconNameText(string id)
-		{
-			string english = IconNames.First(icon => icon.Id == id).English;
-			return LocalizationExtensions.GetString($"MainForm.ContentTabControl.{ProfilesPage}.IconCombo.{id.Substring("Icon".Length)}", english);
 		}
 
 		private static readonly string[] CaptionBarChoiceNames = { "CaptionBarDoNothingRadioButton", "CaptionBarForceCaptionRadioButton", "CaptionBarForceNoCaptionRadioButton" };
@@ -83,9 +59,6 @@ namespace EveOPreview.View
 		private string OverlayIntroText() => this.TabText(OverlayPage, "IntroLabel", "Configure what shows on previews and how it should look.");
 
 		private string PreviewsIntroText() => this.TabText(PreviewsPage, "IntroLabel", "Preview size, opacity, grid snapping and zoom on hover.");
-
-		private string ProfilesIntroText() => this.TabText(ProfilesPage, "IntroLabel",
-			"Use profiles for separate setups that need more than different cycle groups or per-character settings. You can also assign hotkeys to switch between profiles at any time.");
 
 		private string AboutIntroText() => this.TabText(AboutPage, "IntroLabel", "Version, contributors, and documentation for EVE-O Preview.");
 
@@ -128,37 +101,6 @@ namespace EveOPreview.View
 			}
 		}
 
-		// The profile icons in the window's language, in the order of IconNames
-		private IconChoiceItem[] BuildIconChoices()
-		{
-			return IconNames
-				.Select(icon => new IconChoiceItem(icon.Id, IconNameText(icon.Id)))
-				.ToArray();
-		}
-
-		// The icon box's choices again, in the window's language, with the same icon selected and no change event (the icon did not change)
-		private void RefreshIconChoices()
-		{
-			if (this.IconCombo == null)
-			{
-				return;
-			}
-
-			string selectedId = (this.IconCombo.SelectedItem as IconChoiceItem)?.Id;
-			bool suppress = this._suppressEvents;
-			this._suppressEvents = true;
-			try
-			{
-				this.IconCombo.Items.Clear();
-				this.IconCombo.Items.AddRange(this.BuildIconChoices());
-				this.IconCombo.SelectedItem = selectedId ?? this._appIcon.Name ?? AppIcon.DEFAULT_NAME;
-			}
-			finally
-			{
-				this._suppressEvents = suppress;
-			}
-		}
-
 		// The words of the two rule 11 rows of the General page (the caption bar and the animation choices): a language change sets the
 		// words and then fits the columns of the grid to them again, since the columns were sized to the old language's words
 		private void RefreshEveWindowsChoiceTexts()
@@ -190,7 +132,6 @@ namespace EveOPreview.View
 				this.FillOutlineStyleChoices();
 			}
 
-			this.RefreshIconChoices();
 			this.RefreshEveWindowsChoiceTexts();
 			if (this.OverlayIntroLabel != null)
 			{
@@ -215,11 +156,6 @@ namespace EveOPreview.View
 			}
 
 			this.ThumbnailSizeEditor?.ApplyTexts();
-
-			if (this.ProfilesIntroLabel != null)
-			{
-				this.ProfilesIntroLabel.Text = this.ProfilesIntroText();
-			}
 
 			if (this.AboutIntroLabel != null)
 			{

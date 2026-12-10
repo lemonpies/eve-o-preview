@@ -119,7 +119,7 @@ namespace EveOPreview.View
 			this.ImportCharactersButton.Click += (s, e) => this.CharacterImportRequested?.Invoke();
 			this.ImportConfigButton = this.NewLauncherButton("ImportConfigButton", "Import configuration…");
 			// The Profiles page's Import: the profile files found on this PC and "Other file…" and "Other folder…" under the button, then the
-			// preview of what comes over (MainForm.Profiles.Dialogs.cs, through the presenter's ImportConfiguration)
+			// preview of what comes over (MainForm.ImportMenu.cs, through the presenter's ImportConfiguration)
 			this.ImportConfigButton.Click += (s, e) => this.HandleImportButtonClick(this.ImportConfigButton);
 			this.PreferencesButton = this.NewLauncherButton("PreferencesButton", "Preferences and look…");
 			this.PreferencesButton.Click += (s, e) => this.ShowPreferencesWindow();
