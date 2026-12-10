@@ -26,6 +26,15 @@ namespace EveOPreview.Services
 			public (Dictionary<string, int> Order, bool IsForwards)? CycleInfo { get; set; }
 		}
 
+		// Off only by the toggle-hotkeys hotkey or the tray menu's Hotkeys on row (the typing and outside rules don't untick it)
+		public bool HotkeysOn => !this._hotkeyHold.IsToggledOff;
+
+		// The tray menu's Hotkeys on row: as the toggle-hotkeys hotkey
+		public void ToggleHotkeys()
+		{
+			this._hotkeyHold.ToggleGlobal();
+		}
+
 		private List<ApplicationHotkeySpec> GetConfiguredApplicationHotkeys()
 		{
 			var list = new List<ApplicationHotkeySpec>();

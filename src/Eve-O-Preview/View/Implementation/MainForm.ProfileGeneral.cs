@@ -241,7 +241,7 @@ namespace EveOPreview.View
 		private void RegisterProfileGeneralPage()
 		{
 			this._profileGeneralPage ??= new UserControl { Name = ProfileGeneralTab };
-			this.RegisterPage(this._profileGeneralPage, ProfileGeneralTab, "General");
+			this.RegisterPage(this._profileGeneralPage, ProfileGeneralTab);
 		}
 
 		public void UpdateProfileGeneralAdvancedOptions()

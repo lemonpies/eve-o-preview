@@ -1,0 +1,4351 @@
+{
+ "format": 1,
+ "page": "shell-top-bar-search",
+ "source": "shell-top-bar-search.html",
+ "sha256": "0c70f0652284ecbf54809378a78a109078d55e406f84df49c7dcebe4e4de939b",
+ "edge": "Edge 158.0.0.0",
+ "readings": ["D1", "D2", "D3"],
+ "views": [
+  {
+   "name": "page",
+   "kind": "page",
+   "size": [930, 560],
+   "probe": [94, 112],
+   "lightTwin": true,
+   "caption": "1a. Dark Theme (930 × 560 px)",
+   "root": {
+    "name": "frame",
+    "id": "frame",
+    "kind": "Box",
+    "layout": "column",
+    "box": [0, 0, 930, 560],
+    "pw": [0, 0, 94, 0],
+    "ph": [0, 0, 0, 112],
+    "row": ".frame",
+    "cls": "frame",
+    "border": [1, 1, 1, 1],
+    "radius": [8, 8, 8, 8],
+    "justify": "normal",
+    "align": "normal",
+    "specW": "930px",
+    "specH": "560px",
+    "clip": true,
+    "tokens": {
+     "fill": "WindowBack",
+     "border": "WindowBorder"
+    },
+    "children": [
+     {
+      "name": "top",
+      "id": "top",
+      "kind": "Box",
+      "layout": "row",
+      "box": [1, 1, 928, 36],
+      "pw": [0, 0, 94, 0],
+      "ph": [0, 0, 0, 0],
+      "row": ".top",
+      "cls": "top",
+      "pad": [0, 8, 0, 8],
+      "border": [0, 0, 1, 0],
+      "justify": "normal",
+      "align": "center",
+      "specH": "36px",
+      "tokens": {
+       "fill": "TopBarBack",
+       "border": "TopBarLine"
+      },
+      "children": [
+       {
+        "name": "app-ico",
+        "id": "app-ico",
+        "kind": "Box",
+        "layout": "row",
+        "box": [9, 9.5, 18, 18],
+        "pw": [0, 0.0, 0, 0],
+        "ph": [0, 0.0, 0, 0],
+        "row": ".top .app-ico",
+        "cls": "app-ico",
+        "justify": "center",
+        "align": "center",
+        "specW": "18px",
+        "specH": "18px",
+        "children": [
+         {
+          "name": "svg#0",
+          "id": "svg#0",
+          "kind": "Icon",
+          "layout": "icon",
+          "box": [10, 10.5, 16, 16],
+          "pw": [0, 0.0, 0, 0],
+          "ph": [0, 0.0, 0, 0],
+          "specW": "16px",
+          "specH": "16px",
+          "clip": true,
+          "icon": "Logo",
+          "tokens": {
+           "text": "Text"
+          }
+         }
+        ]
+       },
+       {
+        "name": "title",
+        "id": "title",
+        "kind": "Label",
+        "layout": "text",
+        "box": [33, 11.78, 78.55, 13.42],
+        "pw": [0, 0.0, 0.0, 0.0],
+        "ph": [0, 0.0, 0.0, 0.0],
+        "row": ".top .title",
+        "cls": "title",
+        "margin": [0, 0, 0, 6],
+        "tokens": {
+         "text": "TopBarTitle"
+        },
+        "text": {
+         "key": null,
+         "src": "Eve-O-Preview",
+         "en": "Eve-O-Preview",
+         "sample": false,
+         "role": "BodyBold",
+         "lineHeight": 13.42,
+         "lines": [
+          [33, 11.78, 111.55, 24.78]
+         ],
+         "maxContent": 78.55,
+         "ellipsis": false,
+         "whiteSpace": "normal",
+         "align": "start",
+         "flex": false,
+         "runs": [],
+         "mode": "line",
+         "fixed": true,
+         "font": {
+          "px": 11.67,
+          "weight": 700,
+          "family": "Microsoft Sans Serif"
+         },
+         "anchor": "left"
+        },
+        "growth": "right"
+       },
+       {
+        "name": "sp",
+        "id": "sp",
+        "kind": "Box",
+        "layout": "leaf",
+        "box": [111.55, 18.5, 389.45, 0],
+        "pw": [0.0, 0.0, 94.0, 0],
+        "ph": [0.0, 0.0, 0.0, 0],
+        "row": ".top .sp",
+        "cls": "sp",
+        "grow": 1
+       },
+       {
+        "name": "searchbox",
+        "id": "searchbox",
+        "kind": "TextField",
+        "layout": "row",
+        "box": [501, 7.5, 356, 22],
+        "pw": [94, 0.0, 0, 0],
+        "ph": [0, 0.0, 0, 0],
+        "row": ".top .searchbox",
+        "cls": "searchbox",
+        "pad": [0, 7, 0, 7],
+        "border": [1, 1, 1, 1],
+        "margin": [0, 4, 0, 0],
+        "gap": [6, 6],
+        "radius": [5, 5, 5, 5],
+        "justify": "normal",
+        "align": "center",
+        "specW": "356px",
+        "specH": "22px",
+        "clip": true,
+        "tokens": {
+         "fill": "InputBack",
+         "border": "InputBorder"
+        },
+        "interactive": true,
+        "children": [
+         {
+          "name": "si",
+          "id": "si",
+          "kind": "Box",
+          "layout": "row",
+          "box": [509, 12.5, 12, 12],
+          "pw": [94, 0.0, 0, 0],
+          "ph": [0, 0.0, 0, 0],
+          "row": ".searchbox .si",
+          "cls": "si",
+          "justify": "center",
+          "align": "center",
+          "specW": "12px",
+          "specH": "12px",
+          "children": [
+           {
+            "name": "svg#1",
+            "id": "svg#1",
+            "kind": "Icon",
+            "layout": "icon",
+            "box": [509, 12.5, 12, 12],
+            "pw": [94, 0.0, 0, 0],
+            "ph": [0, 0.0, 0, 0],
+            "specW": "12px",
+            "specH": "12px",
+            "clip": true,
+            "icon": "Search",
+            "tokens": {
+             "text": "SearchIcon"
+            }
+           }
+          ]
+         },
+         {
+          "name": "st",
+          "id": "st",
+          "kind": "Box",
+          "layout": "row",
+          "box": [527, 11.28, 88.97, 14.42],
+          "pw": [94, 0.0, 0.0, 0.0],
+          "ph": [0, 0.0, 0.0, 0.0],
+          "row": ".searchbox .st",
+          "cls": "st",
+          "justify": "normal",
+          "align": "normal",
+          "clip": true,
+          "children": [
+           {
+            "name": "span:69dc5abf9c",
+            "id": "span:69dc5abf9c",
+            "kind": "Label",
+            "layout": "text",
+            "box": [527, 12.28, 86.97, 13],
+            "pw": [94, 0.0, 0.0, 0],
+            "ph": [0, 0.0, 0.0, 0],
+            "inline": true,
+            "tokens": {
+             "text": "Placeholder"
+            },
+            "text": {
+             "key": "69dc5abf9c",
+             "src": "Search settings…",
+             "en": "Search settings…",
+             "sample": false,
+             "role": "Body",
+             "lineHeight": 13.42,
+             "lines": [
+              [527, 12.28, 613.97, 25.28]
+             ],
+             "maxContent": 86.97,
+             "ellipsis": false,
+             "whiteSpace": "nowrap",
+             "align": "start",
+             "flex": false,
+             "runs": [],
+             "mode": "line",
+             "font": {
+              "px": 11.67,
+              "weight": 400,
+              "family": "Microsoft Sans Serif"
+             },
+             "locale": "Windowless.t.69dc5abf9c",
+             "anchor": "left"
+            },
+            "growth": "right"
+           },
+           {
+            "name": "caret",
+            "id": "caret",
+            "kind": "Box",
+            "layout": "leaf",
+            "box": [614.97, 11.28, 1, 12],
+            "pw": [94.0, 0.0, 0, 0],
+            "ph": [0.0, 0.0, 0, 0],
+            "cls": "caret",
+            "margin": [0, 0, 0, 1],
+            "inline": true,
+            "specW": "1px",
+            "specH": "12px",
+            "tokens": {
+             "fill": "Caret"
+            }
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "name": "wb#0",
+        "id": "wb@69dc5abf9c#0",
+        "kind": "Button",
+        "layout": "icon",
+        "box": [863, 6.5, 28, 24],
+        "pw": [94, 0.0, 0, 0],
+        "ph": [0, 0.0, 0, 0],
+        "row": ".top .wb",
+        "style": "Bare",
+        "cls": "wb",
+        "margin": [0, 0, 0, 2],
+        "radius": [4, 4, 4, 4],
+        "specW": "28px",
+        "specH": "24px",
+        "icon": "Minimize",
+        "tokens": {
+         "text": "TitleButtonGlyph"
+        },
+        "interactive": true
+       },
+       {
+        "name": "wb#1",
+        "id": "wb@69dc5abf9c#1",
+        "kind": "Button",
+        "layout": "icon",
+        "box": [893, 6.5, 28, 24],
+        "pw": [94, 0.0, 0, 0],
+        "ph": [0, 0.0, 0, 0],
+        "row": ".top .wb",
+        "style": "Bare",
+        "cls": "wb",
+        "margin": [0, 0, 0, 2],
+        "radius": [4, 4, 4, 4],
+        "specW": "28px",
+        "specH": "24px",
+        "icon": "Cross",
+        "tokens": {
+         "text": "TitleButtonGlyph"
+        },
+        "interactive": true
+       }
+      ]
+     },
+     {
+      "name": "mid",
+      "id": "mid",
+      "kind": "Box",
+      "layout": "row",
+      "box": [1, 37, 928, 498],
+      "pw": [0, 0, 94, 0],
+      "ph": [0, 0, 0, 112],
+      "row": ".mid",
+      "cls": "mid",
+      "justify": "normal",
+      "align": "normal",
+      "grow": 1,
+      "children": [
+       {
+        "name": "nav",
+        "id": "nav",
+        "kind": "SideMenu",
+        "layout": "column",
+        "box": [1, 37, 126, 498],
+        "pw": [0, 0, 0, 0],
+        "ph": [0, 0, 0, 112],
+        "row": ".nav",
+        "cls": "nav",
+        "pad": [4, 0, 0, 0],
+        "border": [0, 1, 0, 0],
+        "justify": "normal",
+        "align": "normal",
+        "specW": "126px",
+        "tokens": {
+         "fill": "NavBack",
+         "border": "NavLine"
+        },
+        "children": [
+         {
+          "name": "it:88f43e17cf",
+          "id": "it:88f43e17cf",
+          "kind": "MenuItem",
+          "layout": "text",
+          "box": [7, 42, 113, 30],
+          "pw": [0, 0, 0, 0],
+          "ph": [0, 0, 0, 0],
+          "row": ".nav .it",
+          "cls": "it",
+          "pad": [0, 0, 0, 8],
+          "margin": [1, 6, 1, 6],
+          "radius": [5, 5, 5, 5],
+          "justify": "normal",
+          "align": "center",
+          "specH": "30px",
+          "tokens": {
+           "text": "NavText"
+          },
+          "interactive": true,
+          "text": {
+           "key": "88f43e17cf",
+           "src": "{1/}General",
+           "en": "General",
+           "sample": false,
+           "role": "Body",
+           "lineHeight": 13.42,
+           "lines": [
+            [35, 50.28, 76.59, 63.28]
+           ],
+           "maxContent": 69.59,
+           "ellipsis": false,
+           "whiteSpace": "nowrap",
+           "align": "start",
+           "flex": true,
+           "runs": ["ni#0"],
+           "mode": "line",
+           "font": {
+            "px": 11.67,
+            "weight": 400,
+            "family": "Microsoft Sans Serif"
+           },
+           "locale": "Windowless.t.88f43e17cf",
+           "anchor": "left"
+          },
+          "growth": "right",
+          "children": [
+           {
+            "name": "ni#0",
+            "id": "ni#0",
+            "kind": "Icon",
+            "layout": "row",
+            "box": [15, 51, 12, 12],
+            "pw": [0, 0, 0, 0],
+            "ph": [0, 0, 0, 0],
+            "row": ".nav .it .ni",
+            "cls": "ni",
+            "margin": [0, 8, 0, 0],
+            "justify": "center",
+            "align": "center",
+            "specW": "12px",
+            "specH": "12px",
+            "drawnBy": "it:88f43e17cf",
+            "children": [
+             {
+              "name": "svg#2",
+              "id": "svg#2",
+              "kind": "Icon",
+              "layout": "icon",
+              "box": [15, 51, 12, 12],
+              "pw": [0, 0, 0, 0],
+              "ph": [0, 0, 0, 0],
+              "specW": "12px",
+              "specH": "12px",
+              "clip": true,
+              "icon": "MenuGeneral",
+              "tokens": {
+               "text": "NavIcon"
+              },
+              "drawnBy": "it:88f43e17cf"
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "name": "it:d069d177af",
+          "id": "it:d069d177af",
+          "kind": "MenuItem",
+          "layout": "text",
+          "box": [7, 74, 113, 30],
+          "pw": [0, 0, 0, 0],
+          "ph": [0, 0, 0, 0],
+          "row": ".nav .it",
+          "cls": "it",
+          "pad": [0, 0, 0, 8],
+          "margin": [1, 6, 1, 6],
+          "radius": [5, 5, 5, 5],
+          "justify": "normal",
+          "align": "center",
+          "specH": "30px",
+          "tokens": {
+           "text": "NavText"
+          },
+          "interactive": true,
+          "text": {
+           "key": "d069d177af",
+           "src": "{1/}Previews",
+           "en": "Previews",
+           "sample": false,
+           "role": "Body",
+           "lineHeight": 13.42,
+           "lines": [
+            [35, 82.28, 82.42, 95.28]
+           ],
+           "maxContent": 75.42,
+           "ellipsis": false,
+           "whiteSpace": "nowrap",
+           "align": "start",
+           "flex": true,
+           "runs": ["ni#1"],
+           "mode": "line",
+           "font": {
+            "px": 11.67,
+            "weight": 400,
+            "family": "Microsoft Sans Serif"
+           },
+           "locale": "Windowless.t.d069d177af",
+           "anchor": "left"
+          },
+          "growth": "right",
+          "children": [
+           {
+            "name": "ni#1",
+            "id": "ni#1",
+            "kind": "Icon",
+            "layout": "row",
+            "box": [15, 83, 12, 12],
+            "pw": [0, 0, 0, 0],
+            "ph": [0, 0, 0, 0],
+            "row": ".nav .it .ni",
+            "cls": "ni",
+            "margin": [0, 8, 0, 0],
+            "justify": "center",
+            "align": "center",
+            "specW": "12px",
+            "specH": "12px",
+            "drawnBy": "it:d069d177af",
+            "children": [
+             {
+              "name": "svg#3",
+              "id": "svg#3",
+              "kind": "Icon",
+              "layout": "icon",
+              "box": [15, 83, 12, 12],
+              "pw": [0, 0, 0, 0],
+              "ph": [0, 0, 0, 0],
+              "specW": "12px",
+              "specH": "12px",
+              "clip": true,
+              "icon": "MenuPreviews",
+              "tokens": {
+               "text": "NavIcon"
+              },
+              "drawnBy": "it:d069d177af"
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "name": "it:3ae75b2242",
+          "id": "it:3ae75b2242",
+          "kind": "MenuItem",
+          "layout": "text",
+          "box": [7, 106, 113, 30],
+          "pw": [0, 0, 0, 0],
+          "ph": [0, 0, 0, 0],
+          "row": ".nav .it",
+          "cls": "it",
+          "pad": [0, 0, 0, 8],
+          "margin": [1, 6, 1, 6],
+          "radius": [5, 5, 5, 5],
+          "justify": "normal",
+          "align": "center",
+          "specH": "30px",
+          "tokens": {
+           "text": "NavText"
+          },
+          "interactive": true,
+          "text": {
+           "key": "3ae75b2242",
+           "src": "{1/}Characters",
+           "en": "Characters",
+           "sample": false,
+           "role": "Body",
+           "lineHeight": 13.42,
+           "lines": [
+            [35, 114.28, 92.08, 127.28]
+           ],
+           "maxContent": 85.08,
+           "ellipsis": false,
+           "whiteSpace": "nowrap",
+           "align": "start",
+           "flex": true,
+           "runs": ["ni#2"],
+           "mode": "line",
+           "font": {
+            "px": 11.67,
+            "weight": 400,
+            "family": "Microsoft Sans Serif"
+           },
+           "locale": "Windowless.t.3ae75b2242",
+           "anchor": "left"
+          },
+          "growth": "right",
+          "children": [
+           {
+            "name": "ni#2",
+            "id": "ni#2",
+            "kind": "Icon",
+            "layout": "row",
+            "box": [15, 115, 12, 12],
+            "pw": [0, 0, 0, 0],
+            "ph": [0, 0, 0, 0],
+            "row": ".nav .it .ni",
+            "cls": "ni",
+            "margin": [0, 8, 0, 0],
+            "justify": "center",
+            "align": "center",
+            "specW": "12px",
+            "specH": "12px",
+            "drawnBy": "it:3ae75b2242",
+            "children": [
+             {
+              "name": "svg#4",
+              "id": "svg#4",
+              "kind": "Icon",
+              "layout": "icon",
+              "box": [15, 115, 12, 12],
+              "pw": [0, 0, 0, 0],
+              "ph": [0, 0, 0, 0],
+              "specW": "12px",
+              "specH": "12px",
+              "clip": true,
+              "icon": "MenuCharacters",
+              "tokens": {
+               "text": "NavIcon"
+              },
+              "drawnBy": "it:3ae75b2242"
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "name": "it:abf952ac3a",
+          "id": "it:abf952ac3a",
+          "kind": "MenuItem",
+          "layout": "text",
+          "box": [7, 138, 113, 30],
+          "pw": [0, 0, 0, 0],
+          "ph": [0, 0, 0, 0],
+          "row": ".nav .it",
+          "cls": "it",
+          "pad": [0, 0, 0, 8],
+          "margin": [1, 6, 1, 6],
+          "radius": [5, 5, 5, 5],
+          "justify": "normal",
+          "align": "center",
+          "specH": "30px",
+          "tokens": {
+           "text": "NavText"
+          },
+          "interactive": true,
+          "text": {
+           "key": "abf952ac3a",
+           "src": "{1/}Cycle groups",
+           "en": "Cycle groups",
+           "sample": false,
+           "role": "Body",
+           "lineHeight": 13.42,
+           "lines": [
+            [35, 146.28, 103.03, 159.28]
+           ],
+           "maxContent": 96.03,
+           "ellipsis": false,
+           "whiteSpace": "nowrap",
+           "align": "start",
+           "flex": true,
+           "runs": ["ni#3"],
+           "mode": "line",
+           "font": {
+            "px": 11.67,
+            "weight": 400,
+            "family": "Microsoft Sans Serif"
+           },
+           "locale": "Windowless.t.abf952ac3a.it",
+           "anchor": "left"
+          },
+          "growth": "right",
+          "children": [
+           {
+            "name": "ni#3",
+            "id": "ni#3",
+            "kind": "Icon",
+            "layout": "row",
+            "box": [15, 147, 12, 12],
+            "pw": [0, 0, 0, 0],
+            "ph": [0, 0, 0, 0],
+            "row": ".nav .it .ni",
+            "cls": "ni",
+            "margin": [0, 8, 0, 0],
+            "justify": "center",
+            "align": "center",
+            "specW": "12px",
+            "specH": "12px",
+            "drawnBy": "it:abf952ac3a",
+            "children": [
+             {
+              "name": "svg#5",
+              "id": "svg#5",
+              "kind": "Icon",
+              "layout": "icon",
+              "box": [15, 147, 12, 12],
+              "pw": [0, 0, 0, 0],
+              "ph": [0, 0, 0, 0],
+              "specW": "12px",
+              "specH": "12px",
+              "clip": true,
+              "icon": "Cycle",
+              "tokens": {
+               "text": "NavIcon"
+              },
+              "drawnBy": "it:abf952ac3a"
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "name": "it:c6cc604715",
+          "id": "it:c6cc604715",
+          "kind": "MenuItem",
+          "layout": "text",
+          "box": [7, 170, 113, 30],
+          "pw": [0, 0, 0, 0],
+          "ph": [0, 0, 0, 0],
+          "row": ".nav .it",
+          "cls": "it",
+          "pad": [0, 0, 0, 8],
+          "margin": [1, 6, 1, 6],
+          "radius": [5, 5, 5, 5],
+          "justify": "normal",
+          "align": "center",
+          "specH": "30px",
+          "tokens": {
+           "text": "NavText"
+          },
+          "interactive": true,
+          "text": {
+           "key": "c6cc604715",
+           "src": "{1/}Intel",
+           "en": "Intel",
+           "sample": false,
+           "role": "Body",
+           "lineHeight": 13.42,
+           "lines": [
+            [35, 178.28, 57.14, 191.28]
+           ],
+           "maxContent": 50.14,
+           "ellipsis": false,
+           "whiteSpace": "nowrap",
+           "align": "start",
+           "flex": true,
+           "runs": ["ni#4"],
+           "mode": "line",
+           "font": {
+            "px": 11.67,
+            "weight": 400,
+            "family": "Microsoft Sans Serif"
+           },
+           "locale": "Windowless.t.c6cc604715",
+           "anchor": "left"
+          },
+          "growth": "right",
+          "children": [
+           {
+            "name": "ni#4",
+            "id": "ni#4",
+            "kind": "Icon",
+            "layout": "row",
+            "box": [15, 179, 12, 12],
+            "pw": [0, 0, 0, 0],
+            "ph": [0, 0, 0, 0],
+            "row": ".nav .it .ni",
+            "cls": "ni",
+            "margin": [0, 8, 0, 0],
+            "justify": "center",
+            "align": "center",
+            "specW": "12px",
+            "specH": "12px",
+            "drawnBy": "it:c6cc604715",
+            "children": [
+             {
+              "name": "svg#6",
+              "id": "svg#6",
+              "kind": "Icon",
+              "layout": "icon",
+              "box": [15, 179, 12, 12],
+              "pw": [0, 0, 0, 0],
+              "ph": [0, 0, 0, 0],
+              "specW": "12px",
+              "specH": "12px",
+              "clip": true,
+              "icon": "MenuIntel",
+              "tokens": {
+               "text": "NavIcon"
+              },
+              "drawnBy": "it:c6cc604715"
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "name": "it.sel:01ef01c3d3",
+          "id": "it:01ef01c3d3",
+          "kind": "MenuItem",
+          "layout": "text",
+          "box": [7, 202, 113, 30],
+          "pw": [0, 0, 0, 0],
+          "ph": [0, 0, 0, 0],
+          "row": ".nav .it.sel",
+          "state": "Selected",
+          "cls": "it sel",
+          "pad": [0, 0, 0, 8],
+          "margin": [1, 6, 1, 6],
+          "radius": [5, 5, 5, 5],
+          "justify": "normal",
+          "align": "center",
+          "specH": "30px",
+          "tokens": {
+           "fill": "NavSelectedBack",
+           "text": "NavSelectedText"
+          },
+          "interactive": true,
+          "text": {
+           "key": "01ef01c3d3",
+           "src": "{1/}{2/}Profiles",
+           "en": "Profiles",
+           "sample": false,
+           "role": "BodyBold",
+           "lineHeight": 13.42,
+           "lines": [
+            [35, 210.28, 74.06, 223.28]
+           ],
+           "maxContent": 67.06,
+           "ellipsis": false,
+           "whiteSpace": "nowrap",
+           "align": "start",
+           "flex": true,
+           "runs": ["bar", "ni#5"],
+           "mode": "line",
+           "font": {
+            "px": 11.67,
+            "weight": 700,
+            "family": "Microsoft Sans Serif"
+           },
+           "locale": "Windowless.t.01ef01c3d3",
+           "anchor": "left"
+          },
+          "growth": "right",
+          "children": [
+           {
+            "name": "bar",
+            "id": "bar",
+            "kind": "Box",
+            "layout": "leaf",
+            "box": [9, 208, 3, 18],
+            "pw": [0, 0, 0, 0],
+            "ph": [0, 0, 0, 0],
+            "row": ".nav .it.sel .bar",
+            "cls": "bar",
+            "radius": [3, 3, 3, 3],
+            "specW": "3px",
+            "specH": "18px",
+            "abs": ["6px", "auto", "auto", "2px"],
+            "tokens": {
+             "fill": "Accent"
+            },
+            "drawnBy": "it.sel:01ef01c3d3"
+           },
+           {
+            "name": "ni#5",
+            "id": "ni#5",
+            "kind": "Icon",
+            "layout": "row",
+            "box": [15, 211, 12, 12],
+            "pw": [0, 0, 0, 0],
+            "ph": [0, 0, 0, 0],
+            "row": ".nav .it.sel .ni",
+            "cls": "ni",
+            "margin": [0, 8, 0, 0],
+            "justify": "center",
+            "align": "center",
+            "specW": "12px",
+            "specH": "12px",
+            "drawnBy": "it.sel:01ef01c3d3",
+            "children": [
+             {
+              "name": "svg#7",
+              "id": "svg#7",
+              "kind": "Icon",
+              "layout": "icon",
+              "box": [15, 211, 12, 12],
+              "pw": [0, 0, 0, 0],
+              "ph": [0, 0, 0, 0],
+              "specW": "12px",
+              "specH": "12px",
+              "clip": true,
+              "icon": "MenuProfiles",
+              "tokens": {
+               "text": "Accent"
+              },
+              "drawnBy": "it.sel:01ef01c3d3"
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "name": "it:20dac83806",
+          "id": "it:20dac83806",
+          "kind": "MenuItem",
+          "layout": "text",
+          "box": [7, 234, 113, 30],
+          "pw": [0, 0, 0, 0],
+          "ph": [0, 0, 0, 0],
+          "row": ".nav .it",
+          "cls": "it",
+          "pad": [0, 0, 0, 8],
+          "margin": [1, 6, 1, 6],
+          "radius": [5, 5, 5, 5],
+          "justify": "normal",
+          "align": "center",
+          "specH": "30px",
+          "tokens": {
+           "text": "NavText"
+          },
+          "interactive": true,
+          "text": {
+           "key": "20dac83806",
+           "src": "{1/}Setup",
+           "en": "Setup",
+           "sample": false,
+           "role": "Body",
+           "lineHeight": 13.42,
+           "lines": [
+            [35, 242.28, 65.5, 255.28]
+           ],
+           "maxContent": 58.5,
+           "ellipsis": false,
+           "whiteSpace": "nowrap",
+           "align": "start",
+           "flex": true,
+           "runs": ["ni#6"],
+           "mode": "line",
+           "font": {
+            "px": 11.67,
+            "weight": 400,
+            "family": "Microsoft Sans Serif"
+           },
+           "locale": "Windowless.t.20dac83806",
+           "anchor": "left"
+          },
+          "growth": "right",
+          "children": [
+           {
+            "name": "ni#6",
+            "id": "ni#6",
+            "kind": "Icon",
+            "layout": "row",
+            "box": [15, 243, 12, 12],
+            "pw": [0, 0, 0, 0],
+            "ph": [0, 0, 0, 0],
+            "row": ".nav .it .ni",
+            "cls": "ni",
+            "margin": [0, 8, 0, 0],
+            "justify": "center",
+            "align": "center",
+            "specW": "12px",
+            "specH": "12px",
+            "drawnBy": "it:20dac83806",
+            "children": [
+             {
+              "name": "svg#8",
+              "id": "svg#8",
+              "kind": "Icon",
+              "layout": "icon",
+              "box": [15, 243, 12, 12],
+              "pw": [0, 0, 0, 0],
+              "ph": [0, 0, 0, 0],
+              "specW": "12px",
+              "specH": "12px",
+              "clip": true,
+              "icon": "MenuSetup",
+              "tokens": {
+               "text": "NavIcon"
+              },
+              "drawnBy": "it:20dac83806"
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "name": "it:7fa69a4124",
+          "id": "it:7fa69a4124",
+          "kind": "MenuItem",
+          "layout": "text",
+          "box": [7, 266, 113, 30],
+          "pw": [0, 0, 0, 0],
+          "ph": [0, 0, 0, 0],
+          "row": ".nav .it",
+          "cls": "it",
+          "pad": [0, 0, 0, 8],
+          "margin": [1, 6, 1, 6],
+          "radius": [5, 5, 5, 5],
+          "justify": "normal",
+          "align": "center",
+          "specH": "30px",
+          "tokens": {
+           "text": "NavText"
+          },
+          "interactive": true,
+          "text": {
+           "key": "7fa69a4124",
+           "src": "{1/}About",
+           "en": "About",
+           "sample": false,
+           "role": "Body",
+           "lineHeight": 13.42,
+           "lines": [
+            [35, 274.28, 65.5, 287.28]
+           ],
+           "maxContent": 58.5,
+           "ellipsis": false,
+           "whiteSpace": "nowrap",
+           "align": "start",
+           "flex": true,
+           "runs": ["ni#7"],
+           "mode": "line",
+           "font": {
+            "px": 11.67,
+            "weight": 400,
+            "family": "Microsoft Sans Serif"
+           },
+           "locale": "Windowless.t.7fa69a4124",
+           "anchor": "left"
+          },
+          "growth": "right",
+          "children": [
+           {
+            "name": "ni#7",
+            "id": "ni#7",
+            "kind": "Icon",
+            "layout": "row",
+            "box": [15, 275, 12, 12],
+            "pw": [0, 0, 0, 0],
+            "ph": [0, 0, 0, 0],
+            "row": ".nav .it .ni",
+            "cls": "ni",
+            "margin": [0, 8, 0, 0],
+            "justify": "center",
+            "align": "center",
+            "specW": "12px",
+            "specH": "12px",
+            "drawnBy": "it:7fa69a4124",
+            "children": [
+             {
+              "name": "svg#9",
+              "id": "svg#9",
+              "kind": "Icon",
+              "layout": "icon",
+              "box": [15, 275, 12, 12],
+              "pw": [0, 0, 0, 0],
+              "ph": [0, 0, 0, 0],
+              "specW": "12px",
+              "specH": "12px",
+              "clip": true,
+              "icon": "MenuAbout",
+              "tokens": {
+               "text": "NavIcon"
+              },
+              "drawnBy": "it:7fa69a4124"
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "name": "fill",
+          "id": "fill",
+          "kind": "Box",
+          "layout": "leaf",
+          "box": [1, 297, 125, 238],
+          "pw": [0, 0, 0, 0],
+          "ph": [0, 0, 0, 112],
+          "row": ".nav .fill",
+          "cls": "fill",
+          "grow": 1
+         }
+        ]
+       },
+       {
+        "name": "host",
+        "id": "host",
+        "kind": "Box",
+        "layout": "column",
+        "box": [127, 37, 802, 498],
+        "pw": [0, 0, 94, 0],
+        "ph": [0, 0, 0, 112],
+        "row": ".host",
+        "cls": "host",
+        "pad": [8, 8, 8, 8],
+        "justify": "normal",
+        "align": "normal",
+        "grow": 1,
+        "tokens": {
+         "fill": "WindowBack"
+        }
+       }
+      ]
+     },
+     {
+      "name": "foot:6d7ea191cf",
+      "id": "foot:6d7ea191cf",
+      "kind": "Box",
+      "layout": "text",
+      "box": [1, 535, 928, 24],
+      "pw": [0, 0, 94, 0],
+      "ph": [0, 112, 0, 0],
+      "row": ".foot",
+      "cls": "foot",
+      "pad": [0, 8, 0, 8],
+      "border": [1, 0, 0, 0],
+      "justify": "normal",
+      "align": "center",
+      "specH": "24px",
+      "tokens": {
+       "fill": "FooterBack",
+       "border": "FooterLine",
+       "text": "FooterText"
+      },
+      "text": {
+       "key": "6d7ea191cf",
+       "src": "Saved 20:18:28",
+       "en": "Saved 20:18:28",
+       "sample": false,
+       "role": "Small",
+       "lineHeight": 12.27,
+       "lines": [
+        [9, 541.36, 83.63, 553.36]
+       ],
+       "maxContent": 90.63,
+       "ellipsis": false,
+       "whiteSpace": "normal",
+       "align": "start",
+       "flex": true,
+       "runs": [],
+       "slots": [
+        {
+         "slot": 0,
+         "src": "20:18:28",
+         "key": null
+        }
+       ],
+       "mode": "reflow",
+       "font": {
+        "px": 10.67,
+        "weight": 400,
+        "family": "Microsoft Sans Serif"
+       },
+       "locale": "Windowless.t.6d7ea191cf",
+       "anchor": "left"
+      },
+      "growth": "down"
+     }
+    ]
+   }
+  },
+  {
+   "name": "page-2a-dark-theme-930-560-px",
+   "kind": "page",
+   "size": [930, 560],
+   "probe": [94, 112],
+   "lightTwin": true,
+   "caption": "2a. Dark Theme (930 × 560 px)",
+   "root": {
+    "name": "frame",
+    "id": "frame",
+    "kind": "Box",
+    "layout": "column",
+    "box": [0, 0, 930, 560],
+    "pw": [0, 0, 94, 0],
+    "ph": [0, 0, 0, 112],
+    "row": ".frame",
+    "cls": "frame",
+    "border": [1, 1, 1, 1],
+    "radius": [8, 8, 8, 8],
+    "justify": "normal",
+    "align": "normal",
+    "specW": "930px",
+    "specH": "560px",
+    "clip": true,
+    "tokens": {
+     "fill": "WindowBack",
+     "border": "WindowBorder"
+    },
+    "children": [
+     {
+      "name": "top",
+      "id": "top",
+      "kind": "Box",
+      "layout": "row",
+      "box": [1, 1, 928, 36],
+      "pw": [0, 0, 94, 0],
+      "ph": [0, 0, 0, 0],
+      "row": ".top",
+      "cls": "top",
+      "pad": [0, 8, 0, 8],
+      "border": [0, 0, 1, 0],
+      "justify": "normal",
+      "align": "center",
+      "specH": "36px",
+      "tokens": {
+       "fill": "TopBarBack",
+       "border": "TopBarLine"
+      },
+      "children": [
+       {
+        "name": "app-ico",
+        "id": "app-ico",
+        "kind": "Box",
+        "layout": "row",
+        "box": [9, 9.5, 18, 18],
+        "pw": [0, 0.0, 0, 0],
+        "ph": [0, 0.0, 0, 0],
+        "row": ".top .app-ico",
+        "cls": "app-ico",
+        "justify": "center",
+        "align": "center",
+        "specW": "18px",
+        "specH": "18px",
+        "children": [
+         {
+          "name": "svg#0",
+          "id": "svg#0",
+          "kind": "Icon",
+          "layout": "icon",
+          "box": [10, 10.5, 16, 16],
+          "pw": [0, 0.0, 0, 0],
+          "ph": [0, 0.0, 0, 0],
+          "specW": "16px",
+          "specH": "16px",
+          "clip": true,
+          "icon": "Logo",
+          "tokens": {
+           "text": "Text"
+          }
+         }
+        ]
+       },
+       {
+        "name": "title",
+        "id": "title",
+        "kind": "Label",
+        "layout": "text",
+        "box": [33, 11.78, 78.55, 13.42],
+        "pw": [0, 0.0, 0.0, 0.0],
+        "ph": [0, 0.0, 0.0, 0.0],
+        "row": ".top .title",
+        "cls": "title",
+        "margin": [0, 0, 0, 6],
+        "tokens": {
+         "text": "TopBarTitle"
+        },
+        "text": {
+         "key": null,
+         "src": "Eve-O-Preview",
+         "en": "Eve-O-Preview",
+         "sample": false,
+         "role": "BodyBold",
+         "lineHeight": 13.42,
+         "lines": [
+          [33, 11.78, 111.55, 24.78]
+         ],
+         "maxContent": 78.55,
+         "ellipsis": false,
+         "whiteSpace": "normal",
+         "align": "start",
+         "flex": false,
+         "runs": [],
+         "mode": "line",
+         "fixed": true,
+         "font": {
+          "px": 11.67,
+          "weight": 700,
+          "family": "Microsoft Sans Serif"
+         },
+         "anchor": "left"
+        },
+        "growth": "right"
+       },
+       {
+        "name": "sp",
+        "id": "sp",
+        "kind": "Box",
+        "layout": "leaf",
+        "box": [111.55, 18.5, 389.45, 0],
+        "pw": [0.0, 0.0, 94.0, 0],
+        "ph": [0.0, 0.0, 0.0, 0],
+        "row": ".top .sp",
+        "cls": "sp",
+        "grow": 1
+       },
+       {
+        "name": "searchbox.typed",
+        "id": "searchbox",
+        "kind": "TextField",
+        "layout": "row",
+        "box": [501, 7.5, 356, 22],
+        "pw": [94, 0.0, 0, 0],
+        "ph": [0, 0.0, 0, 0],
+        "row": ".top .searchbox.typed",
+        "cls": "searchbox typed",
+        "pad": [0, 7, 0, 7],
+        "border": [1, 1, 1, 1],
+        "margin": [0, 4, 0, 0],
+        "gap": [6, 6],
+        "radius": [5, 5, 5, 5],
+        "justify": "normal",
+        "align": "center",
+        "specW": "356px",
+        "specH": "22px",
+        "clip": true,
+        "tokens": {
+         "fill": "InputBack",
+         "border": "InputBorder"
+        },
+        "interactive": true,
+        "children": [
+         {
+          "name": "si",
+          "id": "si",
+          "kind": "Box",
+          "layout": "row",
+          "box": [509, 12.5, 12, 12],
+          "pw": [94, 0.0, 0, 0],
+          "ph": [0, 0.0, 0, 0],
+          "row": ".searchbox .si",
+          "cls": "si",
+          "justify": "center",
+          "align": "center",
+          "specW": "12px",
+          "specH": "12px",
+          "children": [
+           {
+            "name": "svg#1",
+            "id": "svg#1",
+            "kind": "Icon",
+            "layout": "icon",
+            "box": [509, 12.5, 12, 12],
+            "pw": [94, 0.0, 0, 0],
+            "ph": [0, 0.0, 0, 0],
+            "specW": "12px",
+            "specH": "12px",
+            "clip": true,
+            "icon": "Search",
+            "tokens": {
+             "text": "SearchIcon"
+            }
+           }
+          ]
+         },
+         {
+          "name": "st",
+          "id": "st",
+          "kind": "Box",
+          "layout": "row",
+          "box": [527, 11.28, 42.28, 14.42],
+          "pw": [94, 0.0, 0.0, 0.0],
+          "ph": [0, 0.0, 0.0, 0.0],
+          "cls": "st",
+          "justify": "normal",
+          "align": "normal",
+          "clip": true,
+          "children": [
+           {
+            "name": "span",
+            "id": "span",
+            "kind": "Label",
+            "layout": "text",
+            "box": [527, 12.28, 40.28, 13],
+            "pw": [94, 0.0, 0.0, 0],
+            "ph": [0, 0.0, 0.0, 0],
+            "inline": true,
+            "tokens": {
+             "text": "InputText"
+            },
+            "text": {
+             "key": null,
+             "src": "preview",
+             "en": "preview",
+             "sample": true,
+             "role": "Body",
+             "lineHeight": 13.42,
+             "lines": [
+              [527, 12.28, 567.28, 25.28]
+             ],
+             "maxContent": 40.28,
+             "ellipsis": false,
+             "whiteSpace": "nowrap",
+             "align": "start",
+             "flex": false,
+             "runs": [],
+             "mode": "line",
+             "sampleBy": "field value",
+             "font": {
+              "px": 11.67,
+              "weight": 400,
+              "family": "Microsoft Sans Serif"
+             },
+             "anchor": "left"
+            },
+            "growth": "right"
+           },
+           {
+            "name": "caret",
+            "id": "caret",
+            "kind": "Box",
+            "layout": "leaf",
+            "box": [568.28, 11.28, 1, 12],
+            "pw": [94.0, 0.0, 0, 0],
+            "ph": [0.0, 0.0, 0, 0],
+            "cls": "caret",
+            "margin": [0, 0, 0, 1],
+            "inline": true,
+            "specW": "1px",
+            "specH": "12px",
+            "tokens": {
+             "fill": "Caret"
+            }
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "name": "wb#0",
+        "id": "wb#0",
+        "kind": "Button",
+        "layout": "icon",
+        "box": [863, 6.5, 28, 24],
+        "pw": [94, 0.0, 0, 0],
+        "ph": [0, 0.0, 0, 0],
+        "row": ".top .wb",
+        "style": "Bare",
+        "cls": "wb",
+        "margin": [0, 0, 0, 2],
+        "radius": [4, 4, 4, 4],
+        "specW": "28px",
+        "specH": "24px",
+        "icon": "Minimize",
+        "tokens": {
+         "text": "TitleButtonGlyph"
+        },
+        "interactive": true
+       },
+       {
+        "name": "wb#1",
+        "id": "wb#1",
+        "kind": "Button",
+        "layout": "icon",
+        "box": [893, 6.5, 28, 24],
+        "pw": [94, 0.0, 0, 0],
+        "ph": [0, 0.0, 0, 0],
+        "row": ".top .wb",
+        "style": "Bare",
+        "cls": "wb",
+        "margin": [0, 0, 0, 2],
+        "radius": [4, 4, 4, 4],
+        "specW": "28px",
+        "specH": "24px",
+        "icon": "Cross",
+        "tokens": {
+         "text": "TitleButtonGlyph"
+        },
+        "interactive": true
+       }
+      ]
+     },
+     {
+      "name": "plist.srch-pop",
+      "id": "plist.srch-pop",
+      "kind": "ListBox",
+      "layout": "column",
+      "box": [501, 32, 356, 172.53],
+      "pw": [94, 0, 0, 0.0],
+      "ph": [0, 0, 0, 0.0],
+      "row": ".frame .plist.srch-pop",
+      "cls": "plist srch-pop",
+      "border": [1, 1, 1, 1],
+      "radius": [6, 6, 6, 6],
+      "justify": "normal",
+      "align": "normal",
+      "specW": "356px",
+      "abs": ["31px", "72px", "auto", "auto"],
+      "scroll": true,
+      "tokens": {
+       "fill": "PopupBack",
+       "border": "PopupBorder"
+      },
+      "shadow": {
+       "x": 2,
+       "y": 2,
+       "blur": 0,
+       "spread": 0,
+       "token": "PopupShadow"
+      },
+      "interactive": true,
+      "rowVariants": [
+       {
+        "row": "prow#0",
+        "base": "prow",
+        "classes": ["sel"],
+        "states": ["Selected"],
+        "rows": 1,
+        "parts": [
+         {
+          "part": "pbar"
+         },
+         {
+          "part": "srch-txt",
+          "text": "composed"
+         },
+         {
+          "part": "srch-txt/srch-pg"
+         },
+         {
+          "part": "srch-txt/srch-sep"
+         }
+        ]
+       },
+       {
+        "row": "prow#1",
+        "base": "prow",
+        "classes": [],
+        "rows": 3,
+        "parts": [
+         {
+          "part": "srch-txt",
+          "text": "composed"
+         },
+         {
+          "part": "srch-txt/srch-pg"
+         },
+         {
+          "part": "srch-txt/srch-sep"
+         }
+        ]
+       },
+       {
+        "row": "prow.alt#0",
+        "base": "prow",
+        "classes": ["alt"],
+        "rows": 2,
+        "parts": [
+         {
+          "part": "srch-txt",
+          "text": "composed"
+         },
+         {
+          "part": "srch-txt/srch-pg"
+         },
+         {
+          "part": "srch-txt/srch-sep"
+         }
+        ]
+       }
+      ],
+      "rowParts": [
+       {
+        "part": "pbar",
+        "in": [0]
+       },
+       {
+        "part": "srch-txt",
+        "in": [0, 1, 2]
+       },
+       {
+        "part": "srch-txt/srch-pg",
+        "in": [0, 1, 2]
+       },
+       {
+        "part": "srch-txt/srch-sep",
+        "in": [0, 1, 2]
+       }
+      ],
+      "children": [
+       {
+        "name": "plist-rows",
+        "id": "plist-rows",
+        "kind": "Box",
+        "layout": "column",
+        "box": [502, 33, 354, 170.53],
+        "pw": [94, 0, 0, 0.0],
+        "ph": [0, 0, 0, 0.0],
+        "row": ".plist .plist-rows",
+        "cls": "plist-rows",
+        "justify": "normal",
+        "align": "normal",
+        "grow": 1,
+        "clip": true,
+        "children": [
+         {
+          "name": "prow.sel",
+          "id": "prow#0",
+          "kind": "ListRow",
+          "layout": "row",
+          "box": [502, 33, 354, 28.42],
+          "pw": [94, 0, 0, 0.0],
+          "ph": [0, 0, 0, 0.0],
+          "state": "Selected",
+          "cls": "prow sel",
+          "pad": [7, 8, 7, 10],
+          "border": [0, 0, 1, 0],
+          "gap": [8, 8],
+          "justify": "normal",
+          "align": "center",
+          "tokens": {
+           "fill": "RowSelectedBack",
+           "border": "RowLine"
+          },
+          "interactive": true,
+          "children": [
+           {
+            "name": "pbar",
+            "id": "pbar",
+            "kind": "Box",
+            "layout": "leaf",
+            "box": [504, 38, 3, 17.42],
+            "pw": [94, 0, 0, 0.0],
+            "ph": [0, 0, 0, 0.0],
+            "cls": "pbar",
+            "radius": [3, 3, 3, 3],
+            "specW": "3px",
+            "abs": ["5px", "auto", "5px", "2px"],
+            "tokens": {
+             "fill": "RowSelectedBar"
+            }
+           },
+           {
+            "name": "srch-txt#0",
+            "id": "srch-txt#0",
+            "kind": "Label",
+            "layout": "text",
+            "box": [512, 40, 336, 13.42],
+            "pw": [94, 0, 0, 0.0],
+            "ph": [0, 0, 0, 0.0],
+            "cls": "srch-txt",
+            "grow": 1,
+            "tokens": {
+             "text": "Text"
+            },
+            "text": {
+             "key": null,
+             "src": "{1}Previews{/1}{2} › {/2}Hide preview of active EVE client",
+             "en": "Previews › Hide preview of active EVE client",
+             "sample": false,
+             "role": "Body",
+             "lineHeight": 13.42,
+             "lines": [
+              [512, 40, 740.39, 53]
+             ],
+             "maxContent": 228.39,
+             "ellipsis": false,
+             "whiteSpace": "normal",
+             "align": "start",
+             "flex": false,
+             "runs": ["srch-pg#0", "srch-sep#0"],
+             "parts": [
+              {
+               "src": "{1}Previews{/1}",
+               "key": "beb86d5620",
+               "locale": "Windowless.t.beb86d5620"
+              },
+              {
+               "src": "{2} › {/2}",
+               "key": null
+              },
+              {
+               "src": "Hide preview of active EVE client",
+               "key": "a49c5ff62d",
+               "locale": "Windowless.t.a49c5ff62d"
+              }
+             ],
+             "mode": "reflow",
+             "font": {
+              "px": 11.67,
+              "weight": 400,
+              "family": "Microsoft Sans Serif"
+             },
+             "anchor": "left"
+            },
+            "growth": "down",
+            "children": [
+             {
+              "name": "srch-pg#0",
+              "id": "srch-pg#0",
+              "kind": "Box",
+              "layout": "leaf",
+              "box": [512, 40, 47.42, 13],
+              "pw": [94, 0, 0.0, 0],
+              "ph": [0, 0, 0.0, 0],
+              "cls": "srch-pg",
+              "inline": true,
+              "tokens": {
+               "text": "RowSelectedSub"
+              },
+              "runRole": "Body"
+             },
+             {
+              "name": "srch-sep#0",
+              "id": "srch-sep#0",
+              "kind": "Box",
+              "layout": "leaf",
+              "box": [559.42, 40, 10.09, 13],
+              "pw": [94.0, 0, 0.0, 0],
+              "ph": [0.0, 0, 0.0, 0],
+              "cls": "srch-sep",
+              "inline": true,
+              "tokens": {
+               "text": "RowSelectedSub"
+              },
+              "runRole": "Body"
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "name": "prow#0",
+          "id": "prow#1",
+          "kind": "ListRow",
+          "layout": "row",
+          "box": [502, 61.42, 354, 28.42],
+          "pw": [94, 0.0, 0, 0.0],
+          "ph": [0, 0.0, 0, 0.0],
+          "cls": "prow",
+          "pad": [7, 8, 7, 10],
+          "border": [0, 0, 1, 0],
+          "gap": [8, 8],
+          "justify": "normal",
+          "align": "center",
+          "tokens": {
+           "fill": "RowBack",
+           "border": "RowLine"
+          },
+          "interactive": true,
+          "children": [
+           {
+            "name": "srch-txt#1",
+            "id": "srch-txt#1",
+            "kind": "Label",
+            "layout": "text",
+            "box": [512, 68.42, 336, 13.42],
+            "pw": [94, 0.0, 0, 0.0],
+            "ph": [0, 0.0, 0, 0.0],
+            "cls": "srch-txt",
+            "grow": 1,
+            "tokens": {
+             "text": "Text"
+            },
+            "text": {
+             "key": null,
+             "src": "{1}Previews{/1}{2} › {/2}Size",
+             "en": "Previews › Size",
+             "sample": false,
+             "role": "Body",
+             "lineHeight": 13.42,
+             "lines": [
+              [512, 68.42, 592.3, 81.42]
+             ],
+             "maxContent": 80.3,
+             "ellipsis": false,
+             "whiteSpace": "normal",
+             "align": "start",
+             "flex": false,
+             "runs": ["srch-pg#1", "srch-sep#1"],
+             "parts": [
+              {
+               "src": "{1}Previews{/1}",
+               "key": "beb86d5620",
+               "locale": "Windowless.t.beb86d5620"
+              },
+              {
+               "src": "{2} › {/2}",
+               "key": null
+              },
+              {
+               "src": "Size",
+               "key": "b7152342a2",
+               "locale": "Windowless.t.b7152342a2"
+              }
+             ],
+             "mode": "reflow",
+             "font": {
+              "px": 11.67,
+              "weight": 400,
+              "family": "Microsoft Sans Serif"
+             },
+             "anchor": "left"
+            },
+            "growth": "down",
+            "children": [
+             {
+              "name": "srch-pg#1",
+              "id": "srch-pg#1",
+              "kind": "Box",
+              "layout": "leaf",
+              "box": [512, 68.42, 47.42, 13],
+              "pw": [94, 0.0, 0.0, 0],
+              "ph": [0, 0.0, 0.0, 0],
+              "cls": "srch-pg",
+              "inline": true,
+              "tokens": {
+               "text": "RowSub"
+              },
+              "runRole": "Body"
+             },
+             {
+              "name": "srch-sep#1",
+              "id": "srch-sep#1",
+              "kind": "Box",
+              "layout": "leaf",
+              "box": [559.42, 68.42, 10.09, 13],
+              "pw": [94.0, 0.0, 0.0, 0],
+              "ph": [0.0, 0.0, 0.0, 0],
+              "cls": "srch-sep",
+              "inline": true,
+              "tokens": {
+               "text": "RowSub"
+              },
+              "runRole": "Body"
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "name": "prow.alt#0",
+          "id": "prow.alt#0",
+          "kind": "ListRow",
+          "layout": "row",
+          "box": [502, 89.84, 354, 28.42],
+          "pw": [94, 0.0, 0, 0.0],
+          "ph": [0, 0.0, 0, 0.0],
+          "cls": "prow alt",
+          "pad": [7, 8, 7, 10],
+          "border": [0, 0, 1, 0],
+          "gap": [8, 8],
+          "justify": "normal",
+          "align": "center",
+          "tokens": {
+           "fill": "RowAlternate",
+           "border": "RowLine"
+          },
+          "interactive": true,
+          "children": [
+           {
+            "name": "srch-txt#2",
+            "id": "srch-txt#2",
+            "kind": "Label",
+            "layout": "text",
+            "box": [512, 96.84, 336, 13.42],
+            "pw": [94, 0.0, 0, 0.0],
+            "ph": [0, 0.0, 0, 0.0],
+            "cls": "srch-txt",
+            "grow": 1,
+            "tokens": {
+             "text": "Text"
+            },
+            "text": {
+             "key": null,
+             "src": "{1}Previews{/1}{2} › {/2}Lock preview positions",
+             "en": "Previews › Lock preview positions",
+             "sample": false,
+             "role": "Body",
+             "lineHeight": 13.42,
+             "lines": [
+              [512, 96.84, 686.84, 109.84]
+             ],
+             "maxContent": 174.84,
+             "ellipsis": false,
+             "whiteSpace": "normal",
+             "align": "start",
+             "flex": false,
+             "runs": ["srch-pg#2", "srch-sep#2"],
+             "parts": [
+              {
+               "src": "{1}Previews{/1}",
+               "key": "beb86d5620",
+               "locale": "Windowless.t.beb86d5620"
+              },
+              {
+               "src": "{2} › {/2}",
+               "key": null
+              },
+              {
+               "src": "Lock preview positions",
+               "key": "e52bf111cc",
+               "locale": "Windowless.t.e52bf111cc"
+              }
+             ],
+             "mode": "reflow",
+             "font": {
+              "px": 11.67,
+              "weight": 400,
+              "family": "Microsoft Sans Serif"
+             },
+             "anchor": "left"
+            },
+            "growth": "down",
+            "children": [
+             {
+              "name": "srch-pg#2",
+              "id": "srch-pg#2",
+              "kind": "Box",
+              "layout": "leaf",
+              "box": [512, 96.84, 47.42, 13],
+              "pw": [94, 0.0, 0.0, 0],
+              "ph": [0, 0.0, 0.0, 0],
+              "cls": "srch-pg",
+              "inline": true,
+              "tokens": {
+               "text": "RowSub"
+              },
+              "runRole": "Body"
+             },
+             {
+              "name": "srch-sep#2",
+              "id": "srch-sep#2",
+              "kind": "Box",
+              "layout": "leaf",
+              "box": [559.42, 96.84, 10.09, 13],
+              "pw": [94.0, 0.0, 0.0, 0],
+              "ph": [0.0, 0.0, 0.0, 0],
+              "cls": "srch-sep",
+              "inline": true,
+              "tokens": {
+               "text": "RowSub"
+              },
+              "runRole": "Body"
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "name": "prow#1",
+          "id": "prow#2",
+          "kind": "ListRow",
+          "layout": "row",
+          "box": [502, 118.27, 354, 28.42],
+          "pw": [94, 0.0, 0, 0.0],
+          "ph": [0, 0.0, 0, 0.0],
+          "cls": "prow",
+          "pad": [7, 8, 7, 10],
+          "border": [0, 0, 1, 0],
+          "gap": [8, 8],
+          "justify": "normal",
+          "align": "center",
+          "tokens": {
+           "fill": "RowBack",
+           "border": "RowLine"
+          },
+          "interactive": true,
+          "children": [
+           {
+            "name": "srch-txt#3",
+            "id": "srch-txt#3",
+            "kind": "Label",
+            "layout": "text",
+            "box": [512, 125.27, 336, 13.42],
+            "pw": [94, 0.0, 0, 0.0],
+            "ph": [0, 0.0, 0, 0.0],
+            "cls": "srch-txt",
+            "grow": 1,
+            "tokens": {
+             "text": "Text"
+            },
+            "text": {
+             "key": null,
+             "src": "{1}Previews{/1}{2} › {/2}Overwrite previews",
+             "en": "Previews › Overwrite previews",
+             "sample": false,
+             "role": "Body",
+             "lineHeight": 13.42,
+             "lines": [
+              [512, 125.27, 668.73, 138.27]
+             ],
+             "maxContent": 156.73,
+             "ellipsis": false,
+             "whiteSpace": "normal",
+             "align": "start",
+             "flex": false,
+             "runs": ["srch-pg#3", "srch-sep#3"],
+             "parts": [
+              {
+               "src": "{1}Previews{/1}",
+               "key": "beb86d5620",
+               "locale": "Windowless.t.beb86d5620"
+              },
+              {
+               "src": "{2} › {/2}",
+               "key": null
+              },
+              {
+               "src": "Overwrite previews",
+               "key": "f2d02acad6",
+               "locale": "Windowless.t.f2d02acad6"
+              }
+             ],
+             "mode": "reflow",
+             "font": {
+              "px": 11.67,
+              "weight": 400,
+              "family": "Microsoft Sans Serif"
+             },
+             "anchor": "left"
+            },
+            "growth": "down",
+            "children": [
+             {
+              "name": "srch-pg#3",
+              "id": "srch-pg#3",
+              "kind": "Box",
+              "layout": "leaf",
+              "box": [512, 125.27, 47.42, 13],
+              "pw": [94, 0.0, 0.0, 0],
+              "ph": [0, 0.0, 0.0, 0],
+              "cls": "srch-pg",
+              "inline": true,
+              "tokens": {
+               "text": "RowSub"
+              },
+              "runRole": "Body"
+             },
+             {
+              "name": "srch-sep#3",
+              "id": "srch-sep#3",
+              "kind": "Box",
+              "layout": "leaf",
+              "box": [559.42, 125.27, 10.09, 13],
+              "pw": [94.0, 0.0, 0.0, 0],
+              "ph": [0.0, 0.0, 0.0, 0],
+              "cls": "srch-sep",
+              "inline": true,
+              "tokens": {
+               "text": "RowSub"
+              },
+              "runRole": "Body"
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "name": "prow.alt#1",
+          "id": "prow.alt#1",
+          "kind": "ListRow",
+          "layout": "row",
+          "box": [502, 146.69, 354, 28.42],
+          "pw": [94, 0.0, 0, 0.0],
+          "ph": [0, 0.0, 0, 0.0],
+          "cls": "prow alt",
+          "pad": [7, 8, 7, 10],
+          "border": [0, 0, 1, 0],
+          "gap": [8, 8],
+          "justify": "normal",
+          "align": "center",
+          "tokens": {
+           "fill": "RowAlternate",
+           "border": "RowLine"
+          },
+          "interactive": true,
+          "children": [
+           {
+            "name": "srch-txt#4",
+            "id": "srch-txt#4",
+            "kind": "Label",
+            "layout": "text",
+            "box": [512, 153.69, 336, 13.42],
+            "pw": [94, 0.0, 0, 0.0],
+            "ph": [0, 0.0, 0, 0.0],
+            "cls": "srch-txt",
+            "grow": 1,
+            "tokens": {
+             "text": "Text"
+            },
+            "text": {
+             "key": null,
+             "src": "{1}Characters{/1}{2} › {/2}Saved Preview Positions",
+             "en": "Characters › Saved Preview Positions",
+             "sample": false,
+             "role": "Body",
+             "lineHeight": 13.42,
+             "lines": [
+              [512, 153.69, 707.53, 166.69]
+             ],
+             "maxContent": 195.53,
+             "ellipsis": false,
+             "whiteSpace": "normal",
+             "align": "start",
+             "flex": false,
+             "runs": ["srch-pg#4", "srch-sep#4"],
+             "parts": [
+              {
+               "src": "{1}Characters{/1}",
+               "key": "b6f59f08fd",
+               "locale": "Windowless.t.b6f59f08fd"
+              },
+              {
+               "src": "{2} › {/2}",
+               "key": null
+              },
+              {
+               "src": "Saved Preview Positions",
+               "key": "f2d420ca02",
+               "locale": "Windowless.t.f2d420ca02"
+              }
+             ],
+             "mode": "reflow",
+             "font": {
+              "px": 11.67,
+              "weight": 400,
+              "family": "Microsoft Sans Serif"
+             },
+             "anchor": "left"
+            },
+            "growth": "down",
+            "children": [
+             {
+              "name": "srch-pg#4",
+              "id": "srch-pg#4",
+              "kind": "Box",
+              "layout": "leaf",
+              "box": [512, 153.69, 57.08, 13],
+              "pw": [94, 0.0, 0.0, 0],
+              "ph": [0, 0.0, 0.0, 0],
+              "cls": "srch-pg",
+              "inline": true,
+              "tokens": {
+               "text": "RowSub"
+              },
+              "runRole": "Body"
+             },
+             {
+              "name": "srch-sep#4",
+              "id": "srch-sep#4",
+              "kind": "Box",
+              "layout": "leaf",
+              "box": [569.08, 153.69, 10.09, 13],
+              "pw": [94.0, 0.0, 0.0, 0],
+              "ph": [0.0, 0.0, 0.0, 0],
+              "cls": "srch-sep",
+              "inline": true,
+              "tokens": {
+               "text": "RowSub"
+              },
+              "runRole": "Body"
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "name": "prow#2",
+          "id": "prow#3",
+          "kind": "ListRow",
+          "layout": "row",
+          "box": [502, 175.11, 354, 28.42],
+          "pw": [94, 0.0, 0, 0.0],
+          "ph": [0, 0.0, 0, 0.0],
+          "cls": "prow",
+          "pad": [7, 8, 7, 10],
+          "border": [0, 0, 1, 0],
+          "gap": [8, 8],
+          "justify": "normal",
+          "align": "center",
+          "tokens": {
+           "fill": "RowBack",
+           "border": "RowLine"
+          },
+          "interactive": true,
+          "children": [
+           {
+            "name": "srch-txt#5",
+            "id": "srch-txt#5",
+            "kind": "Label",
+            "layout": "text",
+            "box": [512, 182.11, 336, 13.42],
+            "pw": [94, 0.0, 0, 0.0],
+            "ph": [0, 0.0, 0, 0.0],
+            "cls": "srch-txt",
+            "grow": 1,
+            "tokens": {
+             "text": "Text"
+            },
+            "text": {
+             "key": null,
+             "src": "{1}Previews{/1}{2} › {/2}Refresh period (ms):",
+             "en": "Previews › Refresh period (ms):",
+             "sample": false,
+             "role": "Body",
+             "lineHeight": 13.42,
+             "lines": [
+              [512, 182.11, 675.67, 195.11]
+             ],
+             "maxContent": 163.67,
+             "ellipsis": false,
+             "whiteSpace": "normal",
+             "align": "start",
+             "flex": false,
+             "runs": ["srch-pg#5", "srch-sep#5"],
+             "parts": [
+              {
+               "src": "{1}Previews{/1}",
+               "key": "beb86d5620",
+               "locale": "Windowless.t.beb86d5620"
+              },
+              {
+               "src": "{2} › {/2}",
+               "key": null
+              },
+              {
+               "src": "Refresh period (ms):",
+               "key": "c69e1cca49",
+               "locale": "Windowless.t.c69e1cca49"
+              }
+             ],
+             "mode": "reflow",
+             "font": {
+              "px": 11.67,
+              "weight": 400,
+              "family": "Microsoft Sans Serif"
+             },
+             "anchor": "left"
+            },
+            "growth": "down",
+            "children": [
+             {
+              "name": "srch-pg#5",
+              "id": "srch-pg#5",
+              "kind": "Box",
+              "layout": "leaf",
+              "box": [512, 182.11, 47.42, 13],
+              "pw": [94, 0.0, 0.0, 0],
+              "ph": [0, 0.0, 0.0, 0],
+              "cls": "srch-pg",
+              "inline": true,
+              "tokens": {
+               "text": "RowSub"
+              },
+              "runRole": "Body"
+             },
+             {
+              "name": "srch-sep#5",
+              "id": "srch-sep#5",
+              "kind": "Box",
+              "layout": "leaf",
+              "box": [559.42, 182.11, 10.09, 13],
+              "pw": [94.0, 0.0, 0.0, 0],
+              "ph": [0.0, 0.0, 0.0, 0],
+              "cls": "srch-sep",
+              "inline": true,
+              "tokens": {
+               "text": "RowSub"
+              },
+              "runRole": "Body"
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "mid",
+      "id": "mid",
+      "kind": "Box",
+      "layout": "row",
+      "box": [1, 37, 928, 498],
+      "pw": [0, 0, 94, 0],
+      "ph": [0, 0, 0, 112],
+      "row": ".mid",
+      "cls": "mid",
+      "justify": "normal",
+      "align": "normal",
+      "grow": 1,
+      "children": [
+       {
+        "name": "nav",
+        "id": "nav",
+        "kind": "SideMenu",
+        "layout": "column",
+        "box": [1, 37, 126, 498],
+        "pw": [0, 0, 0, 0],
+        "ph": [0, 0, 0, 112],
+        "row": ".nav",
+        "cls": "nav",
+        "pad": [4, 0, 0, 0],
+        "border": [0, 1, 0, 0],
+        "justify": "normal",
+        "align": "normal",
+        "specW": "126px",
+        "tokens": {
+         "fill": "NavBack",
+         "border": "NavLine"
+        },
+        "children": [
+         {
+          "name": "it:88f43e17cf",
+          "id": "it:88f43e17cf",
+          "kind": "MenuItem",
+          "layout": "text",
+          "box": [7, 42, 113, 30],
+          "pw": [0, 0, 0, 0],
+          "ph": [0, 0, 0, 0],
+          "row": ".nav .it",
+          "cls": "it",
+          "pad": [0, 0, 0, 8],
+          "margin": [1, 6, 1, 6],
+          "radius": [5, 5, 5, 5],
+          "justify": "normal",
+          "align": "center",
+          "specH": "30px",
+          "tokens": {
+           "text": "NavText"
+          },
+          "interactive": true,
+          "text": {
+           "key": "88f43e17cf",
+           "src": "{1/}General",
+           "en": "General",
+           "sample": false,
+           "role": "Body",
+           "lineHeight": 13.42,
+           "lines": [
+            [35, 50.28, 76.59, 63.28]
+           ],
+           "maxContent": 69.59,
+           "ellipsis": false,
+           "whiteSpace": "nowrap",
+           "align": "start",
+           "flex": true,
+           "runs": ["ni#0"],
+           "mode": "line",
+           "font": {
+            "px": 11.67,
+            "weight": 400,
+            "family": "Microsoft Sans Serif"
+           },
+           "locale": "Windowless.t.88f43e17cf",
+           "anchor": "left"
+          },
+          "growth": "right",
+          "children": [
+           {
+            "name": "ni#0",
+            "id": "ni#0",
+            "kind": "Icon",
+            "layout": "row",
+            "box": [15, 51, 12, 12],
+            "pw": [0, 0, 0, 0],
+            "ph": [0, 0, 0, 0],
+            "row": ".nav .it .ni",
+            "cls": "ni",
+            "margin": [0, 8, 0, 0],
+            "justify": "center",
+            "align": "center",
+            "specW": "12px",
+            "specH": "12px",
+            "drawnBy": "it:88f43e17cf",
+            "children": [
+             {
+              "name": "svg#2",
+              "id": "svg#2",
+              "kind": "Icon",
+              "layout": "icon",
+              "box": [15, 51, 12, 12],
+              "pw": [0, 0, 0, 0],
+              "ph": [0, 0, 0, 0],
+              "specW": "12px",
+              "specH": "12px",
+              "clip": true,
+              "icon": "MenuGeneral",
+              "tokens": {
+               "text": "NavIcon"
+              },
+              "drawnBy": "it:88f43e17cf"
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "name": "it:d069d177af",
+          "id": "it:d069d177af",
+          "kind": "MenuItem",
+          "layout": "text",
+          "box": [7, 74, 113, 30],
+          "pw": [0, 0, 0, 0],
+          "ph": [0, 0, 0, 0],
+          "row": ".nav .it",
+          "cls": "it",
+          "pad": [0, 0, 0, 8],
+          "margin": [1, 6, 1, 6],
+          "radius": [5, 5, 5, 5],
+          "justify": "normal",
+          "align": "center",
+          "specH": "30px",
+          "tokens": {
+           "text": "NavText"
+          },
+          "interactive": true,
+          "text": {
+           "key": "d069d177af",
+           "src": "{1/}Previews",
+           "en": "Previews",
+           "sample": false,
+           "role": "Body",
+           "lineHeight": 13.42,
+           "lines": [
+            [35, 82.28, 82.42, 95.28]
+           ],
+           "maxContent": 75.42,
+           "ellipsis": false,
+           "whiteSpace": "nowrap",
+           "align": "start",
+           "flex": true,
+           "runs": ["ni#1"],
+           "mode": "line",
+           "font": {
+            "px": 11.67,
+            "weight": 400,
+            "family": "Microsoft Sans Serif"
+           },
+           "locale": "Windowless.t.d069d177af",
+           "anchor": "left"
+          },
+          "growth": "right",
+          "children": [
+           {
+            "name": "ni#1",
+            "id": "ni#1",
+            "kind": "Icon",
+            "layout": "row",
+            "box": [15, 83, 12, 12],
+            "pw": [0, 0, 0, 0],
+            "ph": [0, 0, 0, 0],
+            "row": ".nav .it .ni",
+            "cls": "ni",
+            "margin": [0, 8, 0, 0],
+            "justify": "center",
+            "align": "center",
+            "specW": "12px",
+            "specH": "12px",
+            "drawnBy": "it:d069d177af",
+            "children": [
+             {
+              "name": "svg#3",
+              "id": "svg#3",
+              "kind": "Icon",
+              "layout": "icon",
+              "box": [15, 83, 12, 12],
+              "pw": [0, 0, 0, 0],
+              "ph": [0, 0, 0, 0],
+              "specW": "12px",
+              "specH": "12px",
+              "clip": true,
+              "icon": "MenuPreviews",
+              "tokens": {
+               "text": "NavIcon"
+              },
+              "drawnBy": "it:d069d177af"
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "name": "it:3ae75b2242",
+          "id": "it:3ae75b2242",
+          "kind": "MenuItem",
+          "layout": "text",
+          "box": [7, 106, 113, 30],
+          "pw": [0, 0, 0, 0],
+          "ph": [0, 0, 0, 0],
+          "row": ".nav .it",
+          "cls": "it",
+          "pad": [0, 0, 0, 8],
+          "margin": [1, 6, 1, 6],
+          "radius": [5, 5, 5, 5],
+          "justify": "normal",
+          "align": "center",
+          "specH": "30px",
+          "tokens": {
+           "text": "NavText"
+          },
+          "interactive": true,
+          "text": {
+           "key": "3ae75b2242",
+           "src": "{1/}Characters",
+           "en": "Characters",
+           "sample": false,
+           "role": "Body",
+           "lineHeight": 13.42,
+           "lines": [
+            [35, 114.28, 92.08, 127.28]
+           ],
+           "maxContent": 85.08,
+           "ellipsis": false,
+           "whiteSpace": "nowrap",
+           "align": "start",
+           "flex": true,
+           "runs": ["ni#2"],
+           "mode": "line",
+           "font": {
+            "px": 11.67,
+            "weight": 400,
+            "family": "Microsoft Sans Serif"
+           },
+           "locale": "Windowless.t.3ae75b2242",
+           "anchor": "left"
+          },
+          "growth": "right",
+          "children": [
+           {
+            "name": "ni#2",
+            "id": "ni#2",
+            "kind": "Icon",
+            "layout": "row",
+            "box": [15, 115, 12, 12],
+            "pw": [0, 0, 0, 0],
+            "ph": [0, 0, 0, 0],
+            "row": ".nav .it .ni",
+            "cls": "ni",
+            "margin": [0, 8, 0, 0],
+            "justify": "center",
+            "align": "center",
+            "specW": "12px",
+            "specH": "12px",
+            "drawnBy": "it:3ae75b2242",
+            "children": [
+             {
+              "name": "svg#4",
+              "id": "svg#4",
+              "kind": "Icon",
+              "layout": "icon",
+              "box": [15, 115, 12, 12],
+              "pw": [0, 0, 0, 0],
+              "ph": [0, 0, 0, 0],
+              "specW": "12px",
+              "specH": "12px",
+              "clip": true,
+              "icon": "MenuCharacters",
+              "tokens": {
+               "text": "NavIcon"
+              },
+              "drawnBy": "it:3ae75b2242"
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "name": "it:abf952ac3a",
+          "id": "it:abf952ac3a",
+          "kind": "MenuItem",
+          "layout": "text",
+          "box": [7, 138, 113, 30],
+          "pw": [0, 0, 0, 0],
+          "ph": [0, 0, 0, 0],
+          "row": ".nav .it",
+          "cls": "it",
+          "pad": [0, 0, 0, 8],
+          "margin": [1, 6, 1, 6],
+          "radius": [5, 5, 5, 5],
+          "justify": "normal",
+          "align": "center",
+          "specH": "30px",
+          "tokens": {
+           "text": "NavText"
+          },
+          "interactive": true,
+          "text": {
+           "key": "abf952ac3a",
+           "src": "{1/}Cycle groups",
+           "en": "Cycle groups",
+           "sample": false,
+           "role": "Body",
+           "lineHeight": 13.42,
+           "lines": [
+            [35, 146.28, 103.03, 159.28]
+           ],
+           "maxContent": 96.03,
+           "ellipsis": false,
+           "whiteSpace": "nowrap",
+           "align": "start",
+           "flex": true,
+           "runs": ["ni#3"],
+           "mode": "line",
+           "font": {
+            "px": 11.67,
+            "weight": 400,
+            "family": "Microsoft Sans Serif"
+           },
+           "locale": "Windowless.t.abf952ac3a.it",
+           "anchor": "left"
+          },
+          "growth": "right",
+          "children": [
+           {
+            "name": "ni#3",
+            "id": "ni#3",
+            "kind": "Icon",
+            "layout": "row",
+            "box": [15, 147, 12, 12],
+            "pw": [0, 0, 0, 0],
+            "ph": [0, 0, 0, 0],
+            "row": ".nav .it .ni",
+            "cls": "ni",
+            "margin": [0, 8, 0, 0],
+            "justify": "center",
+            "align": "center",
+            "specW": "12px",
+            "specH": "12px",
+            "drawnBy": "it:abf952ac3a",
+            "children": [
+             {
+              "name": "svg#5",
+              "id": "svg#5",
+              "kind": "Icon",
+              "layout": "icon",
+              "box": [15, 147, 12, 12],
+              "pw": [0, 0, 0, 0],
+              "ph": [0, 0, 0, 0],
+              "specW": "12px",
+              "specH": "12px",
+              "clip": true,
+              "icon": "Cycle",
+              "tokens": {
+               "text": "NavIcon"
+              },
+              "drawnBy": "it:abf952ac3a"
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "name": "it:c6cc604715",
+          "id": "it:c6cc604715",
+          "kind": "MenuItem",
+          "layout": "text",
+          "box": [7, 170, 113, 30],
+          "pw": [0, 0, 0, 0],
+          "ph": [0, 0, 0, 0],
+          "row": ".nav .it",
+          "cls": "it",
+          "pad": [0, 0, 0, 8],
+          "margin": [1, 6, 1, 6],
+          "radius": [5, 5, 5, 5],
+          "justify": "normal",
+          "align": "center",
+          "specH": "30px",
+          "tokens": {
+           "text": "NavText"
+          },
+          "interactive": true,
+          "text": {
+           "key": "c6cc604715",
+           "src": "{1/}Intel",
+           "en": "Intel",
+           "sample": false,
+           "role": "Body",
+           "lineHeight": 13.42,
+           "lines": [
+            [35, 178.28, 57.14, 191.28]
+           ],
+           "maxContent": 50.14,
+           "ellipsis": false,
+           "whiteSpace": "nowrap",
+           "align": "start",
+           "flex": true,
+           "runs": ["ni#4"],
+           "mode": "line",
+           "font": {
+            "px": 11.67,
+            "weight": 400,
+            "family": "Microsoft Sans Serif"
+           },
+           "locale": "Windowless.t.c6cc604715",
+           "anchor": "left"
+          },
+          "growth": "right",
+          "children": [
+           {
+            "name": "ni#4",
+            "id": "ni#4",
+            "kind": "Icon",
+            "layout": "row",
+            "box": [15, 179, 12, 12],
+            "pw": [0, 0, 0, 0],
+            "ph": [0, 0, 0, 0],
+            "row": ".nav .it .ni",
+            "cls": "ni",
+            "margin": [0, 8, 0, 0],
+            "justify": "center",
+            "align": "center",
+            "specW": "12px",
+            "specH": "12px",
+            "drawnBy": "it:c6cc604715",
+            "children": [
+             {
+              "name": "svg#6",
+              "id": "svg#6",
+              "kind": "Icon",
+              "layout": "icon",
+              "box": [15, 179, 12, 12],
+              "pw": [0, 0, 0, 0],
+              "ph": [0, 0, 0, 0],
+              "specW": "12px",
+              "specH": "12px",
+              "clip": true,
+              "icon": "MenuIntel",
+              "tokens": {
+               "text": "NavIcon"
+              },
+              "drawnBy": "it:c6cc604715"
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "name": "it.sel:01ef01c3d3",
+          "id": "it:01ef01c3d3",
+          "kind": "MenuItem",
+          "layout": "text",
+          "box": [7, 202, 113, 30],
+          "pw": [0, 0, 0, 0],
+          "ph": [0, 0, 0, 0],
+          "row": ".nav .it.sel",
+          "state": "Selected",
+          "cls": "it sel",
+          "pad": [0, 0, 0, 8],
+          "margin": [1, 6, 1, 6],
+          "radius": [5, 5, 5, 5],
+          "justify": "normal",
+          "align": "center",
+          "specH": "30px",
+          "tokens": {
+           "fill": "NavSelectedBack",
+           "text": "NavSelectedText"
+          },
+          "interactive": true,
+          "text": {
+           "key": "01ef01c3d3",
+           "src": "{1/}{2/}Profiles",
+           "en": "Profiles",
+           "sample": false,
+           "role": "BodyBold",
+           "lineHeight": 13.42,
+           "lines": [
+            [35, 210.28, 74.06, 223.28]
+           ],
+           "maxContent": 67.06,
+           "ellipsis": false,
+           "whiteSpace": "nowrap",
+           "align": "start",
+           "flex": true,
+           "runs": ["bar", "ni#5"],
+           "mode": "line",
+           "font": {
+            "px": 11.67,
+            "weight": 700,
+            "family": "Microsoft Sans Serif"
+           },
+           "locale": "Windowless.t.01ef01c3d3",
+           "anchor": "left"
+          },
+          "growth": "right",
+          "children": [
+           {
+            "name": "bar",
+            "id": "bar",
+            "kind": "Box",
+            "layout": "leaf",
+            "box": [9, 208, 3, 18],
+            "pw": [0, 0, 0, 0],
+            "ph": [0, 0, 0, 0],
+            "row": ".nav .it.sel .bar",
+            "cls": "bar",
+            "radius": [3, 3, 3, 3],
+            "specW": "3px",
+            "specH": "18px",
+            "abs": ["6px", "auto", "auto", "2px"],
+            "tokens": {
+             "fill": "Accent"
+            },
+            "drawnBy": "it.sel:01ef01c3d3"
+           },
+           {
+            "name": "ni#5",
+            "id": "ni#5",
+            "kind": "Icon",
+            "layout": "row",
+            "box": [15, 211, 12, 12],
+            "pw": [0, 0, 0, 0],
+            "ph": [0, 0, 0, 0],
+            "row": ".nav .it.sel .ni",
+            "cls": "ni",
+            "margin": [0, 8, 0, 0],
+            "justify": "center",
+            "align": "center",
+            "specW": "12px",
+            "specH": "12px",
+            "drawnBy": "it.sel:01ef01c3d3",
+            "children": [
+             {
+              "name": "svg#7",
+              "id": "svg#7",
+              "kind": "Icon",
+              "layout": "icon",
+              "box": [15, 211, 12, 12],
+              "pw": [0, 0, 0, 0],
+              "ph": [0, 0, 0, 0],
+              "specW": "12px",
+              "specH": "12px",
+              "clip": true,
+              "icon": "MenuProfiles",
+              "tokens": {
+               "text": "Accent"
+              },
+              "drawnBy": "it.sel:01ef01c3d3"
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "name": "it:20dac83806",
+          "id": "it:20dac83806",
+          "kind": "MenuItem",
+          "layout": "text",
+          "box": [7, 234, 113, 30],
+          "pw": [0, 0, 0, 0],
+          "ph": [0, 0, 0, 0],
+          "row": ".nav .it",
+          "cls": "it",
+          "pad": [0, 0, 0, 8],
+          "margin": [1, 6, 1, 6],
+          "radius": [5, 5, 5, 5],
+          "justify": "normal",
+          "align": "center",
+          "specH": "30px",
+          "tokens": {
+           "text": "NavText"
+          },
+          "interactive": true,
+          "text": {
+           "key": "20dac83806",
+           "src": "{1/}Setup",
+           "en": "Setup",
+           "sample": false,
+           "role": "Body",
+           "lineHeight": 13.42,
+           "lines": [
+            [35, 242.28, 65.5, 255.28]
+           ],
+           "maxContent": 58.5,
+           "ellipsis": false,
+           "whiteSpace": "nowrap",
+           "align": "start",
+           "flex": true,
+           "runs": ["ni#6"],
+           "mode": "line",
+           "font": {
+            "px": 11.67,
+            "weight": 400,
+            "family": "Microsoft Sans Serif"
+           },
+           "locale": "Windowless.t.20dac83806",
+           "anchor": "left"
+          },
+          "growth": "right",
+          "children": [
+           {
+            "name": "ni#6",
+            "id": "ni#6",
+            "kind": "Icon",
+            "layout": "row",
+            "box": [15, 243, 12, 12],
+            "pw": [0, 0, 0, 0],
+            "ph": [0, 0, 0, 0],
+            "row": ".nav .it .ni",
+            "cls": "ni",
+            "margin": [0, 8, 0, 0],
+            "justify": "center",
+            "align": "center",
+            "specW": "12px",
+            "specH": "12px",
+            "drawnBy": "it:20dac83806",
+            "children": [
+             {
+              "name": "svg#8",
+              "id": "svg#8",
+              "kind": "Icon",
+              "layout": "icon",
+              "box": [15, 243, 12, 12],
+              "pw": [0, 0, 0, 0],
+              "ph": [0, 0, 0, 0],
+              "specW": "12px",
+              "specH": "12px",
+              "clip": true,
+              "icon": "MenuSetup",
+              "tokens": {
+               "text": "NavIcon"
+              },
+              "drawnBy": "it:20dac83806"
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "name": "it:7fa69a4124",
+          "id": "it:7fa69a4124",
+          "kind": "MenuItem",
+          "layout": "text",
+          "box": [7, 266, 113, 30],
+          "pw": [0, 0, 0, 0],
+          "ph": [0, 0, 0, 0],
+          "row": ".nav .it",
+          "cls": "it",
+          "pad": [0, 0, 0, 8],
+          "margin": [1, 6, 1, 6],
+          "radius": [5, 5, 5, 5],
+          "justify": "normal",
+          "align": "center",
+          "specH": "30px",
+          "tokens": {
+           "text": "NavText"
+          },
+          "interactive": true,
+          "text": {
+           "key": "7fa69a4124",
+           "src": "{1/}About",
+           "en": "About",
+           "sample": false,
+           "role": "Body",
+           "lineHeight": 13.42,
+           "lines": [
+            [35, 274.28, 65.5, 287.28]
+           ],
+           "maxContent": 58.5,
+           "ellipsis": false,
+           "whiteSpace": "nowrap",
+           "align": "start",
+           "flex": true,
+           "runs": ["ni#7"],
+           "mode": "line",
+           "font": {
+            "px": 11.67,
+            "weight": 400,
+            "family": "Microsoft Sans Serif"
+           },
+           "locale": "Windowless.t.7fa69a4124",
+           "anchor": "left"
+          },
+          "growth": "right",
+          "children": [
+           {
+            "name": "ni#7",
+            "id": "ni#7",
+            "kind": "Icon",
+            "layout": "row",
+            "box": [15, 275, 12, 12],
+            "pw": [0, 0, 0, 0],
+            "ph": [0, 0, 0, 0],
+            "row": ".nav .it .ni",
+            "cls": "ni",
+            "margin": [0, 8, 0, 0],
+            "justify": "center",
+            "align": "center",
+            "specW": "12px",
+            "specH": "12px",
+            "drawnBy": "it:7fa69a4124",
+            "children": [
+             {
+              "name": "svg#9",
+              "id": "svg#9",
+              "kind": "Icon",
+              "layout": "icon",
+              "box": [15, 275, 12, 12],
+              "pw": [0, 0, 0, 0],
+              "ph": [0, 0, 0, 0],
+              "specW": "12px",
+              "specH": "12px",
+              "clip": true,
+              "icon": "MenuAbout",
+              "tokens": {
+               "text": "NavIcon"
+              },
+              "drawnBy": "it:7fa69a4124"
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "name": "fill",
+          "id": "fill",
+          "kind": "Box",
+          "layout": "leaf",
+          "box": [1, 297, 125, 238],
+          "pw": [0, 0, 0, 0],
+          "ph": [0, 0, 0, 112],
+          "row": ".nav .fill",
+          "cls": "fill",
+          "grow": 1
+         }
+        ]
+       },
+       {
+        "name": "host",
+        "id": "host",
+        "kind": "Box",
+        "layout": "column",
+        "box": [127, 37, 802, 498],
+        "pw": [0, 0, 94, 0],
+        "ph": [0, 0, 0, 112],
+        "row": ".host",
+        "cls": "host",
+        "pad": [8, 8, 8, 8],
+        "justify": "normal",
+        "align": "normal",
+        "grow": 1,
+        "tokens": {
+         "fill": "WindowBack"
+        }
+       }
+      ]
+     },
+     {
+      "name": "foot:6d7ea191cf",
+      "id": "foot:6d7ea191cf",
+      "kind": "Box",
+      "layout": "text",
+      "box": [1, 535, 928, 24],
+      "pw": [0, 0, 94, 0],
+      "ph": [0, 112, 0, 0],
+      "row": ".foot",
+      "cls": "foot",
+      "pad": [0, 8, 0, 8],
+      "border": [1, 0, 0, 0],
+      "justify": "normal",
+      "align": "center",
+      "specH": "24px",
+      "tokens": {
+       "fill": "FooterBack",
+       "border": "FooterLine",
+       "text": "FooterText"
+      },
+      "text": {
+       "key": "6d7ea191cf",
+       "src": "Saved 20:18:28",
+       "en": "Saved 20:18:28",
+       "sample": false,
+       "role": "Small",
+       "lineHeight": 12.27,
+       "lines": [
+        [9, 541.36, 83.63, 553.36]
+       ],
+       "maxContent": 90.63,
+       "ellipsis": false,
+       "whiteSpace": "normal",
+       "align": "start",
+       "flex": true,
+       "runs": [],
+       "slots": [
+        {
+         "slot": 0,
+         "src": "20:18:28",
+         "key": null
+        }
+       ],
+       "mode": "reflow",
+       "font": {
+        "px": 10.67,
+        "weight": 400,
+        "family": "Microsoft Sans Serif"
+       },
+       "locale": "Windowless.t.6d7ea191cf",
+       "anchor": "left"
+      },
+      "growth": "down"
+     }
+    ]
+   }
+  },
+  {
+   "name": "page-3a-dark-theme-930-560-px",
+   "kind": "page",
+   "size": [930, 560],
+   "probe": [94, 112],
+   "lightTwin": true,
+   "caption": "3a. Dark Theme (930 × 560 px)",
+   "root": {
+    "name": "frame",
+    "id": "frame",
+    "kind": "Box",
+    "layout": "column",
+    "box": [0, 0, 930, 560],
+    "pw": [0, 0, 94, 0],
+    "ph": [0, 0, 0, 112],
+    "row": ".frame",
+    "cls": "frame",
+    "border": [1, 1, 1, 1],
+    "radius": [8, 8, 8, 8],
+    "justify": "normal",
+    "align": "normal",
+    "specW": "930px",
+    "specH": "560px",
+    "clip": true,
+    "tokens": {
+     "fill": "WindowBack",
+     "border": "WindowBorder"
+    },
+    "children": [
+     {
+      "name": "top",
+      "id": "top",
+      "kind": "Box",
+      "layout": "row",
+      "box": [1, 1, 928, 36],
+      "pw": [0, 0, 94, 0],
+      "ph": [0, 0, 0, 0],
+      "row": ".top",
+      "cls": "top",
+      "pad": [0, 8, 0, 8],
+      "border": [0, 0, 1, 0],
+      "justify": "normal",
+      "align": "center",
+      "specH": "36px",
+      "tokens": {
+       "fill": "TopBarBack",
+       "border": "TopBarLine"
+      },
+      "children": [
+       {
+        "name": "app-ico",
+        "id": "app-ico",
+        "kind": "Box",
+        "layout": "row",
+        "box": [9, 9.5, 18, 18],
+        "pw": [0, 0.0, 0, 0],
+        "ph": [0, 0.0, 0, 0],
+        "row": ".top .app-ico",
+        "cls": "app-ico",
+        "justify": "center",
+        "align": "center",
+        "specW": "18px",
+        "specH": "18px",
+        "children": [
+         {
+          "name": "svg#0",
+          "id": "svg#0",
+          "kind": "Icon",
+          "layout": "icon",
+          "box": [10, 10.5, 16, 16],
+          "pw": [0, 0.0, 0, 0],
+          "ph": [0, 0.0, 0, 0],
+          "specW": "16px",
+          "specH": "16px",
+          "clip": true,
+          "icon": "Logo",
+          "tokens": {
+           "text": "Text"
+          }
+         }
+        ]
+       },
+       {
+        "name": "title",
+        "id": "title",
+        "kind": "Label",
+        "layout": "text",
+        "box": [33, 11.78, 78.55, 13.42],
+        "pw": [0, 0.0, 0.0, 0.0],
+        "ph": [0, 0.0, 0.0, 0.0],
+        "row": ".top .title",
+        "cls": "title",
+        "margin": [0, 0, 0, 6],
+        "tokens": {
+         "text": "TopBarTitle"
+        },
+        "text": {
+         "key": null,
+         "src": "Eve-O-Preview",
+         "en": "Eve-O-Preview",
+         "sample": false,
+         "role": "BodyBold",
+         "lineHeight": 13.42,
+         "lines": [
+          [33, 11.78, 111.55, 24.78]
+         ],
+         "maxContent": 78.55,
+         "ellipsis": false,
+         "whiteSpace": "normal",
+         "align": "start",
+         "flex": false,
+         "runs": [],
+         "mode": "line",
+         "fixed": true,
+         "font": {
+          "px": 11.67,
+          "weight": 700,
+          "family": "Microsoft Sans Serif"
+         },
+         "anchor": "left"
+        },
+        "growth": "right"
+       },
+       {
+        "name": "sp",
+        "id": "sp",
+        "kind": "Box",
+        "layout": "leaf",
+        "box": [111.55, 18.5, 389.45, 0],
+        "pw": [0.0, 0.0, 94.0, 0],
+        "ph": [0.0, 0.0, 0.0, 0],
+        "row": ".top .sp",
+        "cls": "sp",
+        "grow": 1
+       },
+       {
+        "name": "searchbox.typed",
+        "id": "searchbox@89bb9fcb1e",
+        "kind": "TextField",
+        "layout": "row",
+        "box": [501, 7.5, 356, 22],
+        "pw": [94, 0.0, 0, 0],
+        "ph": [0, 0.0, 0, 0],
+        "row": ".top .searchbox.typed",
+        "cls": "searchbox typed",
+        "pad": [0, 7, 0, 7],
+        "border": [1, 1, 1, 1],
+        "margin": [0, 4, 0, 0],
+        "gap": [6, 6],
+        "radius": [5, 5, 5, 5],
+        "justify": "normal",
+        "align": "center",
+        "specW": "356px",
+        "specH": "22px",
+        "clip": true,
+        "tokens": {
+         "fill": "InputBack",
+         "border": "InputBorder"
+        },
+        "interactive": true,
+        "children": [
+         {
+          "name": "si",
+          "id": "si",
+          "kind": "Box",
+          "layout": "row",
+          "box": [509, 12.5, 12, 12],
+          "pw": [94, 0.0, 0, 0],
+          "ph": [0, 0.0, 0, 0],
+          "row": ".searchbox .si",
+          "cls": "si",
+          "justify": "center",
+          "align": "center",
+          "specW": "12px",
+          "specH": "12px",
+          "children": [
+           {
+            "name": "svg#1",
+            "id": "svg#1",
+            "kind": "Icon",
+            "layout": "icon",
+            "box": [509, 12.5, 12, 12],
+            "pw": [94, 0.0, 0, 0],
+            "ph": [0, 0.0, 0, 0],
+            "specW": "12px",
+            "specH": "12px",
+            "clip": true,
+            "icon": "Search",
+            "tokens": {
+             "text": "SearchIcon"
+            }
+           }
+          ]
+         },
+         {
+          "name": "st",
+          "id": "st",
+          "kind": "Box",
+          "layout": "row",
+          "box": [527, 11.28, 30.63, 14.42],
+          "pw": [94, 0.0, 0.0, 0.0],
+          "ph": [0, 0.0, 0.0, 0.0],
+          "cls": "st",
+          "justify": "normal",
+          "align": "normal",
+          "clip": true,
+          "children": [
+           {
+            "name": "span",
+            "id": "span",
+            "kind": "Label",
+            "layout": "text",
+            "box": [527, 12.28, 28.63, 13],
+            "pw": [94, 0.0, 0.0, 0],
+            "ph": [0, 0.0, 0.0, 0],
+            "inline": true,
+            "tokens": {
+             "text": "InputText"
+            },
+            "text": {
+             "key": null,
+             "src": "audio",
+             "en": "audio",
+             "sample": true,
+             "role": "Body",
+             "lineHeight": 13.42,
+             "lines": [
+              [527, 12.28, 555.63, 25.28]
+             ],
+             "maxContent": 28.63,
+             "ellipsis": false,
+             "whiteSpace": "nowrap",
+             "align": "start",
+             "flex": false,
+             "runs": [],
+             "mode": "line",
+             "sampleBy": "field value",
+             "font": {
+              "px": 11.67,
+              "weight": 400,
+              "family": "Microsoft Sans Serif"
+             },
+             "anchor": "left"
+            },
+            "growth": "right"
+           },
+           {
+            "name": "caret",
+            "id": "caret",
+            "kind": "Box",
+            "layout": "leaf",
+            "box": [556.63, 11.28, 1, 12],
+            "pw": [94.0, 0.0, 0, 0],
+            "ph": [0.0, 0.0, 0, 0],
+            "cls": "caret",
+            "margin": [0, 0, 0, 1],
+            "inline": true,
+            "specW": "1px",
+            "specH": "12px",
+            "tokens": {
+             "fill": "Caret"
+            }
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "name": "wb#0",
+        "id": "wb@89bb9fcb1e#0",
+        "kind": "Button",
+        "layout": "icon",
+        "box": [863, 6.5, 28, 24],
+        "pw": [94, 0.0, 0, 0],
+        "ph": [0, 0.0, 0, 0],
+        "row": ".top .wb",
+        "style": "Bare",
+        "cls": "wb",
+        "margin": [0, 0, 0, 2],
+        "radius": [4, 4, 4, 4],
+        "specW": "28px",
+        "specH": "24px",
+        "icon": "Minimize",
+        "tokens": {
+         "text": "TitleButtonGlyph"
+        },
+        "interactive": true
+       },
+       {
+        "name": "wb#1",
+        "id": "wb@89bb9fcb1e#1",
+        "kind": "Button",
+        "layout": "icon",
+        "box": [893, 6.5, 28, 24],
+        "pw": [94, 0.0, 0, 0],
+        "ph": [0, 0.0, 0, 0],
+        "row": ".top .wb",
+        "style": "Bare",
+        "cls": "wb",
+        "margin": [0, 0, 0, 2],
+        "radius": [4, 4, 4, 4],
+        "specW": "28px",
+        "specH": "24px",
+        "icon": "Cross",
+        "tokens": {
+         "text": "TitleButtonGlyph"
+        },
+        "interactive": true
+       }
+      ]
+     },
+     {
+      "name": "plist.srch-pop",
+      "id": "plist.srch-pop",
+      "kind": "ListBox",
+      "layout": "column",
+      "box": [501, 32, 356, 30.42],
+      "pw": [94, 0, 0, 0.0],
+      "ph": [0, 0, 0, 0.0],
+      "row": ".frame .plist.srch-pop",
+      "cls": "plist srch-pop",
+      "border": [1, 1, 1, 1],
+      "radius": [6, 6, 6, 6],
+      "justify": "normal",
+      "align": "normal",
+      "specW": "356px",
+      "abs": ["31px", "72px", "auto", "auto"],
+      "scroll": true,
+      "tokens": {
+       "fill": "PopupBack",
+       "border": "PopupBorder"
+      },
+      "shadow": {
+       "x": 2,
+       "y": 2,
+       "blur": 0,
+       "spread": 0,
+       "token": "PopupShadow"
+      },
+      "interactive": true,
+      "rowVariants": [
+       {
+        "row": "prow",
+        "base": "prow",
+        "classes": [],
+        "rows": 1,
+        "parts": [
+         {
+          "part": "srch-txt",
+          "text": "89bb9fcb1e"
+         }
+        ]
+       }
+      ],
+      "rowParts": [
+       {
+        "part": "srch-txt",
+        "in": [0]
+       }
+      ],
+      "children": [
+       {
+        "name": "plist-rows",
+        "id": "plist-rows",
+        "kind": "Box",
+        "layout": "column",
+        "box": [502, 33, 354, 28.42],
+        "pw": [94, 0, 0, 0.0],
+        "ph": [0, 0, 0, 0.0],
+        "row": ".plist .plist-rows",
+        "cls": "plist-rows",
+        "justify": "normal",
+        "align": "normal",
+        "grow": 1,
+        "clip": true,
+        "children": [
+         {
+          "name": "prow",
+          "id": "prow",
+          "kind": "ListRow",
+          "layout": "row",
+          "box": [502, 33, 354, 28.42],
+          "pw": [94, 0, 0, 0.0],
+          "ph": [0, 0, 0, 0.0],
+          "cls": "prow",
+          "pad": [7, 8, 7, 10],
+          "border": [0, 0, 1, 0],
+          "gap": [8, 8],
+          "justify": "normal",
+          "align": "center",
+          "tokens": {
+           "fill": "RowBack",
+           "border": "RowLine"
+          },
+          "interactive": true,
+          "children": [
+           {
+            "name": "srch-txt:89bb9fcb1e",
+            "id": "srch-txt:89bb9fcb1e",
+            "kind": "Label",
+            "layout": "text",
+            "box": [512, 40, 336, 13.42],
+            "pw": [94, 0, 0, 0.0],
+            "ph": [0, 0, 0, 0.0],
+            "cls": "srch-txt",
+            "grow": 1,
+            "tokens": {
+             "text": "Text"
+            },
+            "text": {
+             "key": "89bb9fcb1e",
+             "src": "No settings found",
+             "en": "No settings found",
+             "sample": false,
+             "role": "Body",
+             "lineHeight": 13.42,
+             "lines": [
+              [512, 40, 602.61, 53]
+             ],
+             "maxContent": 90.61,
+             "ellipsis": false,
+             "whiteSpace": "normal",
+             "align": "start",
+             "flex": false,
+             "runs": [],
+             "mode": "reflow",
+             "font": {
+              "px": 11.67,
+              "weight": 400,
+              "family": "Microsoft Sans Serif"
+             },
+             "locale": "Windowless.t.89bb9fcb1e",
+             "anchor": "left"
+            },
+            "growth": "down"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "mid",
+      "id": "mid",
+      "kind": "Box",
+      "layout": "row",
+      "box": [1, 37, 928, 498],
+      "pw": [0, 0, 94, 0],
+      "ph": [0, 0, 0, 112],
+      "row": ".mid",
+      "cls": "mid",
+      "justify": "normal",
+      "align": "normal",
+      "grow": 1,
+      "children": [
+       {
+        "name": "nav",
+        "id": "nav",
+        "kind": "SideMenu",
+        "layout": "column",
+        "box": [1, 37, 126, 498],
+        "pw": [0, 0, 0, 0],
+        "ph": [0, 0, 0, 112],
+        "row": ".nav",
+        "cls": "nav",
+        "pad": [4, 0, 0, 0],
+        "border": [0, 1, 0, 0],
+        "justify": "normal",
+        "align": "normal",
+        "specW": "126px",
+        "tokens": {
+         "fill": "NavBack",
+         "border": "NavLine"
+        },
+        "children": [
+         {
+          "name": "it:88f43e17cf",
+          "id": "it:88f43e17cf",
+          "kind": "MenuItem",
+          "layout": "text",
+          "box": [7, 42, 113, 30],
+          "pw": [0, 0, 0, 0],
+          "ph": [0, 0, 0, 0],
+          "row": ".nav .it",
+          "cls": "it",
+          "pad": [0, 0, 0, 8],
+          "margin": [1, 6, 1, 6],
+          "radius": [5, 5, 5, 5],
+          "justify": "normal",
+          "align": "center",
+          "specH": "30px",
+          "tokens": {
+           "text": "NavText"
+          },
+          "interactive": true,
+          "text": {
+           "key": "88f43e17cf",
+           "src": "{1/}General",
+           "en": "General",
+           "sample": false,
+           "role": "Body",
+           "lineHeight": 13.42,
+           "lines": [
+            [35, 50.28, 76.59, 63.28]
+           ],
+           "maxContent": 69.59,
+           "ellipsis": false,
+           "whiteSpace": "nowrap",
+           "align": "start",
+           "flex": true,
+           "runs": ["ni#0"],
+           "mode": "line",
+           "font": {
+            "px": 11.67,
+            "weight": 400,
+            "family": "Microsoft Sans Serif"
+           },
+           "locale": "Windowless.t.88f43e17cf",
+           "anchor": "left"
+          },
+          "growth": "right",
+          "children": [
+           {
+            "name": "ni#0",
+            "id": "ni#0",
+            "kind": "Icon",
+            "layout": "row",
+            "box": [15, 51, 12, 12],
+            "pw": [0, 0, 0, 0],
+            "ph": [0, 0, 0, 0],
+            "row": ".nav .it .ni",
+            "cls": "ni",
+            "margin": [0, 8, 0, 0],
+            "justify": "center",
+            "align": "center",
+            "specW": "12px",
+            "specH": "12px",
+            "drawnBy": "it:88f43e17cf",
+            "children": [
+             {
+              "name": "svg#2",
+              "id": "svg#2",
+              "kind": "Icon",
+              "layout": "icon",
+              "box": [15, 51, 12, 12],
+              "pw": [0, 0, 0, 0],
+              "ph": [0, 0, 0, 0],
+              "specW": "12px",
+              "specH": "12px",
+              "clip": true,
+              "icon": "MenuGeneral",
+              "tokens": {
+               "text": "NavIcon"
+              },
+              "drawnBy": "it:88f43e17cf"
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "name": "it:d069d177af",
+          "id": "it:d069d177af",
+          "kind": "MenuItem",
+          "layout": "text",
+          "box": [7, 74, 113, 30],
+          "pw": [0, 0, 0, 0],
+          "ph": [0, 0, 0, 0],
+          "row": ".nav .it",
+          "cls": "it",
+          "pad": [0, 0, 0, 8],
+          "margin": [1, 6, 1, 6],
+          "radius": [5, 5, 5, 5],
+          "justify": "normal",
+          "align": "center",
+          "specH": "30px",
+          "tokens": {
+           "text": "NavText"
+          },
+          "interactive": true,
+          "text": {
+           "key": "d069d177af",
+           "src": "{1/}Previews",
+           "en": "Previews",
+           "sample": false,
+           "role": "Body",
+           "lineHeight": 13.42,
+           "lines": [
+            [35, 82.28, 82.42, 95.28]
+           ],
+           "maxContent": 75.42,
+           "ellipsis": false,
+           "whiteSpace": "nowrap",
+           "align": "start",
+           "flex": true,
+           "runs": ["ni#1"],
+           "mode": "line",
+           "font": {
+            "px": 11.67,
+            "weight": 400,
+            "family": "Microsoft Sans Serif"
+           },
+           "locale": "Windowless.t.d069d177af",
+           "anchor": "left"
+          },
+          "growth": "right",
+          "children": [
+           {
+            "name": "ni#1",
+            "id": "ni#1",
+            "kind": "Icon",
+            "layout": "row",
+            "box": [15, 83, 12, 12],
+            "pw": [0, 0, 0, 0],
+            "ph": [0, 0, 0, 0],
+            "row": ".nav .it .ni",
+            "cls": "ni",
+            "margin": [0, 8, 0, 0],
+            "justify": "center",
+            "align": "center",
+            "specW": "12px",
+            "specH": "12px",
+            "drawnBy": "it:d069d177af",
+            "children": [
+             {
+              "name": "svg#3",
+              "id": "svg#3",
+              "kind": "Icon",
+              "layout": "icon",
+              "box": [15, 83, 12, 12],
+              "pw": [0, 0, 0, 0],
+              "ph": [0, 0, 0, 0],
+              "specW": "12px",
+              "specH": "12px",
+              "clip": true,
+              "icon": "MenuPreviews",
+              "tokens": {
+               "text": "NavIcon"
+              },
+              "drawnBy": "it:d069d177af"
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "name": "it:3ae75b2242",
+          "id": "it:3ae75b2242",
+          "kind": "MenuItem",
+          "layout": "text",
+          "box": [7, 106, 113, 30],
+          "pw": [0, 0, 0, 0],
+          "ph": [0, 0, 0, 0],
+          "row": ".nav .it",
+          "cls": "it",
+          "pad": [0, 0, 0, 8],
+          "margin": [1, 6, 1, 6],
+          "radius": [5, 5, 5, 5],
+          "justify": "normal",
+          "align": "center",
+          "specH": "30px",
+          "tokens": {
+           "text": "NavText"
+          },
+          "interactive": true,
+          "text": {
+           "key": "3ae75b2242",
+           "src": "{1/}Characters",
+           "en": "Characters",
+           "sample": false,
+           "role": "Body",
+           "lineHeight": 13.42,
+           "lines": [
+            [35, 114.28, 92.08, 127.28]
+           ],
+           "maxContent": 85.08,
+           "ellipsis": false,
+           "whiteSpace": "nowrap",
+           "align": "start",
+           "flex": true,
+           "runs": ["ni#2"],
+           "mode": "line",
+           "font": {
+            "px": 11.67,
+            "weight": 400,
+            "family": "Microsoft Sans Serif"
+           },
+           "locale": "Windowless.t.3ae75b2242",
+           "anchor": "left"
+          },
+          "growth": "right",
+          "children": [
+           {
+            "name": "ni#2",
+            "id": "ni#2",
+            "kind": "Icon",
+            "layout": "row",
+            "box": [15, 115, 12, 12],
+            "pw": [0, 0, 0, 0],
+            "ph": [0, 0, 0, 0],
+            "row": ".nav .it .ni",
+            "cls": "ni",
+            "margin": [0, 8, 0, 0],
+            "justify": "center",
+            "align": "center",
+            "specW": "12px",
+            "specH": "12px",
+            "drawnBy": "it:3ae75b2242",
+            "children": [
+             {
+              "name": "svg#4",
+              "id": "svg#4",
+              "kind": "Icon",
+              "layout": "icon",
+              "box": [15, 115, 12, 12],
+              "pw": [0, 0, 0, 0],
+              "ph": [0, 0, 0, 0],
+              "specW": "12px",
+              "specH": "12px",
+              "clip": true,
+              "icon": "MenuCharacters",
+              "tokens": {
+               "text": "NavIcon"
+              },
+              "drawnBy": "it:3ae75b2242"
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "name": "it:abf952ac3a",
+          "id": "it:abf952ac3a",
+          "kind": "MenuItem",
+          "layout": "text",
+          "box": [7, 138, 113, 30],
+          "pw": [0, 0, 0, 0],
+          "ph": [0, 0, 0, 0],
+          "row": ".nav .it",
+          "cls": "it",
+          "pad": [0, 0, 0, 8],
+          "margin": [1, 6, 1, 6],
+          "radius": [5, 5, 5, 5],
+          "justify": "normal",
+          "align": "center",
+          "specH": "30px",
+          "tokens": {
+           "text": "NavText"
+          },
+          "interactive": true,
+          "text": {
+           "key": "abf952ac3a",
+           "src": "{1/}Cycle groups",
+           "en": "Cycle groups",
+           "sample": false,
+           "role": "Body",
+           "lineHeight": 13.42,
+           "lines": [
+            [35, 146.28, 103.03, 159.28]
+           ],
+           "maxContent": 96.03,
+           "ellipsis": false,
+           "whiteSpace": "nowrap",
+           "align": "start",
+           "flex": true,
+           "runs": ["ni#3"],
+           "mode": "line",
+           "font": {
+            "px": 11.67,
+            "weight": 400,
+            "family": "Microsoft Sans Serif"
+           },
+           "locale": "Windowless.t.abf952ac3a.it",
+           "anchor": "left"
+          },
+          "growth": "right",
+          "children": [
+           {
+            "name": "ni#3",
+            "id": "ni#3",
+            "kind": "Icon",
+            "layout": "row",
+            "box": [15, 147, 12, 12],
+            "pw": [0, 0, 0, 0],
+            "ph": [0, 0, 0, 0],
+            "row": ".nav .it .ni",
+            "cls": "ni",
+            "margin": [0, 8, 0, 0],
+            "justify": "center",
+            "align": "center",
+            "specW": "12px",
+            "specH": "12px",
+            "drawnBy": "it:abf952ac3a",
+            "children": [
+             {
+              "name": "svg#5",
+              "id": "svg#5",
+              "kind": "Icon",
+              "layout": "icon",
+              "box": [15, 147, 12, 12],
+              "pw": [0, 0, 0, 0],
+              "ph": [0, 0, 0, 0],
+              "specW": "12px",
+              "specH": "12px",
+              "clip": true,
+              "icon": "Cycle",
+              "tokens": {
+               "text": "NavIcon"
+              },
+              "drawnBy": "it:abf952ac3a"
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "name": "it:c6cc604715",
+          "id": "it:c6cc604715",
+          "kind": "MenuItem",
+          "layout": "text",
+          "box": [7, 170, 113, 30],
+          "pw": [0, 0, 0, 0],
+          "ph": [0, 0, 0, 0],
+          "row": ".nav .it",
+          "cls": "it",
+          "pad": [0, 0, 0, 8],
+          "margin": [1, 6, 1, 6],
+          "radius": [5, 5, 5, 5],
+          "justify": "normal",
+          "align": "center",
+          "specH": "30px",
+          "tokens": {
+           "text": "NavText"
+          },
+          "interactive": true,
+          "text": {
+           "key": "c6cc604715",
+           "src": "{1/}Intel",
+           "en": "Intel",
+           "sample": false,
+           "role": "Body",
+           "lineHeight": 13.42,
+           "lines": [
+            [35, 178.28, 57.14, 191.28]
+           ],
+           "maxContent": 50.14,
+           "ellipsis": false,
+           "whiteSpace": "nowrap",
+           "align": "start",
+           "flex": true,
+           "runs": ["ni#4"],
+           "mode": "line",
+           "font": {
+            "px": 11.67,
+            "weight": 400,
+            "family": "Microsoft Sans Serif"
+           },
+           "locale": "Windowless.t.c6cc604715",
+           "anchor": "left"
+          },
+          "growth": "right",
+          "children": [
+           {
+            "name": "ni#4",
+            "id": "ni#4",
+            "kind": "Icon",
+            "layout": "row",
+            "box": [15, 179, 12, 12],
+            "pw": [0, 0, 0, 0],
+            "ph": [0, 0, 0, 0],
+            "row": ".nav .it .ni",
+            "cls": "ni",
+            "margin": [0, 8, 0, 0],
+            "justify": "center",
+            "align": "center",
+            "specW": "12px",
+            "specH": "12px",
+            "drawnBy": "it:c6cc604715",
+            "children": [
+             {
+              "name": "svg#6",
+              "id": "svg#6",
+              "kind": "Icon",
+              "layout": "icon",
+              "box": [15, 179, 12, 12],
+              "pw": [0, 0, 0, 0],
+              "ph": [0, 0, 0, 0],
+              "specW": "12px",
+              "specH": "12px",
+              "clip": true,
+              "icon": "MenuIntel",
+              "tokens": {
+               "text": "NavIcon"
+              },
+              "drawnBy": "it:c6cc604715"
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "name": "it.sel:01ef01c3d3",
+          "id": "it:01ef01c3d3",
+          "kind": "MenuItem",
+          "layout": "text",
+          "box": [7, 202, 113, 30],
+          "pw": [0, 0, 0, 0],
+          "ph": [0, 0, 0, 0],
+          "row": ".nav .it.sel",
+          "state": "Selected",
+          "cls": "it sel",
+          "pad": [0, 0, 0, 8],
+          "margin": [1, 6, 1, 6],
+          "radius": [5, 5, 5, 5],
+          "justify": "normal",
+          "align": "center",
+          "specH": "30px",
+          "tokens": {
+           "fill": "NavSelectedBack",
+           "text": "NavSelectedText"
+          },
+          "interactive": true,
+          "text": {
+           "key": "01ef01c3d3",
+           "src": "{1/}{2/}Profiles",
+           "en": "Profiles",
+           "sample": false,
+           "role": "BodyBold",
+           "lineHeight": 13.42,
+           "lines": [
+            [35, 210.28, 74.06, 223.28]
+           ],
+           "maxContent": 67.06,
+           "ellipsis": false,
+           "whiteSpace": "nowrap",
+           "align": "start",
+           "flex": true,
+           "runs": ["bar", "ni#5"],
+           "mode": "line",
+           "font": {
+            "px": 11.67,
+            "weight": 700,
+            "family": "Microsoft Sans Serif"
+           },
+           "locale": "Windowless.t.01ef01c3d3",
+           "anchor": "left"
+          },
+          "growth": "right",
+          "children": [
+           {
+            "name": "bar",
+            "id": "bar",
+            "kind": "Box",
+            "layout": "leaf",
+            "box": [9, 208, 3, 18],
+            "pw": [0, 0, 0, 0],
+            "ph": [0, 0, 0, 0],
+            "row": ".nav .it.sel .bar",
+            "cls": "bar",
+            "radius": [3, 3, 3, 3],
+            "specW": "3px",
+            "specH": "18px",
+            "abs": ["6px", "auto", "auto", "2px"],
+            "tokens": {
+             "fill": "Accent"
+            },
+            "drawnBy": "it.sel:01ef01c3d3"
+           },
+           {
+            "name": "ni#5",
+            "id": "ni#5",
+            "kind": "Icon",
+            "layout": "row",
+            "box": [15, 211, 12, 12],
+            "pw": [0, 0, 0, 0],
+            "ph": [0, 0, 0, 0],
+            "row": ".nav .it.sel .ni",
+            "cls": "ni",
+            "margin": [0, 8, 0, 0],
+            "justify": "center",
+            "align": "center",
+            "specW": "12px",
+            "specH": "12px",
+            "drawnBy": "it.sel:01ef01c3d3",
+            "children": [
+             {
+              "name": "svg#7",
+              "id": "svg#7",
+              "kind": "Icon",
+              "layout": "icon",
+              "box": [15, 211, 12, 12],
+              "pw": [0, 0, 0, 0],
+              "ph": [0, 0, 0, 0],
+              "specW": "12px",
+              "specH": "12px",
+              "clip": true,
+              "icon": "MenuProfiles",
+              "tokens": {
+               "text": "Accent"
+              },
+              "drawnBy": "it.sel:01ef01c3d3"
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "name": "it:20dac83806",
+          "id": "it:20dac83806",
+          "kind": "MenuItem",
+          "layout": "text",
+          "box": [7, 234, 113, 30],
+          "pw": [0, 0, 0, 0],
+          "ph": [0, 0, 0, 0],
+          "row": ".nav .it",
+          "cls": "it",
+          "pad": [0, 0, 0, 8],
+          "margin": [1, 6, 1, 6],
+          "radius": [5, 5, 5, 5],
+          "justify": "normal",
+          "align": "center",
+          "specH": "30px",
+          "tokens": {
+           "text": "NavText"
+          },
+          "interactive": true,
+          "text": {
+           "key": "20dac83806",
+           "src": "{1/}Setup",
+           "en": "Setup",
+           "sample": false,
+           "role": "Body",
+           "lineHeight": 13.42,
+           "lines": [
+            [35, 242.28, 65.5, 255.28]
+           ],
+           "maxContent": 58.5,
+           "ellipsis": false,
+           "whiteSpace": "nowrap",
+           "align": "start",
+           "flex": true,
+           "runs": ["ni#6"],
+           "mode": "line",
+           "font": {
+            "px": 11.67,
+            "weight": 400,
+            "family": "Microsoft Sans Serif"
+           },
+           "locale": "Windowless.t.20dac83806",
+           "anchor": "left"
+          },
+          "growth": "right",
+          "children": [
+           {
+            "name": "ni#6",
+            "id": "ni#6",
+            "kind": "Icon",
+            "layout": "row",
+            "box": [15, 243, 12, 12],
+            "pw": [0, 0, 0, 0],
+            "ph": [0, 0, 0, 0],
+            "row": ".nav .it .ni",
+            "cls": "ni",
+            "margin": [0, 8, 0, 0],
+            "justify": "center",
+            "align": "center",
+            "specW": "12px",
+            "specH": "12px",
+            "drawnBy": "it:20dac83806",
+            "children": [
+             {
+              "name": "svg#8",
+              "id": "svg#8",
+              "kind": "Icon",
+              "layout": "icon",
+              "box": [15, 243, 12, 12],
+              "pw": [0, 0, 0, 0],
+              "ph": [0, 0, 0, 0],
+              "specW": "12px",
+              "specH": "12px",
+              "clip": true,
+              "icon": "MenuSetup",
+              "tokens": {
+               "text": "NavIcon"
+              },
+              "drawnBy": "it:20dac83806"
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "name": "it:7fa69a4124",
+          "id": "it:7fa69a4124",
+          "kind": "MenuItem",
+          "layout": "text",
+          "box": [7, 266, 113, 30],
+          "pw": [0, 0, 0, 0],
+          "ph": [0, 0, 0, 0],
+          "row": ".nav .it",
+          "cls": "it",
+          "pad": [0, 0, 0, 8],
+          "margin": [1, 6, 1, 6],
+          "radius": [5, 5, 5, 5],
+          "justify": "normal",
+          "align": "center",
+          "specH": "30px",
+          "tokens": {
+           "text": "NavText"
+          },
+          "interactive": true,
+          "text": {
+           "key": "7fa69a4124",
+           "src": "{1/}About",
+           "en": "About",
+           "sample": false,
+           "role": "Body",
+           "lineHeight": 13.42,
+           "lines": [
+            [35, 274.28, 65.5, 287.28]
+           ],
+           "maxContent": 58.5,
+           "ellipsis": false,
+           "whiteSpace": "nowrap",
+           "align": "start",
+           "flex": true,
+           "runs": ["ni#7"],
+           "mode": "line",
+           "font": {
+            "px": 11.67,
+            "weight": 400,
+            "family": "Microsoft Sans Serif"
+           },
+           "locale": "Windowless.t.7fa69a4124",
+           "anchor": "left"
+          },
+          "growth": "right",
+          "children": [
+           {
+            "name": "ni#7",
+            "id": "ni#7",
+            "kind": "Icon",
+            "layout": "row",
+            "box": [15, 275, 12, 12],
+            "pw": [0, 0, 0, 0],
+            "ph": [0, 0, 0, 0],
+            "row": ".nav .it .ni",
+            "cls": "ni",
+            "margin": [0, 8, 0, 0],
+            "justify": "center",
+            "align": "center",
+            "specW": "12px",
+            "specH": "12px",
+            "drawnBy": "it:7fa69a4124",
+            "children": [
+             {
+              "name": "svg#9",
+              "id": "svg#9",
+              "kind": "Icon",
+              "layout": "icon",
+              "box": [15, 275, 12, 12],
+              "pw": [0, 0, 0, 0],
+              "ph": [0, 0, 0, 0],
+              "specW": "12px",
+              "specH": "12px",
+              "clip": true,
+              "icon": "MenuAbout",
+              "tokens": {
+               "text": "NavIcon"
+              },
+              "drawnBy": "it:7fa69a4124"
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "name": "fill",
+          "id": "fill",
+          "kind": "Box",
+          "layout": "leaf",
+          "box": [1, 297, 125, 238],
+          "pw": [0, 0, 0, 0],
+          "ph": [0, 0, 0, 112],
+          "row": ".nav .fill",
+          "cls": "fill",
+          "grow": 1
+         }
+        ]
+       },
+       {
+        "name": "host",
+        "id": "host",
+        "kind": "Box",
+        "layout": "column",
+        "box": [127, 37, 802, 498],
+        "pw": [0, 0, 94, 0],
+        "ph": [0, 0, 0, 112],
+        "row": ".host",
+        "cls": "host",
+        "pad": [8, 8, 8, 8],
+        "justify": "normal",
+        "align": "normal",
+        "grow": 1,
+        "tokens": {
+         "fill": "WindowBack"
+        }
+       }
+      ]
+     },
+     {
+      "name": "foot:6d7ea191cf",
+      "id": "foot:6d7ea191cf",
+      "kind": "Box",
+      "layout": "text",
+      "box": [1, 535, 928, 24],
+      "pw": [0, 0, 94, 0],
+      "ph": [0, 112, 0, 0],
+      "row": ".foot",
+      "cls": "foot",
+      "pad": [0, 8, 0, 8],
+      "border": [1, 0, 0, 0],
+      "justify": "normal",
+      "align": "center",
+      "specH": "24px",
+      "tokens": {
+       "fill": "FooterBack",
+       "border": "FooterLine",
+       "text": "FooterText"
+      },
+      "text": {
+       "key": "6d7ea191cf",
+       "src": "Saved 20:18:28",
+       "en": "Saved 20:18:28",
+       "sample": false,
+       "role": "Small",
+       "lineHeight": 12.27,
+       "lines": [
+        [9, 541.36, 83.63, 553.36]
+       ],
+       "maxContent": 90.63,
+       "ellipsis": false,
+       "whiteSpace": "normal",
+       "align": "start",
+       "flex": true,
+       "runs": [],
+       "slots": [
+        {
+         "slot": 0,
+         "src": "20:18:28",
+         "key": null
+        }
+       ],
+       "mode": "reflow",
+       "font": {
+        "px": 10.67,
+        "weight": 400,
+        "family": "Microsoft Sans Serif"
+       },
+       "locale": "Windowless.t.6d7ea191cf",
+       "anchor": "left"
+      },
+      "growth": "down"
+     }
+    ]
+   }
+  }
+ ]
+}

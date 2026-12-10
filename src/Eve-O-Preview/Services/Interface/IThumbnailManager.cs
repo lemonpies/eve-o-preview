@@ -20,6 +20,12 @@ namespace EveOPreview.Services
 
 		void RefreshHotkeys();
 
+		// The tray menu's Hide all previews and Hotkeys on rows: what they tick, and the toggle each does, the same as its hotkey's
+		bool AllPreviewsHidden { get; }
+		void ToggleHideAllPreviews();
+		bool HotkeysOn { get; }
+		void ToggleHotkeys();
+
 		// The other programs' settings changed: their windows are named again (see WindowIdentity)
 		void RefreshOtherPrograms();
 

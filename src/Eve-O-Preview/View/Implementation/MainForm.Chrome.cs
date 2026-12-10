@@ -58,21 +58,10 @@ namespace EveOPreview.View
 			typeof(Control).GetField("_clientHeight", BindingFlags.Instance | BindingFlags.NonPublic)
 			?? typeof(Control).GetField("clientHeight", BindingFlags.Instance | BindingFlags.NonPublic);
 
-		private PictureBox _windowIconBox;
-		// The size of the image the icon box holds, in px (0: none made yet)
-		private int _windowChromeIconSize;
-		private Label _windowTitleLabel;
-		private Button _minimizeButton;
-		private Button _closeButton;
 		private ContextMenuStrip _windowSystemMenu;
-		private ToolTip _chromeToolTip;
 		private readonly Dictionary<Control, ChildHitTestWindow> _childHitTestWindows = new Dictionary<Control, ChildHitTestWindow>();
 		private readonly List<(IntPtr Handle, int Attribute, int Value)> _dwmWindowAttributeCalls = new List<(IntPtr Handle, int Attribute, int Value)>();
 
-		public PictureBox WindowIconBox => this._windowIconBox;
-		public Label WindowTitleLabel => this._windowTitleLabel;
-		public Button WindowMinimizeButton => this._minimizeButton;
-		public Button WindowCloseButton => this._closeButton;
 		public ContextMenuStrip WindowSystemMenu => this._windowSystemMenu;
 		public int WindowSystemMenuOpenedCount { get; private set; }
 		public int TrackedChildHitTestCount => this._childHitTestWindows.Count;
@@ -182,6 +171,8 @@ namespace EveOPreview.View
 		{
 			Size minSize = this.MinimumSize;
 			Size maxSize = this.MaximumSize;
+			// The shell's canvas scales with the window and its old pages (MainForm.WindowlessShell.cs, FollowWindowScale)
+			this._windowScale *= factor.Height;
 			base.ScaleControl(factor, specified);
 			if (!minSize.IsEmpty)
 			{
@@ -195,18 +186,8 @@ namespace EveOPreview.View
 					(int)Math.Round(maxSize.Width * factor.Width),
 					(int)Math.Round(maxSize.Height * factor.Height));
 			}
-		}
 
-		internal int ScaleLogical(int logicalPx)
-		{
-			int dpiScaled = Ui.Px(this, logicalPx);
-			if (this._topBarPanel != null && this._topBarPanel.Height > 0)
-			{
-				int barScaled = (int)Math.Round(logicalPx * (this._topBarPanel.Height / (double)Ui.TopBarHeight));
-				return Math.Max(dpiScaled, barScaled);
-			}
-
-			return dpiScaled;
+			this.FollowWindowScale();
 		}
 
 		public void ClickMinimizeButton()
@@ -223,58 +204,13 @@ namespace EveOPreview.View
 			this.Close();
 		}
 
+		// The window's own parts that are no drawn element: the borderless frame and the window's menu (Alt+Space, the top-left icon, a right-click
+		// on the top bar). The top bar itself, the icon, the title, minimize and close are the shell's drawn elements (MainForm.WindowlessShell.cs)
 		internal void InitChrome()
 		{
 			// CreateParams sets WS_THICKFRAME | WS_MINIMIZEBOX | WS_SYSMENU and clears WS_MAXIMIZEBOX
 			this.FormBorderStyle = FormBorderStyle.None;
-
-			this._windowIconBox = new PictureBox
-			{
-				Name = "WindowIconBox",
-				SizeMode = PictureBoxSizeMode.Zoom,
-				Size = new Size(this.ScaleLogical(16), this.ScaleLogical(16)),
-				TabStop = false
-			};
-			this._windowIconBox.MouseClick += (s, e) =>
-			{
-				if (e.Button == MouseButtons.Left || e.Button == MouseButtons.Right)
-				{
-					this.OpenWindowSystemMenu();
-				}
-			};
 			this.ShowOriginalIcon();
-
-			this._windowTitleLabel = new Label
-			{
-				Name = "WindowTitleLabel",
-				Text = string.IsNullOrEmpty(this.Text) ? "EVE-O-Preview" : this.Text,
-				AutoSize = true,
-				TabStop = false
-			};
-
-			this._minimizeButton = new Button
-			{
-				Name = "WindowMinimizeButton",
-				AccessibleName = LocalizationExtensions.GetString("MainForm.WindowMenu.Minimize", "Minimize"),
-				Text = "\u2212",
-				TextAlign = ContentAlignment.MiddleCenter,
-				Size = new Size(this.ScaleLogical(28), this.ScaleLogical(24)),
-				TabStop = false,
-				UseVisualStyleBackColor = true
-			};
-			this._minimizeButton.Click += (s, e) => this.ClickMinimizeButton();
-
-			this._closeButton = new Button
-			{
-				Name = "WindowCloseButton",
-				AccessibleName = LocalizationExtensions.GetString("MainForm.WindowMenu.Close", "Close"),
-				Text = "\u00D7",
-				TextAlign = ContentAlignment.MiddleCenter,
-				Size = new Size(this.ScaleLogical(28), this.ScaleLogical(24)),
-				TabStop = false,
-				UseVisualStyleBackColor = true
-			};
-			this._closeButton.Click += (s, e) => this.ClickCloseButton();
 
 			this._windowSystemMenu = new ContextMenuStrip
 			{
@@ -301,15 +237,6 @@ namespace EveOPreview.View
 				closeItem
 			});
 
-			if (this._topBarPanel != null)
-			{
-				this._topBarPanel.Controls.Add(this._windowIconBox);
-				this._topBarPanel.Controls.Add(this._windowTitleLabel);
-				this._topBarPanel.Controls.Add(this._minimizeButton);
-				this._topBarPanel.Controls.Add(this._closeButton);
-			}
-
-			this.InitSearch();
 			this.RefreshChromeLocalization();
 			this.AttachChildHitTestRecursive(this);
 		}
@@ -325,18 +252,6 @@ namespace EveOPreview.View
 				}
 				this._childHitTestWindows.Clear();
 			}
-
-			if (this._windowIconBox?.Image != null)
-			{
-				Image img = this._windowIconBox.Image;
-				this._windowIconBox.Image = null;
-				img.Dispose();
-			}
-
-			this.RemoveSearchOutsideClickFilter();
-
-			// The form's one ToolTip (FormToolTips) is disposed with the form there; this only lets go of it
-			this._chromeToolTip = null;
 
 			if (this._windowSystemMenu != null)
 			{
@@ -356,117 +271,6 @@ namespace EveOPreview.View
 			{
 				this.AttachChildHitTestRecursive(page);
 			}
-		}
-
-		internal void UpdateChromeTopBarLayout()
-		{
-			if (this._topBarPanel == null)
-			{
-				return;
-			}
-
-			int gap = this.ScaleLogical(Ui.Gap);
-			int edge = this.ScaleLogical(ResizeBorderLogicalPx);
-			int topBarW = this._topBarPanel.ClientSize.Width;
-			int topBarH = this._topBarPanel.ClientSize.Height;
-
-			if (this._windowIconBox != null)
-			{
-				int iconSz = this.ScaleLogical(16);
-				int iconY = Math.Max(edge, (topBarH - iconSz) / 2);
-				this._windowIconBox.Bounds = new Rectangle(gap, iconY, iconSz, iconSz);
-				// (S3): the icon is drawn from its own image of the box's size, made again when the DPI changes the box's size (it was made
-				// once, when the window was made, and stretched)
-				if (this._windowChromeIconSize != Math.Max(16, iconSz))
-				{
-					this.SyncWindowChromeIcon();
-				}
-			}
-
-			if (this._windowTitleLabel != null)
-			{
-				int titleX = ((this._windowIconBox != null) ? this._windowIconBox.Right : gap) + this.ScaleLogical(6);
-				int titleY = Math.Max(edge, (topBarH - this._windowTitleLabel.PreferredHeight) / 2);
-				this._windowTitleLabel.Location = new Point(titleX, titleY);
-			}
-
-			int btnW = this.ScaleLogical(28);
-			int btnH = this.ScaleLogical(24);
-			int btnY = Math.Max(edge, (topBarH - btnH) / 2);
-			int btnGap = this.ScaleLogical(2);
-			int rightLimit = topBarW - gap;
-
-			if (this._closeButton != null)
-			{
-				int closeX = Math.Max(0, rightLimit - btnW);
-				this._closeButton.Bounds = new Rectangle(closeX, btnY, btnW, btnH);
-				rightLimit = this._closeButton.Left - btnGap;
-			}
-
-			if (this._minimizeButton != null)
-			{
-				int minX = Math.Max(0, rightLimit - btnW);
-				this._minimizeButton.Bounds = new Rectangle(minX, btnY, btnW, btnH);
-				rightLimit = this._minimizeButton.Left - this.ScaleLogical(10);
-			}
-
-			// The search button and, while open, its box sit left of the minimize button (MainForm.Search.cs); the title hides before them.
-			// the row of profile icons that stood between them is gone on every page
-			int leftEdge = this.LayoutSearchControls(rightLimit, topBarH, edge);
-			if (this._windowTitleLabel != null)
-			{
-				this._windowTitleLabel.Visible = (this._windowTitleLabel.Right + this.ScaleLogical(8) <= leftEdge);
-			}
-		}
-
-		public void SyncWindowChromeIcon()
-		{
-			if (this._windowIconBox == null || this.Icon == null)
-			{
-				return;
-			}
-
-			try
-			{
-				int sz = Math.Max(16, this.ScaleLogical(16));
-				this._windowChromeIconSize = sz;
-				using (Icon sized = new Icon(this.Icon, new Size(sz, sz)))
-				{
-					Image previous = this._windowIconBox.Image;
-					this._windowIconBox.Image = sized.ToBitmap();
-					previous?.Dispose();
-				}
-			}
-			catch
-			{
-				// Fall back to default Icon.ToBitmap() when creating a size-specific Icon handle fails
-				try
-				{
-					Image previous = this._windowIconBox.Image;
-					this._windowIconBox.Image = this.Icon.ToBitmap();
-					previous?.Dispose();
-				}
-				catch
-				{
-					// Ignore GDI+ bitmap conversion failure on non-standard icon data
-				}
-			}
-		}
-
-		// The close button hides the window to the tray (it does not exit) while "Minimize to system tray" is on: its tooltip says so
-		internal void UpdateCloseButtonToolTip()
-		{
-			if (this._closeButton == null)
-			{
-				return;
-			}
-
-			this._chromeToolTip = this._chromeToolTip ?? FormToolTips.For(this);
-			bool toTray = this._minimizeToTray;
-			string text = toTray
-				? LocalizationExtensions.GetString("MainForm.WindowMenu.CloseToTray", "Close to the system tray")
-				: LocalizationExtensions.GetString("MainForm.WindowMenu.Close", "Close");
-			this._chromeToolTip.SetToolTip(this._closeButton, text);
 		}
 
 		// The accessible names of the main window's own colour buttons, in the window's language (the controls of
@@ -496,25 +300,11 @@ namespace EveOPreview.View
 
 		public void RefreshChromeLocalization()
 		{
-			this._chromeToolTip = this._chromeToolTip ?? FormToolTips.For(this);
-			this.RefreshSearchLocalization();
 			string minText = LocalizationExtensions.GetString("MainForm.WindowMenu.Minimize", "Minimize");
 			string closeText = LocalizationExtensions.GetString("MainForm.WindowMenu.Close", "Close");
 			string moveText = LocalizationExtensions.GetString("MainForm.WindowMenu.Move", "Move");
 			string sizeText = LocalizationExtensions.GetString("MainForm.WindowMenu.Size", "Size");
 
-			if (this._minimizeButton != null)
-			{
-				this._minimizeButton.Text = "\u2212";
-				this._minimizeButton.AccessibleName = minText;
-				this._chromeToolTip.SetToolTip(this._minimizeButton, minText);
-			}
-			if (this._closeButton != null)
-			{
-				this._closeButton.Text = "\u00D7";
-				this._closeButton.AccessibleName = closeText;
-				this.UpdateCloseButtonToolTip();
-			}
 			this.RefreshAccessibleNames();
 			if (this._windowSystemMenu != null)
 			{
@@ -547,8 +337,8 @@ namespace EveOPreview.View
 			this.WindowSystemMenuOpenedCount++;
 			if (this.Visible && this._windowSystemMenu != null)
 			{
-				int x = this.ScaleLogical(Ui.Gap);
-				int y = this._topBarPanel?.Bottom ?? this.ScaleLogical(Ui.TopBarHeight);
+				int x = Ui.Px(this, Ui.Gap);
+				int y = Ui.Px(this, Ui.TopBarHeight);
 				this._windowSystemMenu.Show(this, new Point(x, y));
 			}
 		}
@@ -575,7 +365,7 @@ namespace EveOPreview.View
 
 			if (this.WindowState == FormWindowState.Normal)
 			{
-				int edge = this.ScaleLogical(ResizeBorderLogicalPx);
+				int edge = Ui.Px(this, ResizeBorderLogicalPx);
 				bool left = formClientPoint.X < edge;
 				bool right = formClientPoint.X >= width - edge;
 				bool top = formClientPoint.Y < edge;
@@ -740,27 +530,6 @@ namespace EveOPreview.View
 				{
 					return false;
 				}
-			}
-
-			if (leaf == this._navList)
-			{
-				// The strip that slid open is all client: the mouse over its empty part must not hand over to the window (the strip would
-				// close). The menu that is open all the time has nothing to close: its empty part is a drag area like the strip's
-				if (!this._navPinned && (this._navExpanded || this._navList.Width > this.NavCollapsedWidth))
-				{
-					return false;
-				}
-
-				// Collapsed, the empty part below the icons stays a drag area of the borderless window (drags it by its
-				// background): the mouse there neither opens the strip nor is a click
-				for (int i = 0; i < this._navList.Items.Count; i++)
-				{
-					if (this._navList.GetItemRectangle(i).Contains(leafClientPoint))
-					{
-						return false;
-					}
-				}
-				return true;
 			}
 
 			if (leaf == this || leaf is UserControl || leaf is Panel || leaf is GroupBox)

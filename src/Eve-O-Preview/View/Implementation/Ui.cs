@@ -8,14 +8,6 @@ namespace EveOPreview.View
 	public static class Ui
 	{
 		public const int Gap = 8;
-		// The nav list is open all the time at NavListWidth, with the window wider by the difference to NavStripWidth. A player who minimized it
-		// has an icon strip of NavStripWidth next to the page that slides out to NavListWidth over the page (MainForm.NavStrip.cs). 126 is 10%
-		// narrower than the 140 it was. measured 35 to 40% on English (88 to 91 fits every English name), but checked every language: the Previews
-		// page of Swedish, Danish and Norwegian is one 17-letter word (Förhandsvisningar, Forhåndsvisninger) that needs 99 px of text in the
-		// selected (bold) row after the largest shrink GetNavItemFont allows, which is 124 with the icon and margins; 126 leaves 2 px. Without
-		// those three names the widest is French Renseignement at 83 px of text, which is 108
-		public const int NavListWidth = 126;
-		public const int NavStripWidth = 26;
 		public const int TopBarHeight = 36;
 		public const int FooterHeight = 24;
 		public const int MinimumWindowWidth = 660;
@@ -27,12 +19,6 @@ namespace EveOPreview.View
 		// 600 makes the host 540 high, which holds every page at the default size: General, the tallest, needs 474 with the Advanced switch off and
 		// 516 with it on, measured at 780 wide; at 520 the host was 460 and General was cut by 14 and 56 with no scroll bar
 		public const int CompactWindowHeight = 600;
-		public const int AdvancedWindowWidth = 800;
-		// The window height the Advanced switch sets when on (the automatic size, MainForm.ApplyAutomaticWindowSize): room for the tallest page with
-		// its Advanced cards, the game log's card included, without a scroll bar
-		public const int AdvancedWindowHeight = 660;
-		// The height before the game log's card: profiles still hold it as the automatic size (MainForm.WithoutOldAutomaticSize)
-		public const int OldAdvancedWindowHeight = 560;
 		public const int DefaultWindowWidth = CompactWindowWidth;
 		public const int DefaultWindowHeight = CompactWindowHeight;
 
@@ -42,7 +28,6 @@ namespace EveOPreview.View
 		public const int CardInnerPadding = 8;
 		public const int RowGap = 2;
 		public const int CardHeaderPadTop = 4;
-		public const int NavItemHeight = 30;
 		// The widest a wrapped line of text inside a card may be (logical pixels): long check box and hint texts wrap here instead of stretching the card
 		public const int CardTextMaxWidth = 300;
 		// how far the left edge of a page's cards, intro line and loose controls lies from the page's padding (logical pixels): the margin of
@@ -60,7 +45,7 @@ namespace EveOPreview.View
 		// Below these page-host widths a page's cards stand in one column (R5): the general card pages, and Intel's two cards
 		public const int CardColumnBreakpoint = 640;
 		public const int IntelBreakpoint = 520;
-		// The narrowest a card in a column may be (the Profiles page takes its sizes from the mock-up's tokens: UiTokens)
+		// The narrowest a card in a column may be
 		public const int CardMinWidth = 240;
 
 		public static readonly UiPalette DarkPalette = new UiPalette
@@ -187,6 +172,7 @@ namespace EveOPreview.View
 	public sealed class UiPalette
 	{
 		public Color WindowBack { get; init; }
+		// The old shell's colours, still read by the old Profiles page's mock-up colours (Ui.Tokens.cs) until page 06 is built
 		public Color TopBarBack { get; init; }
 		public Color FooterBack { get; init; }
 		public Color NavBack { get; init; }
@@ -194,11 +180,6 @@ namespace EveOPreview.View
 		public Color NavSelectedText { get; init; }
 		public Color NavText { get; init; }
 
-		/// <summary>The soft highlight of the page under the pointer: the selected page's background, a little lighter (nearer the strip's).</summary>
-		public Color NavHoverBack => Color.FromArgb(
-			this.NavBack.R + (this.NavSelectedBack.R - this.NavBack.R) * 3 / 4,
-			this.NavBack.G + (this.NavSelectedBack.G - this.NavBack.G) * 3 / 4,
-			this.NavBack.B + (this.NavSelectedBack.B - this.NavBack.B) * 3 / 4);
 		public Color PageBack { get; init; }
 		public Color CardBack { get; init; }
 		public Color CardBorder { get; init; }
@@ -224,17 +205,9 @@ namespace EveOPreview.View
 		private SolidBrush _cardBackBrush;
 		private Pen _cardBorderPen;
 		private SolidBrush _pageBackBrush;
-		private SolidBrush _navBackBrush;
-		private SolidBrush _navSelectedBackBrush;
-		private SolidBrush _navHoverBackBrush;
-		private SolidBrush _accentBrush;
 
 		public SolidBrush CardBackBrush => this._cardBackBrush ??= new SolidBrush(this.CardBack);
 		public Pen CardBorderPen => this._cardBorderPen ??= new Pen(this.CardBorder, 1f);
 		public SolidBrush PageBackBrush => this._pageBackBrush ??= new SolidBrush(this.PageBack);
-		public SolidBrush NavBackBrush => this._navBackBrush ??= new SolidBrush(this.NavBack);
-		public SolidBrush NavSelectedBackBrush => this._navSelectedBackBrush ??= new SolidBrush(this.NavSelectedBack);
-		public SolidBrush NavHoverBackBrush => this._navHoverBackBrush ??= new SolidBrush(this.NavHoverBack);
-		public SolidBrush AccentBrush => this._accentBrush ??= new SolidBrush(this.Accent);
 	}
 }

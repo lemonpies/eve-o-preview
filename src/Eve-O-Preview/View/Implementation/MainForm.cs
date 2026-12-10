@@ -42,6 +42,7 @@ namespace EveOPreview.View
 			this.InitShell();
 			this.RegisterAllPages();
 			this.InitThemeControls();
+			this.InitTrayMenu();
 			// A hotkey box's "no key was detected" message
 			HotkeyInputControl.SetNoKeyMessageHost(this, this.ShowHotkeyNoKeyDetected);
 			this._builtPages.Add("GeneralTabPage");
@@ -322,10 +323,6 @@ namespace EveOPreview.View
 			base.WndProc(ref m);
 		}
 
-		private void ExitMenuItemClick_Handler(object sender, EventArgs e)
-		{
-			this.ApplicationExitRequested?.Invoke();
-		}
 		#endregion
 
 		public void InitializeLanguageControls()
@@ -333,7 +330,7 @@ namespace EveOPreview.View
 			LocalizationExtensions.ApplyLocalization(this);
 			this.LocalizePages();
 			this.RefreshBuiltPageTexts();
-			this.RefreshNavListTitles();
+			this.RefreshShellLanguage();
 			this.RefreshChromeLocalization();
 			this.RefreshStartToolTips();
 			foreach (KeptOpenWindow kept in this.KeptOpenWindows)
@@ -381,13 +378,6 @@ namespace EveOPreview.View
 				this.UpdateProfileGeneralLayout();
 			}
 			this.NotifyIcon.Text = LocalizationExtensions.GetString($"{this.Name}.NotifyIcon", this.NotifyIcon.Text);
-			foreach (var v in this.TrayMenu.Items)
-			{
-				if (v is ToolStripMenuItem f)
-				{
-					f.Text = LocalizationExtensions.GetString($"{this.Name}.{f.Name}", f.Text);
-				}
-			}
 		}
 
 		private void LocalizePages()

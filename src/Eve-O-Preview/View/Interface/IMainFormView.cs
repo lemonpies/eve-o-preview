@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Windows.Forms;
+using EveOPreview.View.Windowless.Pages;
 
 namespace EveOPreview.View
 {
@@ -79,6 +80,12 @@ namespace EveOPreview.View
 		void CommitActiveNumericUpDown();
 
 		Action ApplicationExitRequested { get; set; }
+
+		// The tray menu's Hide all previews and Hotkeys on rows: their ticks, read when the menu opens, and their toggles
+		Func<bool> TrayPreviewsHiddenRequested { get; set; }
+		Func<bool> TrayHotkeysOnRequested { get; set; }
+		Action TrayHideAllPreviewsToggled { get; set; }
+		Action TrayHotkeysToggled { get; set; }
 		Action FormActivated { get; set; }
 		Action FormMinimized { get; set; }
 		Action<ViewCloseRequest> FormCloseRequested { get; set; }
@@ -144,7 +151,8 @@ namespace EveOPreview.View
 		Action<AppTheme> ThemeChanged { get; set; }
 		AppTheme Theme { get; set; }
 		void RecreateWindow();
-		void SetSaveStatus(string status);
+		// The footer's line: the save or reload time, the switch to a new profile, or what the saving says instead
+		void ShowFooter(FooterLine line, DateTime time = default, string profile = null);
 
 		// Window placement persistence (remember position/size/minimized across restarts).
 		Point CurrentWindowLocation { get; }

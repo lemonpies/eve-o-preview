@@ -10,6 +10,7 @@ using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using EveOPreview.View.Windowless.Pages;
 
 namespace EveOPreview.Presenters
 {
@@ -318,7 +319,7 @@ namespace EveOPreview.Presenters
 			}
 			// the new profile is the one selected on the page
 			this.View.SelectProfileInList(name);
-			this.View.SetSaveStatus(MainFormPresenter.ProfilesTabText("SwitchedToNewProfile", "Switched to the new profile \"{0}\".", name));
+			this.View.ShowFooter(FooterLine.SwitchedToNewProfile, default, name);
 		}
 
 		private void RenameProfile(string oldName)
@@ -488,7 +489,7 @@ namespace EveOPreview.Presenters
 		// is shown for a streak of failures, until a save goes through. Never a box, and the exit is never held
 		private void OnConfigurationSaveFailed()
 		{
-			this.View.SetSaveStatus(LocalizationExtensions.GetString("MainForm.NotSaved", "Not saved"));
+			this.View.ShowFooter(FooterLine.NotSaved);
 			if (!this._saveFailureNoticed)
 			{
 				this._saveFailureNoticed = true;
@@ -501,7 +502,7 @@ namespace EveOPreview.Presenters
 		// marks (it ends with a write that goes through). Never a box
 		private void OnProfileHotkeysSaveFailed(bool startsStreak)
 		{
-			this.View.SetSaveStatus(MainFormPresenter.ProfileHotkeyText("HotkeysNotSaved", "Hotkey not saved"));
+			this.View.ShowFooter(FooterLine.HotkeyNotSaved);
 			if (startsStreak)
 			{
 				this.View.ShowNotice(MainFormPresenter.ProfileHotkeyText("HotkeysNotSavedNotice", "The profile hotkey you just set could not be saved: its file (EVE-O-Preview.profile-hotkeys) is locked or can't be written. It works until EVE-O restarts. Close whatever holds the file, then set the hotkey again."));
@@ -511,16 +512,15 @@ namespace EveOPreview.Presenters
 		private void OnConfigurationSaved()
 		{
 			this._saveFailureNoticed = false;
-			string timeStr = DateTime.Now.ToString("HH:mm:ss");
-			string text = LocalizationExtensions.Format(LocalizationExtensions.GetString("MainForm.SavedAt", "Saved {0}"), "Saved {0}", timeStr);
-			this.View.SetSaveStatus(text);
+			// The time in the language's long time format
+			this.View.ShowFooter(FooterLine.Saved, DateTime.Now);
 		}
 
 		// An edit of the profile file that can't be read: until it is fixed no save is made, so the user is told (the
 		// storage raises this on the window thread)
 		private void OnConfigurationReloadRejected(string error)
 		{
-			this.View.SetSaveStatus(LocalizationExtensions.GetString("MainForm.SavingPaused", "Saving paused"));
+			this.View.ShowFooter(FooterLine.SavingPaused);
 			this.View.ShowNotice(MainFormPresenter.ProfileHotkeyText("ReloadRejected", "Profile \"{0}\" was edited but can't be read ({1}). The edit isn't applied, and nothing is saved until it is fixed.", this._configurationStorage.ActiveProfileName, error));
 		}
 
@@ -531,9 +531,7 @@ namespace EveOPreview.Presenters
 		{
 			if (!this._configurationStorage.HasUnappliedEdit())
 			{
-				string timeStr = DateTime.Now.ToString("HH:mm:ss");
-				string text = LocalizationExtensions.Format(LocalizationExtensions.GetString("MainForm.ReloadedAt", "Reloaded {0}"), "Reloaded {0}", timeStr);
-				this.View.SetSaveStatus(text);
+				this.View.ShowFooter(FooterLine.Reloaded, DateTime.Now);
 			}
 
 			this._dispatcher.BeginInvoke(new Action(this.ApplyReloadedConfigurationToUi));

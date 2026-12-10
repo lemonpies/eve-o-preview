@@ -16,10 +16,6 @@ namespace EveOPreview.Services.Interop
 		[DllImport("user32.dll")]
 		public static extern bool IsWindowVisible(IntPtr hWnd);
 
-		// Asks for a WM_MOUSEHOVER on one of EVE-O's own windows (the settings window's page list)
-		[DllImport("user32.dll")]
-		public static extern bool TrackMouseEvent(ref TRACKMOUSEEVENT data);
-
 		[DllImport("user32.dll")]
 		public static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint processId);
 

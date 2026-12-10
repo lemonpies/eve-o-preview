@@ -27,7 +27,6 @@ namespace EveOPreview.View
 
 				this._minimizeToTray = value;
 				this._preferencesWindow?.ShowValues();
-				this.UpdateCloseButtonToolTip();
 				this.OptionChanged_Handler(this, EventArgs.Empty);
 			}
 		}
@@ -94,8 +93,6 @@ namespace EveOPreview.View
 			catch (Exception)
 			{
 			}
-
-			this.SyncWindowChromeIcon();
 		}
 
 		public bool EnableClientLayoutTracking

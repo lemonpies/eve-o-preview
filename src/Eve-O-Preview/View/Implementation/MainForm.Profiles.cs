@@ -42,7 +42,6 @@ namespace EveOPreview.View
 		private MockupButton _profileDeleteButton;
 		private MockupButton _profileExportButton;
 		private MockupButton _profileResetButton;
-		private ToolStripMenuItem _profilesTrayMenuItem;
 		private HotkeyInputControl _profileHotkeyControl;
 		private KeyBoxFrame _profileHotkeyFrame;
 		private Label IconLabel;
@@ -330,34 +329,6 @@ namespace EveOPreview.View
 			this.FillProfilesList();
 			this.ShowCardProfile();
 			this.UpdateProfileActionButtons();
-
-			this.RebuildProfilesTrayMenu(this._profileNames, activeName);
-		}
-
-		private void RebuildProfilesTrayMenu(IReadOnlyList<string> names, string activeName)
-		{
-			if (this.NotifyIcon?.ContextMenuStrip == null)
-			{
-				return;
-			}
-
-			if (this._profilesTrayMenuItem == null)
-			{
-				this._profilesTrayMenuItem = new ToolStripMenuItem(LocalizationExtensions.GetString($"{this.Name}.ProfilesTrayMenuItem", "Profiles")) { Name = "ProfilesTrayMenuItem" };
-				this.NotifyIcon.ContextMenuStrip.Items.Insert(0, this._profilesTrayMenuItem);
-			}
-
-			this._profilesTrayMenuItem.DropDownItems.Clear();
-			foreach (string name in names)
-			{
-				string captured = name;
-				ToolStripMenuItem item = new ToolStripMenuItem(name)
-				{
-					Checked = string.Equals(name, activeName, StringComparison.OrdinalIgnoreCase)
-				};
-				item.Click += (sender, e) => this.ProfileActivateRequested?.Invoke(captured);
-				this._profilesTrayMenuItem.DropDownItems.Add(item);
-			}
 		}
 
 		public Action<string> ProfileActivateRequested { get; set; }

@@ -81,6 +81,8 @@ namespace EveOPreview.View
 			this._styledPages.Add(page);
 		}
 
+		// Puts a page in front: in the page host, as the first page its side-menu item hosts, with the page the item has under it (the Overlay
+		// page under the Previews page), the host scrolled to the page asked for
 		private void ActivatePage(int index)
 		{
 			if (index < 0 || index >= this._pages.Count)
@@ -88,6 +90,55 @@ namespace EveOPreview.View
 				return;
 			}
 
+			int hosted = this.HostIndexFor(index);
+			this._selectedPage = index;
+			// The page under the one shown before leaves first, so the new page is laid out alone (with its own page under it), not one under the
+			// other with it: the Intel page was laid out under the Previews item's Overlay page, at the width the stack's scroll bar left and
+			// with the stack's scroll height, which stayed on the host once the Overlay page was hidden (review R8-1: 897 of 888)
+			UserControl companion = this.CompanionOf(this._pages[hosted]);
+			if (companion != this._companionPage)
+			{
+				this.HideCompanionPage();
+			}
+
+			this.ActivateHostedPage(hosted);
+			this.ShowCompanionPage(companion, this._pages[index]);
+		}
+
+		// The page under the hosted one shown (built on its first visit, styled), laid out under it; the one shown before hidden
+		private void ShowCompanionPage(UserControl companion, UserControl asked)
+		{
+			if (companion != this._companionPage)
+			{
+				this.HideCompanionPage();
+			}
+
+			if (companion == null)
+			{
+				return;
+			}
+
+			int index = this._pages.IndexOf(companion);
+			this.EnsurePageBuilt(index);
+			companion = this._pages[index];
+			if (companion.Parent != this._pageHost)
+			{
+				companion.Visible = false;
+				this.WithoutPageLayout(() => this._pageHost.Controls.Add(companion));
+			}
+
+			this.EnsurePageStyled(companion);
+			this._companionPage = companion;
+			companion.Visible = true;
+			this.LayoutPageInHost(this._activePage);
+			if (asked == companion)
+			{
+				this._pageHost.ScrollControlIntoView(companion);
+			}
+		}
+
+		private void ActivateHostedPage(int index)
+		{
 			// Null unless debug mode is on: then nothing is timed
 			PageSwitchTiming timing = this.BeginPageSwitchTiming(index);
 			bool needBuild = !this.IsPageBuilt(this._pageLocaleKeys[index]);
@@ -159,9 +210,9 @@ namespace EveOPreview.View
 						page.Visible = false;
 						this._pageHost.Controls.Add(page);
 					}
-					if (this._pageHost.ClientSize.Width > 0 && this._pageHost.ClientSize.Height > 0 && page.Size != this._pageHost.ClientSize)
+					if (this._pageHost.Width > 0 && this._pageHost.Height > 0 && page.Size != this.HostedPageSize(page))
 					{
-						page.Size = this._pageHost.ClientSize;
+						page.Size = this.HostedPageSize(page);
 					}
 					timing?.Lap(PageStep.Swap);
 					bool styling = (timing != null) && !this._styledPages.Contains(page);
@@ -171,24 +222,20 @@ namespace EveOPreview.View
 					timing?.Lap(PageStep.Swap);
 				});
 
-				// Lay out the new page while the old page is still visible, then flip visibility and clear any stale scroll bars
-				this.LayoutPageInHost(page);
+				// Lay out the new page while the old page is still visible, then flip visibility and clear any stale scroll bars. The new page is the
+				// host's page first: a host resize in its layout lays out the new page, never the old one, which kept a size the new page's scroll
+				// bars gave it
 				this._activePage = page;
+				this.LayoutPageInHost(page);
 				// Only one page of the host is visible, so none needs to be put in front: the pages keep their places in the host
 				page.Visible = true;
 				if (oldPage != null && oldPage != page)
 				{
 					oldPage.Visible = false;
-					if (oldPage == this.OverlayTabPage)
-					{
-						this.CloseDummyPreviewWindow();
-					}
-					else if (oldPage == this._charactersPage)
-					{
-						// The notice stays on the page now (it is no longer taken out of the host), and a label on a hidden page reads Visible false
-						// whatever its own state is: the two labels are set by their own state, the intro and the notice never showing together
-						this.HideCharactersImportedNoticeOnLeaving();
-					}
+					// The Overlay page closes its Dummy preview; the Characters page's notice stays on the page now (it is no longer taken out of the
+					// host), and a label on a hidden page reads Visible false whatever its own state is: the two labels are set by their own state,
+					// the intro and the notice never showing together
+					this.LeftPage(oldPage);
 				}
 				this.ClearUnusedHostScrollBars(page);
 				timing?.Lap(PageStep.Layout);

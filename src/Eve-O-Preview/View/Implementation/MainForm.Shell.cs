@@ -5,22 +5,17 @@ using System.Windows.Forms;
 using EveOPreview.Configuration;
 using EveOPreview.Configuration.Implementation;
 using EveOPreview.View.Controls;
+using EveOPreview.View.Windowless.Pages;
 
 namespace EveOPreview.View
 {
 	public partial class MainForm
 	{
-		private Panel _topBarPanel;
-		private ListBox _navList;
 		private Panel _pageHost;
 		private UserControl _activePage;
-		private Panel _footerPanel;
-		private Label _saveStatusLabel;
 
 		private readonly List<UserControl> _pages = new List<UserControl>();
 		private readonly List<string> _pageLocaleKeys = new List<string>();
-		private readonly List<string> _pageDefaultTitles = new List<string>();
-		private bool _suppressNavEvents;
 		private readonly HashSet<string> _buildingPages = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 		private readonly HashSet<UserControl> _styledPages = new HashSet<UserControl>();
 
@@ -29,25 +24,21 @@ namespace EveOPreview.View
 			this._styledPages.Clear();
 		}
 
-		// Code-built pages (formerly TabPages)
+		// Code-built pages (formerly TabPages). The old Profiles page stays until page 06 is built (deletes it): no side-menu item hosts it
+		// (the Profiles item shows an empty page)
 		private UserControl _profilesPage;
 		public Label AboutIntroLabel { get; private set; }
 
+		// The page the window shows: an index in Pages, or -1 while it shows none (an item that hosts no page yet). Set, the side menu shows
+		// the item that hosts it (SettingsShell.HostedBy)
 		public int SelectedPageIndex
 		{
-			get => this._navList?.SelectedIndex ?? 0;
+			get => this._selectedPage;
 			set
 			{
-				if (this._navList != null && value >= 0 && value < this._navList.Items.Count)
+				if (value >= 0 && value < this._pages.Count)
 				{
-					if (this._navList.SelectedIndex == value)
-					{
-						this.ActivatePage(value);
-					}
-					else
-					{
-						this._navList.SelectedIndex = value;
-					}
+					this.ShowMenuItem(this.MenuItemOfPage(value), value);
 				}
 			}
 		}
@@ -55,21 +46,17 @@ namespace EveOPreview.View
 		public int PageCount => this._pages.Count;
 		public UserControl CurrentPage => (this.SelectedPageIndex >= 0 && this.SelectedPageIndex < this._pages.Count) ? this._pages[this.SelectedPageIndex] : null;
 		public Panel PageHost => this._pageHost;
-		public Panel TopBarPanel => this._topBarPanel;
-		public ListBox NavList => this._navList;
 		public IReadOnlyList<UserControl> Pages => this._pages;
-		public Label SaveStatusLabel => this._saveStatusLabel;
 		public void SendCtrlTab(bool forward) => this.SelectNextPage(forward);
 
 		public Size CurrentWindowSize =>
 			(this.WindowState == FormWindowState.Normal) ? this.Size : this.RestoreBounds.Size;
 
-		public void SetSaveStatus(string status)
+		// The footer's line (the presenter's): kept for the shell built on the window's first show (M2), shown at once once it is
+		public void ShowFooter(FooterLine line, DateTime time = default, string profile = null)
 		{
-			if (this._saveStatusLabel != null)
-			{
-				this._saveStatusLabel.Text = status;
-			}
+			this._footer = (line, time, profile);
+			this._shell?.ShowFooter(line, time, profile);
 		}
 
 		public new Size SizeFromClientSize(Size clientSize) => clientSize;
@@ -80,108 +67,21 @@ namespace EveOPreview.View
 			// and clears WS_MAXIMIZEBOX, while WM_NCCALCSIZE keeps ClientSize == Size.
 			this.FormBorderStyle = FormBorderStyle.None;
 
-			// Top bar: Icon and title on left, search and Minimize/Close buttons on right
-			this._topBarPanel = new Panel
-			{
-				Name = "TopBarPanel",
-				Dock = DockStyle.Top,
-				Height = Ui.Px(this, Ui.TopBarHeight),
-				Padding = new Padding(Ui.Px(this, Ui.Gap), Ui.Px(this, 4), Ui.Px(this, Ui.Gap), Ui.Px(this, 4))
-			};
-
-			this._topBarPanel.Resize += (s, e) => this.UpdateTopBarLayout();
-			this._topBarPanel.Layout += (s, e) => this.UpdateTopBarLayout();
-
-			// Footer: "Saved hh:mm:ss" / "Saving paused"
-			this._footerPanel = new Panel
-			{
-				Name = "FooterPanel",
-				Dock = DockStyle.Bottom,
-				Height = Ui.Px(this, Ui.FooterHeight),
-				Padding = new Padding(Ui.Px(this, Ui.Gap), Ui.Px(this, 2), Ui.Px(this, Ui.Gap), Ui.Px(this, 2))
-			};
-
-			this._saveStatusLabel = new Label
-			{
-				Name = "SaveStatusLabel",
-				Text = string.Empty,
-				AutoSize = true,
-				Location = new Point(Ui.Px(this, Ui.Gap), Ui.Px(this, 4))
-			};
-			this._footerPanel.Controls.Add(this._saveStatusLabel);
-
-			// Left nav list: one-line items with page names from locale
-			this._navList = new NavStripListBox
-			{
-				Name = "NavListBox",
-				Dock = DockStyle.None,
-				Width = Ui.Px(this, Ui.NavStripWidth),
-				IntegralHeight = false,
-				DrawMode = DrawMode.OwnerDrawFixed,
-				ItemHeight = Ui.Px(this, Ui.NavItemHeight),
-				BorderStyle = BorderStyle.None
-			};
-			this._navList.DrawItem += this.NavList_DrawItem;
-			this._navList.SelectedIndexChanged += this.NavList_SelectedIndexChanged;
-			this.InitNavStrip();
-
-			// Page host: Dock = Fill, AutoScroll = true
+			// The old pages' host, laid over the shell's host box (MainForm.WindowlessShell.cs): it scrolls a page that doesn't fit
 			this._pageHost = new PageHostPanel
 			{
 				Name = "PageHostPanel",
-				Dock = DockStyle.Fill,
 				AutoScroll = true
 			};
 			this._pageHost.Resize += (s, e) => this.UpdatePageHostLayout();
 
-			// Add controls in reverse dock order so Fill claims remaining client area
+			// The page host stands in front of the shell's canvas, which fills the window
+			this.InitWindowlessShell();
 			this.Controls.Add(this._pageHost);
-			this.Controls.Add(this._navSpacer);
-			this.Controls.Add(this._footerPanel);
-			this.Controls.Add(this._topBarPanel);
-			// The strip is not docked: it lies over the page (and over the spacer that keeps its place) and slides out over the page
-			this.Controls.Add(this._navList);
-			this.Controls.Add(this._navPinToggle);
-			this.RaiseNavStrip();
+			this.Controls.Add(this._shellCanvas);
 
 			this.InitChrome();
-			this.UpdateTopBarLayout();
 			this.ApplyV6ShellStyle();
-		}
-
-		private bool _updatingTopBarLayout;
-
-		public void UpdateTopBarLayout()
-		{
-			if (this._updatingTopBarLayout || this._topBarPanel == null)
-			{
-				return;
-			}
-
-			this._updatingTopBarLayout = true;
-			try
-			{
-				this.UpdateChromeTopBarLayout();
-			}
-			finally
-			{
-				this._updatingTopBarLayout = false;
-			}
-		}
-
-		private void NavList_DrawItem(object sender, DrawItemEventArgs e)
-		{
-			this.DrawV6NavItem(e);
-		}
-
-		private void NavList_SelectedIndexChanged(object sender, EventArgs e)
-		{
-			if (this._suppressNavEvents)
-			{
-				return;
-			}
-
-			this.ActivatePage(this._navList.SelectedIndex);
 		}
 
 		// Selects the page with this key, building it if it is lazy; does nothing for a key no page has
@@ -292,6 +192,12 @@ namespace EveOPreview.View
 				return;
 			}
 
+			if (this._companionPage != null && page == this._activePage)
+			{
+				this.LayoutStackInHost(page, this._companionPage);
+				return;
+			}
+
 			// (S5): a page with a layout of its own gets the size the host gives it first, and its layout runs once, at that width. It ran
 			// before the page was sized and again after it, when the width changed; now it runs again only when its own layout changed the
 			// minimum so far that the page's width changes with it
@@ -319,10 +225,9 @@ namespace EveOPreview.View
 				});
 			}
 
-			int availW = fitsWithoutScroll ? this._pageHost.Width : this._pageHost.ClientSize.Width;
-			int availH = fitsWithoutScroll ? this._pageHost.Height : this._pageHost.ClientSize.Height;
-			int targetW = Math.Max(minW, availW);
-			int targetH = Math.Max(minH, availH);
+			Size room = this.HostRoom(minW, minH);
+			int targetW = Math.Max(minW, room.Width);
+			int targetH = Math.Max(minH, room.Height);
 
 			Size targetSize = new Size(targetW, targetH);
 			if (page.Size != targetSize)
@@ -352,6 +257,64 @@ namespace EveOPreview.View
 				if (!this._syncingAboutHost && (page.MinimumSize.Width != minW || page.MinimumSize.Height != minH))
 				{
 					this.SyncAboutHost(page);
+				}
+			}
+		}
+
+		// The Previews item's two old pages one under the other (02: "Overlay merged into Previews"; 2026-12-07 09:22Z): each as wide as the host
+		// and at least its own minimum, as tall as its own minimum, the second under the first; the host scrolls the two
+		private bool _restackingPages;
+
+		private void LayoutStackInHost(UserControl page, UserControl under)
+		{
+			int MinW(UserControl p) => p.MinimumSize.Width > 0 ? p.MinimumSize.Width : Ui.Px(this, 560);
+			int MinH(UserControl p) => p.MinimumSize.Height > 0 ? p.MinimumSize.Height : Ui.Px(this, 380);
+
+			// Each runs its own layout at the stack's width first, which sets the minimum height it asks. The width is what the host's vertical
+			// scroll bar leaves when the two ask more height than the host has (the heights they asked last), whatever bar the host shows now,
+			// so nothing stands under the bar, the host never scrolls sideways and the width doesn't follow a bar left from before (review
+			// R8-1)
+			int Room() => this._pageHost.Width - ((MinH(page) + MinH(under) > this._pageHost.Height) ? SystemInformation.GetVerticalScrollBarWidthForDpi(this._pageHost.DeviceDpi) : 0);
+			int width = Math.Max(Math.Max(MinW(page), MinW(under)), Room());
+			foreach (UserControl part in new[] { page, under })
+			{
+				if (part.Width != width)
+				{
+					this.WithoutPageLayout(() =>
+					{
+						part.Width = width;
+						part.PerformLayout();
+					});
+				}
+
+				if (this.HasOwnPageLayout(part))
+				{
+					this.RunOwnPageLayout(part);
+				}
+			}
+
+			Point origin = this._pageHost.AutoScrollPosition;
+			Size total = new Size(Math.Max(MinW(page), MinW(under)), MinH(page) + MinH(under));
+			this.WithoutPageLayout(() =>
+			{
+				page.Bounds = new Rectangle(origin.X, origin.Y, width, MinH(page));
+				under.Bounds = new Rectangle(origin.X, origin.Y + page.Height, width, MinH(under));
+				this._pageHost.AutoScrollMinSize = total;
+				page.PerformLayout();
+				under.PerformLayout();
+			});
+
+			// Their layouts at this width asked heights that change whether the bar is there: laid out once more at the width that leaves
+			if (Math.Max(Math.Max(MinW(page), MinW(under)), Room()) != width && !this._restackingPages)
+			{
+				this._restackingPages = true;
+				try
+				{
+					this.LayoutStackInHost(page, under);
+				}
+				finally
+				{
+					this._restackingPages = false;
 				}
 			}
 		}
@@ -391,16 +354,10 @@ namespace EveOPreview.View
 			}
 		}
 
-		// The page at the size the host gives it with the minimum it asked last: the host's size, and its client size when that minimum
-		// makes it scroll
+		// The page at the size the host gives it with the minimum it asked last
 		private void SizePageInHost(UserControl page)
 		{
-			int minW = page.MinimumSize.Width > 0 ? page.MinimumSize.Width : Ui.Px(this, 560);
-			int minH = page.MinimumSize.Height > 0 ? page.MinimumSize.Height : Ui.Px(this, 380);
-			bool fitsWithoutScroll = (minW <= this._pageHost.Width) && (minH <= this._pageHost.Height);
-			Size size = new Size(
-				Math.Max(minW, fitsWithoutScroll ? this._pageHost.Width : this._pageHost.ClientSize.Width),
-				Math.Max(minH, fitsWithoutScroll ? this._pageHost.Height : this._pageHost.ClientSize.Height));
+			Size size = this.HostedPageSize(page);
 			if (page.Size != size)
 			{
 				this.WithoutPageLayout(() =>
@@ -409,6 +366,29 @@ namespace EveOPreview.View
 					page.PerformLayout();
 				});
 			}
+		}
+
+		// The size the host gives a page: the room it has for that page, and at least the minimum the page asked last
+		private Size HostedPageSize(UserControl page)
+		{
+			int minW = page.MinimumSize.Width > 0 ? page.MinimumSize.Width : Ui.Px(this, 560);
+			int minH = page.MinimumSize.Height > 0 ? page.MinimumSize.Height : Ui.Px(this, 380);
+			Size room = this.HostRoom(minW, minH);
+			return new Size(Math.Max(minW, room.Width), Math.Max(minH, room.Height));
+		}
+
+		// The room the host has for a page that asks minW x minH: the host's bounds less the scroll bars that page itself needs, never the client
+		// size the page shown before left (a size taken from that made a page's size depend on the page before it)
+		private Size HostRoom(int minW, int minH)
+		{
+			int barW = SystemInformation.GetVerticalScrollBarWidthForDpi(this._pageHost.DeviceDpi);
+			int barH = SystemInformation.GetHorizontalScrollBarHeightForDpi(this._pageHost.DeviceDpi);
+			bool vertical = minH > this._pageHost.Height;
+			bool horizontal = minW > this._pageHost.Width - (vertical ? barW : 0);
+			// a sideways bar takes height, which can make the page need the upright bar after all, and that one width
+			vertical = vertical || (minH > this._pageHost.Height - (horizontal ? barH : 0));
+			horizontal = horizontal || (minW > this._pageHost.Width - (vertical ? barW : 0));
+			return new Size(this._pageHost.Width - (vertical ? barW : 0), this._pageHost.Height - (horizontal ? barH : 0));
 		}
 
 		private void ClearUnusedHostScrollBars(UserControl page)
@@ -511,7 +491,6 @@ namespace EveOPreview.View
 		{
 			this._pages.Clear();
 			this._pageLocaleKeys.Clear();
-			this._pageDefaultTitles.Clear();
 
 			// Page 1: General (what is per profile: switching, performance, EVE windows)
 			this.RegisterProfileGeneralPage();
@@ -520,7 +499,7 @@ namespace EveOPreview.View
 			this.RegisterCharactersPage();
 
 			// Page 3: Previews
-			this.RegisterPage(this.ThumbnailTabPage, "ThumbnailTabPage", "Previews");
+			this.RegisterPage(this.ThumbnailTabPage, "ThumbnailTabPage");
 			if (this.ThumbnailTabPage != null)
 			{
 				this.ThumbnailTabPage.Resize += (s, e) => this.UpdatePreviewsLayout();
@@ -531,7 +510,7 @@ namespace EveOPreview.View
 			}
 
 			// Page 4: Overlay
-			this.RegisterPage(this.OverlayTabPage, "OverlayTabPage", "Overlay");
+			this.RegisterPage(this.OverlayTabPage, "OverlayTabPage");
 			if (this.OverlayTabPage != null)
 			{
 				this.OverlayTabPage.Resize += (s, e) => this.UpdateOverlayLayout();
@@ -547,12 +526,12 @@ namespace EveOPreview.View
 			// Other programs have no page of their own (GUI G7 step 3): their windows are rows of the Characters page, and an application
 			// row's Other… window holds their settings
 
-			// Page 6: Profiles
+			// Page 6: Profiles (the old page, hosted by no side-menu item until page 06 is built; deletes it)
 			this._profilesPage ??= new UserControl { Name = "ProfilesTabPage" };
-			this.RegisterPage(this._profilesPage, "ProfilesTabPage", "Profiles");
+			this.RegisterPage(this._profilesPage, "ProfilesTabPage");
 
 			// Page 7: Setup (what is app-wide; the page key is still GeneralTabPage)
-			this.RegisterPage(this.GeneralTabPage, "GeneralTabPage", "Setup");
+			this.RegisterPage(this.GeneralTabPage, "GeneralTabPage");
 			if (this.GeneralTabPage != null)
 			{
 				this.GeneralTabPage.Resize += (s, e) => this.UpdateGeneralLayout();
@@ -588,7 +567,7 @@ namespace EveOPreview.View
 				aboutTopPanel.SendToBack();
 			}
 
-			this.RegisterPage(this.AboutTabPage, "AboutTabPage", "About");
+			this.RegisterPage(this.AboutTabPage, "AboutTabPage");
 			if (this.AboutTabPage?.Controls["AboutPanel"] is Panel aboutPanel)
 			{
 				aboutPanel.Controls.Add(this.CreateCcpNoticeLabel());
@@ -605,18 +584,13 @@ namespace EveOPreview.View
 
 			// The window starts on Setup, the one page built at start-up (plan 9.2 rule 1); the presenter moves it to General when it is first shown
 			this.AttachPagesHitTest();
-			this.RefreshNavListTitles();
-			if (this._navList.Items.Count > 0)
-			{
-				this._navList.SelectedIndex = this._pageLocaleKeys.IndexOf("GeneralTabPage");
-			}
 			if (this._pages.Count > 0)
 			{
-				this.ActivatePage(this._pageLocaleKeys.IndexOf("GeneralTabPage"));
+				this.SelectedPageIndex = this._pageLocaleKeys.IndexOf("GeneralTabPage");
 			}
 		}
 
-		private void RegisterPage(UserControl page, string keySuffix, string defaultTitle)
+		private void RegisterPage(UserControl page, string keySuffix)
 		{
 			if (page == null)
 			{
@@ -624,31 +598,6 @@ namespace EveOPreview.View
 			}
 			this._pages.Add(page);
 			this._pageLocaleKeys.Add(keySuffix);
-			this._pageDefaultTitles.Add(defaultTitle ?? keySuffix);
-		}
-
-		public void RefreshNavListTitles()
-		{
-			this._suppressNavEvents = true;
-			this._navList.BeginUpdate();
-			this._navList.Items.Clear();
-
-			for (int i = 0; i < this._pages.Count; i++)
-			{
-				string key = $"MainForm.ContentTabControl.{this._pageLocaleKeys[i]}";
-				string defaultTitle = (i < this._pageDefaultTitles.Count) ? this._pageDefaultTitles[i] : this._pageLocaleKeys[i];
-				string title = LocalizationExtensions.GetString(key, defaultTitle);
-				this._navList.Items.Add(title);
-			}
-
-			// The list names the page the window shows, and none while it shows none. Not the index it had: with nothing selected
-			// that was page 0, highlighted while the window showed another page, and a pick of it then changed no index and showed
-			// nothing (earlier it ended EVE-O). The events are off, so this switches no page
-			this._navList.SelectedIndex = this.HostedPageIndex();
-			this._navList.EndUpdate();
-			this.ApplyNavMetrics();
-			this.RefreshNavPinText();
-			this._suppressNavEvents = false;
 		}
 
 		// The page currently shown in the page host (built pages stay in the host hidden), or null when none is shown
@@ -696,17 +645,12 @@ namespace EveOPreview.View
 			return base.ProcessCmdKey(ref msg, keyData);
 		}
 
+		// Ctrl+Tab and Ctrl+Shift+Tab: the side menu's next or previous item, round
 		private void SelectNextPage(bool forward)
 		{
-			if (this._navList == null || this._navList.Items.Count == 0)
-			{
-				return;
-			}
-
-			int current = this._navList.SelectedIndex;
-			int count = this._navList.Items.Count;
-			int next = forward ? ((current + 1) % count) : ((current - 1 + count) % count);
-			this._navList.SelectedIndex = next;
+			int count = SettingsShell.ItemCount;
+			int current = Math.Max(0, this._shownMenuItem);
+			this.MenuItemChosen(forward ? ((current + 1) % count) : ((current - 1 + count) % count));
 		}
 
 		public void RestoreWindowPlacement(Point location, Size size, bool minimized)
@@ -714,9 +658,8 @@ namespace EveOPreview.View
 			// Restore size if valid, clamped to minimums and screen bounds
 			if (size.Width > 0 && size.Height > 0)
 			{
-				Size wanted = this.WithoutOldAutomaticSize(size);
-				int targetWidth = Math.Max(this.MinimumSize.Width, wanted.Width);
-				int targetHeight = Math.Max(this.MinimumSize.Height, wanted.Height);
+				int targetWidth = Math.Max(this.MinimumSize.Width, size.Width);
+				int targetHeight = Math.Max(this.MinimumSize.Height, size.Height);
 
 				Screen currentScreen = Screen.FromPoint(location);
 				if (currentScreen != null)
