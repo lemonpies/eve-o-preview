@@ -210,9 +210,9 @@ namespace EveOPreview.View
 						page.Visible = false;
 						this._pageHost.Controls.Add(page);
 					}
-					if (this._pageHost.ClientSize.Width > 0 && this._pageHost.ClientSize.Height > 0 && page.Size != this._pageHost.ClientSize)
+					if (this._pageHost.Width > 0 && this._pageHost.Height > 0 && page.Size != this.HostedPageSize(page))
 					{
-						page.Size = this._pageHost.ClientSize;
+						page.Size = this.HostedPageSize(page);
 					}
 					timing?.Lap(PageStep.Swap);
 					bool styling = (timing != null) && !this._styledPages.Contains(page);
@@ -222,9 +222,11 @@ namespace EveOPreview.View
 					timing?.Lap(PageStep.Swap);
 				});
 
-				// Lay out the new page while the old page is still visible, then flip visibility and clear any stale scroll bars
-				this.LayoutPageInHost(page);
+				// Lay out the new page while the old page is still visible, then flip visibility and clear any stale scroll bars. The new page is the
+				// host's page first: a host resize in its layout lays out the new page, never the old one, which kept a size the new page's scroll
+				// bars gave it
 				this._activePage = page;
+				this.LayoutPageInHost(page);
 				// Only one page of the host is visible, so none needs to be put in front: the pages keep their places in the host
 				page.Visible = true;
 				if (oldPage != null && oldPage != page)

@@ -225,10 +225,9 @@ namespace EveOPreview.View
 				});
 			}
 
-			int availW = fitsWithoutScroll ? this._pageHost.Width : this._pageHost.ClientSize.Width;
-			int availH = fitsWithoutScroll ? this._pageHost.Height : this._pageHost.ClientSize.Height;
-			int targetW = Math.Max(minW, availW);
-			int targetH = Math.Max(minH, availH);
+			Size room = this.HostRoom(minW, minH);
+			int targetW = Math.Max(minW, room.Width);
+			int targetH = Math.Max(minH, room.Height);
 
 			Size targetSize = new Size(targetW, targetH);
 			if (page.Size != targetSize)
@@ -355,16 +354,10 @@ namespace EveOPreview.View
 			}
 		}
 
-		// The page at the size the host gives it with the minimum it asked last: the host's size, and its client size when that minimum
-		// makes it scroll
+		// The page at the size the host gives it with the minimum it asked last
 		private void SizePageInHost(UserControl page)
 		{
-			int minW = page.MinimumSize.Width > 0 ? page.MinimumSize.Width : Ui.Px(this, 560);
-			int minH = page.MinimumSize.Height > 0 ? page.MinimumSize.Height : Ui.Px(this, 380);
-			bool fitsWithoutScroll = (minW <= this._pageHost.Width) && (minH <= this._pageHost.Height);
-			Size size = new Size(
-				Math.Max(minW, fitsWithoutScroll ? this._pageHost.Width : this._pageHost.ClientSize.Width),
-				Math.Max(minH, fitsWithoutScroll ? this._pageHost.Height : this._pageHost.ClientSize.Height));
+			Size size = this.HostedPageSize(page);
 			if (page.Size != size)
 			{
 				this.WithoutPageLayout(() =>
@@ -373,6 +366,29 @@ namespace EveOPreview.View
 					page.PerformLayout();
 				});
 			}
+		}
+
+		// The size the host gives a page: the room it has for that page, and at least the minimum the page asked last
+		private Size HostedPageSize(UserControl page)
+		{
+			int minW = page.MinimumSize.Width > 0 ? page.MinimumSize.Width : Ui.Px(this, 560);
+			int minH = page.MinimumSize.Height > 0 ? page.MinimumSize.Height : Ui.Px(this, 380);
+			Size room = this.HostRoom(minW, minH);
+			return new Size(Math.Max(minW, room.Width), Math.Max(minH, room.Height));
+		}
+
+		// The room the host has for a page that asks minW x minH: the host's bounds less the scroll bars that page itself needs, never the client
+		// size the page shown before left (a size taken from that made a page's size depend on the page before it)
+		private Size HostRoom(int minW, int minH)
+		{
+			int barW = SystemInformation.GetVerticalScrollBarWidthForDpi(this._pageHost.DeviceDpi);
+			int barH = SystemInformation.GetHorizontalScrollBarHeightForDpi(this._pageHost.DeviceDpi);
+			bool vertical = minH > this._pageHost.Height;
+			bool horizontal = minW > this._pageHost.Width - (vertical ? barW : 0);
+			// a sideways bar takes height, which can make the page need the upright bar after all, and that one width
+			vertical = vertical || (minH > this._pageHost.Height - (horizontal ? barH : 0));
+			horizontal = horizontal || (minW > this._pageHost.Width - (vertical ? barW : 0));
+			return new Size(this._pageHost.Width - (vertical ? barW : 0), this._pageHost.Height - (horizontal ? barH : 0));
 		}
 
 		private void ClearUnusedHostScrollBars(UserControl page)
