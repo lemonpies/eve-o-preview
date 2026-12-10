@@ -21,6 +21,9 @@ namespace EveOPreview.View.Windowless.Pages
 		/// <summary>The broken settings the line names before "+ {0} more" (06-13, IP53).</summary>
 		internal const int BrokenNamesShown = 3;
 
+		// A found file's date in the Source drop-down, as the mock-up draws it in every language
+		internal const string FileDate = "yyyy-MM-dd HH:mm";
+
 		// The record's views this window shows, by what they draw (the main view and its states 2 to 19)
 		private const string Main = "dialog-import-configuration";
 		private const string NameInvalid = "dialog-import-configuration-dark-660-566-px-grows-20-px-for-refusal-";
@@ -205,9 +208,10 @@ namespace EveOPreview.View.Windowless.Pages
 				this.SetSwitches();
 				if (this._sourceDropDown != null && this._sources.Count > 1)
 				{
+					// a file's date as the mock-up draws it, in every language
 					string language = this.Language;
 					this._sourceDropDown.SetItems(this._sources.Select(s => new DropDownItem(ProfilesPage.Row("4aec5d0a8b", language, s.Path,
-						s.LastModified.ToString("g", CultureInfo.GetCultureInfo(language))))));
+						s.LastModified.ToString(ProfilesImportPreviewWindow.FileDate, CultureInfo.InvariantCulture)))));
 					int at = this._sources.ToList().FindIndex(s => string.Equals(s.Path, report.SourcePath, StringComparison.OrdinalIgnoreCase));
 					this._sourceDropDown.SelectedIndex = Math.Max(at, 0);
 				}
