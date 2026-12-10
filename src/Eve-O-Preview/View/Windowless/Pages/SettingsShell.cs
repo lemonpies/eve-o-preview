@@ -93,8 +93,6 @@ namespace EveOPreview.View.Windowless.Pages
 		private readonly Canvas _canvas;
 		private readonly ViewData _view;
 		private FooterLine _footer;
-		private DateTime _footerTime;
-		private string _footerProfile;
 		private bool _quiet;
 
 		private SettingsShell(Canvas canvas, ViewData view)
@@ -156,17 +154,11 @@ namespace EveOPreview.View.Windowless.Pages
 		/// <summary>The search box closed (Esc, the focus leaving it).</summary>
 		public Action SearchClosed { get; set; }
 
-		/// <summary>The footer's line now.</summary>
-		public FooterLine FooterLine => this._footer;
-
 		/// <summary>
 		/// The settings window's size in a language in logical px, its default and its minimum (README section 3): the size solver's
 		/// (window-sizes.tsv), the drawn 930 x 560 where the table has no row
 		/// </summary>
 		public static SizeF WindowSizeIn(string language) => WindowSizes.Of(WindowName, language) ?? DrawnSize;
-
-		/// <summary>The settings window's size in its canvas's language.</summary>
-		public SizeF WindowSize => SettingsShell.WindowSizeIn(this._canvas.Language);
 
 		/// <summary>Builds the shell's view (page: the window's; 2a and 3a: the search's drawn states) on a canvas, in the canvas's language.</summary>
 		public static SettingsShell Create(Canvas canvas, ViewData view = null)
@@ -300,8 +292,6 @@ namespace EveOPreview.View.Windowless.Pages
 		public void ShowFooter(FooterLine line, DateTime time = default, string profile = null)
 		{
 			this._footer = line;
-			this._footerTime = time;
-			this._footerProfile = profile;
 			if (this.Footer is BoxElement box)
 			{
 				box.TextInk = line == FooterLine.NotSaved || line == FooterLine.HotkeyNotSaved || line == FooterLine.SavingPaused
@@ -320,15 +310,6 @@ namespace EveOPreview.View.Windowless.Pages
 			else
 			{
 				this._canvas.LayOut();
-			}
-		}
-
-		/// <summary>The footer's line again after the shell was built anew (a language change), as it was.</summary>
-		internal void ShowFooterAs(SettingsShell before)
-		{
-			if (before != null && before._footer != FooterLine.None)
-			{
-				this.ShowFooter(before._footer, before._footerTime, before._footerProfile);
 			}
 		}
 

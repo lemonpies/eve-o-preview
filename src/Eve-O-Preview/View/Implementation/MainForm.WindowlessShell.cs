@@ -47,14 +47,8 @@ namespace EveOPreview.View
 			}
 		}
 
-		/// <summary>Whether the shell has been built (the window was shown, or a test read Shell).</summary>
-		public bool ShellBuilt => this._shell != null;
-
 		/// <summary>The side-menu item the window shows (-1: none yet).</summary>
 		public int ShownMenuItem => this._shownMenuItem;
-
-		/// <summary>The footer's line the presenter gave last.</summary>
-		public FooterLine FooterLine => this._footer.Line;
 
 		// The canvas, made with the window: empty until the first show. The window takes the language's size and the page host its place now
 		private void InitWindowlessShell()
