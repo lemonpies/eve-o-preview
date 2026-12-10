@@ -14,7 +14,7 @@ using Newtonsoft.Json.Linq;
 namespace EveOPreview.Configuration
 {
 	// The settings that are for the whole of EVE-O, not for a profile (client-identity design 2.8, 3.9, 3.10): application preferences
-	// (Theme, ShowAdvancedOptions, KeepMenuOpen, SetupWizardShown, ImportedCharacters; LastPage is a legacy key, read so old files
+	// (Theme, ShowAdvancedOptions, SetupWizardShown, ImportedCharacters; LastPage is a legacy key, read so old files
 	// load, never written), whether to tell login screens
 	// apart by the EVE launcher's log, and what that route learned (LauncherIdentityStore: which character ids are which names,
 	// which characters belong to which account). One small JSON file in %APPDATA%\EVE-O Preview, with a name that doesn't end in .json
@@ -43,7 +43,6 @@ namespace EveOPreview.Configuration
 			[JsonConverter(typeof(LenientEnumConverter))]
 			public AppTheme Theme { get; set; } = AppTheme.Dark;
 			public bool ShowAdvancedOptions { get; set; } = true;
-			public bool KeepMenuOpen { get; set; } = true;
 			public bool TellLoginScreensApart { get; set; }
 			public bool LauncherBackfillDone { get; set; }
 			public bool CheckForUpdates { get; set; } = true;
@@ -130,21 +129,6 @@ namespace EveOPreview.Configuration
 			{
 				this._showAdvancedOptions = value;
 				this._showAdvancedSet = true;
-			}
-		}
-
-		private bool _keepMenuOpen = true;
-		private bool _keepMenuOpenSet;
-
-		// The settings window's page list stays open all the time; off: the player minimized it ("Minimize menu" at the bottom of the
-		// list). On by default (it was off before: a file saved with Off keeps it)
-		public bool KeepMenuOpen
-		{
-			get => this._keepMenuOpen;
-			set
-			{
-				this._keepMenuOpen = value;
-				this._keepMenuOpenSet = true;
 			}
 		}
 
@@ -526,7 +510,6 @@ namespace EveOPreview.Configuration
 				AppVersion = AppVersionStamp.Current,
 				Theme = this.Theme,
 				ShowAdvancedOptions = this.ShowAdvancedOptions,
-				KeepMenuOpen = this.KeepMenuOpen,
 				TellLoginScreensApart = this.TellLoginScreensApart,
 				LauncherBackfillDone = this.LauncherBackfillDone,
 				DisableGameLogFeatures = this.DisableGameLogFeatures,
@@ -570,7 +553,6 @@ namespace EveOPreview.Configuration
 				settings._createdByVersion = data.CreatedByVersion;
 				settings._theme = data.Theme;
 				settings._showAdvancedOptions = data.ShowAdvancedOptions;
-				settings._keepMenuOpen = data.KeepMenuOpen;
 				settings.TellLoginScreensApart = data.TellLoginScreensApart;
 				settings._checkboxSet = false;
 				settings.LauncherBackfillDone = data.LauncherBackfillDone;
@@ -676,11 +658,6 @@ namespace EveOPreview.Configuration
 			if (!this._showAdvancedSet)
 			{
 				this._showAdvancedOptions = older._showAdvancedOptions;
-			}
-
-			if (!this._keepMenuOpenSet)
-			{
-				this._keepMenuOpen = older._keepMenuOpen;
 			}
 
 			this.LauncherBackfillDone |= older.LauncherBackfillDone;

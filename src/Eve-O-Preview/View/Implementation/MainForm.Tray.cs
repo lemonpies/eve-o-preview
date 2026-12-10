@@ -1,0 +1,83 @@
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Windows.Forms;
+using EveOPreview.Configuration.Implementation;
+using EveOPreview.View.Windowless;
+using EveOPreview.View.Windowless.Pages;
+
+namespace EveOPreview.View
+{
+	// The tray icon's menu (TR1-TR27): the engine's TrayMenuWindow, opened at the cursor on a right-click of the tray icon (TR24) with the
+	// rows TrayMenuItems draws; a double-click on the icon still opens the settings window (TR25)
+	public partial class MainForm
+	{
+		private TrayMenuWindow _trayMenu;
+
+		public Func<bool> TrayPreviewsHiddenRequested { get; set; }
+		public Func<bool> TrayHotkeysOnRequested { get; set; }
+		public Action TrayHideAllPreviewsToggled { get; set; }
+		public Action TrayHotkeysToggled { get; set; }
+
+		private void InitTrayMenu()
+		{
+			this.NotifyIcon.MouseUp += this.NotifyIconMouseUp;
+		}
+
+		private void NotifyIconMouseUp(object sender, MouseEventArgs e)
+		{
+			if (e.Button == MouseButtons.Right)
+			{
+				this.OpenTrayMenu(Cursor.Position);
+			}
+		}
+
+		// The menu as it stands now: its ticks read when it opens, in the window's theme, at the window's scale
+		private void OpenTrayMenu(Point cursor)
+		{
+			this._trayMenu?.Close();
+			IReadOnlyList<TrayMenuItem> items = TrayMenuItems.Build(this._profileNames, this._activeProfileName,
+				this.TrayPreviewsHiddenRequested?.Invoke() ?? false, this.TrayHotkeysOnRequested?.Invoke() ?? true);
+			TrayMenuWindow menu = new TrayMenuWindow(items, this.ShellPalette(), LocalizationExtensions.CurrentLanguage, Ui.Dpi(this) / 96f);
+			menu.Chosen += (sender, item) => this.TrayItemChosen(item);
+			menu.FormClosed += (sender, e) =>
+			{
+				if (this._trayMenu == menu)
+				{
+					this._trayMenu = null;
+				}
+			};
+			this._trayMenu = menu;
+			menu.ShowAt(cursor);
+		}
+
+		// A row chosen: a profile is activated (TR4), the two ticked rows toggle what they show (TR10), the last two open the settings window
+		// and close Eve-O-Preview as Restore and Exit did (TR11, TR13)
+		private void TrayItemChosen(TrayMenuItem item)
+		{
+			switch (item.Id)
+			{
+				case TrayMenuItems.HideAllPreviewsId:
+					this.TrayHideAllPreviewsToggled?.Invoke();
+					break;
+				case TrayMenuItems.HotkeysOnId:
+					this.TrayHotkeysToggled?.Invoke();
+					break;
+				case TrayMenuItems.OpenSettingsId:
+					this.RestoreMainForm_Handler(this, EventArgs.Empty);
+					break;
+				case TrayMenuItems.CloseId:
+					this.ApplicationExitRequested?.Invoke();
+					break;
+				default:
+					string profile = TrayMenuItems.ProfileOf(item);
+					if (profile != null)
+					{
+						this.ProfileActivateRequested?.Invoke(profile);
+					}
+
+					break;
+			}
+		}
+	}
+}

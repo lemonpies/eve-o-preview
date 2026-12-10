@@ -12,6 +12,12 @@ namespace EveOPreview.View
 
 		protected override void SetVisibleCore(bool value)
 		{
+			// The shell is built, and its data read, on the window's first show (M2)
+			if (value)
+			{
+				this.EnsureShell();
+			}
+
 			this.FirstShow.OnSetVisible(value, base.SetVisibleCore);
 		}
 	}

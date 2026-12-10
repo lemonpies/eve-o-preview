@@ -233,6 +233,8 @@ namespace EveOPreview.Services
 			return this._thumbnailViews.TryGetValue(handle, out IThumbnailView view) && this._configuration.IsPriorityClient(view.Title);
 		}
 
+		public bool AllPreviewsHidden => this._hideAllPreviews;
+
 		public void ToggleHideAllPreviews()
 		{
 			_hideAllPreviews = !_hideAllPreviews;

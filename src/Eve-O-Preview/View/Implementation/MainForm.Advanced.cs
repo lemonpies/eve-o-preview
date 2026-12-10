@@ -88,20 +88,10 @@ namespace EveOPreview.View
 			}
 		}
 
+		// The window's one size for its language (the shell's, README section 3): Advanced or not, the window opens at it
 		private System.Drawing.Size AutomaticWindowSize(bool advanced)
 		{
-			return advanced
-				? new System.Drawing.Size(Ui.Px(this, Ui.AdvancedWindowWidth) + this.NavPinExtra, Ui.Px(this, Ui.AdvancedWindowHeight))
-				: new System.Drawing.Size(Ui.Px(this, Ui.CompactWindowWidth) + this.NavPinExtra, Ui.Px(this, Ui.CompactWindowHeight));
-		}
-
-		// A player who never resized the window has the old automatic size in the profile, as the window saves its size on close. Kept as it
-		// is, that size would match neither automatic size and count as the player's own, and automatic sizing would stop at every start, so
-		// it opens at today's automatic size. A size set by hand in this session stays: a theme change restores it through here too
-		private System.Drawing.Size WithoutOldAutomaticSize(System.Drawing.Size size)
-		{
-			System.Drawing.Size oldAdvanced = new System.Drawing.Size(Ui.Px(this, Ui.AdvancedWindowWidth) + this.NavPinExtra, Ui.Px(this, Ui.OldAdvancedWindowHeight));
-			return (size == oldAdvanced && !this._userResizedWindow) ? this.AutomaticWindowSize(this.ShowAdvancedOptions) : size;
+			return this.ShellWindowSize();
 		}
 
 		protected override void OnClientSizeChanged(EventArgs e)
@@ -111,9 +101,8 @@ namespace EveOPreview.View
 			{
 				return;
 			}
-			System.Drawing.Size compact = new System.Drawing.Size(Ui.Px(this, Ui.CompactWindowWidth) + this.NavPinExtra, Ui.Px(this, Ui.CompactWindowHeight));
-			System.Drawing.Size advanced = new System.Drawing.Size(Ui.Px(this, Ui.AdvancedWindowWidth) + this.NavPinExtra, Ui.Px(this, Ui.AdvancedWindowHeight));
-			if (this.ClientSize != compact && this.ClientSize != advanced)
+
+			if (this.ClientSize != this.ShellWindowSize())
 			{
 				this._userResizedWindow = true;
 			}
@@ -126,9 +115,8 @@ namespace EveOPreview.View
 			{
 				return;
 			}
-			System.Drawing.Size compact = new System.Drawing.Size(Ui.Px(this, Ui.CompactWindowWidth) + this.NavPinExtra, Ui.Px(this, Ui.CompactWindowHeight));
-			System.Drawing.Size advanced = new System.Drawing.Size(Ui.Px(this, Ui.AdvancedWindowWidth) + this.NavPinExtra, Ui.Px(this, Ui.AdvancedWindowHeight));
-			if (this.ClientSize != compact && this.ClientSize != advanced)
+
+			if (this.ClientSize != this.ShellWindowSize())
 			{
 				this._userResizedWindow = true;
 			}

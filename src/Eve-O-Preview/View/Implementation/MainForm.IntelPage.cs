@@ -41,7 +41,7 @@ namespace EveOPreview.View
 				this._intelPage.Resize += (s, e) => this.UpdateIntelLayout();
 			}
 
-			this.RegisterPage(this._intelPage, MainForm.IntelPage, "Intel");
+			this.RegisterPage(this._intelPage, MainForm.IntelPage);
 		}
 
 		private void InitIntelPage()

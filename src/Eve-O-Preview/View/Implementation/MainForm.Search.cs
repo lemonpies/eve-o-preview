@@ -1,185 +1,117 @@
 using System;
 using System.Collections.Generic;
-using System.Drawing;
-using System.Drawing.Drawing2D;
+using System.Linq;
 using System.Windows.Forms;
 using EveOPreview.Configuration;
 using EveOPreview.Configuration.Implementation;
+using EveOPreview.View.Windowless;
+using EveOPreview.View.Windowless.Pages;
 
 namespace EveOPreview.View
 {
-	// Settings search (settings GUI plan 3.9 and 10.11 P5, step 13a part 2). A magnifier button in the top bar, left of the Active profile
-	// picker, opens a text box beside it with the cursor in it. Each keystroke ranks the SettingControls registry with SettingsSearch and lists
-	// the best results (page › label) under the box. Enter or a click opens the page, scrolls to the control and focuses it (for a setting inside
-	// the CPU cores… or Login screens… window of the General page, opens that window on top of the page and focuses the control in it); an
-	// Advanced result turns the Advanced switch on. No keyboard shortcut: wants Ctrl+F left for other uses.
+	// Settings search (settings GUI plan 3.9 and 10.11 P5, step 13a part 2: the top bar's drawn search, shell-top-bar-search.html). The magnifier puts the
+	// box in its place with the caret in it (SearchBoxElement, SettingsShell). Each keystroke ranks the SettingControls registry with SettingsSearch and
+	// lists the results ("page › setting", the page named as its side-menu item) in the drawn popup under the box, "No settings found" when the word finds
+	// none. Enter or a click opens the page, scrolls to the control and focuses it (for a setting inside the CPU cores… or Login screens… window of the
+	// General page, opens that window on top of the page and focuses the control in it); an Advanced result turns the Advanced switch on. Esc closes the
+	// box; the window hidden to the tray closes it. No keyboard shortcut: wants Ctrl+F left for other uses.
 	public partial class MainForm
 	{
-		private const string SearchPageSeparator = " › ";
-		private const int SearchBoxLogicalWidth = 200;
-		private const int SearchResultsLogicalMinWidth = 320;
 		private const int SearchPageOrderUnknown = 999;
 
-		private Control _searchButton;
-		private TextBox _searchBox;
-		private ListBox _searchResultList;
 		private List<SettingsSearchEntry> _searchEntries;
 		private Dictionary<SettingsSearchEntry, SettingControlEntry> _searchControls;
 		private readonly List<SettingsSearchEntry> _searchHits = new List<SettingsSearchEntry>();
+		// The entry of each result the box showed last for a word, in its order: kept while the box closes, which it does before it says which
+		// result was chosen (SearchBoxElement.Choose)
+		private List<SettingsSearchEntry> _shownSearchEntries = new List<SettingsSearchEntry>();
 		private Control _searchFocusRequest;
-		private bool _searchOpen;
-		private SearchOutsideClickFilter _searchOutsideClickFilter;
 
-		public Control SearchButton => this._searchButton;
-		public TextBox SearchBox => this._searchBox;
-		public ListBox SearchResultList => this._searchResultList;
-		public bool SearchOpen => this._searchOpen;
+		/// <summary>The top bar's search box (shown in the magnifier's place while the search is open).</summary>
+		public SearchBoxElement SearchField => this._shell?.SearchBox;
+
+		public bool SearchOpen => this.SearchField?.Visible == true;
 		public IReadOnlyList<SettingsSearchEntry> SearchHits => this._searchHits;
+
+		// The results of the word typed last, as the box lists them ("page › setting"), one per hit
+		public IReadOnlyList<SearchResult> SearchResults { get; private set; } = Array.Empty<SearchResult>();
 
 		// The control the search last asked to take the focus. An unshown form cannot give a control the focus, so the
 		// tests read this request instead.
 		public Control SearchFocusRequest => this._searchFocusRequest;
 
-		internal void InitSearch()
+		// The window hidden to the tray closes the box with its results, or they would still be open when it comes back
+		private void CloseSearchWhenHidden()
 		{
-			this._searchButton = new SearchIconButton
-			{
-				Name = "SearchSettingsButton",
-				Size = new Size(this.ScaleLogical(28), this.ScaleLogical(24))
-			};
-			this._searchButton.Click += (s, e) => this.OpenSearch();
-
-			this._searchBox = new TextBox
-			{
-				Name = "SearchSettingsBox",
-				Visible = false,
-				TabStop = true
-			};
-			this._searchBox.TextChanged += (s, e) => this.UpdateSearchResults();
-			this._searchBox.KeyDown += (s, e) => this.OnSearchBoxKeyDown(e);
-
-			// The window hidden to the tray closes the box with its list, or they would still be open when it comes back
 			this.VisibleChanged += (s, e) =>
 			{
-				if (!this.Visible && this._searchOpen)
+				if (!this.Visible && this.SearchOpen)
 				{
 					this.CloseSearch();
 				}
 			};
-
-			if (this._topBarPanel != null)
-			{
-				this._topBarPanel.Controls.Add(this._searchButton);
-				this._topBarPanel.Controls.Add(this._searchBox);
-			}
-		}
-
-		internal void RefreshSearchLocalization()
-		{
-			if (this._searchButton == null)
-			{
-				return;
-			}
-
-			string text = LocalizationExtensions.GetString("MainForm.SearchSettings", "Search settings");
-			this._searchButton.AccessibleName = text;
-			this._searchBox.AccessibleName = text;
-			this._searchBox.PlaceholderText = text;
-			if (this._chromeToolTip != null)
-			{
-				this._chromeToolTip.SetToolTip(this._searchButton, text);
-			}
-		}
-
-		// Places the search button, and the box while it is open, left of the profile label. Returns the left edge that the
-		// window title must stay left of. Called from UpdateChromeTopBarLayout.
-		internal int LayoutSearchControls(int profileLabelX, int topBarHeight, int edge)
-		{
-			if ((this._searchButton == null) || (this._searchBox == null))
-			{
-				return profileLabelX;
-			}
-
-			int gap = this.ScaleLogical(Ui.Gap);
-			int buttonWidth = this.ScaleLogical(28);
-			int buttonHeight = this.ScaleLogical(24);
-			int buttonX = Math.Max(0, profileLabelX - gap - buttonWidth);
-			int buttonY = Math.Max(edge, (topBarHeight - buttonHeight) / 2);
-			this._searchButton.Bounds = new Rectangle(buttonX, buttonY, buttonWidth, buttonHeight);
-			int leftEdge = buttonX;
-
-			if (this._searchOpen)
-			{
-				int boxWidth = Math.Min(this.ScaleLogical(SearchBoxLogicalWidth), Math.Max(0, buttonX - gap));
-				int boxX = Math.Max(0, buttonX - gap - boxWidth);
-				int boxHeight = this._searchBox.Height;
-				int boxY = Math.Max(edge, (topBarHeight - boxHeight) / 2);
-				this._searchBox.Bounds = new Rectangle(boxX, boxY, boxWidth, boxHeight);
-				leftEdge = boxX;
-			}
-
-			this.LayoutSearchResults();
-			return leftEdge;
 		}
 
 		internal void OpenSearch()
 		{
-			if ((this._searchButton == null) || (this._searchBox == null))
-			{
-				return;
-			}
-
-			this._searchOpen = true;
-			this._searchBox.Visible = true;
-			this._searchBox.Clear();
-			this.UpdateTopBarLayout();
-			this.InstallSearchOutsideClickFilter();
-			this.RequestSearchFocus(this._searchBox);
+			this.SearchField?.Open();
 		}
 
 		internal void CloseSearch()
 		{
-			if (this._searchBox == null)
+			if (this.SearchOpen)
 			{
-				return;
+				this.SearchField.Close();
 			}
+		}
 
-			this._searchOpen = false;
-			this.RemoveSearchOutsideClickFilter();
+		// The shell's search tells the window what was typed, opened or closed (a language change builds the shell again: bound again)
+		private void BindSearch(SettingsShell shell)
+		{
+			shell.SearchQueryChanged = query => this.UpdateSearchResults();
+			shell.SearchResultChosen = this.SearchResultChosen;
+			shell.SearchClosed = this.SearchClosed;
+		}
+
+		// The box closed (Esc, a result opened, or the window hidden): no hit is kept
+		private void SearchClosed()
+		{
 			this._searchHits.Clear();
-			if (this._searchResultList != null)
-			{
-				this._searchResultList.Items.Clear();
-				this._searchResultList.Visible = false;
-			}
+		}
 
-			this._searchBox.Clear();
-			this._searchBox.Visible = false;
-			this.UpdateTopBarLayout();
+		// A result of the box was opened (Enter or a click): its place among the results the box listed
+		private void SearchResultChosen(int index)
+		{
+			if (index >= 0 && index < this._shownSearchEntries.Count)
+			{
+				this.ChooseSearchEntry(this._shownSearchEntries[index]);
+			}
 		}
 
 		// Opens the page of a result, scrolls to its control and focuses it. An Advanced result turns the Advanced switch on
 		// first, through the checkbox, so that its handler saves the switch as a click does.
 		internal void ChooseSearchResult(int index)
 		{
-			if ((index < 0) || (index >= this._searchHits.Count) || (this._searchControls == null))
+			if ((index >= 0) && (index < this._searchHits.Count))
+			{
+				this.ChooseSearchEntry(this._searchHits[index]);
+			}
+		}
+
+		private void ChooseSearchEntry(SettingsSearchEntry entry)
+		{
+			if (this._searchControls == null || !this._searchControls.TryGetValue(entry, out SettingControlEntry setting))
 			{
 				return;
 			}
 
-			SettingsSearchEntry entry = this._searchHits[index];
-			if (!this._searchControls.TryGetValue(entry, out SettingControlEntry setting))
-			{
-				return;
-			}
-
+			this.CloseSearch();
 			int pageIndex = this.SearchPageIndex(entry.PageName);
 			if (pageIndex < 0)
 			{
 				return;
 			}
 
-			this.CloseSearch();
 			// Navigating to an advanced setting unchecks "Hide advanced options" (Checked = false) so advanced options are shown
 			if (entry.IsAdvanced && !this.ShowAdvancedOptions && (this.ShowAdvancedCheckBox != null))
 			{
@@ -204,17 +136,6 @@ namespace EveOPreview.View
 			if (setting.IsOtherWindow)
 			{
 				this.ShowOtherWindow(setting.ControlName);
-				return;
-			}
-
-			if (setting.ControlName == "NavKeepOpenToggle")
-			{
-				// The toggle at the bottom of the page list: focused as by the keyboard, so the list opens to show it
-				this.RunKeyboardNavigation(() =>
-				{
-					this.RequestSearchFocus(this._navPinToggle);
-					return true;
-				});
 				return;
 			}
 
@@ -319,31 +240,35 @@ namespace EveOPreview.View
 			}
 		}
 
+		// The word typed changed: its results, ranked, in the box's popup
 		private void UpdateSearchResults()
 		{
-			if (!this._searchOpen || (this._searchBox == null))
+			if (!this.SearchOpen)
 			{
 				return;
 			}
 
-			this.EnsureSearchEntries();
+			SearchBoxElement field = this.SearchField;
 			this._searchHits.Clear();
-			IReadOnlyList<SettingsSearchResult> ranked = SettingsSearch.SearchWithScores(this._searchEntries, this._searchBox.Text);
-			ListBox list = this.EnsureSearchResultList();
-			list.BeginUpdate();
-			list.Items.Clear();
-			foreach (SettingsSearchResult hit in ranked)
+			this.SearchResults = Array.Empty<SearchResult>();
+			if (field.Value.Length == 0)
+			{
+				// The word cleared (the box closing clears it too): no results, and the last word's stay known until the box says which was chosen
+				field.Results = Array.Empty<SearchResult>();
+				return;
+			}
+
+			this.EnsureSearchEntries();
+			foreach (SettingsSearchResult hit in SettingsSearch.SearchWithScores(this._searchEntries, field.Value))
 			{
 				this._searchHits.Add(hit.Entry);
-				list.Items.Add(this.SearchResultText(hit.Entry));
 			}
-			list.EndUpdate();
 
-			if (this._searchHits.Count > 0)
-			{
-				list.SelectedIndex = 0;
-			}
-			this.LayoutSearchResults();
+			List<SearchResult> shown = this._searchHits.Select(this.SearchResultOf).ToList();
+			this._shownSearchEntries = this._searchHits.ToList();
+			this.SearchResults = shown;
+			// The box opens its results' popup over a window on screen only (SearchResultsPopup.ShowBelow): a window never shown shows none
+			field.Results = shown;
 		}
 
 		// The registry is read once, on the first search. Labels are read from the locale on each query, so a language
@@ -357,8 +282,9 @@ namespace EveOPreview.View
 
 			this._searchEntries = new List<SettingsSearchEntry>();
 			this._searchControls = new Dictionary<SettingsSearchEntry, SettingControlEntry>(ReferenceEqualityComparer.Instance);
-			// The settings and the controls that explain something (the Previews page's "All mouse actions…")
-			foreach (SettingControlEntry setting in SettingControls.SearchEntries)
+			// The settings and the controls that explain something (the Previews page's "All mouse actions…"). The old Profiles page's settings
+			// are left out: no side-menu item hosts that page (the Profiles item shows an empty page until page 06 is built)
+			foreach (SettingControlEntry setting in SettingControls.SearchEntries.Where(entry => SettingsShell.ItemOf(entry.PageName) >= 0))
 			{
 				SettingControlEntry source = setting;
 				SettingsSearchEntry entry = new SettingsSearchEntry(
@@ -380,95 +306,24 @@ namespace EveOPreview.View
 			}
 		}
 
-		private ListBox EnsureSearchResultList()
+		// A result as the box lists it: the page as its side-menu item names it, the setting's label ("(advanced)" after an Advanced one)
+		private SearchResult SearchResultOf(SettingsSearchEntry entry)
 		{
-			if (this._searchResultList == null)
-			{
-				this._searchResultList = new ListBox
-				{
-					Name = "SearchSettingsResults",
-					BorderStyle = BorderStyle.FixedSingle,
-					IntegralHeight = false,
-					TabStop = false,
-					Visible = false
-				};
-				this._searchResultList.MouseUp += (s, e) => this.OnSearchResultMouseUp(e);
-				this.Controls.Add(this._searchResultList);
-			}
-
-			return this._searchResultList;
-		}
-
-		private void OnSearchResultMouseUp(MouseEventArgs e)
-		{
-			if (e.Button != MouseButtons.Left)
-			{
-				return;
-			}
-
-			this.ChooseSearchResult(this._searchResultList.IndexFromPoint(e.Location));
-		}
-
-		private void OnSearchBoxKeyDown(KeyEventArgs e)
-		{
-			switch (e.KeyCode)
-			{
-				case Keys.Escape:
-					this.CloseSearch();
-					this.RequestSearchFocus(this._searchButton);
-					break;
-
-				case Keys.Enter:
-					this.ChooseSearchResult(this._searchResultList == null ? -1 : Math.Max(0, this._searchResultList.SelectedIndex));
-					break;
-
-				case Keys.Down:
-					this.MoveSearchSelection(1);
-					break;
-
-				case Keys.Up:
-					this.MoveSearchSelection(-1);
-					break;
-
-				default:
-					return;
-			}
-
-			e.Handled = true;
-			e.SuppressKeyPress = true;
-		}
-
-		private void MoveSearchSelection(int step)
-		{
-			if ((this._searchResultList == null) || (this._searchHits.Count == 0))
-			{
-				return;
-			}
-
-			int next = Math.Max(0, Math.Min(this._searchHits.Count - 1, this._searchResultList.SelectedIndex + step));
-			this._searchResultList.SelectedIndex = next;
-		}
-
-		private string SearchResultText(SettingsSearchEntry entry)
-		{
-			string text = this.SearchPageTitle(entry.PageName) + SearchPageSeparator + entry.Label;
+			string text = entry.Label;
 			if (entry.IsAdvanced)
 			{
 				text += " " + LocalizationExtensions.GetString("MainForm.SearchAdvancedSuffix", "(advanced)");
 			}
 
-			return text;
+			return new SearchResult(this.SearchPageTitle(entry.PageName), text);
 		}
 
+		// A page's name in the results: the text of the side-menu item that hosts it (the Overlay page's is Previews)
 		private string SearchPageTitle(string pageName)
 		{
-			int index = this.SearchPageIndex(pageName);
-			if ((index >= 0) && (this._navList != null) && (index < this._navList.Items.Count))
-			{
-				return this._navList.Items[index].ToString();
-			}
-
-			return pageName;
+			int item = SettingsShell.ItemOf(pageName);
+			IReadOnlyList<MenuItemElement> items = this._shell.Menu.Items;
+			return (item >= 0 && item < items.Count) ? items[item].Text : pageName;
 		}
 
 		private int SearchPageIndex(string pageName)
@@ -484,35 +339,11 @@ namespace EveOPreview.View
 			return -1;
 		}
 
+		// The results of equal rank in the side menu's order of the pages
 		private int SearchPageOrder(string pageName)
 		{
-			int index = this.SearchPageIndex(pageName);
-			return (index >= 0) ? index + 1 : SearchPageOrderUnknown;
-		}
-
-		// Places the result list under the box, right-aligned to the search button and as wide as the box, on top of the page.
-		private void LayoutSearchResults()
-		{
-			ListBox list = this._searchResultList;
-			if ((list == null) || (this._searchButton == null) || (this._topBarPanel == null))
-			{
-				return;
-			}
-
-			if (!this._searchOpen || (this._searchHits.Count == 0))
-			{
-				list.Visible = false;
-				return;
-			}
-
-			Point origin = this._topBarPanel.Location;
-			int right = origin.X + this._searchButton.Right;
-			int left = origin.X + this._searchBox.Left;
-			int width = Math.Max(this.ScaleLogical(SearchResultsLogicalMinWidth), right - left);
-			int height = (list.ItemHeight * this._searchHits.Count) + this.ScaleLogical(4);
-			list.Bounds = new Rectangle(Math.Max(0, right - width), origin.Y + this._topBarPanel.Height, width, height);
-			list.Visible = true;
-			list.BringToFront();
+			int item = SettingsShell.ItemOf(pageName);
+			return (item >= 0) ? item + 1 : SearchPageOrderUnknown;
 		}
 
 		// A container (the option-button panels, the anchor and colour panels, the core mask picker) takes no focus itself, so the
@@ -554,145 +385,6 @@ namespace EveOPreview.View
 		{
 			control.Focus();
 			(control as HotkeyInputControl)?.StartCaptureTimeLimit();
-		}
-
-		private void InstallSearchOutsideClickFilter()
-		{
-			if (this._searchOutsideClickFilter != null)
-			{
-				return;
-			}
-
-			this._searchOutsideClickFilter = new SearchOutsideClickFilter(this);
-			Application.AddMessageFilter(this._searchOutsideClickFilter);
-		}
-
-		private void RemoveSearchOutsideClickFilter()
-		{
-			if (this._searchOutsideClickFilter == null)
-			{
-				return;
-			}
-
-			Application.RemoveMessageFilter(this._searchOutsideClickFilter);
-			this._searchOutsideClickFilter = null;
-		}
-
-		// A click elsewhere in the window closes the box while it is empty; a box with text stays open (plan 3.9).
-		// The close runs after the click is handled, so the click itself is not swallowed.
-		internal void OnSearchOutsideClick(IntPtr handle)
-		{
-			if (!this._searchOpen || (this._searchBox == null) || (this._searchBox.TextLength > 0))
-			{
-				return;
-			}
-
-			Control target = Control.FromHandle(handle);
-			if ((target == null) || (target.FindForm() != this))
-			{
-				return;
-			}
-
-			if ((target == this._searchButton) || (target == this._searchBox) || (target == this._searchResultList))
-			{
-				return;
-			}
-
-			this.BeginInvoke(new MethodInvoker(this.CloseSearch));
-		}
-
-		// The magnifier: drawn, so that no image asset is needed (plan 10.11 P5). A Control that acts as a button (Tab,
-		// Space and Enter, a click), not a Button: the top bar's only Buttons are the window's own minimize and close.
-		private sealed class SearchIconButton : Control
-		{
-			public SearchIconButton()
-			{
-				this.SetStyle(ControlStyles.Selectable | ControlStyles.SupportsTransparentBackColor, true);
-				this.TabStop = true;
-				this.BackColor = Color.Transparent;
-				this.AccessibleRole = AccessibleRole.PushButton;
-			}
-
-			protected override void OnKeyDown(KeyEventArgs e)
-			{
-				base.OnKeyDown(e);
-				if ((e.KeyCode == Keys.Enter) || (e.KeyCode == Keys.Space))
-				{
-					e.Handled = true;
-					e.SuppressKeyPress = true;
-					this.OnClick(EventArgs.Empty);
-				}
-			}
-
-			protected override void OnGotFocus(EventArgs e)
-			{
-				base.OnGotFocus(e);
-				this.Invalidate();
-			}
-
-			protected override void OnLostFocus(EventArgs e)
-			{
-				base.OnLostFocus(e);
-				this.Invalidate();
-			}
-
-			protected override void OnPaint(PaintEventArgs pevent)
-			{
-				base.OnPaint(pevent);
-
-				Graphics g = pevent.Graphics;
-				SmoothingMode previous = g.SmoothingMode;
-				g.SmoothingMode = SmoothingMode.AntiAlias;
-
-				float width = this.ClientSize.Width;
-				float height = this.ClientSize.Height;
-				float side = Math.Min(width, height);
-				float radius = side * 0.22f;
-				float centerX = width * 0.44f;
-				float centerY = height * 0.42f;
-				float offset = radius * 0.71f;
-
-				using (Pen pen = new Pen(this.ForeColor, Math.Max(1.5f, side / 12f)))
-				{
-					g.DrawEllipse(pen, centerX - radius, centerY - radius, radius * 2f, radius * 2f);
-					g.DrawLine(pen, centerX + offset, centerY + offset, centerX + (side * 0.32f), centerY + (side * 0.32f));
-				}
-
-				g.SmoothingMode = previous;
-				if (this.Focused)
-				{
-					ControlPaint.DrawFocusRectangle(g, new Rectangle(0, 0, this.ClientSize.Width - 1, this.ClientSize.Height - 1));
-				}
-			}
-		}
-
-		// Receives the window's mouse-button messages while the box is open (Application.AddMessageFilter). It reads them
-		// only; it never handles or sends them.
-		private sealed class SearchOutsideClickFilter : IMessageFilter
-		{
-			private const int WM_LBUTTONDOWN = 0x0201;
-			private const int WM_RBUTTONDOWN = 0x0204;
-			private const int WM_MBUTTONDOWN = 0x0207;
-			private const int WM_NCLBUTTONDOWN = 0x00A1;
-			private const int WM_NCRBUTTONDOWN = 0x00A4;
-
-			private readonly MainForm _form;
-
-			public SearchOutsideClickFilter(MainForm form)
-			{
-				this._form = form;
-			}
-
-			public bool PreFilterMessage(ref Message m)
-			{
-				if ((m.Msg == WM_LBUTTONDOWN) || (m.Msg == WM_RBUTTONDOWN) || (m.Msg == WM_MBUTTONDOWN) ||
-					(m.Msg == WM_NCLBUTTONDOWN) || (m.Msg == WM_NCRBUTTONDOWN))
-				{
-					this._form.OnSearchOutsideClick(m.HWnd);
-				}
-
-				return false;
-			}
 		}
 	}
 }

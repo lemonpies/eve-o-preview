@@ -235,7 +235,7 @@ namespace EveOPreview.View
 		private void RegisterCharactersPage()
 		{
 			this._charactersPage ??= new UserControl { Name = "CharactersTabPage" };
-			this.RegisterPage(this._charactersPage, "CharactersTabPage", "Characters");
+			this.RegisterPage(this._charactersPage, "CharactersTabPage");
 		}
 
 		// The page is on screen after being shown: the rows are those of the presenter's last push, so the global values in them

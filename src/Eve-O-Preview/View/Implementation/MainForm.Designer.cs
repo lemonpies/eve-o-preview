@@ -19,6 +19,9 @@ namespace EveOPreview.View
 		{
 			if (disposing)
 			{
+				// The window torn down lays out no more: a page disposed leaves the page host, whose scroll bars then go, and the host's new size
+				// would lay the window out again (the old pages scroll in the 802 x 498 host)
+				this.SuspendLayout();
 				this.DisposeChrome();
 				if (this._pages != null)
 				{
@@ -44,10 +47,6 @@ namespace EveOPreview.View
 		private void InitializeComponent()
 		{
 			components = new System.ComponentModel.Container();
-			ToolStripMenuItem RestoreWindowMenuItem;
-			ToolStripMenuItem ExitMenuItem;
-			ToolStripMenuItem TitleMenuItem;
-			ToolStripSeparator SeparatorMenuItem;
 			Panel GeneralSettingsPanel;
 			Panel ThumbnailSettingsPanel;
 			Label OpacityLabel;
@@ -97,11 +96,6 @@ namespace EveOPreview.View
 			VersionLabel = new Label();
 			DocumentationLink = new LinkLabel();
 			NotifyIcon = new NotifyIcon(components);
-			TrayMenu = new ContextMenuStrip(components);
-			RestoreWindowMenuItem = new ToolStripMenuItem();
-			ExitMenuItem = new ToolStripMenuItem();
-			TitleMenuItem = new ToolStripMenuItem();
-			SeparatorMenuItem = new ToolStripSeparator();
 			GeneralTabPage = new UserControl();
 			GeneralSettingsPanel = new Panel();
 			ThumbnailTabPage = new UserControl();
@@ -133,34 +127,7 @@ namespace EveOPreview.View
 			((System.ComponentModel.ISupportInitialize)OverlayLabelOutlineSizeNumericEdit).BeginInit();
 			AboutTabPage.SuspendLayout();
 			AboutPanel.SuspendLayout();
-			TrayMenu.SuspendLayout();
 			SuspendLayout();
-			// 
-			// RestoreWindowMenuItem
-			// 
-			RestoreWindowMenuItem.Name = "RestoreWindowMenuItem";
-			RestoreWindowMenuItem.Size = new Size(153, 22);
-			RestoreWindowMenuItem.Text = "Restore";
-			RestoreWindowMenuItem.Click += RestoreMainForm_Handler;
-			// 
-			// ExitMenuItem
-			// 
-			ExitMenuItem.Name = "ExitMenuItem";
-			ExitMenuItem.Size = new Size(153, 22);
-			ExitMenuItem.Text = "Exit";
-			ExitMenuItem.Click += ExitMenuItemClick_Handler;
-			// 
-			// TitleMenuItem
-			// 
-			TitleMenuItem.Enabled = false;
-			TitleMenuItem.Name = "TitleMenuItem";
-			TitleMenuItem.Size = new Size(153, 22);
-			TitleMenuItem.Text = "EVE-O-Preview";
-			// 
-			// SeparatorMenuItem
-			// 
-			SeparatorMenuItem.Name = "SeparatorMenuItem";
-			SeparatorMenuItem.Size = new Size(150, 6);
 			// 
 			// GeneralTabPage
 			// 
@@ -810,17 +777,9 @@ namespace EveOPreview.View
 			// 
 			// NotifyIcon
 			// 
-			NotifyIcon.ContextMenuStrip = TrayMenu;
 			NotifyIcon.Icon = (Icon)resources.GetObject("NotifyIcon.Icon");
 			NotifyIcon.Text = "EVE-O-Preview";
 			NotifyIcon.MouseDoubleClick += RestoreMainForm_Handler;
-			// 
-			// TrayMenu
-			// 
-			TrayMenu.ImageScalingSize = new Size(24, 24);
-			TrayMenu.Items.AddRange(new ToolStripItem[] { TitleMenuItem, RestoreWindowMenuItem, SeparatorMenuItem, ExitMenuItem });
-			TrayMenu.Name = "contextMenuStrip1";
-			TrayMenu.Size = new Size(154, 76);
 			// 
 			// MainForm
 			// 
@@ -855,14 +814,12 @@ namespace EveOPreview.View
 			AboutTabPage.ResumeLayout(false);
 			AboutPanel.ResumeLayout(false);
 			AboutPanel.PerformLayout();
-			TrayMenu.ResumeLayout(false);
 			ResumeLayout(false);
 
 		}
 
 		#endregion
 		private NotifyIcon NotifyIcon;
-		private ContextMenuStrip TrayMenu;
 		private UserControl GeneralTabPage;
 		private UserControl ThumbnailTabPage;
 		private UserControl OverlayTabPage;

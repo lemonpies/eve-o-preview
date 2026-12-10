@@ -217,7 +217,7 @@ namespace EveOPreview.View
 			else if (groupCountChanged && (groupCount < this._lastFittedGroupCount) && !this._userResizedWindow && this._charactersFitWidened && (this.WindowState == FormWindowState.Normal)
 				&& this.CharactersPageSizesWindow)
 			{
-				int compactWidth = Ui.Px(this, Ui.CompactWindowWidth) + this.NavPinExtra;
+				int compactWidth = this.ShellWindowSize().Width;
 				if ((this.ClientSize.Width > compactWidth) && (deficit < 0))
 				{
 					// The room the columns leave, as far as the frame leaves it too

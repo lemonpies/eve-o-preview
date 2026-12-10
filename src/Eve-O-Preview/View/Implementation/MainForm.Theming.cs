@@ -9,12 +9,9 @@ namespace EveOPreview.View
 {
 	public partial class MainForm
 	{
-		private ToolStripMenuItem _darkModeTrayItem;
-		private bool _suppressThemeEvents;
 		private AppTheme _currentTheme = AppTheme.Dark;
 
 		public Action<AppTheme> ThemeChanged { get; set; }
-		public ToolStripMenuItem DarkModeTrayItem => this._darkModeTrayItem;
 
 		public AppTheme Theme
 		{
@@ -24,12 +21,6 @@ namespace EveOPreview.View
 				// Null unless debug mode is on; the recreation that follows the choice writes the row (RecreateWindow)
 				PageSwitchTiming timing = this.BeginThemeTiming();
 				this._currentTheme = value;
-				this._suppressThemeEvents = true;
-				if (this._darkModeTrayItem != null)
-				{
-					this._darkModeTrayItem.Checked = (value == AppTheme.Dark);
-				}
-				this._suppressThemeEvents = false;
 
 				Ui.CurrentPalette = this.IsEffectiveDarkTheme() ? Ui.DarkPalette : Ui.LightPalette;
 				this.ApplyV6ShellStyle();
@@ -51,26 +42,10 @@ namespace EveOPreview.View
 			}
 		}
 
-		// Adds the tray menu's dark mode toggle and applies the starting theme to the grids. The theme's own choice is in the
-		// Preferences and look window (PreferencesForm.ThemeChoiceControl)
+		// Applies the starting theme to the grids. The theme's choice is in the Preferences and look window (PreferencesForm.ThemeChoiceControl);
+		// the tray menu's Dark Mode item went with the drawn tray menu (TR14)
 		private void InitThemeControls()
 		{
-			if (this.NotifyIcon?.ContextMenuStrip != null)
-			{
-				this._darkModeTrayItem = new ToolStripMenuItem("Dark Mode") { Name = "DarkModeTrayMenuItem" };
-				this._darkModeTrayItem.Checked = (this._currentTheme == AppTheme.Dark);
-				this._darkModeTrayItem.Click += (sender, e) =>
-				{
-					if (!this._suppressThemeEvents)
-					{
-						AppTheme newTheme = (this._currentTheme == AppTheme.Dark) ? AppTheme.Light : AppTheme.Dark;
-						this.Theme = newTheme;
-						this.ThemeChanged?.Invoke(newTheme);
-					}
-				};
-				this.NotifyIcon.ContextMenuStrip.Items.Insert(0, this._darkModeTrayItem);
-			}
-
 			if (MainForm.NeedsDarkThemeFallback() && this.IsEffectiveDarkTheme())
 			{
 				this.ApplyDarkFallbackTheme();
@@ -233,6 +208,12 @@ namespace EveOPreview.View
 		{
 			foreach (Control control in parent.Controls)
 			{
+				// The shell's canvas colours itself and the text boxes behind its drawn faces from its palette
+				if (control is Windowless.Canvas)
+				{
+					continue;
+				}
+
 				ResetSingleControlFallbackTheme(control);
 
 				if (control.HasChildren)
@@ -374,6 +355,12 @@ namespace EveOPreview.View
 		{
 			foreach (Control control in parent.Controls)
 			{
+				// The shell's canvas colours itself and the text boxes behind its drawn faces from its palette
+				if (control is Windowless.Canvas)
+				{
+					continue;
+				}
+
 				ApplySingleControlDarkFallback(control, back, fore, inputBack, inputFore);
 
 				if (control.HasChildren)

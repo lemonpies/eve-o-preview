@@ -14,6 +14,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using System.Windows.Threading;
+using EveOPreview.View.Windowless.Pages;
 
 namespace EveOPreview.Presenters
 {
@@ -44,6 +45,9 @@ namespace EveOPreview.Presenters
 
 		private bool _exitApplication;
 		#endregion
+
+		// The previews' service (one per container); none without a controller
+		private Services.IThumbnailManager Previews() => this.Controller?.Create<Services.IThumbnailManager>();
 
 		public MainFormPresenter(IApplicationController controller, IMainFormView view, IMediator mediator, IThumbnailConfiguration configuration, IConfigurationStorage configurationStorage,
 			Services.IProcessMonitor processMonitor)
@@ -76,6 +80,11 @@ namespace EveOPreview.Presenters
 			this.View.ThumbnailsSizeChanged = this.UserEdit(this.UpdateThumbnailsSize);
 			this.View.DocumentationLinkActivated = this.OpenDocumentationLink;
 			this.View.ApplicationExitRequested = this.ExitApplication;
+			// The previews' service holds both of the tray menu's ticked rows
+			this.View.TrayPreviewsHiddenRequested = () => this.Previews()?.AllPreviewsHidden ?? false;
+			this.View.TrayHotkeysOnRequested = () => this.Previews()?.HotkeysOn ?? true;
+			this.View.TrayHideAllPreviewsToggled = () => this.Previews()?.ToggleHideAllPreviews();
+			this.View.TrayHotkeysToggled = () => this.Previews()?.ToggleHotkeys();
 			this.View.ClientHotkeyChanged = this.UserEdit<string, Keys>(this.SaveClientHotkey);
 			this.View.CycleGroupSelected = this.UserEdit<int>(this.SelectCycleGroup);
 			this.View.CycleGroupAddRequested = this.AddCycleGroupAsking;
@@ -228,11 +237,11 @@ namespace EveOPreview.Presenters
 
 			if (this._configurationStorage.HasUnappliedEdit())
 			{
-				this.View.SetSaveStatus(LocalizationExtensions.GetString("MainForm.SavingPaused", "Saving paused"));
+				this.View.ShowFooter(FooterLine.SavingPaused);
 			}
 			else
 			{
-				this.View.SetSaveStatus(string.Empty);
+				this.View.ShowFooter(FooterLine.None);
 			}
 
 			this.View.SetDocumentationUrl(MainFormPresenter.FORUM_URL);

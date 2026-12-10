@@ -24,6 +24,8 @@ namespace EveOPreview.View
 		public static Font BodyBoldFont => _bodyBoldFont ??= new Font(FontFamily.GenericSansSerif, 8.75f, FontStyle.Bold);
 		public static Font HintFont => _hintFont ??= new Font(FontFamily.GenericSansSerif, 8.0f, FontStyle.Regular);
 
+		// The window's own colours and font (the shell is drawn by its canvas in the theme's palette, MainForm.WindowlessShell.cs) and the old
+		// pages' host's
 		public void ApplyV6ShellStyle()
 		{
 			UiPalette pal = Ui.CurrentPalette;
@@ -31,52 +33,7 @@ namespace EveOPreview.View
 			this.BackColor = pal.WindowBack;
 			this.ForeColor = pal.BodyText;
 			this.Font = BodyFont;
-
-			if (this._topBarPanel != null)
-			{
-				this._topBarPanel.Height = Ui.Px(this, Ui.TopBarHeight);
-				this._topBarPanel.BackColor = pal.TopBarBack;
-				this._topBarPanel.ForeColor = pal.BodyText;
-			}
-
-			if (this.WindowTitleLabel != null)
-			{
-				this.WindowTitleLabel.Font = BodyBoldFont;
-				this.WindowTitleLabel.ForeColor = pal.BodyText;
-			}
-
-			StyleChromeButton(this.WindowMinimizeButton);
-			StyleChromeButton(this.WindowCloseButton);
-
-			if (this._footerPanel != null)
-			{
-				this._footerPanel.Height = Ui.Px(this, Ui.FooterHeight);
-				this._footerPanel.BackColor = pal.FooterBack;
-				this._footerPanel.ForeColor = pal.MutedText;
-			}
-
-			if (this._saveStatusLabel != null)
-			{
-				this._saveStatusLabel.Font = HintFont;
-				this._saveStatusLabel.ForeColor = pal.MutedText;
-			}
-
-			if (this._searchBox != null)
-			{
-				// Set, not left to the system's colour: the system's colour after a switch to the dark theme and back is not the first one
-				this._searchBox.BackColor = pal.InputBack;
-				this._searchBox.ForeColor = pal.BodyText;
-			}
-
-			if (this._navList != null)
-			{
-				this.ApplyNavMetrics();
-				this._navList.ItemHeight = Ui.Px(this, Ui.NavItemHeight);
-				this._navList.Font = BodyFont;
-				this._navList.BackColor = pal.NavBack;
-				this._navList.ForeColor = pal.NavText;
-				this._navList.Invalidate();
-			}
+			this.RefreshShellTheme();
 
 			if (this._pageHost != null)
 			{
@@ -85,27 +42,11 @@ namespace EveOPreview.View
 			}
 		}
 
-		private static void StyleChromeButton(Button button)
-		{
-			if (button == null)
-			{
-				return;
-			}
-
-			button.UseVisualStyleBackColor = false;
-			button.BackColor = Ui.CurrentPalette.TopBarBack;
-			button.ForeColor = Ui.CurrentPalette.BodyText;
-			button.FlatStyle = FlatStyle.Flat;
-			button.FlatAppearance.BorderSize = 0;
-		}
-
-		// The padding of a page. The Profiles page docks its cards on the page, where the cards of the other pages have a margin: the same
-		// room, as padding (by its name, as the page is styled while it is built, before the field holds it)
+		// The padding of a page
 		private Padding PagePaddingOf(UserControl page)
 		{
 			int pad = Ui.Px(this, Ui.PagePadding);
-			int inset = page.Name == "ProfilesTabPage" ? Ui.Px(this, Ui.PageContentInset) : 0;
-			return new Padding(pad + inset, pad, pad + inset, pad);
+			return new Padding(pad);
 		}
 
 		public void ApplyV6PageStyle(UserControl page)
@@ -220,8 +161,7 @@ namespace EveOPreview.View
 				case TextBox text:
 					text.BackColor = pal.InputBack;
 					text.ForeColor = pal.BodyText;
-					// The Profiles page's key box stands in a frame that is its border: a border of its own would make its handle again
-					text.BorderStyle = (text.Parent is KeyBoxFrame) ? BorderStyle.None : BorderStyle.FixedSingle;
+					text.BorderStyle = BorderStyle.FixedSingle;
 					break;
 				case DataGridView grid:
 					StyleV6Grid(grid);
@@ -255,46 +195,6 @@ namespace EveOPreview.View
 			Padding m = control.Margin;
 			// Half of the gap above and half below: two stacked rows are Ui.RowGap apart (check boxes had Ui.RowGap each)
 			control.Margin = new Padding(m.Left, Ui.RowGap / 2, m.Right, Ui.RowGap / 2);
-		}
-
-		// The font a page name or the toggle's text is drawn: the page list's own font, which the window's DPI scales (S2: it was the static
-		// body font, so a 150 % window drew the names at the 100 % size), shrunk only when the text neither stands on one line in the room nor
-		// wraps inside it. The smaller sizes it tries are the body font's (8.25 to 6.5 pt) at the list font's scale
-		internal Font GetNavItemFont(string text, bool bold, int availableWidth, int availableHeight)
-		{
-			Font listFont = this._navList?.Font ?? BodyFont;
-			FontStyle style = bold ? FontStyle.Bold : FontStyle.Regular;
-			float scale = listFont.SizeInPoints / BodyFont.SizeInPoints;
-			using Font baseFont = new Font(listFont.FontFamily, listFont.SizeInPoints, style);
-			Size singleSize = TextRenderer.MeasureText(text, baseFont, new Size(int.MaxValue, int.MaxValue), TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine);
-			if (singleSize.Width <= availableWidth)
-			{
-				return new Font(baseFont.FontFamily, baseFont.SizeInPoints, baseFont.Style);
-			}
-
-			Size wrappedSize = TextRenderer.MeasureText(text, baseFont, new Size(availableWidth, int.MaxValue), TextFormatFlags.NoPrefix | TextFormatFlags.WordBreak);
-			if (wrappedSize.Height <= availableHeight && wrappedSize.Width <= availableWidth)
-			{
-				return new Font(baseFont.FontFamily, baseFont.SizeInPoints, baseFont.Style);
-			}
-
-			for (float size = 8.25f; size >= 6.5f; size -= 0.5f)
-			{
-				Font candidate = new Font(FontFamily.GenericSansSerif, size * scale, style);
-				Size sz = TextRenderer.MeasureText(text, candidate, new Size(availableWidth, int.MaxValue), TextFormatFlags.NoPrefix | TextFormatFlags.WordBreak);
-				if (sz.Height <= availableHeight && sz.Width <= availableWidth)
-				{
-					return candidate;
-				}
-				Size singleSz = TextRenderer.MeasureText(text, candidate, new Size(int.MaxValue, int.MaxValue), TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine);
-				if (singleSz.Width <= availableWidth)
-				{
-					return candidate;
-				}
-				candidate.Dispose();
-			}
-
-			return new Font(FontFamily.GenericSansSerif, 6.5f * scale, style);
 		}
 
 		public static Rectangle GetCardTitleRectangle(GroupBox group, Graphics g = null)
@@ -455,77 +355,6 @@ namespace EveOPreview.View
 				int halfGap = Ui.Px(this, Math.Max(1, Ui.GroupGap / 2));
 				panel.Padding = new Padding(halfGap);
 			}
-		}
-
-		private void DrawV6NavItem(DrawItemEventArgs e)
-		{
-			if (this._navList == null || e.Index < 0 || e.Index >= this._navList.Items.Count)
-			{
-				return;
-			}
-
-			UiPalette pal = Ui.CurrentPalette;
-			bool selected = (e.State & DrawItemState.Selected) == DrawItemState.Selected;
-			Rectangle bounds = e.Bounds;
-			Graphics g = e.Graphics;
-
-			g.FillRectangle(pal.NavBackBrush, bounds);
-
-			// The page under the pointer: the soft highlight (the selected page keeps its own look)
-			bool hovered = !selected && e.Index == this.NavStrip.HoverIndex;
-			if (hovered)
-			{
-				g.FillRectangle(pal.NavHoverBackBrush, bounds);
-			}
-
-			if (selected)
-			{
-				g.FillRectangle(pal.NavSelectedBackBrush, bounds);
-
-				// The 3 px pill with rounded ends at the left
-				int pillLeft = bounds.X + Ui.Px(this, 2);
-				int pillTop = bounds.Y + Ui.Px(this, 6);
-				int pillWidth = Ui.Px(this, 3);
-				int pillHeight = bounds.Height - Ui.Px(this, 12);
-				Rectangle pill = new Rectangle(pillLeft, pillTop, pillWidth, pillHeight);
-
-				SmoothingMode previous = g.SmoothingMode;
-				g.SmoothingMode = SmoothingMode.AntiAlias;
-				using (GraphicsPath path = CardControl.CreateRoundedRectanglePath(pill, Math.Max(1, pillWidth / 2)))
-				{
-					g.FillPath(pal.AccentBrush, path);
-				}
-				g.SmoothingMode = previous;
-			}
-
-			// 12x12 drawn glyph
-			int iconSize = Ui.Px(this, 12);
-			int iconX = bounds.X + Ui.Px(this, 7);
-			int iconY = bounds.Y + (bounds.Height - iconSize) / 2;
-			Rectangle iconRect = new Rectangle(iconX, iconY, iconSize, iconSize);
-
-			string pageName = (e.Index < this._pageLocaleKeys.Count) ? this._pageLocaleKeys[e.Index] : string.Empty;
-			DrawV6Glyph(g, pageName, iconRect, selected ? pal.Accent : pal.MutedText);
-
-			// Only the icon shows while the list is the strip; the names are laid out for the open width and the list's edge clips them
-			if (this._navList.Width <= this.NavCollapsedWidth)
-			{
-				return;
-			}
-
-			int textLeft = iconRect.Right + Ui.Px(this, 4);
-			string text = this._navList.Items[e.Index]?.ToString() ?? string.Empty;
-			int availableWidth = Math.Max(1, bounds.X + this.NavExpandedWidth - textLeft - Ui.Px(this, 2));
-			Rectangle textRect = new Rectangle(textLeft, bounds.Y, availableWidth, bounds.Height);
-
-			using Font navFont = this.GetNavItemFont(text, selected, availableWidth, bounds.Height);
-			TextRenderer.DrawText(
-				g,
-				text,
-				navFont,
-				textRect,
-				selected || hovered ? pal.NavSelectedText : pal.NavText,
-				TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix);
 		}
 
 		internal void ApplyPageLocalizationAndStyle(UserControl page, string localePath)

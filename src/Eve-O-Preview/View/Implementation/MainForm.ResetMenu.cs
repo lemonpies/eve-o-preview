@@ -109,10 +109,6 @@ namespace EveOPreview.View
 
 			this.HookResetMenusToPageHost();
 			this.AttachResetMenusToAllPages();
-
-			// The "Keep menu open" toggle is a control of the window itself, not of a page
-			SettingControlEntry pinEntry = SettingControls.Entries.FirstOrDefault(e => e.ControlName == "NavKeepOpenToggle");
-			this.AttachResetMenu(this._navPinToggle, pinEntry);
 		}
 
 		private void ResetContextMenuStrip_Opening(object sender, System.ComponentModel.CancelEventArgs e)
@@ -461,9 +457,6 @@ namespace EveOPreview.View
 				case "ShowAdvancedOptions":
 					this.ShowAdvancedOptions = (bool)entry.DefaultValue;
 					this.ShowAdvancedOptionsChanged?.Invoke((bool)entry.DefaultValue);
-					break;
-				case "KeepMenuOpen":
-					this.SetKeepMenuOpen((bool)entry.DefaultValue, true);
 					break;
 				case "DarkMode":
 					this.Theme = (AppTheme)entry.DefaultValue;
