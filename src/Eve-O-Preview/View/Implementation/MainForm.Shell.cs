@@ -24,9 +24,7 @@ namespace EveOPreview.View
 			this._styledPages.Clear();
 		}
 
-		// Code-built pages (formerly TabPages). The old Profiles page stays until page 06 is built (deletes it): no side-menu item hosts it
-		// (the Profiles item shows an empty page)
-		private UserControl _profilesPage;
+		// Code-built pages (formerly TabPages)
 		public Label AboutIntroLabel { get; private set; }
 
 		// The page the window shows: an index in Pages, or -1 while it shows none (an item that hosts no page yet). Set, the side menu shows
@@ -57,6 +55,7 @@ namespace EveOPreview.View
 		{
 			this._footer = (line, time, profile);
 			this._shell?.ShowFooter(line, time, profile);
+			this._profilesShell?.ShowFooter(line, time, profile);
 		}
 
 		public new Size SizeFromClientSize(Size clientSize) => clientSize;
@@ -75,10 +74,11 @@ namespace EveOPreview.View
 			};
 			this._pageHost.Resize += (s, e) => this.UpdatePageHostLayout();
 
-			// The page host stands in front of the shell's canvas, which fills the window
+			// The page host stands in front of the window's canvases, which fill the window (one shows at a time)
 			this.InitWindowlessShell();
 			this.Controls.Add(this._pageHost);
 			this.Controls.Add(this._shellCanvas);
+			this.Controls.Add(this._profilesCanvas);
 
 			this.InitChrome();
 			this.ApplyV6ShellStyle();
@@ -150,11 +150,6 @@ namespace EveOPreview.View
 							break;
 						case "AboutTabPage":
 							this.UpdateAboutLayout();
-							break;
-						case "ProfilesTabPage":
-							this.InitProfilesTab();
-							this._pages[index] = this._profilesPage;
-							this.RefreshProfilesCardTexts();
 							break;
 					}
 
@@ -323,7 +318,7 @@ namespace EveOPreview.View
 		private bool HasOwnPageLayout(UserControl page)
 		{
 			return page == this.GeneralTabPage || page == this.ThumbnailTabPage || page == this.OverlayTabPage
-				|| page == this._profileGeneralPage || page == this._intelPage || page == this._profilesPage;
+				|| page == this._profileGeneralPage || page == this._intelPage;
 		}
 
 		private void RunOwnPageLayout(UserControl page)
@@ -347,10 +342,6 @@ namespace EveOPreview.View
 			else if (page == this._intelPage)
 			{
 				this.UpdateIntelLayout();
-			}
-			else if (page == this._profilesPage)
-			{
-				this.UpdateProfilesLayout();
 			}
 		}
 
@@ -526,9 +517,7 @@ namespace EveOPreview.View
 			// Other programs have no page of their own (GUI G7 step 3): their windows are rows of the Characters page, and an application
 			// row's Other… window holds their settings
 
-			// Page 6: Profiles (the old page, hosted by no side-menu item until page 06 is built; deletes it)
-			this._profilesPage ??= new UserControl { Name = "ProfilesTabPage" };
-			this.RegisterPage(this._profilesPage, "ProfilesTabPage");
+			// Page 6: Profiles is the drawn page 06 on a canvas of its own (MainForm.ProfilesPage.cs)
 
 			// Page 7: Setup (what is app-wide; the page key is still GeneralTabPage)
 			this.RegisterPage(this.GeneralTabPage, "GeneralTabPage");

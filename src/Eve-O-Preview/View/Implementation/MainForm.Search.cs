@@ -28,7 +28,7 @@ namespace EveOPreview.View
 		private Control _searchFocusRequest;
 
 		/// <summary>The top bar's search box (shown in the magnifier's place while the search is open).</summary>
-		public SearchBoxElement SearchField => this._shell?.SearchBox;
+		public SearchBoxElement SearchField => this.ShownShell?.SearchBox;
 
 		public bool SearchOpen => this.SearchField?.Visible == true;
 		public IReadOnlyList<SettingsSearchEntry> SearchHits => this._searchHits;
@@ -106,6 +106,12 @@ namespace EveOPreview.View
 			}
 
 			this.CloseSearch();
+			if (MainForm.SearchItemOf(entry.PageName) == SettingsShell.ProfilesItem)
+			{
+				this.ShowProfilesSearchHit(setting.ControlName);
+				return;
+			}
+
 			int pageIndex = this.SearchPageIndex(entry.PageName);
 			if (pageIndex < 0)
 			{
@@ -282,9 +288,9 @@ namespace EveOPreview.View
 
 			this._searchEntries = new List<SettingsSearchEntry>();
 			this._searchControls = new Dictionary<SettingsSearchEntry, SettingControlEntry>(ReferenceEqualityComparer.Instance);
-			// The settings and the controls that explain something (the Previews page's "All mouse actions…"). The old Profiles page's settings
-			// are left out: no side-menu item hosts that page (the Profiles item shows an empty page until page 06 is built)
-			foreach (SettingControlEntry setting in SettingControls.SearchEntries.Where(entry => SettingsShell.ItemOf(entry.PageName) >= 0))
+			// The settings and the controls that explain something (the Previews page's "All mouse actions…"), the drawn Profiles page's
+			// two settings included (06 B46)
+			foreach (SettingControlEntry setting in SettingControls.SearchEntries.Where(entry => MainForm.SearchItemOf(entry.PageName) >= 0))
 			{
 				SettingControlEntry source = setting;
 				SettingsSearchEntry entry = new SettingsSearchEntry(
@@ -321,9 +327,16 @@ namespace EveOPreview.View
 		// A page's name in the results: the text of the side-menu item that hosts it (the Overlay page's is Previews)
 		private string SearchPageTitle(string pageName)
 		{
-			int item = SettingsShell.ItemOf(pageName);
+			int item = MainForm.SearchItemOf(pageName);
 			IReadOnlyList<MenuItemElement> items = this._shell.Menu.Items;
 			return (item >= 0 && item < items.Count) ? items[item].Text : pageName;
+		}
+
+		// The side-menu item a setting's page stands under: the Profiles card's two settings keep the page name they were registered on
+		// (ProfilesTabPage, which the drawn page 06 replaced) and stand under the Profiles item (06 B46)
+		private static int SearchItemOf(string pageName)
+		{
+			return string.Equals(pageName, MainForm.ProfilesSearchPageName, StringComparison.Ordinal) ? SettingsShell.ProfilesItem : SettingsShell.ItemOf(pageName);
 		}
 
 		private int SearchPageIndex(string pageName)
@@ -342,7 +355,7 @@ namespace EveOPreview.View
 		// The results of equal rank in the side menu's order of the pages
 		private int SearchPageOrder(string pageName)
 		{
-			int item = SettingsShell.ItemOf(pageName);
+			int item = MainForm.SearchItemOf(pageName);
 			return (item >= 0) ? item + 1 : SearchPageOrderUnknown;
 		}
 

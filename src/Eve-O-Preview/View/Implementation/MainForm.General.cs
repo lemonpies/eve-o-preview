@@ -1,5 +1,6 @@
 using EveOPreview.Configuration.Implementation;
 using EveOPreview.Services.Interop;
+using EveOPreview.View.Windowless.Pages;
 using System;
 using System.Drawing;
 using System.IO;
@@ -9,9 +10,10 @@ namespace EveOPreview.View
 {
 	public partial class MainForm
 	{
-		// The active profile's icon (IconName), which picks its colour square: the page is updated only when it changes (see AppIcon.Set).
-		// it is no longer put on the window or the tray, which keep the original icon (ShowOriginalIcon)
-		private readonly AppIcon _appIcon = new AppIcon(name => Properties.Resources.ResourceManager.GetObject(name) != null);
+		// The active profile's icon (IconName), which picks its colour square: the page is updated only when it changes (see AppIcon.Set). A
+		// name of the Profile icon list's six colours is kept as it is (the list saves them, Palette.SwatchOf) it is no longer put on the
+		// window or the tray, which keep the original icon (ShowOriginalIcon)
+		private readonly AppIcon _appIcon = new AppIcon(name => Properties.Resources.ResourceManager.GetObject(name) != null || ProfilesPage.IsColourId(name));
 
 		private ToolTip _unminimizeNextInCycleToolTip;
 		// Kept here and shown by the "Preferences and look…" window while it is open (MainForm.Preferences.cs)
@@ -53,20 +55,13 @@ namespace EveOPreview.View
 				// the tray always show EVE-O's original icon, whatever profile is active (ShowOriginalIcon)
 				this._appIcon.Applied();
 
-				// The Profiles page's icon box shows the live icon while its card shows the active profile or none (another profile's icon is
-				// that profile's own)
-				if (this.IconCombo != null && !this.CardShowsOtherProfile)
-				{
-					bool suppress = this._suppressEvents;
-					this._suppressEvents = true;
-					this.IconCombo.SelectedItem = this._appIcon.Name ?? AppIcon.DEFAULT_NAME;
-					this._suppressEvents = suppress;
-				}
+				// The Profiles page shows the active profile's colour square and, while it is selected, the icon box
 				if (!string.IsNullOrEmpty(this._activeProfileName))
 				{
 					this.SetProfileIcon(this._activeProfileName, this._appIcon.Name);
 				}
-				this.FillProfilesList();
+
+				this.ShowProfiles();
 			}
 		}
 

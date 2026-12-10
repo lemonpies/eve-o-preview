@@ -10,12 +10,13 @@ using EveOPreview.View.Windowless.Pages;
 namespace EveOPreview.View
 {
 	// the settings window's shell is one windowless canvas built from its recorded data (shell-top-bar-search.html, README sections 5 and 6,
-	// SettingsShell): the top bar (the original icon, the title, the search, minimize and close), the side menu's 8 drawn items, the footer,
-	// and the borderless window's move by its background. Each item hosts its old pages in the page host panel laid over the shell's 802 x
-	// 498 host (SettingsShell.HostedBy, the transition rule of README section 6); Cycle groups and Profiles show an empty page until they
-	// are rebuilt. The window's size is the shell's for its language (window-sizes.tsv), its default and its minimum (README section 3). The
-	// shell is built, and its data read, on the window's first show (M2); the page host is placed before that, from the shell's host insets,
-	// so the old pages are laid out in their place from the start (lesson E-r9-8)
+	// SettingsShell): the top bar (the original icon, the title, the search, minimize and close), the side menu's 8 drawn items, the footer, and
+	// the borderless window's move by its background. Each item hosts its old pages in the page host panel laid over the shell's 802 x 498 host
+	// (SettingsShell.HostedBy, the transition rule of README section 6); Cycle groups shows an empty page until it is rebuilt. Profiles shows the
+	// drawn page 06 on a canvas of its own (MainForm.ProfilesPage.cs): 06's record draws the whole window, the shell round its page. The window's
+	// size is the shell's for its language (window-sizes.tsv), its default and its minimum (README section 3). The shell is built, and its data
+	// read, on the window's first show (M2); the page host is placed before that, from the shell's host insets, so the old pages are laid out in
+	// their place from the start (lesson E-r9-8)
 	public partial class MainForm
 	{
 		private Canvas _shellCanvas;
@@ -53,18 +54,33 @@ namespace EveOPreview.View
 		// The canvas, made with the window: empty until the first show. The window takes the language's size and the page host its place now
 		private void InitWindowlessShell()
 		{
-			this._shellCanvas = new Canvas
+			this._shellCanvas = this.NewWindowCanvas("ShellCanvas");
+			this._profilesCanvas = this.NewWindowCanvas("ProfilesCanvas");
+			this._profilesCanvas.Visible = false;
+			this.CloseSearchWhenHidden();
+			this.SizeWindowForShell();
+		}
+
+		// A canvas that fills the window and draws a record's whole window (the shell's, or a rebuilt page's with the shell round it)
+		private Canvas NewWindowCanvas(string name)
+		{
+			Canvas canvas = new Canvas
 			{
-				Name = "ShellCanvas",
+				Name = name,
 				Dock = DockStyle.Fill,
 				Language = LocalizationExtensions.CurrentLanguage,
 				Palette = this.ShellPalette(),
 			};
-			this._shellCanvas.Resize += (sender, e) => this.ShellCanvasResized();
-			this._shellCanvas.MouseUp += this.ShellCanvasMouseUp;
-			this.CloseSearchWhenHidden();
-			this.SizeWindowForShell();
+			canvas.Resize += (sender, e) => this.ShellCanvasResized(canvas);
+			canvas.MouseUp += this.ShellCanvasMouseUp;
+			return canvas;
 		}
+
+		// The window's canvases: the shell's and the Profiles page's
+		private IEnumerable<Canvas> WindowCanvases => new[] { this._shellCanvas, this._profilesCanvas };
+
+		// The shell the window shows: the Profiles page's round it on the Profiles item, the shell record's on every other
+		private SettingsShell ShownShell => this._shownMenuItem == SettingsShell.ProfilesItem && this._profilesShell != null ? this._profilesShell : this._shell;
 
 		// The shell's palette: the window's theme (the canvas draws in it, and each dialog of the engine in Palette.Current)
 		private Palette ShellPalette()
@@ -105,6 +121,7 @@ namespace EveOPreview.View
 			}
 
 			this._shell.ShowFooter(this._footer.Line, this._footer.Time, this._footer.Profile);
+			this.BuildProfilesCanvas();
 			this.PlacePageHost();
 		}
 
@@ -152,9 +169,9 @@ namespace EveOPreview.View
 		{
 			int dpi = Ui.Dpi(this);
 			float scale = (dpi != this.DeviceDpi) ? dpi / 96f : this._windowScale;
-			if (Math.Abs(scale - this._shellCanvas.EngineScale) > 0.001f)
+			foreach (Canvas canvas in this.WindowCanvases.Where(c => Math.Abs(scale - c.EngineScale) > 0.001f))
 			{
-				this._shellCanvas.UseScale(scale);
+				canvas.UseScale(scale);
 			}
 		}
 
@@ -171,12 +188,12 @@ namespace EveOPreview.View
 			this.PlacePageHost();
 		}
 
-		// The canvas lays its view out again at the window's new size, and the page host follows the shell's host
-		private void ShellCanvasResized()
+		// A canvas lays its view out again at the window's new size, and the page host follows the shell's host
+		private void ShellCanvasResized(Canvas canvas)
 		{
-			this._shellCanvas.LayOut();
-			this._shellCanvas.LayoutHiddenControls();
-			this._shellCanvas.Invalidate();
+			canvas.LayOut();
+			canvas.LayoutHiddenControls();
+			canvas.Invalidate();
 			this.PlacePageHost();
 		}
 
@@ -218,6 +235,8 @@ namespace EveOPreview.View
 			this.CloseSearch();
 			this._shownMenuItem = item;
 			this._shell?.ShowItem(item);
+			this._profilesShell?.ShowItem(item);
+			this.ShowItemCanvas();
 			IReadOnlyList<string> hosted = SettingsShell.HostedBy(item);
 			if (hosted.Count == 0 && page == null)
 			{
@@ -234,22 +253,11 @@ namespace EveOPreview.View
 			this.ActivatePage(page ?? first);
 		}
 
-		// The side-menu item that shows a page of _pages: the one that hosts it. The old Profiles page, which no item hosts until page 06 is
-		// built (deletes it), is shown under the Profiles item when code asks for it by its key
+		// The side-menu item that shows a page of _pages: the one that hosts it
 		private int MenuItemOfPage(int index)
 		{
-			if (index < 0 || index >= this._pages.Count)
-			{
-				return -1;
-			}
-
-			string key = this._pageLocaleKeys[index];
-			int item = SettingsShell.ItemOf(key);
-			return (item < 0 && string.Equals(key, ProfilesPageKey, StringComparison.OrdinalIgnoreCase)) ? SettingsShell.ProfilesItem : item;
+			return index < 0 || index >= this._pages.Count ? -1 : SettingsShell.ItemOf(this._pageLocaleKeys[index]);
 		}
-
-		// The old Profiles page's key among the window's pages
-		internal const string ProfilesPageKey = "ProfilesTabPage";
 
 		// The page host's own page and the one under it are hidden (built pages stay in the host), as ActivatePage hides the page it leaves
 		private void LeaveHostedPages()
@@ -322,7 +330,8 @@ namespace EveOPreview.View
 		// with a frame)
 		private void ShellCanvasMouseUp(object sender, MouseEventArgs e)
 		{
-			Element hit = this._shellCanvas.HitTest(this._shellCanvas.ToLogical(e.Location));
+			Canvas canvas = (Canvas)sender;
+			Element hit = canvas.HitTest(canvas.ToLogical(e.Location));
 			bool onIcon = false;
 			bool onBackground = false;
 			for (Element walk = hit; walk != null; walk = walk.Parent)
@@ -349,7 +358,11 @@ namespace EveOPreview.View
 				return;
 			}
 
-			this._shellCanvas.Language = LocalizationExtensions.CurrentLanguage;
+			foreach (Canvas canvas in this.WindowCanvases)
+			{
+				canvas.Language = LocalizationExtensions.CurrentLanguage;
+			}
+
 			if (this._shell != null)
 			{
 				this.BuildShell();
@@ -363,7 +376,11 @@ namespace EveOPreview.View
 		{
 			if (this._shellCanvas != null)
 			{
-				this._shellCanvas.Palette = this.ShellPalette();
+				Palette palette = this.ShellPalette();
+				foreach (Canvas canvas in this.WindowCanvases)
+				{
+					canvas.Palette = palette;
+				}
 			}
 		}
 	}

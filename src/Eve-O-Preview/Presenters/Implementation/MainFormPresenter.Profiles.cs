@@ -203,7 +203,7 @@ namespace EveOPreview.Presenters
 
 			if (!this._configurationStorage.SetProfileIcon(profileName, iconName))
 			{
-				this.View.ShowMessage(MainFormPresenter.ProfilesTabText("IconNotSaved", "Could not save the icon of profile \"{0}\": its file is locked or can't be written.", profileName));
+				this.View.ShowProfilesMessage(ProfilesMessage.IconNotSaved, profileName);
 			}
 
 			this.PushProfileDetails(this._configurationStorage.GetProfileNames());
@@ -372,6 +372,14 @@ namespace EveOPreview.Presenters
 				return;
 			}
 
+			if (string.Equals(name, this._configurationStorage.ActiveProfileName, StringComparison.OrdinalIgnoreCase))
+			{
+				// The page offers Delete only for a profile that is not the active one; this one became active while its question was open
+				this.View.ShowProfilesMessage(ProfilesMessage.DeleteRefused, name);
+				this.RefreshProfilesView();
+				return;
+			}
+
 			if (!this._configurationStorage.DeleteProfile(name))
 			{
 				this.View.ShowMessage(MainFormPresenter.ProfilesTabText("DeleteFailed", "Could not delete profile \"{0}\". The active profile and the last remaining profile cannot be deleted.", name));
@@ -414,9 +422,8 @@ namespace EveOPreview.Presenters
 				return;
 			}
 
-			this.View.ShowMessage(this._configurationStorage.ExportProfile(path)
-				? MainFormPresenter.ProfilesTabText("ExportDone", "Configuration exported.")
-				: MainFormPresenter.ProfilesTabText("ExportFailed", "Could not export the configuration."));
+			string name = this._configurationStorage.ActiveProfileName;
+			this.View.ShowProfilesMessage(this._configurationStorage.ExportProfile(path) ? ProfilesMessage.Exported : ProfilesMessage.NotExported, name, path);
 		}
 
 		// The Profiles page's import: the file pick, the preview of what comes over, the new profile(s), and the messages. The reading,

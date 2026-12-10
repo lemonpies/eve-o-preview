@@ -85,10 +85,8 @@ namespace EveOPreview.Presenters
 			{
 				this.PushCycleGroupsToView();
 			}
-			if (this.View.IsPageBuilt("ProfilesTabPage"))
-			{
-				this.RefreshProfilesView();
-			}
+			// The drawn Profiles page is always there: its profiles go with every push of the configuration
+			this.RefreshProfilesView();
 			if (this.View.IsPageBuilt("CharactersTabPage"))
 			{
 				this.PushCharactersToView();
@@ -333,11 +331,8 @@ namespace EveOPreview.Presenters
 				this.SaveAppSettingsOrWarn();
 			}
 
-			// --- ProfilesTabPage ---
-			if (this.View.IsPageBuilt("ProfilesTabPage"))
-			{
-				this._configuration.IconName = this.View.IconName;
-			}
+			// The active profile's icon, from the drawn Profiles page, which is always there
+			this._configuration.IconName = this.View.IconName;
 
 			this._configurationStorage.Save();
 

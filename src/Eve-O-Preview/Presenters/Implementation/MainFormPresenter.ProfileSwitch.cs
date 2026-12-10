@@ -4,6 +4,7 @@ using System.Drawing;
 using System.Threading.Tasks;
 using EveOPreview.Configuration.Implementation;
 using EveOPreview.UI.Hotkeys;
+using EveOPreview.View;
 
 namespace EveOPreview.Presenters
 {
@@ -106,7 +107,15 @@ namespace EveOPreview.Presenters
 
 			if (!this.SaveAndSwitchProfile(name, true, out bool unsavedLeft))
 			{
-				this.View.ShowMessage(this.SwitchFailedText(name, unsavedLeft));
+				if (unsavedLeft)
+				{
+					this.View.ShowProfilesMessage(ProfilesMessage.NotActivatedUnsaved, name, this._configurationStorage.ActiveProfileName);
+				}
+				else
+				{
+					this.View.ShowProfilesMessage(ProfilesMessage.NotActivated, name);
+				}
+
 				this.RefreshProfilesView();
 				return;
 			}

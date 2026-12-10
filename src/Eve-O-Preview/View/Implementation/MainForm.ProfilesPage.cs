@@ -1,0 +1,411 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text.RegularExpressions;
+using System.Windows.Forms;
+using EveOPreview.Configuration.Implementation;
+using EveOPreview.View.Windowless;
+using EveOPreview.View.Windowless.Layout;
+using EveOPreview.View.Windowless.Pages;
+
+namespace EveOPreview.View
+{
+	// the Profiles item shows the drawn page 06. Its record draws the whole window, the shell round its page under the shell's own names
+	// (06-profiles.layout.json, view page), so the item has a canvas of its own: the page builds the view with the shell's texts and
+	// SettingsShell.Around binds the shell's parts in it (the side menu, the search, minimize and close, the footer). The window shows the
+	// shell record's canvas on every other item; both are built on the window's first show (M2) and again on a language change. The page is
+	// the presenter's Profiles view (IMainFormView's profile members): its list, its settings block, its dialogs and its messages
+	public partial class MainForm
+	{
+		// The approved rows of the page's messages (ProfilesMessage): title and text (approved-texts.md 06-7a to 06-14)
+		private static readonly Dictionary<ProfilesMessage, (string Title, string Text)> ProfilesMessageRows = new Dictionary<ProfilesMessage, (string Title, string Text)>
+		{
+			[ProfilesMessage.Exported] = ("46d9220ff2", "8e0a3c6063"),
+			[ProfilesMessage.NotExported] = ("93d50e9696", "ceeeffd2f7"),
+			[ProfilesMessage.DeleteRefused] = ("a8ec88b7e5", "0b6ad1fe6d"),
+			[ProfilesMessage.NotActivated] = ("4899c09bea", "d128d7994b"),
+			[ProfilesMessage.NotActivatedUnsaved] = ("4899c09bea", "ba5861bc1d"),
+			[ProfilesMessage.IconNotSaved] = ("5abc2e2f0d", "47cf03ccac"),
+		};
+
+		private Canvas _profilesCanvas;
+		private SettingsShell _profilesShell;
+		private ProfilesPage _profilesView;
+
+		private string _activeProfileName;
+		// The profiles as the presenter gave them, in the list's order; the tray's Profiles submenu lists them too
+		private List<string> _profileNames = new List<string>();
+		private readonly Dictionary<string, Keys> _profileHotkeys = new Dictionary<string, Keys>(StringComparer.OrdinalIgnoreCase);
+		// The icon a profile names, as the presenter sent it or as its file was read: it picks the profile's colour square
+		private readonly Dictionary<string, string> _profileIcons = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+
+		/// <summary>The Profiles item's canvas: page 06's whole window (test seam).</summary>
+		internal Canvas ProfilesCanvas => this._profilesCanvas;
+
+		/// <summary>The drawn Profiles page, built on the window's first show (M2); a test of a window never shown has it built here (test seam).</summary>
+		internal ProfilesPage ProfilesView
+		{
+			get
+			{
+				this.EnsureShell();
+				return this._profilesView;
+			}
+		}
+
+		public Action<string> ProfileActivateRequested { get; set; }
+		public Action ProfileNewRequested { get; set; }
+		public Action ProfileDuplicateRequested { get; set; }
+		public Action<string> ProfileRenameRequested { get; set; }
+		public Action<string> ProfileDeleteRequested { get; set; }
+		public Action ProfileResetRequested { get; set; }
+		public Action ProfileExportRequested { get; set; }
+		public Action<string> ProfileImportRequested { get; set; }
+		public Func<IReadOnlyList<Configuration.Import.DiscoveredConfigFile>> DiscoveredImportFilesRequested { get; set; }
+		public Action<string> ProfileSelected { get; set; }
+		public Action<string, Keys> ProfileHotkeyChanged { get; set; }
+		public Action<string, string> ProfileIconChanged { get; set; }
+
+		/// <summary>The profile the list has selected, or null.</summary>
+		public string SelectedProfileName => this._profilesView?.Selected?.Name;
+
+		public void SetProfiles(IReadOnlyList<string> names, string activeName)
+		{
+			this._activeProfileName = activeName;
+			this._profileNames = names?.ToList() ?? new List<string>();
+			this.ShowProfiles();
+		}
+
+		public void SetProfileDetails(IReadOnlyDictionary<string, string> icons, IReadOnlyDictionary<string, Keys> hotkeys)
+		{
+			foreach (KeyValuePair<string, string> pair in icons ?? new Dictionary<string, string>())
+			{
+				this.SetProfileIcon(pair.Key, pair.Value);
+			}
+
+			this._profileHotkeys.Clear();
+			foreach (KeyValuePair<string, Keys> pair in hotkeys ?? new Dictionary<string, Keys>())
+			{
+				this._profileHotkeys[pair.Key] = pair.Value;
+			}
+
+			this.ShowProfiles();
+		}
+
+		// The key the presenter kept for a profile (a key it refused): the key box and the list show it again
+		public void SetProfileHotkey(string profileName, Keys hotkey)
+		{
+			if (string.IsNullOrEmpty(profileName))
+			{
+				return;
+			}
+
+			this._profileHotkeys[profileName] = hotkey;
+			this.ShowProfiles();
+		}
+
+		// The page name the Profiles card's two settings are registered on (SettingControls.RegisterStartPageControls)
+		private const string ProfilesSearchPageName = "ProfilesTabPage";
+
+		// A settings-search hit on the card's icon or hotkey (06 B46): the Profiles item comes to the front with the active profile selected
+		// (the page opens with none, B2, and the card's boxes are off then), and the hit's box takes the keyboard focus
+		private void ShowProfilesSearchHit(string controlName)
+		{
+			this.ShowMenuItem(SettingsShell.ProfilesItem, null);
+			this.SelectProfileInList(this._activeProfileName);
+			this._profilesView?.FocusSearchHit(string.Equals(controlName, "ProfileHotkeyInputControl", StringComparison.Ordinal));
+		}
+
+		public void SelectProfileInList(string name)
+		{
+			string listed = this._profileNames.FirstOrDefault(n => string.Equals(n, name, StringComparison.OrdinalIgnoreCase));
+			if (listed != null)
+			{
+				this._profilesView?.SelectProfile(listed);
+			}
+		}
+
+		public string PromptForProfileName()
+		{
+			return this.AskProfileName(ProfilesPage.NewProfileDialog(LocalizationExtensions.CurrentLanguage, string.Empty));
+		}
+
+		// 06's Duplicate Profile asks for the copy's name only, its field empty as drawn; the presenter copies the profile it names
+		public string PromptForProfileDuplicate(string activeName)
+		{
+			return this.AskProfileName(ProfilesPage.DuplicateProfileDialog(LocalizationExtensions.CurrentLanguage, string.Empty));
+		}
+
+		public string PromptForProfileRename(string currentName)
+		{
+			return this.AskProfileName(ProfilesPage.RenameProfileDialog(LocalizationExtensions.CurrentLanguage, currentName ?? string.Empty));
+		}
+
+		// 06's Reset to Defaults, its message naming the active profile
+		public bool PromptResetToDefaults()
+		{
+			string language = LocalizationExtensions.CurrentLanguage;
+			return this.AskQuestion(ProfilesPage.ResetToDefaultsDialog(language, ProfilesPage.Row("299ef4aaf3", language),
+				ProfilesPage.Row("43e7c41ad5", language, this._activeProfileName ?? string.Empty), ProfilesPage.Row("5397e0583f", language),
+				ProfilesPage.Row("816c52fd2b", language)));
+		}
+
+		// The page's message in the drawn message dialog (README section 6): the approved title and text, OK, the page's menu icon
+		public void ShowProfilesMessage(ProfilesMessage message, params string[] args)
+		{
+			string language = LocalizationExtensions.CurrentLanguage;
+			(string title, string text) = MainForm.ProfilesMessageRows[message];
+			EngineMessages.Show(EngineMessages.BuildMessage(ProfilesPage.Row(title, language), ProfilesPage.Row(text, language, args),
+				ProfilesPage.Row("9ce3bd4224", language), Windowless.IconName.MenuProfiles), this);
+		}
+
+		// Export: Windows' save dialog with the file-type list's approved row (06 B20, FD8); no title or file name is approved, so none is set
+		public string PromptExportPath()
+		{
+			using (SaveFileDialog dialog = new SaveFileDialog())
+			{
+				dialog.Filter = ProfilesPage.Row("b194ad5f18", LocalizationExtensions.CurrentLanguage);
+				return (this.ShowCommonDialog(dialog) == DialogResult.OK) ? dialog.FileName : null;
+			}
+		}
+
+		// Import from config file: Windows' open dialog with the file-type list's approved row (06 B20, FD8)
+		private string PromptImportConfigFile()
+		{
+			using (OpenFileDialog dialog = new OpenFileDialog())
+			{
+				dialog.Filter = ProfilesPage.Row("f7d2eb5103", LocalizationExtensions.CurrentLanguage);
+				dialog.CheckFileExists = true;
+				return (this.ShowCommonDialog(dialog) == DialogResult.OK) ? dialog.FileName : null;
+			}
+		}
+
+		// A name dialog: its text on OK, null on Cancel, Esc or the "x"
+		private string AskProfileName(DialogFromData dialog)
+		{
+			using (dialog.Dialog)
+			{
+				return (dialog.Dialog.ShowOver(this) == DialogResult.OK) ? dialog.Field.TextValue : null;
+			}
+		}
+
+		private bool AskQuestion(DialogFromData dialog)
+		{
+			using (dialog.Dialog)
+			{
+				return dialog.Dialog.ShowOver(this) == DialogResult.OK;
+			}
+		}
+
+		// Builds page 06 on its canvas in the window's language, the shell round it bound as the shell record's is, the item shown and the
+		// footer's line as they are; the page's 1280 form blends its columns as the window is made wider (B5)
+		private void BuildProfilesCanvas()
+		{
+			Canvas canvas = this._profilesCanvas;
+			foreach (Element child in canvas.Root.Children.ToList())
+			{
+				canvas.Root.Remove(child);
+			}
+
+			canvas.Language = LocalizationExtensions.CurrentLanguage;
+			ViewData view = ProfilesPage.Data.View("page");
+			canvas.WideForm = FormBlend.WideFormOf(ProfilesPage.Data, view);
+			this._profilesShell = SettingsShell.Around(canvas, view, texts =>
+			{
+				this._profilesView = ProfilesPage.Build(canvas, view, texts);
+				return this._profilesView.Built;
+			});
+			this._profilesShell.PageChosen = this.MenuItemChosen;
+			this._profilesShell.MinimizeRequested = this.ClickMinimizeButton;
+			this._profilesShell.CloseRequested = this.ClickCloseButton;
+			this.BindSearch(this._profilesShell);
+			if (this._shownMenuItem >= 0)
+			{
+				this._profilesShell.ShowItem(this._shownMenuItem);
+			}
+
+			this._profilesShell.ShowFooter(this._footer.Line, this._footer.Time, this._footer.Profile);
+			this.BindProfilesPage();
+			this.ShowProfiles();
+			this.ShowItemCanvas();
+		}
+
+		// The page's acts as the presenter's events, each after the click's own turn where it may open a dialog (RunAfterClick)
+		private void BindProfilesPage()
+		{
+			ProfilesPage page = this._profilesView;
+			page.NewClicked = () => this.RunAfterClick(() => this.ProfileNewRequested?.Invoke());
+			page.ImportChosen = this.ImportRowChosen;
+			page.ProfilesSelected = name => this.ProfileSelected?.Invoke(name);
+			page.ProfilesActivated = name => this.RunAfterClick(() => this.ProfileActivateRequested?.Invoke(name));
+			page.ActivateClicked = name => this.RunAfterClick(() => this.ProfileActivateRequested?.Invoke(name));
+			page.DuplicateClicked = name => this.RunAfterClick(() => this.ProfileDuplicateRequested?.Invoke());
+			page.RenameClicked = name => this.RunAfterClick(() => this.ProfileRenameRequested?.Invoke(name));
+			page.DeleteClicked = name => this.RunAfterClick(() =>
+			{
+				if (this.AskDeleteProfile(name))
+				{
+					this.ProfileDeleteRequested?.Invoke(name);
+				}
+			});
+			page.IconChanged = this.ProfileIconPicked;
+			page.HotkeyChanged = (name, key) =>
+			{
+				this._profileHotkeys[name] = key;
+				this.ShowProfiles();
+				this.ProfileHotkeyChanged?.Invoke(name, key);
+			};
+			page.ExportActiveClicked = () => this.RunAfterClick(() => this.ProfileExportRequested?.Invoke());
+			page.ResetActiveClicked = () => this.RunAfterClick(() => this.ProfileResetRequested?.Invoke());
+		}
+
+		// Delete in the shape of 06's Reset to Defaults (its checklist: "same shape used for Delete"), its approved rows: "Delete Profile",
+		// the question naming the profile, Yes (red) and No
+		private bool AskDeleteProfile(string name)
+		{
+			string language = LocalizationExtensions.CurrentLanguage;
+			return this.AskQuestion(ProfilesPage.ResetToDefaultsDialog(language, ProfilesPage.Row("a8ec88b7e5", language),
+				ProfilesPage.Row("8f05a0f3fb", language, name), ProfilesPage.Row("5397e0583f", language), ProfilesPage.Row("816c52fd2b", language)));
+		}
+
+		// The Import... menu's rows (part-import-menu): Import from config file opens Windows' open dialog. Import automatically (06 B21) is
+		// 's: until then it imports the first file the presenter finds where configurations are kept
+		private void ImportRowChosen(int row)
+		{
+			this.RunAfterClick(() =>
+			{
+				string path = row == 0 ? this.PromptImportConfigFile() : this.DiscoveredImportFilesRequested?.Invoke()?.FirstOrDefault()?.Path;
+				if (!string.IsNullOrEmpty(path))
+				{
+					this.ProfileImportRequested?.Invoke(path);
+				}
+			});
+		}
+
+		// The icon box edits the selected profile: the live IconName for the active profile (saved with the configuration, as every setting),
+		// that profile's file for another one (through the presenter)
+		private void ProfileIconPicked(string name, int row)
+		{
+			string iconId = ProfilesPage.IconIdAt(row);
+			if (iconId == null)
+			{
+				return;
+			}
+
+			if (string.Equals(name, this._activeProfileName, StringComparison.OrdinalIgnoreCase))
+			{
+				this.IconName = iconId;
+				this.OptionChanged_Handler(this, EventArgs.Empty);
+				return;
+			}
+
+			this.SetProfileIcon(name, iconId);
+			this.ShowProfiles();
+			this.ProfileIconChanged?.Invoke(name, iconId);
+		}
+
+		// The page's list and blocks from the profiles the presenter gave, once the page is built
+		private void ShowProfiles()
+		{
+			this._profilesView?.SetProfiles(this._profileNames.Select(name => new ProfileEntry(name,
+				string.Equals(name, this._activeProfileName, StringComparison.OrdinalIgnoreCase),
+				this.ProfileIconOf(name),
+				this._profileHotkeys.TryGetValue(name, out Keys key) ? key : Keys.None)).ToList());
+		}
+
+		// The canvas of the item shown in front: the Profiles page's on the Profiles item, the shell record's on every other. A keyboard focus
+		// in the canvas left goes to the side menu of the one shown, so the menu's keys go on working. The page opens with nothing selected (B2)
+		private void ShowItemCanvas()
+		{
+			if (this._profilesShell == null)
+			{
+				return;
+			}
+
+			bool profiles = this._shownMenuItem == SettingsShell.ProfilesItem;
+			Canvas shown = profiles ? this._profilesCanvas : this._shellCanvas;
+			Canvas left = profiles ? this._shellCanvas : this._profilesCanvas;
+			if (profiles && !this._profilesCanvas.Visible)
+			{
+				this._profilesView.SelectProfile(null);
+			}
+
+			bool focused = left.ContainsFocus;
+			shown.Visible = true;
+			left.Visible = false;
+			if (focused)
+			{
+				shown.Focus();
+				shown.FocusElement((profiles ? this._profilesShell : this._shell).Menu);
+			}
+		}
+
+		public void SetProfileIcon(string profileName, string iconName)
+		{
+			if (string.IsNullOrEmpty(profileName))
+			{
+				return;
+			}
+
+			this._profileIcons[profileName] = string.IsNullOrEmpty(iconName) ? AppIcon.DEFAULT_NAME : iconName;
+		}
+
+		// The icon of a profile as the page shows it: the live icon for the active profile, the one the presenter sent for another, and when it
+		// sent none, the one the profile's file names (kept, so the file is read once)
+		private string ProfileIconOf(string profileName)
+		{
+			if (string.IsNullOrEmpty(profileName))
+			{
+				return AppIcon.DEFAULT_NAME;
+			}
+
+			if (string.Equals(profileName, this._activeProfileName, StringComparison.OrdinalIgnoreCase))
+			{
+				return string.IsNullOrEmpty(this._appIcon.Name) ? AppIcon.DEFAULT_NAME : this._appIcon.Name;
+			}
+
+			if (this._profileIcons.TryGetValue(profileName, out string icon) && !string.IsNullOrEmpty(icon))
+			{
+				return icon;
+			}
+
+			if (!string.IsNullOrEmpty(this._profilesDirectory))
+			{
+				try
+				{
+					string filePath = Path.Combine(this._profilesDirectory, profileName + ".json");
+					if (File.Exists(filePath))
+					{
+						// A file too big, or without a string IconName, gets the default icon once: it is not read again at every fill of the list
+						string normalized = MainForm.ProfileIconOfFile(filePath);
+						this._profileIcons[profileName] = normalized;
+						return normalized;
+					}
+				}
+				// Moved with the top bar's profile row, as it was: a profile file locked or unreadable for a moment gives the default square now,
+				// and the file is read again at the next fill
+				catch (Exception)
+				{
+				}
+			}
+
+			return AppIcon.DEFAULT_NAME;
+		}
+
+		// The icon a profile file names, with the profile reads' size limit (a file planted in the Profiles folder is not read
+		// whole): the default icon when the file is too big or names none. A file that can't be read throws, as File.ReadAllText
+		internal static string ProfileIconOfFile(string filePath)
+		{
+			if (ConfigurationStorage.TryReadProfileText(filePath, out string content))
+			{
+				Match match = Regex.Match(content, @"""IconName""\s*:\s*""([^""]*)""");
+				if (match.Success && !string.IsNullOrEmpty(match.Groups[1].Value))
+				{
+					return match.Groups[1].Value;
+				}
+			}
+
+			return AppIcon.DEFAULT_NAME;
+		}
+	}
+}

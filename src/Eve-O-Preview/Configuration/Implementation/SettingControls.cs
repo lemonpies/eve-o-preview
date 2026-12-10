@@ -344,11 +344,6 @@ namespace EveOPreview.Configuration
 				return items.Count == 0 ? NoneDefaultText() : string.Join(", ", items);
 			}
 
-			if (this.PropertyName == "IconName")
-			{
-				return MainForm.IconNameText("IconDefault");
-			}
-
 			if (this.PropertyName == "Language")
 			{
 				return LanguageNames.Of((string)this.DefaultValue);
@@ -697,7 +692,9 @@ namespace EveOPreview.Configuration
 			// Language, Theme and Minimize to tray are in the "Preferences and look…" window the Setup page opens (a PreferencesForm made when
 			// the button is clicked): the search opens the window, a right click in it resets
 			Register(new SettingControlEntry("Language", "LanguageCombo", "GeneralTabPage", SettingLevel.Normal, "en-US", c => c.Language, (c, v) => c.Language = (string)v, labelControlName: "LanguageLabel", windowName: SettingControlEntry.PreferencesWindow));
-			Register("IconName", "IconCombo", "ProfilesTabPage", SettingLevel.Normal, "", c => c.IconName, (c, v) => c.IconName = (string)v, labelControlName: "ProfileIconLabel");
+			// The Profiles card's icon and hotkey, for the search (06 B46): the drawn page 06's Profile icon list and key box have no right-click
+			// reset (06 B37), so neither has a setter
+			Register("IconName", "IconCombo", "ProfilesTabPage", SettingLevel.Normal, "", c => c.IconName, labelControlName: "ProfileIconLabel");
 			Register("ProfileHotkeys", "ProfileHotkeyInputControl", "ProfilesTabPage", SettingLevel.Normal, null, c => null, labelControlName: "ProfileHotkeyLabel");
 			// Debug mode, on the Files and logs card of the Setup page's "EVE-O files and logs…" window (the card was on the Profiles page):
 			// the search opens the window. App-wide by design (the app settings file, not the profile): as for DarkMode the registry reads

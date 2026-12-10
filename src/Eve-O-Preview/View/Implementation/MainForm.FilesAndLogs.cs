@@ -17,8 +17,12 @@ namespace EveOPreview.View
 	// controls, names and order it had. The card is made with the window when the button is clicked (the search chooses debug mode) and
 	// disposed with it when it closes (plan 9.2 rule 1): nothing of it exists while the window is closed. What the presenter pushes
 	// (SetStorageDetails, SetDebugMode) is kept here meanwhile, and the card shows it when it is made. Its locale keys are the Setup page's
-	public partial class MainForm
+	public partial class MainForm : IDebugModeView
 	{
+		// The Profiles card's widest content earlier gave the card its own limits: the Files and logs card is never narrower than it (this
+		// file)
+		private const int ProfilesCardMaxContent = 440;
+
 		// The page whose locale block holds the card's texts
 		private const string FilesAndLogsPage = "GeneralTabPage";
 
@@ -659,6 +663,23 @@ namespace EveOPreview.View
 			{
 				// Ignore failure to open folder in explorer (e.g. headless or explorer disabled)
 			}
+		}
+
+		// The width a row of controls needs on one line (a wrapping row: its widest control); the Files and logs window measures its rows with it
+		private int RowNeed(Control row)
+		{
+			if (row == null)
+			{
+				return 0;
+			}
+
+			// An empty proposed size means "no limit", which would measure a wrapping row as one long line
+			if (row is FlowLayoutPanel flow && flow.WrapContents)
+			{
+				return flow.Controls.Cast<Control>().Select(child => child.Width + child.Margin.Horizontal).DefaultIfEmpty(0).Max() + flow.Padding.Horizontal + flow.Margin.Horizontal;
+			}
+
+			return row.GetPreferredSize(Size.Empty).Width + row.Margin.Horizontal;
 		}
 	}
 }

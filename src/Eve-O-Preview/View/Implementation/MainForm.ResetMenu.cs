@@ -446,10 +446,6 @@ namespace EveOPreview.View
 					this.Language = (string)entry.DefaultValue;
 					this.OptionChanged_Handler(this, EventArgs.Empty);
 					break;
-				case "IconName":
-					// The live setting, the active profile's icon (the Profiles page's icon box may show another profile's)
-					this.ResetLiveIconName((string)entry.DefaultValue ?? AppIcon.DEFAULT_NAME);
-					break;
 				case "DebugMode":
 					// As the box's own tick: the presenter saves it and clears the reminder's counts (MainFormPresenter.SaveDebugMode)
 					this.DebugModeChanged?.Invoke((bool)entry.DefaultValue);
