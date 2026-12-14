@@ -293,6 +293,12 @@ namespace EveOPreview.View.Windowless
 		/// </summary>
 		public Token? Outline { get; set; }
 
+		/// <summary>
+		/// The text's colour while the label is disabled (Enabled false, or under a disabled element), as a record draws it disabled (a disabled
+		/// form row's label, .frow.dis .fl: IntelFrowFlText), or null: its own colour in every state
+		/// </summary>
+		public Token? DisabledInk { get; set; }
+
 		public override AccessibleRole Role => AccessibleRole.StaticText;
 
 		/// <summary>Whether the text is cut now: user data wider than its box at the canvas's scale.</summary>
@@ -383,7 +389,7 @@ namespace EveOPreview.View.Windowless
 		{
 			if (this.LayoutLines != null)
 			{
-				(Ink _, Ink _, Ink laid) = Palette.Resolve(ElementKind.Label, this.State, this.Color, this.Color, this.Color);
+				Ink laid = this.StateInk();
 				laid = over ?? ListRowElement.DragTextOf(this, this.Color) ?? laid;
 				if (this.RunInks != null && this.RunInks.Count > 0 && !over.HasValue)
 				{
@@ -399,7 +405,7 @@ namespace EveOPreview.View.Windowless
 
 			if (this.Wrap)
 			{
-				(Ink _, Ink _, Ink wrapped) = Palette.Resolve(ElementKind.Label, this.State, this.Color, this.Color, this.Color);
+				Ink wrapped = this.StateInk();
 				wrapped = over ?? ListRowElement.DragTextOf(this, this.Color) ?? wrapped;
 				context.Wrapped(this.Text, this.Font, wrapped, this.Bounds, this.LineFactor);
 				return;
@@ -413,10 +419,19 @@ namespace EveOPreview.View.Windowless
 				box = new RectangleF(left, box.Top, width, box.Height);
 			}
 
-			(Ink _, Ink _, Ink color) = Palette.Resolve(ElementKind.Label, this.State, this.Color, this.Color, this.Color);
+			Ink color = this.StateInk();
 			// In a dragged row: the ghost's or the lifted row's text (ListRowElement.DragTextOf)
 			color = over ?? ListRowElement.DragTextOf(this, this.Color) ?? color;
 			context.Text(this.Text, this.Font, color, box, this.UserData, this.LineFactor);
+		}
+
+		// The text's colour in its states: its disabled colour while disabled where it has one (DisabledInk), its own else
+		private Ink StateInk()
+		{
+			ElementStates states = this.State;
+			Token drawn = this.DisabledInk.HasValue && (states & ElementStates.Disabled) != 0 ? this.DisabledInk.Value : this.Color;
+			(Ink _, Ink _, Ink ink) = Palette.Resolve(ElementKind.Label, states, drawn, drawn, drawn);
+			return ink;
 		}
 	}
 
