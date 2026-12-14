@@ -80,7 +80,7 @@ namespace EveOPreview.View.Windowless.Pages
 		private static readonly Regex RenamedTo = new Regex(@"^renamed to (?<key>\S+)", RegexOptions.Compiled, RegexTimeout);
 		private static readonly Regex TwoKeyCombo = new Regex(@"^non-modifier combo '(?<combo>.+)' is not supported$", RegexOptions.Compiled, RegexTimeout);
 		private static readonly Regex LeadingCount = new Regex(@"^(?<count>\d+) ", RegexOptions.Compiled, RegexTimeout);
-		private static readonly Regex DefaultFontSize = new Regex(@"^default (?<size>\d+(\.\d+)?pt)$", RegexOptions.Compiled, RegexTimeout);
+		private static readonly Regex DefaultFontSize = new Regex(@"^default (?<size>\d+([.,]\d+)?pt)$", RegexOptions.Compiled, RegexTimeout);
 
 		// The JSON name of a setting whose registration has another name (the historic spelling of CoreAffinity, and the program list of an EVE-O
 		// Plus import)

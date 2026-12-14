@@ -93,9 +93,6 @@ namespace EveOPreview.View.Windowless.Pages
 		/// <summary>The sections switched on.</summary>
 		internal ISet<ProfileImportSection> EnabledSections => new HashSet<ProfileImportSection>(this._sections.Where(s => s.Value).Select(s => s.Key));
 
-		/// <summary>The view shown (a drawn view's name, or the base view a combined state is named as).</summary>
-		internal string ShownView => this.States.Shown?.Name;
-
 		/// <summary>
 		/// The player's answer after Import (or Enter): the name and sections, or the profiles ticked; null while Import can't be pressed (a name
 		/// refused, no profile ticked)
