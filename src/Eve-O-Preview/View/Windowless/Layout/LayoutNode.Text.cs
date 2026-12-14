@@ -289,12 +289,20 @@ namespace EveOPreview.View.Windowless.Layout
 		/// Where the first line box starts below the box's top: the padding and border for a block text; in a flex box, and in a table's cell
 		/// (CSS's vertical-align: middle; 06's import preview, 1174 log 2026-12-09), the text block is placed as the browser placed it: at the
 		/// top, or centred (the mock-ups' rows and cells), then centred in the box's arranged height with the lines it has now, as its flex items
-		/// beside it are (a stretched box kept the English top)
+		/// beside it are (a stretched box kept the English top). A block text whose line holds a run's inline-level box taller than its line box
+		/// (05's and 07's padded, bordered key chip .kbd, 15.5 px on a 12.27 or 13.42 px line) has its first line where the browser put it: the
+		/// line box grows round the chip and the text stands lower on the line's baseline, so its line starts where the record's does
+		/// (RecordedLineTop), that far below the box's top
 		/// </summary>
 		private float FirstLineOffset(float height)
 		{
 			float inset = this.InsetStart(false);
 			bool cell = this.Parent?.Data.Layout == "trow";
+			if (!(this.Text.Flex || cell) && this.Text.Lines.Count > 0 && this.HoldsTallInline())
+			{
+				return this.RecordedLineTop() - this.Floor.Y;
+			}
+
 			if (!(this.Text.Flex || cell) || this.Text.Lines.Count == 0)
 			{
 				return inset;
@@ -310,6 +318,22 @@ namespace EveOPreview.View.Windowless.Layout
 			}
 
 			return inset + ((height - insets - (Math.Max(1, this.Lines.Count) * this.LineHeight)) / 2f);
+		}
+
+		/// <summary>
+		/// The top of the record's first line box: its text's content top (the recorded line) less the half-leading the browser puts above
+		/// the text, floored to a whole px as Blink's CalculateLeadingSpace floors it (MockupText.FallbackBaseline)
+		/// </summary>
+		private float RecordedLineTop()
+		{
+			float[] line = this.Text.Lines[0];
+			return line[1] - (float)Math.Floor((this.LineHeight - (line[3] - line[1])) / 2f);
+		}
+
+		// Whether a run's inline-level box (an inline element the record draws inline-block: a key chip) is taller than the text's line box
+		private bool HoldsTallInline()
+		{
+			return this.Children.Any(c => c.Data.Inline && !c.Data.IsAbsolute && this.Text.Runs.Contains(c.Name) && c.Floor.Height > this.LineHeight);
 		}
 	}
 

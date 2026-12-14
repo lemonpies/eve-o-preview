@@ -346,14 +346,66 @@ namespace EveOPreview.View.Windowless
 
 		public override void Paint(PaintContext context)
 		{
-			this.PaintLook(context, this.BoxFill, this.BoxBorder, this.BoxDashed, null, this.Outline, this.BoxSides);
+			HashSet<string> chips = this.ChipRuns();
+			this.PaintLook(context, this.BoxFill, this.BoxBorder, this.BoxDashed, null, this.Outline, this.BoxSides, chips == null ? null : LabelElement.Only(this.LayoutLines, run => !chips.Contains(run.Element)));
+		}
+
+		/// <summary>
+		/// A filled or bordered chip's run (05's .kbd "Click", 04's .mhl): its box is a child of the label (PageFromData.Box), painted after the
+		/// label, so the run's text is painted here, over its box, in its own ink and font where the layout put it, on its line's baseline
+		/// (OnBaseline). The label's other runs were painted under its children, as before
+		/// </summary>
+		internal override void PaintAfterChildren(PaintContext context)
+		{
+			HashSet<string> chips = this.ChipRuns();
+			if (chips != null)
+			{
+				this.PaintTexts(context, null, this.Outline, this.OnBaseline(context, LabelElement.Only(this.LayoutLines, run => chips.Contains(run.Element))));
+			}
+		}
+
+		// Each run on a line of its own, moved by whole device px so that its baseline is its line's, the label font's: the browser stands an
+		// inline-block chip on its line's baseline, where a run in a smaller font placed in the line box by its own font stood higher (05's
+		// 10 px bold "Click" in 10.67 px text 1 px up)
+		private IReadOnlyList<Layout.LayoutLine> OnBaseline(PaintContext context, IReadOnlyList<Layout.LayoutLine> lines)
+		{
+			float scale = context.Scale;
+			Font own = context.Font(this.Font);
+			List<Layout.LayoutLine> placed = new List<Layout.LayoutLine>();
+			foreach (Layout.LayoutLine line in lines)
+			{
+				float baseline = MockupText.Baseline(own, context.Graphics, line.Top * scale, line.Height * scale);
+				foreach (Layout.LayoutRun run in line.Runs)
+				{
+					float shift = baseline - MockupText.Baseline(context.Font(run.Role), context.Graphics, line.Top * scale, line.Height * scale);
+					Layout.LayoutLine one = new Layout.LayoutLine { Top = line.Top + (shift / scale), Height = line.Height, Width = line.Width };
+					one.Runs.Add(run);
+					placed.Add(one);
+				}
+			}
+
+			return placed;
+		}
+
+		// The text runs whose inline element is a box of the label's own (a chip: an inline element with a fill or a border is built as a
+		// BoxElement child, PageFromData.Box), or null where there is none
+		private HashSet<string> ChipRuns()
+		{
+			if (this.LayoutLines == null || this.Children.Count == 0)
+			{
+				return null;
+			}
+
+			HashSet<string> chips = new HashSet<string>(this.Children.OfType<BoxElement>().Select(c => c.Name), StringComparer.Ordinal);
+			chips.IntersectWith(this.LayoutLines.SelectMany(l => l.Runs).Where(r => r.Text != null && r.Element != null).Select(r => r.Element));
+			return chips.Count > 0 ? chips : null;
 		}
 
 		/// <summary>
 		/// The label in a look (its own, or a dragged part's: NineCellElement): its box's fill and border, dashed or not, and its border's
-		/// sides (null: none), its text in a colour (null: its own) with an outline (null: none)
+		/// sides (null: none), its text in a colour (null: its own) with an outline (null: none); lines: the laid-out lines painted (null: its own)
 		/// </summary>
-		internal void PaintLook(PaintContext context, Ink? fill, Ink? border, bool dashed, Ink? text, Ink? outline, (float Width, Token Ink)?[] sides = null)
+		internal void PaintLook(PaintContext context, Ink? fill, Ink? border, bool dashed, Ink? text, Ink? outline, (float Width, Token Ink)?[] sides = null, IReadOnlyList<Layout.LayoutLine> lines = null)
 		{
 			if (fill.HasValue || border.HasValue)
 			{
@@ -368,7 +420,12 @@ namespace EveOPreview.View.Windowless
 			}
 
 			BoxElement.PaintSides(context, this.Bounds, sides, dashed, this.BoxRadius);
+			this.PaintTexts(context, text, outline, lines);
+		}
 
+		// The text with its outline (null: none) under it, in its colour or another (text), the laid-out lines given (null: its own)
+		private void PaintTexts(PaintContext context, Ink? text, Ink? outline, IReadOnlyList<Layout.LayoutLine> lines)
+		{
 			if (outline.HasValue)
 			{
 				int px = context.Px(1f);
@@ -376,30 +433,42 @@ namespace EveOPreview.View.Windowless
 				{
 					System.Drawing.Drawing2D.GraphicsState state = context.Graphics.Save();
 					context.Graphics.TranslateTransform(offset.X, offset.Y);
-					this.PaintText(context, outline);
+					this.PaintText(context, outline, lines);
 					context.Graphics.Restore(state);
 				}
 			}
 
-			this.PaintText(context, text);
+			this.PaintText(context, text, lines);
 		}
 
-		// The text in its colour, or in another (over: an outline, a ghost's)
-		private void PaintText(PaintContext context, Ink? over)
+		// The laid-out lines with only the runs that pass, each line's top and height and each run's place kept
+		private static IReadOnlyList<Layout.LayoutLine> Only(IReadOnlyList<Layout.LayoutLine> lines, Func<Layout.LayoutRun, bool> runs)
+		{
+			return lines.Select(line =>
+			{
+				Layout.LayoutLine kept = new Layout.LayoutLine { Top = line.Top, Height = line.Height, Width = line.Width };
+				kept.Runs.AddRange(line.Runs.Where(runs));
+				return kept;
+			}).ToList();
+		}
+
+		// The text in its colour, or in another (over: an outline, a ghost's); lines: the laid-out lines painted (null: its own)
+		private void PaintText(PaintContext context, Ink? over, IReadOnlyList<Layout.LayoutLine> only)
 		{
 			if (this.LayoutLines != null)
 			{
+				IReadOnlyList<Layout.LayoutLine> lines = only ?? this.LayoutLines;
 				Ink laid = this.StateInk();
 				laid = over ?? ListRowElement.DragTextOf(this, this.Color) ?? laid;
 				if (this.RunInks != null && this.RunInks.Count > 0 && !over.HasValue)
 				{
 					Color main = context.Palette[laid];
-					LayoutText.Draw(context, this.LayoutLines, run => run.Element != null && this.RunInks.TryGetValue(run.Element, out Token ink) ? context.Palette[ink] : main);
+					LayoutText.Draw(context, lines, run => run.Element != null && this.RunInks.TryGetValue(run.Element, out Token ink) ? context.Palette[ink] : main);
 					return;
 				}
 
 				float cutAt = this.UserData && !this.Wrap ? this.Bounds.Right : this.DrawnCutInset.HasValue ? this.Bounds.Right - this.DrawnCutInset.Value : 0f;
-				LayoutText.Draw(context, this.LayoutLines, context.Palette[laid], null, null, cutAt, new TextStyle(this.Italic, this.LetterSpacing, this.Strike), this.NamePart);
+				LayoutText.Draw(context, lines, context.Palette[laid], null, null, cutAt, new TextStyle(this.Italic, this.LetterSpacing, this.Strike), this.NamePart);
 				return;
 			}
 
