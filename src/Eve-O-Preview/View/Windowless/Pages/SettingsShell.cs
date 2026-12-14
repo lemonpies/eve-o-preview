@@ -78,8 +78,8 @@ namespace EveOPreview.View.Windowless.Pages
 			new[] { "CharactersTabPage" },
 			// Cycle groups: an empty page until 04 is rebuilt
 			Array.Empty<string>(),
-			// Intel
-			new[] { "IntelTabPage" },
+			// Intel: no old page; the drawn page 05 on its own record's canvas (MainForm.IntelCanvas.cs)
+			Array.Empty<string>(),
 			// Profiles: no old page; the drawn page 06 on its own record's canvas (MainForm.ProfilesPage.cs)
 			Array.Empty<string>(),
 			// Setup (its key is still GeneralTabPage)
@@ -115,6 +115,9 @@ namespace EveOPreview.View.Windowless.Pages
 
 		/// <summary>The side menu's Profiles item (06, the 6th drawn item): the drawn page 06, its record's whole window.</summary>
 		public const int ProfilesItem = 5;
+
+		/// <summary>The side menu's Intel item (05, the 5th drawn item): the drawn page 05, its record's whole window.</summary>
+		public const int IntelItem = 4;
 
 		public Canvas Canvas => this._canvas;
 

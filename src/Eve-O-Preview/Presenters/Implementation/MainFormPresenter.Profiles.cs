@@ -230,20 +230,16 @@ namespace EveOPreview.Presenters
 				return;
 			}
 
-			// 06-15: another profile's switch key (06-15a), or a key a profile uses itself (06-15b) named by its drawn use; a use with no
-			// drawn name (the three 05-intel keys) keeps today's message, a named gap (the Q8, A, 2026-12-10)
+			// 06-15: another profile's switch key (06-15a), or a key a profile uses itself (06-15b) named by its drawn use (the three 05-intel
+			// keys by their drawn labels by design, A)
 			string switchesTo = (hotkey == Keys.None) ? null : this.ProfileSwitchedToBy(hotkey, profileName);
-			(string Profile, string UseRow, string UseArg, string Fallback)? used = ((hotkey == Keys.None) || (switchesTo != null)) ? null : this.FindProfileHotkeyUse(hotkey);
+			(string Profile, string UseRow, string UseArg)? used = ((hotkey == Keys.None) || (switchesTo != null)) ? null : this.FindProfileHotkeyUse(hotkey);
 			if ((switchesTo != null) || (used != null))
 			{
 				string keyText = this._configuration.KeyToString(hotkey);
 				if (switchesTo != null)
 				{
 					this.View.ShowProfilesMessage(ProfilesMessage.HotkeySwitchesToProfile, keyText, switchesTo);
-				}
-				else if (used.Value.Fallback != null)
-				{
-					this.View.ShowMessage(used.Value.Fallback);
 				}
 				else
 				{

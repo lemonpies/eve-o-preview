@@ -57,6 +57,10 @@ namespace EveOPreview.View
 			this._shellCanvas = this.NewWindowCanvas("ShellCanvas");
 			this._profilesCanvas = this.NewWindowCanvas("ProfilesCanvas");
 			this._profilesCanvas.Visible = false;
+			this._intelCanvas = this.NewWindowCanvas("IntelCanvas");
+			this._intelCanvas.Visible = false;
+			// The Intel page's spawn slots move on the screen with the window (05 D13, D26)
+			this.Move += (sender, e) => this.TellIntelSlots();
 			this.CloseSearchWhenHidden();
 			this.SizeWindowForShell();
 		}
@@ -76,11 +80,20 @@ namespace EveOPreview.View
 			return canvas;
 		}
 
-		// The window's canvases: the shell's and the Profiles page's
-		private IEnumerable<Canvas> WindowCanvases => new[] { this._shellCanvas, this._profilesCanvas };
+		// The window's canvases: the shell's, the Profiles page's and the Intel page's
+		private IEnumerable<Canvas> WindowCanvases => new[] { this._shellCanvas, this._profilesCanvas, this._intelCanvas };
 
-		// The shell the window shows: the Profiles page's round it on the Profiles item, the shell record's on every other
-		private SettingsShell ShownShell => this._shownMenuItem == SettingsShell.ProfilesItem && this._profilesShell != null ? this._profilesShell : this._shell;
+		// The shell the window shows: a drawn page's round it on its item (Profiles, Intel), the shell record's on every other
+		private SettingsShell ShownShell =>
+			(this._shownMenuItem == SettingsShell.ProfilesItem && this._profilesShell != null) ? this._profilesShell
+			: (this._shownMenuItem == SettingsShell.IntelItem && this._intelShell != null) ? this._intelShell
+			: this._shell;
+
+		// The canvas that draws an item: a drawn page's own on its item, the shell record's on every other
+		private Canvas CanvasOfItem(int item)
+		{
+			return (item == SettingsShell.ProfilesItem) ? this._profilesCanvas : (item == SettingsShell.IntelItem) ? this._intelCanvas : this._shellCanvas;
+		}
 
 		// The shell's palette: the window's theme (the canvas draws in it, and each dialog of the engine in Palette.Current)
 		private Palette ShellPalette()
@@ -122,6 +135,7 @@ namespace EveOPreview.View
 
 			this._shell.ShowFooter(this._footer.Line, this._footer.Time, this._footer.Profile);
 			this.BuildProfilesCanvas();
+			this.BuildIntelCanvas();
 			this.PlacePageHost();
 		}
 
@@ -236,6 +250,7 @@ namespace EveOPreview.View
 			this._shownMenuItem = item;
 			this._shell?.ShowItem(item);
 			this._profilesShell?.ShowItem(item);
+			this._intelShell?.ShowItem(item);
 			this.ShowItemCanvas();
 			IReadOnlyList<string> hosted = SettingsShell.HostedBy(item);
 			if (hosted.Count == 0 && page == null)

@@ -82,6 +82,12 @@ namespace EveOPreview.View
 
 		public void SetProfiles(IReadOnlyList<string> names, string activeName)
 		{
+			// The profile switched: the Intel page's capture refusal lines go (05 D44, T7)
+			if (!string.Equals(activeName, this._activeProfileName, StringComparison.OrdinalIgnoreCase))
+			{
+				this._intelView?.ClearRefusals();
+			}
+
 			this._activeProfileName = activeName;
 			this._profileNames = names?.ToList() ?? new List<string>();
 			this.ShowProfiles();
@@ -362,30 +368,43 @@ namespace EveOPreview.View
 				this._refusedProfileHotkeys.Contains(name))).ToList());
 		}
 
-		// The canvas of the item shown in front: the Profiles page's on the Profiles item, the shell record's on every other. A keyboard focus
-		// in the canvas left goes to the side menu of the one shown, so the menu's keys go on working. The page opens with nothing selected (B2)
+		// The canvas of the item shown in front: a drawn page's on its item (Profiles, Intel), the shell record's on every other. A keyboard
+		// focus in a canvas left goes to the side menu of the one shown, so the menu's keys go on working. The Profiles page opens with nothing
+		// selected (B2); the Intel page left takes its refusal lines and its slots away (MainForm.LeaveIntelPage)
 		private void ShowItemCanvas()
 		{
-			if (this._profilesShell == null)
+			if (this._profilesShell == null || this._intelShell == null)
 			{
 				return;
 			}
 
-			bool profiles = this._shownMenuItem == SettingsShell.ProfilesItem;
-			Canvas shown = profiles ? this._profilesCanvas : this._shellCanvas;
-			Canvas left = profiles ? this._shellCanvas : this._profilesCanvas;
-			if (profiles && !this._profilesCanvas.Visible)
+			Canvas shown = this.CanvasOfItem(this._shownMenuItem);
+			if (shown == this._profilesCanvas && !this._profilesCanvas.Visible)
 			{
 				this._profilesView.SelectProfile(null);
 			}
 
-			bool focused = left.ContainsFocus;
+			bool leavingIntel = shown != this._intelCanvas && this._intelCanvas.Visible;
+			bool focused = this.WindowCanvases.Any(canvas => canvas != shown && canvas.ContainsFocus);
 			shown.Visible = true;
-			left.Visible = false;
+			foreach (Canvas left in this.WindowCanvases.Where(canvas => canvas != shown))
+			{
+				left.Visible = false;
+			}
+
+			if (leavingIntel)
+			{
+				this.LeaveIntelPage();
+			}
+			else if (shown == this._intelCanvas)
+			{
+				this.TellIntelSlots();
+			}
+
 			if (focused)
 			{
 				shown.Focus();
-				shown.FocusElement((profiles ? this._profilesShell : this._shell).Menu);
+				shown.FocusElement(this.ShownShell.Menu);
 			}
 		}
 

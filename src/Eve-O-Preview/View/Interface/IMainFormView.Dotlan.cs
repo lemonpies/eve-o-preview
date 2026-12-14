@@ -28,6 +28,11 @@ namespace EveOPreview.View
 		Action<Keys> DotlanSystemHotkeyChanged { get; set; }
 		Action<Keys> DotlanClipboardHotkeyChanged { get; set; }
 
+		// The Dotlan card's Button size slider (05 D28), in percent as IntelButtonScalePercent, and an edit of it: the Dotlan button's
+		// size
+		int DotlanButtonScalePercent { get; set; }
+		Action<int> DotlanButtonScalePercentChanged { get; set; }
+
 		// The button's own window: a press (not a drag), true when Ctrl was held, and where a drag left it
 		Action<bool> DotlanButtonPressed { get; set; }
 		Action<Point> DotlanButtonMoved { get; set; }

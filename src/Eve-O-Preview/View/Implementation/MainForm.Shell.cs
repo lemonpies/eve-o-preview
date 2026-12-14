@@ -56,6 +56,7 @@ namespace EveOPreview.View
 			this._footer = (line, time, profile);
 			this._shell?.ShowFooter(line, time, profile);
 			this._profilesShell?.ShowFooter(line, time, profile);
+			this._intelShell?.ShowFooter(line, time, profile);
 		}
 
 		public new Size SizeFromClientSize(Size clientSize) => clientSize;
@@ -79,6 +80,7 @@ namespace EveOPreview.View
 			this.Controls.Add(this._pageHost);
 			this.Controls.Add(this._shellCanvas);
 			this.Controls.Add(this._profilesCanvas);
+			this.Controls.Add(this._intelCanvas);
 
 			this.InitChrome();
 			this.ApplyV6ShellStyle();
@@ -138,9 +140,6 @@ namespace EveOPreview.View
 						case "OverlayTabPage":
 							this.InitOverlayPage();
 							this.UpdateOverlayAdvancedOptions();
-							break;
-						case MainForm.IntelPage:
-							this.InitIntelPage();
 							break;
 						case MainForm.ProfileGeneralTab:
 							this.InitProfileGeneralPage();
@@ -318,7 +317,7 @@ namespace EveOPreview.View
 		private bool HasOwnPageLayout(UserControl page)
 		{
 			return page == this.GeneralTabPage || page == this.ThumbnailTabPage || page == this.OverlayTabPage
-				|| page == this._profileGeneralPage || page == this._intelPage;
+				|| page == this._profileGeneralPage;
 		}
 
 		private void RunOwnPageLayout(UserControl page)
@@ -338,10 +337,6 @@ namespace EveOPreview.View
 			else if (page == this._profileGeneralPage)
 			{
 				this.UpdateProfileGeneralLayout();
-			}
-			else if (page == this._intelPage)
-			{
-				this.UpdateIntelLayout();
 			}
 		}
 
@@ -511,8 +506,7 @@ namespace EveOPreview.View
 				}
 			}
 
-			// Page 5: Intel, intel things only
-			this.RegisterIntelPage();
+			// Page 5: Intel is the drawn page 05 on a canvas of its own (MainForm.IntelCanvas.cs)
 
 			// Other programs have no page of their own (GUI G7 step 3): their windows are rows of the Characters page, and an application
 			// row's Other… window holds their settings

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Drawing;
 using System.Windows.Forms;
 
@@ -26,10 +27,18 @@ namespace EveOPreview.View
 		Action IntelButtonPressed { get; set; }
 		Action<Point> IntelButtonMoved { get; set; }
 
-		// The Intel card's size slider, in percent of 22 logical pixels, and an edit of it. It sets the sizes of both buttons until the
-		// Dotlan card has its own
+		// The Intel card's Button size slider, in percent of 22 logical pixels, and an edit of it: the intel button's size (05 D17; the
+		// Dotlan card has its own, DotlanButtonScalePercent)
 		int IntelButtonScalePercent { get; set; }
 		Action<int> IntelButtonScalePercentChanged { get; set; }
+
+		// 05 D44: a key a box refused at its capture, and why, shown as the reason line under the box until a capture starts on a box of its
+		// card, the page is left or the profile switches
+		void ShowIntelHotkeyRefusal(IntelHotkeyBox box, HotkeyRefusal refusal);
+
+		// 05 D45: the boxes whose key another program held at the last registration (none: every key registered): each takes the refused look,
+		// and its card the reason line under its first held box
+		void SetIntelHotkeysHeld(IReadOnlyCollection<IntelHotkeyBox> held);
 
 		// Shows the button's window at the profile's place (moved onto a monitor when it is on none), at the profile's size in percent, or
 		// hides it: hidden while the feature is off (enabled false), and while it is on but the player hid the button (hidden true). A window
@@ -39,5 +48,9 @@ namespace EveOPreview.View
 
 		// The clipboard's text, read once for a press, never written; null when it holds no text or could not be read
 		string ReadIntelClipboard();
+
+		// 05 D52: a page the intel or Dotlan button opens could not be opened in the default browser: the drawn message dialog with the
+		// approved rows (876fb24e0b, 8a8b13a1e1), naming the address
+		void ShowLinkNotOpened(string url);
 	}
 }

@@ -78,28 +78,17 @@ namespace EveOPreview.Presenters
 		}
 
 		// A key any profile uses itself (06-15's second form, 06-15b; another profile's switch key, its first form, is ProfileSwitchedToBy),
-		// or null: the profile and the use's approved drawn name (its row key and argument), or for a use with no drawn name (the three
-		// 05-intel keys: a named gap, the Q8, A, 2026-12-10) today's message in Fallback
-		private (string Profile, string UseRow, string UseArg, string Fallback)? FindProfileHotkeyUse(Keys hotkey)
+		// or null: the profile and the use's approved drawn name (its row key and argument; the three 05-intel keys' by design, A)
+		private (string Profile, string UseRow, string UseArg)? FindProfileHotkeyUse(Keys hotkey)
 		{
 			foreach (KeyValuePair<string, IThumbnailConfiguration> profile in this._configurationStorage.GetProfileConfigurations())
 			{
-				// DrawnHotkeyUsesOf walks the slots in HotkeySlotsOf's order, so both find the same first use
 				foreach ((Keys key, string row, string arg) in MainFormPresenter.DrawnHotkeyUsesOf(profile.Value))
 				{
-					if (key != hotkey)
+					if (key == hotkey)
 					{
-						continue;
+						return (profile.Key, row, arg);
 					}
-
-					if (row != null)
-					{
-						return (profile.Key, row, arg, null);
-					}
-
-					string use = MainFormPresenter.HotkeysOf(profile.Value).First(used => used.Key == hotkey).Use;
-					return (profile.Key, null, null, MainFormPresenter.ProfileHotkeyText("InUseInProfile", "{0} is already used in profile \"{1}\": {2}.",
-						this._configuration.KeyToString(hotkey), profile.Key, use));
 				}
 			}
 
@@ -107,8 +96,7 @@ namespace EveOPreview.Presenters
 		}
 
 		// Each hotkey a profile's settings use with its approved drawn name for 06-15b (the Q8, A): the name's row and its argument, in
-		// HotkeySlotsOf's order. A client's key is Character “name” for a character's title ("EVE - name"), App “title” for any other;
-		// the three 05-intel keys have no drawn name (row null)
+		// HotkeySlotsOf's order. A client's key is Character “name” for a character's title ("EVE - name"), App “title” for any other
 		private static IEnumerable<(Keys Key, string Row, string Arg)> DrawnHotkeyUsesOf(IThumbnailConfiguration configuration)
 		{
 			foreach (KeyValuePair<string, Keys> client in configuration.GetClientHotkeys())
@@ -142,11 +130,15 @@ namespace EveOPreview.Presenters
 				}
 			}
 
-			foreach (string key in new[] { configuration.IntelClipboardHotkey, configuration.DotlanSystemHotkey, configuration.DotlanClipboardHotkey })
+			// The three 05-intel keys by their drawn labels (A: Paste hotkey, Current system hotkey, Copied name hotkey)
+			foreach ((string key, string row) in new[] {
+				(configuration.IntelClipboardHotkey, "e659cdd9f0"),
+				(configuration.DotlanSystemHotkey, "cb16d2ed81"),
+				(configuration.DotlanClipboardHotkey, "f9d6c5cfc6") })
 			{
 				if (!string.IsNullOrEmpty(key))
 				{
-					yield return (configuration.StringToKey(key), null, null);
+					yield return (configuration.StringToKey(key), row, null);
 				}
 			}
 		}
@@ -380,13 +372,18 @@ namespace EveOPreview.Presenters
 		private void InitHotkeyClashNotice()
 		{
 			HotkeyHandler.Clashed = this.OnHotkeyClashed;
-			HotkeyHandler.RegisteredWithWindows = this._hotkeyClashNotice.Registered;
+			HotkeyHandler.RegisteredWithWindows = key =>
+			{
+				this._hotkeyClashNotice.Registered(key);
+				this.NoteKeyClash(key, false);
+			};
 		}
 
 		// A clash can be found on the key-press path (a hold change at the press): the notice is posted for later, so a balloon
-		// never delays the switch, and the keys found until then go in the one notice
+		// never delays the switch, and the keys found until then go in the one notice. The 05 page's boxes are told too (D45)
 		private void OnHotkeyClashed(string key)
 		{
+			this.NoteKeyClash(key, true);
 			if (this._hotkeyClashNotice.Clashed(key))
 			{
 				this._dispatcher.BeginInvoke(new Action(this.ShowHotkeyClashNotice));

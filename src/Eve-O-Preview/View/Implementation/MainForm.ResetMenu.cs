@@ -841,36 +841,6 @@ namespace EveOPreview.View
 				case "GameLogStatusEffectOrder":
 					this.StatusEffectOrderEdited(BleedOrder.DefaultKinds);
 					break;
-				case "IntelButtonEnabled":
-					this.IntelButtonEnabledEdited((bool)entry.DefaultValue);
-					break;
-				// The hide boxes and the intel paste key: a box's reset unticks it, the key's clears it
-				case "IntelButtonHidden":
-					this.IntelButtonHiddenEdited((bool)entry.DefaultValue);
-					break;
-				case "IntelClipboardHotkey":
-					this.IntelClipboardHotkeyEdited(HotkeyText.Parse((string)entry.DefaultValue));
-					break;
-				// The size of the buttons: the one slider sets both, so its reset puts the default back on both
-				case "IntelButtonScalePercent":
-					this.IntelButtonScalePercentEdited((int)entry.DefaultValue);
-					break;
-				case "DotlanButtonEnabled":
-					this.DotlanButtonEnabledEdited((bool)entry.DefaultValue);
-					break;
-				case "DotlanButtonHidden":
-					this.DotlanButtonHiddenEdited((bool)entry.DefaultValue);
-					break;
-				case "DotlanButtonPage":
-					this.DotlanButtonPageEdited((DotlanPage)entry.DefaultValue);
-					break;
-				// The Dotlan button's action keys: a key's reset clears it
-				case "DotlanSystemHotkey":
-					this.DotlanSystemHotkeyEdited(HotkeyText.Parse((string)entry.DefaultValue));
-					break;
-				case "DotlanClipboardHotkey":
-					this.DotlanClipboardHotkeyEdited(HotkeyText.Parse((string)entry.DefaultValue));
-					break;
 			}
 
 			// A reset of a place the open Where things sit window shows

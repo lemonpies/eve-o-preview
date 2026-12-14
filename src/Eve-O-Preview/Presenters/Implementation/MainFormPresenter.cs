@@ -553,8 +553,9 @@ namespace EveOPreview.Presenters
 			this.OpenLink(MainFormPresenter.FORUM_URL, "forum link");
 		}
 
-		// An https address in the default browser; what names the link in the log line when it can't be opened
-		private void OpenLink(string url, string what)
+		// An https address in the default browser; what names the link in the log line when it can't be opened. drawn: a page the intel or
+		// Dotlan button opens, whose failure the drawn message says (05 D52); else today's message
+		private void OpenLink(string url, string what, bool drawn = false)
 		{
 			// https://brockallen.com/2016/09/24/process-start-for-urls-on-net-core/
 			// https://github.com/dotnet/runtime/issues/17938
@@ -577,6 +578,12 @@ namespace EveOPreview.Presenters
 			{
 				CycleLog.Write(DateTime.Now.ToString("HH:mm:ss.fff") + ",error," + CycleLog.Quote($"{what} not opened: {ex.Message}"));
 				// The player can still reach the page: the message names the address
+				if (drawn)
+				{
+					this.View.ShowLinkNotOpened(url);
+					return;
+				}
+
 				this.View.ShowMessage(MainFormPresenter.ProfileHotkeyText("DocumentationLinkFailed", "The link could not be opened. Open this address in your browser: {0}", url));
 			}
 		}

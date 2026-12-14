@@ -52,6 +52,12 @@ namespace EveOPreview.View
 		/// <summary>Raised whenever the captured hotkey changes (including being cleared).</summary>
 		public event EventHandler HotkeyChanged;
 
+		/// <summary>
+		/// Raised when a capture refuses the left or right mouse button (the box keeps its key): a drawn page shows its own reason line for it
+		/// (05 D44, fedf310e14), as the box's own text doesn't show on a windowless key box
+		/// </summary>
+		internal event EventHandler MouseButtonRefused;
+
 		// The width in logical pixels a key box has in a dialog (FitToEmptyText widens it when its words need more)
 		internal const int DialogBoxWidth = 190;
 
@@ -471,6 +477,7 @@ namespace EveOPreview.View
 			{
 				this.Text = MouseRefused;
 				this.ShowCaptureState(false);
+				this.MouseButtonRefused?.Invoke(this, EventArgs.Empty);
 			}
 		}
 

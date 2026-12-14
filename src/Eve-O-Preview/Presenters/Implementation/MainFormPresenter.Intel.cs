@@ -59,7 +59,7 @@ namespace EveOPreview.Presenters
 			this.PushIntelButtonScaleToView();
 		}
 
-		// The Intel card's size slider, which shows the intel button's size
+		// The Intel card's Button size slider, which shows the intel button's size
 		private void PushIntelButtonScaleToView()
 		{
 			this.View.IntelButtonScalePercent = this._configuration.IntelButtonScalePercent;
@@ -72,7 +72,7 @@ namespace EveOPreview.Presenters
 			if (this.IntelPress == null)
 			{
 				this.IntelPress = new IntelPress(suiteBuild ? null : new IntelHttpClient(), () => this.View.ReadIntelClipboard(),
-					page => this.OpenLink(page.AbsoluteUri, "intel page"), MainFormPresenter.WriteIntelLog, () => DateTime.UtcNow);
+					page => this.OpenLink(page.AbsoluteUri, "intel page", drawn: true), MainFormPresenter.WriteIntelLog, () => DateTime.UtcNow);
 			}
 
 			this._intelButtonLive = true;
@@ -113,33 +113,45 @@ namespace EveOPreview.Presenters
 			await this._mediator.Send(new SaveConfiguration());
 		}
 
-		// The size slider, the Intel card's or the wizard's: it sets the size of both buttons (each has its own, and the Dotlan card has no
-		// slider of its own yet), so both windows are sized and placed again at once, each keeping its saved top-left. A button standing where
-		// Reset position puts it stays there, at its new size (on the spawn slot, the drawn 26 px whatever the size)
+		// The Intel card's Button size slider (05 D17): the intel button's size, its window sized and placed again at once, keeping its saved
+		// top-left. A button standing where Reset position puts it stays there, at its new size (on the spawn slot, the drawn 26 px whatever
+		// the size)
 		private async void SaveIntelButtonScale(int percent)
+		{
+			if (this._configuration.IntelButtonScalePercent == percent)
+			{
+				return;
+			}
+
+			this.ScaleIntelButton(percent);
+			this.ShowIntelButton();
+			await this._mediator.Send(new SaveConfiguration());
+		}
+
+		// The setup wizard's size slider: both buttons' size at once, as the old Intel card's slider set it
+		private async void SaveButtonScales(int percent)
 		{
 			if ((this._configuration.IntelButtonScalePercent == percent) && (this._configuration.DotlanButtonScalePercent == percent))
 			{
 				return;
 			}
 
-			Point? intelReset = this.View.IntelButtonResetPlace(this._configuration.IntelButtonScalePercent);
-			Point? dotlanReset = this.View.DotlanButtonResetPlace(this._configuration.DotlanButtonScalePercent);
-			this._configuration.IntelButtonScalePercent = percent;
-			this._configuration.DotlanButtonScalePercent = percent;
-			if (this._configuration.IntelButtonLocation == intelReset)
-			{
-				this._configuration.IntelButtonLocation = this.View.IntelButtonResetPlace(percent) ?? this._configuration.IntelButtonLocation;
-			}
-
-			if (this._configuration.DotlanButtonLocation == dotlanReset)
-			{
-				this._configuration.DotlanButtonLocation = this.View.DotlanButtonResetPlace(percent) ?? this._configuration.DotlanButtonLocation;
-			}
-
+			this.ScaleIntelButton(percent);
+			this.ScaleDotlanButton(percent);
 			this.ShowIntelButton();
 			this.ShowDotlanButton();
 			await this._mediator.Send(new SaveConfiguration());
+		}
+
+		// The intel button's size, and its place where it stood where Reset position puts it at its old size
+		private void ScaleIntelButton(int percent)
+		{
+			Point? reset = this.View.IntelButtonResetPlace(this._configuration.IntelButtonScalePercent);
+			this._configuration.IntelButtonScalePercent = percent;
+			if (this._configuration.IntelButtonLocation == reset)
+			{
+				this._configuration.IntelButtonLocation = this.View.IntelButtonResetPlace(percent) ?? this._configuration.IntelButtonLocation;
+			}
 		}
 
 		private async void SaveIntelButtonLocation(Point location)
@@ -175,9 +187,9 @@ namespace EveOPreview.Presenters
 			await this.IntelPress.Press();
 		}
 
-		// The hotkey's box, as the Dotlan keys' boxes are: refused, with the old key pushed back, when another hotkey of the profile or
-		// a profile's switch key has it (RefusalOfKey, as every key box is refused); otherwise saved and registered with the profile's
-		// other keys (RefreshAllHotkeys). The key the box has already changes nothing
+		// The hotkey's box, as the Dotlan keys' boxes are: refused, with the old key pushed back, when another hotkey of the profile or a
+		// profile's switch key has it, the reason shown as the line under the box (05 D44, DrawnRefusalOfKey); otherwise saved and
+		// registered with the profile's other keys (RefreshAllHotkeys). The key the box has already changes nothing
 		private async void SaveIntelHotkey(Keys hotkey)
 		{
 			if (hotkey == this._configuration.StringToKey(this._configuration.IntelClipboardHotkey))
@@ -185,10 +197,10 @@ namespace EveOPreview.Presenters
 				return;
 			}
 
-			string holder = this.RefusalOfKey(null, null, hotkey);
-			if (holder != null)
+			HotkeyRefusal refusal = this.DrawnRefusalOfKey(hotkey);
+			if (refusal != null)
 			{
-				this.View.ShowMessage(holder);
+				this.View.ShowIntelHotkeyRefusal(IntelHotkeyBox.Paste, refusal);
 				using (this.PushingToView())
 				{
 					this.View.IntelClipboardHotkey = this._configuration.StringToKey(this._configuration.IntelClipboardHotkey);
@@ -227,6 +239,13 @@ namespace EveOPreview.Presenters
 		// own, whose press is a click's (OnIntelButtonPressed). A key that cannot be registered is logged as a profile key is and left out
 		// until the next registration
 		private void SyncIntelHotkey()
+		{
+			this.RegisterWantedIntelHotkey();
+			this.PushIntelHotkeysHeld();
+		}
+
+		// The key the profile wants for the paste registered, where it has none registered yet (SyncIntelHotkey)
+		private void RegisterWantedIntelHotkey()
 		{
 			this.ReleaseChangedIntelHotkey();
 			Keys hotkey = this.WantedIntelHotkey();
