@@ -305,6 +305,8 @@ namespace EveOPreview.View.Windowless
 
 				this.VisibleChanged();
 				this.Canvas?.LiveChanged();
+				// An element laid out from layout data gives up its room while hidden and takes it back when shown (Canvas.HiddenNodes)
+				this.Canvas?.LinkedVisibilityChanged(this);
 				this.Canvas?.Invalidate();
 			}
 		}

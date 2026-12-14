@@ -35,8 +35,14 @@ namespace EveOPreview.View.Windowless
 		private ViewData _layoutView;
 		private LayoutTexts _layoutTexts;
 
+		// The view laid out last with nodes hidden (HiddenNodes): the view it was made from, the nodes it leaves out, and the view itself
+		private (ViewData From, string Hidden, ViewData Shown) _shownView;
+
 		/// <summary>The view the canvas's elements were built from, or null.</summary>
 		public ViewData LayoutView => this._layoutView;
+
+		/// <summary>The texts the view is laid out with (its page's, or a test's), or null (PageFromData.Attach builds a donor's elements with them).</summary>
+		internal LayoutTexts LayoutTexts => this._layoutTexts;
 
 		/// <summary>The last layout: every element's bounds and lines, and its report (a layout that is due runs first).</summary>
 		public LayoutResult LayoutResult
@@ -369,14 +375,61 @@ namespace EveOPreview.View.Windowless
 			this.PostLayout();
 		}
 
+		/// <summary>An element changed its Visible: one laid out from layout data gives up its room or takes it back.</summary>
+		internal void LinkedVisibilityChanged(Element element)
+		{
+			if (this._links.ContainsKey(element))
+			{
+				this.LayOut();
+			}
+		}
+
+		/// <summary>
+		/// The nodes of the elements laid out from layout data that are hidden (Visible false: display none), which give up their room (FloorFlow);
+		/// an element its record draws hidden (visibility hidden, R-46) keeps its room, as the browser keeps it
+		/// </summary>
+		internal List<string> HiddenNodes()
+		{
+			List<string> hidden = new List<string>();
+			foreach (KeyValuePair<Element, LayoutLink> link in this._links)
+			{
+				if (!link.Key.Visible && this._layoutView.Find(link.Value.Node) is ElementData node && node.Parent != null && !node.Hidden)
+				{
+					hidden.Add(link.Value.Node);
+				}
+			}
+
+			hidden.Sort(StringComparer.Ordinal);
+			return hidden;
+		}
+
+		// The view as laid out: the canvas's own, without the hidden elements' nodes, their room given up (made once per set of them)
+		private ViewData ShownView()
+		{
+			List<string> hidden = this.HiddenNodes();
+			if (hidden.Count == 0)
+			{
+				return this._layoutView;
+			}
+
+			string key = string.Join("\n", hidden);
+			if (!ReferenceEquals(this._shownView.From, this._layoutView) || this._shownView.Hidden != key)
+			{
+				this._shownView = (this._layoutView, key, FloorFlow.Without(this._layoutView, hidden));
+			}
+
+			return this._shownView.Shown;
+		}
+
 		// The pass itself: at the canvas's logical size (at least the view's), in its language
 		private void LayOutNow()
 		{
-			ViewData view = this._layoutView;
-			if (view == null)
+			if (this._layoutView == null)
 			{
 				return;
 			}
+
+			ViewData view = this.ShownView();
 
 			float scale = this.EngineScale;
 			LayoutPass pass = new LayoutPass(view, this._language, this.WithSlots(this._layoutTexts));
@@ -438,6 +491,12 @@ namespace EveOPreview.View.Windowless
 			{
 				Element element = pair.Key;
 				LayoutLink link = pair.Value;
+				if (!ReferenceEquals(view, this._layoutView) && !result.Bounds.ContainsKey(link.Node))
+				{
+					// Hidden with its room given up (ShownView): it keeps what it was last laid out with until it shows again
+					continue;
+				}
+
 				if (result.Bounds.TryGetValue(link.Node, out RectangleF bounds))
 				{
 					element.Bounds = bounds;
