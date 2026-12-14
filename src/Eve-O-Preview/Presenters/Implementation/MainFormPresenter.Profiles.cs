@@ -466,14 +466,23 @@ namespace EveOPreview.Presenters
 
 			if (outcome.Status == ProfileImportStatus.NothingSaved)
 			{
-				// 06-5c (06 B24); a file that can't be read (B25's failure messages) is 's
+				// 06-5c (06 B24)
 				this.View.ShowProfilesMessage(ProfilesMessage.ImportNothingSaved);
 				return;
 			}
 
 			if (outcome.Status != ProfileImportStatus.Imported)
 			{
-				this.View.ShowMessage(MainFormPresenter.ImportFailedText(outcome));
+				// B25's File Not Read, with the line of the error where the reader knows it
+				if (outcome.RefusalLine > 0)
+				{
+					this.View.ShowProfilesMessage(ProfilesMessage.FileNotReadAtLine, outcome.RefusalLine.ToString(CultureInfo.CurrentCulture));
+				}
+				else
+				{
+					this.View.ShowProfilesMessage(ProfilesMessage.FileNotRead);
+				}
+
 				return;
 			}
 

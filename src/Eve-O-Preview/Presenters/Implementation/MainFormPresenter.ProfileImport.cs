@@ -224,18 +224,6 @@ namespace EveOPreview.Presenters
 			return MainFormPresenter.ProfilesTabText("ImportSomeNotSaved", "These profiles could not be saved: {0}. Check that the Profiles folder is writable and the disk is not full.", string.Join(", ", notSavedNames));
 		}
 
-		// The Profiles page's message: the text of the status, and for a file whose JSON can't be read the line and column of the error
-		private static string ImportFailedText(ProfileImportOutcome outcome)
-		{
-			string text = MainFormPresenter.ImportFailedText(outcome.Status);
-			if (outcome.Status == ProfileImportStatus.Unreadable && outcome.RefusalLine > 0)
-			{
-				text += Environment.NewLine + MainFormPresenter.ProfilesTabText("ImportFailedPosition", "Line {0}, column {1}.", outcome.RefusalLine, outcome.RefusalColumn);
-			}
-
-			return text;
-		}
-
 		private static string ImportFailedText(ProfileImportStatus status)
 		{
 			switch (status)
