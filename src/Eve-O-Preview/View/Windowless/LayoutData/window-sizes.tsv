@@ -168,18 +168,18 @@ all-pages-cut-name-tooltip-and-colour-palette-states/dialog-select-colour-cp-hma
 03-characters/dialog-add-character	nb-NO	566	442	00-shared-states-and-pickers part-add-character-2-light +6 px wide ("Browse…" +5.9 px); 03-characters dialog-add-character-4b-add-character-import-from-config-file +6 px wide ("Browse…" +5.9 px); 00-shared-states-and-pickers part-add-character-2-light +14 px tall ("Browse…" +13.4 px, "Label, Hotkey (F5), Custom Preview" +12.3 px)
 03-characters/dialog-add-character-4b-add-character-import-from-config-file	nb-NO	566	368	00-shared-states-and-pickers part-add-character-2-light +6 px wide ("Browse…" +5.9 px); 03-characters dialog-add-character-4b-add-character-import-from-config-file +6 px wide ("Browse…" +5.9 px); 00-shared-states-and-pickers part-add-character-2-light +14 px tall ("Browse…" +13.4 px, "Label, Hotkey (F5), Custom Preview" +12.3 px)
 03-characters/dialog-add-character-4c-add-character-enter-manually-560-166-	nb-NO	566	174	00-shared-states-and-pickers part-add-character-2-light +6 px wide ("Browse…" +5.9 px); 03-characters dialog-add-character-4b-add-character-import-from-config-file +6 px wide ("Browse…" +5.9 px); 00-shared-states-and-pickers part-add-character-2-light +14 px tall ("Browse…" +13.4 px, "Label, Hotkey (F5), Custom Preview" +12.3 px)
-00-shared-states-and-pickers/part-game-log	en-US	368	136	
-00-shared-states-and-pickers/part-game-log	zh-CN	368	136	
-00-shared-states-and-pickers/part-game-log	de-DE	368	136	
-00-shared-states-and-pickers/part-game-log	es-ES	368	149	00-shared-states-and-pickers part-game-log +13 px tall ("Game log features are currently disabled" +13.4 px)
-00-shared-states-and-pickers/part-game-log	fr-FR	368	149	00-shared-states-and-pickers part-game-log +13 px tall ("Game log features are currently disabled" +13.4 px)
-00-shared-states-and-pickers/part-game-log	ru-RU	368	136	
-00-shared-states-and-pickers/part-game-log	pl-PL	368	136	
-00-shared-states-and-pickers/part-game-log	nl-NL	368	136	
-00-shared-states-and-pickers/part-game-log	sv-SE	368	136	
-00-shared-states-and-pickers/part-game-log	da-DK	368	136	
-00-shared-states-and-pickers/part-game-log	fi-FI	368	136	
-00-shared-states-and-pickers/part-game-log	nb-NO	368	136	
+00-shared-states-and-pickers-game-log/part-game-log	en-US	368	136	
+00-shared-states-and-pickers-game-log/part-game-log	zh-CN	368	136	
+00-shared-states-and-pickers-game-log/part-game-log	de-DE	368	136	
+00-shared-states-and-pickers-game-log/part-game-log	es-ES	368	149	00-shared-states-and-pickers-game-log part-game-log +13 px tall ("Game log features are currently disabled" +13.4 px)
+00-shared-states-and-pickers-game-log/part-game-log	fr-FR	368	149	00-shared-states-and-pickers-game-log part-game-log +13 px tall ("Game log features are currently disabled" +13.4 px)
+00-shared-states-and-pickers-game-log/part-game-log	ru-RU	368	136	
+00-shared-states-and-pickers-game-log/part-game-log	pl-PL	368	136	
+00-shared-states-and-pickers-game-log/part-game-log	nl-NL	368	136	
+00-shared-states-and-pickers-game-log/part-game-log	sv-SE	368	136	
+00-shared-states-and-pickers-game-log/part-game-log	da-DK	368	136	
+00-shared-states-and-pickers-game-log/part-game-log	fi-FI	368	136	
+00-shared-states-and-pickers-game-log/part-game-log	nb-NO	368	136	
 01-general/dialog-login-screens	en-US	436	323	
 01-general/dialog-login-screens	zh-CN	436	323	
 01-general/dialog-login-screens	de-DE	436	323	

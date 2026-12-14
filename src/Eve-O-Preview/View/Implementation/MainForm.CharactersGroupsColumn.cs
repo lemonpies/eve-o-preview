@@ -666,15 +666,5 @@ namespace EveOPreview.View
 			this._charactersToolTip.SetToolTip(this._importConfigurationButton, this.CharactersText("ImportConfigurationButton.ToolTip",
 				"Brings in the settings of EVE-O Preview or another preview program: a file found on this PC, or a file or folder you pick, with a preview of what comes over. The profile brought in becomes the active one, and the next steps show its settings. Default: none"));
 		}
-
-		// Import launch groups reads the launcher's logs, which the wizard's first page refuses with the other game log features. While they
-		// are refused it asks with (MainForm.GameLogFeaturesBackPrompt's words), naming this button; modal to the wizard while the page is in
-		// it (ShowConfirmDialog)
-		public bool PromptLaunchGroupsGameLogFeaturesBack()
-		{
-			string prompt = LocalizationExtensions.Format(LocalizationExtensions.GetString("MainForm.GameLogFeaturesBack.Prompt", MainForm.GameLogFeaturesBackEnglish),
-				MainForm.GameLogFeaturesBackEnglish, this.CharactersText("ImportLaunchGroupsButton", "Import launch groups"));
-			return this.ShowConfirmDialog(prompt, MainForm.GameLogFeaturesBackTitle());
-		}
 	}
 }

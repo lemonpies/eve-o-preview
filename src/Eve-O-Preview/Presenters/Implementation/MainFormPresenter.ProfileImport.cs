@@ -82,7 +82,7 @@ namespace EveOPreview.Presenters
 			Dictionary<string, bool> allowing = MainFormPresenter.AllowingGameLogAnswersOf(report, choice.EnabledSections);
 			if (allowing.ContainsKey(nameof(AppSettings.DisableGameLogFeatures)))
 			{
-				if (!this.AskGameLogFeaturesBack(GameLogFeatureDoor.ImportConfiguration))
+				if (!this.AskGameLogFeaturesBack())
 				{
 					return new ProfileImportOutcome(ProfileImportStatus.Cancelled);
 				}

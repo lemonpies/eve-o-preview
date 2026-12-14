@@ -1,0 +1,356 @@
+{
+ "format": 1,
+ "page": "00-shared-states-and-pickers-game-log",
+ "source": "00-shared-states-and-pickers.html",
+ "sha256": "e91c80068fd18dc45182db0871fd0eb12d9b66e56e5a00b77f84e532d7743a19",
+ "edge": "Edge 159.0.0.0",
+ "readings": ["D1", "D2", "D3"],
+ "views": [
+  {
+   "name": "part-game-log",
+   "kind": "dialog",
+   "size": [368, 135.25],
+   "probe": [94, 112],
+   "lightTwin": true,
+   "caption": "E6.9 — 07 Wizard Step 6 Intel & Dotlan Cards: Off & “Hotkey only” States at Wizard Width (838 px)",
+   "from": "00-shared-states-and-pickers.html .mswin#16",
+   "fromSha256": "e91c80068fd18dc45182db0871fd0eb12d9b66e56e5a00b77f84e532d7743a19",
+   "root": {
+    "name": "mswin.h-dlg",
+    "id": "mswin.h-dlg",
+    "kind": "Box",
+    "layout": "column",
+    "box": [0, 0, 368, 135.25],
+    "pw": [0, 0, 94, -15.75],
+    "ph": [0, 0, 0, 111.75],
+    "row": ".mswin",
+    "cls": "mswin h-dlg",
+    "border": [1, 1, 1, 1],
+    "radius": [8, 8, 8, 8],
+    "justify": "normal",
+    "align": "normal",
+    "specW": "368px",
+    "abs": ["146px", "auto", "auto", "281px"],
+    "clip": true,
+    "tokens": {
+     "fill": "WindowBack",
+     "border": "DialogBorder"
+    },
+    "children": [
+     {
+      "name": "ms-top",
+      "id": "ms-top",
+      "kind": "Box",
+      "layout": "row",
+      "box": [1, 1, 366, 32],
+      "pw": [0, 0, 94, 0],
+      "ph": [0, 0, 0, 0],
+      "cls": "ms-top",
+      "pad": [0, 8, 0, 8],
+      "border": [0, 0, 1, 0],
+      "gap": [7, 7],
+      "justify": "normal",
+      "align": "center",
+      "specH": "32px",
+      "tokens": {
+       "fill": "TopBarBack",
+       "border": "DialogTitleLine"
+      },
+      "children": [
+       {
+        "name": "ms-ico",
+        "id": "ms-ico",
+        "kind": "Box",
+        "layout": "row",
+        "box": [9, 8.5, 16, 16],
+        "pw": [0, 0.0, 0, 0],
+        "ph": [0, 0.0, 0, 0],
+        "cls": "ms-ico",
+        "border": [1, 1, 1, 1],
+        "radius": [4, 4, 4, 4],
+        "justify": "center",
+        "align": "center",
+        "specW": "16px",
+        "specH": "16px",
+        "tokens": {
+         "fill": "DialogIconBack",
+         "border": "DialogIconBorder"
+        },
+        "children": [
+         {
+          "name": "svg",
+          "id": "svg",
+          "kind": "Icon",
+          "layout": "icon",
+          "box": [12, 11.5, 10, 10],
+          "pw": [0, 0.0, 0, 0],
+          "ph": [0, 0.0, 0, 0],
+          "specW": "10px",
+          "specH": "10px",
+          "clip": true,
+          "icon": "MenuSetup",
+          "tokens": {
+           "text": "DialogIconGlyph"
+          }
+         }
+        ]
+       },
+       {
+        "name": "ms-title:439b159c4e",
+        "id": "ms-title:439b159c4e",
+        "kind": "Label",
+        "layout": "text",
+        "box": [32, 9.78, 210.39, 13.42],
+        "pw": [0, 0.0, 0.0, 0.0],
+        "ph": [0, 0.0, 0.0, 0.0],
+        "cls": "ms-title",
+        "grow": 1,
+        "tokens": {
+         "text": "TopBarTitle"
+        },
+        "text": {
+         "key": "439b159c4e",
+         "src": "Game log features are currently disabled",
+         "en": "Game log features are currently disabled",
+         "sample": false,
+         "role": "BodyBold",
+         "lineHeight": 13.42,
+         "lines": [
+          [32, 9.78, 242.39, 22.78]
+         ],
+         "maxContent": 210.39,
+         "ellipsis": false,
+         "whiteSpace": "nowrap",
+         "align": "start",
+         "flex": false,
+         "runs": [],
+         "mode": "line",
+         "font": {
+          "px": 11.67,
+          "weight": 700,
+          "family": "Microsoft Sans Serif"
+         },
+         "locale": "Windowless.t.439b159c4e",
+         "anchor": "left"
+        },
+        "growth": "right"
+       },
+       {
+        "name": "ms-sp",
+        "id": "ms-sp",
+        "kind": "Box",
+        "layout": "leaf",
+        "box": [249.39, 16.5, 78.61, 0],
+        "pw": [0.0, 0.0, 94.0, 0],
+        "ph": [0.0, 0.0, 0.0, 0],
+        "row": ".ms-sp",
+        "cls": "ms-sp",
+        "grow": 1
+       },
+       {
+        "name": "ms-x",
+        "id": "ms-x@439b159c4e",
+        "kind": "Button",
+        "layout": "icon",
+        "box": [335, 5.5, 24, 22],
+        "pw": [94, 0.0, 0, 0],
+        "ph": [0, 0.0, 0, 0],
+        "style": "Bare",
+        "cls": "ms-x",
+        "radius": [4, 4, 4, 4],
+        "specW": "24px",
+        "specH": "22px",
+        "icon": "Cross",
+        "tokens": {
+         "text": "TitleButtonGlyph"
+        },
+        "interactive": true
+       }
+      ]
+     },
+     {
+      "name": "ms-body",
+      "id": "ms-body",
+      "kind": "Box",
+      "layout": "column",
+      "box": [1, 33, 366, 67.25],
+      "pw": [0, 0, 94, -15.75],
+      "ph": [0, 0, 0, 0.0],
+      "row": ".ms-body",
+      "cls": "ms-body",
+      "pad": [10, 10, 10, 10],
+      "gap": [8, 8],
+      "justify": "normal",
+      "align": "normal",
+      "children": [
+       {
+        "name": "dlg-msg:00dac9c07a",
+        "id": "dlg-msg:00dac9c07a",
+        "kind": "Label",
+        "layout": "text",
+        "box": [11, 43, 346, 47.25],
+        "pw": [0, 0, 94, -15.75],
+        "ph": [0, 0, 0, 0.0],
+        "row": ".dlg-msg",
+        "cls": "dlg-msg",
+        "tokens": {
+         "text": "DialogMessage"
+        },
+        "text": {
+         "key": "00dac9c07a",
+         "src": "Turn on access to all game log related features (Import Characters, Status Markers, Open Dotlan for current system and Login Screen Support) again.",
+         "en": "Turn on access to all game log related features (Import Characters, Status Markers, Open Dotlan for current system and Login Screen Support) again.",
+         "sample": false,
+         "role": "Body",
+         "lineHeight": 15.75,
+         "lines": [
+          [11, 44, 356.88, 57],
+          [11, 59.75, 351.69, 72.75],
+          [11, 75.5, 90.73, 88.5]
+         ],
+         "maxContent": 772.48,
+         "ellipsis": false,
+         "whiteSpace": "normal",
+         "align": "start",
+         "flex": false,
+         "runs": [],
+         "mode": "reflow",
+         "font": {
+          "px": 11.67,
+          "weight": 400,
+          "family": "Microsoft Sans Serif"
+         },
+         "locale": "Windowless.t.00dac9c07a",
+         "anchor": "left"
+        },
+        "growth": "down"
+       }
+      ]
+     },
+     {
+      "name": "ms-foot",
+      "id": "ms-foot",
+      "kind": "Box",
+      "layout": "row",
+      "box": [1, 100.25, 366, 34],
+      "pw": [0, -15.75, 94, 0],
+      "ph": [0, 0.0, 0, 0],
+      "cls": "ms-foot",
+      "pad": [0, 8, 0, 8],
+      "border": [1, 0, 0, 0],
+      "gap": [6, 6],
+      "justify": "flow-end",
+      "align": "center",
+      "specH": "34px",
+      "tokens": {
+       "fill": "DialogFooterBack",
+       "border": "DialogFooterLine"
+      },
+      "children": [
+       {
+        "name": "btn.pri:eddef7d7c0",
+        "id": "btn.pri:eddef7d7c0",
+        "kind": "Button",
+        "layout": "text",
+        "box": [141.94, 105.75, 118.91, 24],
+        "pw": [94.0, -15.75, 0.0, 0],
+        "ph": [0.0, 0.0, 0.0, 0],
+        "style": "Primary",
+        "cls": "btn pri",
+        "pad": [0, 9, 0, 9],
+        "border": [1, 1, 1, 1],
+        "gap": [4, 4],
+        "radius": [5, 5, 5, 5],
+        "justify": "center",
+        "align": "center",
+        "specH": "24px",
+        "tokens": {
+         "fill": "PrimaryBack",
+         "border": "PrimaryBorder",
+         "text": "PrimaryText"
+        },
+        "interactive": true,
+        "text": {
+         "key": "eddef7d7c0",
+         "src": "Opt in and proceed",
+         "en": "Opt in and proceed",
+         "sample": false,
+         "role": "Body",
+         "lineHeight": 13.42,
+         "lines": [
+          [151.94, 111.03, 250.84, 124.03]
+         ],
+         "maxContent": 118.91,
+         "ellipsis": false,
+         "whiteSpace": "nowrap",
+         "align": "start",
+         "flex": true,
+         "runs": [],
+         "mode": "line",
+         "font": {
+          "px": 11.67,
+          "weight": 400,
+          "family": "Microsoft Sans Serif"
+         },
+         "locale": "Windowless.t.eddef7d7c0",
+         "anchor": "left"
+        },
+        "growth": "right"
+       },
+       {
+        "name": "btn:ddf7e8a359",
+        "id": "btn:ddf7e8a359",
+        "kind": "Button",
+        "layout": "text",
+        "box": [266.84, 105.75, 92.16, 24],
+        "pw": [94.0, -15.75, 0.0, 0],
+        "ph": [0.0, 0.0, 0.0, 0],
+        "style": "Normal",
+        "cls": "btn",
+        "pad": [0, 9, 0, 9],
+        "border": [1, 1, 1, 1],
+        "gap": [4, 4],
+        "radius": [5, 5, 5, 5],
+        "justify": "center",
+        "align": "center",
+        "specH": "24px",
+        "tokens": {
+         "fill": "ButtonBack",
+         "border": "ButtonBorder",
+         "text": "InputText"
+        },
+        "interactive": true,
+        "text": {
+         "key": "ddf7e8a359",
+         "src": "Don't proceed",
+         "en": "Don't proceed",
+         "sample": false,
+         "role": "Body",
+         "lineHeight": 13.42,
+         "lines": [
+          [276.84, 111.03, 349, 124.03]
+         ],
+         "maxContent": 92.16,
+         "ellipsis": false,
+         "whiteSpace": "nowrap",
+         "align": "start",
+         "flex": true,
+         "runs": [],
+         "mode": "line",
+         "font": {
+          "px": 11.67,
+          "weight": 400,
+          "family": "Microsoft Sans Serif"
+         },
+         "locale": "Windowless.t.ddf7e8a359",
+         "anchor": "left"
+        },
+        "growth": "right"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

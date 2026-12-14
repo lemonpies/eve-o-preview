@@ -55,8 +55,5 @@ namespace EveOPreview.View
 		Action LaunchGroupsAddRequested { get; set; }
 		// The window with a tick box for each group: the groups ticked on OK, null on Cancel
 		IReadOnlyList<LaunchGroupOffer> PromptLaunchGroups(IReadOnlyList<LaunchGroupOffer> offers);
-		// the launcher's logs are among the game log features the wizard's first page refuses, so while they are refused the Characters
-		// page's Import launch groups asks firstwith its own name in them: true to go on
-		bool PromptLaunchGroupsGameLogFeaturesBack();
 	}
 }

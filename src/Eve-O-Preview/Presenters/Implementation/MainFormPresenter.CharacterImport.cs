@@ -68,7 +68,7 @@ namespace EveOPreview.Presenters
 		// first, and going back opens nothing
 		private void OpenCharacterImport()
 		{
-			if (!this.ConfirmGameLogFeaturesBack(GameLogFeatureDoor.ImportCharacters))
+			if (!this.ConfirmGameLogFeaturesBack())
 			{
 				return;
 			}
@@ -290,7 +290,7 @@ namespace EveOPreview.Presenters
 		// comes on with the features (ConfirmGameLogFeaturesBack); No changes nothing and the panel shows the state again
 		private void RequestCharacterImportLookup()
 		{
-			if (!this.ConfirmGameLogFeaturesBack(GameLogFeatureDoor.ImportCharacters))
+			if (!this.ConfirmGameLogFeaturesBack())
 			{
 				this.View.SetCharacterImport(this.CharacterImportStateOf());
 			}

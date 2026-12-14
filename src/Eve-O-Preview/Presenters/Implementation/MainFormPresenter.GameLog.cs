@@ -59,7 +59,7 @@ namespace EveOPreview.Presenters
 			IThumbnailConfiguration profile = this._configuration;
 			bool switchedOn = (choices.Enabled && !profile.GameLogEnabled) || (choices.SystemName && !profile.GameLogSystemName)
 				|| (choices.StatusBleed && !profile.GameLogStatusBleed);
-			if (switchedOn && !this.ConfirmGameLogFeaturesBack(GameLogFeatureDoor.StatusMarkers))
+			if (switchedOn && !this.ConfirmGameLogFeaturesBack())
 			{
 				using (this.PushingToView())
 				{
@@ -79,13 +79,7 @@ namespace EveOPreview.Presenters
 		// so a profile switch, a push or EVE-O's own writes never ask. A lift shows the Keep box with the profile's value at once. the
 		// wizard's first page asks nothing any more; its Characters page's import buttons are the doors, the same as on the page in the
 		// settings window, and a lift while the wizard is open shows its first page's box unticked
-		private bool ConfirmGameLogFeaturesBack(GameLogFeatureDoor door)
-		{
-			return this.ConfirmGameLogFeaturesBack(() => this.View.PromptGameLogFeaturesBack(door));
-		}
-
-		// The same, for a door whose question a view of its own asks (Import launch groups, ILaunchGroupsView). ask: true to go on
-		private bool ConfirmGameLogFeaturesBack(Func<bool> ask)
+		private bool ConfirmGameLogFeaturesBack()
 		{
 			AppSettings app = this._configurationStorage.AppSettings;
 			if (!app.DisableGameLogFeatures)
@@ -93,7 +87,7 @@ namespace EveOPreview.Presenters
 				return true;
 			}
 
-			if (!ask())
+			if (!this.View.PromptGameLogFeaturesBack())
 			{
 				return false;
 			}
@@ -121,9 +115,9 @@ namespace EveOPreview.Presenters
 		}
 
 		// The question alone, for the profile import, whose own answers lift the refusal once a profile came over (ApplyImportedPermissions)
-		private bool AskGameLogFeaturesBack(GameLogFeatureDoor door)
+		private bool AskGameLogFeaturesBack()
 		{
-			return !this._configurationStorage.AppSettings.DisableGameLogFeatures || this.View.PromptGameLogFeaturesBack(door);
+			return !this._configurationStorage.AppSettings.DisableGameLogFeatures || this.View.PromptGameLogFeaturesBack();
 		}
 
 		private async void SaveGameLogChoices(GameLogChoices choices)
