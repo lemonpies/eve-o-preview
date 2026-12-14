@@ -70,5 +70,8 @@
     <!-- The pages' layout data and the layout tools' tables (task 1165, docs/design/mockups/README.md section 10), read by LayoutData under
          these names -->
     <EmbeddedResource Include="View\Windowless\LayoutData\*" LogicalName="EveOPreview.Windowless.LayoutData.%(Filename)%(Extension)" />
+    <!-- The capture refusal line 05's page puts under its key boxes (task 1217, T7): 01's record draws it (its excerpt-3), read by IntelPage
+         under a name outside the pages' layout data, so 01 is no built page until its own task -->
+    <EmbeddedResource Include="..\..\docs\design\mockups\recorded\01-general.layout.json" LogicalName="EveOPreview.Windowless.Donors.01-general.layout.json" />
   </ItemGroup>
 </Project>

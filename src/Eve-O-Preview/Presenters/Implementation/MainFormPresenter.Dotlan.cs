@@ -19,7 +19,7 @@ namespace EveOPreview.Presenters
 	// name its preview's label shows); the clipboard's reads the clipboard once, through the view's one read (ReadIntelClipboard), and
 	// keeps nothing. Either opens Dotlan on the page the profile names (DotlanPress); a press that opens nothing shows nothing. A build for
 	// the test suite shows the button when it is on but opens and sends nothing. its own size, and Reset position and the first switch-on
-	// put it next to Reset position, as the intel button's do
+	// put it on its card's spawn slot (05 D26), as the intel button's do
 	public partial class MainFormPresenter
 	{
 		// The press's logic, made at the start of the message loop (test seam: a test hands one of its own)
@@ -43,23 +43,50 @@ namespace EveOPreview.Presenters
 			this.View.DotlanButtonPressed = this.OnDotlanButtonPressed;
 			this.View.DotlanSystemHotkeyChanged = this.UserEdit<Keys>(hotkey => this.SaveDotlanHotkey(DotlanAction.FrontSystem, hotkey));
 			this.View.DotlanClipboardHotkeyChanged = this.UserEdit<Keys>(hotkey => this.SaveDotlanHotkey(DotlanAction.Clipboard, hotkey));
+			this.View.DotlanButtonScalePercentChanged = this.UserEdit<int>(this.SaveDotlanButtonScale);
 			using (this.PushingToView())
 			{
 				this.View.DotlanButtonEnabled = this._configuration.DotlanButtonEnabled;
 				this.View.DotlanButtonHidden = this._configuration.DotlanButtonHidden;
 				this.View.DotlanButtonPage = this._configuration.DotlanButtonPage;
 				this.PushDotlanKeysToView();
+				this.View.DotlanButtonScalePercent = this._configuration.DotlanButtonScalePercent;
 			}
 		}
 
-		// Each load of a profile: its boxes, page and keys, and its window shown or hidden
+		// Each load of a profile: its boxes, page, keys and size, and its window shown or hidden
 		private void PushDotlanButtonToView()
 		{
 			this.View.DotlanButtonEnabled = this._configuration.DotlanButtonEnabled;
 			this.View.DotlanButtonHidden = this._configuration.DotlanButtonHidden;
 			this.View.DotlanButtonPage = this._configuration.DotlanButtonPage;
 			this.PushDotlanKeysToView();
+			this.View.DotlanButtonScalePercent = this._configuration.DotlanButtonScalePercent;
 			this.ShowDotlanButton();
+		}
+
+		// The Dotlan card's Button size slider (05 D28): the Dotlan button's size, as the Intel card's slider sizes the intel button
+		private async void SaveDotlanButtonScale(int percent)
+		{
+			if (this._configuration.DotlanButtonScalePercent == percent)
+			{
+				return;
+			}
+
+			this.ScaleDotlanButton(percent);
+			this.ShowDotlanButton();
+			await this._mediator.Send(new SaveConfiguration());
+		}
+
+		// The Dotlan button's size, and its place where it stood where Reset position puts it at its old size
+		private void ScaleDotlanButton(int percent)
+		{
+			Point? reset = this.View.DotlanButtonResetPlace(this._configuration.DotlanButtonScalePercent);
+			this._configuration.DotlanButtonScalePercent = percent;
+			if (this._configuration.DotlanButtonLocation == reset)
+			{
+				this._configuration.DotlanButtonLocation = this.View.DotlanButtonResetPlace(percent) ?? this._configuration.DotlanButtonLocation;
+			}
 		}
 
 		// The two key boxes as the profile has them
@@ -76,7 +103,7 @@ namespace EveOPreview.Presenters
 			if (this.DotlanPress == null)
 			{
 				this.DotlanPress = new DotlanPress(suiteBuild, () => this._mediator.Send(new DotlanFrontSystem()), () => this.View.ReadIntelClipboard(),
-					() => this._configuration.DotlanButtonPage, page => this.OpenLink(page.AbsoluteUri, "Dotlan page"), MainFormPresenter.WriteDotlanLog,
+					() => this._configuration.DotlanButtonPage, page => this.OpenLink(page.AbsoluteUri, "Dotlan page", drawn: true),MainFormPresenter.WriteDotlanLog,
 					() => DateTime.UtcNow);
 			}
 
@@ -112,7 +139,7 @@ namespace EveOPreview.Presenters
 		}
 
 		// The box switches the whole feature: the button, and its two hotkeys with it (WantedDotlanHotkeys has none while it is off). Switched
-		// on while it was never placed, and a page with its card is open, it goes next to Reset position (the B9)
+		// on while it was never placed, and the page with its card is open, it goes onto the card's spawn slot (the B9; 05 D26)
 		private async void SaveDotlanButtonEnabled(bool on)
 		{
 			this._configuration.DotlanButtonEnabled = on;
@@ -146,8 +173,8 @@ namespace EveOPreview.Presenters
 			await this._mediator.Send(new SaveConfiguration());
 		}
 
-		// The card's "Reset its position" (the B9): next to Reset position, saved as a drag saves where it ended; would the view have no
-		// place, the place of a button never placed
+		// The card's Reset position (the B9): onto the card's spawn slot (05 D26), saved as a drag saves where it ended; would the view have
+		// no place, the place of a button never placed
 		private async void ResetDotlanButtonLocation()
 		{
 			this._configuration.DotlanButtonLocation = this.View.DotlanButtonResetPlace(this._configuration.DotlanButtonScalePercent) ?? IntelButtonPlacement.Unplaced;
@@ -156,13 +183,14 @@ namespace EveOPreview.Presenters
 		}
 
 		// An action's key from its box: refused, with the old key pushed back, when another hotkey of the profile or a profile's switch key
-		// has it (RefusalOfKey, as every key box is refused); otherwise saved and registered with the profile's other keys (RefreshAllHotkeys)
+		// has it, the reason shown as the line under the box (05 D44, DrawnRefusalOfKey); otherwise saved and registered with the profile's
+		// other keys (RefreshAllHotkeys)
 		private async void SaveDotlanHotkey(DotlanAction action, Keys hotkey)
 		{
-			string holder = this.RefusalOfKey(null, null, hotkey);
-			if (holder != null)
+			HotkeyRefusal refusal = this.DrawnRefusalOfKey(hotkey);
+			if (refusal != null)
 			{
-				this.View.ShowMessage(holder);
+				this.View.ShowIntelHotkeyRefusal((action == DotlanAction.Clipboard) ? IntelHotkeyBox.CopiedName : IntelHotkeyBox.CurrentSystem, refusal);
 				using (this.PushingToView())
 				{
 					this.PushDotlanKeysToView();
@@ -237,6 +265,13 @@ namespace EveOPreview.Presenters
 		// and whenever the profile's keys may have changed), as handlers of the presenter's own. A key that cannot be registered (another
 		// hotkey of EVE-O has it, from a hand edit) is logged as a profile key is and left out until the next registration
 		private void SyncDotlanHotkeys()
+		{
+			this.RegisterWantedDotlanHotkeys();
+			this.PushIntelHotkeysHeld();
+		}
+
+		// The keys the profile wants for the actions registered, where they have none registered yet (SyncDotlanHotkeys)
+		private void RegisterWantedDotlanHotkeys()
 		{
 			this.ReleaseChangedDotlanHotkeys();
 			foreach (KeyValuePair<DotlanAction, Keys> entry in this.WantedDotlanHotkeys())

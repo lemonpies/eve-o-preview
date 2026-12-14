@@ -32,6 +32,9 @@ namespace EveOPreview.View
 		/// <summary>True while the capturing state is shown (and the box has not taken a key, button or wheel, or been left, since it began).</summary>
 		internal bool IsCaptureShown => this._captureShown;
 
+		/// <summary>Raised when a capture starts (the state is shown): a drawn page clears the box's card's refusal line (05 D44)</summary>
+		internal event EventHandler CaptureStarted;
+
 		/// <summary>
 		/// Whether the box paints its capturing state itself (after WM_PAINT) and runs the bar's repaint timer. False for the windowless engine's
 		/// key box, whose drawn face shows the capture (README section 6: nothing painted after Windows paints)
@@ -78,6 +81,10 @@ namespace EveOPreview.View
 			}
 
 			this.Invalidate();
+			if (shown)
+			{
+				this.CaptureStarted?.Invoke(this, EventArgs.Empty);
+			}
 		}
 
 		// The bar needs a repaint now and then: the time limit's own timer fires once, at the end

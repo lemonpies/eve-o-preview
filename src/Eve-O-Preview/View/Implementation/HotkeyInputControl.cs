@@ -32,7 +32,6 @@ namespace EveOPreview.View
 		// tooltips of all its boxes, found when the box is in a form
 		private ToolTip _inputHint;
 		private string _hintPrefix;
-		private string _hintSuffix;
 		private bool _hintShown = true;
 		private static string MouseRefused
 		{
@@ -51,6 +50,12 @@ namespace EveOPreview.View
 
 		/// <summary>Raised whenever the captured hotkey changes (including being cleared).</summary>
 		public event EventHandler HotkeyChanged;
+
+		/// <summary>
+		/// Raised when a capture refuses the left or right mouse button (the box keeps its key): a drawn page shows its own reason line for it
+		/// (05 D44, fedf310e14), as the box's own text doesn't show on a windowless key box
+		/// </summary>
+		internal event EventHandler MouseButtonRefused;
 
 		// The width in logical pixels a key box has in a dialog (FitToEmptyText widens it when its words need more)
 		internal const int DialogBoxWidth = 190;
@@ -120,27 +125,13 @@ namespace EveOPreview.View
 		/// <summary>The ToolTip of the form the box is in, which holds the tooltips of all the form's boxes; null before the box is in a form.</summary>
 		internal ToolTip SharedToolTip => this._inputHint;
 
-		/// <summary>What the box says after the input instruction in its tooltip (the Dotlan key boxes end with their default word, so it comes last).</summary>
-		[Browsable(false)]
-		[DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-		public string HintSuffix
-		{
-			get => this._hintSuffix;
-			set
-			{
-				this._hintSuffix = value;
-				this.ApplyHint();
-			}
-		}
-
 		/// <summary>The tooltip text of the box.</summary>
 		public string HintText
 		{
 			get
 			{
 				string hint = HotkeyInputControl.IsPlainMouse(this._hotkey) ? PlainMouseHintText + "\n" + InputHintText : InputHintText;
-				string text = string.IsNullOrEmpty(this._hintPrefix) ? hint : this._hintPrefix + "\n" + hint;
-				return string.IsNullOrEmpty(this._hintSuffix) ? text : text + "\n" + this._hintSuffix;
+				return string.IsNullOrEmpty(this._hintPrefix) ? hint : this._hintPrefix + "\n" + hint;
 			}
 		}
 
@@ -471,6 +462,7 @@ namespace EveOPreview.View
 			{
 				this.Text = MouseRefused;
 				this.ShowCaptureState(false);
+				this.MouseButtonRefused?.Invoke(this, EventArgs.Empty);
 			}
 		}
 

@@ -75,9 +75,19 @@ namespace EveOPreview.Configuration
 
 		public bool IsOtherWindow => SettingControls.IsOtherWindowControl(this.ControlName);
 
-		public string LocaleKey => this.LocaleKeyOf(this.LabelControlName ?? this.ControlName);
+		// A drawn page's label and context (05 D48): whole locale keys of the record's texts (Windowless.t.<key>), which name the setting in
+		// place of an old page's control texts (null: LabelControlName and ContextControlName)
+		public string LabelLocaleKey { get; }
 
-		public string ContextLocaleKey => (this.ContextControlName == null) ? null : this.LocaleKeyOf(this.ContextControlName);
+		public string ContextLabelLocaleKey { get; }
+
+		// False for a setting the search doesn't list on its own: one the same drawn control shows as another's (05's mode bar, which shows
+		// both the feature's switch and its hide setting, D9)
+		public bool Searchable { get; }
+
+		public string LocaleKey => this.LabelLocaleKey ?? this.LocaleKeyOf(this.LabelControlName ?? this.ControlName);
+
+		public string ContextLocaleKey => this.ContextLabelLocaleKey ?? ((this.ContextControlName == null) ? null : this.LocaleKeyOf(this.ContextControlName));
 
 		public SettingControlEntry(
 			string propertyName,
@@ -93,8 +103,14 @@ namespace EveOPreview.Configuration
 			bool shownInverted = false,
 			string localePageName = null,
 			string textsKey = null,
-			Func<string> defaultText = null)
+			Func<string> defaultText = null,
+			string labelLocaleKey = null,
+			string contextLabelLocaleKey = null,
+			bool searchable = true)
 		{
+			this.LabelLocaleKey = labelLocaleKey;
+			this.ContextLabelLocaleKey = contextLabelLocaleKey;
+			this.Searchable = searchable;
 			this._defaultText = defaultText;
 			this.TextsKey = textsKey;
 			this.LocalePageName = localePageName;
@@ -123,7 +139,7 @@ namespace EveOPreview.Configuration
 		public string GetSearchLabel(Func<string, string, string> lookup)
 		{
 			string label = TrimLabel(lookup(this.LocaleKey, this.PropertyName));
-			if (this.ContextControlName == null)
+			if (this.ContextLocaleKey == null)
 			{
 				return label;
 			}
@@ -504,7 +520,7 @@ namespace EveOPreview.Configuration
 		}
 
 		// What the search ranks: the settings, then the help entries
-		public static IReadOnlyList<SettingControlEntry> SearchEntries => Entries.Concat(HelpEntries).ToList();
+		public static IReadOnlyList<SettingControlEntry> SearchEntries => Entries.Where(entry => entry.Searchable).Concat(HelpEntries).ToList();
 
 		public static void Register(SettingControlEntry entry)
 		{
@@ -783,25 +799,7 @@ namespace EveOPreview.Configuration
 			RegisterBleedControls();
 			RegisterPreviewLayoutWindow(defaults);
 
-			// The Intel page's card "Intel button": its on/off box. Its window's place is JSON-only; the card's button resets it
-			Register("IntelButtonEnabled", "IntelButtonCheckBox", "IntelTabPage", SettingLevel.Normal, defaults.IntelButtonEnabled, c => c.IntelButtonEnabled, (c, v) => c.IntelButtonEnabled = (bool)v);
-			// Its hide box and its paste hotkey, under its box in the card's order
-			Register("IntelButtonHidden", "IntelButtonHideCheckBox", "IntelTabPage", SettingLevel.Normal, defaults.IntelButtonHidden, c => c.IntelButtonHidden, (c, v) => c.IntelButtonHidden = (bool)v, contextControlName: "IntelGroupBox");
-			Register("IntelClipboardHotkey", "IntelClipboardHotkeyControl", "IntelTabPage", SettingLevel.Normal, defaults.IntelClipboardHotkey, c => c.IntelClipboardHotkey, (c, v) => c.IntelClipboardHotkey = (string)v, labelControlName: "IntelClipboardHotkeyLabel", contextControlName: "IntelGroupBox");
-
-			// The Intel page's card "Dotlan button": its on/off box and its page. Its window's place is JSON-only, as the intel button's
-			Register("DotlanButtonEnabled", "DotlanButtonCheckBox", "IntelTabPage", SettingLevel.Normal, defaults.DotlanButtonEnabled, c => c.DotlanButtonEnabled, (c, v) => c.DotlanButtonEnabled = (bool)v);
-			// Its hide box, under its box
-			Register("DotlanButtonHidden", "DotlanButtonHideCheckBox", "IntelTabPage", SettingLevel.Normal, defaults.DotlanButtonHidden, c => c.DotlanButtonHidden, (c, v) => c.DotlanButtonHidden = (bool)v, contextControlName: "DotlanGroupBox");
-			Register("DotlanButtonPage", "DotlanPageCombo", "IntelTabPage", SettingLevel.Normal, defaults.DotlanButtonPage, c => c.DotlanButtonPage, (c, v) => c.DotlanButtonPage = (DotlanPage)v, labelControlName: "DotlanPageLabel", contextControlName: "DotlanGroupBox");
-			// Its two actions' hotkeys, in the card's order under the page
-			Register("DotlanSystemHotkey", "DotlanSystemHotkeyControl", "IntelTabPage", SettingLevel.Normal, defaults.DotlanSystemHotkey, c => c.DotlanSystemHotkey, (c, v) => c.DotlanSystemHotkey = (string)v, labelControlName: "DotlanSystemHotkeyLabel", contextControlName: "DotlanGroupBox");
-			Register("DotlanClipboardHotkey", "DotlanClipboardHotkeyControl", "IntelTabPage", SettingLevel.Normal, defaults.DotlanClipboardHotkey, c => c.DotlanClipboardHotkey, (c, v) => c.DotlanClipboardHotkey = (string)v, labelControlName: "DotlanClipboardHotkeyLabel", contextControlName: "DotlanGroupBox");
-
-			// The size of the buttons, in the Intel button card below its other rows. Each button has its own; this page's one slider is
-			// the intel button's and sets both, so the Dotlan button's size has no control of its own here and is a JSON-only key until the
-			// Dotlan card draws its own
-			Register("IntelButtonScalePercent", "IntelButtonScaleSlider", "IntelTabPage", SettingLevel.Normal, defaults.IntelButtonScalePercent, c => c.IntelButtonScalePercent, (c, v) => c.IntelButtonScalePercent = (int)v, labelControlName: "IntelButtonScaleLabel", contextControlName: "IntelGroupBox");
+			RegisterIntelPageControls(defaults);
 		}
 
 		// The "Where things sit on a preview…" window: one row per place, the only control of its setting (the pages show them in a line of

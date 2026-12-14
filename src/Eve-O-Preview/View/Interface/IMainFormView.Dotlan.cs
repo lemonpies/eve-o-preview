@@ -7,14 +7,15 @@ namespace EveOPreview.View
 {
 	public partial interface IMainFormView
 	{
-		// The Intel page's Dotlan button card: the on/off box, the page box, an edit of each, and its "Reset its position" button
+		// The Intel page's Dotlan button card: the feature's switch (the mode bar's Off, 05 D20), the Page list, an edit of each, and its Reset
+		// position button
 		bool DotlanButtonEnabled { get; set; }
 		DotlanPage DotlanButtonPage { get; set; }
 		Action<bool> DotlanButtonEnabledChanged { get; set; }
 		Action<DotlanPage> DotlanButtonPageChanged { get; set; }
 		Action DotlanButtonPositionResetRequested { get; set; }
 
-		// where the button goes when it is put next to Reset position, as IntelButtonResetPlace, by the Dotlan card's reset button
+		// where the button goes when it is put on the Dotlan card's spawn slot (05 D26), as IntelButtonResetPlace
 		Point? DotlanButtonResetPlace(int scalePercent);
 
 		// The card's hide box, and an edit of it
@@ -27,6 +28,11 @@ namespace EveOPreview.View
 		Keys DotlanClipboardHotkey { get; set; }
 		Action<Keys> DotlanSystemHotkeyChanged { get; set; }
 		Action<Keys> DotlanClipboardHotkeyChanged { get; set; }
+
+		// The Dotlan card's Button size slider (05 D28), in percent as IntelButtonScalePercent, and an edit of it: the Dotlan button's
+		// size
+		int DotlanButtonScalePercent { get; set; }
+		Action<int> DotlanButtonScalePercentChanged { get; set; }
 
 		// The button's own window: a press (not a drag), true when Ctrl was held, and where a drag left it
 		Action<bool> DotlanButtonPressed { get; set; }

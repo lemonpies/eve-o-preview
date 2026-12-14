@@ -112,6 +112,12 @@ namespace EveOPreview.View
 				return;
 			}
 
+			if (MainForm.SearchItemOf(entry.PageName) == SettingsShell.IntelItem)
+			{
+				this.ShowIntelSearchHit(setting.ControlName);
+				return;
+			}
+
 			int pageIndex = this.SearchPageIndex(entry.PageName);
 			if (pageIndex < 0)
 			{
@@ -333,10 +339,13 @@ namespace EveOPreview.View
 		}
 
 		// The side-menu item a setting's page stands under: the Profiles card's two settings keep the page name they were registered on
-		// (ProfilesTabPage, which the drawn page 06 replaced) and stand under the Profiles item (06 B46)
+		// (ProfilesTabPage, which the drawn page 06 replaced) and stand under the Profiles item (06 B46); the Intel page's settings keep
+		// theirs (IntelTabPage, which the drawn page 05 replaced) and stand under the Intel item (05 D48)
 		private static int SearchItemOf(string pageName)
 		{
-			return string.Equals(pageName, MainForm.ProfilesSearchPageName, StringComparison.Ordinal) ? SettingsShell.ProfilesItem : SettingsShell.ItemOf(pageName);
+			return string.Equals(pageName, MainForm.ProfilesSearchPageName, StringComparison.Ordinal) ? SettingsShell.ProfilesItem
+				: string.Equals(pageName, MainForm.IntelPage, StringComparison.Ordinal) ? SettingsShell.IntelItem
+				: SettingsShell.ItemOf(pageName);
 		}
 
 		private int SearchPageIndex(string pageName)

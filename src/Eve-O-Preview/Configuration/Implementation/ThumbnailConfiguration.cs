@@ -367,9 +367,9 @@ namespace EveOPreview.Configuration.Implementation
 		[JsonProperty(Order = 526, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
 		public bool GameLogEnabled { get; set; }
 
-		// The intel button: off until the player turns it on. Its box is on the Intel page, which follows Overlay, so it follows
-		// the Overlay page's keys and Other programs' (601, 602) in the file. Its window's place is written when the player drags
-		// it, or puts it next to Reset position (the card's reset, and switching it on where it was never placed)
+		// The intel button: off until the player turns it on. Its box is on the Intel page, which follows Overlay, so it follows the Overlay
+		// page's keys and Other programs' (601, 602) in the file. Its window's place is written when the player drags it, or puts it on its
+		// card's spawn slot (05 D13: the card's reset, and switching it on where it was never placed)
 		[JsonProperty(Order = 650, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(false)]
 		public bool IntelButtonEnabled { get; set; }
 		// Written only once placed: a profile that never had the button writes no key for it, as older profiles and the lab's hold none

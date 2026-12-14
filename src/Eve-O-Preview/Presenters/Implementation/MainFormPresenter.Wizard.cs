@@ -262,16 +262,17 @@ namespace EveOPreview.Presenters
 			};
 		}
 
-		// the page's size slider writes what the Intel card's slider writes: the card is made to show it (a push, so it saves nothing
-		// itself) and the card's own save runs, which sizes both buttons' windows
+		// the page's size slider sizes both buttons: the Intel page's two sliders are made to show it (a push, so they save nothing
+		// themselves) and both sizes are saved, which sizes both buttons' windows
 		private void WizardChooseButtonScale(int percent)
 		{
 			using (this.PushingToView())
 			{
 				this.View.IntelButtonScalePercent = percent;
+				this.View.DotlanButtonScalePercent = percent;
 			}
 
-			this.SaveIntelButtonScale(percent);
+			this.SaveButtonScales(percent);
 		}
 
 		// the page's two hide boxes write what the cards' hide boxes write, at once; its paste key box goes through the card's key save
