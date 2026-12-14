@@ -10,7 +10,7 @@ namespace EveOPreview.View.Windowless
 		private static readonly Dictionary<Token, (Color Dark, Color Light)> GeneratedValues = new Dictionary<Token, (Color Dark, Color Light)>
 		{
 			// 08-about-redesign.html
-			[Token.AboutCardThanksLineText] = (Color.FromArgb(255, 182, 182, 188), Color.FromArgb(255, 96, 96, 102)),
+			[Token.AboutCardSupportLineText] = (Color.FromArgb(255, 182, 182, 188), Color.FromArgb(255, 96, 96, 102)),
 			// 08-about-redesign.html
 			[Token.AboutElistBack] = (Color.FromArgb(255, 148, 148, 156), Color.FromArgb(255, 108, 108, 114)),
 			// 08-about-redesign.html
