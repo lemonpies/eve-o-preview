@@ -185,9 +185,9 @@ namespace EveOPreview.View
 		bool PromptResetToDefaults();
 		// One profile was imported on the Profiles page: use it now, as the Activate button would? (Yes/No)
 		bool PromptUseImportedProfile(string profileName);
-		// the player refused the game log features on the setup wizard's first page, and this (door) would use them: go on, which
-		// allows them again? (Yes/No)
-		bool PromptGameLogFeaturesBack(GameLogFeatureDoor door);
+		// the player refused the game log features on the setup wizard's first page, and what they are doing would use them: go on, which
+		// allows them again? (the drawn dialog, "Opt in and proceed" or "Don't proceed")
+		bool PromptGameLogFeaturesBack();
 		void ShowMessage(string message);
 		// A message of the Profiles page after an action, in its approved texts (06 B54)
 		void ShowProfilesMessage(ProfilesMessage message, params string[] args);
@@ -212,16 +212,5 @@ namespace EveOPreview.View
 
 		bool IsPageBuilt(string pageName);
 		Action<string> PageShown { get; set; }
-	}
-
-	// What asks the player before the game log features they refused are allowed again: the four features the wizard's first page
-	// names, switched on in the settings window, and an imported configuration whose answers allow them
-	public enum GameLogFeatureDoor
-	{
-		ImportCharacters,
-		StatusMarkers,
-		Dotlan,
-		LoginScreens,
-		ImportConfiguration
 	}
 }

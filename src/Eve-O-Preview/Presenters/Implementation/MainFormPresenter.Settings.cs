@@ -129,7 +129,7 @@ namespace EveOPreview.Presenters
 			// Yes lifts the refusal, and the save shows a Keep box the player left unticked with their own value again
 			bool switchedOn = (this.View.KeepCharacterAfterLogOff && !this._keepCharacterShown)
 				|| (this.View.TellLoginScreensApart && !app.TellLoginScreensApart);
-			if (!switchedOn || this.ConfirmGameLogFeaturesBack(GameLogFeatureDoor.LoginScreens))
+			if (!switchedOn || this.ConfirmGameLogFeaturesBack())
 			{
 				return true;
 			}

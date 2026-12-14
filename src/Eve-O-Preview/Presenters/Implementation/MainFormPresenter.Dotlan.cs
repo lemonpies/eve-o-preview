@@ -125,7 +125,7 @@ namespace EveOPreview.Presenters
 		// saves nothing. The wizard's Dotlan box saves through SaveDotlanButtonEnabled and asks nothing
 		private void EditDotlanButtonEnabled(bool on)
 		{
-			if (on && !this._configuration.DotlanButtonEnabled && !this.ConfirmGameLogFeaturesBack(GameLogFeatureDoor.Dotlan))
+			if (on && !this._configuration.DotlanButtonEnabled && !this.ConfirmGameLogFeaturesBack())
 			{
 				using (this.PushingToView())
 				{
