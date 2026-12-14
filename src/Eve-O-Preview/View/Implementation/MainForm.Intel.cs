@@ -159,7 +159,7 @@ namespace EveOPreview.View
 			return this._intelButtonWindow;
 		}
 
-		// next to Reset position, at a size: on the spawn slot the Intel page shows (05 D13), or null while it shows none
+		// at a size, on the spawn slot the Intel page shows (05 D13), or null while it shows none
 		public Point? IntelButtonResetPlace(int scalePercent)
 		{
 			return this.FloatingButtonResetPlace(this._intelButtonWindow, scalePercent, this._intelSlotCentre);

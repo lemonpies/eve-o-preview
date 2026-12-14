@@ -7,14 +7,15 @@ namespace EveOPreview.View
 {
 	public partial interface IMainFormView
 	{
-		// The Intel page's Intel button card: the on/off box and an edit of it, and its "Reset its position" button
+		// The Intel page's Intel button card: the feature's switch (the mode bar's Off, 05 D9) and an edit of it, and its Reset position
+		// button
 		bool IntelButtonEnabled { get; set; }
 		Action<bool> IntelButtonEnabledChanged { get; set; }
 		Action IntelButtonPositionResetRequested { get; set; }
 
-		// where the button goes when it is put next to Reset position (its reset, and switching it on while it was never placed), at a size
+		// where the button goes when it is put on its card's spawn slot (its reset, and switching it on while it was never placed), at a size
 		// in percent: its window's top-left, on a work area, saved as a drag's end is. Centred on the spawn slot of the open page that shows
-		// one; next to the reset button of the Intel page the settings window shows. null while no open page shows the card
+		// one (05 D13); null while no open page shows the card
 		Point? IntelButtonResetPlace(int scalePercent);
 
 		// The card's hide box and paste hotkey box, and an edit of each. Keys.None: no key

@@ -23,7 +23,7 @@ namespace EveOPreview.View
 	}
 
 	// where the floating intel and Dotlan buttons stand, the B9 and looks2 s5-C2 (option A). Reset position, and switching a button on while
-	// it was never placed, put it next to Reset position and save that place as a drag saves where it ended: on the spawn slot the drawn Intel
+	// it was never placed, put it on its card's spawn slot and save that place as a drag saves where it ended: the spawn slot the drawn Intel
 	// page shows beside Reset position (05 D13, D26: the slot shows whenever Reset position can be clicked, so the old cards' place beside the
 	// reset button went with them). A button standing on a slot the page shows is the drawn 26 px whatever its size; dragged off it, or once
 	// no page shows the slot, it takes its own size about its centre

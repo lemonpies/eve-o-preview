@@ -19,7 +19,7 @@ namespace EveOPreview.Presenters
 	// name its preview's label shows); the clipboard's reads the clipboard once, through the view's one read (ReadIntelClipboard), and
 	// keeps nothing. Either opens Dotlan on the page the profile names (DotlanPress); a press that opens nothing shows nothing. A build for
 	// the test suite shows the button when it is on but opens and sends nothing. its own size, and Reset position and the first switch-on
-	// put it next to Reset position, as the intel button's do
+	// put it on its card's spawn slot (05 D26), as the intel button's do
 	public partial class MainFormPresenter
 	{
 		// The press's logic, made at the start of the message loop (test seam: a test hands one of its own)
@@ -139,7 +139,7 @@ namespace EveOPreview.Presenters
 		}
 
 		// The box switches the whole feature: the button, and its two hotkeys with it (WantedDotlanHotkeys has none while it is off). Switched
-		// on while it was never placed, and a page with its card is open, it goes next to Reset position (the B9)
+		// on while it was never placed, and the page with its card is open, it goes onto the card's spawn slot (the B9; 05 D26)
 		private async void SaveDotlanButtonEnabled(bool on)
 		{
 			this._configuration.DotlanButtonEnabled = on;
@@ -173,8 +173,8 @@ namespace EveOPreview.Presenters
 			await this._mediator.Send(new SaveConfiguration());
 		}
 
-		// The card's "Reset its position" (the B9): next to Reset position, saved as a drag saves where it ended; would the view have no
-		// place, the place of a button never placed
+		// The card's Reset position (the B9): onto the card's spawn slot (05 D26), saved as a drag saves where it ended; would the view have
+		// no place, the place of a button never placed
 		private async void ResetDotlanButtonLocation()
 		{
 			this._configuration.DotlanButtonLocation = this.View.DotlanButtonResetPlace(this._configuration.DotlanButtonScalePercent) ?? IntelButtonPlacement.Unplaced;

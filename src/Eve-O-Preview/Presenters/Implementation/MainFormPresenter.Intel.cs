@@ -14,7 +14,8 @@ namespace EveOPreview.Presenters
 	// (IntelPress), sends it to the one site of its route and opens the page that comes back; a press that opens nothing shows nothing
 	// (the button has no text and no glow). A build for the test suite shows the button when it is on but never sends anything. its hide
 	// box takes the window away and leaves the feature on; its paste hotkey is a press exactly as a click is (RunIntelPress). Reset
-	// position, and switching the button on while it was never placed, put it next to Reset position and save that place as a drag does
+	// position, and switching the button on while it was never placed, put it on its card's spawn slot (05 D13, D26) and save that place
+	// as a drag does
 	public partial class MainFormPresenter
 	{
 		// The press's logic, made at the start of the message loop (test seam: a test hands one on a stub handler)
@@ -91,7 +92,7 @@ namespace EveOPreview.Presenters
 		}
 
 		// The box switches the whole feature: the button, and its hotkey with it (SyncIntelHotkey registers it only while the feature is on).
-		// Switched on while it was never placed, and a page with its card is open, it goes next to Reset position (the B9)
+		// Switched on while it was never placed, and the page with its card is open, it goes onto the card's spawn slot (the B9; 05 D13)
 		private async void SaveIntelButtonEnabled(bool on)
 		{
 			this._configuration.IntelButtonEnabled = on;
@@ -123,6 +124,9 @@ namespace EveOPreview.Presenters
 				return;
 			}
 
+			// The Dotlan button keeps its own size (05 D17, D28): a profile that never sized it follows the intel button's
+			// (ThumbnailConfiguration.DotlanButtonScalePercent), so its size is fixed first
+			this._configuration.DotlanButtonScalePercent = this._configuration.DotlanButtonScalePercent;
 			this.ScaleIntelButton(percent);
 			this.ShowIntelButton();
 			await this._mediator.Send(new SaveConfiguration());
@@ -160,7 +164,7 @@ namespace EveOPreview.Presenters
 			await this._mediator.Send(new SaveConfiguration());
 		}
 
-		// The card's "Reset its position" (the B9): next to Reset position, saved as a drag saves where it ended. The button is on the
+		// The card's Reset position (the B9): onto the card's spawn slot (05 D13), saved as a drag saves where it ended. The button is on the
 		// open page, so the view has the place; would it not, the place of a button never placed
 		private async void ResetIntelButtonLocation()
 		{

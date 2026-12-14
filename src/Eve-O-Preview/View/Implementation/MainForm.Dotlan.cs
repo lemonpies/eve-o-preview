@@ -218,7 +218,7 @@ namespace EveOPreview.View
 			return this._dotlanButtonWindow;
 		}
 
-		// next to Reset position, at a size, as IntelButtonResetPlace, on the Dotlan card's spawn slot (05 D26)
+		// at a size, as IntelButtonResetPlace, on the Dotlan card's spawn slot (05 D26)
 		public Point? DotlanButtonResetPlace(int scalePercent)
 		{
 			return this.FloatingButtonResetPlace(this._dotlanButtonWindow, scalePercent, this._dotlanSlotCentre);
