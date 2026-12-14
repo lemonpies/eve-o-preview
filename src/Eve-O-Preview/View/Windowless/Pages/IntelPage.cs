@@ -311,6 +311,10 @@ namespace EveOPreview.View.Windowless.Pages
 			ElementData greyed = IntelPage.Data.View("excerpt-2").Elements.First(e => e.Key == "btn@d4c2792a72");
 			PageFromData.TakeDisabledLook(this._intelResetButton, greyed);
 			PageFromData.TakeDisabledLook(this._dotlanResetButton, greyed);
+
+			// the Page list greyed in the specimen's .cmb.dis look (the page wins over 00-shared)
+			ElementData greyedList = IntelPage.Data.View("specimen").Elements.First(e => e.Kind == nameof(ElementKind.DropDown) && e.State == nameof(ElementStates.Disabled));
+			PageFromData.TakeDisabledLook(this._dotlanPageDropDown, greyedList);
 		}
 
 		// Every element built in a form row (its label, its controls, the "Hidden" put in it), enabled or greyed as one (.frow.dis)

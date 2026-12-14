@@ -705,6 +705,9 @@ namespace EveOPreview.View.Windowless
 		/// </summary>
 		public Token? ArrowInk { get; set; }
 
+		/// <summary>Disabled, its record's fill, border, .cv text and .ca "▼" where drawn (PageFromData.TakeDisabledLook), else 00's .cmb.dis.</summary>
+		public (Token? Fill, Token? Border, Token? Text, Token? Arrow) DisabledLook { get; set; }
+
 		/// <summary>
 		/// Whether the box draws its pressed look while its list is open (00 3242 .cmb.prs, the 06 profile icon list drawn open): true unless
 		/// the record draws it open in its plain look (06's import preview, view 18: .cmb beside its open .dd-popup; the 06 groups)
@@ -928,7 +931,8 @@ namespace EveOPreview.View.Windowless
 			// Disabled: 00's .cmb.dis (its "▼" in .cmb.dis .ca's colour, E22)
 			(Ink fill, Ink border, Ink text) = Palette.Resolve(ElementKind.DropDown, "Plain", states, Token.InputBack, Token.InputBorder, Token.InputText);
 			bool disabled = !this.IsLive;
-			Ink arrowInk = disabled ? Palette.Look(ElementKind.DropDown, "Plain", StateSlot.Disabled).Icon.Value : this.ArrowInk ?? Token.InputArrow;
+			Ink arrowInk = disabled ? this.DisabledLook.Arrow ?? Palette.Look(ElementKind.DropDown, "Plain", StateSlot.Disabled).Icon.Value : this.ArrowInk ?? Token.InputArrow;
+			(fill, border, text) = disabled ? (this.DisabledLook.Fill ?? fill, this.DisabledLook.Border ?? border, this.DisabledLook.Text ?? text) : (fill, border, text);
 
 			RectangleF b = this.Bounds;
 			context.Box(b, BoxRadius, fill, border);
