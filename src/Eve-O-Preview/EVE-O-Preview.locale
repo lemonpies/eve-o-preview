@@ -2077,8 +2077,6 @@
         "Windowless.t.e1155c973a": "Copy version info",
         "Windowless.t.4b778897c8": "Legal & trademark notice",
         "Windowless.t.f449108cff": "EVE Online and the EVE logo are the registered trademarks of Fenris Creations. All rights are reserved worldwide. All other trademarks are the property of their respective owners. EVE Online, the EVE logo, EVE and all associated logos and designs are the intellectual property of Fenris Creations. All artwork, screenshots, characters, vehicles, storylines, world facts or other recognizable features of the intellectual property relating to these trademarks are likewise the intellectual property of Fenris Creations. Fenris Creations has granted permission to Eve-O-Preview to use EVE Online and all associated logos and designs for promotional and information purposes but does not endorse, and is not in any way affiliated with, Eve-O-Preview. Fenris Creations is in no way responsible for the content on or functioning of this program, nor can it be liable for any damage arising from the use of this program.",
-        "Windowless.t.5cbcbc4401": "Special thanks to:",
-        "Windowless.t.80323ffc22": "Previous maintainer: {1}Phrynohyas Tig-Rah{/1}, Current maintainers: {2}Devilen{/2}, {3}Izakbar{/3} and {4}lemonpies{/4}",
         "Windowless.t.7e0bda6590": "Linux (x64)",
         "Windowless.t.c3e839df60": "Online",
         "Windowless.t.cae0435c41": "Top",
@@ -2102,7 +2100,9 @@
         "Windowless.t.a2b5bc13a9": "Close Eve-O-Preview",
         "Windowless.t.6d118bfc76": "{0} groups",
         "Windowless.t.52f48d9166": "{0} group",
-        "Windowless.t.b0f7dc0fe1": "default {0}"
+        "Windowless.t.b0f7dc0fe1": "default {0}",
+        "Windowless.t.f32d5a3b17": "Support",
+        "Windowless.t.26d726c5ed": "To report bugs, request changes or put in ideas for new features, please open an issue on {1}GitHub{/1}"
     },
     "zh-CN": {
         "MainForm": "EVE-O-Preview zh-CN",
@@ -4077,8 +4077,6 @@
         "Windowless.t.e1155c973a": "复制版本信息",
         "Windowless.t.4b778897c8": "法律与商标声明",
         "Windowless.t.f449108cff": "EVE Online 和 EVE 标志是 Fenris Creations 的注册商标。保留全球所有权利。所有其他商标均为其各自所有者的财产。EVE Online、EVE 标志、EVE 以及所有相关标志和设计均为 Fenris Creations 的知识产权。与这些商标相关的知识产权中的所有美术作品、截图、角色、载具、故事情节、世界设定或其他可识别特征，同样是 Fenris Creations 的知识产权。Fenris Creations 已授权 Eve-O-Preview 出于宣传和信息目的使用 EVE Online 及所有相关标志和设计，但并不为 Eve-O-Preview 背书，也与其没有任何关联。Fenris Creations 对本程序的内容或运行概不负责，也不对因使用本程序而造成的任何损害承担责任。",
-        "Windowless.t.5cbcbc4401": "特别感谢：",
-        "Windowless.t.80323ffc22": "前任维护者：{1}Phrynohyas Tig-Rah{/1}，现任维护者：{2}Devilen{/2}、{3}Izakbar{/3} 和 {4}lemonpies{/4}",
         "Windowless.t.7e0bda6590": "Linux (x64)",
         "Windowless.t.c3e839df60": "在线",
         "Windowless.t.cae0435c41": "上",
@@ -4102,7 +4100,9 @@
         "Windowless.t.a2b5bc13a9": "关闭 Eve-O-Preview",
         "Windowless.t.6d118bfc76": "{0} 个组",
         "Windowless.t.52f48d9166": "{0} 个组",
-        "Windowless.t.b0f7dc0fe1": "默认 {0}"
+        "Windowless.t.b0f7dc0fe1": "默认 {0}",
+        "Windowless.t.f32d5a3b17": "支持",
+        "Windowless.t.26d726c5ed": "如需报告错误、请求更改或提出新功能的想法，请在 {1}GitHub{/1} 上创建一个 issue"
     },
     "de-DE": {
         "MainForm": "EVE-O-Preview de-DE",
@@ -6077,8 +6077,6 @@
         "Windowless.t.e1155c973a": "Versionsinfo kopieren",
         "Windowless.t.4b778897c8": "Rechts- & Markenhinweis",
         "Windowless.t.f449108cff": "EVE Online und das EVE-Logo sind eingetragene Marken von Fenris Creations. Alle Rechte weltweit vorbehalten. Alle anderen Marken sind Eigentum ihrer jeweiligen Inhaber. EVE Online, das EVE-Logo, EVE und alle zugehörigen Logos und Designs sind geistiges Eigentum von Fenris Creations. Alle Grafiken, Screenshots, Charaktere, Fahrzeuge, Handlungsstränge, Fakten zur Spielwelt oder sonstigen erkennbaren Merkmale des geistigen Eigentums im Zusammenhang mit diesen Marken sind ebenso geistiges Eigentum von Fenris Creations. Fenris Creations hat Eve-O-Preview erlaubt, EVE Online und alle zugehörigen Logos und Designs zu Werbe- und Informationszwecken zu verwenden, billigt Eve-O-Preview aber nicht und ist in keiner Weise mit ihm verbunden. Fenris Creations ist in keiner Weise für Inhalt oder Funktion dieses Programms verantwortlich und haftet nicht für Schäden aus dessen Nutzung.",
-        "Windowless.t.5cbcbc4401": "Besonderer Dank an:",
-        "Windowless.t.80323ffc22": "Früherer Betreuer: {1}Phrynohyas Tig-Rah{/1}, aktuelle Betreuer: {2}Devilen{/2}, {3}Izakbar{/3} und {4}lemonpies{/4}",
         "Windowless.t.7e0bda6590": "Linux (x64)",
         "Windowless.t.c3e839df60": "Online",
         "Windowless.t.cae0435c41": "Oben",
@@ -6102,7 +6100,9 @@
         "Windowless.t.a2b5bc13a9": "Eve-O-Preview schließen",
         "Windowless.t.6d118bfc76": "{0} Gruppen",
         "Windowless.t.52f48d9166": "{0} Gruppe",
-        "Windowless.t.b0f7dc0fe1": "Standard {0}"
+        "Windowless.t.b0f7dc0fe1": "Standard {0}",
+        "Windowless.t.f32d5a3b17": "Support",
+        "Windowless.t.26d726c5ed": "Um Fehler zu melden, Änderungen anzufordern oder Ideen für neue Funktionen einzubringen, eröffnen Sie bitte ein Issue auf {1}GitHub{/1}"
     },
     "es-ES": {
         "MainForm": "EVE-O-Preview es-ES",
@@ -8077,8 +8077,6 @@
         "Windowless.t.e1155c973a": "Copiar información de la versión",
         "Windowless.t.4b778897c8": "Aviso legal y de marcas comerciales",
         "Windowless.t.f449108cff": "EVE Online y el logotipo de EVE son marcas registradas de Fenris Creations. Todos los derechos reservados en todo el mundo. Las demás marcas son propiedad de sus titulares. EVE Online, el logotipo de EVE, EVE y todos los logotipos y diseños asociados son propiedad intelectual de Fenris Creations. Todas las ilustraciones, capturas de pantalla, personajes, vehículos, argumentos, datos del mundo u otros elementos reconocibles de la propiedad intelectual relativos a estas marcas son también propiedad intelectual de Fenris Creations. Fenris Creations ha autorizado a Eve-O-Preview a usar EVE Online y todos los logotipos y diseños asociados con fines promocionales e informativos, pero no respalda Eve-O-Preview ni está afiliada a él en modo alguno. Fenris Creations no es responsable en modo alguno del contenido ni del funcionamiento de este programa, ni de ningún daño derivado de su uso.",
-        "Windowless.t.5cbcbc4401": "Agradecimientos especiales a:",
-        "Windowless.t.80323ffc22": "Mantenedor anterior: {1}Phrynohyas Tig-Rah{/1}, mantenedores actuales: {2}Devilen{/2}, {3}Izakbar{/3} y {4}lemonpies{/4}",
         "Windowless.t.7e0bda6590": "Linux (x64)",
         "Windowless.t.c3e839df60": "En línea",
         "Windowless.t.cae0435c41": "Arriba",
@@ -8102,7 +8100,9 @@
         "Windowless.t.a2b5bc13a9": "Cerrar Eve-O-Preview",
         "Windowless.t.6d118bfc76": "{0} grupos",
         "Windowless.t.52f48d9166": "{0} grupo",
-        "Windowless.t.b0f7dc0fe1": "por defecto {0}"
+        "Windowless.t.b0f7dc0fe1": "por defecto {0}",
+        "Windowless.t.f32d5a3b17": "Soporte",
+        "Windowless.t.26d726c5ed": "Para informar de errores, solicitar cambios o proponer ideas de nuevas funciones, abre una incidencia (issue) en {1}GitHub{/1}"
     },
     "fr-FR": {
         "MainForm": "EVE-O-Preview fr-FR",
@@ -10077,8 +10077,6 @@
         "Windowless.t.e1155c973a": "Copier les informations de version",
         "Windowless.t.4b778897c8": "Mentions légales et marques",
         "Windowless.t.f449108cff": "EVE Online et le logo EVE sont des marques déposées de Fenris Creations. Tous droits réservés dans le monde entier. Toutes les autres marques appartiennent à leurs détenteurs respectifs. EVE Online, le logo EVE, EVE et tous les logos et designs associés sont la propriété intellectuelle de Fenris Creations. Toutes les illustrations, captures d'écran, personnages, véhicules, scénarios, éléments de l'univers ou autres caractéristiques reconnaissables de la propriété intellectuelle liée à ces marques sont aussi la propriété intellectuelle de Fenris Creations. Fenris Creations a autorisé Eve-O-Preview à utiliser EVE Online et tous les logos et designs associés à des fins promotionnelles et informatives, mais ne cautionne pas Eve-O-Preview et n'y est nullement affiliée. Fenris Creations n'est en rien responsable du contenu ou du fonctionnement de ce programme, ni d'aucun dommage résultant de son utilisation.",
-        "Windowless.t.5cbcbc4401": "Remerciements particuliers à :",
-        "Windowless.t.80323ffc22": "Ancien mainteneur : {1}Phrynohyas Tig-Rah{/1}, Mainteneurs actuels : {2}Devilen{/2}, {3}Izakbar{/3} et {4}lemonpies{/4}",
         "Windowless.t.7e0bda6590": "Linux (x64)",
         "Windowless.t.c3e839df60": "En ligne",
         "Windowless.t.cae0435c41": "Haut",
@@ -10102,7 +10100,9 @@
         "Windowless.t.a2b5bc13a9": "Fermer Eve-O-Preview",
         "Windowless.t.6d118bfc76": "{0} groupes",
         "Windowless.t.52f48d9166": "{0} groupe",
-        "Windowless.t.b0f7dc0fe1": "par défaut {0}"
+        "Windowless.t.b0f7dc0fe1": "par défaut {0}",
+        "Windowless.t.f32d5a3b17": "Assistance",
+        "Windowless.t.26d726c5ed": "Pour signaler des bugs, demander des modifications ou proposer des idées de nouvelles fonctionnalités, ouvrez un ticket sur {1}GitHub{/1}"
     },
     "ru-RU": {
         "MainForm": "EVE-O-Preview ru-RU",
@@ -12077,8 +12077,6 @@
         "Windowless.t.e1155c973a": "Копировать сведения о версии",
         "Windowless.t.4b778897c8": "Правовая информация и товарные знаки",
         "Windowless.t.f449108cff": "EVE Online и логотип EVE — зарегистрированные товарные знаки Fenris Creations. Все права защищены во всём мире. Прочие товарные знаки — собственность их владельцев. EVE Online, логотип EVE, EVE и все связанные логотипы и элементы оформления — интеллектуальная собственность Fenris Creations. Все графические материалы, снимки экрана, персонажи, транспортные средства, сюжеты, факты о мире и другие узнаваемые элементы интеллектуальной собственности по этим товарным знакам также принадлежат Fenris Creations. Fenris Creations разрешила Eve-O-Preview использовать EVE Online и все связанные логотипы и элементы оформления в рекламных и информационных целях, но не поддерживает Eve-O-Preview и никак с ней не связана. Fenris Creations не несёт никакой ответственности ни за содержимое и работу программы, ни за ущерб от её использования.",
-        "Windowless.t.5cbcbc4401": "Особая благодарность:",
-        "Windowless.t.80323ffc22": "Предыдущий разработчик: {1}Phrynohyas Tig-Rah{/1}, текущие разработчики: {2}Devilen{/2}, {3}Izakbar{/3} и {4}lemonpies{/4}",
         "Windowless.t.7e0bda6590": "Linux (x64)",
         "Windowless.t.c3e839df60": "В сети",
         "Windowless.t.cae0435c41": "Сверху",
@@ -12102,7 +12100,9 @@
         "Windowless.t.a2b5bc13a9": "Закрыть Eve-O-Preview",
         "Windowless.t.6d118bfc76": "Групп: {0}",
         "Windowless.t.52f48d9166": "Групп: {0}",
-        "Windowless.t.b0f7dc0fe1": "по умолчанию {0}"
+        "Windowless.t.b0f7dc0fe1": "по умолчанию {0}",
+        "Windowless.t.f32d5a3b17": "Поддержка",
+        "Windowless.t.26d726c5ed": "Чтобы сообщить об ошибках, запросить изменения или предложить идеи новых функций, пожалуйста, создайте обращение (issue) на {1}GitHub{/1}"
     },
     "pl-PL": {
         "MainForm": "EVE-O-Preview pl-PL",
@@ -14077,8 +14077,6 @@
         "Windowless.t.e1155c973a": "Kopiuj informacje o wersji",
         "Windowless.t.4b778897c8": "Informacje prawne i o znakach towarowych",
         "Windowless.t.f449108cff": "EVE Online i logo EVE są zastrzeżonymi znakami towarowymi Fenris Creations. Wszelkie prawa zastrzeżone na całym świecie. Wszystkie inne znaki towarowe należą do ich właścicieli. EVE Online, logo EVE, EVE oraz wszystkie powiązane logotypy i projekty są własnością intelektualną Fenris Creations. Wszystkie grafiki, zrzuty ekranu, postacie, pojazdy, fabuły, fakty o świecie gry i inne rozpoznawalne elementy własności intelektualnej związane z tymi znakami towarowymi są również własnością intelektualną Fenris Creations. Fenris Creations udzieliło Eve-O-Preview zgody na używanie EVE Online oraz wszystkich powiązanych logotypów i projektów w celach promocyjnych i informacyjnych, ale nie popiera Eve-O-Preview i nie jest z nim w żaden sposób powiązane. Fenris Creations w żaden sposób nie odpowiada za treść ani działanie tego programu ani za jakiekolwiek szkody wynikające z jego używania.",
-        "Windowless.t.5cbcbc4401": "Specjalne podziękowania dla:",
-        "Windowless.t.80323ffc22": "Poprzedni opiekun projektu: {1}Phrynohyas Tig-Rah{/1}, obecni opiekunowie: {2}Devilen{/2}, {3}Izakbar{/3} i {4}lemonpies{/4}",
         "Windowless.t.7e0bda6590": "Linux (x64)",
         "Windowless.t.c3e839df60": "Online",
         "Windowless.t.cae0435c41": "U góry",
@@ -14102,7 +14100,9 @@
         "Windowless.t.a2b5bc13a9": "Zamknij Eve-O-Preview",
         "Windowless.t.6d118bfc76": "Grupy: {0}",
         "Windowless.t.52f48d9166": "Grupy: {0}",
-        "Windowless.t.b0f7dc0fe1": "domyślna {0}"
+        "Windowless.t.b0f7dc0fe1": "domyślna {0}",
+        "Windowless.t.f32d5a3b17": "Pomoc techniczna",
+        "Windowless.t.26d726c5ed": "Aby zgłosić błędy, poprosić o zmiany lub podzielić się pomysłami na nowe funkcje, utwórz zgłoszenie (issue) na {1}GitHubie{/1}"
     },
     "nl-NL": {
         "MainForm": "EVE-O-Preview nl-NL",
@@ -16077,8 +16077,6 @@
         "Windowless.t.e1155c973a": "Versie-informatie kopiëren",
         "Windowless.t.4b778897c8": "Juridische kennisgeving & handelsmerken",
         "Windowless.t.f449108cff": "EVE Online en het EVE-logo zijn gedeponeerde handelsmerken van Fenris Creations. Alle rechten wereldwijd voorbehouden. Alle andere handelsmerken zijn eigendom van hun eigenaars. EVE Online, het EVE-logo, EVE en alle bijbehorende logo's en ontwerpen zijn intellectueel eigendom van Fenris Creations. Alle illustraties, screenshots, personages, voertuigen, verhaallijnen, wereldfeiten of andere herkenbare kenmerken van het intellectuele eigendom inzake deze handelsmerken zijn ook intellectueel eigendom van Fenris Creations. Fenris Creations heeft Eve-O-Preview toestemming gegeven EVE Online en alle bijbehorende logo's en ontwerpen te gebruiken voor promotie en informatie, maar onderschrijft Eve-O-Preview niet en is er geenszins aan gelieerd. Fenris Creations is geenszins verantwoordelijk voor de inhoud of werking van dit programma, noch aansprakelijk voor schade door het gebruik ervan.",
-        "Windowless.t.5cbcbc4401": "Speciale dank aan:",
-        "Windowless.t.80323ffc22": "Vorige beheerder: {1}Phrynohyas Tig-Rah{/1}, huidige beheerders: {2}Devilen{/2}, {3}Izakbar{/3} en {4}lemonpies{/4}",
         "Windowless.t.7e0bda6590": "Linux (x64)",
         "Windowless.t.c3e839df60": "Online",
         "Windowless.t.cae0435c41": "Boven",
@@ -16102,7 +16100,9 @@
         "Windowless.t.a2b5bc13a9": "Eve-O-Preview sluiten",
         "Windowless.t.6d118bfc76": "{0} groepen",
         "Windowless.t.52f48d9166": "{0} groep",
-        "Windowless.t.b0f7dc0fe1": "standaard {0}"
+        "Windowless.t.b0f7dc0fe1": "standaard {0}",
+        "Windowless.t.f32d5a3b17": "Ondersteuning",
+        "Windowless.t.26d726c5ed": "Om bugs te melden, wijzigingen aan te vragen of ideeën voor nieuwe functies in te brengen, open alsjeblieft een issue op {1}GitHub{/1}"
     },
     "sv-SE": {
         "MainForm": "EVE-O-Preview sv-SE",
@@ -18077,8 +18077,6 @@
         "Windowless.t.e1155c973a": "Kopiera versionsinformation",
         "Windowless.t.4b778897c8": "Juridisk information & varumärken",
         "Windowless.t.f449108cff": "EVE Online och EVE-logotypen är Fenris Creations registrerade varumärken. Alla rättigheter förbehållna i hela världen. Övriga varumärken tillhör respektive ägare. EVE Online, EVE-logotypen, EVE och alla tillhörande logotyper och designer är Fenris Creations immateriella egendom. Alla illustrationer, skärmbilder, karaktärer, fordon, berättelser, världsfakta och andra igenkännbara delar av den immateriella egendom som rör dessa varumärken är likaså Fenris Creations immateriella egendom. Fenris Creations har gett Eve-O-Preview tillstånd att använda EVE Online och alla tillhörande logotyper och designer i marknadsförings- och informationssyfte, men ställer sig inte bakom och är inte på något sätt knutet till Eve-O-Preview. Fenris Creations ansvarar inte på något sätt för innehållet i eller funktionen hos detta program och kan inte heller hållas ansvarigt för skador som uppstår vid användning av programmet.",
-        "Windowless.t.5cbcbc4401": "Ett särskilt tack till:",
-        "Windowless.t.80323ffc22": "Tidigare underhållare: {1}Phrynohyas Tig-Rah{/1}, Nuvarande underhållare: {2}Devilen{/2}, {3}Izakbar{/3} och {4}lemonpies{/4}",
         "Windowless.t.7e0bda6590": "Linux (x64)",
         "Windowless.t.c3e839df60": "Online",
         "Windowless.t.cae0435c41": "Uppe",
@@ -18102,7 +18100,9 @@
         "Windowless.t.a2b5bc13a9": "Stäng Eve-O-Preview",
         "Windowless.t.6d118bfc76": "{0} grupper",
         "Windowless.t.52f48d9166": "{0} grupp",
-        "Windowless.t.b0f7dc0fe1": "standard {0}"
+        "Windowless.t.b0f7dc0fe1": "standard {0}",
+        "Windowless.t.f32d5a3b17": "Support",
+        "Windowless.t.26d726c5ed": "För att rapportera fel, begära ändringar eller komma med idéer om nya funktioner, öppna ett ärende (issue) på {1}GitHub{/1}"
     },
     "da-DK": {
         "MainForm": "EVE-O-Preview da-DK",
@@ -20077,8 +20077,6 @@
         "Windowless.t.e1155c973a": "Kopier versionsoplysninger",
         "Windowless.t.4b778897c8": "Juridisk meddelelse og varemærker",
         "Windowless.t.f449108cff": "EVE Online og EVE-logoet er registrerede varemærker tilhørende Fenris Creations. Alle rettigheder forbeholdes i hele verden. Alle andre varemærker tilhører deres respektive ejere. EVE Online, EVE-logoet, EVE og alle tilknyttede logoer og designs er Fenris Creations' immaterielle ejendom. Alt grafisk materiale, alle skærmbilleder, karakterer, køretøjer, historier, verdensfakta og andre genkendelige elementer af den immaterielle ejendom, der vedrører disse varemærker, er ligeledes Fenris Creations' immaterielle ejendom. Fenris Creations har givet Eve-O-Preview tilladelse til at bruge EVE Online og alle tilknyttede logoer og designs til reklame- og informationsformål, men støtter ikke Eve-O-Preview og er på ingen måde tilknyttet det. Fenris Creations er på ingen måde ansvarlig for indholdet i eller funktionen af dette program og kan ikke holdes ansvarlig for skader, der opstår ved brug af dette program.",
-        "Windowless.t.5cbcbc4401": "Særlig tak til:",
-        "Windowless.t.80323ffc22": "Tidligere vedligeholder: {1}Phrynohyas Tig-Rah{/1}, Nuværende vedligeholdere: {2}Devilen{/2}, {3}Izakbar{/3} og {4}lemonpies{/4}",
         "Windowless.t.7e0bda6590": "Linux (x64)",
         "Windowless.t.c3e839df60": "Online",
         "Windowless.t.cae0435c41": "Øverst",
@@ -20102,7 +20100,9 @@
         "Windowless.t.a2b5bc13a9": "Luk Eve-O-Preview",
         "Windowless.t.6d118bfc76": "{0} grupper",
         "Windowless.t.52f48d9166": "{0} gruppe",
-        "Windowless.t.b0f7dc0fe1": "standard {0}"
+        "Windowless.t.b0f7dc0fe1": "standard {0}",
+        "Windowless.t.f32d5a3b17": "Support",
+        "Windowless.t.26d726c5ed": "Hvis du vil rapportere fejl, anmode om ændringer eller komme med idéer til nye funktioner, kan du oprette en sag (issue) på {1}GitHub{/1}"
     },
     "fi-FI": {
         "MainForm": "EVE-O-Preview fi-FI",
@@ -22077,8 +22077,6 @@
         "Windowless.t.e1155c973a": "Kopioi versiotiedot",
         "Windowless.t.4b778897c8": "Oikeudellinen ja tavaramerkki-ilmoitus",
         "Windowless.t.f449108cff": "EVE Online ja EVE-logo ovat Fenris Creationsin rekisteröityjä tavaramerkkejä. Kaikki oikeudet pidätetään maailmanlaajuisesti. Kaikki muut tavaramerkit ovat omistajiensa omaisuutta. EVE Online, EVE-logo, EVE sekä kaikki niihin liittyvät logot ja mallit kuuluvat Fenris Creationsin immateriaalioikeuksiin. Kaikki kuvitus, kuvakaappaukset, hahmot, kulkuneuvot, tarinat, maailmaa koskevat tiedot ja muut näihin tavaramerkkeihin liittyvän immateriaalioikeuden tunnistettavat piirteet kuuluvat samoin Fenris Creationsin immateriaalioikeuksiin. Fenris Creations on antanut Eve-O-Preview -ohjelmalle luvan käyttää EVE Onlinea ja kaikkia siihen liittyviä logoja ja malleja markkinointi- ja tiedotustarkoituksiin, mutta se ei tue ohjelmaa eikä ole millään tavalla sidoksissa siihen. Fenris Creations ei ole millään tavalla vastuussa tämän ohjelman sisällöstä tai toiminnasta, eikä se vastaa mistään sen käytöstä aiheutuvasta vahingosta.",
-        "Windowless.t.5cbcbc4401": "Erityiskiitokset:",
-        "Windowless.t.80323ffc22": "Aiempi ylläpitäjä: {1}Phrynohyas Tig-Rah{/1}, Nykyiset ylläpitäjät: {2}Devilen{/2}, {3}Izakbar{/3} ja {4}lemonpies{/4}",
         "Windowless.t.7e0bda6590": "Linux (x64)",
         "Windowless.t.c3e839df60": "Käynnissä",
         "Windowless.t.cae0435c41": "Ylhäällä",
@@ -22102,7 +22100,9 @@
         "Windowless.t.a2b5bc13a9": "Sulje Eve-O-Preview",
         "Windowless.t.6d118bfc76": "{0} ryhmää",
         "Windowless.t.52f48d9166": "{0} ryhmä",
-        "Windowless.t.b0f7dc0fe1": "oletus {0}"
+        "Windowless.t.b0f7dc0fe1": "oletus {0}",
+        "Windowless.t.f32d5a3b17": "Tuki",
+        "Windowless.t.26d726c5ed": "Jos haluat ilmoittaa virheistä, pyytää muutoksia tai esittää ideoita uusista ominaisuuksista, avaa issue {1}GitHubissa{/1}"
     },
     "nb-NO": {
         "MainForm": "EVE-O-Preview nb-NO",
@@ -24077,8 +24077,6 @@
         "Windowless.t.e1155c973a": "Kopier versjonsinformasjon",
         "Windowless.t.4b778897c8": "Juridisk merknad og varemerker",
         "Windowless.t.f449108cff": "EVE Online og EVE-logoen er registrerte varemerker som tilhører Fenris Creations. Alle rettigheter forbeholdt verden over. Alle andre varemerker tilhører sine respektive eiere. EVE Online, EVE-logoen, EVE og alle tilknyttede logoer og design er Fenris Creations' immaterielle eiendom. Alle illustrasjoner, skjermbilder, karakterer, fartøyer, historier, fakta om spillverdenen og andre gjenkjennelige trekk ved den immaterielle eiendommen knyttet til disse varemerkene er likeledes Fenris Creations' immaterielle eiendom. Fenris Creations har gitt Eve-O-Preview tillatelse til å bruke EVE Online og alle tilknyttede logoer og design i reklame- og informasjonsøyemed, men går ikke god for og er på ingen måte tilknyttet Eve-O-Preview. Fenris Creations er på ingen måte ansvarlig for innholdet i eller funksjonen til dette programmet, og kan heller ikke holdes ansvarlig for skader som oppstår ved bruk av dette programmet.",
-        "Windowless.t.5cbcbc4401": "Spesiell takk til:",
-        "Windowless.t.80323ffc22": "Tidligere vedlikeholder: {1}Phrynohyas Tig-Rah{/1}, nåværende vedlikeholdere: {2}Devilen{/2}, {3}Izakbar{/3} og {4}lemonpies{/4}",
         "Windowless.t.7e0bda6590": "Linux (x64)",
         "Windowless.t.c3e839df60": "Online",
         "Windowless.t.cae0435c41": "Øverst",
@@ -24102,6 +24100,8 @@
         "Windowless.t.a2b5bc13a9": "Lukk Eve-O-Preview",
         "Windowless.t.6d118bfc76": "{0} grupper",
         "Windowless.t.52f48d9166": "{0} gruppe",
-        "Windowless.t.b0f7dc0fe1": "standard {0}"
+        "Windowless.t.b0f7dc0fe1": "standard {0}",
+        "Windowless.t.f32d5a3b17": "Brukerstøtte",
+        "Windowless.t.26d726c5ed": "For å rapportere feil, be om endringer eller foreslå ideer til nye funksjoner kan du opprette en sak (issue) på {1}GitHub{/1}"
     }
 }
