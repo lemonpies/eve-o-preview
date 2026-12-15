@@ -70,14 +70,14 @@ namespace EveOPreview.View.Windowless.Layout
 		}
 
 		/// <summary>
-		/// Whether a text beside it in its box is a cut list of names or a cut text with names in it: the words after the names (an account
+		/// Whether a label beside it in its box is a cut list of names or a cut text with names in it: the words after the names (an account
 		/// row's "+ 3 not seen yet") stay whole on one line, and the names give the room (a and 7)
 		/// </summary>
 		private bool BesideCutNames
 		{
 			get
 			{
-				return this.Parent != null && this.Parent.Children.OfType<TextNode>().Any(c => c != this && c.Text != null && c.Text.Ellipsis && (c.Text.List || c.Text.Slots.Any(s => s.HoldsNames)));
+				return this.Data.Kind == nameof(ElementKind.Label) && this.Parent != null && this.Parent.Children.OfType<TextNode>().Any(c => c != this && c.Data.Kind == nameof(ElementKind.Label) && c.Text != null && c.Text.Ellipsis && (c.Text.List || c.Text.Slots.Any(s => s.HoldsNames)));
 			}
 		}
 
