@@ -67,8 +67,6 @@ namespace EveOPreview.View
 
 		string IconName { get; set; }
 
-		void SetDocumentationUrl(string url);
-		void SetVersionInfo(string version);
 		void SetThumbnailSizeLimitations(Size minimumSize, Size maximumSize);
 
 		void Minimize();
@@ -94,7 +92,8 @@ namespace EveOPreview.View
 		Action ThumbnailsSizeChanged { get; set; }
 		// (title, hidden): the Characters page's Hide preview column (the Active Clients tab's tick before it)
 		Action<string, bool> ThumbnailStateChanged { get; set; }
-		Action DocumentationLinkActivated { get; set; }
+		// The About page's link (08 D9): the address it opens, which the presenter hands to OpenLink
+		Action<string> AboutLinkActivated { get; set; }
 
 		// Raised when the user assigns/clears a per-client hotkey in the Characters page's Hotkey column (issue #13; the
 		// Hotkeys tab's per-client rows before it)

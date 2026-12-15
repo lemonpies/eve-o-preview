@@ -37,8 +37,7 @@ namespace EveOPreview.View
 		// (layout plan rules R1 to R5, logical pixels): the widest a page's content stands (R1), and the Characters page's own
 		public const int PageMaxWidth = 1080;
 		public const int CharactersPageMaxWidth = 1360;
-		// The widest a line of standalone prose or a notice wraps at (R2), and how far a sub-bullet's lines stand past its heading
-		public const int ReadingWidth = 600;
+		// How far a sub-bullet's lines stand past its heading
 		public const int HangingIndent = 16;
 		// A dialog's outer padding (R3)
 		public const int DialogPadding = 12;
