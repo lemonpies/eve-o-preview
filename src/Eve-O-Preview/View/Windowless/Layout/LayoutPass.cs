@@ -368,7 +368,7 @@ namespace EveOPreview.View.Windowless.Layout
 				scaled.Runs.Add(new LayoutRun
 				{
 					Text = run.Text, Role = run.Role, Element = run.Element, X = run.X * scale, Width = run.Width * scale,
-					TextInset = run.TextInset * scale, TextInsetEnd = run.TextInsetEnd * scale,
+					TextInset = run.TextInset * scale, TextInsetEnd = run.TextInsetEnd * scale, Underline = run.Underline,
 				});
 			}
 

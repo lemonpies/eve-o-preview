@@ -257,6 +257,7 @@ namespace EveOPreview.View.Windowless
 					Width = run.Width,
 					TextInset = run.TextInset,
 					TextInsetEnd = run.TextInsetEnd,
+					Underline = run.Underline,
 				}));
 				return moved;
 			}).ToList();

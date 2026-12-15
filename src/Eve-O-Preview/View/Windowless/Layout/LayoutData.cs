@@ -403,6 +403,10 @@ namespace EveOPreview.View.Windowless.Layout
 		[JsonProperty("runRole")]
 		public string RunRole { get; set; }
 
+		/// <summary>That inline element underlines its own text (08's link, an &lt;a&gt;'s text-decoration underline): its run is drawn underlined.</summary>
+		[JsonProperty("runUnderline")]
+		public bool RunUnderline { get; set; }
+
 		/// <summary>Where the text's growth goes: right, left, down or D1-D3 (the approved readings, 2026-12-06), from the CSS or the page spec's growth table.</summary>
 		[JsonProperty("growth")]
 		public string Growth { get; set; }
@@ -772,6 +776,10 @@ namespace EveOPreview.View.Windowless.Layout
 		/// <summary>Drawn with a line through it (text-decoration line-through: 01's forgotten account name).</summary>
 		[JsonProperty("strike")]
 		public bool Strike { get; set; }
+
+		/// <summary>Drawn underlined (text-decoration underline): every run of the text.</summary>
+		[JsonProperty("underline")]
+		public bool Underline { get; set; }
 
 		/// <summary>Drawn in the italic face (font-style italic).</summary>
 		[JsonProperty("italic")]

@@ -69,7 +69,12 @@ namespace EveOPreview.View.Windowless
 			{
 				foreach (LayoutRun run in line.Runs.Where(r => r.Text != null))
 				{
-					MockupText.DrawLine(context.Graphics, run.Text, context.Font(run.Role), inkOf(run), run.TextLeft * scale, line.Top * scale, line.Height * scale);
+					Color ink = inkOf(run);
+					MockupText.DrawLine(context.Graphics, run.Text, context.Font(run.Role), ink, run.TextLeft * scale, line.Top * scale, line.Height * scale);
+					if (run.Underline)
+					{
+						LayoutText.DrawUnderline(context, line, run, run.Text, context.Font(run.Role), ink, 0f, 0f);
+					}
 				}
 			}
 		}
@@ -136,6 +141,11 @@ namespace EveOPreview.View.Windowless
 						}
 					}
 
+					if (run.Underline)
+					{
+						LayoutText.DrawUnderline(context, line, run, text, font, ink, style.Spacing * scale, maxWidth);
+					}
+
 					if (value != null)
 					{
 						return;
@@ -143,8 +153,25 @@ namespace EveOPreview.View.Windowless
 				}
 			}
 		}
+
+		// A run's underline, as the strike: under the run's text as drawn, in its ink, to the cut where it is cut (spacing and maxWidth in
+		// device px, 0: none)
+		private static void DrawUnderline(PaintContext context, LayoutLine line, LayoutRun run, string text, Font font, Color ink, float spacing, float maxWidth)
+		{
+			float scale = context.Scale;
+			(float y, float thickness) = MockupText.Underline(context.Graphics, font, line.Top * scale, line.Height * scale);
+			float left = run.TextLeft * scale;
+			float right = Math.Min(left + MockupText.Width(text, font, spacing), maxWidth > 0f ? left + maxWidth : float.MaxValue);
+			using (SolidBrush brush = new SolidBrush(ink))
+			{
+				context.Graphics.FillRectangle(brush, (float)Math.Round(left), y, (float)Math.Round(right - left), thickness);
+			}
+		}
 	}
 
-	/// <summary>A text's style beside its role, as the record gives it (text.italic, text.letterSpacing, text.strike; step 3).</summary>
+	/// <summary>
+	/// A text's style beside its role, as the record gives it (text.italic, text.letterSpacing, text.strike; step 3). Its underline is each
+	/// run's (LayoutRun.Underline: text.underline or the run's own)
+	/// </summary>
 	public readonly record struct TextStyle(bool Italic, float Spacing, bool Strike);
 }

@@ -30,6 +30,9 @@ namespace EveOPreview.View.Windowless.Layout
 
 		public float TextInsetEnd { get; set; }
 
+		/// <summary>The run's text is drawn underlined: its text's underline, or its inline element's own (08's link, ElementData.RunUnderline).</summary>
+		public bool Underline { get; set; }
+
 		/// <summary>Where the run's text starts and ends (logical px).</summary>
 		public float TextLeft => this.X + this.TextInset;
 
@@ -95,6 +98,8 @@ namespace EveOPreview.View.Windowless.Layout
 			public List<string> Pieces;
 			// A drawn <br>: the line ends here
 			public bool Break;
+			// Drawn underlined (text.underline, or the run's own)
+			public bool Underline;
 		}
 
 		private readonly List<Segment> _segments = new List<Segment>();
@@ -105,6 +110,8 @@ namespace EveOPreview.View.Windowless.Layout
 		// The text's style beside its role (text.italic, text.letterSpacing; step 3): it is measured as drawn
 		private readonly bool _italic;
 		private readonly float _spacing;
+		// The text's underline (text.underline): it reaches every run, as CSS's decoration reaches the inline boxes inside it
+		private readonly bool _underline;
 
 		public TextRuns(ElementData unit, string text, string language, float scale, Func<string, ElementData> element)
 		{
@@ -114,6 +121,7 @@ namespace EveOPreview.View.Windowless.Layout
 			this._gap = unit.Gap?[1] ?? 0f;
 			this._italic = unit.Text.Italic;
 			this._spacing = unit.Text.LetterSpacing;
+			this._underline = unit.Text.Underline;
 			FontRole role = TextRuns.RoleOf(unit.Text.Role);
 			int last = 0;
 			foreach (Match m in TextRuns.Marker.Matches(text ?? string.Empty))
@@ -138,7 +146,7 @@ namespace EveOPreview.View.Windowless.Layout
 					{
 						string inner = TextRuns.Unescape(TextRuns.InnerMarker.Replace(m.Groups[2].Value, string.Empty));
 						float extra = inline.PadAt(1) + inline.PadAt(3) + inline.BorderAt(1) + inline.BorderAt(3) + margins;
-						this._segments.Add(new Segment { Text = inner, Role = TextRuns.RoleOf(inline.RunRole ?? unit.Text.Role), Element = inline, Extra = extra, Pieces = new List<string> { inner } });
+						this._segments.Add(new Segment { Text = inner, Role = TextRuns.RoleOf(inline.RunRole ?? unit.Text.Role), Element = inline, Extra = extra, Pieces = new List<string> { inner }, Underline = this._underline || inline.RunUnderline });
 					}
 					else
 					{
@@ -166,7 +174,7 @@ namespace EveOPreview.View.Windowless.Layout
 			}
 
 			string t = TextRuns.Unescape(this._flex ? text.Trim() : text);
-			this._segments.Add(new Segment { Text = t, Role = role, Pieces = MockupText.BreakPieces(t).ToList() });
+			this._segments.Add(new Segment { Text = t, Role = role, Pieces = MockupText.BreakPieces(t).ToList(), Underline = this._underline });
 		}
 
 		public static FontRole RoleOf(string role)
@@ -533,6 +541,7 @@ namespace EveOPreview.View.Windowless.Layout
 					Width = width - (segment.Element != null ? segment.Element.MarginAt(1) + lead : 0f),
 					TextInset = chip != null ? chip.PadAt(3) + chip.BorderAt(3) : 0f,
 					TextInsetEnd = chip != null ? chip.PadAt(1) + chip.BorderAt(1) : 0f,
+					Underline = text.Length > 0 && segment.Underline,
 				});
 				x += width;
 				items++;
