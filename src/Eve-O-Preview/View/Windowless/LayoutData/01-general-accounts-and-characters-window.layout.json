@@ -4055,6 +4055,7 @@
                      "align": "start",
                      "flex": false,
                      "runs": [],
+                     "lead": " ",
                      "slots": [
                       {
                        "slot": 0,
