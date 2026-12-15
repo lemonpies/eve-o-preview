@@ -327,6 +327,8 @@ namespace EveOPreview.View.Windowless
 			[(ElementKind.ColorField, StateSlot.KeyboardFocus)] = new StateLook { Ring = FocusRing.Thumb },
 			[(ElementKind.HueBar, StateSlot.KeyboardFocus)] = new StateLook { Ring = FocusRing.Thumb },
 			[(ElementKind.ColorPreset, StateSlot.KeyboardFocus)] = new StateLook { Ring = FocusRing.Outer },
+			// An inline link (D3): the shared outer ring, as a button's
+			[(ElementKind.Link, StateSlot.KeyboardFocus)] = new StateLook { Ring = FocusRing.Outer },
 		};
 
 		// A variant's look taken from 00's rules where no specimen draws it (Palette.States.cs holds the recorded specimens). The plain

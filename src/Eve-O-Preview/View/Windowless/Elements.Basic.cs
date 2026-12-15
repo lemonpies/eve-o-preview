@@ -460,10 +460,10 @@ namespace EveOPreview.View.Windowless
 				IReadOnlyList<Layout.LayoutLine> lines = only ?? this.LayoutLines;
 				Ink laid = this.StateInk();
 				laid = over ?? ListRowElement.DragTextOf(this, this.Color) ?? laid;
-				if (this.RunInks != null && this.RunInks.Count > 0 && !over.HasValue)
+				if (((this.RunInks != null && this.RunInks.Count > 0) || this.Children.OfType<LinkElement>().Any()) && !over.HasValue)
 				{
 					Color main = context.Palette[laid];
-					LayoutText.Draw(context, lines, run => run.Element != null && this.RunInks.TryGetValue(run.Element, out Token ink) ? context.Palette[ink] : main);
+					LayoutText.Draw(context, lines, run => this.RunInk(run) is Token ink ? context.Palette[ink] : main);
 					return;
 				}
 
@@ -492,6 +492,19 @@ namespace EveOPreview.View.Windowless
 			// In a dragged row: the ghost's or the lifted row's text (ListRowElement.DragTextOf)
 			color = over ?? ListRowElement.DragTextOf(this, this.Color) ?? color;
 			context.Text(this.Text, this.Font, color, box, this.UserData, this.LineFactor);
+		}
+
+		// A run's own colour (RunInks), or null: the text's. An inline link's run takes its link's ink for its state (D5)
+		private Token? RunInk(Layout.LayoutRun run)
+		{
+			if (run.Element == null)
+			{
+				return null;
+			}
+
+			Token? own = this.RunInks != null && this.RunInks.TryGetValue(run.Element, out Token ink) ? ink : (Token?)null;
+			LinkElement link = this.Children.OfType<LinkElement>().FirstOrDefault(l => l.Name == run.Element);
+			return link != null ? link.InkFor(own) : own;
 		}
 
 		// The text's colour in its states: its disabled colour while disabled where it has one (DisabledInk), its own else

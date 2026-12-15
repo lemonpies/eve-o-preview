@@ -572,7 +572,8 @@ namespace EveOPreview.View.Windowless
 				case nameof(ElementKind.Accordion):
 					return PageFromData.Accordion(data, texts, language);
 				default:
-					return PageFromData.Box(data);
+					// An inline run with words its record underlines is a link over its run (D3)
+					return LinkElement.IsLinkRun(data) ? new LinkElement(data.Name) : PageFromData.Box(data);
 			}
 		}
 

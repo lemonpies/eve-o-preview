@@ -111,6 +111,12 @@ namespace EveOPreview.View.Windowless
 			// keeps its pixels, so it isn't repainted whole (performance review W1); it stays the hovered element for the pointer's moves
 			Element old = this._hovered;
 			this._hovered = hovered;
+			// The pointer's shape follows the element it would act on (a link's hand), the default arrow elsewhere
+			Cursor cursor = hovered?.PointerCursor ?? Cursors.Default;
+			if (this.Cursor != cursor)
+			{
+				this.Cursor = cursor;
+			}
 			old?.HoverChanged(false);
 			hovered?.HoverChanged(true);
 			if (old?.TakesPointer == true)
