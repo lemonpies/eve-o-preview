@@ -54,6 +54,8 @@ namespace EveOPreview.View.Windowless.Pages
 			this.Built = this.States.Built;
 			this.Canvas = dialog.DialogCanvas;
 			this._closeX = this.Find<ButtonElement>(KeysWindow.CloseX);
+			// An icon-only element, named for a screen reader in the window's language (row bbfa773e5a, the names of 2026-12-07)
+			this._closeX.ScreenReaderName = TextAlternates.Text(new TextAlternate { Key = "bbfa773e5a", Locale = "Windowless.t.bbfa773e5a" }, language, DialogWindow.EnglishCloseName);
 			this._title = this.Find<LabelElement>(KeysWindow.Title);
 			this._keyBox = this.Find<KeyBoxElement>(KeysWindow.KeyBoxId);
 			this._addButton = this.Find<ButtonElement>(KeysWindow.AddId);
@@ -221,6 +223,8 @@ namespace EveOPreview.View.Windowless.Pages
 			}
 
 			this.Dialog.Text = KeysWindow.TitleOf(list, group, this._language);
+			// The list is named for a screen reader as the window is: its title (the list holds the keys the title names)
+			this._list.ScreenReaderName = this.Dialog.Text;
 		}
 
 		private static bool IsCycle(ViewHotkeyList list)
