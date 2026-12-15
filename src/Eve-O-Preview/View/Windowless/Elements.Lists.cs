@@ -744,7 +744,9 @@ namespace EveOPreview.View.Windowless
 
 		int IPopupOwner.PopupCurrent => this._selected;
 
-		float IPopupOwner.PopupWidth => this.ListWidth > 0f ? this.ListWidth : this.Bounds.Width;
+		// The box's width (or the page's drawn list width), grown only where a row needs more (its 20 px text start, the bold current row)
+		float IPopupOwner.PopupWidth => Math.Max(this.ListWidth > 0f ? this.ListWidth : this.Bounds.Width,
+			DropDownPopup.DropDownNeed(this._items, this._selected, this.Canvas?.Language ?? EngineFonts.CurrentLanguage));
 
 		public override bool Focusable => true;
 

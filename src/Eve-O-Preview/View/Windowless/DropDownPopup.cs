@@ -118,6 +118,28 @@ namespace EveOPreview.View.Windowless
 			return (float)Math.Ceiling(2f + PopupRowElement.MenuTextLeft + widest + PopupRowElement.RightPadding + scrollBar);
 		}
 
+		/// <summary>
+		/// The width a drop-down's list needs for its rows in a language, in logical px: the frame, the 20 px text start, a colour square, the
+		/// row's text at its own width (the current row bold) and the right padding, and the scroll bar when the list scrolls. A drop-down's
+		/// list grows to it, never narrower than its box (DropDownElement.PopupWidth; 1225 gap 3)
+		/// </summary>
+		internal static float DropDownNeed(IReadOnlyList<DropDownItem> items, int current, string language)
+		{
+			Font regular = EngineFonts.Get(FontRole.Body, 1f, language);
+			Font bold = EngineFonts.Get(FontRole.BodyBold, 1f, language);
+			float widest = 0f;
+			for (int i = 0; i < items.Count; i++)
+			{
+				DropDownItem item = items[i];
+				float square = item.Swatch.HasValue ? PopupRowElement.ProfileSquare + PopupRowElement.SquareGap
+					: item.SwatchColour.HasValue ? PopupRowElement.ColorSquare + PopupRowElement.SquareGap : 0f;
+				widest = Math.Max(widest, square + MockupText.Width(item.Text, i == current ? bold : regular));
+			}
+
+			float scrollBar = items.Count > MaxRows ? ListBoxElement.ScrollBarWidth : 0f;
+			return (float)Math.Ceiling(2f + PopupRowElement.TextLeft + widest + PopupRowElement.RightPadding + scrollBar);
+		}
+
 		/// <summary>The list's canvas (its rows are its elements: the test seam and the accessibility tree read them).</summary>
 		public Canvas ListCanvas => this._canvas;
 
