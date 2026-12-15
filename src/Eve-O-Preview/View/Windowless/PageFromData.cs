@@ -121,9 +121,15 @@ namespace EveOPreview.View.Windowless
 			Element element = PageFromData.Create(data, texts, language, built);
 			// A sample row as high as it is drawn: a list's rows differ (06's alternate row, 04's and 07's header rows); with its bottom
 			// line where its record draws one (06's specimen's last row draws none)
-			if (list != null && element is ListRowElement sample)
+			if (element is ListRowElement sample)
 			{
-				sample.DrawnHeight = data.Box.Height;
+				// Under a plain box (01's hk-row under hk-list) the row is as high as its layout makes it, but draws its record's look as it does
+				// under a list: its fill and line as recorded, and no strip of its own (1225 K2)
+				if (list != null)
+				{
+					sample.DrawnHeight = data.Box.Height;
+				}
+
 				sample.BottomLine = data.Border != null && data.Border[2] > 0f;
 				// The fill and line its record names, in the state it draws it in (00's font picker rows show the list's back at rest, their
 				// lines and strip as drawn); a drop-down's drawn row keeps its own (PopupRow)
@@ -134,7 +140,7 @@ namespace EveOPreview.View.Windowless
 						Selected = data.State != null && data.State.Contains(nameof(ElementStates.Selected), StringComparison.Ordinal),
 						Fill = PageFromData.TokenOf(data, "fill"),
 						Line = PageFromData.TokenOf(data, "border"),
-						OwnStrip = list.Descendants().Any(d => d.Kind == nameof(ElementKind.ListRow) && d.Shadow != null && d.Shadow.Inset && d.Shadow.X > 0f),
+						OwnStrip = list != null && list.Descendants().Any(d => d.Kind == nameof(ElementKind.ListRow) && d.Shadow != null && d.Shadow.Inset && d.Shadow.X > 0f),
 					};
 				}
 			}
