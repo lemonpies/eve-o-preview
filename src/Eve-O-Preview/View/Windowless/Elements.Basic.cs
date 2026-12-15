@@ -48,6 +48,12 @@ namespace EveOPreview.View.Windowless
 		/// <summary>The colour of the box's own text (its LayoutLines), or null for a box without text.</summary>
 		public Token? TextInk { get; set; }
 
+		/// <summary>
+		/// The box's text is user data (a name, a key) the record draws cut with "…": it is cut where the box's room for text ends, this far
+		/// inside its right edge (padding and border), the end mark inside it. Null: never cut
+		/// </summary>
+		public float? TextCutInset { get; set; }
+
 		/// <summary>Its 1 px border, and its 1 px sides, are dashed (the record's borderStyle; 02's Dummy canvas, PaintContext.Dashes.cs).</summary>
 		public bool Dashed { get; set; }
 
@@ -78,7 +84,8 @@ namespace EveOPreview.View.Windowless
 			if (this.TextInk.HasValue && this.LayoutLines != null)
 			{
 				// In a dragged row its text takes the ghost's or the lifted row's colour, as a label's does
-				LayoutText.Draw(context, this.LayoutLines, ListRowElement.DragTextOf(this, this.TextInk.Value) ?? this.TextInk.Value);
+				Ink ink = ListRowElement.DragTextOf(this, this.TextInk.Value) ?? this.TextInk.Value;
+				LayoutText.Draw(context, this.LayoutLines, ink, null, null, this.TextCutInset.HasValue ? this.Bounds.Right - this.TextCutInset.Value : 0f);
 			}
 
 			Rectangle device = context.Device(this.Bounds);
