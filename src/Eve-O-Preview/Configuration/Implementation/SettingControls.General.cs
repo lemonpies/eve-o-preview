@@ -11,7 +11,7 @@ namespace EveOPreview.Configuration
 	// text beside it (the label row is)
 	public static partial class SettingControls
 	{
-		private const string GeneralPageName = "ProfileGeneralTabPage";
+		public const string GeneralPageName = "ProfileGeneralTabPage";
 
 		private static void RegisterGeneralPageControls(ThumbnailConfiguration defaults)
 		{
