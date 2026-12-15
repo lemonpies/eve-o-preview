@@ -235,7 +235,8 @@ namespace EveOPreview.View.Windowless
 
 		/// <summary>
 		/// Moves what the layout gave the element (its lines, its parts' lines and places) by an offset in logical px, as MoveTo moves its bounds:
-		/// for an element placed after the pass (a part of 02's Dummy canvas, NineCellElement). Read without a layout: it runs in LaidOut
+		/// MoveTo calls it for every element it moves (a list's rows, a scrolled body's children, 02's Dummy canvas parts). Read without a
+		/// layout: it runs in LaidOut
 		/// </summary>
 		internal void ShiftLaidOut(float dx, float dy)
 		{
@@ -727,11 +728,16 @@ namespace EveOPreview.View.Windowless
 		{
 		}
 
-		/// <summary>Moves the element and everything under it so its bounds become target (a row a list lays out).</summary>
+		/// <summary>
+		/// Moves the element and everything under it so its bounds become target (a row a list lays out), with what the layout gave each of them
+		/// (its lines, parts' lines and places: ShiftLaidOut), so a moved box paints its text where it now stands (E5: the Add to group list's
+		/// second section row painted its text where the pass had put it)
+		/// </summary>
 		public void MoveTo(RectangleF target)
 		{
 			float dx = target.X - this._bounds.X;
 			float dy = target.Y - this._bounds.Y;
+			bool shifts = dx != 0f || dy != 0f;
 			// Every element moves first; only then each one lays out what it holds (a list its rows), on bounds that are all in place, so
 			// nothing is moved twice
 			List<Element> moving = this.Descendants().ToList();
@@ -745,6 +751,10 @@ namespace EveOPreview.View.Windowless
 				}
 
 				element._bounds = moved;
+				if (shifts)
+				{
+					element.ShiftLaidOut(dx, dy);
+				}
 			}
 
 			foreach (Element element in moving)
