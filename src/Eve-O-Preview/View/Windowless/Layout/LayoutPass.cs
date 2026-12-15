@@ -396,7 +396,8 @@ namespace EveOPreview.View.Windowless.Layout
 				else if (widest > content + 0.5f)
 				{
 					string entry = FormattableString.Invariant($"{view}/{text.Name}: \"{text.Text.English}\" needs {widest:0.##} px, has {content:0.##} px");
-					if (text.Text.Sample && text.Text.Ellipsis)
+					// a title whose name run cuts itself with an ellipsis is cut in the name (A)
+					if ((text.Text.Sample && text.Text.Ellipsis) || text.Data.Children.Any(c => c.RunEllipsis))
 					{
 						report.UserDataCut.Add(entry);
 					}

@@ -219,6 +219,15 @@ namespace EveOPreview.View.Windowless.Layout
 		/// <summary>Whether a line may break anywhere in the text (a single word or a run without a break point stays whole).</summary>
 		public bool CanBreak => this.Atoms().Any(a => a.BreakAfter || a.Forced);
 
+		/// <summary>
+		/// The width of the runs that cut their own text with an ellipsis (a title's name, ElementData.RunEllipsis), as they stand whole on the
+		/// line; 0 where no run does (A)
+		/// </summary>
+		public float CuttableRuns => this._segments.Where(s => s.Element != null && s.Element.RunEllipsis).Sum(s => this.Measure(s.Text, s.Role) + s.Extra);
+
+		/// <summary>The narrowest those runs stand: the end mark and their own insets (A).</summary>
+		public float CuttableFloor => this._segments.Where(s => s.Element != null && s.Element.RunEllipsis).Sum(s => this.Measure("\u2026", s.Role) + s.Extra);
+
 		/// <summary>The width of the whole text on one line (with a drawn <br>, its widest line).</summary>
 		public float OneLine
 		{
