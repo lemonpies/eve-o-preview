@@ -66,6 +66,12 @@ namespace EveOPreview.View.Windowless.Pages
 			this._okButton = this.Find<ButtonElement>(KeysWindow.OkId);
 			this._list = this.Find<ListBoxElement>(KeysWindow.ListId);
 			this._template = this.Built.Templates[KeysWindow.ListId];
+			// The states build the record's drawn row parts that sit outside a table's rows (the selected row's bar) as unplaced, hidden elements
+			// of the list; the list's rows are the runtime ones, so these stand for nothing and are taken away
+			foreach (Element stray in this._list.Children.Where(child => !(child is ListRowElement)).ToList())
+			{
+				this._list.Remove(stray);
+			}
 			this._rows = new KeyedRows(this._list, this.MakeRow, index => index % 2 == 1);
 			this.Canvas.LayoutDone += (sender, e) => this.WidenKeys();
 			this.Bound();
