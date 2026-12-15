@@ -83,6 +83,7 @@ namespace EveOPreview.View.Windowless
 		{
 			LabelElement label when label.IsCut => label.NamePart ?? label.Text,
 			KeyBoxElement key when key.IsCut => key.Value,
+			DropDownElement drop when drop.IsCut => drop.Value,
 			_ => null,
 		};
 
@@ -114,6 +115,11 @@ namespace EveOPreview.View.Windowless
 			if (this.FocusVisible && this._focused is KeyBoxElement key)
 			{
 				return key.IsCut ? key : null;
+			}
+
+			if (this.FocusVisible && this._focused is DropDownElement drop)
+			{
+				return drop.IsCut ? drop : null;
 			}
 
 			if (!this.FocusVisible || this._focused?.FocusTarget is not (RectangleF Bounds, float _) target)

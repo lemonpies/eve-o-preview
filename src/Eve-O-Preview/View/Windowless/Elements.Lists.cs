@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
+using EveOPreview.View.Windowless.Layout;
 
 namespace EveOPreview.View.Windowless
 {
@@ -720,6 +721,39 @@ namespace EveOPreview.View.Windowless
 		/// </summary>
 		public Token? OpenBorder { get; set; }
 
+		/// <summary>
+		/// Whether the closed value is run-time user data (a name): too long for the room before the arrow it is cut with "…" and shows whole on
+		/// hover and keyboard focus (README sections 2 and 6). Set from the record's value text (a sample that draws an ellipsis) and by a page
+		/// whose value is a name; false: the value is a fixed text, never cut here (PaintedText still reports it; 1225 gap 1)
+		/// </summary>
+		public bool CutValue { get; set; }
+
+		/// <summary>The gap the record draws between the value's room and the arrow, the arrow's left margin (PageFromData).</summary>
+		public float ArrowGap { get; set; }
+
+		/// <summary>Whether the closed value is cut now: a run-time value (CutValue) wider than the room before the arrow, as Paint cuts it.</summary>
+		public bool IsCut
+		{
+			get
+			{
+				string text = this.CutValue && this._selected >= 0 ? this._items[this._selected].Text : null;
+				if (string.IsNullOrEmpty(text) || this.LayoutLines == null || !this.TryPlace("ca", out RectangleF arrow))
+				{
+					return false;
+				}
+
+				LayoutRun run = this.LayoutLines.SelectMany(l => l.Runs).FirstOrDefault(r => r.Text != null);
+				if (run == null)
+				{
+					return false;
+				}
+
+				float scale = this.Canvas?.EngineScale ?? 1f;
+				string language = this.Canvas?.Language ?? EngineFonts.CurrentLanguage;
+				return MockupText.IsCut(text, EngineFonts.Get(run.Role, scale, language), (arrow.Left - this.ArrowGap - run.TextLeft) * scale);
+			}
+		}
+
 		private DropDownPopup _popup;
 
 		public DropDownElement(string name)
@@ -969,8 +1003,10 @@ namespace EveOPreview.View.Windowless
 					context.Box(profile, SwatchRadius, null, Token.SwatchBorder);
 				}
 
-				LayoutText.Draw(context, this.LayoutLines, text, null, item?.Text ?? string.Empty);
-				if (this.TryPlace("ca", out RectangleF placedArrow))
+				bool hasArrow = this.TryPlace("ca", out RectangleF placedArrow);
+				// A run-time value is cut in the room before the arrow, less the drawn gap; a fixed text is never cut here
+				LayoutText.Draw(context, this.LayoutLines, text, null, item?.Text ?? string.Empty, this.CutValue && hasArrow ? placedArrow.Left - this.ArrowGap : 0f);
+				if (hasArrow)
 				{
 					// The glyph at its own size in the middle of the place the mock-up's "▼" stands in
 					RectangleF glyph = new RectangleF(placedArrow.Left + ((placedArrow.Width - IconRegistry.CrossWidth) / 2f), placedArrow.Top + ((placedArrow.Height - IconRegistry.DropArrowHeight) / 2f), IconRegistry.CrossWidth, IconRegistry.DropArrowHeight);

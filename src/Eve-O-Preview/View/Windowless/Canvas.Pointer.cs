@@ -93,6 +93,7 @@ namespace EveOPreview.View.Windowless
 			{
 				LabelElement { UserData: true } label => label,
 				KeyBoxElement key => key,
+				DropDownElement { CutValue: true } drop => drop,
 				KeyClearElement { Parent: KeyBoxElement key } => key,
 				_ => null,
 			};

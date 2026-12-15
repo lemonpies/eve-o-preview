@@ -490,6 +490,9 @@ namespace EveOPreview.View.Windowless
 						ArrowInk = PageFromData.DrawnParts(data).Where(d => PageFromData.HasClass(d, "ca")).Select(d => PageFromData.TokenOf(d, "text")).FirstOrDefault(),
 						PressedWhileOpen = PageFromData.PressedWhileOpenOf(data),
 						OpenBorder = PageFromData.OpenBorderOf(data),
+						// Its value as the record draws a name: a sample text that draws an ellipsis (01's Accounts rows), cut before the arrow
+						CutValue = PageFromData.DrawnParts(data).Any(d => PageFromData.HasClass(d, "cv") && d.Text != null && d.Text.Sample && d.Text.Ellipsis),
+						ArrowGap = PageFromData.DrawnParts(data).Where(d => PageFromData.HasClass(d, "ca")).Select(d => d.MarginAt(3)).FirstOrDefault(),
 					};
 					PageFromData.TakeDisabledLook(dropDown, data);
 					return dropDown;
