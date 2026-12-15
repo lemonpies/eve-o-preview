@@ -213,7 +213,7 @@ namespace EveOPreview.View.Windowless
 		}
 
 		/// <summary>The key's text, or none.</summary>
-		public override string Value => this._box.Hotkey == Keys.None ? null : HotkeyText.Format(this._box.Hotkey);
+		public override string Value => this._box.Hotkey == Keys.None ? null : HotkeyDisplay.Format(this._box.Hotkey);
 
 		/// <summary>
 		/// Whether its key is cut now: wider at the canvas's scale than the room Paint gives it before the "×". A cut key shows whole on hover

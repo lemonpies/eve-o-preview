@@ -351,7 +351,7 @@ namespace EveOPreview.View.Windowless.Pages
 			else if (card.Keys.FirstOrDefault(k => k.Held) is KeyRow held)
 			{
 				shown = held;
-				text = this.Row(IntelPage.HeldRow, HotkeyText.Format(held.Key.Hotkey));
+				text = this.Row(IntelPage.HeldRow, HotkeyDisplay.Format(held.Key.Hotkey));
 			}
 
 			bool changed = false;

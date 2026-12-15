@@ -78,7 +78,7 @@ namespace EveOPreview.View.Windowless.Pages
 			this.SetProfilesRows(this.Entries.Select(entry => new ProfilesRow(entry.Name, entry.Active ? ProfilesRow.Sel : ProfilesRow.Plain)
 			{
 				Pname = entry.Name,
-				Psub = entry.Hotkey != Keys.None ? HotkeyText.Format(entry.Hotkey) : noHotkey,
+				Psub = entry.Hotkey != Keys.None ? HotkeyDisplay.Format(entry.Hotkey) : noHotkey,
 				Pico = Palette.SwatchOf(entry.IconId),
 			}));
 			this.Canvas.SetRowCount(ProfilesNames.Elements.Plist, this.Entries.Count);
