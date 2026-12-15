@@ -248,8 +248,12 @@ namespace EveOPreview.View.Windowless
 			bool cell = this.Cell != null && !disabled;
 			float inset = cell ? this.SideInset : Inset;
 			RectangleF clear = this.ClearBounds;
-			return (cell ? FontRole.Small : FontRole.Body, new RectangleF(b.Left + inset, b.Top, Math.Max(0f, clear.Left - b.Left - inset), b.Height));
+			// the key's text ends KeyTextGap before the "×" (the record's kt box, 01's refused-key excerpt-1: 6 px): a cut key's "…" ends inside it
+			return (cell ? FontRole.Small : FontRole.Body, new RectangleF(b.Left + inset, b.Top, Math.Max(0f, clear.Left - b.Left - inset - KeyTextGap), b.Height));
 		}
+
+		// The room between a key's text and the "×"
+		private const float KeyTextGap = 6f;
 
 		public override bool Focusable => true;
 
