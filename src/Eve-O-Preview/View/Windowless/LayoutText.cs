@@ -79,6 +79,51 @@ namespace EveOPreview.View.Windowless
 			}
 		}
 
+		/// <summary>
+		/// Draws the lines with each run in its own colour, and the run of the element cutRun (a title's name, runEllipsis) cut with "…" where the
+		/// words after it still fit before the right edge: the words after it follow the cut name
+		/// </summary>
+		public static void DrawCutRun(PaintContext context, IReadOnlyList<LayoutLine> lines, Func<LayoutRun, Color> inkOf, string cutRun, float right)
+		{
+			if (lines == null)
+			{
+				return;
+			}
+
+			float scale = context.Scale;
+			foreach (LayoutLine line in lines)
+			{
+				List<LayoutRun> runs = line.Runs.Where(r => r.Text != null).ToList();
+				LayoutRun name = runs.FirstOrDefault(r => r.Element == cutRun);
+				float after = name == null ? 0f : runs.Where(r => r.TextLeft >= name.TextRight - 0.01f && r != name).Select(r => r.TextRight).DefaultIfEmpty(name.TextRight).Max() - name.TextRight;
+				float shift = 0f;
+				foreach (LayoutRun run in runs)
+				{
+					Color ink = inkOf(run);
+					Font font = context.Font(run.Role);
+					string text = run.Text;
+					float left = run.TextLeft + (run == name ? 0f : shift);
+					if (run == name)
+					{
+						float room = right - after - run.TextLeft;
+						// as far as the layout lets a text pass its room (LayoutPass: 0.5 px), the width measured in one piece or in runs
+						float maxWidth = (Math.Max(0f, room) + 0.5f) * scale;
+						if (MockupText.IsCut(text, font, maxWidth))
+						{
+							text = MockupText.Cut(text, font, maxWidth);
+							shift = (MockupText.Width(text, font) / scale) - (run.TextRight - run.TextLeft);
+						}
+					}
+
+					MockupText.DrawLine(context.Graphics, text, font, ink, left * scale, line.Top * scale, line.Height * scale);
+					if (run.Underline)
+					{
+						LayoutText.DrawUnderline(context, line, run, text, font, ink, 0f, 0f);
+					}
+				}
+			}
+		}
+
 		/// <summary>Draws the lines in a colour between two of the palette's (a side-menu item while its press animation runs).</summary>
 		public static void Draw(PaintContext context, IReadOnlyList<LayoutLine> lines, Color ink, FontRole? role = null, string value = null, float cutAt = 0f)
 		{

@@ -197,7 +197,7 @@ namespace EveOPreview.View.Windowless
 				// A whole text the page gave the node (SetNodeText: a runtime table cell) is user data in every language
 				if (this._nodeTexts.TryGetValue(element.Name, out string given))
 				{
-					return TextRuns.Escape(given);
+					return this._nodeMarked.Contains(element.Name) ? given : TextRuns.Escape(given);
 				}
 
 				string text = texts(element, language);

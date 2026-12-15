@@ -261,6 +261,9 @@ namespace EveOPreview.View.Windowless
 		/// </summary>
 		public IReadOnlyDictionary<string, Token> RunInks { get; set; }
 
+		/// <summary>The inline element whose run cuts its own text with "…" (the record's runEllipsis: 01's title name); null: none does.</summary>
+		public string CutRun { get; set; }
+
 		/// <summary>A line through the text (text-decoration line-through: 01's forgotten account name; the record's text.strike).</summary>
 		public bool Strike { get; set; }
 
@@ -473,6 +476,14 @@ namespace EveOPreview.View.Windowless
 				IReadOnlyList<Layout.LayoutLine> lines = only ?? this.LayoutLines;
 				Ink laid = this.StateInk();
 				laid = over ?? ListRowElement.DragTextOf(this, this.Color) ?? laid;
+				if (this.CutRun != null && !over.HasValue)
+				{
+					// a name run that cuts itself with "…" (a title's, runEllipsis): cut where the words after it still fit (items 62 and 65)
+					Color text = context.Palette[laid];
+					LayoutText.DrawCutRun(context, lines, run => this.RunInk(run) is Token ink ? context.Palette[ink] : text, this.CutRun, this.Bounds.Right);
+					return;
+				}
+
 				if (((this.RunInks != null && this.RunInks.Count > 0) || this.Children.OfType<LinkElement>().Any()) && !over.HasValue)
 				{
 					Color main = context.Palette[laid];

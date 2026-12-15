@@ -122,7 +122,9 @@ namespace EveOPreview.View.Windowless.Pages
 				this.Dialog.Text = title;
 			}
 
-			this.Canvas.SetNodeText(TitleNode, title);
+			// the profile's name stands in the title's name run, which cuts itself with "…" where the title ends
+			this.Canvas.SetNodeRunText(TitleNode, ProfilesPage.Row(TitleRow, language, "{1}" + TextRuns.Escape(this._profile) + "{/1}"));
+
 			using (this.States.Hold())
 			{
 				this.States.ShowView(this._rows.Count == 0 ? NoAccounts : this._rows.Count > RowsShown ? Scrolls : Main);

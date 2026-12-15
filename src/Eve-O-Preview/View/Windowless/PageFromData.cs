@@ -432,6 +432,7 @@ namespace EveOPreview.View.Windowless
 						TakesFocus = data.Style == "FocusOuter",
 						// Runs in their own recorded colour (a search result's page and separator, shell-top-bar-search.html 277-281)
 						RunInks = PageFromData.RunInks(data),
+						CutRun = data.Text?.Runs.Select(r => data.Children.FirstOrDefault(c => c.Name == r)).FirstOrDefault(c => c != null && c.RunEllipsis)?.Name,
 					};
 				case nameof(ElementKind.Icon):
 					if (data.Stroke != null)

@@ -15,6 +15,27 @@ namespace EveOPreview.View.Windowless
 		// The text nodes whose text holds run-time names (SetNodeText's name part): they never take a second line
 		private readonly HashSet<string> _nodeNames = new HashSet<string>(StringComparer.Ordinal);
 
+		// The nodes whose given text carries the record's run markers ({1}…{/1}, its user values escaped by the page): SetNodeRunText
+		private readonly HashSet<string> _nodeMarked = new HashSet<string>(StringComparer.Ordinal);
+
+		/// <summary>
+		/// Sets the text of a node with the markers of its recorded runs (01's title: "{1}name{/1}"): the page escapes its user values
+		/// (TextRuns.Escape), so the name stands in its run, which cuts itself with "…" (runEllipsis)
+		/// </summary>
+		internal void SetNodeRunText(string node, string text)
+		{
+			bool was = this._nodeMarked.Contains(node);
+			this._nodeMarked.Add(node);
+			if (was && this._nodeTexts.TryGetValue(node, out string current) && current == text)
+			{
+				return;
+			}
+
+			this._nodeTexts[node] = text;
+			this._nodeNames.Remove(node);
+			this.LayOut();
+		}
+
 		/// <summary>Raised after each layout pass, once every element took its new bounds (and the work that waited for the pass ran).</summary>
 		public event EventHandler LayoutDone;
 
@@ -34,6 +55,7 @@ namespace EveOPreview.View.Windowless
 				return;
 			}
 
+			this._nodeMarked.Remove(node);
 			bool named = namePart != null;
 			if (this._nodeTexts.TryGetValue(node, out string was) && was == text && this._nodeNames.Contains(node) == named)
 			{
