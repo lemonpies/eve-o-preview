@@ -24,6 +24,16 @@ namespace EveOPreview.View
 		private SettingsShell _generalShell;
 		private Windowless.Pages.GeneralPage _generalView;
 
+		/// <summary>The shell round the General page: its top bar's magnifier while the page is shown (test seam).</summary>
+		internal SettingsShell GeneralShell
+		{
+			get
+			{
+				this.EnsureShell();
+				return this._generalShell;
+			}
+		}
+
 		private bool _minimizeInactiveClients;
 		private bool _unminimizeNextInCycle;
 		private bool _useLazyMinimize;
