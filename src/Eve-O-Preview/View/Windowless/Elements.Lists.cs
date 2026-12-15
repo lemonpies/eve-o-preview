@@ -18,16 +18,8 @@ namespace EveOPreview.View.Windowless
 	public partial class ListBoxElement : Element
 	{
 		public const float BoxRadius = 6f;
-		public const float ScrollBarWidth = 12f;
-		public const float ThumbWidth = 7f;
-		public const float ThumbLeft = 2f;
-		public const float ThumbRadius = 3f;
-		// The shortest thumb, so a long list's stays something to take (no drawing settles it: the task's log)
-		public const float MinThumbLength = 16f;
 
 		private int _selected = -1;
-		private float? _thumbGrab;
-		private bool _thumbHot;
 
 		public ListBoxElement(string name, float rowHeight)
 			: base(name)
@@ -155,9 +147,6 @@ namespace EveOPreview.View.Windowless
 
 		private float ContentHeight => this.ContentHeightAt(this.RowsWidth(this.Scrolls));
 
-		/// <summary>Whether the rows don't fit, so the scroll bar shows.</summary>
-		public bool Scrolls => this.ContentHeightAt(this.RowsWidth(false)) > this.InnerHeight + 0.01f;
-
 		// Where a row starts below the first one's top, at the rows' width
 		private float TopOf(int index, float width)
 		{
@@ -169,35 +158,6 @@ namespace EveOPreview.View.Windowless
 			}
 
 			return top;
-		}
-
-		private float MaxScroll => Math.Max(0f, this.ContentHeight - this.InnerHeight);
-
-		/// <summary>The scroll bar's gutter in logical px (empty while the rows fit).</summary>
-		public RectangleF ScrollBarBounds => this.Scrolls
-			? new RectangleF(this.Bounds.Right - this.Edge - ScrollBarWidth, this.Bounds.Top + this.Edge, ScrollBarWidth, Math.Max(0f, this.Bounds.Height - (2f * this.Edge)))
-			: RectangleF.Empty;
-
-		/// <summary>The thumb in logical px (empty while the rows fit): as long as the part shown, where it is.</summary>
-		public RectangleF ThumbBounds
-		{
-			get
-			{
-				RectangleF gutter = this.ScrollBarBounds;
-				if (gutter.IsEmpty)
-				{
-					return RectangleF.Empty;
-				}
-
-				if (this.DrawnThumbIn(gutter) is RectangleF drawn)
-				{
-					return drawn;
-				}
-
-				float length = Math.Min(gutter.Height, Math.Max(MinThumbLength, gutter.Height * this.InnerHeight / this.ContentHeight));
-				float top = gutter.Top + ((gutter.Height - length) * (this.MaxScroll > 0f ? this.Scroll / this.MaxScroll : 0f));
-				return new RectangleF(gutter.Left + 1f + ThumbLeft, top, ThumbWidth, length);
-			}
 		}
 
 		/// <summary>Adds a row at the end and lays the rows out.</summary>
@@ -379,81 +339,6 @@ namespace EveOPreview.View.Windowless
 			return -1;
 		}
 
-		public override bool Wheel(int delta)
-		{
-			// A row per notch, a fine wheel's smaller delta a part of one; no relayout at an end (W5)
-			float target = Math.Min(Math.Max(0f, this.Scroll - (delta / 120f * this.RowHeight)), this.MaxScroll);
-			if (Math.Abs(target - this.Scroll) <= 0.01f)
-			{
-				return false;
-			}
-
-			this.Scroll = target;
-			this.LayoutRows();
-			return true;
-		}
-
-		/// <summary>A press on the scroll bar: on the thumb it takes it, beside it a page up or down.</summary>
-		public override void PointerDown(PointF point, MouseButtons button, bool shift)
-		{
-			this._thumbGrab = null;
-			RectangleF thumb = this.ThumbBounds;
-			if (button != MouseButtons.Left || !this.ScrollBarBounds.Contains(point))
-			{
-				return;
-			}
-
-			if (thumb.Contains(point))
-			{
-				this._thumbGrab = point.Y - thumb.Top;
-				return;
-			}
-
-			this.Scroll += point.Y < thumb.Top ? -this.InnerHeight : this.InnerHeight;
-			this.LayoutRows();
-		}
-
-		/// <summary>A drag of the thumb scrolls the rows with it.</summary>
-		public override void PointerDrag(PointF point, MouseButtons button)
-		{
-			if (this._thumbGrab == null)
-			{
-				return;
-			}
-
-			RectangleF gutter = this.ScrollBarBounds;
-			float travel = gutter.Height - this.ThumbBounds.Height;
-			float top = point.Y - this._thumbGrab.Value - gutter.Top;
-			this.Scroll = travel > 0f ? this.MaxScroll * top / travel : 0f;
-			this.LayoutRows();
-		}
-
-		public override void Click(PointF point)
-		{
-			this._thumbGrab = null;
-		}
-
-		/// <summary>The thumb lets go however the press ends (its dragged look ends with it).</summary>
-		public override void PointerReleased()
-		{
-			if (this._thumbGrab != null)
-			{
-				this._thumbGrab = null;
-				this.Invalidate();
-			}
-		}
-
-		/// <summary>The pointer over the thumb gives it its hover look (00 3524).</summary>
-		public override void PointerHover(PointF point)
-		{
-			bool hot = this.Scrolls && this.ThumbBounds.Contains(point);
-			if (hot != this._thumbHot)
-			{
-				this._thumbHot = hot;
-				this.Invalidate();
-			}
-		}
-
 		public override bool AcceptsDrop(Element dragged, PointF point)
 		{
 			return this.ReorderByDrag && dragged is ListRowElement row && ReferenceEquals(row.Parent, this) && this.Bounds.Contains(point);
@@ -518,29 +403,6 @@ namespace EveOPreview.View.Windowless
 			}
 
 			this.PaintScrollBar(context);
-		}
-
-		/// <summary>The scroll bar, while the rows don't fit.</summary>
-		protected void PaintScrollBar(PaintContext context)
-		{
-			if (!this.Scrolls)
-			{
-				return;
-			}
-
-			// The gutter inside the list's rounded border (the mock-up's box clips it: "overflow: hidden" with radius 6)
-			Rectangle inside = Rectangle.Inflate(context.Device(this.Bounds), -context.Hairline, -context.Hairline);
-			RoundedClip round = new RoundedClip(inside, Math.Max(0, context.Px(BoxRadius) - context.Hairline), System.Drawing.Drawing2D.CombineMode.Intersect);
-			context.Clipped(round, inside, (c, _) =>
-			{
-				Rectangle gutter = c.Device(this.ScrollBarBounds);
-				c.FillDevice(gutter, Token.ScrollTrack);
-				c.VerticalHairline(gutter, true, Token.ScrollLine);
-				// Held: the dragged look (00 3528); under the pointer: the hover look (00 3524)
-				StateLook look = this._thumbGrab != null ? Palette.Look(ElementKind.ListBox, "Plain", StateSlot.ScrollThumbDragged)
-					: this._thumbHot && (this.State & ElementStates.Hovered) != 0 ? Palette.Look(ElementKind.ListBox, "Plain", StateSlot.ScrollThumbHover) : null;
-				c.Box(this.ThumbBounds, ThumbRadius, look?.Fill ?? Token.ScrollThumb, null);
-			});
 		}
 	}
 
