@@ -936,5 +936,11 @@ namespace EveOPreview.View.Windowless.Layout
 		/// <summary>The parts are a list: the separator parts between its items are each language's list separator (as TextData.List).</summary>
 		[JsonProperty("list")]
 		public bool List { get; set; }
+
+		/// <summary>
+		/// The slot holds names (a value the page sets as written, user data, that is no count): its drawn sample is no whole number. a: a text drawn
+		/// with an ellipsis that holds names is cut at them and never wraps
+		/// </summary>
+		public bool HoldsNames => this.Parts.Count == 0 && this.Key == null && !long.TryParse(this.Source, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out _);
 	}
 }

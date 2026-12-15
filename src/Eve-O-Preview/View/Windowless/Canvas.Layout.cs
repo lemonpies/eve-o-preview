@@ -432,7 +432,7 @@ namespace EveOPreview.View.Windowless
 			ViewData view = this.ShownView();
 
 			float scale = this.EngineScale;
-			LayoutPass pass = new LayoutPass(view, this._language, this.WithSlots(this._layoutTexts));
+			LayoutPass pass = new LayoutPass(view, this._language, this.WithSlots(this._layoutTexts)) { OneLineNodes = this._nodeNames };
 			foreach (KeyValuePair<string, TextForm> form in this.LayoutForms)
 			{
 				pass.Forms[form.Key] = form.Value;

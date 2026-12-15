@@ -12,6 +12,9 @@ namespace EveOPreview.View.Windowless
 		// The text each node shows in place of its recorded one, by node name (SetNodeText)
 		private readonly Dictionary<string, string> _nodeTexts = new Dictionary<string, string>();
 
+		// The text nodes whose text holds run-time names (SetNodeText's name part): they never take a second line
+		private readonly HashSet<string> _nodeNames = new HashSet<string>(StringComparer.Ordinal);
+
 		/// <summary>Raised after each layout pass, once every element took its new bounds (and the work that waited for the pass ran).</summary>
 		public event EventHandler LayoutDone;
 
@@ -19,11 +22,11 @@ namespace EveOPreview.View.Windowless
 		/// Sets the whole text of a text node laid out from data (a runtime table cell, TableRows): user data, measured and cut with "…" where
 		/// its box ends, as a slot's value is (SetSlot); null gives the node its recorded text back
 		/// </summary>
-		internal void SetNodeText(string node, string text)
+		internal void SetNodeText(string node, string text, string namePart = null)
 		{
 			if (text == null)
 			{
-				if (this._nodeTexts.Remove(node))
+				if (this._nodeTexts.Remove(node) | this._nodeNames.Remove(node))
 				{
 					this.LayOut();
 				}
@@ -31,12 +34,22 @@ namespace EveOPreview.View.Windowless
 				return;
 			}
 
-			if (this._nodeTexts.TryGetValue(node, out string was) && was == text)
+			bool named = namePart != null;
+			if (this._nodeTexts.TryGetValue(node, out string was) && was == text && this._nodeNames.Contains(node) == named)
 			{
 				return;
 			}
 
 			this._nodeTexts[node] = text;
+			if (named)
+			{
+				this._nodeNames.Add(node);
+			}
+			else
+			{
+				this._nodeNames.Remove(node);
+			}
+
 			this.LayOut();
 		}
 

@@ -685,7 +685,9 @@ namespace EveOPreview.View.Windowless
 
 			box.TextInk = data.Text != null ? PageFromData.TokenOf(data, "text") ?? Token.Text : (Token?)null;
 			// a user-data text drawn with its ellipsis (a table cell's name) is cut inside the room its box leaves it
-			box.TextCutInset = data.Text != null && data.Text.Sample && data.Text.Ellipsis && !data.Text.Reflows ? data.PadAt(1) + data.BorderAt(1) : (float?)null;
+			TextSlot names = data.Text?.Ellipsis == true ? data.Text.Slots.FirstOrDefault(s => s.HoldsNames) : null;
+			box.TextCutInset = data.Text != null && data.Text.Ellipsis && !data.Text.Reflows && (data.Text.Sample || names != null) ? data.PadAt(1) + data.BorderAt(1) : (float?)null;
+			box.TextNamePart = names?.Source;
 			(box.Border, box.Sides) = PageFromData.BorderOf(data, border);
 			return box;
 		}

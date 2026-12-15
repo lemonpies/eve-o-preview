@@ -37,6 +37,12 @@ namespace EveOPreview.View.Windowless
 		/// </summary>
 		public bool Forgotten { get; set; }
 
+		/// <summary>
+		/// The part of the first cell's text that is run-time names (an account's character names): the cell never takes a second line, the
+		/// engine cuts this part with "…" where the cell's room ends, and the words after it stay whole (a)
+		/// </summary>
+		public string Names { get; set; }
+
 		public IReadOnlyList<string> Cells { get; }
 	}
 
@@ -224,7 +230,7 @@ namespace EveOPreview.View.Windowless
 					links[element] = PageFromData.Link(byName[node]);
 				}
 
-				this.GiveTexts(row, copy);
+				this.GiveTexts(row, copy, made);
 			}
 
 			body.Children = rows;
@@ -280,7 +286,7 @@ namespace EveOPreview.View.Windowless
 		}
 
 		// The cells' texts the page gave, as user data of the copy's text nodes
-		private void GiveTexts(TableRow row, ElementData copy)
+		private void GiveTexts(TableRow row, ElementData copy, Made made)
 		{
 			for (int c = 0; c < copy.Children.Count; c++)
 			{
@@ -293,7 +299,13 @@ namespace EveOPreview.View.Windowless
 
 				if (texted != null)
 				{
-					this._states.Canvas.SetNodeText(texted.Name, text ?? string.Empty);
+					string names = c == 0 ? row.Names : null;
+					this._states.Canvas.SetNodeText(texted.Name, text ?? string.Empty, names);
+					if (names != null && made.Parts.FirstOrDefault(p => p.Node == texted.Name).Element is BoxElement cell)
+					{
+						cell.TextCutInset = texted.PadAt(1) + texted.BorderAt(1);
+						cell.TextNamePart = names;
+					}
 				}
 			}
 		}

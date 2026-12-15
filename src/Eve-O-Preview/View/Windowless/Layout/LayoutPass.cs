@@ -123,6 +123,9 @@ namespace EveOPreview.View.Windowless.Layout
 		/// </summary>
 		public bool MeasureEveryText { get; set; }
 
+		/// <summary>The text nodes whose text the page gave with run-time names: they never take a second line (a).</summary>
+		internal ISet<string> OneLineNodes { get; set; } = new HashSet<string>();
+
 		/// <summary>Where the view's texts come from in a language.</summary>
 		public LayoutTexts Texts => this._texts;
 

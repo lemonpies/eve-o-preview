@@ -126,13 +126,20 @@ namespace EveOPreview.View.Windowless.Pages
 			using (this.States.Hold())
 			{
 				this.States.ShowView(this._rows.Count == 0 ? NoAccounts : this._rows.Count > RowsShown ? Scrolls : Main);
-				this.Accounts.SetRows(this._rows.Select(row => new TableRow(row.Key, this.NameOf(row.Account, language), null, null) { Forgotten = row.Forget }));
+				this.Accounts.SetRows(this._rows.Select(row => new TableRow(row.Key, this.NameOf(row.Account, language), null, null) { Forgotten = row.Forget, Names = NamesOf(row.Account) }));
 			}
 
 			foreach (AccountRow row in this._rows)
 			{
 				this.ShowRow(row, language);
 			}
+		}
+
+		// The names inside an account's row text, which the engine cuts with "…" where the cell ends while the words after them stay whole;
+		// none for the fixed rows that hold no name (they may take a second line)
+		private static string NamesOf(LoginScreenAccount account)
+		{
+			return !string.IsNullOrWhiteSpace(account.AccountName) ? account.AccountName : account.Characters.Count > 0 ? string.Join(", ", account.Characters) : null;
 		}
 
 		// An account by its name if the player gave one, else by its named characters (and how many were not seen yet), else by how many

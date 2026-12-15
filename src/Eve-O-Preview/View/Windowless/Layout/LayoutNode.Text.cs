@@ -66,7 +66,7 @@ namespace EveOPreview.View.Windowless.Layout
 		/// <summary>Whether the text may take a second line: not English, not kept on one line (D6), with a break point.</summary>
 		internal bool MayTakeSecondLine(LayoutPass pass)
 		{
-			return !this.AsEnglish(pass) && this.Text.OneLine == null && !this.Text.Reflows && pass.Runs(this).CanBreak;
+			return !this.AsEnglish(pass) && this.Text.OneLine == null && !this.Text.Reflows && !pass.OneLineNodes.Contains(this.Name) && !(this.Text.Ellipsis && this.Text.Slots.Any(s => s.HoldsNames)) && pass.Runs(this).CanBreak;
 		}
 
 		/// <summary>
