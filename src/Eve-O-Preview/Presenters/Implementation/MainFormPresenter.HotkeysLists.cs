@@ -157,6 +157,37 @@ namespace EveOPreview.Presenters
 			return true;
 		}
 
+		// A key box of the General page refused (G32): the reason shows as the line under the box, drawn as 01 draws it (DrawnRefusalOfKey);
+		// the caller pushes the old key back and nothing is saved
+		private bool RefuseGeneralKey(ViewHotkeyList list, Keys key)
+		{
+			HotkeyRefusal refusal = this.DrawnRefusalOfKey(key, this.HotkeyListOf(list, -1));
+			if (refusal == null)
+			{
+				return false;
+			}
+
+			this.View.ShowGeneralHotkeyRefusal(list, refusal);
+			return true;
+		}
+
+		// The General page's boxes whose first key another program holds (G30)
+		private void PushGeneralHotkeysHeld()
+		{
+			KeysConverter converter = new KeysConverter();
+			List<ViewHotkeyList> held = new List<ViewHotkeyList>();
+			foreach (ViewHotkeyList list in new[] { ViewHotkeyList.MinimizeAll, ViewHotkeyList.RefreshAll, ViewHotkeyList.HideAllPreviews, ViewHotkeyList.ToggleHotkeys })
+			{
+				string first = this.HotkeyListOf(list, -1)?.FirstOrDefault();
+				if (first != null && this._clashedKeys.Contains(converter.ConvertToInvariantString(this._configuration.StringToKey(first))))
+				{
+					held.Add(list);
+				}
+			}
+
+			this.View.SetGeneralHotkeysHeld(held);
+		}
+
 		// Why a key can't be in a list, or be a first key of its box: null if it may, else what holds it. A profile's switch key is
 		// refused as the boxes refuse it; a key another list or a client holds is refused by name. The list's own keys don't count
 		// (HotkeyListEdit refuses a key twice in one list; a box's ReplaceFirst drops a repeat in its own list)
