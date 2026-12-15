@@ -322,6 +322,11 @@ namespace EveOPreview.View.Windowless
 		{
 			get
 			{
+				if (this.CutName() != null)
+				{
+					return true;
+				}
+
 				if (!this.UserData || this.Wrap)
 				{
 					return false;
@@ -332,6 +337,19 @@ namespace EveOPreview.View.Windowless
 				string language = canvas?.Language ?? EngineFonts.CurrentLanguage;
 				return MockupText.IsCut(this.Text, EngineFonts.Get(this.Font, scale, language), this.Bounds.Width * scale, this.LetterSpacing * scale);
 			}
+		}
+
+		/// <summary>The whole name when this label's name run (CutRun) is cut with "…" now, the cut name's tooltip text; else null.</summary>
+		internal string CutName()
+		{
+			if (this.CutRun == null || this.LayoutLines == null || this.Canvas == null)
+			{
+				return null;
+			}
+
+			float scale = this.Canvas.EngineScale;
+			string language = this.Canvas.Language ?? EngineFonts.CurrentLanguage;
+			return LayoutText.CutRunName(this.LayoutLines, this.CutRun, this.Bounds.Right, role => EngineFonts.Get(role, scale, language), scale);
 		}
 
 		protected override ElementStates OwnStates => this.IsCut ? ElementStates.Cut : ElementStates.None;

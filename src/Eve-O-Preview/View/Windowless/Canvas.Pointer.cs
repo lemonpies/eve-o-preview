@@ -92,6 +92,7 @@ namespace EveOPreview.View.Windowless
 			Element name = element switch
 			{
 				LabelElement { UserData: true } label => label,
+				LabelElement { CutRun: not null } label => label,
 				KeyBoxElement key => key,
 				DropDownElement { CutValue: true } drop => drop,
 				KeyClearElement { Parent: KeyBoxElement key } => key,

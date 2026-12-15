@@ -95,7 +95,6 @@ namespace EveOPreview.View.Windowless
 			{
 				List<LayoutRun> runs = line.Runs.Where(r => r.Text != null).ToList();
 				LayoutRun name = runs.FirstOrDefault(r => r.Element == cutRun);
-				float after = name == null ? 0f : runs.Where(r => r.TextLeft >= name.TextRight - 0.01f && r != name).Select(r => r.TextRight).DefaultIfEmpty(name.TextRight).Max() - name.TextRight;
 				float shift = 0f;
 				foreach (LayoutRun run in runs)
 				{
@@ -105,9 +104,7 @@ namespace EveOPreview.View.Windowless
 					float left = run.TextLeft + (run == name ? 0f : shift);
 					if (run == name)
 					{
-						float room = right - after - run.TextLeft;
-						// as far as the layout lets a text pass its room (LayoutPass: 0.5 px), the width measured in one piece or in runs
-						float maxWidth = (Math.Max(0f, room) + 0.5f) * scale;
+						float maxWidth = LayoutText.NameMaxWidth(runs, name, right, scale);
 						if (MockupText.IsCut(text, font, maxWidth))
 						{
 							text = MockupText.Cut(text, font, maxWidth);
@@ -122,6 +119,30 @@ namespace EveOPreview.View.Windowless
 					}
 				}
 			}
+		}
+
+		// The width the name run may take at the scale: what is left of the line's right edge after the words behind it, as far as the layout lets
+		// a text pass its room (LayoutPass: 0.5 px)
+		private static float NameMaxWidth(List<LayoutRun> runs, LayoutRun name, float right, float scale)
+		{
+			float after = runs.Where(r => r.TextLeft >= name.TextRight - 0.01f && r != name).Select(r => r.TextRight).DefaultIfEmpty(name.TextRight).Max() - name.TextRight;
+			return (Math.Max(0f, right - after - name.TextLeft) + 0.5f) * scale;
+		}
+
+		/// <summary>The whole text of the run of cutRun when it is cut with "…" at right (its tooltip's text), else null.</summary>
+		public static string CutRunName(IReadOnlyList<LayoutLine> lines, string cutRun, float right, Func<FontRole, Font> font, float scale)
+		{
+			foreach (LayoutLine line in lines ?? new LayoutLine[0])
+			{
+				List<LayoutRun> runs = line.Runs.Where(r => r.Text != null).ToList();
+				LayoutRun name = runs.FirstOrDefault(r => r.Element == cutRun);
+				if (name != null && MockupText.IsCut(name.Text, font(name.Role), LayoutText.NameMaxWidth(runs, name, right, scale)))
+				{
+					return name.Text;
+				}
+			}
+
+			return null;
 		}
 
 		/// <summary>Draws the lines in a colour between two of the palette's (a side-menu item while its press animation runs).</summary>
