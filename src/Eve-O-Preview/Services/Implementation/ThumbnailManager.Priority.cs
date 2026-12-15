@@ -69,26 +69,38 @@ namespace EveOPreview.Services
 			this._priorityBooster.Update(wanted);
 		}
 
+		/// <summary>
+		/// EVE-O's own process class from the profile's Raise CPU priority for Eve-O-Preview setting (C4): AboveNormal while it is on, Normal
+		/// while it is off; at start, on every profile switch or reload and when the setting is edited. Never another process
+		/// </summary>
+		public void ApplyEveOPriority()
+		{
+			try
+			{
+				this._platform.ProcessControl.SetCurrentProcessPriority(this._configuration.EveOPriorityHigh);
+			}
+			catch (Exception)
+			{
+				// Windows security policy or user permissions can deny a process priority change
+			}
+		}
+
 		private void ApplyCoreAffinity(IThumbnailView view)
 		{
 			IntPtr clientHandle = view.Id;
 			string clientTitle = view.Title;
-
-			if (!this._configuration.CoreAffinity)
-			{
-				return;
-			}
 
 			if (this.IsOtherProgramWindow(view))
 			{
 				return;
 			}
 
-			var coreAffinity = this._configuration.DefaultCoreAffinity;
-			if (this._configuration.PerClientCoreAffinity.Any(x => x.Key == view.Title))
+			// A character's own mask applies whenever it is set (C3); a character with none keeps the cores it has
+			if (!this._configuration.PerClientCoreAffinity.Any(x => x.Key == view.Title))
 			{
-				coreAffinity = this._configuration.PerClientCoreAffinity[view.Title];
+				return;
 			}
+			var coreAffinity = this._configuration.PerClientCoreAffinity[view.Title];
 
 			if (!CoreAffinityMask.IsValidAndNonZero(coreAffinity, ProcessorCount))
 			{

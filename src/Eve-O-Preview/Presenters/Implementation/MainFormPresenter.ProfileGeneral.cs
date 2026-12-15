@@ -71,6 +71,7 @@ namespace EveOPreview.Presenters
 		private async void SaveEveOPriorityHigh(bool enabled)
 		{
 			this._configuration.EveOPriorityHigh = enabled;
+			this.Previews()?.ApplyEveOPriority();
 			this.UpdateAdvancedOptionsDifferenceCount();
 			await this._mediator.Send(new SaveConfiguration());
 		}

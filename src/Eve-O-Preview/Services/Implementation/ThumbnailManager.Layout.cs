@@ -192,6 +192,8 @@ namespace EveOPreview.Services
 		// even with tracking off, when there is nothing to apply.
 		public void ApplyAllClientLayouts()
 		{
+			// The profile's own priority class for EVE-O first (C4)
+			this.ApplyEveOPriority();
 			// The profile's other programs' settings first: their windows' names (and so their layouts) may change
 			this.RefreshOtherPrograms();
 			this.ReclampAllThumbnailLocations();

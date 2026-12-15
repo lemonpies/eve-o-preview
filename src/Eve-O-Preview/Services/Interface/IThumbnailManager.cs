@@ -12,6 +12,8 @@ namespace EveOPreview.Services
 		void UpdateThumbnailFrames();
 		void ApplyAllClientLayouts();
 		void ApplyAllCoreAffinities();
+		// EVE-O's own process class from the profile's setting (C4)
+		void ApplyEveOPriority();
 		void ReclampAllThumbnailLocations();
 
 		// The previews may be blank (power resume, display change, DWM composition change, session unlock): the next

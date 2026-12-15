@@ -306,17 +306,7 @@ namespace EveOPreview.Services
 			this._prewarm = new PrewarmLedger(this.WritePrewarmLog);
 			this._clientTransitions = new ClientTransitions(h => this._otherProgramWindows.Contains(h));
 
-			if (this._configuration.EveOPriorityHigh)
-			{
-				try
-				{
-					this._platform.ProcessControl.SetCurrentProcessHighPriority();
-				}
-				catch (Exception)
-				{
-					// Windows security policy or user permissions can deny process priority elevation
-				}
-			}
+			this.ApplyEveOPriority();
 
 			this.EnableViewEvents();
 			this._hoveredThumbnail = IntPtr.Zero;
