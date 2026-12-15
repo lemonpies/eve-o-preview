@@ -714,6 +714,12 @@ namespace EveOPreview.View.Windowless
 		/// </summary>
 		public bool PressedWhileOpen { get; set; } = true;
 
+		/// <summary>
+		/// The border the box paints while its list is open in its plain look, where one of its records is drawn open (state Open or class
+		/// open) with a border token (01's refused-key .cmb.open: the accent), or null: the plain border (PageFromData.OpenBorderOf; 1225 gap 4)
+		/// </summary>
+		public Token? OpenBorder { get; set; }
+
 		private DropDownPopup _popup;
 
 		public DropDownElement(string name)
@@ -933,6 +939,10 @@ namespace EveOPreview.View.Windowless
 			bool disabled = !this.IsLive;
 			Ink arrowInk = disabled ? this.DisabledLook.Arrow ?? Palette.Look(ElementKind.DropDown, "Plain", StateSlot.Disabled).Icon.Value : this.ArrowInk ?? Token.InputArrow;
 			(fill, border, text) = disabled ? (this.DisabledLook.Fill ?? fill, this.DisabledLook.Border ?? border, this.DisabledLook.Text ?? text) : (fill, border, text);
+			if (this.IsOpen && !this.PressedWhileOpen && this.OpenBorder.HasValue)
+			{
+				border = this.OpenBorder.Value;
+			}
 
 			RectangleF b = this.Bounds;
 			context.Box(b, BoxRadius, fill, border);

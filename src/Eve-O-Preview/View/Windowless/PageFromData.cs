@@ -200,6 +200,15 @@ namespace EveOPreview.View.Windowless
 			return open.Count == 0 || open.Any(r => PageFromData.HasClass(r, "prs"));
 		}
 
+		// The border token of the element's record drawn open (state Open or class open), which it paints while open in its plain look: 01's
+		// refused-key .cmb.open draws the accent. Not a record that is only drawn beside its own list (OwnListDrawn: 06's import preview stays plain)
+		private static Token? OpenBorderOf(ElementData data)
+		{
+			return (data.Records ?? new[] { data })
+				.Where(r => r.State == nameof(ElementStates.Open) || PageFromData.HasClass(r, "open"))
+				.Select(r => PageFromData.TokenOf(r, "border")).FirstOrDefault(t => t.HasValue);
+		}
+
 		// A drop-down's record drawn open: in its open or pressed state, or with its own list drawn open (OwnListDrawn)
 		private static bool DrawnOpen(ElementData data)
 		{
@@ -480,6 +489,7 @@ namespace EveOPreview.View.Windowless
 						// Its "▼"'s colour as the record draws it, and its look while open as its own records draw it open (PressedWhileOpenOf)
 						ArrowInk = PageFromData.DrawnParts(data).Where(d => PageFromData.HasClass(d, "ca")).Select(d => PageFromData.TokenOf(d, "text")).FirstOrDefault(),
 						PressedWhileOpen = PageFromData.PressedWhileOpenOf(data),
+						OpenBorder = PageFromData.OpenBorderOf(data),
 					};
 					PageFromData.TakeDisabledLook(dropDown, data);
 					return dropDown;
