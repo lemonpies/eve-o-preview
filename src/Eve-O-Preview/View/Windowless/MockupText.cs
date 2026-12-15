@@ -227,6 +227,17 @@ namespace EveOPreview.View.Windowless
 		}
 
 		/// <summary>
+		/// Where an underline stands (device px): its top a gap below the baseline, as the browser places text-underline-position auto (the
+		/// gap half the thickness rounded up, at least 1 px), and its thickness the strike's (Strike: 1 px at 11.67 px and 100 %)
+		/// </summary>
+		public static (float Y, float Thickness) Underline(Graphics g, Font font, float lineTop, float lineHeight)
+		{
+			Font face = RegularOf(font) ?? font;
+			float thickness = Math.Max(1f, (float)Math.Round(Px(face, g) / 14f));
+			return (MockupText.Baseline(face, g, lineTop, lineHeight) + Math.Max(1f, (float)Math.Ceiling(thickness / 2f)), thickness);
+		}
+
+		/// <summary>
 		/// One line of text: its left at x, in the CSS line box from lineTop, lineHeight high (in the Graphics' px); cut with an ellipsis where it
 		/// would pass maxWidth (0: never cut). Only user data is ever cut (README section 2)
 		/// </summary>

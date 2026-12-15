@@ -107,6 +107,10 @@ namespace EveOPreview.View.Windowless
 				[Token.DummyDragShadow] = Pick(16, 16, 18, 16, 16, 18),
 				[Token.DummySymsGhostBorder] = Color.FromArgb(140, 125, 211, 252),
 				[Token.DummyCycGhostBorder] = Color.FromArgb(153, 125, 211, 252),
+				// An inline link (08's support line, D5; accepted): hovered and pressed; at rest the record's CardTitle (125,211,252 /
+				// 3,105,161), underlined in every state
+				[Token.LinkHoverText] = Pick(186, 230, 253, 7, 89, 133),
+				[Token.LinkPressedText] = Pick(56, 189, 248, 12, 74, 110),
 				// The tray icon's menu: shell-tray-icon-menu.html 62 and 72 (.sub-arr), 67 and 76 (.dd-sep)
 				[Token.TrayMenuArrow] = Pick(172, 172, 178, 90, 90, 96),
 				[Token.TrayMenuSeparator] = Pick(58, 58, 64, 220, 220, 226),

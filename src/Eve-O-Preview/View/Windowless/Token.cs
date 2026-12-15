@@ -326,6 +326,9 @@ namespace EveOPreview.View.Windowless
 		MarkerHalo,
 		// The dark halo under the cycle group mark's icon (02 .dprev-cyc svg: drop-shadow(0 0 1px rgba(0, 0, 0, 0.9)); its light look keeps it)
 		CycleMarkHalo,
+		// An inline link's text while hovered and while pressed (D5; at rest it is its record's, CardTitle)
+		LinkHoverText,
+		LinkPressedText,
 		// generated: values in Palette.Generated.cs
 		AboutCardSupportLineText,
 		AboutElistBack,

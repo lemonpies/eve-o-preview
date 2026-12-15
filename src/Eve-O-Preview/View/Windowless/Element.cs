@@ -41,6 +41,8 @@ namespace EveOPreview.View.Windowless
 		ColorPreset,
 		// A status marker's slot with its corner marks (02 .mk-slot; step 3)
 		MarkerSlot,
+		// An inline link run in a label's text (08's support line)
+		Link,
 	}
 
 	/// <summary>The states an element can be in (README section 6; the test seam and the accessibility tree read them).</summary>
@@ -257,6 +259,7 @@ namespace EveOPreview.View.Windowless
 					Width = run.Width,
 					TextInset = run.TextInset,
 					TextInsetEnd = run.TextInsetEnd,
+					Underline = run.Underline,
 				}));
 				return moved;
 			}).ToList();
@@ -395,6 +398,9 @@ namespace EveOPreview.View.Windowless
 
 		/// <summary>Whether a press on the element and a drag from it move the borderless window (README section 6: the background).</summary>
 		public virtual bool MovesWindow => false;
+
+		/// <summary>The pointer's shape while it is over the element (a link's hand), or null: the canvas's default arrow.</summary>
+		internal virtual Cursor PointerCursor => null;
 
 		/// <summary>Whether the element can be dragged (a row the mock-up draws a drag for); a page sets it.</summary>
 		public bool Draggable { get; set; }
