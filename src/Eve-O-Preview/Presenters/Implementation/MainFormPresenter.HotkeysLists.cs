@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Windows.Forms;
 using EveOPreview.Configuration;
 using EveOPreview.Configuration.Implementation;
@@ -22,6 +23,9 @@ namespace EveOPreview.Presenters
 		// The profile and the load an editor was opened in (OpenHotkeyList)
 		private string _hotkeyListProfile;
 		private int _hotkeyListLoad;
+
+		// The list the open Keys… window edits (the keys another program holds are pushed to it as they change), or null while none is open
+		private (ViewHotkeyList List, int GroupIndex)? _openHotkeyList;
 
 		// The player was told that the open editor went stale and it was asked to close: one message, not one per key typed into it
 		private bool _hotkeyListStaleTold;
@@ -77,7 +81,32 @@ namespace EveOPreview.Presenters
 			this._hotkeyListProfile = this._configurationStorage.ActiveProfileName;
 			this._hotkeyListLoad = this._configurationLoads;
 			this._hotkeyListStaleTold = false;
-			this.View.ShowHotkeyListEditor(list, groupIndex, this.HotkeyListOf(list, groupIndex) ?? new List<string>());
+			this._openHotkeyList = (list, groupIndex);
+			try
+			{
+				this.View.ShowHotkeyListEditor(list, groupIndex, this.HotkeyListOf(list, groupIndex) ?? new List<string>(), this.HeldKeysOf(list, groupIndex));
+			}
+			finally
+			{
+				this._openHotkeyList = null;
+			}
+		}
+
+		// The keys of a list another program holds (the tray notice names them; the Keys… window draws their rows, D13)
+		private List<string> HeldKeysOf(ViewHotkeyList list, int groupIndex)
+		{
+			KeysConverter converter = new KeysConverter();
+			return (this.HotkeyListOf(list, groupIndex) ?? new List<string>())
+				.Where(key => this._clashedKeys.Contains(converter.ConvertToInvariantString(this._configuration.StringToKey(key)))).ToList();
+		}
+
+		// The open Keys… window learns of the keys another program took or let go
+		private void PushHotkeyListHeld()
+		{
+			if (this._openHotkeyList is (ViewHotkeyList list, int groupIndex))
+			{
+				this.View.SetHotkeyListHeld(this.HeldKeysOf(list, groupIndex));
+			}
 		}
 
 		// The editor's list after a change: it replaces the configuration's list, saved at once, and the hotkeys are registered
@@ -101,17 +130,17 @@ namespace EveOPreview.Presenters
 			this.PushSelectedCycleGroupDetail();
 		}
 
-		// The editor's check of a key typed or added in its list: null if the key may join it, else what holds it. An editor that
-		// has gone stale refuses everything and closes (see CloseStaleHotkeyList)
-		private string HotkeyListRefusal(ViewHotkeyList list, int groupIndex, string keyText)
+		// The window's check of a key typed or added in its list: null if the key may join it, else what holds it, as the window draws it
+		// (the list's own keys left out). A window that has gone stale closes (see CloseStaleHotkeyList) and refuses nothing
+		private HotkeyRefusal HotkeyListRefusal(ViewHotkeyList list, int groupIndex, string keyText)
 		{
 			if (this.HotkeyListIsStale())
 			{
 				this.CloseStaleHotkeyList();
-				return MainFormPresenter.ProfileHotkeyText("ListChanged", MainFormPresenter.StaleListEnglish);
+				return null;
 			}
 
-			return this.HotkeyRefusalOf(list, groupIndex, this._configuration.StringToKey(keyText));
+			return this.DrawnRefusalOfKey(this._configuration.StringToKey(keyText), this.HotkeyListOf(list, groupIndex));
 		}
 
 		// A first-key box's new key (MainFormPresenter.CycleGroups.cs), refused as an editor refuses it: the message names what holds

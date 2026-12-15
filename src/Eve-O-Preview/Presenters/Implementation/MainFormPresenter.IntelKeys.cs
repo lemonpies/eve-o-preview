@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Windows.Forms;
 using EveOPreview.Configuration;
 using EveOPreview.UI.Hotkeys;
@@ -18,7 +19,7 @@ namespace EveOPreview.Presenters
 		// Why a 05 key box refuses a key, as the approved rows say it, or null: a profile's switch key first (d8f2b70aac), then the profile's
 		// own hotkeys in HotkeySlotsOf's order (DrawnHotkeyUsesOf), as RefusalOfKey finds them: a character's or an app's key (734a499935,
 		// dda8b2f1ba), a cycle group's (3cfc45fa57, 8af90a4179), and every other by its drawn name (c220764313)
-		private HotkeyRefusal DrawnRefusalOfKey(Keys key)
+		private HotkeyRefusal DrawnRefusalOfKey(Keys key, List<string> ownList = null)
 		{
 			if (key == Keys.None)
 			{
@@ -34,9 +35,14 @@ namespace EveOPreview.Presenters
 				}
 			}
 
+			// The same keys in the same order as HotkeySlotsOf lists them, which knows the list each is in: the keys of the list being
+			// edited (ownList) don't refuse their own list
+			List<(Keys Key, string Use, List<string> Owner, string ClientTitle)> slots = MainFormPresenter.HotkeySlotsOf(this._configuration).ToList();
+			int at = -1;
 			foreach ((Keys slotKey, string row, string arg) in MainFormPresenter.DrawnHotkeyUsesOf(this._configuration))
 			{
-				if (slotKey != key)
+				at++;
+				if (slotKey != key || (ownList != null && ReferenceEquals(slots[at].Owner, ownList)))
 				{
 					continue;
 				}
@@ -87,6 +93,7 @@ namespace EveOPreview.Presenters
 			}
 
 			this.View.SetIntelHotkeysHeld(held);
+			this.PushHotkeyListHeld();
 		}
 
 		// A handler's key as HotkeyHandler names it in its callbacks (KeysConverter's invariant text)
