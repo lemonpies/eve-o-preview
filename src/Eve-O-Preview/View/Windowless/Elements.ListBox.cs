@@ -20,10 +20,15 @@ namespace EveOPreview.View.Windowless
 		private float? _thumbGrab;
 		private bool _thumbHot;
 
-		/// <summary>Whether the rows don't fit, so the scroll bar shows.</summary>
-		public bool Scrolls => this.ContentHeightAt(this.RowsWidth(false)) > this.InnerHeight + 0.01f;
+		// How far the rows must pass the inside before the list scrolls (E6): the record's two decimals round 04's four 43.27 px rows to 173.08 px
+		// in a 173.06 px inside, which the browser shows without a scroll bar
+		public const float ScrollSlack = 0.5f;
 
-		private float MaxScroll => Math.Max(0f, this.ContentHeight - this.InnerHeight);
+		/// <summary>Whether the rows don't fit, by ScrollSlack or more, so the scroll bar shows.</summary>
+		public bool Scrolls => this.ContentHeightAt(this.RowsWidth(false)) - this.InnerHeight >= ScrollSlack;
+
+		// Nothing to scroll while the rows fit by the same rule
+		private float MaxScroll => this.Scrolls ? Math.Max(0f, this.ContentHeight - this.InnerHeight) : 0f;
 
 		/// <summary>The scroll bar's gutter in logical px (empty while the rows fit).</summary>
 		public RectangleF ScrollBarBounds => this.Scrolls
