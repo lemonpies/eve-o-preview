@@ -25,17 +25,29 @@ namespace EveOPreview.View.Windowless
 		public const float ScrollSlack = 0.5f;
 
 		/// <summary>Whether the rows don't fit, by ScrollSlack or more, so the scroll bar shows.</summary>
-		public bool Scrolls => this.ContentHeightAt(this.RowsWidth(false)) - this.InnerHeight >= ScrollSlack;
+		public bool Scrolls => this.ContentHeightAt(this.RowsWidth(this.DrawnGutter)) - this.InnerHeight >= ScrollSlack;
+
+		/// <summary>
+		/// The record draws the list's gutter (its .vsb part: 04's src-box; E4): the gutter stays while the list has rows, also when they all
+		/// fit, and the rows keep the width beside it the record draws. Set from the record in every build, the live one too
+		/// </summary>
+		public bool DrawnGutter { get; set; }
+
+		/// <summary>Whether the gutter shows: while the rows don't fit, or while a list whose record draws its gutter has rows.</summary>
+		public bool ShowsGutter => this.Scrolls || (this.DrawnGutter && this.Rows.Count > 0);
 
 		// Nothing to scroll while the rows fit by the same rule
 		private float MaxScroll => this.Scrolls ? Math.Max(0f, this.ContentHeight - this.InnerHeight) : 0f;
 
-		/// <summary>The scroll bar's gutter in logical px (empty while the rows fit).</summary>
-		public RectangleF ScrollBarBounds => this.Scrolls
+		/// <summary>The scroll bar's gutter in logical px (empty while it doesn't show: ShowsGutter).</summary>
+		public RectangleF ScrollBarBounds => this.ShowsGutter
 			? new RectangleF(this.Bounds.Right - this.Edge - ScrollBarWidth, this.Bounds.Top + this.Edge, ScrollBarWidth, Math.Max(0f, this.Bounds.Height - (2f * this.Edge)))
 			: RectangleF.Empty;
 
-		/// <summary>The thumb in logical px (empty while the rows fit): as long as the part shown, where it is.</summary>
+		/// <summary>
+		/// The thumb in logical px (empty without a gutter): where the record draws it with the sample data, else as long as the part shown and
+		/// where it is, filling the track while the rows fit
+		/// </summary>
 		public RectangleF ThumbBounds
 		{
 			get
@@ -51,7 +63,7 @@ namespace EveOPreview.View.Windowless
 					return drawn;
 				}
 
-				float length = Math.Min(gutter.Height, Math.Max(MinThumbLength, gutter.Height * this.InnerHeight / this.ContentHeight));
+				float length = !this.Scrolls ? gutter.Height : Math.Min(gutter.Height, Math.Max(MinThumbLength, gutter.Height * this.InnerHeight / this.ContentHeight));
 				float top = gutter.Top + ((gutter.Height - length) * (this.MaxScroll > 0f ? this.Scroll / this.MaxScroll : 0f));
 				return new RectangleF(gutter.Left + 1f + ThumbLeft, top, ThumbWidth, length);
 			}
@@ -124,7 +136,7 @@ namespace EveOPreview.View.Windowless
 		/// <summary>The pointer over the thumb gives it its hover look (00 3524).</summary>
 		public override void PointerHover(PointF point)
 		{
-			bool hot = this.Scrolls && this.ThumbBounds.Contains(point);
+			bool hot = this.ShowsGutter && this.ThumbBounds.Contains(point);
 			if (hot != this._thumbHot)
 			{
 				this._thumbHot = hot;
@@ -132,10 +144,10 @@ namespace EveOPreview.View.Windowless
 			}
 		}
 
-		/// <summary>The scroll bar, while the rows don't fit.</summary>
+		/// <summary>The scroll bar, while it shows (ShowsGutter).</summary>
 		protected void PaintScrollBar(PaintContext context)
 		{
-			if (!this.Scrolls)
+			if (!this.ShowsGutter)
 			{
 				return;
 			}

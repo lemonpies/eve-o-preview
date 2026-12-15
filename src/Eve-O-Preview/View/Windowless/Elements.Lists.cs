@@ -145,7 +145,7 @@ namespace EveOPreview.View.Windowless
 
 		private float ContentHeightAt(float width) => this.Rows.Sum(row => this.HeightOf(row, width));
 
-		private float ContentHeight => this.ContentHeightAt(this.RowsWidth(this.Scrolls));
+		private float ContentHeight => this.ContentHeightAt(this.RowsWidth(this.ShowsGutter));
 
 		// Where a row starts below the first one's top, at the rows' width
 		private float TopOf(int index, float width)
@@ -179,7 +179,7 @@ namespace EveOPreview.View.Windowless
 
 			IReadOnlyList<ListRowElement> rows = this.Rows;
 			this.Scroll = Math.Min(Math.Max(0f, this.Scroll), this.MaxScroll);
-			float width = this.RowsWidth(this.Scrolls);
+			float width = this.RowsWidth(this.ShowsGutter);
 			float top = this.InnerTop - this.Scroll;
 			void Place()
 			{
@@ -264,7 +264,7 @@ namespace EveOPreview.View.Windowless
 				return;
 			}
 
-			float width = this.RowsWidth(this.Scrolls);
+			float width = this.RowsWidth(this.ShowsGutter);
 			float top = this.TopOf(index, width);
 			float height = index < this.Rows.Count ? this.HeightOf(this.Rows[index], width) : this.RowHeight;
 			if (top < this.Scroll)
@@ -348,7 +348,7 @@ namespace EveOPreview.View.Windowless
 		public int DropIndex(PointF point)
 		{
 			float y = point.Y - this.InnerTop + this.Scroll;
-			float width = this.RowsWidth(this.Scrolls);
+			float width = this.RowsWidth(this.ShowsGutter);
 			int index = 0;
 			for (float bottom = 0f; index < this.Rows.Count; index++)
 			{

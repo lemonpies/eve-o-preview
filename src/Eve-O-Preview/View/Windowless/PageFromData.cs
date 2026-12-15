@@ -521,6 +521,8 @@ namespace EveOPreview.View.Windowless
 						// No frame where the data draws no border (06's .dd-list in its .dd-popup), and the rows' padding it draws
 						Edge = (data.Border?.Any(w => w > 0f) ?? false) || data.BorderSides != null ? 1f : 0f,
 						RowsPad = data.PadAt(0),
+						// Its gutter where the record draws it (.vsb: 04's src-box), in every build: it stays while the list has rows (E4)
+						DrawnGutter = PageFromData.DrawnParts(data).Any(d => d.Name.Split('#')[0] == "vsb"),
 					};
 
 					// The thumb where the record draws it in its gutter (00's .vsb .thumb), with the sample data only: a live list places it by
