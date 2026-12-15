@@ -106,8 +106,11 @@ namespace EveOPreview.Services
 			{
 				if (this._invalidAffinityLogged.Add(view.Title))
 				{
-					CycleLog.Write(this._clock.Now.ToString("HH:mm:ss.fff") + ",error," + CycleLog.Quote($"invalid or zero core affinity mask '{coreAffinity}' for client '{view.Title}', treated as no mask: all cores"));
+					CycleLog.Write(this._clock.Now.ToString("HH:mm:ss.fff") + ",error," + CycleLog.Quote($"invalid or zero core affinity mask '{coreAffinity}' for client '{view.Title}', no mask applied"));
 				}
+
+				// An invalid or zero mask applies nothing (C3): the character keeps the cores it has
+				return;
 			}
 
 			try
