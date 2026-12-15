@@ -16,7 +16,6 @@ namespace EveOPreview.View
 	{
 		private const string OverlayPage = "OverlayTabPage";
 		private const string PreviewsPage = "ThumbnailTabPage";
-		private const string AboutPage = "AboutTabPage";
 
 		// A choice of the outline style box: the style, shown as the locale's word for it
 		internal sealed class OutlineStyleChoice
@@ -59,8 +58,6 @@ namespace EveOPreview.View
 		private string OverlayIntroText() => this.TabText(OverlayPage, "IntroLabel", "Configure what shows on previews and how it should look.");
 
 		private string PreviewsIntroText() => this.TabText(PreviewsPage, "IntroLabel", "Preview size, opacity, grid snapping and zoom on hover.");
-
-		private string AboutIntroText() => this.TabText(AboutPage, "IntroLabel", "Version, contributors, and documentation for EVE-O Preview.");
 
 		// "<n> logs" line of the "EVE-O files and logs" window's card (its texts are the Setup page's), with the count of the log files
 		private string LogFilesSummaryText()
@@ -144,11 +141,6 @@ namespace EveOPreview.View
 			}
 
 			this.ThumbnailSizeEditor?.ApplyTexts();
-
-			if (this.AboutIntroLabel != null)
-			{
-				this.AboutIntroLabel.Text = this.AboutIntroText();
-			}
 
 			if (this._logFilesListLabel != null)
 			{

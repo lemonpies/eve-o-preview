@@ -24,9 +24,6 @@ namespace EveOPreview.View
 			this._styledPages.Clear();
 		}
 
-		// Code-built pages (formerly TabPages)
-		public Label AboutIntroLabel { get; private set; }
-
 		// The page the window shows: an index in Pages, or -1 while it shows none (an item that hosts no page yet). Set, the side menu shows
 		// the item that hosts it (SettingsShell.HostedBy)
 		public int SelectedPageIndex
@@ -57,6 +54,7 @@ namespace EveOPreview.View
 			this._shell?.ShowFooter(line, time, profile);
 			this._profilesShell?.ShowFooter(line, time, profile);
 			this._intelShell?.ShowFooter(line, time, profile);
+			this._aboutShell?.ShowFooter(line, time, profile);
 		}
 
 		public new Size SizeFromClientSize(Size clientSize) => clientSize;
@@ -81,6 +79,7 @@ namespace EveOPreview.View
 			this.Controls.Add(this._shellCanvas);
 			this.Controls.Add(this._profilesCanvas);
 			this.Controls.Add(this._intelCanvas);
+			this.Controls.Add(this._aboutCanvas);
 
 			this.InitChrome();
 			this.ApplyV6ShellStyle();
@@ -146,9 +145,6 @@ namespace EveOPreview.View
 							this._pages[index] = this._profileGeneralPage;
 							this.UpdateProfileGeneralAdvancedOptions();
 							this.RefreshHotkeyListButtons();
-							break;
-						case "AboutTabPage":
-							this.UpdateAboutLayout();
 							break;
 					}
 
@@ -243,16 +239,6 @@ namespace EveOPreview.View
 			}
 
 			this.ClearUnusedHostScrollBars(page);
-
-			if (page == this.AboutTabPage)
-			{
-				this.UpdateAboutLayout();
-				// A pass nested in the resize above (the host is batching then) wrote a new minimum the host did not tell itself of: lay out again with it
-				if (!this._syncingAboutHost && (page.MinimumSize.Width != minW || page.MinimumSize.Height != minH))
-				{
-					this.SyncAboutHost(page);
-				}
-			}
 		}
 
 		// The Previews item's two old pages one under the other (02: "Overlay merged into Previews"; 2026-12-07 09:22Z): each as wide as the host
@@ -522,47 +508,6 @@ namespace EveOPreview.View
 				{
 					generalPanel.Resize += (s, e) => this.UpdateGeneralLayout();
 				}
-			}
-
-			// Page 8: About
-			if (this.AboutTabPage != null)
-			{
-				FlowLayoutPanel aboutTopPanel = new FlowLayoutPanel
-				{
-					Name = "AboutTopFlowPanel",
-					Dock = DockStyle.Top,
-					Height = Ui.Px(this, 20),
-					AutoSize = false,
-					WrapContents = false,
-					Padding = new Padding(2, 2, 2, 0),
-					Margin = new Padding(0)
-				};
-
-				this.AboutIntroLabel = new Label
-				{
-					Name = "AboutIntroLabel",
-					Text = this.AboutIntroText(),
-					AutoSize = true,
-					Margin = new Padding(2, 2, 2, 0)
-				};
-				aboutTopPanel.Controls.Add(this.AboutIntroLabel);
-				this.AboutTabPage.Controls.Add(aboutTopPanel);
-				aboutTopPanel.SendToBack();
-			}
-
-			this.RegisterPage(this.AboutTabPage, "AboutTabPage");
-			if (this.AboutTabPage?.Controls["AboutPanel"] is Panel aboutPanel)
-			{
-				aboutPanel.Controls.Add(this.CreateCcpNoticeLabel());
-				aboutPanel.BringToFront();
-				aboutPanel.Resize += (s, e) => this.UpdateAboutLayout();
-				// A new language puts the whole description back in its label: it is split into its parts again (MainForm.About.cs)
-				if (aboutPanel.Controls["DescriptionLabel"] is Label description)
-				{
-					description.TextChanged += (s, e) => this.UpdateAboutLayout();
-				}
-
-				this.UpdateAboutLayout();
 			}
 
 			// The window starts on Setup, the one page built at start-up (plan 9.2 rule 1); the presenter moves it to General when it is first shown

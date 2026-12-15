@@ -56,13 +56,7 @@ namespace EveOPreview.View
 			Panel OverlaySettingsPanel;
 			Label label2;
 			Label label1;
-			Panel AboutPanel;
-			Label CreditMaintLabel;
-			Label DocumentationLinkLabel;
-			Label DescriptionLabel;
-			Label RuntimeRequirementLabel;
 			System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(MainForm));
-			Label NameLabel;
 			UseLazyMinimizeCheckBox = new CheckBox();
 			MinimizeInactiveClientsCheckBox = new CheckBox();
 			UnminimizeNextInCycleCheckBox = new CheckBox();
@@ -93,8 +87,6 @@ namespace EveOPreview.View
 			EnableActiveClientHighlightCheckBox = new CheckBox();
 			ShowThumbnailOverlaysCheckBox = new CheckBox();
 			ShowThumbnailFramesCheckBox = new CheckBox();
-			VersionLabel = new Label();
-			DocumentationLink = new LinkLabel();
 			NotifyIcon = new NotifyIcon(components);
 			GeneralTabPage = new UserControl();
 			GeneralSettingsPanel = new Panel();
@@ -108,13 +100,6 @@ namespace EveOPreview.View
 			OverlaySettingsPanel = new Panel();
 			label2 = new Label();
 			label1 = new Label();
-			AboutTabPage = new UserControl();
-			AboutPanel = new Panel();
-			CreditMaintLabel = new Label();
-			DocumentationLinkLabel = new Label();
-			DescriptionLabel = new Label();
-			RuntimeRequirementLabel = new Label();
-			NameLabel = new Label();
 			GeneralTabPage.SuspendLayout();
 			GeneralSettingsPanel.SuspendLayout();
 			ThumbnailTabPage.SuspendLayout();
@@ -125,8 +110,6 @@ namespace EveOPreview.View
 			OverlayTabPage.SuspendLayout();
 			OverlaySettingsPanel.SuspendLayout();
 			((System.ComponentModel.ISupportInitialize)OverlayLabelOutlineSizeNumericEdit).BeginInit();
-			AboutTabPage.SuspendLayout();
-			AboutPanel.SuspendLayout();
 			SuspendLayout();
 			// 
 			// GeneralTabPage
@@ -661,120 +644,6 @@ namespace EveOPreview.View
 			ShowThumbnailFramesCheckBox.UseVisualStyleBackColor = true;
 			ShowThumbnailFramesCheckBox.CheckedChanged += OptionChanged_Handler;
 			// 
-			// AboutTabPage
-			// 
-			AboutTabPage.AutoScaleMode = AutoScaleMode.Dpi;
-			AboutTabPage.AutoScaleDimensions = new SizeF(96F, 96F);
-			AboutTabPage.AutoScroll = true;
-			AboutTabPage.BackColor = SystemColors.Control;
-			AboutTabPage.Controls.Add(AboutPanel);
-			AboutTabPage.Location = new Point(0, 0);
-			AboutTabPage.Margin = new Padding(0);
-			AboutTabPage.MinimumSize = new Size(515, 345);
-			AboutTabPage.Name = "AboutTabPage";
-			AboutTabPage.Padding = new Padding(4);
-			AboutTabPage.Size = new Size(515, 345);
-			AboutTabPage.TabIndex = 5;
-			AboutTabPage.Text = "About";
-			// 
-			// AboutPanel
-			// 
-			AboutPanel.BackColor = Color.Transparent;
-			AboutPanel.BorderStyle = BorderStyle.FixedSingle;
-			AboutPanel.Controls.Add(RuntimeRequirementLabel);
-			AboutPanel.Controls.Add(CreditMaintLabel);
-			AboutPanel.Controls.Add(DocumentationLinkLabel);
-			AboutPanel.Controls.Add(DescriptionLabel);
-			AboutPanel.Controls.Add(VersionLabel);
-			AboutPanel.Controls.Add(NameLabel);
-			AboutPanel.Controls.Add(DocumentationLink);
-			AboutPanel.Dock = DockStyle.Fill;
-			AboutPanel.Location = new Point(0, 0);
-			AboutPanel.Margin = new Padding(4);
-			AboutPanel.Name = "AboutPanel";
-			AboutPanel.Size = new Size(511, 331);
-			AboutPanel.TabIndex = 2;
-			//
-			// RuntimeRequirementLabel
-			//
-			RuntimeRequirementLabel.AutoSize = true;
-			RuntimeRequirementLabel.Location = new Point(0, 264);
-			RuntimeRequirementLabel.Margin = new Padding(4, 0, 4, 0);
-			RuntimeRequirementLabel.Name = "RuntimeRequirementLabel";
-			RuntimeRequirementLabel.Padding = new Padding(9, 4, 9, 4);
-			RuntimeRequirementLabel.Size = new Size(292, 23);
-			RuntimeRequirementLabel.TabIndex = 8;
-			RuntimeRequirementLabel.Text = "Requires .NET 10 Desktop Runtime (x64)";
-			//
-			// CreditMaintLabel
-			// 
-			CreditMaintLabel.AutoSize = true;
-			CreditMaintLabel.Location = new Point(0, 170);
-			CreditMaintLabel.Margin = new Padding(4, 0, 4, 0);
-			CreditMaintLabel.Name = "CreditMaintLabel";
-			CreditMaintLabel.Padding = new Padding(9, 4, 9, 4);
-			CreditMaintLabel.Size = new Size(292, 23);
-			CreditMaintLabel.TabIndex = 7;
-			CreditMaintLabel.Text = "Credit to previous maintainer: Phrynohyas Tig-Rah";
-			// 
-			// DocumentationLinkLabel
-			// 
-			DocumentationLinkLabel.AutoSize = true;
-			DocumentationLinkLabel.Location = new Point(0, 197);
-			DocumentationLinkLabel.Margin = new Padding(4, 0, 4, 0);
-			DocumentationLinkLabel.Name = "DocumentationLinkLabel";
-			DocumentationLinkLabel.Padding = new Padding(9, 4, 9, 4);
-			DocumentationLinkLabel.Size = new Size(259, 23);
-			DocumentationLinkLabel.TabIndex = 6;
-			DocumentationLinkLabel.Text = "For more information visit the forum thread:";
-			// 
-			// DescriptionLabel
-			// 
-			DescriptionLabel.AutoSize = true;
-			DescriptionLabel.BackColor = Color.Transparent;
-			DescriptionLabel.Location = new Point(0, 34);
-			DescriptionLabel.Margin = new Padding(4, 0, 4, 0);
-			DescriptionLabel.Name = "DescriptionLabel";
-			DescriptionLabel.Padding = new Padding(9, 4, 9, 4);
-			DescriptionLabel.Size = new Size(304, 128);
-			DescriptionLabel.TabIndex = 5;
-			DescriptionLabel.Text = resources.GetString("DescriptionLabel.Text");
-			// 
-			// VersionLabel
-			// 
-			VersionLabel.AutoSize = true;
-			VersionLabel.Font = new Font("Microsoft Sans Serif", 12F, FontStyle.Bold, GraphicsUnit.Point, 204);
-			VersionLabel.Location = new Point(155, 10);
-			VersionLabel.Margin = new Padding(4, 0, 4, 0);
-			VersionLabel.Name = "VersionLabel";
-			VersionLabel.Size = new Size(49, 20);
-			VersionLabel.TabIndex = 4;
-			VersionLabel.Text = "1.0.0";
-			// 
-			// NameLabel
-			// 
-			NameLabel.AutoSize = true;
-			NameLabel.Font = new Font("Microsoft Sans Serif", 12F, FontStyle.Bold, GraphicsUnit.Point, 204);
-			NameLabel.Location = new Point(5, 10);
-			NameLabel.Margin = new Padding(4, 0, 4, 0);
-			NameLabel.Name = "NameLabel";
-			NameLabel.Size = new Size(131, 20);
-			NameLabel.TabIndex = 3;
-			NameLabel.Text = "EVE-O-Preview";
-			// 
-			// DocumentationLink
-			// 
-			DocumentationLink.AutoSize = true;
-			DocumentationLink.Location = new Point(0, 220);
-			DocumentationLink.Margin = new Padding(35, 4, 4, 4);
-			DocumentationLink.Name = "DocumentationLink";
-			DocumentationLink.Padding = new Padding(9, 4, 9, 4);
-			DocumentationLink.Size = new Size(306, 38);
-			DocumentationLink.TabIndex = 2;
-			DocumentationLink.TabStop = true;
-			DocumentationLink.Text = "to be set from prresenter to be set from prresenter to be set from prresenter to be set from prresenter";
-			DocumentationLink.LinkClicked += DocumentationLinkClicked_Handler;
-			// 
 			// NotifyIcon
 			// 
 			NotifyIcon.Icon = (Icon)resources.GetObject("NotifyIcon.Icon");
@@ -811,9 +680,6 @@ namespace EveOPreview.View
 			OverlaySettingsPanel.ResumeLayout(false);
 			OverlaySettingsPanel.PerformLayout();
 			((System.ComponentModel.ISupportInitialize)OverlayLabelOutlineSizeNumericEdit).EndInit();
-			AboutTabPage.ResumeLayout(false);
-			AboutPanel.ResumeLayout(false);
-			AboutPanel.PerformLayout();
 			ResumeLayout(false);
 
 		}
@@ -823,7 +689,6 @@ namespace EveOPreview.View
 		private UserControl GeneralTabPage;
 		private UserControl ThumbnailTabPage;
 		private UserControl OverlayTabPage;
-		private UserControl AboutTabPage;
 		private CheckBox EnableClientLayoutTrackingCheckBox;
 		private CheckBox HideActiveClientThumbnailCheckBox;
 		private CheckBox ShowThumbnailsAlwaysOnTopCheckBox;
@@ -837,8 +702,6 @@ namespace EveOPreview.View
 		private CheckBox EnableActiveClientHighlightCheckBox;
 		private CheckBox ShowThumbnailOverlaysCheckBox;
 		private CheckBox ShowThumbnailFramesCheckBox;
-		private LinkLabel DocumentationLink;
-		private Label VersionLabel;
 		private CheckBox MinimizeInactiveClientsCheckBox;
 		private CheckBox UnminimizeNextInCycleCheckBox;
         private CheckBox LockThumbnailLocationCheckbox;

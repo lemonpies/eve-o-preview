@@ -126,16 +126,6 @@ namespace EveOPreview.View
 			}
 		}
 
-		public void SetVersionInfo(string version)
-		{
-			this.VersionLabel.Text = version;
-		}
-
-		public void SetDocumentationUrl(string url)
-		{
-			this.DocumentationLink.Text = url;
-		}
-
 		// A text of the tabs built in code, in the window's language. The key is the one ApplyLocalization looks up for a
 		// control of that name on that tab page (<form>.ContentTabControl.<tab page>.<name>), so a text with no control of
 		// its own (a tooltip, a dialog) gets a name of its own. english is what shows when EVE-O-Preview.locale has no text
@@ -248,7 +238,7 @@ namespace EveOPreview.View
 
 		public Action ApplicationSettingsCoalescedChanged { get; set; }
 
-		public Action DocumentationLinkActivated { get; set; }
+		public Action<string> AboutLinkActivated { get; set; }
 
 		#region UI events
 
@@ -266,11 +256,6 @@ namespace EveOPreview.View
 			}
 
 			this.ApplicationSettingsChanged?.Invoke();
-		}
-
-		private void DocumentationLinkClicked_Handler(object sender, LinkLabelLinkClickedEventArgs e)
-		{
-			this.DocumentationLinkActivated?.Invoke();
 		}
 
 		private void MainFormResize_Handler(object sender, EventArgs e)

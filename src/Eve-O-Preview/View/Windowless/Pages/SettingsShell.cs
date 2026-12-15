@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
+using System.Windows.Forms;
 using EveOPreview.View.Windowless.Layout;
 
 namespace EveOPreview.View.Windowless.Pages
@@ -64,7 +65,16 @@ namespace EveOPreview.View.Windowless.Pages
 			[FooterLine.SavingPaused] = "19dbaa8628",
 			[FooterLine.Reloaded] = "75050c6d85",
 			[FooterLine.SwitchedToNewProfile] = "d6d5e458d6",
+			// 08-about-footer-after-copy: the line after Copy version info worked, and the one when another program holds the clipboard
+			[FooterLine.Copied] = "0e73834873",
+			[FooterLine.ClipboardInUse] = "8ec0c9f00c",
 		};
+
+		/// <summary>How long the footer's "Copied to clipboard" line stays (08f's notes, D14).</summary>
+		internal const int CopiedMilliseconds = 3000;
+
+		/// <summary>How long the footer's "clipboard is in use" line stays (08f's notes, D15).</summary>
+		internal const int ClipboardInUseMilliseconds = 5000;
 
 		// What each of the side menu's 8 drawn items hosts until its page is rebuilt (the brief), in the drawn order: the old pages by their
 		// keys in the window (MainForm.RegisterAllPages), one under the other where an item hosts two
@@ -84,8 +94,8 @@ namespace EveOPreview.View.Windowless.Pages
 			Array.Empty<string>(),
 			// Setup (its key is still GeneralTabPage)
 			new[] { "GeneralTabPage" },
-			// About
-			new[] { "AboutTabPage" },
+			// About: no old page; the drawn page 08 on its own record's canvas (MainForm.AboutCanvas.cs)
+			Array.Empty<string>(),
 		};
 
 		private static LayoutData _data;
@@ -94,6 +104,11 @@ namespace EveOPreview.View.Windowless.Pages
 		private readonly ViewData _view;
 		private FooterLine _footer;
 		private bool _quiet;
+		// The last line the window gave (a save, a status): what the footer shows again when a copy line's time is up
+		private (FooterLine Line, DateTime Time, string Profile) _given = (FooterLine.None, default, null);
+		// When the copy line shown goes (ms on FooterClock), or null while none shows
+		private long? _copyUntil;
+		private Timer _copyTimer;
 
 		private SettingsShell(Canvas canvas, ViewData view, Func<LayoutTexts, PageFromData.Built> build)
 		{
@@ -119,6 +134,9 @@ namespace EveOPreview.View.Windowless.Pages
 		/// <summary>The side menu's Intel item (05, the 5th drawn item): the drawn page 05, its record's whole window.</summary>
 		public const int IntelItem = 4;
 
+		/// <summary>The side menu's About item (08, the 8th drawn item): the drawn page 08, its record's whole window.</summary>
+		public const int AboutItem = 7;
+
 		public Canvas Canvas => this._canvas;
 
 		internal PageFromData.Built Built { get; }
@@ -137,6 +155,9 @@ namespace EveOPreview.View.Windowless.Pages
 
 		/// <summary>The page host: where an old page stands, or the empty page of an item whose page isn't built yet.</summary>
 		public Element Host { get; private set; }
+
+		/// <summary>The clock the copy lines' time runs on (ms); a test steps it and calls CheckCopyLine, no test waits (D16).</summary>
+		internal Func<long> FooterClock { get; set; } = () => Environment.TickCount64;
 
 		/// <summary>The footer's line as the layout gave it.</summary>
 		public Element Footer { get; private set; }
@@ -314,12 +335,61 @@ namespace EveOPreview.View.Windowless.Pages
 		/// </summary>
 		public void ShowFooter(FooterLine line, DateTime time = default, string profile = null)
 		{
+			// A line from the window (a save comes sooner) takes the copy line's place at once
+			this._given = (line, time, profile);
+			this._copyUntil = null;
+			this._copyTimer?.Stop();
+			this.ShowLine(line, time, profile);
+		}
+
+		/// <summary>
+		/// The footer's line after Copy version info (08f, D14, D15): "Copied to clipboard" for 3 s, or the clipboard-in-use line for 5 s; a
+		/// repeated copy restarts the time. When it is up the line the window gave last comes back (CheckCopyLine; Q2)
+		/// </summary>
+		internal void ShowCopyLine(bool copied)
+		{
+			this._copyUntil = this.FooterClock() + (copied ? CopiedMilliseconds : ClipboardInUseMilliseconds);
+			this.ShowLine(copied ? FooterLine.Copied : FooterLine.ClipboardInUse, default, null);
+			if (this._copyTimer == null)
+			{
+				this._copyTimer = new Timer { Interval = 100 };
+				this._copyTimer.Tick += (sender, e) => this.CheckCopyLine();
+			}
+
+			this._copyTimer.Start();
+		}
+
+		/// <summary>The line the footer shows now, the copy lines included (test seam).</summary>
+		internal FooterLine FooterShown => this._footer;
+
+		/// <summary>Whether a copy line shows now (its time is not up yet).</summary>
+		internal bool CopyLineShown => this._copyUntil.HasValue;
+
+		/// <summary>The copy line goes when its time is up: the line the window gave last is shown again.</summary>
+		internal void CheckCopyLine()
+		{
+			if (this._canvas.IsDisposed)
+			{
+				this._copyTimer?.Stop();
+				return;
+			}
+
+			if (this._copyUntil.HasValue && this.FooterClock() >= this._copyUntil.Value)
+			{
+				this._copyUntil = null;
+				this._copyTimer?.Stop();
+				this.ShowLine(this._given.Line, this._given.Time, this._given.Profile);
+			}
+		}
+
+		private void ShowLine(FooterLine line, DateTime time, string profile)
+		{
 			this._footer = line;
 			if (this.Footer is BoxElement box)
 			{
-				box.TextInk = line == FooterLine.NotSaved || line == FooterLine.HotkeyNotSaved || line == FooterLine.SavingPaused
+				box.TextInk = line == FooterLine.NotSaved || line == FooterLine.HotkeyNotSaved || line == FooterLine.SavingPaused || line == FooterLine.ClipboardInUse
 					? Token.CharactersAltImpStWarnText
-					: Token.FooterText;
+					: line == FooterLine.Copied ? Token.CharactersGridImpStOpenText : Token.FooterText;
 			}
 
 			if (line == FooterLine.Saved || line == FooterLine.Reloaded)
@@ -368,5 +438,7 @@ namespace EveOPreview.View.Windowless.Pages
 		HotkeyNotSaved,
 		SavingPaused,
 		SwitchedToNewProfile,
+		Copied,
+		ClipboardInUse,
 	}
 }

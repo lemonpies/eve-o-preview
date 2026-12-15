@@ -20,10 +20,6 @@ namespace EveOPreview.Presenters
 {
 	public partial class MainFormPresenter : Presenter<IMainFormView>
 	{
-		#region Private constants
-		private const string FORUM_URL = @"https://forums.eveonline.com/t/eve-o-preview-v8-0-2-0";
-		#endregion
-
 		#region Private fields
 		private readonly IMediator _mediator;
 		private readonly IThumbnailConfiguration _configuration;
@@ -78,7 +74,7 @@ namespace EveOPreview.Presenters
 			this.View.ApplicationSettingsChanged = this.UserEdit(this.SaveApplicationSettings);
 			this.View.ApplicationSettingsCoalescedChanged = this.UserEdit(this.ScheduleCoalescedApplicationSettingsSave);
 			this.View.ThumbnailsSizeChanged = this.UserEdit(this.UpdateThumbnailsSize);
-			this.View.DocumentationLinkActivated = this.OpenDocumentationLink;
+			this.View.AboutLinkActivated = url => this.OpenLink(url, "GitHub link");
 			this.View.ApplicationExitRequested = this.ExitApplication;
 			// The previews' service holds both of the tray menu's ticked rows
 			this.View.TrayPreviewsHiddenRequested = () => this.Previews()?.AllPreviewsHidden ?? false;
@@ -240,8 +236,6 @@ namespace EveOPreview.Presenters
 				this.View.ShowFooter(FooterLine.None);
 			}
 
-			this.View.SetDocumentationUrl(MainFormPresenter.FORUM_URL);
-			this.View.SetVersionInfo(MainFormPresenter.GetApplicationVersion());
 			if (this._configuration.MinimizeToTray)
 			{
 				this.View.Minimize();
@@ -548,11 +542,6 @@ namespace EveOPreview.Presenters
 		// Starts the program that opens the forum link (the update page); a test sets one that starts nothing
 		internal Action<ProcessStartInfo> DocumentationLinkStart { get; set; } = info => Process.Start(info);
 
-		private void OpenDocumentationLink()
-		{
-			this.OpenLink(MainFormPresenter.FORUM_URL, "forum link");
-		}
-
 		// An https address in the default browser; what names the link in the log line when it can't be opened. drawn: a page the intel or
 		// Dotlan button opens, whose failure the drawn message says (05 D52); else today's message
 		private void OpenLink(string url, string what, bool drawn = false)
@@ -624,16 +613,6 @@ namespace EveOPreview.Presenters
 		internal static void ShowWmctrlMissingNotice(IMainFormView view)
 		{
 			view.ShowNotice(LocalizationExtensions.GetString(MainFormPresenter.WmctrlMissingKey, MainFormPresenter.WmctrlMissingEnglish));
-		}
-
-		private static string GetApplicationVersion()
-		{
-			Version version = System.Reflection.Assembly.GetEntryAssembly().GetName().Version;
-			string target = "Windows";
-#if LINUX
-  target = "Linux";
-#endif
-			return $"{version.Major}.{version.Minor}.{version.Build}.{version.Revision} {target}";
 		}
 
 		private void ExitApplication()
