@@ -688,6 +688,7 @@ namespace EveOPreview.View.Windowless
 			TextSlot names = data.Text?.Ellipsis == true ? data.Text.Slots.FirstOrDefault(s => s.HoldsNames) : null;
 			box.TextCutInset = data.Text != null && data.Text.Ellipsis && !data.Text.Reflows && (data.Text.Sample || names != null) ? data.PadAt(1) + data.BorderAt(1) : (float?)null;
 			box.TextNamePart = names?.Source;
+			box.TextStrike = data.Text?.Strike == true;
 			(box.Border, box.Sides) = PageFromData.BorderOf(data, border);
 			return box;
 		}

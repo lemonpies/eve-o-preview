@@ -57,6 +57,9 @@ namespace EveOPreview.View.Windowless
 		/// <summary>The part of the box's text that is names: only it is cut, the words around it stay whole (a).</summary>
 		public string TextNamePart { get; set; }
 
+		/// <summary>The box's text is struck through, as the record's text.strike says (a forgotten row's name).</summary>
+		public bool TextStrike { get; set; }
+
 		/// <summary>Its 1 px border, and its 1 px sides, are dashed (the record's borderStyle; 02's Dummy canvas, PaintContext.Dashes.cs).</summary>
 		public bool Dashed { get; set; }
 
@@ -88,7 +91,7 @@ namespace EveOPreview.View.Windowless
 			{
 				// In a dragged row its text takes the ghost's or the lifted row's colour, as a label's does
 				Ink ink = ListRowElement.DragTextOf(this, this.TextInk.Value) ?? this.TextInk.Value;
-				LayoutText.Draw(context, this.LayoutLines, context.Palette[ink], null, null, this.TextCutInset.HasValue ? this.Bounds.Right - this.TextCutInset.Value : 0f, default, this.TextNamePart);
+				LayoutText.Draw(context, this.LayoutLines, context.Palette[ink], null, null, this.TextCutInset.HasValue ? this.Bounds.Right - this.TextCutInset.Value : 0f, new TextStyle(false, 0f, this.TextStrike), this.TextNamePart);
 			}
 
 			Rectangle device = context.Device(this.Bounds);
