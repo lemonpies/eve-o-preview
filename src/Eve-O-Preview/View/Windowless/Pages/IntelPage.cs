@@ -31,10 +31,9 @@ namespace EveOPreview.View.Windowless.Pages
 	internal sealed partial class IntelPage
 	{
 		/// <summary>
-		/// The record of 01's capture-refusal line (its excerpt-3: the kmsg.err line in its padded box), embedded beside the pages' layout data
-		/// under a name LayoutData.Pages doesn't list, so 01 is no built page until its own task (EVE-O-Preview.csproj)
+		/// The record of 01's capture-refusal line (its excerpt-3: the kmsg.err line in its padded box), read from the pages' layout data
 		/// </summary>
-		internal const string DonorResource = "EveOPreview.Windowless.Donors.01-general.layout.json";
+		internal const string DonorResource = "EveOPreview.Windowless.LayoutData.01-general.layout.json";
 
 		// The rows of D44's family: what holds a refused key, and the line for a key another program holds (D45) and a refused mouse button
 		internal const string HeldRow = "d73c85b6a1";
