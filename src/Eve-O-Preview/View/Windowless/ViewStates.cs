@@ -61,7 +61,10 @@ namespace EveOPreview.View.Windowless
 		/// </summary>
 		public static ViewStates Build(Canvas canvas, IReadOnlyList<ViewData> views, string first, LayoutTexts texts = null)
 		{
-			ViewData start = views.FirstOrDefault(v => v.Name == first) ?? throw new KeyNotFoundException("no view " + first + " among the states");
+			ViewData shownFirst = views.FirstOrDefault(v => v.Name == first) ?? throw new KeyNotFoundException("no view " + first + " among the states");
+			views = ViewStates.WithScrollBodies(views, out string starting);
+			// The view the elements are built from: the one that draws a table's scroll body where a state of the window draws none (WithScrollBodies)
+			ViewData start = views.First(v => v.Name == (starting ?? shownFirst.Name));
 			ViewStates states = new ViewStates(canvas, views, texts);
 			foreach (ViewData view in views)
 			{
@@ -103,7 +106,7 @@ namespace EveOPreview.View.Windowless
 				}
 			}
 
-			states.ShowView(start.Name);
+			states.ShowView(first);
 			return states;
 		}
 
@@ -272,6 +275,68 @@ namespace EveOPreview.View.Windowless
 				box.CollapsedBorders = borders;
 				PageFromData.OrderCollapsed(box, Rank);
 			}
+		}
+
+		/// <summary>
+		/// A table is one table across a window's states whether or not a state draws its scroll body: where a view draws a framed list's scroll
+		/// body (.tbox .tscroll with its bar) and another view of the same window draws the same list without it (the grid straight in the frame),
+		/// that view's copy gets a body of the same kind round the grid, the size of the grid, so every view has the same places (frame, body, grid,
+		/// header, rows); the bar stays in the view that draws it, and the frame's key loses the ".scroll" class that view's record gave it
+		/// ("tbox.scroll@id" is "tbox@id"). The elements are built from the view that draws the body (starting). Views with no such pair are
+		/// returned as they are
+		/// </summary>
+		private static IReadOnlyList<ViewData> WithScrollBodies(IReadOnlyList<ViewData> views, out string starting)
+		{
+			starting = null;
+			ViewData donor = views.FirstOrDefault(v => v.Elements.Any(PageFromData.ScrollsInFrame));
+			if (donor == null)
+			{
+				return views;
+			}
+
+			ElementData body = donor.Elements.First(PageFromData.ScrollsInFrame);
+			string framePlace = ViewStates.Places(donor).First(p => p.Value == body.Parent).Key.Replace(".scroll@", "@", StringComparison.Ordinal);
+			List<ViewData> result = new List<ViewData>();
+			bool changed = false;
+			foreach (ViewData view in views)
+			{
+				ElementData frame = ReferenceEquals(view, donor) ? null : (ViewStates.Places(view).TryGetValue(framePlace, out ElementData at) ? at : null);
+				bool bare = frame != null && !frame.Children.Any(c => ViewStates.Stem(c) == ViewStates.Stem(body)) && frame.Children.Any(c => c.Layout == "table");
+				bool scrollKey = view.Elements.Any(e => e.Id != null && e.Id.Contains(".scroll@", StringComparison.Ordinal));
+				if (!bare && !(ReferenceEquals(view, donor) && scrollKey))
+				{
+					result.Add(view);
+					continue;
+				}
+
+				ViewData copy = ViewStates.Copy(view);
+				foreach (ElementData scrolling in copy.Elements.Where(e => e.Id != null && e.Id.Contains(".scroll@", StringComparison.Ordinal)))
+				{
+					scrolling.Id = scrolling.Id.Replace(".scroll@", "@", StringComparison.Ordinal);
+				}
+
+				if (bare)
+				{
+					ElementData own = ViewStates.Places(copy)[framePlace];
+					ElementData grid = own.Children.First(c => c.Layout == "table");
+					ElementData wrapper = ViewStates.Copy(body);
+					wrapper.Children = new List<ElementData> { grid };
+					wrapper.BoxValues = (float[])grid.BoxValues.Clone();
+					own.Children = own.Children.Select(c => ReferenceEquals(c, grid) ? wrapper : c).ToList();
+				}
+
+				copy.Root.Link(null);
+				result.Add(copy);
+				changed = true;
+			}
+
+			if (!changed)
+			{
+				return views;
+			}
+
+			starting = donor.Name;
+			return result;
 		}
 
 		// The records the states never build: a table's recorded body rows (TableRows makes them)

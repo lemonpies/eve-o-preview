@@ -143,7 +143,7 @@ namespace EveOPreview.View.Windowless
 		/// no list row (a ListBoxElement scrolls its rows itself) and draws its scroll bar (.vsb with its .thumb), so the body scrolls in it as
 		/// a ScrollBoxElement and the bar follows it (AddScrollBar; 1174 log 2026-12-09)
 		/// </summary>
-		private static bool ScrollsInFrame(ElementData data)
+		internal static bool ScrollsInFrame(ElementData data)
 		{
 			ElementData list = data.Parent;
 			return data.Clip && list != null && list.Scroll && list.Kind == nameof(ElementKind.ListBox)

@@ -57,7 +57,8 @@ namespace EveOPreview.View.Windowless.Pages
 		}
 
 		private readonly List<AccountRow> _rows = new List<AccountRow>();
-		private readonly HashSet<string> _wired = new HashSet<string>(StringComparer.Ordinal);
+		// The elements already wired: a row made again for another look (a forgotten account) has new elements
+		private readonly HashSet<Element> _wired = new HashSet<Element>();
 		private string _profile = string.Empty;
 
 		/// <summary>The dialog the window is hosted in (Open), or null on a page's canvas.</summary>
@@ -125,7 +126,7 @@ namespace EveOPreview.View.Windowless.Pages
 			using (this.States.Hold())
 			{
 				this.States.ShowView(this._rows.Count == 0 ? NoAccounts : this._rows.Count > RowsShown ? Scrolls : Main);
-				this.Accounts.SetRows(this._rows.Select(row => new TableRow(row.Key, this.NameOf(row.Account, language), null, null)));
+				this.Accounts.SetRows(this._rows.Select(row => new TableRow(row.Key, this.NameOf(row.Account, language), null, null) { Forgotten = row.Forget }));
 			}
 
 			foreach (AccountRow row in this._rows)
@@ -172,7 +173,7 @@ namespace EveOPreview.View.Windowless.Pages
 
 				this.Quietly(() => pick.SelectedIndex = row.Picked + 1);
 				pick.Enabled = !row.Forget && row.Account.Characters.Count > 0;
-				if (this._wired.Add(row.Key + "|pick"))
+				if (this._wired.Add(pick))
 				{
 					pick.SelectionChanged += (sender, e) => row.Picked = pick.SelectedIndex - 1;
 				}
@@ -181,7 +182,7 @@ namespace EveOPreview.View.Windowless.Pages
 			if (forget != null)
 			{
 				this.Canvas.SetNodeText(forget.Name, ProfilesPage.Row(row.Forget ? UndoRow : ForgetRow, language));
-				if (this._wired.Add(row.Key + "|forget"))
+				if (this._wired.Add(forget))
 				{
 					forget.Clicked += (sender, e) =>
 					{

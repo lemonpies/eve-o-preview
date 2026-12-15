@@ -440,7 +440,7 @@ namespace EveOPreview.View.Windowless
 		// A column laid out again: its changed columns as tall as their content, its children one below the other (CSS flex: the first after the
 		// column's padding and border and its own top margin, each other after the gap and the margins between), and with a height given, its
 		// one growing child taking the room left. A box that moves takes everything in it (its text lines too).
-		private static float Lay(ElementData column, float? height, HashSet<ElementData> dirty)
+		internal static float Lay(ElementData column, float? height, HashSet<ElementData> dirty)
 		{
 			List<ElementData> flow = column.Children.Where(c => !c.IsAbsolute).ToList();
 			foreach (ElementData child in flow.Where(c => dirty.Contains(c) && c.Layout == "column" && (height == null || c.Grow <= 0f)))
