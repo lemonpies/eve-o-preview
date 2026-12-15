@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
+using EveOPreview.View.Windowless.Layout;
 
 namespace EveOPreview.View.Windowless
 {
@@ -672,7 +673,7 @@ namespace EveOPreview.View.Windowless
 	/// closes it. While the list is open the arrows move its one highlighted row (DropDownPopup; the current row keeps its tick): Enter takes
 	/// it, Esc closes the list and keeps the value. The list is as wide as the box unless the page gives the drawn width (ListWidth: 00 section 3 draws three lists wider)
 	/// </summary>
-	public class DropDownElement : Element, IPopupOwner
+	public partial class DropDownElement : Element, IPopupOwner
 	{
 		public const float Width = 164f;
 		public const float Height = 22f;
@@ -738,7 +739,9 @@ namespace EveOPreview.View.Windowless
 
 		int IPopupOwner.PopupCurrent => this._selected;
 
-		float IPopupOwner.PopupWidth => this.ListWidth > 0f ? this.ListWidth : this.Bounds.Width;
+		// The box's width (or the page's drawn list width), grown only where a row needs more (its 20 px text start, the bold current row)
+		float IPopupOwner.PopupWidth => Math.Max(this.ListWidth > 0f ? this.ListWidth : this.Bounds.Width,
+			DropDownPopup.DropDownNeed(this._items, this._selected, this.Canvas?.Language ?? EngineFonts.CurrentLanguage));
 
 		public override bool Focusable => true;
 
@@ -933,6 +936,10 @@ namespace EveOPreview.View.Windowless
 			bool disabled = !this.IsLive;
 			Ink arrowInk = disabled ? this.DisabledLook.Arrow ?? Palette.Look(ElementKind.DropDown, "Plain", StateSlot.Disabled).Icon.Value : this.ArrowInk ?? Token.InputArrow;
 			(fill, border, text) = disabled ? (this.DisabledLook.Fill ?? fill, this.DisabledLook.Border ?? border, this.DisabledLook.Text ?? text) : (fill, border, text);
+			if (this.IsOpen && !this.PressedWhileOpen && this.OpenBorder.HasValue)
+			{
+				border = this.OpenBorder.Value;
+			}
 
 			RectangleF b = this.Bounds;
 			context.Box(b, BoxRadius, fill, border);
@@ -957,8 +964,10 @@ namespace EveOPreview.View.Windowless
 					context.Box(profile, SwatchRadius, null, Token.SwatchBorder);
 				}
 
-				LayoutText.Draw(context, this.LayoutLines, text, null, item?.Text ?? string.Empty);
-				if (this.TryPlace("ca", out RectangleF placedArrow))
+				bool hasArrow = this.TryPlace("ca", out RectangleF placedArrow);
+				// A run-time value is cut in the room before the arrow, less the drawn gap; a fixed text is never cut here
+				LayoutText.Draw(context, this.LayoutLines, text, null, item?.Text ?? string.Empty, this.CutValue && hasArrow ? placedArrow.Left - this.ArrowGap : 0f);
+				if (hasArrow)
 				{
 					// The glyph at its own size in the middle of the place the mock-up's "▼" stands in
 					RectangleF glyph = new RectangleF(placedArrow.Left + ((placedArrow.Width - IconRegistry.CrossWidth) / 2f), placedArrow.Top + ((placedArrow.Height - IconRegistry.DropArrowHeight) / 2f), IconRegistry.CrossWidth, IconRegistry.DropArrowHeight);

@@ -126,7 +126,7 @@ namespace EveOPreview.View.Windowless.Layout
 			int last = 0;
 			foreach (Match m in TextRuns.Marker.Matches(text ?? string.Empty))
 			{
-				this.AddText(text.Substring(last, m.Index - last), role);
+				this.AddText(text.Substring(last, m.Index - last), role, m.Groups[1].Success);
 				int index = int.Parse(m.Groups[m.Groups[1].Success ? 1 : 3].Value, System.Globalization.CultureInfo.InvariantCulture);
 				// A marker numbered 0, or past the recorded runs, has no element ("{0/}" in a name threw)
 				string name = index >= 1 && index - 1 < unit.Text.Runs.Count ? unit.Text.Runs[index - 1] : null;
@@ -166,14 +166,17 @@ namespace EveOPreview.View.Windowless.Layout
 			this.AddText(text == null ? string.Empty : text.Substring(last), role);
 		}
 
-		private void AddText(string text, FontRole role)
+		// A flex box trims the text it holds at both ends, as its items do; but a space before a run with text stays: the drawing writes it as a
+		// no-break space inside the fixed part (01's title "Login screens in profile&nbsp;" before the name), which the record's text keeps as a space
+		private void AddText(string text, FontRole role, bool beforeRun = false)
 		{
 			if (string.IsNullOrEmpty(text) || (this._flex && text.Trim().Length == 0))
 			{
 				return;
 			}
 
-			string t = TextRuns.Unescape(this._flex ? text.Trim() : text);
+			string trimmed = this._flex ? text.Trim() : text;
+			string t = TextRuns.Unescape(this._flex && beforeRun && text.EndsWith(" ", StringComparison.Ordinal) ? trimmed + " " : trimmed);
 			this._segments.Add(new Segment { Text = t, Role = role, Pieces = MockupText.BreakPieces(t).ToList(), Underline = this._underline });
 		}
 

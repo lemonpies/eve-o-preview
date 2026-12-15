@@ -96,11 +96,16 @@ namespace EveOPreview.View.Windowless
 
 		private FontRole LabelFont => this.Small ? FontRole.Small : FontRole.Body;
 
-		/// <summary>The box's bounds in logical px.</summary>
+		/// <summary>The box's bounds in logical px: the laid place of its recorded g part where it is linked, else the formula below.</summary>
 		public RectangleF BoxBounds
 		{
 			get
 			{
+				if (this.TryPlace("g", out RectangleF placed))
+				{
+					return placed;
+				}
+
 				RectangleF b = this.Bounds;
 				float top = this.AlignTop || this.Wrap ? b.Top + BoxTop : b.Top + ((b.Height - this.Box) / 2f);
 				return new RectangleF(b.Left, top, this.Box, this.Box);

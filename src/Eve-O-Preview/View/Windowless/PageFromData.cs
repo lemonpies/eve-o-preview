@@ -121,9 +121,15 @@ namespace EveOPreview.View.Windowless
 			Element element = PageFromData.Create(data, texts, language, built);
 			// A sample row as high as it is drawn: a list's rows differ (06's alternate row, 04's and 07's header rows); with its bottom
 			// line where its record draws one (06's specimen's last row draws none)
-			if (list != null && element is ListRowElement sample)
+			if (element is ListRowElement sample)
 			{
-				sample.DrawnHeight = data.Box.Height;
+				// Under a plain box (01's hk-row under hk-list) the row is as high as its layout makes it, but draws its record's look as it does
+				// under a list: its fill and line as recorded, and no strip of its own (1225 K2)
+				if (list != null)
+				{
+					sample.DrawnHeight = data.Box.Height;
+				}
+
 				sample.BottomLine = data.Border != null && data.Border[2] > 0f;
 				// The fill and line its record names, in the state it draws it in (00's font picker rows show the list's back at rest, their
 				// lines and strip as drawn); a drop-down's drawn row keeps its own (PopupRow)
@@ -134,7 +140,7 @@ namespace EveOPreview.View.Windowless
 						Selected = data.State != null && data.State.Contains(nameof(ElementStates.Selected), StringComparison.Ordinal),
 						Fill = PageFromData.TokenOf(data, "fill"),
 						Line = PageFromData.TokenOf(data, "border"),
-						OwnStrip = list.Descendants().Any(d => d.Kind == nameof(ElementKind.ListRow) && d.Shadow != null && d.Shadow.Inset && d.Shadow.X > 0f),
+						OwnStrip = list != null && list.Descendants().Any(d => d.Kind == nameof(ElementKind.ListRow) && d.Shadow != null && d.Shadow.Inset && d.Shadow.X > 0f),
 					};
 				}
 			}
@@ -198,6 +204,15 @@ namespace EveOPreview.View.Windowless
 		{
 			List<ElementData> open = (data.Records ?? new[] { data }).Where(PageFromData.DrawnOpen).ToList();
 			return open.Count == 0 || open.Any(r => PageFromData.HasClass(r, "prs"));
+		}
+
+		// The border token of the element's record drawn open (state Open or class open), which it paints while open in its plain look: 01's
+		// refused-key .cmb.open draws the accent. Not a record that is only drawn beside its own list (OwnListDrawn: 06's import preview stays plain)
+		private static Token? OpenBorderOf(ElementData data)
+		{
+			return (data.Records ?? new[] { data })
+				.Where(r => r.State == nameof(ElementStates.Open) || PageFromData.HasClass(r, "open"))
+				.Select(r => PageFromData.TokenOf(r, "border")).FirstOrDefault(t => t.HasValue);
 		}
 
 		// A drop-down's record drawn open: in its open or pressed state, or with its own list drawn open (OwnListDrawn)
@@ -480,6 +495,10 @@ namespace EveOPreview.View.Windowless
 						// Its "▼"'s colour as the record draws it, and its look while open as its own records draw it open (PressedWhileOpenOf)
 						ArrowInk = PageFromData.DrawnParts(data).Where(d => PageFromData.HasClass(d, "ca")).Select(d => PageFromData.TokenOf(d, "text")).FirstOrDefault(),
 						PressedWhileOpen = PageFromData.PressedWhileOpenOf(data),
+						OpenBorder = PageFromData.OpenBorderOf(data),
+						// Its value as the record draws a name: a sample text that draws an ellipsis (01's Accounts rows), cut before the arrow
+						CutValue = PageFromData.DrawnParts(data).Any(d => PageFromData.HasClass(d, "cv") && d.Text != null && d.Text.Sample && d.Text.Ellipsis),
+						ArrowGap = PageFromData.DrawnParts(data).Where(d => PageFromData.HasClass(d, "ca")).Select(d => d.MarginAt(3)).FirstOrDefault(),
 					};
 					PageFromData.TakeDisabledLook(dropDown, data);
 					return dropDown;
