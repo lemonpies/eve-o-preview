@@ -81,6 +81,7 @@ namespace EveOPreview.View.Windowless
 		// name its whole text, a key box its key
 		private static string TipTextOf(Element element) => element switch
 		{
+			LabelElement label when label.CutName() != null => label.CutName(),
 			LabelElement label when label.IsCut => label.NamePart ?? label.Text,
 			KeyBoxElement key when key.IsCut => key.Value,
 			DropDownElement drop when drop.IsCut => drop.Value,

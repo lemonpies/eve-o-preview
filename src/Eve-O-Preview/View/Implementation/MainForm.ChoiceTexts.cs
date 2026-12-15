@@ -9,7 +9,7 @@ using EveOPreview.View.Controls;
 namespace EveOPreview.View
 {
 	// The texts of the settings window that ApplyLocalization does not set by a control's name: the choices of the outline style box and
-	// of the profile icon box, the choices of the two rule 11 rows of the General page, and the texts of the pages built in code under a
+	// of the profile icon box, the texts of the pages built in code under a
 	// key that is not their control's name. Each is made from the locale text when its page is built and made again when the language
 	// changes (InitializeLanguageControls calls RefreshBuiltPageTexts), so a window switched to another language shows no English left
 	public partial class MainForm
@@ -48,11 +48,6 @@ namespace EveOPreview.View
 			string english = OutlineStyleWords.First(word => word.Style == style).English;
 			return LocalizationExtensions.GetString($"MainForm.ContentTabControl.{OverlayPage}.ActiveClientOutlineStyleCombo.{style}", english);
 		}
-
-		private static readonly string[] CaptionBarChoiceNames = { "CaptionBarDoNothingRadioButton", "CaptionBarForceCaptionRadioButton", "CaptionBarForceNoCaptionRadioButton" };
-		private static readonly string[] CaptionBarChoiceEnglish = { "Windows default", "Show caption bar", "Hide caption bar" };
-		private static readonly string[] AnimationChoiceNames = { "AnimationOriginalRadioButton", "AnimationNoGlobalRadioButton", "AnimationNoEveRadioButton" };
-		private static readonly string[] AnimationChoiceEnglish = { "Original animation", "No animation (all windows)", "No animation (EVE clients only)" };
 
 		// The text of the intro line of each page built in code, and of the Scale label: the key is the page's and not the control's name
 		private string OverlayIntroText() => this.TabText(OverlayPage, "IntroLabel", "Configure what shows on previews and how it should look.");
@@ -98,28 +93,6 @@ namespace EveOPreview.View
 			}
 		}
 
-		// The words of the two rule 11 rows of the General page (the caption bar and the animation choices): a language change sets the
-		// words and then fits the columns of the grid to them again, since the columns were sized to the old language's words
-		private void RefreshEveWindowsChoiceTexts()
-		{
-			if (this.CaptionBarStylePanel == null)
-			{
-				return;
-			}
-
-			this.SetChoiceTexts(this._captionBarRadios, CaptionBarChoiceNames, CaptionBarChoiceEnglish);
-			this.SetChoiceTexts(this._animationStyleRadios, AnimationChoiceNames, AnimationChoiceEnglish);
-			SegmentedChoiceControl.FitRule11Options(new[] { this._captionBarRadios, this._animationStyleRadios });
-		}
-
-		private void SetChoiceTexts(RadioButton[] radios, string[] names, string[] english)
-		{
-			for (int i = 0; i < radios.Length; i++)
-			{
-				radios[i].Text = this.ProfileGeneralText(names[i], english[i]);
-			}
-		}
-
 		// Everything of this file that shows text, in the window's language: called when the language changes. A page that is not built
 		// yet has nothing to set, and is built in the new language
 		private void RefreshBuiltPageTexts()
@@ -129,7 +102,6 @@ namespace EveOPreview.View
 				this.FillOutlineStyleChoices();
 			}
 
-			this.RefreshEveWindowsChoiceTexts();
 			if (this.OverlayIntroLabel != null)
 			{
 				this.OverlayIntroLabel.Text = this.OverlayIntroText();

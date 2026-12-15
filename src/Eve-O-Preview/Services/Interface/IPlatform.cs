@@ -27,7 +27,8 @@ namespace EveOPreview.Services
 	public interface IProcessControl
 	{
 		void SetProcessAffinity(int processId, IntPtr affinity, long expectedStartTime = 0);
-		void SetCurrentProcessHighPriority();
+		// EVE-O's own process only: AboveNormal while raised, Normal otherwise (C4)
+		void SetCurrentProcessPriority(bool raised);
 		string GetProcessName(int processId);
 	}
 

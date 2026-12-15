@@ -23,9 +23,6 @@ namespace EveOPreview.View
 		bool HideActiveClientThumbnail { get; set; }
 		bool MinimizeInactiveClients { get; set; }
 		bool UnminimizeNextInCycle { get; set; }
-		ViewCaptionBarStyle CaptionOnClientsStyle { get; set; }
-		ViewAnimationStyle WindowsAnimationStyle { get; set; }
-		bool AnimationStyleAutoSwitchHintVisible { get; set; }
 		ViewOutlineStyle ActiveClientOutlineStyle { get; set; }
 		bool ShowThumbnailsAlwaysOnTop { get; set; }
 		bool UseLazyMinimize { get; set; }
@@ -55,7 +52,6 @@ namespace EveOPreview.View
 
 		bool LockThumbnailLocation { get; set; }
 		bool ThumbnailSnapToGrid { get; set; }
-		bool CoreAffinity { get; set; }
 
 		bool EnableActiveClientHighlight { get; set; }
 		Color ActiveClientHighlightColor { get; set; }

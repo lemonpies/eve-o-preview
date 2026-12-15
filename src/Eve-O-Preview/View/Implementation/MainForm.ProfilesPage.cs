@@ -86,6 +86,7 @@ namespace EveOPreview.View
 			if (!string.Equals(activeName, this._activeProfileName, StringComparison.OrdinalIgnoreCase))
 			{
 				this._intelView?.ClearRefusals();
+				this._generalView?.ClearRefusals();
 			}
 
 			this._activeProfileName = activeName;
@@ -368,12 +369,12 @@ namespace EveOPreview.View
 				this._refusedProfileHotkeys.Contains(name))).ToList());
 		}
 
-		// The canvas of the item shown in front: a drawn page's on its item (Profiles, Intel, About), the shell record's on every other. A keyboard
+		// The canvas of the item shown in front: a drawn page's on its item (General, Profiles, Intel, About), the shell record's on every other. A keyboard
 		// focus in a canvas left goes to the side menu of the one shown, so the menu's keys go on working. The Profiles page opens with nothing
 		// selected (B2); the Intel page left takes its refusal lines and its slots away (MainForm.LeaveIntelPage)
 		private void ShowItemCanvas()
 		{
-			if (this._profilesShell == null || this._intelShell == null || this._aboutShell == null)
+			if (this._generalShell == null || this._profilesShell == null || this._intelShell == null || this._aboutShell == null)
 			{
 				return;
 			}
@@ -385,11 +386,17 @@ namespace EveOPreview.View
 			}
 
 			bool leavingIntel = shown != this._intelCanvas && this._intelCanvas.Visible;
+			bool leavingGeneral = shown != this._generalCanvas && this._generalCanvas.Visible;
 			bool focused = this.WindowCanvases.Any(canvas => canvas != shown && canvas.ContainsFocus);
 			shown.Visible = true;
 			foreach (Canvas left in this.WindowCanvases.Where(canvas => canvas != shown))
 			{
 				left.Visible = false;
+			}
+
+			if (leavingGeneral)
+			{
+				this.LeaveGeneralPage();
 			}
 
 			if (leavingIntel)

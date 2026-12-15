@@ -15,7 +15,6 @@ namespace EveOPreview.View
 		// window or the tray, which keep the original icon (ShowOriginalIcon)
 		private readonly AppIcon _appIcon = new AppIcon(name => Properties.Resources.ResourceManager.GetObject(name) != null || ProfilesPage.IsColourId(name));
 
-		private ToolTip _unminimizeNextInCycleToolTip;
 		// Kept here and shown by the "Preferences and look…" window while it is open (MainForm.Preferences.cs)
 		public bool MinimizeToTray
 		{
@@ -102,29 +101,6 @@ namespace EveOPreview.View
 			set => this.HideActiveClientThumbnailCheckBox.Checked = value;
 		}
 
-		public bool MinimizeInactiveClients
-		{
-			get => this.MinimizeInactiveClientsCheckBox.Checked;
-			set => this.MinimizeInactiveClientsCheckBox.Checked = value;
-		}
-		public bool UnminimizeNextInCycle
-		{
-			get => this.UnminimizeNextInCycleCheckBox.Checked;
-			set => this.UnminimizeNextInCycleCheckBox.Checked = value;
-		}
-
-		// Unminimize next in cycle is part of minimize inactive clients: it can only be changed while that is on
-		private void InitUnminimizeNextInCycle()
-		{
-			this._unminimizeNextInCycleToolTip = FormToolTips.For(this);
-			this.MinimizeInactiveClientsCheckBox.CheckedChanged += (sender, e) => this.UpdateUnminimizeNextInCycleEnabled();
-			this.UpdateUnminimizeNextInCycleEnabled();
-		}
-
-		private void UpdateUnminimizeNextInCycleEnabled()
-		{
-			this.UnminimizeNextInCycleCheckBox.Enabled = this.MinimizeInactiveClientsCheckBox.Checked;
-		}
 		private ViewOutlineStyle _cachedActiveClientOutlineStyle = ViewOutlineStyle.Solid;
 
 		public ViewOutlineStyle ActiveClientOutlineStyle
@@ -146,11 +122,6 @@ namespace EveOPreview.View
 		{
 			get => this.ShowThumbnailsAlwaysOnTopCheckBox.Checked;
 			set => this.ShowThumbnailsAlwaysOnTopCheckBox.Checked = value;
-		}
-		public bool UseLazyMinimize
-		{
-			get => this.UseLazyMinimizeCheckBox.Checked;
-			set => this.UseLazyMinimizeCheckBox.Checked = value;
 		}
 		public bool PreventPreviews
 		{

@@ -106,6 +106,20 @@ namespace EveOPreview.View
 			}
 
 			this.CloseSearch();
+			if (setting.WindowName == SettingControlEntry.LoginScreensWindow)
+			{
+				// A setting of the Login screens window (L13): the General item is in front behind it, the window opens with the control focused
+				this.ShowMenuItem(SettingsShell.GeneralItem, null);
+				this.ShowLoginScreensWindow(setting.ControlName);
+				return;
+			}
+
+			if (MainForm.SearchItemOf(entry.PageName) == SettingsShell.GeneralItem)
+			{
+				this.ShowGeneralSearchHit(setting.ControlName);
+				return;
+			}
+
 			if (MainForm.SearchItemOf(entry.PageName) == SettingsShell.ProfilesItem)
 			{
 				this.ShowProfilesSearchHit(setting.ControlName);
@@ -225,11 +239,7 @@ namespace EveOPreview.View
 
 		private void ShowSearchWindow(SettingControlEntry setting)
 		{
-			if (setting.WindowName == SettingControlEntry.CoresWindow)
-			{
-				this.ShowCoresWindow(setting.ControlName);
-			}
-			else if (setting.WindowName == SettingControlEntry.LoginScreensWindow)
+			if (setting.WindowName == SettingControlEntry.LoginScreensWindow)
 			{
 				this.ShowLoginScreensWindow(setting.ControlName);
 			}
@@ -343,7 +353,8 @@ namespace EveOPreview.View
 		// theirs (IntelTabPage, which the drawn page 05 replaced) and stand under the Intel item (05 D48)
 		private static int SearchItemOf(string pageName)
 		{
-			return string.Equals(pageName, MainForm.ProfilesSearchPageName, StringComparison.Ordinal) ? SettingsShell.ProfilesItem
+			return string.Equals(pageName, MainForm.ProfileGeneralTab, StringComparison.Ordinal) ? SettingsShell.GeneralItem
+				: string.Equals(pageName, MainForm.ProfilesSearchPageName, StringComparison.Ordinal) ? SettingsShell.ProfilesItem
 				: string.Equals(pageName, MainForm.IntelPage, StringComparison.Ordinal) ? SettingsShell.IntelItem
 				: SettingsShell.ItemOf(pageName);
 		}

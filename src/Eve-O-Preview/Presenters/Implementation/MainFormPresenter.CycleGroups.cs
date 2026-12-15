@@ -512,7 +512,7 @@ namespace EveOPreview.Presenters
 
 		private async void SaveMinimizeAllHotkey(Keys hotkey)
 		{
-			if (this.RefuseFirstKey(ViewHotkeyList.MinimizeAll, -1, hotkey))
+			if (this.RefuseGeneralKey(ViewHotkeyList.MinimizeAll, hotkey))
 			{
 				this.View.SetMinimizeAllHotkey(this.FirstHotkey(this._configuration.MinimizeAllClientsHotkeys));
 				return;
@@ -525,7 +525,7 @@ namespace EveOPreview.Presenters
 		}
 		private async void SaveRefreshAllHotkey(Keys hotkey)
 		{
-			if (this.RefuseFirstKey(ViewHotkeyList.RefreshAll, -1, hotkey))
+			if (this.RefuseGeneralKey(ViewHotkeyList.RefreshAll, hotkey))
 			{
 				this.View.SetRefreshAllHotkey(this.FirstHotkey(this._configuration.RefreshMinimizedClientsHotkeys));
 				return;
@@ -538,7 +538,7 @@ namespace EveOPreview.Presenters
 		}
 		private async void SaveToggleHideAllPreviewsHotkey(Keys hotkey)
 		{
-			if (this.RefuseFirstKey(ViewHotkeyList.HideAllPreviews, -1, hotkey))
+			if (this.RefuseGeneralKey(ViewHotkeyList.HideAllPreviews, hotkey))
 			{
 				this.View.SetToggleHideAllPreviewsHotkey(this.FirstHotkey(this._configuration.ToggleHideAllPreviewsHotkeys));
 				return;
@@ -551,7 +551,7 @@ namespace EveOPreview.Presenters
 		}
 		private async void SaveToggleHotkeysHotkey(Keys hotkey)
 		{
-			if (this.RefuseFirstKey(ViewHotkeyList.ToggleHotkeys, -1, hotkey))
+			if (this.RefuseGeneralKey(ViewHotkeyList.ToggleHotkeys, hotkey))
 			{
 				this.View.SetToggleHotkeysHotkey(this.FirstHotkey(this._configuration.ToggleHotkeysHotkeys));
 				return;

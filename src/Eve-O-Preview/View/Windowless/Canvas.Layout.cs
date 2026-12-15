@@ -197,7 +197,7 @@ namespace EveOPreview.View.Windowless
 				// A whole text the page gave the node (SetNodeText: a runtime table cell) is user data in every language
 				if (this._nodeTexts.TryGetValue(element.Name, out string given))
 				{
-					return TextRuns.Escape(given);
+					return this._nodeMarked.Contains(element.Name) ? given : TextRuns.Escape(given);
 				}
 
 				string text = texts(element, language);
@@ -432,7 +432,7 @@ namespace EveOPreview.View.Windowless
 			ViewData view = this.ShownView();
 
 			float scale = this.EngineScale;
-			LayoutPass pass = new LayoutPass(view, this._language, this.WithSlots(this._layoutTexts));
+			LayoutPass pass = new LayoutPass(view, this._language, this.WithSlots(this._layoutTexts)) { OneLineNodes = this._nodeNames };
 			foreach (KeyValuePair<string, TextForm> form in this.LayoutForms)
 			{
 				pass.Forms[form.Key] = form.Value;

@@ -31,6 +31,18 @@ namespace EveOPreview.View.Windowless
 
 		public bool IsBand { get; }
 
+		/// <summary>
+		/// The row is drawn as the table's .forgotten row (A6: the Accounts window's account the player pressed Forget on, pending until OK), in
+		/// place of the plain or alternate row its place would give
+		/// </summary>
+		public bool Forgotten { get; set; }
+
+		/// <summary>
+		/// The part of the first cell's text that is run-time names (an account's character names): the cell never takes a second line, the
+		/// engine cuts this part with "…" where the cell's room ends, and the words after it stay whole (a)
+		/// </summary>
+		public string Names { get; set; }
+
 		public IReadOnlyList<string> Cells { get; }
 	}
 
@@ -176,7 +188,19 @@ namespace EveOPreview.View.Windowless
 			ElementData drawnGrid = frame.Descendants().First(d => d.Layout == "table");
 			ElementData grid = laid.Find(drawnGrid.Name);
 			ElementData head = grid.Children.First(c => ViewStates.Stem(c) == "thead");
-			ElementData body = grid.Children.First(c => ViewStates.Stem(c) == "tbody");
+			ElementData body = grid.Children.FirstOrDefault(c => ViewStates.Stem(c) == "tbody");
+			if (body == null)
+			{
+				// A view that draws the header only (the Accounts window with no account: the table stands empty under its own line)
+				// Its rows, if the page set any, stay hidden while it is shown (a view that draws a header and its own empty line)
+				foreach (Made hidden in this._made.Values)
+				{
+					hidden.Row.Visible = false;
+				}
+
+				return;
+			}
+
 			List<ElementData> columns = head.Children.First().Children;
 			string signature = TableRows.Signature(columns);
 			List<Template> templates = this.Templates().Where(t => t.Signature == signature).ToList();
@@ -196,6 +220,7 @@ namespace EveOPreview.View.Windowless
 				y += template.Row.Box.Height;
 				rows.Add(copy);
 				Made made = this.Make(row, template, copy, parent);
+				made.Row.Visible = true;
 				// In the reading order after the header's cells, in the rows' order
 				made.Row.DocumentIndex = RowsReadAfter + i;
 				links[made.Row] = new LayoutLink { Node = copy.Name };
@@ -205,12 +230,40 @@ namespace EveOPreview.View.Windowless
 					links[element] = PageFromData.Link(byName[node]);
 				}
 
-				this.GiveTexts(row, copy);
+				this.GiveTexts(row, copy, made);
 			}
 
 			body.Children = rows;
 			body.BoxValues[3] = y - top;
+			float recordedGrid = grid.Box.Height;
 			grid.BoxValues[3] = (y - grid.Box.Y) + gridBelow;
+			TableRows.GrowFrame(laid, frame, grid, recordedGrid);
+		}
+
+		// A frame its view draws without a scroll bar and with no height of its own grows and shrinks with its rows (the Accounts window's
+		// table of 1 to 10 accounts): its scroll body is as tall as the grid, and the boxes round the frame are stacked again to the rows'
+		// end, the window with them. A view that draws the bar keeps its viewport; a frame with a height of its own keeps it
+		private static void GrowFrame(ViewData laid, ElementData shownFrame, ElementData grid, float recordedGrid)
+		{
+			bool bar = shownFrame.Descendants().Any(d => d.DrawnBy == shownFrame.Name && (" " + d.Classes + " ").Contains(" vsb ", StringComparison.Ordinal));
+			ElementData frame = laid.Find(shownFrame.Name);
+			if (bar || frame.SpecH != null || frame.Layout != "column" || Math.Abs(grid.Box.Height - recordedGrid) < 0.01f)
+			{
+				return;
+			}
+
+			if (!ReferenceEquals(grid.Parent, frame))
+			{
+				grid.Parent.BoxValues[3] = grid.Box.Height;
+			}
+
+			HashSet<ElementData> dirty = new HashSet<ElementData>();
+			for (ElementData walk = frame; walk != null; walk = walk.Parent)
+			{
+				dirty.Add(walk);
+			}
+
+			ViewStates.Lay(laid.Root, null, dirty);
 		}
 
 		// A row's template: a band's, the selected row's where it is selected, the alternate row's every second data row of a section, else
@@ -218,6 +271,7 @@ namespace EveOPreview.View.Windowless
 		private Template TemplateOf(TableRow row, int inSection, List<Template> templates, ViewData shown)
 		{
 			RowKind kind = row.IsBand ? RowKind.Band
+				: row.Forgotten ? RowKind.Forgotten
 				: row.Key == this._selected ? RowKind.Selected
 				: inSection % 2 == 1 && templates.Any(t => t.Kind == RowKind.Alternate) ? RowKind.Alternate
 				: RowKind.Plain;
@@ -232,7 +286,7 @@ namespace EveOPreview.View.Windowless
 		}
 
 		// The cells' texts the page gave, as user data of the copy's text nodes
-		private void GiveTexts(TableRow row, ElementData copy)
+		private void GiveTexts(TableRow row, ElementData copy, Made made)
 		{
 			for (int c = 0; c < copy.Children.Count; c++)
 			{
@@ -245,7 +299,13 @@ namespace EveOPreview.View.Windowless
 
 				if (texted != null)
 				{
-					this._states.Canvas.SetNodeText(texted.Name, text ?? string.Empty);
+					string names = c == 0 ? row.Names : null;
+					this._states.Canvas.SetNodeText(texted.Name, text ?? string.Empty, names);
+					if (names != null && made.Parts.FirstOrDefault(p => p.Node == texted.Name).Element is BoxElement cell)
+					{
+						cell.TextCutInset = texted.PadAt(1) + texted.BorderAt(1);
+						cell.TextNamePart = names;
+					}
 				}
 			}
 		}
@@ -449,6 +509,7 @@ namespace EveOPreview.View.Windowless
 			Alternate,
 			Selected,
 			Band,
+			Forgotten,
 		}
 
 		// A row the table's records draw: its kind, the columns of its table's header, and the view it is drawn in
@@ -502,6 +563,7 @@ namespace EveOPreview.View.Windowless
 			string classes = " " + (row.Classes ?? string.Empty) + " ";
 			return classes.Contains(" grp ", StringComparison.Ordinal) ? RowKind.Band
 				: classes.Contains(" sel ", StringComparison.Ordinal) || (row.State != null && row.State.Contains(nameof(ElementStates.Selected), StringComparison.Ordinal)) ? RowKind.Selected
+				: classes.Contains(" forgotten ", StringComparison.Ordinal) ? RowKind.Forgotten
 				: classes.Contains(" alt ", StringComparison.Ordinal) ? RowKind.Alternate
 				: RowKind.Plain;
 		}

@@ -320,12 +320,31 @@ namespace EveOPreview.View.Windowless.Layout
 				trailing = this._trailing + (rest * wTrail);
 			}
 
+			// a text whose name run cuts itself (a title) takes what the spacer after it has, up to its name whole (TextNode.NameWants)
+			float[] named = new float[n];
+			for (int i = 0; i < n; i++)
+			{
+				float wants = items[i].Node is TextNode title ? title.NameWants(pass) : 0f;
+				for (int j = i + 1; j < n && wants > 0f; j++)
+				{
+					if (items[j].Spacer)
+					{
+						float taken = Math.Min(wants, spacer[j] + extra[j]);
+						named[i] += taken;
+						wants -= taken;
+						float fromSpacer = Math.Min(taken, spacer[j]);
+						spacer[j] -= fromSpacer;
+						extra[j] -= taken - fromSpacer;
+					}
+				}
+			}
+
 			float cursor = start;
 			for (int i = 0; i < n; i++)
 			{
 				Item item = items[i];
 				cursor += item.MinBefore + before[i] + item.MarginLead;
-				float length = item.Spacer ? spacer[i] + extra[i] : item.Least + spare[i] + extra[i] - (shrink > 0f ? cut * item.Shrink / shrink : 0f);
+				float length = (item.Spacer ? spacer[i] + extra[i] : item.Least + spare[i] + extra[i] - (shrink > 0f ? cut * item.Shrink / shrink : 0f)) + named[i];
 				if (horizontal)
 				{
 					item.Node.ArrangeX(pass, cursor, length);

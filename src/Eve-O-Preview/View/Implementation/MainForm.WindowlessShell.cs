@@ -55,6 +55,8 @@ namespace EveOPreview.View
 		private void InitWindowlessShell()
 		{
 			this._shellCanvas = this.NewWindowCanvas("ShellCanvas");
+			this._generalCanvas = this.NewWindowCanvas("GeneralCanvas");
+			this._generalCanvas.Visible = false;
 			this._profilesCanvas = this.NewWindowCanvas("ProfilesCanvas");
 			this._profilesCanvas.Visible = false;
 			this._intelCanvas = this.NewWindowCanvas("IntelCanvas");
@@ -82,12 +84,13 @@ namespace EveOPreview.View
 			return canvas;
 		}
 
-		// The window's canvases: the shell's, the Profiles page's, the Intel page's and the About page's
-		private IEnumerable<Canvas> WindowCanvases => new[] { this._shellCanvas, this._profilesCanvas, this._intelCanvas, this._aboutCanvas };
+		// The window's canvases: the shell's, the General page's, the Profiles page's, the Intel page's and the About page's
+		private IEnumerable<Canvas> WindowCanvases => new[] { this._shellCanvas, this._generalCanvas, this._profilesCanvas, this._intelCanvas, this._aboutCanvas };
 
-		// The shell the window shows: a drawn page's round it on its item (Profiles, Intel, About), the shell record's on every other
+		// The shell the window shows: a drawn page's round it on its item (General, Profiles, Intel, About), the shell record's on every other
 		private SettingsShell ShownShell =>
-			(this._shownMenuItem == SettingsShell.ProfilesItem && this._profilesShell != null) ? this._profilesShell
+			(this._shownMenuItem == SettingsShell.GeneralItem && this._generalShell != null) ? this._generalShell
+			: (this._shownMenuItem == SettingsShell.ProfilesItem && this._profilesShell != null) ? this._profilesShell
 			: (this._shownMenuItem == SettingsShell.IntelItem && this._intelShell != null) ? this._intelShell
 			: (this._shownMenuItem == SettingsShell.AboutItem && this._aboutShell != null) ? this._aboutShell
 			: this._shell;
@@ -95,7 +98,8 @@ namespace EveOPreview.View
 		// The canvas that draws an item: a drawn page's own on its item, the shell record's on every other
 		private Canvas CanvasOfItem(int item)
 		{
-			return (item == SettingsShell.ProfilesItem) ? this._profilesCanvas
+			return (item == SettingsShell.GeneralItem) ? this._generalCanvas
+				: (item == SettingsShell.ProfilesItem) ? this._profilesCanvas
 				: (item == SettingsShell.IntelItem) ? this._intelCanvas
 				: (item == SettingsShell.AboutItem) ? this._aboutCanvas
 				: this._shellCanvas;
@@ -140,6 +144,7 @@ namespace EveOPreview.View
 			}
 
 			this._shell.ShowFooter(this._footer.Line, this._footer.Time, this._footer.Profile);
+			this.BuildGeneralCanvas();
 			this.BuildProfilesCanvas();
 			this.BuildIntelCanvas();
 			this.BuildAboutCanvas();
@@ -256,6 +261,7 @@ namespace EveOPreview.View
 			this.CloseSearch();
 			this._shownMenuItem = item;
 			this._shell?.ShowItem(item);
+			this._generalShell?.ShowItem(item);
 			this._profilesShell?.ShowItem(item);
 			this._intelShell?.ShowItem(item);
 			this._aboutShell?.ShowItem(item);

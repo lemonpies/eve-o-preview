@@ -36,7 +36,6 @@ namespace EveOPreview.Presenters
 		private CancellationTokenSource _coalescedSaveCts;
 		private int _viewPushDepth;
 		// The animation style the window's list was last set to (see SaveApplicationSettings)
-		private AnimationStyle _shownAnimationStyle;
 		private readonly Dispatcher _dispatcher;
 
 		private bool _exitApplication;

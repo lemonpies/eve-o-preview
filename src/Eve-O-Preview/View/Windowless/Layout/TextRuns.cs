@@ -126,7 +126,7 @@ namespace EveOPreview.View.Windowless.Layout
 			int last = 0;
 			foreach (Match m in TextRuns.Marker.Matches(text ?? string.Empty))
 			{
-				this.AddText(text.Substring(last, m.Index - last), role, m.Groups[1].Success);
+				this.AddText(text.Substring(last, m.Index - last), role, m.Groups[1].Success, this._segments.Count > 0 && this._segments[this._segments.Count - 1].Element?.RunEllipsis == true);
 				int index = int.Parse(m.Groups[m.Groups[1].Success ? 1 : 3].Value, System.Globalization.CultureInfo.InvariantCulture);
 				// A marker numbered 0, or past the recorded runs, has no element ("{0/}" in a name threw)
 				string name = index >= 1 && index - 1 < unit.Text.Runs.Count ? unit.Text.Runs[index - 1] : null;
@@ -163,12 +163,13 @@ namespace EveOPreview.View.Windowless.Layout
 				last = m.Index + m.Length;
 			}
 
-			this.AddText(text == null ? string.Empty : text.Substring(last), role);
+			this.AddText(text == null ? string.Empty : text.Substring(last), role, false, this._segments.Count > 0 && this._segments[this._segments.Count - 1].Element?.RunEllipsis == true);
 		}
 
 		// A flex box trims the text it holds at both ends, as its items do; but a space before a run with text stays: the drawing writes it as a
 		// no-break space inside the fixed part (01's title "Login screens in profile&nbsp;" before the name), which the record's text keeps as a space
-		private void AddText(string text, FontRole role, bool beforeRun = false)
+		// and the space after a name run that cuts itself with an ellipsis stays too (zh-CN's "{0} 中的…"; A)
+		private void AddText(string text, FontRole role, bool beforeRun = false, bool afterName = false)
 		{
 			if (string.IsNullOrEmpty(text) || (this._flex && text.Trim().Length == 0))
 			{
@@ -177,6 +178,11 @@ namespace EveOPreview.View.Windowless.Layout
 
 			string trimmed = this._flex ? text.Trim() : text;
 			string t = TextRuns.Unescape(this._flex && beforeRun && text.EndsWith(" ", StringComparison.Ordinal) ? trimmed + " " : trimmed);
+			if (this._flex && afterName && text.StartsWith(" ", StringComparison.Ordinal))
+			{
+				t = " " + t;
+			}
+
 			this._segments.Add(new Segment { Text = t, Role = role, Pieces = MockupText.BreakPieces(t).ToList(), Underline = this._underline });
 		}
 
@@ -218,6 +224,15 @@ namespace EveOPreview.View.Windowless.Layout
 
 		/// <summary>Whether a line may break anywhere in the text (a single word or a run without a break point stays whole).</summary>
 		public bool CanBreak => this.Atoms().Any(a => a.BreakAfter || a.Forced);
+
+		/// <summary>
+		/// The width of the runs that cut their own text with an ellipsis (a title's name, ElementData.RunEllipsis), as they stand whole on the
+		/// line; 0 where no run does (A)
+		/// </summary>
+		public float CuttableRuns => this._segments.Where(s => s.Element != null && s.Element.RunEllipsis).Sum(s => this.Measure(s.Text, s.Role) + s.Extra);
+
+		/// <summary>The narrowest those runs stand: the end mark and their own insets (A).</summary>
+		public float CuttableFloor => this._segments.Where(s => s.Element != null && s.Element.RunEllipsis).Sum(s => this.Measure("\u2026", s.Role) + s.Extra);
 
 		/// <summary>The width of the whole text on one line (with a drawn <br>, its widest line).</summary>
 		public float OneLine

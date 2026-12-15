@@ -705,6 +705,13 @@ namespace EveOPreview.View.Windowless.Layout
 		[JsonProperty("flex")]
 		public bool Flex { get; set; }
 
+		/// <summary>
+		/// A no-break space the drawing writes before the text (01's "&amp;nbsp;+ 3 not seen yet"), kept apart from the source, key and English
+		/// text, which stay as they were: the check tools put it before the locale text (LayoutTestKit.Text).
+		/// </summary>
+		[JsonProperty("lead", NullValueHandling = NullValueHandling.Ignore)]
+		public string Lead { get; set; }
+
 		/// <summary>A slot row's values ("Active: {0}" with "Mining ops" in slot 0), as the importer read them (SlotFill).</summary>
 		[JsonProperty("slots")]
 		public List<TextSlot> Slots { get; set; } = new List<TextSlot>();
@@ -936,5 +943,11 @@ namespace EveOPreview.View.Windowless.Layout
 		/// <summary>The parts are a list: the separator parts between its items are each language's list separator (as TextData.List).</summary>
 		[JsonProperty("list")]
 		public bool List { get; set; }
+
+		/// <summary>
+		/// The slot holds names (a value the page sets as written, user data, that is no count): its drawn sample is no whole number. a: a text drawn
+		/// with an ellipsis that holds names is cut at them and never wraps
+		/// </summary>
+		public bool HoldsNames => this.Parts.Count == 0 && this.Key == null && !long.TryParse(this.Source, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out _);
 	}
 }

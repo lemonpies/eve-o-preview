@@ -71,10 +71,7 @@ namespace EveOPreview.Presenters
 			{
 				this.PushOverlayToView();
 			}
-			if (this.View.IsPageBuilt(MainForm.ProfileGeneralTab))
-			{
-				this.PushProfileGeneralToView();
-			}
+			this.PushProfileGeneralToView();
 			// The windows of the Characters page hold no state of their own: their values are pushed whether or not one is open
 			this.PushPopupsToView();
 			this.PushGameLogToView();
@@ -89,30 +86,6 @@ namespace EveOPreview.Presenters
 			{
 				this.PushCharactersToView();
 			}
-		}
-
-		// Sets the window's animation style list to the style in effect, and remembers it as shown
-		private void ShowWindowsAnimationStyle()
-		{
-			this._shownAnimationStyle = this._configuration.EffectiveWindowsAnimationStyle;
-			this.View.WindowsAnimationStyle = ViewAnimationStyleConverter.Convert(this._shownAnimationStyle);
-			this.View.AnimationStyleAutoSwitchHintVisible = !this._configuration.WindowsAnimationStyleChosen
-				&& this._configuration.EffectiveWindowsAnimationStyle != this._configuration.WindowsAnimationStyle;
-		}
-
-		// The style in effect changed by itself (the refresh-minimized or minimize-all hotkey was used for the first
-		// time, see EffectiveWindowsAnimationStyle): show it. May be called on any thread.
-		public void UpdateWindowsAnimationStyle()
-		{
-			this._dispatcher.BeginInvoke(new Action(() =>
-			{
-				if (!this.View.IsPageBuilt(MainForm.ProfileGeneralTab))
-				{
-					return;
-				}
-				using IDisposable push = this.PushingToView();
-				this.ShowWindowsAnimationStyle();
-			}));
 		}
 
 		// The Login screens… window's boxes of login-screen support (Clients keep their character and Tell login screens apart), ticked by the player while the game log features are refused, ask first. No unticks them again and saves nothing; a
@@ -185,38 +158,6 @@ namespace EveOPreview.Presenters
 			this._configuration.HideThumbnailsOnLostFocus = this.View.HideThumbnailsOnLostFocus;
 			this._configuration.LockThumbnailLocation = this.View.LockThumbnailLocation;
 			this._configuration.EnablePerClientThumbnailLayouts = this.View.EnablePerClientThumbnailLayouts;
-
-			// --- The Cores… window of the Characters page (the view holds its values whether or not it is open) ---
-			this._configuration.CoreAffinity = this.View.CoreAffinity;
-
-			// --- ProfileGeneralTabPage ---
-			if (this.View.IsPageBuilt(MainForm.ProfileGeneralTab))
-			{
-				AnimationStyle pickedAnimationStyle = ViewAnimationStyleConverter.Convert(this.View.WindowsAnimationStyle);
-				if (pickedAnimationStyle != this._shownAnimationStyle)
-				{
-					this._configuration.WindowsAnimationStyle = pickedAnimationStyle;
-					this._configuration.WindowsAnimationStyleChosen = true;
-				}
-
-				// Minimize inactive clients may have switched the default style on or off
-				if (this._configuration.EffectiveWindowsAnimationStyle != pickedAnimationStyle)
-				{
-					this.ShowWindowsAnimationStyle();
-				}
-				else
-				{
-					this._shownAnimationStyle = pickedAnimationStyle;
-					this.View.AnimationStyleAutoSwitchHintVisible = !this._configuration.WindowsAnimationStyleChosen
-						&& this._configuration.EffectiveWindowsAnimationStyle != this._configuration.WindowsAnimationStyle;
-				}
-				CaptionBarStyle pickedCaptionStyle = ViewCaptionBarStyleConverter.Convert(this.View.CaptionOnClientsStyle);
-				if (this._configuration.CaptionOnClientsStyle != pickedCaptionStyle)
-				{
-					this._configuration.CaptionOnClientsStyle = pickedCaptionStyle;
-					frameSettingsChanged = true;
-				}
-			}
 
 			// --- ThumbnailTabPage (Previews) ---
 			if (this.View.IsPageBuilt("ThumbnailTabPage"))

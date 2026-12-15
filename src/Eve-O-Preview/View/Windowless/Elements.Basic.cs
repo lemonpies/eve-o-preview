@@ -48,6 +48,18 @@ namespace EveOPreview.View.Windowless
 		/// <summary>The colour of the box's own text (its LayoutLines), or null for a box without text.</summary>
 		public Token? TextInk { get; set; }
 
+		/// <summary>
+		/// The box's text is user data (a name, a key) the record draws cut with "…": it is cut where the box's room for text ends, this far
+		/// inside its right edge (padding and border), the end mark inside it. Null: never cut
+		/// </summary>
+		public float? TextCutInset { get; set; }
+
+		/// <summary>The part of the box's text that is names: only it is cut, the words around it stay whole (a).</summary>
+		public string TextNamePart { get; set; }
+
+		/// <summary>The box's text is struck through, as the record's text.strike says (a forgotten row's name).</summary>
+		public bool TextStrike { get; set; }
+
 		/// <summary>Its 1 px border, and its 1 px sides, are dashed (the record's borderStyle; 02's Dummy canvas, PaintContext.Dashes.cs).</summary>
 		public bool Dashed { get; set; }
 
@@ -78,7 +90,8 @@ namespace EveOPreview.View.Windowless
 			if (this.TextInk.HasValue && this.LayoutLines != null)
 			{
 				// In a dragged row its text takes the ghost's or the lifted row's colour, as a label's does
-				LayoutText.Draw(context, this.LayoutLines, ListRowElement.DragTextOf(this, this.TextInk.Value) ?? this.TextInk.Value);
+				Ink ink = ListRowElement.DragTextOf(this, this.TextInk.Value) ?? this.TextInk.Value;
+				LayoutText.Draw(context, this.LayoutLines, context.Palette[ink], null, null, this.TextCutInset.HasValue ? this.Bounds.Right - this.TextCutInset.Value : 0f, new TextStyle(false, 0f, this.TextStrike), this.TextNamePart);
 			}
 
 			Rectangle device = context.Device(this.Bounds);
@@ -248,6 +261,9 @@ namespace EveOPreview.View.Windowless
 		/// </summary>
 		public IReadOnlyDictionary<string, Token> RunInks { get; set; }
 
+		/// <summary>The inline element whose run cuts its own text with "…" (the record's runEllipsis: 01's title name); null: none does.</summary>
+		public string CutRun { get; set; }
+
 		/// <summary>A line through the text (text-decoration line-through: 01's forgotten account name; the record's text.strike).</summary>
 		public bool Strike { get; set; }
 
@@ -306,6 +322,11 @@ namespace EveOPreview.View.Windowless
 		{
 			get
 			{
+				if (this.CutName() != null)
+				{
+					return true;
+				}
+
 				if (!this.UserData || this.Wrap)
 				{
 					return false;
@@ -316,6 +337,19 @@ namespace EveOPreview.View.Windowless
 				string language = canvas?.Language ?? EngineFonts.CurrentLanguage;
 				return MockupText.IsCut(this.Text, EngineFonts.Get(this.Font, scale, language), this.Bounds.Width * scale, this.LetterSpacing * scale);
 			}
+		}
+
+		/// <summary>The whole name when this label's name run (CutRun) is cut with "…" now, the cut name's tooltip text; else null.</summary>
+		internal string CutName()
+		{
+			if (this.CutRun == null || this.LayoutLines == null || this.Canvas == null)
+			{
+				return null;
+			}
+
+			float scale = this.Canvas.EngineScale;
+			string language = this.Canvas.Language ?? EngineFonts.CurrentLanguage;
+			return LayoutText.CutRunName(this.LayoutLines, this.CutRun, this.Bounds.Right, role => EngineFonts.Get(role, scale, language), scale);
 		}
 
 		protected override ElementStates OwnStates => this.IsCut ? ElementStates.Cut : ElementStates.None;
@@ -460,6 +494,14 @@ namespace EveOPreview.View.Windowless
 				IReadOnlyList<Layout.LayoutLine> lines = only ?? this.LayoutLines;
 				Ink laid = this.StateInk();
 				laid = over ?? ListRowElement.DragTextOf(this, this.Color) ?? laid;
+				if (this.CutRun != null && !over.HasValue)
+				{
+					// a name run that cuts itself with "…" (a title's, runEllipsis): cut where the words after it still fit (items 62 and 65)
+					Color text = context.Palette[laid];
+					LayoutText.DrawCutRun(context, lines, run => this.RunInk(run) is Token ink ? context.Palette[ink] : text, this.CutRun, this.Bounds.Right);
+					return;
+				}
+
 				if (((this.RunInks != null && this.RunInks.Count > 0) || this.Children.OfType<LinkElement>().Any()) && !over.HasValue)
 				{
 					Color main = context.Palette[laid];

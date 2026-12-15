@@ -1,27 +1,27 @@
 using System;
+using System.Collections.Generic;
 
 namespace EveOPreview.View
 {
-	// The "General" page: what is per profile and is built with the page (the Designer controls of Start that moved to it are in
-	// IMainFormView.cs)
+	// The "General" page: what it holds that is built with the page (the drawn page 01). The settings it shows that the window keeps are
+	// read in SaveApplicationSettings with the rest
 	public partial interface IMainFormView
 	{
-		int ThumbnailRefreshPeriod { get; set; }
-		int ThumbnailResizeTimeoutPeriod { get; set; }
-		bool EnableWineCompatibilityMode { get; set; }
 		bool PriorityBoostEnabled { get; set; }
 		bool PriorityBoostNextInCycle { get; set; }
-		// Run EVE-O itself at High priority (Advanced)
+		// Raise the priority class of EVE-O itself (AboveNormal while on, Normal while off)
 		bool EveOPriorityHigh { get; set; }
-		// Keep the clients stacked in cycle order; shown only while Minimize inactive clients is off
+		// Keep the clients stacked in cycle order; greyed while Minimize inactive clients is on
 		bool CycleKeepStackOrder { get; set; }
 
-		Action<int> ThumbnailRefreshPeriodChanged { get; set; }
-		Action<int> ThumbnailResizeTimeoutPeriodChanged { get; set; }
-		Action<bool> EnableWineCompatibilityModeChanged { get; set; }
 		Action<bool> PriorityBoostEnabledChanged { get; set; }
 		Action<bool> PriorityBoostNextInCycleChanged { get; set; }
 		Action<bool> EveOPriorityHighChanged { get; set; }
 		Action<bool> CycleKeepStackOrderChanged { get; set; }
+
+		// A key box of the page refused a key another EVE-O hotkey holds (G32): the reason line under it, in the approved rows
+		void ShowGeneralHotkeyRefusal(ViewHotkeyList list, HotkeyRefusal refusal);
+		// The lists whose first key another program holds (G30): their boxes take the refused look and a reason line
+		void SetGeneralHotkeysHeld(IReadOnlyCollection<ViewHotkeyList> held);
 	}
 }

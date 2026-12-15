@@ -437,8 +437,6 @@ namespace EveOPreview.View
 		// its own window, so nothing depends on it. No hook names a window by hand: a language change reads ReapplyLookOnLanguage
 		internal IReadOnlyList<KeptOpenWindow> KeptOpenWindows => this._keptOpenWindows ??= new[]
 		{
-			new KeptOpenWindow(() => this._coresWindow, SettingControlEntry.CoresWindow),
-			new KeptOpenWindow(() => this._loginScreensWindow, SettingControlEntry.LoginScreensWindow),
 			// The Preferences and look window shows the theme and takes its look from the palette
 			new KeptOpenWindow(() => this._preferencesWindow, SettingControlEntry.PreferencesWindow, () => this._preferencesWindow?.ReapplyLook(), KeptOpenWindow.LanguageLook.WithLanguageHook),
 			// The EVE-O files and logs window: its one setting, debug mode, has no registry setter, so the window attaches its reset menu

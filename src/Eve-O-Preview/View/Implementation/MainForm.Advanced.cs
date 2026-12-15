@@ -10,7 +10,6 @@ namespace EveOPreview.View
 		private CheckBox _showAdvancedCheckBox;
 		private Label _advancedSettingsDiffLabel;
 		private int _advancedDiffCount;
-		private bool _showAdvancedOptionsFallback = true;
 		private bool _userResizedWindow;
 		private bool _updatingAutomaticWindowSize;
 		private bool _initialized;
@@ -21,8 +20,9 @@ namespace EveOPreview.View
 
 		public bool ShowAdvancedOptions
 		{
-			// The boxes say "Hide advanced options": ticked = hidden
-			get => this._showAdvancedCheckBox != null ? !this._showAdvancedCheckBox.Checked : this._showAdvancedOptionsFallback;
+			// Every setting shows (C2): the drawn General page has no Hide advanced options box, and the Setup page's own box stays as
+			// it is
+			get => true;
 			set
 			{
 				// The window is sized at the first push and when the switch's value changes, never for a push that leaves it as it is: a profile
@@ -30,7 +30,6 @@ namespace EveOPreview.View
 				// widening the Characters page gave it (its grid scrolled sideways) and, as a resize of a shown window counts as its showing
 				// (OnResize), showed the start page over the page the player had open
 				bool sizes = !this._automaticWindowSizeSet || (value != this.ShowAdvancedOptions);
-				this._showAdvancedOptionsFallback = value;
 				this.SyncShowAdvancedCheckBoxes(value);
 				if (sizes)
 				{
@@ -42,7 +41,7 @@ namespace EveOPreview.View
 			}
 		}
 
-		// The one setting has two check boxes (Setup, and General once that page is built); both always show the same state. Neither
+		// The one setting has the Setup page's check box (and the wizard's); they always show the same state. Neither
 		// raises its changed event here, so the setting is saved once, by whichever box the user ticked
 		private void SyncShowAdvancedCheckBoxes(bool value)
 		{
@@ -53,11 +52,6 @@ namespace EveOPreview.View
 				if (this._showAdvancedCheckBox != null && this._showAdvancedCheckBox.Checked == value)
 				{
 					this._showAdvancedCheckBox.Checked = !value;
-				}
-
-				if (this.ProfileGeneralShowAdvancedCheckBox != null && this.ProfileGeneralShowAdvancedCheckBox.Checked == value)
-				{
-					this.ProfileGeneralShowAdvancedCheckBox.Checked = !value;
 				}
 
 				this._wizard?.SetShowAdvancedOptions(value);
@@ -279,12 +273,9 @@ namespace EveOPreview.View
 			this.WithoutPageLayout(() =>
 			{
 				// A card on a page behind gets its flag with its layout suspended; the page's layout when shown (UpdatePreviewsLayout,
-				// UpdateOverlayLayout, UpdateProfileGeneralLayout) places it. Laid out here, it was work for a page nobody sees
+				// UpdateOverlayLayout) places it. Laid out here, it was work for a page nobody sees
 				SetControlVisibleInFront(front, this.AdvancedGroupBox, advanced);
 				SetControlVisibleInFront(front, this.HighlightThicknessRow, advanced);
-				SetControlVisibleInFront(front, this.CompatibilityGroupBox, advanced);
-				SetControlVisibleInFront(front, this.PriorityBoostNextInCycleCheckBox, advanced);
-				SetControlVisibleInFront(front, this.EveOPriorityHighCheckBox, advanced);
 			});
 
 			this.UpdatePageHostLayout();

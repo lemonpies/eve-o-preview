@@ -37,7 +37,6 @@ namespace EveOPreview.View
 			InitializeComponent();
 			this.WireColorSwatches();
 
-			this.InitUnminimizeNextInCycle();
 			this.InitStartPage();
 			this.InitShell();
 			this.RegisterAllPages();
@@ -335,29 +334,13 @@ namespace EveOPreview.View
 			{
 				this.InitOverlayToolTips();
 			}
-			if (this.IsPageBuilt(MainForm.ProfileGeneralTab))
-			{
-				this.InitProfileGeneralToolTips();
-			}
-			this._unminimizeNextInCycleToolTip.SetToolTip(this.UnminimizeNextInCycleCheckBox, LocalizationExtensions.GetString(
-				$"{this.Name}.ContentTabControl.ProfileGeneralTabPage.{this.UnminimizeNextInCycleCheckBox.Name}.ToolTip",
-				"With Minimize inactive EVE clients: shortly after each switch, the client the cycle key will most likely switch to next is restored in the background, under the client in front (same screen only), so the next switch to it doesn't wait for EVE's first frame. Each is minimized again when the prediction moves on. Default: Off"));
 			if (this.IsPageBuilt("CharactersTabPage"))
 			{
 				this.RefreshCharactersTexts();
 			}
-			if (this.IsPageBuilt(ProfileGeneralTab))
-			{
-				this.RefreshHotkeyListButtons();
-			}
 			foreach (HotkeyInputControl hotkeyBox in this.AllHotkeyBoxes())
 			{
 				hotkeyBox.RefreshText();
-			}
-			if (this.IsPageBuilt(ProfileGeneralTab))
-			{
-				// The texts of the cards changed their size: the hotkey rows and the cards are laid out again for the new language
-				this.UpdateProfileGeneralLayout();
 			}
 			this.NotifyIcon.Text = LocalizationExtensions.GetString($"{this.Name}.NotifyIcon", this.NotifyIcon.Text);
 		}

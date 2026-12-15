@@ -206,11 +206,11 @@ namespace EveOPreview.Services.Implementation
 			}
 		}
 
-		public void SetCurrentProcessHighPriority()
+		public void SetCurrentProcessPriority(bool raised)
 		{
 			using (var currentProcess = Process.GetCurrentProcess())
 			{
-				currentProcess.PriorityClass = ProcessPriorityClass.High;
+				currentProcess.PriorityClass = raised ? ProcessPriorityClass.AboveNormal : ProcessPriorityClass.Normal;
 			}
 		}
 

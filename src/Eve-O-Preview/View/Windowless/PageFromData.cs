@@ -432,6 +432,7 @@ namespace EveOPreview.View.Windowless
 						TakesFocus = data.Style == "FocusOuter",
 						// Runs in their own recorded colour (a search result's page and separator, shell-top-bar-search.html 277-281)
 						RunInks = PageFromData.RunInks(data),
+						CutRun = data.Text?.Runs.Select(r => data.Children.FirstOrDefault(c => c.Name == r)).FirstOrDefault(c => c != null && c.RunEllipsis)?.Name,
 					};
 				case nameof(ElementKind.Icon):
 					if (data.Stroke != null)
@@ -684,6 +685,11 @@ namespace EveOPreview.View.Windowless
 			}
 
 			box.TextInk = data.Text != null ? PageFromData.TokenOf(data, "text") ?? Token.Text : (Token?)null;
+			// a user-data text drawn with its ellipsis (a table cell's name) is cut inside the room its box leaves it
+			TextSlot names = data.Text?.Ellipsis == true ? data.Text.Slots.FirstOrDefault(s => s.HoldsNames) : null;
+			box.TextCutInset = data.Text != null && data.Text.Ellipsis && !data.Text.Reflows && (data.Text.Sample || names != null) ? data.PadAt(1) + data.BorderAt(1) : (float?)null;
+			box.TextNamePart = names?.Source;
+			box.TextStrike = data.Text?.Strike == true;
 			(box.Border, box.Sides) = PageFromData.BorderOf(data, border);
 			return box;
 		}

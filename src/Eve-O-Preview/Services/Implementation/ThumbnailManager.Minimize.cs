@@ -491,8 +491,6 @@ namespace EveOPreview.Services
 			{
 				this._configuration.BackgroundMinimizeUsed = true;
 				this.UpdateClientTransitions();
-				// The main window shows the style in effect
-				this._mediator.Publish(new WindowsAnimationStyleUpdated());
 			}
 		}
 

@@ -66,7 +66,19 @@ namespace EveOPreview.View.Windowless.Layout
 		/// <summary>Whether the text may take a second line: not English, not kept on one line (D6), with a break point.</summary>
 		internal bool MayTakeSecondLine(LayoutPass pass)
 		{
-			return !this.AsEnglish(pass) && this.Text.OneLine == null && !this.Text.Reflows && pass.Runs(this).CanBreak;
+			return !this.AsEnglish(pass) && this.Text.OneLine == null && !this.Text.Reflows && !pass.OneLineNodes.Contains(this.Name) && !this.Data.Children.Any(c => c.RunEllipsis) && !(this.Text.Ellipsis && this.Text.Slots.Any(s => s.HoldsNames)) && !this.BesideCutNames && pass.Runs(this).CanBreak;
+		}
+
+		/// <summary>
+		/// Whether a label beside it in its box is a cut list of names or a cut text with names in it: the words after the names (an account
+		/// row's "+ 3 not seen yet") stay whole on one line, and the names give the room (a and 7)
+		/// </summary>
+		private bool BesideCutNames
+		{
+			get
+			{
+				return this.Data.Kind == nameof(ElementKind.Label) && this.Parent != null && this.Parent.Children.OfType<TextNode>().Any(c => c != this && c.Data.Kind == nameof(ElementKind.Label) && c.Text != null && c.Text.Ellipsis && (c.Text.List || c.Text.Slots.Any(s => s.HoldsNames)));
+			}
 		}
 
 		/// <summary>
@@ -134,6 +146,11 @@ namespace EveOPreview.View.Windowless.Layout
 			{
 				content = Math.Min(runs.OneLine, Math.Max(this.Room, runs.WidthFor(2)));
 			}
+			else if (runs.CuttableRuns > 0f)
+			{
+				// the window is grown for the fixed words and the name's end mark only, never for the name (A)
+				content = runs.OneLine - runs.CuttableRuns + runs.CuttableFloor;
+			}
 			else
 			{
 				content = runs.OneLine;
@@ -155,6 +172,17 @@ namespace EveOPreview.View.Windowless.Layout
 			// width up down to its drawn width and is cut, shown whole on hover or keyboard focus (the coordinator's rule of 2026-12-07; E-r9-3)
 			this.ShowsUserData = pass.TextOf(this) != this.Text.Source && this.Text.Slots.Any(TextNode.HoldsUserData);
 			this.MinW = this.ShowsUserData ? Math.Min(this.NeedW, this.Floor.Width) : this.NeedW;
+		}
+
+		/// <summary>
+		/// How much wider a text whose name run cuts itself with an ellipsis (a title's) would stand with its name whole than the room the window
+		/// is grown for, which is the fixed words whole and the name down to its mark: the name takes the room there is (a flex row's spacer
+		/// gives it) and is cut where there is none (A). 0 for any other text
+		/// </summary>
+		internal float NameWants(LayoutPass pass)
+		{
+			TextRuns runs = pass.Runs(this);
+			return this.AsEnglish(pass) || runs.CuttableRuns <= 0f ? 0f : Math.Max(0f, runs.OneLine + this.Insets - this.NeedW);
 		}
 
 		/// <summary>
@@ -219,7 +247,8 @@ namespace EveOPreview.View.Windowless.Layout
 					// drawn; in English it keeps its box
 					if (run.Text != null && !this.AsEnglish(pass))
 					{
-						child.ArrangeX(pass, run.X, run.Width);
+						// a run that cuts itself with an ellipsis (a title's name) ends where its text does (A)
+						child.ArrangeX(pass, run.X, child.Data.RunEllipsis ? Math.Max(0f, Math.Min(run.Width, this.Bounds.Width - this.Insets - run.X)) : run.Width);
 						continue;
 					}
 

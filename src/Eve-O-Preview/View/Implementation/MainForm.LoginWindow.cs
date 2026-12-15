@@ -1,14 +1,15 @@
 using System;
 using System.Drawing;
-using System.Windows.Forms;
+using EveOPreview.Configuration.Implementation;
+using EveOPreview.View.Windowless;
 
 namespace EveOPreview.View
 {
-	// The "Login screens…" window of the Characters page (LoginScreensForm), seen from the main window: the values of its settings,
-	// which the window shows while it is open and the presenter reads whether or not it is, and the actions it reports its edits
-	// through. These settings were on the Login screens page; they keep their keys, their presenter methods (SaveApplicationSettings
-	// for the three that were read there, an action of their own for the other two) and their save timing. The window is made when
-	// the button is clicked and disposed when it closes (plan 9.2 rule 1): nothing of it exists at start-up or while it is closed.
+	// The "Login screens" window of the General page (LoginScreensWindow), seen from the main window: the values of its settings, which the
+	// window shows while it is open and the presenter reads whether or not it is, and the actions it reports its edits through. These
+	// settings were on the Login screens page; they keep their keys, their presenter methods (SaveApplicationSettings for the three that
+	// were read there, an action of their own for the other two) and their save timing. The window is made when the button is clicked and
+	// disposed when it closes (plan 9.2 rule 1): nothing of it exists at start-up or while it is closed.
 	public partial class MainForm
 	{
 		// The spin boxes take this range; the code moves a place off the screen onto it where it uses it
@@ -17,7 +18,7 @@ namespace EveOPreview.View
 		internal const int LoginLocationMaximum = 32767;
 
 		// The open window, or null
-		private LoginScreensForm _loginScreensWindow;
+		private Windowless.Pages.LoginScreensWindow _loginScreensWindow;
 
 		private bool _excludeLoginScreensTogether;
 		private bool _keepCharacterAfterLogOff = true;
@@ -27,12 +28,8 @@ namespace EveOPreview.View
 		// place with only the edited coordinate changed, so a value the boxes can't show stays as the profile has it
 		private Point _loginThumbnailLocation;
 
-		// Test seam: runs the window in place of ShowDialog (null: shown modally). A test acts on the window while it is open, and
-		// no window is shown
-		internal Action<DialogBase> LoginScreensWindowRun { get; set; }
-
-		// The open window, or null
-		internal LoginScreensForm LoginScreensWindow => this._loginScreensWindow;
+		// The open window, or null (a test reads it from inside DialogWindow.ShowHook)
+		internal Windowless.Pages.LoginScreensWindow OpenLoginScreensWindow => this._loginScreensWindow;
 
 		public Action<bool> HideLoginClientThumbnailChanged { get; set; }
 		public Action<Point> LoginThumbnailLocationChanged { get; set; }
@@ -44,7 +41,7 @@ namespace EveOPreview.View
 			set
 			{
 				this._excludeLoginScreensTogether = value;
-				this._loginScreensWindow?.ShowValues();
+				this.ShowLoginScreensValues();
 			}
 		}
 
@@ -54,7 +51,7 @@ namespace EveOPreview.View
 			set
 			{
 				this._keepCharacterAfterLogOff = value;
-				this._loginScreensWindow?.ShowValues();
+				this.ShowLoginScreensValues();
 			}
 		}
 
@@ -64,7 +61,7 @@ namespace EveOPreview.View
 			set
 			{
 				this._tellLoginScreensApart = value;
-				this._loginScreensWindow?.ShowValues();
+				this.ShowLoginScreensValues();
 			}
 		}
 
@@ -74,7 +71,7 @@ namespace EveOPreview.View
 			set
 			{
 				this._hideLoginClientThumbnail = value;
-				this._loginScreensWindow?.ShowValues();
+				this.ShowLoginScreensValues();
 			}
 		}
 
@@ -84,8 +81,15 @@ namespace EveOPreview.View
 			set
 			{
 				this._loginThumbnailLocation = value;
-				this._loginScreensWindow?.ShowValues();
+				this.ShowLoginScreensValues();
 			}
+		}
+
+		// What the window keeps, shown in the window while it is open
+		private void ShowLoginScreensValues()
+		{
+			this._loginScreensWindow?.ShowValues(this._excludeLoginScreensTogether, this._hideLoginClientThumbnail, this._keepCharacterAfterLogOff,
+				this._tellLoginScreensApart, this._loginThumbnailLocation);
 		}
 
 		// The three that the page's settings changed event saved (SaveApplicationSettings, which reads them back through the view)
@@ -113,7 +117,7 @@ namespace EveOPreview.View
 			this.HideLoginClientThumbnailChanged?.Invoke(value);
 		}
 
-		// A box's ValueChanged (not while the window is filled): sends the place with its one coordinate changed
+		// A box's edit (not while the window is filled): sends the place with its one coordinate changed
 		internal void LoginThumbnailCoordinateEdited(bool horizontal, int value)
 		{
 			this._loginThumbnailLocation = horizontal
@@ -122,13 +126,19 @@ namespace EveOPreview.View
 			this.LoginThumbnailLocationChanged?.Invoke(this._loginThumbnailLocation);
 		}
 
-		// The window as the button makes it: built, wired, registered as the open one until it is disposed
-		internal LoginScreensForm BuildLoginScreensWindow()
+		// The window as the button makes it: built, filled and wired to the window's edits, registered as the open one until it is disposed
+		internal Windowless.Pages.LoginScreensWindow BuildLoginScreensWindow()
 		{
-			LoginScreensForm window = new LoginScreensForm(this);
-			this.ThemeSettingsPopup(window);
+			Windowless.Pages.LoginScreensWindow window = Windowless.Pages.LoginScreensWindow.Open(LocalizationExtensions.CurrentLanguage);
+			window.ExcludeChanged = this.ExcludeLoginScreensTogetherEdited;
+			window.HideChanged = this.HideLoginClientThumbnailEdited;
+			window.KeepChanged = this.KeepCharacterAfterLogOffEdited;
+			window.TellChanged = this.TellLoginScreensApartEdited;
+			window.LocationEdited = this.LoginThumbnailCoordinateEdited;
+			window.AccountsClicked = () => this.RunAfterClick(() => this.LoginScreensRequested?.Invoke());
 			this._loginScreensWindow = window;
-			window.Disposed += (sender, e) =>
+			this.ShowLoginScreensValues();
+			window.Dialog.Disposed += (sender, e) =>
 			{
 				if (ReferenceEquals(this._loginScreensWindow, window))
 				{
@@ -138,8 +148,8 @@ namespace EveOPreview.View
 			return window;
 		}
 
-		// The "Login screens…" button was clicked (or the search chose a setting inside the window): the window, until it is closed.
-		// focusControl: the name of the control to focus, or null
+		// The Login screens button was clicked (or the search chose a setting inside the window): the window, until it is closed, over the
+		// window that opens it. Typed numbers are taken whichever way it closes. focusControl: the key of the element to focus, or null
 		internal void ShowLoginScreensWindow(string focusControl = null)
 		{
 			if (this._loginScreensWindow != null)
@@ -147,8 +157,24 @@ namespace EveOPreview.View
 				return;
 			}
 
-			LoginScreensForm window = this.BuildLoginScreensWindow();
-			this.RunPopup(window, this.LoginScreensWindowRun, focusControl);
+			Windowless.Pages.LoginScreensWindow window = this.BuildLoginScreensWindow();
+			DialogWindow dialog = window.Dialog;
+			if (focusControl != null)
+			{
+				window.FocusSearchHit(focusControl);
+			}
+
+			this._openPopups.Add(dialog);
+			try
+			{
+				dialog.ShowOver(this.ModalWindowToOpenOver(null) ?? this);
+			}
+			finally
+			{
+				window.CommitNumbers();
+				this._openPopups.Remove(dialog);
+				dialog.Dispose();
+			}
 		}
 	}
 }

@@ -119,15 +119,7 @@ namespace EveOPreview.View
 				Form parentForm = source.FindForm();
 				if (parentForm != null && parentForm != this)
 				{
-					if (string.Equals(parentForm.Name, "CoresForm", StringComparison.OrdinalIgnoreCase))
-					{
-						this.AttachResetMenusToWindow(parentForm, SettingControlEntry.CoresWindow);
-					}
-					else if (string.Equals(parentForm.Name, "LoginScreensForm", StringComparison.OrdinalIgnoreCase))
-					{
-						this.AttachResetMenusToWindow(parentForm, SettingControlEntry.LoginScreensWindow);
-					}
-					else if (string.Equals(parentForm.Name, "CycleGroupsDialog", StringComparison.OrdinalIgnoreCase))
+					if (string.Equals(parentForm.Name, "CycleGroupsDialog", StringComparison.OrdinalIgnoreCase))
 					{
 						this.AttachResetMenusToWindow(parentForm, SettingControlEntry.CycleGroupsWindow);
 					}
@@ -309,11 +301,6 @@ namespace EveOPreview.View
 				}
 			}
 
-			// The second "Show advanced options" box (General) resets the same setting as the one on Setup
-			if (this.ProfileGeneralShowAdvancedCheckBox != null && ReferenceEquals(page, this._profileGeneralPage))
-			{
-				this.AttachResetMenu(this.ProfileGeneralShowAdvancedCheckBox, SettingControls.Entries.First(e => e.PropertyName == "ShowAdvancedOptions" && e.HasSetter));
-			}
 		}
 
 		internal void AttachResetMenusToWindow(Form window, string windowName)
@@ -353,15 +340,7 @@ namespace EveOPreview.View
 
 			foreach (Form owned in this.OwnedForms)
 			{
-				if (owned is CoresForm cores)
-				{
-					this.AttachResetMenusToWindow(cores, SettingControlEntry.CoresWindow);
-				}
-				else if (owned is LoginScreensForm login)
-				{
-					this.AttachResetMenusToWindow(login, SettingControlEntry.LoginScreensWindow);
-				}
-				else if (owned is CycleGroupsDialog cycle)
+				if (owned is CycleGroupsDialog cycle)
 				{
 					this.AttachResetMenusToWindow(cycle, SettingControlEntry.CycleGroupsWindow);
 				}
@@ -464,15 +443,15 @@ namespace EveOPreview.View
 					break;
 				case "MinimizeInactiveClients":
 					this.MinimizeInactiveClients = (bool)entry.DefaultValue;
-					this.OptionChanged_Handler(this.MinimizeInactiveClientsCheckBox, EventArgs.Empty);
+					this.OptionChanged_Handler(this, EventArgs.Empty);
 					break;
 				case "UnminimizeNextInCycle":
 					this.UnminimizeNextInCycle = (bool)entry.DefaultValue;
-					this.OptionChanged_Handler(this.UnminimizeNextInCycleCheckBox, EventArgs.Empty);
+					this.OptionChanged_Handler(this, EventArgs.Empty);
 					break;
 				case "UseLazyMinimize":
 					this.UseLazyMinimize = (bool)entry.DefaultValue;
-					this.OptionChanged_Handler(this.UseLazyMinimizeCheckBox, EventArgs.Empty);
+					this.OptionChanged_Handler(this, EventArgs.Empty);
 					break;
 				case "HideActiveClientThumbnail":
 					this.HideActiveClientThumbnail = (bool)entry.DefaultValue;
@@ -645,26 +624,6 @@ namespace EveOPreview.View
 					this.ClientLabelFont = (Font)entry.DefaultValue;
 					this.ClientLabelFontChanged?.Invoke((Font)entry.DefaultValue);
 					break;
-				case "CaptionOnClientsStyle":
-					this.CaptionOnClientsStyle = ViewCaptionBarStyleConverter.Convert((CaptionBarStyle)entry.DefaultValue);
-					this.OptionChanged_Handler(this.CaptionBarStylePanel, EventArgs.Empty);
-					break;
-				case "WindowsAnimationStyle":
-					MainForm.SetCheckedStyle(this._animationStyleRadios, (int)ViewAnimationStyleConverter.Convert((AnimationStyle)entry.DefaultValue));
-					this.OptionChanged_Handler(this.AnimationStylePanel, EventArgs.Empty);
-					break;
-				case "ThumbnailRefreshPeriod":
-					this.ThumbnailRefreshPeriod = (int)entry.DefaultValue;
-					this.ThumbnailRefreshPeriodChanged?.Invoke((int)entry.DefaultValue);
-					break;
-				case "ThumbnailResizeTimeoutPeriod":
-					this.ThumbnailResizeTimeoutPeriod = (int)entry.DefaultValue;
-					this.ThumbnailResizeTimeoutPeriodChanged?.Invoke((int)entry.DefaultValue);
-					break;
-				case "WineCompatibilityMode":
-					this.EnableWineCompatibilityMode = (bool)entry.DefaultValue;
-					this.EnableWineCompatibilityModeChanged?.Invoke((bool)entry.DefaultValue);
-					break;
 				case "PriorityBoostEnabled":
 					this.PriorityBoostEnabled = (bool)entry.DefaultValue;
 					this.PriorityBoostEnabledChanged?.Invoke((bool)entry.DefaultValue);
@@ -682,36 +641,26 @@ namespace EveOPreview.View
 					this.EveOPriorityHighChanged?.Invoke((bool)entry.DefaultValue);
 					break;
 				case "MinimizeAllClientsHotkeys":
-					this.ResetHotkeyListToDefault(this._minimizeAllControl, ViewHotkeyList.MinimizeAll, entry.DefaultValue);
+					this.ResetHotkeyListToDefault(ViewHotkeyList.MinimizeAll, entry.DefaultValue);
 					break;
 				case "RefreshMinimizedClientsHotkeys":
-					this.ResetHotkeyListToDefault(this._refreshAllControl, ViewHotkeyList.RefreshAll, entry.DefaultValue);
+					this.ResetHotkeyListToDefault(ViewHotkeyList.RefreshAll, entry.DefaultValue);
 					break;
 				case "ToggleHideAllPreviewsHotkeys":
-					this.ResetHotkeyListToDefault(this._hideAllPreviewsControl, ViewHotkeyList.HideAllPreviews, entry.DefaultValue);
+					this.ResetHotkeyListToDefault(ViewHotkeyList.HideAllPreviews, entry.DefaultValue);
 					break;
 				case "ToggleHotkeysHotkeys":
-					this.ResetHotkeyListToDefault(this._toggleHotkeysControl, ViewHotkeyList.ToggleHotkeys, entry.DefaultValue);
+					this.ResetHotkeyListToDefault(ViewHotkeyList.ToggleHotkeys, entry.DefaultValue);
 					break;
 				case "ContextualDisable":
-					if (this._contextualDisableCheckBox != null)
-					{
-						this._contextualDisableCheckBox.Checked = (bool)entry.DefaultValue;
-					}
-					this.HotkeysOffSettingsChanged?.Invoke(this._caretDisableCheckBox?.Checked ?? false, (bool)entry.DefaultValue);
+					this._contextualDisable = (bool)entry.DefaultValue;
+					this.ShowGeneralValues();
+					this.HotkeysOffSettingsChanged?.Invoke(this._caretDisable, this._contextualDisable);
 					break;
 				case "CaretDisable":
-					if (this._caretDisableCheckBox != null)
-					{
-						this._caretDisableCheckBox.Checked = (bool)entry.DefaultValue;
-					}
-					this.HotkeysOffSettingsChanged?.Invoke((bool)entry.DefaultValue, this._contextualDisableCheckBox?.Checked ?? false);
-					break;
-				case "CoreAffinity":
-					this.CoreAffinityEdited((bool)entry.DefaultValue);
-					break;
-				case "DefaultCoreAffinity":
-					this.DefaultCoreAffinityEdited((string)entry.DefaultValue);
+					this._caretDisable = (bool)entry.DefaultValue;
+					this.ShowGeneralValues();
+					this.HotkeysOffSettingsChanged?.Invoke(this._caretDisable, this._contextualDisable);
 					break;
 				case "KeepCharacterAfterLogOff":
 					this.KeepCharacterAfterLogOffEdited((bool)entry.DefaultValue);
@@ -727,7 +676,7 @@ namespace EveOPreview.View
 				case "LoginThumbnailLocation":
 					Point defLoc = (Point)entry.DefaultValue;
 					Point curLoc = this.LoginThumbnailLocation;
-					Point newLoc = entry.ControlName.EndsWith("YNumericEdit", StringComparison.OrdinalIgnoreCase)
+					Point newLoc = entry.ControlName == "num#1"
 						? new Point(curLoc.X, defLoc.Y)
 						: new Point(defLoc.X, curLoc.Y);
 					this.LoginThumbnailLocation = newLoc;
@@ -735,10 +684,6 @@ namespace EveOPreview.View
 					break;
 				case "TellLoginScreensApart":
 					this.TellLoginScreensApartEdited((bool)entry.DefaultValue);
-					if (this._loginScreensWindow != null)
-					{
-						this._loginScreensWindow.TellLoginScreensApartCheckBox.Checked = (bool)entry.DefaultValue;
-					}
 					break;
 				case "CheckForUpdates":
 					this.CheckForUpdatesEdited((bool)entry.DefaultValue);
@@ -851,9 +796,9 @@ namespace EveOPreview.View
 
 		// Reset to default on a global hotkey row: the box shows the default's first key at once, and the presenter resets the whole
 		// list to the default list (extra keys gone), or refuses and pushes the list's first key back
-		private void ResetHotkeyListToDefault(HotkeyInputControl box, ViewHotkeyList list, object defaultValue)
+		private void ResetHotkeyListToDefault(ViewHotkeyList list, object defaultValue)
 		{
-			box?.SetHotkeySilently(GetFirstHotkey(defaultValue));
+			this.SetGlobalHotkey(list, GetFirstHotkey(defaultValue));
 			this.HotkeyListResetRequested?.Invoke(list, (defaultValue as List<string>) ?? new List<string>());
 		}
 
