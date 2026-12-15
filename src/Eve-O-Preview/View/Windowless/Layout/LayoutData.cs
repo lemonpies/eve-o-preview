@@ -407,6 +407,10 @@ namespace EveOPreview.View.Windowless.Layout
 		[JsonProperty("runUnderline")]
 		public bool RunUnderline { get; set; }
 
+		/// <summary>That inline element cuts its own text with an ellipsis (01's title name, .t-name: overflow hidden, text-overflow ellipsis).</summary>
+		[JsonProperty("runEllipsis")]
+		public bool RunEllipsis { get; set; }
+
 		/// <summary>Where the text's growth goes: right, left, down or D1-D3 (the approved readings, 2026-12-06), from the CSS or the page spec's growth table.</summary>
 		[JsonProperty("growth")]
 		public string Growth { get; set; }
