@@ -52,6 +52,7 @@ namespace EveOPreview.View
 		{
 			this._footer = (line, time, profile);
 			this._shell?.ShowFooter(line, time, profile);
+			this._generalShell?.ShowFooter(line, time, profile);
 			this._profilesShell?.ShowFooter(line, time, profile);
 			this._intelShell?.ShowFooter(line, time, profile);
 			this._aboutShell?.ShowFooter(line, time, profile);
@@ -77,6 +78,7 @@ namespace EveOPreview.View
 			this.InitWindowlessShell();
 			this.Controls.Add(this._pageHost);
 			this.Controls.Add(this._shellCanvas);
+			this.Controls.Add(this._generalCanvas);
 			this.Controls.Add(this._profilesCanvas);
 			this.Controls.Add(this._intelCanvas);
 			this.Controls.Add(this._aboutCanvas);
@@ -88,6 +90,13 @@ namespace EveOPreview.View
 		// Selects the page with this key, building it if it is lazy; does nothing for a key no page has
 		public bool ShowPage(string pageName)
 		{
+			if (string.Equals(pageName, MainForm.ProfileGeneralTab, StringComparison.OrdinalIgnoreCase))
+			{
+				// The drawn General page is no page of _pages: its item shows it
+				this.ShowMenuItem(SettingsShell.GeneralItem, null);
+				return true;
+			}
+
 			int index = this._pageLocaleKeys.FindIndex(k => string.Equals(k, pageName, StringComparison.OrdinalIgnoreCase));
 			if (index >= 0)
 			{
@@ -139,12 +148,6 @@ namespace EveOPreview.View
 						case "OverlayTabPage":
 							this.InitOverlayPage();
 							this.UpdateOverlayAdvancedOptions();
-							break;
-						case MainForm.ProfileGeneralTab:
-							this.InitProfileGeneralPage();
-							this._pages[index] = this._profileGeneralPage;
-							this.UpdateProfileGeneralAdvancedOptions();
-							this.RefreshHotkeyListButtons();
 							break;
 					}
 
@@ -302,8 +305,7 @@ namespace EveOPreview.View
 		// The pages whose layout the host runs itself (RunOwnPageLayout)
 		private bool HasOwnPageLayout(UserControl page)
 		{
-			return page == this.GeneralTabPage || page == this.ThumbnailTabPage || page == this.OverlayTabPage
-				|| page == this._profileGeneralPage;
+			return page == this.GeneralTabPage || page == this.ThumbnailTabPage || page == this.OverlayTabPage;
 		}
 
 		private void RunOwnPageLayout(UserControl page)
@@ -319,10 +321,6 @@ namespace EveOPreview.View
 			else if (page == this.OverlayTabPage)
 			{
 				this.UpdateOverlayLayout();
-			}
-			else if (page == this._profileGeneralPage)
-			{
-				this.UpdateProfileGeneralLayout();
 			}
 		}
 
@@ -465,7 +463,7 @@ namespace EveOPreview.View
 			this._pageLocaleKeys.Clear();
 
 			// Page 1: General (what is per profile: switching, performance, EVE windows)
-			this.RegisterProfileGeneralPage();
+			// Page 1: General is the drawn page 01 on its own canvas (MainForm.GeneralCanvas.cs), no page of the host
 
 			// Page 2: Characters
 			this.RegisterCharactersPage();

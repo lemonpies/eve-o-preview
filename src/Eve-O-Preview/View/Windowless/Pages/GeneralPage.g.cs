@@ -76,8 +76,8 @@ namespace EveOPreview.View.Windowless.Pages
 			this._refreshAllKeysButton = this.Find<ButtonElement>("btn:62281b0f62#1");
 			this._hideAllPreviewsKeysButton = this.Find<ButtonElement>("btn:62281b0f62#2");
 			this._toggleHotkeysKeysButton = this.Find<ButtonElement>("btn:62281b0f62#3");
-			this._contextualDisableCheckBox = this.Find<CheckBoxElement>("ck@f18b08687b");
-			this._caretDisableCheckBox = this.Find<CheckBoxElement>("ck@5ef9c9798e");
+			this._contextualDisableCheckBox = this.Find<CheckBoxElement>("ck@5ef9c9798e");
+			this._caretDisableCheckBox = this.Find<CheckBoxElement>("ck@f18b08687b");
 			this._loginScreensButton = this.Find<ButtonElement>("btn:862252ed48");
 			this._keepStackedCheckBox.CheckedChanged += (sender, e) => this.Raise(() => this.KeepStackedChanged?.Invoke(this._keepStackedCheckBox.Checked));
 			this._minimizeInactiveCheckBox.CheckedChanged += (sender, e) => this.Raise(() => this.MinimizeInactiveChanged?.Invoke(this._minimizeInactiveCheckBox.Checked));
@@ -154,10 +154,10 @@ namespace EveOPreview.View.Windowless.Pages
 		/// <summary>btn:62281b0f62#3 clicked.</summary>
 		internal Action ToggleHotkeysKeysClicked { get; set; }
 
-		/// <summary>ck@f18b08687b its value changed by the user.</summary>
+		/// <summary>ck@5ef9c9798e its value changed by the user.</summary>
 		internal Action<bool> ContextualDisableChanged { get; set; }
 
-		/// <summary>ck@5ef9c9798e its value changed by the user.</summary>
+		/// <summary>ck@f18b08687b its value changed by the user.</summary>
 		internal Action<bool> CaretDisableChanged { get; set; }
 
 		/// <summary>btn:862252ed48 clicked.</summary>
@@ -345,28 +345,28 @@ namespace EveOPreview.View.Windowless.Pages
 			set => this._toggleHotkeysKeysButton.Enabled = value;
 		}
 
-		/// <summary>The value of ck@f18b08687b: set without raising ContextualDisableChanged (a drawn view's typed state).</summary>
+		/// <summary>The value of ck@5ef9c9798e: set without raising ContextualDisableChanged (a drawn view's typed state).</summary>
 		internal bool ContextualDisableValue
 		{
 			get => this._contextualDisableCheckBox.Checked;
 			set => this.Quietly(() => this._contextualDisableCheckBox.Checked = value);
 		}
 
-		/// <summary>Whether ck@f18b08687b is enabled (a drawn view's typed state).</summary>
+		/// <summary>Whether ck@5ef9c9798e is enabled (a drawn view's typed state).</summary>
 		internal bool ContextualDisableEnabled
 		{
 			get => this._contextualDisableCheckBox.Enabled;
 			set => this._contextualDisableCheckBox.Enabled = value;
 		}
 
-		/// <summary>The value of ck@5ef9c9798e: set without raising CaretDisableChanged (a drawn view's typed state).</summary>
+		/// <summary>The value of ck@f18b08687b: set without raising CaretDisableChanged (a drawn view's typed state).</summary>
 		internal bool CaretDisableValue
 		{
 			get => this._caretDisableCheckBox.Checked;
 			set => this.Quietly(() => this._caretDisableCheckBox.Checked = value);
 		}
 
-		/// <summary>Whether ck@5ef9c9798e is enabled (a drawn view's typed state).</summary>
+		/// <summary>Whether ck@f18b08687b is enabled (a drawn view's typed state).</summary>
 		internal bool CaretDisableEnabled
 		{
 			get => this._caretDisableCheckBox.Enabled;

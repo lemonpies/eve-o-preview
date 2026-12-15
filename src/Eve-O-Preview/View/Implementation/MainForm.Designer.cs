@@ -57,9 +57,6 @@ namespace EveOPreview.View
 			Label label2;
 			Label label1;
 			System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(MainForm));
-			UseLazyMinimizeCheckBox = new CheckBox();
-			MinimizeInactiveClientsCheckBox = new CheckBox();
-			UnminimizeNextInCycleCheckBox = new CheckBox();
 			EnableClientLayoutTrackingCheckBox = new CheckBox();
 			HideActiveClientThumbnailCheckBox = new CheckBox();
 			ShowThumbnailsAlwaysOnTopCheckBox = new CheckBox();
@@ -131,9 +128,6 @@ namespace EveOPreview.View
 			// GeneralSettingsPanel
 			// 
 			GeneralSettingsPanel.BorderStyle = BorderStyle.FixedSingle;
-			GeneralSettingsPanel.Controls.Add(UseLazyMinimizeCheckBox);
-			GeneralSettingsPanel.Controls.Add(MinimizeInactiveClientsCheckBox);
-			GeneralSettingsPanel.Controls.Add(UnminimizeNextInCycleCheckBox);
 			GeneralSettingsPanel.Controls.Add(EnableClientLayoutTrackingCheckBox);
 			GeneralSettingsPanel.Controls.Add(HideActiveClientThumbnailCheckBox);
 			GeneralSettingsPanel.Controls.Add(ShowThumbnailsAlwaysOnTopCheckBox);
@@ -145,45 +139,6 @@ namespace EveOPreview.View
 			GeneralSettingsPanel.Name = "GeneralSettingsPanel";
 			GeneralSettingsPanel.Size = new Size(503, 323);
 			GeneralSettingsPanel.TabIndex = 18;
-			// 
-			// UseLazyMinimizeCheckBox
-			// 
-			UseLazyMinimizeCheckBox.AutoSize = true;
-			UseLazyMinimizeCheckBox.Checked = true;
-			UseLazyMinimizeCheckBox.CheckState = CheckState.Checked;
-			UseLazyMinimizeCheckBox.Location = new Point(9, 261);
-			UseLazyMinimizeCheckBox.Margin = new Padding(6, 7, 6, 7);
-			UseLazyMinimizeCheckBox.Name = "UseLazyMinimizeCheckBox";
-			UseLazyMinimizeCheckBox.Size = new Size(123, 19);
-			UseLazyMinimizeCheckBox.TabIndex = 32;
-			UseLazyMinimizeCheckBox.Text = "Use lazy minimize";
-			UseLazyMinimizeCheckBox.UseVisualStyleBackColor = true;
-			UseLazyMinimizeCheckBox.CheckedChanged += OptionChanged_Handler;
-			// 
-			// MinimizeInactiveClientsCheckBox
-			// 
-			MinimizeInactiveClientsCheckBox.AutoSize = true;
-			MinimizeInactiveClientsCheckBox.Location = new Point(9, 73);
-			MinimizeInactiveClientsCheckBox.Margin = new Padding(4);
-			MinimizeInactiveClientsCheckBox.Name = "MinimizeInactiveClientsCheckBox";
-			MinimizeInactiveClientsCheckBox.Size = new Size(178, 19);
-			MinimizeInactiveClientsCheckBox.TabIndex = 24;
-			MinimizeInactiveClientsCheckBox.Text = "Minimize inactive EVE clients";
-			MinimizeInactiveClientsCheckBox.UseVisualStyleBackColor = true;
-			MinimizeInactiveClientsCheckBox.CheckedChanged += OptionChanged_Handler;
-			// 
-			// UnminimizeNextInCycleCheckBox
-			// 
-			UnminimizeNextInCycleCheckBox.AutoSize = true;
-			UnminimizeNextInCycleCheckBox.Enabled = false;
-			UnminimizeNextInCycleCheckBox.Location = new Point(27, 94);
-			UnminimizeNextInCycleCheckBox.Margin = new Padding(4);
-			UnminimizeNextInCycleCheckBox.Name = "UnminimizeNextInCycleCheckBox";
-			UnminimizeNextInCycleCheckBox.Size = new Size(254, 19);
-			UnminimizeNextInCycleCheckBox.TabIndex = 25;
-			UnminimizeNextInCycleCheckBox.Text = "Unminimize the next client in the cycle";
-			UnminimizeNextInCycleCheckBox.UseVisualStyleBackColor = true;
-			UnminimizeNextInCycleCheckBox.CheckedChanged += OptionChanged_Handler;
 			// 
 			// EnableClientLayoutTrackingCheckBox
 			// 
@@ -702,8 +657,6 @@ namespace EveOPreview.View
 		private CheckBox EnableActiveClientHighlightCheckBox;
 		private CheckBox ShowThumbnailOverlaysCheckBox;
 		private CheckBox ShowThumbnailFramesCheckBox;
-		private CheckBox MinimizeInactiveClientsCheckBox;
-		private CheckBox UnminimizeNextInCycleCheckBox;
         private CheckBox LockThumbnailLocationCheckbox;
         private CheckBox ThumbnailSnapToGridCheckBox;
         private Label OverlayPositionLabel;
@@ -717,7 +670,6 @@ namespace EveOPreview.View
 		private NumericUpDown OverlayLabelOutlineSizeNumericEdit;
 		private Label OverlayLabelOutlineColourLabel;
 		private ColorSwatch OverlayLabelOutlineColorButton;
-		private CheckBox UseLazyMinimizeCheckBox;
 		private ComboBox ActiveClientOutlineStyleCombo;
 	}
 }

@@ -80,8 +80,8 @@ namespace EveOPreview.View.Windowless.Pages
 		// keys in the window (MainForm.RegisterAllPages), one under the other where an item hosts two
 		private static readonly string[][] Transition =
 		{
-			// General
-			new[] { "ProfileGeneralTabPage" },
+			// General: no old page; the drawn page 01 on its own record's canvas (MainForm.GeneralCanvas.cs)
+			Array.Empty<string>(),
 			// Previews: the old Previews page with the old Overlay page under it
 			new[] { "ThumbnailTabPage", "OverlayTabPage" },
 			// Characters: the old Characters page whole, both its tabs
@@ -127,6 +127,9 @@ namespace EveOPreview.View.Windowless.Pages
 
 		/// <summary>The number of the side menu's drawn items.</summary>
 		public static int ItemCount => SettingsShell.Transition.Length;
+
+		/// <summary>The side menu's General item (01, the 1st drawn item): the drawn page 01, its record's whole window.</summary>
+		public const int GeneralItem = 0;
 
 		/// <summary>The side menu's Profiles item (06, the 6th drawn item): the drawn page 06, its record's whole window.</summary>
 		public const int ProfilesItem = 5;

@@ -47,12 +47,12 @@ namespace EveOPreview.View.Windowless.Pages
 			ViewData view = GeneralPage.Data.View(LoginScreensWindow.ViewName);
 			this._built = dialog.HostView(view, LayoutPass.LocaleText, LoginScreensWindow.WindowName);
 			this.Canvas = dialog.DialogCanvas;
-			this._exclude = this.Find<CheckBoxElement>("ck@39fa96fd2c");
-			this._hide = this.Find<CheckBoxElement>("ck@fa298a6f06");
+			this._exclude = this.Find<CheckBoxElement>("ck@fa298a6f06");
+			this._hide = this.Find<CheckBoxElement>("ck@39fa96fd2c");
 			this._x = this.Find<NumberBoxElement>("num#0");
 			this._y = this.Find<NumberBoxElement>("num#1");
-			this._keep = this.Find<CheckBoxElement>("ck@396b92b5a3");
-			this._tell = this.Find<CheckBoxElement>("ck");
+			this._keep = this.Find<CheckBoxElement>("ck");
+			this._tell = this.Find<CheckBoxElement>("ck@396b92b5a3");
 			this._accounts = this.Find<ButtonElement>("btn:7739789b3f");
 			this._close = this.Find<ButtonElement>("btn.pri:bbfa773e5a");
 			this._closeX = this.Find<ButtonElement>("ms-x@9d75863878");

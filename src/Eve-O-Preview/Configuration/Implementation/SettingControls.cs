@@ -57,7 +57,6 @@ namespace EveOPreview.Configuration
 
 		private const string TextsKeyPrefix = "MainForm.ContentTabControl.";
 
-		public const string CoresWindow = "Cores";
 		public const string LoginScreensWindow = "LoginScreens";
 		public const string CycleGroupsWindow = "CycleGroups";
 
@@ -472,9 +471,7 @@ namespace EveOPreview.Configuration
 		public static IReadOnlyList<SettingControlEntry> ProfileGeneralPageControls =>
 			Entries.Where(e => e.PageName == "ProfileGeneralTabPage" && e.WindowName == null).ToList();
 
-		// The settings inside the CPU cores… and Login screens… windows of the General page
-		public static IReadOnlyList<SettingControlEntry> CoresWindowControls =>
-			Entries.Where(e => e.WindowName == SettingControlEntry.CoresWindow).ToList();
+		// The settings inside the Login screens window of the General page
 
 		public static IReadOnlyList<SettingControlEntry> LoginScreensWindowControls =>
 			Entries.Where(e => e.WindowName == SettingControlEntry.LoginScreensWindow).ToList();
@@ -607,7 +604,7 @@ namespace EveOPreview.Configuration
 			RegisterStartPageControls();
 			RegisterPreviewsPageControls();
 			RegisterOverlayPageControls();
-			RegisterProfileGeneralPageControls();
+			RegisterGeneralPageControls(new ThumbnailConfiguration());
 			RegisterPopupControls();
 			RegisterCharactersPageControls();
 			RegisterHotkeysPageControls();
@@ -633,16 +630,10 @@ namespace EveOPreview.Configuration
 		{
 			ThumbnailConfiguration defaults = new ThumbnailConfiguration();
 
-			Register("MinimizeAllClientsHotkeys", "MinimizeAllKeysButton", "ProfileGeneralTabPage", SettingLevel.Normal, defaults.MinimizeAllClientsHotkeys, c => c.MinimizeAllClientsHotkeys, (c, v) => c.MinimizeAllClientsHotkeys = (List<string>)v, labelControlName: "MinimizeAllLabel");
-			Register("RefreshMinimizedClientsHotkeys", "RefreshAllKeysButton", "ProfileGeneralTabPage", SettingLevel.Normal, defaults.RefreshMinimizedClientsHotkeys, c => c.RefreshMinimizedClientsHotkeys, (c, v) => c.RefreshMinimizedClientsHotkeys = (List<string>)v, labelControlName: "RefreshAllLabel");
-			Register("ToggleHideAllPreviewsHotkeys", "HideAllPreviewsKeysButton", "ProfileGeneralTabPage", SettingLevel.Normal, defaults.ToggleHideAllPreviewsHotkeys, c => c.ToggleHideAllPreviewsHotkeys, (c, v) => c.ToggleHideAllPreviewsHotkeys = (List<string>)v, labelControlName: "HideAllPreviewsLabel");
-			Register("ToggleHotkeysHotkeys", "ToggleHotkeysKeysButton", "ProfileGeneralTabPage", SettingLevel.Normal, defaults.ToggleHotkeysHotkeys, c => c.ToggleHotkeysHotkeys, (c, v) => c.ToggleHotkeysHotkeys = (List<string>)v, labelControlName: "ToggleHotkeysLabel");
 			Register(new SettingControlEntry("CycleGroups", "CycleForwardKeysButton", "CharactersTabPage", SettingLevel.Normal, null, c => c.CycleGroups, labelControlName: "CycleGroupForwardLabel", contextControlName: "CycleGroupsLabel", windowName: SettingControlEntry.CycleGroupsWindow));
 			Register(new SettingControlEntry("CycleGroups", "CycleBackwardKeysButton", "CharactersTabPage", SettingLevel.Normal, null, c => c.CycleGroups, labelControlName: "CycleGroupBackLabel", contextControlName: "CycleGroupsLabel", windowName: SettingControlEntry.CycleGroupsWindow));
 
 			// The two switches that hold the hotkeys back (found by the completeness test)
-			Register("ContextualDisable", "ContextualDisableCheckBox", "ProfileGeneralTabPage", SettingLevel.Normal, defaults.ContextualDisable, c => c.ContextualDisable, (c, v) => c.ContextualDisable = (bool)v);
-			Register("CaretDisable", "CaretDisableCheckBox", "ProfileGeneralTabPage", SettingLevel.Normal, defaults.CaretDisable, c => c.CaretDisable, (c, v) => c.CaretDisable = (bool)v);
 			Register(new SettingControlEntry("CycleGroups", "CycleGroupKeepPlaceCheckBox", "CharactersTabPage", SettingLevel.Normal, null, c => c.CycleGroups, windowName: SettingControlEntry.CycleGroupsWindow));
 		}
 
@@ -724,9 +715,6 @@ namespace EveOPreview.Configuration
 			// The box says "Hide advanced options" (ticked = hidden), so its default state is Off while the setting's default is true
 			Register(new SettingControlEntry("ShowAdvancedOptions", "ShowAdvancedCheckBox", "GeneralTabPage", SettingLevel.Normal, true, c => true, (c, v) => { }, shownInverted: true));
 			Register(new SettingControlEntry("DarkMode", "SegmentOption_0", "GeneralTabPage", SettingLevel.Normal, AppTheme.Dark, c => AppTheme.Dark, (c, v) => { }, labelControlName: "ThemeLabel", windowName: SettingControlEntry.PreferencesWindow));
-			Register("MinimizeInactiveClients", "MinimizeInactiveClientsCheckBox", "ProfileGeneralTabPage", SettingLevel.Normal, defaults.MinimizeInactiveClients, c => c.MinimizeInactiveClients, (c, v) => c.MinimizeInactiveClients = (bool)v);
-			Register("UnminimizeNextInCycle", "UnminimizeNextInCycleCheckBox", "ProfileGeneralTabPage", SettingLevel.Normal, defaults.UnminimizeNextInCycle, c => c.UnminimizeNextInCycle, (c, v) => c.UnminimizeNextInCycle = (bool)v);
-			Register("UseLazyMinimize", "UseLazyMinimizeCheckBox", "ProfileGeneralTabPage", SettingLevel.Normal, defaults.UseLazyMinimize, c => c.UseLazyMinimize, (c, v) => c.UseLazyMinimize = (bool)v);
 			Register("HideActiveClientThumbnail", "HideActiveClientThumbnailCheckBox", "ProfileGeneralTabPage", SettingLevel.Normal, defaults.HideActiveClientThumbnail, c => c.HideActiveClientThumbnail, (c, v) => c.HideActiveClientThumbnail = (bool)v);
 		}
 
@@ -851,28 +839,6 @@ namespace EveOPreview.Configuration
 			Register(new SettingControlEntry("GameLogStatusBleed", "GameLogStatusBleedCheckBox", "OverlayTabPage", SettingLevel.Normal, defaults.GameLogStatusBleed, c => c.GameLogStatusBleed, (c, v) => c.GameLogStatusBleed = (bool)v));
 		}
 
-		// The General page: Switching, Performance, EVE windows and the Advanced card Compatibility and timing
-		private static void RegisterProfileGeneralPageControls()
-		{
-			ThumbnailConfiguration defaults = new ThumbnailConfiguration();
-
-			// Card "EVE windows" (visible), moved from Start through the old Windows and CPU page
-			Register("CaptionOnClientsStyle", "CaptionBarStylePanel", "ProfileGeneralTabPage", SettingLevel.Normal, defaults.CaptionOnClientsStyle, c => c.CaptionOnClientsStyle, (c, v) => c.CaptionOnClientsStyle = (CaptionBarStyle)v, labelControlName: "captionBarStyleLabel");
-			Register("WindowsAnimationStyle", "AnimationStylePanel", "ProfileGeneralTabPage", SettingLevel.Normal, defaults.WindowsAnimationStyle, c => c.WindowsAnimationStyle, (c, v) => c.WindowsAnimationStyle = (AnimationStyle)v, labelControlName: "animationStyleLabel");
-
-			// Advanced card "Compatibility and timing" (3 keys)
-			Register("ThumbnailRefreshPeriod", "ThumbnailRefreshPeriodNumericEdit", "ProfileGeneralTabPage", SettingLevel.Advanced, defaults.ThumbnailRefreshPeriod, c => c.ThumbnailRefreshPeriod, (c, v) => c.ThumbnailRefreshPeriod = (int)v, labelControlName: "ThumbnailRefreshPeriodLabel");
-			Register("ThumbnailResizeTimeoutPeriod", "ThumbnailResizeTimeoutPeriodNumericEdit", "ProfileGeneralTabPage", SettingLevel.Advanced, defaults.ThumbnailResizeTimeoutPeriod, c => c.ThumbnailResizeTimeoutPeriod, (c, v) => c.ThumbnailResizeTimeoutPeriod = (int)v, labelControlName: "ThumbnailResizeTimeoutPeriodLabel");
-			Register("WineCompatibilityMode", "EnableWineCompatibilityModeCheckBox", "ProfileGeneralTabPage", SettingLevel.Advanced, defaults.EnableWineCompatibilityMode, c => c.EnableWineCompatibilityMode, (c, v) => c.EnableWineCompatibilityMode = (bool)v);
-
-			// Card "Performance": the priority boost (the one for the next client in the cycle is Advanced), Unminimize the next
-			// client (with the Switching card's entries above) and Keep stack order, which was JSON-only before
-			Register("PriorityBoostEnabled", "PriorityBoostEnabledCheckBox", "ProfileGeneralTabPage", SettingLevel.Normal, defaults.PriorityBoostEnabled, c => c.PriorityBoostEnabled, (c, v) => c.PriorityBoostEnabled = (bool)v);
-			Register("PriorityBoostNextInCycle", "PriorityBoostNextInCycleCheckBox", "ProfileGeneralTabPage", SettingLevel.Advanced, defaults.PriorityBoostNextInCycle, c => c.PriorityBoostNextInCycle, (c, v) => c.PriorityBoostNextInCycle = (bool)v);
-			Register("CycleKeepStackOrder", "CycleKeepStackOrderCheckBox", "ProfileGeneralTabPage", SettingLevel.Normal, defaults.CycleKeepStackOrder, c => c.CycleKeepStackOrder, (c, v) => c.CycleKeepStackOrder = (bool)v);
-			Register("EveOPriorityHigh", "EveOPriorityHighCheckBox", "ProfileGeneralTabPage", SettingLevel.Advanced, defaults.EveOPriorityHigh, c => c.EveOPriorityHigh, (c, v) => c.EveOPriorityHigh = (bool)v);
-		}
-
 		// The settings inside the two windows of the Characters page. The locale keys are those of the Characters page; the search opens
 		// the window (SettingControlEntry.WindowName) after the page
 		private static void RegisterPopupControls()
@@ -880,21 +846,11 @@ namespace EveOPreview.Configuration
 			ThumbnailConfiguration defaults = new ThumbnailConfiguration();
 
 			// "Cores…": Enforce Core Affinity and the default mask
-			Register(new SettingControlEntry("CoreAffinity", "CoreAffinityCheckBox", "ProfileGeneralTabPage", SettingLevel.Normal, defaults.CoreAffinity, c => c.CoreAffinity, (c, v) => c.CoreAffinity = (bool)v, windowName: SettingControlEntry.CoresWindow, localePageName: "CharactersTabPage"));
-			Register(new SettingControlEntry("DefaultCoreAffinity", "DefaultCoreAffinityPicker", "ProfileGeneralTabPage", SettingLevel.Normal, defaults.DefaultCoreAffinity, c => c.DefaultCoreAffinity, (c, v) => c.DefaultCoreAffinity = (string)v, labelControlName: "DefaultCoreAffinityLabel", windowName: SettingControlEntry.CoresWindow, localePageName: "CharactersTabPage"));
 
 			// "Login screens…": 4 profile keys visible and 1 Advanced, and the two app-wide settings
-			Register(new SettingControlEntry("KeepCharacterAfterLogOff", "KeepCharacterAfterLogOffCheckBox", "ProfileGeneralTabPage", SettingLevel.Normal, defaults.KeepCharacterAfterLogOff, c => c.KeepCharacterAfterLogOff, (c, v) => c.KeepCharacterAfterLogOff = (bool)v, windowName: SettingControlEntry.LoginScreensWindow, localePageName: "CharactersTabPage"));
-			Register(new SettingControlEntry("ExcludeLoginScreensTogether", "ExcludeLoginScreensTogetherCheckBox", "ProfileGeneralTabPage", SettingLevel.Normal, defaults.ExcludeLoginScreensTogether, c => c.ExcludeLoginScreensTogether, (c, v) => c.ExcludeLoginScreensTogether = (bool)v, windowName: SettingControlEntry.LoginScreensWindow, localePageName: "CharactersTabPage"));
-			Register(new SettingControlEntry("HideLoginClientThumbnail", "HideLoginClientThumbnailCheckBox", "ProfileGeneralTabPage", SettingLevel.Normal, defaults.HideLoginClientThumbnail, c => c.HideLoginClientThumbnail, (c, v) => c.HideLoginClientThumbnail = (bool)v, windowName: SettingControlEntry.LoginScreensWindow, localePageName: "CharactersTabPage"));
-			Register(new SettingControlEntry("LoginScreenCharacters", "LoginScreensButton", "ProfileGeneralTabPage", SettingLevel.Normal, defaults.LoginScreenCharacters, c => c.LoginScreenCharacters, (c, v) => c.LoginScreenCharacters = (List<string>)v, windowName: SettingControlEntry.LoginScreensWindow, localePageName: "CharactersTabPage"));
-			Register(new SettingControlEntry("LoginThumbnailLocation", "LoginThumbnailLocationXNumericEdit", "ProfileGeneralTabPage", SettingLevel.Advanced, defaults.LoginThumbnailLocation, c => c.LoginThumbnailLocation, (c, v) => c.LoginThumbnailLocation = new Point(((Point)v).X, c.LoginThumbnailLocation.Y), labelControlName: "LoginThumbnailLocationXLabel", contextControlName: "LoginPreviewsGroupBox", windowName: SettingControlEntry.LoginScreensWindow, localePageName: "CharactersTabPage"));
-			Register(new SettingControlEntry("LoginThumbnailLocation", "LoginThumbnailLocationYNumericEdit", "ProfileGeneralTabPage", SettingLevel.Advanced, defaults.LoginThumbnailLocation, c => c.LoginThumbnailLocation, (c, v) => c.LoginThumbnailLocation = new Point(c.LoginThumbnailLocation.X, ((Point)v).Y), labelControlName: "LoginThumbnailLocationYLabel", contextControlName: "LoginPreviewsGroupBox", windowName: SettingControlEntry.LoginScreensWindow, localePageName: "CharactersTabPage"));
 
 			// App-wide settings (the app settings file, not the profile): the registry reads the profile, so, as for DarkMode, the
-			// getter answers the default
-			Register(new SettingControlEntry("TellLoginScreensApart", "TellLoginScreensApartCheckBox", "ProfileGeneralTabPage", SettingLevel.Normal, false, c => false, (c, v) => { }, windowName: SettingControlEntry.LoginScreensWindow, localePageName: "CharactersTabPage"));
-			// The update check at start, app-wide, in the Preferences window; on by default
+			// getter answers the default The update check at start, app-wide, in the Preferences window; on by default
 			Register(new SettingControlEntry("CheckForUpdates", "CheckForUpdatesCheckBox", "GeneralTabPage", SettingLevel.Normal, true, c => true, (c, v) => { }, windowName: SettingControlEntry.PreferencesWindow));
 		}
 	}

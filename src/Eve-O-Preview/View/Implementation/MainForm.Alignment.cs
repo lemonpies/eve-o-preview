@@ -130,7 +130,6 @@ namespace EveOPreview.View
 			{
 				if (!label.AutoSize)
 				{
-					this.UpdateGlobalHotkeyLabelWidth(label);
 					if (width > 0)
 					{
 						label.Width = width;
