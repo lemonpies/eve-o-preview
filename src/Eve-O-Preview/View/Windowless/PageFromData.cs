@@ -471,6 +471,7 @@ namespace EveOPreview.View.Windowless
 						GlyphPx = data.GlyphPx,
 						GlyphBold = data.GlyphBold,
 						RecordedLook = style == ButtonStyle.Bare ? PageFromData.BareLookOf(data) : null,
+						OwnLook = style == ButtonStyle.Normal ? PageFromData.OwnLookOf(data) : null,
 					};
 					PageFromData.TakeDisabledLook(button, data);
 					return button;

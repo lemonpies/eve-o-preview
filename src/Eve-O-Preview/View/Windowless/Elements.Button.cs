@@ -62,6 +62,17 @@ namespace EveOPreview.View.Windowless
 		/// </summary>
 		public BareLook RecordedLook { get; set; }
 
+		/// <summary>
+		/// The look a Normal button's record draws it in at rest where its colours are its own, not the generic button's (04's .btn.ico-xs,
+		/// .ico-add and .ico-rem: E1): its fill, border, glyph or text ink and radius; hover, pressed and disabled keep their state looks
+		/// over it. Null: the fixed look (ButtonBack, ButtonBorder, ButtonText at ButtonRadius)
+		/// </summary>
+		public BareLook OwnLook { get; set; }
+
+		/// <summary>The radius the button paints at: a bare button's recorded radius (else BareRadius), a Normal button's own (else ButtonRadius).</summary>
+		public float PaintRadius => this.Style == ButtonStyle.Bare ? this.RecordedLook?.Radius ?? BareRadius
+			: this.Style == ButtonStyle.Normal && this.OwnLook != null ? this.OwnLook.Radius : ButtonRadius;
+
 		/// <summary>A glyph of the glyph rule in place of a text (00's small "▲" button), centred, at its CSS size and weight; or null.</summary>
 		public string Glyph { get; set; }
 
@@ -87,7 +98,7 @@ namespace EveOPreview.View.Windowless
 
 		// 00 section 2 draws the outer ring on every button: text buttons (2981), icon-only ones (2985), the title bar's (2989) and a dialog's
 		// close x (4579), round the button at its own radius
-		internal override (RectangleF Bounds, float Radius)? FocusTarget => (this.Bounds, this.Style == ButtonStyle.Bare ? BareRadius : ButtonRadius);
+		internal override (RectangleF Bounds, float Radius)? FocusTarget => (this.Bounds, this.Style == ButtonStyle.Bare ? BareRadius : this.PaintRadius);
 
 		/// <summary>The state looks' variant where the style alone doesn't say it (a dialog's close x: "DialogClose"); null: from the style.</summary>
 		public string LookVariant { get; set; }
@@ -282,6 +293,8 @@ namespace EveOPreview.View.Windowless
 				ButtonStyle.Danger => (Token.DangerBack, Token.DangerBorder, Token.DangerText),
 				// No fill or border at rest: only the glyph's token is drawn
 				ButtonStyle.Bare => (Token.TitleButtonGlyph, Token.TitleButtonGlyph, Token.TitleButtonGlyph),
+				// A Normal button in its record's own colours at rest (E1), each the generic one where the record names none
+				_ when this.OwnLook is BareLook mine => (mine.Fill ?? Token.ButtonBack, mine.Border ?? Token.ButtonBorder, mine.Ink ?? Token.ButtonText),
 				_ => (Token.ButtonBack, Token.ButtonBorder, Token.ButtonText),
 			};
 			if (disabled && this.Style != ButtonStyle.Bare)
@@ -334,7 +347,7 @@ namespace EveOPreview.View.Windowless
 				return;
 			}
 
-			context.Box(this.Bounds, ButtonRadius, fill, border);
+			context.Box(this.Bounds, this.PaintRadius, fill, border);
 			if (this.Glyph != null)
 			{
 				context.GlyphText(this.Glyph, this.GlyphPx, this.GlyphBold, text, this.Bounds);
@@ -364,7 +377,10 @@ namespace EveOPreview.View.Windowless
 		}
 	}
 
-	/// <summary>A bare button's recorded look (ButtonElement.RecordedLook): its fill, its border all round or its sides, its radius and its glyph's ink.</summary>
+	/// <summary>
+	/// A button's recorded look (ButtonElement.RecordedLook of a bare button, OwnLook of a Normal one): its fill, its border all round or its
+	/// sides, its radius and its glyph's ink
+	/// </summary>
 	public sealed class BareLook
 	{
 		public Token? Fill { get; set; }

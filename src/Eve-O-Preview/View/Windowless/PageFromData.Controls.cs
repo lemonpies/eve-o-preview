@@ -87,6 +87,25 @@ namespace EveOPreview.View.Windowless
 			return new BareLook { Fill = fill, Border = border, Sides = sides, Radius = data.Radius?[0] ?? 0f, Ink = ink };
 		}
 
+		// A Normal button's own look as its record draws it at rest (E1: 04's .btn.ico-xs, .ico-add, .ico-rem): its fill, border, text ink (its
+		// own or its drawn parts', as BareLookOf) and radius; null where those are the generic button's tokens (it paints the fixed look, as
+		// before). A button the record draws disabled (.ico-xs.dis) keeps its look's colours (its disabled colours are TakeDisabledLook's, not a
+		// look at rest) and takes only its radius, where that is not the generic button's
+		private static BareLook OwnLookOf(ElementData data)
+		{
+			if (data.State == nameof(ElementStates.Disabled))
+			{
+				float drawn = data.Radius?[0] ?? ButtonElement.ButtonRadius;
+				return drawn == ButtonElement.ButtonRadius ? null : new BareLook { Radius = drawn };
+			}
+
+			Token? fill = PageFromData.TokenOf(data, "fill");
+			Token? border = PageFromData.TokenOf(data, "border");
+			Token? ink = PageFromData.TokenOf(data, "text") ?? PageFromData.DrawnParts(data).Select(d => PageFromData.TokenOf(d, "text")).FirstOrDefault(t => t.HasValue);
+			bool generic = (fill ?? Token.ButtonBack) == Token.ButtonBack && (border ?? Token.ButtonBorder) == Token.ButtonBorder && (ink ?? Token.ButtonText) == Token.ButtonText;
+			return generic ? null : new BareLook { Fill = fill, Border = border, Radius = data.Radius?[0] ?? ButtonElement.ButtonRadius, Ink = ink };
+		}
+
 		private static IEnumerable<ElementData> DrawnParts(ElementData data)
 		{
 			return data.Descendants().Skip(1).Where(d => d.DrawnBy == data.Name);
