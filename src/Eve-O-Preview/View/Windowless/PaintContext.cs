@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Globalization;
+using System.Linq;
 
 namespace EveOPreview.View.Windowless
 {
@@ -207,6 +208,85 @@ namespace EveOPreview.View.Windowless
 			return true;
 		}
 
+		/// <summary>
+		/// Whether a text run holds only symbols the mock-ups' font lacks (E2: 04's grip "⋮⋮", the hint lines' "▲", "▼" and "−"): every character
+		/// a Unicode symbol at or past U+2100, so not InMockupFont, and no letter, digit, punctuation or space. The browser draws such a run in
+		/// its fallback font, as the glyph rule does
+		/// </summary>
+		public static bool SymbolsOnly(string text)
+		{
+			if (string.IsNullOrEmpty(text) || EngineFonts.InMockupFont(text))
+			{
+				return false;
+			}
+
+			foreach (char c in text)
+			{
+				UnicodeCategory category = char.GetUnicodeCategory(c);
+				if (c < '℀' || (category != UnicodeCategory.MathSymbol && category != UnicodeCategory.OtherSymbol && category != UnicodeCategory.ModifierSymbol
+					&& category != UnicodeCategory.CurrencySymbol))
+				{
+					return false;
+				}
+			}
+
+			return true;
+		}
+
+		/// <summary>
+		/// The font a text run is measured and drawn in (E2): a run of symbols only (SymbolsOnly) in the font Edge falls back to (SymbolRunFont)
+		/// at its role's size and weight; any other run in its role's font, italic where asked. Kept: never disposed by the caller
+		/// </summary>
+		public static Font RunFont(string text, FontRole role, float scale, string language, bool italic = false)
+		{
+			if (EngineFonts.SymbolsOnly(text))
+			{
+				return EngineFonts.SymbolRunFont(text, EngineFonts.SizePx(role), EngineFonts.IsBold(role), scale);
+			}
+
+			return italic ? EngineFonts.Italic(role, scale, language) : EngineFonts.Get(role, scale, language);
+		}
+
+		/// <summary>The first fallback of the mock-ups' stack ("Microsoft Sans Serif", sans-serif) in Edge.</summary>
+		public const string ArialFamily = "Arial";
+
+		/// <summary>Edge's fallback for the mathematical operators (U+2200-22FF) Arial lacks: 04's grip "⋮⋮".</summary>
+		public const string MathFamily = "Cambria Math";
+
+		/// <summary>
+		/// The symbols at or past U+2100 Arial has (its cmap, the WGL4 set): a run of these only is drawn in Arial, as Edge falls back from the
+		/// mock-ups' font (E2: "▲", "▼" and "−" measured 10.56, 10.56 and 6.23 px in Edge, Arial's widths)
+		/// </summary>
+		public const string ArialSymbols = "℅№℗™℮⅍←↑→↓↔↕↨∂∆∏∑−∕∙√∞∟∩∫≈≠≡≤≥⌂⌐⌠⌡─│┌┐└┘├┤┬┴┼═║╒╓╔╕╖╗╘╙╚╛╜╝╞╟╠╡╢╣╤╥╦╧╨╩╪╫╬▀▄█▌▐░▒▓■□▪▫▬▲►▼◄◊○◌●◘◙◦☺☻☼♀♂♠♣♥♦♪♫♯";
+
+		[ThreadStatic]
+		private static Dictionary<(string, float, bool), Font> _runFonts;
+
+		/// <summary>
+		/// The font a run of symbols only is drawn in, as Edge falls back (E2): Arial when it has every character (ArialSymbols), else Cambria
+		/// Math when every character is a mathematical operator (U+2200-22FF), else the glyph rule's font (GlyphFont), at a px size (100 %)
+		/// times a scale; kept: never disposed by the caller
+		/// </summary>
+		public static Font SymbolRunFont(string text, float sizePx, bool bold, float scale)
+		{
+			string family = text.All(c => EngineFonts.ArialSymbols.IndexOf(c) >= 0) ? EngineFonts.ArialFamily
+				: text.All(c => c >= '\u2200' && c <= '\u22FF') ? EngineFonts.MathFamily : null;
+			if (family == null)
+			{
+				return EngineFonts.GlyphFont(text, sizePx, bold, scale);
+			}
+
+			Dictionary<(string, float, bool), Font> fonts = EngineFonts._runFonts ??= new Dictionary<(string, float, bool), Font>();
+			float px = sizePx * scale;
+			if (!fonts.TryGetValue((family, px, bold), out Font font))
+			{
+				font = new Font(family, px, bold ? FontStyle.Bold : FontStyle.Regular, GraphicsUnit.Pixel);
+				fonts[(family, px, bold)] = font;
+			}
+
+			return font;
+		}
+
 		/// <summary>The font a glyph of the glyph rule is drawn in, at a px size (100 %) times a scale; kept: never disposed by the caller.</summary>
 		public static Font GlyphFont(string glyph, float sizePx, bool bold, float scale)
 		{
@@ -317,6 +397,12 @@ namespace EveOPreview.View.Windowless
 		public Font Font(FontRole role)
 		{
 			return EngineFonts.Get(role, this.Scale, this.Language);
+		}
+
+		/// <summary>The font a text run is drawn: its role's, or Edge's fallback for a run of symbols only (EngineFonts.RunFont, E2).</summary>
+		public Font RunFont(string text, FontRole role, bool italic = false)
+		{
+			return EngineFonts.RunFont(text, role, this.Scale, this.Language, italic);
 		}
 
 		/// <summary>The font of a role, italic where asked (text.italic).</summary>

@@ -208,7 +208,8 @@ namespace EveOPreview.View.Windowless.Layout
 
 			if (!TextRuns._olderWidths.TryGetValue(key, out width))
 			{
-				width = MockupText.Width(text, this._italic ? EngineFonts.Italic(role, this._scale, key.Item3) : EngineFonts.Get(role, this._scale, key.Item3), this._spacing * this._scale) / this._scale;
+				// a run of symbols only in Edge's fallback font, as it is drawn (E2)
+				width = MockupText.Width(text, EngineFonts.RunFont(text, role, this._scale, key.Item3, this._italic), this._spacing * this._scale) / this._scale;
 			}
 
 			if (widths.Count >= WidthsCap)

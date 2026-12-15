@@ -79,14 +79,16 @@ namespace EveOPreview.View.Windowless
 		[ThreadStatic]
 		private static Graphics _measuring;
 
-		// Microsoft YaHei and Tahoma have a bold face of their own, which the browser uses (Tahoma: 00's bold "■", EngineFonts.SquareFamily)
+		// Microsoft YaHei, Tahoma and Arial have a bold face of their own, which the browser uses (Tahoma: 00's bold "■", EngineFonts.SquareFamily;
+		// Arial: a bold run of symbols only, EngineFonts.SymbolRunFont, E2)
 		private static bool HasOwnBold(Font font)
 		{
 			return string.Equals(font.FontFamily.Name, ChineseFamily, StringComparison.OrdinalIgnoreCase)
-				|| string.Equals(font.FontFamily.Name, EngineFonts.SquareFamily, StringComparison.OrdinalIgnoreCase);
+				|| string.Equals(font.FontFamily.Name, EngineFonts.SquareFamily, StringComparison.OrdinalIgnoreCase)
+				|| string.Equals(font.FontFamily.Name, EngineFonts.ArialFamily, StringComparison.OrdinalIgnoreCase);
 		}
 
-		/// <summary>Whether a bold text is the regular face drawn twice (every family but Microsoft YaHei and Tahoma, whose bold faces the browser uses).</summary>
+		/// <summary>Whether a bold text is the regular face drawn twice (every family but Microsoft YaHei, Tahoma and Arial, whose bold faces the browser uses).</summary>
 		public static bool SyntheticBold(Font font)
 		{
 			return font.Bold && !MockupText.HasOwnBold(font);
