@@ -396,8 +396,11 @@ namespace EveOPreview.View.Windowless.Layout
 				else if (widest > content + 0.5f)
 				{
 					string entry = FormattableString.Invariant($"{view}/{text.Name}: \"{text.Text.English}\" needs {widest:0.##} px, has {content:0.##} px");
-					// a title whose name run cuts itself with an ellipsis is cut in the name (A)
-					if ((text.Text.Sample && text.Text.Ellipsis) || text.Data.Children.Any(c => c.RunEllipsis))
+					// a title whose name run cuts itself with an ellipsis is cut user data only when its room holds the fixed words and the
+					// name's end mark; else it is a cut text (A and 62)
+					TextRuns held = this.Runs(text);
+					bool nameCut = held.CuttableRuns > 0f && widest - held.CuttableRuns + held.CuttableFloor <= content + 0.5f;
+					if ((text.Text.Sample && text.Text.Ellipsis) || nameCut)
 					{
 						report.UserDataCut.Add(entry);
 					}
