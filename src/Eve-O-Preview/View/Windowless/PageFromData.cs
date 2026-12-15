@@ -663,8 +663,9 @@ namespace EveOPreview.View.Windowless
 			bool root = data.Parent == null;
 			bool scrolls = data.ScrollPastCeiling || PageFromData.ScrollsInFrame(data);
 			// A collapsed table is one: it paints its cells' borders over them (TakeCollapsedBorders)
+			bool glyph = data.Glyph != null && data.Icon == null;
 			if (fill == null && border == null && data.Shadow == null && data.BorderSides == null && !root && !scrolls && data.Text == null
-				&& data.Opacity == null && !data.Collapse)
+				&& data.Opacity == null && !data.Collapse && !glyph)
 			{
 				return null;
 			}
@@ -692,6 +693,16 @@ namespace EveOPreview.View.Windowless
 			box.TextNamePart = names?.Source;
 			box.TextStrike = data.Text?.Strike == true;
 			(box.Border, box.Sides) = PageFromData.BorderOf(data, border);
+			if (glyph)
+			{
+				// A box with a glyph of the glyph rule draws it in its text token over its fill and borders (04's "#" header cell; E3)
+				box.Glyph = data.Glyph;
+				box.GlyphPx = data.GlyphPx;
+				box.GlyphBold = data.GlyphBold;
+				box.GlyphInk = PageFromData.TokenOf(data, "text") ?? Token.Text;
+				box.GlyphInsets = Enumerable.Range(0, 4).Select(side => data.PadAt(side) + data.BorderAt(side)).ToArray();
+			}
+
 			return box;
 		}
 

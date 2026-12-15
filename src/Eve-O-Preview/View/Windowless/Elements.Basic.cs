@@ -49,6 +49,21 @@ namespace EveOPreview.View.Windowless
 		public Token? TextInk { get; set; }
 
 		/// <summary>
+		/// A glyph of the glyph rule the box draws itself (04's "#" header cell .c: E3), in GlyphInk over its own fill and borders, centred
+		/// in its content box (GlyphInsets inside its bounds); null: none
+		/// </summary>
+		public string Glyph { get; set; }
+
+		public float GlyphPx { get; set; }
+
+		public bool GlyphBold { get; set; }
+
+		public Token GlyphInk { get; set; } = Token.Text;
+
+		/// <summary>The content box's insets inside the bounds (padding and border: top, right, bottom, left), where the glyph is centred.</summary>
+		public float[] GlyphInsets { get; set; }
+
+		/// <summary>
 		/// The box's text is user data (a name, a key) the record draws cut with "…": it is cut where the box's room for text ends, this far
 		/// inside its right edge (padding and border), the end mark inside it. Null: never cut
 		/// </summary>
@@ -111,6 +126,12 @@ namespace EveOPreview.View.Windowless
 			}
 
 			BoxElement.PaintSides(context, this.Bounds, this.Sides, this.Dashed, this.Radius);
+			if (this.Glyph != null)
+			{
+				float[] inset = this.GlyphInsets ?? new float[4];
+				RectangleF content = RectangleF.FromLTRB(this.Bounds.Left + inset[3], this.Bounds.Top + inset[0], this.Bounds.Right - inset[1], this.Bounds.Bottom - inset[2]);
+				context.GlyphText(this.Glyph, this.GlyphPx, this.GlyphBold, this.GlyphInk, content);
+			}
 		}
 
 		internal override void PaintAfterChildren(PaintContext context)
