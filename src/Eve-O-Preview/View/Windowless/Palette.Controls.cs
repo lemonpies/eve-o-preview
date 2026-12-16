@@ -11,6 +11,9 @@ namespace EveOPreview.View.Windowless
 	/// </summary>
 	public sealed partial class Palette
 	{
+		/// <summary>No paint: a table cell of a row lifted by a drag lets the row's own lifted box show through (.1).</summary>
+		internal static readonly Ink SeeThrough = Ink.State(Color.Transparent, Color.Transparent);
+
 		/// <summary>The colour a share f of the way from a to b (a CSS transition between two colours).</summary>
 		public static Color Mix(Color a, Color b, float f)
 		{
