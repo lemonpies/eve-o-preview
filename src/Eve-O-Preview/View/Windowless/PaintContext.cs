@@ -192,9 +192,9 @@ namespace EveOPreview.View.Windowless
 		private static Dictionary<(float, bool), Font> _glyphs;
 
 		/// <summary>
-		/// Whether a glyph of the glyph rule is drawn in the mock-ups' own font: Microsoft Sans Serif has Latin and the general punctuation
-		/// (below U+2100: "#", "+", "—"); for any other symbol the browser falls back: to Tahoma for 00's "■" (SquareFamily), else to Arial,
-		/// Cambria Math or Segoe UI Symbol (SymbolRunFont; ruling (5))
+		/// Whether a glyph of the glyph rule is drawn in the mock-ups' own font: Microsoft Sans Serif has Latin and the general punctuation (below
+		/// U+2100: "#", "+", "—"); for any other symbol the browser falls back: to Tahoma for 00's "■" (SquareFamily), else to Cambria Math for the
+		/// mathematical operators U+2200-22FF, else Segoe UI Symbol (GlyphFont; ruling (5), round 2)
 		/// </summary>
 		public static bool InMockupFont(string glyph)
 		{
@@ -275,7 +275,7 @@ namespace EveOPreview.View.Windowless
 		/// <summary>
 		/// The font a run of symbols only is drawn in, as Edge falls back (E2): Arial when it has every character (ArialSymbols), else Cambria
 		/// Math when every character is a mathematical operator (U+2200-22FF), else Segoe UI Symbol (SymbolFamily), at a px size (100 %) times a
-		/// scale; the glyph rule's symbols past U+2100 take it too (GlyphFont); kept: never disposed by the caller
+		/// scale; the glyph rule's mathematical operators take it too (GlyphFont); kept: never disposed by the caller
 		/// </summary>
 		public static Font SymbolRunFont(string text, float sizePx, bool bold, float scale)
 		{
@@ -314,9 +314,9 @@ namespace EveOPreview.View.Windowless
 
 			if (!EngineFonts.InMockupFont(glyph))
 			{
-				// past U+2100, the family Edge falls back to (ruling (5): 04's grips "⋮⋮" in Cambria Math, its buttons' "▲" in Arial; "✓"
-				// stays Segoe UI Symbol)
-				return EngineFonts.SymbolRunFont(glyph, sizePx, bold, scale);
+				// past U+2100: Cambria Math for the mathematical operators (04's grips "⋮⋮"), Segoe UI Symbol for every other symbol ("▲", "✓"),
+				// never Arial (ruling (5), round 2). Text runs keep SymbolRunFont's Arial first
+				return glyph.All(c => c >= '\u2200' && c <= '\u22FF') ? EngineFonts.SymbolRunFont(glyph, sizePx, bold, scale) : EngineFonts.Symbol(sizePx, bold, scale);
 			}
 
 			return EngineFonts.MockupFamily(sizePx, bold, scale);
