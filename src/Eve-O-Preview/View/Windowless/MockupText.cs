@@ -320,6 +320,39 @@ namespace EveOPreview.View.Windowless
 		}
 
 		/// <summary>
+		/// A regular line of glyphs on a baseline (device px), its left at x, with its CSS letter-spacing in device px (0: none): a fallback
+		/// symbol drawn where the browser stands it, on its line's baseline (FallbackBaseline; ruling (5), round 3)
+		/// </summary>
+		public static void DrawGlyphs(Graphics g, string text, Font font, Color color, float x, float baseline, float spacing)
+		{
+			if (string.IsNullOrEmpty(text))
+			{
+				return;
+			}
+
+			TextRenderingHint hint = g.TextRenderingHint;
+			try
+			{
+				g.TextRenderingHint = Hint;
+				float cell = font.GetHeight(g) * 2f;
+				float top = baseline - Ascent(font, g);
+				StringFormat format = LineFormat(false);
+				using (SolidBrush brush = new SolidBrush(color))
+				{
+					foreach (string piece in spacing == 0f ? new[] { text } : text.Select(c => c.ToString()))
+					{
+						g.DrawString(piece, font, brush, new RectangleF(x, top, 100000f, cell), format);
+						x += MockupText.Width(piece, font) + spacing;
+					}
+				}
+			}
+			finally
+			{
+				g.TextRenderingHint = hint;
+			}
+		}
+
+		/// <summary>
 		/// A synthetic-bold line of glyphs on a baseline (device px), its left at x, with its CSS letter-spacing in device px (0: none): the regular
 		/// face drawn four times, half the bold offset left and right of x and a quarter of it above and below the baseline, as the browser grows a
 		/// synthetic bold symbol's outline (Edge's bold 9 px "✓" is 8 x 8 px where the regular face is 7 x 7). Half the offset above and below drew

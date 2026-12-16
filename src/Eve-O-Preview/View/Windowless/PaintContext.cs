@@ -682,10 +682,36 @@ namespace EveOPreview.View.Windowless
 			this.Glyph(glyph, EngineFonts.Symbol(sizePx, bold, this.Scale), sizePx, color, logical);
 		}
 
-		/// <summary>A glyph of the glyph rule (a symbols-only text no kind draws) centred in a logical rectangle, in its font (EngineFonts.GlyphFont).</summary>
+		/// <summary>
+		/// A glyph of the glyph rule (a symbols-only text no kind draws) centred in a logical rectangle, in its font (EngineFonts.GlyphFont); a regular
+		/// one in Segoe UI Symbol on its line's baseline (RegularSymbol)
+		/// </summary>
 		public void GlyphText(string glyph, float sizePx, bool bold, Ink color, RectangleF logical, float spacing = 0f)
 		{
-			this.Glyph(glyph, EngineFonts.GlyphFont(glyph, sizePx, bold, this.Scale), sizePx, color, logical, spacing);
+			Font font = EngineFonts.GlyphFont(glyph, sizePx, bold, this.Scale);
+			if (!font.Bold && string.Equals(font.FontFamily.Name, EngineFonts.SymbolFamily, StringComparison.OrdinalIgnoreCase))
+			{
+				this.RegularSymbol(glyph, font, sizePx, color, logical, spacing);
+				return;
+			}
+
+			this.Glyph(glyph, font, sizePx, color, logical, spacing);
+		}
+
+		/// <summary>
+		/// A regular symbol of the glyph rule in Segoe UI Symbol (04's "▲") where Edge draws it (ruling (5), round 3): centred on its advance as
+		/// Glyph centres it, and on the baseline of its box's own line, the line Glyph centres (CSS line height 1, the mock-ups' .btn.ico-xs), laid
+		/// out in the mock-ups' font with the fallback glyph standing on it (MockupText.FallbackBaseline), as BoldSymbol stands the bold tick.
+		/// Context.Glyph's callers (the drop-down and tray ticks, the number box arrows, the accordion mark) keep Glyph's centred line
+		/// </summary>
+		private void RegularSymbol(string glyph, Font font, float sizePx, Ink color, RectangleF logical, float spacing)
+		{
+			float width = MockupText.Width(glyph, font, spacing * this.Scale);
+			float line = sizePx * this.Scale;
+			float left = (((logical.Left + logical.Right) / 2f) * this.Scale) - (width / 2f);
+			float top = (((logical.Top + logical.Bottom) / 2f) * this.Scale) - (line / 2f);
+			float baseline = MockupText.FallbackBaseline(EngineFonts.MockupFace(sizePx, this.Scale), this.Graphics, top, line);
+			MockupText.DrawGlyphs(this.Graphics, glyph, font, this.Palette[color], left, baseline, spacing * this.Scale);
 		}
 
 		// Centred with its letter-spacing (logical px after each character: 02's grips "⋮⋮", glyphSpacing -1)
