@@ -261,6 +261,7 @@ namespace EveOPreview.View.Windowless.Pages
 			}
 
 			this.SetRowTexts(language);
+			this.SetKeyLineTexts();
 			this.SetCounts();
 			this.ShowParts();
 			this._bringInButton.Enabled = this.CanBringIn;
@@ -268,15 +269,17 @@ namespace EveOPreview.View.Windowless.Pages
 		}
 
 		// The view of the state: the config file tab's, or the launcher tab's, which is always the launcher table's drawing (its columns, row
-		// L52: "item 22: lt's widths, not rd:868's"); 2a's own launcher view is pictured only (PicturedView)
+		// L52: "item 22: lt's widths, not rd:868's"); 2a's own launcher view is pictured only (PicturedView). With key lines under the table
+		// (B28), the tab's view with that many lines (KeyLinesView)
 		private string ViewOfState()
 		{
 			if (this._tab == CycleGroupsImportTab.ConfigFile)
 			{
-				return CycleGroupsImportWindow.FileName;
+				return CycleGroupsImportWindow.DataName + "/" + this.WithKeyLinesShown(CycleGroupsImportWindow.FileName);
 			}
 
-			return this.PicturedView ?? CycleGroupsImportWindow.TableDataName + "/" + CycleGroupsImportWindow.TableName;
+			// The lines stand under the table: before Scan Launcher, with no table shown, the drawn view
+			return this.PicturedView ?? CycleGroupsImportWindow.TableDataName + "/" + (this._scanned ? this.WithKeyLinesShown(CycleGroupsImportWindow.TableName) : CycleGroupsImportWindow.TableName);
 		}
 
 		// What the state leaves out of the drawn view (2026-12-08, T15): before Scan Launcher only the line and the button, with no table, no
@@ -316,11 +319,15 @@ namespace EveOPreview.View.Windowless.Pages
 		}
 
 		// A row's cells in column order: the tick and the name's cell hold no text of their own (their parts are set by SetRowTexts), the
-		// Characters or Members cell its text, the Status cell its part
+		// Characters or Members cell its text, the Status cell its part. Its status names the recorded row it is painted: "already exists"
+		// (lt's and 2b's third row, its status in CharactersAltImpStText), else the tab's drawn "new"
 		private TableRow TableRowOf(CycleGroupImportRow row, int index, string language)
 		{
 			string third = row.Characters != null ? CycleGroupsImportWindow.CharactersText(row, language) : CycleGroupsImportWindow.MembersText(row, language);
-			return new TableRow(this.KeyOf(index), null, null, third, null);
+			return new TableRow(this.KeyOf(index), null, null, third, null)
+			{
+				Status = row.Exists ? CycleGroupsImportWindow.ExistsRow : row.Characters != null ? CycleGroupsImportWindow.NewRow : CycleGroupsImportWindow.FileNewRow,
+			};
 		}
 
 		// The name and the status of each row: parts of their cells (the drawn <b> and .imp-st), each set as the row's text in the language

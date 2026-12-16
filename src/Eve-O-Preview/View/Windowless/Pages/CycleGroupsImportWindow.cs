@@ -127,11 +127,11 @@ namespace EveOPreview.View.Windowless.Pages
 			}
 		}
 
-		// The drawn views the window shows: the launcher tab first (the window opens on it), the config file tab, the launcher tab with the
-		// launcher table's companion drawing
+		// The drawn views the window shows: the launcher tab first (the window opens on it), the config file tab, the launcher table with the
+		// launcher table's companion drawing; then the states with lines under the table (KeyLineStates)
 		private static IReadOnlyList<ViewData> StateViews()
 		{
-			return CycleGroupsImportWindow.Data.Views.Concat(CycleGroupsImportWindow.TableData.Views).ToList();
+			return CycleGroupsImportWindow.Data.Views.Concat(CycleGroupsImportWindow.TableData.Views).Concat(CycleGroupsImportWindow.KeyLineStates()).ToList();
 		}
 
 		private T Find<T>(string key)

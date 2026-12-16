@@ -140,6 +140,9 @@ namespace EveOPreview.View.Windowless
 		/// <summary>The element under the pointer, or null.</summary>
 		public Element HoveredElement => this._hovered;
 
+		/// <summary>The element a press under way is on, while no drag is under way (it is drawn Pressed), or null.</summary>
+		internal Element PressedElement => this._drag == null ? this._pressed : null;
+
 		/// <summary>Enter, unless the focused element is a button: a dialog's accept (README section 6, the dialogs' Enter).</summary>
 		public Action AcceptAction { get; set; }
 

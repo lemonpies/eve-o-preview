@@ -130,6 +130,15 @@ namespace EveOPreview.View.Windowless
 			{
 				hovered.Invalidate();
 			}
+
+			// A row that takes the pointer for its tick shows the hover on its cells while the pointer is anywhere on it, its tick included
+			// (TableRowElement.CellFill): it repaints whole as the pointer comes onto it or leaves it
+			TableRowElement oldRow = TableRowElement.TickRowOf(old), newRow = TableRowElement.TickRowOf(hovered);
+			if (!ReferenceEquals(oldRow, newRow))
+			{
+				oldRow?.Invalidate();
+				newRow?.Invalidate();
+			}
 		}
 
 		/// <summary>Whether the press under way gave the focus to the element it is on (a key box records no button with it).</summary>
@@ -208,6 +217,7 @@ namespace EveOPreview.View.Windowless
 			}
 
 			target.Invalidate();
+			TableRowElement.TickRowOf(target)?.Invalidate();
 		}
 
 		// Where the pointer stands over the canvas (logical px), or null when it left: a scroll or a layout moves what is under it
@@ -301,6 +311,7 @@ namespace EveOPreview.View.Windowless
 			}
 
 			pressed.Invalidate();
+			TableRowElement.TickRowOf(pressed)?.Invalidate();
 			pressed.PointerReleased();
 			if (button == MouseButtons.Left && pressed.IsLive && pressed.HitTest(point))
 			{
