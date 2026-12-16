@@ -225,7 +225,7 @@ namespace EveOPreview.View.Windowless
 			}
 		}
 
-		// A part and what it holds moved, their laid-out lines with them
+		// A part and what it holds moved, their laid-out lines with them (MoveTo shifts them: E5)
 		private static void MoveBy(Element part, float dx, float dy)
 		{
 			if (Math.Abs(dx) < 0.001f && Math.Abs(dy) < 0.001f)
@@ -235,10 +235,6 @@ namespace EveOPreview.View.Windowless
 
 			RectangleF b = part.Bounds;
 			part.MoveTo(new RectangleF(b.Left + dx, b.Top + dy, b.Width, b.Height));
-			foreach (Element element in part.Descendants())
-			{
-				element.ShiftLaidOut(dx, dy);
-			}
 		}
 
 		// The canvas's own drawings first (its stars and grid lines), then a drag's looks, then the parts, as 00 draws them (3755-3779), all

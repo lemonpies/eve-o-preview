@@ -65,6 +65,14 @@ namespace EveOPreview.View.Windowless.Layout
 		/// <summary>Whether the node, or one inside it, can give up height in a column that has too little: a scrolling body, a list grown with its rows.</summary>
 		internal bool Shrinks => this.GivesWayAtCeiling || this.GrowsWithRows || this.Children.Any(c => c.Shrinks);
 
+		/// <summary>
+		/// The height the node can give up below its least where the window is arranged at a fixed height below the height it needs
+		/// (LayoutPass.Yielding: the 1280 x 800 stand-in, a window held below its need; E8, as decision (3) has it): a flex: 1 list down to one
+		/// row and its insets (ScrollAreaNode), and what the boxes holding such lists can pass on (FlexNode). Read only while arranging such a
+		/// window: the needs, the least sizes, the spare room and the window sizes the solver takes are not changed by it
+		/// </summary>
+		internal virtual float YieldH => 0f;
+
 		public IEnumerable<LayoutNode> Descendants()
 		{
 			yield return this;

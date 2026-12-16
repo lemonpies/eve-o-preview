@@ -79,14 +79,16 @@ namespace EveOPreview.View.Windowless
 		[ThreadStatic]
 		private static Graphics _measuring;
 
-		// Microsoft YaHei and Tahoma have a bold face of their own, which the browser uses (Tahoma: 00's bold "■", EngineFonts.SquareFamily)
+		// Microsoft YaHei, Tahoma and Arial have a bold face of their own, which the browser uses (Tahoma: 00's bold "■", EngineFonts.SquareFamily;
+		// Arial: a bold run of symbols only, EngineFonts.SymbolRunFont, E2)
 		private static bool HasOwnBold(Font font)
 		{
 			return string.Equals(font.FontFamily.Name, ChineseFamily, StringComparison.OrdinalIgnoreCase)
-				|| string.Equals(font.FontFamily.Name, EngineFonts.SquareFamily, StringComparison.OrdinalIgnoreCase);
+				|| string.Equals(font.FontFamily.Name, EngineFonts.SquareFamily, StringComparison.OrdinalIgnoreCase)
+				|| string.Equals(font.FontFamily.Name, EngineFonts.ArialFamily, StringComparison.OrdinalIgnoreCase);
 		}
 
-		/// <summary>Whether a bold text is the regular face drawn twice (every family but Microsoft YaHei and Tahoma, whose bold faces the browser uses).</summary>
+		/// <summary>Whether a bold text is the regular face drawn twice (every family but Microsoft YaHei, Tahoma and Arial, whose bold faces the browser uses).</summary>
 		public static bool SyntheticBold(Font font)
 		{
 			return font.Bold && !MockupText.HasOwnBold(font);
@@ -315,6 +317,39 @@ namespace EveOPreview.View.Windowless
 			float ascent = Ascent(primary, g);
 			float above = (float)Math.Floor((lineHeight - ascent - Descent(primary, g)) / 2f);
 			return (float)Math.Floor(lineTop + above + ascent + 0.5f);
+		}
+
+		/// <summary>
+		/// A regular line of glyphs on a baseline (device px), its left at x, with its CSS letter-spacing in device px (0: none): a fallback
+		/// symbol drawn where the browser stands it, on its line's baseline (FallbackBaseline; ruling (5), round 3)
+		/// </summary>
+		public static void DrawGlyphs(Graphics g, string text, Font font, Color color, float x, float baseline, float spacing)
+		{
+			if (string.IsNullOrEmpty(text))
+			{
+				return;
+			}
+
+			TextRenderingHint hint = g.TextRenderingHint;
+			try
+			{
+				g.TextRenderingHint = Hint;
+				float cell = font.GetHeight(g) * 2f;
+				float top = baseline - Ascent(font, g);
+				StringFormat format = LineFormat(false);
+				using (SolidBrush brush = new SolidBrush(color))
+				{
+					foreach (string piece in spacing == 0f ? new[] { text } : text.Select(c => c.ToString()))
+					{
+						g.DrawString(piece, font, brush, new RectangleF(x, top, 100000f, cell), format);
+						x += MockupText.Width(piece, font) + spacing;
+					}
+				}
+			}
+			finally
+			{
+				g.TextRenderingHint = hint;
+			}
 		}
 
 		/// <summary>

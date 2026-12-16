@@ -242,6 +242,35 @@ namespace EveOPreview.View.Windowless.Layout
 		{
 		}
 
+		/// <summary>
+		/// What a box passes on of its children's YieldH (E8): a column all of theirs; a row the least any child can give, a stretched child its own
+		/// and the room it leaves under the row's least height; a box of fixed height none, but for the window's own box (the stand-in's 1280 x 800
+		/// frame), which the pass arranges at the window's height
+		/// </summary>
+		internal override float YieldH
+		{
+			get
+			{
+				if (this.FixedSize(false) != null && this.Parent != null)
+				{
+					return 0f;
+				}
+
+				if (!this.Horizontal)
+				{
+					return this.Flow.Sum(c => c.YieldH);
+				}
+
+				float content = this.MinH - this.InsetStart(false) - this.InsetEnd(false);
+				return this.Flow.Select(c =>
+				{
+					bool stretches = c.Stretches(false, this.Data.Align);
+					float least = (stretches ? Math.Min(c.NeedH, c.MinH) : c.NeedH) + c.Data.MarginAt(0) + c.Data.MarginAt(2);
+					return (stretches ? c.YieldH : 0f) + Math.Max(0f, content - least);
+				}).DefaultIfEmpty(0f).Min();
+			}
+		}
+
 		protected override void ArrangeChildrenX(LayoutPass pass)
 		{
 			if (this.Horizontal)
@@ -277,6 +306,12 @@ namespace EveOPreview.View.Windowless.Layout
 			float shrink = items.Sum(i => i.Shrink);
 			float cut = Math.Min(shrink, Math.Max(0f, -free));
 			free += cut;
+			// Still too little, in a window arranged below its need (LayoutPass.Yielding, E8): the items that hold a flex: 1 list give up height
+			// below their least, each by its share of what they can give
+			float[] yields = !horizontal && pass.Yielding && free < 0f ? items.Select(i => i.Spacer ? 0f : i.Node.YieldH).ToArray() : null;
+			float yieldable = yields?.Sum() ?? 0f;
+			float given = Math.Min(yieldable, Math.Max(0f, -free));
+			free += given;
 			// The mock-up's own overflow (children taller than their box in the browser too) is no finding
 			float englishFree = this.FloorContent(horizontal).Size - items.Sum(i => (i.Spacer ? 0f : i.Floor - i.Spare) + i.MarginLead + i.MarginTrail + i.MinBefore);
 			float slack = this.Slack(items);
@@ -344,7 +379,8 @@ namespace EveOPreview.View.Windowless.Layout
 			{
 				Item item = items[i];
 				cursor += item.MinBefore + before[i] + item.MarginLead;
-				float length = (item.Spacer ? spacer[i] + extra[i] : item.Least + spare[i] + extra[i] - (shrink > 0f ? cut * item.Shrink / shrink : 0f)) + named[i];
+				float length = (item.Spacer ? spacer[i] + extra[i] : item.Least + spare[i] + extra[i] - (shrink > 0f ? cut * item.Shrink / shrink : 0f)
+					- (yieldable > 0f ? given * yields[i] / yieldable : 0f)) + named[i];
 				if (horizontal)
 				{
 					item.Node.ArrangeX(pass, cursor, length);
@@ -461,11 +497,13 @@ namespace EveOPreview.View.Windowless.Layout
 			int trail = horizontal ? 1 : 2;
 			float grown = size - floorSize;
 			float buttonsGrown = this.ButtonsGrown(horizontal);
-			// A stretched box its least keeps past the box's size (a table taller in a language than the list it scrolls in) takes its stretched
+			// A stretched box its least keeps past the box's size (a table taller in a language than the list it scrolls) takes its stretched
 			// siblings along: the stretched boxes of a row share their size in every language, as in English (D7; the tools' row check, 1175
-			// 2026-12-08T21:46Z: 01's scroll bar stayed at its English height beside its taller table)
+			// 2026-12-08T21:46Z: 01's scroll bar stayed at its English height beside its taller table) In a window arranged below its need a
+			// stretched box goes below its least by what it can give (YieldH, E8)
+			float Yield(LayoutNode c) => !horizontal && pass.Yielding ? c.YieldH : 0f;
 			float past = this.Flow.Where(c => c.Stretches(horizontal, this.Data.Align))
-				.Select(c => Math.Min(c.Need(horizontal), c.Min(horizontal)) - (size - c.Data.MarginAt(lead) - c.Data.MarginAt(trail)))
+				.Select(c => Math.Min(c.Need(horizontal), c.Min(horizontal)) - Yield(c) - (size - c.Data.MarginAt(lead) - c.Data.MarginAt(trail)))
 				.DefaultIfEmpty(0f).Max();
 			foreach (LayoutNode child in this.Flow)
 			{
@@ -479,7 +517,7 @@ namespace EveOPreview.View.Windowless.Layout
 					pos = start + child.Data.MarginAt(lead);
 					float stretched = size - child.Data.MarginAt(lead) - child.Data.MarginAt(trail) + Math.Max(0f, past);
 					// Stretched to the box's size, down to its own least (CrossLeast), not held at its English size (E20)
-					length = Math.Max(Math.Min(need, child.Min(horizontal)), Math.Min(stretched, child.MaxSize(horizontal) ?? float.MaxValue));
+					length = Math.Max(Math.Min(need, child.Min(horizontal)) - Yield(child), Math.Min(stretched, child.MaxSize(horizontal) ?? float.MaxValue));
 				}
 				else
 				{
@@ -585,6 +623,25 @@ namespace EveOPreview.View.Windowless.Layout
 		/// <summary>The list holds more rows than it draws (LayoutPass.RowCounts): it needs their height, and gives it up again where the window has no room.</summary>
 		internal override bool GrowsWithRows => this._grown;
 
+		/// <summary>
+		/// A flex: 1 list (04's glist and src-box) gives up height below its English height, down to one row and its insets, in a window arranged
+		/// below its need (E8; decision (3): a second line's height in its column is taken by the list, which scrolls it); a list without flex
+		/// grow, or without a drawn row, gives none
+		/// </summary>
+		internal override float YieldH
+		{
+			get
+			{
+				ElementData row = this.Data.Descendants().FirstOrDefault(d => d.Kind == "ListRow" || d.Layout == "trow");
+				if (this.Data.Grow <= 0f || row == null || row.Box.Height <= 0f)
+				{
+					return 0f;
+				}
+
+				return Math.Max(0f, this.MinH - (row.Box.Height + this.InsetStart(false) + this.InsetEnd(false)));
+			}
+		}
+
 		private bool _grown;
 
 		protected override void AdjustNeeds(LayoutPass pass, bool horizontal)
@@ -618,6 +675,9 @@ namespace EveOPreview.View.Windowless.Layout
 		/// <summary>Whether the last arrangement gave it less height than its content needs: it scrolls.</summary>
 		public bool Scrolls { get; private set; }
 
+		// It gives up its height through its least already (MinH): nothing more below it (E8)
+		internal override float YieldH => 0f;
+
 		protected override void AdjustNeeds(LayoutPass pass, bool horizontal)
 		{
 			if (!horizontal)
@@ -647,6 +707,9 @@ namespace EveOPreview.View.Windowless.Layout
 		public ScalingCanvasNode(ElementData data) : base(data, false)
 		{
 		}
+
+		// It gives up its height through its least already (MinH): nothing more below it (E8)
+		internal override float YieldH => 0f;
 
 		protected override void AdjustNeeds(LayoutPass pass, bool horizontal)
 		{

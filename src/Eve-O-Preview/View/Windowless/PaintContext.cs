@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Globalization;
+using System.Linq;
 
 namespace EveOPreview.View.Windowless
 {
@@ -191,8 +192,9 @@ namespace EveOPreview.View.Windowless
 		private static Dictionary<(float, bool), Font> _glyphs;
 
 		/// <summary>
-		/// Whether a glyph of the glyph rule is drawn in the mock-ups' own font: Microsoft Sans Serif has Latin and the general punctuation
-		/// (below U+2100: "#", "+", "—"); for any other symbol ("▲", "⋮", "■") the browser falls back to Segoe UI Symbol, and so does the engine
+		/// Whether a glyph of the glyph rule is drawn in the mock-ups' own font: Microsoft Sans Serif has Latin and the general punctuation (below
+		/// U+2100: "#", "+", "—"); for any other symbol the browser falls back: to Tahoma for 00's "■" (SquareFamily), else to Cambria Math for the
+		/// mathematical operators U+2200-22FF, else Segoe UI Symbol (GlyphFont; ruling (5), round 2)
 		/// </summary>
 		public static bool InMockupFont(string glyph)
 		{
@@ -205,6 +207,93 @@ namespace EveOPreview.View.Windowless
 			}
 
 			return true;
+		}
+
+		/// <summary>
+		/// Whether a text run holds only symbols the mock-ups' font lacks (E2: 04's grip "⋮⋮", the hint lines' "▲", "▼" and "−"): every character
+		/// a Unicode symbol at or past U+2100, so not InMockupFont, and no letter, digit, punctuation or space. The browser draws such a run in
+		/// its fallback font, as the glyph rule does
+		/// </summary>
+		public static bool SymbolsOnly(string text)
+		{
+			if (string.IsNullOrEmpty(text) || EngineFonts.InMockupFont(text))
+			{
+				return false;
+			}
+
+			foreach (char c in text)
+			{
+				UnicodeCategory category = char.GetUnicodeCategory(c);
+				if (c < '℀' || (category != UnicodeCategory.MathSymbol && category != UnicodeCategory.OtherSymbol && category != UnicodeCategory.ModifierSymbol
+					&& category != UnicodeCategory.CurrencySymbol))
+				{
+					return false;
+				}
+			}
+
+			return true;
+		}
+
+		/// <summary>
+		/// The font a text run is measured and drawn in (E2): a run of symbols only (SymbolsOnly) in the font Edge falls back to (SymbolRunFont)
+		/// at its role's size and weight; any other run in its role's font, italic where asked. Kept: never disposed by the caller
+		/// </summary>
+		public static Font RunFont(string text, FontRole role, float scale, string language, bool italic = false)
+		{
+			if (EngineFonts.SymbolsOnly(text))
+			{
+				return EngineFonts.SymbolRunFont(text, EngineFonts.SizePx(role), EngineFonts.IsBold(role), scale);
+			}
+
+			return italic ? EngineFonts.Italic(role, scale, language) : EngineFonts.Get(role, scale, language);
+		}
+
+		/// <summary>The first fallback of the mock-ups' stack ("Microsoft Sans Serif", sans-serif) in Edge.</summary>
+		public const string ArialFamily = "Arial";
+
+		/// <summary>Edge's fallback for the mathematical operators (U+2200-22FF) Arial lacks: 04's grip "⋮⋮".</summary>
+		public const string MathFamily = "Cambria Math";
+
+		/// <summary>
+		/// The symbols at or past U+2100 Arial has (its cmap, the WGL4 set): a run of these only is drawn in Arial, as Edge falls back from the
+		/// mock-ups' font (E2: "▲", "▼" and "−" measured 10.56, 10.56 and 6.23 px in Edge, Arial's widths)
+		/// </summary>
+		public const string ArialSymbols = "℅№℗™℮⅍←↑→↓↔↕↨∂∆∏∑−∕∙√∞∟∩∫≈≠≡≤≥⌂⌐⌠⌡─│┌┐└┘├┤┬┴┼═║╒╓╔╕╖╗╘╙╚╛╜╝╞╟╠╡╢╣╤╥╦╧╨╩╪╫╬▀▄█▌▐░▒▓■□▪▫▬▲►▼◄◊○◌●◘◙◦☺☻☼♀♂♠♣♥♦♪♫♯";
+
+		[ThreadStatic]
+		private static Dictionary<(string, float, bool), Font> _runFonts;
+
+		// The family Edge falls back to for a text of symbols the mock-ups' font lacks (E2 and ruling (5)): Arial where it has every
+		// character, else Cambria Math for the mathematical operators, else Segoe UI Symbol ("✓")
+		private static string FallbackFamily(string text)
+		{
+			return text.All(c => EngineFonts.ArialSymbols.IndexOf(c) >= 0) ? EngineFonts.ArialFamily
+				: text.All(c => c >= '\u2200' && c <= '\u22FF') ? EngineFonts.MathFamily
+				: EngineFonts.SymbolFamily;
+		}
+
+		/// <summary>
+		/// The font a run of symbols only is drawn in, as Edge falls back (E2): Arial when it has every character (ArialSymbols), else Cambria
+		/// Math when every character is a mathematical operator (U+2200-22FF), else Segoe UI Symbol (SymbolFamily), at a px size (100 %) times a
+		/// scale; the glyph rule's mathematical operators take it too (GlyphFont); kept: never disposed by the caller
+		/// </summary>
+		public static Font SymbolRunFont(string text, float sizePx, bool bold, float scale)
+		{
+			string family = EngineFonts.FallbackFamily(text);
+			if (family == EngineFonts.SymbolFamily)
+			{
+				return EngineFonts.Symbol(sizePx, bold, scale);
+			}
+
+			Dictionary<(string, float, bool), Font> fonts = EngineFonts._runFonts ??= new Dictionary<(string, float, bool), Font>();
+			float px = sizePx * scale;
+			if (!fonts.TryGetValue((family, px, bold), out Font font))
+			{
+				font = new Font(family, px, bold ? FontStyle.Bold : FontStyle.Regular, GraphicsUnit.Pixel);
+				fonts[(family, px, bold)] = font;
+			}
+
+			return font;
 		}
 
 		/// <summary>The font a glyph of the glyph rule is drawn in, at a px size (100 %) times a scale; kept: never disposed by the caller.</summary>
@@ -225,7 +314,9 @@ namespace EveOPreview.View.Windowless
 
 			if (!EngineFonts.InMockupFont(glyph))
 			{
-				return EngineFonts.Symbol(sizePx, bold, scale);
+				// past U+2100: Cambria Math for the mathematical operators (04's grips "⋮⋮"), Segoe UI Symbol for every other symbol ("▲", "✓"),
+				// never Arial (ruling (5), round 2). Text runs keep SymbolRunFont's Arial first
+				return glyph.All(c => c >= '\u2200' && c <= '\u22FF') ? EngineFonts.SymbolRunFont(glyph, sizePx, bold, scale) : EngineFonts.Symbol(sizePx, bold, scale);
 			}
 
 			return EngineFonts.MockupFamily(sizePx, bold, scale);
@@ -317,6 +408,12 @@ namespace EveOPreview.View.Windowless
 		public Font Font(FontRole role)
 		{
 			return EngineFonts.Get(role, this.Scale, this.Language);
+		}
+
+		/// <summary>The font a text run is drawn: its role's, or Edge's fallback for a run of symbols only (EngineFonts.RunFont, E2).</summary>
+		public Font RunFont(string text, FontRole role, bool italic = false)
+		{
+			return EngineFonts.RunFont(text, role, this.Scale, this.Language, italic);
 		}
 
 		/// <summary>The font of a role, italic where asked (text.italic).</summary>
@@ -585,10 +682,36 @@ namespace EveOPreview.View.Windowless
 			this.Glyph(glyph, EngineFonts.Symbol(sizePx, bold, this.Scale), sizePx, color, logical);
 		}
 
-		/// <summary>A glyph of the glyph rule (a symbols-only text no kind draws) centred in a logical rectangle, in its font (EngineFonts.GlyphFont).</summary>
+		/// <summary>
+		/// A glyph of the glyph rule (a symbols-only text no kind draws) centred in a logical rectangle, in its font (EngineFonts.GlyphFont); a regular
+		/// one in Segoe UI Symbol on its line's baseline (RegularSymbol)
+		/// </summary>
 		public void GlyphText(string glyph, float sizePx, bool bold, Ink color, RectangleF logical, float spacing = 0f)
 		{
-			this.Glyph(glyph, EngineFonts.GlyphFont(glyph, sizePx, bold, this.Scale), sizePx, color, logical, spacing);
+			Font font = EngineFonts.GlyphFont(glyph, sizePx, bold, this.Scale);
+			if (!font.Bold && string.Equals(font.FontFamily.Name, EngineFonts.SymbolFamily, StringComparison.OrdinalIgnoreCase))
+			{
+				this.RegularSymbol(glyph, font, sizePx, color, logical, spacing);
+				return;
+			}
+
+			this.Glyph(glyph, font, sizePx, color, logical, spacing);
+		}
+
+		/// <summary>
+		/// A regular symbol of the glyph rule in Segoe UI Symbol (04's "▲") where Edge draws it (ruling (5), round 3): centred on its advance as
+		/// Glyph centres it, and on the baseline of its box's own line, the line Glyph centres (CSS line height 1, the mock-ups' .btn.ico-xs), laid
+		/// out in the mock-ups' font with the fallback glyph standing on it (MockupText.FallbackBaseline), as BoldSymbol stands the bold tick.
+		/// Context.Glyph's callers (the drop-down and tray ticks, the number box arrows, the accordion mark) keep Glyph's centred line
+		/// </summary>
+		private void RegularSymbol(string glyph, Font font, float sizePx, Ink color, RectangleF logical, float spacing)
+		{
+			float width = MockupText.Width(glyph, font, spacing * this.Scale);
+			float line = sizePx * this.Scale;
+			float left = (((logical.Left + logical.Right) / 2f) * this.Scale) - (width / 2f);
+			float top = (((logical.Top + logical.Bottom) / 2f) * this.Scale) - (line / 2f);
+			float baseline = MockupText.FallbackBaseline(EngineFonts.MockupFace(sizePx, this.Scale), this.Graphics, top, line);
+			MockupText.DrawGlyphs(this.Graphics, glyph, font, this.Palette[color], left, baseline, spacing * this.Scale);
 		}
 
 		// Centred with its letter-spacing (logical px after each character: 02's grips "⋮⋮", glyphSpacing -1)

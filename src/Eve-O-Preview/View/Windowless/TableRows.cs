@@ -38,6 +38,13 @@ namespace EveOPreview.View.Windowless
 		public bool Forgotten { get; set; }
 
 		/// <summary>
+		/// The row is drawn as the table's offline row (E7: 04's Members table, .off and .alt.off, its cells as drawn with the Offline badge and
+		/// its dot), the alternate one where its place would give the alternate row and the table draws one, in place of the plain or alternate
+		/// row
+		/// </summary>
+		public bool Offline { get; set; }
+
+		/// <summary>
 		/// The part of the first cell's text that is run-time names (an account's character names): the cell never takes a second line, the
 		/// engine cuts this part with "…" where the cell's room ends, and the words after it stay whole (a)
 		/// </summary>
@@ -266,13 +273,14 @@ namespace EveOPreview.View.Windowless
 			ViewStates.Lay(laid.Root, null, dirty);
 		}
 
-		// A row's template: a band's, the selected row's where it is selected, the alternate row's every second data row of a section, else
-		// the plain row's
+		// A row's template: a band's, the selected row's where it is selected, the offline row's (its alternate one every second data row of a
+		// section where the table draws one) where it is offline, the alternate row's every second data row of a section, else the plain row's
 		private Template TemplateOf(TableRow row, int inSection, List<Template> templates, ViewData shown)
 		{
 			RowKind kind = row.IsBand ? RowKind.Band
 				: row.Forgotten ? RowKind.Forgotten
 				: row.Key == this._selected ? RowKind.Selected
+				: row.Offline ? (inSection % 2 == 1 && templates.Any(t => t.Kind == RowKind.OfflineAlternate) ? RowKind.OfflineAlternate : RowKind.Offline)
 				: inSection % 2 == 1 && templates.Any(t => t.Kind == RowKind.Alternate) ? RowKind.Alternate
 				: RowKind.Plain;
 			return templates.FirstOrDefault(t => t.Kind == kind)
@@ -510,6 +518,8 @@ namespace EveOPreview.View.Windowless
 			Selected,
 			Band,
 			Forgotten,
+			Offline,
+			OfflineAlternate,
 		}
 
 		// A row the table's records draw: its kind, the columns of its table's header, and the view it is drawn in
@@ -564,6 +574,7 @@ namespace EveOPreview.View.Windowless
 			return classes.Contains(" grp ", StringComparison.Ordinal) ? RowKind.Band
 				: classes.Contains(" sel ", StringComparison.Ordinal) || (row.State != null && row.State.Contains(nameof(ElementStates.Selected), StringComparison.Ordinal)) ? RowKind.Selected
 				: classes.Contains(" forgotten ", StringComparison.Ordinal) ? RowKind.Forgotten
+				: classes.Contains(" off ", StringComparison.Ordinal) ? (classes.Contains(" alt ", StringComparison.Ordinal) ? RowKind.OfflineAlternate : RowKind.Offline)
 				: classes.Contains(" alt ", StringComparison.Ordinal) ? RowKind.Alternate
 				: RowKind.Plain;
 		}

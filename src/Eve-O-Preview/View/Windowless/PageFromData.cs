@@ -404,7 +404,11 @@ namespace EveOPreview.View.Windowless
 			if (data.Glyph != null && (data.Kind == nameof(ElementKind.Label) || data.Kind == nameof(ElementKind.Icon)) && data.Icon == null)
 			{
 				// The glyph rule: a symbols-only text no IconName and no kind draws
-				return new GlyphElement(data.Name, data.Glyph, data.GlyphPx, data.GlyphBold, textToken) { Spacing = data.GlyphSpacing ?? 0f };
+				return new GlyphElement(data.Name, data.Glyph, data.GlyphPx, data.GlyphBold, textToken)
+				{
+					Spacing = data.GlyphSpacing ?? 0f,
+					Insets = Enumerable.Range(0, 4).Select(side => data.PadAt(side) + data.BorderAt(side)).ToArray(),
+				};
 			}
 
 			switch (data.Kind)
@@ -471,6 +475,7 @@ namespace EveOPreview.View.Windowless
 						GlyphPx = data.GlyphPx,
 						GlyphBold = data.GlyphBold,
 						RecordedLook = style == ButtonStyle.Bare ? PageFromData.BareLookOf(data) : null,
+						OwnLook = style == ButtonStyle.Normal ? PageFromData.OwnLookOf(data) : null,
 					};
 					PageFromData.TakeDisabledLook(button, data);
 					return button;
@@ -520,6 +525,8 @@ namespace EveOPreview.View.Windowless
 						// No frame where the data draws no border (06's .dd-list in its .dd-popup), and the rows' padding it draws
 						Edge = (data.Border?.Any(w => w > 0f) ?? false) || data.BorderSides != null ? 1f : 0f,
 						RowsPad = data.PadAt(0),
+						// Its gutter where the record draws it (.vsb: 04's src-box), in every build: it stays while the list has rows (E4)
+						DrawnGutter = PageFromData.DrawnParts(data).Any(d => d.Name.Split('#')[0] == "vsb"),
 					};
 
 					// The thumb where the record draws it in its gutter (00's .vsb .thumb), with the sample data only: a live list places it by
@@ -662,8 +669,9 @@ namespace EveOPreview.View.Windowless
 			bool root = data.Parent == null;
 			bool scrolls = data.ScrollPastCeiling || PageFromData.ScrollsInFrame(data);
 			// A collapsed table is one: it paints its cells' borders over them (TakeCollapsedBorders)
+			bool glyph = data.Glyph != null && data.Icon == null;
 			if (fill == null && border == null && data.Shadow == null && data.BorderSides == null && !root && !scrolls && data.Text == null
-				&& data.Opacity == null && !data.Collapse)
+				&& data.Opacity == null && !data.Collapse && !glyph)
 			{
 				return null;
 			}
@@ -691,6 +699,16 @@ namespace EveOPreview.View.Windowless
 			box.TextNamePart = names?.Source;
 			box.TextStrike = data.Text?.Strike == true;
 			(box.Border, box.Sides) = PageFromData.BorderOf(data, border);
+			if (glyph)
+			{
+				// A box with a glyph of the glyph rule draws it in its text token over its fill and borders (04's "#" header cell; E3)
+				box.Glyph = data.Glyph;
+				box.GlyphPx = data.GlyphPx;
+				box.GlyphBold = data.GlyphBold;
+				box.GlyphInk = PageFromData.TokenOf(data, "text") ?? Token.Text;
+				box.GlyphInsets = Enumerable.Range(0, 4).Select(side => data.PadAt(side) + data.BorderAt(side)).ToArray();
+			}
+
 			return box;
 		}
 

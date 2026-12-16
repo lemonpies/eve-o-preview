@@ -308,6 +308,9 @@ namespace EveOPreview.View.Windowless.Layout
 		// below the least the window can hold): below the ceiling such a window grows as any other (review R1)
 		private float LeastHeight => this.Root.GivesWayAtCeiling ? Math.Min(this.Root.NeedH, Math.Max(this.Root.MinH, LayoutPass.CeilingHeight)) : this.Root.NeedH;
 
+		/// <summary>The window is being arranged below the height it needs, its flex: 1 lists giving the difference up (E8).</summary>
+		internal bool Yielding { get; private set; }
+
 		/// <summary>The view laid out at a size (logical px at 100 %), scaled, with its report.</summary>
 		public LayoutResult Arrange(float width, float height, float scale = 1f)
 		{
@@ -325,8 +328,12 @@ namespace EveOPreview.View.Windowless.Layout
 				this.MeasureHeight(width);
 			}
 
-			float arranged = Math.Max(height, least);
+			// A window held at a fixed height below what it needs (the 1280 x 800 stand-) is arranged at that height where its flex: 1 lists
+			// can give the difference up (LayoutNode.YieldH, E8); the height it needs is not changed by it
+			float arranged = height < least ? Math.Max(height, least - this.Root.YieldH) : height;
+			this.Yielding = arranged < least - 0.001f;
 			this.Root.ArrangeY(this, 0f, arranged);
+			this.Yielding = false;
 			LayoutResult result = new LayoutResult { Size = new SizeF(width * scale, arranged * scale) };
 			foreach (LayoutNode node in this.Root.Descendants())
 			{

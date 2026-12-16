@@ -45,12 +45,12 @@ namespace EveOPreview.View.Windowless
 					continue;
 				}
 
-				float[] widths = runs.Select(r => MockupText.Width(r.Text, context.Font(role)) / scale).ToArray();
+				float[] widths = runs.Select(r => MockupText.Width(r.Text, context.RunFont(r.Text, role)) / scale).ToArray();
 				float gaps = runs.Skip(1).Select((r, i) => r.TextLeft - runs[i].TextRight).Sum();
 				float left = ((runs[0].TextLeft + runs[runs.Count - 1].TextRight) / 2f) - ((widths.Sum() + gaps) / 2f);
 				for (int i = 0; i < runs.Count; i++)
 				{
-					MockupText.DrawLine(context.Graphics, runs[i].Text, context.Font(role), ink, left * scale, line.Top * scale, line.Height * scale);
+					MockupText.DrawLine(context.Graphics, runs[i].Text, context.RunFont(runs[i].Text, role), ink, left * scale, line.Top * scale, line.Height * scale);
 					left += widths[i] + (i + 1 < runs.Count ? runs[i + 1].TextLeft - runs[i].TextRight : 0f);
 				}
 			}
@@ -70,10 +70,11 @@ namespace EveOPreview.View.Windowless
 				foreach (LayoutRun run in line.Runs.Where(r => r.Text != null))
 				{
 					Color ink = inkOf(run);
-					MockupText.DrawLine(context.Graphics, run.Text, context.Font(run.Role), ink, run.TextLeft * scale, line.Top * scale, line.Height * scale);
+					Font font = context.RunFont(run.Text, run.Role);
+					MockupText.DrawLine(context.Graphics, run.Text, font, ink, run.TextLeft * scale, line.Top * scale, line.Height * scale);
 					if (run.Underline)
 					{
-						LayoutText.DrawUnderline(context, line, run, run.Text, context.Font(run.Role), ink, 0f, 0f);
+						LayoutText.DrawUnderline(context, line, run, run.Text, font, ink, 0f, 0f);
 					}
 				}
 			}
@@ -99,7 +100,7 @@ namespace EveOPreview.View.Windowless
 				foreach (LayoutRun run in runs)
 				{
 					Color ink = inkOf(run);
-					Font font = context.Font(run.Role);
+					Font font = context.RunFont(run.Text, run.Role);
 					string text = run.Text;
 					float left = run.TextLeft + (run == name ? 0f : shift);
 					if (run == name)
@@ -174,7 +175,7 @@ namespace EveOPreview.View.Windowless
 
 					string text = value ?? run.Text;
 					float maxWidth = cutAt > 0f ? (cutAt - run.TextLeft) * scale : 0f;
-					Font font = context.Font(role ?? run.Role, style.Italic);
+					Font font = context.RunFont(text, role ?? run.Role, style.Italic);
 					// R-35: a slot's user data is cut in its own part, so the fixed words before and after it stay whole
 					int at = string.IsNullOrEmpty(namePart) || style.Spacing != 0f || !MockupText.IsCut(text, font, maxWidth) ? -1 : text.IndexOf(namePart, StringComparison.Ordinal);
 					if (at >= 0)
