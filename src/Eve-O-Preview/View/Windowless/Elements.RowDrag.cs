@@ -51,6 +51,17 @@ namespace EveOPreview.View.Windowless
 		{
 			for (Element walk = label.Parent; walk != null; walk = walk.Parent)
 			{
+				// A table's runtime row dragged (.1): its texts as a dashed ghost's and a lifted row's (00's tr.ghost td, .dnd-float-tr)
+				if (walk is TableRowElement tableRow)
+				{
+					if (tableRow.Lifted)
+					{
+						return own == Token.RowName || own == Token.Text ? Palette.Look(ElementKind.ListRow, "Float", StateSlot.DragUnderWay).Text : null;
+					}
+
+					return tableRow.LeftBehind ? Palette.Look(ElementKind.ListRow, "Ghost", StateSlot.DragUnderWay).Text : null;
+				}
+
 				if (walk is ListRowElement row)
 				{
 					if (row.Lifted)
@@ -96,7 +107,12 @@ namespace EveOPreview.View.Windowless
 		/// <summary>The ghost's 1 px dashed lines along its top and bottom edges.</summary>
 		internal void PaintDashes(PaintContext context, Ink ink)
 		{
-			RectangleF b = this.Bounds;
+			ListRowElement.PaintDashes(context, this.Bounds, ink);
+		}
+
+		/// <summary>A ghost's 1 px dashed lines along the top and bottom edges of a row's bounds (a list's row, a table's runtime row).</summary>
+		internal static void PaintDashes(PaintContext context, RectangleF b, Ink ink)
+		{
 			for (float x = b.Left; x < b.Right; x += 2f * Dash)
 			{
 				float width = System.Math.Min(Dash, b.Right - x);

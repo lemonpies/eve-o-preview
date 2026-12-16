@@ -70,7 +70,7 @@ namespace EveOPreview.View.Windowless
 	/// elements while its template stays (the keyboard focus and a tick stay); a row that changes template is built again with its controls'
 	/// state (ticks, texts and carets, keys, choices) and focus carried over
 	/// </summary>
-	public sealed class TableRows
+	public sealed class TableRows : IDropPlace
 	{
 		// A runtime row's place in its parent's reading order: after every recorded element (Element.DocumentIndex)
 		private const int RowsReadAfter = 1000000;
@@ -104,6 +104,27 @@ namespace EveOPreview.View.Windowless
 
 		/// <summary>The rows' keys, in order.</summary>
 		public IReadOnlyList<string> Keys => this._rows.Select(r => r.Key).ToList();
+
+		/// <summary>
+		/// Whether the table's rows can be reordered by drag inside it, turned on by the page (.1 (1); 04's Members table, B45, L35): a data row
+		/// is dragged as a list's row is, its place left as 00's dashed ghost (tr.ghost td), the row lifted at the pointer (.dnd-float-tr) and the
+		/// 2 px drop line with its marker on the border where it would land (.dnd-line); a row dropped in the table moves there (RowMoved),
+		/// anywhere else it goes back. Off: the table is as before
+		/// </summary>
+		public bool ReorderByDrag { get; set; }
+
+		/// <summary>
+		/// The list whose rows the table takes by drag, named by the page (.1 (2); 04's Add to group into Members, B57, L45), or null: none. A
+		/// row of it over the table shows the table's frame as a drop target (00's .tbox.drop-active) and dropped there is given to the page with
+		/// the place it was dropped at (RowTaken); the table changes only as the page sets its rows
+		/// </summary>
+		public ListBoxElement TakesFrom { get; set; }
+
+		/// <summary>A row was dragged to another place in the table (its old and new index); the rows are in their new order.</summary>
+		public event EventHandler<(int From, int To)> RowMoved;
+
+		/// <summary>A row of the list the table takes from (TakesFrom) was dropped on the table, at a row's index (the rows' count: below the last).</summary>
+		public event EventHandler<(ListRowElement Row, int Index)> RowTaken;
 
 		/// <summary>Raised when the selected row changes (a click, or SelectedKey set to another key).</summary>
 		public event EventHandler SelectionChanged;
@@ -251,9 +272,112 @@ namespace EveOPreview.View.Windowless
 			body.Children = rows;
 			body.BoxValues[3] = y - top;
 			this.MarkBars();
+			this.MarkDrops();
 			float recordedGrid = grid.Box.Height;
 			grid.BoxValues[3] = (y - grid.Box.Y) + gridBelow;
 			TableRows.GrowFrame(laid, frame, grid, recordedGrid);
+		}
+
+		// A data row is dragged where the table reorders by drag; the frame takes the drops the table accepts
+		private void MarkDrops()
+		{
+			foreach (Made made in this._made.Values)
+			{
+				made.Row.Draggable = this.ReorderByDrag && this._rows.Any(r => r.Key == made.Row.Key && !r.IsBand);
+			}
+
+			// The frame asks the table (it accepts nothing while the page turns neither on)
+			if (this._states.ElementAt(this._place) is Element frame)
+			{
+				frame.DropPlace = this;
+			}
+		}
+
+		/// <summary>Whether an element is the frame of the table in the view shown.</summary>
+		internal bool IsFrame(Element element)
+		{
+			return element != null && ReferenceEquals(element, this._states.ElementAt(this._place));
+		}
+
+		bool IDropPlace.Accepts(Element dragged, PointF point)
+		{
+			return this.Reorders(dragged) || (this.TakesFrom != null && dragged is ListRowElement row && ReferenceEquals(row.Parent, this.TakesFrom));
+		}
+
+		void IDropPlace.Drop(Element dragged, PointF point)
+		{
+			if (this.Reorders(dragged))
+			{
+				TableRowElement row = (TableRowElement)dragged;
+				int from = this._rows.FindIndex(r => r.Key == row.Key);
+				int to = this.DropIndex(point, false);
+				if (from < 0 || to < 0 || from == to)
+				{
+					return;
+				}
+
+				TableRow moved = this._rows[from];
+				this._rows.RemoveAt(from);
+				this._rows.Insert(to, moved);
+				this._states.LayOut();
+				this.RowMoved?.Invoke(this, (from, to));
+				return;
+			}
+
+			if (dragged is ListRowElement taken)
+			{
+				this.RowTaken?.Invoke(this, (taken, this.DropIndex(point, true)));
+			}
+		}
+
+		// A row of this table, where it reorders by drag
+		private bool Reorders(Element dragged)
+		{
+			return this.ReorderByDrag && dragged is TableRowElement row && ReferenceEquals(row.Table, this) && this._made.ContainsKey(row.Key);
+		}
+
+		// The index a row dropped at a point takes: the row under the point (above the first: the first; below the last: the last, or the end for
+		// a row taken from elsewhere); -1 with no row shown
+		private int DropIndex(PointF point, bool taken)
+		{
+			List<TableRowElement> shown = this._rows.Select(r => this.RowOf(r.Key)).ToList();
+			if (shown.Count == 0 || shown.Any(r => r == null || !r.Visible))
+			{
+				return taken ? this._rows.Count : -1;
+			}
+
+			for (int i = 0; i < shown.Count; i++)
+			{
+				if (point.Y < shown[i].Bounds.Bottom)
+				{
+					return i;
+				}
+			}
+
+			return taken ? shown.Count : shown.Count - 1;
+		}
+
+		/// <summary>
+		/// The drop line's place while a row of the table would move inside it (logical px; empty: none): on the border below the row it lands on
+		/// when it moves down, above it when it moves up, as a list's (Canvas.DropLineBounds)
+		/// </summary>
+		internal RectangleF DropLine(TableRowElement row, Element target, PointF point)
+		{
+			if (!this.Reorders(row) || !this.IsFrame(target))
+			{
+				return RectangleF.Empty;
+			}
+
+			int from = this._rows.FindIndex(r => r.Key == row.Key);
+			int to = this.DropIndex(point, false);
+			if (from < 0 || to < 0 || to == from)
+			{
+				return RectangleF.Empty;
+			}
+
+			RectangleF lands = this.RowOf(this._rows[to].Key).Bounds;
+			float border = to > from ? lands.Bottom : lands.Top;
+			return new RectangleF(lands.Left, border - (Canvas.DropLineHeight / 2f), lands.Width, Canvas.DropLineHeight);
 		}
 
 		// The scroll bar the table's frame draws (its .vsb) keeps its gutter while the table has rows (ScrollBarElement.BesideRows); a frame that
@@ -759,13 +883,22 @@ namespace EveOPreview.View.Windowless
 
 		public override ElementKind Kind => ElementKind.Box;
 
+		/// <summary>The table the row is in.</summary>
+		internal TableRows Table => this._table;
+
+		/// <summary>Whether the canvas is painting it lifted, at the pointer (its table reorders by drag: .1).</summary>
+		internal bool Lifted => ReferenceEquals(this.Canvas?.FloatingRow, this);
+
+		/// <summary>Whether it is dragged and painted in its place: its dashed ghost (00's tr.ghost td).</summary>
+		internal bool LeftBehind => (this.State & ElementStates.Dragging) != 0 && !this.Lifted;
+
 		/// <summary>The row's key (TableRow.Key).</summary>
 		public string Key { get; }
 
 		/// <summary>The row's place among its table's rows (TableRows.Keys), counted from 0.</summary>
 		internal int Index { get; set; }
 
-		public override bool TakesPointer => this._table.Selectable || this.Tick != null;
+		public override bool TakesPointer => this._table.Selectable || this.Tick != null || this.Draggable;
 
 		/// <summary>The row is drawn from the table's alternate row (its hover and pressed looks are the alternate row's).</summary>
 		internal bool Alternate { get; set; }
@@ -784,6 +917,17 @@ namespace EveOPreview.View.Windowless
 		/// </summary>
 		internal static Ink? CellFill(Element cell)
 		{
+			// A dragged row (.1): lifted, its cells see-through over the row's own lifted box; left behind, the ghost's fill
+			if (cell.Parent is TableRowElement dragged && dragged.Lifted)
+			{
+				return Ink.State(Color.Transparent, Color.Transparent);
+			}
+
+			if (cell.Parent is TableRowElement ghost && ghost.LeftBehind)
+			{
+				return Palette.Look(ElementKind.ListRow, "Ghost", StateSlot.DragUnderWay).Fill;
+			}
+
 			if (!(cell.Parent is TableRowElement row) || row.Tick == null || !(row.Canvas is Canvas canvas))
 			{
 				return null;
@@ -841,8 +985,38 @@ namespace EveOPreview.View.Windowless
 			return null;
 		}
 
+		// Dragged (.1; 00's tr.ghost td and .dnd-float-tr, as a list's row: ListRowElement.PaintDragLook): lifted, the lifted look's shadow and
+		// fill under its cells; left behind, the ghost's fill under them. Else nothing: its cells paint the row
 		public override void Paint(PaintContext context)
 		{
+			RectangleF b = this.Bounds;
+			if (this.Lifted)
+			{
+				StateLook lifted = Palette.Look(ElementKind.ListRow, "Float", StateSlot.DragUnderWay);
+				if (lifted.Shadow is (float x, float y, Ink shadow))
+				{
+					context.Box(new RectangleF(b.X + x, b.Y + y, b.Width, b.Height), ListRowElement.LiftedRadius, shadow, null);
+				}
+
+				context.Box(b, ListRowElement.LiftedRadius, lifted.Fill, null);
+			}
+			else if (this.LeftBehind)
+			{
+				context.FillRect(b, Palette.Look(ElementKind.ListRow, "Ghost", StateSlot.DragUnderWay).Fill.Value);
+			}
+		}
+
+		// Over its cells: the lifted row's 1 px accent border, or the ghost's dashed lines
+		internal override void PaintAfterChildren(PaintContext context)
+		{
+			if (this.Lifted)
+			{
+				context.Box(this.Bounds, ListRowElement.LiftedRadius, null, Palette.Look(ElementKind.ListRow, "Float", StateSlot.DragUnderWay).Border);
+			}
+			else if (this.LeftBehind)
+			{
+				ListRowElement.PaintDashes(context, this.Bounds, Palette.Look(ElementKind.ListRow, "Ghost", StateSlot.DragUnderWay).Border.Value);
+			}
 		}
 	}
 }

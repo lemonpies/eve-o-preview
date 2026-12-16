@@ -307,6 +307,24 @@ namespace EveOPreview.View.Windowless.Pages
 			this._hideMembersCheckBox.CheckedChanged += (sender, e) => this.ShowSources();
 			this._sourcesList.SelectionChanged += (sender, e) => this.Raise(() => this.SourceSelected?.Invoke(this.SelectedSource));
 
+			// The Members rows move by drag inside the table (B45, L35), and take a row dragged from Add to group (B57, L45), which joins the
+			// group as + adds it (00 draws the table as the target, no place in it: .tbox.drop-active); .1
+			this.Members.ReorderByDrag = true;
+			this.Members.TakesFrom = this._sourcesList;
+			this.Members.RowMoved += (sender, moved) =>
+			{
+				string title = this.Members.Keys[moved.To];
+				this.Raise(() => this.MemberMoved?.Invoke(title, moved.To - moved.From));
+			};
+			this.Members.RowTaken += (sender, taken) =>
+			{
+				string title = taken.Row.Name.StartsWith("src-box:", StringComparison.Ordinal) ? taken.Row.Name.Substring("src-box:".Length) : null;
+				if (title != null)
+				{
+					this.Raise(() => this.MemberAdded?.Invoke(title));
+				}
+			};
+
 			// The Members rows' controls, wired as the table makes them (a row made again is wired again), and Alt+Up / Alt+Down (B72)
 			this.Canvas.LayoutDone += (sender, e) => this.WireMemberRows();
 			this.Canvas.KeyDown += (sender, e) =>
@@ -592,6 +610,8 @@ namespace EveOPreview.View.Windowless.Pages
 			TemplateRowElement row = new TemplateRowElement("src-box:" + client.Title, client.Name, this._sourcesTemplate, this._sourcesTemplate.VariantOf(drawn), this._texts, this.Canvas.Language)
 			{
 				Alternate = place % 2 == 1,
+				// A row with a grip drags into Members (B57; a member's row has no grip: rd:788)
+				Draggable = groupSelected && !member,
 			};
 			row.SetText("stx", client.Name);
 			if (row.Part(member ? "btn.ico-rem" : "btn.ico-add") is ButtonElement button)
