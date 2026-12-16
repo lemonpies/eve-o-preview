@@ -920,7 +920,7 @@ namespace EveOPreview.View.Windowless
 			// A dragged row (.1): lifted, its cells see-through over the row's own lifted box; left behind, the ghost's fill
 			if (cell.Parent is TableRowElement dragged && dragged.Lifted)
 			{
-				return Ink.State(Color.Transparent, Color.Transparent);
+				return Palette.SeeThrough;
 			}
 
 			if (cell.Parent is TableRowElement ghost && ghost.LeftBehind)

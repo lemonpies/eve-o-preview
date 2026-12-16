@@ -327,6 +327,9 @@ namespace EveOPreview.View.Windowless
 		};
 
 		// A state colour: its dark and its light value
+		/// <summary>No paint: a table cell of a row lifted by a drag lets the row's own lifted box show through (.1).</summary>
+		internal static readonly Ink SeeThrough = Ink.State(Color.Transparent, Color.Transparent);
+
 		private static Ink S(int r, int g, int b, int lr, int lg, int lb) => Ink.State(Color.FromArgb(r, g, b), Color.FromArgb(lr, lg, lb));
 	}
 }
