@@ -1,5 +1,4 @@
 [![en](https://img.shields.io/badge/lang-en-red.svg)](README.md)
-[![cn](https://img.shields.io/badge/lang-cn-yellow.svg)](README-cn.md)
 
 ## Overview
 
@@ -7,9 +6,6 @@ The purpose of this application is to provide a simple way to keep an eye on sev
 
 It's essentially a task switcher, it does not relay any keyboard/mouse events and suchlike. The application works with EVE, EVE through Steam, or any combination thereof.
 
-If you have questions come to the Discord and chat.
-
-Discord: https://discord.gg/xYt8R9AFXB
 
 The program does NOT (and will NOT ever) do the following things:
 
@@ -24,7 +20,7 @@ EVE-O Preview uses only standard Windows window management and stays within CCP'
 
 **Under any conditions you should NOT use EVE-O Preview for any actions that break EULA or ToS of EVE Online.**
 
-If you have find out that some of the features or their combination of EVE-O Preview might cause actions that can be considered as breaking EULA or ToS of EVE Online you should consider them as a bug and immediately notify the Developer ( Devilen ) via in-game mail or contact via Discord Server: 
+If you have find out that some of the features or their combination of EVE-O Preview might cause actions that can be considered as breaking EULA or ToS of EVE Online you should consider them as a bug and immediately notify the Developer by opening an issue on this repo. 
 
 <div style="page-break-after: always;"></div>
 
@@ -42,8 +38,6 @@ Video Guides:
 
 * [Eve online , How To : EVE-O Preview (multiboxing; legal)](https://youtu.be/2r0NMKbogXU)
 
-Support:
-* Discord: https://discord.gg/xYt8R9AFXB
 
 ## Development Details
 We have migrated to a unified source code where Windows and Linux share the same code base. No GitHub Actions or other hosted CI run for this repository: builds and checks run locally (see [Release build](#release-build) for the commands). If you would like to make changes to the code for yourself, fork this repo, make changes to the code as you see fit and build the .exe files with `dotnet publish`. If you would like to share your code changes with the community open a PR for approval.
@@ -324,7 +318,7 @@ In the **Preferences and look** window of the **Setup** tab. It is not on the Ab
 
 | Option | Description |
 | --- | --- |
-| Check for a newer version when EVE-O starts (**CheckForUpdates**, in the **Preferences and look** window of the **Setup** tab) | On by default; app-wide, saved in `%APPDATA%\EVE-O Preview\EVE-O-Preview.app-settings`, and on the setup wizard's first screen too, under the language and the theme. At each start EVE-O sends one HTTPS GET for a small file, `update.json`, that holds the newest version number: to `https://raw.githubusercontent.com/lemonpies/eve-o-preview/heavy/update.json` and, at the same time, to the base fork's `https://raw.githubusercontent.com/Proopai/eve-o-preview/master/update.json`. The highest version among the files that name this program wins. When a newer version is in hand within five seconds of the start, a small window says so, with **Open the download page**, **Later** and **Skip this version** (a skipped version is never offered again). After five seconds nothing shows that session, and the next start tries again. What leaves the PC is that one request, with a User-Agent that names EVE-O Preview heavy and its version; nothing about you, your PC, your profiles or your characters is sent, and EVE is not looked at. Until the repository is public, or when there is no network, the check finds nothing and says nothing. Untick to turn it off. A build for the test suite never checks |
+| Check for a newer version when EVE-O starts (**CheckForUpdates**, in the **Preferences and look** window of the **Setup** tab) | On by default; app-wide, saved in `%APPDATA%\EVE-O Preview\EVE-O-Preview.app-settings`, and on the setup wizard's first screen too, under the language and the theme. At each start EVE-O sends one HTTPS GET for a small file, `update.json`, that holds the newest version number: to `new repo link`. The highest version among the files that name this program wins. When a newer version is in hand within five seconds of the start, a small window says so, with **Open the download page**, **Later** and **Skip this version** (a skipped version is never offered again). After five seconds nothing shows that session, and the next start tries again. What leaves the PC is that one request, with a User-Agent that names EVE-O Preview heavy and its version; nothing about you, your PC, your profiles or your characters is sent, and EVE is not looked at. Until the repository is public, or when there is no network, the check finds nothing and says nothing. Untick to turn it off. A build for the test suite never checks |
 | The update line and Check now | Under the box and its hint: what the last check said (a newer version is out, with a link to its page; this is the newest version known; or no version information could be read), with no time limit, and **Check now**, a link that asks again whether or not the box is ticked |
 
 
@@ -845,11 +839,7 @@ The simplest way: turn on debug mode (see _Debug mode_), make the problem happen
 
 ### Maintained by
 
-* Devilen
-  
-* Dal Shooth
 
-* Izakbar
 
 
 ### Created by
@@ -859,6 +849,7 @@ The simplest way: turn on debug mode (see _Debug mode_), make the problem happen
 
 ### Previous maintainers
 
+
 * Aura Asuna
 
 * Phrynohyas Tig-Rah
@@ -867,12 +858,18 @@ The simplest way: turn on debug mode (see _Debug mode_), make the problem happen
 
 * StinkRay
 
+* Devilen
+  
+* Dal Shooth
+
+* Izakbar
+
 ### Translations by :
 * HuntingFighter Oramara - German
 * Ahikl - Chinese plus some of the language code/ideas !
 * Atris Chastot - Polish
 * LemonCreamPie - Dutch
-* AI for other languages - if you think the translation is horrible - please DO help us out and send us better text!
+* AI (Claude) for other languages and newer features - if you think the translation is horrible - please DO help us out and send us better text!
 
 ### With contributions from
 
@@ -884,9 +881,10 @@ The simplest way: turn on debug mode (see _Debug mode_), make the problem happen
 https://forums.eveonline.com/t/eve-o-preview-v8-0-2-0/463600
 
 
-### Original repository
+### Original repositories
 
 https://bitbucket.org/ulph/eve-o-preview-git
+https://github.com/Proopai/eve-o-preview
 
 <div style="page-break-after: always;"></div>
 
