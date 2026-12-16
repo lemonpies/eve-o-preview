@@ -70,6 +70,14 @@ namespace EveOPreview.View.Windowless.Pages
 		internal const string MouseRow = "fedf310e14";
 		internal const string AlsoInRow = "e49966c42b";
 
+		// The empty states (B49, B50, B58, B69; L25, L46, L48): the shared sheet's empty lines (all-pages-ticked-greyed-check-box excerpt-1,
+		// .3), each in its own box at its place: the groups list's, the Members table's, Add to group's
+		internal const string SharedSheet = "all-pages-ticked-greyed-check-box";
+		internal const string NoGroupsRow = "63fbf93d5b";
+		internal const string NoGroupMembersRow = "6170512e70";
+		internal const string NoMembersRow = "3a1b78ab4e";
+		internal const string NoGroupSourcesRow = "93e5ac705a";
+
 		// The mark of a direction with no key in a groups row's key line ("F15 / —", rd:623-635; no row: the line is built from the keys)
 		private const string NoKeyMark = "—";
 		private const string KeySeparator = " / ";
@@ -93,6 +101,9 @@ namespace EveOPreview.View.Windowless.Pages
 		private readonly List<KeyLine> _keyLines = new List<KeyLine>();
 		private readonly HashSet<ButtonElement> _wired = new HashSet<ButtonElement>();
 		private ListBoxElement _groupsList;
+		private (Element Box, string Text) _groupsEmpty;
+		private (Element Box, string Text) _membersEmpty;
+		private (Element Box, string Text) _sourcesEmpty;
 		private ListBoxElement _sourcesList;
 		private TextFieldElement _nameField;
 		private RowTemplate _groupsTemplate;
@@ -298,6 +309,12 @@ namespace EveOPreview.View.Windowless.Pages
 			};
 			this._nameField.Box.LostFocus += (sender, e) => this.CommitName();
 
+			// The empty lines, hidden until a list or the table is empty (7.3)
+			ViewData sheet = LayoutData.Load(CycleGroupsPage.SharedSheet).View("excerpt-1");
+			this._groupsEmpty = this.AttachEmpty(sheet, "empty-box#0", "glist");
+			this._membersEmpty = this.AttachEmpty(sheet, "empty-box#1", "tbox");
+			this._sourcesEmpty = this.AttachEmpty(sheet, "empty-box#2", "src-box");
+
 			// The key boxes' lines, put hidden under each box's row as 01 puts them (G30; 01's hk-err-row, 4 px under the box, in the field column)
 			this.AttachKeyLine(this._forwardKeyKeyBox, "fpair#1");
 			this.AttachKeyLine(this._backwardKeyKeyBox, "fpair#2");
@@ -468,9 +485,42 @@ namespace EveOPreview.View.Windowless.Pages
 
 		// The Members table (B42-B48, B60): one row per member in cycle order, an offline client's in the table's offline look; the title and
 		// meta count the members and the online EVE characters (ma:803)
+		/// <summary>The empty lines shown, the groups list's, the Members table's and Add to group's, in that order (7.3).</summary>
+		internal IReadOnlyList<string> EmptyLinesShown => new[] { this._groupsEmpty, this._membersEmpty, this._sourcesEmpty }
+			.Where(e => e.Box != null && e.Box.Visible).Select(e => e.Box.Descendants().OfType<LabelElement>().First().Text).ToList();
+
+		// One of the sheet's empty boxes, put after the first child of the page's node, hidden
+		private (Element Box, string Text) AttachEmpty(ViewData sheet, string box, string under)
+		{
+			ElementData donor = sheet.Elements.First(e => e.Name == box);
+			Element attached = PageFromData.Attach(this.Canvas, this.Built, donor, under, this.View.Elements.First(e => e.Key == under).Children.FirstOrDefault()?.Key);
+			attached.Visible = false;
+			string text = attached.Descendants().OfType<LabelElement>().First().Name;
+			return (attached, text);
+		}
+
+		// An empty box shown (row null: hidden), with the line the sheet draws in it, or another row's words in that line's look (3a1b78ab4e in
+		// 6170512e70's, 7.3). That row's {n} markers name runs (its bold names) the drawn line has no run of, so its words are shown without
+		// them
+		private void ShowEmpty((Element Box, string Text) empty, string row, string drawn)
+		{
+			if (empty.Box == null)
+			{
+				return;
+			}
+
+			empty.Box.Visible = row != null;
+			this.Canvas.SetNodeText(empty.Text, row == null || row == drawn ? null : System.Text.RegularExpressions.Regex.Replace(this.Row(row), @"\{/?\d+/?\}", string.Empty));
+		}
+
 		private void ShowMembers()
 		{
 			CycleGroupEntry selected = this.Selected;
+			// B49 a group with no member, B50 no group: the Members table's empty line (7.3: 3a1b78ab4e in 6170512e70's look)
+			this.ShowEmpty(this._membersEmpty, selected == null ? CycleGroupsPage.NoGroupMembersRow : selected.Members.Count == 0 ? CycleGroupsPage.NoMembersRow : null, CycleGroupsPage.NoGroupMembersRow);
+			// B69 no group at all: the groups list's line; B58 Add to group with no group selected: its line
+			this.ShowEmpty(this._groupsEmpty, this.Entries.Count == 0 ? CycleGroupsPage.NoGroupsRow : null, CycleGroupsPage.NoGroupsRow);
+			this.ShowEmpty(this._sourcesEmpty, selected == null ? CycleGroupsPage.NoGroupSourcesRow : null, CycleGroupsPage.NoGroupSourcesRow);
 			List<CycleGroupClient> members = (selected?.Members ?? Array.Empty<string>()).Select(this.ClientOf).ToList();
 			this.SetMembersName(selected?.Name ?? string.Empty);
 			this.SetMembersCount(members.Count);
