@@ -14,14 +14,14 @@ Other features provide log based intel on thumbnails, identify clients while on 
 - **Previews always on top**, **Snap previews to grid**, **Snap previews to other previews**, **Lock preview positions**, **Enable zoom on hover**.
 - **Unique layout for each EVE client** and **Track client locations**, which restores each client window's position.
 - **Overwrite previews** with a color or an image, for all clients or per character.
-- Overlay components: **Character name**, **System name**, a custom **Label**, the **Active client** highlight and the **Cycle group indicator**, each with its own position, font and colors.
-- **Dummy preview**: drag components onto any grid cell and test every status live.
+- Overlay components: **Character name**, **System name**, and a custom **Label**, each with its own position, font and colors, plus the **Active client** highlight and the **Cycle group indicator**.
+- **Dummy preview**: drag components onto any grid cell to reposition them, and click a status to test its symbol and bleed effect live.
 
 **Switching**
 - Click a preview, press a character's own **Hotkey**, or cycle through a **cycle group** with its **Forward** and **Backward** hotkeys.
 - Any number of named cycle groups; one can be the **priority group**, which resumes where you left off.
 - Mouse buttons and the mouse wheel work as keys too.
-- **Keep the clients stacked in cycle order**: the next client in the cycle sits right behind the one in front, so a click right after the cycle key lands on it.
+- **Keep the clients stacked in cycle order**: the next client in the cycle sits right behind the one in front, so a click right after the cycle key lands on it (with **Minimize inactive EVE clients** off).
 - **Minimize inactive EVE clients**, with **Prewarm the next client in cycle** and **Use lazy minimize**.
 - **Raise CPU priority of active client**, and per-character **CPU Affinity**.
 - Global hotkeys: **Minimize all clients**, **Refresh all clients**, **Hide all previews (toggle)**, **Toggle hotkeys**.
@@ -48,6 +48,7 @@ Other features provide log based intel on thumbnails, identify clients while on 
 - **Setup wizard** in 7 steps: Welcome, Characters, Cycle groups, Switching, Previews, Login & Intel, Done.
 - **Import configuration…** from any preview manager: Eve-O-Preview, EVE-X-Preview, EVE MultiPreview and EVE-APM Preview files, with a report of what was unchanged, changed and not imported.
 - **Search settings…** in the top bar, a **Dark**, **Light** or **Follow Windows** theme, and 12 languages.
+- **Check for updates when I start Eve-O-Preview** (on by default): you'll receive a notification when a new version is available. Turn it off in the wizard or on the **Setup** page.
 - No telemetry and no logins: Eve-O-Preview never gathers your data.
 
 ## Quick start & requirements
@@ -109,7 +110,7 @@ The tray icon's menu has **Profiles**, **Hide all previews**, **Hotkeys on**, **
 | Intel and Dotlan hotkeys | none | Intel |
 
 - Click a key box and press the keys, a mouse button or turn the wheel. The left and right mouse buttons can't be hotkeys.
-- **Keys…** gives a hotkey more than one key.
+- **Keys…** gives a global hotkey or a cycle group key more than one key.
 - A hotkey is taken by Eve-O-Preview and is not passed on to EVE, so use keys EVE and your typing don't need (F13 to F24 work well).
 - **Disable hotkeys when other applications have focus** and **Disable hotkeys when typing in supported editors** keep hotkeys out of the way.
 
@@ -129,7 +130,7 @@ The tray icon's menu has **Profiles**, **Hide all previews**, **Hotkeys on**, **
 
 - The Lutris install script is `src/eve-o-preview.yaml`.
 - Clients are brought to the front with `wmctrl`. If it is not on the usual paths, set `EVEO_WMCTRL` to its path and restart Eve-O-Preview.
-- Previews are drawn in **Wine compatibility mode**, from copies of the client's picture instead of live thumbnails.
+- By default previews are drawn in **Wine compatibility mode**, from copies of the client's picture instead of live thumbnails.
 
 </details>
 
