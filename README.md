@@ -1,7 +1,7 @@
 # Eve-O-Preview
 
-Eve-O-Preview shows a live preview of every running EVE Online client and allows you to switch between them with a click or a hotkey. 
-Other features provide log based intel on thumbnails, identify clients while on character selection aka login screen and route/paste clipboard intel to intel service providers.
+Eve-O-Preview shows a live preview of every running EVE Online client and allows you to switch between them with a click or a hotkey.
+Other features provide log based intel on previews, identify clients while on character selection aka login screen and route/paste clipboard intel to intel service providers.
 
 
 
@@ -12,6 +12,7 @@ Other features provide log based intel on thumbnails, identify clients while on 
 **Previews**
 - A live preview per client, always the **whole client scaled**: set shape, size and opacity, or drag to move and resize.
 - **Previews always on top**, **Snap previews to grid**, **Snap previews to other previews**, **Lock preview positions**, **Enable zoom on hover**.
+- **Hide preview of active EVE client**, **Hide preview of inactive EVE clients**, **Show frames**.
 - **Unique layout for each EVE client** and **Track client locations**, which restores each client window's position.
 - **Overwrite previews** with a color or an image, for all clients or per character.
 - Overlay components: **Character name**, **System name**, and a custom **Label**, each with its own position, font and colors, plus the **Active client** highlight and the **Cycle group indicator**.
@@ -21,9 +22,10 @@ Other features provide log based intel on thumbnails, identify clients while on 
 - Click a preview, press a character's own **Hotkey**, or cycle through a **cycle group** with its **Forward** and **Backward** hotkeys.
 - Any number of named cycle groups; one can be the **priority group**, which resumes where you left off.
 - Mouse buttons and the mouse wheel work as keys too.
-- **Keep the clients stacked in cycle order**: the next client in the cycle sits right behind the one in front, so a click right after the cycle key lands on it (with **Minimize inactive EVE clients** off).
+- **Keep the clients stacked in cycle order**: the next client in the cycle sits right behind the one in front, so a click right after the cycle key lands on it. Windows only, and only for clients that are not minimized.
 - **Minimize inactive EVE clients**, with **Prewarm the next client in cycle** and **Use lazy minimize**.
-- **Raise CPU priority of active client**, and per-character **CPU Affinity**.
+- **Raise CPU priority of active client**, **Raise CPU priority for Eve-O-Preview**, and per-character **CPU Affinity**.
+- **Caption bar style** and **Animation style** for EVE client windows.
 - Global hotkeys: **Minimize all clients**, **Refresh all clients**, **Hide all previews (toggle)**, **Toggle hotkeys**.
 
 **Status markers** (from EVE's game logs)
@@ -53,7 +55,7 @@ Other features provide log based intel on thumbnails, identify clients while on 
 
 ## Quick start & requirements
 
-| | |
+| For | Requirement |
 | --- | --- |
 | Windows | Windows 10 or 11 (x64) with the [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0), or `winget install Microsoft.DotNet.DesktopRuntime.10` |
 | Linux | Wine / Lutris. The Linux build is self-contained (no .NET install) and needs `wmctrl` on the host. |
@@ -76,7 +78,7 @@ Other features provide log based intel on thumbnails, identify clients while on 
 | **Previews** | Preview settings, overlay components, status markers and the dummy preview |
 | **Characters** | Your characters and other applications, with their label, hotkey and per-character settings |
 | **Cycle groups** | Groups, their members in cycle order and their hotkeys; import from a config file or the EVE Launcher |
-| **Intel** | The Intel button and the Dotlan button |
+| **Intel** | **Intel Action** and **Dotlan Actions** |
 | **Profiles** | Activate, rename, duplicate, delete, import, export and reset profiles |
 | **Setup** | Setup wizard, imports, **Preferences and look**, **Eve-O-Preview files and logs** |
 | **About** | EULA & client interaction, version info, support |
