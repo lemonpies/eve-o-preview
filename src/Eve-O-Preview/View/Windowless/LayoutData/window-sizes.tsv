@@ -842,64 +842,64 @@ all-pages-cut-name-tooltip-and-colour-palette-states/dialog-select-colour-cp-hma
 04-cycle-groups-groups-list-duplicate-and-move/dialog-duplicate-cycle-group	nb-NO	380	144	04-cycle-groups-groups-list-duplicate-and-move dialog-duplicate-cycle-group +13 px tall ("Copies all 5 members in order. Hotkeys and priority status are not copied." +13.3 px)
 04-cycle-groups-import/part-import-launcher	en-US	560	332	
 04-cycle-groups-import/part-import-file	en-US	560	332	
-04-cycle-groups-import/part-import-file-key-lines-5	en-US	560	412	
+04-cycle-groups-import/part-import-file-key-lines-5	en-US	560	413	
 04-cycle-groups-import-launcher-table/dialog-import-cycle-groups	en-US	560	332	
-04-cycle-groups-import-launcher-table/dialog-import-cycle-groups-key-lines-5	en-US	560	412	
+04-cycle-groups-import-launcher-table/dialog-import-cycle-groups-key-lines-5	en-US	560	413	
 04-cycle-groups-import/part-import-launcher	zh-CN	560	332	
 04-cycle-groups-import/part-import-file	zh-CN	560	332	
-04-cycle-groups-import/part-import-file-key-lines-5	zh-CN	560	412	
+04-cycle-groups-import/part-import-file-key-lines-5	zh-CN	560	413	
 04-cycle-groups-import-launcher-table/dialog-import-cycle-groups	zh-CN	560	332	
-04-cycle-groups-import-launcher-table/dialog-import-cycle-groups-key-lines-5	zh-CN	560	412	
-04-cycle-groups-import/part-import-launcher	de-DE	590	332	04-cycle-groups-import part-import-file +30 px wide ("Browse…" +29.8 px, "Close" +22.1 px); 04-cycle-groups-import part-import-file-key-lines-5 +30 px wide ("Browse…" +29.8 px, "Close" +22.1 px)
-04-cycle-groups-import/part-import-file	de-DE	590	332	04-cycle-groups-import part-import-file +30 px wide ("Browse…" +29.8 px, "Close" +22.1 px); 04-cycle-groups-import part-import-file-key-lines-5 +30 px wide ("Browse…" +29.8 px, "Close" +22.1 px)
-04-cycle-groups-import/part-import-file-key-lines-5	de-DE	590	412	04-cycle-groups-import part-import-file +30 px wide ("Browse…" +29.8 px, "Close" +22.1 px); 04-cycle-groups-import part-import-file-key-lines-5 +30 px wide ("Browse…" +29.8 px, "Close" +22.1 px)
-04-cycle-groups-import-launcher-table/dialog-import-cycle-groups	de-DE	590	332	04-cycle-groups-import part-import-file +30 px wide ("Browse…" +29.8 px, "Close" +22.1 px); 04-cycle-groups-import part-import-file-key-lines-5 +30 px wide ("Browse…" +29.8 px, "Close" +22.1 px)
-04-cycle-groups-import-launcher-table/dialog-import-cycle-groups-key-lines-5	de-DE	590	412	04-cycle-groups-import part-import-file +30 px wide ("Browse…" +29.8 px, "Close" +22.1 px); 04-cycle-groups-import part-import-file-key-lines-5 +30 px wide ("Browse…" +29.8 px, "Close" +22.1 px)
-04-cycle-groups-import/part-import-launcher	es-ES	571	332	04-cycle-groups-import part-import-file +11 px wide ("Import from config file" +14.5 px, "Browse…" +10.4 px); 04-cycle-groups-import part-import-file-key-lines-5 +11 px wide ("Import from config file" +14.5 px, "Browse…" +10.4 px)
-04-cycle-groups-import/part-import-file	es-ES	571	332	04-cycle-groups-import part-import-file +11 px wide ("Import from config file" +14.5 px, "Browse…" +10.4 px); 04-cycle-groups-import part-import-file-key-lines-5 +11 px wide ("Import from config file" +14.5 px, "Browse…" +10.4 px)
-04-cycle-groups-import/part-import-file-key-lines-5	es-ES	571	412	04-cycle-groups-import part-import-file +11 px wide ("Import from config file" +14.5 px, "Browse…" +10.4 px); 04-cycle-groups-import part-import-file-key-lines-5 +11 px wide ("Import from config file" +14.5 px, "Browse…" +10.4 px)
-04-cycle-groups-import-launcher-table/dialog-import-cycle-groups	es-ES	571	332	04-cycle-groups-import part-import-file +11 px wide ("Import from config file" +14.5 px, "Browse…" +10.4 px); 04-cycle-groups-import part-import-file-key-lines-5 +11 px wide ("Import from config file" +14.5 px, "Browse…" +10.4 px)
-04-cycle-groups-import-launcher-table/dialog-import-cycle-groups-key-lines-5	es-ES	571	412	04-cycle-groups-import part-import-file +11 px wide ("Import from config file" +14.5 px, "Browse…" +10.4 px); 04-cycle-groups-import part-import-file-key-lines-5 +11 px wide ("Import from config file" +14.5 px, "Browse…" +10.4 px)
-04-cycle-groups-import/part-import-launcher	fr-FR	569	335	04-cycle-groups-import part-import-file +9 px wide ("new" +21.4 px, "new" +21.4 px); 04-cycle-groups-import part-import-file-key-lines-5 +9 px wide ("new" +21.4 px, "new" +21.4 px); 04-cycle-groups-import part-import-launcher +3 px tall ("Import launch groups configured in the EVE Online Launcher as cycle groups." +13.4 px, "new (3)" +12.3 px)
-04-cycle-groups-import/part-import-file	fr-FR	569	335	04-cycle-groups-import part-import-file +9 px wide ("new" +21.4 px, "new" +21.4 px); 04-cycle-groups-import part-import-file-key-lines-5 +9 px wide ("new" +21.4 px, "new" +21.4 px); 04-cycle-groups-import part-import-launcher +3 px tall ("Import launch groups configured in the EVE Online Launcher as cycle groups." +13.4 px, "new (3)" +12.3 px)
-04-cycle-groups-import/part-import-file-key-lines-5	fr-FR	569	415	04-cycle-groups-import part-import-file +9 px wide ("new" +21.4 px, "new" +21.4 px); 04-cycle-groups-import part-import-file-key-lines-5 +9 px wide ("new" +21.4 px, "new" +21.4 px); 04-cycle-groups-import part-import-launcher +3 px tall ("Import launch groups configured in the EVE Online Launcher as cycle groups." +13.4 px, "new (3)" +12.3 px)
-04-cycle-groups-import-launcher-table/dialog-import-cycle-groups	fr-FR	569	335	04-cycle-groups-import part-import-file +9 px wide ("new" +21.4 px, "new" +21.4 px); 04-cycle-groups-import part-import-file-key-lines-5 +9 px wide ("new" +21.4 px, "new" +21.4 px); 04-cycle-groups-import part-import-launcher +3 px tall ("Import launch groups configured in the EVE Online Launcher as cycle groups." +13.4 px, "new (3)" +12.3 px)
-04-cycle-groups-import-launcher-table/dialog-import-cycle-groups-key-lines-5	fr-FR	569	415	04-cycle-groups-import part-import-file +9 px wide ("new" +21.4 px, "new" +21.4 px); 04-cycle-groups-import part-import-file-key-lines-5 +9 px wide ("new" +21.4 px, "new" +21.4 px); 04-cycle-groups-import part-import-launcher +3 px tall ("Import launch groups configured in the EVE Online Launcher as cycle groups." +13.4 px, "new (3)" +12.3 px)
-04-cycle-groups-import/part-import-launcher	ru-RU	589	332	
-04-cycle-groups-import/part-import-file	ru-RU	589	332	
-04-cycle-groups-import/part-import-file-key-lines-5	ru-RU	589	412	
-04-cycle-groups-import-launcher-table/dialog-import-cycle-groups	ru-RU	589	332	
-04-cycle-groups-import-launcher-table/dialog-import-cycle-groups-key-lines-5	ru-RU	589	412	
-04-cycle-groups-import/part-import-launcher	pl-PL	577	332	04-cycle-groups-import part-import-file +17 px wide ("Browse…" +16.4 px, "Close" +11.1 px); 04-cycle-groups-import part-import-file-key-lines-5 +17 px wide ("Browse…" +16.4 px, "Close" +11.1 px)
-04-cycle-groups-import/part-import-file	pl-PL	577	332	04-cycle-groups-import part-import-file +17 px wide ("Browse…" +16.4 px, "Close" +11.1 px); 04-cycle-groups-import part-import-file-key-lines-5 +17 px wide ("Browse…" +16.4 px, "Close" +11.1 px)
-04-cycle-groups-import/part-import-file-key-lines-5	pl-PL	577	412	04-cycle-groups-import part-import-file +17 px wide ("Browse…" +16.4 px, "Close" +11.1 px); 04-cycle-groups-import part-import-file-key-lines-5 +17 px wide ("Browse…" +16.4 px, "Close" +11.1 px)
-04-cycle-groups-import-launcher-table/dialog-import-cycle-groups	pl-PL	577	332	04-cycle-groups-import part-import-file +17 px wide ("Browse…" +16.4 px, "Close" +11.1 px); 04-cycle-groups-import part-import-file-key-lines-5 +17 px wide ("Browse…" +16.4 px, "Close" +11.1 px)
-04-cycle-groups-import-launcher-table/dialog-import-cycle-groups-key-lines-5	pl-PL	577	412	04-cycle-groups-import part-import-file +17 px wide ("Browse…" +16.4 px, "Close" +11.1 px); 04-cycle-groups-import part-import-file-key-lines-5 +17 px wide ("Browse…" +16.4 px, "Close" +11.1 px)
-04-cycle-groups-import/part-import-launcher	nl-NL	568	332	04-cycle-groups-import part-import-file +8 px wide ("new" +8.4 px, "new" +8.4 px); 04-cycle-groups-import part-import-file-key-lines-5 +8 px wide ("new" +8.4 px, "new" +8.4 px)
-04-cycle-groups-import/part-import-file	nl-NL	568	332	04-cycle-groups-import part-import-file +8 px wide ("new" +8.4 px, "new" +8.4 px); 04-cycle-groups-import part-import-file-key-lines-5 +8 px wide ("new" +8.4 px, "new" +8.4 px)
-04-cycle-groups-import/part-import-file-key-lines-5	nl-NL	568	412	04-cycle-groups-import part-import-file +8 px wide ("new" +8.4 px, "new" +8.4 px); 04-cycle-groups-import part-import-file-key-lines-5 +8 px wide ("new" +8.4 px, "new" +8.4 px)
-04-cycle-groups-import-launcher-table/dialog-import-cycle-groups	nl-NL	568	332	04-cycle-groups-import part-import-file +8 px wide ("new" +8.4 px, "new" +8.4 px); 04-cycle-groups-import part-import-file-key-lines-5 +8 px wide ("new" +8.4 px, "new" +8.4 px)
-04-cycle-groups-import-launcher-table/dialog-import-cycle-groups-key-lines-5	nl-NL	568	412	04-cycle-groups-import part-import-file +8 px wide ("new" +8.4 px, "new" +8.4 px); 04-cycle-groups-import part-import-file-key-lines-5 +8 px wide ("new" +8.4 px, "new" +8.4 px)
-04-cycle-groups-import/part-import-launcher	sv-SE	562	332	04-cycle-groups-import part-import-file +2 px wide ("Browse…" +1.4 px, "Close" +0.6 px); 04-cycle-groups-import part-import-file-key-lines-5 +2 px wide ("Browse…" +1.4 px, "Close" +0.6 px)
-04-cycle-groups-import/part-import-file	sv-SE	562	332	04-cycle-groups-import part-import-file +2 px wide ("Browse…" +1.4 px, "Close" +0.6 px); 04-cycle-groups-import part-import-file-key-lines-5 +2 px wide ("Browse…" +1.4 px, "Close" +0.6 px)
-04-cycle-groups-import/part-import-file-key-lines-5	sv-SE	562	412	04-cycle-groups-import part-import-file +2 px wide ("Browse…" +1.4 px, "Close" +0.6 px); 04-cycle-groups-import part-import-file-key-lines-5 +2 px wide ("Browse…" +1.4 px, "Close" +0.6 px)
-04-cycle-groups-import-launcher-table/dialog-import-cycle-groups	sv-SE	562	332	04-cycle-groups-import part-import-file +2 px wide ("Browse…" +1.4 px, "Close" +0.6 px); 04-cycle-groups-import part-import-file-key-lines-5 +2 px wide ("Browse…" +1.4 px, "Close" +0.6 px)
-04-cycle-groups-import-launcher-table/dialog-import-cycle-groups-key-lines-5	sv-SE	562	412	04-cycle-groups-import part-import-file +2 px wide ("Browse…" +1.4 px, "Close" +0.6 px); 04-cycle-groups-import part-import-file-key-lines-5 +2 px wide ("Browse…" +1.4 px, "Close" +0.6 px)
-04-cycle-groups-import/part-import-launcher	da-DK	579	332	04-cycle-groups-import part-import-file +19 px wide ("Browse…" +18.2 px); 04-cycle-groups-import part-import-file-key-lines-5 +19 px wide ("Browse…" +18.2 px)
-04-cycle-groups-import/part-import-file	da-DK	579	332	04-cycle-groups-import part-import-file +19 px wide ("Browse…" +18.2 px); 04-cycle-groups-import part-import-file-key-lines-5 +19 px wide ("Browse…" +18.2 px)
-04-cycle-groups-import/part-import-file-key-lines-5	da-DK	579	412	04-cycle-groups-import part-import-file +19 px wide ("Browse…" +18.2 px); 04-cycle-groups-import part-import-file-key-lines-5 +19 px wide ("Browse…" +18.2 px)
-04-cycle-groups-import-launcher-table/dialog-import-cycle-groups	da-DK	579	332	04-cycle-groups-import part-import-file +19 px wide ("Browse…" +18.2 px); 04-cycle-groups-import part-import-file-key-lines-5 +19 px wide ("Browse…" +18.2 px)
-04-cycle-groups-import-launcher-table/dialog-import-cycle-groups-key-lines-5	da-DK	579	412	04-cycle-groups-import part-import-file +19 px wide ("Browse…" +18.2 px); 04-cycle-groups-import part-import-file-key-lines-5 +19 px wide ("Browse…" +18.2 px)
+04-cycle-groups-import-launcher-table/dialog-import-cycle-groups-key-lines-5	zh-CN	560	413	
+04-cycle-groups-import/part-import-launcher	de-DE	590	332	04-cycle-groups-import part-import-file +30 px wide ("Browse…" +29.8 px, "Close" +22.1 px)
+04-cycle-groups-import/part-import-file	de-DE	590	332	04-cycle-groups-import part-import-file +30 px wide ("Browse…" +29.8 px, "Close" +22.1 px)
+04-cycle-groups-import/part-import-file-key-lines-5	de-DE	590	413	04-cycle-groups-import part-import-file +30 px wide ("Browse…" +29.8 px, "Close" +22.1 px)
+04-cycle-groups-import-launcher-table/dialog-import-cycle-groups	de-DE	590	332	04-cycle-groups-import part-import-file +30 px wide ("Browse…" +29.8 px, "Close" +22.1 px)
+04-cycle-groups-import-launcher-table/dialog-import-cycle-groups-key-lines-5	de-DE	590	413	04-cycle-groups-import part-import-file +30 px wide ("Browse…" +29.8 px, "Close" +22.1 px)
+04-cycle-groups-import/part-import-launcher	es-ES	571	332	04-cycle-groups-import part-import-file +11 px wide ("Import from config file" +14.5 px, "Browse…" +10.4 px)
+04-cycle-groups-import/part-import-file	es-ES	571	332	04-cycle-groups-import part-import-file +11 px wide ("Import from config file" +14.5 px, "Browse…" +10.4 px)
+04-cycle-groups-import/part-import-file-key-lines-5	es-ES	571	413	04-cycle-groups-import part-import-file +11 px wide ("Import from config file" +14.5 px, "Browse…" +10.4 px)
+04-cycle-groups-import-launcher-table/dialog-import-cycle-groups	es-ES	571	332	04-cycle-groups-import part-import-file +11 px wide ("Import from config file" +14.5 px, "Browse…" +10.4 px)
+04-cycle-groups-import-launcher-table/dialog-import-cycle-groups-key-lines-5	es-ES	571	413	04-cycle-groups-import part-import-file +11 px wide ("Import from config file" +14.5 px, "Browse…" +10.4 px)
+04-cycle-groups-import/part-import-launcher	fr-FR	569	335	04-cycle-groups-import part-import-file +9 px wide ("new" +21.4 px, "new" +21.4 px); 04-cycle-groups-import part-import-launcher +3 px tall ("Import launch groups configured in the EVE Online Launcher as cycle groups." +13.4 px, "new (3)" +12.3 px)
+04-cycle-groups-import/part-import-file	fr-FR	569	335	04-cycle-groups-import part-import-file +9 px wide ("new" +21.4 px, "new" +21.4 px); 04-cycle-groups-import part-import-launcher +3 px tall ("Import launch groups configured in the EVE Online Launcher as cycle groups." +13.4 px, "new (3)" +12.3 px)
+04-cycle-groups-import/part-import-file-key-lines-5	fr-FR	569	416	04-cycle-groups-import part-import-file +9 px wide ("new" +21.4 px, "new" +21.4 px); 04-cycle-groups-import part-import-launcher +3 px tall ("Import launch groups configured in the EVE Online Launcher as cycle groups." +13.4 px, "new (3)" +12.3 px)
+04-cycle-groups-import-launcher-table/dialog-import-cycle-groups	fr-FR	569	335	04-cycle-groups-import part-import-file +9 px wide ("new" +21.4 px, "new" +21.4 px); 04-cycle-groups-import part-import-launcher +3 px tall ("Import launch groups configured in the EVE Online Launcher as cycle groups." +13.4 px, "new (3)" +12.3 px)
+04-cycle-groups-import-launcher-table/dialog-import-cycle-groups-key-lines-5	fr-FR	569	416	04-cycle-groups-import part-import-file +9 px wide ("new" +21.4 px, "new" +21.4 px); 04-cycle-groups-import part-import-launcher +3 px tall ("Import launch groups configured in the EVE Online Launcher as cycle groups." +13.4 px, "new (3)" +12.3 px)
+04-cycle-groups-import/part-import-launcher	ru-RU	560	332	
+04-cycle-groups-import/part-import-file	ru-RU	560	332	
+04-cycle-groups-import/part-import-file-key-lines-5	ru-RU	560	480	
+04-cycle-groups-import-launcher-table/dialog-import-cycle-groups	ru-RU	560	332	
+04-cycle-groups-import-launcher-table/dialog-import-cycle-groups-key-lines-5	ru-RU	560	480	
+04-cycle-groups-import/part-import-launcher	pl-PL	577	332	04-cycle-groups-import part-import-file +17 px wide ("Browse…" +16.4 px, "Close" +11.1 px)
+04-cycle-groups-import/part-import-file	pl-PL	577	332	04-cycle-groups-import part-import-file +17 px wide ("Browse…" +16.4 px, "Close" +11.1 px)
+04-cycle-groups-import/part-import-file-key-lines-5	pl-PL	577	413	04-cycle-groups-import part-import-file +17 px wide ("Browse…" +16.4 px, "Close" +11.1 px)
+04-cycle-groups-import-launcher-table/dialog-import-cycle-groups	pl-PL	577	332	04-cycle-groups-import part-import-file +17 px wide ("Browse…" +16.4 px, "Close" +11.1 px)
+04-cycle-groups-import-launcher-table/dialog-import-cycle-groups-key-lines-5	pl-PL	577	413	04-cycle-groups-import part-import-file +17 px wide ("Browse…" +16.4 px, "Close" +11.1 px)
+04-cycle-groups-import/part-import-launcher	nl-NL	568	332	04-cycle-groups-import part-import-file +8 px wide ("new" +8.4 px, "new" +8.4 px)
+04-cycle-groups-import/part-import-file	nl-NL	568	332	04-cycle-groups-import part-import-file +8 px wide ("new" +8.4 px, "new" +8.4 px)
+04-cycle-groups-import/part-import-file-key-lines-5	nl-NL	568	413	04-cycle-groups-import part-import-file +8 px wide ("new" +8.4 px, "new" +8.4 px)
+04-cycle-groups-import-launcher-table/dialog-import-cycle-groups	nl-NL	568	332	04-cycle-groups-import part-import-file +8 px wide ("new" +8.4 px, "new" +8.4 px)
+04-cycle-groups-import-launcher-table/dialog-import-cycle-groups-key-lines-5	nl-NL	568	413	04-cycle-groups-import part-import-file +8 px wide ("new" +8.4 px, "new" +8.4 px)
+04-cycle-groups-import/part-import-launcher	sv-SE	562	332	04-cycle-groups-import part-import-file +2 px wide ("Browse…" +1.4 px, "Close" +0.6 px)
+04-cycle-groups-import/part-import-file	sv-SE	562	332	04-cycle-groups-import part-import-file +2 px wide ("Browse…" +1.4 px, "Close" +0.6 px)
+04-cycle-groups-import/part-import-file-key-lines-5	sv-SE	562	413	04-cycle-groups-import part-import-file +2 px wide ("Browse…" +1.4 px, "Close" +0.6 px)
+04-cycle-groups-import-launcher-table/dialog-import-cycle-groups	sv-SE	562	332	04-cycle-groups-import part-import-file +2 px wide ("Browse…" +1.4 px, "Close" +0.6 px)
+04-cycle-groups-import-launcher-table/dialog-import-cycle-groups-key-lines-5	sv-SE	562	413	04-cycle-groups-import part-import-file +2 px wide ("Browse…" +1.4 px, "Close" +0.6 px)
+04-cycle-groups-import/part-import-launcher	da-DK	579	332	04-cycle-groups-import part-import-file +19 px wide ("Browse…" +18.2 px)
+04-cycle-groups-import/part-import-file	da-DK	579	332	04-cycle-groups-import part-import-file +19 px wide ("Browse…" +18.2 px)
+04-cycle-groups-import/part-import-file-key-lines-5	da-DK	579	413	04-cycle-groups-import part-import-file +19 px wide ("Browse…" +18.2 px)
+04-cycle-groups-import-launcher-table/dialog-import-cycle-groups	da-DK	579	332	04-cycle-groups-import part-import-file +19 px wide ("Browse…" +18.2 px)
+04-cycle-groups-import-launcher-table/dialog-import-cycle-groups-key-lines-5	da-DK	579	413	04-cycle-groups-import part-import-file +19 px wide ("Browse…" +18.2 px)
 04-cycle-groups-import/part-import-launcher	fi-FI	560	332	
 04-cycle-groups-import/part-import-file	fi-FI	560	332	
-04-cycle-groups-import/part-import-file-key-lines-5	fi-FI	560	412	
+04-cycle-groups-import/part-import-file-key-lines-5	fi-FI	560	413	
 04-cycle-groups-import-launcher-table/dialog-import-cycle-groups	fi-FI	560	332	
-04-cycle-groups-import-launcher-table/dialog-import-cycle-groups-key-lines-5	fi-FI	560	412	
-04-cycle-groups-import/part-import-launcher	nb-NO	566	346	04-cycle-groups-import part-import-file +6 px wide ("Browse…" +5.9 px); 04-cycle-groups-import part-import-file-key-lines-5 +6 px wide ("Browse…" +5.9 px); 04-cycle-groups-import part-import-file +14 px tall ("Browse…" +13.4 px)
-04-cycle-groups-import/part-import-file	nb-NO	566	346	04-cycle-groups-import part-import-file +6 px wide ("Browse…" +5.9 px); 04-cycle-groups-import part-import-file-key-lines-5 +6 px wide ("Browse…" +5.9 px); 04-cycle-groups-import part-import-file +14 px tall ("Browse…" +13.4 px)
-04-cycle-groups-import/part-import-file-key-lines-5	nb-NO	566	426	04-cycle-groups-import part-import-file +6 px wide ("Browse…" +5.9 px); 04-cycle-groups-import part-import-file-key-lines-5 +6 px wide ("Browse…" +5.9 px); 04-cycle-groups-import part-import-file +14 px tall ("Browse…" +13.4 px)
-04-cycle-groups-import-launcher-table/dialog-import-cycle-groups	nb-NO	566	346	04-cycle-groups-import part-import-file +6 px wide ("Browse…" +5.9 px); 04-cycle-groups-import part-import-file-key-lines-5 +6 px wide ("Browse…" +5.9 px); 04-cycle-groups-import part-import-file +14 px tall ("Browse…" +13.4 px)
-04-cycle-groups-import-launcher-table/dialog-import-cycle-groups-key-lines-5	nb-NO	566	426	04-cycle-groups-import part-import-file +6 px wide ("Browse…" +5.9 px); 04-cycle-groups-import part-import-file-key-lines-5 +6 px wide ("Browse…" +5.9 px); 04-cycle-groups-import part-import-file +14 px tall ("Browse…" +13.4 px)
+04-cycle-groups-import-launcher-table/dialog-import-cycle-groups-key-lines-5	fi-FI	560	413	
+04-cycle-groups-import/part-import-launcher	nb-NO	566	346	04-cycle-groups-import part-import-file +6 px wide ("Browse…" +5.9 px); 04-cycle-groups-import part-import-file +14 px tall ("Browse…" +13.4 px)
+04-cycle-groups-import/part-import-file	nb-NO	566	346	04-cycle-groups-import part-import-file +6 px wide ("Browse…" +5.9 px); 04-cycle-groups-import part-import-file +14 px tall ("Browse…" +13.4 px)
+04-cycle-groups-import/part-import-file-key-lines-5	nb-NO	566	427	04-cycle-groups-import part-import-file +6 px wide ("Browse…" +5.9 px); 04-cycle-groups-import part-import-file +14 px tall ("Browse…" +13.4 px)
+04-cycle-groups-import-launcher-table/dialog-import-cycle-groups	nb-NO	566	346	04-cycle-groups-import part-import-file +6 px wide ("Browse…" +5.9 px); 04-cycle-groups-import part-import-file +14 px tall ("Browse…" +13.4 px)
+04-cycle-groups-import-launcher-table/dialog-import-cycle-groups-key-lines-5	nb-NO	566	427	04-cycle-groups-import part-import-file +6 px wide ("Browse…" +5.9 px); 04-cycle-groups-import part-import-file +14 px tall ("Browse…" +13.4 px)
 06-profiles/dialog-new-profile	en-US	368	110	
 06-profiles/dialog-new-profile	zh-CN	368	110	
 06-profiles/dialog-new-profile	de-DE	368	110	

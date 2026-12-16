@@ -52,7 +52,7 @@ namespace EveOPreview.Presenters
 			this.View.CycleGroupMembersAddRequested = this.UserEdit<int, List<string>>(this.AddCycleGroupMembersFromPicker);
 			// New group, and a drop of characters on it: the one question, then the group with them in it
 			this.View.CycleGroupCreateRequested = this.UserEdit<List<string>>(this.CreateCycleGroupFromPicker);
-			// Import cycle groups: the file's groups only, beside the ones there are (MainFormPresenter.CharactersImportCycleGroups.cs)
+			// Import cycle groups: the file's groups only, beside the ones there are (MainFormPresenter.CycleGroupsImport.cs)
 			this.InitImportCycleGroups();
 			this.View.CharacterCycleGroupsSet = this.UserEdit<string, List<int>>(this.SetCharacterCycleGroups);
 			this.View.CharacterCycleGroupPositionChanged = this.UserEdit<int, string, int>(this.SetCycleGroupMemberPosition);

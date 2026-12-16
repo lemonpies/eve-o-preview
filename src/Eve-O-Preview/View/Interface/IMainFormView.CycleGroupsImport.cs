@@ -97,6 +97,12 @@ namespace EveOPreview.View
 		public Func<string, bool> NameInUse { get; set; }
 
 		public string NewestPath { get; set; }
+
+		/// <summary>
+		/// Whether another profile was loaded since the window opened: Scan Launcher, the path and Bring in then do nothing, as every
+		/// prompt of the presenter does once the profile it was opened for is no longer the active one
+		/// </summary>
+		public Func<bool> ProfileChanged { get; set; }
 	}
 
 	// What reading a configuration file for its cycle groups gave: its rows, or null where the file can't be read as a configuration, with the

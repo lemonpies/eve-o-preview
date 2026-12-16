@@ -28,8 +28,16 @@ namespace EveOPreview.Presenters
 			this.View.CycleGroupsImportRequested = this.UserEdit(() => this.ShowCycleGroupsImport(CycleGroupsImportTab.ConfigFile));
 		}
 
+		// The profile loads counted when the window opened (_profileLoads): another profile loaded while it is open (a switch hotkey, the
+		// configuration file reloaded) makes Scan Launcher, the path and Bring in do nothing, as the question this window replaces did (heavy's
+		// MainFormPresenter.LaunchGroups.cs:360-363)
+		private int _importProfileLoads;
+
+		private bool ImportProfileChanged() => this._importProfileLoads != this._profileLoads;
+
 		private void ShowCycleGroupsImport(CycleGroupsImportTab tab)
 		{
+			this._importProfileLoads = this._profileLoads;
 			IReadOnlyList<DiscoveredConfigFile> found = this._configurationStorage.DiscoverImportableFiles() ?? Array.Empty<DiscoveredConfigFile>();
 			CycleGroupsImportSource source = new CycleGroupsImportSource
 			{
@@ -37,6 +45,7 @@ namespace EveOPreview.Presenters
 				Read = this.ReadImportFile,
 				BringIn = this.BringInCycleGroups,
 				NameInUse = name => this.CycleGroupNameInUse(name, -1),
+				ProfileChanged = this.ImportProfileChanged,
 				NewestPath = found.OrderByDescending(file => file.LastModified).FirstOrDefault()?.Path
 			};
 			try
@@ -51,10 +60,12 @@ namespace EveOPreview.Presenters
 		}
 
 		// Scan Launcher: the launcher's logs are among the game log features the wizard's first page refuses, so while they are refused it asks
-		// first (the drawn opt-in dialog); no reads nothing. Every launch group with a character in it, in the launcher's order
+		// first (the drawn opt-in dialog); no reads nothing, and so does a profile loaded since the window opened. Every launch group with a
+		// character EVE-O knows by name in it, in the launcher's order: one whose characters it knows by their id only is not listed, as before
+		// (heavy's MainFormPresenter.LaunchGroups.cs:117-120; .4)
 		private IReadOnlyList<CycleGroupImportRow> ScanLaunchGroups()
 		{
-			if (!this.ConfirmGameLogFeaturesBack())
+			if (this.ImportProfileChanged() || !this.ConfirmGameLogFeaturesBack() || this.ImportProfileChanged())
 			{
 				return null;
 			}
@@ -66,12 +77,18 @@ namespace EveOPreview.Presenters
 				.Select(group => CycleGroupImportRow.Launch(group.Name,
 					group.CharacterIds.Distinct().Select(id => new CycleGroupImportCharacter(id, MainFormPresenter.LaunchCharacterName(store, tenants, id))).ToList(),
 					this.CycleGroupNameInUse(group.Name, -1)))
+				.Where(row => row.Characters.Any(MainFormPresenter.NamedLaunchCharacter))
 				.ToList();
 		}
 
 		// A path's cycle groups, read only; a file that can't be read is logged and answered with the line of its error where the reader knows it
 		private CycleGroupsFileRead ReadImportFile(string path)
 		{
+			if (this.ImportProfileChanged())
+			{
+				return null;
+			}
+
 			IReadOnlyList<CycleGroupConfiguration> groups = ProfileImportReader.ReadCycleGroups(path, out string refusalReason, out int refusalLine);
 			if (groups == null)
 			{
@@ -96,7 +113,7 @@ namespace EveOPreview.Presenters
 
 		private IReadOnlyList<CycleGroupKeyLeftOff> BringInCycleGroups(CycleGroupsImportTab tab, IReadOnlyList<CycleGroupImportRow> rows)
 		{
-			if (rows == null || rows.Count == 0)
+			if (rows == null || rows.Count == 0 || this.ImportProfileChanged())
 			{
 				return Array.Empty<CycleGroupKeyLeftOff>();
 			}
@@ -122,7 +139,8 @@ namespace EveOPreview.Presenters
 			}
 			else
 			{
-				foreach (CycleGroupImportRow row in rows)
+				// Never an empty group: a launch group with no character known by name comes in later, by the id task (.4)
+				foreach (CycleGroupImportRow row in rows.Where(row => row.Characters != null && row.Characters.Any(MainFormPresenter.NamedLaunchCharacter)))
 				{
 					this.AddLaunchGroup(row);
 				}
@@ -150,13 +168,16 @@ namespace EveOPreview.Presenters
 			string name = ProfileImportSections.UniqueName((row.Name ?? string.Empty).Trim(), candidate => this.CycleGroupNameInUse(candidate, -1));
 			CycleGroupConfiguration group = new CycleGroupConfiguration { Name = name };
 			group.ClientsOrder ??= new Dictionary<string, int>();
-			foreach (CycleGroupImportCharacter character in row.Characters.Where(c => !string.IsNullOrWhiteSpace(c.Name)))
+			foreach (CycleGroupImportCharacter character in row.Characters.Where(MainFormPresenter.NamedLaunchCharacter))
 			{
 				MainFormPresenter.AddCycleGroupMember(group, KnownCharacters.TitleOfName(character.Name.Trim()));
 			}
 
 			this.CycleGroups.Add(group);
 		}
+
+		// A launch group's character EVE-O knows the name of
+		private static bool NamedLaunchCharacter(CycleGroupImportCharacter character) => !string.IsNullOrWhiteSpace(character.Name);
 
 		// A key of an imported group that something else holds already, as every hotkey box refuses it (RefusalOfKey: another group's key,
 		// a global hotkey, a character's key, a profile's switch key). The group being added is in the list with the keys it has so far

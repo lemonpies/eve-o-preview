@@ -27,6 +27,7 @@ namespace EveOPreview.View
 					: (System.Windows.Forms.IWin32Window)this.ModalWindowToOpenOver(null) ?? this;
 				window.ScanRequested = source.Scan;
 				window.NameInUse = source.NameInUse;
+				window.ProfileChanged = source.ProfileChanged;
 				window.BringInRequested = source.BringIn;
 				window.BrowseRequested = () => this.PromptImportPathOver(window.Dialog);
 				window.ReadRequested = path =>

@@ -10,9 +10,11 @@ namespace EveOPreview.View.Windowless.Pages
 	/// The lines under the table for the keys Bring in left off (B28; nd C11; no record draws them): on both tabs, under the table and above
 	/// the footer, in the 06 import preview's footer hint-line look (its .footer-hints column and .hint line, 06-profiles-import-preview),
 	/// one line per holder, at most five, then one muted "+ {0} more" line in the look of this window's own muted hint (lt's .hint.mut). The
-	/// window grows 16 px per line and the table keeps its height. Each count of lines is a state of the window: its view is the tab's drawn
-	/// view with the lines put in (WithKeyLines), sized by the drawn view's row of window-sizes.tsv (ViewData.SizedBy); the size solver
-	/// counts the five-line state as a state of the window (SolvedStates)
+	/// table keeps its height and the body its 8 px bottom padding (.3): the first line grows the window by the body's gap above it and its
+	/// own height, each further line by 06's 2 px between lines and its own height; a line wraps inside the window's width and grows it by
+	/// its wrapped height. Each count of lines is a state of the window: its view is the tab's drawn view with the lines put in
+	/// (WithKeyLines), sized by the drawn view's row of window-sizes.tsv (ViewData.SizedBy); the size solver counts the five-line state as a
+	/// state of the window (SolvedStates)
 	/// </summary>
 	internal sealed partial class CycleGroupsImportWindow
 	{
@@ -21,9 +23,6 @@ namespace EveOPreview.View.Windowless.Pages
 
 		/// <summary>Each line's node, "key-line#0" to "key-line#5".</summary>
 		internal const string KeyLineName = "key-line";
-
-		/// <summary>The window's growth per line.</summary>
-		internal const float KeyLineStep = 16f;
 
 		/// <summary>The lines a state can show: five holders, then the "+ {0} more" line.</summary>
 		internal const int MostKeyLines = CycleGroupsImportWindow.KeyLinesShown + 1;
@@ -34,6 +33,8 @@ namespace EveOPreview.View.Windowless.Pages
 		private const string KeyLinesSuffix = "-key-lines-";
 		private const string KeyLineRow = "d81f7937b8";
 		private const string MoreRow = "9b448c2524";
+		private const string SampleHolderRow = "15bcc7687a";
+		private const string SampleGroup = "Mining fleet";
 
 		// The 06 import preview's footer hint lines: their column (.footer-hints) and a line (.hint), read once
 		private static (ElementData Column, ElementData Line)? _footerHints;
@@ -62,10 +63,10 @@ namespace EveOPreview.View.Windowless.Pages
 
 		/// <summary>
 		/// A drawn view with lines under its table (1 to 6; the sixth the muted "+ {0} more"): the body's last child a column of the lines in the
-		/// 06 import preview's footer hint look, the gap the body draws above it; the window 16 px taller per line, the body with it, the table as
-		/// tall as drawn (the column as tall as the growth less that gap: a first line, 13.33 px and the 6 px gap, stands in the body's bottom
-		/// padding by its 3.33 px more). Its lines hold a sample text (keys "F13, F14" of the cycle group "Mining fleet"); the window sets
-		/// their texts. Sized by the drawn view's row (SizedBy)
+		/// 06 import preview's footer hint look, the gap the body draws above it; the window taller by that gap and the column (its lines and
+		/// 06's 2 px between them), the body with it, its 8 px bottom padding whole, the table as tall as drawn (.3). Its lines hold a sample
+		/// text (keys "F13, F14" of the cycle group "Mining fleet", SampleText); the window sets their texts. Sized by the drawn view's row
+		/// (SizedBy)
 		/// </summary>
 		internal static ViewData WithKeyLines(ViewData drawn, int lines)
 		{
@@ -83,7 +84,9 @@ namespace EveOPreview.View.Windowless.Pages
 			ElementData body = root.Children.First(c => ViewStates.Stem(c) == "ms-body");
 			ElementData last = body.Children.Last(c => !c.IsAbsolute);
 			float gap = body.Gap?[0] ?? 0f;
-			float growth = CycleGroupsImportWindow.KeyLineStep * lines;
+			float lineGap = look.Gap?[0] ?? 0f;
+			float tall = (lines * lineLook.Box.Height) + ((lines - 1) * lineGap);
+			float growth = gap + tall;
 			float left = body.Box.X + body.PadAt(3) + body.BorderAt(3);
 			float width = body.Box.Width - body.PadAt(1) - body.PadAt(3) - body.BorderAt(1) - body.BorderAt(3);
 
@@ -91,9 +94,8 @@ namespace EveOPreview.View.Windowless.Pages
 			column.Children = new List<ElementData>();
 			column.Name = CycleGroupsImportWindow.KeyLinesName;
 			column.Id = null;
-			column.BoxValues = new[] { left, last.Box.Bottom + last.MarginAt(2) + gap, width, growth - gap };
-			column.SpecH = CycleGroupsImportWindow.Px(growth - gap);
-			float lineGap = look.Gap?[0] ?? 0f;
+			column.BoxValues = new[] { left, last.Box.Bottom + last.MarginAt(2) + gap, width, tall };
+			column.SpecH = CycleGroupsImportWindow.Px(tall);
 			for (int i = 0; i < lines; i++)
 			{
 				bool more = i == CycleGroupsImportWindow.KeyLinesShown;
@@ -122,19 +124,40 @@ namespace EveOPreview.View.Windowless.Pages
 			return view;
 		}
 
-		// A line's sample text: row d81f7937b8 with the keys and the holder in its slots, or "+ {0} more" (row 9b448c2524) with 1; the text's
-		// laid-out line as wide as the English sample was drawn in 06 is no measure of it, so it keeps 06's line box moved with the node
+		// A line's sample text: row d81f7937b8 with the keys and the holder in its slots, or "+ {0} more" (row 9b448c2524) with 1. Each language
+		// measures its own words (.2): the keys a list joined by the language's separator, the holder its own row "Cycle group “{0}” (forward)"
+		// (15bcc7687a) with the mock-up's sample group name, "Mining fleet" (the record's first launch group). The line reflows as 06's .hint
+		// does, so it wraps inside the window's width; it keeps 06's line box moved with the node
 		private static void SampleText(TextData text, bool more)
 		{
 			text.Key = more ? CycleGroupsImportWindow.MoreRow : CycleGroupsImportWindow.KeyLineRow;
 			text.Locale = "Windowless.t." + text.Key;
 			string keys = "F13, F14";
-			string holder = "Cycle group “Mining fleet” (forward)";
+			string holder = "Cycle group “" + CycleGroupsImportWindow.SampleGroup + "” (forward)";
 			text.Source = more ? "+ 1 more" : "Hotkeys that are already used by " + holder + " were not imported: " + keys + ".";
 			text.English = text.Source;
 			text.Slots = more
 				? new List<TextSlot> { new TextSlot { Slot = 0, Source = "1" } }
-				: new List<TextSlot> { new TextSlot { Slot = 0, Source = keys }, new TextSlot { Slot = 1, Source = holder } };
+				: new List<TextSlot>
+				{
+					new TextSlot
+					{
+						Slot = 0, Source = keys, List = true,
+						Parts = new List<TextPart> { new TextPart { Source = "F13" }, new TextPart { Source = ", ", Key = ListText.SeparatorKey }, new TextPart { Source = "F14" } }
+					},
+					new TextSlot
+					{
+						Slot = 1, Source = holder,
+						Parts = new List<TextPart>
+						{
+							new TextPart
+							{
+								Source = "Cycle group “{0}” (forward)", Key = CycleGroupsImportWindow.SampleHolderRow, Locale = "Windowless.t." + CycleGroupsImportWindow.SampleHolderRow,
+								Slots = new List<TextSlot> { new TextSlot { Slot = 0, Source = CycleGroupsImportWindow.SampleGroup } }
+							}
+						}
+					}
+				};
 			text.Twins = new List<TextAlternate>();
 		}
 

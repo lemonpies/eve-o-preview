@@ -60,6 +60,14 @@ namespace EveOPreview.View.Windowless.Pages
 		/// <summary>Whether a cycle group has a name now (a row shows "already exists").</summary>
 		internal Func<string, bool> NameInUse { get; set; }
 
+		/// <summary>
+		/// Whether another profile was loaded since the window opened: Scan Launcher, the path and Bring in then do nothing, the window left
+		/// as it is
+		/// </summary>
+		internal Func<bool> ProfileChanged { get; set; }
+
+		private bool Stale => this.ProfileChanged?.Invoke() ?? false;
+
 		/// <summary>The tab shown.</summary>
 		internal CycleGroupsImportTab Tab => this._tab;
 
@@ -156,8 +164,8 @@ namespace EveOPreview.View.Windowless.Pages
 
 		private void TabChosen()
 		{
+			// Each tab keeps the player's ticks: a tab's rows are ticked as found only when they are read
 			this._tab = this._tabs.SelectedIndex == 1 ? CycleGroupsImportTab.ConfigFile : CycleGroupsImportTab.Launcher;
-			this.TickAsFound();
 			if (this._tab == CycleGroupsImportTab.ConfigFile)
 			{
 				// The path the window opened with (the newest configuration found) is read the first time the tab shows
@@ -169,6 +177,11 @@ namespace EveOPreview.View.Windowless.Pages
 
 		private void Scan()
 		{
+			if (this.Stale)
+			{
+				return;
+			}
+
 			IReadOnlyList<CycleGroupImportRow> found = this.ScanRequested?.Invoke();
 			if (found == null)
 			{
@@ -199,7 +212,7 @@ namespace EveOPreview.View.Windowless.Pages
 		private void ReadPath()
 		{
 			string path = (this._pathBox.TextValue ?? string.Empty).Trim();
-			if (string.Equals(path, this._readPath, StringComparison.Ordinal))
+			if (string.Equals(path, this._readPath, StringComparison.Ordinal) || this.Stale)
 			{
 				return;
 			}
@@ -217,7 +230,7 @@ namespace EveOPreview.View.Windowless.Pages
 		private void BringIn()
 		{
 			List<CycleGroupImportRow> ticked = this.TickedRows.ToList();
-			if (ticked.Count == 0)
+			if (ticked.Count == 0 || this.Stale)
 			{
 				return;
 			}
@@ -237,7 +250,9 @@ namespace EveOPreview.View.Windowless.Pages
 		// A tab's rows ticked as the drawings tick them: a new group ticked, one that already exists not (rd:871-873, lt:223-233)
 		private void TickAsFound()
 		{
-			this._ticked.Clear();
+			// the shown tab's rows only: the other tab keeps the player's ticks
+			string prefix = this.TabPrefix;
+			this._ticked.RemoveWhere(key => key.StartsWith(prefix, StringComparison.Ordinal));
 			IReadOnlyList<CycleGroupImportRow> rows = this.ShownRows;
 			for (int i = 0; i < rows.Count; i++)
 			{
@@ -248,7 +263,10 @@ namespace EveOPreview.View.Windowless.Pages
 			}
 		}
 
-		private string KeyOf(int index) => (this._tab == CycleGroupsImportTab.Launcher ? "launch" : "file") + index.ToString(CultureInfo.InvariantCulture);
+		private string KeyOf(int index) => this.TabPrefix + index.ToString(CultureInfo.InvariantCulture);
+
+		// The shown tab's rows' keys start with it: each tab's ticks are its own
+		private string TabPrefix => this._tab == CycleGroupsImportTab.Launcher ? "launch" : "file";
 
 		/// <summary>Shows the state the model makes: its view, its rows and their texts, the count line and Bring in.</summary>
 		internal void Refresh()
@@ -398,17 +416,17 @@ namespace EveOPreview.View.Windowless.Pages
 		// not imported: {0}.", at most five, then "+ {0} more"
 		internal static IReadOnlyList<string> LinesOf(IReadOnlyList<CycleGroupKeyLeftOff> leftOff, string language)
 		{
-			const int Shown = 5;
+			const int Shown = CycleGroupsImportWindow.KeyLinesShown;
 			List<IGrouping<string, CycleGroupKeyLeftOff>> holders = leftOff.GroupBy(loss => loss.HolderRow + "\u0001" + loss.HolderName, StringComparer.Ordinal).ToList();
 			List<string> lines = holders.Take(Shown).Select(holder =>
 			{
 				CycleGroupKeyLeftOff first = holder.First();
 				string who = ProfilesPage.Row(first.HolderRow, language, first.HolderName);
-				return ProfilesPage.Row("d81f7937b8", language, ListText.JoinIn(holder.Select(loss => loss.Key).Distinct(StringComparer.Ordinal), language), who);
+				return ProfilesPage.Row(CycleGroupsImportWindow.KeyLineRow, language, ListText.JoinIn(holder.Select(loss => loss.Key).Distinct(StringComparer.Ordinal), language), who);
 			}).ToList();
 			if (holders.Count > Shown)
 			{
-				lines.Add(ProfilesPage.Row("9b448c2524", language, (holders.Count - Shown).ToString(CultureInfo.InvariantCulture)));
+				lines.Add(ProfilesPage.Row(CycleGroupsImportWindow.MoreRow, language, (holders.Count - Shown).ToString(CultureInfo.InvariantCulture)));
 			}
 
 			return lines;
