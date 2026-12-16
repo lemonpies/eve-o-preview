@@ -201,8 +201,8 @@ Released under the [MIT License](LICENSE).
 - **Created by:** StinkRay
 - **Previous maintainers:** Aura Asuna, Phrynohyas Tig-Rah, Makari Aeron, StinkRay, Devilen, Dal Shooth, Izakbar
 - **With contributions from:** CCP FoxFour
-- **Translations:** HuntingFighter Oramara (German), Ahikl (Chinese, plus some of the language code and ideas), Atris Chastot (Polish), Dutch translator, AI (Claude) for the other languages and newer features. Better texts are welcome.
-- **Forum thread:** https://forums.eveonline.com/t/eve-o-preview-v8-0-2-0/463600
+- **Translations:** HuntingFighter Oramara (German), Ahikl (Chinese, plus some of the language code and ideas), Atris Chastot (Polish) and AI (Claude) for the other languages and newer features. Better texts are welcome.
+- **Forum thread:** <placeholder> 
 - **Original repositories:** https://bitbucket.org/ulph/eve-o-preview-git and https://github.com/Proopai/eve-o-preview
 
 ## CCP Copyright Notice
