@@ -1,10 +1,11 @@
 # Eve-O-Preview
 
-Eve-O-Preview shows a live preview of every running EVE Online client and switches between them with a click or a hotkey. It is a task switcher for multiboxing: it never relays keyboard or mouse input to EVE.
+Eve-O-Preview shows a live preview of every running EVE Online client and allows you to switch between them with a click or a hotkey. 
+Other features provide log based intel on thumbnails, identify clients while on character selection aka login screen and route/paste clipboard intel to intel service providers.
 
-Works with EVE, EVE through Steam, or any combination, on Windows and on Linux (Wine / Lutris).
 
-<!-- Screenshot placeholder: the settings window and a set of previews -->
+
+<!-- Screenshot placeholder: a desktop with a set of previews beside a client -->
 
 ## Key features
 
@@ -20,6 +21,7 @@ Works with EVE, EVE through Steam, or any combination, on Windows and on Linux (
 - Click a preview, press a character's own **Hotkey**, or cycle through a **cycle group** with its **Forward** and **Backward** hotkeys.
 - Any number of named cycle groups; one can be the **priority group**, which resumes where you left off.
 - Mouse buttons and the mouse wheel work as keys too.
+- **Keep the clients stacked in cycle order**: the next client in the cycle sits right behind the one in front, so a click right after the cycle key lands on it.
 - **Minimize inactive EVE clients**, with **Prewarm the next client in cycle** and **Use lazy minimize**.
 - **Raise CPU priority of active client**, and per-character **CPU Affinity**.
 - Global hotkeys: **Minimize all clients**, **Refresh all clients**, **Hide all previews (toggle)**, **Toggle hotkeys**.
@@ -29,6 +31,8 @@ Works with EVE, EVE through Steam, or any combination, on Windows and on Linux (
 - Warp scrambled, Warp disrupted, Failed warp, Under fire, Disconnected, Neutralizer / Nosferatu, Decloaked, Aggression+stargate denied, Out of ammo, Autopilot complete, Chat+fleet invites, Bounty ticks, ISK counter, Ratting idle.
 - Any status can be hidden per character.
 
+<!-- Screenshot placeholder: the Dummy preview with character name, system name, a status symbol and a status bleed -->
+
 **Characters and other applications**
 - **Add character…**: scan your EVE folder, import from a config file, or enter names manually, so everything can be set before a character logs in.
 - Per character: **Label**, **Hotkey**, **Never Minimize**, **Hide Preview**, **Custom Preview Settings**, **Custom Marker Settings** and **Saved Preview Positions**.
@@ -36,8 +40,8 @@ Works with EVE, EVE through Steam, or any combination, on Windows and on Linux (
 - **Login screen support**: characters and accounts are recognized on the log-in screen, with full preview and hotkey support.
 
 **Intel**
-- **Intel button**: copy intel in EVE, then click the floating button or press its **Paste hotkey** to open the right site in your default browser.
-- **Dotlan button**: opens the **System page**, **Region page** or **Constellation page** of your current system, or of a system name you copied.
+- **Intel Action**: copy intel in EVE, then click the floating button or press its **Paste hotkey** to open the right intel provider in your default browser.
+- **Dotlan Actions**: opens the **System page**, **Region page** or **Constellation page** of your current system, or of a system name you copied.
 
 **Profiles and setup**
 - **Profiles** for separate setups, each with its own icon and a **Profile hotkey** to switch at any time.
@@ -62,6 +66,8 @@ Works with EVE, EVE through Steam, or any combination, on Windows and on Linux (
 ## Usage & configuration
 
 ### Settings window
+
+<!-- Screenshot placeholder: the settings window with its side menu, on the General or Previews page -->
 
 | Page | What it holds |
 | --- | --- |
