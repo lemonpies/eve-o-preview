@@ -320,8 +320,38 @@ namespace EveOPreview.View.Windowless
 
 		private List<ElementData> ColumnsIn(ViewData view)
 		{
-			ElementData frame = this._states.At(view, this._place);
+			return TableRows.ColumnsOf(this._states.At(view, this._place));
+		}
+
+		private static List<ElementData> ColumnsOf(ElementData frame)
+		{
 			return frame.Descendants().First(d => d.Layout == "table").Children.First(c => ViewStates.Stem(c) == "thead").Children.First().Children;
+		}
+
+		/// <summary>
+		/// The views that draw the table's rows, each with its frame: the states' views first, then the record's other window views whose frame
+		/// stands at the same place (a stand-), which no state shows (.2,: a table takes row templates from the other views of the same record;
+		/// no second page state). A record that isn't built in (a test's) has none
+		/// </summary>
+		private IEnumerable<(ViewData View, ElementData Frame)> DrawingViews()
+		{
+			List<ViewData> shown = this._states.Views.ToList();
+			foreach (ViewData view in shown)
+			{
+				yield return (view, this._states.At(view, this._place));
+			}
+
+			IReadOnlyList<string> built = LayoutData.Pages();
+			foreach (string page in shown.Select(v => v.Page).Where(p => p != null && built.Contains(p)).Distinct(StringComparer.Ordinal).ToList())
+			{
+				foreach (ViewData other in LayoutData.Load(page).Views.Where(v => v.IsWindow && !shown.Any(s => s.Page == v.Page && s.Name == v.Name)))
+				{
+					if (ViewStates.Places(other).TryGetValue(this._place, out ElementData frame) && ViewStates.Stem(frame) == ViewStates.Stem(this._states.At(shown[0], this._place) ?? frame))
+					{
+						yield return (other, frame);
+					}
+				}
+			}
 		}
 
 		// The cells' texts the page gave, as user data of the copy's text nodes
@@ -584,9 +614,8 @@ namespace EveOPreview.View.Windowless
 			}
 
 			this._statusTemplates = new List<Template>();
-			foreach (ViewData view in this._states.Views)
+			foreach ((ViewData view, ElementData frame) in this.DrawingViews())
 			{
-				ElementData frame = this._states.At(view, this._place);
 				ElementData grid = frame?.Descendants().FirstOrDefault(d => d.Layout == "table");
 				ElementData body = grid?.Children.FirstOrDefault(c => ViewStates.Stem(c) == "tbody");
 				if (body == null)
@@ -594,7 +623,7 @@ namespace EveOPreview.View.Windowless
 					continue;
 				}
 
-				string signature = TableRows.Signature(this.ColumnsIn(view));
+				string signature = TableRows.Signature(TableRows.ColumnsOf(frame));
 				foreach (ElementData row in body.Children.Where(r => r.Layout == "trow"))
 				{
 					this._statusTemplates.Add(new Template
@@ -617,9 +646,8 @@ namespace EveOPreview.View.Windowless
 			}
 
 			this._templates = new List<Template>();
-			foreach (ViewData view in this._states.Views)
+			foreach ((ViewData view, ElementData frame) in this.DrawingViews())
 			{
-				ElementData frame = this._states.At(view, this._place);
 				ElementData grid = frame?.Descendants().FirstOrDefault(d => d.Layout == "table");
 				ElementData body = grid?.Children.FirstOrDefault(c => ViewStates.Stem(c) == "tbody");
 				if (body == null)
@@ -627,7 +655,7 @@ namespace EveOPreview.View.Windowless
 					continue;
 				}
 
-				string signature = TableRows.Signature(this.ColumnsIn(view));
+				string signature = TableRows.Signature(TableRows.ColumnsOf(frame));
 				foreach (ElementData row in body.Children.Where(r => r.Layout == "trow"))
 				{
 					RowKind kind = TableRows.KindOf(row);

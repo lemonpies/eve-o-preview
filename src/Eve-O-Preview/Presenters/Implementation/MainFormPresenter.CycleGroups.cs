@@ -104,6 +104,49 @@ namespace EveOPreview.Presenters
 				.ToList();
 
 			this.View.SetCycleGroupDetail(this.FirstHotkey(group.ForwardHotkeys), this.FirstHotkey(group.BackwardHotkeys), members, group.KeepPlace);
+			this.PushCycleGroupHotkeysHeld();
+		}
+
+		// Page 04's key boxes whose first key another program holds: the selected group's, as 01's are (PushGeneralHotkeysHeld)
+		private void PushCycleGroupHotkeysHeld()
+		{
+			List<CycleGroupConfiguration> groups = this.CycleGroups;
+			if ((this._selectedCycleGroupIndex < 0) || (this._selectedCycleGroupIndex >= groups.Count))
+			{
+				this.View.SetCycleGroupHotkeysHeld(false, false);
+				return;
+			}
+
+			KeysConverter converter = new KeysConverter();
+			bool Held(List<string> list) => (list != null) && (list.Count > 0)
+				&& this._clashedKeys.Contains(converter.ConvertToInvariantString(this._configuration.StringToKey(list[0])));
+			CycleGroupConfiguration group = groups[this._selectedCycleGroupIndex];
+			this.View.SetCycleGroupHotkeysHeld(Held(group.ForwardHotkeys), Held(group.BackwardHotkeys));
+		}
+
+		// Page 04's Duplicate (B29): a copy of the group below it, its members in the same order and places, no keys and not the priority
+		// group, selected. A taken name was refused by the dialog; it is checked again here in case the groups changed meanwhile
+		private async void DuplicateCycleGroup(int index, string name)
+		{
+			List<CycleGroupConfiguration> groups = this.CycleGroups;
+			string groupName = (name ?? string.Empty).Trim();
+			if ((index < 0) || (index >= groups.Count) || (groupName.Length == 0) || this.CycleGroupNameInUse(groupName, -1))
+			{
+				return;
+			}
+
+			this.NoteCycleGroups(MainFormPresenter.CycleGroupsChangedElsewhere);
+			CycleGroupConfiguration copy = new CycleGroupConfiguration
+			{
+				Name = groupName,
+				ClientsOrder = new Dictionary<string, int>(groups[index].ClientsOrder ?? new Dictionary<string, int>()),
+			};
+			groups.Insert(index + 1, copy);
+			this.NoteCycleGroups("group duplicated");
+			this._selectedCycleGroupIndex = index + 1;
+			this._configurationStorage.Save();
+			await this.RefreshAllHotkeys();
+			this.PushCycleGroupsToView();
 		}
 
 		// The Characters page's section headers and first column show each group's keys, and the first column and the Settings column
@@ -243,7 +286,20 @@ namespace EveOPreview.Presenters
 				return;
 			}
 
-			if (this.RefuseFirstKey(isForward ? ViewHotkeyList.CycleForward : ViewHotkeyList.CycleBackward, index, hotkey))
+			// B39: on page 04 the reason in the approved rows, the line under its box (DrawnRefusalOfKey, as 01 and 05 say it); the old
+			// Characters page's group panel keeps its message until page 03 is rebuilt
+			ViewHotkeyList list = isForward ? ViewHotkeyList.CycleForward : ViewHotkeyList.CycleBackward;
+			if (this.View.CycleGroupsPageShown)
+			{
+				HotkeyRefusal refusal = this.DrawnRefusalOfKey(hotkey, this.HotkeyListOf(list, index));
+				if (refusal != null)
+				{
+					this.View.ShowCycleGroupHotkeyRefusal(isForward, refusal);
+					this.PushSelectedCycleGroupDetail();
+					return;
+				}
+			}
+			else if (this.RefuseFirstKey(list, index, hotkey))
 			{
 				this.PushSelectedCycleGroupDetail();
 				return;

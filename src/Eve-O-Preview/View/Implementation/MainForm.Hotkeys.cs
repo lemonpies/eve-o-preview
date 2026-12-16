@@ -18,11 +18,13 @@ namespace EveOPreview.View
 			this._selectedCycleGroupIndex = selectedIndex;
 			this._cycleGroupNames = groupNames ?? Array.Empty<string>();
 			this.UpdateCycleGroupsDialog(groupNames, selectedIndex);
+			this.ShowCycleGroupsPage();
 		}
 
 		public void SetCycleGroupDetail(Keys forward, Keys backward, IReadOnlyList<string> memberClients, bool keepPlace)
 		{
 			this.UpdateCycleGroupDetailDialog(forward, backward, keepPlace);
+			this._cycleGroupsView?.SelectGroup(this._selectedCycleGroupIndex);
 		}
 
 		// (title, hotkey): the Characters page's Hotkey column (the tab's per-client rows before it); see MainForm.CharactersGrid.cs

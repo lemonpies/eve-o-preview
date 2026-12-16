@@ -335,8 +335,18 @@ namespace EveOPreview.View
 		// the one question of a new cycle group, from New group or a drop of characters on it: its name (empty gives genericName, the next
 		// free "Cycle group N"), its keys (the boxes and the refuse check of PromptCycleGroupKeys, no second way to read a key) and whether
 		// it resumes where it left off. memberCount is how many dropped characters it starts with (0 for the button). nameProblem says why a
-		// typed name can't be the group's (null: it can), and the window keeps asking until the name passes. Null: cancelled, and no group
-		// is made
-		NewCycleGroupChoice PromptNewCycleGroup(string genericName, int memberCount, Func<bool, Keys, Keys, bool> refuse, Func<string, string> nameProblem);
+		// typed name can't be the group's (null: it can), and the window keeps asking until the name passes. Null: cancelled, and no group is
+		// made drawnRefusal is the same check as the drawn dialog of page 04 says it (B9): why a key can't be in a box, in the approved rows,
+		// or null; the old question's refuse has said why in a message
+		NewCycleGroupChoice PromptNewCycleGroup(string genericName, int memberCount, Func<bool, Keys, Keys, bool> refuse, Func<string, string> nameProblem,
+			Func<bool, Keys, Keys, HotkeyRefusal> drawnRefusal = null);
+		// page 04's Duplicate (B29): the source group's index and the copy's name
+		Action<int, string> CycleGroupDuplicateRequested { get; set; }
+		// (B39): a key a box of page 04 refused, in the approved rows: the line under the box
+		void ShowCycleGroupHotkeyRefusal(bool isForward, HotkeyRefusal refusal);
+		// the window shows page 04 (its Cycle groups item) now
+		bool CycleGroupsPageShown { get; }
+		// whether another program holds the selected group's first forward and backward keys
+		void SetCycleGroupHotkeysHeld(bool forward, bool backward);
 	}
 }

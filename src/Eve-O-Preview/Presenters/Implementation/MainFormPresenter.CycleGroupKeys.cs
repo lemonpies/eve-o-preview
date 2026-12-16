@@ -55,7 +55,8 @@ namespace EveOPreview.Presenters
 			string genericName = this.NextFreeGenericCycleGroupName();
 			List<string> members = (memberTitles ?? new List<string>()).Where(title => !string.IsNullOrEmpty(title)).Distinct(StringComparer.Ordinal).ToList();
 			NewCycleGroupChoice choice = this.View.PromptNewCycleGroup(genericName, members.Count,
-				(isForward, key, otherBoxKey) => this.RefuseNewCycleGroupKey(null, isForward, key, otherBoxKey), this.NewCycleGroupNameProblem);
+				(isForward, key, otherBoxKey) => this.RefuseNewCycleGroupKey(null, isForward, key, otherBoxKey), this.NewCycleGroupNameProblem,
+				this.DrawnNewCycleGroupKeyRefusal);
 			// Cancelled, or another profile was loaded while the window was open: the group was asked for in a profile that is no longer the active one
 			if ((choice == null) || (loads != this._profileLoads))
 			{
@@ -153,6 +154,20 @@ namespace EveOPreview.Presenters
 
 			this.View.ShowMessage(holder);
 			return true;
+		}
+
+		// Why a key can't be in a box of page 04's New dialog (B9), in the approved rows: the other box's key is the new group's own
+		// (82ef3c2ead: the forward box holds it; 181db3f3fb: the backward box), every other as 05's and 01's boxes say it (DrawnRefusalOfKey)
+		private HotkeyRefusal DrawnNewCycleGroupKeyRefusal(bool isForward, Keys key, Keys otherBoxKey)
+		{
+			if (key == Keys.None)
+			{
+				return null;
+			}
+
+			return (key == otherBoxKey)
+				? new HotkeyRefusal(isForward ? "181db3f3fb" : "82ef3c2ead", this._configuration.KeyToString(key))
+				: this.DrawnRefusalOfKey(key);
 		}
 
 		// The keys of a new group, which is in the list already, with none: exactly what the boxes held, each checked again as a box checks
