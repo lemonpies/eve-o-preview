@@ -143,7 +143,8 @@ namespace EveOPreview.View.Windowless
 
 		private float RowsWidth(bool scrolls) => this.Bounds.Width - (2f * this.Edge) - (scrolls ? ScrollBarWidth : 0f);
 
-		private float ContentHeightAt(float width) => this.Rows.Sum(row => this.HeightOf(row, width));
+		// The rows in the flow: a row lifted out of it for a drag (a positioned row, 04's .dnd-float-tr) does not count (E9)
+		private float ContentHeightAt(float width) => this.Rows.Where(row => !row.Positioned).Sum(row => this.HeightOf(row, width));
 
 		private float ContentHeight => this.ContentHeightAt(this.RowsWidth(this.ShowsGutter));
 
