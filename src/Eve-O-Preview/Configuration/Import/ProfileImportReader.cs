@@ -136,17 +136,25 @@ namespace EveOPreview.Configuration.Import
 		// Only the cycle groups of a file: read as the profile import reads it (the same checks, the same placeholders and empty groups
 		// dropped, the same keys and members), and taken from the configuration the import would build with its Cycle groups and hotkeys
 		// section alone. A file of several profiles gives those of its default profile. null: the file can't be read as a configuration, and
-		// refusalReason says why; an empty list: it holds no cycle group. Nothing is changed either way
+		// refusalReason says why, refusalLine the line of the error where the reader knows it (0: none; B26); an empty list: it holds no
+		// cycle group. Nothing is changed either way
 		public static IReadOnlyList<CycleGroupConfiguration> ReadCycleGroups(string sourcePath, out string refusalReason)
+		{
+			return ProfileImportReader.ReadCycleGroups(sourcePath, out refusalReason, out _);
+		}
+
+		public static IReadOnlyList<CycleGroupConfiguration> ReadCycleGroups(string sourcePath, out string refusalReason, out int refusalLine)
 		{
 			ProfileImportReport report = Read(sourcePath);
 			if (!report.IsValidProfile)
 			{
 				refusalReason = report.RefusalReason;
+				refusalLine = report.RefusalLine;
 				return null;
 			}
 
 			refusalReason = null;
+			refusalLine = 0;
 			ThumbnailConfiguration config = report.GetReportForProfile(report.DefaultProfileName)
 				.CreateConfiguration(new HashSet<ProfileImportSection> { ProfileImportSection.CycleAndHotkeys });
 			return (config.CycleGroups ?? new List<CycleGroupConfiguration>()).Where(group => group != null).ToList();

@@ -41,9 +41,9 @@ namespace EveOPreview.View
 		}
 	}
 
-	// the offer of the launcher's launch groups, on the wizard's Cycle groups screen and behind the Cycle groups window's "Add from
-	// launcher…". A view of its own beside IMainFormView; the presenter wires it when its view is one (MainFormPresenter.WireLaunchGroups).
-	// PromptLaunchGroups runs its window through ShowModalDialog (ModalDialogSeam in a test)
+	// the offer of the launcher's launch groups, on the wizard's Cycle groups screen and behind the Cycle groups window's "Add from launcher…"
+	// (by design the Import cycle groups window's launcher tab, IMainFormView.ShowCycleGroupsImport). A view of its own beside IMainFormView;
+	// the presenter wires it when its view is one (MainFormPresenter.WireLaunchGroups)
 	public interface ILaunchGroupsView
 	{
 		// The Cycle groups screen asks for the groups to offer whenever it lists them (the groups of a profile brought in too, and each with
@@ -51,9 +51,8 @@ namespace EveOPreview.View
 		Func<IReadOnlyList<LaunchGroupOffer>> WizardFoundGroupsRequested { get; set; }
 		// A tick on that screen set (true: the group becomes a cycle group) or taken off (false: the cycle group the tick made goes)
 		Action<LaunchGroupOffer, bool> WizardFoundGroupTicked { get; set; }
-		// The Cycle groups window's "Add from launcher…"
+		// The Cycle groups window's "Add from launcher…" and the first column's Import launch groups: the Import cycle groups window on its
+		// launcher tab
 		Action LaunchGroupsAddRequested { get; set; }
-		// The window with a tick box for each group: the groups ticked on OK, null on Cancel
-		IReadOnlyList<LaunchGroupOffer> PromptLaunchGroups(IReadOnlyList<LaunchGroupOffer> offers);
 	}
 }

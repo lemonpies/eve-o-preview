@@ -28,12 +28,19 @@ namespace EveOPreview.View
 
 		public string PromptImportPath()
 		{
+			return this.PromptImportPathOver(null);
+		}
+
+		// Windows' open dialog for a configuration file, over a window (null: as ShowCommonDialog picks it); the Import cycle groups window's
+		// Browse… opens it over itself
+		private string PromptImportPathOver(IWin32Window owner)
+		{
 			using (OpenFileDialog dialog = new OpenFileDialog())
 			{
 				dialog.Title = this.TabText("ProfilesTabPage", "ImportTitle", "Import Configuration");
 				dialog.Filter = "EVE-O Preview config (*.json)|*.json|EVE-X-Preview (*.json)|EVE-X-Preview.json|EVE MultiPreview (*.json)|EVE MultiPreview.json|EVE-APM Preview (*.ini)|*.ini|All files (*.*)|*.*";
 				dialog.CheckFileExists = true;
-				return (this.ShowCommonDialog(dialog) == DialogResult.OK) ? dialog.FileName : null;
+				return (this.ShowCommonDialog(dialog, owner) == DialogResult.OK) ? dialog.FileName : null;
 			}
 		}
 

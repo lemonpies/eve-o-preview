@@ -2,55 +2,160 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using EveOPreview.Configuration;
+using EveOPreview.Configuration.Implementation;
 using EveOPreview.Configuration.Import;
+using EveOPreview.Services.Implementation;
+using EveOPreview.View;
 
 namespace EveOPreview.Presenters
 {
-	// Import cycle groups: the first column's button asks for a configuration and brings only its cycle groups in, always beside the ones
-	// there are. Nothing is replaced, merged into or dropped. A name that is taken comes in as "Name (2)", as a profile name does; a key
-	// another group, a character or a hotkey already holds is left off the imported group, and the player is told which groups lost which
-	// keys. The members of a group stay as the file has them, as the profile import keeps them. The file is only read
-	// (ProfileImportReader.ReadCycleGroups)
+	// The Import cycle groups window: the first column's Import cycle groups opens it on its config file tab, Import launch groups and the
+	// Cycle groups window's "Add from launcher…" on its launcher tab. The launcher tab reads the launcher's logs only on Scan Launcher (B13),
+	// asking the game-log question first while the features are refused (B14); every launch group is listed, one a cycle group has the name of
+	// as "already exists" (B15), and a character EVE-O knows no name of by its id (B16, B18). The config file tab reads the file it is given,
+	// read only (ProfileImportReader.ReadCycleGroups), and lists its cycle groups (B25). Bring in adds the ticked rows beside the groups there
+	// are and the window stays open (B19): a taken name comes in as "Name (2)" (B20, 16), a file group's key something else holds is left off
+	// and the window says by whom (B28), a launch group comes in with no keys, and the first group that came in is the one the page selects
+	// (B71). No closing message (B21, C11)
 	public partial class MainFormPresenter
 	{
+		// The file the config file tab read last, by its rows' FileIndex
+		private IReadOnlyList<CycleGroupConfiguration> _importFileGroups = Array.Empty<CycleGroupConfiguration>();
+		private string _importFilePath;
+
 		private void InitImportCycleGroups()
 		{
-			this.View.CycleGroupsImportRequested = this.UserEdit(this.ImportCycleGroups);
+			this.View.CycleGroupsImportRequested = this.UserEdit(() => this.ShowCycleGroupsImport(CycleGroupsImportTab.ConfigFile));
 		}
 
-		private async void ImportCycleGroups()
+		private void ShowCycleGroupsImport(CycleGroupsImportTab tab)
 		{
-			string path = this.View.PromptImportPath();
-			if (string.IsNullOrEmpty(path))
+			IReadOnlyList<DiscoveredConfigFile> found = this._configurationStorage.DiscoverImportableFiles() ?? Array.Empty<DiscoveredConfigFile>();
+			CycleGroupsImportSource source = new CycleGroupsImportSource
 			{
-				return;
+				Scan = this.ScanLaunchGroups,
+				Read = this.ReadImportFile,
+				BringIn = this.BringInCycleGroups,
+				NameInUse = name => this.CycleGroupNameInUse(name, -1),
+				NewestPath = found.OrderByDescending(file => file.LastModified).FirstOrDefault()?.Path
+			};
+			try
+			{
+				this.View.ShowCycleGroupsImport(tab, source);
+			}
+			finally
+			{
+				this._importFileGroups = Array.Empty<CycleGroupConfiguration>();
+				this._importFilePath = null;
+			}
+		}
+
+		// Scan Launcher: the launcher's logs are among the game log features the wizard's first page refuses, so while they are refused it asks
+		// first (the drawn opt-in dialog); no reads nothing. Every launch group with a character in it, in the launcher's order
+		private IReadOnlyList<CycleGroupImportRow> ScanLaunchGroups()
+		{
+			if (!this.ConfirmGameLogFeaturesBack())
+			{
+				return null;
 			}
 
-			IReadOnlyList<CycleGroupConfiguration> imported = ProfileImportReader.ReadCycleGroups(path, out string refusalReason);
-			if (imported == null)
+			LauncherIdentityStore store = this._configurationStorage.AppSettings?.LauncherIdentity;
+			List<string> tenants = this.LaunchGroupTenants(store);
+			return this.ReadLaunchGroups()
+				.Where(group => group.CharacterIds.Count > 0)
+				.Select(group => CycleGroupImportRow.Launch(group.Name,
+					group.CharacterIds.Distinct().Select(id => new CycleGroupImportCharacter(id, MainFormPresenter.LaunchCharacterName(store, tenants, id))).ToList(),
+					this.CycleGroupNameInUse(group.Name, -1)))
+				.ToList();
+		}
+
+		// A path's cycle groups, read only; a file that can't be read is logged and answered with the line of its error where the reader knows it
+		private CycleGroupsFileRead ReadImportFile(string path)
+		{
+			IReadOnlyList<CycleGroupConfiguration> groups = ProfileImportReader.ReadCycleGroups(path, out string refusalReason, out int refusalLine);
+			if (groups == null)
 			{
 				ProfileImportLog.WriteRefusal(path, refusalReason);
-				this.View.ShowMessage(MainFormPresenter.ImportFailedText(ProfileImportStatus.Unreadable));
-				return;
+				this._importFileGroups = Array.Empty<CycleGroupConfiguration>();
+				this._importFilePath = null;
+				return new CycleGroupsFileRead(null, refusalLine);
 			}
 
-			if (imported.Count == 0)
+			this._importFileGroups = groups;
+			this._importFilePath = path;
+			return new CycleGroupsFileRead(groups.Select((group, index) => CycleGroupImportRow.FromFile(index, group.Name, group.ClientsOrder?.Count ?? 0,
+				this.FirstKeyOf(group.ForwardHotkeys), this.FirstKeyOf(group.BackwardHotkeys), group.KeepPlace, this.CycleGroupNameInUse(group.Name, -1))).ToList());
+		}
+
+		// A direction's first key, as the group's row shows each direction's first key (LK s4-cycle-groups-m03)
+		private System.Windows.Forms.Keys FirstKeyOf(List<string> keys)
+		{
+			string first = keys?.FirstOrDefault(key => !string.IsNullOrWhiteSpace(key));
+			return first == null ? System.Windows.Forms.Keys.None : this._configuration.StringToKey(first);
+		}
+
+		private IReadOnlyList<CycleGroupKeyLeftOff> BringInCycleGroups(CycleGroupsImportTab tab, IReadOnlyList<CycleGroupImportRow> rows)
+		{
+			if (rows == null || rows.Count == 0)
 			{
-				this.View.ShowMessage(MainFormPresenter.CharactersText("ImportCycleGroupsNone", "That file has no cycle groups, so nothing was changed."));
-				return;
+				return Array.Empty<CycleGroupKeyLeftOff>();
 			}
 
 			this.NoteCycleGroups(MainFormPresenter.CycleGroupsChangedElsewhere);
-			AddedCycleGroups added = ProfileImportCycleGroups.AddBeside(this.CycleGroups, imported, this.ImportedCycleGroupKeyIsTaken);
-			this.NoteCycleGroups("import: cycle groups added beside the existing ones");
-			// The first group that came in is the one the column picks
-			this._selectedCycleGroupIndex = this.CycleGroups.Count - added.Groups.Count;
+			int first = this.CycleGroups.Count;
+			List<CycleGroupKeyLeftOff> leftOff = new List<CycleGroupKeyLeftOff>();
+			if (tab == CycleGroupsImportTab.ConfigFile)
+			{
+				List<CycleGroupConfiguration> picked = rows.Where(row => row.FileIndex >= 0 && row.FileIndex < this._importFileGroups.Count)
+					.Select(row => this._importFileGroups[row.FileIndex]).ToList();
+				AddedCycleGroups added = ProfileImportCycleGroups.AddBeside(this.CycleGroups, picked, this.ImportedCycleGroupKeyIsTaken);
+				foreach ((string group, string key) in added.KeysLeftOff)
+				{
+					(string row, string name) = this.ImportedKeyHolder(key, group);
+					leftOff.Add(new CycleGroupKeyLeftOff(UI.Hotkeys.HotkeyDisplay.Format(this._configuration.StringToKey(key)), row, name));
+				}
+
+				this.NoteCycleGroups("import: cycle groups added beside the existing ones");
+				// One row for the file: the groups that came in as they were (Kept), those that came in renamed (Changed), the keys left off (Dropped)
+				ProfileImportLog.Write(this._importFilePath ?? string.Empty, this._configurationStorage.ActiveProfileName, added.Groups.Count - added.Renamed.Count,
+					added.Renamed.Count, added.KeysLeftOff.Count, "cycle groups added beside the existing ones");
+			}
+			else
+			{
+				foreach (CycleGroupImportRow row in rows)
+				{
+					this.AddLaunchGroup(row);
+				}
+
+				this.NoteCycleGroups("import: launch groups added");
+			}
+
+			if (this.CycleGroups.Count == first)
+			{
+				return leftOff;
+			}
+
+			// The first group that came in is the one the page picks (B71)
+			this._selectedCycleGroupIndex = first;
 			this._configurationStorage.Save();
-			// One row for the file: the groups that came in as they were (Kept), those that came in renamed (Changed), the keys left off (Dropped)
-			ProfileImportLog.Write(path, this._configurationStorage.ActiveProfileName, added.Groups.Count - added.Renamed.Count, added.Renamed.Count, added.KeysLeftOff.Count, "cycle groups added beside the existing ones");
-			await this.RefreshAllHotkeys();
+			_ = this.RefreshAllHotkeys();
 			this.PushCycleGroupsToView();
-			this.View.ShowMessage(this.ImportedCycleGroupsText(added));
+			return leftOff;
+		}
+
+		// A launch group as a cycle group: its name, "Name (2)" where a group has it (16), its characters with a known name in the launcher's
+		// order, and no keys
+		private void AddLaunchGroup(CycleGroupImportRow row)
+		{
+			string name = ProfileImportSections.UniqueName((row.Name ?? string.Empty).Trim(), candidate => this.CycleGroupNameInUse(candidate, -1));
+			CycleGroupConfiguration group = new CycleGroupConfiguration { Name = name };
+			group.ClientsOrder ??= new Dictionary<string, int>();
+			foreach (CycleGroupImportCharacter character in row.Characters.Where(c => !string.IsNullOrWhiteSpace(c.Name)))
+			{
+				MainFormPresenter.AddCycleGroupMember(group, KnownCharacters.TitleOfName(character.Name.Trim()));
+			}
+
+			this.CycleGroups.Add(group);
 		}
 
 		// A key of an imported group that something else holds already, as every hotkey box refuses it (RefusalOfKey: another group's key,
@@ -60,19 +165,29 @@ namespace EveOPreview.Presenters
 			return this.RefusalOfKey(null, null, this._configuration.StringToKey(keyText)) != null;
 		}
 
-		// What came in, by the names the groups have now, and, when a key was left off, which group lost which keys
-		private string ImportedCycleGroupsText(AddedCycleGroups added)
+		// Who holds a key an imported group was left without, in the drawn words of the line under the table (B28): a profile's switch key
+		// (Profile “{0}”), else the first use of the profile's own hotkeys (Character, App, Cycle group forward or backward: an earlier group of
+		// the import, or the group itself where it held the key twice; or a hotkey's drawn name)
+		private (string Row, string Name) ImportedKeyHolder(string keyText, string lostBy)
 		{
-			string text = MainFormPresenter.CharactersText("ImportCycleGroupsDone", "Brought in beside the existing cycle groups: {0}.", string.Join(", ", added.Groups.Select(group => group.Name)));
-			if (added.KeysLeftOff.Count == 0)
+			System.Windows.Forms.Keys key = this._configuration.StringToKey(keyText);
+			foreach (KeyValuePair<string, string> profile in this._configurationStorage.GetProfileHotkeys())
 			{
-				return text;
+				if (this._configuration.StringToKey(profile.Value) == key)
+				{
+					return ("4339bc0f35", profile.Key);
+				}
 			}
 
-			string lost = string.Join("; ", added.KeysLeftOff
-				.GroupBy(loss => loss.Group, StringComparer.Ordinal)
-				.Select(losses => losses.Key + ": " + string.Join(", ", losses.Select(loss => loss.Key))));
-			return text + " " + MainFormPresenter.CharactersText("ImportCycleGroupsKeysLeftOff", "Left without a key that is already in use: {0}.", lost);
+			foreach ((System.Windows.Forms.Keys use, string row, string arg) in MainFormPresenter.DrawnHotkeyUsesOf(this._configuration))
+			{
+				if (use == key)
+				{
+					return (row, arg);
+				}
+			}
+
+			return ("15bcc7687a", lostBy);
 		}
 	}
 }

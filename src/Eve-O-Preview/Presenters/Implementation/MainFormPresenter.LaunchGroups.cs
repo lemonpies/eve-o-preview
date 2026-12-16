@@ -9,11 +9,13 @@ using EveOPreview.View;
 
 namespace EveOPreview.Presenters
 {
-	// the EVE launcher's launch groups offered as cycle groups, on the setup wizard's Characters page screen and behind the Cycle groups window's "Add from launcher…" and the Characters page's Import
-	// launch groups. The groups come from the launcher's log files, read only, through the reader the identity route uses (LauncherLogReader.ReadAll), and of each "Queued client" block only its group
-	// and characterId (LaunchGroups). A character's name is what EVE-O knows already (the identity store, with the names of the opt-in ESI lookup); one without a name shows as its id and is not added.
-	// A group a cycle group already has the name of is not offered. A ticked group becomes a cycle group with its characters in the launcher's order, and no keys (EVE-O never gives a key by itself).
-	// After that it is a cycle group like any other: nothing changes it by itself. (the wizard spec of 2026-11-21, items 5 and 6): on the wizard's screen a tick makes the group and taking it off
+	// the EVE launcher's launch groups offered as cycle groups, on the setup wizard's Characters page screen (the settings window's offer is the Import cycle
+	// groups window's launcher tab by design: MainFormPresenter.CycleGroupsImport.cs, which reads them through ReadLaunchGroups and names their characters as
+	// here). The groups come from the launcher's log files, read only, through the reader the identity route uses (LauncherLogReader.ReadAll), and of each
+	// "Queued client" block only its group and characterId (LaunchGroups). A character's name is what EVE-O knows already (the identity store, with the names of
+	// the opt-in ESI lookup); one without a name shows as its id and is not added. A group a cycle group already has the name of is not offered. A ticked group
+	// becomes a cycle group with its characters in the launcher's order, and no keys (EVE-O never gives a key by itself). After that it is a cycle group like any
+	// other: nothing changes it by itself. (the wizard spec of 2026-11-21, items 5 and 6): on the wizard's screen a tick makes the group and taking it off
 	// removes the group the tick made, and the cycle groups of a profile brought in are offered the same way, ticked as they came in
 	public partial class MainFormPresenter
 	{
@@ -50,7 +52,7 @@ namespace EveOPreview.Presenters
 
 			view.WizardFoundGroupsRequested = this.WizardFoundGroupOffers;
 			view.WizardFoundGroupTicked = this.UserEdit<LaunchGroupOffer, bool>(this.WizardTickFoundGroup);
-			view.LaunchGroupsAddRequested = this.UserEdit(this.AddLaunchGroupsAsking);
+			view.LaunchGroupsAddRequested = this.UserEdit(() => this.ShowCycleGroupsImport(CycleGroupsImportTab.Launcher));
 		}
 
 		private IReadOnlyList<LaunchGroup> ReadLaunchGroups()
@@ -70,15 +72,7 @@ namespace EveOPreview.Presenters
 		private List<LaunchGroupOffer> LaunchGroupOffers(IReadOnlyList<LaunchGroup> groups, bool offerTaken = false)
 		{
 			LauncherIdentityStore store = this._configurationStorage.AppSettings?.LauncherIdentity;
-			List<string> tenants = new List<string> { MainFormPresenter.LaunchGroupsDefaultTenant };
-			foreach (string tenant in (store?.Accounts() ?? new List<LauncherAccountInfo>()).Select(account => account.Tenant))
-			{
-				if (!string.IsNullOrEmpty(tenant) && !tenants.Contains(tenant, StringComparer.OrdinalIgnoreCase))
-				{
-					tenants.Add(tenant);
-				}
-			}
-
+			List<string> tenants = this.LaunchGroupTenants(store);
 			List<LaunchGroupOffer> offers = new List<LaunchGroupOffer>();
 			foreach (LaunchGroup group in groups ?? new List<LaunchGroup>())
 			{
@@ -91,15 +85,7 @@ namespace EveOPreview.Presenters
 				List<string> labels = new List<string>();
 				foreach (long id in group.CharacterIds)
 				{
-					string name = null;
-					foreach (string tenant in tenants)
-					{
-						if ((store != null) && store.TryGetCharacterName(tenant, id, out name))
-						{
-							break;
-						}
-					}
-
+					string name = MainFormPresenter.LaunchCharacterName(store, tenants, id);
 					string title = string.IsNullOrWhiteSpace(name) ? null : KnownCharacters.TitleOfName(name.Trim());
 					if (title == null)
 					{
@@ -121,6 +107,35 @@ namespace EveOPreview.Presenters
 			return offers;
 		}
 
+		// The tenants a character's name is looked up in: Tranquility first, then every other the identity store has an account of
+		private List<string> LaunchGroupTenants(LauncherIdentityStore store)
+		{
+			List<string> tenants = new List<string> { MainFormPresenter.LaunchGroupsDefaultTenant };
+			foreach (string tenant in (store?.Accounts() ?? new List<LauncherAccountInfo>()).Select(account => account.Tenant))
+			{
+				if (!string.IsNullOrEmpty(tenant) && !tenants.Contains(tenant, StringComparer.OrdinalIgnoreCase))
+				{
+					tenants.Add(tenant);
+				}
+			}
+
+			return tenants;
+		}
+
+		// A launch group character's name as EVE-O knows it (the identity store, with the names of the opt-in ESI lookup), or null
+		private static string LaunchCharacterName(LauncherIdentityStore store, List<string> tenants, long id)
+		{
+			foreach (string tenant in tenants)
+			{
+				if ((store != null) && store.TryGetCharacterName(tenant, id, out string name) && !string.IsNullOrWhiteSpace(name))
+				{
+					return name.Trim();
+				}
+			}
+
+			return null;
+		}
+
 		// The profile brought in is the active one now: its cycle groups are the ones its ticks offer
 		private void WizardNoteImportedGroups()
 		{
@@ -131,7 +146,8 @@ namespace EveOPreview.Presenters
 		// What the wizard's Characters page screen offers, asked whenever it lists them: the groups of the profile brought in, ticked while
 		// each is a cycle group of the profile, then the launch groups, ticked while the group a tick made is one, the others as
 		// LaunchGroupOffers leaves them. the screen is always in the steps, so while the game log features are refused the launcher's logs
-		// are not read for this list at all (the page's Import launch groups asks first, AddLaunchGroupsAsking)
+		// are not read for this list at all (the page's Import launch groups asks first, on the Import cycle groups window's Scan,
+		// ScanLaunchGroups)
 		private IReadOnlyList<LaunchGroupOffer> WizardFoundGroupOffers()
 		{
 			this._wizardGroupsScreenShown = true;
@@ -330,68 +346,6 @@ namespace EveOPreview.Presenters
 			CycleGroupPriority.BringIn(this.CycleGroups, new[] { (group, group.KeepPlace) });
 			this.NoteCycleGroups("wizard: group brought in again");
 			this._selectedCycleGroupIndex = place;
-			this._configurationStorage.Save();
-			await this.RefreshAllHotkeys();
-			this.PushCycleGroupsToView();
-		}
-
-		// The Cycle groups window's "Add from launcher…" and the Characters page's Import launch groups (one path): the groups to offer, the
-		// player's ticks, then each ticked one a cycle group with its characters and no keys. the launcher's logs are among the game log
-		// features the wizard's first page refuses, so while they are refused it asks first; yes lifts the refusal and reads them, no reads
-		// nothing
-		private async void AddLaunchGroupsAsking()
-		{
-			if (!this.ConfirmGameLogFeaturesBack())
-			{
-				return;
-			}
-
-			List<LaunchGroupOffer> offers = this.LaunchGroupOffers(this.ReadLaunchGroups());
-			if (offers.Count == 0)
-			{
-				this.View.ShowMessage(MainFormPresenter.CharactersText("LaunchGroupsNone",
-					"The EVE launcher's logs show no launch group to add: none was found, each is a cycle group already, or EVE-O knows none of its characters by name."));
-				return;
-			}
-
-			int loads = this._profileLoads;
-			IReadOnlyList<LaunchGroupOffer> picked = this._launchGroupsView?.PromptLaunchGroups(offers);
-			// Another profile was loaded while the window was open: the groups were picked for a profile that is no longer the active one
-			if ((picked == null) || (picked.Count == 0) || (loads != this._profileLoads))
-			{
-				return;
-			}
-
-			bool added = false;
-			foreach (LaunchGroupOffer offer in picked)
-			{
-				if (this.CycleGroupNameInUse(offer.Name, -1))
-				{
-					this.View.ShowMessage(MainFormPresenter.CycleGroupNameInUseText(offer.Name));
-					continue;
-				}
-
-				CycleGroupConfiguration group = new CycleGroupConfiguration { Name = offer.Name };
-				if (group.ClientsOrder == null)
-				{
-					group.ClientsOrder = new Dictionary<string, int>();
-				}
-
-				foreach (string title in offer.Titles)
-				{
-					MainFormPresenter.AddCycleGroupMember(group, title);
-				}
-
-				this.CycleGroups.Add(group);
-				this._selectedCycleGroupIndex = this.CycleGroups.Count - 1;
-				added = true;
-			}
-
-			if (!added)
-			{
-				return;
-			}
-
 			this._configurationStorage.Save();
 			await this.RefreshAllHotkeys();
 			this.PushCycleGroupsToView();
