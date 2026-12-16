@@ -1,6 +1,6 @@
 # EVE-O Preview (heavy branch) Changelog
 
-EVE-O Preview `heavy` is a fork for large multibox setups (such as 14+ stacked full-screen clients). It focuses on bounce-free switching, cycle key responsiveness, CPU/GPU priority, profile hotkeys and robust window management. Base version: release 8.0.2.36 (commit [`0c523daaa`](https://github.com/lemonpies/eve-o-preview/commit/0c523daaa), the merge base of `heavy` and `main`).
+EVE-O Preview `heavy` is a fork for large multibox setups (such as 14+ stacked full-screen clients). It focuses on bounce-free switching, cycle key responsiveness, CPU/GPU priority, profile hotkeys and robust window management. Base version: release 8.0.2.36 (commit [`0d566e7cd`](https://github.com/lemonpies/eve-o-preview/commit/0d566e7cd), the merge base of `heavy` and `main`).
 
 > **Note on version numbering and gaps:** From `8.0.2.49-pre` on, every merge into `heavy` raises the version in the `.csproj`. Earlier builds were tagged (`8.0.2.37-pre` to `8.0.2.42-pre`) while the `.csproj` stayed at `8.0.1.9`, and `8.0.2.48-pre` is the label of the merge of PR #40. Missing numbers were never `heavy` versions: `8.0.2.40` was an untagged test build replaced the same day by `8.0.2.41`, and `8.0.2.43` to `8.0.2.47` are lab labels of test builds (for example `8.0.2.43-prewarm`, `8.0.2.44-bfix` and `8.0.2.45-play`, builds of the play branch that reached `heavy` with PR #38).
 
@@ -29,7 +29,7 @@ Testing for `heavy` has three layers:
   - **r088:** ran test clients (which cannot freeze) and confirmed that the GPU priority boost raises only clients on the primary monitor (#422); whether the freeze with real EVE is gone awaits live client testing.
   - **r090 (first lab run on the new Windows 11 PC):** 24 and 32 clients cycled with every client reached, and previews follow a monitor that is removed and comes back.
 * **8.0.2.68 results (lab runs r068 to r072, 2026-10-06 and 2026-10-07):**
-  - **Every existing family against the 8.0.2.66-pre baselines:** r068 ran the release candidate (the source of commit `e622bfa2f`): 114 of 119 sessions pass; the others are the deliberate opacity change (below), two scenarios that have no baseline yet, one scenario whose definition changed since the baseline (the pipe), and priority-contention-eveonormal, whose EVE-O test copy didn't close within 5 s under that scenario's heavy load (a known flake of that scenario, seen in earlier versions too). r070 ran every family again on a build that has everything in 8.0.2.68 except #379 (about 20 lines): 113 of 119 pass, 1 improved (prewarm-pace-on), and 2 differ from the baseline: preview-opacity-topmost (the deliberate #375 change: it expected 95% opacity to show as 100%) and prewarm-fast (one more client up for about 100 ms at times, which the next build fixed, below). The priority family passed 12 of 12 there.
+  - **Every existing family against the 8.0.2.66-pre baselines:** r068 ran the release candidate (the source of commit `33a40f87a`): 114 of 119 sessions pass; the others are the deliberate opacity change (below), two scenarios that have no baseline yet, one scenario whose definition changed since the baseline (the pipe), and priority-contention-eveonormal, whose EVE-O test copy didn't close within 5 s under that scenario's heavy load (a known flake of that scenario, seen in earlier versions too). r070 ran every family again on a build that has everything in 8.0.2.68 except #379 (about 20 lines): 113 of 119 pass, 1 improved (prewarm-pace-on), and 2 differ from the baseline: preview-opacity-topmost (the deliberate #375 change: it expected 95% opacity to show as 100%) and prewarm-fast (one more client up for about 100 ms at times, which the next build fixed, below). The priority family passed 12 of 12 there.
   - **New families:** login-keep 6 of 6 scenarios, every press on target and every check ok (r068 to r070). Mouse-hotkeys: on the release candidate 2 of 4 scenarios matched, as every Ctrl+mouse-button hotkey was refused by Windows after a click in a client and the target never came to the front; with the refusal fallback (#380) all 4 of 4 match (r069 and r070): each refused switch minimizes and restores the target and it comes to the front (about 30 ms after the press in two of the three Ctrl cases), a refused switch to a minimized target restores it, and no fallback failed. Stalls (clients that hitch): every case on target with the same timing on 8.0.2.67 and the candidate, and, after #381, stall-placement's check that a profile stays as it was passes (it failed on every build before). Perf (14 clients stacked, one session per build): EVE-O used about 0.8% of one core idle and 2.8% while cycling every 0.7 s on the build with #378 (r069), against 0.9% and 2.7% on the release candidate and 0.8% and 2.4% on 8.0.2.67, so the process total barely moves at this scale.
   - **The late minimize:** r069 and r070 showed prewarm-fast with one more client up for 64 to 115 ms (shown_max 4 against 3), because a late minimize waited for the next one. The build with the fix (the final source of 8.0.2.68) batches 0 to 2 minimizes a session where r070's build batched 6, and reads 3 (once 4, for 117 ms) in r071, with prewarm-fast-on improved. r071 ran the families its changes touch (75 sessions): 68 pass, 2 improved, 3 differ from the baseline (preview-opacity-topmost as above, prewarm-pace and prewarm-watch, below).
   - **prewarm-pace and prewarm-watch are timing noise, not changes:** prewarm-pace reads 5 clients up at the peak against the baseline's 4, in the stretch where a key comes every 200 ms and a minimize lands 300 to 500 ms after its key; r072 repeated it three times per build and 8.0.2.68 read 5, 4, 4 and the build with the fix 5, 4, 5, with the same minimize timing. prewarm-watch drew four frames late in one r071 session; r072's six sessions (three on each build) all drew in time, with the same timings on both.
@@ -102,7 +102,7 @@ New ways to control many clients.
 
 ## Performance and reliability (what heavy adds to EVE-O 8.0.2.36)
 
-Fixes to behaviour that EVE-O 8.0.2.36 already had (base commit `0c523daaa`).
+Fixes to behaviour that EVE-O 8.0.2.36 already had (base commit `0d566e7cd`).
 
 | Mechanism | Description | 8.0.2.36 behaviour | Arrived | Later fixes |
 |---|---|---|---|---|
@@ -145,7 +145,7 @@ Build 8.0.2.85 covers everything on `develop` since 8.0.2.84: the settings windo
   - **Setup** (tasks 401, 402): a page of launchers: *Setup wizard…*, *Bring characters in…*, *Import characters…*, *Import configuration…* and *Preferences and look…* (a small window with Language, Theme and *Minimize to system tray*), plus *Hide advanced options*.
   - **About**.
   - **Where 8.0.2.84's Start page went**: switching, priority, caption bar and animation to General; its preview settings to the *Previews and layouts* card of Previews; Language, Theme and tray to Setup > *Preferences and look…*; core affinity to Characters > *Cores…*; *Clients keep their character after logging off*, *Tell login screens apart*, the login screens' characters and *Look up character names from CCP's public API* to Characters > *Login screens…*.
-  - **Settings that were profile-file only in 8.0.2.84 now have controls** (8.0.2.84's README File-Only table against the registered controls at cd7edf41b): on General, `PriorityBoostEnabled`, `CycleKeepStackOrder`, and with advanced options `PriorityBoostNextInCycle`, `EveOPriorityHigh`, `ThumbnailRefreshPeriod`, `ThumbnailResizeTimeoutPeriod` and `WineCompatibilityMode`; on Previews, `EnableThumbnailSnap` (*Edge snapping*, advanced); on Overlay, with advanced options, `ActiveClientHighlightThickness`, the `SystemNameLabel*` keys, `AlertThickness`, `AlertSeconds`, `AlertColors` and the `Agression*` keys; on Characters, `PriorityClients` (the *Never minimize* column); in the *Login screens…* window, `HideLoginClientThumbnail` and `LoginThumbnailLocation` (advanced). `ThumbnailMinimumSize` and `ThumbnailMaximumSize` stay JSON-only, and `HideThumbnailsDelay` is fixed (see Previews below).
+  - **Settings that were profile-file only in 8.0.2.84 now have controls** (8.0.2.84's README File-Only table against the registered controls at 732465264): on General, `PriorityBoostEnabled`, `CycleKeepStackOrder`, and with advanced options `PriorityBoostNextInCycle`, `EveOPriorityHigh`, `ThumbnailRefreshPeriod`, `ThumbnailResizeTimeoutPeriod` and `WineCompatibilityMode`; on Previews, `EnableThumbnailSnap` (*Edge snapping*, advanced); on Overlay, with advanced options, `ActiveClientHighlightThickness`, the `SystemNameLabel*` keys, `AlertThickness`, `AlertSeconds`, `AlertColors` and the `Agression*` keys; on Characters, `PriorityClients` (the *Never minimize* column); in the *Login screens…* window, `HideLoginClientThumbnail` and `LoginThumbnailLocation` (advanced). `ThumbnailMinimumSize` and `ThumbnailMaximumSize` stay JSON-only, and `HideThumbnailsDelay` is fixed (see Previews below).
   - **Across the window**: the page list is an icon strip that slides out on hover or keyboard focus, and *Keep menu open* pins it (tasks 299, 358). The top bar shows the profiles' icons instead of a drop-down (task 382) and has a search for any setting (tasks 270, 273, 321). A right click on any setting offers *Reset to default (…)* (task 327). Advanced options are shown by default on a new install, with *Hide advanced options* on General, Setup and the wizard's Done screen; an app-settings file saved by 8.0.2.84 holds them off (it always wrote the key, `false` unless the switch was on), so updated installs keep them hidden until unticked (tasks 357, 390). The window opens on General at every start (task 400). Texts fit in all 12 languages at 100 % and 150 % (tasks 304, 371; the cut Profiles hotkey hint of 8.0.2.84, the second known issue, is now a short hint with the full text as tooltip). Push buttons are 26 px high at 100 % (task 390). Deleting a profile, removing a cycle group and removing another program's entry ask Yes/No, naming the item (task 352). Hotkey boxes no longer trap Tab, Enter or Esc (task 373). Typed numbers are kept on close, minimize and profile switch (task 316), and a held spin arrow or a dragged opacity bar saves once after 300 ms (task 325).
 - **Characters:** *Show name* (on by default) and an optional *Label* replace the alias; an existing alias becomes a label with the name hidden, so previews look as before (task 361). Cycle group positions are kept as typed (1 to 999, gaps allowed; the cycle keys skip empty places; task 377). Cycle groups are managed from the Characters page: a *Cycle groups…* window and a right-click menu on a group's column header (task 395). When a profile has characters but no cycle group, the Characters page offers once to make one of all of them, in list order (`CycleGroupSetupOffered`, per profile; task 395). A client hotkey that a hotkey list or another client already holds is refused, naming the holder (tasks 284, 354). A new profile has no cycle group and no example characters, and imports drop empty cycle groups (tasks 323, 381).
 - **Window Management & Switching:** ***Minimize all* leaves *Never minimize* clients up** (`PriorityClients`), as the other minimize paths do; 8.0.2.84 minimized them too (task 292). Prewarm keeps the next client down when Windows hands the focus to the client left up (task 294; lab r141 found it in the first build of 292, r143 clean).
@@ -190,8 +190,8 @@ Build 8.0.2.85 covers everything on `develop` since 8.0.2.84: the settings windo
 - **Linux build (not published in this release)**: portable by default, and an `EVE-O-Preview.appdata` file next to the exe opts into AppData profiles (task 388).
 
 ### Testing and validation
-- **Lab release check r175** (full regression of `heavy` cd7edf41b, with test clients standing in for EVE; the release commit adds only task 413, the wizard's cycle keys, which no lab scenario runs and whose own tests pass, SettingsWindow 858 and L1 832, and documentation): 30 steps, 208 sessions, 1 h 54 min; 0 aborted, disturbed or not run; EVE-O started in all 208 sessions with no crash; 2,453 checks ok and 17 failed, all known (preview-topmost-toggle 1, w1-late-click-activation 7, w1b-click-after-key-busy 9, as in r174); every family's tally as in r174, harness4/groups case 7 on target in all four runs (r174: one late foreground); login-exclusion-on check 12 and setups/stack-maximized-min-orig `shown` ok after the suite fixes; settings-ui shows seven pages and every second start ends at once (`--show`). Timing: no verdicts (the baselines date from 8.0.2.80/82).
-- **Full regression r174** (heavy d95041e04, the build before tasks 405, 408, 409 and 410; 29 families, 205 sessions, 0 aborted, EVE-O started in all 205): every tally as in the family's last run except one WRONG in harness4/groups (login1 came to the front 642 ms after the key, against about 500 ms in the other runs; a one-off in the lab's reading). 19 failed checks in 5 sessions: 3 known (previews/preview-topmost-toggle, also in the 8.0.2.82 baseline, and the windows-rules w1 and w1b triage checks), and 2 new, on the suite's side in the lab's reading: login-exclusion-on check 12 doesn't know the new profile keys `LockThumbnailSizeRatio` and `CycleGroupSetupOffered`, and the last case of setups/stack-maximized-min-orig was written before task 292, so its lap after *Minimize all* doesn't expect the *Never minimize* client to stay up (setups last ran in r132). No timing verdicts: the baselines are from 8.0.2.80 and 8.0.2.82, before the settings window rebuild and .NET 10.
+- **Lab release check r175** (full regression of `heavy` 732465264, with test clients standing in for EVE; the release commit adds only task 413, the wizard's cycle keys, which no lab scenario runs and whose own tests pass, SettingsWindow 858 and L1 832, and documentation): 30 steps, 208 sessions, 1 h 54 min; 0 aborted, disturbed or not run; EVE-O started in all 208 sessions with no crash; 2,453 checks ok and 17 failed, all known (preview-topmost-toggle 1, w1-late-click-activation 7, w1b-click-after-key-busy 9, as in r174); every family's tally as in r174, harness4/groups case 7 on target in all four runs (r174: one late foreground); login-exclusion-on check 12 and setups/stack-maximized-min-orig `shown` ok after the suite fixes; settings-ui shows seven pages and every second start ends at once (`--show`). Timing: no verdicts (the baselines date from 8.0.2.80/82).
+- **Full regression r174** (heavy 7827f7033, the build before tasks 405, 408, 409 and 410; 29 families, 205 sessions, 0 aborted, EVE-O started in all 205): every tally as in the family's last run except one WRONG in harness4/groups (login1 came to the front 642 ms after the key, against about 500 ms in the other runs; a one-off in the lab's reading). 19 failed checks in 5 sessions: 3 known (previews/preview-topmost-toggle, also in the 8.0.2.82 baseline, and the windows-rules w1 and w1b triage checks), and 2 new, on the suite's side in the lab's reading: login-exclusion-on check 12 doesn't know the new profile keys `LockThumbnailSizeRatio` and `CycleGroupSetupOffered`, and the last case of setups/stack-maximized-min-orig was written before task 292, so its lap after *Minimize all* doesn't expect the *Never minimize* client to stay up (setups last ran in r132). No timing verdicts: the baselines are from 8.0.2.80 and 8.0.2.82, before the settings window rebuild and .NET 10.
 - **Lab checks during this cycle**:
   - **Minimize all and Never minimize (r141 to r143)**: r141 found prewarm restoring the next client after *Minimize all* in the first build of task 292, r142 a regression of the first fix, and r143 ran clean.
   - **Settings window (r144, r145, r148, r153, r155)**: the start-up crash (r144), the UI thread stalls (r145, r148, r155), and popups that held the lab's UI Automation call (r145, r153, r155; EVE-O itself did not hang, popups now open after the click) were found and fixed (see Under the hood).
@@ -262,7 +262,7 @@ Build 8.0.2.84 covers everything on `develop` since 8.0.2.83: *Minimize all* now
 ---
 
 ## 8.0.2.83-pre (Windows only)
-*2026-10-17* | Commit: [`09cf7cc58`](https://github.com/lemonpies/eve-o-preview/commit/09cf7cc58) (tag: `8.0.2.83-pre`)
+*2026-10-17* | Commit: [`aa65f73d9`](https://github.com/lemonpies/eve-o-preview/commit/aa65f73d9) (tag: `8.0.2.83-pre`)
 
 Build 8.0.2.83 is the first release built on **.NET 10** (`net10.0-windows8.0`). It introduces a comprehensive multi-dialect profile import system, backend foundations for the upcoming Characters settings page and character import, centralized configuration limits, and L1 simulator fidelity improvements. Tested on the test PC with test clients (no EVE): lab release check r132 on the release build, every family twice against 8.0.2.82 (376 sessions), zero regressions.
 
@@ -381,7 +381,7 @@ In accordance with repository hygiene rules, this release includes the results o
 ---
 
 ## 8.0.2.80-pre
-*2026-10-15* | Commit: [`e6d5678a1`](https://github.com/lemonpies/eve-o-preview/commit/e6d5678a1)
+*2026-10-15* | Commit: [`0bdaaed9a`](https://github.com/lemonpies/eve-o-preview/commit/0bdaaed9a)
 
 Build 8.0.2.80 covers every change on `develop` since 8.0.2.79: the fixes from the broad review and the security review. The source files split into smaller ones along the way changed no behaviour. 8.0.2.79 was not released separately: this release also brings its changes (below). Checked on the test PC with test clients (no EVE): the lab release check r117 (18 families) and r118.
 
@@ -410,7 +410,7 @@ Build 8.0.2.80 covers every change on `develop` since 8.0.2.79: the fixes from t
 ---
 
 ## 8.0.2.79-pre
-*2026-10-14* | Commit: [`ffd73f653`](https://github.com/lemonpies/eve-o-preview/commit/ffd73f653)
+*2026-10-14* | Commit: [`40cf3fa66`](https://github.com/lemonpies/eve-o-preview/commit/40cf3fa66)
 
 Build 8.0.2.79 covers every change on `develop` since 8.0.2.78.
 
@@ -423,7 +423,7 @@ Build 8.0.2.79 covers every change on `develop` since 8.0.2.78.
 ---
 
 ## 8.0.2.78-pre
-*2026-10-14* | Commit: [`8530d6c0a`](https://github.com/lemonpies/eve-o-preview/commit/8530d6c0a)
+*2026-10-14* | Commit: [`1c8ff2755`](https://github.com/lemonpies/eve-o-preview/commit/1c8ff2755)
 
 Build 8.0.2.78 covers every change on `develop` since 8.0.2.77 (review findings P1-02, P2-02, P2-03, P2-04, P2-08, P3-01, P3-03, P4-01, P7-01, and P8-03).
 
@@ -442,7 +442,7 @@ Build 8.0.2.78 covers every change on `develop` since 8.0.2.77 (review findings 
 ---
 
 ## 8.0.2.77-pre
-*2026-10-13* | Commit: [`91dbca577`](https://github.com/lemonpies/eve-o-preview/commit/91dbca577)
+*2026-10-13* | Commit: [`59a8d5865`](https://github.com/lemonpies/eve-o-preview/commit/59a8d5865)
 
 Build 8.0.2.77 covers every change on `develop` across versions 8.0.2.76 and 8.0.2.77 (the October 2026 review, `reviews/2026-10-review.md`, and lab r094).
 
@@ -472,7 +472,7 @@ Build 8.0.2.77 covers every change on `develop` across versions 8.0.2.76 and 8.0
 ---
 
 ## 8.0.2.75-pre
-*2026-10-10* | Commit: [`ec967dcf6`](https://github.com/lemonpies/eve-o-preview/commit/ec967dcf6)
+*2026-10-10* | Commit: [`2d83064b1`](https://github.com/lemonpies/eve-o-preview/commit/2d83064b1)
 
 Build 8.0.2.75 covers every change on `develop` from 8.0.2.69 through 8.0.2.75 (PRs #390, #391, #393, #395, #396, #400, #416, #418 and #422).
 
@@ -494,9 +494,9 @@ Build 8.0.2.75 covers every change on `develop` from 8.0.2.69 through 8.0.2.75 (
 ---
 
 ## 8.0.2.68-pre
-*2026-10-07* | Commit: [`e622bfa2f`](https://github.com/lemonpies/eve-o-preview/commit/e622bfa2f)
+*2026-10-07* | Commit: [`33a40f87a`](https://github.com/lemonpies/eve-o-preview/commit/33a40f87a)
 
-The commit is the merge of PR #360, the first on `develop` with version 8.0.2.68. The merges that followed on the same day (PRs #378 to #381) are part of this version too: its last commit is [`db8d146ee`](https://github.com/lemonpies/eve-o-preview/commit/db8d146ee). Build 8.0.2.68 from that one.
+The commit is the merge of PR #360, the first on `develop` with version 8.0.2.68. The merges that followed on the same day (PRs #378 to #381) are part of this version too: its last commit is [`4d4c3d6d6`](https://github.com/lemonpies/eve-o-preview/commit/4d4c3d6d6). Build 8.0.2.68 from that one.
 
 ### Added
 - **Control:** Mouse buttons as hotkeys: every hotkey (a client's own, the cycle group keys, minimize all, refresh minimized, toggle previews, toggle hotkeys) can be the middle button, a side button (`XButton1`, `XButton2`) or the wheel (tilted left or right, turned up or down), alone or with Ctrl, Shift and Alt, set in the settings (click the hotkey box with the button, or turn the wheel over it) or in the profile (`"XButton1"`, `"Ctrl+XButton2"`, `"Ctrl+WheelUp"`). A button that fires a hotkey doesn't reach the window in front; every other button goes on as usual. Left and right can't be hotkeys. EVE-O watches the mouse with one low-level mouse hook in its own process, installed only while a mouse button is a hotkey; it sends no input (#360).
@@ -523,7 +523,7 @@ The commit is the merge of PR #360, the first on `develop` with version 8.0.2.68
 ---
 
 ## 8.0.2.67-pre
-*2026-10-04* | Commit: [`74a96f414`](https://github.com/lemonpies/eve-o-preview/commit/74a96f414)
+*2026-10-04* | Commit: [`0225d3214`](https://github.com/lemonpies/eve-o-preview/commit/0225d3214)
 
 ### Fixed
 - **Bounce:** A Ctrl+click on the front client's preview minimizes it and hands the foreground to the priority client behind it again; 8.0.2.66 broke this when a preview click stopped activating EVE-O (#345).
@@ -531,7 +531,7 @@ The commit is the merge of PR #360, the first on `develop` with version 8.0.2.68
 ---
 
 ## 8.0.2.66-pre
-*2026-10-03* | Commit: [`986bdb1d3`](https://github.com/lemonpies/eve-o-preview/commit/986bdb1d3)
+*2026-10-03* | Commit: [`6834fb3dc`](https://github.com/lemonpies/eve-o-preview/commit/6834fb3dc)
 
 ### Changed
 - **Reliability:** A profile is no longer written to disk when nothing in it changed, so a hand edit isn't overwritten by an idle save (#302).
@@ -544,7 +544,7 @@ The commit is the merge of PR #360, the first on `develop` with version 8.0.2.68
 ---
 
 ## 8.0.2.65-pre
-*2026-10-03* | Commit: [`75a56a120`](https://github.com/lemonpies/eve-o-preview/commit/75a56a120)
+*2026-10-03* | Commit: [`ce943eec2`](https://github.com/lemonpies/eve-o-preview/commit/ce943eec2)
 
 ### Changed
 - **Latency:** Under `NoAnimationEve` only EVE clients lose the minimize/restore animation: other programs' windows with a preview keep it, and a window that leaves the list gets its animation back (#303).
@@ -553,7 +553,7 @@ The commit is the merge of PR #360, the first on `develop` with version 8.0.2.68
 ---
 
 ## 8.0.2.64-pre
-*2026-10-02* | Commit: [`7dbafc6e1`](https://github.com/lemonpies/eve-o-preview/commit/7dbafc6e1)
+*2026-10-02* | Commit: [`f0f3de1d4`](https://github.com/lemonpies/eve-o-preview/commit/f0f3de1d4)
 
 ### Added
 - **Control:** **Exclude login screens together** on the **Overlay** tab (`ExcludeLoginScreensTogether`, default off). When on, a Shift+click on one login screen excludes or includes every login screen, kept across restarts. When off, a Shift+click on a login screen excludes only that window, for the session (#207).
@@ -564,7 +564,7 @@ The commit is the merge of PR #360, the first on `develop` with version 8.0.2.68
 ---
 
 ## 8.0.2.63-pre
-*2026-10-02* | Commit: [`841f8545e`](https://github.com/lemonpies/eve-o-preview/commit/841f8545e)
+*2026-10-02* | Commit: [`f5cef4c32`](https://github.com/lemonpies/eve-o-preview/commit/f5cef4c32)
 
 ### Fixed
 - **Bounce:** With **Use Lazy Minimize** enabled, a client left during a cycle switch is moved directly behind the new active client immediately so rapid mouse clicks cannot land on the old client (#249).
@@ -573,7 +573,7 @@ The commit is the merge of PR #360, the first on `develop` with version 8.0.2.68
 ---
 
 ## 8.0.2.62-pre
-*2026-10-02* | Commit: [`a8b870d34`](https://github.com/lemonpies/eve-o-preview/commit/a8b870d34)
+*2026-10-02* | Commit: [`589f38bd2`](https://github.com/lemonpies/eve-o-preview/commit/589f38bd2)
 
 ### Changed
 - **Performance:** A preview refresh no longer saves the profile (8.0.2.61 rewrote it mid-session with the same values) (#236).
@@ -592,7 +592,7 @@ The commit is the merge of PR #360, the first on `develop` with version 8.0.2.68
 ---
 
 ## 8.0.2.61-pre
-*2026-10-02* | Commit: [`36abca50c`](https://github.com/lemonpies/eve-o-preview/commit/36abca50c)
+*2026-10-02* | Commit: [`8a39e81e2`](https://github.com/lemonpies/eve-o-preview/commit/8a39e81e2)
 
 ### Fixed
 - **Performance:** EVE-O's own icon is applied only when it changes, so a profile switch no longer reloads it and updates the tray (since 8.0.2.59) (#189).
@@ -601,7 +601,7 @@ The commit is the merge of PR #360, the first on `develop` with version 8.0.2.68
 ---
 
 ## 8.0.2.60-pre
-*2026-10-02* | Commit: [`ec1953ad0`](https://github.com/lemonpies/eve-o-preview/commit/ec1953ad0)
+*2026-10-02* | Commit: [`2d6159541`](https://github.com/lemonpies/eve-o-preview/commit/2d6159541)
 
 ### Fixed
 - **Reliability:** Changing highlight color now updates existing active preview borders immediately (#154).
@@ -615,7 +615,7 @@ The commit is the merge of PR #360, the first on `develop` with version 8.0.2.68
 ---
 
 ## 8.0.2.59-pre
-*2026-10-02* | Commit: [`6fc52032a`](https://github.com/lemonpies/eve-o-preview/commit/6fc52032a)
+*2026-10-02* | Commit: [`490652e7d`](https://github.com/lemonpies/eve-o-preview/commit/490652e7d)
 
 ### Fixed
 - **Reliability:** Switching profiles correctly resets application language to `en-US` unless specified (#156).
@@ -625,7 +625,7 @@ The commit is the merge of PR #360, the first on `develop` with version 8.0.2.68
 ---
 
 ## 8.0.2.58-pre
-*2026-10-01* | Commit: [`787b2f2c2`](https://github.com/lemonpies/eve-o-preview/commit/787b2f2c2)
+*2026-10-01* | Commit: [`917d22f42`](https://github.com/lemonpies/eve-o-preview/commit/917d22f42)
 
 ### Fixed
 - **Reliability:** Settings no longer lost on restart: a dragged preview size, client positions after any change of front (with **Track client locations** on), and Shift+click exclusions (#155).
@@ -633,7 +633,7 @@ The commit is the merge of PR #360, the first on `develop` with version 8.0.2.68
 ---
 
 ## 8.0.2.57-pre
-*2026-10-01* | Commit: [`8fa7da439`](https://github.com/lemonpies/eve-o-preview/commit/8fa7da439)
+*2026-10-01* | Commit: [`b8681c9ed`](https://github.com/lemonpies/eve-o-preview/commit/b8681c9ed)
 
 ### Changed
 - **Performance:** The pick history keeps only clients with their own hotkey, so it stays bounded (#119).
@@ -642,7 +642,7 @@ The commit is the merge of PR #360, the first on `develop` with version 8.0.2.68
 ---
 
 ## 8.0.2.56-pre
-*2026-10-01* | Commit: [`d19ddfb90`](https://github.com/lemonpies/eve-o-preview/commit/d19ddfb90)
+*2026-10-01* | Commit: [`7fd55b109`](https://github.com/lemonpies/eve-o-preview/commit/7fd55b109)
 
 ### Changed
 - **Reliability:** The priority boost resets only clients EVE-O raised itself, from a ledger of process ID and start time (#132).
@@ -651,7 +651,7 @@ The commit is the merge of PR #360, the first on `develop` with version 8.0.2.68
 ---
 
 ## 8.0.2.55-pre
-*2026-10-01* | Commit: [`4062f5903`](https://github.com/lemonpies/eve-o-preview/commit/4062f5903)
+*2026-10-01* | Commit: [`a0e1da1e2`](https://github.com/lemonpies/eve-o-preview/commit/a0e1da1e2)
 
 ### Changed
 - Win32 imports, clock, timers and UI posts moved behind one platform interface for the L1 tests; no behaviour changed (#88).
@@ -659,7 +659,7 @@ The commit is the merge of PR #360, the first on `develop` with version 8.0.2.68
 ---
 
 ## 8.0.2.54-pre
-*2026-10-01* | Commit: [`920ea53d3`](https://github.com/lemonpies/eve-o-preview/commit/920ea53d3)
+*2026-10-01* | Commit: [`de4fde01c`](https://github.com/lemonpies/eve-o-preview/commit/de4fde01c)
 
 ### Added
 - **Reliability:** Confirmation dialog when clicking **Remove program** on the **Other programs** tab (#105).
@@ -672,7 +672,7 @@ The commit is the merge of PR #360, the first on `develop` with version 8.0.2.68
 ---
 
 ## 8.0.2.53-pre
-*2026-10-01* | Commit: [`3665ef905`](https://github.com/lemonpies/eve-o-preview/commit/3665ef905)
+*2026-10-01* | Commit: [`703246b57`](https://github.com/lemonpies/eve-o-preview/commit/703246b57)
 
 ### Fixed
 - **Reliability:** The process objects EVE-O lists are disposed, and a closed preview's DWM thumbnail is unregistered, so nothing grows over hours (#89).
@@ -681,7 +681,7 @@ The commit is the merge of PR #360, the first on `develop` with version 8.0.2.68
 ---
 
 ## 8.0.2.52-pre
-*2026-10-01* | Commit: [`35879fa32`](https://github.com/lemonpies/eve-o-preview/commit/35879fa32)
+*2026-10-01* | Commit: [`a6f59f2f2`](https://github.com/lemonpies/eve-o-preview/commit/a6f59f2f2)
 
 ### Fixed
 - **Bounce:** A client switched back to before its lazy minimize ran is no longer minimized later (#62).
@@ -694,7 +694,7 @@ The commit is the merge of PR #360, the first on `develop` with version 8.0.2.68
 ---
 
 ## 8.0.2.51-pre
-*2026-09-30* | Commit: [`6749cc45e`](https://github.com/lemonpies/eve-o-preview/commit/6749cc45e)
+*2026-09-30* | Commit: [`01e7202c1`](https://github.com/lemonpies/eve-o-preview/commit/01e7202c1)
 
 ### Fixed
 - **Control:** A group's key keeps working after the client in front logs off (#52).
@@ -702,7 +702,7 @@ The commit is the merge of PR #360, the first on `develop` with version 8.0.2.68
 ---
 
 ## 8.0.2.50-pre
-*2026-09-30* | Commit: [`06c3ed313`](https://github.com/lemonpies/eve-o-preview/commit/06c3ed313)
+*2026-09-30* | Commit: [`6c8a81c30`](https://github.com/lemonpies/eve-o-preview/commit/6c8a81c30)
 
 ### Fixed
 - **Bounce:** A new preview or its overlay never takes the foreground when it appears (#53).
@@ -710,7 +710,7 @@ The commit is the merge of PR #360, the first on `develop` with version 8.0.2.68
 ---
 
 ## 8.0.2.49-pre
-*2026-09-30* | Commit: [`0d0f7642`](https://github.com/lemonpies/eve-o-preview/commit/0d0f7642)
+*2026-09-30* | Commit: [`119740a9`](https://github.com/lemonpies/eve-o-preview/commit/119740a9)
 
 ### Added
 - **Control:** **Other programs** tab: windows of other programs (such as a browser in `ExecutablesToPreview`) are known by an entry name, matched by title rules or by an installed web app's AppUserModelID, so their settings no longer follow the page title (#41).
@@ -721,7 +721,7 @@ The commit is the merge of PR #360, the first on `develop` with version 8.0.2.68
 ---
 
 ## 8.0.2.48-pre
-*2026-09-29* | Commit: [`45b946d4`](https://github.com/lemonpies/eve-o-preview/commit/45b946d4)
+*2026-09-29* | Commit: [`f5ddc8f7`](https://github.com/lemonpies/eve-o-preview/commit/f5ddc8f7)
 
 The label of the merge of PR #40. It is the first `heavy` build with the play build (PR #38, merged just before it on the same day).
 
@@ -741,7 +741,7 @@ The label of the merge of PR #40. It is the first `heavy` build with the play bu
 ---
 
 ## 8.0.2.42-pre
-*2026-09-24* | Commit: [`0a364bd1`](https://github.com/lemonpies/eve-o-preview/commit/0a364bd1) (tag)
+*2026-09-24* | Commit: [`37ff6fcc`](https://github.com/lemonpies/eve-o-preview/commit/37ff6fcc) (tag)
 
 ### Changed
 - **Bounce:** A client's own hotkey is prepared in the client stack only once it has been used.
@@ -749,7 +749,7 @@ The label of the merge of PR #40. It is the first `heavy` build with the play bu
 ---
 
 ## 8.0.2.41-pre
-*2026-09-24* | Commit: [`3674894f0`](https://github.com/lemonpies/eve-o-preview/commit/3674894f0) (tag)
+*2026-09-24* | Commit: [`ef3b9f5e4`](https://github.com/lemonpies/eve-o-preview/commit/ef3b9f5e4) (tag)
 
 ### Changed
 - **Bounce:** The client stack is prepared for every cycle group's key and for the clients' own hotkeys (such as an FC's), not only the last key used. Each monitor's stack is kept on its own, with 4 places per stack, and a key uncovers its client however deep it is.
