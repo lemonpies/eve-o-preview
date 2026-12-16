@@ -145,6 +145,13 @@ namespace EveOPreview.View.Windowless.Layout
 		[JsonIgnore]
 		public string Page { get; set; }
 
+		/// <summary>
+		/// A view made in code from a drawn one ("page/view"), sized by the drawn view's row of window-sizes.tsv (ViewStates; 04's Import cycle
+		/// groups window with lines under its table); null: by its own row
+		/// </summary>
+		[JsonIgnore]
+		public string SizedBy { get; set; }
+
 		public SizeF Size => new SizeF(this.SizeValues[0], this.SizeValues[1]);
 
 		public SizeF Probe => new SizeF(this.ProbeValues[0], this.ProbeValues[1]);

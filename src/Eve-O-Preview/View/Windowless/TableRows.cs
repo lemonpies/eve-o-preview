@@ -51,6 +51,13 @@ namespace EveOPreview.View.Windowless
 		public string Names { get; set; }
 
 		public IReadOnlyList<string> Cells { get; }
+
+		/// <summary>
+		/// The row's status as the page names it: the text row a recorded row draws as its status (04's import "already exists", 57fc2642d8).
+		/// A plain or alternate row is painted from the recorded row that draws it, the one of the row's own kind where several do (decisions-
+		/// index); null, or a text no recorded row draws: by its kind, as before
+		/// </summary>
+		public string Status { get; set; }
 	}
 
 	/// <summary>
@@ -230,6 +237,7 @@ namespace EveOPreview.View.Windowless
 				made.Row.Visible = true;
 				// In the reading order after the header's cells, in the rows' order
 				made.Row.DocumentIndex = RowsReadAfter + i;
+				made.Row.Index = i;
 				links[made.Row] = new LayoutLink { Node = copy.Name };
 				Dictionary<string, ElementData> byName = copy.Descendants().ToDictionary(d => d.Name, StringComparer.Ordinal);
 				foreach ((Element element, string node) in made.Parts)
@@ -242,9 +250,23 @@ namespace EveOPreview.View.Windowless
 
 			body.Children = rows;
 			body.BoxValues[3] = y - top;
+			this.MarkBars();
 			float recordedGrid = grid.Box.Height;
 			grid.BoxValues[3] = (y - grid.Box.Y) + gridBelow;
 			TableRows.GrowFrame(laid, frame, grid, recordedGrid);
+		}
+
+		// The scroll bar the table's frame draws (its .vsb) keeps its gutter while the table has rows (ScrollBarElement.BesideRows); a frame that
+		// draws no bar has none to mark
+		private void MarkBars()
+		{
+			if (this._states.ElementAt(this._place) is Element frame)
+			{
+				foreach (ScrollBarElement bar in TableRows.Below(frame).OfType<ScrollBarElement>())
+				{
+					bar.BesideRows = this._rows.Count > 0;
+				}
+			}
 		}
 
 		// A frame its view draws without a scroll bar and with no height of its own grows and shrinks with its rows (the Accounts window's
@@ -283,6 +305,15 @@ namespace EveOPreview.View.Windowless
 				: row.Offline ? (inSection % 2 == 1 && templates.Any(t => t.Kind == RowKind.OfflineAlternate) ? RowKind.OfflineAlternate : RowKind.Offline)
 				: inSection % 2 == 1 && templates.Any(t => t.Kind == RowKind.Alternate) ? RowKind.Alternate
 				: RowKind.Plain;
+			if (row.Status != null && (kind == RowKind.Plain || kind == RowKind.Alternate))
+			{
+				List<Template> drawing = this.StatusTemplates().Where(t => t.Signature == TableRows.Signature(this.ColumnsIn(shown)) && t.Draws.Contains(row.Status)).ToList();
+				if (drawing.Count > 0)
+				{
+					return drawing.FirstOrDefault(t => t.Kind == kind) ?? drawing[0];
+				}
+			}
+
 			return templates.FirstOrDefault(t => t.Kind == kind)
 				?? throw new InvalidDataException(this._frame + ": no record draws a " + kind + " row of the table with the columns " + TableRows.Signature(this.ColumnsIn(shown)));
 		}
@@ -327,7 +358,7 @@ namespace EveOPreview.View.Windowless
 				return made;
 			}
 
-			Made next = new Made { Template = id, Row = new TableRowElement(copy.Name, this, row.Key) };
+			Made next = new Made { Template = id, Row = new TableRowElement(copy.Name, this, row.Key) { Alternate = template.Kind == RowKind.Alternate || template.Kind == RowKind.OfflineAlternate } };
 			next.Cells.AddRange(copy.Children.Select(c => new HashSet<string>(c.Descendants().Select(d => d.Name), StringComparer.Ordinal)));
 			parent.Add(next.Row);
 			PageFromData.Built built = this._states.Built;
@@ -475,7 +506,11 @@ namespace EveOPreview.View.Windowless
 			if (this.Selectable)
 			{
 				this.SelectedKey = key;
+				return;
 			}
+
+			// A row of a table whose rows have a tick cell: the click toggles its tick
+			this.RowOf(key)?.Tick?.Activate();
 		}
 
 		// The selected row scrolled into view once the pass placed it
@@ -530,10 +565,48 @@ namespace EveOPreview.View.Windowless
 			public ViewData View;
 			public ElementData Row;
 
+			// The text rows its cells draw (a status a row is painted by: TableRow.Status)
+			public HashSet<string> Draws;
+
 			public string Id => this.Kind + "|" + this.Signature + "|" + this.View.Page + "/" + this.View.Name + "|" + this.Row.Name;
 		}
 
 		private List<Template> _templates;
+
+		private List<Template> _statusTemplates;
+
+		// Every row the table's records draw, each with the text rows it draws, in the records' order (TableRow.Status)
+		private List<Template> StatusTemplates()
+		{
+			if (this._statusTemplates != null)
+			{
+				return this._statusTemplates;
+			}
+
+			this._statusTemplates = new List<Template>();
+			foreach (ViewData view in this._states.Views)
+			{
+				ElementData frame = this._states.At(view, this._place);
+				ElementData grid = frame?.Descendants().FirstOrDefault(d => d.Layout == "table");
+				ElementData body = grid?.Children.FirstOrDefault(c => ViewStates.Stem(c) == "tbody");
+				if (body == null)
+				{
+					continue;
+				}
+
+				string signature = TableRows.Signature(this.ColumnsIn(view));
+				foreach (ElementData row in body.Children.Where(r => r.Layout == "trow"))
+				{
+					this._statusTemplates.Add(new Template
+					{
+						Kind = TableRows.KindOf(row), Signature = signature, View = view, Row = row,
+						Draws = new HashSet<string>(row.Descendants().Where(d => d.Text?.Key != null).Select(d => d.Text.Key), StringComparer.Ordinal),
+					});
+				}
+			}
+
+			return this._statusTemplates;
+		}
 
 		// Every row the table's records draw, the first of each kind and columns kept
 		private List<Template> Templates()
@@ -639,7 +712,12 @@ namespace EveOPreview.View.Windowless
 		}
 	}
 
-	/// <summary>A table's runtime row (TableRows): it holds its cells; a click on it selects it where its table draws a selected row.</summary>
+	/// <summary>
+	/// A table's runtime row (TableRows): it holds its cells; a click on it selects it where its table draws a selected row. In a table that
+	/// draws no selected row, a row with a tick cell takes the pointer: a click on it toggles its tick, and while the pointer is on it or
+	/// presses it (its tick included) its cells take 00's row hover and pressed fills (00:569-570, table.grid tr.hov td and tr.prs td, the
+	/// alternate row's alike); a table without tick cells is as before
+	/// </summary>
 	public sealed class TableRowElement : Element
 	{
 		private readonly TableRows _table;
@@ -656,11 +734,83 @@ namespace EveOPreview.View.Windowless
 		/// <summary>The row's key (TableRow.Key).</summary>
 		public string Key { get; }
 
-		public override bool TakesPointer => this._table.Selectable;
+		/// <summary>The row's place among its table's rows (TableRows.Keys), counted from 0.</summary>
+		internal int Index { get; set; }
+
+		public override bool TakesPointer => this._table.Selectable || this.Tick != null;
+
+		/// <summary>The row is drawn from the table's alternate row (its hover and pressed looks are the alternate row's).</summary>
+		internal bool Alternate { get; set; }
+
+		/// <summary>The row's tick box, where its table draws no selected row and the row has a tick cell; else null.</summary>
+		internal CheckBoxElement Tick => this._table.Selectable ? null : TableRowElement.FirstTick(this);
 
 		public override void Click(PointF point)
 		{
 			this._table.RowClicked(this.Key);
+		}
+
+		/// <summary>
+		/// The fill a cell of a row that takes the pointer for its tick paints in place of its own while the pointer is on the row or presses it
+		/// (00:569-570), or null: its own. Only a cell, the row's own child with a fill of its own, takes it
+		/// </summary>
+		internal static Ink? CellFill(Element cell)
+		{
+			if (!(cell.Parent is TableRowElement row) || row.Tick == null || !(row.Canvas is Canvas canvas))
+			{
+				return null;
+			}
+
+			StateSlot? slot = TableRowElement.Holds(row, canvas.PressedElement) ? StateSlot.Pressed
+				: TableRowElement.Holds(row, canvas.HoveredElement) ? StateSlot.Hover
+				: (StateSlot?)null;
+			return slot == null ? null : Palette.Look(ElementKind.ListRow, row.Alternate ? "Alternate" : "Plain", slot.Value)?.Fill;
+		}
+
+		// The row itself or an element in it
+		private static bool Holds(TableRowElement row, Element element)
+		{
+			for (Element walk = element; walk != null; walk = walk.Parent)
+			{
+				if (ReferenceEquals(walk, row))
+				{
+					return true;
+				}
+			}
+
+			return false;
+		}
+
+		private static CheckBoxElement FirstTick(Element element)
+		{
+			foreach (Element child in element.Children)
+			{
+				if (child is CheckBoxElement tick)
+				{
+					return tick;
+				}
+
+				if (TableRowElement.FirstTick(child) is CheckBoxElement under)
+				{
+					return under;
+				}
+			}
+
+			return null;
+		}
+
+		/// <summary>The row an element is in, where it takes the pointer for its tick (the canvas repaints it whole as the pointer comes and goes); else null.</summary>
+		internal static TableRowElement TickRowOf(Element element)
+		{
+			for (Element walk = element; walk != null; walk = walk.Parent)
+			{
+				if (walk is TableRowElement row)
+				{
+					return row.Tick != null ? row : null;
+				}
+			}
+
+			return null;
 		}
 
 		public override void Paint(PaintContext context)

@@ -156,12 +156,22 @@ namespace EveOPreview.View.Windowless
 			body.Scrolled += (sender, e) =>
 			{
 				this._drawnFull = false;
+				this._drawnAsRecorded = false;
 				this.Invalidate();
 			};
 		}
 
+		/// <summary>
+		/// The gap under a thumb that fills its track while a table's rows all fit (BesideRows): as 06's import preview draws its .thumb.full
+		/// (bottom: 2px), the thumb's top where the record draws it
+		/// </summary>
+		public const float FullThumbGap = 2f;
+
 		// The full thumb the sample data draws, held until the body first scrolls (DrawFullUntilScrolled)
 		private bool _drawnFull;
+
+		// The thumb where the record draws it, with the sample data, held until the body first scrolls (DrawAsRecordedUntilScrolled)
+		private bool _drawnAsRecorded;
 
 		public override ElementKind Kind => ElementKind.Box;
 
@@ -185,6 +195,39 @@ namespace EveOPreview.View.Windowless
 		public void DrawFullUntilScrolled()
 		{
 			this._drawnFull = true;
+		}
+
+		/// <summary>
+		/// The bar stands beside a table's runtime rows and the table has rows (TableRows sets it): its 12 px gutter is drawn whether or not the
+		/// rows overflow. Rows that all fit draw the thumb filling the track (from where the record draws the thumb's top to FullThumbGap above the
+		/// gutter's foot), never the record's partial thumb; with the mock-up's sample data the thumb is drawn where the record draws it
+		/// (DrawAsRecordedUntilScrolled); rows that overflow draw it by the scroll, as before. A table with no rows, and a bar beside no runtime
+		/// rows, are drawn as before
+		/// </summary>
+		public bool BesideRows
+		{
+			get => this._besideRows;
+			set
+			{
+				if (value != this._besideRows)
+				{
+					this._besideRows = value;
+					this.Invalidate();
+				}
+			}
+		}
+
+		private bool _besideRows;
+
+		/// <summary>
+		/// Draws the thumb where the record draws it (its top, its length) beside a table's rows (BesideRows) until the body first scrolls: fed
+		/// with the mock-up's sample data only (the layout tools' pictures, ViewStates.ShowsSampleData); a live bar never draws the recorded
+		/// partial thumb
+		/// </summary>
+		public void DrawAsRecordedUntilScrolled()
+		{
+			this._drawnAsRecorded = true;
+			this.Invalidate();
 		}
 
 		/// <summary>
@@ -214,7 +257,13 @@ namespace EveOPreview.View.Windowless
 				{
 					return this.FullAtRestGap is float gap
 						? new RectangleF(b.Left + this._thumbLeft, b.Top + this._thumbInset, this._thumbWidth, Math.Max(0f, b.Height - this._thumbInset - gap))
+						: this._besideRows ? this.BesideRowsThumb(b)
 						: RectangleF.Empty;
+				}
+
+				if (this._besideRows && this._drawnAsRecorded)
+				{
+					return this.BesideRowsThumb(b);
 				}
 
 				float track = Math.Max(0f, b.Height - (2f * this._thumbInset));
@@ -222,6 +271,14 @@ namespace EveOPreview.View.Windowless
 				float top = b.Top + this._thumbInset + ((track - length) * this._body.ScrollOffset / max);
 				return new RectangleF(b.Left + this._thumbLeft, top, this._thumbWidth, length);
 			}
+		}
+
+		// The thumb beside a table's rows that don't scroll (BesideRows): where the record draws it with the sample data, else filling the track
+		private RectangleF BesideRowsThumb(RectangleF b)
+		{
+			float room = Math.Max(0f, b.Height - this._thumbInset);
+			float length = this._drawnAsRecorded ? Math.Min(this._thumbLength, room) : Math.Max(0f, room - ScrollBarElement.FullThumbGap);
+			return new RectangleF(b.Left + this._thumbLeft, b.Top + this._thumbInset, this._thumbWidth, length);
 		}
 
 		public override void PointerDown(PointF point, MouseButtons button, bool shift)

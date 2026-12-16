@@ -135,6 +135,18 @@ namespace EveOPreview.View.Windowless
 		}
 
 		/// <summary>
+		/// The window shows the mock-up's sample data (the layout tools' pictures of its states, never EVE-O): each scroll bar beside a table's
+		/// rows draws its thumb where the state's record draws it until it scrolls (ScrollBarElement.DrawAsRecordedUntilScrolled)
+		/// </summary>
+		internal void ShowsSampleData()
+		{
+			foreach (ScrollBarElement bar in this.Built.Elements.Values.OfType<ScrollBarElement>())
+			{
+				bar.DrawAsRecordedUntilScrolled();
+			}
+		}
+
+		/// <summary>
 		/// Holds the layout until the hold is disposed: a page that shows another state and sets its tables' rows for it (a tab's columns and
 		/// its rows: 06's Unchanged draws no band, its Summary does) lays them out once, together, as the hold ends
 		/// </summary>
@@ -236,7 +248,8 @@ namespace EveOPreview.View.Windowless
 
 			if (this._canvas.LayoutWindow != null)
 			{
-				this._canvas.LayoutWindow = shown.Page + "/" + shown.Name;
+				// A view made in code from a drawn one takes the drawn view's row (ViewData.SizedBy)
+				this._canvas.LayoutWindow = shown.SizedBy ?? shown.Page + "/" + shown.Name;
 			}
 
 			this._canvas.UseLayout(laid, this._texts, links);
@@ -485,6 +498,7 @@ namespace EveOPreview.View.Windowless
 		{
 			ViewData copy = JsonConvert.DeserializeObject<ViewData>(JsonConvert.SerializeObject(view, ViewStates.RecordedOnly));
 			copy.Page = view.Page;
+			copy.SizedBy = view.SizedBy;
 			copy.Root.Link(null);
 			return copy;
 		}

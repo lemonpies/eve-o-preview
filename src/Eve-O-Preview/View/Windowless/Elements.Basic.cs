@@ -101,7 +101,8 @@ namespace EveOPreview.View.Windowless
 
 		public override void Paint(PaintContext context)
 		{
-			this.PaintBox(context, this.Fill, this.Border);
+			// A cell of a row the pointer is on or presses, where the row takes the pointer for its tick, takes the row's hover or pressed fill
+			this.PaintBox(context, this.Fill.HasValue ? TableRowElement.CellFill(this) ?? this.Fill : null, this.Border);
 			if (this.TextInk.HasValue && this.LayoutLines != null)
 			{
 				// In a dragged row its text takes the ghost's or the lifted row's colour, as a label's does
@@ -402,7 +403,8 @@ namespace EveOPreview.View.Windowless
 		public override void Paint(PaintContext context)
 		{
 			HashSet<string> chips = this.ChipRuns();
-			this.PaintLook(context, this.BoxFill, this.BoxBorder, this.BoxDashed, null, this.Outline, this.BoxSides, chips == null ? null : LabelElement.Only(this.LayoutLines, run => !chips.Contains(run.Element)));
+			// A table cell's text of a row the pointer is on or presses, where the row takes the pointer for its tick: the row's hover or pressed fill
+			this.PaintLook(context, this.BoxFill.HasValue ? TableRowElement.CellFill(this) ?? this.BoxFill : null, this.BoxBorder, this.BoxDashed, null, this.Outline, this.BoxSides, chips == null ? null : LabelElement.Only(this.LayoutLines, run => !chips.Contains(run.Element)));
 		}
 
 		/// <summary>

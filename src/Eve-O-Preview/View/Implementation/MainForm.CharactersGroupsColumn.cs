@@ -162,9 +162,9 @@ namespace EveOPreview.View
 			this._charactersImportButton.Click += (sender, e) => this.CharacterImportRequested?.Invoke();
 			this._importCycleGroupsButton = this.NewCharactersWindowButton("ImportCycleGroupsButton", "Import cycle groups");
 			this._importCycleGroupsButton.Margin = new Padding(0, 0, 4, 4);
+			// Until 04's page lands, the two import buttons open the drawn Import cycle groups window: this one on its config file tab, the
+			// next on its launcher tab, as the Cycle groups window's "Add from launcher…" does
 			this._importCycleGroupsButton.Click += (sender, e) => this.RunAfterClick(() => this.CycleGroupsImportRequested?.Invoke());
-			// The launch groups' question the Cycle groups window's "Add from launcher…" asks, in its own window over this one
-			// (PromptLaunchGroups)
 			this._importLaunchGroupsButton = this.NewCharactersWindowButton("ImportLaunchGroupsButton", "Import launch groups");
 			this._importLaunchGroupsButton.Margin = new Padding(0, 0, 4, 4);
 			this._importLaunchGroupsButton.Click += (sender, e) => this.RunAfterClick(() => this.LaunchGroupsAddRequested?.Invoke());
