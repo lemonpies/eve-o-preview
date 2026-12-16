@@ -8,7 +8,7 @@ using EveOPreview.Configuration.Implementation;
 namespace EveOPreview.View
 {
 	// The "Characters" page, part 7: what the groups view does to a group's members. "Add member…" in a group's header and in the group's
-	// Settings column (the picker that the group editor had before the Hotkeys page went, 88aaf1818), and the request that puts a character
+	// Settings column (the picker that the group editor had before the Hotkeys page went, 6e09fa3ed), and the request that puts a character
 	// in exactly the groups given (the drag, the bin). The group's menu and the menu of a character's row went: the Settings column holds
 	// their actions, and a drag or the bin moves a member. Every change goes to the presenter as a request, which saves it and pushes the
 	// rows again
