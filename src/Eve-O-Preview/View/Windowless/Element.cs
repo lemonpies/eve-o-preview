@@ -779,20 +779,20 @@ namespace EveOPreview.View.Windowless
 		/// <summary>Whether a drag of another element may be dropped here at a point (a valid place, README section 6).</summary>
 		public virtual bool AcceptsDrop(Element dragged, PointF point)
 		{
-			return this.DropPlace?.Accepts(dragged, point) ?? false;
+			return this.DropTable?.Accepts(dragged, point) ?? false;
 		}
 
 		/// <summary>A drag dropped on a valid place: the element moves the dragged one there.</summary>
 		public virtual void Drop(Element dragged, PointF point)
 		{
-			this.DropPlace?.Drop(dragged, point);
+			this.DropTable?.Drop(dragged, point);
 		}
 
 		/// <summary>
-		/// What takes a drop on an element that isn't a drop place of its own kind (a table's frame, where its table reorders its rows by drag or
-		/// takes rows from a list: .1); null: none
+		/// The table whose frame the element is, which takes the drops on it (its rows reordered by drag, rows taken from a list: .1; asked
+		/// directly); null: none
 		/// </summary>
-		internal IDropPlace DropPlace { get; set; }
+		internal TableRows DropTable { get; set; }
 
 		/// <summary>The real control behind the element, if it has one (a text box's, a key box's, an old page's).</summary>
 		internal virtual Control HiddenControl => null;

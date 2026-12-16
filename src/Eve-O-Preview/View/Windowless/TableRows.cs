@@ -53,11 +53,15 @@ namespace EveOPreview.View.Windowless
 		public IReadOnlyList<string> Cells { get; }
 
 		/// <summary>
-		/// The row's status as the page names it: the text row a recorded row draws as its status (04's import "already exists", 57fc2642d8).
-		/// A plain or alternate row is painted from the recorded row that draws it, the one of the row's own kind where several do (decisions-
-		/// index); null, or a text no recorded row draws: by its kind, as before
+		/// The row's statuses as the page names them, each the text row a recorded row draws as a status (04's import "already exists",
+		/// 57fc2642d8; 04's Members, an App member in other groups: the App pill and the "also in" tag). The row is painted from the recorded
+		/// row that draws them together with its kind (76, O7); a plain or alternate row whose kind no such row draws, from the first that
+		/// draws them; none (null or empty), or statuses no recorded row draws together: by its kind
 		/// </summary>
-		public string Status { get; set; }
+		public IReadOnlyList<string> Statuses { get; set; }
+
+		/// <summary>The row's statuses, none for null.</summary>
+		internal IReadOnlyList<string> AllStatuses => this.Statuses ?? Array.Empty<string>();
 	}
 
 	/// <summary>
@@ -70,7 +74,7 @@ namespace EveOPreview.View.Windowless
 	/// elements while its template stays (the keyboard focus and a tick stay); a row that changes template is built again with its controls'
 	/// state (ticks, texts and carets, keys, choices) and focus carried over
 	/// </summary>
-	public sealed class TableRows : IDropPlace
+	public sealed class TableRows
 	{
 		// A runtime row's place in its parent's reading order: after every recorded element (Element.DocumentIndex)
 		private const int RowsReadAfter = 1000000;
@@ -289,7 +293,7 @@ namespace EveOPreview.View.Windowless
 			// The frame asks the table (it accepts nothing while the page turns neither on)
 			if (this._states.ElementAt(this._place) is Element frame)
 			{
-				frame.DropPlace = this;
+				frame.DropTable = this;
 			}
 		}
 
@@ -299,12 +303,14 @@ namespace EveOPreview.View.Windowless
 			return element != null && ReferenceEquals(element, this._states.ElementAt(this._place));
 		}
 
-		bool IDropPlace.Accepts(Element dragged, PointF point)
+		/// <summary>Whether a drag may be dropped on the table's frame at a point: a row of its own where it reorders, a row of the list it takes from.</summary>
+		internal bool Accepts(Element dragged, PointF point)
 		{
 			return this.Reorders(dragged) || (this.TakesFrom != null && dragged is ListRowElement row && ReferenceEquals(row.Parent, this.TakesFrom));
 		}
 
-		void IDropPlace.Drop(Element dragged, PointF point)
+		/// <summary>A drag dropped on the table's frame: its own row moved there, or a row of the list it takes from taken there (RowTaken).</summary>
+		internal void Drop(Element dragged, PointF point)
 		{
 			if (this.Reorders(dragged))
 			{
@@ -346,15 +352,8 @@ namespace EveOPreview.View.Windowless
 				return taken ? this._rows.Count : -1;
 			}
 
-			for (int i = 0; i < shown.Count; i++)
-			{
-				if (point.Y < shown[i].Bounds.Bottom)
-				{
-					return i;
-				}
-			}
-
-			return taken ? shown.Count : shown.Count - 1;
+			int under = ListBoxElement.RowUnder(point.Y, shown.Select(r => r.Bounds.Bottom).ToList());
+			return under < shown.Count || taken ? under : shown.Count - 1;
 		}
 
 		/// <summary>
@@ -429,12 +428,26 @@ namespace EveOPreview.View.Windowless
 				: row.Offline ? (inSection % 2 == 1 && templates.Any(t => t.Kind == RowKind.OfflineAlternate) ? RowKind.OfflineAlternate : RowKind.Offline)
 				: inSection % 2 == 1 && templates.Any(t => t.Kind == RowKind.Alternate) ? RowKind.Alternate
 				: RowKind.Plain;
-			if (row.Status != null && (kind == RowKind.Plain || kind == RowKind.Alternate))
+			// A row's statuses and its kind are painted together where a recorded row draws them together (an offline member in other groups
+			// shows the "also in" tag as the stand-in draws it); of the rows that draw its statuses, those that draw no other status a row of
+			// the table names come first. A plain or alternate row whose kind no such row draws takes the first that draws its statuses, as
+			// before; any other kind with none, its kind's row
+			IReadOnlyList<string> wanted = row.AllStatuses;
+			if (wanted.Count > 0 && kind != RowKind.Band && kind != RowKind.Forgotten)
 			{
-				List<Template> drawing = this.StatusTemplates().Where(t => t.Signature == TableRows.Signature(this.ColumnsIn(shown)) && t.Draws.Contains(row.Status)).ToList();
-				if (drawing.Count > 0)
+				HashSet<string> named = new HashSet<string>(this._rows.SelectMany(r => r.AllStatuses), StringComparer.Ordinal);
+				List<Template> drawing = this.StatusTemplates().Where(t => t.Signature == TableRows.Signature(this.ColumnsIn(shown)) && wanted.All(t.Draws.Contains)).ToList();
+				List<Template> only = drawing.Where(t => t.Draws.Count(named.Contains) == wanted.Distinct(StringComparer.Ordinal).Count()).ToList();
+				drawing = only.Count > 0 ? only : drawing;
+				Template together = drawing.FirstOrDefault(t => t.Kind == kind);
+				if (together != null)
 				{
-					return drawing.FirstOrDefault(t => t.Kind == kind) ?? drawing[0];
+					return together;
+				}
+
+				if (drawing.Count > 0 && (kind == RowKind.Plain || kind == RowKind.Alternate))
+				{
+					return drawing[0];
 				}
 			}
 
@@ -453,9 +466,11 @@ namespace EveOPreview.View.Windowless
 		}
 
 		/// <summary>
-		/// The views that draw the table's rows, each with its frame: the states' views first, then the record's other window views whose frame
-		/// stands at the same place (a stand-), which no state shows (.2,: a table takes row templates from the other views of the same record;
-		/// no second page state). A record that isn't built in (a test's) has none
+		/// The views that draw the table's rows, each with its frame: the states' views first, then the record's other window views whose frame stands at
+		/// the same place (a stand-), which no state shows (.2,: a table takes row templates from the other views of the same record; no second page state),
+		/// then the excerpts of a companion record that show this page ("page NN", a built record whose name begins "NN-") with a frame of the table's (its
+		/// key without the record's number) holding a table of its columns (04's members record draws the Members table's App rows). A record that isn't
+		/// built in (a test's) has none
 		/// </summary>
 		private IEnumerable<(ViewData View, ElementData Frame)> DrawingViews()
 		{
@@ -473,6 +488,24 @@ namespace EveOPreview.View.Windowless
 					if (ViewStates.Places(other).TryGetValue(this._place, out ElementData frame) && ViewStates.Stem(frame) == ViewStates.Stem(this._states.At(shown[0], this._place) ?? frame))
 					{
 						yield return (other, frame);
+					}
+				}
+			}
+
+			ElementData own = this._states.At(shown[0], this._place);
+			List<string> numbers = shown.Select(v => v.Page).Where(p => p != null && p.Length > 3 && char.IsDigit(p[0]) && char.IsDigit(p[1]) && p[2] == '-')
+				.Select(p => p.Substring(0, 2)).Distinct(StringComparer.Ordinal).ToList();
+			foreach (string page in built.Where(p => numbers.Any(n => p.StartsWith(n + "-", StringComparison.Ordinal)) && !shown.Any(v => v.Page == p)))
+			{
+				foreach (ViewData excerpt in LayoutData.Load(page).Views.Where(v => v.Kind == "excerpt" && numbers.Any(n => v.Shows == "page " + n)))
+				{
+					// the same table: a frame of its key holding a table of its columns (another window's table of that key, 04's import, takes none)
+					ElementData frame = own == null ? null
+						: excerpt.Elements.FirstOrDefault(e => ViewStates.Stem(e) == ViewStates.Stem(own) && e.Descendants().Any(d => d.Layout == "table")
+							&& TableRows.Signature(TableRows.ColumnsOf(e)) == TableRows.Signature(TableRows.ColumnsOf(own)));
+					if (frame != null)
+					{
+						yield return (excerpt, frame);
 					}
 				}
 			}
@@ -719,7 +752,7 @@ namespace EveOPreview.View.Windowless
 			public ViewData View;
 			public ElementData Row;
 
-			// The text rows its cells draw (a status a row is painted by: TableRow.Status)
+			// The text rows its cells draw (the statuses a row is painted by: TableRow.Statuses)
 			public HashSet<string> Draws;
 
 			public string Id => this.Kind + "|" + this.Signature + "|" + this.View.Page + "/" + this.View.Name + "|" + this.Row.Name;
@@ -729,7 +762,7 @@ namespace EveOPreview.View.Windowless
 
 		private List<Template> _statusTemplates;
 
-		// Every row the table's records draw, each with the text rows it draws, in the records' order (TableRow.Status)
+		// Every row the table's records draw, each with the text rows it draws, in the records' order (TableRow.Statuses)
 		private List<Template> StatusTemplates()
 		{
 			if (this._statusTemplates != null)
@@ -989,34 +1022,13 @@ namespace EveOPreview.View.Windowless
 		// fill under its cells; left behind, the ghost's fill under them. Else nothing: its cells paint the row
 		public override void Paint(PaintContext context)
 		{
-			RectangleF b = this.Bounds;
-			if (this.Lifted)
-			{
-				StateLook lifted = Palette.Look(ElementKind.ListRow, "Float", StateSlot.DragUnderWay);
-				if (lifted.Shadow is (float x, float y, Ink shadow))
-				{
-					context.Box(new RectangleF(b.X + x, b.Y + y, b.Width, b.Height), ListRowElement.LiftedRadius, shadow, null);
-				}
-
-				context.Box(b, ListRowElement.LiftedRadius, lifted.Fill, null);
-			}
-			else if (this.LeftBehind)
-			{
-				context.FillRect(b, Palette.Look(ElementKind.ListRow, "Ghost", StateSlot.DragUnderWay).Fill.Value);
-			}
+			ListRowElement.PaintDragUnder(context, this.Bounds, this.Lifted, this.LeftBehind, false);
 		}
 
-		// Over its cells: the lifted row's 1 px accent border, or the ghost's dashed lines
+		// Over its cells: the lifted row's 1 px accent border, or the ghost's dashed lines (the list row's routine)
 		internal override void PaintAfterChildren(PaintContext context)
 		{
-			if (this.Lifted)
-			{
-				context.Box(this.Bounds, ListRowElement.LiftedRadius, null, Palette.Look(ElementKind.ListRow, "Float", StateSlot.DragUnderWay).Border);
-			}
-			else if (this.LeftBehind)
-			{
-				ListRowElement.PaintDashes(context, this.Bounds, Palette.Look(ElementKind.ListRow, "Ghost", StateSlot.DragUnderWay).Border.Value);
-			}
+			ListRowElement.PaintDragOver(context, this.Bounds, this.Lifted, this.LeftBehind);
 		}
 	}
 }

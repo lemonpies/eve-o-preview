@@ -18,32 +18,6 @@ namespace EveOPreview.Presenters
 	{
 		private const string GenericCycleGroupNameEnglish = "Cycle group {0}";
 
-		// The Cycle groups window's Add: the name, then its keys
-		private async void AddCycleGroupAsking(string name)
-		{
-			string groupName = this.NewCycleGroupName(name);
-			if (groupName == null)
-			{
-				return;
-			}
-
-			int loads = this._profileLoads;
-			CycleGroupKeysChoice choice = this.AskNewCycleGroupKeys(groupName);
-			// Another profile was loaded while the window was open: the group was asked for in a profile that is no longer the active one
-			if (loads != this._profileLoads)
-			{
-				return;
-			}
-
-			CycleGroupConfiguration group = new CycleGroupConfiguration { Name = groupName };
-			this.CycleGroups.Add(group);
-			this.SetNewCycleGroupKeys(group, choice);
-			this._selectedCycleGroupIndex = this.CycleGroups.Count - 1;
-			this._configurationStorage.Save();
-			await this.RefreshAllHotkeys();
-			this.PushCycleGroupsToView();
-		}
-
 		// The Characters page's New group: one question for the name, the keys and Keep place, then the group with the dropped characters
 		// (none for the button) as its first members, 1 to n in the order they were listed. Cancel makes no group. An empty name is the
 		// next free generic one; a taken name is refused by the question itself (NewCycleGroupNameProblem), and checked again here in case

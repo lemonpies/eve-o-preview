@@ -348,19 +348,25 @@ namespace EveOPreview.View.Windowless
 		/// <summary>The index a row dropped at a point takes: the row under the point (the end below the last).</summary>
 		public int DropIndex(PointF point)
 		{
-			float y = point.Y - this.InnerTop + this.Scroll;
 			float width = this.RowsWidth(this.ShowsGutter);
+			float bottom = 0f;
+			List<float> bottoms = this.Rows.Select(row => bottom += this.HeightOf(row, width)).ToList();
+			return Math.Max(0, Math.Min(this.Rows.Count - 1, ListBoxElement.RowUnder(point.Y - this.InnerTop + this.Scroll, bottoms)));
+		}
+
+		/// <summary>
+		/// The row under a height among rows by their bottoms, top to bottom: the first whose bottom is below it, the count past the last. One
+		/// routine for a list's rows and a table's runtime rows; each caller says what a place past the rows takes
+		/// </summary>
+		internal static int RowUnder(float y, IReadOnlyList<float> bottoms)
+		{
 			int index = 0;
-			for (float bottom = 0f; index < this.Rows.Count; index++)
+			while (index < bottoms.Count && y >= bottoms[index])
 			{
-				bottom += this.HeightOf(this.Rows[index], width);
-				if (y < bottom)
-				{
-					break;
-				}
+				index++;
 			}
 
-			return Math.Max(0, Math.Min(this.Rows.Count - 1, index));
+			return index;
 		}
 
 		public override void Drop(Element dragged, PointF point)
@@ -474,7 +480,7 @@ namespace EveOPreview.View.Windowless
 		public override void Paint(PaintContext context)
 		{
 			// Dragged: its ghost in its place, or lifted at the pointer (Elements.RowDrag.cs)
-			if (this.PaintDragLook(context))
+			if (ListRowElement.PaintDragUnder(context, this.Bounds, this.Lifted, this.LeftBehind && this.Ghost == RowGhost.Dashed, true))
 			{
 				return;
 			}

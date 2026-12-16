@@ -181,9 +181,9 @@ namespace EveOPreview.Presenters
 			this.PushSelectedCycleGroupDetail();
 		}
 
-		// A group with a name and no keys: the setup wizard's (WizardGroupIndex). The Cycle groups window and the Characters page ask the keys
-		// of a group the Cycle groups window adds (AddCycleGroupAsking); the Characters page asks one question for its New group
-		// (CreateCycleGroupAsking)
+		// A group with a name and no keys: the setup wizard's (WizardGroupIndex). Page 04's + New and the Characters page's New group ask one
+		// question for the name and the keys (CreateCycleGroupAsking); the old Cycle groups window's Add, which asked them in two steps, went
+		// with it (B62)
 		private async void AddCycleGroup(string name)
 		{
 			string groupName = this.NewCycleGroupName(name);

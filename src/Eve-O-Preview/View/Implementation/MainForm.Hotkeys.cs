@@ -30,7 +30,6 @@ namespace EveOPreview.View
 		public Action<string, Keys> ClientHotkeyChanged { get; set; }
 
 		public Action<int> CycleGroupSelected { get; set; }
-		public Action<string> CycleGroupAddRequested { get; set; }
 		public Action<int> CycleGroupRemoveRequested { get; set; }
 		public Action<int, string> CycleGroupRenameRequested { get; set; }
 		public Action<int, bool, Keys> CycleGroupHotkeyChanged { get; set; }

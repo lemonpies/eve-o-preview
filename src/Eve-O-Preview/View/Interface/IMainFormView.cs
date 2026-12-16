@@ -108,7 +108,6 @@ namespace EveOPreview.View
 		void SetHotkeysOffSettings(bool caretDisable, bool contextualDisable);
 
 		Action<int> CycleGroupSelected { get; set; }
-		Action<string> CycleGroupAddRequested { get; set; }
 		Action<int> CycleGroupRemoveRequested { get; set; }
 		Action<int, string> CycleGroupRenameRequested { get; set; }
 		Action<int, bool, Keys> CycleGroupHotkeyChanged { get; set; }      // (groupIndex, isForward, hotkey)

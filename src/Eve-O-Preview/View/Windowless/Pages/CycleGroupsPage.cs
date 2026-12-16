@@ -70,6 +70,9 @@ namespace EveOPreview.View.Windowless.Pages
 		internal const string MouseRow = "fedf310e14";
 		internal const string AlsoInRow = "e49966c42b";
 
+		// A Members row's App pill (the members record's excerpt-1 and -2, rows tr#2 and sel: "App")
+		internal const string AppPillRow = "fc4a695f02";
+
 		// The empty states (B49, B50, B58, B69; L25, L46, L48): the shared sheet's empty lines (all-pages-ticked-greyed-check-box excerpt-1,
 		// .3), each in its own box at its place: the groups list's, the Members table's, Add to group's
 		internal const string SharedSheet = "all-pages-ticked-greyed-check-box";
@@ -312,7 +315,7 @@ namespace EveOPreview.View.Windowless.Pages
 			// The empty lines, hidden until a list or the table is empty (7.3)
 			ViewData sheet = LayoutData.Load(CycleGroupsPage.SharedSheet).View("excerpt-1");
 			this._groupsEmpty = this.AttachEmpty(sheet, "empty-box#0", "glist");
-			this._membersEmpty = this.AttachEmpty(sheet, "empty-box#1", "tbox");
+			this._membersEmpty = this.AttachEmpty(sheet, "empty-box#1", "tbox", CycleGroupsPage.NoGroupsRow);
 			this._sourcesEmpty = this.AttachEmpty(sheet, "empty-box#2", "src-box");
 
 			// The key boxes' lines, put hidden under each box's row as 01 puts them (G30; 01's hk-err-row, 4 px under the box, in the field column)
@@ -489,10 +492,22 @@ namespace EveOPreview.View.Windowless.Pages
 		internal IReadOnlyList<string> EmptyLinesShown => new[] { this._groupsEmpty, this._membersEmpty, this._sourcesEmpty }
 			.Where(e => e.Box != null && e.Box.Visible).Select(e => e.Box.Descendants().OfType<LabelElement>().First().Text).ToList();
 
-		// One of the sheet's empty boxes, put after the first child of the page's node, hidden
-		private (Element Box, string Text) AttachEmpty(ViewData sheet, string box, string under)
+		// One of the sheet's empty boxes, put after the first child of the page's node, hidden runsOf: a row of the sheet whose bold runs
+		// the line takes (the Members line's 3a1b78ab4e takes the runs b#0 and b#1 of 63fbf93d5b, the groups list's line in the same sheet),
+		// its own drawn text unchanged
+		private (Element Box, string Text) AttachEmpty(ViewData sheet, string box, string under, string runsOf = null)
 		{
 			ElementData donor = sheet.Elements.First(e => e.Name == box);
+			ElementData runs = runsOf == null ? null : sheet.Elements.First(e => e.Text?.Key == runsOf);
+			if (runs != null)
+			{
+				donor = ViewStates.Copy(donor);
+				ElementData line = donor.Descendants().First(e => e.Text != null);
+				line.Text.Runs = new List<string>(runs.Text.Runs);
+				line.Children.AddRange(runs.Children.Where(c => runs.Text.Runs.Contains(c.Name)).Select(c => ViewStates.Copy(c)));
+				donor.Link(sheet.Elements.First(e => e.Name == box).Parent);
+			}
+
 			Element attached = PageFromData.Attach(this.Canvas, this.Built, donor, under, this.View.Elements.First(e => e.Key == under).Children.FirstOrDefault()?.Key);
 			attached.Visible = false;
 			string text = attached.Descendants().OfType<LabelElement>().First().Name;
@@ -500,8 +515,7 @@ namespace EveOPreview.View.Windowless.Pages
 		}
 
 		// An empty box shown (row null: hidden), with the line the sheet draws in it, or another row's words in that line's look (3a1b78ab4e in
-		// 6170512e70's, 7.3). That row's {n} markers name runs (its bold names) the drawn line has no run of, so its words are shown without
-		// them
+		// 6170512e70's, 7.3), its {n} markers in the runs the line took (its bold names,: 63fbf93d5b's)
 		private void ShowEmpty((Element Box, string Text) empty, string row, string drawn)
 		{
 			if (empty.Box == null)
@@ -510,7 +524,14 @@ namespace EveOPreview.View.Windowless.Pages
 			}
 
 			empty.Box.Visible = row != null;
-			this.Canvas.SetNodeText(empty.Text, row == null || row == drawn ? null : System.Text.RegularExpressions.Regex.Replace(this.Row(row), @"\{/?\d+/?\}", string.Empty));
+			if (row == null || row == drawn)
+			{
+				this.Canvas.SetNodeText(empty.Text, null);
+			}
+			else
+			{
+				this.Canvas.SetNodeRunText(empty.Text, this.Row(row));
+			}
 		}
 
 		private void ShowMembers()
@@ -525,11 +546,13 @@ namespace EveOPreview.View.Windowless.Pages
 			this.SetMembersName(selected?.Name ?? string.Empty);
 			this.SetMembersCount(members.Count);
 			this.SetOnlineCount(members.Count(m => m.Online && !m.Application));
-			// a member also in other groups is painted by the row that draws the "also in" tag (B48, L31; gl's stand-in, .2)
+			// a member also in other groups is painted by the row that draws the "also in" tag (B48, L31; gl's stand-in, .2), an App member by the row
+			// that draws the App pill (the members record's excerpts), both by the row that draws both
 			this.Members.SetRows(members.Select((member, i) => new TableRow(member.Title, "{1}⋮⋮{/1}" + (i + 1).ToString(System.Globalization.CultureInfo.InvariantCulture))
 			{
 				Offline = !member.Online,
-				Status = this.OtherGroupsOf(member.Title).Count > 0 ? CycleGroupsPage.AlsoInRow : null,
+				Statuses = new[] { member.Application ? CycleGroupsPage.AppPillRow : null, this.OtherGroupsOf(member.Title).Count > 0 ? CycleGroupsPage.AlsoInRow : null }
+					.Where(s => s != null).ToList(),
 			}));
 			this.Canvas.FlushLayout();
 			this.WireMemberRows();

@@ -3,7 +3,7 @@
  "page": "all-pages-ticked-greyed-check-box",
  "source": "all-pages-ticked-greyed-check-box.html",
  "sha256": "15d4dcbc641a3faaac3c40f7631823088c65b3245a05f6fd945a0cff1915f60f",
- "edge": "Edge 158.0.0.0",
+ "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
   {
@@ -12,6 +12,8 @@
    "size": [812, 446],
    "probe": [94, 112],
    "lightTwin": true,
+   "shows": "page 04",
+   "of": "04-cycle-groups",
    "caption": "Dark — 04 Cycle Groups, no group selected, “Hide already in group” ticked & greyed (812 × 446 px)",
    "root": {
     "name": "panel",
@@ -2873,33 +2875,6 @@
       ]
      }
     ]
-   }
-  },
-  {
-   "name": "excerpt-2",
-   "kind": "excerpt",
-   "size": [460, 83.19],
-   "probe": [94, 112],
-   "lightTwin": true,
-   "caption": "Dark — 03 Small check box .cb.sm, Ticked greyed & Unticked greyed (460 × 84 px)",
-   "root": {
-    "name": "panel.spec",
-    "id": "panel.spec",
-    "kind": "Box",
-    "layout": "leaf",
-    "box": [0, 0, 460, 83.19],
-    "pw": [0, 0, 0, 0],
-    "ph": [0, 0, 0, 0],
-    "row": ".panel.spec",
-    "cls": "panel spec",
-    "pad": [12, 12, 12, 12],
-    "border": [1, 1, 1, 1],
-    "radius": [8, 8, 8, 8],
-    "specW": "460px",
-    "tokens": {
-     "fill": "WindowBack",
-     "border": "WindowBorder"
-    }
    }
   }
  ]
