@@ -8,7 +8,7 @@ namespace EveOPreview.View
 {
 	// Global hotkey and cycle-group view wiring and state.
 	// Global hotkeys live on General (MainForm.GeneralCanvas.cs);
-	// Cycle groups are managed from the Characters page (CycleGroupsDialog.cs).
+	// Cycle groups are managed on page 04 (MainForm.CycleGroupsCanvas.cs).
 	public partial class MainForm
 	{
 		internal const string CycleKeepPlaceToolTipText = "When this group's key is pressed while a client outside the group is in front, it goes on after the group's client that was last in front (the next one, or the one before for the back key) instead of starting again at the first one. If that client is gone, it starts at the first one. Default: Off";
@@ -17,7 +17,6 @@ namespace EveOPreview.View
 		{
 			this._selectedCycleGroupIndex = selectedIndex;
 			this._cycleGroupNames = groupNames ?? Array.Empty<string>();
-			this.UpdateCycleGroupsDialog(groupNames, selectedIndex);
 			this.ShowCycleGroupsPage();
 		}
 

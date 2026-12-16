@@ -123,6 +123,19 @@ namespace EveOPreview.View
 
 		// The groups as the presenter last pushed them, onto the page: each group's name, first keys, priority and members in their places,
 		// and every client the window knows (the login screens' shared "EVE" is no client a group can cycle to)
+		// The Cycle groups item shown with a group selected (B62: what opened the old window, ShowCycleGroupsWindow)
+		private void ShowCycleGroupsItem(int selectedIndex)
+		{
+			if (selectedIndex >= 0 && selectedIndex < this._cycleGroupNames.Count && selectedIndex != this._selectedCycleGroupIndex)
+			{
+				this._selectedCycleGroupIndex = selectedIndex;
+				this.CycleGroupSelected?.Invoke(selectedIndex);
+			}
+
+			this.ShowMenuItem(SettingsShell.CycleGroupsItem, null);
+			this._cycleGroupsView?.SelectGroup(this._selectedCycleGroupIndex);
+		}
+
 		private void ShowCycleGroupsPage()
 		{
 			if (this._cycleGroupsView == null)

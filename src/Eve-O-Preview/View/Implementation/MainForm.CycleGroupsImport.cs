@@ -19,12 +19,9 @@ namespace EveOPreview.View
 			CycleGroupsImportWindow window = CycleGroupsImportWindow.Open(language);
 			using (window.Dialog)
 			{
-				// The window it opens over: the Cycle groups window while its "Add from launcher…" opened it (as the question before it did),
-				// else the modal window open over the settings window, else the settings window. Once it is the open one, the dialogs it asks
-				// open over it (ModalWindowToOpenOver)
-				System.Windows.Forms.IWin32Window over = ((this._cycleGroupsDialog != null) && !this._cycleGroupsDialog.IsDisposed)
-					? this._cycleGroupsDialog
-					: (System.Windows.Forms.IWin32Window)this.ModalWindowToOpenOver(null) ?? this;
+				// The window it opens over: the modal window open over the settings window, else the settings window. Once it is the open one,
+				// the dialogs it asks open over it (ModalWindowToOpenOver)
+				System.Windows.Forms.IWin32Window over = (System.Windows.Forms.IWin32Window)this.ModalWindowToOpenOver(null) ?? this;
 				window.ScanRequested = source.Scan;
 				window.NameInUse = source.NameInUse;
 				window.ProfileChanged = source.ProfileChanged;
