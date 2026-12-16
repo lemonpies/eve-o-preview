@@ -335,17 +335,16 @@ namespace EveOPreview.Presenters
 			}
 
 			this.NoteCycleGroups(MainFormPresenter.CycleGroupsChangedElsewhere);
+			// the selected group stays selected where it went: the one moved, or one the move shifted (a groups row dragged over several,
+			// B33; review F4)
+			CycleGroupConfiguration selected = (this._selectedCycleGroupIndex >= 0) && (this._selectedCycleGroupIndex < groups.Count) ? groups[this._selectedCycleGroupIndex] : null;
 			CycleGroupConfiguration group = groups[index];
 			groups.RemoveAt(index);
 			groups.Insert(target, group);
 			this.NoteCycleGroups("group moved");
-			if (this._selectedCycleGroupIndex == index)
+			if (selected != null)
 			{
-				this._selectedCycleGroupIndex = target;
-			}
-			else if (this._selectedCycleGroupIndex == target)
-			{
-				this._selectedCycleGroupIndex = index;
+				this._selectedCycleGroupIndex = groups.IndexOf(selected);
 			}
 
 			this._configurationStorage.Save();

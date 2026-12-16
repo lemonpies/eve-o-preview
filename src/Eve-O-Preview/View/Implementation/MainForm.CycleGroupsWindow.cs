@@ -15,8 +15,9 @@ namespace EveOPreview.View
 
 		public int SelectedCycleGroupIndex => this._selectedCycleGroupIndex;
 
-		// The Cycle groups window became page 04 (B62): what opened the window (a new group from the Characters page, a search result)
-		// shows the page's item with the group selected (MainForm.CycleGroupsCanvas.cs)
+		// The Cycle groups window became page 04 (B62): what opened the window (a new group from the Characters page, a search result) shows
+		// the page's item with the group selected (MainForm.CycleGroupsCanvas.cs); a search result's control is focused on the page (review
+		// F10: the key boxes, the priority check box; CycleGroupsPage.SearchTarget)
 		public void ShowCycleGroupsWindow(int selectedIndex = -1)
 		{
 			this.ShowCycleGroupsWindow(selectedIndex, null);
@@ -25,6 +26,10 @@ namespace EveOPreview.View
 		public void ShowCycleGroupsWindow(int selectedIndex, string focusControl)
 		{
 			this.ShowCycleGroupsItem(selectedIndex >= 0 ? selectedIndex : this._selectedCycleGroupIndex);
+			if (focusControl != null && this._cycleGroupsView?.SearchTarget(focusControl) is Windowless.Element target)
+			{
+				this._cycleGroupsCanvas.FocusElement(target);
+			}
 		}
 
 		// The selected group's detail, pushed by the presenter: the Characters page's settings column shows it while it shows that group

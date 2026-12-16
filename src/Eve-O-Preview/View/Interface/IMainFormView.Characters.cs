@@ -336,7 +336,11 @@ namespace EveOPreview.View
 		// it resumes where it left off. memberCount is how many dropped characters it starts with (0 for the button). nameProblem says why a
 		// typed name can't be the group's (null: it can), and the window keeps asking until the name passes. Null: cancelled, and no group is
 		// made drawnRefusal is the same check as the drawn dialog of page 04 says it (B9): why a key can't be in a box, in the approved rows,
-		// or null; the old question's refuse has said why in a message
+		// or null; the old question's refuse has said why in a message The generic name of a new group, with {0} for its number, as the
+		// question asking for it says it: page 04's + New, the drawn row b9ffcda579 (review F1); the Characters page's New group, its own
+		// locale key until page 03. Null: the Characters page's
+		string GenericCycleGroupNameFormat { get; }
+
 		NewCycleGroupChoice PromptNewCycleGroup(string genericName, int memberCount, Func<bool, Keys, Keys, bool> refuse, Func<string, string> nameProblem,
 			Func<bool, Keys, Keys, HotkeyRefusal> drawnRefusal = null);
 		// page 04's Duplicate (B29): the source group's index and the copy's name

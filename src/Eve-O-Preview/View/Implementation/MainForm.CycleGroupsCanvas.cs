@@ -208,6 +208,9 @@ namespace EveOPreview.View
 			this.CycleGroupRenameRequested?.Invoke(index, trimmed);
 		}
 
+		/// <summary>The generic name of a new group: on page 04's + New the drawn row b9ffcda579 (review F1), else null (the Characters page's key).</summary>
+		public string GenericCycleGroupNameFormat => this._newCycleGroupFromPage ? CycleGroupsPage.GenericNameFormat(LocalizationExtensions.CurrentLanguage) : null;
+
 		// The page's New: the presenter asks the drawn New dialog (PromptNewCycleGroup) and makes the group with no members
 		private void NewCycleGroupFromPage()
 		{

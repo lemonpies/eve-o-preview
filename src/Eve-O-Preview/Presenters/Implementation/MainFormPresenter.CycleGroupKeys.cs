@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Windows.Forms;
 using EveOPreview.Configuration;
+using EveOPreview.Configuration.Implementation;
 using EveOPreview.View;
 
 namespace EveOPreview.Presenters
@@ -64,15 +65,20 @@ namespace EveOPreview.Presenters
 		}
 
 		// "Cycle group N" by the next free number: the lowest N no group is called, in any case, so a group removed
-		// frees its number and no two groups share a name. Among Count + 1 candidates one is free
+		// frees its number and no two groups share a name. Among Count + 1 candidates one is free. The text is the one of the question that
+		// asks (GenericCycleGroupNameFormat: page 04's drawn row b9ffcda579, review F1), else the Characters page's key
 		private string NextFreeGenericCycleGroupName()
 		{
+			string format = this.View.GenericCycleGroupNameFormat;
+			Func<int, string> nameOf = number => (format != null)
+				? LocalizationExtensions.Format(format, MainFormPresenter.GenericCycleGroupNameEnglish, number)
+				: MainFormPresenter.CharactersText("GenericCycleGroupName", MainFormPresenter.GenericCycleGroupNameEnglish, number);
 			int number = 1;
-			string name = MainFormPresenter.CharactersText("GenericCycleGroupName", MainFormPresenter.GenericCycleGroupNameEnglish, number);
+			string name = nameOf(number);
 			while (this.CycleGroupNameInUse(name, -1))
 			{
 				number++;
-				name = MainFormPresenter.CharactersText("GenericCycleGroupName", MainFormPresenter.GenericCycleGroupNameEnglish, number);
+				name = nameOf(number);
 			}
 
 			return name;

@@ -81,6 +81,20 @@ namespace EveOPreview.View.Windowless.Pages
 		internal const string NoMembersRow = "3a1b78ab4e";
 		internal const string NoGroupSourcesRow = "93e5ac705a";
 
+		// The shared sheet's excerpt-1, no group: the Members card's title and meta, Group settings' meta
+		internal const string NoGroupMembersTitleRow = "671b32e5b1";
+		internal const string NoGroupMembersMetaRow = "cc5ddd8d89";
+		internal const string NoneSelectedRow = "5798946a63";
+
+		// The generic name of a group made with no name (B6): "Cycle group {0}", the drawn row the New dialog's empty name stands for
+		internal const string GenericNameRow = "b9ffcda579";
+
+		/// <summary>The generic name of a new group in a language, with {0} for its number: the row b9ffcda579 (review F1).</summary>
+		internal static string GenericNameFormat(string language)
+		{
+			return ProfilesPage.Row(CycleGroupsPage.GenericNameRow, language);
+		}
+
 		// The mark of a direction with no key in a groups row's key line ("F15 / —", rd:623-635; no row: the line is built from the keys)
 		private const string NoKeyMark = "—";
 		private const string KeySeparator = " / ";
@@ -101,6 +115,10 @@ namespace EveOPreview.View.Windowless.Pages
 			{ "src-row#2", "src-row.off#1", "src-row.alt#1", "src-row.alt.off#1" },
 		};
 
+		// With no group, Add to group's rows as the shared sheet draws them greyed (B58; its excerpt-1's src-row.dis-row): plain, alternate,
+		// from the sheet's own row template (review F6, .1)
+		private static readonly string[] GreyedSourceRows = { "src-row#0", "src-row.alt#0" };
+
 		private readonly List<KeyLine> _keyLines = new List<KeyLine>();
 		private readonly HashSet<ButtonElement> _wired = new HashSet<ButtonElement>();
 		private ListBoxElement _groupsList;
@@ -111,6 +129,13 @@ namespace EveOPreview.View.Windowless.Pages
 		private TextFieldElement _nameField;
 		private RowTemplate _groupsTemplate;
 		private RowTemplate _sourcesTemplate;
+		private RowTemplate _greyedSourcesTemplate;
+
+		// Add to group's section header with its title's room up to its count (Sections)
+		private RowTemplate _sectionsTemplate;
+		// Hide already in group as the player left it: with no group the box is greyed and shown ticked (B58), with a group it is live again
+		// with this choice (unticked at the start; review F6)
+		private bool _hideChosen;
 		private List<string> _groupKeys = new List<string>();
 		private List<string> _sourceKeys = new List<string>();
 		private Dictionary<string, CycleGroupClient> _clients = new Dictionary<string, CycleGroupClient>(StringComparer.Ordinal);
@@ -180,10 +205,18 @@ namespace EveOPreview.View.Windowless.Pages
 		/// </summary>
 		internal void SetGroups(IReadOnlyList<CycleGroupEntry> entries, IReadOnlyList<CycleGroupClient> clients, int selectedIndex)
 		{
+			// the Members row selected stays selected while its group stays selected and it stays a member (B72: Alt+Up / Alt+Down go on moving
+			// it; the groups list made again passes through no selection, which empties the table; review F4)
+			string group = this.Selected?.Name;
+			string member = this.Members.SelectedKey;
 			this.Entries = entries.ToList();
 			this._clients = clients.GroupBy(c => c.Title, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.First(), StringComparer.Ordinal);
 			this.ShowGroups(selectedIndex);
 			this.ShowSelection();
+			if (member != null && this.Selected?.Name == group && this.Members.Keys.Contains(member))
+			{
+				this.Quietly(() => this.Members.SelectedKey = member);
+			}
 		}
 
 		/// <summary>Selects a group's row (-1: none) without raising the page's Actions; the rest of the page follows.</summary>
@@ -217,6 +250,25 @@ namespace EveOPreview.View.Windowless.Pages
 
 		/// <summary>A key box: the forward one or the backward one.</summary>
 		internal KeyBoxElement KeyBoxOf(bool forward) => forward ? this._forwardKeyKeyBox : this._backwardKeyKeyBox;
+
+		/// <summary>
+		/// The page's control a settings search hit names (SettingControls' cycle group entries, review F10): the Forward or Backward key
+		/// box, or the priority check box; null: none of the page's
+		/// </summary>
+		internal Element SearchTarget(string controlName)
+		{
+			switch (controlName)
+			{
+				case "CycleForwardKeysButton":
+					return this._forwardKeyKeyBox;
+				case "CycleBackwardKeysButton":
+					return this._backwardKeyKeyBox;
+				case "CycleGroupKeepPlaceCheckBox":
+					return this._priorityCheckBox;
+				default:
+					return null;
+			}
+		}
 
 		/// <summary>
 		/// A key refused at its capture (B39): the reason line under its box, which keeps its old key. It stays until a capture starts on the
@@ -314,9 +366,14 @@ namespace EveOPreview.View.Windowless.Pages
 
 			// The empty lines, hidden until a list or the table is empty (7.3)
 			ViewData sheet = LayoutData.Load(CycleGroupsPage.SharedSheet).View("excerpt-1");
-			this._groupsEmpty = this.AttachEmpty(sheet, "empty-box#0", "glist");
-			this._membersEmpty = this.AttachEmpty(sheet, "empty-box#1", "tbox", CycleGroupsPage.NoGroupsRow);
-			this._sourcesEmpty = this.AttachEmpty(sheet, "empty-box#2", "src-box");
+			// where the sheet draws them (laid out from round 2 on): the groups list's box in place of its rows (the sheet's glist holds only
+			// it), the Members box under the table's header row (the sheet's tbox: the header, then it), Add to group's below its rows (the
+			// sheet's src-list: the rows, then it)
+			this._groupsEmpty = this.AttachEmpty(sheet, "empty-box#0", this.KeyOf("glist-rows"), null);
+			this._membersEmpty = this.AttachEmpty(sheet, "empty-box#1", this.KeyOf("tscroll"), this.KeyOf("grid"), CycleGroupsPage.NoGroupsRow);
+			this._sourcesEmpty = this.AttachEmpty(sheet, "empty-box#2", this.KeyOf("src-list"), this.View.Elements.First(e => e.Name == "src-list").Children.Last().Key);
+			this._greyedSourcesTemplate = RowTemplate.Of(sheet.Elements.First(e => e.Key == "src-box"));
+			this._sectionsTemplate = CycleGroupsPage.Sections(this.View.Elements.First(e => e.Key == "src-box"));
 
 			// The key boxes' lines, put hidden under each box's row as 01 puts them (G30; 01's hk-err-row, 4 px under the box, in the field column)
 			this.AttachKeyLine(this._forwardKeyKeyBox, "fpair#1");
@@ -324,7 +381,15 @@ namespace EveOPreview.View.Windowless.Pages
 
 			// Add to group: the rows a search or Hide already in group leaves (B55, B56); a row's + adds, its - takes out (B52)
 			this._searchTextField.ValueChanged += (sender, e) => this.ShowSources();
-			this._hideMembersCheckBox.CheckedChanged += (sender, e) => this.ShowSources();
+			this._hideMembersCheckBox.CheckedChanged += (sender, e) =>
+			{
+				if (!this._quiet && this._hideMembersCheckBox.Enabled)
+				{
+					this._hideChosen = this._hideMembersCheckBox.Checked;
+				}
+
+				this.ShowSources();
+			};
 			this._sourcesList.SelectionChanged += (sender, e) => this.Raise(() => this.SourceSelected?.Invoke(this.SelectedSource));
 
 			// The Members rows move by drag inside the table (B45, L35), and take a row dragged from Add to group (B57, L45), which joins the
@@ -440,8 +505,14 @@ namespace EveOPreview.View.Windowless.Pages
 			this._forwardKeysButton.Enabled = !none;
 			this._backwardKeysButton.Enabled = !none;
 			this._priorityCheckBox.Enabled = !none;
+			// B58 (the shared sheet's excerpt-1): with no group, Add to group's search box greyed, Hide already in group greyed and shown ticked;
+			// with a group, both live again, Hide with the player's choice (review F6)
+			this._searchTextField.Enabled = !none;
+			this._hideMembersCheckBox.Enabled = !none;
+			this.Quietly(() => this._hideMembersCheckBox.Checked = none || this._hideChosen);
 			this._shownName = selected?.Name ?? string.Empty;
-			this.Canvas.SetNodeText("chdr-meta", this._shownName);
+			// the shared sheet's excerpt-1 (B50): with no group, Group settings' meta "None selected"
+			this.Canvas.SetNodeText("chdr-meta", none ? this.Row(CycleGroupsPage.NoneSelectedRow) : this._shownName);
 			this.Quietly(() =>
 			{
 				this._nameField.TextValue = this._shownName;
@@ -492,10 +563,12 @@ namespace EveOPreview.View.Windowless.Pages
 		internal IReadOnlyList<string> EmptyLinesShown => new[] { this._groupsEmpty, this._membersEmpty, this._sourcesEmpty }
 			.Where(e => e.Box != null && e.Box.Visible).Select(e => e.Box.Descendants().OfType<LabelElement>().First().Text).ToList();
 
-		// One of the sheet's empty boxes, put after the first child of the page's node, hidden runsOf: a row of the sheet whose bold runs
-		// the line takes (the Members line's 3a1b78ab4e takes the runs b#0 and b#1 of 63fbf93d5b, the groups list's line in the same sheet),
-		// its own drawn text unchanged
-		private (Element Box, string Text) AttachEmpty(ViewData sheet, string box, string under, string runsOf = null)
+		// One of the sheet's empty boxes, put under the page's node of the key under, after its child of the key after (first where null), hidden
+		// runsOf: a row of the sheet whose bold runs the line takes (the Members line's 3a1b78ab4e takes the runs b#0 and b#1 of 63fbf93d5b, the
+		// groups list's line in the same sheet), its own drawn text unchanged
+		private string KeyOf(string name) => this.View.Elements.First(e => e.Name == name).Key;
+
+		private (Element Box, string Text) AttachEmpty(ViewData sheet, string box, string under, string after, string runsOf = null)
 		{
 			ElementData donor = sheet.Elements.First(e => e.Name == box);
 			ElementData runs = runsOf == null ? null : sheet.Elements.First(e => e.Text?.Key == runsOf);
@@ -508,7 +581,7 @@ namespace EveOPreview.View.Windowless.Pages
 				donor.Link(sheet.Elements.First(e => e.Name == box).Parent);
 			}
 
-			Element attached = PageFromData.Attach(this.Canvas, this.Built, donor, under, this.View.Elements.First(e => e.Key == under).Children.FirstOrDefault()?.Key);
+			Element attached = PageFromData.Attach(this.Canvas, this.Built, donor, under, after);
 			attached.Visible = false;
 			string text = attached.Descendants().OfType<LabelElement>().First().Name;
 			return (attached, text);
@@ -543,6 +616,9 @@ namespace EveOPreview.View.Windowless.Pages
 			this.ShowEmpty(this._groupsEmpty, this.Entries.Count == 0 ? CycleGroupsPage.NoGroupsRow : null, CycleGroupsPage.NoGroupsRow);
 			this.ShowEmpty(this._sourcesEmpty, selected == null ? CycleGroupsPage.NoGroupSourcesRow : null, CycleGroupsPage.NoGroupSourcesRow);
 			List<CycleGroupClient> members = (selected?.Members ?? Array.Empty<string>()).Select(this.ClientOf).ToList();
+			// the shared sheet's excerpt-1 (B50): with no group the Members card is "Group members", its meta "0 in group"
+			this.Canvas.SetNodeText(this._membersNameLabel.Name, selected == null ? this.Row(CycleGroupsPage.NoGroupMembersTitleRow) : null);
+			this.Canvas.SetNodeText(this._membersCountLabel.Name, selected == null ? this.Row(CycleGroupsPage.NoGroupMembersMetaRow) : null);
 			this.SetMembersName(selected?.Name ?? string.Empty);
 			this.SetMembersCount(members.Count);
 			this.SetOnlineCount(members.Count(m => m.Online && !m.Application));
@@ -668,10 +744,29 @@ namespace EveOPreview.View.Windowless.Pages
 			});
 		}
 
+		/// <summary>
+		/// Add to group's rows as drawn, each section header's title with the room up to its count ("EVE Characters" and "Other applications"
+		/// whole at the default window, as the members record draws them at 216 px). The drawn title box is as wide as its words, so a row the
+		/// list lays a little narrower than drawn (its rows' width) cut the longer one; the words are never shortened
+		/// </summary>
+		internal static RowTemplate Sections(ElementData list)
+		{
+			ElementData copy = ViewStates.Copy(list);
+			copy.Link(null);
+			foreach (ElementData header in copy.Descendants().Where(d => d.Name.StartsWith("src-div", StringComparison.Ordinal) && d.Children.Count > 1))
+			{
+				ElementData title = header.Children[0];
+				ElementData count = header.Children[header.Children.Count - 1];
+				title.BoxValues[2] = Math.Max(title.Box.Width, count.Box.X - title.Box.X);
+			}
+
+			return RowTemplate.Of(copy);
+		}
+
 		private TemplateRowElement MakeSectionRow(string section, int count)
 		{
 			string title = this.Row(section);
-			TemplateRowElement row = new TemplateRowElement("src-box:section:" + section, title, this._sourcesTemplate, this._sourcesTemplate.VariantOf(CycleGroupsPage.SectionRow), this._texts, this.Canvas.Language);
+			TemplateRowElement row = new TemplateRowElement("src-box:section:" + section, title, this._sectionsTemplate, this._sectionsTemplate.VariantOf(CycleGroupsPage.SectionRow), this._texts, this.Canvas.Language);
 			row.SetText("span", title);
 			row.SetText("span#1", count.ToString(System.Globalization.CultureInfo.InvariantCulture));
 			return row;
@@ -679,12 +774,16 @@ namespace EveOPreview.View.Windowless.Pages
 
 		private TemplateRowElement MakeSourceRow(CycleGroupClient client, int place, bool member, bool groupSelected)
 		{
-			string drawn = CycleGroupsPage.SourceRows[member ? 0 : 1, (place % 2 == 1 ? 2 : 0) + (client.Online ? 0 : 1)];
-			TemplateRowElement row = new TemplateRowElement("src-box:" + client.Title, client.Name, this._sourcesTemplate, this._sourcesTemplate.VariantOf(drawn), this._texts, this.Canvas.Language)
+			// with no group the row is greyed in the shared sheet's look (B58: src-row.dis-row, its + greyed); else by membership and online
+			RowTemplate template = groupSelected ? this._sourcesTemplate : this._greyedSourcesTemplate;
+			string drawn = groupSelected ? CycleGroupsPage.SourceRows[member ? 0 : 1, (place % 2 == 1 ? 2 : 0) + (client.Online ? 0 : 1)]
+				: CycleGroupsPage.GreyedSourceRows[place % 2];
+			TemplateRowElement row = new TemplateRowElement("src-box:" + client.Title, client.Name, template, template.VariantOf(drawn), this._texts, this.Canvas.Language)
 			{
 				Alternate = place % 2 == 1,
 				// A row with a grip drags into Members (B57; a member's row has no grip: rd:788)
 				Draggable = groupSelected && !member,
+				Enabled = groupSelected,
 			};
 			row.SetText("stx", client.Name);
 			if (row.Part(member ? "btn.ico-rem" : "btn.ico-add") is ButtonElement button)

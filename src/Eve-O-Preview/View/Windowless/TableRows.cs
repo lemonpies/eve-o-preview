@@ -1018,7 +1018,7 @@ namespace EveOPreview.View.Windowless
 			return null;
 		}
 
-		// Dragged (.1; 00's tr.ghost td and .dnd-float-tr, as a list's row: ListRowElement.PaintDragLook): lifted, the lifted look's shadow and
+		// Dragged (.1; 00's tr.ghost td and .dnd-float-tr, as a list's row: ListRowElement.PaintDragUnder and PaintDragOver): lifted, the lifted look's shadow and
 		// fill under its cells; left behind, the ghost's fill under them. Else nothing: its cells paint the row
 		public override void Paint(PaintContext context)
 		{
