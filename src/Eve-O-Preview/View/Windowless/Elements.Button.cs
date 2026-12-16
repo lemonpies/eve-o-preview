@@ -365,6 +365,19 @@ namespace EveOPreview.View.Windowless
 				return;
 			}
 
+			// An icon-only button drawn in its record's own look (E1 (a)): its icon where the record lays its svg, else a drawn glyph icon
+			// (icons.tsv's "−", "×", "▼": 04's .ico-rem, .ico-xs) centred at its glyph's own size, as a Bare button centres it; a vector icon
+			// with no recorded place, and every generic button, as before
+			if (this.OwnLook != null && this.Icon.HasValue && string.IsNullOrEmpty(this.Text))
+			{
+				RectangleF? own = this.TryPlace("svg", out RectangleF svg) ? svg : this.GlyphIconBox(this.Icon.Value);
+				if (own is RectangleF square)
+				{
+					context.Icon(this.Icon.Value, square, text);
+					return;
+				}
+			}
+
 			float iconWidth = this.Icon.HasValue ? IconSize + (string.IsNullOrEmpty(this.Text) ? 0f : IconGap) : 0f;
 			float textWidth = MockupText.Width(this.Text, context.Font(this.FontRole)) / context.Scale;
 			float left = this.Bounds.Left + ((this.Bounds.Width - iconWidth - textWidth) / 2f);
@@ -374,6 +387,23 @@ namespace EveOPreview.View.Windowless
 			}
 
 			context.Text(this.Text, this.FontRole, text, new RectangleF(left + iconWidth, this.Bounds.Top, textWidth, this.Bounds.Height));
+		}
+
+		// A drawn glyph icon's box centred in the button at the glyph's own size (IconRegistry: "×" 6 x 5, "−" 6 x 1, "▼" 6 x 5.3); null for a
+		// vector icon
+		private RectangleF? GlyphIconBox(IconName icon)
+		{
+			float? height = icon == IconName.Cross ? IconRegistry.CrossHeight
+				: icon == IconName.Minimize ? 1f
+				: icon == IconName.DropArrow ? IconRegistry.DropArrowHeight
+				: (float?)null;
+			if (height is not float tall)
+			{
+				return null;
+			}
+
+			float wide = IconRegistry.CrossWidth;
+			return new RectangleF(this.Bounds.Left + ((this.Bounds.Width - wide) / 2f), this.Bounds.Top + ((this.Bounds.Height - tall) / 2f), wide, tall);
 		}
 	}
 
