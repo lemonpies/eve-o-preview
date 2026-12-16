@@ -404,7 +404,11 @@ namespace EveOPreview.View.Windowless
 			if (data.Glyph != null && (data.Kind == nameof(ElementKind.Label) || data.Kind == nameof(ElementKind.Icon)) && data.Icon == null)
 			{
 				// The glyph rule: a symbols-only text no IconName and no kind draws
-				return new GlyphElement(data.Name, data.Glyph, data.GlyphPx, data.GlyphBold, textToken) { Spacing = data.GlyphSpacing ?? 0f };
+				return new GlyphElement(data.Name, data.Glyph, data.GlyphPx, data.GlyphBold, textToken)
+				{
+					Spacing = data.GlyphSpacing ?? 0f,
+					Insets = Enumerable.Range(0, 4).Select(side => data.PadAt(side) + data.BorderAt(side)).ToArray(),
+				};
 			}
 
 			switch (data.Kind)

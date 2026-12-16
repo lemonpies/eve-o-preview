@@ -625,8 +625,8 @@ namespace EveOPreview.View.Windowless
 	}
 
 	/// <summary>
-	/// A glyph of the glyph rule: a symbols-only text that no IconName and no kind draws (a grip "⋮⋮", a rank "#"), drawn as text centred in
-	/// its box at its CSS size and weight, in the mock-ups' font or Segoe UI Symbol as the browser draws it (EngineFonts.GlyphFont)
+	/// A glyph of the glyph rule: a symbols-only text that no IconName and no kind draws (a grip "⋮⋮", a rank "#"), drawn as text centred in its
+	/// content box (Insets inside its bounds) at its CSS size and weight, in the font the browser draws it in (EngineFonts.GlyphFont)
 	/// </summary>
 	public class GlyphElement : Element
 	{
@@ -652,12 +652,21 @@ namespace EveOPreview.View.Windowless
 		/// <summary>The glyph's letter-spacing in logical px after each character (02's grips "⋮⋮": -1, the record's glyphSpacing).</summary>
 		public float Spacing { get; set; }
 
+		/// <summary>
+		/// The recorded padding plus border on each side (top, right, bottom, left), logical px: the glyph is centred in the content box inside
+		/// them, as the browser draws it (04's grip ".grip" with its 2 px left padding; ruling (5), round 2, as E3's BoxElement.GlyphInsets);
+		/// null: none
+		/// </summary>
+		public float[] Insets { get; set; }
+
 		public override AccessibleRole Role => AccessibleRole.Graphic;
 
 		public override void Paint(PaintContext context)
 		{
 			(Ink _, Ink _, Ink color) = Palette.Resolve(ElementKind.Icon, this.State, this.Color, this.Color, this.Color);
-			context.GlyphText(this.Glyph, this.SizePx, this.Bold, color, this.Bounds, this.Spacing);
+			float[] inset = this.Insets ?? new float[4];
+			RectangleF content = RectangleF.FromLTRB(this.Bounds.Left + inset[3], this.Bounds.Top + inset[0], this.Bounds.Right - inset[1], this.Bounds.Bottom - inset[2]);
+			context.GlyphText(this.Glyph, this.SizePx, this.Bold, color, content, this.Spacing);
 		}
 	}
 
