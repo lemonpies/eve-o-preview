@@ -163,7 +163,7 @@ namespace EveOPreview.Configuration.Import
 		// An EVE-O Preview configuration, or a folder holding one: EVE-X, EVE MultiPreview, EVE-APM and EVE-O Plus keep no such file
 		private static bool IsEveOPreviewImport(ProfileImportReport report)
 		{
-			bool IsEveO(string dialect) => dialect == ProfileImportDialect.Heavy || dialect == ProfileImportDialect.OlderEveO;
+			bool IsEveO(string dialect) => dialect == ProfileImportDialect.EveO || dialect == ProfileImportDialect.OlderEveO;
 			return IsEveO(report.Dialect) || report.AvailableProfiles.Any(p => IsEveO(report.GetReportForProfile(p).Dialect));
 		}
 
@@ -243,7 +243,7 @@ namespace EveOPreview.Configuration.Import
 			List<ProfileImportEntry> changed = new List<ProfileImportEntry>();
 			List<ProfileImportEntry> dropped = new List<ProfileImportEntry>();
 
-			// Step 0: Convert dialect-specific shapes (e.g. EveOPlus) to heavy's shape
+			// Step 0: Convert dialect-specific shapes (e.g. EveOPlus) to EVE-O's shape
 			if (dialect == ProfileImportDialect.EveOPlus)
 			{
 				ConvertEveOPlus(root, kept, changed, dropped);
@@ -313,7 +313,7 @@ namespace EveOPreview.Configuration.Import
 
 				if (ProfileImportSections.IsRetiredKey(prop.Name))
 				{
-					dropped.Add(new ProfileImportEntry(ProfileImportSection.Behaviour, prop.Name, ImportEntryKind.Dropped, prop.Value?.ToString(Formatting.None), null, "retired", "key is retired in EVE-O Preview heavy"));
+					dropped.Add(new ProfileImportEntry(ProfileImportSection.Behaviour, prop.Name, ImportEntryKind.Dropped, prop.Value?.ToString(Formatting.None), null, "retired", "key is retired in EVE-O Preview"));
 					prop.Remove();
 					continue;
 				}
@@ -544,7 +544,7 @@ namespace EveOPreview.Configuration.Import
 		// as MigrateCycleGroupsIfNeeded names them, without the empty key entries the old defaults held (as AddLegacyCycleGroup).
 		// A group with no member and no key makes no group. PreProcessRoot then checks the members and keys of the others and
 		// drops a group without members, as for every import. The 15 keys leave the root and ConfigVersion is 2, so the groups are
-		// what is saved. A file with CycleGroups as well is left as it is: CycleGroups is what heavy loads from it. Returns whether
+		// what is saved. A file with CycleGroups as well is left as it is: CycleGroups is what EVE-O loads from it. Returns whether
 		// the groups were converted
 		private static bool ConvertLegacyCycleGroups(JObject root, List<ProfileImportEntry> dropped)
 		{

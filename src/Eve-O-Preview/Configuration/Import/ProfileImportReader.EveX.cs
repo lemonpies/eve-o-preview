@@ -29,15 +29,15 @@ namespace EveOPreview.Configuration.Import
 			string suspendHotkey = globalSettings["Suspend_Hotkeys_Hotkey"]?.ToString();
 			if (globalSettings["Minimize_Delay"] != null)
 			{
-				globalDropped.Add(new ProfileImportEntry(ProfileImportSection.Behaviour, "Minimize_Delay", ImportEntryKind.Dropped, globalSettings["Minimize_Delay"]?.ToString(), null, "no equivalent", "minimize delay setting has no equivalent in heavy"));
+				globalDropped.Add(new ProfileImportEntry(ProfileImportSection.Behaviour, "Minimize_Delay", ImportEntryKind.Dropped, globalSettings["Minimize_Delay"]?.ToString(), null, "no equivalent", "minimize delay setting has no equivalent in EVE-O"));
 			}
 			if (globalSettings["ThumbnailStartLocation"] != null)
 			{
-				globalDropped.Add(new ProfileImportEntry(ProfileImportSection.Previews, "ThumbnailStartLocation", ImportEntryKind.Dropped, globalSettings["ThumbnailStartLocation"]?.ToString(Newtonsoft.Json.Formatting.None), null, "no equivalent", "thumbnail start location has no equivalent in heavy"));
+				globalDropped.Add(new ProfileImportEntry(ProfileImportSection.Previews, "ThumbnailStartLocation", ImportEntryKind.Dropped, globalSettings["ThumbnailStartLocation"]?.ToString(Newtonsoft.Json.Formatting.None), null, "no equivalent", "thumbnail start location has no equivalent in EVE-O"));
 			}
 			if (globalSettings["ThumbnailSnap_Distance"] != null)
 			{
-				globalDropped.Add(new ProfileImportEntry(ProfileImportSection.Previews, "ThumbnailSnap_Distance", ImportEntryKind.Dropped, globalSettings["ThumbnailSnap_Distance"]?.ToString(), null, "no equivalent", "thumbnail snap distance has no equivalent in heavy"));
+				globalDropped.Add(new ProfileImportEntry(ProfileImportSection.Previews, "ThumbnailSnap_Distance", ImportEntryKind.Dropped, globalSettings["ThumbnailSnap_Distance"]?.ToString(), null, "no equivalent", "thumbnail snap distance has no equivalent in EVE-O"));
 			}
 
 			List<string> profileNames = profilesObj.Properties().Select(p => p.Name).ToList();
@@ -129,7 +129,7 @@ namespace EveOPreview.Configuration.Import
 
 			if (clientSettings["AlwaysMaximize"] != null)
 			{
-				dropped.Add(new ProfileImportEntry(ProfileImportSection.Behaviour, "AlwaysMaximize", ImportEntryKind.Dropped, clientSettings["AlwaysMaximize"]?.ToString(), null, "no equivalent", "AlwaysMaximize has no equivalent in heavy"));
+				dropped.Add(new ProfileImportEntry(ProfileImportSection.Behaviour, "AlwaysMaximize", ImportEntryKind.Dropped, clientSettings["AlwaysMaximize"]?.ToString(), null, "no equivalent", "AlwaysMaximize has no equivalent in EVE-O"));
 			}
 
 			// 2. Thumbnail Settings
@@ -240,15 +240,15 @@ namespace EveOPreview.Configuration.Import
 
 			if (thumbSettings["ClientIABorderColor"] != null || thumbSettings["ClientIABorderthickness"] != null)
 			{
-				dropped.Add(new ProfileImportEntry(ProfileImportSection.ColorsAndOverlay, "ClientIABorderColor/thickness", ImportEntryKind.Dropped, "inactive border", null, "no equivalent", "inactive border colour and thickness have no equivalent in heavy"));
+				dropped.Add(new ProfileImportEntry(ProfileImportSection.ColorsAndOverlay, "ClientIABorderColor/thickness", ImportEntryKind.Dropped, "inactive border", null, "no equivalent", "inactive border colour and thickness have no equivalent in EVE-O"));
 			}
 			if (thumbSettings["TextColor"] != null)
 			{
-				dropped.Add(new ProfileImportEntry(ProfileImportSection.ColorsAndOverlay, "TextColor", ImportEntryKind.Dropped, thumbSettings["TextColor"]?.ToString(), null, "no equivalent", "per-character text colour has no equivalent in heavy"));
+				dropped.Add(new ProfileImportEntry(ProfileImportSection.ColorsAndOverlay, "TextColor", ImportEntryKind.Dropped, thumbSettings["TextColor"]?.ToString(), null, "no equivalent", "per-character text colour has no equivalent in EVE-O"));
 			}
 			if (thumbSettings["TextMargin"] != null || thumbSettings["ThumbnailTextMargin"] != null)
 			{
-				dropped.Add(new ProfileImportEntry(ProfileImportSection.ColorsAndOverlay, "ThumbnailTextMargin", ImportEntryKind.Dropped, "text margins", null, "no equivalent", "text margins have no equivalent in heavy"));
+				dropped.Add(new ProfileImportEntry(ProfileImportSection.ColorsAndOverlay, "ThumbnailTextMargin", ImportEntryKind.Dropped, "text margins", null, "no equivalent", "text margins have no equivalent in EVE-O"));
 			}
 			if (thumbSettings["DisableLiveThumbnail"] != null)
 			{
@@ -619,11 +619,11 @@ namespace EveOPreview.Configuration.Import
 
 				if (customColors["IABordercolor"] != null)
 				{
-					dropped.Add(new ProfileImportEntry(ProfileImportSection.ColorsAndOverlay, "Custom Colors.IABordercolor", ImportEntryKind.Dropped, "IABordercolor", null, "no equivalent", "inactive border color per character is not supported in EVE-O Preview heavy"));
+					dropped.Add(new ProfileImportEntry(ProfileImportSection.ColorsAndOverlay, "Custom Colors.IABordercolor", ImportEntryKind.Dropped, "IABordercolor", null, "no equivalent", "inactive border color per character is not supported in EVE-O Preview"));
 				}
 				if (customColors["TextColor"] != null)
 				{
-					dropped.Add(new ProfileImportEntry(ProfileImportSection.ColorsAndOverlay, "Custom Colors.TextColor", ImportEntryKind.Dropped, "TextColor", null, "no equivalent", "text color per character is not supported in EVE-O Preview heavy"));
+					dropped.Add(new ProfileImportEntry(ProfileImportSection.ColorsAndOverlay, "Custom Colors.TextColor", ImportEntryKind.Dropped, "TextColor", null, "no equivalent", "text color per character is not supported in EVE-O Preview"));
 				}
 			}
 			else if (profObj["Custom Colors"] != null && profObj["Custom Colors"].Type != JTokenType.Null)
@@ -658,7 +658,7 @@ namespace EveOPreview.Configuration.Import
 			}
 
 			// 11. Configuration Factory
-			JObject heavyRoot = new JObject
+			JObject eveoRoot = new JObject
 			{
 				["ThumbnailsOpacity"] = opacity,
 				["EnableClientLayoutTracking"] = trackPositions,
@@ -685,7 +685,7 @@ namespace EveOPreview.Configuration.Import
 				["ConfigVersion"] = 2
 			};
 
-			Func<ISet<ProfileImportSection>, ThumbnailConfiguration> factory = ProfileImportHelpers.CreateFilteredConfigFactory(heavyRoot);
+			Func<ISet<ProfileImportSection>, ThumbnailConfiguration> factory = ProfileImportHelpers.CreateFilteredConfigFactory(eveoRoot);
 
 			return new ProfileImportReport(sourcePath, true, null, ProfileImportDialect.EveX, kept, changed, dropped, factory);
 		}

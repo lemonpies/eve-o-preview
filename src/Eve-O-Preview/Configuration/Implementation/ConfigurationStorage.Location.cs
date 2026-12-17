@@ -144,7 +144,7 @@ namespace EveOPreview.Configuration.Implementation
 			return true;
 		}
 
-		// An earlier EVE-O (or the user) put profiles next to the exe, or a config of upstream EVE-O or of heavy before profiles
+		// An earlier EVE-O (or the user) put profiles next to the exe, or a config of upstream EVE-O or of this EVE-O before profiles
 		// (EVE-O-Preview.json / "EVE-O Preview.json") sits there, or the user opted out with the marker file. Such an install
 		// kept its config next to the exe and stays there; the legacy file itself is not taken over (it starts with the defaults
 		// and the wizard, and DiscoverImportableFiles still lists the file)

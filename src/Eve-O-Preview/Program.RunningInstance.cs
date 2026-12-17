@@ -63,7 +63,7 @@ namespace EveOPreview
 				// Process query failure: GetCurrentProcess may fail in restricted environments or during process shutdown
 			}
 
-			// 1. Keep the targeted path that worked: windows of another process with EVE-O's own exe name, as on heavy
+			// 1. Keep the targeted path that worked: windows of another process with EVE-O's own exe name, as before
 			HashSet<uint> sameExeProcessIds = new HashSet<uint>();
 			if (Program.LooksForSameExe(currentProcessName))
 			{
@@ -181,7 +181,7 @@ namespace EveOPreview
 			Action<IntPtr, uint> post = postMessage ?? ((hWnd, msg) => User32NativeMethods.PostMessage(hWnd, msg, IntPtr.Zero, IntPtr.Zero));
 			int postedCount = 0;
 
-			// 1. Keep the targeted path that worked: windows of another process with EVE-O's own exe name, as on heavy
+			// 1. Keep the targeted path that worked: windows of another process with EVE-O's own exe name, as before
 			HashSet<uint> sameExeProcessIds = new HashSet<uint>();
 			if (Program.LooksForSameExe(currentProcessName))
 			{

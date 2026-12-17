@@ -291,7 +291,7 @@ namespace EveOPreview.Configuration.Implementation
 		}
 
 		// Imports an external config file as a NEW profile (named from the file, de-duplicated).
-		// Uses tolerant reader so only heavy's own keys are saved; source file is never modified.
+		// Uses tolerant reader so only EVE-O's own keys are saved; source file is never modified.
 		public string ImportProfile(string sourcePath)
 		{
 			ProfileImportReport report = ProfileImportReader.Read(sourcePath);

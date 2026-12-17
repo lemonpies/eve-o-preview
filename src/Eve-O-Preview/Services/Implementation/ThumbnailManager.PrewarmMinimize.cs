@@ -350,7 +350,7 @@ namespace EveOPreview.Services
 			}
 
 			// The rest as before; the prewarm's clients have their minimize already (one still to come is queued). A client
-			// minimized already is skipped, as heavy's Minimize all does (PR #26): MinimizeWindow waits for each client to
+			// minimized already is skipped, as EVE-O's Minimize all does (PR #26): MinimizeWindow waits for each client to
 			// take the minimize (SendMessage, or SetWindowPlacement), and for busy clients minimized already that held the
 			// client in front back by about 550 ms in the lab (3-12 ms with the skip, r022). Before a client that is up is
 			// minimized (it may hand the focus on), one more look: one of the prewarm's clients up now (its restore carried

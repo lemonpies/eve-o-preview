@@ -9,9 +9,6 @@ namespace EveOPreview
 	// What a running EVE-O tells a second start about itself: its version and the folder it runs.
 	internal sealed class RunningInstanceInfo
 	{
-		// Releases of this fork are named <version>-heavy (README, "Release build"): the name the player knows a build by
-		internal const string ReleaseSuffix = "-heavy";
-
 		// The most characters of each part a reader takes over: a name that a player can read in a message, not a path's whole limit
 		internal const int MaxVersionChars = 64;
 		internal const int MaxFolderChars = 1000;
@@ -25,7 +22,7 @@ namespace EveOPreview
 			this.Folder = folder;
 		}
 
-		// This copy: its assembly version with the release suffix ("8.0.2.84-pre") and the folder of its exe; null when either is unknown
+		// This copy: its assembly version ("9.0.0.0") and the folder of its exe; null when either is unknown
 		internal static RunningInstanceInfo ThisCopy()
 		{
 			System.Version version = typeof(RunningInstanceInfo).Assembly.GetName().Version;
@@ -35,7 +32,7 @@ namespace EveOPreview
 				return null;
 			}
 
-			return new RunningInstanceInfo(version.ToString() + RunningInstanceInfo.ReleaseSuffix, folder);
+			return new RunningInstanceInfo(version.ToString(), folder);
 		}
 
 		// The text as the block holds it: the version, a line feed, the folder (neither holds a line feed, see Clean), in UTF-8

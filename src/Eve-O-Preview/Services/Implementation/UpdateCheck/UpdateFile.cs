@@ -7,7 +7,7 @@ using Newtonsoft.Json.Linq;
 
 namespace EveOPreview.Services.Implementation.UpdateCheck
 {
-	// One update.json, read: {"product": "eve-o-preview-heavy", "version": "8.0.2.89", "name": "8.0.2.89-pre", "url": "https://...",
+	// One update.json, read: {"product": "lemonpies/eve-o-preview", "version": "8.0.2.89", "name": "8.0.2.89", "url": "https://...",
 	// "why": "one line", "source": "https://..."}. A file that is not JSON, names another product, has no version of up to four numbers
 	// or no https url is no file at all (Parse gives null), and nothing says so
 	public sealed class UpdateFile
@@ -24,7 +24,7 @@ namespace EveOPreview.Services.Implementation.UpdateCheck
 		// Four parts (a missing one is 0), so 8.0.2 and 8.0.2.0 are the same version
 		public Version Version { get; private set; }
 
-		// What the notice names ("8.0.2.89-pre"); the version when the file has no name
+		// What the notice names ("8.0.2.89"); the version when the file has no name
 		public string Name { get; private set; }
 
 		// The page the notice opens: https only, so the browser opens it and no program is started
@@ -84,7 +84,7 @@ namespace EveOPreview.Services.Implementation.UpdateCheck
 			};
 		}
 
-		// "8.0.2.89" as four parts; null for anything else (a name such as "8.0.2.89-pre", letters, more than four parts)
+		// "8.0.2.89" as four parts; null for anything else (a name such as "8.0.2.89-beta", letters, more than four parts)
 		public static Version ParseVersion(string text)
 		{
 			if ((text == null) || !UpdateFile.VersionText.IsMatch(text) || !Version.TryParse(text, out Version version))

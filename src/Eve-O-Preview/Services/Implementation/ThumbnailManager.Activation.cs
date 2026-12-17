@@ -198,7 +198,7 @@ namespace EveOPreview.Services
 				{
 					continue;
 				}
-				// heavy's PR #26: a client minimized already is skipped (its minimize would wait for a busy client for nothing)
+				// EVE-O's PR #26: a client minimized already is skipped (its minimize would wait for a busy client for nothing)
 				if (this._windowManager.IsWindowMinimized(x.Value.Id))
 				{
 					continue;

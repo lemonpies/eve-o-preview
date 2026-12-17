@@ -4,17 +4,17 @@ using System.Linq;
 
 namespace EveOPreview.Services.Implementation.UpdateCheck
 {
-	// Where update.json is asked for: this repository's file on heavy, and the base fork's, both at once, the highest version wins
+	// Where update.json is asked for: this repository's file on main, and the base fork's, both at once, the highest version wins
 	// (UpdateDecision). A file's source field adds one address for the next start, and the request follows one redirect: both only to the
 	// hosts below, so whoever can write a file cannot point EVE-O at any other host
 	public static class UpdateSources
 	{
-		// The product field a file must hold to count: the base fork's own version line is never offered to a heavy player
-		public const string Product = "eve-o-preview-heavy";
+		// The product field a file must hold to count: the base fork's own version line is never offered to a player of this EVE-O
+		public const string Product = "lemonpies/eve-o-preview";
 
 		public static readonly IReadOnlyList<string> BuiltIn = new[]
 		{
-			"https://raw.githubusercontent.com/lemonpies/eve-o-preview/heavy/update.json",
+			"https://raw.githubusercontent.com/lemonpies/eve-o-preview/main/update.json",
 			"https://raw.githubusercontent.com/Proopai/eve-o-preview/master/update.json"
 		};
 

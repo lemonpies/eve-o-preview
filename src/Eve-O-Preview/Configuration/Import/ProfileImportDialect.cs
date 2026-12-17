@@ -6,7 +6,7 @@ namespace EveOPreview.Configuration.Import
 {
 	public static class ProfileImportDialect
 	{
-		public const string Heavy = "EVE-O / Heavy";
+		public const string EveO = "EVE-O";
 		public const string OlderEveO = "Older EVE-O";
 		public const string EveOPlus = "EveOPlus";
 		public const string EveX = "EVE-X / MultiPreview";
@@ -118,7 +118,7 @@ namespace EveOPreview.Configuration.Import
 				return true;
 			}
 
-			// 4. Detect Heavy / Proopai 8.0.2.29+ dialect
+			// 4. Detect the EVE-O / Proopai 8.0.2.29+ dialect
 			bool hasKnownKey = false;
 			foreach (JProperty property in root.Properties())
 			{
@@ -131,7 +131,7 @@ namespace EveOPreview.Configuration.Import
 
 			if (hasKnownKey)
 			{
-				dialect = Heavy;
+				dialect = EveO;
 				return true;
 			}
 
