@@ -95,6 +95,7 @@ namespace EveOPreview.View.Windowless
 				LabelElement { CutRun: not null } label => label,
 				KeyBoxElement key => key,
 				DropDownElement { CutValue: true } drop => drop,
+				BoxElement { TextCutInset: not null } box => box,
 				KeyClearElement { Parent: KeyBoxElement key } => key,
 				_ => null,
 			};

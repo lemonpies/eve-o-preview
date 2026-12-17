@@ -1,4 +1,5 @@
 using System.Drawing;
+using System.Linq;
 
 namespace EveOPreview.View.Windowless
 {
@@ -13,13 +14,35 @@ namespace EveOPreview.View.Windowless
 	}
 
 	/// <summary>
+	/// A row a drag moves: a list's row (ListRowElement) or a table's runtime row where its table reorders by drag (TableRowElement; .1). The
+	/// canvas paints it lifted and its place as its ghost, and draws its drop line, the same way for both
+	/// </summary>
+	internal interface IDraggableRow
+	{
+		/// <summary>What is painted lifted at the pointer: the row, or the page's own lifted row (ListRowElement.Float).</summary>
+		Element LiftedElement { get; }
+
+		/// <summary>Whether the canvas is painting it lifted, at the pointer.</summary>
+		bool Lifted { get; }
+
+		/// <summary>Whether its place is painted as a dashed ghost while it is dragged.</summary>
+		bool DashedGhost { get; }
+
+		/// <summary>The drop line's place where the row would land over a target at a point (logical px; empty: none).</summary>
+		RectangleF DropLine(Element target, PointF point);
+
+		/// <summary>Whether a target is the row's own list or table, over which the drop line alone is drawn, never the target's ring.</summary>
+		bool InOwn(Element target);
+	}
+
+	/// <summary>
 	/// A list row dragged (00 section 5; point 4): its place left behind takes its ghost look (Ghost) while the row follows the pointer
 	/// lifted, the point it was taken by staying under the pointer (Canvas.PaintFloat). The lifted row is the row itself in 00's lifted look
 	/// (02's .st-row.dragged: the row's fill, a 1 px accent border, radius 4, its name in the lifted text and a 2 px shadow) or, where the
 	/// page draws a lifted row of its own, that element (Float: 04's .dnd-float-tr, 07's .src-row.s07.dnd-float, built from the page's
 	/// data). A row dropped on a valid place moves there; anywhere else it goes back and nothing changes (Canvas.PointerUp)
 	/// </summary>
-	public partial class ListRowElement
+	public partial class ListRowElement : IDraggableRow
 	{
 		// --rad-cell (00 27); its shadow is its look's (.st-row.dragged, StateLook.Shadow)
 		public const float LiftedRadius = 4f;
@@ -43,6 +66,35 @@ namespace EveOPreview.View.Windowless
 		/// <summary>Whether it is dragged and painted in its place: its ghost.</summary>
 		internal bool LeftBehind => (this.State & ElementStates.Dragging) != 0 && !this.Lifted;
 
+		Element IDraggableRow.LiftedElement => this.Float ?? this;
+
+		bool IDraggableRow.Lifted => this.Lifted;
+
+		bool IDraggableRow.DashedGhost => this.LeftBehind && this.Ghost == RowGhost.Dashed;
+
+		// Moved inside its own list: the line below the row it lands on when it moves down, above it when it moves up; none over another target
+		// or where it lands in its own place
+		RectangleF IDraggableRow.DropLine(Element target, PointF point)
+		{
+			if (!(target is ListBoxElement list) || !ReferenceEquals(this.Parent, list))
+			{
+				return RectangleF.Empty;
+			}
+
+			int from = list.Rows.ToList().IndexOf(this);
+			int to = list.DropIndex(point);
+			if (to == from)
+			{
+				return RectangleF.Empty;
+			}
+
+			RectangleF place = list.Rows[to].Bounds;
+			float border = to > from ? place.Bottom : place.Top;
+			return new RectangleF(place.Left, border - (Canvas.DropLineHeight / 2f), place.Width, Canvas.DropLineHeight);
+		}
+
+		bool IDraggableRow.InOwn(Element target) => this.Parent is ListBoxElement source && ReferenceEquals(source, target);
+
 		/// <summary>
 		/// The text colour a label in a dragged row takes: in its dashed ghost every text the ghost's (.st-row.ghost .c-nm, .c-rk, .grip); lifted,
 		/// its name the lifted text (.st-row.dragged .c-nm) and the other texts their own; null: its own
@@ -53,20 +105,12 @@ namespace EveOPreview.View.Windowless
 			// one branch for both
 			for (Element walk = label.Parent; walk != null; walk = walk.Parent)
 			{
-				bool lifted, dashed;
-				if (walk is TableRowElement tableRow)
-				{
-					(lifted, dashed) = (tableRow.Lifted, tableRow.LeftBehind);
-				}
-				else if (walk is ListRowElement row)
-				{
-					(lifted, dashed) = (row.Lifted, row.LeftBehind && row.Ghost == RowGhost.Dashed);
-				}
-				else
+				if (!(walk is IDraggableRow row))
 				{
 					continue;
 				}
 
+				(bool lifted, bool dashed) = (row.Lifted, row.DashedGhost);
 				if (lifted)
 				{
 					return own == Token.RowName || own == Token.Text ? Palette.Look(ElementKind.ListRow, "Float", StateSlot.DragUnderWay).Text : null;

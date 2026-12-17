@@ -794,36 +794,10 @@ namespace EveOPreview.View.Windowless
 			return this._statusTemplates;
 		}
 
-		// Every row the table's records draw, the first of each kind and columns kept
+		// Every row the table's records draw (StatusTemplates), the first of each kind and columns in each view kept
 		private List<Template> Templates()
 		{
-			if (this._templates != null)
-			{
-				return this._templates;
-			}
-
-			this._templates = new List<Template>();
-			foreach ((ViewData view, ElementData frame) in this.DrawingViews())
-			{
-				ElementData grid = frame?.Descendants().FirstOrDefault(d => d.Layout == "table");
-				ElementData body = grid?.Children.FirstOrDefault(c => ViewStates.Stem(c) == "tbody");
-				if (body == null)
-				{
-					continue;
-				}
-
-				string signature = TableRows.Signature(TableRows.ColumnsOf(frame));
-				foreach (ElementData row in body.Children.Where(r => r.Layout == "trow"))
-				{
-					RowKind kind = TableRows.KindOf(row);
-					if (!this._templates.Any(t => t.Kind == kind && t.Signature == signature && t.View == view))
-					{
-						this._templates.Add(new Template { Kind = kind, Signature = signature, View = view, Row = row });
-					}
-				}
-			}
-
-			return this._templates;
+			return this._templates ??= this.StatusTemplates().GroupBy(t => (t.Kind, t.Signature, t.View)).Select(same => same.First()).ToList();
 		}
 
 		private static RowKind KindOf(ElementData row)

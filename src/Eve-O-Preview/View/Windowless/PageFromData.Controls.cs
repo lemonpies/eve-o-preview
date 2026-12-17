@@ -72,39 +72,41 @@ namespace EveOPreview.View.Windowless
 			return false;
 		}
 
-		// The parts a kind draws itself, in reading order A bare button's look as its record draws it: its fill and border, or none where it
-		// names no colour (the title bar's buttons, transparent at rest); its glyph's ink from its drawn icon
-		private static BareLook BareLookOf(ElementData data)
+		/// <summary>
+		/// The look a button's record draws it in (ButtonElement.RecordedLook), one builder for both styles that take one, or null: a Bare
+		/// button: its fill and its border all round or its sides, or none where it names no colour (the title bar's buttons, transparent at
+		/// rest); its glyph's ink from its drawn icon; its radius as drawn (none: 0). A Normal button at rest (E1: 04's .btn.ico-xs, .ico-add,
+		/// .ico-rem): its fill, border, text ink (its own or its drawn parts') and radius; null where those are the generic button's tokens (it
+		/// paints the fixed look). One the record draws disabled (.ico-xs.dis) keeps the look's colours (its disabled colours are
+		/// TakeDisabledLook's, not a look at rest) and takes only its radius, where that is not the generic button's. Any other style: null
+		/// </summary>
+		private static ButtonLook RecordedLookOf(ElementData data, ButtonStyle style)
 		{
-			Token? fill = PageFromData.TokenOf(data, "fill");
-			(Token? border, (float Width, Token Ink)?[] sides) = PageFromData.BorderOf(data, PageFromData.TokenOf(data, "border"));
-			if (fill == null && border == null && sides == null)
+			bool bare = style == ButtonStyle.Bare;
+			if (!bare && style != ButtonStyle.Normal)
 			{
 				return null;
 			}
 
-			Token? ink = PageFromData.DrawnParts(data).Select(d => PageFromData.TokenOf(d, "text")).FirstOrDefault(t => t.HasValue);
-			return new BareLook { Fill = fill, Border = border, Sides = sides, Radius = data.Radius?[0] ?? 0f, Ink = ink };
-		}
-
-		// A Normal button's own look as its record draws it at rest (E1: 04's .btn.ico-xs, .ico-add, .ico-rem): its fill, border, text ink (its
-		// own or its drawn parts', as BareLookOf) and radius; null where those are the generic button's tokens (it paints the fixed look, as
-		// before). A button the record draws disabled (.ico-xs.dis) keeps its look's colours (its disabled colours are TakeDisabledLook's, not a
-		// look at rest) and takes only its radius, where that is not the generic button's
-		private static BareLook OwnLookOf(ElementData data)
-		{
-			if (data.State == nameof(ElementStates.Disabled))
+			float radius = data.Radius?[0] ?? (bare ? 0f : ButtonElement.ButtonRadius);
+			if (!bare && data.State == nameof(ElementStates.Disabled))
 			{
-				float drawn = data.Radius?[0] ?? ButtonElement.ButtonRadius;
-				return drawn == ButtonElement.ButtonRadius ? null : new BareLook { Radius = drawn };
+				return radius == ButtonElement.ButtonRadius ? null : new ButtonLook { Radius = radius };
 			}
 
 			Token? fill = PageFromData.TokenOf(data, "fill");
-			Token? border = PageFromData.TokenOf(data, "border");
-			Token? ink = PageFromData.TokenOf(data, "text") ?? PageFromData.DrawnParts(data).Select(d => PageFromData.TokenOf(d, "text")).FirstOrDefault(t => t.HasValue);
-			bool generic = (fill ?? Token.ButtonBack) == Token.ButtonBack && (border ?? Token.ButtonBorder) == Token.ButtonBorder && (ink ?? Token.ButtonText) == Token.ButtonText;
-			return generic ? null : new BareLook { Fill = fill, Border = border, Radius = data.Radius?[0] ?? ButtonElement.ButtonRadius, Ink = ink };
+			// A bare button's border as a box draws it, side by side where its sides differ; a Normal button's all round
+			(Token? border, (float Width, Token Ink)?[] sides) = bare ? PageFromData.BorderOf(data, PageFromData.TokenOf(data, "border")) : (PageFromData.TokenOf(data, "border"), null);
+			Token? parts = PageFromData.DrawnParts(data).Select(d => PageFromData.TokenOf(d, "text")).FirstOrDefault(t => t.HasValue);
+			// A bare button's glyph takes its drawn icon's ink; a Normal button's text its own, else its drawn parts'
+			Token? ink = bare ? parts : PageFromData.TokenOf(data, "text") ?? parts;
+			bool none = bare
+				? fill == null && border == null && sides == null
+				: (fill ?? Token.ButtonBack) == Token.ButtonBack && (border ?? Token.ButtonBorder) == Token.ButtonBorder && (ink ?? Token.ButtonText) == Token.ButtonText;
+			return none ? null : new ButtonLook { Fill = fill, Border = border, Sides = sides, Radius = radius, Ink = ink };
 		}
+
+		// The parts a kind draws itself, in reading order
 
 		private static IEnumerable<ElementData> DrawnParts(ElementData data)
 		{
@@ -172,31 +174,36 @@ namespace EveOPreview.View.Windowless
 		}
 
 		/// <summary>
-		/// A part its owner's kind draws itself, drawn see-through in the record (R-48): draws it at that opacity while disabled, as the
-		/// record draws it in a disabled owner (02's .cmb.dis .csw and .chip.dis .cd at 0.35). The side menu's bar is the press animation's
-		/// own (MenuItemElement's frames, the drawing's values: EngineRound6StillsTests). Any other is refused: its kind doesn't draw it
-		/// see-through
+		/// A part its owner's kind draws itself, drawn see-through in the record (R-48): draws it at that opacity while disabled, as the record
+		/// draws it in a disabled owner (02's .cmb.dis .csw and .chip.dis .cd at 0.35). The side menu's bar is the press animation's own
+		/// (MenuItemElement's frames, the drawing's values: EngineRound6StillsTests). Any other is refused: its kind doesn't draw it
+		/// see-through. madeOf: the element built for an owner's record (a state of ViewStates other than the one it builds: the element at the
+		/// place), or null for the element built of the record itself (built.Elements)
 		/// </summary>
-		private static void TakePartOpacity(ViewData view, Built built)
+		internal static void TakePartOpacity(ViewData view, Built built, Func<ElementData, Element> madeOf = null)
 		{
 			foreach (ElementData part in view.Elements.Where(e => e.DrawnBy != null && e.Opacity != null))
 			{
 				ElementData owner = view.Elements.FirstOrDefault(e => e.Name == part.DrawnBy);
-				if (PageFromData.InFurniture(owner))
+				if (owner != null && PageFromData.NeverBuilt(owner, built))
 				{
-					// The mock-up document's own (02's specimen rows): no element of its owner is built, nor of it
+					// No element of its owner is built, nor of it: the mock-up document's own (02's specimen rows), a list's sample row (the
+					// template is built in its place, README 8.8) or a record left out (Built.LeaveOut: a table's recorded body rows)
 					continue;
 				}
 
-				Element made = owner != null && built.Elements.TryGetValue(owner.Key, out Element element) ? element : null;
+				Element made = owner == null ? null : madeOf != null ? madeOf(owner) : built.Elements.TryGetValue(owner.Key, out Element element) ? element : null;
 				(float Dark, float Light) opacity = (part.Opacity[0], part.Opacity[1]);
 				string stem = part.Name.Split('#')[0];
+				// Drawn disabled in its record (built disabled of it, PageFromData.Create); in another state the element at its place may be
+				// built of an enabled record, and takes the look for the state that greys it
+				bool disabled = owner?.State == nameof(ElementStates.Disabled);
 				switch (made)
 				{
-					case DropDownElement box when stem == "csw" && !box.Enabled:
+					case DropDownElement box when stem == "csw" && disabled:
 						box.DisabledSquareOpacity = opacity;
 						break;
-					case ChipElement chip when stem == "cd" && !chip.Enabled:
+					case ChipElement chip when stem == "cd" && disabled:
 						chip.DisabledDotOpacity = opacity;
 						break;
 					case MenuItemElement _ when stem == "bar":
@@ -209,11 +216,14 @@ namespace EveOPreview.View.Windowless
 
 		// Whether a node is the mock-up document's furniture or stands in it; internal for EngineRound6OpacityTests (test seam), which skips the
 		// same nodes
-		internal static bool InFurniture(ElementData data)
+		internal static bool InFurniture(ElementData data) => PageFromData.SelfOrAncestor(data, walk => walk.Furniture);
+
+		// Whether a node or one of its ancestors meets the test
+		private static bool SelfOrAncestor(ElementData data, Func<ElementData, bool> test)
 		{
 			for (ElementData walk = data; walk != null; walk = walk.Parent)
 			{
-				if (walk.Furniture)
+				if (test(walk))
 				{
 					return true;
 				}
@@ -221,6 +231,15 @@ namespace EveOPreview.View.Windowless
 
 			return false;
 		}
+
+		// Whether a record is never built as an element of its own, by the rules PageFromData.Add skips records by: the document's furniture, a
+		// part its owner draws, a record left out, or a list's sample row (its template is built instead) while sample rows aren't built
+		private static bool NeverBuilt(ElementData data, Built built) =>
+			PageFromData.SelfOrAncestor(data, walk => walk.Furniture || walk.DrawnBy != null || (built.LeaveOut?.Invoke(walk) ?? false)
+				|| (!built.SampleRows && walk.Kind == nameof(ElementKind.ListRow) && walk.Parent != null && PageFromData.UnderList(walk)));
+
+		// Whether a row stands under a list box (its template's row, PageFromData.Add), not under a plain box (01's hk-row under hk-list)
+		private static bool UnderList(ElementData row) => PageFromData.SelfOrAncestor(row.Parent, list => list.Kind == nameof(ElementKind.ListBox));
 
 		/// <summary>
 		/// A viewport the view draws scrolled (03's scrolled view: ms-scroll-inner by 101.39 px): the scrolling body in it starts scrolled as

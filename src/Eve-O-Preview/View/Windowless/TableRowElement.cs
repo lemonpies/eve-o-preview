@@ -14,7 +14,7 @@ namespace EveOPreview.View.Windowless
 	/// presses it (its tick included) its cells take 00's row hover and pressed fills (00:569-570, table.grid tr.hov td and tr.prs td, the
 	/// alternate row's alike); a table without tick cells is as before
 	/// </summary>
-	public sealed class TableRowElement : Element
+	public sealed class TableRowElement : Element, IDraggableRow
 	{
 		private readonly TableRows _table;
 
@@ -35,6 +35,17 @@ namespace EveOPreview.View.Windowless
 
 		/// <summary>Whether it is dragged and painted in its place: its dashed ghost (00's tr.ghost td).</summary>
 		internal bool LeftBehind => (this.State & ElementStates.Dragging) != 0 && !this.Lifted;
+
+		// A dragged table row: itself lifted; its ghost always dashed; its drop line where its table puts it; its own table its frame
+		Element IDraggableRow.LiftedElement => this;
+
+		bool IDraggableRow.Lifted => this.Lifted;
+
+		bool IDraggableRow.DashedGhost => this.LeftBehind;
+
+		RectangleF IDraggableRow.DropLine(Element target, PointF point) => this._table.DropLine(this, target, point);
+
+		bool IDraggableRow.InOwn(Element target) => this._table.IsFrame(target);
 
 		/// <summary>The row's key (TableRow.Key).</summary>
 		public string Key { get; }

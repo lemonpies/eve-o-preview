@@ -27,6 +27,19 @@ namespace EveOPreview.View.Windowless
 		/// <summary>Each variant's drawn row, in the record's order.</summary>
 		public IReadOnlyList<ElementData> Variants { get; }
 
+		// Each variant's parts by their names in every row (NamedParts), made the first time a row asks
+		private List<Dictionary<string, ElementData>> _partsIn;
+
+		/// <summary>
+		/// A part's record as a variant draws it (a row places its parts where its own variant draws them), or null where the variant draws none
+		/// of that name
+		/// </summary>
+		internal ElementData PartIn(RowTemplatePart part, int variant)
+		{
+			this._partsIn ??= this.Variants.Select(row => RowTemplate.NamedParts(row).GroupBy(p => p.Name).ToDictionary(g => g.Key, g => g.First().Data)).ToList();
+			return this._partsIn[variant].TryGetValue(part.Name, out ElementData data) ? data : null;
+		}
+
 		/// <summary>The union of the variants' parts, in paint order.</summary>
 		public IReadOnlyList<RowTemplatePart> Parts { get; }
 
