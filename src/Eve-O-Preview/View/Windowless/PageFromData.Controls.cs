@@ -106,6 +106,12 @@ namespace EveOPreview.View.Windowless
 				? fill == null && border == null && sides == null
 				: (fill ?? Token.ButtonBack) == Token.ButtonBack && (border ?? Token.ButtonBorder) == Token.ButtonBorder && (ink ?? Token.ButtonText) == Token.ButtonText
 					&& radius == ButtonElement.ButtonRadius;
+			if (none && bare && data.Radius != null && radius != ButtonElement.BareRadius && data.Tokens.Values.Contains("state"))
+			{
+				// a bare button drawn only in a pointer's state (02's picked file's .fx.hov, .fx.prs: its colours the state's): its radius as drawn
+				return new ButtonLook { Radius = radius };
+			}
+
 			return none ? null : new ButtonLook { Fill = fill, Border = border, Sides = sides, Radius = radius, Ink = ink };
 		}
 
@@ -339,6 +345,11 @@ namespace EveOPreview.View.Windowless
 			if (column != null && column.BoxValues != null && column.Box.Width > 0f)
 			{
 				box.ArrowColumn = column.Box.Width;
+			}
+			else if (column == null && data.Kind == nameof(ElementKind.NumberBox) && PageFromData.DrawnParts(data).Any(d => PageFromData.HasClass(d, "nv")))
+			{
+				// its value drawn with no arrow column beside it (02's size boxes, .num holding its .nv alone): a box with no arrows
+				box.ArrowColumn = 0f;
 			}
 
 			// The column's look as its record names it, drawn enabled: its fill and line, its glyph its own text colour or its arrows' (00's

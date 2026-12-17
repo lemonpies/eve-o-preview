@@ -303,6 +303,12 @@ namespace EveOPreview.View.Windowless
 		/// </summary>
 		public (float Dark, float Light)? DisabledDotOpacity { get; set; }
 
+		/// <summary>
+		/// The fill, border and text its record draws it in while disabled, on or off as drawn (02's .chip.dis: PageFromData.TakeDisabledLook),
+		/// each over the chip's look in that state where the record names it; null where the record draws it never disabled
+		/// </summary>
+		public (bool On, Token? Fill, Token? Border, Token? Text)? DisabledLook { get; set; }
+
 		public bool On
 		{
 			get => this._on;
@@ -354,6 +360,13 @@ namespace EveOPreview.View.Windowless
 				? (Token.ChipOnBack, Token.ChipOnBorder, Token.ChipOnText)
 				: (Token.ChipBack, Token.ChipBorder, Token.ChipText);
 			(back, border, text) = Palette.Resolve(ElementKind.Chip, this._on ? "On" : "Off", this.State, back, border, text);
+			if (!this.IsLive && this.DisabledLook is var greyed && greyed.HasValue && greyed.Value.On == this._on)
+			{
+				back = greyed.Value.Fill ?? back;
+				border = greyed.Value.Border ?? border;
+				text = greyed.Value.Text ?? text;
+			}
+
 			context.Box(b, ChipRadius, back, border);
 			RectangleF dot = new RectangleF(b.Left + BorderWidth + Padding, b.Top + ((b.Height - Dot) / 2f), Dot, Dot);
 			Rectangle device = context.Device(dot);

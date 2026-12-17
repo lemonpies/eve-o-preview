@@ -279,6 +279,12 @@ namespace EveOPreview.View.Windowless
 		/// <summary>A text box in a table cell (.clbl-field), drawn as its page's grid draws it, or null; an empty one shows its words in the cell's colour.</summary>
 		public GridCell Cell { get; set; }
 
+		/// <summary>
+		/// The fill, border and text its record draws it in while disabled (PageFromData.TakeDisabledLook), each over 00's .tb.dis look; null
+		/// where the record names none
+		/// </summary>
+		public (Token? Fill, Token? Border, Token? Text) DisabledLook { get; set; }
+
 		/// <summary>The text stands at the room's right while it fits (a number box's value, .nv "justify-content: flex-end").</summary>
 		protected virtual bool RightAligned => false;
 
@@ -301,6 +307,14 @@ namespace EveOPreview.View.Windowless
 
 			// Disabled: 00's .tb.dis (its own colours, not the button's), with no caret (README section 6)
 			(Ink fill, Ink border, Ink text) = Palette.Resolve(ElementKind.TextField, "Plain", states, Token.InputBack, Token.InputBorder, Token.InputText);
+			if (disabled)
+			{
+				// the record's own disabled look, where it draws the field disabled (02's .tb.dis text), each over 00's
+				fill = this.DisabledLook.Fill ?? fill;
+				border = this.DisabledLook.Border ?? border;
+				text = this.DisabledLook.Text ?? text;
+			}
+
 			context.Box(this.Bounds, FieldRadius, fill, border);
 			return text;
 		}

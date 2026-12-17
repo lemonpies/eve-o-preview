@@ -455,7 +455,15 @@ namespace EveOPreview.View.Windowless
 
 		public ListBoxElement List => this.Parent as ListBoxElement;
 
-		public bool Selected => this.List != null && this.List.SelectedIndex >= 0 && this.List.SelectedIndex < this.List.Rows.Count && ReferenceEquals(this.List.Rows[this.List.SelectedIndex], this);
+		/// <summary>
+		/// A row that stands in no list drawn selected (a sheet of sample controls: the specimen's .st-row.sel); a test seam: only tests set it,
+		/// and a row in a list is selected by its list alone
+		/// </summary>
+		public bool SelectedAlone { get; set; }
+
+		public bool Selected => this.List != null
+			? this.List.SelectedIndex >= 0 && this.List.SelectedIndex < this.List.Rows.Count && ReferenceEquals(this.List.Rows[this.List.SelectedIndex], this)
+			: this.SelectedAlone;
 
 		protected override ElementStates OwnStates => this.Selected ? ElementStates.Selected : ElementStates.None;
 

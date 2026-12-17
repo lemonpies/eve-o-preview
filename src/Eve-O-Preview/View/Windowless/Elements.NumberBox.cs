@@ -67,7 +67,7 @@ namespace EveOPreview.View.Windowless
 
 		public NumberBoxStyle Style { get; }
 
-		/// <summary>The arrow column's width: 15 (01, 02), 14 (07), 13 (03).</summary>
+		/// <summary>The arrow column's width: 15 (01, 02), 14 (07), 13 (03); 0 for a box drawn with no arrows (02's size boxes).</summary>
 		public float ArrowColumn { get; set; }
 
 		/// <summary>
@@ -298,6 +298,11 @@ namespace EveOPreview.View.Windowless
 					? (Token.NumberArrowDisabledBack, Token.NumberArrowDisabledLine, Token.NumberArrowDisabledGlyph)
 					: this.RecordedArrows ?? (Token.NumberArrowBack, Token.NumberArrowLine, Token.NumberArrowGlyph);
 			context.Box(this.Bounds, FieldRadius, back, border);
+			if (this.ArrowColumn <= 0f)
+			{
+				// a box drawn with no arrow column (02's size boxes: .num with its .nv alone) has no arrows to draw
+				return text;
+			}
 
 			// The column inside the box's rounded border (the mock-up's "overflow: hidden" with radius 5)
 			Rectangle inside = Rectangle.Inflate(context.Device(this.Bounds), -context.Hairline, -context.Hairline);
