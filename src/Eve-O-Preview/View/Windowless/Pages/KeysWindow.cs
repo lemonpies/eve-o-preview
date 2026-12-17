@@ -32,8 +32,6 @@ namespace EveOPreview.View.Windowless.Pages
 		private const string HeldLineId = "kmsg.err:d73c85b6a1";
 
 		// The title's rows: "Keys of {0}" with the list's label row, and a cycle group's two lists (D6)
-		// The record's list rows pad their right side by 10 (klist-row pad=0/10/0/10)
-		private const float RowPadding = 10f;
 		internal const string TitleRow = "71543dd264";
 		internal const string ForwardTitleRow = "6e4b6ef0f5";
 		internal const string BackwardTitleRow = "0713b0697a";
@@ -73,7 +71,6 @@ namespace EveOPreview.View.Windowless.Pages
 				this._list.Remove(stray);
 			}
 			this._rows = new KeyedRows(this._list, this.MakeRow, index => index % 2 == 1);
-			this.Canvas.LayoutDone += (sender, e) => this.WidenKeys();
 			this.Bound();
 		}
 

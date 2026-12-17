@@ -85,21 +85,22 @@ namespace EveOPreview.View.Windowless
 			LabelElement label when label.IsCut => label.NamePart ?? label.Text,
 			KeyBoxElement key when key.IsCut => key.Value,
 			DropDownElement drop when drop.IsCut => drop.Value,
+			BoxElement box => box.CutText(),
 			_ => null,
 		};
 
-		// A name's row is its list row (the drawing's .tt-row), else the name itself; a key box's is the box itself: no drawing puts a key's tip,
-		// so it takes 00's place under the box as under a row
+		// A name's row is its list row or table row (the drawing's .tt-row), else the name itself (a label, or a table cell's box with a cut
+		// name); a key box's is the box itself: no drawing puts a key's tip, so it takes 00's place under the box as under a row
 		private static Element RowOf(Element element)
 		{
-			if (element is not LabelElement)
+			if (element is not LabelElement && element is not BoxElement)
 			{
 				return element;
 			}
 
 			for (Element walk = element.Parent; walk != null; walk = walk.Parent)
 			{
-				if (walk is ListRowElement)
+				if (walk is ListRowElement || walk is TableRowElement)
 				{
 					return walk;
 				}
@@ -110,7 +111,8 @@ namespace EveOPreview.View.Windowless
 
 		// A cut text the keyboard focus shows, while the keyboard is in use (README section 2's cut-name rule: the full text on hover or keyboard
 		// focus, while it is cut): a focused key box's own key (also while it captures, when it draws no ring: its key stays drawn, README
-		// section 6), else a cut user-data name inside the focused element's mark
+		// section 6), else a cut name inside the focused element's mark: a user-data label, a label whose name run is cut (01's title, CutRun),
+		// or a table cell's box whose name is cut (TextCutInset)
 		private Element FocusedCutText()
 		{
 			if (this.FocusVisible && this._focused is KeyBoxElement key)
@@ -128,7 +130,12 @@ namespace EveOPreview.View.Windowless
 				return null;
 			}
 
-			return this._focused.Descendants().OfType<LabelElement>().FirstOrDefault(l => l.IsShown && l.UserData && l.IsCut && target.Bounds.Contains(l.Bounds));
+			return this._focused.Descendants().FirstOrDefault(e => e.IsShown && target.Bounds.Contains(e.Bounds) && e switch
+			{
+				LabelElement l => (l.UserData || l.CutRun != null) && l.IsCut,
+				BoxElement b => b.IsCut,
+				_ => false,
+			});
 		}
 
 		// Brings the tooltip's window in step with the name the tooltip shows now, when the pointer, the focus, the keyboard's use, a name, the

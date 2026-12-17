@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
+using EveOPreview.View.Windowless.Layout;
 
 namespace EveOPreview.View.Windowless
 {
@@ -71,6 +72,35 @@ namespace EveOPreview.View.Windowless
 
 		/// <summary>The part of the box's text that is names: only it is cut, the words around it stay whole (a).</summary>
 		public string TextNamePart { get; set; }
+
+		/// <summary>Whether the box's user-data text is cut now (TextCutInset), as Paint cuts it.</summary>
+		public bool IsCut => this.CutText() != null;
+
+		/// <summary>
+		/// The cut-name tooltip's text while the box's user-data text is cut: its names (TextNamePart) where it has them, else its whole text;
+		/// null while it is whole or never cut
+		/// </summary>
+		internal string CutText()
+		{
+			Canvas canvas = this.Canvas;
+			if (!this.TextCutInset.HasValue || this.LayoutLines == null || canvas == null)
+			{
+				return null;
+			}
+
+			float scale = canvas.EngineScale;
+			string language = canvas.Language ?? EngineFonts.CurrentLanguage;
+			float cutAt = this.Bounds.Right - this.TextCutInset.Value;
+			foreach (LayoutRun run in this.LayoutLines.SelectMany(l => l.Runs).Where(r => r.Text != null))
+			{
+				if (MockupText.IsCut(run.Text, EngineFonts.Get(run.Role, scale, language), (cutAt - run.TextLeft) * scale))
+				{
+					return !string.IsNullOrEmpty(this.TextNamePart) && run.Text.Contains(this.TextNamePart, StringComparison.Ordinal) ? this.TextNamePart : run.Text;
+				}
+			}
+
+			return null;
+		}
 
 		/// <summary>The box's text is struck through, as the record's text.strike says (a forgotten row's name).</summary>
 		public bool TextStrike { get; set; }

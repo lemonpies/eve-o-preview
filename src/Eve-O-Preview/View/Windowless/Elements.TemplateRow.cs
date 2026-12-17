@@ -126,20 +126,61 @@ namespace EveOPreview.View.Windowless
 
 		protected override void BoundsChanged()
 		{
+			List<(Element Part, RectangleF Box, ElementData Row)> placed = new List<(Element Part, RectangleF Box, ElementData Row)>();
 			foreach ((Element part, RowTemplatePart template) in this._parts)
 			{
-				// Each part where the drawn row its data is from draws it
-				RectangleF drawn = template.Row.Box;
+				// Each part where the row's own variant draws it, else where the drawn row its data is from draws it
+				ElementData own = this._template.PartIn(template, this._variant);
+				ElementData row = own != null ? this._template.Variants[this._variant] : template.Row;
+				RectangleF drawn = row.Box;
 				float grown = this.Bounds.Width - drawn.Width;
-				RectangleF box = template.Data.Box;
+				RectangleF box = (own ?? template.Data).Box;
 				float left = box.X - drawn.X;
 				// a filled pill (a label the record fills: 04's .cbadge) keeps its drawn width at its side, as a box does; another text
 				// stretches with the row (the pill grew by the gutter's width in a list without one)
-				bool text = template.Data.Text != null && template.Data.Kind != nameof(ElementKind.Button) && !template.Data.Tokens.ContainsKey("fill");
+				bool text = TemplateRowElement.Grows(template);
 				bool right = !text && box.X + (box.Width / 2f) > drawn.X + (drawn.Width / 2f);
 				float x = right ? this.Bounds.Right - (drawn.Right - box.X) : this.Bounds.X + left;
 				float width = text ? Math.Max(0f, box.Width + grown) : box.Width;
 				part.Bounds = new RectangleF(x, this.Bounds.Y + (box.Y - drawn.Y), width, box.Height);
+				placed.Add((part, box, row));
+			}
+
+			this.WidenCutTexts(placed);
+		}
+
+		// A text part that grows with the row (not a button, not a filled pill)
+		private static bool Grows(RowTemplatePart template)
+		{
+			return template.Data.Text != null && template.Data.Kind != nameof(ElementKind.Button) && !template.Data.Tokens.ContainsKey("fill");
+		}
+
+		// A text the page gave a part (user data: a key of the player's) that its drawn width cuts takes the room up to the nearest part shown on
+		// its right on its line, the drawn gap kept, else up to the row's inside (its right padding and border), so it is cut only where the row
+		// ends (in place of the Keys… window's own widening). A recorded text keeps its drawn bounds
+		private void WidenCutTexts(List<(Element Part, RectangleF Box, ElementData Row)> placed)
+		{
+			foreach ((Element part, RectangleF box, ElementData row) in placed)
+			{
+				if (!(part is LabelElement { UserData: true } label) || !part.Visible || !TemplateRowElement.Grows(this._parts.First(p => ReferenceEquals(p.Part, part)).Data) || !label.IsCut)
+				{
+					continue;
+				}
+
+				float room = this.Bounds.Right - (row.PadAt(1) + row.BorderAt(1));
+				foreach ((Element other, RectangleF otherBox, ElementData _) in placed)
+				{
+					if (!ReferenceEquals(other, part) && other.Visible && otherBox.X >= box.Right && otherBox.Top < box.Bottom && otherBox.Bottom > box.Top)
+					{
+						room = Math.Min(room, other.Bounds.Left - (otherBox.X - box.Right));
+					}
+				}
+
+				RectangleF bounds = part.Bounds;
+				if (room - bounds.X > bounds.Width)
+				{
+					part.Bounds = new RectangleF(bounds.X, bounds.Y, room - bounds.X, bounds.Height);
+				}
 			}
 		}
 

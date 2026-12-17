@@ -302,29 +302,6 @@ namespace EveOPreview.View.Windowless.Pages
 			throw new InvalidOperationException("the list's record draws no " + wanted);
 		}
 
-		// A row's span is as wide as the record draws it for the row's variant (the union of the variants gives it the first one's width, and each
-		// layout pass gives it back); a key of the player's that the box cuts gets the row's inside (the row's 10 px padding), so it is cut only
-		// where the row ends. This follows every layout pass (Canvas.LayoutDone)
-		private void WidenKeys()
-		{
-			foreach (TemplateRowElement row in this._list.Rows.OfType<TemplateRowElement>())
-			{
-				if (!(row.Part("span") is LabelElement text))
-				{
-					continue;
-				}
-
-				float drawn = this._template.Variants[row.Variant].Descendants().First(d => d.Kind == nameof(ElementKind.Label)).Box.Width;
-				float width = Math.Max(drawn, text.Bounds.Width);
-				text.Bounds = new RectangleF(text.Bounds.X, text.Bounds.Y, width, text.Bounds.Height);
-				float inside = row.Bounds.Right - KeysWindow.RowPadding - text.Bounds.X;
-				if (text.IsCut && inside > text.Bounds.Width)
-				{
-					text.Bounds = new RectangleF(text.Bounds.X, text.Bounds.Y, inside, text.Bounds.Height);
-				}
-			}
-		}
-
 		// Each row as the record draws it: the selected row's bold name, a key Windows refused in the danger colours (D13)
 		private void StyleRows()
 		{
@@ -382,7 +359,6 @@ namespace EveOPreview.View.Windowless.Pages
 			}
 
 			this.StyleRows();
-			this.WidenKeys();
 		}
 
 		/// <summary>One line of the message and what says it: the drawn element, the row of its text and that row's arguments.</summary>
