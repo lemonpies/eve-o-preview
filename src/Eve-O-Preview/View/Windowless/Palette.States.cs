@@ -80,6 +80,10 @@ namespace EveOPreview.View.Windowless
 			[(ElementKind.Button, "DialogClose", StateSlot.Hover)] = new StateLook { Fill = S(196, 43, 28, 196, 43, 28), Text = S(255, 255, 255, 255, 255, 255) },
 			// 00:4560, light 00:4687 (.ms-x-btn.prs)
 			[(ElementKind.Button, "DialogClose", StateSlot.Pressed)] = new StateLook { Fill = S(162, 34, 22, 162, 34, 22), Text = S(255, 232, 232, 255, 232, 232) },
+			// 02-previews-greyed-states-and-picked-file 255, light 361 (.file-tb .fx.hov): the picked file's clear button
+			[(ElementKind.Button, "FileClear", StateSlot.Hover)] = new StateLook { Fill = S(92, 54, 58, 254, 226, 226), Text = S(255, 220, 220, 185, 28, 28) },
+			// 02-previews-dummy-preview-and-picked-file-states 168, light 171 (.file-tb .fx.prs)
+			[(ElementKind.Button, "FileClear", StateSlot.Pressed)] = new StateLook { Fill = S(58, 30, 34, 248, 182, 182), Border = S(146, 72, 78, 153, 27, 27), Text = S(242, 192, 196, 127, 29, 29) },
 			// 00:3236, light 00:3419 (.dd-item.hov)
 			[(ElementKind.ListRow, "Popup", StateSlot.Hover)] = new StateLook { Fill = S(52, 56, 64, 238, 243, 248), Text = S(255, 255, 255, 15, 23, 42) },
 			// 00:3514, light 00:3566 (.thumb)

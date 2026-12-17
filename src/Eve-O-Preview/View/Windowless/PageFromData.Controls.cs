@@ -30,7 +30,8 @@ namespace EveOPreview.View.Windowless
 		/// The state looks a recorded element takes where 00 draws its class apart (R-124): a small icon button (.btn.ico-xs) takes 04's (00
 		/// section 1, "04 .ico-xs"), 07's its own (00's .i07: its hover and pressed are 07's .btn's, its greyed look its own), 03's are its
 		/// .btn's (00's .i03); a check box, key box or text box in a table cell (.cell-cb, .hk-cell, .clbl-field) is a grid cell (GridCell,
-		/// step 6): 07's look on 07, 03's elsewhere (01's .p03-card cells are 03's), by its row (tr.sel, tr.off)
+		/// step 6): 07's look on 07, 03's elsewhere (01's .p03-card cells are 03's), by its row (tr.sel, tr.off); 02's picked file's clear
+		/// button (.fx) its own (FileClear)
 		/// </summary>
 		private static void TakeLookVariant(Element element, ElementData data, Built built)
 		{
@@ -38,6 +39,13 @@ namespace EveOPreview.View.Windowless
 			if (element is ButtonElement button && PageFromData.HasClass(data, "ico-xs") && button.Style == ButtonStyle.Normal)
 			{
 				button.LookVariant = page.StartsWith("04-", StringComparison.Ordinal) ? "IconXs" : page.StartsWith("07-", StringComparison.Ordinal) ? "IconXs07" : null;
+				return;
+			}
+
+			if (element is ButtonElement clear && PageFromData.HasClass(data, "fx") && clear.Style == ButtonStyle.Bare)
+			{
+				// the picked file's clear button (02's .file-tb .fx): its own hover and press, not a window close button's
+				clear.LookVariant = "FileClear";
 				return;
 			}
 
