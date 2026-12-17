@@ -246,8 +246,9 @@ namespace EveOPreview.View.Windowless.Pages
 			// The settings search is the top bar's only, never a box of the page host (page 04's Add to group box is the page's own)
 			Element topBar = Find<BoxElement>(TopBarName);
 			List<Element> drawnSearch = this._canvas.Elements.OfType<TextFieldElement>().Where(b => b.Name.StartsWith(SearchBoxName, StringComparison.Ordinal) && SettingsShell.IsIn(b, topBar)).Cast<Element>().ToList();
-			// A page's record draws the magnifier at rest where the shell's draws the box open (06-profiles' tb-btn): it takes the box the same way
-			if (drawnSearch.Count == 0 && this._view.Name == "page" && Find<ButtonElement>(MagnifierName) is ButtonElement drawnMagnifier && SettingsShell.IsIn(drawnMagnifier, topBar))
+			// A page's record draws the magnifier at rest where the shell's draws the box open (06-profiles' tb-btn): it takes the box the same way,
+			// in each page view a page is built from (02's second tab, on a canvas of its own)
+			if (drawnSearch.Count == 0 && this._view.Kind == "page" && Find<ButtonElement>(MagnifierName) is ButtonElement drawnMagnifier && SettingsShell.IsIn(drawnMagnifier, topBar))
 			{
 				drawnSearch.Add(drawnMagnifier);
 			}
@@ -286,12 +287,11 @@ namespace EveOPreview.View.Windowless.Pages
 
 		// The view page draws the box open (state 1a, the prompt and the caret): at rest the window shows the magnifier in its place, the box
 		// the engine's search box over it (SearchBoxElement). A view that draws the box typed (2a, 3a) keeps it as drawn, its word the query. A
-		// page's record draws the magnifier itself: it is put in the same place the same way
+		// page's record draws the magnifier itself, in each of its page views: it is put in the same place the same way
 		private void BindSearch(Element drawn)
 		{
-			if (this._view.Name != "page")
+			if (this._view.Name != "page" && drawn is TextFieldElement typed)
 			{
-				TextFieldElement typed = (TextFieldElement)drawn;
 				typed.ValueChanged += (sender, e) => this.SearchQueryChanged?.Invoke(typed.Value);
 				return;
 			}
