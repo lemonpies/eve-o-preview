@@ -78,12 +78,12 @@ namespace EveOPreview.View.Windowless
 			foreach (ViewData view in views)
 			{
 				states._places[view] = ViewStates.Places(view);
-				// What PageFromData takes of a view after building it, the drawn scroll (TakeDrawnScroll) and a part's see-through look
-				// (TakePartOpacity), is taken of the view it builds only: no other view may draw them
-				ElementData taken = view == start ? null : view.Elements.FirstOrDefault(e => e.Scrolled.HasValue || (e.DrawnBy != null && e.Opacity != null));
+				// The drawn scroll PageFromData takes of a view after building it (TakeDrawnScroll) is taken of the view it builds only: no other
+				// view may draw one. A part's see-through look (TakePartOpacity) is taken of every view below
+				ElementData taken = view == start ? null : view.Elements.FirstOrDefault(e => e.Scrolled.HasValue);
 				if (taken != null)
 				{
-					throw new NotSupportedException(view.Name + ": " + taken.Name + " is drawn scrolled or see-through in a state other than the first, which the states don't carry");
+					throw new NotSupportedException(view.Name + ": " + taken.Name + " is drawn scrolled in a state other than the first, which the states don't carry");
 				}
 			}
 
@@ -94,6 +94,13 @@ namespace EveOPreview.View.Windowless
 			foreach (ViewData view in views.Where(v => v != start))
 			{
 				states.AddDrawnOnlyIn(view, order);
+			}
+
+			// A part another state draws see-through in its greyed owner (02's .csw and .cd): the element at the place draws it so
+			foreach (ViewData view in views.Where(v => v != start))
+			{
+				Dictionary<ElementData, string> placeOf = states._places[view].ToDictionary(p => p.Value, p => p.Key);
+				PageFromData.TakePartOpacity(view, built, owner => placeOf.TryGetValue(owner, out string place) ? states.ElementAt(place) : null);
 			}
 
 			// Reading order: each element where its own view's document has it (an element of another view after the place before it there)

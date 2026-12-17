@@ -172,31 +172,36 @@ namespace EveOPreview.View.Windowless
 		}
 
 		/// <summary>
-		/// A part its owner's kind draws itself, drawn see-through in the record (R-48): draws it at that opacity while disabled, as the
-		/// record draws it in a disabled owner (02's .cmb.dis .csw and .chip.dis .cd at 0.35). The side menu's bar is the press animation's
-		/// own (MenuItemElement's frames, the drawing's values: EngineRound6StillsTests). Any other is refused: its kind doesn't draw it
-		/// see-through
+		/// A part its owner's kind draws itself, drawn see-through in the record (R-48): draws it at that opacity while disabled, as the record
+		/// draws it in a disabled owner (02's .cmb.dis .csw and .chip.dis .cd at 0.35). The side menu's bar is the press animation's own
+		/// (MenuItemElement's frames, the drawing's values: EngineRound6StillsTests). Any other is refused: its kind doesn't draw it
+		/// see-through. madeOf: the element built for an owner's record (a state of ViewStates other than the one it builds: the element at the
+		/// place), or null for the element built of the record itself (built.Elements)
 		/// </summary>
-		private static void TakePartOpacity(ViewData view, Built built)
+		internal static void TakePartOpacity(ViewData view, Built built, Func<ElementData, Element> madeOf = null)
 		{
 			foreach (ElementData part in view.Elements.Where(e => e.DrawnBy != null && e.Opacity != null))
 			{
 				ElementData owner = view.Elements.FirstOrDefault(e => e.Name == part.DrawnBy);
-				if (PageFromData.InFurniture(owner))
+				if (owner != null && PageFromData.NeverBuilt(owner, built))
 				{
-					// The mock-up document's own (02's specimen rows): no element of its owner is built, nor of it
+					// No element of its owner is built, nor of it: the mock-up document's own (02's specimen rows), a list's sample row (the
+					// template is built in its place, README 8.8) or a record left out (Built.LeaveOut: a table's recorded body rows)
 					continue;
 				}
 
-				Element made = owner != null && built.Elements.TryGetValue(owner.Key, out Element element) ? element : null;
+				Element made = owner == null ? null : madeOf != null ? madeOf(owner) : built.Elements.TryGetValue(owner.Key, out Element element) ? element : null;
 				(float Dark, float Light) opacity = (part.Opacity[0], part.Opacity[1]);
 				string stem = part.Name.Split('#')[0];
+				// Drawn disabled in its record (built disabled of it, PageFromData.Create); in another state the element at its place may be
+				// built of an enabled record, and takes the look for the state that greys it
+				bool disabled = owner?.State == nameof(ElementStates.Disabled);
 				switch (made)
 				{
-					case DropDownElement box when stem == "csw" && !box.Enabled:
+					case DropDownElement box when stem == "csw" && disabled:
 						box.DisabledSquareOpacity = opacity;
 						break;
-					case ChipElement chip when stem == "cd" && !chip.Enabled:
+					case ChipElement chip when stem == "cd" && disabled:
 						chip.DisabledDotOpacity = opacity;
 						break;
 					case MenuItemElement _ when stem == "bar":
@@ -214,6 +219,40 @@ namespace EveOPreview.View.Windowless
 			for (ElementData walk = data; walk != null; walk = walk.Parent)
 			{
 				if (walk.Furniture)
+				{
+					return true;
+				}
+			}
+
+			return false;
+		}
+
+		// Whether a record is never built as an element of its own, by the rules PageFromData.Add skips records by: the document's furniture, a
+		// part its owner draws, a record left out, or a list's sample row (its template is built instead) while sample rows aren't built
+		private static bool NeverBuilt(ElementData data, Built built)
+		{
+			for (ElementData walk = data; walk != null; walk = walk.Parent)
+			{
+				if (walk.Furniture || walk.DrawnBy != null || (built.LeaveOut?.Invoke(walk) ?? false))
+				{
+					return true;
+				}
+
+				if (!built.SampleRows && walk.Kind == nameof(ElementKind.ListRow) && walk.Parent != null && PageFromData.UnderList(walk))
+				{
+					return true;
+				}
+			}
+
+			return false;
+		}
+
+		// Whether a row stands under a list box (its template's row, PageFromData.Add), not under a plain box (01's hk-row under hk-list)
+		private static bool UnderList(ElementData row)
+		{
+			for (ElementData list = row.Parent; list != null; list = list.Parent)
+			{
+				if (list.Kind == nameof(ElementKind.ListBox))
 				{
 					return true;
 				}
