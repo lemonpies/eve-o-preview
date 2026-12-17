@@ -586,6 +586,15 @@ namespace EveOPreview.View.Windowless
 		/// </summary>
 		public Token? ArrowInk { get; set; }
 
+		/// <summary>
+		/// The height of the "▼"'s box the centred arrow is drawn for: the 8 px glyph's (01's, 05's and 06's .ca, 7.92 x 9.19). A record that draws
+		/// its "▼" in a smaller box (02's 7.5 px .ca, 7.44 x 8.63) draws its glyph at the box's top, the box's width wide (ArrowFillsPlace)
+		/// </summary>
+		public const float CentredArrowBoxHeight = 9.19f;
+
+		/// <summary>Whether the arrow takes its drawn box's place and width (its top, its width; the glyph's own proportions), not centred in it.</summary>
+		public bool ArrowFillsPlace { get; set; }
+
 		/// <summary>Disabled, its record's fill, border, .cv text and .ca "▼" where drawn (PageFromData.TakeDisabledLook), else 00's .cmb.dis.</summary>
 		public (Token? Fill, Token? Border, Token? Text, Token? Arrow) DisabledLook { get; set; }
 
@@ -852,8 +861,10 @@ namespace EveOPreview.View.Windowless
 				LayoutText.Draw(context, this.LayoutLines, text, null, item?.Text ?? string.Empty, this.CutValue && hasArrow ? placedArrow.Left - this.ArrowGap : 0f);
 				if (hasArrow)
 				{
-					// The glyph at its own size in the middle of the place the mock-up's "▼" stands in
-					RectangleF glyph = new RectangleF(placedArrow.Left + ((placedArrow.Width - IconRegistry.CrossWidth) / 2f), placedArrow.Top + ((placedArrow.Height - IconRegistry.DropArrowHeight) / 2f), IconRegistry.CrossWidth, IconRegistry.DropArrowHeight);
+					// The glyph at its own size in the middle of the place the mock-up's "▼" stands in, or at the place's top as wide as it
+					RectangleF glyph = this.ArrowFillsPlace
+						? new RectangleF(placedArrow.Left, placedArrow.Top, placedArrow.Width, placedArrow.Width * IconRegistry.DropArrowHeight / IconRegistry.CrossWidth)
+						: new RectangleF(placedArrow.Left + ((placedArrow.Width - IconRegistry.CrossWidth) / 2f), placedArrow.Top + ((placedArrow.Height - IconRegistry.DropArrowHeight) / 2f), IconRegistry.CrossWidth, IconRegistry.DropArrowHeight);
 					context.Icon(IconName.DropArrow, glyph, arrowInk);
 				}
 

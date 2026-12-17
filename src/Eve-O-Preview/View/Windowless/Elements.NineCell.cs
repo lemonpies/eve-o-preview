@@ -90,6 +90,13 @@ namespace EveOPreview.View.Windowless
 		// A canvas with no border (02's .dashed-host) clips its children at its edge, where its svg's outline is drawn; one with a border at Inner
 		internal override bool ClipsInsideHairline => this._border > 0f;
 
+		/// <summary>
+		/// The status bleed the canvas shows, as the preview draws it (PreviewDummyPainter.GlowPicture and DrawGlow: OverlayLayout.GlowPixels):
+		/// the status's look, the pulse's shape or the still one, and the share of the glow's alpha shown (the pulse's level, 1 at its top); null
+		/// for none. It is drawn inside the border, under the canvas's own drawings and its parts
+		/// </summary>
+		public (BleedLook Look, bool Pulse, double Level)? Bleed { get; set; }
+
 		/// <summary>The parts, in the order they stand in their cells.</summary>
 		public IReadOnlyList<Element> Parts => this._order;
 
@@ -250,6 +257,7 @@ namespace EveOPreview.View.Windowless
 			Rectangle inside = Rectangle.Intersect(clip, context.Device(this.Inner));
 			GraphicsState state = context.Graphics.Save();
 			context.Graphics.SetClip(inside, CombineMode.Intersect);
+			this.PaintBleed(context);
 			foreach (Element child in this.Children.Where(c => !this._kinds.ContainsKey(c)))
 			{
 				canvas.PaintChild(context, child, inside);
@@ -274,6 +282,26 @@ namespace EveOPreview.View.Windowless
 
 			context.Graphics.Restore(state);
 			return true;
+		}
+
+		// The bleed's glow over the canvas's inside, one pixel of it to one device pixel, as the preview draws it over its picture
+		private void PaintBleed(PaintContext context)
+		{
+			Rectangle device = context.Device(this.Inner);
+			if (!this.Bleed.HasValue || device.Width <= 0 || device.Height <= 0)
+			{
+				return;
+			}
+
+			(BleedLook look, bool pulse, double level) = this.Bleed.Value;
+			GraphicsState state = context.Graphics.Save();
+			context.Graphics.TranslateTransform(device.X, device.Y);
+			using (Bitmap glow = PreviewDummyPainter.GlowPicture(device.Size, look, pulse))
+			{
+				PreviewDummyPainter.DrawGlow(context.Graphics, glow, level);
+			}
+
+			context.Graphics.Restore(state);
 		}
 
 		// Where the part was: a label as .dprev-ghost (its dashed border and text in the ghost's orange, no outline), a box part faded with its
