@@ -100,6 +100,10 @@ namespace EveOPreview.View.Windowless.Layout
 			public bool Break;
 			// Drawn underlined (text.underline, or the run's own)
 			public bool Underline;
+			// A part of the text before it in another font (AddFontRuns): the same item of a flex box, no gap before it
+			public bool Continues;
+			// Its last piece ends where a piece of the whole text ends: a line may break after it (AddFontRuns)
+			public bool BreakAtEnd;
 		}
 
 		private readonly List<Segment> _segments = new List<Segment>();
@@ -183,7 +187,51 @@ namespace EveOPreview.View.Windowless.Layout
 				t = " " + t;
 			}
 
-			this._segments.Add(new Segment { Text = t, Role = role, Pieces = MockupText.BreakPieces(t).ToList(), Underline = this._underline });
+			this.AddFontRuns(t, role);
+		}
+
+		// A text as segments in the fonts the browser draws them in: an up or down triangle ("▲", "▼") inside other characters ("Drag or use
+		// ▲/▼") stands in Edge's fallback font for it, Arial (EngineFonts.RunFont of a run of symbols only), beside the rest, measured and drawn on
+		// its own, one item of a flex box; a line still breaks only where the whole text's pieces break. Any other text is one segment, as before
+		private void AddFontRuns(string t, FontRole role)
+		{
+			Segment current = null;
+			bool currentSymbols = false;
+			foreach (string piece in MockupText.BreakPieces(t))
+			{
+				int start = 0;
+				for (int i = 1; i <= piece.Length; i++)
+				{
+					bool symbols = TextRuns.IsTriangle(piece[start]);
+					if (i < piece.Length && TextRuns.IsTriangle(piece[i]) == symbols)
+					{
+						continue;
+					}
+
+					string part = piece.Substring(start, i - start);
+					if (current == null || symbols != currentSymbols)
+					{
+						if (current != null)
+						{
+							current.BreakAtEnd = start == 0;
+						}
+
+						current = new Segment { Text = string.Empty, Role = role, Pieces = new List<string>(), Underline = this._underline, Continues = current != null };
+						currentSymbols = symbols;
+						this._segments.Add(current);
+					}
+
+					current.Text += part;
+					current.Pieces.Add(part);
+					start = i;
+				}
+			}
+		}
+
+		// The two symbols a text's run is split at for their own font (AddFontRuns)
+		private static bool IsTriangle(char c)
+		{
+			return c == '\u25B2' || c == '\u25BC';
 		}
 
 		public static FontRole RoleOf(string role)
@@ -342,7 +390,7 @@ namespace EveOPreview.View.Windowless.Layout
 				{
 					string piece = segment.Pieces[i];
 					bool lastPiece = i == segment.Pieces.Count - 1;
-					atoms.Add(new Atom { Segment = segment, Piece = piece, BreakAfter = !lastPiece || piece.EndsWith(" ", StringComparison.Ordinal) });
+					atoms.Add(new Atom { Segment = segment, Piece = piece, BreakAfter = !lastPiece || segment.BreakAtEnd || piece.EndsWith(" ", StringComparison.Ordinal) });
 				}
 			}
 
@@ -371,7 +419,7 @@ namespace EveOPreview.View.Windowless.Layout
 					{
 						string measured = atom == null ? text.TrimEnd(' ') : text;
 						width += this.Measure(measured, current.Role) + current.Extra;
-						items++;
+						items += current.Continues ? 0 : 1;
 					}
 
 					current = atom?.Segment;
@@ -546,7 +594,7 @@ namespace EveOPreview.View.Windowless.Layout
 					text = text.TrimEnd(' ');
 				}
 
-				if (this._flex && items > 0)
+				if (this._flex && items > 0 && !segment.Continues)
 				{
 					x += this._gap;
 				}
@@ -563,7 +611,7 @@ namespace EveOPreview.View.Windowless.Layout
 					Underline = text.Length > 0 && segment.Underline,
 				});
 				x += width;
-				items++;
+				items += segment.Continues ? 0 : 1;
 			}
 
 			return line;
