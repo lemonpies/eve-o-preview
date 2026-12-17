@@ -201,6 +201,9 @@ namespace EveOPreview.View.Windowless
 				Place();
 			}
 
+			// A box the page put into the list, in the room the rows leave (RoomBox)
+			this.PlaceRoomBox();
+
 			// The rows stand inside the list, which clips them: the list alone is repainted (performance review W5)
 			this.Invalidate();
 		}
