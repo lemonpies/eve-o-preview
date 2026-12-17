@@ -7,21 +7,17 @@ using EveOPreview.Configuration.Implementation;
 
 namespace EveOPreview.View
 {
-	// The Cycle groups window of the Characters page (CycleGroupsDialog; the search and the presenter open it, the page's "Cycle groups…"
-	// button did previously and a group's menu previously), seen from the main window: creates and manages the dialog, routes group
-	// updates, and provides the first-open prompt for cycle groups and the question of a new group's keys.
+	// What the Cycle groups window's host held besides the window (the window itself became page 04): the selected group, the first-open
+	// prompt for cycle groups and the question of a new group's keys (the Characters page and the wizard ask them)
 	public partial class MainForm
 	{
-		private CycleGroupsDialog _cycleGroupsDialog;
 		private int _selectedCycleGroupIndex = -1;
 
 		public int SelectedCycleGroupIndex => this._selectedCycleGroupIndex;
 
-		// Test seam: runs the dialog in place of ShowDialog (null: shown modally). Field seam, never a property.
-		internal Action<DialogBase> CycleGroupsDialogRun = null;
-
-		internal CycleGroupsDialog CycleGroupsDialog => this._cycleGroupsDialog;
-
+		// The Cycle groups window became page 04 (B62): what opened the window (a new group from the Characters page, a search result) shows
+		// the page's item with the group selected (MainForm.CycleGroupsCanvas.cs); a search result's control is focused on the page (review
+		// F10: the key boxes, the priority check box; CycleGroupsPage.SearchTarget)
 		public void ShowCycleGroupsWindow(int selectedIndex = -1)
 		{
 			this.ShowCycleGroupsWindow(selectedIndex, null);
@@ -29,45 +25,16 @@ namespace EveOPreview.View
 
 		public void ShowCycleGroupsWindow(int selectedIndex, string focusControl)
 		{
-			if (this._cycleGroupsDialog != null)
+			this.ShowCycleGroupsItem(selectedIndex >= 0 ? selectedIndex : this._selectedCycleGroupIndex);
+			if (focusControl != null && this._cycleGroupsView?.SearchTarget(focusControl) is Windowless.Element target)
 			{
-				if (selectedIndex >= 0)
-				{
-					this._cycleGroupsDialog.SelectGroup(selectedIndex);
-				}
-				return;
+				this._cycleGroupsCanvas.FocusElement(target);
 			}
-
-			CycleGroupsDialog window = new CycleGroupsDialog(this);
-			this._cycleGroupsDialog = window;
-			window.Disposed += (sender, e) =>
-			{
-				if (ReferenceEquals(this._cycleGroupsDialog, window))
-				{
-					this._cycleGroupsDialog = null;
-				}
-			};
-
-			int targetIndex = selectedIndex >= 0 ? selectedIndex : this._selectedCycleGroupIndex;
-			window.SetGroups(this._cycleGroupNames, targetIndex);
-			if (targetIndex >= 0 && targetIndex < this._cycleGroupNames.Count)
-			{
-				this.CycleGroupSelected?.Invoke(targetIndex);
-			}
-
-			this.RunPopup(window, this.CycleGroupsDialogRun, focusControl);
 		}
 
-		internal void UpdateCycleGroupsDialog(IReadOnlyList<string> groups, int selectedIndex)
-		{
-			this._cycleGroupsDialog?.SetGroups(groups, selectedIndex);
-		}
-
-		// The selected group's detail, pushed by the presenter: the window shows it, and so does the page's settings column while it shows
-		// that group
+		// The selected group's detail, pushed by the presenter: the Characters page's settings column shows it while it shows that group
 		internal void UpdateCycleGroupDetailDialog(Keys forward, Keys backward, bool keepPlace)
 		{
-			this._cycleGroupsDialog?.SetGroupDetail(forward, backward, keepPlace);
 			this.ShowGroupDetailInSettingsPanel(forward, backward, keepPlace);
 		}
 

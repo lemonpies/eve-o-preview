@@ -94,6 +94,7 @@ namespace EveOPreview.Presenters
 
 			this.View.SetIntelHotkeysHeld(held);
 			this.PushGeneralHotkeysHeld();
+			this.PushCycleGroupHotkeysHeld();
 			this.PushHotkeyListHeld();
 		}
 

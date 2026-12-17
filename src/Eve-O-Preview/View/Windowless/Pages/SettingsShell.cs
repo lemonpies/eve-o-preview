@@ -86,7 +86,7 @@ namespace EveOPreview.View.Windowless.Pages
 			new[] { "ThumbnailTabPage", "OverlayTabPage" },
 			// Characters: the old Characters page whole, both its tabs
 			new[] { "CharactersTabPage" },
-			// Cycle groups: an empty page until 04 is rebuilt
+			// Cycle groups: no old page; the drawn page 04 on its own record's canvas (MainForm.CycleGroupsCanvas.cs)
 			Array.Empty<string>(),
 			// Intel: no old page; the drawn page 05 on its own record's canvas (MainForm.IntelCanvas.cs)
 			Array.Empty<string>(),
@@ -130,6 +130,9 @@ namespace EveOPreview.View.Windowless.Pages
 
 		/// <summary>The side menu's General item (01, the 1st drawn item): the drawn page 01, its record's whole window.</summary>
 		public const int GeneralItem = 0;
+
+		/// <summary>The side menu's Cycle groups item (04, the 4th drawn item): the drawn page 04, its record's whole window.</summary>
+		public const int CycleGroupsItem = 3;
 
 		/// <summary>The side menu's Profiles item (06, the 6th drawn item): the drawn page 06, its record's whole window.</summary>
 		public const int ProfilesItem = 5;
@@ -240,9 +243,11 @@ namespace EveOPreview.View.Windowless.Pages
 			this.Menu.SelectionChanged += (sender, e) => this.MenuChose(this.Menu.SelectedIndex);
 			this.MinimizeButton.Clicked += (sender, e) => this.MinimizeRequested?.Invoke();
 			this.CloseButton.Clicked += (sender, e) => this.CloseRequested?.Invoke();
-			List<Element> drawnSearch = this._canvas.Elements.OfType<TextFieldElement>().Where(b => b.Name.StartsWith(SearchBoxName, StringComparison.Ordinal)).Cast<Element>().ToList();
+			// The settings search is the top bar's only, never a box of the page host (page 04's Add to group box is the page's own)
+			Element topBar = Find<BoxElement>(TopBarName);
+			List<Element> drawnSearch = this._canvas.Elements.OfType<TextFieldElement>().Where(b => b.Name.StartsWith(SearchBoxName, StringComparison.Ordinal) && SettingsShell.IsIn(b, topBar)).Cast<Element>().ToList();
 			// A page's record draws the magnifier at rest where the shell's draws the box open (06-profiles' tb-btn): it takes the box the same way
-			if (drawnSearch.Count == 0 && this._view.Name == "page" && Find<ButtonElement>(MagnifierName) is ButtonElement drawnMagnifier)
+			if (drawnSearch.Count == 0 && this._view.Name == "page" && Find<ButtonElement>(MagnifierName) is ButtonElement drawnMagnifier && SettingsShell.IsIn(drawnMagnifier, topBar))
 			{
 				drawnSearch.Add(drawnMagnifier);
 			}
@@ -258,6 +263,25 @@ namespace EveOPreview.View.Windowless.Pages
 			{
 				results.SelectionChanged += (sender, e) => this.SearchResultChosen?.Invoke(results.SelectedIndex);
 			}
+		}
+
+		// Whether an element is in the top bar (none drawn: everywhere, as before)
+		private static bool IsIn(Element element, Element topBar)
+		{
+			if (topBar == null)
+			{
+				return true;
+			}
+
+			for (Element walk = element; walk != null; walk = walk.Parent)
+			{
+				if (ReferenceEquals(walk, topBar))
+				{
+					return true;
+				}
+			}
+
+			return false;
 		}
 
 		// The view page draws the box open (state 1a, the prompt and the caret): at rest the window shows the magnifier in its place, the box
@@ -283,7 +307,10 @@ namespace EveOPreview.View.Windowless.Pages
 			});
 			string placeholder = LayoutPass.LocaleText(SettingsShell.Data.View("page").Find("span:69dc5abf9c"), this._canvas.Language);
 			string nothing = LayoutPass.LocaleText(SettingsShell.Data.View("page-3a-dark-theme-930-560-px").Find("srch-txt:89bb9fcb1e"), this._canvas.Language);
-			this.SearchBox = parent.Add(new SearchBoxElement(SearchBoxName, placeholder, nothing) { DocumentIndex = place });
+			// A page that draws a search box of its own by that name (04's Add to group) keeps the name: the top bar's takes another, so what
+			// finds an element by its name finds the page's
+			string name = this._canvas.Find(SearchBoxName) == null ? SearchBoxName : SearchBoxName + ".top";
+			this.SearchBox = parent.Add(new SearchBoxElement(name, placeholder, nothing) { DocumentIndex = place });
 			this.SearchBox.Attach(this.Magnifier);
 			this.SearchBox.QueryChanged += (sender, e) => this.SearchQueryChanged?.Invoke(this.SearchBox.Value);
 			// The row opened (a click opens the row clicked, Enter the selected one): its place among the results the box lists

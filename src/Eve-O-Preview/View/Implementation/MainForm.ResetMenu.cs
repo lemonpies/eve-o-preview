@@ -119,11 +119,7 @@ namespace EveOPreview.View
 				Form parentForm = source.FindForm();
 				if (parentForm != null && parentForm != this)
 				{
-					if (string.Equals(parentForm.Name, "CycleGroupsDialog", StringComparison.OrdinalIgnoreCase))
-					{
-						this.AttachResetMenusToWindow(parentForm, SettingControlEntry.CycleGroupsWindow);
-					}
-					else if (string.Equals(parentForm.Name, "PreferencesForm", StringComparison.OrdinalIgnoreCase))
+					if (string.Equals(parentForm.Name, "PreferencesForm", StringComparison.OrdinalIgnoreCase))
 					{
 						this.AttachResetMenusToWindow(parentForm, SettingControlEntry.PreferencesWindow);
 					}
@@ -335,14 +331,6 @@ namespace EveOPreview.View
 				if (kept.ResetMenuName != null)
 				{
 					this.AttachResetMenusToWindow(kept.Window(), kept.ResetMenuName);
-				}
-			}
-
-			foreach (Form owned in this.OwnedForms)
-			{
-				if (owned is CycleGroupsDialog cycle)
-				{
-					this.AttachResetMenusToWindow(cycle, SettingControlEntry.CycleGroupsWindow);
 				}
 			}
 

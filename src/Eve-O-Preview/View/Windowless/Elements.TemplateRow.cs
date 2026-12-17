@@ -118,6 +118,9 @@ namespace EveOPreview.View.Windowless
 			if (part is LabelElement label)
 			{
 				label.UserData = true;
+				// the page's text, not the recorded sample's laid lines: the label places it itself (AlignedBox: page 04's count "0" painted
+				// at the sample's lines, above and left of its pill)
+				label.LayoutLines = null;
 			}
 		}
 
@@ -130,7 +133,9 @@ namespace EveOPreview.View.Windowless
 				float grown = this.Bounds.Width - drawn.Width;
 				RectangleF box = template.Data.Box;
 				float left = box.X - drawn.X;
-				bool text = template.Data.Text != null && template.Data.Kind != nameof(ElementKind.Button);
+				// a filled pill (a label the record fills: 04's .cbadge) keeps its drawn width at its side, as a box does; another text
+				// stretches with the row (the pill grew by the gutter's width in a list without one)
+				bool text = template.Data.Text != null && template.Data.Kind != nameof(ElementKind.Button) && !template.Data.Tokens.ContainsKey("fill");
 				bool right = !text && box.X + (box.Width / 2f) > drawn.X + (drawn.Width / 2f);
 				float x = right ? this.Bounds.Right - (drawn.Right - box.X) : this.Bounds.X + left;
 				float width = text ? Math.Max(0f, box.Width + grown) : box.Width;

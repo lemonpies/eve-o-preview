@@ -55,6 +55,7 @@ namespace EveOPreview.View
 			this._generalShell?.ShowFooter(line, time, profile);
 			this._profilesShell?.ShowFooter(line, time, profile);
 			this._intelShell?.ShowFooter(line, time, profile);
+			this._cycleGroupsShell?.ShowFooter(line, time, profile);
 			this._aboutShell?.ShowFooter(line, time, profile);
 		}
 
@@ -81,6 +82,7 @@ namespace EveOPreview.View
 			this.Controls.Add(this._generalCanvas);
 			this.Controls.Add(this._profilesCanvas);
 			this.Controls.Add(this._intelCanvas);
+			this.Controls.Add(this._cycleGroupsCanvas);
 			this.Controls.Add(this._aboutCanvas);
 
 			this.InitChrome();

@@ -344,7 +344,7 @@ namespace EveOPreview.View.Windowless.Pages
 			string third = row.Characters != null ? CycleGroupsImportWindow.CharactersText(row, language) : CycleGroupsImportWindow.MembersText(row, language);
 			return new TableRow(this.KeyOf(index), null, null, third, null)
 			{
-				Status = row.Exists ? CycleGroupsImportWindow.ExistsRow : row.Characters != null ? CycleGroupsImportWindow.NewRow : CycleGroupsImportWindow.FileNewRow,
+				Statuses = new[] { row.Exists ? CycleGroupsImportWindow.ExistsRow : row.Characters != null ? CycleGroupsImportWindow.NewRow : CycleGroupsImportWindow.FileNewRow },
 			};
 		}
 

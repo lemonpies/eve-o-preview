@@ -22,7 +22,7 @@ namespace EveOPreview.View.Windowless
 		public const float DropBorder = 2f;
 
 		private PointF _dragPoint;
-		private ListRowElement _floating;
+		private Element _floating;
 
 		// What the lifted row is painted against: everywhere (it stands over the window, outside its list)
 		private static readonly Rectangle Everywhere = new Rectangle(-100000, -100000, 200000, 200000);
@@ -32,8 +32,12 @@ namespace EveOPreview.View.Windowless
 
 		internal PointF PressPoint => this._pressPoint;
 
-		/// <summary>The dragged row while the canvas paints it lifted at the pointer (ListRowElement.Lifted).</summary>
-		internal ListRowElement FloatingRow => this._floating;
+		/// <summary>The dragged row while the canvas paints it lifted at the pointer (ListRowElement.Lifted, TableRowElement.Lifted).</summary>
+		internal Element FloatingRow => this._floating;
+
+		// The row a drag under way moves: a list's row, or a table's runtime row where its table reorders by drag (.1); null for another
+		// drag
+		private Element DraggedRow => this._drag is ListRowElement || this._drag is TableRowElement ? this._drag : null;
 
 		/// <summary>
 		/// Where the lifted row stands while a row is dragged (logical px; empty: none): the point it was taken by stays under the pointer, at
@@ -43,12 +47,12 @@ namespace EveOPreview.View.Windowless
 		{
 			get
 			{
-				if (!(this._drag is ListRowElement row))
+				if (!(this.DraggedRow is Element row))
 				{
 					return RectangleF.Empty;
 				}
 
-				RectangleF lifted = (row.Float ?? row).Bounds;
+				RectangleF lifted = ((row as ListRowElement)?.Float ?? row).Bounds;
 				return new RectangleF(row.Bounds.X + this._dragPoint.X - this._pressPoint.X, row.Bounds.Y + this._dragPoint.Y - this._pressPoint.Y, lifted.Width, lifted.Height);
 			}
 		}
@@ -60,7 +64,7 @@ namespace EveOPreview.View.Windowless
 		/// </summary>
 		private RectangleF? DragPicture()
 		{
-			if (!(this._drag is ListRowElement))
+			if (this.DraggedRow == null)
 			{
 				return null;
 			}
@@ -106,12 +110,12 @@ namespace EveOPreview.View.Windowless
 		// The lifted row over everything, moved by whole device px to where it stands
 		private void PaintFloat(PaintContext context)
 		{
-			if (!(this._drag is ListRowElement row))
+			if (!(this.DraggedRow is Element row))
 			{
 				return;
 			}
 
-			Element lifted = row.Float ?? row;
+			Element lifted = (row as ListRowElement)?.Float ?? row;
 			RectangleF at = this.FloatBounds;
 			GraphicsState state = context.Graphics.Save();
 			context.Graphics.ResetClip();
@@ -160,6 +164,12 @@ namespace EveOPreview.View.Windowless
 		{
 			get
 			{
+				// A table's row moved inside its table: the line on the border between its rows where it would land (TableRows.DropLine)
+				if (this._drag is TableRowElement tableRow)
+				{
+					return tableRow.Table.DropLine(tableRow, this._dropTarget, this._dragPoint);
+				}
+
 				if (!(this._drag is ListRowElement row) || !(this._dropTarget is ListBoxElement list) || !ReferenceEquals(row.Parent, list))
 				{
 					return RectangleF.Empty;
@@ -196,6 +206,12 @@ namespace EveOPreview.View.Windowless
 			}
 
 			if (this._drag.Parent is ListBoxElement source && ReferenceEquals(source, this._dropTarget))
+			{
+				return;
+			}
+
+			// A table's row over its own table: the line only, as a list's row over its own list
+			if (this._drag is TableRowElement own && own.Table.IsFrame(this._dropTarget))
 			{
 				return;
 			}

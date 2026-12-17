@@ -242,10 +242,9 @@ namespace EveOPreview.View
 		// The group editor's "Add member…", and a drop of characters from the Available characters tab on a group of the first column:
 		// (groupIndex, the titles picked or dropped, in the order they go to the end of the group)
 		Action<int, List<string>> CycleGroupMembersAddRequested { get; set; }
-		// New group: the first column's button, or a drop of characters on it (the header menus' "Add new group…"; previously took the
-		// menus away). Only the Cycle groups window's Add still raises CycleGroupAddRequested: the name, then the keys. The titles the
-		// group starts with, in the order they go in (none for the button): the presenter asks the one question (PromptNewCycleGroup) and
-		// makes the group
+		// New group: the first column's button, or a drop of characters on it (the header menus' "Add new group…"; previously took the menus
+		// away), and page 04's + New. The titles the group starts with, in the order they go in (none for the button): the presenter asks
+		// the one question (PromptNewCycleGroup) and makes the group
 		Action<List<string>> CycleGroupCreateRequested { get; set; }
 		// Import cycle groups: the first column's button. the presenter opens the Import cycle groups window on its config file tab
 		// (ShowCycleGroupsImport); the first column's Import launch groups opens it on its launcher tab
@@ -332,11 +331,25 @@ namespace EveOPreview.View
 		// is called for every key pressed into a box with (isForward, the key, the other box's key): true when the key is refused (the
 		// presenter has said why) and the box keeps the key it had
 		CycleGroupKeysChoice PromptCycleGroupKeys(string groupName, Func<bool, Keys, Keys, bool> refuse);
+		// The generic name of a new group, with {0} for its number, as the question asking for it says it: page 04's + New, the drawn row
+		// b9ffcda579 (review F1); the Characters page's New group, its own locale key until page 03. Null: the Characters page's
+		string GenericCycleGroupNameFormat { get; }
+
 		// the one question of a new cycle group, from New group or a drop of characters on it: its name (empty gives genericName, the next
 		// free "Cycle group N"), its keys (the boxes and the refuse check of PromptCycleGroupKeys, no second way to read a key) and whether
 		// it resumes where it left off. memberCount is how many dropped characters it starts with (0 for the button). nameProblem says why a
-		// typed name can't be the group's (null: it can), and the window keeps asking until the name passes. Null: cancelled, and no group
-		// is made
-		NewCycleGroupChoice PromptNewCycleGroup(string genericName, int memberCount, Func<bool, Keys, Keys, bool> refuse, Func<string, string> nameProblem);
+		// typed name can't be the group's (null: it can), and the window keeps asking until the name passes. Null: cancelled, and no group is
+		// made drawnRefusal is the same check as the drawn dialog of page 04 says it (B9): why a key can't be in a box, in the approved rows,
+		// or null; the old question's refuse has said why in a message
+		NewCycleGroupChoice PromptNewCycleGroup(string genericName, int memberCount, Func<bool, Keys, Keys, bool> refuse, Func<string, string> nameProblem,
+			Func<bool, Keys, Keys, HotkeyRefusal> drawnRefusal = null);
+		// page 04's Duplicate (B29): the source group's index and the copy's name
+		Action<int, string> CycleGroupDuplicateRequested { get; set; }
+		// (B39): a key a box of page 04 refused, in the approved rows: the line under the box
+		void ShowCycleGroupHotkeyRefusal(bool isForward, HotkeyRefusal refusal);
+		// the window shows page 04 (its Cycle groups item) now
+		bool CycleGroupsPageShown { get; }
+		// whether another program holds the selected group's first forward and backward keys
+		void SetCycleGroupHotkeysHeld(bool forward, bool backward);
 	}
 }

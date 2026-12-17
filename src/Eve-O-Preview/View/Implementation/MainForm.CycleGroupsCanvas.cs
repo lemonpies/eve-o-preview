@@ -1,0 +1,396 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using System.Windows.Forms;
+using EveOPreview.Configuration;
+using EveOPreview.Configuration.Implementation;
+using EveOPreview.View.Windowless;
+using EveOPreview.View.Windowless.Layout;
+using EveOPreview.View.Windowless.Pages;
+
+namespace EveOPreview.View
+{
+	// the Cycle groups item shows the drawn page 04 (gl's page view, 04-cycle-groups-groups-list-duplicate-and-move), on a canvas of its own
+	// as the Intel item shows 05: the record draws the whole window, the shell round its page. The page shows the groups as the presenter
+	// pushes them (SetCycleGroups, CycleGroupHeaders, SetCharacters: the names, each group's first keys and priority, the members by their
+	// places) and hands its acts on through the presenter's cycle group entry points, as the old Cycle groups window did (B62: that window
+	// goes, its routes open this item). Its dialogs are the drawn New and Duplicate dialogs and the Delete question
+	// (CycleGroupsPage.Dialogs.cs); a key refused at capture shows the line under its box (B39, as 01 does)
+	public partial class MainForm
+	{
+		private Canvas _cycleGroupsCanvas;
+		private SettingsShell _cycleGroupsShell;
+		private CycleGroupsPage _cycleGroupsView;
+		// The selected group's first keys another program holds (forward, backward), for a page built again
+		private (bool Forward, bool Backward) _cycleGroupsHeld;
+		// The New cycle group question asked from the page (its New button): the drawn dialog answers it, not the old keys window
+		private bool _newCycleGroupFromPage;
+
+		/// <summary>The Cycle groups item's canvas: page 04's whole window (test seam).</summary>
+		internal Canvas CycleGroupsCanvas => this._cycleGroupsCanvas;
+
+		/// <summary>The drawn Cycle groups page, built on the window's first show (M2); a test of a window never shown has it built here (test seam).</summary>
+		internal CycleGroupsPage CycleGroupsView
+		{
+			get
+			{
+				this.EnsureShell();
+				return this._cycleGroupsView;
+			}
+		}
+
+		/// <summary>The New cycle group dialog open now, or null (test seam: a test reads it from inside the modal run).</summary>
+		internal NewCycleGroupDialog OpenNewCycleGroupDialog { get; private set; }
+
+		/// <summary>The Duplicate dialog open now, or null (test seam).</summary>
+		internal DialogFromData OpenDuplicateCycleGroupDialog { get; private set; }
+
+		/// <summary>The Delete question open now, or null (test seam).</summary>
+		internal DialogFromData OpenDeleteCycleGroupQuestion { get; private set; }
+
+		/// <summary>A group duplicated by the page's Duplicate (B29): the source's index and the copy's name.</summary>
+		public Action<int, string> CycleGroupDuplicateRequested { get; set; }
+
+		// Builds the page with the shell round it, as BuildIntelCanvas builds 05, in the window's language
+		private void BuildCycleGroupsCanvas()
+		{
+			Canvas canvas = this._cycleGroupsCanvas;
+			foreach (Element child in canvas.Root.Children.ToList())
+			{
+				canvas.Root.Remove(child);
+			}
+
+			canvas.Language = LocalizationExtensions.CurrentLanguage;
+			ViewData view = CycleGroupsPage.Data.View("page");
+			canvas.WideForm = FormBlend.WideFormOf(CycleGroupsPage.Data, view);
+			this._cycleGroupsShell = SettingsShell.Around(canvas, view, texts =>
+			{
+				this._cycleGroupsView = CycleGroupsPage.Build(canvas, view, texts);
+				return this._cycleGroupsView.Built;
+			});
+			this._cycleGroupsShell.PageChosen = this.MenuItemChosen;
+			this._cycleGroupsShell.MinimizeRequested = this.ClickMinimizeButton;
+			this._cycleGroupsShell.CloseRequested = this.ClickCloseButton;
+			this.BindSearch(this._cycleGroupsShell);
+			if (this._shownMenuItem >= 0)
+			{
+				this._cycleGroupsShell.ShowItem(this._shownMenuItem);
+			}
+
+			this._cycleGroupsShell.ShowFooter(this._footer.Line, this._footer.Time, this._footer.Profile);
+			this.BindCycleGroupsPage();
+			this.ShowCycleGroupsPage();
+			this.ShowItemCanvas();
+		}
+
+		// The page's acts as the presenter's cycle group edits
+		private void BindCycleGroupsPage()
+		{
+			CycleGroupsPage page = this._cycleGroupsView;
+			page.GroupChosen = index =>
+			{
+				this._selectedCycleGroupIndex = index;
+				this.CycleGroupSelected?.Invoke(index);
+			};
+			page.GroupDragged = (from, to) => this.RunAfterClick(() => this.CycleGroupMoveRequested?.Invoke(from, to - from));
+			page.GroupRenamed = (index, name) => this.RunAfterClick(() => this.RenameCycleGroupFromPage(index, name));
+			page.MoveGroupUpClicked = () => this.MoveSelectedCycleGroup(-1);
+			page.MoveGroupDownClicked = () => this.MoveSelectedCycleGroup(1);
+			page.NewClicked = () => this.RunAfterClick(this.NewCycleGroupFromPage);
+			page.ImportClicked = () => this.RunAfterClick(() => this.CycleGroupsImportRequested?.Invoke());
+			page.DuplicateClicked = () => this.RunAfterClick(this.DuplicateSelectedCycleGroup);
+			page.DeleteClicked = () => this.RunAfterClick(this.DeleteSelectedCycleGroup);
+			page.ForwardKeyChanged = key => this.SelectedGroupEdit(index => this.CycleGroupHotkeyChanged?.Invoke(index, true, key));
+			page.BackwardKeyChanged = key => this.SelectedGroupEdit(index => this.CycleGroupHotkeyChanged?.Invoke(index, false, key));
+			page.ForwardKeysClicked = () => this.SelectedGroupEdit(index => this.RunAfterClick(() => this.HotkeyListEditRequested?.Invoke(ViewHotkeyList.CycleForward, index)));
+			page.BackwardKeysClicked = () => this.SelectedGroupEdit(index => this.RunAfterClick(() => this.HotkeyListEditRequested?.Invoke(ViewHotkeyList.CycleBackward, index)));
+			page.PriorityChanged = priority => this.SelectedGroupEdit(index => this.CycleGroupKeepPlaceChanged?.Invoke(index, priority));
+			page.MemberMoved = (title, offset) => this.SelectedGroupEdit(index => this.RunAfterClick(() => this.MoveCycleGroupMember(index, title, offset)));
+			page.MemberRemoved = title => this.SelectedGroupEdit(index => this.RunAfterClick(() => this.CycleGroupMembershipChanged?.Invoke(index, title, false)));
+			page.MemberAdded = title => this.SelectedGroupEdit(index => this.RunAfterClick(() => this.CycleGroupMembershipChanged?.Invoke(index, title, true)));
+		}
+
+		// An edit of the group selected on the page; none while no group is selected
+		private void SelectedGroupEdit(Action<int> edit)
+		{
+			int index = this._cycleGroupsView?.SelectedIndex ?? -1;
+			if (index >= 0)
+			{
+				edit(index);
+			}
+		}
+
+		// The groups as the presenter last pushed them, onto the page: each group's name, first keys, priority and members in their places,
+		// and every client the window knows (the login screens' shared "EVE" is no client a group can cycle to)
+		// The Cycle groups item shown with a group selected (B62: what opened the old window, ShowCycleGroupsWindow)
+		private void ShowCycleGroupsItem(int selectedIndex)
+		{
+			if (selectedIndex >= 0 && selectedIndex < this._cycleGroupNames.Count && selectedIndex != this._selectedCycleGroupIndex)
+			{
+				this._selectedCycleGroupIndex = selectedIndex;
+				this.CycleGroupSelected?.Invoke(selectedIndex);
+			}
+
+			this.ShowMenuItem(SettingsShell.CycleGroupsItem, null);
+			this._cycleGroupsView?.SelectGroup(this._selectedCycleGroupIndex);
+		}
+
+		private void ShowCycleGroupsPage()
+		{
+			if (this._cycleGroupsView == null)
+			{
+				return;
+			}
+
+			IReadOnlyList<string> names = this._cycleGroupNames ?? Array.Empty<string>();
+			List<CharacterRow> rows = (this._characterRows ?? Array.Empty<CharacterRow>()).Where(r => r.Kind != KnownCharacterKind.LoginScreens).ToList();
+			List<CycleGroupEntry> entries = new List<CycleGroupEntry>();
+			for (int i = 0; i < names.Count; i++)
+			{
+				(Keys forward, Keys backward, bool priority) = i < this._cycleGroupHeaders.Count ? this._cycleGroupHeaders[i] : (Keys.None, Keys.None, false);
+				List<string> members = rows.Where(r => i < r.CycleGroupPositions.Count && r.CycleGroupPositions[i] > 0)
+					.OrderBy(r => r.CycleGroupPositions[i]).Select(r => r.Title).ToList();
+				entries.Add(new CycleGroupEntry(names[i], forward, backward, priority, members));
+			}
+
+			List<CycleGroupClient> clients = rows.Select(r => new CycleGroupClient(r.Title, MainForm.ClientNameOf(r), r.Kind == KnownCharacterKind.OtherProgram, r.IsOpen)).ToList();
+			this._cycleGroupsView.SetGroups(entries, clients, this._selectedCycleGroupIndex);
+			this._cycleGroupsView.SetHeld(this._cycleGroupsHeld.Forward, this._cycleGroupsHeld.Backward);
+		}
+
+		// A client's name as the page shows it: a character's name, another program's label
+		private static string ClientNameOf(CharacterRow row)
+		{
+			return (row.Kind == KnownCharacterKind.Character || row.Kind == KnownCharacterKind.FrontierCharacter)
+				? KnownCharacters.NameOfTitle(row.Title) ?? row.Label
+				: row.Label;
+		}
+
+		// The move pair: the selected group one place up or down (B32)
+		private void MoveSelectedCycleGroup(int offset)
+		{
+			this.SelectedGroupEdit(index => this.RunAfterClick(() => this.CycleGroupMoveRequested?.Invoke(index, offset)));
+		}
+
+		// A member one place up or down in the group's cycle (B44, B72): the members in their new order, renumbered by the presenter
+		private void MoveCycleGroupMember(int index, string title, int offset)
+		{
+			List<string> members = this._cycleGroupsView.Entries != null && index < this._cycleGroupsView.Entries.Count
+				? this._cycleGroupsView.Entries[index].Members.ToList()
+				: new List<string>();
+			int at = members.IndexOf(title);
+			int to = at + offset;
+			if (at < 0 || to < 0 || to >= members.Count)
+			{
+				return;
+			}
+
+			members.RemoveAt(at);
+			members.Insert(to, title);
+			this.CycleGroupMembershipRenumberRequested?.Invoke(index, members);
+		}
+
+		// The Name box committed (B36): a taken name puts the old one back with the drawn message (row 6c1dad18e6)
+		private void RenameCycleGroupFromPage(int index, string name)
+		{
+			string trimmed = (name ?? string.Empty).Trim();
+			bool taken = (this._cycleGroupNames ?? Array.Empty<string>())
+				.Where((other, i) => i != index)
+				.Any(other => string.Equals(other, trimmed, StringComparison.OrdinalIgnoreCase));
+			if (taken)
+			{
+				this.ShowCycleGroupNameTaken(CycleGroupsPage.PageTitleRow);
+				this.ShowCycleGroupsPage();
+				return;
+			}
+
+			this.CycleGroupRenameRequested?.Invoke(index, trimmed);
+		}
+
+		/// <summary>The generic name of a new group: on page 04's + New the drawn row b9ffcda579 (review F1), else null (the Characters page's key).</summary>
+		public string GenericCycleGroupNameFormat => this._newCycleGroupFromPage ? CycleGroupsPage.GenericNameFormat(LocalizationExtensions.CurrentLanguage) : null;
+
+		// The page's New: the presenter asks the drawn New dialog (PromptNewCycleGroup) and makes the group with no members
+		private void NewCycleGroupFromPage()
+		{
+			this._newCycleGroupFromPage = true;
+			try
+			{
+				this.CycleGroupCreateRequested?.Invoke(new List<string>());
+			}
+			finally
+			{
+				this._newCycleGroupFromPage = false;
+			}
+		}
+
+		// B5-B10: the drawn New cycle group dialog over the window. An empty name is the generic one; a taken name is the drawn message and the
+		// dialog stays open (B7); a key the window refuses goes from its box with the line under it saying why (B9). Cancel, Esc and the "x":
+		// no group
+		private NewCycleGroupChoice PromptDrawnNewCycleGroup(string genericName, Func<string, string> nameProblem, Func<bool, Keys, Keys, HotkeyRefusal> refusal)
+		{
+			string language = LocalizationExtensions.CurrentLanguage;
+			using (NewCycleGroupDialog dialog = CycleGroupsPage.NewDialog(language))
+			{
+				dialog.Refusal = (forward, key, other) =>
+				{
+					HotkeyRefusal refused = refusal?.Invoke(forward, key, other);
+					return refused == null ? null : this.CycleGroupRefusalText(refused, language);
+				};
+				this.OpenNewCycleGroupDialog = dialog;
+				try
+				{
+					// A taken name: the drawn message, then the dialog again as the player left it (B7: it stays open)
+					while (true)
+					{
+						if (dialog.Dialog.ShowOver(this.ModalWindowToOpenOver(null) ?? this) != DialogResult.OK)
+						{
+							return null;
+						}
+
+						if (nameProblem?.Invoke(dialog.Name.TextValue ?? string.Empty) == null)
+						{
+							break;
+						}
+
+						this.ShowCycleGroupNameTaken(CycleGroupsPage.NewTitleRow);
+					}
+				}
+				finally
+				{
+					this.OpenNewCycleGroupDialog = null;
+				}
+
+				string name = (dialog.Name.TextValue ?? string.Empty).Trim();
+				CycleGroupKeysChoice keys = new CycleGroupKeysChoice(dialog.Forward.Hotkey, dialog.Backward.Hotkey);
+				return new NewCycleGroupChoice(name, keys, dialog.PriorityChosen);
+			}
+		}
+
+		// B29: the drawn Duplicate dialog for the selected group, its copy's name "{0} ({1})" with the next free number; a taken name is the
+		// drawn message and the dialog stays open. Duplicate makes the copy (the presenter: below the source, its members in order, no keys)
+		private void DuplicateSelectedCycleGroup()
+		{
+			int index = this._cycleGroupsView?.SelectedIndex ?? -1;
+			CycleGroupEntry source = this._cycleGroupsView?.Selected;
+			if (source == null)
+			{
+				return;
+			}
+
+			string language = LocalizationExtensions.CurrentLanguage;
+			IReadOnlyList<string> names = this._cycleGroupNames ?? Array.Empty<string>();
+			bool Taken(string name) => names.Any(other => string.Equals(other, name, StringComparison.OrdinalIgnoreCase));
+			int number = 2;
+			string copy = ProfilesPage.Row(CycleGroupsPage.CopyNameRow, language, source.Name, number.ToString(CultureInfo.CurrentCulture));
+			while (Taken(copy))
+			{
+				number++;
+				copy = ProfilesPage.Row(CycleGroupsPage.CopyNameRow, language, source.Name, number.ToString(CultureInfo.CurrentCulture));
+			}
+
+			DialogFromData made = CycleGroupsPage.DuplicateDialog(language, copy, source.Members.Count);
+			string chosen = null;
+			using (made.Dialog)
+			{
+				this.OpenDuplicateCycleGroupDialog = made;
+				try
+				{
+					// A taken name: the drawn message, then the dialog again as the player left it (it stays open); an empty name does nothing
+					while (chosen == null)
+					{
+						if (made.Dialog.ShowOver(this.ModalWindowToOpenOver(null) ?? this) != DialogResult.OK)
+						{
+							return;
+						}
+
+						string typed = (made.Field.TextValue ?? string.Empty).Trim();
+						if (typed.Length > 0 && Taken(typed))
+						{
+							this.ShowCycleGroupNameTaken(CycleGroupsPage.DuplicateTitleRow);
+						}
+						else if (typed.Length > 0)
+						{
+							chosen = typed;
+						}
+					}
+				}
+				finally
+				{
+					this.OpenDuplicateCycleGroupDialog = null;
+				}
+			}
+
+			this.CycleGroupDuplicateRequested?.Invoke(index, chosen);
+		}
+
+		// B31: the Delete question for the selected group; Yes deletes it
+		private void DeleteSelectedCycleGroup()
+		{
+			int index = this._cycleGroupsView?.SelectedIndex ?? -1;
+			CycleGroupEntry group = this._cycleGroupsView?.Selected;
+			if (group == null)
+			{
+				return;
+			}
+
+			DialogFromData question = CycleGroupsPage.DeleteQuestion(LocalizationExtensions.CurrentLanguage, group.Name);
+			bool yes;
+			this.OpenDeleteCycleGroupQuestion = question;
+			try
+			{
+				yes = this.AskQuestion(question);
+			}
+			finally
+			{
+				this.OpenDeleteCycleGroupQuestion = null;
+			}
+
+			if (yes)
+			{
+				this.CycleGroupRemoveRequested?.Invoke(index);
+			}
+		}
+
+		// Row 6c1dad18e6 "A cycle group with this name already exists." with one OK, titled by the window the name was typed in
+		private void ShowCycleGroupNameTaken(string titleRow)
+		{
+			string language = LocalizationExtensions.CurrentLanguage;
+			EngineMessages.Show(EngineMessages.BuildMessage(ProfilesPage.Row(titleRow, language), ProfilesPage.Row(CycleGroupsPage.NameTakenRow, language),
+				ProfilesPage.Row("9ce3bd4224", language), Windowless.IconName.Cycle), this.ModalWindowToOpenOver(null) ?? this);
+		}
+
+		// A refusal in the approved rows of a language: its row with the key and what holds it
+		private string CycleGroupRefusalText(HotkeyRefusal refusal, string language)
+		{
+			string holder = refusal.Holder ?? ((refusal.HolderRow != null) ? ProfilesPage.Row(refusal.HolderRow, language) : null);
+			return holder == null ? ProfilesPage.Row(refusal.Row, language, refusal.Key) : ProfilesPage.Row(refusal.Row, language, refusal.Key, holder);
+		}
+
+		/// <summary>The window shows page 04 now (its Cycle groups item).</summary>
+		public bool CycleGroupsPageShown => this._cycleGroupsView != null && this._shownMenuItem == SettingsShell.CycleGroupsItem;
+
+		// B39: a page key box refused a key (the box keeps its old key, which the presenter pushes back): the line under the box
+		public void ShowCycleGroupHotkeyRefusal(bool isForward, HotkeyRefusal refusal)
+		{
+			if (refusal != null)
+			{
+				this._cycleGroupsView?.ShowRefusal(isForward, this.CycleGroupRefusalText(refusal, LocalizationExtensions.CurrentLanguage));
+			}
+		}
+
+		// The selected group's first keys another program holds: the boxes' refused look and their lines
+		public void SetCycleGroupHotkeysHeld(bool forward, bool backward)
+		{
+			this._cycleGroupsHeld = (forward, backward);
+			this._cycleGroupsView?.SetHeld(forward, backward);
+		}
+
+		// The Cycle groups item was left: its capture refusal lines go (a held key's line stays while it is held)
+		private void LeaveCycleGroupsPage()
+		{
+			this._cycleGroupsView?.ClearRefusals();
+		}
+	}
+}

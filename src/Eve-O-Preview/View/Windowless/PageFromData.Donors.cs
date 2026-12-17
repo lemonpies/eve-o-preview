@@ -32,12 +32,9 @@ namespace EveOPreview.View.Windowless
 			}
 
 			ViewData view = ViewStates.Copy(from);
-			ElementData parent = view.Elements.FirstOrDefault(e => e.Key == under) ?? throw new KeyNotFoundException("no node " + under + " on the page");
-			int index = 0;
-			if (after != null)
+			if (view.Elements.FirstOrDefault(e => e.Key == under) == null)
 			{
-				ElementData before = parent.Children.FirstOrDefault(c => c.Key == after) ?? throw new KeyNotFoundException("no node " + after + " under " + under);
-				index = parent.Children.IndexOf(before) + 1;
+				throw new KeyNotFoundException("no node " + under + " on the page");
 			}
 
 			ElementData put = ViewStates.Copy(donor);
@@ -48,7 +45,7 @@ namespace EveOPreview.View.Windowless
 			}
 
 			PageFromData.OwnNames(put, view, built);
-			FloorFlow.Put(parent, put, index);
+			ElementData parent = PageFromData.PutUnder(view, put, under, after) ?? throw new KeyNotFoundException("no node " + after + " under " + under);
 			view.Root.Link(null);
 
 			// The page's elements in the new view's reading order (Element.DocumentIndex), the donor's among them
@@ -84,8 +81,58 @@ namespace EveOPreview.View.Windowless
 			}
 
 			made.Visible = false;
-			canvas.UseLayout(view, canvas.LayoutTexts, built.Links);
+			// on a canvas that runs on ViewStates, every later layout of the states (a table refill, a view shown) makes its view again from
+			// the states' views; the states keep the box and put it where it is put here, with its elements' links, shown or hidden as the
+			// page sets it (ViewStates.Attach)
+			ViewStates states = ViewStates.Of(canvas);
+			if (states != null)
+			{
+				Dictionary<Element, LayoutLink> links = new Dictionary<Element, LayoutLink>();
+				foreach (Element element in new[] { made }.Concat(made.Descendants()))
+				{
+					if (built.Links.TryGetValue(element, out LayoutLink link))
+					{
+						links[element] = link;
+					}
+				}
+
+				states.Attach(put, under, after, links);
+			}
+			else
+			{
+				canvas.UseLayout(view, canvas.LayoutTexts, built.Links);
+			}
+
 			return made;
+		}
+
+		/// <summary>
+		/// Puts a box in a view, under the node of the key under, after its child of the key after (first where after is null), in its flow
+		/// (FloorFlow.Put): the one put routine of Attach and of ViewStates' layouts. Returns the parent, or null where the view has no such node
+		/// or child
+		/// </summary>
+		internal static ElementData PutUnder(ViewData view, ElementData put, string under, string after)
+		{
+			ElementData parent = view.Elements.FirstOrDefault(e => e.Key == under);
+			if (parent == null)
+			{
+				return null;
+			}
+
+			int index = 0;
+			if (after != null)
+			{
+				ElementData before = parent.Children.FirstOrDefault(c => c.Key == after);
+				if (before == null)
+				{
+					return null;
+				}
+
+				index = parent.Children.IndexOf(before) + 1;
+			}
+
+			FloorFlow.Put(parent, put, index);
+			return parent;
 		}
 
 		/// <summary>

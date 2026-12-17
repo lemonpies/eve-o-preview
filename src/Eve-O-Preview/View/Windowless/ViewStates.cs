@@ -34,6 +34,14 @@ namespace EveOPreview.View.Windowless
 
 		private readonly Dictionary<string, TableRows> _tables = new Dictionary<string, TableRows>();
 
+		// The boxes a page put on the canvas (PageFromData.Attach), put again in every view laid out
+		private readonly List<(ElementData Put, string Under, string After, Dictionary<Element, LayoutLink> Links)> _attached =
+			new List<(ElementData Put, string Under, string After, Dictionary<Element, LayoutLink> Links)>();
+
+		// The states each canvas runs on (Of)
+		private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Canvas, ViewStates> OnCanvas =
+			new System.Runtime.CompilerServices.ConditionalWeakTable<Canvas, ViewStates>();
+
 		// Holds open (Hold), and whether a layout waits for the last to end
 		private int _holds;
 		private bool _laidOutAtEnd;
@@ -66,6 +74,7 @@ namespace EveOPreview.View.Windowless
 			// The view the elements are built from: the one that draws a table's scroll body where a state of the window draws none (WithScrollBodies)
 			ViewData start = views.First(v => v.Name == (starting ?? shownFirst.Name));
 			ViewStates states = new ViewStates(canvas, views, texts);
+			ViewStates.OnCanvas.AddOrUpdate(canvas, states);
 			foreach (ViewData view in views)
 			{
 				states._places[view] = ViewStates.Places(view);
@@ -108,6 +117,23 @@ namespace EveOPreview.View.Windowless
 
 			states.ShowView(first);
 			return states;
+		}
+
+		/// <summary>The states a canvas runs on (the last Build on it), or null.</summary>
+		internal static ViewStates Of(Canvas canvas)
+		{
+			return canvas != null && ViewStates.OnCanvas.TryGetValue(canvas, out ViewStates states) ? states : null;
+		}
+
+		/// <summary>
+		/// A box a page put on the canvas (PageFromData.Attach): kept, and put in every view the states lay out where Attach put it
+		/// (PageFromData.PutUnder: under the node of the key under, after its child of the key after), its elements linked to its nodes; shown
+		/// or hidden as the page sets its elements (a hidden one gives its room up, Canvas.HiddenNodes). Lays the states out
+		/// </summary>
+		internal void Attach(ElementData put, string under, string after, Dictionary<Element, LayoutLink> links)
+		{
+			this._attached.Add((ViewStates.Copy(put), under, after, links));
+			this.LayOut();
 		}
 
 		/// <summary>An element by its key, as PageFromData built it (Built.Elements), or null.</summary>
@@ -239,6 +265,20 @@ namespace EveOPreview.View.Windowless
 			}
 
 			this.CollapseAsShown(shown, laid, links);
+
+			// the boxes the page put on the canvas, where it put them; one whose place the view shown doesn't draw is left out
+			foreach ((ElementData put, string under, string after, Dictionary<Element, LayoutLink> attachedLinks) in this._attached)
+			{
+				if (PageFromData.PutUnder(laid, ViewStates.Copy(put), under, after) == null)
+				{
+					continue;
+				}
+
+				foreach (KeyValuePair<Element, LayoutLink> link in attachedLinks)
+				{
+					links[link.Key] = link.Value;
+				}
+			}
 
 			laid.Root.Link(null);
 			foreach (ElementData table in laid.Elements.Where(e => e.Collapse))

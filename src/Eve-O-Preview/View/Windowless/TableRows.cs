@@ -53,11 +53,15 @@ namespace EveOPreview.View.Windowless
 		public IReadOnlyList<string> Cells { get; }
 
 		/// <summary>
-		/// The row's status as the page names it: the text row a recorded row draws as its status (04's import "already exists", 57fc2642d8).
-		/// A plain or alternate row is painted from the recorded row that draws it, the one of the row's own kind where several do (decisions-
-		/// index); null, or a text no recorded row draws: by its kind, as before
+		/// The row's statuses as the page names them, each the text row a recorded row draws as a status (04's import "already exists",
+		/// 57fc2642d8; 04's Members, an App member in other groups: the App pill and the "also in" tag). The row is painted from the recorded
+		/// row that draws them together with its kind (76, O7); a plain or alternate row whose kind no such row draws, from the first that
+		/// draws them; none (null or empty), or statuses no recorded row draws together: by its kind
 		/// </summary>
-		public string Status { get; set; }
+		public IReadOnlyList<string> Statuses { get; set; }
+
+		/// <summary>The row's statuses, none for null.</summary>
+		internal IReadOnlyList<string> AllStatuses => this.Statuses ?? Array.Empty<string>();
 	}
 
 	/// <summary>
@@ -104,6 +108,27 @@ namespace EveOPreview.View.Windowless
 
 		/// <summary>The rows' keys, in order.</summary>
 		public IReadOnlyList<string> Keys => this._rows.Select(r => r.Key).ToList();
+
+		/// <summary>
+		/// Whether the table's rows can be reordered by drag inside it, turned on by the page (.1 (1); 04's Members table, B45, L35): a data row
+		/// is dragged as a list's row is, its place left as 00's dashed ghost (tr.ghost td), the row lifted at the pointer (.dnd-float-tr) and the
+		/// 2 px drop line with its marker on the border where it would land (.dnd-line); a row dropped in the table moves there (RowMoved),
+		/// anywhere else it goes back. Off: the table is as before
+		/// </summary>
+		public bool ReorderByDrag { get; set; }
+
+		/// <summary>
+		/// The list whose rows the table takes by drag, named by the page (.1 (2); 04's Add to group into Members, B57, L45), or null: none. A
+		/// row of it over the table shows the table's frame as a drop target (00's .tbox.drop-active) and dropped there is given to the page with
+		/// the place it was dropped at (RowTaken); the table changes only as the page sets its rows
+		/// </summary>
+		public ListBoxElement TakesFrom { get; set; }
+
+		/// <summary>A row was dragged to another place in the table (its old and new index); the rows are in their new order.</summary>
+		public event EventHandler<(int From, int To)> RowMoved;
+
+		/// <summary>A row of the list the table takes from (TakesFrom) was dropped on the table, at a row's index (the rows' count: below the last).</summary>
+		public event EventHandler<(ListRowElement Row, int Index)> RowTaken;
 
 		/// <summary>Raised when the selected row changes (a click, or SelectedKey set to another key).</summary>
 		public event EventHandler SelectionChanged;
@@ -251,9 +276,107 @@ namespace EveOPreview.View.Windowless
 			body.Children = rows;
 			body.BoxValues[3] = y - top;
 			this.MarkBars();
+			this.MarkDrops();
 			float recordedGrid = grid.Box.Height;
 			grid.BoxValues[3] = (y - grid.Box.Y) + gridBelow;
 			TableRows.GrowFrame(laid, frame, grid, recordedGrid);
+		}
+
+		// A data row is dragged where the table reorders by drag; the frame takes the drops the table accepts
+		private void MarkDrops()
+		{
+			foreach (Made made in this._made.Values)
+			{
+				made.Row.Draggable = this.ReorderByDrag && this._rows.Any(r => r.Key == made.Row.Key && !r.IsBand);
+			}
+
+			// The frame asks the table (it accepts nothing while the page turns neither on)
+			if (this._states.ElementAt(this._place) is Element frame)
+			{
+				frame.DropTable = this;
+			}
+		}
+
+		/// <summary>Whether an element is the frame of the table in the view shown.</summary>
+		internal bool IsFrame(Element element)
+		{
+			return element != null && ReferenceEquals(element, this._states.ElementAt(this._place));
+		}
+
+		/// <summary>Whether a drag may be dropped on the table's frame at a point: a row of its own where it reorders, a row of the list it takes from.</summary>
+		internal bool Accepts(Element dragged, PointF point)
+		{
+			return this.Reorders(dragged) || (this.TakesFrom != null && dragged is ListRowElement row && ReferenceEquals(row.Parent, this.TakesFrom));
+		}
+
+		/// <summary>A drag dropped on the table's frame: its own row moved there, or a row of the list it takes from taken there (RowTaken).</summary>
+		internal void Drop(Element dragged, PointF point)
+		{
+			if (this.Reorders(dragged))
+			{
+				TableRowElement row = (TableRowElement)dragged;
+				int from = this._rows.FindIndex(r => r.Key == row.Key);
+				int to = this.DropIndex(point, false);
+				if (from < 0 || to < 0 || from == to)
+				{
+					return;
+				}
+
+				TableRow moved = this._rows[from];
+				this._rows.RemoveAt(from);
+				this._rows.Insert(to, moved);
+				this._states.LayOut();
+				this.RowMoved?.Invoke(this, (from, to));
+				return;
+			}
+
+			if (dragged is ListRowElement taken)
+			{
+				this.RowTaken?.Invoke(this, (taken, this.DropIndex(point, true)));
+			}
+		}
+
+		// A row of this table, where it reorders by drag
+		private bool Reorders(Element dragged)
+		{
+			return this.ReorderByDrag && dragged is TableRowElement row && ReferenceEquals(row.Table, this) && this._made.ContainsKey(row.Key);
+		}
+
+		// The index a row dropped at a point takes: the row under the point (above the first: the first; below the last: the last, or the end for
+		// a row taken from elsewhere); -1 with no row shown
+		private int DropIndex(PointF point, bool taken)
+		{
+			List<TableRowElement> shown = this._rows.Select(r => this.RowOf(r.Key)).ToList();
+			if (shown.Count == 0 || shown.Any(r => r == null || !r.Visible))
+			{
+				return taken ? this._rows.Count : -1;
+			}
+
+			int under = ListBoxElement.RowUnder(point.Y, shown.Select(r => r.Bounds.Bottom).ToList());
+			return under < shown.Count || taken ? under : shown.Count - 1;
+		}
+
+		/// <summary>
+		/// The drop line's place while a row of the table would move inside it (logical px; empty: none): on the border below the row it lands on
+		/// when it moves down, above it when it moves up, as a list's (Canvas.DropLineBounds)
+		/// </summary>
+		internal RectangleF DropLine(TableRowElement row, Element target, PointF point)
+		{
+			if (!this.Reorders(row) || !this.IsFrame(target))
+			{
+				return RectangleF.Empty;
+			}
+
+			int from = this._rows.FindIndex(r => r.Key == row.Key);
+			int to = this.DropIndex(point, false);
+			if (from < 0 || to < 0 || to == from)
+			{
+				return RectangleF.Empty;
+			}
+
+			RectangleF lands = this.RowOf(this._rows[to].Key).Bounds;
+			float border = to > from ? lands.Bottom : lands.Top;
+			return new RectangleF(lands.Left, border - (Canvas.DropLineHeight / 2f), lands.Width, Canvas.DropLineHeight);
 		}
 
 		// The scroll bar the table's frame draws (its .vsb) keeps its gutter while the table has rows (ScrollBarElement.BesideRows); a frame that
@@ -305,12 +428,26 @@ namespace EveOPreview.View.Windowless
 				: row.Offline ? (inSection % 2 == 1 && templates.Any(t => t.Kind == RowKind.OfflineAlternate) ? RowKind.OfflineAlternate : RowKind.Offline)
 				: inSection % 2 == 1 && templates.Any(t => t.Kind == RowKind.Alternate) ? RowKind.Alternate
 				: RowKind.Plain;
-			if (row.Status != null && (kind == RowKind.Plain || kind == RowKind.Alternate))
+			// A row's statuses and its kind are painted together where a recorded row draws them together (an offline member in other groups
+			// shows the "also in" tag as the stand-in draws it); of the rows that draw its statuses, those that draw no other status a row of
+			// the table names come first. A plain or alternate row whose kind no such row draws takes the first that draws its statuses, as
+			// before; any other kind with none, its kind's row
+			IReadOnlyList<string> wanted = row.AllStatuses;
+			if (wanted.Count > 0 && kind != RowKind.Band && kind != RowKind.Forgotten)
 			{
-				List<Template> drawing = this.StatusTemplates().Where(t => t.Signature == TableRows.Signature(this.ColumnsIn(shown)) && t.Draws.Contains(row.Status)).ToList();
-				if (drawing.Count > 0)
+				HashSet<string> named = new HashSet<string>(this._rows.SelectMany(r => r.AllStatuses), StringComparer.Ordinal);
+				List<Template> drawing = this.StatusTemplates().Where(t => t.Signature == TableRows.Signature(this.ColumnsIn(shown)) && wanted.All(t.Draws.Contains)).ToList();
+				List<Template> only = drawing.Where(t => t.Draws.Count(named.Contains) == wanted.Distinct(StringComparer.Ordinal).Count()).ToList();
+				drawing = only.Count > 0 ? only : drawing;
+				Template together = drawing.FirstOrDefault(t => t.Kind == kind);
+				if (together != null)
 				{
-					return drawing.FirstOrDefault(t => t.Kind == kind) ?? drawing[0];
+					return together;
+				}
+
+				if (drawing.Count > 0 && (kind == RowKind.Plain || kind == RowKind.Alternate))
+				{
+					return drawing[0];
 				}
 			}
 
@@ -320,8 +457,58 @@ namespace EveOPreview.View.Windowless
 
 		private List<ElementData> ColumnsIn(ViewData view)
 		{
-			ElementData frame = this._states.At(view, this._place);
+			return TableRows.ColumnsOf(this._states.At(view, this._place));
+		}
+
+		private static List<ElementData> ColumnsOf(ElementData frame)
+		{
 			return frame.Descendants().First(d => d.Layout == "table").Children.First(c => ViewStates.Stem(c) == "thead").Children.First().Children;
+		}
+
+		/// <summary>
+		/// The views that draw the table's rows, each with its frame: the states' views first, then the record's other window views whose frame stands at
+		/// the same place (a stand-), which no state shows (.2,: a table takes row templates from the other views of the same record; no second page state),
+		/// then the excerpts of a companion record that show this page ("page NN", a built record whose name begins "NN-") with a frame of the table's (its
+		/// key without the record's number) holding a table of its columns (04's members record draws the Members table's App rows). A record that isn't
+		/// built in (a test's) has none
+		/// </summary>
+		private IEnumerable<(ViewData View, ElementData Frame)> DrawingViews()
+		{
+			List<ViewData> shown = this._states.Views.ToList();
+			foreach (ViewData view in shown)
+			{
+				yield return (view, this._states.At(view, this._place));
+			}
+
+			IReadOnlyList<string> built = LayoutData.Pages();
+			foreach (string page in shown.Select(v => v.Page).Where(p => p != null && built.Contains(p)).Distinct(StringComparer.Ordinal).ToList())
+			{
+				foreach (ViewData other in LayoutData.Load(page).Views.Where(v => v.IsWindow && !shown.Any(s => s.Page == v.Page && s.Name == v.Name)))
+				{
+					if (ViewStates.Places(other).TryGetValue(this._place, out ElementData frame) && ViewStates.Stem(frame) == ViewStates.Stem(this._states.At(shown[0], this._place) ?? frame))
+					{
+						yield return (other, frame);
+					}
+				}
+			}
+
+			ElementData own = this._states.At(shown[0], this._place);
+			List<string> numbers = shown.Select(v => v.Page).Where(p => p != null && p.Length > 3 && char.IsDigit(p[0]) && char.IsDigit(p[1]) && p[2] == '-')
+				.Select(p => p.Substring(0, 2)).Distinct(StringComparer.Ordinal).ToList();
+			foreach (string page in built.Where(p => numbers.Any(n => p.StartsWith(n + "-", StringComparison.Ordinal)) && !shown.Any(v => v.Page == p)))
+			{
+				foreach (ViewData excerpt in LayoutData.Load(page).Views.Where(v => v.Kind == "excerpt" && numbers.Any(n => v.Shows == "page " + n)))
+				{
+					// the same table: a frame of its key holding a table of its columns (another window's table of that key, 04's import, takes none)
+					ElementData frame = own == null ? null
+						: excerpt.Elements.FirstOrDefault(e => ViewStates.Stem(e) == ViewStates.Stem(own) && e.Descendants().Any(d => d.Layout == "table")
+							&& TableRows.Signature(TableRows.ColumnsOf(e)) == TableRows.Signature(TableRows.ColumnsOf(own)));
+					if (frame != null)
+					{
+						yield return (excerpt, frame);
+					}
+				}
+			}
 		}
 
 		// The cells' texts the page gave, as user data of the copy's text nodes
@@ -565,7 +752,7 @@ namespace EveOPreview.View.Windowless
 			public ViewData View;
 			public ElementData Row;
 
-			// The text rows its cells draw (a status a row is painted by: TableRow.Status)
+			// The text rows its cells draw (the statuses a row is painted by: TableRow.Statuses)
 			public HashSet<string> Draws;
 
 			public string Id => this.Kind + "|" + this.Signature + "|" + this.View.Page + "/" + this.View.Name + "|" + this.Row.Name;
@@ -575,7 +762,7 @@ namespace EveOPreview.View.Windowless
 
 		private List<Template> _statusTemplates;
 
-		// Every row the table's records draw, each with the text rows it draws, in the records' order (TableRow.Status)
+		// Every row the table's records draw, each with the text rows it draws, in the records' order (TableRow.Statuses)
 		private List<Template> StatusTemplates()
 		{
 			if (this._statusTemplates != null)
@@ -584,9 +771,8 @@ namespace EveOPreview.View.Windowless
 			}
 
 			this._statusTemplates = new List<Template>();
-			foreach (ViewData view in this._states.Views)
+			foreach ((ViewData view, ElementData frame) in this.DrawingViews())
 			{
-				ElementData frame = this._states.At(view, this._place);
 				ElementData grid = frame?.Descendants().FirstOrDefault(d => d.Layout == "table");
 				ElementData body = grid?.Children.FirstOrDefault(c => ViewStates.Stem(c) == "tbody");
 				if (body == null)
@@ -594,7 +780,7 @@ namespace EveOPreview.View.Windowless
 					continue;
 				}
 
-				string signature = TableRows.Signature(this.ColumnsIn(view));
+				string signature = TableRows.Signature(TableRows.ColumnsOf(frame));
 				foreach (ElementData row in body.Children.Where(r => r.Layout == "trow"))
 				{
 					this._statusTemplates.Add(new Template
@@ -617,9 +803,8 @@ namespace EveOPreview.View.Windowless
 			}
 
 			this._templates = new List<Template>();
-			foreach (ViewData view in this._states.Views)
+			foreach ((ViewData view, ElementData frame) in this.DrawingViews())
 			{
-				ElementData frame = this._states.At(view, this._place);
 				ElementData grid = frame?.Descendants().FirstOrDefault(d => d.Layout == "table");
 				ElementData body = grid?.Children.FirstOrDefault(c => ViewStates.Stem(c) == "tbody");
 				if (body == null)
@@ -627,7 +812,7 @@ namespace EveOPreview.View.Windowless
 					continue;
 				}
 
-				string signature = TableRows.Signature(this.ColumnsIn(view));
+				string signature = TableRows.Signature(TableRows.ColumnsOf(frame));
 				foreach (ElementData row in body.Children.Where(r => r.Layout == "trow"))
 				{
 					RowKind kind = TableRows.KindOf(row);
@@ -709,112 +894,6 @@ namespace EveOPreview.View.Windowless
 				line[2] += dx;
 				line[3] += dy;
 			}
-		}
-	}
-
-	/// <summary>
-	/// A table's runtime row (TableRows): it holds its cells; a click on it selects it where its table draws a selected row. In a table that
-	/// draws no selected row, a row with a tick cell takes the pointer: a click on it toggles its tick, and while the pointer is on it or
-	/// presses it (its tick included) its cells take 00's row hover and pressed fills (00:569-570, table.grid tr.hov td and tr.prs td, the
-	/// alternate row's alike); a table without tick cells is as before
-	/// </summary>
-	public sealed class TableRowElement : Element
-	{
-		private readonly TableRows _table;
-
-		internal TableRowElement(string name, TableRows table, string key)
-			: base(name)
-		{
-			this._table = table;
-			this.Key = key;
-		}
-
-		public override ElementKind Kind => ElementKind.Box;
-
-		/// <summary>The row's key (TableRow.Key).</summary>
-		public string Key { get; }
-
-		/// <summary>The row's place among its table's rows (TableRows.Keys), counted from 0.</summary>
-		internal int Index { get; set; }
-
-		public override bool TakesPointer => this._table.Selectable || this.Tick != null;
-
-		/// <summary>The row is drawn from the table's alternate row (its hover and pressed looks are the alternate row's).</summary>
-		internal bool Alternate { get; set; }
-
-		/// <summary>The row's tick box, where its table draws no selected row and the row has a tick cell; else null.</summary>
-		internal CheckBoxElement Tick => this._table.Selectable ? null : TableRowElement.FirstTick(this);
-
-		public override void Click(PointF point)
-		{
-			this._table.RowClicked(this.Key);
-		}
-
-		/// <summary>
-		/// The fill a cell of a row that takes the pointer for its tick paints in place of its own while the pointer is on the row or presses it
-		/// (00:569-570), or null: its own. Only a cell, the row's own child with a fill of its own, takes it
-		/// </summary>
-		internal static Ink? CellFill(Element cell)
-		{
-			if (!(cell.Parent is TableRowElement row) || row.Tick == null || !(row.Canvas is Canvas canvas))
-			{
-				return null;
-			}
-
-			StateSlot? slot = TableRowElement.Holds(row, canvas.PressedElement) ? StateSlot.Pressed
-				: TableRowElement.Holds(row, canvas.HoveredElement) ? StateSlot.Hover
-				: (StateSlot?)null;
-			return slot == null ? null : Palette.Look(ElementKind.ListRow, row.Alternate ? "Alternate" : "Plain", slot.Value)?.Fill;
-		}
-
-		// The row itself or an element in it
-		private static bool Holds(TableRowElement row, Element element)
-		{
-			for (Element walk = element; walk != null; walk = walk.Parent)
-			{
-				if (ReferenceEquals(walk, row))
-				{
-					return true;
-				}
-			}
-
-			return false;
-		}
-
-		private static CheckBoxElement FirstTick(Element element)
-		{
-			foreach (Element child in element.Children)
-			{
-				if (child is CheckBoxElement tick)
-				{
-					return tick;
-				}
-
-				if (TableRowElement.FirstTick(child) is CheckBoxElement under)
-				{
-					return under;
-				}
-			}
-
-			return null;
-		}
-
-		/// <summary>The row an element is in, where it takes the pointer for its tick (the canvas repaints it whole as the pointer comes and goes); else null.</summary>
-		internal static TableRowElement TickRowOf(Element element)
-		{
-			for (Element walk = element; walk != null; walk = walk.Parent)
-			{
-				if (walk is TableRowElement row)
-				{
-					return row.Tick != null ? row : null;
-				}
-			}
-
-			return null;
-		}
-
-		public override void Paint(PaintContext context)
-		{
 		}
 	}
 }

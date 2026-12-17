@@ -817,17 +817,29 @@ all-pages-cut-name-tooltip-and-colour-palette-states/dialog-select-colour-cp-hma
 03-characters-import-overwrite-confirmation/dialog-overwrite-character-settings-dark-368-px-confirmation-three-character	nb-NO	368	254	
 03-characters-import-overwrite-confirmation/dialog-overwrite-character-settings-dark-368-px-confirmation-seven-character	nb-NO	368	332	
 04-cycle-groups/dialog-new-cycle-group	en-US	380	188	
+04-cycle-groups/dialog-new-cycle-group-both-lines	en-US	380	220	
 04-cycle-groups/dialog-new-cycle-group	zh-CN	380	188	
+04-cycle-groups/dialog-new-cycle-group-both-lines	zh-CN	380	220	
 04-cycle-groups/dialog-new-cycle-group	de-DE	380	188	
+04-cycle-groups/dialog-new-cycle-group-both-lines	de-DE	380	247	
 04-cycle-groups/dialog-new-cycle-group	es-ES	380	188	
+04-cycle-groups/dialog-new-cycle-group-both-lines	es-ES	380	220	
 04-cycle-groups/dialog-new-cycle-group	fr-FR	380	188	
+04-cycle-groups/dialog-new-cycle-group-both-lines	fr-FR	380	233	
 04-cycle-groups/dialog-new-cycle-group	ru-RU	380	188	
+04-cycle-groups/dialog-new-cycle-group-both-lines	ru-RU	380	247	
 04-cycle-groups/dialog-new-cycle-group	pl-PL	380	188	
+04-cycle-groups/dialog-new-cycle-group-both-lines	pl-PL	380	220	
 04-cycle-groups/dialog-new-cycle-group	nl-NL	380	188	
+04-cycle-groups/dialog-new-cycle-group-both-lines	nl-NL	380	220	
 04-cycle-groups/dialog-new-cycle-group	sv-SE	380	188	
+04-cycle-groups/dialog-new-cycle-group-both-lines	sv-SE	380	220	
 04-cycle-groups/dialog-new-cycle-group	da-DK	380	188	
+04-cycle-groups/dialog-new-cycle-group-both-lines	da-DK	380	220	
 04-cycle-groups/dialog-new-cycle-group	fi-FI	383	188	04-cycle-groups dialog-new-cycle-group +3 px wide ("Cancel" +4.5 px, "Name" +2.4 px)
+04-cycle-groups/dialog-new-cycle-group-both-lines	fi-FI	383	220	04-cycle-groups dialog-new-cycle-group +3 px wide ("Cancel" +4.5 px, "Name" +2.4 px)
 04-cycle-groups/dialog-new-cycle-group	nb-NO	380	188	
+04-cycle-groups/dialog-new-cycle-group-both-lines	nb-NO	380	220	
 04-cycle-groups-groups-list-duplicate-and-move/dialog-duplicate-cycle-group	en-US	380	131	
 04-cycle-groups-groups-list-duplicate-and-move/dialog-duplicate-cycle-group	zh-CN	380	131	
 04-cycle-groups-groups-list-duplicate-and-move/dialog-duplicate-cycle-group	de-DE	380	144	04-cycle-groups-groups-list-duplicate-and-move dialog-duplicate-cycle-group +13 px tall ("Copies all 5 members in order. Hotkeys and priority status are not copied." +13.3 px)

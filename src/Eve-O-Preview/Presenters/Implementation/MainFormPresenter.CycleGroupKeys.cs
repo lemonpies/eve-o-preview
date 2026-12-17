@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Windows.Forms;
 using EveOPreview.Configuration;
+using EveOPreview.Configuration.Implementation;
 using EveOPreview.View;
 
 namespace EveOPreview.Presenters
@@ -18,32 +19,6 @@ namespace EveOPreview.Presenters
 	{
 		private const string GenericCycleGroupNameEnglish = "Cycle group {0}";
 
-		// The Cycle groups window's Add: the name, then its keys
-		private async void AddCycleGroupAsking(string name)
-		{
-			string groupName = this.NewCycleGroupName(name);
-			if (groupName == null)
-			{
-				return;
-			}
-
-			int loads = this._profileLoads;
-			CycleGroupKeysChoice choice = this.AskNewCycleGroupKeys(groupName);
-			// Another profile was loaded while the window was open: the group was asked for in a profile that is no longer the active one
-			if (loads != this._profileLoads)
-			{
-				return;
-			}
-
-			CycleGroupConfiguration group = new CycleGroupConfiguration { Name = groupName };
-			this.CycleGroups.Add(group);
-			this.SetNewCycleGroupKeys(group, choice);
-			this._selectedCycleGroupIndex = this.CycleGroups.Count - 1;
-			this._configurationStorage.Save();
-			await this.RefreshAllHotkeys();
-			this.PushCycleGroupsToView();
-		}
-
 		// The Characters page's New group: one question for the name, the keys and Keep place, then the group with the dropped characters
 		// (none for the button) as its first members, 1 to n in the order they were listed. Cancel makes no group. An empty name is the
 		// next free generic one; a taken name is refused by the question itself (NewCycleGroupNameProblem), and checked again here in case
@@ -55,7 +30,8 @@ namespace EveOPreview.Presenters
 			string genericName = this.NextFreeGenericCycleGroupName();
 			List<string> members = (memberTitles ?? new List<string>()).Where(title => !string.IsNullOrEmpty(title)).Distinct(StringComparer.Ordinal).ToList();
 			NewCycleGroupChoice choice = this.View.PromptNewCycleGroup(genericName, members.Count,
-				(isForward, key, otherBoxKey) => this.RefuseNewCycleGroupKey(null, isForward, key, otherBoxKey), this.NewCycleGroupNameProblem);
+				(isForward, key, otherBoxKey) => this.RefuseNewCycleGroupKey(null, isForward, key, otherBoxKey), this.NewCycleGroupNameProblem,
+				this.DrawnNewCycleGroupKeyRefusal);
 			// Cancelled, or another profile was loaded while the window was open: the group was asked for in a profile that is no longer the active one
 			if ((choice == null) || (loads != this._profileLoads))
 			{
@@ -89,15 +65,20 @@ namespace EveOPreview.Presenters
 		}
 
 		// "Cycle group N" by the next free number: the lowest N no group is called, in any case, so a group removed
-		// frees its number and no two groups share a name. Among Count + 1 candidates one is free
+		// frees its number and no two groups share a name. Among Count + 1 candidates one is free. The text is the one of the question that
+		// asks (GenericCycleGroupNameFormat: page 04's drawn row b9ffcda579, review F1), else the Characters page's key
 		private string NextFreeGenericCycleGroupName()
 		{
+			string format = this.View.GenericCycleGroupNameFormat;
+			Func<int, string> nameOf = number => (format != null)
+				? LocalizationExtensions.Format(format, MainFormPresenter.GenericCycleGroupNameEnglish, number)
+				: MainFormPresenter.CharactersText("GenericCycleGroupName", MainFormPresenter.GenericCycleGroupNameEnglish, number);
 			int number = 1;
-			string name = MainFormPresenter.CharactersText("GenericCycleGroupName", MainFormPresenter.GenericCycleGroupNameEnglish, number);
+			string name = nameOf(number);
 			while (this.CycleGroupNameInUse(name, -1))
 			{
 				number++;
-				name = MainFormPresenter.CharactersText("GenericCycleGroupName", MainFormPresenter.GenericCycleGroupNameEnglish, number);
+				name = nameOf(number);
 			}
 
 			return name;
@@ -153,6 +134,20 @@ namespace EveOPreview.Presenters
 
 			this.View.ShowMessage(holder);
 			return true;
+		}
+
+		// Why a key can't be in a box of page 04's New dialog (B9), in the approved rows: the other box's key is the new group's own
+		// (82ef3c2ead: the forward box holds it; 181db3f3fb: the backward box), every other as 05's and 01's boxes say it (DrawnRefusalOfKey)
+		private HotkeyRefusal DrawnNewCycleGroupKeyRefusal(bool isForward, Keys key, Keys otherBoxKey)
+		{
+			if (key == Keys.None)
+			{
+				return null;
+			}
+
+			return (key == otherBoxKey)
+				? new HotkeyRefusal(isForward ? "181db3f3fb" : "82ef3c2ead", this._configuration.KeyToString(key))
+				: this.DrawnRefusalOfKey(key);
 		}
 
 		// The keys of a new group, which is in the list already, with none: exactly what the boxes held, each checked again as a box checks

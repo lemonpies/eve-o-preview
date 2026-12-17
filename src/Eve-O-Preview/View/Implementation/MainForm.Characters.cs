@@ -270,6 +270,7 @@ namespace EveOPreview.View
 			this._characterRows = rows ?? Array.Empty<CharacterRow>();
 			this._cycleGroupNames = cycleGroupNames ?? Array.Empty<string>();
 			this.ShowRowsInCharacterOther();
+			this.ShowCycleGroupsPage();
 			this._charactersDirty = true;
 			// The wizard's Characters page screen shows the page: its ticks follow the groups
 			if (this._charactersLentTo != null)

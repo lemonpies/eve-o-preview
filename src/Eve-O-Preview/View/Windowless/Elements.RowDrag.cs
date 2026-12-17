@@ -49,54 +49,93 @@ namespace EveOPreview.View.Windowless
 		/// </summary>
 		internal static Ink? DragTextOf(Element label, Token own)
 		{
+			// The row the label is: a list's row, or a table's runtime row (.1: a table's row's ghost is always dashed, 00's tr.ghost td);
+			// one branch for both
 			for (Element walk = label.Parent; walk != null; walk = walk.Parent)
 			{
-				if (walk is ListRowElement row)
+				bool lifted, dashed;
+				if (walk is TableRowElement tableRow)
 				{
-					if (row.Lifted)
-					{
-						return own == Token.RowName || own == Token.Text ? Palette.Look(ElementKind.ListRow, "Float", StateSlot.DragUnderWay).Text : null;
-					}
-
-					return row.LeftBehind && row.Ghost == RowGhost.Dashed ? Palette.Look(ElementKind.ListRow, "Ghost", StateSlot.DragUnderWay).Text : null;
+					(lifted, dashed) = (tableRow.Lifted, tableRow.LeftBehind);
 				}
+				else if (walk is ListRowElement row)
+				{
+					(lifted, dashed) = (row.Lifted, row.LeftBehind && row.Ghost == RowGhost.Dashed);
+				}
+				else
+				{
+					continue;
+				}
+
+				if (lifted)
+				{
+					return own == Token.RowName || own == Token.Text ? Palette.Look(ElementKind.ListRow, "Float", StateSlot.DragUnderWay).Text : null;
+				}
+
+				return dashed ? Palette.Look(ElementKind.ListRow, "Ghost", StateSlot.DragUnderWay).Text : null;
 			}
 
 			return null;
 		}
 
-		// The row's own paint while it is dragged (false: its usual paint). A faded ghost is the usual paint, which the canvas draws at 48 %
-		// with its dashes over it (Canvas.PaintFaded)
-		private bool PaintDragLook(PaintContext context)
+		/// <summary>
+		/// A dragged row's look under its contents, a list's row's or a table's runtime row's (one routine for both): lifted, the lifted look's
+		/// shadow and its fill at radius 4; a dashed ghost, the ghost's fill. With edges, its edges too in the same pass (a list's row: the
+		/// lifted look's border, the ghost's dashes); without, PaintDragOver draws them over the contents (a table's row, whose cells paint
+		/// between). False: not dragged so, the row's usual paint (a faded ghost is the usual paint, which the canvas draws at 48 % with its
+		/// dashes over it: Canvas.PaintFaded)
+		/// </summary>
+		internal static bool PaintDragUnder(PaintContext context, RectangleF b, bool lifted, bool dashed, bool edges)
 		{
-			RectangleF b = this.Bounds;
-			if (this.Lifted)
+			if (lifted)
 			{
-				StateLook lifted = Palette.Look(ElementKind.ListRow, "Float", StateSlot.DragUnderWay);
-				if (lifted.Shadow is (float x, float y, Ink shadow))
+				StateLook look = Palette.Look(ElementKind.ListRow, "Float", StateSlot.DragUnderWay);
+				if (look.Shadow is (float x, float y, Ink shadow))
 				{
 					context.Box(new RectangleF(b.X + x, b.Y + y, b.Width, b.Height), LiftedRadius, shadow, null);
 				}
 
-				context.Box(b, LiftedRadius, lifted.Fill, lifted.Border);
+				context.Box(b, LiftedRadius, look.Fill, edges ? look.Border : null);
 				return true;
 			}
 
-			if (!this.LeftBehind || this.Ghost != RowGhost.Dashed)
+			if (!dashed)
 			{
 				return false;
 			}
 
 			StateLook ghost = Palette.Look(ElementKind.ListRow, "Ghost", StateSlot.DragUnderWay);
 			context.FillRect(b, ghost.Fill.Value);
-			this.PaintDashes(context, ghost.Border.Value);
+			if (edges)
+			{
+				ListRowElement.PaintDashes(context, b, ghost.Border.Value);
+			}
+
 			return true;
+		}
+
+		/// <summary>A dragged row's edges over its contents (PaintDragUnder without edges): the lifted look's 1 px border, or the ghost's dashes.</summary>
+		internal static void PaintDragOver(PaintContext context, RectangleF b, bool lifted, bool dashed)
+		{
+			if (lifted)
+			{
+				context.Box(b, LiftedRadius, null, Palette.Look(ElementKind.ListRow, "Float", StateSlot.DragUnderWay).Border);
+			}
+			else if (dashed)
+			{
+				ListRowElement.PaintDashes(context, b, Palette.Look(ElementKind.ListRow, "Ghost", StateSlot.DragUnderWay).Border.Value);
+			}
 		}
 
 		/// <summary>The ghost's 1 px dashed lines along its top and bottom edges.</summary>
 		internal void PaintDashes(PaintContext context, Ink ink)
 		{
-			RectangleF b = this.Bounds;
+			ListRowElement.PaintDashes(context, this.Bounds, ink);
+		}
+
+		/// <summary>A ghost's 1 px dashed lines along the top and bottom edges of a row's bounds (a list's row, a table's runtime row).</summary>
+		internal static void PaintDashes(PaintContext context, RectangleF b, Ink ink)
+		{
 			for (float x = b.Left; x < b.Right; x += 2f * Dash)
 			{
 				float width = System.Math.Min(Dash, b.Right - x);

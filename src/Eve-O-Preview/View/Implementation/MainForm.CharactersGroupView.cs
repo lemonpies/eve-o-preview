@@ -89,6 +89,7 @@ namespace EveOPreview.View
 				this._charactersGrid?.Invalidate();
 				this.RefreshCycleGroupsColumn();
 				this.RefreshCharactersSettingsPanel();
+				this.ShowCycleGroupsPage();
 			}
 		}
 

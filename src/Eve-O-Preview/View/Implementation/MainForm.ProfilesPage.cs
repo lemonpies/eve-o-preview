@@ -374,7 +374,7 @@ namespace EveOPreview.View
 		// selected (B2); the Intel page left takes its refusal lines and its slots away (MainForm.LeaveIntelPage)
 		private void ShowItemCanvas()
 		{
-			if (this._generalShell == null || this._profilesShell == null || this._intelShell == null || this._aboutShell == null)
+			if (this._generalShell == null || this._profilesShell == null || this._intelShell == null || this._cycleGroupsShell == null || this._aboutShell == null)
 			{
 				return;
 			}
@@ -387,6 +387,7 @@ namespace EveOPreview.View
 
 			bool leavingIntel = shown != this._intelCanvas && this._intelCanvas.Visible;
 			bool leavingGeneral = shown != this._generalCanvas && this._generalCanvas.Visible;
+			bool leavingCycleGroups = shown != this._cycleGroupsCanvas && this._cycleGroupsCanvas.Visible;
 			bool focused = this.WindowCanvases.Any(canvas => canvas != shown && canvas.ContainsFocus);
 			shown.Visible = true;
 			foreach (Canvas left in this.WindowCanvases.Where(canvas => canvas != shown))
@@ -397,6 +398,11 @@ namespace EveOPreview.View
 			if (leavingGeneral)
 			{
 				this.LeaveGeneralPage();
+			}
+
+			if (leavingCycleGroups)
+			{
+				this.LeaveCycleGroupsPage();
 			}
 
 			if (leavingIntel)
