@@ -233,8 +233,8 @@ namespace EveOPreview.View.Windowless.Pages
 			// The bars: Off in its Off look while chosen (excerpt-1), named for a screen reader by their approved rows (D55)
 			this._intelModeSegmented.OffIndex = IntelPage.OffOption;
 			this._dotlanModeSegmented.OffIndex = IntelPage.OffOption;
-			this._intelModeSegmented.ScreenReaderName = this.Row("9de7d5f01b");
-			this._dotlanModeSegmented.ScreenReaderName = this.Row("df392ef6fd");
+			this._intelModeSegmented.ScreenReaderName = this.Row("ea2d343692");
+			this._dotlanModeSegmented.ScreenReaderName = this.Row("92ad6ab3be");
 
 			// The sizes: 50 to 300 in steps of 10, an arrow key a step (D17, D28, D43, D51)
 			foreach (SliderElement slider in new[] { this._intelSizeSlider, this._dotlanSizeSlider })
