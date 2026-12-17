@@ -364,6 +364,16 @@ namespace EveOPreview.View.Windowless.Pages
 			};
 			this._nameField.Box.LostFocus += (sender, e) => this.CommitName();
 
+			// A card header's text at the right (.chdr-meta: Group settings' name, the Members counts) ends at the card's right edge whatever its
+			// length, as .chdr draws it (justify: space-between)
+			foreach (Element meta in new[] { this.Built.Elements["chdr-meta"], this._membersCountLabel })
+			{
+				if (meta is LabelElement label)
+				{
+					label.Align = TextAlign.Right;
+				}
+			}
+
 			// The empty lines, hidden until a list or the table is empty (7.3)
 			ViewData sheet = LayoutData.Load(CycleGroupsPage.SharedSheet).View("excerpt-1");
 			// where the sheet draws them (laid out from round 2 on): the groups list's box in place of its rows (the sheet's glist holds only
@@ -372,6 +382,10 @@ namespace EveOPreview.View.Windowless.Pages
 			this._groupsEmpty = this.AttachEmpty(sheet, "empty-box#0", this.KeyOf("glist-rows"), null);
 			this._membersEmpty = this.AttachEmpty(sheet, "empty-box#1", this.KeyOf("tscroll"), this.KeyOf("grid"), CycleGroupsPage.NoGroupsRow);
 			this._sourcesEmpty = this.AttachEmpty(sheet, "empty-box#2", this.KeyOf("src-list"), this.View.Elements.First(e => e.Name == "src-list").Children.Last().Key);
+			// the two lists lay their boxes in the room their run-time rows leave, as the sheet draws them: the groups list's in the middle of
+			// the empty list, Add to group's in the middle of the room below its rows (ListBoxElement.RoomBox)
+			this._groupsList.RoomBox = this._groupsEmpty.Box;
+			this._sourcesList.RoomBox = this._sourcesEmpty.Box;
 			this._greyedSourcesTemplate = RowTemplate.Of(sheet.Elements.First(e => e.Key == "src-box"));
 			this._sectionsTemplate = CycleGroupsPage.Sections(this.View.Elements.First(e => e.Key == "src-box"));
 
@@ -454,9 +468,17 @@ namespace EveOPreview.View.Windowless.Pages
 			};
 			row.SetText("gbody/gt/gn-wrap/gn", entry.Name);
 			row.SetText("gbody/gt/cbadge", entry.Members.Count.ToString(System.Globalization.CultureInfo.InvariantCulture));
+			// the count in the middle of its pill, as the drawn pill centres it
+			if (row.Part("gbody/gt/cbadge") is LabelElement badge)
+			{
+				badge.Align = TextAlign.Center;
+			}
+
 			row.SetText("gbody/gd", this.GroupKeyText(entry.Forward, entry.Backward));
-			// The star of the priority group (L9; rd:622 draws it on the selected row too): shown on that group's row whatever its variant
-			Element star = row.Part(CycleGroupsPage.StarPart);
+			// The star of the priority group (L9; rd:622 draws it on the selected row too): shown on that group's row whatever its variant, on no
+			// other. The drawn star box (gstar) draws nothing, so it is no element and hands its icon to the row: the icon is the star (round 3,:
+			// the star box looked up alone was never found, and a row drawn from the selected row showed its icon)
+			Element star = CycleGroupsPage.StarOf(row);
 			if (star != null)
 			{
 				star.Visible = entry.Priority;
@@ -467,6 +489,12 @@ namespace EveOPreview.View.Windowless.Pages
 			}
 
 			return row;
+		}
+
+		/// <summary>A groups row's priority star: the star box where it is an element, else its icon.</summary>
+		internal static Element StarOf(TemplateRowElement row)
+		{
+			return row.Part(CycleGroupsPage.StarPart) ?? row.Part(CycleGroupsPage.StarPart + "/svg");
 		}
 
 		private static bool IsUnder(Element part, Element above)
