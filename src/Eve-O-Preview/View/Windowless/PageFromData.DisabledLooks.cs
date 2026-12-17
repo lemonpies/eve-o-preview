@@ -36,10 +36,13 @@ namespace EveOPreview.View.Windowless
 					key.DisabledLook = (PageFromData.TokenOf(drawn, "fill"), PageFromData.TokenOf(drawn, "border"), PageFromData.OwnOrPartsInk(drawn));
 					break;
 				case CheckBoxElement box when drawn.Kind == nameof(ElementKind.CheckBox) && PageFromData.DrawnIn(drawn, ElementStates.Disabled):
-					// The box its record draws as a part (.ck .g, .cb .box), else the record itself (.cell-cb); its label the label under it
-					ElementData mark = PageFromData.DrawnParts(drawn).FirstOrDefault(d => d.Kind == nameof(ElementKind.Box)) ?? drawn;
+					// The box its record draws as a part (.ck .g, .cb .box), else its part drawn ticked, else the record itself (.cell-cb); ticked where
+					// the record or a part of it is drawn ticked (.ck.dis .g.on, .cb.dis .box.on); its label the label under it
+					ElementData mark = PageFromData.DrawnParts(drawn).FirstOrDefault(d => d.Kind == nameof(ElementKind.Box))
+						?? PageFromData.DrawnParts(drawn).FirstOrDefault(d => PageFromData.DrawnIn(d, ElementStates.Checked)) ?? drawn;
+					bool ticked = PageFromData.DrawnIn(drawn, ElementStates.Checked) || PageFromData.DrawnParts(drawn).Any(d => PageFromData.DrawnIn(d, ElementStates.Checked));
 					Token? label = drawn.Descendants().Skip(1).Where(d => d.DrawnBy == null && d.Kind == nameof(ElementKind.Label)).Select(d => PageFromData.TokenOf(d, "text")).FirstOrDefault(t => t.HasValue);
-					box.DisabledLook = (PageFromData.DrawnIn(drawn, ElementStates.Checked), PageFromData.TokenOf(mark, "fill"), PageFromData.TokenOf(mark, "border"), PageFromData.TokenOf(mark, "text"), label);
+					box.DisabledLook = (ticked, PageFromData.TokenOf(mark, "fill"), PageFromData.TokenOf(mark, "border"), PageFromData.TokenOf(mark, "text"), label);
 					break;
 				case LabelElement text when drawn.Kind == nameof(ElementKind.Label) && PageFromData.InDisabled(drawn) && PageFromData.TokenOf(drawn, "text") is Token ink:
 					text.DisabledInk = ink;
