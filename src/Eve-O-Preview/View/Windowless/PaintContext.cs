@@ -756,6 +756,49 @@ namespace EveOPreview.View.Windowless
 		}
 
 		/// <summary>
+		/// The glyph check box's regular "✓" (.ck .g.on of 01, 02 and 07, 9.5 px) as Edge draws it in the mock-ups' renders: Segoe UI Symbol's
+		/// outline, unhinted (GDI+'s hinted text drew it smaller and less than half as heavy), as large as Edge's ink (GlyphTickGrowth) and filled
+		/// twice with smoothing, which gives its edges Edge's coverage (its weight within 3 % of Edge's in every ticked .ck of 01, 02 and 07, dark
+		/// and light); centred on its advance as the browser lays it out (LayoutWidth), GlyphTickRight to the right, on the baseline of its box's
+		/// own line in the mock-ups' font (an icon box's line, as high as its px): its ink centre within 0.2 px of Edge's
+		/// (Engine1236GlyphTickTests)
+		/// </summary>
+		public void GlyphTick(string glyph, float sizePx, Ink color, RectangleF logical)
+		{
+			Font font = EngineFonts.Symbol(sizePx * GlyphTickGrowth, false, this.Scale);
+			float width = this.LayoutWidth(MockupText.Width(glyph, font));
+			float line = GlyphTickLine * sizePx * this.Scale;
+			float left = (((logical.Left + logical.Right) / 2f) * this.Scale) - (width / 2f) + (GlyphTickRight * this.Scale);
+			float top = (((logical.Top + logical.Bottom) / 2f) * this.Scale) - (line / 2f);
+			float baseline = MockupText.FallbackBaseline(EngineFonts.MockupFace(sizePx, this.Scale), this.Graphics, top, line);
+			float px = MockupText.Px(font, this.Graphics);
+			float ascent = px * font.FontFamily.GetCellAscent(font.Style) / font.FontFamily.GetEmHeight(font.Style);
+			SmoothingMode smoothing = this.Graphics.SmoothingMode;
+			PixelOffsetMode offset = this.Graphics.PixelOffsetMode;
+			this.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+			this.Graphics.PixelOffsetMode = PixelOffsetMode.Half;
+			using (GraphicsPath path = new GraphicsPath())
+			using (SolidBrush brush = new SolidBrush(this.Palette[color]))
+			{
+				path.AddString(glyph, font.FontFamily, (int)font.Style, px, new PointF(left, baseline - ascent), StringFormat.GenericTypographic);
+				this.Graphics.FillPath(brush, path);
+				this.Graphics.FillPath(brush, path);
+			}
+
+			this.Graphics.PixelOffsetMode = offset;
+			this.Graphics.SmoothingMode = smoothing;
+		}
+
+		// The line of the glyph check box's tick box (.g, an icon box: line-height 1); the .ck's 1.25 puts its baseline a px off Edge's where
+		// the box stands 0.75 px or more below a whole px (07's wizard-4 boxes at 154.75 and 195.91, 01's at 274.86)
+		private const float GlyphTickLine = 1f;
+
+		// Edge's ink of the 9.5 px "✓" (.ck .g.on in 01's, 02's and 07's renders) is 1.15 times Segoe UI Symbol's outline at that size, and its
+		// centre 0.25 px right of the outline's centred on its advance (measured over every ticked .ck of the three pages)
+		private const float GlyphTickGrowth = 1.15f;
+		private const float GlyphTickRight = 0.25f;
+
+		/// <summary>
 		/// 00's mixed-state square "■" (Tahoma, EngineFonts.SquareFamily) where Edge draws it: filled from Tahoma's outline, its pen at the
 		/// box's middle less half its advance as the browser lays the advance out (whole 1/64 px, rounded up: Edge's text rect of 00's 8 px "■"
 		/// is 4.84375 px wide, 4.078125 px right of its 13 px box), on the baseline of the box's own line, as the bold tick's (BoldSymbol).

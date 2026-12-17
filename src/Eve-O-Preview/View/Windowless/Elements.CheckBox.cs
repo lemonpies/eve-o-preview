@@ -175,6 +175,11 @@ namespace EveOPreview.View.Windowless
 				{
 					context.GlyphText(mark.Value.Glyph, mark.Value.Px, mark.Value.Bold, tick, box);
 				}
+				else if (this.Cell == null && this.Style == CheckBoxStyle.Glyph)
+				{
+					// .ck .g.on's regular "✓" as Edge draws it
+					context.GlyphTick(Tick, GlyphTickSize, tick, box);
+				}
 				else
 				{
 					float size = this.Cell?.TickSize ?? (this.Style == CheckBoxStyle.Glyph ? GlyphTickSize : this.Small ? SmallTickSize : FilledTickSize);
