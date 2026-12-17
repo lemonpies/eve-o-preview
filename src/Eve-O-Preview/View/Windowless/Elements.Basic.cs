@@ -514,7 +514,7 @@ namespace EveOPreview.View.Windowless
 		{
 			if (this.LayoutLines != null)
 			{
-				IReadOnlyList<Layout.LayoutLine> lines = only ?? this.LayoutLines;
+				IReadOnlyList<Layout.LayoutLine> lines = this.Aligned(only ?? this.LayoutLines);
 				Ink laid = this.StateInk();
 				laid = over ?? ListRowElement.DragTextOf(this, this.Color) ?? laid;
 				if (this.CutRun != null && !over.HasValue)
@@ -545,18 +545,77 @@ namespace EveOPreview.View.Windowless
 				return;
 			}
 
-			RectangleF box = this.Bounds;
-			if (this.Align != TextAlign.Left && !this.UserData)
-			{
-				float width = MockupText.Width(this.Text, context.Font(this.Font)) / context.Scale;
-				float left = this.Align == TextAlign.Right ? box.Right - width : box.Left + ((box.Width - width) / 2f);
-				box = new RectangleF(left, box.Top, width, box.Height);
-			}
+			RectangleF box = this.Align == TextAlign.Left ? this.Bounds : this.AlignedBox(MockupText.Width(this.Text, context.Font(this.Font)) / context.Scale);
 
 			Ink color = this.StateInk();
 			// In a dragged row: the ghost's or the lifted row's text (ListRowElement.DragTextOf)
 			color = over ?? ListRowElement.DragTextOf(this, this.Color) ?? color;
 			context.Text(this.Text, this.Font, color, box, this.UserData, this.LineFactor);
+		}
+
+		/// <summary>
+		/// Where a one-line text of a width stands in the label's box by Align: user data too where it fits its box; user data that doesn't fit
+		/// is cut at the box's end as before (the whole box)
+		/// </summary>
+		internal RectangleF AlignedBox(float width)
+		{
+			RectangleF box = this.Bounds;
+			if (this.Align == TextAlign.Left || (this.UserData && width > box.Width))
+			{
+				return box;
+			}
+
+			float left = this.Align == TextAlign.Right ? box.Right - width : box.Left + ((box.Width - width) / 2f);
+			return new RectangleF(left, box.Top, width, box.Height);
+		}
+
+		/// <summary>
+		/// The laid-out line where Align puts it in the label's box: a run-time text on one line narrower than the box its layout gave (a short
+		/// group name in a card header's room, a count in its pill) at the box's right end or in its middle; a line that doesn't fit stays where
+		/// it was laid (is cut as before), a wrapped text stands as laid, and Left changes nothing
+		/// </summary>
+		internal IReadOnlyList<Layout.LayoutLine> Aligned(IReadOnlyList<Layout.LayoutLine> lines)
+		{
+			if (this.Align == TextAlign.Left || lines == null)
+			{
+				return lines;
+			}
+
+			// a text that wraps stands as laid (as CSS lays a wrapped text in its box: from its left)
+			if (lines.Count(line => line.Runs.Any(r => r.Text != null)) > 1)
+			{
+				return lines;
+			}
+
+			RectangleF box = this.Bounds;
+			return lines.Select(line =>
+			{
+				List<Layout.LayoutRun> texts = line.Runs.Where(r => r.Text != null).ToList();
+				if (texts.Count == 0)
+				{
+					return line;
+				}
+
+				float left = texts.Min(r => r.TextLeft);
+				float right = texts.Max(r => r.TextRight);
+				if (right - left > box.Width + 0.01f)
+				{
+					return line;
+				}
+
+				float dx = this.Align == TextAlign.Right ? box.Right - right : (box.Left + (box.Width / 2f)) - ((left + right) / 2f);
+				if (System.Math.Abs(dx) < 0.001f)
+				{
+					return line;
+				}
+
+				Layout.LayoutLine moved = new Layout.LayoutLine { Top = line.Top, Height = line.Height, Width = line.Width };
+				moved.Runs.AddRange(line.Runs.Select(r => new Layout.LayoutRun
+				{
+					Text = r.Text, Role = r.Role, Element = r.Element, X = r.X + dx, Width = r.Width, TextInset = r.TextInset, TextInsetEnd = r.TextInsetEnd, Underline = r.Underline,
+				}));
+				return moved;
+			}).ToList();
 		}
 
 		// A run's own colour (RunInks), or null: the text's. An inline link's run takes its link's ink for its state (D5)
