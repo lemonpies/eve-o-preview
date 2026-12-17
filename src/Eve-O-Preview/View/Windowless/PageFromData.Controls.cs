@@ -216,11 +216,14 @@ namespace EveOPreview.View.Windowless
 
 		// Whether a node is the mock-up document's furniture or stands in it; internal for EngineRound6OpacityTests (test seam), which skips the
 		// same nodes
-		internal static bool InFurniture(ElementData data)
+		internal static bool InFurniture(ElementData data) => PageFromData.SelfOrAncestor(data, walk => walk.Furniture);
+
+		// Whether a node or one of its ancestors meets the test
+		private static bool SelfOrAncestor(ElementData data, Func<ElementData, bool> test)
 		{
 			for (ElementData walk = data; walk != null; walk = walk.Parent)
 			{
-				if (walk.Furniture)
+				if (test(walk))
 				{
 					return true;
 				}
@@ -231,37 +234,12 @@ namespace EveOPreview.View.Windowless
 
 		// Whether a record is never built as an element of its own, by the rules PageFromData.Add skips records by: the document's furniture, a
 		// part its owner draws, a record left out, or a list's sample row (its template is built instead) while sample rows aren't built
-		private static bool NeverBuilt(ElementData data, Built built)
-		{
-			for (ElementData walk = data; walk != null; walk = walk.Parent)
-			{
-				if (walk.Furniture || walk.DrawnBy != null || (built.LeaveOut?.Invoke(walk) ?? false))
-				{
-					return true;
-				}
-
-				if (!built.SampleRows && walk.Kind == nameof(ElementKind.ListRow) && walk.Parent != null && PageFromData.UnderList(walk))
-				{
-					return true;
-				}
-			}
-
-			return false;
-		}
+		private static bool NeverBuilt(ElementData data, Built built) =>
+			PageFromData.SelfOrAncestor(data, walk => walk.Furniture || walk.DrawnBy != null || (built.LeaveOut?.Invoke(walk) ?? false)
+				|| (!built.SampleRows && walk.Kind == nameof(ElementKind.ListRow) && walk.Parent != null && PageFromData.UnderList(walk)));
 
 		// Whether a row stands under a list box (its template's row, PageFromData.Add), not under a plain box (01's hk-row under hk-list)
-		private static bool UnderList(ElementData row)
-		{
-			for (ElementData list = row.Parent; list != null; list = list.Parent)
-			{
-				if (list.Kind == nameof(ElementKind.ListBox))
-				{
-					return true;
-				}
-			}
-
-			return false;
-		}
+		private static bool UnderList(ElementData row) => PageFromData.SelfOrAncestor(row.Parent, list => list.Kind == nameof(ElementKind.ListBox));
 
 		/// <summary>
 		/// A viewport the view draws scrolled (03's scrolled view: ms-scroll-inner by 101.39 px): the scrolling body in it starts scrolled as
