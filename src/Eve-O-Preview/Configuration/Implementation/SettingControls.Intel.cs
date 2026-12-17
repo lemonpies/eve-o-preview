@@ -15,20 +15,20 @@ namespace EveOPreview.Configuration
 		private static void RegisterIntelPageControls(ThumbnailConfiguration defaults)
 		{
 			// The Intel card: its mode bar, which is the feature's switch and its hide setting, and its paste hotkey
-			RegisterIntel("IntelButtonEnabled", "seg#0", defaults.IntelButtonEnabled, c => c.IntelButtonEnabled, (c, v) => c.IntelButtonEnabled = (bool)v, "9de7d5f01b");
-			RegisterIntel("IntelButtonHidden", "seg#0", defaults.IntelButtonHidden, c => c.IntelButtonHidden, (c, v) => c.IntelButtonHidden = (bool)v, "9de7d5f01b", searchable: false);
+			RegisterIntel("IntelButtonEnabled", "seg#0", defaults.IntelButtonEnabled, c => c.IntelButtonEnabled, (c, v) => c.IntelButtonEnabled = (bool)v, "ea2d343692");
+			RegisterIntel("IntelButtonHidden", "seg#0", defaults.IntelButtonHidden, c => c.IntelButtonHidden, (c, v) => c.IntelButtonHidden = (bool)v, "ea2d343692", searchable: false);
 			RegisterIntel("IntelClipboardHotkey", "keybox@e659cdd9f0", defaults.IntelClipboardHotkey, c => c.IntelClipboardHotkey, (c, v) => c.IntelClipboardHotkey = (string)v, "e659cdd9f0");
 
 			// The Dotlan card: its mode bar, its page (1179) and its two actions' hotkeys
-			RegisterIntel("DotlanButtonEnabled", "seg#1", defaults.DotlanButtonEnabled, c => c.DotlanButtonEnabled, (c, v) => c.DotlanButtonEnabled = (bool)v, "df392ef6fd");
-			RegisterIntel("DotlanButtonHidden", "seg#1", defaults.DotlanButtonHidden, c => c.DotlanButtonHidden, (c, v) => c.DotlanButtonHidden = (bool)v, "df392ef6fd", searchable: false);
+			RegisterIntel("DotlanButtonEnabled", "seg#1", defaults.DotlanButtonEnabled, c => c.DotlanButtonEnabled, (c, v) => c.DotlanButtonEnabled = (bool)v, "92ad6ab3be");
+			RegisterIntel("DotlanButtonHidden", "seg#1", defaults.DotlanButtonHidden, c => c.DotlanButtonHidden, (c, v) => c.DotlanButtonHidden = (bool)v, "92ad6ab3be", searchable: false);
 			RegisterIntel("DotlanButtonPage", "cmb@fb06270f7c", defaults.DotlanButtonPage, c => c.DotlanButtonPage, (c, v) => c.DotlanButtonPage = (DotlanPage)v, "fb06270f7c");
 			RegisterIntel("DotlanSystemHotkey", "keybox@cb16d2ed81", defaults.DotlanSystemHotkey, c => c.DotlanSystemHotkey, (c, v) => c.DotlanSystemHotkey = (string)v, "cb16d2ed81");
 			RegisterIntel("DotlanClipboardHotkey", "keybox@f9d6c5cfc6", defaults.DotlanClipboardHotkey, c => c.DotlanClipboardHotkey, (c, v) => c.DotlanClipboardHotkey = (string)v, "f9d6c5cfc6");
 
 			// Each button's size (each its own by design), in its card: the Intel card's (D17) and the Dotlan card's (D28)
-			RegisterIntel("IntelButtonScalePercent", "sl@6779b6807d#0", defaults.IntelButtonScalePercent, c => c.IntelButtonScalePercent, (c, v) => c.IntelButtonScalePercent = (int)v, "6779b6807d", "e279ba72ef");
-			RegisterIntel("DotlanButtonScalePercent", "sl@6779b6807d#1", defaults.DotlanButtonScalePercent, c => c.DotlanButtonScalePercent, (c, v) => c.DotlanButtonScalePercent = (int)v, "6779b6807d", "a673798fbd");
+			RegisterIntel("IntelButtonScalePercent", "sl@6779b6807d#0", defaults.IntelButtonScalePercent, c => c.IntelButtonScalePercent, (c, v) => c.IntelButtonScalePercent = (int)v, "6779b6807d", "cb8f79cd8d");
+			RegisterIntel("DotlanButtonScalePercent", "sl@6779b6807d#1", defaults.DotlanButtonScalePercent, c => c.DotlanButtonScalePercent, (c, v) => c.DotlanButtonScalePercent = (int)v, "6779b6807d", "121a0b5f61");
 		}
 
 		private static void RegisterIntel(string propertyName, string element, object defaultValue, System.Func<IThumbnailConfiguration, object> getter,

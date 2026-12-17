@@ -2,7 +2,7 @@
  "format": 1,
  "page": "01-general",
  "source": "01-general-redesign.html",
- "sha256": "b2d5197f6da49dd81d26bad849650f73eab2216055d225ba21284b7d77f8bbe9",
+ "sha256": "f1ad9a65f6dd57876554869c43eda0f540f156ddc471a0ea05af4b5d13beff9e",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -24624,11 +24624,11 @@
         "specH": "20px",
         "children": [
          {
-          "name": "ct:e279ba72ef",
-          "id": "ct:e279ba72ef",
+          "name": "ct:cb8f79cd8d",
+          "id": "ct:cb8f79cd8d",
           "kind": "Label",
           "layout": "text",
-          "box": [20, 20.91, 60.94, 14.17],
+          "box": [20, 20.91, 61, 14.17],
           "pw": [0, 0, 0, 0],
           "ph": [0, 0, 0, 0],
           "row": ".ct",
@@ -24638,16 +24638,16 @@
            "text": "CardTitle"
           },
           "text": {
-           "key": "e279ba72ef",
-           "src": "Intel button",
-           "en": "Intel button",
+           "key": "cb8f79cd8d",
+           "src": "Intel Action",
+           "en": "Intel Action",
            "sample": false,
            "role": "CardTitle",
            "lineHeight": 14.18,
            "lines": [
-            [20, 20.91, 80.94, 34.91]
+            [20, 20.91, 81, 34.91]
            ],
-           "maxContent": 60.94,
+           "maxContent": 61,
            "ellipsis": true,
            "whiteSpace": "nowrap",
            "align": "start",
@@ -24659,7 +24659,7 @@
             "weight": 700,
             "family": "Microsoft Sans Serif"
            },
-           "locale": "Windowless.t.e279ba72ef",
+           "locale": "Windowless.t.cb8f79cd8d",
            "anchor": "left"
           },
           "growth": "right"
@@ -30103,8 +30103,8 @@
    "locale": "Windowless.t.907684e927"
   },
   {
-   "key": "9de7d5f01b",
-   "locale": "Windowless.t.9de7d5f01b"
+   "key": "ea2d343692",
+   "locale": "Windowless.t.ea2d343692"
   }
  ]
 }
