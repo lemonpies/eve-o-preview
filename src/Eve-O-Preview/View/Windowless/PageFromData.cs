@@ -510,6 +510,8 @@ namespace EveOPreview.View.Windowless
 						// Its value as the record draws a name: a sample text that draws an ellipsis (01's Accounts rows), cut before the arrow
 						CutValue = PageFromData.DrawnParts(data).Any(d => PageFromData.HasClass(d, "cv") && d.Text != null && d.Text.Sample && d.Text.Ellipsis),
 						ArrowGap = PageFromData.DrawnParts(data).Where(d => PageFromData.HasClass(d, "ca")).Select(d => d.MarginAt(3)).FirstOrDefault(),
+						// Its "▼" drawn smaller than the box the centred arrow is made for (02's 7.5 px .ca): at the drawn box's top, as wide as it
+						ArrowFillsPlace = PageFromData.DrawnParts(data).Any(d => PageFromData.HasClass(d, "ca") && d.Box.Height < DropDownElement.CentredArrowBoxHeight),
 					};
 					return dropDown;
 				case nameof(ElementKind.ListBox):

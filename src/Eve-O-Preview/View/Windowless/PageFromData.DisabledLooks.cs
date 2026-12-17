@@ -16,7 +16,8 @@ namespace EveOPreview.View.Windowless
 		/// The disabled look a record draws for an element, where it draws it disabled: a button's fill, border and text (06's greyed Import in
 		/// CharactersMsFootBtnSm*; its text its own or its drawn parts', 05's btn.dis); a drop-down's fill, border, .cv text and .ca "▼" (05's
 		/// specimen cmb.dis; README section 2, the page wins over 00-shared); a key box's fill, border and content ink (04's .keybox.unset.dis);
-		/// a check box's box, tick and label, ticked or not as drawn (04's .cb.dis); a label's text, itself or in a disabled row or control
+		/// a check box's box, tick and label, ticked or not as drawn (04's .cb.dis); a chip's fill, border and text, on or not as drawn (02's
+		/// .chip.dis); a text box's fill, border and text (02's .tb.dis); a label's text, itself or in a disabled row or control
 		/// (.frow.dis .fl; Cause 1). Nothing for any other record or element
 		/// </summary>
 		internal static void TakeDisabledLook(Element made, ElementData drawn)
@@ -44,6 +45,13 @@ namespace EveOPreview.View.Windowless
 					Token? label = drawn.Descendants().Skip(1).Where(d => d.DrawnBy == null && d.Kind == nameof(ElementKind.Label)).Select(d => PageFromData.TokenOf(d, "text")).FirstOrDefault(t => t.HasValue);
 					box.DisabledLook = (ticked, PageFromData.TokenOf(mark, "fill"), PageFromData.TokenOf(mark, "border"), PageFromData.TokenOf(mark, "text"), label);
 					break;
+				case TextFieldElement field when drawn.Kind == nameof(ElementKind.TextField) && PageFromData.DrawnIn(drawn, ElementStates.Disabled):
+					field.DisabledLook = (PageFromData.TokenOf(drawn, "fill"), PageFromData.TokenOf(drawn, "border"), PageFromData.TokenOf(drawn, "text"));
+					break;
+				case ChipElement chip when drawn.Kind == nameof(ElementKind.Chip) && PageFromData.DrawnIn(drawn, ElementStates.Disabled):
+					chip.DisabledLook = (PageFromData.DrawnIn(drawn, ElementStates.Checked), PageFromData.TokenOf(drawn, "fill"), PageFromData.TokenOf(drawn, "border"),
+						PageFromData.TokenOf(drawn, "text"));
+					break;
 				case LabelElement text when drawn.Kind == nameof(ElementKind.Label) && PageFromData.InDisabled(drawn) && PageFromData.TokenOf(drawn, "text") is Token ink:
 					text.DisabledInk = ink;
 					break;
@@ -63,6 +71,10 @@ namespace EveOPreview.View.Windowless
 					return key.DisabledLook != default;
 				case CheckBoxElement box:
 					return box.DisabledLook.HasValue;
+				case TextFieldElement field:
+					return field.DisabledLook != default;
+				case ChipElement chip:
+					return chip.DisabledLook.HasValue;
 				case LabelElement label:
 					return label.DisabledInk.HasValue;
 				default:
