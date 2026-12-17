@@ -387,6 +387,17 @@ namespace EveOPreview.View.Windowless.Pages
 			this._groupsList.RoomBox = this._groupsEmpty.Box;
 			this._sourcesList.RoomBox = this._sourcesEmpty.Box;
 			this._greyedSourcesTemplate = RowTemplate.Of(sheet.Elements.First(e => e.Key == "src-box"));
+			// Hide already in group's and Make this the priority group.'s text take the colour the sheet draws them in disabled (.cb.dis's span),
+			// shown while the page disables them (LabelElement.DisabledInk, as 05 gives its rows' labels theirs; and D2). The sheet shows the
+			// whole page (shows: "page 04"), so ExcerptPlaces pairs none of its elements: the two are taken by name
+			foreach ((CheckBoxElement box, string drawn) in new[] { (this._priorityCheckBox, "cb.dis#0"), (this._hideMembersCheckBox, "cb.dis#1") })
+			{
+				ElementData span = sheet.Elements.First(e => e.Name == drawn).Children.First(c => c.Kind == nameof(ElementKind.Label) && c.Text != null);
+				foreach (LabelElement text in box.Children.OfType<LabelElement>())
+				{
+					text.DisabledInk = span.Tokens.TryGetValue("text", out string ink) && Enum.TryParse(ink, out Token token) ? token : (Token?)null;
+				}
+			}
 			this._sectionsTemplate = CycleGroupsPage.Sections(this.View.Elements.First(e => e.Key == "src-box"));
 
 			// The key boxes' lines, put hidden under each box's row as 01 puts them (G30; 01's hk-err-row, 4 px under the box, in the field column)
@@ -758,6 +769,9 @@ namespace EveOPreview.View.Windowless.Pages
 			this._sourceKeys = rows.Select(r => r.Key).ToList();
 			this.Quietly(() =>
 			{
+				// the record's scroll gutter while a group is selected (04 draws src-box scrolling); with no group none, as the shared sheet's
+				// excerpt-1 draws its rows the list's whole width; a list that scrolls shows its bar either way
+				this._sourcesList.DrawnGutter = selected != null;
 				foreach (ListRowElement row in this._sourcesList.Rows.ToList())
 				{
 					this._sourcesList.Remove(row);
