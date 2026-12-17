@@ -6,7 +6,7 @@ using System.IO;
 
 namespace EveOPreview.View.Windowless
 {
-	/// <summary>Every icon, symbol and small glyph the mock-ups draw, by name (maps each mock-up symbol to its file).</summary>
+	/// <summary>Every icon, symbol and small glyph the mock-ups draw, by name (Icons/README.md maps each mock-up symbol to its file).</summary>
 	public enum IconName
 	{
 		// The side menu (i-gen, i-char, i-prev, i-intel, i-prof, i-setup, i-about); the Previews page uses 04-overlay (icons README)
@@ -74,15 +74,16 @@ namespace EveOPreview.View.Windowless
 	}
 
 	/// <summary>
-	/// The one icon registry (README section 6): each icon defined once, read from its source file (built into EVE-O as a resource), and drawn
-	/// crisp at every scale into the square a page gives it, in the colour of the place it stands. A page names an icon, never draws its own
-	/// copy. The logo is EVE-O's original icon (original-icon.ico), used top left, in the taskbar and in the tray (README section 5)
+	/// The one icon registry (README section 6): each icon defined once, read from its source file in Icons/ (built into EVE-O as a
+	/// resource), and drawn crisp at every scale into the square a page gives it, in the colour of the place it stands in. A page names an
+	/// icon, never draws its own copy. The logo is EVE-O's original icon (original-icon.ico), used top left, in the taskbar and in the tray
+	/// (README section 5)
 	/// </summary>
 	public static class IconRegistry
 	{
 		private const string ResourcePrefix = "EveOPreview.Windowless.Icons.";
 
-		/// <summary>The source file of each vector icon, under</summary>
+		/// <summary>The source file of each vector icon, under Icons/.</summary>
 		public static readonly IReadOnlyDictionary<IconName, string> Files = new Dictionary<IconName, string>
 		{
 			[IconName.MenuGeneral] = "sidemenu/svg/01-general-normal.svg",
@@ -130,7 +131,7 @@ namespace EveOPreview.View.Windowless
 			[IconName.MarkerUnderFire] = "markers/svg/under_fire.svg",
 		};
 
-		/// <summary>The source file of each picture, under</summary>
+		/// <summary>The source file of each picture, under Icons/.</summary>
 		public static readonly IReadOnlyDictionary<PictureName, string> PictureFiles = new Dictionary<PictureName, string>
 		{
 			[PictureName.CcpScrambler] = "markers/ccp/Icon_warp_scrambler_i_centered.png",
@@ -147,7 +148,7 @@ namespace EveOPreview.View.Windowless
 		private static readonly object Gate = new object();
 		private static readonly Dictionary<IconName, SvgIcon> Parsed = new Dictionary<IconName, SvgIcon>();
 
-		/// <summary>The resource name of a file under (the project builds each in under this name).</summary>
+		/// <summary>The resource name of a file under Icons/ (the project builds each in under this name).</summary>
 		public static string ResourceName(string file)
 		{
 			return ResourcePrefix + file.Replace('/', '\\');

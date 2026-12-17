@@ -10,11 +10,11 @@ using System.Xml.Linq;
 namespace EveOPreview.View.Windowless
 {
 	/// <summary>
-	/// One icon source (an SVG of the subset those files use: svg, g with translate and scale, rect with rx and ry, line, circle, polyline,
-	/// polygon, path with M L H V C A Z; fill, stroke, stroke-width, stroke-linecap, stroke-linejoin, fill-rule, colours as currentColor,
-	/// #rrggbb or rgba), read into shapes in its viewBox's units and drawn at any size: so an icon is crisp at every scale (README section 6).
-	/// A part in currentColor takes the colour of the place the icon stands; an icon drawn in one fixed colour takes it too (icons README: the
-	/// engine replaces it with the token colour); an icon of several fixed colours keeps them
+	/// One icon source of Icons/ (an SVG of the subset those files use: svg, g with translate and scale, rect with rx and ry, line,
+	/// circle, polyline, polygon, path with M L H V C A Z; fill, stroke, stroke-width, stroke-linecap, stroke-linejoin, fill-rule, colours as
+	/// currentColor, #rrggbb or rgba()), read into shapes in its viewBox's units and drawn at any size: so an icon is crisp at every scale
+	/// (README section 6). A part in currentColor takes the colour of the place the icon stands in; an icon drawn in one fixed colour takes it
+	/// too (icons README: the engine replaces it with the token colour); an icon of several fixed colours keeps them
 	/// </summary>
 	public sealed class SvgIcon
 	{

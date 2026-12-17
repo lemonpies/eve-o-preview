@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16">
+  <g>
+    <!-- Unified Diagonal Chamfer button body (TL + BR, 1.2 px edge, dark smoked-glass fill) -->
+    <path d="M 3.5,0.6 L 15.4,0.6 L 15.4,12.5 L 12.5,15.4 L 0.6,15.4 L 0.6,3.5 Z" fill="rgba(16, 20, 26, 0.50)" stroke="rgba(240, 240, 240, 0.84)" stroke-width="1.2" stroke-linejoin="round"/>
+    <g stroke="#f0f0f0" fill="none" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+      <!-- Intel rows (single/multi clipboard lines) -->
+      <line x1="3.4" y1="5.6" x2="6.7" y2="5.6"/>
+      <line x1="3.4" y1="8.5" x2="7.8" y2="8.5"/>
+      <line x1="3.4" y1="11.4" x2="11.2" y2="11.4"/>
+      <!-- Lookup / route arrow (zKillboard / dscan.info / localthreat.xyz) -->
+      <line x1="9.2" y1="7.4" x2="12.4" y2="4.2"/>
+      <polyline points="9.8,4.0 12.6,4.0 12.6,6.8"/>
+    </g>
+  </g>
+</svg>

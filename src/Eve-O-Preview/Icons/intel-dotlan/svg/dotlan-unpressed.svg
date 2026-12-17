@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16">
+  <g>
+    <!-- Unified Diagonal Chamfer button body (TL + BR, 1.2 px edge, dark smoked-glass fill) -->
+    <path d="M 3.5,0.6 L 15.4,0.6 L 15.4,12.5 L 12.5,15.4 L 0.6,15.4 L 0.6,3.5 Z" fill="rgba(16, 20, 26, 0.50)" stroke="rgba(240, 240, 240, 0.84)" stroke-width="1.2" stroke-linejoin="round"/>
+    <g stroke="#f0f0f0" fill="#f0f0f0" stroke-linecap="round" stroke-linejoin="round">
+      <!-- Constellation loop jump gates (trimmed at active ring edge) -->
+      <line x1="4.3" y1="6.8" x2="7.7" y2="6.084" fill="none" stroke-width="1.15"/>
+      <line x1="4.3" y1="6.8" x2="5.4" y2="11.8" fill="none" stroke-width="1.15"/>
+      <line x1="5.4" y1="11.8" x2="10.8" y2="10.7" fill="none" stroke-width="1.15"/>
+      <line x1="10.8" y1="10.7" x2="10.364" y2="7.922" fill="none" stroke-width="1.15"/>
+      <!-- Active system ring -->
+      <circle cx="10.0" cy="5.6" r="2.35" fill="none" stroke-width="1.15"/>
+      <!-- System nodes -->
+      <circle cx="10.0" cy="5.6" r="0.95" stroke="none"/>
+      <circle cx="4.3" cy="6.8" r="1.05" stroke="none"/>
+      <circle cx="5.4" cy="11.8" r="1.05" stroke="none"/>
+      <circle cx="10.8" cy="10.7" r="1.05" stroke="none"/>
+    </g>
+  </g>
+</svg>
