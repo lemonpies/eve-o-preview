@@ -373,6 +373,14 @@ namespace EveOPreview.View.Windowless
 				}
 			}
 
+			// An icon-only button in the generic look whose record lays its icon at another size than IconSize (02's lock button, a 12 px svg):
+			// its icon where the record lays it (LaidIcon)
+			if (this.LaidIcon is RectangleF laid)
+			{
+				context.Icon(this.Icon.Value, laid, text);
+				return;
+			}
+
 			float iconWidth = this.Icon.HasValue ? IconSize + (string.IsNullOrEmpty(this.Text) ? 0f : IconGap) : 0f;
 			float textWidth = MockupText.Width(this.Text, context.Font(this.FontRole)) / context.Scale;
 			float left = this.Bounds.Left + ((this.Bounds.Width - iconWidth - textWidth) / 2f);
@@ -383,6 +391,14 @@ namespace EveOPreview.View.Windowless
 
 			context.Text(this.Text, this.FontRole, text, new RectangleF(left + iconWidth, this.Bounds.Top, textWidth, this.Bounds.Height));
 		}
+
+		/// <summary>
+		/// The place the record lays the icon of an icon-only Normal button in the generic look (no RecordedLook, no glyph, no laid-out text)
+		/// when it is not IconSize square, or null: such a button draws its icon there, every other one as before
+		/// </summary>
+		internal RectangleF? LaidIcon => this.Style != ButtonStyle.Bare && this.RecordedLook == null && this.Glyph == null && this.LayoutLines == null && this.Icon.HasValue
+			&& string.IsNullOrEmpty(this.Text) && this.TryPlace("svg", out RectangleF laid)
+			&& (Math.Abs(laid.Width - IconSize) > 0.01f || Math.Abs(laid.Height - IconSize) > 0.01f) ? laid : (RectangleF?)null;
 
 		// A drawn glyph icon's box centred in the button at the glyph's own size (IconElement.GlyphBox); null for a vector icon
 		private RectangleF? GlyphIconBox(IconName icon)
