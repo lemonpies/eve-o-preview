@@ -241,9 +241,10 @@ namespace EveOPreview.View.Windowless
 
 		/// <summary>
 		/// One line of text: its left at x, in the CSS line box from lineTop, lineHeight high (in the Graphics' px); cut with an ellipsis where it
-		/// would pass maxWidth (0: never cut). Only user data is ever cut (README section 2)
+		/// would pass maxWidth (0: never cut). Only user data is ever cut (README section 2). flooredLeading: the baseline where Blink puts it,
+		/// the half-leading floored (FallbackBaseline), for a role whose line the browser lays out so (LayoutText.FlooredLeading)
 		/// </summary>
-		public static void DrawLine(Graphics g, string text, Font font, Color color, float x, float lineTop, float lineHeight, float maxWidth = 0f)
+		public static void DrawLine(Graphics g, string text, Font font, Color color, float x, float lineTop, float lineHeight, float maxWidth = 0f, bool flooredLeading = false)
 		{
 			if (string.IsNullOrEmpty(text))
 			{
@@ -260,7 +261,7 @@ namespace EveOPreview.View.Windowless
 				// extra row (R5): so the point is a whole px The layout rectangle is two cells high: one cell exactly drew nothing of Microsoft
 				// YaHei's Chinese glyphs (Latin drew; pictures); the text stands at its top and NoClip lets nothing be cut
 				float cell = face.GetHeight(g) * 2f;
-				float top = MockupText.Baseline(face, g, lineTop, lineHeight) - Ascent(face, g);
+				float top = (flooredLeading ? MockupText.FallbackBaseline(face, g, lineTop, lineHeight) : MockupText.Baseline(face, g, lineTop, lineHeight)) - Ascent(face, g);
 				float bold = regular != null ? BoldOffset(font, g) : 0f;
 				float width = maxWidth > 0f ? maxWidth : 100000f;
 				StringFormat format = LineFormat(maxWidth > 0f);

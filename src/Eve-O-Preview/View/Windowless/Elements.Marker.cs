@@ -39,21 +39,20 @@ namespace EveOPreview.View.Windowless
 		public Token Mark => this._mark;
 
 		/// <summary>The eight arms in logical px: for each corner (top left, top right, bottom left, bottom right) its across arm, then its down arm.</summary>
-		public RectangleF[] Arms
+		public RectangleF[] Arms => MarkerSlotElement.ArmsOf(this.Bounds);
+
+		/// <summary>The eight arms of a slot whose box is b, in its px, in the order of Arms.</summary>
+		public static RectangleF[] ArmsOf(RectangleF b)
 		{
-			get
+			float across = b.Width * ArmShare;
+			float down = b.Height * ArmShare;
+			return new[]
 			{
-				RectangleF b = this.Bounds;
-				float across = b.Width * ArmShare;
-				float down = b.Height * ArmShare;
-				return new[]
-				{
-					new RectangleF(b.Left, b.Top, across, Thickness), new RectangleF(b.Left, b.Top, Thickness, down),
-					new RectangleF(b.Right - across, b.Top, across, Thickness), new RectangleF(b.Right - Thickness, b.Top, Thickness, down),
-					new RectangleF(b.Left, b.Bottom - Thickness, across, Thickness), new RectangleF(b.Left, b.Bottom - down, Thickness, down),
-					new RectangleF(b.Right - across, b.Bottom - Thickness, across, Thickness), new RectangleF(b.Right - Thickness, b.Bottom - down, Thickness, down),
-				};
-			}
+				new RectangleF(b.Left, b.Top, across, Thickness), new RectangleF(b.Left, b.Top, Thickness, down),
+				new RectangleF(b.Right - across, b.Top, across, Thickness), new RectangleF(b.Right - Thickness, b.Top, Thickness, down),
+				new RectangleF(b.Left, b.Bottom - Thickness, across, Thickness), new RectangleF(b.Left, b.Bottom - down, Thickness, down),
+				new RectangleF(b.Right - across, b.Bottom - Thickness, across, Thickness), new RectangleF(b.Right - Thickness, b.Bottom - down, Thickness, down),
+			};
 		}
 
 		public override void Paint(PaintContext context)

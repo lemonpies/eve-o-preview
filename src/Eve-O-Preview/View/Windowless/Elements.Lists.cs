@@ -595,6 +595,17 @@ namespace EveOPreview.View.Windowless
 		/// <summary>Whether the arrow takes its drawn box's place and width (its top, its width; the glyph's own proportions), not centred in it.</summary>
 		public bool ArrowFillsPlace { get; set; }
 
+		/// <summary>
+		/// The arrow's box in the place the mock-up's "▼" stands in: the glyph at its own size in the middle of it, or at the place's top as
+		/// wide as it (fills)
+		/// </summary>
+		internal static RectangleF ArrowBox(RectangleF place, bool fills)
+		{
+			return fills
+				? new RectangleF(place.Left, place.Top, place.Width, place.Width * IconRegistry.DropArrowHeight / IconRegistry.CrossWidth)
+				: new RectangleF(place.Left + ((place.Width - IconRegistry.CrossWidth) / 2f), place.Top + ((place.Height - IconRegistry.DropArrowHeight) / 2f), IconRegistry.CrossWidth, IconRegistry.DropArrowHeight);
+		}
+
 		/// <summary>Disabled, its record's fill, border, .cv text and .ca "▼" where drawn (PageFromData.TakeDisabledLook), else 00's .cmb.dis.</summary>
 		public (Token? Fill, Token? Border, Token? Text, Token? Arrow) DisabledLook { get; set; }
 
@@ -861,11 +872,7 @@ namespace EveOPreview.View.Windowless
 				LayoutText.Draw(context, this.LayoutLines, text, null, item?.Text ?? string.Empty, this.CutValue && hasArrow ? placedArrow.Left - this.ArrowGap : 0f);
 				if (hasArrow)
 				{
-					// The glyph at its own size in the middle of the place the mock-up's "▼" stands in, or at the place's top as wide as it
-					RectangleF glyph = this.ArrowFillsPlace
-						? new RectangleF(placedArrow.Left, placedArrow.Top, placedArrow.Width, placedArrow.Width * IconRegistry.DropArrowHeight / IconRegistry.CrossWidth)
-						: new RectangleF(placedArrow.Left + ((placedArrow.Width - IconRegistry.CrossWidth) / 2f), placedArrow.Top + ((placedArrow.Height - IconRegistry.DropArrowHeight) / 2f), IconRegistry.CrossWidth, IconRegistry.DropArrowHeight);
-					context.Icon(IconName.DropArrow, glyph, arrowInk);
+					context.Icon(IconName.DropArrow, DropDownElement.ArrowBox(placedArrow, this.ArrowFillsPlace), arrowInk);
 				}
 
 				return;

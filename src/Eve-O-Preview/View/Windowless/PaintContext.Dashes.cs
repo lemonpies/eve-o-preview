@@ -14,6 +14,12 @@ namespace EveOPreview.View.Windowless
 		/// <summary>A dash of a dashed 1 px border, and the gap the dashes are spread with (logical px).</summary>
 		public const float BorderDash = 3f;
 
+		/// <summary>
+		/// The gap a single dashed side's dashes are counted with (logical px): the browser draws a lone 1 px dashed side (02's Dummy canvas's
+		/// guides) as 3 px dashes about 2 px apart, one every 5 px, where a dashed box's sides keep BorderDash's gaps
+		/// </summary>
+		public const float SideDashGap = 2f;
+
 		/// <summary>A box's 1 px border as a path: its rounded outside less its inside, a hairline in.</summary>
 		private GraphicsPath Ring(Rectangle device, int radius)
 		{
@@ -72,16 +78,25 @@ namespace EveOPreview.View.Windowless
 			}
 		}
 
-		/// <summary>One 1 px side of a device rectangle dashed (side: 0 top, 1 right, 2 bottom, 3 left), corner to corner.</summary>
+		/// <summary>
+		/// One 1 px side of a device rectangle dashed (side: 0 top, 1 right, 2 bottom, 3 left), corner to corner: its dashes counted as the
+		/// browser counts a lone dashed side's, with SideDashGap's gaps (the length less a dash over a dash and a gap, rounded, and one more),
+		/// the first at the start and the last ending at the end, the gaps evened out
+		/// </summary>
 		public void DashedSide(Rectangle device, int side, Ink ink)
 		{
 			bool across = side % 2 == 0;
-			this.DashedRun(device, side, across ? device.Left : device.Top, across ? device.Right : device.Bottom, ink);
+			int start = across ? device.Left : device.Top, end = across ? device.Right : device.Bottom;
+			int dash = Math.Max(1, this.Px(BorderDash));
+			int gap = Math.Max(1, this.Px(SideDashGap));
+			int length = end - start;
+			int count = length < dash ? 0 : (int)Math.Round((length - dash) / (float)(dash + gap), MidpointRounding.AwayFromZero) + 1;
+			this.DashedRun(device, side, start, end, ink, count);
 		}
 
-		// The dashes of one side between two device px along it: as many 3 px dashes as fit with 3 px gaps, the first at the start and the last
-		// ending at the end, the gaps evened out; a side too short for two dashes is drawn whole
-		private void DashedRun(Rectangle device, int side, int start, int end, Ink ink)
+		// The dashes of one side between two device px along it: as many 3 px dashes as fit with 3 px gaps (or the count given), the first at
+		// the start and the last ending at the end, the gaps evened out; a side too short for two dashes is drawn whole
+		private void DashedRun(Rectangle device, int side, int start, int end, Ink ink, int? dashes = null)
 		{
 			int length = end - start;
 			if (length <= 0)
@@ -90,7 +105,7 @@ namespace EveOPreview.View.Windowless
 			}
 
 			int dash = Math.Max(1, this.Px(BorderDash));
-			int count = (length + dash) / (2 * dash);
+			int count = dashes ?? (length + dash) / (2 * dash);
 			if (count < 2)
 			{
 				this.FillDevice(PaintContext.SidePiece(device, side, start, length, this.Hairline), ink);

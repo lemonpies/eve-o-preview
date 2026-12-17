@@ -50,7 +50,7 @@ namespace EveOPreview.View.Windowless
 				float left = ((runs[0].TextLeft + runs[runs.Count - 1].TextRight) / 2f) - ((widths.Sum() + gaps) / 2f);
 				for (int i = 0; i < runs.Count; i++)
 				{
-					MockupText.DrawLine(context.Graphics, runs[i].Text, context.RunFont(runs[i].Text, role), ink, left * scale, line.Top * scale, line.Height * scale);
+					MockupText.DrawLine(context.Graphics, runs[i].Text, context.RunFont(runs[i].Text, role), ink, left * scale, line.Top * scale, line.Height * scale, 0f, LayoutText.FlooredLeading(role));
 					left += widths[i] + (i + 1 < runs.Count ? runs[i + 1].TextLeft - runs[i].TextRight : 0f);
 				}
 			}
@@ -71,7 +71,7 @@ namespace EveOPreview.View.Windowless
 				{
 					Color ink = inkOf(run);
 					Font font = context.RunFont(run.Text, run.Role);
-					MockupText.DrawLine(context.Graphics, run.Text, font, ink, run.TextLeft * scale, line.Top * scale, line.Height * scale);
+					MockupText.DrawLine(context.Graphics, run.Text, font, ink, run.TextLeft * scale, line.Top * scale, line.Height * scale, 0f, LayoutText.FlooredLeading(run.Role));
 					if (run.Underline)
 					{
 						LayoutText.DrawUnderline(context, line, run, run.Text, font, ink, 0f, 0f);
@@ -113,7 +113,7 @@ namespace EveOPreview.View.Windowless
 						}
 					}
 
-					MockupText.DrawLine(context.Graphics, text, font, ink, left * scale, line.Top * scale, line.Height * scale);
+					MockupText.DrawLine(context.Graphics, text, font, ink, left * scale, line.Top * scale, line.Height * scale, 0f, LayoutText.FlooredLeading(run.Role));
 					if (run.Underline)
 					{
 						LayoutText.DrawUnderline(context, line, run, text, font, ink, 0f, 0f);
@@ -194,7 +194,7 @@ namespace EveOPreview.View.Windowless
 					}
 					else
 					{
-						MockupText.DrawLine(context.Graphics, text, font, ink, run.TextLeft * scale, line.Top * scale, line.Height * scale, maxWidth);
+						MockupText.DrawLine(context.Graphics, text, font, ink, run.TextLeft * scale, line.Top * scale, line.Height * scale, maxWidth, LayoutText.FlooredLeading(role ?? run.Role));
 					}
 
 					if (style.Strike)
@@ -219,6 +219,15 @@ namespace EveOPreview.View.Windowless
 					}
 				}
 			}
+		}
+
+		/// <summary>
+		/// Whether a role's lines stand on Blink's baseline, the half-leading floored (MockupText.FallbackBaseline): the caption's 10.3 px at
+		/// its 1.22 line, whose 0.78 px half-leading the centred baseline rounds up a row (a monitor's caption)
+		/// </summary>
+		public static bool FlooredLeading(FontRole role)
+		{
+			return role == FontRole.Caption;
 		}
 
 		// A run's underline, as the strike: under the run's text as drawn, in its ink, to the cut where it is cut (spacing and maxWidth in
