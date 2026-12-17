@@ -32,6 +32,34 @@ namespace EveOPreview.View.Windowless
 			return matched;
 		}
 
+		/// <summary>
+		/// The page's element of each element of a companion record: an excerpt that shows one of the page's elements as Match pairs them; any
+		/// other (a whole page drawn in other states, 02's greyed-states page beside 02's page; an excerpt that shows a whole page, the shared
+		/// sheet's panel of 04) by relative place from its first box, in document order, whose children are, by their keys without the record's
+		/// number, the children of exactly one box of the page (02's frame; the sheet's cg04-wrap, 04's host-inner); else none
+		/// </summary>
+		internal static Dictionary<ElementData, ElementData> MatchCompanion(ViewData page, ViewData companion)
+		{
+			if (ExcerptPlaces.Target(page, companion) != null)
+			{
+				return ExcerptPlaces.Match(page, companion);
+			}
+
+			Dictionary<ElementData, ElementData> matched = new Dictionary<ElementData, ElementData>();
+			foreach (ElementData node in companion.Root.Descendants().Where(d => d.Children.Count > 0))
+			{
+				List<string> stems = node.Children.Select(ViewStates.Stem).ToList();
+				List<ElementData> same = page.Elements.Where(e => e.Children.Select(ViewStates.Stem).SequenceEqual(stems, StringComparer.Ordinal)).Take(2).ToList();
+				if (same.Count == 1)
+				{
+					ExcerptPlaces.Pair(node, same[0], matched);
+					break;
+				}
+			}
+
+			return matched;
+		}
+
 		/// <summary>The page's element an excerpt shows, where its root is the same kind of box (its key without the record's number), or null.</summary>
 		internal static ElementData Target(ViewData page, ViewData excerpt)
 		{

@@ -118,6 +118,12 @@ namespace EveOPreview.View.Windowless
 		/// </summary>
 		public bool UnsetFromLayout { get; set; }
 
+		/// <summary>
+		/// The fill, border and content ink (keycap, unset words, key) the record draws the box with while it is disabled (04's
+		/// .keybox.unset.dis: PageFromData.TakeDisabledLook), each over 00's .keybox.dis look; null where the record names none
+		/// </summary>
+		public (Token? Fill, Token? Border, Token? Text) DisabledLook { get; set; }
+
 		/// <summary>A key box in a table cell (.hk-cell), drawn as its page's grid draws it, or null.</summary>
 		public GridCell Cell { get; set; }
 
@@ -413,6 +419,13 @@ namespace EveOPreview.View.Windowless
 			(Ink fill, Ink border, Ink text) = refused != null
 				? Palette.Resolve(ElementKind.KeyBox, "Refused", states, refused.Fill.Value, refused.Border.Value, refused.Text.Value)
 				: Palette.Resolve(ElementKind.KeyBox, "Plain", states, Token.InputBack, Token.InputBorder, Token.InputText);
+			if (disabled)
+			{
+				fill = this.DisabledLook.Fill.HasValue ? this.DisabledLook.Fill.Value : fill;
+				border = this.DisabledLook.Border.HasValue ? this.DisabledLook.Border.Value : border;
+				text = this.DisabledLook.Text.HasValue ? this.DisabledLook.Text.Value : text;
+			}
+
 			// Capturing: the accent border only
 			context.Box(this.Bounds, BoxRadius, fill, this.Capturing ? Token.Accent : border);
 			RectangleF b = this.Bounds;

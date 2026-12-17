@@ -353,6 +353,8 @@ namespace EveOPreview.View.Windowless
 		private static Element Create(ElementData data, LayoutTexts texts, string language, Built built)
 		{
 			Element element = PageFromData.CreateOfKind(data, texts, language, built);
+			// The disabled look its own record draws (PageFromData.DisabledLooks.cs)
+			PageFromData.TakeDisabledLook(element, data);
 			Type type = element?.GetType();
 			if (data.BorderSides != null && type != typeof(LabelElement) && type != typeof(BoxElement) && type != typeof(ScrollBoxElement) && type != typeof(NineCellElement))
 			{
@@ -474,10 +476,8 @@ namespace EveOPreview.View.Windowless
 						Glyph = data.Icon == null ? data.Glyph : null,
 						GlyphPx = data.GlyphPx,
 						GlyphBold = data.GlyphBold,
-						RecordedLook = style == ButtonStyle.Bare ? PageFromData.BareLookOf(data) : null,
-						OwnLook = style == ButtonStyle.Normal ? PageFromData.OwnLookOf(data) : null,
+						RecordedLook = PageFromData.RecordedLookOf(data, style),
 					};
-					PageFromData.TakeDisabledLook(button, data);
 					return button;
 				case nameof(ElementKind.TextField):
 					// A box drawn with its placeholder (.tb.ph, a cell's .clbl-field.empty) or with a value (the rename dialog's name)
@@ -506,7 +506,6 @@ namespace EveOPreview.View.Windowless
 						CutValue = PageFromData.DrawnParts(data).Any(d => PageFromData.HasClass(d, "cv") && d.Text != null && d.Text.Sample && d.Text.Ellipsis),
 						ArrowGap = PageFromData.DrawnParts(data).Where(d => PageFromData.HasClass(d, "ca")).Select(d => d.MarginAt(3)).FirstOrDefault(),
 					};
-					PageFromData.TakeDisabledLook(dropDown, data);
 					return dropDown;
 				case nameof(ElementKind.ListBox):
 					// The list's row height is its first drawn row's; a sample row or a template row is as high as its own drawn row
@@ -762,7 +761,7 @@ namespace EveOPreview.View.Windowless
 					label.BoxSides = null;
 					label.BoxBorder = null;
 					return own;
-				case ButtonElement button when button.RecordedLook is BareLook look && (look.Sides != null || look.Border.HasValue):
+				case ButtonElement button when button.Style == ButtonStyle.Bare && button.RecordedLook is ButtonLook look && (look.Sides != null || look.Border.HasValue):
 					// A bare button cell drawn in its record's look (03's .rm)
 					(float Width, Token Ink)?[] taken = look.Sides ?? PageFromData.AllSides(look.Border.Value);
 					look.Sides = null;
@@ -770,36 +769,6 @@ namespace EveOPreview.View.Windowless
 					return taken;
 				default:
 					return null;
-			}
-		}
-
-		/// <summary>
-		/// A disabled button takes its record's colours (06's greyed Import in CharactersMsFootBtnSm*), from the record that draws it disabled
-		/// (ViewStates: the view that draws it greyed, where the first view draws it enabled)
-		/// </summary>
-		internal static void TakeDisabledLook(ButtonElement button, ElementData data)
-		{
-			if (data.State == nameof(ElementStates.Disabled))
-			{
-				button.DisabledFill = PageFromData.TokenOf(data, "fill");
-				button.DisabledBorder = PageFromData.TokenOf(data, "border");
-				// its own text colour, or its drawn parts' (05's btn.dis draws IntelBtnText on its span and svg), as BareLookOf takes a bare
-				// button's ink
-				button.DisabledInk = PageFromData.TokenOf(data, "text") ?? PageFromData.DrawnParts(data).Select(d => PageFromData.TokenOf(d, "text")).FirstOrDefault(t => t.HasValue);
-			}
-		}
-
-		/// <summary>
-		/// A disabled drop-down takes its record's colours (README section 2, the page wins over 00-shared): its fill, border, .cv text and
-		/// .ca "▼" where the record that draws it disabled names them (05's specimen cmb.dis, which the Intel page gives its Page list), else
-		/// 00's .cmb.dis look (Palette)
-		/// </summary>
-		internal static void TakeDisabledLook(DropDownElement dropDown, ElementData data)
-		{
-			if (data.State == nameof(ElementStates.Disabled))
-			{
-				Token? Part(string part) => PageFromData.DrawnParts(data).Where(d => PageFromData.HasClass(d, part)).Select(d => PageFromData.TokenOf(d, "text")).FirstOrDefault(t => t.HasValue);
-				dropDown.DisabledLook = (PageFromData.TokenOf(data, "fill"), PageFromData.TokenOf(data, "border"), Part("cv"), Part("ca"));
 			}
 		}
 

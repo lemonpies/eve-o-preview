@@ -56,22 +56,17 @@ namespace EveOPreview.View.Windowless
 		public float BareIconSize { get; set; } = 12f;
 
 		/// <summary>
-		/// The look a bare button's record draws it in, whatever its state but hover and press (01's and 03's .gear-btn: a chip with its 1 px
-		/// border at radius 4; .rm: its row's fill and the row's line under it; 07's): null, transparent at rest (the title bar's buttons,
-		/// whose records name no colours).,
+		/// The look the button's record draws it in (PageFromData.RecordedLookOf; made the bare and the Normal look one), or null. A Bare
+		/// button: its look whatever its state but hover and press (01's and 03's .gear-btn: a chip with its 1 px border at radius 4; .rm: its
+		/// row's fill and the row's line under it; 07's); null, transparent at rest (the title bar's buttons, whose records name no colours).,.
+		/// A Normal button: its look at rest where its colours are its own, not the generic button's (04's .btn.ico-xs, .ico-add and .ico-rem:
+		/// E1), its fill, border, glyph or text ink and radius, hover, pressed and disabled keeping their state looks over it; null, the fixed
+		/// look (ButtonBack, ButtonBorder, ButtonText at ButtonRadius)
 		/// </summary>
-		public BareLook RecordedLook { get; set; }
+		public ButtonLook RecordedLook { get; set; }
 
-		/// <summary>
-		/// The look a Normal button's record draws it in at rest where its colours are its own, not the generic button's (04's .btn.ico-xs,
-		/// .ico-add and .ico-rem: E1): its fill, border, glyph or text ink and radius; hover, pressed and disabled keep their state looks
-		/// over it. Null: the fixed look (ButtonBack, ButtonBorder, ButtonText at ButtonRadius)
-		/// </summary>
-		public BareLook OwnLook { get; set; }
-
-		/// <summary>The radius the button paints at: a bare button's recorded radius (else BareRadius), a Normal button's own (else ButtonRadius).</summary>
-		public float PaintRadius => this.Style == ButtonStyle.Bare ? this.RecordedLook?.Radius ?? BareRadius
-			: this.Style == ButtonStyle.Normal && this.OwnLook != null ? this.OwnLook.Radius : ButtonRadius;
+		/// <summary>The radius the button paints at: its recorded look's, else a bare button's BareRadius or any other's ButtonRadius.</summary>
+		public float PaintRadius => this.RecordedLook?.Radius ?? (this.Style == ButtonStyle.Bare ? BareRadius : ButtonRadius);
 
 		/// <summary>A glyph of the glyph rule in place of a text (00's small "▲" button), centred, at its CSS size and weight; or null.</summary>
 		public string Glyph { get; set; }
@@ -294,7 +289,7 @@ namespace EveOPreview.View.Windowless
 				// No fill or border at rest: only the glyph's token is drawn
 				ButtonStyle.Bare => (Token.TitleButtonGlyph, Token.TitleButtonGlyph, Token.TitleButtonGlyph),
 				// A Normal button in its record's own colours at rest (E1), each the generic one where the record names none
-				_ when this.OwnLook is BareLook mine => (mine.Fill ?? Token.ButtonBack, mine.Border ?? Token.ButtonBorder, mine.Ink ?? Token.ButtonText),
+				_ when this.RecordedLook is ButtonLook mine => (mine.Fill ?? Token.ButtonBack, mine.Border ?? Token.ButtonBorder, mine.Ink ?? Token.ButtonText),
 				_ => (Token.ButtonBack, Token.ButtonBorder, Token.ButtonText),
 			};
 			if (disabled && this.Style != ButtonStyle.Bare)
@@ -312,7 +307,7 @@ namespace EveOPreview.View.Windowless
 			}
 			if (this.Style == ButtonStyle.Bare)
 			{
-				BareLook own = this.RecordedLook;
+				ButtonLook own = this.RecordedLook;
 				bool pointed = (states & (ElementStates.Hovered | ElementStates.Pressed)) != 0;
 				if (own != null)
 				{
@@ -368,7 +363,7 @@ namespace EveOPreview.View.Windowless
 			// An icon-only button drawn in its record's own look (E1 (a)): its icon where the record lays its svg, else a drawn glyph icon
 			// (icons.tsv's "−", "×", "▼": 04's .ico-rem, .ico-xs) centred at its glyph's own size, as a Bare button centres it; a vector icon
 			// with no recorded place, and every generic button, as before
-			if (this.OwnLook != null && this.Icon.HasValue && string.IsNullOrEmpty(this.Text))
+			if (this.RecordedLook != null && this.Icon.HasValue && string.IsNullOrEmpty(this.Text))
 			{
 				RectangleF? own = this.TryPlace("svg", out RectangleF svg) ? svg : this.GlyphIconBox(this.Icon.Value);
 				if (own is RectangleF square)
@@ -408,10 +403,10 @@ namespace EveOPreview.View.Windowless
 	}
 
 	/// <summary>
-	/// A button's recorded look (ButtonElement.RecordedLook of a bare button, OwnLook of a Normal one): its fill, its border all round or its
-	/// sides, its radius and its glyph's ink
+	/// A button's recorded look (ButtonElement.RecordedLook, of a Bare or a Normal button): its fill, its border all round or its sides (a
+	/// Bare button's), its radius and its glyph's or text's ink
 	/// </summary>
-	public sealed class BareLook
+	public sealed class ButtonLook
 	{
 		public Token? Fill { get; set; }
 

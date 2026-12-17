@@ -72,39 +72,41 @@ namespace EveOPreview.View.Windowless
 			return false;
 		}
 
-		// The parts a kind draws itself, in reading order A bare button's look as its record draws it: its fill and border, or none where it
-		// names no colour (the title bar's buttons, transparent at rest); its glyph's ink from its drawn icon
-		private static BareLook BareLookOf(ElementData data)
+		/// <summary>
+		/// The look a button's record draws it in (ButtonElement.RecordedLook), one builder for both styles that take one, or null: a Bare
+		/// button: its fill and its border all round or its sides, or none where it names no colour (the title bar's buttons, transparent at
+		/// rest); its glyph's ink from its drawn icon; its radius as drawn (none: 0). A Normal button at rest (E1: 04's .btn.ico-xs, .ico-add,
+		/// .ico-rem): its fill, border, text ink (its own or its drawn parts') and radius; null where those are the generic button's tokens (it
+		/// paints the fixed look). One the record draws disabled (.ico-xs.dis) keeps the look's colours (its disabled colours are
+		/// TakeDisabledLook's, not a look at rest) and takes only its radius, where that is not the generic button's. Any other style: null
+		/// </summary>
+		private static ButtonLook RecordedLookOf(ElementData data, ButtonStyle style)
 		{
-			Token? fill = PageFromData.TokenOf(data, "fill");
-			(Token? border, (float Width, Token Ink)?[] sides) = PageFromData.BorderOf(data, PageFromData.TokenOf(data, "border"));
-			if (fill == null && border == null && sides == null)
+			bool bare = style == ButtonStyle.Bare;
+			if (!bare && style != ButtonStyle.Normal)
 			{
 				return null;
 			}
 
-			Token? ink = PageFromData.DrawnParts(data).Select(d => PageFromData.TokenOf(d, "text")).FirstOrDefault(t => t.HasValue);
-			return new BareLook { Fill = fill, Border = border, Sides = sides, Radius = data.Radius?[0] ?? 0f, Ink = ink };
-		}
-
-		// A Normal button's own look as its record draws it at rest (E1: 04's .btn.ico-xs, .ico-add, .ico-rem): its fill, border, text ink (its
-		// own or its drawn parts', as BareLookOf) and radius; null where those are the generic button's tokens (it paints the fixed look, as
-		// before). A button the record draws disabled (.ico-xs.dis) keeps its look's colours (its disabled colours are TakeDisabledLook's, not a
-		// look at rest) and takes only its radius, where that is not the generic button's
-		private static BareLook OwnLookOf(ElementData data)
-		{
-			if (data.State == nameof(ElementStates.Disabled))
+			float radius = data.Radius?[0] ?? (bare ? 0f : ButtonElement.ButtonRadius);
+			if (!bare && data.State == nameof(ElementStates.Disabled))
 			{
-				float drawn = data.Radius?[0] ?? ButtonElement.ButtonRadius;
-				return drawn == ButtonElement.ButtonRadius ? null : new BareLook { Radius = drawn };
+				return radius == ButtonElement.ButtonRadius ? null : new ButtonLook { Radius = radius };
 			}
 
 			Token? fill = PageFromData.TokenOf(data, "fill");
-			Token? border = PageFromData.TokenOf(data, "border");
-			Token? ink = PageFromData.TokenOf(data, "text") ?? PageFromData.DrawnParts(data).Select(d => PageFromData.TokenOf(d, "text")).FirstOrDefault(t => t.HasValue);
-			bool generic = (fill ?? Token.ButtonBack) == Token.ButtonBack && (border ?? Token.ButtonBorder) == Token.ButtonBorder && (ink ?? Token.ButtonText) == Token.ButtonText;
-			return generic ? null : new BareLook { Fill = fill, Border = border, Radius = data.Radius?[0] ?? ButtonElement.ButtonRadius, Ink = ink };
+			// A bare button's border as a box draws it, side by side where its sides differ; a Normal button's all round
+			(Token? border, (float Width, Token Ink)?[] sides) = bare ? PageFromData.BorderOf(data, PageFromData.TokenOf(data, "border")) : (PageFromData.TokenOf(data, "border"), null);
+			Token? parts = PageFromData.DrawnParts(data).Select(d => PageFromData.TokenOf(d, "text")).FirstOrDefault(t => t.HasValue);
+			// A bare button's glyph takes its drawn icon's ink; a Normal button's text its own, else its drawn parts'
+			Token? ink = bare ? parts : PageFromData.TokenOf(data, "text") ?? parts;
+			bool none = bare
+				? fill == null && border == null && sides == null
+				: (fill ?? Token.ButtonBack) == Token.ButtonBack && (border ?? Token.ButtonBorder) == Token.ButtonBorder && (ink ?? Token.ButtonText) == Token.ButtonText;
+			return none ? null : new ButtonLook { Fill = fill, Border = border, Sides = sides, Radius = radius, Ink = ink };
 		}
+
+		// The parts a kind draws itself, in reading order
 
 		private static IEnumerable<ElementData> DrawnParts(ElementData data)
 		{

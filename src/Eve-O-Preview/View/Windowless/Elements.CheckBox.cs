@@ -135,6 +135,12 @@ namespace EveOPreview.View.Windowless
 		public (bool Checked, bool Disabled, Token? Back, Token? Border, Token? Tick)? DrawnLook { get; set; }
 
 		/// <summary>
+		/// The box's fill, border and tick and the label's colour a record draws the box with while disabled, ticked or not as it draws it (04's
+		/// .cb.dis: PageFromData.TakeDisabledLook), or null: in that state, where the drawn look doesn't name it, each over its page's
+		/// </summary>
+		public (bool Checked, Token? Back, Token? Border, Token? Tick, Token? Label)? DisabledLook { get; set; }
+
+		/// <summary>
 		/// The mark the record draws in the ticked box, its px size (100 %) and weight, or null: the style's "✓" (00's group rows draw "■" at 8 px
 		/// bold in their .cell-cb.on, the other rows "✓" at 9 px bold; the tick trace)
 		/// </summary>
@@ -206,6 +212,11 @@ namespace EveOPreview.View.Windowless
 			if (this.DrawnLook is var drawn && drawn.HasValue && drawn.Value.Checked == this._checked && drawn.Value.Disabled == disabled)
 			{
 				return (drawn.Value.Back ?? back, drawn.Value.Border ?? border, drawn.Value.Tick ?? tick, label);
+			}
+
+			if (disabled && this.DisabledLook is var greyed && greyed.HasValue && greyed.Value.Checked == this._checked)
+			{
+				return (greyed.Value.Back ?? back, greyed.Value.Border ?? border, greyed.Value.Tick ?? tick, greyed.Value.Label ?? label);
 			}
 
 			return (back, border, tick, label);

@@ -135,31 +135,6 @@ namespace EveOPreview.View.Windowless
 			return parent;
 		}
 
-		/// <summary>
-		/// The disabled look an excerpt of the page draws for its labels (Cause 1): each label of the page that the excerpt draws disabled, itself
-		/// or in a disabled row (.frow.dis .fl, by the excerpt's place on the page: ExcerptPlaces), takes the excerpt's text colour as its disabled
-		/// colour (LabelElement.DisabledInk), shown while the page disables it
-		/// </summary>
-		public static void TakeDisabledLooks(Canvas canvas, Built built, ViewData excerpt)
-		{
-			ViewData page = canvas.LayoutView ?? throw new InvalidOperationException("the canvas lays out no view built from layout data");
-			foreach (KeyValuePair<ElementData, ElementData> place in ExcerptPlaces.Match(page, excerpt))
-			{
-				ElementData drawn = place.Key;
-				bool disabled = false;
-				for (ElementData walk = drawn; walk != null && !disabled; walk = walk.Parent)
-				{
-					disabled = PageFromData.DrawnIn(walk, ElementStates.Disabled);
-				}
-
-				if (disabled && drawn.Kind == nameof(ElementKind.Label) && built.Elements.TryGetValue(place.Value.Key, out Element made) && made is LabelElement label
-					&& PageFromData.TokenOf(drawn, "text") is Token ink)
-				{
-					label.DisabledInk = ink;
-				}
-			}
-		}
-
 		// The element the donor's box goes in: the page's element of its parent's node, or of the nearest node above it that builds one
 		private static Element Holder(Canvas canvas, Built built, ElementData parent)
 		{

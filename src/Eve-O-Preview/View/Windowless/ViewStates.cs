@@ -110,14 +110,15 @@ namespace EveOPreview.View.Windowless
 				made.Key.DocumentIndex = rank[made.Value];
 			}
 
-			// A button the first view draws enabled and another greyed takes the greyed record's colours, for the page to grey it
+			// An element the first view draws enabled and another greyed takes the greyed record's look, for the page to grey it
+			// (PageFromData.TakeDisabledLook); the first record that gives it one
 			foreach (ViewData view in views)
 			{
 				foreach (KeyValuePair<string, ElementData> place in states._places[view])
 				{
-					if (states.ElementAt(place.Key) is ButtonElement button && button.DisabledFill == null && button.DisabledBorder == null && button.DisabledInk == null)
+					if (states.ElementAt(place.Key) is Element made && !PageFromData.HasDisabledLook(made))
 					{
-						PageFromData.TakeDisabledLook(button, place.Value);
+						PageFromData.TakeDisabledLook(made, place.Value);
 					}
 				}
 			}
