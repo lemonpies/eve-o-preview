@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
@@ -17,7 +18,10 @@ namespace EveOPreview.View.Windowless
 		// The elements whose layer is being drawn: inside its layer an element is drawn as it is
 		private readonly HashSet<Element> _seeThrough = new HashSet<Element>();
 
-		/// <summary>The text of the metafile comment that opens a see-through layer's commands; its opacity follows (RecordSeeThrough).</summary>
+		/// <summary>
+		/// The text of the metafile comment that opens a see-through layer's commands; its opacity follows as the float's bits in eight hex
+		/// digits, exact (RecordSeeThrough)
+		/// </summary>
 		internal const string SeeThroughBegins = "see-through ";
 
 		/// <summary>The text of the metafile comment that closes a see-through layer's commands (RecordSeeThrough).</summary>
@@ -72,7 +76,8 @@ namespace EveOPreview.View.Windowless
 			float opacity = element.OpacityIn(context.Palette.Theme);
 			GraphicsState state = context.Graphics.Save();
 			context.Graphics.SetClip(device, CombineMode.Intersect);
-			context.Graphics.AddMetafileComment(Encoding.ASCII.GetBytes(SeeThroughBegins + opacity.ToString("R", CultureInfo.InvariantCulture)));
+			string bits = BitConverter.SingleToInt32Bits(opacity).ToString("X8", CultureInfo.InvariantCulture);
+			context.Graphics.AddMetafileComment(Encoding.ASCII.GetBytes(SeeThroughBegins + bits));
 			this._seeThrough.Add(element);
 			this.PaintElement(context, element, device);
 			this._seeThrough.Remove(element);
