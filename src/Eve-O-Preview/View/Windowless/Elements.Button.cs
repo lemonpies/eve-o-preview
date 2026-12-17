@@ -384,21 +384,10 @@ namespace EveOPreview.View.Windowless
 			context.Text(this.Text, this.FontRole, text, new RectangleF(left + iconWidth, this.Bounds.Top, textWidth, this.Bounds.Height));
 		}
 
-		// A drawn glyph icon's box centred in the button at the glyph's own size (IconRegistry: "×" 6 x 5, "−" 6 x 1, "▼" 6 x 5.3); null for a
-		// vector icon
+		// A drawn glyph icon's box centred in the button at the glyph's own size (IconElement.GlyphBox); null for a vector icon
 		private RectangleF? GlyphIconBox(IconName icon)
 		{
-			float? height = icon == IconName.Cross ? IconRegistry.CrossHeight
-				: icon == IconName.Minimize ? 1f
-				: icon == IconName.DropArrow ? IconRegistry.DropArrowHeight
-				: (float?)null;
-			if (height is not float tall)
-			{
-				return null;
-			}
-
-			float wide = IconRegistry.CrossWidth;
-			return new RectangleF(this.Bounds.Left + ((this.Bounds.Width - wide) / 2f), this.Bounds.Top + ((this.Bounds.Height - tall) / 2f), wide, tall);
+			return IconElement.GlyphBox(icon, this.Bounds);
 		}
 	}
 

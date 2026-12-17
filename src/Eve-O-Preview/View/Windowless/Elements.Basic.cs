@@ -696,7 +696,32 @@ namespace EveOPreview.View.Windowless
 		/// <summary>The halo's blur, in logical px.</summary>
 		public float HaloBlur { get; set; }
 
+		/// <summary>
+		/// Whether the icon is a drawn glyph painted at the glyph's own size, centred in its bounds (GlyphBox): a text label whose one symbol
+		/// the icon table names (02's "×" between a width and a height, a span drawn in the text's line box), not an icon box it fills
+		/// </summary>
+		public bool AtGlyphSize { get; set; }
+
 		public override AccessibleRole Role => AccessibleRole.Graphic;
+
+		/// <summary>
+		/// A drawn glyph icon's box centred in bounds at the glyph's own size (IconRegistry: "×" 6 x 5, "−" 6 x 1, "▼" 6 x 5.3); null for a
+		/// vector icon
+		/// </summary>
+		internal static RectangleF? GlyphBox(IconName icon, RectangleF bounds)
+		{
+			float? height = icon == IconName.Cross ? IconRegistry.CrossHeight
+				: icon == IconName.Minimize ? 1f
+				: icon == IconName.DropArrow ? IconRegistry.DropArrowHeight
+				: (float?)null;
+			if (height is not float tall)
+			{
+				return null;
+			}
+
+			float wide = IconRegistry.CrossWidth;
+			return new RectangleF(bounds.Left + ((bounds.Width - wide) / 2f), bounds.Top + ((bounds.Height - tall) / 2f), wide, tall);
+		}
 
 		public override void Paint(PaintContext context)
 		{
@@ -711,7 +736,7 @@ namespace EveOPreview.View.Windowless
 			}
 
 			(Ink _, Ink _, Ink color) = Palette.Resolve(ElementKind.Icon, this.State, this.Color, this.Color, this.Color);
-			context.Icon(this.Icon, this.Bounds, color);
+			context.Icon(this.Icon, (this.AtGlyphSize ? IconElement.GlyphBox(this.Icon, this.Bounds) : null) ?? this.Bounds, color);
 		}
 	}
 
@@ -773,9 +798,12 @@ namespace EveOPreview.View.Windowless
 
 		public override AccessibleRole Role => AccessibleRole.Separator;
 
+		/// <summary>The line's colour: Separator, or its record's own border (02's card separator, .sep: PreviewsCardSepBorder).</summary>
+		public Token Ink { get; set; } = Token.Separator;
+
 		public override void Paint(PaintContext context)
 		{
-			context.HorizontalHairline(context.Device(this.Bounds), true, Token.Separator);
+			context.HorizontalHairline(context.Device(this.Bounds), true, this.Ink);
 		}
 	}
 

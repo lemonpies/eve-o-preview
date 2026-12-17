@@ -619,7 +619,10 @@ namespace EveOPreview.View.Windowless
 
 		public override AccessibleRole Role => AccessibleRole.ComboBox;
 
-		internal override (RectangleF Bounds, float Radius)? FocusTarget => (this.Bounds, BoxRadius);
+		internal override (RectangleF Bounds, float Radius)? FocusTarget => (this.Bounds, this.Radius);
+
+		/// <summary>The corner radius the box paints at: BoxRadius, or its record's own (02's .cmb.sm draws 4)</summary>
+		public float Radius { get; set; } = BoxRadius;
 
 		public override string Value => this._selected >= 0 ? this._items[this._selected].Text : null;
 
@@ -814,7 +817,7 @@ namespace EveOPreview.View.Windowless
 			}
 
 			RectangleF b = this.Bounds;
-			context.Box(b, BoxRadius, fill, border);
+			context.Box(b, this.Radius, fill, border);
 			float left = b.Left + Inset;
 			DropDownItem item = this._selected >= 0 ? this._items[this._selected] : null;
 			if (this.LayoutLines != null)
