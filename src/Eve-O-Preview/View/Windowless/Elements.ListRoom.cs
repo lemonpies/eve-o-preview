@@ -40,6 +40,13 @@ namespace EveOPreview.View.Windowless
 			Element box = this._roomBox;
 			if (box == null)
 			{
+				// no box: the list no longer listens to the canvas's layout passes
+				if (this._roomCanvas != null)
+				{
+					this._roomCanvas.LayoutDone -= this.OnLayoutDone;
+					this._roomCanvas = null;
+				}
+
 				return;
 			}
 

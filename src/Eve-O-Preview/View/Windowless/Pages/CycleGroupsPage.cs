@@ -483,6 +483,9 @@ namespace EveOPreview.View.Windowless.Pages
 			if (row.Part("gbody/gt/cbadge") is LabelElement badge)
 			{
 				badge.Align = TextAlign.Center;
+				// one line, as the pill draws it: a wrapping text is painted from its box's top left, whatever its Align (the third cause of
+				// the "0" above and left of its pill)
+				badge.Wrap = false;
 			}
 
 			row.SetText("gbody/gd", this.GroupKeyText(entry.Forward, entry.Backward));
@@ -769,9 +772,10 @@ namespace EveOPreview.View.Windowless.Pages
 			this._sourceKeys = rows.Select(r => r.Key).ToList();
 			this.Quietly(() =>
 			{
-				// the record's scroll gutter while a group is selected (04 draws src-box scrolling); with no group none, as the shared sheet's
-				// excerpt-1 draws its rows the list's whole width; a list that scrolls shows its bar either way
-				this._sourcesList.DrawnGutter = selected != null;
+				// the record's scroll gutter while a group is selected and a row besides the two section headers is shown (the members excerpts 3,
+				// 4 and 6); none with no group, as the shared sheet's excerpt-1 draws its rows the list's whole width, nor with no character or
+				// application row (item 85, E2); a list that scrolls shows its bar either way
+				this._sourcesList.DrawnGutter = selected != null && rows.Count > 2;
 				foreach (ListRowElement row in this._sourcesList.Rows.ToList())
 				{
 					this._sourcesList.Remove(row);
