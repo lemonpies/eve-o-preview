@@ -415,6 +415,10 @@ namespace EveOPreview.View.Windowless
 
 			switch (data.Kind)
 			{
+				case nameof(ElementKind.Label) when string.IsNullOrEmpty(text) && data.Icon != null && Enum.TryParse(data.Icon, out IconName symbol):
+					// A label whose one symbol the icon table names, with no text of its own (02's "×" between a width and a height): that
+					// glyph in the label's colour, at its own size in the label's line box
+					return new IconElement(data.Name, symbol, textToken) { AtGlyphSize = true };
 				case nameof(ElementKind.Label):
 					// Its own box as the record draws it (the record is the drawing: .sbadge, .nsp, .g.on, a table's header cell, 02's dashed
 					// Dummy canvas labels; coordinator 2026-12-08T05:59Z), with its border as a box's, and its text's outline (tokens.outline)
@@ -459,7 +463,7 @@ namespace EveOPreview.View.Windowless
 					IconName? icon = PageFromData.IconOf(data);
 					return icon.HasValue ? new IconElement(data.Name, icon.Value, textToken) : null;
 				case nameof(ElementKind.Separator):
-					return new SeparatorElement(data.Name);
+					return new SeparatorElement(data.Name) { Ink = PageFromData.TokenOf(data, "border") ?? Token.Separator };
 				case nameof(ElementKind.Pill):
 					return new PillElement(data.Name, text);
 				case nameof(ElementKind.Swatch):
@@ -498,6 +502,7 @@ namespace EveOPreview.View.Windowless
 					DropDownElement dropDown = new DropDownElement(data.Name)
 					{
 						Enabled = data.State != nameof(ElementStates.Disabled),
+						Radius = data.Radius?[0] ?? DropDownElement.BoxRadius,
 						// Its "▼"'s colour as the record draws it, and its look while open as its own records draw it open (PressedWhileOpenOf)
 						ArrowInk = PageFromData.DrawnParts(data).Where(d => PageFromData.HasClass(d, "ca")).Select(d => PageFromData.TokenOf(d, "text")).FirstOrDefault(),
 						PressedWhileOpen = PageFromData.PressedWhileOpenOf(data),
@@ -554,11 +559,15 @@ namespace EveOPreview.View.Windowless
 					// The ring on the box only where the drawing focuses its box and not the check box (04's .cb .box.foc-out)
 					box.RingOnBox = !PageFromData.DrawnIn(data, ElementStates.Focused) && PageFromData.DrawnParts(data).Any(d => PageFromData.DrawnIn(d, ElementStates.Focused));
 
-					// The colours the record draws the box with, in the state it draws it (a table cell's check box: .cell-cb)
-					Token? drawnBack = PageFromData.TokenOf(data, "fill"), drawnBorder = PageFromData.TokenOf(data, "border"), drawnTick = PageFromData.TokenOf(data, "text");
+					// The colours the record draws the box with, in the state it draws it (a table cell's check box: .cell-cb); where the check box
+					// names none, its drawn box part's, in the part's state or its own (02's .ck draws its box as .g, its border PreviewsCkGBorder)
+					ElementData drawnBox = PageFromData.DrawnParts(data).FirstOrDefault(d => d.Kind == nameof(ElementKind.Box) && (d.Tokens.ContainsKey("fill") || d.Tokens.ContainsKey("border")));
+					ElementData colours = PageFromData.TokenOf(data, "fill").HasValue || PageFromData.TokenOf(data, "border").HasValue || PageFromData.TokenOf(data, "text").HasValue ? data : drawnBox ?? data;
+					Token? drawnBack = PageFromData.TokenOf(colours, "fill"), drawnBorder = PageFromData.TokenOf(colours, "border"), drawnTick = PageFromData.TokenOf(colours, "text");
 					if (drawnBack.HasValue || drawnBorder.HasValue || drawnTick.HasValue)
 					{
-						box.DrawnLook = (PageFromData.DrawnIn(data, ElementStates.Checked), PageFromData.DrawnIn(data, ElementStates.Disabled), drawnBack, drawnBorder, drawnTick);
+						box.DrawnLook = (PageFromData.DrawnIn(data, ElementStates.Checked) || PageFromData.DrawnIn(colours, ElementStates.Checked),
+							PageFromData.DrawnIn(data, ElementStates.Disabled) || PageFromData.DrawnIn(colours, ElementStates.Disabled), drawnBack, drawnBorder, drawnTick);
 					}
 
 					// The mark the record draws in the ticked box ("■" or "✓", its size and weight)
@@ -584,7 +593,10 @@ namespace EveOPreview.View.Windowless
 						Enabled = data.State != nameof(ElementStates.Disabled),
 					};
 				case nameof(ElementKind.MarkerSlot):
-					return new MarkerSlotElement(data.Name, PageFromData.TokenOf(data, "mark") ?? textToken);
+					// Its corner marks in its mark colour; where the record names none on the slot, its icon's (the slot's colour is the icon's
+					// currentColor: 02's .mk-slot.t-red svg draws PreviewsMswMkSlotTRedText)
+					Token? slotIcon = data.Children.Where(c => c.Kind == nameof(ElementKind.Icon) && c.DrawnBy == null).Select(c => PageFromData.TokenOf(c, "text")).FirstOrDefault(t => t.HasValue);
+					return new MarkerSlotElement(data.Name, PageFromData.TokenOf(data, "mark") ?? slotIcon ?? textToken);
 				case nameof(ElementKind.ColorField):
 				case nameof(ElementKind.HueBar):
 				case nameof(ElementKind.ColorPreset):
