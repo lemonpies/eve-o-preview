@@ -17,9 +17,9 @@ namespace EveOPreview.View.Windowless
 		private int PaintMargin => PaintContext.ToDevice(Canvas.Overhang, this.EngineScale);
 
 		/// <summary>
-		/// Test seam (/R-66, the coordinator's of 2026-12-07): the canvas paints as if its window had the system focus, through the normal
-		/// paint: the focused text field's caret shows with its blink held on and its selection takes the focused colours. An unshown window's
-		/// hidden controls never get the system focus
+		/// Test seam ('s R-63/R-66, the coordinator's of 2026-12-07): the canvas paints as if its window had the system focus, through the
+		/// normal paint: the focused text field's caret shows with its blink held on and its selection takes the focused colours. An unshown
+		/// window's hidden controls never get the system focus
 		/// </summary>
 		internal bool TestWindowFocused { get; set; }
 

@@ -31,9 +31,9 @@ namespace EveOPreview.Presenters
 		private string _characterImportRoot = string.Empty;
 		private CancellationTokenSource _characterImportTicks;
 
-		// Test seams: the listing (null: the real folder walk, CharacterImporter.RealListing), the lookup (null:
-		// CCP's ESI, CharacterImportService.RealLookup; both set by Program.Main only, so a test without them gets an error), the clock the
-		// scheduler paces by, and a sink for the import's log lines (RealCharacterImportLog; null: not logged)
+		// Test seams: the listing (null: the real folder walk, CharacterImporter.RealListing), the lookup (null: CCP's ESI,
+		// CharacterImportService.RealLookup; both set by Program.Main only, so a test without them gets an error), the clock the scheduler
+		// paces by, and a sink for the import's log lines (RealCharacterImportLog; null: not logged)
 		internal ICharacterImportDirectoryListing CharacterImportListing { get; set; }
 		internal ICharacterNameLookup CharacterImportLookup { get; set; }
 		internal Func<DateTime> CharacterImportClock { get; set; } = () => DateTime.UtcNow;
@@ -43,8 +43,8 @@ namespace EveOPreview.Presenters
 		// file unless it sets a sink of its own
 		internal static Action<string> RealCharacterImportLog { get; set; }
 
-		// The folder walk runs off the UI thread (security pass 4, SC3); a test seam, a field: the default
-		// starts the work on the thread pool, a test runs it in place
+		// The folder walk runs off the UI thread (security pass 4, SC3); a test seam, a field: the default starts the work on
+		// the thread pool, a test runs it in place
 		internal Action<Action> CharacterImportScanRunner = work => Task.Run(work);
 
 		// A walk is on its way; its number tells a late answer (the dialog closed, or listed again) from the current one

@@ -224,8 +224,8 @@ namespace EveOPreview.View
 
 		// The refusal changed behind the box (MainForm.SetWizardGameLogFeaturesDisabled): the player said yes to an import of the Characters
 		// page that needs the game log features, or a configuration brought in carried another answer. The box shows it without saving
-		// anything (the presenter saved it). A lift leaves the Login screens page as the refusal left it (_loginPrimed is kept, as on the
-		// first page did); a refusal leaves it unticked, as a tick of the box does
+		// anything (the presenter saved it). A lift leaves the Login screens page as the refusal left it (_loginPrimed is kept, as 's
+		// question on the first page did); a refusal leaves it unticked, as a tick of the box does
 		public void ShowGameLogFeaturesDisabled(bool disabled)
 		{
 			if (this.DisableGameLogFeaturesCheckBox.Checked == disabled)

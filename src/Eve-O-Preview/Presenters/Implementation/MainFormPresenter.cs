@@ -294,8 +294,8 @@ namespace EveOPreview.Presenters
 					this._configurationStorage.Save();
 				}
 
-				// Still not on disk after those tries: the session's edits since the last save are lost. The exit goes on, with no box
-				//: a note is left, and the next start tells the player
+				// Still not on disk after those tries: the session's edits since the last save are lost. The exit goes on, with no
+				// box: a note is left, and the next start tells the player
 				if (lastSaveTried && this._configurationStorage.IsDirty())
 				{
 					this._configurationStorage.NoteUnsavedExit();

@@ -37,8 +37,8 @@ namespace EveOPreview.View.Windowless
 	/// centred in the middle one; two in one cell stand side by side 4 px apart (.dprev-pair), lined up as their row (top, middle, bottom). A
 	/// part is dragged by the canvas's drag: it follows the pointer free (.dprev-drag), the cell under the pointer shows .dprev-snap, its place
 	/// shows .dprev-ghost; a drop on a cell with room moves it there, the arriving part on the inside of the one already there (the canvas's
-	/// middle side; my proposal Q3), and a drop on a full cell, outside the canvas, or Esc puts it back. The canvas clips what it holds to its
-	/// inside (overflow hidden)
+	/// middle side; my proposal Q3's log), and a drop on a full cell, outside the canvas, or Esc puts it back. The canvas clips what it holds
+	/// to its inside (overflow hidden)
 	/// </summary>
 	public sealed class NineCellElement : BoxElement
 	{

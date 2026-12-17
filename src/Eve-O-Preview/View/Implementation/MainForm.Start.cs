@@ -231,7 +231,7 @@ namespace EveOPreview.View
 			};
 		}
 
-		// A launcher button: 26 px high, as wide as its text needs
+		// A launcher button: 26 px high ('s rule), as wide as its text needs
 		private Button NewLauncherButton(string name, string english)
 		{
 			return new Button

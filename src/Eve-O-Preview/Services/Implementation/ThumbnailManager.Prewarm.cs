@@ -29,9 +29,9 @@ namespace EveOPreview.Services
 		// The prewarm is on, or still has something to finish (a client up because of it, a minimize it posted)
 		private bool PrewarmActive => this.PrewarmEnabled || !this._prewarm.IsEmpty || (this._prewarmReminimizes.Count > 0);
 
-		// Test seam, a field: the L1 Gate's look at the prewarm's caps (PrewarmCaps), with where it
-		// looks, the clients up because of the prewarm (Restored) and the ones in their grace period (GraceCount), at the
-		// start and the end of every UpdatePrewarm (see HistoryRecorder); null in production. Field seam, never a property
+		// Test seam, a field: the L1 Gate's look at the prewarm's caps (PrewarmCaps), with where it looks, the clients up
+		// because of the prewarm (Restored) and the ones in their grace period (GraceCount), at the start and the end of
+		// every UpdatePrewarm (see HistoryRecorder); null in production. Field seam, never a property
 		internal Action<string, int, int> PrewarmCapsSeam = null;
 
 		// The prewarm's tick (UpdatePrewarmTick) between the two looks of PrewarmCapsSeam

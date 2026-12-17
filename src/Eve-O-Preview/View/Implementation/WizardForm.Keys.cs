@@ -122,8 +122,8 @@ namespace EveOPreview.View
 
 				// Enter on a focused button of the screen (a panel's button, "+ Add", a group's button) presses that button,
 				// as it does in a standard dialog
-					// A focused footer button is pressed too: Back goes back, Skip skips. Only with no button focused
-					// is Enter the default button, Next (Finish on the last screen)
+					// A focused footer button is pressed too: Back goes back, Skip skips. Only with no button focused is Enter the default
+					// button, Next (Finish on the last screen)
 				Button footerButton = this.FocusedFooterButton();
 					if (footerButton != null)
 					{

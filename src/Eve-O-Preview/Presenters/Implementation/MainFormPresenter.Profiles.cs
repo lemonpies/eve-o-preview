@@ -522,8 +522,8 @@ namespace EveOPreview.Presenters
 		// The failure streak's tray notice has been shown
 		private bool _saveFailureNoticed;
 
-		// The write of the profile file failed (raised on the window thread): the status says so each time, and one tray notice
-		// is shown for a streak of failures, until a save goes through. Never a box, and the exit is never held
+		// The write of the profile file failed (raised on the window thread): the status says so each time, and one tray notice is
+		// shown for a streak of failures, until a save goes through. Never a box, and the exit is never held
 		private void OnConfigurationSaveFailed()
 		{
 			this.View.ShowFooter(FooterLine.NotSaved);

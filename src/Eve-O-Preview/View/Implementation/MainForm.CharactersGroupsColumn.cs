@@ -359,8 +359,8 @@ namespace EveOPreview.View
 			return true;
 		}
 
-		// Both targets answer the drag as it starts: on for the length of a drag from the Available characters tab,
-		// off when it ends however it ends. Internal so the tests can run the drag's start and end
+		// Both targets answer the drag as it starts: on for the length of a drag from the Available characters tab, off when it ends
+		// however it ends. Internal so the tests can run the drag's start and end
 		internal void MarkCycleGroupDropTargets(bool marked)
 		{
 			if (this._cycleGroupDropTargetsMarked == marked)

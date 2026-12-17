@@ -199,9 +199,9 @@ namespace EveOPreview.View.Windowless.Layout
 		/// <summary>
 		/// An absolute child's left: from the side it is anchored to (a right anchor follows the parent's right edge and grows left), at its
 		/// recorded offset (which holds a transform's move too); an inset given in % of the parent (calc(50% + 1px): 07's
-		/// .wstep.cur.half-l:before) moves by its share of what the parent grew (POINT 1 note). A text in the flow placed at its recorded
-		/// offset keeps the edge its record names (text.anchor): its right edge or its centre, as far from the parent's as drawn, growing away
-		/// from it (decision (c), E-r9-3; a flex row places its own by its justify-content)
+		/// .wstep.cur.half-l:before) moves by its share of what the parent grew ('s note). A text in the flow placed at its recorded offset
+		/// keeps the edge its record names (text.anchor): its right edge or its centre, as far from the parent's as drawn, growing away from it
+		/// (decision (c), E-r9-3; a flex row places its own by its justify-content)
 		/// </summary>
 		protected float AnchoredX(LayoutNode child)
 		{

@@ -451,8 +451,8 @@ namespace EveOPreview.View.Windowless.Layout
 		/// <summary>
 		/// Whether the mock-up draws the element's one text line past its room (its box less padding and border), cut with its ellipsis
 		/// (text-overflow: ellipsis; 00's import table, imp-st#2 "CPU Affinity, Saved Preview Positions", a 180.67 px line in a 178 px room):
-		/// the box keeps its drawn width and the text is built cut, as drawn. The line's two ends are each recorded to a
-		/// step (LayoutPass.RecordedStep), so a line up to two steps past its room still fits
+		/// the box keeps its drawn width and the text is built cut, as drawn. The line's two ends are each recorded to a step
+		/// (LayoutPass.RecordedStep), so a line up to two steps past its room still fits
 		/// </summary>
 		[JsonIgnore]
 		public bool DrawnPastRoom
@@ -786,7 +786,7 @@ namespace EveOPreview.View.Windowless.Layout
 
 		/// <summary>
 		/// A list of texts that each have a row (03's "Label, Hotkey (F5), Custom Preview"): its parts are the items and, between them, the
-		/// reserved separator part (key list-separator), joined in each language by its own separator ((a); ListText)
+		/// reserved separator part (key list-separator), joined in each language by its own separator ('s F5 (a); ListText)
 		/// </summary>
 		[JsonProperty("list")]
 		public bool List { get; set; }

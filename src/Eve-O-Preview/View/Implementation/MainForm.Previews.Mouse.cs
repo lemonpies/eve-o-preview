@@ -51,7 +51,7 @@ namespace EveOPreview.View
 				Margin = new Padding(2, 1, 2, 4)
 			};
 
-			// 26 px high and as wide as its text, as the Setup page's launcher buttons
+			// 26 px high and as wide as its text, as the Setup page's launcher buttons ('s rule)
 			this.MouseActionsButton = new Button
 			{
 				Name = "MouseActionsButton",

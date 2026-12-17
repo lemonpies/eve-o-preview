@@ -49,7 +49,7 @@ namespace EveOPreview.View.Windowless
 		public const float ButtonGap = 6f;
 		public const float PrimaryMinWidth = 74f;
 
-		/// <summary>The gap between the window a dialog is shown beside and the dialog (ShowBeside; my proposal Q2).</summary>
+		/// <summary>The gap between the window a dialog is shown beside and the dialog (ShowBeside; my proposal Q2's log).</summary>
 		public const float BesideGap = 8f;
 
 		private readonly Canvas _canvas;
@@ -217,7 +217,7 @@ namespace EveOPreview.View.Windowless
 		public DialogResult Answer { get; private set; } = DialogResult.None;
 
 		/// <summary>
-		/// Test seam (/R-66, the coordinator's of 2026-12-07): when set, it takes the place of showing a dialog (ShowOver, so
+		/// Test seam ('s R-63/R-66, the coordinator's of 2026-12-07): when set, it takes the place of showing a dialog (ShowOver, so
 		/// EngineMessages.Show and every page's dialog, and ShowBeside, step 6, whose answer it ignores: a dialog shown beside its owner
 		/// answers later) and its answer is the dialog's; the test acts on the dialog's canvas meanwhile (DialogCanvas), never shown. Per
 		/// thread, as each test runs on its own STA thread
@@ -474,8 +474,8 @@ namespace EveOPreview.View.Windowless
 			base.OnHandleCreated(e);
 
 			// Windows 11's round corners (8 px, tokens.md's window radius) and no system border over the drawn one, on EVE-O's own window only, as
-			// MockupDialog and the settings window ask for theirs. Windows 10 and Wine ignore both: the window stays square
-			// and only its inside is drawn round (Canvas.WindowRadius)
+			// MockupDialog and the settings window ask for theirs. Windows 10 and Wine ignore both: the window stays square and only its inside is
+			// drawn round (Canvas.WindowRadius)
 			this.SetOwnWindowAttribute(DwmNativeMethods.DWMWA_WINDOW_CORNER_PREFERENCE, DwmNativeMethods.DWMWCP_ROUND);
 			this.SetOwnWindowAttribute(DwmNativeMethods.DWMWA_BORDER_COLOR, DwmNativeMethods.DWMWA_COLOR_NONE);
 		}

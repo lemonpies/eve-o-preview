@@ -258,7 +258,7 @@ namespace EveOPreview.View.Windowless
 				Font face = regular ?? font;
 				// GDI+ draws the baseline its rounded ascent below the point it draws at, and an unhinted text at a fractional point blurred over an
 				// extra row (R5): so the point is a whole px The layout rectangle is two cells high: one cell exactly drew nothing of Microsoft
-				// YaHei's Chinese glyphs (Latin drew; pictures); the text stands at its top and NoClip lets nothing be cut
+				// YaHei's Chinese glyphs (Latin drew; 's zh-CN pictures); the text stands at its top and NoClip lets nothing be cut
 				float cell = face.GetHeight(g) * 2f;
 				float top = MockupText.Baseline(face, g, lineTop, lineHeight) - Ascent(face, g);
 				float bold = regular != null ? BoldOffset(font, g) : 0f;

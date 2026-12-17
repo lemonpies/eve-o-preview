@@ -50,8 +50,8 @@ namespace EveOPreview.View
 					return;
 				}
 
-				// the profile's icon only picks its colour square on the Profiles page. The window's top left, the taskbar and
-				// the tray always show EVE-O's original icon, whatever profile is active (ShowOriginalIcon)
+				// the profile's icon only picks its colour square on the Profiles page. The window's top left, the taskbar and the tray
+				// always show EVE-O's original icon, whatever profile is active (ShowOriginalIcon)
 				this._appIcon.Applied();
 
 				// The Profiles page shows the active profile's colour square and, while it is selected, the icon box

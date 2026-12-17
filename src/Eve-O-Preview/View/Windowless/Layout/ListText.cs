@@ -6,8 +6,8 @@ using EveOPreview.Configuration.Implementation;
 namespace EveOPreview.View.Windowless.Layout
 {
 	/// <summary>
-	/// A list of texts joined by the language's own list separator, never by the English ", " ((a): ", " in 11 languages, "、" in zh-CN). The
-	/// locale holds it as Windowless.ListSeparator in each language (locale_import.py writes it with the first page that draws a list); a
+	/// A list of texts joined by the language's own list separator, never by the English ", " ('s F5 (a): ", " in 11 languages, "、" in zh-CN).
+	/// The locale holds it as Windowless.ListSeparator in each language (locale_import.py writes it with the first page that draws a list); a
 	/// recorded list's separator part has the reserved key list-separator. A list a page builds at run time (03's Import column) is joined the
 	/// same way (Join)
 	/// </summary>

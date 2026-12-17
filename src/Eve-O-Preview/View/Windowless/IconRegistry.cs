@@ -57,8 +57,8 @@ namespace EveOPreview.View.Windowless
 		MarkerInvites,
 		MarkerRatting,
 		MarkerUnderFire,
-		// The mock-ups' font glyphs, drawn as the browser drew them on whole px: the small "×" of a close button and a key box, the title bar's
-		// "−" and a drop-down's "▼"
+		// The mock-ups' font glyphs, drawn as the browser drew them on whole px ('s MockupGlyphs): the small "×" of a close button and a key
+		// box, the title bar's "−" and a drop-down's "▼"
 		Cross,
 		Minimize,
 		DropArrow,

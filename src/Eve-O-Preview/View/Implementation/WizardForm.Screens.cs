@@ -382,7 +382,7 @@ namespace EveOPreview.View
 		}
 
 		// The Done screen: what is set, as a list, Show advanced options, a line on window mode, and the choice of keeping the settings next to
-		// EVE-O. the "Where next?" list of pages is gone, as every page it named is a screen of the wizard now or will be; Finish leaves the
+		// EVE-O: the "Where next?" list of pages is gone, as every page it named is a screen of the wizard now or will be; Finish leaves the
 		// settings window on the page it showed when the wizard opened
 		private void BuildDoneScreen(WizardState state)
 		{

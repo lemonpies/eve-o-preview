@@ -6,10 +6,10 @@ using System.Windows.Forms;
 namespace EveOPreview.View.Windowless
 {
 	/// <summary>
-	/// A body that scrolls past the window's ceiling (03's More settings window, .ms-body): it shows its children inside it only, moved up by
-	/// its scroll. The wheel over it scrolls it (WheelStep per notch), the keyboard focus moving to an element inside it scrolls that element
-	/// into view, and its scroll bar, where the mock-up draws one (ScrollBarElement), follows it. A layout lays its children out unscrolled;
-	/// the scroll is put back on them after each pass (LaidOut)
+	/// A body that scrolls past the window's ceiling ('s ScrollBodyNode; 03's More settings window, .ms-body): it shows its children inside
+	/// it only, moved up by its scroll. The wheel over it scrolls it (WheelStep per notch), the keyboard focus moving to an element inside it
+	/// scrolls that element into view, and its scroll bar, where the mock-up draws one (ScrollBarElement), follows it. A layout lays its
+	/// children out unscrolled; the scroll is put back on them after each pass (LaidOut)
 	/// </summary>
 	public sealed class ScrollBoxElement : BoxElement
 	{

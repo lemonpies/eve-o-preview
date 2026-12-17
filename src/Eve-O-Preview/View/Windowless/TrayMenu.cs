@@ -46,7 +46,7 @@ namespace EveOPreview.View.Windowless
 	/// px), a separator of 1 px with 3 px above and below and 6 px at its ends. As wide as its widest row, no minimum; a name past 320 px is
 	/// cut. Hover and pressed are 00's (.dd-item.hov 757, .prow.prs 433). Keys as in our lists: Up and Down (round), Right opens a submenu and
 	/// takes the keys into it, Left gives them back, Enter chooses, Esc closes; the pointer on a row highlights it and opens its submenu (my
-	/// proposal Q4)
+	/// proposal Q4's log)
 	/// </summary>
 	public sealed class TrayMenuElement : Element
 	{

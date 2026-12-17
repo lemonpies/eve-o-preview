@@ -63,12 +63,11 @@
     <EmbeddedResource Include="Services\Implementation\Intel\DotlanSystems.txt" LogicalName="EveOPreview.Intel.DotlanSystems.txt" />
   </ItemGroup>
   <ItemGroup>
-    <!-- The windowless engine's icon registry (docs/design/mockups/README.md section 6): every icon source of Icons/ (not Icons/eve/,
-         which Properties/Resources.resx builds in) and EVE-O's original icon, read by IconRegistry under these names -->
+    <!-- The windowless engine's icon registry: every icon source of Icons/ (not Icons/eve/, which Properties/Resources.resx builds in)
+         and EVE-O's original icon, read by IconRegistry under these names -->
     <EmbeddedResource Include="Icons\**\*.svg;Icons\**\*.png" Exclude="Icons\eve\**" LogicalName="EveOPreview.Windowless.Icons.%(RecursiveDir)%(Filename)%(Extension)" />
     <EmbeddedResource Include="original-icon.ico" LogicalName="EveOPreview.Windowless.Icons.original-icon.ico" />
-    <!-- The pages' layout data and the layout tools' tables (task 1165, docs/design/mockups/README.md section 10), read by LayoutData under
-         these names -->
+    <!-- The pages' layout data and size tables, read by LayoutData under these names -->
     <EmbeddedResource Include="View\Windowless\LayoutData\*" LogicalName="EveOPreview.Windowless.LayoutData.%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>

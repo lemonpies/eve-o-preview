@@ -8,7 +8,7 @@ namespace EveOPreview.View.Windowless
 	/// <summary>
 	/// The window of the tray icon's menu (TrayMenuElement; step 6): borderless, topmost, its shape the menu's rounded box and its 2 px
 	/// shadow (DropDownPopup.Outline). Shown at the cursor with its bottom left there, flipped down or left to stay in the work area
-	/// (Windows' own tray-menu rule; my proposal Q4); a submenu opens in a window of its own beside its row, 2 px away
+	/// (Windows' own tray-menu rule; my proposal Q4's log); a submenu opens in a window of its own beside its row, 2 px away
 	/// (shell-tray-icon-menu.html 55), its first row level with the row, flipped left at the work area's edge and kept inside it vertically.
 	/// The menu takes the keys (it is activated); a submenu never is, the menu passes it the keys. It closes on a choice, Esc, or when it
 	/// loses the foreground (a press outside). Its wiring to the tray icon is the page's (MainForm)

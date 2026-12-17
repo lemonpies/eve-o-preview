@@ -455,8 +455,8 @@ namespace EveOPreview.View.Windowless
 
 		/// <summary>
 		/// A box with rounded corners (a logical radius), filled, and its 1 px border laid over the box's own edge (border null: none), as the
-		/// browser draws a border inside its box (rule). Edges on whole px (PixelOffsetMode.Half), the corners smoothed; a box with no radius
-		/// is filled without smoothing
+		/// browser draws a border inside its box ('s swatch rule). Edges on whole px (PixelOffsetMode.Half), the corners smoothed; a box with
+		/// no radius is filled without smoothing
 		/// </summary>
 		public void Box(RectangleF logical, float radius, Ink? fill, Ink? border)
 		{

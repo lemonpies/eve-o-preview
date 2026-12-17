@@ -432,10 +432,10 @@ namespace EveOPreview.View
 			}
 		}
 
-		// Each status effect's bleed (the Intensity X, Intensity Y and Color): its two sliders and its colour on the page. The reach slider
-		// counts thousandths of the preview's shorter side, the strength slider 64ths (the cells of the dither earlier, 1 to 64); the glow
-		// takes them as its depth and its alpha at the edge (OverlayLayout.GlowDepthFraction, GlowEdgeAlpha), so every value of either draws
-		// as its own
+		// Each status effect's bleed ('s settings, the Intensity X, Intensity Y and Color): its two sliders and its colour on the page. The
+		// reach slider counts thousandths of the preview's shorter side, the strength slider 64ths (the cells of the dither earlier, 1 to
+		// 64); the glow takes them as its depth and its alpha at the edge (OverlayLayout.GlowDepthFraction, GlowEdgeAlpha), so every value
+		// of either draws as its own
 		internal sealed class BleedRowControls
 		{
 			public BleedRowControls(GameLogMarkerKind kind, TrackBar reach, TrackBar strength, ComboBox colour)

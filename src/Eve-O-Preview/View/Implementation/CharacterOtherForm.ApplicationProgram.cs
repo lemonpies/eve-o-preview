@@ -81,7 +81,7 @@ namespace EveOPreview.View
 			return this._applicationProgramPanel;
 		}
 
-		// A button of the card: 26 px high and as wide as its text
+		// A button of the card: 26 px high ('s rule) and as wide as its text
 		private Button NewApplicationButton(string name)
 		{
 			return new Button

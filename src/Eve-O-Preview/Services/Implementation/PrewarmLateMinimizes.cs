@@ -115,8 +115,8 @@ namespace EveOPreview.Services
 		// click's own, so a release counts only once lastPress (as for IsPending; watched while a record is kept) shows a press later than
 		// that margin and not later than the release: the user's click since, pressed then released. A press after the last release (the
 		// key's own Alt or mouse button, or an earlier such key) is no click, so the hold stays; a click followed by an Alt key is held
-		// too, until the refresh's follow. The record stays either way, so a switch to the client still queues its restore behind the
-		// minimize (TakePending)
+		// too, until the refresh's follow ('s side). The record stays either way, so a switch to the client still queues its restore
+		// behind the minimize (TakePending)
 		public bool HoldsAtKey(IntPtr handle, DateTime now, DateTime? lastRelease, DateTime? lastPress = null)
 		{
 			if ((handle == IntPtr.Zero) || !this._sent.TryGetValue(handle, out Entry entry))
