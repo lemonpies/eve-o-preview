@@ -2,7 +2,6 @@ using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
-using System.Linq;
 
 namespace EveOPreview.View.Windowless
 {
@@ -37,7 +36,7 @@ namespace EveOPreview.View.Windowless
 
 		// The row a drag under way moves: a list's row, or a table's runtime row where its table reorders by drag (.1); null for another
 		// drag
-		private Element DraggedRow => this._drag is ListRowElement || this._drag is TableRowElement ? this._drag : null;
+		private Element DraggedRow => this._drag is IDraggableRow ? this._drag : null;
 
 		/// <summary>
 		/// Where the lifted row stands while a row is dragged (logical px; empty: none): the point it was taken by stays under the pointer, at
@@ -52,7 +51,7 @@ namespace EveOPreview.View.Windowless
 					return RectangleF.Empty;
 				}
 
-				RectangleF lifted = ((row as ListRowElement)?.Float ?? row).Bounds;
+				RectangleF lifted = ((IDraggableRow)row).LiftedElement.Bounds;
 				return new RectangleF(row.Bounds.X + this._dragPoint.X - this._pressPoint.X, row.Bounds.Y + this._dragPoint.Y - this._pressPoint.Y, lifted.Width, lifted.Height);
 			}
 		}
@@ -115,7 +114,7 @@ namespace EveOPreview.View.Windowless
 				return;
 			}
 
-			Element lifted = (row as ListRowElement)?.Float ?? row;
+			Element lifted = ((IDraggableRow)row).LiftedElement;
 			RectangleF at = this.FloatBounds;
 			GraphicsState state = context.Graphics.Save();
 			context.Graphics.ResetClip();
@@ -164,28 +163,8 @@ namespace EveOPreview.View.Windowless
 		{
 			get
 			{
-				// A table's row moved inside its table: the line on the border between its rows where it would land (TableRows.DropLine)
-				if (this._drag is TableRowElement tableRow)
-				{
-					return tableRow.Table.DropLine(tableRow, this._dropTarget, this._dragPoint);
-				}
-
-				if (!(this._drag is ListRowElement row) || !(this._dropTarget is ListBoxElement list) || !ReferenceEquals(row.Parent, list))
-				{
-					return RectangleF.Empty;
-				}
-
-				int from = list.Rows.ToList().IndexOf(row);
-				int to = list.DropIndex(this._dragPoint);
-				if (to == from)
-				{
-					return RectangleF.Empty;
-				}
-
-				// Below the row it lands on when it moves down, above it when it moves up
-				RectangleF target = list.Rows[to].Bounds;
-				float border = to > from ? target.Bottom : target.Top;
-				return new RectangleF(target.Left, border - (DropLineHeight / 2f), target.Width, DropLineHeight);
+				// A list's row moved inside its list, a table's inside its table (TableRows.DropLine): the line where it would land
+				return this._drag is IDraggableRow row ? row.DropLine(this._dropTarget, this._dragPoint) : RectangleF.Empty;
 			}
 		}
 
@@ -205,13 +184,8 @@ namespace EveOPreview.View.Windowless
 				return;
 			}
 
-			if (this._drag.Parent is ListBoxElement source && ReferenceEquals(source, this._dropTarget))
-			{
-				return;
-			}
-
-			// A table's row over its own table: the line only, as a list's row over its own list
-			if (this._drag is TableRowElement own && own.Table.IsFrame(this._dropTarget))
+			// A row over its own list or table: the line only
+			if (this._drag is IDraggableRow own && own.InOwn(this._dropTarget))
 			{
 				return;
 			}
