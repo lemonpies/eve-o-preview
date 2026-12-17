@@ -29,7 +29,7 @@ namespace EveOPreview.Presenters
 		}
 
 		// The profile loads counted when the window opened (_profileLoads): another profile loaded while it is open (a switch hotkey, the
-		// configuration file reloaded) makes Scan Launcher, the path and Bring in do nothing, as the question this window replaces did (heavy's
+		// configuration file reloaded) makes Scan Launcher, the path and Bring in do nothing, as the question this window replaces did (EVE-O's
 		// MainFormPresenter.LaunchGroups.cs:360-363)
 		private int _importProfileLoads;
 
@@ -62,7 +62,7 @@ namespace EveOPreview.Presenters
 		// Scan Launcher: the launcher's logs are among the game log features the wizard's first page refuses, so while they are refused it asks
 		// first (the drawn opt-in dialog); no reads nothing, and so does a profile loaded since the window opened. Every launch group with a
 		// character EVE-O knows by name in it, in the launcher's order: one whose characters it knows by their id only is not listed, as before
-		// (heavy's MainFormPresenter.LaunchGroups.cs:117-120; .4)
+		// (EVE-O's MainFormPresenter.LaunchGroups.cs:117-120; .4)
 		private IReadOnlyList<CycleGroupImportRow> ScanLaunchGroups()
 		{
 			if (this.ImportProfileChanged() || !this.ConfirmGameLogFeaturesBack() || this.ImportProfileChanged())

@@ -11,11 +11,11 @@ namespace EveOPreview.Services.Implementation.Intel
 {
 	// The intel button's requests, shaped as the ESI name lookup's (EsiCharacterNameLookup) and the update check's (HttpUpdateSource):
 	// one POST per press, no cookies, no redirect followed (a Location is read as the link a site answers), a capped body, a bounded
-	// timeout, the User-Agent that names EVE-O Preview heavy and its version. What it sends is the clipboard text the player pressed the
-	// button for, and to ESI the one name it is; nothing else (no character list, no window title, no profile). The Dotlan button sends
-	// nothing through it: it finds a system's region in EVE-O's own table (DotlanRegions). Every failure ends in an answer with the
-	// status and the kind of failure, never an exception's text, and never the paste. Linked into LauncherIdentity.Tests, which give it
-	// a stub handler (tests never use the network)
+	// timeout, the User-Agent that names EVE-O Preview and its version. What it sends is the clipboard text the player pressed the
+	// button for, and to ESI the one name it is; nothing else (no character list, no window title, no profile). The Dotlan button
+	// sends nothing through it: it finds a system's region in EVE-O's own table (DotlanRegions). Every failure ends in an answer with
+	// the status and the kind of failure, never an exception's text, and never the paste. Linked into LauncherIdentity.Tests, which
+	// give it a stub handler (tests never use the network)
 	public sealed class IntelHttpClient
 	{
 		public static readonly TimeSpan Timeout = TimeSpan.FromSeconds(10);

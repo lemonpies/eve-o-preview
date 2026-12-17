@@ -252,7 +252,7 @@ namespace EveOPreview.Configuration.Import
 				dropped.Add(new ProfileImportEntry(ProfileImportSection.Behaviour, "syntax", ImportEntryKind.Dropped, $"{reader.OmittedUnreadableLinesCount} more unreadable lines", null, "syntax", "unreadable lines omitted"));
 			}
 
-			JObject heavyRoot = new JObject
+			JObject eveoRoot = new JObject
 			{
 				["ConfigVersion"] = 2
 			};
@@ -272,7 +272,7 @@ namespace EveOPreview.Configuration.Import
 				Size defaultMax = ThumbnailLimits.ThumbnailMaximumSizeDefault;
 				int cw = Math.Clamp(tw, defaultMin.Width, defaultMax.Width);
 				int ch = Math.Clamp(th, defaultMin.Height, defaultMax.Height);
-				heavyRoot["ThumbnailSize"] = JToken.FromObject(new Size(cw, ch));
+				eveoRoot["ThumbnailSize"] = JToken.FromObject(new Size(cw, ch));
 				if (cw != tw || ch != th)
 				{
 					changed.Add(new ProfileImportEntry(ProfileImportSection.Previews, "ThumbnailSize", ImportEntryKind.Changed, $"{tw}, {th}", $"{cw}, {ch}", "clamped", $"clamped from {tw}x{th} to {cw}x{ch}"));
@@ -287,7 +287,7 @@ namespace EveOPreview.Configuration.Import
 			{
 				double opVal = rawOp > 1.0 ? rawOp / 100.0 : rawOp;
 				double clamped = Math.Clamp(opVal, ThumbnailLimits.OpacityMin / 100.0, ThumbnailLimits.OpacityMax / 100.0);
-				heavyRoot["ThumbnailsOpacity"] = clamped;
+				eveoRoot["ThumbnailsOpacity"] = clamped;
 				if (Math.Abs(clamped - opVal) > 0.001)
 				{
 					changed.Add(new ProfileImportEntry(ProfileImportSection.Previews, "ThumbnailsOpacity", ImportEntryKind.Changed, $"{rawOp}", $"{clamped:0.##}", "clamped", $"clamped from {rawOp} to {clamped:0.##}"));
@@ -303,7 +303,7 @@ namespace EveOPreview.Configuration.Import
 			{
 				string[] procs = procNames.Split(new[] { ',', ';' }, StringSplitOptions.RemoveEmptyEntries);
 				List<string> executablesToPreview = NormalizeExecutablesToPreview(procs, out List<string> otherNames, out List<string> droppedNames);
-				heavyRoot["ExecutablesToPreview"] = JArray.FromObject(executablesToPreview);
+				eveoRoot["ExecutablesToPreview"] = JArray.FromObject(executablesToPreview);
 				foreach (string droppedName in droppedNames)
 				{
 					dropped.Add(new ProfileImportEntry(ProfileImportSection.Behaviour, "thumbnail/processNames", ImportEntryKind.Dropped, droppedName, null, "invalid process name", "contains path separators, control characters, or invalid length"));
@@ -334,20 +334,20 @@ namespace EveOPreview.Configuration.Import
 				}
 				if (disableThumbnail.Count > 0)
 				{
-					heavyRoot["DisableThumbnail"] = JObject.FromObject(disableThumbnail);
+					eveoRoot["DisableThumbnail"] = JObject.FromObject(disableThumbnail);
 				}
 			}
 
 			// 3. UI Settings
 			if (reader.TryGetBool("ui", "highlightActiveWindow", out bool hl))
 			{
-				heavyRoot["EnableActiveClientHighlight"] = hl;
+				eveoRoot["EnableActiveClientHighlight"] = hl;
 				changed.Add(new ProfileImportEntry(ProfileImportSection.ColorsAndOverlay, "ui/highlightActiveWindow", ImportEntryKind.Changed, hl.ToString(), hl.ToString(), "renamed", "renamed to EnableActiveClientHighlight"));
 			}
 
 			if (reader.TryGetColor("ui", "highlightColor", out Color hlColor))
 			{
-				heavyRoot["ActiveClientHighlightColor"] = JToken.FromObject(hlColor);
+				eveoRoot["ActiveClientHighlightColor"] = JToken.FromObject(hlColor);
 				string hlStr = hlColor.IsNamedColor ? hlColor.Name : $"{hlColor.R},{hlColor.G},{hlColor.B}";
 				changed.Add(new ProfileImportEntry(ProfileImportSection.ColorsAndOverlay, "ui/highlightColor", ImportEntryKind.Changed, hlStr, hlStr, "renamed", "renamed to ActiveClientHighlightColor"));
 			}
@@ -355,7 +355,7 @@ namespace EveOPreview.Configuration.Import
 			if (reader.TryGetInt("ui", "highlightBorderWidth", out int hlWidth))
 			{
 				int clampedWidth = Math.Clamp(hlWidth, ThumbnailLimits.ActiveClientHighlightThicknessMin, ThumbnailLimits.ActiveClientHighlightThicknessMax);
-				heavyRoot["ActiveClientHighlightThickness"] = clampedWidth;
+				eveoRoot["ActiveClientHighlightThickness"] = clampedWidth;
 				if (clampedWidth != hlWidth)
 				{
 					changed.Add(new ProfileImportEntry(ProfileImportSection.ColorsAndOverlay, "ActiveClientHighlightThickness", ImportEntryKind.Changed, hlWidth.ToString(), clampedWidth.ToString(), "clamped", $"clamped from {hlWidth} to {clampedWidth}"));
@@ -372,7 +372,7 @@ namespace EveOPreview.Configuration.Import
 				{
 					// Its solid line stays Solid; its three patterned lines (1 to 3, numbered as EVE-O's were earlier) are Dash
 					OutlineStyle ds = ThumbnailConfiguration.LoadedOutlineStyle((OutlineStyle)styleInt);
-					heavyRoot["ActiveClientHighlightDashStyle"] = (int)ds;
+					eveoRoot["ActiveClientHighlightDashStyle"] = (int)ds;
 					changed.Add(new ProfileImportEntry(ProfileImportSection.ColorsAndOverlay, "ActiveClientHighlightDashStyle", ImportEntryKind.Changed, borderStyleStr, ds.ToString(), "converted", "converted to ActiveClientHighlightDashStyle"));
 				}
 				else
@@ -383,26 +383,26 @@ namespace EveOPreview.Configuration.Import
 
 			if (reader.TryGetBool("ui", "hideActiveClientThumbnail", out bool hideActive))
 			{
-				heavyRoot["HideActiveClientThumbnail"] = hideActive;
+				eveoRoot["HideActiveClientThumbnail"] = hideActive;
 				kept.Add(new ProfileImportEntry(ProfileImportSection.Previews, "HideActiveClientThumbnail", ImportEntryKind.Kept, null, hideActive.ToString(), null, null));
 			}
 
 			if (reader.TryGetBool("ui", "hideThumbnailsWhenEVENotFocused", out bool hideLostFocus))
 			{
-				heavyRoot["HideThumbnailsOnLostFocus"] = hideLostFocus;
+				eveoRoot["HideThumbnailsOnLostFocus"] = hideLostFocus;
 				changed.Add(new ProfileImportEntry(ProfileImportSection.Previews, "ui/hideThumbnailsWhenEVENotFocused", ImportEntryKind.Changed, hideLostFocus.ToString(), hideLostFocus.ToString(), "renamed", "renamed to HideThumbnailsOnLostFocus"));
 			}
 
 			// 4. Window Settings
 			if (reader.TryGetBool("window", "alwaysOnTop", out bool aot))
 			{
-				heavyRoot["ShowThumbnailsAlwaysOnTop"] = aot;
+				eveoRoot["ShowThumbnailsAlwaysOnTop"] = aot;
 				changed.Add(new ProfileImportEntry(ProfileImportSection.Previews, "window/alwaysOnTop", ImportEntryKind.Changed, aot.ToString(), aot.ToString(), "renamed", "renamed to ShowThumbnailsAlwaysOnTop"));
 			}
 
 			if (reader.TryGetBool("window", "minimizeInactiveClients", out bool minInactive))
 			{
-				heavyRoot["MinimizeInactiveClients"] = minInactive;
+				eveoRoot["MinimizeInactiveClients"] = minInactive;
 				kept.Add(new ProfileImportEntry(ProfileImportSection.Behaviour, "MinimizeInactiveClients", ImportEntryKind.Kept, null, minInactive.ToString(), null, null));
 			}
 
@@ -429,39 +429,39 @@ namespace EveOPreview.Configuration.Import
 				}
 				if (priorityClients.Count > 0)
 				{
-					heavyRoot["PriorityClients"] = JArray.FromObject(priorityClients);
+					eveoRoot["PriorityClients"] = JArray.FromObject(priorityClients);
 				}
 			}
 
 			if (reader.TryGetBool("window", "saveClientLocation", out bool saveLoc))
 			{
-				heavyRoot["EnableClientLayoutTracking"] = saveLoc;
+				eveoRoot["EnableClientLayoutTracking"] = saveLoc;
 				changed.Add(new ProfileImportEntry(ProfileImportSection.Previews, "window/saveClientLocation", ImportEntryKind.Changed, saveLoc.ToString(), saveLoc.ToString(), "renamed", "renamed to EnableClientLayoutTracking"));
 			}
 
 			// 5. Position Settings
 			if (reader.TryGetBool("position", "lockPositions", out bool lockPos))
 			{
-				heavyRoot["LockThumbnailLocation"] = lockPos;
+				eveoRoot["LockThumbnailLocation"] = lockPos;
 				changed.Add(new ProfileImportEntry(ProfileImportSection.Previews, "position/lockPositions", ImportEntryKind.Changed, lockPos.ToString(), lockPos.ToString(), "renamed", "renamed to LockThumbnailLocation"));
 			}
 
 			if (reader.TryGetBool("position", "enableSnapping", out bool snap))
 			{
-				heavyRoot["EnableThumbnailSnap"] = snap;
+				eveoRoot["EnableThumbnailSnap"] = snap;
 				changed.Add(new ProfileImportEntry(ProfileImportSection.Previews, "position/enableSnapping", ImportEntryKind.Changed, snap.ToString(), snap.ToString(), "renamed", "renamed to EnableThumbnailSnap"));
 			}
 
 			// 6. Overlay Settings
 			if (reader.TryGetBool("overlay", "showCharacterName", out bool showName))
 			{
-				heavyRoot["ShowThumbnailOverlays"] = showName;
+				eveoRoot["ShowThumbnailOverlays"] = showName;
 				changed.Add(new ProfileImportEntry(ProfileImportSection.ColorsAndOverlay, "overlay/showCharacterName", ImportEntryKind.Changed, showName.ToString(), showName.ToString(), "renamed", "renamed to ShowThumbnailOverlays"));
 			}
 
 			if (reader.TryGetColor("overlay", "characterNameColor", out Color nameColor))
 			{
-				heavyRoot["OverlayLabelColor"] = JToken.FromObject(nameColor);
+				eveoRoot["OverlayLabelColor"] = JToken.FromObject(nameColor);
 				string cStr = nameColor.IsNamedColor ? nameColor.Name : $"{nameColor.R},{nameColor.G},{nameColor.B}";
 				changed.Add(new ProfileImportEntry(ProfileImportSection.ColorsAndOverlay, "overlay/characterNameColor", ImportEntryKind.Changed, cStr, cStr, "renamed", "renamed to OverlayLabelColor"));
 			}
@@ -469,14 +469,14 @@ namespace EveOPreview.Configuration.Import
 			if (reader.TryGetString("overlay", "characterNameFont", out string fontStr))
 			{
 				Font font = ParseApmFont(fontStr);
-				heavyRoot["OverlayLabelFont"] = JToken.FromObject(font);
+				eveoRoot["OverlayLabelFont"] = JToken.FromObject(font);
 				changed.Add(new ProfileImportEntry(ProfileImportSection.ColorsAndOverlay, "OverlayLabelFont", ImportEntryKind.Changed, fontStr, $"{font.FontFamily.Name} {font.Size}pt", "converted", "converted to OverlayLabelFont"));
 			}
 
 			if (reader.TryGetString("overlay", "characterNamePosition", out string posStr))
 			{
 				ZoomAnchor anchor = ParseApmAnchor(posStr);
-				heavyRoot["OverlayLabelAnchor"] = (int)anchor;
+				eveoRoot["OverlayLabelAnchor"] = (int)anchor;
 				changed.Add(new ProfileImportEntry(ProfileImportSection.ColorsAndOverlay, "OverlayLabelAnchor", ImportEntryKind.Changed, posStr, anchor.ToString(), "converted", "converted to OverlayLabelAnchor"));
 			}
 
@@ -542,11 +542,11 @@ namespace EveOPreview.Configuration.Import
 
 			if (flatLayout.Count > 0)
 			{
-				heavyRoot["FlatLayout"] = JObject.FromObject(flatLayout);
+				eveoRoot["FlatLayout"] = JObject.FromObject(flatLayout);
 			}
 			if (perClientSizes.Count > 0)
 			{
-				heavyRoot["PerClientThumbnailSize"] = JObject.FromObject(perClientSizes);
+				eveoRoot["PerClientThumbnailSize"] = JObject.FromObject(perClientSizes);
 			}
 
 			Dictionary<string, ClientLayout> clientLayouts = new Dictionary<string, ClientLayout>(StringComparer.OrdinalIgnoreCase);
@@ -572,7 +572,7 @@ namespace EveOPreview.Configuration.Import
 			}
 			if (clientLayouts.Count > 0)
 			{
-				heavyRoot["ClientLayout"] = JObject.FromObject(clientLayouts);
+				eveoRoot["ClientLayout"] = JObject.FromObject(clientLayouts);
 			}
 
 			Dictionary<string, Color> perClientHighlight = new Dictionary<string, Color>(StringComparer.OrdinalIgnoreCase);
@@ -598,7 +598,7 @@ namespace EveOPreview.Configuration.Import
 			}
 			if (perClientHighlight.Count > 0)
 			{
-				heavyRoot["PerClientActiveClientHighlightColor"] = JObject.FromObject(perClientHighlight);
+				eveoRoot["PerClientActiveClientHighlightColor"] = JObject.FromObject(perClientHighlight);
 			}
 
 			// EVE-APM's custom thumbnail names replaced the character's name on its thumbnail: here each becomes the character's
@@ -623,8 +623,8 @@ namespace EveOPreview.Configuration.Import
 			}
 			if (aliases.Count > 0)
 			{
-				heavyRoot["PerClientLabels"] = JObject.FromObject(aliases);
-				heavyRoot["PerClientHideName"] = JObject.FromObject(aliases.Keys.ToDictionary(client => client, client => true, StringComparer.OrdinalIgnoreCase));
+				eveoRoot["PerClientLabels"] = JObject.FromObject(aliases);
+				eveoRoot["PerClientHideName"] = JObject.FromObject(aliases.Keys.ToDictionary(client => client, client => true, StringComparer.OrdinalIgnoreCase));
 			}
 
 			// 8. Hotkeys
@@ -660,7 +660,7 @@ namespace EveOPreview.Configuration.Import
 						}
 						else
 						{
-							dropped.Add(new ProfileImportEntry(ProfileImportSection.CycleAndHotkeys, $"characterHotkeys[{client}][{formatted}]", ImportEntryKind.Dropped, hotkeyField, null, "extra key", "extra key dropped: heavy supports one hotkey per client"));
+							dropped.Add(new ProfileImportEntry(ProfileImportSection.CycleAndHotkeys, $"characterHotkeys[{client}][{formatted}]", ImportEntryKind.Dropped, hotkeyField, null, "extra key", "extra key dropped: EVE-O supports one hotkey per client"));
 						}
 					}
 					else
@@ -672,7 +672,7 @@ namespace EveOPreview.Configuration.Import
 			}
 			if (clientHotkeys.Count > 0)
 			{
-				heavyRoot["ClientHotkey"] = JObject.FromObject(clientHotkeys);
+				eveoRoot["ClientHotkey"] = JObject.FromObject(clientHotkeys);
 			}
 
 			// Cycle groups
@@ -774,7 +774,7 @@ namespace EveOPreview.Configuration.Import
 			}
 			if (cycleGroups.Count > 0)
 			{
-				heavyRoot["CycleGroups"] = JArray.FromObject(cycleGroups);
+				eveoRoot["CycleGroups"] = JArray.FromObject(cycleGroups);
 			}
 
 			// Global hotkeys
@@ -805,15 +805,15 @@ namespace EveOPreview.Configuration.Import
 
 			if (minAllHotkeys.Count > 0)
 			{
-				heavyRoot["MinimizeAllClientsHotkeys"] = JArray.FromObject(minAllHotkeys);
+				eveoRoot["MinimizeAllClientsHotkeys"] = JArray.FromObject(minAllHotkeys);
 			}
 			if (toggleVisHotkeys.Count > 0)
 			{
-				heavyRoot["ToggleHideAllPreviewsHotkeys"] = JArray.FromObject(toggleVisHotkeys);
+				eveoRoot["ToggleHideAllPreviewsHotkeys"] = JArray.FromObject(toggleVisHotkeys);
 			}
 			if (suspendHotkeys.Count > 0)
 			{
-				heavyRoot["ToggleHotkeysHotkeys"] = JArray.FromObject(suspendHotkeys);
+				eveoRoot["ToggleHotkeysHotkeys"] = JArray.FromObject(suspendHotkeys);
 			}
 
 			// 9. Dropped unread / unsupported features for safety Chat / Game logs (paths never read)
@@ -854,7 +854,7 @@ namespace EveOPreview.Configuration.Import
 			}
 
 			// Factory lambda supporting enabledSections filtering
-			Func<ISet<ProfileImportSection>, ThumbnailConfiguration> factory = ProfileImportHelpers.CreateFilteredConfigFactory(heavyRoot);
+			Func<ISet<ProfileImportSection>, ThumbnailConfiguration> factory = ProfileImportHelpers.CreateFilteredConfigFactory(eveoRoot);
 
 			return new ProfileImportReport(sourcePath, true, null, dialect, kept, changed, dropped, factory);
 		}

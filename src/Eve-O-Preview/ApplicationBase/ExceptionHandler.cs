@@ -303,7 +303,7 @@ namespace EveOPreview
 			return (firstLineEnd < 0) ? text + Environment.NewLine + notice : text.Insert(firstLineEnd + 1, notice);
 		}
 
-		// The first line of a crash's block: "crash 2026-11-10 13:00:01 8.0.2.87-pre: InvalidOperationException: <first line of the message>"
+		// The first line of a crash's block: "crash 2026-11-10 13:00:01 8.0.2.87: InvalidOperationException: <first line of the message>"
 		internal static string CrashHeader(Exception exception, DateTime now)
 		{
 			string version = "unknown version";

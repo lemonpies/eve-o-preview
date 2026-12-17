@@ -9,11 +9,11 @@ using System.Threading.Tasks;
 namespace EveOPreview.Services.Implementation.UpdateCheck
 {
 	// The real request for update.json: one GET, shaped as the ESI name lookup's request (EsiCharacterNameLookup): no cookies, a capped
-	// response buffer, the same User-Agent that names EVE-O Preview heavy and its version, nothing else sent (no id, no counter, no
-	// profile, no character). 4 s for the whole of it, inside the start's 5 s window: an answer later than that would be dropped anyway.
-	// Redirects are not followed by the handler; Fetch follows one itself, only to an allowed host (UpdateSources). Every failure ends in a
-	// result with the status and the kind of failure, never an exception's text. Linked into LauncherIdentity.Tests, which give it a stub
-	// handler (tests never use the network)
+	// response buffer, the same User-Agent that names EVE-O Preview and its version, nothing else sent (no id, no counter, no profile, no
+	// character). 4 s for the whole of it, inside the start's 5 s window: an answer later than that would be dropped anyway. Redirects are
+	// not followed by the handler; Fetch follows one itself, only to an allowed host (UpdateSources). Every failure ends in a result with
+	// the status and the kind of failure, never an exception's text. Linked into LauncherIdentity.Tests, which give it a stub handler
+	// (tests never use the network)
 	public sealed class HttpUpdateSource : IUpdateSource
 	{
 		public static readonly TimeSpan Timeout = TimeSpan.FromSeconds(4);

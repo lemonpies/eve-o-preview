@@ -25,7 +25,7 @@ namespace EveOPreview
 		public string Title { get; }
 		public string Headline { get; }
 
-		// "8.0.2.84-pre in C:\Tools\EVE-O"; null when the running copy's version is not known
+		// "8.0.2.84 in C:\Tools\EVE-O"; null when the running copy's version is not known
 		public string Details { get; }
 		public string ShowButtonText { get; }
 		public string CloseButtonText { get; }

@@ -16,8 +16,8 @@ namespace EveOPreview.Configuration.Import
 			List<ProfileImportEntry> changed,
 			List<ProfileImportEntry> dropped)
 		{
-			// 1. Dropped, no equivalent in heavy
-			const string regionDetail = "screen regions that previews dock into: no equivalent in heavy";
+			// 1. Dropped, no equivalent in EVE-O
+			const string regionDetail = "screen regions that previews dock into: no equivalent in EVE-O";
 			DropEveOPlusNoEquivalent(root, "ThumbnailRegions", ProfileImportSection.Previews, dropped, regionDetail);
 			DropEveOPlusNoEquivalent(root, "ClientRegionAssignments", ProfileImportSection.Previews, dropped, regionDetail);
 			DropEveOPlusNoEquivalent(root, "FpsLimiterSettings", ProfileImportSection.Behaviour, dropped);
@@ -250,11 +250,11 @@ namespace EveOPreview.Configuration.Import
 				root["CycleGroups"] = newCycleGroups;
 			}
 
-			// 7. Ensure ConfigVersion matches heavy (avoiding ConfigVersion < 2 legacy migration)
+			// 7. Ensure ConfigVersion matches EVE-O (avoiding ConfigVersion < 2 legacy migration)
 			root["ConfigVersion"] = 2;
 		}
 
-		private static void DropEveOPlusNoEquivalent(JObject root, string key, ProfileImportSection section, List<ProfileImportEntry> dropped, string detail = "feature not supported in EVE-O Preview heavy")
+		private static void DropEveOPlusNoEquivalent(JObject root, string key, ProfileImportSection section, List<ProfileImportEntry> dropped, string detail = "feature not supported in EVE-O Preview")
 		{
 			if (root.Property(key) != null)
 			{
