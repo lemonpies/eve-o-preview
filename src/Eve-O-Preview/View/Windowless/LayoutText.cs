@@ -223,7 +223,7 @@ namespace EveOPreview.View.Windowless
 
 		/// <summary>
 		/// Whether a role's lines stand on Blink's baseline, the half-leading floored (MockupText.FallbackBaseline): the caption's 10.3 px at
-		/// its 1.22 line, whose 0.78 px half-leading the centred baseline rounds up a row (02's monitor caption)
+		/// its 1.22 line, whose 0.78 px half-leading the centred baseline rounds up a row (a monitor's caption)
 		/// </summary>
 		public static bool FlooredLeading(FontRole role)
 		{

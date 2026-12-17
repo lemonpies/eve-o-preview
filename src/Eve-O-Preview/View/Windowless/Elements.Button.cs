@@ -66,7 +66,7 @@ namespace EveOPreview.View.Windowless
 		public ButtonLook RecordedLook { get; set; }
 
 		/// <summary>
-		/// Where the browser draws the "▼" of an icon-only button that writes it as a text glyph (02's .btn.mv), from the button's top left,
+		/// Where the browser draws the "▼" of an icon-only button that writes it as a text glyph (a .btn.mv), from the button's top left,
 		/// as its record measures it (IconGlyphData), or null: the arrow stands in that box as a drop-down's arrow stands in its "▼"'s box
 		/// </summary>
 		public RectangleF? ArrowPlace { get; set; }

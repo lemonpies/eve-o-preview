@@ -649,11 +649,6 @@ namespace EveOPreview.View.Windowless.Layout
 	}
 
 	/// <summary>
-	/// The outline an inline svg draws as its one rounded rect's stroke (02-previews-dummy-preview-and-picked-file-states.html 462, 506:
-	/// .dprev-dash-svg; 09:44Z): the stroke's width in px, its stroke-dasharray (dash, gap) in px, how far the rect stands inside the svg's
-	/// box (its x and y: half the width), its corner radius (rx) and its colour's token
-	/// </summary>
-	/// <summary>
 	/// Where the browser draws a button's glyph icon: its line's box (x, y from the button's top left, width, height, px) and its font size
 	/// </summary>
 	public sealed class IconGlyphData
@@ -665,6 +660,11 @@ namespace EveOPreview.View.Windowless.Layout
 		public float Px { get; set; }
 	}
 
+	/// <summary>
+	/// The outline an inline svg draws as its one rounded rect's stroke (02-previews-dummy-preview-and-picked-file-states.html 462, 506:
+	/// .dprev-dash-svg; 09:44Z): the stroke's width in px, its stroke-dasharray (dash, gap) in px, how far the rect stands inside the svg's
+	/// box (its x and y: half the width), its corner radius (rx) and its colour's token
+	/// </summary>
 	public sealed class StrokeData
 	{
 		[JsonProperty("width")]

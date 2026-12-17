@@ -481,7 +481,7 @@ namespace EveOPreview.View.Windowless
 						GlyphPx = data.GlyphPx,
 						GlyphBold = data.GlyphBold,
 						RecordedLook = PageFromData.RecordedLookOf(data, style),
-						// Its "▼" where the browser draws the glyph the drawing writes (02's .btn.mv), from the button's top left
+						// Its "▼" where the browser draws the glyph the drawing writes (a .btn.mv), from the button's top left
 						ArrowPlace = data.Icon == nameof(IconName.DropArrow) && data.IconGlyph?.Box is float[] arrow
 							? new RectangleF(arrow[0], arrow[1], arrow[2], arrow[3]) : (RectangleF?)null,
 					};
