@@ -1,4 +1,4 @@
-﻿namespace EveOPreview.View.Windowless
+namespace EveOPreview.View.Windowless
 {
 	/// <summary>
 	/// Every colour the engine draws, by its use (the values measured). A page names a token, never a colour: a colour change is an edit of the
