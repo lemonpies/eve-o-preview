@@ -3,14 +3,14 @@ using System.Windows.Forms;
 
 namespace EveOPreview.View
 {
-	// The Characters page screen ('s Cycle groups screen): the screen is the settings window's own Characters page, its three columns (the
-	// groups with New group, the tabs and the grid, the settings of the group or character picked) lent to the screen while it is shown and
-	// given back when it is left or the wizard closes (MainForm.CharactersLend.cs), so what a player does here is what the page does in the
-	// settings window, by the same code. (the GUI walk, item 6): it is the screen after the first page, always: the page's top row brings
-	// characters and settings in (Import configuration…, which only the wizard's page shows, Import characters, Import cycle groups, Import
-	// launch groups, Add character…). The wizard keeps its intro line, the line that says what the last configuration import did, and above
-	// the page the tickable list of the groups found in the launcher's logs or in the profile brought in (WizardForm.LaunchGroups.cs). No
-	// group is made for the player: a tick or New group makes one
+	// The Characters page screen (groups screen): the screen is the settings window's own Characters page, its three columns (the groups with
+	// New group, the tabs and the grid, the settings of the group or character picked) lent to the screen while it is shown and given back
+	// when it is left or the wizard closes (MainForm.CharactersLend.cs), so what a player does here is what the page does in the settings
+	// window, by the same code. (the GUI walk, item 6): it is the screen after the first page, always: the page's top row brings characters
+	// and settings in (Import configuration…, which only the wizard's page shows, Import characters, Import cycle groups, Import launch
+	// groups, Add character…). The wizard keeps its intro line, the line that says what the last configuration import did, and above the page
+	// the tickable list of the groups found in the launcher's logs or in the profile brought in (WizardForm.LaunchGroups.cs). No group is
+	// made for the player: a tick or New group makes one
 	public sealed partial class WizardForm
 	{
 		private Label _groupsIntroLabel;

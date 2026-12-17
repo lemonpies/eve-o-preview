@@ -35,8 +35,8 @@ namespace EveOPreview.View.Windowless
 		Hover,
 		// mockup-missing.md 1: a button held down
 		Pressed,
-		// The element with the keyboard focus: drawn for every kind 00 section 2 draws (FocusRing); a key box's x is no Tab stop ('s log),
-		// the side menu's is its item's
+		// The element with the keyboard focus: drawn for every kind 00 section 2 draws (FocusRing); a key box's x is no Tab stop, the side
+		// menu's is its item's
 		KeyboardFocus,
 		// The scroll bar's thumb under the pointer and while it is dragged (its rest look is drawn: the Scroll tokens)
 		ScrollThumbHover,
@@ -83,7 +83,7 @@ namespace EveOPreview.View.Windowless
 	/// </summary>
 	public sealed partial class Palette
 	{
-		// tokens.md "Colours, dark theme (default)"; 's measured values
+		// tokens.md "Colours, dark theme (default)"; values
 		private static readonly Dictionary<Token, Color> DarkValues = new Dictionary<Token, Color>
 		{
 			[Token.WindowBack] = Color.FromArgb(32, 32, 32),

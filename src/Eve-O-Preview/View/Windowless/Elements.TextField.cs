@@ -5,15 +5,15 @@ using System.Windows.Forms;
 namespace EveOPreview.View.Windowless
 {
 	/// <summary>
-	/// A text box as the mock-up draws it (carried's dialog text box; tokens.md "Text box": 22 high, radius 5, the input colours; its text, or
-	/// its placeholder while it is empty, 8 px in (the 1 px border and 7 px padding); the 1 x 12 caret 1 px after the text while it has the
-	/// focus). The engine draws all of it with MockupText; a real borderless TextBox under it, with an empty window region so nothing of it ever
-	/// shows, does the typing: the caret position, the selection, the clipboard and input methods (README section 6). A plain single click puts
-	/// the caret on the character boundary nearest as drawn; a drag selects from there; Shift+click extends from the anchor; a double-click
-	/// selects the word as the box's own double-click does (README section 9 point 3). Selected text (all-pages-text-box-selected-text.html)
-	/// stands on a band one line box and 1 px above and below it high, from its first letter to its last with nothing added at the sides, so no
-	/// letter moves; its letters take the selection's colour. While the box has the focus the band is the selection's colour and the caret stays
-	/// at the selection's moving end; without the focus the band is the unfocused one and there is no caret
+	/// A text box as the mock-up draws it (carriedtext box; tokens.md "Text box": 22 high, radius 5, the input colours; its text, or its
+	/// placeholder while it is empty, 8 px in (the 1 px border and 7 px padding); the 1 x 12 caret 1 px after the text while it has the focus).
+	/// The engine draws all of it with MockupText; a real borderless TextBox under it, with an empty window region so nothing of it ever shows,
+	/// does the typing: the caret position, the selection, the clipboard and input methods (README section 6). A plain single click puts the
+	/// caret on the character boundary nearest as drawn; a drag selects from there; Shift+click extends from the anchor; a double-click selects
+	/// the word as the box's own double-click does (README section 9 point 3). Selected text (all-pages-text-box-selected-text.html) stands on a
+	/// band one line box and 1 px above and below it high, from its first letter to its last with nothing added at the sides, so no letter
+	/// moves; its letters take the selection's colour. While the box has the focus the band is the selection's colour and the caret stays at the
+	/// selection's moving end; without the focus the band is the unfocused one and there is no caret
 	/// </summary>
 	public class TextFieldElement : Element
 	{

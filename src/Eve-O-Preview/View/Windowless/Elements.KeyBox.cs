@@ -6,13 +6,13 @@ using EveOPreview.UI.Hotkeys;
 namespace EveOPreview.View.Windowless
 {
 	/// <summary>
-	/// The key-capture box as the mock-up draws it (carried's key box; 06-profiles.geometry.txt "keybox.unset" and the specimen's "keybox": 164 x 22,
-	/// radius 5, the input colours). With no key: the keycap and the unset words ("Click to capture") 8 px; with a key: the key 8 px in and the small "×"
-	/// 8 px from the right, which clears it as Backspace does. The capture itself is EVE-O's HotkeyInputControl, hidden behind the face (an empty window
-	/// region; no tooltip). While it captures, the box keeps its drawn look, set or unset, and only its border takes the accent colour: no other text, no
-	/// bar, no size change. Disabled it draws 00's .keybox.dis with its content (the keycap and words, or the key) in that look's text colour and its "×"
-	/// greyed (05:1274), and is no Tab stop (E22). A box built from layout data takes its unset words only from an unset specimen; one built from a set
-	/// specimen has neither words nor a key until its page gives them (UnsetText, Hotkey: the batch-2 review's note 4)
+	/// The key-capture box as the mock-up draws it (carriedbox; 06-profiles.geometry.txt "keybox.unset" and the specimen's "keybox": 164 x 22, radius 5,
+	/// the input colours). With no key: the keycap and the unset words ("Click to capture") 8 px; with a key: the key 8 px in and the small "×" 8 px from
+	/// the right, which clears it as Backspace does. The capture itself is EVE-O's HotkeyInputControl, hidden behind the face (an empty window region; no
+	/// tooltip). While it captures, the box keeps its drawn look, set or unset, and only its border takes the accent colour: no other text, no bar, no
+	/// size change. Disabled it draws 00's .keybox.dis with its content (the keycap and words, or the key) in that look's text colour and its "×" greyed
+	/// (05:1274), and is no Tab stop (E22). A box built from layout data takes its unset words only from an unset specimen; one built from a set specimen
+	/// has neither words nor a key until its page gives them (UnsetText, Hotkey: the batch-2 review's note 4)
 	/// </summary>
 	public class KeyBoxElement : Element
 	{
@@ -289,8 +289,8 @@ namespace EveOPreview.View.Windowless
 		public bool Capturing => this._box.IsCaptureShown;
 
 		/// <summary>
-		/// Named test seam ('s R-63/R-66, the coordinator's of 2026-12-07): a key to the box's capture as its hidden box takes it while it has
-		/// the focus (HotkeyInputControl.TakeKey), so only while the box is the canvas's focused element; true when the key was recorded. An
+		/// Named test seam (/R-66, the coordinator's of 2026-12-07): a key to the box's capture as its hidden box takes it while it has the
+		/// focus (HotkeyInputControl.TakeKey), so only while the box is the canvas's focused element; true when the key was recorded. An
 		/// unshown window's hidden box never gets the system focus, so no key reaches its capture: a test types through here. A capture that
 		/// ended at its time limit records nothing, as in a shown window
 		/// </summary>

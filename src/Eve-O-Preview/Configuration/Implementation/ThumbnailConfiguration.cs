@@ -393,8 +393,8 @@ namespace EveOPreview.Configuration.Implementation
 		[JsonProperty(Order = 655, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(DotlanPage.System)]
 		public DotlanPage DotlanButtonPage { get; set; }
 		// Its two actions' hotkeys, after the page in the card's order, each written as every key is (KeyToString), none by default. A
-		// click runs the front system's action and a Ctrl+click the clipboard's: 's main and side action settings (Order 656 and 657)
-		// are gone, and a profile that holds them loads without them
+		// click runs the front system's action and a Ctrl+click the clipboard's: and side action settings (Order 656 and 657) are gone,
+		// and a profile that holds them loads without them
 		[JsonProperty(Order = 658, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue("")]
 		public string DotlanSystemHotkey { get; set; }
 		[JsonProperty(Order = 659, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue("")]

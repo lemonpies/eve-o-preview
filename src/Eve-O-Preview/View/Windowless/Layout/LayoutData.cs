@@ -786,7 +786,7 @@ namespace EveOPreview.View.Windowless.Layout
 
 		/// <summary>
 		/// A list of texts that each have a row (03's "Label, Hotkey (F5), Custom Preview"): its parts are the items and, between them, the
-		/// reserved separator part (key list-separator), joined in each language by its own separator ('s F5 (a); ListText)
+		/// reserved separator part (key list-separator), joined in each language by its own separator ((a); ListText)
 		/// </summary>
 		[JsonProperty("list")]
 		public bool List { get; set; }

@@ -17,9 +17,9 @@ namespace EveOPreview.Configuration
 		Color
 	}
 
-	// The 21 bleed settings of the Overlay page's Status effects list ('s controls): a slider each for the reach and the strength and a dropdown
-	// for the colour, per effect. Every one is unset (null) by default, which is the default look the painter draws, so a reset leaves the key
-	// out of the profile again. Then the glow's pulse box and the bleeds' order
+	// The 21 bleed settings of the Overlay page's Status effects list: a slider each for the reach and the strength and a dropdown for the
+	// colour, per effect. Every one is unset (null) by default, which is the default look the painter draws, so a reset leaves the key out of
+	// the profile again. Then the glow's pulse box and the bleeds' order
 	public static partial class SettingControls
 	{
 		// The Status effects list's headers over the columns: their text is the part's name in the search ("Warp scrambled: Intensity X")

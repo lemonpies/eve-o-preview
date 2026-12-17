@@ -60,9 +60,9 @@ namespace EveOPreview.Presenters
 		}
 
 		// Scan Launcher: the launcher's logs are among the game log features the wizard's first page refuses, so while they are refused it asks
-		// first ('s question, the drawn opt-in dialog); no reads nothing, and so does a profile loaded since the window opened. Every launch
-		// group with a character EVE-O knows by name in it, in the launcher's order: one whose characters it knows by their id only is not
-		// listed, as before (EVE-O's MainFormPresenter.LaunchGroups.cs:117-120; .4)
+		// first (the drawn opt-in dialog); no reads nothing, and so does a profile loaded since the window opened. Every launch group with a
+		// character EVE-O knows by name in it, in the launcher's order: one whose characters it knows by their id only is not listed, as before
+		// (EVE-O's MainFormPresenter.LaunchGroups.cs:117-120; .4)
 		private IReadOnlyList<CycleGroupImportRow> ScanLaunchGroups()
 		{
 			if (this.ImportProfileChanged() || !this.ConfirmGameLogFeaturesBack() || this.ImportProfileChanged())

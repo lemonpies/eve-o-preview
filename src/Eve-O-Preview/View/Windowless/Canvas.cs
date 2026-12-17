@@ -760,8 +760,8 @@ namespace EveOPreview.View.Windowless
 
 		private Form _watched;
 
-		// The window that owns an open popup: its deactivation closes the popup ('s open point; the browser closes a select list when its
-		// window loses the activation)
+		// The window that owns an open popup: its deactivation closes the popup (point; the browser closes a select list when its window
+		// loses the activation)
 		internal void WatchDeactivation()
 		{
 			Form form = this.FindForm();

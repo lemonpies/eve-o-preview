@@ -3,8 +3,8 @@ using System.Collections.Generic;
 
 namespace EveOPreview.View
 {
-	// The setup wizard's Characters page screen ('s Cycle groups screen): what the presenter answers the screen with, and the ticks it
-	// hears. the screen shows this window's own Characters page, lent to it while it is shown (MainForm.CharactersLend.cs)
+	// The setup wizard's Characters page screen (groups screen): what the presenter answers the screen with, and the ticks it hears. the
+	// screen shows this window's own Characters page, lent to it while it is shown (MainForm.CharactersLend.cs)
 	public partial class MainForm : ILaunchGroupsView
 	{
 		public Func<IReadOnlyList<LaunchGroupOffer>> WizardFoundGroupsRequested { get; set; }

@@ -216,8 +216,8 @@ namespace EveOPreview.View.Windowless
 
 		/// <summary>
 		/// Where a popup of a size opens for its box (screen px): below the box at its left, the gap between; when that would leave the screen's
-		/// work area at the bottom, above the box (the browser's rule for a select list: below, else above; 's open point); moved left where it
-		/// would leave the work area at the right, never past its left
+		/// work area at the bottom, above the box (the browser's rule for a select list: below, else above; point); moved left where it would
+		/// leave the work area at the right, never past its left
 		/// </summary>
 		internal static Point PlaceBelowOrAbove(Rectangle box, Size popup, Rectangle workArea, int gap)
 		{

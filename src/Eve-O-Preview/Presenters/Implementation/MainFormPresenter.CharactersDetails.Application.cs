@@ -14,15 +14,15 @@ namespace EveOPreview.Presenters
 	//   saved, OtherProgramsChanged published, so ThumbnailManager.RefreshOtherPrograms names the windows again, and the rows
 	//   pushed). A renamed entry's window follows its row (RetitleCharacterOther). Since step 3 (the page is gone) the window also
 	//   sets the program's Preview and removes the entry or the program: MainFormPresenter.CharactersDetails.ApplicationProgram.cs.
-	// - The row of a program's windows without an entry, where they bind ('s rows: an "every window" program's name, a "main window
-	// only" window's title, or a setting under such a name): "Create a permanent entry for this window" goes through the same
-	// guarded path as Application… of "+ Add…" took previously (ProgramWindowsForEntry, PromptNewEntryFromWindow or
-	// PromptApplicationEntry, EntryNameProblemText, the profile-load guard after the dialog, AddEntryFromChoice). The program of a
-	// window that goes by its title is found from the open window; never guessed or typed, so its settings can't go to an entry of
-	// another program. The settings saved under the row's name move to the new entry only without loss: from a window title the
-	// player kept ticked in the dialog, and only when the new entry takes that window (its match finds the window's title or app
-	// ID), so the window goes by the entry's name from then on; never from an "every window" program's name, which its other
-	// windows without an entry keep going by
+	// - The row of a program's windows without an entry, where they bind (an "every window" program's name, a "main window only"
+	// window's title, or a setting under such a name): "Create a permanent entry for this window" goes through the same guarded
+	// path as Application… of "+ Add…" took previously (ProgramWindowsForEntry, PromptNewEntryFromWindow or PromptApplicationEntry,
+	// EntryNameProblemText, the profile-load guard after the dialog, AddEntryFromChoice). The program of a window that goes by its
+	// title is found from the open window; never guessed or typed, so its settings can't go to an entry of another program. The
+	// settings saved under the row's name move to the new entry only without loss: from a window title the player kept ticked in
+	// the dialog, and only when the new entry takes that window (its match finds the window's title or app ID), so the window goes
+	// by the entry's name from then on; never from an "every window" program's name, which its other windows without an entry keep
+	// going by
 	public partial class MainFormPresenter
 	{
 		// The listed programs other than EVE's (its windows are EVE clients), as the profile spells them

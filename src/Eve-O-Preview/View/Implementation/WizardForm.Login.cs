@@ -268,7 +268,7 @@ namespace EveOPreview.View
 		}
 
 		// A row of a key box or the page box: 2 px under it rather than a screen row's 6, so the rows stand as one block and the page, with
-		// 's three rows, keeps room in the window's height
+		// rows, keeps room in the window's height
 		private static FlowLayoutPanel NewKeyRow(FlowLayoutPanel row)
 		{
 			row.Margin = new Padding(row.Margin.Left, row.Margin.Top, row.Margin.Right, 2);
