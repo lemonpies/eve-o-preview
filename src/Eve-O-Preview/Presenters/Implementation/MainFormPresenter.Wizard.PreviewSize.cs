@@ -14,8 +14,8 @@ namespace EveOPreview.Presenters
 	// settings or files
 	public partial class MainFormPresenter
 	{
-		// Test seams: the client-area sizes of the running clients, and the main monitor's size. null: the thumbnail
-		// manager's list and the primary screen. A test never reads the real PC's monitor or windows
+		// Test seams: the client-area sizes of the running clients, and the main monitor's size. null: the thumbnail manager's list and
+		// the primary screen. A test never reads the real PC's monitor or windows
 		internal Func<IReadOnlyList<Size>> WizardClientAreaSizes { get; set; }
 		internal Func<Size?> WizardMonitorSize { get; set; }
 

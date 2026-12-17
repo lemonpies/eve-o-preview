@@ -3,7 +3,7 @@ using System.Windows.Forms;
 
 namespace EveOPreview.View
 {
-	// The Characters page screen (groups screen). the screen is the settings window's own Characters page, its three columns (the groups with
+	// The Characters page screen (groups screen): the screen is the settings window's own Characters page, its three columns (the groups with
 	// New group, the tabs and the grid, the settings of the group or character picked) lent to the screen while it is shown and given back
 	// when it is left or the wizard closes (MainForm.CharactersLend.cs), so what a player does here is what the page does in the settings
 	// window, by the same code. (the GUI walk, item 6): it is the screen after the first page, always: the page's top row brings characters

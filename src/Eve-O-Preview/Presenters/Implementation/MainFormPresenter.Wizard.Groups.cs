@@ -8,10 +8,10 @@ using EveOPreview.View;
 namespace EveOPreview.Presenters
 {
 	// The setup wizard's Characters page screen (groups screen). the screen is the settings window's Characters page, lent to it, so a group
-	// made, filled, ordered, renamed or removed there goes through the page's own presenter methods, as it does in the settings window. What
-	// is the wizard's own: the characters brought in, typed or open (WizardCharacterTitles, the first group it offers), and the groups found
-	// in the launcher's logs or in a profile brought in, each with a tick (MainFormPresenter.LaunchGroups.cs). A group made from a tick has
-	// no keys until the player sets them. The wizard makes no group of its own
+	// made, filled, ordered, renamed or removed there goes through the page's own presenter methods, as it does in the settings window. What is
+	// the wizard's own: the characters brought in, typed or open (WizardCharacterTitles, the first group it offers), and the groups found in
+	// the launcher's logs or in a profile brought in, each with a tick (MainFormPresenter.LaunchGroups.cs). A group made from a tick has no
+	// keys until the player sets them. The wizard makes no group of its own
 	public partial class MainFormPresenter
 	{
 		// The Cycle groups screen was shown in this run (it asked for the groups it offers): the Done screen lists the groups then

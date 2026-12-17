@@ -5,14 +5,14 @@ using System.Windows.Forms;
 namespace EveOPreview.View.Windowless
 {
 	/// <summary>
-	/// A side-menu item's press animation (shell-side-menu-press-animation.html, mockup-v14; it replaces 's "no animation" for the press only:
-	/// the menu never moves, slides or folds). Every change runs 160 ms on cubic-bezier(0.2, 0, 0, 1) (SM 451-509): held down (a press on an
-	/// item not selected) its back and text take the held colours and its icon moves 1 px right in 50 ms; moved off while held it goes back with
-	/// no page change; chosen, its back, text and icon take the selected colours, its bar grows from a quarter of its height to whole about its
-	/// middle and fades in, its text is bold at once and its icon nudges 1 px right and back (nav-ico-nudge, 35 %), while the item that was
-	/// selected goes the other way; pressed again, the selected item pulses: its back dips to the pulse colour at 38 % and back, its bar to 0.67
-	/// of its height and back, its icon 1 px right and back (nav-repress-*). With Windows' animations off it changes at once (SM 2310). At rest
-	/// the item draws its tokens' look; only while it animates it draws colours between them
+	/// A side-menu item's press animation (shell-side-menu-press-animation.html, mockup-v14; it replaces the earlier "no animation" for the
+	/// press only: the menu never moves, slides or folds). Every change runs 160 ms on cubic-bezier(0.2, 0, 0, 1) (SM 451-509): held down (a
+	/// press on an item not selected) its back and text take the held colours and its icon moves 1 px right in 50 ms; moved off while held it
+	/// goes back with no page change; chosen, its back, text and icon take the selected colours, its bar grows from a quarter of its height to
+	/// whole about its middle and fades in, its text is bold at once and its icon nudges 1 px right and back (nav-ico-nudge, 35 %), while the
+	/// item that was selected goes the other way; pressed again, the selected item pulses: its back dips to the pulse colour at 38 % and back,
+	/// its bar to 0.67 of its height and back, its icon 1 px right and back (nav-repress-*). With Windows' animations off it changes at once (SM
+	/// 2310). At rest the item draws its tokens' look; only while it animates it draws colours between them
 	/// </summary>
 	public partial class MenuItemElement
 	{

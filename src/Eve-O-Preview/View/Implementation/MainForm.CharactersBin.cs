@@ -4,7 +4,7 @@ using System.Windows.Forms;
 
 namespace EveOPreview.View
 {
-	// The "Characters" page, part 8: the bin of a member's row. a member's row of the Cycle groups tab has a bin, which takes the
+	// The "Characters" page, part 8: the bin of a member's row: a member's row of the Cycle groups tab has a bin, which takes the
 	// character out of that group only, with no question (it is one drag away from being put back); forgetting is done in the Settings
 	// column. The gear that stood after it, with its menu, went: the Settings column holds its actions
 	// (MainForm.CharactersSettingsActions.cs)

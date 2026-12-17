@@ -451,8 +451,8 @@ namespace EveOPreview.View.Windowless.Layout
 		/// <summary>
 		/// Whether the mock-up draws the element's one text line past its room (its box less padding and border), cut with its ellipsis
 		/// (text-overflow: ellipsis; 00's import table, imp-st#2 "CPU Affinity, Saved Preview Positions", a 180.67 px line in a 178 px room):
-		/// the box keeps its drawn width and the text is built cut, as drawn. The line's two ends are each recorded to a
-		/// step (LayoutPass.RecordedStep), so a line up to two steps past its room still fits
+		/// the box keeps its drawn width and the text is built cut, as drawn. The line's two ends are each recorded to a step
+		/// (LayoutPass.RecordedStep), so a line up to two steps past its room still fits
 		/// </summary>
 		[JsonIgnore]
 		public bool DrawnPastRoom

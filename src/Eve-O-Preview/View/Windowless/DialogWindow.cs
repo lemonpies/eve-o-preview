@@ -474,8 +474,8 @@ namespace EveOPreview.View.Windowless
 			base.OnHandleCreated(e);
 
 			// Windows 11's round corners (8 px, tokens.md's window radius) and no system border over the drawn one, on EVE-O's own window only, as
-			// MockupDialog and the settings window ask for theirs. Windows 10 and Wine ignore both: the window stays square
-			// and only its inside is drawn round (Canvas.WindowRadius)
+			// MockupDialog and the settings window ask for theirs. Windows 10 and Wine ignore both: the window stays square and only its inside is
+			// drawn round (Canvas.WindowRadius)
 			this.SetOwnWindowAttribute(DwmNativeMethods.DWMWA_WINDOW_CORNER_PREFERENCE, DwmNativeMethods.DWMWCP_ROUND);
 			this.SetOwnWindowAttribute(DwmNativeMethods.DWMWA_BORDER_COLOR, DwmNativeMethods.DWMWA_COLOR_NONE);
 		}

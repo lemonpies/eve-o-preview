@@ -1,8 +1,8 @@
 namespace EveOPreview.Presenters
 {
-	// The page the settings window opens on: General (ProfileGeneralTabPage) at every start, the first run
-	// included, whatever page was used last. The one exception is the setup wizard's Finish, which lands once on Characters
-	// (MainFormPresenter.Wizard.cs). AppSettings.LastPage is a legacy key: read so old files load, never written, nothing uses it
+	// The page the settings window opens on: General (ProfileGeneralTabPage) at every start, the first run included, whatever page
+	// was used last. The one exception is the setup wizard's Finish, which lands once on Characters (MainFormPresenter.Wizard.cs).
+	// AppSettings.LastPage is a legacy key: read so old files load, never written, nothing uses it
 	public partial class MainFormPresenter
 	{
 		private bool _startPageShown;

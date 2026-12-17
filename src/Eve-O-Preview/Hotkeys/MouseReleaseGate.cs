@@ -9,13 +9,12 @@ using EveOPreview.Services.Interop;
 
 namespace EveOPreview.UI.Hotkeys
 {
-	// Holds a cycle-key switch back until the user's own mouse click has finished.
-	// EVE fires buttons on mouse release; if the client loses focus before it has handled the release,
-	// the click is lost. So when the cycle key is pressed while the left or the right button is still down (or
-	// was released only a moment ago), the switch waits for the physical release plus a short settle time.
-	// The right button counts as well: a right-click (EVE's menus) is lost the same way.
-	// Only the button *state* is read (GetAsyncKeyState, as the OS reports it to every app); no input is
-	// generated or sent, and nothing inside any client is touched.
+	// Holds a cycle-key switch back until the user's own mouse click has finished. EVE fires buttons on mouse
+	// release; if the client loses focus before it has handled the release, the click is lost. So when the cycle
+	// key is pressed while the left or the right button is still down (was released only a moment ago), the
+	// switch waits for the physical release plus a short settle time. The right button counts as well: a
+	// right-click (EVE's menus) is lost the same way. Only the button *state* is read (GetAsyncKeyState, as the
+	// OS reports it to every app); no input is generated or sent, and nothing inside any client is touched.
 	public sealed class MouseReleaseGate : IDisposable
 	{
 
