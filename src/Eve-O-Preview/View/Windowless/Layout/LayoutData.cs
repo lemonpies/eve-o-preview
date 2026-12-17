@@ -354,6 +354,10 @@ namespace EveOPreview.View.Windowless.Layout
 		[JsonProperty("glyphPx")]
 		public float GlyphPx { get; set; }
 
+		/// <summary>An icon-only button's icon the drawing writes as a text glyph ("▼"): the glyph's own box and CSS size, or null.</summary>
+		[JsonProperty("iconGlyph")]
+		public IconGlyphData IconGlyph { get; set; }
+
 		[JsonProperty("glyphBold")]
 		public bool GlyphBold { get; set; }
 
@@ -649,6 +653,18 @@ namespace EveOPreview.View.Windowless.Layout
 	/// .dprev-dash-svg; 09:44Z): the stroke's width in px, its stroke-dasharray (dash, gap) in px, how far the rect stands inside the svg's
 	/// box (its x and y: half the width), its corner radius (rx) and its colour's token
 	/// </summary>
+	/// <summary>
+	/// Where the browser draws a button's glyph icon: its line's box (x, y from the button's top left, width, height, px) and its font size
+	/// </summary>
+	public sealed class IconGlyphData
+	{
+		[JsonProperty("box")]
+		public float[] Box { get; set; }
+
+		[JsonProperty("px")]
+		public float Px { get; set; }
+	}
+
 	public sealed class StrokeData
 	{
 		[JsonProperty("width")]

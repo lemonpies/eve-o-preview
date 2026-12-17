@@ -65,6 +65,12 @@ namespace EveOPreview.View.Windowless
 		/// </summary>
 		public ButtonLook RecordedLook { get; set; }
 
+		/// <summary>
+		/// Where the browser draws the "▼" of an icon-only button that writes it as a text glyph (02's .btn.mv), from the button's top left,
+		/// as its record measures it (IconGlyphData), or null: the arrow stands in that box as a drop-down's arrow stands in its "▼"'s box
+		/// </summary>
+		public RectangleF? ArrowPlace { get; set; }
+
 		/// <summary>The radius the button paints at: its recorded look's, else a bare button's BareRadius or any other's ButtonRadius.</summary>
 		public float PaintRadius => this.RecordedLook?.Radius ?? (this.Style == ButtonStyle.Bare ? BareRadius : ButtonRadius);
 
@@ -373,7 +379,7 @@ namespace EveOPreview.View.Windowless
 				}
 			}
 
-			// An icon-only button in the generic look whose record lays its icon at another size than IconSize (02's lock button, a 12 px svg):
+			// An icon-only button in the generic look whose record lays its icon at another size than IconSize (a lock button, a 12 px svg):
 			// its icon where the record lays it (LaidIcon)
 			if (this.LaidIcon is RectangleF laid)
 			{
@@ -400,9 +406,16 @@ namespace EveOPreview.View.Windowless
 			&& string.IsNullOrEmpty(this.Text) && this.TryPlace("svg", out RectangleF laid)
 			&& (Math.Abs(laid.Width - IconSize) > 0.01f || Math.Abs(laid.Height - IconSize) > 0.01f) ? laid : (RectangleF?)null;
 
-		// A drawn glyph icon's box centred in the button at the glyph's own size (IconElement.GlyphBox); null for a vector icon
+		// A drawn glyph icon's box centred in the button at the glyph's own size (IconElement.GlyphBox); null for a vector icon. A "▼" with a
+		// recorded place (ArrowPlace) stands in it as a drop-down's does (DropDownElement.ArrowBox)
 		private RectangleF? GlyphIconBox(IconName icon)
 		{
+			if (icon == IconName.DropArrow && this.ArrowPlace is RectangleF at)
+			{
+				RectangleF place = new RectangleF(this.Bounds.Left + at.X, this.Bounds.Top + at.Y, at.Width, at.Height);
+				return DropDownElement.ArrowBox(place, at.Height < DropDownElement.CentredArrowBoxHeight);
+			}
+
 			return IconElement.GlyphBox(icon, this.Bounds);
 		}
 	}
