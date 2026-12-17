@@ -1,6 +1,9 @@
 using System.Collections.Generic;
 using System.Drawing;
+using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
+using System.Globalization;
+using System.Text;
 
 namespace EveOPreview.View.Windowless
 {
@@ -14,6 +17,19 @@ namespace EveOPreview.View.Windowless
 		// The elements whose layer is being drawn: inside its layer an element is drawn as it is
 		private readonly HashSet<Element> _seeThrough = new HashSet<Element>();
 
+		/// <summary>The text of the metafile comment that opens a see-through layer's commands; its opacity follows (RecordSeeThrough).</summary>
+		internal const string SeeThroughBegins = "see-through ";
+
+		/// <summary>The text of the metafile comment that closes a see-through layer's commands (RecordSeeThrough).</summary>
+		internal const string SeeThroughEnds = "see-through end";
+
+		/// <summary>
+		/// A test seam: while it is set, a see-through element's layer is drawn as commands on the paint's own Graphics, clipped to the layer,
+		/// between two metafile comments, the first naming the layer's opacity, so a recorder of the drawing commands reads each of them at
+		/// that opacity. Only tests set it, and only on a Graphics of a metafile; unset, the layer is a picture laid over at the opacity
+		/// </summary>
+		internal bool RecordSeeThrough { get; set; }
+
 		private void PaintSeeThrough(PaintContext context, Element element, Rectangle clip)
 		{
 			// Its outer shadow and anything else it draws past its bounds are on the layer too; only the part the paint asks for, so an element
@@ -21,6 +37,12 @@ namespace EveOPreview.View.Windowless
 			Rectangle device = Rectangle.Intersect(Rectangle.Inflate(context.Device(element.Bounds), this.PaintMargin, this.PaintMargin), clip);
 			if (device.Width <= 0 || device.Height <= 0)
 			{
+				return;
+			}
+
+			if (this.RecordSeeThrough)
+			{
+				this.RecordLayer(context, element, device);
 				return;
 			}
 
@@ -41,6 +63,21 @@ namespace EveOPreview.View.Windowless
 					context.Graphics.DrawImage(layer, device, 0, 0, device.Width, device.Height, GraphicsUnit.Pixel, opacity);
 				}
 			}
+		}
+
+		// The layer's commands as the layer draws them (the element and its children, clipped to the layer), on the paint's own Graphics between
+		// the two comments (RecordSeeThrough)
+		private void RecordLayer(PaintContext context, Element element, Rectangle device)
+		{
+			float opacity = element.OpacityIn(context.Palette.Theme);
+			GraphicsState state = context.Graphics.Save();
+			context.Graphics.SetClip(device, CombineMode.Intersect);
+			context.Graphics.AddMetafileComment(Encoding.ASCII.GetBytes(SeeThroughBegins + opacity.ToString("R", CultureInfo.InvariantCulture)));
+			this._seeThrough.Add(element);
+			this.PaintElement(context, element, device);
+			this._seeThrough.Remove(element);
+			context.Graphics.AddMetafileComment(Encoding.ASCII.GetBytes(SeeThroughEnds));
+			context.Graphics.Restore(state);
 		}
 	}
 }
