@@ -32,7 +32,7 @@ namespace EveOPreview.View.Controls
 	}
 
 	// A common dialog that says when its window exists, before it is shown, so that the settings window that shows it (MainForm.ShowCommonDialog)
-	// can put it over its owner: Windows opens the colour and font dialogs in the middle of the screen whatever their owner is. The call on
+	// can put it over its owner: Windows opens the colour dialog in the middle of the screen whatever its owner is. The call on
 	// the window is in CenteredCommonDialog, which the EveoLogic test project does not compile with this file
 	internal interface ICenteredCommonDialog
 	{
@@ -41,25 +41,6 @@ namespace EveOPreview.View.Controls
 	}
 
 	internal sealed class CenteredColorDialog : ColorDialog, ICenteredCommonDialog
-	{
-		private const int WM_INITDIALOG = 0x0110;
-
-		public Action<IntPtr> Opened { get; set; }
-
-		// After the base class: its WM_INITDIALOG puts the dialog in the middle of the screen, and the move has to come after that
-		protected override IntPtr HookProc(IntPtr hWnd, int msg, IntPtr wparam, IntPtr lparam)
-		{
-			IntPtr result = base.HookProc(hWnd, msg, wparam, lparam);
-			if (msg == WM_INITDIALOG)
-			{
-				this.Opened?.Invoke(hWnd);
-			}
-
-			return result;
-		}
-	}
-
-	internal sealed class CenteredFontDialog : FontDialog, ICenteredCommonDialog
 	{
 		private const int WM_INITDIALOG = 0x0110;
 

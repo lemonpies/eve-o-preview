@@ -1,10 +1,11 @@
+using EveOPreview.Configuration.Implementation;
 using System.Text.RegularExpressions;
 
 namespace EveOPreview.Services.Implementation
 {
 	// THE LINE SHAPES AND THE VALUES OF THE STATUS EFFECTS (status-effects design, sections 1 to 3), the same rules as the rest of
 	// GameLogLayout: English only, every pattern anchored at both ends with a match timeout, names matched and never read out. The
-	// colours and the bleed numbers are the painter's defaults (BleedLooks in OverlayLayout.Bleed.cs), the lives the hub's: set here once.
+	// colours, the bleed numbers' defaults (ThumbnailLimits) and the lives the hub's: set here once.
 	public static partial class GameLogLayout
 	{
 		// Any non-empty overview label (player or NPC; brackets, dashes, plus signs and multiple spaces before the separator follow
@@ -88,28 +89,29 @@ namespace EveOPreview.Services.Implementation
 		public const int BleedReferenceHeight = 129;
 		// A tenth of the shorter side (down from a fifth): 13 px at 230 x 129 and 22 px at 384 x 216, so the bleed is a glow at the edge and no
 		// longer a frame reaching 40 px into the client. by design it is the default reach, which the glow maps onto its depth
-		public const double BleedFadeFraction = 0.10;
+		public const double BleedFadeFraction = ThumbnailLimits.BleedReachDefault;
 		// The strength was the share of painted pixels in the 8 x 8 dither of the colour-keyed overlay (tuned to 0.20, about 13 of 64
 		// cells). The dither went; the strength keeps its 64 steps and this default, which the glow maps onto its alpha at the edge
 		// (OverlayLayout.GlowEdgeAlpha)
-		public const double BleedEdgeStrength = 0.20;
+		public const double BleedEdgeStrength = ThumbnailLimits.BleedStrengthDefault;
 		public const int BleedFadeFloorPixels = 3;
 		// Half of the old quarter, in step with the fade; 0.125 is exact in binary, so a floor-sized fade fits from 24 px up
-		public const double BleedFadeCeilingFraction = 0.125;
+		public const double BleedFadeCeilingFraction = ThumbnailLimits.BleedReachMax;
 		// every effect has its own reach and strength (the Intensity X and Y), and the two numbers above are their defaults. The reach is held
 		// from the floor at the reference preview (3 of its 129 px) up to the ceiling, so no setting asks for a glow that is a frame over the
 		// client; the strength is held to whole 64ths (the dither's cells previously), from 1 to all 64
 		public const double BleedReachMinFraction = (double)BleedFadeFloorPixels / BleedReferenceHeight;
-		public const int BleedDitherCells = 64;
+		public const int BleedDitherCells = ThumbnailLimits.BleedStrengthCells;
 
 		// the bleed is a smooth glow in a window of its own (BleedGlowWindow), in the two shapes picked from the mockups of 2026-11-27,
 		// at the default reach and strength. E, the pulse (on by default): a glow in from every edge, its depth a share of the shorter
-		// side, its alpha at the edge rising and falling between the two numbers once a period. B, with the pulse off: still, a light
-		// wash over the whole preview under an edge glow that reaches further. Each falls to nothing at its depth
+		// side, its alpha at the edge rising and falling between the two numbers once a period: from all of it down to 30 % and back
+		// every 1.4 s, the Dummy preview's pulse. B, with the pulse off: still, a light wash over the whole preview under an edge glow that
+		// reaches further. Each falls to nothing at its depth
 		public const double GlowPulseDepthFraction = 0.16;
 		public const double GlowPulseEdgeAlphaHigh = 0.80;
-		public const double GlowPulseEdgeAlphaLow = 0.35;
-		public const int GlowPulsePeriodMilliseconds = 1000;
+		public const double GlowPulseEdgeAlphaLow = GlowPulseEdgeAlphaHigh * 0.30;
+		public const int GlowPulsePeriodMilliseconds = 1400;
 		public const double GlowStillDepthFraction = 0.22;
 		public const double GlowStillEdgeAlpha = 0.55;
 		public const double GlowStillWashAlpha = 0.18;

@@ -128,6 +128,8 @@ namespace EveOPreview.View.Windowless.Pages
 
 		private readonly ButtonElement _customLogFolderButton;
 
+		private readonly DropDownElement _cycleGroupPositionDropDown;
+
 		private bool _quiet;
 
 		private PreviewsPage(Canvas canvas, ViewData view, LayoutTexts texts)
@@ -191,6 +193,7 @@ namespace EveOPreview.View.Windowless.Pages
 			this._markersSizeSlider = this.Find<SliderElement>("sl@f1dc927c9e");
 			this._markersPositionDropDown = this.Find<DropDownElement>("cmb@f1dc927c9e");
 			this._customLogFolderButton = this.Find<ButtonElement>("btn:c3c9225b03");
+			this._cycleGroupPositionDropDown = this.Find<DropDownElement>("cmb@6463020d7a");
 			this._tabTabStrip.SelectionChanged += (sender, e) => this.Raise(() => this.TabChanged?.Invoke(this._tabTabStrip.SelectedIndex));
 			this._openDummyButton.Clicked += (sender, e) => this.Raise(() => this.OpenDummyClicked?.Invoke());
 			this._shapeDropDown.SelectionChanged += (sender, e) => this.Raise(() => this.ShapeChanged?.Invoke(this._shapeDropDown.SelectedIndex));
@@ -245,6 +248,7 @@ namespace EveOPreview.View.Windowless.Pages
 			this._markersSizeSlider.PositionChanged += (sender, e) => this.Raise(() => this.MarkersSizeChanged?.Invoke(this._markersSizeSlider.Position));
 			this._markersPositionDropDown.SelectionChanged += (sender, e) => this.Raise(() => this.MarkersPositionChanged?.Invoke(this._markersPositionDropDown.SelectedIndex));
 			this._customLogFolderButton.Clicked += (sender, e) => this.Raise(() => this.CustomLogFolderClicked?.Invoke());
+			this._cycleGroupPositionDropDown.SelectionChanged += (sender, e) => this.Raise(() => this.CycleGroupPositionChanged?.Invoke(this._cycleGroupPositionDropDown.SelectedIndex));
 			this.Bound();
 		}
 
@@ -418,6 +422,9 @@ namespace EveOPreview.View.Windowless.Pages
 
 		/// <summary>btn:c3c9225b03 clicked.</summary>
 		internal Action CustomLogFolderClicked { get; set; }
+
+		/// <summary>cmb@6463020d7a its value changed by the user.</summary>
+		internal Action<int> CycleGroupPositionChanged { get; set; }
 
 		/// <summary>The texts span:6d7ea191cf shows: the drawn one, or the text a state names (the spec's texts row).</summary>
 		internal enum FooterStatusState

@@ -1,0 +1,315 @@
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Linq;
+using EveOPreview.Configuration;
+using EveOPreview.Configuration.Implementation;
+using EveOPreview.Services;
+using EveOPreview.View.Windowless;
+using EveOPreview.View.Windowless.Layout;
+using EveOPreview.View.Windowless.Pages;
+
+namespace EveOPreview.View
+{
+	// The Previews item shows the drawn page (02-previews.layout.json): its two tabs each on a canvas of its own (PreviewsTabs), each the
+	// record's whole window with the shell round it, the tab strip showing one at a time. Tab 1 shows the window's values (MainForm.
+	// PreviewsValues.cs, .PreviewsSize.cs), Tab 2 the game log's choices (MainForm.PreviewsMarkers.cs). Other settings…, Mouse action list…
+	// and Custom log folder… open their dialogs over the window with the values the window keeps; Open dummy preview opens the Dummy preview
+	// beside it, its parts in the places the window keeps (the labels', the status markers' and the cycle group mark's: D9), and a part
+	// dragged there moves the place on the page too. The Dummy closes when the window leaves the page, hides or closes
+	public partial class MainForm
+	{
+		private Canvas _previewsSettingsCanvas;
+		private Canvas _previewsMarkersCanvas;
+		private PreviewsTabs _previewsTabs;
+		private GameLogReport _gameLogReport = GameLogReport.NotReading;
+
+		// The Dummy canvas's parts by their keys: the character name, the label, the system name and the status markers
+		private const string DummyNamePart = "dprev-lbl:afe22d96f6";
+		private const string DummyLabelPart = "dprev-lbl#0";
+		private const string DummySystemPart = "dprev-lbl#1";
+		private const string DummyMarkersPart = "dprev-syms.empty";
+
+		/// <summary>The Previews page's two tabs (test seam): built on the window's first show (M2), or here for a window never shown.</summary>
+		internal PreviewsTabs PreviewsTabs
+		{
+			get
+			{
+				this.EnsureShell();
+				return this._previewsTabs;
+			}
+		}
+
+		// The two canvases, made with the window (MainForm.WindowlessShell.cs)
+		private void InitPreviewsCanvases()
+		{
+			this._previewsSettingsCanvas = this.NewWindowCanvas("PreviewsCanvas");
+			this._previewsSettingsCanvas.Visible = false;
+			this._previewsMarkersCanvas = this.NewWindowCanvas("PreviewsMarkersCanvas");
+			this._previewsMarkersCanvas.Visible = false;
+		}
+
+		// The canvas of the tab shown (Tab 1 before the page is built)
+		private Canvas PreviewsCanvas => this._previewsTabs?.ShownCanvas ?? this._previewsSettingsCanvas;
+
+		// Builds the two tabs with the shell round each, as BuildIntelCanvas builds 05, in the window's language
+		private void BuildPreviewsCanvas()
+		{
+			this._previewsTabs?.CloseDummy();
+			foreach (Canvas canvas in new[] { this._previewsSettingsCanvas, this._previewsMarkersCanvas })
+			{
+				foreach (Element child in canvas.Root.Children.ToList())
+				{
+					canvas.Root.Remove(child);
+				}
+
+				canvas.Language = LocalizationExtensions.CurrentLanguage;
+			}
+
+			this._previewsSettingsCanvas.WideForm = FormBlend.WideFormOf(PreviewsPage.Data, PreviewsPage.Data.View(PreviewsTabs.SettingsView));
+			this._previewsMarkersCanvas.WideForm = FormBlend.WideFormOf(PreviewsPage.Data, PreviewsPage.Data.View(PreviewsTabs.MarkersView));
+			this._previewsTabs = PreviewsTabs.Build(this._previewsSettingsCanvas, this._previewsMarkersCanvas);
+			this._previewsTabs.Owner = this;
+			foreach (SettingsShell shell in new[] { this._previewsTabs.SettingsShell, this._previewsTabs.MarkersShell })
+			{
+				shell.PageChosen = this.MenuItemChosen;
+				shell.MinimizeRequested = this.ClickMinimizeButton;
+				shell.CloseRequested = this.ClickCloseButton;
+				this.BindSearch(shell);
+				if (this._shownMenuItem >= 0)
+				{
+					shell.ShowItem(this._shownMenuItem);
+				}
+
+				shell.ShowFooter(this._footer.Line, this._footer.Time, this._footer.Profile);
+			}
+
+			this._previewsTabs.TabShown = tab => this.ShowItemCanvas();
+			this._previewsTabs.DialogOpening = this.PreviewsDialogOpening;
+			this._previewsTabs.DummyOpening = this.DummyOpening;
+			this.BindPreviewsSettings(this._previewsTabs.Settings);
+			this.BindPreviewsMarkers(this._previewsTabs.Markers);
+			this.ShowPreviewsValues();
+			this.ShowPreviewsMarkers();
+			this.ShowItemCanvas();
+		}
+
+		// The window leaves the page, hides or closes: the Dummy preview closes
+		internal void CloseDummyPreviewWindow()
+		{
+			this._previewsTabs?.CloseDummy();
+		}
+
+		// A search hit on the page: its tab shows (an element of Status markers carries that tab's mark) and the element takes the focus
+		private void ShowPreviewsSearchHit(string element)
+		{
+			this.ShowMenuItem(SettingsShell.PreviewsItem, null);
+			if (this._previewsTabs == null)
+			{
+				return;
+			}
+
+			bool markers = element.StartsWith(SettingControls.MarkersTabPrefix, StringComparison.Ordinal);
+			this._previewsTabs.ShowTab(markers ? 1 : 0);
+			string key = markers ? element.Substring(SettingControls.MarkersTabPrefix.Length) : element;
+			PageFromData.Built built = markers ? this._previewsTabs.Markers.Built : this._previewsTabs.Settings.Built;
+			if (built.Elements.TryGetValue(key, out Element hit))
+			{
+				this._previewsTabs.ShownCanvas.FocusElement(hit);
+			}
+		}
+
+		// A dialog of the page opens: it shows the values the window keeps, and its edits are the window's
+		private void PreviewsDialogOpening(PreviewsDialog dialog)
+		{
+			switch (dialog.ViewName)
+			{
+				case PreviewsDialog.OtherSettingsView:
+					NumberBoxElement refresh = dialog.Find<NumberBoxElement>(PreviewsDialog.RefreshPeriodKey);
+					NumberBoxElement resize = dialog.Find<NumberBoxElement>(PreviewsDialog.ResizeTimeoutKey);
+					refresh.Minimum = Configuration.Implementation.ThumbnailLimits.RefreshPeriodMin;
+					refresh.Maximum = Configuration.Implementation.ThumbnailLimits.RefreshPeriodMax;
+					refresh.Number = this._thumbnailRefreshPeriod;
+					resize.Minimum = Configuration.Implementation.ThumbnailLimits.ResizeTimeoutPeriodMin;
+					resize.Maximum = Configuration.Implementation.ThumbnailLimits.ResizeTimeoutPeriodMax;
+					resize.Number = this._thumbnailResizeTimeoutPeriod;
+					dialog.Find<CheckBoxElement>(PreviewsDialog.WineKey).Checked = this._enableWineCompatibilityMode;
+					dialog.RefreshPeriodChanged = value =>
+					{
+						this._thumbnailRefreshPeriod = (int)value;
+						this.ThumbnailRefreshPeriodChanged?.Invoke((int)value);
+					};
+					dialog.ResizeTimeoutChanged = value =>
+					{
+						this._thumbnailResizeTimeoutPeriod = (int)value;
+						this.ThumbnailResizeTimeoutPeriodChanged?.Invoke((int)value);
+					};
+					dialog.WineChanged = value =>
+					{
+						this._enableWineCompatibilityMode = value;
+						this.EnableWineCompatibilityModeChanged?.Invoke(value);
+					};
+					break;
+				case PreviewsDialog.LogFolderView:
+					string folder = this._gameLogChoices.Folder ?? string.Empty;
+					dialog.Find<CheckBoxElement>(PreviewsDialog.AlternativeKey).Checked = folder.Length > 0;
+					dialog.Find<TextFieldElement>(PreviewsDialog.FolderKey).TextValue = folder;
+					this.ShowGameLogStatus(dialog);
+					dialog.AlternativeChanged = on =>
+					{
+						if (!on)
+						{
+							this.GameLogChoicesEdited(choices => choices.Folder = string.Empty);
+						}
+					};
+					dialog.FolderChanged = text => this.GameLogChoicesEdited(choices => choices.Folder = text ?? string.Empty);
+					dialog.BrowseClicked = () => this.BrowseGameLogFolder(dialog);
+					break;
+			}
+		}
+
+		// The reader's state in the Custom log folder dialog: whether the folder is found and how many clients are bound, or that no log is read
+		private void ShowGameLogStatus(PreviewsDialog dialog)
+		{
+			string language = dialog.Dialog.DialogCanvas.Language;
+			string text;
+			if (!this._gameLogReport.Reading)
+			{
+				text = ProfilesPage.Row("b6d4bc96aa", language);
+			}
+			else
+			{
+				string found = ProfilesPage.Row(this._gameLogReport.FolderFound ? "5397e0583f" : "816c52fd2b", language);
+				string clients = this._gameLogReport.ClientsBound.ToString(System.Globalization.CultureInfo.CurrentCulture);
+				text = ProfilesPage.Row(this._gameLogReport.ClientsBound == 1 ? "4a240a9e39" : "da99391574", language, found, clients);
+			}
+
+			dialog.Dialog.DialogCanvas.SetNodeText("div:da99391574", text);
+		}
+
+		/// <summary>Test seam: the folder Browse… answers (null: cancelled), in place of Windows' folder picker.</summary>
+		internal Func<string, string> GameLogFolderDialogSeam { get; set; }
+
+		// Browse…: Windows' folder picker, starting at the folder the box holds
+		private void BrowseGameLogFolder(PreviewsDialog dialog)
+		{
+			string current = this._gameLogChoices.Folder ?? string.Empty;
+			string picked;
+			if (this.GameLogFolderDialogSeam != null)
+			{
+				picked = this.GameLogFolderDialogSeam(current);
+			}
+			else
+			{
+				using (System.Windows.Forms.FolderBrowserDialog picker = new System.Windows.Forms.FolderBrowserDialog { SelectedPath = current })
+				{
+					picked = (picker.ShowDialog(dialog.Dialog) == System.Windows.Forms.DialogResult.OK) ? picker.SelectedPath : null;
+				}
+			}
+
+			if (!string.IsNullOrEmpty(picked))
+			{
+				dialog.Find<TextFieldElement>(PreviewsDialog.FolderKey).TextValue = picked;
+				this.GameLogChoicesEdited(choices => choices.Folder = picked);
+			}
+		}
+
+		public void ShowGameLogReport(GameLogReport report)
+		{
+			this._gameLogReport = report ?? GameLogReport.NotReading;
+		}
+
+		// The Dummy preview opens: its parts stand where the window keeps their places, and a part dragged moves its place
+		private void DummyOpening(PreviewsDummyWindow dummy)
+		{
+			this.ShowDummyPlaces(dummy);
+			if (dummy.DummyCanvas != null)
+			{
+				dummy.DummyCanvas.PartMoved += (sender, moved) => this.DummyPartMoved(dummy, moved.Part, moved.Cell);
+			}
+		}
+
+		// Every part of the open Dummy in the cell of its place
+		private void ShowDummyPlaces(PreviewsDummyWindow dummy)
+		{
+			NineCellElement canvas = dummy?.DummyCanvas;
+			if (canvas == null)
+			{
+				return;
+			}
+
+			foreach (Element part in canvas.Parts)
+			{
+				ZoomAnchor? place = this.PlaceOfDummyPart(canvas, part);
+				if (place.HasValue)
+				{
+					canvas.Place(part, MainForm.CellOf(place.Value));
+				}
+			}
+		}
+
+		// The cycle group mark's place shown on the open Dummy (D9), as its row's Position shows it
+		private void ShowDummyCycleMark()
+		{
+			this.ShowDummyPlaces(this._previewsTabs?.Dummy);
+		}
+
+		// The place a Dummy part shows: the label's, the status markers', the cycle group mark's; null for a part no setting places
+		private ZoomAnchor? PlaceOfDummyPart(NineCellElement canvas, Element part)
+		{
+			if (canvas.KindOf(part) == NinePart.CycleMark)
+			{
+				return (ZoomAnchor)this._cycleGroupIndicatorAnchor;
+			}
+
+			switch (part.Name)
+			{
+				case MainForm.DummyNamePart:
+					return (ZoomAnchor)this._overlayLabelAnchor;
+				case MainForm.DummyLabelPart:
+					return this._clientLabel.Anchor;
+				case MainForm.DummySystemPart:
+					return this._systemNameLabel.Anchor;
+				case MainForm.DummyMarkersPart:
+					return this._gameLogChoices.IconAnchor;
+				default:
+					return null;
+			}
+		}
+
+		// A part dropped in another cell of the Dummy: its place is the cell's, shown on the page as its row's Position
+		private void DummyPartMoved(PreviewsDummyWindow dummy, Element part, Point cell)
+		{
+			ZoomAnchor place = (ZoomAnchor)((cell.Y * 3) + cell.X);
+			if (dummy.DummyCanvas.KindOf(part) == NinePart.CycleMark)
+			{
+				this.CycleGroupPlaceEdited((ViewZoomAnchor)place);
+				return;
+			}
+
+			switch (part.Name)
+			{
+				case MainForm.DummyNamePart:
+					this.PreviewsEdited(() => this._overlayLabelAnchor = (ViewZoomAnchor)place);
+					break;
+				case MainForm.DummyLabelPart:
+					this.LabelEdited(ref this._clientLabel.Anchor, place, this.ClientLabelAnchorChanged);
+					break;
+				case MainForm.DummySystemPart:
+					this.LabelEdited(ref this._systemNameLabel.Anchor, place, this.SystemNameLabelAnchorChanged);
+					break;
+				case MainForm.DummyMarkersPart:
+					this.GameLogChoicesEdited(choices => choices.IconAnchor = place);
+					break;
+			}
+
+			this.ShowPreviewsValues();
+		}
+
+		// A place's cell: its column and row (0 to 2) in the nine places' order
+		private static Point CellOf(ZoomAnchor place)
+		{
+			return new Point((int)place % 3, (int)place / 3);
+		}
+	}
+}

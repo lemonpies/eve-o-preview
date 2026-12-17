@@ -137,6 +137,8 @@ namespace EveOPreview.View.Windowless.Pages
 			internal const string CmbF1dc927c9e = "cmb@f1dc927c9e";
 			/// <summary>Button in page</summary>
 			internal const string BtnCustomLogFolder = "btn:c3c9225b03";
+			/// <summary>DropDown in page</summary>
+			internal const string Cmb6463020d7a = "cmb@6463020d7a";
 			/// <summary>Slider in page-1b-default-minimum-size-930-560-px-tab-2</summary>
 			internal const string SlC032adc1ff = "sl@c032adc1ff";
 			/// <summary>Slider in page-1b-default-minimum-size-930-560-px-tab-2</summary>

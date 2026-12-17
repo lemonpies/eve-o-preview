@@ -117,10 +117,7 @@ namespace EveOPreview.Configuration.Implementation
 			this.SystemNameLabelAnchor = ThumbnailConfiguration.DefinedOr(this.SystemNameLabelAnchor, ThumbnailLimits.SystemNameLabelAnchorDefault);
 			this.ClientLabelAnchor = ThumbnailConfiguration.DefinedOr(this.ClientLabelAnchor, ThumbnailLimits.ClientLabelAnchorDefault);
 			this.CycleGroupIndicatorAnchor = ThumbnailConfiguration.DefinedOr(this.CycleGroupIndicatorAnchor, ThumbnailLimits.CycleGroupIndicatorAnchorDefault);
-			// Only the four corners and the left/right edges (NW, NE, W, E, SW, SE) are offered for the status event row: N, C, S or an unknown number falls back to W
-			this.GameLogIconAnchor = ThumbnailLimits.IsGameLogIconAnchorAllowed(this.GameLogIconAnchor)
-				? this.GameLogIconAnchor
-				: ThumbnailLimits.GameLogIconAnchorDefault;
+			this.GameLogIconAnchor = ThumbnailConfiguration.DefinedOr(this.GameLogIconAnchor, ThumbnailLimits.GameLogIconAnchorDefault);
 			// A map view of an EVE-O earlier (2 to 6, the region map with an overlay): the region map it was. A page a newer EVE-O wrote,
 			// or a hand-edited number: the system's own page
 			this.DotlanButtonPage = ThumbnailConfiguration.LoadedDotlanPage(this.DotlanButtonPage);
@@ -132,6 +129,17 @@ namespace EveOPreview.Configuration.Implementation
 				this.DotlanButtonScalePercent = ThumbnailConfiguration.ApplyRestrictions(this.DotlanButtonScalePercent, ThumbnailLimits.IntelButtonScalePercentMin, ThumbnailLimits.IntelButtonScalePercentMax);
 			}
 			this.GameLogIconSizePercent = ThumbnailConfiguration.ApplyRestrictions(this.GameLogIconSizePercent, ThumbnailLimits.GameLogIconSizePercentMin, ThumbnailLimits.GameLogIconSizePercentMax);
+			// The Status markers tab: a profile from before with its bleed off loads with every Bleed box unticked; the reach and the strength
+			// held to what the sliders set; the order read by its rule (left out again when it is the drawn order); a bleed colour of a number
+			// no choice has is Its own
+			this.ApplyLegacyStatusBleed();
+			this.GameLogBleedReach = ThumbnailLimits.BleedReachOf(this.GameLogBleedReach);
+			this.GameLogBleedStrength = ThumbnailLimits.BleedStrengthOf(this.GameLogBleedStrength);
+			this.GameLogStatusOrder = StatusOrder.SettingOf(this.GameLogStatusOrder);
+			foreach (StatusMarkerRow row in StatusMarkerRows.All)
+			{
+				row.SetBleedColor(this, ThumbnailConfiguration.DefinedOr(row.BleedColorOf(this), StatusBleedColor.ItsOwn));
+			}
 			// null is what a hand-edited profile can hold: the field shows and the reader asks for an empty text
 			this.GameLogFolder = (this.GameLogFolder ?? string.Empty).Trim();
 		}

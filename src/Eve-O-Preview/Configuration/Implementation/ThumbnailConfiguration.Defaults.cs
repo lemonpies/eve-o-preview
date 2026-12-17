@@ -165,13 +165,35 @@ namespace EveOPreview.Configuration.Implementation
 			this.GameLogDidntWarp = true;
 			this.GameLogEnergyOnYou = true;
 			this.GameLogNosferatuOnYou = true;
-			this.GameLogStatusBleed = true;
 			// The glow pulses (the design rule of 2026-11-27)
 			this.GameLogStatusBleedPulse = true;
 			this.GameLogDecloakEffect = false;
-			// Each effect's bleed reach, strength and colour start unset (null, a nullable's own default, so nothing is assigned here): the
-			// painter then draws the look all of them had before, from GameLogLayout's constants (BleedLooks.LookOf), which stay the
-			// defaults' one source Off until the player turns it on, and never placed: IntelButtonPlacement.Unplaced
+			// The Status markers tab's new boxes: a Bleed box ticked where the status bled before, every other unticked; the symbol pulses
+			// in the Dummy preview; the bleeds' reach and strength the look they had before; the drawn order and colours (null, Its own)
+			foreach (StatusMarkerRow row in StatusMarkerRows.All)
+			{
+				row.SetSymbolColor(this, row.Drawn);
+				row.SetBleedColor(this, StatusBleedColor.ItsOwn);
+			}
+
+			this.GameLogWarpScrambleBleed = true;
+			this.GameLogWarpDisruptionBleed = true;
+			this.GameLogDidntWarpBleed = true;
+			this.GameLogNeutralizerBleed = true;
+			this.GameLogDisconnectedBleed = false;
+			this.GameLogAggressionBleed = false;
+			this.GameLogOutOfAmmoBleed = false;
+			this.GameLogAutopilotArrivedBleed = false;
+			this.GameLogInvitesBleed = false;
+			this.GameLogBountyTicksBleed = false;
+			this.GameLogIskCounterBleed = false;
+			this.GameLogRattingIdleBleed = false;
+			this.GameLogUnderFireSymbol = false;
+			this.GameLogStatusSymbolPulse = true;
+			this.GameLogBleedReach = ThumbnailLimits.BleedReachDefault;
+			this.GameLogBleedStrength = ThumbnailLimits.BleedStrengthDefault;
+			this.GameLogStatusOrder = null;
+			// Off until the player turns it on, and never placed: IntelButtonPlacement.Unplaced
 			this.IntelButtonEnabled = false;
 			this.IntelButtonLocation = new Point(-32000, -32000);
 			// Drawn whenever it is on, and no paste hotkey

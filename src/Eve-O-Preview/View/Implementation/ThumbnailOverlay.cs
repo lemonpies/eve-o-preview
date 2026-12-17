@@ -13,9 +13,6 @@ namespace EveOPreview.View
 	public partial class ThumbnailOverlay : Form
 	{
 		#region Private fields
-		// The share of an alert's lifetime its frame is held whole before its edges melt back to the corners
-		private const double AlertHoldFraction = 0.20;
-
 		private readonly Action<object, EventArgs> _areaMouseEnterAction;
 		private readonly Action<object, EventArgs> _areaMouseLeaveAction;
 		private readonly Action<object, MouseEventArgs> _areaMouseDownAction;
@@ -45,12 +42,6 @@ namespace EveOPreview.View
 		// view paints it again only when this moved since its last paint, not on every forced refresh. A paint itself can
 		// bump it (a mark that ran out), which the next refresh then paints
 		public int PaintVersion { get; private set; }
-
-		// A mark that fades with time (a marker's border, the ring of the Aggression icon) is painted again as it fades
-		public bool IsAnimated => this._statusEvents && (this._markerBorderOn || this.HasMarkerRing);
-
-		// Test seam: the width of the border painted now (ActiveBorder's), none when no marker asks for one
-		internal int ActiveBorderWidth => (this.ActiveBorder == BorderOwner.Marker) ? this._markerBorderWidth : 0;
 
 		// What each label was last set up with, so the same settings aren't applied again (and aren't a change)
 		private (Font Font, Color Fore, Color Outline, int OutlineSize, ZoomAnchor Anchor, System.Drawing.Size Overlay)? _overlayLabelSetup;
@@ -523,89 +514,6 @@ namespace EveOPreview.View
 
 		private static readonly float[] DashPattern = { 3F, 2F };
 
-		// The markers' border (ActiveBorder), then its end once it has run out
-		private void ShowAlert(PaintEventArgs e)
-		{
-			DateTime now = this.Clock();
-			if (this.ActiveBorder == BorderOwner.Marker)
-			{
-				this.PaintAlert(e, this._markerBorderColour, this._markerBorderWidth, this._markerBorderStart, (this._markerBorderEnd - this._markerBorderStart).TotalSeconds, now);
-			}
-
-			if (this._markerBorderOn && (now > this._markerBorderEnd))
-			{
-				this._markerBorderOn = false;
-				// The view paints once more without it
-				this.PaintVersion++;
-			}
-		}
-
-		private void PaintAlert(PaintEventArgs e, Color colour, int width, DateTime start, double seconds, DateTime now)
-		{
-			if (seconds <= 0)
-			{
-				return;
-			}
-
-			double elapsed = (now - start).TotalSeconds;
-			// Kept in [0,1]: a clock that steps back (a DST change, a time sync) gives a negative elapsed, and an alpha past 255
-			// would throw in Color.FromArgb, in the paint
-			double t = Math.Max(0.0, Math.Min(elapsed / seconds, 1.0));
-			int insetMore = _showBorderWidth + 1;
-
-			// Fade 50% -> 10%
-			int alertAlpha = (int)(255 * (0.5 - (0.4 * t)));
-
-			int left = width + insetMore;
-			int top = width + insetMore;
-
-			int right = ClientSize.Width - width - insetMore;
-			int bottom = ClientSize.Height - width - insetMore;
-
-			int rectWidth = right - left;
-			int rectHeight = bottom - top;
-
-			// Hold full rectangle for first 20% of lifetime
-			double meltT;
-			if (t <= ThumbnailOverlay.AlertHoldFraction)
-			{
-				meltT = 0.0;
-			}
-			else
-			{
-				meltT = (t - ThumbnailOverlay.AlertHoldFraction) / (1.0 - ThumbnailOverlay.AlertHoldFraction);
-
-				// Ease-out so it starts slowly then collapses quicker
-				meltT = 1.0 - Math.Pow(1.0 - meltT, 2);
-			}
-
-			// Edge lengths retract toward corners
-			int hLen = (int)(rectWidth * (1.0 - meltT));
-			int vLen = (int)(rectHeight * (1.0 - meltT));
-
-			// Leave visible corner brackets
-			hLen = Math.Max(hLen, 30);
-			vLen = Math.Max(vLen, 30);
-
-			// Glow
-			for (int i = 5; i >= 1; i--)
-			{
-				using (Pen glowPen = new Pen(
-					Color.FromArgb(alertAlpha / (i * 3), colour),
-					width + (i * 2)))
-				{
-					DrawCornerLines(e.Graphics, glowPen, left, top, right, bottom, hLen, vLen);
-				}
-			}
-
-			// Main border
-			using (Pen pp = new Pen(
-				Color.FromArgb(alertAlpha, colour), width))
-			{
-				DrawCornerLines(e.Graphics, pp, left, top, right, bottom, hLen, vLen);
-			}
-		}
-
 		// The markers' border lines: an even pen is centred on a whole coordinate, which GDI+ rounds half a pixel to the right and
 		// down; the lines go half a pixel up and left then, so the line sits evenly on its coordinate. Internal for the tests
 		internal static void DrawCornerLines(Graphics g, Pen pen, int left, int top, int right, int bottom, int hLen, int vLen)
@@ -710,7 +618,6 @@ namespace EveOPreview.View
 			if (parts.HasFlag(PaintedParts.SystemName)) ThumbnailOverlay.PaintDrawText(e, SystemNameLabel, this.ClientSize.Width);
 			if (parts.HasFlag(PaintedParts.ClientLabel)) ThumbnailOverlay.PaintDrawText(e, ClientLabel, this.ClientSize.Width);
 			if (parts.HasFlag(PaintedParts.Border)) ShowBorder(e);
-			if (parts.HasFlag(PaintedParts.Alert)) ShowAlert(e);
 			if (parts.HasFlag(PaintedParts.CycleGroup)) ShowCycleGroupIndicator(e);
 			if (parts.HasFlag(PaintedParts.Markers)) ShowMarkers(e);
 			if (parts.HasFlag(PaintedParts.IskCounter)) ShowIskCounter(e);

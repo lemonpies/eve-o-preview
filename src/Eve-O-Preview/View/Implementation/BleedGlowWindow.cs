@@ -16,7 +16,7 @@ namespace EveOPreview.View
 	// when a bleed is shown and closes it when none is (ThumbnailView.Glow.cs): with the bleed off it never exists. The pulse (shape E)
 	// changes only the window's constant alpha, through the one timer of all previews (BleedGlowPulse); the picture is made again only when
 	// the size, the look or the shape changed. Without the pulse (shape B) nothing ticks
-	public sealed class BleedGlowWindow : Form, IBleedPulsed
+	public sealed class BleedGlowWindow : Form
 	{
 		private readonly BleedGlowPulse _pulse;
 		// The picture at the window's size, premultiplied, and what it was made for
@@ -140,7 +140,7 @@ namespace EveOPreview.View
 		}
 
 		// A step of the pulse: the constant alpha alone, and only when it changed
-		void IBleedPulsed.Pulse(double level)
+		internal void Pulse(double level)
 		{
 			if (!this._pulsing)
 			{

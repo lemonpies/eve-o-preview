@@ -123,10 +123,6 @@ namespace EveOPreview.View
 					{
 						this.AttachResetMenusToWindow(parentForm, SettingControlEntry.PreferencesWindow);
 					}
-					else if (string.Equals(parentForm.Name, "PreviewLayoutForm", StringComparison.OrdinalIgnoreCase))
-					{
-						this.AttachResetMenusToWindow(parentForm, SettingControlEntry.PreviewLayoutWindow);
-					}
 				}
 			}
 
@@ -258,7 +254,7 @@ namespace EveOPreview.View
 				}
 			}
 
-			if (!string.IsNullOrEmpty(entry.LabelControlName) && !MainForm.SharedOverlayHeaders.Contains(entry.LabelControlName))
+			if (!string.IsNullOrEmpty(entry.LabelControlName))
 			{
 				Control[] labels = control.Parent != null ? control.Parent.Controls.Find(entry.LabelControlName, true) : Array.Empty<Control>();
 				if (labels.Length == 0)
@@ -346,7 +342,7 @@ namespace EveOPreview.View
 					this.AttachResetMenu(ctrl, entry);
 				}
 
-				if (!string.IsNullOrEmpty(entry.LabelControlName) && !MainForm.SharedOverlayHeaders.Contains(entry.LabelControlName))
+				if (!string.IsNullOrEmpty(entry.LabelControlName))
 				{
 					foreach (Control lbl in this.FindControlsByName(entry.LabelControlName))
 					{
@@ -404,8 +400,8 @@ namespace EveOPreview.View
 				return;
 			}
 
-			// Every setting with a setter has its own case, which resets it through its own path; there is no default branch
-			// (SettingsWindowTests.EveryRegisteredEntryWithSetter_HasItsOwnCaseInResetEntryToDefault fails for a setting without one)
+			// Every setting of an old page with a setter has its own case, which resets it through its own path; there is no default branch.
+			// A drawn page's settings have none: a canvas has no reset menu
 			switch (entry.PropertyName)
 			{
 				case "Language":
@@ -440,177 +436,6 @@ namespace EveOPreview.View
 				case "UseLazyMinimize":
 					this.UseLazyMinimize = (bool)entry.DefaultValue;
 					this.OptionChanged_Handler(this, EventArgs.Empty);
-					break;
-				case "HideActiveClientThumbnail":
-					this.HideActiveClientThumbnail = (bool)entry.DefaultValue;
-					this.OptionChanged_Handler(this.HideActiveClientThumbnailCheckBox, EventArgs.Empty);
-					break;
-				case "ThumbnailsOpacity":
-					this.ThumbnailOpacity = (double)entry.DefaultValue;
-					this.OptionChanged_Handler(this.ThumbnailOpacityTrackBar, EventArgs.Empty);
-					break;
-				case "ThumbnailSize":
-					Size defThumbSize = (Size)entry.DefaultValue;
-					bool isThumbHeight = entry.ControlName.EndsWith("HeightNumericEdit", StringComparison.OrdinalIgnoreCase);
-					if (isThumbHeight)
-					{
-						this.ThumbnailSize = new Size(this.ThumbnailSize.Width, defThumbSize.Height);
-					}
-					else
-					{
-						this.ThumbnailSize = new Size(defThumbSize.Width, this.ThumbnailSize.Height);
-					}
-
-					// The presenter writes the reset size as it does a typed or chosen one
-					this.ThumbnailsSizeChanged?.Invoke();
-					break;
-				case "PreventPreviews":
-					this.PreventPreviews = (bool)entry.DefaultValue;
-					this.OptionChanged_Handler(this.PreventPreviewsCheckBox, EventArgs.Empty);
-					break;
-				case "PreventPreviewColor":
-					this.PreventPreviewColor = (Color)entry.DefaultValue;
-					this.OptionChanged_Handler(this.PreventPreviewColorButton, EventArgs.Empty);
-					break;
-				case "LockThumbnailSizeRatio":
-					this.LockThumbnailSizeRatio = (bool)entry.DefaultValue;
-					this.OptionChanged_Handler(this.ThumbnailSizeEditor.LockToggle, EventArgs.Empty);
-					break;
-				case "LockThumbnailLocation":
-					this.LockThumbnailLocation = (bool)entry.DefaultValue;
-					this.OptionChanged_Handler(this.LockThumbnailLocationCheckbox, EventArgs.Empty);
-					break;
-				case "ThumbnailSnapToGrid":
-					this.ThumbnailSnapToGrid = (bool)entry.DefaultValue;
-					this.OptionChanged_Handler(this.ThumbnailSnapToGridCheckBox, EventArgs.Empty);
-					break;
-				case "EnableThumbnailZoom":
-					this.EnableThumbnailZoom = (bool)entry.DefaultValue;
-					this.OptionChanged_Handler(this.EnableThumbnailZoomCheckBox, EventArgs.Empty);
-					break;
-				case "ThumbnailZoomFactor":
-					this.ThumbnailZoomFactor = (int)entry.DefaultValue;
-					this.OptionChanged_Handler(this.ThumbnailZoomFactorNumericEdit, EventArgs.Empty);
-					break;
-				case "ThumbnailZoomAnchor":
-					this.ThumbnailZoomAnchor = ViewZoomAnchorConverter.Convert((ZoomAnchor)entry.DefaultValue);
-					this.OptionChanged_Handler(this, EventArgs.Empty);
-					break;
-				case "ShowThumbnailsAlwaysOnTop":
-					this.ShowThumbnailsAlwaysOnTop = (bool)entry.DefaultValue;
-					this.OptionChanged_Handler(this.ShowThumbnailsAlwaysOnTopCheckBox, EventArgs.Empty);
-					break;
-				case "HideThumbnailsOnLostFocus":
-					this.HideThumbnailsOnLostFocus = (bool)entry.DefaultValue;
-					this.OptionChanged_Handler(this.HideThumbnailsOnLostFocusCheckBox, EventArgs.Empty);
-					break;
-				case "EnableClientLayoutTracking":
-					this.EnableClientLayoutTracking = (bool)entry.DefaultValue;
-					this.OptionChanged_Handler(this.EnableClientLayoutTrackingCheckBox, EventArgs.Empty);
-					break;
-				case "EnablePerClientThumbnailLayouts":
-					this.EnablePerClientThumbnailLayouts = (bool)entry.DefaultValue;
-					this.OptionChanged_Handler(this.EnablePerClientThumbnailsLayoutsCheckBox, EventArgs.Empty);
-					break;
-				case "EnableThumbnailSnap":
-					this.EnableThumbnailSnap = (bool)entry.DefaultValue;
-					this.EnableThumbnailSnapChanged?.Invoke((bool)entry.DefaultValue);
-					// The Edge snapping card also held the preview size limits, which have no control now: this reset is the way back from
-					// limits a profile holds (set by hand, or in the settings window of an earlier version), so they go back to their defaults too
-					this.ThumbnailMinimumSizeChanged?.Invoke(ThumbnailLimits.ThumbnailMinimumSizeDefault);
-					this.ThumbnailMaximumSizeChanged?.Invoke(ThumbnailLimits.ThumbnailMaximumSizeDefault);
-					break;
-				case "ShowThumbnailOverlays":
-					this.ShowThumbnailOverlays = (bool)entry.DefaultValue;
-					this.OptionChanged_Handler(this.ShowThumbnailOverlaysCheckBox, EventArgs.Empty);
-					break;
-				case "ShowThumbnailFrames":
-					this.ShowThumbnailFrames = (bool)entry.DefaultValue;
-					this.OptionChanged_Handler(this.ShowThumbnailFramesCheckBox, EventArgs.Empty);
-					break;
-				case "OverlayLabelAnchor":
-					this.OverlayLabelAnchor = ViewZoomAnchorConverter.Convert((ZoomAnchor)entry.DefaultValue);
-					this.OptionChanged_Handler(this, EventArgs.Empty);
-					break;
-				case "OverlayLabelColor":
-					this.OverlayLabelColor = (Color)entry.DefaultValue;
-					this.OptionChanged_Handler(this.OverlayLabelColorButton, EventArgs.Empty);
-					break;
-				case "OverlayLabelOutlineColor":
-					this.OverlayLabelOutlineColor = (Color)entry.DefaultValue;
-					this.OptionChanged_Handler(this.OverlayLabelOutlineColorButton, EventArgs.Empty);
-					break;
-				case "OverlayLabelOutlineSize":
-					this.OverlayLabelOutlineSize = (int)entry.DefaultValue;
-					this.OptionChanged_Handler(this.OverlayLabelOutlineSizeNumericEdit, EventArgs.Empty);
-					break;
-				case "OverlayLabelFont":
-					this.OverlayLabelFont = (Font)entry.DefaultValue;
-					this.OptionChanged_Handler(this.btnLabelFont, EventArgs.Empty);
-					break;
-				case "CycleGroupIndicatorAnchor":
-					this.CycleGroupIndicatorAnchor = ViewZoomAnchorConverter.Convert((ZoomAnchor)entry.DefaultValue);
-					this.OptionChanged_Handler(this, EventArgs.Empty);
-					break;
-				case "EnableActiveClientHighlight":
-					this.EnableActiveClientHighlight = (bool)entry.DefaultValue;
-					this.OptionChanged_Handler(this.EnableActiveClientHighlightCheckBox, EventArgs.Empty);
-					break;
-				case "ActiveClientHighlightColor":
-					this.ActiveClientHighlightColor = (Color)entry.DefaultValue;
-					this.OptionChanged_Handler(this.ActiveClientHighlightColorButton, EventArgs.Empty);
-					break;
-				case "ActiveClientHighlightDashStyle":
-					this.ActiveClientOutlineStyle = ViewOutlineStyleConverter.Convert((OutlineStyle)entry.DefaultValue);
-					this.OptionChanged_Handler(this.ActiveClientOutlineStyleCombo, EventArgs.Empty);
-					break;
-				case "ActiveClientHighlightThickness":
-					this.ActiveClientHighlightThickness = (int)entry.DefaultValue;
-					this.ActiveClientHighlightThicknessChanged?.Invoke((int)entry.DefaultValue);
-					break;
-				case "ClientLabelAnchor":
-					this.ClientLabelAnchor = (ZoomAnchor)entry.DefaultValue;
-					this.ClientLabelAnchorChanged?.Invoke((ZoomAnchor)entry.DefaultValue);
-					break;
-				case "SystemNameLabelAnchor":
-					this.SystemNameLabelAnchor = (ZoomAnchor)entry.DefaultValue;
-					this.SystemNameLabelAnchorChanged?.Invoke((ZoomAnchor)entry.DefaultValue);
-					break;
-				case "SystemNameLabelColor":
-					this.SystemNameLabelColor = (Color)entry.DefaultValue;
-					this.SystemNameLabelColorChanged?.Invoke((Color)entry.DefaultValue);
-					break;
-				case "SystemNameLabelOutlineColor":
-					this.SystemNameLabelOutlineColor = (Color)entry.DefaultValue;
-					this.SystemNameLabelOutlineColorChanged?.Invoke((Color)entry.DefaultValue);
-					break;
-				case "SystemNameLabelOutlineSize":
-					this.SystemNameLabelOutlineSize = (int)entry.DefaultValue;
-					this.SystemNameLabelOutlineSizeChanged?.Invoke((int)entry.DefaultValue);
-					break;
-				case "SystemNameLabelFont":
-					this.SystemNameLabelFont = (Font)entry.DefaultValue;
-					this.SystemNameLabelFontChanged?.Invoke((Font)entry.DefaultValue);
-					break;
-				case "ClientLabelEnabled":
-					this.ClientLabelEnabled = (bool)entry.DefaultValue;
-					this.ClientLabelEnabledChanged?.Invoke((bool)entry.DefaultValue);
-					break;
-				case "ClientLabelColor":
-					this.ClientLabelColor = (Color)entry.DefaultValue;
-					this.ClientLabelColorChanged?.Invoke((Color)entry.DefaultValue);
-					break;
-				case "ClientLabelOutlineColor":
-					this.ClientLabelOutlineColor = (Color)entry.DefaultValue;
-					this.ClientLabelOutlineColorChanged?.Invoke((Color)entry.DefaultValue);
-					break;
-				case "ClientLabelOutlineSize":
-					this.ClientLabelOutlineSize = (int)entry.DefaultValue;
-					this.ClientLabelOutlineSizeChanged?.Invoke((int)entry.DefaultValue);
-					break;
-				case "ClientLabelFont":
-					this.ClientLabelFont = (Font)entry.DefaultValue;
-					this.ClientLabelFontChanged?.Invoke((Font)entry.DefaultValue);
 					break;
 				case "PriorityBoostEnabled":
 					this.PriorityBoostEnabled = (bool)entry.DefaultValue;
@@ -676,108 +501,7 @@ namespace EveOPreview.View
 				case "CheckForUpdates":
 					this.CheckForUpdatesEdited((bool)entry.DefaultValue);
 					break;
-				case "GameLogEnabled":
-					this.GameLogChoicesEdited(choices => choices.Enabled = (bool)entry.DefaultValue);
-					break;
-				case "GameLogSystemName":
-					this.GameLogChoicesEdited(choices => choices.SystemName = (bool)entry.DefaultValue);
-					break;
-				case "GameLogDisconnected":
-					this.GameLogChoicesEdited(choices => choices.Disconnected = (bool)entry.DefaultValue);
-					break;
-				case "GameLogDecloak":
-					this.GameLogChoicesEdited(choices => choices.Decloak = (bool)entry.DefaultValue);
-					break;
-				case "GameLogAutopilotArrived":
-					this.GameLogChoicesEdited(choices => choices.AutopilotArrived = (bool)entry.DefaultValue);
-					break;
-				case "GameLogOutOfAmmo":
-					this.GameLogChoicesEdited(choices => choices.OutOfAmmo = (bool)entry.DefaultValue);
-					break;
-				case "GameLogInvites":
-					this.GameLogChoicesEdited(choices => choices.Invites = (bool)entry.DefaultValue);
-					break;
-				case "GameLogAggression":
-					this.GameLogChoicesEdited(choices => choices.Aggression = (bool)entry.DefaultValue);
-					break;
-				case "GameLogUnderFire":
-					this.GameLogChoicesEdited(choices => choices.UnderFire = (bool)entry.DefaultValue);
-					break;
-				case "GameLogBountyTicks":
-					this.GameLogChoicesEdited(choices => choices.BountyTicks = (bool)entry.DefaultValue);
-					break;
-				case "GameLogIskCounter":
-					this.GameLogChoicesEdited(choices => choices.IskCounter = (bool)entry.DefaultValue);
-					break;
-				case "GameLogRattingIdle":
-					this.GameLogChoicesEdited(choices => choices.RattingIdle = (bool)entry.DefaultValue);
-					break;
-				case "GameLogIconAnchor":
-					this.GameLogChoicesEdited(choices => choices.IconAnchor = (ZoomAnchor)entry.DefaultValue);
-					break;
-				case "GameLogIconSizePercent":
-					this.GameLogChoicesEdited(choices => choices.IconSizePercent = (int)entry.DefaultValue);
-					break;
-				case "GameLogFolder":
-					this.GameLogChoicesEdited(choices => choices.Folder = (string)entry.DefaultValue);
-					break;
-				case "GameLogWarpScramble":
-					this.GameLogChoicesEdited(choices => choices.WarpScramble = (bool)entry.DefaultValue);
-					break;
-				case "GameLogWarpDisruption":
-					this.GameLogChoicesEdited(choices => choices.WarpDisruption = (bool)entry.DefaultValue);
-					break;
-				case "GameLogDidntWarp":
-					this.GameLogChoicesEdited(choices => choices.DidntWarp = (bool)entry.DefaultValue);
-					break;
-				case "GameLogEnergyOnYou":
-					this.GameLogChoicesEdited(choices => choices.NeutralizerOnYou = (bool)entry.DefaultValue);
-					break;
-				case "GameLogNosferatuOnYou":
-					this.GameLogChoicesEdited(choices => choices.NosferatuOnYou = (bool)entry.DefaultValue);
-					break;
-				case "GameLogStatusBleed":
-					this.GameLogChoicesEdited(choices => choices.StatusBleed = (bool)entry.DefaultValue);
-					break;
-				case "GameLogStatusBleedPulse":
-					this.GameLogChoicesEdited(choices => choices.StatusBleedPulse = (bool)entry.DefaultValue);
-					break;
-				case "GameLogDecloakEffect":
-					this.GameLogChoicesEdited(choices => choices.DecloakEffect = (bool)entry.DefaultValue);
-					break;
-				// A status effect's bleed reach, strength or colour: the reset leaves it unset, which is the default look, and the effect's
-				// row shows that look at once
-				case "GameLogUnderFireBleedReach":
-				case "GameLogUnderFireBleedStrength":
-				case "GameLogUnderFireBleedColor":
-				case "GameLogWarpScrambleBleedReach":
-				case "GameLogWarpScrambleBleedStrength":
-				case "GameLogWarpScrambleBleedColor":
-				case "GameLogWarpDisruptionBleedReach":
-				case "GameLogWarpDisruptionBleedStrength":
-				case "GameLogWarpDisruptionBleedColor":
-				case "GameLogDidntWarpBleedReach":
-				case "GameLogDidntWarpBleedStrength":
-				case "GameLogDidntWarpBleedColor":
-				case "GameLogNeutralizerOnYouBleedReach":
-				case "GameLogNeutralizerOnYouBleedStrength":
-				case "GameLogNeutralizerOnYouBleedColor":
-				case "GameLogNosferatuOnYouBleedReach":
-				case "GameLogNosferatuOnYouBleedStrength":
-				case "GameLogNosferatuOnYouBleedColor":
-				case "GameLogDecloakEffectBleedReach":
-				case "GameLogDecloakEffectBleedStrength":
-				case "GameLogDecloakEffectBleedColor":
-					this.ResetBleedSetting(entry.PropertyName);
-					break;
-				// The bleeds' order: the default order, the rows with it, saved as unset
-				case "GameLogStatusEffectOrder":
-					this.StatusEffectOrderEdited(BleedOrder.DefaultKinds);
-					break;
 			}
-
-			// A reset of a place the open Where things sit window shows
-			this._previewLayoutWindow?.ShowValues();
 		}
 
 		public Action<ViewHotkeyList, List<string>> HotkeyListResetRequested { get; set; }

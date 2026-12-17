@@ -359,7 +359,6 @@ namespace EveOPreview.Presenters
 
 			this._configuration.GameLogEnabled = false;
 			this._configuration.GameLogSystemName = false;
-			this._configuration.GameLogStatusBleed = false;
 			this._configuration.DotlanButtonEnabled = false;
 			// The Dotlan button off takes its hotkeys with it
 			this.SyncDotlanHotkeys();
@@ -464,16 +463,12 @@ namespace EveOPreview.Presenters
 			this.WizardSavePreviews();
 		}
 
-		// The Previews page's own save reads the page's controls when the page exists, so they are made to show the
-		// configuration first (under a push); a page not built yet has nothing to read and is pushed when it is first shown
+		// The Previews page's own save reads the window's values, so they are made to show the configuration first (under a push)
 		private void WizardSavePreviews()
 		{
-			if (this.View.IsPageBuilt("ThumbnailTabPage"))
+			using (this.PushingToView())
 			{
-				using (this.PushingToView())
-				{
-					this.PushPreviewsToView();
-				}
+				this.PushPreviewsToView();
 			}
 
 			this.SaveApplicationSettings();

@@ -1,0 +1,44 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using EveOPreview.Configuration;
+
+namespace EveOPreview.Services
+{
+	// The Status markers tab's 14 statuses (StatusMarkerRows, by name) as the game log's features and markers: the hub reads a status's
+	// features while its Symbol or its Bleed box is ticked, and the overlay draws a marker's symbol and its bleed by its status's boxes.
+	// The neutralizer and the nosferatu are one status with a symbol each; the two invites one status; the Decloaked status's symbol is the
+	// Decloak marker and its bleed the Decloak effect, which the same line starts
+	public static class GameLogStatusRows
+	{
+		private static readonly Dictionary<string, (GameLogFeature[] Features, GameLogMarkerKind[] Kinds)> Rows = new Dictionary<string, (GameLogFeature[], GameLogMarkerKind[])>(StringComparer.Ordinal)
+		{
+			["WarpScramble"] = (new[] { GameLogFeature.WarpScramble }, new[] { GameLogMarkerKind.WarpScramble }),
+			["WarpDisruption"] = (new[] { GameLogFeature.WarpDisruption }, new[] { GameLogMarkerKind.WarpDisruption }),
+			["DidntWarp"] = (new[] { GameLogFeature.DidntWarp }, new[] { GameLogMarkerKind.DidntWarp }),
+			["UnderFire"] = (new[] { GameLogFeature.UnderFire }, new[] { GameLogMarkerKind.UnderFire }),
+			["Disconnected"] = (new[] { GameLogFeature.Disconnected }, new[] { GameLogMarkerKind.Disconnected }),
+			["Neutralizer"] = (new[] { GameLogFeature.NeutralizerOnYou, GameLogFeature.NosferatuOnYou }, new[] { GameLogMarkerKind.NeutralizerOnYou, GameLogMarkerKind.NosferatuOnYou }),
+			["Decloak"] = (new[] { GameLogFeature.Decloak, GameLogFeature.DecloakEffect }, new[] { GameLogMarkerKind.Decloak, GameLogMarkerKind.DecloakEffect }),
+			["Aggression"] = (new[] { GameLogFeature.Aggression }, new[] { GameLogMarkerKind.Aggression }),
+			["OutOfAmmo"] = (new[] { GameLogFeature.OutOfAmmo }, new[] { GameLogMarkerKind.OutOfAmmo }),
+			["AutopilotArrived"] = (new[] { GameLogFeature.AutopilotArrived }, new[] { GameLogMarkerKind.AutopilotArrived }),
+			["Invites"] = (new[] { GameLogFeature.Invites }, new[] { GameLogMarkerKind.InviteFleet, GameLogMarkerKind.InviteConversation }),
+			["BountyTicks"] = (new[] { GameLogFeature.BountyTicks }, new[] { GameLogMarkerKind.BountyTicks }),
+			["IskCounter"] = (new[] { GameLogFeature.IskCounter }, new GameLogMarkerKind[0]),
+			["RattingIdle"] = (new[] { GameLogFeature.RattingIdle }, new[] { GameLogMarkerKind.RattingIdle }),
+		};
+
+		/// <summary>The hub's features a status asks for.</summary>
+		public static IReadOnlyList<GameLogFeature> FeaturesOf(string status) => GameLogStatusRows.Rows[status].Features;
+
+		/// <summary>The markers a status shows.</summary>
+		public static IReadOnlyList<GameLogMarkerKind> KindsOf(string status) => GameLogStatusRows.Rows[status].Kinds;
+
+		/// <summary>The status a marker is of.</summary>
+		public static string StatusOf(GameLogMarkerKind kind) => GameLogStatusRows.Rows.First(row => row.Value.Kinds.Contains(kind)).Key;
+
+		/// <summary>Whether a marker draws a symbol of its own: the Decloak effect is the Decloaked status's bleed, never a symbol.</summary>
+		public static bool HasSymbol(GameLogMarkerKind kind) => kind != GameLogMarkerKind.DecloakEffect;
+	}
+}

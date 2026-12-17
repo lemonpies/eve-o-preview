@@ -450,12 +450,9 @@ namespace EveOPreview.Configuration.Implementation
 		// The logs folder of the player's own choice (design 1.2); empty: EVE\logs under Documents
 		[JsonProperty(Order = 540, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue("")]
 		public string GameLogFolder { get; set; }
-		// The status effects' tick boxes (status-effects design 3.3): the effects on you are on by default. They follow the folder in the file,
-		// as they follow the other boxes in the window. The bleed is no feature of the hub (it gates no marker): the overlay reads it from
-		// here, as it reads GameLogIconSizePercent. (the page spec): the neut and the nosferatu by you went, with their box, and the neut and
-		// the nosferatu on you have a box each. GameLogEnergyOnYou, the box both had, is the neut's, so a profile keeps its choice; the
-		// nosferatu's took the free place 545. The Decloak effect (off by default) comes before the bleed, as in the window, and the bleed
-		// moved to 547. The bleed is on by default, as Under fire is a bleed only and the spec's Status effects are on
+		// The status effects' boxes (status-effects design 3.3), on by default: the Symbol boxes of the warp effects and of the Neutralizer /
+		// Nosferatu status (GameLogEnergyOnYou and GameLogNosferatuOnYou, read either, written both), and the Decloaked status's Bleed box
+		// (GameLogDecloakEffect, off by default). The other boxes of the Status markers tab are in ThumbnailConfiguration.StatusMarkers.cs
 		[JsonProperty(Order = 541, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
 		public bool GameLogWarpScramble { get; set; }
 		[JsonProperty(Order = 542, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
@@ -468,65 +465,9 @@ namespace EveOPreview.Configuration.Implementation
 		public bool GameLogNosferatuOnYou { get; set; }
 		[JsonProperty(Order = 546, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(false)]
 		public bool GameLogDecloakEffect { get; set; }
-		[JsonProperty(Order = 547, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
-		public bool GameLogStatusBleed { get; set; }
-		// the bleed's glow pulses (the shape E, on by default) or stands still (shape B); written only when off
+		// The bleeds' glow pulses (the shape E, on by default) or stands still (shape B); written only when off
 		[JsonProperty(Order = 548, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
 		public bool GameLogStatusBleedPulse { get; set; }
-		// Each status effect's own bleed (the page spec, conditions 11 and 12): the reach is their Intensity X (how far in from the edge the
-		// glow goes, the fade's fraction of the shorter side), the strength their Intensity Y (the share of the 8 x 8 dither's cells painted
-		// at the edge), and the colour is written as every colour of the profile is: a name for a named colour (one of
-		// MarkerIcon.BleedColourChoices), "r, g, b" for any other. Unset (null) is the default, GameLogLayout's constants, the look every
-		// effect had before, and a key is written only once it is set. The painter holds the reach and the strength to what it can draw
-		// (OverlayLayout.BleedReachOf, BleedStrengthOf). File-only until the Overlay page has their controls, so they come last in the file
-		[JsonProperty(Order = 923, NullValueHandling = NullValueHandling.Ignore)]
-		public double? GameLogUnderFireBleedReach { get; set; }
-		[JsonProperty(Order = 924, NullValueHandling = NullValueHandling.Ignore)]
-		public double? GameLogUnderFireBleedStrength { get; set; }
-		[JsonProperty(Order = 925, NullValueHandling = NullValueHandling.Ignore)]
-		public Color? GameLogUnderFireBleedColor { get; set; }
-		[JsonProperty(Order = 926, NullValueHandling = NullValueHandling.Ignore)]
-		public double? GameLogWarpScrambleBleedReach { get; set; }
-		[JsonProperty(Order = 927, NullValueHandling = NullValueHandling.Ignore)]
-		public double? GameLogWarpScrambleBleedStrength { get; set; }
-		[JsonProperty(Order = 928, NullValueHandling = NullValueHandling.Ignore)]
-		public Color? GameLogWarpScrambleBleedColor { get; set; }
-		[JsonProperty(Order = 929, NullValueHandling = NullValueHandling.Ignore)]
-		public double? GameLogWarpDisruptionBleedReach { get; set; }
-		[JsonProperty(Order = 930, NullValueHandling = NullValueHandling.Ignore)]
-		public double? GameLogWarpDisruptionBleedStrength { get; set; }
-		[JsonProperty(Order = 931, NullValueHandling = NullValueHandling.Ignore)]
-		public Color? GameLogWarpDisruptionBleedColor { get; set; }
-		[JsonProperty(Order = 932, NullValueHandling = NullValueHandling.Ignore)]
-		public double? GameLogDidntWarpBleedReach { get; set; }
-		[JsonProperty(Order = 933, NullValueHandling = NullValueHandling.Ignore)]
-		public double? GameLogDidntWarpBleedStrength { get; set; }
-		[JsonProperty(Order = 934, NullValueHandling = NullValueHandling.Ignore)]
-		public Color? GameLogDidntWarpBleedColor { get; set; }
-		[JsonProperty(Order = 935, NullValueHandling = NullValueHandling.Ignore)]
-		public double? GameLogNeutralizerOnYouBleedReach { get; set; }
-		[JsonProperty(Order = 936, NullValueHandling = NullValueHandling.Ignore)]
-		public double? GameLogNeutralizerOnYouBleedStrength { get; set; }
-		[JsonProperty(Order = 937, NullValueHandling = NullValueHandling.Ignore)]
-		public Color? GameLogNeutralizerOnYouBleedColor { get; set; }
-		[JsonProperty(Order = 938, NullValueHandling = NullValueHandling.Ignore)]
-		public double? GameLogNosferatuOnYouBleedReach { get; set; }
-		[JsonProperty(Order = 939, NullValueHandling = NullValueHandling.Ignore)]
-		public double? GameLogNosferatuOnYouBleedStrength { get; set; }
-		[JsonProperty(Order = 940, NullValueHandling = NullValueHandling.Ignore)]
-		public Color? GameLogNosferatuOnYouBleedColor { get; set; }
-		[JsonProperty(Order = 941, NullValueHandling = NullValueHandling.Ignore)]
-		public double? GameLogDecloakEffectBleedReach { get; set; }
-		[JsonProperty(Order = 942, NullValueHandling = NullValueHandling.Ignore)]
-		public double? GameLogDecloakEffectBleedStrength { get; set; }
-		[JsonProperty(Order = 943, NullValueHandling = NullValueHandling.Ignore)]
-		public Color? GameLogDecloakEffectBleedColor { get; set; }
-		// The order of the status effects' bleeds: the seven kind names, first the one whose bleed shows over the others'. Unset (null) is
-		// the default order, and the key is written only once the player's order differs from it. What a file holds is read by BleedOrder's
-		// rule, which drops an unknown name and adds a missing one. After the bleeds' keys, whose rows it orders
-		[JsonProperty(Order = 944, NullValueHandling = NullValueHandling.Ignore)]
-		public List<string> GameLogStatusEffectOrder { get; set; }
-
 		[JsonProperty(Order = 501)]
 		public bool ShowThumbnailOverlays { get; set; }
 		[JsonProperty(Order = 406)]

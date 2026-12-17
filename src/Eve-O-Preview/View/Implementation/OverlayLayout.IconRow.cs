@@ -22,7 +22,7 @@ namespace EveOPreview.View
 
 		public const int IconGap = 3;
 
-		// The row sits at the middle of the left edge unless the anchor setting (GameLogIconAnchor) says otherwise
+		// The row sits in the middle of the preview unless the anchor setting (GameLogIconAnchor) says otherwise
 		public const ZoomAnchor DefaultIconAnchor = ThumbnailLimits.GameLogIconAnchorDefault;
 
 		// Where the row ended up and what it holds. Icons[0] is the most urgent, nearest the anchor; More is the "+N" cell behind the
@@ -69,9 +69,10 @@ namespace EveOPreview.View
 		}
 
 		// The row for count markers (most urgent first) in an overlay width by height. labels are the rectangles the row keeps off: the
-		// labels', and the aggression dot's and the cycle group X's while they are painted. Offered places are the four corners plus W
-		// (middle of left edge, growing right) and E (middle of right edge, growing left); N, C and S are read as the corner on their right
-		// and bottom side (N as NE, C and S as SE). When W or E has no room, the row falls back to the free corners in the same order
+		// labels', and the aggression dot's and the cycle group X's while they are painted. Every one of the nine places is offered: the four
+		// corners, W (middle of left edge, growing right), E (middle of right edge, growing left), and N, C and S, a row centred across the
+		// top edge, the middle or the bottom edge, its most urgent icon first from the left. When the anchor's place has no room for all
+		// of them, the row falls back to the free corners: N, C and S to their right side's (C and S to the bottom, N to the top)
 		public static IconRowPlan IconRow(ZoomAnchor anchor, int count, int width, int height, int borderWidth, int sizePercent, IReadOnlyList<Rectangle> labels)
 		{
 			int size = IconSize(height, sizePercent);
@@ -82,6 +83,16 @@ namespace EveOPreview.View
 			if (count <= 0)
 			{
 				return new IconRowPlan(new Rectangle[0], false, Rectangle.Empty, 0, size, firstPlace);
+			}
+
+			if (OverlayLayout.IsCentred(anchor))
+			{
+				int y = (anchor == ZoomAnchor.N) ? margin : (anchor == ZoomAnchor.S) ? height - margin - size : (height - size) / 2;
+				IconRowPlan? centred = OverlayLayout.Centred(anchor, count, width, margin, size, y, labels);
+				if (centred.HasValue)
+				{
+					return centred.Value;
+				}
 			}
 
 			List<(ZoomAnchor Place, bool Right, int Y)> candidates = new List<(ZoomAnchor, bool, int)>(5);
@@ -117,15 +128,50 @@ namespace EveOPreview.View
 			return crowded ?? new IconRowPlan(new Rectangle[0], false, Rectangle.Empty, count, size, firstPlace);
 		}
 
-		// The offered place an anchor stands for: W and E stay at the left/right edge, corners stay, N/C/S map to their corner
+		// The offered place an anchor stands for: W, E, N, C and S stay where they are, the corners stay; the corner a centred place falls
+		// back to is the one on its right and bottom side
 		public static ZoomAnchor IconCorner(ZoomAnchor anchor)
 		{
-			if ((anchor == ZoomAnchor.W) || (anchor == ZoomAnchor.E))
+			if ((anchor == ZoomAnchor.W) || (anchor == ZoomAnchor.E) || OverlayLayout.IsCentred(anchor))
 			{
 				return anchor;
 			}
 
 			return OverlayLayout.CornerOf(OverlayLayout.IsRightSide(anchor), OverlayLayout.IsBottomSide(anchor));
+		}
+
+		private static bool IsCentred(ZoomAnchor anchor)
+		{
+			return (anchor == ZoomAnchor.N) || (anchor == ZoomAnchor.C) || (anchor == ZoomAnchor.S);
+		}
+
+		// A row centred across the preview at height y: all the icons where they fit between the edges and no label crosses the band they
+		// take; null when they don't (the corners are tried then)
+		private static IconRowPlan? Centred(ZoomAnchor place, int count, int width, int margin, int size, int y, IReadOnlyList<Rectangle> labels)
+		{
+			int span = (count * size) + ((count - 1) * IconGap);
+			if (span > width - (2 * margin))
+			{
+				return null;
+			}
+
+			int left = (width - span) / 2;
+			Rectangle band = new Rectangle(left, y, span, size);
+			foreach (Rectangle label in labels)
+			{
+				if ((label.Width > 0) && (label.Height > 0) && label.IntersectsWith(band))
+				{
+					return null;
+				}
+			}
+
+			List<Rectangle> icons = new List<Rectangle>();
+			for (int i = 0; i < count; i++)
+			{
+				icons.Add(new Rectangle(left + (i * (size + IconGap)), y, size, size));
+			}
+
+			return new IconRowPlan(icons, false, Rectangle.Empty, 0, size, place);
 		}
 
 		private static bool IsRightSide(ZoomAnchor anchor)

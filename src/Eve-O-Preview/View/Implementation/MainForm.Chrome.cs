@@ -273,31 +273,6 @@ namespace EveOPreview.View
 			}
 		}
 
-		// The accessible names of the main window's own colour buttons, in the window's language (the controls of
-		// the pages are made when their page is first opened, so a control that doesn't exist yet gets its name when it is made)
-		private void RefreshAccessibleNames()
-		{
-			MainForm.SetAccessibleName(this.OverlayLabelColorButton, "LabelColor", "Label color");
-			MainForm.SetAccessibleName(this.OverlayLabelOutlineColorButton, "LabelOutlineColor", "Label outline color");
-			MainForm.SetAccessibleName(this.SystemNameLabelColorButton, "SystemLabelColor", "System label color");
-			MainForm.SetAccessibleName(this.SystemNameLabelOutlineColorButton, "SystemLabelOutlineColor", "System label outline color");
-			MainForm.SetAccessibleName(this.ActiveClientHighlightColorButton, "HighlightColor", "Highlight color");
-			MainForm.SetAccessibleName(this.PreventPreviewColorButton, "PreviewColor", "Preview color");
-			MainForm.SetAccessibleName(this.btnLabelFont, "Font", "Font");
-			MainForm.SetAccessibleName(this.SystemNameLabelFontButton, "Font", "Font");
-			MainForm.SetAccessibleName(this.ClientLabelColorButton, "ClientLabelColor", "Custom label color");
-			MainForm.SetAccessibleName(this.ClientLabelOutlineColorButton, "ClientLabelOutlineColor", "Custom label outline color");
-			MainForm.SetAccessibleName(this.ClientLabelFontButton, "Font", "Font");
-		}
-
-		private static void SetAccessibleName(Control control, string id, string fallback)
-		{
-			if (control != null)
-			{
-				control.AccessibleName = LocalizationExtensions.GetString("MainForm.Accessible." + id, fallback);
-			}
-		}
-
 		public void RefreshChromeLocalization()
 		{
 			string minText = LocalizationExtensions.GetString("MainForm.WindowMenu.Minimize", "Minimize");
@@ -305,7 +280,6 @@ namespace EveOPreview.View
 			string moveText = LocalizationExtensions.GetString("MainForm.WindowMenu.Move", "Move");
 			string sizeText = LocalizationExtensions.GetString("MainForm.WindowMenu.Size", "Size");
 
-			this.RefreshAccessibleNames();
 			if (this._windowSystemMenu != null)
 			{
 				foreach (ToolStripItem item in this._windowSystemMenu.Items)

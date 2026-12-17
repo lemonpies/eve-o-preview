@@ -1,53 +1,50 @@
 using EveOPreview.Services;
 using System;
-using System.Collections.Generic;
 
 namespace EveOPreview.View
 {
-	// The colour bleed over the preview (status-effects design 3.2): the colour of the top status effect on the client, in that effect's own
-	// reach, strength and colour (MarkerStyle.BleedLooks), under the labels, the system name and the icon row. The overlay chooses it and
-	// paints none of it by design: the preview's own glow window shows it, a smooth glow under this window (BleedGlowWindow,
-	// ThumbnailView.Glow.cs), which a colour-keyed window could only dither. Off (MarkerStyle.StatusBleed): nothing is looked at or shown
+	// The colour bleed over the preview (status-effects design 3.2): the bleed of the top status on the client whose Bleed box is ticked, in
+	// the two Strength sliders' reach and strength and the status's bleed colour (MarkerStyle.Looks), under the labels, the system name and
+	// the icon row. The overlay chooses it and paints none of it by design: the preview's own glow window shows it, a smooth glow under
+	// this window (BleedGlowWindow, ThumbnailView.Glow.cs), which a colour-keyed window could only dither
 	public partial class ThumbnailOverlay
 	{
-		// The status effect whose colour tints the preview now, null for none (the bleed is off, no effect is on, or only an outgoing
-		// neutralizer or nosferatu is). The order is the player's (GameLogStatusEffectOrder, MarkerStyle.EffectOrder), the one highest in
-		// it wins, and it holds every kind once, so there is no tie. The icon row's and the border's order is not the player's: it stays
-		// GameLogRanking's
+		// The marker whose bleed tints the preview now, null for none (no status with a ticked Bleed box is on). The order is the player's
+		// one priority order (GameLogStatusOrder, StatusLooks.RankOf), the icons' too; the one highest in it wins. A status's two markers
+		// (the neutralizer and the nosferatu) share its place, and the first of them on the list wins
 		public GameLogMarkerKind? BleedKind => this.TopBleedSlot()?.Kind;
 
-		// That effect's look as the profile sets it, which the glow window draws; null for none
+		// That marker's bleed look, which the glow window draws; null for none
 		public BleedLook? ShownBleedLook
 		{
 			get
 			{
 				MarkerSlot? top = this.TopBleedSlot();
-				return top.HasValue ? this._markerStyle.BleedLooks.Of(top.Value.Kind) : null;
+				return top.HasValue ? this._markerStyle.Looks.BleedOf(top.Value.Kind) : null;
 			}
 		}
 
 		private MarkerSlot? TopBleedSlot()
 		{
-			MarkerSlot[] slots = this._markerSlots;
-			if (!this._markerStyle.StatusBleed || (slots.Length == 0))
+			// None while the Status markers switch is off; a marker past its end is no bleed even before the refresh drops it, so the two
+			// end together
+			if (!this._statusEvents)
 			{
 				return null;
 			}
 
-			// A marker past its end is no bleed even before the refresh drops it, so the two end together. The kinds with a bleed are the
-			// order's seven (BleedLooks.Kinds), so every slot that has one has a place in it
 			DateTime now = this.Clock();
-			IReadOnlyList<GameLogMarkerKind> order = this._markerStyle.EffectOrder;
+			StatusLooks looks = this._markerStyle.Looks;
 			MarkerSlot? best = null;
 			int bestPlace = int.MaxValue;
-			foreach (MarkerSlot slot in slots)
+			foreach (MarkerSlot slot in this._markerSlots)
 			{
-				if ((slot.End <= now) || !MarkerIcon.BleedColour(slot.Kind).HasValue)
+				if ((slot.End <= now) || !looks.BleedOf(slot.Kind).HasValue)
 				{
 					continue;
 				}
 
-				int place = ThumbnailOverlay.PlaceIn(order, slot.Kind);
+				int place = looks.RankOf(slot.Kind);
 				if (place < bestPlace)
 				{
 					best = slot;
@@ -56,19 +53,6 @@ namespace EveOPreview.View
 			}
 
 			return best;
-		}
-
-		private static int PlaceIn(IReadOnlyList<GameLogMarkerKind> order, GameLogMarkerKind kind)
-		{
-			for (int i = 0; i < order.Count; i++)
-			{
-				if (order[i] == kind)
-				{
-					return i;
-				}
-			}
-
-			return int.MaxValue;
 		}
 	}
 }

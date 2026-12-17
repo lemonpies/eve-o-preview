@@ -35,7 +35,6 @@ namespace EveOPreview.View
 			this._maximumSize = new Size(20, 20);
 
 			InitializeComponent();
-			this.WireColorSwatches();
 
 			this.InitStartPage();
 			this.InitShell();
@@ -325,15 +324,6 @@ namespace EveOPreview.View
 				}
 			}
 
-			this.RefreshOverlayPageTexts();
-			if (this.IsPageBuilt(PreviewsPage))
-			{
-				this.InitPreviewsToolTips();
-			}
-			if (this.IsPageBuilt(OverlayPage))
-			{
-				this.InitOverlayToolTips();
-			}
 			if (this.IsPageBuilt("CharactersTabPage"))
 			{
 				this.RefreshCharactersTexts();

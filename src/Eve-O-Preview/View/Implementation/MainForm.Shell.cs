@@ -53,6 +53,8 @@ namespace EveOPreview.View
 			this._footer = (line, time, profile);
 			this._shell?.ShowFooter(line, time, profile);
 			this._generalShell?.ShowFooter(line, time, profile);
+			this._previewsTabs?.SettingsShell.ShowFooter(line, time, profile);
+			this._previewsTabs?.MarkersShell.ShowFooter(line, time, profile);
 			this._profilesShell?.ShowFooter(line, time, profile);
 			this._intelShell?.ShowFooter(line, time, profile);
 			this._cycleGroupsShell?.ShowFooter(line, time, profile);
@@ -80,6 +82,8 @@ namespace EveOPreview.View
 			this.Controls.Add(this._pageHost);
 			this.Controls.Add(this._shellCanvas);
 			this.Controls.Add(this._generalCanvas);
+			this.Controls.Add(this._previewsSettingsCanvas);
+			this.Controls.Add(this._previewsMarkersCanvas);
 			this.Controls.Add(this._profilesCanvas);
 			this.Controls.Add(this._intelCanvas);
 			this.Controls.Add(this._cycleGroupsCanvas);
@@ -142,14 +146,6 @@ namespace EveOPreview.View
 						case "CharactersTabPage":
 							this.InitCharactersPage();
 							this._pages[index] = this._charactersPage;
-							break;
-						case "ThumbnailTabPage":
-							this.InitPreviewsPage();
-							this.UpdatePreviewsAdvancedOptions();
-							break;
-						case "OverlayTabPage":
-							this.InitOverlayPage();
-							this.UpdateOverlayAdvancedOptions();
 							break;
 					}
 
@@ -307,7 +303,7 @@ namespace EveOPreview.View
 		// The pages whose layout the host runs itself (RunOwnPageLayout)
 		private bool HasOwnPageLayout(UserControl page)
 		{
-			return page == this.GeneralTabPage || page == this.ThumbnailTabPage || page == this.OverlayTabPage;
+			return page == this.GeneralTabPage;
 		}
 
 		private void RunOwnPageLayout(UserControl page)
@@ -315,14 +311,6 @@ namespace EveOPreview.View
 			if (page == this.GeneralTabPage)
 			{
 				this.UpdateGeneralLayout();
-			}
-			else if (page == this.ThumbnailTabPage)
-			{
-				this.UpdatePreviewsLayout();
-			}
-			else if (page == this.OverlayTabPage)
-			{
-				this.UpdateOverlayLayout();
 			}
 		}
 
@@ -374,14 +362,6 @@ namespace EveOPreview.View
 			int minH = page.MinimumSize.Height > 0 ? page.MinimumSize.Height : Ui.Px(this, 380);
 			bool fitsWithoutScroll = (minW <= this._pageHost.Width) && (minH <= this._pageHost.Height);
 			Size minScrollSize = fitsWithoutScroll ? Size.Empty : new Size(minW, minH);
-
-			if (page == this.OverlayTabPage && !fitsWithoutScroll && this._pageHost.HorizontalScroll.Visible && minW <= this._pageHost.ClientSize.Width && page.Width <= this._pageHost.ClientSize.Width)
-			{
-				this._pageHost.AutoScroll = false;
-				this._pageHost.AutoScroll = true;
-				this._pageHost.AutoScrollMinSize = minScrollSize;
-				this._pageHost.PerformLayout();
-			}
 
 			if (fitsWithoutScroll && (this._pageHost.VerticalScroll.Visible || this._pageHost.HorizontalScroll.Visible))
 			{
@@ -470,27 +450,7 @@ namespace EveOPreview.View
 			// Page 2: Characters
 			this.RegisterCharactersPage();
 
-			// Page 3: Previews
-			this.RegisterPage(this.ThumbnailTabPage, "ThumbnailTabPage");
-			if (this.ThumbnailTabPage != null)
-			{
-				this.ThumbnailTabPage.Resize += (s, e) => this.UpdatePreviewsLayout();
-				if (this.ThumbnailTabPage.Controls["ThumbnailSettingsPanel"] is Panel thumbnailPanel)
-				{
-					thumbnailPanel.Resize += (s, e) => this.UpdatePreviewsLayout();
-				}
-			}
-
-			// Page 4: Overlay
-			this.RegisterPage(this.OverlayTabPage, "OverlayTabPage");
-			if (this.OverlayTabPage != null)
-			{
-				this.OverlayTabPage.Resize += (s, e) => this.UpdateOverlayLayout();
-				if (this.OverlayTabPage.Controls["OverlaySettingsPanel"] is Panel overlayPanel)
-				{
-					overlayPanel.Resize += (s, e) => this.UpdateOverlayLayout();
-				}
-			}
+			// Page 3: Previews is the drawn page on its two tabs' canvases (MainForm.PreviewsCanvas.cs)
 
 			// Page 5: Intel is the drawn page 05 on a canvas of its own (MainForm.IntelCanvas.cs)
 

@@ -129,42 +129,15 @@ namespace EveOPreview.Configuration
 		ZoomAnchor GameLogIconAnchor { get; set; }
 		int GameLogIconSizePercent { get; set; }
 		string GameLogFolder { get; set; }
-		// The status effects (status-effects design 3.3): one box per marker, and the colour bleed, which the overlay reads.
-		// GameLogEnergyOnYou is the neutralizer's box
+		// The status effects' boxes (status-effects design 3.3); the Status markers tab's others are in IThumbnailConfiguration.StatusMarkers.cs
 		bool GameLogWarpScramble { get; set; }
 		bool GameLogWarpDisruption { get; set; }
 		bool GameLogDidntWarp { get; set; }
 		bool GameLogEnergyOnYou { get; set; }
 		bool GameLogNosferatuOnYou { get; set; }
-		bool GameLogStatusBleed { get; set; }
 		// The bleed's glow pulses (on) or stands still
 		bool GameLogStatusBleedPulse { get; set; }
 		bool GameLogDecloakEffect { get; set; }
-		// Each status effect's own bleed: the reach (the Intensity X), the strength (Intensity Y) and the colour; null is the default
-		// look, GameLogLayout's constants
-		double? GameLogUnderFireBleedReach { get; set; }
-		double? GameLogUnderFireBleedStrength { get; set; }
-		Color? GameLogUnderFireBleedColor { get; set; }
-		double? GameLogWarpScrambleBleedReach { get; set; }
-		double? GameLogWarpScrambleBleedStrength { get; set; }
-		Color? GameLogWarpScrambleBleedColor { get; set; }
-		double? GameLogWarpDisruptionBleedReach { get; set; }
-		double? GameLogWarpDisruptionBleedStrength { get; set; }
-		Color? GameLogWarpDisruptionBleedColor { get; set; }
-		double? GameLogDidntWarpBleedReach { get; set; }
-		double? GameLogDidntWarpBleedStrength { get; set; }
-		Color? GameLogDidntWarpBleedColor { get; set; }
-		double? GameLogNeutralizerOnYouBleedReach { get; set; }
-		double? GameLogNeutralizerOnYouBleedStrength { get; set; }
-		Color? GameLogNeutralizerOnYouBleedColor { get; set; }
-		double? GameLogNosferatuOnYouBleedReach { get; set; }
-		double? GameLogNosferatuOnYouBleedStrength { get; set; }
-		Color? GameLogNosferatuOnYouBleedColor { get; set; }
-		double? GameLogDecloakEffectBleedReach { get; set; }
-		double? GameLogDecloakEffectBleedStrength { get; set; }
-		Color? GameLogDecloakEffectBleedColor { get; set; }
-		// The order of the status effects' bleeds, first the one that shows over the others; null is the default order
-		List<string> GameLogStatusEffectOrder { get; set; }
 
 		// The intel button: shown or not, and where the player dragged its window
 		bool IntelButtonEnabled { get; set; }

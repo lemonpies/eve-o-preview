@@ -7,7 +7,7 @@ namespace EveOPreview.Configuration.Implementation
 	/// <summary>
 	/// Limit constants, default bounds, and fallbacks used by ApplyRestrictions and settings UI controls.
 	/// </summary>
-	public static class ThumbnailLimits
+	public static partial class ThumbnailLimits
 	{
 		#region Refresh and Timeout Periods
 #if LINUX
@@ -56,7 +56,8 @@ namespace EveOPreview.Configuration.Implementation
 
 		#region Zoom
 		public const int ZoomFactorMin = 2;
-		public const int ZoomFactorMax = 10;
+		// The Zoom list's last row, 15x
+		public const int ZoomFactorMax = 15;
 		public const int ZoomFactorDefault = 2;
 		#endregion
 
@@ -95,15 +96,8 @@ namespace EveOPreview.Configuration.Implementation
 		// system name SE, status events W, cycle group indicator NW)
 		public const ZoomAnchor ClientLabelAnchorDefault = ZoomAnchor.E;
 		public const ZoomAnchor CycleGroupIndicatorAnchorDefault = ZoomAnchor.NW;
-		public const ZoomAnchor GameLogIconAnchorDefault = ZoomAnchor.W;
-
-		// The six places offered for the status event row: the four corners plus the middle of the left and right edges (N, C and S fall back to W)
-		public static bool IsGameLogIconAnchorAllowed(ZoomAnchor anchor)
-		{
-			return (anchor == ZoomAnchor.NW) || (anchor == ZoomAnchor.NE)
-				|| (anchor == ZoomAnchor.W) || (anchor == ZoomAnchor.E)
-				|| (anchor == ZoomAnchor.SW) || (anchor == ZoomAnchor.SE);
-		}
+		// The status markers' block stands in any of the nine places; its own place is the middle
+		public const ZoomAnchor GameLogIconAnchorDefault = ZoomAnchor.C;
 		#endregion
 
 		#region Game log

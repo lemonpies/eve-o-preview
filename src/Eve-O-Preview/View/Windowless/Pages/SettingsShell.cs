@@ -82,8 +82,8 @@ namespace EveOPreview.View.Windowless.Pages
 		{
 			// General: no old page; the drawn page 01 on its own record's canvas (MainForm.GeneralCanvas.cs)
 			Array.Empty<string>(),
-			// Previews: the old Previews page with the old Overlay page under it
-			new[] { "ThumbnailTabPage", "OverlayTabPage" },
+			// Previews: no old page; the drawn page on its two tabs' canvases (MainForm.PreviewsCanvas.cs)
+			Array.Empty<string>(),
 			// Characters: the old Characters page whole, both its tabs
 			new[] { "CharactersTabPage" },
 			// Cycle groups: no old page; the drawn page 04 on its own record's canvas (MainForm.CycleGroupsCanvas.cs)
@@ -130,6 +130,9 @@ namespace EveOPreview.View.Windowless.Pages
 
 		/// <summary>The side menu's General item (01, the 1st drawn item): the drawn page 01, its record's whole window.</summary>
 		public const int GeneralItem = 0;
+
+		/// <summary>The side menu's Previews item (the 2nd drawn item): the drawn page, its two tabs each its record's whole window.</summary>
+		public const int PreviewsItem = 1;
 
 		/// <summary>The side menu's Cycle groups item (04, the 4th drawn item): the drawn page 04, its record's whole window.</summary>
 		public const int CycleGroupsItem = 3;
@@ -247,7 +250,7 @@ namespace EveOPreview.View.Windowless.Pages
 			Element topBar = Find<BoxElement>(TopBarName);
 			List<Element> drawnSearch = this._canvas.Elements.OfType<TextFieldElement>().Where(b => b.Name.StartsWith(SearchBoxName, StringComparison.Ordinal) && SettingsShell.IsIn(b, topBar)).Cast<Element>().ToList();
 			// A page's record draws the magnifier at rest where the shell's draws the box open (06-profiles' tb-btn): it takes the box the same way,
-			// in each page view a page is built from (02's second tab, on a canvas of its own)
+			// in each page view a page is built from (a second tab on a canvas of its own)
 			if (drawnSearch.Count == 0 && this._view.Kind == "page" && Find<ButtonElement>(MagnifierName) is ButtonElement drawnMagnifier && SettingsShell.IsIn(drawnMagnifier, topBar))
 			{
 				drawnSearch.Add(drawnMagnifier);

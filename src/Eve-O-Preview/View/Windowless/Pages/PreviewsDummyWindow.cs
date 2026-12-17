@@ -74,7 +74,7 @@ namespace EveOPreview.View.Windowless.Pages
 			if (this._canvas != null)
 			{
 				GameLogMarkerKind? kind = this.BleedShown();
-				BleedLook? look = kind.HasValue ? BleedLooks.Default.Of(kind.Value) : null;
+				BleedLook? look = kind.HasValue ? StatusLooks.Default.BleedOf(kind.Value) : null;
 				this._canvas.Bleed = look.HasValue ? (look.Value, true, 1.0) : ((BleedLook, bool, double)?)null;
 			}
 

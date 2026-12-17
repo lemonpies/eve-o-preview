@@ -39,10 +39,8 @@ namespace EveOPreview.View
 
 		private bool _isLocationChanged;
 		private bool _isSizeChanged;
-		// The overlay's PaintVersion at its last paint, and the refreshes since it last painted a fading mark
+		// The overlay's PaintVersion at its last paint
 		private int _overlayPaintedVersion = -1;
-		private int _overlayAnimationRefreshes;
-		private const int OVERLAY_ANIMATION_REFRESHES = 3;
 
 		private bool _isCustomMouseModeActive;
 

@@ -1,0 +1,151 @@
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Globalization;
+using System.Linq;
+using System.Windows.Forms;
+using EveOPreview.Configuration;
+using EveOPreview.Configuration.Implementation;
+using EveOPreview.Services;
+using EveOPreview.View.Windowless;
+using EveOPreview.View.Windowless.Pages;
+
+namespace EveOPreview.View
+{
+	// The Previews page's Display card: the preview's shape, size and opacity, the monitor box and its coverage caption. The window keeps the
+	// view's size surface (ThumbnailSize, ThumbnailSizeMonitor, LockThumbnailSizeRatio, SetThumbnailSizeLimitations, ThumbnailsSizeChanged), so
+	// the presenter writes the size as before. The Shape list is the monitors and Custom (B2): a monitor keeps the size at its ratio, Custom at
+	// the size's own; Size moves the width at the shape's ratio (PreviewShapes' rules, the wizard's too)
+	public partial class MainForm
+	{
+		private Size _thumbnailSize = PreviewShapes.DefaultSize;
+		private bool _lockThumbnailSizeRatio;
+		private string _thumbnailSizeMonitor = string.Empty;
+
+		/// <summary>Test seam: the monitors the Shape list offers, in place of Windows' (each its device name, size and whether it is the main one).</summary>
+		internal Func<IReadOnlyList<PreviewMonitor>> PreviewMonitorsSeam { get; set; }
+
+		public Size ThumbnailSize { get => this._thumbnailSize; set { this._thumbnailSize = value; this.ShowPreviewsValues(); } }
+
+		public string ThumbnailSizeMonitor { get => this._thumbnailSizeMonitor; set { this._thumbnailSizeMonitor = value ?? string.Empty; this.ShowPreviewsValues(); } }
+
+		public bool LockThumbnailSizeRatio { get => this._lockThumbnailSizeRatio; set { this._lockThumbnailSizeRatio = value; this.ShowPreviewsValues(); } }
+
+		public Action ThumbnailsSizeChanged { get; set; }
+
+		public void SetThumbnailSizeLimitations(Size minimumSize, Size maximumSize)
+		{
+			this._minimumSize = minimumSize;
+			this._maximumSize = maximumSize;
+			this.ShowPreviewsValues();
+		}
+
+		// The monitors the Shape list offers, the main one first
+		private IReadOnlyList<PreviewShape> PreviewMonitorShapes()
+		{
+			IReadOnlyList<PreviewMonitor> monitors = this.PreviewMonitorsSeam?.Invoke()
+				?? Screen.AllScreens.Select(screen => new PreviewMonitor(screen.DeviceName, screen.Bounds.Size, screen.Primary)).ToList();
+			return PreviewShapes.MonitorShapes(monitors, Screen.PrimaryScreen?.Bounds.Size);
+		}
+
+		// The shape the size has now: the monitor it was chosen for while it keeps that monitor's ratio, else Custom (the list's last row)
+		private int ChosenShape(IReadOnlyList<PreviewShape> monitors)
+		{
+			for (int i = 0; i < monitors.Count; i++)
+			{
+				bool named = string.IsNullOrEmpty(this._thumbnailSizeMonitor) ? i == 0 : string.Equals(monitors[i].MonitorName, this._thumbnailSizeMonitor, StringComparison.OrdinalIgnoreCase);
+				if (named && PreviewShapes.HeightFor(monitors[i].Ratio, this._thumbnailSize.Width) == this._thumbnailSize.Height)
+				{
+					return i;
+				}
+			}
+
+			return monitors.Count;
+		}
+
+		// The ratio Size and a locked box keep: the chosen monitor's, or the size's own for Custom
+		private double SizeRatio(IReadOnlyList<PreviewShape> monitors)
+		{
+			int shape = this.ChosenShape(monitors);
+			return shape < monitors.Count ? monitors[shape].Ratio : (this._thumbnailSize.Height > 0 ? (double)this._thumbnailSize.Width / this._thumbnailSize.Height : 16d / 9d);
+		}
+
+		private void ShowPreviewsSize(PreviewsPage page)
+		{
+			IReadOnlyList<PreviewShape> monitors = this.PreviewMonitorShapes();
+			page.SetShapes(monitors.Select(shape => new Size(shape.Width, shape.Height)).ToList(), this.ChosenShape(monitors));
+			(int low, int high) = PreviewShapes.WidthRange(this.SizeRatio(monitors), this._minimumSize, this._maximumSize);
+			page.SetSlider("sl@b7152342a2", low, Math.Max(low, high), Math.Max(low, Math.Min(Math.Max(low, high), this._thumbnailSize.Width)));
+			page.SetNumber("num#0", Math.Max(1, this._minimumSize.Width), Math.Max(Math.Max(1, this._minimumSize.Width), this._maximumSize.Width), this._thumbnailSize.Width);
+			page.SetNumber("num#1", Math.Max(1, this._minimumSize.Height), Math.Max(Math.Max(1, this._minimumSize.Height), this._maximumSize.Height), this._thumbnailSize.Height);
+			if (page.Built.Elements.TryGetValue("svg#11", out Element lockIcon) && lockIcon is IconElement icon)
+			{
+				icon.Icon = this._lockThumbnailSizeRatio ? Windowless.IconName.Lock : Windowless.IconName.Unlock;
+			}
+
+			int opacity = Math.Max(ThumbnailLimits.OpacityMin, Math.Min(ThumbnailLimits.OpacityMax, ThumbnailLimits.OpacityPercentOf(this._thumbnailOpacity)));
+			page.SetSlider("sl@f0fa69f38b", ThumbnailLimits.OpacityMin, ThumbnailLimits.OpacityMax, opacity);
+			page.Canvas.SetNodeText("sl-val", page.Row(PreviewsPage.OpacityValueRow, opacity.ToString(CultureInfo.CurrentCulture)));
+			Size monitor = monitors.Count > 0 ? new Size(monitors[0].Width, monitors[0].Height) : (Screen.PrimaryScreen?.Bounds.Size ?? new Size(1920, 1080));
+			int percent = PreviewShapes.CoveragePercent(Math.Max(1, this.RunningClientCount()), this._thumbnailSize, monitor);
+			page.Canvas.SetNodeText("mon-cap:bec64192ad", page.Row(PreviewsPage.CoverageRow, percent.ToString(CultureInfo.CurrentCulture)));
+		}
+
+		// The EVE clients running now that show a preview: what the coverage caption counts. A client that is open is counted once
+		internal int RunningClientCount()
+		{
+			return this._characterRows.Count(row => row.IsOpen && !row.HidePreview && (row.Kind != KnownCharacterKind.OtherProgram));
+		}
+
+		private void BindPreviewsSize(PreviewsPage page)
+		{
+			page.ShapeChanged = index =>
+			{
+				IReadOnlyList<PreviewShape> monitors = this.PreviewMonitorShapes();
+				if (index < monitors.Count)
+				{
+					// a monitor: its ratio at the width the size has, held to the limits
+					this._thumbnailSizeMonitor = monitors[index].MonitorName ?? string.Empty;
+					this.SizeEdited(PreviewShapes.ClampKeepingRatio(new Size(this._thumbnailSize.Width, PreviewShapes.HeightFor(monitors[index].Ratio, this._thumbnailSize.Width)), monitors[index].Ratio, this._minimumSize, this._maximumSize));
+				}
+				else
+				{
+					this._thumbnailSizeMonitor = string.Empty;
+					this.SizeEdited(this._thumbnailSize);
+				}
+			};
+			page.SizeChanged = width =>
+			{
+				double ratio = this.SizeRatio(this.PreviewMonitorShapes());
+				this.SizeEdited(PreviewShapes.ClampKeepingRatio(new Size(width, PreviewShapes.HeightFor(ratio, width)), ratio, this._minimumSize, this._maximumSize));
+			};
+			page.PreviewWidthChanged = width => this.BoxEdited(new Size((int)width, this._thumbnailSize.Height), true);
+			page.PreviewHeightChanged = height => this.BoxEdited(new Size(this._thumbnailSize.Width, (int)height), false);
+			page.RatioLockClicked = () => this.PreviewsEdited(() => this._lockThumbnailSizeRatio = !this._lockThumbnailSizeRatio);
+			page.OpacityChanged = percent => this.PreviewsEdited(() => this._thumbnailOpacity = Math.Min(percent / (double)ThumbnailLimits.OpacityMax, 1.00), true);
+		}
+
+		// A typed width or height: with the lock on, the other side follows at the size's ratio; off, the side alone, held to the limits
+		private void BoxEdited(Size typed, bool width)
+		{
+			if (this._lockThumbnailSizeRatio && this._thumbnailSize.Width > 0 && this._thumbnailSize.Height > 0)
+			{
+				double ratio = (double)this._thumbnailSize.Width / this._thumbnailSize.Height;
+				Size kept = width ? new Size(typed.Width, PreviewShapes.HeightFor(ratio, typed.Width)) : new Size((int)Math.Round(typed.Height * ratio), typed.Height);
+				this.SizeEdited(PreviewShapes.ClampKeepingRatio(kept, ratio, this._minimumSize, this._maximumSize));
+				return;
+			}
+
+			this.SizeEdited(PreviewShapes.ClampEach(typed, this._minimumSize, this._maximumSize));
+		}
+
+		// The size chosen: shown, and handed to the presenter, which writes it and tells the previews
+		private void SizeEdited(Size size)
+		{
+			this._thumbnailSize = size;
+			this.ShowPreviewsValues();
+			this.ThumbnailsSizeChanged?.Invoke();
+			this.ApplicationSettingsCoalescedChanged?.Invoke();
+		}
+	}
+}

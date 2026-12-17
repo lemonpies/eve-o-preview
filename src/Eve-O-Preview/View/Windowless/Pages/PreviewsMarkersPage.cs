@@ -148,6 +148,25 @@ namespace EveOPreview.View.Windowless.Pages
 			this.SetStatuses(this._entries, on ? this.SelectedStatus : null);
 		}
 
+		/// <summary>Sets a Strength slider by its id: its range and its value, without raising its Action.</summary>
+		internal void SetSlider(string key, int minimum, int maximum, int position)
+		{
+			SliderElement slider = this.Find<SliderElement>(key);
+			this.Quietly(() =>
+			{
+				slider.Minimum = minimum;
+				slider.Maximum = maximum;
+				slider.Position = position;
+			});
+		}
+
+		/// <summary>Turns a Pulse switch on or off by its id, without raising its Action.</summary>
+		internal void SetToggle(string key, bool on)
+		{
+			ToggleElement toggle = this.Find<ToggleElement>(key);
+			this.Quietly(() => toggle.On = on);
+		}
+
 		/// <summary>The selected status's name row, or null.</summary>
 		internal string SelectedStatus => this._list.SelectedIndex >= 0 && this._list.SelectedIndex < this._entries.Count ? this._entries[this._list.SelectedIndex].NameRow : null;
 
