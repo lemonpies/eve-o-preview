@@ -79,6 +79,7 @@ namespace EveOPreview.View.Windowless.Pages
 		private string _path = string.Empty;
 		private bool _alsoSettings = true;
 		private string _typedName = string.Empty;
+		private readonly Dictionary<string, string> _typedNames = new Dictionary<string, string>();
 		private bool _quiet;
 
 		internal CharactersAddCharacterDialog(string language, LayoutTexts texts, int tab = 0)
@@ -201,7 +202,9 @@ namespace EveOPreview.View.Windowless.Pages
 				rows.Add(TableRow.Band("group:" + group.Key, title));
 				foreach (CharacterImportRowView row in group)
 				{
-					rows.Add(new TableRow(AutomaticKey(row), null, row.Name ?? string.Empty, this.Row(GroupRow, row.Tenant, row.FoundIn), null)
+					// a nameless row's name cell is the box its name is typed in (FillAutomaticRows), no text
+					string name = row.Status == CharacterImportRowStatus.NoName ? null : row.Name ?? string.Empty;
+					rows.Add(new TableRow(AutomaticKey(row), null, name, this.Row(GroupRow, row.Tenant, row.FoundIn), null)
 					{
 						Statuses = new[] { StatusRow(row.Status) },
 					});
@@ -254,12 +257,45 @@ namespace EveOPreview.View.Windowless.Pages
 			return this.Row(FoundRows[form], Count(this._automatic.FileNameCount), Count(this._automatic.FolderCount), Count(characters));
 		}
 
-		// Each row's tick (locked rows ticked and greyed) and a nameless row's typed-name box
+		// Each folder band's tick (ticked while every row it holds is, greyed where all are locked; ticking it ticks or clears its open rows),
+		// each row's tick (locked rows ticked and greyed) and a nameless row's typed-name box (what is typed so far kept over a refill)
 		private void FillAutomaticRows()
 		{
+			foreach (IGrouping<string, CharacterImportRowView> group in this._automatic.Rows.GroupBy(r => r.Tenant + "\n" + r.FoundIn))
+			{
+				List<CharacterImportRowView> held = group.ToList();
+				string key = group.Key;
+				CheckBoxElement band = this.Table.Cell<CheckBoxElement>("group:" + group.Key, 0);
+				if (band != null)
+				{
+					this.Quietly(() => band.Checked = held.All(r => r.Ticked || r.IsLocked));
+					band.Enabled = held.Any(r => !r.IsLocked);
+					this.Wire(band, () => band.CheckedChanged += (sender, e) =>
+					{
+						if (this._quiet)
+						{
+							return;
+						}
+
+						// the rows of the state shown now: a refill keeps the band's elements, wired once
+						foreach (CharacterImportRowView open in this._automatic.Rows.Where(r => r.Tenant + "\n" + r.FoundIn == key && !r.IsLocked))
+						{
+							open.Ticked = band.Checked;
+						}
+
+						this.AutomaticTicksChanged?.Invoke(this._automatic.Rows.Where(r => r.Ticked).Select(r => r.Key).ToList());
+					});
+				}
+			}
+
 			foreach (CharacterImportRowView row in this._automatic.Rows)
 			{
 				string key = AutomaticKey(row);
+				if (row.HasName)
+				{
+					this._typedNames.Remove(key);
+				}
+
 				CheckBoxElement tick = this.Table.Cell<CheckBoxElement>(key, 0);
 				if (tick != null)
 				{
@@ -272,7 +308,13 @@ namespace EveOPreview.View.Windowless.Pages
 							return;
 						}
 
-						row.Ticked = tick.Checked;
+						// the row of the state shown now: a refill keeps the row's elements, wired once
+						CharacterImportRowView shown = this._automatic.Rows.FirstOrDefault(r => AutomaticKey(r) == key);
+						if (shown != null)
+						{
+							shown.Ticked = tick.Checked;
+						}
+
 						this.AutomaticTicksChanged?.Invoke(this._automatic.Rows.Where(r => r.Ticked).Select(r => r.Key).ToList());
 					});
 				}
@@ -281,8 +323,20 @@ namespace EveOPreview.View.Windowless.Pages
 				if (name != null)
 				{
 					name.Placeholder = this.Row(TypeNameRow, row.Id.ToString(CultureInfo.InvariantCulture));
+					if (this._typedNames.TryGetValue(key, out string typed))
+					{
+						this.Quietly(() => name.TextValue = typed);
+					}
+
 					this.Wire(name, () =>
 					{
+						name.ValueChanged += (sender, e) =>
+						{
+							if (!this._quiet)
+							{
+								this._typedNames[key] = name.TextValue;
+							}
+						};
 						name.Box.KeyDown += (sender, e) =>
 						{
 							if (e.KeyCode == Keys.Enter && !string.IsNullOrWhiteSpace(name.TextValue))

@@ -26,6 +26,7 @@ namespace EveOPreview.View
 		private const string ForgetOtherProfilesRow = "0d4023ffcb";
 		private const string RemoveTitleRow = "6715c7c97f";
 		private const string RemoveInGroupsRow = "544dd52a75";
+		private const string RemovePlainRow = "c9318bc7a3";
 		private const string RemoveLastRow = "0e51cb8a5a";
 		private const string CycleGroupNameRow = "d8da6cb829";
 
@@ -292,7 +293,8 @@ namespace EveOPreview.View
 			return this.AskRemoveApplication(entryName, null, program);
 		}
 
-		// "Remove application?" (G2): the cycle groups that hold it and its program's last application said where they apply
+		// "Remove application?" (G2): the cycle groups that hold it, else "Remove {0}" with its name, and its program's last application said
+		// where it applies
 		private bool AskRemoveApplication(string entryName, IReadOnlyList<string> groupNames, string lastOfProgram)
 		{
 			string language = LocalizationExtensions.CurrentLanguage;
@@ -301,6 +303,10 @@ namespace EveOPreview.View
 			{
 				lines.Add(ProfilesPage.Row(RemoveInGroupsRow, language, entryName ?? string.Empty, string.Join(", ", groupNames.Select(g => ProfilesPage.Row(CycleGroupNameRow, language, g)))));
 			}
+			else
+			{
+				lines.Add(ProfilesPage.Row(RemovePlainRow, language, entryName ?? string.Empty));
+			}
 
 			if (!string.IsNullOrEmpty(lastOfProgram))
 			{
@@ -308,7 +314,7 @@ namespace EveOPreview.View
 			}
 
 			string title = ProfilesPage.Row(RemoveTitleRow, language);
-			return this.AskQuestion(ProfilesPage.ResetToDefaultsDialog(language, title, lines.Count > 0 ? string.Join(" ", lines) : title,
+			return this.AskQuestion(ProfilesPage.ResetToDefaultsDialog(language, title, string.Join(" ", lines),
 				ProfilesPage.Row(RemoveRow, language), ProfilesPage.Row(CancelRow, language)));
 		}
 
