@@ -138,6 +138,13 @@ namespace EveOPreview.View
 				return;
 			}
 
+			if (MainForm.SearchItemOf(entry.PageName) == SettingsShell.CycleGroupsItem)
+			{
+				// A setting of the selected cycle group: the Cycle groups item comes to the front with its control focused
+				this.ShowCycleGroupsWindow(-1, setting.ControlName);
+				return;
+			}
+
 			int pageIndex = this.SearchPageIndex(entry.PageName);
 			if (pageIndex < 0)
 			{
@@ -159,8 +166,8 @@ namespace EveOPreview.View
 
 			if (setting.WindowName != null)
 			{
-				// A setting inside one of the small windows of the Characters page, or the Setup page's Preferences and look or EVE-O files
-				// and logs window: the page is open behind, the window opens on top of it with the control focused
+				// A setting inside the Setup page's Preferences and look or EVE-O files and logs window: the page is open behind, the window
+				// opens on top of it with the control focused
 				this.ShowSearchWindow(setting);
 				return;
 			}
@@ -248,10 +255,6 @@ namespace EveOPreview.View
 			if (setting.WindowName == SettingControlEntry.LoginScreensWindow)
 			{
 				this.ShowLoginScreensWindow(setting.ControlName);
-			}
-			else if (setting.WindowName == SettingControlEntry.CycleGroupsWindow)
-			{
-				this.ShowCycleGroupsWindow(-1, setting.ControlName);
 			}
 			else if (setting.WindowName == SettingControlEntry.PreferencesWindow)
 			{
@@ -353,13 +356,15 @@ namespace EveOPreview.View
 		// The side-menu item a setting's page stands under: the Profiles card's two settings keep the page name they were registered on
 		// (ProfilesTabPage, which the drawn page 06 replaced) and stand under the Profiles item (06 B46); the Intel page's settings keep
 		// theirs (IntelTabPage, which the drawn page 05 replaced) and stand under the Intel item (05 D48); the Previews page's theirs
-		// (ThumbnailTabPage, which the drawn Previews page replaced) and stand under the Previews item
+		// (ThumbnailTabPage, which the drawn Previews page replaced) and stand under the Previews item; the drawn Cycle groups page's stand
+		// under the Cycle groups item
 		private static int SearchItemOf(string pageName)
 		{
 			return string.Equals(pageName, MainForm.ProfileGeneralTab, StringComparison.Ordinal) ? SettingsShell.GeneralItem
 				: string.Equals(pageName, MainForm.ProfilesSearchPageName, StringComparison.Ordinal) ? SettingsShell.ProfilesItem
 				: string.Equals(pageName, MainForm.IntelPage, StringComparison.Ordinal) ? SettingsShell.IntelItem
 				: string.Equals(pageName, SettingControls.PreviewsPageName, StringComparison.Ordinal) ? SettingsShell.PreviewsItem
+				: string.Equals(pageName, SettingControls.CycleGroupsPageName, StringComparison.Ordinal) ? SettingsShell.CycleGroupsItem
 				: SettingsShell.ItemOf(pageName);
 		}
 
