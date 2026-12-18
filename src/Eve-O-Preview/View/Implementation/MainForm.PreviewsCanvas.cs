@@ -219,9 +219,10 @@ namespace EveOPreview.View
 			this._gameLogReport = report ?? GameLogReport.NotReading;
 		}
 
-		// The Dummy preview opens: its parts stand where the window keeps their places, and a part dragged moves its place
+		// The Dummy preview opens: the cycle group mark on it (D9), its parts where the window keeps their places, and a part dragged moves its place
 		private void DummyOpening(PreviewsDummyWindow dummy)
 		{
+			dummy.ShowCycleMark();
 			this.ShowDummyPlaces(dummy);
 			if (dummy.DummyCanvas != null)
 			{
@@ -238,7 +239,8 @@ namespace EveOPreview.View
 				return;
 			}
 
-			foreach (Element part in canvas.Parts)
+			// a copy: placing a part reorders the canvas's parts
+			foreach (Element part in canvas.Parts.ToList())
 			{
 				ZoomAnchor? place = this.PlaceOfDummyPart(canvas, part);
 				if (place.HasValue)

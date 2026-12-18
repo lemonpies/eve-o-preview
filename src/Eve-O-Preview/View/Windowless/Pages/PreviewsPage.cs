@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
 using System.Text.RegularExpressions;
+using EveOPreview.View.Windowless.Layout;
 
 namespace EveOPreview.View.Windowless.Pages
 {
@@ -63,6 +64,22 @@ namespace EveOPreview.View.Windowless.Pages
 		internal const ViewZoomAnchor MarkersDefaultPlace = ViewZoomAnchor.C;
 
 		private static readonly Regex Markers = new Regex(@"\{/?\d+/?\}", RegexOptions.Compiled);
+
+		// The picked image (B13): the file box the greyed record's excerpt draws after a file is picked, its name and its clear button, on the
+		// Overwrite row before Choose file…; hidden while no file is picked
+		internal const string PickedFileRecord = "02-previews-greyed-states-and-picked-file";
+		private const string PickedFileBox = "file-tb#0";
+		private const string OverwriteRow = "frow#4";
+		private const string FileLabel = "mut-lab:2c3cafa4db";
+
+		// The Overwrite row's Color and File labels, greyed with the row (the greyed record's Overwrite states: .mut-lab.dis)
+		private static readonly string[] OverwriteLabels = { "mut-lab:1d0c8304ba", PreviewsPage.FileLabel };
+		private Element _pickedFile;
+		private Element _pickedFileName;
+		private ButtonElement _clearFileButton;
+
+		/// <summary>The picked file's x clicked: the window clears the picked image.</summary>
+		internal Action ClearFileClicked { get; set; }
 
 		/// <summary>An approved row in the canvas's language, its slots filled and its markers gone.</summary>
 		internal string Row(string key, params string[] args)
@@ -156,7 +173,7 @@ namespace EveOPreview.View.Windowless.Pages
 		}
 
 		/// <summary>
-		/// The greyed rules: Overwrite previews' colour tile and Choose… while it is unticked (B11, B12), Zoom and Direction while Enable zoom on
+		/// The greyed rules: Overwrite previews' labels, colour tile, picked file and Choose… while it is unticked (B10 to B13), Zoom and Direction while Enable zoom on
 		/// hover is unticked (C14), and each overlay component's controls while its box is unticked (D14)
 		/// </summary>
 		internal void ShowStates()
@@ -164,6 +181,19 @@ namespace EveOPreview.View.Windowless.Pages
 			bool overwrite = this._overwritePreviewsCheckBox.Checked;
 			this._overwriteColorColorTile.Enabled = overwrite;
 			this._chooseFileButton.Enabled = overwrite;
+			foreach (string label in PreviewsPage.OverwriteLabels)
+			{
+				this.Built.Elements[label].Enabled = overwrite;
+			}
+
+			if (this._pickedFile != null)
+			{
+				foreach (Element part in this._pickedFile.Descendants())
+				{
+					part.Enabled = overwrite;
+				}
+			}
+
 			bool zoom = this._zoomEnabledCheckBox.Checked;
 			this._zoomFactorDropDown.Enabled = zoom;
 			this._zoomDirectionDropDown.Enabled = zoom;
@@ -209,6 +239,7 @@ namespace EveOPreview.View.Windowless.Pages
 			this.NameTiles(this._labelCheckBox, this._labelFontColorColorTile, this._labelEdgeColorColorTile);
 			this._activeColorColorTile.ScreenReaderName = this._activeClientCheckBox.Text + " " + this.Row(PreviewsPage.ColorRow);
 
+			this.AttachPickedFile();
 			this._overwritePreviewsCheckBox.CheckedChanged += (sender, e) => this.ShowStates();
 			this._zoomEnabledCheckBox.CheckedChanged += (sender, e) => this.ShowStates();
 			foreach ((CheckBoxElement box, _) in this.ComponentRows())
@@ -216,6 +247,31 @@ namespace EveOPreview.View.Windowless.Pages
 				box.CheckedChanged += (sender, e) => this.ShowStates();
 			}
 
+			this.ShowStates();
+		}
+
+		// The picked file's box from its record (PageFromData.Attach), hidden until a file is picked; its x named for a screen reader (719ea396ad)
+		private void AttachPickedFile()
+		{
+			ElementData donor = LayoutData.Load(PreviewsPage.PickedFileRecord).View("excerpt-1").Elements.First(e => e.Key == PreviewsPage.PickedFileBox);
+			this._pickedFile = PageFromData.Attach(this.Canvas, this.Built, donor, PreviewsPage.OverwriteRow, PreviewsPage.FileLabel);
+			this._pickedFileName = this._pickedFile.Descendants().OfType<LabelElement>().First();
+			this._clearFileButton = this._pickedFile.Descendants().OfType<ButtonElement>().First();
+			this._clearFileButton.ScreenReaderName = this.Row("719ea396ad");
+			this._clearFileButton.Clicked += (sender, e) => this.Raise(() => this.ClearFileClicked?.Invoke());
+		}
+
+		/// <summary>Shows the picked image's file name in its box, or hides the box when none is picked (empty).</summary>
+		internal void SetPickedFile(string path)
+		{
+			bool picked = !string.IsNullOrEmpty(path);
+			if (picked)
+			{
+				string name = System.IO.Path.GetFileName(path);
+				this.Canvas.SetNodeText(this._pickedFileName.Name, name, name);
+			}
+
+			this._pickedFile.Visible = picked;
 			this.ShowStates();
 		}
 

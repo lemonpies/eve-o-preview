@@ -30,6 +30,11 @@ namespace EveOPreview.View.Windowless.Pages
 
 		private const string SymbolsKey = "dprev-syms";
 
+		// The cycle group record's Dummy view that draws the mark beside the status markers in the middle cell, and the mark's key
+		private const string CycleRecord = "02-previews-dummy-preview-and-cycle-group-indicator";
+		private const string CycleView = "dialog-dummy-preview-darkcenter-40-px-mark-side-by-side-with-";
+		private const string CycleMarkKey = "dprev-cyc";
+
 		// The symbols the given view draws in its symbol block, by the chip whose symbol each is
 		private readonly Dictionary<string, Element> _symbols = new Dictionary<string, Element>();
 		private NineCellElement _canvas;
@@ -79,6 +84,30 @@ namespace EveOPreview.View.Windowless.Pages
 			}
 
 			this.Canvas.LayOut();
+		}
+
+		/// <summary>
+		/// The cycle group mark on the Dummy (D9), shown: the view's own where it draws one, else the one the cycle group record draws beside
+		/// the status markers, put on the canvas (PageFromData.Attach) as a part of its own; null where the window has no Dummy canvas
+		/// </summary>
+		internal Element ShowCycleMark()
+		{
+			if (this._canvas == null)
+			{
+				return null;
+			}
+
+			Element mark = this._canvas.Parts.FirstOrDefault(p => this._canvas.KindOf(p) == NinePart.CycleMark);
+			if (mark == null)
+			{
+				ElementData donor = LayoutData.Load(PreviewsDummyWindow.CycleRecord).View(PreviewsDummyWindow.CycleView).Elements.First(e => e.Key == PreviewsDummyWindow.CycleMarkKey);
+				string canvas = this.View.Elements.First(e => NineCellElement.PartOf(e) == null && (" " + e.Classes + " ").Contains(" " + NineCellElement.CanvasClass + " ", StringComparison.Ordinal)).Key;
+				mark = PageFromData.Attach(this.Canvas, this.Built, donor, canvas, PreviewsDummyWindow.SymbolsKey);
+			}
+
+			mark.Visible = true;
+			this.Canvas.LayOut();
+			return mark;
 		}
 
 		private partial void Bound()

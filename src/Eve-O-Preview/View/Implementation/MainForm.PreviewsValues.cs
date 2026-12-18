@@ -140,6 +140,7 @@ namespace EveOPreview.View
 				this.ShowPreviewsSize(page);
 				page.SetChecked("ck#0", this._preventPreviews);
 				page.SetColor("sw", this._preventPreviewColor);
+				page.SetPickedFile(this._preventPreviewImage);
 				page.SetChecked("ck@616ae7c8fd", this._showThumbnailFrames);
 				page.SetChecked("ck#1", this._showThumbnailsAlwaysOnTop);
 				page.SetChecked("ck#2", this._hideActiveClientThumbnail);
@@ -195,6 +196,11 @@ namespace EveOPreview.View
 			page.OverwritePreviewsChanged = value => this.PreviewsEdited(() => this._preventPreviews = value);
 			page.OverwriteColorClicked = () => this.PickColor(this._preventPreviewColor, color => this.PreviewsEdited(() => this._preventPreviewColor = color));
 			page.ChooseFileClicked = this.ChoosePreventPreviewImage;
+			page.ClearFileClicked = () => this.PreviewsEdited(() =>
+			{
+				this._preventPreviewImage = string.Empty;
+				this.ShowPreviewsValues();
+			});
 			page.ShowFramesChanged = value => this.PreviewsEdited(() => this._showThumbnailFrames = value);
 			page.AlwaysOnTopChanged = value => this.PreviewsEdited(() => this._showThumbnailsAlwaysOnTop = value);
 			page.HideActiveChanged = value => this.PreviewsEdited(() => this._hideActiveClientThumbnail = value);
