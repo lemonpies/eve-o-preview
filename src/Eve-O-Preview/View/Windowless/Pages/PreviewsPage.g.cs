@@ -112,14 +112,6 @@ namespace EveOPreview.View.Windowless.Pages
 
 		private readonly NumberBoxElement _labelEdgeNumberBox;
 
-		private readonly CheckBoxElement _activeClientCheckBox;
-
-		private readonly SliderElement _activeSizeSlider;
-
-		private readonly DropDownElement _activeStyleDropDown;
-
-		private readonly ColorTileElement _activeColorColorTile;
-
 		private readonly CheckBoxElement _statusMarkersCheckBox;
 
 		private readonly SliderElement _markersSizeSlider;
@@ -129,6 +121,14 @@ namespace EveOPreview.View.Windowless.Pages
 		private readonly ButtonElement _customLogFolderButton;
 
 		private readonly DropDownElement _cycleGroupPositionDropDown;
+
+		private readonly CheckBoxElement _activeClientCheckBox;
+
+		private readonly ColorTileElement _activeColorColorTile;
+
+		private readonly SliderElement _activeSizeSlider;
+
+		private readonly DropDownElement _activeStyleDropDown;
 
 		private bool _quiet;
 
@@ -142,7 +142,7 @@ namespace EveOPreview.View.Windowless.Pages
 			this._tabTabStrip = this.Find<TabStripElement>("tabstrip");
 			this._openDummyButton = this.Find<ButtonElement>("tab-dummy");
 			this._shapeDropDown = this.Find<DropDownElement>("cmb@ea5c1a20b7");
-			this._sizeSlider = this.Find<SliderElement>("sl@b7152342a2");
+			this._sizeSlider = this.Find<SliderElement>("sl@b7152342a2#0");
 			this._previewWidthNumberBox = this.Find<NumberBoxElement>("num#0");
 			this._previewHeightNumberBox = this.Find<NumberBoxElement>("num#1");
 			this._ratioLockButton = this.Find<ButtonElement>("btn.ico");
@@ -185,15 +185,15 @@ namespace EveOPreview.View.Windowless.Pages
 			this._labelFontColorColorTile = this.Find<ColorTileElement>("sw@74341e3c27#0");
 			this._labelEdgeColorColorTile = this.Find<ColorTileElement>("sw@74341e3c27#1");
 			this._labelEdgeNumberBox = this.Find<NumberBoxElement>("num@74341e3c27");
-			this._activeClientCheckBox = this.Find<CheckBoxElement>("ck#13");
-			this._activeSizeSlider = this.Find<SliderElement>("sl@ee67391c09");
-			this._activeStyleDropDown = this.Find<DropDownElement>("cmb@ee67391c09");
-			this._activeColorColorTile = this.Find<ColorTileElement>("sw@ee67391c09");
-			this._statusMarkersCheckBox = this.Find<CheckBoxElement>("ck#14");
+			this._statusMarkersCheckBox = this.Find<CheckBoxElement>("ck@6463020d7a");
 			this._markersSizeSlider = this.Find<SliderElement>("sl@f1dc927c9e");
 			this._markersPositionDropDown = this.Find<DropDownElement>("cmb@f1dc927c9e");
 			this._customLogFolderButton = this.Find<ButtonElement>("btn:c3c9225b03");
 			this._cycleGroupPositionDropDown = this.Find<DropDownElement>("cmb@6463020d7a");
+			this._activeClientCheckBox = this.Find<CheckBoxElement>("ck@1d0c8304ba");
+			this._activeColorColorTile = this.Find<ColorTileElement>("sw@1d0c8304ba");
+			this._activeSizeSlider = this.Find<SliderElement>("sl@b7152342a2#1");
+			this._activeStyleDropDown = this.Find<DropDownElement>("cmb@b7152342a2");
 			this._tabTabStrip.SelectionChanged += (sender, e) => this.Raise(() => this.TabChanged?.Invoke(this._tabTabStrip.SelectedIndex));
 			this._openDummyButton.Clicked += (sender, e) => this.Raise(() => this.OpenDummyClicked?.Invoke());
 			this._shapeDropDown.SelectionChanged += (sender, e) => this.Raise(() => this.ShapeChanged?.Invoke(this._shapeDropDown.SelectedIndex));
@@ -240,15 +240,15 @@ namespace EveOPreview.View.Windowless.Pages
 			this._labelFontColorColorTile.Clicked += (sender, e) => this.Raise(() => this.LabelFontColorClicked?.Invoke());
 			this._labelEdgeColorColorTile.Clicked += (sender, e) => this.Raise(() => this.LabelEdgeColorClicked?.Invoke());
 			this._labelEdgeNumberBox.NumberChanged += (sender, e) => this.Raise(() => this.LabelEdgeChanged?.Invoke(this._labelEdgeNumberBox.Number));
-			this._activeClientCheckBox.CheckedChanged += (sender, e) => this.Raise(() => this.ActiveClientChanged?.Invoke(this._activeClientCheckBox.Checked));
-			this._activeSizeSlider.PositionChanged += (sender, e) => this.Raise(() => this.ActiveSizeChanged?.Invoke(this._activeSizeSlider.Position));
-			this._activeStyleDropDown.SelectionChanged += (sender, e) => this.Raise(() => this.ActiveStyleChanged?.Invoke(this._activeStyleDropDown.SelectedIndex));
-			this._activeColorColorTile.Clicked += (sender, e) => this.Raise(() => this.ActiveColorClicked?.Invoke());
 			this._statusMarkersCheckBox.CheckedChanged += (sender, e) => this.Raise(() => this.StatusMarkersChanged?.Invoke(this._statusMarkersCheckBox.Checked));
 			this._markersSizeSlider.PositionChanged += (sender, e) => this.Raise(() => this.MarkersSizeChanged?.Invoke(this._markersSizeSlider.Position));
 			this._markersPositionDropDown.SelectionChanged += (sender, e) => this.Raise(() => this.MarkersPositionChanged?.Invoke(this._markersPositionDropDown.SelectedIndex));
 			this._customLogFolderButton.Clicked += (sender, e) => this.Raise(() => this.CustomLogFolderClicked?.Invoke());
 			this._cycleGroupPositionDropDown.SelectionChanged += (sender, e) => this.Raise(() => this.CycleGroupPositionChanged?.Invoke(this._cycleGroupPositionDropDown.SelectedIndex));
+			this._activeClientCheckBox.CheckedChanged += (sender, e) => this.Raise(() => this.ActiveClientChanged?.Invoke(this._activeClientCheckBox.Checked));
+			this._activeColorColorTile.Clicked += (sender, e) => this.Raise(() => this.ActiveColorClicked?.Invoke());
+			this._activeSizeSlider.PositionChanged += (sender, e) => this.Raise(() => this.ActiveSizeChanged?.Invoke(this._activeSizeSlider.Position));
+			this._activeStyleDropDown.SelectionChanged += (sender, e) => this.Raise(() => this.ActiveStyleChanged?.Invoke(this._activeStyleDropDown.SelectedIndex));
 			this.Bound();
 		}
 
@@ -270,7 +270,7 @@ namespace EveOPreview.View.Windowless.Pages
 		/// <summary>cmb@ea5c1a20b7 its value changed by the user.</summary>
 		internal Action<int> ShapeChanged { get; set; }
 
-		/// <summary>sl@b7152342a2 its value changed by the user.</summary>
+		/// <summary>sl@b7152342a2#0 its value changed by the user.</summary>
 		internal Action<int> SizeChanged { get; set; }
 
 		/// <summary>num#0 its value changed by the user.</summary>
@@ -399,19 +399,7 @@ namespace EveOPreview.View.Windowless.Pages
 		/// <summary>num@74341e3c27 its value changed by the user.</summary>
 		internal Action<decimal> LabelEdgeChanged { get; set; }
 
-		/// <summary>ck#13 its value changed by the user.</summary>
-		internal Action<bool> ActiveClientChanged { get; set; }
-
-		/// <summary>sl@ee67391c09 its value changed by the user.</summary>
-		internal Action<int> ActiveSizeChanged { get; set; }
-
-		/// <summary>cmb@ee67391c09 its value changed by the user.</summary>
-		internal Action<int> ActiveStyleChanged { get; set; }
-
-		/// <summary>sw@ee67391c09 clicked.</summary>
-		internal Action ActiveColorClicked { get; set; }
-
-		/// <summary>ck#14 its value changed by the user.</summary>
+		/// <summary>ck@6463020d7a its value changed by the user.</summary>
 		internal Action<bool> StatusMarkersChanged { get; set; }
 
 		/// <summary>sl@f1dc927c9e its value changed by the user.</summary>
@@ -425,6 +413,18 @@ namespace EveOPreview.View.Windowless.Pages
 
 		/// <summary>cmb@6463020d7a its value changed by the user.</summary>
 		internal Action<int> CycleGroupPositionChanged { get; set; }
+
+		/// <summary>ck@1d0c8304ba its value changed by the user.</summary>
+		internal Action<bool> ActiveClientChanged { get; set; }
+
+		/// <summary>sw@1d0c8304ba clicked.</summary>
+		internal Action ActiveColorClicked { get; set; }
+
+		/// <summary>sl@b7152342a2#1 its value changed by the user.</summary>
+		internal Action<int> ActiveSizeChanged { get; set; }
+
+		/// <summary>cmb@b7152342a2 its value changed by the user.</summary>
+		internal Action<int> ActiveStyleChanged { get; set; }
 
 		/// <summary>The texts span:6d7ea191cf shows: the drawn one, or the text a state names (the spec's texts row).</summary>
 		internal enum FooterStatusState

@@ -169,11 +169,11 @@ namespace EveOPreview.Configuration.Implementation
 			this.GameLogStatusBleedPulse = true;
 			this.GameLogDecloakEffect = false;
 			// The Status markers tab's new boxes: a Bleed box ticked where the status bled before, every other unticked; the symbol pulses
-			// in the Dummy preview; the bleeds' reach and strength the look they had before; the drawn order and colours (null, Its own)
+			// in the Dummy preview; the bleeds' reach and strength the look they had before; the drawn order and colours (null, each status's own)
 			foreach (StatusMarkerRow row in StatusMarkerRows.All)
 			{
 				row.SetSymbolColor(this, row.Drawn);
-				row.SetBleedColor(this, StatusBleedColor.ItsOwn);
+				row.SetBleedColor(this, null);
 			}
 
 			this.GameLogWarpScrambleBleed = true;

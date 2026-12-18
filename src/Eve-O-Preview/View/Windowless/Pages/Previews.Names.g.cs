@@ -36,7 +36,7 @@ namespace EveOPreview.View.Windowless.Pages
 			/// <summary>DropDown in page</summary>
 			internal const string CmbEa5c1a20b7 = "cmb@ea5c1a20b7";
 			/// <summary>Slider in page</summary>
-			internal const string SlB7152342a2 = "sl@b7152342a2";
+			internal const string SlB7152342a20 = "sl@b7152342a2#0";
 			/// <summary>NumberBox in page</summary>
 			internal const string Num0 = "num#0";
 			/// <summary>NumberBox in page</summary>
@@ -122,15 +122,7 @@ namespace EveOPreview.View.Windowless.Pages
 			/// <summary>NumberBox in page</summary>
 			internal const string Num74341e3c27 = "num@74341e3c27";
 			/// <summary>CheckBox in page</summary>
-			internal const string Ck13 = "ck#13";
-			/// <summary>Slider in page</summary>
-			internal const string SlEe67391c09 = "sl@ee67391c09";
-			/// <summary>DropDown in page</summary>
-			internal const string CmbEe67391c09 = "cmb@ee67391c09";
-			/// <summary>ColorTile in page</summary>
-			internal const string SwEe67391c09 = "sw@ee67391c09";
-			/// <summary>CheckBox in page</summary>
-			internal const string Ck14 = "ck#14";
+			internal const string Ck6463020d7a = "ck@6463020d7a";
 			/// <summary>Slider in page</summary>
 			internal const string SlF1dc927c9e = "sl@f1dc927c9e";
 			/// <summary>DropDown in page</summary>
@@ -139,6 +131,14 @@ namespace EveOPreview.View.Windowless.Pages
 			internal const string BtnCustomLogFolder = "btn:c3c9225b03";
 			/// <summary>DropDown in page</summary>
 			internal const string Cmb6463020d7a = "cmb@6463020d7a";
+			/// <summary>CheckBox in page</summary>
+			internal const string Ck1d0c8304ba = "ck@1d0c8304ba";
+			/// <summary>ColorTile in page</summary>
+			internal const string Sw1d0c8304ba = "sw@1d0c8304ba";
+			/// <summary>Slider in page</summary>
+			internal const string SlB7152342a21 = "sl@b7152342a2#1";
+			/// <summary>DropDown in page</summary>
+			internal const string CmbB7152342a2 = "cmb@b7152342a2";
 			/// <summary>Slider in page-1b-default-minimum-size-930-560-px-tab-2</summary>
 			internal const string SlC032adc1ff = "sl@c032adc1ff";
 			/// <summary>Slider in page-1b-default-minimum-size-930-560-px-tab-2</summary>
@@ -151,56 +151,58 @@ namespace EveOPreview.View.Windowless.Pages
 			internal const string StRows = "st-rows";
 			/// <summary>ListRow in page-1b-default-minimum-size-930-560-px-tab-2</summary>
 			internal const string StRow0 = "st-row#0";
-			/// <summary>DropDown in page-1b-default-minimum-size-930-560-px-tab-2</summary>
-			internal const string CmbSm0 = "cmb.sm#0";
+			/// <summary>ColorTile in page-1b-default-minimum-size-930-560-px-tab-2</summary>
+			internal const string Sw0 = "sw#0";
 			/// <summary>Button in page-1b-default-minimum-size-930-560-px-tab-2</summary>
 			internal const string BtnMv0 = "btn.mv#0";
 			/// <summary>Button in page-1b-default-minimum-size-930-560-px-tab-2</summary>
 			internal const string BtnMv1 = "btn.mv#1";
 			/// <summary>ListRow in page-1b-default-minimum-size-930-560-px-tab-2</summary>
 			internal const string StRowAlt0 = "st-row.alt#0";
-			/// <summary>DropDown in page-1b-default-minimum-size-930-560-px-tab-2</summary>
-			internal const string CmbSm1 = "cmb.sm#1";
+			/// <summary>ColorTile in page-1b-default-minimum-size-930-560-px-tab-2</summary>
+			internal const string Sw1 = "sw#1";
 			/// <summary>Button in page-1b-default-minimum-size-930-560-px-tab-2</summary>
 			internal const string BtnMv2 = "btn.mv#2";
 			/// <summary>Button in page-1b-default-minimum-size-930-560-px-tab-2</summary>
 			internal const string BtnMv3 = "btn.mv#3";
 			/// <summary>ListRow in page-1b-default-minimum-size-930-560-px-tab-2</summary>
 			internal const string StRow1 = "st-row#1";
-			/// <summary>DropDown in page-1b-default-minimum-size-930-560-px-tab-2</summary>
-			internal const string CmbSm2 = "cmb.sm#2";
+			/// <summary>ColorTile in page-1b-default-minimum-size-930-560-px-tab-2</summary>
+			internal const string Sw2 = "sw#2";
 			/// <summary>Button in page-1b-default-minimum-size-930-560-px-tab-2</summary>
 			internal const string BtnMv4 = "btn.mv#4";
 			/// <summary>Button in page-1b-default-minimum-size-930-560-px-tab-2</summary>
 			internal const string BtnMv5 = "btn.mv#5";
 			/// <summary>ListRow in page-1b-default-minimum-size-930-560-px-tab-2</summary>
 			internal const string StRow2 = "st-row#2";
-			/// <summary>DropDown in page-1b-default-minimum-size-930-560-px-tab-2</summary>
-			internal const string CmbSm3 = "cmb.sm#3";
+			/// <summary>ColorTile in page-1b-default-minimum-size-930-560-px-tab-2</summary>
+			internal const string Sw3 = "sw#3";
 			/// <summary>Button in page-1b-default-minimum-size-930-560-px-tab-2</summary>
 			internal const string BtnMv6 = "btn.mv#6";
 			/// <summary>Button in page-1b-default-minimum-size-930-560-px-tab-2</summary>
 			internal const string BtnMv7 = "btn.mv#7";
 			/// <summary>ListRow in page-1b-default-minimum-size-930-560-px-tab-2</summary>
 			internal const string StRow3 = "st-row#3";
-			/// <summary>DropDown in page-1b-default-minimum-size-930-560-px-tab-2</summary>
-			internal const string CmbSm4 = "cmb.sm#4";
+			/// <summary>ColorTile in page-1b-default-minimum-size-930-560-px-tab-2</summary>
+			internal const string Sw4 = "sw#4";
 			/// <summary>Button in page-1b-default-minimum-size-930-560-px-tab-2</summary>
 			internal const string BtnMv8 = "btn.mv#8";
 			/// <summary>Button in page-1b-default-minimum-size-930-560-px-tab-2</summary>
 			internal const string BtnMv9 = "btn.mv#9";
 			/// <summary>ListRow in page-1b-default-minimum-size-930-560-px-tab-2</summary>
 			internal const string StRowAlt1 = "st-row.alt#1";
-			/// <summary>DropDown in page-1b-default-minimum-size-930-560-px-tab-2</summary>
-			internal const string CmbSm5 = "cmb.sm#5";
+			/// <summary>ColorTile in page-1b-default-minimum-size-930-560-px-tab-2</summary>
+			internal const string Sw5 = "sw#5";
 			/// <summary>Button in page-1b-default-minimum-size-930-560-px-tab-2</summary>
 			internal const string BtnMv10 = "btn.mv#10";
 			/// <summary>Button in page-1b-default-minimum-size-930-560-px-tab-2</summary>
 			internal const string BtnMv11 = "btn.mv#11";
 			/// <summary>ListRow in page-1b-default-minimum-size-930-560-px-tab-2</summary>
 			internal const string StRow4 = "st-row#4";
-			/// <summary>DropDown in page-1b-default-minimum-size-930-560-px-tab-2</summary>
-			internal const string CmbSm6 = "cmb.sm#6";
+			/// <summary>CheckBox in page-1b-default-minimum-size-930-560-px-tab-2</summary>
+			internal const string Ck13 = "ck#13";
+			/// <summary>ColorTile in page-1b-default-minimum-size-930-560-px-tab-2</summary>
+			internal const string Sw6 = "sw#6";
 			/// <summary>Button in page-1b-default-minimum-size-930-560-px-tab-2</summary>
 			internal const string BtnMv12 = "btn.mv#12";
 			/// <summary>Button in page-1b-default-minimum-size-930-560-px-tab-2</summary>
@@ -208,9 +210,11 @@ namespace EveOPreview.View.Windowless.Pages
 			/// <summary>ListRow in page-1b-default-minimum-size-930-560-px-tab-2</summary>
 			internal const string StRowAlt2 = "st-row.alt#2";
 			/// <summary>CheckBox in page-1b-default-minimum-size-930-560-px-tab-2</summary>
+			internal const string Ck14 = "ck#14";
+			/// <summary>CheckBox in page-1b-default-minimum-size-930-560-px-tab-2</summary>
 			internal const string Ck15 = "ck#15";
-			/// <summary>DropDown in page-1b-default-minimum-size-930-560-px-tab-2</summary>
-			internal const string CmbSm7 = "cmb.sm#7";
+			/// <summary>ColorTile in page-1b-default-minimum-size-930-560-px-tab-2</summary>
+			internal const string Sw7 = "sw#7";
 			/// <summary>Button in page-1b-default-minimum-size-930-560-px-tab-2</summary>
 			internal const string BtnMv14 = "btn.mv#14";
 			/// <summary>Button in page-1b-default-minimum-size-930-560-px-tab-2</summary>
@@ -221,8 +225,8 @@ namespace EveOPreview.View.Windowless.Pages
 			internal const string Ck16 = "ck#16";
 			/// <summary>CheckBox in page-1b-default-minimum-size-930-560-px-tab-2</summary>
 			internal const string Ck17 = "ck#17";
-			/// <summary>DropDown in page-1b-default-minimum-size-930-560-px-tab-2</summary>
-			internal const string CmbSm8 = "cmb.sm#8";
+			/// <summary>ColorTile in page-1b-default-minimum-size-930-560-px-tab-2</summary>
+			internal const string Sw8 = "sw#8";
 			/// <summary>Button in page-1b-default-minimum-size-930-560-px-tab-2</summary>
 			internal const string BtnMv16 = "btn.mv#16";
 			/// <summary>Button in page-1b-default-minimum-size-930-560-px-tab-2</summary>
@@ -233,8 +237,8 @@ namespace EveOPreview.View.Windowless.Pages
 			internal const string Ck18 = "ck#18";
 			/// <summary>CheckBox in page-1b-default-minimum-size-930-560-px-tab-2</summary>
 			internal const string Ck19 = "ck#19";
-			/// <summary>DropDown in page-1b-default-minimum-size-930-560-px-tab-2</summary>
-			internal const string CmbSm9 = "cmb.sm#9";
+			/// <summary>ColorTile in page-1b-default-minimum-size-930-560-px-tab-2</summary>
+			internal const string Sw9 = "sw#9";
 			/// <summary>Button in page-1b-default-minimum-size-930-560-px-tab-2</summary>
 			internal const string BtnMv18 = "btn.mv#18";
 			/// <summary>Button in page-1b-default-minimum-size-930-560-px-tab-2</summary>
@@ -245,8 +249,8 @@ namespace EveOPreview.View.Windowless.Pages
 			internal const string Ck20 = "ck#20";
 			/// <summary>CheckBox in page-1b-default-minimum-size-930-560-px-tab-2</summary>
 			internal const string Ck21 = "ck#21";
-			/// <summary>DropDown in page-1b-default-minimum-size-930-560-px-tab-2</summary>
-			internal const string CmbSm10 = "cmb.sm#10";
+			/// <summary>ColorTile in page-1b-default-minimum-size-930-560-px-tab-2</summary>
+			internal const string Sw10 = "sw#10";
 			/// <summary>Button in page-1b-default-minimum-size-930-560-px-tab-2</summary>
 			internal const string BtnMv20 = "btn.mv#20";
 			/// <summary>Button in page-1b-default-minimum-size-930-560-px-tab-2</summary>
@@ -257,8 +261,8 @@ namespace EveOPreview.View.Windowless.Pages
 			internal const string Ck22 = "ck#22";
 			/// <summary>CheckBox in page-1b-default-minimum-size-930-560-px-tab-2</summary>
 			internal const string Ck23 = "ck#23";
-			/// <summary>DropDown in page-1b-default-minimum-size-930-560-px-tab-2</summary>
-			internal const string CmbSm11 = "cmb.sm#11";
+			/// <summary>ColorTile in page-1b-default-minimum-size-930-560-px-tab-2</summary>
+			internal const string Sw11 = "sw#11";
 			/// <summary>Button in page-1b-default-minimum-size-930-560-px-tab-2</summary>
 			internal const string BtnMv22 = "btn.mv#22";
 			/// <summary>Button in page-1b-default-minimum-size-930-560-px-tab-2</summary>
@@ -307,8 +311,8 @@ namespace EveOPreview.View.Windowless.Pages
 			internal const string Ck24 = "ck#24";
 			/// <summary>CheckBox in standin</summary>
 			internal const string Ck25 = "ck#25";
-			/// <summary>DropDown in standin</summary>
-			internal const string CmbSm12 = "cmb.sm#12";
+			/// <summary>ColorTile in standin</summary>
+			internal const string Sw12 = "sw#12";
 			/// <summary>Button in standin</summary>
 			internal const string BtnMv24 = "btn.mv#24";
 			/// <summary>Button in standin</summary>
@@ -319,8 +323,8 @@ namespace EveOPreview.View.Windowless.Pages
 			internal const string Ck26 = "ck#26";
 			/// <summary>CheckBox in standin</summary>
 			internal const string Ck27 = "ck#27";
-			/// <summary>DropDown in standin</summary>
-			internal const string CmbSm13 = "cmb.sm#13";
+			/// <summary>ColorTile in standin</summary>
+			internal const string Sw13 = "sw#13";
 			/// <summary>Button in standin</summary>
 			internal const string BtnMv26 = "btn.mv#26";
 			/// <summary>Button in standin</summary>
@@ -335,12 +339,10 @@ namespace EveOPreview.View.Windowless.Pages
 			internal const string Sl1 = "sl#1";
 			/// <summary>NumberBox in specimen</summary>
 			internal const string Num2 = "num#2";
-			/// <summary>ColorTile in specimen</summary>
-			internal const string Sw0 = "sw#0";
-			/// <summary>ColorTile in specimen</summary>
-			internal const string Sw1 = "sw#1";
-			/// <summary>ColorTile in specimen</summary>
-			internal const string Sw2 = "sw#2";
+			/// <summary>DropDown in specimen</summary>
+			internal const string CmbSm0 = "cmb.sm#0";
+			/// <summary>DropDown in specimen</summary>
+			internal const string CmbSm1 = "cmb.sm#1";
 			/// <summary>Toggle in specimen</summary>
 			internal const string TglWrap93799e1dee0 = "tgl-wrap@93799e1dee#0";
 			/// <summary>Toggle in specimen</summary>
@@ -367,12 +369,10 @@ namespace EveOPreview.View.Windowless.Pages
 			internal const string Num4 = "num#4";
 			/// <summary>NumberBox in specimen</summary>
 			internal const string Num5 = "num#5";
-			/// <summary>ColorTile in specimen</summary>
-			internal const string Sw3 = "sw#3";
-			/// <summary>ColorTile in specimen</summary>
-			internal const string Sw4 = "sw#4";
-			/// <summary>ColorTile in specimen</summary>
-			internal const string Sw5 = "sw#5";
+			/// <summary>DropDown in specimen</summary>
+			internal const string CmbSm2 = "cmb.sm#2";
+			/// <summary>DropDown in specimen</summary>
+			internal const string CmbSm3 = "cmb.sm#3";
 			/// <summary>Toggle in specimen</summary>
 			internal const string TglWrap93799e1dee1 = "tgl-wrap@93799e1dee#1";
 			/// <summary>Toggle in specimen</summary>

@@ -73,7 +73,7 @@ namespace EveOPreview.View.Windowless.Pages
 		private const string FileLabel = "mut-lab:2c3cafa4db";
 
 		// The Overwrite row's Color and File labels, greyed with the row (the greyed record's Overwrite states: .mut-lab.dis)
-		private static readonly string[] OverwriteLabels = { "mut-lab:1d0c8304ba", PreviewsPage.FileLabel };
+		private static readonly string[] OverwriteLabels = { "mut-lab:1d0c8304ba#0", PreviewsPage.FileLabel };
 		private Element _pickedFile;
 		private Element _pickedFileName;
 		private ButtonElement _clearFileButton;

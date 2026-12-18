@@ -36,19 +36,19 @@ namespace EveOPreview.Configuration
 		Color? GameLogInvitesSymbolColor { get; set; }
 		Color? GameLogBountyTicksSymbolColor { get; set; }
 		Color? GameLogRattingIdleSymbolColor { get; set; }
-		StatusBleedColor GameLogWarpScrambleBleedColorChoice { get; set; }
-		StatusBleedColor GameLogWarpDisruptionBleedColorChoice { get; set; }
-		StatusBleedColor GameLogDidntWarpBleedColorChoice { get; set; }
-		StatusBleedColor GameLogUnderFireBleedColorChoice { get; set; }
-		StatusBleedColor GameLogDisconnectedBleedColorChoice { get; set; }
-		StatusBleedColor GameLogNeutralizerBleedColorChoice { get; set; }
-		StatusBleedColor GameLogDecloakBleedColorChoice { get; set; }
-		StatusBleedColor GameLogAggressionBleedColorChoice { get; set; }
-		StatusBleedColor GameLogOutOfAmmoBleedColorChoice { get; set; }
-		StatusBleedColor GameLogAutopilotArrivedBleedColorChoice { get; set; }
-		StatusBleedColor GameLogInvitesBleedColorChoice { get; set; }
-		StatusBleedColor GameLogBountyTicksBleedColorChoice { get; set; }
-		StatusBleedColor GameLogIskCounterBleedColorChoice { get; set; }
-		StatusBleedColor GameLogRattingIdleBleedColorChoice { get; set; }
+		Color? GameLogWarpScrambleBleedColorChoice { get; set; }
+		Color? GameLogWarpDisruptionBleedColorChoice { get; set; }
+		Color? GameLogDidntWarpBleedColorChoice { get; set; }
+		Color? GameLogUnderFireBleedColorChoice { get; set; }
+		Color? GameLogDisconnectedBleedColorChoice { get; set; }
+		Color? GameLogNeutralizerBleedColorChoice { get; set; }
+		Color? GameLogDecloakBleedColorChoice { get; set; }
+		Color? GameLogAggressionBleedColorChoice { get; set; }
+		Color? GameLogOutOfAmmoBleedColorChoice { get; set; }
+		Color? GameLogAutopilotArrivedBleedColorChoice { get; set; }
+		Color? GameLogInvitesBleedColorChoice { get; set; }
+		Color? GameLogBountyTicksBleedColorChoice { get; set; }
+		Color? GameLogIskCounterBleedColorChoice { get; set; }
+		Color? GameLogRattingIdleBleedColorChoice { get; set; }
 	}
 }

@@ -1,15 +1,16 @@
 using System;
 using System.Collections.Generic;
+using System.Drawing;
 using System.Globalization;
 using System.Linq;
 using EveOPreview.View.Windowless.Layout;
 
 namespace EveOPreview.View.Windowless.Pages
 {
-	/// <summary>A status as Tab 2's priority table shows it: its name row, whether its Symbol and Bleed boxes are ticked, its Bleed color's index.</summary>
+	/// <summary>A status as Tab 2's priority table shows it: its name row, whether its Symbol and Bleed boxes are ticked, the colour its Bleed color tile shows.</summary>
 	internal sealed class StatusEntry
 	{
-		internal StatusEntry(string nameRow, bool symbol, bool bleed, int bleedColor)
+		internal StatusEntry(string nameRow, bool symbol, bool bleed, Color bleedColor)
 		{
 			this.NameRow = nameRow ?? throw new ArgumentNullException(nameof(nameRow));
 			this.Symbol = symbol;
@@ -24,14 +25,14 @@ namespace EveOPreview.View.Windowless.Pages
 
 		internal bool Bleed { get; }
 
-		/// <summary>The Bleed color's index: 0 Its own, 1 Red, 2 Yellow (G11).</summary>
-		internal int BleedColor { get; }
+		/// <summary>The colour the Bleed color tile shows: the status's own unless one was picked (G11).</summary>
+		internal Color BleedColor { get; }
 	}
 
 	/// <summary>
 	/// The 02 Previews page's Tab 2, Status markers (the hand half of page_code_gen.py's PreviewsMarkersPage, README 9.15): the 14 statuses in
 	/// one priority order (G5), each row built from its status's own drawn row (its symbol tile as drawn; ISK counter and Ratting idle are drawn
-	/// by the 1280 x 800 stand-in only), shaded by its place, with its rank, its Symbol and Bleed boxes, its Bleed color (G11) and its move pair
+	/// by the 1280 x 800 stand-in only), shaded by its place, with its rank, its Symbol and Bleed boxes, its Bleed color tile (G11) and its move pair
 	/// (G12: the first row's up and the last row's down greyed), and the whole tab greyed while Status markers is off (G17). The page keeps no
 	/// setting: the window gives it the statuses and hands its edits on
 	/// </summary>
@@ -47,8 +48,8 @@ namespace EveOPreview.View.Windowless.Pages
 		/// <summary>The ISK counter's name row: its row has no symbol tile ("—", G9).</summary>
 		internal const string IskCounterRow = "43089e2985";
 
-		// The Bleed color list's rows: Its own, Red, Yellow (G11)
-		internal static readonly string[] BleedColorRows = { "24dd4bf070", "e8f680b0a7", "1a5e9b211b" };
+		// The Bleed color tile's screen-reader name after the row's status name: "Bleed color" (G11)
+		internal const string BleedColorRow = "02b4a1a16e";
 
 		// The move pair's screen-reader names: "Move {0} up" / "Move {0} down" with the row's status name
 		internal const string MoveUpRow = "74beb0de8d";
@@ -68,8 +69,8 @@ namespace EveOPreview.View.Windowless.Pages
 		/// <summary>A status's Bleed box changed.</summary>
 		internal Action<string, bool> StatusBleedChanged { get; set; }
 
-		/// <summary>A status's Bleed color changed: its name row and the color's index.</summary>
-		internal Action<string, int> StatusBleedColorChanged { get; set; }
+		/// <summary>A status's Bleed color tile was clicked (it opens Select colour): its name row.</summary>
+		internal Action<string> StatusBleedColorClicked { get; set; }
 
 		/// <summary>A status moved in the priority order by its move pair or a drag: its name row and its new place.</summary>
 		internal Action<string, int> StatusMoved { get; set; }
@@ -117,14 +118,18 @@ namespace EveOPreview.View.Windowless.Pages
 			});
 		}
 
-		/// <summary>The statuses in their default order, each box as the drawn rows tick it (the pictures' sample, README 8.8).</summary>
+		/// <summary>
+		/// The statuses in their default order, each box as the drawn rows tick it and each Bleed color tile in its status's own colour, the colour
+		/// the drawn rows fill it with (the pictures' sample, README 8.8)
+		/// </summary>
 		internal static IReadOnlyList<StatusEntry> DrawnStatuses()
 		{
 			ViewData view = PreviewsMarkersPage.Data.View(PreviewsMarkersPage.AllRowsView);
-			return PreviewsMarkersPage.StatusRows.Select(name =>
+			return PreviewsMarkersPage.StatusRows.Select((name, i) =>
 			{
 				ElementData row = PreviewsMarkersPage.DrawnRow(view, name);
-				return new StatusEntry(name, PreviewsMarkersPage.Ticked(row, "c-sy"), PreviewsMarkersPage.Ticked(row, "c-bl"), 0);
+				return new StatusEntry(name, PreviewsMarkersPage.Ticked(row, "c-sy"), PreviewsMarkersPage.Ticked(row, "c-bl"),
+					EveOPreview.Configuration.StatusMarkerRows.OwnBleedOf(EveOPreview.Configuration.StatusOrder.DefaultNames[i]));
 			}).ToList();
 		}
 
@@ -214,7 +219,7 @@ namespace EveOPreview.View.Windowless.Pages
 			row.SetText("c-rk/span", (index + 1).ToString(CultureInfo.CurrentCulture));
 			CheckBoxElement symbol = row.Part("c-sy/ck") as CheckBoxElement;
 			CheckBoxElement bleed = row.Part("c-bl/ck") as CheckBoxElement;
-			DropDownElement colour = row.Parts.OfType<DropDownElement>().FirstOrDefault();
+			ColorTileElement colour = row.Parts.OfType<ColorTileElement>().FirstOrDefault();
 			ButtonElement[] moves = row.Parts.OfType<ButtonElement>().ToArray();
 			if (symbol != null)
 			{
@@ -240,13 +245,14 @@ namespace EveOPreview.View.Windowless.Pages
 				};
 			}
 
+			// The Bleed color tile: live only while the row's Bleed box is ticked and Status markers is on (the greyed states draw it greyed
+			// beside a ticked Bleed box while Status markers is off)
 			if (colour != null)
 			{
-				colour.SetItems(PreviewsMarkersPage.BleedColorRows.Select(r => new DropDownItem(this.Row(r))));
-				colour.SelectedIndex = Math.Max(0, Math.Min(PreviewsMarkersPage.BleedColorRows.Length - 1, entry.BleedColor));
+				colour.Color = entry.BleedColor;
 				colour.Enabled = this._markersOn && entry.Bleed;
-				colour.ScreenReaderName = name + " " + this.Row("02b4a1a16e");
-				colour.SelectionChanged += (sender, e) => this.Raise(() => this.StatusBleedColorChanged?.Invoke(entry.NameRow, colour.SelectedIndex));
+				colour.ScreenReaderName = name + " " + this.Row(PreviewsMarkersPage.BleedColorRow);
+				colour.Clicked += (sender, e) => this.Raise(() => this.StatusBleedColorClicked?.Invoke(entry.NameRow));
 			}
 
 			if (moves.Length == 2)

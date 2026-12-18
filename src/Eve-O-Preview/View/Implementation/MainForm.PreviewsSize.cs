@@ -75,7 +75,7 @@ namespace EveOPreview.View
 			IReadOnlyList<PreviewShape> monitors = this.PreviewMonitorShapes();
 			page.SetShapes(monitors.Select(shape => new Size(shape.Width, shape.Height)).ToList(), this.ChosenShape(monitors));
 			(int low, int high) = PreviewShapes.WidthRange(this.SizeRatio(monitors), this._minimumSize, this._maximumSize);
-			page.SetSlider("sl@b7152342a2", low, Math.Max(low, high), Math.Max(low, Math.Min(Math.Max(low, high), this._thumbnailSize.Width)));
+			page.SetSlider("sl@b7152342a2#0", low, Math.Max(low, high), Math.Max(low, Math.Min(Math.Max(low, high), this._thumbnailSize.Width)));
 			page.SetNumber("num#0", Math.Max(1, this._minimumSize.Width), Math.Max(Math.Max(1, this._minimumSize.Width), this._maximumSize.Width), this._thumbnailSize.Width);
 			page.SetNumber("num#1", Math.Max(1, this._minimumSize.Height), Math.Max(Math.Max(1, this._minimumSize.Height), this._maximumSize.Height), this._thumbnailSize.Height);
 			if (page.Built.Elements.TryGetValue("svg#11", out Element lockIcon) && lockIcon is IconElement icon)

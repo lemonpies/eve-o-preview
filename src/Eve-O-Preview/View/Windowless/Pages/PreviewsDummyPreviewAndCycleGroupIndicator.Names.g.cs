@@ -70,15 +70,7 @@ namespace EveOPreview.View.Windowless.Pages
 			/// <summary>NumberBox in excerpt-1</summary>
 			internal const string Num74341e3c27 = "num@74341e3c27";
 			/// <summary>CheckBox in excerpt-1</summary>
-			internal const string Ck3 = "ck#3";
-			/// <summary>Slider in excerpt-1</summary>
-			internal const string SlEe67391c09 = "sl@ee67391c09";
-			/// <summary>DropDown in excerpt-1</summary>
-			internal const string CmbEe67391c09 = "cmb@ee67391c09";
-			/// <summary>ColorTile in excerpt-1</summary>
-			internal const string SwEe67391c09 = "sw@ee67391c09";
-			/// <summary>CheckBox in excerpt-1</summary>
-			internal const string Ck4 = "ck#4";
+			internal const string Ck6463020d7a = "ck@6463020d7a";
 			/// <summary>Slider in excerpt-1</summary>
 			internal const string SlF1dc927c9e = "sl@f1dc927c9e";
 			/// <summary>DropDown in excerpt-1</summary>
@@ -87,6 +79,14 @@ namespace EveOPreview.View.Windowless.Pages
 			internal const string BtnCustomLogFolder = "btn:c3c9225b03";
 			/// <summary>DropDown in excerpt-1</summary>
 			internal const string Cmb6463020d7a = "cmb@6463020d7a";
+			/// <summary>CheckBox in excerpt-1</summary>
+			internal const string Ck1d0c8304ba = "ck@1d0c8304ba";
+			/// <summary>ColorTile in excerpt-1</summary>
+			internal const string Sw1d0c8304ba = "sw@1d0c8304ba";
+			/// <summary>Slider in excerpt-1</summary>
+			internal const string SlB7152342a2 = "sl@b7152342a2";
+			/// <summary>DropDown in excerpt-1</summary>
+			internal const string CmbB7152342a2 = "cmb@b7152342a2";
 		}
 
 		/// <summary>The slot rows' text keys</summary>

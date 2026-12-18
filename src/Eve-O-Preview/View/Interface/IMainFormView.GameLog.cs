@@ -8,14 +8,14 @@ using EveOPreview.Services;
 namespace EveOPreview.View
 {
 	// One status of the Status markers tab as the window holds it: its name (StatusMarkerRows, StatusOrder), its Symbol and Bleed boxes,
-	// its symbol colour and its bleed colour
+	// its symbol colour and its bleed colour (null: the status's own, StatusMarkerRows.OwnBleedOf)
 	public sealed class StatusChoice
 	{
 		public string Name { get; set; }
 		public bool Symbol { get; set; }
 		public bool Bleed { get; set; }
 		public Color SymbolColor { get; set; }
-		public StatusBleedColor BleedColor { get; set; }
+		public Color? BleedColor { get; set; }
 
 		public StatusChoice Copy()
 		{

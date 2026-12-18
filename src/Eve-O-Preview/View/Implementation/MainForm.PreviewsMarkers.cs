@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Drawing;
 using System.Linq;
 using EveOPreview.Configuration;
 using EveOPreview.Configuration.Implementation;
@@ -63,7 +64,7 @@ namespace EveOPreview.View
 			}
 
 			List<StatusEntry> entries = this.OrderedStatuses().Select(status =>
-				new StatusEntry(MainForm.NameRowOf(status.Name), status.Symbol, status.Bleed, (int)status.BleedColor)).ToList();
+				new StatusEntry(MainForm.NameRowOf(status.Name), status.Symbol, status.Bleed, status.BleedColor ?? StatusMarkerRows.OwnBleedOf(status.Name))).ToList();
 			string selected = page.SelectedStatus;
 			page.SetStatuses(entries, selected);
 			page.SetSlider("sl@c032adc1ff", MainForm.BleedReachMinimum, MainForm.BleedReachMaximum,
@@ -82,7 +83,7 @@ namespace EveOPreview.View
 			foreach (string name in StatusOrder.DefaultNames.Where(name => statuses.All(s => s.Name != name)))
 			{
 				StatusMarkerRow row = StatusMarkerRows.Named(name);
-				statuses.Add(new StatusChoice { Name = name, SymbolColor = row.Drawn, BleedColor = StatusBleedColor.ItsOwn });
+				statuses.Add(new StatusChoice { Name = name, SymbolColor = row.Drawn, BleedColor = null });
 			}
 
 			return statuses;
@@ -93,7 +94,7 @@ namespace EveOPreview.View
 		{
 			page.StatusSymbolChanged = (nameRow, value) => this.GameLogChoicesEdited(choices => choices.Status(MainForm.StatusOfRow(nameRow)).Symbol = value);
 			page.StatusBleedChanged = (nameRow, value) => this.GameLogChoicesEdited(choices => choices.Status(MainForm.StatusOfRow(nameRow)).Bleed = value);
-			page.StatusBleedColorChanged = (nameRow, index) => this.GameLogChoicesEdited(choices => choices.Status(MainForm.StatusOfRow(nameRow)).BleedColor = (StatusBleedColor)index);
+			page.StatusBleedColorClicked = this.PickBleedColor;
 			page.StatusMoved = (nameRow, place) => this.GameLogChoicesEdited(choices =>
 			{
 				List<string> order = StatusOrder.MovedTo(this.OrderedStatuses().Select(s => s.Name).ToList(), MainForm.StatusOfRow(nameRow), place).ToList();
@@ -103,6 +104,17 @@ namespace EveOPreview.View
 			page.StrengthYChanged = cells => this.GameLogChoicesEdited(choices => choices.BleedStrength = ThumbnailLimits.BleedStrengthOf((double)cells / ThumbnailLimits.BleedStrengthCells));
 			page.PulseSymbolChanged = value => this.GameLogChoicesEdited(choices => choices.StatusSymbolPulse = value);
 			page.PulseBleedChanged = value => this.GameLogChoicesEdited(choices => choices.StatusBleedPulse = value);
+		}
+
+		// A status's Bleed color tile: the drawn Select colour window on the colour the tile shows (the status's own unless one was picked);
+		// OK keeps the colour, the status's own kept as none, so a reset or the own colour picked again leaves the key out
+		private void PickBleedColor(string nameRow)
+		{
+			string status = MainForm.StatusOfRow(nameRow);
+			Color own = StatusMarkerRows.OwnBleedOf(status);
+			Color shown = this.OrderedStatuses().First(s => s.Name == status).BleedColor ?? own;
+			this.PickColor(shown, color => this.GameLogChoicesEdited(choices =>
+				choices.Status(status).BleedColor = (color.ToArgb() == own.ToArgb()) ? (Color?)null : color));
 		}
 	}
 }

@@ -130,15 +130,15 @@ namespace EveOPreview.Configuration.Implementation
 			}
 			this.GameLogIconSizePercent = ThumbnailConfiguration.ApplyRestrictions(this.GameLogIconSizePercent, ThumbnailLimits.GameLogIconSizePercentMin, ThumbnailLimits.GameLogIconSizePercentMax);
 			// The Status markers tab: a profile from before with its bleed off loads with every Bleed box unticked; the reach and the strength
-			// held to what the sliders set; the order read by its rule (left out again when it is the drawn order); a bleed colour of a number
-			// no choice has is Its own
+			// held to what the sliders set; the order read by its rule (left out again when it is the drawn order); a bleed colour that is the
+			// status's own is kept as none (left out again)
 			this.ApplyLegacyStatusBleed();
 			this.GameLogBleedReach = ThumbnailLimits.BleedReachOf(this.GameLogBleedReach);
 			this.GameLogBleedStrength = ThumbnailLimits.BleedStrengthOf(this.GameLogBleedStrength);
 			this.GameLogStatusOrder = StatusOrder.SettingOf(this.GameLogStatusOrder);
 			foreach (StatusMarkerRow row in StatusMarkerRows.All)
 			{
-				row.SetBleedColor(this, ThumbnailConfiguration.DefinedOr(row.BleedColorOf(this), StatusBleedColor.ItsOwn));
+				row.SetBleedColor(this, row.BleedColorOf(this));
 			}
 			// null is what a hand-edited profile can hold: the field shows and the reader asks for an empty text
 			this.GameLogFolder = (this.GameLogFolder ?? string.Empty).Trim();
