@@ -61,6 +61,65 @@ namespace EveOPreview.Services
 			return new Point(x, y);
 		}
 
+		// A preview's saved place, kept: unchanged while the whole preview is on the monitors (over the taskbar too: the work
+		// area is not asked), else moved inside its nearest work area (ClampPreview), where #163 puts a preview a monitor change
+		// left off-screen. Counted over every monitor, as EnsureClientLayoutOnMonitor counts a client, so a preview across two
+		// monitors stays. Without a list of monitors nothing can be told, and ClampPreview decides as before
+		public static Point KeepPreviewOnMonitor(Rectangle previewRect, IEnumerable<Rectangle> monitorBounds, Rectangle workArea)
+		{
+			if ((monitorBounds != null) && MonitorClamping.IsWhollyOnMonitors(previewRect, monitorBounds))
+			{
+				return previewRect.Location;
+			}
+
+			return MonitorClamping.ClampPreview(previewRect, workArea);
+		}
+
+		// True when every pixel of the rectangle is on a monitor. The monitors' union is counted, not the sum of their parts:
+		// cloned or overlapping monitors would count their shared part twice and make up for a part on none. The rectangle is
+		// cut at every monitor edge that crosses it, and each cell must lie on a monitor
+		private static bool IsWhollyOnMonitors(Rectangle rect, IEnumerable<Rectangle> monitorBounds)
+		{
+			if ((rect.Width <= 0) || (rect.Height <= 0))
+			{
+				return false;
+			}
+
+			List<Rectangle> parts = new List<Rectangle>();
+			SortedSet<int> xs = new SortedSet<int> { rect.Left, rect.Right };
+			SortedSet<int> ys = new SortedSet<int> { rect.Top, rect.Bottom };
+			foreach (Rectangle monitor in monitorBounds)
+			{
+				Rectangle part = Rectangle.Intersect(rect, monitor);
+				if ((part.Width > 0) && (part.Height > 0))
+				{
+					parts.Add(part);
+					xs.Add(part.Left);
+					xs.Add(part.Right);
+					ys.Add(part.Top);
+					ys.Add(part.Bottom);
+				}
+			}
+
+			int[] xEdges = new int[xs.Count];
+			int[] yEdges = new int[ys.Count];
+			xs.CopyTo(xEdges);
+			ys.CopyTo(yEdges);
+			for (int i = 0; i + 1 < xEdges.Length; i++)
+			{
+				for (int j = 0; j + 1 < yEdges.Length; j++)
+				{
+					Rectangle cell = Rectangle.FromLTRB(xEdges[i], yEdges[j], xEdges[i + 1], yEdges[j + 1]);
+					if (!parts.Exists(part => part.Contains(cell)))
+					{
+						return false;
+					}
+				}
+			}
+
+			return true;
+		}
+
 		// Computes the zoomed preview size and location, keeping it inside the monitor's work area
 		// by shifting it, not cutting it. If the zoomed size exceeds the work area, shrinks the zoom factor to fit.
 		public static (Point Location, Size Size, int ZoomFactor) CalculateZoomedPreview(

@@ -86,12 +86,13 @@ namespace EveOPreview.Services
 		}
 
 		// size is the preview's picture (ThumbnailSize); with frames on its window is larger (PreviewFrameSize), and the
-		// window is what is kept on the work area, as the placement counts it (review bin 3, p06, finding 1)
+		// window is what is kept on a monitor, as the placement counts it (review bin 3, p06, finding 1). A window wholly on
+		// the monitors stays where it is saved, over the taskbar too; one off them goes inside its nearest work area
 		private Point GetClampedThumbnailLocation(Point savedLocation, Size size)
 		{
 			Rectangle window = new Rectangle(savedLocation, size + this.PreviewFrameSize());
 			Rectangle workArea = this._windowManager.GetNearestWorkArea(window);
-			return MonitorClamping.ClampPreview(window, workArea);
+			return MonitorClamping.KeepPreviewOnMonitor(window, this._windowManager.GetAllMonitorBounds(), workArea);
 		}
 
 		// The place a client's saved layout was clamped to (GetEffectiveClientLayout), by its title, while the saved place is
