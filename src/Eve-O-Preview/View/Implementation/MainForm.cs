@@ -35,7 +35,6 @@ namespace EveOPreview.View
 			this._maximumSize = new Size(20, 20);
 
 			InitializeComponent();
-			this.WireColorSwatches();
 
 			this.InitStartPage();
 			this.InitShell();
@@ -123,6 +122,8 @@ namespace EveOPreview.View
 					break;
 				}
 			}
+
+			this.CommitPreviewsNumbers();
 		}
 
 		// A text of the tabs built in code, in the window's language. The key is the one ApplyLocalization looks up for a
@@ -325,15 +326,6 @@ namespace EveOPreview.View
 				}
 			}
 
-			this.RefreshOverlayPageTexts();
-			if (this.IsPageBuilt(PreviewsPage))
-			{
-				this.InitPreviewsToolTips();
-			}
-			if (this.IsPageBuilt(OverlayPage))
-			{
-				this.InitOverlayToolTips();
-			}
 			if (this.IsPageBuilt("CharactersTabPage"))
 			{
 				this.RefreshCharactersTexts();

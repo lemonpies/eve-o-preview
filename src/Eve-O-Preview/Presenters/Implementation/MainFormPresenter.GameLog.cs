@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using EveOPreview.Configuration;
 using EveOPreview.Configuration.Implementation;
 using EveOPreview.Mediator.Messages;
@@ -27,38 +28,31 @@ namespace EveOPreview.Presenters
 			{
 				Enabled = profile.GameLogEnabled,
 				SystemName = profile.GameLogSystemName,
-				Disconnected = profile.GameLogDisconnected,
-				Decloak = profile.GameLogDecloak,
-				AutopilotArrived = profile.GameLogAutopilotArrived,
-				OutOfAmmo = profile.GameLogOutOfAmmo,
-				Invites = profile.GameLogInvites,
-				Aggression = profile.GameLogAggression,
-				UnderFire = profile.GameLogUnderFire,
-				BountyTicks = profile.GameLogBountyTicks,
-				IskCounter = profile.GameLogIskCounter,
-				RattingIdle = profile.GameLogRattingIdle,
 				IconAnchor = profile.GameLogIconAnchor,
 				IconSizePercent = profile.GameLogIconSizePercent,
 				Folder = profile.GameLogFolder,
-				WarpScramble = profile.GameLogWarpScramble,
-				WarpDisruption = profile.GameLogWarpDisruption,
-				DidntWarp = profile.GameLogDidntWarp,
-				NeutralizerOnYou = profile.GameLogEnergyOnYou,
-				NosferatuOnYou = profile.GameLogNosferatuOnYou,
-				DecloakEffect = profile.GameLogDecloakEffect,
-				StatusBleed = profile.GameLogStatusBleed,
-				StatusBleedPulse = profile.GameLogStatusBleedPulse
+				Statuses = StatusOrder.Read(profile.GameLogStatusOrder).Select(name => StatusMarkerRows.Named(name)).Select(row => new StatusChoice
+				{
+					Name = row.Name,
+					Symbol = row.SymbolOf(profile),
+					Bleed = row.BleedOf(profile),
+					SymbolColor = row.SymbolColorOf(profile),
+					BleedColor = row.BleedColorOf(profile),
+				}).ToList(),
+				BleedReach = profile.GameLogBleedReach,
+				BleedStrength = profile.GameLogBleedStrength,
+				StatusBleedPulse = profile.GameLogStatusBleedPulse,
+				StatusSymbolPulse = profile.GameLogStatusSymbolPulse,
 			};
 		}
 
-		// The player's own edit of the card or its window. Switching on one of the three components that run the reader, Status events, System
-		// name or Status effects (each its own switch), while the game log features are refused asks first, the same question for each; No
-		// shows the profile's choices again and saves nothing
+		// The player's own edit of the page or its dialog. Switching on one of the two components that run the reader, Status markers or
+		// System name (each its own switch), while the game log features are refused asks first, the same question at each door; No shows
+		// the profile's choices again and saves nothing
 		private void EditGameLogChoices(GameLogChoices choices)
 		{
 			IThumbnailConfiguration profile = this._configuration;
-			bool switchedOn = (choices.Enabled && !profile.GameLogEnabled) || (choices.SystemName && !profile.GameLogSystemName)
-				|| (choices.StatusBleed && !profile.GameLogStatusBleed);
+			bool switchedOn = (choices.Enabled && !profile.GameLogEnabled) || (choices.SystemName && !profile.GameLogSystemName);
 			if (switchedOn && !this.ConfirmGameLogFeaturesBack())
 			{
 				using (this.PushingToView())
@@ -125,28 +119,31 @@ namespace EveOPreview.Presenters
 			IThumbnailConfiguration profile = this._configuration;
 			profile.GameLogEnabled = choices.Enabled;
 			profile.GameLogSystemName = choices.SystemName;
-			profile.GameLogDisconnected = choices.Disconnected;
-			profile.GameLogDecloak = choices.Decloak;
-			profile.GameLogAutopilotArrived = choices.AutopilotArrived;
-			profile.GameLogOutOfAmmo = choices.OutOfAmmo;
-			profile.GameLogInvites = choices.Invites;
-			profile.GameLogAggression = choices.Aggression;
-			profile.GameLogUnderFire = choices.UnderFire;
-			profile.GameLogBountyTicks = choices.BountyTicks;
-			profile.GameLogIskCounter = choices.IskCounter;
-			profile.GameLogRattingIdle = choices.RattingIdle;
 			profile.GameLogIconAnchor = choices.IconAnchor;
 			profile.GameLogIconSizePercent = choices.IconSizePercent;
 			profile.GameLogFolder = choices.Folder;
-			profile.GameLogWarpScramble = choices.WarpScramble;
-			profile.GameLogWarpDisruption = choices.WarpDisruption;
-			profile.GameLogDidntWarp = choices.DidntWarp;
-			profile.GameLogEnergyOnYou = choices.NeutralizerOnYou;
-			profile.GameLogNosferatuOnYou = choices.NosferatuOnYou;
-			profile.GameLogDecloakEffect = choices.DecloakEffect;
-			profile.GameLogStatusBleed = choices.StatusBleed;
+			foreach (StatusChoice status in choices.Statuses ?? new System.Collections.Generic.List<StatusChoice>())
+			{
+				StatusMarkerRow row = StatusMarkerRows.Named(status.Name);
+				if (row == null)
+				{
+					continue;
+				}
+
+				row.SetSymbol(profile, status.Symbol);
+				row.SetBleed(profile, status.Bleed);
+				row.SetSymbolColor(profile, status.SymbolColor);
+				row.SetBleedColor(profile, status.BleedColor);
+			}
+
+			profile.GameLogStatusOrder = StatusOrder.SettingOf((choices.Statuses ?? new System.Collections.Generic.List<StatusChoice>()).Select(status => status.Name));
+			profile.GameLogBleedReach = ThumbnailLimits.BleedReachOf(choices.BleedReach);
+			profile.GameLogBleedStrength = ThumbnailLimits.BleedStrengthOf(choices.BleedStrength);
 			profile.GameLogStatusBleedPulse = choices.StatusBleedPulse;
+			profile.GameLogStatusSymbolPulse = choices.StatusSymbolPulse;
 			await this._mediator.Send(new SaveConfiguration());
+			// the previews set their overlays up again: the symbols' colours, the bleeds and the order are their style's
+			await this._mediator.Publish(new ThumbnailFrameSettingsUpdated());
 		}
 
 		// The counts of the reader, on the UI thread (GameLogReportUpdatedHandler)

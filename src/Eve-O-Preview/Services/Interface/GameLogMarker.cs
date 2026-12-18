@@ -27,7 +27,8 @@ namespace EveOPreview.Services
 		DidntWarp,
 		NeutralizerOnYou,
 		NosferatuOnYou,
-		// Two effects that are a bleed and nothing else (the page spec): no icon, no border. Under fire runs GameLogHub.UnderFireLife
+		// Two effects that came as a bleed: Under fire, whose symbol shows where its Symbol box is ticked, and the Decloak effect, Decloaked's
+		// bleed, with no icon of its own. Under fire runs GameLogHub.UnderFireLife
 		// from the last hit that renewed it. The Decloak effect comes from the same line as the Decloak marker, with a tick box of its
 		// own, and ends as that marker does: when its client is brought to the front (GameLogHub.IsUntilFocus, GameLogFocusMarkers)
 		UnderFire,
@@ -60,7 +61,7 @@ namespace EveOPreview.Services
 	}
 
 	// One active marker, as the hub gives it to the overlay. Life is how long it stays in all, Remaining what is left of that.
-	// WantsBorder: Decloak also asks for the alert border (design 4). UntilFocus: the marker ends when its client is looked at, not on
+	// UntilFocus: the marker ends when its client is looked at, not on
 	// a clock. The hub hands it for as long as nothing but the client's own news ends it (GameLogHub.IsUntilFocus), and its Life and
 	// Remaining are only what it shows once the client is in front (GameLogHub.FrontLife); GameLogFocusMarkers, in the preview, makes
 	// the times the overlay gets. Serial says which firing it is: the same value is the same news, a new one restarts the rule.
@@ -89,15 +90,6 @@ namespace EveOPreview.Services
 		public bool UntilFocus { get; }
 
 		public long Serial { get; }
-
-		public bool WantsBorder => this.Kind == GameLogMarkerKind.Decloak;
-
-		// Under fire and the Decloak effect are a bleed and nothing else, no icon and no border: the overlay keeps them for the bleed and
-		// leaves them off the icon row
-		public static bool IsBleedOnlyKind(GameLogMarkerKind kind)
-		{
-			return (kind == GameLogMarkerKind.UnderFire) || (kind == GameLogMarkerKind.DecloakEffect);
-		}
 	}
 
 	// The preview's half of the until-focus rule: which of the hub's UntilFocus markers show now, by whether the client is in front. The

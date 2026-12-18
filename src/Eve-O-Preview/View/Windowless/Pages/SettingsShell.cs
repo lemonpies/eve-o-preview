@@ -30,6 +30,8 @@ namespace EveOPreview.View.Windowless.Pages
 		internal const string CloseButtonName = "wb#1";
 		internal const string HostName = "host";
 		internal const string FooterName = "foot:6d7ea191cf";
+		// The footer's text where the record draws it in a span of its own inside the footer (the Previews page's two tabs)
+		internal const string FooterSpanName = "span:6d7ea191cf";
 		internal const string ResultsListName = "plist.srch-pop";
 		// The top-left icon (the original icon, README section 5), in its box app-ico
 		internal const string AppIconName = "svg#0";
@@ -82,8 +84,8 @@ namespace EveOPreview.View.Windowless.Pages
 		{
 			// General: no old page; the drawn page 01 on its own record's canvas (MainForm.GeneralCanvas.cs)
 			Array.Empty<string>(),
-			// Previews: the old Previews page with the old Overlay page under it
-			new[] { "ThumbnailTabPage", "OverlayTabPage" },
+			// Previews: no old page; the drawn page on its two tabs' canvases (MainForm.PreviewsCanvas.cs)
+			Array.Empty<string>(),
 			// Characters: the old Characters page whole, both its tabs
 			new[] { "CharactersTabPage" },
 			// Cycle groups: no old page; the drawn page 04 on its own record's canvas (MainForm.CycleGroupsCanvas.cs)
@@ -130,6 +132,9 @@ namespace EveOPreview.View.Windowless.Pages
 
 		/// <summary>The side menu's General item (01, the 1st drawn item): the drawn page 01, its record's whole window.</summary>
 		public const int GeneralItem = 0;
+
+		/// <summary>The side menu's Previews item (the 2nd drawn item): the drawn page, its two tabs each its record's whole window.</summary>
+		public const int PreviewsItem = 1;
 
 		/// <summary>The side menu's Cycle groups item (04, the 4th drawn item): the drawn page 04, its record's whole window.</summary>
 		public const int CycleGroupsItem = 3;
@@ -234,7 +239,7 @@ namespace EveOPreview.View.Windowless.Pages
 			this.MinimizeButton = Find<ButtonElement>(MinimizeButtonName);
 			this.CloseButton = Find<ButtonElement>(CloseButtonName);
 			this.Host = this._canvas.Find(HostName);
-			this.Footer = this._canvas.Find(FooterName);
+			this.Footer = this._canvas.Find(FooterName) ?? this._canvas.Find(FooterSpanName);
 			if (Find<BoxElement>(TopBarName) is BoxElement top)
 			{
 				top.MovesWindowOnDrag = true;
@@ -246,8 +251,9 @@ namespace EveOPreview.View.Windowless.Pages
 			// The settings search is the top bar's only, never a box of the page host (page 04's Add to group box is the page's own)
 			Element topBar = Find<BoxElement>(TopBarName);
 			List<Element> drawnSearch = this._canvas.Elements.OfType<TextFieldElement>().Where(b => b.Name.StartsWith(SearchBoxName, StringComparison.Ordinal) && SettingsShell.IsIn(b, topBar)).Cast<Element>().ToList();
-			// A page's record draws the magnifier at rest where the shell's draws the box open (06-profiles' tb-btn): it takes the box the same way
-			if (drawnSearch.Count == 0 && this._view.Name == "page" && Find<ButtonElement>(MagnifierName) is ButtonElement drawnMagnifier && SettingsShell.IsIn(drawnMagnifier, topBar))
+			// A page's record draws the magnifier at rest where the shell's draws the box open (06-profiles' tb-btn): it takes the box the same way,
+			// in each page view a page is built from (a second tab on a canvas of its own)
+			if (drawnSearch.Count == 0 && this._view.Kind == "page" && Find<ButtonElement>(MagnifierName) is ButtonElement drawnMagnifier && SettingsShell.IsIn(drawnMagnifier, topBar))
 			{
 				drawnSearch.Add(drawnMagnifier);
 			}
@@ -286,12 +292,11 @@ namespace EveOPreview.View.Windowless.Pages
 
 		// The view page draws the box open (state 1a, the prompt and the caret): at rest the window shows the magnifier in its place, the box
 		// the engine's search box over it (SearchBoxElement). A view that draws the box typed (2a, 3a) keeps it as drawn, its word the query. A
-		// page's record draws the magnifier itself: it is put in the same place the same way
+		// page's record draws the magnifier itself, in each of its page views: it is put in the same place the same way
 		private void BindSearch(Element drawn)
 		{
-			if (this._view.Name != "page")
+			if (this._view.Name != "page" && drawn is TextFieldElement typed)
 			{
-				TextFieldElement typed = (TextFieldElement)drawn;
 				typed.ValueChanged += (sender, e) => this.SearchQueryChanged?.Invoke(typed.Value);
 				return;
 			}
@@ -440,7 +445,7 @@ namespace EveOPreview.View.Windowless.Pages
 		// before the first save), every other text the locale's
 		private string Texts(ElementData element, string language)
 		{
-			if (element.Name == FooterName)
+			if ((element.Name == FooterName) || (element.Name == FooterSpanName))
 			{
 				// Nothing before the first save (the record's "Saved 20:18:28" is its sample data, README 5)
 				if (this._footer == FooterLine.None)

@@ -1,0 +1,285 @@
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Linq;
+using System.Text.RegularExpressions;
+using EveOPreview.View.Windowless.Layout;
+
+namespace EveOPreview.View.Windowless.Pages
+{
+	/// <summary>
+	/// The 02 Previews page's Tab 1, Preview settings (the hand half of page_code_gen.py's PreviewsPage, README 9.15): the drop-downs' lists from
+	/// their rows (the Shape list of the monitors and Custom, Zoom 2x to 15x, Direction and each Position the nine places with each row's own
+	/// default marked, the line style Solid and Dashed), the greyed rules (Overwrite previews' colour and file while unticked, Zoom and
+	/// Direction while zoom on hover is off, each overlay component's controls while its box is unticked), the screen-reader names of the
+	/// boxes with no text of their own, and the values the window shows. The page keeps no setting: the window gives it the values and hands
+	/// its edits on (PreviewsTabs holds this tab's canvas and Tab 2's)
+	/// </summary>
+	internal sealed partial class PreviewsPage
+	{
+		// The Shape list's rows: the main monitor, another monitor by its number, and Custom
+		internal const string MainMonitorRow = "d1737de942";
+		internal const string MonitorRow = "2b2f46f4cd";
+		internal const string CustomShapeRow = "081ae3fdc4";
+
+		// The coverage caption under the monitor box and the opacity value beside its slider
+		internal const string CoverageRow = "bec64192ad";
+		internal const string OpacityValueRow = "1200f20674";
+
+		// Zoom's rows, 2x to 15x in whole steps: the factor is the index + 2
+		internal static readonly string[] ZoomRows =
+		{
+			"8b48f47fb2", "229e7ea146", "64f2c0d3c5", "33fe888d0a", "6a80d50e3a", "04d27eeeba", "921da7c8a1", "60355bb98c", "6606dad3ae", "9e4ff338ba",
+			"857767f520", "d414e522af", "6d6e89cbcd", "4f201233a4",
+		};
+
+		/// <summary>The smallest zoom factor the Zoom list holds (its first row).</summary>
+		internal const int ZoomFirst = 2;
+
+		// The nine places in ViewZoomAnchor's order (NW, N, NE, W, C, E, SW, S, SE): Direction's rows, and each Position's where it is no default
+		internal static readonly string[] PlaceRows =
+		{
+			"04b38cf935", "cae0435c41", "c1cc898f94", "8ae1c34bd3", "a2391118c8", "954daa8b00", "1a7ce96fd0", "cce7f2f2f0", "c2fc57681a",
+		};
+
+		// A Position's own default, marked "(default)": Top left, Center, Right, Bottom right (the drawn rows; a place no row marks has none)
+		private static readonly Dictionary<ViewZoomAnchor, string> DefaultPlaceRows = new Dictionary<ViewZoomAnchor, string>
+		{
+			[ViewZoomAnchor.NW] = "7934375c4e",
+			[ViewZoomAnchor.C] = "b6252ab217",
+			[ViewZoomAnchor.E] = "725c703319",
+			[ViewZoomAnchor.SE] = "624d5dfc7b",
+		};
+
+		// The line style's rows: Solid, Dashed (ViewOutlineStyle's order)
+		internal static readonly string[] LineStyleRows = { "d00635865c", "7b0a09ba9c" };
+
+		// The rows that name a box with no text of its own for a screen reader: the ratio lock, a colour tile, and each overlay tile's column
+		internal const string RatioLockRow = "370bda7fc6";
+		internal const string ColorRow = "1d0c8304ba";
+		internal const string FontColorRow = "1d269b4a87";
+		internal const string EdgeColorRow = "ce2e6ecdb4";
+
+		/// <summary>The Status markers row's own default place (D16: the block stands in any of the nine; its default is Center).</summary>
+		internal const ViewZoomAnchor MarkersDefaultPlace = ViewZoomAnchor.C;
+
+		private static readonly Regex Markers = new Regex(@"\{/?\d+/?\}", RegexOptions.Compiled);
+
+		// The picked image (B13): the file box the greyed record's excerpt draws after a file is picked, its name and its clear button, on the
+		// Overwrite row before Choose file…; hidden while no file is picked
+		internal const string PickedFileRecord = "02-previews-greyed-states-and-picked-file";
+		private const string PickedFileBox = "file-tb#0";
+		private const string OverwriteRow = "frow#4";
+		private const string FileLabel = "mut-lab:2c3cafa4db";
+
+		// The Overwrite row's Color and File labels, greyed with the row (the greyed record's Overwrite states: .mut-lab.dis)
+		private static readonly string[] OverwriteLabels = { "mut-lab:1d0c8304ba", PreviewsPage.FileLabel };
+		private Element _pickedFile;
+		private Element _pickedFileName;
+		private ButtonElement _clearFileButton;
+
+		/// <summary>The picked file's x clicked: the window clears the picked image.</summary>
+		internal Action ClearFileClicked { get; set; }
+
+		/// <summary>An approved row in the canvas's language, its slots filled and its markers gone.</summary>
+		internal string Row(string key, params string[] args)
+		{
+			return PreviewsPage.Markers.Replace(ProfilesPage.Row(key, this.Canvas.Language, args), string.Empty);
+		}
+
+		/// <summary>A Position drop-down's nine rows in the canvas's language, its row's own default marked.</summary>
+		internal IReadOnlyList<string> PlaceTexts(ViewZoomAnchor ownDefault)
+		{
+			return Enumerable.Range(0, PreviewsPage.PlaceRows.Length).Select(i => (ViewZoomAnchor)i)
+				.Select(place => place == ownDefault && PreviewsPage.DefaultPlaceRows.TryGetValue(place, out string marked) ? this.Row(marked) : this.Row(PreviewsPage.PlaceRows[(int)place]))
+				.ToList();
+		}
+
+		/// <summary>Shows the Shape list: the monitors (the main one first, each "Like monitor n" after it, with its size) and Custom, one chosen.</summary>
+		internal void SetShapes(IReadOnlyList<Size> monitors, int selected)
+		{
+			List<string> rows = new List<string>();
+			for (int i = 0; i < monitors.Count; i++)
+			{
+				string width = monitors[i].Width.ToString(System.Globalization.CultureInfo.CurrentCulture);
+				string height = monitors[i].Height.ToString(System.Globalization.CultureInfo.CurrentCulture);
+				rows.Add(i == 0 ? this.Row(PreviewsPage.MainMonitorRow, width, height)
+					: this.Row(PreviewsPage.MonitorRow, (i + 1).ToString(System.Globalization.CultureInfo.CurrentCulture), width, height));
+			}
+
+			rows.Add(this.Row(PreviewsPage.CustomShapeRow));
+			this.Quietly(() =>
+			{
+				this._shapeDropDown.SetItems(rows.Select(r => new DropDownItem(r)));
+				this._shapeDropDown.SelectedIndex = Math.Max(0, Math.Min(rows.Count - 1, selected));
+			});
+		}
+
+		/// <summary>Ticks or unticks a box of the page by its id (PreviewsNames.Elements), without raising its Action; the greyed rules follow.</summary>
+		internal void SetChecked(string key, bool value)
+		{
+			this.Quietly(() => this.Element<CheckBoxElement>(key).Checked = value);
+			this.ShowStates();
+		}
+
+		/// <summary>Sets a slider of the page by its id: its range and its value, without raising its Action.</summary>
+		internal void SetSlider(string key, int minimum, int maximum, int position)
+		{
+			SliderElement slider = this.Element<SliderElement>(key);
+			this.Quietly(() =>
+			{
+				slider.Minimum = minimum;
+				slider.Maximum = maximum;
+				slider.Position = position;
+			});
+		}
+
+		/// <summary>Sets a number box of the page by its id: its range and its value, without raising its Action.</summary>
+		internal void SetNumber(string key, decimal minimum, decimal maximum, decimal number)
+		{
+			NumberBoxElement box = this.Element<NumberBoxElement>(key);
+			this.Quietly(() =>
+			{
+				box.Minimum = minimum;
+				box.Maximum = maximum;
+				box.Number = number;
+			});
+		}
+
+		/// <summary>Chooses a drop-down's row by its index, without raising its Action.</summary>
+		internal void SetChoice(string key, int index)
+		{
+			DropDownElement box = this.Element<DropDownElement>(key);
+			this.Quietly(() => box.SelectedIndex = Math.Max(0, Math.Min(box.Items.Count - 1, index)));
+		}
+
+		/// <summary>Shows a colour tile's colour by its id.</summary>
+		internal void SetColor(string key, Color color)
+		{
+			this.Element<ColorTileElement>(key).Color = color;
+		}
+
+		/// <summary>Shows a font button's font name (user data: a cut name shows whole on hover or keyboard focus).</summary>
+		internal void SetFontName(string key, string name)
+		{
+			this.Canvas.SetNodeText(key, name ?? string.Empty);
+		}
+
+		/// <summary>An element of the page by its id, as its kind.</summary>
+		internal T Element<T>(string key)
+			where T : Element
+		{
+			return this.Find<T>(key);
+		}
+
+		/// <summary>
+		/// The greyed rules: Overwrite previews' labels, colour tile, picked file and Choose… while it is unticked (B10 to B13), Zoom and Direction while Enable zoom on
+		/// hover is unticked (C14), and each overlay component's controls while its box is unticked (D14)
+		/// </summary>
+		internal void ShowStates()
+		{
+			bool overwrite = this._overwritePreviewsCheckBox.Checked;
+			this._overwriteColorColorTile.Enabled = overwrite;
+			this._chooseFileButton.Enabled = overwrite;
+			foreach (string label in PreviewsPage.OverwriteLabels)
+			{
+				this.Built.Elements[label].Enabled = overwrite;
+			}
+
+			if (this._pickedFile != null)
+			{
+				foreach (Element part in this._pickedFile.Descendants())
+				{
+					part.Enabled = overwrite;
+				}
+			}
+
+			bool zoom = this._zoomEnabledCheckBox.Checked;
+			this._zoomFactorDropDown.Enabled = zoom;
+			this._zoomDirectionDropDown.Enabled = zoom;
+			foreach ((CheckBoxElement box, Element[] controls) in this.ComponentRows())
+			{
+				foreach (Element control in controls)
+				{
+					control.Enabled = box.Checked;
+				}
+			}
+		}
+
+		// The Overlay components card's rows: each row's box and the controls it greys
+		private IEnumerable<(CheckBoxElement Box, Element[] Controls)> ComponentRows()
+		{
+			yield return (this._characterNameCheckBox, new Element[] { this._nameSizeSlider, this._namePositionDropDown, this._nameFontButton, this._nameFontColorColorTile, this._nameEdgeColorColorTile, this._nameEdgeNumberBox });
+			yield return (this._systemNameCheckBox, new Element[] { this._systemSizeSlider, this._systemPositionDropDown, this._systemFontButton, this._systemFontColorColorTile, this._systemEdgeColorColorTile, this._systemEdgeNumberBox });
+			yield return (this._labelCheckBox, new Element[] { this._labelSizeSlider, this._labelPositionDropDown, this._labelFontButton, this._labelFontColorColorTile, this._labelEdgeColorColorTile, this._labelEdgeNumberBox });
+			yield return (this._activeClientCheckBox, new Element[] { this._activeSizeSlider, this._activeStyleDropDown, this._activeColorColorTile });
+			yield return (this._statusMarkersCheckBox, new Element[] { this._markersSizeSlider, this._markersPositionDropDown });
+		}
+
+		private partial void Bound()
+		{
+			this.Quietly(() =>
+			{
+				this._zoomFactorDropDown.SetItems(PreviewsPage.ZoomRows.Select(row => new DropDownItem(this.Row(row))));
+				this._zoomDirectionDropDown.SetItems(PreviewsPage.PlaceRows.Select(row => new DropDownItem(this.Row(row))));
+				this._namePositionDropDown.SetItems(this.PlaceTexts(ViewZoomAnchor.NW).Select(t => new DropDownItem(t)));
+				this._systemPositionDropDown.SetItems(this.PlaceTexts(ViewZoomAnchor.SE).Select(t => new DropDownItem(t)));
+				this._labelPositionDropDown.SetItems(this.PlaceTexts(ViewZoomAnchor.E).Select(t => new DropDownItem(t)));
+				this._markersPositionDropDown.SetItems(this.PlaceTexts(PreviewsPage.MarkersDefaultPlace).Select(t => new DropDownItem(t)));
+				this._activeStyleDropDown.SetItems(PreviewsPage.LineStyleRows.Select(row => new DropDownItem(this.Row(row))));
+				this._cycleGroupPositionDropDown.SetItems(this.PlaceTexts(ViewZoomAnchor.NW).Select(t => new DropDownItem(t)));
+			});
+
+			// the boxes with no text of their own, named for a screen reader (README 6): the ratio lock, the Overwrite colour tile, and each
+			// overlay tile by its row's component name and its column's
+			this._ratioLockButton.ScreenReaderName = this.Row(PreviewsPage.RatioLockRow);
+			this._overwriteColorColorTile.ScreenReaderName = this.Row(PreviewsPage.ColorRow);
+			this.NameTiles(this._characterNameCheckBox, this._nameFontColorColorTile, this._nameEdgeColorColorTile);
+			this.NameTiles(this._systemNameCheckBox, this._systemFontColorColorTile, this._systemEdgeColorColorTile);
+			this.NameTiles(this._labelCheckBox, this._labelFontColorColorTile, this._labelEdgeColorColorTile);
+			this._activeColorColorTile.ScreenReaderName = this._activeClientCheckBox.Text + " " + this.Row(PreviewsPage.ColorRow);
+
+			this.AttachPickedFile();
+			this._overwritePreviewsCheckBox.CheckedChanged += (sender, e) => this.ShowStates();
+			this._zoomEnabledCheckBox.CheckedChanged += (sender, e) => this.ShowStates();
+			foreach ((CheckBoxElement box, _) in this.ComponentRows())
+			{
+				box.CheckedChanged += (sender, e) => this.ShowStates();
+			}
+
+			this.ShowStates();
+		}
+
+		// The picked file's box from its record (PageFromData.Attach), hidden until a file is picked; its x named for a screen reader (719ea396ad)
+		private void AttachPickedFile()
+		{
+			ElementData donor = LayoutData.Load(PreviewsPage.PickedFileRecord).View("excerpt-1").Elements.First(e => e.Key == PreviewsPage.PickedFileBox);
+			this._pickedFile = PageFromData.Attach(this.Canvas, this.Built, donor, PreviewsPage.OverwriteRow, PreviewsPage.FileLabel);
+			this._pickedFileName = this._pickedFile.Descendants().OfType<LabelElement>().First();
+			this._clearFileButton = this._pickedFile.Descendants().OfType<ButtonElement>().First();
+			this._clearFileButton.ScreenReaderName = this.Row("719ea396ad");
+			this._clearFileButton.Clicked += (sender, e) => this.Raise(() => this.ClearFileClicked?.Invoke());
+		}
+
+		/// <summary>Shows the picked image's file name in its box, or hides the box when none is picked (empty).</summary>
+		internal void SetPickedFile(string path)
+		{
+			bool picked = !string.IsNullOrEmpty(path);
+			if (picked)
+			{
+				string name = System.IO.Path.GetFileName(path);
+				this.Canvas.SetNodeText(this._pickedFileName.Name, name, name);
+			}
+
+			this._pickedFile.Visible = picked;
+			this.ShowStates();
+		}
+
+		// An overlay row's two colour tiles, named by the row's component and their column (as LoginScreensWindow names its boxes)
+		private void NameTiles(CheckBoxElement row, ColorTileElement font, ColorTileElement edge)
+		{
+			font.ScreenReaderName = row.Text + " " + this.Row(PreviewsPage.FontColorRow);
+			edge.ScreenReaderName = row.Text + " " + this.Row(PreviewsPage.EdgeColorRow);
+		}
+	}
+}

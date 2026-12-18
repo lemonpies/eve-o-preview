@@ -34,18 +34,15 @@ namespace EveOPreview.Presenters
 			this.SaveApplicationSettings();
 		}
 
-		// Highlight active client, as the Overlay page's box writes it. That page's save reads its box only once the page is built, so
-		// the configuration is written here and the box, when it exists, is made to show it first (under a push); then the previews
-		// are told, as the page's own change tells them (ThumbnailFrameSettingsUpdated: the client in front gets its border)
+		// Highlight active client, as the Previews page's box writes it. The page's save reads the window's value, so the configuration is
+		// written here and the window is made to show it first (under a push); then the previews are told, as the page's own change tells
+		// them (ThumbnailFrameSettingsUpdated: the client in front gets its border)
 		private async void WizardChooseHighlightActive(bool highlight)
 		{
 			this._configuration.EnableActiveClientHighlight = highlight;
-			if (this.View.IsPageBuilt("OverlayTabPage"))
+			using (this.PushingToView())
 			{
-				using (this.PushingToView())
-				{
-					this.View.EnableActiveClientHighlight = highlight;
-				}
+				this.View.EnableActiveClientHighlight = highlight;
 			}
 
 			this.SaveApplicationSettings();

@@ -296,9 +296,9 @@ namespace EveOPreview.View.Windowless
 			(BleedLook look, bool pulse, double level) = this.Bleed.Value;
 			GraphicsState state = context.Graphics.Save();
 			context.Graphics.TranslateTransform(device.X, device.Y);
-			using (Bitmap glow = PreviewDummyPainter.GlowPicture(device.Size, look, pulse))
+			using (Bitmap glow = GlowPicture.Make(device.Size, look, pulse))
 			{
-				PreviewDummyPainter.DrawGlow(context.Graphics, glow, level);
+				GlowPicture.Draw(context.Graphics, glow, level);
 			}
 
 			context.Graphics.Restore(state);

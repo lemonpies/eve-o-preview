@@ -139,10 +139,6 @@ namespace EveOPreview.View.Windowless.Pages
 			{
 				label = LocalizationExtensions.GetString(textKey, key);
 			}
-			else if (entries.Count > 1)
-			{
-				label = entries.FirstOrDefault(e => e.WindowName == SettingControlEntry.PreviewLayoutWindow)?.GetSearchLabel(LocalizationExtensions.GetString);
-			}
 			else
 			{
 				label = entries[0].GetSearchLabel(LocalizationExtensions.GetString);

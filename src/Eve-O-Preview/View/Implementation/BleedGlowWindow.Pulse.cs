@@ -4,15 +4,8 @@ using System.Windows.Forms;
 
 namespace EveOPreview.View
 {
-	// What the glow's pulse drives: each preview's glow window (BleedGlowWindow), which changes its constant alpha, and the pictures of
-	// the Overlay page and the Dummy preview (PreviewPartsView), which draw their glow at the level
-	internal interface IBleedPulsed
-	{
-		void Pulse(double level);
-	}
-
-	// The one timer of the glow's pulse for all previews: it runs only while a pulsing glow is shown, so with the pulse off, or no bleed
-	// shown, nothing ticks. A member joins when it shows a pulsing glow and leaves when it stops; the last to leave stops the timer. The
+	// The one timer of the glow's pulse for all previews' glow windows (BleedGlowWindow, each changing its constant alpha): it runs only
+	// while a pulsing glow is shown, so with the pulse off, or no bleed shown, nothing ticks. A member joins when it shows a pulsing glow and leaves when it stops; the last to leave stops the timer. The
 	// level is the clock's, not the ticks' (OverlayLayout.GlowPulseLevel), so every member is at the same point of the pulse and a late tick
 	// only misses a step
 	internal sealed class BleedGlowPulse
@@ -24,7 +17,7 @@ namespace EveOPreview.View
 		public static readonly BleedGlowPulse Shared = new BleedGlowPulse(() => Environment.TickCount64);
 
 		private readonly Func<long> _clock;
-		private readonly List<IBleedPulsed> _members = new List<IBleedPulsed>();
+		private readonly List<BleedGlowWindow> _members = new List<BleedGlowWindow>();
 		private Timer _timer;
 
 		public BleedGlowPulse(Func<long> clock)
@@ -39,12 +32,12 @@ namespace EveOPreview.View
 		// The pulse's level now: the share of the glow's alpha that shows
 		public double Level => OverlayLayout.GlowPulseLevel(this._clock());
 
-		public bool Has(IBleedPulsed member)
+		public bool Has(BleedGlowWindow member)
 		{
 			return this._members.Contains(member);
 		}
 
-		public void Join(IBleedPulsed member)
+		public void Join(BleedGlowWindow member)
 		{
 			if (this._members.Contains(member))
 			{
@@ -61,7 +54,7 @@ namespace EveOPreview.View
 			this._timer.Enabled = true;
 		}
 
-		public void Leave(IBleedPulsed member)
+		public void Leave(BleedGlowWindow member)
 		{
 			if (!this._members.Remove(member))
 			{
@@ -78,7 +71,7 @@ namespace EveOPreview.View
 		internal void Tick()
 		{
 			double level = this.Level;
-			foreach (IBleedPulsed member in this._members.ToArray())
+			foreach (BleedGlowWindow member in this._members.ToArray())
 			{
 				member.Pulse(level);
 			}

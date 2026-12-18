@@ -65,6 +65,7 @@ namespace EveOPreview.View
 			this._cycleGroupsCanvas.Visible = false;
 			this._aboutCanvas = this.NewWindowCanvas("AboutCanvas");
 			this._aboutCanvas.Visible = false;
+			this.InitPreviewsCanvases();
 			// The Intel page's spawn slots move on the screen with the window (05 D13, D26)
 			this.Move += (sender, e) => this.TellIntelSlots();
 			this.CloseSearchWhenHidden();
@@ -86,12 +87,14 @@ namespace EveOPreview.View
 			return canvas;
 		}
 
-		// The window's canvases: the shell's, the General page's, the Cycle groups page's, the Profiles page's, the Intel page's and the About page's
-		private IEnumerable<Canvas> WindowCanvases => new[] { this._shellCanvas, this._generalCanvas, this._cycleGroupsCanvas, this._profilesCanvas, this._intelCanvas, this._aboutCanvas };
+		// The window's canvases: the shell's, the General page's, the Previews page's two tabs', the Cycle groups page's, the Profiles page's, the
+		// Intel page's and the About page's
+		private IEnumerable<Canvas> WindowCanvases => new[] { this._shellCanvas, this._generalCanvas, this._previewsSettingsCanvas, this._previewsMarkersCanvas, this._cycleGroupsCanvas, this._profilesCanvas, this._intelCanvas, this._aboutCanvas };
 
 		// The shell the window shows: a drawn page's round it on its item (General, Cycle groups, Profiles, Intel, About), the shell record's on every other
 		private SettingsShell ShownShell =>
 			(this._shownMenuItem == SettingsShell.GeneralItem && this._generalShell != null) ? this._generalShell
+			: (this._shownMenuItem == SettingsShell.PreviewsItem && this._previewsTabs != null) ? this._previewsTabs.ShownShell
 			: (this._shownMenuItem == SettingsShell.CycleGroupsItem && this._cycleGroupsShell != null) ? this._cycleGroupsShell
 			: (this._shownMenuItem == SettingsShell.ProfilesItem && this._profilesShell != null) ? this._profilesShell
 			: (this._shownMenuItem == SettingsShell.IntelItem && this._intelShell != null) ? this._intelShell
@@ -102,6 +105,7 @@ namespace EveOPreview.View
 		private Canvas CanvasOfItem(int item)
 		{
 			return (item == SettingsShell.GeneralItem) ? this._generalCanvas
+				: (item == SettingsShell.PreviewsItem) ? this.PreviewsCanvas
 				: (item == SettingsShell.CycleGroupsItem) ? this._cycleGroupsCanvas
 				: (item == SettingsShell.ProfilesItem) ? this._profilesCanvas
 				: (item == SettingsShell.IntelItem) ? this._intelCanvas
@@ -149,6 +153,7 @@ namespace EveOPreview.View
 
 			this._shell.ShowFooter(this._footer.Line, this._footer.Time, this._footer.Profile);
 			this.BuildGeneralCanvas();
+			this.BuildPreviewsCanvas();
 			this.BuildProfilesCanvas();
 			this.BuildIntelCanvas();
 			this.BuildCycleGroupsCanvas();
@@ -267,6 +272,8 @@ namespace EveOPreview.View
 			this._shownMenuItem = item;
 			this._shell?.ShowItem(item);
 			this._generalShell?.ShowItem(item);
+			this._previewsTabs?.SettingsShell.ShowItem(item);
+			this._previewsTabs?.MarkersShell.ShowItem(item);
 			this._profilesShell?.ShowItem(item);
 			this._intelShell?.ShowItem(item);
 			this._cycleGroupsShell?.ShowItem(item);
@@ -308,14 +315,10 @@ namespace EveOPreview.View
 			this._activePage = null;
 		}
 
-		// The Overlay page closes its Dummy preview, the Characters page its import notice, when the window leaves them
+		// The Characters page hides its import notice when the window leaves it
 		private void LeftPage(UserControl page)
 		{
-			if (page == this.OverlayTabPage)
-			{
-				this.CloseDummyPreviewWindow();
-			}
-			else if (page == this._charactersPage)
+			if (page == this._charactersPage)
 			{
 				this.HideCharactersImportedNoticeOnLeaving();
 			}

@@ -1,12 +1,13 @@
 using System;
 using System.Collections.Generic;
+using EveOPreview.Configuration.Implementation;
 using EveOPreview.Services;
 using EveOPreview.Services.Implementation;
 
 namespace EveOPreview.View
 {
-	// One status effect's colour bleed as the profile sets it (the page spec). Reach is the Intensity X: how far in from the edge the glow
-	// goes, as a fraction of the shorter side. Strength is their Intensity Y, in steps of a 64th (the cells of the dither the overlay
+	// A status's colour bleed as the profile sets it (the Status markers tab). Reach is Strength X: how far in from the edge the glow
+	// goes, as a fraction of the shorter side. Strength is Strength Y, in steps of a 64th (the cells of the dither the overlay
 	// painted earlier). The two are apart, so either can be read as the other's name. Rgb is the colour as 0xRRGGBB. Each number is held
 	// to its range and steps (OverlayLayout.BleedReachOf, BleedStrengthOf); the smooth glow takes them as its depth and its alpha at the
 	// edge (OverlayLayout.GlowDepthFraction, GlowEdgeAlpha)
@@ -42,178 +43,19 @@ namespace EveOPreview.View
 		}
 	}
 
-	// The bleed of every status effect that has one: the profile's look of each, and the default look (GameLogLayout's constants, what
-	// the painter drew earlier) of an effect the caller gives none
-	public sealed class BleedLooks : IEquatable<BleedLooks>
-	{
-		// The status effects with a bleed (status-effects design 3.2, and Under fire and the Decloak effect by design), in the order of
-		// their boxes and of their settings in the profile
-		public static readonly IReadOnlyList<GameLogMarkerKind> Kinds = Array.AsReadOnly(new[]
-		{
-			GameLogMarkerKind.UnderFire, GameLogMarkerKind.WarpScramble, GameLogMarkerKind.WarpDisruption, GameLogMarkerKind.DidntWarp,
-			GameLogMarkerKind.NeutralizerOnYou, GameLogMarkerKind.NosferatuOnYou, GameLogMarkerKind.DecloakEffect
-		});
-
-		// Every effect in its default look. After Kinds, which it reads
-		public static readonly BleedLooks Default = new BleedLooks(null);
-
-		// One look per kind, in the order of Kinds
-		private readonly BleedLook[] _looks;
-
-		public BleedLooks(IReadOnlyDictionary<GameLogMarkerKind, BleedLook> looks)
-		{
-			this._looks = new BleedLook[BleedLooks.Kinds.Count];
-			for (int i = 0; i < this._looks.Length; i++)
-			{
-				GameLogMarkerKind kind = BleedLooks.Kinds[i];
-				this._looks[i] = ((looks != null) && looks.TryGetValue(kind, out BleedLook look)) ? look : BleedLooks.DefaultOf(kind).Value;
-			}
-		}
-
-		// The look of a kind's bleed, null for a kind that has none
-		public BleedLook? Of(GameLogMarkerKind kind)
-		{
-			for (int i = 0; i < this._looks.Length; i++)
-			{
-				if (BleedLooks.Kinds[i] == kind)
-				{
-					return this._looks[i];
-				}
-			}
-
-			return null;
-		}
-
-		// The colour a kind's bleed has by default, from GameLogLayout's constants; null for every kind without a bleed
-		public static int? DefaultRgb(GameLogMarkerKind kind)
-		{
-			switch (kind)
-			{
-				case GameLogMarkerKind.UnderFire:
-					return GameLogLayout.UnderFireRgb;
-				case GameLogMarkerKind.DecloakEffect:
-					return GameLogLayout.DecloakEffectRgb;
-				case GameLogMarkerKind.WarpScramble:
-					return GameLogLayout.WarpScrambleRgb;
-				case GameLogMarkerKind.WarpDisruption:
-					return GameLogLayout.WarpDisruptionRgb;
-				case GameLogMarkerKind.DidntWarp:
-					return GameLogLayout.DidntWarpRgb;
-				case GameLogMarkerKind.NeutralizerOnYou:
-					return GameLogLayout.EnergyNeutralizedRgb;
-				case GameLogMarkerKind.NosferatuOnYou:
-					return GameLogLayout.NosferatuRgb;
-				default:
-					return null;
-			}
-		}
-
-		// A kind's look from what the profile holds: a reach, strength or colour that is unset (null) is the default's, the look every
-		// effect had before. Null for a kind without a bleed
-		public static BleedLook? LookOf(GameLogMarkerKind kind, double? reach, double? strength, int? rgb)
-		{
-			int? defaultRgb = BleedLooks.DefaultRgb(kind);
-			if (!defaultRgb.HasValue)
-			{
-				return null;
-			}
-
-			return new BleedLook(reach ?? GameLogLayout.BleedFadeFraction, strength ?? GameLogLayout.BleedEdgeStrength, rgb ?? defaultRgb.Value);
-		}
-
-		// A kind's default look: GameLogLayout's reach and strength, in the kind's own colour
-		public static BleedLook? DefaultOf(GameLogMarkerKind kind)
-		{
-			return BleedLooks.LookOf(kind, null, null, null);
-		}
-
-		public bool Equals(BleedLooks other)
-		{
-			if (other == null)
-			{
-				return false;
-			}
-
-			for (int i = 0; i < this._looks.Length; i++)
-			{
-				if (!this._looks[i].Equals(other._looks[i]))
-				{
-					return false;
-				}
-			}
-
-			return true;
-		}
-
-		public override bool Equals(object obj)
-		{
-			return (obj is BleedLooks other) && this.Equals(other);
-		}
-
-		public override int GetHashCode()
-		{
-			HashCode hash = new HashCode();
-			foreach (BleedLook look in this._looks)
-			{
-				hash.Add(look);
-			}
-
-			return hash.ToHashCode();
-		}
-	}
-
-	// An effect's reach and strength as the profile holds them. The colour-keyed overlay painted them as an 8 x 8 ordered dither
-	// previously, and the smooth glow below draws them now; what stays of the dither is the strength's steps (BleedEdgeCells,
-	// BleedStrengthOf: the Overlay page's strength slider counts the dither's 64 cells, and the profile's numbers keep their meaning)
+	// The bleeds' reach and strength as the profile holds them, held to what the Strength sliders set (ThumbnailLimits' rules)
 	public static partial class OverlayLayout
 	{
-		// A reach held from the floor at the reference preview up to the ceiling: a larger one would make the glow a frame over the client,
-		// a smaller one would be no bleed. A number that is none (NaN, from a hand-edited file) is the default
-		public static double BleedReachOf(double reach)
-		{
-			if (double.IsNaN(reach))
-			{
-				return GameLogLayout.BleedFadeFraction;
-			}
+		public static double BleedReachOf(double reach) => ThumbnailLimits.BleedReachOf(reach);
 
-			return Math.Max(GameLogLayout.BleedReachMinFraction, Math.Min(reach, GameLogLayout.BleedFadeCeilingFraction));
-		}
+		public static int BleedEdgeCells(double strength) => ThumbnailLimits.BleedEdgeCells(strength);
 
-		// How many of the dither's 64 cells a strength painted at the edge: the 8 x 8 matrix held each place from 0 to 63 once, and a cell
-		// was painted when the strength was above its place's middle, (place + 0.5) / 64
-		public static int BleedEdgeCells(double strength)
-		{
-			int cells = 0;
-			for (int place = 0; place < GameLogLayout.BleedDitherCells; place++)
-			{
-				if (strength > ((place + 0.5) / GameLogLayout.BleedDitherCells))
-				{
-					cells++;
-				}
-			}
-
-			return cells;
-		}
-
-		// A strength rounded to the cells the dither could paint, from 1 of 64 to all of them, the slider's 64 steps. A step is a whole
-		// cell from the default (BleedEdgeStrength, 13 cells), so the default stays the constant exactly and every other value has its
-		// own count of cells. A number that is none (NaN) is the default
-		public static double BleedStrengthOf(double strength)
-		{
-			if (double.IsNaN(strength))
-			{
-				return GameLogLayout.BleedEdgeStrength;
-			}
-
-			int cells = Math.Max(1, Math.Min(OverlayLayout.BleedEdgeCells(strength), GameLogLayout.BleedDitherCells));
-			int steps = cells - OverlayLayout.BleedEdgeCells(GameLogLayout.BleedEdgeStrength);
-			return (steps == 0) ? GameLogLayout.BleedEdgeStrength : GameLogLayout.BleedEdgeStrength + ((double)steps / GameLogLayout.BleedDitherCells);
-		}
+		public static double BleedStrengthOf(double strength) => ThumbnailLimits.BleedStrengthOf(strength);
 	}
 
 	// The smooth glow (GameLogLayout's Glow constants: shape E with the pulse, B without), worked out without WinForms: the alpha of
-	// every pixel, for the glow's own window (BleedGlowWindow, premultiplied) and for the pictures of the Overlay page and the Dummy
-	// preview (PreviewPartsView, straight). An effect's settings map onto it so that their defaults are the mockups:
+	// every pixel, for the glow's own window (BleedGlowWindow, premultiplied) and for the Dummy preview's canvas (GlowPicture,
+	// straight). The bleeds' settings map onto it so that their defaults are the mockups:
 	// - the reach (Intensity X) is the depth: the shape's depth times reach / BleedFadeFraction, so the default 0.10 is E's 0.16 and B's
 	//   0.22 of the shorter side, and the ceiling 0.125 is 0.20 and 0.275;
 	// - the strength (Intensity Y) is the alpha at the edge: the shape's alpha a laid on k = strength / BleedEdgeStrength times,

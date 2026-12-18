@@ -10,47 +10,28 @@ using System.Windows.Forms;
 
 namespace EveOPreview.View
 {
-	// What the preview needs of the settings to paint the markers: the row's anchor and size (GameLogIconAnchor, GameLogIconSizePercent), the
-	// border's colour and width, and whether the top status effect also tints the preview (GameLogStatusBleed, on by default).
-	// AggressionColour was Under fire's border colour; no border uses it by design, and it stays only while a test outside that task's paths
-	// (OverlayBleedLookTests) builds the style with it. by design it also carries each status effect's own reach, strength and colour of the
-	// bleed (BleedLooks); a style given none paints every effect in its default look. by design it carries the player's order of the bleeds
-	// (GameLogStatusEffectOrder, BleedOrder); a style given none has the default order
+	// What the preview needs of the settings to paint the markers: the row's anchor and size (GameLogIconAnchor, GameLogIconSizePercent),
+	// and the Status markers tab's looks (StatusLooks: each marker's symbol and its colour, its bleed, the one priority order); a style
+	// given none has a fresh profile's
 	public readonly struct MarkerStyle : IEquatable<MarkerStyle>
 	{
-		private readonly BleedLooks _bleedLooks;
-		private readonly IReadOnlyList<GameLogMarkerKind> _effectOrder;
+		private readonly StatusLooks _looks;
 
-		public MarkerStyle(ZoomAnchor anchor, int sizePercent, Color decloakColour, Color aggressionColour, int borderWidth, bool statusBleed = false, BleedLooks bleedLooks = null,
-			IReadOnlyList<GameLogMarkerKind> effectOrder = null)
+		public MarkerStyle(ZoomAnchor anchor, int sizePercent, StatusLooks looks = null)
 		{
 			this.Anchor = anchor;
 			this.SizePercent = sizePercent;
-			this.DecloakColour = decloakColour;
-			this.AggressionColour = aggressionColour;
-			this.BorderWidth = borderWidth;
-			this.StatusBleed = statusBleed;
-			this._bleedLooks = bleedLooks;
-			// Held to BleedOrder's rule, so the order always has the seven kinds once
-			this._effectOrder = (effectOrder == null) ? null : BleedOrder.KindsOf(effectOrder.Select(kind => kind.ToString()));
+			this._looks = looks;
 		}
 
 		public ZoomAnchor Anchor { get; }
 		public int SizePercent { get; }
-		public Color DecloakColour { get; }
-		public Color AggressionColour { get; }
-		public int BorderWidth { get; }
-		public bool StatusBleed { get; }
-		// Never null: the default looks for a style made without them, the struct's default one included
-		public BleedLooks BleedLooks => this._bleedLooks ?? BleedLooks.Default;
-		// The seven kinds with a bleed, first the one whose bleed shows over the others'; never null
-		public IReadOnlyList<GameLogMarkerKind> EffectOrder => this._effectOrder ?? BleedOrder.DefaultKinds;
+		// Never null: a fresh profile's for a style made without them, the struct's default one included
+		public StatusLooks Looks => this._looks ?? StatusLooks.Default;
 
 		public bool Equals(MarkerStyle other)
 		{
-			return (this.Anchor == other.Anchor) && (this.SizePercent == other.SizePercent) && (this.DecloakColour == other.DecloakColour)
-				&& (this.AggressionColour == other.AggressionColour) && (this.BorderWidth == other.BorderWidth) && (this.StatusBleed == other.StatusBleed)
-				&& this.BleedLooks.Equals(other.BleedLooks) && this.EffectOrder.SequenceEqual(other.EffectOrder);
+			return (this.Anchor == other.Anchor) && (this.SizePercent == other.SizePercent) && this.Looks.Equals(other.Looks);
 		}
 
 		public override bool Equals(object obj)
@@ -60,22 +41,14 @@ namespace EveOPreview.View
 
 		public override int GetHashCode()
 		{
-			// The order by its first kind: two equal styles have the same, as Equals compares the whole order
-			return HashCode.Combine(this.Anchor, this.SizePercent, this.DecloakColour, this.AggressionColour, this.BorderWidth, this.StatusBleed, this.BleedLooks, this.EffectOrder[0]);
+			return HashCode.Combine(this.Anchor, this.SizePercent, this.Looks);
 		}
 	}
 
-	// The game log markers on the overlay (game-log design, section 4): the icon row and the border of Decloak. Under fire and the Decloak
-	// effect are in the slots for the bleed alone: they have no icon (GameLogMarker.IsBleedOnlyKind) and no border
+	// The game log markers on the overlay (game-log design, section 4): the icon row. A marker whose status's
+	// Symbol box is unticked is in the slots for its bleed alone (StatusLooks.ShowsSymbol); the icons stand in the one priority order
 	public partial class ThumbnailOverlay
 	{
-		// Whether a border is painted now: the game log markers' (UpdateMarkerBorder), or none
-		public enum BorderOwner
-		{
-			None,
-			Marker
-		}
-
 		private readonly struct MarkerSlot
 		{
 			public MarkerSlot(GameLogMarkerKind kind, TimeSpan life, DateTime end)
@@ -85,19 +58,17 @@ namespace EveOPreview.View
 				this.End = end;
 				this.IsEnding = false;
 				this.EndedAt = default(DateTime);
-				this.FrozenRing = 0.0;
 			}
 
-			private MarkerSlot(GameLogMarkerKind kind, TimeSpan life, DateTime endedAt, double frozenRing)
+			private MarkerSlot(GameLogMarkerKind kind, TimeSpan life, DateTime endedAt, bool ending)
 			{
 				this.Kind = kind;
 				this.Life = life;
 				// DateTime.MinValue so TopBleedSlot (slot.End <= now) never treats an ending icon as an active bleed,
 				// even if the clock steps backward
 				this.End = DateTime.MinValue;
-				this.IsEnding = true;
+				this.IsEnding = ending;
 				this.EndedAt = endedAt;
-				this.FrozenRing = frozenRing;
 			}
 
 			public GameLogMarkerKind Kind { get; }
@@ -105,13 +76,12 @@ namespace EveOPreview.View
 			public DateTime End { get; }
 			public bool IsEnding { get; }
 			public DateTime EndedAt { get; }
-			public double FrozenRing { get; }
 
 			public DateTime RemoveAt => this.EndedAt + ThumbnailOverlay.MarkerLingerDuration + ThumbnailOverlay.MarkerFadeDuration;
 
-			public MarkerSlot AsEnding(DateTime endedAt, double frozenRing)
+			public MarkerSlot AsEnding(DateTime endedAt)
 			{
-				return new MarkerSlot(this.Kind, this.Life, endedAt, frozenRing);
+				return new MarkerSlot(this.Kind, this.Life, endedAt, true);
 			}
 		}
 
@@ -127,20 +97,10 @@ namespace EveOPreview.View
 		private MarkerStyle _markerStyle;
 		// The palette the icons and the ISK counter's box were last known in (Ui.CurrentPalette): a different one repaints them
 		private UiPalette _markerPalette = Ui.CurrentPalette;
-		private bool _markerBorderOn;
-		private Color _markerBorderColour = Color.White;
-		private int _markerBorderWidth = 6;
-		private DateTime _markerBorderStart;
-		private DateTime _markerBorderEnd;
-		private int _markerBorderRank = GameLogRanking.Unranked;
 
-		// The one clock of the overlay: what its marks fade and end by, the markers' and their border's. DateTime.Now unless a test
+		// The one clock of the overlay: what its marks fade and end by, the markers'. DateTime.Now unless a test
 		// sets its own. A marker's age is the hub's, which passes the time left: this only paces it from there
 		public Func<DateTime> Clock { get; set; } = () => DateTime.Now;
-
-		public BorderOwner ActiveBorder => this._markerBorderOn ? BorderOwner.Marker : BorderOwner.None;
-
-		public Color ActiveBorderColour => (this.ActiveBorder == BorderOwner.Marker) ? this._markerBorderColour : Color.Empty;
 
 		// The kinds that have an icon on the row now, most urgent first
 		public IReadOnlyList<GameLogMarkerKind> PaintedMarkers
@@ -160,22 +120,6 @@ namespace EveOPreview.View
 				}
 
 				return kinds;
-			}
-		}
-
-		private bool HasMarkerRing
-		{
-			get
-			{
-				foreach (MarkerSlot slot in this._iconSlots)
-				{
-					if (!slot.IsEnding && (slot.Kind == GameLogMarkerKind.Aggression))
-					{
-						return true;
-					}
-				}
-
-				return false;
 			}
 		}
 
@@ -202,7 +146,7 @@ namespace EveOPreview.View
 					{
 						MarkerSlot slot = new MarkerSlot(marker.Kind, marker.Life, now + marker.Remaining);
 						incomingKinds.Add(marker.Kind);
-						if (GameLogMarker.IsBleedOnlyKind(marker.Kind))
+						if (!style.Looks.ShowsSymbol(marker.Kind))
 						{
 							incomingBleedOnly.Add(slot);
 						}
@@ -233,10 +177,7 @@ namespace EveOPreview.View
 				else
 				{
 					DateTime endedAt = (previous.End <= now) ? previous.End : now;
-					double frozenRing = (previous.Life > TimeSpan.Zero)
-						? Math.Max(0.0, Math.Min(1.0, (previous.End - now).TotalSeconds / previous.Life.TotalSeconds))
-						: 0.0;
-					ending = previous.AsEnding(endedAt, frozenRing);
+					ending = previous.AsEnding(endedAt);
 				}
 
 				if (now < ending.RemoveAt)
@@ -245,6 +186,8 @@ namespace EveOPreview.View
 				}
 			}
 
+			// the player's one priority order, the most urgent first, for the icons as for the bleed
+			incomingIcons.Sort((x, y) => style.Looks.RankOf(x.Kind).CompareTo(style.Looks.RankOf(y.Kind)));
 			List<MarkerSlot> mergedIcons = new List<MarkerSlot>(incomingIcons);
 			foreach ((int index, MarkerSlot slot) in endingIcons)
 			{
@@ -257,12 +200,8 @@ namespace EveOPreview.View
 			slots.AddRange(mergedIcons);
 
 			bool changed = !ThumbnailOverlay.SameMarkers(this._markerSlots, slots) || ((slots.Count > 0) && !style.Equals(this._markerStyle));
-			this.TakeSlots(slots.ToArray());
 			this._markerStyle = style;
-			if (this.UpdateMarkerBorder(markers, style, now))
-			{
-				changed = true;
-			}
+			this.TakeSlots(slots.ToArray());
 
 			this.UpdateMarkerFadeSubscription();
 			if (changed)
@@ -271,12 +210,11 @@ namespace EveOPreview.View
 			}
 		}
 
-		// Removes every marker and the marker border at once with no linger or fade (when the client closes)
+		// Removes every marker at once with no linger or fade (when the client closes)
 		public void ClearMarkers()
 		{
-			bool hadAnything = (this._markerSlots.Length > 0) || this._markerBorderOn;
+			bool hadAnything = this._markerSlots.Length > 0;
 			this.TakeSlots(new MarkerSlot[0]);
-			this._markerBorderOn = false;
 			this.UpdateMarkerFadeSubscription();
 			if (hadAnything)
 			{
@@ -309,11 +247,6 @@ namespace EveOPreview.View
 
 			DateTime now = this.Clock();
 			bool changed = false;
-			if (this._markerBorderOn && (now >= this._markerBorderEnd))
-			{
-				this._markerBorderOn = false;
-				changed = true;
-			}
 
 			List<MarkerSlot> left = null;
 			for (int i = 0; i < slots.Length; i++)
@@ -348,9 +281,9 @@ namespace EveOPreview.View
 				}
 
 				changed = true;
-				if (!GameLogMarker.IsBleedOnlyKind(slot.Kind))
+				if (this._markerStyle.Looks.ShowsSymbol(slot.Kind))
 				{
-					MarkerSlot ending = slot.AsEnding(slot.End, 0.0);
+					MarkerSlot ending = slot.AsEnding(slot.End);
 					if (now < ending.RemoveAt)
 					{
 						left.Add(ending);
@@ -385,7 +318,7 @@ namespace EveOPreview.View
 		private void TakeSlots(MarkerSlot[] slots)
 		{
 			this._markerSlots = slots;
-			this._iconSlots = Array.FindAll(slots, slot => !GameLogMarker.IsBleedOnlyKind(slot.Kind));
+			this._iconSlots = Array.FindAll(slots, slot => this._markerStyle.Looks.ShowsSymbol(slot.Kind));
 		}
 
 		private static bool SameMarkers(MarkerSlot[] old, List<MarkerSlot> slots)
@@ -420,45 +353,6 @@ namespace EveOPreview.View
 			}
 
 			return true;
-		}
-
-		// The most urgent marker that asks for the border sets it; true when what is painted changed
-		private bool UpdateMarkerBorder(IReadOnlyList<GameLogMarker> markers, MarkerStyle style, DateTime now)
-		{
-			bool found = false;
-			GameLogMarker best = default(GameLogMarker);
-			if (markers != null)
-			{
-				foreach (GameLogMarker marker in markers)
-				{
-					if (marker.WantsBorder && (marker.Remaining > TimeSpan.Zero) && (!found || (GameLogRanking.OfMarker(marker.Kind) < GameLogRanking.OfMarker(best.Kind))))
-					{
-						found = true;
-						best = marker;
-					}
-				}
-			}
-
-			if (!found)
-			{
-				bool was = this._markerBorderOn;
-				this._markerBorderOn = false;
-				return was;
-			}
-
-			Color colour = style.DecloakColour;
-			DateTime end = now + best.Remaining;
-			TimeSpan life = (best.Life > best.Remaining) ? best.Life : best.Remaining;
-			int rank = GameLogRanking.OfMarker(best.Kind);
-			bool different = !this._markerBorderOn || (this._markerBorderColour != colour) || (this._markerBorderWidth != style.BorderWidth)
-				|| (this._markerBorderRank != rank) || ((end - this._markerBorderEnd).Duration() > MarkerEndTolerance);
-			this._markerBorderOn = true;
-			this._markerBorderColour = colour;
-			this._markerBorderWidth = style.BorderWidth;
-			this._markerBorderRank = rank;
-			this._markerBorderEnd = end;
-			this._markerBorderStart = end - life;
-			return different;
 		}
 
 		// Where the row sits now and what it holds: the layout (OverlayLayout.IconRow) with the labels as they are painted, and the
@@ -519,14 +413,11 @@ namespace EveOPreview.View
 				double fade = slot.IsEnding ? ThumbnailOverlay.FadeOf(slot.EndedAt, now) : 0.0;
 				if (row.AsDots)
 				{
-					MarkerIcon.DrawDot(e.Graphics, row.Icons[i], slot.Kind, palette, fade, fadeTarget);
+					MarkerIcon.DrawDot(e.Graphics, row.Icons[i], slot.Kind, palette, this._markerStyle.Looks.SymbolColour(slot.Kind), fade, fadeTarget);
 				}
 				else
 				{
-					double ring = slot.IsEnding
-						? slot.FrozenRing
-						: ((slot.Life > TimeSpan.Zero) ? (slot.End - now).TotalSeconds / slot.Life.TotalSeconds : 0.0);
-					MarkerIcon.Draw(e.Graphics, slot.Kind, row.Icons[i], palette, ring, fade, fadeTarget);
+					MarkerIcon.Draw(e.Graphics, slot.Kind, row.Icons[i], palette, this._markerStyle.Looks.SymbolColour(slot.Kind), fade, fadeTarget);
 				}
 			}
 

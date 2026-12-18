@@ -47,38 +47,28 @@ namespace EveOPreview.Services
 			this._gameLog.Tick(settings, this._gameLogLogsFolder, this._gameLogViews.Windows);
 		}
 
-		// The settings as the hub takes them: the tick boxes are the profile's, the opted out characters the app settings'. The markers'
-		// lives are the hub's own constants (GameLogHub.AggressionLife and the others); no setting changes them. GameLogEnergyOnYou is the
-		// neutralizer's box: its key is the one the box for both had earlier, so a profile keeps its choice.
-		// the Overlay page's three components of the game log are each their own switch, and the reader runs while any of them is on. Status
-		// events (GameLogEnabled) asks for the events of its list and Ratting idle, System name (GameLogSystemName) for the system name, and
-		// Status effects (GameLogStatusBleed) for the effects of its list; a component that is off asks for nothing, whatever its list's
-		// boxes say. While the player has refused the game log features (AppSettings.DisableGameLogFeatures) the main switch is off whatever
-		// the profile says: the runner then starts no reader, so no game log is read, and it takes off the system names and markers a reader
-		// showed. The profile's own boxes are left as they are, so lifting the refusal gives exactly what the profile says
+		// The settings as the hub takes them: the boxes are the profile's, the opted out characters the app settings'. The markers' lives
+		// are the hub's own constants (GameLogHub.AggressionLife and the others); no setting changes them. The two components of the Previews
+		// page that run the reader are each their own switch: Status markers (GameLogEnabled) asks for the features of every status whose
+		// Symbol or Bleed box is ticked (GameLogStatusRows), System name (GameLogSystemName) for the system name; a component that is off
+		// asks for nothing, whatever its boxes say. While the player has refused the game log features (AppSettings.DisableGameLogFeatures)
+		// the main switch is off whatever the profile says: the runner then starts no reader, so no game log is read, and it takes off the
+		// system names and markers a reader showed. The profile's own boxes are left as they are, so lifting the refusal gives exactly what
+		// the profile says
 		internal static GameLogHubSettings GameLogSettingsOf(IThumbnailConfiguration configuration, AppSettings app)
 		{
-			bool events = configuration.GameLogEnabled;
-			bool effects = configuration.GameLogStatusBleed;
+			bool markers = configuration.GameLogEnabled;
 			List<GameLogFeature> features = new List<GameLogFeature>();
 			ThumbnailManager.AddFeature(features, configuration.GameLogSystemName, GameLogFeature.SystemName);
-			ThumbnailManager.AddFeature(features, events && configuration.GameLogDisconnected, GameLogFeature.Disconnected);
-			ThumbnailManager.AddFeature(features, events && configuration.GameLogDecloak, GameLogFeature.Decloak);
-			ThumbnailManager.AddFeature(features, events && configuration.GameLogAutopilotArrived, GameLogFeature.AutopilotArrived);
-			ThumbnailManager.AddFeature(features, events && configuration.GameLogOutOfAmmo, GameLogFeature.OutOfAmmo);
-			ThumbnailManager.AddFeature(features, events && configuration.GameLogInvites, GameLogFeature.Invites);
-			ThumbnailManager.AddFeature(features, events && configuration.GameLogAggression, GameLogFeature.Aggression);
-			ThumbnailManager.AddFeature(features, events && configuration.GameLogBountyTicks, GameLogFeature.BountyTicks);
-			ThumbnailManager.AddFeature(features, events && configuration.GameLogIskCounter, GameLogFeature.IskCounter);
-			ThumbnailManager.AddFeature(features, events && configuration.GameLogRattingIdle, GameLogFeature.RattingIdle);
-			ThumbnailManager.AddFeature(features, effects && configuration.GameLogUnderFire, GameLogFeature.UnderFire);
-			ThumbnailManager.AddFeature(features, effects && configuration.GameLogWarpScramble, GameLogFeature.WarpScramble);
-			ThumbnailManager.AddFeature(features, effects && configuration.GameLogWarpDisruption, GameLogFeature.WarpDisruption);
-			ThumbnailManager.AddFeature(features, effects && configuration.GameLogDidntWarp, GameLogFeature.DidntWarp);
-			ThumbnailManager.AddFeature(features, effects && configuration.GameLogEnergyOnYou, GameLogFeature.NeutralizerOnYou);
-			ThumbnailManager.AddFeature(features, effects && configuration.GameLogNosferatuOnYou, GameLogFeature.NosferatuOnYou);
-			ThumbnailManager.AddFeature(features, effects && configuration.GameLogDecloakEffect, GameLogFeature.DecloakEffect);
-			bool anyComponent = events || configuration.GameLogSystemName || effects;
+			foreach (StatusMarkerRow row in StatusMarkerRows.All)
+			{
+				foreach (GameLogFeature feature in GameLogStatusRows.FeaturesOf(row.Name))
+				{
+					ThumbnailManager.AddFeature(features, markers && (row.SymbolOf(configuration) || row.BleedOf(configuration)), feature);
+				}
+			}
+
+			bool anyComponent = markers || configuration.GameLogSystemName;
 			return new GameLogHubSettings(anyComponent && !app.DisableGameLogFeatures, features, app.GameLogOptedOutCharacters);
 		}
 

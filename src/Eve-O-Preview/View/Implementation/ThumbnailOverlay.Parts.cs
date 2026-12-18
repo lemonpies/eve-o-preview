@@ -14,7 +14,6 @@ namespace EveOPreview.View
 			SystemName = 2,
 			ClientLabel = 4,
 			Border = 8,
-			Alert = 16,
 			CycleGroup = 32,
 			OverlayLabel = 128,
 			Markers = 256,
@@ -22,10 +21,9 @@ namespace EveOPreview.View
 			Bleed = 1024
 		}
 
-		// each component of the Overlay page follows its own switch. The Status events switch (GameLogEnabled) owns the icon row, the
-		// alert border and the ISK counter: off, none of them is painted, whatever the game log handed. The status effects' icons are
-		// on that row too, so with Status events off an effect shows as its bleed alone (MarkerStyle.StatusBleed, the Status effects
-		// switch). The character name (EnableOverlayLabel), the system name and the custom label are the view's to give
+		// each component of the Previews page follows its own switch. The Status markers switch (GameLogEnabled) owns the icon row, the
+		// bleeds and the ISK counter: off, none is painted, whatever the game log handed (nor does the hub read any status then). The character name
+		// (EnableOverlayLabel), the system name and the custom label are the view's to give
 		private bool _statusEvents = true;
 
 		public bool ShowsStatusEvents => this._statusEvents;
@@ -59,7 +57,6 @@ namespace EveOPreview.View
 
 			if (this._showFakeBackground) parts |= PaintedParts.FakeBackground;
 			if (this.SystemNameLabel.Text != string.Empty) parts |= PaintedParts.SystemName;
-			if (this._statusEvents && this._markerBorderOn) parts |= PaintedParts.Alert;
 			if (this._statusEvents && (this._markerSlots.Length > 0)) parts |= PaintedParts.Markers;
 			// The bleed is shown by the preview's glow window, not by this paint; it is a part of what the preview shows all the same
 			if (this.TopBleedSlot().HasValue) parts |= PaintedParts.Bleed;

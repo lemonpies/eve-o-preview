@@ -8,51 +8,24 @@ using EveOPreview.View.Controls;
 
 namespace EveOPreview.View
 {
-	// The texts of the settings window that ApplyLocalization does not set by a control's name: the choices of the outline style box and
-	// of the profile icon box, the texts of the pages built in code under a
-	// key that is not their control's name. Each is made from the locale text when its page is built and made again when the language
+	// The texts of the settings window that ApplyLocalization does not set by a control's name: the outline styles' words and the texts of
+	// the pages built in code under a key that is not their control's name. Each is made from the locale text when its page is built and made again when the language
 	// changes (InitializeLanguageControls calls RefreshBuiltPageTexts), so a window switched to another language shows no English left
 	public partial class MainForm
 	{
-		private const string OverlayPage = "OverlayTabPage";
-		private const string PreviewsPage = "ThumbnailTabPage";
-
-		// A choice of the outline style box: the style, shown as the locale's word for it
-		internal sealed class OutlineStyleChoice
-		{
-			public OutlineStyleChoice(OutlineStyle style, string text)
-			{
-				this.Style = style;
-				this.Text = text;
-			}
-
-			public OutlineStyle Style { get; }
-
-			public string Text { get; }
-
-			public override string ToString() => this.Text;
-		}
-
-		// The English word of each outline style, in the order of the enum (which is also the order of the box); the key is
-		// ActiveClientOutlineStyleCombo.<the style's name>
+		// The English word of each outline style, in the order of the enum; the key is ActiveClientOutlineStyleCombo.<the style's name>
 		private static readonly (OutlineStyle Style, string English)[] OutlineStyleWords =
 		{
 			(OutlineStyle.Solid, "Solid"),
 			(OutlineStyle.Dash, "Dashed")
 		};
 
-		// The word of an outline style in the window's language: the text of the style box's choice, and the default the style tooltip and the
-		// Reset menu name (SettingControlEntry.GetDefaultValueDisplayText)
+		// The word of an outline style in the window's language: the default the import summary names (SettingControlEntry.GetDefaultValueDisplayText)
 		internal static string OutlineStyleText(OutlineStyle style)
 		{
 			string english = OutlineStyleWords.First(word => word.Style == style).English;
-			return LocalizationExtensions.GetString($"MainForm.ContentTabControl.{OverlayPage}.ActiveClientOutlineStyleCombo.{style}", english);
+			return LocalizationExtensions.GetString($"MainForm.ContentTabControl.OverlayTabPage.ActiveClientOutlineStyleCombo.{style}", english);
 		}
-
-		// The text of the intro line of each page built in code, and of the Scale label: the key is the page's and not the control's name
-		private string OverlayIntroText() => this.TabText(OverlayPage, "IntroLabel", "Configure what shows on previews and how it should look.");
-
-		private string PreviewsIntroText() => this.TabText(PreviewsPage, "IntroLabel", "Preview size, opacity, grid snapping and zoom on hover.");
 
 		// "<n> logs" line of the "EVE-O files and logs" window's card (its texts are the Setup page's), with the count of the log files
 		private string LogFilesSummaryText()
@@ -61,70 +34,16 @@ namespace EveOPreview.View
 				this.TabText(FilesAndLogsPage, "LogFilesSummary", LogFilesListEnglish), LogFilesListEnglish, DiagnosticLogFileNames.Length);
 		}
 
-		// The choices of the outline style box in the window's language. The box is filled when its page is built; later it is
-		// filled again with the selection kept, and no change event (the style did not change)
-		private void FillOutlineStyleChoices()
-		{
-			ComboBox box = this.ActiveClientOutlineStyleCombo;
-			int selected = Math.Max(0, box.SelectedIndex);
-			bool suppress = this._suppressEvents;
-			if (box.Items.Count > 0)
-			{
-				this._suppressEvents = true;
-			}
-
-			try
-			{
-				box.Items.Clear();
-				foreach ((OutlineStyle style, _) in OutlineStyleWords)
-				{
-					box.Items.Add(new OutlineStyleChoice(style, OutlineStyleText(style)));
-				}
-
-				// The list is as wide as its longest word, also when that is wider than the box
-				int widest = box.Items.Cast<object>().Max(item => TextRenderer.MeasureText(item.ToString(), box.Font, new Size(int.MaxValue, int.MaxValue),
-					TextFormatFlags.NoPrefix | TextFormatFlags.NoPadding | TextFormatFlags.SingleLine).Width);
-				box.DropDownWidth = Math.Max(Ui.Px(this, 110), widest + Ui.Px(this, 8));
-				box.SelectedIndex = selected;
-			}
-			finally
-			{
-				this._suppressEvents = suppress;
-			}
-		}
-
 		// Everything of this file that shows text, in the window's language: called when the language changes. A page that is not built
 		// yet has nothing to set, and is built in the new language
 		private void RefreshBuiltPageTexts()
 		{
-			if (this.ActiveClientOutlineStyleCombo.Items.Count > 0)
-			{
-				this.FillOutlineStyleChoices();
-			}
-
-			if (this.OverlayIntroLabel != null)
-			{
-				this.OverlayIntroLabel.Text = this.OverlayIntroText();
-			}
-
-			if (this.PreviewsIntroLabel != null)
-			{
-				this.PreviewsIntroLabel.Text = this.PreviewsIntroText();
-			}
-
-			this.ThumbnailSizeEditor?.ApplyTexts();
-
 			if (this._logFilesListLabel != null)
 			{
 				this._logFilesListLabel.Text = this.LogFilesSummaryText();
 			}
 
 			this.UpdateStorageDetailsText();
-			if (this._pickersRow != null)
-			{
-				// The Overlay page's pickers wrap their labels to the new texts
-				this.UpdateOverlayLayout();
-			}
 		}
 	}
 }

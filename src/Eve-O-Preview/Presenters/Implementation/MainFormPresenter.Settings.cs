@@ -63,14 +63,8 @@ namespace EveOPreview.Presenters
 
 			this.PushAdvancedOptionsToView();
 
-			if (this.View.IsPageBuilt("ThumbnailTabPage"))
-			{
-				this.PushPreviewsToView();
-			}
-			if (this.View.IsPageBuilt("OverlayTabPage"))
-			{
-				this.PushOverlayToView();
-			}
+			this.PushPreviewsToView();
+			this.PushOverlayToView();
 			this.PushProfileGeneralToView();
 			// The windows of the Characters page hold no state of their own: their values are pushed whether or not one is open
 			this.PushPopupsToView();
@@ -160,71 +154,63 @@ namespace EveOPreview.Presenters
 			this._configuration.EnablePerClientThumbnailLayouts = this.View.EnablePerClientThumbnailLayouts;
 
 			// --- ThumbnailTabPage (Previews) ---
-			if (this.View.IsPageBuilt("ThumbnailTabPage"))
-			{
-				this._configuration.ThumbnailOpacity = (float)this.View.ThumbnailOpacity;
-				this._configuration.ThumbnailSize = this.View.ThumbnailSize;
-				this._configuration.ThumbnailSizeMonitor = this.View.ThumbnailSizeMonitor;
-				// The lock is the Previews page's own toggle: read only once the page exists. A page not built yet holds none, and reading it
-				// would write "off" over the profile's lock at every other save (the wizard writes the lock before the page is built)
+			this._configuration.ThumbnailOpacity = (float)this.View.ThumbnailOpacity;
+			this._configuration.ThumbnailSize = this.View.ThumbnailSize;
+			this._configuration.ThumbnailSizeMonitor = this.View.ThumbnailSizeMonitor;
 				this._configuration.LockThumbnailSizeRatio = this.View.LockThumbnailSizeRatio;
-				this._configuration.ThumbnailZoomEnabled = this.View.EnableThumbnailZoom;
-				this._configuration.ThumbnailZoomFactor = this.View.ThumbnailZoomFactor;
-				this._configuration.ThumbnailZoomAnchor = ViewZoomAnchorConverter.Convert(this.View.ThumbnailZoomAnchor);
-				this._configuration.ThumbnailSnapToGrid = this.View.ThumbnailSnapToGrid;
-				if (this._configuration.ShowThumbnailFrames != this.View.ShowThumbnailFrames)
-				{
-					this._configuration.ShowThumbnailFrames = this.View.ShowThumbnailFrames;
-					frameSettingsChanged = true;
-				}
-
-				// The plain-preview color is this page's swatch, filled only by this page's push (PushPreviewsToView). it was read in
-				// the Overlay page's save, which wrote the unfilled swatch over the saved color while this page was never opened
-				if (this._configuration.PreventPreviewColor != this.View.PreventPreviewColor)
-				{
-					this._configuration.PreventPreviewColor = this.View.PreventPreviewColor;
-					frameSettingsChanged = true;
-				}
-
-				// The overwrite's image, the same way: this page's own, and the previews take it as they take the colour
-				if (!string.Equals(this._configuration.PreventPreviewImage ?? string.Empty, this.View.PreventPreviewImage, StringComparison.Ordinal))
-				{
-					this._configuration.PreventPreviewImage = this.View.PreventPreviewImage;
-					frameSettingsChanged = true;
-				}
-			}
-
-			// --- OverlayTabPage ---
-			if (this.View.IsPageBuilt("OverlayTabPage"))
+			this._configuration.ThumbnailZoomEnabled = this.View.EnableThumbnailZoom;
+			this._configuration.ThumbnailZoomFactor = this.View.ThumbnailZoomFactor;
+			this._configuration.ThumbnailZoomAnchor = ViewZoomAnchorConverter.Convert(this.View.ThumbnailZoomAnchor);
+			this._configuration.ThumbnailSnapToGrid = this.View.ThumbnailSnapToGrid;
+			if (this._configuration.ShowThumbnailFrames != this.View.ShowThumbnailFrames)
 			{
-				this._configuration.ActiveClientHighlightDashStyle = ViewOutlineStyleConverter.Convert(this.View.ActiveClientOutlineStyle);
+				this._configuration.ShowThumbnailFrames = this.View.ShowThumbnailFrames;
 				frameSettingsChanged = true;
-
-				this._configuration.OverlayLabelAnchor = ViewZoomAnchorConverter.Convert(this.View.OverlayLabelAnchor);
-
-				if (this._configuration.CycleGroupIndicatorAnchor != ViewZoomAnchorConverter.Convert(this.View.CycleGroupIndicatorAnchor))
-				{
-					this._configuration.CycleGroupIndicatorAnchor = ViewZoomAnchorConverter.Convert(this.View.CycleGroupIndicatorAnchor);
-					await this._mediator.Publish(new ThumbnailCycleGroupIndicatorUpdated());
-				}
-
-				this._configuration.ShowThumbnailOverlays = this.View.ShowThumbnailOverlays;
-
-				bool highlightChanged = (this._configuration.EnableActiveClientHighlight != this.View.EnableActiveClientHighlight) ||
-										(this._configuration.ActiveClientHighlightColor != this.View.ActiveClientHighlightColor);
-				this._configuration.EnableActiveClientHighlight = this.View.EnableActiveClientHighlight;
-				this._configuration.ActiveClientHighlightColor = this.View.ActiveClientHighlightColor;
-
-				if (highlightChanged)
-				{
-					frameSettingsChanged = true;
-				}
-
-				this._configuration.OverlayLabelColor = this.View.OverlayLabelColor;
-				this._configuration.OverlayLabelFont = this.View.OverlayLabelFont;
-				this._configuration.OverlayLabelOutlineColor = this.View.OverlayLabelOutlineColor;
-				this._configuration.OverlayLabelOutlineSize = this.View.OverlayLabelOutlineSize;
 			}
+
+			// The page's values are the window's own, pushed at every load (PushPreviewsToView, PushOverlayToView), so a save reads them
+			// whether or not the page was ever shown
+			if (this._configuration.PreventPreviewColor != this.View.PreventPreviewColor)
+			{
+				this._configuration.PreventPreviewColor = this.View.PreventPreviewColor;
+				frameSettingsChanged = true;
+			}
+
+			// The overwrite's image, the same way: this page's own, and the previews take it as they take the colour
+			if (!string.Equals(this._configuration.PreventPreviewImage ?? string.Empty, this.View.PreventPreviewImage, StringComparison.Ordinal))
+			{
+				this._configuration.PreventPreviewImage = this.View.PreventPreviewImage;
+				frameSettingsChanged = true;
+			}
+
+			// --- The Previews page's Overlay components ---
+			this._configuration.ActiveClientHighlightDashStyle = ViewOutlineStyleConverter.Convert(this.View.ActiveClientOutlineStyle);
+			frameSettingsChanged = true;
+
+			this._configuration.OverlayLabelAnchor = ViewZoomAnchorConverter.Convert(this.View.OverlayLabelAnchor);
+
+			if (this._configuration.CycleGroupIndicatorAnchor != ViewZoomAnchorConverter.Convert(this.View.CycleGroupIndicatorAnchor))
+			{
+				this._configuration.CycleGroupIndicatorAnchor = ViewZoomAnchorConverter.Convert(this.View.CycleGroupIndicatorAnchor);
+				await this._mediator.Publish(new ThumbnailCycleGroupIndicatorUpdated());
+			}
+
+			this._configuration.ShowThumbnailOverlays = this.View.ShowThumbnailOverlays;
+
+			bool highlightChanged = (this._configuration.EnableActiveClientHighlight != this.View.EnableActiveClientHighlight) ||
+									(this._configuration.ActiveClientHighlightColor != this.View.ActiveClientHighlightColor);
+			this._configuration.EnableActiveClientHighlight = this.View.EnableActiveClientHighlight;
+			this._configuration.ActiveClientHighlightColor = this.View.ActiveClientHighlightColor;
+
+			if (highlightChanged)
+			{
+				frameSettingsChanged = true;
+			}
+
+			this._configuration.OverlayLabelColor = this.View.OverlayLabelColor;
+			this._configuration.OverlayLabelFont = this.View.OverlayLabelFont;
+			this._configuration.OverlayLabelOutlineColor = this.View.OverlayLabelOutlineColor;
+			this._configuration.OverlayLabelOutlineSize = this.View.OverlayLabelOutlineSize;
 
 			// --- The Login screens… window of the Characters page (the view holds its values whether or not it is open) ---
 			bool launcherNamesShown = KnownCharacters.LauncherNamesWanted(this._configuration.KeepCharacterAfterLogOff, this._configurationStorage.AppSettings.TellLoginScreensApart);
@@ -282,10 +268,7 @@ namespace EveOPreview.Presenters
 				this.PushCharactersToView();
 			}
 
-			if (this.View.IsPageBuilt("ThumbnailTabPage"))
-			{
-				this.View.RefreshZoomSettings();
-			}
+			this.View.RefreshZoomSettings();
 
 			this.UpdateAdvancedOptionsDifferenceCount();
 
@@ -301,20 +284,14 @@ namespace EveOPreview.Presenters
 		{
 			this.View.CommitActiveNumericUpDown();
 
-			if (this.View.IsPageBuilt("ThumbnailTabPage"))
-			{
-				this._configuration.ThumbnailOpacity = (float)this.View.ThumbnailOpacity;
-				this._configuration.ThumbnailZoomFactor = this.View.ThumbnailZoomFactor;
-				this._configuration.ShowThumbnailFrames = this.View.ShowThumbnailFrames;
-				// One publish for the frames, whether or not that setting changed (ThumbnailManager.UpdateThumbnailFrames reads them all)
-				this.View.RefreshZoomSettings();
-				await this._mediator.Publish(new ThumbnailFrameSettingsUpdated());
-			}
+			this._configuration.ThumbnailOpacity = (float)this.View.ThumbnailOpacity;
+			this._configuration.ThumbnailZoomFactor = this.View.ThumbnailZoomFactor;
+			this._configuration.ShowThumbnailFrames = this.View.ShowThumbnailFrames;
+			// One publish for the frames, whether or not that setting changed (ThumbnailManager.UpdateThumbnailFrames reads them all)
+			this.View.RefreshZoomSettings();
+			await this._mediator.Publish(new ThumbnailFrameSettingsUpdated());
 
-			if (this.View.IsPageBuilt("OverlayTabPage"))
-			{
-				this._configuration.OverlayLabelOutlineSize = this.View.OverlayLabelOutlineSize;
-			}
+			this._configuration.OverlayLabelOutlineSize = this.View.OverlayLabelOutlineSize;
 
 			this.UpdateAdvancedOptionsDifferenceCount();
 			this.ScheduleCoalescedConfigurationSave();

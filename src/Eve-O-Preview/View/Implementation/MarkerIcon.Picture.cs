@@ -7,28 +7,70 @@ using EveOPreview.Services;
 
 namespace EveOPreview.View
 {
-	// A marker's icon cell holds a picture as well as a drawn glyph (game-log design 4, "Icon style"): the box is the same, the picture
-	// takes the glyph's place. gives Decloak its official symbol this way, and does the same for the status effects
+	// A marker's icon cell holds a picture or a glyph of the one icon registry, as the Dummy preview's symbol block draws them: CCP's
+	// pictures for the warp scramble, the warp disruption, the neutralizer and the nosferatu, the marker glyphs for every other status
 	public static partial class MarkerIcon
 	{
-		// The room between the box's border and a picture, in pixels at least, and an eighth of the cell otherwise
+		// The room between the box's border and a picture or glyph, in pixels at least, and an eighth of the cell otherwise
 		private const int PictureMinInset = 2;
 
-		// The pictures the markers' cells hold instead of their drawn glyphs, owned by MarkerIcon and never disposed by a caller. Only
-		// Decloak has one (CCP's Cloaking Device symbol, Properties/Resources.resx), and so have the warp scramble, the warp disruption
-		// (the Warp Scrambler and Warp Disruptor symbols) and the neutralizer (the Energy Neutralizer symbol). The nosferatu has no
-		// official symbol and draws its own glyph, as do the other markers, and so does a kind whose picture is missing
-		private static readonly Dictionary<GameLogMarkerKind, Image> Pictures = new Dictionary<GameLogMarkerKind, Image>
+		private static readonly Dictionary<GameLogMarkerKind, Windowless.PictureName> PictureNames = new Dictionary<GameLogMarkerKind, Windowless.PictureName>
 		{
-			{ GameLogMarkerKind.Decloak, Properties.Resources.ResourceManager.GetObject("EveSymbolCloakingDevice") as Image },
-			{ GameLogMarkerKind.WarpScramble, Properties.Resources.ResourceManager.GetObject("EveSymbolWarpScrambler") as Image },
-			{ GameLogMarkerKind.WarpDisruption, Properties.Resources.ResourceManager.GetObject("EveSymbolWarpDisruptor") as Image },
-			{ GameLogMarkerKind.NeutralizerOnYou, Properties.Resources.ResourceManager.GetObject("EveSymbolEnergyNeutralizer") as Image }
+			{ GameLogMarkerKind.WarpScramble, Windowless.PictureName.CcpScrambler },
+			{ GameLogMarkerKind.WarpDisruption, Windowless.PictureName.CcpDisruptor },
+			{ GameLogMarkerKind.NeutralizerOnYou, Windowless.PictureName.CcpNeutralizer },
+			{ GameLogMarkerKind.NosferatuOnYou, Windowless.PictureName.CcpNosferatu },
 		};
+
+		// The pictures read once from the registry, owned by MarkerIcon and never disposed by a caller
+		private static readonly Dictionary<GameLogMarkerKind, Image> Pictures = new Dictionary<GameLogMarkerKind, Image>();
 
 		private static Image PictureOf(GameLogMarkerKind kind)
 		{
-			return MarkerIcon.Pictures.TryGetValue(kind, out Image picture) ? picture : null;
+			if (!MarkerIcon.PictureNames.TryGetValue(kind, out Windowless.PictureName name))
+			{
+				return null;
+			}
+
+			lock (MarkerIcon.Pictures)
+			{
+				if (!MarkerIcon.Pictures.TryGetValue(kind, out Image picture))
+				{
+					picture = Windowless.IconRegistry.Picture(name);
+					MarkerIcon.Pictures[kind] = picture;
+				}
+
+				return picture;
+			}
+		}
+
+		// The marker glyph of a status that has no picture; Under fire's for a kind no status shows a glyph of
+		private static Windowless.IconName GlyphOf(GameLogMarkerKind kind)
+		{
+			switch (kind)
+			{
+				case GameLogMarkerKind.DidntWarp:
+					return Windowless.IconName.MarkerDidntWarp;
+				case GameLogMarkerKind.Disconnected:
+					return Windowless.IconName.MarkerDisconnected;
+				case GameLogMarkerKind.Decloak:
+					return Windowless.IconName.MarkerDecloak;
+				case GameLogMarkerKind.Aggression:
+					return Windowless.IconName.MarkerAggression;
+				case GameLogMarkerKind.OutOfAmmo:
+					return Windowless.IconName.MarkerAmmo;
+				case GameLogMarkerKind.AutopilotArrived:
+					return Windowless.IconName.MarkerAutopilot;
+				case GameLogMarkerKind.InviteFleet:
+				case GameLogMarkerKind.InviteConversation:
+					return Windowless.IconName.MarkerInvites;
+				case GameLogMarkerKind.BountyTicks:
+					return Windowless.IconName.MarkerBounty;
+				case GameLogMarkerKind.RattingIdle:
+					return Windowless.IconName.MarkerRatting;
+				default:
+					return Windowless.IconName.MarkerUnderFire;
+			}
 		}
 
 		private static void DrawPicture(Graphics g, Rectangle cell, Image picture, double fade, Color fadeTarget)

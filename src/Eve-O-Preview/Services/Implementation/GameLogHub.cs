@@ -13,7 +13,7 @@ namespace EveOPreview.Services.Implementation
 	// Two opt-ins come from the bounty tick lines and keep a little state per client: the ISK counter adds the amounts up, and Ratting
 	// idle shows once a client that had ticks has none for RattingIdleAfter. Both end with the client's character, and with their tick box.
 	//
-	// Own path: the markers and the system name come from EVE's log files alone. BorderOf says which marker asks for the border.
+	// Own path: the markers and the system name come from EVE's log files alone.
 	//
 	// Binding (design 1.3): a client is its window and its character. When the name changes or goes, or the window goes, all it had
 	// here goes too. A name that differs only in case or a trailing space is the same character.
@@ -346,20 +346,6 @@ namespace EveOPreview.Services.Implementation
 			long lifeMs = (long)GameLogHub.RattingIdleLife.TotalMilliseconds;
 			long cycleMs = lifeMs - (long)GameLogHub.RattingIdleRenewBefore.TotalMilliseconds;
 			return new GameLogMarker(GameLogMarkerKind.RattingIdle, GameLogHub.RattingIdleLife, TimeSpan.FromMilliseconds(lifeMs - (idleMs % cycleMs)), false, client.LastBountyMs.Value);
-		}
-
-		// The marker that asks for the client's border, if any: the most urgent that wants one
-		public GameLogMarker? BorderOf(IntPtr window)
-		{
-			foreach (GameLogMarker marker in this.MarkersOf(window))
-			{
-				if (marker.WantsBorder)
-				{
-					return marker;
-				}
-			}
-
-			return null;
 		}
 
 		// The client's system name, as its newest log line gave it (design 5), null when there is none. The game log is its one source:

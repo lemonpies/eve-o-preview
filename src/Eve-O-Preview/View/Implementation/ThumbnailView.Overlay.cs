@@ -103,12 +103,7 @@ namespace EveOPreview.View
 			this._overlay.SetPropertiesClientLabel(_config.ClientLabelFont, _config.ClientLabelColor, _config.ClientLabelOutlineColor, _config.ClientLabelOutlineSize, _config.ClientLabelAnchor);
 			this._overlay.DropEndedMarkers();
 
-			if (this._overlay.PaintVersion != this._overlayPaintedVersion)
-			{
-				return true;
-			}
-
-			return this._overlay.IsAnimated && ((++this._overlayAnimationRefreshes % ThumbnailView.OVERLAY_ANIMATION_REFRESHES) == 0);
+			return this._overlay.PaintVersion != this._overlayPaintedVersion;
 		}
 
 		// The overlay window exists while any part needs it (each component of the Overlay page by its own switch): the character
@@ -122,12 +117,12 @@ namespace EveOPreview.View
 			return (parts && visible) || (this._preventPreviews.Value && visible) || (this._placeholder && visible);
 		}
 
-		// The game log's components on the Overlay page, Status events, System name and Status effects: while one of them is on the window
+		// The game log's components on the Previews page, Status markers and System name: while one of them is on the window
 		// is there, as it is with the character name on, so what the game log hands paints on a window that is already up and makes none.
 		// A status effect's glow is a window of its own beside it (ThumbnailView.Glow.cs), made only while a bleed is shown
 		private bool NeedsOverlayForGameLog()
 		{
-			return this._config.GameLogEnabled || this._config.GameLogSystemName || this._config.GameLogStatusBleed;
+			return this._config.GameLogEnabled || this._config.GameLogSystemName;
 		}
 
 		// The overlay window is taken away again when nothing needs it any more (the overlay, the labels and the highlight all off,
@@ -338,38 +333,7 @@ namespace EveOPreview.View
 
 		private MarkerStyle MarkerStyleNow()
 		{
-			Color decloak = MarkerIcon.BorderColour(GameLogMarkerKind.Decloak).Value;
-			return new MarkerStyle(this._config.GameLogIconAnchor, this._config.GameLogIconSizePercent, decloak, decloak, MarkerIcon.BorderWidth, this._config.GameLogStatusBleed,
-				ThumbnailView.BleedLooksOf(this._config), BleedOrder.KindsOf(this._config.GameLogStatusEffectOrder));
-		}
-
-		// Each status effect's bleed as the profile sets it: what it leaves unset is the default look
-		public static BleedLooks BleedLooksOf(IThumbnailConfiguration config)
-		{
-			return new BleedLooks(new Dictionary<GameLogMarkerKind, BleedLook>
-			{
-				[GameLogMarkerKind.UnderFire] = ThumbnailView.BleedLookOf(GameLogMarkerKind.UnderFire,
-					config.GameLogUnderFireBleedReach, config.GameLogUnderFireBleedStrength, config.GameLogUnderFireBleedColor),
-				[GameLogMarkerKind.WarpScramble] = ThumbnailView.BleedLookOf(GameLogMarkerKind.WarpScramble,
-					config.GameLogWarpScrambleBleedReach, config.GameLogWarpScrambleBleedStrength, config.GameLogWarpScrambleBleedColor),
-				[GameLogMarkerKind.WarpDisruption] = ThumbnailView.BleedLookOf(GameLogMarkerKind.WarpDisruption,
-					config.GameLogWarpDisruptionBleedReach, config.GameLogWarpDisruptionBleedStrength, config.GameLogWarpDisruptionBleedColor),
-				[GameLogMarkerKind.DidntWarp] = ThumbnailView.BleedLookOf(GameLogMarkerKind.DidntWarp,
-					config.GameLogDidntWarpBleedReach, config.GameLogDidntWarpBleedStrength, config.GameLogDidntWarpBleedColor),
-				[GameLogMarkerKind.NeutralizerOnYou] = ThumbnailView.BleedLookOf(GameLogMarkerKind.NeutralizerOnYou,
-					config.GameLogNeutralizerOnYouBleedReach, config.GameLogNeutralizerOnYouBleedStrength, config.GameLogNeutralizerOnYouBleedColor),
-				[GameLogMarkerKind.NosferatuOnYou] = ThumbnailView.BleedLookOf(GameLogMarkerKind.NosferatuOnYou,
-					config.GameLogNosferatuOnYouBleedReach, config.GameLogNosferatuOnYouBleedStrength, config.GameLogNosferatuOnYouBleedColor),
-				[GameLogMarkerKind.DecloakEffect] = ThumbnailView.BleedLookOf(GameLogMarkerKind.DecloakEffect,
-					config.GameLogDecloakEffectBleedReach, config.GameLogDecloakEffectBleedStrength, config.GameLogDecloakEffectBleedColor)
-			});
-		}
-
-		// The colour's alpha is dropped: the glow's alpha is its own (OverlayLayout.GlowPixels). An empty colour (a file's "") is unset
-		private static BleedLook BleedLookOf(GameLogMarkerKind kind, double? reach, double? strength, Color? colour)
-		{
-			int? rgb = (colour.HasValue && !colour.Value.IsEmpty) ? colour.Value.ToArgb() & 0xFFFFFF : (int?)null;
-			return BleedLooks.LookOf(kind, reach, strength, rgb).Value;
+			return new MarkerStyle(this._config.GameLogIconAnchor, this._config.GameLogIconSizePercent, StatusLooks.Of(this._config));
 		}
 
 		// The game log's ISK counter text of this client (empty: none), at the size of the icon row's setting

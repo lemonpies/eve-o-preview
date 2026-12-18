@@ -3,21 +3,18 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using EveOPreview.Services;
-using EveOPreview.Services.Implementation;
 
 namespace EveOPreview.View
 {
-	// The game log markers' icons (game-log design, section 4, "Icon style"), drawn with GDI+: no image files of ours and no CCP art.
-	// An icon is a small button-shaped box, as the settings window's own buttons are (flat fill, a 1 px border, square corners), with
-	// a line glyph in a 16 by 16 design square (MarkerIcon.Shapes.cs) or a picture (MarkerIcon.Picture.cs) in it. Every colour comes
-	// from the settings window's palette (UiPalette), so the icons follow its dark or light theme and no marker has a colour of its
-	// own; the shape tells the markers apart. The box is opaque, so the icon reads on any client picture
+	// The game log markers' icons (game-log design, section 4) as the Dummy preview draws them: a small button-shaped box, as the settings
+	// window's own buttons are (flat fill, a 1 px border, square corners), holding the status's symbol from the one icon registry (a marker
+	// glyph, or CCP's picture for the warp effects, the neutralizer and the nosferatu: MarkerIcon.Picture.cs) in the status's symbol colour
+	// (the Status markers tab's, StatusLooks.SymbolColour). The box's colours come from the settings window's palette (UiPalette), so the
+	// box follows its dark or light theme; it is opaque, so the icon reads on any client picture
 	public static partial class MarkerIcon
 	{
-		// The markers that ask for attention (design 4: the ones with a place at the top of the order, and a border or the old
-		// aggression dot) are drawn as the GUI draws a checked control: the accent colours. So are the status effects that are on
-		// the client (status-effects design 3.1): the warp effects, the neutralizer and the nosferatu. All others are drawn as a plain
-		// button
+		// The markers that ask for attention (the urgent statuses: the warp effects, the neutralizer and the nosferatu, Disconnected,
+		// Decloaked and Aggression) stand in the accent's box, as the GUI draws a checked control; all others in a plain button's
 		public static bool IsUrgent(GameLogMarkerKind kind)
 		{
 			switch (kind)
@@ -46,65 +43,9 @@ namespace EveOPreview.View
 			return MarkerIcon.IsUrgent(kind) ? palette.Accent : palette.ButtonBorder;
 		}
 
-		public static Color GlyphColour(GameLogMarkerKind kind, UiPalette palette)
-		{
-			return MarkerIcon.IsUrgent(kind) ? palette.Accent : palette.BodyText;
-		}
-
-		// The default colour of the colour bleed (status-effects design 3.2) of a status effect on the client, from GameLogLayout's constants
-		// (BleedLooks.DefaultRgb); null for every other kind. Under fire's is red, which is its alone, and the Decloak effect's the blue of
-		// the Decloak marker's border: the colours their borders had. The profile may give each effect another
-		public static Color? BleedColour(GameLogMarkerKind kind)
-		{
-			int? rgb = BleedLooks.DefaultRgb(kind);
-			return rgb.HasValue ? MarkerIcon.Opaque(rgb.Value) : (Color?)null;
-		}
-
-		// The predefined colours a bleed can be given beside a free picker (the "from a predefined set or a color picker, I'd like to see
-		// both versions"): one setting per effect holds either, written by its name for one of these and as "r, g, b" for any other colour.
-		// A convenience for the Overlay page's control, not a setting of its own
-		public static readonly IReadOnlyList<Color> BleedColourChoices = Array.AsReadOnly(new[]
-		{
-			Color.Red, Color.OrangeRed, Color.Orange, Color.Gold, Color.Yellow, Color.LimeGreen,
-			Color.Cyan, Color.DeepSkyBlue, Color.RoyalBlue, Color.BlueViolet, Color.Magenta, Color.White
-		});
-
-		// The width of the border a marker asks for (GameLogMarker.WantsBorder), and its colour per kind: null for a kind that asks for none.
-		// Constants and no settings (the design rule, 2026-11-21): the Alerts and markers card's colours and width style only the pipe's
-		// alert now. The border is painted over the client's picture, not on the settings window, so it keeps its colours in either theme;
-		// the values are the card's defaults, so a player who never changed them sees no difference
-		public const int BorderWidth = 2;
-
-		public static Color? BorderColour(GameLogMarkerKind kind)
-		{
-			return (kind == GameLogMarkerKind.Decloak) ? Color.DeepSkyBlue : (Color?)null;
-		}
-
-		private static Color Opaque(int rgb)
-		{
-			return Color.FromArgb(0xFF, (rgb >> 16) & 0xFF, (rgb >> 8) & 0xFF, rgb & 0xFF);
-		}
-
-		// ring: for Aggression the ring's size from 1 (the whole marker has time left) to 0 (none); other icons ignore it
-		public static void Draw(Graphics g, GameLogMarkerKind kind, Rectangle cell, UiPalette palette, double ring)
-		{
-			MarkerIcon.Draw(g, kind, cell, palette, ring, MarkerIcon.PictureOf(kind), 0.0, Color.Empty);
-		}
-
-		// The same with fade in [0, 1] (0 = full look, 1 = gone): shrinks toward the cell's centre and blends colours toward fadeTarget
-		public static void Draw(Graphics g, GameLogMarkerKind kind, Rectangle cell, UiPalette palette, double ring, double fade, Color fadeTarget)
-		{
-			MarkerIcon.Draw(g, kind, cell, palette, ring, MarkerIcon.PictureOf(kind), fade, fadeTarget);
-		}
-
-		// The same with the picture the cell holds instead of the drawn glyph (null: the drawn glyph)
-		public static void Draw(Graphics g, GameLogMarkerKind kind, Rectangle cell, UiPalette palette, double ring, Image picture)
-		{
-			MarkerIcon.Draw(g, kind, cell, palette, ring, picture, 0.0, Color.Empty);
-		}
-
-		// The same with a picture (null: drawn glyph) and fade in [0, 1]
-		public static void Draw(Graphics g, GameLogMarkerKind kind, Rectangle cell, UiPalette palette, double ring, Image picture, double fade, Color fadeTarget)
+		// The marker's icon in its cell, in its symbol colour, with fade in [0, 1] (0 = full look, 1 = gone): it shrinks toward the cell's
+		// centre and its colours blend toward fadeTarget
+		public static void Draw(Graphics g, GameLogMarkerKind kind, Rectangle cell, UiPalette palette, Color symbol, double fade, Color fadeTarget)
 		{
 			double amount = MarkerIcon.ClampFade(fade);
 			if (amount >= 1.0)
@@ -120,7 +61,7 @@ namespace EveOPreview.View
 
 			Color back = MarkerIcon.BoxBack(kind, palette);
 			Color border = MarkerIcon.BoxBorder(kind, palette);
-			Color glyph = MarkerIcon.GlyphColour(kind, palette);
+			Color glyph = symbol;
 			if (amount > 0.0)
 			{
 				back = MarkerIcon.BlendColour(back, fadeTarget, amount);
@@ -132,29 +73,18 @@ namespace EveOPreview.View
 			try
 			{
 				MarkerIcon.DrawBox(g, drawn, back, border);
+				Image picture = MarkerIcon.PictureOf(kind);
 				if (picture != null)
 				{
 					MarkerIcon.DrawPicture(g, drawn, picture, amount, fadeTarget);
 					return;
 				}
 
-				g.SmoothingMode = SmoothingMode.AntiAlias;
-				g.TranslateTransform(drawn.X, drawn.Y);
-				g.ScaleTransform(drawn.Width / DesignSize, drawn.Height / DesignSize);
-				List<Shape> shapes = MarkerIcon.ShapesOf(kind, Math.Max(0.0, Math.Min(1.0, ring)));
-				try
+				int inset = Math.Max(PictureMinInset, drawn.Width / 8);
+				Rectangle inner = Rectangle.Inflate(drawn, -inset, -inset);
+				if ((inner.Width > 0) && (inner.Height > 0))
 				{
-					foreach (Shape shape in shapes)
-					{
-						shape.Draw(g, glyph);
-					}
-				}
-				finally
-				{
-					foreach (Shape shape in shapes)
-					{
-						shape.Dispose();
-					}
+					Windowless.IconRegistry.Draw(g, MarkerIcon.GlyphOf(kind), inner, glyph);
 				}
 			}
 			finally
@@ -163,14 +93,8 @@ namespace EveOPreview.View
 			}
 		}
 
-		// Below the minimum size: a dot with the box's fill and a ring in the glyph's colour. It tells that a marker is there, and
-		// whether it is urgent
-		public static void DrawDot(Graphics g, Rectangle cell, GameLogMarkerKind kind, UiPalette palette)
-		{
-			MarkerIcon.DrawDot(g, cell, kind, palette, 0.0, Color.Empty);
-		}
-
-		public static void DrawDot(Graphics g, Rectangle cell, GameLogMarkerKind kind, UiPalette palette, double fade, Color fadeTarget)
+		// Below the minimum size: a dot with the box's fill and a ring in the symbol's colour. It tells that a marker is there
+		public static void DrawDot(Graphics g, Rectangle cell, GameLogMarkerKind kind, UiPalette palette, Color symbol, double fade, Color fadeTarget)
 		{
 			double amount = MarkerIcon.ClampFade(fade);
 			if (amount >= 1.0)
@@ -185,7 +109,7 @@ namespace EveOPreview.View
 			}
 
 			Color back = MarkerIcon.BoxBack(kind, palette);
-			Color glyph = MarkerIcon.GlyphColour(kind, palette);
+			Color glyph = symbol;
 			if (amount > 0.0)
 			{
 				back = MarkerIcon.BlendColour(back, fadeTarget, amount);
@@ -307,45 +231,6 @@ namespace EveOPreview.View
 				{
 					g.DrawRectangle(pen, cell.X, cell.Y, cell.Width - 1, cell.Height - 1);
 				}
-			}
-		}
-
-		// One part of an icon: a stroked line or outline, or a filled shape
-		private sealed class Shape : IDisposable
-		{
-			private readonly GraphicsPath _path;
-			private readonly bool _fill;
-			private readonly float _width;
-
-			public Shape(GraphicsPath path, bool fill, float width)
-			{
-				this._path = path;
-				this._fill = fill;
-				this._width = width;
-			}
-
-			public void Draw(Graphics g, Color colour)
-			{
-				if (this._fill)
-				{
-					using (Brush brush = new SolidBrush(colour))
-					{
-						g.FillPath(brush, this._path);
-					}
-
-					return;
-				}
-
-				// The GUI's pens have flat ends; the joins are round so the corners of a polyline stay closed at 16 px
-				using (Pen pen = new Pen(colour, this._width) { LineJoin = LineJoin.Round })
-				{
-					g.DrawPath(pen, this._path);
-				}
-			}
-
-			public void Dispose()
-			{
-				this._path.Dispose();
 			}
 		}
 	}
