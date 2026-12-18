@@ -52,19 +52,19 @@ namespace EveOPreview.View
 			this.ShowItemCanvas();
 		}
 
-		// What the page lacks in width on the wizard's screen: the width its window asks past the screen's (the wizard widens by it,
-		// WizardForm.Layout.cs). 0: nothing lacks, or the page is not lent
-		private int CharactersPageMissingWidth()
+		// What the page lacks on the wizard's screen: the size its window asks past the screen's (the wizard grows by it for this screen,
+		// WizardForm.Layout.cs). Empty: nothing lacks, or the page is not lent
+		private Size CharactersPageMissingSize()
 		{
 			Panel host = this._charactersLentHost;
 			Canvas canvas = this._charactersCanvas;
 			if ((host == null) || (canvas?.LayoutResult == null))
 			{
-				return 0;
+				return Size.Empty;
 			}
 
 			Size needed = canvas.ToDevice(new RectangleF(PointF.Empty, canvas.LayoutResult.Size)).Size;
-			return Math.Max(0, needed.Width - host.ClientSize.Width);
+			return new Size(Math.Max(0, needed.Width - host.ClientSize.Width), Math.Max(0, needed.Height - host.ClientSize.Height));
 		}
 	}
 }

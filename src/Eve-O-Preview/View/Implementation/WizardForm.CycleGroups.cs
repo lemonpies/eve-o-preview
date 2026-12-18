@@ -1,4 +1,5 @@
 using System;
+using System.Drawing;
 using System.Windows.Forms;
 
 namespace EveOPreview.View
@@ -26,9 +27,9 @@ namespace EveOPreview.View
 		// window). GroupsPageLeft: the screen is left or the wizard closes, the page goes back
 		public Func<Panel, bool> GroupsPageShown { get; set; }
 		public Action GroupsPageLeft { get; set; }
-		// What the lent page lacks in width in the host as it is laid out now, in its language (0: nothing); the window widens by it
-		// (WizardForm.Layout.cs)
-		public Func<int> GroupsPageMissingWidthRequested { get; set; }
+		// What the lent page lacks in the host as it is laid out now, in its language, in width and height (empty: nothing); the window grows
+		// by it for this screen only (WizardForm.Layout.cs)
+		public Func<Size> GroupsPageMissingSizeRequested { get; set; }
 
 		private void BuildCycleGroupsScreen()
 		{
