@@ -48,6 +48,11 @@ namespace EveOPreview.Configuration
 		// settings' pickers had on the pages (null: the control's own)
 		public string TextsKey { get; }
 
+		// The page and control (without the "MainForm.ContentTabControl." before it) whose .Search row holds the search words of a drawn page's
+		// setting: the row the control on its old page had, read in place of TextsKey's for the search words only (null: TextsKey's, then the
+		// control's own). A drawn page shows no tooltips, so the old control's tooltip is not read from it
+		public string SearchWordsKey { get; }
+
 		// The words the tooltip and the Reset menu name the default in, for a setting whose default is that it is unset (DefaultValue null) and
 		// whose control shows what the unset setting draws: a status effect's bleed sliders and colour (null: the default is DefaultValue's text)
 		private readonly Func<string> _defaultText;
@@ -97,8 +102,10 @@ namespace EveOPreview.Configuration
 			Func<string> defaultText = null,
 			string labelLocaleKey = null,
 			string contextLabelLocaleKey = null,
-			bool searchable = true)
+			bool searchable = true,
+			string searchWordsKey = null)
 		{
+			this.SearchWordsKey = searchWordsKey;
 			this.LabelLocaleKey = labelLocaleKey;
 			this.ContextLabelLocaleKey = contextLabelLocaleKey;
 			this.Searchable = searchable;
@@ -161,7 +168,8 @@ namespace EveOPreview.Configuration
 
 		public IReadOnlyList<string> GetSearchSynonyms(Func<string, string, string> lookup)
 		{
-			string synonymsRaw = ((this.TextsKey == null) ? null : lookup(TextsKeyPrefix + this.TextsKey + ".Search", null))
+			string wordsKey = this.SearchWordsKey ?? this.TextsKey;
+			string synonymsRaw = ((wordsKey == null) ? null : lookup(TextsKeyPrefix + wordsKey + ".Search", null))
 				?? lookup(this.LocaleKeyOf(this.ControlName) + ".Search", null)
 				?? lookup(this.LocaleKeyOf(this.PropertyName) + ".Search", null);
 			if (string.IsNullOrEmpty(synonymsRaw))
@@ -577,12 +585,13 @@ namespace EveOPreview.Configuration
 		}
 
 		// The help entries (HelpEntries): the label is the control's own text with its card's title before it ("Mouse on previews: All
-		// mouse actions"), and the synonyms its .Search key
+		// mouse actions"), and the synonyms the .Search key of the old Previews page's Mouse action list button
 		private static void RegisterHelpEntries()
 		{
 			lock (_lock)
 			{
-				_helpEntries.Add(new SettingControlEntry(null, "btn.sm:2208435105", SettingControls.PreviewsPageName, SettingLevel.Normal, null, c => null, labelLocaleKey: "Windowless.t.2208435105"));
+				_helpEntries.Add(new SettingControlEntry(null, "btn.sm:2208435105", SettingControls.PreviewsPageName, SettingLevel.Normal, null, c => null, labelLocaleKey: "Windowless.t.2208435105",
+					searchWordsKey: "ThumbnailTabPage.MouseActionsButton"));
 			}
 		}
 
