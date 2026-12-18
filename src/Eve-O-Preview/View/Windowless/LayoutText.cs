@@ -222,6 +222,39 @@ namespace EveOPreview.View.Windowless
 		}
 
 		/// <summary>
+		/// Draws a value (a drop-down's chosen item) over two or more lines the layout wrapped its text onto: the layout's lines where the value
+		/// is the text it laid out, else the value wrapped (MockupText.Wrap) in the room from the first run to right, each line in the layout's
+		/// line box and a line more under the last where it needs one. Draw puts a value on the first line whole, past right
+		/// </summary>
+		public static void DrawWrapped(PaintContext context, IReadOnlyList<LayoutLine> lines, Color ink, string value, float right)
+		{
+			List<LayoutLine> laid = lines.Where(l => l.Runs.Any(r => r.Text != null)).ToList();
+			if (LayoutText.Bare(string.Concat(laid.SelectMany(l => l.Runs).Select(r => r.Text))) == LayoutText.Bare(value))
+			{
+				LayoutText.Draw(context, lines, ink);
+				return;
+			}
+
+			float scale = context.Scale;
+			LayoutRun first = laid[0].Runs.First(r => r.Text != null);
+			Font font = context.RunFont(value, first.Role);
+			IReadOnlyList<string> wrapped = MockupText.Wrap(value, font, (right - first.TextLeft) * scale);
+			float top = laid[0].Top;
+			for (int i = 0; i < wrapped.Count; i++)
+			{
+				LayoutLine line = laid[Math.Min(i, laid.Count - 1)];
+				top = i < laid.Count ? line.Top : top + line.Height;
+				MockupText.DrawLine(context.Graphics, wrapped[i], font, ink, first.TextLeft * scale, top * scale, line.Height * scale, 0f, LayoutText.FlooredLeading(first.Role));
+			}
+		}
+
+		// A text without its white space, so one laid out on two lines compares with itself on one
+		private static string Bare(string text)
+		{
+			return string.Concat((text ?? string.Empty).Where(c => !char.IsWhiteSpace(c)));
+		}
+
+		/// <summary>
 		/// Whether a role's lines stand on Blink's baseline, the half-leading floored (MockupText.FallbackBaseline): the caption's 10.3 px at
 		/// its 1.22 line, whose 0.78 px half-leading the centred baseline rounds up a row (a monitor's caption)
 		/// </summary>

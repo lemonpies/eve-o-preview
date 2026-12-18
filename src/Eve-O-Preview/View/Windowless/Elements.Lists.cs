@@ -868,8 +868,18 @@ namespace EveOPreview.View.Windowless
 				}
 
 				bool hasArrow = this.TryPlace("ca", out RectangleF placedArrow);
-				// A run-time value is cut in the room before the arrow, less the drawn gap; a fixed text is never cut here
-				LayoutText.Draw(context, this.LayoutLines, text, null, item?.Text ?? string.Empty, this.CutValue && hasArrow ? placedArrow.Left - this.ArrowGap : 0f);
+				if (!this.CutValue && this.LayoutLines.Count(l => l.Runs.Any(r => r.Text != null)) > 1)
+				{
+					// A fixed text the layout made two lines tall (02's Position in nb-NO) takes its lines in the room before the arrow, less the
+					// drawn gap
+					LayoutText.DrawWrapped(context, this.LayoutLines, context.Palette[text], item?.Text ?? string.Empty, hasArrow ? placedArrow.Left - this.ArrowGap : b.Right - Inset);
+				}
+				else
+				{
+					// A run-time value is cut in the room before the arrow, less the drawn gap; a fixed text is never cut here
+					LayoutText.Draw(context, this.LayoutLines, text, null, item?.Text ?? string.Empty, this.CutValue && hasArrow ? placedArrow.Left - this.ArrowGap : 0f);
+				}
+
 				if (hasArrow)
 				{
 					context.Icon(IconName.DropArrow, DropDownElement.ArrowBox(placedArrow, this.ArrowFillsPlace), arrowInk);
