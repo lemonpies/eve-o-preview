@@ -49,8 +49,8 @@ namespace EveOPreview.View.Windowless.Pages
 			internal const string Ck0 = "ck#0";
 			/// <summary>CheckBox in page</summary>
 			internal const string Ck1 = "ck#1";
-			/// <summary>DropDown in page</summary>
-			internal const string CmbSm0 = "cmb.sm#0";
+			/// <summary>ColorTile in page</summary>
+			internal const string Sw0 = "sw#0";
 			/// <summary>Button in page</summary>
 			internal const string BtnMv0 = "btn.mv#0";
 			/// <summary>Button in page</summary>
@@ -61,8 +61,8 @@ namespace EveOPreview.View.Windowless.Pages
 			internal const string Ck2 = "ck#2";
 			/// <summary>CheckBox in page</summary>
 			internal const string Ck3 = "ck#3";
-			/// <summary>DropDown in page</summary>
-			internal const string CmbSm1 = "cmb.sm#1";
+			/// <summary>ColorTile in page</summary>
+			internal const string Sw1 = "sw#1";
 			/// <summary>Button in page</summary>
 			internal const string BtnMv2 = "btn.mv#2";
 			/// <summary>Button in page</summary>
@@ -73,8 +73,8 @@ namespace EveOPreview.View.Windowless.Pages
 			internal const string Ck4 = "ck#4";
 			/// <summary>CheckBox in page</summary>
 			internal const string Ck5 = "ck#5";
-			/// <summary>DropDown in page</summary>
-			internal const string CmbSm2 = "cmb.sm#2";
+			/// <summary>ColorTile in page</summary>
+			internal const string Sw2 = "sw#2";
 			/// <summary>Button in page</summary>
 			internal const string BtnMv4 = "btn.mv#4";
 			/// <summary>Button in page</summary>
@@ -85,8 +85,8 @@ namespace EveOPreview.View.Windowless.Pages
 			internal const string Ck6 = "ck#6";
 			/// <summary>CheckBox in page</summary>
 			internal const string Ck7 = "ck#7";
-			/// <summary>DropDown in page</summary>
-			internal const string CmbSm3 = "cmb.sm#3";
+			/// <summary>ColorTile in page</summary>
+			internal const string Sw3 = "sw#3";
 			/// <summary>Button in page</summary>
 			internal const string BtnMv6 = "btn.mv#6";
 			/// <summary>Button in page</summary>
@@ -97,8 +97,8 @@ namespace EveOPreview.View.Windowless.Pages
 			internal const string Ck8 = "ck#8";
 			/// <summary>CheckBox in page</summary>
 			internal const string Ck9 = "ck#9";
-			/// <summary>DropDown in page</summary>
-			internal const string CmbSm4 = "cmb.sm#4";
+			/// <summary>ColorTile in page</summary>
+			internal const string Sw4 = "sw#4";
 			/// <summary>Button in page</summary>
 			internal const string BtnMv8 = "btn.mv#8";
 			/// <summary>Button in page</summary>
@@ -109,8 +109,8 @@ namespace EveOPreview.View.Windowless.Pages
 			internal const string Ck10 = "ck#10";
 			/// <summary>CheckBox in page</summary>
 			internal const string Ck11 = "ck#11";
-			/// <summary>DropDown in page</summary>
-			internal const string CmbSm5 = "cmb.sm#5";
+			/// <summary>ColorTile in page</summary>
+			internal const string Sw5 = "sw#5";
 			/// <summary>Button in page</summary>
 			internal const string BtnMv10 = "btn.mv#10";
 			/// <summary>Button in page</summary>
@@ -121,8 +121,8 @@ namespace EveOPreview.View.Windowless.Pages
 			internal const string Ck12 = "ck#12";
 			/// <summary>CheckBox in page</summary>
 			internal const string Ck13 = "ck#13";
-			/// <summary>DropDown in page</summary>
-			internal const string CmbSm6 = "cmb.sm#6";
+			/// <summary>ColorTile in page</summary>
+			internal const string Sw6 = "sw#6";
 			/// <summary>Button in page</summary>
 			internal const string BtnMv12 = "btn.mv#12";
 			/// <summary>Button in page</summary>
@@ -133,8 +133,8 @@ namespace EveOPreview.View.Windowless.Pages
 			internal const string Ck14 = "ck#14";
 			/// <summary>CheckBox in page</summary>
 			internal const string Ck15 = "ck#15";
-			/// <summary>DropDown in page</summary>
-			internal const string CmbSm7 = "cmb.sm#7";
+			/// <summary>ColorTile in page</summary>
+			internal const string Sw7 = "sw#7";
 			/// <summary>Button in page</summary>
 			internal const string BtnMv14 = "btn.mv#14";
 			/// <summary>Button in page</summary>
@@ -145,8 +145,8 @@ namespace EveOPreview.View.Windowless.Pages
 			internal const string Ck16 = "ck#16";
 			/// <summary>CheckBox in page</summary>
 			internal const string Ck17 = "ck#17";
-			/// <summary>DropDown in page</summary>
-			internal const string CmbSm8 = "cmb.sm#8";
+			/// <summary>ColorTile in page</summary>
+			internal const string Sw8 = "sw#8";
 			/// <summary>Button in page</summary>
 			internal const string BtnMv16 = "btn.mv#16";
 			/// <summary>Button in page</summary>
@@ -157,8 +157,8 @@ namespace EveOPreview.View.Windowless.Pages
 			internal const string Ck18 = "ck#18";
 			/// <summary>CheckBox in page</summary>
 			internal const string Ck19 = "ck#19";
-			/// <summary>DropDown in page</summary>
-			internal const string CmbSm9 = "cmb.sm#9";
+			/// <summary>ColorTile in page</summary>
+			internal const string Sw9 = "sw#9";
 			/// <summary>Button in page</summary>
 			internal const string BtnMv18 = "btn.mv#18";
 			/// <summary>Button in page</summary>
@@ -169,8 +169,8 @@ namespace EveOPreview.View.Windowless.Pages
 			internal const string Ck20 = "ck#20";
 			/// <summary>CheckBox in page</summary>
 			internal const string Ck21 = "ck#21";
-			/// <summary>DropDown in page</summary>
-			internal const string CmbSm10 = "cmb.sm#10";
+			/// <summary>ColorTile in page</summary>
+			internal const string Sw10 = "sw#10";
 			/// <summary>Button in page</summary>
 			internal const string BtnMv20 = "btn.mv#20";
 			/// <summary>Button in page</summary>
@@ -181,8 +181,8 @@ namespace EveOPreview.View.Windowless.Pages
 			internal const string Ck22 = "ck#22";
 			/// <summary>CheckBox in page</summary>
 			internal const string Ck23 = "ck#23";
-			/// <summary>DropDown in page</summary>
-			internal const string CmbSm11 = "cmb.sm#11";
+			/// <summary>ColorTile in page</summary>
+			internal const string Sw11 = "sw#11";
 			/// <summary>Button in page</summary>
 			internal const string BtnMv22 = "btn.mv#22";
 			/// <summary>Button in page</summary>
@@ -193,8 +193,8 @@ namespace EveOPreview.View.Windowless.Pages
 			internal const string Ck24 = "ck#24";
 			/// <summary>CheckBox in standin</summary>
 			internal const string Ck25 = "ck#25";
-			/// <summary>DropDown in standin</summary>
-			internal const string CmbSm12 = "cmb.sm#12";
+			/// <summary>ColorTile in standin</summary>
+			internal const string Sw12 = "sw#12";
 			/// <summary>Button in standin</summary>
 			internal const string BtnMv24 = "btn.mv#24";
 			/// <summary>Button in standin</summary>
@@ -205,8 +205,8 @@ namespace EveOPreview.View.Windowless.Pages
 			internal const string Ck26 = "ck#26";
 			/// <summary>CheckBox in standin</summary>
 			internal const string Ck27 = "ck#27";
-			/// <summary>DropDown in standin</summary>
-			internal const string CmbSm13 = "cmb.sm#13";
+			/// <summary>ColorTile in standin</summary>
+			internal const string Sw13 = "sw#13";
 			/// <summary>Button in standin</summary>
 			internal const string BtnMv26 = "btn.mv#26";
 			/// <summary>Button in standin</summary>
@@ -227,34 +227,22 @@ namespace EveOPreview.View.Windowless.Pages
 			internal const string TglWrap6 = "tgl-wrap#6";
 			/// <summary>Toggle in specimen</summary>
 			internal const string TglWrap7 = "tgl-wrap#7";
-			/// <summary>ColorTile in excerpt-1</summary>
-			internal const string Sw0 = "sw#0";
 			/// <summary>Button in excerpt-1</summary>
 			internal const string BtnSmChoose0 = "btn.sm:c3b69e661e#0";
-			/// <summary>ColorTile in excerpt-1</summary>
-			internal const string Sw1 = "sw#1";
 			/// <summary>Button in excerpt-1</summary>
 			internal const string BtnSmChoose1 = "btn.sm:c3b69e661e#1";
-			/// <summary>ColorTile in excerpt-1</summary>
-			internal const string Sw2 = "sw#2";
 			/// <summary>Button in excerpt-1</summary>
 			internal const string Fx0 = "fx#0";
 			/// <summary>Button in excerpt-1</summary>
 			internal const string BtnSmChoose2 = "btn.sm:c3b69e661e#2";
-			/// <summary>ColorTile in excerpt-1</summary>
-			internal const string Sw3 = "sw#3";
 			/// <summary>Button in excerpt-1</summary>
 			internal const string Fx1 = "fx#1";
 			/// <summary>Button in excerpt-1</summary>
 			internal const string BtnSmChoose3 = "btn.sm:c3b69e661e#3";
-			/// <summary>ColorTile in excerpt-1</summary>
-			internal const string Sw4 = "sw#4";
 			/// <summary>Button in excerpt-1</summary>
 			internal const string Fx2 = "fx#2";
 			/// <summary>Button in excerpt-1</summary>
 			internal const string BtnSmChoose4 = "btn.sm:c3b69e661e#4";
-			/// <summary>ColorTile in excerpt-1</summary>
-			internal const string Sw5 = "sw#5";
 			/// <summary>Button in excerpt-1</summary>
 			internal const string Fx3 = "fx#3";
 			/// <summary>Button in excerpt-1</summary>

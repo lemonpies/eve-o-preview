@@ -156,11 +156,11 @@ namespace EveOPreview.View
 				this.ShowLabelRow(page, "c0a090d1b6", "ck#10", this._showThumbnailOverlays, this._overlayLabel.Font, this._overlayLabel.Fore, this._overlayLabel.Outline, this._overlayLabel.OutlineSize, (int)this._overlayLabelAnchor);
 				this.ShowLabelRow(page, "cc5da38f01", "ck#11", this._gameLogChoices.SystemName, this._systemNameLabel.Font, this._systemNameLabel.Fore, this._systemNameLabel.Outline, this._systemNameLabel.OutlineSize, (int)this._systemNameLabel.Anchor);
 				this.ShowLabelRow(page, "74341e3c27", "ck#12", this._clientLabel.Enabled, this._clientLabel.Font, this._clientLabel.Fore, this._clientLabel.Outline, this._clientLabel.OutlineSize, (int)this._clientLabel.Anchor);
-				page.SetChecked("ck#13", this._enableActiveClientHighlight);
-				page.SetSlider("sl@ee67391c09", ThumbnailLimits.ActiveClientHighlightThicknessMin, ThumbnailLimits.ActiveClientHighlightThicknessMax, this._activeClientHighlightThickness);
-				page.SetChoice("cmb@ee67391c09", (int)this._activeClientOutlineStyle);
-				page.SetColor("sw@ee67391c09", this._activeClientHighlightColor);
-				page.SetChecked("ck#14", this._gameLogChoices.Enabled);
+				page.SetChecked("ck@1d0c8304ba", this._enableActiveClientHighlight);
+				page.SetSlider("sl@b7152342a2#1", ThumbnailLimits.ActiveClientHighlightThicknessMin, ThumbnailLimits.ActiveClientHighlightThicknessMax, this._activeClientHighlightThickness);
+				page.SetChoice("cmb@b7152342a2", (int)this._activeClientOutlineStyle);
+				page.SetColor("sw@1d0c8304ba", this._activeClientHighlightColor);
+				page.SetChecked("ck@6463020d7a", this._gameLogChoices.Enabled);
 				page.SetSlider("sl@f1dc927c9e", ThumbnailLimits.GameLogIconSizePercentMin, ThumbnailLimits.GameLogIconSizePercentMax, this._gameLogChoices.IconSizePercent);
 				page.SetChoice("cmb@f1dc927c9e", (int)this._gameLogChoices.IconAnchor);
 				page.SetChoice("cmb@6463020d7a", (int)this._cycleGroupIndicatorAnchor);

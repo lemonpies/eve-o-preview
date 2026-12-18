@@ -2043,7 +2043,8 @@
         "Windowless.t.cb8f79cd8d": "Intel Action",
         "Windowless.t.ea2d343692": "Intel Action mode",
         "Windowless.t.121a0b5f61": "Dotlan Actions",
-        "Windowless.t.92ad6ab3be": "Dotlan Actions mode"
+        "Windowless.t.92ad6ab3be": "Dotlan Actions mode",
+        "Windowless.t.f76035d488": "Preview component"
     },
     "zh-CN": {
         "MainForm": "EVE-O-Preview zh-CN",
@@ -3989,7 +3990,8 @@
         "Windowless.t.cb8f79cd8d": "情报操作",
         "Windowless.t.ea2d343692": "情报操作模式",
         "Windowless.t.121a0b5f61": "Dotlan 操作",
-        "Windowless.t.92ad6ab3be": "Dotlan 操作模式"
+        "Windowless.t.92ad6ab3be": "Dotlan 操作模式",
+        "Windowless.t.f76035d488": "预览组件"
     },
     "de-DE": {
         "MainForm": "EVE-O-Preview de-DE",
@@ -5935,7 +5937,8 @@
         "Windowless.t.cb8f79cd8d": "Intel-Aktion",
         "Windowless.t.ea2d343692": "Modus der Intel-Aktion",
         "Windowless.t.121a0b5f61": "Dotlan-Aktionen",
-        "Windowless.t.92ad6ab3be": "Modus der Dotlan-Aktionen"
+        "Windowless.t.92ad6ab3be": "Modus der Dotlan-Aktionen",
+        "Windowless.t.f76035d488": "Vorschauelement"
     },
     "es-ES": {
         "MainForm": "EVE-O-Preview es-ES",
@@ -7881,7 +7884,8 @@
         "Windowless.t.cb8f79cd8d": "Acción de inteligencia",
         "Windowless.t.ea2d343692": "Modo de la acción de inteligencia",
         "Windowless.t.121a0b5f61": "Acciones de Dotlan",
-        "Windowless.t.92ad6ab3be": "Modo de las acciones de Dotlan"
+        "Windowless.t.92ad6ab3be": "Modo de las acciones de Dotlan",
+        "Windowless.t.f76035d488": "Componente de vista previa"
     },
     "fr-FR": {
         "MainForm": "EVE-O-Preview fr-FR",
@@ -9827,7 +9831,8 @@
         "Windowless.t.cb8f79cd8d": "Action de renseignement",
         "Windowless.t.ea2d343692": "Mode de l'action de renseignement",
         "Windowless.t.121a0b5f61": "Actions Dotlan",
-        "Windowless.t.92ad6ab3be": "Mode des actions Dotlan"
+        "Windowless.t.92ad6ab3be": "Mode des actions Dotlan",
+        "Windowless.t.f76035d488": "Élément d'aperçu"
     },
     "ru-RU": {
         "MainForm": "EVE-O-Preview ru-RU",
@@ -11773,7 +11778,8 @@
         "Windowless.t.cb8f79cd8d": "Действие разведки",
         "Windowless.t.ea2d343692": "Режим действия разведки",
         "Windowless.t.121a0b5f61": "Действия Dotlan",
-        "Windowless.t.92ad6ab3be": "Режим действий Dotlan"
+        "Windowless.t.92ad6ab3be": "Режим действий Dotlan",
+        "Windowless.t.f76035d488": "Элемент миниатюры"
     },
     "pl-PL": {
         "MainForm": "EVE-O-Preview pl-PL",
@@ -13719,7 +13725,8 @@
         "Windowless.t.cb8f79cd8d": "Akcja intelu",
         "Windowless.t.ea2d343692": "Tryb akcji intelu",
         "Windowless.t.121a0b5f61": "Akcje Dotlan",
-        "Windowless.t.92ad6ab3be": "Tryb akcji Dotlan"
+        "Windowless.t.92ad6ab3be": "Tryb akcji Dotlan",
+        "Windowless.t.f76035d488": "Element podglądu"
     },
     "nl-NL": {
         "MainForm": "EVE-O-Preview nl-NL",
@@ -15665,7 +15672,8 @@
         "Windowless.t.cb8f79cd8d": "Intelactie",
         "Windowless.t.ea2d343692": "Modus van de intelactie",
         "Windowless.t.121a0b5f61": "Dotlan-acties",
-        "Windowless.t.92ad6ab3be": "Modus van de Dotlan-acties"
+        "Windowless.t.92ad6ab3be": "Modus van de Dotlan-acties",
+        "Windowless.t.f76035d488": "Voorbeeldonderdeel"
     },
     "sv-SE": {
         "MainForm": "EVE-O-Preview sv-SE",
@@ -17611,7 +17619,8 @@
         "Windowless.t.cb8f79cd8d": "Intelåtgärd",
         "Windowless.t.ea2d343692": "Intelåtgärdens läge",
         "Windowless.t.121a0b5f61": "Dotlan-åtgärder",
-        "Windowless.t.92ad6ab3be": "Dotlan-åtgärdernas läge"
+        "Windowless.t.92ad6ab3be": "Dotlan-åtgärdernas läge",
+        "Windowless.t.f76035d488": "Förhandsvisningskomponent"
     },
     "da-DK": {
         "MainForm": "EVE-O-Preview da-DK",
@@ -19557,7 +19566,8 @@
         "Windowless.t.cb8f79cd8d": "Intel-handling",
         "Windowless.t.ea2d343692": "Intel-handlingens tilstand",
         "Windowless.t.121a0b5f61": "Dotlan-handlinger",
-        "Windowless.t.92ad6ab3be": "Dotlan-handlingernes tilstand"
+        "Windowless.t.92ad6ab3be": "Dotlan-handlingernes tilstand",
+        "Windowless.t.f76035d488": "Forhåndsvisningselement"
     },
     "fi-FI": {
         "MainForm": "EVE-O-Preview fi-FI",
@@ -21503,7 +21513,8 @@
         "Windowless.t.cb8f79cd8d": "Tiedustelutoiminto",
         "Windowless.t.ea2d343692": "Tiedustelutoiminnon tila",
         "Windowless.t.121a0b5f61": "Dotlan-toiminnot",
-        "Windowless.t.92ad6ab3be": "Dotlan-toimintojen tila"
+        "Windowless.t.92ad6ab3be": "Dotlan-toimintojen tila",
+        "Windowless.t.f76035d488": "Esikatselun osa"
     },
     "nb-NO": {
         "MainForm": "EVE-O-Preview nb-NO",
@@ -23449,6 +23460,7 @@
         "Windowless.t.cb8f79cd8d": "Intel-handling",
         "Windowless.t.ea2d343692": "Modus for Intel-handlingen",
         "Windowless.t.121a0b5f61": "Dotlan-handlinger",
-        "Windowless.t.92ad6ab3be": "Modus for Dotlan-handlingene"
+        "Windowless.t.92ad6ab3be": "Modus for Dotlan-handlingene",
+        "Windowless.t.f76035d488": "Forhåndsvisningselement"
     }
 }

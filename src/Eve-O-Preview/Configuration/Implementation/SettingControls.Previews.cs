@@ -29,6 +29,8 @@ namespace EveOPreview.Configuration
 			RegisterPreviews("ShowThumbnailFrames", "ck@616ae7c8fd", d.ShowThumbnailFrames, c => c.ShowThumbnailFrames, (c, v) => c.ShowThumbnailFrames = (bool)v, "d751148172");
 
 			// Behavior & layout
+			RegisterPreviews("HideActiveClientThumbnail", "ck#2", d.HideActiveClientThumbnail, c => c.HideActiveClientThumbnail, (c, v) => c.HideActiveClientThumbnail = (bool)v, "a49c5ff62d");
+			RegisterPreviews("LockThumbnailLocation", "ck#6", d.LockThumbnailLocation, c => c.LockThumbnailLocation, (c, v) => c.LockThumbnailLocation = (bool)v, "e52bf111cc");
 			RegisterPreviews("ThumbnailSnapToGrid", "ck#8", d.ThumbnailSnapToGrid, c => c.ThumbnailSnapToGrid, (c, v) => c.ThumbnailSnapToGrid = (bool)v, "62dc9061b7");
 			RegisterPreviews("EnableThumbnailZoom", "ck#9", d.ThumbnailZoomEnabled, c => c.ThumbnailZoomEnabled, (c, v) => c.ThumbnailZoomEnabled = (bool)v, "effe21c14f");
 			RegisterPreviews("ThumbnailZoomFactor", "cmb#0", d.ThumbnailZoomFactor, c => c.ThumbnailZoomFactor, (c, v) => c.ThumbnailZoomFactor = (int)v, "9b3cbed5c4");
@@ -52,10 +54,10 @@ namespace EveOPreview.Configuration
 			RegisterPreviews("OverlayLabelOutlineSize", "num@c0a090d1b6", d.OverlayLabelOutlineSize, c => c.OverlayLabelOutlineSize, (c, v) => c.OverlayLabelOutlineSize = (int)v, "ca1ce5aebd", "c0a090d1b6");
 			RegisterPreviews("OverlayLabelFont", "btn@c0a090d1b6", d.OverlayLabelFont, c => c.OverlayLabelFont, (c, v) => c.OverlayLabelFont = (Font)v, "b97c4d4cdd", "c0a090d1b6");
 			RegisterPreviews("OverlayLabelAnchor", "cmb@c0a090d1b6", d.OverlayLabelAnchor, c => c.OverlayLabelAnchor, (c, v) => c.OverlayLabelAnchor = (ZoomAnchor)v, "cf1c85adba", "c0a090d1b6");
-			RegisterPreviews("EnableActiveClientHighlight", "ck#13", d.EnableActiveClientHighlight, c => c.EnableActiveClientHighlight, (c, v) => c.EnableActiveClientHighlight = (bool)v, "ee67391c09");
-			RegisterPreviews("ActiveClientHighlightColor", "sw@ee67391c09", d.ActiveClientHighlightColor, c => c.ActiveClientHighlightColor, (c, v) => c.ActiveClientHighlightColor = (Color)v, "1d0c8304ba", "ee67391c09");
-			RegisterPreviews("ActiveClientHighlightDashStyle", "cmb@ee67391c09", d.ActiveClientHighlightDashStyle, c => c.ActiveClientHighlightDashStyle, (c, v) => c.ActiveClientHighlightDashStyle = (OutlineStyle)v, "d00635865c", "ee67391c09", searchable: false);
-			RegisterPreviews("ActiveClientHighlightThickness", "sl@ee67391c09", d.ActiveClientHighlightThickness, c => c.ActiveClientHighlightThickness, (c, v) => c.ActiveClientHighlightThickness = (int)v, "b7152342a2", "ee67391c09");
+			RegisterPreviews("EnableActiveClientHighlight", "ck@1d0c8304ba", d.EnableActiveClientHighlight, c => c.EnableActiveClientHighlight, (c, v) => c.EnableActiveClientHighlight = (bool)v, "ee67391c09");
+			RegisterPreviews("ActiveClientHighlightColor", "sw@1d0c8304ba", d.ActiveClientHighlightColor, c => c.ActiveClientHighlightColor, (c, v) => c.ActiveClientHighlightColor = (Color)v, "1d0c8304ba", "ee67391c09");
+			RegisterPreviews("ActiveClientHighlightDashStyle", "cmb@b7152342a2", d.ActiveClientHighlightDashStyle, c => c.ActiveClientHighlightDashStyle, (c, v) => c.ActiveClientHighlightDashStyle = (OutlineStyle)v, "d00635865c", "ee67391c09", searchable: false);
+			RegisterPreviews("ActiveClientHighlightThickness", "sl@b7152342a2#1", d.ActiveClientHighlightThickness, c => c.ActiveClientHighlightThickness, (c, v) => c.ActiveClientHighlightThickness = (int)v, "b7152342a2", "ee67391c09");
 			RegisterPreviews("SystemNameLabelColor", "sw@cc5da38f01#0", d.SystemNameLabelColor, c => c.SystemNameLabelColor, (c, v) => c.SystemNameLabelColor = (Color)v, "1d269b4a87", "cc5da38f01");
 			RegisterPreviews("SystemNameLabelOutlineColor", "sw@cc5da38f01#1", d.SystemNameLabelOutlineColor, c => c.SystemNameLabelOutlineColor, (c, v) => c.SystemNameLabelOutlineColor = (Color)v, "ce2e6ecdb4", "cc5da38f01");
 			RegisterPreviews("SystemNameLabelOutlineSize", "num@cc5da38f01", d.SystemNameLabelOutlineSize, c => c.SystemNameLabelOutlineSize, (c, v) => c.SystemNameLabelOutlineSize = (int)v, "ca1ce5aebd", "cc5da38f01");
@@ -68,7 +70,7 @@ namespace EveOPreview.Configuration
 			RegisterPreviews("ClientLabelFont", "btn@74341e3c27", d.ClientLabelFont, c => c.ClientLabelFont, (c, v) => c.ClientLabelFont = (Font)v, "b97c4d4cdd", "74341e3c27");
 			RegisterPreviews("ClientLabelAnchor", "cmb@74341e3c27", d.ClientLabelAnchor, c => c.ClientLabelAnchor, (c, v) => c.ClientLabelAnchor = (ZoomAnchor)v, "cf1c85adba", "74341e3c27");
 			// The game log's two doors (Status markers, System name) and the Status markers row's size, place and log folder
-			RegisterPreviews("GameLogEnabled", "ck#14", d.GameLogEnabled, c => c.GameLogEnabled, (c, v) => c.GameLogEnabled = (bool)v, "f1dc927c9e");
+			RegisterPreviews("GameLogEnabled", "ck@6463020d7a",d.GameLogEnabled, c => c.GameLogEnabled, (c, v) => c.GameLogEnabled = (bool)v, "f1dc927c9e");
 			RegisterPreviews("GameLogSystemName", "ck#11", d.GameLogSystemName, c => c.GameLogSystemName, (c, v) => c.GameLogSystemName = (bool)v, "cc5da38f01");
 			RegisterPreviews("GameLogIconAnchor", "cmb@f1dc927c9e", d.GameLogIconAnchor, c => c.GameLogIconAnchor, (c, v) => c.GameLogIconAnchor = (ZoomAnchor)v, "cf1c85adba", "f1dc927c9e");
 			RegisterPreviews("GameLogIconSizePercent", "sl@f1dc927c9e", d.GameLogIconSizePercent, c => c.GameLogIconSizePercent, (c, v) => c.GameLogIconSizePercent = (int)v, "b7152342a2", "f1dc927c9e");
@@ -102,7 +104,7 @@ namespace EveOPreview.Configuration
 				}
 
 				RegisterPreviews(SettingControls.StatusBleedKey(r.Name), list, r.BleedOf(d), c => r.BleedOf(c), (c, v) => r.SetBleed(c, (bool)v), "311524bb82", name);
-				RegisterPreviews($"GameLog{r.Name}BleedColorChoice", list, r.BleedColorOf(d), c => r.BleedColorOf(c), (c, v) => r.SetBleedColor(c, (StatusBleedColor)v), "02b4a1a16e", name);
+				RegisterPreviews($"GameLog{r.Name}BleedColorChoice", list, r.BleedColorShown(d), c => r.BleedColorShown(c), (c, v) => r.SetBleedColor(c, (Color)v), "02b4a1a16e", name);
 			}
 
 			RegisterPreviews("GameLogStatusOrder", list, null, c => c.GameLogStatusOrder, (c, v) => c.GameLogStatusOrder = (System.Collections.Generic.List<string>)v, "886cbff9d9", searchable: false);

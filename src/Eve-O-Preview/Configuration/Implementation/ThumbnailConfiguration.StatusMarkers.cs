@@ -86,36 +86,37 @@ namespace EveOPreview.Configuration.Implementation
 		[JsonProperty(Order = 578, NullValueHandling = NullValueHandling.Ignore)]
 		public Color? GameLogRattingIdleSymbolColor { get; set; }
 
-		// The bleed colours of the 14: Its own (the status's drawn colour), Red or Yellow. A colour an earlier profile picked for an effect
-		// (GameLog<effect>BleedColor) is no longer read: it shows as Its own
-		[JsonProperty(Order = 579, DefaultValueHandling = DefaultValueHandling.Ignore)]
-		public StatusBleedColor GameLogWarpScrambleBleedColorChoice { get; set; }
-		[JsonProperty(Order = 580, DefaultValueHandling = DefaultValueHandling.Ignore)]
-		public StatusBleedColor GameLogWarpDisruptionBleedColorChoice { get; set; }
-		[JsonProperty(Order = 581, DefaultValueHandling = DefaultValueHandling.Ignore)]
-		public StatusBleedColor GameLogDidntWarpBleedColorChoice { get; set; }
-		[JsonProperty(Order = 582, DefaultValueHandling = DefaultValueHandling.Ignore)]
-		public StatusBleedColor GameLogUnderFireBleedColorChoice { get; set; }
-		[JsonProperty(Order = 583, DefaultValueHandling = DefaultValueHandling.Ignore)]
-		public StatusBleedColor GameLogDisconnectedBleedColorChoice { get; set; }
-		[JsonProperty(Order = 584, DefaultValueHandling = DefaultValueHandling.Ignore)]
-		public StatusBleedColor GameLogNeutralizerBleedColorChoice { get; set; }
-		[JsonProperty(Order = 585, DefaultValueHandling = DefaultValueHandling.Ignore)]
-		public StatusBleedColor GameLogDecloakBleedColorChoice { get; set; }
-		[JsonProperty(Order = 586, DefaultValueHandling = DefaultValueHandling.Ignore)]
-		public StatusBleedColor GameLogAggressionBleedColorChoice { get; set; }
-		[JsonProperty(Order = 587, DefaultValueHandling = DefaultValueHandling.Ignore)]
-		public StatusBleedColor GameLogOutOfAmmoBleedColorChoice { get; set; }
-		[JsonProperty(Order = 588, DefaultValueHandling = DefaultValueHandling.Ignore)]
-		public StatusBleedColor GameLogAutopilotArrivedBleedColorChoice { get; set; }
-		[JsonProperty(Order = 589, DefaultValueHandling = DefaultValueHandling.Ignore)]
-		public StatusBleedColor GameLogInvitesBleedColorChoice { get; set; }
-		[JsonProperty(Order = 590, DefaultValueHandling = DefaultValueHandling.Ignore)]
-		public StatusBleedColor GameLogBountyTicksBleedColorChoice { get; set; }
-		[JsonProperty(Order = 591, DefaultValueHandling = DefaultValueHandling.Ignore)]
-		public StatusBleedColor GameLogIskCounterBleedColorChoice { get; set; }
-		[JsonProperty(Order = 592, DefaultValueHandling = DefaultValueHandling.Ignore)]
-		public StatusBleedColor GameLogRattingIdleBleedColorChoice { get; set; }
+		// The bleed colours of the 14; null is the status's own colour (StatusMarkerRows.OwnBleedOf). The keys held a choice before (its own,
+		// red or yellow, written as 0, 1 or 2 or by name), which StatusBleedColorConverter reads as that colour. A colour an earlier profile
+		// picked for an effect (GameLog<effect>BleedColor) is no longer read: it shows as the status's own
+		[JsonProperty(Order = 579, NullValueHandling = NullValueHandling.Ignore), JsonConverter(typeof(StatusBleedColorConverter))]
+		public Color? GameLogWarpScrambleBleedColorChoice { get; set; }
+		[JsonProperty(Order = 580, NullValueHandling = NullValueHandling.Ignore), JsonConverter(typeof(StatusBleedColorConverter))]
+		public Color? GameLogWarpDisruptionBleedColorChoice { get; set; }
+		[JsonProperty(Order = 581, NullValueHandling = NullValueHandling.Ignore), JsonConverter(typeof(StatusBleedColorConverter))]
+		public Color? GameLogDidntWarpBleedColorChoice { get; set; }
+		[JsonProperty(Order = 582, NullValueHandling = NullValueHandling.Ignore), JsonConverter(typeof(StatusBleedColorConverter))]
+		public Color? GameLogUnderFireBleedColorChoice { get; set; }
+		[JsonProperty(Order = 583, NullValueHandling = NullValueHandling.Ignore), JsonConverter(typeof(StatusBleedColorConverter))]
+		public Color? GameLogDisconnectedBleedColorChoice { get; set; }
+		[JsonProperty(Order = 584, NullValueHandling = NullValueHandling.Ignore), JsonConverter(typeof(StatusBleedColorConverter))]
+		public Color? GameLogNeutralizerBleedColorChoice { get; set; }
+		[JsonProperty(Order = 585, NullValueHandling = NullValueHandling.Ignore), JsonConverter(typeof(StatusBleedColorConverter))]
+		public Color? GameLogDecloakBleedColorChoice { get; set; }
+		[JsonProperty(Order = 586, NullValueHandling = NullValueHandling.Ignore), JsonConverter(typeof(StatusBleedColorConverter))]
+		public Color? GameLogAggressionBleedColorChoice { get; set; }
+		[JsonProperty(Order = 587, NullValueHandling = NullValueHandling.Ignore), JsonConverter(typeof(StatusBleedColorConverter))]
+		public Color? GameLogOutOfAmmoBleedColorChoice { get; set; }
+		[JsonProperty(Order = 588, NullValueHandling = NullValueHandling.Ignore), JsonConverter(typeof(StatusBleedColorConverter))]
+		public Color? GameLogAutopilotArrivedBleedColorChoice { get; set; }
+		[JsonProperty(Order = 589, NullValueHandling = NullValueHandling.Ignore), JsonConverter(typeof(StatusBleedColorConverter))]
+		public Color? GameLogInvitesBleedColorChoice { get; set; }
+		[JsonProperty(Order = 590, NullValueHandling = NullValueHandling.Ignore), JsonConverter(typeof(StatusBleedColorConverter))]
+		public Color? GameLogBountyTicksBleedColorChoice { get; set; }
+		[JsonProperty(Order = 591, NullValueHandling = NullValueHandling.Ignore), JsonConverter(typeof(StatusBleedColorConverter))]
+		public Color? GameLogIskCounterBleedColorChoice { get; set; }
+		[JsonProperty(Order = 592, NullValueHandling = NullValueHandling.Ignore), JsonConverter(typeof(StatusBleedColorConverter))]
+		public Color? GameLogRattingIdleBleedColorChoice { get; set; }
 
 		// The bleed's own switch a profile from before held (GameLogStatusBleed): read, never written. Off, every Bleed box loads unticked
 		// (ApplyRestrictions), and the profile is written without it

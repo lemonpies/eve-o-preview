@@ -5,14 +5,6 @@ using System.Linq;
 
 namespace EveOPreview.Configuration
 {
-	// A status's bleed colour on the Status markers tab: its own drawn colour, or red or yellow
-	public enum StatusBleedColor
-	{
-		ItsOwn,
-		Red,
-		Yellow
-	}
-
 	// One of the 14 statuses of the Status markers tab, as the profile holds it: its name (the priority order's), its Symbol and Bleed
 	// boxes, its symbol colour (none for the ISK counter, which draws text) and its bleed colour, and the colour it is drawn in
 	public sealed class StatusMarkerRow
@@ -23,12 +15,12 @@ namespace EveOPreview.Configuration
 		private readonly Action<IThumbnailConfiguration, bool> _setBleed;
 		private readonly Func<IThumbnailConfiguration, Color?> _symbolColor;
 		private readonly Action<IThumbnailConfiguration, Color?> _setSymbolColor;
-		private readonly Func<IThumbnailConfiguration, StatusBleedColor> _bleedColor;
-		private readonly Action<IThumbnailConfiguration, StatusBleedColor> _setBleedColor;
+		private readonly Func<IThumbnailConfiguration, Color?> _bleedColor;
+		private readonly Action<IThumbnailConfiguration, Color?> _setBleedColor;
 
 		internal StatusMarkerRow(string name, Color drawn, Func<IThumbnailConfiguration, bool> symbol, Action<IThumbnailConfiguration, bool> setSymbol,
 			Func<IThumbnailConfiguration, bool> bleed, Action<IThumbnailConfiguration, bool> setBleed, Func<IThumbnailConfiguration, Color?> symbolColor,
-			Action<IThumbnailConfiguration, Color?> setSymbolColor, Func<IThumbnailConfiguration, StatusBleedColor> bleedColor, Action<IThumbnailConfiguration, StatusBleedColor> setBleedColor)
+			Action<IThumbnailConfiguration, Color?> setSymbolColor, Func<IThumbnailConfiguration, Color?> bleedColor, Action<IThumbnailConfiguration, Color?> setBleedColor)
 		{
 			this.Name = name;
 			this.Drawn = drawn;
@@ -59,9 +51,14 @@ namespace EveOPreview.Configuration
 
 		public void SetBleed(IThumbnailConfiguration configuration, bool value) => this._setBleed(configuration, value);
 
-		public StatusBleedColor BleedColorOf(IThumbnailConfiguration configuration) => this._bleedColor(configuration);
+		/// <summary>The bleed colour the profile holds, or null: the status's own (StatusMarkerRows.OwnBleedOf).</summary>
+		public Color? BleedColorOf(IThumbnailConfiguration configuration) => this._bleedColor(configuration);
 
-		public void SetBleedColor(IThumbnailConfiguration configuration, StatusBleedColor value) => this._setBleedColor(configuration, value);
+		/// <summary>Sets the bleed colour: null, or the status's own colour, is kept as none (not written).</summary>
+		public void SetBleedColor(IThumbnailConfiguration configuration, Color? value)
+		{
+			this._setBleedColor(configuration, (value?.ToArgb() == StatusMarkerRows.OwnBleedOf(this.Name).ToArgb()) ? null : value);
+		}
 
 		/// <summary>The symbol colour the profile holds, or the drawn colour where it holds none; the drawn colour for a status with no symbol.</summary>
 		public Color SymbolColorOf(IThumbnailConfiguration configuration) => this._symbolColor?.Invoke(configuration) ?? this.Drawn;
@@ -72,16 +69,8 @@ namespace EveOPreview.Configuration
 			this._setSymbolColor?.Invoke(configuration, (value.ToArgb() == this.Drawn.ToArgb()) ? (Color?)null : value);
 		}
 
-		/// <summary>The colour the bleed shows: Its own is the row's own drawn colour square (StatusMarkerRows.OwnBleedOf).</summary>
-		public Color BleedColorShown(IThumbnailConfiguration configuration)
-		{
-			return this.BleedColorOf(configuration) switch
-			{
-				StatusBleedColor.Red => StatusMarkerRows.Red,
-				StatusBleedColor.Yellow => StatusMarkerRows.Yellow,
-				_ => StatusMarkerRows.OwnBleedOf(this.Name),
-			};
-		}
+		/// <summary>The colour the bleed shows: the profile's, or the row's own drawn colour tile (StatusMarkerRows.OwnBleedOf).</summary>
+		public Color BleedColorShown(IThumbnailConfiguration configuration) => this.BleedColorOf(configuration) ?? StatusMarkerRows.OwnBleedOf(this.Name);
 	}
 
 	// The 14 statuses in their drawn order (the default priority), each with its boxes' keys. Red, yellow and white are the drawn colours
@@ -124,7 +113,7 @@ namespace EveOPreview.Configuration
 				c => c.GameLogRattingIdleSymbolColor, (c, v) => c.GameLogRattingIdleSymbolColor = v, c => c.GameLogRattingIdleBleedColorChoice, (c, v) => c.GameLogRattingIdleBleedColorChoice = v),
 		});
 
-		// Each row's own bleed colour, the square its Bleed color list draws beside "Its own", in the drawn order
+		// Each row's own bleed colour, the tile its Bleed color column draws, in the drawn order
 		private static readonly Color[] OwnBleeds =
 		{
 			Color.FromArgb(32, 64, 192), Color.FromArgb(64, 128, 224), Color.FromArgb(72, 138, 224), Color.FromArgb(255, 0, 0), Color.FromArgb(156, 163, 175),
@@ -132,7 +121,7 @@ namespace EveOPreview.Configuration
 			Color.FromArgb(168, 85, 247), Color.FromArgb(34, 197, 94), Color.FromArgb(234, 179, 8), Color.FromArgb(148, 163, 184),
 		};
 
-		/// <summary>A status's own bleed colour ("Its own"), by its name.</summary>
+		/// <summary>A status's own bleed colour (its bleed colour's default), by its name.</summary>
 		public static Color OwnBleedOf(string name) => StatusMarkerRows.OwnBleeds[StatusOrder.DefaultNames.ToList().IndexOf(name)];
 
 		/// <summary>A status by its name, or null.</summary>

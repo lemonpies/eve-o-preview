@@ -703,7 +703,6 @@ namespace EveOPreview.Configuration
 			// The box says "Hide advanced options" (ticked = hidden), so its default state is Off while the setting's default is true
 			Register(new SettingControlEntry("ShowAdvancedOptions", "ShowAdvancedCheckBox", "GeneralTabPage", SettingLevel.Normal, true, c => true, (c, v) => { }, shownInverted: true));
 			Register(new SettingControlEntry("DarkMode", "SegmentOption_0", "GeneralTabPage", SettingLevel.Normal, AppTheme.Dark, c => AppTheme.Dark, (c, v) => { }, labelControlName: "ThemeLabel", windowName: SettingControlEntry.PreferencesWindow));
-			Register("HideActiveClientThumbnail", "HideActiveClientThumbnailCheckBox", "ProfileGeneralTabPage", SettingLevel.Normal, defaults.HideActiveClientThumbnail, c => c.HideActiveClientThumbnail, (c, v) => c.HideActiveClientThumbnail = (bool)v);
 		}
 
 		// The settings inside the two windows of the Characters page. The locale keys are those of the Characters page; the search opens

@@ -91,7 +91,7 @@ namespace EveOPreview.View.Windowless
 		internal override bool ClipsInsideHairline => this._border > 0f;
 
 		/// <summary>
-		/// The status bleed the canvas shows, as the preview draws it (PreviewDummyPainter.GlowPicture and DrawGlow: OverlayLayout.GlowPixels):
+		/// The status bleed the canvas shows, as the preview's glow window draws it (GlowPicture.Make and Draw: OverlayLayout.GlowPixels):
 		/// the status's look, the pulse's shape or the still one, and the share of the glow's alpha shown (the pulse's level, 1 at its top); null
 		/// for none. It is drawn inside the border, under the canvas's own drawings and its parts
 		/// </summary>

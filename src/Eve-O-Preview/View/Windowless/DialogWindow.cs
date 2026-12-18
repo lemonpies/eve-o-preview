@@ -306,6 +306,7 @@ namespace EveOPreview.View.Windowless
 				this._besideOwner.VisibleChanged -= this.OwnerVisibleChanged;
 			}
 
+			this.CommitFocusedNumber();
 			this.Answer = result;
 			this.DialogResult = result;
 			this.Finished?.Invoke(this, result);
@@ -324,10 +325,18 @@ namespace EveOPreview.View.Windowless
 
 			if (this.Answer == DialogResult.None)
 			{
+				this.CommitFocusedNumber();
 				this.Finished?.Invoke(this, DialogResult.Cancel);
 			}
 
 			base.OnFormClosed(e);
+		}
+
+		// A number typed in a number box that still has the focus (the box takes it when it loses the focus) is taken before the dialog is
+		// answered or closed, however that happens: a button, Enter, Esc, the "×" or Alt+F4
+		private void CommitFocusedNumber()
+		{
+			(this._canvas.FocusedElement as NumberBoxElement)?.Commit();
 		}
 
 		// The canvas's scale changed (the dialog moved to a screen of another DPI, also right after it was centred over its owner there): the
