@@ -145,11 +145,6 @@ namespace EveOPreview.Presenters
 					this.PushCharactersToView();
 					break;
 			}
-
-			if (pageName == "CharactersTabPage")
-			{
-				this.CheckFirstOpenCycleGroupSetup();
-			}
 		}
 
 		// Pushing configuration into the view makes its controls raise their change events, the same

@@ -22,7 +22,6 @@ namespace EveOPreview.View
 
 		public void SetCycleGroupDetail(Keys forward, Keys backward, IReadOnlyList<string> memberClients, bool keepPlace)
 		{
-			this.UpdateCycleGroupDetailDialog(forward, backward, keepPlace);
 			this._cycleGroupsView?.SelectGroup(this._selectedCycleGroupIndex);
 		}
 

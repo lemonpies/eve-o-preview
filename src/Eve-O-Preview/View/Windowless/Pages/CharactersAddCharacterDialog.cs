@@ -55,9 +55,9 @@ namespace EveOPreview.View.Windowless.Pages
 		private const string AddRow = "61cc55aa04";
 		private const string NameBoxRow = "7a735ec9f2";
 		private const string FoundRow = "9b1025eab3";
-		private const string FoundOneCharacterRow = "7439f45d05";
-		private const string FoundOneFolderRow = "92d3d0fe43";
-		private const string FoundOneOfEachRow = "3ed42bb7ff";
+
+		// The count line's eight forms: one file name (4), one folder (2), one character (1) added up
+		private static readonly string[] FoundRows = { FoundRow, "7439f45d05", "92d3d0fe43", "3ed42bb7ff", "0aaa989435", "fa1df87be4", "a4481b1d50", "483bfa68ea" };
 		private const string NamedRow = "e787b4b2bd";
 		private const string AutomaticFooterRow = "507806572f";
 		private const string FileFooterRow = "6862485857";
@@ -250,8 +250,8 @@ namespace EveOPreview.View.Windowless.Pages
 		private string FoundLine()
 		{
 			int characters = this._automatic.CharacterCount;
-			string row = this._automatic.FolderCount == 1 ? (characters == 1 ? FoundOneOfEachRow : FoundOneFolderRow) : (characters == 1 ? FoundOneCharacterRow : FoundRow);
-			return this.Row(row, Count(this._automatic.FileNameCount), Count(this._automatic.FolderCount), Count(characters));
+			int form = (this._automatic.FileNameCount == 1 ? 4 : 0) + (this._automatic.FolderCount == 1 ? 2 : 0) + (characters == 1 ? 1 : 0);
+			return this.Row(FoundRows[form], Count(this._automatic.FileNameCount), Count(this._automatic.FolderCount), Count(characters));
 		}
 
 		// Each row's tick (locked rows ticked and greyed) and a nameless row's typed-name box
@@ -460,8 +460,7 @@ namespace EveOPreview.View.Windowless.Pages
 		// The count line's four forms share its node
 		private static bool IsTwinOf(string drawn, string row)
 		{
-			string[] found = { FoundRow, FoundOneCharacterRow, FoundOneFolderRow, FoundOneOfEachRow };
-			return found.Contains(drawn) && found.Contains(row);
+			return FoundRows.Contains(drawn) && FoundRows.Contains(row);
 		}
 
 		private void WireClick(string row, Action act)

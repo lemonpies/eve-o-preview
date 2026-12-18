@@ -63,6 +63,8 @@ namespace EveOPreview.View
 			this._intelCanvas.LayoutDone += (sender, e) => this.IntelCanvasLaidOut();
 			this._cycleGroupsCanvas = this.NewWindowCanvas("CycleGroupsCanvas");
 			this._cycleGroupsCanvas.Visible = false;
+			this._charactersCanvas = this.NewWindowCanvas("CharactersCanvas");
+			this._charactersCanvas.Visible = false;
 			this._aboutCanvas = this.NewWindowCanvas("AboutCanvas");
 			this._aboutCanvas.Visible = false;
 			this.InitPreviewsCanvases();
@@ -87,14 +89,16 @@ namespace EveOPreview.View
 			return canvas;
 		}
 
-		// The window's canvases: the shell's, the General page's, the Previews page's two tabs', the Cycle groups page's, the Profiles page's, the
-		// Intel page's and the About page's
-		private IEnumerable<Canvas> WindowCanvases => new[] { this._shellCanvas, this._generalCanvas, this._previewsSettingsCanvas, this._previewsMarkersCanvas, this._cycleGroupsCanvas, this._profilesCanvas, this._intelCanvas, this._aboutCanvas };
+		// The window's canvases: the shell's, the General page's, the Previews page's two tabs', the Characters page's, the Cycle groups page's,
+		// the Profiles page's, the Intel page's and the About page's
+		private IEnumerable<Canvas> WindowCanvases => new[] { this._shellCanvas, this._generalCanvas, this._previewsSettingsCanvas, this._previewsMarkersCanvas, this._charactersCanvas, this._cycleGroupsCanvas, this._profilesCanvas, this._intelCanvas, this._aboutCanvas };
 
-		// The shell the window shows: a drawn page's round it on its item (General, Cycle groups, Profiles, Intel, About), the shell record's on every other
+		// The shell the window shows: a drawn page's round it on its item (General, Previews, Characters, Cycle groups, Profiles, Intel, About),
+		// the shell record's on every other
 		private SettingsShell ShownShell =>
 			(this._shownMenuItem == SettingsShell.GeneralItem && this._generalShell != null) ? this._generalShell
 			: (this._shownMenuItem == SettingsShell.PreviewsItem && this._previewsTabs != null) ? this._previewsTabs.ShownShell
+			: (this._shownMenuItem == SettingsShell.CharactersItem && this._charactersShell != null) ? this._charactersShell
 			: (this._shownMenuItem == SettingsShell.CycleGroupsItem && this._cycleGroupsShell != null) ? this._cycleGroupsShell
 			: (this._shownMenuItem == SettingsShell.ProfilesItem && this._profilesShell != null) ? this._profilesShell
 			: (this._shownMenuItem == SettingsShell.IntelItem && this._intelShell != null) ? this._intelShell
@@ -106,6 +110,7 @@ namespace EveOPreview.View
 		{
 			return (item == SettingsShell.GeneralItem) ? this._generalCanvas
 				: (item == SettingsShell.PreviewsItem) ? this.PreviewsCanvas
+				: (item == SettingsShell.CharactersItem) ? this._charactersCanvas
 				: (item == SettingsShell.CycleGroupsItem) ? this._cycleGroupsCanvas
 				: (item == SettingsShell.ProfilesItem) ? this._profilesCanvas
 				: (item == SettingsShell.IntelItem) ? this._intelCanvas
@@ -157,17 +162,17 @@ namespace EveOPreview.View
 			this.BuildProfilesCanvas();
 			this.BuildIntelCanvas();
 			this.BuildCycleGroupsCanvas();
+			this.BuildCharactersCanvas();
 			this.BuildAboutCanvas();
 			this.PlacePageHost();
 		}
 
-		// The window's size in its language from the shell (the size solver's, README section 3): its default and its minimum. A width the
-		// Characters page widened the window to stays while it is at least the language's (a language change keeps it)
+		// The window's size in its language from the shell (the size solver's, README section 3): its default and its minimum
 		private void SizeWindowForShell()
 		{
 			Size size = this.ShellWindowSize();
 			this.MinimumSize = size;
-			Size target = this._charactersFitWidened ? new Size(Math.Max(size.Width, this.ClientSize.Width), size.Height) : size;
+			Size target = size;
 			if (!this._userResizedWindow && this.ClientSize != target)
 			{
 				this._updatingAutomaticWindowSize = true;
@@ -301,19 +306,9 @@ namespace EveOPreview.View
 			if (page != null)
 			{
 				page.Visible = false;
-				this.LeftPage(page);
 			}
 
 			this._activePage = null;
-		}
-
-		// The Characters page hides its import notice when the window leaves it
-		private void LeftPage(UserControl page)
-		{
-			if (page == this._charactersPage)
-			{
-				this.HideCharactersImportedNoticeOnLeaving();
-			}
 		}
 
 		// A click on the top-left icon opens the window's menu, as a right-click on the top bar's background does (the system menu of a window

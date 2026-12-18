@@ -1,0 +1,256 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Windows.Forms;
+using EveOPreview.Configuration;
+using EveOPreview.Configuration.Implementation;
+using EveOPreview.View.Windowless;
+using EveOPreview.View.Windowless.Layout;
+using EveOPreview.View.Windowless.Pages;
+
+namespace EveOPreview.View
+{
+	// The Characters item shows the drawn page 03 on a canvas of its own, as the Cycle groups item shows 04: the record draws the whole window,
+	// the shell round its page. The page shows the rows as the presenter pushes them (SetCharacters) and hands each edit on through the
+	// presenter's entry points: the Label and Hotkey cells, the three ticks, the gear's More settings window and the bin. Its dialogs are the
+	// drawn Add character and Add application dialogs (MainForm.CharactersDialogs.cs) and its More settings window (MainForm.CharactersMoreSettings.cs)
+	public partial class MainForm
+	{
+		private const string EvePrefix = "EVE - ";
+
+		private Canvas _charactersCanvas;
+		private SettingsShell _charactersShell;
+		private CharactersPage _charactersView;
+		// The rows and the cycle groups' names as the presenter last pushed them (04 shows the groups' members from them too)
+		private IReadOnlyList<CharacterRow> _characterRows = Array.Empty<CharacterRow>();
+		private IReadOnlyList<string> _cycleGroupNames = Array.Empty<string>();
+		private IReadOnlyList<(Keys Forward, Keys Backward, bool KeepPlace)> _cycleGroupHeaders = Array.Empty<(Keys, Keys, bool)>();
+		// The row to select at the next push (the row an add made)
+		private string _selectCharacterOnPush;
+
+		/// <summary>The Characters item's canvas: page 03's whole window (test seam).</summary>
+		internal Canvas CharactersCanvas => this._charactersCanvas;
+
+		/// <summary>The drawn Characters page, built on the window's first show; a test of a window never shown has it built here (test seam).</summary>
+		internal CharactersPage CharactersView
+		{
+			get
+			{
+				this.EnsureShell();
+				return this._charactersView;
+			}
+		}
+
+		/// <summary>The rows the presenter pushed last (test seam).</summary>
+		internal IReadOnlyList<CharacterRow> CharacterRows => this._characterRows;
+
+		public Action CharactersRefreshRequested { get; set; }
+		public Action<string, bool> CharacterShowNameChanged { get; set; }
+		public Action<string, string> CharacterLabelChanged { get; set; }
+		public Action<string, bool> CharacterNeverAutoMinimizeChanged { get; set; }
+		public Action<string> CharacterAddRequested { get; set; }
+		public Action<int, List<string>> CycleGroupMembersAddRequested { get; set; }
+		public Action<List<string>> CycleGroupCreateRequested { get; set; }
+		public Action CycleGroupsImportRequested { get; set; }
+		public Action<string, List<int>> CharacterCycleGroupsSet { get; set; }
+		public Action<int, string, int> CharacterCycleGroupPositionChanged { get; set; }
+		public Action<string, int> CharacterOrderMoveRequested { get; set; }
+		public bool? CharactersGroupsView { get; set; }
+		public Action<bool> CharactersGroupsViewChanged { get; set; }
+		public Action<int, int> CycleGroupMoveRequested { get; set; }
+		public Action<string> CharacterForgetRequested { get; set; }
+		public Action<string, bool> ThumbnailStateChanged { get; set; }
+		public Action<string, bool> CharacterNoLoginSupportChanged { get; set; }
+
+		public IReadOnlyList<(Keys Forward, Keys Backward, bool KeepPlace)> CycleGroupHeaders
+		{
+			get => this._cycleGroupHeaders;
+			set
+			{
+				this._cycleGroupHeaders = value ?? Array.Empty<(Keys, Keys, bool)>();
+				this.ShowCycleGroupsPage();
+			}
+		}
+
+		// Builds the page with the shell round it, as BuildCycleGroupsCanvas builds 04, in the window's language
+		private void BuildCharactersCanvas()
+		{
+			Canvas canvas = this._charactersCanvas;
+			this._charactersView?.Detach();
+			foreach (Element child in canvas.Root.Children.ToList())
+			{
+				canvas.Root.Remove(child);
+			}
+
+			canvas.Language = LocalizationExtensions.CurrentLanguage;
+			ViewData view = CharactersPage.Data.View("page");
+			canvas.WideForm = FormBlend.WideFormOf(CharactersPage.Data, view);
+			this._charactersShell = SettingsShell.Around(canvas, view, texts =>
+			{
+				this._charactersView = CharactersPage.Build(canvas, view, texts);
+				return this._charactersView.Built;
+			});
+			this._charactersShell.PageChosen = this.MenuItemChosen;
+			this._charactersShell.MinimizeRequested = this.ClickMinimizeButton;
+			this._charactersShell.CloseRequested = this.ClickCloseButton;
+			this.BindSearch(this._charactersShell);
+			if (this._shownMenuItem >= 0)
+			{
+				this._charactersShell.ShowItem(this._shownMenuItem);
+			}
+
+			this._charactersShell.ShowFooter(this._footer.Line, this._footer.Time, this._footer.Profile);
+			this.BindCharactersPage(this._charactersView);
+			this.ShowCharactersPage();
+			this.ShowItemCanvas();
+		}
+
+		// The page's acts as the presenter's character edits
+		private void BindCharactersPage(CharactersPage page)
+		{
+			page.AddCharacterClicked = () => this.RunAfterClick(() => this.CharacterImportRequested?.Invoke());
+			page.AddApplicationClicked = () => this.RunAfterClick(this.ShowAddApplication);
+			page.LabelCommitted = (title, label) => this.CharacterLabelChanged?.Invoke(title, label);
+			page.HotkeyChanged = (title, key) => this.ClientHotkeyChanged?.Invoke(title, key);
+			page.NeverMinimizeChanged = (title, on) => this.CharacterNeverAutoMinimizeChanged?.Invoke(title, on);
+			page.HidePreviewChanged = (title, on) => this.ThumbnailStateChanged?.Invoke(title, on);
+			page.LoginScreenChanged = (title, on) => this.CharacterNoLoginSupportChanged?.Invoke(title, !on);
+			page.MoreSettingsClicked = title => this.RunAfterClick(() => this.ShowCharacterMoreSettings(title));
+			page.ForgetClicked = title => this.RunAfterClick(() => this.ForgetCharacterRow(title));
+		}
+
+		// The bin: an application window's entry is removed (the presenter asks first), a character is forgotten (the presenter asks first)
+		private void ForgetCharacterRow(string title)
+		{
+			CharacterRow row = this._characterRows.FirstOrDefault(r => r.Title == title);
+			if (row?.Details.Application?.Entry != null)
+			{
+				this.ApplicationEntryRemoveRequested?.Invoke(title);
+				return;
+			}
+
+			this.CharacterForgetRequested?.Invoke(title);
+		}
+
+		// A search hit on the page (SettingControls.Characters.cs names the places): a column focuses the selected row's cell; a setting of the
+		// More settings window opens the selected row's window with its section open; Add character and Add application open their dialogs
+		private void ShowCharactersSearchHit(string control)
+		{
+			this.ShowMenuItem(SettingsShell.CharactersItem, null);
+			CharactersPage page = this._charactersView;
+			if (page == null)
+			{
+				return;
+			}
+
+			string title = page.SelectedTitle;
+			if (control.StartsWith(SettingControls.ColumnHit, StringComparison.Ordinal))
+			{
+				if (title != null && int.TryParse(control.Substring(SettingControls.ColumnHit.Length), out int column) && page.CellOf<Element>(title, column) is Element cell)
+				{
+					this._charactersCanvas.FocusElement(cell);
+				}
+			}
+			else if (control.StartsWith(SettingControls.MoreSettingsHit, StringComparison.Ordinal))
+			{
+				string[] parts = control.Substring(SettingControls.MoreSettingsHit.Length).Split(new[] { ':' }, 2);
+				if (title != null && int.TryParse(parts[0], out int section))
+				{
+					this.RunAfterClick(() => this.ShowCharacterMoreSettings(title, section, parts.Length > 1 ? parts[1] : null));
+				}
+			}
+			else if (control.StartsWith(SettingControls.AddCharacterHit, StringComparison.Ordinal))
+			{
+				if (int.TryParse(control.Substring(SettingControls.AddCharacterHit.Length), out int tab))
+				{
+					this.RunAfterClick(() => this.ShowAddCharacterSearchHit(tab));
+				}
+			}
+			else if (control == SettingControls.AddApplicationHit)
+			{
+				this.RunAfterClick(this.ShowAddApplication);
+			}
+		}
+
+		// The rows as the presenter last pushed them, onto the page; the row an add made selected
+		private void ShowCharactersPage()
+		{
+			if (this._charactersView == null)
+			{
+				return;
+			}
+
+			string select = this._selectCharacterOnPush;
+			this._selectCharacterOnPush = null;
+			this._charactersView.SetEntries(this._characterRows.Where(r => r.Kind != KnownCharacterKind.LoginScreens).Select(MainForm.EntryOf).ToList(), select);
+		}
+
+		// A pushed row as the page shows it
+		internal static CharacterEntry EntryOf(CharacterRow row)
+		{
+			bool application = row.Kind == KnownCharacterKind.OtherProgram;
+			string name = application ? row.Label : MainForm.NameOf(row.Title);
+			return new CharacterEntry(row.Title, name, application, row.IsOpen)
+			{
+				Label = row.ClientLabel ?? string.Empty,
+				Hotkey = row.Hotkey,
+				NeverMinimize = row.NeverAutoMinimize,
+				HidePreview = row.HidePreview,
+				LoginScreen = !row.Details.NoLoginSupport,
+				Custom = MainForm.HasMoreSettings(row),
+				CanForget = row.Details.CanForget,
+			};
+		}
+
+		// A title's name as the page shows it: a character's without "EVE - "
+		internal static string NameOf(string title)
+		{
+			return title != null && title.StartsWith(MainForm.EvePrefix, StringComparison.Ordinal) ? title.Substring(MainForm.EvePrefix.Length) : title;
+		}
+
+		// The row holds a value of the More settings window (the gear's mark): its Preview Mode, an override, a core mask, a saved place, a
+		// hidden marker
+		private static bool HasMoreSettings(CharacterRow row)
+		{
+			CharacterDetails d = row.Details;
+			return d.PreviewMode != CharacterPreviewMode.Global || d.PreviewSize.HasValue || d.Opacity.HasValue || d.ZoomFactor.HasValue || d.ZoomAnchor.HasValue
+				|| d.HighlightColor.HasValue || d.CoreMask != null || d.HasSavedPreviewPosition || !row.ShowName || d.HideSystemName || d.HideLabel
+				|| d.HideHighlight || d.RefusedMarkers.Count > 0 || d.RefusedBleeds.Count > 0;
+		}
+
+		public void SetCharacters(IReadOnlyList<CharacterRow> rows, IReadOnlyList<string> cycleGroupNames)
+		{
+			this._characterRows = rows ?? Array.Empty<CharacterRow>();
+			this._cycleGroupNames = cycleGroupNames ?? Array.Empty<string>();
+			this.ShowCycleGroupsPage();
+			this.ShowCharactersPage();
+			this.ShowRowsInMoreSettings();
+			this._charactersLentTo?.ShowFoundGroups();
+		}
+
+		public void SelectCharacterOnNextPush(string title)
+		{
+			this._selectCharacterOnPush = title;
+		}
+
+		// A Label cell being typed in keeps its text until it is committed; another profile's rows replace it
+		public void CancelCharactersEdit()
+		{
+			if (this._charactersView != null && this._charactersCanvas.FocusedElement is TextFieldElement)
+			{
+				this._charactersCanvas.FocusElement(null);
+			}
+		}
+
+		// A key the presenter set on a row (a refused key put back, a key taken from another row): the row as pushed shows it at the next push
+		public void SetClientHotkey(string title, Keys hotkey)
+		{
+			CharacterRow row = this._characterRows.FirstOrDefault(r => r.Title == title);
+			if (row != null)
+			{
+				row.Hotkey = hotkey;
+				this.ShowCharactersPage();
+			}
+		}
+	}
+}

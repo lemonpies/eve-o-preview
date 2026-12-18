@@ -326,10 +326,6 @@ namespace EveOPreview.View
 				}
 			}
 
-			if (this.IsPageBuilt("CharactersTabPage"))
-			{
-				this.RefreshCharactersTexts();
-			}
 			foreach (HotkeyInputControl hotkeyBox in this.AllHotkeyBoxes())
 			{
 				hotkeyBox.RefreshText();

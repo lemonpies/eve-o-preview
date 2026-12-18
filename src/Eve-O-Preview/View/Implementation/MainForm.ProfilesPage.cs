@@ -392,7 +392,8 @@ namespace EveOPreview.View
 				&& (this._previewsSettingsCanvas.Visible || this._previewsMarkersCanvas.Visible);
 			bool focused = this.WindowCanvases.Any(canvas => canvas != shown && canvas.ContainsFocus);
 			shown.Visible = true;
-			foreach (Canvas left in this.WindowCanvases.Where(canvas => canvas != shown))
+			// The Characters page's canvas lent to the wizard stays shown on the wizard's screen
+			foreach (Canvas left in this.WindowCanvases.Where(canvas => canvas != shown && !(this.CharactersPageLent && canvas == this._charactersCanvas)))
 			{
 				left.Visible = false;
 			}

@@ -8,7 +8,7 @@ using EveOPreview.View;
 
 namespace EveOPreview.Presenters
 {
-	// a new cycle group asks for its keys, or Skip. The Cycle groups window's Add and the "Set up a cycle group?" offer (CheckFirstOpenCycleGroupSetup) ask
+	// a new cycle group asks for its keys, or Skip. The Cycle groups window's Add asks
 	// right after the name (PromptCycleGroupKeys). A key set in a box gives exactly that key: Skip, or both boxes left empty, gives no keys; the 10-27 rule
 	// that gave the lowest free pair of F13 to F24 is superseded, and no group gets a key EVE-O picked. Imported and existing groups, a profile reset and
 	// the legacy CycleGroup1 to 5 entries are not touched: the Characters page's New group button and a drop of characters on it ask one question for the
@@ -90,13 +90,6 @@ namespace EveOPreview.Presenters
 		{
 			string trimmed = (name ?? string.Empty).Trim();
 			return ((trimmed.Length > 0) && this.CycleGroupNameInUse(trimmed, -1)) ? MainFormPresenter.CycleGroupNameInUseText(trimmed) : null;
-		}
-
-		// The window with the two boxes: every key pressed into a box is checked (RefuseNewCycleGroupKey)
-		private CycleGroupKeysChoice AskNewCycleGroupKeys(string groupName)
-		{
-			return this.View.PromptCycleGroupKeys(groupName, (isForward, key, otherBoxKey) => this.RefuseNewCycleGroupKey(groupName, isForward, key, otherBoxKey))
-				?? CycleGroupKeysChoice.Skip;
 		}
 
 		// A key for a box of the new group: refused when something else holds it, as every hotkey box refuses it (RefusalOfKey: a cycle

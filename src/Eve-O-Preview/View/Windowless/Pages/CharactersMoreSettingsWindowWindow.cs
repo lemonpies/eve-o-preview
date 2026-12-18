@@ -69,7 +69,11 @@ namespace EveOPreview.View.Windowless.Pages
 		private const string SizeRow = "b7152342a2";
 		private const string OpacityRow = "f0fa69f38b";
 		private const string ZoomRow = "9b3cbed5c4";
-		private const string DirectionRow = "fed8e03a98";
+		// Direction's nine rows in ViewZoomAnchor's order (NW, N, NE, W, C, E, SW, S, SE): "Direction: Top left" to "Direction: Bottom right"
+		private static readonly string[] DirectionRows =
+		{
+			"1fd8efcb89", "f82f0ed950", "769ecd8f70", "1bbd0e6b59", "fed8e03a98", "9503d67b23", "a8aa82eba7", "65c69fc09e", "b38cd29d2b",
+		};
 		private const string BorderRow = "eeffa83765";
 		private const string ResetSectionRow = "c1ad1c44bb";
 		private const int ZoomLast = 15;
@@ -78,6 +82,8 @@ namespace EveOPreview.View.Windowless.Pages
 		private const string AllCoresRow = "ff164a5195";
 		private const string ApplyToAllRow = "de126e3a20";
 		private const string AllowsRow = "23d5166dc1";
+		private const string AllowsOneRow = "066dd92f0e";
+		private const string CoreValueRow = "9a86fef01d";
 		private const string ClearAllRow = "c043160a89";
 		private const string ResetMarkersRow = "b193baf3eb";
 
@@ -347,7 +353,7 @@ namespace EveOPreview.View.Windowless.Pages
 				overrides == 0 ? (this.Row(NoneRow), false) : (this.Row(overrides == 1 ? OneOverrideRow : OverridesRow, Count(overrides)), true),
 				settings.Application ? (this.Row(ClientsOnlyRow), false)
 					: settings.Cores == null ? (this.Row(AllCoresValueRow, Count(settings.CoreCount), Count(settings.CoreCount)), false)
-					: (this.Row(CoresValueRow, Count(settings.AllowedCores), Count(settings.CoreCount)), true),
+					: (this.Row(settings.CoreCount == 1 ? CoreValueRow : CoresValueRow, Count(settings.AllowedCores), Count(settings.CoreCount)), true),
 				settings.Places.Count == 0 ? (this.Row(NoneRow), false) : (this.Row(SavedRow, Count(settings.Places.Count)), true),
 				settings.Application ? (this.Row(ClientsOnlyRow), false)
 					: settings.Hidden == 0 ? (this.Row(FollowsPreviewsRow), false) : (this.Row(HiddenRow, Count(settings.Hidden)), true),
@@ -462,7 +468,7 @@ namespace EveOPreview.View.Windowless.Pages
 
 			foreach (DropDownElement direction in this.InLine<DropDownElement>(zoomLine))
 			{
-				direction.SetItems(PreviewsPage.PlaceRows.Select(row => new DropDownItem(this.Row(DirectionRow, this.Row(row)))));
+				direction.SetItems(DirectionRows.Select(row => new DropDownItem(this.Row(row))));
 				direction.SelectedIndex = settings.ZoomAnchor ?? settings.GlobalZoomAnchor;
 			}
 
@@ -537,7 +543,7 @@ namespace EveOPreview.View.Windowless.Pages
 				this.SetText(words, this.Row(CoreRow, i.ToString(CultureInfo.CurrentCulture)));
 			}
 
-			this.SetText(this.WordsOf(CoresSection, AllowsRow), this.Row(AllowsRow, Count(settings.AllowedCores), Count(settings.CoreCount)));
+			this.SetText(this.WordsOf(CoresSection, AllowsRow), this.Row(settings.CoreCount == 1 ? AllowsOneRow : AllowsRow, Count(settings.AllowedCores), Count(settings.CoreCount)));
 		}
 
 		private List<CheckBoxElement> CoreBoxes()

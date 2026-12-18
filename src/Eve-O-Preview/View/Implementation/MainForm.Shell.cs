@@ -87,6 +87,7 @@ namespace EveOPreview.View
 			this.Controls.Add(this._profilesCanvas);
 			this.Controls.Add(this._intelCanvas);
 			this.Controls.Add(this._cycleGroupsCanvas);
+			this.Controls.Add(this._charactersCanvas);
 			this.Controls.Add(this._aboutCanvas);
 
 			this.InitChrome();
@@ -142,10 +143,6 @@ namespace EveOPreview.View
 					{
 						case "GeneralTabPage":
 							this.InitStartPage();
-							break;
-						case "CharactersTabPage":
-							this.InitCharactersPage();
-							this._pages[index] = this._charactersPage;
 							break;
 					}
 
@@ -383,8 +380,7 @@ namespace EveOPreview.View
 			// Page 1: General (what is per profile: switching, performance, EVE windows)
 			// Page 1: General is the drawn page 01 on its own canvas (MainForm.GeneralCanvas.cs), no page of the host
 
-			// Page 2: Characters
-			this.RegisterCharactersPage();
+			// Page 2: Characters is the drawn page 03 on a canvas of its own (MainForm.CharactersCanvas.cs)
 
 			// Page 3: Previews is the drawn page on its two tabs' canvases (MainForm.PreviewsCanvas.cs)
 

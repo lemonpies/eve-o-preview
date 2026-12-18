@@ -84,8 +84,35 @@ namespace EveOPreview.View
 		public int CharacterCount => this.Rows.Count;
 	}
 
+	// One character of a configuration file, as the Add character dialog's Import from config file tab lists it: its title, what the file
+	// holds for it (each in the words the tab shows: "Label", "Hotkey (F1)"), and whether it is on the Characters page already
+	public sealed class CharacterFileEntry
+	{
+		public CharacterFileEntry(string title, IReadOnlyList<string> savedIn, bool onThePage)
+		{
+			this.Title = title ?? string.Empty;
+			this.SavedIn = savedIn ?? Array.Empty<string>();
+			this.OnThePage = onThePage;
+		}
+
+		public string Title { get; }
+		public IReadOnlyList<string> SavedIn { get; }
+		public bool OnThePage { get; }
+	}
+
 	public partial interface IMainFormView
 	{
+		// Import from config file: a file picked (null: the presenter asks for one) or a path typed; the presenter reads its characters and
+		// shows them (ShowCharacterFile), or says it can't be read (ShowCharacterFileUnreadable)
+		Action<string> CharacterFileChosen { get; set; }
+		// Its Bring in: the ticked titles, and whether their saved labels, hotkeys and per-character settings come with them
+		Action<IReadOnlyList<string>, bool> CharacterFileBringInRequested { get; set; }
+		void ShowCharacterFile(string path, IReadOnlyList<CharacterFileEntry> rows);
+		// line: the line the file stopped being readable at, where known
+		void ShowCharacterFileUnreadable(int? line);
+		// The question before characters already on the page take a file's settings: true to overwrite them
+		bool PromptOverwriteCharacters(IReadOnlyList<string> titles);
+
 		// "Import characters…" on the Setup page or the Characters page
 		Action CharacterImportRequested { get; set; }
 		// The panel's Look button: nothing is listed before it (only when the user starts it)

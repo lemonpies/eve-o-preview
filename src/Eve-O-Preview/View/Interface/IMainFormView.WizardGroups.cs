@@ -51,8 +51,5 @@ namespace EveOPreview.View
 		Func<IReadOnlyList<LaunchGroupOffer>> WizardFoundGroupsRequested { get; set; }
 		// A tick on that screen set (true: the group becomes a cycle group) or taken off (false: the cycle group the tick made goes)
 		Action<LaunchGroupOffer, bool> WizardFoundGroupTicked { get; set; }
-		// The Cycle groups window's "Add from launcher…" and the first column's Import launch groups: the Import cycle groups window on its
-		// launcher tab
-		Action LaunchGroupsAddRequested { get; set; }
 	}
 }
