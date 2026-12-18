@@ -183,12 +183,6 @@ namespace EveOPreview.View
 				return;
 			}
 
-			if (this._companionPage != null && page == this._activePage)
-			{
-				this.LayoutStackInHost(page, this._companionPage);
-				return;
-			}
-
 			// (S5): a page with a layout of its own gets the size the host gives it first, and its layout runs once, at that width. It ran
 			// before the page was sized and again after it, when the width changed; now it runs again only when its own layout changed the
 			// minimum so far that the page's width changes with it
@@ -240,64 +234,6 @@ namespace EveOPreview.View
 			}
 
 			this.ClearUnusedHostScrollBars(page);
-		}
-
-		// The Previews item's two old pages one under the other (02: "Overlay merged into Previews"; 2026-12-07 09:22Z): each as wide as the host
-		// and at least its own minimum, as tall as its own minimum, the second under the first; the host scrolls the two
-		private bool _restackingPages;
-
-		private void LayoutStackInHost(UserControl page, UserControl under)
-		{
-			int MinW(UserControl p) => p.MinimumSize.Width > 0 ? p.MinimumSize.Width : Ui.Px(this, 560);
-			int MinH(UserControl p) => p.MinimumSize.Height > 0 ? p.MinimumSize.Height : Ui.Px(this, 380);
-
-			// Each runs its own layout at the stack's width first, which sets the minimum height it asks. The width is what the host's vertical
-			// scroll bar leaves when the two ask more height than the host has (the heights they asked last), whatever bar the host shows now,
-			// so nothing stands under the bar, the host never scrolls sideways and the width doesn't follow a bar left from before (review
-			// R8-1)
-			int Room() => this._pageHost.Width - ((MinH(page) + MinH(under) > this._pageHost.Height) ? SystemInformation.GetVerticalScrollBarWidthForDpi(this._pageHost.DeviceDpi) : 0);
-			int width = Math.Max(Math.Max(MinW(page), MinW(under)), Room());
-			foreach (UserControl part in new[] { page, under })
-			{
-				if (part.Width != width)
-				{
-					this.WithoutPageLayout(() =>
-					{
-						part.Width = width;
-						part.PerformLayout();
-					});
-				}
-
-				if (this.HasOwnPageLayout(part))
-				{
-					this.RunOwnPageLayout(part);
-				}
-			}
-
-			Point origin = this._pageHost.AutoScrollPosition;
-			Size total = new Size(Math.Max(MinW(page), MinW(under)), MinH(page) + MinH(under));
-			this.WithoutPageLayout(() =>
-			{
-				page.Bounds = new Rectangle(origin.X, origin.Y, width, MinH(page));
-				under.Bounds = new Rectangle(origin.X, origin.Y + page.Height, width, MinH(under));
-				this._pageHost.AutoScrollMinSize = total;
-				page.PerformLayout();
-				under.PerformLayout();
-			});
-
-			// Their layouts at this width asked heights that change whether the bar is there: laid out once more at the width that leaves
-			if (Math.Max(Math.Max(MinW(page), MinW(under)), Room()) != width && !this._restackingPages)
-			{
-				this._restackingPages = true;
-				try
-				{
-					this.LayoutStackInHost(page, under);
-				}
-				finally
-				{
-					this._restackingPages = false;
-				}
-			}
 		}
 
 		// The pages whose layout the host runs itself (RunOwnPageLayout)

@@ -26,8 +26,6 @@ namespace EveOPreview.View
 		// (EnableOverlayLabel), the system name and the custom label are the view's to give
 		private bool _statusEvents = true;
 
-		public bool ShowsStatusEvents => this._statusEvents;
-
 		public void ShowStatusEvents(bool on)
 		{
 			if (this._statusEvents == on)

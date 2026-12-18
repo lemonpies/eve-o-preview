@@ -12,11 +12,6 @@ namespace EveOPreview.View
 	// disposed when it closes (plan 9.2 rule 1): nothing of it exists at start-up or while it is closed.
 	public partial class MainForm
 	{
-		// The spin boxes take this range; the code moves a place off the screen onto it where it uses it
-		// (ThumbnailManager.GetClampedThumbnailLocation), so the range only keeps the boxes usable
-		internal const int LoginLocationMinimum = -32768;
-		internal const int LoginLocationMaximum = 32767;
-
 		// The open window, or null
 		private Windowless.Pages.LoginScreensWindow _loginScreensWindow;
 

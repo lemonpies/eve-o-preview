@@ -78,10 +78,6 @@ namespace EveOPreview.Services.Implementation
 		public const int DidntWarpRgb = WarpDisruptionRgb;
 		public const int EnergyNeutralizedRgb = 0xE6C229;
 		public const int NosferatuRgb = 0xE8A82E;
-		// Under fire's red and the Decloak effect's blue (the DeepSkyBlue of the Decloak marker's border), the colours their borders had earlier
-		// made them bleeds. Constants by design, as the others are, so every effect's colour setting has its default here
-		public const int UnderFireRgb = 0xFF0000;
-		public const int DecloakEffectRgb = 0x00BFFF;
 
 		// The bleed's look at the reference preview of 230 x 129 (design 3.2): every width is a fraction of the shorter side, so the
 		// look is the same at every size. The strength is an opacity and does not scale.

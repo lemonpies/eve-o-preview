@@ -83,14 +83,12 @@ namespace EveOPreview.Configuration.Implementation
 
 			return pageName switch
 			{
-				"General" or "ProfileGeneralTabPage" => 1,
-				"Characters" or "CharactersTabPage" => 2,
-				"Previews" or "ThumbnailTabPage" => 3,
-				"Overlay" or "OverlayTabPage" => 4,
-				"Intel" or "IntelTabPage" => 5,
-				"Profiles" or "ProfilesTabPage" => 6,
-				"Setup" or "Start" or "GeneralTabPage" => 7,
-				"About" or "AboutTabPage" => 8,
+				"ProfileGeneralTabPage" => 1,
+				"CharactersTabPage" => 2,
+				"ThumbnailTabPage" => 3,
+				"IntelTabPage" => 5,
+				"ProfilesTabPage" => 6,
+				"GeneralTabPage" => 7,
 				_ => 999
 			};
 		}

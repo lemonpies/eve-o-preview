@@ -36,9 +36,6 @@ namespace EveOPreview.View
 			}
 		}
 
-		internal int PageHostRedrawResumeCount => (this._pageHost as PageHostPanel)?.RedrawResumeCount ?? 0;
-		internal bool IsPageHostRedrawPaused => (this._pageHost as PageHostPanel)?.IsRedrawPaused ?? false;
-
 		private void EnsurePageStyled(UserControl page)
 		{
 			if (page == null)
@@ -81,8 +78,7 @@ namespace EveOPreview.View
 			this._styledPages.Add(page);
 		}
 
-		// Puts a page in front: in the page host, as the first page its side-menu item hosts, with the page the item has under it (the Overlay
-		// page under the Previews page), the host scrolled to the page asked for
+		// Puts a page in front, in the page host
 		private void ActivatePage(int index)
 		{
 			if (index < 0 || index >= this._pages.Count)
@@ -90,51 +86,8 @@ namespace EveOPreview.View
 				return;
 			}
 
-			int hosted = this.HostIndexFor(index);
 			this._selectedPage = index;
-			// The page under the one shown before leaves first, so the new page is laid out alone (with its own page under it), not one under the
-			// other with it: the Intel page was laid out under the Previews item's Overlay page, at the width the stack's scroll bar left and
-			// with the stack's scroll height, which stayed on the host once the Overlay page was hidden (review R8-1: 897 of 888)
-			UserControl companion = this.CompanionOf(this._pages[hosted]);
-			if (companion != this._companionPage)
-			{
-				this.HideCompanionPage();
-			}
-
-			this.ActivateHostedPage(hosted);
-			this.ShowCompanionPage(companion, this._pages[index]);
-		}
-
-		// The page under the hosted one shown (built on its first visit, styled), laid out under it; the one shown before hidden
-		private void ShowCompanionPage(UserControl companion, UserControl asked)
-		{
-			if (companion != this._companionPage)
-			{
-				this.HideCompanionPage();
-			}
-
-			if (companion == null)
-			{
-				return;
-			}
-
-			int index = this._pages.IndexOf(companion);
-			this.EnsurePageBuilt(index);
-			companion = this._pages[index];
-			if (companion.Parent != this._pageHost)
-			{
-				companion.Visible = false;
-				this.WithoutPageLayout(() => this._pageHost.Controls.Add(companion));
-			}
-
-			this.EnsurePageStyled(companion);
-			this._companionPage = companion;
-			companion.Visible = true;
-			this.LayoutPageInHost(this._activePage);
-			if (asked == companion)
-			{
-				this._pageHost.ScrollControlIntoView(companion);
-			}
+			this.ActivateHostedPage(index);
 		}
 
 		private void ActivateHostedPage(int index)

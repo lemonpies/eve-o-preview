@@ -182,16 +182,6 @@ namespace EveOPreview.View
 			}
 		}
 
-		public void ResetControlToDefault(Control control)
-		{
-			this.EnsureAllResetMenusAttached();
-			SettingControlEntry entry = this.FindSettingEntry(control);
-			if (entry != null && entry.HasSetter)
-			{
-				this.ResetEntryToDefault(entry);
-			}
-		}
-
 		public void ResetSettingToDefault(string propertyName)
 		{
 			this.EnsureAllResetMenusAttached();
