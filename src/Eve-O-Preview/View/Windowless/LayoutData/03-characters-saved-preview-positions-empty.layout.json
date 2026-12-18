@@ -1,0 +1,462 @@
+{
+ "format": 1,
+ "page": "03-characters-saved-preview-positions-empty",
+ "source": "03-characters-saved-preview-positions-empty.html",
+ "sha256": "86bf7a4db119596390ce948e225f0ad06dcff43b93e48a65daa6eb274e22937a",
+ "edge": "Edge 159.0.0.0",
+ "readings": ["D1", "D2", "D3"],
+ "views": [
+  {
+   "name": "excerpt-1",
+   "kind": "excerpt",
+   "size": [454, 91],
+   "probe": [94, 112],
+   "lightTwin": true,
+   "shows": "page 03",
+   "of": "03-characters",
+   "caption": "Dark (454 × 91 px)",
+   "root": {
+    "name": "acc-item.open",
+    "id": "acc-item",
+    "kind": "Accordion",
+    "layout": "column",
+    "box": [0, 0, 454, 91],
+    "pw": [0, 0, 0, 0],
+    "ph": [0, 0, 0, 0],
+    "state": "Open",
+    "cls": "acc-item open",
+    "border": [1, 1, 1, 1],
+    "radius": [6, 6, 6, 6],
+    "justify": "normal",
+    "align": "normal",
+    "specW": "454px",
+    "clip": true,
+    "tokens": {
+     "fill": "AccordionBack",
+     "border": "AccordionOpenBorder"
+    },
+    "interactive": true,
+    "children": [
+     {
+      "name": "acc-hdr",
+      "id": "acc-hdr",
+      "kind": "Box",
+      "layout": "row",
+      "box": [1, 1, 452, 26],
+      "pw": [0, 0, 0, 0],
+      "ph": [0, 0, 0, 0],
+      "row": ".acc-item.open .acc-hdr",
+      "cls": "acc-hdr",
+      "pad": [0, 8, 0, 8],
+      "border": [0, 0, 1, 0],
+      "gap": [6, 6],
+      "justify": "normal",
+      "align": "center",
+      "specH": "26px",
+      "tokens": {
+       "fill": "AccordionOpenHeader",
+       "border": "AccordionOpenLine"
+      },
+      "drawnBy": "acc-item.open",
+      "children": [
+       {
+        "name": "acc-arr",
+        "id": "acc-arr",
+        "kind": "Box",
+        "layout": "row",
+        "box": [9, 7.5, 12, 12],
+        "pw": [0, 0, 0, 0],
+        "ph": [0, 0, 0, 0],
+        "row": ".acc-hdr .acc-arr",
+        "cls": "acc-arr",
+        "justify": "center",
+        "align": "center",
+        "specW": "12px",
+        "specH": "12px",
+        "drawnBy": "acc-item.open",
+        "children": [
+         {
+          "name": "svg",
+          "id": "svg",
+          "kind": "Icon",
+          "layout": "icon",
+          "box": [10, 8.5, 10, 10],
+          "pw": [0, 0, 0, 0],
+          "ph": [0, 0, 0, 0],
+          "specW": "10px",
+          "specH": "10px",
+          "clip": true,
+          "icon": "ArrowDown",
+          "tokens": {
+           "text": "AccordionOpenArrow"
+          }
+         }
+        ]
+       },
+       {
+        "name": "acc-title:f2d420ca02",
+        "id": "acc-title:f2d420ca02",
+        "kind": "Label",
+        "layout": "text",
+        "box": [27, 6.59, 131.98, 13.8],
+        "pw": [0, 0, 0, 0],
+        "ph": [0, 0, 0, 0],
+        "cls": "acc-title",
+        "tokens": {
+         "text": "AccordionOpenTitle"
+        },
+        "drawnBy": "acc-item.open",
+        "text": {
+         "key": "f2d420ca02",
+         "src": "Saved Preview Positions",
+         "en": "Saved Preview Positions",
+         "sample": false,
+         "role": "SectionTitle",
+         "lineHeight": 13.8,
+         "lines": [
+          [27, 5.59, 158.98, 19.59]
+         ],
+         "maxContent": 131.98,
+         "ellipsis": false,
+         "whiteSpace": "normal",
+         "align": "start",
+         "flex": false,
+         "runs": [],
+         "mode": "line",
+         "font": {
+          "px": 12,
+          "weight": 700,
+          "family": "Microsoft Sans Serif"
+         },
+         "locale": "Windowless.t.f2d420ca02",
+         "anchor": "left"
+        },
+        "growth": "right"
+       },
+       {
+        "name": "acc-val:6eef664840",
+        "id": "acc-val:6eef664840",
+        "kind": "Label",
+        "layout": "text",
+        "box": [419.48, 7.36, 25.52, 12.27],
+        "pw": [0, 0, 0, 0],
+        "ph": [0, 0, 0, 0],
+        "row": ".acc-hdr .acc-val",
+        "cls": "acc-val",
+        "margin": [0, 0, 0, 254.5],
+        "marginAuto": [false, false, false, true],
+        "tokens": {
+         "text": "AccordionValue"
+        },
+        "drawnBy": "acc-item.open",
+        "text": {
+         "key": "6eef664840",
+         "src": "None",
+         "en": "None",
+         "sample": false,
+         "role": "Small",
+         "lineHeight": 12.27,
+         "lines": [
+          [419.48, 7.36, 445, 19.36]
+         ],
+         "maxContent": 25.52,
+         "ellipsis": false,
+         "whiteSpace": "nowrap",
+         "align": "start",
+         "flex": false,
+         "runs": [],
+         "mode": "line",
+         "font": {
+          "px": 10.67,
+          "weight": 400,
+          "family": "Microsoft Sans Serif"
+         },
+         "locale": "Windowless.t.6eef664840",
+         "anchor": "right"
+        },
+        "growth": "right"
+       }
+      ]
+     },
+     {
+      "name": "acc-body",
+      "id": "acc-body",
+      "kind": "Box",
+      "layout": "column",
+      "box": [1, 27, 452, 63],
+      "pw": [0, 0, 0, 0],
+      "ph": [0, 0, 0, 0],
+      "row": ".acc-item.open .acc-body",
+      "cls": "acc-body",
+      "pad": [8, 10, 8, 10],
+      "gap": [6, 6],
+      "justify": "normal",
+      "align": "normal",
+      "tokens": {
+       "fill": "AccordionBody"
+      },
+      "children": [
+       {
+        "name": "place-tbl",
+        "id": "place-tbl",
+        "kind": "Box",
+        "layout": "table",
+        "box": [11, 35, 432, 21],
+        "pw": [0, 0, 0, 0],
+        "ph": [0, 0, 0, 0],
+        "row": ".acc-body .place-tbl",
+        "cls": "place-tbl",
+        "border": [1, 1, 1, 1],
+        "radius": [6, 6, 6, 6],
+        "specW": "100%",
+        "collapse": true,
+        "clip": true,
+        "tokens": {
+         "fill": "FontListBack",
+         "border": "CharactersAccBodyPlaceTblBorder"
+        },
+        "children": [
+         {
+          "name": "thead",
+          "id": "thead",
+          "kind": "Box",
+          "layout": "rowgroup",
+          "box": [11.5, 35.5, 431, 20],
+          "pw": [0, 0, 0, 0],
+          "ph": [0, 0, 0, 0],
+          "children": [
+           {
+            "name": "tr",
+            "id": "tr",
+            "kind": "Box",
+            "layout": "trow",
+            "box": [11.5, 35.5, 431, 20],
+            "pw": [0, 0, 0, 0],
+            "ph": [0, 0, 0, 0],
+            "children": [
+             {
+              "name": "th:90f88d8b87",
+              "id": "th:90f88d8b87",
+              "kind": "Label",
+              "layout": "text",
+              "box": [11.5, 35.5, 297, 20],
+              "pw": [0, 0, 0, 0],
+              "ph": [0, 0, 0, 0],
+              "pad": [0, 6, 0, 6],
+              "border": [0, 0, 1, 0],
+              "specH": "20px",
+              "tokens": {
+               "fill": "CharactersPlaceTblBack",
+               "border": "CharactersAccBodyPlaceTblBorder",
+               "text": "CharactersPlaceTblText"
+              },
+              "text": {
+               "key": "90f88d8b87",
+               "src": "Layout / active client",
+               "en": "Layout / active client",
+               "sample": false,
+               "role": "SmallBold",
+               "lineHeight": 12.27,
+               "lines": [
+                [18, 39.36, 114.48, 51.36]
+               ],
+               "maxContent": 108.48,
+               "ellipsis": false,
+               "whiteSpace": "normal",
+               "align": "left",
+               "flex": false,
+               "runs": [],
+               "mode": "reflow",
+               "font": {
+                "px": 10.67,
+                "weight": 700,
+                "family": "Microsoft Sans Serif"
+               },
+               "locale": "Windowless.t.90f88d8b87",
+               "anchor": "left"
+              },
+              "growth": "down"
+             },
+             {
+              "name": "th:2f22df8c52",
+              "id": "th:2f22df8c52",
+              "kind": "Label",
+              "layout": "text",
+              "box": [308.5, 35.5, 104, 20],
+              "pw": [0, 0, 0, 0],
+              "ph": [0, 0, 0, 0],
+              "pad": [0, 6, 0, 6],
+              "border": [0, 0, 1, 0],
+              "specH": "20px",
+              "tokens": {
+               "fill": "CharactersPlaceTblBack",
+               "border": "CharactersAccBodyPlaceTblBorder",
+               "text": "CharactersPlaceTblText"
+              },
+              "text": {
+               "key": "2f22df8c52",
+               "src": "Position (X, Y)",
+               "en": "Position (X, Y)",
+               "sample": false,
+               "role": "SmallBold",
+               "lineHeight": 12.27,
+               "lines": [
+                [314.5, 39.36, 382.56, 51.36]
+               ],
+               "maxContent": 80.06,
+               "ellipsis": false,
+               "whiteSpace": "normal",
+               "align": "left",
+               "flex": false,
+               "runs": [],
+               "mode": "reflow",
+               "font": {
+                "px": 10.67,
+                "weight": 700,
+                "family": "Microsoft Sans Serif"
+               },
+               "locale": "Windowless.t.2f22df8c52",
+               "anchor": "left"
+              },
+              "growth": "down"
+             },
+             {
+              "name": "th",
+              "id": "th",
+              "kind": "Label",
+              "layout": "cell",
+              "box": [412.5, 35.5, 30, 20],
+              "pw": [0, 0, 0, 0],
+              "ph": [0, 0, 0, 0],
+              "pad": [0, 6, 0, 6],
+              "border": [0, 0, 1, 0],
+              "specH": "20px",
+              "tokens": {
+               "fill": "CharactersPlaceTblBack",
+               "border": "CharactersAccBodyPlaceTblBorder"
+              }
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "name": "tbody",
+          "id": "tbody",
+          "kind": "Box",
+          "layout": "rowgroup",
+          "box": [11.5, 55.5, 431, 0],
+          "pw": [0, 0, 0, 0],
+          "ph": [0, 0, 0, 0]
+         }
+        ]
+       },
+       {
+        "name": "div",
+        "id": "div",
+        "kind": "Box",
+        "layout": "row",
+        "box": [11, 62, 432, 20],
+        "pw": [0, 0, 0, 0],
+        "ph": [0, 0, 0, 0],
+        "gap": [8, 8],
+        "justify": "space-between",
+        "align": "center",
+        "children": [
+         {
+          "name": "hint.mut:816c049386",
+          "id": "hint.mut:816c049386",
+          "kind": "Label",
+          "layout": "text",
+          "box": [11, 65.33, 208.06, 13.33],
+          "pw": [0, 0, 0, 0],
+          "ph": [0, 0, 0, 0],
+          "cls": "hint mut",
+          "tokens": {
+           "text": "Placeholder"
+          },
+          "text": {
+           "key": "816c049386",
+           "src": "Right-button drag a preview to save a place.",
+           "en": "Right-button drag a preview to save a place.",
+           "sample": false,
+           "role": "Small",
+           "lineHeight": 13.34,
+           "lines": [
+            [11, 65.33, 219.06, 77.33]
+           ],
+           "maxContent": 208.06,
+           "ellipsis": false,
+           "whiteSpace": "normal",
+           "align": "start",
+           "flex": false,
+           "runs": [],
+           "mode": "line",
+           "font": {
+            "px": 10.67,
+            "weight": 400,
+            "family": "Microsoft Sans Serif"
+           },
+           "locale": "Windowless.t.816c049386",
+           "anchor": "left"
+          },
+          "growth": "right"
+         },
+         {
+          "name": "btn:c043160a89",
+          "id": "btn:c043160a89",
+          "kind": "Button",
+          "layout": "text",
+          "box": [385.8, 62, 57.2, 20],
+          "pw": [0, 0, 0, 0],
+          "ph": [0, 0, 0, 0],
+          "style": "Normal",
+          "cls": "btn",
+          "pad": [0, 8, 0, 8],
+          "border": [1, 1, 1, 1],
+          "radius": [5, 5, 5, 5],
+          "justify": "center",
+          "align": "center",
+          "specH": "20px",
+          "tokens": {
+           "fill": "CharactersMsFootBtnSmDisabledBack",
+           "border": "CharactersMsFootBtnSmDisabledBorder",
+           "text": "Placeholder"
+          },
+          "interactive": true,
+          "text": {
+           "key": "c043160a89",
+           "src": "Clear all",
+           "en": "Clear all",
+           "sample": false,
+           "role": "Small",
+           "lineHeight": 12.27,
+           "lines": [
+            [394.8, 65.86, 434, 77.86]
+           ],
+           "maxContent": 57.2,
+           "ellipsis": false,
+           "whiteSpace": "nowrap",
+           "align": "start",
+           "flex": true,
+           "runs": [],
+           "mode": "line",
+           "font": {
+            "px": 10.67,
+            "weight": 400,
+            "family": "Microsoft Sans Serif"
+           },
+           "locale": "Windowless.t.c043160a89",
+           "anchor": "right"
+          },
+          "growth": "right"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}
