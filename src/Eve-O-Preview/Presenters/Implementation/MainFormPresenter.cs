@@ -110,7 +110,6 @@ namespace EveOPreview.Presenters
 			this.View.OpenLogFolderRequested = this.OpenLogFolder;
 			this.View.ThemeChanged = this.UserEdit<AppTheme>(this.ChangeTheme);
 			this.View.LoginScreensRequested = this.UserEdit(this.EditLoginScreens);
-			this.View.PageShown = this.UserEdit<string>(this.OnPageShown);
 			this.InitAdvancedOptions();
 			this.InitPreviews();
 			this.InitOverlay();
@@ -132,18 +131,6 @@ namespace EveOPreview.Presenters
 			using (this.PushingToView())
 			{
 				this.View.IconName = this._configuration.IconName;
-			}
-		}
-
-		private void OnPageShown(string pageName)
-		{
-			using IDisposable push = this.PushingToView();
-			switch (pageName)
-			{
-				case "CharactersTabPage":
-					this.PushCycleGroupsToView();
-					this.PushCharactersToView();
-					break;
 			}
 		}
 

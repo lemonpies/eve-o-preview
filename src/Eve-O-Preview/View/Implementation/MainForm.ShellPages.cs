@@ -218,7 +218,6 @@ namespace EveOPreview.View
 			}
 
 			this._builtPages.Add(pageName);
-			this.PageShown?.Invoke(pageName);
 		}
 	}
 }

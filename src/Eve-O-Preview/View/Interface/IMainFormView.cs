@@ -209,6 +209,5 @@ namespace EveOPreview.View
 		NewEntryChoice PromptNewEntryFromWindow(string program, IReadOnlyList<OtherProgramWindow> windows, Func<string, string> suggestName, Func<string, string> nameProblem);
 
 		bool IsPageBuilt(string pageName);
-		Action<string> PageShown { get; set; }
 	}
 }
