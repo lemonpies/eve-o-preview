@@ -202,10 +202,14 @@ namespace EveOPreview.View.Windowless
 					c.HorizontalHairline(c.Device(h), false, Token.AccordionOpenLine);
 				}
 
-				RectangleF box = new RectangleF(h.Left + Padding, h.Top + ((h.Height - ArrowBox) / 2f), ArrowBox, ArrowBox);
+				// the arrow and the texts centred in the header above its line while open (.acc-item.open .acc-hdr: border-bottom 1 px, its content
+				// 25 px high: the arrow's box 6.5 px down)
+				RectangleF content = new RectangleF(h.Left, h.Top, h.Width, open ? h.Height - 1f : h.Height);
+				RectangleF box = new RectangleF(h.Left + Padding, content.Top + ((content.Height - ArrowBox) / 2f), ArrowBox, ArrowBox);
 				if (disabled)
 				{
-					c.Glyph(DisabledMark, MarkSize, false, mark, box);
+					// in the mock-ups' font, as the drawing's "—" is (its 10 px dash inks 6 px, Segoe UI Symbol's a whole em)
+					c.GlyphText(DisabledMark, MarkSize, false, mark, box);
 				}
 				else
 				{
@@ -217,10 +221,10 @@ namespace EveOPreview.View.Windowless
 				float right = h.Right - Padding;
 				if (valueWidth > 0f)
 				{
-					c.Text(this.ValueText, FontRole.Small, value, new RectangleF(right - valueWidth, h.Top, valueWidth, h.Height));
+					c.Text(this.ValueText, FontRole.Small, value, new RectangleF(right - valueWidth, content.Top, valueWidth, content.Height));
 				}
 
-				c.Text(this.Text, FontRole.SectionTitle, title, new RectangleF(left, h.Top, Math.Max(0f, right - valueWidth - Gap - left), h.Height));
+				c.Text(this.Text, FontRole.SectionTitle, title, new RectangleF(left, content.Top, Math.Max(0f, right - valueWidth - Gap - left), content.Height));
 			});
 		}
 

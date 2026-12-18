@@ -115,12 +115,25 @@ namespace EveOPreview.View.Windowless
 			}
 		}
 
-		/// <summary>The thumb's (knob's) bounds in logical px, centred on the value's place.</summary>
+		/// <summary>
+		/// The share of the rail a Knob slider's knob stands behind the value's place, its left edge there, as its record draws it (03's .sld: the
+		/// fill 85 % wide, the knob's left at 82 %, 03:1232; the narrow one 80 % and 75 %, 03:2033), kept inside the rail; or null: centred on it
+		/// </summary>
+		public float? KnobLag { get; set; }
+
+		/// <summary>The thumb's (knob's) bounds in logical px, centred on the value's place (a knob with its drawn lag: KnobLag).</summary>
 		public RectangleF ThumbBounds
 		{
 			get
 			{
 				(float width, float height) = this.Style == SliderStyle.Flat ? (ThumbWidth, ThumbHeight) : (KnobWidth, KnobHeight);
+				if (this.Style == SliderStyle.Knob && this.KnobLag is float lag)
+				{
+					float left = this.Bounds.Left + ((this.Fraction - lag) * this.Bounds.Width);
+					left = Math.Max(this.Bounds.Left, Math.Min(this.Bounds.Right - width, left));
+					return new RectangleF(left, this.MiddleY - (height / 2f), width, height);
+				}
+
 				return new RectangleF(this.ValueX - (width / 2f), this.MiddleY - (height / 2f), width, height);
 			}
 		}

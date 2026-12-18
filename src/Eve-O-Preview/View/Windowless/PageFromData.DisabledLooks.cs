@@ -31,7 +31,9 @@ namespace EveOPreview.View.Windowless
 					break;
 				case DropDownElement dropDown when drawn.State == nameof(ElementStates.Disabled):
 					Token? Part(string part) => PageFromData.DrawnParts(drawn).Where(d => PageFromData.HasClass(d, part)).Select(d => PageFromData.TokenOf(d, "text")).FirstOrDefault(t => t.HasValue);
-					dropDown.DisabledLook = (PageFromData.TokenOf(drawn, "fill"), PageFromData.TokenOf(drawn, "border"), Part("cv"), Part("ca"));
+					// its text the .cv's, else the text part's where it draws its value in a plain span (03's More settings Zoom direction)
+					Token? value = Part("cv") ?? PageFromData.DrawnParts(drawn).Where(d => d.Text != null && !PageFromData.HasClass(d, "ca")).Select(d => PageFromData.TokenOf(d, "text")).FirstOrDefault(t => t.HasValue);
+					dropDown.DisabledLook = (PageFromData.TokenOf(drawn, "fill"), PageFromData.TokenOf(drawn, "border"), value, Part("ca"));
 					break;
 				case KeyBoxElement key when drawn.Kind == nameof(ElementKind.KeyBox) && PageFromData.DrawnIn(drawn, ElementStates.Disabled):
 					key.DisabledLook = (PageFromData.TokenOf(drawn, "fill"), PageFromData.TokenOf(drawn, "border"), PageFromData.OwnOrPartsInk(drawn));

@@ -17,7 +17,10 @@ namespace EveOPreview.View.Windowless
 		/// <summary>The key box's and the text box's radius (--rad-cell, 03:799 and 822; 07:33).</summary>
 		public const float BoxRadius = 4f;
 
-		/// <summary>The "×" of a set key cell: 11 px (03:358; 07:482), the key box's 12 px cross scaled to it.</summary>
+		/// <summary>
+		/// 07's "×" of a set key cell: 11 px (07:482), the key box's 12 px cross scaled to it. 03's 11 px glyph (03:358) inks the cross's full 6 x 5
+		/// px, as the key box's does
+		/// </summary>
 		public const float ClearScale = 11f / 12f;
 
 		public GridCell(bool page07)
@@ -36,11 +39,14 @@ namespace EveOPreview.View.Windowless
 
 		private bool Selected => this.SelectedRow && !this.Is07;
 
-		/// <summary>The key box's text inside its border (padding 0 4, 07's 0 5).</summary>
-		public float KeyPadding => this.Is07 ? 5f : 4f;
+		/// <summary>03's cell box's border (1px solid, 03:337 and 350), its padding inside it.</summary>
+		public const float Border = 1f;
 
-		/// <summary>The text box's text inside its border (padding 0 5, 07's 0 6).</summary>
-		public float FieldPadding => this.Is07 ? 6f : 5f;
+		/// <summary>The key box's text and "×" from its edge: 03's border and padding 0 4 (03:349-350); 07's 5, as before.</summary>
+		public float KeyPadding => this.Is07 ? 5f : Border + 4f;
+
+		/// <summary>The text box's text from its edge: 03's border and padding 0 5 (03:336-337); 07's 6, as before.</summary>
+		public float FieldPadding => this.Is07 ? 6f : Border + 5f;
 
 		/// <summary>The tick: 03's 9 px bold (03:221, 223), 07's 9.5 px (07:445).</summary>
 		public float TickSize => this.Is07 ? CheckBoxElement.GlyphTickSize : CheckBoxElement.FilledTickSize;

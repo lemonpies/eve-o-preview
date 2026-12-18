@@ -124,8 +124,11 @@ namespace EveOPreview.View.Windowless
 		internal override float ClipRadius => this.Clips ? this.ClipCorner : 0f;
 
 		// A box clips inside its border, as CSS's overflow: hidden clips at the padding box; one with no border clips at its edge (06's import
-		// preview table body, .tscroll in the .tbox's 1 px border: its head row's fill met the border)
-		internal override bool ClipsInsideHairline => this.Border.HasValue || (this.Sides?.Any(s => s?.Width > 0f) ?? false);
+		// preview table body, .tscroll in the .tbox's 1 px border: its head row's fill met the border). A collapsed table's own border, taken into
+		// its cells' (CollapsedBorders), is still its border: it clips inside it, so its outer collapsed borders are clipped off as the browser
+		// clips them (03's place-tbl, overflow hidden with its radius: no outer edge and no last row's line)
+		internal override bool ClipsInsideHairline => this.Border.HasValue || (this.Sides?.Any(s => s?.Width > 0f) ?? false)
+			|| (this.CollapsedBorders?.Any(b => ReferenceEquals(b.Element, this) && b.Sides.Any(s => s?.Width > 0f)) ?? false);
 
 		public override AccessibleRole Role => this.TextInk.HasValue ? AccessibleRole.StaticText : AccessibleRole.Grouping;
 

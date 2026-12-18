@@ -511,12 +511,14 @@ namespace EveOPreview.View.Windowless
 			}
 		}
 
-		// The cells' texts the page gave, as user data of the copy's text nodes
+		// The cells' texts the page gave, as user data of the copy's text nodes; a band's title goes to its last cell, the one across the columns
+		// left (its leading cells, a tick, hold no text)
 		private void GiveTexts(TableRow row, ElementData copy, Made made)
 		{
+			int titleCell = row.IsBand ? copy.Children.Count - 1 : -1;
 			for (int c = 0; c < copy.Children.Count; c++)
 			{
-				string text = c < row.Cells.Count ? row.Cells[c] : null;
+				string text = row.IsBand ? (c == titleCell && row.Cells.Count > 0 ? row.Cells[0] : null) : c < row.Cells.Count ? row.Cells[c] : null;
 				ElementData texted = copy.Children[c].Text != null ? copy.Children[c] : null;
 				if (texted == null && text != null)
 				{
@@ -816,12 +818,14 @@ namespace EveOPreview.View.Windowless
 
 		/// <summary>
 		/// A copy of a template row for one runtime row: every node renamed under the row's name (its parts' links too), placed at y, and each cell
-		/// across its column of the shown header (a band's one cell across them all)
+		/// across its column of the shown header (a band's one cell across them all; a band of fewer cells than columns, its leading cells on their
+		/// columns and its last cell across the columns left: a folder band's tick and title)
 		/// </summary>
-		private static ElementData CopyOf(ElementData template, string name, List<ElementData> columns, float y)
+		internal static ElementData CopyOf(ElementData template, string name, List<ElementData> columns, float y)
 		{
 			ElementData copy = ViewStates.Copy(template);
-			if (copy.Children.Count != columns.Count && copy.Children.Count != 1)
+			bool spanningBand = TableRows.KindOf(template) == RowKind.Band && copy.Children.Count > 1 && copy.Children.Count < columns.Count;
+			if (copy.Children.Count != columns.Count && copy.Children.Count != 1 && !spanningBand)
 			{
 				throw new InvalidDataException(template.Name + ": a row of " + copy.Children.Count.ToString(CultureInfo.InvariantCulture) + " cells under a header of " + columns.Count.ToString(CultureInfo.InvariantCulture));
 			}
@@ -839,8 +843,9 @@ namespace EveOPreview.View.Windowless
 			for (int c = 0; c < copy.Children.Count; c++)
 			{
 				ElementData cell = copy.Children[c];
+				bool spansTheRest = copy.Children.Count == 1 || (spanningBand && c == copy.Children.Count - 1);
 				ElementData first = copy.Children.Count == 1 ? columns[0] : columns[c];
-				ElementData last = copy.Children.Count == 1 ? columns[columns.Count - 1] : columns[c];
+				ElementData last = spansTheRest ? columns[columns.Count - 1] : columns[c];
 				float dx = first.Box.X - cell.Box.X;
 				foreach (ElementData node in cell.Descendants())
 				{
