@@ -30,6 +30,8 @@ namespace EveOPreview.View.Windowless.Pages
 		internal const string CloseButtonName = "wb#1";
 		internal const string HostName = "host";
 		internal const string FooterName = "foot:6d7ea191cf";
+		// The footer's text where the record draws it in a span of its own inside the footer (the Previews page's two tabs)
+		internal const string FooterSpanName = "span:6d7ea191cf";
 		internal const string ResultsListName = "plist.srch-pop";
 		// The top-left icon (the original icon, README section 5), in its box app-ico
 		internal const string AppIconName = "svg#0";
@@ -237,7 +239,7 @@ namespace EveOPreview.View.Windowless.Pages
 			this.MinimizeButton = Find<ButtonElement>(MinimizeButtonName);
 			this.CloseButton = Find<ButtonElement>(CloseButtonName);
 			this.Host = this._canvas.Find(HostName);
-			this.Footer = this._canvas.Find(FooterName);
+			this.Footer = this._canvas.Find(FooterName) ?? this._canvas.Find(FooterSpanName);
 			if (Find<BoxElement>(TopBarName) is BoxElement top)
 			{
 				top.MovesWindowOnDrag = true;
@@ -443,7 +445,7 @@ namespace EveOPreview.View.Windowless.Pages
 		// before the first save), every other text the locale's
 		private string Texts(ElementData element, string language)
 		{
-			if (element.Name == FooterName)
+			if ((element.Name == FooterName) || (element.Name == FooterSpanName))
 			{
 				// Nothing before the first save (the record's "Saved 20:18:28" is its sample data, README 5)
 				if (this._footer == FooterLine.None)

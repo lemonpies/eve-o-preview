@@ -197,6 +197,7 @@ namespace EveOPreview.View.Windowless.Pages
 				this._labelPositionDropDown.SetItems(this.PlaceTexts(ViewZoomAnchor.E).Select(t => new DropDownItem(t)));
 				this._markersPositionDropDown.SetItems(this.PlaceTexts(PreviewsPage.MarkersDefaultPlace).Select(t => new DropDownItem(t)));
 				this._activeStyleDropDown.SetItems(PreviewsPage.LineStyleRows.Select(row => new DropDownItem(this.Row(row))));
+				this._cycleGroupPositionDropDown.SetItems(this.PlaceTexts(ViewZoomAnchor.NW).Select(t => new DropDownItem(t)));
 			});
 
 			// the boxes with no text of their own, named for a screen reader (README 6): the ratio lock, the Overwrite colour tile, and each
