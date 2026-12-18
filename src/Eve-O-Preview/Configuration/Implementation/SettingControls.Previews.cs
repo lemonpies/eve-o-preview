@@ -1,4 +1,5 @@
 using System.Drawing;
+using System.Linq;
 using EveOPreview.Configuration.Implementation;
 
 namespace EveOPreview.Configuration
@@ -105,14 +106,33 @@ namespace EveOPreview.Configuration
 				}
 
 				RegisterPreviews(SettingControls.StatusBleedKey(r.Name), list, r.BleedOf(d), c => r.BleedOf(c), (c, v) => r.SetBleed(c, (bool)v), "311524bb82", name);
-				RegisterPreviews($"GameLog{r.Name}BleedColorChoice", list, r.BleedColorShown(d), c => r.BleedColorShown(c), (c, v) => r.SetBleedColor(c, (Color)v), "02b4a1a16e", name);
+				RegisterPreviews($"GameLog{r.Name}BleedColorChoice", list, r.BleedColorShown(d), c => r.BleedColorShown(c), (c, v) => r.SetBleedColor(c, (Color)v), "02b4a1a16e", name,
+					searchWords: SettingControls.OldBleedRows(SettingControls.OldBleedEffects.Where(e => e.Status == r.Name), "ColorPicker"));
 			}
 
 			RegisterPreviews("GameLogStatusOrder", list, null, c => c.GameLogStatusOrder, (c, v) => c.GameLogStatusOrder = (System.Collections.Generic.List<string>)v, "886cbff9d9", searchable: false);
-			RegisterPreviews("GameLogBleedReach", SettingControls.MarkersTabPrefix + "sl@c032adc1ff", d.GameLogBleedReach, c => c.GameLogBleedReach, (c, v) => c.GameLogBleedReach = (double)v, "c032adc1ff", "724bcbdae1");
-			RegisterPreviews("GameLogBleedStrength", SettingControls.MarkersTabPrefix + "sl@23eb4d3f41", d.GameLogBleedStrength, c => c.GameLogBleedStrength, (c, v) => c.GameLogBleedStrength = (double)v, "23eb4d3f41", "724bcbdae1");
+			RegisterPreviews("GameLogBleedReach", SettingControls.MarkersTabPrefix + "sl@c032adc1ff", d.GameLogBleedReach, c => c.GameLogBleedReach, (c, v) => c.GameLogBleedReach = (double)v, "c032adc1ff", "724bcbdae1",
+				searchWords: SettingControls.OldBleedRows(SettingControls.OldBleedEffects, "ReachSlider"));
+			RegisterPreviews("GameLogBleedStrength", SettingControls.MarkersTabPrefix + "sl@23eb4d3f41", d.GameLogBleedStrength, c => c.GameLogBleedStrength, (c, v) => c.GameLogBleedStrength = (double)v, "23eb4d3f41", "724bcbdae1",
+				searchWords: SettingControls.OldBleedRows(SettingControls.OldBleedEffects, "StrengthSlider"));
 			RegisterPreviews("GameLogStatusSymbolPulse", SettingControls.MarkersTabPrefix + "tgl-wrap@93799e1dee", d.GameLogStatusSymbolPulse, c => c.GameLogStatusSymbolPulse, (c, v) => c.GameLogStatusSymbolPulse = (bool)v, "7a42eb1795", "b3cc660b91");
 			RegisterPreviews("GameLogStatusBleedPulse", SettingControls.MarkersTabPrefix + "tgl-wrap@7a42eb1795", d.GameLogStatusBleedPulse, c => c.GameLogStatusBleedPulse, (c, v) => c.GameLogStatusBleedPulse = (bool)v, "93799e1dee", "b3cc660b91", searchWords: "OverlayTabPage.GameLogStatusBleedPulseCheckBox");
+		}
+
+		// The old Overlay page's bleed effects, by the names their controls' search rows keep, and the status each now is on Tab 2: the
+		// neutralizer's row stands for the old neutralizer and nosferatu effects both
+		private static readonly (string Status, string Effect)[] OldBleedEffects =
+		{
+			("WarpScramble", "WarpScramble"), ("WarpDisruption", "WarpDisruption"), ("DidntWarp", "DidntWarp"), ("UnderFire", "UnderFire"),
+			("Neutralizer", "NeutralizerOnYou"), ("Neutralizer", "NosferatuOnYou"), ("Decloak", "DecloakEffect"),
+		};
+
+		// The search rows of the effects' old bleed control of one kind (ColorPicker, ReachSlider, StrengthSlider), as one searchWords; null
+		// when the effects had none (a status the old page had no bleed controls for)
+		private static string OldBleedRows(System.Collections.Generic.IEnumerable<(string Status, string Effect)> effects, string control)
+		{
+			string rows = string.Join(SettingControlEntry.SearchWordsSeparator, effects.Select(e => $"OverlayTabPage.GameLog{e.Effect}Bleed{control}"));
+			return (rows.Length == 0) ? null : rows;
 		}
 
 		// A status's Symbol box's profile key: the status's own name, Under fire's its Symbol key (its old key is its bleed), the

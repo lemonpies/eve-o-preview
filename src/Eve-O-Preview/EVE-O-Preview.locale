@@ -791,8 +791,6 @@
         "MainForm.ContentTabControl.ProfileGeneralTabPage.UnminimizeNextInCycleCheckBox.Search": "prewarm, next, prepare, predict, background",
         "MainForm.ContentTabControl.ProfileGeneralTabPage.UseLazyMinimizeCheckBox.Search": "lazy, delay minimize, fast switch",
         "MainForm.ContentTabControl.ProfileGeneralTabPage.HideActiveClientThumbnailCheckBox.Search": "hide active, front client, hide foreground",
-        "MainForm.ContentTabControl.ProfileGeneralTabPage.CaptionBarStylePanel.Search": "titlebar, title bar, caption bar, borderless, window border",
-        "MainForm.ContentTabControl.ProfileGeneralTabPage.AnimationStylePanel.Search": "animation, transition, minimize animation, restore animation",
         "MainForm.ContentTabControl.ProfileGeneralTabPage.EnableWineCompatibilityModeCheckBox.Search": "linux, proton, wine, bitblt, render",
         "MainForm.ContentTabControl.ProfileGeneralTabPage.PriorityBoostEnabledCheckBox.Search": "cpu priority, priority boost, process priority, performance",
         "MainForm.ContentTabControl.ProfileGeneralTabPage.PriorityBoostNextInCycleCheckBox.Search": "prewarm priority, next client priority",

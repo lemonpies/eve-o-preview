@@ -48,10 +48,14 @@ namespace EveOPreview.Configuration
 		// settings' pickers had on the pages (null: the control's own)
 		public string TextsKey { get; }
 
-		// The page and control (without the "MainForm.ContentTabControl." before it) whose .Search row holds the search words of a drawn page's
-		// setting: the row the control on its old page had, read in place of TextsKey's for the search words only (null: TextsKey's, then the
-		// control's own). A drawn page shows no tooltips, so the old control's tooltip is not read from it
-		public string SearchWordsKey { get; }
+		// The pages and controls (without the "MainForm.ContentTabControl." before them) whose .Search rows hold the search words of a drawn
+		// page's setting: the rows the controls on its old page had, one or more (one drawn control can stand for several old ones: Tab 2's bleed
+		// sliders for every effect's), read in place of TextsKey's for the search words only (empty: TextsKey's, then the control's own). A drawn
+		// page shows no tooltips, so the old controls' tooltips are not read from them
+		public IReadOnlyList<string> SearchWordsKeys { get; }
+
+		// The separator of the rows in the constructor's searchWordsKey
+		public const char SearchWordsSeparator = ';';
 
 		// The words the tooltip and the Reset menu name the default in, for a setting whose default is that it is unset (DefaultValue null) and
 		// whose control shows what the unset setting draws: a status effect's bleed sliders and colour (null: the default is DefaultValue's text)
@@ -105,7 +109,7 @@ namespace EveOPreview.Configuration
 			bool searchable = true,
 			string searchWordsKey = null)
 		{
-			this.SearchWordsKey = searchWordsKey;
+			this.SearchWordsKeys = (searchWordsKey == null) ? Array.Empty<string>() : searchWordsKey.Split(SettingControlEntry.SearchWordsSeparator);
 			this.LabelLocaleKey = labelLocaleKey;
 			this.ContextLabelLocaleKey = contextLabelLocaleKey;
 			this.Searchable = searchable;
@@ -168,8 +172,14 @@ namespace EveOPreview.Configuration
 
 		public IReadOnlyList<string> GetSearchSynonyms(Func<string, string, string> lookup)
 		{
-			string wordsKey = this.SearchWordsKey ?? this.TextsKey;
-			string synonymsRaw = ((wordsKey == null) ? null : lookup(TextsKeyPrefix + wordsKey + ".Search", null))
+			if (this.SearchWordsKeys.Count > 0)
+			{
+				// Each row's words once, in the rows' order: the bleed rows share their last words ("bleed reach, glow reach")
+				return this.SearchWordsKeys.SelectMany(key => SettingsSearch.ParseSynonyms(lookup(TextsKeyPrefix + key + ".Search", null)))
+					.Distinct(StringComparer.Ordinal).ToList();
+			}
+
+			string synonymsRaw = ((this.TextsKey == null) ? null : lookup(TextsKeyPrefix + this.TextsKey + ".Search", null))
 				?? lookup(this.LocaleKeyOf(this.ControlName) + ".Search", null)
 				?? lookup(this.LocaleKeyOf(this.PropertyName) + ".Search", null);
 			if (string.IsNullOrEmpty(synonymsRaw))
