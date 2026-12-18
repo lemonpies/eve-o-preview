@@ -97,7 +97,6 @@ namespace EveOPreview.View
 			CharactersMoreSettingsWindowWindow window = CharactersMoreSettingsWindowWindow.Host(this._moreSettingsDialog, view);
 			this._moreSettings = window;
 			this._moreSettingsDialog.Text = window.Row("3661eecd27", settings.Name);
-			this._moreSettingsDialog.BindHostedButtons(null, null, null);
 			this.BindMoreSettings(window, row.Title);
 			window.Show(settings);
 			if (open != null)
@@ -172,6 +171,7 @@ namespace EveOPreview.View
 					this.CharacterPreventPreviewImageChanged?.Invoke(this._moreSettingsTitle, picked);
 				}
 			};
+			window.FileTyped = path => this.CharacterPreventPreviewImageChanged?.Invoke(this._moreSettingsTitle, path);
 			window.ClearFileClicked = () => this.CharacterPreventPreviewImageChanged?.Invoke(this._moreSettingsTitle, string.Empty);
 			window.SizeChanged = size => this.CharacterPreviewSizeChanged?.Invoke(this._moreSettingsTitle, size);
 			window.RatioLockClicked = () => this.PreviewsEdited(() => this._lockThumbnailSizeRatio = !this._lockThumbnailSizeRatio);

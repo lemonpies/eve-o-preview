@@ -27,6 +27,8 @@ namespace EveOPreview.View.Windowless.Pages
 		private readonly HashSet<Element> _wired = new HashSet<Element>();
 		private readonly TextFieldElement _search;
 		private IReadOnlyList<OpenWindowRow> _windows = Array.Empty<OpenWindowRow>();
+		// the window the user selected, kept by window across a re-read and a search that hides it for a while; none as the dialog opens
+		private string _selected;
 		private bool _quiet;
 
 		internal CharactersAddApplicationDialog(string language, LayoutTexts texts)
@@ -45,6 +47,13 @@ namespace EveOPreview.View.Windowless.Pages
 			this._search.ValueChanged += (sender, e) => this.ShowRows();
 			((ButtonElement)this.States.Find("btn:" + RefreshRow)).Clicked += (sender, e) => this.RefreshClicked?.Invoke();
 			this.Canvas.LayoutDone += (sender, e) => this.FillRows();
+			this.Table.SelectionChanged += (sender, e) =>
+			{
+				if (!this._quiet)
+				{
+					this._selected = this.Table.SelectedKey;
+				}
+			};
 		}
 
 		internal DialogWindow Dialog { get; }
@@ -66,10 +75,10 @@ namespace EveOPreview.View.Windowless.Pages
 
 		internal string Row(string key, params string[] args) => ProfilesPage.Row(key, this._language, args);
 
-		/// <summary>The open windows, read afresh; the search and the ticks as they stand.</summary>
+		/// <summary>The open windows, read afresh, in the order they come; the search, the ticks and the selected window as they stand.</summary>
 		internal void SetWindows(IReadOnlyList<OpenWindowRow> windows)
 		{
-			this._windows = (windows ?? Array.Empty<OpenWindowRow>()).OrderBy(w => w.Title, StringComparer.CurrentCultureIgnoreCase).ThenBy(w => w.Program, StringComparer.Ordinal).ToList();
+			this._windows = (windows ?? Array.Empty<OpenWindowRow>()).ToList();
 			this.ShowRows();
 		}
 
@@ -82,9 +91,8 @@ namespace EveOPreview.View.Windowless.Pages
 				|| w.Program.IndexOf(query, StringComparison.CurrentCultureIgnoreCase) >= 0).ToList();
 			this.Quietly(() =>
 			{
-				string keep = this.Table.SelectedKey;
 				this.Table.SetRows(shown.Select(w => new TableRow(KeyOf(w), null, w.Title, w.Program)));
-				this.Table.SelectedKey = keep != null && shown.Any(w => KeyOf(w) == keep) ? keep : shown.Select(KeyOf).FirstOrDefault();
+				this.Table.SelectedKey = this._selected != null && shown.Any(w => KeyOf(w) == this._selected) ? this._selected : null;
 			});
 			this.Canvas.FlushLayout();
 			this.FillRows();

@@ -140,7 +140,7 @@ namespace EveOPreview.View.Windowless.Pages
 			ButtonElement close = this.ButtonOf(CloseRow);
 			ButtonElement closeX = (ButtonElement)this.States.Built.Elements.Values.First(e => e is ButtonElement && e.Name.StartsWith("ms-x", StringComparison.Ordinal));
 			closeX.ScreenReaderName = this.Row(CloseRow);
-			this.Dialog.BindHostedButtons(null, close, closeX);
+			this.Dialog.BindHostedButtons(close, close, closeX);
 			TabStripElement tabs = this.States.Built.Elements.Values.OfType<TabStripElement>().First();
 			this.Quietly(() => tabs.SelectedIndex = this.Tab);
 			tabs.SelectionChanged += (sender, e) =>

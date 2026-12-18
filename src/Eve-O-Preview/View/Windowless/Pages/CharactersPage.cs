@@ -84,6 +84,8 @@ namespace EveOPreview.View.Windowless.Pages
 		private const int BinColumn = 7;
 
 		private readonly HashSet<Element> _wired = new HashSet<Element>();
+		// the rows whose Label cell was typed in since its last commit, as the Cycle groups page's name field: only a typed cell commits
+		private readonly HashSet<string> _labelTyped = new HashSet<string>(StringComparer.Ordinal);
 		private readonly Dictionary<string, CharacterEntry> _byTitle = new Dictionary<string, CharacterEntry>(StringComparer.Ordinal);
 		private (Element Box, string Text) _empty;
 		private Element _line;
@@ -371,6 +373,13 @@ namespace EveOPreview.View.Windowless.Pages
 			TextFieldElement label = this.LabelCell(title);
 			if (label != null && this._wired.Add(label))
 			{
+				label.ValueChanged += (sender, e) =>
+				{
+					if (!this._quiet)
+					{
+						this._labelTyped.Add(title);
+					}
+				};
 				label.Box.KeyDown += (sender, e) =>
 				{
 					if (e.KeyCode == Keys.Enter)
@@ -380,6 +389,7 @@ namespace EveOPreview.View.Windowless.Pages
 					}
 					else if (e.KeyCode == Keys.Escape)
 					{
+						this._labelTyped.Remove(title);
 						this.Quietly(() => label.TextValue = this._byTitle.TryGetValue(title, out CharacterEntry entry) ? entry.Label : string.Empty);
 						e.SuppressKeyPress = true;
 					}
@@ -423,10 +433,10 @@ namespace EveOPreview.View.Windowless.Pages
 			}
 		}
 
-		// A Label cell's text as the row's label (P14): an unchanged text commits nothing
+		// A typed Label cell's text as the row's label: an unchanged text commits nothing
 		private void CommitLabel(string title, TextFieldElement label)
 		{
-			if (this._quiet || !this._byTitle.TryGetValue(title, out CharacterEntry entry))
+			if (this._quiet || !this._labelTyped.Remove(title) || !this._byTitle.TryGetValue(title, out CharacterEntry entry))
 			{
 				return;
 			}

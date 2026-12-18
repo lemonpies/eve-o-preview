@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.Globalization;
 using System.Linq;
+using System.Windows.Forms;
 using EveOPreview.Configuration.Implementation;
 using EveOPreview.UI.Hotkeys;
 using EveOPreview.View.Windowless.Layout;
@@ -99,6 +100,9 @@ namespace EveOPreview.View.Windowless.Pages
 
 		/// <summary>The File row's Choose… clicked: the host asks for an image file.</summary>
 		internal Action ChooseFileClicked { get; set; }
+
+		/// <summary>A path typed into the File row's box and Enter pressed, or the box left: the character's own image file.</summary>
+		internal Action<string> FileTyped { get; set; }
 
 		/// <summary>The File row's Clear clicked: the character's own "no image".</summary>
 		internal Action ClearFileClicked { get; set; }
@@ -402,8 +406,11 @@ namespace EveOPreview.View.Windowless.Pages
 			bool file = !string.IsNullOrEmpty(settings.ImageFile);
 			foreach (TextFieldElement box in this.InLine<TextFieldElement>(fileLine))
 			{
-				box.TextValue = System.IO.Path.GetFileName(settings.ImageFile ?? string.Empty);
-				box.Box.ReadOnly = true;
+				if (!ReferenceEquals(this.Canvas.FocusedElement, box))
+				{
+					box.TextValue = System.IO.Path.GetFileName(settings.ImageFile ?? string.Empty);
+				}
+
 				box.Visible = file;
 				box.Enabled = image;
 			}
@@ -638,6 +645,7 @@ namespace EveOPreview.View.Windowless.Pages
 			}
 
 			this.WireClick(PreviewModeSection, ChooseRow, () => this.ChooseFileClicked?.Invoke());
+			this.WireFileBox();
 			this.WireClick(PreviewModeSection, ClearRow, () => this.ClearFileClicked?.Invoke());
 			this.WireCustom();
 			this.WireCores();
@@ -743,6 +751,39 @@ namespace EveOPreview.View.Windowless.Pages
 			}
 
 			this.WireClick(MarkersSection, ResetMarkersRow, () => this.ResetMarkersClicked?.Invoke());
+		}
+
+		// The File row's box: a path typed in it and Enter pressed, or the box left, is the character's image file, as 4b's path box takes a
+		// typed path; a box only shown or left untouched hands nothing on
+		private void WireFileBox()
+		{
+			foreach (TextFieldElement box in this.InLine<TextFieldElement>(this.LineOf(PreviewModeSection, FileRow)))
+			{
+				bool typed = false;
+				void Commit()
+				{
+					string path = (box.TextValue ?? string.Empty).Trim();
+					if (typed && path.Length > 0)
+					{
+						typed = false;
+						this.Raise(() => this.FileTyped?.Invoke(path));
+					}
+				}
+
+				this.Wire(box, () =>
+				{
+					box.ValueChanged += (sender, e) => typed = typed || !this._quiet;
+					box.Box.KeyDown += (sender, e) =>
+					{
+						if (e.KeyCode == Keys.Enter)
+						{
+							Commit();
+							e.SuppressKeyPress = true;
+						}
+					};
+					box.Box.LostFocus += (sender, e) => Commit();
+				});
+			}
 		}
 
 		// An override line's tick: ticked hands the value in use on as the row's own, unticked hands null on
