@@ -66,6 +66,7 @@ namespace EveOPreview.View
 		private void BuildPreviewsCanvas()
 		{
 			this._previewsTabs?.CloseDummy();
+			this._previewsTabs?.Markers.Detach();
 			foreach (Canvas canvas in new[] { this._previewsSettingsCanvas, this._previewsMarkersCanvas })
 			{
 				foreach (Element child in canvas.Root.Children.ToList())

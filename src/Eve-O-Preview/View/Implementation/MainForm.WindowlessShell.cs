@@ -59,6 +59,8 @@ namespace EveOPreview.View
 			this._profilesCanvas.Visible = false;
 			this._intelCanvas = this.NewWindowCanvas("IntelCanvas");
 			this._intelCanvas.Visible = false;
+			// Subscribed once with the canvas: a language change builds the page again on it (MainForm.IntelCanvas.cs)
+			this._intelCanvas.LayoutDone += (sender, e) => this.IntelCanvasLaidOut();
 			this._cycleGroupsCanvas = this.NewWindowCanvas("CycleGroupsCanvas");
 			this._cycleGroupsCanvas.Visible = false;
 			this._aboutCanvas = this.NewWindowCanvas("AboutCanvas");

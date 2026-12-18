@@ -100,7 +100,6 @@ namespace EveOPreview.View
 			page.DotlanClipboardHotkeyChanged = this.DotlanClipboardHotkeyEdited;
 			page.DotlanResetClicked = () => this.DotlanButtonPositionResetRequested?.Invoke();
 			page.DotlanSizeChanged = this.DotlanButtonScalePercentEdited;
-			this._intelCanvas.LayoutDone += (sender, e) => this.IntelCanvasLaidOut();
 			page.LinesChanged = this.RestIntelHeight;
 		}
 
