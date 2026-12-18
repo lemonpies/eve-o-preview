@@ -48,6 +48,15 @@ namespace EveOPreview.Configuration
 		// settings' pickers had on the pages (null: the control's own)
 		public string TextsKey { get; }
 
+		// The pages and controls (without the "MainForm.ContentTabControl." before them) whose .Search rows hold the search words of a drawn
+		// page's setting: the rows the controls on its old page had, one or more (one drawn control can stand for several old ones: Tab 2's bleed
+		// sliders for every effect's), read in place of TextsKey's for the search words only (empty: TextsKey's, then the control's own). A drawn
+		// page shows no tooltips, so the old controls' tooltips are not read from them
+		public IReadOnlyList<string> SearchWordsKeys { get; }
+
+		// The separator of the rows in the constructor's searchWordsKey
+		public const char SearchWordsSeparator = ';';
+
 		// The words the tooltip and the Reset menu name the default in, for a setting whose default is that it is unset (DefaultValue null) and
 		// whose control shows what the unset setting draws: a status effect's bleed sliders and colour (null: the default is DefaultValue's text)
 		private readonly Func<string> _defaultText;
@@ -97,8 +106,10 @@ namespace EveOPreview.Configuration
 			Func<string> defaultText = null,
 			string labelLocaleKey = null,
 			string contextLabelLocaleKey = null,
-			bool searchable = true)
+			bool searchable = true,
+			string searchWordsKey = null)
 		{
+			this.SearchWordsKeys = (searchWordsKey == null) ? Array.Empty<string>() : searchWordsKey.Split(SettingControlEntry.SearchWordsSeparator);
 			this.LabelLocaleKey = labelLocaleKey;
 			this.ContextLabelLocaleKey = contextLabelLocaleKey;
 			this.Searchable = searchable;
@@ -161,6 +172,13 @@ namespace EveOPreview.Configuration
 
 		public IReadOnlyList<string> GetSearchSynonyms(Func<string, string, string> lookup)
 		{
+			if (this.SearchWordsKeys.Count > 0)
+			{
+				// Each row's words once, in the rows' order: the bleed rows share their last words ("bleed reach, glow reach")
+				return this.SearchWordsKeys.SelectMany(key => SettingsSearch.ParseSynonyms(lookup(TextsKeyPrefix + key + ".Search", null)))
+					.Distinct(StringComparer.Ordinal).ToList();
+			}
+
 			string synonymsRaw = ((this.TextsKey == null) ? null : lookup(TextsKeyPrefix + this.TextsKey + ".Search", null))
 				?? lookup(this.LocaleKeyOf(this.ControlName) + ".Search", null)
 				?? lookup(this.LocaleKeyOf(this.PropertyName) + ".Search", null);
@@ -577,12 +595,13 @@ namespace EveOPreview.Configuration
 		}
 
 		// The help entries (HelpEntries): the label is the control's own text with its card's title before it ("Mouse on previews: All
-		// mouse actions"), and the synonyms its .Search key
+		// mouse actions"), and the synonyms the .Search key of the old Previews page's Mouse action list button
 		private static void RegisterHelpEntries()
 		{
 			lock (_lock)
 			{
-				_helpEntries.Add(new SettingControlEntry(null, "btn.sm:2208435105", SettingControls.PreviewsPageName, SettingLevel.Normal, null, c => null, labelLocaleKey: "Windowless.t.2208435105"));
+				_helpEntries.Add(new SettingControlEntry(null, "btn.sm:2208435105", SettingControls.PreviewsPageName, SettingLevel.Normal, null, c => null, labelLocaleKey: "Windowless.t.2208435105",
+					searchWordsKey: "ThumbnailTabPage.MouseActionsButton"));
 			}
 		}
 
