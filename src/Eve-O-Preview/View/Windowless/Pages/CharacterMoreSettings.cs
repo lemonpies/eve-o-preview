@@ -68,7 +68,7 @@ namespace EveOPreview.View.Windowless.Pages
 		internal CharacterPreviewChoice PreviewChoice { get; init; }
 
 		/// <summary>The colour in use for the plain preview: the character's own, else the global one.</summary>
-		internal Color ImageColor { get; init; } = Color.Purple;
+		internal Color ImageColor { get; init; }
 
 		/// <summary>The image file in use (empty: none).</summary>
 		internal string ImageFile { get; init; } = string.Empty;
@@ -95,9 +95,9 @@ namespace EveOPreview.View.Windowless.Pages
 
 		internal int GlobalZoomAnchor { get; init; }
 
-		internal Color? BorderColor { get; init; }
+		internal Color? BorderColour { get; init; }
 
-		internal Color GlobalBorderColor { get; init; } = Color.GreenYellow;
+		internal Color GlobalBorderColour { get; init; }
 
 		/// <summary>Whether the window keeps the size's ratio as one side is typed (the lock).</summary>
 		internal bool RatioLocked { get; init; } = true;
@@ -125,7 +125,7 @@ namespace EveOPreview.View.Windowless.Pages
 		internal IReadOnlyCollection<string> RefusedBleeds { get; init; } = Array.Empty<string>();
 
 		/// <summary>How many of Custom Preview Settings' four rows hold a value of the character's own.</summary>
-		internal int Overrides => (this.Size.HasValue ? 1 : 0) + (this.Opacity.HasValue ? 1 : 0) + (this.ZoomFactor.HasValue || this.ZoomAnchor.HasValue ? 1 : 0) + (this.BorderColor.HasValue ? 1 : 0);
+		internal int Overrides => (this.Size.HasValue ? 1 : 0) + (this.Opacity.HasValue ? 1 : 0) + (this.ZoomFactor.HasValue || this.ZoomAnchor.HasValue ? 1 : 0) + (this.BorderColour.HasValue ? 1 : 0);
 
 		/// <summary>How many cores the character may run on.</summary>
 		internal int AllowedCores => this.Cores == null ? this.CoreCount : this.Cores.Count(c => c);

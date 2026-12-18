@@ -482,14 +482,14 @@ namespace EveOPreview.View.Windowless.Pages
 			this.ShowOverrideLine(zoomLine, settings.ZoomFactor.HasValue || settings.ZoomAnchor.HasValue);
 
 			ElementData borderLine = this.LineOf(CustomSection, BorderRow);
-			Color border = settings.BorderColor ?? settings.GlobalBorderColor;
+			Color border = settings.BorderColour ?? settings.GlobalBorderColour;
 			foreach (ColorTileElement swatch in this.InLine<ColorTileElement>(borderLine))
 			{
 				swatch.Color = border;
 			}
 
 			this.SetText(this.ValuesIn(borderLine).FirstOrDefault(), Hex(border));
-			this.ShowOverrideLine(borderLine, settings.BorderColor.HasValue);
+			this.ShowOverrideLine(borderLine, settings.BorderColour.HasValue);
 			ButtonElement reset = this.ControlOf<ButtonElement>(CustomSection, ResetSectionRow);
 			if (reset != null)
 			{
@@ -699,7 +699,7 @@ namespace EveOPreview.View.Windowless.Pages
 			}
 
 			ElementData borderLine = this.LineOf(CustomSection, BorderRow);
-			this.WireTick(borderLine, on => this.BorderColorChanged?.Invoke(on ? this._shown?.BorderColor ?? this._shown?.GlobalBorderColor : null));
+			this.WireTick(borderLine, on => this.BorderColorChanged?.Invoke(on ? this._shown?.BorderColour ?? this._shown?.GlobalBorderColour : null));
 			foreach (ColorTileElement swatch in this.InLine<ColorTileElement>(borderLine))
 			{
 				this.Wire(swatch, () => swatch.Clicked += (sender, e) => this.Raise(() => this.BorderColorClicked?.Invoke()));

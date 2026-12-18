@@ -182,7 +182,7 @@ namespace EveOPreview.View
 				this.CharacterZoomAnchorChanged?.Invoke(this._moreSettingsTitle, anchor.HasValue ? (ViewZoomAnchor?)(ViewZoomAnchor)anchor.Value : null);
 			};
 			window.BorderColorChanged = color => this.CharacterHighlightColorChanged?.Invoke(this._moreSettingsTitle, color);
-			window.BorderColorClicked = () => this.PickColor(window.Shown?.BorderColor ?? window.Shown?.GlobalBorderColor ?? Color.GreenYellow,
+			window.BorderColorClicked = () => this.PickColor(window.Shown?.BorderColour ?? window.Shown?.GlobalBorderColour ?? Color.GreenYellow,
 				color => this.CharacterHighlightColorChanged?.Invoke(this._moreSettingsTitle, color));
 			window.ResetSectionClicked = () => this.CharacterResetRequested?.Invoke(this._moreSettingsTitle, CharacterResetScope.CustomPreview);
 			window.CoresChanged = cores => this.CharacterCoreMaskChanged?.Invoke(this._moreSettingsTitle, cores == null ? null : string.Concat(cores.Select(c => c ? '1' : '0')));
@@ -250,8 +250,8 @@ namespace EveOPreview.View
 				ZoomAnchor = d.ZoomAnchor.HasValue ? (int?)(int)d.ZoomAnchor.Value : null,
 				GlobalZoomFactor = d.GlobalZoomFactor,
 				GlobalZoomAnchor = (int)d.GlobalZoomAnchor,
-				BorderColor = d.HighlightColor,
-				GlobalBorderColor = d.GlobalHighlightColor,
+				BorderColour = d.HighlightColor,
+				GlobalBorderColour = d.GlobalHighlightColor,
 				CoreCount = cores,
 				Cores = string.IsNullOrEmpty(d.CoreMask) ? null : Enumerable.Range(0, cores).Select(i => i < d.CoreMask.Length && d.CoreMask[i] == '1').ToList(),
 				Places = d.SavedPlaces.Select(p => new SavedPlace(p.Key == null ? null : MainForm.NameOf(p.Key), p.Value)).ToList(),
