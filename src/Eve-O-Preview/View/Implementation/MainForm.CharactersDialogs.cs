@@ -164,6 +164,16 @@ namespace EveOPreview.View
 		};
 
 		private const string HotkeyInFileRow = "cc50aff9b5";
+		private const string HotkeyColumnRow = "22f6b6c33d";
+
+		// The settings a forgotten character takes with it (their profile key names) in the page's own words, each once, in the page's order:
+		// the rows 4b names a file's settings by, Hotkey as its column is called
+		private static IEnumerable<string> SettingsWords(IEnumerable<string> settings, string language)
+		{
+			HashSet<string> held = new HashSet<string>(settings, StringComparer.Ordinal);
+			return MainForm.SavedInRows.Where(row => row.Settings.Any(held.Contains))
+				.Select(row => ProfilesPage.Row(row.Row == HotkeyInFileRow ? HotkeyColumnRow : row.Row, language));
+		}
 
 		private static IReadOnlyList<string> SavedInWords(CharacterFileEntry entry, string language)
 		{
@@ -246,7 +256,7 @@ namespace EveOPreview.View
 		{
 			string language = LocalizationExtensions.CurrentLanguage;
 			List<string> lines = new List<string> { ProfilesPage.Row(ForgetTextRow, language, MainForm.NameOf(label)) };
-			string goes = string.Join(", ", (removed ?? Array.Empty<KeyValuePair<string, int>>()).Select(r => r.Key));
+			string goes = string.Join(", ", MainForm.SettingsWords((removed ?? Array.Empty<KeyValuePair<string, int>>()).Select(r => r.Key), language));
 			if (goes.Length > 0)
 			{
 				lines.Add(ProfilesPage.Row(ForgetGoesRow, language, goes));
