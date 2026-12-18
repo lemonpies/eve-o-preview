@@ -508,8 +508,6 @@
         "MainForm.ContentTabControl.CharactersTabPage.CharacterSizeCheckBox.Search": "override size, per-character dimensions, custom width",
         "MainForm.ContentTabControl.CharactersTabPage.CharacterZoomAnchorCheckBox.Search": "override zoom, per-character anchor",
         "MainForm.ContentTabControl.CharactersTabPage.CharacterCoreMaskCheckBox.Search": "override core mask, per-character cpu cores",
-        "MainForm.ContentTabControl.CharactersTabPage.CoreAffinityCheckBox.Search": "cpu, cores, processor, affinity, mask",
-        "MainForm.ContentTabControl.CharactersTabPage.DefaultCoreAffinityPicker.Search": "cpu cores, cpu affinity, core mask",
         "MainForm.ContentTabControl.CharactersTabPage.KeepCharacterAfterLogOffCheckBox.Search": "remember character, keep name on logoff",
         "MainForm.ContentTabControl.CharactersTabPage.ExcludeLoginScreensTogetherCheckBox.Search": "shift click login screens, exclude all logins",
         "MainForm.ContentTabControl.CharactersTabPage.HideLoginClientThumbnailCheckBox.Search": "hide login screen, no login preview",
