@@ -196,21 +196,7 @@ namespace EveOPreview.Presenters
 			return this.RefusalOfKey(null, this.HotkeyListOf(list, groupIndex), key);
 		}
 
-		// A client's key typed on the Characters page (SaveClientHotkey), refused as a list's key is: a profile's switch key, a key
-		// a hotkey list holds, or another client's key, with the holder named. The client's own key is no conflict
-		private bool RefuseClientHotkey(string title, Keys key)
-		{
-			string holder = this.RefusalOfKey(title, null, key);
-			if (holder == null)
-			{
-				return false;
-			}
-
-			this.View.ShowMessage(holder);
-			return true;
-		}
-
-		// The check behind both: the profile holders first, then the keys of the lists (own, the list being edited, is left out),
+		// The check behind HotkeyRefusalOf: the profile holders first, then the keys of the lists (own, the list being edited, is left out),
 		// and the clients' keys (ownClient, the client being edited, is left out). Null if the key may be taken, else what holds it, as a message
 		private string RefusalOfKey(string ownClient, List<string> ownList, Keys key)
 		{

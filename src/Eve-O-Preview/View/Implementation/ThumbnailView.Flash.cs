@@ -27,7 +27,7 @@ namespace EveOPreview.View
 		public void FlashBorder()
 		{
 			// No flash when previews are hidden or the setting that shows the frame is off
-			if (!this.Visible || !this._config.EnableActiveClientHighlight || !this._isHighlightEnabled)
+			if (!this.Visible || !this._config.EnableActiveClientHighlight || !this._config.IsHighlightShown(this.Title ?? "") || !this._isHighlightEnabled)
 			{
 				return;
 			}

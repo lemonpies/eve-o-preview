@@ -40,7 +40,7 @@ namespace EveOPreview.Services
 			view.SetTopMost(this._configuration.ShowThumbnailsAlwaysOnTop);
 			// The refresh sets it too, but not while a preview is hovered: one that came meanwhile was shown at the window's
 			// creation opacity (10%) until the pointer left (review bin 3, p06, finding 10)
-			view.SetOpacity(this._configuration.ThumbnailOpacity);
+			view.SetOpacity(this._configuration.GetThumbnailOpacity(view.Title));
 
 			// A program's windows without an entry (a shared name) start where Windows puts a new window, one apart
 			// from the other, and are neither placed nor saved from then on, like the login screens (IsManageableThumbnail).

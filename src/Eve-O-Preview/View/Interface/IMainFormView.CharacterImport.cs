@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Windows.Forms;
 using EveOPreview.Configuration;
 
 namespace EveOPreview.View
@@ -84,25 +85,28 @@ namespace EveOPreview.View
 		public int CharacterCount => this.Rows.Count;
 	}
 
-	// One character of a configuration file, as the Add character dialog's Import from config file tab lists it: its title, what the file
-	// holds for it (each in the words the tab shows: "Label", "Hotkey (F1)"), and whether it is on the Characters page already
+	// One character of a configuration file, as the Add character dialog's Import from config file tab lists it: its title, the per-client
+	// settings the file holds for it (by their profile key names, which the tab words as the page names them), its key, and whether it is on
+	// the Characters page already
 	public sealed class CharacterFileEntry
 	{
-		public CharacterFileEntry(string title, IReadOnlyList<string> savedIn, bool onThePage)
+		public CharacterFileEntry(string title, IReadOnlyList<string> savedIn, Keys hotkey, bool onThePage)
 		{
 			this.Title = title ?? string.Empty;
 			this.SavedIn = savedIn ?? Array.Empty<string>();
+			this.Hotkey = hotkey;
 			this.OnThePage = onThePage;
 		}
 
 		public string Title { get; }
 		public IReadOnlyList<string> SavedIn { get; }
+		public Keys Hotkey { get; }
 		public bool OnThePage { get; }
 	}
 
 	public partial interface IMainFormView
 	{
-		// Import from config file: a file picked (null: the presenter asks for one) or a path typed; the presenter reads its characters and
+		// Import from config file: a file picked with Browse… or a path typed; the presenter reads its characters and
 		// shows them (ShowCharacterFile), or says it can't be read (ShowCharacterFileUnreadable)
 		Action<string> CharacterFileChosen { get; set; }
 		// Its Bring in: the ticked titles, and whether their saved labels, hotkeys and per-character settings come with them

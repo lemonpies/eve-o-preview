@@ -44,12 +44,19 @@ namespace EveOPreview.Configuration
 				"CharactersTabPage.CharacterSizeCheckBox");
 			RegisterCharacters("PerClientZoomAnchor", MoreSettingsHit + "1:cb.sm@fed8e03a98", "9b3cbed5c4", CustomPreviewTitle, c => c.PerClientZoomAnchor,
 				"CharactersTabPage.CharacterZoomAnchorCheckBox");
+			RegisterCharacters("PerClientOpacity", MoreSettingsHit + "1:cb.sm#0", "f0fa69f38b", CustomPreviewTitle, c => c.PerClientOpacity, null);
+			// The zoom factor and its anchor share the Zoom row: the row is found by the anchor's entry
+			RegisterCharacters("PerClientZoomFactor", MoreSettingsHit + "1:cb.sm@fed8e03a98", "9b3cbed5c4", CustomPreviewTitle, c => c.PerClientZoomFactor, null, searchable: false);
 			RegisterCharacters("PerClientActiveClientHighlightColor", MoreSettingsHit + "1:cb.sm#1", "eeffa83765", CustomPreviewTitle, c => c.PerClientActiveClientHighlightColor,
 				"CharactersTabPage.CharacterHighlightColorCheckBox");
 			RegisterCharacters("PerClientCoreAffinity", MoreSettingsHit + "2", "47bfa5db6f", null, c => c.PerClientCoreAffinity, "CharactersTabPage.CharacterCoreMaskCheckBox");
 			RegisterCharacters("PerClientHideName", MoreSettingsHit + "4:cb.sm#0", "c0a090d1b6", MarkersTitle, c => c.PerClientHideName, "CharactersTabPage.ShowNameCheckBox");
 			RegisterCharacters("PerClientHideSystemName", MoreSettingsHit + "4:cb.sm#1", "cc5da38f01", MarkersTitle, c => c.PerClientHideSystemName, null);
+			RegisterCharacters("PerClientHideLabel", MoreSettingsHit + "4:cb.sm#2", "18d58f779f", MarkersTitle, c => c.PerClientHideLabel, null);
+			RegisterCharacters("PerClientHideHighlight", MoreSettingsHit + "4:cb.sm#3", "7b2890ceab", MarkersTitle, c => c.PerClientHideHighlight, null);
 			RegisterCharacters("PerClientRefusedMarkers", MoreSettingsHit + "4", "f1dc927c9e", MarkersTitle, c => c.PerClientRefusedMarkers, null);
+			// The bleeds share the Status markers table with the symbols
+			RegisterCharacters("PerClientRefusedBleeds", MoreSettingsHit + "4", "f1dc927c9e", MarkersTitle, c => c.PerClientRefusedBleeds, null, searchable: false);
 
 			// The programs whose windows are previewed and their entries: ticked in the Add application dialog
 			RegisterCharacters("ExecutablesToPreview", AddApplicationHit, "e5db594405", null, c => null, "CharactersTabPage.OpenWindowProgramColumn");

@@ -27,6 +27,7 @@ namespace EveOPreview.View
 		private IReadOnlyList<(Keys Forward, Keys Backward, bool KeepPlace)> _cycleGroupHeaders = Array.Empty<(Keys, Keys, bool)>();
 		// The row to select at the next push (the row an add made)
 		private string _selectCharacterOnPush;
+		private IReadOnlyCollection<string> _clientHotkeysHeld = Array.Empty<string>();
 
 		/// <summary>The Characters item's canvas: page 03's whole window (test seam).</summary>
 		internal Canvas CharactersCanvas => this._charactersCanvas;
@@ -183,6 +184,7 @@ namespace EveOPreview.View
 			string select = this._selectCharacterOnPush;
 			this._selectCharacterOnPush = null;
 			this._charactersView.SetEntries(this._characterRows.Where(r => r.Kind != KnownCharacterKind.LoginScreens).Select(MainForm.EntryOf).ToList(), select);
+			this._charactersView.SetHeld(this._clientHotkeysHeld);
 		}
 
 		// A pushed row as the page shows it
@@ -240,6 +242,27 @@ namespace EveOPreview.View
 			{
 				this._charactersCanvas.FocusElement(null);
 			}
+		}
+
+		// C9: a Hotkey cell refused a key (the cell keeps its old key, which the presenter pushes back): the line under the table, in the words
+		// 04's boxes use; null takes it away
+		public void ShowClientHotkeyRefusal(HotkeyRefusal refusal)
+		{
+			if (refusal == null)
+			{
+				this._charactersView?.ClearRefusal();
+			}
+			else
+			{
+				this._charactersView?.ShowRefusal(this.CycleGroupRefusalText(refusal, LocalizationExtensions.CurrentLanguage));
+			}
+		}
+
+		// The rows whose key another program holds: their cells' refused look and the line under the table, kept for a page built again
+		public void SetClientHotkeysHeld(IReadOnlyCollection<string> titles)
+		{
+			this._clientHotkeysHeld = titles ?? Array.Empty<string>();
+			this._charactersView?.SetHeld(this._clientHotkeysHeld);
 		}
 
 		// A key the presenter set on a row (a refused key put back, a key taken from another row): the row as pushed shows it at the next push

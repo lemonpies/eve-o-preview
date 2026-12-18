@@ -66,7 +66,5 @@ namespace EveOPreview.View
 		Action<GameLogChoices> GameLogChoicesChanged { get; set; }
 		// The status line of the Custom log folder dialog: whether the log folder was found and how many clients are bound
 		void ShowGameLogReport(GameLogReport report);
-		// (title, opted out): the "Other…" window's opt out of a character
-		Action<string, bool> CharacterGameLogOptOutChanged { get; set; }
 	}
 }

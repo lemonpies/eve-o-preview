@@ -16,7 +16,6 @@ namespace EveOPreview.Presenters
 		private void InitGameLog()
 		{
 			this.View.GameLogChoicesChanged = this.UserEdit<GameLogChoices>(this.EditGameLogChoices);
-			this.View.CharacterGameLogOptOutChanged = this.UserEdit<string, bool>(this.SaveCharacterGameLogOptOut);
 			// The window starts from the settings, also before the first load
 			this.PushGameLogToView();
 		}
@@ -150,16 +149,6 @@ namespace EveOPreview.Presenters
 		internal void ShowGameLogReport(GameLogReport report)
 		{
 			this.View.ShowGameLogReport(report);
-		}
-
-		private void SaveCharacterGameLogOptOut(string title, bool optedOut)
-		{
-			if (this._configurationStorage.AppSettings.SetGameLogOptedOut(KnownCharacters.NameOfTitle(title), optedOut))
-			{
-				this.SaveAppSettingsOrWarn();
-			}
-
-			this.PushCharactersToView();
 		}
 	}
 }

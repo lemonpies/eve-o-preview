@@ -296,6 +296,8 @@ namespace EveOPreview.Presenters
 				added.Add(title);
 			}
 
+			// The row selected, the one just added or the one already on the page by that name
+			this.View.SelectCharacterOnNextPush(title);
 			this.PushCharactersToView();
 		}
 	}

@@ -4,6 +4,7 @@ using System.Linq;
 using System.Windows.Forms;
 using EveOPreview.Configuration;
 using EveOPreview.Configuration.Implementation;
+using EveOPreview.UI.Hotkeys;
 using EveOPreview.View.Windowless;
 using EveOPreview.View.Windowless.Pages;
 
@@ -98,7 +99,15 @@ namespace EveOPreview.View
 					dialog.AutomaticTicksChanged = keys => this.CharacterImportTicksChanged?.Invoke(keys);
 					dialog.NameTyped = (id, tenant, name) => this.CharacterImportNameTyped?.Invoke(id, tenant, name);
 					dialog.AutomaticBringInClicked = () => this.CharacterImportBringInRequested?.Invoke();
-					dialog.FileChosen = path => this.CharacterFileChosen?.Invoke(path);
+					// Browse… (no path) opens Windows' open dialog over the dialog; a path typed goes as it is
+					dialog.FileChosen = path =>
+					{
+						string chosen = path ?? this.PromptImportPathOver(dialog.Dialog);
+						if (!string.IsNullOrWhiteSpace(chosen))
+						{
+							this.CharacterFileChosen?.Invoke(chosen);
+						}
+					};
 					dialog.FileBringInClicked = (titles, alsoSettings) => this.CharacterFileBringInRequested?.Invoke(titles, alsoSettings);
 					dialog.NameAdded = name => this.CharacterAddRequested?.Invoke(name);
 					dialog.Dialog.ShowOver(this.ModalWindowToOpenOver(null) ?? this);
@@ -133,8 +142,35 @@ namespace EveOPreview.View
 		/// <summary>4b's file read: its path and its characters.</summary>
 		public void ShowCharacterFile(string path, IReadOnlyList<CharacterFileEntry> rows)
 		{
+			string language = LocalizationExtensions.CurrentLanguage;
 			this._addCharacter?.ShowFile(path, (rows ?? Array.Empty<CharacterFileEntry>())
-				.Select(r => new CharacterFileRow(r.Title, MainForm.NameOf(r.Title), r.SavedIn, r.OnThePage, !r.OnThePage)).ToList());
+				.Select(r => new CharacterFileRow(r.Title, MainForm.NameOf(r.Title), MainForm.SavedInWords(r, language), r.OnThePage, !r.OnThePage)).ToList());
+		}
+
+		// The rows 4b's "Saved in file" names a file's settings by: the table's columns, Hotkey with its key, and the More settings window's sections
+		// ("Custom Preview" for the Custom Preview Settings section, as the drawing names it there), each once, in the page's order
+		private static readonly (string Row, string[] Settings)[] SavedInRows =
+		{
+			("74341e3c27", new[] { "PerClientLabels" }),
+			(HotkeyInFileRow, new[] { "ClientHotkey" }),
+			("93af88053d", new[] { "PriorityClients" }),
+			("1ab3bb000f", new[] { "DisableThumbnail" }),
+			("48f88e92e0", new[] { "PerClientNoLoginSupport" }),
+			("48c482a6b1", new[] { "PerClientPreventPreviews", "PerClientPreventPreviewColor", "PerClientPreventPreviewImage" }),
+			("2b163f478b", new[] { "PerClientThumbnailSize", "PerClientOpacity", "PerClientZoomFactor", "PerClientZoomAnchor", "PerClientActiveClientHighlightColor" }),
+			("47bfa5db6f", new[] { "PerClientCoreAffinity" }),
+			("f2d420ca02", new[] { "FlatLayout", "PerClientLayout" }),
+			("0bbf100b02", new[] { "PerClientHideName", "PerClientHideSystemName", "PerClientHideLabel", "PerClientHideHighlight", "PerClientRefusedMarkers", "PerClientRefusedBleeds" }),
+		};
+
+		private const string HotkeyInFileRow = "cc50aff9b5";
+
+		private static IReadOnlyList<string> SavedInWords(CharacterFileEntry entry, string language)
+		{
+			HashSet<string> held = new HashSet<string>(entry.SavedIn, StringComparer.Ordinal);
+			return MainForm.SavedInRows.Where(row => row.Settings.Any(held.Contains))
+				.Select(row => row.Row == HotkeyInFileRow ? ProfilesPage.Row(row.Row, language, HotkeyDisplay.Format(entry.Hotkey)) : ProfilesPage.Row(row.Row, language))
+				.ToList();
 		}
 
 		/// <summary>The overwrite question (O1) before characters already on the page are brought in again from a file: true to overwrite.</summary>

@@ -176,14 +176,14 @@ namespace EveOPreview.Services
 					}
 					view.ThumbnailSize = size;
 
-					view.SetOpacity(this._configuration.ThumbnailOpacity);
+					view.SetOpacity(this._configuration.GetThumbnailOpacity(view.Title));
 					view.SetTopMost(this._configuration.ShowThumbnailsAlwaysOnTop);
 				}
 
 				view.IsOverlayEnabled = this._configuration.ShowThumbnailOverlays;
 
 				view.SetHighlight(
-					this._configuration.EnableActiveClientHighlight && (view.Id == this._activeClient.Handle),
+					this._configuration.EnableActiveClientHighlight && (view.Id == this._activeClient.Handle) && this._configuration.IsHighlightShown(view.Title),
 					this._configuration.ActiveClientHighlightThickness,
 					this._configuration.ActiveClientHighlightDashStyle);
 
@@ -665,7 +665,7 @@ namespace EveOPreview.Services
 		{
 			this.DisableViewEvents();
 
-			view.ZoomIn(ViewZoomAnchorConverter.Convert(view.ClientZoomAnchor), this._configuration.ThumbnailZoomFactor);
+			view.ZoomIn(ViewZoomAnchorConverter.Convert(view.ClientZoomAnchor), this._configuration.GetThumbnailZoomFactor(view.Title));
 			view.Refresh(false);
 
 			this.EnableViewEvents();
