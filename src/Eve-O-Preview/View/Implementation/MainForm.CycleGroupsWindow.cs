@@ -7,17 +7,15 @@ using EveOPreview.Configuration.Implementation;
 
 namespace EveOPreview.View
 {
-	// What the Cycle groups window's host held besides the window (the window itself became page 04): the selected group, the first-open
-	// prompt for cycle groups and the question of a new group's keys (the Characters page and the wizard ask them)
+	// The route into page 04 (no window since B62 made the Cycle groups window the page; the route keeps the window's name), the selected
+	// group, the first-open prompt for cycle groups and the question of a new group's keys (the Characters page and the wizard ask them)
 	public partial class MainForm
 	{
 		private int _selectedCycleGroupIndex = -1;
 
-		public int SelectedCycleGroupIndex => this._selectedCycleGroupIndex;
-
-		// The Cycle groups window became page 04 (B62): what opened the window (a new group from the Characters page, a search result) shows
-		// the page's item with the group selected (MainForm.CycleGroupsCanvas.cs); a search result's control is focused on the page (review
-		// F10: the key boxes, the priority check box; CycleGroupsPage.SearchTarget)
+		// Page 04 shown (B62): a new group from the Characters page or a settings-search hit shows the Cycle groups item with the group
+		// selected (MainForm.CycleGroupsCanvas.cs); a search hit's control is focused on the page (review F10: the key boxes, the priority
+		// check box; CycleGroupsPage.SearchTarget)
 		public void ShowCycleGroupsWindow(int selectedIndex = -1)
 		{
 			this.ShowCycleGroupsWindow(selectedIndex, null);
@@ -70,8 +68,8 @@ namespace EveOPreview.View
 			}
 		}
 
-		// the Cycle groups window's "Add from launcher…", and the first column's Import launch groups: by design the Import cycle groups window
-		// on its launcher tab (MainForm.CycleGroupsImport.cs)
+		// the Characters page's first column's Import launch groups: by design the Import cycle groups window on its launcher tab
+		// (MainForm.CycleGroupsImport.cs)
 		public Action LaunchGroupsAddRequested { get; set; }
 	}
 }

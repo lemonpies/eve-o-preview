@@ -32,8 +32,7 @@ namespace EveOPreview.Configuration
 		public string ContextControlName { get; }
 
 		// The window the control is in, when it is in one of the small windows (the CPU cores… and Login screens… windows of the General page,
-		// the Cycle groups window of the Characters page, the Preferences window of the Setup page; null: the control is on the page). The
-		// page is then the one whose button opens the window
+		// the Preferences window of the Setup page; null: the control is on the page). The page is then the one whose button opens the window
 		public string WindowName { get; }
 
 		// The page whose block of the locale holds the control's texts, when that is not PageName (null: PageName). The texts of the CPU
@@ -53,12 +52,9 @@ namespace EveOPreview.Configuration
 		// whose control shows what the unset setting draws: a status effect's bleed sliders and colour (null: the default is DefaultValue's text)
 		private readonly Func<string> _defaultText;
 
-		public bool HasDefaultText => this._defaultText != null;
-
 		private const string TextsKeyPrefix = "MainForm.ContentTabControl.";
 
 		public const string LoginScreensWindow = "LoginScreens";
-		public const string CycleGroupsWindow = "CycleGroups";
 
 		// The "Preferences and look…" window of the Setup page (Language, Theme, Minimize to tray); its entries stay on the Setup page
 		// (page key GeneralTabPage, whose locale keys they keep)
@@ -189,14 +185,6 @@ namespace EveOPreview.Configuration
 		}
 
 		public bool HasSetter => this.Setter != null;
-
-		public void ResetToDefault(IThumbnailConfiguration config)
-		{
-			// A list default is copied: the configuration must not share the registry's default list, or a later change to the
-			// configuration would change the default too
-			object value = this.DefaultValue is List<string> defaultList ? new List<string>(defaultList) : this.DefaultValue;
-			this.Setter?.Invoke(config, value);
-		}
 
 		// The default word for a setting with no value: a tooltip and the Reset menu name it in the language of the window
 		private static string NoneDefaultText()
@@ -460,17 +448,6 @@ namespace EveOPreview.Configuration
 		public static IReadOnlyList<SettingControlEntry> PreviewsPageControls =>
 			Entries.Where(e => e.PageName == "ThumbnailTabPage").ToList();
 
-		public static IReadOnlyList<SettingControlEntry> ProfileGeneralPageControls =>
-			Entries.Where(e => e.PageName == "ProfileGeneralTabPage" && e.WindowName == null).ToList();
-
-		// The settings inside the Login screens window of the General page
-
-		public static IReadOnlyList<SettingControlEntry> LoginScreensWindowControls =>
-			Entries.Where(e => e.WindowName == SettingControlEntry.LoginScreensWindow).ToList();
-
-		public static IReadOnlyList<SettingControlEntry> CycleGroupsWindowControls =>
-			Entries.Where(e => e.WindowName == SettingControlEntry.CycleGroupsWindow).ToList();
-
 		// The settings inside the Setup page's "Preferences and look…" window
 		public static IReadOnlyList<SettingControlEntry> PreferencesWindowControls =>
 			Entries.Where(e => e.WindowName == SettingControlEntry.PreferencesWindow).ToList();
@@ -593,9 +570,8 @@ namespace EveOPreview.Configuration
 			RegisterStartPageControls();
 			RegisterPreviewsPageControls();
 			RegisterGeneralPageControls(new ThumbnailConfiguration());
-			RegisterPopupControls();
 			RegisterCharactersPageControls();
-			RegisterHotkeysPageControls();
+			RegisterCycleGroupsPageControls();
 			RegisterOtherProgramsControls();
 			RegisterHelpEntries();
 		}
@@ -608,21 +584,6 @@ namespace EveOPreview.Configuration
 			{
 				_helpEntries.Add(new SettingControlEntry(null, "btn.sm:2208435105", SettingControls.PreviewsPageName, SettingLevel.Normal, null, c => null, labelLocaleKey: "Windowless.t.2208435105"));
 			}
-		}
-
-		// The Hotkeys page's key lists (settings GUI plan 3.9, step 10): each list's "Keys..." button is the control the search
-		// focuses. The four global lists are profile keys; the two cycle lists belong to the selected cycle group, so, as on the
-		// Characters page, the entry has no single default or setter, and its label is the page's "Cycle Groups" header and the
-		// list's own label
-		private static void RegisterHotkeysPageControls()
-		{
-			ThumbnailConfiguration defaults = new ThumbnailConfiguration();
-
-			Register(new SettingControlEntry("CycleGroups", "CycleForwardKeysButton", "CharactersTabPage", SettingLevel.Normal, null, c => c.CycleGroups, labelControlName: "CycleGroupForwardLabel", contextControlName: "CycleGroupsLabel", windowName: SettingControlEntry.CycleGroupsWindow));
-			Register(new SettingControlEntry("CycleGroups", "CycleBackwardKeysButton", "CharactersTabPage", SettingLevel.Normal, null, c => c.CycleGroups, labelControlName: "CycleGroupBackLabel", contextControlName: "CycleGroupsLabel", windowName: SettingControlEntry.CycleGroupsWindow));
-
-			// The two switches that hold the hotkeys back (found by the completeness test)
-			Register(new SettingControlEntry("CycleGroups", "CycleGroupKeepPlaceCheckBox", "CharactersTabPage", SettingLevel.Normal, null, c => c.CycleGroups, windowName: SettingControlEntry.CycleGroupsWindow));
 		}
 
 		// Other programs: the program list (ExecutablesToPreview) and each program's entries and Preview setting (OtherPrograms). Since GUI
@@ -703,20 +664,9 @@ namespace EveOPreview.Configuration
 			// The box says "Hide advanced options" (ticked = hidden), so its default state is Off while the setting's default is true
 			Register(new SettingControlEntry("ShowAdvancedOptions", "ShowAdvancedCheckBox", "GeneralTabPage", SettingLevel.Normal, true, c => true, (c, v) => { }, shownInverted: true));
 			Register(new SettingControlEntry("DarkMode", "SegmentOption_0", "GeneralTabPage", SettingLevel.Normal, AppTheme.Dark, c => AppTheme.Dark, (c, v) => { }, labelControlName: "ThemeLabel", windowName: SettingControlEntry.PreferencesWindow));
-		}
 
-		// The settings inside the two windows of the Characters page. The locale keys are those of the Characters page; the search opens
-		// the window (SettingControlEntry.WindowName) after the page
-		private static void RegisterPopupControls()
-		{
-			ThumbnailConfiguration defaults = new ThumbnailConfiguration();
-
-			// "Cores…": Enforce Core Affinity and the default mask
-
-			// "Login screens…": 4 profile keys visible and 1 Advanced, and the two app-wide settings
-
-			// App-wide settings (the app settings file, not the profile): the registry reads the profile, so, as for DarkMode, the
-			// getter answers the default The update check at start, app-wide, in the Preferences window; on by default
+			// The update check at start, app-wide (the app settings file, not the profile), in the Preferences window; on by default. As for
+			// DarkMode the registry reads the profile, so the getter answers the default
 			Register(new SettingControlEntry("CheckForUpdates", "CheckForUpdatesCheckBox", "GeneralTabPage", SettingLevel.Normal, true, c => true, (c, v) => { }, windowName: SettingControlEntry.PreferencesWindow));
 		}
 	}
