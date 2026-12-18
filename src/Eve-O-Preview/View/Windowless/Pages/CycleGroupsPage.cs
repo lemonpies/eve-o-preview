@@ -436,14 +436,28 @@ namespace EveOPreview.View.Windowless.Pages
 			};
 
 			// The Members rows' controls, wired as the table makes them (a row made again is wired again), and Alt+Up / Alt+Down (B72)
-			this.Canvas.LayoutDone += (sender, e) => this.WireMemberRows();
-			this.Canvas.KeyDown += (sender, e) =>
+			this.Canvas.LayoutDone += this.CanvasLaidOut;
+			this.Canvas.KeyDown += this.CanvasKeyDown;
+		}
+
+		/// <summary>Takes the page's handlers off its canvas, before the window builds the page again on the same canvas (a language change).</summary>
+		internal void Detach()
+		{
+			this.Canvas.LayoutDone -= this.CanvasLaidOut;
+			this.Canvas.KeyDown -= this.CanvasKeyDown;
+		}
+
+		private void CanvasLaidOut(object sender, EventArgs e)
+		{
+			this.WireMemberRows();
+		}
+
+		private void CanvasKeyDown(object sender, KeyEventArgs e)
+		{
+			if (e.Alt && (e.KeyCode == Keys.Up || e.KeyCode == Keys.Down) && this.MoveSelectedMember(e.KeyCode == Keys.Up ? -1 : 1))
 			{
-				if (e.Alt && (e.KeyCode == Keys.Up || e.KeyCode == Keys.Down) && this.MoveSelectedMember(e.KeyCode == Keys.Up ? -1 : 1))
-				{
-					e.Handled = true;
-				}
-			};
+				e.Handled = true;
+			}
 		}
 
 		// The groups list's rows, one per group (B3): the plain or alternate variant by the row's place, the star on the priority group's row

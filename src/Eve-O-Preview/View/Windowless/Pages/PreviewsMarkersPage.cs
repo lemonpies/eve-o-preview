@@ -192,16 +192,24 @@ namespace EveOPreview.View.Windowless.Pages
 			this._list.ReorderByDrag = true;
 			this._list.SelectionChanged += (sender, e) => this.Raise(() => this.StatusSelected?.Invoke(this.SelectedStatus));
 			this._list.RowMoved += (sender, moved) => this.Raise(() => this.StatusMoved?.Invoke(this._entries[moved.From].NameRow, moved.To));
-			// Alt+Up / Alt+Down move the selected row once one is selected (G15)
-			this.Canvas.KeyDown += (sender, e) =>
-			{
-				if (e.Alt && (e.KeyCode == System.Windows.Forms.Keys.Up || e.KeyCode == System.Windows.Forms.Keys.Down) && this._list.SelectedIndex >= 0)
-				{
-					this.MoveSelected(e.KeyCode == System.Windows.Forms.Keys.Up ? -1 : 1);
-					e.Handled = true;
-				}
-			};
+			this.Canvas.KeyDown += this.CanvasKeyDown;
 			this.SetStatuses(PreviewsMarkersPage.DrawnStatuses());
+		}
+
+		/// <summary>Takes the page's handler off its canvas, before the window builds the page again on the same canvas (a language change).</summary>
+		internal void Detach()
+		{
+			this.Canvas.KeyDown -= this.CanvasKeyDown;
+		}
+
+		// Alt+Up / Alt+Down move the selected row once one is selected (G15)
+		private void CanvasKeyDown(object sender, System.Windows.Forms.KeyEventArgs e)
+		{
+			if (e.Alt && (e.KeyCode == System.Windows.Forms.Keys.Up || e.KeyCode == System.Windows.Forms.Keys.Down) && this._list.SelectedIndex >= 0)
+			{
+				this.MoveSelected(e.KeyCode == System.Windows.Forms.Keys.Up ? -1 : 1);
+				e.Handled = true;
+			}
 		}
 
 		// A status's row: its own drawn row's look, shaded by its place, its rank, its boxes, its Bleed color and its move pair

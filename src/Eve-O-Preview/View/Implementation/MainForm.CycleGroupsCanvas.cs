@@ -56,6 +56,7 @@ namespace EveOPreview.View
 		private void BuildCycleGroupsCanvas()
 		{
 			Canvas canvas = this._cycleGroupsCanvas;
+			this._cycleGroupsView?.Detach();
 			foreach (Element child in canvas.Root.Children.ToList())
 			{
 				canvas.Root.Remove(child);
