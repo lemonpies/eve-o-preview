@@ -58,19 +58,17 @@ namespace EveOPreview.View
 				this.End = end;
 				this.IsEnding = false;
 				this.EndedAt = default(DateTime);
-				this.FrozenRing = 0.0;
 			}
 
-			private MarkerSlot(GameLogMarkerKind kind, TimeSpan life, DateTime endedAt, double frozenRing)
+			private MarkerSlot(GameLogMarkerKind kind, TimeSpan life, DateTime endedAt, bool ending)
 			{
 				this.Kind = kind;
 				this.Life = life;
 				// DateTime.MinValue so TopBleedSlot (slot.End <= now) never treats an ending icon as an active bleed,
 				// even if the clock steps backward
 				this.End = DateTime.MinValue;
-				this.IsEnding = true;
+				this.IsEnding = ending;
 				this.EndedAt = endedAt;
-				this.FrozenRing = frozenRing;
 			}
 
 			public GameLogMarkerKind Kind { get; }
@@ -78,13 +76,12 @@ namespace EveOPreview.View
 			public DateTime End { get; }
 			public bool IsEnding { get; }
 			public DateTime EndedAt { get; }
-			public double FrozenRing { get; }
 
 			public DateTime RemoveAt => this.EndedAt + ThumbnailOverlay.MarkerLingerDuration + ThumbnailOverlay.MarkerFadeDuration;
 
-			public MarkerSlot AsEnding(DateTime endedAt, double frozenRing)
+			public MarkerSlot AsEnding(DateTime endedAt)
 			{
-				return new MarkerSlot(this.Kind, this.Life, endedAt, frozenRing);
+				return new MarkerSlot(this.Kind, this.Life, endedAt, true);
 			}
 		}
 
@@ -180,10 +177,7 @@ namespace EveOPreview.View
 				else
 				{
 					DateTime endedAt = (previous.End <= now) ? previous.End : now;
-					double frozenRing = (previous.Life > TimeSpan.Zero)
-						? Math.Max(0.0, Math.Min(1.0, (previous.End - now).TotalSeconds / previous.Life.TotalSeconds))
-						: 0.0;
-					ending = previous.AsEnding(endedAt, frozenRing);
+					ending = previous.AsEnding(endedAt);
 				}
 
 				if (now < ending.RemoveAt)
@@ -289,7 +283,7 @@ namespace EveOPreview.View
 				changed = true;
 				if (this._markerStyle.Looks.ShowsSymbol(slot.Kind))
 				{
-					MarkerSlot ending = slot.AsEnding(slot.End, 0.0);
+					MarkerSlot ending = slot.AsEnding(slot.End);
 					if (now < ending.RemoveAt)
 					{
 						left.Add(ending);

@@ -122,6 +122,8 @@ namespace EveOPreview.View
 					break;
 				}
 			}
+
+			this.CommitPreviewsNumbers();
 		}
 
 		// A text of the tabs built in code, in the window's language. The key is the one ApplyLocalization looks up for a

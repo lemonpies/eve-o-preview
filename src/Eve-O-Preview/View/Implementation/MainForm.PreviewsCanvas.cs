@@ -40,6 +40,16 @@ namespace EveOPreview.View
 			}
 		}
 
+		// A number typed in a box of the page and not yet taken (the box takes it when it loses the focus) is taken before the window saves,
+		// switches the profile, closes or is minimized, as the old page's number boxes were
+		private void CommitPreviewsNumbers()
+		{
+			foreach (Canvas canvas in new[] { this._previewsSettingsCanvas, this._previewsMarkersCanvas })
+			{
+				(canvas?.FocusedElement as NumberBoxElement)?.Commit();
+			}
+		}
+
 		// The two canvases, made with the window (MainForm.WindowlessShell.cs)
 		private void InitPreviewsCanvases()
 		{
