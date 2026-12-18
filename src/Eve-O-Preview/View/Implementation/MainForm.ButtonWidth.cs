@@ -28,36 +28,5 @@ namespace EveOPreview.View
 			button.FontChanged += (sender, e) => Fit();
 			Fit();
 		}
-
-		// Buttons of one row that are one width: the widest text of the window's language needs (at least the designed width), whatever the language
-		internal void KeepButtonsEqual(Button[] buttons, int minimumWidth)
-		{
-			void Fit()
-			{
-				int width = Ui.Px(this, minimumWidth);
-				foreach (Button button in buttons)
-				{
-					int needed = TextRenderer.MeasureText(button.Text, button.Font, new Size(int.MaxValue, int.MaxValue), TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine).Width
-						+ Ui.Px(this, 12);
-					width = System.Math.Max(width, needed);
-				}
-
-				foreach (Button button in buttons)
-				{
-					if (button.Width != width)
-					{
-						button.Width = width;
-					}
-				}
-			}
-
-			foreach (Button button in buttons)
-			{
-				button.TextChanged += (sender, e) => Fit();
-				button.FontChanged += (sender, e) => Fit();
-			}
-
-			Fit();
-		}
 	}
 }

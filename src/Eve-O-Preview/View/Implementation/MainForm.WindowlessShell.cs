@@ -11,9 +11,9 @@ namespace EveOPreview.View
 {
 	// the settings window's shell is one windowless canvas built from its recorded data (shell-top-bar-search.html, README sections 5 and 6,
 	// SettingsShell): the top bar (the original icon, the title, the search, minimize and close), the side menu's 8 drawn items, the footer, and
-	// the borderless window's move by its background. Each item hosts its old pages in the page host panel laid over the shell's 802 x 498 host
-	// (SettingsShell.HostedBy, the transition rule of README section 6); Cycle groups shows an empty page until it is rebuilt. Profiles shows the
-	// drawn page 06 on a canvas of its own (MainForm.ProfilesPage.cs): 06's record draws the whole window, the shell round its page. The window's
+	// the borderless window's move by its background. The Characters and Setup items host their old page in the page host panel laid over the
+	// shell's 802 x 498 host (SettingsShell.HostedBy, the transition rule of README section 6). Every other item shows its drawn page on a canvas
+	// of its own (MainForm.ShowItemCanvas): the page's record draws the whole window, the shell round its page. The window's
 	// size is the shell's for its language (window-sizes.tsv), its default and its minimum (README section 3). The shell is built, and its data
 	// read, on the window's first show (M2); the page host is placed before that, from the shell's host insets, so the old pages are laid out in
 	// their place from the start (lesson E-r9-8)
@@ -21,8 +21,6 @@ namespace EveOPreview.View
 	{
 		private Canvas _shellCanvas;
 		private SettingsShell _shell;
-		// The old page stood under the hosted one (the Overlay page under the Previews page on the Previews item), or null
-		private UserControl _companionPage;
 		// The page the window shows: an index in _pages, or -1 for none (an item that hosts no page yet)
 		private int _selectedPage = -1;
 		// The side-menu item the window shows (-1: none yet)
@@ -191,13 +189,6 @@ namespace EveOPreview.View
 			return this._shellCanvas.ToDevice(SettingsShell.WindowSizeIn(LocalizationExtensions.CurrentLanguage));
 		}
 
-		// The page host's height at the window's default size for its language, in device px: the drawn page area (498 at the English 930 x 560)
-		internal int DefaultPageHostHeight()
-		{
-			SizeF window = SettingsShell.WindowSizeIn(LocalizationExtensions.CurrentLanguage);
-			return this._shellCanvas.ToDevice(SettingsShell.HostIn(window)).Height;
-		}
-
 		// The canvas draws at the scale the window and its old pages were scaled to (ScaleControl: the start at the screen's DPI, each move to
 		// a monitor of another scale; equal to the window's DPI over 96), so a scale given to the window as a whole (a test's Scale) is the
 		// canvas's too; a test that gives the window another DPI (Ui.SetTestDpi) gives it to the canvas
@@ -259,8 +250,8 @@ namespace EveOPreview.View
 			this.ShowMenuItem(item, null);
 		}
 
-		// Shows a side-menu item: the old pages it hosts (the page asked for among them, or its first; the Characters page on the tab it last
-		// showed), or an empty page for an item whose page isn't rebuilt yet (Cycle groups, Profiles: the brief)
+		// Shows a side-menu item: the old page it hosts (the page asked for, or its own; the Characters page on the tab it last showed), or no
+		// old page for an item that shows its drawn page on a canvas of its own (ShowItemCanvas)
 		private void ShowMenuItem(int item, int? page)
 		{
 			if (item < 0 || item >= SettingsShell.ItemCount)
@@ -301,7 +292,7 @@ namespace EveOPreview.View
 			return index < 0 || index >= this._pages.Count ? -1 : SettingsShell.ItemOf(this._pageLocaleKeys[index]);
 		}
 
-		// The page host's own page and the one under it are hidden (built pages stay in the host), as ActivatePage hides the page it leaves
+		// The page host's page is hidden (built pages stay in the host), as ActivatePage hides the page it leaves
 		private void LeaveHostedPages()
 		{
 			UserControl page = this.HostedPage();
@@ -311,7 +302,6 @@ namespace EveOPreview.View
 				this.LeftPage(page);
 			}
 
-			this.HideCompanionPage();
 			this._activePage = null;
 		}
 
@@ -321,46 +311,6 @@ namespace EveOPreview.View
 			if (page == this._charactersPage)
 			{
 				this.HideCharactersImportedNoticeOnLeaving();
-			}
-		}
-
-		// The old page a hosted page has under it on its item (the Overlay page under the Previews page), or null
-		private UserControl CompanionOf(UserControl page)
-		{
-			int item = this.MenuItemOfPage(this._pages.IndexOf(page));
-			IReadOnlyList<string> hosted = item < 0 ? Array.Empty<string>() : SettingsShell.HostedBy(item);
-			if (hosted.Count < 2 || !string.Equals(hosted[0], page.Name, StringComparison.OrdinalIgnoreCase))
-			{
-				return null;
-			}
-
-			int index = this._pageLocaleKeys.FindIndex(k => string.Equals(k, hosted[1], StringComparison.OrdinalIgnoreCase));
-			return index < 0 ? null : this._pages[index];
-		}
-
-		// The first page an item hosts for a page asked for: the Overlay page is shown under the Previews page, so the Previews page is put in
-		// front and the Overlay page under it
-		private int HostIndexFor(int index)
-		{
-			int item = this.MenuItemOfPage(index);
-			IReadOnlyList<string> hosted = item < 0 ? Array.Empty<string>() : SettingsShell.HostedBy(item);
-			if (hosted.Count == 0)
-			{
-				return index;
-			}
-
-			int firstIndex = this._pageLocaleKeys.FindIndex(k => string.Equals(k, hosted[0], StringComparison.OrdinalIgnoreCase));
-			return firstIndex < 0 ? index : firstIndex;
-		}
-
-		private void HideCompanionPage()
-		{
-			UserControl companion = this._companionPage;
-			this._companionPage = null;
-			if (companion != null)
-			{
-				companion.Visible = false;
-				this.LeftPage(companion);
 			}
 		}
 

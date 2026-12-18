@@ -140,16 +140,6 @@ namespace EveOPreview.Presenters
 			using IDisposable push = this.PushingToView();
 			switch (pageName)
 			{
-				case "ThumbnailTabPage":
-					this.PushPreviewsToView();
-					break;
-				case "OverlayTabPage":
-					this.PushOverlayToView();
-					break;
-				case MainForm.ProfileGeneralTab:
-				case "HotkeysTabPage":
-					this.PushProfileGeneralToView();
-					break;
 				case "CharactersTabPage":
 					this.PushCycleGroupsToView();
 					this.PushCharactersToView();

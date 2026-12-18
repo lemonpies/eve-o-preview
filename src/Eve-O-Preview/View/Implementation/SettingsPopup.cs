@@ -1,5 +1,4 @@
 using System;
-using System.Drawing;
 using System.Windows.Forms;
 using EveOPreview.View.Controls;
 
@@ -44,17 +43,6 @@ namespace EveOPreview.View
 			{
 				this.PerformLayout();
 			}
-		}
-
-		// A card as large as its content and its inner padding and title need (a card's inner area depends on its own size, so it
-		// is sized by this and not by AutoSize); again when the content changes size
-		protected static void SizeCardAround(CardControl card, Control content)
-		{
-			Rectangle inner = card.DisplayRectangle;
-			content.Location = inner.Location;
-			Size need = content.GetPreferredSize(Size.Empty);
-			int pad = inner.Left;
-			card.Size = new Size(Math.Max(need.Width, card.TitleTextWidth) + (2 * pad), inner.Top + need.Height + pad);
 		}
 	}
 }

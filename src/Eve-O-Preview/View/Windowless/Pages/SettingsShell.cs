@@ -78,8 +78,8 @@ namespace EveOPreview.View.Windowless.Pages
 		/// <summary>How long the footer's "clipboard is in use" line stays (08f's notes, D15).</summary>
 		internal const int ClipboardInUseMilliseconds = 5000;
 
-		// What each of the side menu's 8 drawn items hosts until its page is rebuilt (the brief), in the drawn order: the old pages by their
-		// keys in the window (MainForm.RegisterAllPages), one under the other where an item hosts two
+		// What each of the side menu's 8 drawn items hosts until its page is rebuilt (the brief), in the drawn order: the old page by its key
+		// in the window (MainForm.RegisterAllPages), at most one per item
 		private static readonly string[][] Transition =
 		{
 			// General: no old page; the drawn page 01 on its own record's canvas (MainForm.GeneralCanvas.cs)
@@ -164,7 +164,7 @@ namespace EveOPreview.View.Windowless.Pages
 		/// <summary>The search box (view page: shown in the magnifier's place while the search is open).</summary>
 		public SearchBoxElement SearchBox { get; private set; }
 
-		/// <summary>The page host: where an old page stands, or the empty page of an item whose page isn't built yet.</summary>
+		/// <summary>The page host: where an old page stands (the Characters and Setup items).</summary>
 		public Element Host { get; private set; }
 
 		/// <summary>The clock the copy lines' time runs on (ms); a test steps it and calls CheckCopyLine, no test waits (D16).</summary>
@@ -212,7 +212,7 @@ namespace EveOPreview.View.Windowless.Pages
 			return new SettingsShell(canvas, view, buildPage);
 		}
 
-		/// <summary>The old pages a drawn side-menu item hosts until its page is rebuilt, in the order they stand one under the other.</summary>
+		/// <summary>The old page a drawn side-menu item hosts until its page is rebuilt (none or one).</summary>
 		public static IReadOnlyList<string> HostedBy(int item)
 		{
 			return item >= 0 && item < SettingsShell.Transition.Length ? SettingsShell.Transition[item] : Array.Empty<string>();
