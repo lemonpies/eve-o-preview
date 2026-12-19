@@ -101,8 +101,6 @@ namespace EveOPreview.Configuration.Implementation
 
 			this.HideThumbnailsOnLostFocus = false;
 			this.PreventPreviews = false;
-			this.DefaultCoreAffinity = ""; // empty = every logical core (it used to be "11001100": cores 0, 1, 4 and 5 only)
-			this.HideThumbnailsDelay = ThumbnailLimits.HideThumbnailsDelayFixed; // 2 thumbnails refresh cycles (1.0 sec)
 
 			this.ThumbnailSize = new Size(384, 216);
 			this.LockThumbnailSizeRatio = false;
@@ -215,7 +213,6 @@ namespace EveOPreview.Configuration.Implementation
 
 			this.IconName = "";
 
-			this.CoreAffinity = false;
 			this.LoginThumbnailLocation = new Point(5, 5);
 			// Sentinel = "no saved location yet" (off all screens); restored only once set on close.
 			this.MainWindowLocation = new Point(-32000, -32000);

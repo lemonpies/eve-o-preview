@@ -147,30 +147,30 @@ namespace EveOPreview.Services.Implementation
 
 		public IReadOnlyDictionary<GameLogFeature, long> Matched => this._matched;
 
-		// Takes the switches as they are now. What was switched off goes at once. An opted out character's files are not read at all,
-		// and neither is anything with all off: such a file lost its binding, so the lines in between are not replayed (design 1.3).
+		// Takes the switches as they are now. What was switched off goes at once. Nothing is read at all with all off: a file lost its
+		// binding, so the lines in between are not replayed (design 1.3).
 		public void Apply(GameLogHubSettings settings)
 		{
 			this._settings = settings;
 			foreach (ClientState client in this._clients)
 			{
-				foreach (GameLogMarkerKind off in client.Markers.Keys.Where(kind => !settings.IsOn(GameLogHub.FeatureOf(kind), client.Name)).ToList())
+				foreach (GameLogMarkerKind off in client.Markers.Keys.Where(kind => !settings.IsOn(GameLogHub.FeatureOf(kind))).ToList())
 				{
 					client.Markers.Remove(off);
 				}
 
-				if (!settings.IsOn(GameLogFeature.IskCounter, client.Name))
+				if (!settings.IsOn(GameLogFeature.IskCounter))
 				{
 					client.IskTotal = 0;
 					client.HasIsk = false;
 				}
 
-				if (!settings.IsOn(GameLogFeature.RattingIdle, client.Name))
+				if (!settings.IsOn(GameLogFeature.RattingIdle))
 				{
 					client.LastBountyMs = null;
 				}
 
-				if (!this.IsRead(client))
+				if (!settings.AnyOn)
 				{
 					client.LogSystem = null;
 				}
@@ -349,7 +349,7 @@ namespace EveOPreview.Services.Implementation
 		}
 
 		// The client's system name, as its newest log line gave it (design 5), null when there is none. The game log is its one source:
-		// with the system name off, or the character opted out, there is none
+		// with the system name off there is none
 		public string SystemOf(IntPtr window)
 		{
 			ClientState client = this.ClientAt(window);
@@ -358,7 +358,7 @@ namespace EveOPreview.Services.Implementation
 				return null;
 			}
 
-			return this._settings.IsOn(GameLogFeature.SystemName, client.Name) ? client.LogSystem : null;
+			return this._settings.IsOn(GameLogFeature.SystemName) ? client.LogSystem : null;
 		}
 
 		private void Take(ClientState client, IEnumerable<GameLogRead> reads, DateTime nowUtc)
@@ -551,7 +551,7 @@ namespace EveOPreview.Services.Implementation
 		// of another shape ("123.456" or "1.234.567" of a client in another language) is left out of the total, not added wrong
 		private void TakeBounty(ClientState client, string amount)
 		{
-			if (this._settings.IsOn(GameLogFeature.IskCounter, client.Name)
+			if (this._settings.IsOn(GameLogFeature.IskCounter)
 				&& GameLogHub.IskShape.IsMatch(amount)
 				&& decimal.TryParse(amount, NumberStyles.AllowThousands | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out decimal isk))
 			{
@@ -559,7 +559,7 @@ namespace EveOPreview.Services.Implementation
 				client.HasIsk = true;
 			}
 
-			if (this._settings.IsOn(GameLogFeature.RattingIdle, client.Name))
+			if (this._settings.IsOn(GameLogFeature.RattingIdle))
 			{
 				client.LastBountyMs = this._clock.Milliseconds;
 			}
@@ -569,7 +569,7 @@ namespace EveOPreview.Services.Implementation
 		// marker that is on always shows
 		private void Show(ClientState client, GameLogMarkerKind kind)
 		{
-			if (this._settings.IsOn(GameLogHub.FeatureOf(kind), client.Name))
+			if (this._settings.IsOn(GameLogHub.FeatureOf(kind)))
 			{
 				client.Markers[kind] = new ActiveMarker { ReadAtMs = this._clock.Milliseconds, Life = GameLogHub.LifeOf(kind), Serial = ++this._serial };
 			}
@@ -640,18 +640,13 @@ namespace EveOPreview.Services.Implementation
 			}
 		}
 
-		private bool IsRead(ClientState client)
-		{
-			return this._settings.AnyOn && !this._settings.IsOptedOut(client.Name);
-		}
-
 		// What the reader binds to. When that changed it binds again at once, without a listing: until then it would read for a
 		// character the client no longer has (design 1.3). The names go by the first client of a name, as the reader's do.
 		private void UpdateReaderClients()
 		{
 			this._byName.Clear();
 			List<GameLogClient> readerClients = new List<GameLogClient>();
-			foreach (ClientState client in this._clients.Where(this.IsRead))
+			foreach (ClientState client in this._settings.AnyOn ? this._clients : Enumerable.Empty<ClientState>())
 			{
 				readerClients.Add(client.Reader);
 				string name = client.Name.Trim();

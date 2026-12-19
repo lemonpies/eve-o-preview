@@ -9,8 +9,7 @@ using EveOPreview.View;
 namespace EveOPreview.Presenters
 {
 	// The game log's settings (game-log design 4.1). The thumbnail manager takes them up at its next refresh: it starts the reader, stops
-	// it or gives the hub the new switches (ThumbnailManager.GameLog.cs). The per-character opt out is the app settings', so it holds in
-	// every profile and an imported or exported profile doesn't carry it
+	// it or gives the hub the new switches (ThumbnailManager.GameLog.cs)
 	public partial class MainFormPresenter
 	{
 		private void InitGameLog()

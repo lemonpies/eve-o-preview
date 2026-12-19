@@ -288,18 +288,16 @@ namespace EveOPreview.Services
 		public bool IsOtherProgram { get; }
 	}
 
-	// The switches the hub works by, as plain input (ThumbnailManager.GameLog.cs reads them from the settings). The opt
-	// out is of a whole character, and names compare trimmed and in any case, as a Listener does (design 1.3).
+	// The switches the hub works by, as plain input (ThumbnailManager.GameLog.cs reads them from the settings). They are the
+	// same for every character.
 	public sealed class GameLogHubSettings
 	{
 		private readonly HashSet<GameLogFeature> _features;
-		private readonly HashSet<string> _optedOut;
 
-		public GameLogHubSettings(bool mainSwitch, IEnumerable<GameLogFeature> features, IEnumerable<string> optedOutCharacters)
+		public GameLogHubSettings(bool mainSwitch, IEnumerable<GameLogFeature> features)
 		{
 			this.MainSwitch = mainSwitch;
 			this._features = new HashSet<GameLogFeature>(features);
-			this._optedOut = new HashSet<string>(optedOutCharacters.Select(name => name.Trim()), StringComparer.OrdinalIgnoreCase);
 		}
 
 		public bool MainSwitch { get; }
@@ -310,17 +308,12 @@ namespace EveOPreview.Services
 		// The same switches: the runner reads at once when they changed, even while it leaves its polls out (design 1.5)
 		public bool SameAs(GameLogHubSettings other)
 		{
-			return (other != null) && (this.MainSwitch == other.MainSwitch) && this._features.SetEquals(other._features) && this._optedOut.SetEquals(other._optedOut);
+			return (other != null) && (this.MainSwitch == other.MainSwitch) && this._features.SetEquals(other._features);
 		}
 
-		public bool IsOptedOut(string character)
+		public bool IsOn(GameLogFeature feature)
 		{
-			return this._optedOut.Contains(character.Trim());
-		}
-
-		public bool IsOn(GameLogFeature feature, string character)
-		{
-			return this.MainSwitch && this._features.Contains(feature) && !this.IsOptedOut(character);
+			return this.MainSwitch && this._features.Contains(feature);
 		}
 	}
 }

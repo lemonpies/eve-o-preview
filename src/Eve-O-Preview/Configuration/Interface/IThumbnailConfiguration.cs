@@ -74,9 +74,7 @@ namespace EveOPreview.Configuration
 		bool EnablePerClientThumbnailLayouts { get; set; }
 
 		bool PreventPreviews { get; set; }
-		string DefaultCoreAffinity { get; set; }
 		bool HideThumbnailsOnLostFocus { get; set; }
-		int HideThumbnailsDelay { get; set; }
 
 		Size ThumbnailSize { get; set; }
 		bool LockThumbnailSizeRatio { get; set; }
@@ -98,7 +96,6 @@ namespace EveOPreview.Configuration
 		bool ShowThumbnailFrames { get; set; }
 		bool LockThumbnailLocation { get; set; }
 		bool ThumbnailSnapToGrid { get; set; }
-		bool CoreAffinity { get; set; }
 
 		bool EnableActiveClientHighlight { get; set; }
 		Color ActiveClientHighlightColor { get; set; }

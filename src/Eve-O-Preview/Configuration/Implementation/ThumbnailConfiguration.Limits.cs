@@ -35,7 +35,7 @@ namespace EveOPreview.Configuration.Implementation
 		#region Hide Delay
 		// How long the previews wait before they are hidden, for Hide previews when EVE client is not active and the hide-all hotkey,
 		// in preview refresh timer ticks: 2 ticks, 1.0 second at the default refresh period (RefreshPeriodDefault, 500 ms). It is fixed
-		// (the settings window has no control for it, and ApplyRestrictions replaces the HideThumbnailsDelay a profile holds with it), so
+		// and no profile key (an older profile's HideThumbnailsDelay loads without error, is ignored and is left out on the next save), so
 		// that a quick switch to another window and back does not hide the previews and show them again
 		public const int HideThumbnailsDelayFixed = 2;
 		#endregion
