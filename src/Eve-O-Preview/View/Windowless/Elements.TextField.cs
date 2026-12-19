@@ -31,7 +31,10 @@ namespace EveOPreview.View.Windowless
 		public const float TwoLines = 1.7f;
 
 		private readonly HiddenTextBox _box;
-		private readonly Timer _blink;
+
+		// The caret's blink: made when the box first gets the focus, disposed when the field leaves its canvas (a table row made again leaves
+		// none running behind it) and made again if it comes back
+		private Timer _blink;
 		private bool _caretOn = true;
 		private int _anchor;
 		private bool _dragging;
@@ -68,16 +71,17 @@ namespace EveOPreview.View.Windowless
 			this._box.KeyHandled += this.AfterKey;
 			this._box.GotFocus += (sender, e) => this.StartBlink();
 			this._box.LostFocus += (sender, e) => this.StopBlink();
-			this._blink = new Timer { Interval = Math.Max(100, SystemInformation.CaretBlinkTime) };
-			this._blink.Tick += (sender, e) =>
-			{
-				this._caretOn = !this._caretOn;
-				this.Invalidate();
-			};
 		}
 
 		/// <summary>Raised when the text changes.</summary>
 		public event EventHandler ValueChanged;
+
+		/// <summary>
+		/// Enter in the box, for its page (03's Label cell, 04's Name box, the Add character dialog's boxes): true when the page took it, so
+		/// Enter stops there and is not the window's accept; false, or none set, lets Enter go on to the accept. Enter never reaches the hidden
+		/// box's own KeyDown: the canvas takes it first (ProcessDialogKey, Canvas.PressKey)
+		/// </summary>
+		internal Func<bool> EnterPressed { get; set; }
 
 		public override ElementKind Kind => ElementKind.TextField;
 
@@ -130,6 +134,12 @@ namespace EveOPreview.View.Windowless
 
 		internal override Control HiddenControl => this._box;
 
+		// Enter: the page's, where it takes it (EnterPressed)
+		internal override bool EnterKey()
+		{
+			return this.EnterPressed?.Invoke() ?? false;
+		}
+
 		public override bool Focusable => true;
 
 		public override AccessibleRole Role => AccessibleRole.Text;
@@ -155,7 +165,8 @@ namespace EveOPreview.View.Windowless
 
 		protected override void Detached()
 		{
-			this._blink.Stop();
+			this._blink?.Dispose();
+			this._blink = null;
 		}
 
 		internal override void PlaceControl(Control control, Rectangle device, float scale)
@@ -171,7 +182,7 @@ namespace EveOPreview.View.Windowless
 		private void ShowCaretNow()
 		{
 			this._caretOn = true;
-			if (this._blink.Enabled)
+			if (this._blink != null && this._blink.Enabled)
 			{
 				this._blink.Stop();
 				this._blink.Start();
@@ -185,6 +196,16 @@ namespace EveOPreview.View.Windowless
 			this._caretOn = true;
 			if (SystemInformation.CaretBlinkTime > 0)
 			{
+				if (this._blink == null)
+				{
+					this._blink = new Timer { Interval = Math.Max(100, SystemInformation.CaretBlinkTime) };
+					this._blink.Tick += (sender, e) =>
+					{
+						this._caretOn = !this._caretOn;
+						this.Invalidate();
+					};
+				}
+
 				this._blink.Start();
 			}
 
@@ -193,7 +214,7 @@ namespace EveOPreview.View.Windowless
 
 		private void StopBlink()
 		{
-			this._blink.Stop();
+			this._blink?.Stop();
 			this.Invalidate();
 		}
 

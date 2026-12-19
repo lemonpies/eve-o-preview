@@ -350,6 +350,12 @@ namespace EveOPreview.View.Windowless.Pages
 
 			// The Name box (B36): Enter or leaving it renames, Esc puts the shown name back
 			this._nameField.ValueChanged += (sender, e) => this._nameTyped = !this._quiet;
+			// Enter reaches the field from the canvas, never the box's KeyDown (Elements.TextField EnterPressed)
+			this._nameField.EnterPressed = () =>
+			{
+				this.CommitName();
+				return true;
+			};
 			this._nameField.Box.KeyDown += (sender, e) =>
 			{
 				if (e.KeyCode == Keys.Enter)
@@ -697,6 +703,8 @@ namespace EveOPreview.View.Windowless.Pages
 			// that draws the App pill (the members record's excerpts), both by the row that draws both
 			this.Members.SetRows(members.Select((member, i) => new TableRow(member.Title, "{1}⋮⋮{/1}" + (i + 1).ToString(System.Globalization.CultureInfo.InvariantCulture))
 			{
+				// the name shown from the row's first layout (WireMemberRows keeps it)
+				NameText = member.Name,
 				Offline = !member.Online,
 				Statuses = new[] { member.Application ? CycleGroupsPage.AppPillRow : null, this.OtherGroupsOf(member.Title).Count > 0 ? CycleGroupsPage.AlsoInRow : null }
 					.Where(s => s != null).ToList(),
@@ -730,7 +738,8 @@ namespace EveOPreview.View.Windowless.Pages
 					continue;
 				}
 
-				LabelElement name = this.Members.Cell<LabelElement>(title, 1);
+				// the name cell's name label (.tx), never its status badge (as the Characters page finds its rows' names)
+				LabelElement name = row.Descendants().OfType<LabelElement>().FirstOrDefault(CycleGroupsPage.IsNameLabel);
 				string shown = this.ClientOf(title).Name;
 				if (name != null && name.Text != shown)
 				{
@@ -760,6 +769,13 @@ namespace EveOPreview.View.Windowless.Pages
 				this.WireOnce(buttons[1], () => this.Raise(() => this.MemberMoved?.Invoke(title, 1)));
 				this.WireOnce(buttons[2], () => this.Raise(() => this.MemberRemoved?.Invoke(title)));
 			}
+		}
+
+		// A runtime row's name label: its node's own name without its row is tx ("tbox@…~title/tx#3")
+		private static bool IsNameLabel(LabelElement label)
+		{
+			string own = label.Name.Substring(label.Name.LastIndexOf('/') + 1);
+			return own == "tx" || own.StartsWith("tx#", StringComparison.Ordinal);
 		}
 
 		private void WireOnce(ButtonElement button, Action act)
