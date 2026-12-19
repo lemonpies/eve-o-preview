@@ -72,6 +72,10 @@ namespace EveOPreview.Configuration
 			// General at every start. Left out when null, so a save never writes the key
 			[JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
 			public string LastPage { get; set; }
+			// Legacy key (the app-wide switch for advanced options, which is gone): read past so an old file's key is not kept as an unknown
+			// one and written back; never written, so it is left out when null
+			[JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
+			public bool? ShowAdvancedOptions { get; set; }
 			// The keys this version doesn't know (written by a newer EVE-O): kept and written back, so running an older version
 			// doesn't drop them
 			[JsonExtensionData]
