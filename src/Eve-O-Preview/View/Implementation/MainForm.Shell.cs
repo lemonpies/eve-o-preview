@@ -99,25 +99,45 @@ namespace EveOPreview.View
 			this.MenuItemChosen(forward ? ((current + 1) % count) : ((current - 1 + count) % count));
 		}
 
+		// The saved placement at the start: a saved size that is the shell's is the automatic one, which a later language or scale still changes
 		public void RestoreWindowPlacement(Point location, Size size, bool minimized)
 		{
-			// Restore size if valid, clamped to minimums and screen bounds
+			this.RestoreWindowPlacement(location, size, minimized, size == this.ShellWindowSize());
+		}
+
+		// preserveAutomatic: the size set here is not the player's (the window recreated on a theme change keeps the size it had, and whether
+		// the player chose it); otherwise a clamped size would count as the player's resize
+		private void RestoreWindowPlacement(Point location, Size size, bool minimized, bool preserveAutomatic)
+		{
+			bool visible = IsLocationVisible(location);
+
+			// Restore size if valid, clamped to minimums and screen bounds: the screen the window goes to, or the primary screen where the
+			// saved place is on no screen any more (a monitor unplugged) and the window stays where Windows puts it
 			if (size.Width > 0 && size.Height > 0)
 			{
 				int targetWidth = Math.Max(this.MinimumSize.Width, size.Width);
 				int targetHeight = Math.Max(this.MinimumSize.Height, size.Height);
 
-				Screen currentScreen = Screen.FromPoint(location);
+				Screen currentScreen = visible ? Screen.FromPoint(location) : Screen.PrimaryScreen;
 				if (currentScreen != null)
 				{
 					targetWidth = Math.Min(targetWidth, currentScreen.WorkingArea.Width);
 					targetHeight = Math.Min(targetHeight, currentScreen.WorkingArea.Height);
 				}
 
-				this.Size = new Size(targetWidth, targetHeight);
+				bool wasUpdating = this._updatingAutomaticWindowSize;
+				this._updatingAutomaticWindowSize = wasUpdating || preserveAutomatic;
+				try
+				{
+					this.Size = new Size(targetWidth, targetHeight);
+				}
+				finally
+				{
+					this._updatingAutomaticWindowSize = wasUpdating;
+				}
 			}
 
-			if (IsLocationVisible(location))
+			if (visible)
 			{
 				this.StartPosition = FormStartPosition.Manual;
 				this.Location = location;
@@ -148,7 +168,7 @@ namespace EveOPreview.View
 			this.SuspendLayout();
 			// The window and the canvases in it (MainForm.ThemingHandles.cs)
 			int handles = MainForm.RemakeHandles(this);
-			this.RestoreWindowPlacement(loc, sz, minimized);
+			this.RestoreWindowPlacement(loc, sz, minimized, preserveAutomatic: true);
 			if (MainForm.NeedsDarkThemeFallback())
 			{
 				if (this.IsEffectiveDarkTheme())

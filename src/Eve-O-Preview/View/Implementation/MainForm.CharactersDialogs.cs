@@ -111,7 +111,8 @@ namespace EveOPreview.View
 					};
 					dialog.FileBringInClicked = (titles, alsoSettings) => this.CharacterFileBringInRequested?.Invoke(titles, alsoSettings);
 					dialog.NameAdded = name => this.CharacterAddRequested?.Invoke(name);
-					dialog.Dialog.ShowOver(this.ModalWindowToOpenOver(null) ?? this);
+					// Over the modal window up, never over itself (ModalWindowToOpenOver knows it as open now)
+					dialog.Dialog.ShowOver(this.ModalWindowToOpenOver(dialog.Dialog) ?? this);
 				}
 				finally
 				{

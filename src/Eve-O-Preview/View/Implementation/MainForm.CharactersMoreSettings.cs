@@ -78,7 +78,8 @@ namespace EveOPreview.View
 						this._moreSettings.Canvas.FocusElement(target);
 					}
 
-					dialog.ShowOver(this.ModalWindowToOpenOver(null) ?? this);
+					// Over the modal window up, never over itself (ModalWindowToOpenOver knows it as open now)
+					dialog.ShowOver(this.ModalWindowToOpenOver(dialog) ?? this);
 				}
 				finally
 				{

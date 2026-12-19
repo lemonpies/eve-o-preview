@@ -23,10 +23,11 @@ namespace EveOPreview.View
 			this.NoteUserResize();
 		}
 
-		// A size the window took that is not the shell's, after it was built and not set by the window itself, is the player's
+		// A size the window took that is not the shell's, after it was built and not set by the window itself, is the player's. Only in the
+		// normal state: a minimized window's size (0 x 0 or the taskbar's) is never one the player chose
 		private void NoteUserResize()
 		{
-			if (!this._initialized || this._updatingAutomaticWindowSize)
+			if (!this._initialized || this._updatingAutomaticWindowSize || this.WindowState != FormWindowState.Normal)
 			{
 				return;
 			}

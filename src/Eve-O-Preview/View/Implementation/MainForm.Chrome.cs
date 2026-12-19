@@ -13,6 +13,8 @@ namespace EveOPreview.View
 		public const int ResizeBorderLogicalPx = 6;
 		public const int WM_NCCALCSIZE = 0x0083;
 		public const int WM_NCHITTEST = 0x0084;
+		public const int WM_NCPAINT = 0x0085;
+		public const int WM_NCACTIVATE = 0x0086;
 		public const int WM_NCLBUTTONDBLCLK = 0x00A3;
 		public const int WM_NCRBUTTONUP = 0x00A5;
 		public const int WM_SYSCOMMAND = 0x0112;
@@ -383,6 +385,24 @@ namespace EveOPreview.View
 			if (m.Msg == WM_NCCALCSIZE)
 			{
 				// Suppress the standard non-client frame and title bar while keeping WS_THICKFRAME in GWL_STYLE
+				m.Result = IntPtr.Zero;
+				return true;
+			}
+
+			// Windows 10 ignores DWMWA_BORDER_COLOR, so with WS_THICKFRAME DefWindowProc paints a 1 px white or grey frame line over the
+			// borderless window as it loses or gains the activation (WM_NCACTIVATE) and when the frame is repainted (WM_NCPAINT). WM_NCCALCSIZE
+			// gives the whole window to the client, so there is no frame to paint: WM_NCACTIVATE runs on with lParam -1 (DefWindowProc updates
+			// the activation without repainting the frame; Activated and Deactivate come from WM_ACTIVATE), WM_NCPAINT is taken. A minimized
+			// window keeps both as Windows has them
+			bool borderlessShown = this.FormBorderStyle == FormBorderStyle.None && this.WindowState != FormWindowState.Minimized;
+			if (m.Msg == WM_NCACTIVATE && borderlessShown)
+			{
+				m.LParam = new IntPtr(-1);
+				return false;
+			}
+
+			if (m.Msg == WM_NCPAINT && borderlessShown)
+			{
 				m.Result = IntPtr.Zero;
 				return true;
 			}

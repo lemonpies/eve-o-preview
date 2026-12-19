@@ -20,6 +20,7 @@ namespace EveOPreview.View
 			{
 				// The window torn down lays out no more
 				this.SuspendLayout();
+				this.StopFollowingWindowsTheme();
 				this.DisposeChrome();
 				if (components != null)
 				{
