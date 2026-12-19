@@ -83,7 +83,7 @@ namespace EveOPreview.View
 
 		// Test seam: says whether the files and logs window counts as shown (null: its handle is created and it is visible). The window is
 		// never shown in a test
-		internal Func<FilesAndLogsForm, bool> FilesWindowShownCheck = null;
+		internal Func<Form, bool> FilesWindowShownCheck = null;
 
 		// Test seam: takes the place of ShowDialog, with the dialog and the window it was to open over. null: ShowDialog
 		internal Func<DialogBase, Form, DialogResult> ModalDialogSeam = null;
@@ -100,13 +100,13 @@ namespace EveOPreview.View
 				return import;
 			}
 
-			WizardForm wizard = this._wizard;
+			Form wizard = this._wizard?.Dialog;
 			if ((wizard != null) && !this._wizardAwaitingShow && !wizard.IsDisposed && !ReferenceEquals(wizard, dialog))
 			{
 				return wizard;
 			}
 
-			FilesAndLogsForm files = this._filesAndLogsWindow;
+			Form files = this._filesAndLogsWindow?.Dialog;
 			return ((files != null) && !files.IsDisposed && !ReferenceEquals(files, dialog)
 				&& ((this.FilesWindowShownCheck != null) ? this.FilesWindowShownCheck(files) : (files.IsHandleCreated && files.Visible))) ? files : null;
 		}
@@ -125,10 +125,6 @@ namespace EveOPreview.View
 			}
 
 			HotkeyInputControl.SetNoKeyMessageHost(dialog, this.ShowHotkeyNoKeyDetected);
-			if (ReferenceEquals(dialog, this._wizard))
-			{
-				this._wizardAwaitingShow = false;
-			}
 
 			try
 			{
@@ -444,13 +440,11 @@ namespace EveOPreview.View
 		// its own window, so nothing depends on it. No hook names a window by hand: a language change reads ReapplyLookOnLanguage
 		internal IReadOnlyList<KeptOpenWindow> KeptOpenWindows => this._keptOpenWindows ??= new[]
 		{
-			// The Preferences and look window shows the theme and takes its look from the palette
-			new KeptOpenWindow(() => this._preferencesWindow, SettingControlEntry.PreferencesWindow, () => this._preferencesWindow?.ReapplyLook(), KeptOpenWindow.LanguageLook.WithLanguageHook),
-			// The EVE-O files and logs window: its one setting, debug mode, has no registry setter, so the window attaches its reset menu
-			// itself when it is made (AttachDebugModeResetMenu) and names no reset window here
-			new KeptOpenWindow(() => this._filesAndLogsWindow, null, () => this._filesAndLogsWindow?.ReapplyLook(), KeptOpenWindow.LanguageLook.WithLanguageHook),
-			// The setup wizard's Start screen picks the theme, and the tray's toggle can change it under the open wizard
-			new KeptOpenWindow(() => this._wizard, null, () => this._wizard?.ReapplyLook())
+			// The Setup page's Eve-O-Preview files and logs window, a drawn dialog: closed with the main window; it draws in the palette it was
+			// made in and has no reset menu (none is drawn)
+			new KeptOpenWindow(() => this._filesAndLogsWindow?.Dialog),
+			// The setup wizard, a drawn window: closed with the main window; its Step 1 draws the step again in a theme it picks
+			new KeptOpenWindow(() => this._wizard?.Dialog)
 		};
 
 		// Closes or cancels any open or pending popup or prompt of the settings window when the main window itself is closing

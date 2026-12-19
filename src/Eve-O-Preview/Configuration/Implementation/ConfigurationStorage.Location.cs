@@ -178,7 +178,7 @@ namespace EveOPreview.Configuration.Implementation
 		// the Profiles folder there (never over a file already there, nothing moved or deleted). It takes effect at the next
 		// start. Refused, with nothing changed, when the exe folder already holds profiles (the next start would load those
 		// and leave the AppData ones behind: the caller asks the user) or cannot be written
-		internal static PortableResult TryEnablePortable(string exeDirectory, string appDataProfilesDirectory)
+		internal static PortableResult TryEnablePortable(string exeDirectory, string appDataProfilesDirectory, bool replace = false)
 		{
 			string exeProfilesDir = Path.Combine(exeDirectory, PROFILES_FOLDER_NAME);
 			bool profilesFolderExisted = Directory.Exists(exeProfilesDir);
@@ -188,11 +188,28 @@ namespace EveOPreview.Configuration.Implementation
 			}
 
 			// Any EVE-O file counts, not only *.json: a stale pointer, profile-hotkeys or client record there would win over the
-			// copy from AppData at the next start (CopyProfileFiles never overwrites)
-			if (Directory.EnumerateFiles(exeProfilesDir, "*" + PROFILE_FILE_EXTENSION).Any()
-				|| new[] { ACTIVE_PROFILE_POINTER_NAME, PROFILE_HOTKEYS_NAME, CLIENT_RECORD_NAME }.Any(name => File.Exists(Path.Combine(exeProfilesDir, name))))
+			// copy from AppData at the next start (CopyProfileFiles never overwrites). The player's yes to the wizard's question
+			// (replace) deletes them first, which can't be undone: one that stays refuses the copy as a failed one
+			List<string> present = ExeProfileFiles(exeProfilesDir);
+			if (present.Count > 0)
 			{
-				return PortableResult.ExeFolderHasProfiles;
+				if (!replace)
+				{
+					return PortableResult.ExeFolderHasProfiles;
+				}
+
+				foreach (string path in present)
+				{
+					try
+					{
+						File.Delete(path);
+					}
+					// Held open or refused: nothing more is touched, and the caller says the copy failed
+					catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is SecurityException)
+					{
+						return PortableResult.CopyFailed;
+					}
+				}
 			}
 
 			string markerPath = Path.Combine(exeDirectory, PORTABLE_MARKER_NAME);
@@ -291,6 +308,27 @@ namespace EveOPreview.Configuration.Implementation
 			}
 		}
 
+		// The EVE-O files in a Profiles folder: its profiles, the active-profile pointer, the profile hotkeys and the client record
+		private static List<string> ExeProfileFiles(string profilesDirectory)
+		{
+			if (!Directory.Exists(profilesDirectory))
+			{
+				return new List<string>();
+			}
+
+			return Directory.EnumerateFiles(profilesDirectory, "*" + PROFILE_FILE_EXTENSION)
+				.Concat(new[] { ACTIVE_PROFILE_POINTER_NAME, PROFILE_HOTKEYS_NAME, CLIENT_RECORD_NAME }.Select(name => Path.Combine(profilesDirectory, name)).Where(File.Exists))
+				.ToList();
+		}
+
+		// The profiles already in the Profiles folder next to the exe, by name (the wizard's question names them before they are replaced)
+		public IReadOnlyList<string> PortableProfileNames()
+		{
+			string folder = Path.Combine(GetExeDirectory(), PROFILES_FOLDER_NAME);
+			return ExeProfileFiles(folder).Where(path => path.EndsWith(PROFILE_FILE_EXTENSION, StringComparison.OrdinalIgnoreCase))
+				.Select(Path.GetFileNameWithoutExtension).OrderBy(name => name, StringComparer.OrdinalIgnoreCase).ToList();
+		}
+
 		private static void TryDeleteFile(string path)
 		{
 			try
@@ -307,9 +345,9 @@ namespace EveOPreview.Configuration.Implementation
 		// that only took effect at the next start would lose every later write). The AppData copy is left as it was and the
 		// app-settings file stays in AppData. Every path is built per call from Program.UseAppdata, so the profile files, the
 		// active-profile pointer, the profile hotkeys and the client record all follow. On the window thread
-		public PortableResult EnablePortable()
+		public PortableResult EnablePortable(bool replace = false)
 		{
-			PortableResult result = TryEnablePortable(GetExeDirectory(), this.GetProfilesDirectory());
+			PortableResult result = TryEnablePortable(GetExeDirectory(), this.GetProfilesDirectory(), replace);
 			if (result == PortableResult.Done)
 			{
 				Program.UseAppdata = false;

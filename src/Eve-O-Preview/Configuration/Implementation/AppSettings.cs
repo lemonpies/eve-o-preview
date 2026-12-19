@@ -14,7 +14,7 @@ using Newtonsoft.Json.Linq;
 namespace EveOPreview.Configuration
 {
 	// The settings that are for the whole of EVE-O, not for a profile (client-identity design 2.8, 3.9, 3.10): application preferences
-	// (Theme, ShowAdvancedOptions, SetupWizardShown, ImportedCharacters; LastPage is a legacy key, read so old files
+	// (Theme, SetupWizardShown, ImportedCharacters; LastPage is a legacy key, read so old files
 	// load, never written), whether to tell login screens
 	// apart by the EVE launcher's log, and what that route learned (LauncherIdentityStore: which character ids are which names,
 	// which characters belong to which account). One small JSON file in %APPDATA%\EVE-O Preview, with a name that doesn't end in .json
@@ -42,7 +42,6 @@ namespace EveOPreview.Configuration
 			public string AppVersion { get; set; }
 			[JsonConverter(typeof(LenientEnumConverter))]
 			public AppTheme Theme { get; set; } = AppTheme.Dark;
-			public bool ShowAdvancedOptions { get; set; } = true;
 			public bool TellLoginScreensApart { get; set; }
 			public bool LauncherBackfillDone { get; set; }
 			public bool CheckForUpdates { get; set; } = true;
@@ -73,6 +72,10 @@ namespace EveOPreview.Configuration
 			// General at every start. Left out when null, so a save never writes the key
 			[JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
 			public string LastPage { get; set; }
+			// Legacy key (the app-wide switch for advanced options, which is gone): read past so an old file's key is not kept as an unknown
+			// one and written back; never written, so it is left out when null
+			[JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
+			public bool? ShowAdvancedOptions { get; set; }
 			// The keys this version doesn't know (written by a newer EVE-O): kept and written back, so running an older version
 			// doesn't drop them
 			[JsonExtensionData]
@@ -115,20 +118,6 @@ namespace EveOPreview.Configuration
 			{
 				this._theme = value;
 				this._themeSet = true;
-			}
-		}
-
-		private bool _showAdvancedOptions = true;
-		private bool _showAdvancedSet;
-
-		// The app-wide switch to show expert/advanced options across all pages. On by default (a file saved with Off keeps it)
-		public bool ShowAdvancedOptions
-		{
-			get => this._showAdvancedOptions;
-			set
-			{
-				this._showAdvancedOptions = value;
-				this._showAdvancedSet = true;
 			}
 		}
 
@@ -509,7 +498,6 @@ namespace EveOPreview.Configuration
 				CreatedByVersion = this._createdByVersion,
 				AppVersion = AppVersionStamp.Current,
 				Theme = this.Theme,
-				ShowAdvancedOptions = this.ShowAdvancedOptions,
 				TellLoginScreensApart = this.TellLoginScreensApart,
 				LauncherBackfillDone = this.LauncherBackfillDone,
 				DisableGameLogFeatures = this.DisableGameLogFeatures,
@@ -552,7 +540,6 @@ namespace EveOPreview.Configuration
 				// What the file says, none when it has none: a file that predates the key is not given one
 				settings._createdByVersion = data.CreatedByVersion;
 				settings._theme = data.Theme;
-				settings._showAdvancedOptions = data.ShowAdvancedOptions;
 				settings.TellLoginScreensApart = data.TellLoginScreensApart;
 				settings._checkboxSet = false;
 				settings.LauncherBackfillDone = data.LauncherBackfillDone;
@@ -653,11 +640,6 @@ namespace EveOPreview.Configuration
 			if (!this._themeSet)
 			{
 				this._theme = older._theme;
-			}
-
-			if (!this._showAdvancedSet)
-			{
-				this._showAdvancedOptions = older._showAdvancedOptions;
 			}
 
 			this.LauncherBackfillDone |= older.LauncherBackfillDone;

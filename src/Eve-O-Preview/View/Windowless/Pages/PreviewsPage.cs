@@ -250,15 +250,35 @@ namespace EveOPreview.View.Windowless.Pages
 			this.ShowStates();
 		}
 
-		// The picked file's box from its record (PageFromData.Attach), hidden until a file is picked; its x named for a screen reader (719ea396ad)
+		// The picked file's box from its record (PageFromData.Attach), hidden until a file is picked; its x named for a screen reader (719ea396ad).
+		// The box takes the room this page's Overwrite row leaves beyond the record's (the wizard's Step 5 draws the row wider than the Previews
+		// page): its file name grows by it and the x keeps its place at the box's end, as in the record
 		private void AttachPickedFile()
 		{
-			ElementData donor = LayoutData.Load(PreviewsPage.PickedFileRecord).View("excerpt-1").Elements.First(e => e.Key == PreviewsPage.PickedFileBox);
+			ElementData drawn = LayoutData.Load(PreviewsPage.PickedFileRecord).View("excerpt-1").Elements.First(e => e.Key == PreviewsPage.PickedFileBox);
+			ElementData row = this.View.Elements.First(e => e.Key == PreviewsPage.OverwriteRow);
+			float more = PreviewsPage.RoomIn(row, null) - PreviewsPage.RoomIn(drawn.Parent, drawn);
+			ElementData donor = ViewStates.Copy(drawn);
+			ElementData name = donor.Children.First(c => c.Grow > 0f);
+			donor.BoxValues[2] += more;
+			name.BoxValues[2] += more;
+			foreach (ElementData after in donor.Children.Skip(donor.Children.IndexOf(name) + 1))
+			{
+				TableRows.Move(after, more, 0f);
+			}
+
+			donor.Link(null);
 			this._pickedFile = PageFromData.Attach(this.Canvas, this.Built, donor, PreviewsPage.OverwriteRow, PreviewsPage.FileLabel);
 			this._pickedFileName = this._pickedFile.Descendants().OfType<LabelElement>().First();
 			this._clearFileButton = this._pickedFile.Descendants().OfType<ButtonElement>().First();
 			this._clearFileButton.ScreenReaderName = this.Row("719ea396ad");
 			this._clearFileButton.Clicked += (sender, e) => this.Raise(() => this.ClearFileClicked?.Invoke());
+		}
+
+		// A row's width less its children's, one left out (the record's row holds the picked file's box; the page's doesn't)
+		private static float RoomIn(ElementData row, ElementData leftOut)
+		{
+			return row.Box.Width - row.Children.Where(c => c != leftOut).Sum(c => c.Box.Width);
 		}
 
 		/// <summary>Shows the picked image's file name in its box, or hides the box when none is picked (empty).</summary>

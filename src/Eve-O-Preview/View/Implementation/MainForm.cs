@@ -35,14 +35,12 @@ namespace EveOPreview.View
 
 			InitializeComponent();
 
-			this.InitStartPage();
 			this.InitShell();
 			this.RegisterAllPages();
 			this.InitThemeControls();
 			this.InitTrayMenu();
 			// A hotkey box's "no key was detected" message
 			HotkeyInputControl.SetNoKeyMessageHost(this, this.ShowHotkeyNoKeyDetected);
-			this._builtPages.Add("GeneralTabPage");
 			this._initialized = true;
 		}
 
@@ -313,10 +311,8 @@ namespace EveOPreview.View
 		{
 			LocalizationExtensions.ApplyLocalization(this);
 			this.LocalizePages();
-			this.RefreshBuiltPageTexts();
 			this.RefreshShellLanguage();
 			this.RefreshChromeLocalization();
-			this.RefreshStartToolTips();
 			foreach (KeptOpenWindow kept in this.KeptOpenWindows)
 			{
 				if (kept.ReapplyLookOnLanguage == KeptOpenWindow.LanguageLook.WithLanguageHook)

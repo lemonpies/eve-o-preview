@@ -318,13 +318,23 @@ namespace EveOPreview.View.Windowless
 		{
 			get
 			{
-				// 07's cell "×" is 11 px (GridCell.ClearScale); 03's cell and the key box ink the full cross
-				float scale = this.Cell != null && this.Cell.Is07 ? GridCell.ClearScale : 1f;
-				float width = IconRegistry.CrossWidth * scale;
-				float height = IconRegistry.CrossHeight * scale;
-				return new RectangleF(this.Bounds.Right - this.SideInset - width, this.Bounds.Top + ((this.Bounds.Height - height) / 2f), width, height);
+				// every cell's "×" and the key box's ink the full cross (07's .hx box is as wide as 03's, 6.44 px)
+				float width = IconRegistry.CrossWidth;
+				float height = IconRegistry.CrossHeight;
+				float top = this.Bounds.Top + ((this.Bounds.Height - height) / 2f);
+				// a "×" whose line the layout lays taller than its own 12 px one (07's .kx at the body's line height, 13.8 px) stands where the
+				// browser draws it: as in a 12 px line at that line's top, not in the middle of the box
+				if (this.TryPlace("kx", out RectangleF line) && line.Height > CrossLine + 0.5f)
+				{
+					top = line.Top + ((CrossLine - height) / 2f);
+				}
+
+				return new RectangleF(this.Bounds.Right - this.SideInset - width, top, width, height);
 			}
 		}
+
+		// The "×"'s own line: 12 px at line height 1 (the mock-ups' .keybox .kx)
+		internal const float CrossLine = 12f;
 
 		// The "×" counts clicks on the glyph and the padding around it, to the box's right edge
 		protected override void BoundsChanged()

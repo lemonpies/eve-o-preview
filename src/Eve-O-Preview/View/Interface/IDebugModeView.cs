@@ -3,8 +3,8 @@ using System.Collections.Generic;
 
 namespace EveOPreview.View
 {
-	// Debug mode's card and its reminder, as the presenter sees them; wired as ILaunchGroupsView is, so IMainFormView keeps its
-	// members. The card is in the Setup page's "EVE-O files and logs" window (MainForm.FilesAndLogs.cs)
+	// Debug mode's card and its reminder, as the presenter sees them; wired on its own (MainFormPresenter.WireDebugMode), so IMainFormView keeps
+	// its members. The card is in the Setup page's Eve-O-Preview files and logs window, its summary on the page (MainForm.FilesAndLogs.cs)
 	public interface IDebugModeView
 	{
 		Action<bool> DebugModeChanged { get; set; }
@@ -14,7 +14,10 @@ namespace EveOPreview.View
 		// The clients the active profile has settings for ("EVE - Name"), asked for when Collect diagnostics leaves character names
 		// out. A default member, like the view's others: a view with no card ignores it
 		Func<IReadOnlyList<string>> DiagnosticsClientTitles { get => null; set { } }
-		void SetDebugMode(bool on, string folder, long folderBytes);
+		// The setting, the log folder, how many log files it holds and their size
+		void SetDebugMode(bool on, string folder, int logFiles, long folderBytes);
+		// Delete the logs left this many files another program holds open
+		void ShowLogsNotDeleted(int left) { }
 		void ShowDebugModeReminder(int days, int sessions, long folderBytes, Action<Services.Implementation.DebugModeReminderChoice> chosen);
 	}
 }

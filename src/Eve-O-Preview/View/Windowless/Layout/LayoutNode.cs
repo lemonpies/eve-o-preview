@@ -92,7 +92,8 @@ namespace EveOPreview.View.Windowless.Layout
 			switch (data.Layout)
 			{
 				case "text":
-					node = data.Growth == "D1" ? new LabelColumnNode(data) : new TextNode(data);
+					// a round badge of a fixed size keeps it: its label column's growth never widens the circle (07's step numbers)
+					node = data.Growth == "D1" && !LayoutNode.FixedBadge(data) ? new LabelColumnNode(data) : new TextNode(data);
 					break;
 				case "column" when data.ScrollPastCeiling:
 					node = new ScrollBodyNode(data);
@@ -347,6 +348,16 @@ namespace EveOPreview.View.Windowless.Layout
 
 		/// <summary>The CSS max size along an axis in px (a stretched box stops there, as the browser stops it), or null.</summary>
 		internal float? MaxSize(bool horizontal) => ElementData.Px(horizontal ? this.Data.MaxW : this.Data.MaxH);
+
+		/// <summary>
+		/// Whether a text is a round badge of a fixed size: as wide as high in px (specW, specH), its corners at radius 50 or more, filled or
+		/// bordered (07's step number in its 15 px circle)
+		/// </summary>
+		internal static bool FixedBadge(ElementData data)
+		{
+			return ElementData.Px(data.SpecW) is float width && width > 0f && ElementData.Px(data.SpecH) == width
+				&& data.Radius != null && data.Radius.All(r => r >= 50f) && (data.Tokens.ContainsKey("fill") || data.Tokens.ContainsKey("border"));
+		}
 
 		/// <summary>A fixed size along an axis (CSS width or height in px), or null.</summary>
 		internal float? FixedSize(bool horizontal) => ElementData.Px(horizontal ? this.Data.SpecW : this.Data.SpecH);

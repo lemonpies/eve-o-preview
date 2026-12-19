@@ -1261,29 +1261,65 @@ all-pages-text-box-selected-text/dialog-rename-profile-3a-dark-theme-368-px-focu
 06-profiles-import-preview/dialog-no-configuration-found	fi-FI	368	136	
 06-profiles-import-preview/dialog-no-configuration-found	nb-NO	368	136	
 07-setup/dialog-eve-o-preview-files-and-logs	en-US	580	458	
+07-setup/dialog-eve-o-preview-files-and-logs-snapshot-written	en-US	580	458	
+07-setup/dialog-eve-o-preview-files-and-logs-snapshot-failed	en-US	580	458	
+07-setup/dialog-eve-o-preview-files-and-logs-zip-made	en-US	580	458	
+07-setup/dialog-eve-o-preview-files-and-logs-zip-failed	en-US	580	458	
 07-setup/dialog-eve-o-preview-files-and-logs	zh-CN	580	458	
+07-setup/dialog-eve-o-preview-files-and-logs-snapshot-written	zh-CN	580	458	
+07-setup/dialog-eve-o-preview-files-and-logs-snapshot-failed	zh-CN	580	458	
+07-setup/dialog-eve-o-preview-files-and-logs-zip-made	zh-CN	580	458	
+07-setup/dialog-eve-o-preview-files-and-logs-zip-failed	zh-CN	580	458	
 07-setup/dialog-eve-o-preview-files-and-logs	de-DE	587	458	
+07-setup/dialog-eve-o-preview-files-and-logs-snapshot-written	de-DE	587	471	
+07-setup/dialog-eve-o-preview-files-and-logs-snapshot-failed	de-DE	587	458	
+07-setup/dialog-eve-o-preview-files-and-logs-zip-made	de-DE	587	458	
+07-setup/dialog-eve-o-preview-files-and-logs-zip-failed	de-DE	587	458	
 07-setup/dialog-eve-o-preview-files-and-logs	es-ES	580	485	07-setup dialog-eve-o-preview-files-and-logs +27 px tall ("App settings folder:" +13.4 px, "Diagnostic logs:" +13.4 px)
+07-setup/dialog-eve-o-preview-files-and-logs-snapshot-written	es-ES	580	498	07-setup dialog-eve-o-preview-files-and-logs +27 px tall ("App settings folder:" +13.4 px, "Diagnostic logs:" +13.4 px)
+07-setup/dialog-eve-o-preview-files-and-logs-snapshot-failed	es-ES	580	485	07-setup dialog-eve-o-preview-files-and-logs +27 px tall ("App settings folder:" +13.4 px, "Diagnostic logs:" +13.4 px)
+07-setup/dialog-eve-o-preview-files-and-logs-zip-made	es-ES	580	498	07-setup dialog-eve-o-preview-files-and-logs +27 px tall ("App settings folder:" +13.4 px, "Diagnostic logs:" +13.4 px)
+07-setup/dialog-eve-o-preview-files-and-logs-zip-failed	es-ES	580	485	07-setup dialog-eve-o-preview-files-and-logs +27 px tall ("App settings folder:" +13.4 px, "Diagnostic logs:" +13.4 px)
 07-setup/dialog-eve-o-preview-files-and-logs	fr-FR	608	471	07-setup dialog-eve-o-preview-files-and-logs +13 px tall ("The logs hold character names, window titles, labels and process ids. Look at them before you send them." +13.7 px, "App settings folder:" +13.4 px)
+07-setup/dialog-eve-o-preview-files-and-logs-snapshot-written	fr-FR	608	485	07-setup dialog-eve-o-preview-files-and-logs +13 px tall ("The logs hold character names, window titles, labels and process ids. Look at them before you send them." +13.7 px, "App settings folder:" +13.4 px)
+07-setup/dialog-eve-o-preview-files-and-logs-snapshot-failed	fr-FR	608	471	07-setup dialog-eve-o-preview-files-and-logs +13 px tall ("The logs hold character names, window titles, labels and process ids. Look at them before you send them." +13.7 px, "App settings folder:" +13.4 px)
+07-setup/dialog-eve-o-preview-files-and-logs-zip-made	fr-FR	608	471	07-setup dialog-eve-o-preview-files-and-logs +13 px tall ("The logs hold character names, window titles, labels and process ids. Look at them before you send them." +13.7 px, "App settings folder:" +13.4 px)
+07-setup/dialog-eve-o-preview-files-and-logs-zip-failed	fr-FR	608	471	07-setup dialog-eve-o-preview-files-and-logs +13 px tall ("The logs hold character names, window titles, labels and process ids. Look at them before you send them." +13.7 px, "App settings folder:" +13.4 px)
 07-setup/dialog-eve-o-preview-files-and-logs	ru-RU	587	471	07-setup dialog-eve-o-preview-files-and-logs +13 px tall ("App settings folder:" +13.4 px, "Diagnostic logs:" +13.4 px)
+07-setup/dialog-eve-o-preview-files-and-logs-snapshot-written	ru-RU	587	485	07-setup dialog-eve-o-preview-files-and-logs +13 px tall ("App settings folder:" +13.4 px, "Diagnostic logs:" +13.4 px)
+07-setup/dialog-eve-o-preview-files-and-logs-snapshot-failed	ru-RU	587	471	07-setup dialog-eve-o-preview-files-and-logs +13 px tall ("App settings folder:" +13.4 px, "Diagnostic logs:" +13.4 px)
+07-setup/dialog-eve-o-preview-files-and-logs-zip-made	ru-RU	587	471	07-setup dialog-eve-o-preview-files-and-logs +13 px tall ("App settings folder:" +13.4 px, "Diagnostic logs:" +13.4 px)
+07-setup/dialog-eve-o-preview-files-and-logs-zip-failed	ru-RU	587	471	07-setup dialog-eve-o-preview-files-and-logs +13 px tall ("App settings folder:" +13.4 px, "Diagnostic logs:" +13.4 px)
 07-setup/dialog-eve-o-preview-files-and-logs	pl-PL	593	458	
+07-setup/dialog-eve-o-preview-files-and-logs-snapshot-written	pl-PL	593	471	
+07-setup/dialog-eve-o-preview-files-and-logs-snapshot-failed	pl-PL	593	458	
+07-setup/dialog-eve-o-preview-files-and-logs-zip-made	pl-PL	593	471	
+07-setup/dialog-eve-o-preview-files-and-logs-zip-failed	pl-PL	593	458	
 07-setup/dialog-eve-o-preview-files-and-logs	nl-NL	580	458	
+07-setup/dialog-eve-o-preview-files-and-logs-snapshot-written	nl-NL	580	471	
+07-setup/dialog-eve-o-preview-files-and-logs-snapshot-failed	nl-NL	580	458	
+07-setup/dialog-eve-o-preview-files-and-logs-zip-made	nl-NL	580	471	
+07-setup/dialog-eve-o-preview-files-and-logs-zip-failed	nl-NL	580	458	
 07-setup/dialog-eve-o-preview-files-and-logs	sv-SE	598	458	07-setup dialog-eve-o-preview-files-and-logs +18 px wide ("App settings folder:" +17.2 px, "Storage folders" +5.6 px)
+07-setup/dialog-eve-o-preview-files-and-logs-snapshot-written	sv-SE	598	471	07-setup dialog-eve-o-preview-files-and-logs +18 px wide ("App settings folder:" +17.2 px, "Storage folders" +5.6 px)
+07-setup/dialog-eve-o-preview-files-and-logs-snapshot-failed	sv-SE	598	458	07-setup dialog-eve-o-preview-files-and-logs +18 px wide ("App settings folder:" +17.2 px, "Storage folders" +5.6 px)
+07-setup/dialog-eve-o-preview-files-and-logs-zip-made	sv-SE	598	458	07-setup dialog-eve-o-preview-files-and-logs +18 px wide ("App settings folder:" +17.2 px, "Storage folders" +5.6 px)
+07-setup/dialog-eve-o-preview-files-and-logs-zip-failed	sv-SE	598	458	07-setup dialog-eve-o-preview-files-and-logs +18 px wide ("App settings folder:" +17.2 px, "Storage folders" +5.6 px)
 07-setup/dialog-eve-o-preview-files-and-logs	da-DK	600	458	07-setup dialog-eve-o-preview-files-and-logs +20 px wide ("App settings folder:" +19.9 px, "Storage folders" +5.6 px)
+07-setup/dialog-eve-o-preview-files-and-logs-snapshot-written	da-DK	600	458	07-setup dialog-eve-o-preview-files-and-logs +20 px wide ("App settings folder:" +19.9 px, "Storage folders" +5.6 px)
+07-setup/dialog-eve-o-preview-files-and-logs-snapshot-failed	da-DK	600	458	07-setup dialog-eve-o-preview-files-and-logs +20 px wide ("App settings folder:" +19.9 px, "Storage folders" +5.6 px)
+07-setup/dialog-eve-o-preview-files-and-logs-zip-made	da-DK	600	458	07-setup dialog-eve-o-preview-files-and-logs +20 px wide ("App settings folder:" +19.9 px, "Storage folders" +5.6 px)
+07-setup/dialog-eve-o-preview-files-and-logs-zip-failed	da-DK	600	458	07-setup dialog-eve-o-preview-files-and-logs +20 px wide ("App settings folder:" +19.9 px, "Storage folders" +5.6 px)
 07-setup/dialog-eve-o-preview-files-and-logs	fi-FI	580	458	
+07-setup/dialog-eve-o-preview-files-and-logs-snapshot-written	fi-FI	580	458	
+07-setup/dialog-eve-o-preview-files-and-logs-snapshot-failed	fi-FI	580	458	
+07-setup/dialog-eve-o-preview-files-and-logs-zip-made	fi-FI	580	471	
+07-setup/dialog-eve-o-preview-files-and-logs-zip-failed	fi-FI	580	458	
 07-setup/dialog-eve-o-preview-files-and-logs	nb-NO	580	458	
-07-setup/dialog-setup-wizard-light	en-US	780	404	
-07-setup/dialog-setup-wizard-light	zh-CN	780	404	
-07-setup/dialog-setup-wizard-light	de-DE	780	404	
-07-setup/dialog-setup-wizard-light	es-ES	780	404	
-07-setup/dialog-setup-wizard-light	fr-FR	780	404	
-07-setup/dialog-setup-wizard-light	ru-RU	780	404	
-07-setup/dialog-setup-wizard-light	pl-PL	780	404	
-07-setup/dialog-setup-wizard-light	nl-NL	780	404	
-07-setup/dialog-setup-wizard-light	sv-SE	780	404	
-07-setup/dialog-setup-wizard-light	da-DK	780	404	
-07-setup/dialog-setup-wizard-light	fi-FI	780	404	
-07-setup/dialog-setup-wizard-light	nb-NO	780	404	
+07-setup/dialog-eve-o-preview-files-and-logs-snapshot-written	nb-NO	580	471	
+07-setup/dialog-eve-o-preview-files-and-logs-snapshot-failed	nb-NO	580	458	
+07-setup/dialog-eve-o-preview-files-and-logs-zip-made	nb-NO	580	471	
+07-setup/dialog-eve-o-preview-files-and-logs-zip-failed	nb-NO	580	458	
 07-setup-wizard-empty-characters-and-collect-diagnostics/dialog-collect-diagnostics	en-US	368	284	
 07-setup-wizard-empty-characters-and-collect-diagnostics/dialog-collect-diagnostics-dark-368-307-px	en-US	368	307	
 07-setup-wizard-empty-characters-and-collect-diagnostics/dialog-collect-diagnostics	zh-CN	368	284	

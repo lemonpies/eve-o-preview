@@ -49,7 +49,7 @@ namespace EveOPreview.Presenters
 			this.View.OpenFolder(Directory.Exists(folder) ? folder : Path.GetDirectoryName(folder));
 		}
 
-		// --- Debug mode --- The card in the Setup page's "EVE-O files and logs" window and the start's reminder. Null with a view that has no
+		// --- Debug mode --- The card in the Setup page's Eve-O-Preview files and logs window and the start's reminder. Null with a view that has no
 		// card (IDebugModeView)
 		private IDebugModeView _debugModeView;
 
@@ -88,7 +88,7 @@ namespace EveOPreview.Presenters
 			string folder = CsvLog.Folder;
 			using (this.PushingToView())
 			{
-				this._debugModeView.SetDebugMode(this._configuration.DebugMode, folder, DiagnosticLogs.FolderBytes(folder));
+				this._debugModeView.SetDebugMode(this._configuration.DebugMode, folder, DiagnosticLogs.LogCount(folder), DiagnosticLogs.FolderBytes(folder));
 			}
 		}
 
@@ -113,15 +113,14 @@ namespace EveOPreview.Presenters
 			this.ShowDebugMode();
 		}
 
-		// Delete the logs: the CSV files of the logs folder, never the crash dump, the priority ledger or the animation marker (none of
-		// them is in it). A log still on writes its header again at its next line
+		// Delete the logs (the view asked first): the CSV files of the logs folder, never the crash dump, the priority ledger or the animation
+		// marker (none of them is in it). A log still on writes its header again at its next line
 		private void DeleteDebugLogs()
 		{
 			int left = DiagnosticLogs.DeleteLogs(CsvLog.Folder);
 			if (left > 0)
 			{
-				const string english = "{0} log files could not be deleted: another program has them open.";
-				this.View.ShowMessage(LocalizationExtensions.Format(LocalizationExtensions.GetString("MainForm.DebugModeLogsNotDeleted", english), english, left));
+				this._debugModeView?.ShowLogsNotDeleted(left);
 			}
 
 			this.ShowDebugMode();

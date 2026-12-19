@@ -103,6 +103,7 @@ namespace EveOPreview.View.Windowless.Pages
 		private const string PlainGroupRow = "grow@050de86c15#0";
 		private const string AlternateGroupRow = "grow.alt@050de86c15";
 		private const string StarPart = "gbody/gt/gn-wrap/gstar";
+		private const string GroupBody = "gbody/";
 
 		// Add to group's drawn variants (src-box's rowVariants): the section header, and a client's row by its place, its online state and
 		// whether it is in the group (its - button) or not (its + button)
@@ -485,16 +486,16 @@ namespace EveOPreview.View.Windowless.Pages
 		{
 			CycleGroupEntry entry = this.Entries[index];
 			bool alternate = index % 2 == 1;
-			int variant = this._groupsTemplate.VariantOf(alternate ? CycleGroupsPage.AlternateGroupRow : CycleGroupsPage.PlainGroupRow);
+			int variant = this._groupsTemplate.VariantOf(this.Key(alternate ? CycleGroupsPage.AlternateGroupRow : CycleGroupsPage.PlainGroupRow));
 			TemplateRowElement row = new TemplateRowElement("glist:" + this._groupKeys[index], entry.Name, this._groupsTemplate, variant, this._texts, this.Canvas.Language)
 			{
 				Alternate = alternate,
 				Draggable = true,
 			};
-			row.SetText("gbody/gt/gn-wrap/gn", entry.Name);
-			row.SetText("gbody/gt/cbadge", entry.Members.Count.ToString(System.Globalization.CultureInfo.InvariantCulture));
+			row.SetText(CycleGroupsPage.GroupPart(row, "gbody/gt/gn-wrap/gn"), entry.Name);
+			row.SetText(CycleGroupsPage.GroupPart(row, "gbody/gt/cbadge"), entry.Members.Count.ToString(System.Globalization.CultureInfo.InvariantCulture));
 			// the count in the middle of its pill, as the drawn pill centres it
-			if (row.Part("gbody/gt/cbadge") is LabelElement badge)
+			if (row.Part(CycleGroupsPage.GroupPart(row, "gbody/gt/cbadge")) is LabelElement badge)
 			{
 				badge.Align = TextAlign.Center;
 				// one line, as the pill draws it: a wrapping text is painted from its box's top left, whatever its Align (the third cause of
@@ -502,7 +503,7 @@ namespace EveOPreview.View.Windowless.Pages
 				badge.Wrap = false;
 			}
 
-			row.SetText("gbody/gd", this.GroupKeyText(entry.Forward, entry.Backward));
+			row.SetText(CycleGroupsPage.GroupPart(row, "gbody/gd"), this.GroupKeyText(entry.Forward, entry.Backward));
 			// The star of the priority group (L9; rd:622 draws it on the selected row too): shown on that group's row whatever its variant, on no
 			// other. The drawn star box (gstar) draws nothing, so it is no element and hands its icon to the row: the icon is the star (round 3,:
 			// the star box looked up alone was never found, and a row drawn from the selected row showed its icon)
@@ -522,7 +523,16 @@ namespace EveOPreview.View.Windowless.Pages
 		/// <summary>A groups row's priority star: the star box where it is an element, else its icon.</summary>
 		internal static Element StarOf(TemplateRowElement row)
 		{
-			return row.Part(CycleGroupsPage.StarPart) ?? row.Part(CycleGroupsPage.StarPart + "/svg");
+			string unboxed = CycleGroupsPage.StarPart.Substring(CycleGroupsPage.GroupBody.Length);
+			return row.Part(CycleGroupsPage.StarPart) ?? row.Part(CycleGroupsPage.StarPart + "/svg") ?? row.Part(unboxed) ?? row.Part(unboxed + "/svg");
+		}
+
+		// A groups row's part by its path in the page's row ("gbody/gt/cbadge"): the setup wizard's Step 3 row (BuildAlso) draws the same parts
+		// with no body box round them. The body box draws nothing, so it is no part of its own: the path is asked for as it is first
+		private static string GroupPart(TemplateRowElement row, string path)
+		{
+			bool inBody = path.StartsWith(CycleGroupsPage.GroupBody, StringComparison.Ordinal);
+			return !inBody || row.Part(path) != null ? path : path.Substring(CycleGroupsPage.GroupBody.Length);
 		}
 
 		private static bool IsUnder(Element part, Element above)
@@ -550,9 +560,14 @@ namespace EveOPreview.View.Windowless.Pages
 			CycleGroupEntry selected = this.Selected;
 			bool none = selected == null;
 			int index = this.SelectedIndex;
-			// B32: the first row greys ▲, the last ▼, a single group both; B69: no group greys all four
-			this._moveGroupUpButton.Enabled = !none && index > 0;
-			this._moveGroupDownButton.Enabled = !none && index < this.Entries.Count - 1;
+			// B32: the first row greys ▲, the last ▼, a single group both; B69: no group greys all four (the setup wizard's Step 3 draws neither:
+			// its groups move by drag only)
+			if (this._moveGroupUpButton != null && this._moveGroupDownButton != null)
+			{
+				this._moveGroupUpButton.Enabled = !none && index > 0;
+				this._moveGroupDownButton.Enabled = !none && index < this.Entries.Count - 1;
+			}
+
 			this._duplicateButton.Enabled = !none;
 			this._deleteButton.Enabled = !none;
 			this._nameField.Enabled = !none;
@@ -622,7 +637,7 @@ namespace EveOPreview.View.Windowless.Pages
 		// One of the sheet's empty boxes, put under the page's node of the key under, after its child of the key after (first where null), hidden
 		// runsOf: a row of the sheet whose bold runs the line takes (the Members line's 3a1b78ab4e takes the runs b#0 and b#1 of 63fbf93d5b, the
 		// groups list's line in the same sheet), its own drawn text unchanged
-		private string KeyOf(string name) => this.View.Elements.First(e => e.Name == name).Key;
+		private string KeyOf(string name) => this.View.Elements.First(e => e.Name == this.Key(name)).Key;
 
 		private (Element Box, string Text) AttachEmpty(ViewData sheet, string box, string under, string after, string runsOf = null)
 		{

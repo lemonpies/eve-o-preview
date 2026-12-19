@@ -21,6 +21,7 @@ namespace EveOPreview.View
 				// Null unless debug mode is on; the recreation that follows the choice writes the row (RecreateWindow)
 				PageSwitchTiming timing = this.BeginThemeTiming();
 				this._currentTheme = value;
+				this.ShowSetupValues();
 
 				Ui.CurrentPalette = this.IsEffectiveDarkTheme() ? Ui.DarkPalette : Ui.LightPalette;
 				this.ApplyV6ShellStyle();
@@ -29,7 +30,7 @@ namespace EveOPreview.View
 					kept.ReapplyLook?.Invoke();
 				}
 
-				// Only the page in front is styled now. Every built page is styled again on its next visit (EnsurePageStyled), the one in front
+				// Only the page in front is styled now. Every built page is styled again on its next visit, the one in front
 				// too, as before: a page not in front is not seen until then, and is styled before it is laid out
 				this.ResetStyledPages();
 				int front = (this._pageHost == null) ? -1 : this.HostedPageIndex();

@@ -15,8 +15,7 @@ namespace EveOPreview.View
 	// (MainFormPresenter.Dotlan.cs)
 	public partial class MainForm
 	{
-		// The English name of each page, in DotlanTargets.Pages' order; the key is DotlanPageCombo.<the page's name>. The setup wizard's page
-		// box shows them (WizardForm.Login.cs)
+		// The English name of each page, in DotlanTargets.Pages' order; the key is DotlanPageCombo.<the page's name>
 		private static readonly Dictionary<DotlanPage, string> DotlanPageWords = new Dictionary<DotlanPage, string>
 		{
 			[DotlanPage.System] = "System page",
@@ -169,7 +168,7 @@ namespace EveOPreview.View
 			this.DotlanButtonScalePercentChanged?.Invoke(this._dotlanButtonScalePercent);
 		}
 
-		// The words of a page in the window's language: the setup wizard's page box's choice
+		// The words of a page in the window's language (the settings' value texts, SettingControls)
 		internal static string DotlanPageText(DotlanPage page)
 		{
 			string english = MainForm.DotlanPageWords.TryGetValue(page, out string word) ? word : page.ToString();

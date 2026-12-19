@@ -1,18 +1,15 @@
 using System.Collections.Generic;
-using System.Windows.Forms;
-using EveOPreview.Configuration;
 using EveOPreview.Configuration.Implementation;
-using EveOPreview.Mediator.Messages;
 using EveOPreview.View;
 
 namespace EveOPreview.Presenters
 {
-	// The setup wizard's ways (wizard redesign, step 2): what the screens that came with the ways write, and what the wizard does when
-	// it closes. Every write goes through what the pages write through
+	// The setup wizard's own writes besides Step 1's: Step 6's login screen support, the found offer and Step 7's storage. Every write goes
+	// through what the pages write through
 	public partial class MainFormPresenter
 	{
-		// The Login screens screen: the Login screens window's two settings, written as the Characters page writes them. The ESI name
-		// lookup is not touched here: it is the Characters screen's own box and stays off unless the player ticks it
+		// Step 6's "Login screen support": the Login screens window's two settings, written as the Characters page writes them. The name lookup
+		// is not touched here
 		private void WizardChooseLogin(bool keepCharacter, bool tellLoginScreensApart)
 		{
 			using (this.PushingToView())
@@ -24,33 +21,8 @@ namespace EveOPreview.Presenters
 			this.SaveApplicationSettings();
 		}
 
-		private void WizardChooseHideActive(bool hide)
-		{
-			using (this.PushingToView())
-			{
-				this.View.HideActiveClientThumbnail = hide;
-			}
-
-			this.SaveApplicationSettings();
-		}
-
-		// Highlight active client, as the Previews page's box writes it. The page's save reads the window's value, so the configuration is
-		// written here and the window is made to show it first (under a push); then the previews are told, as the page's own change tells
-		// them (ThumbnailFrameSettingsUpdated: the client in front gets its border)
-		private async void WizardChooseHighlightActive(bool highlight)
-		{
-			this._configuration.EnableActiveClientHighlight = highlight;
-			using (this.PushingToView())
-			{
-				this.View.EnableActiveClientHighlight = highlight;
-			}
-
-			this.SaveApplicationSettings();
-			await this._mediator.Publish(new ThumbnailFrameSettingsUpdated());
-		}
-
-		// The found config screen's Use these settings: the found folder's set comes in and the found profile is active. false: it did not
-		// work (the player is told, and the ways follow)
+		// The found screen's Use these settings: the found folder's set comes in and the found profile is active. false: it did not work (the
+		// player is told, and the found screen stays)
 		private bool WizardUseFound()
 		{
 			this._wizardFoundChoiceMade = true;
@@ -62,12 +34,11 @@ namespace EveOPreview.Presenters
 			string name = this._configurationStorage.UseFoundConfig(this._wizardFound.Path);
 			if (name == null)
 			{
-				this.View.ShowMessage(MainFormPresenter.ProfilesTabText("ImportFailed", "Could not import that file. Make sure it is a valid EVE-O Preview configuration."));
+				this.View.ShowWizardFoundNotLoaded();
 				return false;
 			}
 
 			this._wizardFoundUsed = true;
-			this._wizardFoundChoiceMade = true;
 			this._configurationStorage.AppSettings.SetupWizardShown = true;
 			this.SaveAppSettingsOrWarn();
 			this.SyncProfileHotkeys();
@@ -75,8 +46,8 @@ namespace EveOPreview.Presenters
 			return true;
 		}
 
-		// The found config screen's Keep them, set up anew: the found profile is copied so it stays available in the profile
-		// list without making it active (Default stays active). The wizard goes on to the normal screens
+		// The found screen's Keep them, set up anew: the found profile is copied so it stays available in the profile list without making it
+		// active (Default stays active). Step 1 follows
 		private bool WizardKeepFound()
 		{
 			if (this._wizardFound == null)
@@ -87,7 +58,7 @@ namespace EveOPreview.Presenters
 			string name = this._configurationStorage.KeepFoundConfig(this._wizardFound.Path);
 			if (name == null)
 			{
-				this.View.ShowMessage(MainFormPresenter.ProfilesTabText("ImportFailed", "Could not import that file. Make sure it is a valid EVE-O Preview configuration."));
+				this.View.ShowWizardFoundNotLoaded();
 				return false;
 			}
 
@@ -97,9 +68,8 @@ namespace EveOPreview.Presenters
 			return true;
 		}
 
-		// The found config screen's Delete them: sends the found profile file(s) to the Recycle Bin (only the found files,
-		// nothing else in the folder; where the bin can not take a file the shell asks first). On success the wizard goes on to the
-		// normal screens; on failure the player is told and stays on the Found screen
+		// The found screen's Delete them, once its question was answered: sends the found profile file(s) to the Recycle Bin (only the found
+		// files, nothing else in the folder). On success Step 1 follows; on failure the player is told and stays on the found screen
 		private bool WizardDeleteFound()
 		{
 			if (this._wizardFound == null)
@@ -107,11 +77,10 @@ namespace EveOPreview.Presenters
 				return false;
 			}
 
-			bool success = this._configurationStorage.DeleteFoundConfig(this._wizardFound.Path);
-			if (!success)
+			if (!this._configurationStorage.DeleteFoundConfig(this._wizardFound.Path))
 			{
-				// The files that stayed are offered again at the next start, so the player is told they were not all deleted
-				this.View.ShowMessage(MainFormPresenter.WizardText("FoundDeleteFailed", "Not all of the settings could be deleted. The ones that are left are offered again at the next start."));
+				// The files that stayed are offered again at the next start
+				this.View.ShowWizardFoundNotDeleted();
 				return false;
 			}
 
@@ -119,68 +88,37 @@ namespace EveOPreview.Presenters
 			return true;
 		}
 
-		// After a profile became the active one (the found config used, or a profile brought in): its settings are applied to the window and
-		// to the running previews, as after Activate on the Profiles page
+		// After the found config became the active profile: its settings are applied to the window and to the running previews, as after
+		// Activate on the Profiles page
 		private async void ApplyProfileSwitchToUi()
 		{
 			await this.ApplyConfigurationToUi();
 		}
 
-		// The Done screen's "keep my settings next to EVE-O": done once the wizard has closed, so the copy holds the settings as they ended.
-		// The storage refuses when it can't do it safely, and the player is told why
-		private void WizardApplyPortable()
+		// Step 7's Finish with "keep my settings in the same folder as Eve-O-Preview.exe" ticked: the storage does it now (replace: the profiles
+		// already there go, after the wizard's question), and the wizard says what came of it. The storage refuses when it can't do it safely
+		private (WizardPortableOutcome Outcome, IReadOnlyList<string> Profiles) WizardApplyPortable(bool replace)
 		{
 			if (!this._wizardPortableWanted)
 			{
-				return;
+				return (WizardPortableOutcome.Done, null);
 			}
 
-			this._wizardPortableWanted = false;
-			switch (this._configurationStorage.EnablePortable())
+			switch (this._configurationStorage.EnablePortable(replace))
 			{
 				case PortableResult.Done:
-					// EnablePortable has switched the running EVE-O to the exe folder: the Setup page's EVE-O files and logs window shows the new place
-					this.View.SetStorageDetails(
-						this._configurationStorage.ProfilesDirectory,
-						this._configurationStorage.AppSettingsDirectory,
-						this._configurationStorage.StorageSource);
-					this.View.ShowMessage(MainFormPresenter.WizardText("PortableDone",
-						"Your settings were copied next to EVE-O.exe, and EVE-O uses them from now on. The copy in %APPDATA%\\EVE-O Preview is left as it was."));
-					break;
+					this._wizardPortableWanted = false;
+					// EnablePortable has switched the running EVE-O to the exe folder: the Setup page's Eve-O-Preview files and logs window shows
+					// the new place
+					this.View.SetStorageDetails(this._configurationStorage.ProfilesDirectory, this._configurationStorage.AppSettingsDirectory, this._configurationStorage.StorageSource);
+					return (WizardPortableOutcome.Done, null);
 				case PortableResult.ExeFolderHasProfiles:
-					this.View.ShowMessage(MainFormPresenter.WizardText("PortableHasFiles",
-						"Not changed: the Profiles folder next to EVE-O.exe already holds EVE-O files, and the next start would use those and leave your current settings behind. Move or delete them first. Your settings stay in %APPDATA%\\EVE-O Preview."));
-					break;
+					return (WizardPortableOutcome.HasProfiles, this._configurationStorage.PortableProfileNames());
 				case PortableResult.CopyFailed:
-					this.View.ShowMessage(MainFormPresenter.WizardText("PortableCopyFailed",
-						"Not changed: a settings file could not be copied next to EVE-O.exe (it may be open in another program). Nothing was left there, and your settings stay in %APPDATA%\\EVE-O Preview."));
-					break;
+					return (WizardPortableOutcome.CopyFailed, null);
 				default:
-					this.View.ShowMessage(MainFormPresenter.WizardText("PortableNotWritable",
-						"Not changed: EVE-O cannot write to the folder next to EVE-O.exe (it may be read-only, like Program Files). Your settings stay in %APPDATA%\\EVE-O Preview."));
-					break;
+					return (WizardPortableOutcome.NotWritable, null);
 			}
-		}
-
-		private void AddWizardKeysSummary(List<string> lines)
-		{
-			CycleGroupConfiguration first = (this.CycleGroups.Count > 0) ? this.CycleGroups[0] : null;
-			string none = MainFormPresenter.WizardText("SummaryNone", "none");
-			// Keys.None is KeysConverter's "(none)", English in every language: a key that isn't set says the translated "none"
-			string forward = this.WizardKeyText(first?.ForwardHotkeys, none);
-			string back = this.WizardKeyText(first?.BackwardHotkeys, none);
-			lines.Add(MainFormPresenter.WizardText("SummaryKeys", "Cycle keys: forward {0}, back {1}", forward, back));
-		}
-
-		private string WizardKeyText(List<string> hotkeys, string none)
-		{
-			Keys key = (hotkeys != null) ? this.FirstHotkey(hotkeys) : Keys.None;
-			return (key == Keys.None) ? none : this._configuration.KeyToString(key);
-		}
-
-		private string WizardOnOff(bool on)
-		{
-			return on ? MainFormPresenter.WizardText("SummaryOn", "on") : MainFormPresenter.WizardText("SummaryOff", "off");
 		}
 	}
 }

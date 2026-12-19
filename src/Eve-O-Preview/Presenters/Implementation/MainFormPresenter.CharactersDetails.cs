@@ -135,7 +135,6 @@ namespace EveOPreview.Presenters
 		// the rows again (the window is filled from them)
 		private async Task FinishCharacterDetailEdit(bool refreshPreviews, bool applySize)
 		{
-			this.UpdateAdvancedOptionsDifferenceCount();
 			await this._mediator.Send(new SaveConfiguration());
 			if (refreshPreviews)
 			{

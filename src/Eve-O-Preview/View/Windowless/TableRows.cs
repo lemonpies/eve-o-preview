@@ -226,7 +226,6 @@ namespace EveOPreview.View.Windowless
 
 			ElementData drawnGrid = frame.Descendants().First(d => d.Layout == "table");
 			ElementData grid = laid.Find(drawnGrid.Name);
-			ElementData head = grid.Children.First(c => ViewStates.Stem(c) == "thead");
 			ElementData body = grid.Children.FirstOrDefault(c => ViewStates.Stem(c) == "tbody");
 			if (body == null)
 			{
@@ -240,7 +239,7 @@ namespace EveOPreview.View.Windowless
 				return;
 			}
 
-			List<ElementData> columns = head.Children.First().Children;
+			List<ElementData> columns = TableRows.HeaderColumns(grid);
 			string signature = TableRows.Signature(columns);
 			List<Template> templates = this.Templates().Where(t => t.Signature == signature).ToList();
 			Element parent = this.ParentElement(shown, drawnGrid);
@@ -462,7 +461,13 @@ namespace EveOPreview.View.Windowless
 
 		private static List<ElementData> ColumnsOf(ElementData frame)
 		{
-			return frame.Descendants().First(d => d.Layout == "table").Children.First(c => ViewStates.Stem(c) == "thead").Children.First().Children;
+			return TableRows.HeaderColumns(frame.Descendants().First(d => d.Layout == "table"));
+		}
+
+		// A table's header cells, or none where it draws no header (07's Collect diagnostics file list: a body only, its rows' cells where drawn)
+		internal static List<ElementData> HeaderColumns(ElementData grid)
+		{
+			return grid.Children.FirstOrDefault(c => ViewStates.Stem(c) == "thead")?.Children.First().Children ?? new List<ElementData>();
 		}
 
 		/// <summary>
@@ -819,13 +824,15 @@ namespace EveOPreview.View.Windowless
 		/// <summary>
 		/// A copy of a template row for one runtime row: every node renamed under the row's name (its parts' links too), placed at y, and each cell
 		/// across its column of the shown header (a band's one cell across them all; a band of fewer cells than columns, its leading cells on their
-		/// columns and its last cell across the columns left: a folder band's tick and title)
+		/// columns and its last cell across the columns left: a folder band's tick and title). Under no header (HeaderColumns: none) every cell
+		/// stays across and the row as wide as the template draws them
 		/// </summary>
 		internal static ElementData CopyOf(ElementData template, string name, List<ElementData> columns, float y)
 		{
 			ElementData copy = ViewStates.Copy(template);
+			bool headed = columns.Count > 0;
 			bool spanningBand = TableRows.KindOf(template) == RowKind.Band && copy.Children.Count > 1 && copy.Children.Count < columns.Count;
-			if (copy.Children.Count != columns.Count && copy.Children.Count != 1 && !spanningBand)
+			if (headed && copy.Children.Count != columns.Count && copy.Children.Count != 1 && !spanningBand)
 			{
 				throw new InvalidDataException(template.Name + ": a row of " + copy.Children.Count.ToString(CultureInfo.InvariantCulture) + " cells under a header of " + columns.Count.ToString(CultureInfo.InvariantCulture));
 			}
@@ -838,6 +845,11 @@ namespace EveOPreview.View.Windowless
 				node.DrawnBy = node.DrawnBy == null ? null : name + "/" + node.DrawnBy;
 				node.Group = node.Group == null ? null : name + "/" + node.Group;
 				TableRows.Move(node, 0f, dy);
+			}
+
+			if (!headed)
+			{
+				return copy;
 			}
 
 			for (int c = 0; c < copy.Children.Count; c++)

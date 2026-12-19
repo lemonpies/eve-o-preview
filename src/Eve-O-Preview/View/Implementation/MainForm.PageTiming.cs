@@ -6,8 +6,8 @@ using EveOPreview.Services.Diagnostics;
 
 namespace EveOPreview.View
 {
-	// The settings window times its own page switches and DPI changes, so a page that is slow to come up can be measured: one row per switch
-	// (ActivatePage), one per DPI change and one per theme change in EVE-O-Preview-page-timing.csv, whose columns PageTimingLog documents.
+	// The settings window times its own DPI changes and theme changes, so a window that is slow to come up again can be measured: one row
+	// per DPI change and one per theme change in EVE-O-Preview-page-timing.csv, whose columns PageTimingLog documents.
 	// Only in debug mode (PageTimingLog.IsOn): with it off no Stopwatch runs, no handler is hooked and nothing is written. What is timed is
 	// EVE-O's own work on its own window and the moment its own Paint events and its message loop's idle follow: no screen is read.
 	public partial class MainForm
@@ -87,9 +87,6 @@ namespace EveOPreview.View
 			}
 		}
 
-		// The pages ActivatePage has put in front since the window was made: a page not in it is on its first visit
-		private readonly HashSet<string> _pageTimingVisited = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-
 		// The row that waits for its first paint and its idle: at most one, written when the idle comes, or when another switch or DPI change
 		// starts first
 		private PageSwitchTiming _pageTimingPending;
@@ -100,36 +97,6 @@ namespace EveOPreview.View
 		// The test seam: a window that is not shown paints nothing, so its row is written at once; a test that stands in for the paint sets this and
 		// raises the paint and the idle itself
 		internal bool PageTimingAssumeShown { get; set; }
-
-		private PageSwitchTiming BeginPageSwitchTiming(int index)
-		{
-			if (!PageTimingLog.IsOn)
-			{
-				return null;
-			}
-
-			string key = this._pageLocaleKeys[index];
-			return new PageSwitchTiming(new PageTimingRow
-			{
-				Time = DateTime.Now.ToString("HH:mm:ss.fff"),
-				Event = "switch",
-				Page = key,
-				FirstVisit = !this._pageTimingVisited.Contains(key)
-			});
-		}
-
-		private void EndPageSwitchTiming(PageSwitchTiming timing, UserControl page)
-		{
-			if (timing == null)
-			{
-				return;
-			}
-
-			this.FlushPageTiming();
-			timing.Row.TotalMs = timing.ElapsedMs();
-			this._pageTimingVisited.Add(timing.Row.Page);
-			this.AwaitFirstPaint(timing, page);
-		}
 
 		// The window's own handling of a DPI change (the move to a monitor of another scale) is the base class's, which rescales the window and
 		// its controls; the row says how long that took and how long until the window painted again

@@ -80,15 +80,14 @@ namespace EveOPreview.View
 			}
 
 			this._cycleGroupsShell.ShowFooter(this._footer.Line, this._footer.Time, this._footer.Profile);
-			this.BindCycleGroupsPage();
+			this.BindCycleGroupsPage(this._cycleGroupsView);
 			this.ShowCycleGroupsPage();
 			this.ShowItemCanvas();
 		}
 
-		// The page's acts as the presenter's cycle group edits
-		private void BindCycleGroupsPage()
+		// The page's acts as the presenter's cycle group edits, the setup wizard's Step 3 included (it draws the page: MainForm.Wizard.cs)
+		private void BindCycleGroupsPage(CycleGroupsPage page)
 		{
-			CycleGroupsPage page = this._cycleGroupsView;
 			page.GroupChosen = index =>
 			{
 				this._selectedCycleGroupIndex = index;
@@ -112,10 +111,16 @@ namespace EveOPreview.View
 			page.MemberAdded = title => this.SelectedGroupEdit(index => this.RunAfterClick(() => this.CycleGroupMembershipChanged?.Invoke(index, title, true)));
 		}
 
+		// The page the player acts on: the setup wizard's Step 3 while it shows (it is modal over the window), else the Cycle groups item's
+		private CycleGroupsPage CycleGroupsActing => this._wizardGroups ?? this._cycleGroupsView;
+
+		// The Cycle groups item's page and the setup wizard's Step 3 while it shows: both show the groups as pushed
+		private IEnumerable<CycleGroupsPage> CycleGroupsPages => new[] { this._cycleGroupsView, this._wizardGroups }.Where(page => page != null);
+
 		// An edit of the group selected on the page; none while no group is selected
 		private void SelectedGroupEdit(Action<int> edit)
 		{
-			int index = this._cycleGroupsView?.SelectedIndex ?? -1;
+			int index = this.CycleGroupsActing?.SelectedIndex ?? -1;
 			if (index >= 0)
 			{
 				edit(index);
@@ -133,13 +138,13 @@ namespace EveOPreview.View
 				this.CycleGroupSelected?.Invoke(selectedIndex);
 			}
 
-			this.ShowMenuItem(SettingsShell.CycleGroupsItem, null);
+			this.ShowMenuItem(SettingsShell.CycleGroupsItem);
 			this._cycleGroupsView?.SelectGroup(this._selectedCycleGroupIndex);
 		}
 
 		private void ShowCycleGroupsPage()
 		{
-			if (this._cycleGroupsView == null)
+			if (!this.CycleGroupsPages.Any())
 			{
 				return;
 			}
@@ -156,8 +161,11 @@ namespace EveOPreview.View
 			}
 
 			List<CycleGroupClient> clients = rows.Select(r => new CycleGroupClient(r.Title, MainForm.ClientNameOf(r), r.Kind == KnownCharacterKind.OtherProgram, r.IsOpen)).ToList();
-			this._cycleGroupsView.SetGroups(entries, clients, this._selectedCycleGroupIndex);
-			this._cycleGroupsView.SetHeld(this._cycleGroupsHeld.Forward, this._cycleGroupsHeld.Backward);
+			foreach (CycleGroupsPage page in this.CycleGroupsPages)
+			{
+				page.SetGroups(entries, clients, this._selectedCycleGroupIndex);
+				page.SetHeld(this._cycleGroupsHeld.Forward, this._cycleGroupsHeld.Backward);
+			}
 		}
 
 		// A client's name as the page shows it: a character's name, another program's label
@@ -177,8 +185,9 @@ namespace EveOPreview.View
 		// A member one place up or down in the group's cycle (B44, B72): the members in their new order, renumbered by the presenter
 		private void MoveCycleGroupMember(int index, string title, int offset)
 		{
-			List<string> members = this._cycleGroupsView.Entries != null && index < this._cycleGroupsView.Entries.Count
-				? this._cycleGroupsView.Entries[index].Members.ToList()
+			CycleGroupsPage page = this.CycleGroupsActing;
+			List<string> members = page?.Entries != null && index < page.Entries.Count
+				? page.Entries[index].Members.ToList()
 				: new List<string>();
 			int at = members.IndexOf(title);
 			int to = at + offset;
@@ -273,8 +282,8 @@ namespace EveOPreview.View
 		// drawn message and the dialog stays open. Duplicate makes the copy (the presenter: below the source, its members in order, no keys)
 		private void DuplicateSelectedCycleGroup()
 		{
-			int index = this._cycleGroupsView?.SelectedIndex ?? -1;
-			CycleGroupEntry source = this._cycleGroupsView?.Selected;
+			int index = this.CycleGroupsActing?.SelectedIndex ?? -1;
+			CycleGroupEntry source = this.CycleGroupsActing?.Selected;
 			if (source == null)
 			{
 				return;
@@ -329,8 +338,8 @@ namespace EveOPreview.View
 		// B31: the Delete question for the selected group; Yes deletes it
 		private void DeleteSelectedCycleGroup()
 		{
-			int index = this._cycleGroupsView?.SelectedIndex ?? -1;
-			CycleGroupEntry group = this._cycleGroupsView?.Selected;
+			int index = this.CycleGroupsActing?.SelectedIndex ?? -1;
+			CycleGroupEntry group = this.CycleGroupsActing?.Selected;
 			if (group == null)
 			{
 				return;
@@ -369,15 +378,15 @@ namespace EveOPreview.View
 			return holder == null ? ProfilesPage.Row(refusal.Row, language, refusal.Key) : ProfilesPage.Row(refusal.Row, language, refusal.Key, holder);
 		}
 
-		/// <summary>The window shows page 04 now (its Cycle groups item).</summary>
-		public bool CycleGroupsPageShown => this._cycleGroupsView != null && this._shownMenuItem == SettingsShell.CycleGroupsItem;
+		/// <summary>The window shows page 04 now (its Cycle groups item, or the setup wizard's Step 3 that draws it).</summary>
+		public bool CycleGroupsPageShown => (this._cycleGroupsView != null && this._shownMenuItem == SettingsShell.CycleGroupsItem) || this._wizardGroups != null;
 
 		// B39: a page key box refused a key (the box keeps its old key, which the presenter pushes back): the line under the box
 		public void ShowCycleGroupHotkeyRefusal(bool isForward, HotkeyRefusal refusal)
 		{
 			if (refusal != null)
 			{
-				this._cycleGroupsView?.ShowRefusal(isForward, this.CycleGroupRefusalText(refusal, LocalizationExtensions.CurrentLanguage));
+				this.CycleGroupsActing?.ShowRefusal(isForward, this.CycleGroupRefusalText(refusal, LocalizationExtensions.CurrentLanguage));
 			}
 		}
 
@@ -385,7 +394,10 @@ namespace EveOPreview.View
 		public void SetCycleGroupHotkeysHeld(bool forward, bool backward)
 		{
 			this._cycleGroupsHeld = (forward, backward);
-			this._cycleGroupsView?.SetHeld(forward, backward);
+			foreach (CycleGroupsPage page in this.CycleGroupsPages)
+			{
+				page.SetHeld(forward, backward);
+			}
 		}
 
 		// The Cycle groups item was left: its capture refusal lines go (a held key's line stays while it is held)

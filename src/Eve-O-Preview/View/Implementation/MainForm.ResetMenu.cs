@@ -71,11 +71,6 @@ namespace EveOPreview.View
 
 		private void AttachResetMenusToAllPages()
 		{
-			if (this.GeneralTabPage != null)
-			{
-				this.AttachResetMenusToPage(this.GeneralTabPage);
-			}
-
 			if (this._pages != null)
 			{
 				foreach (UserControl page in this._pages)
@@ -114,18 +109,6 @@ namespace EveOPreview.View
 		private void ResetContextMenuStrip_Opening(object sender, System.ComponentModel.CancelEventArgs e)
 		{
 			Control source = this._resetContextMenuStrip.SourceControl;
-			if (source != null && !this._controlToSettingEntry.ContainsKey(source))
-			{
-				Form parentForm = source.FindForm();
-				if (parentForm != null && parentForm != this)
-				{
-					if (string.Equals(parentForm.Name, "PreferencesForm", StringComparison.OrdinalIgnoreCase))
-					{
-						this.AttachResetMenusToWindow(parentForm, SettingControlEntry.PreferencesWindow);
-					}
-				}
-			}
-
 			SettingControlEntry entry = this.FindSettingEntry(source);
 			if (!MainForm.CanReset(entry))
 			{
@@ -149,13 +132,6 @@ namespace EveOPreview.View
 		private static bool CanReset(SettingControlEntry entry)
 		{
 			return (entry != null) && (entry.HasSetter || (entry.PropertyName == "DebugMode"));
-		}
-
-		// The debug mode box of the "EVE-O files and logs" window gets the reset menu when the window is made: no registry walk attaches
-		// one, as the setting has no setter
-		internal void AttachDebugModeResetMenu(CheckBox debugModeBox)
-		{
-			this.AttachResetMenu(debugModeBox, SettingControls.Entries.FirstOrDefault(e => e.PropertyName == "DebugMode"));
 		}
 
 		internal void PrepareResetMenuItem(SettingControlEntry entry)
@@ -360,14 +336,6 @@ namespace EveOPreview.View
 				yield return c;
 			}
 
-			if (this.GeneralTabPage != null)
-			{
-				foreach (Control c in this.GeneralTabPage.Controls.Find(name, true))
-				{
-					yield return c;
-				}
-			}
-
 			if (this._pages != null)
 			{
 				foreach (UserControl page in this._pages)
@@ -402,10 +370,6 @@ namespace EveOPreview.View
 				case "DebugMode":
 					// As the box's own tick: the presenter saves it and clears the reminder's counts (MainFormPresenter.SaveDebugMode)
 					this.DebugModeChanged?.Invoke((bool)entry.DefaultValue);
-					break;
-				case "ShowAdvancedOptions":
-					this.ShowAdvancedOptions = (bool)entry.DefaultValue;
-					this.ShowAdvancedOptionsChanged?.Invoke((bool)entry.DefaultValue);
 					break;
 				case "DarkMode":
 					this.Theme = (AppTheme)entry.DefaultValue;
@@ -489,7 +453,8 @@ namespace EveOPreview.View
 					this.TellLoginScreensApartEdited((bool)entry.DefaultValue);
 					break;
 				case "CheckForUpdates":
-					this.CheckForUpdatesEdited((bool)entry.DefaultValue);
+					this.CheckForUpdates = (bool)entry.DefaultValue;
+					this.CheckForUpdatesChanged?.Invoke((bool)entry.DefaultValue);
 					break;
 			}
 		}

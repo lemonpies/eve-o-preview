@@ -65,6 +65,8 @@ namespace EveOPreview.View
 			this._cycleGroupsCanvas.Visible = false;
 			this._charactersCanvas = this.NewWindowCanvas("CharactersCanvas");
 			this._charactersCanvas.Visible = false;
+			this._setupCanvas = this.NewWindowCanvas("SetupCanvas");
+			this._setupCanvas.Visible = false;
 			this._aboutCanvas = this.NewWindowCanvas("AboutCanvas");
 			this._aboutCanvas.Visible = false;
 			this.InitPreviewsCanvases();
@@ -90,10 +92,11 @@ namespace EveOPreview.View
 		}
 
 		// The window's canvases: the shell's, the General page's, the Previews page's two tabs', the Characters page's, the Cycle groups page's,
-		// the Profiles page's, the Intel page's and the About page's
-		private IEnumerable<Canvas> WindowCanvases => new[] { this._shellCanvas, this._generalCanvas, this._previewsSettingsCanvas, this._previewsMarkersCanvas, this._charactersCanvas, this._cycleGroupsCanvas, this._profilesCanvas, this._intelCanvas, this._aboutCanvas };
+		// the Profiles page's, the Intel page's, the Setup page's and the About page's
+		private IEnumerable<Canvas> WindowCanvases => new[] { this._shellCanvas, this._generalCanvas, this._previewsSettingsCanvas, this._previewsMarkersCanvas, this._charactersCanvas, this._cycleGroupsCanvas, this._profilesCanvas, this._intelCanvas, this._setupCanvas, this._aboutCanvas };
 
-		// The shell the window shows: a drawn page's round it on its item (General, Previews, Characters, Cycle groups, Profiles, Intel, About),
+		// The shell the window shows: a drawn page's round it on its item (General, Previews, Characters, Cycle groups, Profiles, Intel, Setup,
+		// About),
 		// the shell record's on every other
 		private SettingsShell ShownShell =>
 			(this._shownMenuItem == SettingsShell.GeneralItem && this._generalShell != null) ? this._generalShell
@@ -102,6 +105,7 @@ namespace EveOPreview.View
 			: (this._shownMenuItem == SettingsShell.CycleGroupsItem && this._cycleGroupsShell != null) ? this._cycleGroupsShell
 			: (this._shownMenuItem == SettingsShell.ProfilesItem && this._profilesShell != null) ? this._profilesShell
 			: (this._shownMenuItem == SettingsShell.IntelItem && this._intelShell != null) ? this._intelShell
+			: (this._shownMenuItem == SettingsShell.SetupItem && this._setupShell != null) ? this._setupShell
 			: (this._shownMenuItem == SettingsShell.AboutItem && this._aboutShell != null) ? this._aboutShell
 			: this._shell;
 
@@ -114,6 +118,7 @@ namespace EveOPreview.View
 				: (item == SettingsShell.CycleGroupsItem) ? this._cycleGroupsCanvas
 				: (item == SettingsShell.ProfilesItem) ? this._profilesCanvas
 				: (item == SettingsShell.IntelItem) ? this._intelCanvas
+				: (item == SettingsShell.SetupItem) ? this._setupCanvas
 				: (item == SettingsShell.AboutItem) ? this._aboutCanvas
 				: this._shellCanvas;
 		}
@@ -163,6 +168,7 @@ namespace EveOPreview.View
 			this.BuildIntelCanvas();
 			this.BuildCycleGroupsCanvas();
 			this.BuildCharactersCanvas();
+			this.BuildSetupCanvas();
 			this.BuildAboutCanvas();
 			this.PlacePageHost();
 		}
@@ -254,12 +260,11 @@ namespace EveOPreview.View
 		// A side-menu item was chosen (a click, Enter, Space or a screen reader): its page is shown
 		private void MenuItemChosen(int item)
 		{
-			this.ShowMenuItem(item, null);
+			this.ShowMenuItem(item);
 		}
 
-		// Shows a side-menu item: the old page it hosts (the page asked for, or its own; the Characters page on the tab it last showed), or no
-		// old page for an item that shows its drawn page on a canvas of its own (ShowItemCanvas)
-		private void ShowMenuItem(int item, int? page)
+		// Shows a side-menu item: its drawn page on a canvas of its own (ShowItemCanvas)
+		private void ShowMenuItem(int item)
 		{
 			if (item < 0 || item >= SettingsShell.ItemCount)
 			{
@@ -275,22 +280,14 @@ namespace EveOPreview.View
 			this._profilesShell?.ShowItem(item);
 			this._intelShell?.ShowItem(item);
 			this._cycleGroupsShell?.ShowItem(item);
+			this._setupShell?.ShowItem(item);
 			this._aboutShell?.ShowItem(item);
 			this.ShowItemCanvas();
-			IReadOnlyList<string> hosted = SettingsShell.HostedBy(item);
-			if (hosted.Count == 0 && page == null)
-			{
-				this.LeaveHostedPages();
-				this._selectedPage = -1;
-				this.PlacePageHost();
-				this._shellCanvas.Invalidate();
-				return;
-			}
-
-			int first = hosted.Count == 0 ? -1 : this._pageLocaleKeys.FindIndex(k => string.Equals(k, hosted[0], StringComparison.OrdinalIgnoreCase));
-			this._selectedPage = page ?? first;
+			// no item hosts an old page (SettingsShell.HostedBy), so the page host shows none
+			this.LeaveHostedPages();
+			this._selectedPage = -1;
 			this.PlacePageHost();
-			this.ActivatePage(page ?? first);
+			this._shellCanvas.Invalidate();
 		}
 
 		// The side-menu item that shows a page of _pages: the one that hosts it
@@ -299,7 +296,7 @@ namespace EveOPreview.View
 			return index < 0 || index >= this._pages.Count ? -1 : SettingsShell.ItemOf(this._pageLocaleKeys[index]);
 		}
 
-		// The page host's page is hidden (built pages stay in the host), as ActivatePage hides the page it leaves
+		// The page host's page is hidden (built pages stay in the host)
 		private void LeaveHostedPages()
 		{
 			UserControl page = this.HostedPage();

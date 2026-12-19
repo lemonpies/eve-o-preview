@@ -137,7 +137,7 @@ namespace EveOPreview.View
 		// More settings window opens the selected row's window with its section open; Add character and Add application open their dialogs
 		private void ShowCharactersSearchHit(string control)
 		{
-			this.ShowMenuItem(SettingsShell.CharactersItem, null);
+			this.ShowMenuItem(SettingsShell.CharactersItem);
 			CharactersPage page = this._charactersView;
 			if (page == null)
 			{
@@ -173,18 +173,28 @@ namespace EveOPreview.View
 			}
 		}
 
+		// The Characters item's page and the setup wizard's Step 2 while it shows: both show the rows as pushed
+		private IEnumerable<CharactersPage> CharactersPages => new[] { this._charactersView, this._wizardCharacters }.Where(page => page != null);
+
+		// The page the player acts on: the setup wizard's Step 2 while it shows (it is modal over the window), else the Characters item's
+		private CharactersPage CharactersActing => this._wizardCharacters ?? this._charactersView;
+
 		// The rows as the presenter last pushed them, onto the page; the row an add made selected
 		private void ShowCharactersPage()
 		{
-			if (this._charactersView == null)
+			if (!this.CharactersPages.Any())
 			{
 				return;
 			}
 
 			string select = this._selectCharacterOnPush;
 			this._selectCharacterOnPush = null;
-			this._charactersView.SetEntries(this._characterRows.Where(r => r.Kind != KnownCharacterKind.LoginScreens).Select(MainForm.EntryOf).ToList(), select);
-			this._charactersView.SetHeld(this._clientHotkeysHeld);
+			List<CharacterEntry> entries = this._characterRows.Where(r => r.Kind != KnownCharacterKind.LoginScreens).Select(MainForm.EntryOf).ToList();
+			foreach (CharactersPage page in this.CharactersPages)
+			{
+				page.SetEntries(entries, select);
+				page.SetHeld(this._clientHotkeysHeld);
+			}
 		}
 
 		// A pushed row as the page shows it
@@ -227,7 +237,6 @@ namespace EveOPreview.View
 			this.ShowCycleGroupsPage();
 			this.ShowCharactersPage();
 			this.ShowRowsInMoreSettings();
-			this._charactersLentTo?.ShowFoundGroups();
 		}
 
 		public void SelectCharacterOnNextPush(string title)
@@ -250,11 +259,11 @@ namespace EveOPreview.View
 		{
 			if (refusal == null)
 			{
-				this._charactersView?.ClearRefusal();
+				this.CharactersActing?.ClearRefusal();
 			}
 			else
 			{
-				this._charactersView?.ShowRefusal(this.CycleGroupRefusalText(refusal, LocalizationExtensions.CurrentLanguage));
+				this.CharactersActing?.ShowRefusal(this.CycleGroupRefusalText(refusal, LocalizationExtensions.CurrentLanguage));
 			}
 		}
 
@@ -262,7 +271,10 @@ namespace EveOPreview.View
 		public void SetClientHotkeysHeld(IReadOnlyCollection<string> titles)
 		{
 			this._clientHotkeysHeld = titles ?? Array.Empty<string>();
-			this._charactersView?.SetHeld(this._clientHotkeysHeld);
+			foreach (CharactersPage page in this.CharactersPages)
+			{
+				page.SetHeld(this._clientHotkeysHeld);
+			}
 		}
 
 		// A key the presenter set on a row (a refused key put back, a key taken from another row): the row as pushed shows it at the next push

@@ -136,7 +136,7 @@ namespace EveOPreview.View
 			if (firstTitle != null)
 			{
 				this.SelectCharacterOnNextPush(firstTitle);
-				this._charactersView?.SelectTitle(firstTitle);
+				this.CharactersActing?.SelectTitle(firstTitle);
 			}
 		}
 
@@ -331,7 +331,8 @@ namespace EveOPreview.View
 
 		// ------------------------------------------------------------------ a new cycle group
 
-		// Page 04's New asks the drawn dialog (B5-B10); the setup wizard's groups page keeps the keys window with a name box
+		// Page 04's New asks the drawn dialog (B5-B10), on the Cycle groups item and on the setup wizard's Step 3; a group made from elsewhere
+		// keeps the keys window with a name box
 		public NewCycleGroupChoice PromptNewCycleGroup(string genericName, int memberCount, Func<bool, Keys, Keys, bool> refuse, Func<string, string> nameProblem,
 			Func<bool, Keys, Keys, HotkeyRefusal> drawnRefusal = null)
 		{

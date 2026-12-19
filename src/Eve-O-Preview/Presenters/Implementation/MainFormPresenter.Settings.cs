@@ -48,6 +48,9 @@ namespace EveOPreview.Presenters
 
 			this.View.Language = this._configuration.Language;
 			this.View.MinimizeToTray = this._configuration.MinimizeToTray;
+			// The Setup page's two lists: the profile's caption bar style, and the animation style in effect
+			this.View.CaptionOnClientsStyle = ViewCaptionBarStyleConverter.Convert(this._configuration.CaptionOnClientsStyle);
+			this.ShowWindowsAnimationStyle();
 
 			this.View.EnableClientLayoutTracking = this._configuration.EnableClientLayoutTracking;
 			this.View.HideActiveClientThumbnail = this._configuration.HideActiveClientThumbnail;
@@ -61,7 +64,6 @@ namespace EveOPreview.Presenters
 			this.View.LockThumbnailLocation = this._configuration.LockThumbnailLocation;
 			this.View.EnablePerClientThumbnailLayouts = this._configuration.EnablePerClientThumbnailLayouts;
 
-			this.PushAdvancedOptionsToView();
 
 			this.PushPreviewsToView();
 			this.PushOverlayToView();
@@ -75,6 +77,16 @@ namespace EveOPreview.Presenters
 			// The drawn Cycle groups and Characters pages keep the rows pushed last and show them when they are built
 			this.PushCycleGroupsToView();
 			this.PushCharactersToView();
+		}
+
+		// The animation style the Setup page's list shows: the one in effect (EffectiveWindowsAnimationStyle), remembered as shown so a save
+		// tells a pick from what was shown
+		private AnimationStyle _shownAnimationStyle;
+
+		private void ShowWindowsAnimationStyle()
+		{
+			this._shownAnimationStyle = this._configuration.EffectiveWindowsAnimationStyle;
+			this.View.WindowsAnimationStyle = ViewAnimationStyleConverter.Convert(this._shownAnimationStyle);
 		}
 
 		// The Login screens… window's boxes of login-screen support (Clients keep their character and Tell login screens apart), ticked by the player while the game log features are refused, ask first. No unticks them again and saves nothing; a
@@ -141,6 +153,28 @@ namespace EveOPreview.Presenters
 			if (this._configuration.PreventPreviews != this.View.PreventPreviews)
 			{
 				this._configuration.PreventPreviews = this.View.PreventPreviews;
+				frameSettingsChanged = true;
+			}
+
+			// --- The Setup page's Caption bar style and Animation style (the profile's) ---
+			// A style picked other than the one shown is stored and counts as chosen; the list then shows the style in effect, which Minimize
+			// inactive clients may have switched
+			AnimationStyle pickedAnimationStyle = ViewAnimationStyleConverter.Convert(this.View.WindowsAnimationStyle);
+			if (pickedAnimationStyle != this._shownAnimationStyle)
+			{
+				this._configuration.WindowsAnimationStyle = pickedAnimationStyle;
+				this._configuration.WindowsAnimationStyleChosen = true;
+			}
+
+			using (this.PushingToView())
+			{
+				this.ShowWindowsAnimationStyle();
+			}
+
+			CaptionBarStyle pickedCaptionStyle = ViewCaptionBarStyleConverter.Convert(this.View.CaptionOnClientsStyle);
+			if (this._configuration.CaptionOnClientsStyle != pickedCaptionStyle)
+			{
+				this._configuration.CaptionOnClientsStyle = pickedCaptionStyle;
 				frameSettingsChanged = true;
 			}
 
@@ -265,7 +299,6 @@ namespace EveOPreview.Presenters
 
 			this.View.RefreshZoomSettings();
 
-			this.UpdateAdvancedOptionsDifferenceCount();
 
 			if (frameSettingsChanged)
 			{
@@ -288,7 +321,6 @@ namespace EveOPreview.Presenters
 
 			this._configuration.OverlayLabelOutlineSize = this.View.OverlayLabelOutlineSize;
 
-			this.UpdateAdvancedOptionsDifferenceCount();
 			this.ScheduleCoalescedConfigurationSave();
 		}
 	}

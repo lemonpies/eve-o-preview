@@ -43,7 +43,7 @@ namespace EveOPreview.View.Windowless.Pages
 		private const int OffOption = (int)IntelMode.Off;
 
 		// The rows 4a9fccb92f, e0ec711451 and a636f5a846 of the Page list, in DotlanTargets.Pages' order (D21)
-		private static readonly string[] PageRows = { "4a9fccb92f", "e0ec711451", "a636f5a846" };
+		internal static readonly string[] PageRows = { "4a9fccb92f", "e0ec711451", "a636f5a846" };
 
 		private static ElementData _refusalLine;
 

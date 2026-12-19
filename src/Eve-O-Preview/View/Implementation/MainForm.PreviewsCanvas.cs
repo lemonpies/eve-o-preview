@@ -114,7 +114,7 @@ namespace EveOPreview.View
 		// A search hit on the page: its tab shows (an element of Status markers carries that tab's mark) and the element takes the focus
 		private void ShowPreviewsSearchHit(string element)
 		{
-			this.ShowMenuItem(SettingsShell.PreviewsItem, null);
+			this.ShowMenuItem(SettingsShell.PreviewsItem);
 			if (this._previewsTabs == null)
 			{
 				return;
@@ -265,6 +265,7 @@ namespace EveOPreview.View
 		private void ShowDummyCycleMark()
 		{
 			this.ShowDummyPlaces(this._previewsTabs?.Dummy);
+			this.ShowDummyPlaces(this._wizardDummy);
 		}
 
 		// The place a Dummy part shows: the label's, the status markers', the cycle group mark's; null for a part no setting places

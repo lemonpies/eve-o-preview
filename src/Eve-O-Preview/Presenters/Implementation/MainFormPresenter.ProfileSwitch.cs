@@ -125,17 +125,6 @@ namespace EveOPreview.Presenters
 			await this.ApplyConfigurationToUi();
 		}
 
-		// The text for a switch that was not made. unsavedLeft: the profile that stays active could not save its changes, which the
-		// switch would have replaced
-		private string SwitchFailedText(string name, bool unsavedLeft)
-		{
-			return unsavedLeft
-				? MainFormPresenter.ProfileHotkeyText("SwitchUnsaved",
-					"Could not switch to profile \"{0}\": the changes of profile \"{1}\" could not be saved (is its file read-only or open in another program?) and the switch would lose them.",
-					name, this._configurationStorage.ActiveProfileName)
-				: MainFormPresenter.ProfileHotkeyText("SwitchFailed", "Could not switch to profile \"{0}\".", name);
-		}
-
 		// Saves what the active profile hasn't saved yet, then switches, without asking: every edit in the window is saved
 		// at once, so what's left is what EVE-O tracks by itself (the clients' window positions with layout tracking on, a
 		// thumbnail just dragged), which it would save at its next save or at exit anyway. Discarding it would lose it,

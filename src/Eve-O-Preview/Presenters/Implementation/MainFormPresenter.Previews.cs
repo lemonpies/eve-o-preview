@@ -37,7 +37,6 @@ namespace EveOPreview.Presenters
 		private async void SaveEnableThumbnailSnap(bool enabled)
 		{
 			this._configuration.EnableThumbnailSnap = enabled;
-			this.UpdateAdvancedOptionsDifferenceCount();
 			await this._mediator.Send(new SaveConfiguration());
 		}
 

@@ -22,7 +22,10 @@ namespace EveOPreview.View
 
 		public void SetCycleGroupDetail(Keys forward, Keys backward, IReadOnlyList<string> memberClients, bool keepPlace)
 		{
-			this._cycleGroupsView?.SelectGroup(this._selectedCycleGroupIndex);
+			foreach (Windowless.Pages.CycleGroupsPage page in this.CycleGroupsPages)
+			{
+				page.SelectGroup(this._selectedCycleGroupIndex);
+			}
 		}
 
 		// (title, hotkey): the Characters page's Hotkey column (the tab's per-client rows before it); see MainForm.CharactersGrid.cs

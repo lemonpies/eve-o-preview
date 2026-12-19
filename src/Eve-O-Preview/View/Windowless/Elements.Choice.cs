@@ -85,9 +85,16 @@ namespace EveOPreview.View.Windowless
 
 		private float Padding => this.Style == SegmentedStyle.Fill ? FillPadding : InlinePadding;
 
-		// An option's one-line width as drawn: its text (bold while chosen), its side padding and its 1 px border
+		// An option's one-line width as drawn: as the layout lays it (PartBoxes: a language whose text is narrower keeps English's width, 07's
+		// "深色" in zh-CN, as a tab does), else its text (bold while chosen), its side padding and its 1 px border
 		private float OptionWidth(int index, string language)
 		{
+			IReadOnlyList<RectangleF> laid = this.PartBoxes;
+			if (laid != null && laid.Count == this._options.Count && laid[index].Width > 0f)
+			{
+				return laid[index].Width;
+			}
+
 			FontRole font = index == this._selected ? FontRole.BodyBold : FontRole.Body;
 			return EngineFonts.TextWidth(this._options[index], font, language) + (2f * (InlineOptionPadding + BorderWidth));
 		}
@@ -389,12 +396,14 @@ namespace EveOPreview.View.Windowless
 		private float TabWidth(int index, string language)
 		{
 			IReadOnlyList<RectangleF> laid = this.PartBoxes;
+			TabItem tab = this._tabs[index];
 			if (laid != null && index < laid.Count && laid[index].Width > 0f)
 			{
-				return laid[index].Width;
+				// a tab with a badge is laid as its text alone (07's .tab holds its span and its badge): its padding and badge beside it
+				return string.IsNullOrEmpty(tab.Badge) ? laid[index].Width
+					: laid[index].Width + (2f * this.Padding) + BadgeGap + TabStripElement.BadgeWidth(tab.Badge, language);
 			}
 
-			TabItem tab = this._tabs[index];
 			float width = EngineFonts.TextWidth(tab.Text, index == this._selected ? FontRole.BodyBold : FontRole.Body, language) + (2f * this.Padding);
 			return string.IsNullOrEmpty(tab.Badge) ? width : width + BadgeGap + TabStripElement.BadgeWidth(tab.Badge, language);
 		}
@@ -538,7 +547,9 @@ namespace EveOPreview.View.Windowless
 			{
 				float badgeWidth = TabStripElement.BadgeWidth(tab.Badge, context.Language);
 				float badgeHeight = (1.15f * EngineFonts.SizePx(FontRole.Pill)) + (2f * BadgeVerticalPadding);
-				RectangleF badge = new RectangleF(left + textWidth + BadgeGap, room.Top + ((room.Height - badgeHeight) / 2f), badgeWidth, badgeHeight);
+				// beside the text where the layout laid it, else where the tab draws it
+				float textRight = this.PartBoxes != null && index < this.PartBoxes.Count && this.PartBoxes[index].Width > 0f ? this.PartBoxes[index].Right : left + textWidth;
+				RectangleF badge = new RectangleF(textRight + BadgeGap, room.Top + ((room.Height - badgeHeight) / 2f), badgeWidth, badgeHeight);
 				context.Box(badge, BadgeRadius, chosen ? Token.TabBadgeSelectedBack : Token.TabBadgeBack, null);
 				context.Text(tab.Badge, FontRole.Pill, chosen ? Token.TabBadgeSelectedText : Token.TabBadgeText, RectangleF.Inflate(badge, -BadgePadding, 0f));
 			}

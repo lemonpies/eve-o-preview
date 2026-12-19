@@ -136,14 +136,14 @@ namespace EveOPreview.View
 			this.ShowProfiles();
 		}
 
-		// The page name the Profiles card's two settings are registered on (SettingControls.RegisterStartPageControls)
+		// The page name the Profiles card's two settings are registered on (SettingControls.RegisterProfilesSearchControls)
 		private const string ProfilesSearchPageName = "ProfilesTabPage";
 
 		// A settings-search hit on the card's icon or hotkey (06 B46): the Profiles item comes to the front with the active profile selected
 		// (the page opens with none, B2, and the card's boxes are off then), and the hit's box takes the keyboard focus
 		private void ShowProfilesSearchHit(string controlName)
 		{
-			this.ShowMenuItem(SettingsShell.ProfilesItem, null);
+			this.ShowMenuItem(SettingsShell.ProfilesItem);
 			this.SelectProfileInList(this._activeProfileName);
 			this._profilesView?.FocusSearchHit(string.Equals(controlName, "ProfileHotkeyInputControl", StringComparison.Ordinal));
 		}
@@ -392,8 +392,7 @@ namespace EveOPreview.View
 				&& (this._previewsSettingsCanvas.Visible || this._previewsMarkersCanvas.Visible);
 			bool focused = this.WindowCanvases.Any(canvas => canvas != shown && canvas.ContainsFocus);
 			shown.Visible = true;
-			// The Characters page's canvas lent to the wizard stays shown on the wizard's screen
-			foreach (Canvas left in this.WindowCanvases.Where(canvas => canvas != shown && !(this.CharactersPageLent && canvas == this._charactersCanvas)))
+			foreach (Canvas left in this.WindowCanvases.Where(canvas => canvas != shown))
 			{
 				left.Visible = false;
 			}

@@ -59,7 +59,6 @@ namespace EveOPreview.Presenters
 		private async void SaveActiveClientHighlightThickness(int thickness)
 		{
 			this._configuration.ActiveClientHighlightThickness = thickness;
-			this.UpdateAdvancedOptionsDifferenceCount();
 			await this._mediator.Publish(new ThumbnailFrameSettingsUpdated());
 			this.ScheduleCoalescedConfigurationSave();
 		}
@@ -77,7 +76,6 @@ namespace EveOPreview.Presenters
 		private async void SaveClientLabelEnabled(bool enabled)
 		{
 			this._configuration.ClientLabelEnabled = enabled;
-			this.UpdateAdvancedOptionsDifferenceCount();
 			await this._mediator.Send(new SaveConfiguration());
 			await this._mediator.Publish(new ThumbnailFrameSettingsUpdated());
 		}
@@ -85,7 +83,6 @@ namespace EveOPreview.Presenters
 		private async void SaveClientLabelColor(Color color)
 		{
 			this._configuration.ClientLabelColor = color;
-			this.UpdateAdvancedOptionsDifferenceCount();
 			await this._mediator.Send(new SaveConfiguration());
 			await this._mediator.Publish(new ThumbnailFrameSettingsUpdated());
 		}
@@ -93,7 +90,6 @@ namespace EveOPreview.Presenters
 		private async void SaveClientLabelOutlineColor(Color color)
 		{
 			this._configuration.ClientLabelOutlineColor = color;
-			this.UpdateAdvancedOptionsDifferenceCount();
 			await this._mediator.Send(new SaveConfiguration());
 			await this._mediator.Publish(new ThumbnailFrameSettingsUpdated());
 		}
@@ -101,7 +97,6 @@ namespace EveOPreview.Presenters
 		private async void SaveClientLabelOutlineSize(int size)
 		{
 			this._configuration.ClientLabelOutlineSize = size;
-			this.UpdateAdvancedOptionsDifferenceCount();
 			this.ScheduleCoalescedConfigurationSave();
 			await this._mediator.Publish(new ThumbnailFrameSettingsUpdated());
 		}
@@ -109,7 +104,6 @@ namespace EveOPreview.Presenters
 		private async void SaveClientLabelFont(Font font)
 		{
 			this._configuration.ClientLabelFont = font;
-			this.UpdateAdvancedOptionsDifferenceCount();
 			await this._mediator.Send(new SaveConfiguration());
 			await this._mediator.Publish(new ThumbnailFrameSettingsUpdated());
 		}
@@ -117,35 +111,30 @@ namespace EveOPreview.Presenters
 		private async void SaveSystemNameLabelAnchor(ZoomAnchor anchor)
 		{
 			this._configuration.SystemNameLabelAnchor = anchor;
-			this.UpdateAdvancedOptionsDifferenceCount();
 			await this._mediator.Send(new SaveConfiguration());
 		}
 
 		private async void SaveSystemNameLabelColor(Color color)
 		{
 			this._configuration.SystemNameLabelColor = color;
-			this.UpdateAdvancedOptionsDifferenceCount();
 			await this._mediator.Send(new SaveConfiguration());
 		}
 
 		private async void SaveSystemNameLabelOutlineColor(Color color)
 		{
 			this._configuration.SystemNameLabelOutlineColor = color;
-			this.UpdateAdvancedOptionsDifferenceCount();
 			await this._mediator.Send(new SaveConfiguration());
 		}
 
 		private void SaveSystemNameLabelOutlineSize(int size)
 		{
 			this._configuration.SystemNameLabelOutlineSize = size;
-			this.UpdateAdvancedOptionsDifferenceCount();
 			this.ScheduleCoalescedConfigurationSave();
 		}
 
 		private async void SaveSystemNameLabelFont(Font font)
 		{
 			this._configuration.SystemNameLabelFont = font;
-			this.UpdateAdvancedOptionsDifferenceCount();
 			await this._mediator.Send(new SaveConfiguration());
 		}
 	}

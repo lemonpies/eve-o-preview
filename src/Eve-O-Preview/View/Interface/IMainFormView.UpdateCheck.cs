@@ -37,9 +37,6 @@ namespace EveOPreview.View
 		Action UpdateCheckNowRequested { get; set; }
 		Action UpdatePageLinkActivated { get; set; }
 
-		// The setup wizard's Game log screen box for the same setting
-		Action<bool> WizardCheckForUpdatesChosen { get; set; }
-
 		// The Preferences window's update line: name is the newer version's for Newer, otherwise unused
 		void SetUpdateStatus(UpdateStatusKind kind, string name);
 

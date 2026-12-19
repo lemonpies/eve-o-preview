@@ -1,91 +1,58 @@
 using System;
 using System.Collections.Generic;
-using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
 using EveOPreview.Configuration;
 using EveOPreview.Configuration.Implementation;
-using EveOPreview.Mediator.Messages;
 using EveOPreview.View;
 
 namespace EveOPreview.Presenters
 {
-	// The setup wizard (settings GUI plan 3.10, step 13b; the ways: wizard redesign step 2). It writes no way of its own: every screen
-	// writes through what the pages write through (the Setup page's controls and SaveApplicationSettings, the app settings, the cycle group
-	// methods of the Hotkeys page with their key checks, the import's own presenter methods). It opens on the first run only, from
-	// OnViewShown, and on the Setup page's "Setup wizard..." button (OpenSetupWizard), and sets the app-wide SetupWizardShown flag when it
-	// closes, any way (Finish, Skip, the close box). Its screen after the first page is the settings window's Characters page, whose
-	// buttons import through their own presenter methods; what comes in while the wizard is open is noted for its footer and Done screen
-	// (WizardImported, WizardAddManualCharacter). The screens are the form's (WizardFlow); the Login screens, Previews and Done screens'
-	// writes are in MainFormPresenter.Wizard.Ways.cs. A config of 9.x.x.x or newer found at the first start is offered on the wizard's
-	// first screen
+	// The setup wizard. It writes no way of its own: its Steps 2 to 6 are the settings window's pages on the wizard's drawing of them, which write
+	// through the pages' own handlers; what is the wizard's alone is here and in MainFormPresenter.Wizard.Ways.cs (Step 1's language, theme and
+	// game-log refusal, Step 6's login screen support, Step 7's summary and storage, the found offer). It opens on the first run only, from
+	// OnViewShown, and on the Setup page's "Setup wizard…" (OpenSetupWizard), and sets the app-wide SetupWizardShown flag when it closes, any way
+	// (Finish, Skip setup, the close). A config of 9.x.x.x or newer found at the first start is offered on its found screen
 	public partial class MainFormPresenter
 	{
 		private bool _wizardOpen;
-		// The first-run wizard closed on its Found offer without a choice: it is not opened again in this run (every resize and tray
-		// restore of the window calls OnViewShown), the offer comes back at the next start
+		// The first-run wizard closed on its found offer without a choice: it is not opened again in this run (every resize and tray restore
+		// of the window calls OnViewShown), the offer comes back at the next start
 		private bool _wizardOfferSkippedThisRun;
 		// The exit has begun (Close took its exiting branch): the wizard's closed handler may still run, after the main window has gone
 		private bool _exitInProgress;
-		// The theme was changed while the wizard was open: the window is recreated once it has closed (a modal dialog
-		// can't have its owner's window handle recreated under it)
+		// The theme was changed while the wizard was open: the window is recreated once it has closed (a modal dialog can't have its owner's
+		// window handle recreated under it)
 		private bool _wizardThemeChanged;
 		// The config found at the first start that this wizard offers (null: none), and whether the player used it
 		private FoundConfig _wizardFound;
 		private bool _wizardFoundUsed;
 		private bool _wizardFoundChoiceMade;
-		// The Done screen's "keep my settings next to EVE-O" is ticked: done when the wizard closes
+		// Step 7's "keep my settings in the same folder as Eve-O-Preview.exe" is ticked: done at Finish
 		private bool _wizardPortableWanted;
-		// The characters the imports brought in (ticked and named) and the names typed, in the order they came: the count the wizard and its
-		// Done screen show, and the first of the Cycle groups screen's characters (MainFormPresenter.Wizard.Groups.cs, which holds the state
-		// of the groups). An import adds to it, so a name typed before it is kept
-		private List<string> _wizardBroughtIn = new List<string>();
-		// The clients open when the wizard opened or since: the Cycle groups screen's characters after the ones brought in. Never counted as
-		// brought in
-		private List<string> _wizardImportTitles = new List<string>();
-		// Test seam: whether the settings window is on screen as far as the wizard is concerned. null: it is
-		// (IsSettingsWindowShowing). A test never shows a window, so Visible is never true in one
+		// Test seam: whether the settings window is on screen as far as the wizard is concerned. null: it is (IsSettingsWindowShowing). A test
+		// never shows a window, so Visible is never true in one
 		internal Func<bool> WizardWindowShowing { get; set; }
 
 		private void InitWizard()
 		{
 			this.View.SetupWizardRequested = this.UserEdit(this.OpenSetupWizard);
-			this.View.WizardBringInRequested = this.UserEdit<string>(this.WizardBringIn);
-			this.View.WizardBringInFolderRequested = this.UserEdit(this.WizardBringInFolder);
-			this.View.WizardImportFilesRequested = this.WizardImportFiles;
 			this.View.WizardFoundUseRequested = this.WizardUseFound;
 			this.View.WizardFoundKeepRequested = this.WizardKeepFound;
 			this.View.WizardFoundDeleteRequested = this.WizardDeleteFound;
 			this.View.WizardLoginChosen = this.UserEdit<bool, bool>(this.WizardChooseLogin);
-			this.View.WizardRoutingRequested = this.WizardRoutingNow;
-			this.View.WizardIntelRoutingChosen = this.UserEdit<bool>(this.WizardChooseIntelRouting);
-			this.View.WizardDotlanRoutingChosen = this.UserEdit<bool>(this.WizardChooseDotlanRouting);
-			this.View.WizardDotlanPageChosen = this.UserEdit<DotlanPage>(this.WizardChooseDotlanPage);
-			this.View.WizardDotlanHotkeyChosen = this.UserEdit<DotlanAction, Keys>(this.SaveDotlanHotkey);
-			this.View.WizardIntelHideChosen = this.UserEdit<bool>(this.WizardChooseIntelHide);
-			this.View.WizardIntelHotkeyChosen = this.UserEdit<Keys>(this.SaveIntelHotkey);
-			this.View.WizardDotlanHideChosen = this.UserEdit<bool>(this.WizardChooseDotlanHide);
-			this.View.WizardButtonScaleChosen = this.UserEdit<int>(this.WizardChooseButtonScale);
-			this.View.WizardHideActiveChosen = this.UserEdit<bool>(this.WizardChooseHideActive);
-			this.View.WizardHighlightActiveChosen = this.UserEdit<bool>(this.WizardChooseHighlightActive);
 			this.View.WizardPortableChosen = this.UserEdit<bool>(wanted => this._wizardPortableWanted = wanted);
+			this.View.WizardFinishRequested = this.WizardApplyPortable;
 			this.View.WizardLanguageChosen = this.UserEdit<string>(this.WizardChooseLanguage);
 			this.View.WizardThemeChosen = this.UserEdit<AppTheme>(this.WizardChooseTheme);
 			this.View.WizardGameLogFeaturesDisabledChosen = this.UserEdit<bool>(this.WizardChooseGameLogFeaturesDisabled);
-			this.View.WizardSwitchingChosen = this.UserEdit<WizardSwitchingChoice>(this.WizardChooseSwitching);
-			this.View.WizardPreviewsOnTopChosen = this.UserEdit<bool>(this.WizardChoosePreviewsOnTop);
-			this.InitWizardGroups();
-			this.View.WizardOutsideCheckChosen = this.UserEdit<bool>(this.WizardChooseOutsideCheck);
 			this.View.WizardPreviewSizeChosen = this.UserEdit<WizardPreviewSize>(this.WizardChoosePreviewSize);
-			this.View.WizardOpacityChosen = this.UserEdit<int>(this.WizardChooseOpacity);
-			this.View.WizardSnapChosen = this.UserEdit<bool>(this.WizardChooseSnap);
-			this.View.WizardShowAdvancedChosen = this.UserEdit<bool>(this.WizardChooseShowAdvanced);
-			this.View.WizardSummaryRequested = this.WizardSummary;
+			this.View.WizardSummaryRequested = this.WizardSummaryNow;
 		}
 
-		// The first run only: the storage created the active profile from the defaults (an upgrade has profiles, and the
-		// absence of the app settings file says nothing, upgraders lack it too), the wizard has not run, and the window is on
-		// screen and not minimized to the tray. Called from OnViewShown, so the service is running and the window is up
+		// The first run only: the storage created the active profile from the defaults (an upgrade has profiles, and the absence of the app
+		// settings file says nothing, upgraders lack it too), the wizard has not run, and the window is on screen and not minimized to the
+		// tray. Called from OnViewShown, so the service is running and the window is up
 		private void OpenSetupWizardOnFirstRun()
 		{
 			bool showing = this.WizardWindowShowing?.Invoke() ?? this.IsSettingsWindowShowing;
@@ -106,13 +73,13 @@ namespace EveOPreview.Presenters
 			this.OpenSetupWizardOn((decision.Action == FirstStartAction.OfferFoundConfig) ? decision.Found : null);
 		}
 
-		// Opens the wizard. The Setup page's button calls this once it is enabled; a second call is refused until the wizard has closed
+		// Opens the wizard. The Setup page's button calls this; a second call is refused until the wizard has closed
 		public void OpenSetupWizard()
 		{
 			this.OpenSetupWizardOn(null);
 		}
 
-		// found: a config of 9.x.x.x or newer found at the first start; the wizard opens on its offer ("use these settings, or run the wizard")
+		// found: a config of 9.x.x.x or newer found at the first start; the wizard opens on its found screen
 		private void OpenSetupWizardOn(FoundConfig found)
 		{
 			if (this._wizardOpen)
@@ -120,35 +87,24 @@ namespace EveOPreview.Presenters
 				return;
 			}
 
-			this.BeginWizardSession(found);
-			WizardState state = this.WizardStateOf();
-			this.ShowWizardSession(state, this.OnSetupWizardClosed);
-		}
-
-		// What the wizard starts from: it is open, and nothing is chosen or brought in yet
-		private void BeginWizardSession(FoundConfig found)
-		{
 			this._wizardOpen = true;
 			this._wizardThemeChanged = false;
 			this._wizardFound = found;
 			this._wizardFoundUsed = false;
 			this._wizardFoundChoiceMade = false;
 			this._wizardPortableWanted = false;
-			this._wizardImportedProfile = null;
-			this._wizardBroughtIn = new List<string>();
-			this._wizardImportTitles = new List<string>(this.OpenClientTitles());
-			this.ResetWizardGroups();
 			this._wizardPreviewSizeTouched = false;
+			this.ShowWizardSession(this.WizardStateOf(), this.OnSetupWizardClosed);
 		}
 
-		// Shows the wizard form for the state; onClosed runs once, when it has closed, however it ended
+		// Shows the wizard for the state; onClosed runs once, when it has closed, however it ended
 		private void ShowWizardSession(WizardState state, Action onClosed)
 		{
 			bool closed = false;
 			try
 			{
-				// On a shown window the view opens the wizard on the next message-loop turn, so ShowSetupWizard returns before the
-				// wizard has opened: all that follows its closing runs in this continuation, once, when it has closed
+				// On a shown window the view opens the wizard on the next message-loop turn, so ShowSetupWizard returns before the wizard has
+				// opened: all that follows its closing runs in this continuation, once, when it has closed
 				this.View.ShowSetupWizard(state, () =>
 				{
 					if (!closed)
@@ -170,9 +126,9 @@ namespace EveOPreview.Presenters
 			}
 		}
 
-		// The exit while the Found offer is open and nothing is chosen: it is the same as closing the wizard without a choice, but the
-		// wizard's closed handler runs only when its dispose has run, which is after the main window's own close has finished (the wizard is
-		// modal, so that close runs inside its loop). Called by the exit, before it saves the window's place
+		// The exit while the found offer is open and nothing is chosen: it is the same as closing the wizard without a choice, but the wizard's
+		// closed handler runs only when its dispose has run, which is after the main window's own close has finished (the wizard is modal, so
+		// that close runs inside its loop). Called by the exit, before it saves the window's place
 		private void KeepOpenFoundOfferForNextStart()
 		{
 			// Close calls this, every time, on the branch where the exit goes on (the tray menu's Exit, a close with no tray to minimize to,
@@ -185,13 +141,12 @@ namespace EveOPreview.Presenters
 			}
 		}
 
-		// Runs once when the wizard has closed, any way (the view calls it when the wizard is disposed). however it closed, Finish included,
-		// the settings window stays on the page it showed when the wizard opened (the Done screen's "Where next?" list and the page Finish
-		// went to are gone)
+		// Runs once when the wizard has closed, any way (the view calls it when the wizard is disposed); the settings window stays on the page it
+		// showed when the wizard opened
 		private void OnSetupWizardClosed()
 		{
 			this._wizardOpen = false;
-			// A choice on the Found screen is final; closing without a choice leaves the offer for the next start
+			// A choice on the found screen is final; closing without a choice leaves the offer for the next start
 			if (this._wizardFound == null || this._wizardFoundChoiceMade)
 			{
 				this._configurationStorage.AppSettings.SetupWizardShown = true;
@@ -203,7 +158,6 @@ namespace EveOPreview.Presenters
 				this._configurationStorage.CleanUpUntouchedFirstStartDefault();
 			}
 
-			this.WizardApplyPortable();
 			if (this._wizardFoundUsed)
 			{
 				this.ApplyProfileSwitchToUi();
@@ -221,119 +175,26 @@ namespace EveOPreview.Presenters
 		private WizardState WizardStateOf()
 		{
 			AppSettings app = this._configurationStorage.AppSettings;
-			int percent = ThumbnailLimits.OpacityPercentOf(this._configuration.ThumbnailOpacity);
 			return new WizardState
 			{
 				Language = !string.IsNullOrEmpty(this._configuration.Language) ? this._configuration.Language : "en-US",
 				Theme = app.Theme,
-				PreviewsOnTop = this._configuration.ShowThumbnailsAlwaysOnTop,
-				HideActiveClientPreview = this._configuration.HideActiveClientThumbnail,
-				HighlightActiveClient = this._configuration.EnableActiveClientHighlight,
-				OutsideCheck = this._configuration.ContextualDisable,
-				KeepCharacterAfterLogOff = this.KeepCharacterShown(),
-				TellLoginScreensApart = app.TellLoginScreensApart,
-				Storage = this._configurationStorage.StorageSource,
-				FoundPath = this._wizardFound?.Path,
-				FoundAppVersion = this._wizardFound?.AppVersion,
-				OlderConfigs = this._configurationStorage.FirstStart.OlderConfigs,
-				Switching = this.WizardSwitchingOf(),
-				PreviewSizeRequested = this.WizardPreviewSizeNow,
-				OpacityPercent = Math.Min(Math.Max(percent, ThumbnailLimits.OpacityMin), ThumbnailLimits.OpacityMax),
-				SnapToGrid = this._configuration.ThumbnailSnapToGrid,
-				ShowAdvancedOptions = app.ShowAdvancedOptions,
 				CheckForUpdates = app.CheckForUpdates,
 				DisableGameLogFeatures = app.DisableGameLogFeatures,
-				MinimizeToTray = this._configuration.MinimizeToTray
+				LoginScreenSupport = this.KeepCharacterShown() && app.TellLoginScreensApart,
+				Storage = this._configurationStorage.StorageSource,
+				ExeFolder = System.IO.Path.GetDirectoryName(Application.ExecutablePath),
+				FoundPath = this._wizardFound?.Path,
+				FoundAppVersion = this._wizardFound?.AppVersion,
+				PreviewSizeRequested = this.WizardPreviewSizeNow,
 			};
 		}
 
-		// what the Login screens page's Dotlan section shows, as the profile has it now
-		private WizardRoutingSource WizardRoutingNow()
-		{
-			return new WizardRoutingSource
-			{
-				DotlanPage = this._configuration.DotlanButtonPage,
-				DotlanSystemKey = this._configuration.StringToKey(this._configuration.DotlanSystemHotkey),
-				DotlanClipboardKey = this._configuration.StringToKey(this._configuration.DotlanClipboardHotkey),
-				IntelButtonHidden = this._configuration.IntelButtonHidden,
-				IntelClipboardKey = this._configuration.StringToKey(this._configuration.IntelClipboardHotkey),
-				DotlanButtonHidden = this._configuration.DotlanButtonHidden,
-				ButtonScalePercent = this._configuration.IntelButtonScalePercent
-			};
-		}
-
-		// the page's size slider sizes both buttons: the Intel page's two sliders are made to show it (a push, so they save nothing
-		// themselves) and both sizes are saved, which sizes both buttons' windows
-		private void WizardChooseButtonScale(int percent)
-		{
-			using (this.PushingToView())
-			{
-				this.View.IntelButtonScalePercent = percent;
-				this.View.DotlanButtonScalePercent = percent;
-			}
-
-			this.SaveButtonScales(percent);
-		}
-
-		// the page's two hide boxes write what the cards' hide boxes write, at once; its paste key box goes through the card's key save
-		// (SaveIntelHotkey)
-		private void WizardChooseIntelHide(bool hidden)
-		{
-			using (this.PushingToView())
-			{
-				this.View.IntelButtonHidden = hidden;
-			}
-
-			this.SaveIntelButtonHidden(hidden);
-		}
-
-		private void WizardChooseDotlanHide(bool hidden)
-		{
-			using (this.PushingToView())
-			{
-				this.View.DotlanButtonHidden = hidden;
-			}
-
-			this.SaveDotlanButtonHidden(hidden);
-		}
-
-		// The page's intel box, its Dotlan box and its page box write what the Intel page's cards write: the card is made to show it (a push,
-		// so it saves nothing itself) and the card's own save runs. Its two key boxes go through the card's key save (SaveDotlanHotkey)
-		private void WizardChooseIntelRouting(bool on)
-		{
-			using (this.PushingToView())
-			{
-				this.View.IntelButtonEnabled = on;
-			}
-
-			this.SaveIntelButtonEnabled(on);
-		}
-
-		private void WizardChooseDotlanRouting(bool on)
-		{
-			using (this.PushingToView())
-			{
-				this.View.DotlanButtonEnabled = on;
-			}
-
-			this.SaveDotlanButtonEnabled(on);
-		}
-
-		private void WizardChooseDotlanPage(DotlanPage page)
-		{
-			using (this.PushingToView())
-			{
-				this.View.DotlanButtonPage = page;
-			}
-
-			this.SaveDotlanButtonPage(page);
-		}
-
-		// The first screen's "Disable all game log related features": the player's refusal, saved app-wide. A tick also leaves the features' boxes unticked wherever they are shown: Tell login
-		// screens apart (app-wide), and the active profile's status effect and event markers (the Overlay page's three components that run the reader, Status events, System name and Status
-		// effects) and Dotlan button; the Keep the character box is shown unticked and the profile keeps the player's value (the refusal unticking it is not the player doing it, so it empties no
-		// restart record, KeepCharacterShown). The name lookup, which has no box of its own, stops with a tick and comes on with an untick. An untick otherwise only saves the setting: the other
-		// features are the player's to tick again, and Keep the character shows the player's own value again. Whether a feature runs while it is refused is not decided here
+		// Step 1's "Disable all game log related features": the player's refusal, saved app-wide. A tick also leaves the features' boxes
+		// unticked wherever they are shown: Tell login screens apart (app-wide), and the active profile's status markers' reader settings and
+		// Dotlan button; the Keep the character box is shown unticked and the profile keeps the player's value (the refusal unticking it is not
+		// the player doing it, KeepCharacterShown). The name lookup, which has no box of its own, stops with a tick and comes on with an untick.
+		// An untick otherwise only saves the setting: the other features are the player's to tick again
 		private void WizardChooseGameLogFeaturesDisabled(bool disabled)
 		{
 			AppSettings app = this._configurationStorage.AppSettings;
@@ -341,7 +202,7 @@ namespace EveOPreview.Presenters
 			{
 				app.DisableGameLogFeatures = disabled;
 				this.SaveAppSettingsOrWarn();
-				// The name lookup has no box of its own: it follows the refusal, in the wizard's open import panel too
+				// The name lookup has no box of its own: it follows the refusal
 				this.SyncCharacterImportLookup();
 				if (!disabled)
 				{
@@ -370,13 +231,12 @@ namespace EveOPreview.Presenters
 				this.PushDotlanButtonToView();
 			}
 
-			// Writes the login screen settings from the view, as the Login screens page's Next does, and saves the profile
+			// Writes the login screen settings from the view and saves the profile
 			this.SaveApplicationSettings();
 		}
 
-		// The first screen, the language: through the window's Language setting (View.Language), as a pick in the Preferences and look
-		// window goes. It saves the profile (SaveApplicationSettings) and applies the language to the window (the window's texts follow
-		// at once)
+		// Step 1's language: through the window's Language setting (View.Language), as a pick on the Setup page goes. It saves the profile
+		// and applies the language to the window (its texts and the wizard's follow at once)
 		private void WizardChooseLanguage(string language)
 		{
 			if (!string.IsNullOrEmpty(language))
@@ -385,8 +245,8 @@ namespace EveOPreview.Presenters
 			}
 		}
 
-		// The first screen, the theme: the app setting the Preferences and look window's Theme writes (ChangeTheme), without the
-		// window being recreated yet: that waits for the wizard to close
+		// Step 1's theme: the app setting the Setup page's Theme writes, without the window being recreated yet: that waits for the wizard to
+		// close
 		private void WizardChooseTheme(AppTheme theme)
 		{
 			this._configurationStorage.AppSettings.Theme = theme;
@@ -396,175 +256,44 @@ namespace EveOPreview.Presenters
 			this._wizardThemeChanged = true;
 		}
 
-		// The Switching screen: the Setup page's check boxes are set (a push, so they save nothing themselves) and the page's own save runs.
-		// The two settings are the page's two choices (minimize, and prewarm under it); the screen leaves prewarm clear when minimize is
-		// picked, so the player ticks it themselves
-		private void WizardChooseSwitching(WizardSwitchingChoice choice)
+		// Step 7's summary: what is set now, read back from the settings, so it says what a restart would find
+		private WizardSummary WizardSummaryNow()
 		{
-			using (this.PushingToView())
+			AppSettings app = this._configurationStorage.AppSettings;
+			return new WizardSummary
 			{
-				this.View.MinimizeInactiveClients = choice.Minimize;
-				this.View.UnminimizeNextInCycle = choice.Prewarm;
-			}
-
-			this.SaveApplicationSettings();
+				Language = !string.IsNullOrEmpty(this._configuration.Language) ? this._configuration.Language : "en-US",
+				Theme = app.Theme,
+				Groups = this.CycleGroups.Select(group => new WizardSummaryGroup
+				{
+					Name = group.Name,
+					Members = group.ClientsOrder?.Count ?? 0,
+					Forward = this.WizardKeyText(group.ForwardHotkeys),
+					Backward = this.WizardKeyText(group.BackwardHotkeys),
+				}).ToList(),
+				MinimizeInactive = this._configuration.MinimizeInactiveClients,
+				// prewarm only has an effect with minimize (Step 4 greys its box without), so it is only on when both are
+				Prewarm = this._configuration.MinimizeInactiveClients && this._configuration.UnminimizeNextInCycle,
+				PreviewSize = this._configuration.ThumbnailSize,
+				OpacityPercent = ThumbnailLimits.OpacityPercentOf(this._configuration.ThumbnailOpacity),
+				SnapToGrid = this._configuration.ThumbnailSnapToGrid,
+				ActiveClient = this._configuration.EnableActiveClientHighlight,
+				KeepCharacter = this.KeepCharacterShown(),
+				// tell apart needs keep character (its box is greyed without), so it is only on when both are
+				TellApart = this.KeepCharacterShown() && app.TellLoginScreensApart,
+				IntelEnabled = this._configuration.IntelButtonEnabled,
+				IntelHidden = this._configuration.IntelButtonHidden,
+				DotlanEnabled = this._configuration.DotlanButtonEnabled,
+				DotlanHidden = this._configuration.DotlanButtonHidden,
+				DotlanPage = this._configuration.DotlanButtonPage,
+			};
 		}
 
-		// What the two settings are now, as they are: the screen ticks the first radio for minimize on and the box for prewarm on
-		private WizardSwitchingChoice WizardSwitchingOf()
+		// A group's first key in a direction as every key text is shown (HotkeyDisplay.Format), or null: none
+		private string WizardKeyText(List<string> hotkeys)
 		{
-			return new WizardSwitchingChoice(this._configuration.MinimizeInactiveClients, this._configuration.UnminimizeNextInCycle);
-		}
-
-		private void WizardChoosePreviewsOnTop(bool onTop)
-		{
-			using (this.PushingToView())
-			{
-				this.View.ShowThumbnailsAlwaysOnTop = onTop;
-			}
-
-			this.SaveApplicationSettings();
-		}
-
-		// The import dialog's Bring in or Continue, while the wizard is open (FinishCharacterImport: opened by the Characters page's Import
-		// characters in the wizard): the wizard learns which characters came in, and the main window is left where it is (the import
-		// dialog's page change would be behind the wizard)
-		private void WizardImported(List<string> titles)
-		{
-			foreach (string title in titles ?? new List<string>())
-			{
-				this.WizardNoteBroughtIn(title);
-			}
-
-			this.View.SetWizardImported(this._wizardBroughtIn);
-		}
-
-		private bool WizardNoteBroughtIn(string title)
-		{
-			if (this._wizardBroughtIn.Contains(title, StringComparer.Ordinal))
-			{
-				return false;
-			}
-
-			this._wizardBroughtIn.Add(title);
-			return true;
-		}
-
-		private void WizardChooseOpacity(int percent)
-		{
-			int clamped = Math.Min(Math.Max(percent, ThumbnailLimits.OpacityMin), ThumbnailLimits.OpacityMax);
-			this._configuration.ThumbnailOpacity = clamped / (double)ThumbnailLimits.OpacityMax;
-			this.WizardSavePreviews();
-		}
-
-		private void WizardChooseSnap(bool snap)
-		{
-			this._configuration.ThumbnailSnapToGrid = snap;
-			this.WizardSavePreviews();
-		}
-
-		// The Previews page's own save reads the window's values, so they are made to show the configuration first (under a push)
-		private void WizardSavePreviews()
-		{
-			using (this.PushingToView())
-			{
-				this.PushPreviewsToView();
-			}
-
-			this.SaveApplicationSettings();
-		}
-
-		// The Done screen's Show advanced options: the Setup page's box and its own handler
-		private void WizardChooseShowAdvanced(bool show)
-		{
-			using (this.PushingToView())
-			{
-				this.View.ShowAdvancedOptions = show;
-			}
-
-			this.ShowAdvancedOptionsChanged_Handler(show);
-		}
-
-		// The Done screen's list: what is set now, read back from the settings, so it says what a restart would find
-		private IReadOnlyList<string> WizardSummary()
-		{
-			List<string> lines = new List<string>();
-			string language = !string.IsNullOrEmpty(this._configuration.Language) ? this._configuration.Language : "en-US";
-			lines.Add(MainFormPresenter.WizardText("SummaryLanguage", "Language: {0}", LanguageNames.Of(language)));
-			lines.Add(MainFormPresenter.WizardText("SummaryTheme", "Theme: {0}", this.WizardThemeName(this._configurationStorage.AppSettings.Theme)));
-			if (this._wizardImportedProfile != null)
-			{
-				lines.Add(MainFormPresenter.WizardText("SummaryBroughtIn", "Settings brought in: profile \"{0}\" (active)", this._wizardImportedProfile));
-			}
-
-			if (this._wizardBroughtIn.Count > 0)
-			{
-				lines.Add(MainFormPresenter.WizardText("SummaryCharacters", "Characters brought in: {0}", this._wizardBroughtIn.Count));
-			}
-
-			// Minimize and prewarm are two settings, each told by itself. Prewarm only has an effect with minimize (the Setup page greys its
-			// box without), so it is only on when both are
-			lines.Add(MainFormPresenter.WizardText("SummarySwitching", "Switching: minimize inactive clients {0}, prewarm the next client {1}",
-				this.WizardOnOff(this._configuration.MinimizeInactiveClients),
-				this.WizardOnOff(this._configuration.MinimizeInactiveClients && this._configuration.UnminimizeNextInCycle)));
-
-			// The group lines already name the keys
-			if (!this.AddWizardGroupsSummary(lines))
-			{
-				this.AddWizardKeysSummary(lines);
-			}
-
-			// The Login screens page is on every way and comes before Done on each, so the line needs no way guard
-			lines.Add(MainFormPresenter.WizardText("SummaryLogin", "Login screens: keep character {0}, tell apart {1}",
-				this.WizardOnOff(this.KeepCharacterShown()),
-				// Tell apart needs keep character (its box is greyed without), so it is only on when both are
-				this.WizardOnOff(this.KeepCharacterShown() && this._configurationStorage.AppSettings.TellLoginScreensApart)));
-
-			Size size = this._configuration.ThumbnailSize;
-			int percent = ThumbnailLimits.OpacityPercentOf(this._configuration.ThumbnailOpacity);
-			lines.Add(MainFormPresenter.WizardText("SummaryPreviews", "Previews: {0} x {1}, opacity {2}%", size.Width, size.Height, percent));
-			return lines;
-		}
-
-		private string WizardThemeName(AppTheme theme)
-		{
-			switch (theme)
-			{
-				case AppTheme.Light:
-					return LocalizationExtensions.GetString("MainForm.ContentTabControl.GeneralTabPage.ThemeComboBox.Light", "Light");
-				case AppTheme.FollowWindows:
-					return LocalizationExtensions.GetString("MainForm.ContentTabControl.GeneralTabPage.ThemeComboBox.FollowWindows", "Follow Windows");
-				default:
-					return LocalizationExtensions.GetString("MainForm.ContentTabControl.GeneralTabPage.ThemeComboBox.Dark", "Dark");
-			}
-		}
-
-		private static string WizardText(string key, string english, params object[] arguments)
-		{
-			string text = LocalizationExtensions.GetString("MainForm.Wizard." + key, english);
-			return (arguments.Length == 0) ? text : LocalizationExtensions.Format(text, english, arguments);
-		}
-		private IReadOnlyList<string> WizardGetOpenEveClients()
-		{
-			return this.OpenClientTitles();
-		}
-
-		// A character added by name while the wizard is open (the Characters page's Add character…, AddCharacterByName): the page's
-		// row, as in the settings window, and the wizard counts it as brought in
-		private void WizardAddManualCharacter(string name)
-		{
-			if (string.IsNullOrWhiteSpace(name))
-			{
-				return;
-			}
-
-			string trimmed = name.Trim();
-			this.AddCharacterRow(trimmed);
-			string title = KnownCharacters.TitleOfName(trimmed);
-			if (this.WizardNoteBroughtIn(title))
-			{
-				this.View.SetWizardImported(this._wizardBroughtIn);
-			}
+			Keys key = (hotkeys != null) ? this.FirstHotkey(hotkeys) : Keys.None;
+			return (key == Keys.None) ? null : UI.Hotkeys.HotkeyDisplay.Format(key);
 		}
 	}
 }

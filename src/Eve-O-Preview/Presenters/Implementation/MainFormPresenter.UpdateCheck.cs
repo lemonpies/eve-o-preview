@@ -40,7 +40,6 @@ namespace EveOPreview.Presenters
 		{
 			this.View.RunStarting = this.OnRunStarting;
 			this.View.CheckForUpdatesChanged = this.UserEdit<bool>(this.SaveCheckForUpdates);
-			this.View.WizardCheckForUpdatesChosen = this.UserEdit<bool>(this.SaveCheckForUpdates);
 			this.View.UpdateCheckNowRequested = () => this.RunUpdateCheck(false);
 			this.View.UpdatePageLinkActivated = () => this.OpenUpdatePage(this._updateNewest);
 			using (this.PushingToView())

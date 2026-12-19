@@ -110,7 +110,6 @@ namespace EveOPreview.Presenters
 			this.View.OpenLogFolderRequested = this.OpenLogFolder;
 			this.View.ThemeChanged = this.UserEdit<AppTheme>(this.ChangeTheme);
 			this.View.LoginScreensRequested = this.UserEdit(this.EditLoginScreens);
-			this.InitAdvancedOptions();
 			this.InitPreviews();
 			this.InitOverlay();
 			this.InitProfileGeneral();
@@ -280,7 +279,6 @@ namespace EveOPreview.Presenters
 			if (pendingCoalescedSave && !this._configurationStorage.HasUnappliedEdit())
 			{
 				this._configurationStorage.Save();
-				this.UpdateAdvancedOptionsDifferenceCount();
 			}
 
 			request.Allow = false;
@@ -313,18 +311,6 @@ namespace EveOPreview.Presenters
 			}
 
 			this.PushCharactersToView();
-			if (this._wizardOpen)
-			{
-				foreach (string title in thumbnailTitles)
-				{
-					if (!this._wizardImportTitles.Contains(title, StringComparer.Ordinal))
-					{
-						this._wizardImportTitles.Add(title);
-					}
-				}
-
-				this.View.UpdateWizardClientWindows(this.WizardGetOpenEveClients());
-			}
 		}
 
 		// Clients that closed: their rows stay while a setting holds the title, as "not open"
@@ -340,10 +326,6 @@ namespace EveOPreview.Presenters
 
 			this.ForgetWindowPrograms(thumbnailTitles);
 			this.PushCharactersToView();
-			if (this._wizardOpen)
-			{
-				this.View.UpdateWizardClientWindows(this.WizardGetOpenEveClients());
-			}
 		}
 
 		// Apply a per-client hotkey change from the GUI live, without a restart (issue #13). The Characters page's Hotkey
@@ -434,7 +416,6 @@ namespace EveOPreview.Presenters
 			}
 
 			this._configurationStorage.Save();
-			this.UpdateAdvancedOptionsDifferenceCount();
 			await this._mediator.Send(new SaveConfiguration());
 		}
 
@@ -449,7 +430,6 @@ namespace EveOPreview.Presenters
 			if (!this._configurationStorage.HasUnappliedEdit())
 			{
 				this._configurationStorage.Save();
-				this.UpdateAdvancedOptionsDifferenceCount();
 			}
 		}
 
@@ -474,7 +454,6 @@ namespace EveOPreview.Presenters
 			if (this._uiSettingsStale)
 			{
 				this._configurationStorage.Save();
-				this.UpdateAdvancedOptionsDifferenceCount();
 				await this._mediator.Send(new SaveConfiguration());
 				return;
 			}

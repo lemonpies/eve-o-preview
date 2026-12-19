@@ -134,6 +134,15 @@ namespace EveOPreview.View.Windowless
 		}
 
 		/// <summary>
+		/// The canvas runs on no states any more: a canvas that shows one page after another (07's wizard, its steps on its dialog's canvas) lets
+		/// a page's states go before the next page is built, so a page built from one view attaches into that view, not into the last states
+		/// </summary>
+		internal static void Release(Canvas canvas)
+		{
+			ViewStates.OnCanvas.Remove(canvas);
+		}
+
+		/// <summary>
 		/// A box a page put on the canvas (PageFromData.Attach): kept, and put in every view the states lay out where Attach put it
 		/// (PageFromData.PutUnder: under the node of the key under, after its child of the key after), its elements linked to its nodes; shown
 		/// or hidden as the page sets its elements (a hidden one gives its room up, Canvas.HiddenNodes). Lays the states out

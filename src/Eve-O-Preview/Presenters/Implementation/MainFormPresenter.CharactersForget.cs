@@ -127,7 +127,6 @@ namespace EveOPreview.Presenters
 			this._configurationStorage.Save();
 			await this.RefreshAllHotkeys();
 			this.PushSelectedCycleGroupDetail();
-			this.UpdateAdvancedOptionsDifferenceCount();
 			this.PushCharactersToView();
 		}
 	}

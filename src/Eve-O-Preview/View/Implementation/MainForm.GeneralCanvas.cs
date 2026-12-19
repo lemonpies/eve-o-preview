@@ -206,71 +206,100 @@ namespace EveOPreview.View
 		private void BindGeneralPage()
 		{
 			Windowless.Pages.GeneralPage page = this._generalView;
-			page.KeepStackedChanged = value =>
-			{
-				this._cycleKeepStackOrder = value;
-				this.CycleKeepStackOrderChanged?.Invoke(value);
-			};
-			page.MinimizeInactiveChanged = value =>
-			{
-				this._minimizeInactiveClients = value;
-				this.ApplicationSettingsChanged?.Invoke();
-			};
-			page.PrewarmChanged = value =>
-			{
-				this._unminimizeNextInCycle = value;
-				this.ApplicationSettingsChanged?.Invoke();
-			};
-			page.LazyMinimizeChanged = value =>
-			{
-				this._useLazyMinimize = value;
-				this.ApplicationSettingsChanged?.Invoke();
-			};
-			page.RaiseActiveChanged = value =>
-			{
-				this._priorityBoostEnabled = value;
-				this.PriorityBoostEnabledChanged?.Invoke(value);
-			};
-			page.RaiseNextChanged = value =>
-			{
-				this._priorityBoostNextInCycle = value;
-				this.PriorityBoostNextInCycleChanged?.Invoke(value);
-			};
-			page.RaiseEveOChanged = value =>
-			{
-				this._eveOPriorityHigh = value;
-				this.EveOPriorityHighChanged?.Invoke(value);
-			};
-			page.MinimizeAllHotkeyChanged = key => this.GlobalHotkeyEdited(ViewHotkeyList.MinimizeAll, key, this.MinimizeAllHotkeyChanged);
-			page.RefreshAllHotkeyChanged = key => this.GlobalHotkeyEdited(ViewHotkeyList.RefreshAll, key, this.RefreshAllHotkeyChanged);
-			page.HideAllPreviewsHotkeyChanged = key => this.GlobalHotkeyEdited(ViewHotkeyList.HideAllPreviews, key, this.HideAllPreviewsHotkeyChanged);
-			page.ToggleHotkeysHotkeyChanged = key => this.GlobalHotkeyEdited(ViewHotkeyList.ToggleHotkeys, key, this.ToggleHotkeysHotkeyChanged);
-			page.MinimizeAllKeysClicked = () => this.HotkeyListEditRequested?.Invoke(ViewHotkeyList.MinimizeAll, -1);
-			page.RefreshAllKeysClicked = () => this.HotkeyListEditRequested?.Invoke(ViewHotkeyList.RefreshAll, -1);
-			page.HideAllPreviewsKeysClicked = () => this.HotkeyListEditRequested?.Invoke(ViewHotkeyList.HideAllPreviews, -1);
-			page.ToggleHotkeysKeysClicked = () => this.HotkeyListEditRequested?.Invoke(ViewHotkeyList.ToggleHotkeys, -1);
-			page.ContextualDisableChanged = value =>
-			{
-				this._contextualDisable = value;
-				this.HotkeysOffSettingsChanged?.Invoke(this._caretDisable, value);
-			};
-			page.CaretDisableChanged = value =>
-			{
-				this._caretDisable = value;
-				this.HotkeysOffSettingsChanged?.Invoke(value, this._contextualDisable);
-			};
+			page.KeepStackedChanged = this.KeepStackedEdited;
+			page.MinimizeInactiveChanged = this.MinimizeInactiveEdited;
+			page.PrewarmChanged = this.PrewarmEdited;
+			page.LazyMinimizeChanged = this.LazyMinimizeEdited;
+			page.RaiseActiveChanged = this.RaiseActiveEdited;
+			page.RaiseNextChanged = this.RaiseNextEdited;
+			page.RaiseEveOChanged = this.RaiseEveOEdited;
+			page.MinimizeAllHotkeyChanged = key => this.GlobalHotkeyEdited(ViewHotkeyList.MinimizeAll, key);
+			page.RefreshAllHotkeyChanged = key => this.GlobalHotkeyEdited(ViewHotkeyList.RefreshAll, key);
+			page.HideAllPreviewsHotkeyChanged = key => this.GlobalHotkeyEdited(ViewHotkeyList.HideAllPreviews, key);
+			page.ToggleHotkeysHotkeyChanged = key => this.GlobalHotkeyEdited(ViewHotkeyList.ToggleHotkeys, key);
+			page.MinimizeAllKeysClicked = () => this.GlobalKeysClicked(ViewHotkeyList.MinimizeAll);
+			page.RefreshAllKeysClicked = () => this.GlobalKeysClicked(ViewHotkeyList.RefreshAll);
+			page.HideAllPreviewsKeysClicked = () => this.GlobalKeysClicked(ViewHotkeyList.HideAllPreviews);
+			page.ToggleHotkeysKeysClicked = () => this.GlobalKeysClicked(ViewHotkeyList.ToggleHotkeys);
+			page.ContextualDisableChanged = this.ContextualDisableEdited;
+			page.CaretDisableChanged = this.CaretDisableEdited;
 			page.LoginScreensClicked = () => this.ShowLoginScreensWindow();
 		}
 
-		private void GlobalHotkeyEdited(ViewHotkeyList list, Keys key, Action<Keys> raise)
+		// The page's edits, the setup wizard's Step 4 included (it draws the same settings: MainForm.Wizard.cs)
+		private void KeepStackedEdited(bool value)
+		{
+			this._cycleKeepStackOrder = value;
+			this.CycleKeepStackOrderChanged?.Invoke(value);
+		}
+
+		private void MinimizeInactiveEdited(bool value)
+		{
+			this._minimizeInactiveClients = value;
+			this.ApplicationSettingsChanged?.Invoke();
+		}
+
+		private void PrewarmEdited(bool value)
+		{
+			this._unminimizeNextInCycle = value;
+			this.ApplicationSettingsChanged?.Invoke();
+		}
+
+		private void LazyMinimizeEdited(bool value)
+		{
+			this._useLazyMinimize = value;
+			this.ApplicationSettingsChanged?.Invoke();
+		}
+
+		private void RaiseActiveEdited(bool value)
+		{
+			this._priorityBoostEnabled = value;
+			this.PriorityBoostEnabledChanged?.Invoke(value);
+		}
+
+		private void RaiseNextEdited(bool value)
+		{
+			this._priorityBoostNextInCycle = value;
+			this.PriorityBoostNextInCycleChanged?.Invoke(value);
+		}
+
+		private void RaiseEveOEdited(bool value)
+		{
+			this._eveOPriorityHigh = value;
+			this.EveOPriorityHighChanged?.Invoke(value);
+		}
+
+		private void ContextualDisableEdited(bool value)
+		{
+			this._contextualDisable = value;
+			this.HotkeysOffSettingsChanged?.Invoke(this._caretDisable, value);
+		}
+
+		private void CaretDisableEdited(bool value)
+		{
+			this._caretDisable = value;
+			this.HotkeysOffSettingsChanged?.Invoke(value, this._contextualDisable);
+		}
+
+		private void GlobalKeysClicked(ViewHotkeyList list)
+		{
+			this.HotkeyListEditRequested?.Invoke(list, -1);
+		}
+
+		private void GlobalHotkeyEdited(ViewHotkeyList list, Keys key)
 		{
 			this._globalHotkeys[(int)list] = key;
+			Action<Keys> raise = (list == ViewHotkeyList.MinimizeAll) ? this.MinimizeAllHotkeyChanged
+				: (list == ViewHotkeyList.RefreshAll) ? this.RefreshAllHotkeyChanged
+				: (list == ViewHotkeyList.HideAllPreviews) ? this.HideAllPreviewsHotkeyChanged
+				: this.ToggleHotkeysHotkeyChanged;
 			raise?.Invoke(key);
 		}
 
 		// The values the window keeps, shown on the page without raising its Actions (the page's own greyed rules follow)
 		private void ShowGeneralValues()
 		{
+			this.ShowSwitchingValues();
 			Windowless.Pages.GeneralPage page = this._generalView;
 			if (page == null)
 			{
@@ -291,6 +320,13 @@ namespace EveOPreview.View
 			page.ContextualDisableValue = this._contextualDisable;
 			page.CaretDisableValue = this._caretDisable;
 			page.ShowStates();
+		}
+
+		// The same values on the setup wizard's Step 4 while it shows
+		private void ShowSwitchingValues()
+		{
+			this._wizardSwitching?.ShowValues(this._minimizeInactiveClients, this._unminimizeNextInCycle, this._cycleKeepStackOrder, this._useLazyMinimize,
+				this._priorityBoostEnabled, this._priorityBoostNextInCycle, this._eveOPriorityHigh, this._globalHotkeys, this._contextualDisable, this._caretDisable);
 		}
 
 		// The General item was left: its capture refusal lines go (a held key's line stays while it is held)
@@ -321,7 +357,7 @@ namespace EveOPreview.View
 		// A settings-search hit on one of the page's settings (G34): the General item comes to the front and the setting's element takes the focus
 		private void ShowGeneralSearchHit(string element)
 		{
-			this.ShowMenuItem(SettingsShell.GeneralItem, null);
+			this.ShowMenuItem(SettingsShell.GeneralItem);
 			this._generalView?.FocusSearchHit(element);
 		}
 	}

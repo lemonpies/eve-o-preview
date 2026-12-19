@@ -39,10 +39,6 @@ namespace EveOPreview.Configuration
 		// cores… and Login screens… windows stayed in the Characters page's block when their buttons moved to the General page
 		public string LocalePageName { get; }
 
-		// True when the check box shows the opposite of the setting ("Hide advanced options" for ShowAdvancedOptions: ticked = off), so the
-		// default it names (the tooltip and the Reset menu) is the box's state, not the setting's
-		public bool ShownInverted { get; }
-
 		// The page and control (without the "MainForm.ContentTabControl." before it) whose locale block holds the tooltip and the search words
 		// of the setting, when they are not the control's own: the rows of the "Where things sit on a preview…" window use the texts the
 		// settings' pickers had on the pages (null: the control's own)
@@ -65,12 +61,7 @@ namespace EveOPreview.Configuration
 
 		public const string LoginScreensWindow = "LoginScreens";
 
-		// The "Preferences and look…" window of the Setup page (Language, Theme, Minimize to tray); its entries stay on the Setup page
-		// (page key GeneralTabPage, whose locale keys they keep)
-		public const string PreferencesWindow = "Preferences";
-
-		// The "EVE-O files and logs…" window of the Setup page (FilesAndLogsForm), which holds the card that was on the Profiles page; its
-		// entry (debug mode) is on the Setup page, whose locale keys the card took
+		// The Eve-O-Preview files and logs window of the Setup page (SetupFilesAndLogsWindow); its entry, debug mode, is on the Setup page
 		public const string FilesAndLogsWindow = "FilesAndLogs";
 
 		// A drawn page's label and context (05 D48): whole locale keys of the record's texts (Windowless.t.<key>), which name the setting in
@@ -98,7 +89,6 @@ namespace EveOPreview.Configuration
 			string labelControlName = null,
 			string contextControlName = null,
 			string windowName = null,
-			bool shownInverted = false,
 			string localePageName = null,
 			string textsKey = null,
 			Func<string> defaultText = null,
@@ -124,7 +114,6 @@ namespace EveOPreview.Configuration
 			this.LabelControlName = labelControlName;
 			this.ContextControlName = contextControlName;
 			this.WindowName = windowName;
-			this.ShownInverted = shownInverted;
 		}
 
 		private string LocaleKeyOf(string controlName)
@@ -222,8 +211,7 @@ namespace EveOPreview.Configuration
 
 			if (this.DefaultValue is bool b)
 			{
-				bool shown = this.ShownInverted ? !b : b;
-				return LocalizationExtensions.GetString(shown ? "MainForm.ResetDefault.On" : "MainForm.ResetDefault.Off", shown ? "On" : "Off");
+				return LocalizationExtensions.GetString(b ? "MainForm.ResetDefault.On" : "MainForm.ResetDefault.Off", b ? "On" : "Off");
 			}
 
 			if (this.DefaultValue is Size s)
@@ -457,16 +445,13 @@ namespace EveOPreview.Configuration
 			}
 		}
 
-		// The settings on the Setup page itself: not the ones in its Preferences and look window
-		public static IReadOnlyList<SettingControlEntry> StartPageControls =>
-			Entries.Where(e => e.PageName == "GeneralTabPage" && e.WindowName == null).ToList();
+		// The settings on the Setup page itself: not the one in its files and logs window
+		public static IReadOnlyList<SettingControlEntry> SetupPageControls =>
+			Entries.Where(e => e.PageName == SettingControls.SetupPageName && e.WindowName == null).ToList();
 
 		public static IReadOnlyList<SettingControlEntry> PreviewsPageControls =>
 			Entries.Where(e => e.PageName == "ThumbnailTabPage").ToList();
 
-		// The settings inside the Setup page's "Preferences and look…" window
-		public static IReadOnlyList<SettingControlEntry> PreferencesWindowControls =>
-			Entries.Where(e => e.WindowName == SettingControlEntry.PreferencesWindow).ToList();
 
 		// Controls the settings search finds that are no setting: they explain something, so they have no key, default or setter (null
 		// PropertyName), and the search shows their page and focuses them as it does a setting's control. Kept out of Entries, which the
@@ -568,7 +553,8 @@ namespace EveOPreview.Configuration
 
 		static SettingControls()
 		{
-			RegisterStartPageControls();
+			RegisterSetupPageControls(new ThumbnailConfiguration());
+			RegisterProfilesSearchControls();
 			RegisterPreviewsPageControls();
 			RegisterGeneralPageControls(new ThumbnailConfiguration());
 			RegisterCharactersPageControls();
@@ -588,33 +574,12 @@ namespace EveOPreview.Configuration
 			}
 		}
 
-		private static void RegisterStartPageControls()
+		// The Profiles card's icon and hotkey, for the search (06 B46): the drawn page 06's Profile icon list and key box have no right-click
+		// reset (06 B37), so neither has a setter
+		private static void RegisterProfilesSearchControls()
 		{
-			ThumbnailConfiguration defaults = new ThumbnailConfiguration();
-
-			// Language, Theme and Minimize to tray are in the "Preferences and look…" window the Setup page opens (a PreferencesForm made when
-			// the button is clicked): the search opens the window, a right click in it resets
-			Register(new SettingControlEntry("Language", "LanguageCombo", "GeneralTabPage", SettingLevel.Normal, "en-US", c => c.Language, (c, v) => c.Language = (string)v, labelControlName: "LanguageLabel", windowName: SettingControlEntry.PreferencesWindow));
-			// The Profiles card's icon and hotkey, for the search (06 B46): the drawn page 06's Profile icon list and key box have no right-click
-			// reset (06 B37), so neither has a setter
 			Register("IconName", "IconCombo", "ProfilesTabPage", SettingLevel.Normal, "", c => c.IconName, labelControlName: "ProfileIconLabel");
 			Register("ProfileHotkeys", "ProfileHotkeyInputControl", "ProfilesTabPage", SettingLevel.Normal, null, c => null, labelControlName: "ProfileHotkeyLabel");
-			// Debug mode, on the Files and logs card of the Setup page's "EVE-O files and logs…" window (the card was on the Profiles page):
-			// the search opens the window. App-wide by design (the app settings file, not the profile): as for DarkMode the registry reads
-			// the profile, so the getter answers the default. No setter: turning it on or off also starts or clears the reminder's counts,
-			// which only the card's own path does (MainFormPresenter.Profiles.cs), so its reset menu goes through that path
-			// (MainForm.ResetMenu.cs, AttachDebugModeResetMenu) and not through the registry's
-			Register(new SettingControlEntry("DebugMode", "DebugModeCheckBox", "GeneralTabPage", SettingLevel.Normal, false, c => false, windowName: SettingControlEntry.FilesAndLogsWindow));
-			Register(new SettingControlEntry("MinimizeToTray", "MinimizeToTrayCheckBox", "GeneralTabPage", SettingLevel.Normal, defaults.MinimizeToTray, c => c.MinimizeToTray, (c, v) => c.MinimizeToTray = (bool)v, windowName: SettingControlEntry.PreferencesWindow));
-
-			// App-wide, in the app settings file (as DarkMode is): the registry reads the profile, so the getter answers the default
-			// The box says "Hide advanced options" (ticked = hidden), so its default state is Off while the setting's default is true
-			Register(new SettingControlEntry("ShowAdvancedOptions", "ShowAdvancedCheckBox", "GeneralTabPage", SettingLevel.Normal, true, c => true, (c, v) => { }, shownInverted: true));
-			Register(new SettingControlEntry("DarkMode", "SegmentOption_0", "GeneralTabPage", SettingLevel.Normal, AppTheme.Dark, c => AppTheme.Dark, (c, v) => { }, labelControlName: "ThemeLabel", windowName: SettingControlEntry.PreferencesWindow));
-
-			// The update check at start, app-wide (the app settings file, not the profile), in the Preferences window; on by default. As for
-			// DarkMode the registry reads the profile, so the getter answers the default
-			Register(new SettingControlEntry("CheckForUpdates", "CheckForUpdatesCheckBox", "GeneralTabPage", SettingLevel.Normal, true, c => true, (c, v) => { }, windowName: SettingControlEntry.PreferencesWindow));
 		}
 	}
 }

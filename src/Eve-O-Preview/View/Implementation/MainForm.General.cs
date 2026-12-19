@@ -15,7 +15,7 @@ namespace EveOPreview.View
 		// window or the tray, which keep the original icon (ShowOriginalIcon)
 		private readonly AppIcon _appIcon = new AppIcon(name => Properties.Resources.ResourceManager.GetObject(name) != null || ProfilesPage.IsColourId(name));
 
-		// Kept here and shown by the "Preferences and look…" window while it is open (MainForm.Preferences.cs)
+		// Kept here and shown by the Setup page (MainForm.SetupCanvas.cs)
 		public bool MinimizeToTray
 		{
 			get => this._minimizeToTray;
@@ -27,7 +27,7 @@ namespace EveOPreview.View
 				}
 
 				this._minimizeToTray = value;
-				this._preferencesWindow?.ShowValues();
+				this.ShowSetupValues();
 				this.OptionChanged_Handler(this, EventArgs.Empty);
 			}
 		}
