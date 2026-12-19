@@ -125,7 +125,6 @@ namespace EveOPreview.View
 		Action<Keys> RefreshAllHotkeyChanged { get; set; }
 		Action<Keys> HideAllPreviewsHotkeyChanged { get; set; }
 		Action<Keys> ToggleHotkeysHotkeyChanged { get; set; }
-		Action<ViewHotkeyList, List<string>> HotkeyListResetRequested { get; set; } // (list, the default list): Reset to default on a global hotkey row
 		Action<bool, bool> HotkeysOffSettingsChanged { get; set; } // (caretDisable, contextualDisable)
 		Action PushSelectedCycleGroupDetailRequested { get; set; }
 
@@ -210,7 +209,5 @@ namespace EveOPreview.View
 		// "New entry from window…": the window, the entry's name and match, and whether to move its settings; null if cancelled
 		// suggestName: a free entry name for a window title; nameProblem: why a name can't be used, or null
 		NewEntryChoice PromptNewEntryFromWindow(string program, IReadOnlyList<OtherProgramWindow> windows, Func<string, string> suggestName, Func<string, string> nameProblem);
-
-		bool IsPageBuilt(string pageName);
 	}
 }

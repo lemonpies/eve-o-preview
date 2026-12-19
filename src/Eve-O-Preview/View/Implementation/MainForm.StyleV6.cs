@@ -24,8 +24,7 @@ namespace EveOPreview.View
 		public static Font BodyBoldFont => _bodyBoldFont ??= new Font(FontFamily.GenericSansSerif, 8.75f, FontStyle.Bold);
 		public static Font HintFont => _hintFont ??= new Font(FontFamily.GenericSansSerif, 8.0f, FontStyle.Regular);
 
-		// The window's own colours and font (the shell is drawn by its canvas in the theme's palette, MainForm.WindowlessShell.cs) and the old
-		// pages' host's
+		// The window's own colours and font (the shell is drawn by its canvas in the theme's palette, MainForm.WindowlessShell.cs)
 		public void ApplyV6ShellStyle()
 		{
 			UiPalette pal = Ui.CurrentPalette;
@@ -34,60 +33,15 @@ namespace EveOPreview.View
 			this.ForeColor = pal.BodyText;
 			this.Font = BodyFont;
 			this.RefreshShellTheme();
-
-			if (this._pageHost != null)
-			{
-				this._pageHost.BackColor = pal.PageBack;
-				this._pageHost.ForeColor = pal.BodyText;
-			}
 		}
 
-		// The padding of a page
-		private Padding PagePaddingOf(UserControl page)
-		{
-			int pad = Ui.Px(this, Ui.PagePadding);
-			return new Padding(pad);
-		}
-
-		public void ApplyV6PageStyle(UserControl page)
-		{
-			if (page == null)
-			{
-				return;
-			}
-
-			// Each property below can make an AutoSize parent lay itself out and raise the page's Layout handlers; with the handlers off the
-			// page is laid out once, after (this was a third of the time to show the Overlay page the first time)
-			this.WithoutPageLayout(() =>
-			{
-				UiPalette pal = Ui.CurrentPalette;
-				page.BackColor = pal.PageBack;
-				page.ForeColor = pal.BodyText;
-				page.Font = BodyFont;
-				page.Padding = this.PagePaddingOf(page);
-
-				foreach (Control control in GetAllControls(page))
-				{
-					StyleV6Control(control);
-				}
-			});
-
-			if (page == this.CurrentPage)
-			{
-				this.UpdatePageHostLayout();
-			}
-		}
-
+		// A control of a popup window in the V6 look (StyleSettingsPopup)
 		private void StyleV6Control(Control control)
 		{
 			UiPalette pal = Ui.CurrentPalette;
 
 			switch (control)
 			{
-				case CardControl card:
-					card.BackColor = pal.CardBack;
-					card.ForeColor = pal.BodyText;
-					break;
 				case GroupBox group:
 					StyleV6GroupBox(group);
 					break;
@@ -95,14 +49,6 @@ namespace EveOPreview.View
 					FollowEnabledText(box);
 					DisabledBoxText.Attach(box);
 					SetV6RowGap(box);
-					break;
-				case WholeRadioButton wholeRadio:
-					wholeRadio.BackColor = wholeRadio.Parent?.BackColor ?? pal.CardBack;
-					SetV6RowGap(wholeRadio);
-					wholeRadio.AdjustSize();
-					break;
-				case SegmentedButton segButton:
-					segButton.AdjustSize();
 					break;
 				case RadioButton radio:
 					FollowEnabledText(radio);
@@ -199,11 +145,6 @@ namespace EveOPreview.View
 				return Rectangle.Empty;
 			}
 
-			if (group is CardControl card)
-			{
-				return card.TitleRectangle;
-			}
-
 			int pad = Ui.CardInnerPadding;
 			int padTop = 1;
 			if (group.FindForm() is MainForm main)
@@ -287,7 +228,7 @@ namespace EveOPreview.View
 			SmoothingMode previous = g.SmoothingMode;
 			g.SmoothingMode = SmoothingMode.AntiAlias;
 
-			using (GraphicsPath path = CardControl.CreateRoundedRectanglePath(card, radius))
+			using (GraphicsPath path = MainForm.CreateRoundedRectanglePath(card, radius))
 			{
 				g.FillPath(pal.CardBackBrush, path);
 				g.DrawPath(pal.CardBorderPen, path);
@@ -322,6 +263,22 @@ namespace EveOPreview.View
 			}
 		}
 
+		// A rectangle with round corners of this radius (a V6 card's outline)
+		private static GraphicsPath CreateRoundedRectanglePath(Rectangle r, int radius)
+		{
+			GraphicsPath path = new GraphicsPath();
+			int d = radius * 2;
+			if (d > r.Width) d = r.Width;
+			if (d > r.Height) d = r.Height;
+
+			path.AddArc(r.X, r.Y, d, d, 180, 90);
+			path.AddArc(r.Right - d, r.Y, d, d, 270, 90);
+			path.AddArc(r.Right - d, r.Bottom - d, d, d, 0, 90);
+			path.AddArc(r.X, r.Bottom - d, d, d, 90, 90);
+			path.CloseFigure();
+			return path;
+		}
+
 		private static void StyleV6Grid(DataGridView grid)
 		{
 			UiPalette pal = Ui.CurrentPalette;
@@ -341,129 +298,6 @@ namespace EveOPreview.View
 			grid.RowsDefaultCellStyle.BackColor = pal.CardBack;
 			grid.RowsDefaultCellStyle.ForeColor = pal.BodyText;
 			grid.AlternatingRowsDefaultCellStyle.BackColor = pal.CardBack;
-		}
-
-		internal void ApplyPageLocalizationAndStyle(UserControl page, string localePath)
-		{
-			if (page == null)
-			{
-				return;
-			}
-
-			UiPalette pal = Ui.CurrentPalette;
-			page.Font = BodyFont;
-			page.Padding = this.PagePaddingOf(page);
-
-			bool needsFallback = MainForm.NeedsDarkThemeFallback();
-			bool darkFallback = needsFallback && this.IsEffectiveDarkTheme();
-			Color back = Color.FromArgb(37, 37, 38);
-			Color fore = Color.Gainsboro;
-			Color inputBack = Color.FromArgb(51, 51, 55);
-			Color inputFore = Color.Gainsboro;
-
-			if (needsFallback)
-			{
-				if (darkFallback)
-				{
-					page.BackColor = back;
-					page.ForeColor = fore;
-				}
-				else
-				{
-					page.BackColor = Color.Empty;
-					page.ForeColor = Color.Empty;
-				}
-			}
-			else
-			{
-				page.BackColor = pal.PageBack;
-				page.ForeColor = pal.BodyText;
-			}
-
-			void ProcessControl(Control control, string currentLocPath)
-			{
-				if (!string.IsNullOrEmpty(currentLocPath))
-				{
-					string name = control.Name;
-					if (!string.IsNullOrEmpty(name))
-					{
-						if (control is GroupBox gb)
-						{
-							gb.Text = LocalizationExtensions.GetString($"{currentLocPath}.{name}", gb.Text);
-						}
-						else if (control is CheckBox cb)
-						{
-							cb.Text = LocalizationExtensions.GetString($"{currentLocPath}.{name}", cb.Text);
-						}
-						else if (control is Label lbl)
-						{
-							lbl.Text = LocalizationExtensions.GetString($"{currentLocPath}.{name}", lbl.Text);
-						}
-						else if (control is Button btn)
-						{
-							btn.Text = LocalizationExtensions.GetString($"{currentLocPath}.{name}", btn.Text);
-						}
-					}
-				}
-
-				this.StyleV6Control(control);
-
-				if (needsFallback)
-				{
-					if (darkFallback)
-					{
-						MainForm.ApplySingleControlDarkFallback(control, back, fore, inputBack, inputFore);
-					}
-					else
-					{
-						MainForm.ResetSingleControlFallbackTheme(control);
-					}
-				}
-				else
-				{
-					if (control is DataGridView grid)
-					{
-						MainForm.ApplyGridSystemColors(grid);
-					}
-					else if (control is LinkLabel link)
-					{
-						MainForm.ApplyLinkLabelColors(link);
-					}
-				}
-
-				if (control is TabControl tabControl)
-				{
-					foreach (TabPage tabPage in tabControl.TabPages)
-					{
-						string tabLocPath = currentLocPath != null ? $"{currentLocPath}.{tabControl.Name}.{tabPage.Name}" : null;
-						if (tabLocPath != null)
-						{
-							tabPage.Text = LocalizationExtensions.GetString(tabLocPath, tabPage.Text);
-						}
-						ProcessControl(tabPage, tabLocPath);
-					}
-				}
-				else if (control.HasChildren)
-				{
-					string childLocPath = (currentLocPath != null && (control is Panel || control is GroupBox || control is UserControl || control is SplitContainer))
-						? currentLocPath
-						: null;
-
-					foreach (Control child in control.Controls)
-					{
-						ProcessControl(child, childLocPath);
-					}
-				}
-			}
-
-			foreach (Control rootChild in page.Controls)
-			{
-				ProcessControl(rootChild, localePath);
-			}
-
-			// Its buttons draw in the colour mode now, with the colours just set, as after a theme switch (MainForm.ThemingButtons.cs)
-			MainForm.RenewButtonLooks(page);
-			this._styledPages.Add(page);
 		}
 
 		internal static IEnumerable<Control> GetAllControls(Control parent)

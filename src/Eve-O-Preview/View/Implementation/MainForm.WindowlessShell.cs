@@ -11,21 +11,16 @@ namespace EveOPreview.View
 {
 	// the settings window's shell is one windowless canvas built from its recorded data (shell-top-bar-search.html, README sections 5 and 6,
 	// SettingsShell): the top bar (the original icon, the title, the search, minimize and close), the side menu's 8 drawn items, the footer, and
-	// the borderless window's move by its background. The Characters and Setup items host their old page in the page host panel laid over the
-	// shell's 802 x 498 host (SettingsShell.HostedBy, the transition rule of README section 6). Every other item shows its drawn page on a canvas
-	// of its own (MainForm.ShowItemCanvas): the page's record draws the whole window, the shell round its page. The window's
-	// size is the shell's for its language (window-sizes.tsv), its default and its minimum (README section 3). The shell is built, and its data
-	// read, on the window's first show (M2); the page host is placed before that, from the shell's host insets, so the old pages are laid out in
-	// their place from the start (lesson E-r9-8)
+	// the borderless window's move by its background. Every item shows its drawn page on a canvas of its own (MainForm.ShowItemCanvas): the
+	// page's record draws the whole window, the shell round its page. The window's size is the shell's for its language (window-sizes.tsv), its
+	// default and its minimum (README section 3). The shell is built, and its data read, on the window's first show (M2)
 	public partial class MainForm
 	{
 		private Canvas _shellCanvas;
 		private SettingsShell _shell;
-		// The page the window shows: an index in _pages, or -1 for none (an item that hosts no page yet)
-		private int _selectedPage = -1;
 		// The side-menu item the window shows (-1: none yet)
 		private int _shownMenuItem = -1;
-		// The scale ScaleControl gave the window (and its old pages) since it was made: the window's DPI over 96 (1.5 at 150 %)
+		// The scale ScaleControl gave the window since it was made: the window's DPI over 96 (1.5 at 150 %)
 		private float _windowScale = 1f;
 		// The footer's line the presenter gave last, for the shell built later (M2) or again (a language change)
 		private (FooterLine Line, DateTime Time, string Profile) _footer;
@@ -49,7 +44,7 @@ namespace EveOPreview.View
 		/// <summary>The side-menu item the window shows (-1: none yet).</summary>
 		public int ShownMenuItem => this._shownMenuItem;
 
-		// The canvas, made with the window: empty until the first show. The window takes the language's size and the page host its place now
+		// The canvas, made with the window: empty until the first show. The window takes the language's size now
 		private void InitWindowlessShell()
 		{
 			this._shellCanvas = this.NewWindowCanvas("ShellCanvas");
@@ -170,7 +165,6 @@ namespace EveOPreview.View
 			this.BuildCharactersCanvas();
 			this.BuildSetupCanvas();
 			this.BuildAboutCanvas();
-			this.PlacePageHost();
 		}
 
 		// The window's size in its language from the shell (the size solver's, README section 3): its default and its minimum
@@ -191,8 +185,6 @@ namespace EveOPreview.View
 					this._updatingAutomaticWindowSize = false;
 				}
 			}
-
-			this.PlacePageHost();
 		}
 
 		// The window's size for its language (the shell's), in device px: the one size it opens at (README section 3)
@@ -202,7 +194,7 @@ namespace EveOPreview.View
 			return this._shellCanvas.ToDevice(SettingsShell.WindowSizeIn(LocalizationExtensions.CurrentLanguage));
 		}
 
-		// The canvas draws at the scale the window and its old pages were scaled to (ScaleControl: the start at the screen's DPI, each move to
+		// The canvas draws at the scale the window was scaled to (ScaleControl: the start at the screen's DPI, each move to
 		// a monitor of another scale; equal to the window's DPI over 96), so a scale given to the window as a whole (a test's Scale) is the
 		// canvas's too; a test that gives the window another DPI (Ui.SetTestDpi) gives it to the canvas
 		private void SyncShellScale()
@@ -215,7 +207,7 @@ namespace EveOPreview.View
 			}
 		}
 
-		// After the window was scaled: the canvas follows, and the page host stands over the shell's host again
+		// After the window was scaled: the canvas follows
 		private void FollowWindowScale()
 		{
 			if (this._shellCanvas == null)
@@ -225,36 +217,14 @@ namespace EveOPreview.View
 
 			this.SyncShellScale();
 			this.MinimumSize = this.ShellWindowSize();
-			this.PlacePageHost();
 		}
 
-		// A canvas lays its view out again at the window's new size, and the page host follows the shell's host
+		// A canvas lays its view out again at the window's new size
 		private void ShellCanvasResized(Canvas canvas)
 		{
 			canvas.LayOut();
 			canvas.LayoutHiddenControls();
 			canvas.Invalidate();
-			this.PlacePageHost();
-		}
-
-		// The page host panel stands over the shell's host (device px): its insets in the window, the same before the shell's first layout as
-		// after it, so the old pages are laid out at their place from the start (lesson E-r9-8). It shows while the item shown hosts a page
-		private void PlacePageHost()
-		{
-			if (this._pageHost == null || this._shellCanvas == null)
-			{
-				return;
-			}
-
-			float scale = this._shellCanvas.EngineScale;
-			SizeF window = new SizeF(this.ClientSize.Width / scale, this.ClientSize.Height / scale);
-			Rectangle bounds = this._shellCanvas.ToDevice(SettingsShell.HostIn(window));
-			if (this._pageHost.Bounds != bounds)
-			{
-				this._pageHost.Bounds = bounds;
-			}
-
-			this._pageHost.Visible = this._shownMenuItem < 0 || this._selectedPage >= 0;
 		}
 
 		// A side-menu item was chosen (a click, Enter, Space or a screen reader): its page is shown
@@ -283,29 +253,7 @@ namespace EveOPreview.View
 			this._setupShell?.ShowItem(item);
 			this._aboutShell?.ShowItem(item);
 			this.ShowItemCanvas();
-			// no item hosts an old page (SettingsShell.HostedBy), so the page host shows none
-			this.LeaveHostedPages();
-			this._selectedPage = -1;
-			this.PlacePageHost();
 			this._shellCanvas.Invalidate();
-		}
-
-		// The side-menu item that shows a page of _pages: the one that hosts it
-		private int MenuItemOfPage(int index)
-		{
-			return index < 0 || index >= this._pages.Count ? -1 : SettingsShell.ItemOf(this._pageLocaleKeys[index]);
-		}
-
-		// The page host's page is hidden (built pages stay in the host)
-		private void LeaveHostedPages()
-		{
-			UserControl page = this.HostedPage();
-			if (page != null)
-			{
-				page.Visible = false;
-			}
-
-			this._activePage = null;
 		}
 
 		// A click on the top-left icon opens the window's menu, as a right-click on the top bar's background does (the system menu of a window

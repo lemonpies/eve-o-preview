@@ -13,13 +13,10 @@ namespace EveOPreview.View
 	{
 		#region Private fields
 		private readonly ApplicationContext _context;
-		private readonly HashSet<string> _builtPages = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 		private bool _suppressEvents;
 		private Size _minimumSize;
 		private Size _maximumSize;
 		#endregion
-
-		public bool IsPageBuilt(string pageName) => this._builtPages.Contains(pageName);
 
 		public MainForm()
 			: this(new ApplicationContext())
@@ -36,7 +33,6 @@ namespace EveOPreview.View
 			InitializeComponent();
 
 			this.InitShell();
-			this.RegisterAllPages();
 			this.InitThemeControls();
 			this.InitTrayMenu();
 			// A hotkey box's "no key was detected" message
@@ -310,7 +306,6 @@ namespace EveOPreview.View
 		public void InitializeLanguageControls()
 		{
 			LocalizationExtensions.ApplyLocalization(this);
-			this.LocalizePages();
 			this.RefreshShellLanguage();
 			this.RefreshChromeLocalization();
 			foreach (KeptOpenWindow kept in this.KeptOpenWindows)
@@ -321,42 +316,11 @@ namespace EveOPreview.View
 				}
 			}
 
-			foreach (HotkeyInputControl hotkeyBox in this.AllHotkeyBoxes())
+			foreach (HotkeyInputControl hotkeyBox in MainForm.HotkeyBoxes(this))
 			{
 				hotkeyBox.RefreshText();
 			}
 			this.NotifyIcon.Text = LocalizationExtensions.GetString($"{this.Name}.NotifyIcon", this.NotifyIcon.Text);
-		}
-
-		private void LocalizePages()
-		{
-			for (int i = 0; i < this._pages.Count; i++)
-			{
-				string keySuffix = this._pageLocaleKeys[i];
-				if (this.IsPageBuilt(keySuffix))
-				{
-					UserControl page = this._pages[i];
-					LocalizationExtensions.ApplyLocalization(page, $"{this.Name}.ContentTabControl.{keySuffix}");
-				}
-			}
-		}
-
-		private IEnumerable<HotkeyInputControl> AllHotkeyBoxes()
-		{
-			foreach (HotkeyInputControl box in MainForm.HotkeyBoxes(this))
-			{
-				yield return box;
-			}
-			foreach (UserControl page in this._pages)
-			{
-				if (page.Parent != this._pageHost)
-				{
-					foreach (HotkeyInputControl box in MainForm.HotkeyBoxes(page))
-					{
-						yield return box;
-					}
-				}
-			}
 		}
 
 		// Every hotkey box in the window, the Characters grid's one too (a child of the grid)

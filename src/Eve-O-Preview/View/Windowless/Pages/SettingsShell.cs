@@ -10,8 +10,8 @@ namespace EveOPreview.View.Windowless.Pages
 	/// <summary>
 	/// The settings window's shell as shell-top-bar-search.html draws it (README sections 5 and 6): the top bar with EVE-O's original icon,
 	/// the title, the search and the window's minimize and close buttons; the side menu, always open at its drawn width (its items' press
-	/// animation and keyboard: SideMenuElement); the page host, 802 x 498 at the English size, where the old pages stand until their
-	/// rebuild (the transition rule); the footer with the save time or what the saving says instead. Built from its record's data on the
+	/// animation and keyboard: SideMenuElement); the page host, 802 x 498 at the English size; the footer with the save time or what the
+	/// saving says instead. Built from its record's data on the
 	/// window's canvas when the window is first shown (M2); a press on the top bar or the window's background moves the borderless window,
 	/// a menu item chooses its page, the buttons raise what the window acts on
 	/// </summary>
@@ -78,28 +78,6 @@ namespace EveOPreview.View.Windowless.Pages
 		/// <summary>How long the footer's "clipboard is in use" line stays (08f's notes, D15).</summary>
 		internal const int ClipboardInUseMilliseconds = 5000;
 
-		// What each of the side menu's 8 drawn items hosts until its page is rebuilt (the brief), in the drawn order: the old page by its key
-		// in the window (MainForm.RegisterAllPages), at most one per item
-		private static readonly string[][] Transition =
-		{
-			// General: no old page; the drawn page 01 on its own record's canvas (MainForm.GeneralCanvas.cs)
-			Array.Empty<string>(),
-			// Previews: no old page; the drawn page on its two tabs' canvases (MainForm.PreviewsCanvas.cs)
-			Array.Empty<string>(),
-			// Characters: no old page; the drawn page 03 on its own record's canvas (MainForm.CharactersCanvas.cs)
-			Array.Empty<string>(),
-			// Cycle groups: no old page; the drawn page 04 on its own record's canvas (MainForm.CycleGroupsCanvas.cs)
-			Array.Empty<string>(),
-			// Intel: no old page; the drawn page 05 on its own record's canvas (MainForm.IntelCanvas.cs)
-			Array.Empty<string>(),
-			// Profiles: no old page; the drawn page 06 on its own record's canvas (MainForm.ProfilesPage.cs)
-			Array.Empty<string>(),
-			// Setup: no old page; the drawn page 07 on its own record's canvas (MainForm.SetupCanvas.cs)
-			Array.Empty<string>(),
-			// About: no old page; the drawn page 08 on its own record's canvas (MainForm.AboutCanvas.cs)
-			Array.Empty<string>(),
-		};
-
 		private static LayoutData _data;
 
 		private readonly Canvas _canvas;
@@ -127,8 +105,11 @@ namespace EveOPreview.View.Windowless.Pages
 		/// <summary>The shell's record, read on the first build (M2).</summary>
 		public static LayoutData Data => SettingsShell._data ??= LayoutData.Load(DataName);
 
-		/// <summary>The number of the side menu's drawn items.</summary>
-		public static int ItemCount => SettingsShell.Transition.Length;
+		/// <summary>
+		/// The number of the side menu's drawn items, in the drawn order: General, Previews, Characters, Cycle groups, Intel, Profiles, Setup and
+		/// About, each its drawn page on its own record's canvas.
+		/// </summary>
+		public static int ItemCount => 8;
 
 		/// <summary>The side menu's General item (01, the 1st drawn item): the drawn page 01, its record's whole window.</summary>
 		public const int GeneralItem = 0;
@@ -216,26 +197,6 @@ namespace EveOPreview.View.Windowless.Pages
 		internal static SettingsShell Around(Canvas canvas, ViewData view, Func<LayoutTexts, PageFromData.Built> buildPage)
 		{
 			return new SettingsShell(canvas, view, buildPage);
-		}
-
-		/// <summary>The old page a drawn side-menu item hosts until its page is rebuilt (none or one).</summary>
-		public static IReadOnlyList<string> HostedBy(int item)
-		{
-			return item >= 0 && item < SettingsShell.Transition.Length ? SettingsShell.Transition[item] : Array.Empty<string>();
-		}
-
-		/// <summary>The side-menu item that hosts an old page by its key, or -1 for a key no item hosts.</summary>
-		public static int ItemOf(string page)
-		{
-			for (int item = 0; item < SettingsShell.Transition.Length; item++)
-			{
-				if (SettingsShell.Transition[item].Any(hosted => string.Equals(hosted, page, StringComparison.OrdinalIgnoreCase)))
-				{
-					return item;
-				}
-			}
-
-			return -1;
 		}
 
 		private void Bind()

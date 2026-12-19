@@ -263,7 +263,7 @@ namespace EveOPreview.View
 				: string.Equals(pageName, SettingControls.CycleGroupsPageName, StringComparison.Ordinal) ? SettingsShell.CycleGroupsItem
 				: string.Equals(pageName, SettingControls.CharactersPageName, StringComparison.Ordinal) ? SettingsShell.CharactersItem
 				: string.Equals(pageName, SettingControls.SetupPageName, StringComparison.Ordinal) ? SettingsShell.SetupItem
-				: SettingsShell.ItemOf(pageName);
+				: -1;
 		}
 
 		// The results of equal rank in the side menu's order of the pages, the Characters page's last

@@ -3,14 +3,13 @@ using System.Windows.Forms;
 
 namespace EveOPreview.View
 {
-	// The window's size as the player left it, and the pages' layout batching: the window opens at the shell's size for its language (README
-	// section 3) and keeps it until the player resizes it; while a page is built its Layout and Resize handlers lay nothing out
+	// The window's size as the player left it: the window opens at the shell's size for its language (README section 3) and keeps it until
+	// the player resizes it
 	public partial class MainForm
 	{
 		private bool _userResizedWindow;
 		private bool _updatingAutomaticWindowSize;
 		private bool _initialized;
-		private bool _batchingPageLayout;
 
 		protected override void OnClientSizeChanged(EventArgs e)
 		{
@@ -35,25 +34,6 @@ namespace EveOPreview.View
 			if (this.ClientSize != this.ShellWindowSize())
 			{
 				this._userResizedWindow = true;
-			}
-		}
-
-		// True while a page is built: the Layout and Resize handlers of the pages then do not lay a page out for each control (the caller lays
-		// the page out once, after)
-		private bool BatchingPageLayout => this._batchingPageLayout;
-
-		// Runs a page's construction with the layout handlers off; the caller lays the page out afterwards
-		private void WithoutPageLayout(Action build)
-		{
-			bool before = this._batchingPageLayout;
-			this._batchingPageLayout = true;
-			try
-			{
-				build();
-			}
-			finally
-			{
-				this._batchingPageLayout = before;
 			}
 		}
 	}

@@ -219,7 +219,7 @@ namespace EveOPreview.View
 			return (value < 0) ? 0 : (value > 255) ? 255 : value;
 		}
 
-		// The box as the GUI draws a button (RatioLockToggle): the fill, and a 1 px border on the pixels of the cell's edge
+		// The box as the GUI drew a toggle button: the fill, and a 1 px border on the pixels of the cell's edge
 		private static void DrawBox(Graphics g, Rectangle cell, Color back, Color border)
 		{
 			g.SmoothingMode = SmoothingMode.None;
