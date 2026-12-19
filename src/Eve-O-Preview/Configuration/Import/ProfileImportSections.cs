@@ -17,8 +17,6 @@ namespace EveOPreview.Configuration.Import
 				// Previews
 				{ "ThumbnailSize", ProfileImportSection.Previews },
 				{ "ThumbnailSizeMonitor", ProfileImportSection.Previews },
-				{ "ThumbnailMinimumSize", ProfileImportSection.Previews },
-				{ "ThumbnailMaximumSize", ProfileImportSection.Previews },
 				{ "ThumbnailsOpacity", ProfileImportSection.Previews },
 				{ "ThumbnailRefreshPeriod", ProfileImportSection.Previews },
 				{ "ThumbnailResizeTimeoutPeriod", ProfileImportSection.Previews },
@@ -246,9 +244,12 @@ namespace EveOPreview.Configuration.Import
 		// markers card styled only the named pipe's alerts, and went with it. GameLogEnergyByYou went with the neut and the nosferatu by you. The
 		// Dotlan button's main and side action went when its press was fixed, a click the front system's and a Ctrl+click the clipboard's. Each
 		// status effect's own bleed reach, strength and colour went with the Previews page's one Strength X and Y and each row's colour list,
-		// and the effects' bleed order with the one order of the 14 statuses
+		// and the effects' bleed order with the one order of the 14 statuses. The preview size limits are fixed (ThumbnailLimits), so a file's
+		// minimum and maximum size lock no preview at one size
 		public static readonly FrozenSet<string> RetiredKeys = new[]
 		{
+			"ThumbnailMinimumSize",
+			"ThumbnailMaximumSize",
 			"AlertColors",
 			"AlertSeconds",
 			"AlertThickness",

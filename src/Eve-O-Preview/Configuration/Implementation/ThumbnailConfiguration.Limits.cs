@@ -25,12 +25,10 @@ namespace EveOPreview.Configuration.Implementation
 		#endregion
 
 		#region Size and Dimensions
-		public const int MinThumbnailDimension = 1;
-		public const int MaxThumbnailDimension = 999999;
-
-		// The smallest and largest size a preview can have. The settings window has no control for them: they apply as they are in the
-		// profile (these values for a new or reset one), and the reset of the Edge snapping card puts them back
-		public static readonly Size ThumbnailMinimumSizeDefault = new Size(192, 108);
+		// The smallest and largest size a preview can have. They are fixed: no profile holds them (an older profile's
+		// ThumbnailMinimumSize and ThumbnailMaximumSize keys load without error, are ignored and are left out on the next save), so a
+		// profile whose minimum equals its maximum no longer locks every preview at one size
+		public static readonly Size ThumbnailMinimumSizeDefault = new Size(64, 36);
 		public static readonly Size ThumbnailMaximumSizeDefault = new Size(960, 540);
 		#endregion
 

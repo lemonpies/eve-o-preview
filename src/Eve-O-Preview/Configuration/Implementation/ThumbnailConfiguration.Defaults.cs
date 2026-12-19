@@ -107,8 +107,6 @@ namespace EveOPreview.Configuration.Implementation
 			this.ThumbnailSize = new Size(384, 216);
 			this.LockThumbnailSizeRatio = false;
 			this.ThumbnailSizeMonitor = "";
-			this.ThumbnailMinimumSize = ThumbnailLimits.ThumbnailMinimumSizeDefault;
-			this.ThumbnailMaximumSize = ThumbnailLimits.ThumbnailMaximumSizeDefault;
 
 			this.EnableThumbnailSnap = true;
 

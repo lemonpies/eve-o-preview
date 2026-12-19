@@ -338,10 +338,12 @@ namespace EveOPreview.Configuration.Implementation
 		// Left out of the file while empty, so a profile that never chose a monitor is written as before
 		[JsonProperty(Order = 915, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue("")]
 		public string ThumbnailSizeMonitor { get; set; }
-		[JsonProperty(Order = 913)]
-		public Size ThumbnailMaximumSize { get; set; }
-		[JsonProperty(Order = 912)]
-		public Size ThumbnailMinimumSize { get; set; }
+		// The fixed size limits of a preview (ThumbnailLimits), no profile key: an older profile's ThumbnailMinimumSize and
+		// ThumbnailMaximumSize are ignored on load and left out on save
+		[JsonIgnore]
+		public Size ThumbnailMaximumSize => ThumbnailLimits.ThumbnailMaximumSizeDefault;
+		[JsonIgnore]
+		public Size ThumbnailMinimumSize => ThumbnailLimits.ThumbnailMinimumSizeDefault;
 
 		[JsonProperty(Order = 417)]
 		public bool EnableThumbnailSnap { get; set; }
