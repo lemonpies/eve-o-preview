@@ -9,7 +9,7 @@ namespace EveOPreview.Configuration
 	// row (Windowless.t.<key>), with its row's or card's text before it where the label is a column's ("Character name: Font color"), and
 	// its search words are the .Search row its control had on the old Previews, Overlay or General page, where it had one (searchWords). The
 	// element keys stand for the controls: the page focuses a search hit's element by its key; a setting of a dialog is found at the button
-	// that opens it, and a status's settings at the Status markers tab's list. The order is the profile file's: the keys keep their places
+	// that opens it, and a status's settings at the Status markers tab's list
 	public static partial class SettingControls
 	{
 		// The page name the drawn Previews page's settings are registered on (the old Previews page's)

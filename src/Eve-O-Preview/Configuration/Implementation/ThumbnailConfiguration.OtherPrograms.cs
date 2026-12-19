@@ -14,7 +14,7 @@ namespace EveOPreview.Configuration.Implementation
 	{
 		// Written only when a program has been set up in the Other programs tab. A profile without it: every listed program
 		// behaves as "main window only (as before)"
-		[JsonProperty("OtherPrograms", Order = 602)]
+		[JsonProperty("OtherPrograms", Order = 3022)]
 		public List<OtherProgramConfiguration> OtherPrograms { get; set; }
 
 		public bool ShouldSerializeOtherPrograms() => (this.OtherPrograms != null) && (this.OtherPrograms.Count > 0);

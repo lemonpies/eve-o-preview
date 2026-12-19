@@ -8,6 +8,9 @@ using Newtonsoft.Json;
 
 namespace EveOPreview.Configuration.Implementation
 {
+	// A profile file's keys follow the settings window's pages: each written key's Order is its page's number * 1000 + its place on
+	// the page (01 General 1001, 02 Previews 2001, ... 07 Setup 7001), the keys EVE-O writes itself, which no page shows, from 9001, and
+	// the two version stamps before all of them. A file's key order changes nothing on load
 	sealed partial class ThumbnailConfiguration : IThumbnailConfiguration
 	{
 		#region Private fields
@@ -25,7 +28,7 @@ namespace EveOPreview.Configuration.Implementation
 		private bool _cycleGroupSetupOffered;
 
 		// Set once cycle group setup was offered on the Characters page or non-empty groups exist
-		[JsonProperty("CycleGroupSetupOffered", Order = 911, DefaultValueHandling = DefaultValueHandling.Ignore)]
+		[JsonProperty("CycleGroupSetupOffered", Order = 9011, DefaultValueHandling = DefaultValueHandling.Ignore)]
 		[System.ComponentModel.DefaultValue(false)]
 		public bool CycleGroupSetupOffered
 		{
@@ -46,13 +49,13 @@ namespace EveOPreview.Configuration.Implementation
 			set { }
 		}
 
-		[JsonProperty("ConfigVersion", Order = 902)]
+		[JsonProperty("ConfigVersion", Order = 9001)]
 		public int ConfigVersion { get; set; }
 
-		[JsonProperty("Language", Order = 801)]
+		[JsonProperty("Language", Order = 7001)]
 		public string Language { get; set; }
 
-		[JsonProperty("CycleGroupExclusions", Order = 909)]
+		[JsonProperty("CycleGroupExclusions", Order = 9010)]
 		public Dictionary<string, bool> CycleGroupExclusions
 		{
 			get => field ??= new Dictionary<string, bool>();
@@ -68,7 +71,7 @@ namespace EveOPreview.Configuration.Implementation
 		// has an entry, and means the character follows the profile. One way only: an entry switches off what the profile has on,
 		// and nothing here switches on what the profile has off The markers the character does not show: names of GameLogFeature
 		// members (Disconnected, WarpScramble, ...), one per box
-		[JsonProperty("PerClientRefusedMarkers", Order = 920)]
+		[JsonProperty("PerClientRefusedMarkers", Order = 3019)]
 		public Dictionary<string, List<string>> PerClientRefusedMarkers
 		{
 			get => field ??= new Dictionary<string, List<string>>();
@@ -81,7 +84,7 @@ namespace EveOPreview.Configuration.Implementation
 		}
 
 		// The character's preview leaves out the system name (a title maps to true, as PerClientHideName does for the character's name)
-		[JsonProperty("PerClientHideSystemName", Order = 921)]
+		[JsonProperty("PerClientHideSystemName", Order = 3016)]
 		public Dictionary<string, bool> PerClientHideSystemName
 		{
 			get => field ??= new Dictionary<string, bool>();
@@ -94,7 +97,7 @@ namespace EveOPreview.Configuration.Implementation
 		}
 
 		// The character is left out of login screen support: it is not kept after a log-off and its login screen is not told apart
-		[JsonProperty("PerClientNoLoginSupport", Order = 922)]
+		[JsonProperty("PerClientNoLoginSupport", Order = 3005)]
 		public Dictionary<string, bool> PerClientNoLoginSupport
 		{
 			get => field ??= new Dictionary<string, bool>();
@@ -106,14 +109,14 @@ namespace EveOPreview.Configuration.Implementation
 			return this.PerClientNoLoginSupport.Count > 0;
 		}
 
-		[JsonProperty(Order = 217, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(false)]
+		[JsonProperty(Order = 1014, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(false)]
 		public bool ExcludeLoginScreensTogether { get; set; }
 
 		// A client that logs off to character selection keeps its character (its place in cycle groups, own hotkey,
 		// priority, affinity, preview place and colours, name and label) until another character logs in on it or it closes, and its
 		// preview reads "EVE (Name)" (client-identity design, question 2; see WindowIdentity.ResolveEve). On by default;
 		// only written to the profile when off. General tab
-		[JsonProperty(Order = 216, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
+		[JsonProperty(Order = 1016, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
 		public bool KeepCharacterAfterLogOff { get; set; }
 
 		[JsonProperty("CycleGroup1ForwardHotkeys")]
@@ -163,7 +166,7 @@ namespace EveOPreview.Configuration.Implementation
 
 		// New dynamic, named cycle groups. The legacy CycleGroup1..5 properties above are kept
 		// for one-time migration of old configs only and are no longer serialized.
-		[JsonProperty("CycleGroups", Order = 205)]
+		[JsonProperty("CycleGroups", Order = 4001)]
 		public List<CycleGroupConfiguration> CycleGroups { get; set; }
 
 		public bool ShouldSerializeCycleGroup1ForwardHotkeys() => false;
@@ -183,35 +186,33 @@ namespace EveOPreview.Configuration.Implementation
 		public bool ShouldSerializeCycleGroup5ClientsOrder() => false;
 
 		// The custom row order of the Characters page: titles of known characters in order. Empty = default order
-		[JsonProperty("CharacterOrder", Order = 200)]
+		[JsonProperty("CharacterOrder", Order = 9009)]
 		public List<string> CharacterOrder { get; set; } = new List<string>();
 		public bool ShouldSerializeCharacterOrder() => (this.CharacterOrder != null) && (this.CharacterOrder.Count > 0);
 
-		[JsonProperty("PerClientPreventPreviewColor", Order = 208)]
+		[JsonProperty("PerClientPreventPreviewColor", Order = 3007)]
 		public Dictionary<string, Color> PerClientPreventPreviewColor { get; set; }
 
 		// A character's own overwrite image, in place of PreventPreviewImage: a file, or the empty text for the colour with no
-		// image. The Characters page's keys before it were moved down by one (CharacterOrder to 200) to give it the place after
-		// the colour's, where the registry has it. Written only when a character has one, so a profile without images keeps the
-		// keys it had before
-		[JsonProperty("PerClientPreventPreviewImage", Order = 209)]
+		// image. Written only when a character has one, so a profile without images keeps the keys it had before
+		[JsonProperty("PerClientPreventPreviewImage", Order = 3008)]
 		public Dictionary<string, string> PerClientPreventPreviewImage { get; set; }
 		public bool ShouldSerializePerClientPreventPreviewImage() => (this.PerClientPreventPreviewImage != null) && (this.PerClientPreventPreviewImage.Count > 0);
 
-		[JsonProperty("PerClientActiveClientHighlightColor", Order = 210)]
+		[JsonProperty("PerClientActiveClientHighlightColor", Order = 3013)]
 		public Dictionary<string, Color> PerClientActiveClientHighlightColor { get; set; }
-		[JsonProperty("PerClientPreventPreviews", Order = 207)]
+		[JsonProperty("PerClientPreventPreviews", Order = 3006)]
 		public Dictionary<string, bool> PerClientPreventPreviews { get; set; }
-		[JsonProperty("PerClientCoreAffinity", Order = 213)]
+		[JsonProperty("PerClientCoreAffinity", Order = 3014)]
 		public Dictionary<string, string> PerClientCoreAffinity { get; set; }
 
 		// Characters whose name the preview does not show (Show name off): a title maps to true. Empty by default = every name
 		// is shown
-		[JsonProperty("PerClientHideName", Order = 201)]
+		[JsonProperty("PerClientHideName", Order = 3015)]
 		public Dictionary<string, bool> PerClientHideName { get; set; }
 
 		// A label per character (a role: "Scout"), drawn on the preview at ClientLabelAnchor only when set
-		[JsonProperty("PerClientLabels", Order = 202)]
+		[JsonProperty("PerClientLabels", Order = 3001)]
 		public Dictionary<string, string> PerClientLabels { get; set; }
 
 		// The old Alias column (PerClientAliases): read from a profile that still has it and never written (it has no getter).
@@ -227,49 +228,49 @@ namespace EveOPreview.Configuration.Implementation
 		}
 #pragma warning restore IDE0051
 
-		[JsonProperty("PerClientThumbnailSize", Order = 211)]
+		[JsonProperty("PerClientThumbnailSize", Order = 3009)]
 		public Dictionary<string, Size> PerClientThumbnailSize { get; set; }
 
-		[JsonProperty("PerClientZoomAnchor", Order = 212)]
+		[JsonProperty("PerClientZoomAnchor", Order = 3012)]
 		public Dictionary<string, ZoomAnchor> PerClientZoomAnchor { get; set; }
-		[JsonProperty(Order = 802)]
+		[JsonProperty(Order = 7002)]
 		public bool MinimizeToTray { get; set; }
-		[JsonProperty("MainWindowLocation", Order = 903)]
+		[JsonProperty("MainWindowLocation", Order = 9002)]
 		public Point MainWindowLocation { get; set; }
-		[JsonProperty("MainWindowSize", Order = 904)]
+		[JsonProperty("MainWindowSize", Order = 9003)]
 		public Size MainWindowSize { get; set; }
-		[JsonProperty("MainWindowMinimized", Order = 905)]
+		[JsonProperty("MainWindowMinimized", Order = 9004)]
 		public bool MainWindowMinimized { get; set; }
-		[JsonProperty(Order = 113)]
+		[JsonProperty(Order = 2019)]
 		public int ThumbnailRefreshPeriod { get; set; }
-		[JsonProperty(Order = 114)]
+		[JsonProperty(Order = 2020)]
 		public int ThumbnailResizeTimeoutPeriod { get; set; }
 
-		[JsonProperty("WineCompatibilityMode", Order = 115)]
+		[JsonProperty("WineCompatibilityMode", Order = 2021)]
 		public bool EnableWineCompatibilityMode { get; set; }
 
-		[JsonProperty("ThumbnailsOpacity", Order = 401)]
+		[JsonProperty("ThumbnailsOpacity", Order = 2003)]
 		public double ThumbnailOpacity { get; set; }
 
-		[JsonProperty(Order = 415)]
+		[JsonProperty(Order = 2012)]
 		public bool EnableClientLayoutTracking
 		{
 			get => this._enableClientLayoutTracking;
 			set => this._enableClientLayoutTracking = value;
 		}
 
-		[JsonProperty(Order = 105)]
+		[JsonProperty(Order = 2009)]
 		public bool HideActiveClientThumbnail { get; set; }
-		[JsonProperty(Order = 218)]
+		[JsonProperty(Order = 1015)]
 		public bool HideLoginClientThumbnail { get; set; }
-		[JsonProperty(Order = 103)]
+		[JsonProperty(Order = 1002)]
 		public bool MinimizeInactiveClients { get; set; }
-		[JsonProperty(Order = 101)]
+		[JsonProperty(Order = 7003)]
 		public CaptionBarStyle CaptionOnClientsStyle { get; set; }
-		[JsonProperty(Order = 102)]
+		[JsonProperty(Order = 7004)]
 		public AnimationStyle WindowsAnimationStyle { get; set; }
 		// Set once the user picks an animation style in the GUI; until then the default may switch itself (see below)
-		[JsonProperty(Order = 901, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(false)]
+		[JsonProperty(Order = 9014, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(false)]
 		public bool WindowsAnimationStyleChosen { get; set; }
 		// Set (not saved) once the refresh-minimized or minimize-all hotkey has been used
 		[JsonIgnore]
@@ -286,51 +287,51 @@ namespace EveOPreview.Configuration.Implementation
 				? AnimationStyle.NoAnimationEve
 				: this.WindowsAnimationStyle;
 
-		[JsonProperty(Order = 413)]
+		[JsonProperty(Order = 2008)]
 		public bool ShowThumbnailsAlwaysOnTop { get; set; }
-		[JsonProperty(Order = 104)]
+		[JsonProperty(Order = 1004)]
 		public bool UseLazyMinimize { get; set; }
 		// With MinimizeInactiveClients: the client the cycle key will most likely switch to next is restored without
 		// activation, under the client in front, shortly after each switch (see ThumbnailManager.UpdatePrewarm). Only
 		// written to the config file when on
-		[JsonProperty(Order = 110, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(false)]
+		[JsonProperty(Order = 1003, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(false)]
 		public bool UnminimizeNextInCycle { get; set; }
 
 		// Keep the stacked clients in cycle order (window z-order only, see ThumbnailManager.KeepStackOrder), so a click
 		// right after the cycle key lands on the next client even while that client is still busy
-		[JsonProperty(Order = 111, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
+		[JsonProperty(Order = 1001, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
 		public bool CycleKeepStackOrder { get; set; }
 
 		// Priority boost (see PriorityBooster): the client in front and the client the cycle key will switch to next get CPU
 		// Above Normal.
-		[JsonProperty(Order = 107, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
+		[JsonProperty(Order = 1005, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
 		public bool PriorityBoostEnabled { get; set; }
-		[JsonProperty(Order = 108, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
+		[JsonProperty(Order = 1006, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
 		public bool PriorityBoostNextInCycle { get; set; }
 		// EVE-O itself at High, so its hotkeys and switches are never delayed by a busy CPU
-		[JsonProperty(Order = 112, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
+		[JsonProperty(Order = 1007, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
 		public bool EveOPriorityHigh { get; set; }
 
-		[JsonProperty(Order = 416)]
+		[JsonProperty(Order = 2011)]
 		public bool EnablePerClientThumbnailLayouts
 		{
 			get => this._enablePerClientThumbnailLayouts;
 			set => this._enablePerClientThumbnailLayouts = value;
 		}
 
-		[JsonProperty(Order = 404)]
+		[JsonProperty(Order = 2004)]
 		public bool PreventPreviews { get; set; }
-		[JsonProperty(Order = 414)]
+		[JsonProperty(Order = 2010)]
 		public bool HideThumbnailsOnLostFocus { get; set; }
 
-		[JsonProperty(Order = 402)]
+		[JsonProperty(Order = 2001)]
 		public Size ThumbnailSize { get; set; }
-		[JsonProperty(Order = 403)]
+		[JsonProperty(Order = 2002)]
 		public bool LockThumbnailSizeRatio { get; set; }
 		// The device name of the monitor the size was chosen for ("Like DISPLAY2"), empty when none was: a profile of an older version
 		// has no such key and reads as empty. The editor shows the main monitor's size for a name no monitor has now, and keeps the name
 		// Left out of the file while empty, so a profile that never chose a monitor is written as before
-		[JsonProperty(Order = 915, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue("")]
+		[JsonProperty(Order = 9005, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue("")]
 		public string ThumbnailSizeMonitor { get; set; }
 		// The fixed size limits of a preview (ThumbnailLimits), no profile key: an older profile's ThumbnailMinimumSize and
 		// ThumbnailMaximumSize are ignored on load and left out on save
@@ -339,71 +340,70 @@ namespace EveOPreview.Configuration.Implementation
 		[JsonIgnore]
 		public Size ThumbnailMinimumSize => ThumbnailLimits.ThumbnailMinimumSizeDefault;
 
-		[JsonProperty(Order = 417)]
+		[JsonProperty(Order = 2014)]
 		public bool EnableThumbnailSnap { get; set; }
 
-		[JsonProperty("EnableThumbnailZoom", Order = 410)]
+		[JsonProperty("EnableThumbnailZoom", Order = 2016)]
 		public bool ThumbnailZoomEnabled { get; set; }
-		[JsonProperty(Order = 411)]
+		[JsonProperty(Order = 2017)]
 		public int ThumbnailZoomFactor { get; set; }
-		[JsonProperty(Order = 412)]
+		[JsonProperty(Order = 2018)]
 		public ZoomAnchor ThumbnailZoomAnchor { get; set; }
-		[JsonProperty(Order = 503)]
+		[JsonProperty(Order = 2023)]
 		public ZoomAnchor OverlayLabelAnchor { get; set; }
-		[JsonProperty(Order = 513)]
+		[JsonProperty(Order = 2029)]
 		public ZoomAnchor SystemNameLabelAnchor { get; set; }
-		[JsonProperty(Order = 508)]
+		[JsonProperty(Order = 2044)]
 		public ZoomAnchor CycleGroupIndicatorAnchor { get; set; }
 		// Where the per-character label (PerClientLabels) is drawn on every preview
-		[JsonProperty(Order = 525)]
+		[JsonProperty(Order = 2035)]
 		public ZoomAnchor ClientLabelAnchor { get; set; }
 
 		// The game log (game-log design 4.1). Written only when they differ from the default: a profile that never touched them follows
 		// a later change of a default, as the reader's own may change after the cost measure (design 1.5)
-		[JsonProperty(Order = 526, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
+		[JsonProperty(Order = 2040, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
 		public bool GameLogEnabled { get; set; }
 
-		// The intel button: off until the player turns it on. Its box is on the Intel page, which follows Overlay, so it follows the Overlay
-		// page's keys and Other programs' (601, 602) in the file. Its window's place is written when the player drags it, or puts it on its
-		// card's spawn slot (05 D13: the card's reset, and switching it on where it was never placed)
-		[JsonProperty(Order = 650, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(false)]
+		// The intel button: off until the player turns it on. Its box is on the Intel page, so its keys are in the Intel page's block of the
+		// file. Its window's place is written when the player drags it, or puts it on its card's spawn slot (05 D13: the card's reset, and
+		// switching it on where it was never placed)
+		[JsonProperty(Order = 5001, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(false)]
 		public bool IntelButtonEnabled { get; set; }
 		// Written only once placed: a profile that never had the button writes no key for it, as older profiles and the lab's hold none
-		[JsonProperty(Order = 918, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(typeof(Point), "-32000, -32000")]
+		[JsonProperty(Order = 9012, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(typeof(Point), "-32000, -32000")]
 		public Point IntelButtonLocation { get; set; }
-		// Its hide box and its paste hotkey, under its box in the card's order: drawn until the player hides it, and no key. The Dotlan
-		// keys' Order numbers moved up by two and three to make room; their order among themselves is as it was. Written only off their
-		// defaults, so a profile that never used them gets no new key (the lab's base profile holds none: ExclusionSaveKeysTests)
-		[JsonProperty(Order = 651, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(false)]
+		// Its hide box and its paste hotkey, under its box in the card's order: drawn until the player hides it, and no key. Written only
+		// off their defaults, so a profile that never used them gets no new key (the lab's base profile holds none: ExclusionSaveKeysTests)
+		[JsonProperty(Order = 5002, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(false)]
 		public bool IntelButtonHidden { get; set; }
-		[JsonProperty(Order = 652, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue("")]
+		[JsonProperty(Order = 5003, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue("")]
 		public string IntelClipboardHotkey { get; set; }
 
 		// The Dotlan button, the Intel page's second card, keyed as the intel button is: off until the player turns it on, the system's
 		// own page until the player picks another, and its window's place written only once dragged
-		[JsonProperty(Order = 653, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(false)]
+		[JsonProperty(Order = 5005, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(false)]
 		public bool DotlanButtonEnabled { get; set; }
 		// Its hide box, under its box: drawn until the player hides it, written only once hidden
-		[JsonProperty(Order = 654, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(false)]
+		[JsonProperty(Order = 5006, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(false)]
 		public bool DotlanButtonHidden { get; set; }
-		[JsonProperty(Order = 655, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(DotlanPage.System)]
+		[JsonProperty(Order = 5007, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(DotlanPage.System)]
 		public DotlanPage DotlanButtonPage { get; set; }
 		// Its two actions' hotkeys, after the page in the card's order, each written as every key is (KeyToString), none by default. A
-		// click runs the front system's action and a Ctrl+click the clipboard's: and side action settings (Order 656 and 657) are gone,
-		// and a profile that holds them loads without them
-		[JsonProperty(Order = 658, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue("")]
+		// click runs the front system's action and a Ctrl+click the clipboard's: the main and side action settings are gone, and a profile
+		// that holds them loads without them
+		[JsonProperty(Order = 5008, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue("")]
 		public string DotlanSystemHotkey { get; set; }
-		[JsonProperty(Order = 659, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue("")]
+		[JsonProperty(Order = 5009, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue("")]
 		public string DotlanClipboardHotkey { get; set; }
-		[JsonProperty(Order = 919, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(typeof(Point), "-32000, -32000")]
+		[JsonProperty(Order = 9013, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(typeof(Point), "-32000, -32000")]
 		public Point DotlanButtonLocation { get; set; }
 		// The intel button's size, in percent of its 22 logical pixels (the drawn 22 px icon is 100 %); written only off its default
-		[JsonProperty(Order = 660, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(ThumbnailLimits.IntelButtonScalePercentDefault)]
+		[JsonProperty(Order = 5004, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(ThumbnailLimits.IntelButtonScalePercentDefault)]
 		public int IntelButtonScalePercent { get; set; }
 		// The Dotlan button's own size, in percent as the intel button's. A profile that holds none takes the intel button's value, so
 		// both keep one size until the player sizes one of them: the key is written only while it differs from the intel button's, which
 		// a profile that never had it never does, and a fresh profile (both 100) writes none
-		[JsonProperty(Order = 661)]
+		[JsonProperty(Order = 5010)]
 		public int DotlanButtonScalePercent
 		{
 			get => this._dotlanButtonScalePercent ?? this.IntelButtonScalePercent;
@@ -414,104 +414,102 @@ namespace EveOPreview.Configuration.Implementation
 
 		public bool ShouldSerializeDotlanButtonScalePercent() => this.DotlanButtonScalePercent != this.IntelButtonScalePercent;
 
-		[JsonProperty(Order = 527,DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
+		[JsonProperty(Order = 2028,DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
 		public bool GameLogSystemName { get; set; }
-		[JsonProperty(Order = 528, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
+		[JsonProperty(Order = 2065, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
 		public bool GameLogDisconnected { get; set; }
-		[JsonProperty(Order = 529, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
+		[JsonProperty(Order = 2074, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
 		public bool GameLogDecloak { get; set; }
-		[JsonProperty(Order = 530, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
+		[JsonProperty(Order = 2086, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
 		public bool GameLogAutopilotArrived { get; set; }
-		[JsonProperty(Order = 531, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
+		[JsonProperty(Order = 2082, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
 		public bool GameLogOutOfAmmo { get; set; }
-		[JsonProperty(Order = 532, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
+		[JsonProperty(Order = 2090, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
 		public bool GameLogInvites { get; set; }
 		// Off by default by design (the Overlay page's mock-up draws it off): the attribute's default is what a profile leaves out
-		[JsonProperty(Order = 533, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(false)]
+		[JsonProperty(Order = 2078, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(false)]
 		public bool GameLogAggression { get; set; }
-		[JsonProperty(Order = 534, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
+		[JsonProperty(Order = 2063, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
 		public bool GameLogUnderFire { get; set; }
-		[JsonProperty(Order = 535, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(false)]
+		[JsonProperty(Order = 2094, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(false)]
 		public bool GameLogBountyTicks { get; set; }
 		// The two opt-ins of step 8, off by default: the ISK of the bounty ticks added up, and the hourglass for a client that stopped getting
-		// ticks. They follow the tick boxes in the window's order, so the icon row's and the folder's orders moved up by two
-		[JsonProperty(Order = 536, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(false)]
+		// ticks
+		[JsonProperty(Order = 2098, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(false)]
 		public bool GameLogIskCounter { get; set; }
-		[JsonProperty(Order = 537, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(false)]
+		[JsonProperty(Order = 2101, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(false)]
 		public bool GameLogRattingIdle { get; set; }
-		[JsonProperty(Order = 538, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(ThumbnailLimits.GameLogIconAnchorDefault)]
+		[JsonProperty(Order = 2042, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(ThumbnailLimits.GameLogIconAnchorDefault)]
 		public ZoomAnchor GameLogIconAnchor { get; set; }
-		[JsonProperty(Order = 539, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(ThumbnailLimits.GameLogIconSizePercentDefault)]
+		[JsonProperty(Order = 2041, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(ThumbnailLimits.GameLogIconSizePercentDefault)]
 		public int GameLogIconSizePercent { get; set; }
 		// The logs folder of the player's own choice (design 1.2); empty: EVE\logs under Documents
-		[JsonProperty(Order = 540, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue("")]
+		[JsonProperty(Order = 2043, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue("")]
 		public string GameLogFolder { get; set; }
 		// The status effects' boxes (status-effects design 3.3), on by default: the Symbol boxes of the warp effects and of the Neutralizer /
 		// Nosferatu status (GameLogEnergyOnYou and GameLogNosferatuOnYou, read either, written both), and the Decloaked status's Bleed box
 		// (GameLogDecloakEffect, off by default). The other boxes of the Status markers tab are in ThumbnailConfiguration.StatusMarkers.cs
-		[JsonProperty(Order = 541, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
+		[JsonProperty(Order = 2049, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
 		public bool GameLogWarpScramble { get; set; }
-		[JsonProperty(Order = 542, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
+		[JsonProperty(Order = 2053, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
 		public bool GameLogWarpDisruption { get; set; }
-		[JsonProperty(Order = 543, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
+		[JsonProperty(Order = 2057, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
 		public bool GameLogDidntWarp { get; set; }
-		[JsonProperty(Order = 544, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
+		[JsonProperty(Order = 2069, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
 		public bool GameLogEnergyOnYou { get; set; }
-		[JsonProperty(Order = 545, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
+		[JsonProperty(Order = 2070, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
 		public bool GameLogNosferatuOnYou { get; set; }
-		[JsonProperty(Order = 546, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(false)]
+		[JsonProperty(Order = 2076, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(false)]
 		public bool GameLogDecloakEffect { get; set; }
 		// The bleeds' glow pulses (the shape E, on by default) or stands still (shape B); written only when off
-		[JsonProperty(Order = 548, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
+		[JsonProperty(Order = 2109, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
 		public bool GameLogStatusBleedPulse { get; set; }
-		[JsonProperty(Order = 501)]
+		[JsonProperty(Order = 2022)]
 		public bool ShowThumbnailOverlays { get; set; }
-		[JsonProperty(Order = 406)]
+		[JsonProperty(Order = 2007)]
 		public bool ShowThumbnailFrames { get; set; }
-		// Written after HideActiveClientThumbnail (Order 105), as the General page lists it; the orders that followed (106 to 114) moved up by one
-		[JsonProperty(Order = 106)]
+		[JsonProperty(Order = 2013)]
 		public bool LockThumbnailLocation { get; set; }
-		[JsonProperty(Order = 407)]
+		[JsonProperty(Order = 2015)]
 		public bool ThumbnailSnapToGrid { get; set; }
 
-		[JsonProperty(Order = 509)]
+		[JsonProperty(Order = 2045)]
 		public bool EnableActiveClientHighlight { get; set; }
-		[JsonProperty(Order = 511)]
+		[JsonProperty(Order = 2048)]
 		public OutlineStyle ActiveClientHighlightDashStyle { get; set; }
-		[JsonProperty(Order = 510)]
+		[JsonProperty(Order = 2046)]
 		public Color ActiveClientHighlightColor { get; set; }
-		[JsonProperty(Order = 405)]
+		[JsonProperty(Order = 2005)]
 		public Color PreventPreviewColor { get; set; }
 		// The overwrite's image: a file the player picked, stretched over the whole preview in place of PreventPreviewColor's fill.
-		// Empty (null in a hand-edited file) is none; a file that is missing or will not decode shows the colour. The last key of
-		// the Previews page: its control is the page's last entry in the registry (SettingControls). Written only when there is
-		// one, so a profile without an image keeps the keys it had before
-		[JsonProperty(Order = 418)]
+		// Empty (null in a hand-edited file) is none; a file that is missing or will not decode shows the colour. Written only when
+		// there is one, so a profile without an image keeps the keys it had before
+		[JsonProperty(Order = 2006)]
 		public string PreventPreviewImage { get; set; }
 		public bool ShouldSerializePreventPreviewImage() => !string.IsNullOrEmpty(this.PreventPreviewImage);
-		[JsonProperty(Order = 504)]
+		[JsonProperty(Order = 2025)]
 		public Color OverlayLabelColor { get; set; }
-		[JsonProperty(Order = 505)]
+		[JsonProperty(Order = 2026)]
 		public Color OverlayLabelOutlineColor { get; set; }
-		[JsonProperty(Order = 506)]
+		[JsonProperty(Order = 2027)]
 		public int OverlayLabelOutlineSize { get; set; }
 
-		[JsonProperty(Order = 514)]
+		[JsonProperty(Order = 2031)]
 		public Color SystemNameLabelColor { get; set; }
-		[JsonProperty(Order = 515)]
+		[JsonProperty(Order = 2032)]
 		public Color SystemNameLabelOutlineColor { get; set; }
-		[JsonProperty(Order = 516)]
+		[JsonProperty(Order = 2033)]
 		public int SystemNameLabelOutlineSize { get; set; }
-		[JsonProperty(Order = 507)]
+		[JsonProperty(Order = 2024)]
 		public Font OverlayLabelFont { get; set; }
-		[JsonProperty(Order = 517)]
+		[JsonProperty(Order = 2030)]
 		public Font SystemNameLabelFont { get; set; }
 
 		// The Custom Label's own look: the per-character text of PerClientLabels is drawn only while this is on, in this font,
 		// colour and outline. A label set while it is off is kept, not drawn
-		[JsonProperty(Order = 518)]
+		[JsonProperty(Order = 2034)]
 		public bool ClientLabelEnabled { get; set; }
-		[JsonProperty(Order = 521)]
+		[JsonProperty(Order = 2039)]
 		public int ClientLabelOutlineSize { get; set; }
 		// Written only when off their defaults, so a profile that never touched the card keeps the keys it had before (and follows a later
 		// change of the defaults). The colours and the font are held as set (null: the default, which the properties answer) and written
@@ -525,21 +523,21 @@ namespace EveOPreview.Configuration.Implementation
 		// What the font answers while none is set: made once, as the settings read it at every refresh
 		private Font _defaultClientLabelFont;
 
-		[JsonProperty("ClientLabelColor", Order = 519, NullValueHandling = NullValueHandling.Ignore)]
+		[JsonProperty("ClientLabelColor", Order = 2037, NullValueHandling = NullValueHandling.Ignore)]
 		internal Color? ClientLabelColorSaved
 		{
 			get => this._clientLabelColor;
 			set => this._clientLabelColor = value;
 		}
 
-		[JsonProperty("ClientLabelOutlineColor", Order = 520, NullValueHandling = NullValueHandling.Ignore)]
+		[JsonProperty("ClientLabelOutlineColor", Order = 2038, NullValueHandling = NullValueHandling.Ignore)]
 		internal Color? ClientLabelOutlineColorSaved
 		{
 			get => this._clientLabelOutlineColor;
 			set => this._clientLabelOutlineColor = value;
 		}
 
-		[JsonProperty("ClientLabelFont", Order = 522, NullValueHandling = NullValueHandling.Ignore)]
+		[JsonProperty("ClientLabelFont", Order = 2036, NullValueHandling = NullValueHandling.Ignore)]
 		internal Font ClientLabelFontSaved
 		{
 			get => this._clientLabelFont;
@@ -566,7 +564,7 @@ namespace EveOPreview.Configuration.Implementation
 			get => this._clientLabelFont ?? (this._defaultClientLabelFont ??= ThumbnailLimits.CreateDefaultFont());
 			set => this._clientLabelFont = value;
 		}
-		[JsonProperty(Order = 701)]
+		[JsonProperty(Order = 6001)]
 		public string IconName { get; set; }
 
 		// Debug mode and its reminder's state are app-wide by design: the values live in the AppSettings the storage attaches (AppWide),
@@ -610,38 +608,38 @@ namespace EveOPreview.Configuration.Implementation
 			set => this.AppWide.DebugModeReminderOff = value;
 		}
 
-		[JsonProperty(Order = 512)]
+		[JsonProperty(Order = 2047)]
 		public int ActiveClientHighlightThickness { get; set; }
 
-		[JsonProperty("LoginThumbnailLocation", Order = 220)]
+		[JsonProperty("LoginThumbnailLocation", Order = 1018)]
 		public Point LoginThumbnailLocation { get; set; }
-		[JsonProperty(Order = 906)]
+		[JsonProperty(Order = 9007)]
 		private Dictionary<string, Dictionary<string, Point>> PerClientLayout { get; set; }
-		[JsonProperty(Order = 907)]
+		[JsonProperty(Order = 9006)]
 		private Dictionary<string, Point> FlatLayout { get; set; }
-		[JsonProperty(Order = 908)]
+		[JsonProperty(Order = 9008)]
 		private Dictionary<string, ClientLayout> ClientLayout { get; set; }
-		[JsonProperty(Order = 203)]
+		[JsonProperty(Order = 3002)]
 		private Dictionary<string, string> ClientHotkey { get; set; }
-		[JsonProperty(Order = 301)]
+		[JsonProperty(Order = 1008)]
 		public List<string> MinimizeAllClientsHotkeys { get; set; }
-		[JsonProperty(Order = 302)]
+		[JsonProperty(Order = 1009)]
 		public List<string> RefreshMinimizedClientsHotkeys { get; set; }
-		[JsonProperty(Order = 303)]
+		[JsonProperty(Order = 1010)]
 		public List<string> ToggleHideAllPreviewsHotkeys { get; set; }
-		[JsonProperty(Order = 304)]
+		[JsonProperty(Order = 1011)]
 		public List<string> ToggleHotkeysHotkeys { get; set; }
 		// Hotkeys off while typing in a text box outside EVE (CaretDisable), and while neither a client nor EVE-O is in front
 		// (ContextualDisable, off by default by design: a profile that does not set it has the keys act everywhere); see HotkeyHold
-		[JsonProperty(Order = 306, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
+		[JsonProperty(Order = 1013, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
 		public bool CaretDisable { get; set; }
-		[JsonProperty(Order = 305, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(false)]
+		[JsonProperty(Order = 1012, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(false)]
 		public bool ContextualDisable { get; set; }
-		[JsonProperty(Order = 204)]
+		[JsonProperty(Order = 3004)]
 		private Dictionary<string, bool> DisableThumbnail { get; set; }
-		[JsonProperty(Order = 206)]
+		[JsonProperty(Order = 3003)]
 		private List<string> PriorityClients { get; set; }
-		[JsonProperty(Order = 601)]
+		[JsonProperty(Order = 3021)]
 		private List<string> ExecutablesToPreview { get; set; }
 
 		public Point GetThumbnailLocation(string currentClient, string activeClient, Point defaultLocation)
