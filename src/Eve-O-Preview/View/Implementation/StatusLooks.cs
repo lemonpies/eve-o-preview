@@ -52,6 +52,25 @@ namespace EveOPreview.View
 			return new StatusLooks(looks);
 		}
 
+		/// <summary>The same looks with no bleed for the markers refused says (a character's own refused bleeds); itself when it refuses none.</summary>
+		public StatusLooks WithoutBleeds(Func<GameLogMarkerKind, bool> refused)
+		{
+			List<GameLogMarkerKind> kinds = this._looks.Where(pair => pair.Value.Bleed.HasValue && refused(pair.Key)).Select(pair => pair.Key).ToList();
+			if (kinds.Count == 0)
+			{
+				return this;
+			}
+
+			Dictionary<GameLogMarkerKind, (int Rank, bool Symbol, Color SymbolColour, BleedLook? Bleed)> looks = new Dictionary<GameLogMarkerKind, (int, bool, Color, BleedLook?)>(this._looks);
+			foreach (GameLogMarkerKind kind in kinds)
+			{
+				var look = looks[kind];
+				looks[kind] = (look.Rank, look.Symbol, look.SymbolColour, null);
+			}
+
+			return new StatusLooks(looks);
+		}
+
 		/// <summary>Whether a marker shows its symbol.</summary>
 		public bool ShowsSymbol(GameLogMarkerKind kind) => this._looks.TryGetValue(kind, out var look) && look.Symbol;
 

@@ -72,14 +72,9 @@ namespace EveOPreview.Presenters
 			// The card's box is kept whether or not the Intel page is built, and the button's window follows the profile
 			this.PushIntelButtonToView();
 			this.PushDotlanButtonToView();
-			if (this.View.IsPageBuilt("CharactersTabPage"))
-			{
-				this.PushCycleGroupsToView();
-			}
-			if (this.View.IsPageBuilt("CharactersTabPage"))
-			{
-				this.PushCharactersToView();
-			}
+			// The drawn Cycle groups and Characters pages keep the rows pushed last and show them when they are built
+			this.PushCycleGroupsToView();
+			this.PushCharactersToView();
 		}
 
 		// The Login screens… window's boxes of login-screen support (Clients keep their character and Tell login screens apart), ticked by the player while the game log features are refused, ask first. No unticks them again and saves nothing; a
@@ -263,7 +258,7 @@ namespace EveOPreview.Presenters
 
 			// The Characters page lists the launcher's names (KnownCharacters.List) from the moment both settings are on, and
 			// stops at once when one goes off
-			if (this.View.IsPageBuilt("CharactersTabPage") && launcherNamesShown != KnownCharacters.LauncherNamesWanted(this._configuration.KeepCharacterAfterLogOff, this._configurationStorage.AppSettings.TellLoginScreensApart))
+			if (launcherNamesShown != KnownCharacters.LauncherNamesWanted(this._configuration.KeepCharacterAfterLogOff, this._configurationStorage.AppSettings.TellLoginScreensApart))
 			{
 				this.PushCharactersToView();
 			}

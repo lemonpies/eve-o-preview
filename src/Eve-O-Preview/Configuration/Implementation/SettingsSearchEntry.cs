@@ -84,7 +84,6 @@ namespace EveOPreview.Configuration.Implementation
 			return pageName switch
 			{
 				"ProfileGeneralTabPage" => 1,
-				"CharactersTabPage" => 2,
 				"ThumbnailTabPage" => 3,
 				"IntelTabPage" => 5,
 				"ProfilesTabPage" => 6,

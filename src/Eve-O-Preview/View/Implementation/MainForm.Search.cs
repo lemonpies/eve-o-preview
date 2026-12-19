@@ -145,6 +145,12 @@ namespace EveOPreview.View
 				return;
 			}
 
+			if (MainForm.SearchItemOf(entry.PageName) == SettingsShell.CharactersItem)
+			{
+				this.ShowCharactersSearchHit(setting.ControlName);
+				return;
+			}
+
 			int pageIndex = this.SearchPageIndex(entry.PageName);
 			if (pageIndex < 0)
 			{
@@ -158,38 +164,11 @@ namespace EveOPreview.View
 			}
 
 			this.SelectedPageIndex = pageIndex;
-			if (SettingControls.ShowsOtherPrograms(setting))
-			{
-				// The programs and their entries had a page of their own until GUI G7 step 3: the Characters page's Other programs tab now
-				this.ShowOtherProgramsTab();
-			}
-
 			if (setting.WindowName != null)
 			{
 				// A setting inside the Setup page's Preferences and look or EVE-O files and logs window: the page is open behind, the window
 				// opens on top of it with the control focused
 				this.ShowSearchWindow(setting);
-				return;
-			}
-
-			if (setting.IsOtherWindow)
-			{
-				this.ShowOtherWindow(setting.ControlName);
-				return;
-			}
-
-			if ((setting.PageName == "CharactersTabPage") && this.FocusCharacterPanelControl(setting.ControlName))
-			{
-				// One character's setting in the Settings column: the column shows a character, and the control is focused there
-				return;
-			}
-
-			if ((setting.PageName == "CharactersTabPage") && (setting.ControlName == "AvailableCharactersTabPage") && (this._charactersTabs != null))
-			{
-				// The character order is the order of the Available characters tab: the tab comes to the front (its choice leaves the Other
-				// programs tab and picks it), and its rows are focused
-				this.BringCharactersTabToFront(this._availableCharactersTabPage);
-				this.FocusCharactersColumn(MainForm.CharacterNameColumn);
 				return;
 			}
 
@@ -200,54 +179,6 @@ namespace EveOPreview.View
 				page.ScrollControlIntoView(found[0]);
 				this.RequestSearchFocus(MainForm.SearchFocusTarget(found[0]));
 			}
-			else if (this.FocusCharactersColumn(setting.ControlName))
-			{
-				return;
-			}
-		}
-
-		// The settings the grid still shows in columns: the hotkey and a member's place in its cycle group (the row's tick boxes and its
-		// label are edited in the Settings column by design: FocusCharacterPanelControl)
-		private bool FocusCharactersColumn(string controlName)
-		{
-			if (this._charactersGrid == null)
-			{
-				return false;
-			}
-
-			if ((controlName == MainForm.CharacterPlaceColumn) && !this.GroupsLayout && (this._cycleGroupNames.Count > 0))
-			{
-				// The Place column is the Cycle groups tab's: the tab comes to the front (its choice leaves the Other programs tab)
-				this.BringCharactersTabToFront(this._cycleGroupsTabPage);
-			}
-
-			if (!this._charactersGrid.Columns.Contains(controlName))
-			{
-				return false;
-			}
-
-			DataGridViewColumn column = this._charactersGrid.Columns[controlName];
-			if (!column.Visible)
-			{
-				// No cycle group yet: the Place column is not shown, and the grid takes the focus
-				this.RequestSearchFocus(this._charactersGrid);
-				return true;
-			}
-
-			int rowIndex = Math.Max(0, this._charactersGrid.CurrentCell?.RowIndex ?? 0);
-			if (this.GridItemAt(rowIndex)?.IsHeader ?? false)
-			{
-				// A section header of the Groups view holds no setting: the first character's row does
-				rowIndex = this.FirstCharacterRowIndex();
-			}
-
-			if ((rowIndex >= 0) && (rowIndex < this._charactersGrid.RowCount))
-			{
-				this._charactersGrid.CurrentCell = this._charactersGrid[column.Index, rowIndex];
-			}
-
-			this.RequestSearchFocus(this._charactersGrid);
-			return true;
 		}
 
 		private void ShowSearchWindow(SettingControlEntry setting)
@@ -365,6 +296,7 @@ namespace EveOPreview.View
 				: string.Equals(pageName, MainForm.IntelPage, StringComparison.Ordinal) ? SettingsShell.IntelItem
 				: string.Equals(pageName, SettingControls.PreviewsPageName, StringComparison.Ordinal) ? SettingsShell.PreviewsItem
 				: string.Equals(pageName, SettingControls.CycleGroupsPageName, StringComparison.Ordinal) ? SettingsShell.CycleGroupsItem
+				: string.Equals(pageName, SettingControls.CharactersPageName, StringComparison.Ordinal) ? SettingsShell.CharactersItem
 				: SettingsShell.ItemOf(pageName);
 		}
 
@@ -381,9 +313,14 @@ namespace EveOPreview.View
 			return -1;
 		}
 
-		// The results of equal rank in the side menu's order of the pages
+		// The results of equal rank in the side menu's order of the pages, the Characters page's last
 		private int SearchPageOrder(string pageName)
 		{
+			if (string.Equals(pageName, SettingControls.CharactersPageName, StringComparison.Ordinal))
+			{
+				return SearchPageOrderUnknown - 1;
+			}
+
 			int item = MainForm.SearchItemOf(pageName);
 			return (item >= 0) ? item + 1 : SearchPageOrderUnknown;
 		}

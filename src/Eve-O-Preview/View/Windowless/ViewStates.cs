@@ -303,6 +303,9 @@ namespace EveOPreview.View.Windowless
 			this._canvas.UseLayout(laid, this._texts, links);
 		}
 
+		// A cell whose collapsed sides are its record's as the view shown draws them: a label, a box or an icon cell (03's place-tbl .c)
+		private static bool DrawsCellSides(Element element) => element is LabelElement || element is BoxElement || element is IconElement;
+
 		// Each collapsed table of the view shown takes its cells' borders as the view draws them (a header cell's sides differ by tab:
 		// PageFromData.DrawnSides), the table's own last, in the view's order, its runtime rows' cells (TableRows) with them
 		private void CollapseAsShown(ViewData shown, ViewData laid, Dictionary<Element, LayoutLink> links)
@@ -320,14 +323,14 @@ namespace EveOPreview.View.Windowless
 				List<(Element Element, (float Width, Token Ink)?[] Sides)> borders = new List<(Element Element, (float Width, Token Ink)?[] Sides)>();
 				foreach (ElementData cell in table.Descendants().Where(d => d.IsTableCell && d.Table == table && placeOf.ContainsKey(d)))
 				{
-					if (this.ElementAt(placeOf[cell]) is Element element && (element is LabelElement || element is BoxElement) && PageFromData.DrawnSides(cell) is var sides && sides != null)
+					if (this.ElementAt(placeOf[cell]) is Element element && ViewStates.DrawsCellSides(element) && PageFromData.DrawnSides(cell) is var sides && sides != null)
 					{
 						borders.Add((element, sides));
 					}
 				}
 
 				// A cell the states don't build as a box or a label (a bare button's look, TakeSides) and the runtime rows' cells keep theirs
-				borders.AddRange(box.CollapsedBorders.Where(b => !ReferenceEquals(b.Element, box) && (!this._placeOf.ContainsKey(b.Element) || !(b.Element is LabelElement || b.Element is BoxElement))));
+				borders.AddRange(box.CollapsedBorders.Where(b => !ReferenceEquals(b.Element, box) && (!this._placeOf.ContainsKey(b.Element) || !ViewStates.DrawsCellSides(b.Element))));
 				if (PageFromData.DrawnSides(table) is var own && own != null)
 				{
 					borders.Add((box, own));

@@ -58,6 +58,11 @@ namespace EveOPreview.Configuration.Implementation
 			this.PerClientRefusedMarkers = new Dictionary<string, List<string>>();
 			this.PerClientHideSystemName = new Dictionary<string, bool>();
 			this.PerClientNoLoginSupport = new Dictionary<string, bool>();
+			this.PerClientOpacity = new Dictionary<string, int>();
+			this.PerClientZoomFactor = new Dictionary<string, int>();
+			this.PerClientHideLabel = new Dictionary<string, bool>();
+			this.PerClientHideHighlight = new Dictionary<string, bool>();
+			this.PerClientRefusedBleeds = new Dictionary<string, List<string>>();
 			this.ExcludeLoginScreensTogether = false;
 			this.KeepCharacterAfterLogOff = true;
 			this.PriorityClients = new List<string>();

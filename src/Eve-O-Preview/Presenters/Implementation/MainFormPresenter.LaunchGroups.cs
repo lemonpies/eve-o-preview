@@ -52,7 +52,6 @@ namespace EveOPreview.Presenters
 
 			view.WizardFoundGroupsRequested = this.WizardFoundGroupOffers;
 			view.WizardFoundGroupTicked = this.UserEdit<LaunchGroupOffer, bool>(this.WizardTickFoundGroup);
-			view.LaunchGroupsAddRequested = this.UserEdit(() => this.ShowCycleGroupsImport(CycleGroupsImportTab.Launcher));
 		}
 
 		private IReadOnlyList<LaunchGroup> ReadLaunchGroups()

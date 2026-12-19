@@ -62,7 +62,7 @@ namespace EveOPreview.Services
 					this.ThumbnailZoomOut(view);
 				}
 
-				view.SetOpacity(this._configuration.ThumbnailOpacity);
+				view.SetOpacity(this._configuration.GetThumbnailOpacity(view.Title));
 			}
 
 			this._hoveredThumbnail = IntPtr.Zero;

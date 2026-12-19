@@ -20,7 +20,6 @@ namespace EveOPreview.View
 		#endregion
 
 		public bool IsPageBuilt(string pageName) => this._builtPages.Contains(pageName);
-		public Action<string> PageShown { get; set; }
 
 		public MainForm()
 			: this(new ApplicationContext())
@@ -326,10 +325,6 @@ namespace EveOPreview.View
 				}
 			}
 
-			if (this.IsPageBuilt("CharactersTabPage"))
-			{
-				this.RefreshCharactersTexts();
-			}
 			foreach (HotkeyInputControl hotkeyBox in this.AllHotkeyBoxes())
 			{
 				hotkeyBox.RefreshText();

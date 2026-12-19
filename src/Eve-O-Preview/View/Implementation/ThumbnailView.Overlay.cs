@@ -13,7 +13,7 @@ namespace EveOPreview.View
 	{
 		public void SetHighlight(bool forceSet = false)
 		{
-			SetHighlight(_config.EnableActiveClientHighlight, _config.ActiveClientHighlightThickness, _config.ActiveClientHighlightDashStyle, forceSet);
+			SetHighlight(_config.EnableActiveClientHighlight && _config.IsHighlightShown(this.Title ?? ""), _config.ActiveClientHighlightThickness, _config.ActiveClientHighlightDashStyle, forceSet);
 			Invalidate();
 		}
 
@@ -83,7 +83,7 @@ namespace EveOPreview.View
 		// in the profile and not drawn. Asked at every refresh, so the switch takes effect on the open previews without a new title
 		private void ApplyClientLabel()
 		{
-			string clientLabel = this._config.ClientLabelEnabled ? this._config.GetClientLabel(this.Title ?? "") : string.Empty;
+			string clientLabel = (this._config.ClientLabelEnabled && this._config.IsClientLabelShown(this.Title ?? "")) ? this._config.GetClientLabel(this.Title ?? "") : string.Empty;
 			this._hasClientLabel = clientLabel.Length > 0;
 			this._overlay.SetClientLabel(clientLabel);
 		}
@@ -145,7 +145,7 @@ namespace EveOPreview.View
 		// off, before the next refresh clears it) has one too
 		private bool NeedsOverlayForHighlight()
 		{
-			return this._config.EnableActiveClientHighlight || this._isHighlightRequested;
+			return (this._config.EnableActiveClientHighlight && this._config.IsHighlightShown(this.Title ?? "")) || this._isHighlightRequested;
 		}
 
 		protected abstract void RefreshThumbnail(bool forceRefresh);
@@ -333,7 +333,10 @@ namespace EveOPreview.View
 
 		private MarkerStyle MarkerStyleNow()
 		{
-			return new MarkerStyle(this._config.GameLogIconAnchor, this._config.GameLogIconSizePercent, StatusLooks.Of(this._config));
+			// The character's own refused bleeds take theirs away; the Decloaked status bleeds through the Decloak effect
+			return new MarkerStyle(this._config.GameLogIconAnchor, this._config.GameLogIconSizePercent,
+				StatusLooks.Of(this._config).WithoutBleeds(kind => this._config.IsBleedRefused(this.Title,
+					(kind == GameLogMarkerKind.DecloakEffect) ? nameof(GameLogFeature.Decloak) : ThumbnailView.FeatureNameOf(kind))));
 		}
 
 		// The game log's ISK counter text of this client (empty: none), at the size of the icon row's setting

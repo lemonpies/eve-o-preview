@@ -130,14 +130,6 @@ namespace EveOPreview.View
 				host.SetRedraw(false);
 			}
 
-			bool isCharacters = (page == this._charactersPage);
-			if (isCharacters)
-			{
-				// Creating or showing the Characters DataGridView during a page switch can set its current cell and raise
-				// CurrentCellChanged; that is not a player pick
-				this._charactersGridRefreshDepth++;
-			}
-
 			try
 			{
 				this.WithoutPageLayout(() =>
@@ -185,34 +177,14 @@ namespace EveOPreview.View
 				if (oldPage != null && oldPage != page)
 				{
 					oldPage.Visible = false;
-					// The Overlay page closes its Dummy preview; the Characters page's notice stays on the page now (it is no longer taken out of the
-					// host), and a label on a hidden page reads Visible false whatever its own state is: the two labels are set by their own state,
-					// the intro and the notice never showing together
-					this.LeftPage(oldPage);
 				}
 				this.ClearUnusedHostScrollBars(page);
 				timing?.Lap(PageStep.Layout);
-
-				if (isCharacters)
-				{
-					this._charactersGridRefreshDepth--;
-					isCharacters = false;
-				}
-
-				// Rows pushed while the page was hidden are shown now (plan 9.2 rule 3), after the presenter has pushed them again
-				if (page == this._charactersPage)
-				{
-					this.OnCharactersPageShown();
-				}
 
 				timing?.Lap(PageStep.After);
 			}
 			finally
 			{
-				if (isCharacters)
-				{
-					this._charactersGridRefreshDepth--;
-				}
 				if (pausedRedraw && host.IsHandleCreated)
 				{
 					host.SetRedraw(true);
@@ -220,15 +192,6 @@ namespace EveOPreview.View
 			}
 
 			this.EndPageSwitchTiming(timing, page);
-		}
-
-		private void HideCharactersImportedNoticeOnLeaving()
-		{
-			if (this._charactersImportedLabel != null)
-			{
-				this._charactersImportedLabel.Visible = false;
-				this.CharactersIntroLabel.Visible = true;
-			}
 		}
 
 		public void EnsurePageBuilt(int index)
@@ -255,7 +218,6 @@ namespace EveOPreview.View
 			}
 
 			this._builtPages.Add(pageName);
-			this.PageShown?.Invoke(pageName);
 		}
 	}
 }

@@ -318,8 +318,8 @@ namespace EveOPreview.View.Windowless
 		{
 			get
 			{
-				// A cell's "×" is 11 px (GridCell.ClearScale), the key box's 12
-				float scale = this.Cell != null ? GridCell.ClearScale : 1f;
+				// 07's cell "×" is 11 px (GridCell.ClearScale); 03's cell and the key box ink the full cross
+				float scale = this.Cell != null && this.Cell.Is07 ? GridCell.ClearScale : 1f;
 				float width = IconRegistry.CrossWidth * scale;
 				float height = IconRegistry.CrossHeight * scale;
 				return new RectangleF(this.Bounds.Right - this.SideInset - width, this.Bounds.Top + ((this.Bounds.Height - height) / 2f), width, height);

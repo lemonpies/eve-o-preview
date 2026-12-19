@@ -296,73 +296,9 @@ namespace EveOPreview.Presenters
 				added.Add(title);
 			}
 
+			// The row selected, the one just added or the one already on the page by that name
+			this.View.SelectCharacterOnNextPush(title);
 			this.PushCharactersToView();
-			this.CheckFirstOpenCycleGroupSetup();
-		}
-
-		internal async void CheckFirstOpenCycleGroupSetup()
-		{
-			if (this._wizardOpen)
-			{
-				return;
-			}
-
-			if (this._configuration.CycleGroupSetupOffered || (this.CycleGroups != null && this.CycleGroups.Count > 0))
-			{
-				return;
-			}
-
-			List<string> titles = this.CurrentCharacterTitlesOrder();
-			if (titles == null || titles.Count == 0)
-			{
-				return;
-			}
-
-			// A profile switch or reload while the prompt is up: the titles are the old profile's, and the answer is not for the
-			// profile now loaded (it is asked again when its own Characters page opens)
-			int loads = this._profileLoads;
-			string groupName = this.View.PromptCycleGroupSetup();
-			if (loads != this._profileLoads)
-			{
-				return;
-			}
-
-			this._configuration.CycleGroupSetupOffered = true;
-			this._configurationStorage.Save();
-
-			if (string.IsNullOrWhiteSpace(groupName))
-			{
-				return;
-			}
-
-			string name = groupName.Trim();
-			if (this.CycleGroupNameInUse(name, -1))
-			{
-				this.View.ShowMessage(MainFormPresenter.CycleGroupNameInUseText(name));
-				return;
-			}
-
-			// the keys are asked right after the name, as for every group the player adds
-			CycleGroupKeysChoice choice = this.AskNewCycleGroupKeys(name);
-			if (loads != this._profileLoads)
-			{
-				return;
-			}
-
-			CycleGroupConfiguration group = new CycleGroupConfiguration { Name = name };
-			for (int i = 0; i < titles.Count; i++)
-			{
-				group.ClientsOrder[titles[i]] = i + 1;
-			}
-
-			this.CycleGroups.Add(group);
-			this.SetNewCycleGroupKeys(group, choice);
-			this._selectedCycleGroupIndex = this.CycleGroups.Count - 1;
-			this._configurationStorage.Save();
-			await this.RefreshAllHotkeys();
-			this.PushCycleGroupsToView();
-
-			this.View.ShowCycleGroupsWindow(this._selectedCycleGroupIndex);
 		}
 	}
 }

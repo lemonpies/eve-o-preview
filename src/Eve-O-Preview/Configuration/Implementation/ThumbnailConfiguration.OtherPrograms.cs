@@ -265,9 +265,27 @@ namespace EveOPreview.Configuration.Implementation
 				(from, to) => ClientKeyMove.Move(this.PerClientNoLoginSupport, from, to),
 				() => ThumbnailConfiguration.KeysOf(this.PerClientNoLoginSupport),
 				(client, apply) => ClientKeyRemove.Remove(this.PerClientNoLoginSupport, client, apply));
+
+			// 18 to 22. The More settings window's own entries: opacity, zoom factor, the label and highlight hides, the refused bleeds
+			yield return ThumbnailConfiguration.EntryOf(nameof(this.PerClientOpacity), this.PerClientOpacity);
+			yield return ThumbnailConfiguration.EntryOf(nameof(this.PerClientZoomFactor), this.PerClientZoomFactor);
+			yield return ThumbnailConfiguration.EntryOf(nameof(this.PerClientHideLabel), this.PerClientHideLabel);
+			yield return ThumbnailConfiguration.EntryOf(nameof(this.PerClientHideHighlight), this.PerClientHideHighlight);
+			yield return ThumbnailConfiguration.EntryOf(nameof(this.PerClientRefusedBleeds), this.PerClientRefusedBleeds);
 		}
 
-		// Every per-client setting (21): the 19 above, then the two a move doesn't take along (no Move), since a move of them
+		// A per-client setting that is one dictionary keyed by title
+		private static ClientSettingEntry EntryOf<T>(string name, Dictionary<string, T> map)
+		{
+			return new ClientSettingEntry(
+				name,
+				client => map.ContainsKey(client),
+				(from, to) => ClientKeyMove.Move(map, from, to),
+				() => ThumbnailConfiguration.KeysOf(map),
+				(client, apply) => ClientKeyRemove.Remove(map, client, apply));
+		}
+
+		// Every per-client setting (26): the 24 above, then the two a move doesn't take along (no Move), since a move of them
 		// would change what "New entry from window..." does: the cycle exclusions, and the login-screen preset, whose entries are
 		// character names without "EVE - " (Keys gives their titles; Has and Remove take a title and compare its name in any
 		// case, as MainFormPresenter.ListedFor does). The Characters page's one table (settings GUI plan 4.1): who is known,
@@ -279,7 +297,7 @@ namespace EveOPreview.Configuration.Implementation
 				yield return setting;
 			}
 
-			// 18. CycleGroupExclusions: dictionary mapping client to "left out of the cycle keys".
+			// 23. CycleGroupExclusions: dictionary mapping client to "left out of the cycle keys".
 			yield return new ClientSettingEntry(
 				nameof(this.CycleGroupExclusions),
 				client => this.CycleGroupExclusions.ContainsKey(client),
@@ -287,7 +305,7 @@ namespace EveOPreview.Configuration.Implementation
 				() => ThumbnailConfiguration.KeysOf(this.CycleGroupExclusions),
 				(client, apply) => ClientKeyRemove.Remove(this.CycleGroupExclusions, client, apply));
 
-			// 19. LoginScreenCharacters: list of character names, compared trimmed and in any case.
+			// 24. LoginScreenCharacters: list of character names, compared trimmed and in any case.
 			yield return new ClientSettingEntry(
 				nameof(this.LoginScreenCharacters),
 				client => ClientKeyRemove.RemoveName(this.LoginScreenCharacters, KnownCharacters.NameOfTitle(client), false) > 0,

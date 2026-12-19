@@ -110,7 +110,6 @@ namespace EveOPreview.Presenters
 			this.View.OpenLogFolderRequested = this.OpenLogFolder;
 			this.View.ThemeChanged = this.UserEdit<AppTheme>(this.ChangeTheme);
 			this.View.LoginScreensRequested = this.UserEdit(this.EditLoginScreens);
-			this.View.PageShown = this.UserEdit<string>(this.OnPageShown);
 			this.InitAdvancedOptions();
 			this.InitPreviews();
 			this.InitOverlay();
@@ -132,23 +131,6 @@ namespace EveOPreview.Presenters
 			using (this.PushingToView())
 			{
 				this.View.IconName = this._configuration.IconName;
-			}
-		}
-
-		private void OnPageShown(string pageName)
-		{
-			using IDisposable push = this.PushingToView();
-			switch (pageName)
-			{
-				case "CharactersTabPage":
-					this.PushCycleGroupsToView();
-					this.PushCharactersToView();
-					break;
-			}
-
-			if (pageName == "CharactersTabPage")
-			{
-				this.CheckFirstOpenCycleGroupSetup();
 			}
 		}
 
@@ -368,7 +350,11 @@ namespace EveOPreview.Presenters
 		// column reports here, as the Hotkeys tab's per-client rows did
 		private async void SaveClientHotkey(string title, Keys hotkey)
 		{
-			if (this.RefuseClientHotkey(title, hotkey))
+			// A key something else holds is refused as 01, 04 and 05 refuse it: the reason in the approved rows, the line under the table, and
+			// the cell keeps its old key (the row's own key does not refuse itself)
+			HotkeyRefusal refusal = this.DrawnRefusalOfKey(hotkey, null, title);
+			this.View.ShowClientHotkeyRefusal(refusal);
+			if (refusal != null)
 			{
 				this.View.SetClientHotkey(title, this._configuration.GetClientHotkey(title));
 				return;
@@ -378,6 +364,16 @@ namespace EveOPreview.Presenters
 			this._configurationStorage.Save();
 			await this.RefreshAllHotkeys();
 			this.PushCharactersToView();
+			this.PushClientHotkeysHeld();
+		}
+
+		// The characters whose key another program holds (the Hotkey cells' refused look), as 04's boxes are told theirs
+		private void PushClientHotkeysHeld()
+		{
+			KeysConverter converter = new KeysConverter();
+			this.View.SetClientHotkeysHeld(this._configuration.GetClientHotkeys()
+				.Where(client => (client.Value != Keys.None) && this._clashedKeys.Contains(converter.ConvertToInvariantString(client.Value)))
+				.Select(client => client.Key).ToList());
 		}
 
 		// The Characters page's Hide preview column (the Active Clients tab's tick before it): the flag goes into the

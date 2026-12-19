@@ -73,8 +73,6 @@ namespace EveOPreview.Configuration
 		// entry (debug mode) is on the Setup page, whose locale keys the card took
 		public const string FilesAndLogsWindow = "FilesAndLogs";
 
-		public bool IsOtherWindow => SettingControls.IsOtherWindowControl(this.ControlName);
-
 		// A drawn page's label and context (05 D48): whole locale keys of the record's texts (Windowless.t.<key>), which name the setting in
 		// place of an old page's control texts (null: LabelControlName and ContextControlName)
 		public string LabelLocaleKey { get; }
@@ -470,21 +468,6 @@ namespace EveOPreview.Configuration
 		public static IReadOnlyList<SettingControlEntry> PreferencesWindowControls =>
 			Entries.Where(e => e.WindowName == SettingControlEntry.PreferencesWindow).ToList();
 
-		public static bool IsOtherWindowControl(string controlName)
-		{
-			return controlName switch
-			{
-				"CharacterPreviewModePanel" or "CharacterPlainColorCheckBox" or "CharacterPreventPreviewImageCheckBox" or
-				"CharacterHighlightColorCheckBox" or "CharacterSizeCheckBox" or
-				"CharacterZoomAnchorCheckBox" or "CharacterCoreMaskCheckBox" or
-				"CharacterGameLogOptOutCheckBox" => true,
-				_ => false
-			};
-		}
-
-		public static IReadOnlyList<SettingControlEntry> CharactersPageControls =>
-			Entries.Where(e => e.PageName == "CharactersTabPage" && e.WindowName == null).ToList();
-
 		// Controls the settings search finds that are no setting: they explain something, so they have no key, default or setter (null
 		// PropertyName), and the search shows their page and focuses them as it does a setting's control. Kept out of Entries, which the
 		// completeness, key order, reset and Advanced count read as the settings. the Previews page's "Mouse action list…" button, which its
@@ -590,7 +573,6 @@ namespace EveOPreview.Configuration
 			RegisterGeneralPageControls(new ThumbnailConfiguration());
 			RegisterCharactersPageControls();
 			RegisterCycleGroupsPageControls();
-			RegisterOtherProgramsControls();
 			RegisterHelpEntries();
 		}
 
@@ -602,62 +584,8 @@ namespace EveOPreview.Configuration
 			{
 				_helpEntries.Add(new SettingControlEntry(null, "btn.sm:2208435105", SettingControls.PreviewsPageName, SettingLevel.Normal, null, c => null, labelLocaleKey: "Windowless.t.2208435105",
 					searchWordsKey: "ThumbnailTabPage.MouseActionsButton"));
+				RegisterCharactersHelpEntries();
 			}
-		}
-
-		// Other programs: the program list (ExecutablesToPreview) and each program's entries and Preview setting (OtherPrograms). Since GUI
-		// G7 step 3 they have no page of their own: a program and its first entry are added by ticking one of its windows on the Characters
-		// page's Other programs tab (Application… of "+ Add…" previously), and every window that goes by a name is a row of that page, with
-		// the entry's and the program's settings in its Other… window. Neither is a single value, so, as for the page's columns, the
-		// entries have no default or setter and the getter answers null (the presenter edits them). The search opens the Characters page on
-		// its Other programs tab (ShowsOtherPrograms) and focuses the tab's list of open windows; the program list is named by the list's
-		// Program column, with search words of its own (textsKey)
-		private static void RegisterOtherProgramsControls()
-		{
-			Register(new SettingControlEntry("ExecutablesToPreview", "OpenWindowsList", "CharactersTabPage", SettingLevel.Normal, null, c => null,
-				labelControlName: "OpenWindowProgramColumn", contextControlName: "CharactersTabs.OtherProgramsTabPage", textsKey: "CharactersTabPage.OpenWindowProgramColumn"));
-			Register(new SettingControlEntry("OtherPrograms", "OpenWindowsList", "CharactersTabPage", SettingLevel.Normal, null, c => null,
-				labelControlName: "CharactersTabs.OtherProgramsTabPage"));
-		}
-
-		// The two settings of other programs, whose search result opens the Characters page's Other programs tab
-		public static bool ShowsOtherPrograms(SettingControlEntry entry)
-		{
-			return (entry != null) && (entry.PageName == "CharactersTabPage")
-				&& ((entry.PropertyName == "ExecutablesToPreview") || (entry.PropertyName == "OtherPrograms"));
-		}
-
-		// The Characters page's daily settings (settings GUI plan 4.2): per-client settings keyed by title, so an entry has no single
-		// default to reset to and no setter (the page writes one title at a time); the getter answers the setting itself. The hotkey
-		// and a member's place in a cycle group are named by the grid's columns (the columns aren't controls; the grid is
-		// CharactersGrid); the character order by the Available characters tab, whose rows it orders (a drag changes it); the label
-		// and the tick boxes by their controls in the Settings column, where they moved from the grid's row
-		// (MainForm.CharacterPanelTicks.cs). The label's texts stay the Label column's, which still shows it on the row
-		private static void RegisterCharactersPageControls()
-		{
-			Register(new SettingControlEntry("CharacterOrder", "AvailableCharactersTabPage", "CharactersTabPage", SettingLevel.Normal, null, c => c.CharacterOrder,
-				labelControlName: "CharactersTabs.AvailableCharactersTabPage"));
-			Register("PerClientHideName", "ShowNameCheckBox", "CharactersTabPage", SettingLevel.Normal, null, c => c.PerClientHideName);
-			Register(new SettingControlEntry("PerClientLabels", "CharacterLabelBox", "CharactersTabPage", SettingLevel.Normal, null, c => c.PerClientLabels,
-				labelControlName: "CharacterLabelLabel", textsKey: "CharactersTabPage.LabelColumn"));
-			Register("ClientHotkey", "HotkeyColumn", "CharactersTabPage", SettingLevel.Normal, null, c => c.GetClientHotkeys());
-			Register("DisableThumbnail", "HidePreviewCheckBox", "CharactersTabPage", SettingLevel.Normal, null, c => null);
-			Register(new SettingControlEntry("CycleGroups", "PlaceColumn", "CharactersTabPage", SettingLevel.Normal, null, c => c.CycleGroups,
-				labelControlName: "CharactersTabs.CycleGroupsTabPage"));
-			Register("PriorityClients", "NeverAutoMinimizeCheckBox", "CharactersTabPage", SettingLevel.Normal, null, c => null);
-
-			// The "Other…" window of a character (plan 4.2, rows 7 to 13; made when a row's button is clicked).
-			// Each is an override: "no entry" (the global value) or an entry, so the default is no entry and the control is the
-			// check box that switches the override on (the preview mode's is the panel with its three option buttons)
-			Register("PerClientPreventPreviews", "CharacterPreviewModePanel", "CharactersTabPage", SettingLevel.Normal, null, c => c.PerClientPreventPreviews);
-			Register("PerClientPreventPreviewColor", "CharacterPlainColorCheckBox", "CharactersTabPage", SettingLevel.Normal, null, c => c.PerClientPreventPreviewColor);
-			Register("PerClientPreventPreviewImage", "CharacterPreventPreviewImageCheckBox", "CharactersTabPage", SettingLevel.Normal, null, c => c.PerClientPreventPreviewImage);
-			Register("PerClientActiveClientHighlightColor", "CharacterHighlightColorCheckBox", "CharactersTabPage", SettingLevel.Normal, null, c => c.PerClientActiveClientHighlightColor);
-			Register("PerClientThumbnailSize", "CharacterSizeCheckBox", "CharactersTabPage", SettingLevel.Normal, null, c => c.PerClientThumbnailSize);
-			Register("PerClientZoomAnchor", "CharacterZoomAnchorCheckBox", "CharactersTabPage", SettingLevel.Normal, null, c => c.PerClientZoomAnchor);
-			Register("PerClientCoreAffinity", "CharacterCoreMaskCheckBox", "CharactersTabPage", SettingLevel.Normal, null, c => c.PerClientCoreAffinity);
-			// App-wide (the app settings file), one character at a time: no single default or setter, as the entries above
-			Register("GameLogOptedOutCharacters", "CharacterGameLogOptOutCheckBox", "CharactersTabPage", SettingLevel.Normal, null, c => null);
 		}
 
 		private static void RegisterStartPageControls()

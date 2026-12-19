@@ -243,11 +243,9 @@ namespace EveOPreview.View
 				this._screens[i].Visible = i == (int)id;
 			}
 
-			if (id != WizardScreenId.OverlayPage)
-			{
-				// The window takes back the size it had before it grew for the Overlay page, laid out for the screen shown now
-				this.TakeBackSizeBeforeOverlayPage();
-			}
+			// The window takes back the size it had before it grew for the Overlay or the Characters page once their screen is left, laid out
+			// for the screen shown now
+			this.TakeBackSizeBeforeLentPage();
 
 			bool done = id == WizardScreenId.Done;
 			this.BackButton.Visible = this._screen > 0;
@@ -288,9 +286,10 @@ namespace EveOPreview.View
 			this.ImportedLabel.Visible = (id == WizardScreenId.CharactersPage) && (this._importedCounted > 0);
 			this.RefreshScreenTexts();
 			this.ApplyWidths();
-			if (id == WizardScreenId.OverlayPage)
+			if ((id == WizardScreenId.OverlayPage) || (id == WizardScreenId.CharactersPage))
 			{
-				// The window's own layout measures the lent page in its host and grows for what it lacks (OnLayout, GrowToOverlayPage)
+				// The window's own layout measures the lent page in its host and grows for what it lacks (OnLayout, GrowToOverlayPage and
+				// GrowToGroupsPage)
 				this.PerformLayout();
 			}
 

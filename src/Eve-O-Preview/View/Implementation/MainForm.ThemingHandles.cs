@@ -61,20 +61,6 @@ namespace EveOPreview.View
 				return null;
 			}
 
-			if (page == this._charactersPage)
-			{
-				// Recreating the grid's handle after it was hidden can set its current cell and raise CurrentCellChanged; that is not a player pick
-				this._charactersGridRefreshDepth++;
-				try
-				{
-					return MainForm.RemakeHandles(page);
-				}
-				finally
-				{
-					this._charactersGridRefreshDepth--;
-				}
-			}
-
 			return MainForm.RemakeHandles(page);
 		}
 

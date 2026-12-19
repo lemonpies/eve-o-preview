@@ -86,8 +86,8 @@ namespace EveOPreview.View.Windowless.Pages
 			Array.Empty<string>(),
 			// Previews: no old page; the drawn page on its two tabs' canvases (MainForm.PreviewsCanvas.cs)
 			Array.Empty<string>(),
-			// Characters: the old Characters page whole, both its tabs
-			new[] { "CharactersTabPage" },
+			// Characters: no old page; the drawn page 03 on its own record's canvas (MainForm.CharactersCanvas.cs)
+			Array.Empty<string>(),
 			// Cycle groups: no old page; the drawn page 04 on its own record's canvas (MainForm.CycleGroupsCanvas.cs)
 			Array.Empty<string>(),
 			// Intel: no old page; the drawn page 05 on its own record's canvas (MainForm.IntelCanvas.cs)
@@ -135,6 +135,9 @@ namespace EveOPreview.View.Windowless.Pages
 
 		/// <summary>The side menu's Previews item (the 2nd drawn item): the drawn page, its two tabs each its record's whole window.</summary>
 		public const int PreviewsItem = 1;
+
+		/// <summary>The side menu's Characters item (03, the 3rd drawn item): the drawn page 03, its record's whole window.</summary>
+		public const int CharactersItem = 2;
 
 		/// <summary>The side menu's Cycle groups item (04, the 4th drawn item): the drawn page 04, its record's whole window.</summary>
 		public const int CycleGroupsItem = 3;

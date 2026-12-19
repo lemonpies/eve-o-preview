@@ -45,6 +45,7 @@ namespace EveOPreview.Presenters
 			this.View.ApplicationEntryCreateRequested = this.UserEdit<string>(this.CreateApplicationEntry);
 			this.InitApplicationProgram();
 			this.InitCharacterPanel();
+			this.InitCharacterOwn();
 		}
 
 		// The "Other…" window's values of a title, from the profile: the entries, and the global values that apply without one
@@ -71,7 +72,6 @@ namespace EveOPreview.Presenters
 				ZoomAnchor = MainFormPresenter.EntryOf(profile.PerClientZoomAnchor, title) is ZoomAnchor anchor ? ViewZoomAnchorConverter.Convert(anchor) : (ViewZoomAnchor?)null,
 				GlobalZoomAnchor = ViewZoomAnchorConverter.Convert(profile.ThumbnailZoomAnchor),
 				CoreMask = ((profile.PerClientCoreAffinity != null) && profile.PerClientCoreAffinity.TryGetValue(title, out string mask)) ? (mask ?? string.Empty) : null,
-				GlobalCoreMask = profile.DefaultCoreAffinity ?? string.Empty,
 				HasSavedPreviewPosition = MainFormPresenter.HoldsClientSetting(profile, MainFormPresenter.PreviewPositionSettings, title),
 				HasSavedWindowLayout = MainFormPresenter.HoldsClientSetting(profile, MainFormPresenter.WindowLayoutSettings, title),
 				CanForget = canForget,
@@ -80,6 +80,7 @@ namespace EveOPreview.Presenters
 			};
 			// What only the settings column shows (MainFormPresenter.CharactersPanel.cs)
 			this.FillCharacterPanelDetails(details, title);
+			this.FillCharacterOwnDetails(details, title);
 			return details;
 		}
 
@@ -125,7 +126,7 @@ namespace EveOPreview.Presenters
 					this.SaveCharacterZoomAnchor(title, ViewZoomAnchorConverter.Convert(profile.ThumbnailZoomAnchor));
 					break;
 				case CharacterOverride.CoreMask:
-					this.SaveCharacterCoreMask(title, profile.DefaultCoreAffinity ?? string.Empty);
+					this.SaveCharacterCoreMask(title, string.Empty);
 					break;
 			}
 		}

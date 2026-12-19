@@ -30,6 +30,14 @@ namespace EveOPreview.Configuration
 		Dictionary<string, List<string>> PerClientRefusedMarkers { get; set; }
 		Dictionary<string, bool> PerClientHideSystemName { get; set; }
 		Dictionary<string, bool> PerClientNoLoginSupport { get; set; }
+		// A character's own values of the More settings window, each "no entry" (the profile's applies) or an entry: its opacity (percent)
+		// and zoom factor, whether its preview leaves out its custom label and the active client's highlight, and the status bleeds it does
+		// not show (names of GameLogFeature members). Never null
+		Dictionary<string, int> PerClientOpacity { get; set; }
+		Dictionary<string, int> PerClientZoomFactor { get; set; }
+		Dictionary<string, bool> PerClientHideLabel { get; set; }
+		Dictionary<string, bool> PerClientHideHighlight { get; set; }
+		Dictionary<string, List<string>> PerClientRefusedBleeds { get; set; }
 		bool ExcludeLoginScreensTogether { get; set; }
 		// A client that logs off to character selection keeps its character until it closes (see WindowIdentity.ResolveEve)
 		bool KeepCharacterAfterLogOff { get; set; }
@@ -197,6 +205,13 @@ namespace EveOPreview.Configuration
 		bool IsMarkerRefused(string currentClient, string marker);
 		bool IsSystemNameShown(string currentClient);
 		bool IsLoginSupportOn(string currentClient);
+		bool IsBleedRefused(string currentClient, string marker);
+		bool IsClientLabelShown(string currentClient);
+		bool IsHighlightShown(string currentClient);
+
+		// The opacity (0 to 1) and zoom factor a character's preview takes: its own entry, else the profile's
+		double GetThumbnailOpacity(string currentClient);
+		int GetThumbnailZoomFactor(string currentClient);
 
 		Keys GetClientHotkey(string currentClient);
 		void SetClientHotkey(string currentClient, Keys hotkey);

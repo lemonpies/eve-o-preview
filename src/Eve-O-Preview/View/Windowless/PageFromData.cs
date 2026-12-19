@@ -81,7 +81,8 @@ namespace EveOPreview.View.Windowless
 
 		internal static void Add(Element parent, ElementData data, Built built, LayoutTexts texts, string language)
 		{
-			if (data.Furniture || data.DrawnBy != null || (built.LeaveOut?.Invoke(data) ?? false))
+			// a number box's undrawn arrow column is the box's to draw (NumberColumnChild)
+			if (data.Furniture || data.DrawnBy != null || PageFromData.NumberColumnChild(data) || (built.LeaveOut?.Invoke(data) ?? false))
 			{
 				return;
 			}
@@ -481,16 +482,21 @@ namespace EveOPreview.View.Windowless
 						GlyphPx = data.GlyphPx,
 						GlyphBold = data.GlyphBold,
 						RecordedLook = PageFromData.RecordedLookOf(data, style),
+						DrawnRadius = (style == ButtonStyle.Primary || style == ButtonStyle.Danger) && data.Radius != null && data.Radius[0] != ButtonElement.ButtonRadius
+							? data.Radius[0] : (float?)null,
 						// Its "▼" where the browser draws the glyph the drawing writes (a .btn.mv), from the button's top left
 						ArrowPlace = data.Icon == nameof(IconName.DropArrow) && data.IconGlyph?.Box is float[] arrow
 							? new RectangleF(arrow[0], arrow[1], arrow[2], arrow[3]) : (RectangleF?)null,
 					};
 					return button;
 				case nameof(ElementKind.TextField):
-					// A box drawn with its placeholder (.tb.ph, a cell's .clbl-field.empty) or with a value (the rename dialog's name)
+					// A box drawn with its placeholder (.tb.ph, a cell's .clbl-field.empty) or with a value (the rename dialog's name); its text where its
+					// border and padding put it, where that is not TextInset (a cell's is its GridCell's)
+					float? inset = data.Pad != null && data.Border != null && !PageFromData.HasClass(data, "clbl-field") && data.Pad[3] + data.Border[3] != TextFieldElement.TextInset
+						? data.Pad[3] + data.Border[3] : (float?)null;
 					return PageFromData.HasClass(data, "ph") || (PageFromData.HasClass(data, "clbl-field") && PageFromData.HasClass(data, "empty"))
-						? new TextFieldElement(data.Name, string.Empty, text) { PlaceholderFromLayout = true }
-						: new TextFieldElement(data.Name, text, string.Empty);
+						? new TextFieldElement(data.Name, string.Empty, text) { PlaceholderFromLayout = true, DrawnInset = inset }
+						: new TextFieldElement(data.Name, text, string.Empty) { DrawnRole = data.Text?.Role == nameof(FontRole.Small) ? FontRole.Small : (FontRole?)null, DrawnInset = inset };
 				case nameof(ElementKind.ListRow):
 					// A row that carries its own text draws it as the record does (00's font picker rows), not as its accessible name only
 					RowTextLook own = PageFromData.RowTextOf(data);
@@ -515,6 +521,7 @@ namespace EveOPreview.View.Windowless
 						ArrowGap = PageFromData.DrawnParts(data).Where(d => PageFromData.HasClass(d, "ca")).Select(d => d.MarginAt(3)).FirstOrDefault(),
 						// Its "▼" drawn smaller than the box the centred arrow is made for (02's 7.5 px .ca): at the drawn box's top, as wide as it
 						ArrowFillsPlace = PageFromData.DrawnParts(data).Any(d => PageFromData.HasClass(d, "ca") && d.Box.Height < DropDownElement.CentredArrowBoxHeight),
+						SmallArrow = PageFromData.DrawnParts(data).Any(d => PageFromData.HasClass(d, "ca") && d.Glyph == "▾"),
 					};
 					return dropDown;
 				case nameof(ElementKind.ListBox):
@@ -550,7 +557,16 @@ namespace EveOPreview.View.Windowless
 				case nameof(ElementKind.SideMenu):
 					return new SideMenuElement(data.Name);
 				case nameof(ElementKind.MenuItem):
-					return new MenuItemElement(data.Name, text, PageFromData.IconOf(data) ?? IconName.MenuGeneral);
+					MenuItemElement item = new MenuItemElement(data.Name, text, PageFromData.IconOf(data) ?? IconName.MenuGeneral);
+					if (data.Parent?.Kind != nameof(ElementKind.SideMenu))
+					{
+						// an item drawn outside a side menu (03's specimen nav demo): its drawn state and colours
+						item.DrawnSelected = data.State == nameof(ElementStates.Selected);
+						item.DrawnText = PageFromData.TokenOf(data, "text");
+						item.DrawnIcon = PageFromData.DrawnParts(data).Where(d => d.Kind == nameof(ElementKind.Icon)).Select(d => PageFromData.TokenOf(d, "text")).FirstOrDefault(t => t.HasValue);
+					}
+
+					return item;
 				case nameof(ElementKind.CheckBox):
 					// The box at the label's first line where the drawing aligns it so (01's and 07's .ck: align-items flex-start; 03's and 06's .cb,
 					// recorded "flow-start": each draws its box 1 px below the row's top, 06's import dialog at 213.25 in a row at 212.25, where
@@ -590,7 +606,8 @@ namespace EveOPreview.View.Windowless
 					// Drawn disabled (02's chips of a dummy preview that is off): built disabled, its dot as the record draws it
 					return new ChipElement(data.Name, text, Color.Empty) { Enabled = data.State != nameof(ElementStates.Disabled) };
 				case nameof(ElementKind.Slider):
-					return new SliderElement(data.Name, Enum.TryParse(data.Style, out SliderStyle slider) ? slider : SliderStyle.Flat);
+					SliderStyle sliderStyle = Enum.TryParse(data.Style, out SliderStyle slider) ? slider : SliderStyle.Flat;
+					return new SliderElement(data.Name, sliderStyle) { KnobLag = sliderStyle == SliderStyle.Knob ? PageFromData.KnobLagOf(data) : null };
 				case nameof(ElementKind.ColorTile):
 					return new ColorTileElement(data.Name, Color.Empty, Enum.TryParse(data.Style, out TileStyle tile) ? tile : TileStyle.Wide)
 					{
@@ -745,7 +762,8 @@ namespace EveOPreview.View.Windowless
 				List<(Element, (float Width, Token Ink)?[])> borders = new List<(Element, (float Width, Token Ink)?[])>();
 				foreach (ElementData cell in table.Descendants().Where(d => d.IsTableCell && d.Table == table))
 				{
-					if (built.Elements.TryGetValue(cell.Key, out Element element) && PageFromData.TakeSides(element) is var sides && sides != null)
+					// an icon cell (03's place-tbl .c "×") paints no box of its own: its record's border
+					if (built.Elements.TryGetValue(cell.Key, out Element element) && (PageFromData.TakeSides(element) ?? (element is IconElement ? PageFromData.DrawnSides(cell) : null)) is var sides && sides != null)
 					{
 						borders.Add((element, sides));
 					}

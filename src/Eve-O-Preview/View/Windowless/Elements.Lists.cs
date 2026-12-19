@@ -595,6 +595,14 @@ namespace EveOPreview.View.Windowless
 		/// <summary>Whether the arrow takes its drawn box's place and width (its top, its width; the glyph's own proportions), not centred in it.</summary>
 		public bool ArrowFillsPlace { get; set; }
 
+		/// <summary>The small "▾" (03's .cmb .ca, 8 px, 03:181): it inks 4 x 3 px, centred in its drawn box.</summary>
+		public const float SmallArrowWidth = 4f;
+
+		public const float SmallArrowHeight = 3f;
+
+		/// <summary>Whether the record draws its arrow as the small "▾" (SmallArrowWidth), not the "▼".</summary>
+		public bool SmallArrow { get; set; }
+
 		/// <summary>
 		/// The arrow's box in the place the mock-up's "▼" stands in: the glyph at its own size in the middle of it, or at the place's top as
 		/// wide as it (fills)
@@ -882,7 +890,10 @@ namespace EveOPreview.View.Windowless
 
 				if (hasArrow)
 				{
-					context.Icon(IconName.DropArrow, DropDownElement.ArrowBox(placedArrow, this.ArrowFillsPlace), arrowInk);
+					RectangleF arrowBox = this.SmallArrow
+						? new RectangleF(placedArrow.Left + ((placedArrow.Width - SmallArrowWidth) / 2f), placedArrow.Top + ((placedArrow.Height - SmallArrowHeight) / 2f), SmallArrowWidth, SmallArrowHeight)
+						: DropDownElement.ArrowBox(placedArrow, this.ArrowFillsPlace);
+					context.Icon(IconName.DropArrow, arrowBox, arrowInk);
 				}
 
 				return;

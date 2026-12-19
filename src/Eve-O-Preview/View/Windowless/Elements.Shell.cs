@@ -268,7 +268,17 @@ namespace EveOPreview.View.Windowless
 
 		public SideMenuElement Menu => this.Parent as SideMenuElement;
 
-		public bool Selected => this.Menu != null && this.Menu.SelectedIndex >= 0 && ReferenceEquals(this.Menu.Items[this.Menu.SelectedIndex], this);
+		public bool Selected => this.Menu != null ? this.Menu.SelectedIndex >= 0 && ReferenceEquals(this.Menu.Items[this.Menu.SelectedIndex], this) : this.DrawnSelected;
+
+		/// <summary>
+		/// An item a record draws outside a side menu (03's specimen .nav-demo): drawn selected where the record draws it so, its text and icon
+		/// in the record's own colours where it names them (the demo's icon takes its text's colour), its icon where the record lays it
+		/// </summary>
+		public bool DrawnSelected { get; set; }
+
+		public Token? DrawnText { get; set; }
+
+		public Token? DrawnIcon { get; set; }
 
 		// Focused follows the menu's focused item whether or not the ring shows (after a click too), so assistive technology finds the item;
 		// the ring and the focus text follow ShowsFocus alone. No MenuItem focus look exists, so the drawing does not read it
@@ -315,8 +325,11 @@ namespace EveOPreview.View.Windowless
 				context.Box(bar, BarRadius, Token.Accent, null);
 			}
 
-			RectangleF icon = this.TryPlace("ni", out RectangleF placedIcon) ? placedIcon : new RectangleF(b.Left + LeftPadding, b.Top + ((b.Height - IconSize) / 2f), IconSize, IconSize);
-			context.Icon(this.Icon, icon, selected ? Token.Accent : Token.NavIcon);
+			RectangleF icon = this.TryPlace("ni", out RectangleF placedIcon) || (this.Menu == null && this.TryPlace("svg", out placedIcon)) ? placedIcon
+				: new RectangleF(b.Left + LeftPadding, b.Top + ((b.Height - IconSize) / 2f), IconSize, IconSize);
+			context.Icon(this.Icon, icon, this.DrawnIcon ?? (selected ? Token.Accent : Token.NavIcon));
+			// the record's text colour at rest; a pointer's state keeps the state's look
+			text = this.DrawnText.HasValue && (this.State & (ElementStates.Hovered | ElementStates.Pressed)) == 0 ? this.DrawnText.Value : text;
 			if (this.LayoutLines != null)
 			{
 				LayoutText.Draw(context, this.LayoutLines, text, selected ? FontRole.BodyBold : FontRole.Body);

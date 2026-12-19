@@ -80,6 +80,15 @@ namespace EveOPreview.View
 		PreventPreviewImage
 	}
 
+	// What a reset of the More settings window takes out of a character's entries
+	public enum CharacterResetScope
+	{
+		// Preview Mode, Custom Preview Settings, CPU Affinity and Custom Marker Settings
+		All,
+		CustomPreview,
+		Markers
+	}
+
 	// The saved places the "Other…" window can reset
 	public enum CharacterLayoutKind
 	{
@@ -126,7 +135,19 @@ namespace EveOPreview.View
 		// What the character's preview leaves out on top of the profile's game log boxes: the markers (names of GameLogFeature members),
 		// the system name, and whether it is left out of login screen support. Never null; empty follows the profile
 		public IReadOnlyList<string> RefusedMarkers { get; set; } = Array.Empty<string>();
+		// The markers whose bleed the character's preview leaves out (names of GameLogFeature members); never null
+		public IReadOnlyList<string> RefusedBleeds { get; set; } = Array.Empty<string>();
 		public bool HideSystemName { get; set; }
+		// The preview leaves the character's own label out, and the active client's highlight
+		public bool HideLabel { get; set; }
+		public bool HideHighlight { get; set; }
+		// The character's own opacity in percent and zoom factor; null is no entry
+		public int? Opacity { get; set; }
+		public int GlobalOpacity { get; set; } = 100;
+		public int? ZoomFactor { get; set; }
+		public int GlobalZoomFactor { get; set; } = 2;
+		// The preview's saved places, each with the client in front while it is used (null: the default layout's); never null
+		public IReadOnlyList<KeyValuePair<string, Point>> SavedPlaces { get; set; } = Array.Empty<KeyValuePair<string, Point>>();
 		public bool NoLoginSupport { get; set; }
 		// Forget is offered: the client is not open and something of the title is saved (listed) to forget; or the row is an entry of
 		// another program's window, open or not, which Forget takes away
@@ -294,6 +315,18 @@ namespace EveOPreview.View
 		Action<string, string, bool> CharacterMarkerRefusedChanged { get; set; }
 		Action<string, bool> CharacterHideSystemNameChanged { get; set; }
 		Action<string, bool> CharacterNoLoginSupportChanged { get; set; }
+		// The More settings window's own values: (title, value) for the opacity in percent and the zoom factor (null removes the entry), the
+		// hidden label and highlight; (title, marker, refused) for a marker's bleed
+		Action<string, int?> CharacterOpacityChanged { get; set; }
+		Action<string, int?> CharacterZoomFactorChanged { get; set; }
+		Action<string, bool> CharacterHideLabelChanged { get; set; }
+		Action<string, bool> CharacterHideHighlightChanged { get; set; }
+		Action<string, string, bool> CharacterBleedRefusedChanged { get; set; }
+		// (title, which): a section's reset (its values go, the global ones apply again): Reset all to defaults (the four resettable sections),
+		// Reset section (Custom Preview Settings), Reset to Previews defaults (Custom Marker Settings)
+		Action<string, CharacterResetScope> CharacterResetRequested { get; set; }
+		// (title): CPU Affinity's Apply to all characters: the row's cores go to every character
+		Action<string> CharacterCoresAppliedToAll { get; set; }
 		// The "Other…" window of an application row (GUI G7 step 2). (title, the entry as edited): an entry's name, title contains,
 		// app window, keep until closed, background and restore position, saved as the former Other programs page saved an entry's row
 		Action<string, OtherProgramEntry> ApplicationEntryChanged { get; set; }
@@ -324,8 +357,6 @@ namespace EveOPreview.View
 		// names the cycle groups that still hold the character, which the question names; none or null leaves the question as it was
 		bool PromptForgetCharacter(string label, IReadOnlyList<KeyValuePair<string, int>> removed, int importedRows, IReadOnlyList<string> cycleGroups = null);
 
-		// First-open prompt for cycle groups on the Characters page
-		string PromptCycleGroupSetup();
 		void ShowCycleGroupsWindow(int selectedIndex = -1);
 		// the keys of a new cycle group, asked right after its name (a forward and a back box, OK and Skip; Skip gives no keys). refuse
 		// is called for every key pressed into a box with (isForward, the key, the other box's key): true when the key is refused (the

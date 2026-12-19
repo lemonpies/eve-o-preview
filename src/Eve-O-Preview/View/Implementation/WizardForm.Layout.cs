@@ -131,10 +131,10 @@ namespace EveOPreview.View
 			}
 		}
 
-		// the Characters page screen holds the settings window's Characters page, whose three columns need more than the 720 logical pixels in
-		// a language with longer words (the middle card's title was cut short in the pseudo-locale). The window grows wider by what the page
-		// lacks, measured after the window's own layout placed the host; once it is shown only, never past the work area, and it keeps the
-		// width on the screens after. true: it grew
+		// the Characters page screen holds the settings window's drawn Characters page, which asks more than the screen's host has in every
+		// language. The window grows by what the page lacks in width and height, measured after the window's own layout placed the host; once
+		// it is shown only, never past the work area, and it takes back its size when the screen is left (WizardForm.OverlayPage.cs's
+		// GrowByLentPage). true: it grew
 		private bool GrowToGroupsPage()
 		{
 			if (!this.IsHandleCreated || !this._groupsPageLent || (this.CurrentScreen != WizardScreenId.CharactersPage))
@@ -142,25 +142,7 @@ namespace EveOPreview.View
 				return false;
 			}
 
-			int missing = this.GroupsPageMissingWidthRequested?.Invoke() ?? 0;
-			Rectangle workArea = System.Windows.Forms.Screen.FromControl(this).WorkingArea;
-			if (workArea.Width > 0)
-			{
-				missing = Math.Min(missing, workArea.Width - this.Width);
-			}
-
-			if (missing <= 0)
-			{
-				return false;
-			}
-
-			this.ClientSize = new Size(this.ClientSize.Width + missing, this.ClientSize.Height);
-			if ((workArea.Width > 0) && (this.Right > workArea.Right))
-			{
-				this.Left = Math.Max(workArea.Left, workArea.Right - this.Width);
-			}
-
-			return true;
+			return this.GrowByLentPage(this.GroupsPageMissingSizeRequested?.Invoke() ?? Size.Empty);
 		}
 
 		// A size set while the window lays out does not lay it out again (the layout asked for then is dropped), so the window that grew for

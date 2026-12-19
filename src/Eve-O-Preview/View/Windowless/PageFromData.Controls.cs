@@ -26,6 +26,23 @@ namespace EveOPreview.View.Windowless
 			return data?.Classes != null && data.Classes.Split(' ').Contains(name);
 		}
 
+		// A Knob slider's drawn lag (SliderElement.KnobLag): its .fill's width share less its .knob's left share, where it draws both as shares
+		private static float? KnobLagOf(ElementData data)
+		{
+			ElementData knob = data.Descendants().FirstOrDefault(d => d.DrawnBy == data.Name && PageFromData.HasClass(d, "knob"));
+			ElementData fill = data.Descendants().FirstOrDefault(d => d.DrawnBy == data.Name && PageFromData.HasClass(d, "fill"));
+			float? left = PageFromData.Share(knob?.Abs != null && knob.Abs.Length > 3 ? knob.Abs[3] : null);
+			float? width = PageFromData.Share(fill?.SpecW);
+			return left.HasValue && width.HasValue ? width - left : null;
+		}
+
+		// "82%" as 0.82; null where it is no share
+		private static float? Share(string value)
+		{
+			return value != null && value.EndsWith("%", StringComparison.Ordinal)
+				&& float.TryParse(value.TrimEnd('%'), NumberStyles.Float, CultureInfo.InvariantCulture, out float percent) ? percent / 100f : (float?)null;
+		}
+
 		/// <summary>
 		/// The state looks a recorded element takes where 00 draws its class apart (R-124): a small icon button (.btn.ico-xs) takes 04's (00
 		/// section 1, "04 .ico-xs"), 07's its own (00's .i07: its hover and pressed are 07's .btn's, its greyed look its own), 03's are its
@@ -252,7 +269,7 @@ namespace EveOPreview.View.Windowless
 		// Whether a record is never built as an element of its own, by the rules PageFromData.Add skips records by: the document's furniture, a
 		// part its owner draws, a record left out, or a list's sample row (its template is built instead) while sample rows aren't built
 		private static bool NeverBuilt(ElementData data, Built built) =>
-			PageFromData.SelfOrAncestor(data, walk => walk.Furniture || walk.DrawnBy != null || (built.LeaveOut?.Invoke(walk) ?? false)
+			PageFromData.SelfOrAncestor(data, walk => walk.Furniture || walk.DrawnBy != null || PageFromData.NumberColumnChild(walk) || (built.LeaveOut?.Invoke(walk) ?? false)
 				|| (!built.SampleRows && walk.Kind == nameof(ElementKind.ListRow) && walk.Parent != null && PageFromData.UnderList(walk)));
 
 		// Whether a row stands under a list box (its template's row, PageFromData.Add), not under a plain box (01's hk-row under hk-list)
@@ -345,11 +362,18 @@ namespace EveOPreview.View.Windowless
 		/// A number box (.num, 01 462-478, 02, 03's compact .num with .ud, 07): its arrow column as wide as drawn (07's 14 px), and the value the
 		/// mock-up draws (its sample, README 8.8; a page sets its own) with its digits after the point, inside the box's bounds
 		/// </summary>
+		// A number box's arrow column (.ud, .nsp) the record keeps as a child of its own, not drawn by the box (03's specimen): the box draws it
+		private static bool NumberColumnChild(ElementData data) =>
+			data.DrawnBy == null && data.Parent?.Kind == nameof(ElementKind.NumberBox) && (PageFromData.HasClass(data, "ud") || PageFromData.HasClass(data, "nsp"));
+
 		private static NumberBoxElement NumberBox(ElementData data, string text)
 		{
-			NumberBoxStyle style = Enum.TryParse(data.Style, out NumberBoxStyle drawnStyle) ? drawnStyle : NumberBoxStyle.Wide;
+			// its arrow column a drawn part, or a child the record leaves undrawn by it (03's specimen .num's .ud: NumberColumnChild); a .ud column is
+			// 03's Compact box whatever style the record names
+			ElementData column = PageFromData.DrawnParts(data).FirstOrDefault(d => PageFromData.HasClass(d, "nsp") || PageFromData.HasClass(d, "ud"))
+				?? data.Children.FirstOrDefault(PageFromData.NumberColumnChild);
+			NumberBoxStyle style = PageFromData.HasClass(column, "ud") ? NumberBoxStyle.Compact : Enum.TryParse(data.Style, out NumberBoxStyle drawnStyle) ? drawnStyle : NumberBoxStyle.Wide;
 			NumberBoxElement box = new NumberBoxElement(data.Name, style) { Enabled = !PageFromData.DrawnIn(data, ElementStates.Disabled) };
-			ElementData column = PageFromData.DrawnParts(data).FirstOrDefault(d => PageFromData.HasClass(d, "nsp") || PageFromData.HasClass(d, "ud"));
 			if (column != null && column.BoxValues != null && column.Box.Width > 0f)
 			{
 				box.ArrowColumn = column.Box.Width;

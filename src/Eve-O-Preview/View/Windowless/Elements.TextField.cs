@@ -270,11 +270,17 @@ namespace EveOPreview.View.Windowless
 
 		private Font DrawFont => EngineFonts.Get(this.TextRole, this.Scale, this.Canvas?.Language ?? EngineFonts.CurrentLanguage);
 
-		/// <summary>The font the value is drawn and typed in (a number box of 03: its 11 px).</summary>
-		protected virtual FontRole TextRole => FontRole.Body;
+		/// <summary>The font its record draws the value in where that is not the body's (03's More settings File box: 10.67 px, 03:1207), or null.</summary>
+		public FontRole? DrawnRole { get; set; }
 
-		/// <summary>The logical left and right of the room the text stands in (a text box: 8 px inside each side).</summary>
-		protected virtual (float Left, float Right) TextRoom => (this.Bounds.Left + (this.Cell?.FieldPadding ?? TextInset), this.Bounds.Right - (this.Cell?.FieldPadding ?? TextInset));
+		/// <summary>The font the value is drawn and typed in (a number box of 03: its 11 px; a box drawn in its own: DrawnRole).</summary>
+		protected virtual FontRole TextRole => this.DrawnRole ?? FontRole.Body;
+
+		/// <summary>Its text's place inside each side where its record draws its border and padding otherwise than TextInset (03's .tb: 1 + 6), or null.</summary>
+		public float? DrawnInset { get; set; }
+
+		/// <summary>The logical left and right of the room the text stands in (a text box: 8 px inside each side, or as drawn: DrawnInset).</summary>
+		protected virtual (float Left, float Right) TextRoom => (this.Bounds.Left + (this.Cell?.FieldPadding ?? this.DrawnInset ?? TextInset), this.Bounds.Right - (this.Cell?.FieldPadding ?? this.DrawnInset ?? TextInset));
 
 		/// <summary>A text box in a table cell (.clbl-field), drawn as its page's grid draws it, or null; an empty one shows its words in the cell's colour.</summary>
 		public GridCell Cell { get; set; }

@@ -15,25 +15,6 @@ namespace EveOPreview.View
 			return this.LogicalToDeviceUnits(logical);
 		}
 
-		// Configures the core mask picker to size itself from its current contents (AutoSize = true): four columns plus the
-		// reserved scroll bar (OPEN-G), and up to maxVisibleRows whole rows (rules R5 and R6). Run after the style pass so
-		// the boxes' 3 logical px margin is restored from SetV6RowGap before any scaling runs
-		protected void FitCoreMaskPicker(CoreMaskPicker picker, int logicalWidth, int maxVisibleRows = 4)
-		{
-			// The style pass of the window gave the boxes 1 px above and below: restore the 3 logical px margin around each box here,
-			// so WinForms' own Margin scaling stays intact
-			Padding margin = new Padding(this.U(3));
-			foreach (CheckBox core in picker.CoreCheckBoxes)
-			{
-				core.Margin = margin;
-			}
-
-			picker.LogicalMinimumWidth = logicalWidth;
-			picker.MaxVisibleRows = maxVisibleRows;
-			picker.AutoSizeMode = AutoSizeMode.GrowAndShrink;
-			picker.AutoSize = true;
-		}
-
 		// One backstop after the window has finished showing (any OS/WinForms DPI scaling on show has settled): lay the dialog out
 		// once so self-sizing controls and cards match the final font and DPI
 		protected override void OnShown(EventArgs e)

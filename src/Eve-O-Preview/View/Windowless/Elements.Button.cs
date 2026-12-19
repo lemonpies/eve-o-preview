@@ -71,8 +71,17 @@ namespace EveOPreview.View.Windowless
 		/// </summary>
 		public RectangleF? ArrowPlace { get; set; }
 
-		/// <summary>The radius the button paints at: its recorded look's, else a bare button's BareRadius or any other's ButtonRadius.</summary>
-		public float PaintRadius => this.RecordedLook?.Radius ?? (this.Style == ButtonStyle.Bare ? BareRadius : ButtonRadius);
+		/// <summary>
+		/// The radius a Primary or Danger button's record draws it at where that is not ButtonRadius (03's More settings .btn.ico-xs.pri at 4),
+		/// or null: such a button keeps its style's colours, which take no recorded look, and only rounds as drawn
+		/// </summary>
+		public float? DrawnRadius { get; set; }
+
+		/// <summary>
+		/// The radius the button paints at: its recorded look's, else a Primary or Danger button's drawn one, else a bare button's BareRadius or
+		/// any other's ButtonRadius
+		/// </summary>
+		public float PaintRadius => this.RecordedLook?.Radius ?? this.DrawnRadius ?? (this.Style == ButtonStyle.Bare ? BareRadius : ButtonRadius);
 
 		/// <summary>A glyph of the glyph rule in place of a text (00's small "▲" button), centred, at its CSS size and weight; or null.</summary>
 		public string Glyph { get; set; }

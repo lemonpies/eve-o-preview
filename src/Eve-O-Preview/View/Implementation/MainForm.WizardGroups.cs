@@ -16,7 +16,7 @@ namespace EveOPreview.View
 			wizard.FoundGroupTicked = (offer, ticked) => this.WizardFoundGroupTicked?.Invoke(offer, ticked);
 			wizard.GroupsPageShown = host => this.LendCharactersPage(wizard, host);
 			wizard.GroupsPageLeft = this.ReturnCharactersPage;
-			wizard.GroupsPageMissingWidthRequested = this.CharactersPageMissingWidth;
+			wizard.GroupsPageMissingSizeRequested = this.CharactersPageMissingSize;
 		}
 	}
 }

@@ -23,7 +23,6 @@ namespace EveOPreview.View
 
 		public Action<GameLogChoices> GameLogChoicesChanged { get; set; }
 
-		public Action<string, bool> CharacterGameLogOptOutChanged { get; set; }
 
 		public GameLogChoices GameLogChoices
 		{

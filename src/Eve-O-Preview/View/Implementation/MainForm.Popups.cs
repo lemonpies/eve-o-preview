@@ -449,8 +449,6 @@ namespace EveOPreview.View
 			// The EVE-O files and logs window: its one setting, debug mode, has no registry setter, so the window attaches its reset menu
 			// itself when it is made (AttachDebugModeResetMenu) and names no reset window here
 			new KeptOpenWindow(() => this._filesAndLogsWindow, null, () => this._filesAndLogsWindow?.ReapplyLook(), KeptOpenWindow.LanguageLook.WithLanguageHook),
-			// The per-character window is re-themed on a language change only after the main window's language controls are done
-			new KeptOpenWindow(() => this._characterOther, null, () => this._characterOther?.ReapplyLook(), KeptOpenWindow.LanguageLook.AfterLanguageControls, () => this._characterOther?.TakeTypedSizes()),
 			// The setup wizard's Start screen picks the theme, and the tray's toggle can change it under the open wizard
 			new KeptOpenWindow(() => this._wizard, null, () => this._wizard?.ReapplyLook())
 		};
@@ -472,7 +470,6 @@ namespace EveOPreview.View
 				MainForm.ClosePopup(kept.Window());
 			}
 
-			MainForm.ClosePopup(this._characterImportDialog);
 			MainForm.ClosePopup(this._hotkeyListDialog);
 			foreach (Form popup in this._openPopups.ToArray())
 			{

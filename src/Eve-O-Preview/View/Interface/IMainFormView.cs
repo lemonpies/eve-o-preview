@@ -95,6 +95,10 @@ namespace EveOPreview.View
 		// Hotkeys tab's per-client rows before it)
 		Action<string, Keys> ClientHotkeyChanged { get; set; }
 		void SetClientHotkey(string title, Keys hotkey);
+		// A Hotkey cell's key refused (the cell keeps its old key): the reason line under the Characters page's table; null takes it away
+		void ShowClientHotkeyRefusal(HotkeyRefusal refusal);
+		// The titles whose key another program holds: their Hotkey cells' refused look and the line under the table
+		void SetClientHotkeysHeld(IReadOnlyCollection<string> titles);
 
 		// Cycle-group master/detail (issue: unlimited named cycle groups).
 		// Master list:
@@ -205,6 +209,5 @@ namespace EveOPreview.View
 		NewEntryChoice PromptNewEntryFromWindow(string program, IReadOnlyList<OtherProgramWindow> windows, Func<string, string> suggestName, Func<string, string> nameProblem);
 
 		bool IsPageBuilt(string pageName);
-		Action<string> PageShown { get; set; }
 	}
 }

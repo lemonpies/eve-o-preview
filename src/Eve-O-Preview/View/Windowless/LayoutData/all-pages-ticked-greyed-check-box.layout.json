@@ -2876,6 +2876,35 @@
      }
     ]
    }
+  },
+  {
+   "name": "excerpt-2",
+   "kind": "excerpt",
+   "size": [460, 83.19],
+   "probe": [94, 112],
+   "lightTwin": true,
+   "shows": "page 03",
+   "of": "03-characters",
+   "caption": "Dark — 03 Small check box .cb.sm, Ticked greyed & Unticked greyed (460 × 84 px)",
+   "root": {
+    "name": "panel.spec",
+    "id": "panel.spec",
+    "kind": "Box",
+    "layout": "leaf",
+    "box": [0, 0, 460, 83.19],
+    "pw": [0, 0, 0, 0],
+    "ph": [0, 0, 0, 0],
+    "row": ".panel.spec",
+    "cls": "panel spec",
+    "pad": [12, 12, 12, 12],
+    "border": [1, 1, 1, 1],
+    "radius": [8, 8, 8, 8],
+    "specW": "460px",
+    "tokens": {
+     "fill": "WindowBack",
+     "border": "WindowBorder"
+    }
+   }
   }
  ]
 }

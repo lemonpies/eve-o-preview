@@ -42,17 +42,11 @@ namespace EveOPreview.Presenters
 			return Services.Implementation.ProcessMonitor.IsEveProcessName((program ?? "").Trim());
 		}
 
-		// A program new to the list whose windows without an entry would go by its name, which an entry has: refused, with the
-		// reason shown
+		// A program new to the list whose windows without an entry would go by its name, which an entry has: refused, silently (the
+		// Characters page draws no message for it)
 		private bool ProgramNameIsEntryName(string name)
 		{
-			if (!WindowIdentity.UsableEntries(this._configuration.OtherPrograms).Any(usable => string.Equals(usable.Entry.Name.Trim(), name, StringComparison.OrdinalIgnoreCase)))
-			{
-				return false;
-			}
-
-			this.View.ShowMessage(MainFormPresenter.OtherProgramsText("ProgramIsEntryName", "An entry is called \"{0}\". Rename that entry first.", name));
-			return true;
+			return WindowIdentity.UsableEntries(this._configuration.OtherPrograms).Any(usable => string.Equals(usable.Entry.Name.Trim(), name, StringComparison.OrdinalIgnoreCase));
 		}
 
 		// A program added to the list shows only its windows that have an entry (the default for a program added here)

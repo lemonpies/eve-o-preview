@@ -88,8 +88,9 @@ namespace EveOPreview.View.Windowless.Layout
 			float growth = items.Where(i => !i.Spacer).Sum(i => Math.Max(0f, i.Node.Need(horizontal) - i.Floor));
 			float floor = this.FloorSize(horizontal);
 			float least = this.InsetStart(horizontal) + this.InsetEnd(horizontal) + items.Sum(i => i.Least - i.Shrink + i.MarginLead + i.MarginTrail + i.MinBefore);
-			// A box of fixed size along this axis passes a second line's height on whole (README section 3: a second line adds a line height)
-			if (!horizontal && this.FixedSize(false) != null)
+			// A box of fixed size along this axis passes a second line's height on whole (README section 3: a second line adds a line height),
+			// unless it holds a part that gives way at the ceiling (a scroll body): that part takes the line inside the fixed size
+			if (!horizontal && this.FixedSize(false) != null && !this.GivesWayAtCeiling)
 			{
 				return (floor + growth, floor + growth);
 			}

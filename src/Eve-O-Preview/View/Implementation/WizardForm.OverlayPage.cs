@@ -15,9 +15,10 @@ namespace EveOPreview.View
 		private Label _overlayIntroLabel;
 		// Whether the page is in the host now (OverlayPageShown answered with one)
 		private bool _overlayPageLent;
-		// The window's client size before it grew for the page (null: it has not grown), taken back when the screen is left, and whether it
-		// is being taken back now (GrowToScreen waits)
-		private Size? _sizeBeforeOverlayPage;
+		// The window's client size before it grew for a lent page, this one or the Characters page (null: it has not grown), and the screen
+		// it grew for, taken back when that screen is left, and whether it is being taken back now (GrowToScreen waits)
+		private Size? _sizeBeforeLentPage;
+		private WizardScreenId _grownForScreen;
 		private bool _takingBackSize;
 
 		// Where the lent page goes: the screen's last row, which takes the height the line above it leaves and scrolls the page past that
@@ -61,17 +62,18 @@ namespace EveOPreview.View
 			this.OverlayPageLeft?.Invoke();
 		}
 
-		// The screen is left for another (the page went back before it, ReturnOverlayPage): the window takes back the size it had before it
-		// grew for the page. Once the other screen is shown, so a growth for its own rows (GrowToScreen) measures that screen laid out
-		private void TakeBackSizeBeforeOverlayPage()
+		// The screen a lent page grew the window for is left for another (the page went back before it, ReturnOverlayPage or
+		// ReturnGroupsPage): the window takes back the size it had before it grew for the page. Once the other screen is shown, so a growth
+		// for its own rows (GrowToScreen) measures that screen laid out
+		private void TakeBackSizeBeforeLentPage()
 		{
-			if (!this._sizeBeforeOverlayPage.HasValue)
+			if (!this._sizeBeforeLentPage.HasValue || (this.CurrentScreen == this._grownForScreen))
 			{
 				return;
 			}
 
-			Size size = this._sizeBeforeOverlayPage.Value;
-			this._sizeBeforeOverlayPage = null;
+			Size size = this._sizeBeforeLentPage.Value;
+			this._sizeBeforeLentPage = null;
 			// The rows are docked at the smaller size first, with GrowToScreen held: it runs before the docking in OnLayout, so it would
 			// measure the screen still laid out at the grown size, whose last row takes the height the window had, and grow the window back.
 			// Then the layout again, where it measures the screen as it is laid out now
@@ -99,7 +101,13 @@ namespace EveOPreview.View
 				return false;
 			}
 
-			Size missing = this.OverlayPageMissingSizeRequested?.Invoke() ?? Size.Empty;
+			return this.GrowByLentPage(this.OverlayPageMissingSizeRequested?.Invoke() ?? Size.Empty);
+		}
+
+		// The window grows by what a lent page lacks (the Overlay page here, the Characters page in WizardForm.Layout.cs), never past the
+		// work area, and keeps the size it had before for when the screen is left (TakeBackSizeBeforeLentPage). true: it grew
+		private bool GrowByLentPage(Size missing)
+		{
 			Rectangle workArea = System.Windows.Forms.Screen.FromControl(this).WorkingArea;
 			int width = missing.Width;
 			int height = missing.Height;
@@ -116,9 +124,10 @@ namespace EveOPreview.View
 				return false;
 			}
 
-			if (!this._sizeBeforeOverlayPage.HasValue)
+			if (!this._sizeBeforeLentPage.HasValue)
 			{
-				this._sizeBeforeOverlayPage = this.ClientSize;
+				this._sizeBeforeLentPage = this.ClientSize;
+				this._grownForScreen = this.CurrentScreen;
 			}
 
 			this.ClientSize = new Size(this.ClientSize.Width + width, this.ClientSize.Height + height);

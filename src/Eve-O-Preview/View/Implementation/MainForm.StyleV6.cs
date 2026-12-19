@@ -76,11 +76,6 @@ namespace EveOPreview.View
 			{
 				this.UpdatePageHostLayout();
 			}
-
-			if (page == this._charactersPage)
-			{
-				SpaceCharactersPageCards(page);
-			}
 		}
 
 		private void StyleV6Control(Control control)
@@ -348,15 +343,6 @@ namespace EveOPreview.View
 			grid.AlternatingRowsDefaultCellStyle.BackColor = pal.CardBack;
 		}
 
-		private void SpaceCharactersPageCards(UserControl page)
-		{
-			if (page.Controls["CharactersSettingsPanel"] is Panel panel)
-			{
-				int halfGap = Ui.Px(this, Math.Max(1, Ui.GroupGap / 2));
-				panel.Padding = new Padding(halfGap);
-			}
-		}
-
 		internal void ApplyPageLocalizationAndStyle(UserControl page, string localePath)
 		{
 			if (page == null)
@@ -473,11 +459,6 @@ namespace EveOPreview.View
 			foreach (Control rootChild in page.Controls)
 			{
 				ProcessControl(rootChild, localePath);
-			}
-
-			if (page == this._charactersPage)
-			{
-				SpaceCharactersPageCards(page);
 			}
 
 			// Its buttons draw in the colour mode now, with the colours just set, as after a theme switch (MainForm.ThemingButtons.cs)
