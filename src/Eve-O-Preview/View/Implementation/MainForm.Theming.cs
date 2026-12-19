@@ -102,7 +102,7 @@ namespace EveOPreview.View
 			}
 
 			bool highContrast = SystemInformation.HighContrast;
-			if (highContrast == this._followedHighContrast && (this._currentTheme != AppTheme.FollowWindows || this.IsEffectiveDarkTheme() == this._followedDark))
+			if (highContrast == this._followedHighContrast && ((!highContrast && this._currentTheme != AppTheme.FollowWindows) || this.IsEffectiveDarkTheme() == this._followedDark))
 			{
 				return;
 			}
@@ -110,7 +110,11 @@ namespace EveOPreview.View
 			// The Theme setter takes the new state as the one followed
 			this.Theme = this._currentTheme;
 			Program.ApplyColorMode(this._currentTheme);
-			this.RecreateWindow();
+			// Recreating MainForm's handle while an owned or modal dialog is open would destroy the owned dialog
+			if (this.OwnedForms.Length == 0 && this.ModalWindowToOpenOver(null) == null && this._openCommonDialogs.Count == 0)
+			{
+				this.RecreateWindow();
+			}
 		}
 
 		internal static bool? ForceNeedsDarkThemeFallback { get; set; }
