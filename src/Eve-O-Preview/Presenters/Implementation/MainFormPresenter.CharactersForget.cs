@@ -114,13 +114,12 @@ namespace EveOPreview.Presenters
 					appChanged |= app.RemoveImportedCharacter(entry.Id, entry.Tenant);
 				}
 
-				appChanged |= app.SetGameLogOptedOut(KnownCharacters.NameOfTitle(title), false);
 				this.AddedCharacterTitles().RemoveAll(added => string.Equals(added, title, StringComparison.Ordinal));
 			}
 
 			if (appChanged)
 			{
-				// The imported rows and the game log's opt out are app-wide: one save of the app settings file for all
+				// The imported rows are app-wide: one save of the app settings file for all
 				this.SaveAppSettingsOrWarn();
 			}
 

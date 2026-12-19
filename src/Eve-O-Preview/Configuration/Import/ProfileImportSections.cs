@@ -31,7 +31,6 @@ namespace EveOPreview.Configuration.Import
 				{ "LockThumbnailSizeRatio", ProfileImportSection.Previews },
 				{ "ShowThumbnailsAlwaysOnTop", ProfileImportSection.Previews },
 				{ "HideThumbnailsOnLostFocus", ProfileImportSection.Previews },
-				{ "HideThumbnailsDelay", ProfileImportSection.Previews },
 				{ "HideActiveClientThumbnail", ProfileImportSection.Previews },
 				{ "HideLoginClientThumbnail", ProfileImportSection.Previews },
 				{ "PreventPreviews", ProfileImportSection.Previews },
@@ -227,8 +226,6 @@ namespace EveOPreview.Configuration.Import
 				{ "PriorityBoostEnabled", ProfileImportSection.Behaviour },
 				{ "PriorityBoostNextInCycle", ProfileImportSection.Behaviour },
 				{ "EveOPriorityHigh", ProfileImportSection.Behaviour },
-				{ "DefaultCoreAffinity", ProfileImportSection.Behaviour },
-				{ "CoreAfffinity", ProfileImportSection.Behaviour },
 				{ "WineCompatibilityMode", ProfileImportSection.Behaviour },
 				{ "CompatibilityMode", ProfileImportSection.Behaviour },
 				{ "ExcludeLoginScreensTogether", ProfileImportSection.Behaviour },
@@ -245,11 +242,15 @@ namespace EveOPreview.Configuration.Import
 		// Dotlan button's main and side action went when its press was fixed, a click the front system's and a Ctrl+click the clipboard's. Each
 		// status effect's own bleed reach, strength and colour went with the Previews page's one Strength X and Y and each row's colour list,
 		// and the effects' bleed order with the one order of the 14 statuses. The preview size limits are fixed (ThumbnailLimits), so a file's
-		// minimum and maximum size lock no preview at one size
+		// minimum and maximum size lock no preview at one size. The delay before the previews are hidden is fixed (ThumbnailLimits) too. The
+		// profile's own core affinity switch and default mask went with the old Characters page: a character's own mask applies whenever it is set
 		public static readonly FrozenSet<string> RetiredKeys = new[]
 		{
 			"ThumbnailMinimumSize",
 			"ThumbnailMaximumSize",
+			"HideThumbnailsDelay",
+			"CoreAfffinity",
+			"DefaultCoreAffinity",
 			"AlertColors",
 			"AlertSeconds",
 			"AlertThickness",

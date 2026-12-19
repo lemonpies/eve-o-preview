@@ -68,11 +68,6 @@ namespace EveOPreview.Configuration.Implementation
 			this.ThumbnailRefreshPeriod = ThumbnailConfiguration.ApplyRestrictions(this.ThumbnailRefreshPeriod, ThumbnailLimits.RefreshPeriodMin, ThumbnailLimits.RefreshPeriodMax);
 			this.ThumbnailResizeTimeoutPeriod = ThumbnailConfiguration.ApplyRestrictions(this.ThumbnailResizeTimeoutPeriod, ThumbnailLimits.ResizeTimeoutPeriodMin, ThumbnailLimits.ResizeTimeoutPeriodMax);
 
-			// The delay before the previews are hidden is not a setting any more: the value a profile holds (0 for none, 5 or 10 as the
-			// settings window let it be set, a hand-edited negative one) loads without error and is replaced by the fixed delay, so the
-			// preview manager reads one delay whatever the profile says
-			this.HideThumbnailsDelay = ThumbnailLimits.HideThumbnailsDelayFixed;
-
 			this.ThumbnailSize = new Size(ThumbnailConfiguration.ApplyRestrictions(this.ThumbnailSize.Width, this.ThumbnailMinimumSize.Width, this.ThumbnailMaximumSize.Width),
 				ThumbnailConfiguration.ApplyRestrictions(this.ThumbnailSize.Height, this.ThumbnailMinimumSize.Height, this.ThumbnailMaximumSize.Height));
 

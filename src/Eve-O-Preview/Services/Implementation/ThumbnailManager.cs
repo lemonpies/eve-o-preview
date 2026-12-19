@@ -334,7 +334,7 @@ namespace EveOPreview.Services
 			this._prewarmAfterHitTimer = this._platform.CreateTimer();
 			this._prewarmAfterHitTimer.Tick += (sender, e) => this.PrewarmAfterHitTick();
 
-			this._hideThumbnailsDelay = this.HideThumbnailsDelayTicks();
+			this._hideThumbnailsDelay = EveOPreview.Configuration.Implementation.ThumbnailLimits.HideThumbnailsDelayFixed;
 
 			HotkeyHandler.EnsureMessageWindow();
 
@@ -378,12 +378,6 @@ namespace EveOPreview.Services
 			}
 
 			return sizes;
-		}
-
-		// The hide-previews delay in refresh timer ticks, as loaded; a negative one (a hand-edited profile) counts as none
-		private int HideThumbnailsDelayTicks()
-		{
-			return Math.Max(0, this._configuration.HideThumbnailsDelay);
 		}
 
 		private void ThumbnailUpdateTimerTick(object sender, EventArgs e)

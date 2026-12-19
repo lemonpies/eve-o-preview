@@ -63,7 +63,10 @@ namespace EveOPreview.Configuration
 			public LauncherIdentityData LauncherIdentity { get; set; }
 			public List<ImportedCharacterEntry> ImportedCharacters { get; set; }
 			public bool SetupWizardShown { get; set; }
-			// The characters whose game log is not read (game-log design 4.1)
+			// Legacy key (the characters whose game log was not read, a per-character opt-out that is gone; DisableGameLogFeatures stays
+			// the app-wide one): read past so an old file's key is not kept as an unknown one and written back; never written, so it is
+			// left out when null
+			[JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
 			public List<string> GameLogOptedOutCharacters { get; set; }
 			// The tab the Characters page's player picked last (true: Cycle groups, false: Available characters); left out while they picked none
 			[JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
@@ -401,42 +404,6 @@ namespace EveOPreview.Configuration
 			return removed > 0;
 		}
 
-		private readonly List<string> _gameLogOptedOut = new List<string>();
-		// The names set this session (trimmed, any case): a locked file taken in later is merged under them, name by name
-		private readonly HashSet<string> _gameLogOptedOutSet = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-
-		// The characters whose game log is not read (game-log design 4.1), by name, as the log's Listener says it. App-wide, not in a
-		// profile: a character the player left out is not read again because another profile was switched to. Never null
-		public IReadOnlyList<string> GameLogOptedOutCharacters => this._gameLogOptedOut;
-
-		public bool IsGameLogOptedOut(string name)
-		{
-			string wanted = (name ?? string.Empty).Trim();
-			return this._gameLogOptedOut.Any(known => string.Equals(known, wanted, StringComparison.OrdinalIgnoreCase));
-		}
-
-		// Names compare trimmed and in any case, as a Listener does (game-log design 1.3). false: nothing changed
-		public bool SetGameLogOptedOut(string name, bool optedOut)
-		{
-			string wanted = (name ?? string.Empty).Trim();
-			if ((wanted.Length == 0) || (this.IsGameLogOptedOut(wanted) == optedOut))
-			{
-				return false;
-			}
-
-			this._gameLogOptedOutSet.Add(wanted);
-			if (optedOut)
-			{
-				this._gameLogOptedOut.Add(wanted);
-			}
-			else
-			{
-				this._gameLogOptedOut.RemoveAll(known => string.Equals(known, wanted, StringComparison.OrdinalIgnoreCase));
-			}
-
-			return true;
-		}
-
 		// The file could not be read as settings, or was not read at all (locked, no access): a copy of it is kept before it is
 		// written over, and nothing is written when the copy can't be made (see Save)
 		private bool _unreadable;
@@ -512,7 +479,6 @@ namespace EveOPreview.Configuration
 				LauncherIdentity = this.LauncherIdentity.ToData(),
 				ImportedCharacters = this._importedCharacters,
 				SetupWizardShown = this.SetupWizardShown,
-				GameLogOptedOutCharacters = this._gameLogOptedOut,
 				CharactersGroupsView = this.CharactersGroupsView,
 				UnknownKeys = this._unknownKeys
 			}, Formatting.Indented);
@@ -556,12 +522,6 @@ namespace EveOPreview.Configuration
 				settings.DebugModeMigrated = data.DebugModeMigrated;
 				settings.SetupWizardShown = data.SetupWizardShown;
 				settings._setupWizardShownSet = false;
-				foreach (string name in data.GameLogOptedOutCharacters ?? new List<string>())
-				{
-					settings.SetGameLogOptedOut(name, true);
-				}
-
-				settings._gameLogOptedOutSet.Clear();
 				settings._charactersGroupsView = data.CharactersGroupsView;
 				settings.LastPage = data.LastPage;
 				settings._lastPageSet = false;
@@ -675,15 +635,6 @@ namespace EveOPreview.Configuration
 			{
 				this.SetupWizardShown = older.SetupWizardShown;
 				this._setupWizardShownSet = false;
-			}
-
-			foreach (string name in older._gameLogOptedOut)
-			{
-				// A name changed this session keeps what was set; every other name is as the file has it
-				if (!this._gameLogOptedOutSet.Contains(name) && !this.IsGameLogOptedOut(name))
-				{
-					this._gameLogOptedOut.Add(name);
-				}
 			}
 
 			if (!this._charactersGroupsViewSet)

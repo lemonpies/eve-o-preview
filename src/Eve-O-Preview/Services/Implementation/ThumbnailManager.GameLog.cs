@@ -47,7 +47,7 @@ namespace EveOPreview.Services
 			this._gameLog.Tick(settings, this._gameLogLogsFolder, this._gameLogViews.Windows);
 		}
 
-		// The settings as the hub takes them: the boxes are the profile's, the opted out characters the app settings'. The markers' lives
+		// The settings as the hub takes them: the boxes are the profile's, the refusal the app settings'. The markers' lives
 		// are the hub's own constants (GameLogHub.AggressionLife and the others); no setting changes them. The two components of the Previews
 		// page that run the reader are each their own switch: Status markers (GameLogEnabled) asks for the features of every status whose
 		// Symbol or Bleed box is ticked (GameLogStatusRows), System name (GameLogSystemName) for the system name; a component that is off
@@ -69,7 +69,7 @@ namespace EveOPreview.Services
 			}
 
 			bool anyComponent = markers || configuration.GameLogSystemName;
-			return new GameLogHubSettings(anyComponent && !app.DisableGameLogFeatures, features, app.GameLogOptedOutCharacters);
+			return new GameLogHubSettings(anyComponent && !app.DisableGameLogFeatures, features);
 		}
 
 		private static void AddFeature(List<GameLogFeature> features, bool on, GameLogFeature feature)

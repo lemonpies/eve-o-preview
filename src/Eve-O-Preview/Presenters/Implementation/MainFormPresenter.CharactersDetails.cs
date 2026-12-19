@@ -22,8 +22,8 @@ namespace EveOPreview.Presenters
 	// - preview size: read at every refresh of the previews (RefreshThumbnails). A removed entry leaves the preview at its last
 	//   size until the global size is applied again (ThumbnailConfiguredSizeUpdated, UpdateThumbnailsSize)
 	// - zoom anchor: read at every refresh (view.ClientZoomAnchor)
-	// - core mask: read when ApplyCoreAffinity runs (a client appears, a profile switch); like the default mask it is not applied
-	//   to the running clients at once
+	// - core mask: read when ApplyCoreAffinity runs (a client appears, a profile switch); it is not applied to the running clients
+	//   at once
 	// - saved places (reset): the entries are taken out and the profile saved (MainFormPresenter.CharactersLayouts.cs)
 	// - an application row's entry, and an entry made for its window: MainFormPresenter.CharactersDetails.Application.cs; its
 	//   program's Preview setting, and removing the entry or the program: MainFormPresenter.CharactersDetails.ApplicationProgram.cs
@@ -75,7 +75,6 @@ namespace EveOPreview.Presenters
 				HasSavedPreviewPosition = MainFormPresenter.HoldsClientSetting(profile, MainFormPresenter.PreviewPositionSettings, title),
 				HasSavedWindowLayout = MainFormPresenter.HoldsClientSetting(profile, MainFormPresenter.WindowLayoutSettings, title),
 				CanForget = canForget,
-				GameLogOptedOut = this._configurationStorage.AppSettings.IsGameLogOptedOut(KnownCharacters.NameOfTitle(title)),
 				Application = this.ApplicationDetailsOf(title)
 			};
 			// What only the settings column shows (MainFormPresenter.CharactersPanel.cs)

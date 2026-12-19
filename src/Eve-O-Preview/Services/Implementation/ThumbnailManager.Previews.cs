@@ -66,7 +66,7 @@ namespace EveOPreview.Services
 
 			bool hideAllThumbnails = (this._configuration.HideThumbnailsOnLostFocus && !(isClientWindow || isMainWindowActive)) || _hideAllPreviews;
 
-			// Wait for some time before hiding all previews: HideThumbnailsDelay refresh timer ticks
+			// Wait for some time before hiding all previews: ThumbnailLimits.HideThumbnailsDelayFixed refresh timer ticks
 			if (hideAllThumbnails)
 			{
 				if (timerTick)
@@ -85,7 +85,7 @@ namespace EveOPreview.Services
 			}
 			else
 			{
-				this._hideThumbnailsDelay = this.HideThumbnailsDelayTicks(); // Reset the counter
+				this._hideThumbnailsDelay = ThumbnailLimits.HideThumbnailsDelayFixed; // Reset the counter
 			}
 
 			this.RequestRefreshForChangedClients();
