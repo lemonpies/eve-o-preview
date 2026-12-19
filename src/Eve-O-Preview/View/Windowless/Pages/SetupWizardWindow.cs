@@ -100,6 +100,9 @@ namespace EveOPreview.View.Windowless.Pages
 		/// <summary>Test seam: answers Skip setup? in place of the shown question (true: Skip setup).</summary>
 		internal Func<bool> SkipQuestionRun { get; set; }
 
+		/// <summary>Test seam: shows the built Skip setup? question in place of the modal show, returning its answer.</summary>
+		internal Func<DialogWindow, DialogResult> SkipDialogRun { get; set; }
+
 		/// <summary>The wizard in a language, opening on the found screen where a first start found settings, else on Step 1 (not shown yet).</summary>
 		internal static SetupWizardWindow Open(string language, bool found)
 		{
@@ -332,7 +335,9 @@ namespace EveOPreview.View.Windowless.Pages
 				using (DialogWindow question = EngineMessages.BuildQuestion(SetupPage.Plain(SkipTitleRow, language), SetupPage.Plain(SkipMessageRow, language),
 					SetupPage.Plain(SkipRow, language), SetupPage.Plain(CancelRow, language), false, IconName.MenuSetup))
 				{
-					skip = EngineMessages.Show(question, this.Dialog) == DialogResult.OK;
+					// The engine's question answers Yes (Skip setup) or No (Cancel)
+					DialogResult answer = this.SkipDialogRun != null ? this.SkipDialogRun(question) : EngineMessages.Show(question, this.Dialog);
+					skip = answer == DialogResult.Yes;
 				}
 			}
 

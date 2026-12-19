@@ -69,6 +69,7 @@ namespace EveOPreview.View
 				this.EndSetupWizard();
 				closed?.Invoke();
 			};
+			// A wizard never shown (the window hidden or closed before its turn) is disposed all the same, so its end still runs
 			this.RunAfterClick(() =>
 			{
 				using (wizard.Dialog)
@@ -83,7 +84,7 @@ namespace EveOPreview.View
 						wizard.Dialog.ShowOver(this);
 					}
 				}
-			});
+			}, () => wizard.Dialog.Dispose());
 		}
 
 		// The wizard in the window's language, its steps bound as they show. Becomes the open wizard until EndSetupWizard
@@ -225,6 +226,11 @@ namespace EveOPreview.View
 			this._wizardPreviews = null;
 			this._wizardMarkers = null;
 			this._wizardIntel = null;
+			// Step 4 edits the General page's settings: the page behind the wizard shows them as they are now
+			if (step == SetupWizardWindow.Step.Switching)
+			{
+				this.ShowGeneralValues();
+			}
 		}
 
 		// Step 1: the language and theme apply at once (the wizard in the language at its size: C9), the update box is Check for updates

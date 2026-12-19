@@ -130,6 +130,7 @@ namespace EveOPreview.View
 
 		// --- Profiles ---
 		Action<string> ProfileActivateRequested { get; set; }
+		bool ModalWindowOpen { get; } // a window is modal over the settings window: the tray menu and profile hotkeys switch no profile
 		Action ProfileNewRequested { get; set; }
 		Action ProfileDuplicateRequested { get; set; }
 		Action<string> ProfileRenameRequested { get; set; }

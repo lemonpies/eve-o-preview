@@ -26,6 +26,8 @@ namespace EveOPreview.View
 			this.ShowCycleGroupsItem(selectedIndex >= 0 ? selectedIndex : this._selectedCycleGroupIndex);
 			if (focusControl != null && this._cycleGroupsView?.SearchTarget(focusControl) is Windowless.Element target)
 			{
+				// the hit's mark shows, as a focus the keyboard moved (MainForm.Search.cs)
+				this._cycleGroupsCanvas.KeyboardUsed();
 				this._cycleGroupsCanvas.FocusElement(target);
 			}
 		}

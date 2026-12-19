@@ -176,7 +176,7 @@ namespace EveOPreview.View
 		{
 			string language = this.WizardLanguage;
 			return this.RunWizardMessage(EngineMessages.BuildQuestion(SetupPage.Plain(titleRow, language), text, SetupPage.Plain(yesRow, language),
-				SetupPage.Plain(noRow, language), false, Windowless.IconName.MenuSetup)) == DialogResult.OK;
+				SetupPage.Plain(noRow, language), false, Windowless.IconName.MenuSetup)) == DialogResult.Yes;
 		}
 
 		// A message or question over the wizard (over the window while none is open), disposed after

@@ -68,6 +68,12 @@ namespace EveOPreview.Presenters
 					return;
 				}
 
+				// The setup wizard or a dialog is open over the settings window, editing the active profile: no switch under it
+				if (this._wizardOpen || this.View.ModalWindowOpen)
+				{
+					return;
+				}
+
 				string leaving = this._configurationStorage.ActiveProfileName;
 				if (!this.SaveAndSwitchProfile(profileName, false, out bool unsavedLeft, "hotkey"))
 				{
@@ -237,6 +243,14 @@ namespace EveOPreview.Presenters
 				this.View.CancelCharactersEdit();
 				this._profileLoads++;
 				this._uiSettingsStale = true;
+				// The tray menu draws in the language of the profile active now, the settings window hidden or not; the window takes it when
+				// it is shown (LoadApplicationSettings builds it again in the language)
+				string language = this._configuration.Language;
+				if (!string.IsNullOrEmpty(language) && !string.Equals(language, LocalizationExtensions.CurrentLanguage, StringComparison.OrdinalIgnoreCase))
+				{
+					LocalizationExtensions.SetLanguage(language);
+				}
+
 				this.ShowFloatingButtons();
 			}
 

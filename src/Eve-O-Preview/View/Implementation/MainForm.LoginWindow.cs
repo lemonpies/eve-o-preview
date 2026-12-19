@@ -156,6 +156,8 @@ namespace EveOPreview.View
 			DialogWindow dialog = window.Dialog;
 			if (focusControl != null)
 			{
+				// the hit's mark shows, as a focus the keyboard moved
+				dialog.DialogCanvas.KeyboardUsed();
 				window.FocusSearchHit(focusControl);
 			}
 

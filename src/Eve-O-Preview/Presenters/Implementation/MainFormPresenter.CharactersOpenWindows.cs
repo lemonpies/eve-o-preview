@@ -65,7 +65,25 @@ namespace EveOPreview.Presenters
 				}
 			}
 
-			return read.OrderBy(window => window.Program, StringComparer.OrdinalIgnoreCase).ThenBy(window => window.Title, StringComparer.CurrentCultureIgnoreCase).ToList();
+			return MainFormPresenter.DistinctOpenWindows(read)
+				.OrderBy(window => window.Program, StringComparer.OrdinalIgnoreCase).ThenBy(window => window.Title, StringComparer.CurrentCultureIgnoreCase).ToList();
+		}
+
+		// Two open windows of one program with one title (two "Untitled - Notepad") are one row, the first read kept: a tick finds its row by
+		// program and title (TickOpenWindow), and the dialog keys its rows by them
+		internal static List<OpenWindowRead> DistinctOpenWindows(IEnumerable<OpenWindowRead> read)
+		{
+			HashSet<(string, string)> seen = new HashSet<(string, string)>();
+			List<OpenWindowRead> distinct = new List<OpenWindowRead>();
+			foreach (OpenWindowRead window in read ?? Enumerable.Empty<OpenWindowRead>())
+			{
+				if (seen.Add(((window.Program ?? string.Empty).ToUpperInvariant(), window.Title ?? string.Empty)))
+				{
+					distinct.Add(window);
+				}
+			}
+
+			return distinct;
 		}
 
 		// The tab is in front: one read, off the UI thread (it takes Windows' list of processes and every window's title, for each program,
@@ -98,7 +116,7 @@ namespace EveOPreview.Presenters
 		// Shows a read. Internal so the tests can show one without the worker
 		internal void ApplyOpenWindows(List<OpenWindowRead> read)
 		{
-			this._openWindowsRead = read ?? new List<OpenWindowRead>();
+			this._openWindowsRead = MainFormPresenter.DistinctOpenWindows(read);
 			this.PublishOpenWindows();
 		}
 

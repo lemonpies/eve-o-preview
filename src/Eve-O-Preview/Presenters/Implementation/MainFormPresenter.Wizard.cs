@@ -158,14 +158,18 @@ namespace EveOPreview.Presenters
 				this._configurationStorage.CleanUpUntouchedFirstStartDefault();
 			}
 
-			if (this._wizardFoundUsed)
+			// The exit closed the wizard: the main window is closing (or gone), so nothing is pushed to it and it is never built again
+			if (!this._exitInProgress)
 			{
-				this.ApplyProfileSwitchToUi();
-			}
+				if (this._wizardFoundUsed)
+				{
+					this.ApplyProfileSwitchToUi();
+				}
 
-			if (this._wizardThemeChanged)
-			{
-				this.View.RecreateWindow();
+				if (this._wizardThemeChanged)
+				{
+					this.View.RecreateWindow();
+				}
 			}
 
 			// the start's update check, held until now when this start opened the wizard (a later wizard run finds none held)

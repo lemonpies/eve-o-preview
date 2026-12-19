@@ -121,8 +121,9 @@ namespace EveOPreview.View.Windowless.Pages
 					NumberBoxElement refresh = this.Find<NumberBoxElement>(PreviewsDialog.RefreshPeriodKey);
 					NumberBoxElement resize = this.Find<NumberBoxElement>(PreviewsDialog.ResizeTimeoutKey);
 					CheckBoxElement wine = this.Find<CheckBoxElement>(PreviewsDialog.WineKey);
-					refresh.ValueChanged += (sender, e) => this.RefreshPeriodChanged?.Invoke(refresh.Number);
-					resize.ValueChanged += (sender, e) => this.ResizeTimeoutChanged?.Invoke(resize.Number);
+					// The value taken (a step or a typed value committed), not each key typed: the text alone changes no Number
+					refresh.NumberChanged += (sender, e) => this.RefreshPeriodChanged?.Invoke(refresh.Number);
+					resize.NumberChanged += (sender, e) => this.ResizeTimeoutChanged?.Invoke(resize.Number);
 					wine.CheckedChanged += (sender, e) => this.WineChanged?.Invoke(wine.Checked);
 #if LINUX
 					wine.Enabled = true;

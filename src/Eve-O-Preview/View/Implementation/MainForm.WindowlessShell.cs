@@ -247,6 +247,7 @@ namespace EveOPreview.View
 			this._generalShell?.ShowItem(item);
 			this._previewsTabs?.SettingsShell.ShowItem(item);
 			this._previewsTabs?.MarkersShell.ShowItem(item);
+			this._charactersShell?.ShowItem(item);
 			this._profilesShell?.ShowItem(item);
 			this._intelShell?.ShowItem(item);
 			this._cycleGroupsShell?.ShowItem(item);

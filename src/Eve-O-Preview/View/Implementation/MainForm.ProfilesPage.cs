@@ -82,11 +82,12 @@ namespace EveOPreview.View
 
 		public void SetProfiles(IReadOnlyList<string> names, string activeName)
 		{
-			// The profile switched: the Intel page's capture refusal lines go (05 D44, T7)
+			// The profile switched: the Intel, General and Characters pages' capture refusal lines go (05 D44, T7)
 			if (!string.Equals(activeName, this._activeProfileName, StringComparison.OrdinalIgnoreCase))
 			{
 				this._intelView?.ClearRefusals();
 				this._generalView?.ClearRefusals();
+				this._charactersView?.ClearRefusal();
 			}
 
 			this._activeProfileName = activeName;
@@ -145,6 +146,8 @@ namespace EveOPreview.View
 		{
 			this.ShowMenuItem(SettingsShell.ProfilesItem);
 			this.SelectProfileInList(this._activeProfileName);
+			// the hit's mark shows, as a focus the keyboard moved
+			this._profilesCanvas.KeyboardUsed();
 			this._profilesView?.FocusSearchHit(string.Equals(controlName, "ProfileHotkeyInputControl", StringComparison.Ordinal));
 		}
 
@@ -374,7 +377,8 @@ namespace EveOPreview.View
 		// selected (B2); the Intel page left takes its refusal lines and its slots away (MainForm.LeaveIntelPage)
 		private void ShowItemCanvas()
 		{
-			if (this._generalShell == null || this._previewsTabs == null || this._profilesShell == null || this._intelShell == null || this._cycleGroupsShell == null || this._aboutShell == null)
+			if (this._generalShell == null || this._previewsTabs == null || this._profilesShell == null || this._intelShell == null || this._cycleGroupsShell == null || this._aboutShell == null
+				|| this._charactersShell == null || this._setupShell == null)
 			{
 				return;
 			}
@@ -388,6 +392,7 @@ namespace EveOPreview.View
 			bool leavingIntel = shown != this._intelCanvas && this._intelCanvas.Visible;
 			bool leavingGeneral = shown != this._generalCanvas && this._generalCanvas.Visible;
 			bool leavingCycleGroups = shown != this._cycleGroupsCanvas && this._cycleGroupsCanvas.Visible;
+			bool leavingCharacters = shown != this._charactersCanvas && this._charactersCanvas.Visible;
 			bool leavingPreviews = shown != this._previewsSettingsCanvas && shown != this._previewsMarkersCanvas
 				&& (this._previewsSettingsCanvas.Visible || this._previewsMarkersCanvas.Visible);
 			bool focused = this.WindowCanvases.Any(canvas => canvas != shown && canvas.ContainsFocus);
@@ -405,6 +410,12 @@ namespace EveOPreview.View
 			if (leavingCycleGroups)
 			{
 				this.LeaveCycleGroupsPage();
+			}
+
+			// The Characters page left takes its capture refusal line away, as the other pages' do
+			if (leavingCharacters)
+			{
+				this._charactersView?.ClearRefusal();
 			}
 
 			if (leavingPreviews)

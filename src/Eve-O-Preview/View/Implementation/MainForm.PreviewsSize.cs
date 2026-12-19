@@ -25,11 +25,41 @@ namespace EveOPreview.View
 		/// <summary>Test seam: the monitors the Shape list offers, in place of Windows' (each its device name, size and whether it is the main one).</summary>
 		internal Func<IReadOnlyList<PreviewMonitor>> PreviewMonitorsSeam { get; set; }
 
-		public Size ThumbnailSize { get => this._thumbnailSize; set { this._thumbnailSize = value; this.ShowPreviewsValues(); } }
+		// While Step 5's suggested size shows and is not taken yet (MainForm.Wizard.cs), the size and lock the presenter reads and writes are
+		// the ones kept under it: a save meanwhile writes the saved size, never the suggestion
+		public Size ThumbnailSize
+		{
+			get => this._wizardSizeBefore?.Size ?? this._thumbnailSize;
+			set
+			{
+				if (this._wizardSizeBefore.HasValue)
+				{
+					this._wizardSizeBefore = (value, this._wizardSizeBefore.Value.Locked);
+					return;
+				}
+
+				this._thumbnailSize = value;
+				this.ShowPreviewsValues();
+			}
+		}
 
 		public string ThumbnailSizeMonitor { get => this._thumbnailSizeMonitor; set { this._thumbnailSizeMonitor = value ?? string.Empty; this.ShowPreviewsValues(); } }
 
-		public bool LockThumbnailSizeRatio { get => this._lockThumbnailSizeRatio; set { this._lockThumbnailSizeRatio = value; this.ShowPreviewsValues(); } }
+		public bool LockThumbnailSizeRatio
+		{
+			get => this._wizardSizeBefore?.Locked ?? this._lockThumbnailSizeRatio;
+			set
+			{
+				if (this._wizardSizeBefore.HasValue)
+				{
+					this._wizardSizeBefore = (this._wizardSizeBefore.Value.Size, value);
+					return;
+				}
+
+				this._lockThumbnailSizeRatio = value;
+				this.ShowPreviewsValues();
+			}
+		}
 
 		public Action ThumbnailsSizeChanged { get; set; }
 
@@ -121,7 +151,11 @@ namespace EveOPreview.View
 			};
 			page.PreviewWidthChanged = width => this.BoxEdited(new Size((int)width, this._thumbnailSize.Height), true);
 			page.PreviewHeightChanged = height => this.BoxEdited(new Size(this._thumbnailSize.Width, (int)height), false);
-			page.RatioLockClicked = () => this.PreviewsEdited(() => this._lockThumbnailSizeRatio = !this._lockThumbnailSizeRatio);
+			page.RatioLockClicked = () =>
+			{
+				this.TakeSuggestedSize();
+				this.PreviewsEdited(() => this._lockThumbnailSizeRatio = !this._lockThumbnailSizeRatio);
+			};
 			page.OpacityChanged = percent => this.PreviewsEdited(() => this._thumbnailOpacity = Math.Min(percent / (double)ThumbnailLimits.OpacityMax, 1.00), true);
 		}
 
@@ -142,10 +176,32 @@ namespace EveOPreview.View
 		// The size chosen: shown, and handed to the presenter, which writes it and tells the previews
 		private void SizeEdited(Size size)
 		{
+			bool taken = this.TakeSuggestedSize();
 			this._thumbnailSize = size;
 			this.ShowPreviewsValues();
 			this.ThumbnailsSizeChanged?.Invoke();
-			this.ApplicationSettingsCoalescedChanged?.Invoke();
+			if (taken)
+			{
+				// the suggestion's lock is written with the size the player made of it
+				this.ApplicationSettingsChanged?.Invoke();
+			}
+			else
+			{
+				this.ApplicationSettingsCoalescedChanged?.Invoke();
+			}
+		}
+
+		// The player edits the size or the lock while Step 5's suggestion shows: the suggestion is taken, as Next takes it (W24), and the
+		// edit goes on from it. True when one was pending
+		private bool TakeSuggestedSize()
+		{
+			if (!this._wizardSizeBefore.HasValue)
+			{
+				return false;
+			}
+
+			this._wizardSizeBefore = null;
+			return true;
 		}
 	}
 }

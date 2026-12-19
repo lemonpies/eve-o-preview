@@ -61,6 +61,15 @@ namespace EveOPreview.View.Windowless.Pages
 		/// <summary>The New cycle group dialog's record, read once.</summary>
 		internal static LayoutData NewData => CycleGroupsPage._newData ??= LayoutData.Load(CycleGroupsPage.NewDataName);
 
+		/// <summary>A name typed in the page's Name box and not yet committed is committed now (the window closes, minimizes or switches profile), as the box's own commit does.</summary>
+		internal void CommitActiveName()
+		{
+			if (this._nameTyped)
+			{
+				this.CommitName();
+			}
+		}
+
 		// The lines' own names, one per box, so each is its own element in every state (ViewStates places by name)
 		internal static string LineName(bool forward) => forward ? "hk-err-row-fwd" : "hk-err-row-bwd";
 

@@ -441,6 +441,19 @@ namespace EveOPreview.View.Windowless.Pages
 			}
 		}
 
+		/// <summary>A Label cell typed in and not yet committed is committed now (the window closes, minimizes or switches profile).</summary>
+		internal void CommitActiveLabel()
+		{
+			foreach (string title in this._labelTyped.ToList())
+			{
+				TextFieldElement label = this.LabelCell(title);
+				if (label != null)
+				{
+					this.CommitLabel(title, label);
+				}
+			}
+		}
+
 		// A typed Label cell's text as the row's label: an unchanged text commits nothing
 		private void CommitLabel(string title, TextFieldElement label)
 		{

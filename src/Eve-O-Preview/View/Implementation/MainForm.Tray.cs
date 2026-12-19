@@ -71,7 +71,8 @@ namespace EveOPreview.View
 					break;
 				default:
 					string profile = TrayMenuItems.ProfileOf(item);
-					if (profile != null)
+					// No switch under a window modal over the settings window (the setup wizard, a dialog): it edits the profile active now
+					if (profile != null && !this.ModalWindowOpen)
 					{
 						this.ProfileActivateRequested?.Invoke(profile);
 					}

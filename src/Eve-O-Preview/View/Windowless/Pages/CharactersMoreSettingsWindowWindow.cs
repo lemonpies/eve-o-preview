@@ -578,7 +578,8 @@ namespace EveOPreview.View.Windowless.Pages
 			ButtonElement clear = this.ControlOf<ButtonElement>(PlacesSection, ClearAllRow);
 			if (clear != null)
 			{
-				clear.Enabled = settings.Places.Count > 0;
+				// a running client's places are in use: they are cleared once it is offline
+				clear.Enabled = settings.Places.Count > 0 && !settings.Online;
 			}
 		}
 
@@ -653,6 +654,22 @@ namespace EveOPreview.View.Windowless.Pages
 			this.WireMarkers();
 		}
 
+		// A typed width or height: with the lock on, the other side follows at the shown size's ratio, as the Previews page's boxes keep it
+		// (MainForm.BoxEdited); off, the sides as typed
+		private Size SidesTyped(Size typed, bool width)
+		{
+			CharacterMoreSettings shown = this._shown;
+			Size was = shown == null ? Size.Empty : shown.Size ?? shown.GlobalSize;
+			if (shown == null || !shown.RatioLocked || was.Width <= 0 || was.Height <= 0)
+			{
+				return typed;
+			}
+
+			double ratio = (double)was.Width / was.Height;
+			Size kept = width ? new Size(typed.Width, PreviewShapes.HeightFor(ratio, typed.Width)) : new Size((int)Math.Round(typed.Height * ratio), typed.Height);
+			return PreviewShapes.ClampKeepingRatio(kept, ratio, shown.MinimumSize, shown.MaximumSize);
+		}
+
 		private void WireCustom()
 		{
 			ElementData sizeLine = this.LineOf(CustomSection, SizeRow);
@@ -661,11 +678,12 @@ namespace EveOPreview.View.Windowless.Pages
 			for (int i = 0; i < sides.Count && i < 2; i++)
 			{
 				NumberBoxElement side = sides[i];
+				bool width = i == 0;
 				this.Wire(side, () => side.NumberChanged += (sender, e) => this.Raise(() =>
 				{
 					if (sides.Count >= 2)
 					{
-						this.SizeChanged?.Invoke(new Size((int)sides[0].Number, (int)sides[1].Number));
+						this.SizeChanged?.Invoke(this.SidesTyped(new Size((int)sides[0].Number, (int)sides[1].Number), width));
 					}
 				}));
 			}

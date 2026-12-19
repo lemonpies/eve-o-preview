@@ -74,7 +74,16 @@ namespace EveOPreview.View
 					if (section >= 0 && this._moreSettings.Section(section) is AccordionElement box)
 					{
 						box.Open = true;
-						Element target = (focus != null && this._moreSettings.Built.Elements.TryGetValue(focus, out Element found)) ? found : box;
+						// The hit's element where it is live (an application's greyed sections hold none), else the section's box; the focus
+						// scrolls it into view (laid out first, the section open) and shows its mark, as the keyboard's does
+						Element target = this._moreSettings.SearchTarget(section, focus);
+						if (target == null || !target.IsLive)
+						{
+							target = box;
+						}
+
+						this._moreSettings.Canvas.FlushLayout();
+						this._moreSettings.Canvas.KeyboardUsed();
 						this._moreSettings.Canvas.FocusElement(target);
 					}
 
@@ -92,7 +101,7 @@ namespace EveOPreview.View
 		// The window's body for a row in the window, its values shown; the sections open before stay open
 		private void HostMoreSettings(CharacterRow row, ISet<int> open)
 		{
-			CharacterMoreSettings settings = MainForm.MoreSettingsOf(row);
+			CharacterMoreSettings settings = this.MoreSettingsOf(row);
 			this._moreSettingsShape = (settings.Online, settings.Application, settings.CoreCount, settings.Places.Count);
 			ViewData view = CharactersMoreSettingsWindowWindow.FullView(settings.Online, settings.Application, settings.CoreCount, settings.Places.Count);
 			CharactersMoreSettingsWindowWindow window = CharactersMoreSettingsWindowWindow.Host(this._moreSettingsDialog, view);
@@ -129,7 +138,7 @@ namespace EveOPreview.View
 				return;
 			}
 
-			CharacterMoreSettings settings = MainForm.MoreSettingsOf(row);
+			CharacterMoreSettings settings = this.MoreSettingsOf(row);
 			if ((settings.Online, settings.Application, settings.CoreCount, settings.Places.Count) != this._moreSettingsShape)
 			{
 				HashSet<int> open = new HashSet<int>(Enumerable.Range(0, CharactersMoreSettingsWindowWindow.SectionRows.Length).Where(i => this._moreSettings.Section(i)?.Open == true));
@@ -175,7 +184,12 @@ namespace EveOPreview.View
 			window.FileTyped = path => this.CharacterPreventPreviewImageChanged?.Invoke(this._moreSettingsTitle, path);
 			window.ClearFileClicked = () => this.CharacterPreventPreviewImageChanged?.Invoke(this._moreSettingsTitle, string.Empty);
 			window.SizeChanged = size => this.CharacterPreviewSizeChanged?.Invoke(this._moreSettingsTitle, size);
-			window.RatioLockClicked = () => this.PreviewsEdited(() => this._lockThumbnailSizeRatio = !this._lockThumbnailSizeRatio);
+			window.RatioLockClicked = () =>
+			{
+				this.PreviewsEdited(() => this._lockThumbnailSizeRatio = !this._lockThumbnailSizeRatio);
+				// the lock is the Previews page's: its icon here shows it at once
+				this.ShowRowsInMoreSettings();
+			};
 			window.OpacityChanged = opacity => this.CharacterOpacityChanged?.Invoke(this._moreSettingsTitle, opacity);
 			window.ZoomChanged = (factor, anchor) =>
 			{
@@ -227,8 +241,10 @@ namespace EveOPreview.View
 				: choice == CharacterPreviewChoice.OverrideGlobal ? CharacterPreviewMode.Live : CharacterPreviewMode.PlainColor;
 		}
 
-		// A pushed row as the More settings window shows it: each value the row's own, else the one in use without it
-		internal static CharacterMoreSettings MoreSettingsOf(CharacterRow row)
+		// A pushed row as the More settings window shows it: each value the row's own, else the one in use without it. The values in use
+		// without one are the Previews page's as the window holds them now (a push of the rows can be older than the page's last edit), the
+		// ratio lock with them
+		internal CharacterMoreSettings MoreSettingsOf(CharacterRow row)
 		{
 			CharacterDetails d = row.Details;
 			bool application = row.Kind == KnownCharacterKind.OtherProgram;
@@ -239,20 +255,21 @@ namespace EveOPreview.View
 				Hotkey = row.Hotkey,
 				PreviewChoice = d.PreviewMode == CharacterPreviewMode.Global ? CharacterPreviewChoice.FollowGlobal
 					: d.PreviewMode == CharacterPreviewMode.Live ? CharacterPreviewChoice.OverrideGlobal : CharacterPreviewChoice.OverwriteWithImage,
-				ImageColor = d.PlainColor ?? d.GlobalPlainColor,
-				ImageFile = d.PreventPreviewImage ?? d.GlobalPreventPreviewImage ?? string.Empty,
+				ImageColor = d.PlainColor ?? this._preventPreviewColor,
+				ImageFile = d.PreventPreviewImage ?? this._preventPreviewImage ?? string.Empty,
 				Size = d.PreviewSize,
-				GlobalSize = d.GlobalPreviewSize,
+				GlobalSize = this.ThumbnailSize,
+				RatioLocked = this.LockThumbnailSizeRatio,
 				MinimumSize = ThumbnailLimits.ThumbnailMinimumSizeDefault,
 				MaximumSize = ThumbnailLimits.ThumbnailMaximumSizeDefault,
 				Opacity = d.Opacity,
-				GlobalOpacity = d.GlobalOpacity,
+				GlobalOpacity = ThumbnailLimits.OpacityPercentOf(this._thumbnailOpacity),
 				ZoomFactor = d.ZoomFactor,
 				ZoomAnchor = d.ZoomAnchor.HasValue ? (int?)(int)d.ZoomAnchor.Value : null,
-				GlobalZoomFactor = d.GlobalZoomFactor,
-				GlobalZoomAnchor = (int)d.GlobalZoomAnchor,
+				GlobalZoomFactor = this._thumbnailZoomFactor,
+				GlobalZoomAnchor = (int)this._thumbnailZoomAnchor,
 				BorderColour = d.HighlightColor,
-				GlobalBorderColour = d.GlobalHighlightColor,
+				GlobalBorderColour = this._activeClientHighlightColor,
 				CoreCount = cores,
 				Cores = string.IsNullOrEmpty(d.CoreMask) ? null : Enumerable.Range(0, cores).Select(i => i < d.CoreMask.Length && d.CoreMask[i] == '1').ToList(),
 				Places = d.SavedPlaces.Select(p => new SavedPlace(p.Key == null ? null : MainForm.NameOf(p.Key), p.Value)).ToList(),

@@ -192,6 +192,8 @@ namespace EveOPreview.View
 		private void ShowSetupSearchHit(string element)
 		{
 			this.ShowMenuItem(SettingsShell.SetupItem);
+			// the hit's mark shows, as a focus the keyboard moved
+			this._setupCanvas.KeyboardUsed();
 			this._setupView?.FocusSearchHit(element);
 		}
 	}
