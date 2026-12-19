@@ -137,7 +137,7 @@ namespace EveOPreview.View
 		// More settings window opens the selected row's window with its section open; Add character and Add application open their dialogs
 		private void ShowCharactersSearchHit(string control)
 		{
-			this.ShowMenuItem(SettingsShell.CharactersItem, null);
+			this.ShowMenuItem(SettingsShell.CharactersItem);
 			CharactersPage page = this._charactersView;
 			if (page == null)
 			{

@@ -357,7 +357,7 @@ namespace EveOPreview.View
 		// A settings-search hit on one of the page's settings (G34): the General item comes to the front and the setting's element takes the focus
 		private void ShowGeneralSearchHit(string element)
 		{
-			this.ShowMenuItem(SettingsShell.GeneralItem, null);
+			this.ShowMenuItem(SettingsShell.GeneralItem);
 			this._generalView?.FocusSearchHit(element);
 		}
 	}

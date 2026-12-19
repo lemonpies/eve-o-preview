@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.Windows.Forms;
 
 namespace EveOPreview.View
@@ -55,36 +54,6 @@ namespace EveOPreview.View
 			finally
 			{
 				this._batchingPageLayout = before;
-			}
-		}
-
-		// Suspends layout on parent and every descendant with children, recording each control suspended so a second pass after new
-		// children are added suspends only the new containers and never double-suspends an existing one
-		private static void SuspendEveryLayout(Control parent, HashSet<Control> suspended)
-		{
-			if (suspended.Add(parent))
-			{
-				parent.SuspendLayout();
-			}
-
-			foreach (Control child in parent.Controls)
-			{
-				if (child.HasChildren)
-				{
-					SuspendEveryLayout(child, suspended);
-				}
-			}
-		}
-
-		// Lifts the suspension on every control recorded by SuspendEveryLayout without triggering layout
-		private static void ResumeEveryLayoutWithoutLayingOut(HashSet<Control> suspended)
-		{
-			foreach (Control control in suspended)
-			{
-				if (!control.IsDisposed)
-				{
-					control.ResumeLayout(false);
-				}
 			}
 		}
 	}

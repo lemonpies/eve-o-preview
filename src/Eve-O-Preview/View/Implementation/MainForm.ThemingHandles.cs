@@ -6,15 +6,11 @@ using System.Windows.Forms;
 namespace EveOPreview.View
 {
 	// A theme change makes the window's handles again, as Windows takes the dark or light look of a native control (its scroll bars, the title
-	// bar) when its handle is made (Program.ApplyColorMode). only the shell and the page in front at once (RecreateWindow); every other built
-	// page keeps its handles and its old styling until it is next put in front (ActivatePage) or lent out (EnsurePageStyled), and is made
-	// again and styled then, before it is laid out, so it is never seen in the old theme. A theme switch with every page built made thousands
+	// bar) when its handle is made (Program.ApplyColorMode): only the shell and the page in front at once (RecreateWindow); every other built
+	// page is taken out of the page host first and keeps its handles and its old styling. A theme switch with every page built made thousands
 	// of handles before: the hidden pages were recreated at a theme switch, each control once per level below its page's root
 	public partial class MainForm
 	{
-		// The built pages that were not in front at a theme change: their handles are from before it
-		private readonly HashSet<UserControl> _pagesWithOldHandles = new HashSet<UserControl>();
-
 		private static readonly MethodInfo RecreateHandleMethod =
 			typeof(Control).GetMethod("RecreateHandle", BindingFlags.Instance | BindingFlags.NonPublic);
 
@@ -40,7 +36,6 @@ namespace EveOPreview.View
 						this._pageHost.Controls.Remove(p);
 					}
 
-					this._pagesWithOldHandles.Add(p);
 					this._styledPages.Remove(p);
 					left++;
 				}
@@ -51,17 +46,6 @@ namespace EveOPreview.View
 			}
 
 			return left;
-		}
-
-		// The page's handles are made again when they are from before a theme change: how many were made, or null when none were due
-		private int? RemakeHandlesAfterTheme(UserControl page)
-		{
-			if (!this._pagesWithOldHandles.Remove(page))
-			{
-				return null;
-			}
-
-			return MainForm.RemakeHandles(page);
 		}
 
 		// Makes the handle of every control under root, root included, again, each once, and returns how many were made. Recreating a control

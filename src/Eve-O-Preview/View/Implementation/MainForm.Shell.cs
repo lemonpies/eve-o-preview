@@ -16,7 +16,6 @@ namespace EveOPreview.View
 
 		private readonly List<UserControl> _pages = new List<UserControl>();
 		private readonly List<string> _pageLocaleKeys = new List<string>();
-		private readonly HashSet<string> _buildingPages = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 		private readonly HashSet<UserControl> _styledPages = new HashSet<UserControl>();
 
 		internal void ResetStyledPages()
@@ -33,7 +32,7 @@ namespace EveOPreview.View
 			{
 				if (value >= 0 && value < this._pages.Count)
 				{
-					this.ShowMenuItem(this.MenuItemOfPage(value), value);
+					this.ShowMenuItem(this.MenuItemOfPage(value));
 				}
 			}
 		}
@@ -71,7 +70,7 @@ namespace EveOPreview.View
 			this.FormBorderStyle = FormBorderStyle.None;
 
 			// The old pages' host, laid over the shell's host box (MainForm.WindowlessShell.cs): it scrolls a page that doesn't fit
-			this._pageHost = new PageHostPanel
+			this._pageHost = new Panel
 			{
 				Name = "PageHostPanel",
 				AutoScroll = true
@@ -102,7 +101,7 @@ namespace EveOPreview.View
 			if (string.Equals(pageName, MainForm.ProfileGeneralTab, StringComparison.OrdinalIgnoreCase))
 			{
 				// The drawn General page is no page of _pages: its item shows it
-				this.ShowMenuItem(SettingsShell.GeneralItem, null);
+				this.ShowMenuItem(SettingsShell.GeneralItem);
 				return true;
 			}
 
@@ -114,37 +113,6 @@ namespace EveOPreview.View
 			}
 
 			return false;
-		}
-
-		public void EnsurePageBuilt(string pageName)
-		{
-			int index = this._pageLocaleKeys.FindIndex(k => string.Equals(k, pageName, StringComparison.OrdinalIgnoreCase));
-			if (index >= 0)
-			{
-				this.EnsurePageBuilt(index);
-			}
-		}
-
-		private void BuildPage(string pageName)
-		{
-			int index = this._pageLocaleKeys.FindIndex(k => string.Equals(k, pageName, StringComparison.OrdinalIgnoreCase));
-			if (index < 0)
-			{
-				return;
-			}
-
-			UserControl page = this._pages[index];
-			HashSet<Control> suspended = new HashSet<Control>();
-			MainForm.SuspendEveryLayout(page, suspended);
-			try
-			{
-				page.Font = MainForm.BodyFont;
-				this.WithoutPageLayout(() => this.ApplyPageLocalizationAndStyle(page, $"{this.Name}.ContentTabControl.{pageName}"));
-			}
-			finally
-			{
-				MainForm.ResumeEveryLayoutWithoutLayingOut(suspended);
-			}
 		}
 
 		public void UpdatePageHostLayout()
@@ -206,15 +174,6 @@ namespace EveOPreview.View
 			}
 
 			this.ClearUnusedHostScrollBars(page);
-		}
-
-		// The size the host gives a page: the room it has for that page, and at least the minimum the page asked last
-		private Size HostedPageSize(UserControl page)
-		{
-			int minW = page.MinimumSize.Width > 0 ? page.MinimumSize.Width : Ui.Px(this, 560);
-			int minH = page.MinimumSize.Height > 0 ? page.MinimumSize.Height : Ui.Px(this, 380);
-			Size room = this.HostRoom(minW, minH);
-			return new Size(Math.Max(minW, room.Width), Math.Max(minH, room.Height));
 		}
 
 		// The room the host has for a page that asks minW x minH: the host's bounds less the scroll bars that page itself needs, never the client

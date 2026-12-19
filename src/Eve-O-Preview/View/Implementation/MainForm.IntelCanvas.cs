@@ -308,7 +308,7 @@ namespace EveOPreview.View
 		// A settings-search hit on one of the page's settings (D48): the Intel item comes to the front and the setting's element takes the focus
 		private void ShowIntelSearchHit(string element)
 		{
-			this.ShowMenuItem(SettingsShell.IntelItem, null);
+			this.ShowMenuItem(SettingsShell.IntelItem);
 			this._intelView?.FocusSearchHit(element);
 		}
 	}

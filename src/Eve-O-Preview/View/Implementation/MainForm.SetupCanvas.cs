@@ -191,7 +191,7 @@ namespace EveOPreview.View
 		// A settings-search hit on the page (SettingControls.Setup.cs names the places): the page, its element focused
 		private void ShowSetupSearchHit(string element)
 		{
-			this.ShowMenuItem(SettingsShell.SetupItem, null);
+			this.ShowMenuItem(SettingsShell.SetupItem);
 			this._setupView?.FocusSearchHit(element);
 		}
 	}

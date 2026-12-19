@@ -107,7 +107,7 @@ namespace EveOPreview.View
 			if (setting.WindowName == SettingControlEntry.LoginScreensWindow)
 			{
 				// A setting of the Login screens window (L13): the General item is in front behind it, the window opens with the control focused
-				this.ShowMenuItem(SettingsShell.GeneralItem, null);
+				this.ShowMenuItem(SettingsShell.GeneralItem);
 				this.ShowLoginScreensWindow(setting.ControlName);
 				return;
 			}
@@ -154,7 +154,7 @@ namespace EveOPreview.View
 				if (setting.WindowName == SettingControlEntry.FilesAndLogsWindow)
 				{
 					// Debug mode, in the Setup page's files and logs window: the page in front behind it, the window opens with the box focused
-					this.ShowMenuItem(SettingsShell.SetupItem, null);
+					this.ShowMenuItem(SettingsShell.SetupItem);
 					this.ShowFilesAndLogsWindow(setting.ControlName);
 					return;
 				}

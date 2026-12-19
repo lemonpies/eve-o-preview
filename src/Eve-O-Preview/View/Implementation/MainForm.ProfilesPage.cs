@@ -143,7 +143,7 @@ namespace EveOPreview.View
 		// (the page opens with none, B2, and the card's boxes are off then), and the hit's box takes the keyboard focus
 		private void ShowProfilesSearchHit(string controlName)
 		{
-			this.ShowMenuItem(SettingsShell.ProfilesItem, null);
+			this.ShowMenuItem(SettingsShell.ProfilesItem);
 			this.SelectProfileInList(this._activeProfileName);
 			this._profilesView?.FocusSearchHit(string.Equals(controlName, "ProfileHotkeyInputControl", StringComparison.Ordinal));
 		}

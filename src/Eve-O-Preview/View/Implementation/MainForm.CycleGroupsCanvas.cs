@@ -138,7 +138,7 @@ namespace EveOPreview.View
 				this.CycleGroupSelected?.Invoke(selectedIndex);
 			}
 
-			this.ShowMenuItem(SettingsShell.CycleGroupsItem, null);
+			this.ShowMenuItem(SettingsShell.CycleGroupsItem);
 			this._cycleGroupsView?.SelectGroup(this._selectedCycleGroupIndex);
 		}
 

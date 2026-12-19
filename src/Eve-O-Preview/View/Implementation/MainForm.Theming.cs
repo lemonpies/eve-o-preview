@@ -30,7 +30,7 @@ namespace EveOPreview.View
 					kept.ReapplyLook?.Invoke();
 				}
 
-				// Only the page in front is styled now. Every built page is styled again on its next visit (EnsurePageStyled), the one in front
+				// Only the page in front is styled now. Every built page is styled again on its next visit, the one in front
 				// too, as before: a page not in front is not seen until then, and is styled before it is laid out
 				this.ResetStyledPages();
 				int front = (this._pageHost == null) ? -1 : this.HostedPageIndex();

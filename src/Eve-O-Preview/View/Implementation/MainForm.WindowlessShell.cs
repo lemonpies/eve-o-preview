@@ -260,12 +260,11 @@ namespace EveOPreview.View
 		// A side-menu item was chosen (a click, Enter, Space or a screen reader): its page is shown
 		private void MenuItemChosen(int item)
 		{
-			this.ShowMenuItem(item, null);
+			this.ShowMenuItem(item);
 		}
 
-		// Shows a side-menu item: the old page it hosts (the page asked for, or its own; the Characters page on the tab it last showed), or no
-		// old page for an item that shows its drawn page on a canvas of its own (ShowItemCanvas)
-		private void ShowMenuItem(int item, int? page)
+		// Shows a side-menu item: its drawn page on a canvas of its own (ShowItemCanvas)
+		private void ShowMenuItem(int item)
 		{
 			if (item < 0 || item >= SettingsShell.ItemCount)
 			{
@@ -284,20 +283,11 @@ namespace EveOPreview.View
 			this._setupShell?.ShowItem(item);
 			this._aboutShell?.ShowItem(item);
 			this.ShowItemCanvas();
-			IReadOnlyList<string> hosted = SettingsShell.HostedBy(item);
-			if (hosted.Count == 0 && page == null)
-			{
-				this.LeaveHostedPages();
-				this._selectedPage = -1;
-				this.PlacePageHost();
-				this._shellCanvas.Invalidate();
-				return;
-			}
-
-			int first = hosted.Count == 0 ? -1 : this._pageLocaleKeys.FindIndex(k => string.Equals(k, hosted[0], StringComparison.OrdinalIgnoreCase));
-			this._selectedPage = page ?? first;
+			// no item hosts an old page (SettingsShell.HostedBy), so the page host shows none
+			this.LeaveHostedPages();
+			this._selectedPage = -1;
 			this.PlacePageHost();
-			this.ActivatePage(page ?? first);
+			this._shellCanvas.Invalidate();
 		}
 
 		// The side-menu item that shows a page of _pages: the one that hosts it
@@ -306,7 +296,7 @@ namespace EveOPreview.View
 			return index < 0 || index >= this._pages.Count ? -1 : SettingsShell.ItemOf(this._pageLocaleKeys[index]);
 		}
 
-		// The page host's page is hidden (built pages stay in the host), as ActivatePage hides the page it leaves
+		// The page host's page is hidden (built pages stay in the host)
 		private void LeaveHostedPages()
 		{
 			UserControl page = this.HostedPage();
