@@ -234,7 +234,7 @@ namespace EveOPreview.View
 		{
 			using (dialog.Dialog)
 			{
-				return (dialog.Dialog.ShowOver(this) == DialogResult.OK) ? (dialog.Field.TextValue ?? string.Empty).Trim() : null;
+				return (dialog.Dialog.ShowOver(this.ModalWindowToOpenOver(null) ?? this) == DialogResult.OK) ? (dialog.Field.TextValue ?? string.Empty).Trim() : null;
 			}
 		}
 
@@ -242,7 +242,7 @@ namespace EveOPreview.View
 		{
 			using (dialog.Dialog)
 			{
-				return dialog.Dialog.ShowOver(this) == DialogResult.OK;
+				return dialog.Dialog.ShowOver(this.ModalWindowToOpenOver(null) ?? this) == DialogResult.OK;
 			}
 		}
 

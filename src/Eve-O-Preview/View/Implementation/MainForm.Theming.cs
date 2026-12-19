@@ -23,7 +23,9 @@ namespace EveOPreview.View
 				this._currentTheme = value;
 				this.ShowSetupValues();
 
-				Ui.CurrentPalette = this.IsEffectiveDarkTheme() ? Ui.DarkPalette : Ui.LightPalette;
+				this._followedHighContrast = SystemInformation.HighContrast;
+				this._followedDark = this.IsEffectiveDarkTheme();
+				Ui.CurrentPalette = this._followedDark ? Ui.DarkPalette : Ui.LightPalette;
 				this.ApplyV6ShellStyle();
 				foreach (KeptOpenWindow kept in this.KeptOpenWindows)
 				{
@@ -46,6 +48,69 @@ namespace EveOPreview.View
 			{
 				this.ApplyAllGridsSystemColors();
 			}
+
+			this._followedHighContrast = SystemInformation.HighContrast;
+			this._followedDark = this.IsEffectiveDarkTheme();
+			Microsoft.Win32.SystemEvents.UserPreferenceChanged += this.SystemPreferenceChanged;
+		}
+
+		// High contrast and the dark theme as this window last applied them (Theme, FollowWindowsTheme): its own, so a notice that changed
+		// nothing for it (another window's theme switch, its own colour mode's broadcast) changes nothing
+		private bool _followedHighContrast;
+		private bool _followedDark;
+
+		// The window torn down follows Windows' settings no more (Dispose): the static event would keep it alive and call it
+		private void StopFollowingWindowsTheme()
+		{
+			Microsoft.Win32.SystemEvents.UserPreferenceChanged -= this.SystemPreferenceChanged;
+		}
+
+		// Windows' settings changed (its app mode, its colours, high contrast): on the window's thread, the theme follows them
+		private void SystemPreferenceChanged(object sender, Microsoft.Win32.UserPreferenceChangedEventArgs e)
+		{
+			if ((e.Category != Microsoft.Win32.UserPreferenceCategory.General && e.Category != Microsoft.Win32.UserPreferenceCategory.Color
+				&& e.Category != Microsoft.Win32.UserPreferenceCategory.Accessibility) || this.IsDisposed || !this.IsHandleCreated)
+			{
+				return;
+			}
+
+			if (this.InvokeRequired)
+			{
+				try
+				{
+					this.BeginInvoke((Action)this.FollowWindowsTheme);
+				}
+				catch (InvalidOperationException)
+				{
+					// The window's handle went between the check and the call (the window closing): there is nothing left to theme
+				}
+
+				return;
+			}
+
+			this.FollowWindowsTheme();
+		}
+
+		// "Follow Windows" picks up Windows' app mode as it changes, and every theme high contrast as it is turned on or off: the window is
+		// themed again as for a theme picked on the Setup page (the palette, the colour mode, the window remade). Nothing happens while the
+		// theme in effect stays the same (Dark or Light picked, Windows' app mode changed)
+		internal void FollowWindowsTheme()
+		{
+			if (this.IsDisposed)
+			{
+				return;
+			}
+
+			bool highContrast = SystemInformation.HighContrast;
+			if (highContrast == this._followedHighContrast && (this._currentTheme != AppTheme.FollowWindows || this.IsEffectiveDarkTheme() == this._followedDark))
+			{
+				return;
+			}
+
+			// The Theme setter takes the new state as the one followed
+			this.Theme = this._currentTheme;
+			Program.ApplyColorMode(this._currentTheme);
+			this.RecreateWindow();
 		}
 
 		internal static bool? ForceNeedsDarkThemeFallback { get; set; }
@@ -96,9 +161,10 @@ namespace EveOPreview.View
 
 		private bool IsEffectiveDarkTheme()
 		{
+			// High contrast follows the contrast theme Windows shows: dark where its window colour is dark (Night sky, Aquatic), light otherwise
 			if (SystemInformation.HighContrast)
 			{
-				return false;
+				return SystemColors.Window.GetBrightness() < 0.5f;
 			}
 			if (this._currentTheme == AppTheme.Dark)
 			{

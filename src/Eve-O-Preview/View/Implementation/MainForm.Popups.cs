@@ -88,12 +88,21 @@ namespace EveOPreview.View
 		// Test seam: takes the place of ShowDialog, with the dialog and the window it was to open over. null: ShowDialog
 		internal Func<DialogBase, Form, DialogResult> ModalDialogSeam = null;
 
-		// The modal window a dialog (not that window itself) is to open over while one is up, else null: the Import cycle groups window while
-		// it is open (Scan Launcher's game log question opens over it), the setup wizard, or the EVE-O files and logs window once it is shown.
-		// All are modal over the settings window, so a dialog owned by the window would open behind them, out of the player's reach; a dialog
-		// owned by them stays over them and closes with them
+		// The modal window a dialog (not that window itself) is to open over while one is up, else null: a row's More settings window (its
+		// colour and font pickers open over it), the Add character window, the Import cycle groups window while it is open (Scan Launcher's
+		// game log question opens over it), the setup wizard, or the EVE-O files and logs window once it is shown. All are modal over the
+		// settings window, so a dialog owned by the window would open behind them, out of the player's reach; a dialog owned by them stays
+		// over them and closes with them. More settings and Add character may open over the others, so they come first
 		private Form ModalWindowToOpenOver(Form dialog)
 		{
+			foreach (Form open in new Form[] { this._moreSettingsDialog, this._addCharacter?.Dialog })
+			{
+				if ((open != null) && !open.IsDisposed && !ReferenceEquals(open, dialog))
+				{
+					return open;
+				}
+			}
+
 			Form import = this.OpenCycleGroupsImportWindow?.Dialog;
 			if ((import != null) && !import.IsDisposed && !ReferenceEquals(import, dialog))
 			{

@@ -112,6 +112,9 @@ namespace EveOPreview.View.Windowless.Pages
 				dialog.HostView(found ? SetupWizardFoundPage.Data.View("wizard-1") : SetupPage.Data.View("wizard-1"), null, WindowName);
 				dialog.DialogCanvas.LaysOutAtOwnSize = false;
 				SetupWizardWindow wizard = new SetupWizardWindow(dialog, found);
+				// Moved to a screen of another scale, the window takes the wizard's size there (after the dialog's own resize, which keeps the
+				// device px of the screen it came from: the canvas lays out at its window's size)
+				dialog.DialogCanvas.ScaleChanged += (sender, e) => wizard.SizeAtNewScale();
 				// Esc asks as the close does; Enter acts on the focused element only (a step's text box or button), never ends the wizard
 				dialog.DialogCanvas.CancelAction = wizard.CloseAsked;
 				dialog.DialogCanvas.AcceptAction = null;
@@ -259,6 +262,18 @@ namespace EveOPreview.View.Windowless.Pages
 		{
 			SizeF size = WindowSizes.Of(WindowName, language) ?? SetupPage.Data.View("wizard-1").Size;
 			this.Dialog.ClientSize = this.Canvas.WindowToDevice(size);
+		}
+
+		// The canvas's scale changed (the window dragged to a screen of another DPI): the window at the wizard's size at the new scale, its
+		// centre kept where it stood. A window dragged from 150 % to 100 % would otherwise stay at its 150 % size in px
+		private void SizeAtNewScale()
+		{
+			Rectangle was = this.Dialog.Bounds;
+			this.SizeTo(this.Canvas.Language);
+			if (this.Dialog.Visible)
+			{
+				this.Dialog.Location = new Point(was.Left + ((was.Width - this.Dialog.Width) / 2), was.Top + ((was.Height - this.Dialog.Height) / 2));
+			}
 		}
 
 		// The footer and title bar every step draws: the title bar moves the window, × is named Close for a screen reader (W43)

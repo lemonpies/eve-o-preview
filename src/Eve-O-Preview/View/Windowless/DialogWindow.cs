@@ -74,6 +74,8 @@ namespace EveOPreview.View.Windowless
 		private BoxElement _footer;
 		// The "×" on screen: the code-made one, a hosted view's (BindHostedButtons), or null where the view draws none
 		private ButtonElement _close;
+		// EVE-O's original icon on the window (its taskbar button, Alt+Tab), the dialog's own: disposed with it; null where the resource is missing
+		private readonly Icon _ownIcon;
 
 		public DialogWindow(string title, DialogKind kind, IconName icon)
 		{
@@ -82,6 +84,12 @@ namespace EveOPreview.View.Windowless
 			this.FormBorderStyle = FormBorderStyle.None;
 			this.StartPosition = FormStartPosition.CenterParent;
 			this.ShowInTaskbar = false;
+			this._ownIcon = MainForm.LoadOriginalIcon();
+			if (this._ownIcon != null)
+			{
+				this.Icon = this._ownIcon;
+			}
+
 			this.AutoScaleMode = AutoScaleMode.None;
 			this.KeyPreview = false;
 			this._canvas = new Canvas { Dock = DockStyle.Fill, Background = Token.DialogBorder, WindowRadius = WindowRadius };
@@ -234,6 +242,7 @@ namespace EveOPreview.View.Windowless
 		/// <summary>Shows the dialog modally over its owner window and gives its answer (Answer); a page shows every engine dialog through here.</summary>
 		public DialogResult ShowOver(IWin32Window owner)
 		{
+			this.StayOverTopMostOwner(owner);
 			Func<DialogWindow, IWin32Window, DialogResult> hook = DialogWindow.ShowHook;
 			if (hook != null)
 			{
@@ -261,6 +270,7 @@ namespace EveOPreview.View.Windowless
 
 			this._besideOwner = owner;
 			owner.VisibleChanged += this.OwnerVisibleChanged;
+			this.StayOverTopMostOwner(owner);
 			Func<DialogWindow, IWin32Window, DialogResult> hook = DialogWindow.ShowHook;
 			if (hook != null)
 			{
@@ -272,6 +282,30 @@ namespace EveOPreview.View.Windowless
 			this.StartPosition = FormStartPosition.Manual;
 			this.Location = DialogWindow.PlaceBeside(owner.Bounds, this.Size, Screen.FromControl(owner).WorkingArea, owner.DeviceDpi / 96f);
 			this.Show(owner);
+		}
+
+		// An owner that stays on top of other windows (the settings window does: its TopMost) keeps its dialog on top too: a dialog that isn't
+		// would open behind it, out of the player's reach (also under ShowHook, so a test reads it)
+		private void StayOverTopMostOwner(IWin32Window owner)
+		{
+			if (owner is Form ownerForm && ownerForm.TopMost)
+			{
+				this.TopMost = true;
+			}
+		}
+
+		// Shown, the dialog comes to the front and takes the activation, also when its owner was shown from the tray: a dialog that isn't on
+		// top already goes on top for a moment, as DialogBase does; one on top over a topmost owner stays there
+		protected override void OnShown(EventArgs e)
+		{
+			base.OnShown(e);
+			if (!this.TopMost)
+			{
+				this.TopMost = true;
+				this.TopMost = false;
+			}
+
+			this.Activate();
 		}
 
 		/// <summary>Where a window of a size goes beside its owner: BesideGap (at a scale) right of it, top aligned, kept inside a work area.</summary>
@@ -509,6 +543,15 @@ namespace EveOPreview.View.Windowless
 			this.TakeFirstFocus();
 		}
 
+		protected override void Dispose(bool disposing)
+		{
+			base.Dispose(disposing);
+			if (disposing)
+			{
+				this._ownIcon?.Dispose();
+			}
+		}
+
 		/// <summary>
 		/// The focus as the dialog opens (OnLoad; the test seam): the text box first, else the accept button; in a hosted view its first text box
 		/// (06's New, Duplicate and Rename draw its caret on). A text box focused so shows its ring, as every focused text box does
@@ -517,6 +560,25 @@ namespace EveOPreview.View.Windowless
 		/// </summary>
 		internal void TakeFirstFocus()
 		{
+			// An element focused before the dialog opened (a search hit in More settings) keeps the focus: laid out now, its scrolling body shows
+			// it, and its hidden box takes the real focus the window's show may have moved
+			Element focused = this._canvas.FocusedElement;
+			if (focused != null && focused.IsLive && ReferenceEquals(focused.Canvas, this._canvas))
+			{
+				for (Element walk = focused.Parent; walk != null; walk = walk.Parent)
+				{
+					walk.ShowDescendant(focused);
+				}
+
+				Control hidden = focused.HiddenControl;
+				if (hidden != null && hidden.CanFocus && !hidden.Focused)
+				{
+					hidden.Focus();
+				}
+
+				return;
+			}
+
 			Element first = this._hostsView ? this._canvas.TabStops.FirstOrDefault(e => e is TextFieldElement) : (Element)this._field ?? (this._buttons.Count > 0 ? this._buttons[0].Button : null);
 			this._canvas.FocusElement(first);
 		}

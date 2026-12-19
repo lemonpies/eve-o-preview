@@ -68,25 +68,39 @@ namespace EveOPreview.View
 		// once, when the window is made (InitChrome); no profile and no icon setting changes it
 		private void ShowOriginalIcon()
 		{
+			// A missing or invalid icon resource (null): the window and the tray keep the icon the designer set
+			Icon icon = MainForm.LoadOriginalIcon();
+			if (icon != null)
+			{
+				this.Icon = icon;
+				this.NotifyIcon.Icon = icon;
+			}
+		}
+
+		// EVE-O's original icon (IconDefault) as a new icon of the caller's, which disposes it with its window: the settings window's and every
+		// drawn dialog's (DialogWindow: its taskbar button); null when the resource is missing or invalid
+		internal static Icon LoadOriginalIcon()
+		{
 			try
 			{
 				object iconObject = Properties.Resources.ResourceManager.GetObject(AppIcon.DEFAULT_NAME);
 				if (iconObject is Icon icon)
 				{
-					this.Icon = icon;
-					this.NotifyIcon.Icon = icon;
+					return icon;
 				}
-				else if (iconObject is byte[] iconBytes)
+
+				if (iconObject is byte[] iconBytes)
 				{
 					using MemoryStream ms = new MemoryStream(iconBytes);
-					this.Icon = new Icon(ms);
-					this.NotifyIcon.Icon = this.Icon;
+					return new Icon(ms);
 				}
 			}
-			// Missing or invalid icon resource: the window and the tray keep the icon the designer set
 			catch (Exception)
 			{
+				// Missing or invalid icon resource: the window keeps the icon it has
 			}
+
+			return null;
 		}
 	}
 }
