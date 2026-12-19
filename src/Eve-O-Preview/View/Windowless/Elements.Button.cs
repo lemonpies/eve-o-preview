@@ -56,7 +56,7 @@ namespace EveOPreview.View.Windowless
 		public float BareIconSize { get; set; } = 12f;
 
 		/// <summary>
-		/// The look the button's record draws it in (PageFromData.RecordedLookOf; made the bare and the Normal look one), or null. A Bare
+		/// The look the button's record draws it in (PageFromData.RecordedLookOf; made the bare, the Normal and the Danger look one), or null. A Bare
 		/// button: its look whatever its state but hover and press (01's and 03's .gear-btn: a chip with its 1 px border at radius 4; .rm: its
 		/// row's fill and the row's line under it; 07's); null, transparent at rest (the title bar's buttons, whose records name no colours).,.
 		/// A Normal button: its look at rest where its colours are its own, not the generic button's (04's .btn.ico-xs, .ico-add and .ico-rem:
@@ -300,6 +300,8 @@ namespace EveOPreview.View.Windowless
 			(Ink fill, Ink border, Ink text) = this.Style switch
 			{
 				ButtonStyle.Primary => (Token.PrimaryBack, Token.PrimaryBorder, Token.PrimaryText),
+				// A Danger button in its record's own colours at rest (07's card buttons), each the Danger one where the record names none
+				ButtonStyle.Danger when this.RecordedLook is ButtonLook danger => (danger.Fill ?? Token.DangerBack, danger.Border ?? Token.DangerBorder, danger.Ink ?? Token.DangerText),
 				ButtonStyle.Danger => (Token.DangerBack, Token.DangerBorder, Token.DangerText),
 				// No fill or border at rest: only the glyph's token is drawn
 				ButtonStyle.Bare => (Token.TitleButtonGlyph, Token.TitleButtonGlyph, Token.TitleButtonGlyph),
@@ -430,7 +432,7 @@ namespace EveOPreview.View.Windowless
 	}
 
 	/// <summary>
-	/// A button's recorded look (ButtonElement.RecordedLook, of a Bare or a Normal button): its fill, its border all round or its sides (a
+	/// A button's recorded look (ButtonElement.RecordedLook, of a Bare, a Normal or a Danger button): its fill, its border all round or its sides (a
 	/// Bare button's), its radius and its glyph's or text's ink
 	/// </summary>
 	public sealed class ButtonLook

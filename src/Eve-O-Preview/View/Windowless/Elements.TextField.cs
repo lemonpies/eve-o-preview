@@ -26,6 +26,9 @@ namespace EveOPreview.View.Windowless
 		public const float CaretGap = 1f;
 		// The selection's band above and below the line box (.sel-txt's "padding: 1px"; its 1 px at the sides is not drawn)
 		public const float SelectionPadding = 1f;
+		// How many line boxes high a box must be for its placeholder's laid lines to be drawn as laid: a one-line box padded round its line
+		// (22 px round 13.8) stays below it and keeps its one line centred
+		public const float TwoLines = 1.7f;
 
 		private readonly HiddenTextBox _box;
 		private readonly Timer _blink;
@@ -449,7 +452,22 @@ namespace EveOPreview.View.Windowless
 			// A cell's empty words take the cell's colour (PaintFrame), 07's in italic (07:455)
 			bool cellWords = empty && this.Cell != null;
 			Font font = cellWords && this.Cell.EmptyItalic ? context.Font(this.TextRole, true) : this.DrawFont;
-			MockupText.DrawLine(g, shown, font, context.Palette[empty && !disabled && !cellWords ? Token.Placeholder : text], this.TextOrigin(), lineTop, line);
+			Color ink = context.Palette[empty && !disabled && !cellWords ? Token.Placeholder : text];
+			System.Collections.Generic.IReadOnlyList<Layout.LayoutLine> laid = this.LayoutLines;
+			if (empty && this.PlaceholderFromLayout && laid != null && laid.Count > 1 && device.Height >= TwoLines * line)
+			{
+				// A placeholder the layout laid on more than one line, in a box grown high enough for them (a language's longer words: never
+				// cut): each line where the layout laid it, from where the one line starts
+				foreach (Layout.LayoutLine laidLine in laid)
+				{
+					MockupText.DrawLine(g, string.Concat(System.Linq.Enumerable.Select(System.Linq.Enumerable.Where(laidLine.Runs, r => r.Text != null), r => r.Text)), font, ink,
+						this.TextOrigin(), laidLine.Top * context.Scale, laidLine.Height * context.Scale);
+				}
+			}
+			else
+			{
+				MockupText.DrawLine(g, shown, font, ink, this.TextOrigin(), lineTop, line);
+			}
 			RectangleF selection = disabled ? RectangleF.Empty : this.SelectionBounds;
 			if (!selection.IsEmpty)
 			{

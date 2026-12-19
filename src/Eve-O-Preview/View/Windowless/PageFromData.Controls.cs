@@ -104,10 +104,17 @@ namespace EveOPreview.View.Windowless
 		/// .btn.ico-xs, .ico-add, .ico-rem): its fill, border, text ink (its own or its drawn parts') and radius; null where those are the
 		/// generic button's tokens and radius (it paints the fixed look; 02's .btn.mv draws the generic colours at radius 4, so it takes a
 		/// look). One the record draws disabled (.ico-xs.dis) keeps the look's colours (its disabled colours are TakeDisabledLook's, not a look
-		/// at rest) and takes only its radius, where that is not the generic button's. Any other style: null
+		/// at rest) and takes only its radius, where that is not the generic button's. A Danger button at rest whose record names colours of its
+		/// own (07's card buttons: SetupCardBtnDanger*): those, each the Danger token where it names none; null where they are the Danger
+		/// tokens. Any other style: null
 		/// </summary>
 		private static ButtonLook RecordedLookOf(ElementData data, ButtonStyle style)
 		{
+			if (style == ButtonStyle.Danger)
+			{
+				return PageFromData.DangerLookOf(data);
+			}
+
 			bool bare = style == ButtonStyle.Bare;
 			if (!bare && style != ButtonStyle.Normal)
 			{
@@ -138,6 +145,44 @@ namespace EveOPreview.View.Windowless
 			}
 
 			return none ? null : new ButtonLook { Fill = fill, Border = border, Sides = sides, Radius = radius, Ink = ink };
+		}
+
+		// A Danger button's own colours at rest, or null where its record names the Danger tokens (or none) or draws it disabled
+		private static ButtonLook DangerLookOf(ElementData data)
+		{
+			Token? fill = PageFromData.TokenOf(data, "fill"), border = PageFromData.TokenOf(data, "border"), ink = PageFromData.TokenOf(data, "text");
+			bool own = (fill ?? Token.DangerBack) != Token.DangerBack || (border ?? Token.DangerBorder) != Token.DangerBorder || (ink ?? Token.DangerText) != Token.DangerText;
+			return !own || data.State == nameof(ElementStates.Disabled) ? null
+				: new ButtonLook { Fill = fill, Border = border, Ink = ink, Radius = data.Radius?[0] ?? ButtonElement.ButtonRadius };
+		}
+
+		// A check box's ticked glyph part (a Label with a glyph that fills or borders, drawn Checked and not greyed), only where its colours are
+		// not the style's ticked box in either theme (07's locked .ck.lock draws its .g.on greyed: SetupWizardStatesCkGChecked*); every other
+		// such part (01's .ck .g.on, the .cb .box.on) draws the style's colours under other names and gives no look. Null: none
+		private static ElementData OwnTickPart(ElementData data, CheckBoxStyle style)
+		{
+			ElementData part = PageFromData.DrawnParts(data).FirstOrDefault(d => d.Kind == nameof(ElementKind.Label) && d.Glyph != null
+				&& (d.Tokens.ContainsKey("fill") || d.Tokens.ContainsKey("border")));
+			if (part == null || !(PageFromData.DrawnIn(data, ElementStates.Checked) || PageFromData.DrawnIn(part, ElementStates.Checked))
+				|| PageFromData.DrawnIn(data, ElementStates.Disabled) || PageFromData.DrawnIn(part, ElementStates.Disabled))
+			{
+				return null;
+			}
+
+			// the style's ticked box (CheckBoxElement's page look, ticked and live)
+			(Token back, Token border, Token tick) = style == CheckBoxStyle.Glyph
+				? (Token.CheckOnBack, Token.CheckOnBorder, Token.CheckTick)
+				: (Token.FilledCheckOn, Token.FilledCheckOn, Token.FilledCheckTick);
+			bool Own(string channel, Token generic) => PageFromData.TokenOf(part, channel) is Token drawn
+				&& (Palette.Dark[drawn] != Palette.Dark[generic] || Palette.Light[drawn] != Palette.Light[generic]);
+			return Own("fill", back) || Own("border", border) || Own("text", tick) ? part : null;
+		}
+
+		// The token a record draws on a channel where its colours are not the kind's own in either theme (the page wins), else null
+		private static Token? DrawnOtherwise(ElementData data, string channel, Token own)
+		{
+			return data != null && PageFromData.TokenOf(data, channel) is Token drawn
+				&& (Palette.Dark[drawn] != Palette.Dark[own] || Palette.Light[drawn] != Palette.Light[own]) ? drawn : (Token?)null;
 		}
 
 		// The parts a kind draws itself, in reading order

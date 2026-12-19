@@ -65,6 +65,12 @@ namespace EveOPreview.View.Windowless
 		public float[] GlyphInsets { get; set; }
 
 		/// <summary>
+		/// The glyph stands at its content box's start, not centred in it, where the box is wider than the glyph (07's "#" header cell: a
+		/// label 36 px wide that its record lays out from its 7 px padding, text-align start)
+		/// </summary>
+		public bool GlyphAtStart { get; set; }
+
+		/// <summary>
 		/// The box's text is user data (a name, a key) the record draws cut with "…": it is cut where the box's room for text ends, this far
 		/// inside its right edge (padding and border), the end mark inside it. Null: never cut
 		/// </summary>
@@ -164,6 +170,12 @@ namespace EveOPreview.View.Windowless
 			{
 				float[] inset = this.GlyphInsets ?? new float[4];
 				RectangleF content = RectangleF.FromLTRB(this.Bounds.Left + inset[3], this.Bounds.Top + inset[0], this.Bounds.Right - inset[1], this.Bounds.Bottom - inset[2]);
+				if (this.GlyphAtStart)
+				{
+					// centred in a box as wide as the glyph at the content's start
+					content.Width = Math.Min(content.Width, MockupText.Width(this.Glyph, EngineFonts.GlyphFont(this.Glyph, this.GlyphPx, this.GlyphBold, context.Scale)) / context.Scale);
+				}
+
 				context.GlyphText(this.Glyph, this.GlyphPx, this.GlyphBold, this.GlyphInk, content);
 			}
 		}

@@ -251,10 +251,16 @@ namespace EveOPreview.View.Windowless
 			return string.Join(";", parts);
 		}
 
-		// A table frame's header: its cells by their places, across and down the frame, and their sizes (a tab's columns)
+		// A table frame's header: its cells by their places, across and down the frame, and their sizes (a tab's columns); empty for a table
+		// that draws no header (07's Collect diagnostics file list), the same in every view of it
 		private static string Header(ElementData frame)
 		{
-			ElementData head = frame.Descendants().First(d => d.Layout == "table").Children.First(c => ViewStates.Stem(c) == "thead");
+			ElementData head = frame.Descendants().First(d => d.Layout == "table").Children.FirstOrDefault(c => ViewStates.Stem(c) == "thead");
+			if (head == null)
+			{
+				return string.Empty;
+			}
+
 			return ViewStates.Shape(head) + "@" + ViewStates.Round(head.Box.X - frame.Box.X) + "," + ViewStates.Round(head.Box.Y - frame.Box.Y);
 		}
 

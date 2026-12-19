@@ -49,6 +49,9 @@ namespace EveOPreview.View.Windowless
 
 		public SliderStyle Style { get; }
 
+		/// <summary>The track a Flat slider draws live where its record draws it in another colour than SliderTrack (07's wizard sliders), or null.</summary>
+		public Token? LiveTrack { get; set; }
+
 		public int Minimum
 		{
 			get => this._minimum;
@@ -228,7 +231,7 @@ namespace EveOPreview.View.Windowless
 
 			(Ink trackToken, Ink fillToken, Ink thumb, Ink thumbBorder) = disabled
 				? (Token.SliderDisabledTrack, Token.SliderDisabledFill, Token.SliderDisabledThumb, Token.SliderDisabledThumbBorder)
-				: (Token.SliderTrack, Token.SliderFill, Token.SliderThumb, Token.SliderThumbBorder);
+				: (this.LiveTrack ?? Token.SliderTrack, Token.SliderFill, Token.SliderThumb, Token.SliderThumbBorder);
 			(thumb, thumbBorder, trackToken) = Palette.Resolve(ElementKind.Slider, "Flat", states, thumb, thumbBorder, trackToken);
 			context.Box(track, TrackRadius, trackToken, null);
 			context.Box(fill, TrackRadius, fillToken, null);
@@ -273,6 +276,9 @@ namespace EveOPreview.View.Windowless
 		/// </summary>
 		public (float Dark, float Light)? DisabledOpacity { get; set; }
 
+		/// <summary>The border a Wide tile draws disabled where its record draws it in another colour than TileDisabledBorder (07's wizard tile), or null.</summary>
+		public Token? DisabledBorder { get; set; }
+
 		public override ElementKind Kind => ElementKind.ColorTile;
 
 		public TileStyle Style { get; }
@@ -314,7 +320,7 @@ namespace EveOPreview.View.Windowless
 		{
 			ElementStates states = this.State;
 			bool disabled = (states & ElementStates.Disabled) != 0;
-			Ink border = this.Style == TileStyle.Small ? Token.SmallTileBorder : disabled ? Token.TileDisabledBorder : Token.TileBorder;
+			Ink border = this.Style == TileStyle.Small ? Token.SmallTileBorder : disabled ? this.DisabledBorder ?? Token.TileDisabledBorder : Token.TileBorder;
 			(Ink _, border, Ink _) = Palette.Resolve(ElementKind.ColorTile, this.Style.ToString(), states, border, border, border);
 			// Hover and pressed add a 1 px outline round the tile (00 2704-2705: outline 1px, offset 0)
 			StateLook state = (states & ElementStates.Pressed) != 0 ? Palette.Look(ElementKind.ColorTile, this.Style.ToString(), StateSlot.Pressed)

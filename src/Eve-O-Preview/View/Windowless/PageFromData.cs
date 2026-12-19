@@ -263,7 +263,10 @@ namespace EveOPreview.View.Windowless
 			if (data.Kind == nameof(ElementKind.Segmented) || data.Kind == nameof(ElementKind.TabStrip))
 			{
 				link.TextNode = null;
-				link.PartTexts.AddRange(data.Descendants().Skip(1).Where(d => d.Text != null).Select(d => d.Name));
+				// a strip's tabs only (Tabs): a tab's badge is drawn in its tab, and a text another element draws is that element's
+				link.PartTexts.AddRange(data.Kind == nameof(ElementKind.TabStrip)
+					? PageFromData.TabTexts(data).Where((d, i) => i == 0 || !PageFromData.HasClass(d, TabBadgeClass)).Select(d => d.Name)
+					: data.Descendants().Skip(1).Where(d => d.Text != null).Select(d => d.Name));
 			}
 
 			// A section's value beside its title (AccordionElement.TakeLayoutParts)
@@ -404,6 +407,14 @@ namespace EveOPreview.View.Windowless
 			string text = PageFromData.TextOf(data, texts, language);
 			Token textToken = PageFromData.TokenOf(data, "text") ?? Token.Text;
 			FontRole role = TextRuns.RoleOf(data.Text?.Role);
+			if (data.Glyph != null && data.Kind == nameof(ElementKind.Label) && data.Icon == null
+				&& (PageFromData.TokenOf(data, "fill") != null || PageFromData.TokenOf(data, "border") != null))
+			{
+				// A glyph label its record fills or borders (07's done step: "✓" in its round badge) draws as a box with a glyph does: the glyph
+				// in its text token over its fill and borders
+				return PageFromData.Box(data);
+			}
+
 			if (data.Glyph != null && (data.Kind == nameof(ElementKind.Label) || data.Kind == nameof(ElementKind.Icon)) && data.Icon == null)
 			{
 				// The glyph rule: a symbols-only text no IconName and no kind draws
@@ -581,8 +592,10 @@ namespace EveOPreview.View.Windowless
 					box.RingOnBox = !PageFromData.DrawnIn(data, ElementStates.Focused) && PageFromData.DrawnParts(data).Any(d => PageFromData.DrawnIn(d, ElementStates.Focused));
 
 					// The colours the record draws the box with, in the state it draws it (a table cell's check box: .cell-cb); where the check box
-					// names none, its drawn box part's, in the part's state or its own (02's .ck draws its box as .g, its border PreviewsCkGBorder)
-					ElementData drawnBox = PageFromData.DrawnParts(data).FirstOrDefault(d => d.Kind == nameof(ElementKind.Box) && (d.Tokens.ContainsKey("fill") || d.Tokens.ContainsKey("border")));
+					// names none, its drawn box part's, in the part's state or its own (02's .ck draws its box as .g, its border PreviewsCkGBorder),
+					// else its ticked glyph part's where that draws a look of its own (OwnTickPart: 07's locked .ck.lock)
+					ElementData drawnBox = PageFromData.DrawnParts(data).FirstOrDefault(d => d.Kind == nameof(ElementKind.Box) && (d.Tokens.ContainsKey("fill") || d.Tokens.ContainsKey("border")))
+						?? PageFromData.OwnTickPart(data, box.Style);
 					ElementData colours = PageFromData.TokenOf(data, "fill").HasValue || PageFromData.TokenOf(data, "border").HasValue || PageFromData.TokenOf(data, "text").HasValue ? data : drawnBox ?? data;
 					Token? drawnBack = PageFromData.TokenOf(colours, "fill"), drawnBorder = PageFromData.TokenOf(colours, "border"), drawnTick = PageFromData.TokenOf(colours, "text");
 					if (drawnBack.HasValue || drawnBorder.HasValue || drawnTick.HasValue)
@@ -601,18 +614,28 @@ namespace EveOPreview.View.Windowless
 				case nameof(ElementKind.Segmented):
 					return new SegmentedElement(data.Name, PageFromData.Parts(data, texts, language), Enum.TryParse(data.Style, out SegmentedStyle seg) ? seg : SegmentedStyle.Fill);
 				case nameof(ElementKind.TabStrip):
-					return new TabStripElement(data.Name, PageFromData.Parts(data, texts, language).Select(t => new TabItem(t)), Enum.TryParse(data.Style, out TabStyle tab) ? tab : TabStyle.Raised);
+					return new TabStripElement(data.Name, PageFromData.Tabs(data, texts, language), Enum.TryParse(data.Style, out TabStyle tab) ? tab : TabStyle.Raised);
 				case nameof(ElementKind.Chip):
 					// Drawn disabled (02's chips of a dummy preview that is off): built disabled, its dot as the record draws it
 					return new ChipElement(data.Name, text, Color.Empty) { Enabled = data.State != nameof(ElementStates.Disabled) };
 				case nameof(ElementKind.Slider):
 					SliderStyle sliderStyle = Enum.TryParse(data.Style, out SliderStyle slider) ? slider : SliderStyle.Flat;
-					return new SliderElement(data.Name, sliderStyle) { KnobLag = sliderStyle == SliderStyle.Knob ? PageFromData.KnobLagOf(data) : null };
+					return new SliderElement(data.Name, sliderStyle)
+					{
+						KnobLag = sliderStyle == SliderStyle.Knob ? PageFromData.KnobLagOf(data) : null,
+						// the track its .tr draws live where it is not the style's (07's wizard sliders)
+						LiveTrack = sliderStyle == SliderStyle.Flat && data.State != nameof(ElementStates.Disabled)
+							? PageFromData.DrawnOtherwise(PageFromData.DrawnParts(data).FirstOrDefault(d => PageFromData.HasClass(d, "tr")), "fill", Token.SliderTrack) : null,
+					};
 				case nameof(ElementKind.ColorTile):
-					return new ColorTileElement(data.Name, Color.Empty, Enum.TryParse(data.Style, out TileStyle tile) ? tile : TileStyle.Wide)
+					TileStyle tileStyle = Enum.TryParse(data.Style, out TileStyle tile) ? tile : TileStyle.Wide;
+					return new ColorTileElement(data.Name, Color.Empty, tileStyle)
 					{
 						// Drawn disabled (02's tile of a display that is off): built disabled, drawn see-through as the record draws it
 						Enabled = data.State != nameof(ElementStates.Disabled),
+						// its border drawn disabled where it is not the style's (07's wizard tile)
+						DisabledBorder = tileStyle == TileStyle.Wide && data.State == nameof(ElementStates.Disabled)
+							? PageFromData.DrawnOtherwise(data, "border", Token.TileDisabledBorder) : null,
 					};
 				case nameof(ElementKind.MarkerSlot):
 					// Its corner marks in its mark colour; where the record names none on the slot, its icon's (the slot's colour is the icon's
@@ -693,6 +716,38 @@ namespace EveOPreview.View.Windowless
 				.ToList();
 		}
 
+		// The class of a count the record draws in a tab beside its text (07's wizard "Status markers" tab and its 14)
+		private const string TabBadgeClass = "tab-badge";
+
+		// The texts under a strip that are its own: not one another element under it draws (a button beside the tabs: 02's and 07's "Open
+		// dummy preview", its button's text, no tab)
+		private static List<ElementData> TabTexts(ElementData data)
+		{
+			return data.Descendants().Skip(1).Where(d => d.Text != null && (d.DrawnBy == null || d.DrawnBy == data.Name)).ToList();
+		}
+
+		// A strip's tabs, one per text of its own in order; a badge's text after a tab's is that tab's badge (TabItem.Badge), drawn in it
+		// beside its text, never a tab of its own
+		private static List<TabItem> Tabs(ElementData data, LayoutTexts texts, string language)
+		{
+			List<ElementData> nodes = PageFromData.TabTexts(data);
+			List<TabItem> tabs = new List<TabItem>();
+			for (int i = 0; i < nodes.Count; i++)
+			{
+				string text = PageFromData.Markers.Replace(texts(nodes[i], language), string.Empty).Trim();
+				if (i > 0 && PageFromData.HasClass(nodes[i], TabBadgeClass))
+				{
+					tabs[tabs.Count - 1].Badge = text;
+				}
+				else
+				{
+					tabs.Add(new TabItem(text));
+				}
+			}
+
+			return tabs;
+		}
+
 		// A layout box: drawn only where it fills or borders (a card, a bar, the window); a box that draws nothing is no element of its own,
 		// unless it is drawn see-through (02's marker slots at 30 %): its element draws its children on one layer at its opacity
 		private static Element Box(ElementData data)
@@ -740,6 +795,9 @@ namespace EveOPreview.View.Windowless
 				box.GlyphBold = data.GlyphBold;
 				box.GlyphInk = PageFromData.TokenOf(data, "text") ?? Token.Text;
 				box.GlyphInsets = Enumerable.Range(0, 4).Select(side => data.PadAt(side) + data.BorderAt(side)).ToArray();
+				// a glyph label padded on both sides that its record does not centre lays its glyph out from its padding (07's "#" header cell);
+				// a box keeps it centred (04's "#" cells), and so does an unpadded badge (07's done-step "✓" circles)
+				box.GlyphAtStart = data.Kind == nameof(ElementKind.Label) && data.Justify != "center" && data.PadAt(1) > 0f && data.PadAt(3) > 0f;
 			}
 
 			return box;
