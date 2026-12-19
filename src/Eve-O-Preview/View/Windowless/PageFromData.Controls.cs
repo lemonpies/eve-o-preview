@@ -21,7 +21,7 @@ namespace EveOPreview.View.Windowless
 			return data != null && Enum.TryParse(data.State, out ElementStates states) && (states & state) != 0;
 		}
 
-		private static bool HasClass(ElementData data, string name)
+		internal static bool HasClass(ElementData data, string name)
 		{
 			return data?.Classes != null && data.Classes.Split(' ').Contains(name);
 		}

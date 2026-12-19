@@ -337,6 +337,18 @@ namespace EveOPreview.View.Windowless.Pages
 								this._typedNames[key] = name.TextValue;
 							}
 						};
+						// Enter with a name typed reads it (the canvas hands Enter to the field: Elements.TextField EnterPressed); with none it
+						// goes on to the dialog
+						name.EnterPressed = () =>
+						{
+							if (string.IsNullOrWhiteSpace(name.TextValue))
+							{
+								return false;
+							}
+
+							this.NameTyped?.Invoke(row.Id, row.Tenant, name.TextValue.Trim());
+							return true;
+						};
 						name.Box.KeyDown += (sender, e) =>
 						{
 							if (e.KeyCode == Keys.Enter && !string.IsNullOrWhiteSpace(name.TextValue))
@@ -417,6 +429,13 @@ namespace EveOPreview.View.Windowless.Pages
 			TextFieldElement box = this.States.Built.Elements.Values.OfType<TextFieldElement>().FirstOrDefault(e => !(e is NumberBoxElement));
 			if (box != null)
 			{
+				// Enter reads the typed path (the canvas hands Enter to the field: Elements.TextField EnterPressed), the dialog stays
+				box.EnterPressed = () =>
+				{
+					this._path = box.TextValue ?? string.Empty;
+					this.FileChosen?.Invoke(this._path);
+					return true;
+				};
 				box.Box.KeyDown += (sender, e) =>
 				{
 					if (e.KeyCode == Keys.Enter)
@@ -465,6 +484,12 @@ namespace EveOPreview.View.Windowless.Pages
 				box.TextValue = string.Empty;
 			}
 
+			// Enter adds the typed name (the canvas hands Enter to the field: Elements.TextField EnterPressed), the dialog stays
+			box.EnterPressed = () =>
+			{
+				Add();
+				return true;
+			};
 			box.Box.KeyDown += (sender, e) =>
 			{
 				if (e.KeyCode == Keys.Enter)

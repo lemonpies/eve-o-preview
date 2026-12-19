@@ -320,12 +320,15 @@ namespace EveOPreview.View.Windowless
 			}
 		}
 
-		/// <summary>The wheel turned over a logical point: the element under it, or the first above it that scrolls.</summary>
+		/// <summary>
+		/// The wheel turned over a logical point: the element under it, or the first live one above it that scrolls. A disabled element under the
+		/// pointer (a row's greyed button or tick) hands the wheel on to the list or body it stands in, as the browser scrolls under it
+		/// </summary>
 		public bool PointerWheel(PointF point, int delta)
 		{
-			for (Element walk = this.LiveHit(point); walk != null; walk = walk.Parent)
+			for (Element walk = this.HitTest(point); walk != null; walk = walk.Parent)
 			{
-				if (walk.Wheel(delta))
+				if (walk.IsLive && walk.Wheel(delta))
 				{
 					this._pointerAt = point;
 					this.Rehover();

@@ -50,6 +50,13 @@ namespace EveOPreview.View.Windowless
 		/// </summary>
 		public string Names { get; set; }
 
+		/// <summary>
+		/// The text of the row's name label: its one text node of the class tx inside a cell (03's Character cell, 04's Members name cell),
+		/// user data given with the row, so the row's first layout shows it (no pass with the record's sample name first: 1256 C3); null, or
+		/// a row whose template has no one such node: the record's own
+		/// </summary>
+		public string NameText { get; set; }
+
 		public IReadOnlyList<string> Cells { get; }
 
 		/// <summary>
@@ -541,6 +548,14 @@ namespace EveOPreview.View.Windowless
 					}
 				}
 			}
+
+			// The name label's text, where the row gives one and its cells hold one name label (TableRow.NameText)
+			List<ElementData> nameLabels = row.NameText == null ? null
+				: copy.Children.SelectMany(c => c.Descendants()).Where(d => d.Text != null && PageFromData.HasClass(d, "tx")).Take(2).ToList();
+			if (nameLabels?.Count == 1)
+			{
+				this._states.Canvas.SetNodeText(nameLabels[0].Name, row.NameText);
+			}
 		}
 
 		// The row's elements: kept while its template stays, else made again (its controls' state and the focus carried over: CarryOver)
@@ -562,11 +577,19 @@ namespace EveOPreview.View.Windowless
 				PageFromData.Add(next.Row, cell, built, this._states.Texts, this._states.Canvas.Language);
 			}
 
-			foreach (KeyValuePair<Element, LayoutLink> link in built.Links.Where(l => !before.Contains(l.Key)).ToList())
+			// The parts in the copy's document order (a node's own elements in the row's tree order), never in the links' order: a dictionary
+			// that lost entries hands them out in another order, and a cell's first label was a badge's, not its name's (1256 B2)
+			List<ElementData> nodes = copy.Descendants().ToList();
+			Dictionary<string, int> document = nodes.Select((d, i) => (d.Name, i)).ToDictionary(p => p.Name, p => p.i, StringComparer.Ordinal);
+			Dictionary<Element, int> tree = TableRows.Below(next.Row).Select((e, i) => (e, i)).ToDictionary(p => p.e, p => p.i);
+			foreach (KeyValuePair<Element, LayoutLink> link in built.Links.Where(l => !before.Contains(l.Key))
+				.OrderBy(l => l.Value.Node != null && document.TryGetValue(l.Value.Node, out int at) ? at : int.MaxValue)
+				.ThenBy(l => tree.TryGetValue(l.Key, out int at) ? at : int.MaxValue)
+				.ToList())
 			{
 				next.Parts.Add((link.Key, link.Value.Node));
 				built.Links.Remove(link.Key);
-				if (link.Key is LabelElement label && copy.Descendants().Any(d => d.Name == link.Value.Node && d.Text != null))
+				if (link.Key is LabelElement label && link.Value.Node != null && document.TryGetValue(link.Value.Node, out int node) && nodes[node].Text != null)
 				{
 					label.UserData = true;
 				}

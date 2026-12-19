@@ -283,11 +283,13 @@ namespace EveOPreview.View.Windowless.Pages
 			this.WireRows();
 		}
 
-		// A row: its key, its kind (offline) and its statuses: its badge, and the App tag on an application window's row
+		// A row: its key, its name (shown from its first layout), its kind (offline) and its statuses: its badge, and the App tag on an
+		// application window's row
 		private static TableRow TableRowOf(CharacterEntry entry)
 		{
 			return new TableRow(entry.Title)
 			{
+				NameText = entry.Name,
 				Offline = !entry.Online,
 				Statuses = entry.Application ? new[] { CharactersPage.AppRow, entry.Online ? CharactersPage.OnlineRow : CharactersPage.OfflineRow }
 					: new[] { entry.Online ? CharactersPage.OnlineRow : CharactersPage.OfflineRow },
@@ -379,6 +381,12 @@ namespace EveOPreview.View.Windowless.Pages
 					{
 						this._labelTyped.Add(title);
 					}
+				};
+				// Enter commits (the canvas hands it to the field: it never reaches the box's KeyDown, Elements.TextField EnterPressed)
+				label.EnterPressed = () =>
+				{
+					this.CommitLabel(title, label);
+					return true;
 				};
 				label.Box.KeyDown += (sender, e) =>
 				{

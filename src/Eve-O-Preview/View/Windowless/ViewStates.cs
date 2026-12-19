@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using EveOPreview.View.Windowless.Layout;
-using Newtonsoft.Json;
 
 namespace EveOPreview.View.Windowless
 {
@@ -556,29 +555,26 @@ namespace EveOPreview.View.Windowless
 		/// <summary>A view's own copy, which the states lay out with their tables' runtime rows (the recorded view stays as it was read).</summary>
 		internal static ViewData Copy(ViewData view)
 		{
-			ViewData copy = JsonConvert.DeserializeObject<ViewData>(JsonConvert.SerializeObject(view, ViewStates.RecordedOnly));
+			ViewData copy = RecordCopy.Of(view);
 			copy.Page = view.Page;
 			copy.SizedBy = view.SizedBy;
 			copy.Root.Link(null);
 			return copy;
 		}
 
-		/// <summary>A record's own copy (a table row's template, TableRows): its recorded members only, as LayoutData.Parse reads them.</summary>
-		internal static T Copy<T>(T record)
+		/// <summary>
+		/// A record's own copy (a table row's template, TableRows): its recorded members only, as LayoutData.Parse reads them (RecordCopy:
+		/// what Parse works out after reading, the links up and a collapsed table's cell borders, is worked out again on the copy)
+		/// </summary>
+		internal static ElementData Copy(ElementData record)
 		{
-			return JsonConvert.DeserializeObject<T>(JsonConvert.SerializeObject(record, ViewStates.RecordedOnly));
+			return RecordCopy.Of(record);
 		}
 
-		// Only the members the record file holds ([JsonProperty]): what LayoutData.Parse works out after reading (the links up, a collapsed
-		// table's cell borders) is worked out again on the copy, and a member worked out from others is never written
-		private static readonly JsonSerializerSettings RecordedOnly = new JsonSerializerSettings { ContractResolver = new RecordedMembers() };
-
-		private sealed class RecordedMembers : Newtonsoft.Json.Serialization.DefaultContractResolver
+		/// <summary>A text record's own copy (RecordCopy).</summary>
+		internal static TextData Copy(TextData record)
 		{
-			protected override IList<Newtonsoft.Json.Serialization.JsonProperty> CreateProperties(Type type, MemberSerialization memberSerialization)
-			{
-				return base.CreateProperties(type, MemberSerialization.OptIn);
-			}
+			return RecordCopy.Of(record);
 		}
 	}
 }

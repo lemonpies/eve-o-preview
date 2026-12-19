@@ -127,7 +127,7 @@ namespace EveOPreview.View.Windowless.Layout
 			float insets = FloorFlow.Insets(column, false);
 			float spacing = insets + flow.Select((c, i) => FloorFlow.MarginsOf(c, false) + (i > 0 ? gap : 0f)).Sum();
 			float content = spacing + flow.Sum(c => c.Grow > 0f ? FloorFlow.Intrinsic(c) : c.Box.Height);
-			float height = given ?? (FloorFlow.FixedHeight(column) ?? Math.Max(content, ElementData.Px(column.MinH) ?? 0f));
+			float height = given ?? FloorFlow.FixedHeight(column) ?? FloorFlow.Capped(column, Math.Max(content, ElementData.Px(column.MinH) ?? 0f));
 			float free = height - content;
 			List<ElementData> growing = flow.Where(c => c.Grow > 0f).ToList();
 			float growth = growing.Sum(c => c.Grow);
@@ -167,7 +167,7 @@ namespace EveOPreview.View.Windowless.Layout
 			List<ElementData> flow = row.Children.Where(c => !c.IsAbsolute).ToList();
 			float inner = flow.Select(c => (FloorFlow.StretchesDown(row, c) ? FloorFlow.Intrinsic(c) : c.Box.Height) + FloorFlow.MarginsOf(c, false)).DefaultIfEmpty(0f).Max();
 			float insets = FloorFlow.Insets(row, false);
-			float height = FloorFlow.FixedHeight(row) ?? Math.Max(inner + insets, ElementData.Px(row.MinH) ?? 0f);
+			float height = FloorFlow.FixedHeight(row) ?? FloorFlow.Capped(row, Math.Max(inner + insets, ElementData.Px(row.MinH) ?? 0f));
 			FloorFlow.Down(row, height);
 		}
 
@@ -334,8 +334,8 @@ namespace EveOPreview.View.Windowless.Layout
 		}
 
 		// The border-box height a box's own content needs: a fixed height; a column's children stacked (its growing ones at theirs); a row's
-		// tallest child (a stretched one at its own); an empty box its padding and border; any other box (a text, an icon, a wrap) as drawn,
-		// unless a row stretches it, which is never worked out here
+		// tallest child (a stretched one at its own), either no taller than its box where it is a framed list's scroll body (Capped); an empty
+		// box its padding and border; any other box (a text, an icon, a wrap) as drawn, unless a row stretches it, which is never worked out here
 		private static float Intrinsic(ElementData box)
 		{
 			float? fixedHeight = FloorFlow.FixedHeight(box);
@@ -350,13 +350,13 @@ namespace EveOPreview.View.Windowless.Layout
 			{
 				float gap = box.Gap?[0] ?? 0f;
 				float stacked = FloorFlow.Insets(box, false) + flow.Select((c, i) => (c.Grow > 0f ? FloorFlow.Intrinsic(c) : c.Box.Height) + FloorFlow.MarginsOf(c, false) + (i > 0 ? gap : 0f)).Sum();
-				return Math.Max(stacked, min);
+				return FloorFlow.Capped(box, Math.Max(stacked, min));
 			}
 
 			if (FloorFlow.IsRow(box))
 			{
 				float tallest = flow.Select(c => (FloorFlow.StretchesDown(box, c) ? FloorFlow.Intrinsic(c) : c.Box.Height) + FloorFlow.MarginsOf(c, false)).DefaultIfEmpty(0f).Max();
-				return Math.Max(tallest + FloorFlow.Insets(box, false), min);
+				return FloorFlow.Capped(box, Math.Max(tallest + FloorFlow.Insets(box, false), min));
 			}
 
 			if (box.Children.Count == 0 && box.Text == null && box.Icon == null)
@@ -450,6 +450,12 @@ namespace EveOPreview.View.Windowless.Layout
 		}
 
 		private static float? FixedHeight(ElementData box) => box.Parent == null ? null : ElementData.Px(box.SpecH);
+
+		// A height a box's content needs, no taller than the box where it is a framed list's clipping body (PageFromData.ScrollsInFrame: 03's,
+		// 04's and 07's .tscroll, a ScrollBoxElement), which scrolls its table inside it: as tall as its rows it had nothing left to scroll while
+		// a box of the window was taken out or put in (1256 B1). Rows that fit keep their own height, as before; its parent's flow still gives it
+		// a height (SetHeight)
+		private static float Capped(ElementData box, float height) => PageFromData.ScrollsInFrame(box) ? Math.Min(height, box.Box.Height) : height;
 
 		private static float MarginsOf(ElementData box, bool horizontal)
 		{
