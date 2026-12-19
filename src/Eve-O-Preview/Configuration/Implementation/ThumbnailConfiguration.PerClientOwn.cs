@@ -14,7 +14,7 @@ namespace EveOPreview.Configuration.Implementation
 	sealed partial class ThumbnailConfiguration
 	{
 		// The character's opacity, in percent (ThumbnailLimits.OpacityMin to OpacityMax)
-		[JsonProperty("PerClientOpacity", Order = 923)]
+		[JsonProperty("PerClientOpacity", Order = 3010)]
 		public Dictionary<string, int> PerClientOpacity
 		{
 			get => field ??= new Dictionary<string, int>();
@@ -27,7 +27,7 @@ namespace EveOPreview.Configuration.Implementation
 		}
 
 		// The character's zoom factor (ThumbnailLimits.ZoomFactorMin to ZoomFactorMax)
-		[JsonProperty("PerClientZoomFactor", Order = 924)]
+		[JsonProperty("PerClientZoomFactor", Order = 3011)]
 		public Dictionary<string, int> PerClientZoomFactor
 		{
 			get => field ??= new Dictionary<string, int>();
@@ -40,7 +40,7 @@ namespace EveOPreview.Configuration.Implementation
 		}
 
 		// The character's preview leaves out its custom label (a title maps to true)
-		[JsonProperty("PerClientHideLabel", Order = 925)]
+		[JsonProperty("PerClientHideLabel", Order = 3017)]
 		public Dictionary<string, bool> PerClientHideLabel
 		{
 			get => field ??= new Dictionary<string, bool>();
@@ -53,7 +53,7 @@ namespace EveOPreview.Configuration.Implementation
 		}
 
 		// The character's preview draws no active client highlight while it is the active client (a title maps to true)
-		[JsonProperty("PerClientHideHighlight", Order = 926)]
+		[JsonProperty("PerClientHideHighlight", Order = 3018)]
 		public Dictionary<string, bool> PerClientHideHighlight
 		{
 			get => field ??= new Dictionary<string, bool>();
@@ -66,7 +66,7 @@ namespace EveOPreview.Configuration.Implementation
 		}
 
 		// The status bleeds the character does not show: names of GameLogFeature members, one per status
-		[JsonProperty("PerClientRefusedBleeds", Order = 927)]
+		[JsonProperty("PerClientRefusedBleeds", Order = 3020)]
 		public Dictionary<string, List<string>> PerClientRefusedBleeds
 		{
 			get => field ??= new Dictionary<string, List<string>>();

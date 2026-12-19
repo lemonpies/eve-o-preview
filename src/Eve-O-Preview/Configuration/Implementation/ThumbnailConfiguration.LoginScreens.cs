@@ -9,7 +9,7 @@ namespace EveOPreview.Configuration.Implementation
 	sealed partial class ThumbnailConfiguration
 	{
 		// Written only when something is listed. A profile without it (an older one) lists nothing
-		[JsonProperty("LoginScreenCharacters", Order = 219)]
+		[JsonProperty("LoginScreenCharacters", Order = 1017)]
 		public List<string> LoginScreenCharacters { get; set; } = new List<string>();
 
 		public bool ShouldSerializeLoginScreenCharacters() => (this.LoginScreenCharacters != null) && (this.LoginScreenCharacters.Count > 0);
