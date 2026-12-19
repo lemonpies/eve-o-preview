@@ -38,10 +38,19 @@ namespace EveOPreview.View.Windowless.Pages
 			this.Markers.TabChanged = this.ShowTab;
 			this.Settings.OpenDummyClicked = this.OpenDummy;
 			this.Markers.OpenDummyClicked = this.OpenDummy;
-			this.Settings.OtherSettingsClicked = () => this.OpenDialog(PreviewsDialog.OtherSettings);
-			this.Settings.MouseActionListClicked = () => this.OpenDialog(PreviewsDialog.MouseOnPreviews);
-			this.Settings.CustomLogFolderClicked = () => this.OpenDialog(PreviewsDialog.CustomLogFolder);
+			PreviewsTabs.BindDialogs(this.Settings, () => this.Owner, () => this.DialogOpening);
 			this.ShowTab(0);
+		}
+
+		/// <summary>
+		/// Other settings…, Mouse action list… and Custom log folder… of a Preview settings tab open their dialogs over their owner window, modal, in the
+		/// tab's language, each given its values as it opens (the page's tabs, and the setup wizard's Step 5 that draws the tab again)
+		/// </summary>
+		internal static void BindDialogs(PreviewsPage settings, Func<Form> owner, Func<Action<PreviewsDialog>> opening)
+		{
+			settings.OtherSettingsClicked = () => PreviewsTabs.OpenDialog(settings.Canvas.Language, PreviewsDialog.OtherSettings, owner(), opening());
+			settings.MouseActionListClicked = () => PreviewsTabs.OpenDialog(settings.Canvas.Language, PreviewsDialog.MouseOnPreviews, owner(), opening());
+			settings.CustomLogFolderClicked = () => PreviewsTabs.OpenDialog(settings.Canvas.Language, PreviewsDialog.CustomLogFolder, owner(), opening());
 		}
 
 		/// <summary>Tab 1, Preview settings.</summary>
@@ -115,11 +124,7 @@ namespace EveOPreview.View.Windowless.Pages
 				return;
 			}
 
-			DialogWindow dialog = new DialogWindow(string.Empty, DialogKind.Message, IconName.Cycle);
-			dialog.DialogCanvas.Language = this.SettingsCanvas.Language;
-			PreviewsDummyWindow dummy = PreviewsDummyWindow.Host(dialog, PreviewsPage.Data.View(PreviewsTabs.DummyView));
-			dummy.CloseClicked = dialog.Close;
-			dummy.CloseXClicked = dialog.Close;
+			DialogWindow dialog = PreviewsTabs.NewDummy(this.SettingsCanvas.Language, out PreviewsDummyWindow dummy);
 			dialog.FormClosed += (sender, e) =>
 			{
 				if (ReferenceEquals(this.DummyDialog, dialog))
@@ -127,8 +132,6 @@ namespace EveOPreview.View.Windowless.Pages
 					this.Dummy = null;
 					this.DummyDialog = null;
 				}
-
-				dialog.Dispose();
 			};
 			this.Dummy = dummy;
 			this.DummyDialog = dialog;
@@ -136,13 +139,29 @@ namespace EveOPreview.View.Windowless.Pages
 			dialog.ShowBeside(this.Owner);
 		}
 
-		// A dialog over the window, modal, from its factory in the window's language
-		private void OpenDialog(Func<string, LayoutTexts, PreviewsDialog> make)
+		/// <summary>
+		/// A Dummy preview's window in a language, from the record's Dummy view, its Close and × closing it and the window disposed once closed
+		/// (the page's tabs, and the setup wizard's Step 5); the caller gives it its values and shows it beside its owner
+		/// </summary>
+		internal static DialogWindow NewDummy(string language, out PreviewsDummyWindow dummy)
 		{
-			using (PreviewsDialog dialog = make(this.SettingsCanvas.Language, null))
+			DialogWindow dialog = new DialogWindow(string.Empty, DialogKind.Message, IconName.Cycle);
+			dialog.DialogCanvas.Language = language;
+			PreviewsDummyWindow made = PreviewsDummyWindow.Host(dialog, PreviewsPage.Data.View(PreviewsTabs.DummyView));
+			made.CloseClicked = dialog.Close;
+			made.CloseXClicked = dialog.Close;
+			dialog.FormClosed += (sender, e) => dialog.Dispose();
+			dummy = made;
+			return dialog;
+		}
+
+		// A dialog over its owner window, modal, from its factory in a language, given its values as it opens
+		private static void OpenDialog(string language, Func<string, LayoutTexts, PreviewsDialog> make, Form owner, Action<PreviewsDialog> opening)
+		{
+			using (PreviewsDialog dialog = make(language, null))
 			{
-				this.DialogOpening?.Invoke(dialog);
-				dialog.Dialog.ShowOver(this.Owner);
+				opening?.Invoke(dialog);
+				dialog.Dialog.ShowOver(owner);
 			}
 		}
 

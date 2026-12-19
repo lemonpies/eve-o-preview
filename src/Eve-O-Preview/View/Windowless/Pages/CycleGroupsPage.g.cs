@@ -49,16 +49,21 @@ namespace EveOPreview.View.Windowless.Pages
 
 		private readonly CheckBoxElement _hideMembersCheckBox;
 
+		private static LayoutData _alsoData;
+
+		private readonly IReadOnlyDictionary<string, string> _keys;
+
 		private bool _quiet;
 
-		private CycleGroupsPage(Canvas canvas, ViewData view, LayoutTexts texts)
+		private CycleGroupsPage(Canvas canvas, ViewData view, LayoutTexts texts, IReadOnlyDictionary<string, string> keys = null)
 		{
 			this.Canvas = canvas;
 			this.View = view;
+			this._keys = keys;
 			this._texts = texts ?? LayoutPass.LocaleText;
 			this.States = ViewStates.Build(canvas, CycleGroupsPage.StateViews(view), view.Name, this._texts);
 			this.Built = this.States.Built;
-			this.Members = this.States.Table("tbox");
+			this.Members = this.States.Table(this.Key("tbox"));
 			this._newButton = this.Find<ButtonElement>("btn.sm.pri:b53f9d0fe6");
 			this._importButton = this.Find<ButtonElement>("btn.sm:4834caf8f5");
 			this._moveGroupUpButton = this.Find<ButtonElement>("btn.ico-xs@f6fdbe48dc#0");
@@ -77,8 +82,14 @@ namespace EveOPreview.View.Windowless.Pages
 			this._hideMembersCheckBox = this.Find<CheckBoxElement>("cb#1");
 			this._newButton.Clicked += (sender, e) => this.Raise(() => this.NewClicked?.Invoke());
 			this._importButton.Clicked += (sender, e) => this.Raise(() => this.ImportClicked?.Invoke());
-			this._moveGroupUpButton.Clicked += (sender, e) => this.Raise(() => this.MoveGroupUpClicked?.Invoke());
-			this._moveGroupDownButton.Clicked += (sender, e) => this.Raise(() => this.MoveGroupDownClicked?.Invoke());
+			if (this._moveGroupUpButton != null)
+			{
+				this._moveGroupUpButton.Clicked += (sender, e) => this.Raise(() => this.MoveGroupUpClicked?.Invoke());
+			}
+			if (this._moveGroupDownButton != null)
+			{
+				this._moveGroupDownButton.Clicked += (sender, e) => this.Raise(() => this.MoveGroupDownClicked?.Invoke());
+			}
 			this._duplicateButton.Clicked += (sender, e) => this.Raise(() => this.DuplicateClicked?.Invoke());
 			this._deleteButton.Clicked += (sender, e) => this.Raise(() => this.DeleteClicked?.Invoke());
 			this._forwardKeyKeyBox.HotkeyChanged += (sender, e) => this.Raise(() => this.ForwardKeyChanged?.Invoke(this._forwardKeyKeyBox.Hotkey));
@@ -179,6 +190,20 @@ namespace EveOPreview.View.Windowless.Pages
 			return new CycleGroupsPage(canvas, view ?? CycleGroupsPage.Data.View("page"), texts);
 		}
 
+		/// <summary>The record whose view draws the page's parts again (its spec's "# also" line), and that view.</summary>
+		internal const string AlsoRecord = "07-setup";
+
+		internal const string AlsoView = "wizard-3";
+
+		/// <summary>The keys that view gives the page's elements, by their own keys (null: it draws no such element).</summary>
+		internal static readonly IReadOnlyDictionary<string, string> AlsoKeys = new Dictionary<string, string>(StringComparer.Ordinal) { { "btn.ico-xs@f6fdbe48dc#0", null }, { "btn.ico-xs@f6fdbe48dc#1", null }, { "cb#0", "ck#0" }, { "cb#1", "ck#1" }, { "glist-rows", "glist" }, { "grid", "table" }, { "grow.alt@050de86c15", "grow-it.alt#0" }, { "grow@050de86c15#0", "grow-it#1" }, { "tbox", "igrid.has-sb" }, { "tscroll", "igrid-scroll" } };
+
+		/// <summary>Builds the page on the other record's view that draws its parts again (AlsoView), in the canvas's language.</summary>
+		internal static CycleGroupsPage BuildAlso(Canvas canvas, LayoutTexts texts = null)
+		{
+			return new CycleGroupsPage(canvas, (CycleGroupsPage._alsoData ??= LayoutData.Load(AlsoRecord)).View(AlsoView), texts, AlsoKeys);
+		}
+
 		/// <summary>Changes the page's boxes without raising its Actions (a refill, a value the presenter sets).</summary>
 		internal void Quietly(Action change)
 		{
@@ -208,14 +233,33 @@ namespace EveOPreview.View.Windowless.Pages
 		private T Find<T>(string key)
 			where T : Element
 		{
+			key = this.Key(key);
+			if (key == null)
+			{
+				return null;
+			}
+
 			return this.Built.Elements.TryGetValue(key, out Element element) && element is T found
 				? found
 				: throw new InvalidOperationException(DataName + " draws no " + typeof(T).Name + " " + key);
 		}
 
+		// The key the view built gives an element the page names by its own key: the same, or the key the other record's drawing gives it
+		// (BuildAlso; null: that drawing has none)
+		private string Key(string key)
+		{
+			return this._keys != null && this._keys.TryGetValue(key, out string other) ? other : key;
+		}
+
 		// The view built and the record's other drawn views of it (the main view and its states), each a state ViewStates shows
 		private static IReadOnlyList<ViewData> StateViews(ViewData view)
 		{
+			// the other record's drawing (BuildAlso) has no states of its own
+			if (view.Page != DataName)
+			{
+				return new[] { view };
+			}
+
 			string[] names = { "page" };
 			return new[] { view }.Concat(names.Where(name => name != view.Name).Select(name => CycleGroupsPage.Data.View(name))).ToList();
 		}

@@ -130,12 +130,17 @@ namespace EveOPreview.View.Windowless.Pages
 
 		private readonly DropDownElement _activeStyleDropDown;
 
+		private static LayoutData _alsoData;
+
+		private readonly IReadOnlyDictionary<string, string> _keys;
+
 		private bool _quiet;
 
-		private PreviewsPage(Canvas canvas, ViewData view, LayoutTexts texts)
+		private PreviewsPage(Canvas canvas, ViewData view, LayoutTexts texts, IReadOnlyDictionary<string, string> keys = null)
 		{
 			this.Canvas = canvas;
 			this.View = view;
+			this._keys = keys;
 			this._given = texts ?? LayoutPass.LocaleText;
 			this._texts = this.Swapped;
 			this.Built = PageFromData.Build(canvas, view, this._texts);
@@ -455,6 +460,20 @@ namespace EveOPreview.View.Windowless.Pages
 			return new PreviewsPage(canvas, view ?? PreviewsPage.Data.View("page"), texts);
 		}
 
+		/// <summary>The record whose view draws the page's parts again (its spec's "# also" line), and that view.</summary>
+		internal const string AlsoRecord = "07-setup";
+
+		internal const string AlsoView = "wizard-5";
+
+		/// <summary>The keys that view gives the page's elements, by their own keys (null: it draws no such element).</summary>
+		internal static readonly IReadOnlyDictionary<string, string> AlsoKeys = new Dictionary<string, string>(StringComparer.Ordinal) { { "btn:c3c9225b03", "btn:434becc778" }, { "ck#0", "ck.nw#0" }, { "ck#1", "ck.nw#1" }, { "ck#10", "ck.nw#10" }, { "ck#11", "ck.nw#11" }, { "ck#12", "ck.nw#12" }, { "ck#2", "ck.nw#2" }, { "ck#3", "ck.nw#3" }, { "ck#4", "ck.nw#4" }, { "ck#5", "ck.nw#5" }, { "ck#6", "ck.nw#6" }, { "ck#7", "ck.nw#7" }, { "ck#8", "ck.nw#8" }, { "ck#9", "ck.nw#9" }, { "ck@1d0c8304ba", "ck.nw@1d0c8304ba" }, { "ck@616ae7c8fd", "ck.nw@616ae7c8fd" }, { "ck@6463020d7a", "ck.nw@6463020d7a" }, { "tab-dummy", "btn.sm" } };
+
+		/// <summary>Builds the page on the other record's view that draws its parts again (AlsoView), in the canvas's language.</summary>
+		internal static PreviewsPage BuildAlso(Canvas canvas, LayoutTexts texts = null)
+		{
+			return new PreviewsPage(canvas, (PreviewsPage._alsoData ??= LayoutData.Load(AlsoRecord)).View(AlsoView), texts, AlsoKeys);
+		}
+
 		/// <summary>Changes the page's boxes without raising its Actions (a refill, a value the presenter sets).</summary>
 		internal void Quietly(Action change)
 		{
@@ -484,9 +503,22 @@ namespace EveOPreview.View.Windowless.Pages
 		private T Find<T>(string key)
 			where T : Element
 		{
+			key = this.Key(key);
+			if (key == null)
+			{
+				return null;
+			}
+
 			return this.Built.Elements.TryGetValue(key, out Element element) && element is T found
 				? found
 				: throw new InvalidOperationException(DataName + " draws no " + typeof(T).Name + " " + key);
+		}
+
+		// The key the view built gives an element the page names by its own key: the same, or the key the other record's drawing gives it
+		// (BuildAlso; null: that drawing has none)
+		private string Key(string key)
+		{
+			return this._keys != null && this._keys.TryGetValue(key, out string other) ? other : key;
 		}
 
 		// The texts the page swaps by state (the spec's texts rows): an element shows the text its state names, every other text as given

@@ -69,9 +69,12 @@ namespace EveOPreview.Configuration
 		// holds, the thumbnail manager saves no placed preview's spot. A default member, like the one above
 		bool IsFirstStartDefaultUntouched() => false;
 		// The wizard's opt-out of the AppData default (profiles next to the exe, "portable"): copies the profiles now in use to the Profiles
-		// folder next to the exe and writes the marker file there; it takes effect at the next start. Refused, with nothing changed, when
-		// that folder already holds EVE-O files or cannot be written. A default member: implementations without the choice refuse
-		Implementation.PortableResult EnablePortable() => Implementation.PortableResult.ExeFolderNotWritable;
+		// folder next to the exe and writes the marker file there; the running EVE-O switches there at once. Refused, with nothing changed,
+		// when that folder cannot be written, or holds EVE-O files already and the player didn't say to replace them (replace: they are
+		// deleted first). A default member: implementations without the choice refuse
+		Implementation.PortableResult EnablePortable(bool replace = false) => Implementation.PortableResult.ExeFolderNotWritable;
+		// The profiles already in the Profiles folder next to the exe, by name (a default member: none)
+		IReadOnlyList<string> PortableProfileNames() => Array.Empty<string>();
 		IReadOnlyList<string> GetProfileNames();
 		bool CreateProfile(string name);
 		bool DuplicateProfile(string name);

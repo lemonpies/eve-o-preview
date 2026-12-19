@@ -56,19 +56,6 @@ namespace EveOPreview.Presenters
 			}
 		}
 
-		// The setup wizard's message of the same (its own approved row, wizard-15, is the wizard's task)
-		private void ShowProfileHotkeysTaken(string profileName, IThumbnailConfiguration configuration)
-		{
-			List<string> taken = this.ProfileHotkeysTakenBy(profileName, configuration)
-				.Select(item => MainFormPresenter.ProfileHotkeyText("TakenItem", "{0} (switches to \"{1}\")", item.Key, item.Profile)).ToList();
-			if (taken.Count > 0)
-			{
-				this.View.ShowMessage(MainFormPresenter.ProfileHotkeyText("TakenByProfile",
-					"Profile \"{0}\" uses keys that switch to other profiles: {1}. While it is active, those keys do its own work, and those profile hotkeys don't work.",
-					profileName, string.Join(", ", taken)));
-			}
-		}
-
 		// The other profile a key already switches to, or null
 		private string ProfileSwitchedToBy(Keys hotkey, string profileName)
 		{

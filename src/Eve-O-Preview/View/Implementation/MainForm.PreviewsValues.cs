@@ -1,6 +1,8 @@
 using System;
+using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
+using System.Linq;
 using EveOPreview.Configuration;
 using EveOPreview.Configuration.Implementation;
 using EveOPreview.View.Controls;
@@ -125,11 +127,13 @@ namespace EveOPreview.View
 			this.ShowPreviewsValues();
 		}
 
-		// Tab 1 shows the window's values, raising nothing (a refill)
+		// Tab 1 and the setup wizard's Step 5 while it shows: both show what the window keeps
+		private IEnumerable<PreviewsPage> PreviewsSettingsPages => new[] { this._previewsTabs?.Settings, this._wizardPreviews }.Where(page => page != null);
+
+		// Tab 1 shows the window's values, raising nothing (a refill), and the setup wizard's Step 5 while it shows
 		private void ShowPreviewsValues()
 		{
-			PreviewsPage page = this._previewsTabs?.Settings;
-			if (page == null || this._showingPreviewsValues)
+			if (this._showingPreviewsValues)
 			{
 				return;
 			}
@@ -137,39 +141,47 @@ namespace EveOPreview.View
 			this._showingPreviewsValues = true;
 			try
 			{
-				this.ShowPreviewsSize(page);
-				page.SetChecked("ck#0", this._preventPreviews);
-				page.SetColor("sw", this._preventPreviewColor);
-				page.SetPickedFile(this._preventPreviewImage);
-				page.SetChecked("ck@616ae7c8fd", this._showThumbnailFrames);
-				page.SetChecked("ck#1", this._showThumbnailsAlwaysOnTop);
-				page.SetChecked("ck#2", this._hideActiveClientThumbnail);
-				page.SetChecked("ck#3", this._hideThumbnailsOnLostFocus);
-				page.SetChecked("ck#4", this._enablePerClientThumbnailLayouts);
-				page.SetChecked("ck#5", this._enableClientLayoutTracking);
-				page.SetChecked("ck#6", this._lockThumbnailLocation);
-				page.SetChecked("ck#7", this._enableThumbnailSnap);
-				page.SetChecked("ck#8", this._thumbnailSnapToGrid);
-				page.SetChecked("ck#9", this._enableThumbnailZoom);
-				page.SetChoice("cmb#0", this._thumbnailZoomFactor - PreviewsPage.ZoomFirst);
-				page.SetChoice("cmb#1", (int)this._thumbnailZoomAnchor);
-				this.ShowLabelRow(page, "c0a090d1b6", "ck#10", this._showThumbnailOverlays, this._overlayLabel.Font, this._overlayLabel.Fore, this._overlayLabel.Outline, this._overlayLabel.OutlineSize, (int)this._overlayLabelAnchor);
-				this.ShowLabelRow(page, "cc5da38f01", "ck#11", this._gameLogChoices.SystemName, this._systemNameLabel.Font, this._systemNameLabel.Fore, this._systemNameLabel.Outline, this._systemNameLabel.OutlineSize, (int)this._systemNameLabel.Anchor);
-				this.ShowLabelRow(page, "74341e3c27", "ck#12", this._clientLabel.Enabled, this._clientLabel.Font, this._clientLabel.Fore, this._clientLabel.Outline, this._clientLabel.OutlineSize, (int)this._clientLabel.Anchor);
-				page.SetChecked("ck@1d0c8304ba", this._enableActiveClientHighlight);
-				page.SetSlider("sl@b7152342a2#1", ThumbnailLimits.ActiveClientHighlightThicknessMin, ThumbnailLimits.ActiveClientHighlightThicknessMax, this._activeClientHighlightThickness);
-				page.SetChoice("cmb@b7152342a2", (int)this._activeClientOutlineStyle);
-				page.SetColor("sw@1d0c8304ba", this._activeClientHighlightColor);
-				page.SetChecked("ck@6463020d7a", this._gameLogChoices.Enabled);
-				page.SetSlider("sl@f1dc927c9e", ThumbnailLimits.GameLogIconSizePercentMin, ThumbnailLimits.GameLogIconSizePercentMax, this._gameLogChoices.IconSizePercent);
-				page.SetChoice("cmb@f1dc927c9e", (int)this._gameLogChoices.IconAnchor);
-				page.SetChoice("cmb@6463020d7a", (int)this._cycleGroupIndicatorAnchor);
-				this._previewsTabs.Markers.SetMarkersOn(this._gameLogChoices.Enabled);
+				foreach (PreviewsPage page in this.PreviewsSettingsPages.ToList())
+				{
+					this.ShowPreviewsValues(page);
+				}
 			}
 			finally
 			{
 				this._showingPreviewsValues = false;
 			}
+		}
+
+		private void ShowPreviewsValues(PreviewsPage page)
+		{
+			this.ShowPreviewsSize(page);
+			page.SetChecked("ck#0", this._preventPreviews);
+			page.SetColor("sw", this._preventPreviewColor);
+			page.SetPickedFile(this._preventPreviewImage);
+			page.SetChecked("ck@616ae7c8fd", this._showThumbnailFrames);
+			page.SetChecked("ck#1", this._showThumbnailsAlwaysOnTop);
+			page.SetChecked("ck#2", this._hideActiveClientThumbnail);
+			page.SetChecked("ck#3", this._hideThumbnailsOnLostFocus);
+			page.SetChecked("ck#4", this._enablePerClientThumbnailLayouts);
+			page.SetChecked("ck#5", this._enableClientLayoutTracking);
+			page.SetChecked("ck#6", this._lockThumbnailLocation);
+			page.SetChecked("ck#7", this._enableThumbnailSnap);
+			page.SetChecked("ck#8", this._thumbnailSnapToGrid);
+			page.SetChecked("ck#9", this._enableThumbnailZoom);
+			page.SetChoice("cmb#0", this._thumbnailZoomFactor - PreviewsPage.ZoomFirst);
+			page.SetChoice("cmb#1", (int)this._thumbnailZoomAnchor);
+			this.ShowLabelRow(page, "c0a090d1b6", "ck#10", this._showThumbnailOverlays, this._overlayLabel.Font, this._overlayLabel.Fore, this._overlayLabel.Outline, this._overlayLabel.OutlineSize, (int)this._overlayLabelAnchor);
+			this.ShowLabelRow(page, "cc5da38f01", "ck#11", this._gameLogChoices.SystemName, this._systemNameLabel.Font, this._systemNameLabel.Fore, this._systemNameLabel.Outline, this._systemNameLabel.OutlineSize, (int)this._systemNameLabel.Anchor);
+			this.ShowLabelRow(page, "74341e3c27", "ck#12", this._clientLabel.Enabled, this._clientLabel.Font, this._clientLabel.Fore, this._clientLabel.Outline, this._clientLabel.OutlineSize, (int)this._clientLabel.Anchor);
+			page.SetChecked("ck@1d0c8304ba", this._enableActiveClientHighlight);
+			page.SetSlider("sl@b7152342a2#1", ThumbnailLimits.ActiveClientHighlightThicknessMin, ThumbnailLimits.ActiveClientHighlightThicknessMax, this._activeClientHighlightThickness);
+			page.SetChoice("cmb@b7152342a2", (int)this._activeClientOutlineStyle);
+			page.SetColor("sw@1d0c8304ba", this._activeClientHighlightColor);
+			page.SetChecked("ck@6463020d7a", this._gameLogChoices.Enabled);
+			page.SetSlider("sl@f1dc927c9e", ThumbnailLimits.GameLogIconSizePercentMin, ThumbnailLimits.GameLogIconSizePercentMax, this._gameLogChoices.IconSizePercent);
+			page.SetChoice("cmb@f1dc927c9e", (int)this._gameLogChoices.IconAnchor);
+			page.SetChoice("cmb@6463020d7a", (int)this._cycleGroupIndicatorAnchor);
+			this._previewsTabs?.Markers.SetMarkersOn(this._gameLogChoices.Enabled);
 		}
 
 		private bool _showingPreviewsValues;
@@ -358,14 +370,14 @@ namespace EveOPreview.View
 				return this.PreviewsPickerSeam(dialog);
 			}
 
-			dialog.ShowOver((System.Windows.Forms.Form)this._overlayLentTo ?? this);
+			dialog.ShowOver(this.ModalWindowToOpenOver(null) ?? this);
 			return dialog.Answer;
 		}
 
 		// Choose…: Windows' file picker (B18); a pick is the setting, saved with the page's other values
 		private void ChoosePreventPreviewImage()
 		{
-			string picked = this.AskPreventPreviewImage(this, this._preventPreviewImage);
+			string picked = this.AskPreventPreviewImage(this.ModalWindowToOpenOver(null) ?? this, this._preventPreviewImage);
 			if (picked != null && !string.Equals(picked, this._preventPreviewImage, StringComparison.Ordinal))
 			{
 				this.PreviewsEdited(() => this._preventPreviewImage = picked);

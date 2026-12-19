@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Drawing;
 using System.IO;
 using System.Linq;
 using System.Windows.Forms;
@@ -13,9 +12,8 @@ namespace EveOPreview.View
 {
 	public partial class MainForm
 	{
-		// The import's view members kept from the old Profiles page: the Characters page and the setup wizard pick a file or a folder here,
-		// the old Setup page's Import configuration... opens the drawn Import... menu's two rows, and the Import Configuration window opens
-		// here
+		// The import's view members kept from the old Profiles page: a file or a folder is picked here, and the Import Configuration window
+		// opens here
 
 		// 06-1: one profile was imported; Yes (primary) activates it. The drawn question (README section 6) with its approved rows
 		public bool PromptUseImportedProfile(string profileName)
@@ -51,49 +49,6 @@ namespace EveOPreview.View
 				dialog.Description = this.TabText("ProfilesTabPage", "ImportFolderTitle", "Select a folder containing profiles (such as an EVE-APM profiles folder)");
 				return (this.ShowCommonDialog(dialog) == DialogResult.OK) ? dialog.SelectedPath : null;
 			}
-		}
-
-		internal ContextMenuStrip LastImportMenu { get; private set; }
-
-		// Test seam: shows the import menu in place of ContextMenuStrip.Show (null: shown under the button), so a test can open the menu of
-		// the Profiles page's Import button or of the Setup page's Import configuration button and no window is shown
-		internal Action<ContextMenuStrip, Button> ImportMenuShow = null;
-
-		// The old Setup page's Import configuration... (06 BM1): the Profiles page's Import... menu, its two drawn rows (Import from config
-		// file, Import automatically) with the same actions (ImportRowChosen)
-		private void HandleImportButtonClick(Button importButton)
-		{
-			this.LastImportMenu?.Dispose();
-			ContextMenuStrip menu = new ContextMenuStrip();
-			this.LastImportMenu = menu;
-			menu.Closed += (s, e) =>
-			{
-				if (System.Threading.SynchronizationContext.Current != null)
-				{
-					System.Threading.SynchronizationContext.Current.Post(_ => menu.Dispose(), null);
-				}
-				else
-				{
-					menu.Dispose();
-				}
-			};
-			string language = LocalizationExtensions.CurrentLanguage;
-			string[] rows = { ProfilesPage.Row("878cee4006", language), ProfilesPage.Row("1607416b55", language) };
-			for (int row = 0; row < rows.Length; row++)
-			{
-				int chosen = row;
-				ToolStripMenuItem item = new ToolStripMenuItem(rows[row]);
-				item.Click += (s, e) => this.ImportRowChosen(chosen);
-				menu.Items.Add(item);
-			}
-
-			if (this.ImportMenuShow != null)
-			{
-				this.ImportMenuShow(menu, importButton);
-				return;
-			}
-
-			menu.Show(importButton, new Point(0, importButton.Height));
 		}
 
 		// The import sources "Import automatically" found when there are several (06 B21, IP60), while its import runs; null otherwise

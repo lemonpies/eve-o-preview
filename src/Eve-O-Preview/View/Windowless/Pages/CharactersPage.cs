@@ -238,7 +238,7 @@ namespace EveOPreview.View.Windowless.Pages
 
 			// The refused key's line, hidden under the table until a key is refused or held (C9)
 			ElementData donor = ViewStates.Copy(LayoutData.Load(CharactersPage.LineRecord).View(CharactersPage.LineView).Elements.First(e => e.Key == CharactersPage.LineKey));
-			ElementData table = this.View.Elements.First(e => e.Key == "tbox@60b5f13c1d");
+			ElementData table = this.View.Elements.First(e => e.Key == this.Key("tbox@60b5f13c1d"));
 			TableRows.Move(donor, table.Box.X - donor.Box.X, 0f);
 			donor.BoxValues[2] = table.Box.Width;
 			donor.Link(null);
@@ -260,7 +260,7 @@ namespace EveOPreview.View.Windowless.Pages
 			this.WireRows();
 		}
 
-		private string KeyOf(string name) => this.View.Elements.First(e => e.Name == name).Key;
+		private string KeyOf(string name) => this.View.Elements.First(e => e.Name == this.Key(name)).Key;
 
 		// The rows the search leaves, in the table, the selection kept where it is still shown (else the first row: P27)
 		private void ShowRows(string keep)

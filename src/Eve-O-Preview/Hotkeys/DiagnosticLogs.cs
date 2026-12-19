@@ -56,6 +56,21 @@ namespace EveOPreview.UI.Hotkeys
 			return total;
 		}
 
+		// How many log files the folder holds now (its CSV files, the ones Delete the logs takes): 0 when it is not there or can't be listed
+		public static int LogCount(string folder)
+		{
+			try
+			{
+				return Directory.Exists(folder) ? Directory.GetFiles(folder, "*.csv").Length : 0;
+			}
+			// A folder that went away or can't be listed meanwhile (IOException, UnauthorizedAccessException): none counted, and the next look
+			// counts again
+			catch (Exception ex) when ((ex is IOException) || (ex is UnauthorizedAccessException))
+			{
+				return 0;
+			}
+		}
+
 		// Empties the folder of its CSV files (the logs and the copies CsvLog moved aside: .old.csv, .before-*.csv). The crash dump, the
 		// priority ledger and the animation marker are never in it. Returns how many files could not be deleted
 		public static int DeleteLogs(string folder)

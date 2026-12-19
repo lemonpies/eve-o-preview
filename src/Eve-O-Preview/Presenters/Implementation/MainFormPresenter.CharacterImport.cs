@@ -443,12 +443,7 @@ namespace EveOPreview.Presenters
 			this.SaveAppSettingsOrWarn();
 			this.View.CloseCharacterImport();
 			this.PushCharactersToView();
-			if (this._wizardOpen)
-			{
-				// The panel is the wizard's screen 2: the Characters page is not shown behind it
-				this.WizardImported(tickedTitles);
-			}
-			else if (added > 0)
+			if (added > 0)
 			{
 				this.View.ShowCharactersImported(added, newTitles.FirstOrDefault());
 			}

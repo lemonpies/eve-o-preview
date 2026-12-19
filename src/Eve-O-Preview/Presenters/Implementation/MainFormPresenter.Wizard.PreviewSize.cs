@@ -69,7 +69,7 @@ namespace EveOPreview.Presenters
 			};
 
 			bool fresh = this._configurationStorage.ProfileCreatedFromDefaultsAtStart
-				&& (this._wizardImportedProfile == null)
+				&& !this._wizardFoundUsed
 				&& !this._wizardPreviewSizeTouched
 				&& (source.Size == PreviewShapes.DefaultSize)
 				&& !source.Locked;
@@ -112,6 +112,17 @@ namespace EveOPreview.Presenters
 			{
 				await this._mediator.Publish(new ThumbnailConfiguredSizeUpdated());
 			}
+		}
+
+		// The Previews page's own save reads the window's values, so they are made to show the configuration first (under a push)
+		private void WizardSavePreviews()
+		{
+			using (this.PushingToView())
+			{
+				this.PushPreviewsToView();
+			}
+
+			this.SaveApplicationSettings();
 		}
 	}
 }

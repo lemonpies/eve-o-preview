@@ -64,7 +64,6 @@ namespace EveOPreview.Presenters
 		private async void SaveLoginThumbnailLocation(Point location)
 		{
 			this._configuration.LoginThumbnailLocation = location;
-			this.UpdateAdvancedOptionsDifferenceCount();
 			await this._mediator.Send(new SaveConfiguration());
 		}
 	}

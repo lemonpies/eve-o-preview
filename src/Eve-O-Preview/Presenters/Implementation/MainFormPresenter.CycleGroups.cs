@@ -181,39 +181,6 @@ namespace EveOPreview.Presenters
 			this.PushSelectedCycleGroupDetail();
 		}
 
-		// A group with a name and no keys: the setup wizard's (WizardGroupIndex). Page 04's + New and the Characters page's New group ask one
-		// question for the name and the keys (CreateCycleGroupAsking); the old Cycle groups window's Add, which asked them in two steps, went
-		// with it (B62)
-		private async void AddCycleGroup(string name)
-		{
-			string groupName = this.NewCycleGroupName(name);
-			if (groupName == null)
-			{
-				return;
-			}
-
-			this.NoteCycleGroups(MainFormPresenter.CycleGroupsChangedElsewhere);
-			this.CycleGroups.Add(new CycleGroupConfiguration { Name = groupName });
-			this.NoteCycleGroups("wizard: group added");
-			this._selectedCycleGroupIndex = this.CycleGroups.Count - 1;
-			this._configurationStorage.Save();
-			await this.RefreshAllHotkeys();
-			this.PushCycleGroupsToView();
-		}
-
-		// The name a new group takes (blank: "New Group"), or null when another group has it: the player is told (HP-04)
-		private string NewCycleGroupName(string name)
-		{
-			string groupName = string.IsNullOrWhiteSpace(name) ? "New Group" : name.Trim();
-			if (this.CycleGroupNameInUse(groupName, -1))
-			{
-				this.View.ShowMessage(MainFormPresenter.CycleGroupNameInUseText(groupName));
-				return null;
-			}
-
-			return groupName;
-		}
-
 		// (HP-04): two groups never share a name (any case), since the Characters columns, the Keys… dialogs and the refusals
 		// name a group by it. The group at exceptIndex (the one being renamed) doesn't count against itself
 		private bool CycleGroupNameInUse(string name, int exceptIndex)

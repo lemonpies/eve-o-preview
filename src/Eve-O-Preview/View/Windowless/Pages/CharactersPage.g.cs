@@ -22,16 +22,21 @@ namespace EveOPreview.View.Windowless.Pages
 
 		private readonly ButtonElement _addApplicationButton;
 
+		private static LayoutData _alsoData;
+
+		private readonly IReadOnlyDictionary<string, string> _keys;
+
 		private bool _quiet;
 
-		private CharactersPage(Canvas canvas, ViewData view, LayoutTexts texts)
+		private CharactersPage(Canvas canvas, ViewData view, LayoutTexts texts, IReadOnlyDictionary<string, string> keys = null)
 		{
 			this.Canvas = canvas;
 			this.View = view;
+			this._keys = keys;
 			this._texts = texts ?? LayoutPass.LocaleText;
 			this.States = ViewStates.Build(canvas, CharactersPage.StateViews(view), view.Name, this._texts);
 			this.Built = this.States.Built;
-			this.Rows = this.States.Table("tbox@60b5f13c1d");
+			this.Rows = this.States.Table(this.Key("tbox@60b5f13c1d"));
 			this._searchTextField = this.Find<TextFieldElement>("searchbox");
 			this._addCharacterButton = this.Find<ButtonElement>("btn.pri:f36552d580");
 			this._addApplicationButton = this.Find<ButtonElement>("btn:e5db594405");
@@ -75,6 +80,20 @@ namespace EveOPreview.View.Windowless.Pages
 			return new CharactersPage(canvas, view ?? CharactersPage.Data.View("page"), texts);
 		}
 
+		/// <summary>The record whose view draws the page's parts again (its spec's "# also" line), and that view.</summary>
+		internal const string AlsoRecord = "07-setup";
+
+		internal const string AlsoView = "wizard-2";
+
+		/// <summary>The keys that view gives the page's elements, by their own keys (null: it draws no such element).</summary>
+		internal static readonly IReadOnlyDictionary<string, string> AlsoKeys = new Dictionary<string, string>(StringComparer.Ordinal) { { "grid", "table" }, { "tbox@60b5f13c1d", "igrid.has-sb" }, { "tscroll", "igrid-scroll" } };
+
+		/// <summary>Builds the page on the other record's view that draws its parts again (AlsoView), in the canvas's language.</summary>
+		internal static CharactersPage BuildAlso(Canvas canvas, LayoutTexts texts = null)
+		{
+			return new CharactersPage(canvas, (CharactersPage._alsoData ??= LayoutData.Load(AlsoRecord)).View(AlsoView), texts, AlsoKeys);
+		}
+
 		/// <summary>Changes the page's boxes without raising its Actions (a refill, a value the presenter sets).</summary>
 		internal void Quietly(Action change)
 		{
@@ -104,14 +123,33 @@ namespace EveOPreview.View.Windowless.Pages
 		private T Find<T>(string key)
 			where T : Element
 		{
+			key = this.Key(key);
+			if (key == null)
+			{
+				return null;
+			}
+
 			return this.Built.Elements.TryGetValue(key, out Element element) && element is T found
 				? found
 				: throw new InvalidOperationException(DataName + " draws no " + typeof(T).Name + " " + key);
 		}
 
+		// The key the view built gives an element the page names by its own key: the same, or the key the other record's drawing gives it
+		// (BuildAlso; null: that drawing has none)
+		private string Key(string key)
+		{
+			return this._keys != null && this._keys.TryGetValue(key, out string other) ? other : key;
+		}
+
 		// The view built and the record's other drawn views of it (the main view and its states), each a state ViewStates shows
 		private static IReadOnlyList<ViewData> StateViews(ViewData view)
 		{
+			// the other record's drawing (BuildAlso) has no states of its own
+			if (view.Page != DataName)
+			{
+				return new[] { view };
+			}
+
 			string[] names = { "page" };
 			return new[] { view }.Concat(names.Where(name => name != view.Name).Select(name => CharactersPage.Data.View(name))).ToList();
 		}

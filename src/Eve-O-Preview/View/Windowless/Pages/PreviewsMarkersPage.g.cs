@@ -32,12 +32,17 @@ namespace EveOPreview.View.Windowless.Pages
 
 		private readonly ToggleElement _pulseBleedToggle;
 
+		private static LayoutData _alsoData;
+
+		private readonly IReadOnlyDictionary<string, string> _keys;
+
 		private bool _quiet;
 
-		private PreviewsMarkersPage(Canvas canvas, ViewData view, LayoutTexts texts)
+		private PreviewsMarkersPage(Canvas canvas, ViewData view, LayoutTexts texts, IReadOnlyDictionary<string, string> keys = null)
 		{
 			this.Canvas = canvas;
 			this.View = view;
+			this._keys = keys;
 			this._given = texts ?? LayoutPass.LocaleText;
 			this._texts = this.Swapped;
 			this.Built = PageFromData.Build(canvas, view, this._texts);
@@ -112,6 +117,20 @@ namespace EveOPreview.View.Windowless.Pages
 			return new PreviewsMarkersPage(canvas, view ?? PreviewsMarkersPage.Data.View("page-1b-default-minimum-size-930-560-px-tab-2"), texts);
 		}
 
+		/// <summary>The record whose view draws the page's parts again (its spec's "# also" line), and that view.</summary>
+		internal const string AlsoRecord = "07-setup";
+
+		internal const string AlsoView = "wizard-6";
+
+		/// <summary>The keys that view gives the page's elements, by their own keys (null: it draws no such element).</summary>
+		internal static readonly IReadOnlyDictionary<string, string> AlsoKeys = new Dictionary<string, string>(StringComparer.Ordinal) { { "tab-dummy", "btn.sm" }, { "tgl-wrap@7a42eb1795", "tgl-wrap#1" }, { "tgl-wrap@93799e1dee", "tgl-wrap#0" } };
+
+		/// <summary>Builds the page on the other record's view that draws its parts again (AlsoView), in the canvas's language.</summary>
+		internal static PreviewsMarkersPage BuildAlso(Canvas canvas, LayoutTexts texts = null)
+		{
+			return new PreviewsMarkersPage(canvas, (PreviewsMarkersPage._alsoData ??= LayoutData.Load(AlsoRecord)).View(AlsoView), texts, AlsoKeys);
+		}
+
 		/// <summary>Changes the page's boxes without raising its Actions (a refill, a value the presenter sets).</summary>
 		internal void Quietly(Action change)
 		{
@@ -141,9 +160,22 @@ namespace EveOPreview.View.Windowless.Pages
 		private T Find<T>(string key)
 			where T : Element
 		{
+			key = this.Key(key);
+			if (key == null)
+			{
+				return null;
+			}
+
 			return this.Built.Elements.TryGetValue(key, out Element element) && element is T found
 				? found
 				: throw new InvalidOperationException(DataName + " draws no " + typeof(T).Name + " " + key);
+		}
+
+		// The key the view built gives an element the page names by its own key: the same, or the key the other record's drawing gives it
+		// (BuildAlso; null: that drawing has none)
+		private string Key(string key)
+		{
+			return this._keys != null && this._keys.TryGetValue(key, out string other) ? other : key;
 		}
 
 		// The texts the page swaps by state (the spec's texts rows): an element shows the text its state names, every other text as given

@@ -94,8 +94,8 @@ namespace EveOPreview.View.Windowless.Pages
 			Array.Empty<string>(),
 			// Profiles: no old page; the drawn page 06 on its own record's canvas (MainForm.ProfilesPage.cs)
 			Array.Empty<string>(),
-			// Setup (its key is still GeneralTabPage)
-			new[] { "GeneralTabPage" },
+			// Setup: no old page; the drawn page 07 on its own record's canvas (MainForm.SetupCanvas.cs)
+			Array.Empty<string>(),
 			// About: no old page; the drawn page 08 on its own record's canvas (MainForm.AboutCanvas.cs)
 			Array.Empty<string>(),
 		};
@@ -147,6 +147,9 @@ namespace EveOPreview.View.Windowless.Pages
 
 		/// <summary>The side menu's Intel item (05, the 5th drawn item): the drawn page 05, its record's whole window.</summary>
 		public const int IntelItem = 4;
+
+		/// <summary>The side menu's Setup item (07, the 7th drawn item): the drawn page 07, its record's whole window.</summary>
+		public const int SetupItem = 6;
 
 		/// <summary>The side menu's About item (08, the 8th drawn item): the drawn page 08, its record's whole window.</summary>
 		public const int AboutItem = 7;

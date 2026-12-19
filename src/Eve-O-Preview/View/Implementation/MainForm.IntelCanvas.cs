@@ -79,48 +79,57 @@ namespace EveOPreview.View
 
 			this._intelShell.ShowFooter(this._footer.Line, this._footer.Time, this._footer.Profile);
 			this._intelView.DrawSlotsEmpty();
-			this.BindIntelPage();
+			this.BindIntelPage(this._intelView);
+			this._intelView.LinesChanged = this.RestIntelHeight;
 			this.ShowIntelCard();
 			this.ShowDotlanCard();
 			this._intelView.SetHeld(this._intelHeld);
 			this.ShowItemCanvas();
 		}
 
-		// The page's edits as the window's own (the *Edited methods report them to the presenter)
-		private void BindIntelPage()
+		// The page's edits as the window's own (the *Edited methods report them to the presenter), the setup wizard's Step 6 included (it draws
+		// the page's cards: MainForm.Wizard.cs)
+		private void BindIntelPage(Windowless.Pages.IntelPage page)
 		{
-			Windowless.Pages.IntelPage page = this._intelView;
-			page.IntelModeChanged = mode => this.IntelModeEdited((IntelMode)mode);
+			page.IntelModeChanged = mode => this.IntelModeEdited(page, (IntelMode)mode);
 			page.IntelHotkeyChanged = this.IntelClipboardHotkeyEdited;
 			page.IntelResetClicked = () => this.IntelButtonPositionResetRequested?.Invoke();
 			page.IntelSizeChanged = this.IntelButtonScalePercentEdited;
-			page.DotlanModeChanged = mode => this.DotlanModeEdited((IntelMode)mode);
+			page.DotlanModeChanged = mode => this.DotlanModeEdited(page, (IntelMode)mode);
 			page.DotlanPageChanged = index => this.DotlanButtonPageEdited(Windowless.Pages.IntelPage.PageAt(index));
 			page.DotlanSystemHotkeyChanged = this.DotlanSystemHotkeyEdited;
 			page.DotlanClipboardHotkeyChanged = this.DotlanClipboardHotkeyEdited;
 			page.DotlanResetClicked = () => this.DotlanButtonPositionResetRequested?.Invoke();
 			page.DotlanSizeChanged = this.DotlanButtonScalePercentEdited;
-			page.LinesChanged = this.RestIntelHeight;
 		}
+
+		// The Intel page and the setup wizard's Step 6 while it shows: both show what the window keeps
+		private IEnumerable<Windowless.Pages.IntelPage> IntelPages => new[] { this._intelView, this._wizardIntel }.Where(page => page != null);
 
 		// The Intel card as the window keeps it
 		private void ShowIntelCard()
 		{
-			this._intelView?.ShowIntel(MainForm.ModeOf(this._intelButtonEnabled, this._intelButtonHidden), this._intelClipboardHotkey, this._intelButtonScalePercent);
+			foreach (Windowless.Pages.IntelPage page in this.IntelPages)
+			{
+				page.ShowIntel(MainForm.ModeOf(this._intelButtonEnabled, this._intelButtonHidden), this._intelClipboardHotkey, this._intelButtonScalePercent);
+			}
 		}
 
 		// The Dotlan card as the window keeps it
 		private void ShowDotlanCard()
 		{
-			this._intelView?.ShowDotlan(MainForm.ModeOf(this._dotlanButtonEnabled, this._dotlanButtonHidden), this._dotlanButtonPage,
-				this._dotlanSystemHotkey, this._dotlanClipboardHotkey, this._dotlanButtonScalePercent);
+			foreach (Windowless.Pages.IntelPage page in this.IntelPages)
+			{
+				page.ShowDotlan(MainForm.ModeOf(this._dotlanButtonEnabled, this._dotlanButtonHidden), this._dotlanButtonPage,
+					this._dotlanSystemHotkey, this._dotlanClipboardHotkey, this._dotlanButtonScalePercent);
+			}
 		}
 
 		// The Intel card's bar (item 28): Off is the feature off, its hide setting kept; On and Hotkey only are the feature on, drawn or not.
 		// The page shows the mode's states first, so a button switched on while never placed goes to the slot the mode shows (D42)
-		private void IntelModeEdited(IntelMode mode)
+		private void IntelModeEdited(Windowless.Pages.IntelPage page, IntelMode mode)
 		{
-			this._intelView.ShowStates();
+			page.ShowStates();
 			this.TellIntelSlots();
 			if (mode == IntelMode.Off)
 			{
@@ -142,9 +151,9 @@ namespace EveOPreview.View
 
 		// The Dotlan card's bar, as the Intel card's. Leaving Off asks the game-log question first (D33): declined, the presenter pushes the
 		// switch back off and the bar shows Off again, the hide setting untouched
-		private void DotlanModeEdited(IntelMode mode)
+		private void DotlanModeEdited(Windowless.Pages.IntelPage page, IntelMode mode)
 		{
-			this._intelView.ShowStates();
+			page.ShowStates();
 			this.TellIntelSlots();
 			if (mode == IntelMode.Off)
 			{
@@ -265,20 +274,26 @@ namespace EveOPreview.View
 		// D44: a key box refused a key at its capture, the reason in the approved rows of the window's language
 		public void ShowIntelHotkeyRefusal(IntelHotkeyBox box, HotkeyRefusal refusal)
 		{
-			if (this._intelView == null || refusal == null)
+			if (refusal == null)
 			{
 				return;
 			}
 
-			string holder = refusal.Holder ?? ((refusal.HolderRow != null) ? this._intelView.Row(refusal.HolderRow) : null);
-			this._intelView.ShowRefusal(box, this._intelView.Row(refusal.Row, refusal.Key, holder));
+			foreach (Windowless.Pages.IntelPage page in this.IntelPages)
+			{
+				string holder = refusal.Holder ?? ((refusal.HolderRow != null) ? page.Row(refusal.HolderRow) : null);
+				page.ShowRefusal(box, page.Row(refusal.Row, refusal.Key, holder));
+			}
 		}
 
 		// D45: the boxes whose key another program holds
 		public void SetIntelHotkeysHeld(IReadOnlyCollection<IntelHotkeyBox> held)
 		{
 			this._intelHeld = held?.ToList() ?? new List<IntelHotkeyBox>();
-			this._intelView?.SetHeld(this._intelHeld);
+			foreach (Windowless.Pages.IntelPage page in this.IntelPages)
+			{
+				page.SetHeld(this._intelHeld);
+			}
 		}
 
 		// D52: a page the intel or Dotlan button opens could not be opened, in the drawn message (README section 6) with its approved rows,

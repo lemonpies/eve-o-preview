@@ -33,6 +33,7 @@ namespace EveOPreview.View
 				this.ShowPreviewsValues();
 				this.ShowPreviewsMarkers();
 				this.ShowDummyPlaces(this._previewsTabs?.Dummy);
+				this.ShowDummyPlaces(this._wizardDummy);
 			}
 		}
 
@@ -53,15 +54,17 @@ namespace EveOPreview.View
 
 		private static string StatusOfRow(string nameRow) => StatusOrder.DefaultNames[Array.IndexOf(PreviewsMarkersPage.StatusRows, nameRow)];
 
-		// Tab 2 shows the choices, raising nothing
+		// Tab 2 shows the choices, raising nothing, and the setup wizard's Step 5's second tab while it shows
 		private void ShowPreviewsMarkers()
 		{
-			PreviewsMarkersPage page = this._previewsTabs?.Markers;
-			if (page == null)
+			foreach (PreviewsMarkersPage page in new[] { this._previewsTabs?.Markers, this._wizardMarkers }.Where(page => page != null))
 			{
-				return;
+				this.ShowPreviewsMarkers(page);
 			}
+		}
 
+		private void ShowPreviewsMarkers(PreviewsMarkersPage page)
+		{
 			List<StatusEntry> entries = this.OrderedStatuses().Select(status =>
 				new StatusEntry(MainForm.NameRowOf(status.Name), status.Symbol, status.Bleed, status.BleedColor ?? StatusMarkerRows.OwnBleedOf(status.Name))).ToList();
 			string selected = page.SelectedStatus;

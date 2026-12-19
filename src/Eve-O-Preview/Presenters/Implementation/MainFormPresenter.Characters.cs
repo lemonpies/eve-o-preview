@@ -266,16 +266,9 @@ namespace EveOPreview.Presenters
 			this.PushCharactersToView();
 		}
 
-		// The first column's Add character…: in the setup wizard (the page lent to it) the wizard counts the character as brought in too
-		// (WizardAddManualCharacter), else the row alone
+		// The first column's Add character…: its row (the setup wizard's Step 2 is the same page)
 		private void AddCharacterByName(string name)
 		{
-			if (this._wizardOpen)
-			{
-				this.WizardAddManualCharacter(name);
-				return;
-			}
-
 			this.AddCharacterRow(name);
 		}
 

@@ -58,6 +58,7 @@ namespace EveOPreview.View
 			this._profilesShell?.ShowFooter(line, time, profile);
 			this._intelShell?.ShowFooter(line, time, profile);
 			this._cycleGroupsShell?.ShowFooter(line, time, profile);
+			this._setupShell?.ShowFooter(line, time, profile);
 			this._aboutShell?.ShowFooter(line, time, profile);
 		}
 
@@ -88,6 +89,7 @@ namespace EveOPreview.View
 			this.Controls.Add(this._intelCanvas);
 			this.Controls.Add(this._cycleGroupsCanvas);
 			this.Controls.Add(this._charactersCanvas);
+			this.Controls.Add(this._setupCanvas);
 			this.Controls.Add(this._aboutCanvas);
 
 			this.InitChrome();
@@ -137,19 +139,7 @@ namespace EveOPreview.View
 			try
 			{
 				page.Font = MainForm.BodyFont;
-				this.WithoutPageLayout(() =>
-				{
-					switch (pageName)
-					{
-						case "GeneralTabPage":
-							this.InitStartPage();
-							break;
-					}
-
-					page = this._pages[index];
-					MainForm.SuspendEveryLayout(page, suspended);
-					this.ApplyPageLocalizationAndStyle(page, $"{this.Name}.ContentTabControl.{pageName}");
-				});
+				this.WithoutPageLayout(() => this.ApplyPageLocalizationAndStyle(page, $"{this.Name}.ContentTabControl.{pageName}"));
 			}
 			finally
 			{
@@ -180,16 +170,6 @@ namespace EveOPreview.View
 				return;
 			}
 
-			// (S5): a page with a layout of its own gets the size the host gives it first, and its layout runs once, at that width. It ran
-			// before the page was sized and again after it, when the width changed; now it runs again only when its own layout changed the
-			// minimum so far that the page's width changes with it
-			bool ownLayout = this.HasOwnPageLayout(page);
-			if (ownLayout)
-			{
-				this.SizePageInHost(page);
-				this.RunOwnPageLayout(page);
-			}
-
 			int minW = page.MinimumSize.Width > 0 ? page.MinimumSize.Width : Ui.Px(this, 560);
 			int minH = page.MinimumSize.Height > 0 ? page.MinimumSize.Height : Ui.Px(this, 380);
 
@@ -214,16 +194,11 @@ namespace EveOPreview.View
 			Size targetSize = new Size(targetW, targetH);
 			if (page.Size != targetSize)
 			{
-				bool widthChanged = page.Width != targetSize.Width;
 				this.WithoutPageLayout(() =>
 				{
 					page.Size = targetSize;
 					page.PerformLayout();
 				});
-				if (widthChanged && ownLayout)
-				{
-					this.RunOwnPageLayout(page);
-				}
 			}
 			else
 			{
@@ -231,34 +206,6 @@ namespace EveOPreview.View
 			}
 
 			this.ClearUnusedHostScrollBars(page);
-		}
-
-		// The pages whose layout the host runs itself (RunOwnPageLayout)
-		private bool HasOwnPageLayout(UserControl page)
-		{
-			return page == this.GeneralTabPage;
-		}
-
-		private void RunOwnPageLayout(UserControl page)
-		{
-			if (page == this.GeneralTabPage)
-			{
-				this.UpdateGeneralLayout();
-			}
-		}
-
-		// The page at the size the host gives it with the minimum it asked last
-		private void SizePageInHost(UserControl page)
-		{
-			Size size = this.HostedPageSize(page);
-			if (page.Size != size)
-			{
-				this.WithoutPageLayout(() =>
-				{
-					page.Size = size;
-					page.PerformLayout();
-				});
-			}
 		}
 
 		// The size the host gives a page: the room it has for that page, and at least the minimum the page asked last
@@ -303,75 +250,6 @@ namespace EveOPreview.View
 			}
 		}
 
-		private bool _updatingGeneralLayout;
-
-		public void UpdateGeneralLayout()
-		{
-			if (this._updatingGeneralLayout || this.GeneralTabPage == null)
-			{
-				return;
-			}
-
-			Panel generalPanel = this.GeneralTabPage.Controls["GeneralSettingsPanel"] as Panel;
-			if (generalPanel == null)
-			{
-				return;
-			}
-
-			if (generalPanel.Controls["StartColumnsPanel"] is Control startCols)
-			{
-				this._updatingGeneralLayout = true;
-				try
-				{
-					this.UpdateStartPageLayout(generalPanel, startCols);
-					generalPanel.PerformLayout();
-
-					int maxBottom = 0;
-					foreach (Control g in this.StartPageItems())
-					{
-						// Every item of the page is placed by the layout; Visible is false on a form never shown, so it cannot tell
-						if (g != null)
-						{
-							int b = GetControlBottomIn(g, generalPanel);
-							if (b > maxBottom)
-							{
-								maxBottom = b;
-							}
-						}
-					}
-					if (this._advancedSettingsDiffLabel != null && this._advancedSettingsDiffLabel.Visible && !string.IsNullOrEmpty(this._advancedSettingsDiffLabel?.Text))
-					{
-						int b = GetControlBottomIn(this._advancedSettingsDiffLabel, generalPanel);
-						if (b > maxBottom)
-						{
-							maxBottom = b;
-						}
-					}
-
-					int borderHeight = Math.Max(2, generalPanel.Height - generalPanel.ClientSize.Height);
-					int frameAndPaddingH = this.GeneralTabPage.Padding.Vertical + borderHeight;
-					int innerPad = Ui.Px(this, 4);
-
-					int requiredPageHeight = maxBottom + innerPad + frameAndPaddingH;
-
-					int baseMinW = Ui.Px(this, 495);
-					int baseMinH = Ui.Px(this, 345);
-					int minW = baseMinW;
-					int minH = Math.Max(baseMinH, requiredPageHeight);
-
-					Size newMinSize = new Size(minW, minH);
-					if (this.GeneralTabPage.MinimumSize != newMinSize)
-					{
-						this.GeneralTabPage.MinimumSize = newMinSize;
-					}
-				}
-				finally
-				{
-					this._updatingGeneralLayout = false;
-				}
-			}
-		}
-
 		private void RegisterAllPages()
 		{
 			this._pages.Clear();
@@ -391,33 +269,9 @@ namespace EveOPreview.View
 
 			// Page 6: Profiles is the drawn page 06 on a canvas of its own (MainForm.ProfilesPage.cs)
 
-			// Page 7: Setup (what is app-wide; the page key is still GeneralTabPage)
-			this.RegisterPage(this.GeneralTabPage, "GeneralTabPage");
-			if (this.GeneralTabPage != null)
-			{
-				this.GeneralTabPage.Resize += (s, e) => this.UpdateGeneralLayout();
-				if (this.GeneralTabPage.Controls["GeneralSettingsPanel"] is Panel generalPanel)
-				{
-					generalPanel.Resize += (s, e) => this.UpdateGeneralLayout();
-				}
-			}
+			// Page 7: Setup is the drawn page 07 on a canvas of its own (MainForm.SetupCanvas.cs)
 
-			// The window starts on Setup, the one page built at start-up (plan 9.2 rule 1); the presenter moves it to General when it is first shown
 			this.AttachPagesHitTest();
-			if (this._pages.Count > 0)
-			{
-				this.SelectedPageIndex = this._pageLocaleKeys.IndexOf("GeneralTabPage");
-			}
-		}
-
-		private void RegisterPage(UserControl page, string keySuffix)
-		{
-			if (page == null)
-			{
-				return;
-			}
-			this._pages.Add(page);
-			this._pageLocaleKeys.Add(keySuffix);
 		}
 
 		// The page currently shown in the page host (built pages stay in the host hidden), or null when none is shown
@@ -506,9 +360,9 @@ namespace EveOPreview.View
 		// Closes and recreates the window on the same page on theme change (T2)
 		public void RecreateWindow()
 		{
-			// The Preferences and look window is owned by this window, and Windows destroys an owned window with its owner's handle: the
-			// recreation waits until the window is closed (the setup wizard does the same for a theme chosen in it)
-			if (this.DeferRecreateWhilePreferencesOpen())
+			// The files and logs window is owned by this window, and Windows destroys an owned window with its owner's handle: the recreation
+			// waits until the window is closed (the setup wizard does the same for a theme chosen in it)
+			if (this.DeferRecreateWhileFilesAndLogsOpen())
 			{
 				return;
 			}
@@ -549,23 +403,6 @@ namespace EveOPreview.View
 			MainForm.RenewButtonLooks(this);
 			this.ResumeLayout(true);
 			this.EndThemeTiming(timing, handles, laterPages);
-		}
-
-		internal static int GetControlBottomIn(Control control, Control container)
-		{
-			if (control == null || container == null)
-			{
-				return 0;
-			}
-
-			int y = control.Bottom;
-			Control cur = control.Parent;
-			while (cur != null && cur != container)
-			{
-				y += cur.Top;
-				cur = cur.Parent;
-			}
-			return y;
 		}
 	}
 }

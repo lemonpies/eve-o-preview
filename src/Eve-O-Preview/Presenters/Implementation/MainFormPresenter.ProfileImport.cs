@@ -215,24 +215,5 @@ namespace EveOPreview.Presenters
 				this.SyncCharacterImportLookup();
 			}
 		}
-
-		// The message for an import that saved nothing (the Profiles page and the wizard): a write that failed after the player's Import
-		// blames the Profiles folder, not the file
-		// The message for the profiles of a multi-profile import that were not saved while others were: names them
-		private static string ImportNotSavedText(List<string> notSavedNames)
-		{
-			return MainFormPresenter.ProfilesTabText("ImportSomeNotSaved", "These profiles could not be saved: {0}. Check that the Profiles folder is writable and the disk is not full.", string.Join(", ", notSavedNames));
-		}
-
-		private static string ImportFailedText(ProfileImportStatus status)
-		{
-			switch (status)
-			{
-				case ProfileImportStatus.NothingSaved:
-					return MainFormPresenter.ProfilesTabText("ImportNothingSaved", "The profile could not be saved: nothing was written to the Profiles folder. Check that the folder is writable and the disk is not full.");
-				default:
-					return MainFormPresenter.ProfilesTabText("ImportFailed", "Could not import that file. Make sure it is a valid EVE-O Preview configuration.");
-			}
-		}
 	}
 }

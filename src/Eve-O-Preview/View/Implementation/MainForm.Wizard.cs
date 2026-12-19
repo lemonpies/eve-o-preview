@@ -1,123 +1,110 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Windows.Forms;
 using EveOPreview.Configuration;
 using EveOPreview.Configuration.Implementation;
-using EveOPreview.Configuration.Import;
+using EveOPreview.View.Windowless;
+using EveOPreview.View.Windowless.Pages;
 
 namespace EveOPreview.View
 {
-	// The setup wizard (settings GUI plan 3.10, step 13b): the view methods the presenter drives it with, and the events its screens report.
-	// The wizard form is created when it is opened and disposed when it closes (plan 9.2 rules 1 and 8); the window builds nothing of it
-	// before. Its screen after the first page is this window's Characters page, lent to it (MainForm.CharactersLend.cs): the page's own
-	// buttons import, the same as here, and its "Import configuration…" (shown only there) goes to the wizard's configuration import
-	// (WizardBringInRequested, WizardBringInFolderRequested). Its Overlay screen has this window's Overlay page the same way
-	// (MainForm.OverlayLend.cs)
+	// The setup wizard (SetupWizardWindow): the view methods the presenter drives it with and the events its steps report. The window is
+	// made when the wizard opens and disposed when it closes. Steps 2 to 6 are this window's pages on the wizard's drawing of them, bound with
+	// the pages' own binders and shown with the values the window keeps (each Show* method shows every live page: the item's and the step's),
+	// so a step writes what its page writes; Steps 1, 4 and 7 and the found screen are bound here. Its Finish, found choices and messages are
+	// in MainForm.WizardFinish.cs
 	public partial class MainForm
 	{
-		private WizardForm _wizard;
-		// True from ShowSetupWizard until the wizard is on screen: a popup deferred after a click is not shown yet
+		private SetupWizardWindow _wizard;
+		// True from ShowSetupWizard until the wizard is on screen: a dialog of the window does not open over it yet
 		private bool _wizardAwaitingShow;
+		private WizardState _wizardState;
+		// Step 7's "keep my settings in the same folder as Eve-O-Preview.exe", kept while the wizard is open
+		private bool _wizardPortable;
+
+		// The step shown, by its page (null: another step shows)
+		private SetupWizardWelcomePage _wizardWelcome;
+		private CharactersPage _wizardCharacters;
+		private CycleGroupsPage _wizardGroups;
+		private SetupWizardSwitchingPage _wizardSwitching;
+		private PreviewsPage _wizardPreviews;
+		private PreviewsMarkersPage _wizardMarkers;
+		private Windowless.Pages.IntelPage _wizardIntel;
+
+		// Step 5's Dummy preview, open beside the wizard (null: none)
+		private DialogWindow _wizardDummyDialog;
+		private PreviewsDummyWindow _wizardDummy;
+
+		// Step 5 on a fresh profile shows the suggested size, which Next writes (W24); the size and lock the window had before it, given back
+		// where the wizard goes back past the step or closes without Next
+		private (System.Drawing.Size Size, bool Locked)? _wizardSizeBefore;
 
 		public Action SetupWizardRequested { get; set; }
-		// The Characters page's "Import configuration…" while the page is in the wizard: a file found (its path) or one the player picks (null),
-		// or a folder the player picks; the files found on this PC
-		public Action<string> WizardBringInRequested { get; set; }
-		public Action WizardBringInFolderRequested { get; set; }
-		public Func<IReadOnlyList<DiscoveredConfigFile>> WizardImportFilesRequested { get; set; }
 		public Func<bool> WizardFoundUseRequested { get; set; }
 		public Func<bool> WizardFoundKeepRequested { get; set; }
 		public Func<bool> WizardFoundDeleteRequested { get; set; }
 		public Action<bool, bool> WizardLoginChosen { get; set; }
-		public Func<WizardRoutingSource> WizardRoutingRequested { get; set; }
-		public Action<bool> WizardIntelRoutingChosen { get; set; }
-		public Action<bool> WizardDotlanRoutingChosen { get; set; }
-		public Action<DotlanPage> WizardDotlanPageChosen { get; set; }
-		public Action<DotlanAction, Keys> WizardDotlanHotkeyChosen { get; set; }
-		public Action<bool> WizardIntelHideChosen { get; set; }
-		public Action<Keys> WizardIntelHotkeyChosen { get; set; }
-		public Action<bool> WizardDotlanHideChosen { get; set; }
-		public Action<int> WizardButtonScaleChosen { get; set; }
-		public Action<bool> WizardHideActiveChosen { get; set; }
-		public Action<bool> WizardHighlightActiveChosen { get; set; }
 		public Action<bool> WizardPortableChosen { get; set; }
+		public Func<bool, (WizardPortableOutcome Outcome, IReadOnlyList<string> Profiles)> WizardFinishRequested { get; set; }
 		public Action<string> WizardLanguageChosen { get; set; }
 		public Action<AppTheme> WizardThemeChosen { get; set; }
 		public Action<bool> WizardGameLogFeaturesDisabledChosen { get; set; }
-		public Action<WizardSwitchingChoice> WizardSwitchingChosen { get; set; }
-		public Action<bool> WizardPreviewsOnTopChosen { get; set; }
 		public Action<WizardPreviewSize> WizardPreviewSizeChosen { get; set; }
-		public Action<int> WizardOpacityChosen { get; set; }
-		public Action<bool> WizardSnapChosen { get; set; }
-		public Action<bool> WizardShowAdvancedChosen { get; set; }
-		public Func<IReadOnlyList<string>> WizardSummaryRequested { get; set; }
+		public Func<WizardSummary> WizardSummaryRequested { get; set; }
 
-		// The open wizard, or null
-		public WizardForm SetupWizard => this._wizard;
+		/// <summary>The open wizard, or null (test seam).</summary>
+		internal SetupWizardWindow SetupWizard => this._wizard;
+
+		/// <summary>Test seam: runs the wizard in place of showing it (null: shown, modal over the window). The wizard is disposed after.</summary>
+		internal Action<SetupWizardWindow> SetupWizardRun { get; set; }
 
 		// The wizard, shown by the presenter's request until the player closes it
 		public void ShowSetupWizard(WizardState state, Action closed)
 		{
-			WizardForm wizard = this.BuildSetupWizard(state);
-			// Until the deferred ShowDialog opens it, the wizard is not a dialog owner (ShowModalDialog clears the flag)
+			SetupWizardWindow wizard = this.BuildSetupWizard(state);
 			this._wizardAwaitingShow = true;
-			wizard.Disposed += (sender, e) =>
+			wizard.Dialog.Disposed += (sender, e) =>
 			{
 				this.EndSetupWizard();
 				closed?.Invoke();
 			};
-			this.RunPopup(wizard, null, null);
+			this.RunAfterClick(() =>
+			{
+				using (wizard.Dialog)
+				{
+					this._wizardAwaitingShow = false;
+					if (this.SetupWizardRun != null)
+					{
+						this.SetupWizardRun(wizard);
+					}
+					else
+					{
+						wizard.Dialog.ShowOver(this);
+					}
+				}
+			});
 		}
 
-		// The wizard with its events wired to the window's. Becomes the open wizard until EndSetupWizard
-		internal WizardForm BuildSetupWizard(WizardState state)
+		// The wizard in the window's language, its steps bound as they show. Becomes the open wizard until EndSetupWizard
+		internal SetupWizardWindow BuildSetupWizard(WizardState state)
 		{
-			WizardForm wizard = new WizardForm(state);
-			// As large as the page it sits over
-			wizard.FitToPageArea(this._pageHost.Size, Ui.Dpi(this), Screen.FromRectangle(this.Bounds).WorkingArea);
-			wizard.FoundUseRequested = () => this.WizardFoundUseRequested?.Invoke() ?? false;
-			wizard.FoundKeepRequested = () => this.WizardFoundKeepRequested?.Invoke() ?? false;
-			wizard.FoundDeleteRequested = () => this.WizardFoundDeleteRequested?.Invoke() ?? false;
-			wizard.ConfirmDialogSeam = (msg, title, defNo) => this.ConfirmDialogSeam?.Invoke(msg, title, defNo);
-			// The wizard builds its own confirm prompt (it has no window to ask), so it takes the fallback look for that too, through this
-			wizard.PopupTheming = this.ThemeSettingsPopup;
-			wizard.LoginChosen = (keep, tell) => this.WizardLoginChosen?.Invoke(keep, tell);
-			wizard.RoutingRequested = () => this.WizardRoutingRequested?.Invoke();
-			wizard.IntelRoutingChosen = on => this.WizardIntelRoutingChosen?.Invoke(on);
-			wizard.DotlanRoutingChosen = on => this.WizardDotlanRoutingChosen?.Invoke(on);
-			wizard.DotlanPageChosen = page => this.WizardDotlanPageChosen?.Invoke(page);
-			wizard.DotlanHotkeyChosen = (action, key) => this.WizardDotlanHotkeyChosen?.Invoke(action, key);
-			wizard.IntelHideChosen = hide => this.WizardIntelHideChosen?.Invoke(hide);
-			wizard.IntelHotkeyChosen = key => this.WizardIntelHotkeyChosen?.Invoke(key);
-			wizard.DotlanHideChosen = hide => this.WizardDotlanHideChosen?.Invoke(hide);
-			wizard.ButtonScaleChosen = percent => this.WizardButtonScaleChosen?.Invoke(percent);
-			wizard.HideActiveChosen = hide => this.WizardHideActiveChosen?.Invoke(hide);
-			wizard.HighlightActiveChosen = highlight => this.WizardHighlightActiveChosen?.Invoke(highlight);
-			wizard.PortableChosen = wanted => this.WizardPortableChosen?.Invoke(wanted);
-			wizard.LanguageChosen = language => this.WizardLanguageChosen?.Invoke(language);
-			wizard.ThemeChosen = theme => this.WizardThemeChosen?.Invoke(theme);
-			wizard.SwitchingChosen = choice => this.WizardSwitchingChosen?.Invoke(choice);
-			wizard.PreviewsOnTopChosen = onTop => this.WizardPreviewsOnTopChosen?.Invoke(onTop);
-			this.WireWizardGroups(wizard);
-			wizard.OutsideCheckChosen = on => this.WizardOutsideCheckChosen?.Invoke(on);
-			wizard.PreviewSizeChosen = size => this.WizardPreviewSizeChosen?.Invoke(size);
-			wizard.OpacityChosen = percent => this.WizardOpacityChosen?.Invoke(percent);
-			wizard.SnapChosen = snap => this.WizardSnapChosen?.Invoke(snap);
-			wizard.ShowAdvancedChosen = show => this.WizardShowAdvancedChosen?.Invoke(show);
-			wizard.CheckForUpdatesChosen = on => this.WizardCheckForUpdatesChosen?.Invoke(on);
-			wizard.GameLogFeaturesDisabledChosen = disabled => this.WizardGameLogFeaturesDisabledChosen?.Invoke(disabled);
-			this.WireWizardOverlay(wizard);
-			wizard.SummaryRequested = () => this.WizardSummaryRequested?.Invoke() ?? Array.Empty<string>();
-
-			// The look of every popup the window opens: the fallback colours (Windows 10, Wine) and the muted greys on top of them
-			wizard.ApplyLook();
-
+			this._wizardState = state ?? new WizardState();
+			this._wizardPortable = false;
+			SetupWizardWindow wizard = SetupWizardWindow.Open(LocalizationExtensions.CurrentLanguage, !string.IsNullOrEmpty(this._wizardState.FoundPath));
+			wizard.StepShown = this.WizardStepShown;
+			wizard.StepLeaving = this.WizardStepLeaving;
+			// W23: Status markers unticked, Step 5's second tab is passed over
+			wizard.StatusMarkersOn = () => this._gameLogChoices.Enabled;
+			wizard.NextClicked = this.WizardNextClicked;
+			wizard.Finished = this.FinishWizard;
+			wizard.Left = () => wizard.Dialog.Close();
 			this._wizard = wizard;
+			wizard.ShowFirst();
 			return wizard;
 		}
 
-		// The wizard is gone. by design it hosts no import of its own: the Characters page's Import characters opens the import
-		// dialog over it, which ends by itself (EndCharacterImport)
+		// The wizard is gone: a suggested size not taken is given back, Step 5's Dummy closes
 		internal void EndSetupWizard()
 		{
 			if (this._wizard == null)
@@ -125,41 +112,281 @@ namespace EveOPreview.View
 				return;
 			}
 
+			this.GiveBackSuggestedSize();
+			this.CloseWizardDummy();
+			this.WizardStepLeaving(this._wizard.Shown);
 			this._wizard = null;
 			this._wizardAwaitingShow = false;
-			// The Characters and Overlay pages come back when the wizard's screen is left or the wizard is disposed (WizardForm.Dispose); a
-			// wizard that ends otherwise gives them back here
-			this.ReturnCharactersPage();
-			this.ReturnOverlayPage();
 		}
 
-		// The first page's "Disable all game log related features" follows a refusal the presenter lifted or set behind it (a yes to an
-		// import of the Characters page that needs the game log features). Nothing while the wizard is not open
+		// Step 1's "Disable all game log related features" follows a refusal the presenter lifted or set behind it (a yes at a door). Nothing
+		// while the wizard is not open
 		public void SetWizardGameLogFeaturesDisabled(bool disabled)
 		{
-			this._wizard?.ShowGameLogFeaturesDisabled(disabled);
+			if (this._wizard == null)
+			{
+				return;
+			}
+
+			this._wizardState.DisableGameLogFeatures = disabled;
+			this._wizardWelcome?.ShowGameLogDisabled(disabled);
 		}
 
-		public void SetWizardImportedProfile(WizardState state, string profileName)
+		// Step 1 shows the preferences the window keeps while it shows
+		private void ShowWelcomeValues()
 		{
-			this._wizard?.ShowImportedProfile(state, profileName);
+			this._wizardWelcome?.ShowValues(this._language, this._currentTheme, this._checkForUpdates, this._wizardState?.DisableGameLogFeatures ?? false);
 		}
 
-		public void SetWizardBringInStatus(string text)
+		// A step was built: its page is bound with the window's binders and shows what the window keeps
+		private void WizardStepShown(SetupWizardWindow.Step step)
 		{
-			this._wizard?.ShowBringInStatus(text);
+			SetupWizardWindow wizard = this._wizard;
+			if (step < SetupWizardWindow.Step.PreviewSettings)
+			{
+				this.GiveBackSuggestedSize();
+			}
+
+			if (step != SetupWizardWindow.Step.PreviewSettings && step != SetupWizardWindow.Step.StatusMarkers)
+			{
+				this.CloseWizardDummy();
+			}
+
+			switch (wizard.Page)
+			{
+				case SetupWizardFoundPage found:
+					this.BindWizardFound(found);
+					break;
+				case SetupWizardWelcomePage welcome:
+					this._wizardWelcome = welcome;
+					this.BindWizardWelcome(welcome);
+					this.ShowWelcomeValues();
+					break;
+				case CharactersPage characters:
+					this._wizardCharacters = characters;
+					this.BindCharactersPage(characters);
+					this.ShowCharactersPage();
+					break;
+				case CycleGroupsPage groups:
+					this._wizardGroups = groups;
+					this.BindCycleGroupsPage(groups);
+					this.ShowCycleGroupsPage();
+					break;
+				case SetupWizardSwitchingPage switching:
+					this._wizardSwitching = switching;
+					this.BindWizardSwitching(switching);
+					this.ShowSwitchingValues();
+					break;
+				case PreviewsPage settings:
+					this._wizardPreviews = settings;
+					this.BindPreviewsSettings(settings);
+					PreviewsTabs.BindDialogs(settings, () => wizard.Dialog, () => this.PreviewsDialogOpening);
+					settings.TabChanged = tab => this.RunAfterClick(() => this._wizard?.ChooseTab(tab));
+					settings.OpenDummyClicked = this.OpenWizardDummy;
+					this.ShowSuggestedSize();
+					this.ShowPreviewsValues();
+					break;
+				case PreviewsMarkersPage markers:
+					this._wizardMarkers = markers;
+					this.BindPreviewsMarkers(markers);
+					markers.TabChanged = tab => this.RunAfterClick(() => this._wizard?.ChooseTab(tab));
+					markers.OpenDummyClicked = this.OpenWizardDummy;
+					this.ShowPreviewsMarkers();
+					break;
+				case Windowless.Pages.IntelPage intel:
+					this._wizardIntel = intel;
+					this.BindIntelPage(intel);
+					intel.LinesChanged = () => this._wizard?.Canvas.LayOut();
+					intel.DrawSlotsEmpty();
+					this.ShowIntelCard();
+					this.ShowDotlanCard();
+					intel.SetHeld(this._intelHeld);
+					this.BindWizardLogin(wizard);
+					break;
+				case SetupWizardDonePage done:
+					this.ShowWizardDone(done);
+					break;
+			}
 		}
 
-		public void SetWizardImported(IReadOnlyList<string> titles)
+		// A step goes: its page is let go (a number typed and not yet taken is taken first), its refusal lines with it
+		private void WizardStepLeaving(SetupWizardWindow.Step step)
 		{
-			this._wizard?.ShowImported(titles);
+			(this._wizard?.Canvas.FocusedElement as NumberBoxElement)?.Commit();
+			this._wizardCharacters?.Detach();
+			this._wizardGroups?.ClearRefusals();
+			this._wizardGroups?.Detach();
+			this._wizardMarkers?.Detach();
+			this._wizardIntel?.ClearRefusals();
+			this._wizardWelcome = null;
+			this._wizardCharacters = null;
+			this._wizardGroups = null;
+			this._wizardSwitching = null;
+			this._wizardPreviews = null;
+			this._wizardMarkers = null;
+			this._wizardIntel = null;
 		}
 
-		// The EVE clients open changed: the Characters page screen's first-group offer is made of them too, and the presenter has them
-		// (WizardCharacterTitles), so the wizard only asks again (WizardForm.OpenClientsChanged)
-		public void UpdateWizardClientWindows(IReadOnlyList<string> titles)
+		// Step 1: the language and theme apply at once (the wizard in the language at its size: C9), the update box is Check for updates
+		// inverted (C6), the game log box the refusal (the EULA's opt-out: unticked out of the box, as stored on every opening)
+		private void BindWizardWelcome(SetupWizardWelcomePage page)
 		{
-			this._wizard?.OpenClientsChanged();
+			page.LanguageChanged = index => this.RunAfterClick(() =>
+			{
+				this.WizardLanguageChosen?.Invoke(SetupPage.Languages[index]);
+				this._wizard?.SetLanguage(this._language);
+			});
+			page.ThemeChanged = index => this.RunAfterClick(() =>
+			{
+				this.WizardThemeChosen?.Invoke((AppTheme)index);
+				// the step drawn again in the theme's palette
+				this._wizard?.ShowStep(this._wizard.Shown);
+			});
+			page.DisableUpdatesChanged = disabled => this.CheckForUpdatesEdited(!disabled);
+			page.DisableGameLogChanged = disabled =>
+			{
+				this._wizardState.DisableGameLogFeatures = disabled;
+				this.WizardGameLogFeaturesDisabledChosen?.Invoke(disabled);
+			};
+		}
+
+		// Step 4: 01 General's settings, through the General page's own edits
+		private void BindWizardSwitching(SetupWizardSwitchingPage page)
+		{
+			page.MinimizeChosen = selected =>
+			{
+				if (selected)
+				{
+					this.MinimizeInactiveEdited(true);
+				}
+			};
+			page.KeepOpenChosen = selected =>
+			{
+				if (selected)
+				{
+					this.MinimizeInactiveEdited(false);
+				}
+			};
+			page.PrewarmChanged = this.PrewarmEdited;
+			page.KeepStackedChanged = this.KeepStackedEdited;
+			page.LazyMinimizeChanged = this.LazyMinimizeEdited;
+			page.RaiseActiveChanged = this.RaiseActiveEdited;
+			page.RaiseNextChanged = this.RaiseNextEdited;
+			page.RaiseEveOChanged = this.RaiseEveOEdited;
+			page.MinimizeAllHotkeyChanged = key => this.GlobalHotkeyEdited(ViewHotkeyList.MinimizeAll, key);
+			page.RefreshAllHotkeyChanged = key => this.GlobalHotkeyEdited(ViewHotkeyList.RefreshAll, key);
+			page.HideAllPreviewsHotkeyChanged = key => this.GlobalHotkeyEdited(ViewHotkeyList.HideAllPreviews, key);
+			page.ToggleHotkeysHotkeyChanged = key => this.GlobalHotkeyEdited(ViewHotkeyList.ToggleHotkeys, key);
+			page.MinimizeAllKeysClicked = () => this.GlobalKeysClicked(ViewHotkeyList.MinimizeAll);
+			page.RefreshAllKeysClicked = () => this.GlobalKeysClicked(ViewHotkeyList.RefreshAll);
+			page.HideAllPreviewsKeysClicked = () => this.GlobalKeysClicked(ViewHotkeyList.HideAllPreviews);
+			page.ToggleHotkeysKeysClicked = () => this.GlobalKeysClicked(ViewHotkeyList.ToggleHotkeys);
+			page.ContextualDisableChanged = this.ContextualDisableEdited;
+			page.CaretDisableChanged = this.CaretDisableEdited;
+		}
+
+		// Step 6's login screen support: one box for both settings of the Login screens window, ticked while both are on
+		private void BindWizardLogin(SetupWizardWindow wizard)
+		{
+			if (wizard.Built.Elements.TryGetValue(SetupWizardWindow.LoginBox, out Element element) && element is CheckBoxElement box)
+			{
+				box.Checked = this.KeepCharacterAfterLogOff && this.TellLoginScreensApart;
+				box.CheckedChanged += (sender, e) => this.WizardLoginChosen?.Invoke(box.Checked, box.Checked);
+			}
+		}
+
+		// Step 7: the summary read back from the settings, the storage card as the place the settings are kept, the portable box as ticked
+		private void ShowWizardDone(SetupWizardDonePage page)
+		{
+			WizardSummary summary = this.WizardSummaryRequested?.Invoke() ?? new WizardSummary();
+			page.ShowSummary(summary, MainForm.ModeOf(summary.IntelEnabled, summary.IntelHidden), MainForm.ModeOf(summary.DotlanEnabled, summary.DotlanHidden));
+			page.ShowStorage(this._storageSource, this._profilesDirectory);
+			page.ShowPortable(this._wizardPortable);
+			page.PortableChanged = wanted =>
+			{
+				// a box locked to the place the settings are kept chooses nothing
+				if (!page.PortableChoosable)
+				{
+					return;
+				}
+
+				this._wizardPortable = wanted;
+				this.WizardPortableChosen?.Invoke(wanted);
+			};
+		}
+
+		// Next on Step 5 (either tab): the suggested size shown is written (W24)
+		private void WizardNextClicked(SetupWizardWindow.Step step)
+		{
+			if ((step == SetupWizardWindow.Step.PreviewSettings || step == SetupWizardWindow.Step.StatusMarkers) && this._wizardSizeBefore.HasValue)
+			{
+				this._wizardSizeBefore = null;
+				this.WizardPreviewSizeChosen?.Invoke(new WizardPreviewSize(this._thumbnailSize, this._lockThumbnailSizeRatio, this._thumbnailSizeMonitor));
+			}
+		}
+
+		// Step 5 on a fresh profile: the suggested shape at its width, locked, shown in place of the defaults until Next writes it
+		private void ShowSuggestedSize()
+		{
+			if (this._wizardSizeBefore.HasValue)
+			{
+				return;
+			}
+
+			WizardPreviewSizeSource source = this._wizardState?.PreviewSizeRequested?.Invoke();
+			if (source == null || !source.WriteOnNext)
+			{
+				return;
+			}
+
+			this._wizardSizeBefore = (this._thumbnailSize, this._lockThumbnailSizeRatio);
+			this._thumbnailSize = source.Size;
+			this._lockThumbnailSizeRatio = source.Locked;
+		}
+
+		// The size and lock before a suggestion not taken, back in the window
+		private void GiveBackSuggestedSize()
+		{
+			if (!this._wizardSizeBefore.HasValue)
+			{
+				return;
+			}
+
+			(this._thumbnailSize, this._lockThumbnailSizeRatio) = this._wizardSizeBefore.Value;
+			this._wizardSizeBefore = null;
+			this.ShowPreviewsValues();
+		}
+
+		// Step 5's Open dummy preview: the page's Dummy beside the wizard (one window: shown again, it comes to the front)
+		private void OpenWizardDummy()
+		{
+			if (this._wizardDummyDialog != null && !this._wizardDummyDialog.IsDisposed)
+			{
+				this._wizardDummyDialog.ShowBeside(this._wizard.Dialog);
+				return;
+			}
+
+			DialogWindow dialog = PreviewsTabs.NewDummy(this._wizard.Canvas.Language, out PreviewsDummyWindow dummy);
+			dialog.FormClosed += (sender, e) =>
+			{
+				if (ReferenceEquals(this._wizardDummyDialog, dialog))
+				{
+					this._wizardDummyDialog = null;
+					this._wizardDummy = null;
+				}
+			};
+			this._wizardDummyDialog = dialog;
+			this._wizardDummy = dummy;
+			this.DummyOpening(dummy);
+			dialog.ShowBeside(this._wizard.Dialog);
+		}
+
+		private void CloseWizardDummy()
+		{
+			if (this._wizardDummyDialog != null && !this._wizardDummyDialog.IsDisposed)
+			{
+				this._wizardDummyDialog.Close();
+			}
 		}
 	}
 }

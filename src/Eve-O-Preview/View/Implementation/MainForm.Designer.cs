@@ -46,43 +46,9 @@ namespace EveOPreview.View
 		private void InitializeComponent()
 		{
 			components = new System.ComponentModel.Container();
-			Panel GeneralSettingsPanel;
 			System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(MainForm));
 			NotifyIcon = new NotifyIcon(components);
-			GeneralTabPage = new UserControl();
-			GeneralSettingsPanel = new Panel();
-			GeneralTabPage.SuspendLayout();
-			GeneralSettingsPanel.SuspendLayout();
 			SuspendLayout();
-			// 
-			// GeneralTabPage
-			// 
-			GeneralTabPage.AutoScaleMode = AutoScaleMode.Dpi;
-			GeneralTabPage.AutoScaleDimensions = new SizeF(96F, 96F);
-			GeneralTabPage.AutoScroll = false;
-			GeneralTabPage.BackColor = SystemColors.Control;
-			GeneralTabPage.Controls.Add(GeneralSettingsPanel);
-			GeneralTabPage.Location = new Point(0, 0);
-			GeneralTabPage.Margin = new Padding(0);
-			GeneralTabPage.MinimumSize = new Size(515, 345);
-			GeneralTabPage.Name = "GeneralTabPage";
-			GeneralTabPage.Padding = new Padding(4);
-			GeneralTabPage.Size = new Size(515, 345);
-			GeneralTabPage.TabIndex = 0;
-			GeneralTabPage.Text = "Setup";
-			// 
-			// GeneralSettingsPanel
-			// 
-			GeneralSettingsPanel.BorderStyle = BorderStyle.FixedSingle;
-			GeneralSettingsPanel.Dock = DockStyle.Fill;
-			GeneralSettingsPanel.Location = new Point(4, 4);
-			GeneralSettingsPanel.Margin = new Padding(4);
-			GeneralSettingsPanel.Name = "GeneralSettingsPanel";
-			GeneralSettingsPanel.Size = new Size(503, 323);
-			GeneralSettingsPanel.TabIndex = 18;
-			// 
-			// OutlineStyleCombo
-			// 
 			// 
 			// NotifyIcon
 			// 
@@ -106,15 +72,11 @@ namespace EveOPreview.View
 			FormClosing += MainFormClosing_Handler;
 			Load += MainFormResize_Handler;
 			Resize += MainFormResize_Handler;
-			GeneralTabPage.ResumeLayout(false);
-			GeneralSettingsPanel.ResumeLayout(false);
-			GeneralSettingsPanel.PerformLayout();
 			ResumeLayout(false);
 
 		}
 
 		#endregion
 		private NotifyIcon NotifyIcon;
-		private UserControl GeneralTabPage;
 	}
 }

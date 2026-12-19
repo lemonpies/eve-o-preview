@@ -21,6 +21,7 @@ namespace EveOPreview.View
 				// Null unless debug mode is on; the recreation that follows the choice writes the row (RecreateWindow)
 				PageSwitchTiming timing = this.BeginThemeTiming();
 				this._currentTheme = value;
+				this.ShowSetupValues();
 
 				Ui.CurrentPalette = this.IsEffectiveDarkTheme() ? Ui.DarkPalette : Ui.LightPalette;
 				this.ApplyV6ShellStyle();

@@ -265,6 +265,7 @@ namespace EveOPreview.View
 		private void ShowDummyCycleMark()
 		{
 			this.ShowDummyPlaces(this._previewsTabs?.Dummy);
+			this.ShowDummyPlaces(this._wizardDummy);
 		}
 
 		// The place a Dummy part shows: the label's, the status markers', the cycle group mark's; null for a part no setting places

@@ -12,9 +12,8 @@ namespace EveOPreview.View
 	// Settings search (settings GUI plan 3.9 and 10.11 P5, step 13a part 2: the top bar's drawn search, shell-top-bar-search.html). The magnifier puts the
 	// box in its place with the caret in it (SearchBoxElement, SettingsShell). Each keystroke ranks the SettingControls registry with SettingsSearch and
 	// lists the results ("page › setting", the page named as its side-menu item) in the drawn popup under the box, "No settings found" when the word finds
-	// none. Enter or a click opens the page, scrolls to the control and focuses it (for a setting inside the CPU cores… or Login screens… window of the
-	// General page, opens that window on top of the page and focuses the control in it); an Advanced result turns the Advanced switch on. Esc closes the
-	// box; the window hidden to the tray closes it. No keyboard shortcut: wants Ctrl+F left for other uses.
+	// none. Enter or a click opens the page and focuses the setting's element (for a setting inside the Login screens window of the General page or the
+	// files and logs window of the Setup page, opens that window on top of the page and focuses the element in it). Esc closes the box; the window hidden to the tray closes it. No keyboard shortcut: wants Ctrl+F left for other uses.
 	public partial class MainForm
 	{
 		private const int SearchPageOrderUnknown = 999;
@@ -88,8 +87,7 @@ namespace EveOPreview.View
 			}
 		}
 
-		// Opens the page of a result, scrolls to its control and focuses it. An Advanced result turns the Advanced switch on
-		// first, through the checkbox, so that its handler saves the switch as a click does.
+		// Opens the page of a result and focuses its element
 		internal void ChooseSearchResult(int index)
 		{
 			if ((index >= 0) && (index < this._searchHits.Count))
@@ -151,50 +149,17 @@ namespace EveOPreview.View
 				return;
 			}
 
-			int pageIndex = this.SearchPageIndex(entry.PageName);
-			if (pageIndex < 0)
+			if (MainForm.SearchItemOf(entry.PageName) == SettingsShell.SetupItem)
 			{
-				return;
-			}
+				if (setting.WindowName == SettingControlEntry.FilesAndLogsWindow)
+				{
+					// Debug mode, in the Setup page's files and logs window: the page in front behind it, the window opens with the box focused
+					this.ShowMenuItem(SettingsShell.SetupItem, null);
+					this.ShowFilesAndLogsWindow(setting.ControlName);
+					return;
+				}
 
-			// Navigating to an advanced setting unchecks "Hide advanced options" (Checked = false) so advanced options are shown
-			if (entry.IsAdvanced && !this.ShowAdvancedOptions && (this.ShowAdvancedCheckBox != null))
-			{
-				this.ShowAdvancedCheckBox.Checked = false;
-			}
-
-			this.SelectedPageIndex = pageIndex;
-			if (setting.WindowName != null)
-			{
-				// A setting inside the Setup page's Preferences and look or EVE-O files and logs window: the page is open behind, the window
-				// opens on top of it with the control focused
-				this.ShowSearchWindow(setting);
-				return;
-			}
-
-			UserControl page = this._pages[pageIndex];
-			Control[] found = page.Controls.Find(setting.ControlName, true);
-			if (found.Length > 0)
-			{
-				page.ScrollControlIntoView(found[0]);
-				this.RequestSearchFocus(MainForm.SearchFocusTarget(found[0]));
-			}
-		}
-
-		private void ShowSearchWindow(SettingControlEntry setting)
-		{
-			if (setting.WindowName == SettingControlEntry.LoginScreensWindow)
-			{
-				this.ShowLoginScreensWindow(setting.ControlName);
-			}
-			else if (setting.WindowName == SettingControlEntry.PreferencesWindow)
-			{
-				this.ShowPreferencesWindow(setting.ControlName);
-			}
-			else if (setting.WindowName == SettingControlEntry.FilesAndLogsWindow)
-			{
-				// Debug mode, in the Setup page's "EVE-O files and logs" window
-				this.ShowFilesAndLogsWindow(setting.ControlName);
+				this.ShowSetupSearchHit(setting.ControlName);
 			}
 		}
 
@@ -297,20 +262,8 @@ namespace EveOPreview.View
 				: string.Equals(pageName, SettingControls.PreviewsPageName, StringComparison.Ordinal) ? SettingsShell.PreviewsItem
 				: string.Equals(pageName, SettingControls.CycleGroupsPageName, StringComparison.Ordinal) ? SettingsShell.CycleGroupsItem
 				: string.Equals(pageName, SettingControls.CharactersPageName, StringComparison.Ordinal) ? SettingsShell.CharactersItem
+				: string.Equals(pageName, SettingControls.SetupPageName, StringComparison.Ordinal) ? SettingsShell.SetupItem
 				: SettingsShell.ItemOf(pageName);
-		}
-
-		private int SearchPageIndex(string pageName)
-		{
-			for (int i = 0; i < this._pages.Count; i++)
-			{
-				if (this._pages[i].Name == pageName)
-				{
-					return i;
-				}
-			}
-
-			return -1;
 		}
 
 		// The results of equal rank in the side menu's order of the pages, the Characters page's last
@@ -350,12 +303,6 @@ namespace EveOPreview.View
 			}
 
 			return first ?? control;
-		}
-
-		private void RequestSearchFocus(Control control)
-		{
-			this._searchFocusRequest = control;
-			MainForm.FocusForSearch(control);
 		}
 
 		// The search puts the focus on the control. A hotkey box it puts the focus on waits for its key with the time limit, as after a

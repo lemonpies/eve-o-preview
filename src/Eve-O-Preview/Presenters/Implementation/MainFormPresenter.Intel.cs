@@ -132,21 +132,6 @@ namespace EveOPreview.Presenters
 			await this._mediator.Send(new SaveConfiguration());
 		}
 
-		// The setup wizard's size slider: both buttons' size at once, as the old Intel card's slider set it
-		private async void SaveButtonScales(int percent)
-		{
-			if ((this._configuration.IntelButtonScalePercent == percent) && (this._configuration.DotlanButtonScalePercent == percent))
-			{
-				return;
-			}
-
-			this.ScaleIntelButton(percent);
-			this.ScaleDotlanButton(percent);
-			this.ShowIntelButton();
-			this.ShowDotlanButton();
-			await this._mediator.Send(new SaveConfiguration());
-		}
-
 		// The intel button's size, and its place where it stood where Reset position puts it at its old size
 		private void ScaleIntelButton(int percent)
 		{

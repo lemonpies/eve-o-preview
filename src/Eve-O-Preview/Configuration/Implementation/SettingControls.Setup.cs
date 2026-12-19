@@ -1,0 +1,36 @@
+using EveOPreview.Configuration.Implementation;
+
+namespace EveOPreview.Configuration
+{
+	// The drawn Setup page's settings and Debug mode in its Eve-O-Preview files and logs window (07-setup), registered on the page's own name,
+	// so the search, the defaults and the save checks find them. Each is named by the record's drawn label (its locale row,
+	// Windowless.t.<key>) and keeps the search words of its old control (SearchWordsKeys); the element keys stand for the controls: the page,
+	// and the window for Debug mode, focus a search hit's element by its key. The app-wide ones (the app settings file, not the profile) answer
+	// their default from the registry, which reads the profile, as DarkMode always did
+	public static partial class SettingControls
+	{
+		public const string SetupPageName = "SetupPage";
+
+		private static void RegisterSetupPageControls(ThumbnailConfiguration defaults)
+		{
+			// The Preferences card
+			Register(new SettingControlEntry("Language", "cmb@89b86ab0e6", SettingControls.SetupPageName, SettingLevel.Normal, "en-US", c => c.Language, (c, v) => c.Language = (string)v,
+				labelLocaleKey: "Windowless.t.89b86ab0e6", searchWordsKey: "GeneralTabPage.LanguageCombo"));
+			Register(new SettingControlEntry("DarkMode", "seg@a797e30923", SettingControls.SetupPageName, SettingLevel.Normal, AppTheme.Dark, c => AppTheme.Dark, (c, v) => { },
+				labelLocaleKey: "Windowless.t.a797e30923"));
+			Register(new SettingControlEntry("MinimizeToTray", "ck#0", SettingControls.SetupPageName, SettingLevel.Normal, defaults.MinimizeToTray, c => c.MinimizeToTray, (c, v) => c.MinimizeToTray = (bool)v,
+				labelLocaleKey: "Windowless.t.a4bde3cfa1", searchWordsKey: "GeneralTabPage.MinimizeToTrayCheckBox"));
+			Register(new SettingControlEntry("CheckForUpdates", "ck#1", SettingControls.SetupPageName, SettingLevel.Normal, true, c => true, (c, v) => { },
+				labelLocaleKey: "Windowless.t.e63ff81526", searchWordsKey: "GeneralTabPage.CheckForUpdatesCheckBox"));
+			Register(new SettingControlEntry("CaptionOnClientsStyle", "cmb@5011d81c03", SettingControls.SetupPageName, SettingLevel.Normal, defaults.CaptionOnClientsStyle, c => c.CaptionOnClientsStyle,
+				(c, v) => c.CaptionOnClientsStyle = (CaptionBarStyle)v, labelLocaleKey: "Windowless.t.5011d81c03"));
+			Register(new SettingControlEntry("WindowsAnimationStyle", "cmb@8e02b9835e", SettingControls.SetupPageName, SettingLevel.Normal, defaults.WindowsAnimationStyle, c => c.WindowsAnimationStyle,
+				(c, v) => c.WindowsAnimationStyle = (AnimationStyle)v, labelLocaleKey: "Windowless.t.8e02b9835e"));
+
+			// Debug mode, in the files and logs window: the search opens it. No setter: turning it on or off also starts or clears the reminder's
+			// counts, which only the window's own path does (MainFormPresenter.Profiles.cs)
+			Register(new SettingControlEntry("DebugMode", "ck", SettingControls.SetupPageName, SettingLevel.Normal, false, c => false, windowName: SettingControlEntry.FilesAndLogsWindow,
+				labelLocaleKey: "Windowless.t.6915e7ee25", searchWordsKey: "GeneralTabPage.DebugModeCheckBox"));
+		}
+	}
+}

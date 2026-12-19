@@ -35,7 +35,6 @@ namespace EveOPreview.Presenters
 		private async void SavePriorityBoostNextInCycle(bool enabled)
 		{
 			this._configuration.PriorityBoostNextInCycle = enabled;
-			this.UpdateAdvancedOptionsDifferenceCount();
 			await this._mediator.Send(new SaveConfiguration());
 		}
 
@@ -43,7 +42,6 @@ namespace EveOPreview.Presenters
 		{
 			this._configuration.EveOPriorityHigh = enabled;
 			this.Previews()?.ApplyEveOPriority();
-			this.UpdateAdvancedOptionsDifferenceCount();
 			await this._mediator.Send(new SaveConfiguration());
 		}
 
