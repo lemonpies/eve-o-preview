@@ -1,6 +1,7 @@
 using EveOPreview.Configuration;
 using EveOPreview.Configuration.Implementation;
 using EveOPreview.Services.Interop;
+using EveOPreview.View.Windowless.Pages;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
@@ -117,6 +118,15 @@ namespace EveOPreview.View
 			}
 
 			this.CommitPreviewsNumbers();
+			// The Characters page's Label cell and the Cycle groups page's Name box commit on Enter or when they lose the focus: one still
+			// typed in is committed before the save (a close, a minimize, a profile switch)
+			foreach (CharactersPage page in this.CharactersPages)
+			{
+				page.CommitActiveLabel();
+			}
+
+			this._cycleGroupsView?.CommitActiveName();
+			this._wizardGroups?.CommitActiveName();
 		}
 
 		// A text of the tabs built in code, in the window's language. The key is the one ApplyLocalization looks up for a

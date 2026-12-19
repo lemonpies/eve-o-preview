@@ -143,8 +143,9 @@ namespace EveOPreview.View.Windowless.Pages
 		private string _shownName;
 		// The group (its index and name) the key boxes' refusal lines were shown for
 		private string _linesFor;
-		// The player typed in the Name box since the shown name was put in it
+		// The player typed in the Name box since the shown name was put in it; the group index the box shows the name of
 		private bool _nameTyped;
+		private int _nameFor = -1;
 
 		/// <summary>The groups the list shows, in its order; null until the page is given them (it shows its drawn sample until then: the pictures).</summary>
 		internal IReadOnlyList<CycleGroupEntry> Entries { get; private set; }
@@ -343,7 +344,11 @@ namespace EveOPreview.View.Windowless.Pages
 			this._groupsList.ReorderByDrag = true;
 			this._groupsList.SelectionChanged += (sender, e) =>
 			{
-				this.ShowSelection();
+				if (!this._quiet)
+				{
+					this.ShowSelection();
+				}
+
 				this.Raise(() => this.GroupChosen?.Invoke(this._groupsList.SelectedIndex));
 			};
 			this._groupsList.RowMoved += (sender, moved) => this.Raise(() => this.GroupDragged?.Invoke(moved.From, moved.To));
@@ -590,10 +595,17 @@ namespace EveOPreview.View.Windowless.Pages
 			this._shownName = selected?.Name ?? string.Empty;
 			// the shared sheet's excerpt-1 (B50): with no group, Group settings' meta "None selected"
 			this.Canvas.SetNodeText("chdr-meta", none ? this.Row(CycleGroupsPage.NoneSelectedRow) : this._shownName);
+			// A push while the player has typed in the Name box keeps the typing, unless another group is selected now
+			bool keepName = !none && index == this._nameFor && this._nameTyped;
+			this._nameFor = index;
 			this.Quietly(() =>
 			{
-				this._nameField.TextValue = this._shownName;
-				this._nameTyped = false;
+				if (!keepName)
+				{
+					this._nameField.TextValue = this._shownName;
+					this._nameTyped = false;
+				}
+
 				this._forwardKeyKeyBox.Hotkey = selected?.Forward ?? Keys.None;
 				this._backwardKeyKeyBox.Hotkey = selected?.Backward ?? Keys.None;
 				this._priorityCheckBox.Checked = selected?.Priority ?? false;

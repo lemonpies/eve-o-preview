@@ -78,7 +78,8 @@ namespace EveOPreview.View.Windowless.Pages
 		/// <summary>The open windows, read afresh, in the order they come; the search, the ticks and the selected window as they stand.</summary>
 		internal void SetWindows(IReadOnlyList<OpenWindowRow> windows)
 		{
-			this._windows = (windows ?? Array.Empty<OpenWindowRow>()).ToList();
+			// One row per key (program and title): two windows alike are one row, the first kept, so the table never holds a key twice
+			this._windows = (windows ?? Array.Empty<OpenWindowRow>()).GroupBy(KeyOf, StringComparer.Ordinal).Select(same => same.First()).ToList();
 			this.ShowRows();
 		}
 

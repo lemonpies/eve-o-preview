@@ -19,6 +19,7 @@ namespace EveOPreview.View
 			this._generalShell?.ShowFooter(line, time, profile);
 			this._previewsTabs?.SettingsShell.ShowFooter(line, time, profile);
 			this._previewsTabs?.MarkersShell.ShowFooter(line, time, profile);
+			this._charactersShell?.ShowFooter(line, time, profile);
 			this._profilesShell?.ShowFooter(line, time, profile);
 			this._intelShell?.ShowFooter(line, time, profile);
 			this._cycleGroupsShell?.ShowFooter(line, time, profile);

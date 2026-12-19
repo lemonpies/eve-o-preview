@@ -32,6 +32,9 @@ namespace EveOPreview.View
 		/// <summary>The Characters item's canvas: page 03's whole window (test seam).</summary>
 		internal Canvas CharactersCanvas => this._charactersCanvas;
 
+		/// <summary>The shell round the Characters page: its side menu and footer (test seam).</summary>
+		internal SettingsShell CharactersShell => this._charactersShell;
+
 		/// <summary>The drawn Characters page, built on the window's first show; a test of a window never shown has it built here (test seam).</summary>
 		internal CharactersPage CharactersView
 		{
@@ -149,6 +152,8 @@ namespace EveOPreview.View
 			{
 				if (title != null && int.TryParse(control.Substring(SettingControls.ColumnHit.Length), out int column) && page.CellOf<Element>(title, column) is Element cell)
 				{
+					// the hit's mark shows, as a focus the keyboard moved
+					this._charactersCanvas.KeyboardUsed();
 					this._charactersCanvas.FocusElement(cell);
 				}
 			}

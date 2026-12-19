@@ -126,6 +126,8 @@ namespace EveOPreview.View
 			PageFromData.Built built = markers ? this._previewsTabs.Markers.Built : this._previewsTabs.Settings.Built;
 			if (built.Elements.TryGetValue(key, out Element hit))
 			{
+				// the hit's mark shows, as a focus the keyboard moved
+				this._previewsTabs.ShownCanvas.KeyboardUsed();
 				this._previewsTabs.ShownCanvas.FocusElement(hit);
 			}
 		}

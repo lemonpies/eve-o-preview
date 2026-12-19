@@ -90,6 +90,8 @@ namespace EveOPreview.View
 		// Step 5 asks for what its size opens with whenever it is shown (null: the defaults of WizardPreviewSizeSource, as a test builds a
 		// bare state)
 		public Func<WizardPreviewSizeSource> PreviewSizeRequested { get; set; }
+		// True when the view dropped the deferred wizard show before it ever opened (e.g. window hidden or closing before its turn)
+		public bool WasNotShown { get; set; }
 	}
 
 	// What the storage did when Finish kept the settings next to Eve-O-Preview.exe: done, a file not copied, the folder not writable, or the

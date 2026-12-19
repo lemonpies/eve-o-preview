@@ -358,6 +358,8 @@ namespace EveOPreview.View
 		private void ShowGeneralSearchHit(string element)
 		{
 			this.ShowMenuItem(SettingsShell.GeneralItem);
+			// the hit's mark shows, as a focus the keyboard moved
+			this._generalCanvas.KeyboardUsed();
 			this._generalView?.FocusSearchHit(element);
 		}
 	}

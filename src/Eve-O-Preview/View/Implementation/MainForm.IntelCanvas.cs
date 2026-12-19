@@ -309,6 +309,8 @@ namespace EveOPreview.View
 		private void ShowIntelSearchHit(string element)
 		{
 			this.ShowMenuItem(SettingsShell.IntelItem);
+			// the hit's mark shows, as a focus the keyboard moved
+			this._intelCanvas.KeyboardUsed();
 			this._intelView?.FocusSearchHit(element);
 		}
 	}

@@ -401,9 +401,17 @@ namespace EveOPreview.View.Windowless.Pages
 				}
 
 				this.Quietly(() => tick.Checked = row.Ticked);
+				// Wired once per tick, which a later ShowFile (the rows read again after Bring in) keeps for the same title: the row is
+				// found by its title when the tick changes, never the first ShowFile's row
+				string title = row.Title;
 				this.Wire(tick, () => tick.CheckedChanged += (sender, e) =>
 				{
-					row.Ticked = tick.Checked;
+					CharacterFileRow now = this._fileRows.FirstOrDefault(r => r.Title == title);
+					if (now != null)
+					{
+						now.Ticked = tick.Checked;
+					}
+
 					this.ShowFileFooter();
 				});
 			}

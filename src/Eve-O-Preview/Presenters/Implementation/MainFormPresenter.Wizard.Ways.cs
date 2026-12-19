@@ -25,7 +25,6 @@ namespace EveOPreview.Presenters
 		// player is told, and the found screen stays)
 		private bool WizardUseFound()
 		{
-			this._wizardFoundChoiceMade = true;
 			if (this._wizardFound == null)
 			{
 				return false;
@@ -34,10 +33,12 @@ namespace EveOPreview.Presenters
 			string name = this._configurationStorage.UseFoundConfig(this._wizardFound.Path);
 			if (name == null)
 			{
+				// nothing came in, so nothing is chosen: the offer stays for the next start, as a close without a choice leaves it
 				this.View.ShowWizardFoundNotLoaded();
 				return false;
 			}
 
+			this._wizardFoundChoiceMade = true;
 			this._wizardFoundUsed = true;
 			this._configurationStorage.AppSettings.SetupWizardShown = true;
 			this.SaveAppSettingsOrWarn();

@@ -315,6 +315,9 @@ namespace EveOPreview.Presenters
 			this._configuration.ThumbnailOpacity = (float)this.View.ThumbnailOpacity;
 			this._configuration.ThumbnailZoomFactor = this.View.ThumbnailZoomFactor;
 			this._configuration.ShowThumbnailFrames = this.View.ShowThumbnailFrames;
+			// The Character name's Size slider and the Shape list's monitor rest here too, as SaveApplicationSettings writes them
+			this._configuration.OverlayLabelFont = this.View.OverlayLabelFont;
+			this._configuration.ThumbnailSizeMonitor = this.View.ThumbnailSizeMonitor;
 			// One publish for the frames, whether or not that setting changed (ThumbnailManager.UpdateThumbnailFrames reads them all)
 			this.View.RefreshZoomSettings();
 			await this._mediator.Publish(new ThumbnailFrameSettingsUpdated());

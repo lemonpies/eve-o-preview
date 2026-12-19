@@ -30,6 +30,10 @@ namespace EveOPreview.View
 		// The currently open modal prompt or popup (most recently opened), or null
 		internal DialogBase OpenModalPrompt => this._openPopups.OfType<DialogBase>().LastOrDefault();
 
+		// A window modal over the settings window (the setup wizard, a dialog, prompt or common dialog of it): a profile switch from the tray
+		// menu or a profile hotkey waits until it is closed
+		public bool ModalWindowOpen => this._wizard != null || this.ModalWindowToOpenOver(null) != null || this._openPopups.Count > 0 || this._openCommonDialogs.Count > 0;
+
 		// The window in the dark or light fallback look, where the system colors cannot give it (the same as a page)
 		internal void ThemeSettingsPopup(Form popup)
 		{
@@ -60,6 +64,13 @@ namespace EveOPreview.View
 		// the action runs synchronously.
 		internal void RunAfterClick(Action action)
 		{
+			this.RunAfterClick(action, null);
+		}
+
+		// The same, with what to do instead when the turn comes and the window is hidden or gone by then (the action is dropped): what the
+		// action would have let go is let go there
+		internal void RunAfterClick(Action action, Action dropped)
+		{
 			if (action == null)
 			{
 				return;
@@ -72,6 +83,10 @@ namespace EveOPreview.View
 					if (!this.IsDisposed && this.IsHandleCreated && this.Visible)
 					{
 						action();
+					}
+					else
+					{
+						dropped?.Invoke();
 					}
 				}));
 			}
