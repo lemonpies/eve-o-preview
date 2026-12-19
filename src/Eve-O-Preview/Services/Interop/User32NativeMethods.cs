@@ -135,7 +135,7 @@ namespace EveOPreview.Services.Interop
 		// The status-effect glow's own window (BleedGlowWindow): its picture, place and constant alpha, or its constant alpha alone (the
 		// pulse), through UpdateLayeredWindow, and its place in the z-order right under the preview's overlay. Only on EVE-O's own window,
 		// and nothing is read from the screen. The bodies are in User32NativeMethods.Imports.cs, beside the import; the test builds leave
-		// that file out (L1.Tests, SettingsWindow.Tests), and the compiler the calls with it, so there the glow keeps its state and nothing
+		// that file out (L1.Tests, RealWindow.Tests, Layout.Tests), and the compiler the calls with it, so there the glow keeps its state and nothing
 		// reaches Windows. Each sets done when it ran
 		static partial void PushLayeredPicture(IntPtr window, Bitmap picture, Rectangle bounds, byte constantAlpha, ref bool done);
 		static partial void PushLayeredAlpha(IntPtr window, byte constantAlpha, ref bool done);

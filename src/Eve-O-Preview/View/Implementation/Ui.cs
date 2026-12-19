@@ -146,7 +146,7 @@ namespace EveOPreview.View
 	public sealed class UiPalette
 	{
 		public Color WindowBack { get; init; }
-		// The selected text of a segmented choice (SegmentedChoiceControl)
+		// The selected text of a segmented choice
 		public Color NavSelectedText { get; init; }
 
 		public Color PageBack { get; init; }

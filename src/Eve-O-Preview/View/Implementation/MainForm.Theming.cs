@@ -30,15 +30,6 @@ namespace EveOPreview.View
 					kept.ReapplyLook?.Invoke();
 				}
 
-				// Only the page in front is styled now. Every built page is styled again on its next visit, the one in front
-				// too, as before: a page not in front is not seen until then, and is styled before it is laid out
-				this.ResetStyledPages();
-				int front = (this._pageHost == null) ? -1 : this.HostedPageIndex();
-				if (front >= 0 && front < this._pageLocaleKeys.Count && this.IsPageBuilt(this._pageLocaleKeys[front]))
-				{
-					this.ApplyV6PageStyle(this._pages[front]);
-				}
-
 				timing?.Lap(PageStep.Style);
 			}
 		}
@@ -147,20 +138,6 @@ namespace EveOPreview.View
 			root.BackColor = back;
 			root.ForeColor = fore;
 			ApplyControlDarkFallback(root, back, fore, inputBack, inputFore);
-
-			if (target == null && this._pages != null)
-			{
-				for (int i = 0; i < this._pages.Count; i++)
-				{
-					if (i < this._pageLocaleKeys.Count && this.IsPageBuilt(this._pageLocaleKeys[i]))
-					{
-						UserControl page = this._pages[i];
-						page.BackColor = back;
-						page.ForeColor = fore;
-						ApplyControlDarkFallback(page, back, fore, inputBack, inputFore);
-					}
-				}
-			}
 		}
 
 		// Light colour pass to reset fallback theme
@@ -170,20 +147,6 @@ namespace EveOPreview.View
 			root.BackColor = Color.Empty;
 			root.ForeColor = Color.Empty;
 			ResetControlFallbackTheme(root);
-
-			if (target == null && this._pages != null)
-			{
-				for (int i = 0; i < this._pages.Count; i++)
-				{
-					if (i < this._pageLocaleKeys.Count && this.IsPageBuilt(this._pageLocaleKeys[i]))
-					{
-						UserControl page = this._pages[i];
-						page.BackColor = Color.Empty;
-						page.ForeColor = Color.Empty;
-						ResetControlFallbackTheme(page);
-					}
-				}
-			}
 		}
 
 		internal static void ResetSingleControlFallbackTheme(Control control)
@@ -287,16 +250,6 @@ namespace EveOPreview.View
 		internal void ApplyAllGridsSystemColors()
 		{
 			MainForm.ApplyGridsSystemColorsIn(this);
-			if (this._pages != null)
-			{
-				for (int i = 0; i < this._pages.Count; i++)
-				{
-					if (i < this._pageLocaleKeys.Count && this.IsPageBuilt(this._pageLocaleKeys[i]))
-					{
-						MainForm.ApplyGridsSystemColorsIn(this._pages[i]);
-					}
-				}
-			}
 		}
 
 		internal static void ApplySingleControlDarkFallback(Control control, Color back, Color fore, Color inputBack, Color inputFore)

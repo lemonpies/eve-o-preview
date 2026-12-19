@@ -18,17 +18,9 @@ namespace EveOPreview.View
 		{
 			if (disposing)
 			{
-				// The window torn down lays out no more: a page disposed leaves the page host, whose scroll bars then go, and the host's new size
-				// would lay the window out again (the old pages scroll in the 802 x 498 host)
+				// The window torn down lays out no more
 				this.SuspendLayout();
 				this.DisposeChrome();
-				if (this._pages != null)
-				{
-					foreach (UserControl page in this._pages)
-					{
-						page.Dispose();
-					}
-				}
 				if (components != null)
 				{
 					components.Dispose();

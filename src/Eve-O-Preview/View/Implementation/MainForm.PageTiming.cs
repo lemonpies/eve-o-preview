@@ -109,18 +109,18 @@ namespace EveOPreview.View
 			}
 
 			this.FlushPageTiming();
-			int front = (this._pageHost == null) ? -1 : this.HostedPageIndex();
+			// Every page is drawn on a canvas of the window: the page column stays empty
 			PageSwitchTiming timing = new PageSwitchTiming(new PageTimingRow
 			{
 				Time = DateTime.Now.ToString("HH:mm:ss.fff"),
 				Event = "dpi",
-				Page = (front >= 0) ? this._pageLocaleKeys[front] : string.Empty,
+				Page = string.Empty,
 				OldDpi = e.DeviceDpiOld,
 				NewDpi = e.DeviceDpiNew
 			});
 			base.OnDpiChanged(e);
 			timing.Row.DpiHandlerMs = timing.ElapsedMs();
-			this.AwaitFirstPaint(timing, (front >= 0) ? this._pages[front] : null);
+			this.AwaitFirstPaint(timing);
 		}
 
 		// The theme row's clock: started at the theme's choice (Theme) and taken by the recreation that follows it (RecreateWindow), which an open
@@ -142,12 +142,11 @@ namespace EveOPreview.View
 
 		private PageSwitchTiming NewThemeTiming()
 		{
-			int front = (this._pageHost == null) ? -1 : this.HostedPageIndex();
 			return new PageSwitchTiming(new PageTimingRow
 			{
 				Time = DateTime.Now.ToString("HH:mm:ss.fff"),
 				Event = "theme",
-				Page = (front >= 0) ? this._pageLocaleKeys[front] : string.Empty
+				Page = string.Empty
 			});
 		}
 
@@ -161,8 +160,9 @@ namespace EveOPreview.View
 			return timing;
 		}
 
-		// The recreation has ended: the row waits for the window's first paint and its idle after it, as a switch's does
-		private void EndThemeTiming(PageSwitchTiming timing, int handles, int laterPages)
+		// The recreation has ended: the row waits for the window's first paint and its idle after it, as a switch's does. No page waits for a
+		// later visit (every page is drawn on a canvas of the window): the later-pages column is 0
+		private void EndThemeTiming(PageSwitchTiming timing, int handles)
 		{
 			if (timing == null)
 			{
@@ -171,11 +171,10 @@ namespace EveOPreview.View
 
 			timing.Lap(PageStep.Recreate);
 			timing.Row.Handles = handles;
-			timing.Row.LaterPages = laterPages;
+			timing.Row.LaterPages = 0;
 			this.FlushPageTiming();
 			timing.Row.TotalMs = timing.ElapsedMs();
-			int front = this.HostedPageIndex();
-			this.AwaitFirstPaint(timing, (front >= 0) ? this._pages[front] : null);
+			this.AwaitFirstPaint(timing);
 		}
 
 		private bool PageTimingPaintExpected()
@@ -183,9 +182,9 @@ namespace EveOPreview.View
 			return this.PageTimingAssumeShown || (this.IsHandleCreated && this.Visible && (this.WindowState != FormWindowState.Minimized));
 		}
 
-		// A shown window paints the page after the switch: the row waits for the first Paint of the window, the page or one of the page's own
-		// controls, and for the idle after it. A window that is not shown writes its row now, with those two empty
-		private void AwaitFirstPaint(PageSwitchTiming timing, UserControl page)
+		// A shown window paints again after the change: the row waits for the window's first Paint and for the idle after it. A window that is
+		// not shown writes its row now, with those two empty
+		private void AwaitFirstPaint(PageSwitchTiming timing)
 		{
 			if (!this.PageTimingPaintExpected())
 			{
@@ -197,15 +196,6 @@ namespace EveOPreview.View
 			this._pageTimingPaintHandler = this._pageTimingPaintHandler ?? this.PageTimingPainted;
 			this._pageTimingIdleHandler = this._pageTimingIdleHandler ?? this.PageTimingIdle;
 			this.HookPageTimingPaint(this);
-			if (page != null)
-			{
-				this.HookPageTimingPaint(page);
-				foreach (Control child in page.Controls)
-				{
-					this.HookPageTimingPaint(child);
-				}
-			}
-
 			Application.Idle += this._pageTimingIdleHandler;
 		}
 

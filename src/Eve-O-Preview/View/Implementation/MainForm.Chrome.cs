@@ -260,19 +260,6 @@ namespace EveOPreview.View
 			}
 		}
 
-		internal void AttachPagesHitTest()
-		{
-			if (this._pages == null)
-			{
-				return;
-			}
-
-			foreach (UserControl page in this._pages)
-			{
-				this.AttachChildHitTestRecursive(page);
-			}
-		}
-
 		public void RefreshChromeLocalization()
 		{
 			string minText = LocalizationExtensions.GetString("MainForm.WindowMenu.Minimize", "Minimize");
@@ -602,13 +589,6 @@ namespace EveOPreview.View
 		private void OnContainerControlRemoved(object sender, ControlEventArgs e)
 		{
 			if (e?.Control == null)
-			{
-				return;
-			}
-
-			// Built pages stay in _pageHost; LeavePagesForTheirNextVisit detaches hidden pages on a theme change;
-			// the permanent pages in _pages live for the lifetime of MainForm.
-			if (sender == this._pageHost && e.Control is UserControl page && this._pages != null && this._pages.Contains(page))
 			{
 				return;
 			}

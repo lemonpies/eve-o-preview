@@ -1,48 +1,13 @@
 using System;
-using System.Collections.Generic;
 using System.Drawing;
 using System.Windows.Forms;
 using EveOPreview.Configuration;
-using EveOPreview.Configuration.Implementation;
-using EveOPreview.View.Controls;
 using EveOPreview.View.Windowless.Pages;
 
 namespace EveOPreview.View
 {
 	public partial class MainForm
 	{
-		private Panel _pageHost;
-		private UserControl _activePage;
-
-		private readonly List<UserControl> _pages = new List<UserControl>();
-		private readonly List<string> _pageLocaleKeys = new List<string>();
-		private readonly HashSet<UserControl> _styledPages = new HashSet<UserControl>();
-
-		internal void ResetStyledPages()
-		{
-			this._styledPages.Clear();
-		}
-
-		// The page the window shows: an index in Pages, or -1 while it shows none (an item that hosts no page yet). Set, the side menu shows
-		// the item that hosts it (SettingsShell.HostedBy)
-		public int SelectedPageIndex
-		{
-			get => this._selectedPage;
-			set
-			{
-				if (value >= 0 && value < this._pages.Count)
-				{
-					this.ShowMenuItem(this.MenuItemOfPage(value));
-				}
-			}
-		}
-
-		public int PageCount => this._pages.Count;
-		public UserControl CurrentPage => (this.SelectedPageIndex >= 0 && this.SelectedPageIndex < this._pages.Count) ? this._pages[this.SelectedPageIndex] : null;
-		public Panel PageHost => this._pageHost;
-		public IReadOnlyList<UserControl> Pages => this._pages;
-		public void SendCtrlTab(bool forward) => this.SelectNextPage(forward);
-
 		public Size CurrentWindowSize =>
 			(this.WindowState == FormWindowState.Normal) ? this.Size : this.RestoreBounds.Size;
 
@@ -69,17 +34,8 @@ namespace EveOPreview.View
 			// and clears WS_MAXIMIZEBOX, while WM_NCCALCSIZE keeps ClientSize == Size.
 			this.FormBorderStyle = FormBorderStyle.None;
 
-			// The old pages' host, laid over the shell's host box (MainForm.WindowlessShell.cs): it scrolls a page that doesn't fit
-			this._pageHost = new Panel
-			{
-				Name = "PageHostPanel",
-				AutoScroll = true
-			};
-			this._pageHost.Resize += (s, e) => this.UpdatePageHostLayout();
-
-			// The page host stands in front of the window's canvases, which fill the window (one shows at a time)
+			// The window's canvases fill the window (one shows at a time)
 			this.InitWindowlessShell();
-			this.Controls.Add(this._pageHost);
 			this.Controls.Add(this._shellCanvas);
 			this.Controls.Add(this._generalCanvas);
 			this.Controls.Add(this._previewsSettingsCanvas);
@@ -95,160 +51,17 @@ namespace EveOPreview.View
 			this.ApplyV6ShellStyle();
 		}
 
-		// Selects the page with this key, building it if it is lazy; does nothing for a key no page has
+		// Shows the page with this key: the General page's (the start page's) item; does nothing for another key. Every page is drawn on a
+		// canvas of its own (General, Previews, Characters, Cycle groups, Intel, Profiles, Setup and About)
 		public bool ShowPage(string pageName)
 		{
 			if (string.Equals(pageName, MainForm.ProfileGeneralTab, StringComparison.OrdinalIgnoreCase))
 			{
-				// The drawn General page is no page of _pages: its item shows it
 				this.ShowMenuItem(SettingsShell.GeneralItem);
 				return true;
 			}
 
-			int index = this._pageLocaleKeys.FindIndex(k => string.Equals(k, pageName, StringComparison.OrdinalIgnoreCase));
-			if (index >= 0)
-			{
-				this.SelectedPageIndex = index;
-				return true;
-			}
-
 			return false;
-		}
-
-		public void UpdatePageHostLayout()
-		{
-			if (this.BatchingPageLayout || this._pageHost == null)
-			{
-				return;
-			}
-
-			UserControl page = this.HostedPage();
-			if (page == null)
-			{
-				return;
-			}
-
-			this.LayoutPageInHost(page);
-		}
-
-		private void LayoutPageInHost(UserControl page)
-		{
-			if (this.BatchingPageLayout || this._pageHost == null || page == null)
-			{
-				return;
-			}
-
-			int minW = page.MinimumSize.Width > 0 ? page.MinimumSize.Width : Ui.Px(this, 560);
-			int minH = page.MinimumSize.Height > 0 ? page.MinimumSize.Height : Ui.Px(this, 380);
-
-			bool fitsWithoutScroll = (minW <= this._pageHost.Width) && (minH <= this._pageHost.Height);
-			Size minScrollSize = fitsWithoutScroll ? Size.Empty : new Size(minW, minH);
-			if (this._pageHost.AutoScrollMinSize != minScrollSize)
-			{
-				this.WithoutPageLayout(() =>
-				{
-					if (!fitsWithoutScroll && page.Width > minW)
-					{
-						page.Width = minW;
-					}
-					this._pageHost.AutoScrollMinSize = minScrollSize;
-				});
-			}
-
-			Size room = this.HostRoom(minW, minH);
-			int targetW = Math.Max(minW, room.Width);
-			int targetH = Math.Max(minH, room.Height);
-
-			Size targetSize = new Size(targetW, targetH);
-			if (page.Size != targetSize)
-			{
-				this.WithoutPageLayout(() =>
-				{
-					page.Size = targetSize;
-					page.PerformLayout();
-				});
-			}
-			else
-			{
-				this.WithoutPageLayout(page.PerformLayout);
-			}
-
-			this.ClearUnusedHostScrollBars(page);
-		}
-
-		// The room the host has for a page that asks minW x minH: the host's bounds less the scroll bars that page itself needs, never the client
-		// size the page shown before left (a size taken from that made a page's size depend on the page before it)
-		private Size HostRoom(int minW, int minH)
-		{
-			int barW = SystemInformation.GetVerticalScrollBarWidthForDpi(this._pageHost.DeviceDpi);
-			int barH = SystemInformation.GetHorizontalScrollBarHeightForDpi(this._pageHost.DeviceDpi);
-			bool vertical = minH > this._pageHost.Height;
-			bool horizontal = minW > this._pageHost.Width - (vertical ? barW : 0);
-			// a sideways bar takes height, which can make the page need the upright bar after all, and that one width
-			vertical = vertical || (minH > this._pageHost.Height - (horizontal ? barH : 0));
-			horizontal = horizontal || (minW > this._pageHost.Width - (vertical ? barW : 0));
-			return new Size(this._pageHost.Width - (vertical ? barW : 0), this._pageHost.Height - (horizontal ? barH : 0));
-		}
-
-		private void ClearUnusedHostScrollBars(UserControl page)
-		{
-			if (this._pageHost == null || page == null)
-			{
-				return;
-			}
-
-			int minW = page.MinimumSize.Width > 0 ? page.MinimumSize.Width : Ui.Px(this, 560);
-			int minH = page.MinimumSize.Height > 0 ? page.MinimumSize.Height : Ui.Px(this, 380);
-			bool fitsWithoutScroll = (minW <= this._pageHost.Width) && (minH <= this._pageHost.Height);
-			Size minScrollSize = fitsWithoutScroll ? Size.Empty : new Size(minW, minH);
-
-			if (fitsWithoutScroll && (this._pageHost.VerticalScroll.Visible || this._pageHost.HorizontalScroll.Visible))
-			{
-				this._pageHost.AutoScroll = false;
-				this._pageHost.AutoScroll = true;
-			}
-		}
-
-		private void RegisterAllPages()
-		{
-			this._pages.Clear();
-			this._pageLocaleKeys.Clear();
-
-			// Page 1: General (what is per profile: switching, performance, EVE windows)
-			// Page 1: General is the drawn page 01 on its own canvas (MainForm.GeneralCanvas.cs), no page of the host
-
-			// Page 2: Characters is the drawn page 03 on a canvas of its own (MainForm.CharactersCanvas.cs)
-
-			// Page 3: Previews is the drawn page on its two tabs' canvases (MainForm.PreviewsCanvas.cs)
-
-			// Page 5: Intel is the drawn page 05 on a canvas of its own (MainForm.IntelCanvas.cs)
-
-			// Other programs have no page of their own (GUI G7 step 3): their windows are rows of the Characters page, and an application
-			// row's Other… window holds their settings
-
-			// Page 6: Profiles is the drawn page 06 on a canvas of its own (MainForm.ProfilesPage.cs)
-
-			// Page 7: Setup is the drawn page 07 on a canvas of its own (MainForm.SetupCanvas.cs)
-
-			this.AttachPagesHitTest();
-		}
-
-		// The page currently shown in the page host (built pages stay in the host hidden), or null when none is shown
-		internal UserControl HostedPage()
-		{
-			if (this._pageHost == null || this._activePage == null || this._activePage.Parent != this._pageHost)
-			{
-				return null;
-			}
-
-			return this._activePage;
-		}
-
-		// The index of the page currently shown in the page host, -1 when it holds none
-		private int HostedPageIndex()
-		{
-			UserControl page = this.HostedPage();
-			return (page == null) ? -1 : this._pages.IndexOf(page);
 		}
 
 		// Keyboard navigation: Ctrl+Tab and Ctrl+Shift+Tab move between pages (SHOULD-10);
@@ -328,18 +141,14 @@ namespace EveOPreview.View
 
 			// Null unless debug mode is on: then nothing is timed
 			PageSwitchTiming timing = this.TakeThemeTiming();
-			int page = this.SelectedPageIndex;
 			Point loc = this.CurrentWindowLocation;
 			Size sz = this.CurrentWindowSize;
 			bool minimized = this.IsCurrentlyMinimized;
 
 			this.SuspendLayout();
-			// The shell and the page in front; the other built pages are detached before RecreateHandle so their handles stay untouched
-			// until their next visit (MainForm.ThemingHandles.cs)
-			int laterPages = this.LeavePagesForTheirNextVisit();
+			// The window and the canvases in it (MainForm.ThemingHandles.cs)
 			int handles = MainForm.RemakeHandles(this);
 			this.RestoreWindowPlacement(loc, sz, minimized);
-			this.SelectedPageIndex = page;
 			if (MainForm.NeedsDarkThemeFallback())
 			{
 				if (this.IsEffectiveDarkTheme())
@@ -349,7 +158,7 @@ namespace EveOPreview.View
 				else
 				{
 					// The reset takes the dark fallback's colours off the shell too; a window opened in the light theme has the shell in the
-					// palette, and the pages, reset, take its colours from the page host
+					// palette
 					this.ApplyLightFallbackTheme(this);
 					this.ApplyV6ShellStyle();
 				}
@@ -361,7 +170,7 @@ namespace EveOPreview.View
 			// The shell's buttons and those of the page in front draw in the new colour mode (MainForm.ThemingButtons.cs)
 			MainForm.RenewButtonLooks(this);
 			this.ResumeLayout(true);
-			this.EndThemeTiming(timing, handles, laterPages);
+			this.EndThemeTiming(timing, handles);
 		}
 	}
 }
