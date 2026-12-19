@@ -773,6 +773,11 @@ namespace EveOPreview.View.Windowless.Pages
 				this.Wire(box, () =>
 				{
 					box.ValueChanged += (sender, e) => typed = typed || !this._quiet;
+					box.EnterPressed = () =>
+					{
+						Commit();
+						return true;
+					};
 					box.Box.KeyDown += (sender, e) =>
 					{
 						if (e.KeyCode == Keys.Enter)
