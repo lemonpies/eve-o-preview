@@ -105,23 +105,24 @@ namespace EveOPreview.Configuration.Import
 			return "EVE - " + trimmed;
 		}
 
+		// Clamps each per-client size to the fixed preview size limits (ThumbnailLimits), in place
 		public static void ClampPerClientSizes(
-			ThumbnailConfiguration config,
-			Size minSize,
-			Size maxSize,
+			Dictionary<string, Size> perClientSizes,
 			List<ProfileImportEntry> kept,
 			List<ProfileImportEntry> changed)
 		{
-			if (config.PerClientThumbnailSize == null) return;
+			if (perClientSizes == null) return;
 
-			var keys = config.PerClientThumbnailSize.Keys.ToList();
+			Size minSize = ThumbnailLimits.ThumbnailMinimumSizeDefault;
+			Size maxSize = ThumbnailLimits.ThumbnailMaximumSizeDefault;
+			var keys = perClientSizes.Keys.ToList();
 			foreach (string client in keys)
 			{
-				Size current = config.PerClientThumbnailSize[client];
+				Size current = perClientSizes[client];
 				int w = Math.Clamp(current.Width, minSize.Width, maxSize.Width);
 				int h = Math.Clamp(current.Height, minSize.Height, maxSize.Height);
 				Size clamped = new Size(w, h);
-				config.PerClientThumbnailSize[client] = clamped;
+				perClientSizes[client] = clamped;
 
 				if (clamped != current)
 				{
@@ -227,7 +228,7 @@ namespace EveOPreview.Configuration.Import
 
 				if (enabledSections == null || enabledSections.Contains(ProfileImportSection.PerClient))
 				{
-					ClampPerClientSizes(config, config.ThumbnailMinimumSize, config.ThumbnailMaximumSize, null, null);
+					ClampPerClientSizes(config.PerClientThumbnailSize, null, null);
 				}
 
 				return config;

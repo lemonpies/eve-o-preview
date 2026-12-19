@@ -29,7 +29,7 @@ namespace EveOPreview.View
 	{
 		public Size Size { get; set; } = new Size(384, 216);
 		public bool Locked { get; set; }
-		public Size Minimum { get; set; } = new Size(192, 108);
+		public Size Minimum { get; set; } = new Size(64, 36);
 		public Size Maximum { get; set; } = new Size(960, 540);
 		public Size? ClientArea { get; set; }
 		public Size? Monitor { get; set; }

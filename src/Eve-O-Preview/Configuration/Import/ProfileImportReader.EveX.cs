@@ -25,7 +25,11 @@ namespace EveOPreview.Configuration.Import
 			{
 				snap = snapVal;
 			}
-			JToken minSizeTok = globalSettings["ThumbnailMinimumSize"];
+			// The preview size limits are fixed in EVE-O (ThumbnailLimits): EVE-X's minimum size is not taken, so it locks no size
+			if (globalSettings["ThumbnailMinimumSize"] != null && globalSettings["ThumbnailMinimumSize"].Type != JTokenType.Null)
+			{
+				globalDropped.Add(new ProfileImportEntry(ProfileImportSection.Previews, "ThumbnailMinimumSize", ImportEntryKind.Dropped, globalSettings["ThumbnailMinimumSize"].ToString(Newtonsoft.Json.Formatting.None), null, "no equivalent", "the preview size limits are fixed in EVE-O"));
+			}
 			string suspendHotkey = globalSettings["Suspend_Hotkeys_Hotkey"]?.ToString();
 			if (globalSettings["Minimize_Delay"] != null)
 			{
@@ -50,7 +54,7 @@ namespace EveOPreview.Configuration.Import
 			foreach (string profName in profileNames)
 			{
 				JObject profObj = profilesObj[profName] as JObject ?? new JObject();
-				ProfileImportReport rep = ConvertEveXProfile(profObj, sourcePath, snap, minSizeTok, suspendHotkey, globalDropped);
+				ProfileImportReport rep = ConvertEveXProfile(profObj, sourcePath, snap, suspendHotkey, globalDropped);
 				profileReports[profName] = rep;
 			}
 
@@ -74,7 +78,6 @@ namespace EveOPreview.Configuration.Import
 			JObject profObj,
 			string sourcePath,
 			bool? globalSnap,
-			JToken globalMinSizeTok,
 			string globalSuspendHotkey,
 			IReadOnlyList<ProfileImportEntry> globalDropped)
 		{
@@ -263,34 +266,6 @@ namespace EveOPreview.Configuration.Import
 			bool enableSnap = globalSnap ?? true;
 			changed.Add(new ProfileImportEntry(ProfileImportSection.Previews, "ThumbnailSnap", ImportEntryKind.Changed, enableSnap.ToString(), enableSnap.ToString(), "renamed", "renamed to EnableThumbnailSnap"));
 
-			Size minSize = new Size(50, 50);
-			if (globalMinSizeTok is JObject minSizeObj)
-			{
-				int mw = 50;
-				int mh = 50;
-				bool wOk = TryReadProperty(minSizeObj, "width", ProfileImportSection.Previews, null, out int w1)
-					|| TryReadProperty(minSizeObj, "Width", ProfileImportSection.Previews, null, out w1);
-				if (wOk) mw = w1;
-
-				bool hOk = TryReadProperty(minSizeObj, "height", ProfileImportSection.Previews, null, out int h1)
-					|| TryReadProperty(minSizeObj, "Height", ProfileImportSection.Previews, null, out h1);
-				if (hOk) mh = h1;
-
-				if (wOk || hOk)
-				{
-					minSize = new Size(mw, mh);
-					kept.Add(new ProfileImportEntry(ProfileImportSection.Previews, "ThumbnailMinimumSize", ImportEntryKind.Kept, null, $"{mw}, {mh}", null, null));
-				}
-				else
-				{
-					dropped.Add(new ProfileImportEntry(ProfileImportSection.Previews, "ThumbnailMinimumSize", ImportEntryKind.Dropped, globalMinSizeTok.ToString(Newtonsoft.Json.Formatting.None), null, "unparseable", "invalid minimum size dimensions"));
-				}
-			}
-			else if (globalMinSizeTok != null && globalMinSizeTok.Type != JTokenType.Null)
-			{
-				dropped.Add(new ProfileImportEntry(ProfileImportSection.Previews, "ThumbnailMinimumSize", ImportEntryKind.Dropped, globalMinSizeTok.ToString(Newtonsoft.Json.Formatting.None), null, "unparseable", "property value could not be parsed"));
-			}
-
 			List<string> toggleHotkeys = new List<string>();
 			if (!string.IsNullOrWhiteSpace(globalSuspendHotkey))
 			{
@@ -458,11 +433,7 @@ namespace EveOPreview.Configuration.Import
 
 				if (perClientSizes.Count > 0)
 				{
-					ThumbnailConfiguration scratch = new ThumbnailConfiguration();
-					scratch.ThumbnailMinimumSize = minSize;
-					scratch.ApplyRestrictions();
-					scratch.PerClientThumbnailSize = perClientSizes;
-					ProfileImportHelpers.ClampPerClientSizes(scratch, scratch.ThumbnailMinimumSize, scratch.ThumbnailMaximumSize, kept, changed);
+					ProfileImportHelpers.ClampPerClientSizes(perClientSizes, kept, changed);
 				}
 			}
 			else if (profObj["Thumbnail Positions"] != null && profObj["Thumbnail Positions"].Type != JTokenType.Null)
@@ -665,7 +636,6 @@ namespace EveOPreview.Configuration.Import
 				["HideThumbnailsOnLostFocus"] = hideOnLostFocus,
 				["ShowThumbnailsAlwaysOnTop"] = alwaysOnTop,
 				["EnableThumbnailSnap"] = enableSnap,
-				["ThumbnailMinimumSize"] = JToken.FromObject(minSize),
 				["FlatLayout"] = JObject.FromObject(flatLayout),
 				["ClientLayout"] = JObject.FromObject(clientLayouts),
 				["PerClientThumbnailSize"] = JObject.FromObject(perClientSizes),

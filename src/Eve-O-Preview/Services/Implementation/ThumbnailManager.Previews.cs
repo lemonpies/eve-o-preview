@@ -16,7 +16,7 @@ using System.Windows.Forms;
 
 namespace EveOPreview.Services
 {
-	// Thumbnail preview refresh, sizes, frames, cycle-group toggle, resize, move, zoom, snap and positions
+	// Thumbnail preview refresh, sizes, frames, cycle-group toggle, move, zoom, snap and positions (the resize: ThumbnailManager.Resize.cs)
 	sealed partial class ThumbnailManager
 	{
 		// timerTick: a refresh that counts as one tick of the hide-previews delay: the refresh timer's own, and the hide-all
@@ -38,6 +38,9 @@ namespace EveOPreview.Services
 			{
 				this.ClearMoveAll();
 			}
+
+			// And for a resize drag: its preview was hidden or closed, or the lock turned on, so its end may never arrive
+			this.DropVanishedResizeDrag();
 
 			IntPtr foregroundWindowHandle = this._windowManager.GetForegroundWindowHandle();
 
@@ -166,15 +169,20 @@ namespace EveOPreview.Services
 				// No need to update Thumbnails while one of them is highlighted
 				if (this._hoveredThumbnail == IntPtr.Zero)
 				{
-					Size size = this._configuration.GetThumbnailSize(view.Title, view.ThumbnailSize);
-					// Do not even move thumbnails with default caption. Nor while a drag moves every preview (ThumbnailViewMoveAll),
-					// even if the hover ended during it: its places are saved only at its end, so the layout's places would put
-					// the drag back
-					if (this.IsManageableThumbnail(view) && (this._moveAllDragged == IntPtr.Zero))
+					// Nor the size and place of a preview the player is resizing, even if the hover ended during the drag: its
+					// per-client size is saved only at the drag's end, so the saved one would put the drag back
+					if (entry.Key != this._resizeDragged)
 					{
-						view.ThumbnailLocation = this.ClampedLayoutLocation(view, size);
+						Size size = this._configuration.GetThumbnailSize(view.Title, view.ThumbnailSize);
+						// Do not even move thumbnails with default caption. Nor while a drag moves every preview (ThumbnailViewMoveAll),
+						// even if the hover ended during it: its places are saved only at its end, so the layout's places would put
+						// the drag back
+						if (this.IsManageableThumbnail(view) && (this._moveAllDragged == IntPtr.Zero))
+						{
+							view.ThumbnailLocation = this.ClampedLayoutLocation(view, size);
+						}
+						view.ThumbnailSize = size;
 					}
-					view.ThumbnailSize = size;
 
 					view.SetOpacity(this._configuration.GetThumbnailOpacity(view.Title));
 					view.SetTopMost(this._configuration.ShowThumbnailsAlwaysOnTop);
@@ -386,71 +394,6 @@ namespace EveOPreview.Services
 			}
 			this._forcedRefresh.Request();
 			RefreshThumbnails();
-		}
-
-
-		private async void ThumbnailViewResized(IntPtr id)
-		{
-			if (this._ignoreViewEvents)
-			{
-				return;
-			}
-
-			IThumbnailView view = this._thumbnailViews[id];
-
-			if (this._configuration.LockThumbnailLocation)
-			{
-				Size originalSize = this._configuration.GetThumbnailSize(view.Title, this._configuration.ThumbnailSize);
-				this.DisableViewEvents();
-				view.ThumbnailSize = originalSize;
-				this.EnableViewEvents();
-				view.Refresh(false);
-				return;
-			}
-
-			if (this._configuration.PerClientThumbnailSize.ContainsKey(view.Title))
-			{
-				view.Refresh(false);
-				return;
-			}
-
-			this.SetThumbnailsSize(view.ThumbnailSize);
-
-			view.Refresh(false);
-
-			await this._mediator.Publish(new ThumbnailActiveSizeUpdated(view.ThumbnailSize));
-		}
-
-		private async void ThumbnailViewResizeEnded(IntPtr id)
-		{
-			if (this._ignoreViewEvents)
-			{
-				return;
-			}
-
-			if (!this._thumbnailViews.TryGetValue(id, out IThumbnailView view))
-			{
-				return;
-			}
-
-			if (this._configuration.LockThumbnailLocation)
-			{
-				Size originalSize = this._configuration.GetThumbnailSize(view.Title, this._configuration.ThumbnailSize);
-				this.DisableViewEvents();
-				view.ThumbnailSize = originalSize;
-				this.EnableViewEvents();
-				view.Refresh(false);
-				return;
-			}
-
-			if (this._configuration.PerClientThumbnailSize.ContainsKey(view.Title))
-			{
-				this._configuration.PerClientThumbnailSize[view.Title] = view.ThumbnailSize;
-				await this._mediator.Send(new SaveConfiguration());
-				return;
-			}
-
-			await this._mediator.Publish(new ThumbnailActiveSizeCommitted(view.ThumbnailSize));
 		}
 
 		private void ThumbnailViewMoved(IntPtr id)

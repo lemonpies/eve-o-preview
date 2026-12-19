@@ -529,10 +529,7 @@ namespace EveOPreview.Configuration.Import
 
 			if (perClientSizes.Count > 0)
 			{
-				ThumbnailConfiguration scratch = new ThumbnailConfiguration();
-				scratch.ApplyRestrictions();
-				scratch.PerClientThumbnailSize = perClientSizes;
-				ProfileImportHelpers.ClampPerClientSizes(scratch, scratch.ThumbnailMinimumSize, scratch.ThumbnailMaximumSize, kept, changed);
+				ProfileImportHelpers.ClampPerClientSizes(perClientSizes, kept, changed);
 			}
 
 			if (hasLayoutPositions)

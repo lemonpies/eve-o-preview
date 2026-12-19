@@ -73,23 +73,6 @@ namespace EveOPreview.Configuration.Implementation
 			// preview manager reads one delay whatever the profile says
 			this.HideThumbnailsDelay = ThumbnailLimits.HideThumbnailsDelayFixed;
 
-			int minWidth = ThumbnailConfiguration.ApplyRestrictions(this.ThumbnailMinimumSize.Width, ThumbnailLimits.MinThumbnailDimension, ThumbnailLimits.MaxThumbnailDimension);
-			int minHeight = ThumbnailConfiguration.ApplyRestrictions(this.ThumbnailMinimumSize.Height, ThumbnailLimits.MinThumbnailDimension, ThumbnailLimits.MaxThumbnailDimension);
-			int maxWidth = ThumbnailConfiguration.ApplyRestrictions(this.ThumbnailMaximumSize.Width, ThumbnailLimits.MinThumbnailDimension, ThumbnailLimits.MaxThumbnailDimension);
-			int maxHeight = ThumbnailConfiguration.ApplyRestrictions(this.ThumbnailMaximumSize.Height, ThumbnailLimits.MinThumbnailDimension, ThumbnailLimits.MaxThumbnailDimension);
-
-			if (minWidth > maxWidth)
-			{
-				maxWidth = minWidth;
-			}
-			if (minHeight > maxHeight)
-			{
-				maxHeight = minHeight;
-			}
-
-			this.ThumbnailMinimumSize = new Size(minWidth, minHeight);
-			this.ThumbnailMaximumSize = new Size(maxWidth, maxHeight);
-
 			this.ThumbnailSize = new Size(ThumbnailConfiguration.ApplyRestrictions(this.ThumbnailSize.Width, this.ThumbnailMinimumSize.Width, this.ThumbnailMaximumSize.Width),
 				ThumbnailConfiguration.ApplyRestrictions(this.ThumbnailSize.Height, this.ThumbnailMinimumSize.Height, this.ThumbnailMaximumSize.Height));
 

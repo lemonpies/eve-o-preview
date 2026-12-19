@@ -77,7 +77,7 @@ namespace EveOPreview.View.Windowless.Pages
 
 		internal Size GlobalSize { get; init; } = new Size(384, 216);
 
-		internal Size MinimumSize { get; init; } = new Size(192, 108);
+		internal Size MinimumSize { get; init; } = new Size(64, 36);
 
 		internal Size MaximumSize { get; init; } = new Size(960, 540);
 
