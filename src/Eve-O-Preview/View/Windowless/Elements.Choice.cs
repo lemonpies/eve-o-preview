@@ -85,9 +85,16 @@ namespace EveOPreview.View.Windowless
 
 		private float Padding => this.Style == SegmentedStyle.Fill ? FillPadding : InlinePadding;
 
-		// An option's one-line width as drawn: its text (bold while chosen), its side padding and its 1 px border
+		// An option's one-line width as drawn: as the layout lays it (PartBoxes: a language whose text is narrower keeps English's width, 07's
+		// "深色" in zh-CN, as a tab does), else its text (bold while chosen), its side padding and its 1 px border
 		private float OptionWidth(int index, string language)
 		{
+			IReadOnlyList<RectangleF> laid = this.PartBoxes;
+			if (laid != null && laid.Count == this._options.Count && laid[index].Width > 0f)
+			{
+				return laid[index].Width;
+			}
+
 			FontRole font = index == this._selected ? FontRole.BodyBold : FontRole.Body;
 			return EngineFonts.TextWidth(this._options[index], font, language) + (2f * (InlineOptionPadding + BorderWidth));
 		}
