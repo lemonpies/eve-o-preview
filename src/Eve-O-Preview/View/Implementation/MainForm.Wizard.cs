@@ -84,7 +84,15 @@ namespace EveOPreview.View
 						wizard.Dialog.ShowOver(this);
 					}
 				}
-			}, () => wizard.Dialog.Dispose());
+			}, () =>
+			{
+				if (state != null)
+				{
+					state.WasNotShown = true;
+				}
+
+				wizard.Dialog.Dispose();
+			});
 		}
 
 		// The wizard in the window's language, its steps bound as they show. Becomes the open wizard until EndSetupWizard

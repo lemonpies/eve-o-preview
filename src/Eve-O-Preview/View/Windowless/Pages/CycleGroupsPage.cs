@@ -595,8 +595,8 @@ namespace EveOPreview.View.Windowless.Pages
 			this._shownName = selected?.Name ?? string.Empty;
 			// the shared sheet's excerpt-1 (B50): with no group, Group settings' meta "None selected"
 			this.Canvas.SetNodeText("chdr-meta", none ? this.Row(CycleGroupsPage.NoneSelectedRow) : this._shownName);
-			// A push while the player is in the Name box (or typed in it) keeps the typing, unless another group is selected now
-			bool keepName = !none && index == this._nameFor && (this._nameTyped || ReferenceEquals(this.Canvas.FocusedElement, this._nameField));
+			// A push while the player has typed in the Name box keeps the typing, unless another group is selected now
+			bool keepName = !none && index == this._nameFor && this._nameTyped;
 			this._nameFor = index;
 			this.Quietly(() =>
 			{

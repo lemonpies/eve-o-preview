@@ -94,7 +94,8 @@ namespace EveOPreview.Presenters
 			this._wizardFoundChoiceMade = false;
 			this._wizardPortableWanted = false;
 			this._wizardPreviewSizeTouched = false;
-			this.ShowWizardSession(this.WizardStateOf(), this.OnSetupWizardClosed);
+			WizardState state = this.WizardStateOf();
+			this.ShowWizardSession(state, () => this.OnSetupWizardClosed(state));
 		}
 
 		// Shows the wizard for the state; onClosed runs once, when it has closed, however it ended
@@ -143,9 +144,19 @@ namespace EveOPreview.Presenters
 
 		// Runs once when the wizard has closed, any way (the view calls it when the wizard is disposed); the settings window stays on the page it
 		// showed when the wizard opened
-		private void OnSetupWizardClosed()
+		private void OnSetupWizardClosed(WizardState state)
 		{
 			this._wizardOpen = false;
+			if (state?.WasNotShown == true)
+			{
+				if (!this._exitInProgress)
+				{
+					this.RunStartUpdateCheck();
+				}
+
+				return;
+			}
+
 			// A choice on the found screen is final; closing without a choice leaves the offer for the next start
 			if (this._wizardFound == null || this._wizardFoundChoiceMade)
 			{
