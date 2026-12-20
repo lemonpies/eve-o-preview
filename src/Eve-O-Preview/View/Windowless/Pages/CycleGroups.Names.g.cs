@@ -62,33 +62,13 @@ namespace EveOPreview.View.Windowless.Pages
 			/// <summary>ListBox in page</summary>
 			internal const string Tbox = "tbox";
 			/// <summary>Button in page</summary>
-			internal const string BtnIcoXs1296b979a30 = "btn.ico-xs@1296b979a3#0";
-			/// <summary>Button in page</summary>
-			internal const string BtnIcoXs1296b979a31 = "btn.ico-xs@1296b979a3#1";
-			/// <summary>Button in page</summary>
 			internal const string Rm1296b979a30 = "rm@1296b979a3#0";
-			/// <summary>Button in page</summary>
-			internal const string BtnIcoXs1296b979a32 = "btn.ico-xs@1296b979a3#2";
-			/// <summary>Button in page</summary>
-			internal const string BtnIcoXs1296b979a33 = "btn.ico-xs@1296b979a3#3";
 			/// <summary>Button in page</summary>
 			internal const string Rm1296b979a31 = "rm@1296b979a3#1";
 			/// <summary>Button in page</summary>
-			internal const string BtnIcoXs1296b979a34 = "btn.ico-xs@1296b979a3#4";
-			/// <summary>Button in page</summary>
-			internal const string BtnIcoXs1296b979a35 = "btn.ico-xs@1296b979a3#5";
-			/// <summary>Button in page</summary>
 			internal const string Rm1296b979a32 = "rm@1296b979a3#2";
 			/// <summary>Button in page</summary>
-			internal const string BtnIcoXs375a8d165a0 = "btn.ico-xs@375a8d165a#0";
-			/// <summary>Button in page</summary>
-			internal const string BtnIcoXs375a8d165a1 = "btn.ico-xs@375a8d165a#1";
-			/// <summary>Button in page</summary>
 			internal const string Rm375a8d165a0 = "rm@375a8d165a#0";
-			/// <summary>Button in page</summary>
-			internal const string BtnIcoXs375a8d165a2 = "btn.ico-xs@375a8d165a#2";
-			/// <summary>Button in page</summary>
-			internal const string BtnIcoXs375a8d165a3 = "btn.ico-xs@375a8d165a#3";
 			/// <summary>Button in page</summary>
 			internal const string Rm375a8d165a1 = "rm@375a8d165a#1";
 			/// <summary>TextField in page</summary>
@@ -98,27 +78,17 @@ namespace EveOPreview.View.Windowless.Pages
 			/// <summary>ListBox in page</summary>
 			internal const string SrcBox = "src-box";
 			/// <summary>ListRow in page</summary>
-			internal const string SrcDiv7a80692ecd = "src-div@7a80692ecd";
+			internal const string SrcDiv0e1a3b8620 = "src-div@0e1a3b8620";
 			/// <summary>ListRow in page</summary>
 			internal const string SrcRow0 = "src-row#0";
-			/// <summary>Button in page</summary>
-			internal const string BtnIcoRem0 = "btn.ico-rem#0";
 			/// <summary>ListRow in page</summary>
 			internal const string SrcRowAlt0 = "src-row.alt#0";
-			/// <summary>Button in page</summary>
-			internal const string BtnIcoRem1 = "btn.ico-rem#1";
 			/// <summary>ListRow in page</summary>
 			internal const string SrcRow1 = "src-row#1";
-			/// <summary>Button in page</summary>
-			internal const string BtnIcoRem2 = "btn.ico-rem#2";
 			/// <summary>ListRow in page</summary>
 			internal const string SrcRowAltOff0 = "src-row.alt.off#0";
-			/// <summary>Button in page</summary>
-			internal const string BtnIcoRem3 = "btn.ico-rem#3";
 			/// <summary>ListRow in page</summary>
 			internal const string SrcRowOff0 = "src-row.off#0";
-			/// <summary>Button in page</summary>
-			internal const string BtnIcoRem4 = "btn.ico-rem#4";
 			/// <summary>ListRow in page</summary>
 			internal const string SrcRowAlt1 = "src-row.alt#1";
 			/// <summary>Button in page</summary>
@@ -132,7 +102,7 @@ namespace EveOPreview.View.Windowless.Pages
 			/// <summary>Button in page</summary>
 			internal const string BtnIcoAdd2 = "btn.ico-add#2";
 			/// <summary>ListRow in page</summary>
-			internal const string SrcDivCb0d85f366 = "src-div@cb0d85f366";
+			internal const string SrcDivF44fd7b93f = "src-div@f44fd7b93f";
 			/// <summary>ListRow in page</summary>
 			internal const string SrcRow2 = "src-row#2";
 			/// <summary>Button in page</summary>
@@ -152,17 +122,9 @@ namespace EveOPreview.View.Windowless.Pages
 			/// <summary>Button in dialog-new-cycle-group</summary>
 			internal const string BtnCancel = "btn:77dfd2135f";
 			/// <summary>Button in standin</summary>
-			internal const string BtnIcoXs0 = "btn.ico-xs#0";
-			/// <summary>Button in standin</summary>
-			internal const string BtnIcoXs1 = "btn.ico-xs#1";
-			/// <summary>Button in standin</summary>
 			internal const string Rm0 = "rm#0";
 			/// <summary>Button in standin</summary>
 			internal const string Rm375a8d165a = "rm@375a8d165a";
-			/// <summary>Button in standin</summary>
-			internal const string BtnIcoXs2 = "btn.ico-xs#2";
-			/// <summary>Button in standin</summary>
-			internal const string BtnIcoXs3 = "btn.ico-xs#3";
 			/// <summary>Button in standin</summary>
 			internal const string Rm1 = "rm#1";
 			/// <summary>ListRow in standin</summary>
@@ -188,6 +150,12 @@ namespace EveOPreview.View.Windowless.Pages
 			/// <summary>KeyBox in specimen</summary>
 			internal const string Keybox0 = "keybox#0";
 			/// <summary>Button in specimen</summary>
+			internal const string BtnIcoXs0 = "btn.ico-xs#0";
+			/// <summary>Button in specimen</summary>
+			internal const string BtnIcoXs1 = "btn.ico-xs#1";
+			/// <summary>Button in specimen</summary>
+			internal const string BtnIcoRem0 = "btn.ico-rem#0";
+			/// <summary>Button in specimen</summary>
 			internal const string BtnSmPriNew0 = "btn.sm.pri:b53f9d0fe6#0";
 			/// <summary>Button in specimen</summary>
 			internal const string BtnSmImport0 = "btn.sm:4834caf8f5#0";
@@ -201,6 +169,12 @@ namespace EveOPreview.View.Windowless.Pages
 			internal const string Keybox060b99dc7c1 = "keybox@060b99dc7c#1";
 			/// <summary>KeyBox in specimen</summary>
 			internal const string Keybox1 = "keybox#1";
+			/// <summary>Button in specimen</summary>
+			internal const string BtnIcoXs2 = "btn.ico-xs#2";
+			/// <summary>Button in specimen</summary>
+			internal const string BtnIcoXs3 = "btn.ico-xs#3";
+			/// <summary>Button in specimen</summary>
+			internal const string BtnIcoRem1 = "btn.ico-rem#1";
 			/// <summary>Button in specimen</summary>
 			internal const string BtnSmPriNew1 = "btn.sm.pri:b53f9d0fe6#1";
 			/// <summary>Button in specimen</summary>
@@ -216,6 +190,10 @@ namespace EveOPreview.View.Windowless.Pages
 			internal const string MiningFleetMembers = "85697e7661";
 			/// <summary>the row "5 in group · 3 online"</summary>
 			internal const string N5InGroup3Online = "a5c8e64fa4";
+			/// <summary>the row "EVE Characters: 13"</summary>
+			internal const string EVECharacters13 = "f44fd7b93f";
+			/// <summary>the row "Other applications: 2"</summary>
+			internal const string OtherApplications2 = "0e1a3b8620";
 			/// <summary>the row "Saved 20:18:28"</summary>
 			internal const string Saved201828 = "6d7ea191cf";
 			/// <summary>the row "· also in Exploration"</summary>

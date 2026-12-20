@@ -2,7 +2,7 @@
  "format": 1,
  "page": "04-cycle-groups-members-and-add-to-group",
  "source": "04-cycle-groups-members-and-add-to-group.html",
- "sha256": "b874261452afe31c17c1cd91eb39ed46cf7cdf97c8ad4d828cceffff1a121c76",
+ "sha256": "28961e181abed82b0476731742f4618754befa16f2cc38f264d8f0482a5bde99",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -285,7 +285,7 @@
                   "id": "th:ee9946c82d",
                   "kind": "Label",
                   "layout": "text",
-                  "box": [55, 49, 176, 22],
+                  "box": [55, 49, 224, 22],
                   "pw": [0, 0, 0, 0],
                   "ph": [0, 0, 0, 0],
                   "pad": [0, 6, 0, 6],
@@ -336,67 +336,6 @@
                    },
                    "locale": "Windowless.t.ee9946c82d",
                    "anchor": "left"
-                  },
-                  "growth": "D3",
-                  "group": "grid"
-                 },
-                 {
-                  "name": "c:1d75774c0f",
-                  "id": "c:1d75774c0f",
-                  "kind": "Box",
-                  "layout": "text",
-                  "box": [231, 49, 48, 22],
-                  "pw": [0, 0, 0, 0],
-                  "ph": [0, 0, 0, 0],
-                  "cls": "c",
-                  "pad": [0, 2, 0, 2],
-                  "border": [0, 1, 1, 0],
-                  "specH": "22px",
-                  "clip": true,
-                  "tokens": {
-                   "fill": "GeneralGridBack",
-                   "text": "CompactArrowGlyph"
-                  },
-                  "borderSides": {
-                   "top": {
-                    "w": 0
-                   },
-                   "right": {
-                    "w": 1,
-                    "token": "GeneralGridBorder"
-                   },
-                   "bottom": {
-                    "w": 1,
-                    "token": "GeneralGridCBorder"
-                   },
-                   "left": {
-                    "w": 0
-                   }
-                  },
-                  "text": {
-                   "key": "1d75774c0f",
-                   "src": "Order",
-                   "en": "Order",
-                   "sample": false,
-                   "role": "BodyBold",
-                   "lineHeight": 13.42,
-                   "lines": [
-                    [240.08, 53.03, 269.92, 66.03]
-                   ],
-                   "maxContent": 34.84,
-                   "ellipsis": false,
-                   "whiteSpace": "nowrap",
-                   "align": "center",
-                   "flex": false,
-                   "runs": [],
-                   "mode": "line",
-                   "font": {
-                    "px": 11.67,
-                    "weight": 700,
-                    "family": "Microsoft Sans Serif"
-                   },
-                   "locale": "Windowless.t.1d75774c0f",
-                   "anchor": "centre"
                   },
                   "growth": "D3",
                   "group": "grid"
@@ -510,7 +449,7 @@
                   "id": "td#0",
                   "kind": "Box",
                   "layout": "cell",
-                  "box": [55, 71, 176, 26],
+                  "box": [55, 71, 224, 26],
                   "pw": [0, 0, 0, 0],
                   "ph": [0, 0, 0, 0],
                   "pad": [0, 5, 0, 5],
@@ -527,7 +466,7 @@
                     "id": "cname#0",
                     "kind": "Box",
                     "layout": "row",
-                    "box": [60, 76, 166, 16],
+                    "box": [60, 76, 214, 16],
                     "pw": [0, 0, 0, 0],
                     "ph": [0, 0, 0, 0],
                     "row": ".grid .cname",
@@ -542,7 +481,7 @@
                       "id": "cleft#0",
                       "kind": "Box",
                       "layout": "row",
-                      "box": [60, 77.28, 108.55, 13.42],
+                      "box": [60, 77.28, 156.55, 13.42],
                       "pw": [0, 0, 0, 0],
                       "ph": [0, 0, 0, 0],
                       "row": ".cname .cleft",
@@ -601,7 +540,7 @@
                       "id": "sbadge.row-st.online:1296b979a3#0",
                       "kind": "Label",
                       "layout": "text",
-                      "box": [174.55, 76, 51.45, 16],
+                      "box": [222.55, 76, 51.45, 16],
                       "pw": [0, 0, 0, 0],
                       "ph": [0, 0, 0, 0],
                       "row": ".grid .cname .sbadge.row-st.online",
@@ -627,7 +566,7 @@
                        "role": "RowPill",
                        "lineHeight": 9.8,
                        "lines": [
-                        [190.55, 78.09, 219, 89.09]
+                        [238.55, 78.09, 267, 89.09]
                        ],
                        "maxContent": 51.45,
                        "ellipsis": false,
@@ -652,7 +591,7 @@
                         "id": "dot#0",
                         "kind": "Box",
                         "layout": "leaf",
-                        "box": [181.55, 81.5, 5, 5],
+                        "box": [229.55, 81.5, 5, 5],
                         "pw": [0, 0, 0, 0],
                         "ph": [0, 0, 0, 0],
                         "row": ".sbadge .dot.on",
@@ -666,91 +605,6 @@
                         }
                        }
                       ]
-                     }
-                    ]
-                   }
-                  ]
-                 },
-                 {
-                  "name": "c#2",
-                  "id": "c#2",
-                  "kind": "Box",
-                  "layout": "cell",
-                  "box": [231, 71, 48, 26],
-                  "pw": [0, 0, 0, 0],
-                  "ph": [0, 0, 0, 0],
-                  "row": ".grid td.c",
-                  "cls": "c",
-                  "pad": [0, 2, 0, 2],
-                  "border": [0, 0, 1, 0],
-                  "specH": "26px",
-                  "clip": true,
-                  "tokens": {
-                   "fill": "GeneralGrid2Back",
-                   "border": "GeneralSelBorder"
-                  },
-                  "children": [
-                   {
-                    "name": "mv-pair#0",
-                    "id": "mv-pair#0",
-                    "kind": "Box",
-                    "layout": "row",
-                    "box": [234, 75, 42, 18],
-                    "pw": [0, 0, 0, 0],
-                    "ph": [0, 0, 0, 0],
-                    "row": ".c .mv-pair",
-                    "cls": "mv-pair",
-                    "gap": [2, 2],
-                    "justify": "normal",
-                    "align": "center",
-                    "inline": true,
-                    "children": [
-                     {
-                      "name": "btn.ico-xs.dis#0",
-                      "id": "btn.ico-xs@1296b979a3#0",
-                      "kind": "Button",
-                      "layout": "icon",
-                      "box": [234, 75, 20, 18],
-                      "pw": [0, 0, 0, 0],
-                      "ph": [0, 0, 0, 0],
-                      "style": "Normal",
-                      "state": "Disabled",
-                      "cls": "btn ico-xs dis",
-                      "border": [1, 1, 1, 1],
-                      "radius": [4, 4, 4, 4],
-                      "specW": "20px",
-                      "specH": "18px",
-                      "glyph": "▲",
-                      "glyphPx": 9,
-                      "tokens": {
-                       "fill": "SrcRowBtnIcoAddDisabledBack",
-                       "border": "SrcRowBtnIcoAddDisabledBorder",
-                       "text": "SrcRowBtnIcoAddDisabledText"
-                      },
-                      "interactive": true
-                     },
-                     {
-                      "name": "btn.ico-xs#0",
-                      "id": "btn.ico-xs@1296b979a3#1",
-                      "kind": "Button",
-                      "layout": "icon",
-                      "box": [256, 75, 20, 18],
-                      "pw": [0, 0, 0, 0],
-                      "ph": [0, 0, 0, 0],
-                      "row": ".mv-pair .btn.ico-xs",
-                      "style": "Normal",
-                      "cls": "btn ico-xs",
-                      "border": [1, 1, 1, 1],
-                      "radius": [4, 4, 4, 4],
-                      "specW": "20px",
-                      "specH": "18px",
-                      "icon": "DropArrow",
-                      "tokens": {
-                       "fill": "CycleGroupsTboxBtnIcoXsBack",
-                       "border": "GeneralCGearBtn2Border",
-                       "text": "CycleGroupsTboxBtnIcoXsText"
-                      },
-                      "interactive": true
                      }
                     ]
                    }
@@ -877,7 +731,7 @@
                   "id": "td#1",
                   "kind": "Box",
                   "layout": "cell",
-                  "box": [55, 97, 176, 26],
+                  "box": [55, 97, 224, 26],
                   "pw": [0, 0, 0, 0],
                   "ph": [0, 0, 0, 0],
                   "pad": [0, 5, 0, 5],
@@ -894,7 +748,7 @@
                     "id": "cname#1",
                     "kind": "Box",
                     "layout": "row",
-                    "box": [60, 102, 166, 16],
+                    "box": [60, 102, 214, 16],
                     "pw": [0, 0, 0, 0],
                     "ph": [0, 0, 0, 0],
                     "row": ".grid .cname",
@@ -909,7 +763,7 @@
                       "id": "cleft#1",
                       "kind": "Box",
                       "layout": "row",
-                      "box": [60, 103.28, 108.55, 13.42],
+                      "box": [60, 103.28, 156.55, 13.42],
                       "pw": [0, 0, 0, 0],
                       "ph": [0, 0, 0, 0],
                       "row": ".cname .cleft",
@@ -968,7 +822,7 @@
                       "id": "sbadge.row-st.online:1296b979a3#1",
                       "kind": "Label",
                       "layout": "text",
-                      "box": [174.55, 102, 51.45, 16],
+                      "box": [222.55, 102, 51.45, 16],
                       "pw": [0, 0, 0, 0],
                       "ph": [0, 0, 0, 0],
                       "row": "tr.alt .cname .sbadge.row-st.online",
@@ -994,7 +848,7 @@
                        "role": "RowPill",
                        "lineHeight": 9.8,
                        "lines": [
-                        [190.55, 104.09, 219, 115.09]
+                        [238.55, 104.09, 267, 115.09]
                        ],
                        "maxContent": 51.45,
                        "ellipsis": false,
@@ -1019,7 +873,7 @@
                         "id": "dot#1",
                         "kind": "Box",
                         "layout": "leaf",
-                        "box": [181.55, 107.5, 5, 5],
+                        "box": [229.55, 107.5, 5, 5],
                         "pw": [0, 0, 0, 0],
                         "ph": [0, 0, 0, 0],
                         "row": ".sbadge .dot.on",
@@ -1033,90 +887,6 @@
                         }
                        }
                       ]
-                     }
-                    ]
-                   }
-                  ]
-                 },
-                 {
-                  "name": "c#3",
-                  "id": "c#3",
-                  "kind": "Box",
-                  "layout": "cell",
-                  "box": [231, 97, 48, 26],
-                  "pw": [0, 0, 0, 0],
-                  "ph": [0, 0, 0, 0],
-                  "cls": "c",
-                  "pad": [0, 2, 0, 2],
-                  "border": [0, 0, 1, 0],
-                  "specH": "26px",
-                  "clip": true,
-                  "tokens": {
-                   "fill": "GeneralAltBack",
-                   "border": "GeneralSelBorder"
-                  },
-                  "children": [
-                   {
-                    "name": "mv-pair#1",
-                    "id": "mv-pair#1",
-                    "kind": "Box",
-                    "layout": "row",
-                    "box": [234, 101, 42, 18],
-                    "pw": [0, 0, 0, 0],
-                    "ph": [0, 0, 0, 0],
-                    "row": ".c .mv-pair",
-                    "cls": "mv-pair",
-                    "gap": [2, 2],
-                    "justify": "normal",
-                    "align": "center",
-                    "inline": true,
-                    "children": [
-                     {
-                      "name": "btn.ico-xs#1",
-                      "id": "btn.ico-xs@1296b979a3#2",
-                      "kind": "Button",
-                      "layout": "icon",
-                      "box": [234, 101, 20, 18],
-                      "pw": [0, 0, 0, 0],
-                      "ph": [0, 0, 0, 0],
-                      "row": ".mv-pair .btn.ico-xs",
-                      "style": "Normal",
-                      "cls": "btn ico-xs",
-                      "border": [1, 1, 1, 1],
-                      "radius": [4, 4, 4, 4],
-                      "specW": "20px",
-                      "specH": "18px",
-                      "glyph": "▲",
-                      "glyphPx": 9,
-                      "tokens": {
-                       "fill": "CycleGroupsTboxBtnIcoXsBack",
-                       "border": "GeneralCGearBtn2Border",
-                       "text": "CycleGroupsTboxBtnIcoXsText"
-                      },
-                      "interactive": true
-                     },
-                     {
-                      "name": "btn.ico-xs#2",
-                      "id": "btn.ico-xs@1296b979a3#3",
-                      "kind": "Button",
-                      "layout": "icon",
-                      "box": [256, 101, 20, 18],
-                      "pw": [0, 0, 0, 0],
-                      "ph": [0, 0, 0, 0],
-                      "row": ".mv-pair .btn.ico-xs",
-                      "style": "Normal",
-                      "cls": "btn ico-xs",
-                      "border": [1, 1, 1, 1],
-                      "radius": [4, 4, 4, 4],
-                      "specW": "20px",
-                      "specH": "18px",
-                      "icon": "DropArrow",
-                      "tokens": {
-                       "fill": "CycleGroupsTboxBtnIcoXsBack",
-                       "border": "GeneralCGearBtn2Border",
-                       "text": "CycleGroupsTboxBtnIcoXsText"
-                      },
-                      "interactive": true
                      }
                     ]
                    }
@@ -1243,7 +1013,7 @@
                   "id": "td#2",
                   "kind": "Box",
                   "layout": "cell",
-                  "box": [55, 123, 176, 26],
+                  "box": [55, 123, 224, 26],
                   "pw": [0, 0, 0, 0],
                   "ph": [0, 0, 0, 0],
                   "pad": [0, 5, 0, 5],
@@ -1260,7 +1030,7 @@
                     "id": "cname#2",
                     "kind": "Box",
                     "layout": "row",
-                    "box": [60, 128, 166, 16],
+                    "box": [60, 128, 214, 16],
                     "pw": [0, 0, 0, 0],
                     "ph": [0, 0, 0, 0],
                     "row": ".off .cname",
@@ -1275,7 +1045,7 @@
                       "id": "cleft#2",
                       "kind": "Box",
                       "layout": "row",
-                      "box": [60, 129.28, 108.55, 13.42],
+                      "box": [60, 129.28, 156.55, 13.42],
                       "pw": [0, 0, 0, 0],
                       "ph": [0, 0, 0, 0],
                       "row": ".cname .cleft",
@@ -1334,7 +1104,7 @@
                       "id": "sbadge.row-st.offline:375a8d165a",
                       "kind": "Label",
                       "layout": "text",
-                      "box": [174.55, 128, 51.45, 16],
+                      "box": [222.55, 128, 51.45, 16],
                       "pw": [0, 0, 0, 0],
                       "ph": [0, 0, 0, 0],
                       "row": ".cname .sbadge.row-st.offline",
@@ -1360,7 +1130,7 @@
                        "role": "RowPill",
                        "lineHeight": 9.8,
                        "lines": [
-                        [190.55, 130.09, 219, 141.09]
+                        [238.55, 130.09, 267, 141.09]
                        ],
                        "maxContent": 51.45,
                        "ellipsis": false,
@@ -1385,7 +1155,7 @@
                         "id": "dot.off",
                         "kind": "Box",
                         "layout": "leaf",
-                        "box": [181.55, 133.5, 5, 5],
+                        "box": [229.55, 133.5, 5, 5],
                         "pw": [0, 0, 0, 0],
                         "ph": [0, 0, 0, 0],
                         "row": ".sbadge .dot.off",
@@ -1398,91 +1168,6 @@
                         }
                        }
                       ]
-                     }
-                    ]
-                   }
-                  ]
-                 },
-                 {
-                  "name": "c#4",
-                  "id": "c#4",
-                  "kind": "Box",
-                  "layout": "cell",
-                  "box": [231, 123, 48, 26],
-                  "pw": [0, 0, 0, 0],
-                  "ph": [0, 0, 0, 0],
-                  "row": ".grid td.c",
-                  "cls": "c",
-                  "pad": [0, 2, 0, 2],
-                  "border": [0, 0, 1, 0],
-                  "specH": "26px",
-                  "clip": true,
-                  "tokens": {
-                   "fill": "GeneralGrid2Back",
-                   "border": "GeneralSelBorder"
-                  },
-                  "children": [
-                   {
-                    "name": "mv-pair#2",
-                    "id": "mv-pair#2",
-                    "kind": "Box",
-                    "layout": "row",
-                    "box": [234, 127, 42, 18],
-                    "pw": [0, 0, 0, 0],
-                    "ph": [0, 0, 0, 0],
-                    "row": ".c .mv-pair",
-                    "cls": "mv-pair",
-                    "gap": [2, 2],
-                    "justify": "normal",
-                    "align": "center",
-                    "inline": true,
-                    "children": [
-                     {
-                      "name": "btn.ico-xs#3",
-                      "id": "btn.ico-xs@375a8d165a#0",
-                      "kind": "Button",
-                      "layout": "icon",
-                      "box": [234, 127, 20, 18],
-                      "pw": [0, 0, 0, 0],
-                      "ph": [0, 0, 0, 0],
-                      "row": ".mv-pair .btn.ico-xs",
-                      "style": "Normal",
-                      "cls": "btn ico-xs",
-                      "border": [1, 1, 1, 1],
-                      "radius": [4, 4, 4, 4],
-                      "specW": "20px",
-                      "specH": "18px",
-                      "glyph": "▲",
-                      "glyphPx": 9,
-                      "tokens": {
-                       "fill": "CycleGroupsTboxBtnIcoXsBack",
-                       "border": "GeneralCGearBtn2Border",
-                       "text": "CycleGroupsTboxBtnIcoXsText"
-                      },
-                      "interactive": true
-                     },
-                     {
-                      "name": "btn.ico-xs#4",
-                      "id": "btn.ico-xs@375a8d165a#1",
-                      "kind": "Button",
-                      "layout": "icon",
-                      "box": [256, 127, 20, 18],
-                      "pw": [0, 0, 0, 0],
-                      "ph": [0, 0, 0, 0],
-                      "row": ".mv-pair .btn.ico-xs",
-                      "style": "Normal",
-                      "cls": "btn ico-xs",
-                      "border": [1, 1, 1, 1],
-                      "radius": [4, 4, 4, 4],
-                      "specW": "20px",
-                      "specH": "18px",
-                      "icon": "DropArrow",
-                      "tokens": {
-                       "fill": "CycleGroupsTboxBtnIcoXsBack",
-                       "border": "GeneralCGearBtn2Border",
-                       "text": "CycleGroupsTboxBtnIcoXsText"
-                      },
-                      "interactive": true
                      }
                     ]
                    }
@@ -1609,7 +1294,7 @@
                   "id": "td#3",
                   "kind": "Box",
                   "layout": "cell",
-                  "box": [55, 149, 176, 26],
+                  "box": [55, 149, 224, 26],
                   "pw": [0, 0, 0, 0],
                   "ph": [0, 0, 0, 0],
                   "pad": [0, 5, 0, 5],
@@ -1626,7 +1311,7 @@
                     "id": "cname#3",
                     "kind": "Box",
                     "layout": "row",
-                    "box": [60, 154, 166, 16],
+                    "box": [60, 154, 214, 16],
                     "pw": [0, 0, 0, 0],
                     "ph": [0, 0, 0, 0],
                     "row": ".grid .cname",
@@ -1641,7 +1326,7 @@
                       "id": "cleft#3",
                       "kind": "Box",
                       "layout": "row",
-                      "box": [60, 155.28, 108.55, 13.42],
+                      "box": [60, 155.28, 156.55, 13.42],
                       "pw": [0, 0, 0, 0],
                       "ph": [0, 0, 0, 0],
                       "row": ".cname .cleft",
@@ -1700,7 +1385,7 @@
                       "id": "sbadge.row-st.online:1296b979a3#2",
                       "kind": "Label",
                       "layout": "text",
-                      "box": [174.55, 154, 51.45, 16],
+                      "box": [222.55, 154, 51.45, 16],
                       "pw": [0, 0, 0, 0],
                       "ph": [0, 0, 0, 0],
                       "row": "tr.alt .cname .sbadge.row-st.online",
@@ -1726,7 +1411,7 @@
                        "role": "RowPill",
                        "lineHeight": 9.8,
                        "lines": [
-                        [190.55, 156.09, 219, 167.09]
+                        [238.55, 156.09, 267, 167.09]
                        ],
                        "maxContent": 51.45,
                        "ellipsis": false,
@@ -1751,7 +1436,7 @@
                         "id": "dot#2",
                         "kind": "Box",
                         "layout": "leaf",
-                        "box": [181.55, 159.5, 5, 5],
+                        "box": [229.55, 159.5, 5, 5],
                         "pw": [0, 0, 0, 0],
                         "ph": [0, 0, 0, 0],
                         "row": ".sbadge .dot.on",
@@ -1765,90 +1450,6 @@
                         }
                        }
                       ]
-                     }
-                    ]
-                   }
-                  ]
-                 },
-                 {
-                  "name": "c#5",
-                  "id": "c#5",
-                  "kind": "Box",
-                  "layout": "cell",
-                  "box": [231, 149, 48, 26],
-                  "pw": [0, 0, 0, 0],
-                  "ph": [0, 0, 0, 0],
-                  "cls": "c",
-                  "pad": [0, 2, 0, 2],
-                  "border": [0, 0, 1, 0],
-                  "specH": "26px",
-                  "clip": true,
-                  "tokens": {
-                   "fill": "GeneralAltBack",
-                   "border": "GeneralSelBorder"
-                  },
-                  "children": [
-                   {
-                    "name": "mv-pair#3",
-                    "id": "mv-pair#3",
-                    "kind": "Box",
-                    "layout": "row",
-                    "box": [234, 153, 42, 18],
-                    "pw": [0, 0, 0, 0],
-                    "ph": [0, 0, 0, 0],
-                    "row": ".c .mv-pair",
-                    "cls": "mv-pair",
-                    "gap": [2, 2],
-                    "justify": "normal",
-                    "align": "center",
-                    "inline": true,
-                    "children": [
-                     {
-                      "name": "btn.ico-xs#5",
-                      "id": "btn.ico-xs@1296b979a3#4",
-                      "kind": "Button",
-                      "layout": "icon",
-                      "box": [234, 153, 20, 18],
-                      "pw": [0, 0, 0, 0],
-                      "ph": [0, 0, 0, 0],
-                      "row": ".mv-pair .btn.ico-xs",
-                      "style": "Normal",
-                      "cls": "btn ico-xs",
-                      "border": [1, 1, 1, 1],
-                      "radius": [4, 4, 4, 4],
-                      "specW": "20px",
-                      "specH": "18px",
-                      "glyph": "▲",
-                      "glyphPx": 9,
-                      "tokens": {
-                       "fill": "CycleGroupsTboxBtnIcoXsBack",
-                       "border": "GeneralCGearBtn2Border",
-                       "text": "CycleGroupsTboxBtnIcoXsText"
-                      },
-                      "interactive": true
-                     },
-                     {
-                      "name": "btn.ico-xs#6",
-                      "id": "btn.ico-xs@1296b979a3#5",
-                      "kind": "Button",
-                      "layout": "icon",
-                      "box": [256, 153, 20, 18],
-                      "pw": [0, 0, 0, 0],
-                      "ph": [0, 0, 0, 0],
-                      "row": ".mv-pair .btn.ico-xs",
-                      "style": "Normal",
-                      "cls": "btn ico-xs",
-                      "border": [1, 1, 1, 1],
-                      "radius": [4, 4, 4, 4],
-                      "specW": "20px",
-                      "specH": "18px",
-                      "icon": "DropArrow",
-                      "tokens": {
-                       "fill": "CycleGroupsTboxBtnIcoXsBack",
-                       "border": "GeneralCGearBtn2Border",
-                       "text": "CycleGroupsTboxBtnIcoXsText"
-                      },
-                      "interactive": true
                      }
                     ]
                    }
@@ -1973,7 +1574,7 @@
                   "id": "td#4",
                   "kind": "Box",
                   "layout": "cell",
-                  "box": [55, 175, 176, 26],
+                  "box": [55, 175, 224, 26],
                   "pw": [0, 0, 0, 0],
                   "ph": [0, 0, 0, 0],
                   "pad": [0, 5, 0, 5],
@@ -1990,7 +1591,7 @@
                     "id": "cname#4",
                     "kind": "Box",
                     "layout": "row",
-                    "box": [60, 180, 166, 16],
+                    "box": [60, 180, 214, 16],
                     "pw": [0, 0, 0, 0],
                     "ph": [0, 0, 0, 0],
                     "row": ".grid .cname",
@@ -2005,7 +1606,7 @@
                       "id": "cleft#4",
                       "kind": "Box",
                       "layout": "row",
-                      "box": [60, 181.28, 128.56, 13.42],
+                      "box": [60, 181.28, 176.56, 13.42],
                       "pw": [0, 0, 0, 0],
                       "ph": [0, 0, 0, 0],
                       "row": ".cname .cleft",
@@ -2064,7 +1665,7 @@
                       "id": "prog-tag.row-st:fc4a695f02#0",
                       "kind": "Label",
                       "layout": "text",
-                      "box": [194.56, 180, 31.44, 16],
+                      "box": [242.56, 180, 31.44, 16],
                       "pw": [0, 0, 0, 0],
                       "ph": [0, 0, 0, 0],
                       "row": ".tbox .cname .prog-tag.row-st",
@@ -2089,7 +1690,7 @@
                        "role": "RowPill",
                        "lineHeight": 9.8,
                        "lines": [
-                        [201.56, 182.09, 219, 193.09]
+                        [249.56, 182.09, 267, 193.09]
                        ],
                        "maxContent": 31.44,
                        "ellipsis": false,
@@ -2108,91 +1709,6 @@
                       },
                       "growth": "D3",
                       "group": "grid"
-                     }
-                    ]
-                   }
-                  ]
-                 },
-                 {
-                  "name": "c#6",
-                  "id": "c#6",
-                  "kind": "Box",
-                  "layout": "cell",
-                  "box": [231, 175, 48, 26],
-                  "pw": [0, 0, 0, 0],
-                  "ph": [0, 0, 0, 0],
-                  "row": ".grid td.c",
-                  "cls": "c",
-                  "pad": [0, 2, 0, 2],
-                  "border": [0, 0, 1, 0],
-                  "specH": "26px",
-                  "clip": true,
-                  "tokens": {
-                   "fill": "GeneralGrid2Back",
-                   "border": "GeneralSelBorder"
-                  },
-                  "children": [
-                   {
-                    "name": "mv-pair#4",
-                    "id": "mv-pair#4",
-                    "kind": "Box",
-                    "layout": "row",
-                    "box": [234, 179, 42, 18],
-                    "pw": [0, 0, 0, 0],
-                    "ph": [0, 0, 0, 0],
-                    "row": ".c .mv-pair",
-                    "cls": "mv-pair",
-                    "gap": [2, 2],
-                    "justify": "normal",
-                    "align": "center",
-                    "inline": true,
-                    "children": [
-                     {
-                      "name": "btn.ico-xs#7",
-                      "id": "btn.ico-xs@fc4a695f02#0",
-                      "kind": "Button",
-                      "layout": "icon",
-                      "box": [234, 179, 20, 18],
-                      "pw": [0, 0, 0, 0],
-                      "ph": [0, 0, 0, 0],
-                      "row": ".mv-pair .btn.ico-xs",
-                      "style": "Normal",
-                      "cls": "btn ico-xs",
-                      "border": [1, 1, 1, 1],
-                      "radius": [4, 4, 4, 4],
-                      "specW": "20px",
-                      "specH": "18px",
-                      "glyph": "▲",
-                      "glyphPx": 9,
-                      "tokens": {
-                       "fill": "CycleGroupsTboxBtnIcoXsBack",
-                       "border": "GeneralCGearBtn2Border",
-                       "text": "CycleGroupsTboxBtnIcoXsText"
-                      },
-                      "interactive": true
-                     },
-                     {
-                      "name": "btn.ico-xs#8",
-                      "id": "btn.ico-xs@fc4a695f02#1",
-                      "kind": "Button",
-                      "layout": "icon",
-                      "box": [256, 179, 20, 18],
-                      "pw": [0, 0, 0, 0],
-                      "ph": [0, 0, 0, 0],
-                      "row": ".mv-pair .btn.ico-xs",
-                      "style": "Normal",
-                      "cls": "btn ico-xs",
-                      "border": [1, 1, 1, 1],
-                      "radius": [4, 4, 4, 4],
-                      "specW": "20px",
-                      "specH": "18px",
-                      "icon": "DropArrow",
-                      "tokens": {
-                       "fill": "CycleGroupsTboxBtnIcoXsBack",
-                       "border": "GeneralCGearBtn2Border",
-                       "text": "CycleGroupsTboxBtnIcoXsText"
-                      },
-                      "interactive": true
                      }
                     ]
                    }
@@ -2328,7 +1844,7 @@
                   "id": "td#5",
                   "kind": "Box",
                   "layout": "cell",
-                  "box": [55, 201, 176, 26],
+                  "box": [55, 201, 224, 26],
                   "pw": [0, 0, 0, 0],
                   "ph": [0, 0, 0, 0],
                   "pad": [0, 5, 0, 5],
@@ -2345,7 +1861,7 @@
                     "id": "cname#5",
                     "kind": "Box",
                     "layout": "row",
-                    "box": [60, 206, 166, 16],
+                    "box": [60, 206, 214, 16],
                     "pw": [0, 0, 0, 0],
                     "ph": [0, 0, 0, 0],
                     "row": ".grid .cname",
@@ -2360,7 +1876,7 @@
                       "id": "cleft#5",
                       "kind": "Box",
                       "layout": "row",
-                      "box": [60, 207.28, 128.56, 13.42],
+                      "box": [60, 207.28, 176.56, 13.42],
                       "pw": [0, 0, 0, 0],
                       "ph": [0, 0, 0, 0],
                       "row": ".cname .cleft",
@@ -2419,7 +1935,7 @@
                       "id": "prog-tag.row-st:fc4a695f02#1",
                       "kind": "Label",
                       "layout": "text",
-                      "box": [194.56, 206, 31.44, 16],
+                      "box": [242.56, 206, 31.44, 16],
                       "pw": [0, 0, 0, 0],
                       "ph": [0, 0, 0, 0],
                       "cls": "prog-tag row-st",
@@ -2443,7 +1959,7 @@
                        "role": "RowPill",
                        "lineHeight": 9.8,
                        "lines": [
-                        [201.56, 208.09, 219, 219.09]
+                        [249.56, 208.09, 267, 219.09]
                        ],
                        "maxContent": 31.44,
                        "ellipsis": false,
@@ -2462,90 +1978,6 @@
                       },
                       "growth": "D3",
                       "group": "grid"
-                     }
-                    ]
-                   }
-                  ]
-                 },
-                 {
-                  "name": "c#7",
-                  "id": "c#7",
-                  "kind": "Box",
-                  "layout": "cell",
-                  "box": [231, 201, 48, 26],
-                  "pw": [0, 0, 0, 0],
-                  "ph": [0, 0, 0, 0],
-                  "cls": "c",
-                  "pad": [0, 2, 0, 2],
-                  "border": [0, 0, 1, 0],
-                  "specH": "26px",
-                  "clip": true,
-                  "tokens": {
-                   "fill": "RowSelectedBack",
-                   "border": "GeneralSelBorder"
-                  },
-                  "children": [
-                   {
-                    "name": "mv-pair#5",
-                    "id": "mv-pair#5",
-                    "kind": "Box",
-                    "layout": "row",
-                    "box": [234, 205, 42, 18],
-                    "pw": [0, 0, 0, 0],
-                    "ph": [0, 0, 0, 0],
-                    "row": ".c .mv-pair",
-                    "cls": "mv-pair",
-                    "gap": [2, 2],
-                    "justify": "normal",
-                    "align": "center",
-                    "inline": true,
-                    "children": [
-                     {
-                      "name": "btn.ico-xs#9",
-                      "id": "btn.ico-xs@fc4a695f02#2",
-                      "kind": "Button",
-                      "layout": "icon",
-                      "box": [234, 205, 20, 18],
-                      "pw": [0, 0, 0, 0],
-                      "ph": [0, 0, 0, 0],
-                      "row": ".mv-pair .btn.ico-xs",
-                      "style": "Normal",
-                      "cls": "btn ico-xs",
-                      "border": [1, 1, 1, 1],
-                      "radius": [4, 4, 4, 4],
-                      "specW": "20px",
-                      "specH": "18px",
-                      "glyph": "▲",
-                      "glyphPx": 9,
-                      "tokens": {
-                       "fill": "CycleGroupsTboxBtnIcoXsBack",
-                       "border": "GeneralCGearBtn2Border",
-                       "text": "CycleGroupsTboxBtnIcoXsText"
-                      },
-                      "interactive": true
-                     },
-                     {
-                      "name": "btn.ico-xs.dis#1",
-                      "id": "btn.ico-xs@fc4a695f02#3",
-                      "kind": "Button",
-                      "layout": "icon",
-                      "box": [256, 205, 20, 18],
-                      "pw": [0, 0, 0, 0],
-                      "ph": [0, 0, 0, 0],
-                      "style": "Normal",
-                      "state": "Disabled",
-                      "cls": "btn ico-xs dis",
-                      "border": [1, 1, 1, 1],
-                      "radius": [4, 4, 4, 4],
-                      "specW": "20px",
-                      "specH": "18px",
-                      "icon": "DropArrow",
-                      "tokens": {
-                       "fill": "SrcRowBtnIcoAddDisabledBack",
-                       "border": "SrcRowBtnIcoAddDisabledBorder",
-                       "text": "SrcRowBtnIcoAddDisabledText"
-                      },
-                      "interactive": true
                      }
                     ]
                    }
@@ -2642,8 +2074,8 @@
         ]
        },
        {
-        "name": "thint:3218687195",
-        "id": "thint:3218687195",
+        "name": "thint:18973a0050",
+        "id": "thint:18973a0050",
         "kind": "Label",
         "layout": "text",
         "box": [20, 259.34, 300, 32.66],
@@ -2656,17 +2088,17 @@
          "text": "GeneralCardThintText"
         },
         "text": {
-         "key": "3218687195",
-         "src": "Drag rows or use {1}▲{/1} / {2}▼{/2} to change cycle order. Removing a row only removes it from this group.",
-         "en": "Drag rows or use ▲ / ▼ to change cycle order. Removing a row only removes it from this group.",
+         "key": "18973a0050",
+         "src": "Drag rows or press {1}Alt+Up{/1} / {2}Alt+Down{/2} to change cycle order. Removing a row only removes it from this group.",
+         "en": "Drag rows or press Alt+Up / Alt+Down to change cycle order. Removing a row only removes it from this group.",
          "sample": false,
          "role": "Small",
          "lineHeight": 13.34,
          "lines": [
-          [20, 265.34, 300.64, 277.34],
-          [20, 278.67, 188.42, 290.67]
+          [20, 265.34, 307.14, 277.34],
+          [20, 278.67, 248.11, 290.67]
          ],
-         "maxContent": 451.89,
+         "maxContent": 518.08,
          "ellipsis": false,
          "whiteSpace": "normal",
          "align": "start",
@@ -2678,7 +2110,7 @@
           "weight": 400,
           "family": "Microsoft Sans Serif"
          },
-         "locale": "Windowless.t.3218687195",
+         "locale": "Windowless.t.18973a0050",
          "anchor": "left"
         },
         "growth": "down",
@@ -2688,7 +2120,7 @@
           "id": "b#0",
           "kind": "Box",
           "layout": "leaf",
-          "box": [103.69, 265.34, 10.56, 12],
+          "box": [112.58, 265.34, 32.39, 12],
           "pw": [0, 0, 0, 0],
           "ph": [0, 0, 0, 0],
           "inline": true,
@@ -2702,7 +2134,7 @@
           "id": "b#1",
           "kind": "Box",
           "layout": "leaf",
-          "box": [122.89, 265.34, 10.56, 12],
+          "box": [153.61, 265.34, 46.03, 12],
           "pw": [0, 0, 0, 0],
           "ph": [0, 0, 0, 0],
           "inline": true,
@@ -2892,7 +2324,7 @@
         "id": "tbox",
         "kind": "ListBox",
         "layout": "row",
-        "box": [20, 48, 502, 204.67],
+        "box": [20, 48, 502, 191.34],
         "pw": [0, 0, 0, 0],
         "ph": [0, 0, 0, 0],
         "row": ".card .tbox",
@@ -2914,7 +2346,7 @@
           "id": "tscroll",
           "kind": "Box",
           "layout": "column",
-          "box": [21, 49, 488, 202.67],
+          "box": [21, 49, 488, 189.34],
           "pw": [0, 0, 0, 0],
           "ph": [0, 0, 0, 0],
           "row": ".tbox .tscroll",
@@ -3053,72 +2485,11 @@
                   "group": "grid"
                  },
                  {
-                  "name": "c:1d75774c0f",
-                  "id": "c:1d75774c0f",
-                  "kind": "Box",
-                  "layout": "text",
-                  "box": [427, 49, 52, 22],
-                  "pw": [0, 0, 0, 0],
-                  "ph": [0, 0, 0, 0],
-                  "cls": "c",
-                  "pad": [0, 2, 0, 2],
-                  "border": [0, 1, 1, 0],
-                  "specH": "22px",
-                  "clip": true,
-                  "tokens": {
-                   "fill": "GeneralGridBack",
-                   "text": "CompactArrowGlyph"
-                  },
-                  "borderSides": {
-                   "top": {
-                    "w": 0
-                   },
-                   "right": {
-                    "w": 1,
-                    "token": "GeneralGridBorder"
-                   },
-                   "bottom": {
-                    "w": 1,
-                    "token": "GeneralGridCBorder"
-                   },
-                   "left": {
-                    "w": 0
-                   }
-                  },
-                  "text": {
-                   "key": "1d75774c0f",
-                   "src": "Order",
-                   "en": "Order",
-                   "sample": false,
-                   "role": "BodyBold",
-                   "lineHeight": 13.42,
-                   "lines": [
-                    [438.08, 53.03, 467.92, 66.03]
-                   ],
-                   "maxContent": 34.84,
-                   "ellipsis": false,
-                   "whiteSpace": "nowrap",
-                   "align": "center",
-                   "flex": false,
-                   "runs": [],
-                   "mode": "line",
-                   "font": {
-                    "px": 11.67,
-                    "weight": 700,
-                    "family": "Microsoft Sans Serif"
-                   },
-                   "locale": "Windowless.t.1d75774c0f",
-                   "anchor": "centre"
-                  },
-                  "growth": "D3",
-                  "group": "grid"
-                 },
-                 {
                   "name": "c#1",
                   "id": "c#1",
                   "kind": "Box",
                   "layout": "cell",
-                  "box": [479, 49, 30, 22],
+                  "box": [427, 49, 52, 22],
                   "pw": [0, 0, 0, 0],
                   "ph": [0, 0, 0, 0],
                   "cls": "c",
@@ -3442,95 +2813,11 @@
                   ]
                  },
                  {
-                  "name": "c#2",
-                  "id": "c#2",
-                  "kind": "Box",
-                  "layout": "cell",
-                  "box": [427, 71, 52, 26],
-                  "pw": [0, 0, 0, 0],
-                  "ph": [0, 0, 0, 0],
-                  "cls": "c",
-                  "pad": [0, 2, 0, 2],
-                  "border": [0, 0, 1, 0],
-                  "specH": "26px",
-                  "clip": true,
-                  "tokens": {
-                   "fill": "RowSelectedBack",
-                   "border": "GeneralSelBorder"
-                  },
-                  "children": [
-                   {
-                    "name": "mv-pair#0",
-                    "id": "mv-pair#0",
-                    "kind": "Box",
-                    "layout": "row",
-                    "box": [432, 75, 42, 18],
-                    "pw": [0, 0, 0, 0],
-                    "ph": [0, 0, 0, 0],
-                    "row": ".c .mv-pair",
-                    "cls": "mv-pair",
-                    "gap": [2, 2],
-                    "justify": "normal",
-                    "align": "center",
-                    "inline": true,
-                    "children": [
-                     {
-                      "name": "btn.ico-xs.dis#0",
-                      "id": "btn.ico-xs#0",
-                      "kind": "Button",
-                      "layout": "icon",
-                      "box": [432, 75, 20, 18],
-                      "pw": [0, 0, 0, 0],
-                      "ph": [0, 0, 0, 0],
-                      "style": "Normal",
-                      "state": "Disabled",
-                      "cls": "btn ico-xs dis",
-                      "border": [1, 1, 1, 1],
-                      "radius": [4, 4, 4, 4],
-                      "specW": "20px",
-                      "specH": "18px",
-                      "glyph": "▲",
-                      "glyphPx": 9,
-                      "tokens": {
-                       "fill": "SrcRowBtnIcoAddDisabledBack",
-                       "border": "SrcRowBtnIcoAddDisabledBorder",
-                       "text": "SrcRowBtnIcoAddDisabledText"
-                      },
-                      "interactive": true
-                     },
-                     {
-                      "name": "btn.ico-xs#0",
-                      "id": "btn.ico-xs#1",
-                      "kind": "Button",
-                      "layout": "icon",
-                      "box": [454, 75, 20, 18],
-                      "pw": [0, 0, 0, 0],
-                      "ph": [0, 0, 0, 0],
-                      "row": ".mv-pair .btn.ico-xs",
-                      "style": "Normal",
-                      "cls": "btn ico-xs",
-                      "border": [1, 1, 1, 1],
-                      "radius": [4, 4, 4, 4],
-                      "specW": "20px",
-                      "specH": "18px",
-                      "icon": "DropArrow",
-                      "tokens": {
-                       "fill": "CycleGroupsTboxBtnIcoXsBack",
-                       "border": "GeneralCGearBtn2Border",
-                       "text": "CycleGroupsTboxBtnIcoXsText"
-                      },
-                      "interactive": true
-                     }
-                    ]
-                   }
-                  ]
-                 },
-                 {
                   "name": "rm#0",
                   "id": "rm#0",
                   "kind": "Button",
                   "layout": "cell",
-                  "box": [479, 71, 30, 26],
+                  "box": [427, 71, 52, 26],
                   "pw": [0, 0, 0, 0],
                   "ph": [0, 0, 0, 0],
                   "style": "Bare",
@@ -3549,7 +2836,7 @@
                     "id": "svg#0",
                     "kind": "Icon",
                     "layout": "icon",
-                    "box": [488.5, 77.28, 11, 11],
+                    "box": [447.5, 77.28, 11, 11],
                     "pw": [0, 0, 0, 0],
                     "ph": [0, 0, 0, 0],
                     "inline": true,
@@ -3856,95 +3143,11 @@
                   ]
                  },
                  {
-                  "name": "c#3",
-                  "id": "c#3",
-                  "kind": "Box",
-                  "layout": "cell",
-                  "box": [427, 97, 52, 26],
-                  "pw": [0, 0, 0, 0],
-                  "ph": [0, 0, 0, 0],
-                  "cls": "c",
-                  "pad": [0, 2, 0, 2],
-                  "border": [0, 0, 1, 0],
-                  "specH": "26px",
-                  "clip": true,
-                  "tokens": {
-                   "fill": "GeneralAltBack",
-                   "border": "GeneralSelBorder"
-                  },
-                  "children": [
-                   {
-                    "name": "mv-pair#1",
-                    "id": "mv-pair#1",
-                    "kind": "Box",
-                    "layout": "row",
-                    "box": [432, 101, 42, 18],
-                    "pw": [0, 0, 0, 0],
-                    "ph": [0, 0, 0, 0],
-                    "row": ".c .mv-pair",
-                    "cls": "mv-pair",
-                    "gap": [2, 2],
-                    "justify": "normal",
-                    "align": "center",
-                    "inline": true,
-                    "children": [
-                     {
-                      "name": "btn.ico-xs#1",
-                      "id": "btn.ico-xs#2",
-                      "kind": "Button",
-                      "layout": "icon",
-                      "box": [432, 101, 20, 18],
-                      "pw": [0, 0, 0, 0],
-                      "ph": [0, 0, 0, 0],
-                      "row": ".mv-pair .btn.ico-xs",
-                      "style": "Normal",
-                      "cls": "btn ico-xs",
-                      "border": [1, 1, 1, 1],
-                      "radius": [4, 4, 4, 4],
-                      "specW": "20px",
-                      "specH": "18px",
-                      "glyph": "▲",
-                      "glyphPx": 9,
-                      "tokens": {
-                       "fill": "CycleGroupsTboxBtnIcoXsBack",
-                       "border": "GeneralCGearBtn2Border",
-                       "text": "CycleGroupsTboxBtnIcoXsText"
-                      },
-                      "interactive": true
-                     },
-                     {
-                      "name": "btn.ico-xs#2",
-                      "id": "btn.ico-xs#3",
-                      "kind": "Button",
-                      "layout": "icon",
-                      "box": [454, 101, 20, 18],
-                      "pw": [0, 0, 0, 0],
-                      "ph": [0, 0, 0, 0],
-                      "row": ".mv-pair .btn.ico-xs",
-                      "style": "Normal",
-                      "cls": "btn ico-xs",
-                      "border": [1, 1, 1, 1],
-                      "radius": [4, 4, 4, 4],
-                      "specW": "20px",
-                      "specH": "18px",
-                      "icon": "DropArrow",
-                      "tokens": {
-                       "fill": "CycleGroupsTboxBtnIcoXsBack",
-                       "border": "GeneralCGearBtn2Border",
-                       "text": "CycleGroupsTboxBtnIcoXsText"
-                      },
-                      "interactive": true
-                     }
-                    ]
-                   }
-                  ]
-                 },
-                 {
                   "name": "rm#1",
                   "id": "rm#1",
                   "kind": "Button",
                   "layout": "cell",
-                  "box": [479, 97, 30, 26],
+                  "box": [427, 97, 52, 26],
                   "pw": [0, 0, 0, 0],
                   "ph": [0, 0, 0, 0],
                   "style": "Bare",
@@ -3963,7 +3166,7 @@
                     "id": "svg#1",
                     "kind": "Icon",
                     "layout": "icon",
-                    "box": [488.5, 103.28, 11, 11],
+                    "box": [447.5, 103.28, 11, 11],
                     "pw": [0, 0, 0, 0],
                     "ph": [0, 0, 0, 0],
                     "inline": true,
@@ -4268,96 +3471,11 @@
                   ]
                  },
                  {
-                  "name": "c#4",
-                  "id": "c#4",
-                  "kind": "Box",
-                  "layout": "cell",
-                  "box": [427, 123, 52, 26],
-                  "pw": [0, 0, 0, 0],
-                  "ph": [0, 0, 0, 0],
-                  "row": ".grid td.c",
-                  "cls": "c",
-                  "pad": [0, 2, 0, 2],
-                  "border": [0, 0, 1, 0],
-                  "specH": "26px",
-                  "clip": true,
-                  "tokens": {
-                   "fill": "GeneralGrid2Back",
-                   "border": "GeneralSelBorder"
-                  },
-                  "children": [
-                   {
-                    "name": "mv-pair#2",
-                    "id": "mv-pair#2",
-                    "kind": "Box",
-                    "layout": "row",
-                    "box": [432, 127, 42, 18],
-                    "pw": [0, 0, 0, 0],
-                    "ph": [0, 0, 0, 0],
-                    "row": ".c .mv-pair",
-                    "cls": "mv-pair",
-                    "gap": [2, 2],
-                    "justify": "normal",
-                    "align": "center",
-                    "inline": true,
-                    "children": [
-                     {
-                      "name": "btn.ico-xs#3",
-                      "id": "btn.ico-xs#4",
-                      "kind": "Button",
-                      "layout": "icon",
-                      "box": [432, 127, 20, 18],
-                      "pw": [0, 0, 0, 0],
-                      "ph": [0, 0, 0, 0],
-                      "row": ".mv-pair .btn.ico-xs",
-                      "style": "Normal",
-                      "cls": "btn ico-xs",
-                      "border": [1, 1, 1, 1],
-                      "radius": [4, 4, 4, 4],
-                      "specW": "20px",
-                      "specH": "18px",
-                      "glyph": "▲",
-                      "glyphPx": 9,
-                      "tokens": {
-                       "fill": "CycleGroupsTboxBtnIcoXsBack",
-                       "border": "GeneralCGearBtn2Border",
-                       "text": "CycleGroupsTboxBtnIcoXsText"
-                      },
-                      "interactive": true
-                     },
-                     {
-                      "name": "btn.ico-xs#4",
-                      "id": "btn.ico-xs#5",
-                      "kind": "Button",
-                      "layout": "icon",
-                      "box": [454, 127, 20, 18],
-                      "pw": [0, 0, 0, 0],
-                      "ph": [0, 0, 0, 0],
-                      "row": ".mv-pair .btn.ico-xs",
-                      "style": "Normal",
-                      "cls": "btn ico-xs",
-                      "border": [1, 1, 1, 1],
-                      "radius": [4, 4, 4, 4],
-                      "specW": "20px",
-                      "specH": "18px",
-                      "icon": "DropArrow",
-                      "tokens": {
-                       "fill": "CycleGroupsTboxBtnIcoXsBack",
-                       "border": "GeneralCGearBtn2Border",
-                       "text": "CycleGroupsTboxBtnIcoXsText"
-                      },
-                      "interactive": true
-                     }
-                    ]
-                   }
-                  ]
-                 },
-                 {
                   "name": "rm#2",
                   "id": "rm#2",
                   "kind": "Button",
                   "layout": "cell",
-                  "box": [479, 123, 30, 26],
+                  "box": [427, 123, 52, 26],
                   "pw": [0, 0, 0, 0],
                   "ph": [0, 0, 0, 0],
                   "style": "Bare",
@@ -4376,7 +3494,7 @@
                     "id": "svg#2",
                     "kind": "Icon",
                     "layout": "icon",
-                    "box": [488.5, 129.28, 11, 11],
+                    "box": [447.5, 129.28, 11, 11],
                     "pw": [0, 0, 0, 0],
                     "ph": [0, 0, 0, 0],
                     "inline": true,
@@ -4682,95 +3800,11 @@
                   ]
                  },
                  {
-                  "name": "c#5",
-                  "id": "c#5",
-                  "kind": "Box",
-                  "layout": "cell",
-                  "box": [427, 149, 52, 26],
-                  "pw": [0, 0, 0, 0],
-                  "ph": [0, 0, 0, 0],
-                  "cls": "c",
-                  "pad": [0, 2, 0, 2],
-                  "border": [0, 0, 1, 0],
-                  "specH": "26px",
-                  "clip": true,
-                  "tokens": {
-                   "fill": "GeneralAltBack",
-                   "border": "GeneralSelBorder"
-                  },
-                  "children": [
-                   {
-                    "name": "mv-pair#3",
-                    "id": "mv-pair#3",
-                    "kind": "Box",
-                    "layout": "row",
-                    "box": [432, 153, 42, 18],
-                    "pw": [0, 0, 0, 0],
-                    "ph": [0, 0, 0, 0],
-                    "row": ".c .mv-pair",
-                    "cls": "mv-pair",
-                    "gap": [2, 2],
-                    "justify": "normal",
-                    "align": "center",
-                    "inline": true,
-                    "children": [
-                     {
-                      "name": "btn.ico-xs#5",
-                      "id": "btn.ico-xs#6",
-                      "kind": "Button",
-                      "layout": "icon",
-                      "box": [432, 153, 20, 18],
-                      "pw": [0, 0, 0, 0],
-                      "ph": [0, 0, 0, 0],
-                      "row": ".mv-pair .btn.ico-xs",
-                      "style": "Normal",
-                      "cls": "btn ico-xs",
-                      "border": [1, 1, 1, 1],
-                      "radius": [4, 4, 4, 4],
-                      "specW": "20px",
-                      "specH": "18px",
-                      "glyph": "▲",
-                      "glyphPx": 9,
-                      "tokens": {
-                       "fill": "CycleGroupsTboxBtnIcoXsBack",
-                       "border": "GeneralCGearBtn2Border",
-                       "text": "CycleGroupsTboxBtnIcoXsText"
-                      },
-                      "interactive": true
-                     },
-                     {
-                      "name": "btn.ico-xs#6",
-                      "id": "btn.ico-xs#7",
-                      "kind": "Button",
-                      "layout": "icon",
-                      "box": [454, 153, 20, 18],
-                      "pw": [0, 0, 0, 0],
-                      "ph": [0, 0, 0, 0],
-                      "row": ".mv-pair .btn.ico-xs",
-                      "style": "Normal",
-                      "cls": "btn ico-xs",
-                      "border": [1, 1, 1, 1],
-                      "radius": [4, 4, 4, 4],
-                      "specW": "20px",
-                      "specH": "18px",
-                      "icon": "DropArrow",
-                      "tokens": {
-                       "fill": "CycleGroupsTboxBtnIcoXsBack",
-                       "border": "GeneralCGearBtn2Border",
-                       "text": "CycleGroupsTboxBtnIcoXsText"
-                      },
-                      "interactive": true
-                     }
-                    ]
-                   }
-                  ]
-                 },
-                 {
                   "name": "rm#3",
                   "id": "rm#3",
                   "kind": "Button",
                   "layout": "cell",
-                  "box": [479, 149, 30, 26],
+                  "box": [427, 149, 52, 26],
                   "pw": [0, 0, 0, 0],
                   "ph": [0, 0, 0, 0],
                   "style": "Bare",
@@ -4789,7 +3823,7 @@
                     "id": "svg#3",
                     "kind": "Icon",
                     "layout": "icon",
-                    "box": [488.5, 155.28, 11, 11],
+                    "box": [447.5, 155.28, 11, 11],
                     "pw": [0, 0, 0, 0],
                     "ph": [0, 0, 0, 0],
                     "inline": true,
@@ -5073,96 +4107,11 @@
                   ]
                  },
                  {
-                  "name": "c#6",
-                  "id": "c#6",
-                  "kind": "Box",
-                  "layout": "cell",
-                  "box": [427, 175, 52, 26],
-                  "pw": [0, 0, 0, 0],
-                  "ph": [0, 0, 0, 0],
-                  "row": ".grid td.c",
-                  "cls": "c",
-                  "pad": [0, 2, 0, 2],
-                  "border": [0, 0, 1, 0],
-                  "specH": "26px",
-                  "clip": true,
-                  "tokens": {
-                   "fill": "GeneralGrid2Back",
-                   "border": "GeneralSelBorder"
-                  },
-                  "children": [
-                   {
-                    "name": "mv-pair#4",
-                    "id": "mv-pair#4",
-                    "kind": "Box",
-                    "layout": "row",
-                    "box": [432, 179, 42, 18],
-                    "pw": [0, 0, 0, 0],
-                    "ph": [0, 0, 0, 0],
-                    "row": ".c .mv-pair",
-                    "cls": "mv-pair",
-                    "gap": [2, 2],
-                    "justify": "normal",
-                    "align": "center",
-                    "inline": true,
-                    "children": [
-                     {
-                      "name": "btn.ico-xs#7",
-                      "id": "btn.ico-xs#8",
-                      "kind": "Button",
-                      "layout": "icon",
-                      "box": [432, 179, 20, 18],
-                      "pw": [0, 0, 0, 0],
-                      "ph": [0, 0, 0, 0],
-                      "row": ".mv-pair .btn.ico-xs",
-                      "style": "Normal",
-                      "cls": "btn ico-xs",
-                      "border": [1, 1, 1, 1],
-                      "radius": [4, 4, 4, 4],
-                      "specW": "20px",
-                      "specH": "18px",
-                      "glyph": "▲",
-                      "glyphPx": 9,
-                      "tokens": {
-                       "fill": "CycleGroupsTboxBtnIcoXsBack",
-                       "border": "GeneralCGearBtn2Border",
-                       "text": "CycleGroupsTboxBtnIcoXsText"
-                      },
-                      "interactive": true
-                     },
-                     {
-                      "name": "btn.ico-xs.dis#1",
-                      "id": "btn.ico-xs#9",
-                      "kind": "Button",
-                      "layout": "icon",
-                      "box": [454, 179, 20, 18],
-                      "pw": [0, 0, 0, 0],
-                      "ph": [0, 0, 0, 0],
-                      "style": "Normal",
-                      "state": "Disabled",
-                      "cls": "btn ico-xs dis",
-                      "border": [1, 1, 1, 1],
-                      "radius": [4, 4, 4, 4],
-                      "specW": "20px",
-                      "specH": "18px",
-                      "icon": "DropArrow",
-                      "tokens": {
-                       "fill": "SrcRowBtnIcoAddDisabledBack",
-                       "border": "SrcRowBtnIcoAddDisabledBorder",
-                       "text": "SrcRowBtnIcoAddDisabledText"
-                      },
-                      "interactive": true
-                     }
-                    ]
-                   }
-                  ]
-                 },
-                 {
                   "name": "rm#4",
                   "id": "rm#4",
                   "kind": "Button",
                   "layout": "cell",
-                  "box": [479, 175, 30, 26],
+                  "box": [427, 175, 52, 26],
                   "pw": [0, 0, 0, 0],
                   "ph": [0, 0, 0, 0],
                   "style": "Bare",
@@ -5181,7 +4130,7 @@
                     "id": "svg#4",
                     "kind": "Icon",
                     "layout": "icon",
-                    "box": [488.5, 181.28, 11, 11],
+                    "box": [447.5, 181.28, 11, 11],
                     "pw": [0, 0, 0, 0],
                     "ph": [0, 0, 0, 0],
                     "inline": true,
@@ -5209,7 +4158,7 @@
           "id": "vsb",
           "kind": "Box",
           "layout": "column",
-          "box": [509, 49, 12, 202.67],
+          "box": [509, 49, 12, 189.34],
           "pw": [0, 0, 0, 0],
           "ph": [0, 0, 0, 0],
           "row": ".tbox .vsb",
@@ -5248,11 +4197,11 @@
         ]
        },
        {
-        "name": "thint:3218687195",
-        "id": "thint:3218687195",
+        "name": "thint:18973a0050",
+        "id": "thint:18973a0050",
         "kind": "Label",
         "layout": "text",
-        "box": [20, 252.67, 502, 19.33],
+        "box": [20, 239.34, 502, 32.66],
         "pw": [0, 0, 0, 0],
         "ph": [0, 0, 0, 0],
         "row": ".card .thint",
@@ -5262,16 +4211,17 @@
          "text": "GeneralCardThintText"
         },
         "text": {
-         "key": "3218687195",
-         "src": "Drag rows or use {1}▲{/1} / {2}▼{/2} to change cycle order. Removing a row only removes it from this group.",
-         "en": "Drag rows or use ▲ / ▼ to change cycle order. Removing a row only removes it from this group.",
+         "key": "18973a0050",
+         "src": "Drag rows or press {1}Alt+Up{/1} / {2}Alt+Down{/2} to change cycle order. Removing a row only removes it from this group.",
+         "en": "Drag rows or press Alt+Up / Alt+Down to change cycle order. Removing a row only removes it from this group.",
          "sample": false,
          "role": "Small",
          "lineHeight": 13.34,
          "lines": [
-          [20, 258.67, 471.89, 270.67]
+          [20, 245.34, 504.98, 257.34],
+          [20, 258.67, 50.27, 270.67]
          ],
-         "maxContent": 451.89,
+         "maxContent": 518.08,
          "ellipsis": false,
          "whiteSpace": "normal",
          "align": "start",
@@ -5283,7 +4233,7 @@
           "weight": 400,
           "family": "Microsoft Sans Serif"
          },
-         "locale": "Windowless.t.3218687195",
+         "locale": "Windowless.t.18973a0050",
          "anchor": "left"
         },
         "growth": "down",
@@ -5293,7 +4243,7 @@
           "id": "b#0",
           "kind": "Box",
           "layout": "leaf",
-          "box": [103.69, 258.67, 10.56, 12],
+          "box": [112.58, 245.34, 32.39, 12],
           "pw": [0, 0, 0, 0],
           "ph": [0, 0, 0, 0],
           "inline": true,
@@ -5307,7 +4257,7 @@
           "id": "b#1",
           "kind": "Box",
           "layout": "leaf",
-          "box": [122.89, 258.67, 10.56, 12],
+          "box": [153.61, 245.34, 46.03, 12],
           "pw": [0, 0, 0, 0],
           "ph": [0, 0, 0, 0],
           "inline": true,
@@ -5614,19 +4564,15 @@
       "interactive": true,
       "rowVariants": [
        {
-        "row": "src-div@7a80692ecd",
+        "row": "src-div@0e1a3b8620",
         "base": "src-div",
         "classes": [],
         "rows": 2,
         "parts": [
          {
           "part": "span",
-          "text": "cb0d85f366",
-          "keys": ["cb0d85f366", "7a80692ecd"]
-         },
-         {
-          "part": "span#1",
-          "text": "sample"
+          "text": "f44fd7b93f",
+          "keys": ["f44fd7b93f", "0e1a3b8620"]
          }
         ]
        },
@@ -5646,9 +4592,6 @@
          {
           "part": "stx",
           "text": "sample"
-         },
-         {
-          "part": "btn.ico-rem"
          }
         ]
        },
@@ -5710,9 +4653,6 @@
          {
           "part": "stx",
           "text": "sample"
-         },
-         {
-          "part": "btn.ico-rem"
          }
         ]
        },
@@ -5753,9 +4693,6 @@
          {
           "part": "stx",
           "text": "sample"
-         },
-         {
-          "part": "btn.ico-rem"
          }
         ]
        }
@@ -5782,15 +4719,7 @@
         "in": [2, 3, 5]
        },
        {
-        "part": "btn.ico-rem",
-        "in": [1, 4, 6]
-       },
-       {
         "part": "span",
-        "in": [0]
-       },
-       {
-        "part": "span#1",
         "in": [0]
        }
       ],
@@ -5812,7 +4741,7 @@
         "children": [
          {
           "name": "src-div#0",
-          "id": "src-div@7a80692ecd",
+          "id": "src-div@0e1a3b8620",
           "kind": "ListRow",
           "layout": "row",
           "box": [10, 85.42, 184, 20],
@@ -5832,32 +4761,39 @@
           "interactive": true,
           "children": [
            {
-            "name": "span:cb0d85f366",
-            "id": "span:cb0d85f366",
+            "name": "span:f44fd7b93f",
+            "id": "span:f44fd7b93f",
             "kind": "Label",
             "layout": "text",
-            "box": [17, 88.78, 76.38, 12.27],
+            "box": [17, 88.78, 88.11, 12.27],
             "pw": [0, 0, 0, 0],
             "ph": [0, 0, 0, 0],
             "tokens": {
              "text": "CardTitle"
             },
             "text": {
-             "key": "cb0d85f366",
-             "src": "EVE Characters",
-             "en": "EVE Characters",
+             "key": "f44fd7b93f",
+             "src": "EVE Characters: 8",
+             "en": "EVE Characters: 8",
              "sample": false,
              "role": "SmallBold",
              "lineHeight": 12.27,
              "lines": [
-              [17, 88.78, 93.38, 100.78]
+              [17, 88.78, 105.11, 100.78]
              ],
-             "maxContent": 76.38,
+             "maxContent": 88.11,
              "ellipsis": false,
              "whiteSpace": "normal",
              "align": "start",
              "flex": false,
              "runs": [],
+             "slots": [
+              {
+               "slot": 0,
+               "src": "8",
+               "key": null
+              }
+             ],
              "mode": "line",
              "oneLine": "D6",
              "font": {
@@ -5865,47 +4801,8 @@
               "weight": 700,
               "family": "Microsoft Sans Serif"
              },
-             "locale": "Windowless.t.cb0d85f366",
+             "locale": "Windowless.t.f44fd7b93f",
              "anchor": "left"
-            },
-            "growth": "right"
-           },
-           {
-            "name": "span#0",
-            "id": "span#0",
-            "kind": "Label",
-            "layout": "text",
-            "box": [181.06, 88.78, 5.94, 12.27],
-            "pw": [0, 0, 0, 0],
-            "ph": [0, 0, 0, 0],
-            "tokens": {
-             "text": "CardTitle"
-            },
-            "text": {
-             "key": null,
-             "src": "8",
-             "en": "8",
-             "sample": true,
-             "role": "SmallBold",
-             "lineHeight": 12.27,
-             "lines": [
-              [181.06, 88.78, 187, 100.78]
-             ],
-             "maxContent": 5.94,
-             "ellipsis": false,
-             "whiteSpace": "normal",
-             "align": "start",
-             "flex": false,
-             "runs": [],
-             "mode": "line",
-             "oneLine": "D6",
-             "sampleBy": "number",
-             "font": {
-              "px": 10.67,
-              "weight": 700,
-              "family": "Microsoft Sans Serif"
-             },
-             "anchor": "right"
             },
             "growth": "right"
            }
@@ -5967,7 +4864,7 @@
             "id": "stx#0",
             "kind": "Label",
             "layout": "text",
-            "box": [40.22, 110.7, 123.78, 13.42],
+            "box": [40.22, 110.7, 148.78, 13.42],
             "pw": [0, 0, 0, 0],
             "ph": [0, 0, 0, 0],
             "cls": "stx",
@@ -6003,28 +4900,6 @@
              "anchor": "left"
             },
             "growth": "right"
-           },
-           {
-            "name": "btn.ico-rem#0",
-            "id": "btn.ico-rem#0",
-            "kind": "Button",
-            "layout": "icon",
-            "box": [169, 108.42, 20, 18],
-            "pw": [0, 0, 0, 0],
-            "ph": [0, 0, 0, 0],
-            "style": "Normal",
-            "cls": "btn ico-rem",
-            "border": [1, 1, 1, 1],
-            "radius": [4, 4, 4, 4],
-            "specW": "20px",
-            "specH": "18px",
-            "icon": "Minimize",
-            "tokens": {
-             "fill": "WarningIconBack",
-             "border": "WarningIconBorder",
-             "text": "WarningIconGlyph"
-            },
-            "interactive": true
            }
           ]
          },
@@ -6207,7 +5082,7 @@
             "id": "stx#2",
             "kind": "Label",
             "layout": "text",
-            "box": [40.22, 160.7, 123.78, 13.42],
+            "box": [40.22, 160.7, 148.78, 13.42],
             "pw": [0, 0, 0, 0],
             "ph": [0, 0, 0, 0],
             "cls": "stx",
@@ -6243,28 +5118,6 @@
              "anchor": "left"
             },
             "growth": "right"
-           },
-           {
-            "name": "btn.ico-rem#1",
-            "id": "btn.ico-rem#1",
-            "kind": "Button",
-            "layout": "icon",
-            "box": [169, 158.42, 20, 18],
-            "pw": [0, 0, 0, 0],
-            "ph": [0, 0, 0, 0],
-            "style": "Normal",
-            "cls": "btn ico-rem",
-            "border": [1, 1, 1, 1],
-            "radius": [4, 4, 4, 4],
-            "specW": "20px",
-            "specH": "18px",
-            "icon": "Minimize",
-            "tokens": {
-             "fill": "WarningIconBack",
-             "border": "WarningIconBorder",
-             "text": "WarningIconGlyph"
-            },
-            "interactive": true
            }
           ]
          },
@@ -6445,7 +5298,7 @@
             "id": "stx#4",
             "kind": "Label",
             "layout": "text",
-            "box": [40.22, 210.7, 123.78, 13.42],
+            "box": [40.22, 210.7, 148.78, 13.42],
             "pw": [0, 0, 0, 0],
             "ph": [0, 0, 0, 0],
             "cls": "stx",
@@ -6481,28 +5334,6 @@
              "anchor": "left"
             },
             "growth": "right"
-           },
-           {
-            "name": "btn.ico-rem#2",
-            "id": "btn.ico-rem#2",
-            "kind": "Button",
-            "layout": "icon",
-            "box": [169, 208.42, 20, 18],
-            "pw": [0, 0, 0, 0],
-            "ph": [0, 0, 0, 0],
-            "style": "Normal",
-            "cls": "btn ico-rem",
-            "border": [1, 1, 1, 1],
-            "radius": [4, 4, 4, 4],
-            "specW": "20px",
-            "specH": "18px",
-            "icon": "Minimize",
-            "tokens": {
-             "fill": "WarningIconBack",
-             "border": "WarningIconBorder",
-             "text": "WarningIconGlyph"
-            },
-            "interactive": true
            }
           ]
          },
@@ -6807,7 +5638,7 @@
             "id": "stx#7",
             "kind": "Label",
             "layout": "text",
-            "box": [40.22, 285.7, 123.78, 13.42],
+            "box": [40.22, 285.7, 148.78, 13.42],
             "pw": [0, 0, 0, 0],
             "ph": [0, 0, 0, 0],
             "cls": "stx",
@@ -6843,34 +5674,12 @@
              "anchor": "left"
             },
             "growth": "right"
-           },
-           {
-            "name": "btn.ico-rem#3",
-            "id": "btn.ico-rem#3",
-            "kind": "Button",
-            "layout": "icon",
-            "box": [169, 283.42, 20, 18],
-            "pw": [0, 0, 0, 0],
-            "ph": [0, 0, 0, 0],
-            "style": "Normal",
-            "cls": "btn ico-rem",
-            "border": [1, 1, 1, 1],
-            "radius": [4, 4, 4, 4],
-            "specW": "20px",
-            "specH": "18px",
-            "icon": "Minimize",
-            "tokens": {
-             "fill": "WarningIconBack",
-             "border": "WarningIconBorder",
-             "text": "WarningIconGlyph"
-            },
-            "interactive": true
            }
           ]
          },
          {
           "name": "src-div#1",
-          "id": "src-div@cb0d85f366",
+          "id": "src-div@f44fd7b93f",
           "kind": "ListRow",
           "layout": "row",
           "box": [10, 305.42, 184, 20],
@@ -6890,32 +5699,39 @@
           "interactive": true,
           "children": [
            {
-            "name": "span:7a80692ecd",
-            "id": "span:7a80692ecd",
+            "name": "span:0e1a3b8620",
+            "id": "span:0e1a3b8620",
             "kind": "Label",
             "layout": "text",
-            "box": [17, 308.78, 86.06, 12.27],
+            "box": [17, 308.78, 97.8, 12.27],
             "pw": [0, 0, 0, 0],
             "ph": [0, 0, 0, 0],
             "tokens": {
              "text": "CardTitle"
             },
             "text": {
-             "key": "7a80692ecd",
-             "src": "Other applications",
-             "en": "Other applications",
+             "key": "0e1a3b8620",
+             "src": "Other applications: 2",
+             "en": "Other applications: 2",
              "sample": false,
              "role": "SmallBold",
              "lineHeight": 12.27,
              "lines": [
-              [17, 308.78, 103.06, 320.78]
+              [17, 308.78, 114.8, 320.78]
              ],
-             "maxContent": 86.06,
+             "maxContent": 97.8,
              "ellipsis": false,
              "whiteSpace": "normal",
              "align": "start",
              "flex": false,
              "runs": [],
+             "slots": [
+              {
+               "slot": 0,
+               "src": "2",
+               "key": null
+              }
+             ],
              "mode": "line",
              "oneLine": "D6",
              "font": {
@@ -6923,47 +5739,8 @@
               "weight": 700,
               "family": "Microsoft Sans Serif"
              },
-             "locale": "Windowless.t.7a80692ecd",
+             "locale": "Windowless.t.0e1a3b8620",
              "anchor": "left"
-            },
-            "growth": "right"
-           },
-           {
-            "name": "span#1",
-            "id": "span#1",
-            "kind": "Label",
-            "layout": "text",
-            "box": [181.06, 308.78, 5.94, 12.27],
-            "pw": [0, 0, 0, 0],
-            "ph": [0, 0, 0, 0],
-            "tokens": {
-             "text": "CardTitle"
-            },
-            "text": {
-             "key": null,
-             "src": "2",
-             "en": "2",
-             "sample": true,
-             "role": "SmallBold",
-             "lineHeight": 12.27,
-             "lines": [
-              [181.06, 308.78, 187, 320.78]
-             ],
-             "maxContent": 5.94,
-             "ellipsis": false,
-             "whiteSpace": "normal",
-             "align": "start",
-             "flex": false,
-             "runs": [],
-             "mode": "line",
-             "oneLine": "D6",
-             "sampleBy": "number",
-             "font": {
-              "px": 10.67,
-              "weight": 700,
-              "family": "Microsoft Sans Serif"
-             },
-             "anchor": "right"
             },
             "growth": "right"
            }
@@ -7025,7 +5802,7 @@
             "id": "stx#8",
             "kind": "Label",
             "layout": "text",
-            "box": [40.22, 330.7, 123.78, 13.42],
+            "box": [40.22, 330.7, 148.78, 13.42],
             "pw": [0, 0, 0, 0],
             "ph": [0, 0, 0, 0],
             "cls": "stx",
@@ -7061,28 +5838,6 @@
              "anchor": "left"
             },
             "growth": "right"
-           },
-           {
-            "name": "btn.ico-rem#4",
-            "id": "btn.ico-rem#4",
-            "kind": "Button",
-            "layout": "icon",
-            "box": [169, 328.42, 20, 18],
-            "pw": [0, 0, 0, 0],
-            "ph": [0, 0, 0, 0],
-            "style": "Normal",
-            "cls": "btn ico-rem",
-            "border": [1, 1, 1, 1],
-            "radius": [4, 4, 4, 4],
-            "specW": "20px",
-            "specH": "18px",
-            "icon": "Minimize",
-            "tokens": {
-             "fill": "WarningIconBack",
-             "border": "WarningIconBorder",
-             "text": "WarningIconGlyph"
-            },
-            "interactive": true
            }
           ]
          },
@@ -7142,7 +5897,7 @@
             "id": "stx#9",
             "kind": "Label",
             "layout": "text",
-            "box": [40.22, 355.7, 123.78, 13.42],
+            "box": [40.22, 355.7, 148.78, 13.42],
             "pw": [0, 0, 0, 0],
             "ph": [0, 0, 0, 0],
             "cls": "stx",
@@ -7178,28 +5933,6 @@
              "anchor": "left"
             },
             "growth": "right"
-           },
-           {
-            "name": "btn.ico-rem#5",
-            "id": "btn.ico-rem#5",
-            "kind": "Button",
-            "layout": "icon",
-            "box": [169, 353.42, 20, 18],
-            "pw": [0, 0, 0, 0],
-            "ph": [0, 0, 0, 0],
-            "style": "Normal",
-            "cls": "btn ico-rem",
-            "border": [1, 1, 1, 1],
-            "radius": [4, 4, 4, 4],
-            "specW": "20px",
-            "specH": "18px",
-            "icon": "Minimize",
-            "tokens": {
-             "fill": "WarningIconBack",
-             "border": "WarningIconBorder",
-             "text": "WarningIconGlyph"
-            },
-            "interactive": true
            }
           ]
          }
@@ -7248,8 +5981,8 @@
       ]
      },
      {
-      "name": "thint:19f21dd6a5",
-      "id": "thint:19f21dd6a5",
+      "name": "thint:2f3f8cab36",
+      "id": "thint:2f3f8cab36",
       "kind": "Label",
       "layout": "text",
       "box": [9, 375.67, 198, 19.33],
@@ -7262,28 +5995,28 @@
        "text": "GeneralCardThintText"
       },
       "text": {
-       "key": "19f21dd6a5",
-       "src": "Drag into {1}Members{/1} or click {2}+{/2} / {3}−{/3}.",
-       "en": "Drag into Members or click + / −.",
+       "key": "2f3f8cab36",
+       "src": "Drag into {1}Members{/1} or click {2}+{/2}.",
+       "en": "Drag into Members or click +.",
        "sample": false,
        "role": "Small",
        "lineHeight": 13.34,
        "lines": [
-        [9, 381.67, 162.48, 393.67]
+        [9, 381.67, 147.61, 393.67]
        ],
-       "maxContent": 153.48,
+       "maxContent": 138.61,
        "ellipsis": false,
        "whiteSpace": "normal",
        "align": "start",
        "flex": false,
-       "runs": ["b#0", "b#1", "b#2"],
+       "runs": ["b#0", "b#1"],
        "mode": "reflow",
        "font": {
         "px": 10.67,
         "weight": 400,
         "family": "Microsoft Sans Serif"
        },
-       "locale": "Windowless.t.19f21dd6a5",
+       "locale": "Windowless.t.2f3f8cab36",
        "anchor": "left"
       },
       "growth": "down",
@@ -7308,20 +6041,6 @@
         "kind": "Box",
         "layout": "leaf",
         "box": [138.41, 381.67, 6.23, 12],
-        "pw": [0, 0, 0, 0],
-        "ph": [0, 0, 0, 0],
-        "inline": true,
-        "tokens": {
-         "text": "GeneralCardThintText"
-        },
-        "runRole": "SmallBold"
-       },
-       {
-        "name": "b#2",
-        "id": "b#2",
-        "kind": "Box",
-        "layout": "leaf",
-        "box": [153.28, 381.67, 6.23, 12],
         "pw": [0, 0, 0, 0],
         "ph": [0, 0, 0, 0],
         "inline": true,
@@ -7654,19 +6373,15 @@
       "interactive": true,
       "rowVariants": [
        {
-        "row": "src-div@7a80692ecd",
+        "row": "src-div@0e1a3b8620",
         "base": "src-div",
         "classes": [],
         "rows": 2,
         "parts": [
          {
           "part": "span",
-          "text": "cb0d85f366",
-          "keys": ["cb0d85f366", "7a80692ecd"]
-         },
-         {
-          "part": "span#1",
-          "text": "sample"
+          "text": "f44fd7b93f",
+          "keys": ["f44fd7b93f", "0e1a3b8620"]
          }
         ]
        },
@@ -7714,9 +6429,6 @@
          },
          {
           "part": "stx/mhl"
-         },
-         {
-          "part": "btn.ico-rem"
          }
         ]
        }
@@ -7739,19 +6451,11 @@
         "in": [1, 2]
        },
        {
-        "part": "btn.ico-rem",
-        "in": [2]
-       },
-       {
         "part": "btn.ico-add",
         "in": [1]
        },
        {
         "part": "span",
-        "in": [0]
-       },
-       {
-        "part": "span#1",
         "in": [0]
        }
       ],
@@ -7773,7 +6477,7 @@
         "children": [
          {
           "name": "src-div#0",
-          "id": "src-div@7a80692ecd",
+          "id": "src-div@0e1a3b8620",
           "kind": "ListRow",
           "layout": "row",
           "box": [10, 85.42, 196, 20],
@@ -7793,32 +6497,39 @@
           "interactive": true,
           "children": [
            {
-            "name": "span:cb0d85f366",
-            "id": "span:cb0d85f366",
+            "name": "span:f44fd7b93f",
+            "id": "span:f44fd7b93f",
             "kind": "Label",
             "layout": "text",
-            "box": [17, 88.78, 76.38, 12.27],
+            "box": [17, 88.78, 88.11, 12.27],
             "pw": [0, 0, 0, 0],
             "ph": [0, 0, 0, 0],
             "tokens": {
              "text": "CardTitle"
             },
             "text": {
-             "key": "cb0d85f366",
-             "src": "EVE Characters",
-             "en": "EVE Characters",
+             "key": "f44fd7b93f",
+             "src": "EVE Characters: 1",
+             "en": "EVE Characters: 1",
              "sample": false,
              "role": "SmallBold",
              "lineHeight": 12.27,
              "lines": [
-              [17, 88.78, 93.38, 100.78]
+              [17, 88.78, 105.11, 100.78]
              ],
-             "maxContent": 76.38,
+             "maxContent": 88.11,
              "ellipsis": false,
              "whiteSpace": "normal",
              "align": "start",
              "flex": false,
              "runs": [],
+             "slots": [
+              {
+               "slot": 0,
+               "src": "1",
+               "key": null
+              }
+             ],
              "mode": "line",
              "oneLine": "D6",
              "font": {
@@ -7826,47 +6537,8 @@
               "weight": 700,
               "family": "Microsoft Sans Serif"
              },
-             "locale": "Windowless.t.cb0d85f366",
+             "locale": "Windowless.t.f44fd7b93f",
              "anchor": "left"
-            },
-            "growth": "right"
-           },
-           {
-            "name": "span#0",
-            "id": "span#0",
-            "kind": "Label",
-            "layout": "text",
-            "box": [193.06, 88.78, 5.94, 12.27],
-            "pw": [0, 0, 0, 0],
-            "ph": [0, 0, 0, 0],
-            "tokens": {
-             "text": "CardTitle"
-            },
-            "text": {
-             "key": null,
-             "src": "1",
-             "en": "1",
-             "sample": true,
-             "role": "SmallBold",
-             "lineHeight": 12.27,
-             "lines": [
-              [193.06, 88.78, 199, 100.78]
-             ],
-             "maxContent": 5.94,
-             "ellipsis": false,
-             "whiteSpace": "normal",
-             "align": "start",
-             "flex": false,
-             "runs": [],
-             "mode": "line",
-             "oneLine": "D6",
-             "sampleBy": "number",
-             "font": {
-              "px": 10.67,
-              "weight": 700,
-              "family": "Microsoft Sans Serif"
-             },
-             "anchor": "right"
             },
             "growth": "right"
            }
@@ -8018,7 +6690,7 @@
          },
          {
           "name": "src-div#1",
-          "id": "src-div@cb0d85f366",
+          "id": "src-div@f44fd7b93f",
           "kind": "ListRow",
           "layout": "row",
           "box": [10, 130.42, 196, 20],
@@ -8038,32 +6710,39 @@
           "interactive": true,
           "children": [
            {
-            "name": "span:7a80692ecd",
-            "id": "span:7a80692ecd",
+            "name": "span:0e1a3b8620",
+            "id": "span:0e1a3b8620",
             "kind": "Label",
             "layout": "text",
-            "box": [17, 133.78, 86.06, 12.27],
+            "box": [17, 133.78, 97.8, 12.27],
             "pw": [0, 0, 0, 0],
             "ph": [0, 0, 0, 0],
             "tokens": {
              "text": "CardTitle"
             },
             "text": {
-             "key": "7a80692ecd",
-             "src": "Other applications",
-             "en": "Other applications",
+             "key": "0e1a3b8620",
+             "src": "Other applications: 1",
+             "en": "Other applications: 1",
              "sample": false,
              "role": "SmallBold",
              "lineHeight": 12.27,
              "lines": [
-              [17, 133.78, 103.06, 145.78]
+              [17, 133.78, 114.8, 145.78]
              ],
-             "maxContent": 86.06,
+             "maxContent": 97.8,
              "ellipsis": false,
              "whiteSpace": "normal",
              "align": "start",
              "flex": false,
              "runs": [],
+             "slots": [
+              {
+               "slot": 0,
+               "src": "1",
+               "key": null
+              }
+             ],
              "mode": "line",
              "oneLine": "D6",
              "font": {
@@ -8071,47 +6750,8 @@
               "weight": 700,
               "family": "Microsoft Sans Serif"
              },
-             "locale": "Windowless.t.7a80692ecd",
+             "locale": "Windowless.t.0e1a3b8620",
              "anchor": "left"
-            },
-            "growth": "right"
-           },
-           {
-            "name": "span#1",
-            "id": "span#1",
-            "kind": "Label",
-            "layout": "text",
-            "box": [193.06, 133.78, 5.94, 12.27],
-            "pw": [0, 0, 0, 0],
-            "ph": [0, 0, 0, 0],
-            "tokens": {
-             "text": "CardTitle"
-            },
-            "text": {
-             "key": null,
-             "src": "1",
-             "en": "1",
-             "sample": true,
-             "role": "SmallBold",
-             "lineHeight": 12.27,
-             "lines": [
-              [193.06, 133.78, 199, 145.78]
-             ],
-             "maxContent": 5.94,
-             "ellipsis": false,
-             "whiteSpace": "normal",
-             "align": "start",
-             "flex": false,
-             "runs": [],
-             "mode": "line",
-             "oneLine": "D6",
-             "sampleBy": "number",
-             "font": {
-              "px": 10.67,
-              "weight": 700,
-              "family": "Microsoft Sans Serif"
-             },
-             "anchor": "right"
             },
             "growth": "right"
            }
@@ -8173,7 +6813,7 @@
             "id": "stx#1",
             "kind": "Label",
             "layout": "text",
-            "box": [40.22, 155.7, 135.78, 13.42],
+            "box": [40.22, 155.7, 160.78, 13.42],
             "pw": [0, 0, 0, 0],
             "ph": [0, 0, 0, 0],
             "cls": "stx",
@@ -8230,28 +6870,6 @@
               "runRole": "Body"
              }
             ]
-           },
-           {
-            "name": "btn.ico-rem",
-            "id": "btn.ico-rem",
-            "kind": "Button",
-            "layout": "icon",
-            "box": [181, 153.42, 20, 18],
-            "pw": [0, 0, 0, 0],
-            "ph": [0, 0, 0, 0],
-            "style": "Normal",
-            "cls": "btn ico-rem",
-            "border": [1, 1, 1, 1],
-            "radius": [4, 4, 4, 4],
-            "specW": "20px",
-            "specH": "18px",
-            "icon": "Minimize",
-            "tokens": {
-             "fill": "WarningIconBack",
-             "border": "WarningIconBorder",
-             "text": "WarningIconGlyph"
-            },
-            "interactive": true
            }
           ]
          }
@@ -8260,8 +6878,8 @@
       ]
      },
      {
-      "name": "thint:19f21dd6a5",
-      "id": "thint:19f21dd6a5",
+      "name": "thint:2f3f8cab36",
+      "id": "thint:2f3f8cab36",
       "kind": "Label",
       "layout": "text",
       "box": [9, 375.67, 198, 19.33],
@@ -8274,28 +6892,28 @@
        "text": "GeneralCardThintText"
       },
       "text": {
-       "key": "19f21dd6a5",
-       "src": "Drag into {1}Members{/1} or click {2}+{/2} / {3}−{/3}.",
-       "en": "Drag into Members or click + / −.",
+       "key": "2f3f8cab36",
+       "src": "Drag into {1}Members{/1} or click {2}+{/2}.",
+       "en": "Drag into Members or click +.",
        "sample": false,
        "role": "Small",
        "lineHeight": 13.34,
        "lines": [
-        [9, 381.67, 162.48, 393.67]
+        [9, 381.67, 147.61, 393.67]
        ],
-       "maxContent": 153.48,
+       "maxContent": 138.61,
        "ellipsis": false,
        "whiteSpace": "normal",
        "align": "start",
        "flex": false,
-       "runs": ["b#0", "b#1", "b#2"],
+       "runs": ["b#0", "b#1"],
        "mode": "reflow",
        "font": {
         "px": 10.67,
         "weight": 400,
         "family": "Microsoft Sans Serif"
        },
-       "locale": "Windowless.t.19f21dd6a5",
+       "locale": "Windowless.t.2f3f8cab36",
        "anchor": "left"
       },
       "growth": "down",
@@ -8320,20 +6938,6 @@
         "kind": "Box",
         "layout": "leaf",
         "box": [138.41, 381.67, 6.23, 12],
-        "pw": [0, 0, 0, 0],
-        "ph": [0, 0, 0, 0],
-        "inline": true,
-        "tokens": {
-         "text": "GeneralCardThintText"
-        },
-        "runRole": "SmallBold"
-       },
-       {
-        "name": "b#2",
-        "id": "b#2",
-        "kind": "Box",
-        "layout": "leaf",
-        "box": [153.28, 381.67, 6.23, 12],
         "pw": [0, 0, 0, 0],
         "ph": [0, 0, 0, 0],
         "inline": true,
@@ -8641,19 +7245,15 @@
       "interactive": true,
       "rowVariants": [
        {
-        "row": "src-div@7a80692ecd",
+        "row": "src-div@0e1a3b8620",
         "base": "src-div",
         "classes": [],
         "rows": 2,
         "parts": [
          {
           "part": "span",
-          "text": "cb0d85f366",
-          "keys": ["cb0d85f366", "7a80692ecd"]
-         },
-         {
-          "part": "span#1",
-          "text": "sample"
+          "text": "f44fd7b93f",
+          "keys": ["f44fd7b93f", "0e1a3b8620"]
          }
         ]
        },
@@ -8725,10 +7325,6 @@
        {
         "part": "span",
         "in": [0]
-       },
-       {
-        "part": "span#1",
-        "in": [0]
        }
       ],
       "children": [
@@ -8749,7 +7345,7 @@
         "children": [
          {
           "name": "src-div#0",
-          "id": "src-div@7a80692ecd",
+          "id": "src-div@0e1a3b8620",
           "kind": "ListRow",
           "layout": "row",
           "box": [10, 85.42, 196, 20],
@@ -8769,32 +7365,39 @@
           "interactive": true,
           "children": [
            {
-            "name": "span:cb0d85f366",
-            "id": "span:cb0d85f366",
+            "name": "span:f44fd7b93f",
+            "id": "span:f44fd7b93f",
             "kind": "Label",
             "layout": "text",
-            "box": [17, 88.78, 76.38, 12.27],
+            "box": [17, 88.78, 88.11, 12.27],
             "pw": [0, 0, 0, 0],
             "ph": [0, 0, 0, 0],
             "tokens": {
              "text": "CardTitle"
             },
             "text": {
-             "key": "cb0d85f366",
-             "src": "EVE Characters",
-             "en": "EVE Characters",
+             "key": "f44fd7b93f",
+             "src": "EVE Characters: 4",
+             "en": "EVE Characters: 4",
              "sample": false,
              "role": "SmallBold",
              "lineHeight": 12.27,
              "lines": [
-              [17, 88.78, 93.38, 100.78]
+              [17, 88.78, 105.11, 100.78]
              ],
-             "maxContent": 76.38,
+             "maxContent": 88.11,
              "ellipsis": false,
              "whiteSpace": "normal",
              "align": "start",
              "flex": false,
              "runs": [],
+             "slots": [
+              {
+               "slot": 0,
+               "src": "4",
+               "key": null
+              }
+             ],
              "mode": "line",
              "oneLine": "D6",
              "font": {
@@ -8802,47 +7405,8 @@
               "weight": 700,
               "family": "Microsoft Sans Serif"
              },
-             "locale": "Windowless.t.cb0d85f366",
+             "locale": "Windowless.t.f44fd7b93f",
              "anchor": "left"
-            },
-            "growth": "right"
-           },
-           {
-            "name": "span#0",
-            "id": "span#0",
-            "kind": "Label",
-            "layout": "text",
-            "box": [193.06, 88.78, 5.94, 12.27],
-            "pw": [0, 0, 0, 0],
-            "ph": [0, 0, 0, 0],
-            "tokens": {
-             "text": "CardTitle"
-            },
-            "text": {
-             "key": null,
-             "src": "4",
-             "en": "4",
-             "sample": true,
-             "role": "SmallBold",
-             "lineHeight": 12.27,
-             "lines": [
-              [193.06, 88.78, 199, 100.78]
-             ],
-             "maxContent": 5.94,
-             "ellipsis": false,
-             "whiteSpace": "normal",
-             "align": "start",
-             "flex": false,
-             "runs": [],
-             "mode": "line",
-             "oneLine": "D6",
-             "sampleBy": "number",
-             "font": {
-              "px": 10.67,
-              "weight": 700,
-              "family": "Microsoft Sans Serif"
-             },
-             "anchor": "right"
             },
             "growth": "right"
            }
@@ -9340,7 +7904,7 @@
          },
          {
           "name": "src-div#1",
-          "id": "src-div@cb0d85f366",
+          "id": "src-div@f44fd7b93f",
           "kind": "ListRow",
           "layout": "row",
           "box": [10, 205.42, 196, 20],
@@ -9360,32 +7924,39 @@
           "interactive": true,
           "children": [
            {
-            "name": "span:7a80692ecd",
-            "id": "span:7a80692ecd",
+            "name": "span:0e1a3b8620",
+            "id": "span:0e1a3b8620",
             "kind": "Label",
             "layout": "text",
-            "box": [17, 208.78, 86.06, 12.27],
+            "box": [17, 208.78, 97.8, 12.27],
             "pw": [0, 0, 0, 0],
             "ph": [0, 0, 0, 0],
             "tokens": {
              "text": "CardTitle"
             },
             "text": {
-             "key": "7a80692ecd",
-             "src": "Other applications",
-             "en": "Other applications",
+             "key": "0e1a3b8620",
+             "src": "Other applications: 0",
+             "en": "Other applications: 0",
              "sample": false,
              "role": "SmallBold",
              "lineHeight": 12.27,
              "lines": [
-              [17, 208.78, 103.06, 220.78]
+              [17, 208.78, 114.8, 220.78]
              ],
-             "maxContent": 86.06,
+             "maxContent": 97.8,
              "ellipsis": false,
              "whiteSpace": "normal",
              "align": "start",
              "flex": false,
              "runs": [],
+             "slots": [
+              {
+               "slot": 0,
+               "src": "0",
+               "key": null
+              }
+             ],
              "mode": "line",
              "oneLine": "D6",
              "font": {
@@ -9393,47 +7964,8 @@
               "weight": 700,
               "family": "Microsoft Sans Serif"
              },
-             "locale": "Windowless.t.7a80692ecd",
+             "locale": "Windowless.t.0e1a3b8620",
              "anchor": "left"
-            },
-            "growth": "right"
-           },
-           {
-            "name": "span#1",
-            "id": "span#1",
-            "kind": "Label",
-            "layout": "text",
-            "box": [193.06, 208.78, 5.94, 12.27],
-            "pw": [0, 0, 0, 0],
-            "ph": [0, 0, 0, 0],
-            "tokens": {
-             "text": "CardTitle"
-            },
-            "text": {
-             "key": null,
-             "src": "0",
-             "en": "0",
-             "sample": true,
-             "role": "SmallBold",
-             "lineHeight": 12.27,
-             "lines": [
-              [193.06, 208.78, 199, 220.78]
-             ],
-             "maxContent": 5.94,
-             "ellipsis": false,
-             "whiteSpace": "normal",
-             "align": "start",
-             "flex": false,
-             "runs": [],
-             "mode": "line",
-             "oneLine": "D6",
-             "sampleBy": "number",
-             "font": {
-              "px": 10.67,
-              "weight": 700,
-              "family": "Microsoft Sans Serif"
-             },
-             "anchor": "right"
             },
             "growth": "right"
            }
@@ -9444,8 +7976,8 @@
       ]
      },
      {
-      "name": "thint:19f21dd6a5",
-      "id": "thint:19f21dd6a5",
+      "name": "thint:2f3f8cab36",
+      "id": "thint:2f3f8cab36",
       "kind": "Label",
       "layout": "text",
       "box": [9, 375.67, 198, 19.33],
@@ -9458,28 +7990,28 @@
        "text": "GeneralCardThintText"
       },
       "text": {
-       "key": "19f21dd6a5",
-       "src": "Drag into {1}Members{/1} or click {2}+{/2} / {3}−{/3}.",
-       "en": "Drag into Members or click + / −.",
+       "key": "2f3f8cab36",
+       "src": "Drag into {1}Members{/1} or click {2}+{/2}.",
+       "en": "Drag into Members or click +.",
        "sample": false,
        "role": "Small",
        "lineHeight": 13.34,
        "lines": [
-        [9, 381.67, 162.48, 393.67]
+        [9, 381.67, 147.61, 393.67]
        ],
-       "maxContent": 153.48,
+       "maxContent": 138.61,
        "ellipsis": false,
        "whiteSpace": "normal",
        "align": "start",
        "flex": false,
-       "runs": ["b#0", "b#1", "b#2"],
+       "runs": ["b#0", "b#1"],
        "mode": "reflow",
        "font": {
         "px": 10.67,
         "weight": 400,
         "family": "Microsoft Sans Serif"
        },
-       "locale": "Windowless.t.19f21dd6a5",
+       "locale": "Windowless.t.2f3f8cab36",
        "anchor": "left"
       },
       "growth": "down",
@@ -9504,20 +8036,6 @@
         "kind": "Box",
         "layout": "leaf",
         "box": [138.41, 381.67, 6.23, 12],
-        "pw": [0, 0, 0, 0],
-        "ph": [0, 0, 0, 0],
-        "inline": true,
-        "tokens": {
-         "text": "GeneralCardThintText"
-        },
-        "runRole": "SmallBold"
-       },
-       {
-        "name": "b#2",
-        "id": "b#2",
-        "kind": "Box",
-        "layout": "leaf",
-        "box": [153.28, 381.67, 6.23, 12],
         "pw": [0, 0, 0, 0],
         "ph": [0, 0, 0, 0],
         "inline": true,
@@ -9857,12 +8375,8 @@
         "parts": [
          {
           "part": "span",
-          "text": "cb0d85f366",
-          "keys": ["cb0d85f366", "7a80692ecd"]
-         },
-         {
-          "part": "span#1",
-          "text": "sample"
+          "text": "f44fd7b93f",
+          "keys": ["f44fd7b93f", "0e1a3b8620"]
          }
         ]
        },
@@ -9914,9 +8428,6 @@
          {
           "part": "prog-tag",
           "text": "fc4a695f02"
-         },
-         {
-          "part": "btn.ico-rem"
          }
         ]
        }
@@ -9939,10 +8450,6 @@
         "in": [2]
        },
        {
-        "part": "btn.ico-rem",
-        "in": [2]
-       },
-       {
         "part": "sbadge.row-st.online",
         "in": [1]
        },
@@ -9956,10 +8463,6 @@
        },
        {
         "part": "span",
-        "in": [0]
-       },
-       {
-        "part": "span#1",
         "in": [0]
        }
       ],
@@ -10001,32 +8504,39 @@
           "interactive": true,
           "children": [
            {
-            "name": "span:cb0d85f366",
-            "id": "span:cb0d85f366",
+            "name": "span:f44fd7b93f",
+            "id": "span:f44fd7b93f",
             "kind": "Label",
             "layout": "text",
-            "box": [17, 88.78, 76.38, 12.27],
+            "box": [17, 88.78, 88.11, 12.27],
             "pw": [0, 0, 0, 0],
             "ph": [0, 0, 0, 0],
             "tokens": {
              "text": "CardTitle"
             },
             "text": {
-             "key": "cb0d85f366",
-             "src": "EVE Characters",
-             "en": "EVE Characters",
+             "key": "f44fd7b93f",
+             "src": "EVE Characters: 1",
+             "en": "EVE Characters: 1",
              "sample": false,
              "role": "SmallBold",
              "lineHeight": 12.27,
              "lines": [
-              [17, 88.78, 93.38, 100.78]
+              [17, 88.78, 105.11, 100.78]
              ],
-             "maxContent": 76.38,
+             "maxContent": 88.11,
              "ellipsis": false,
              "whiteSpace": "normal",
              "align": "start",
              "flex": false,
              "runs": [],
+             "slots": [
+              {
+               "slot": 0,
+               "src": "1",
+               "key": null
+              }
+             ],
              "mode": "line",
              "oneLine": "D6",
              "font": {
@@ -10034,47 +8544,8 @@
               "weight": 700,
               "family": "Microsoft Sans Serif"
              },
-             "locale": "Windowless.t.cb0d85f366",
+             "locale": "Windowless.t.f44fd7b93f",
              "anchor": "left"
-            },
-            "growth": "right"
-           },
-           {
-            "name": "span#0",
-            "id": "span#0",
-            "kind": "Label",
-            "layout": "text",
-            "box": [253.06, 88.78, 5.94, 12.27],
-            "pw": [0, 0, 0, 0],
-            "ph": [0, 0, 0, 0],
-            "tokens": {
-             "text": "CardTitle"
-            },
-            "text": {
-             "key": null,
-             "src": "1",
-             "en": "1",
-             "sample": true,
-             "role": "SmallBold",
-             "lineHeight": 12.27,
-             "lines": [
-              [253.06, 88.78, 259, 100.78]
-             ],
-             "maxContent": 5.94,
-             "ellipsis": false,
-             "whiteSpace": "normal",
-             "align": "start",
-             "flex": false,
-             "runs": [],
-             "mode": "line",
-             "oneLine": "D6",
-             "sampleBy": "number",
-             "font": {
-              "px": 10.67,
-              "weight": 700,
-              "family": "Microsoft Sans Serif"
-             },
-             "anchor": "right"
             },
             "growth": "right"
            }
@@ -10298,32 +8769,39 @@
           "interactive": true,
           "children": [
            {
-            "name": "span:7a80692ecd",
-            "id": "span:7a80692ecd",
+            "name": "span:0e1a3b8620",
+            "id": "span:0e1a3b8620",
             "kind": "Label",
             "layout": "text",
-            "box": [17, 133.78, 86.06, 12.27],
+            "box": [17, 133.78, 97.8, 12.27],
             "pw": [0, 0, 0, 0],
             "ph": [0, 0, 0, 0],
             "tokens": {
              "text": "CardTitle"
             },
             "text": {
-             "key": "7a80692ecd",
-             "src": "Other applications",
-             "en": "Other applications",
+             "key": "0e1a3b8620",
+             "src": "Other applications: 1",
+             "en": "Other applications: 1",
              "sample": false,
              "role": "SmallBold",
              "lineHeight": 12.27,
              "lines": [
-              [17, 133.78, 103.06, 145.78]
+              [17, 133.78, 114.8, 145.78]
              ],
-             "maxContent": 86.06,
+             "maxContent": 97.8,
              "ellipsis": false,
              "whiteSpace": "normal",
              "align": "start",
              "flex": false,
              "runs": [],
+             "slots": [
+              {
+               "slot": 0,
+               "src": "1",
+               "key": null
+              }
+             ],
              "mode": "line",
              "oneLine": "D6",
              "font": {
@@ -10331,47 +8809,8 @@
               "weight": 700,
               "family": "Microsoft Sans Serif"
              },
-             "locale": "Windowless.t.7a80692ecd",
+             "locale": "Windowless.t.0e1a3b8620",
              "anchor": "left"
-            },
-            "growth": "right"
-           },
-           {
-            "name": "span#1",
-            "id": "span#1",
-            "kind": "Label",
-            "layout": "text",
-            "box": [253.06, 133.78, 5.94, 12.27],
-            "pw": [0, 0, 0, 0],
-            "ph": [0, 0, 0, 0],
-            "tokens": {
-             "text": "CardTitle"
-            },
-            "text": {
-             "key": null,
-             "src": "1",
-             "en": "1",
-             "sample": true,
-             "role": "SmallBold",
-             "lineHeight": 12.27,
-             "lines": [
-              [253.06, 133.78, 259, 145.78]
-             ],
-             "maxContent": 5.94,
-             "ellipsis": false,
-             "whiteSpace": "normal",
-             "align": "start",
-             "flex": false,
-             "runs": [],
-             "mode": "line",
-             "oneLine": "D6",
-             "sampleBy": "number",
-             "font": {
-              "px": 10.67,
-              "weight": 700,
-              "family": "Microsoft Sans Serif"
-             },
-             "anchor": "right"
             },
             "growth": "right"
            }
@@ -10416,7 +8855,7 @@
             "id": "stx#1",
             "kind": "Label",
             "layout": "text",
-            "box": [29.22, 155.7, 172.88, 13.42],
+            "box": [29.22, 155.7, 197.88, 13.42],
             "pw": [0, 0, 0, 0],
             "ph": [0, 0, 0, 0],
             "cls": "stx",
@@ -10479,7 +8918,7 @@
             "id": "prog-tag:fc4a695f02",
             "kind": "Label",
             "layout": "text",
-            "box": [207.09, 155.42, 28.91, 14],
+            "box": [232.09, 155.42, 28.91, 14],
             "pw": [0, 0, 0, 0],
             "ph": [0, 0, 0, 0],
             "cls": "prog-tag",
@@ -10502,7 +8941,7 @@
              "role": "Tag",
              "lineHeight": 9.5,
              "lines": [
-              [213.09, 156.67, 230, 167.67]
+              [238.09, 156.67, 255, 167.67]
              ],
              "maxContent": 28.91,
              "ellipsis": false,
@@ -10521,28 +8960,6 @@
              "anchor": "left"
             },
             "growth": "right"
-           },
-           {
-            "name": "btn.ico-rem",
-            "id": "btn.ico-rem",
-            "kind": "Button",
-            "layout": "icon",
-            "box": [241, 153.42, 20, 18],
-            "pw": [0, 0, 0, 0],
-            "ph": [0, 0, 0, 0],
-            "style": "Normal",
-            "cls": "btn ico-rem",
-            "border": [1, 1, 1, 1],
-            "radius": [4, 4, 4, 4],
-            "specW": "20px",
-            "specH": "18px",
-            "icon": "Minimize",
-            "tokens": {
-             "fill": "WarningIconBack",
-             "border": "WarningIconBorder",
-             "text": "WarningIconGlyph"
-            },
-            "interactive": true
            }
           ]
          }
@@ -10551,8 +8968,8 @@
       ]
      },
      {
-      "name": "thint:19f21dd6a5",
-      "id": "thint:19f21dd6a5",
+      "name": "thint:2f3f8cab36",
+      "id": "thint:2f3f8cab36",
       "kind": "Label",
       "layout": "text",
       "box": [9, 183.67, 258, 19.33],
@@ -10565,28 +8982,28 @@
        "text": "GeneralCardThintText"
       },
       "text": {
-       "key": "19f21dd6a5",
-       "src": "Drag into {1}Members{/1} or click {2}+{/2} / {3}−{/3}.",
-       "en": "Drag into Members or click + / −.",
+       "key": "2f3f8cab36",
+       "src": "Drag into {1}Members{/1} or click {2}+{/2}.",
+       "en": "Drag into Members or click +.",
        "sample": false,
        "role": "Small",
        "lineHeight": 13.34,
        "lines": [
-        [9, 189.67, 162.48, 201.67]
+        [9, 189.67, 147.61, 201.67]
        ],
-       "maxContent": 153.48,
+       "maxContent": 138.61,
        "ellipsis": false,
        "whiteSpace": "normal",
        "align": "start",
        "flex": false,
-       "runs": ["b#0", "b#1", "b#2"],
+       "runs": ["b#0", "b#1"],
        "mode": "reflow",
        "font": {
         "px": 10.67,
         "weight": 400,
         "family": "Microsoft Sans Serif"
        },
-       "locale": "Windowless.t.19f21dd6a5",
+       "locale": "Windowless.t.2f3f8cab36",
        "anchor": "left"
       },
       "growth": "down",
@@ -10611,20 +9028,6 @@
         "kind": "Box",
         "layout": "leaf",
         "box": [138.41, 189.67, 6.23, 12],
-        "pw": [0, 0, 0, 0],
-        "ph": [0, 0, 0, 0],
-        "inline": true,
-        "tokens": {
-         "text": "GeneralCardThintText"
-        },
-        "runRole": "SmallBold"
-       },
-       {
-        "name": "b#2",
-        "id": "b#2",
-        "kind": "Box",
-        "layout": "leaf",
-        "box": [153.28, 189.67, 6.23, 12],
         "pw": [0, 0, 0, 0],
         "ph": [0, 0, 0, 0],
         "inline": true,
@@ -10939,12 +9342,8 @@
         "parts": [
          {
           "part": "span",
-          "text": "cb0d85f366",
-          "keys": ["cb0d85f366", "7a80692ecd"]
-         },
-         {
-          "part": "span#1",
-          "text": "sample"
+          "text": "f44fd7b93f",
+          "keys": ["f44fd7b93f", "0e1a3b8620"]
          }
         ]
        },
@@ -11032,10 +9431,6 @@
        {
         "part": "span",
         "in": [0]
-       },
-       {
-        "part": "span#1",
-        "in": [0]
        }
       ],
       "children": [
@@ -11076,32 +9471,39 @@
           "interactive": true,
           "children": [
            {
-            "name": "span:cb0d85f366",
-            "id": "span:cb0d85f366",
+            "name": "span:f44fd7b93f",
+            "id": "span:f44fd7b93f",
             "kind": "Label",
             "layout": "text",
-            "box": [17, 88.78, 76.38, 12.27],
+            "box": [17, 88.78, 88.11, 12.27],
             "pw": [0, 0, 0, 0],
             "ph": [0, 0, 0, 0],
             "tokens": {
              "text": "CardTitle"
             },
             "text": {
-             "key": "cb0d85f366",
-             "src": "EVE Characters",
-             "en": "EVE Characters",
+             "key": "f44fd7b93f",
+             "src": "EVE Characters: 4",
+             "en": "EVE Characters: 4",
              "sample": false,
              "role": "SmallBold",
              "lineHeight": 12.27,
              "lines": [
-              [17, 88.78, 93.38, 100.78]
+              [17, 88.78, 105.11, 100.78]
              ],
-             "maxContent": 76.38,
+             "maxContent": 88.11,
              "ellipsis": false,
              "whiteSpace": "normal",
              "align": "start",
              "flex": false,
              "runs": [],
+             "slots": [
+              {
+               "slot": 0,
+               "src": "4",
+               "key": null
+              }
+             ],
              "mode": "line",
              "oneLine": "D6",
              "font": {
@@ -11109,47 +9511,8 @@
               "weight": 700,
               "family": "Microsoft Sans Serif"
              },
-             "locale": "Windowless.t.cb0d85f366",
+             "locale": "Windowless.t.f44fd7b93f",
              "anchor": "left"
-            },
-            "growth": "right"
-           },
-           {
-            "name": "span#0",
-            "id": "span#0",
-            "kind": "Label",
-            "layout": "text",
-            "box": [253.06, 88.78, 5.94, 12.27],
-            "pw": [0, 0, 0, 0],
-            "ph": [0, 0, 0, 0],
-            "tokens": {
-             "text": "CardTitle"
-            },
-            "text": {
-             "key": null,
-             "src": "4",
-             "en": "4",
-             "sample": true,
-             "role": "SmallBold",
-             "lineHeight": 12.27,
-             "lines": [
-              [253.06, 88.78, 259, 100.78]
-             ],
-             "maxContent": 5.94,
-             "ellipsis": false,
-             "whiteSpace": "normal",
-             "align": "start",
-             "flex": false,
-             "runs": [],
-             "mode": "line",
-             "oneLine": "D6",
-             "sampleBy": "number",
-             "font": {
-              "px": 10.67,
-              "weight": 700,
-              "family": "Microsoft Sans Serif"
-             },
-             "anchor": "right"
             },
             "growth": "right"
            }
@@ -11875,32 +10238,39 @@
           "interactive": true,
           "children": [
            {
-            "name": "span:7a80692ecd",
-            "id": "span:7a80692ecd",
+            "name": "span:0e1a3b8620",
+            "id": "span:0e1a3b8620",
             "kind": "Label",
             "layout": "text",
-            "box": [17, 208.78, 86.06, 12.27],
+            "box": [17, 208.78, 97.8, 12.27],
             "pw": [0, 0, 0, 0],
             "ph": [0, 0, 0, 0],
             "tokens": {
              "text": "CardTitle"
             },
             "text": {
-             "key": "7a80692ecd",
-             "src": "Other applications",
-             "en": "Other applications",
+             "key": "0e1a3b8620",
+             "src": "Other applications: 0",
+             "en": "Other applications: 0",
              "sample": false,
              "role": "SmallBold",
              "lineHeight": 12.27,
              "lines": [
-              [17, 208.78, 103.06, 220.78]
+              [17, 208.78, 114.8, 220.78]
              ],
-             "maxContent": 86.06,
+             "maxContent": 97.8,
              "ellipsis": false,
              "whiteSpace": "normal",
              "align": "start",
              "flex": false,
              "runs": [],
+             "slots": [
+              {
+               "slot": 0,
+               "src": "0",
+               "key": null
+              }
+             ],
              "mode": "line",
              "oneLine": "D6",
              "font": {
@@ -11908,47 +10278,8 @@
               "weight": 700,
               "family": "Microsoft Sans Serif"
              },
-             "locale": "Windowless.t.7a80692ecd",
+             "locale": "Windowless.t.0e1a3b8620",
              "anchor": "left"
-            },
-            "growth": "right"
-           },
-           {
-            "name": "span#1",
-            "id": "span#1",
-            "kind": "Label",
-            "layout": "text",
-            "box": [253.06, 208.78, 5.94, 12.27],
-            "pw": [0, 0, 0, 0],
-            "ph": [0, 0, 0, 0],
-            "tokens": {
-             "text": "CardTitle"
-            },
-            "text": {
-             "key": null,
-             "src": "0",
-             "en": "0",
-             "sample": true,
-             "role": "SmallBold",
-             "lineHeight": 12.27,
-             "lines": [
-              [253.06, 208.78, 259, 220.78]
-             ],
-             "maxContent": 5.94,
-             "ellipsis": false,
-             "whiteSpace": "normal",
-             "align": "start",
-             "flex": false,
-             "runs": [],
-             "mode": "line",
-             "oneLine": "D6",
-             "sampleBy": "number",
-             "font": {
-              "px": 10.67,
-              "weight": 700,
-              "family": "Microsoft Sans Serif"
-             },
-             "anchor": "right"
             },
             "growth": "right"
            }
@@ -11959,8 +10290,8 @@
       ]
      },
      {
-      "name": "thint:19f21dd6a5",
-      "id": "thint:19f21dd6a5",
+      "name": "thint:2f3f8cab36",
+      "id": "thint:2f3f8cab36",
       "kind": "Label",
       "layout": "text",
       "box": [9, 265.67, 258, 19.33],
@@ -11973,28 +10304,28 @@
        "text": "GeneralCardThintText"
       },
       "text": {
-       "key": "19f21dd6a5",
-       "src": "Drag into {1}Members{/1} or click {2}+{/2} / {3}−{/3}.",
-       "en": "Drag into Members or click + / −.",
+       "key": "2f3f8cab36",
+       "src": "Drag into {1}Members{/1} or click {2}+{/2}.",
+       "en": "Drag into Members or click +.",
        "sample": false,
        "role": "Small",
        "lineHeight": 13.34,
        "lines": [
-        [9, 271.67, 162.48, 283.67]
+        [9, 271.67, 147.61, 283.67]
        ],
-       "maxContent": 153.48,
+       "maxContent": 138.61,
        "ellipsis": false,
        "whiteSpace": "normal",
        "align": "start",
        "flex": false,
-       "runs": ["b#0", "b#1", "b#2"],
+       "runs": ["b#0", "b#1"],
        "mode": "reflow",
        "font": {
         "px": 10.67,
         "weight": 400,
         "family": "Microsoft Sans Serif"
        },
-       "locale": "Windowless.t.19f21dd6a5",
+       "locale": "Windowless.t.2f3f8cab36",
        "anchor": "left"
       },
       "growth": "down",
@@ -12019,20 +10350,6 @@
         "kind": "Box",
         "layout": "leaf",
         "box": [138.41, 271.67, 6.23, 12],
-        "pw": [0, 0, 0, 0],
-        "ph": [0, 0, 0, 0],
-        "inline": true,
-        "tokens": {
-         "text": "GeneralCardThintText"
-        },
-        "runRole": "SmallBold"
-       },
-       {
-        "name": "b#2",
-        "id": "b#2",
-        "kind": "Box",
-        "layout": "leaf",
-        "box": [153.28, 271.67, 6.23, 12],
         "pw": [0, 0, 0, 0],
         "ph": [0, 0, 0, 0],
         "inline": true,

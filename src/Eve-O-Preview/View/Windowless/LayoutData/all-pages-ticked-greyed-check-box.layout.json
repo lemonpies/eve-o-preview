@@ -2,7 +2,7 @@
  "format": 1,
  "page": "all-pages-ticked-greyed-check-box",
  "source": "all-pages-ticked-greyed-check-box.html",
- "sha256": "15d4dcbc641a3faaac3c40f7631823088c65b3245a05f6fd945a0cff1915f60f",
+ "sha256": "a53237385b657fd3a1116f9d5f2d0ef4b6d26aff3d7c1e3ef49358ff0d42e9d9",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -1519,7 +1519,7 @@
                     "id": "th:ee9946c82d",
                     "kind": "Label",
                     "layout": "text",
-                    "box": [314, 43.17, 175, 22],
+                    "box": [314, 43.17, 223, 22],
                     "pw": [0, 0, 0, 0],
                     "ph": [0, 0, 0, 0],
                     "pad": [0, 6, 0, 6],
@@ -1570,67 +1570,6 @@
                      },
                      "locale": "Windowless.t.ee9946c82d",
                      "anchor": "left"
-                    },
-                    "growth": "D3",
-                    "group": "grid.m04"
-                   },
-                   {
-                    "name": "c:1d75774c0f",
-                    "id": "c:1d75774c0f",
-                    "kind": "Box",
-                    "layout": "text",
-                    "box": [489, 43.17, 48, 22],
-                    "pw": [0, 0, 0, 0],
-                    "ph": [0, 0, 0, 0],
-                    "cls": "c",
-                    "pad": [0, 2, 0, 2],
-                    "border": [0, 1, 1, 0],
-                    "specH": "22px",
-                    "clip": true,
-                    "tokens": {
-                     "fill": "GeneralGridBack",
-                     "text": "CompactArrowGlyph"
-                    },
-                    "borderSides": {
-                     "top": {
-                      "w": 0
-                     },
-                     "right": {
-                      "w": 1,
-                      "token": "GeneralGridBorder"
-                     },
-                     "bottom": {
-                      "w": 1,
-                      "token": "GeneralGridCBorder"
-                     },
-                     "left": {
-                      "w": 0
-                     }
-                    },
-                    "text": {
-                     "key": "1d75774c0f",
-                     "src": "Order",
-                     "en": "Order",
-                     "sample": false,
-                     "role": "BodyBold",
-                     "lineHeight": 13.42,
-                     "lines": [
-                      [498.08, 47.2, 527.92, 60.2]
-                     ],
-                     "maxContent": 34.84,
-                     "ellipsis": false,
-                     "whiteSpace": "nowrap",
-                     "align": "center",
-                     "flex": false,
-                     "runs": [],
-                     "mode": "line",
-                     "font": {
-                      "px": 11.67,
-                      "weight": 700,
-                      "family": "Microsoft Sans Serif"
-                     },
-                     "locale": "Windowless.t.1d75774c0f",
-                     "anchor": "centre"
                     },
                     "growth": "D3",
                     "group": "grid.m04"
@@ -1718,8 +1657,8 @@
             ]
            },
            {
-            "name": "thint:3218687195",
-            "id": "thint:3218687195",
+            "name": "thint:18973a0050",
+            "id": "thint:18973a0050",
             "kind": "Label",
             "layout": "text",
             "box": [279, 391.34, 287, 32.66],
@@ -1732,17 +1671,17 @@
              "text": "GeneralCardThintText"
             },
             "text": {
-             "key": "3218687195",
-             "src": "Drag rows or use {1}▲{/1} / {2}▼{/2} to change cycle order. Removing a row only removes it from this group.",
-             "en": "Drag rows or use ▲ / ▼ to change cycle order. Removing a row only removes it from this group.",
+             "key": "18973a0050",
+             "src": "Drag rows or press {1}Alt+Up{/1} / {2}Alt+Down{/2} to change cycle order. Removing a row only removes it from this group.",
+             "en": "Drag rows or press Alt+Up / Alt+Down to change cycle order. Removing a row only removes it from this group.",
              "sample": false,
              "role": "Small",
              "lineHeight": 13.34,
              "lines": [
-              [279, 397.34, 559.64, 409.34],
-              [279, 410.67, 447.42, 422.67]
+              [279, 397.34, 535.42, 409.34],
+              [279, 410.67, 537.83, 422.67]
              ],
-             "maxContent": 451.89,
+             "maxContent": 518.08,
              "ellipsis": false,
              "whiteSpace": "normal",
              "align": "start",
@@ -1754,7 +1693,7 @@
               "weight": 400,
               "family": "Microsoft Sans Serif"
              },
-             "locale": "Windowless.t.3218687195",
+             "locale": "Windowless.t.18973a0050",
              "anchor": "left"
             },
             "growth": "down",
@@ -1764,7 +1703,7 @@
               "id": "b#2",
               "kind": "Box",
               "layout": "leaf",
-              "box": [362.69, 397.34, 10.56, 12],
+              "box": [371.58, 397.34, 32.39, 12],
               "pw": [0, 0, 0, 0],
               "ph": [0, 0, 0, 0],
               "inline": true,
@@ -1778,7 +1717,7 @@
               "id": "b#3",
               "kind": "Box",
               "layout": "leaf",
-              "box": [381.89, 397.34, 10.56, 12],
+              "box": [412.61, 397.34, 46.03, 12],
               "pw": [0, 0, 0, 0],
               "ph": [0, 0, 0, 0],
               "inline": true,
@@ -2092,11 +2031,7 @@
               "parts": [
                {
                 "part": "span",
-                "text": "cb0d85f366"
-               },
-               {
-                "part": "span#1",
-                "text": "sample"
+                "text": "f44fd7b93f"
                }
               ]
              },
@@ -2157,10 +2092,6 @@
              {
               "part": "span",
               "in": [0]
-             },
-             {
-              "part": "span#1",
-              "in": [0]
              }
             ],
             "children": [
@@ -2201,32 +2132,39 @@
                 "interactive": true,
                 "children": [
                  {
-                  "name": "span:cb0d85f366",
-                  "id": "span:cb0d85f366",
+                  "name": "span:f44fd7b93f",
+                  "id": "span:f44fd7b93f",
                   "kind": "Label",
                   "layout": "text",
-                  "box": [600, 93.95, 76.38, 12.27],
+                  "box": [600, 93.95, 88.11, 12.27],
                   "pw": [0, 0, 0, 0],
                   "ph": [0, 0, 0, 0],
                   "tokens": {
                    "text": "CardTitle"
                   },
                   "text": {
-                   "key": "cb0d85f366",
-                   "src": "EVE Characters",
-                   "en": "EVE Characters",
+                   "key": "f44fd7b93f",
+                   "src": "EVE Characters: 4",
+                   "en": "EVE Characters: 4",
                    "sample": false,
                    "role": "SmallBold",
                    "lineHeight": 12.27,
                    "lines": [
-                    [600, 93.95, 676.38, 105.95]
+                    [600, 93.95, 688.11, 105.95]
                    ],
-                   "maxContent": 76.38,
+                   "maxContent": 88.11,
                    "ellipsis": false,
                    "whiteSpace": "normal",
                    "align": "start",
                    "flex": false,
                    "runs": [],
+                   "slots": [
+                    {
+                     "slot": 0,
+                     "src": "4",
+                     "key": null
+                    }
+                   ],
                    "mode": "line",
                    "oneLine": "D6",
                    "font": {
@@ -2234,47 +2172,8 @@
                     "weight": 700,
                     "family": "Microsoft Sans Serif"
                    },
-                   "locale": "Windowless.t.cb0d85f366",
+                   "locale": "Windowless.t.f44fd7b93f",
                    "anchor": "left"
-                  },
-                  "growth": "right"
-                 },
-                 {
-                  "name": "span",
-                  "id": "span",
-                  "kind": "Label",
-                  "layout": "text",
-                  "box": [776.06, 93.95, 5.94, 12.27],
-                  "pw": [0, 0, 0, 0],
-                  "ph": [0, 0, 0, 0],
-                  "tokens": {
-                   "text": "CardTitle"
-                  },
-                  "text": {
-                   "key": null,
-                   "src": "4",
-                   "en": "4",
-                   "sample": true,
-                   "role": "SmallBold",
-                   "lineHeight": 12.27,
-                   "lines": [
-                    [776.06, 93.95, 782, 105.95]
-                   ],
-                   "maxContent": 5.94,
-                   "ellipsis": false,
-                   "whiteSpace": "normal",
-                   "align": "start",
-                   "flex": false,
-                   "runs": [],
-                   "mode": "line",
-                   "oneLine": "D6",
-                   "sampleBy": "number",
-                   "font": {
-                    "px": 10.67,
-                    "weight": 700,
-                    "family": "Microsoft Sans Serif"
-                   },
-                   "anchor": "right"
                   },
                   "growth": "right"
                  }
@@ -2784,8 +2683,8 @@
             ]
            },
            {
-            "name": "thint:19f21dd6a5",
-            "id": "thint:19f21dd6a5",
+            "name": "thint:2f3f8cab36",
+            "id": "thint:2f3f8cab36",
             "kind": "Label",
             "layout": "text",
             "box": [592, 404.67, 198, 19.33],
@@ -2798,28 +2697,28 @@
              "text": "GeneralCardThintText"
             },
             "text": {
-             "key": "19f21dd6a5",
-             "src": "Drag into {1}Members{/1} or click {2}+{/2} / {3}−{/3}.",
-             "en": "Drag into Members or click + / −.",
+             "key": "2f3f8cab36",
+             "src": "Drag into {1}Members{/1} or click {2}+{/2}.",
+             "en": "Drag into Members or click +.",
              "sample": false,
              "role": "Small",
              "lineHeight": 13.34,
              "lines": [
-              [592, 410.67, 745.48, 422.67]
+              [592, 410.67, 730.61, 422.67]
              ],
-             "maxContent": 153.48,
+             "maxContent": 138.61,
              "ellipsis": false,
              "whiteSpace": "normal",
              "align": "start",
              "flex": false,
-             "runs": ["b#4", "b#5", "b#6"],
+             "runs": ["b#4", "b#5"],
              "mode": "reflow",
              "font": {
               "px": 10.67,
               "weight": 400,
               "family": "Microsoft Sans Serif"
              },
-             "locale": "Windowless.t.19f21dd6a5",
+             "locale": "Windowless.t.2f3f8cab36",
              "anchor": "left"
             },
             "growth": "down",
@@ -2844,20 +2743,6 @@
               "kind": "Box",
               "layout": "leaf",
               "box": [721.41, 410.67, 6.23, 12],
-              "pw": [0, 0, 0, 0],
-              "ph": [0, 0, 0, 0],
-              "inline": true,
-              "tokens": {
-               "text": "GeneralCardThintText"
-              },
-              "runRole": "SmallBold"
-             },
-             {
-              "name": "b#6",
-              "id": "b#6",
-              "kind": "Box",
-              "layout": "leaf",
-              "box": [736.28, 410.67, 6.23, 12],
               "pw": [0, 0, 0, 0],
               "ph": [0, 0, 0, 0],
               "inline": true,

@@ -56,7 +56,7 @@ namespace EveOPreview.View.Windowless.Pages
 	/// the groups list's rows from its template (B3: name, priority star, member count, each direction's first key through
 	/// HotkeyDisplay.Format), the selection driving Group settings, Members and Add to group (B4), the move pair and Duplicate and Delete
 	/// greyed by the selection's place (B32, B69), the Name box renamed by Enter or leaving it and put back by Esc (B36), the key boxes'
-	/// refusal lines (B39, as 01 draws them), the Members table (B42-B46, B60) with its move pair, remove cell and Alt+Up / Alt+Down (B72), and
+	/// refusal lines (B39, as 01 draws them), the Members table (B42-B46, B60) with its remove cell, drag and Alt+Up / Alt+Down (B72), and
 	/// Add to group's sections, search and Hide already in group (B51-B56). The page keeps no setting: the window gives it the groups and the
 	/// clients and hands its acts on
 	/// </summary>
@@ -64,8 +64,8 @@ namespace EveOPreview.View.Windowless.Pages
 	{
 		// The rows of the page's own texts: a group with no key, the Add to group sections, a key box's refusal lines (01's, D44's family)
 		internal const string NoHotkeysRow = "050de86c15";
-		internal const string CharactersRow = "cb0d85f366";
-		internal const string ApplicationsRow = "7a80692ecd";
+		internal const string CharactersRow = "f44fd7b93f";
+		internal const string ApplicationsRow = "0e1a3b8620";
 		internal const string HeldRow = "d73c85b6a1";
 		internal const string MouseRow = "fedf310e14";
 		internal const string AlsoInRow = "e49966c42b";
@@ -108,9 +108,9 @@ namespace EveOPreview.View.Windowless.Pages
 		private const string StarPart = "gbody/gt/gn-wrap/gstar";
 		private const string GroupBody = "gbody/";
 
-		// Add to group's drawn variants (src-box's rowVariants): the section header, and a client's row by its place, its online state and
-		// whether it is in the group (its - button) or not (its + button)
-		private const string SectionRow = "src-div@7a80692ecd";
+		// Add to group's drawn variants (src-box's rowVariants): the section header (one label, its title and count), and a client's row by its
+		// place, its online state and whether it is in the group (no button) or not (its + button)
+		private const string SectionRow = "src-div@0e1a3b8620";
 		private static readonly string[,] SourceRows =
 		{
 			// in the group: plain, alternate; each online, offline
@@ -134,9 +134,6 @@ namespace EveOPreview.View.Windowless.Pages
 		private RowTemplate _groupsTemplate;
 		private RowTemplate _sourcesTemplate;
 		private RowTemplate _greyedSourcesTemplate;
-
-		// Add to group's section header with its title's room up to its count (Sections)
-		private RowTemplate _sectionsTemplate;
 		// Hide already in group as the player left it: with no group the box is greyed and shown ticked (B58), with a group it is live again
 		// with this choice (unticked at the start; review F6)
 		private bool _hideChosen;
@@ -168,10 +165,10 @@ namespace EveOPreview.View.Windowless.Pages
 		/// <summary>The Name box's text was committed by Enter or by leaving the box (B36): the group's index and the text.</summary>
 		internal Action<int, string> GroupRenamed { get; set; }
 
-		/// <summary>A member was moved one place up (-1) or down (+1) in the selected group's cycle (B44, B72): its title and the offset.</summary>
+		/// <summary>A member was moved in the selected group's cycle, by drag (B45) or one place up (-1) or down (+1) by Alt+Up / Alt+Down (B72): its title and the offset.</summary>
 		internal Action<string, int> MemberMoved { get; set; }
 
-		/// <summary>A member was taken out of the selected group (its x cell, B46; its - in Add to group, B52): its title.</summary>
+		/// <summary>A member was taken out of the selected group (its x cell, B46): its title.</summary>
 		internal Action<string> MemberRemoved { get; set; }
 
 		/// <summary>A client was added at the end of the selected group's cycle (its + in Add to group, B52): its title.</summary>
@@ -413,13 +410,12 @@ namespace EveOPreview.View.Windowless.Pages
 					text.DisabledInk = span.Tokens.TryGetValue("text", out string ink) && Enum.TryParse(ink, out Token token) ? token : (Token?)null;
 				}
 			}
-			this._sectionsTemplate = CycleGroupsPage.Sections(this.View.Elements.First(e => e.Key == "src-box"));
 
 			// The key boxes' lines, put hidden under each box's row as 01 puts them (G30; 01's hk-err-row, 4 px under the box, in the field column)
 			this.AttachKeyLine(this._forwardKeyKeyBox, "fpair#1");
 			this.AttachKeyLine(this._backwardKeyKeyBox, "fpair#2");
 
-			// Add to group: the rows a search or Hide already in group leaves (B55, B56); a row's + adds, its - takes out (B52)
+			// Add to group: the rows a search or Hide already in group leaves (B55, B56); a row's + adds (B52), a member's row has no button
 			this._searchTextField.ValueChanged += (sender, e) => this.ShowSources();
 			this._hideMembersCheckBox.CheckedChanged += (sender, e) =>
 			{
@@ -742,7 +738,7 @@ namespace EveOPreview.View.Windowless.Pages
 			return this._clients.TryGetValue(title, out CycleGroupClient client) ? client : new CycleGroupClient(title, title, false, false);
 		}
 
-		// Each Members row: its name in its name cell, its ▲ and ▼ (the first row's ▲ and the last row's ▼ greyed, B44) and its x (B46)
+		// Each Members row: its name in its name cell and its x (B46), its one button; the rows move by drag and Alt+Up / Alt+Down
 		private void WireMemberRows()
 		{
 			IReadOnlyList<string> keys = this.Members.Keys;
@@ -775,16 +771,12 @@ namespace EveOPreview.View.Windowless.Pages
 				}
 
 				List<ButtonElement> buttons = row.Descendants().OfType<ButtonElement>().ToList();
-				if (buttons.Count < 3)
+				if (buttons.Count < 1)
 				{
 					continue;
 				}
 
-				buttons[0].Enabled = i > 0;
-				buttons[1].Enabled = i < keys.Count - 1;
-				this.WireOnce(buttons[0], () => this.Raise(() => this.MemberMoved?.Invoke(title, -1)));
-				this.WireOnce(buttons[1], () => this.Raise(() => this.MemberMoved?.Invoke(title, 1)));
-				this.WireOnce(buttons[2], () => this.Raise(() => this.MemberRemoved?.Invoke(title)));
+				this.WireOnce(buttons[0], () => this.Raise(() => this.MemberRemoved?.Invoke(title)));
 			}
 		}
 
@@ -852,31 +844,13 @@ namespace EveOPreview.View.Windowless.Pages
 			});
 		}
 
-		/// <summary>
-		/// Add to group's rows as drawn, each section header's title with the room up to its count ("EVE Characters" and "Other applications"
-		/// whole at the default window, as the members record draws them at 216 px). The drawn title box is as wide as its words, so a row the
-		/// list lays a little narrower than drawn (its rows' width) cut the longer one; the words are never shortened
-		/// </summary>
-		internal static RowTemplate Sections(ElementData list)
-		{
-			ElementData copy = ViewStates.Copy(list);
-			copy.Link(null);
-			foreach (ElementData header in copy.Descendants().Where(d => d.Name.StartsWith("src-div", StringComparison.Ordinal) && d.Children.Count > 1))
-			{
-				ElementData title = header.Children[0];
-				ElementData count = header.Children[header.Children.Count - 1];
-				title.BoxValues[2] = Math.Max(title.Box.Width, count.Box.X - title.Box.X);
-			}
-
-			return RowTemplate.Of(copy);
-		}
-
+		// A section header: one label, its title and the count of the rows it shows ("EVE Characters: {0}", "Other applications: {0}"); a
+		// text its drawn box cuts takes the row's room (TemplateRowElement.WidenCutTexts), the words never shortened
 		private TemplateRowElement MakeSectionRow(string section, int count)
 		{
-			string title = this.Row(section);
-			TemplateRowElement row = new TemplateRowElement("src-box:section:" + section, title, this._sectionsTemplate, this._sectionsTemplate.VariantOf(CycleGroupsPage.SectionRow), this._texts, this.Canvas.Language);
+			string title = this.Row(section, count.ToString(System.Globalization.CultureInfo.InvariantCulture));
+			TemplateRowElement row = new TemplateRowElement("src-box:section:" + section, title, this._sourcesTemplate, this._sourcesTemplate.VariantOf(CycleGroupsPage.SectionRow), this._texts, this.Canvas.Language);
 			row.SetText("span", title);
-			row.SetText("span#1", count.ToString(System.Globalization.CultureInfo.InvariantCulture));
 			return row;
 		}
 
@@ -894,18 +868,19 @@ namespace EveOPreview.View.Windowless.Pages
 				Enabled = groupSelected,
 			};
 			row.SetText("stx", client.Name);
-			if (row.Part(member ? "btn.ico-rem" : "btn.ico-add") is ButtonElement button)
+			// a member's row has no button (it leaves the group by its Members x), so Enter or a double click on it does nothing
+			if (!member && row.Part("btn.ico-add") is ButtonElement button)
 			{
 				// B58: with no group selected the rows are greyed and act on nothing
 				button.Enabled = groupSelected;
 				string title = client.Title;
-				button.Clicked += (sender, e) => this.Raise(() => (member ? this.MemberRemoved : this.MemberAdded)?.Invoke(title));
+				button.Clicked += (sender, e) => this.Raise(() => this.MemberAdded?.Invoke(title));
 				// Enter or a double click on the row acts as its button (B68: Space and Enter act)
 				row.Activated += (sender, e) =>
 				{
 					if (button.Enabled)
 					{
-						this.Raise(() => (member ? this.MemberRemoved : this.MemberAdded)?.Invoke(title));
+						this.Raise(() => this.MemberAdded?.Invoke(title));
 					}
 				};
 			}
