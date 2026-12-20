@@ -167,18 +167,25 @@ namespace EveOPreview.View
 					};
 					break;
 				case PreviewsDialog.LogFolderView:
-					string folder = this._gameLogChoices.Folder ?? string.Empty;
-					dialog.Find<CheckBoxElement>(PreviewsDialog.AlternativeKey).Checked = folder.Length > 0;
-					dialog.Find<TextFieldElement>(PreviewsDialog.FolderKey).TextValue = folder;
+					dialog.ShowFolder(this._gameLogChoices.Folder);
 					this.ShowGameLogStatus(dialog);
+					// the status line follows the reader's reports while the dialog is open (ShowGameLogReport)
+					this._logFolderDialog = dialog;
+					dialog.Dialog.Disposed += (sender, e) =>
+					{
+						if (ReferenceEquals(this._logFolderDialog, dialog))
+						{
+							this._logFolderDialog = null;
+						}
+					};
 					dialog.AlternativeChanged = on =>
 					{
 						if (!on)
 						{
-							this.GameLogChoicesEdited(choices => choices.Folder = string.Empty);
+							this.GameLogFolderEdited(dialog, string.Empty);
 						}
 					};
-					dialog.FolderChanged = text => this.GameLogChoicesEdited(choices => choices.Folder = text ?? string.Empty);
+					dialog.FolderChanged = text => this.GameLogFolderEdited(dialog, text);
 					dialog.BrowseClicked = () => this.BrowseGameLogFolder(dialog);
 					break;
 			}
@@ -225,14 +232,32 @@ namespace EveOPreview.View
 
 			if (!string.IsNullOrEmpty(picked))
 			{
-				dialog.Find<TextFieldElement>(PreviewsDialog.FolderKey).TextValue = picked;
-				this.GameLogChoicesEdited(choices => choices.Folder = picked);
+				// one edit, one save: the box takes the folder and hands it on once (FolderChanged)
+				dialog.PickFolder(picked);
+			}
+		}
+
+		// The Custom log folder dialog now open, or null: its status line follows the reader's reports
+		private PreviewsDialog _logFolderDialog;
+
+		// The folder the Custom log folder dialog took (a typed one done, a picked one, the box ticked again, or none when unticked): saved
+		// with the game log choices, and the dialog's status line shown again at once (the reader's next report shows it once more)
+		private void GameLogFolderEdited(PreviewsDialog dialog, string folder)
+		{
+			this.GameLogChoicesEdited(choices => choices.Folder = folder ?? string.Empty);
+			if (!dialog.Dialog.IsDisposed)
+			{
+				this.ShowGameLogStatus(dialog);
 			}
 		}
 
 		public void ShowGameLogReport(GameLogReport report)
 		{
 			this._gameLogReport = report ?? GameLogReport.NotReading;
+			if (this._logFolderDialog != null && !this._logFolderDialog.Dialog.IsDisposed)
+			{
+				this.ShowGameLogStatus(this._logFolderDialog);
+			}
 		}
 
 		// The Dummy preview opens: the cycle group mark on it (D9), its parts where the window keeps their places and shown while their

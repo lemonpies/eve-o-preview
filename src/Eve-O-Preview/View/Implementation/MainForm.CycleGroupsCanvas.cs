@@ -291,6 +291,7 @@ namespace EveOPreview.View
 				return;
 			}
 
+			string profile = this._activeProfileName;
 			string language = LocalizationExtensions.CurrentLanguage;
 			IReadOnlyList<string> names = this._cycleGroupNames ?? Array.Empty<string>();
 			bool Taken(string name) => names.Any(other => string.Equals(other, name, StringComparison.OrdinalIgnoreCase));
@@ -334,7 +335,19 @@ namespace EveOPreview.View
 				}
 			}
 
-			this.CycleGroupDuplicateRequested?.Invoke(index, chosen);
+			if (this.CycleGroupStillAt(index, source.Name, profile))
+			{
+				this.CycleGroupDuplicateRequested?.Invoke(index, chosen);
+			}
+		}
+
+		// Whether the group a dialog was opened on is still the one at its index in the same profile: a profile switched, or the groups
+		// changed, while the dialog was open (a profile hotkey, a reload of the file) leaves the index naming another group, so nothing is done
+		private bool CycleGroupStillAt(int index, string name, string profile)
+		{
+			IReadOnlyList<string> names = this._cycleGroupNames ?? Array.Empty<string>();
+			return string.Equals(profile, this._activeProfileName, StringComparison.OrdinalIgnoreCase)
+				&& index >= 0 && index < names.Count && string.Equals(names[index], name, StringComparison.Ordinal);
 		}
 
 		// B31: the Delete question for the selected group; Yes deletes it
@@ -347,6 +360,7 @@ namespace EveOPreview.View
 				return;
 			}
 
+			string profile = this._activeProfileName;
 			DialogFromData question = CycleGroupsPage.DeleteQuestion(LocalizationExtensions.CurrentLanguage, group.Name);
 			bool yes;
 			this.OpenDeleteCycleGroupQuestion = question;
@@ -359,7 +373,7 @@ namespace EveOPreview.View
 				this.OpenDeleteCycleGroupQuestion = null;
 			}
 
-			if (yes)
+			if (yes && this.CycleGroupStillAt(index, group.Name, profile))
 			{
 				this.CycleGroupRemoveRequested?.Invoke(index);
 			}

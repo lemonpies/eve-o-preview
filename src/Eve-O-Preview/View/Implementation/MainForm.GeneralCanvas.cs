@@ -224,6 +224,9 @@ namespace EveOPreview.View
 			page.ContextualDisableChanged = this.ContextualDisableEdited;
 			page.CaretDisableChanged = this.CaretDisableEdited;
 			page.LoginScreensClicked = () => this.ShowLoginScreensWindow();
+			// a line under a key box came, went or took another text (G30, G31, G32): the page lays out again round it, as the wizard's
+			// Step 6 does for its Intel lines (MainForm.Wizard.cs)
+			page.LinesChanged = () => this._generalCanvas.LayOut();
 		}
 
 		// The page's edits, the setup wizard's Step 4 included (it draws the same settings: MainForm.Wizard.cs)

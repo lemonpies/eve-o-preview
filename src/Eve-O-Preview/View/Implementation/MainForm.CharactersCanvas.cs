@@ -249,9 +249,15 @@ namespace EveOPreview.View
 			this._selectCharacterOnPush = title;
 		}
 
-		// A Label cell being typed in keeps its text until it is committed; another profile's rows replace it
+		// A Label cell being typed in keeps its text until it is committed; another profile's rows replace it. The typed text is dropped
+		// first, so the cell's losing the focus (its blur commits) saves nothing into either profile
 		public void CancelCharactersEdit()
 		{
+			foreach (CharactersPage page in this.CharactersPages)
+			{
+				page.DropTypedLabels();
+			}
+
 			if (this._charactersView != null && this._charactersCanvas.FocusedElement is TextFieldElement)
 			{
 				this._charactersCanvas.FocusElement(null);

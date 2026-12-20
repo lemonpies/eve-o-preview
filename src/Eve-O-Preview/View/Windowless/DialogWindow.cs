@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
+using EveOPreview.Configuration.Implementation;
 using EveOPreview.Services.Interop;
 using EveOPreview.View.Windowless.Layout;
 
@@ -34,6 +35,7 @@ namespace EveOPreview.View.Windowless
 
 		// The close "×"'s screen-reader name in English (row bbfa773e5a)
 		internal const string EnglishCloseName = "Close";
+		internal const string CloseNameRow = "bbfa773e5a";
 		public const float TitleBarHeight = 32f;
 		public const float FooterHeight = 34f;
 		public const float BarPadding = 8f;
@@ -66,6 +68,8 @@ namespace EveOPreview.View.Windowless
 		private DialogResult _accept = DialogResult.OK;
 		// The accept button (Enter's), or null: a dialog without one accepts on Enter as before
 		private ButtonElement _acceptButton;
+		// A hosted view's other button (BindHostedButtons), or null: the first focus of a destructive question (SafeHostedButton)
+		private ButtonElement _hostedCancel;
 		private DialogResult _cancel = DialogResult.Cancel;
 		private bool _hostsView;
 		private Form _besideOwner;
@@ -119,15 +123,21 @@ namespace EveOPreview.View.Windowless
 			});
 			this._titleBar.Add(new IconElement("IconGlyph", critical ? IconName.Warn : icon, critical ? Token.WarningIconGlyph : Token.DialogIconGlyph));
 			this._titleBar.Add(new LabelElement("Title", title, FontRole.BodyBold, Token.DialogTitle));
-			// Its screen-reader name "Close", row bbfa773e5a (the names for icon-only elements, 2026-12-07); the caller gives the row's text in
-			// its language (CloseScreenReaderName)
-			this._close = this._titleBar.Add(new ButtonElement("Close", string.Empty, ButtonStyle.Bare) { Icon = IconName.Cross, BareIconSize = IconRegistry.CrossWidth, LookVariant = "DialogClose", ScreenReaderName = DialogWindow.EnglishCloseName });
+			// Its screen-reader name "Close", row bbfa773e5a (the names for icon-only elements, 2026-12-07), in the window's language (a code-made
+			// message or question is made in it); a caller may give another (CloseScreenReaderName)
+			this._close = this._titleBar.Add(new ButtonElement("Close", string.Empty, ButtonStyle.Bare) { Icon = IconName.Cross, BareIconSize = IconRegistry.CrossWidth, LookVariant = "DialogClose", ScreenReaderName = DialogWindow.CloseNameIn(LocalizationExtensions.CurrentLanguage) });
 			this._close.Clicked += (sender, e) => this.Finish(this._cancel);
 			this._footer = root.Add(new BoxElement("Footer") { Fill = Token.DialogFooterBack, TopLine = Token.DialogFooterLine });
 		}
 
 		/// <summary>The dialog's canvas (the test seam reads its elements).</summary>
 		public Canvas DialogCanvas => this._canvas;
+
+		/// <summary>The close "×"'s screen-reader name in a language: row bbfa773e5a ("Close" in English).</summary>
+		internal static string CloseNameIn(string language)
+		{
+			return TextAlternates.Text(new TextAlternate { Key = DialogWindow.CloseNameRow, Locale = "Windowless.t." + DialogWindow.CloseNameRow }, language, DialogWindow.EnglishCloseName);
+		}
 
 		/// <summary>
 		/// The name a screen reader says for the close "×" (an icon-only element; README section 6): the one on screen, a hosted view's after
@@ -212,6 +222,7 @@ namespace EveOPreview.View.Windowless
 		{
 			this._accept = DialogResult.OK;
 			this._acceptButton = accept;
+			this._hostedCancel = cancel;
 			this._cancel = DialogResult.Cancel;
 			this._close = close;
 			accept.Clicked += (sender, e) => this.Finish(DialogResult.OK);
@@ -366,6 +377,27 @@ namespace EveOPreview.View.Windowless
 			{
 				this.Close();
 			}
+		}
+
+		/// <summary>
+		/// What the window's system close does (Alt+F4, the system menu's Close) in place of closing the window, or null: it closes, answering
+		/// Cancel. The setup wizard asks Skip setup? there, as its Esc and its "×" do (C7)
+		/// </summary>
+		internal Action SystemCloseAsked { get; set; }
+
+		// The system menu's Close (Alt+F4 sends it too), in the command word of WM_SYSCOMMAND (its low four bits are Windows' own)
+		private const int SystemClose = 0xF060;
+
+		protected override void WndProc(ref Message m)
+		{
+			if (m.Msg == EveOPreview.Services.InteropConstants.WM_SYSCOMMAND && (m.WParam.ToInt64() & 0xFFF0) == DialogWindow.SystemClose
+				&& this.SystemCloseAsked != null)
+			{
+				this.SystemCloseAsked();
+				return;
+			}
+
+			base.WndProc(ref m);
 		}
 
 		protected override void OnFormClosed(FormClosedEventArgs e)
@@ -603,8 +635,19 @@ namespace EveOPreview.View.Windowless
 				return;
 			}
 
-			Element first = this._hostsView ? this._canvas.TabStops.FirstOrDefault(e => e is TextFieldElement) : (Element)this._field ?? (this._buttons.Count > 0 ? this._buttons[0].Button : null);
+			// A hosted view takes its first text box; a hosted question whose accept is red (a destructive one: Delete, Reset, Overwrite) takes
+			// its other button, so Enter right after it opens answers Cancel, as Esc does, and never confirms what can't be undone
+			Element first = this._hostsView ? this._canvas.TabStops.FirstOrDefault(e => e is TextFieldElement) ?? this.SafeHostedButton()
+				: (Element)this._field ?? (this._buttons.Count > 0 ? this._buttons[0].Button : null);
 			this._canvas.FocusElement(first);
+		}
+
+		// A hosted view's cancel button when its accept is the danger one and the cancel can take the focus, else null
+		private Element SafeHostedButton()
+		{
+			return (this._acceptButton != null && this._acceptButton.Style == ButtonStyle.Danger && this._hostedCancel != null && this._hostedCancel.IsLive)
+				? this._hostedCancel
+				: null;
 		}
 	}
 }

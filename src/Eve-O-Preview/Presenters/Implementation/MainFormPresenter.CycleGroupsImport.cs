@@ -156,9 +156,16 @@ namespace EveOPreview.Presenters
 			// The first group that came in is the one the page picks (B71)
 			this._selectedCycleGroupIndex = first;
 			this._configurationStorage.Save();
-			_ = this.RefreshAllHotkeys();
-			this.PushCycleGroupsToView();
+			this.RefreshHotkeysAndPushCycleGroups();
 			return leftOff;
+		}
+
+		// The groups that came in: their keys registered first, then the page pushed with them, as after every other cycle group edit
+		// (DuplicateCycleGroup); the window has its answer (the keys left off) at once
+		private async void RefreshHotkeysAndPushCycleGroups()
+		{
+			await this.RefreshAllHotkeys();
+			this.PushCycleGroupsToView();
 		}
 
 		// A launch group as a cycle group: its name, "Name (2)" where a group has it (16), its characters with a known name in the launcher's

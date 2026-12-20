@@ -198,6 +198,10 @@ namespace EveOPreview.View.Windowless.Pages
 				chip.Toggled += (sender, e) => this.ShowChips();
 			}
 
+			// The "×" is icon-only: named for a screen reader in the window's language (row bbfa773e5a, the names for icon-only elements,
+			// 2026-12-07), as the page's other dialogs name theirs (PreviewsDialog)
+			this._closeXButton.ScreenReaderName = ProfilesPage.Row("bbfa773e5a", this.Canvas.Language);
+
 			// the pulse runs only while the window shows, and goes with it
 			this.Canvas.VisibleChanged += (sender, e) => this.ShowPulse();
 			this.Canvas.Disposed += (sender, e) => this.StopPulse();

@@ -123,6 +123,9 @@ namespace EveOPreview.View.Windowless.Pages
 		internal void SetStatuses(IReadOnlyList<StatusEntry> entries, string selected = null)
 		{
 			this._entries = entries.ToList();
+			// The rows are made again, so a row's box or tile that had the keyboard focus (a Space on it is the edit that brought the rows
+			// here) loses it with its row: the same part of the row of the same status takes it again, so the next Tab goes on from there
+			(string Row, int Part)? focused = this.FocusedRowPart();
 			this.Quietly(() =>
 			{
 				foreach (ListRowElement row in this._list.Rows.ToList())
@@ -139,6 +142,24 @@ namespace EveOPreview.View.Windowless.Pages
 				this._list.LayoutRows();
 				this._list.SelectedIndex = this._entries.FindIndex(e => e.NameRow == selected);
 			});
+
+			if (focused is (string rowName, int part))
+			{
+				Element again = this._list.Rows.FirstOrDefault(row => row.Name == rowName)?.Descendants().ElementAtOrDefault(part);
+				if (again != null)
+				{
+					this.Canvas.FocusElement(again);
+				}
+			}
+		}
+
+		// The row (by its name, which a status keeps) and the place among the row's elements of the element with the keyboard focus, or null
+		// when no row's element has it
+		private (string Row, int Part)? FocusedRowPart()
+		{
+			Element focused = this.Canvas.FocusedElement;
+			ListRowElement row = focused == null ? null : this._list.Rows.FirstOrDefault(r => r.Descendants().Contains(focused));
+			return row == null ? null : (row.Name, row.Descendants().ToList().IndexOf(focused));
 		}
 
 		/// <summary>
@@ -231,6 +252,11 @@ namespace EveOPreview.View.Windowless.Pages
 				this._list.DrawnGutter = true;
 			}
 
+			// Named for a screen reader by the labels beside them (README 6): the list by its card's title, the Strength sliders by the card's
+			// title and their own X or Y
+			this._list.ScreenReaderName = this.Row("886cabafe8");
+			this._strengthXSlider.ScreenReaderName = this.Row("724bcbdae1") + " " + this.Row("c032adc1ff");
+			this._strengthYSlider.ScreenReaderName = this.Row("724bcbdae1") + " " + this.Row("23eb4d3f41");
 			this.Canvas.KeyDown += this.CanvasKeyDown;
 			this.SetStatuses(PreviewsMarkersPage.DrawnStatuses());
 		}

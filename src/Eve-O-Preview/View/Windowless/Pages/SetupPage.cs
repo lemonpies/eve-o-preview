@@ -18,6 +18,7 @@ namespace EveOPreview.View.Windowless.Pages
 		internal const string UpdateLine = "hint:81f59da96d";
 		internal const string DebugSummary = "span:adf038a9bb";
 		internal const string ImportConfigurationButton = "btn:1af6f981ee";
+		internal const string LanguageList = "cmb@89b86ab0e6";
 
 		// The update row's lines (07-setup-page-row-states excerpt-1 to -4) and the button's newer-version text (S19)
 		private const string NotCheckedRow = "81f59da96d";
@@ -178,6 +179,14 @@ namespace EveOPreview.View.Windowless.Pages
 				this._captionBarStyleDropDown.SetItems(SetupPage.CaptionRows.Select(row => new DropDownItem(SetupPage.Plain(row, language))));
 				this._animationStyleDropDown.SetItems(SetupPage.AnimationRows.Select(row => new DropDownItem(SetupPage.Plain(row, language))));
 			});
+			// A language chosen builds every page again: an arrow on the closed list opens it, so the keyboard steps through the languages
+			// before one is chosen (DropDownElement.ArrowOpensList)
+			this._languageDropDown.ArrowOpensList = true;
+			// The lists and the Theme bar, named for a screen reader by the labels beside them (README 6), not by the item they show
+			this._languageDropDown.ScreenReaderName = SetupPage.Plain("89b86ab0e6", language);
+			this._themeSegmented.ScreenReaderName = SetupPage.Plain("a797e30923", language);
+			this._captionBarStyleDropDown.ScreenReaderName = SetupPage.Plain("5011d81c03", language);
+			this._animationStyleDropDown.ScreenReaderName = SetupPage.Plain("8e02b9835e", language);
 			this._importConfigurationButton = this.Find<ButtonElement>(ImportConfigurationButton);
 			ViewData part = ProfilesPage.Data.View(ProfilesNames.Views.PartImportMenu);
 			this._importConfigurationButton.MenuItems = ImportMenuRows.Select(key => part.Elements.First(e => e.Key == key))

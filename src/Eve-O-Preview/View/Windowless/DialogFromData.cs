@@ -25,6 +25,11 @@ namespace EveOPreview.View.Windowless
 			this.Close = buttons.FirstOrDefault(b => DialogFromData.IsClose(b.Name));
 			this.Field = built.Elements.Values.OfType<TextFieldElement>().FirstOrDefault();
 			dialog.BindHostedButtons(this.Accept, this.Cancel, this.Close);
+			// The drawn "×" is icon-only: named for a screen reader in the dialog's language (row bbfa773e5a) unless the record names it
+			if (this.Close != null && string.IsNullOrEmpty(this.Close.ScreenReaderName))
+			{
+				this.Close.ScreenReaderName = DialogWindow.CloseNameIn(dialog.DialogCanvas.Language);
+			}
 		}
 
 		public DialogWindow Dialog { get; }

@@ -107,10 +107,17 @@ namespace EveOPreview.Presenters
 			await this._mediator.Send(new SaveConfiguration());
 		}
 
-		// The hide box: the window only. The feature, its hotkey and its box stay as they are
+		// The hide box: the window only. The feature, its hotkey and its box stay as they are. Shown while the feature is on and the button was
+		// never placed (switched on from Off to Hotkey only, where the card shows no slot, then to On), it goes onto the card's spawn slot, as
+		// a switch from Off to On puts it there (SaveIntelButtonEnabled)
 		private async void SaveIntelButtonHidden(bool hidden)
 		{
 			this._configuration.IntelButtonHidden = hidden;
+			if (!hidden && this._configuration.IntelButtonEnabled && (this._configuration.IntelButtonLocation == IntelButtonPlacement.Unplaced))
+			{
+				this._configuration.IntelButtonLocation = this.View.IntelButtonResetPlace(this._configuration.IntelButtonScalePercent) ?? IntelButtonPlacement.Unplaced;
+			}
+
 			this.ShowIntelButton();
 			await this._mediator.Send(new SaveConfiguration());
 		}

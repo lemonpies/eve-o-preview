@@ -82,8 +82,8 @@ namespace EveOPreview.Presenters
 			this.View.TrayHotkeysToggled = () => this.Previews()?.ToggleHotkeys();
 			this.View.ClientHotkeyChanged = this.UserEdit<string, Keys>(this.SaveClientHotkey);
 			this.View.CycleGroupSelected = this.UserEdit<int>(this.SelectCycleGroup);
-			this.View.CycleGroupRemoveRequested = this.RemoveCycleGroup;
-			this.View.CycleGroupRenameRequested = this.RenameCycleGroup;
+			this.View.CycleGroupRemoveRequested = this.UserEdit<int>(this.RemoveCycleGroup);
+			this.View.CycleGroupRenameRequested = this.UserEdit<int, string>(this.RenameCycleGroup);
 			this.View.CycleGroupDuplicateRequested = this.UserEdit<int, string>(this.DuplicateCycleGroup);
 			this.View.CycleGroupHotkeyChanged = this.UserEdit<int, bool, Keys>(this.SaveCycleGroupHotkey);
 			this.View.CycleGroupMembershipChanged = this.UserEdit<int, string, bool>(this.SaveCycleGroupMembership);

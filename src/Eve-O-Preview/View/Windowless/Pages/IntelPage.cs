@@ -238,6 +238,14 @@ namespace EveOPreview.View.Windowless.Pages
 			this._dotlanModeSegmented.OffIndex = IntelPage.OffOption;
 			this._intelModeSegmented.ScreenReaderName = this.Row("ea2d343692");
 			this._dotlanModeSegmented.ScreenReaderName = this.Row("92ad6ab3be");
+			// The key boxes, the sliders and the Page list, named by the labels beside them (README 6): Paste hotkey, Current system hotkey,
+			// Copied name hotkey, Button size and Page
+			this._intelHotkeyKeyBox.ScreenReaderName = this.Row("e659cdd9f0");
+			this._dotlanSystemHotkeyKeyBox.ScreenReaderName = this.Row("cb16d2ed81");
+			this._dotlanClipboardHotkeyKeyBox.ScreenReaderName = this.Row("f9d6c5cfc6");
+			this._intelSizeSlider.ScreenReaderName = this.Row("6779b6807d");
+			this._dotlanSizeSlider.ScreenReaderName = this.Row("6779b6807d");
+			this._dotlanPageDropDown.ScreenReaderName = this.Row("fb06270f7c");
 
 			// The sizes: 50 to 300 in steps of 10, an arrow key a step (D17, D28, D43, D51)
 			foreach (SliderElement slider in new[] { this._intelSizeSlider, this._dotlanSizeSlider })

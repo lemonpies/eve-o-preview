@@ -74,7 +74,7 @@ namespace EveOPreview.View.Windowless.Pages
 		/// <summary>Custom log folder: Use alternative logs location changed.</summary>
 		internal Action<bool> AlternativeChanged { get; set; }
 
-		/// <summary>Custom log folder: the folder's box changed (a folder picked or typed).</summary>
+		/// <summary>Custom log folder: the folder taken changed (a folder picked, a typed one done, or the box ticked again on its folder).</summary>
 		internal Action<string> FolderChanged { get; set; }
 
 		/// <summary>Custom log folder: Browse… clicked (Windows' folder picker, README 6).</summary>
@@ -107,9 +107,60 @@ namespace EveOPreview.View.Windowless.Pages
 				: throw new InvalidOperationException(PreviewsPage.DataName + "/" + this.ViewName + " draws no " + typeof(T).Name + " " + key);
 		}
 
+		/// <summary>
+		/// Custom log folder: shows the saved folder (an empty one unticks the box), raising nothing; the folder shown is the one taken, so
+		/// leaving the box unchanged saves nothing
+		/// </summary>
+		internal void ShowFolder(string folder)
+		{
+			folder ??= string.Empty;
+			this._folderTaken = folder;
+			this._showingFolder = true;
+			try
+			{
+				this.Find<TextFieldElement>(PreviewsDialog.FolderKey).TextValue = folder;
+				this.Find<CheckBoxElement>(PreviewsDialog.AlternativeKey).Checked = folder.Length > 0;
+			}
+			finally
+			{
+				this._showingFolder = false;
+			}
+		}
+
+		// True while ShowFolder shows the saved folder: the box's tick greys or ungreys the folder's box and hands nothing on
+		private bool _showingFolder;
+
+		/// <summary>Custom log folder: a folder Browse… picked goes in the box and is taken at once, as one edit.</summary>
+		internal void PickFolder(string folder)
+		{
+			this.Find<TextFieldElement>(PreviewsDialog.FolderKey).TextValue = folder ?? string.Empty;
+			this.TakeFolder();
+		}
+
 		public void Dispose()
 		{
 			this.Dialog.Dispose();
+		}
+
+		// The folder the box last handed on (or showed when the dialog opened, ShowFolder): the box's text is handed on (FolderChanged) only
+		// when it differs, and only while Use alternative logs location is ticked (unticked, the box greys and its old text is no setting)
+		private string _folderTaken = string.Empty;
+
+		private void TakeFolder()
+		{
+			if (this.ViewName != PreviewsDialog.LogFolderView || !this.Find<CheckBoxElement>(PreviewsDialog.AlternativeKey).Checked)
+			{
+				return;
+			}
+
+			string text = this.Find<TextFieldElement>(PreviewsDialog.FolderKey).TextValue ?? string.Empty;
+			if (string.Equals(text, this._folderTaken, StringComparison.Ordinal))
+			{
+				return;
+			}
+
+			this._folderTaken = text;
+			this.FolderChanged?.Invoke(text);
 		}
 
 		// Each dialog's controls: their edits handed on; Custom log folder's box and Browse… greyed while its box is unticked
@@ -121,6 +172,10 @@ namespace EveOPreview.View.Windowless.Pages
 					NumberBoxElement refresh = this.Find<NumberBoxElement>(PreviewsDialog.RefreshPeriodKey);
 					NumberBoxElement resize = this.Find<NumberBoxElement>(PreviewsDialog.ResizeTimeoutKey);
 					CheckBoxElement wine = this.Find<CheckBoxElement>(PreviewsDialog.WineKey);
+					// named for a screen reader by the label beside each (README 6)
+					string language = this.Dialog.DialogCanvas.Language;
+					refresh.ScreenReaderName = ProfilesPage.Row("c69e1cca49", language);
+					resize.ScreenReaderName = ProfilesPage.Row("ba23834b57", language);
 					// The value taken (a step or a typed value committed), not each key typed: the text alone changes no Number
 					refresh.NumberChanged += (sender, e) => this.RefreshPeriodChanged?.Invoke(refresh.Number);
 					resize.NumberChanged += (sender, e) => this.ResizeTimeoutChanged?.Invoke(resize.Number);
@@ -142,12 +197,35 @@ namespace EveOPreview.View.Windowless.Pages
 						browse.Enabled = alternative.Checked;
 					}
 
+					// Unticked, the saved folder goes (the window's AlternativeChanged); ticked again, the folder the box still shows is the
+					// setting again, so what the box shows is what is saved
 					alternative.CheckedChanged += (sender, e) =>
 					{
 						Grey();
+						if (this._showingFolder)
+						{
+							return;
+						}
+
 						this.AlternativeChanged?.Invoke(alternative.Checked);
+						if (alternative.Checked)
+						{
+							this.TakeFolder();
+						}
+						else
+						{
+							this._folderTaken = string.Empty;
+						}
 					};
-					folder.ValueChanged += (sender, e) => this.FolderChanged?.Invoke(folder.TextValue);
+					// A typed folder is taken when the typing is done (Enter, which then closes as before, or the box losing the focus: a
+					// click elsewhere, the window closing), never at each key, so a half-typed path is neither saved nor handed to the reader
+					folder.EnterPressed = () =>
+					{
+						this.TakeFolder();
+						return false;
+					};
+					folder.Box.LostFocus += (sender, e) => this.TakeFolder();
+					this.Dialog.Finished += (sender, answer) => this.TakeFolder();
 					browse.Clicked += (sender, e) => this.BrowseClicked?.Invoke();
 					Grey();
 					break;

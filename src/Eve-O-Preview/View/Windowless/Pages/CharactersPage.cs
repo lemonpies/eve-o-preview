@@ -454,6 +454,24 @@ namespace EveOPreview.View.Windowless.Pages
 			}
 		}
 
+		/// <summary>
+		/// Every Label cell typed in and not yet committed shows its row's label again, committing nothing (another profile loads: the text
+		/// belongs to a row of the profile being left); the cell's losing the focus afterwards then commits nothing either
+		/// </summary>
+		internal void DropTypedLabels()
+		{
+			foreach (string title in this._labelTyped.ToList())
+			{
+				TextFieldElement label = this.LabelCell(title);
+				if (label != null)
+				{
+					this.Quietly(() => label.TextValue = this._byTitle.TryGetValue(title, out CharacterEntry entry) ? entry.Label : string.Empty);
+				}
+			}
+
+			this._labelTyped.Clear();
+		}
+
 		// A typed Label cell's text as the row's label: an unchanged text commits nothing
 		private void CommitLabel(string title, TextFieldElement label)
 		{

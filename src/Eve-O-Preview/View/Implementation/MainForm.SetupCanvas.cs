@@ -107,8 +107,17 @@ namespace EveOPreview.View
 			page.WizardClicked = () => this.RunAfterClick(() => this.SetupWizardRequested?.Invoke());
 			page.ImportCharactersClicked = () => this.RunAfterClick(() => this.CharacterImportRequested?.Invoke());
 			page.ImportConfigurationChosen = this.ImportRowChosen;
-			// A language picked builds every page again in it, this one too: after the pick's own event
-			page.LanguageChanged = index => this.RunAfterClick(() => this.Language = SetupPage.Languages[index]);
+			// A language picked builds every page again in it, this one too: after the pick's own event. The list that had the keyboard focus
+			// (a pick with Enter) has it again in the page built anew, so the player's place is kept
+			page.LanguageChanged = index => this.RunAfterClick(() =>
+			{
+				bool focused = this._setupCanvas.FocusedElement is DropDownElement list && list.Name == SetupPage.LanguageList;
+				this.Language = SetupPage.Languages[index];
+				if (focused)
+				{
+					this._setupView?.FocusSearchHit(SetupPage.LanguageList);
+				}
+			});
 			page.ThemeChanged = index => this.RunAfterClick(() => this.ThemeEdited((AppTheme)index));
 			page.MinimizeToTrayChanged = on => this.MinimizeToTray = on;
 			page.CheckForUpdatesChanged = this.CheckForUpdatesEdited;

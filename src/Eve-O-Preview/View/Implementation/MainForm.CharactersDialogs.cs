@@ -242,7 +242,8 @@ namespace EveOPreview.View
 					this.OpenWindowsRefreshRequested?.Invoke();
 					dialog.SetWindows(this._openWindows);
 					timer.Start();
-					dialog.Dialog.ShowOver(this.ModalWindowToOpenOver(null) ?? this);
+					// over the window it opens over, never over itself: it counts as one of those windows from here on (ModalWindowToOpenOver)
+					dialog.Dialog.ShowOver(this.ModalWindowToOpenOver(dialog.Dialog) ?? this);
 				}
 				finally
 				{

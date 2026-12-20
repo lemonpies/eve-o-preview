@@ -20,6 +20,8 @@ namespace EveOPreview.View
 		// True from ShowSetupWizard until the wizard is on screen: a dialog of the window does not open over it yet
 		private bool _wizardAwaitingShow;
 		private WizardState _wizardState;
+		// True while Step 6's login box is shown as the settings are: the tick it is given writes nothing
+		private bool _showingWizardLogin;
 		// Step 7's "keep my settings in the same folder as Eve-O-Preview.exe", kept while the wizard is open
 		private bool _wizardPortable;
 
@@ -142,6 +144,7 @@ namespace EveOPreview.View
 
 			this._wizardState.DisableGameLogFeatures = disabled;
 			this._wizardWelcome?.ShowGameLogDisabled(disabled);
+			this.ShowWizardLoginIfShown();
 		}
 
 		// Step 1 shows the preferences the window keeps while it shows
@@ -253,23 +256,32 @@ namespace EveOPreview.View
 		// inverted (C6), the game log box the refusal (the EULA's opt-out: unticked out of the box, as stored on every opening)
 		private void BindWizardWelcome(SetupWizardWelcomePage page)
 		{
-			page.LanguageChanged = index => this.RunAfterClick(() =>
+			page.LanguageChanged = index => this.RunAfterClick(() => this.KeepingWizardFocus(() =>
 			{
 				this.WizardLanguageChosen?.Invoke(SetupPage.Languages[index]);
 				this._wizard?.SetLanguage(this._language);
-			});
-			page.ThemeChanged = index => this.RunAfterClick(() =>
+			}));
+			page.ThemeChanged = index => this.RunAfterClick(() => this.KeepingWizardFocus(() =>
 			{
 				this.WizardThemeChosen?.Invoke((AppTheme)index);
 				// the step drawn again in the theme's palette
 				this._wizard?.ShowStep(this._wizard.Shown);
-			});
+			}));
 			page.DisableUpdatesChanged = disabled => this.CheckForUpdatesEdited(!disabled);
 			page.DisableGameLogChanged = disabled =>
 			{
 				this._wizardState.DisableGameLogFeatures = disabled;
 				this.WizardGameLogFeaturesDisabledChosen?.Invoke(disabled);
 			};
+		}
+
+		// A pick on Step 1 that draws the step again (its language, its theme): the element that had the keyboard focus (the Language list,
+		// the Theme bar) has it again in the step drawn anew, by its id, so the next key goes on from there
+		private void KeepingWizardFocus(Action pick)
+		{
+			string focused = this._wizard?.Canvas.FocusedElement?.Name;
+			pick();
+			this._wizardWelcome?.FocusElement(focused);
 		}
 
 		// Step 4: 01 General's settings, through the General page's own edits
@@ -312,8 +324,41 @@ namespace EveOPreview.View
 		{
 			if (wizard.Built.Elements.TryGetValue(SetupWizardWindow.LoginBox, out Element element) && element is CheckBoxElement box)
 			{
-				box.Checked = this.KeepCharacterAfterLogOff && this.TellLoginScreensApart;
-				box.CheckedChanged += (sender, e) => this.WizardLoginChosen?.Invoke(box.Checked, box.Checked);
+				this.ShowWizardLogin(box);
+				box.CheckedChanged += (sender, e) =>
+				{
+					if (!this._showingWizardLogin)
+					{
+						this.WizardLoginChosen?.Invoke(box.Checked, box.Checked);
+					}
+				};
+			}
+		}
+
+		// The box as the settings and Step 1's refusal are: the support reads the game log, so while the game-log features are refused it is
+		// greyed and unticked (as the Step 7 summary reads it), and nothing is written by showing it
+		private void ShowWizardLogin(CheckBoxElement box)
+		{
+			bool refused = this._wizardState?.DisableGameLogFeatures ?? false;
+			this._showingWizardLogin = true;
+			try
+			{
+				box.Checked = !refused && this.KeepCharacterAfterLogOff && this.TellLoginScreensApart;
+				box.Enabled = !refused;
+			}
+			finally
+			{
+				this._showingWizardLogin = false;
+			}
+		}
+
+		// Step 6 shown while the refusal changes (a yes at a door): its box follows
+		private void ShowWizardLoginIfShown()
+		{
+			if (this._wizardIntel != null && this._wizard?.Built != null
+				&& this._wizard.Built.Elements.TryGetValue(SetupWizardWindow.LoginBox, out Element element) && element is CheckBoxElement box)
+			{
+				this.ShowWizardLogin(box);
 			}
 		}
 

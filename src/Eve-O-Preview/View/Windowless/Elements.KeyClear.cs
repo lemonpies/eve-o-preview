@@ -1,5 +1,6 @@
 using System.Drawing;
 using System.Windows.Forms;
+using EveOPreview.View.Windowless.Layout;
 
 namespace EveOPreview.View.Windowless
 {
@@ -27,6 +28,17 @@ namespace EveOPreview.View.Windowless
 		}
 
 		internal const string EnglishName = "Clear";
+
+		// The row of its name (the names for icon-only elements, 2026-12-07)
+		internal const string NameRow = "719ea396ad";
+
+		/// <summary>
+		/// The page's name for it (KeyBoxElement.ClearName), else row 719ea396ad in its canvas's language, so a page that names no "×" of its
+		/// own never leaves it English in another language
+		/// </summary>
+		public override string AccessibleNameText => (this.Canvas != null && string.Equals(this.ScreenReaderName, KeyClearElement.EnglishName, System.StringComparison.Ordinal))
+			? TextAlternates.Text(new TextAlternate { Key = KeyClearElement.NameRow, Locale = "Windowless.t." + KeyClearElement.NameRow }, this.Canvas.Language, KeyClearElement.EnglishName)
+			: base.AccessibleNameText;
 
 		public override ElementKind Kind => ElementKind.Button;
 
