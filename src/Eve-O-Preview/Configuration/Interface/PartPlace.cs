@@ -112,7 +112,7 @@ namespace EveOPreview.Configuration
 
 		public override string ToString()
 		{
-			return string.Format(CultureInfo.InvariantCulture, "({0}, {1})", this.X, this.Y);
+			return "(" + this.X.ToString(CultureInfo.InvariantCulture) + ", " + this.Y.ToString(CultureInfo.InvariantCulture) + ")";
 		}
 
 		// A share kept from 0 to 1, NaN as 0
