@@ -158,10 +158,10 @@ namespace EveOPreview.View
 				this.ClientName = value.Replace("EVE - ", "").Replace("EVE Frontier - ", "*");
 
 				this.SetLabel();
-				this._overlay.SetPropertiesOverlayLabel(_config.OverlayLabelFont, _config.OverlayLabelColor, _config.OverlayLabelOutlineColor, _config.OverlayLabelOutlineSize, _config.OverlayLabelAnchor);
+				this._overlay.SetPropertiesOverlayLabel(_config.OverlayLabelFont, _config.OverlayLabelColor, _config.OverlayLabelOutlineColor, _config.OverlayLabelOutlineSize, this.OverlayLabelPlace);
 				SetPreventPreviews();
 				this._overlay.EnableFakePreview(this.IsPreventPreviews(), this._preventPreviewColor.Value);
-				this._overlay.SetCycleGroupIndicator(this.IsExcludedFromCycleGroup, _config.CycleGroupIndicatorAnchor);
+				this._overlay.SetCycleGroupIndicator(this.IsExcludedFromCycleGroup && _config.CycleGroupIndicatorEnabled, this.CycleGroupIndicatorPlace);
 			}
 		}
 
@@ -612,9 +612,9 @@ namespace EveOPreview.View
 			// The label's place follows its width: the next refresh sets it and paints the overlay again
 			this._isLocationChanged = true;
 		}
-		public void SetCycleGroupIndicator(bool displayCycleGroup, ZoomAnchor anchor)
+		public void SetCycleGroupIndicator(bool displayCycleGroup, PartPlace place)
 		{
-			this._overlay.SetCycleGroupIndicator(displayCycleGroup, anchor);
+			this._overlay.SetCycleGroupIndicator(displayCycleGroup, place);
 		}
 
 		public void SetTopMost(bool enableTopmost)

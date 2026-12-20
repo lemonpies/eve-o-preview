@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
+using EveOPreview.Configuration;
 using EveOPreview.View.Windowless.Layout;
 
 namespace EveOPreview.View.Windowless
@@ -14,44 +15,41 @@ namespace EveOPreview.View.Windowless
 		CycleMark,
 	}
 
-	/// <summary>A part dropped in another cell: the part and its new column and row (0 to 2, from the top left).</summary>
+	/// <summary>A part dropped at another place: the part and its new place (PartPlace: a share of the room it can move in).</summary>
 	public sealed class NineCellMovedEventArgs : EventArgs
 	{
-		public NineCellMovedEventArgs(Element part, Point cell)
+		public NineCellMovedEventArgs(Element part, PartPlace place)
 		{
 			this.Part = part;
-			this.Cell = cell;
+			this.Place = place;
 		}
 
 		public Element Part { get; }
 
-		public Point Cell { get; }
+		public PartPlace Place { get; }
 	}
 
 	/// <summary>
 	/// 02's Dummy canvas (.dprev-canvas; 02-previews-dummy-preview-and-cycle-group-indicator.html 140-179, 00-shared-states-and-pickers.html
-	/// 803-842 and 1610-1616; step 6): a 3 x 3 grid of cells over the preview's picture, its parts each in a cell. A part stands 6 px from the
-	/// cell's left or right in the side columns and centred in the middle one, 5 px from its top or bottom in the top and bottom rows and
-	/// centred in the middle one; two in one cell stand side by side 4 px apart (.dprev-pair), lined up as their row (top, middle, bottom). A
-	/// part is dragged by the canvas's drag: it follows the pointer free (.dprev-drag), the cell under the pointer shows .dprev-snap, its place
-	/// shows .dprev-ghost; a drop on a cell with room moves it there, the arriving part on the inside of the one already there (the canvas's
-	/// middle side; my proposal Q3), and a drop on a full cell, outside the canvas, or Esc puts it back. The canvas clips what it holds to its
-	/// inside (overflow hidden)
+	/// 803-842 and 1610-1616; step 6): the preview's picture with its parts, each anywhere on it (b). A part stands at its place (PartPlace),
+	/// the share of the room it can move: inside the canvas's border less 6 px at the left and right and 5 px at the top and bottom, less its
+	/// own size, so a part never crosses the border and the nine places the 3 x 3 grid lines guide to are the shares 0, 0.5 and 1. Parts may
+	/// overlap. A part is dragged by the canvas's drag: it follows the pointer (.dprev-drag), kept inside the border, its place shows
+	/// .dprev-ghost; a drop with the pointer on the canvas moves it where its dragged copy stands, and a drop outside the canvas, or Esc,
+	/// puts it back. The canvas clips what it holds to its inside (overflow hidden)
 	/// </summary>
 	public sealed class NineCellElement : BoxElement
 	{
 		/// <summary>The class of the canvas in the record.</summary>
 		public const string CanvasClass = "dprev-canvas";
 
-		/// <summary>A part's distance from its cell's left or right edge (left 6px, right 6px), and from its top or bottom (top 5px, bottom 5px).</summary>
+		/// <summary>A part's least distance from the canvas's inside left or right edge (left 6px, right 6px), and from its top or bottom (top 5px, bottom 5px).</summary>
 		public const float SideInset = 6f;
 
 		public const float EndInset = 5f;
 
-		/// <summary>Two parts in one cell: the gap between them (.dprev-pair gap 4px), and the most a cell holds.</summary>
+		/// <summary>Two parts a record draws in one cell of its grid stand side by side this far apart (.dprev-pair gap 4px): where a part is first met.</summary>
 		public const float PairGap = 4f;
-
-		public const int MostInCell = 2;
 
 		/// <summary>The ghosts of the markers and of the cycle group mark: opacity 0.4 and 0.45 (00 1615, 1613).</summary>
 		public const float MarkersGhostOpacity = 0.4f;
@@ -68,11 +66,13 @@ namespace EveOPreview.View.Windowless
 
 		private readonly float _border;
 		private readonly Dictionary<Element, NinePart> _kinds = new Dictionary<Element, NinePart>();
-		private readonly Dictionary<Element, Point> _cells = new Dictionary<Element, Point>();
+		private readonly Dictionary<Element, PartPlace> _places = new Dictionary<Element, PartPlace>();
+		// The grid cell each part the record draws stands in, until the page or a drop gives it a place of its own (DrawnPlaces)
+		private readonly Dictionary<Element, Point> _drawnCells = new Dictionary<Element, Point>();
 		private readonly List<Element> _order = new List<Element>();
 		private (Size Size, BleedLook Look, bool Pulse, Bitmap Picture)? _glow;
 
-		/// <summary>A canvas with a border of a width all round (the record's 4 px): its cells are inside it.</summary>
+		/// <summary>A canvas with a border of a width all round (the record's 4 px): its parts are inside it.</summary>
 		public NineCellElement(string name, float border)
 			: base(name)
 		{
@@ -80,10 +80,10 @@ namespace EveOPreview.View.Windowless
 			this.Clips = true;
 		}
 
-		/// <summary>A part was dropped in another cell (the page keeps where each part stands).</summary>
+		/// <summary>A part was dropped at another place (the page keeps where each part stands).</summary>
 		public event EventHandler<NineCellMovedEventArgs> PartMoved;
 
-		/// <summary>The canvas's inside: where its cells are (its padding box).</summary>
+		/// <summary>The canvas's inside: where its parts are (its padding box).</summary>
 		public RectangleF Inner => new RectangleF(this.Bounds.X + this._border, this.Bounds.Y + this._border, Math.Max(0f, this.Bounds.Width - (2f * this._border)), Math.Max(0f, this.Bounds.Height - (2f * this._border)));
 
 		// A canvas with no border (02's .dashed-host) clips its children at its edge, where its svg's outline is drawn; one with a border at Inner
@@ -96,7 +96,7 @@ namespace EveOPreview.View.Windowless
 		/// </summary>
 		public (BleedLook Look, bool Pulse, double Level)? Bleed { get; set; }
 
-		/// <summary>The parts, in the order they stand in their cells.</summary>
+		/// <summary>The parts, in the order the record draws them.</summary>
 		public IReadOnlyList<Element> Parts => this._order;
 
 		/// <summary>Which part a recorded node is, by its class, or null: the canvas's own drawings (its stars, its grid lines).</summary>
@@ -109,7 +109,7 @@ namespace EveOPreview.View.Windowless
 				: (NinePart?)null;
 		}
 
-		/// <summary>Takes a child as a part: it is dragged, and stands in the cell the layout puts it in until it moves.</summary>
+		/// <summary>Takes a child as a part: it is dragged, and stands where the record draws it until it moves.</summary>
 		internal void TakePart(Element part, NinePart kind)
 		{
 			if (!ReferenceEquals(part.Parent, this))
@@ -124,110 +124,166 @@ namespace EveOPreview.View.Windowless
 
 		public NinePart KindOf(Element part) => this._kinds[part];
 
-		/// <summary>The cell a part stands in (column and row, 0 to 2).</summary>
-		public Point CellOf(Element part)
+		/// <summary>The place a part stands at (PartPlace: the share of its room across and down, 0 to 1).</summary>
+		public PartPlace PlaceOf(Element part)
 		{
 			this.Canvas?.FlushLayout();
-			return this._cells[part];
+			return this._places[part];
 		}
 
-		/// <summary>The cell under a logical point inside the canvas (the nearest at its edge).</summary>
-		public Point CellAt(PointF point)
-		{
-			RectangleF inner = this.Inner;
-			int Third(float at, float start, float length) => length <= 0f ? 0 : Math.Max(0, Math.Min(2, (int)Math.Floor((at - start) / (length / 3f))));
-			return new Point(Third(point.X, inner.Left, inner.Width), Third(point.Y, inner.Top, inner.Height));
-		}
-
-		/// <summary>A cell's place (the snap's: left, top, width and height 33.33 % of the inside, 00 816-819).</summary>
-		public RectangleF CellBounds(Point cell)
-		{
-			RectangleF inner = this.Inner;
-			float width = inner.Width / 3f;
-			float height = inner.Height / 3f;
-			return new RectangleF(inner.Left + (cell.X * width), inner.Top + (cell.Y * height), width, height);
-		}
-
-		/// <summary>Whether a cell has room for a part: fewer than two others in it.</summary>
-		public bool HasRoom(Point cell, Element part)
-		{
-			return this._order.Count(p => !ReferenceEquals(p, part) && this._cells.TryGetValue(p, out Point at) && at == cell) < MostInCell;
-		}
-
-		/// <summary>Puts a part in a cell (where the page kept it), when the cell has room: false when it hasn't, or it stands there already.</summary>
-		public bool Place(Element part, Point cell)
+		/// <summary>Puts a part at a place (where the page kept it), each share kept from 0 to 1: false when it is no part, or stands there already.</summary>
+		public bool Place(Element part, PartPlace place)
 		{
 			this.Canvas?.FlushLayout();
-			if (!this._kinds.ContainsKey(part) || cell.X < 0 || cell.X > 2 || cell.Y < 0 || cell.Y > 2 || !this.HasRoom(cell, part) || this._cells[part] == cell)
+			PartPlace kept = place.Clamp();
+			if (!this._kinds.ContainsKey(part))
 			{
 				return false;
 			}
 
-			List<Element> there = this._order.Where(p => !ReferenceEquals(p, part) && this._cells[p] == cell).ToList();
-			this._order.Remove(part);
-			if (there.Count == 0)
+			// From now on the part keeps its own place, wherever the record draws it
+			this._drawnCells.Remove(part);
+			if (this._places.TryGetValue(part, out PartPlace at) && at == kept)
 			{
-				this._order.Add(part);
-			}
-			else
-			{
-				// The arriving part on the inside of the one there: before it in the right column, after it elsewhere
-				int at = this._order.IndexOf(there[0]);
-				this._order.Insert(cell.X == 2 ? at : at + 1, part);
+				return false;
 			}
 
-			this._cells[part] = cell;
+			this._places[part] = kept;
 			this.Arrange();
 			this.Invalidate();
 			return true;
 		}
 
-		public override bool AcceptsDrop(Element dragged, PointF point)
+		/// <summary>The box a part's dragged copy stands in, its top left moved by an offset and kept inside the canvas's border less the insets.</summary>
+		public RectangleF DraggedBounds(Element part, PointF offset)
 		{
-			return dragged != null && this._kinds.ContainsKey(dragged) && this.Inner.Contains(point) && this.HasRoom(this.CellAt(point), dragged);
+			RectangleF inner = this.Inner;
+			RectangleF b = part.Bounds;
+			float left = NineCellElement.Keep(b.Left + offset.X, inner.Left + SideInset, inner.Right - SideInset - b.Width);
+			float top = NineCellElement.Keep(b.Top + offset.Y, inner.Top + EndInset, inner.Bottom - EndInset - b.Height);
+			return new RectangleF(left, top, b.Width, b.Height);
 		}
 
+		// A drop with the pointer anywhere on the canvas, its border included
+		public override bool AcceptsDrop(Element dragged, PointF point)
+		{
+			return dragged != null && this._kinds.ContainsKey(dragged) && this.Bounds.Contains(point);
+		}
+
+		// The part goes where its dragged copy stands: the pointer's way from where it was pressed, kept inside the border; its place to three
+		// decimals, as a profile keeps it
 		public override void Drop(Element dragged, PointF point)
 		{
-			Point cell = this.CellAt(point);
-			if (this.Place(dragged, cell))
+			Canvas canvas = this.Canvas;
+			if (canvas == null || dragged == null || !this._kinds.ContainsKey(dragged))
 			{
-				this.PartMoved?.Invoke(this, new NineCellMovedEventArgs(dragged, cell));
+				return;
+			}
+
+			RectangleF at = this.DraggedBounds(dragged, new PointF(point.X - canvas.PressPoint.X, point.Y - canvas.PressPoint.Y));
+			PartPlace place = this.PlaceAt(dragged, at.Location).Rounded(NineCellElement.PlaceDecimals);
+			if (this.Place(dragged, place))
+			{
+				this.PartMoved?.Invoke(this, new NineCellMovedEventArgs(dragged, place));
 			}
 		}
 
-		// The pass put every part where the record draws it: a part met for the first time takes the cell its middle is in, then each part goes
-		// to its cell's place
+		// The decimals a dropped place keeps (ThumbnailConfiguration.RestrictedPlace's)
+		private const int PlaceDecimals = 3;
+
+		// The pass put every part where the record draws it: a part met for the first time stands in the grid cell its middle is in, and each
+		// part the page or a drop has not placed yet takes the place it is drawn at in its cell (DrawnPlaces); then each part goes to its place
 		internal override void LaidOut()
 		{
-			foreach (Element part in this._order.Where(p => !this._cells.ContainsKey(p)))
+			foreach (Element met in this._order.Where(p => !this._places.ContainsKey(p) && !this._drawnCells.ContainsKey(p)))
 			{
-				RectangleF b = part.Bounds;
-				this._cells[part] = this.CellAt(new PointF(b.Left + (b.Width / 2f), b.Top + (b.Height / 2f)));
+				this._drawnCells[met] = this.CellOfMiddle(met.Bounds);
+			}
+
+			foreach (KeyValuePair<Element, PartPlace> drawn in this.DrawnPlaces())
+			{
+				this._places[drawn.Key] = drawn.Value;
 			}
 
 			this.Arrange();
 		}
 
-		// Each cell's parts at their place: side by side, the group at its column's side or middle and its row's top, middle or bottom
-		private void Arrange()
+		// The places of the parts the record draws, as its 3 x 3 grid of cells draws them at the canvas's size now: a part 6 px from its cell's
+		// left or right in the side columns and centred in the middle one, 5 px from its top or bottom in the top and bottom rows and centred in
+		// the middle one (a part alone in its cell: the place 0, 0.5 or 1 across and down); two shown in one cell side by side PairGap apart,
+		// lined up as their row (.dprev-pair), each at the place that keeps it there
+		private Dictionary<Element, PartPlace> DrawnPlaces()
 		{
+			Dictionary<Element, PartPlace> places = new Dictionary<Element, PartPlace>();
 			RectangleF inner = this.Inner;
-			foreach (IGrouping<Point, Element> group in this._order.Where(p => p.Visible).GroupBy(p => this._cells[p]))
+			foreach (IGrouping<Point, Element> group in this._order.Where(p => this._drawnCells.ContainsKey(p)).GroupBy(p => this._drawnCells[p]))
 			{
 				Point cell = group.Key;
-				List<Element> parts = group.ToList();
-				float width = parts.Sum(p => p.Bounds.Width) + (PairGap * (parts.Count - 1));
-				float height = parts.Max(p => p.Bounds.Height);
+				List<Element> shown = group.Where(p => p.Visible).ToList();
+				foreach (Element alone in group.Where(p => !p.Visible || shown.Count == 1))
+				{
+					places[alone] = new PartPlace(cell.X / 2.0, cell.Y / 2.0);
+				}
+
+				if (shown.Count < 2)
+				{
+					continue;
+				}
+
+				float width = shown.Sum(p => p.Bounds.Width) + (PairGap * (shown.Count - 1));
+				float height = shown.Max(p => p.Bounds.Height);
 				float left = cell.X == 0 ? inner.Left + SideInset : cell.X == 1 ? inner.Left + ((inner.Width - width) / 2f) : inner.Right - SideInset - width;
 				float top = cell.Y == 0 ? inner.Top + EndInset : cell.Y == 1 ? inner.Top + ((inner.Height - height) / 2f) : inner.Bottom - EndInset - height;
-				foreach (Element part in parts)
+				foreach (Element part in shown)
 				{
 					RectangleF b = part.Bounds;
 					float y = cell.Y == 0 ? top : cell.Y == 1 ? top + ((height - b.Height) / 2f) : top + height - b.Height;
-					NineCellElement.MoveBy(part, left - b.Left, y - b.Top);
+					places[part] = this.PlaceAt(part, new PointF(left, y));
 					left += b.Width + PairGap;
 				}
+			}
+
+			return places;
+		}
+
+		// The cell of the record's 3 x 3 grid a box's middle is in (the nearest at the canvas's edge)
+		private Point CellOfMiddle(RectangleF box)
+		{
+			RectangleF inner = this.Inner;
+			int Third(float at, float start, float length) => length <= 0f ? 0 : Math.Max(0, Math.Min(2, (int)Math.Floor((at - start) / (length / 3f))));
+			return new Point(Third(box.Left + (box.Width / 2f), inner.Left, inner.Width), Third(box.Top + (box.Height / 2f), inner.Top, inner.Height));
+		}
+
+		// The place of a part whose top left stands at a point (PartPlace.ShareAt across and down)
+		private PartPlace PlaceAt(Element part, PointF location)
+		{
+			RectangleF inner = this.Inner;
+			RectangleF b = part.Bounds;
+			return new PartPlace(PartPlace.ShareAt(location.X - inner.Left, SideInset, inner.Width, b.Width), PartPlace.ShareAt(location.Y - inner.Top, EndInset, inner.Height, b.Height));
+		}
+
+		// The top left of a part at a place (PartPlace.Along across and down)
+		private PointF SpotOf(Element part, PartPlace place)
+		{
+			RectangleF inner = this.Inner;
+			RectangleF b = part.Bounds;
+			return new PointF(inner.Left + (float)PartPlace.Along(place.X, SideInset, inner.Width, b.Width), inner.Top + (float)PartPlace.Along(place.Y, EndInset, inner.Height, b.Height));
+		}
+
+		// A value kept from least to most (least where the two cross: a part larger than its room)
+		private static float Keep(float value, float least, float most)
+		{
+			return most < least ? least : Math.Max(least, Math.Min(most, value));
+		}
+
+		// Each shown part at its place
+		private void Arrange()
+		{
+			foreach (Element part in this._order.Where(p => p.Visible && this._places.ContainsKey(p)))
+			{
+				RectangleF b = part.Bounds;
+				PointF at = this.SpotOf(part, this._places[part]);
+				NineCellElement.MoveBy(part, at.X - b.Left, at.Y - b.Top);
 			}
 		}
 
@@ -265,13 +321,11 @@ namespace EveOPreview.View.Windowless
 			Element dragged = canvas.DraggedElement != null && this._kinds.ContainsKey(canvas.DraggedElement) ? canvas.DraggedElement : null;
 			if (dragged != null)
 			{
-				if (ReferenceEquals(canvas.DropTarget, this))
-				{
-					context.Box(this.CellBounds(this.CellAt(canvas.DragPoint)), 0f, Token.DummySnapBack, Token.DummyAccent);
-				}
-
+				// No cell snaps any more: the ghost where the part was, its copy where it would be dropped, kept inside the border
+				RectangleF b = dragged.Bounds;
+				RectangleF at = this.DraggedBounds(dragged, new PointF(canvas.DragPoint.X - canvas.PressPoint.X, canvas.DragPoint.Y - canvas.PressPoint.Y));
 				this.PaintGhost(context, dragged);
-				this.PaintDragged(context, dragged, new PointF(canvas.DragPoint.X - canvas.PressPoint.X, canvas.DragPoint.Y - canvas.PressPoint.Y));
+				this.PaintDragged(context, dragged, new PointF(at.Left - b.Left, at.Top - b.Top));
 			}
 
 			foreach (Element part in this.Children.Where(c => this._kinds.ContainsKey(c) && !ReferenceEquals(c, dragged)))
@@ -336,7 +390,7 @@ namespace EveOPreview.View.Windowless
 			}
 		}
 
-		// The part at the pointer: a label as .dprev-drag (its dark back, the accent border, its text and outline), a box part as .drag (the
+		// The part where a drop would put it (moved with the pointer, kept inside the border): a label as .dprev-drag (its dark back, the accent border, its text and outline), a box part as .drag (the
 		// accent border, its back, the 2 px shadow)
 		private void PaintDragged(PaintContext context, Element part, PointF offset)
 		{

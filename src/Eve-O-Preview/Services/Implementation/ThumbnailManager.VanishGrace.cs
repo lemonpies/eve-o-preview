@@ -164,7 +164,7 @@ namespace EveOPreview.Services
 			this.ApplyExclusion(view, view.Title, "settings changed while it was out of the list");
 			view.SetFrames(this._configuration.ShowThumbnailFrames);
 			view.SetSizeLimitations(this._configuration.ThumbnailMinimumSize, this._configuration.ThumbnailMaximumSize);
-			view.SetCycleGroupIndicator(view.IsExcludedFromCycleGroup, this._configuration.CycleGroupIndicatorAnchor);
+			this.ShowCycleGroupIndicator(view);
 		}
 
 		// A vanished window counts as closed: its preview closes, and its identity entry, character and hotkey are freed,

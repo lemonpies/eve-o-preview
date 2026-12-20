@@ -115,6 +115,7 @@ namespace EveOPreview.Configuration.Implementation
 			this.SystemNameLabelAnchor = ThumbnailLimits.SystemNameLabelAnchorDefault;
 			this.ClientLabelAnchor = ThumbnailLimits.ClientLabelAnchorDefault;
 			this.CycleGroupIndicatorAnchor = ThumbnailLimits.CycleGroupIndicatorAnchorDefault;
+			this.CycleGroupIndicatorEnabled = true;
 
 			this.ShowThumbnailOverlays = true;
 			this.ShowThumbnailFrames = false;

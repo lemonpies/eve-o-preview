@@ -246,15 +246,15 @@ namespace EveOPreview.View
 			dummy.ShowChips();
 			if (dummy.DummyCanvas != null)
 			{
-				dummy.DummyCanvas.PartMoved += (sender, moved) => this.DummyPartMoved(dummy, moved.Part, moved.Cell);
+				dummy.DummyCanvas.PartMoved += (sender, moved) => this.DummyPartMoved(dummy, moved.Part, moved.Place);
 			}
 		}
 
 		// The open Dummies: the Previews page's and the setup wizard's Step 5's
 		private IEnumerable<PreviewsDummyWindow> OpenDummies => new[] { this._previewsTabs?.Dummy, this._wizardDummy }.Where(dummy => dummy != null);
 
-		// Each open Dummy's parts shown while their components are ticked (Character name, Label, System name, Status markers); the cycle
-		// group mark, whose row has no box, always shows
+		// Each open Dummy's parts shown while their components are ticked (Character name, Label, System name, Status markers) and the cycle
+		// group mark while it is on (CycleGroupIndicatorEnabled)
 		private void ShowDummyParts()
 		{
 			foreach (PreviewsDummyWindow dummy in this.OpenDummies)
@@ -281,13 +281,13 @@ namespace EveOPreview.View
 			}
 		}
 
-		// Whether a Dummy part's component is ticked; null for a part no box shows (the cycle group mark)
+		// Whether a Dummy part's component is ticked; null for a part no setting shows (a drawn sample: the ISK counter)
 		private bool? DummyPartShown(NineCellElement canvas, Element part)
 		{
 			switch (canvas.KindOf(part))
 			{
 				case NinePart.CycleMark:
-					return null;
+					return this._gameLogChoices.CycleGroupIndicatorEnabled;
 				case NinePart.Markers:
 					return this._gameLogChoices.Enabled;
 			}
@@ -349,7 +349,7 @@ namespace EveOPreview.View
 			return this._liveLooks.Looks;
 		}
 
-		// Every part of the open Dummy in the cell of its place
+		// Every part of the open Dummy at its place
 		private void ShowDummyPlaces(PreviewsDummyWindow dummy)
 		{
 			NineCellElement canvas = dummy?.DummyCanvas;
@@ -358,13 +358,12 @@ namespace EveOPreview.View
 				return;
 			}
 
-			// a copy: placing a part reorders the canvas's parts
 			foreach (Element part in canvas.Parts.ToList())
 			{
-				ZoomAnchor? place = this.PlaceOfDummyPart(canvas, part);
+				PartPlace? place = this.PlaceOfDummyPart(canvas, part);
 				if (place.HasValue)
 				{
-					canvas.Place(part, MainForm.CellOf(place.Value));
+					canvas.Place(part, place.Value);
 				}
 			}
 		}
@@ -377,40 +376,39 @@ namespace EveOPreview.View
 		}
 
 		// The place a Dummy part shows: the label's, the status markers', the cycle group mark's; null for a part no setting places
-		private ZoomAnchor? PlaceOfDummyPart(NineCellElement canvas, Element part)
+		private PartPlace? PlaceOfDummyPart(NineCellElement canvas, Element part)
 		{
 			switch (canvas.KindOf(part))
 			{
 				case NinePart.CycleMark:
-					return (ZoomAnchor)this._cycleGroupIndicatorAnchor;
+					return this._cycleGroupIndicatorPlace;
 				case NinePart.Markers:
-					return this._gameLogChoices.IconAnchor;
+					return this._gameLogChoices.IconPlace;
 			}
 
 			switch (part.Name)
 			{
 				case MainForm.DummyNamePart:
-					return (ZoomAnchor)this._overlayLabelAnchor;
+					return this._overlayLabelPlace;
 				case MainForm.DummyLabelPart:
-					return this._clientLabel.Anchor;
+					return this._clientLabel.Place;
 				case MainForm.DummySystemPart:
-					return this._systemNameLabel.Anchor;
+					return this._systemNameLabel.Place;
 				default:
 					return null;
 			}
 		}
 
-		// A part dropped in another cell of the Dummy: its place is the cell's, shown on the page as its row's Position
-		private void DummyPartMoved(PreviewsDummyWindow dummy, Element part, Point cell)
+		// A part dropped at another place on the Dummy: the window keeps it as the part's place, its row's Position shows the anchor nearest it
+		private void DummyPartMoved(PreviewsDummyWindow dummy, Element part, PartPlace place)
 		{
-			ZoomAnchor place = (ZoomAnchor)((cell.Y * 3) + cell.X);
 			switch (dummy.DummyCanvas.KindOf(part))
 			{
 				case NinePart.CycleMark:
-					this.CycleGroupPlaceEdited((ViewZoomAnchor)place);
+					this.CycleGroupPlaceEdited(place);
 					return;
 				case NinePart.Markers:
-					this.GameLogChoicesEdited(choices => choices.IconAnchor = place);
+					this.GameLogChoicesEdited(choices => choices.IconPlace = place);
 					this.ShowPreviewsValues();
 					return;
 			}
@@ -418,23 +416,17 @@ namespace EveOPreview.View
 			switch (part.Name)
 			{
 				case MainForm.DummyNamePart:
-					this.PreviewsEdited(() => this._overlayLabelAnchor = (ViewZoomAnchor)place);
+					this.PreviewsEdited(() => this._overlayLabelPlace = place);
 					break;
 				case MainForm.DummyLabelPart:
-					this.LabelEdited(ref this._clientLabel.Anchor, place, this.ClientLabelAnchorChanged);
+					this.LabelEdited(ref this._clientLabel.Place, place, this.ClientLabelPlaceChanged);
 					break;
 				case MainForm.DummySystemPart:
-					this.LabelEdited(ref this._systemNameLabel.Anchor, place, this.SystemNameLabelAnchorChanged);
+					this.LabelEdited(ref this._systemNameLabel.Place, place, this.SystemNameLabelPlaceChanged);
 					break;
 			}
 
 			this.ShowPreviewsValues();
-		}
-
-		// A place's cell: its column and row (0 to 2) in the nine places' order
-		private static Point CellOf(ZoomAnchor place)
-		{
-			return new Point((int)place % 3, (int)place / 3);
 		}
 	}
 }

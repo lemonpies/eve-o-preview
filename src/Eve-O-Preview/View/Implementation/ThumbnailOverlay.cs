@@ -21,7 +21,7 @@ namespace EveOPreview.View
 		private bool _showOverlayText = true;
 		private bool _showBorder = false;
 		private bool _showCycleGroupIndicator = false;
-		private ZoomAnchor _showCycleGroupAnchor = ZoomAnchor.NE;
+		private PartPlace _showCycleGroupPlace = PartPlace.FromAnchor(ZoomAnchor.NE);
 		private int _showCycleGroupBorderWidth = 1;
 		private Color _showBorderColour = Color.White;
 		private int _showBorderWidth = 1;
@@ -44,9 +44,9 @@ namespace EveOPreview.View
 		public int PaintVersion { get; private set; }
 
 		// What each label was last set up with, so the same settings aren't applied again (and aren't a change)
-		private (Font Font, Color Fore, Color Outline, int OutlineSize, ZoomAnchor Anchor, System.Drawing.Size Overlay)? _overlayLabelSetup;
-		private (Font Font, Color Fore, Color Outline, int OutlineSize, ZoomAnchor Anchor, System.Drawing.Size Overlay)? _systemNameLabelSetup;
-		private (Font Font, Color Fore, Color Outline, int OutlineSize, ZoomAnchor Anchor, System.Drawing.Size Overlay)? _clientLabelSetup;
+		private (Font Font, Color Fore, Color Outline, int OutlineSize, PartPlace Place, System.Drawing.Size Overlay)? _overlayLabelSetup;
+		private (Font Font, Color Fore, Color Outline, int OutlineSize, PartPlace Place, System.Drawing.Size Overlay)? _systemNameLabelSetup;
+		private (Font Font, Color Fore, Color Outline, int OutlineSize, PartPlace Place, System.Drawing.Size Overlay)? _clientLabelSetup;
 
 		public ThumbnailOverlay(Form owner,
 			Action<object, EventArgs> areaMouseEnterAction,
@@ -169,56 +169,56 @@ namespace EveOPreview.View
 			this.PaintVersion++;
 		}
 
-		public void SetCycleGroupIndicator(bool displayCycleGroup, ZoomAnchor anchor)
+		public void SetCycleGroupIndicator(bool displayCycleGroup, PartPlace place)
 		{
 			_showCycleGroupIndicator = displayCycleGroup;
 			// Where the X goes is worked out as it is painted (ShowCycleGroupIndicator), from the overlay's size then; the
 			// border width is the one of now, as it always was
-			this._showCycleGroupAnchor = anchor;
+			this._showCycleGroupPlace = place;
 			this._showCycleGroupBorderWidth = this._showBorderWidth;
 			this.PaintVersion++;
 
 			Invalidate();
 		}
-		public void SetPropertiesOverlayLabel(Font font, System.Drawing.Color foregroundColour, System.Drawing.Color outlineColour, int outlineSize, ZoomAnchor anchor)
+		public void SetPropertiesOverlayLabel(Font font, System.Drawing.Color foregroundColour, System.Drawing.Color outlineColour, int outlineSize, PartPlace place)
 		{
-			var setup = (font, foregroundColour, outlineColour, outlineSize, anchor, this.Size);
+			var setup = (font, foregroundColour, outlineColour, outlineSize, place, this.Size);
 			if (this._overlayLabelSetup == setup)
 			{
 				return;
 			}
 
-			SetPropertiesLabel(this.OverlayLabel, font, foregroundColour, outlineColour, outlineSize, anchor);
+			SetPropertiesLabel(this.OverlayLabel, font, foregroundColour, outlineColour, outlineSize, place);
 			this._overlayLabelSetup = setup;
 			this.PaintVersion++;
 		}
-		public void SetPropertiesSystemNameLabel(Font font, System.Drawing.Color foregroundColour, System.Drawing.Color outlineColour, int outlineSize, ZoomAnchor anchor)
+		public void SetPropertiesSystemNameLabel(Font font, System.Drawing.Color foregroundColour, System.Drawing.Color outlineColour, int outlineSize, PartPlace place)
 		{
-			var setup = (font, foregroundColour, outlineColour, outlineSize, anchor, this.Size);
+			var setup = (font, foregroundColour, outlineColour, outlineSize, place, this.Size);
 			if (this._systemNameLabelSetup == setup)
 			{
 				return;
 			}
 
-			SetPropertiesLabel(this.SystemNameLabel, font, foregroundColour, outlineColour, outlineSize, anchor);
+			SetPropertiesLabel(this.SystemNameLabel, font, foregroundColour, outlineColour, outlineSize, place);
 			this._systemNameLabelSetup = setup;
 			this.PaintVersion++;
 		}
 
-		public void SetPropertiesClientLabel(Font font, System.Drawing.Color foregroundColour, System.Drawing.Color outlineColour, int outlineSize, ZoomAnchor anchor)
+		public void SetPropertiesClientLabel(Font font, System.Drawing.Color foregroundColour, System.Drawing.Color outlineColour, int outlineSize, PartPlace place)
 		{
-			var setup = (font, foregroundColour, outlineColour, outlineSize, anchor, this.Size);
+			var setup = (font, foregroundColour, outlineColour, outlineSize, place, this.Size);
 			if (this._clientLabelSetup == setup)
 			{
 				return;
 			}
 
-			SetPropertiesLabel(this.ClientLabel, font, foregroundColour, outlineColour, outlineSize, anchor);
+			SetPropertiesLabel(this.ClientLabel, font, foregroundColour, outlineColour, outlineSize, place);
 			this._clientLabelSetup = setup;
 			this.PaintVersion++;
 		}
 
-		private void SetPropertiesLabel(BorderLabel label, Font font, System.Drawing.Color foregroundColour, System.Drawing.Color outlineColour, int outlineSize, ZoomAnchor anchor)
+		private void SetPropertiesLabel(BorderLabel label, Font font, System.Drawing.Color foregroundColour, System.Drawing.Color outlineColour, int outlineSize, PartPlace place)
 		{
 			if (
 				label.Font.Size != font.Size ||
@@ -234,7 +234,7 @@ namespace EveOPreview.View
 			label.BorderColor = outlineColour;
 			label.BorderSize = outlineSize;
 
-			OverlayLayout.LabelSpot? spot = OverlayLayout.LabelPlace(anchor, this.Width, this.Height, label.Width, label.Height, OverlayLayout.LabelMargin);
+			OverlayLayout.LabelSpot? spot = OverlayLayout.LabelPlaceFree(place, this.Width, this.Height, label.Width, label.Height, OverlayLayout.LabelMargin);
 			if (spot.HasValue)
 			{
 				label.Left = spot.Value.Origin.X;
@@ -546,7 +546,7 @@ namespace EveOPreview.View
 
 			const int size = ThumbnailOverlay.CycleGroupIndicatorSize;
 
-			System.Drawing.Point location = OverlayLayout.CycleGroupIndicator(this._showCycleGroupAnchor, this._showCycleGroupBorderWidth, this.ClientSize.Width, this.ClientSize.Height);
+			System.Drawing.Point location = OverlayLayout.CycleGroupIndicator(this._showCycleGroupPlace,this._showCycleGroupBorderWidth, this.ClientSize.Width, this.ClientSize.Height);
 			Rectangle rect = new Rectangle(
 				location.X,
 				location.Y,

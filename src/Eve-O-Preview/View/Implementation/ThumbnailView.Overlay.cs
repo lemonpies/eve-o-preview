@@ -1,4 +1,5 @@
 using EveOPreview.Configuration;
+using EveOPreview.Configuration.Implementation;
 using EveOPreview.Services;
 using EveOPreview.Services.Implementation;
 using EveOPreview.UI.Hotkeys;
@@ -11,6 +12,13 @@ namespace EveOPreview.View
 {
 	public abstract partial class ThumbnailView
 	{
+		// Where each component stands on the preview: the place the profile holds, else its anchor's (ThumbnailConfiguration.PlaceOf)
+		private PartPlace OverlayLabelPlace => ThumbnailConfiguration.PlaceOf(this._config.OverlayLabelPlace, this._config.OverlayLabelAnchor);
+		private PartPlace SystemNameLabelPlace => ThumbnailConfiguration.PlaceOf(this._config.SystemNameLabelPlace, this._config.SystemNameLabelAnchor);
+		private PartPlace ClientLabelPlace => ThumbnailConfiguration.PlaceOf(this._config.ClientLabelPlace, this._config.ClientLabelAnchor);
+		private PartPlace GameLogIconPlace => ThumbnailConfiguration.PlaceOf(this._config.GameLogIconPlace, this._config.GameLogIconAnchor);
+		private PartPlace CycleGroupIndicatorPlace => ThumbnailConfiguration.PlaceOf(this._config.CycleGroupIndicatorPlace, this._config.CycleGroupIndicatorAnchor);
+
 		public void SetHighlight(bool forceSet = false)
 		{
 			SetHighlight(_config.EnableActiveClientHighlight && _config.IsHighlightShown(this.Title ?? ""), _config.ActiveClientHighlightThickness, _config.ActiveClientHighlightDashStyle, forceSet);
@@ -98,9 +106,9 @@ namespace EveOPreview.View
 			this.ApplyClientLabel();
 			this._overlay.EnableOverlayLabel((this.IsOverlayEnabled || this._placeholder) && this.Visible);
 			this._overlay.ShowStatusEvents(this._config.GameLogEnabled);
-			this._overlay.SetPropertiesOverlayLabel(_config.OverlayLabelFont, _config.OverlayLabelColor, _config.OverlayLabelOutlineColor, _config.OverlayLabelOutlineSize, _config.OverlayLabelAnchor);
-			this._overlay.SetPropertiesSystemNameLabel(_config.SystemNameLabelFont, _config.SystemNameLabelColor, _config.SystemNameLabelOutlineColor, _config.SystemNameLabelOutlineSize, _config.SystemNameLabelAnchor);
-			this._overlay.SetPropertiesClientLabel(_config.ClientLabelFont, _config.ClientLabelColor, _config.ClientLabelOutlineColor, _config.ClientLabelOutlineSize, _config.ClientLabelAnchor);
+			this._overlay.SetPropertiesOverlayLabel(_config.OverlayLabelFont, _config.OverlayLabelColor, _config.OverlayLabelOutlineColor, _config.OverlayLabelOutlineSize, this.OverlayLabelPlace);
+			this._overlay.SetPropertiesSystemNameLabel(_config.SystemNameLabelFont, _config.SystemNameLabelColor, _config.SystemNameLabelOutlineColor, _config.SystemNameLabelOutlineSize, this.SystemNameLabelPlace);
+			this._overlay.SetPropertiesClientLabel(_config.ClientLabelFont, _config.ClientLabelColor, _config.ClientLabelOutlineColor, _config.ClientLabelOutlineSize, this.ClientLabelPlace);
 			this._overlay.DropEndedMarkers();
 
 			return this._overlay.PaintVersion != this._overlayPaintedVersion;
@@ -224,9 +232,9 @@ namespace EveOPreview.View
 			this._isLocationChanged = false;
 			this._overlay.Size = overlaySize;
 
-			this._overlay.SetPropertiesOverlayLabel(_config.OverlayLabelFont, _config.OverlayLabelColor, _config.OverlayLabelOutlineColor, _config.OverlayLabelOutlineSize, _config.OverlayLabelAnchor);
-			this._overlay.SetPropertiesSystemNameLabel(_config.SystemNameLabelFont, _config.SystemNameLabelColor, _config.SystemNameLabelOutlineColor, _config.SystemNameLabelOutlineSize, _config.SystemNameLabelAnchor);
-			this._overlay.SetPropertiesClientLabel(_config.ClientLabelFont, _config.ClientLabelColor, _config.ClientLabelOutlineColor, _config.ClientLabelOutlineSize, _config.ClientLabelAnchor);
+			this._overlay.SetPropertiesOverlayLabel(_config.OverlayLabelFont, _config.OverlayLabelColor, _config.OverlayLabelOutlineColor, _config.OverlayLabelOutlineSize, this.OverlayLabelPlace);
+			this._overlay.SetPropertiesSystemNameLabel(_config.SystemNameLabelFont, _config.SystemNameLabelColor, _config.SystemNameLabelOutlineColor, _config.SystemNameLabelOutlineSize, this.SystemNameLabelPlace);
+			this._overlay.SetPropertiesClientLabel(_config.ClientLabelFont, _config.ClientLabelColor, _config.ClientLabelOutlineColor, _config.ClientLabelOutlineSize, this.ClientLabelPlace);
 
 			this._overlay.Location = overlayLocation;
 			if (!repaint && wasVisible && (this._overlay.PaintVersion == this._overlayPaintedVersion))
@@ -334,7 +342,7 @@ namespace EveOPreview.View
 		private MarkerStyle MarkerStyleNow()
 		{
 			// The character's own refused bleeds take theirs away; the Decloaked status bleeds through the Decloak effect
-			return new MarkerStyle(this._config.GameLogIconAnchor, this._config.GameLogIconSizePercent,
+			return new MarkerStyle(this.GameLogIconPlace, this._config.GameLogIconSizePercent,
 				StatusLooks.Of(this._config).WithoutBleeds(kind => this._config.IsBleedRefused(this.Title,
 					(kind == GameLogMarkerKind.DecloakEffect) ? nameof(GameLogFeature.Decloak) : ThumbnailView.FeatureNameOf(kind))));
 		}

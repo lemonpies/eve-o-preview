@@ -128,6 +128,59 @@ namespace EveOPreview.View
 			return crowded ?? new IconRowPlan(new Rectangle[0], false, Rectangle.Empty, count, size, firstPlace);
 		}
 
+		// The row at a place anywhere on the overlay (PartPlace). At one of the nine anchors it is the anchor's row above. At any other place
+		// the player put it there: the row stands at the share of its room, as far from the edge as an anchor's, and keeps off nothing (no
+		// corner it falls back to, no label it moves for). Its most urgent icon is at its left end left of the middle, at its right end from
+		// the middle on; more icons than the width holds end in the "+N" cell, as an anchor's row does
+		public static IconRowPlan IconRow(PartPlace place, int count, int width, int height, int borderWidth, int sizePercent, IReadOnlyList<Rectangle> labels)
+		{
+			PartPlace clamped = place.Clamp();
+			if (clamped.TryAsAnchor(out ZoomAnchor anchor))
+			{
+				return OverlayLayout.IconRow(anchor, count, width, height, borderWidth, sizePercent, labels);
+			}
+
+			ZoomAnchor nearest = clamped.NearestAnchor();
+			int size = IconSize(height, sizePercent);
+			int margin = IconMargin(borderWidth);
+			int room = width - (2 * margin);
+			int capacity = (room < size) ? 0 : (room + IconGap) / (size + IconGap);
+			if ((count <= 0) || (capacity == 0))
+			{
+				return new IconRowPlan(new Rectangle[0], false, Rectangle.Empty, Math.Max(count, 0), size, nearest);
+			}
+
+			bool all = capacity >= count;
+			int shown = all ? count : ((capacity >= 2) ? capacity - 1 : capacity);
+			bool hasMore = !all && (capacity >= 2);
+			int cells = shown + (hasMore ? 1 : 0);
+			int span = (cells * size) + ((cells - 1) * IconGap);
+			int left = OverlayLayout.FreeOffset(clamped.X, margin, width, span);
+			int top = OverlayLayout.FreeOffset(clamped.Y, margin, height, size);
+			bool fromRight = clamped.X >= 0.5;
+			Rectangle CellAt(int index) => new Rectangle(fromRight ? left + span - size - (index * (size + IconGap)) : left + (index * (size + IconGap)), top, size, size);
+			List<Rectangle> icons = new List<Rectangle>();
+			for (int i = 0; i < shown; i++)
+			{
+				icons.Add(CellAt(i));
+			}
+
+			return new IconRowPlan(icons, hasMore, hasMore ? CellAt(shown) : Rectangle.Empty, count - shown, size, nearest);
+		}
+
+		// Where a row at a place anywhere on the overlay stands (IconRow's), as one rectangle: empty when it shows nothing
+		public static Rectangle IconRowBounds(IconRowPlan plan)
+		{
+			Rectangle bounds = Rectangle.Empty;
+			IEnumerable<Rectangle> cells = plan.HasMore ? new List<Rectangle>(plan.Icons) { plan.More } : plan.Icons;
+			foreach (Rectangle cell in cells)
+			{
+				bounds = bounds.IsEmpty ? cell : Rectangle.Union(bounds, cell);
+			}
+
+			return bounds;
+		}
+
 		// The offered place an anchor stands for: W, E, N, C and S stay where they are, the corners stay; the corner a centred place falls
 		// back to is the one on its right and bottom side
 		public static ZoomAnchor IconCorner(ZoomAnchor anchor)

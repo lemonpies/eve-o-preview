@@ -111,6 +111,32 @@ namespace EveOPreview.View
 			return new LabelSpot(new Point(System.Math.Max(x, 0), System.Math.Max(y, 0)), horizontal, vertical);
 		}
 
+		// A label at a place anywhere on the overlay (PartPlace): at one of the nine anchors as LabelPlace puts it, at any other place the
+		// share of its room, margin in from the edge (its text side: the side of the middle it is on)
+		public static LabelSpot? LabelPlaceFree(PartPlace place, int width, int height, int labelWidth, int labelHeight, int margin)
+		{
+			PartPlace clamped = place.Clamp();
+			if (clamped.TryAsAnchor(out ZoomAnchor anchor))
+			{
+				return OverlayLayout.LabelPlace(anchor, width, height, labelWidth, labelHeight, margin);
+			}
+
+			Point origin = new Point(OverlayLayout.FreeOffset(clamped.X, margin, width, labelWidth), OverlayLayout.FreeOffset(clamped.Y, margin, height, labelHeight));
+			return new LabelSpot(origin, OverlayLayout.FreeSide(clamped.X), OverlayLayout.FreeSide(clamped.Y));
+		}
+
+		// Where a part length long stands along a side length long at a share of its room (PartPlace.Along), in whole px, never before the
+		// margin
+		public static int FreeOffset(double share, int margin, int length, int partLength)
+		{
+			return (int)System.Math.Floor(PartPlace.Along(share, margin, length, partLength));
+		}
+
+		private static LabelSide FreeSide(double share)
+		{
+			return (share < 0.5) ? LabelSide.Start : (share > 0.5) ? LabelSide.End : LabelSide.Middle;
+		}
+
 		// How far in from the overlay's edge a label sits (LabelPlace's margin)
 		public const int LabelMargin = 5;
 
@@ -158,6 +184,21 @@ namespace EveOPreview.View
 					// NE, and an anchor the profile has out of range
 					return new Point(width - size - margin, margin);
 			}
+		}
+
+		// The top left corner of the cycle group's X at a place anywhere on the overlay (PartPlace): at one of the nine anchors as above, at
+		// any other place the share of its room, as far in from the edge
+		public static Point CycleGroupIndicator(PartPlace place, int borderWidth, int width, int height)
+		{
+			PartPlace clamped = place.Clamp();
+			if (clamped.TryAsAnchor(out ZoomAnchor anchor))
+			{
+				return OverlayLayout.CycleGroupIndicator(anchor, borderWidth, width, height);
+			}
+
+			int margin = borderWidth + 4;
+			int size = System.Math.Min(System.Math.Min(height - margin, width - margin), 40);
+			return new Point(OverlayLayout.FreeOffset(clamped.X, margin, width, size), OverlayLayout.FreeOffset(clamped.Y, margin, height, size));
 		}
 	}
 }
