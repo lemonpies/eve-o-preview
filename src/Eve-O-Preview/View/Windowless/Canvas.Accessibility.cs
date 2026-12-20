@@ -99,7 +99,7 @@ namespace EveOPreview.View.Windowless
 			}
 
 			Control hidden = element.HiddenControl;
-			if (hidden != null)
+			if (hidden != null && (!element.OwnsHiddenControl || this.Controls.Contains(hidden)))
 			{
 				// A hosted old page keeps its own objects, unchanged (README section 6: exempt until its rebuild)
 				if (element.Kind != ElementKind.Host)

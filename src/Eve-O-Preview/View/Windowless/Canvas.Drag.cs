@@ -118,7 +118,8 @@ namespace EveOPreview.View.Windowless
 		/// <summary>
 		/// Paints a row's drag from the window painted once under it (the drop place and the lifted row painted live over it, then the window's
 		/// round edge, as PaintCanvas paints them): true where it did; false where no row is dragged on screen, a pass is due or the paint is
-		/// moved or scaled (a picture), and PaintCanvas paints as always
+		/// scaled, turned or moved by part of a px (a picture), and PaintCanvas paints as always. A paint moved by whole px is the window's own:
+		/// its double buffer for a part repaint (Invalidate of the drag's area) is that part's size, moved by the part's place
 		/// </summary>
 		private bool PaintDragFromScene(Graphics graphics, Rectangle clip)
 		{
@@ -130,7 +131,7 @@ namespace EveOPreview.View.Windowless
 
 			using (Matrix transform = graphics.Transform)
 			{
-				if (!transform.IsIdentity)
+				if (!Canvas.MovesByWholePx(transform))
 				{
 					return false;
 				}
@@ -174,6 +175,14 @@ namespace EveOPreview.View.Windowless
 			}
 
 			return true;
+		}
+
+		// A transform that only moves, by whole px: the window painted once is copied px for px under it
+		private static bool MovesByWholePx(Matrix transform)
+		{
+			float[] m = transform.Elements;
+			return Math.Abs(m[0] - 1f) < 0.0001f && Math.Abs(m[3] - 1f) < 0.0001f && m[1] == 0f && m[2] == 0f
+				&& Math.Abs(m[4] - (float)Math.Round(m[4])) < 0.0001f && Math.Abs(m[5] - (float)Math.Round(m[5])) < 0.0001f;
 		}
 
 		// Repaints a logical area with the paint margin (nothing off screen, nor while a due pass will repaint everything)
