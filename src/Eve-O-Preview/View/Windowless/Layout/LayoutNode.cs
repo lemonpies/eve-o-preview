@@ -103,6 +103,8 @@ namespace EveOPreview.View.Windowless.Layout
 					break;
 				case "row" when data.Scroll:
 				case "column" when data.Scroll:
+				// a frame whose table body scrolls beside the bar it draws as boxes (07's wizard .igrid.has-sb) keeps its drawn viewport too
+				case "row" when data.Children.Any(PageFromData.ScrollsBesideBoxBar):
 					node = new ScrollAreaNode(data);
 					break;
 				case "row":

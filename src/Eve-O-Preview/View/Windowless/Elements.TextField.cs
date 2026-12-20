@@ -176,7 +176,7 @@ namespace EveOPreview.View.Windowless
 			(float roomLeft, float roomRight) = this.TextRoom;
 			int left = PaintContext.ToDevice(roomLeft, scale);
 			int height = Math.Min(device.Height, this._box.PreferredHeight);
-			this._box.Bounds = new Rectangle(left, device.Top + ((device.Height - height) / 2), Math.Max(1, PaintContext.ToDevice(roomRight, scale) - left), Math.Max(1, height));
+			Element.PlaceAt(this._box, new Rectangle(left, device.Top + ((device.Height - height) / 2), Math.Max(1, PaintContext.ToDevice(roomRight, scale) - left), Math.Max(1, height)));
 		}
 
 		private void ShowCaretNow()

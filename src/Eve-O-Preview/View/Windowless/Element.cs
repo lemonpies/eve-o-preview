@@ -735,6 +735,15 @@ namespace EveOPreview.View.Windowless
 		/// </summary>
 		public void MoveTo(RectangleF target)
 		{
+			this.MoveTo(target, true);
+		}
+
+		/// <summary>
+		/// MoveTo, the canvas's real controls put in place after it (layoutHidden) or not: a body moving all its children at once places them
+		/// once after the last (ScrollBoxElement.ScrollTo)
+		/// </summary>
+		internal void MoveTo(RectangleF target, bool layoutHidden)
+		{
 			float dx = target.X - this._bounds.X;
 			float dy = target.Y - this._bounds.Y;
 			bool shifts = dx != 0f || dy != 0f;
@@ -762,7 +771,10 @@ namespace EveOPreview.View.Windowless
 				element.BoundsChanged();
 			}
 
-			this.Canvas?.LayoutHiddenControls();
+			if (layoutHidden)
+			{
+				this.Canvas?.LayoutHiddenControls();
+			}
 		}
 
 		/// <summary>Puts a child at another place in the order (its reading order and its place in a list).</summary>
@@ -815,7 +827,16 @@ namespace EveOPreview.View.Windowless
 		/// <summary>Puts the element's real control in place, the element's bounds in device px at a scale (default: the whole bounds).</summary>
 		internal virtual void PlaceControl(Control control, Rectangle device, float scale)
 		{
-			control.Bounds = device;
+			Element.PlaceAt(control, device);
+		}
+
+		/// <summary>A real control put at its bounds; one already there is left alone (no window move for a box that didn't move).</summary>
+		internal static void PlaceAt(Control control, Rectangle bounds)
+		{
+			if (control.Bounds != bounds)
+			{
+				control.Bounds = bounds;
+			}
 		}
 
 		protected virtual void Attached()

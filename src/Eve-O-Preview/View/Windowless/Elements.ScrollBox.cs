@@ -60,18 +60,22 @@ namespace EveOPreview.View.Windowless
 			float move = this._applied - next;
 			if (Math.Abs(move) > 0.001f)
 			{
+				// Every child moved first, the real controls inside them put in place once after the last
 				foreach (Element child in this.Children.ToList())
 				{
 					RectangleF b = child.Bounds;
-					child.MoveTo(new RectangleF(b.X, b.Y + move, b.Width, b.Height));
+					child.MoveTo(new RectangleF(b.X, b.Y + move, b.Width, b.Height), false);
 				}
+
+				this.Canvas?.LayoutHiddenControls();
 			}
 
 			this._applied = next;
 			if (Math.Abs(next - this._scroll) > 0.001f || Math.Abs(move) > 0.001f)
 			{
 				this._scroll = next;
-				this.Canvas?.Invalidate();
+				// Only the body repaints (it shows its children inside it only); its bar repaints itself as it hears of the scroll
+				this.Invalidate();
 				this.Scrolled?.Invoke(this, EventArgs.Empty);
 			}
 		}
@@ -157,8 +161,45 @@ namespace EveOPreview.View.Windowless
 			{
 				this._drawnFull = false;
 				this._drawnAsRecorded = false;
+				this.FollowBoxes();
 				this.Invalidate();
 			};
+		}
+
+		/// <summary>The end of a bar's name over a scroll bar drawn as boxes (OverBoxes): the gutter's name and this.</summary>
+		internal const string OverBoxesSuffix = "~bar";
+
+		/// <summary>
+		/// The gutter box of a scroll bar its frame draws as boxes of its own (07's wizard tables: .sb-v with its .sb-thumb; PageFromData), or
+		/// null. Set, the bar stands over the gutter after each layout and shows only while its body's rows run past it, drawing the track and
+		/// the thumb by the scroll over the boxes; while nothing scrolls it is hidden, and the boxes show as drawn
+		/// </summary>
+		internal Element OverBoxes { get; set; }
+
+		// Over a bar drawn as boxes: the gutter's place, shown while the body scrolls
+		private void FollowBoxes()
+		{
+			if (this.OverBoxes == null)
+			{
+				return;
+			}
+
+			if (this.Bounds != this.OverBoxes.Bounds)
+			{
+				this.Bounds = this.OverBoxes.Bounds;
+			}
+
+			bool scrolls = this._body.MaxScroll > 0f;
+			if (this.Visible != scrolls)
+			{
+				this.Visible = scrolls;
+			}
+		}
+
+		internal override void LaidOut()
+		{
+			base.LaidOut();
+			this.FollowBoxes();
 		}
 
 		/// <summary>
@@ -253,6 +294,12 @@ namespace EveOPreview.View.Windowless
 			{
 				float max = this._body.MaxScroll;
 				RectangleF b = this.Bounds;
+				if (max <= 0f && this.OverBoxes != null)
+				{
+					// the boxes under it show the bar as drawn
+					return RectangleF.Empty;
+				}
+
 				if (max <= 0f || (this._drawnFull && this.FullAtRestGap.HasValue))
 				{
 					return this.FullAtRestGap is float gap

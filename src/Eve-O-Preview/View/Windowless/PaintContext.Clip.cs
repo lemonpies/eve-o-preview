@@ -1,8 +1,10 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
+using System.Linq;
 using System.Runtime.InteropServices;
 
 namespace EveOPreview.View.Windowless
@@ -48,6 +50,12 @@ namespace EveOPreview.View.Windowless
 		{
 			this._parent = parent;
 		}
+
+		/// <summary>
+		/// Test seam: whether a rounded clip's px are kept once worked out for its place inside a px, size and corners (false: worked out on
+		/// every paint, as before; both cover the same px by the same parts)
+		/// </summary>
+		internal static bool KeepsClipShapes { get; set; } = true;
 
 		/// <summary>The paint pass this context belongs to: itself, or for a rounded clip's corner layer the context that clipped.</summary>
 		internal PaintContext Root => this._parent?.Root ?? this;
@@ -177,13 +185,31 @@ namespace EveOPreview.View.Windowless
 			}
 		}
 
-		// The px a rounded rectangle covers on the surface (device px after the Graphics' transform): whole, or in part with the part covered
+		// The px a rounded rectangle covers on the surface (device px after the Graphics' transform): whole, or in part with the part covered.
+		// The shape's px are worked out once for its place inside a px, its size and its corners (Shape, kept in Shapes) and moved by whole px
+		// to where it stands: every paint of a rounded clip took 256 samples a corner px before
 		private sealed class ClipMask
 		{
-			private readonly List<Rectangle> _full = new List<Rectangle>();
-			private readonly List<Rectangle> _any = new List<Rectangle>();
+			// Kept at most this many shapes; past it they are worked out again
+			private const int KeptShapes = 256;
 
-			public List<Corner> Corners { get; } = new List<Corner>();
+			// The shapes worked out, by their device rectangle and corner radii
+			private static readonly ConcurrentDictionary<(float Left, float Top, float Right, float Bottom, float Rx, float Ry), Shape> Shapes =
+				new ConcurrentDictionary<(float Left, float Top, float Right, float Bottom, float Rx, float Ry), Shape>();
+
+			private readonly Shape _shape;
+			private readonly int _dx;
+			private readonly int _dy;
+
+			private ClipMask(Shape shape, int dx, int dy)
+			{
+				this._shape = shape;
+				this._dx = dx;
+				this._dy = dy;
+				this.Corners = shape.Corners.Select(c => new Corner(c.Parts, c.Box, dx, dy)).ToList();
+			}
+
+			public List<Corner> Corners { get; }
 
 			public static ClipMask Of(RoundedClip clip, Matrix world)
 			{
@@ -199,115 +225,165 @@ namespace EveOPreview.View.Windowless
 				float d = Math.Min(2f * Math.Max(0, clip.Radius), Math.Min(clip.Shape.Width, clip.Shape.Height));
 				float rx = d * m[0] / 2f;
 				float ry = d * m[3] / 2f;
-				ClipMask mask = new ClipMask();
 				if (s.Width <= 0f || s.Height <= 0f)
 				{
+					return new ClipMask(Shape.None, 0, 0);
+				}
+
+				if (!PaintContext.KeepsClipShapes)
+				{
+					return new ClipMask(Shape.Build(s, rx, ry), 0, 0);
+				}
+
+				(float Left, float Top, float Right, float Bottom, float Rx, float Ry) key = (s.Left, s.Top, s.Right, s.Bottom, rx, ry);
+				if (!ClipMask.Shapes.TryGetValue(key, out Shape shape))
+				{
+					shape = Shape.Build(s, rx, ry);
+					if (ClipMask.Shapes.Count >= KeptShapes)
+					{
+						ClipMask.Shapes.Clear();
+					}
+
+					ClipMask.Shapes[key] = shape;
+				}
+
+				return new ClipMask(shape, 0, 0);
+			}
+
+			// One rounded rectangle's px at the place it was worked out at: whole, at all, and in part per corner (immutable once built)
+			private sealed class Shape
+			{
+				public static readonly Shape None = new Shape();
+
+				public List<Rectangle> Full { get; } = new List<Rectangle>();
+
+				public List<Rectangle> Any { get; } = new List<Rectangle>();
+
+				public List<(Dictionary<Point, float> Parts, Rectangle Box)> Corners { get; } = new List<(Dictionary<Point, float> Parts, Rectangle Box)>();
+
+				public static Shape Build(RectangleF s, float rx, float ry)
+				{
+					Shape mask = new Shape();
+
+					int top = (int)Math.Floor(s.Top);
+					int bottom = (int)Math.Ceiling(s.Bottom);
+					int left = (int)Math.Floor(s.Left);
+					int right = (int)Math.Ceiling(s.Right);
+					// The columns a row's coverage can change in: the left and the right corner's, and the px the straight sides cut
+					int leftEnd = Math.Min(right, (int)Math.Ceiling(s.Left + rx) + 1);
+					int rightStart = Math.Max(leftEnd, (int)Math.Floor(s.Right - rx) - 1);
+					Dictionary<int, Dictionary<Point, float>> quarters = new Dictionary<int, Dictionary<Point, float>>();
+					(int Full0, int Full1, int Any0, int Any1) run = (0, 0, 0, 0);
+					int runTop = top;
+					for (int y = top; y <= bottom; y++)
+					{
+						(int, int, int, int) row = (0, 0, 0, 0);
+						if (y < bottom)
+						{
+							int full0 = int.MaxValue, full1 = int.MinValue, any0 = int.MaxValue, any1 = int.MinValue;
+							void Take(int x, float c)
+							{
+								if (c <= 0f)
+								{
+									return;
+								}
+
+								any0 = Math.Min(any0, x);
+								any1 = Math.Max(any1, x + 1);
+								if (c >= 1f)
+								{
+									full0 = Math.Min(full0, x);
+									full1 = Math.Max(full1, x + 1);
+									return;
+								}
+
+								int quarter = (x + 0.5f < (s.Left + s.Right) / 2f ? 0 : 1) + (y + 0.5f < (s.Top + s.Bottom) / 2f ? 0 : 2);
+								if (!quarters.TryGetValue(quarter, out Dictionary<Point, float> part))
+								{
+									quarters[quarter] = part = new Dictionary<Point, float>();
+								}
+
+								part[new Point(x, y)] = c;
+							}
+
+							for (int x = left; x < leftEnd; x++)
+							{
+								Take(x, ClipMask.Coverage(x, y, s, rx, ry));
+							}
+
+							for (int x = Math.Max(leftEnd, rightStart); x < right; x++)
+							{
+								Take(x, ClipMask.Coverage(x, y, s, rx, ry));
+							}
+
+							// The middle: as one px of it (the straight sides only)
+							if (rightStart > leftEnd)
+							{
+								float c = ClipMask.Coverage(leftEnd, y, s, rx, ry);
+								if (c >= 1f)
+								{
+									full0 = Math.Min(full0, leftEnd);
+									full1 = Math.Max(full1, rightStart);
+								}
+
+								for (int x = leftEnd; c > 0f && c < 1f && x < rightStart; x++)
+								{
+									Take(x, c);
+								}
+
+								if (c > 0f)
+								{
+									any0 = Math.Min(any0, leftEnd);
+									any1 = Math.Max(any1, rightStart);
+								}
+							}
+
+							row = (full0 < full1 ? full0 : 0, full0 < full1 ? full1 : 0, any0 < any1 ? any0 : 0, any0 < any1 ? any1 : 0);
+						}
+
+						// Rows alike make one rectangle
+						if (y == bottom || !row.Equals(run))
+						{
+							if (y > runTop)
+							{
+								if (run.Full1 > run.Full0)
+								{
+									mask.Full.Add(Rectangle.FromLTRB(run.Full0, runTop, run.Full1, y));
+								}
+
+								if (run.Any1 > run.Any0)
+								{
+									mask.Any.Add(Rectangle.FromLTRB(run.Any0, runTop, run.Any1, y));
+								}
+							}
+
+							run = row;
+							runTop = y;
+						}
+					}
+
+					foreach (Dictionary<Point, float> part in quarters.Values)
+					{
+						mask.Corners.Add((part, Shape.BoxOf(part)));
+					}
+
 					return mask;
 				}
 
-				int top = (int)Math.Floor(s.Top);
-				int bottom = (int)Math.Ceiling(s.Bottom);
-				int left = (int)Math.Floor(s.Left);
-				int right = (int)Math.Ceiling(s.Right);
-				// The columns a row's coverage can change in: the left and the right corner's, and the px the straight sides cut
-				int leftEnd = Math.Min(right, (int)Math.Ceiling(s.Left + rx) + 1);
-				int rightStart = Math.Max(leftEnd, (int)Math.Floor(s.Right - rx) - 1);
-				Dictionary<int, Dictionary<Point, float>> quarters = new Dictionary<int, Dictionary<Point, float>>();
-				(int Full0, int Full1, int Any0, int Any1) run = (0, 0, 0, 0);
-				int runTop = top;
-				for (int y = top; y <= bottom; y++)
+				// The box round a corner's px
+				private static Rectangle BoxOf(Dictionary<Point, float> parts)
 				{
-					(int, int, int, int) row = (0, 0, 0, 0);
-					if (y < bottom)
+					int left = int.MaxValue, top = int.MaxValue, right = int.MinValue, bottom = int.MinValue;
+					foreach (Point p in parts.Keys)
 					{
-						int full0 = int.MaxValue, full1 = int.MinValue, any0 = int.MaxValue, any1 = int.MinValue;
-						void Take(int x, float c)
-						{
-							if (c <= 0f)
-							{
-								return;
-							}
-
-							any0 = Math.Min(any0, x);
-							any1 = Math.Max(any1, x + 1);
-							if (c >= 1f)
-							{
-								full0 = Math.Min(full0, x);
-								full1 = Math.Max(full1, x + 1);
-								return;
-							}
-
-							int quarter = (x + 0.5f < (s.Left + s.Right) / 2f ? 0 : 1) + (y + 0.5f < (s.Top + s.Bottom) / 2f ? 0 : 2);
-							if (!quarters.TryGetValue(quarter, out Dictionary<Point, float> part))
-							{
-								quarters[quarter] = part = new Dictionary<Point, float>();
-							}
-
-							part[new Point(x, y)] = c;
-						}
-
-						for (int x = left; x < leftEnd; x++)
-						{
-							Take(x, ClipMask.Coverage(x, y, s, rx, ry));
-						}
-
-						for (int x = Math.Max(leftEnd, rightStart); x < right; x++)
-						{
-							Take(x, ClipMask.Coverage(x, y, s, rx, ry));
-						}
-
-						// The middle: as one px of it (the straight sides only)
-						if (rightStart > leftEnd)
-						{
-							float c = ClipMask.Coverage(leftEnd, y, s, rx, ry);
-							if (c >= 1f)
-							{
-								full0 = Math.Min(full0, leftEnd);
-								full1 = Math.Max(full1, rightStart);
-							}
-
-							for (int x = leftEnd; c > 0f && c < 1f && x < rightStart; x++)
-							{
-								Take(x, c);
-							}
-
-							if (c > 0f)
-							{
-								any0 = Math.Min(any0, leftEnd);
-								any1 = Math.Max(any1, rightStart);
-							}
-						}
-
-						row = (full0 < full1 ? full0 : 0, full0 < full1 ? full1 : 0, any0 < any1 ? any0 : 0, any0 < any1 ? any1 : 0);
+						left = Math.Min(left, p.X);
+						top = Math.Min(top, p.Y);
+						right = Math.Max(right, p.X + 1);
+						bottom = Math.Max(bottom, p.Y + 1);
 					}
 
-					// Rows alike make one rectangle
-					if (y == bottom || !row.Equals(run))
-					{
-						if (y > runTop)
-						{
-							if (run.Full1 > run.Full0)
-							{
-								mask._full.Add(Rectangle.FromLTRB(run.Full0, runTop, run.Full1, y));
-							}
-
-							if (run.Any1 > run.Any0)
-							{
-								mask._any.Add(Rectangle.FromLTRB(run.Any0, runTop, run.Any1, y));
-							}
-						}
-
-						run = row;
-						runTop = y;
-					}
+					return Rectangle.FromLTRB(left, top, right, bottom);
 				}
-
-				foreach (Dictionary<Point, float> part in quarters.Values)
-				{
-					mask.Corners.Add(new Corner(part));
-				}
-
-				return mask;
 			}
 
 			// The part of the px at (x, y) inside the rounded rectangle s with corner radii rx, ry
@@ -359,28 +435,28 @@ namespace EveOPreview.View.Windowless
 			/// <summary>The px covered whole, in the Graphics' world coordinates.</summary>
 			public Region Full(Matrix world)
 			{
-				return ClipMask.RegionOf(this._full, world);
+				return ClipMask.RegionOf(this._shape.Full, this._dx, this._dy, world);
 			}
 
 			/// <summary>The px covered at all, in the Graphics' world coordinates.</summary>
 			public Region Any(Matrix world)
 			{
-				return ClipMask.RegionOf(this._any, world);
+				return ClipMask.RegionOf(this._shape.Any, this._dx, this._dy, world);
 			}
 
 			/// <summary>The px covered in part, in the Graphics' world coordinates.</summary>
 			public Region Partial(Matrix world)
 			{
 				List<Rectangle> px = new List<Rectangle>();
-				foreach (Corner corner in this.Corners)
+				foreach ((Dictionary<Point, float> parts, Rectangle _) in this._shape.Corners)
 				{
-					foreach (Point p in corner.Parts.Keys)
+					foreach (Point p in parts.Keys)
 					{
 						px.Add(new Rectangle(p, new Size(1, 1)));
 					}
 				}
 
-				return ClipMask.RegionOf(px, world);
+				return ClipMask.RegionOf(px, this._dx, this._dy, world);
 			}
 
 			public static Rectangle ToWorld(Rectangle surface, Matrix world)
@@ -404,7 +480,7 @@ namespace EveOPreview.View.Windowless
 					{
 						for (int x = 0; x < layer.Width; x++)
 						{
-							float kept = corner.Parts.TryGetValue(new Point(box.X + x, box.Y + y), out float c) ? (mode == CombineMode.Intersect ? c : 1f - c) : 0f;
+							float kept = corner.TryPart(box.X + x, box.Y + y, out float c) ? (mode == CombineMode.Intersect ? c : 1f - c) : 0f;
 							int at = (y * data.Stride) + (x * 4);
 							for (int b = 0; b < 4; b++)
 							{
@@ -421,12 +497,13 @@ namespace EveOPreview.View.Windowless
 				}
 			}
 
-			private static Region RegionOf(List<Rectangle> surface, Matrix world)
+			// Rectangles moved by whole px (dx, dy) onto the surface, as one region in the Graphics' world coordinates
+			private static Region RegionOf(List<Rectangle> surface, int dx, int dy, Matrix world)
 			{
 				Region region = new Region(Rectangle.Empty);
 				foreach (Rectangle r in surface)
 				{
-					region.Union(r);
+					region.Union(new Rectangle(r.X + dx, r.Y + dy, r.Width, r.Height));
 				}
 
 				using (Matrix back = world.Clone())
@@ -441,24 +518,26 @@ namespace EveOPreview.View.Windowless
 			/// <summary>One corner's px covered in part (a quarter of the shape), with its box on the surface.</summary>
 			public sealed class Corner
 			{
-				public Corner(Dictionary<Point, float> parts)
-				{
-					this.Parts = parts;
-					int left = int.MaxValue, top = int.MaxValue, right = int.MinValue, bottom = int.MinValue;
-					foreach (Point p in parts.Keys)
-					{
-						left = Math.Min(left, p.X);
-						top = Math.Min(top, p.Y);
-						right = Math.Max(right, p.X + 1);
-						bottom = Math.Max(bottom, p.Y + 1);
-					}
+				// The px covered in part where the shape was worked out, and the whole px it is moved by onto the surface
+				private readonly Dictionary<Point, float> _parts;
+				private readonly int _dx;
+				private readonly int _dy;
 
-					this.Box = Rectangle.FromLTRB(left, top, right, bottom);
+				public Corner(Dictionary<Point, float> parts, Rectangle box, int dx, int dy)
+				{
+					this._parts = parts;
+					this._dx = dx;
+					this._dy = dy;
+					this.Box = new Rectangle(box.X + dx, box.Y + dy, box.Width, box.Height);
 				}
 
-				public Dictionary<Point, float> Parts { get; }
-
 				public Rectangle Box { get; }
+
+				/// <summary>The part covered of the surface's px at (x, y), where the corner covers it in part.</summary>
+				public bool TryPart(int x, int y, out float covered)
+				{
+					return this._parts.TryGetValue(new Point(x - this._dx, y - this._dy), out covered);
+				}
 			}
 		}
 	}

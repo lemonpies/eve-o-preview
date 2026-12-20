@@ -337,6 +337,7 @@ namespace EveOPreview.View.Windowless
 		protected override void OnResize(EventArgs e)
 		{
 			base.OnResize(e);
+			this.DropDragScene();
 			if (!this.LaysOutAtOwnSize)
 			{
 				this.LayOut();
@@ -424,6 +425,8 @@ namespace EveOPreview.View.Windowless
 		// The pass itself: at the canvas's logical size (at least the view's), in its language
 		private void LayOutNow()
 		{
+			// The elements move: a drag's window painted once under it is painted again
+			this.DropDragScene();
 			if (this._layoutView == null)
 			{
 				return;

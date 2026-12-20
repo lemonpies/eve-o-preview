@@ -200,6 +200,12 @@ namespace EveOPreview.View.Windowless
 		{
 			ElementData gutter = PageFromData.DrawnParts(data).FirstOrDefault(d => PageFromData.HasClass(d, "vsb"));
 			ElementData thumb = gutter == null ? null : PageFromData.DrawnParts(data).FirstOrDefault(d => PageFromData.HasClass(d, "thumb"));
+			if (thumb == null && PageFromData.BoxBarOf(data) is { } boxBar)
+			{
+				PageFromData.AddBarOverBoxes(parent, data, built, boxBar.Gutter, boxBar.Thumb);
+				return;
+			}
+
 			ElementData body = data.Descendants().FirstOrDefault(d => d.ScrollPastCeiling || PageFromData.ScrollsInFrame(d));
 			if (thumb == null || body == null || !(built.Elements.TryGetValue(body.Key, out Element made) && made is ScrollBoxElement scroll))
 			{
@@ -246,10 +252,59 @@ namespace EveOPreview.View.Windowless
 		internal static bool ScrollsInFrame(ElementData data)
 		{
 			ElementData list = data.Parent;
-			return data.Clip && list != null && list.Scroll && list.Kind == nameof(ElementKind.ListBox)
+			return PageFromData.ScrollsBesideBoxBar(data) || (data.Clip && list != null && list.Scroll && list.Kind == nameof(ElementKind.ListBox)
 				&& !list.Descendants().Any(d => d.Kind == nameof(ElementKind.ListRow))
 				&& PageFromData.DrawnParts(list).Any(d => PageFromData.HasClass(d, "vsb"))
-				&& PageFromData.DrawnParts(list).Any(d => PageFromData.HasClass(d, "thumb"));
+				&& PageFromData.DrawnParts(list).Any(d => PageFromData.HasClass(d, "thumb")));
+		}
+
+		/// <summary>
+		/// The setup wizard's framed table body (07's wizard-2 and wizard-3: .igrid.has-sb .igrid-scroll, the table in it): the frame draws its
+		/// scroll bar as boxes of its own beside the body (.sb-v with its .sb-thumb, BoxBarOf), so the body scrolls in the frame as a
+		/// ScrollBoxElement, held at its drawn height (FloorFlow), and the frame keeps its drawn viewport (LayoutNode: a ScrollAreaNode)
+		/// </summary>
+		internal static bool ScrollsBesideBoxBar(ElementData data)
+		{
+			ElementData frame = data.Parent;
+			return data.Clip && frame != null && PageFromData.HasClass(data, "igrid-scroll") && PageFromData.HasClass(frame, "has-sb")
+				&& PageFromData.BoxBarOf(frame) != null;
+		}
+
+		// The scroll bar a frame draws as boxes of its own (07's .igrid.has-sb: its .sb-v gutter and the .sb-thumb in it), or null
+		private static (ElementData Gutter, ElementData Thumb)? BoxBarOf(ElementData frame)
+		{
+			if (!PageFromData.HasClass(frame, "has-sb"))
+			{
+				return null;
+			}
+
+			ElementData gutter = frame.Children.FirstOrDefault(c => c.DrawnBy == null && PageFromData.HasClass(c, "sb-v"));
+			ElementData thumb = gutter?.Children.FirstOrDefault(c => c.DrawnBy == null && PageFromData.HasClass(c, "sb-thumb"));
+			return thumb == null ? null : (gutter, thumb);
+		}
+
+		/// <summary>
+		/// The live bar over a scroll bar a frame draws as boxes (BoxBarOf): the boxes stay as built and drawn, and while the body's rows run past
+		/// it a ScrollBarElement over the gutter draws the track and the thumb by the scroll (as long as the drawn thumb), takes the thumb's drag,
+		/// a press beside it and the wheel (ScrollBarElement.OverBoxes). While nothing scrolls it is hidden: the boxes show as drawn
+		/// </summary>
+		private static void AddBarOverBoxes(Element parent, ElementData data, Built built, ElementData gutter, ElementData thumb)
+		{
+			ElementData body = data.Children.FirstOrDefault(PageFromData.ScrollsBesideBoxBar);
+			if (body == null || !(built.Elements.TryGetValue(body.Key, out Element made) && made is ScrollBoxElement scroll)
+				|| !built.Elements.TryGetValue(gutter.Key, out Element boxes))
+			{
+				return;
+			}
+
+			(float Left, float Inset, float Width, float Length, float Radius, float? FullAtRestGap) drawn = PageFromData.ThumbOf(gutter, thumb);
+			ScrollBarElement bar = new ScrollBarElement(gutter.Name + ScrollBarElement.OverBoxesSuffix, scroll, PageFromData.TokenOf(gutter, "fill") ?? Token.ScrollTrack, null,
+				PageFromData.TokenOf(thumb, "fill") ?? Token.ScrollThumb, drawn.Left, drawn.Inset, drawn.Width, drawn.Length, drawn.Radius)
+			{
+				OverBoxes = boxes,
+			};
+
+			parent.Add(bar);
 		}
 
 		/// <summary>
