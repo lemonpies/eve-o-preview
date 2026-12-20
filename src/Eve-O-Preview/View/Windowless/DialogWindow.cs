@@ -239,19 +239,37 @@ namespace EveOPreview.View.Windowless
 		[ThreadStatic]
 		private static Func<DialogWindow, IWin32Window, DialogResult> _showHook;
 
+		/// <summary>
+		/// How many dialogs are open modally (ShowOver, under ShowHook too) on this thread: the settings window counts them as modal over it
+		/// (MainForm.ModalWindowOpen), so the tray menu and the profile hotkeys switch no profile under one (1265a). Per thread, as ShowHook is
+		/// </summary>
+		internal static int OpenModalCount => DialogWindow._openModal;
+
+		[ThreadStatic]
+		private static int _openModal;
+
 		/// <summary>Shows the dialog modally over its owner window and gives its answer (Answer); a page shows every engine dialog through here.</summary>
 		public DialogResult ShowOver(IWin32Window owner)
 		{
 			this.StayOverTopMostOwner(owner);
 			Func<DialogWindow, IWin32Window, DialogResult> hook = DialogWindow.ShowHook;
-			if (hook != null)
+			DialogWindow._openModal++;
+			try
 			{
-				this.Answer = hook(this, owner);
+				if (hook != null)
+				{
+					this.Answer = hook(this, owner);
+					return this.Answer;
+				}
+
+				this.ShowDialog(owner);
 				return this.Answer;
 			}
-
-			this.ShowDialog(owner);
-			return this.Answer;
+			finally
+			{
+				// Closed, or the show threw: never counted open after it
+				DialogWindow._openModal--;
+			}
 		}
 
 		/// <summary>

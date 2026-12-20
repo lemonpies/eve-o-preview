@@ -147,7 +147,7 @@ namespace EveOPreview.View
 		// Step 1 shows the preferences the window keeps while it shows
 		private void ShowWelcomeValues()
 		{
-			this._wizardWelcome?.ShowValues(this._language, this._currentTheme, this._checkForUpdates, this._wizardState?.DisableGameLogFeatures ?? false);
+			this._wizardWelcome?.ShowValues(this.ShownLanguage, this._currentTheme, this._checkForUpdates, this._wizardState?.DisableGameLogFeatures ?? false);
 		}
 
 		// A step was built: its page is bound with the window's binders and shows what the window keeps

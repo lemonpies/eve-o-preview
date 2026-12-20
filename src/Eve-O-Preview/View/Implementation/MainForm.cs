@@ -47,9 +47,17 @@ namespace EveOPreview.View
 			get => this._language;
 			set
 			{
-				// A code that is not in the language list in any case is not taken (as before, when the combo kept its selection). The list's
-				// own code is stored, as SetLanguage matches ignoring case and keeps it: "de-de" in a profile shows as "de-DE"
-				string canonical = (value == null) ? null : LocalizationExtensions.GetLanguages().Find(code => string.Equals(code, value, StringComparison.OrdinalIgnoreCase));
+				// The list's own code is stored, as SetLanguage matches ignoring case and keeps it: "de-de" in a profile shows as "de-DE". A code
+				// that is not in the list in any case is not taken once the window has a language. No code (a profile without one), or an unknown
+				// one while the window has none yet, is English, the language LocalizationExtensions.SetLanguage shows for it: the Setup page and
+				// Step 1 show the language the texts are in from their first open (1265a)
+				List<string> languages = LocalizationExtensions.GetLanguages();
+				string canonical = string.IsNullOrEmpty(value) ? null : languages.Find(code => string.Equals(code, value, StringComparison.OrdinalIgnoreCase));
+				if ((canonical == null) && (string.IsNullOrEmpty(value) || string.IsNullOrEmpty(this._language)))
+				{
+					canonical = languages.Find(code => string.Equals(code, Windowless.Layout.LayoutPass.English, StringComparison.OrdinalIgnoreCase)) ?? Windowless.Layout.LayoutPass.English;
+				}
+
 				if ((canonical == null) || (canonical == this._language))
 				{
 					return;

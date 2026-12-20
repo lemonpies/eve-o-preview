@@ -147,7 +147,7 @@ namespace EveOPreview.View
 
 			page.Quietly(() =>
 			{
-				int language = SetupPage.Languages.ToList().FindIndex(code => string.Equals(code, this._language, StringComparison.OrdinalIgnoreCase));
+				int language = SetupPage.Languages.ToList().FindIndex(code => string.Equals(code, this.ShownLanguage, StringComparison.OrdinalIgnoreCase));
 				if (language >= 0)
 				{
 					page.LanguageValue = language;
@@ -163,6 +163,10 @@ namespace EveOPreview.View
 			page.ShowStorage(this._storageSource);
 			page.ShowDebugMode(this._debugModeOn, this._logFiles, this._logFolderBytes);
 		}
+
+		// The language the Setup page and Step 1 show: the window's, or before one is set (the page built before the profile is read) the
+		// language the texts are in
+		private string ShownLanguage => string.IsNullOrEmpty(this._language) ? LocalizationExtensions.CurrentLanguage : this._language;
 
 		// The language was set, by a pick on the page, by the presenter (a profile was switched to) or by the wizard: saved with the other app
 		// settings, and applied to the window's texts

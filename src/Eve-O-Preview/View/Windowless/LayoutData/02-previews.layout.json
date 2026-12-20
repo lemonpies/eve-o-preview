@@ -2,7 +2,7 @@
  "format": 1,
  "page": "02-previews",
  "source": "02-previews-redesign.html",
- "sha256": "a048440c6113a7cf9a0c92b8040c0bf79ba381bbc18df192073566570e739d29",
+ "sha256": "8bc03b5d29fd24e71cf94d15862e608f9256bea85874a24b383f8f2188a1a529",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -1798,16 +1798,18 @@
                         ]
                        },
                        {
-                        "name": "span",
-                        "id": "span",
+                        "name": "dlg-note",
+                        "id": "dlg-note",
                         "kind": "Label",
                         "layout": "icon",
                         "box": [262, 168.28, 6.83, 13.42],
                         "pw": [0, 0.0, 0.0, 0.0],
                         "ph": [0, 0.0, 0.0, 0.0],
+                        "row": ".frow .dlg-note",
+                        "cls": "dlg-note",
                         "icon": "Cross",
                         "tokens": {
-                         "text": "PreviewsFrowText"
+                         "text": "PreviewsFrowDlgNoteText"
                         }
                        },
                        {
@@ -15542,16 +15544,18 @@
           "minH": "22px",
           "children": [
            {
-            "name": "span:c69e1cca49",
-            "id": "span:c69e1cca49",
+            "name": "dlg-lbl:c69e1cca49",
+            "id": "dlg-lbl:c69e1cca49",
             "kind": "Label",
             "layout": "text",
             "box": [13, 67.08, 132, 13.42],
             "pw": [0, 0.0, 0, 0.0],
             "ph": [0, 0.0, 0, 0.0],
+            "row": ".frow .dlg-lbl",
+            "cls": "dlg-lbl",
             "specW": "132px",
             "tokens": {
-             "text": "PreviewsFrow2Text"
+             "text": "PopupText"
             },
             "text": {
              "key": "c69e1cca49",
@@ -15579,7 +15583,7 @@
              "anchor": "left"
             },
             "growth": "D1",
-            "group": "dlg:"
+            "group": "dlg:dlg-lbl"
            },
            {
             "name": "num#0",
@@ -15689,16 +15693,18 @@
           "minH": "22px",
           "children": [
            {
-            "name": "span:ba23834b57",
-            "id": "span:ba23834b57",
+            "name": "dlg-lbl:ba23834b57",
+            "id": "dlg-lbl:ba23834b57",
             "kind": "Label",
             "layout": "text",
             "box": [13, 94.08, 132, 13.42],
             "pw": [0, 0.0, 0, 0.0],
             "ph": [0, 0.0, 0, 0.0],
+            "row": ".frow .dlg-lbl",
+            "cls": "dlg-lbl",
             "specW": "132px",
             "tokens": {
-             "text": "PreviewsFrow2Text"
+             "text": "PopupText"
             },
             "text": {
              "key": "ba23834b57",
@@ -15726,7 +15732,7 @@
              "anchor": "left"
             },
             "growth": "D1",
-            "group": "dlg:"
+            "group": "dlg:dlg-lbl"
            },
            {
             "name": "num#1",
@@ -15916,15 +15922,17 @@
         ]
        },
        {
-        "name": "div:83e9556b54",
-        "id": "div:83e9556b54",
+        "name": "dlg-note:83e9556b54",
+        "id": "dlg-note:83e9556b54",
         "kind": "Label",
         "layout": "text",
         "box": [13, 154.22, 342, 27.72],
         "pw": [0, 0.0, 94, 0.0],
         "ph": [0, 0.0, 0, 0.0],
+        "row": ".dlg-body .dlg-note",
+        "cls": "dlg-note",
         "tokens": {
-         "text": "PreviewsFrowText"
+         "text": "PreviewsFrowDlgNoteText"
         },
         "text": {
          "key": "83e9556b54",
@@ -15955,15 +15963,17 @@
         "growth": "down"
        },
        {
-        "name": "div:91cb7a57ee",
-        "id": "div:91cb7a57ee",
+        "name": "dlg-note:91cb7a57ee",
+        "id": "dlg-note:91cb7a57ee",
         "kind": "Label",
         "layout": "text",
         "box": [13, 189.94, 342, 27.72],
         "pw": [0, 0.0, 94, -13.86],
         "ph": [0, 0.0, 0, 0.0],
+        "row": ".dlg-body .dlg-note",
+        "cls": "dlg-note",
         "tokens": {
-         "text": "PreviewsFrowText"
+         "text": "PreviewsFrowDlgNoteText"
         },
         "text": {
          "key": "91cb7a57ee",
@@ -16994,15 +17004,17 @@
         ]
        },
        {
-        "name": "div:761303ed4d",
-        "id": "div:761303ed4d",
+        "name": "dlg-note2:761303ed4d",
+        "id": "dlg-note2:761303ed4d",
         "kind": "Label",
         "layout": "text",
         "box": [13, 314.19, 472, 27.72],
         "pw": [0, 0.0, 94, 0.0],
         "ph": [0, 0.0, 0, 0.0],
+        "row": ".dlg-body .dlg-note2",
+        "cls": "dlg-note2",
         "tokens": {
-         "text": "PreviewsDlgBodyText"
+         "text": "PreviewsDlgBodyDlgNote2Text"
         },
         "text": {
          "key": "761303ed4d",
@@ -17427,15 +17439,17 @@
         ]
        },
        {
-        "name": "div:da99391574",
-        "id": "div:da99391574",
+        "name": "dlg-note:da99391574",
+        "id": "dlg-note:da99391574",
         "kind": "Label",
         "layout": "text",
         "box": [13, 92.42, 384, 12.27],
         "pw": [0, 0.0, 94, 0.0],
         "ph": [0, 0.0, 0, 0.0],
+        "row": ".dlg-body .dlg-note",
+        "cls": "dlg-note",
         "tokens": {
-         "text": "PreviewsFrowText"
+         "text": "PreviewsFrowDlgNoteText"
         },
         "text": {
          "key": "da99391574",
@@ -28050,16 +28064,18 @@
                         ]
                        },
                        {
-                        "name": "span",
-                        "id": "span",
+                        "name": "dlg-note",
+                        "id": "dlg-note",
                         "kind": "Label",
                         "layout": "icon",
                         "box": [266, 168.28, 6.83, 13.42],
                         "pw": [0, 0.0, 0.0, 0.0],
                         "ph": [0, 0.0, 0.0, 0.0],
+                        "row": ".frow .dlg-note",
+                        "cls": "dlg-note",
                         "icon": "Cross",
                         "tokens": {
-                         "text": "PreviewsFrowText"
+                         "text": "PreviewsFrowDlgNoteText"
                         }
                        },
                        {

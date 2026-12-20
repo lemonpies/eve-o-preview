@@ -28,6 +28,8 @@ namespace EveOPreview.View.Windowless
 			// 03-characters-redesign.html
 			[Token.CharactersAccBodyPlaceTblBorder] = (Color.FromArgb(255, 54, 54, 58), Color.FromArgb(255, 204, 204, 208)),
 			// 03-characters-redesign.html
+			[Token.CharactersAccItemIndLblText] = (Color.FromArgb(255, 182, 182, 182), Color.FromArgb(255, 84, 84, 90)),
+			// 03-characters-redesign.html
 			[Token.CharactersAltBack] = (Color.FromArgb(255, 35, 35, 38), Color.FromArgb(255, 248, 248, 250)),
 			// 03-characters-redesign.html
 			[Token.CharactersAltClblFieldEmptyText] = (Color.FromArgb(255, 120, 120, 124), Color.FromArgb(255, 108, 108, 114)),
@@ -48,7 +50,11 @@ namespace EveOPreview.View.Windowless
 			// 03-characters-redesign.html
 			[Token.CharactersMkTblBorder] = (Color.FromArgb(255, 48, 48, 52), Color.FromArgb(255, 218, 218, 222)),
 			// 03-characters-redesign.html
+			[Token.CharactersMsBodyHintMsBodyHintText] = (Color.FromArgb(255, 210, 210, 216), Color.FromArgb(255, 84, 84, 90)),
+			// 03-characters-redesign.html
 			[Token.CharactersMsBodyHintText] = (Color.FromArgb(255, 210, 210, 216), Color.FromArgb(255, 210, 210, 216)),
+			// 03-characters-redesign.html
+			[Token.CharactersMsBodyMsBodyTxtText] = (Color.FromArgb(255, 220, 220, 224), Color.FromArgb(255, 26, 26, 26)),
 			// 03-characters-redesign.html
 			[Token.CharactersMsBodyText] = (Color.FromArgb(255, 220, 220, 224), Color.FromArgb(255, 220, 220, 224)),
 			// 03-characters-redesign.html
@@ -352,6 +358,8 @@ namespace EveOPreview.View.Windowless
 			// 02-previews-redesign.html
 			[Token.PreviewsDispRightMonCapText] = (Color.FromArgb(255, 164, 164, 172), Color.FromArgb(255, 96, 96, 104)),
 			// 02-previews-redesign.html
+			[Token.PreviewsDlgBodyDlgNote2Text] = (Color.FromArgb(255, 162, 162, 170), Color.FromArgb(255, 84, 84, 90)),
+			// 02-previews-redesign.html
 			[Token.PreviewsDlgBodyDprevCanvasBorder] = (Color.FromArgb(255, 173, 255, 47), Color.FromArgb(255, 173, 255, 47)),
 			// 02-previews-redesign.html
 			[Token.PreviewsDlgBodyDprevHintText] = (Color.FromArgb(255, 178, 178, 186), Color.FromArgb(255, 92, 92, 98)),
@@ -385,6 +393,8 @@ namespace EveOPreview.View.Windowless
 			[Token.PreviewsDummyPreviewAndPickedFileStatesDprevCanvasDprevIskText] = (Color.FromArgb(255, 234, 179, 8), Color.FromArgb(255, 234, 179, 8)),
 			// 02-previews-redesign.html
 			[Token.PreviewsFrow2Text] = (Color.FromArgb(255, 232, 232, 236), Color.FromArgb(255, 232, 232, 236)),
+			// 02-previews-redesign.html
+			[Token.PreviewsFrowDlgNoteText] = (Color.FromArgb(255, 164, 164, 172), Color.FromArgb(255, 84, 84, 90)),
 			// 02-previews-redesign.html
 			[Token.PreviewsFrowMouseTxtText] = (Color.FromArgb(255, 168, 168, 176), Color.FromArgb(255, 96, 96, 104)),
 			// 02-previews-redesign.html
@@ -497,6 +507,8 @@ namespace EveOPreview.View.Windowless
 			[Token.SetupCardBtnDangerText] = (Color.FromArgb(255, 252, 210, 214), Color.FromArgb(255, 185, 28, 28)),
 			// 07-setup-redesign.html
 			[Token.SetupCardHintText] = (Color.FromArgb(255, 218, 218, 224), Color.FromArgb(255, 218, 218, 224)),
+			// 07-setup-redesign.html
+			[Token.SetupCardHintWizHintTxtText] = (Color.FromArgb(255, 218, 218, 224), Color.FromArgb(255, 26, 26, 26)),
 			// 07-setup-redesign.html
 			[Token.SetupCardIgridHasSbBack] = (Color.FromArgb(255, 29, 29, 31), Color.FromArgb(255, 255, 255, 255)),
 			// 07-setup-redesign.html
@@ -611,6 +623,8 @@ namespace EveOPreview.View.Windowless
 			[Token.SetupOvTblBorder] = (Color.FromArgb(255, 52, 52, 58), Color.FromArgb(255, 206, 206, 212)),
 			// 07-setup-redesign.html
 			[Token.SetupOvTblText] = (Color.FromArgb(255, 160, 160, 168), Color.FromArgb(255, 92, 92, 98)),
+			// 07-setup-redesign.html
+			[Token.SetupPathGridHintPgHintText] = (Color.FromArgb(255, 220, 220, 226), Color.FromArgb(255, 84, 84, 90)),
 			// 07-setup-redesign.html
 			[Token.SetupPathGridHintText] = (Color.FromArgb(255, 220, 220, 226), Color.FromArgb(255, 220, 220, 226)),
 			// 07-setup-redesign.html
