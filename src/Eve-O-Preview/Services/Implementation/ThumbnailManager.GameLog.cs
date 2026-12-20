@@ -61,16 +61,16 @@ namespace EveOPreview.Services
 			this.SyncGameLogPollTimer();
 		}
 
+		private void InitGameLogPollTimer()
+		{
+			this._gameLogPollTimer = this._platform.CreateTimer();
+			this._gameLogPollTimer.Interval = GameLogRunner.FastPollEvery;
+			this._gameLogPollTimer.Tick += this.GameLogPollTimerTick;
+		}
+
 		private void SyncGameLogPollTimer()
 		{
 			bool wanted = this._gameLog?.WantsFastTicks == true;
-			if (wanted && (this._gameLogPollTimer == null))
-			{
-				this._gameLogPollTimer = this._platform.CreateTimer();
-				this._gameLogPollTimer.Interval = GameLogRunner.FastPollEvery;
-				this._gameLogPollTimer.Tick += this.GameLogPollTimerTick;
-			}
-
 			if ((this._gameLogPollTimer != null) && (this._gameLogPollTimer.IsEnabled != wanted))
 			{
 				if (wanted)
