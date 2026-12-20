@@ -322,6 +322,10 @@ namespace EveOPreview.View.Windowless
 			// 00-shared-states-and-pickers.html
 			[Token.PickerPreset16] = (Color.FromArgb(255, 20, 184, 166), Color.FromArgb(255, 20, 184, 166)),
 			// 02-previews-redesign.html
+			[Token.PreviewsCNmMswBack] = (Color.FromArgb(255, 20, 22, 26), Color.FromArgb(255, 160, 166, 176)),
+			// 02-previews-redesign.html
+			[Token.PreviewsCNmMswBorder] = (Color.FromArgb(255, 86, 86, 94), Color.FromArgb(255, 180, 184, 192)),
+			// 02-previews-redesign.html
 			[Token.PreviewsCRkGrip2Text] = (Color.FromArgb(255, 156, 214, 246), Color.FromArgb(255, 3, 105, 161)),
 			// 02-previews-redesign.html
 			[Token.PreviewsCRkGripText] = (Color.FromArgb(255, 110, 110, 118), Color.FromArgb(255, 164, 164, 172)),

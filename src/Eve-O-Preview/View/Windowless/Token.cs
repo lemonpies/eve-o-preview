@@ -486,6 +486,8 @@ namespace EveOPreview.View.Windowless
 		PickerPreset14,
 		PickerPreset15,
 		PickerPreset16,
+		PreviewsCNmMswBack,
+		PreviewsCNmMswBorder,
 		PreviewsCRkGrip2Text,
 		PreviewsCRkGripText,
 		PreviewsCScMswBack,

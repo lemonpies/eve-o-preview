@@ -59,6 +59,9 @@ namespace EveOPreview.View.Windowless.Pages
 		private const string AllRowsView = "standin";
 		private const string ListKey = "st-rows";
 
+		/// <summary>The scroll bar the record draws as boxes beside the rows (.st-body .sb), the list drawing its own in its place.</summary>
+		internal const string DrawnBarKey = "sb";
+
 		private ListBoxElement _list;
 		private List<StatusEntry> _entries = new List<StatusEntry>();
 		private bool _markersOn = true;
@@ -219,6 +222,15 @@ namespace EveOPreview.View.Windowless.Pages
 			this._list.ReorderByDrag = true;
 			this._list.SelectionChanged += (sender, e) => this.Raise(() => this.StatusSelected?.Invoke(this.SelectedStatus));
 			this._list.RowMoved += (sender, moved) => this.StatusRowMoved(moved.From, moved.To);
+			// The scroll bar drawn beside the rows (.st-body .sb: the 930 x 560 page and the wizard's step) is the list's own, which it draws
+			// in its right edge: the drawn boxes give up their room (Visible false: FloorFlow), so the rows fill the body and the one live bar
+			// stands where the drawn one does, under the header's 12 px gutter; it stays while the list has rows, as drawn (DrawnGutter)
+			if (this.Built.Elements.TryGetValue(PreviewsMarkersPage.DrawnBarKey, out Element drawnBar))
+			{
+				drawnBar.Visible = false;
+				this._list.DrawnGutter = true;
+			}
+
 			this.Canvas.KeyDown += this.CanvasKeyDown;
 			this.SetStatuses(PreviewsMarkersPage.DrawnStatuses());
 		}
