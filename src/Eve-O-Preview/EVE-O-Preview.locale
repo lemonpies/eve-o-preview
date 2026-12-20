@@ -1340,7 +1340,12 @@
         "Windowless.t.3e86e20774": "Debug mode has been on for {0} days and {1} starts of Eve-O-Preview and writes diagnostic logs. The logs take {2} now.",
         "Windowless.t.1bdf249bc4": "Use “Delete the logs” in Eve-O-Preview files and logs on the Setup page to delete them.",
         "Windowless.t.6ede292ade": "Turn off debug mode",
-        "Windowless.t.f66139f01e": "Don't remind me again"
+        "Windowless.t.f66139f01e": "Don't remind me again",
+        "Windowless.t.18973a0050": "Drag rows or press {1}Alt+Up{/1} / {2}Alt+Down{/2} to change cycle order. Removing a row only removes it from this group.",
+        "Windowless.t.f44fd7b93f": "EVE Characters: {0}",
+        "Windowless.t.0e1a3b8620": "Other applications: {0}",
+        "Windowless.t.2f3f8cab36": "Drag into {1}Members{/1} or click {2}+{/2}.",
+        "Windowless.t.ff2e30c0bf": "Click {1}+{/1} to add, or drag left."
     },
     "zh-CN": {
         "MainForm": "EVE-O-Preview zh-CN",
@@ -2588,7 +2593,12 @@
         "Windowless.t.3e86e20774": "调试模式已开启 {0} 天，Eve-O-Preview 已启动 {1} 次，期间一直在写入诊断日志。日志现占用 {2}。",
         "Windowless.t.1bdf249bc4": "请使用“设置”页面上“Eve-O-Preview 文件与日志”中的“删除日志”来删除它们。",
         "Windowless.t.6ede292ade": "关闭调试模式",
-        "Windowless.t.f66139f01e": "不再提醒"
+        "Windowless.t.f66139f01e": "不再提醒",
+        "Windowless.t.18973a0050": "拖动行或按 {1}Alt+Up{/1} / {2}Alt+Down{/2} 更改循环顺序。移除某行只会将其从此组中移除。",
+        "Windowless.t.f44fd7b93f": "EVE 角色：{0}",
+        "Windowless.t.0e1a3b8620": "其他应用程序：{0}",
+        "Windowless.t.2f3f8cab36": "拖入{1}成员{/1}或点击 {2}+{/2}。",
+        "Windowless.t.ff2e30c0bf": "点击{1}+{/1}添加，或向左拖动。"
     },
     "de-DE": {
         "MainForm": "EVE-O-Preview de-DE",
@@ -3836,7 +3846,12 @@
         "Windowless.t.3e86e20774": "Der Debugmodus ist seit {0} Tagen und {1} Starts von Eve-O-Preview eingeschaltet und schreibt Diagnoseprotokolle. Die Protokolle belegen jetzt {2}.",
         "Windowless.t.1bdf249bc4": "Verwenden Sie „Protokolle löschen“ unter Eve-O-Preview-Dateien und -Protokolle auf der Seite „Einrichtung“, um sie zu löschen.",
         "Windowless.t.6ede292ade": "Debugmodus ausschalten",
-        "Windowless.t.f66139f01e": "Nicht mehr erinnern"
+        "Windowless.t.f66139f01e": "Nicht mehr erinnern",
+        "Windowless.t.18973a0050": "Ziehen Sie Zeilen oder drücken Sie {1}Alt+Up{/1} / {2}Alt+Down{/2}, um die Zyklusreihenfolge zu ändern. Das Entfernen einer Zeile entfernt sie nur aus dieser Gruppe.",
+        "Windowless.t.f44fd7b93f": "EVE-Charaktere: {0}",
+        "Windowless.t.0e1a3b8620": "Andere Anwendungen: {0}",
+        "Windowless.t.2f3f8cab36": "In {1}Mitglieder{/1} ziehen oder {2}+{/2} klicken.",
+        "Windowless.t.ff2e30c0bf": "{1}+{/1} zum Hinzufügen klicken oder nach links ziehen."
     },
     "es-ES": {
         "MainForm": "EVE-O-Preview es-ES",
@@ -5084,7 +5099,12 @@
         "Windowless.t.3e86e20774": "El modo de depuración lleva activado {0} días y {1} inicios de Eve-O-Preview y escribe registros de diagnóstico. Los registros ocupan ahora {2}.",
         "Windowless.t.1bdf249bc4": "Usa «Eliminar los registros» en Archivos y registros de Eve-O-Preview, en la página Configuración, para eliminarlos.",
         "Windowless.t.6ede292ade": "Desactivar el modo de depuración",
-        "Windowless.t.f66139f01e": "No volver a recordármelo"
+        "Windowless.t.f66139f01e": "No volver a recordármelo",
+        "Windowless.t.18973a0050": "Arrastra las filas o pulsa {1}Alt+Up{/1} / {2}Alt+Down{/2} para cambiar el orden del ciclo. Quitar una fila solo la quita de este grupo.",
+        "Windowless.t.f44fd7b93f": "Personajes de EVE: {0}",
+        "Windowless.t.0e1a3b8620": "Otras aplicaciones: {0}",
+        "Windowless.t.2f3f8cab36": "Arrastra a {1}Miembros{/1} o pulsa {2}+{/2}.",
+        "Windowless.t.ff2e30c0bf": "{1}+{/1} añade, o arrastra a la izquierda."
     },
     "fr-FR": {
         "MainForm": "EVE-O-Preview fr-FR",
@@ -6332,7 +6352,12 @@
         "Windowless.t.3e86e20774": "Le mode débogage est activé depuis {0} jours et {1} démarrages d'Eve-O-Preview et écrit des journaux de diagnostic. Les journaux occupent maintenant {2}.",
         "Windowless.t.1bdf249bc4": "Utilisez « Supprimer les journaux » dans Fichiers et journaux d'Eve-O-Preview sur la page Configuration pour les supprimer.",
         "Windowless.t.6ede292ade": "Désactiver le mode débogage",
-        "Windowless.t.f66139f01e": "Ne plus me le rappeler"
+        "Windowless.t.f66139f01e": "Ne plus me le rappeler",
+        "Windowless.t.18973a0050": "Faites glisser les lignes ou appuyez sur {1}Alt+Up{/1} / {2}Alt+Down{/2} pour changer l'ordre du cycle. Retirer une ligne la retire seulement de ce groupe.",
+        "Windowless.t.f44fd7b93f": "Personnages EVE : {0}",
+        "Windowless.t.0e1a3b8620": "Autres applications : {0}",
+        "Windowless.t.2f3f8cab36": "Glissez vers {1}Membres{/1} ou cliquez sur {2}+{/2}.",
+        "Windowless.t.ff2e30c0bf": "Cliquez sur {1}+{/1} pour ajouter, ou glissez à gauche."
     },
     "ru-RU": {
         "MainForm": "EVE-O-Preview ru-RU",
@@ -7580,7 +7605,12 @@
         "Windowless.t.3e86e20774": "Режим отладки остаётся включённым (дней: {0}, запусков Eve-O-Preview: {1}) и пишет диагностические журналы. Сейчас журналы занимают {2}.",
         "Windowless.t.1bdf249bc4": "Используйте «Удалить журналы» в разделе «Файлы и журналы Eve-O-Preview» на странице «Настройка», чтобы удалить их.",
         "Windowless.t.6ede292ade": "Выключить режим отладки",
-        "Windowless.t.f66139f01e": "Больше не напоминать"
+        "Windowless.t.f66139f01e": "Больше не напоминать",
+        "Windowless.t.18973a0050": "Перетаскивайте строки или нажмите {1}Alt+Up{/1} / {2}Alt+Down{/2}, чтобы изменить порядок переключения. Убранная строка исчезает только из этой группы.",
+        "Windowless.t.f44fd7b93f": "Персонажи EVE: {0}",
+        "Windowless.t.0e1a3b8620": "Другие приложения: {0}",
+        "Windowless.t.2f3f8cab36": "Перетащите в {1}Участники{/1} или щёлкните {2}+{/2}.",
+        "Windowless.t.ff2e30c0bf": "{1}+{/1} — добавить, или перетащите влево."
     },
     "pl-PL": {
         "MainForm": "EVE-O-Preview pl-PL",
@@ -8828,7 +8858,12 @@
         "Windowless.t.3e86e20774": "Tryb debugowania jest włączony od {0} dni (uruchomienia Eve-O-Preview: {1}) i zapisuje dzienniki diagnostyczne. Dzienniki zajmują obecnie {2}.",
         "Windowless.t.1bdf249bc4": "Użyj „Usuń dzienniki” w sekcji Pliki i dzienniki Eve-O-Preview na stronie Konfiguracja, aby je usunąć.",
         "Windowless.t.6ede292ade": "Wyłącz tryb debugowania",
-        "Windowless.t.f66139f01e": "Nie przypominaj więcej"
+        "Windowless.t.f66139f01e": "Nie przypominaj więcej",
+        "Windowless.t.18973a0050": "Przeciągaj wiersze lub naciśnij {1}Alt+Up{/1} / {2}Alt+Down{/2}, aby zmienić kolejność cyklu. Usunięcie wiersza usuwa go tylko z tej grupy.",
+        "Windowless.t.f44fd7b93f": "Postacie EVE: {0}",
+        "Windowless.t.0e1a3b8620": "Inne aplikacje: {0}",
+        "Windowless.t.2f3f8cab36": "Przeciągnij do {1}Członków{/1} lub kliknij {2}+{/2}.",
+        "Windowless.t.ff2e30c0bf": "Kliknij {1}+{/1}, by dodać, lub przeciągnij w lewo."
     },
     "nl-NL": {
         "MainForm": "EVE-O-Preview nl-NL",
@@ -10076,7 +10111,12 @@
         "Windowless.t.3e86e20774": "De debugmodus staat al {0} dagen en {1} starts van Eve-O-Preview aan en schrijft diagnoselogs. De logs gebruiken nu {2}.",
         "Windowless.t.1bdf249bc4": "Gebruik “Logbestanden verwijderen” bij Eve-O-Preview-bestanden en logs op de pagina Instellen om ze te verwijderen.",
         "Windowless.t.6ede292ade": "Debugmodus uitschakelen",
-        "Windowless.t.f66139f01e": "Niet meer herinneren"
+        "Windowless.t.f66139f01e": "Niet meer herinneren",
+        "Windowless.t.18973a0050": "Sleep rijen of druk op {1}Alt+Up{/1} / {2}Alt+Down{/2} om de cyclusvolgorde te wijzigen. Een rij verwijderen haalt deze alleen uit deze groep.",
+        "Windowless.t.f44fd7b93f": "EVE-personages: {0}",
+        "Windowless.t.0e1a3b8620": "Andere applicaties: {0}",
+        "Windowless.t.2f3f8cab36": "Sleep naar {1}Leden{/1} of klik op {2}+{/2}.",
+        "Windowless.t.ff2e30c0bf": "{1}+{/1} voegt toe, of sleep naar links."
     },
     "sv-SE": {
         "MainForm": "EVE-O-Preview sv-SE",
@@ -11324,7 +11364,12 @@
         "Windowless.t.3e86e20774": "Felsökningsläget har varit på i {0} dagar och {1} starter av Eve-O-Preview och skriver diagnostikloggar. Loggarna tar nu upp {2}.",
         "Windowless.t.1bdf249bc4": "Använd ”Radera loggarna” under Eve-O-Preview:s filer och loggar på sidan Konfiguration för att radera dem.",
         "Windowless.t.6ede292ade": "Stäng av felsökningsläget",
-        "Windowless.t.f66139f01e": "Påminn mig inte igen"
+        "Windowless.t.f66139f01e": "Påminn mig inte igen",
+        "Windowless.t.18973a0050": "Dra rader eller tryck {1}Alt+Up{/1} / {2}Alt+Down{/2} för att ändra cykelordningen. Att ta bort en rad tar bara bort den från den här gruppen.",
+        "Windowless.t.f44fd7b93f": "EVE-karaktärer: {0}",
+        "Windowless.t.0e1a3b8620": "Andra program: {0}",
+        "Windowless.t.2f3f8cab36": "Dra till {1}Medlemmar{/1} eller klicka {2}+{/2}.",
+        "Windowless.t.ff2e30c0bf": "Lägg till med {1}+{/1} eller dra åt vänster."
     },
     "da-DK": {
         "MainForm": "EVE-O-Preview da-DK",
@@ -12572,7 +12617,12 @@
         "Windowless.t.3e86e20774": "Fejlsøgningstilstanden har været slået til i {0} dage og {1} starter af Eve-O-Preview og skriver diagnostiske logfiler. Logfilerne fylder {2} nu.",
         "Windowless.t.1bdf249bc4": "Brug »Slet logfilerne« under Eve-O-Preview's filer og logfiler på siden Opsætning for at slette dem.",
         "Windowless.t.6ede292ade": "Slå fejlsøgningstilstanden fra",
-        "Windowless.t.f66139f01e": "Mind mig ikke om det igen"
+        "Windowless.t.f66139f01e": "Mind mig ikke om det igen",
+        "Windowless.t.18973a0050": "Træk rækker eller tryk {1}Alt+Up{/1} / {2}Alt+Down{/2} for at ændre cyklusrækkefølgen. Når du fjerner en række, fjernes den kun fra denne gruppe.",
+        "Windowless.t.f44fd7b93f": "EVE-karakterer: {0}",
+        "Windowless.t.0e1a3b8620": "Andre programmer: {0}",
+        "Windowless.t.2f3f8cab36": "Træk til {1}Medlemmer{/1} eller klik på {2}+{/2}.",
+        "Windowless.t.ff2e30c0bf": "Klik på {1}+{/1} for at tilføje, eller træk til venstre."
     },
     "fi-FI": {
         "MainForm": "EVE-O-Preview fi-FI",
@@ -13820,7 +13870,12 @@
         "Windowless.t.3e86e20774": "Vianetsintätila on ollut päällä {0} päivää ja {1} Eve-O-Preview:n käynnistystä, ja se kirjoittaa diagnostiikkalokeja. Lokit vievät nyt {2}.",
         "Windowless.t.1bdf249bc4": "Poista ne valitsemalla ”Poista lokit” kohdassa Eve-O-Preview:n tiedostot ja lokit Käyttöönotto-sivulla.",
         "Windowless.t.6ede292ade": "Poista vianetsintätila käytöstä",
-        "Windowless.t.f66139f01e": "Älä muistuta uudelleen"
+        "Windowless.t.f66139f01e": "Älä muistuta uudelleen",
+        "Windowless.t.18973a0050": "Muuta syklijärjestystä vetämällä rivejä tai näppäimillä {1}Alt+Up{/1} / {2}Alt+Down{/2}. Rivin poistaminen poistaa sen vain tästä ryhmästä.",
+        "Windowless.t.f44fd7b93f": "EVE-hahmot: {0}",
+        "Windowless.t.0e1a3b8620": "Muut sovellukset: {0}",
+        "Windowless.t.2f3f8cab36": "Vedä {1}Jäseniin{/1} tai napsauta {2}+{/2}.",
+        "Windowless.t.ff2e30c0bf": "Napsauta {1}+{/1} lisätäksesi tai vedä vasemmalle."
     },
     "nb-NO": {
         "MainForm": "EVE-O-Preview nb-NO",
@@ -15068,6 +15123,11 @@
         "Windowless.t.3e86e20774": "Feilsøkingsmodus har vært på i {0} dager og {1} oppstarter av Eve-O-Preview og skriver diagnostiske logger. Loggene tar nå {2}.",
         "Windowless.t.1bdf249bc4": "Bruk «Slett loggene» under Eve-O-Preview-filer og logger på siden Oppsett for å slette dem.",
         "Windowless.t.6ede292ade": "Slå av feilsøkingsmodus",
-        "Windowless.t.f66139f01e": "Ikke påminn meg igjen"
+        "Windowless.t.f66139f01e": "Ikke påminn meg igjen",
+        "Windowless.t.18973a0050": "Dra rader eller trykk {1}Alt+Up{/1} / {2}Alt+Down{/2} for å endre syklusrekkefølgen. En rad som fjernes, fjernes bare fra denne gruppen.",
+        "Windowless.t.f44fd7b93f": "EVE-karakterer: {0}",
+        "Windowless.t.0e1a3b8620": "Andre programmer: {0}",
+        "Windowless.t.2f3f8cab36": "Dra til {1}Medlemmer{/1} eller klikk {2}+{/2}.",
+        "Windowless.t.ff2e30c0bf": "Klikk {1}+{/1} for å legge til, eller dra til venstre."
     }
 }

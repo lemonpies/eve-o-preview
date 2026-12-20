@@ -60,6 +60,8 @@ namespace EveOPreview.View.Windowless.Pages
 		/// <summary>The slot rows' text keys</summary>
 		internal static class Slots
 		{
+			/// <summary>the row "EVE Characters: 4"</summary>
+			internal const string EVECharacters4 = "f44fd7b93f";
 		}
 
 		/// <summary>The list entries' text keys</summary>
