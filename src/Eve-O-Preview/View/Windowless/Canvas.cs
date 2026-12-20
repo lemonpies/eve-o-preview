@@ -9,8 +9,8 @@ namespace EveOPreview.View.Windowless
 	/// <summary>
 	/// One window's canvas (README section 6): the engine lays out and draws a tree of elements (data, not child controls) in its own paint
 	/// path, at the engine's own scale (a logical px times the window's DPI over 96; Windows' automatic control scaling is not used). Its only
-	/// child windows are the hidden real controls behind a drawn face (a text box, a key box), which never show (an empty window region), and an
-	/// old page hosted unchanged while the pages are rebuilt (HostElement). It keeps the hover, the press, the keyboard focus and a drag, and
+	/// child windows are the hidden real control behind the focused drawn face (a text box, a key box), which never shows (an empty window
+	/// region), and an old page hosted unchanged while the pages are rebuilt (HostElement). It keeps the hover, the press, the keyboard focus and a drag, and
 	/// gives tests its elements and the same entry points its mouse and key handlers use (the test seam)
 	/// </summary>
 	public partial class Canvas : Control
@@ -205,6 +205,14 @@ namespace EveOPreview.View.Windowless
 				this._tooltip = null;
 				// The elements' timers stop with the canvas (performance review M3)
 				this.Root.DetachSubtree();
+				// The text and key boxes waiting outside the canvas (AddHiddenControl) go with it, as the joined one does
+				foreach (Element element in this.Elements)
+				{
+					if (element.OwnsHiddenControl)
+					{
+						element.HiddenControl?.Dispose();
+					}
+				}
 			}
 
 			base.Dispose(disposing);
@@ -383,9 +391,15 @@ namespace EveOPreview.View.Windowless
 
 			Element old = this._focused;
 			this._focused = element;
+			// A text box's or key box's own box joins the canvas now (AddHiddenControl: it waits outside while its element hasn't the focus)
+			Control hidden = element?.HiddenControl;
+			if (hidden != null && element.OwnsHiddenControl)
+			{
+				this.AttachHiddenControl(element, hidden);
+			}
+
 			// The real focus first (a hidden control's, else the canvas's), so the element sees it when told; a hidden box that loses its
 			// element's focus gives the real focus back to the canvas, so nothing types into it or captures with it any more
-			Control hidden = element?.HiddenControl;
 			if (hidden != null && hidden.CanFocus)
 			{
 				hidden.Focus();
@@ -397,6 +411,14 @@ namespace EveOPreview.View.Windowless
 
 			if (!ReferenceEquals(element, old))
 			{
+				// The box of the element that had the focus leaves the canvas once the real focus left it (its LostFocus committed what was
+				// typed); kept for the element, which may take the focus again
+				Control left = old?.HiddenControl;
+				if (left != null && old.OwnsHiddenControl && this.Controls.Contains(left))
+				{
+					this.Controls.Remove(left);
+				}
+
 				old?.FocusChanged(false);
 				element?.FocusChanged(true);
 				old?.Invalidate();
@@ -736,11 +758,13 @@ namespace EveOPreview.View.Windowless
 				if (hidden != null && this.Controls.Contains(hidden))
 				{
 					this.Controls.Remove(hidden);
-					// Its own text or key box goes with it: a window and a font each, kept until exit before (performance review M3)
-					if (gone.OwnsHiddenControl)
-					{
-						hidden.Dispose();
-					}
+				}
+
+				// Its own text or key box goes with it, joined or waiting outside: a window and a font each, kept until exit before
+				// (performance review M3)
+				if (hidden != null && gone.OwnsHiddenControl)
+				{
+					hidden.Dispose();
 				}
 
 				this.ForgetAccessible(gone);
@@ -820,7 +844,7 @@ namespace EveOPreview.View.Windowless
 
 		// --- The hidden controls and the hosted old pages ---
 
-		/// <summary>An element's real control joins the canvas (a hidden text box or key box, or a hosted old page).</summary>
+		/// <summary>An element's real control joins the canvas (a hosted old page; a hidden text box or key box once its element has the focus).</summary>
 		internal void AddHiddenControl(Element element, Control control)
 		{
 			// An element that left its canvas gave its hidden box away (M3): it is not added again (the batch-2 review's note 2)
@@ -829,6 +853,19 @@ namespace EveOPreview.View.Windowless
 				throw new InvalidOperationException(element.Name + ": its hidden control was disposed when it left a canvas; an element removed from a canvas is not added again");
 			}
 
+			// A text box's or key box's own box waits outside the canvas until its element takes the focus (FocusElement): a table's rows
+			// kept a child window each, which a scroll moved, a selection repainted and a wizard step made and destroyed again
+			if (element.OwnsHiddenControl && !ReferenceEquals(element, this._focused))
+			{
+				return;
+			}
+
+			this.AttachHiddenControl(element, control);
+		}
+
+		// The control joins the canvas's controls and is placed, or by the due pass (LayoutHiddenControls)
+		private void AttachHiddenControl(Element element, Control control)
+		{
 			if (!this.Controls.Contains(control))
 			{
 				this.Controls.Add(control);

@@ -52,8 +52,8 @@ namespace EveOPreview.View.Windowless
 		}
 
 		/// <summary>
-		/// Test seam: whether a rounded clip's px are kept once worked out for its place inside a px, size and corners (false: worked out on
-		/// every paint, as before; both cover the same px by the same parts)
+		/// Test seam: whether a rounded clip's px are kept once worked out for its place, size and corners (false: worked out on every paint,
+		/// as before; both cover the same px by the same parts)
 		/// </summary>
 		internal static bool KeepsClipShapes { get; set; } = true;
 
@@ -186,8 +186,8 @@ namespace EveOPreview.View.Windowless
 		}
 
 		// The px a rounded rectangle covers on the surface (device px after the Graphics' transform): whole, or in part with the part covered.
-		// The shape's px are worked out once for its place inside a px, its size and its corners (Shape, kept in Shapes) and moved by whole px
-		// to where it stands: every paint of a rounded clip took 256 samples a corner px before
+		// The shape's px are worked out once for its place on the surface, its size and its corners (Shape, kept in Shapes) and taken again by
+		// a clip of the same: every paint of a rounded clip took 256 samples a corner px before
 		private sealed class ClipMask
 		{
 			// Kept at most this many shapes; past it they are worked out again
@@ -198,15 +198,11 @@ namespace EveOPreview.View.Windowless
 				new ConcurrentDictionary<(float Left, float Top, float Right, float Bottom, float Rx, float Ry), Shape>();
 
 			private readonly Shape _shape;
-			private readonly int _dx;
-			private readonly int _dy;
 
-			private ClipMask(Shape shape, int dx, int dy)
+			private ClipMask(Shape shape)
 			{
 				this._shape = shape;
-				this._dx = dx;
-				this._dy = dy;
-				this.Corners = shape.Corners.Select(c => new Corner(c.Parts, c.Box, dx, dy)).ToList();
+				this.Corners = shape.Corners.Select(c => new Corner(c.Parts, c.Box)).ToList();
 			}
 
 			public List<Corner> Corners { get; }
@@ -227,12 +223,12 @@ namespace EveOPreview.View.Windowless
 				float ry = d * m[3] / 2f;
 				if (s.Width <= 0f || s.Height <= 0f)
 				{
-					return new ClipMask(Shape.None, 0, 0);
+					return new ClipMask(Shape.None);
 				}
 
 				if (!PaintContext.KeepsClipShapes)
 				{
-					return new ClipMask(Shape.Build(s, rx, ry), 0, 0);
+					return new ClipMask(Shape.Build(s, rx, ry));
 				}
 
 				(float Left, float Top, float Right, float Bottom, float Rx, float Ry) key = (s.Left, s.Top, s.Right, s.Bottom, rx, ry);
@@ -247,10 +243,10 @@ namespace EveOPreview.View.Windowless
 					ClipMask.Shapes[key] = shape;
 				}
 
-				return new ClipMask(shape, 0, 0);
+				return new ClipMask(shape);
 			}
 
-			// One rounded rectangle's px at the place it was worked out at: whole, at all, and in part per corner (immutable once built)
+			// One rounded rectangle's px on the surface: whole, at all, and in part per corner (immutable once built)
 			private sealed class Shape
 			{
 				public static readonly Shape None = new Shape();
@@ -435,13 +431,13 @@ namespace EveOPreview.View.Windowless
 			/// <summary>The px covered whole, in the Graphics' world coordinates.</summary>
 			public Region Full(Matrix world)
 			{
-				return ClipMask.RegionOf(this._shape.Full, this._dx, this._dy, world);
+				return ClipMask.RegionOf(this._shape.Full, world);
 			}
 
 			/// <summary>The px covered at all, in the Graphics' world coordinates.</summary>
 			public Region Any(Matrix world)
 			{
-				return ClipMask.RegionOf(this._shape.Any, this._dx, this._dy, world);
+				return ClipMask.RegionOf(this._shape.Any, world);
 			}
 
 			/// <summary>The px covered in part, in the Graphics' world coordinates.</summary>
@@ -456,7 +452,7 @@ namespace EveOPreview.View.Windowless
 					}
 				}
 
-				return ClipMask.RegionOf(px, this._dx, this._dy, world);
+				return ClipMask.RegionOf(px, world);
 			}
 
 			public static Rectangle ToWorld(Rectangle surface, Matrix world)
@@ -497,13 +493,13 @@ namespace EveOPreview.View.Windowless
 				}
 			}
 
-			// Rectangles moved by whole px (dx, dy) onto the surface, as one region in the Graphics' world coordinates
-			private static Region RegionOf(List<Rectangle> surface, int dx, int dy, Matrix world)
+			// Rectangles on the surface as one region in the Graphics' world coordinates
+			private static Region RegionOf(List<Rectangle> surface, Matrix world)
 			{
 				Region region = new Region(Rectangle.Empty);
 				foreach (Rectangle r in surface)
 				{
-					region.Union(new Rectangle(r.X + dx, r.Y + dy, r.Width, r.Height));
+					region.Union(r);
 				}
 
 				using (Matrix back = world.Clone())
@@ -518,17 +514,13 @@ namespace EveOPreview.View.Windowless
 			/// <summary>One corner's px covered in part (a quarter of the shape), with its box on the surface.</summary>
 			public sealed class Corner
 			{
-				// The px covered in part where the shape was worked out, and the whole px it is moved by onto the surface
+				// The px covered in part, by their place on the surface
 				private readonly Dictionary<Point, float> _parts;
-				private readonly int _dx;
-				private readonly int _dy;
 
-				public Corner(Dictionary<Point, float> parts, Rectangle box, int dx, int dy)
+				public Corner(Dictionary<Point, float> parts, Rectangle box)
 				{
 					this._parts = parts;
-					this._dx = dx;
-					this._dy = dy;
-					this.Box = new Rectangle(box.X + dx, box.Y + dy, box.Width, box.Height);
+					this.Box = box;
 				}
 
 				public Rectangle Box { get; }
@@ -536,7 +528,7 @@ namespace EveOPreview.View.Windowless
 				/// <summary>The part covered of the surface's px at (x, y), where the corner covers it in part.</summary>
 				public bool TryPart(int x, int y, out float covered)
 				{
-					return this._parts.TryGetValue(new Point(x - this._dx, y - this._dy), out covered);
+					return this._parts.TryGetValue(new Point(x, y), out covered);
 				}
 			}
 		}
