@@ -9,7 +9,7 @@ namespace EveOPreview.Services.Implementation.UpdateCheck
 {
 	// One update.json, read: {"product": "lemonpies/eve-o-preview", "version": "8.0.2.89", "name": "8.0.2.89", "url": "https://...",
 	// "why": "one line", "source": "https://..."}. A file that is not JSON, names another product, has no version of up to four numbers
-	// or no https url is no file at all (Parse gives null), and nothing says so
+	// or no https url in this repository on github.com is no file at all (Parse gives null), and nothing says so
 	public sealed class UpdateFile
 	{
 		private const int NameCap = 40;
@@ -27,13 +27,14 @@ namespace EveOPreview.Services.Implementation.UpdateCheck
 		// What the notice names ("8.0.2.89"); the version when the file has no name
 		public string Name { get; private set; }
 
-		// The page the notice opens: https only, so the browser opens it and no program is started
+		// The page the notice opens: https only, so the browser opens it and no program is started, and only in this repository on
+		// github.com (UpdateSources.IsInRepository)
 		public string Url { get; private set; }
 
 		// One line on what the version brings; empty when the file has none
 		public string Why { get; private set; }
 
-		// The source field, when it names an allowed address other than the built-in ones (UpdateSources); null otherwise
+		// The source field, when it names an address in this repository other than the built-in ones (UpdateSources); null otherwise
 		public string Source { get; private set; }
 
 		// A source field that names one of the built-in addresses: the stored one is cleared
@@ -64,7 +65,9 @@ namespace EveOPreview.Services.Implementation.UpdateCheck
 
 			Version version = UpdateFile.ParseVersion(UpdateFile.Text(root, "version"));
 			string url = UpdateFile.Text(root, "url");
-			if ((version == null) || !Uri.TryCreate(url ?? string.Empty, UriKind.Absolute, out Uri page) || (page.Scheme != Uri.UriSchemeHttps))
+			// The page is one of this repository's on github.com (UpdateSources.IsInRepository): https, so the browser opens it and no program
+			// is started, and never another repository's or host's page
+			if ((version == null) || !Uri.TryCreate(url ?? string.Empty, UriKind.Absolute, out Uri page) || !UpdateSources.IsInRepository(page))
 			{
 				return null;
 			}

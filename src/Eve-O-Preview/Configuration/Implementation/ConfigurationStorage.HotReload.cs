@@ -204,15 +204,22 @@ namespace EveOPreview.Configuration.Implementation
 		// As IsValidConfig, with Json.NET's message when it isn't (it names the line and position)
 		private static bool TryParseProfile(string rawData, out string error)
 		{
+			return TryParseProfile(rawData, out _, out error);
+		}
+
+		// As above, with the profile it read (null when it is not one), so the start-up load applies what it checked without reading it twice
+		private static bool TryParseProfile(string rawData, out ThumbnailConfiguration parsed, out string error)
+		{
 			try
 			{
-				ParseProfile(rawData);
+				parsed = ParseProfile(rawData);
 				error = null;
 				return true;
 			}
 			// Profile validation failed: capture error message and report invalid
 			catch (Exception ex)
 			{
+				parsed = null;
 				error = ex.Message;
 				return false;
 			}

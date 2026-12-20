@@ -498,11 +498,18 @@ namespace EveOPreview.Configuration.Implementation
 		// listed drops nothing
 		private void SaveProfileHotkeys()
 		{
-			HashSet<string> existing = this.ListExistingProfileNames();
-			this._profileHotkeys.RemoveMissing(name => existing == null ? (bool?)null : existing.Contains(name));
 			string path = this.GetProfileHotkeysPath();
 			try
 			{
+				// A file the last load could not open (another program held it) is read now and its keys taken in under the ones set
+				// since, so those few are never written alone over it. Still held: this throws, and nothing is written
+				if (this._profileHotkeys.NotReadAtLoad)
+				{
+					this._profileHotkeysUnreadable = !this._profileHotkeys.TakeInTheFile(path);
+				}
+
+				HashSet<string> existing = this.ListExistingProfileNames();
+				this._profileHotkeys.RemoveMissing(name => existing == null ? (bool?)null : existing.Contains(name));
 				if (this._profileHotkeysUnreadable)
 				{
 					File.Copy(path, path + ".unreadable-" + DateTime.Now.ToString("yyyyMMdd-HHmmss"), true);

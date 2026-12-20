@@ -9,10 +9,10 @@ using System.Text;
 namespace EveOPreview.Services.Diagnostics
 {
 	// The diagnostics zip: one zip of files EVE-O already wrote, for a player to attach to a report. In it, and nothing else: about.txt,
-	// the profile, the app settings, the crash dump if there is one, and the logs (the *.csv files of the debug folder). All of it is a
-	// file on this PC or a value EVE-O holds: nothing is read off the screen or from EVE, and nothing is sent anywhere. The player sees
-	// the list (Plan) before the zip is written (Write), and the zip holds exactly that list: each file is read up to the length the
-	// list gave, so a log that grows meanwhile does not make the zip differ from what was shown
+	// the profile, the app settings, the crash dump if there is one (not with the names left out), and the logs (the *.csv files of the
+	// debug folder). All of it is a file on this PC or a value EVE-O holds: nothing is read off the screen or from EVE, and nothing is
+	// sent anywhere. The player sees the list (Plan) before the zip is written (Write), and the zip holds exactly that list: each file is
+	// read up to the length the list gave, so a log that grows meanwhile does not make the zip differ from what was shown
 	static class DiagnosticsZip
 	{
 		internal const string AboutName = "about.txt";
@@ -104,7 +104,13 @@ namespace EveOPreview.Services.Diagnostics
 
 			string dump = DiagnosticsZip.NewestExisting(inputs.CrashDumpPaths);
 			string crashNote = "Crash dump: none.";
-			if (dump != null)
+			if ((dump != null) && inputs.LeaveNamesOut)
+			{
+				// The dump carries the last lines the logs were given, which hold character names and window titles
+				// (ExceptionHandler.CrashBlock): with the names left out it stays out of the zip, never sent with them
+				crashNote = "Crash dump: left out, because it holds character names.";
+			}
+			else if (dump != null)
 			{
 				string dumpName = Path.GetFileName(dump);
 				if (!DiagnosticsZip.Measure(dump, "the crash dump " + dumpName, out long dumpLength, out error))
