@@ -76,13 +76,9 @@ namespace EveOPreview.View.Windowless.Pages
 			/// <summary>Button in dialog-login-screens</summary>
 			internal const string MsX9d75863878 = "ms-x@9d75863878";
 			/// <summary>CheckBox in dialog-login-screens</summary>
-			internal const string CkFa298a6f06 = "ck@fa298a6f06";
+			internal const string CkF9f7b3531e = "ck@f9f7b3531e";
 			/// <summary>CheckBox in dialog-login-screens</summary>
 			internal const string Ck39fa96fd2c = "ck@39fa96fd2c";
-			/// <summary>NumberBox in dialog-login-screens</summary>
-			internal const string Num0 = "num#0";
-			/// <summary>NumberBox in dialog-login-screens</summary>
-			internal const string Num1 = "num#1";
 			/// <summary>CheckBox in dialog-login-screens</summary>
 			internal const string Ck = "ck";
 			/// <summary>CheckBox in dialog-login-screens</summary>
@@ -340,7 +336,7 @@ namespace EveOPreview.View.Windowless.Pages
 			/// <summary>KeyBox in excerpt-5</summary>
 			internal const string Keybox = "keybox";
 			/// <summary>ListRow in excerpt-6</summary>
-			internal const string HkRowF27c4a5686 = "hk-row@f27c4a5686";
+			internal const string HkRow9015c67f4b = "hk-row@9015c67f4b";
 			/// <summary>ListRow in excerpt-6</summary>
 			internal const string HkRowD5203c1894 = "hk-row@d5203c1894";
 			/// <summary>CheckBox in specimen</summary>
@@ -348,13 +344,15 @@ namespace EveOPreview.View.Windowless.Pages
 			/// <summary>CheckBox in specimen</summary>
 			internal const string CkF4f4473df81 = "ck@f4f4473df8#1";
 			/// <summary>CheckBox in specimen</summary>
-			internal const string Ck060b99dc7c0 = "ck@060b99dc7c#0";
+			internal const string CkCb848de4040 = "ck@cb848de404#0";
 			/// <summary>CheckBox in specimen</summary>
 			internal const string CkF4f4473df82 = "ck@f4f4473df8#2";
 			/// <summary>KeyBox in specimen</summary>
-			internal const string Keybox060b99dc7c0 = "keybox@060b99dc7c#0";
+			internal const string KeyboxCb848de4040 = "keybox@cb848de404#0";
 			/// <summary>KeyBox in specimen</summary>
 			internal const string KeyboxF4f4473df80 = "keybox@f4f4473df8#0";
+			/// <summary>NumberBox in specimen</summary>
+			internal const string Num0 = "num#0";
 			/// <summary>ListBox in specimen</summary>
 			internal const string Klist0 = "klist#0";
 			/// <summary>ListRow in specimen</summary>
@@ -372,13 +370,15 @@ namespace EveOPreview.View.Windowless.Pages
 			/// <summary>CheckBox in specimen</summary>
 			internal const string CkF4f4473df84 = "ck@f4f4473df8#4";
 			/// <summary>CheckBox in specimen</summary>
-			internal const string Ck060b99dc7c1 = "ck@060b99dc7c#1";
+			internal const string CkCb848de4041 = "ck@cb848de404#1";
 			/// <summary>CheckBox in specimen</summary>
 			internal const string CkF4f4473df85 = "ck@f4f4473df8#5";
 			/// <summary>KeyBox in specimen</summary>
-			internal const string Keybox060b99dc7c1 = "keybox@060b99dc7c#1";
+			internal const string KeyboxCb848de4041 = "keybox@cb848de404#1";
 			/// <summary>KeyBox in specimen</summary>
 			internal const string KeyboxF4f4473df81 = "keybox@f4f4473df8#1";
+			/// <summary>NumberBox in specimen</summary>
+			internal const string Num1 = "num#1";
 			/// <summary>ListBox in specimen</summary>
 			internal const string Klist1 = "klist#1";
 			/// <summary>ListRow in specimen</summary>

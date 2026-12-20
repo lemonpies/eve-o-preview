@@ -191,11 +191,11 @@ namespace EveOPreview.View.Windowless.Pages
 				case ViewHotkeyList.MinimizeAll:
 					return "d5203c1894";
 				case ViewHotkeyList.RefreshAll:
-					return "576baf431f";
+					return "7cde0bb601";
 				case ViewHotkeyList.HideAllPreviews:
-					return "f27c4a5686";
+					return "9015c67f4b";
 				case ViewHotkeyList.ToggleHotkeys:
-					return "9142c635f7";
+					return "938a77d74b";
 				default:
 					return null;
 			}

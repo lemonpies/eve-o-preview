@@ -32,8 +32,8 @@ namespace EveOPreview.View.Windowless.Pages
 		{
 			/// <summary>the row "Keys of Minimize all clients"</summary>
 			internal const string KeysOfMinimizeAllClients = "71543dd264";
-			/// <summary>the row "Ctrl+Alt+H is already used for Hide all previews (toggle)."</summary>
-			internal const string CtrlAltHIsAlreadyUsedForHideAllPreviewsToggle = "c220764313";
+			/// <summary>the row "Ctrl+Alt+H is already used for Turns all previews on/off."</summary>
+			internal const string CtrlAltHIsAlreadyUsedForTurnsAllPreviewsOnOff = "c220764313";
 			/// <summary>the row "Ctrl+Alt+H is already used for Cycle group “Mining fleet — Orca &amp; Mackinaws” (forward)."</summary>
 			internal const string CtrlAltHIsAlreadyUsedForCycleGroupMiningFleetOrcaMackinawsForward = "3cfc45fa57";
 			/// <summary>the row "Ctrl+Alt+P already switches to profile “Mining ops”."</summary>

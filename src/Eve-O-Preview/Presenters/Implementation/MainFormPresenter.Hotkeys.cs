@@ -107,9 +107,9 @@ namespace EveOPreview.Presenters
 
 			foreach ((List<string> keys, string row) in new[] {
 				(configuration.MinimizeAllClientsHotkeys, "d5203c1894"),
-				(configuration.RefreshMinimizedClientsHotkeys, "576baf431f"),
-				(configuration.ToggleHideAllPreviewsHotkeys, "f27c4a5686"),
-				(configuration.ToggleHotkeysHotkeys, "9142c635f7") })
+				(configuration.RefreshMinimizedClientsHotkeys, "7cde0bb601"),
+				(configuration.ToggleHideAllPreviewsHotkeys, "9015c67f4b"),
+				(configuration.ToggleHotkeysHotkeys, "938a77d74b") })
 			{
 				foreach (string key in keys ?? new List<string>())
 				{

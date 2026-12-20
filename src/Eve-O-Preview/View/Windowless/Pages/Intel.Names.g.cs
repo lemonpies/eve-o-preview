@@ -64,13 +64,13 @@ namespace EveOPreview.View.Windowless.Pages
 			/// <summary>DropDown in specimen</summary>
 			internal const string Cmb1 = "cmb#1";
 			/// <summary>KeyBox in specimen</summary>
-			internal const string Keybox060b99dc7c0 = "keybox@060b99dc7c#0";
+			internal const string KeyboxCb848de4040 = "keybox@cb848de404#0";
 			/// <summary>KeyBox in specimen</summary>
-			internal const string Keybox060b99dc7c1 = "keybox@060b99dc7c#1";
+			internal const string KeyboxCb848de4041 = "keybox@cb848de404#1";
 			/// <summary>KeyBox in specimen</summary>
-			internal const string Keybox060b99dc7c2 = "keybox@060b99dc7c#2";
+			internal const string KeyboxCb848de4042 = "keybox@cb848de404#2";
 			/// <summary>KeyBox in specimen</summary>
-			internal const string Keybox060b99dc7c3 = "keybox@060b99dc7c#3";
+			internal const string KeyboxCb848de4043 = "keybox@cb848de404#3";
 			/// <summary>Button in specimen</summary>
 			internal const string Btn9f6a8a5da40 = "btn@9f6a8a5da4#0";
 			/// <summary>Button in specimen</summary>
@@ -84,13 +84,13 @@ namespace EveOPreview.View.Windowless.Pages
 			/// <summary>DropDown in specimen</summary>
 			internal const string Cmb3 = "cmb#3";
 			/// <summary>KeyBox in specimen</summary>
-			internal const string Keybox060b99dc7c4 = "keybox@060b99dc7c#4";
+			internal const string KeyboxCb848de4044 = "keybox@cb848de404#4";
 			/// <summary>KeyBox in specimen</summary>
-			internal const string Keybox060b99dc7c5 = "keybox@060b99dc7c#5";
+			internal const string KeyboxCb848de4045 = "keybox@cb848de404#5";
 			/// <summary>KeyBox in specimen</summary>
-			internal const string Keybox060b99dc7c6 = "keybox@060b99dc7c#6";
+			internal const string KeyboxCb848de4046 = "keybox@cb848de404#6";
 			/// <summary>KeyBox in specimen</summary>
-			internal const string Keybox060b99dc7c7 = "keybox@060b99dc7c#7";
+			internal const string KeyboxCb848de4047 = "keybox@cb848de404#7";
 			/// <summary>Button in specimen</summary>
 			internal const string Btn9f6a8a5da42 = "btn@9f6a8a5da4#2";
 			/// <summary>Button in specimen</summary>

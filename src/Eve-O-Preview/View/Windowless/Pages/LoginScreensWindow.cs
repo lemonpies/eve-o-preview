@@ -1,5 +1,4 @@
 using System;
-using System.Drawing;
 using System.Linq;
 using EveOPreview.View.Windowless.Layout;
 
@@ -9,7 +8,8 @@ namespace EveOPreview.View.Windowless.Pages
 	/// The Login screens window (01's window 2a, view dialog-login-screens of 01-general): the settings of the clients at the login screen,
 	/// drawn on DialogWindow. It keeps no setting: the main window shows its values (ShowValues) and takes its edits (the Actions), as the old
 	/// window did. The launcher-log box is greyed while Clients keep their character is off (G, L7) and the Accounts button while the
-	/// launcher-log box is off or greyed (L8); the preview's X and Y stay usable while No preview is ticked
+	/// launcher-log box is off or greyed (L8). "Show preview for a client at the login screen" is the profile's HideLoginClientThumbnail the
+	/// other way round: ticked while that is off
 	/// </summary>
 	internal sealed class LoginScreensWindow
 	{
@@ -17,22 +17,11 @@ namespace EveOPreview.View.Windowless.Pages
 		internal const string ViewName = "dialog-login-screens";
 		internal const string WindowName = "01-general/dialog-login-screens";
 
-		// The spin boxes' range (the code moves a place off the screen onto it where it uses it) and their step (L12)
-		internal const int LocationMinimum = -32768;
-		internal const int LocationMaximum = 32767;
-		internal const int LocationStep = 5;
-
-		// The rows of the two axis labels and the Login screen preview X / Y row's label (L14: the screen-reader name is the three together)
-		internal const string PreviewRow = "ca1f62a3c5";
-		internal const string AxisXRow = "c032adc1ff";
-		internal const string AxisYRow = "23eb4d3f41";
 		private const string CloseRow = "bbfa773e5a";
 
 		private readonly PageFromData.Built _built;
 		private readonly CheckBoxElement _exclude;
-		private readonly CheckBoxElement _hide;
-		private readonly NumberBoxElement _x;
-		private readonly NumberBoxElement _y;
+		private readonly CheckBoxElement _show;
 		private readonly CheckBoxElement _keep;
 		private readonly CheckBoxElement _tell;
 		private readonly ButtonElement _accounts;
@@ -47,10 +36,9 @@ namespace EveOPreview.View.Windowless.Pages
 			ViewData view = GeneralPage.Data.View(LoginScreensWindow.ViewName);
 			this._built = dialog.HostView(view, LayoutPass.LocaleText, LoginScreensWindow.WindowName);
 			this.Canvas = dialog.DialogCanvas;
-			this._exclude = this.Find<CheckBoxElement>("ck@fa298a6f06");
-			this._hide = this.Find<CheckBoxElement>("ck@39fa96fd2c");
-			this._x = this.Find<NumberBoxElement>("num#0");
-			this._y = this.Find<NumberBoxElement>("num#1");
+			// The record keys each of the two boxes by the other one's text: the Exclude box is ck@f9f7b3531e, the Show preview box ck@39fa96fd2c
+			this._exclude = this.Find<CheckBoxElement>("ck@f9f7b3531e");
+			this._show = this.Find<CheckBoxElement>("ck@39fa96fd2c");
 			this._keep = this.Find<CheckBoxElement>("ck");
 			this._tell = this.Find<CheckBoxElement>("ck@396b92b5a3");
 			this._accounts = this.Find<ButtonElement>("btn:7739789b3f");
@@ -58,18 +46,9 @@ namespace EveOPreview.View.Windowless.Pages
 			this._closeX = this.Find<ButtonElement>("ms-x@9d75863878");
 			this._closeX.ScreenReaderName = TextAlternates.Text(new TextAlternate { Key = LoginScreensWindow.CloseRow, Locale = "Windowless.t." + LoginScreensWindow.CloseRow }, language, DialogWindow.EnglishCloseName);
 			dialog.BindHostedButtons(this._close, null, this._closeX);
-			foreach (NumberBoxElement box in new[] { this._x, this._y })
-			{
-				box.Minimum = LoginScreensWindow.LocationMinimum;
-				box.Maximum = LoginScreensWindow.LocationMaximum;
-				box.Increment = LoginScreensWindow.LocationStep;
-			}
-
-			// L14: the boxes are named by their row's label and their axis
-			this._x.ScreenReaderName = ProfilesPage.Row(LoginScreensWindow.PreviewRow, language) + " " + ProfilesPage.Row(LoginScreensWindow.AxisXRow, language);
-			this._y.ScreenReaderName = ProfilesPage.Row(LoginScreensWindow.PreviewRow, language) + " " + ProfilesPage.Row(LoginScreensWindow.AxisYRow, language);
 			this._exclude.CheckedChanged += (sender, e) => this.Raise(() => this.ExcludeChanged?.Invoke(this._exclude.Checked));
-			this._hide.CheckedChanged += (sender, e) => this.Raise(() => this.HideChanged?.Invoke(this._hide.Checked));
+			// the box shows a preview; the setting it edits hides one
+			this._show.CheckedChanged += (sender, e) => this.Raise(() => this.HideChanged?.Invoke(!this._show.Checked));
 			this._keep.CheckedChanged += (sender, e) =>
 			{
 				this.ShowChain();
@@ -80,8 +59,6 @@ namespace EveOPreview.View.Windowless.Pages
 				this.ShowChain();
 				this.Raise(() => this.TellChanged?.Invoke(this._tell.Checked));
 			};
-			this._x.NumberChanged += (sender, e) => this.Raise(() => this.LocationEdited?.Invoke(true, (int)this._x.Number));
-			this._y.NumberChanged += (sender, e) => this.Raise(() => this.LocationEdited?.Invoke(false, (int)this._y.Number));
 			this._accounts.Clicked += (sender, e) => this.Raise(() => this.AccountsClicked?.Invoke());
 			this.ShowChain();
 		}
@@ -97,14 +74,12 @@ namespace EveOPreview.View.Windowless.Pages
 
 		internal Action<bool> ExcludeChanged { get; set; }
 
+		/// <summary>The Show preview box was edited: true to hide the previews (the box unticked).</summary>
 		internal Action<bool> HideChanged { get; set; }
 
 		internal Action<bool> KeepChanged { get; set; }
 
 		internal Action<bool> TellChanged { get; set; }
-
-		/// <summary>A coordinate was edited: true for X, with its value.</summary>
-		internal Action<bool, int> LocationEdited { get; set; }
 
 		internal Action AccountsClicked { get; set; }
 
@@ -130,27 +105,17 @@ namespace EveOPreview.View.Windowless.Pages
 			}
 		}
 
-		/// <summary>The settings as the main window keeps them, shown without raising the window's Actions.</summary>
-		internal void ShowValues(bool exclude, bool hide, bool keep, bool tell, Point place)
+		/// <summary>The settings as the main window keeps them, shown without raising the window's Actions (hide: HideLoginClientThumbnail).</summary>
+		internal void ShowValues(bool exclude, bool hide, bool keep, bool tell)
 		{
 			this.Quietly(() =>
 			{
 				this._exclude.Checked = exclude;
-				this._hide.Checked = hide;
+				this._show.Checked = !hide;
 				this._keep.Checked = keep;
 				this._tell.Checked = tell;
-				// the place as the profile has it; the boxes show it clamped to their range
-				this._x.Number = Math.Clamp(place.X, LoginScreensWindow.LocationMinimum, LoginScreensWindow.LocationMaximum);
-				this._y.Number = Math.Clamp(place.Y, LoginScreensWindow.LocationMinimum, LoginScreensWindow.LocationMaximum);
 			});
 			this.ShowChain();
-		}
-
-		/// <summary>Typed numbers are taken whichever way the window closes: Esc and the X skip the validation that Close causes.</summary>
-		internal void CommitNumbers()
-		{
-			this._x.Commit();
-			this._y.Commit();
 		}
 
 		/// <summary>A settings-search hit (L13): the control of the setting takes the keyboard focus.</summary>

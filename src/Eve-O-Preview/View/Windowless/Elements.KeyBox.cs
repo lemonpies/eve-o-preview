@@ -10,7 +10,7 @@ namespace EveOPreview.View.Windowless
 {
 	/// <summary>
 	/// The key-capture box as the mock-up draws it (carriedbox; 06-profiles.geometry.txt "keybox.unset" and the specimen's "keybox": 164 x 22, radius 5,
-	/// the input colours). With no key: the keycap and the unset words ("Click to capture") 8 px; with a key: the key 8 px in and the small "×" 8 px from
+	/// the input colours). With no key: the keycap and the unset words ("Press key") 8 px; with a key: the key 8 px in and the small "×" 8 px from
 	/// the right, which clears it as Backspace does. The capture itself is EVE-O's HotkeyInputControl, hidden behind the face (an empty window region; no
 	/// tooltip). While it captures, the box keeps its drawn look, set or unset, and only its border takes the accent colour: no other text, no bar, no
 	/// size change. Disabled it draws 00's .keybox.dis with its content (the keycap and words, or the key) in that look's text colour and its "×" greyed
@@ -100,7 +100,7 @@ namespace EveOPreview.View.Windowless
 			set => this._box.Hotkey = value;
 		}
 
-		/// <summary>The words of an empty box ("Click to capture").</summary>
+		/// <summary>The words of an empty box ("Press key").</summary>
 		public string UnsetText
 		{
 			// A due layout runs first: it re-texts the unset words of a box built from layout data (M1, batch-2 review note 9)
@@ -123,8 +123,8 @@ namespace EveOPreview.View.Windowless
 		/// </summary>
 		public bool UnsetFromLayout { get; set; }
 
-		/// <summary>The row of the words the mock-ups' unset key boxes draw beside the keycap (span:060b99dc7c of .keybox.unset).</summary>
-		internal const string UnsetWordsRow = "060b99dc7c";
+		/// <summary>The row of the words the mock-ups' unset key boxes draw beside the keycap (span:cb848de404 of .keybox.unset).</summary>
+		internal const string UnsetWordsRow = "cb848de404";
 
 		/// <summary>
 		/// The words the box draws beside its keycap while it has no key: its own (an unset specimen's, or the ones its page gave), else the
