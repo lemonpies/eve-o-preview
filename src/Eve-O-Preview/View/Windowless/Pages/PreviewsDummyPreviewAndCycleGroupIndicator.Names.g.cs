@@ -31,8 +31,6 @@ namespace EveOPreview.View.Windowless.Pages
 			internal const string Ck0 = "ck#0";
 			/// <summary>Slider in excerpt-1</summary>
 			internal const string SlC0a090d1b6 = "sl@c0a090d1b6";
-			/// <summary>DropDown in excerpt-1</summary>
-			internal const string CmbC0a090d1b6 = "cmb@c0a090d1b6";
 			/// <summary>Button in excerpt-1</summary>
 			internal const string BtnC0a090d1b6 = "btn@c0a090d1b6";
 			/// <summary>ColorTile in excerpt-1</summary>
@@ -45,8 +43,6 @@ namespace EveOPreview.View.Windowless.Pages
 			internal const string Ck1 = "ck#1";
 			/// <summary>Slider in excerpt-1</summary>
 			internal const string SlCc5da38f01 = "sl@cc5da38f01";
-			/// <summary>DropDown in excerpt-1</summary>
-			internal const string CmbCc5da38f01 = "cmb@cc5da38f01";
 			/// <summary>Button in excerpt-1</summary>
 			internal const string BtnCc5da38f01 = "btn@cc5da38f01";
 			/// <summary>ColorTile in excerpt-1</summary>
@@ -59,8 +55,6 @@ namespace EveOPreview.View.Windowless.Pages
 			internal const string Ck2 = "ck#2";
 			/// <summary>Slider in excerpt-1</summary>
 			internal const string Sl74341e3c27 = "sl@74341e3c27";
-			/// <summary>DropDown in excerpt-1</summary>
-			internal const string Cmb74341e3c27 = "cmb@74341e3c27";
 			/// <summary>Button in excerpt-1</summary>
 			internal const string Btn74341e3c27 = "btn@74341e3c27";
 			/// <summary>ColorTile in excerpt-1</summary>
@@ -70,15 +64,11 @@ namespace EveOPreview.View.Windowless.Pages
 			/// <summary>NumberBox in excerpt-1</summary>
 			internal const string Num74341e3c27 = "num@74341e3c27";
 			/// <summary>CheckBox in excerpt-1</summary>
-			internal const string Ck6463020d7a = "ck@6463020d7a";
+			internal const string Ck3 = "ck#3";
 			/// <summary>Slider in excerpt-1</summary>
 			internal const string SlF1dc927c9e = "sl@f1dc927c9e";
-			/// <summary>DropDown in excerpt-1</summary>
-			internal const string CmbF1dc927c9e = "cmb@f1dc927c9e";
 			/// <summary>Button in excerpt-1</summary>
 			internal const string BtnCustomLogFolder = "btn:c3c9225b03";
-			/// <summary>DropDown in excerpt-1</summary>
-			internal const string Cmb6463020d7a = "cmb@6463020d7a";
 			/// <summary>CheckBox in excerpt-1</summary>
 			internal const string Ck1d0c8304ba = "ck@1d0c8304ba";
 			/// <summary>ColorTile in excerpt-1</summary>

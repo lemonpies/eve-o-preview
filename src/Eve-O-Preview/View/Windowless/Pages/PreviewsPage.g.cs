@@ -74,8 +74,6 @@ namespace EveOPreview.View.Windowless.Pages
 
 		private readonly SliderElement _nameSizeSlider;
 
-		private readonly DropDownElement _namePositionDropDown;
-
 		private readonly ButtonElement _nameFontButton;
 
 		private readonly ColorTileElement _nameFontColorColorTile;
@@ -87,8 +85,6 @@ namespace EveOPreview.View.Windowless.Pages
 		private readonly CheckBoxElement _systemNameCheckBox;
 
 		private readonly SliderElement _systemSizeSlider;
-
-		private readonly DropDownElement _systemPositionDropDown;
 
 		private readonly ButtonElement _systemFontButton;
 
@@ -102,8 +98,6 @@ namespace EveOPreview.View.Windowless.Pages
 
 		private readonly SliderElement _labelSizeSlider;
 
-		private readonly DropDownElement _labelPositionDropDown;
-
 		private readonly ButtonElement _labelFontButton;
 
 		private readonly ColorTileElement _labelFontColorColorTile;
@@ -116,11 +110,7 @@ namespace EveOPreview.View.Windowless.Pages
 
 		private readonly SliderElement _markersSizeSlider;
 
-		private readonly DropDownElement _markersPositionDropDown;
-
 		private readonly ButtonElement _customLogFolderButton;
-
-		private readonly DropDownElement _cycleGroupPositionDropDown;
 
 		private readonly CheckBoxElement _activeClientCheckBox;
 
@@ -171,30 +161,25 @@ namespace EveOPreview.View.Windowless.Pages
 			this._mouseActionListButton = this.Find<ButtonElement>("btn.sm:2208435105");
 			this._characterNameCheckBox = this.Find<CheckBoxElement>("ck#10");
 			this._nameSizeSlider = this.Find<SliderElement>("sl@c0a090d1b6");
-			this._namePositionDropDown = this.Find<DropDownElement>("cmb@c0a090d1b6");
 			this._nameFontButton = this.Find<ButtonElement>("btn@c0a090d1b6");
 			this._nameFontColorColorTile = this.Find<ColorTileElement>("sw@c0a090d1b6#0");
 			this._nameEdgeColorColorTile = this.Find<ColorTileElement>("sw@c0a090d1b6#1");
 			this._nameEdgeNumberBox = this.Find<NumberBoxElement>("num@c0a090d1b6");
 			this._systemNameCheckBox = this.Find<CheckBoxElement>("ck#11");
 			this._systemSizeSlider = this.Find<SliderElement>("sl@cc5da38f01");
-			this._systemPositionDropDown = this.Find<DropDownElement>("cmb@cc5da38f01");
 			this._systemFontButton = this.Find<ButtonElement>("btn@cc5da38f01");
 			this._systemFontColorColorTile = this.Find<ColorTileElement>("sw@cc5da38f01#0");
 			this._systemEdgeColorColorTile = this.Find<ColorTileElement>("sw@cc5da38f01#1");
 			this._systemEdgeNumberBox = this.Find<NumberBoxElement>("num@cc5da38f01");
 			this._labelCheckBox = this.Find<CheckBoxElement>("ck#12");
 			this._labelSizeSlider = this.Find<SliderElement>("sl@74341e3c27");
-			this._labelPositionDropDown = this.Find<DropDownElement>("cmb@74341e3c27");
 			this._labelFontButton = this.Find<ButtonElement>("btn@74341e3c27");
 			this._labelFontColorColorTile = this.Find<ColorTileElement>("sw@74341e3c27#0");
 			this._labelEdgeColorColorTile = this.Find<ColorTileElement>("sw@74341e3c27#1");
 			this._labelEdgeNumberBox = this.Find<NumberBoxElement>("num@74341e3c27");
-			this._statusMarkersCheckBox = this.Find<CheckBoxElement>("ck@6463020d7a");
+			this._statusMarkersCheckBox = this.Find<CheckBoxElement>("ck#13");
 			this._markersSizeSlider = this.Find<SliderElement>("sl@f1dc927c9e");
-			this._markersPositionDropDown = this.Find<DropDownElement>("cmb@f1dc927c9e");
 			this._customLogFolderButton = this.Find<ButtonElement>("btn:c3c9225b03");
-			this._cycleGroupPositionDropDown = this.Find<DropDownElement>("cmb@6463020d7a");
 			this._activeClientCheckBox = this.Find<CheckBoxElement>("ck@1d0c8304ba");
 			this._activeColorColorTile = this.Find<ColorTileElement>("sw@1d0c8304ba");
 			this._activeSizeSlider = this.Find<SliderElement>("sl@b7152342a2#1");
@@ -226,30 +211,25 @@ namespace EveOPreview.View.Windowless.Pages
 			this._mouseActionListButton.Clicked += (sender, e) => this.Raise(() => this.MouseActionListClicked?.Invoke());
 			this._characterNameCheckBox.CheckedChanged += (sender, e) => this.Raise(() => this.CharacterNameChanged?.Invoke(this._characterNameCheckBox.Checked));
 			this._nameSizeSlider.PositionChanged += (sender, e) => this.Raise(() => this.NameSizeChanged?.Invoke(this._nameSizeSlider.Position));
-			this._namePositionDropDown.SelectionChanged += (sender, e) => this.Raise(() => this.NamePositionChanged?.Invoke(this._namePositionDropDown.SelectedIndex));
 			this._nameFontButton.Clicked += (sender, e) => this.Raise(() => this.NameFontClicked?.Invoke());
 			this._nameFontColorColorTile.Clicked += (sender, e) => this.Raise(() => this.NameFontColorClicked?.Invoke());
 			this._nameEdgeColorColorTile.Clicked += (sender, e) => this.Raise(() => this.NameEdgeColorClicked?.Invoke());
 			this._nameEdgeNumberBox.NumberChanged += (sender, e) => this.Raise(() => this.NameEdgeChanged?.Invoke(this._nameEdgeNumberBox.Number));
 			this._systemNameCheckBox.CheckedChanged += (sender, e) => this.Raise(() => this.SystemNameChanged?.Invoke(this._systemNameCheckBox.Checked));
 			this._systemSizeSlider.PositionChanged += (sender, e) => this.Raise(() => this.SystemSizeChanged?.Invoke(this._systemSizeSlider.Position));
-			this._systemPositionDropDown.SelectionChanged += (sender, e) => this.Raise(() => this.SystemPositionChanged?.Invoke(this._systemPositionDropDown.SelectedIndex));
 			this._systemFontButton.Clicked += (sender, e) => this.Raise(() => this.SystemFontClicked?.Invoke());
 			this._systemFontColorColorTile.Clicked += (sender, e) => this.Raise(() => this.SystemFontColorClicked?.Invoke());
 			this._systemEdgeColorColorTile.Clicked += (sender, e) => this.Raise(() => this.SystemEdgeColorClicked?.Invoke());
 			this._systemEdgeNumberBox.NumberChanged += (sender, e) => this.Raise(() => this.SystemEdgeChanged?.Invoke(this._systemEdgeNumberBox.Number));
 			this._labelCheckBox.CheckedChanged += (sender, e) => this.Raise(() => this.LabelChanged?.Invoke(this._labelCheckBox.Checked));
 			this._labelSizeSlider.PositionChanged += (sender, e) => this.Raise(() => this.LabelSizeChanged?.Invoke(this._labelSizeSlider.Position));
-			this._labelPositionDropDown.SelectionChanged += (sender, e) => this.Raise(() => this.LabelPositionChanged?.Invoke(this._labelPositionDropDown.SelectedIndex));
 			this._labelFontButton.Clicked += (sender, e) => this.Raise(() => this.LabelFontClicked?.Invoke());
 			this._labelFontColorColorTile.Clicked += (sender, e) => this.Raise(() => this.LabelFontColorClicked?.Invoke());
 			this._labelEdgeColorColorTile.Clicked += (sender, e) => this.Raise(() => this.LabelEdgeColorClicked?.Invoke());
 			this._labelEdgeNumberBox.NumberChanged += (sender, e) => this.Raise(() => this.LabelEdgeChanged?.Invoke(this._labelEdgeNumberBox.Number));
 			this._statusMarkersCheckBox.CheckedChanged += (sender, e) => this.Raise(() => this.StatusMarkersChanged?.Invoke(this._statusMarkersCheckBox.Checked));
 			this._markersSizeSlider.PositionChanged += (sender, e) => this.Raise(() => this.MarkersSizeChanged?.Invoke(this._markersSizeSlider.Position));
-			this._markersPositionDropDown.SelectionChanged += (sender, e) => this.Raise(() => this.MarkersPositionChanged?.Invoke(this._markersPositionDropDown.SelectedIndex));
 			this._customLogFolderButton.Clicked += (sender, e) => this.Raise(() => this.CustomLogFolderClicked?.Invoke());
-			this._cycleGroupPositionDropDown.SelectionChanged += (sender, e) => this.Raise(() => this.CycleGroupPositionChanged?.Invoke(this._cycleGroupPositionDropDown.SelectedIndex));
 			this._activeClientCheckBox.CheckedChanged += (sender, e) => this.Raise(() => this.ActiveClientChanged?.Invoke(this._activeClientCheckBox.Checked));
 			this._activeColorColorTile.Clicked += (sender, e) => this.Raise(() => this.ActiveColorClicked?.Invoke());
 			this._activeSizeSlider.PositionChanged += (sender, e) => this.Raise(() => this.ActiveSizeChanged?.Invoke(this._activeSizeSlider.Position));
@@ -347,9 +327,6 @@ namespace EveOPreview.View.Windowless.Pages
 		/// <summary>sl@c0a090d1b6 its value changed by the user.</summary>
 		internal Action<int> NameSizeChanged { get; set; }
 
-		/// <summary>cmb@c0a090d1b6 its value changed by the user.</summary>
-		internal Action<int> NamePositionChanged { get; set; }
-
 		/// <summary>btn@c0a090d1b6 clicked.</summary>
 		internal Action NameFontClicked { get; set; }
 
@@ -367,9 +344,6 @@ namespace EveOPreview.View.Windowless.Pages
 
 		/// <summary>sl@cc5da38f01 its value changed by the user.</summary>
 		internal Action<int> SystemSizeChanged { get; set; }
-
-		/// <summary>cmb@cc5da38f01 its value changed by the user.</summary>
-		internal Action<int> SystemPositionChanged { get; set; }
 
 		/// <summary>btn@cc5da38f01 clicked.</summary>
 		internal Action SystemFontClicked { get; set; }
@@ -389,9 +363,6 @@ namespace EveOPreview.View.Windowless.Pages
 		/// <summary>sl@74341e3c27 its value changed by the user.</summary>
 		internal Action<int> LabelSizeChanged { get; set; }
 
-		/// <summary>cmb@74341e3c27 its value changed by the user.</summary>
-		internal Action<int> LabelPositionChanged { get; set; }
-
 		/// <summary>btn@74341e3c27 clicked.</summary>
 		internal Action LabelFontClicked { get; set; }
 
@@ -404,20 +375,14 @@ namespace EveOPreview.View.Windowless.Pages
 		/// <summary>num@74341e3c27 its value changed by the user.</summary>
 		internal Action<decimal> LabelEdgeChanged { get; set; }
 
-		/// <summary>ck@6463020d7a its value changed by the user.</summary>
+		/// <summary>ck#13 its value changed by the user.</summary>
 		internal Action<bool> StatusMarkersChanged { get; set; }
 
 		/// <summary>sl@f1dc927c9e its value changed by the user.</summary>
 		internal Action<int> MarkersSizeChanged { get; set; }
 
-		/// <summary>cmb@f1dc927c9e its value changed by the user.</summary>
-		internal Action<int> MarkersPositionChanged { get; set; }
-
 		/// <summary>btn:c3c9225b03 clicked.</summary>
 		internal Action CustomLogFolderClicked { get; set; }
-
-		/// <summary>cmb@6463020d7a its value changed by the user.</summary>
-		internal Action<int> CycleGroupPositionChanged { get; set; }
 
 		/// <summary>ck@1d0c8304ba its value changed by the user.</summary>
 		internal Action<bool> ActiveClientChanged { get; set; }
@@ -466,7 +431,7 @@ namespace EveOPreview.View.Windowless.Pages
 		internal const string AlsoView = "wizard-5";
 
 		/// <summary>The keys that view gives the page's elements, by their own keys (null: it draws no such element).</summary>
-		internal static readonly IReadOnlyDictionary<string, string> AlsoKeys = new Dictionary<string, string>(StringComparer.Ordinal) { { "btn:c3c9225b03", "btn:434becc778" }, { "ck#0", "ck.nw#0" }, { "ck#1", "ck.nw#1" }, { "ck#10", "ck.nw#10" }, { "ck#11", "ck.nw#11" }, { "ck#12", "ck.nw#12" }, { "ck#2", "ck.nw#2" }, { "ck#3", "ck.nw#3" }, { "ck#4", "ck.nw#4" }, { "ck#5", "ck.nw#5" }, { "ck#6", "ck.nw#6" }, { "ck#7", "ck.nw#7" }, { "ck#8", "ck.nw#8" }, { "ck#9", "ck.nw#9" }, { "ck@1d0c8304ba", "ck.nw@1d0c8304ba" }, { "ck@616ae7c8fd", "ck.nw@616ae7c8fd" }, { "ck@6463020d7a", "ck.nw@6463020d7a" }, { "tab-dummy", "btn.sm" } };
+		internal static readonly IReadOnlyDictionary<string, string> AlsoKeys = new Dictionary<string, string>(StringComparer.Ordinal) { { "btn:c3c9225b03", "btn:434becc778" }, { "ck#0", "ck.nw#0" }, { "ck#1", "ck.nw#1" }, { "ck#10", "ck.nw#10" }, { "ck#11", "ck.nw#11" }, { "ck#12", "ck.nw#12" }, { "ck#13", "ck.nw#13" }, { "ck#2", "ck.nw#2" }, { "ck#3", "ck.nw#3" }, { "ck#4", "ck.nw#4" }, { "ck#5", "ck.nw#5" }, { "ck#6", "ck.nw#6" }, { "ck#7", "ck.nw#7" }, { "ck#8", "ck.nw#8" }, { "ck#9", "ck.nw#9" }, { "ck@1d0c8304ba", "ck.nw@1d0c8304ba" }, { "ck@616ae7c8fd", "ck.nw@616ae7c8fd" }, { "tab-dummy", "btn.sm" } };
 
 		/// <summary>Builds the page on the other record's view that draws its parts again (AlsoView), in the canvas's language.</summary>
 		internal static PreviewsPage BuildAlso(Canvas canvas, LayoutTexts texts = null)

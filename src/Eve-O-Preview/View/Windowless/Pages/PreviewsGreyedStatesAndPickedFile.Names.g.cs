@@ -51,10 +51,6 @@ namespace EveOPreview.View.Windowless.Pages
 			internal const string Ck1 = "ck#1";
 			/// <summary>ColorTile in page</summary>
 			internal const string Sw0 = "sw#0";
-			/// <summary>Button in page</summary>
-			internal const string BtnMv0 = "btn.mv#0";
-			/// <summary>Button in page</summary>
-			internal const string BtnMv1 = "btn.mv#1";
 			/// <summary>ListRow in page</summary>
 			internal const string StRowAlt0 = "st-row.alt#0";
 			/// <summary>CheckBox in page</summary>
@@ -63,10 +59,6 @@ namespace EveOPreview.View.Windowless.Pages
 			internal const string Ck3 = "ck#3";
 			/// <summary>ColorTile in page</summary>
 			internal const string Sw1 = "sw#1";
-			/// <summary>Button in page</summary>
-			internal const string BtnMv2 = "btn.mv#2";
-			/// <summary>Button in page</summary>
-			internal const string BtnMv3 = "btn.mv#3";
 			/// <summary>ListRow in page</summary>
 			internal const string StRow1 = "st-row#1";
 			/// <summary>CheckBox in page</summary>
@@ -75,10 +67,6 @@ namespace EveOPreview.View.Windowless.Pages
 			internal const string Ck5 = "ck#5";
 			/// <summary>ColorTile in page</summary>
 			internal const string Sw2 = "sw#2";
-			/// <summary>Button in page</summary>
-			internal const string BtnMv4 = "btn.mv#4";
-			/// <summary>Button in page</summary>
-			internal const string BtnMv5 = "btn.mv#5";
 			/// <summary>ListRow in page</summary>
 			internal const string StRowAlt1 = "st-row.alt#1";
 			/// <summary>CheckBox in page</summary>
@@ -87,10 +75,6 @@ namespace EveOPreview.View.Windowless.Pages
 			internal const string Ck7 = "ck#7";
 			/// <summary>ColorTile in page</summary>
 			internal const string Sw3 = "sw#3";
-			/// <summary>Button in page</summary>
-			internal const string BtnMv6 = "btn.mv#6";
-			/// <summary>Button in page</summary>
-			internal const string BtnMv7 = "btn.mv#7";
 			/// <summary>ListRow in page</summary>
 			internal const string StRow2 = "st-row#2";
 			/// <summary>CheckBox in page</summary>
@@ -99,10 +83,6 @@ namespace EveOPreview.View.Windowless.Pages
 			internal const string Ck9 = "ck#9";
 			/// <summary>ColorTile in page</summary>
 			internal const string Sw4 = "sw#4";
-			/// <summary>Button in page</summary>
-			internal const string BtnMv8 = "btn.mv#8";
-			/// <summary>Button in page</summary>
-			internal const string BtnMv9 = "btn.mv#9";
 			/// <summary>ListRow in page</summary>
 			internal const string StRowAlt2 = "st-row.alt#2";
 			/// <summary>CheckBox in page</summary>
@@ -111,10 +91,6 @@ namespace EveOPreview.View.Windowless.Pages
 			internal const string Ck11 = "ck#11";
 			/// <summary>ColorTile in page</summary>
 			internal const string Sw5 = "sw#5";
-			/// <summary>Button in page</summary>
-			internal const string BtnMv10 = "btn.mv#10";
-			/// <summary>Button in page</summary>
-			internal const string BtnMv11 = "btn.mv#11";
 			/// <summary>ListRow in page</summary>
 			internal const string StRow3 = "st-row#3";
 			/// <summary>CheckBox in page</summary>
@@ -123,10 +99,6 @@ namespace EveOPreview.View.Windowless.Pages
 			internal const string Ck13 = "ck#13";
 			/// <summary>ColorTile in page</summary>
 			internal const string Sw6 = "sw#6";
-			/// <summary>Button in page</summary>
-			internal const string BtnMv12 = "btn.mv#12";
-			/// <summary>Button in page</summary>
-			internal const string BtnMv13 = "btn.mv#13";
 			/// <summary>ListRow in page</summary>
 			internal const string StRowAlt3 = "st-row.alt#3";
 			/// <summary>CheckBox in page</summary>
@@ -135,10 +107,6 @@ namespace EveOPreview.View.Windowless.Pages
 			internal const string Ck15 = "ck#15";
 			/// <summary>ColorTile in page</summary>
 			internal const string Sw7 = "sw#7";
-			/// <summary>Button in page</summary>
-			internal const string BtnMv14 = "btn.mv#14";
-			/// <summary>Button in page</summary>
-			internal const string BtnMv15 = "btn.mv#15";
 			/// <summary>ListRow in page</summary>
 			internal const string StRow4 = "st-row#4";
 			/// <summary>CheckBox in page</summary>
@@ -147,10 +115,6 @@ namespace EveOPreview.View.Windowless.Pages
 			internal const string Ck17 = "ck#17";
 			/// <summary>ColorTile in page</summary>
 			internal const string Sw8 = "sw#8";
-			/// <summary>Button in page</summary>
-			internal const string BtnMv16 = "btn.mv#16";
-			/// <summary>Button in page</summary>
-			internal const string BtnMv17 = "btn.mv#17";
 			/// <summary>ListRow in page</summary>
 			internal const string StRowAlt4 = "st-row.alt#4";
 			/// <summary>CheckBox in page</summary>
@@ -159,10 +123,6 @@ namespace EveOPreview.View.Windowless.Pages
 			internal const string Ck19 = "ck#19";
 			/// <summary>ColorTile in page</summary>
 			internal const string Sw9 = "sw#9";
-			/// <summary>Button in page</summary>
-			internal const string BtnMv18 = "btn.mv#18";
-			/// <summary>Button in page</summary>
-			internal const string BtnMv19 = "btn.mv#19";
 			/// <summary>ListRow in page</summary>
 			internal const string StRow5 = "st-row#5";
 			/// <summary>CheckBox in page</summary>
@@ -171,10 +131,6 @@ namespace EveOPreview.View.Windowless.Pages
 			internal const string Ck21 = "ck#21";
 			/// <summary>ColorTile in page</summary>
 			internal const string Sw10 = "sw#10";
-			/// <summary>Button in page</summary>
-			internal const string BtnMv20 = "btn.mv#20";
-			/// <summary>Button in page</summary>
-			internal const string BtnMv21 = "btn.mv#21";
 			/// <summary>ListRow in page</summary>
 			internal const string StRowAlt5 = "st-row.alt#5";
 			/// <summary>CheckBox in page</summary>
@@ -183,10 +139,6 @@ namespace EveOPreview.View.Windowless.Pages
 			internal const string Ck23 = "ck#23";
 			/// <summary>ColorTile in page</summary>
 			internal const string Sw11 = "sw#11";
-			/// <summary>Button in page</summary>
-			internal const string BtnMv22 = "btn.mv#22";
-			/// <summary>Button in page</summary>
-			internal const string BtnMv23 = "btn.mv#23";
 			/// <summary>ListRow in standin</summary>
 			internal const string StRow6 = "st-row#6";
 			/// <summary>CheckBox in standin</summary>
@@ -195,10 +147,6 @@ namespace EveOPreview.View.Windowless.Pages
 			internal const string Ck25 = "ck#25";
 			/// <summary>ColorTile in standin</summary>
 			internal const string Sw12 = "sw#12";
-			/// <summary>Button in standin</summary>
-			internal const string BtnMv24 = "btn.mv#24";
-			/// <summary>Button in standin</summary>
-			internal const string BtnMv25 = "btn.mv#25";
 			/// <summary>ListRow in standin</summary>
 			internal const string StRowAlt6 = "st-row.alt#6";
 			/// <summary>CheckBox in standin</summary>
@@ -207,10 +155,10 @@ namespace EveOPreview.View.Windowless.Pages
 			internal const string Ck27 = "ck#27";
 			/// <summary>ColorTile in standin</summary>
 			internal const string Sw13 = "sw#13";
-			/// <summary>Button in standin</summary>
-			internal const string BtnMv26 = "btn.mv#26";
-			/// <summary>Button in standin</summary>
-			internal const string BtnMv27 = "btn.mv#27";
+			/// <summary>ListRow in standin</summary>
+			internal const string StRow7 = "st-row#7";
+			/// <summary>CheckBox in standin</summary>
+			internal const string Ck28 = "ck#28";
 			/// <summary>Toggle in specimen</summary>
 			internal const string TglWrap0 = "tgl-wrap#0";
 			/// <summary>Toggle in specimen</summary>
