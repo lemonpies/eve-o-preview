@@ -2,7 +2,7 @@
  "format": 1,
  "page": "07-setup",
  "source": "07-setup-redesign.html",
- "sha256": "bb617984c3d67b0846f4403d7c9abde65018d35e2f51548571493c5a3607276b",
+ "sha256": "bad619fe8e385f85f58054642005bcee8a0739b977776116850da8c04b41aeaf",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -4498,16 +4498,16 @@
             "growth": "right"
            },
            {
-            "name": "hint:b09790227d",
-            "id": "hint:b09790227d",
+            "name": "hint.pg-hint:b09790227d",
+            "id": "hint.pg-hint:b09790227d",
             "kind": "Label",
             "layout": "text",
             "box": [148, 244.23, 410, 13.66],
             "pw": [0, 0.0, 94, 0.0],
             "ph": [0, 0.0, 0, 0.0],
-            "cls": "hint",
+            "cls": "hint pg-hint",
             "tokens": {
-             "text": "SetupPathGridHintText"
+             "text": "SetupPathGridHintPgHintText"
             },
             "text": {
              "key": "b09790227d",
@@ -10271,7 +10271,7 @@
                     "specH": "24px",
                     "clip": true,
                     "tokens": {
-                     "fill": "SetupIgridScroll2Back",
+                     "fill": "RowBack",
                      "border": "SetupAltBorder"
                     },
                     "children": [
@@ -10433,7 +10433,7 @@
                     "specH": "24px",
                     "clip": true,
                     "tokens": {
-                     "fill": "SetupIgridScroll2Back",
+                     "fill": "RowBack",
                      "border": "SetupAltBorder"
                     },
                     "children": [
@@ -10476,7 +10476,7 @@
                     "specH": "24px",
                     "clip": true,
                     "tokens": {
-                     "fill": "SetupIgridScroll2Back",
+                     "fill": "RowBack",
                      "border": "SetupAltBorder"
                     },
                     "children": [
@@ -10576,7 +10576,7 @@
                     "specH": "24px",
                     "clip": true,
                     "tokens": {
-                     "fill": "SetupIgridScroll2Back",
+                     "fill": "RowBack",
                      "border": "SetupAltBorder"
                     },
                     "children": [
@@ -10618,7 +10618,7 @@
                     "specH": "24px",
                     "clip": true,
                     "tokens": {
-                     "fill": "SetupIgridScroll2Back",
+                     "fill": "RowBack",
                      "border": "SetupAltBorder"
                     },
                     "children": [
@@ -10660,7 +10660,7 @@
                     "specH": "24px",
                     "clip": true,
                     "tokens": {
-                     "fill": "SetupIgridScroll2Back",
+                     "fill": "RowBack",
                      "border": "SetupAltBorder"
                     },
                     "children": [
@@ -10704,7 +10704,7 @@
                     "specH": "24px",
                     "clip": true,
                     "tokens": {
-                     "fill": "SetupIgridScroll2Back",
+                     "fill": "RowBack",
                      "border": "SetupAltBorder"
                     },
                     "children": [
@@ -10768,7 +10768,7 @@
                     "specH": "24px",
                     "clip": true,
                     "tokens": {
-                     "fill": "SetupIgridScroll2Back",
+                     "fill": "RowBack",
                      "border": "SetupAltBorder"
                     },
                     "interactive": true,
@@ -11340,7 +11340,7 @@
                     "specH": "24px",
                     "clip": true,
                     "tokens": {
-                     "fill": "SetupIgridScroll2Back",
+                     "fill": "RowBack",
                      "border": "SetupAltBorder"
                     },
                     "children": [
@@ -11500,7 +11500,7 @@
                     "specH": "24px",
                     "clip": true,
                     "tokens": {
-                     "fill": "SetupIgridScroll2Back",
+                     "fill": "RowBack",
                      "border": "SetupAltBorder"
                     },
                     "children": [
@@ -11571,7 +11571,7 @@
                     "specH": "24px",
                     "clip": true,
                     "tokens": {
-                     "fill": "SetupIgridScroll2Back",
+                     "fill": "RowBack",
                      "border": "SetupAltBorder"
                     },
                     "children": [
@@ -11632,7 +11632,7 @@
                     "specH": "24px",
                     "clip": true,
                     "tokens": {
-                     "fill": "SetupIgridScroll2Back",
+                     "fill": "RowBack",
                      "border": "SetupAltBorder"
                     },
                     "children": [
@@ -11674,7 +11674,7 @@
                     "specH": "24px",
                     "clip": true,
                     "tokens": {
-                     "fill": "SetupIgridScroll2Back",
+                     "fill": "RowBack",
                      "border": "SetupAltBorder"
                     },
                     "children": [
@@ -11718,7 +11718,7 @@
                     "specH": "24px",
                     "clip": true,
                     "tokens": {
-                     "fill": "SetupIgridScroll2Back",
+                     "fill": "RowBack",
                      "border": "SetupAltBorder"
                     },
                     "children": [
@@ -11762,7 +11762,7 @@
                     "specH": "24px",
                     "clip": true,
                     "tokens": {
-                     "fill": "SetupIgridScroll2Back",
+                     "fill": "RowBack",
                      "border": "SetupAltBorder"
                     },
                     "children": [
@@ -11825,7 +11825,7 @@
                     "specH": "24px",
                     "clip": true,
                     "tokens": {
-                     "fill": "SetupIgridScroll2Back",
+                     "fill": "RowBack",
                      "border": "SetupAltBorder"
                     },
                     "interactive": true,
@@ -12424,7 +12424,7 @@
                     "specH": "24px",
                     "clip": true,
                     "tokens": {
-                     "fill": "SetupIgridScroll2Back",
+                     "fill": "RowBack",
                      "border": "SetupAltBorder"
                     },
                     "children": [
@@ -12584,7 +12584,7 @@
                     "specH": "24px",
                     "clip": true,
                     "tokens": {
-                     "fill": "SetupIgridScroll2Back",
+                     "fill": "RowBack",
                      "border": "SetupAltBorder"
                     },
                     "children": [
@@ -12655,7 +12655,7 @@
                     "specH": "24px",
                     "clip": true,
                     "tokens": {
-                     "fill": "SetupIgridScroll2Back",
+                     "fill": "RowBack",
                      "border": "SetupAltBorder"
                     },
                     "children": [
@@ -12716,7 +12716,7 @@
                     "specH": "24px",
                     "clip": true,
                     "tokens": {
-                     "fill": "SetupIgridScroll2Back",
+                     "fill": "RowBack",
                      "border": "SetupAltBorder"
                     },
                     "children": [
@@ -12760,7 +12760,7 @@
                     "specH": "24px",
                     "clip": true,
                     "tokens": {
-                     "fill": "SetupIgridScroll2Back",
+                     "fill": "RowBack",
                      "border": "SetupAltBorder"
                     },
                     "children": [
@@ -12802,7 +12802,7 @@
                     "specH": "24px",
                     "clip": true,
                     "tokens": {
-                     "fill": "SetupIgridScroll2Back",
+                     "fill": "RowBack",
                      "border": "SetupAltBorder"
                     },
                     "children": [
@@ -12846,7 +12846,7 @@
                     "specH": "24px",
                     "clip": true,
                     "tokens": {
-                     "fill": "SetupIgridScroll2Back",
+                     "fill": "RowBack",
                      "border": "SetupAltBorder"
                     },
                     "children": [
@@ -12909,7 +12909,7 @@
                     "specH": "24px",
                     "clip": true,
                     "tokens": {
-                     "fill": "SetupIgridScroll2Back",
+                     "fill": "RowBack",
                      "border": "SetupAltBorder"
                     },
                     "interactive": true,
@@ -13466,7 +13466,7 @@
                     "specH": "24px",
                     "clip": true,
                     "tokens": {
-                     "fill": "SetupIgridScroll2Back",
+                     "fill": "RowBack",
                      "border": "SetupAltBorder"
                     },
                     "children": [
@@ -13626,7 +13626,7 @@
                     "specH": "24px",
                     "clip": true,
                     "tokens": {
-                     "fill": "SetupIgridScroll2Back",
+                     "fill": "RowBack",
                      "border": "SetupAltBorder"
                     },
                     "children": [
@@ -13697,7 +13697,7 @@
                     "specH": "24px",
                     "clip": true,
                     "tokens": {
-                     "fill": "SetupIgridScroll2Back",
+                     "fill": "RowBack",
                      "border": "SetupAltBorder"
                     },
                     "children": [
@@ -13758,7 +13758,7 @@
                     "specH": "24px",
                     "clip": true,
                     "tokens": {
-                     "fill": "SetupIgridScroll2Back",
+                     "fill": "RowBack",
                      "border": "SetupAltBorder"
                     },
                     "children": [
@@ -13800,7 +13800,7 @@
                     "specH": "24px",
                     "clip": true,
                     "tokens": {
-                     "fill": "SetupIgridScroll2Back",
+                     "fill": "RowBack",
                      "border": "SetupAltBorder"
                     },
                     "children": [
@@ -13844,7 +13844,7 @@
                     "specH": "24px",
                     "clip": true,
                     "tokens": {
-                     "fill": "SetupIgridScroll2Back",
+                     "fill": "RowBack",
                      "border": "SetupAltBorder"
                     },
                     "children": [
@@ -13888,7 +13888,7 @@
                     "specH": "24px",
                     "clip": true,
                     "tokens": {
-                     "fill": "SetupIgridScroll2Back",
+                     "fill": "RowBack",
                      "border": "SetupAltBorder"
                     },
                     "children": [
@@ -13951,7 +13951,7 @@
                     "specH": "24px",
                     "clip": true,
                     "tokens": {
-                     "fill": "SetupIgridScroll2Back",
+                     "fill": "RowBack",
                      "border": "SetupAltBorder"
                     },
                     "interactive": true,
@@ -18880,7 +18880,7 @@
                         "specH": "24px",
                         "clip": true,
                         "tokens": {
-                         "fill": "SetupIgridScroll2Back",
+                         "fill": "RowBack",
                          "border": "SetupAltBorder",
                          "text": "SetupAltOrdText"
                         },
@@ -18943,7 +18943,7 @@
                         "specH": "24px",
                         "clip": true,
                         "tokens": {
-                         "fill": "SetupIgridScroll2Back",
+                         "fill": "RowBack",
                          "border": "SetupAltBorder"
                         },
                         "children": [
@@ -19107,7 +19107,7 @@
                         "specH": "24px",
                         "clip": true,
                         "tokens": {
-                         "fill": "SetupIgridScroll2Back",
+                         "fill": "RowBack",
                          "border": "SetupAltBorder"
                         },
                         "interactive": true,
@@ -19437,7 +19437,7 @@
                         "specH": "24px",
                         "clip": true,
                         "tokens": {
-                         "fill": "SetupIgridScroll2Back",
+                         "fill": "RowBack",
                          "border": "SetupAltBorder",
                          "text": "SetupCleftTxText"
                         },
@@ -19500,7 +19500,7 @@
                         "specH": "24px",
                         "clip": true,
                         "tokens": {
-                         "fill": "SetupIgridScroll2Back",
+                         "fill": "RowBack",
                          "border": "SetupAltBorder"
                         },
                         "children": [
@@ -19662,7 +19662,7 @@
                         "specH": "24px",
                         "clip": true,
                         "tokens": {
-                         "fill": "SetupIgridScroll2Back",
+                         "fill": "RowBack",
                          "border": "SetupAltBorder"
                         },
                         "interactive": true,
@@ -45443,16 +45443,16 @@
           }
          },
          {
-          "name": "hint:132642e168",
-          "id": "hint:132642e168",
+          "name": "hint.wiz-hint-txt:132642e168",
+          "id": "hint.wiz-hint-txt:132642e168",
           "kind": "Label",
           "layout": "text",
           "box": [22, 311.03, 816, 13.66],
           "pw": [0, 0.0, 94, 0.0],
           "ph": [0, 0.0, 0, 0.0],
-          "cls": "hint",
+          "cls": "hint wiz-hint-txt",
           "tokens": {
-           "text": "SetupCardHintText"
+           "text": "SetupCardHintWizHintTxtText"
           },
           "text": {
            "key": "132642e168",
@@ -45491,7 +45491,7 @@
             "ph": [0.0, 0.0, 0.0, 0],
             "inline": true,
             "tokens": {
-             "text": "SetupCardHintText"
+             "text": "SetupCardHintWizHintTxtText"
             },
             "runRole": "SmallBold"
            }
@@ -45579,16 +45579,18 @@
           ]
          },
          {
-          "name": "div:fb394f624e",
-          "id": "div:fb394f624e",
+          "name": "wiz-hint-txt:fb394f624e",
+          "id": "wiz-hint-txt:fb394f624e",
           "kind": "Label",
           "layout": "text",
           "box": [22, 377.69, 760, 15.17],
           "pw": [0, 0.0, 0, 0.0],
           "ph": [0, 0.0, 0, 0.0],
+          "row": ".card .wiz-hint-txt",
+          "cls": "wiz-hint-txt",
           "maxW": "760px",
           "tokens": {
-           "text": "SetupCardHintText"
+           "text": "SetupCardHintWizHintTxtText"
           },
           "text": {
            "key": "fb394f624e",
@@ -45618,16 +45620,18 @@
           "growth": "down"
          },
          {
-          "name": "div:c966578c5b",
-          "id": "div:c966578c5b",
+          "name": "wiz-hint-txt:c966578c5b",
+          "id": "wiz-hint-txt:c966578c5b",
           "kind": "Label",
           "layout": "text",
           "box": [22, 400.86, 816, 15.17],
           "pw": [0, 0.0, 94, 0.0],
           "ph": [0, 0.0, 0, 0.0],
+          "row": ".card .wiz-hint-txt",
+          "cls": "wiz-hint-txt",
           "margin": [8, 0, 0, 0],
           "tokens": {
-           "text": "SetupCardHintText"
+           "text": "SetupCardHintWizHintTxtText"
           },
           "text": {
            "key": "c966578c5b",

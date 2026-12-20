@@ -2,8 +2,8 @@
  "format": 1,
  "page": "03-characters",
  "source": "03-characters-redesign.html",
- "sha256": "7468a976b70e88585224aaee88b02851d5837f1b3780a11df2a6ab355df0ed70",
- "edge": "Edge 158.0.0.0",
+ "sha256": "78ee73c59d58cbcd1381669597f39bd584d844335ac52e8875de20809ebdad9d",
+ "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
   {
@@ -12377,16 +12377,17 @@
             "specH": "22px",
             "children": [
              {
-              "name": "span:58337cb527",
-              "id": "span:58337cb527",
+              "name": "ind-lbl:58337cb527",
+              "id": "ind-lbl:58337cb527",
               "kind": "Label",
               "layout": "text",
               "box": [39, 184.7, 62, 13.42],
               "pw": [0, 0.0, 0, 0.0],
               "ph": [0, 0.0, 0, 0.0],
+              "cls": "ind-lbl",
               "specW": "62px",
               "tokens": {
-               "text": "CharactersIndRowText"
+               "text": "CharactersAccItemIndLblText"
               },
               "text": {
                "key": "58337cb527",
@@ -12494,16 +12495,17 @@
             "specH": "22px",
             "children": [
              {
-              "name": "span:5266132aab",
-              "id": "span:5266132aab",
+              "name": "ind-lbl:5266132aab",
+              "id": "ind-lbl:5266132aab",
               "kind": "Label",
               "layout": "text",
               "box": [39, 212.7, 62, 13.42],
               "pw": [0, 0.0, 0, 0.0],
               "ph": [0, 0.0, 0, 0.0],
+              "cls": "ind-lbl",
               "specW": "62px",
               "tokens": {
-               "text": "CharactersIndRowText"
+               "text": "CharactersAccItemIndLblText"
               },
               "text": {
                "key": "5266132aab",
@@ -23478,15 +23480,17 @@
         "align": "center",
         "children": [
          {
-          "name": "span:559bbce994",
-          "id": "span:559bbce994",
+          "name": "ms-body-txt:559bbce994",
+          "id": "ms-body-txt:559bbce994",
           "kind": "Label",
           "layout": "text",
           "box": [9, 78.28, 319.66, 13.42],
           "pw": [0, 0.0, 0.0, 0.0],
           "ph": [0, 0.0, 0.0, 0.0],
+          "row": ".ms-body .ms-body-txt",
+          "cls": "ms-body-txt",
           "tokens": {
-           "text": "CharactersMsBodyText"
+           "text": "CharactersMsBodyMsBodyTxtText"
           },
           "text": {
            "key": "559bbce994",
@@ -26096,16 +26100,16 @@
         ]
        },
        {
-        "name": "hint:247493ab1c",
-        "id": "hint:247493ab1c",
+        "name": "hint.ms-body-hint:247493ab1c",
+        "id": "hint.ms-body-hint:247493ab1c",
         "kind": "Label",
         "layout": "text",
         "box": [9, 73, 542, 13.33],
         "pw": [0, 0, 94, 0.0],
         "ph": [0, 0, 0, 0.0],
-        "cls": "hint",
+        "cls": "hint ms-body-hint",
         "tokens": {
-         "text": "CharactersMsBodyHintText"
+         "text": "CharactersMsBodyHintMsBodyHintText"
         },
         "text": {
          "key": "247493ab1c",

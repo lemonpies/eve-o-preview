@@ -200,7 +200,7 @@ namespace EveOPreview.View
 				text = ProfilesPage.Row(this._gameLogReport.ClientsBound == 1 ? "4a240a9e39" : "da99391574", language, found, clients);
 			}
 
-			dialog.Dialog.DialogCanvas.SetNodeText("div:da99391574", text);
+			dialog.Dialog.DialogCanvas.SetNodeText("dlg-note:da99391574", text);
 		}
 
 		/// <summary>Test seam: the folder Browse… answers (null: cancelled), in place of Windows' folder picker.</summary>

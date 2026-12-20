@@ -337,8 +337,7 @@ namespace EveOPreview.View.Windowless
 				// A still of a hovered row (Element.ShownStates, the layout tools' pictures) shows the highlight
 				bool highlighted = this.Index == this._popup.ShownHighlight || (this.ShownStates & ElementStates.Hovered) != 0;
 				StateLook hovered = Palette.Look(ElementKind.ListRow, "Popup", StateSlot.Hover);
-				Ink rest = current ? Token.PopupCurrentBack : Token.PopupBack;
-				Ink back = rest;
+				Ink back = current ? Token.PopupCurrentBack : Token.PopupBack;
 				Ink text = current ? Token.PopupCurrentText : Token.PopupText;
 				if (pressed)
 				{
@@ -351,14 +350,11 @@ namespace EveOPreview.View.Windowless
 					text = current ? text : hovered.Text.Value;
 				}
 
-				if (!current && back != rest)
-				{
-					context.FillRect(b, back);
-				}
-
+				// Every row is filled, a row at rest too: its text is drawn inside the list's rounded clip layer, where ClearType text needs an
+				// opaque fill under it (without one a rest row's dark text in the light palette is lost on the white popup until hovered)
+				context.FillRect(b, back);
 				if (current)
 				{
-					context.FillRect(b, back);
 					context.FillRect(new RectangleF(b.Left, b.Top + StripInset, StripWidth, b.Height - (2f * StripInset)), Token.PopupStrip);
 					float tick = MockupText.Width(CheckBoxElement.Tick, EngineFonts.Symbol(TickSize, false, context.Scale)) / context.Scale;
 					context.Glyph(CheckBoxElement.Tick, TickSize, false, Token.PopupTick, new RectangleF(b.Left + TickLeft, b.Top, tick, b.Height));

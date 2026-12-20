@@ -353,11 +353,10 @@ namespace EveOPreview.View.Windowless
 					return;
 				}
 
+				// A row at rest is filled too, in the menu's own fill: its text is drawn inside the menu's rounded clip layer, where ClearType text
+				// needs an opaque fill under it (DropDownPopup's rows, 1265a)
 				bool pressed = (this.State & ElementStates.Pressed) != 0;
-				if (this.Lit)
-				{
-					context.FillRect(b, pressed ? Palette.Look(ElementKind.ListRow, "Plain", StateSlot.Pressed).Fill.Value : Palette.Look(ElementKind.ListRow, "Popup", StateSlot.Hover).Fill.Value);
-				}
+				context.FillRect(b, !this.Lit ? Token.PopupBack : pressed ? Palette.Look(ElementKind.ListRow, "Plain", StateSlot.Pressed).Fill.Value : Palette.Look(ElementKind.ListRow, "Popup", StateSlot.Hover).Fill.Value);
 
 				if (this._item.Ticked)
 				{

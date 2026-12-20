@@ -29,7 +29,7 @@ namespace EveOPreview.View.Windowless.Pages
 		internal const string LogsMeta = "chdr-meta:e572847afa";
 		internal const string DebugModeBox = "ck";
 		internal const string LogFolderPath = "path-v#2";
-		internal const string LogsLine = "hint:b09790227d";
+		internal const string LogsLine = "hint.pg-hint:b09790227d";
 		internal const string OpenFolderButton = "btn:f963014162";
 		internal const string OpenLogFolderButton = "btn:c849de5677";
 		internal const string DeleteLogsButton = "btn.danger:ee43d9c6d0";

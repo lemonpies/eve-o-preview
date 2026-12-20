@@ -54,8 +54,8 @@ namespace EveOPreview.View.Windowless.Pages
 		// The storage card's drawn lines and hint (the default, AppData) and each state's (excerpt-1 to 3)
 		private const string CardHeader = "chdr#2";
 		private const string CardTitle = "ct:5777a433a7";
-		private const string FirstLine = "div:fb394f624e";
-		private const string SecondLine = "div:c966578c5b";
+		private const string FirstLine = "wiz-hint-txt:fb394f624e";
+		private const string SecondLine = "wiz-hint-txt:c966578c5b";
 		private const string Hint = "hint.ind16:4d97d6e6c6";
 		private const string Card = "card.grow";
 		private const string StatesRecord = "07-setup-wizard-states";
