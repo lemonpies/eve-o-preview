@@ -155,9 +155,9 @@ namespace EveOPreview.Services
 					continue;
 				}
 
-				// By the window's own title, so a logged-off window that goes by its character is hidden too, and its place in
-				// the cycle stays
-				if (this._configuration.HideLoginClientThumbnail && this.ShowsLoginTitle(view))
+				// Only a login screen that goes by "EVE": a logged-off window that keeps its character (KeepCharacterAfterLogOff)
+				// keeps its preview, while one never logged in, or any login screen with that setting off, follows the setting
+				if (this._configuration.HideLoginClientThumbnail && (view.Title == DEFAULT_CLIENT_TITLE) && this.ShowsLoginTitle(view))
 				{
 					if (view.IsActive)
 					{

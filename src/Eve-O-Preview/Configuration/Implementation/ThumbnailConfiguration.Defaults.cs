@@ -83,7 +83,7 @@ namespace EveOPreview.Configuration.Implementation
 
 			this.EnableClientLayoutTracking = false;
 			this.HideActiveClientThumbnail = false;
-			this.HideLoginClientThumbnail = false;
+			this.HideLoginClientThumbnail = true;
 			this.MinimizeInactiveClients = false;
 			this.CaptionOnClientsStyle = CaptionBarStyle.DoNothing;
 			this.WindowsAnimationStyle = AnimationStyle.NoAnimationGlobal;
