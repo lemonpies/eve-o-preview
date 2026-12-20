@@ -181,9 +181,9 @@ namespace EveOPreview.Presenters
 
 			foreach ((List<string> keys, string name, string english) in new[] {
 				(configuration.MinimizeAllClientsHotkeys, "UseMinimizeAll", "Minimize all clients"),
-				(configuration.RefreshMinimizedClientsHotkeys, "UseRefreshAll", "Refresh all clients"),
-				(configuration.ToggleHideAllPreviewsHotkeys, "UseHideAllPreviews", "Hide all previews (toggle)"),
-				(configuration.ToggleHotkeysHotkeys, "UseToggleHotkeys", "Toggle hotkeys") })
+				(configuration.RefreshMinimizedClientsHotkeys, "UseRefreshAll", "Refresh all previews"),
+				(configuration.ToggleHideAllPreviewsHotkeys, "UseHideAllPreviews", "Turns all previews on/off"),
+				(configuration.ToggleHotkeysHotkeys, "UseToggleHotkeys", "Turns all hotkeys on/off") })
 			{
 				foreach (string key in keys ?? new List<string>())
 				{
