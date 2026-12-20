@@ -216,11 +216,14 @@ namespace EveOPreview.Presenters
 			this._configuration.ActiveClientHighlightDashStyle = ViewOutlineStyleConverter.Convert(this.View.ActiveClientOutlineStyle);
 			frameSettingsChanged = true;
 
-			this._configuration.OverlayLabelAnchor = ViewZoomAnchorConverter.Convert(this.View.OverlayLabelAnchor);
+			// A component's place: one of the nine anchors in its anchor key, any other in its place key (ThumbnailConfiguration.Stored)
+			(this._configuration.OverlayLabelAnchor, this._configuration.OverlayLabelPlace) =
+				ThumbnailConfiguration.Stored(this.View.OverlayLabelPlace, this._configuration.OverlayLabelAnchor);
 
-			if (this._configuration.CycleGroupIndicatorAnchor != ViewZoomAnchorConverter.Convert(this.View.CycleGroupIndicatorAnchor))
+			if (ThumbnailConfiguration.PlaceOf(this._configuration.CycleGroupIndicatorPlace, this._configuration.CycleGroupIndicatorAnchor) != this.View.CycleGroupIndicatorPlace)
 			{
-				this._configuration.CycleGroupIndicatorAnchor = ViewZoomAnchorConverter.Convert(this.View.CycleGroupIndicatorAnchor);
+				(this._configuration.CycleGroupIndicatorAnchor, this._configuration.CycleGroupIndicatorPlace) =
+					ThumbnailConfiguration.Stored(this.View.CycleGroupIndicatorPlace, this._configuration.CycleGroupIndicatorAnchor);
 				await this._mediator.Publish(new ThumbnailCycleGroupIndicatorUpdated());
 			}
 

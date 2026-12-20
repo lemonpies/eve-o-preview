@@ -27,8 +27,9 @@ namespace EveOPreview.View
 		private bool _enableThumbnailZoom;
 		private int _thumbnailZoomFactor = ThumbnailLimits.ZoomFactorDefault;
 		private ViewZoomAnchor _thumbnailZoomAnchor = ViewZoomAnchor.NW;
-		private ViewZoomAnchor _overlayLabelAnchor = ViewZoomAnchor.NW;
-		private ViewZoomAnchor _cycleGroupIndicatorAnchor = ViewZoomAnchor.NW;
+		// Where the character name and the cycle group mark stand on a preview (PartPlace: anywhere, the nine anchors among the places)
+		private PartPlace _overlayLabelPlace = PartPlace.FromAnchor(ZoomAnchor.NW);
+		private PartPlace _cycleGroupIndicatorPlace = PartPlace.FromAnchor(ZoomAnchor.NW);
 		private bool _enableClientLayoutTracking;
 		private bool _hideActiveClientThumbnail;
 		private bool _showThumbnailsAlwaysOnTop = true;
@@ -45,8 +46,8 @@ namespace EveOPreview.View
 		private int _thumbnailResizeTimeoutPeriod = ThumbnailLimits.ResizeTimeoutPeriodDefault;
 		private bool _enableWineCompatibilityMode;
 		private (Color Fore, Color Outline, int OutlineSize, Font Font) _overlayLabel = (Color.White, Color.Black, 1, ThumbnailLimits.CreateDefaultFont());
-		private (Color Fore, Color Outline, int OutlineSize, Font Font, ZoomAnchor Anchor) _systemNameLabel = (Color.White, Color.Black, 1, ThumbnailLimits.CreateDefaultFont(), ZoomAnchor.SE);
-		private (bool Enabled, Color Fore, Color Outline, int OutlineSize, Font Font, ZoomAnchor Anchor) _clientLabel = (false, Color.White, Color.Black, 1, ThumbnailLimits.CreateDefaultFont(), ZoomAnchor.E);
+		private (Color Fore, Color Outline, int OutlineSize, Font Font, PartPlace Place) _systemNameLabel = (Color.White, Color.Black, 1, ThumbnailLimits.CreateDefaultFont(), PartPlace.FromAnchor(ZoomAnchor.SE));
+		private (bool Enabled, Color Fore, Color Outline, int OutlineSize, Font Font, PartPlace Place) _clientLabel = (false, Color.White, Color.Black, 1, ThumbnailLimits.CreateDefaultFont(), PartPlace.FromAnchor(ZoomAnchor.E));
 
 		/// <summary>Test seam: the file the Choose… dialog answers (null: cancelled), in place of Windows' file picker.</summary>
 		internal Func<string, string> PreventPreviewImageDialogSeam { get; set; }
@@ -60,7 +61,7 @@ namespace EveOPreview.View
 		public bool EnableThumbnailZoom { get => this._enableThumbnailZoom; set { this._enableThumbnailZoom = value; this.ShowPreviewsValues(); } }
 		public int ThumbnailZoomFactor { get => this._thumbnailZoomFactor; set { this._thumbnailZoomFactor = value; this.ShowPreviewsValues(); } }
 		public ViewZoomAnchor ThumbnailZoomAnchor { get => this._thumbnailZoomAnchor; set { this._thumbnailZoomAnchor = value; this.ShowPreviewsValues(); } }
-		public ViewZoomAnchor OverlayLabelAnchor { get => this._overlayLabelAnchor; set { this._overlayLabelAnchor = value; this.ShowPreviewsValues(); } }
+		public PartPlace OverlayLabelPlace { get => this._overlayLabelPlace; set { this._overlayLabelPlace = value; this.ShowPreviewsValues(); } }
 		public bool EnableClientLayoutTracking { get => this._enableClientLayoutTracking; set { this._enableClientLayoutTracking = value; this.ShowPreviewsValues(); } }
 		public bool HideActiveClientThumbnail { get => this._hideActiveClientThumbnail; set { this._hideActiveClientThumbnail = value; this.ShowPreviewsValues(); } }
 		public bool ShowThumbnailsAlwaysOnTop { get => this._showThumbnailsAlwaysOnTop; set { this._showThumbnailsAlwaysOnTop = value; this.ShowPreviewsValues(); } }
@@ -77,12 +78,12 @@ namespace EveOPreview.View
 		public int ThumbnailResizeTimeoutPeriod { get => this._thumbnailResizeTimeoutPeriod; set => this._thumbnailResizeTimeoutPeriod = value; }
 		public bool EnableWineCompatibilityMode { get => this._enableWineCompatibilityMode; set => this._enableWineCompatibilityMode = value; }
 
-		public ViewZoomAnchor CycleGroupIndicatorAnchor
+		public PartPlace CycleGroupIndicatorPlace
 		{
-			get => this._cycleGroupIndicatorAnchor;
+			get => this._cycleGroupIndicatorPlace;
 			set
 			{
-				this._cycleGroupIndicatorAnchor = value;
+				this._cycleGroupIndicatorPlace = value;
 				this.ShowPreviewsValues();
 				this.ShowDummyCycleMark();
 			}
@@ -92,12 +93,12 @@ namespace EveOPreview.View
 		public Color OverlayLabelOutlineColor { get => this._overlayLabel.Outline; set { this._overlayLabel.Outline = value; this.ShowPreviewsValues(); } }
 		public int OverlayLabelOutlineSize { get => this._overlayLabel.OutlineSize; set { this._overlayLabel.OutlineSize = value; this.ShowPreviewsValues(); } }
 		public Font OverlayLabelFont { get => this._overlayLabel.Font; set { this._overlayLabel.Font = value; this.ShowPreviewsValues(); } }
-		public ZoomAnchor SystemNameLabelAnchor { get => this._systemNameLabel.Anchor; set { this._systemNameLabel.Anchor = value; this.ShowPreviewsValues(); } }
+		public PartPlace SystemNameLabelPlace { get => this._systemNameLabel.Place; set { this._systemNameLabel.Place = value; this.ShowPreviewsValues(); } }
 		public Color SystemNameLabelColor { get => this._systemNameLabel.Fore; set { this._systemNameLabel.Fore = value; this.ShowPreviewsValues(); } }
 		public Color SystemNameLabelOutlineColor { get => this._systemNameLabel.Outline; set { this._systemNameLabel.Outline = value; this.ShowPreviewsValues(); } }
 		public int SystemNameLabelOutlineSize { get => this._systemNameLabel.OutlineSize; set { this._systemNameLabel.OutlineSize = value; this.ShowPreviewsValues(); } }
 		public Font SystemNameLabelFont { get => this._systemNameLabel.Font; set { this._systemNameLabel.Font = value; this.ShowPreviewsValues(); } }
-		public ZoomAnchor ClientLabelAnchor { get => this._clientLabel.Anchor; set { this._clientLabel.Anchor = value; this.ShowPreviewsValues(); } }
+		public PartPlace ClientLabelPlace { get => this._clientLabel.Place; set { this._clientLabel.Place = value; this.ShowPreviewsValues(); } }
 		public bool ClientLabelEnabled { get => this._clientLabel.Enabled; set { this._clientLabel.Enabled = value; this.ShowPreviewsValues(); } }
 		public Color ClientLabelColor { get => this._clientLabel.Fore; set { this._clientLabel.Fore = value; this.ShowPreviewsValues(); } }
 		public Color ClientLabelOutlineColor { get => this._clientLabel.Outline; set { this._clientLabel.Outline = value; this.ShowPreviewsValues(); } }
@@ -109,8 +110,8 @@ namespace EveOPreview.View
 		public Action<int> ThumbnailResizeTimeoutPeriodChanged { get; set; }
 		public Action<bool> EnableWineCompatibilityModeChanged { get; set; }
 		public Action<int> ActiveClientHighlightThicknessChanged { get; set; }
-		public Action<ZoomAnchor> SystemNameLabelAnchorChanged { get; set; }
-		public Action<ZoomAnchor> ClientLabelAnchorChanged { get; set; }
+		public Action<PartPlace> SystemNameLabelPlaceChanged { get; set; }
+		public Action<PartPlace> ClientLabelPlaceChanged { get; set; }
 		public Action<Color> SystemNameLabelColorChanged { get; set; }
 		public Action<Color> SystemNameLabelOutlineColorChanged { get; set; }
 		public Action<int> SystemNameLabelOutlineSizeChanged { get; set; }
@@ -172,28 +173,34 @@ namespace EveOPreview.View
 			page.SetChecked("ck#9", this._enableThumbnailZoom);
 			page.SetChoice("cmb#0", this._thumbnailZoomFactor - PreviewsPage.ZoomFirst);
 			page.SetChoice("cmb#1", (int)this._thumbnailZoomAnchor);
-			this.ShowLabelRow(page, "c0a090d1b6", "ck#10", this._showThumbnailOverlays, this._overlayLabel.Font, this._overlayLabel.Fore, this._overlayLabel.Outline, this._overlayLabel.OutlineSize, (int)this._overlayLabelAnchor);
-			this.ShowLabelRow(page, "cc5da38f01", "ck#11", this._gameLogChoices.SystemName, this._systemNameLabel.Font, this._systemNameLabel.Fore, this._systemNameLabel.Outline, this._systemNameLabel.OutlineSize, (int)this._systemNameLabel.Anchor);
-			this.ShowLabelRow(page, "74341e3c27", "ck#12", this._clientLabel.Enabled, this._clientLabel.Font, this._clientLabel.Fore, this._clientLabel.Outline, this._clientLabel.OutlineSize, (int)this._clientLabel.Anchor);
+			this.ShowLabelRow(page, "c0a090d1b6", "ck#10", this._showThumbnailOverlays, this._overlayLabel.Font, this._overlayLabel.Fore, this._overlayLabel.Outline, this._overlayLabel.OutlineSize, this._overlayLabelPlace);
+			this.ShowLabelRow(page, "cc5da38f01", "ck#11", this._gameLogChoices.SystemName, this._systemNameLabel.Font, this._systemNameLabel.Fore, this._systemNameLabel.Outline, this._systemNameLabel.OutlineSize, this._systemNameLabel.Place);
+			this.ShowLabelRow(page, "74341e3c27", "ck#12", this._clientLabel.Enabled, this._clientLabel.Font, this._clientLabel.Fore, this._clientLabel.Outline, this._clientLabel.OutlineSize, this._clientLabel.Place);
 			page.SetChecked("ck@1d0c8304ba", this._enableActiveClientHighlight);
 			page.SetSlider("sl@b7152342a2#1", ThumbnailLimits.ActiveClientHighlightThicknessMin, ThumbnailLimits.ActiveClientHighlightThicknessMax, this._activeClientHighlightThickness);
 			page.SetChoice("cmb@b7152342a2", (int)this._activeClientOutlineStyle);
 			page.SetColor("sw@1d0c8304ba", this._activeClientHighlightColor);
 			page.SetChecked("ck@6463020d7a", this._gameLogChoices.Enabled);
 			page.SetSlider("sl@f1dc927c9e", ThumbnailLimits.GameLogIconSizePercentMin, ThumbnailLimits.GameLogIconSizePercentMax, this._gameLogChoices.IconSizePercent);
-			page.SetChoice("cmb@f1dc927c9e", (int)this._gameLogChoices.IconAnchor);
-			page.SetChoice("cmb@6463020d7a", (int)this._cycleGroupIndicatorAnchor);
+			page.SetChoice("cmb@f1dc927c9e", MainForm.PositionOf(this._gameLogChoices.IconPlace));
+			page.SetChoice("cmb@6463020d7a", MainForm.PositionOf(this._cycleGroupIndicatorPlace));
 			this._previewsTabs?.Markers.SetMarkersOn(this._gameLogChoices.Enabled);
 		}
 
 		private bool _showingPreviewsValues;
 
+		// The row a place shows in its Position drop-down: its anchor, or for a place a Dummy drag put off the nine the anchor nearest it
+		private static int PositionOf(PartPlace place)
+		{
+			return (int)place.NearestAnchor();
+		}
+
 		// An overlay row: its box, its Size slider (the font's point size), its place, its font's name and its two colours and the edge
-		private void ShowLabelRow(PreviewsPage page, string row, string box, bool on, Font font, Color fore, Color outline, int outlineSize, int place)
+		private void ShowLabelRow(PreviewsPage page, string row, string box, bool on, Font font, Color fore, Color outline, int outlineSize, PartPlace place)
 		{
 			page.SetChecked(box, on);
 			page.SetSlider("sl@" + row, MainForm.LabelSizeMin, MainForm.LabelSizeMax, (int)Math.Round(Math.Max(MainForm.LabelSizeMin, Math.Min(MainForm.LabelSizeMax, font?.SizeInPoints ?? ThumbnailLimits.DefaultFontSize))));
-			page.SetChoice("cmb@" + row, place);
+			page.SetChoice("cmb@" + row, MainForm.PositionOf(place));
 			page.SetFontName("btn@" + row, font?.Name ?? string.Empty);
 			page.SetColor("sw@" + row + "#0", fore);
 			page.SetColor("sw@" + row + "#1", outline);
@@ -234,7 +241,7 @@ namespace EveOPreview.View
 
 			page.CharacterNameChanged = value => this.PreviewsEdited(() => this._showThumbnailOverlays = value);
 			page.NameSizeChanged = size => this.PreviewsEdited(() => this._overlayLabel.Font = MainForm.Resized(this._overlayLabel.Font, size), true);
-			page.NamePositionChanged = index => this.PreviewsEdited(() => this._overlayLabelAnchor = (ViewZoomAnchor)index);
+			page.NamePositionChanged = index => this.PreviewsEdited(() => this._overlayLabelPlace = PartPlace.FromAnchor((ZoomAnchor)index));
 			page.NameFontClicked = () => this.PickFont(this._overlayLabel.Font, font => this.PreviewsEdited(() => this._overlayLabel.Font = font));
 			page.NameFontColorClicked = () => this.PickColor(this._overlayLabel.Fore, color => this.PreviewsEdited(() => this._overlayLabel.Fore = color));
 			page.NameEdgeColorClicked = () => this.PickColor(this._overlayLabel.Outline, color => this.PreviewsEdited(() => this._overlayLabel.Outline = color));
@@ -242,7 +249,7 @@ namespace EveOPreview.View
 
 			page.SystemNameChanged = value => this.GameLogChoicesEdited(choices => choices.SystemName = value);
 			page.SystemSizeChanged = size => this.LabelEdited(ref this._systemNameLabel.Font, MainForm.Resized(this._systemNameLabel.Font, size), this.SystemNameLabelFontChanged);
-			page.SystemPositionChanged = index => this.LabelEdited(ref this._systemNameLabel.Anchor, (ZoomAnchor)index, this.SystemNameLabelAnchorChanged);
+			page.SystemPositionChanged = index => this.LabelEdited(ref this._systemNameLabel.Place, PartPlace.FromAnchor((ZoomAnchor)index), this.SystemNameLabelPlaceChanged);
 			page.SystemFontClicked = () => this.PickFont(this._systemNameLabel.Font, font => this.LabelEdited(ref this._systemNameLabel.Font, font, this.SystemNameLabelFontChanged));
 			page.SystemFontColorClicked = () => this.PickColor(this._systemNameLabel.Fore, color => this.LabelEdited(ref this._systemNameLabel.Fore, color, this.SystemNameLabelColorChanged));
 			page.SystemEdgeColorClicked = () => this.PickColor(this._systemNameLabel.Outline, color => this.LabelEdited(ref this._systemNameLabel.Outline, color, this.SystemNameLabelOutlineColorChanged));
@@ -250,7 +257,7 @@ namespace EveOPreview.View
 
 			page.LabelChanged = value => this.LabelEdited(ref this._clientLabel.Enabled, value, this.ClientLabelEnabledChanged);
 			page.LabelSizeChanged = size => this.LabelEdited(ref this._clientLabel.Font, MainForm.Resized(this._clientLabel.Font, size), this.ClientLabelFontChanged);
-			page.LabelPositionChanged = index => this.LabelEdited(ref this._clientLabel.Anchor, (ZoomAnchor)index, this.ClientLabelAnchorChanged);
+			page.LabelPositionChanged = index => this.LabelEdited(ref this._clientLabel.Place, PartPlace.FromAnchor((ZoomAnchor)index), this.ClientLabelPlaceChanged);
 			page.LabelFontClicked = () => this.PickFont(this._clientLabel.Font, font => this.LabelEdited(ref this._clientLabel.Font, font, this.ClientLabelFontChanged));
 			page.LabelFontColorClicked = () => this.PickColor(this._clientLabel.Fore, color => this.LabelEdited(ref this._clientLabel.Fore, color, this.ClientLabelColorChanged));
 			page.LabelEdgeColorClicked = () => this.PickColor(this._clientLabel.Outline, color => this.LabelEdited(ref this._clientLabel.Outline, color, this.ClientLabelOutlineColorChanged));
@@ -263,8 +270,8 @@ namespace EveOPreview.View
 
 			page.StatusMarkersChanged = value => this.GameLogChoicesEdited(choices => choices.Enabled = value);
 			page.MarkersSizeChanged = size => this.GameLogChoicesEdited(choices => choices.IconSizePercent = size);
-			page.MarkersPositionChanged = index => this.GameLogChoicesEdited(choices => choices.IconAnchor = (ZoomAnchor)index);
-			page.CycleGroupPositionChanged = index => this.CycleGroupPlaceEdited((ViewZoomAnchor)index);
+			page.MarkersPositionChanged = index => this.GameLogChoicesEdited(choices => choices.IconPlace = PartPlace.FromAnchor((ZoomAnchor)index));
+			page.CycleGroupPositionChanged = index => this.CycleGroupPlaceEdited(PartPlace.FromAnchor((ZoomAnchor)index));
 			this.BindPreviewsSize(page);
 		}
 
@@ -295,9 +302,9 @@ namespace EveOPreview.View
 
 		// The Cycle group indicator's place, from its row's Position or from the Dummy preview's mark (D9): the window keeps it, both show
 		// it, and the presenter saves it as the page's other values
-		private void CycleGroupPlaceEdited(ViewZoomAnchor place)
+		private void CycleGroupPlaceEdited(PartPlace place)
 		{
-			this._cycleGroupIndicatorAnchor = place;
+			this._cycleGroupIndicatorPlace = place;
 			this.ShowPreviewsValues();
 			this.ShowDummyCycleMark();
 			this.ApplicationSettingsChanged?.Invoke();

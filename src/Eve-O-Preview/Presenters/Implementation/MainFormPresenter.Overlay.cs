@@ -15,8 +15,8 @@ namespace EveOPreview.Presenters
 		private void InitOverlay()
 		{
 			this.View.ActiveClientHighlightThicknessChanged = this.UserEdit<int>(this.SaveActiveClientHighlightThickness);
-			this.View.ClientLabelAnchorChanged = this.UserEdit<ZoomAnchor>(this.SaveClientLabelAnchor);
-			this.View.SystemNameLabelAnchorChanged = this.UserEdit<ZoomAnchor>(this.SaveSystemNameLabelAnchor);
+			this.View.ClientLabelPlaceChanged = this.UserEdit<PartPlace>(this.SaveClientLabelPlace);
+			this.View.SystemNameLabelPlaceChanged = this.UserEdit<PartPlace>(this.SaveSystemNameLabelPlace);
 			this.View.SystemNameLabelColorChanged = this.UserEdit<Color>(this.SaveSystemNameLabelColor);
 			this.View.SystemNameLabelOutlineColorChanged = this.UserEdit<Color>(this.SaveSystemNameLabelOutlineColor);
 			this.View.SystemNameLabelOutlineSizeChanged = this.UserEdit<int>(this.SaveSystemNameLabelOutlineSize);
@@ -31,9 +31,9 @@ namespace EveOPreview.Presenters
 		private void PushOverlayToView()
 		{
 			this.View.ShowThumbnailOverlays = this._configuration.ShowThumbnailOverlays;
-			this.View.OverlayLabelAnchor = ViewZoomAnchorConverter.Convert(this._configuration.OverlayLabelAnchor);
-			this.View.CycleGroupIndicatorAnchor = ViewZoomAnchorConverter.Convert(this._configuration.CycleGroupIndicatorAnchor);
-			this.View.ClientLabelAnchor = this._configuration.ClientLabelAnchor;
+			this.View.OverlayLabelPlace = ThumbnailConfiguration.PlaceOf(this._configuration.OverlayLabelPlace, this._configuration.OverlayLabelAnchor);
+			this.View.CycleGroupIndicatorPlace = ThumbnailConfiguration.PlaceOf(this._configuration.CycleGroupIndicatorPlace, this._configuration.CycleGroupIndicatorAnchor);
+			this.View.ClientLabelPlace = ThumbnailConfiguration.PlaceOf(this._configuration.ClientLabelPlace, this._configuration.ClientLabelAnchor);
 			this.View.EnableActiveClientHighlight = this._configuration.EnableActiveClientHighlight;
 			this.View.ActiveClientHighlightColor = this._configuration.ActiveClientHighlightColor;
 			this.View.ActiveClientOutlineStyle = ViewOutlineStyleConverter.Convert(this._configuration.ActiveClientHighlightDashStyle);
@@ -44,7 +44,7 @@ namespace EveOPreview.Presenters
 			this.View.OverlayLabelOutlineSize = this._configuration.OverlayLabelOutlineSize;
 
 			this.View.ActiveClientHighlightThickness = this._configuration.ActiveClientHighlightThickness;
-			this.View.SystemNameLabelAnchor = this._configuration.SystemNameLabelAnchor;
+			this.View.SystemNameLabelPlace = ThumbnailConfiguration.PlaceOf(this._configuration.SystemNameLabelPlace, this._configuration.SystemNameLabelAnchor);
 			this.View.SystemNameLabelColor = this._configuration.SystemNameLabelColor;
 			this.View.SystemNameLabelOutlineColor = this._configuration.SystemNameLabelOutlineColor;
 			this.View.SystemNameLabelOutlineSize = this._configuration.SystemNameLabelOutlineSize;
@@ -64,9 +64,9 @@ namespace EveOPreview.Presenters
 		}
 
 		// The label's place reaches the open previews the way the profile reload's does: every preview sets its overlay up again
-		private async void SaveClientLabelAnchor(ZoomAnchor anchor)
+		private async void SaveClientLabelPlace(PartPlace place)
 		{
-			this._configuration.ClientLabelAnchor = anchor;
+			(this._configuration.ClientLabelAnchor, this._configuration.ClientLabelPlace) = ThumbnailConfiguration.Stored(place, this._configuration.ClientLabelAnchor);
 			await this._mediator.Send(new SaveConfiguration());
 			await this._mediator.Publish(new ThumbnailFrameSettingsUpdated());
 		}
@@ -108,9 +108,10 @@ namespace EveOPreview.Presenters
 			await this._mediator.Publish(new ThumbnailFrameSettingsUpdated());
 		}
 
-		private async void SaveSystemNameLabelAnchor(ZoomAnchor anchor)
+		// The system name's place reaches the open previews at their next refresh, which sets each label up again (ThumbnailView.IsOverlayStale)
+		private async void SaveSystemNameLabelPlace(PartPlace place)
 		{
-			this._configuration.SystemNameLabelAnchor = anchor;
+			(this._configuration.SystemNameLabelAnchor, this._configuration.SystemNameLabelPlace) = ThumbnailConfiguration.Stored(place, this._configuration.SystemNameLabelAnchor);
 			await this._mediator.Send(new SaveConfiguration());
 		}
 

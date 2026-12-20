@@ -25,13 +25,16 @@ namespace EveOPreview.View
 
 	// The game log settings as the settings window holds them (game-log design 4.1), on the Previews page's two tabs and its Custom log
 	// folder dialog: Status markers' switch, size and place and System name's switch (Tab 1), the 14 statuses in their priority order with
-	// the two Strength sliders and the two Pulse switches (Tab 2), and the folder
+	// the two Strength sliders and the two Pulse switches (Tab 2), the folder, and the cycle group mark's switch
 	public sealed class GameLogChoices
 	{
 		public bool Enabled { get; set; }
 		public bool SystemName { get; set; }
-		public ZoomAnchor IconAnchor { get; set; }
+		// Where the status markers' row stands on a preview (GameLogIconPlace, else GameLogIconAnchor's)
+		public PartPlace IconPlace { get; set; }
 		public int IconSizePercent { get; set; }
+		// The cycle group mark on a preview left out of its cycle group (CycleGroupIndicatorEnabled)
+		public bool CycleGroupIndicatorEnabled { get; set; } = true;
 		// Empty: EVE\logs under Documents
 		public string Folder { get; set; } = string.Empty;
 		// The 14 statuses, first the most urgent

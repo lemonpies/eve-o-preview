@@ -91,6 +91,13 @@ namespace EveOPreview.Configuration
 		ZoomAnchor SystemNameLabelAnchor { get; set; }
 		ZoomAnchor ClientLabelAnchor { get; set; }
 		ZoomAnchor CycleGroupIndicatorAnchor { get; set; }
+		// Where each component stands off the nine anchors (null: at its anchor above), and whether the cycle group mark is shown
+		PartPlace? OverlayLabelPlace { get; set; }
+		PartPlace? SystemNameLabelPlace { get; set; }
+		PartPlace? ClientLabelPlace { get; set; }
+		PartPlace? GameLogIconPlace { get; set; }
+		PartPlace? CycleGroupIndicatorPlace { get; set; }
+		bool CycleGroupIndicatorEnabled { get; set; }
 
 		bool ShowThumbnailOverlays { get; set; }
 		bool ShowThumbnailFrames { get; set; }

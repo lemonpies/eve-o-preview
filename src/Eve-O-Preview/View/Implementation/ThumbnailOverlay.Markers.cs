@@ -10,28 +10,34 @@ using System.Windows.Forms;
 
 namespace EveOPreview.View
 {
-	// What the preview needs of the settings to paint the markers: the row's anchor and size (GameLogIconAnchor, GameLogIconSizePercent),
-	// and the Status markers tab's looks (StatusLooks: each marker's symbol and its colour, its bleed, the one priority order); a style
-	// given none has a fresh profile's
+	// What the preview needs of the settings to paint the markers: the row's place and size (GameLogIconPlace or GameLogIconAnchor,
+	// GameLogIconSizePercent), and the Status markers tab's looks (StatusLooks: each marker's symbol and its colour, its bleed, the one
+	// priority order); a style given none has a fresh profile's
 	public readonly struct MarkerStyle : IEquatable<MarkerStyle>
 	{
 		private readonly StatusLooks _looks;
 
-		public MarkerStyle(ZoomAnchor anchor, int sizePercent, StatusLooks looks = null)
+		public MarkerStyle(PartPlace place, int sizePercent, StatusLooks looks = null)
 		{
-			this.Anchor = anchor;
+			this.Place = place;
 			this.SizePercent = sizePercent;
 			this._looks = looks;
 		}
 
-		public ZoomAnchor Anchor { get; }
+		// The row at one of the nine anchors
+		public MarkerStyle(ZoomAnchor anchor, int sizePercent, StatusLooks looks = null)
+			: this(PartPlace.FromAnchor(anchor), sizePercent, looks)
+		{
+		}
+
+		public PartPlace Place { get; }
 		public int SizePercent { get; }
 		// Never null: a fresh profile's for a style made without them, the struct's default one included
 		public StatusLooks Looks => this._looks ?? StatusLooks.Default;
 
 		public bool Equals(MarkerStyle other)
 		{
-			return (this.Anchor == other.Anchor) && (this.SizePercent == other.SizePercent) && this.Looks.Equals(other.Looks);
+			return (this.Place == other.Place) && (this.SizePercent == other.SizePercent) && this.Looks.Equals(other.Looks);
 		}
 
 		public override bool Equals(object obj)
@@ -41,7 +47,7 @@ namespace EveOPreview.View
 
 		public override int GetHashCode()
 		{
-			return HashCode.Combine(this.Anchor, this.SizePercent, this.Looks);
+			return HashCode.Combine(this.Place, this.SizePercent, this.Looks);
 		}
 	}
 
@@ -356,9 +362,16 @@ namespace EveOPreview.View
 		}
 
 		// Where the row sits now and what it holds: the layout (OverlayLayout.IconRow) with the labels as they are painted, and the
-		// cycle group X and the ISK counter's text, which a row in their corner would paint over
+		// cycle group X and the ISK counter's text, which a row in their corner would paint over. A row the player put off the nine anchors
+		// keeps off none of them (the ISK counter's text keeps off it instead: GetIskTextBox)
 		public OverlayLayout.IconRowPlan GetMarkerRow()
 		{
+			if (this.MarkerRowIsFree)
+			{
+				return OverlayLayout.IconRow(this._markerStyle.Place, this._iconSlots.Length, this.ClientSize.Width, this.ClientSize.Height,
+					this._showBorderWidth, this._markerStyle.SizePercent, new Rectangle[0]);
+			}
+
 			PaintedParts parts = this.GetPaintedParts();
 			List<Rectangle> labels = this.LabelRectangles(parts);
 			Rectangle isk = this.GetIskTextBox();
@@ -367,9 +380,12 @@ namespace EveOPreview.View
 				labels.Add(isk);
 			}
 
-			return OverlayLayout.IconRow(this._markerStyle.Anchor, this._iconSlots.Length, this.ClientSize.Width, this.ClientSize.Height,
+			return OverlayLayout.IconRow(this._markerStyle.Place, this._iconSlots.Length, this.ClientSize.Width, this.ClientSize.Height,
 				this._showBorderWidth, this._markerStyle.SizePercent, labels);
 		}
+
+		// The row stands where the player put it, off the nine anchors
+		private bool MarkerRowIsFree => !this._markerStyle.Place.Clamp().TryAsAnchor(out ZoomAnchor _);
 
 		// What the labels and the cycle group X cover as they are painted: what the icon row and the ISK text keep off
 		private List<Rectangle> LabelRectangles(PaintedParts parts)
@@ -380,7 +396,7 @@ namespace EveOPreview.View
 			ThumbnailOverlay.AddLabelRectangle(labels, parts.HasFlag(PaintedParts.OverlayLabel), this.OverlayLabel);
 			if (parts.HasFlag(PaintedParts.CycleGroup))
 			{
-				Point indicator = OverlayLayout.CycleGroupIndicator(this._showCycleGroupAnchor, this._showCycleGroupBorderWidth, this.ClientSize.Width, this.ClientSize.Height);
+				Point indicator = OverlayLayout.CycleGroupIndicator(this._showCycleGroupPlace, this._showCycleGroupBorderWidth, this.ClientSize.Width, this.ClientSize.Height);
 				labels.Add(new Rectangle(indicator.X, indicator.Y, ThumbnailOverlay.CycleGroupIndicatorSize, ThumbnailOverlay.CycleGroupIndicatorSize));
 			}
 

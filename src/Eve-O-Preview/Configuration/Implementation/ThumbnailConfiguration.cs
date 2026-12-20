@@ -359,6 +359,36 @@ namespace EveOPreview.Configuration.Implementation
 		[JsonProperty(Order = 2035)]
 		public ZoomAnchor ClientLabelAnchor { get; set; }
 
+		// Where each preview component stands anywhere on the preview (PartPlace): written only for a place off the nine anchors, which
+		// the anchor keys above keep (PlaceOf, Stored), so an older EVE-O still finds every component at an anchor of its own
+		[JsonProperty(Order = 2110, NullValueHandling = NullValueHandling.Ignore)]
+		public PartPlace? OverlayLabelPlace { get; set; }
+		[JsonProperty(Order = 2111, NullValueHandling = NullValueHandling.Ignore)]
+		public PartPlace? SystemNameLabelPlace { get; set; }
+		[JsonProperty(Order = 2112, NullValueHandling = NullValueHandling.Ignore)]
+		public PartPlace? ClientLabelPlace { get; set; }
+		[JsonProperty(Order = 2113, NullValueHandling = NullValueHandling.Ignore)]
+		public PartPlace? GameLogIconPlace { get; set; }
+		[JsonProperty(Order = 2114, NullValueHandling = NullValueHandling.Ignore)]
+		public PartPlace? CycleGroupIndicatorPlace { get; set; }
+
+		// The cycle group mark on a preview left out of its cycle group: on by default, written only when off
+		[JsonProperty(Order = 2115, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
+		public bool CycleGroupIndicatorEnabled { get; set; }
+
+		// A component's place: its own where the profile holds one, else its anchor's
+		public static PartPlace PlaceOf(PartPlace? place, ZoomAnchor legacy)
+		{
+			return place ?? PartPlace.FromAnchor(legacy);
+		}
+
+		// The keys a component's place is kept in: one of the nine anchors as its anchor key and no place key, any other place as its place
+		// key beside the anchor key it had
+		public static (ZoomAnchor Anchor, PartPlace? Place) Stored(PartPlace place, ZoomAnchor legacy)
+		{
+			return place.TryAsAnchor(out ZoomAnchor anchor) ? (anchor, (PartPlace?)null) : (legacy, place);
+		}
+
 		// The game log (game-log design 4.1). Written only when they differ from the default: a profile that never touched them follows
 		// a later change of a default, as the reader's own may change after the cost measure (design 1.5)
 		[JsonProperty(Order = 2040, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]

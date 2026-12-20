@@ -32,7 +32,7 @@ namespace EveOPreview.Services
 			this.ApplyExclusion(view, key, "from the profile", opened: true);
 			// The factory set the title, which draws the marker, before the exclusion was known: draw it now (a preview
 			// left out by the profile showed no marker after a restart of EVE-O; 8.0.2.68)
-			view.SetCycleGroupIndicator(view.IsExcludedFromCycleGroup, this._configuration.CycleGroupIndicatorAnchor);
+			this.ShowCycleGroupIndicator(view);
 			view.SetFrames(this._configuration.ShowThumbnailFrames);
 			// Max/Min size limitations should be set AFTER the frames are disabled
 			// Otherwise thumbnail window will be unnecessary resized
@@ -140,7 +140,7 @@ namespace EveOPreview.Services
 
 			this.RegisterClientHotkey(view, oldKey);
 			this.ApplyExclusion(view, view.Title, "title change");
-			view.SetCycleGroupIndicator(view.IsExcludedFromCycleGroup, this._configuration.CycleGroupIndicatorAnchor);
+			this.ShowCycleGroupIndicator(view);
 
 			// A client that just logged in goes from the login spot to its own place now, not only on the next
 			// refresh with no thumbnail hovered (the hovered one itself stays under the pointer until it leaves).

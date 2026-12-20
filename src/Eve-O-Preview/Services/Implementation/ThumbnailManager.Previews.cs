@@ -269,22 +269,25 @@ namespace EveOPreview.Services
 		}
 		public void UpdateCycleGroupIndicator()
 		{
-			this.SetCycleGroupIndicator(this._configuration.CycleGroupIndicatorAnchor);
-		}
-
-		private void SetCycleGroupIndicator(ZoomAnchor anchor)
-		{
 			this.DisableViewEvents();
 			this.InvalidatePredictionsCache();
 
 			foreach (KeyValuePair<IntPtr, IThumbnailView> entry in this._thumbnailViews)
 			{
 				this.ApplyExclusion(entry.Value, entry.Value.Title, "settings changed");
-				entry.Value.SetCycleGroupIndicator(entry.Value.IsExcludedFromCycleGroup, anchor);
+				this.ShowCycleGroupIndicator(entry.Value);
 				entry.Value.Refresh(false);
 			}
 
 			this.EnableViewEvents();
+		}
+
+		// The cycle group mark on a preview: shown while the client is left out of its cycle group and the mark is on (CycleGroupIndicatorEnabled),
+		// at its place (CycleGroupIndicatorPlace, else its anchor's)
+		private void ShowCycleGroupIndicator(IThumbnailView view)
+		{
+			view.SetCycleGroupIndicator(view.IsExcludedFromCycleGroup && this._configuration.CycleGroupIndicatorEnabled,
+				ThumbnailConfiguration.PlaceOf(this._configuration.CycleGroupIndicatorPlace, this._configuration.CycleGroupIndicatorAnchor));
 		}
 
 		private void SetThumbnailsSize(Size size)
@@ -347,7 +350,7 @@ namespace EveOPreview.Services
 			{
 				view.IsExcludedFromCycleGroup = !view.IsExcludedFromCycleGroup;
 				this.InvalidatePredictionsCache();
-				view.SetCycleGroupIndicator(view.IsExcludedFromCycleGroup, _configuration.CycleGroupIndicatorAnchor);
+				this.ShowCycleGroupIndicator(view);
 
 				bool isLoginScreen = (view.Title == ThumbnailManager.DEFAULT_CLIENT_TITLE);
 				if (isLoginScreen)
@@ -365,7 +368,7 @@ namespace EveOPreview.Services
 							if (entry.Value.Title == ThumbnailManager.DEFAULT_CLIENT_TITLE)
 							{
 								entry.Value.IsExcludedFromCycleGroup = view.IsExcludedFromCycleGroup;
-								entry.Value.SetCycleGroupIndicator(view.IsExcludedFromCycleGroup, this._configuration.CycleGroupIndicatorAnchor);
+								this.ShowCycleGroupIndicator(entry.Value);
 							}
 						}
 
