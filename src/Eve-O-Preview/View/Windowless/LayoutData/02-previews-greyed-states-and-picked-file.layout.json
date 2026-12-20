@@ -2,7 +2,7 @@
  "format": 1,
  "page": "02-previews-greyed-states-and-picked-file",
  "source": "02-previews-greyed-states-and-picked-file.html",
- "sha256": "ac6320cf222084d14c1aa06390e757200926ca23ac375311e24ecd0d6bcea18d",
+ "sha256": "35d01e9c6e17a2ab5a075e07631c02e352904ee49b2e4065919dcaee1675e110",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -3287,7 +3287,7 @@
                            "fill": "PreviewsCNmMswBack",
                            "border": "PreviewsGreyedStatesAndPickedFileCScMswDisabledBorder"
                           },
-                          "opacity": [0.38, 0.4],
+                          "opacity": [0.38, 0.58],
                           "children": [
                            {
                             "name": "mk-slot.t-red#0",
@@ -3659,7 +3659,7 @@
                            "fill": "PreviewsCNmMswBack",
                            "border": "PreviewsGreyedStatesAndPickedFileCScMswDisabledBorder"
                           },
-                          "opacity": [0.28, 0.3],
+                          "opacity": [0.28, 0.5],
                           "children": [
                            {
                             "name": "mk-slot.t-red#1",
@@ -4028,7 +4028,7 @@
                            "fill": "PreviewsCNmMswBack",
                            "border": "PreviewsGreyedStatesAndPickedFileCScMswDisabledBorder"
                           },
-                          "opacity": [0.28, 0.3],
+                          "opacity": [0.28, 0.5],
                           "children": [
                            {
                             "name": "mk-slot.t-red#2",
@@ -4400,7 +4400,7 @@
                            "fill": "PreviewsCNmMswBack",
                            "border": "PreviewsGreyedStatesAndPickedFileCScMswDisabledBorder"
                           },
-                          "opacity": [0.38, 0.4],
+                          "opacity": [0.38, 0.58],
                           "children": [
                            {
                             "name": "mk-slot.t-red#3",
@@ -4775,7 +4775,7 @@
                            "fill": "PreviewsCNmMswBack",
                            "border": "PreviewsGreyedStatesAndPickedFileCScMswDisabledBorder"
                           },
-                          "opacity": [0.38, 0.4],
+                          "opacity": [0.38, 0.58],
                           "children": [
                            {
                             "name": "mk-slot.t-red#4",
@@ -5148,7 +5148,7 @@
                            "fill": "PreviewsCNmMswBack",
                            "border": "PreviewsGreyedStatesAndPickedFileCScMswDisabledBorder"
                           },
-                          "opacity": [0.28, 0.3],
+                          "opacity": [0.28, 0.5],
                           "children": [
                            {
                             "name": "mk-slot.t-yel#0",
@@ -5517,7 +5517,7 @@
                            "fill": "PreviewsCNmMswBack",
                            "border": "PreviewsGreyedStatesAndPickedFileCScMswDisabledBorder"
                           },
-                          "opacity": [0.38, 0.4],
+                          "opacity": [0.38, 0.58],
                           "children": [
                            {
                             "name": "mk-slot.t-yel#1",
@@ -5890,7 +5890,7 @@
                            "fill": "PreviewsCNmMswBack",
                            "border": "PreviewsGreyedStatesAndPickedFileCScMswDisabledBorder"
                           },
-                          "opacity": [0.28, 0.3],
+                          "opacity": [0.28, 0.5],
                           "children": [
                            {
                             "name": "mk-slot.t-yel#2",
@@ -6260,7 +6260,7 @@
                            "fill": "PreviewsCNmMswBack",
                            "border": "PreviewsGreyedStatesAndPickedFileCScMswDisabledBorder"
                           },
-                          "opacity": [0.38, 0.4],
+                          "opacity": [0.38, 0.58],
                           "children": [
                            {
                             "name": "mk-slot.t-yel#3",
@@ -6633,7 +6633,7 @@
                            "fill": "PreviewsCNmMswBack",
                            "border": "PreviewsGreyedStatesAndPickedFileCScMswDisabledBorder"
                           },
-                          "opacity": [0.38, 0.4],
+                          "opacity": [0.38, 0.58],
                           "children": [
                            {
                             "name": "mk-slot.t-wht#0",
@@ -7005,7 +7005,7 @@
                            "fill": "PreviewsCNmMswBack",
                            "border": "PreviewsGreyedStatesAndPickedFileCScMswDisabledBorder"
                           },
-                          "opacity": [0.38, 0.4],
+                          "opacity": [0.38, 0.58],
                           "children": [
                            {
                             "name": "mk-slot.t-wht#1",
@@ -7377,7 +7377,7 @@
                            "fill": "PreviewsCNmMswBack",
                            "border": "PreviewsGreyedStatesAndPickedFileCScMswDisabledBorder"
                           },
-                          "opacity": [0.28, 0.3],
+                          "opacity": [0.28, 0.5],
                           "children": [
                            {
                             "name": "mk-slot.t-wht#2",
@@ -11099,7 +11099,7 @@
                            "fill": "PreviewsCNmMswBack",
                            "border": "PreviewsGreyedStatesAndPickedFileCScMswDisabledBorder"
                           },
-                          "opacity": [0.38, 0.4],
+                          "opacity": [0.38, 0.58],
                           "children": [
                            {
                             "name": "mk-slot.t-red#0",
@@ -11471,7 +11471,7 @@
                            "fill": "PreviewsCNmMswBack",
                            "border": "PreviewsGreyedStatesAndPickedFileCScMswDisabledBorder"
                           },
-                          "opacity": [0.28, 0.3],
+                          "opacity": [0.28, 0.5],
                           "children": [
                            {
                             "name": "mk-slot.t-red#1",
@@ -11840,7 +11840,7 @@
                            "fill": "PreviewsCNmMswBack",
                            "border": "PreviewsGreyedStatesAndPickedFileCScMswDisabledBorder"
                           },
-                          "opacity": [0.28, 0.3],
+                          "opacity": [0.28, 0.5],
                           "children": [
                            {
                             "name": "mk-slot.t-red#2",
@@ -12212,7 +12212,7 @@
                            "fill": "PreviewsCNmMswBack",
                            "border": "PreviewsGreyedStatesAndPickedFileCScMswDisabledBorder"
                           },
-                          "opacity": [0.38, 0.4],
+                          "opacity": [0.38, 0.58],
                           "children": [
                            {
                             "name": "mk-slot.t-red#3",
@@ -12587,7 +12587,7 @@
                            "fill": "PreviewsCNmMswBack",
                            "border": "PreviewsGreyedStatesAndPickedFileCScMswDisabledBorder"
                           },
-                          "opacity": [0.38, 0.4],
+                          "opacity": [0.38, 0.58],
                           "children": [
                            {
                             "name": "mk-slot.t-red#4",
@@ -12960,7 +12960,7 @@
                            "fill": "PreviewsCNmMswBack",
                            "border": "PreviewsGreyedStatesAndPickedFileCScMswDisabledBorder"
                           },
-                          "opacity": [0.28, 0.3],
+                          "opacity": [0.28, 0.5],
                           "children": [
                            {
                             "name": "mk-slot.t-yel#0",
@@ -13329,7 +13329,7 @@
                            "fill": "PreviewsCNmMswBack",
                            "border": "PreviewsGreyedStatesAndPickedFileCScMswDisabledBorder"
                           },
-                          "opacity": [0.38, 0.4],
+                          "opacity": [0.38, 0.58],
                           "children": [
                            {
                             "name": "mk-slot.t-yel#1",
@@ -13702,7 +13702,7 @@
                            "fill": "PreviewsCNmMswBack",
                            "border": "PreviewsGreyedStatesAndPickedFileCScMswDisabledBorder"
                           },
-                          "opacity": [0.28, 0.3],
+                          "opacity": [0.28, 0.5],
                           "children": [
                            {
                             "name": "mk-slot.t-yel#2",
@@ -14072,7 +14072,7 @@
                            "fill": "PreviewsCNmMswBack",
                            "border": "PreviewsGreyedStatesAndPickedFileCScMswDisabledBorder"
                           },
-                          "opacity": [0.38, 0.4],
+                          "opacity": [0.38, 0.58],
                           "children": [
                            {
                             "name": "mk-slot.t-yel#3",
@@ -14445,7 +14445,7 @@
                            "fill": "PreviewsCNmMswBack",
                            "border": "PreviewsGreyedStatesAndPickedFileCScMswDisabledBorder"
                           },
-                          "opacity": [0.38, 0.4],
+                          "opacity": [0.38, 0.58],
                           "children": [
                            {
                             "name": "mk-slot.t-wht#0",
@@ -14817,7 +14817,7 @@
                            "fill": "PreviewsCNmMswBack",
                            "border": "PreviewsGreyedStatesAndPickedFileCScMswDisabledBorder"
                           },
-                          "opacity": [0.38, 0.4],
+                          "opacity": [0.38, 0.58],
                           "children": [
                            {
                             "name": "mk-slot.t-wht#1",
@@ -15189,7 +15189,7 @@
                            "fill": "PreviewsCNmMswBack",
                            "border": "PreviewsGreyedStatesAndPickedFileCScMswDisabledBorder"
                           },
-                          "opacity": [0.28, 0.3],
+                          "opacity": [0.28, 0.5],
                           "children": [
                            {
                             "name": "mk-slot.t-wht#2",
@@ -15857,7 +15857,7 @@
                            "fill": "PreviewsCNmMswBack",
                            "border": "PreviewsGreyedStatesAndPickedFileCScMswDisabledBorder"
                           },
-                          "opacity": [0.28, 0.3],
+                          "opacity": [0.28, 0.5],
                           "children": [
                            {
                             "name": "mk-slot.t-wht#3",
