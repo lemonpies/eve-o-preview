@@ -1,8 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
-using System.Drawing.Drawing2D;
-using System.Drawing.Imaging;
 using System.Linq;
 using EveOPreview.View.Windowless.Layout;
 
@@ -255,8 +253,8 @@ namespace EveOPreview.View.Windowless
 			}
 
 			Rectangle inside = Rectangle.Intersect(clip, context.Device(this.Inner));
-			GraphicsState state = context.Graphics.Save();
-			context.Graphics.SetClip(inside, CombineMode.Intersect);
+			PaintState state = context.Save();
+			context.Clip(inside);
 			this.PaintBleed(context);
 			foreach (Element child in this.Children.Where(c => !this._kinds.ContainsKey(c)))
 			{
@@ -280,7 +278,7 @@ namespace EveOPreview.View.Windowless
 				canvas.PaintChild(context, part, inside);
 			}
 
-			context.Graphics.Restore(state);
+			context.Restore(state);
 			return true;
 		}
 
@@ -294,14 +292,14 @@ namespace EveOPreview.View.Windowless
 			}
 
 			(BleedLook look, bool pulse, double level) = this.Bleed.Value;
-			GraphicsState state = context.Graphics.Save();
-			context.Graphics.TranslateTransform(device.X, device.Y);
+			PaintState state = context.Save();
+			context.Move(device.X, device.Y);
 			using (Bitmap glow = GlowPicture.Make(device.Size, look, pulse))
 			{
 				GlowPicture.Draw(context.Graphics, glow, level);
 			}
 
-			context.Graphics.Restore(state);
+			context.Restore(state);
 		}
 
 		// Where the part was: a label as .dprev-ghost (its dashed border and text in the ghost's orange, no outline), a box part faded with its
@@ -326,8 +324,8 @@ namespace EveOPreview.View.Windowless
 		private void PaintDragged(PaintContext context, Element part, PointF offset)
 		{
 			Point device = new Point(context.Px(offset.X), context.Px(offset.Y));
-			GraphicsState state = context.Graphics.Save();
-			context.Graphics.TranslateTransform(device.X, device.Y);
+			PaintState state = context.Save();
+			context.Move(device.X, device.Y);
 			if (part is LabelElement label)
 			{
 				label.PaintLook(context, Token.DummyDragBack, Token.DummyAccent, false, null, label.Outline);
@@ -343,7 +341,7 @@ namespace EveOPreview.View.Windowless
 				}
 			}
 
-			context.Graphics.Restore(state);
+			context.Restore(state);
 		}
 
 		// A box part as it is, its border in another colour, laid over what is under it at an opacity (CSS opacity on the element)
@@ -355,25 +353,14 @@ namespace EveOPreview.View.Windowless
 				return;
 			}
 
-			using (Bitmap layer = new Bitmap(device.Width, device.Height, PixelFormat.Format32bppPArgb))
+			context.InLayer(device, opacity, inLayer =>
 			{
-				using (Graphics graphics = Graphics.FromImage(layer))
+				box.PaintBox(inLayer, box.Fill, border);
+				foreach (Element child in box.Children)
 				{
-					graphics.TranslateTransform(-device.X, -device.Y);
-					PaintContext inLayer = new PaintContext(graphics, context.Scale, context.Palette, context.Language);
-					box.PaintBox(inLayer, box.Fill, border);
-					foreach (Element child in box.Children)
-					{
-						this.Canvas.PaintChild(inLayer, child, Everywhere);
-					}
+					this.Canvas.PaintChild(inLayer, child, Everywhere);
 				}
-
-				using (ImageAttributes faded = new ImageAttributes())
-				{
-					faded.SetColorMatrix(new ColorMatrix { Matrix33 = opacity });
-					context.Graphics.DrawImage(layer, device, 0, 0, device.Width, device.Height, GraphicsUnit.Pixel, faded);
-				}
-			}
+			});
 		}
 	}
 }

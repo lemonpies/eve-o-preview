@@ -399,8 +399,8 @@ namespace EveOPreview.View.Windowless
 				using (LinearGradientBrush across = new LinearGradientBrush(inside, Palette.PickerFieldWhite, pure, LinearGradientMode.Horizontal))
 				using (LinearGradientBrush down = new LinearGradientBrush(inside, Palette.PickerFieldClear, Palette.PickerFieldBlack, LinearGradientMode.Vertical))
 				{
-					context.Graphics.FillPath(across, clip);
-					context.Graphics.FillPath(down, clip);
+					PaintTarget.FillPath(context.Graphics, across, clip);
+					PaintTarget.FillPath(context.Graphics, down, clip);
 				}
 
 				context.RingDevice(device, radius, inside, Math.Max(0, radius - context.Hairline), context.Palette[Token.PickerFieldBorder]);
@@ -516,7 +516,7 @@ namespace EveOPreview.View.Windowless
 						Colors = Palette.PickerHues,
 						Positions = new[] { 0f, 1f / 6f, 2f / 6f, 3f / 6f, 4f / 6f, 5f / 6f, 1f },
 					};
-					context.Graphics.FillPath(hues, clip);
+					PaintTarget.FillPath(context.Graphics, hues, clip);
 				}
 
 				context.RingDevice(device, radius, inside, Math.Max(0, radius - context.Hairline), context.Palette[Token.PickerFieldBorder]);
@@ -550,8 +550,8 @@ namespace EveOPreview.View.Windowless
 					context.Clipped(new RoundedClip(inside, Math.Max(0, radius - context.Hairline), CombineMode.Intersect), inside, (c, _) =>
 					{
 						int half = inside.Width / 2;
-						c.Graphics.FillRectangle(old, new Rectangle(inside.Left, inside.Top, half, inside.Height));
-						c.Graphics.FillRectangle(now, new Rectangle(inside.Left + half, inside.Top, inside.Width - half, inside.Height));
+						PaintTarget.FillRectangle(c.Graphics, old, new Rectangle(inside.Left, inside.Top, half, inside.Height));
+						PaintTarget.FillRectangle(c.Graphics, now, new Rectangle(inside.Left + half, inside.Top, inside.Width - half, inside.Height));
 					});
 				}
 

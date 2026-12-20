@@ -204,13 +204,13 @@ namespace EveOPreview.View.Windowless
 
 			Element lifted = ((IDraggableRow)row).LiftedElement;
 			RectangleF at = this.FloatBounds;
-			GraphicsState state = context.Graphics.Save();
-			context.Graphics.ResetClip();
-			context.Graphics.TranslateTransform(context.Px(at.X - lifted.Bounds.X), context.Px(at.Y - lifted.Bounds.Y));
+			PaintState state = context.Save();
+			context.ResetClip();
+			context.Move(context.Px(at.X - lifted.Bounds.X), context.Px(at.Y - lifted.Bounds.Y));
 			this._floating = row;
 			this.PaintElement(context, lifted, Everywhere);
 			this._floating = null;
-			context.Graphics.Restore(state);
+			context.Restore(state);
 		}
 
 		// A faded ghost (07's rows): the row as it is, its children included, at 48 % over what is under it, and its dashed lines
@@ -222,28 +222,17 @@ namespace EveOPreview.View.Windowless
 				return;
 			}
 
-			using (Bitmap layer = new Bitmap(device.Width, device.Height, PixelFormat.Format32bppPArgb))
+			context.InLayer(device, ListRowElement.FadedOpacity, inLayer =>
 			{
-				using (Graphics graphics = Graphics.FromImage(layer))
+				row.Paint(inLayer);
+				foreach (Element child in row.Children)
 				{
-					graphics.TranslateTransform(-device.X, -device.Y);
-					PaintContext inLayer = new PaintContext(graphics, context.Scale, context.Palette, context.Language);
-					row.Paint(inLayer);
-					foreach (Element child in row.Children)
-					{
-						this.PaintElement(inLayer, child, Everywhere);
-					}
-
-					// The dashes fade with the row: they stand on the same element as its opacity (00:1594; the batch 1 review's finding 4)
-					row.PaintDashes(inLayer, Palette.Look(ElementKind.ListRow, "Faded", StateSlot.DragUnderWay).Border.Value);
+					this.PaintElement(inLayer, child, Everywhere);
 				}
 
-				using (ImageAttributes faded = new ImageAttributes())
-				{
-					faded.SetColorMatrix(new ColorMatrix { Matrix33 = ListRowElement.FadedOpacity });
-					context.Graphics.DrawImage(layer, device, 0, 0, device.Width, device.Height, GraphicsUnit.Pixel, faded);
-				}
-			}
+				// The dashes fade with the row: they stand on the same element as its opacity (00:1594; the batch 1 review's finding 4)
+				row.PaintDashes(inLayer, Palette.Look(ElementKind.ListRow, "Faded", StateSlot.DragUnderWay).Border.Value);
+			});
 		}
 
 		/// <summary>The drop line's place while a row would move inside its list (logical px; empty: none).</summary>

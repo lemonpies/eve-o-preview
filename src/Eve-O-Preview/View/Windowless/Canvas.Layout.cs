@@ -338,6 +338,7 @@ namespace EveOPreview.View.Windowless
 		{
 			base.OnResize(e);
 			this.DropDragScene();
+			this.ResizeGpu();
 			if (!this.LaysOutAtOwnSize)
 			{
 				this.LayOut();
@@ -359,6 +360,8 @@ namespace EveOPreview.View.Windowless
 				this.DropTooltip();
 				// A hidden window has no pointer over it: the next pass after it shows again hovers nothing until the pointer moves
 				this.PointerLeave();
+				// Nor a render target: no video memory while it is hidden (Canvas.Direct2D.cs)
+				this.ReleaseGpuTarget();
 			}
 		}
 
@@ -367,6 +370,8 @@ namespace EveOPreview.View.Windowless
 		protected override void OnHandleDestroyed(EventArgs e)
 		{
 			this._layoutPosted = false;
+			// The window's surface presents to the window gone (Canvas.Direct2D.cs)
+			this.DropGpu();
 			base.OnHandleDestroyed(e);
 		}
 

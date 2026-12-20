@@ -533,10 +533,10 @@ namespace EveOPreview.View.Windowless
 				int px = context.Px(1f);
 				foreach (Point offset in new[] { new Point(-px, 0), new Point(px, 0), new Point(0, -px), new Point(0, px) })
 				{
-					System.Drawing.Drawing2D.GraphicsState state = context.Graphics.Save();
-					context.Graphics.TranslateTransform(offset.X, offset.Y);
+					PaintState state = context.Save();
+					context.Move(offset.X, offset.Y);
 					this.PaintText(context, outline, lines);
-					context.Graphics.Restore(state);
+					context.Restore(state);
 				}
 			}
 

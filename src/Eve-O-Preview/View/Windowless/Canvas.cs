@@ -200,6 +200,7 @@ namespace EveOPreview.View.Windowless
 			if (disposing)
 			{
 				this.DropDragScene();
+				this.DropGpu();
 				Palette.Changed -= this.PaletteChanged;
 				this._tooltip?.Dispose();
 				this._tooltip = null;
@@ -225,7 +226,11 @@ namespace EveOPreview.View.Windowless
 
 		protected override void OnPaint(PaintEventArgs e)
 		{
-			this.PaintCanvas(e.Graphics, e.ClipRectangle);
+			// A window's WM_PAINT on the GPU where it can (Canvas.Direct2D.cs), else by GDI+
+			if (!this.PaintOnGpu(e))
+			{
+				this.PaintCanvas(e.Graphics, e.ClipRectangle);
+			}
 		}
 
 		/// <summary>
@@ -242,7 +247,13 @@ namespace EveOPreview.View.Windowless
 				return;
 			}
 
-			PaintContext context = new PaintContext(graphics, this.EngineScale, this.Palette, this._language);
+			this.PaintPass(new PaintContext(graphics, this.EngineScale, this.Palette, this._language), clip);
+		}
+
+		// The paint pass on a GDI+ Graphics (PaintCanvas) or a window's Direct2D surface (Canvas.Direct2D.cs): the background, the elements,
+		// the focus's mark, the drop place and the lifted row, the rounded edge
+		private void PaintPass(PaintContext context, Rectangle clip)
+		{
 			Rectangle whole = new Rectangle(Point.Empty, this.ClientSize);
 			context.FillDevice(whole, this.Background);
 			this.PaintInFlowThenPositioned(context, Rectangle.Inflate(clip, 1, 1));
@@ -316,8 +327,8 @@ namespace EveOPreview.View.Windowless
 
 			int edge = element.ClipsInsideHairline ? context.Hairline : 0;
 			Rectangle inner = Rectangle.Intersect(clip, Rectangle.Inflate(device, -edge, -edge));
-			System.Drawing.Drawing2D.GraphicsState state = context.Graphics.Save();
-			context.Graphics.SetClip(inner, System.Drawing.Drawing2D.CombineMode.Intersect);
+			PaintState state = context.Save();
+			context.Clip(inner);
 			if (element.ClipRadius > 0f)
 			{
 				// Inside its rounded corners, anti-aliased as the browser clips them (drift A4)
@@ -330,7 +341,7 @@ namespace EveOPreview.View.Windowless
 				this.PaintChildrenOf(context, element, inner);
 			}
 
-			context.Graphics.Restore(state);
+			context.Restore(state);
 		}
 
 		// The children of an element that clips them, and what it paints after them, inside its clip
