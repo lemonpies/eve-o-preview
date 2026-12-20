@@ -9,8 +9,8 @@ namespace EveOPreview.View.Windowless.Pages
 {
 	/// <summary>
 	/// The 02 Previews page's Tab 1, Preview settings (the hand half of page_code_gen.py's PreviewsPage, README 9.15): the drop-downs' lists from
-	/// their rows (the Shape list of the monitors and Custom, Zoom 2x to 15x, Direction and each Position the nine places with each row's own
-	/// default marked, the line style Solid and Dashed), the greyed rules (Overwrite previews' colour and file while unticked, Zoom and
+	/// their rows (the Shape list of the monitors and Custom, Zoom 2x to 15x, Direction the nine places, the line style Solid and Dashed),
+	/// the greyed rules (Overwrite previews' colour and file while unticked, Zoom and
 	/// Direction while zoom on hover is off, each overlay component's controls while its box is unticked), the screen-reader names of the
 	/// boxes with no text of their own, and the values the window shows. The page keeps no setting: the window gives it the values and hands
 	/// its edits on (PreviewsTabs holds this tab's canvas and Tab 2's)
@@ -41,19 +41,10 @@ namespace EveOPreview.View.Windowless.Pages
 		/// <summary>The smallest zoom factor the Zoom list holds (its first row).</summary>
 		internal const int ZoomFirst = 2;
 
-		// The nine places in ViewZoomAnchor's order (NW, N, NE, W, C, E, SW, S, SE): Direction's rows, and each Position's where it is no default
+		// The nine places in ViewZoomAnchor's order (NW, N, NE, W, C, E, SW, S, SE): Direction's rows
 		internal static readonly string[] PlaceRows =
 		{
 			"04b38cf935", "cae0435c41", "c1cc898f94", "8ae1c34bd3", "a2391118c8", "954daa8b00", "1a7ce96fd0", "cce7f2f2f0", "c2fc57681a",
-		};
-
-		// A Position's own default, marked "(default)": Top left, Center, Right, Bottom right (the drawn rows; a place no row marks has none)
-		private static readonly Dictionary<ViewZoomAnchor, string> DefaultPlaceRows = new Dictionary<ViewZoomAnchor, string>
-		{
-			[ViewZoomAnchor.NW] = "7934375c4e",
-			[ViewZoomAnchor.C] = "b6252ab217",
-			[ViewZoomAnchor.E] = "725c703319",
-			[ViewZoomAnchor.SE] = "624d5dfc7b",
 		};
 
 		// The line style's rows: Solid, Dashed (ViewOutlineStyle's order)
@@ -64,9 +55,6 @@ namespace EveOPreview.View.Windowless.Pages
 		internal const string ColorRow = "1d0c8304ba";
 		internal const string FontColorRow = "1d269b4a87";
 		internal const string EdgeColorRow = "ce2e6ecdb4";
-
-		/// <summary>The Status markers row's own default place (D16: the block stands in any of the nine; its default is Center).</summary>
-		internal const ViewZoomAnchor MarkersDefaultPlace = ViewZoomAnchor.C;
 
 		private static readonly Regex Markers = new Regex(@"\{/?\d+/?\}", RegexOptions.Compiled);
 
@@ -127,14 +115,6 @@ namespace EveOPreview.View.Windowless.Pages
 		internal string Row(string key, params string[] args)
 		{
 			return PreviewsPage.Markers.Replace(ProfilesPage.Row(key, this.Canvas.Language, args), string.Empty);
-		}
-
-		/// <summary>A Position drop-down's nine rows in the canvas's language, its row's own default marked.</summary>
-		internal IReadOnlyList<string> PlaceTexts(ViewZoomAnchor ownDefault)
-		{
-			return Enumerable.Range(0, PreviewsPage.PlaceRows.Length).Select(i => (ViewZoomAnchor)i)
-				.Select(place => place == ownDefault && PreviewsPage.DefaultPlaceRows.TryGetValue(place, out string marked) ? this.Row(marked) : this.Row(PreviewsPage.PlaceRows[(int)place]))
-				.ToList();
 		}
 
 		/// <summary>Shows the Shape list: the monitors (the main one first, each "Like monitor n" after it, with its size) and Custom, one chosen.</summary>
@@ -251,11 +231,11 @@ namespace EveOPreview.View.Windowless.Pages
 		// The Overlay components card's rows: each row's box and the controls it greys
 		private IEnumerable<(CheckBoxElement Box, Element[] Controls)> ComponentRows()
 		{
-			yield return (this._characterNameCheckBox, new Element[] { this._nameSizeSlider, this._namePositionDropDown, this._nameFontButton, this._nameFontColorColorTile, this._nameEdgeColorColorTile, this._nameEdgeNumberBox });
-			yield return (this._systemNameCheckBox, new Element[] { this._systemSizeSlider, this._systemPositionDropDown, this._systemFontButton, this._systemFontColorColorTile, this._systemEdgeColorColorTile, this._systemEdgeNumberBox });
-			yield return (this._labelCheckBox, new Element[] { this._labelSizeSlider, this._labelPositionDropDown, this._labelFontButton, this._labelFontColorColorTile, this._labelEdgeColorColorTile, this._labelEdgeNumberBox });
+			yield return (this._characterNameCheckBox, new Element[] { this._nameSizeSlider, this._nameFontButton, this._nameFontColorColorTile, this._nameEdgeColorColorTile, this._nameEdgeNumberBox });
+			yield return (this._systemNameCheckBox, new Element[] { this._systemSizeSlider, this._systemFontButton, this._systemFontColorColorTile, this._systemEdgeColorColorTile, this._systemEdgeNumberBox });
+			yield return (this._labelCheckBox, new Element[] { this._labelSizeSlider, this._labelFontButton, this._labelFontColorColorTile, this._labelEdgeColorColorTile, this._labelEdgeNumberBox });
 			yield return (this._activeClientCheckBox, new Element[] { this._activeSizeSlider, this._activeStyleDropDown, this._activeColorColorTile });
-			yield return (this._statusMarkersCheckBox, new Element[] { this._markersSizeSlider, this._markersPositionDropDown });
+			yield return (this._statusMarkersCheckBox, new Element[] { this._markersSizeSlider });
 		}
 
 		private partial void Bound()
@@ -264,12 +244,7 @@ namespace EveOPreview.View.Windowless.Pages
 			{
 				this._zoomFactorDropDown.SetItems(PreviewsPage.ZoomRows.Select(row => new DropDownItem(this.Row(row))));
 				this._zoomDirectionDropDown.SetItems(PreviewsPage.PlaceRows.Select(row => new DropDownItem(this.Row(row))));
-				this._namePositionDropDown.SetItems(this.PlaceTexts(ViewZoomAnchor.NW).Select(t => new DropDownItem(t)));
-				this._systemPositionDropDown.SetItems(this.PlaceTexts(ViewZoomAnchor.SE).Select(t => new DropDownItem(t)));
-				this._labelPositionDropDown.SetItems(this.PlaceTexts(ViewZoomAnchor.E).Select(t => new DropDownItem(t)));
-				this._markersPositionDropDown.SetItems(this.PlaceTexts(PreviewsPage.MarkersDefaultPlace).Select(t => new DropDownItem(t)));
 				this._activeStyleDropDown.SetItems(PreviewsPage.LineStyleRows.Select(row => new DropDownItem(this.Row(row))));
-				this._cycleGroupPositionDropDown.SetItems(this.PlaceTexts(ViewZoomAnchor.NW).Select(t => new DropDownItem(t)));
 			});
 
 			// the boxes with no text of their own, named for a screen reader (README 6): the ratio lock, the Overwrite colour tile, and each

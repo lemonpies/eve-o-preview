@@ -325,10 +325,8 @@ namespace EveOPreview.Configuration
 
 			if (this.DefaultValue is ZoomAnchor za)
 			{
-				// The Overlay page's Position dropdowns list places by name; the remaining anchors stay compass codes
-				return (this.PropertyName == "GameLogIconAnchor" || this.PropertyName == "SystemNameLabelAnchor" || this.PropertyName == "ClientLabelAnchor")
-					? EveOPreview.View.Controls.AnchorCellNames.Of(za)
-					: za.ToString();
+				// The anchors the registry lists (the zoom's Direction) are compass codes; the overlay parts' places have no control (b)
+				return za.ToString();
 			}
 
 			if (this.DefaultValue is OutlineStyle os)

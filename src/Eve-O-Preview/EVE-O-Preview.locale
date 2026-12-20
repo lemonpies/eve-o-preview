@@ -1353,7 +1353,11 @@
         "Windowless.t.f9f7b3531e": "Show preview for a client at the login screen",
         "Windowless.t.53a520809f": "Keys of Turns all previews on/off",
         "Windowless.t.75073f0429": "Ctrl+Alt+H is already used for Turns all previews on/off.",
-        "Windowless.t.c27f98b131": "Press key (optional)"
+        "Windowless.t.c27f98b131": "Press key (optional)",
+        "Windowless.t.f1c33a8909": "14 statuses · Top row has highest priority · Drag rows to reorder",
+        "Windowless.t.a6e9946f7a": "Drag components anywhere on the preview to reposition them, and click a status below to test its symbol and bleed effect live.",
+        "Windowless.t.568e74ec61": "All 14 statuses visible · Top row has highest priority · Drag rows to reorder",
+        "Windowless.t.07ccde2340": "Choose which EVE game-log status symbols and edge bleeds appear on previews, and drag rows to set priority."
     },
     "zh-CN": {
         "MainForm": "EVE-O-Preview zh-CN",
@@ -2614,7 +2618,11 @@
         "Windowless.t.f9f7b3531e": "为处于登录界面的客户端显示预览",
         "Windowless.t.53a520809f": "开启/关闭所有预览的按键",
         "Windowless.t.75073f0429": "Ctrl+Alt+H 已被用于开启/关闭所有预览。",
-        "Windowless.t.c27f98b131": "按下按键（可选）"
+        "Windowless.t.c27f98b131": "按下按键（可选）",
+        "Windowless.t.f1c33a8909": "14 个状态 · 最上面一行优先级最高 · 拖动行以重新排序",
+        "Windowless.t.a6e9946f7a": "将组件拖到预览上的任意位置即可重新定位；点击下方的状态，可实时测试其符号和渗色效果。",
+        "Windowless.t.568e74ec61": "全部 14 个状态均可见 · 最上行优先级最高 · 拖动行以重新排序",
+        "Windowless.t.07ccde2340": "选择哪些 EVE 游戏日志状态符号和边缘渗色显示在预览上，并通过拖动行来设置优先级。"
     },
     "de-DE": {
         "MainForm": "EVE-O-Preview de-DE",
@@ -3875,7 +3883,11 @@
         "Windowless.t.f9f7b3531e": "Vorschau für einen Client im Anmeldebildschirm anzeigen",
         "Windowless.t.53a520809f": "Tasten für Alle Vorschauen ein-/ausschalten",
         "Windowless.t.75073f0429": "Ctrl+Alt+H wird bereits für Alle Vorschauen ein-/ausschalten verwendet.",
-        "Windowless.t.c27f98b131": "Taste drücken (optional)"
+        "Windowless.t.c27f98b131": "Taste drücken (optional)",
+        "Windowless.t.f1c33a8909": "14 Status · Oberste Zeile hat höchste Priorität · Zeilen zum Sortieren ziehen",
+        "Windowless.t.a6e9946f7a": "Ziehen Sie Elemente an eine beliebige Stelle der Vorschau, um sie neu zu positionieren, und klicken Sie unten auf einen Status, um sein Symbol und seine Randfärbung live zu testen.",
+        "Windowless.t.568e74ec61": "Alle 14 Status sichtbar · Oberste Zeile hat höchste Priorität · Zeilen zum Sortieren ziehen",
+        "Windowless.t.07ccde2340": "Wählen Sie Statussymbole und Randfärbungen aus dem EVE-Spielprotokoll für Vorschauen und legen Sie die Priorität per Ziehen der Zeilen fest."
     },
     "es-ES": {
         "MainForm": "EVE-O-Preview es-ES",
@@ -5136,7 +5148,11 @@
         "Windowless.t.f9f7b3531e": "Mostrar vista previa para un cliente en la pantalla de inicio de sesión",
         "Windowless.t.53a520809f": "Teclas de Activar/desactivar vistas previas",
         "Windowless.t.75073f0429": "Ctrl+Alt+H ya se usa para Activar/desactivar vistas previas.",
-        "Windowless.t.c27f98b131": "Pulsa una tecla (opcional)"
+        "Windowless.t.c27f98b131": "Pulsa una tecla (opcional)",
+        "Windowless.t.f1c33a8909": "14 estados · La fila superior tiene la máxima prioridad · Arrastra las filas para reordenar",
+        "Windowless.t.a6e9946f7a": "Arrastra los componentes a cualquier lugar de la vista previa para cambiarlos de posición y haz clic en un estado de abajo para probar en vivo su símbolo y su efecto de sangrado.",
+        "Windowless.t.568e74ec61": "Los 14 estados visibles · La fila superior tiene la máxima prioridad · Arrastra las filas para reordenar",
+        "Windowless.t.07ccde2340": "Elige qué símbolos de estado y sangrados de borde del registro de EVE aparecen en las vistas previas; arrastra las filas para priorizar."
     },
     "fr-FR": {
         "MainForm": "EVE-O-Preview fr-FR",
@@ -6397,7 +6413,11 @@
         "Windowless.t.f9f7b3531e": "Afficher l'aperçu d'un client sur l'écran de connexion",
         "Windowless.t.53a520809f": "Touches pour Activer/désactiver tous les aperçus",
         "Windowless.t.75073f0429": "Ctrl+Alt+H est déjà utilisé pour Activer/désactiver tous les aperçus.",
-        "Windowless.t.c27f98b131": "Appuyez sur une touche (facultatif)"
+        "Windowless.t.c27f98b131": "Appuyez sur une touche (facultatif)",
+        "Windowless.t.f1c33a8909": "14 statuts · La ligne du haut est prioritaire · Faites glisser les lignes pour réorganiser",
+        "Windowless.t.a6e9946f7a": "Faites glisser les éléments n'importe où sur l'aperçu pour les repositionner, et cliquez sur un statut ci-dessous pour tester en direct son symbole et sa lueur.",
+        "Windowless.t.568e74ec61": "Les 14 statuts sont visibles · La ligne du haut a la plus haute priorité · Faites glisser les lignes pour réorganiser",
+        "Windowless.t.07ccde2340": "Choisissez les symboles de statut et lueurs de bord (journaux de jeu EVE) sur les aperçus ; faites glisser les lignes pour définir la priorité."
     },
     "ru-RU": {
         "MainForm": "EVE-O-Preview ru-RU",
@@ -7658,7 +7678,11 @@
         "Windowless.t.f9f7b3531e": "Показывать миниатюру клиента на экране входа",
         "Windowless.t.53a520809f": "Клавиши для «Вкл./выкл. все миниатюры»",
         "Windowless.t.75073f0429": "Ctrl+Alt+H уже используется для «Вкл./выкл. все миниатюры».",
-        "Windowless.t.c27f98b131": "Нажмите клавишу (необязательно)"
+        "Windowless.t.c27f98b131": "Нажмите клавишу (необязательно)",
+        "Windowless.t.f1c33a8909": "14 состояний · Верхняя строка важнее всех · Перетаскивайте строки для сортировки",
+        "Windowless.t.a6e9946f7a": "Перетащите элементы в любое место миниатюры, чтобы переместить их, и щёлкните состояние ниже, чтобы проверить его символ и свечение края в реальном времени.",
+        "Windowless.t.568e74ec61": "Видны все 14 состояний · Верхняя строка важнее всех · Перетаскивайте строки для сортировки",
+        "Windowless.t.07ccde2340": "Выберите символы состояния из журнала EVE и свечение краёв на миниатюрах; приоритет задаётся перетаскиванием строк."
     },
     "pl-PL": {
         "MainForm": "EVE-O-Preview pl-PL",
@@ -8919,7 +8943,11 @@
         "Windowless.t.f9f7b3531e": "Pokaż podgląd klienta na ekranie logowania",
         "Windowless.t.53a520809f": "Klawisze dla Włącz/wyłącz wszystkie podglądy",
         "Windowless.t.75073f0429": "Ctrl+Alt+H jest już używany dla Włącz/wyłącz wszystkie podglądy.",
-        "Windowless.t.c27f98b131": "Naciśnij klawisz (opcjonalnie)"
+        "Windowless.t.c27f98b131": "Naciśnij klawisz (opcjonalnie)",
+        "Windowless.t.f1c33a8909": "14 statusów · Górny wiersz ma najwyższy priorytet · Przeciągnij wiersze, aby zmienić kolejność",
+        "Windowless.t.a6e9946f7a": "Przeciągnij elementy w dowolne miejsce podglądu, aby zmienić ich położenie, i kliknij status poniżej, aby na żywo przetestować jego symbol i efekt poświaty.",
+        "Windowless.t.568e74ec61": "Widoczne: wszystkie 14 statusów · Górny wiersz ma najwyższy priorytet · Przeciągnij wiersze, aby zmienić kolejność",
+        "Windowless.t.07ccde2340": "Wybierz, które symbole statusu i poświaty krawędzi z logów gry EVE pojawiają się na podglądach, a priorytet ustaw przeciągając wiersze."
     },
     "nl-NL": {
         "MainForm": "EVE-O-Preview nl-NL",
@@ -10180,7 +10208,11 @@
         "Windowless.t.f9f7b3531e": "Voorbeeld tonen voor een client op het inlogscherm",
         "Windowless.t.53a520809f": "Toetsen voor Alle voorbeelden aan/uitzetten",
         "Windowless.t.75073f0429": "Ctrl+Alt+H wordt al gebruikt voor Alle voorbeelden aan/uitzetten.",
-        "Windowless.t.c27f98b131": "Druk op een toets (optioneel)"
+        "Windowless.t.c27f98b131": "Druk op een toets (optioneel)",
+        "Windowless.t.f1c33a8909": "14 statussen · Bovenste rij heeft hoogste prioriteit · Sleep rijen om te herschikken",
+        "Windowless.t.a6e9946f7a": "Sleep onderdelen naar een willekeurige plek op het voorbeeld om ze te verplaatsen, en klik hieronder op een status om het symbool en de randgloed ervan live te testen.",
+        "Windowless.t.568e74ec61": "Alle 14 statussen zichtbaar · Bovenste rij heeft hoogste prioriteit · Sleep rijen om te herschikken",
+        "Windowless.t.07ccde2340": "Kies welke statussymbolen en randgloed uit de EVE-gamelogs op voorbeelden verschijnen; sleep rijen om de prioriteit in te stellen."
     },
     "sv-SE": {
         "MainForm": "EVE-O-Preview sv-SE",
@@ -11441,7 +11473,11 @@
         "Windowless.t.f9f7b3531e": "Visa förhandsvisning för en klient på inloggningsskärmen",
         "Windowless.t.53a520809f": "Tangenter för Slå på/av alla förhandsvisningar",
         "Windowless.t.75073f0429": "Ctrl+Alt+H används redan för Slå på/av alla förhandsvisningar.",
-        "Windowless.t.c27f98b131": "Tryck på en tangent (valfritt)"
+        "Windowless.t.c27f98b131": "Tryck på en tangent (valfritt)",
+        "Windowless.t.f1c33a8909": "14 statusar · Översta raden har högst prioritet · Dra rader för att ordna om",
+        "Windowless.t.a6e9946f7a": "Dra komponenterna vart som helst på förhandsvisningen för att flytta dem, och klicka på en status nedan för att testa dess symbol och kantfärgning live.",
+        "Windowless.t.568e74ec61": "Alla 14 statusar synliga · Översta raden har högst prioritet · Dra rader för att ordna om",
+        "Windowless.t.07ccde2340": "Välj vilka statussymboler och kantfärgningar från EVE:s spelloggar som visas på förhandsvisningar, och dra rader för att prioritera."
     },
     "da-DK": {
         "MainForm": "EVE-O-Preview da-DK",
@@ -12702,7 +12738,11 @@
         "Windowless.t.f9f7b3531e": "Vis forhåndsvisning for en klient på loginskærmen",
         "Windowless.t.53a520809f": "Taster til Slå alle forhåndsvisninger til/fra",
         "Windowless.t.75073f0429": "Ctrl+Alt+H bruges allerede til Slå alle forhåndsvisninger til/fra.",
-        "Windowless.t.c27f98b131": "Tryk på en tast (valgfrit)"
+        "Windowless.t.c27f98b131": "Tryk på en tast (valgfrit)",
+        "Windowless.t.f1c33a8909": "14 statusser · Øverste række har højest prioritet · Træk rækker for at ændre rækkefølge",
+        "Windowless.t.a6e9946f7a": "Træk elementer til et hvilket som helst sted på forhåndsvisningen for at flytte dem, og klik på en status nedenfor for at teste dens symbol og kantglød live.",
+        "Windowless.t.568e74ec61": "Alle 14 statusser synlige · Øverste række har højest prioritet · Træk rækker for at ændre rækkefølge",
+        "Windowless.t.07ccde2340": "Vælg, hvilke statussymboler og kantglød fra EVE-spilloggen der vises på forhåndsvisninger, og træk rækker for at angive prioriteten."
     },
     "fi-FI": {
         "MainForm": "EVE-O-Preview fi-FI",
@@ -13963,7 +14003,11 @@
         "Windowless.t.f9f7b3531e": "Näytä esikatselu kirjautumisnäytössä olevalle asiakkaalle",
         "Windowless.t.53a520809f": "Näppäimet: Kaikki esikatselut päälle/pois",
         "Windowless.t.75073f0429": "Ctrl+Alt+H on jo käytössä toiminnolle Kaikki esikatselut päälle/pois.",
-        "Windowless.t.c27f98b131": "Paina näppäintä (valinnainen)"
+        "Windowless.t.c27f98b131": "Paina näppäintä (valinnainen)",
+        "Windowless.t.f1c33a8909": "14 tilaa · Ylin rivi on tärkein · Järjestä vetämällä rivejä",
+        "Windowless.t.a6e9946f7a": "Siirrä osia vetämällä ne mihin tahansa esikatselun kohtaan ja testaa tilan symbolia ja reunasävyä reaaliajassa napsauttamalla alla olevaa tilaa.",
+        "Windowless.t.568e74ec61": "Kaikki 14 tilaa näkyvissä · Ylin rivi on tärkein · Järjestä vetämällä rivejä",
+        "Windowless.t.07ccde2340": "Valitse, mitkä EVE:n pelilokin tilasymbolit ja reunasävyt näkyvät esikatseluissa, ja aseta prioriteetti vetämällä rivejä."
     },
     "nb-NO": {
         "MainForm": "EVE-O-Preview nb-NO",
@@ -15224,6 +15268,10 @@
         "Windowless.t.f9f7b3531e": "Vis forhåndsvisning for en klient på innloggingsskjermen",
         "Windowless.t.53a520809f": "Taster for Slå alle forhåndsvisninger på/av",
         "Windowless.t.75073f0429": "Ctrl+Alt+H er allerede i bruk for Slå alle forhåndsvisninger på/av.",
-        "Windowless.t.c27f98b131": "Trykk på en tast (valgfritt)"
+        "Windowless.t.c27f98b131": "Trykk på en tast (valgfritt)",
+        "Windowless.t.f1c33a8909": "14 statuser · Øverste rad har høyest prioritet · Dra rader for å endre rekkefølge",
+        "Windowless.t.a6e9946f7a": "Dra elementer hvor som helst på forhåndsvisningen for å flytte dem, og klikk på en status nedenfor for å teste symbolet og glødeffekten direkte.",
+        "Windowless.t.568e74ec61": "Alle 14 statuser synlige · Øverste rad har høyest prioritet · Dra rader for å endre rekkefølge",
+        "Windowless.t.07ccde2340": "Velg hvilke statussymboler og hvilken kantglød fra EVE-spilloggen som vises på forhåndsvisningene, og dra rader for å angi prioritet."
     }
 }

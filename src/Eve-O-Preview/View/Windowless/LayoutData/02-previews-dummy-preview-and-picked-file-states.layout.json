@@ -2,7 +2,7 @@
  "format": 1,
  "page": "02-previews-dummy-preview-and-picked-file-states",
  "source": "02-previews-dummy-preview-and-picked-file-states.html",
- "sha256": "3f60eba7c6e750362ceaa58903f0121c73283976f98ae9a5fff519e7274c76ea",
+ "sha256": "879035106ccd68c7372911ecfffc95cf39b80b2ddd2cb1c3094df5cf546d9e86",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -132,8 +132,8 @@
       "align": "normal",
       "children": [
        {
-        "name": "dprev-hint:b6d1b63b96",
-        "id": "dprev-hint:b6d1b63b96",
+        "name": "dprev-hint:a6e9946f7a",
+        "id": "dprev-hint:a6e9946f7a",
         "kind": "Label",
         "layout": "text",
         "box": [13, 41, 384, 28.16],
@@ -146,17 +146,17 @@
          "text": "PreviewsDlgBodyDprevHintText"
         },
         "text": {
-         "key": "b6d1b63b96",
-         "src": "Drag components onto any grid cell to reposition them, and click a status below to test its symbol and bleed effect live.",
-         "en": "Drag components onto any grid cell to reposition them, and click a status below to test its symbol and bleed effect live.",
+         "key": "a6e9946f7a",
+         "src": "Drag components anywhere on the preview to reposition them, and click a status below to test its symbol and bleed effect live.",
+         "en": "Drag components anywhere on the preview to reposition them, and click a status below to test its symbol and bleed effect live.",
          "sample": false,
          "role": "Small",
          "lineHeight": 14.08,
          "lines": [
-          [13, 42, 386.06, 54],
-          [13, 56.08, 192.7, 68.08]
+          [13, 42, 393.11, 54],
+          [13, 56.08, 223.48, 68.08]
          ],
-         "maxContent": 555.59,
+         "maxContent": 593.42,
          "ellipsis": false,
          "whiteSpace": "normal",
          "align": "start",
@@ -168,7 +168,7 @@
           "weight": 400,
           "family": "Microsoft Sans Serif"
          },
-         "locale": "Windowless.t.b6d1b63b96",
+         "locale": "Windowless.t.a6e9946f7a",
          "anchor": "left"
         },
         "growth": "down"
@@ -1345,8 +1345,8 @@
       "align": "normal",
       "children": [
        {
-        "name": "dprev-hint:b6d1b63b96",
-        "id": "dprev-hint:b6d1b63b96",
+        "name": "dprev-hint:a6e9946f7a",
+        "id": "dprev-hint:a6e9946f7a",
         "kind": "Label",
         "layout": "text",
         "box": [13, 41, 640, 14.08],
@@ -1359,16 +1359,16 @@
          "text": "PreviewsDlgBodyDprevHintText"
         },
         "text": {
-         "key": "b6d1b63b96",
-         "src": "Drag components onto any grid cell to reposition them, and click a status below to test its symbol and bleed effect live.",
-         "en": "Drag components onto any grid cell to reposition them, and click a status below to test its symbol and bleed effect live.",
+         "key": "a6e9946f7a",
+         "src": "Drag components anywhere on the preview to reposition them, and click a status below to test its symbol and bleed effect live.",
+         "en": "Drag components anywhere on the preview to reposition them, and click a status below to test its symbol and bleed effect live.",
          "sample": false,
          "role": "Small",
          "lineHeight": 14.08,
          "lines": [
-          [13, 42, 568.59, 54]
+          [13, 42, 606.42, 54]
          ],
-         "maxContent": 555.59,
+         "maxContent": 593.42,
          "ellipsis": false,
          "whiteSpace": "normal",
          "align": "start",
@@ -1380,7 +1380,7 @@
           "weight": 400,
           "family": "Microsoft Sans Serif"
          },
-         "locale": "Windowless.t.b6d1b63b96",
+         "locale": "Windowless.t.a6e9946f7a",
          "anchor": "left"
         },
         "growth": "down"
@@ -2607,8 +2607,8 @@
       "align": "normal",
       "children": [
        {
-        "name": "dprev-hint:b6d1b63b96",
-        "id": "dprev-hint:b6d1b63b96",
+        "name": "dprev-hint:a6e9946f7a",
+        "id": "dprev-hint:a6e9946f7a",
         "kind": "Label",
         "layout": "text",
         "box": [13, 41, 938, 14.08],
@@ -2621,16 +2621,16 @@
          "text": "PreviewsDlgBodyDprevHintText"
         },
         "text": {
-         "key": "b6d1b63b96",
-         "src": "Drag components onto any grid cell to reposition them, and click a status below to test its symbol and bleed effect live.",
-         "en": "Drag components onto any grid cell to reposition them, and click a status below to test its symbol and bleed effect live.",
+         "key": "a6e9946f7a",
+         "src": "Drag components anywhere on the preview to reposition them, and click a status below to test its symbol and bleed effect live.",
+         "en": "Drag components anywhere on the preview to reposition them, and click a status below to test its symbol and bleed effect live.",
          "sample": false,
          "role": "Small",
          "lineHeight": 14.08,
          "lines": [
-          [13, 42, 568.59, 54]
+          [13, 42, 606.42, 54]
          ],
-         "maxContent": 555.59,
+         "maxContent": 593.42,
          "ellipsis": false,
          "whiteSpace": "normal",
          "align": "start",
@@ -2642,7 +2642,7 @@
           "weight": 400,
           "family": "Microsoft Sans Serif"
          },
-         "locale": "Windowless.t.b6d1b63b96",
+         "locale": "Windowless.t.a6e9946f7a",
          "anchor": "left"
         },
         "growth": "down"
@@ -3869,8 +3869,8 @@
       "align": "normal",
       "children": [
        {
-        "name": "dprev-hint:b6d1b63b96",
-        "id": "dprev-hint:b6d1b63b96",
+        "name": "dprev-hint:a6e9946f7a",
+        "id": "dprev-hint:a6e9946f7a",
         "kind": "Label",
         "layout": "text",
         "box": [13, 41, 384, 28.16],
@@ -3883,17 +3883,17 @@
          "text": "PreviewsDlgBodyDprevHintText"
         },
         "text": {
-         "key": "b6d1b63b96",
-         "src": "Drag components onto any grid cell to reposition them, and click a status below to test its symbol and bleed effect live.",
-         "en": "Drag components onto any grid cell to reposition them, and click a status below to test its symbol and bleed effect live.",
+         "key": "a6e9946f7a",
+         "src": "Drag components anywhere on the preview to reposition them, and click a status below to test its symbol and bleed effect live.",
+         "en": "Drag components anywhere on the preview to reposition them, and click a status below to test its symbol and bleed effect live.",
          "sample": false,
          "role": "Small",
          "lineHeight": 14.08,
          "lines": [
-          [13, 42, 386.06, 54],
-          [13, 56.08, 192.7, 68.08]
+          [13, 42, 393.11, 54],
+          [13, 56.08, 223.48, 68.08]
          ],
-         "maxContent": 555.59,
+         "maxContent": 593.42,
          "ellipsis": false,
          "whiteSpace": "normal",
          "align": "start",
@@ -3905,7 +3905,7 @@
           "weight": 400,
           "family": "Microsoft Sans Serif"
          },
-         "locale": "Windowless.t.b6d1b63b96",
+         "locale": "Windowless.t.a6e9946f7a",
          "anchor": "left"
         },
         "growth": "down"
@@ -5075,8 +5075,8 @@
       "align": "normal",
       "children": [
        {
-        "name": "dprev-hint:b6d1b63b96",
-        "id": "dprev-hint:b6d1b63b96",
+        "name": "dprev-hint:a6e9946f7a",
+        "id": "dprev-hint:a6e9946f7a",
         "kind": "Label",
         "layout": "text",
         "box": [13, 41, 384, 28.16],
@@ -5089,17 +5089,17 @@
          "text": "PreviewsDlgBodyDprevHintText"
         },
         "text": {
-         "key": "b6d1b63b96",
-         "src": "Drag components onto any grid cell to reposition them, and click a status below to test its symbol and bleed effect live.",
-         "en": "Drag components onto any grid cell to reposition them, and click a status below to test its symbol and bleed effect live.",
+         "key": "a6e9946f7a",
+         "src": "Drag components anywhere on the preview to reposition them, and click a status below to test its symbol and bleed effect live.",
+         "en": "Drag components anywhere on the preview to reposition them, and click a status below to test its symbol and bleed effect live.",
          "sample": false,
          "role": "Small",
          "lineHeight": 14.08,
          "lines": [
-          [13, 42, 386.06, 54],
-          [13, 56.08, 192.7, 68.08]
+          [13, 42, 393.11, 54],
+          [13, 56.08, 223.48, 68.08]
          ],
-         "maxContent": 555.59,
+         "maxContent": 593.42,
          "ellipsis": false,
          "whiteSpace": "normal",
          "align": "start",
@@ -5111,7 +5111,7 @@
           "weight": 400,
           "family": "Microsoft Sans Serif"
          },
-         "locale": "Windowless.t.b6d1b63b96",
+         "locale": "Windowless.t.a6e9946f7a",
          "anchor": "left"
         },
         "growth": "down"
@@ -6307,8 +6307,8 @@
       "align": "normal",
       "children": [
        {
-        "name": "dprev-hint:b6d1b63b96",
-        "id": "dprev-hint:b6d1b63b96",
+        "name": "dprev-hint:a6e9946f7a",
+        "id": "dprev-hint:a6e9946f7a",
         "kind": "Label",
         "layout": "text",
         "box": [13, 41, 384, 28.16],
@@ -6321,17 +6321,17 @@
          "text": "PreviewsDlgBodyDprevHintText"
         },
         "text": {
-         "key": "b6d1b63b96",
-         "src": "Drag components onto any grid cell to reposition them, and click a status below to test its symbol and bleed effect live.",
-         "en": "Drag components onto any grid cell to reposition them, and click a status below to test its symbol and bleed effect live.",
+         "key": "a6e9946f7a",
+         "src": "Drag components anywhere on the preview to reposition them, and click a status below to test its symbol and bleed effect live.",
+         "en": "Drag components anywhere on the preview to reposition them, and click a status below to test its symbol and bleed effect live.",
          "sample": false,
          "role": "Small",
          "lineHeight": 14.08,
          "lines": [
-          [13, 42, 386.06, 54],
-          [13, 56.08, 192.7, 68.08]
+          [13, 42, 393.11, 54],
+          [13, 56.08, 223.48, 68.08]
          ],
-         "maxContent": 555.59,
+         "maxContent": 593.42,
          "ellipsis": false,
          "whiteSpace": "normal",
          "align": "start",
@@ -6343,7 +6343,7 @@
           "weight": 400,
           "family": "Microsoft Sans Serif"
          },
-         "locale": "Windowless.t.b6d1b63b96",
+         "locale": "Windowless.t.a6e9946f7a",
          "anchor": "left"
         },
         "growth": "down"
@@ -7539,8 +7539,8 @@
       "align": "normal",
       "children": [
        {
-        "name": "dprev-hint:b6d1b63b96",
-        "id": "dprev-hint:b6d1b63b96",
+        "name": "dprev-hint:a6e9946f7a",
+        "id": "dprev-hint:a6e9946f7a",
         "kind": "Label",
         "layout": "text",
         "box": [13, 41, 384, 28.16],
@@ -7553,17 +7553,17 @@
          "text": "PreviewsDlgBodyDprevHintText"
         },
         "text": {
-         "key": "b6d1b63b96",
-         "src": "Drag components onto any grid cell to reposition them, and click a status below to test its symbol and bleed effect live.",
-         "en": "Drag components onto any grid cell to reposition them, and click a status below to test its symbol and bleed effect live.",
+         "key": "a6e9946f7a",
+         "src": "Drag components anywhere on the preview to reposition them, and click a status below to test its symbol and bleed effect live.",
+         "en": "Drag components anywhere on the preview to reposition them, and click a status below to test its symbol and bleed effect live.",
          "sample": false,
          "role": "Small",
          "lineHeight": 14.08,
          "lines": [
-          [13, 42, 386.06, 54],
-          [13, 56.08, 192.7, 68.08]
+          [13, 42, 393.11, 54],
+          [13, 56.08, 223.48, 68.08]
          ],
-         "maxContent": 555.59,
+         "maxContent": 593.42,
          "ellipsis": false,
          "whiteSpace": "normal",
          "align": "start",
@@ -7575,7 +7575,7 @@
           "weight": 400,
           "family": "Microsoft Sans Serif"
          },
-         "locale": "Windowless.t.b6d1b63b96",
+         "locale": "Windowless.t.a6e9946f7a",
          "anchor": "left"
         },
         "growth": "down"
@@ -8771,8 +8771,8 @@
       "align": "normal",
       "children": [
        {
-        "name": "dprev-hint:b6d1b63b96",
-        "id": "dprev-hint:b6d1b63b96",
+        "name": "dprev-hint:a6e9946f7a",
+        "id": "dprev-hint:a6e9946f7a",
         "kind": "Label",
         "layout": "text",
         "box": [13, 41, 384, 28.16],
@@ -8785,17 +8785,17 @@
          "text": "PreviewsDlgBodyDprevHintText"
         },
         "text": {
-         "key": "b6d1b63b96",
-         "src": "Drag components onto any grid cell to reposition them, and click a status below to test its symbol and bleed effect live.",
-         "en": "Drag components onto any grid cell to reposition them, and click a status below to test its symbol and bleed effect live.",
+         "key": "a6e9946f7a",
+         "src": "Drag components anywhere on the preview to reposition them, and click a status below to test its symbol and bleed effect live.",
+         "en": "Drag components anywhere on the preview to reposition them, and click a status below to test its symbol and bleed effect live.",
          "sample": false,
          "role": "Small",
          "lineHeight": 14.08,
          "lines": [
-          [13, 42, 386.06, 54],
-          [13, 56.08, 192.7, 68.08]
+          [13, 42, 393.11, 54],
+          [13, 56.08, 223.48, 68.08]
          ],
-         "maxContent": 555.59,
+         "maxContent": 593.42,
          "ellipsis": false,
          "whiteSpace": "normal",
          "align": "start",
@@ -8807,7 +8807,7 @@
           "weight": 400,
           "family": "Microsoft Sans Serif"
          },
-         "locale": "Windowless.t.b6d1b63b96",
+         "locale": "Windowless.t.a6e9946f7a",
          "anchor": "left"
         },
         "growth": "down"

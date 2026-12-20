@@ -32,9 +32,10 @@ namespace EveOPreview.View.Windowless.Pages
 	/// <summary>
 	/// The 02 Previews page's Tab 2, Status markers (the hand half of page_code_gen.py's PreviewsMarkersPage, README 9.15): the 14 statuses in
 	/// one priority order (G5), each row built from its status's own drawn row (its symbol tile as drawn; ISK counter and Ratting idle are drawn
-	/// by the 1280 x 800 stand-in only), shaded by its place, with its rank, its Symbol and Bleed boxes, its Bleed color tile (G11) and its move pair
-	/// (G12: the first row's up and the last row's down greyed), and the whole tab greyed while Status markers is off (G17). The page keeps no
-	/// setting: the window gives it the statuses and hands its edits on
+	/// by the 1280 x 800 stand-in only), shaded by its place, with its rank, its Symbol and Bleed boxes and its Bleed color tile (G11), moved by a
+	/// drag or Alt+Up / Alt+Down; below them the pinned Cycle group indicator row (no status: never moved, its Symbol box the cycle group mark's
+	/// switch); and the statuses greyed while Status markers is off (G17), the pinned row's box staying usable. The page keeps no setting: the
+	/// window gives it the statuses and hands its edits on
 	/// </summary>
 	internal sealed partial class PreviewsMarkersPage
 	{
@@ -51,17 +52,35 @@ namespace EveOPreview.View.Windowless.Pages
 		// The Bleed color tile's screen-reader name after the row's status name: "Bleed color" (G11)
 		internal const string BleedColorRow = "02b4a1a16e";
 
-		// The move pair's screen-reader names: "Move {0} up" / "Move {0} down" with the row's status name
-		internal const string MoveUpRow = "74beb0de8d";
-		internal const string MoveDownRow = "fac319ea55";
+		/// <summary>The pinned Cycle group indicator row's name row: the table's last row, below the 14 statuses.</summary>
+		internal const string CycleRow = "6463020d7a";
 
-		// The view whose drawn rows stand for the two statuses the page view doesn't reach (all 14 show at 1280 x 800)
+		// The view whose drawn rows stand for the rows the page view doesn't reach (all 14 statuses and the pinned row show at 1280 x 800)
 		private const string AllRowsView = "standin";
 		private const string ListKey = "st-rows";
 
 		private ListBoxElement _list;
 		private List<StatusEntry> _entries = new List<StatusEntry>();
 		private bool _markersOn = true;
+		private bool _cycleGroupShown = true;
+		private TemplateRowElement _cycleRow;
+		private CheckBoxElement _cycleSymbol;
+
+		/// <summary>The pinned Cycle group indicator row's Symbol box changed: the cycle group mark on or off.</summary>
+		internal Action<bool> CycleGroupShownChanged { get; set; }
+
+		/// <summary>Whether the pinned Cycle group indicator row's Symbol box is ticked.</summary>
+		internal bool CycleGroupShown => this._cycleGroupShown;
+
+		/// <summary>Ticks or unticks the pinned Cycle group indicator row's Symbol box, without raising its Action.</summary>
+		internal void SetCycleGroupShown(bool shown)
+		{
+			this._cycleGroupShown = shown;
+			if (this._cycleSymbol != null)
+			{
+				this.Quietly(() => this._cycleSymbol.Checked = shown);
+			}
+		}
 
 		/// <summary>A status's Symbol box changed: its name row and the box's value.</summary>
 		internal Action<string, bool> StatusSymbolChanged { get; set; }
@@ -72,7 +91,7 @@ namespace EveOPreview.View.Windowless.Pages
 		/// <summary>A status's Bleed color tile was clicked (it opens Select colour): its name row.</summary>
 		internal Action<string> StatusBleedColorClicked { get; set; }
 
-		/// <summary>A status moved in the priority order by its move pair or a drag: its name row and its new place.</summary>
+		/// <summary>A status moved in the priority order by a drag or Alt+Up / Alt+Down: its name row and its new place.</summary>
 		internal Action<string, int> StatusMoved { get; set; }
 
 		/// <summary>A row was selected (its status's name row, or null).</summary>
@@ -81,7 +100,7 @@ namespace EveOPreview.View.Windowless.Pages
 		/// <summary>The statuses shown, in their order.</summary>
 		internal IReadOnlyList<StatusEntry> Entries => this._entries;
 
-		/// <summary>The table's rows, in the statuses' order.</summary>
+		/// <summary>The table's rows, in the statuses' order, the pinned Cycle group indicator row last.</summary>
 		internal IReadOnlyList<TemplateRowElement> Rows => this._list.Rows.OfType<TemplateRowElement>().ToList();
 
 		/// <summary>An approved row in the canvas's language, its slots filled and its markers gone (PreviewsPage.Row).</summary>
@@ -113,6 +132,7 @@ namespace EveOPreview.View.Windowless.Pages
 					this._list.Add(this.MakeRow(i));
 				}
 
+				this._list.Add(this.MakeCycleRow());
 				this._list.LayoutRows();
 				this._list.SelectedIndex = this._entries.FindIndex(e => e.NameRow == selected);
 			});
@@ -134,13 +154,15 @@ namespace EveOPreview.View.Windowless.Pages
 		}
 
 		/// <summary>
-		/// The tab greyed while Status markers (Tab 1) is unticked (G17): both cards' controls and rows, no row selected; Open dummy preview stays
-		/// usable
+		/// The tab greyed while Status markers (Tab 1) is unticked (G17): both cards' controls and the statuses' rows, no row selected; Open
+		/// dummy preview and the pinned Cycle group indicator row's Symbol box stay usable
 		/// </summary>
 		internal void SetMarkersOn(bool on)
 		{
 			this._markersOn = on;
-			foreach (Element control in new Element[] { this._strengthXSlider, this._strengthYSlider, this._pulseSymbolToggle, this._pulseBleedToggle, this._list })
+			// Not the list itself: it stays live (a part is live only while all its parents are: Element.IsLive), so the pinned row's box
+			// takes a click; the statuses' rows are greyed one by one (MakeRow)
+			foreach (Element control in new Element[] { this._strengthXSlider, this._strengthYSlider, this._pulseSymbolToggle, this._pulseBleedToggle })
 			{
 				control.Enabled = on;
 			}
@@ -175,12 +197,17 @@ namespace EveOPreview.View.Windowless.Pages
 		/// <summary>The selected status's name row, or null.</summary>
 		internal string SelectedStatus => this._list.SelectedIndex >= 0 && this._list.SelectedIndex < this._entries.Count ? this._entries[this._list.SelectedIndex].NameRow : null;
 
-		/// <summary>Moves the selected status one place up (-1) or down (1), as its move pair does (G12, G15: Alt+Up / Alt+Down).</summary>
+		/// <summary>Moves the selected status one place up (-1) or down (1) among the statuses (G15: Alt+Up / Alt+Down); never the pinned row.</summary>
 		internal void MoveSelected(int offset)
 		{
 			int index = this._list.SelectedIndex;
 			int to = index + offset;
-			if (index >= 0 && to >= 0 && to < this._entries.Count)
+			if (index < 0 || index >= this._entries.Count)
+			{
+				return;
+			}
+
+			if (to >= 0 && to < this._entries.Count)
 			{
 				this.Raise(() => this.StatusMoved?.Invoke(this._entries[index].NameRow, to));
 			}
@@ -191,9 +218,28 @@ namespace EveOPreview.View.Windowless.Pages
 			this._list = this.Find<ListBoxElement>(PreviewsMarkersPage.ListKey);
 			this._list.ReorderByDrag = true;
 			this._list.SelectionChanged += (sender, e) => this.Raise(() => this.StatusSelected?.Invoke(this.SelectedStatus));
-			this._list.RowMoved += (sender, moved) => this.Raise(() => this.StatusMoved?.Invoke(this._entries[moved.From].NameRow, moved.To));
+			this._list.RowMoved += (sender, moved) => this.StatusRowMoved(moved.From, moved.To);
 			this.Canvas.KeyDown += this.CanvasKeyDown;
 			this.SetStatuses(PreviewsMarkersPage.DrawnStatuses());
+		}
+
+		// A status row dropped by a drag (the list has moved it already): a drop onto the pinned row takes the last status place, so the
+		// pinned row stays last; a drop that leaves the pinned row out of its place (no window rebuilt the rows) shows the rows again
+		private void StatusRowMoved(int from, int to)
+		{
+			int place = Math.Min(to, this._entries.Count - 1);
+			if (from < this._entries.Count && place != from)
+			{
+				this.Raise(() => this.StatusMoved?.Invoke(this._entries[from].NameRow, place));
+			}
+
+			if (!ReferenceEquals(this._list.Rows.LastOrDefault(), this._cycleRow))
+			{
+				ListRowElement selected = this._list.SelectedIndex >= 0 && this._list.SelectedIndex < this._list.Rows.Count ? this._list.Rows[this._list.SelectedIndex] : null;
+				string name = selected?.Name.StartsWith(PreviewsMarkersPage.ListKey + ":", StringComparison.Ordinal) == true
+					? selected.Name.Substring(PreviewsMarkersPage.ListKey.Length + 1) : null;
+				this.SetStatuses(this._entries, name);
+			}
 		}
 
 		/// <summary>Takes the page's handler off its canvas, before the window builds the page again on the same canvas (a language change).</summary>
@@ -212,7 +258,8 @@ namespace EveOPreview.View.Windowless.Pages
 			}
 		}
 
-		// A status's row: its own drawn row's look, shaded by its place, its rank, its boxes, its Bleed color and its move pair
+		// A status's row: its own drawn row's look, shaded by its place, its rank, its boxes and its Bleed color; greyed, held in place and
+		// not selectable while Status markers is off
 		private TemplateRowElement MakeRow(int index)
 		{
 			StatusEntry entry = this._entries[index];
@@ -223,12 +270,12 @@ namespace EveOPreview.View.Windowless.Pages
 			{
 				Alternate = index % 2 == 1,
 				Draggable = this._markersOn,
+				Enabled = this._markersOn,
 			};
 			row.SetText("c-rk/span", (index + 1).ToString(CultureInfo.CurrentCulture));
 			CheckBoxElement symbol = row.Part("c-sy/ck") as CheckBoxElement;
 			CheckBoxElement bleed = row.Part("c-bl/ck") as CheckBoxElement;
 			ColorTileElement colour = row.Parts.OfType<ColorTileElement>().FirstOrDefault();
-			ButtonElement[] moves = row.Parts.OfType<ButtonElement>().ToArray();
 			if (symbol != null)
 			{
 				symbol.Checked = entry.Symbol;
@@ -263,17 +310,36 @@ namespace EveOPreview.View.Windowless.Pages
 				colour.Clicked += (sender, e) => this.Raise(() => this.StatusBleedColorClicked?.Invoke(entry.NameRow));
 			}
 
-			if (moves.Length == 2)
+			return row;
+		}
+
+		// The pinned Cycle group indicator row below the statuses, as the 1280 x 800 stand-in draws it ("—" for its rank, Bleed and Bleed
+		// color): never dragged, shaded by its place after the statuses, its Symbol box the cycle group mark's switch, usable also while
+		// Status markers is off (the mark is no status marker)
+		private TemplateRowElement MakeCycleRow()
+		{
+			ElementData drawn = PreviewsMarkersPage.DrawnRow(this.View, PreviewsMarkersPage.CycleRow) ?? PreviewsMarkersPage.DrawnRow(PreviewsMarkersPage.Data.View(PreviewsMarkersPage.AllRowsView), PreviewsMarkersPage.CycleRow);
+			string name = this.Row(PreviewsMarkersPage.CycleRow);
+			this._cycleRow = new TemplateRowElement(PreviewsMarkersPage.ListKey + ":" + PreviewsMarkersPage.CycleRow, name, RowTemplate.OfRow(drawn), 0, this._texts, this.Canvas.Language)
 			{
-				moves[0].Enabled = this._markersOn && index > 0;
-				moves[1].Enabled = this._markersOn && index < this._entries.Count - 1;
-				moves[0].ScreenReaderName = this.Row(PreviewsMarkersPage.MoveUpRow, name);
-				moves[1].ScreenReaderName = this.Row(PreviewsMarkersPage.MoveDownRow, name);
-				moves[0].Clicked += (sender, e) => this.Raise(() => this.StatusMoved?.Invoke(entry.NameRow, index - 1));
-				moves[1].Clicked += (sender, e) => this.Raise(() => this.StatusMoved?.Invoke(entry.NameRow, index + 1));
+				Alternate = this._entries.Count % 2 == 1,
+				Draggable = false,
+			};
+			this._cycleSymbol = this._cycleRow.Part("c-sy/ck") as CheckBoxElement;
+			CheckBoxElement symbol = this._cycleSymbol;
+			if (symbol != null)
+			{
+				symbol.Checked = this._cycleGroupShown;
+				symbol.Enabled = true;
+				symbol.ScreenReaderName = name + " " + this.Row("3f84ef531f");
+				symbol.CheckedChanged += (sender, e) => this.Raise(() =>
+				{
+					this._cycleGroupShown = symbol.Checked;
+					this.CycleGroupShownChanged?.Invoke(symbol.Checked);
+				});
 			}
 
-			return row;
+			return this._cycleRow;
 		}
 
 		// The drawn row of a status in a view (its name's text key), or null where the view draws none
