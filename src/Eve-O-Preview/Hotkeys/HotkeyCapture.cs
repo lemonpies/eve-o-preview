@@ -42,10 +42,21 @@ namespace EveOPreview.UI.Hotkeys
 		public static void End()
 		{
 			MouseHotkeyHook.EndCapture();
+			if (HotkeyCapture._boxes <= 0)
+			{
+				HotkeyCapture._boxes = 0;
+				return;
+			}
+
 			if (--HotkeyCapture._boxes == 0)
 			{
 				HotkeyCapture.Changed?.Invoke();
 			}
+		}
+
+		internal static void ResetForTesting()
+		{
+			HotkeyCapture._boxes = 0;
 		}
 	}
 }

@@ -225,6 +225,8 @@ namespace EveOPreview.View
 		{
 			if (disposing)
 			{
+				// Release any active capture so a disposed box never leaves EVE-O's hotkeys held
+				this.SetCapturing(false);
 				// The form's ToolTip outlives the box
 				this._inputHint?.SetToolTip(this, null);
 				this._captureTimer?.Dispose();
