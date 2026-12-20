@@ -107,9 +107,9 @@ namespace EveOPreview.Presenters
 
 			foreach ((List<string> keys, string row) in new[] {
 				(configuration.MinimizeAllClientsHotkeys, "d5203c1894"),
-				(configuration.RefreshMinimizedClientsHotkeys, "576baf431f"),
-				(configuration.ToggleHideAllPreviewsHotkeys, "f27c4a5686"),
-				(configuration.ToggleHotkeysHotkeys, "9142c635f7") })
+				(configuration.RefreshMinimizedClientsHotkeys, "7cde0bb601"),
+				(configuration.ToggleHideAllPreviewsHotkeys, "9015c67f4b"),
+				(configuration.ToggleHotkeysHotkeys, "938a77d74b") })
 			{
 				foreach (string key in keys ?? new List<string>())
 				{
@@ -181,9 +181,9 @@ namespace EveOPreview.Presenters
 
 			foreach ((List<string> keys, string name, string english) in new[] {
 				(configuration.MinimizeAllClientsHotkeys, "UseMinimizeAll", "Minimize all clients"),
-				(configuration.RefreshMinimizedClientsHotkeys, "UseRefreshAll", "Refresh all clients"),
-				(configuration.ToggleHideAllPreviewsHotkeys, "UseHideAllPreviews", "Hide all previews (toggle)"),
-				(configuration.ToggleHotkeysHotkeys, "UseToggleHotkeys", "Toggle hotkeys") })
+				(configuration.RefreshMinimizedClientsHotkeys, "UseRefreshAll", "Refresh all previews"),
+				(configuration.ToggleHideAllPreviewsHotkeys, "UseHideAllPreviews", "Turns all previews on/off"),
+				(configuration.ToggleHotkeysHotkeys, "UseToggleHotkeys", "Turns all hotkeys on/off") })
 			{
 				foreach (string key in keys ?? new List<string>())
 				{

@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Drawing;
 using EveOPreview.Configuration.Implementation;
 
 namespace EveOPreview.Configuration
@@ -27,19 +26,18 @@ namespace EveOPreview.Configuration
 
 			// The Global hotkeys card: the four lists' first-key boxes, and the two switches that hold the hotkeys back
 			RegisterGeneral("MinimizeAllClientsHotkeys", "keybox#0", defaults.MinimizeAllClientsHotkeys, c => c.MinimizeAllClientsHotkeys, (c, v) => c.MinimizeAllClientsHotkeys = (List<string>)v, "d5203c1894", searchWords: "ProfileGeneralTabPage.MinimizeAllKeysButton");
-			RegisterGeneral("RefreshMinimizedClientsHotkeys", "keybox#1", defaults.RefreshMinimizedClientsHotkeys, c => c.RefreshMinimizedClientsHotkeys, (c, v) => c.RefreshMinimizedClientsHotkeys = (List<string>)v, "576baf431f");
-			RegisterGeneral("ToggleHideAllPreviewsHotkeys", "keybox#2", defaults.ToggleHideAllPreviewsHotkeys, c => c.ToggleHideAllPreviewsHotkeys, (c, v) => c.ToggleHideAllPreviewsHotkeys = (List<string>)v, "f27c4a5686");
-			RegisterGeneral("ToggleHotkeysHotkeys", "keybox#3", defaults.ToggleHotkeysHotkeys, c => c.ToggleHotkeysHotkeys, (c, v) => c.ToggleHotkeysHotkeys = (List<string>)v, "9142c635f7");
+			RegisterGeneral("RefreshMinimizedClientsHotkeys", "keybox#1", defaults.RefreshMinimizedClientsHotkeys, c => c.RefreshMinimizedClientsHotkeys, (c, v) => c.RefreshMinimizedClientsHotkeys = (List<string>)v, "7cde0bb601");
+			RegisterGeneral("ToggleHideAllPreviewsHotkeys", "keybox#2", defaults.ToggleHideAllPreviewsHotkeys, c => c.ToggleHideAllPreviewsHotkeys, (c, v) => c.ToggleHideAllPreviewsHotkeys = (List<string>)v, "9015c67f4b");
+			RegisterGeneral("ToggleHotkeysHotkeys", "keybox#3", defaults.ToggleHotkeysHotkeys, c => c.ToggleHotkeysHotkeys, (c, v) => c.ToggleHotkeysHotkeys = (List<string>)v, "938a77d74b");
 			RegisterGeneral("ContextualDisable", "ck@5ef9c9798e", defaults.ContextualDisable, c => c.ContextualDisable, (c, v) => c.ContextualDisable = (bool)v, "f18b08687b");
 			RegisterGeneral("CaretDisable", "ck@f18b08687b", defaults.CaretDisable, c => c.CaretDisable, (c, v) => c.CaretDisable = (bool)v, "5ef9c9798e");
 
 			// The Login screens window
-			RegisterLoginWindow("ExcludeLoginScreensTogether", "ck@fa298a6f06", defaults.ExcludeLoginScreensTogether, c => c.ExcludeLoginScreensTogether, (c, v) => c.ExcludeLoginScreensTogether = (bool)v, "39fa96fd2c", searchWords: "CharactersTabPage.ExcludeLoginScreensTogetherCheckBox");
-			RegisterLoginWindow("HideLoginClientThumbnail", "ck@39fa96fd2c", defaults.HideLoginClientThumbnail, c => c.HideLoginClientThumbnail, (c, v) => c.HideLoginClientThumbnail = (bool)v, "fa298a6f06", searchWords: "CharactersTabPage.HideLoginClientThumbnailCheckBox");
+			RegisterLoginWindow("ExcludeLoginScreensTogether", "ck@f9f7b3531e", defaults.ExcludeLoginScreensTogether, c => c.ExcludeLoginScreensTogether, (c, v) => c.ExcludeLoginScreensTogether = (bool)v, "39fa96fd2c", searchWords: "CharactersTabPage.ExcludeLoginScreensTogetherCheckBox");
+			// Drawn as "Show preview for a client at the login screen": the box is ticked while the setting is off (LoginScreensWindow)
+			RegisterLoginWindow("HideLoginClientThumbnail", "ck@39fa96fd2c", defaults.HideLoginClientThumbnail, c => c.HideLoginClientThumbnail, (c, v) => c.HideLoginClientThumbnail = (bool)v, "f9f7b3531e", searchWords: "CharactersTabPage.HideLoginClientThumbnailCheckBox");
 			RegisterLoginWindow("KeepCharacterAfterLogOff", "ck", defaults.KeepCharacterAfterLogOff, c => c.KeepCharacterAfterLogOff, (c, v) => c.KeepCharacterAfterLogOff = (bool)v, "396b92b5a3", searchWords: "CharactersTabPage.KeepCharacterAfterLogOffCheckBox");
 			RegisterLoginWindow("LoginScreenCharacters", "btn:7739789b3f", defaults.LoginScreenCharacters, c => c.LoginScreenCharacters, (c, v) => c.LoginScreenCharacters = (List<string>)v, "7739789b3f", searchWords: "CharactersTabPage.LoginScreensButton");
-			RegisterLoginWindow("LoginThumbnailLocation", "num#0", defaults.LoginThumbnailLocation, c => c.LoginThumbnailLocation, (c, v) => c.LoginThumbnailLocation = new Point(((Point)v).X, c.LoginThumbnailLocation.Y), "ca1f62a3c5", "c032adc1ff", SettingLevel.Advanced, searchWords: "CharactersTabPage.LoginThumbnailLocationXNumericEdit");
-			RegisterLoginWindow("LoginThumbnailLocation", "num#1", defaults.LoginThumbnailLocation, c => c.LoginThumbnailLocation, (c, v) => c.LoginThumbnailLocation = new Point(c.LoginThumbnailLocation.X, ((Point)v).Y), "ca1f62a3c5", "23eb4d3f41", SettingLevel.Advanced);
 			// App-wide (the app settings file, not the profile): the registry reads the profile, so, as for DarkMode, the getter answers the default
 			RegisterLoginWindow("TellLoginScreensApart", "ck@396b92b5a3", false, c => false, (c, v) => { }, "5687777976", searchWords: "CharactersTabPage.TellLoginScreensApartCheckBox");
 		}

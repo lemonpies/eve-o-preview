@@ -1,4 +1,3 @@
-using System.Drawing;
 using EveOPreview.Mediator.Messages;
 
 namespace EveOPreview.Presenters
@@ -15,13 +14,11 @@ namespace EveOPreview.Presenters
 		private void InitPopups()
 		{
 			this.View.HideLoginClientThumbnailChanged = this.UserEdit<bool>(this.SaveHideLoginClientThumbnail);
-			this.View.LoginThumbnailLocationChanged = this.UserEdit<Point>(this.SaveLoginThumbnailLocation);
 		}
 
 		private void PushPopupsToView()
 		{
 			this.View.HideLoginClientThumbnail = this._configuration.HideLoginClientThumbnail;
-			this.View.LoginThumbnailLocation = this._configuration.LoginThumbnailLocation;
 			this.View.ExcludeLoginScreensTogether = this._configuration.ExcludeLoginScreensTogether;
 			this.ShowKeepCharacter();
 			this.View.TellLoginScreensApart = this._configurationStorage.AppSettings.TellLoginScreensApart;
@@ -58,12 +55,6 @@ namespace EveOPreview.Presenters
 		private async void SaveHideLoginClientThumbnail(bool hide)
 		{
 			this._configuration.HideLoginClientThumbnail = hide;
-			await this._mediator.Send(new SaveConfiguration());
-		}
-
-		private async void SaveLoginThumbnailLocation(Point location)
-		{
-			this._configuration.LoginThumbnailLocation = location;
 			await this._mediator.Send(new SaveConfiguration());
 		}
 	}

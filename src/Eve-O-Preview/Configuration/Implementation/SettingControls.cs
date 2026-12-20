@@ -526,7 +526,7 @@ namespace EveOPreview.Configuration
 			return count;
 		}
 
-		// One entry per Advanced property (LoginThumbnailLocation is registered twice, for its X and Y boxes)
+		// One entry per Advanced property (a property registered for more than one control counts once)
 		public static IEnumerable<SettingControlEntry> AdvancedPropertyEntries()
 		{
 			return Entries

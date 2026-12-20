@@ -52,8 +52,8 @@ namespace EveOPreview.Configuration.Import
 		private static readonly Regex GroupKey = new Regex(@"^CycleGroups\[(?<group>.+)\]$", RegexOptions.Compiled, RegexTimeout);
 		private static readonly Regex CharacterKey = new Regex(@"^(?<setting>[^\[\]]+)\[(?<client>[^\]]+)\]", RegexOptions.Compiled, RegexTimeout);
 		private static readonly Regex WordBreak = new Regex(@"(?<=[a-z0-9])(?=[A-Z])|[_/.]+", RegexOptions.Compiled, RegexTimeout);
-		// Settings whose page control (the Characters grid's "Show name" column) shows the opposite of the stored value
-		private static readonly HashSet<string> InvertedSettings = new HashSet<string>(StringComparer.Ordinal) { "PerClientHideName" };
+		// Settings whose page control (the Characters grid's "Show name" column, Login screens' "Show preview" box) shows the opposite of the stored value
+		private static readonly HashSet<string> InvertedSettings = new HashSet<string>(StringComparer.Ordinal) { "PerClientHideName", "HideLoginClientThumbnail" };
 		private static readonly ThumbnailConfiguration Defaults = new ThumbnailConfiguration();
 
 		private ProfileImportReportSummary(IReadOnlyList<ProfileImportSummaryItem> items, int droppedCount, IReadOnlyList<ProfileImportSection> switchedOff)
@@ -235,7 +235,8 @@ namespace EveOPreview.Configuration.Import
 
 			// A hotkey list entry ("MinimizeAllClientsHotkeys[F1]") is named by its list; the bracket holds the key
 			string nameKey = m.Success ? m.Groups["setting"].Value : key;
-			return IsLeftOut(entry, key) ? null : new ProfileImportSummaryItem(ProfileImportSummaryRole.Setting, entry.Section, entry.Section.ToString(), SettingName(nameKey, settingName), oldValue, entry.NewValue);
+			bool settingInverted = InvertedSettings.Contains(nameKey);
+			return IsLeftOut(entry, key) ? null : new ProfileImportSummaryItem(ProfileImportSummaryRole.Setting, entry.Section, entry.Section.ToString(), SettingName(nameKey, settingName), Shown(oldValue, settingInverted), Shown(entry.NewValue, settingInverted));
 		}
 
 		// A true/false value as the settings page shows it: the opposite for a setting whose page control is the opposite

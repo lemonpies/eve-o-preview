@@ -3,15 +3,15 @@ window	language	width	height	set_by
 settings	en-US	930	560	
 settings	zh-CN	935	560	
 settings	de-DE	974	581	07-setup page +44 px wide ("Setup wizard…" +43.1 px, "Dark" +11.8 px); 07-setup page-light +44 px wide ("Setup wizard…" +43.1 px, "Dark" +11.8 px); 07-setup-page-row-states page +44 px wide ("Setup wizard…" +43.1 px, "Dark" +11.8 px); 07-setup-page-row-states page-light +44 px wide ("Setup wizard…" +43.1 px, "Dark" +11.8 px); 05-intel page +21 px tall ("Reset spawns the button right next to it." +13.3 px, "Reset spawns the button right next to it." +13.3 px)
-settings	es-ES	958	587	04-cycle-groups-members-and-add-to-group excerpt-7 +28 px wide ("Offline" +27.7 px, "Offline" +27.7 px); 04-cycle-groups-groups-list-duplicate-and-move excerpt-3 +27 px tall ("Click to capture" +13.4 px, "Click to capture" +13.4 px)
+settings	es-ES	958	573	04-cycle-groups-members-and-add-to-group excerpt-7 +28 px wide ("Offline" +27.7 px, "Offline" +27.7 px); 02-previews page-1b-default-minimum-size-930-560-px-tab-2 +13 px tall ("Bleed color" +12.3 px)
 settings	fr-FR	958	591	02-previews-greyed-states-and-picked-file excerpt-1 +28 px wide ("File" +15.3 px, "File" +15.3 px); 02-previews-greyed-states-and-picked-file excerpt-2 +28 px wide ("File" +15.3 px, "File" +15.3 px); 02-previews-dummy-preview-and-cycle-group-indicator excerpt-1 +31 px tall ("Top left (default)" +13.4 px, "Cycle group indicator" +13.4 px)
 settings	ru-RU	982	611	02-previews page +52 px wide ("Shape" +43.7 px, "Size" +43.7 px); 05-intel page +51 px tall ("Hotkey only" +13.4 px, "Hotkey only" +13.4 px)
-settings	pl-PL	952	587	04-cycle-groups-members-and-add-to-group excerpt-6 +22 px wide ("App" +21.3 px); 04-cycle-groups-groups-list-duplicate-and-move excerpt-3 +27 px tall ("Click to capture" +13.4 px, "Click to capture" +13.4 px)
-settings	nl-NL	953	587	02-previews-dummy-preview-and-picked-file-states excerpt-1 +23 px wide ("File" +22.5 px); 02-previews-greyed-states-and-picked-file excerpt-1 +23 px wide ("File" +22.5 px, "File" +22.5 px); 02-previews-greyed-states-and-picked-file excerpt-2 +23 px wide ("File" +22.5 px, "File" +22.5 px); 04-cycle-groups-groups-list-duplicate-and-move excerpt-3 +27 px tall ("Click to capture" +13.4 px, "Click to capture" +13.4 px)
-settings	sv-SE	985	574	03-characters page +55 px wide ("Hotkey" +19.7 px, "Login Screen" +16.6 px); 04-cycle-groups-members-and-add-to-group excerpt-1 +14 px tall ("Drag rows or press Alt+Up / Alt+Down to change cycle order. Removing a row only removes it from this group." +13.3 px)
+settings	pl-PL	952	574	04-cycle-groups-members-and-add-to-group excerpt-6 +22 px wide ("App" +21.3 px); all-pages-ticked-greyed-check-box excerpt-1 +14 px tall ("No cycle groups yet. Click + New or Import… to create one." +14.4 px, "Drag rows or press Alt+Up / Alt+Down to change cycle order. Removing a row only removes it from this group." +13.3 px)
+settings	nl-NL	957	574	01-general excerpt-5 +14 px tall ("Ctrl+Alt+M is already used by another program." +13.9 px)
+settings	sv-SE	989	574	04-cycle-groups-members-and-add-to-group excerpt-1 +14 px tall ("Drag rows or press Alt+Up / Alt+Down to change cycle order. Removing a row only removes it from this group." +13.3 px)
 settings	da-DK	966	574	07-setup page +36 px wide ("Setup wizard…" +24.2 px, "Previews" +11.1 px); 07-setup page-light +36 px wide ("Setup wizard…" +24.2 px, "Previews" +11.1 px); 07-setup-page-row-states page +36 px wide ("Setup wizard…" +24.2 px, "Previews" +11.1 px); 07-setup-page-row-states page-light +36 px wide ("Setup wizard…" +24.2 px, "Previews" +11.1 px); 04-cycle-groups-members-and-add-to-group excerpt-1 +14 px tall ("Drag rows or press Alt+Up / Alt+Down to change cycle order. Removing a row only removes it from this group." +13.3 px)
-settings	fi-FI	976	587	04-cycle-groups-groups-list-duplicate-and-move page +46 px wide ("Mining fleet (2) members" +37.6 px, "Keys…" +27.9 px); 04-cycle-groups-groups-list-duplicate-and-move excerpt-3 +27 px tall ("Click to capture" +13.4 px, "Click to capture" +13.4 px)
-settings	nb-NO	961	587	03-characters page +31 px wide ("Login Screen" +19.3 px, "Previews" +11.1 px); 07-setup page +31 px wide ("Setup wizard…" +19 px, "Previews" +11.1 px); 07-setup page-light +31 px wide ("Setup wizard…" +19 px, "Previews" +11.1 px); 07-setup-page-row-states page +31 px wide ("Setup wizard…" +19 px, "Previews" +11.1 px); 07-setup-page-row-states page-light +31 px wide ("Setup wizard…" +19 px, "Previews" +11.1 px); 04-cycle-groups-groups-list-duplicate-and-move page +27 px tall ("Click to capture" +13.4 px, "Click to capture" +13.4 px)
+settings	fi-FI	978	574	all-pages-ticked-greyed-check-box excerpt-1 +14 px tall ("Drag rows or press Alt+Up / Alt+Down to change cycle order. Removing a row only removes it from this group." +13.3 px)
+settings	nb-NO	961	581	03-characters page +31 px wide ("Login Screen" +19.3 px, "Previews" +11.1 px); 07-setup page +31 px wide ("Setup wizard…" +19 px, "Previews" +11.1 px); 07-setup page-light +31 px wide ("Setup wizard…" +19 px, "Previews" +11.1 px); 07-setup-page-row-states page +31 px wide ("Setup wizard…" +19 px, "Previews" +11.1 px); 07-setup-page-row-states page-light +31 px wide ("Setup wizard…" +19 px, "Previews" +11.1 px); 05-intel page +21 px tall ("Reset spawns the button right next to it." +13.3 px, "Reset spawns the button right next to it." +13.3 px)
 wizard	en-US	860	624	
 wizard	zh-CN	860	624	
 wizard	de-DE	873	646	07-setup wizard-7 +22 px tall ("Current system: opens your preferred Dotlan page for current system of your active client." +14.4 px, "Clipboard system: opens your preferred Dotlan page for current system on your clipboard." +14.4 px)
@@ -180,18 +180,18 @@ all-pages-cut-name-tooltip-and-colour-palette-states/dialog-select-colour-cp-hma
 00-shared-states-and-pickers-game-log/part-game-log	da-DK	368	136	
 00-shared-states-and-pickers-game-log/part-game-log	fi-FI	368	136	
 00-shared-states-and-pickers-game-log/part-game-log	nb-NO	368	136	
-01-general/dialog-login-screens	en-US	436	323	
-01-general/dialog-login-screens	zh-CN	436	323	
-01-general/dialog-login-screens	de-DE	436	323	
-01-general/dialog-login-screens	es-ES	445	323	
-01-general/dialog-login-screens	fr-FR	436	323	
-01-general/dialog-login-screens	ru-RU	436	336	01-general dialog-login-screens +13 px tall ("Tell login screens apart by the EVE launcher's log" +14.6 px)
-01-general/dialog-login-screens	pl-PL	436	323	
-01-general/dialog-login-screens	nl-NL	436	323	
-01-general/dialog-login-screens	sv-SE	436	323	
-01-general/dialog-login-screens	da-DK	436	323	
-01-general/dialog-login-screens	fi-FI	436	323	
-01-general/dialog-login-screens	nb-NO	436	323	
+01-general/dialog-login-screens	en-US	436	297	
+01-general/dialog-login-screens	zh-CN	436	297	
+01-general/dialog-login-screens	de-DE	436	297	
+01-general/dialog-login-screens	es-ES	445	297	
+01-general/dialog-login-screens	fr-FR	436	297	
+01-general/dialog-login-screens	ru-RU	436	310	01-general dialog-login-screens +13 px tall ("Tell login screens apart by the EVE launcher's log" +14.6 px)
+01-general/dialog-login-screens	pl-PL	436	297	
+01-general/dialog-login-screens	nl-NL	436	297	
+01-general/dialog-login-screens	sv-SE	436	297	
+01-general/dialog-login-screens	da-DK	436	297	
+01-general/dialog-login-screens	fi-FI	436	297	
+01-general/dialog-login-screens	nb-NO	436	297	
 01-general-accounts-and-characters-window/dialog-login-screens-in-profile-mining-ops	en-US	528	266	
 01-general-accounts-and-characters-window/dialog-login-screens-in-profile-mining-ops-dark	en-US	528	240	
 01-general-accounts-and-characters-window/dialog-login-screens-in-profile-mining-ops-3-no-accounts-known-yet-dark	en-US	528	226	

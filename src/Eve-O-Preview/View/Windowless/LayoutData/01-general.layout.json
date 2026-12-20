@@ -2,7 +2,7 @@
  "format": 1,
  "page": "01-general",
  "source": "01-general-redesign.html",
- "sha256": "f1ad9a65f6dd57876554869c43eda0f540f156ddc471a0ea05af4b5d13beff9e",
+ "sha256": "514594f4f8077e2e07628f4fbaeba4c61455fea1701a98526559bd2798c8a722",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -1058,46 +1058,6 @@
                },
                "locale": "Windowless.t.106d6ab7b2",
                "anchor": "left"
-              },
-              "growth": "right"
-             },
-             {
-              "name": "scope-meta:8b25469b8b",
-              "id": "scope-meta:8b25469b8b",
-              "kind": "Label",
-              "layout": "text",
-              "box": [870.38, 47.36, 48.63, 12.27],
-              "pw": [94.0, 0.0, 0.0, 0.0],
-              "ph": [0.0, 0.0, 0.0, 0.0],
-              "row": ".page-head .scope-meta",
-              "cls": "scope-meta",
-              "tokens": {
-               "text": "HeaderMeta"
-              },
-              "text": {
-               "key": "8b25469b8b",
-               "src": "Per profile",
-               "en": "Per profile",
-               "sample": false,
-               "role": "Small",
-               "lineHeight": 12.27,
-               "lines": [
-                [870.38, 47.36, 919, 59.36]
-               ],
-               "maxContent": 48.63,
-               "ellipsis": false,
-               "whiteSpace": "nowrap",
-               "align": "start",
-               "flex": false,
-               "runs": [],
-               "mode": "line",
-               "font": {
-                "px": 10.67,
-                "weight": 400,
-                "family": "Microsoft Sans Serif"
-               },
-               "locale": "Windowless.t.8b25469b8b",
-               "anchor": "right"
               },
               "growth": "right"
              }
@@ -2184,8 +2144,8 @@
                     "interactive": true,
                     "children": [
                      {
-                      "name": "hk-lbl:576baf431f",
-                      "id": "hk-lbl:576baf431f",
+                      "name": "hk-lbl:7cde0bb601",
+                      "id": "hk-lbl:7cde0bb601",
                       "kind": "Label",
                       "layout": "text",
                       "box": [508, 139.28, 156, 13.42],
@@ -2198,16 +2158,16 @@
                        "text": "PopupText"
                       },
                       "text": {
-                       "key": "576baf431f",
-                       "src": "Refresh all clients",
-                       "en": "Refresh all clients",
+                       "key": "7cde0bb601",
+                       "src": "Refresh all previews",
+                       "en": "Refresh all previews",
                        "sample": false,
                        "role": "Body",
                        "lineHeight": 13.42,
                        "lines": [
-                        [508, 139.28, 600.09, 152.28]
+                        [508, 139.28, 613, 152.28]
                        ],
-                       "maxContent": 92.09,
+                       "maxContent": 105,
                        "ellipsis": false,
                        "whiteSpace": "nowrap",
                        "align": "start",
@@ -2219,7 +2179,7 @@
                         "weight": 400,
                         "family": "Microsoft Sans Serif"
                        },
-                       "locale": "Windowless.t.576baf431f",
+                       "locale": "Windowless.t.7cde0bb601",
                        "anchor": "left"
                       },
                       "growth": "D1",
@@ -2255,7 +2215,7 @@
                         "id": "svg#10",
                         "kind": "Icon",
                         "layout": "icon",
-                        "box": [705.36, 140, 12, 12],
+                        "box": [719.95, 140, 12, 12],
                         "pw": [0.0, 0, 0, 0],
                         "ph": [0.0, 0, 0, 0],
                         "specW": "12px",
@@ -2268,11 +2228,11 @@
                         "drawnBy": "keybox.unset"
                        },
                        {
-                        "name": "span:060b99dc7c",
-                        "id": "span:060b99dc7c",
+                        "name": "span:cb848de404",
+                        "id": "span:cb848de404",
                         "kind": "Label",
                         "layout": "text",
-                        "box": [722.36, 139.28, 80.28, 13.42],
+                        "box": [736.95, 139.28, 51.09, 13.42],
                         "pw": [0.0, 0.0, 0.0, 0.0],
                         "ph": [0.0, 0.0, 0.0, 0.0],
                         "tokens": {
@@ -2280,16 +2240,16 @@
                         },
                         "drawnBy": "keybox.unset",
                         "text": {
-                         "key": "060b99dc7c",
-                         "src": "Click to capture",
-                         "en": "Click to capture",
+                         "key": "cb848de404",
+                         "src": "Press key",
+                         "en": "Press key",
                          "sample": false,
                          "role": "Body",
                          "lineHeight": 13.42,
                          "lines": [
-                          [722.36, 139.28, 802.64, 152.28]
+                          [736.95, 139.28, 788.05, 152.28]
                          ],
-                         "maxContent": 80.28,
+                         "maxContent": 51.09,
                          "ellipsis": false,
                          "whiteSpace": "nowrap",
                          "align": "start",
@@ -2301,7 +2261,7 @@
                           "weight": 400,
                           "family": "Microsoft Sans Serif"
                          },
-                         "locale": "Windowless.t.060b99dc7c",
+                         "locale": "Windowless.t.cb848de404",
                          "anchor": "centre"
                         },
                         "growth": "right"
@@ -2378,8 +2338,8 @@
                     "interactive": true,
                     "children": [
                      {
-                      "name": "hk-lbl:f27c4a5686",
-                      "id": "hk-lbl:f27c4a5686",
+                      "name": "hk-lbl:9015c67f4b",
+                      "id": "hk-lbl:9015c67f4b",
                       "kind": "Label",
                       "layout": "text",
                       "box": [508, 168.28, 156, 13.42],
@@ -2392,16 +2352,16 @@
                        "text": "PopupText"
                       },
                       "text": {
-                       "key": "f27c4a5686",
-                       "src": "Hide all previews (toggle)",
-                       "en": "Hide all previews (toggle)",
+                       "key": "9015c67f4b",
+                       "src": "Turns all previews on/off",
+                       "en": "Turns all previews on/off",
                        "sample": false,
                        "role": "Body",
                        "lineHeight": 13.42,
                        "lines": [
-                        [508, 168.28, 638.94, 181.28]
+                        [508, 168.28, 634.27, 181.28]
                        ],
-                       "maxContent": 130.94,
+                       "maxContent": 126.27,
                        "ellipsis": false,
                        "whiteSpace": "nowrap",
                        "align": "start",
@@ -2413,7 +2373,7 @@
                         "weight": 400,
                         "family": "Microsoft Sans Serif"
                        },
-                       "locale": "Windowless.t.f27c4a5686",
+                       "locale": "Windowless.t.9015c67f4b",
                        "anchor": "left"
                       },
                       "growth": "D1",
@@ -2570,8 +2530,8 @@
                     "interactive": true,
                     "children": [
                      {
-                      "name": "hk-lbl:9142c635f7",
-                      "id": "hk-lbl:9142c635f7",
+                      "name": "hk-lbl:938a77d74b",
+                      "id": "hk-lbl:938a77d74b",
                       "kind": "Label",
                       "layout": "text",
                       "box": [508, 197.28, 156, 13.42],
@@ -2584,16 +2544,16 @@
                        "text": "PopupText"
                       },
                       "text": {
-                       "key": "9142c635f7",
-                       "src": "Toggle hotkeys",
-                       "en": "Toggle hotkeys",
+                       "key": "938a77d74b",
+                       "src": "Turns all hotkeys on/off",
+                       "en": "Turns all hotkeys on/off",
                        "sample": false,
                        "role": "Body",
                        "lineHeight": 13.42,
                        "lines": [
-                        [508, 197.28, 587.08, 210.28]
+                        [508, 197.28, 628.36, 210.28]
                        ],
-                       "maxContent": 79.08,
+                       "maxContent": 120.36,
                        "ellipsis": false,
                        "whiteSpace": "nowrap",
                        "align": "start",
@@ -2605,7 +2565,7 @@
                         "weight": 400,
                         "family": "Microsoft Sans Serif"
                        },
-                       "locale": "Windowless.t.9142c635f7",
+                       "locale": "Windowless.t.938a77d74b",
                        "anchor": "left"
                       },
                       "growth": "D1",
@@ -3258,7 +3218,7 @@
   {
    "name": "dialog-login-screens",
    "kind": "dialog",
-   "size": [436, 323],
+   "size": [436, 297],
    "probe": [94, 112],
    "lightTwin": true,
    "caption": "Dark",
@@ -3267,7 +3227,7 @@
     "id": "mswin",
     "kind": "Box",
     "layout": "column",
-    "box": [0, 0, 436, 323],
+    "box": [0, 0, 436, 297],
     "pw": [0, 0, 94, 0],
     "ph": [0, 0, 0, 112],
     "row": ".mswin",
@@ -3422,7 +3382,7 @@
       "id": "ms-body",
       "kind": "Box",
       "layout": "column",
-      "box": [1, 33, 434, 255],
+      "box": [1, 33, 434, 229],
       "pw": [0, 0, 94, 0],
       "ph": [0, 0, 0, 0],
       "row": ".ms-body",
@@ -3437,7 +3397,7 @@
         "id": "card#0",
         "kind": "Box",
         "layout": "column",
-        "box": [11, 43, 414, 112],
+        "box": [11, 43, 414, 86],
         "pw": [0, 0, 94, 0],
         "ph": [0, 0, 0, 0],
         "row": ".card",
@@ -3508,45 +3468,6 @@
              "anchor": "left"
             },
             "growth": "right"
-           },
-           {
-            "name": "chdr-meta:8b25469b8b",
-            "id": "chdr-meta:8b25469b8b",
-            "kind": "Label",
-            "layout": "text",
-            "box": [365.38, 55.86, 48.63, 12.27],
-            "pw": [94.0, 0.0, 0.0, 0.0],
-            "ph": [0.0, 0.0, 0.0, 0.0],
-            "cls": "chdr-meta",
-            "tokens": {
-             "text": "HeaderMeta"
-            },
-            "text": {
-             "key": "8b25469b8b",
-             "src": "Per profile",
-             "en": "Per profile",
-             "sample": false,
-             "role": "Small",
-             "lineHeight": 12.27,
-             "lines": [
-              [365.38, 55.86, 414, 67.86]
-             ],
-             "maxContent": 48.63,
-             "ellipsis": false,
-             "whiteSpace": "nowrap",
-             "align": "start",
-             "flex": false,
-             "runs": [],
-             "mode": "line",
-             "font": {
-              "px": 10.67,
-              "weight": 400,
-              "family": "Microsoft Sans Serif"
-             },
-             "locale": "Windowless.t.8b25469b8b",
-             "anchor": "right"
-            },
-            "growth": "right"
            }
           ]
          },
@@ -3566,7 +3487,7 @@
           "children": [
            {
             "name": "ck#0",
-            "id": "ck@fa298a6f06",
+            "id": "ck@f9f7b3531e",
             "kind": "CheckBox",
             "layout": "row",
             "box": [22, 79, 392, 19],
@@ -3687,27 +3608,27 @@
               "drawnBy": "ck#1"
              },
              {
-              "name": "span:fa298a6f06",
-              "id": "span:fa298a6f06",
+              "name": "span:f9f7b3531e",
+              "id": "span:f9f7b3531e",
               "kind": "Label",
               "layout": "text",
-              "box": [41, 103, 213.27, 14.58],
+              "box": [41, 103, 227.55, 14.58],
               "pw": [0, 0, 0.0, 0.0],
               "ph": [0, 0, 0.0, 0.0],
               "tokens": {
                "text": "InputText"
               },
               "text": {
-               "key": "fa298a6f06",
-               "src": "No preview for a client at the login screen",
-               "en": "No preview for a client at the login screen",
+               "key": "f9f7b3531e",
+               "src": "Show preview for a client at the login screen",
+               "en": "Show preview for a client at the login screen",
                "sample": false,
                "role": "Body",
                "lineHeight": 14.59,
                "lines": [
-                [41, 103, 254.27, 116]
+                [41, 103, 268.55, 116]
                ],
-               "maxContent": 213.27,
+               "maxContent": 227.55,
                "ellipsis": false,
                "whiteSpace": "normal",
                "align": "start",
@@ -3719,332 +3640,10 @@
                 "weight": 400,
                 "family": "Microsoft Sans Serif"
                },
-               "locale": "Windowless.t.fa298a6f06",
+               "locale": "Windowless.t.f9f7b3531e",
                "anchor": "left"
               },
               "growth": "right"
-             }
-            ]
-           }
-          ]
-         },
-         {
-          "name": "xy-row",
-          "id": "xy-row",
-          "kind": "Box",
-          "layout": "row",
-          "box": [22, 124, 392, 22],
-          "pw": [0, 0, 94, 0],
-          "ph": [0, 0, 0, 0],
-          "row": ".card .xy-row",
-          "cls": "xy-row",
-          "margin": [4, 0, 0, 0],
-          "gap": [8, 8],
-          "justify": "normal",
-          "align": "center",
-          "children": [
-           {
-            "name": "xy-lbl:ca1f62a3c5",
-            "id": "xy-lbl:ca1f62a3c5",
-            "kind": "Label",
-            "layout": "text",
-            "box": [22, 128.28, 110.14, 13.42],
-            "pw": [0, 0.0, 0.0, 0.0],
-            "ph": [0, 0.0, 0.0, 0.0],
-            "row": ".xy-row .xy-lbl",
-            "cls": "xy-lbl",
-            "tokens": {
-             "text": "DialogMessage"
-            },
-            "text": {
-             "key": "ca1f62a3c5",
-             "src": "Login screen preview",
-             "en": "Login screen preview",
-             "sample": false,
-             "role": "Body",
-             "lineHeight": 13.42,
-             "lines": [
-              [22, 128.28, 132.14, 141.28]
-             ],
-             "maxContent": 110.14,
-             "ellipsis": false,
-             "whiteSpace": "nowrap",
-             "align": "start",
-             "flex": false,
-             "runs": [],
-             "mode": "line",
-             "font": {
-              "px": 11.67,
-              "weight": 400,
-              "family": "Microsoft Sans Serif"
-             },
-             "locale": "Windowless.t.ca1f62a3c5",
-             "anchor": "left"
-            },
-            "growth": "right"
-           },
-           {
-            "name": "xy-axis:c032adc1ff",
-            "id": "xy-axis:c032adc1ff",
-            "kind": "Label",
-            "layout": "text",
-            "box": [140.14, 128.28, 7.8, 13.42],
-            "pw": [0.0, 0.0, 0.0, 0.0],
-            "ph": [0.0, 0.0, 0.0, 0.0],
-            "row": ".xy-row .xy-axis",
-            "cls": "xy-axis",
-            "tokens": {
-             "text": "ActionDescription"
-            },
-            "text": {
-             "key": "c032adc1ff",
-             "src": "X",
-             "en": "X",
-             "sample": false,
-             "role": "Body",
-             "lineHeight": 13.42,
-             "lines": [
-              [140.14, 128.28, 147.94, 141.28]
-             ],
-             "maxContent": 7.8,
-             "ellipsis": false,
-             "whiteSpace": "nowrap",
-             "align": "start",
-             "flex": false,
-             "runs": [],
-             "mode": "line",
-             "font": {
-              "px": 11.67,
-              "weight": 400,
-              "family": "Microsoft Sans Serif"
-             },
-             "locale": "Windowless.t.c032adc1ff",
-             "anchor": "left"
-            },
-            "growth": "right"
-           },
-           {
-            "name": "num#0",
-            "id": "num#0",
-            "kind": "NumberBox",
-            "layout": "row",
-            "box": [155.94, 124, 64, 22],
-            "pw": [0.0, 0, 0, 0],
-            "ph": [0.0, 0, 0, 0],
-            "row": ".xy-row .num",
-            "style": "Wide",
-            "cls": "num",
-            "border": [1, 1, 1, 1],
-            "radius": [5, 5, 5, 5],
-            "justify": "normal",
-            "align": "stretch",
-            "specW": "64px",
-            "specH": "22px",
-            "clip": true,
-            "tokens": {
-             "fill": "InputBack",
-             "border": "InputBorder"
-            },
-            "interactive": true,
-            "children": [
-             {
-              "name": "nv#0",
-              "id": "nv#0",
-              "kind": "Label",
-              "layout": "text",
-              "box": [156.94, 125, 47, 20],
-              "pw": [0.0, 0, 0, 0],
-              "ph": [0.0, 0, 0, 0],
-              "row": ".num .nv",
-              "cls": "nv",
-              "pad": [0, 6, 0, 6],
-              "justify": "flow-end",
-              "align": "center",
-              "grow": 1,
-              "tokens": {
-               "text": "InputText"
-              },
-              "drawnBy": "num#0",
-              "text": {
-               "key": null,
-               "src": "5",
-               "en": "5",
-               "sample": true,
-               "role": "Body",
-               "lineHeight": 13.42,
-               "lines": [
-                [191.44, 128.28, 197.94, 141.28]
-               ],
-               "maxContent": 18.5,
-               "ellipsis": false,
-               "whiteSpace": "nowrap",
-               "align": "start",
-               "flex": true,
-               "runs": [],
-               "mode": "line",
-               "sampleBy": "number",
-               "font": {
-                "px": 11.67,
-                "weight": 400,
-                "family": "Microsoft Sans Serif"
-               },
-               "anchor": "left"
-              },
-              "growth": "right"
-             },
-             {
-              "name": "nsp#0",
-              "id": "nsp#0",
-              "kind": "Label",
-              "layout": "icon",
-              "box": [203.94, 125, 15, 20],
-              "pw": [0.0, 0, 0, 0],
-              "ph": [0.0, 0, 0, 0],
-              "row": ".num .nsp",
-              "cls": "nsp",
-              "border": [0, 0, 0, 1],
-              "specW": "15px",
-              "glyph": "▲▼",
-              "glyphPx": 6,
-              "tokens": {
-               "fill": "NumberArrowBack",
-               "border": "NumberArrowLine",
-               "text": "NumberArrowGlyph"
-              },
-              "drawnBy": "num#0"
-             }
-            ]
-           },
-           {
-            "name": "xy-axis:23eb4d3f41",
-            "id": "xy-axis:23eb4d3f41",
-            "kind": "Label",
-            "layout": "text",
-            "box": [231.94, 128.28, 7.8, 13.42],
-            "pw": [0.0, 0.0, 0.0, 0.0],
-            "ph": [0.0, 0.0, 0.0, 0.0],
-            "row": ".xy-row .xy-axis",
-            "cls": "xy-axis",
-            "margin": [0, 0, 0, 4],
-            "tokens": {
-             "text": "ActionDescription"
-            },
-            "text": {
-             "key": "23eb4d3f41",
-             "src": "Y",
-             "en": "Y",
-             "sample": false,
-             "role": "Body",
-             "lineHeight": 13.42,
-             "lines": [
-              [231.94, 128.28, 239.73, 141.28]
-             ],
-             "maxContent": 7.8,
-             "ellipsis": false,
-             "whiteSpace": "nowrap",
-             "align": "start",
-             "flex": false,
-             "runs": [],
-             "mode": "line",
-             "font": {
-              "px": 11.67,
-              "weight": 400,
-              "family": "Microsoft Sans Serif"
-             },
-             "locale": "Windowless.t.23eb4d3f41",
-             "anchor": "left"
-            },
-            "growth": "right"
-           },
-           {
-            "name": "num#1",
-            "id": "num#1",
-            "kind": "NumberBox",
-            "layout": "row",
-            "box": [247.73, 124, 64, 22],
-            "pw": [0.0, 0, 0, 0],
-            "ph": [0.0, 0, 0, 0],
-            "row": ".xy-row .num",
-            "style": "Wide",
-            "cls": "num",
-            "border": [1, 1, 1, 1],
-            "radius": [5, 5, 5, 5],
-            "justify": "normal",
-            "align": "stretch",
-            "specW": "64px",
-            "specH": "22px",
-            "clip": true,
-            "tokens": {
-             "fill": "InputBack",
-             "border": "InputBorder"
-            },
-            "interactive": true,
-            "children": [
-             {
-              "name": "nv#1",
-              "id": "nv#1",
-              "kind": "Label",
-              "layout": "text",
-              "box": [248.73, 125, 47, 20],
-              "pw": [0.0, 0, 0, 0],
-              "ph": [0.0, 0, 0, 0],
-              "row": ".num .nv",
-              "cls": "nv",
-              "pad": [0, 6, 0, 6],
-              "justify": "flow-end",
-              "align": "center",
-              "grow": 1,
-              "tokens": {
-               "text": "InputText"
-              },
-              "drawnBy": "num#1",
-              "text": {
-               "key": null,
-               "src": "5",
-               "en": "5",
-               "sample": true,
-               "role": "Body",
-               "lineHeight": 13.42,
-               "lines": [
-                [283.23, 128.28, 289.73, 141.28]
-               ],
-               "maxContent": 18.5,
-               "ellipsis": false,
-               "whiteSpace": "nowrap",
-               "align": "start",
-               "flex": true,
-               "runs": [],
-               "mode": "line",
-               "sampleBy": "number",
-               "font": {
-                "px": 11.67,
-                "weight": 400,
-                "family": "Microsoft Sans Serif"
-               },
-               "anchor": "left"
-              },
-              "growth": "right"
-             },
-             {
-              "name": "nsp#1",
-              "id": "nsp#1",
-              "kind": "Label",
-              "layout": "icon",
-              "box": [295.73, 125, 15, 20],
-              "pw": [0.0, 0, 0, 0],
-              "ph": [0.0, 0, 0, 0],
-              "row": ".num .nsp",
-              "cls": "nsp",
-              "border": [0, 0, 0, 1],
-              "specW": "15px",
-              "glyph": "▲▼",
-              "glyphPx": 6,
-              "tokens": {
-               "fill": "NumberArrowBack",
-               "border": "NumberArrowLine",
-               "text": "NumberArrowGlyph"
-              },
-              "drawnBy": "num#1"
              }
             ]
            }
@@ -4057,7 +3656,7 @@
         "id": "card#1",
         "kind": "Box",
         "layout": "column",
-        "box": [11, 163, 414, 115],
+        "box": [11, 137, 414, 115],
         "pw": [0, 0, 94, 0],
         "ph": [0, 0, 0, 0],
         "row": ".card",
@@ -4077,7 +3676,7 @@
           "id": "chdr#1",
           "kind": "Box",
           "layout": "row",
-          "box": [22, 171, 392, 22],
+          "box": [22, 145, 392, 22],
           "pw": [0, 0, 94, 0],
           "ph": [0, 0, 0, 0],
           "row": ".chdr",
@@ -4093,7 +3692,7 @@
             "id": "ct:d2f17f9e76",
             "kind": "Label",
             "layout": "text",
-            "box": [22, 174.91, 155.22, 14.17],
+            "box": [22, 148.91, 155.22, 14.17],
             "pw": [0, 0.0, 0.0, 0.0],
             "ph": [0, 0.0, 0.0, 0.0],
             "row": ".ct",
@@ -4110,7 +3709,7 @@
              "role": "CardTitle",
              "lineHeight": 14.18,
              "lines": [
-              [22, 174.91, 177.22, 188.91]
+              [22, 148.91, 177.22, 162.91]
              ],
              "maxContent": 155.22,
              "ellipsis": true,
@@ -4136,7 +3735,7 @@
           "id": "ck-stack#1",
           "kind": "Box",
           "layout": "column",
-          "box": [22, 199, 392, 41],
+          "box": [22, 173, 392, 41],
           "pw": [0, 0, 94, 0],
           "ph": [0, 0, 0, 0],
           "row": ".card .ck-stack",
@@ -4150,7 +3749,7 @@
             "id": "ck",
             "kind": "CheckBox",
             "layout": "row",
-            "box": [22, 199, 392, 19],
+            "box": [22, 173, 392, 19],
             "pw": [0, 0, 94, 0],
             "ph": [0, 0, 0, 0],
             "row": ".card .ck",
@@ -4168,7 +3767,7 @@
               "id": "g#2",
               "kind": "Label",
               "layout": "icon",
-              "box": [22, 202, 13, 13],
+              "box": [22, 176, 13, 13],
               "pw": [0, 0, 0, 0],
               "ph": [0, 0, 0, 0],
               "row": ".ck .g.on",
@@ -4193,7 +3792,7 @@
               "id": "span:396b92b5a3",
               "kind": "Label",
               "layout": "text",
-              "box": [41, 201, 247.14, 14.58],
+              "box": [41, 175, 247.14, 14.58],
               "pw": [0, 0, 0.0, 0.0],
               "ph": [0, 0, 0.0, 0.0],
               "tokens": {
@@ -4207,7 +3806,7 @@
                "role": "Body",
                "lineHeight": 14.59,
                "lines": [
-                [41, 201, 288.14, 214]
+                [41, 175, 288.14, 188]
                ],
                "maxContent": 247.14,
                "ellipsis": false,
@@ -4233,7 +3832,7 @@
             "id": "ck@396b92b5a3",
             "kind": "CheckBox",
             "layout": "row",
-            "box": [22, 221, 392, 19],
+            "box": [22, 195, 392, 19],
             "pw": [0, 0, 94, 0],
             "ph": [0, 0, 0, 0],
             "row": ".card .ck",
@@ -4252,7 +3851,7 @@
               "id": "span",
               "kind": "Label",
               "layout": "row",
-              "box": [22, 223, 275.44, 14.58],
+              "box": [22, 197, 275.44, 14.58],
               "pw": [0, 0, 0.0, 0.0],
               "ph": [0, 0, 0.0, 0.0],
               "gap": [6, 6],
@@ -4264,7 +3863,7 @@
                 "id": "g#3",
                 "kind": "Label",
                 "layout": "icon",
-                "box": [22, 224, 13, 13],
+                "box": [22, 198, 13, 13],
                 "pw": [0, 0, 0, 0],
                 "ph": [0, 0, 0, 0],
                 "row": ".ck .g.on",
@@ -4289,7 +3888,7 @@
                 "id": "span:5687777976",
                 "kind": "Label",
                 "layout": "text",
-                "box": [41, 223, 256.44, 14.58],
+                "box": [41, 197, 256.44, 14.58],
                 "pw": [0, 0, 0.0, 0.0],
                 "ph": [0, 0, 0.0, 0.0],
                 "tokens": {
@@ -4303,7 +3902,7 @@
                  "role": "Body",
                  "lineHeight": 14.59,
                  "lines": [
-                  [41, 223, 297.44, 236]
+                  [41, 197, 297.44, 210]
                  ],
                  "maxContent": 256.44,
                  "ellipsis": false,
@@ -4329,7 +3928,7 @@
               "id": "scope-pill:8aa85430b0",
               "kind": "Label",
               "layout": "text",
-              "box": [354.67, 223, 59.33, 16],
+              "box": [354.67, 197, 59.33, 16],
               "pw": [94.0, 0, 0.0, 0],
               "ph": [0.0, 0, 0.0, 0],
               "row": ".ck .scope-pill",
@@ -4353,7 +3952,7 @@
                "role": "RowPill",
                "lineHeight": 12.25,
                "lines": [
-                [361.67, 224.88, 407, 235.88]
+                [361.67, 198.88, 407, 209.88]
                ],
                "maxContent": 59.33,
                "ellipsis": false,
@@ -4381,7 +3980,7 @@
           "id": "div",
           "kind": "Box",
           "layout": "inline",
-          "box": [22, 247, 392, 22],
+          "box": [22, 221, 392, 22],
           "pw": [0, 0, 94, 0],
           "ph": [0, 0, 0, 0],
           "margin": [7, 0, 0, 0],
@@ -4391,7 +3990,7 @@
             "id": "btn:7739789b3f",
             "kind": "Button",
             "layout": "text",
-            "box": [22, 247, 180.63, 22],
+            "box": [22, 221, 180.63, 22],
             "pw": [0, 0, 0.0, 0],
             "ph": [0, 0, 0.0, 0],
             "row": ".btn",
@@ -4419,7 +4018,7 @@
              "role": "Body",
              "lineHeight": 13.42,
              "lines": [
-              [32, 251.28, 192.63, 264.28]
+              [32, 225.28, 192.63, 238.28]
              ],
              "maxContent": 180.63,
              "ellipsis": false,
@@ -4449,7 +4048,7 @@
       "id": "ms-foot",
       "kind": "Box",
       "layout": "row",
-      "box": [1, 288, 434, 34],
+      "box": [1, 262, 434, 34],
       "pw": [0, 0, 94, 0],
       "ph": [0, 0, 0, 0],
       "row": ".ms-foot",
@@ -4470,7 +4069,7 @@
         "id": "btn.pri:bbfa773e5a",
         "kind": "Button",
         "layout": "text",
-        "box": [351, 294.5, 76, 22],
+        "box": [351, 268.5, 76, 22],
         "pw": [94, 0.0, 0, 0],
         "ph": [0, 0.0, 0, 0],
         "row": ".btn.pri",
@@ -4497,7 +4096,7 @@
          "role": "Body",
          "lineHeight": 13.42,
          "lines": [
-          [374.05, 298.78, 403.95, 311.78]
+          [374.05, 272.78, 403.95, 285.78]
          ],
          "maxContent": 49.91,
          "ellipsis": false,
@@ -5573,46 +5172,6 @@
                },
                "locale": "Windowless.t.106d6ab7b2",
                "anchor": "left"
-              },
-              "growth": "right"
-             },
-             {
-              "name": "scope-meta:8b25469b8b",
-              "id": "scope-meta:8b25469b8b",
-              "kind": "Label",
-              "layout": "text",
-              "box": [1164.38, 47.36, 48.63, 12.27],
-              "pw": [0.0, 0.0, 0.0, 0.0],
-              "ph": [0.0, 0.0, 0.0, 0.0],
-              "row": ".page-head .scope-meta",
-              "cls": "scope-meta",
-              "tokens": {
-               "text": "HeaderMeta"
-              },
-              "text": {
-               "key": "8b25469b8b",
-               "src": "Per profile",
-               "en": "Per profile",
-               "sample": false,
-               "role": "Small",
-               "lineHeight": 12.27,
-               "lines": [
-                [1164.38, 47.36, 1213, 59.36]
-               ],
-               "maxContent": 48.63,
-               "ellipsis": false,
-               "whiteSpace": "nowrap",
-               "align": "start",
-               "flex": false,
-               "runs": [],
-               "mode": "line",
-               "font": {
-                "px": 10.67,
-                "weight": 400,
-                "family": "Microsoft Sans Serif"
-               },
-               "locale": "Windowless.t.8b25469b8b",
-               "anchor": "right"
               },
               "growth": "right"
              }
@@ -6698,8 +6257,8 @@
                     "interactive": true,
                     "children": [
                      {
-                      "name": "hk-lbl:576baf431f",
-                      "id": "hk-lbl:576baf431f",
+                      "name": "hk-lbl:7cde0bb601",
+                      "id": "hk-lbl:7cde0bb601",
                       "kind": "Label",
                       "layout": "text",
                       "box": [584, 139.28, 156, 13.42],
@@ -6712,16 +6271,16 @@
                        "text": "PopupText"
                       },
                       "text": {
-                       "key": "576baf431f",
-                       "src": "Refresh all clients",
-                       "en": "Refresh all clients",
+                       "key": "7cde0bb601",
+                       "src": "Refresh all previews",
+                       "en": "Refresh all previews",
                        "sample": false,
                        "role": "Body",
                        "lineHeight": 13.42,
                        "lines": [
-                        [584, 139.28, 676.09, 152.28]
+                        [584, 139.28, 689, 152.28]
                        ],
-                       "maxContent": 92.09,
+                       "maxContent": 105,
                        "ellipsis": false,
                        "whiteSpace": "nowrap",
                        "align": "start",
@@ -6733,7 +6292,7 @@
                         "weight": 400,
                         "family": "Microsoft Sans Serif"
                        },
-                       "locale": "Windowless.t.576baf431f",
+                       "locale": "Windowless.t.7cde0bb601",
                        "anchor": "left"
                       },
                       "growth": "D1",
@@ -6769,7 +6328,7 @@
                         "id": "svg#10",
                         "kind": "Icon",
                         "layout": "icon",
-                        "box": [781.36, 140, 12, 12],
+                        "box": [795.95, 140, 12, 12],
                         "pw": [0.0, 0, 0, 0],
                         "ph": [0.0, 0, 0, 0],
                         "specW": "12px",
@@ -6782,11 +6341,11 @@
                         "drawnBy": "keybox.unset"
                        },
                        {
-                        "name": "span:060b99dc7c",
-                        "id": "span:060b99dc7c",
+                        "name": "span:cb848de404",
+                        "id": "span:cb848de404",
                         "kind": "Label",
                         "layout": "text",
-                        "box": [798.36, 139.28, 80.28, 13.42],
+                        "box": [812.95, 139.28, 51.09, 13.42],
                         "pw": [0.0, 0.0, 0.0, 0.0],
                         "ph": [0.0, 0.0, 0.0, 0.0],
                         "tokens": {
@@ -6794,16 +6353,16 @@
                         },
                         "drawnBy": "keybox.unset",
                         "text": {
-                         "key": "060b99dc7c",
-                         "src": "Click to capture",
-                         "en": "Click to capture",
+                         "key": "cb848de404",
+                         "src": "Press key",
+                         "en": "Press key",
                          "sample": false,
                          "role": "Body",
                          "lineHeight": 13.42,
                          "lines": [
-                          [798.36, 139.28, 878.64, 152.28]
+                          [812.95, 139.28, 864.05, 152.28]
                          ],
-                         "maxContent": 80.28,
+                         "maxContent": 51.09,
                          "ellipsis": false,
                          "whiteSpace": "nowrap",
                          "align": "start",
@@ -6815,7 +6374,7 @@
                           "weight": 400,
                           "family": "Microsoft Sans Serif"
                          },
-                         "locale": "Windowless.t.060b99dc7c",
+                         "locale": "Windowless.t.cb848de404",
                          "anchor": "centre"
                         },
                         "growth": "right"
@@ -6892,8 +6451,8 @@
                     "interactive": true,
                     "children": [
                      {
-                      "name": "hk-lbl:f27c4a5686",
-                      "id": "hk-lbl:f27c4a5686",
+                      "name": "hk-lbl:9015c67f4b",
+                      "id": "hk-lbl:9015c67f4b",
                       "kind": "Label",
                       "layout": "text",
                       "box": [584, 168.28, 156, 13.42],
@@ -6906,16 +6465,16 @@
                        "text": "PopupText"
                       },
                       "text": {
-                       "key": "f27c4a5686",
-                       "src": "Hide all previews (toggle)",
-                       "en": "Hide all previews (toggle)",
+                       "key": "9015c67f4b",
+                       "src": "Turns all previews on/off",
+                       "en": "Turns all previews on/off",
                        "sample": false,
                        "role": "Body",
                        "lineHeight": 13.42,
                        "lines": [
-                        [584, 168.28, 714.94, 181.28]
+                        [584, 168.28, 710.27, 181.28]
                        ],
-                       "maxContent": 130.94,
+                       "maxContent": 126.27,
                        "ellipsis": false,
                        "whiteSpace": "nowrap",
                        "align": "start",
@@ -6927,7 +6486,7 @@
                         "weight": 400,
                         "family": "Microsoft Sans Serif"
                        },
-                       "locale": "Windowless.t.f27c4a5686",
+                       "locale": "Windowless.t.9015c67f4b",
                        "anchor": "left"
                       },
                       "growth": "D1",
@@ -7084,8 +6643,8 @@
                     "interactive": true,
                     "children": [
                      {
-                      "name": "hk-lbl:9142c635f7",
-                      "id": "hk-lbl:9142c635f7",
+                      "name": "hk-lbl:938a77d74b",
+                      "id": "hk-lbl:938a77d74b",
                       "kind": "Label",
                       "layout": "text",
                       "box": [584, 197.28, 156, 13.42],
@@ -7098,16 +6657,16 @@
                        "text": "PopupText"
                       },
                       "text": {
-                       "key": "9142c635f7",
-                       "src": "Toggle hotkeys",
-                       "en": "Toggle hotkeys",
+                       "key": "938a77d74b",
+                       "src": "Turns all hotkeys on/off",
+                       "en": "Turns all hotkeys on/off",
                        "sample": false,
                        "role": "Body",
                        "lineHeight": 13.42,
                        "lines": [
-                        [584, 197.28, 663.08, 210.28]
+                        [584, 197.28, 704.36, 210.28]
                        ],
-                       "maxContent": 79.08,
+                       "maxContent": 120.36,
                        "ellipsis": false,
                        "whiteSpace": "nowrap",
                        "align": "start",
@@ -7119,7 +6678,7 @@
                         "weight": 400,
                         "family": "Microsoft Sans Serif"
                        },
-                       "locale": "Windowless.t.9142c635f7",
+                       "locale": "Windowless.t.938a77d74b",
                        "anchor": "left"
                       },
                       "growth": "D1",
@@ -8823,46 +8382,6 @@
                "anchor": "left"
               },
               "growth": "right"
-             },
-             {
-              "name": "scope-meta:8b25469b8b",
-              "id": "scope-meta:8b25469b8b",
-              "kind": "Label",
-              "layout": "text",
-              "box": [870.38, 47.36, 48.63, 12.27],
-              "pw": [94.0, 0.0, 0.0, 0.0],
-              "ph": [0.0, 0.0, 0.0, 0.0],
-              "row": ".page-head .scope-meta",
-              "cls": "scope-meta",
-              "tokens": {
-               "text": "HeaderMeta"
-              },
-              "text": {
-               "key": "8b25469b8b",
-               "src": "Per profile",
-               "en": "Per profile",
-               "sample": false,
-               "role": "Small",
-               "lineHeight": 12.27,
-               "lines": [
-                [870.38, 47.36, 919, 59.36]
-               ],
-               "maxContent": 48.63,
-               "ellipsis": false,
-               "whiteSpace": "nowrap",
-               "align": "start",
-               "flex": false,
-               "runs": [],
-               "mode": "line",
-               "font": {
-                "px": 10.67,
-                "weight": 400,
-                "family": "Microsoft Sans Serif"
-               },
-               "locale": "Windowless.t.8b25469b8b",
-               "anchor": "right"
-              },
-              "growth": "right"
              }
             ]
            },
@@ -10011,8 +9530,8 @@
                     "interactive": true,
                     "children": [
                      {
-                      "name": "hk-lbl:576baf431f",
-                      "id": "hk-lbl:576baf431f",
+                      "name": "hk-lbl:7cde0bb601",
+                      "id": "hk-lbl:7cde0bb601",
                       "kind": "Label",
                       "layout": "text",
                       "box": [508, 156.14, 156, 13.42],
@@ -10025,16 +9544,16 @@
                        "text": "PopupText"
                       },
                       "text": {
-                       "key": "576baf431f",
-                       "src": "Refresh all clients",
-                       "en": "Refresh all clients",
+                       "key": "7cde0bb601",
+                       "src": "Refresh all previews",
+                       "en": "Refresh all previews",
                        "sample": false,
                        "role": "Body",
                        "lineHeight": 13.42,
                        "lines": [
-                        [508, 156.14, 600.09, 169.14]
+                        [508, 156.14, 613, 169.14]
                        ],
-                       "maxContent": 92.09,
+                       "maxContent": 105,
                        "ellipsis": false,
                        "whiteSpace": "nowrap",
                        "align": "start",
@@ -10046,7 +9565,7 @@
                         "weight": 400,
                         "family": "Microsoft Sans Serif"
                        },
-                       "locale": "Windowless.t.576baf431f",
+                       "locale": "Windowless.t.7cde0bb601",
                        "anchor": "left"
                       },
                       "growth": "D1",
@@ -10082,7 +9601,7 @@
                         "id": "svg#10",
                         "kind": "Icon",
                         "layout": "icon",
-                        "box": [705.36, 156.86, 12, 12],
+                        "box": [719.95, 156.86, 12, 12],
                         "pw": [0.0, 0.0, 0, 0],
                         "ph": [0.0, 0.0, 0, 0],
                         "specW": "12px",
@@ -10095,11 +9614,11 @@
                         "drawnBy": "keybox.unset"
                        },
                        {
-                        "name": "span:060b99dc7c",
-                        "id": "span:060b99dc7c",
+                        "name": "span:cb848de404",
+                        "id": "span:cb848de404",
                         "kind": "Label",
                         "layout": "text",
-                        "box": [722.36, 156.14, 80.28, 13.42],
+                        "box": [736.95, 156.14, 51.09, 13.42],
                         "pw": [0.0, 0.0, 0.0, 0.0],
                         "ph": [0.0, 0.0, 0.0, 0.0],
                         "tokens": {
@@ -10107,16 +9626,16 @@
                         },
                         "drawnBy": "keybox.unset",
                         "text": {
-                         "key": "060b99dc7c",
-                         "src": "Click to capture",
-                         "en": "Click to capture",
+                         "key": "cb848de404",
+                         "src": "Press key",
+                         "en": "Press key",
                          "sample": false,
                          "role": "Body",
                          "lineHeight": 13.42,
                          "lines": [
-                          [722.36, 156.14, 802.64, 169.14]
+                          [736.95, 156.14, 788.05, 169.14]
                          ],
-                         "maxContent": 80.28,
+                         "maxContent": 51.09,
                          "ellipsis": false,
                          "whiteSpace": "nowrap",
                          "align": "start",
@@ -10128,7 +9647,7 @@
                           "weight": 400,
                           "family": "Microsoft Sans Serif"
                          },
-                         "locale": "Windowless.t.060b99dc7c",
+                         "locale": "Windowless.t.cb848de404",
                          "anchor": "centre"
                         },
                         "growth": "right"
@@ -10205,8 +9724,8 @@
                     "interactive": true,
                     "children": [
                      {
-                      "name": "hk-lbl:f27c4a5686",
-                      "id": "hk-lbl:f27c4a5686",
+                      "name": "hk-lbl:9015c67f4b",
+                      "id": "hk-lbl:9015c67f4b",
                       "kind": "Label",
                       "layout": "text",
                       "box": [508, 185.14, 156, 13.42],
@@ -10219,16 +9738,16 @@
                        "text": "PopupText"
                       },
                       "text": {
-                       "key": "f27c4a5686",
-                       "src": "Hide all previews (toggle)",
-                       "en": "Hide all previews (toggle)",
+                       "key": "9015c67f4b",
+                       "src": "Turns all previews on/off",
+                       "en": "Turns all previews on/off",
                        "sample": false,
                        "role": "Body",
                        "lineHeight": 13.42,
                        "lines": [
-                        [508, 185.14, 638.94, 198.14]
+                        [508, 185.14, 634.27, 198.14]
                        ],
-                       "maxContent": 130.94,
+                       "maxContent": 126.27,
                        "ellipsis": false,
                        "whiteSpace": "nowrap",
                        "align": "start",
@@ -10240,7 +9759,7 @@
                         "weight": 400,
                         "family": "Microsoft Sans Serif"
                        },
-                       "locale": "Windowless.t.f27c4a5686",
+                       "locale": "Windowless.t.9015c67f4b",
                        "anchor": "left"
                       },
                       "growth": "D1",
@@ -10397,8 +9916,8 @@
                     "interactive": true,
                     "children": [
                      {
-                      "name": "hk-lbl:9142c635f7",
-                      "id": "hk-lbl:9142c635f7",
+                      "name": "hk-lbl:938a77d74b",
+                      "id": "hk-lbl:938a77d74b",
                       "kind": "Label",
                       "layout": "text",
                       "box": [508, 214.14, 156, 13.42],
@@ -10411,16 +9930,16 @@
                        "text": "PopupText"
                       },
                       "text": {
-                       "key": "9142c635f7",
-                       "src": "Toggle hotkeys",
-                       "en": "Toggle hotkeys",
+                       "key": "938a77d74b",
+                       "src": "Turns all hotkeys on/off",
+                       "en": "Turns all hotkeys on/off",
                        "sample": false,
                        "role": "Body",
                        "lineHeight": 13.42,
                        "lines": [
-                        [508, 214.14, 587.08, 227.14]
+                        [508, 214.14, 628.36, 227.14]
                        ],
-                       "maxContent": 79.08,
+                       "maxContent": 120.36,
                        "ellipsis": false,
                        "whiteSpace": "nowrap",
                        "align": "start",
@@ -10432,7 +9951,7 @@
                         "weight": 400,
                         "family": "Microsoft Sans Serif"
                        },
-                       "locale": "Windowless.t.9142c635f7",
+                       "locale": "Windowless.t.938a77d74b",
                        "anchor": "left"
                       },
                       "growth": "D1",
@@ -12136,46 +11655,6 @@
                "anchor": "left"
               },
               "growth": "right"
-             },
-             {
-              "name": "scope-meta:8b25469b8b",
-              "id": "scope-meta:8b25469b8b",
-              "kind": "Label",
-              "layout": "text",
-              "box": [1164.38, 47.36, 48.63, 12.27],
-              "pw": [0.0, 0.0, 0.0, 0.0],
-              "ph": [0.0, 0.0, 0.0, 0.0],
-              "row": ".page-head .scope-meta",
-              "cls": "scope-meta",
-              "tokens": {
-               "text": "HeaderMeta"
-              },
-              "text": {
-               "key": "8b25469b8b",
-               "src": "Per profile",
-               "en": "Per profile",
-               "sample": false,
-               "role": "Small",
-               "lineHeight": 12.27,
-               "lines": [
-                [1164.38, 47.36, 1213, 59.36]
-               ],
-               "maxContent": 48.63,
-               "ellipsis": false,
-               "whiteSpace": "nowrap",
-               "align": "start",
-               "flex": false,
-               "runs": [],
-               "mode": "line",
-               "font": {
-                "px": 10.67,
-                "weight": 400,
-                "family": "Microsoft Sans Serif"
-               },
-               "locale": "Windowless.t.8b25469b8b",
-               "anchor": "right"
-              },
-              "growth": "right"
              }
             ]
            },
@@ -13323,8 +12802,8 @@
                     "interactive": true,
                     "children": [
                      {
-                      "name": "hk-lbl:576baf431f",
-                      "id": "hk-lbl:576baf431f",
+                      "name": "hk-lbl:7cde0bb601",
+                      "id": "hk-lbl:7cde0bb601",
                       "kind": "Label",
                       "layout": "text",
                       "box": [584, 156.14, 156, 13.42],
@@ -13337,16 +12816,16 @@
                        "text": "PopupText"
                       },
                       "text": {
-                       "key": "576baf431f",
-                       "src": "Refresh all clients",
-                       "en": "Refresh all clients",
+                       "key": "7cde0bb601",
+                       "src": "Refresh all previews",
+                       "en": "Refresh all previews",
                        "sample": false,
                        "role": "Body",
                        "lineHeight": 13.42,
                        "lines": [
-                        [584, 156.14, 676.09, 169.14]
+                        [584, 156.14, 689, 169.14]
                        ],
-                       "maxContent": 92.09,
+                       "maxContent": 105,
                        "ellipsis": false,
                        "whiteSpace": "nowrap",
                        "align": "start",
@@ -13358,7 +12837,7 @@
                         "weight": 400,
                         "family": "Microsoft Sans Serif"
                        },
-                       "locale": "Windowless.t.576baf431f",
+                       "locale": "Windowless.t.7cde0bb601",
                        "anchor": "left"
                       },
                       "growth": "D1",
@@ -13394,7 +12873,7 @@
                         "id": "svg#10",
                         "kind": "Icon",
                         "layout": "icon",
-                        "box": [781.36, 156.86, 12, 12],
+                        "box": [795.95, 156.86, 12, 12],
                         "pw": [0.0, 0.0, 0, 0],
                         "ph": [0.0, 0.0, 0, 0],
                         "specW": "12px",
@@ -13407,11 +12886,11 @@
                         "drawnBy": "keybox.unset"
                        },
                        {
-                        "name": "span:060b99dc7c",
-                        "id": "span:060b99dc7c",
+                        "name": "span:cb848de404",
+                        "id": "span:cb848de404",
                         "kind": "Label",
                         "layout": "text",
-                        "box": [798.36, 156.14, 80.28, 13.42],
+                        "box": [812.95, 156.14, 51.09, 13.42],
                         "pw": [0.0, 0.0, 0.0, 0.0],
                         "ph": [0.0, 0.0, 0.0, 0.0],
                         "tokens": {
@@ -13419,16 +12898,16 @@
                         },
                         "drawnBy": "keybox.unset",
                         "text": {
-                         "key": "060b99dc7c",
-                         "src": "Click to capture",
-                         "en": "Click to capture",
+                         "key": "cb848de404",
+                         "src": "Press key",
+                         "en": "Press key",
                          "sample": false,
                          "role": "Body",
                          "lineHeight": 13.42,
                          "lines": [
-                          [798.36, 156.14, 878.64, 169.14]
+                          [812.95, 156.14, 864.05, 169.14]
                          ],
-                         "maxContent": 80.28,
+                         "maxContent": 51.09,
                          "ellipsis": false,
                          "whiteSpace": "nowrap",
                          "align": "start",
@@ -13440,7 +12919,7 @@
                           "weight": 400,
                           "family": "Microsoft Sans Serif"
                          },
-                         "locale": "Windowless.t.060b99dc7c",
+                         "locale": "Windowless.t.cb848de404",
                          "anchor": "centre"
                         },
                         "growth": "right"
@@ -13517,8 +12996,8 @@
                     "interactive": true,
                     "children": [
                      {
-                      "name": "hk-lbl:f27c4a5686",
-                      "id": "hk-lbl:f27c4a5686",
+                      "name": "hk-lbl:9015c67f4b",
+                      "id": "hk-lbl:9015c67f4b",
                       "kind": "Label",
                       "layout": "text",
                       "box": [584, 185.14, 156, 13.42],
@@ -13531,16 +13010,16 @@
                        "text": "PopupText"
                       },
                       "text": {
-                       "key": "f27c4a5686",
-                       "src": "Hide all previews (toggle)",
-                       "en": "Hide all previews (toggle)",
+                       "key": "9015c67f4b",
+                       "src": "Turns all previews on/off",
+                       "en": "Turns all previews on/off",
                        "sample": false,
                        "role": "Body",
                        "lineHeight": 13.42,
                        "lines": [
-                        [584, 185.14, 714.94, 198.14]
+                        [584, 185.14, 710.27, 198.14]
                        ],
-                       "maxContent": 130.94,
+                       "maxContent": 126.27,
                        "ellipsis": false,
                        "whiteSpace": "nowrap",
                        "align": "start",
@@ -13552,7 +13031,7 @@
                         "weight": 400,
                         "family": "Microsoft Sans Serif"
                        },
-                       "locale": "Windowless.t.f27c4a5686",
+                       "locale": "Windowless.t.9015c67f4b",
                        "anchor": "left"
                       },
                       "growth": "D1",
@@ -13709,8 +13188,8 @@
                     "interactive": true,
                     "children": [
                      {
-                      "name": "hk-lbl:9142c635f7",
-                      "id": "hk-lbl:9142c635f7",
+                      "name": "hk-lbl:938a77d74b",
+                      "id": "hk-lbl:938a77d74b",
                       "kind": "Label",
                       "layout": "text",
                       "box": [584, 214.14, 156, 13.42],
@@ -13723,16 +13202,16 @@
                        "text": "PopupText"
                       },
                       "text": {
-                       "key": "9142c635f7",
-                       "src": "Toggle hotkeys",
-                       "en": "Toggle hotkeys",
+                       "key": "938a77d74b",
+                       "src": "Turns all hotkeys on/off",
+                       "en": "Turns all hotkeys on/off",
                        "sample": false,
                        "role": "Body",
                        "lineHeight": 13.42,
                        "lines": [
-                        [584, 214.14, 663.08, 227.14]
+                        [584, 214.14, 704.36, 227.14]
                        ],
-                       "maxContent": 79.08,
+                       "maxContent": 120.36,
                        "ellipsis": false,
                        "whiteSpace": "nowrap",
                        "align": "start",
@@ -13744,7 +13223,7 @@
                         "weight": 400,
                         "family": "Microsoft Sans Serif"
                        },
-                       "locale": "Windowless.t.9142c635f7",
+                       "locale": "Windowless.t.938a77d74b",
                        "anchor": "left"
                       },
                       "growth": "D1",
@@ -24663,45 +24142,6 @@
            "anchor": "left"
           },
           "growth": "right"
-         },
-         {
-          "name": "chdr-meta:8b25469b8b",
-          "id": "chdr-meta:8b25469b8b",
-          "kind": "Label",
-          "layout": "text",
-          "box": [735.38, 21.86, 48.63, 12.27],
-          "pw": [0, 0, 0, 0],
-          "ph": [0, 0, 0, 0],
-          "cls": "chdr-meta",
-          "tokens": {
-           "text": "HeaderMeta"
-          },
-          "text": {
-           "key": "8b25469b8b",
-           "src": "Per profile",
-           "en": "Per profile",
-           "sample": false,
-           "role": "Small",
-           "lineHeight": 12.27,
-           "lines": [
-            [735.38, 21.86, 784, 33.86]
-           ],
-           "maxContent": 48.63,
-           "ellipsis": false,
-           "whiteSpace": "nowrap",
-           "align": "start",
-           "flex": false,
-           "runs": [],
-           "mode": "line",
-           "font": {
-            "px": 10.67,
-            "weight": 400,
-            "family": "Microsoft Sans Serif"
-           },
-           "locale": "Windowless.t.8b25469b8b",
-           "anchor": "right"
-          },
-          "growth": "right"
          }
         ]
        },
@@ -27067,8 +26507,8 @@
           "interactive": true,
           "children": [
            {
-            "name": "hk-lbl:f27c4a5686",
-            "id": "hk-lbl:f27c4a5686",
+            "name": "hk-lbl:9015c67f4b",
+            "id": "hk-lbl:9015c67f4b",
             "kind": "Label",
             "layout": "text",
             "box": [20, 96.14, 156, 13.42],
@@ -27081,16 +26521,16 @@
              "text": "PopupText"
             },
             "text": {
-             "key": "f27c4a5686",
-             "src": "Hide all previews (toggle)",
-             "en": "Hide all previews (toggle)",
+             "key": "9015c67f4b",
+             "src": "Turns all previews on/off",
+             "en": "Turns all previews on/off",
              "sample": false,
              "role": "Body",
              "lineHeight": 13.42,
              "lines": [
-              [20, 96.14, 150.94, 109.14]
+              [20, 96.14, 146.27, 109.14]
              ],
-             "maxContent": 130.94,
+             "maxContent": 126.27,
              "ellipsis": false,
              "whiteSpace": "nowrap",
              "align": "start",
@@ -27102,7 +26542,7 @@
               "weight": 400,
               "family": "Microsoft Sans Serif"
              },
-             "locale": "Windowless.t.f27c4a5686",
+             "locale": "Windowless.t.9015c67f4b",
              "anchor": "left"
             },
             "growth": "D1",
@@ -27413,7 +26853,7 @@
         "children": [
          {
           "name": "hk-row#0",
-          "id": "hk-row@f27c4a5686",
+          "id": "hk-row@9015c67f4b",
           "kind": "ListRow",
           "layout": "row",
           "box": [20, 45, 402, 24],
@@ -27620,8 +27060,8 @@
           "interactive": true,
           "children": [
            {
-            "name": "hk-lbl:f27c4a5686",
-            "id": "hk-lbl:f27c4a5686",
+            "name": "hk-lbl:9015c67f4b",
+            "id": "hk-lbl:9015c67f4b",
             "kind": "Label",
             "layout": "text",
             "box": [20, 79.28, 156, 13.42],
@@ -27634,16 +27074,16 @@
              "text": "PopupText"
             },
             "text": {
-             "key": "f27c4a5686",
-             "src": "Hide all previews (toggle)",
-             "en": "Hide all previews (toggle)",
+             "key": "9015c67f4b",
+             "src": "Turns all previews on/off",
+             "en": "Turns all previews on/off",
              "sample": false,
              "role": "Body",
              "lineHeight": 13.42,
              "lines": [
-              [20, 79.28, 150.94, 92.28]
+              [20, 79.28, 146.27, 92.28]
              ],
-             "maxContent": 130.94,
+             "maxContent": 126.27,
              "ellipsis": false,
              "whiteSpace": "nowrap",
              "align": "start",
@@ -27655,7 +27095,7 @@
               "weight": 400,
               "family": "Microsoft Sans Serif"
              },
-             "locale": "Windowless.t.f27c4a5686",
+             "locale": "Windowless.t.9015c67f4b",
              "anchor": "left"
             },
             "growth": "D1",
@@ -28031,7 +27471,7 @@
            },
            {
             "name": "ck.dis#0",
-            "id": "ck@060b99dc7c#0",
+            "id": "ck@cb848de404#0",
             "kind": "CheckBox",
             "layout": "row",
             "box": [375.45, 40.63, 64.55, 19],
@@ -28207,7 +27647,7 @@
           "children": [
            {
             "name": "keybox#0",
-            "id": "keybox@060b99dc7c#0",
+            "id": "keybox@cb848de404#0",
             "kind": "KeyBox",
             "layout": "row",
             "box": [209, 74.05, 152, 22],
@@ -28314,7 +27754,7 @@
               "id": "svg#0",
               "kind": "Icon",
               "layout": "icon",
-              "box": [396.36, 79.05, 12, 12],
+              "box": [410.95, 79.05, 12, 12],
               "pw": [0, 0, 0, 0],
               "ph": [0, 0, 0, 0],
               "specW": "12px",
@@ -28327,11 +27767,11 @@
               "drawnBy": "keybox.unset#0"
              },
              {
-              "name": "span:060b99dc7c#0",
-              "id": "span:060b99dc7c#0",
+              "name": "span:cb848de404#0",
+              "id": "span:cb848de404#0",
               "kind": "Label",
               "layout": "text",
-              "box": [413.36, 78.33, 80.28, 13.42],
+              "box": [427.95, 78.33, 51.09, 13.42],
               "pw": [0, 0, 0, 0],
               "ph": [0, 0, 0, 0],
               "tokens": {
@@ -28339,16 +27779,16 @@
               },
               "drawnBy": "keybox.unset#0",
               "text": {
-               "key": "060b99dc7c",
-               "src": "Click to capture",
-               "en": "Click to capture",
+               "key": "cb848de404",
+               "src": "Press key",
+               "en": "Press key",
                "sample": false,
                "role": "Body",
                "lineHeight": 13.42,
                "lines": [
-                [413.36, 78.33, 493.64, 91.33]
+                [427.95, 78.33, 479.05, 91.33]
                ],
-               "maxContent": 80.28,
+               "maxContent": 51.09,
                "ellipsis": false,
                "whiteSpace": "nowrap",
                "align": "start",
@@ -29108,7 +28548,7 @@
            },
            {
             "name": "ck.dis#2",
-            "id": "ck@060b99dc7c#1",
+            "id": "ck@cb848de404#1",
             "kind": "CheckBox",
             "layout": "row",
             "box": [1001.45, 40.63, 64.55, 19],
@@ -29284,7 +28724,7 @@
           "children": [
            {
             "name": "keybox#1",
-            "id": "keybox@060b99dc7c#1",
+            "id": "keybox@cb848de404#1",
             "kind": "KeyBox",
             "layout": "row",
             "box": [835, 74.05, 152, 22],
@@ -29391,7 +28831,7 @@
               "id": "svg#1",
               "kind": "Icon",
               "layout": "icon",
-              "box": [1022.36, 79.05, 12, 12],
+              "box": [1036.95, 79.05, 12, 12],
               "pw": [0, 0, 0, 0],
               "ph": [0, 0, 0, 0],
               "specW": "12px",
@@ -29404,11 +28844,11 @@
               "drawnBy": "keybox.unset#1"
              },
              {
-              "name": "span:060b99dc7c#1",
-              "id": "span:060b99dc7c#1",
+              "name": "span:cb848de404#1",
+              "id": "span:cb848de404#1",
               "kind": "Label",
               "layout": "text",
-              "box": [1039.36, 78.33, 80.28, 13.42],
+              "box": [1053.95, 78.33, 51.09, 13.42],
               "pw": [0, 0, 0, 0],
               "ph": [0, 0, 0, 0],
               "tokens": {
@@ -29416,16 +28856,16 @@
               },
               "drawnBy": "keybox.unset#1",
               "text": {
-               "key": "060b99dc7c",
-               "src": "Click to capture",
-               "en": "Click to capture",
+               "key": "cb848de404",
+               "src": "Press key",
+               "en": "Press key",
                "sample": false,
                "role": "Body",
                "lineHeight": 13.42,
                "lines": [
-                [1039.36, 78.33, 1119.64, 91.33]
+                [1053.95, 78.33, 1105.05, 91.33]
                ],
-               "maxContent": 80.28,
+               "maxContent": 51.09,
                "ellipsis": false,
                "whiteSpace": "nowrap",
                "align": "start",
@@ -29982,6 +29422,30 @@
   }
  ],
  "texts": [
+  {
+   "key": "8b25469b8b",
+   "locale": "Windowless.t.8b25469b8b"
+  },
+  {
+   "key": "576baf431f",
+   "locale": "Windowless.t.576baf431f"
+  },
+  {
+   "key": "f27c4a5686",
+   "locale": "Windowless.t.f27c4a5686"
+  },
+  {
+   "key": "9142c635f7",
+   "locale": "Windowless.t.9142c635f7"
+  },
+  {
+   "key": "fa298a6f06",
+   "locale": "Windowless.t.fa298a6f06"
+  },
+  {
+   "key": "ca1f62a3c5",
+   "locale": "Windowless.t.ca1f62a3c5"
+  },
   {
    "key": "1ee2ca814d",
    "locale": "Windowless.t.1ee2ca814d"

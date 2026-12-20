@@ -90,7 +90,7 @@ namespace EveOPreview.View.Windowless.Pages
 			/// <summary>DropDown in specimen</summary>
 			internal const string Cmb0 = "cmb#0";
 			/// <summary>KeyBox in specimen</summary>
-			internal const string Keybox060b99dc7c0 = "keybox@060b99dc7c#0";
+			internal const string KeyboxCb848de4040 = "keybox@cb848de404#0";
 			/// <summary>KeyBox in specimen</summary>
 			internal const string Keybox0 = "keybox#0";
 			/// <summary>TextField in specimen</summary>
@@ -118,7 +118,7 @@ namespace EveOPreview.View.Windowless.Pages
 			/// <summary>DropDown in specimen</summary>
 			internal const string Cmb1 = "cmb#1";
 			/// <summary>KeyBox in specimen</summary>
-			internal const string Keybox060b99dc7c1 = "keybox@060b99dc7c#1";
+			internal const string KeyboxCb848de4041 = "keybox@cb848de404#1";
 			/// <summary>KeyBox in specimen</summary>
 			internal const string Keybox1 = "keybox#1";
 			/// <summary>TextField in specimen</summary>
