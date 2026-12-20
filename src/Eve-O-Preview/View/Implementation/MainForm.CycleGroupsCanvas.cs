@@ -144,6 +144,8 @@ namespace EveOPreview.View
 
 		private void ShowCycleGroupsPage()
 		{
+			// the Previews page's monitor box shows as many previews as the largest group has members
+			this.ShowMonitorPreviews();
 			if (!this.CycleGroupsPages.Any())
 			{
 				return;

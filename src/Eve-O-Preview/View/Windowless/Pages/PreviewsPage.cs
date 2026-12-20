@@ -26,6 +26,11 @@ namespace EveOPreview.View.Windowless.Pages
 		internal const string CoverageRow = "bec64192ad";
 		internal const string OpacityValueRow = "1200f20674";
 
+		// The monitor box, its caption, and the previews the window draws in it in place of the three drawn ones (ShowMonitorPreviews)
+		internal const string MonitorBox = "mon-box";
+		internal const string CoverageCaption = "mon-cap:" + PreviewsPage.CoverageRow;
+		internal const string MonitorPreviewsName = "mon-previews";
+
 		// Zoom's rows, 2x to 15x in whole steps: the factor is the index + 2
 		internal static readonly string[] ZoomRows =
 		{
@@ -77,6 +82,43 @@ namespace EveOPreview.View.Windowless.Pages
 		private Element _pickedFile;
 		private Element _pickedFileName;
 		private ButtonElement _clearFileButton;
+		private MonitorPreviewsElement _monitorPreviews;
+
+		/// <summary>The previews drawn in the monitor box, or null while the window has drawn none there (the record's three show).</summary>
+		internal MonitorPreviewsElement MonitorPreviews => this._monitorPreviews;
+
+		/// <summary>
+		/// Draws previews of a size on the main monitor in the monitor box, as many as asked (as fit), in place of the three the record draws
+		/// (each in their look), and hides the coverage caption under the box; nothing where the view draws no monitor box (a page built alone
+		/// keeps the record's drawing)
+		/// </summary>
+		internal void ShowMonitorPreviews(Size monitor, Size preview, int count)
+		{
+			if (!this.Built.Elements.TryGetValue(PreviewsPage.MonitorBox, out Element box))
+			{
+				return;
+			}
+
+			if (this._monitorPreviews == null)
+			{
+				// the drawn previews' look, and the box's 1 px border (.mon-box border 1px) the previews stand inside
+				BoxElement drawn = box.Children.OfType<BoxElement>().FirstOrDefault();
+				float border = box is BoxElement framed && framed.Border.HasValue ? 1f : 0f;
+				this._monitorPreviews = new MonitorPreviewsElement(PreviewsPage.MonitorPreviewsName, drawn?.Fill, drawn?.Border, drawn?.Radius ?? 0f, border);
+				foreach (Element child in box.Children.ToList())
+				{
+					child.Visible = false;
+				}
+
+				box.Add(this._monitorPreviews);
+			}
+
+			this._monitorPreviews.Set(monitor, preview, count);
+			if (this.Built.Elements.TryGetValue(PreviewsPage.CoverageCaption, out Element caption))
+			{
+				caption.Visible = false;
+			}
+		}
 
 		/// <summary>The picked file's x clicked: the window clears the picked image.</summary>
 		internal Action ClearFileClicked { get; set; }

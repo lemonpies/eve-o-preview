@@ -145,6 +145,8 @@ namespace EveOPreview.View
 				{
 					this.ShowPreviewsValues(page);
 				}
+
+				this.ShowDummyParts();
 			}
 			finally
 			{
@@ -267,10 +269,11 @@ namespace EveOPreview.View
 		}
 
 		// An edit the presenter reads with the page's other values (its save of the application's settings); a slider or a number saves
-		// when it rests
+		// when it rests. The open Dummy shows the parts whose components are ticked now
 		private void PreviewsEdited(Action change, bool resting = false)
 		{
 			change();
+			this.ShowDummyParts();
 			if (resting)
 			{
 				this.ApplicationSettingsCoalescedChanged?.Invoke();
@@ -281,10 +284,12 @@ namespace EveOPreview.View
 			}
 		}
 
-		// An edit with its own path to the presenter (the labels' settings, the highlight's thickness): the value and its Action
+		// An edit with its own path to the presenter (the labels' settings, the highlight's thickness): the value and its Action; the open
+		// Dummy shows the Label while its box is ticked
 		private void LabelEdited<T>(ref T field, T value, Action<T> changed)
 		{
 			field = value;
+			this.ShowDummyParts();
 			changed?.Invoke(value);
 		}
 

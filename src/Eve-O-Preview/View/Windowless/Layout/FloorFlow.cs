@@ -415,14 +415,21 @@ namespace EveOPreview.View.Windowless.Layout
 				&& !child.AutoMargin(1) && !child.AutoMargin(3);
 		}
 
-		// Whether a row's width is its children's: a row's child that doesn't grow, an inline-level box, or a column's child aligned off the
-		// stretch, none with a width of its own
+		// Whether a row's width is its children's: a row's child that doesn't grow, an inline-level box, a column's child aligned off the
+		// stretch, or a box out of the flow not held at both sides, none with a width of its own
 		private static bool SizedByContentAcross(ElementData row)
 		{
 			ElementData parent = row.Parent;
 			if (parent == null || ElementData.Px(row.SpecW) != null || row.SpecW?.Contains('%') == true)
 			{
 				return false;
+			}
+
+			if (row.IsAbsolute)
+			{
+				// A box out of the flow is as wide as its content (CSS shrink-to-fit) unless it is held at both its left and its right: 02's
+				// Dummy status markers block, which holds the symbols of the chips on
+				return row.Abs.Length != 4 || row.Abs[1] == "auto" || row.Abs[3] == "auto";
 			}
 
 			if (FloorFlow.IsRow(parent))

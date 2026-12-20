@@ -24,11 +24,14 @@ namespace EveOPreview.View
 		private PreviewsTabs _previewsTabs;
 		private GameLogReport _gameLogReport = GameLogReport.NotReading;
 
-		// The Dummy canvas's parts by their keys: the character name, the label, the system name and the status markers
+		// The Dummy canvas's labels by their keys: the character name, the label and the system name (the status markers and the cycle group
+		// mark are known by their kind: the views name the markers block "dprev-syms" or, empty, "dprev-syms.empty")
 		private const string DummyNamePart = "dprev-lbl:afe22d96f6";
 		private const string DummyLabelPart = "dprev-lbl#0";
 		private const string DummySystemPart = "dprev-lbl#1";
-		private const string DummyMarkersPart = "dprev-syms.empty";
+
+		// The game log choices the looks of the Dummy's bleeds were last made from, and those looks (LiveStatusLooks)
+		private (GameLogChoices From, StatusLooks Looks) _liveLooks;
 
 		/// <summary>The Previews page's two tabs (test seam): built on the window's first show (M2), or here for a window never shown.</summary>
 		internal PreviewsTabs PreviewsTabs
@@ -232,15 +235,118 @@ namespace EveOPreview.View
 			this._gameLogReport = report ?? GameLogReport.NotReading;
 		}
 
-		// The Dummy preview opens: the cycle group mark on it (D9), its parts where the window keeps their places, and a part dragged moves its place
+		// The Dummy preview opens: the cycle group mark on it (D9), its parts where the window keeps their places and shown while their
+		// components are ticked, its bleeds in the profile's live look, and a part dragged moves its place
 		private void DummyOpening(PreviewsDummyWindow dummy)
 		{
+			dummy.BleedLookOf = this.DummyBleedLookOf;
 			dummy.ShowCycleMark();
 			this.ShowDummyPlaces(dummy);
+			this.ShowDummyParts(dummy);
+			dummy.ShowChips();
 			if (dummy.DummyCanvas != null)
 			{
 				dummy.DummyCanvas.PartMoved += (sender, moved) => this.DummyPartMoved(dummy, moved.Part, moved.Cell);
 			}
+		}
+
+		// The open Dummies: the Previews page's and the setup wizard's Step 5's
+		private IEnumerable<PreviewsDummyWindow> OpenDummies => new[] { this._previewsTabs?.Dummy, this._wizardDummy }.Where(dummy => dummy != null);
+
+		// Each open Dummy's parts shown while their components are ticked (Character name, Label, System name, Status markers); the cycle
+		// group mark, whose row has no box, always shows
+		private void ShowDummyParts()
+		{
+			foreach (PreviewsDummyWindow dummy in this.OpenDummies)
+			{
+				this.ShowDummyParts(dummy);
+			}
+		}
+
+		private void ShowDummyParts(PreviewsDummyWindow dummy)
+		{
+			NineCellElement canvas = dummy?.DummyCanvas;
+			if (canvas == null)
+			{
+				return;
+			}
+
+			foreach (Element part in canvas.Parts.ToList())
+			{
+				bool? shown = this.DummyPartShown(canvas, part);
+				if (shown.HasValue)
+				{
+					part.Visible = shown.Value;
+				}
+			}
+		}
+
+		// Whether a Dummy part's component is ticked; null for a part no box shows (the cycle group mark)
+		private bool? DummyPartShown(NineCellElement canvas, Element part)
+		{
+			switch (canvas.KindOf(part))
+			{
+				case NinePart.CycleMark:
+					return null;
+				case NinePart.Markers:
+					return this._gameLogChoices.Enabled;
+			}
+
+			switch (part.Name)
+			{
+				case MainForm.DummyNamePart:
+					return this._showThumbnailOverlays;
+				case MainForm.DummyLabelPart:
+					return this._clientLabel.Enabled;
+				case MainForm.DummySystemPart:
+					return this._gameLogChoices.SystemName;
+				default:
+					return null;
+			}
+		}
+
+		// Each open Dummy's chips shown again: its bleed in the look the Status markers tab's settings give now
+		private void ShowDummyChips()
+		{
+			foreach (PreviewsDummyWindow dummy in this.OpenDummies)
+			{
+				dummy.ShowChips();
+			}
+		}
+
+		// The live look of a status's bleed on the Dummy: the bleed colour, reach and strength the window keeps, as a preview draws them
+		// (StatusLooks), and whether the bleeds pulse; null where the status's Bleed box is unticked
+		private (BleedLook Look, bool Pulse)? DummyBleedLookOf(GameLogMarkerKind kind)
+		{
+			BleedLook? look = this.LiveStatusLooks().BleedOf(kind);
+			return look.HasValue ? (look.Value, this._gameLogChoices.StatusBleedPulse) : ((BleedLook, bool)?)null;
+		}
+
+		// The looks the window's game log choices give a preview: the choices written on a fresh profile as the presenter saves them, made
+		// again only when the choices change
+		private StatusLooks LiveStatusLooks()
+		{
+			if (!ReferenceEquals(this._liveLooks.From, this._gameLogChoices) || this._liveLooks.Looks == null)
+			{
+				ThumbnailConfiguration profile = new ThumbnailConfiguration();
+				IReadOnlyList<StatusChoice> statuses = this.OrderedStatuses();
+				foreach (StatusChoice status in statuses)
+				{
+					StatusMarkerRow row = StatusMarkerRows.Named(status.Name);
+					row.SetSymbol(profile, status.Symbol);
+					row.SetBleed(profile, status.Bleed);
+					row.SetSymbolColor(profile, status.SymbolColor);
+					row.SetBleedColor(profile, status.BleedColor);
+				}
+
+				profile.GameLogStatusOrder = StatusOrder.SettingOf(statuses.Select(status => status.Name));
+				profile.GameLogBleedReach = ThumbnailLimits.BleedReachOf(this._gameLogChoices.BleedReach);
+				profile.GameLogBleedStrength = ThumbnailLimits.BleedStrengthOf(this._gameLogChoices.BleedStrength);
+				profile.GameLogStatusBleedPulse = this._gameLogChoices.StatusBleedPulse;
+				this._liveLooks = (this._gameLogChoices, StatusLooks.Of(profile));
+			}
+
+			return this._liveLooks.Looks;
 		}
 
 		// Every part of the open Dummy in the cell of its place
@@ -273,9 +379,12 @@ namespace EveOPreview.View
 		// The place a Dummy part shows: the label's, the status markers', the cycle group mark's; null for a part no setting places
 		private ZoomAnchor? PlaceOfDummyPart(NineCellElement canvas, Element part)
 		{
-			if (canvas.KindOf(part) == NinePart.CycleMark)
+			switch (canvas.KindOf(part))
 			{
-				return (ZoomAnchor)this._cycleGroupIndicatorAnchor;
+				case NinePart.CycleMark:
+					return (ZoomAnchor)this._cycleGroupIndicatorAnchor;
+				case NinePart.Markers:
+					return this._gameLogChoices.IconAnchor;
 			}
 
 			switch (part.Name)
@@ -286,8 +395,6 @@ namespace EveOPreview.View
 					return this._clientLabel.Anchor;
 				case MainForm.DummySystemPart:
 					return this._systemNameLabel.Anchor;
-				case MainForm.DummyMarkersPart:
-					return this._gameLogChoices.IconAnchor;
 				default:
 					return null;
 			}
@@ -297,10 +404,15 @@ namespace EveOPreview.View
 		private void DummyPartMoved(PreviewsDummyWindow dummy, Element part, Point cell)
 		{
 			ZoomAnchor place = (ZoomAnchor)((cell.Y * 3) + cell.X);
-			if (dummy.DummyCanvas.KindOf(part) == NinePart.CycleMark)
+			switch (dummy.DummyCanvas.KindOf(part))
 			{
-				this.CycleGroupPlaceEdited((ViewZoomAnchor)place);
-				return;
+				case NinePart.CycleMark:
+					this.CycleGroupPlaceEdited((ViewZoomAnchor)place);
+					return;
+				case NinePart.Markers:
+					this.GameLogChoicesEdited(choices => choices.IconAnchor = place);
+					this.ShowPreviewsValues();
+					return;
 			}
 
 			switch (part.Name)
@@ -313,9 +425,6 @@ namespace EveOPreview.View
 					break;
 				case MainForm.DummySystemPart:
 					this.LabelEdited(ref this._systemNameLabel.Anchor, place, this.SystemNameLabelAnchorChanged);
-					break;
-				case MainForm.DummyMarkersPart:
-					this.GameLogChoicesEdited(choices => choices.IconAnchor = place);
 					break;
 			}
 
