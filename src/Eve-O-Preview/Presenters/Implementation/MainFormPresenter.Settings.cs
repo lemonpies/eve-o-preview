@@ -72,6 +72,7 @@ namespace EveOPreview.Presenters
 			this.PushPopupsToView();
 			this.PushGameLogToView();
 			// The card's box is kept whether or not the Intel page is built, and the button's window follows the profile
+			this.PushIntelFocusToView();
 			this.PushIntelButtonToView();
 			this.PushDotlanButtonToView();
 			// The drawn Cycle groups and Characters pages keep the rows pushed last and show them when they are built

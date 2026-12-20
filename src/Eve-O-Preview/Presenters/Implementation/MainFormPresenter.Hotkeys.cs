@@ -117,11 +117,12 @@ namespace EveOPreview.Presenters
 				}
 			}
 
-			// The three 05-intel keys by their drawn labels (A: Paste hotkey, Current system hotkey, Copied name hotkey)
+			// The three 05-intel keys by their drawn labels (A: Paste hotkey, Current system hotkey; 1263e: the Dotlan card's paste is drawn
+			// "Paste hotkey" as the Intel card's)
 			foreach ((string key, string row) in new[] {
 				(configuration.IntelClipboardHotkey, "e659cdd9f0"),
 				(configuration.DotlanSystemHotkey, "cb16d2ed81"),
-				(configuration.DotlanClipboardHotkey, "f9d6c5cfc6") })
+				(configuration.DotlanClipboardHotkey, "e659cdd9f0") })
 			{
 				if (!string.IsNullOrEmpty(key))
 				{

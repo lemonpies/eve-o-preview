@@ -13,9 +13,10 @@ namespace EveOPreview.View
 	// the Intel item shows the drawn page 05 (05-intel.layout.json, view page), on a canvas of its own as the Profiles item shows 06: the
 	// record draws the whole window, the shell round its page, and SettingsShell.Around binds the shell's parts in it. The page shows what the
 	// window keeps of the intel and Dotlan buttons (MainForm.Intel.cs, MainForm.Dotlan.cs) and hands its edits on as theirs: each card's mode
-	// bar as the feature's switch and its hide setting, its keys, the Page list, Reset position and each card's Button size. While it is shown
-	// it tells where its spawn slots are on the screen (05 D13, D26), shows the refusal lines under its key boxes (D44, D45) and makes the
-	// window taller while a line needs the room (D45b, item 30)
+	// bar as the feature's switch and its hide setting, its keys, the Page list and each card's Button size, and the shared bar's box and
+	// Reset positions under both cards (1263e). While it is shown (or the setup wizard's Step 6, which draws the same cards) it tells where
+	// its spawn slots are on the screen (05 D13, D26), shows the refusal lines under its key boxes (D44, D45) and makes the window taller
+	// while a line needs the room (D45b, item 30)
 	public partial class MainForm
 	{
 		// The old Intel page's name: the settings it had are registered on it still (SettingControls.IntelPageName), and the setup wizard's
@@ -31,6 +32,28 @@ namespace EveOPreview.View
 		private (Point? Intel, Point? Dotlan) _intelSlotsTold;
 		// The window was made taller for a refusal line (D45b), and is given its size back once no line needs it
 		private bool _intelGrown;
+		// The shared bar's box (1263e): both buttons drawn only while an EVE client or EVE-O has the focus
+		private bool _intelButtonsOnlyWhenFocused = true;
+
+		public Action<bool> IntelButtonsOnlyWhenFocusedChanged { get; set; }
+
+		// The shared bar's box, pushed without an event
+		public bool IntelButtonsOnlyWhenFocused
+		{
+			get => this._intelButtonsOnlyWhenFocused;
+			set
+			{
+				this._intelButtonsOnlyWhenFocused = value;
+				this.ShowIntelFocusBar();
+			}
+		}
+
+		// The box was ticked or unticked: kept, shown and reported (the presenter saves it and shows or hides both buttons at once)
+		internal void IntelButtonsOnlyWhenFocusedEdited(bool value)
+		{
+			this.IntelButtonsOnlyWhenFocused = value;
+			this.IntelButtonsOnlyWhenFocusedChanged?.Invoke(value);
+		}
 
 		/// <summary>The Intel item's canvas: page 05's whole window (test seam).</summary>
 		internal Canvas IntelCanvas => this._intelCanvas;
@@ -83,6 +106,7 @@ namespace EveOPreview.View
 			this._intelView.LinesChanged = this.RestIntelHeight;
 			this.ShowIntelCard();
 			this.ShowDotlanCard();
+			this.ShowIntelFocusBar();
 			this._intelView.SetHeld(this._intelHeld);
 			this.ShowItemCanvas();
 		}
@@ -93,14 +117,39 @@ namespace EveOPreview.View
 		{
 			page.IntelModeChanged = mode => this.IntelModeEdited(page, (IntelMode)mode);
 			page.IntelHotkeyChanged = this.IntelClipboardHotkeyEdited;
-			page.IntelResetClicked = () => this.IntelButtonPositionResetRequested?.Invoke();
 			page.IntelSizeChanged = this.IntelButtonScalePercentEdited;
 			page.DotlanModeChanged = mode => this.DotlanModeEdited(page, (IntelMode)mode);
 			page.DotlanPageChanged = index => this.DotlanButtonPageEdited(Windowless.Pages.IntelPage.PageAt(index));
 			page.DotlanSystemHotkeyChanged = this.DotlanSystemHotkeyEdited;
 			page.DotlanClipboardHotkeyChanged = this.DotlanClipboardHotkeyEdited;
-			page.DotlanResetClicked = () => this.DotlanButtonPositionResetRequested?.Invoke();
 			page.DotlanSizeChanged = this.DotlanButtonScalePercentEdited;
+			page.OnlyShowWhenFocusedChanged = this.IntelButtonsOnlyWhenFocusedEdited;
+			page.ResetPositionsClicked = this.IntelResetPositionsClicked;
+		}
+
+		// Reset positions (1263e): every button that is On goes onto its card's spawn slot, as each card's reset put it there (the presenter
+		// saves each place as a drag's end). The slots are told first, so the place is the slot the page shows now
+		private void IntelResetPositionsClicked()
+		{
+			this.TellIntelSlots();
+			if (MainForm.ModeOf(this._intelButtonEnabled, this._intelButtonHidden) == IntelMode.On)
+			{
+				this.IntelButtonPositionResetRequested?.Invoke();
+			}
+
+			if (MainForm.ModeOf(this._dotlanButtonEnabled, this._dotlanButtonHidden) == IntelMode.On)
+			{
+				this.DotlanButtonPositionResetRequested?.Invoke();
+			}
+		}
+
+		// The shared bar's box as the window keeps it, on every live page
+		private void ShowIntelFocusBar()
+		{
+			foreach (Windowless.Pages.IntelPage page in this.IntelPages)
+			{
+				page.SetOnlyShowWhenFocused(this._intelButtonsOnlyWhenFocused);
+			}
 		}
 
 		// The Intel page and the setup wizard's Step 6 while it shows: both show what the window keeps
@@ -184,13 +233,24 @@ namespace EveOPreview.View
 			this.FitIntelHeight();
 		}
 
-		// The spawn slots' centres on the screen while the Intel item shows them, null otherwise (MainForm.ShowIntelButtonSlot): a button
-		// standing on a slot follows it, and Reset position puts a button there (D13, D26). Told only when one changed
+		// The spawn slots' centres on the screen while the setup wizard's Step 6 or the Intel item shows them (the wizard's first: it is in
+		// front of the window), null otherwise (MainForm.ShowIntelButtonSlot): a button standing on a slot follows it, and Reset positions
+		// puts a button there (D13, D26). Told only when one changed
 		private void TellIntelSlots()
 		{
-			bool shown = this._intelView != null && this._shownMenuItem == SettingsShell.IntelItem && this._intelCanvas.Visible;
-			Point? intel = shown ? this.SlotCentreOnScreen(false) : null;
-			Point? dotlan = shown ? this.SlotCentreOnScreen(true) : null;
+			Point? intel = null;
+			Point? dotlan = null;
+			if (this._wizardIntel != null && this._wizard != null)
+			{
+				intel = MainForm.SlotCentreOnScreen(this._wizardIntel, this._wizard.Canvas, false);
+				dotlan = MainForm.SlotCentreOnScreen(this._wizardIntel, this._wizard.Canvas, true);
+			}
+			else if (this._intelView != null && this._shownMenuItem == SettingsShell.IntelItem && this._intelCanvas.Visible)
+			{
+				intel = MainForm.SlotCentreOnScreen(this._intelView, this._intelCanvas, false);
+				dotlan = MainForm.SlotCentreOnScreen(this._intelView, this._intelCanvas, true);
+			}
+
 			if (this._intelSlotsTold.Intel != intel)
 			{
 				this._intelSlotsTold.Intel = intel;
@@ -204,17 +264,17 @@ namespace EveOPreview.View
 			}
 		}
 
-		// A card's slot centre in screen px, or null while the page doesn't show it (Off, Hotkey only)
-		private Point? SlotCentreOnScreen(bool dotlan)
+		// A card's slot centre in screen px on the page's canvas, or null while the page doesn't show it (Off, Hotkey only)
+		private static Point? SlotCentreOnScreen(Windowless.Pages.IntelPage page, Canvas canvas, bool dotlan)
 		{
-			RectangleF? slot = this._intelView.SlotBounds(dotlan);
+			RectangleF? slot = page.SlotBounds(dotlan);
 			if (!slot.HasValue)
 			{
 				return null;
 			}
 
-			Rectangle device = this._intelCanvas.ToDevice(slot.Value);
-			return this._intelCanvas.PointToScreen(new Point(device.Left + (device.Width / 2), device.Top + (device.Height / 2)));
+			Rectangle device = canvas.ToDevice(slot.Value);
+			return canvas.PointToScreen(new Point(device.Left + (device.Width / 2), device.Top + (device.Height / 2)));
 		}
 
 		// D45b (item 30): while the Intel item is shown and its laid-out view is taller than the window (a refusal line), the window grows to

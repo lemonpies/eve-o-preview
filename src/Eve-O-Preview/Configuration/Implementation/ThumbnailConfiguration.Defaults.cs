@@ -211,6 +211,8 @@ namespace EveOPreview.Configuration.Implementation
 			this.DotlanClipboardHotkey = "";
 			// The intel button at its own 22 logical pixels; the Dotlan button's size is set nowhere here: unset, it is the intel button's
 			this.IntelButtonScalePercent = ThumbnailLimits.IntelButtonScalePercentDefault;
+			// Both buttons drawn only while an EVE client or EVE-O has the focus
+			this.IntelButtonsOnlyWhenFocused = true;
 
 			this.IconName = "";
 

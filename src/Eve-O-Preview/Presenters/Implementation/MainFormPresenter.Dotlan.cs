@@ -111,13 +111,14 @@ namespace EveOPreview.Presenters
 			this.ShowDotlanButton();
 		}
 
-		// The view is told the feature's state and the hide box's apart: off, or on and not drawn
+		// The view is told the feature's state and the hide box's apart: off, or on and not drawn (hidden, or kept off the screen for the
+		// focus, as the intel button's)
 		private void ShowDotlanButton()
 		{
 			if (this._dotlanButtonLive)
 			{
-				this.View.SetDotlanButton(this._configuration.DotlanButtonEnabled, this._configuration.DotlanButtonHidden, this._configuration.DotlanButtonLocation,
-					this._configuration.DotlanButtonScalePercent);
+				this.View.SetDotlanButton(this._configuration.DotlanButtonEnabled, this._configuration.DotlanButtonHidden || this.IntelButtonsHiddenForFocus,
+					this._configuration.DotlanButtonLocation, this._configuration.DotlanButtonScalePercent);
 			}
 		}
 
@@ -173,8 +174,8 @@ namespace EveOPreview.Presenters
 			await this._mediator.Send(new SaveConfiguration());
 		}
 
-		// The card's Reset position (the B9): onto the card's spawn slot (05 D26), saved as a drag saves where it ended; would the view have
-		// no place, the place of a button never placed
+		// The shared bar's Reset positions while the card is On (the B9; 1263e): onto the card's spawn slot (05 D26), saved as a drag saves
+		// where it ended; would the view have no place, the place of a button never placed
 		private async void ResetDotlanButtonLocation()
 		{
 			this._configuration.DotlanButtonLocation = this.View.DotlanButtonResetPlace(this._configuration.DotlanButtonScalePercent) ?? IntelButtonPlacement.Unplaced;

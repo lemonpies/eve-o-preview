@@ -8,8 +8,7 @@ namespace EveOPreview.View.Windowless
 {
 	/// <summary>
 	/// Elements another view draws, put on a built page: a line the page's view doesn't draw but one of its mock-up's other views does, shown
-	/// only in the state that draws it (05's "Hidden" beside Reset position in Hotkey only, excerpt-2; the capture refusal line under a key box,
-	/// T7; drawn in 01's excerpt-3). The donor's box is copied into the page's view where the page puts it, laid out in its flow (FloorFlow.Put:
+	/// only in the state that draws it (the capture refusal line under a key box, T7; drawn in 01's excerpt-3). The donor's box is copied into the page's view where the page puts it, laid out in its flow (FloorFlow.Put:
 	/// its parent makes room for it, the boxes above it too), and built as PageFromData builds the page's own elements; it starts hidden, giving
 	/// its room up (Canvas.HiddenNodes), until the page shows it
 	/// </summary>

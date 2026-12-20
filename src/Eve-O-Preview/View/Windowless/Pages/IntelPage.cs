@@ -24,9 +24,10 @@ namespace EveOPreview.View.Windowless.Pages
 
 	/// <summary>
 	/// The 05 Intel page's own rules (the hand half of page_code_gen.py's IntelPage, README 9.15): each card's mode on its bar and the states
-	/// the mode draws (Off: every row greyed, the Button size row with it, D29; Hotkey only: Reset position greyed with "Hidden" beside it,
-	/// excerpt-2, D30; On: the empty spawn slot and its hint, D14, D15), the sizes' "{0}%", the Page list's three entries (D21), the refusal
-	/// lines under the key boxes (T7, D44, D45: at most one per card), the bars' screen-reader names (D55)
+	/// the mode draws (Off: every row greyed, the Button size row with it, excerpt-1, D29; Hotkey only: the Button size row greyed, excerpt-2;
+	/// On: the empty spawn slot beside Button size, 1263e), the shared bar under both cards (1263e: its box and Reset positions greyed while
+	/// neither card is On), the Page list's three entries (D21), the refusal lines under the key boxes (T7, D44, D45: at most one per card),
+	/// the bars' screen-reader names (D55)
 	/// </summary>
 	internal sealed partial class IntelPage
 	{
@@ -80,7 +81,6 @@ namespace EveOPreview.View.Windowless.Pages
 				this._intelHotkeyKeyBox.Hotkey = paste;
 				this._intelSizeSlider.Position = sizePercent;
 			});
-			this.ShowSizes();
 			this.ShowStates();
 		}
 
@@ -95,8 +95,13 @@ namespace EveOPreview.View.Windowless.Pages
 				this._dotlanClipboardHotkeyKeyBox.Hotkey = clipboard;
 				this._dotlanSizeSlider.Position = sizePercent;
 			});
-			this.ShowSizes();
 			this.ShowStates();
+		}
+
+		/// <summary>The shared bar's box (1263e), as the presenter has it, without raising the page's Actions.</summary>
+		internal void SetOnlyShowWhenFocused(bool value)
+		{
+			this.Quietly(() => this._onlyShowWhenFocusedCheckBox.Checked = value);
 		}
 
 		/// <summary>
@@ -185,49 +190,47 @@ namespace EveOPreview.View.Windowless.Pages
 		}
 
 		/// <summary>
-		/// The states each card's mode draws (D29, D30, D15): Off greys every row, the Button size row and its slider included; Hotkey only greys
-		/// Reset position and shows "Hidden" beside it; Off and Hotkey only hide the spawn slot and its hint, which On shows. The window calls it
-		/// before it hands a mode on, so the slot's place is the new mode's
+		/// The states the cards' bars show now (ShowModes). The window calls it before it hands a mode on, so the slot's place is the new mode's
 		/// </summary>
 		internal void ShowStates()
 		{
-			foreach (Card card in new[] { this._intel, this._dotlan })
+			this.ShowModes(this.IntelMode, this.DotlanMode);
+		}
+
+		/// <summary>
+		/// The states each card's mode draws: Off greys every row, the Button size row and its slider included (excerpt-1, D29); Hotkey only
+		/// greys the Button size row (excerpt-2); On shows the spawn slot beside Button size, which Off and Hotkey only hide (1263e). The shared
+		/// bar's box and Reset positions are greyed while neither card is On, and take the clicks while either is (1263e)
+		/// </summary>
+		internal void ShowModes(IntelMode intel, IntelMode dotlan)
+		{
+			foreach ((Card card, IntelMode mode) in new[] { (this._intel, intel), (this._dotlan, dotlan) })
 			{
-				IntelMode mode = (IntelMode)card.Bar.SelectedIndex;
 				foreach (string row in card.Rows)
 				{
-					bool enabled = mode == IntelMode.On || (mode == IntelMode.HotkeyOnly && row != card.ResetRow);
+					bool enabled = mode == IntelMode.On || (mode == IntelMode.HotkeyOnly && row != card.SizeRow);
 					this.EnableRow(row, enabled);
 				}
 
 				card.Slot.Visible = mode == IntelMode.On;
-				card.Hint.Visible = mode == IntelMode.On;
-				card.Hidden.Visible = mode == IntelMode.HotkeyOnly;
 			}
-		}
 
-		// The sizes' "{0}%" (1200f20674) from their sliders
-		private void ShowSizes()
-		{
-			foreach (Card card in new[] { this._intel, this._dotlan })
-			{
-				this.Canvas.SetNodeText(card.SizeValue, this.Row("1200f20674", card.Size.Position.ToString(System.Globalization.CultureInfo.InvariantCulture)));
-			}
+			bool anyOn = intel == IntelMode.On || dotlan == IntelMode.On;
+			this._onlyShowWhenFocusedCheckBox.Enabled = anyOn;
+			this._resetPositionsButton.Enabled = anyOn;
 		}
 
 		private partial void Bound()
 		{
-			this._intel = new Card(this._intelModeSegmented, new[] { "frow#0", "frow#1", "frow#2" }, "frow#1", this._intelSizeSlider, "sl-val#0")
+			this._intel = new Card(new[] { "frow#0", "frow#1" }, "frow#1")
 			{
 				Slot = this.Find<Element>("spawn-slot#0"),
-				SlotIcon = this.Find<Element>("svg#11"),
-				Hint = this.Find<Element>("hint.mut:94a45dcf2f#0"),
+				SlotIcon = this.Find<Element>("svg#10"),
 			};
-			this._dotlan = new Card(this._dotlanModeSegmented, new[] { "frow#3", "frow#4", "frow#5", "frow#6", "frow#7" }, "frow#6", this._dotlanSizeSlider, "sl-val#1")
+			this._dotlan = new Card(new[] { "frow#2", "frow#3", "frow#4", "frow#5" }, "frow#5")
 			{
 				Slot = this.Find<Element>("spawn-slot#1"),
-				SlotIcon = this.Find<Element>("svg#14"),
-				Hint = this.Find<Element>("hint.mut:94a45dcf2f#1"),
+				SlotIcon = this.Find<Element>("svg#12"),
 			};
 
 			// The bars: Off in its Off look while chosen (excerpt-1), named for a screen reader by their approved rows (D55)
@@ -245,7 +248,6 @@ namespace EveOPreview.View.Windowless.Pages
 					slider.Minimum = ThumbnailLimits.IntelButtonScalePercentMin;
 					slider.SmallStep = ThumbnailLimits.IntelButtonScalePercentStep;
 				});
-				slider.PositionChanged += (sender, e) => this.ShowSizes();
 			}
 
 			// The Page list: its three entries in the canvas's language (D21)
@@ -260,22 +262,17 @@ namespace EveOPreview.View.Windowless.Pages
 			this.TakeDisabledLooks();
 			this._intelModeSegmented.SelectionChanged += (sender, e) => this.ShowStates();
 			this._dotlanModeSegmented.SelectionChanged += (sender, e) => this.ShowStates();
-			this.ShowSizes();
 			this.ShowStates();
 		}
 
-		// "Hidden" beside each Reset position (excerpt-2's hint.mut:d4c2792a72, D18, D26) and the refusal lines under the key boxes (01's
-		// excerpt-3, T7): put on the page hidden (PageFromData.Attach), shown by the states that draw them
+		// The refusal lines under the key boxes (01's excerpt-3, T7): put on the page hidden (PageFromData.Attach), shown by the states that
+		// draw them
 		private void AttachStateLines()
 		{
-			ElementData hidden = IntelPage.Data.View("excerpt-2").Elements.First(e => e.Key == "hint.mut:d4c2792a72");
-			this._intel.Hidden = PageFromData.Attach(this.Canvas, this.Built, hidden, "fv#1", "btn@a0756961de#0");
-			this._dotlan.Hidden = PageFromData.Attach(this.Canvas, this.Built, hidden, "fv#5", "btn@a0756961de#1");
-
 			ElementData line = IntelPage.RefusalLine;
 			this._intel.Keys.Add(this.NewKeyRow(IntelHotkeyBox.Paste, this._intelHotkeyKeyBox, PageFromData.Attach(this.Canvas, this.Built, line, "ctrl-col#0", "frow#0")));
-			this._dotlan.Keys.Add(this.NewKeyRow(IntelHotkeyBox.CurrentSystem, this._dotlanSystemHotkeyKeyBox, PageFromData.Attach(this.Canvas, this.Built, line, "ctrl-col#1", "frow#4")));
-			this._dotlan.Keys.Add(this.NewKeyRow(IntelHotkeyBox.CopiedName, this._dotlanClipboardHotkeyKeyBox, PageFromData.Attach(this.Canvas, this.Built, line, "ctrl-col#1", "frow#5")));
+			this._dotlan.Keys.Add(this.NewKeyRow(IntelHotkeyBox.CurrentSystem, this._dotlanSystemHotkeyKeyBox, PageFromData.Attach(this.Canvas, this.Built, line, "ctrl-col#1", "frow#3")));
+			this._dotlan.Keys.Add(this.NewKeyRow(IntelHotkeyBox.CopiedName, this._dotlanClipboardHotkeyKeyBox, PageFromData.Attach(this.Canvas, this.Built, line, "ctrl-col#1", "frow#4")));
 		}
 
 		// A key box with its line: a capture started on it clears its card's capture refusal (D44), and a refused left or right mouse
@@ -296,23 +293,23 @@ namespace EveOPreview.View.Windowless.Pages
 		}
 
 		// The disabled looks the states draw: the rows' labels in .frow.dis .fl's colour (excerpt-1, the same on every row of both cards, as
-		// item 30 approved for the Dotlan card), and both Reset position buttons in excerpt-2's btn.dis (item 30)
+		// item 30 approved for the Dotlan card), and Reset positions in the specimen's btn.dis
 		private void TakeDisabledLooks()
 		{
 			PageFromData.TakeDisabledLooks(this.Canvas, this.Built, IntelPage.Data.View("excerpt-1"));
-			Token? ink = ((LabelElement)this.Built.Elements["fl:e659cdd9f0"]).DisabledInk;
+			Token? ink = ((LabelElement)this.Built.Elements["fl:e659cdd9f0#0"]).DisabledInk;
 			foreach (LabelElement label in this._intel.Rows.Concat(this._dotlan.Rows).SelectMany(this.RowElements).OfType<LabelElement>()
 				.Where(l => l.Name.StartsWith("fl:", StringComparison.Ordinal)))
 			{
 				label.DisabledInk = ink;
 			}
 
-			ElementData greyed = IntelPage.Data.View("excerpt-2").Elements.First(e => e.Key == "btn@d4c2792a72");
-			PageFromData.TakeDisabledLook(this._intelResetButton, greyed);
-			PageFromData.TakeDisabledLook(this._dotlanResetButton, greyed);
+			ViewData specimen = IntelPage.Data.View("specimen");
+			ElementData greyed = specimen.Elements.First(e => e.Kind == nameof(ElementKind.Button) && e.State == nameof(ElementStates.Disabled));
+			PageFromData.TakeDisabledLook(this._resetPositionsButton, greyed);
 
 			// the Page list greyed in the specimen's .cmb.dis look (the page wins over 00-shared)
-			ElementData greyedList = IntelPage.Data.View("specimen").Elements.First(e => e.Kind == nameof(ElementKind.DropDown) && e.State == nameof(ElementStates.Disabled));
+			ElementData greyedList = specimen.Elements.First(e => e.Kind == nameof(ElementKind.DropDown) && e.State == nameof(ElementStates.Disabled));
 			PageFromData.TakeDisabledLook(this._dotlanPageDropDown, greyedList);
 		}
 
@@ -401,32 +398,20 @@ namespace EveOPreview.View.Windowless.Pages
 		// A card's parts the states change
 		private sealed class Card
 		{
-			internal Card(SegmentedElement bar, string[] rows, string resetRow, SliderElement size, string sizeValue)
+			internal Card(string[] rows, string sizeRow)
 			{
-				this.Bar = bar;
 				this.Rows = rows;
-				this.ResetRow = resetRow;
-				this.Size = size;
-				this.SizeValue = sizeValue;
+				this.SizeRow = sizeRow;
 			}
-
-			internal SegmentedElement Bar { get; }
 
 			internal string[] Rows { get; }
 
-			internal string ResetRow { get; }
-
-			internal SliderElement Size { get; }
-
-			internal string SizeValue { get; }
+			// The Button size row, which Hotkey only greys (excerpt-2)
+			internal string SizeRow { get; }
 
 			internal Element Slot { get; set; }
 
 			internal Element SlotIcon { get; set; }
-
-			internal Element Hint { get; set; }
-
-			internal Element Hidden { get; set; }
 
 			internal List<KeyRow> Keys { get; } = new List<KeyRow>();
 

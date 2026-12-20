@@ -22,11 +22,10 @@ namespace EveOPreview.View
 		public int ScalePercent { get; }
 	}
 
-	// where the floating intel and Dotlan buttons stand, the B9 and looks2 s5-C2 (option A). Reset position, and switching a button on while
+	// where the floating intel and Dotlan buttons stand, the B9 and looks2 s5-C2 (option A). Reset positions, and switching a button on while
 	// it was never placed, put it on its card's spawn slot and save that place as a drag saves where it ended: the spawn slot the drawn Intel
-	// page shows beside Reset position (05 D13, D26: the slot shows whenever Reset position can be clicked, so the old cards' place beside the
-	// reset button went with them). A button standing on a slot the page shows is the drawn 26 px whatever its size; dragged off it, or once
-	// no page shows the slot, it takes its own size about its centre
+	// page shows beside its card's Button size while the card is On (05 D13, D26; 1263e). A button standing on a slot the page shows is the
+	// drawn 26 px whatever its size; dragged off it, or once no page shows the slot, it takes its own size about its centre
 	public partial class MainForm
 	{
 
@@ -64,7 +63,7 @@ namespace EveOPreview.View
 			return place;
 		}
 
-		// Next to Reset position at a size: centred on the slot the open page shows; null while it shows none. The size is the window's, at
+		// On the spawn slot at a size: centred on the slot the open page shows; null while it shows none. The size is the window's, at
 		// its DPI, or at the settings window's while it was never made
 		private Point? FloatingButtonResetPlace(IntelButtonForm window, int scalePercent, Point? slotCentre)
 		{

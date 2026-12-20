@@ -173,6 +173,8 @@ namespace EveOPreview.Configuration
 		// a Ctrl+click the clipboard's
 		string DotlanSystemHotkey { get; set; }
 		string DotlanClipboardHotkey { get; set; }
+		// both buttons drawn only while an EVE client or EVE-O has the focus; drawn whatever has it when off
+		bool IntelButtonsOnlyWhenFocused { get; set; }
 
 		string IconName { get; set; }
 

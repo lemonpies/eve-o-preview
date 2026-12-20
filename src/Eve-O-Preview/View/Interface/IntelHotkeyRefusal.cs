@@ -1,6 +1,6 @@
 namespace EveOPreview.View
 {
-	/// <summary>The 05 Intel page's three key boxes: the Intel card's Paste hotkey, the Dotlan card's Current system and Copied name hotkeys</summary>
+	/// <summary>The 05 Intel page's three key boxes: the Intel card's Paste hotkey, the Dotlan card's Current system and Paste hotkeys</summary>
 	public enum IntelHotkeyBox
 	{
 		Paste,
