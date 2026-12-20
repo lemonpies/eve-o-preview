@@ -116,8 +116,8 @@ namespace EveOPreview.View.Windowless
 			}
 		}
 
-		/// <summary>Shows previews of a size on a monitor of a size, as many as asked (as fit).</summary>
-		public void Show(Size monitor, Size preview, int count)
+		/// <summary>Sets previews of a size on a monitor of a size, as many as asked (as fit).</summary>
+		public void Set(Size monitor, Size preview, int count)
 		{
 			this._monitor = monitor;
 			this._preview = preview;

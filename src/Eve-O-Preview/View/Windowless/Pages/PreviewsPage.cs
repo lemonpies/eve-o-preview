@@ -113,7 +113,7 @@ namespace EveOPreview.View.Windowless.Pages
 				box.Add(this._monitorPreviews);
 			}
 
-			this._monitorPreviews.Show(monitor, preview, count);
+			this._monitorPreviews.Set(monitor, preview, count);
 			if (this.Built.Elements.TryGetValue(PreviewsPage.CoverageCaption, out Element caption))
 			{
 				caption.Visible = false;
