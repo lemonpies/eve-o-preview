@@ -354,6 +354,9 @@ namespace EveOPreview.View
 			{
 				this.IconName = iconId;
 				this.OptionChanged_Handler(this, EventArgs.Empty);
+				// The list's colour square and the icon box show the pick at once, whatever the save pushed back meanwhile
+				this.SetProfileIcon(name, iconId);
+				this.ShowProfiles();
 				return;
 			}
 

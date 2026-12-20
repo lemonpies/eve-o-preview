@@ -2,6 +2,7 @@ using EveOPreview.Configuration;
 using EveOPreview.Configuration.Implementation;
 using EveOPreview.Configuration.Import;
 using EveOPreview.View;
+using EveOPreview.View.Windowless.Pages;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -95,6 +96,9 @@ namespace EveOPreview.Presenters
 
 			List<string> importedNames = new List<string>();
 			List<string> notSavedNames = new List<string>();
+			// The icons the profiles there show, then each saved import's: a profile that names no colour takes one they show least
+			// (ProfilesPage.ImportedIcon), so two profiles imported without one never both come in grey
+			List<string> usedIcons = this._configurationStorage.GetProfileNames().Select(name => this._configurationStorage.GetProfileIcon(name)).ToList();
 
 			if (choice.SelectedProfiles != null)
 			{
@@ -103,9 +107,11 @@ namespace EveOPreview.Presenters
 					ProfileImportReport profileReport = report.GetReportForProfile(sourceProfileName);
 					string targetName = this.MakeUniqueProfileName(sourceProfileName);
 					ThumbnailConfiguration importedConfig = profileReport.CreateConfiguration(choice.EnabledSections);
+					importedConfig.IconName = ProfilesPage.ImportedIcon(importedConfig.IconName, usedIcons);
 					string createdName = this._configurationStorage.ImportProfile(path, importedConfig, targetName);
 					if (createdName != null)
 					{
+						usedIcons.Add(importedConfig.IconName);
 						importedNames.Add(createdName);
 						ProfileImportLog.Write(path, createdName, profileReport.KeptCount, profileReport.ChangedCount, profileReport.DroppedCount, "imported");
 					}
@@ -118,6 +124,7 @@ namespace EveOPreview.Presenters
 			else
 			{
 				ThumbnailConfiguration importedConfig = report.CreateConfiguration(choice.EnabledSections);
+				importedConfig.IconName = ProfilesPage.ImportedIcon(importedConfig.IconName, usedIcons);
 				string targetName = !string.IsNullOrWhiteSpace(choice.TargetProfileName)
 					? choice.TargetProfileName
 					: candidateName;
