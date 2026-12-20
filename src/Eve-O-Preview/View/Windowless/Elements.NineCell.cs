@@ -70,6 +70,7 @@ namespace EveOPreview.View.Windowless
 		private readonly Dictionary<Element, NinePart> _kinds = new Dictionary<Element, NinePart>();
 		private readonly Dictionary<Element, Point> _cells = new Dictionary<Element, Point>();
 		private readonly List<Element> _order = new List<Element>();
+		private (Size Size, BleedLook Look, bool Pulse, Bitmap Picture)? _glow;
 
 		/// <summary>A canvas with a border of a width all round (the record's 4 px): its cells are inside it.</summary>
 		public NineCellElement(string name, float border)
@@ -294,12 +295,28 @@ namespace EveOPreview.View.Windowless
 			(BleedLook look, bool pulse, double level) = this.Bleed.Value;
 			PaintState state = context.Save();
 			context.Move(device.X, device.Y);
-			using (Bitmap glow = GlowPicture.Make(device.Size, look, pulse))
+			GlowPicture.Draw(context.Graphics, this.GlowOf(device.Size, look, pulse), level);
+			context.Restore(state);
+		}
+
+		// The glow's picture at a size, made once for a look and kept while only the pulse's level changes (each step of the Dummy's pulse
+		// draws the same picture at another alpha, as the preview's glow window changes only its constant alpha)
+		private Bitmap GlowOf(Size size, BleedLook look, bool pulse)
+		{
+			if (this._glow == null || this._glow.Value.Size != size || !this._glow.Value.Look.Equals(look) || this._glow.Value.Pulse != pulse)
 			{
-				GlowPicture.Draw(context.Graphics, glow, level);
+				this._glow?.Picture.Dispose();
+				this._glow = (size, look, pulse, GlowPicture.Make(size, look, pulse));
 			}
 
-			context.Restore(state);
+			return this._glow.Value.Picture;
+		}
+
+		protected override void Detached()
+		{
+			this._glow?.Picture.Dispose();
+			this._glow = null;
+			base.Detached();
 		}
 
 		// Where the part was: a label as .dprev-ghost (its dashed border and text in the ghost's orange, no outline), a box part faded with its

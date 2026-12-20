@@ -34,10 +34,12 @@ namespace EveOPreview.View
 				this.ShowPreviewsMarkers();
 				this.ShowDummyPlaces(this._previewsTabs?.Dummy);
 				this.ShowDummyPlaces(this._wizardDummy);
+				this.ShowDummyChips();
 			}
 		}
 
-		// A change of the choices by the player: the window's copy takes it and the presenter gets the whole set
+		// A change of the choices by the player: the window's copy takes it, the open Dummy shows its bleeds in their new look, and the
+		// presenter gets the whole set
 		internal void GameLogChoicesEdited(Action<GameLogChoices> change)
 		{
 			GameLogChoices edited = this._gameLogChoices.Copy();
@@ -46,6 +48,7 @@ namespace EveOPreview.View
 			this._gameLogChoices = edited;
 			this.ShowPreviewsValues();
 			this.ShowPreviewsMarkers();
+			this.ShowDummyChips();
 			this.GameLogChoicesChanged?.Invoke(edited.Copy());
 		}
 

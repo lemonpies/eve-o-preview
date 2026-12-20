@@ -116,15 +116,46 @@ namespace EveOPreview.View
 			int opacity = Math.Max(ThumbnailLimits.OpacityMin, Math.Min(ThumbnailLimits.OpacityMax, ThumbnailLimits.OpacityPercentOf(this._thumbnailOpacity)));
 			page.SetSlider("sl@f0fa69f38b", ThumbnailLimits.OpacityMin, ThumbnailLimits.OpacityMax, opacity);
 			page.Canvas.SetNodeText("sl-val", page.Row(PreviewsPage.OpacityValueRow, opacity.ToString(CultureInfo.CurrentCulture)));
-			Size monitor = monitors.Count > 0 ? new Size(monitors[0].Width, monitors[0].Height) : (Screen.PrimaryScreen?.Bounds.Size ?? new Size(1920, 1080));
-			int percent = PreviewShapes.CoveragePercent(Math.Max(1, this.RunningClientCount()), this._thumbnailSize, monitor);
-			page.Canvas.SetNodeText("mon-cap:bec64192ad", page.Row(PreviewsPage.CoverageRow, percent.ToString(CultureInfo.CurrentCulture)));
+			this.ShowMonitorPreviews(page, monitors);
 		}
 
-		// The EVE clients running now that show a preview: what the coverage caption counts. A client that is open is counted once
-		internal int RunningClientCount()
+		/// <summary>The previews the monitor box shows when no cycle group has members (the 7 to 13: 9).</summary>
+		internal const int MonitorPreviewsWithoutGroups = 9;
+
+		// The monitor box of each Preview settings page shown again: the cycle groups' members changed
+		private void ShowMonitorPreviews()
 		{
-			return this._characterRows.Count(row => row.IsOpen && !row.HidePreview && (row.Kind != KnownCharacterKind.OtherProgram));
+			if (!this.PreviewsSettingsPages.Any())
+			{
+				return;
+			}
+
+			IReadOnlyList<PreviewShape> monitors = this.PreviewMonitorShapes();
+			foreach (PreviewsPage page in this.PreviewsSettingsPages)
+			{
+				this.ShowMonitorPreviews(page, monitors);
+			}
+		}
+
+		// The monitor box: the previews at the size chosen (Shape and Size) on the main monitor, as many as the largest cycle group has
+		// members (9 with none), where the coverage caption stood
+		private void ShowMonitorPreviews(PreviewsPage page, IReadOnlyList<PreviewShape> monitors)
+		{
+			Size monitor = monitors.Count > 0 ? new Size(monitors[0].Width, monitors[0].Height) : (Screen.PrimaryScreen?.Bounds.Size ?? new Size(1920, 1080));
+			page.ShowMonitorPreviews(monitor, this._thumbnailSize, this.MonitorPreviewCount());
+		}
+
+		// The previews the monitor box shows: the members of the cycle group that has the most (the login screens' shared "EVE" is no
+		// member), else MonitorPreviewsWithoutGroups
+		internal int MonitorPreviewCount()
+		{
+			IReadOnlyList<string> names = this._cycleGroupNames ?? Array.Empty<string>();
+			List<CharacterRow> rows = (this._characterRows ?? Array.Empty<CharacterRow>()).Where(r => r.Kind != KnownCharacterKind.LoginScreens).ToList();
+			int largest = Enumerable.Range(0, names.Count)
+				.Select(group => rows.Count(r => group < r.CycleGroupPositions.Count && r.CycleGroupPositions[group] > 0))
+				.DefaultIfEmpty(0)
+				.Max();
+			return largest > 0 ? largest : MainForm.MonitorPreviewsWithoutGroups;
 		}
 
 		private void BindPreviewsSize(PreviewsPage page)
