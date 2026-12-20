@@ -7,8 +7,8 @@ namespace EveOPreview.View
 {
 	public partial interface IMainFormView
 	{
-		// The Intel page's Dotlan button card: the feature's switch (the mode bar's Off, 05 D20), the Page list, an edit of each, and its Reset
-		// position button
+		// The Intel page's Dotlan button card: the feature's switch (the mode bar's Off, 05 D20), the Page list, an edit of each, and its reset
+		// onto its spawn slot (the shared bar's Reset positions while the card is On, 1263e)
 		bool DotlanButtonEnabled { get; set; }
 		DotlanPage DotlanButtonPage { get; set; }
 		Action<bool> DotlanButtonEnabledChanged { get; set; }

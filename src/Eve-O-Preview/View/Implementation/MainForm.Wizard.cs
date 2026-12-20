@@ -108,6 +108,9 @@ namespace EveOPreview.View
 			wizard.NextClicked = this.WizardNextClicked;
 			wizard.Finished = this.FinishWizard;
 			wizard.Left = () => wizard.Dialog.Close();
+			// Step 6's spawn slots follow its layout and the wizard's moves, as the Intel item's follow the window's (1263e)
+			wizard.Canvas.LayoutDone += (sender, e) => this.TellIntelSlots();
+			wizard.Dialog.Move += (sender, e) => this.TellIntelSlots();
 			this._wizard = wizard;
 			wizard.ShowFirst();
 			return wizard;
@@ -209,8 +212,11 @@ namespace EveOPreview.View
 					intel.DrawSlotsEmpty();
 					this.ShowIntelCard();
 					this.ShowDotlanCard();
+					this.ShowIntelFocusBar();
 					intel.SetHeld(this._intelHeld);
 					this.BindWizardLogin(wizard);
+					// the step's spawn slots are the ones Reset positions and a first switch-on put a button on (1263e)
+					this.TellIntelSlots();
 					break;
 				case SetupWizardDonePage done:
 					this.ShowWizardDone(done);
@@ -234,6 +240,8 @@ namespace EveOPreview.View
 			this._wizardPreviews = null;
 			this._wizardMarkers = null;
 			this._wizardIntel = null;
+			// Step 6's spawn slots go with it: the Intel item's again, where it shows them
+			this.TellIntelSlots();
 			// Step 4 edits the General page's settings: the page behind the wizard shows them as they are now
 			if (step == SetupWizardWindow.Step.Switching)
 			{

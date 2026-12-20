@@ -7,11 +7,15 @@ namespace EveOPreview.View
 {
 	public partial interface IMainFormView
 	{
-		// The Intel page's Intel button card: the feature's switch (the mode bar's Off, 05 D9) and an edit of it, and its Reset position
-		// button
+		// The Intel page's Intel button card: the feature's switch (the mode bar's Off, 05 D9) and an edit of it, and its reset onto its spawn
+		// slot (the shared bar's Reset positions while the card is On, 1263e)
 		bool IntelButtonEnabled { get; set; }
 		Action<bool> IntelButtonEnabledChanged { get; set; }
 		Action IntelButtonPositionResetRequested { get; set; }
+
+		// The shared bar's box under both cards (1263e), and an edit of it: both buttons drawn only while an EVE client or EVE-O has the focus
+		bool IntelButtonsOnlyWhenFocused { get; set; }
+		Action<bool> IntelButtonsOnlyWhenFocusedChanged { get; set; }
 
 		// where the button goes when it is put on its card's spawn slot (its reset, and switching it on while it was never placed), at a size
 		// in percent: its window's top-left, on a work area, saved as a drag's end is. Centred on the spawn slot of the open page that shows

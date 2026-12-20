@@ -444,6 +444,10 @@ namespace EveOPreview.Configuration.Implementation
 
 		public bool ShouldSerializeDotlanButtonScalePercent() => this.DotlanButtonScalePercent != this.IntelButtonScalePercent;
 
+		// Both buttons drawn only while an EVE client or EVE-O has the focus (the Intel page's shared bar): on by default, written only when off
+		[JsonProperty(Order = 5011, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
+		public bool IntelButtonsOnlyWhenFocused { get; set; }
+
 		[JsonProperty(Order = 2028,DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
 		public bool GameLogSystemName { get; set; }
 		[JsonProperty(Order = 2065, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]

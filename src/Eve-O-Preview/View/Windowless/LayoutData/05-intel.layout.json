@@ -2,7 +2,7 @@
  "format": 1,
  "page": "05-intel",
  "source": "05-intel-redesign.html",
- "sha256": "25fccc249582c63147557a3e65c37fcd76127912f8f217fc307931aee1ce14dc",
+ "sha256": "f4648a781e9abdaab0cf27a07dc395f6a381e599c9fcfc45613cf4be785f9d48",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -995,7 +995,7 @@
           "id": "host-inner",
           "kind": "Box",
           "layout": "column",
-          "box": [135, 45, 786, 475.66],
+          "box": [135, 45, 786, 451.59],
           "pw": [0, 0, 94, 0.0],
           "ph": [0, 0, 0, 0.0],
           "row": ".host-inner",
@@ -1011,7 +1011,7 @@
             "id": "card#0",
             "kind": "Box",
             "layout": "column",
-            "box": [135, 45, 786, 198.33],
+            "box": [135, 45, 786, 175.59],
             "pw": [0, 0, 94, 0.0],
             "ph": [0, 0, 0, 0.0],
             "cls": "card",
@@ -1089,7 +1089,7 @@
               "id": "card-split#0",
               "kind": "Box",
               "layout": "row",
-              "box": [146, 82, 764, 150.33],
+              "box": [146, 82, 764, 127.59],
               "pw": [0, 0, 94, 0.0],
               "ph": [0, 0, 0, 0.0],
               "row": ".card .card-split",
@@ -1103,7 +1103,7 @@
                 "id": "ctrl-col#0",
                 "kind": "Box",
                 "layout": "column",
-                "box": [146, 82, 332, 150.33],
+                "box": [146, 82, 332, 127.59],
                 "pw": [0, 0, 0, 0.0],
                 "ph": [0, 0, 0, 0.0],
                 "row": ".card .ctrl-col",
@@ -1322,8 +1322,8 @@
                   "minH": "24px",
                   "children": [
                    {
-                    "name": "fl:e659cdd9f0",
-                    "id": "fl:e659cdd9f0",
+                    "name": "fl:e659cdd9f0#0",
+                    "id": "fl:e659cdd9f0#0",
                     "kind": "Label",
                     "layout": "text",
                     "box": [146, 128.28, 132, 13.42],
@@ -1380,7 +1380,7 @@
                     "children": [
                      {
                       "name": "keybox#0",
-                      "id": "keybox@e659cdd9f0",
+                      "id": "keybox@e659cdd9f0#0",
                       "kind": "KeyBox",
                       "layout": "row",
                       "box": [286, 124, 164, 22],
@@ -1479,250 +1479,11 @@
                   "minH": "24px",
                   "children": [
                    {
-                    "name": "fl:a0756961de#0",
-                    "id": "fl:a0756961de#0",
-                    "kind": "Label",
-                    "layout": "text",
-                    "box": [146, 161.28, 132, 13.42],
-                    "pw": [0, 0.0, 0, 0.0],
-                    "ph": [0, 0.0, 0, 0.0],
-                    "row": ".frow .fl",
-                    "cls": "fl",
-                    "specW": "132px",
-                    "tokens": {
-                     "text": "FormLabel"
-                    },
-                    "text": {
-                     "key": "a0756961de",
-                     "src": "Floating button",
-                     "en": "Floating button",
-                     "sample": false,
-                     "role": "Body",
-                     "lineHeight": 13.42,
-                     "lines": [
-                      [146, 161.28, 223.2, 174.28]
-                     ],
-                     "maxContent": 77.2,
-                     "ellipsis": false,
-                     "whiteSpace": "nowrap",
-                     "align": "start",
-                     "flex": false,
-                     "runs": [],
-                     "mode": "line",
-                     "font": {
-                      "px": 11.67,
-                      "weight": 400,
-                      "family": "Microsoft Sans Serif"
-                     },
-                     "locale": "Windowless.t.a0756961de",
-                     "anchor": "left"
-                    },
-                    "growth": "D1",
-                    "group": "card#0:fl"
-                   },
-                   {
-                    "name": "fv#1",
-                    "id": "fv#1",
-                    "kind": "Box",
-                    "layout": "row",
-                    "box": [286, 153, 192, 30],
-                    "pw": [0, 0, 0, 0],
-                    "ph": [0, 0, 0, 0],
-                    "row": ".frow .fv",
-                    "cls": "fv",
-                    "gap": [6, 6],
-                    "justify": "normal",
-                    "align": "center",
-                    "grow": 1,
-                    "children": [
-                     {
-                      "name": "btn#0",
-                      "id": "btn@a0756961de#0",
-                      "kind": "Button",
-                      "layout": "row",
-                      "box": [286, 156, 109.95, 24],
-                      "pw": [0, 0, 0.0, 0],
-                      "ph": [0, 0, 0.0, 0],
-                      "row": ".btn",
-                      "style": "Normal",
-                      "cls": "btn",
-                      "pad": [0, 9, 0, 9],
-                      "border": [1, 1, 1, 1],
-                      "gap": [5, 5],
-                      "radius": [5, 5, 5, 5],
-                      "justify": "center",
-                      "align": "center",
-                      "specH": "24px",
-                      "tokens": {
-                       "fill": "ButtonBack",
-                       "border": "ButtonBorder"
-                      },
-                      "interactive": true,
-                      "children": [
-                       {
-                        "name": "svg#10",
-                        "id": "svg#10",
-                        "kind": "Icon",
-                        "layout": "icon",
-                        "box": [296, 162.5, 11, 11],
-                        "pw": [0, 0.0, 0, 0],
-                        "ph": [0, 0.0, 0, 0],
-                        "specW": "11px",
-                        "specH": "11px",
-                        "clip": true,
-                        "icon": "Reset",
-                        "tokens": {
-                         "text": "ButtonText"
-                        },
-                        "drawnBy": "btn#0"
-                       },
-                       {
-                        "name": "span:9f6a8a5da4#0",
-                        "id": "span:9f6a8a5da4#0",
-                        "kind": "Label",
-                        "layout": "text",
-                        "box": [312, 161.28, 73.95, 13.42],
-                        "pw": [0, 0.0, 0.0, 0.0],
-                        "ph": [0, 0.0, 0.0, 0.0],
-                        "tokens": {
-                         "text": "ButtonText"
-                        },
-                        "drawnBy": "btn#0",
-                        "text": {
-                         "key": "9f6a8a5da4",
-                         "src": "Reset position",
-                         "en": "Reset position",
-                         "sample": false,
-                         "role": "Body",
-                         "lineHeight": 13.42,
-                         "lines": [
-                          [312, 161.28, 385.95, 174.28]
-                         ],
-                         "maxContent": 73.95,
-                         "ellipsis": false,
-                         "whiteSpace": "nowrap",
-                         "align": "start",
-                         "flex": false,
-                         "runs": [],
-                         "mode": "line",
-                         "font": {
-                          "px": 11.67,
-                          "weight": 400,
-                          "family": "Microsoft Sans Serif"
-                         },
-                         "locale": "Windowless.t.9f6a8a5da4",
-                         "anchor": "centre"
-                        },
-                        "growth": "right"
-                       }
-                      ]
-                     },
-                     {
-                      "name": "spawn-slot#0",
-                      "id": "spawn-slot#0",
-                      "kind": "Box",
-                      "layout": "row",
-                      "box": [401.95, 153, 30, 30],
-                      "pw": [0.0, 0, 0, 0],
-                      "ph": [0.0, 0, 0, 0],
-                      "row": ".fv .spawn-slot",
-                      "cls": "spawn-slot",
-                      "border": [1, 1, 1, 1],
-                      "radius": [5, 5, 5, 5],
-                      "justify": "center",
-                      "align": "center",
-                      "specW": "30px",
-                      "specH": "30px",
-                      "tokens": {
-                       "fill": "GeneralFvSpawnSlotBack",
-                       "border": "GeneralFvSpawnSlotBorder"
-                      },
-                      "borderStyle": "dashed",
-                      "children": [
-                       {
-                        "name": "svg#11",
-                        "id": "svg#11",
-                        "kind": "Icon",
-                        "layout": "icon",
-                        "box": [405.95, 157, 22, 22],
-                        "pw": [0.0, 0, 0, 0],
-                        "ph": [0.0, 0, 0, 0],
-                        "specW": "22px",
-                        "specH": "22px",
-                        "clip": true,
-                        "icon": "IntelButton",
-                        "tokens": {
-                         "text": "InputText"
-                        }
-                       }
-                      ]
-                     }
-                    ]
-                   }
-                  ]
-                 },
-                 {
-                  "name": "hint.mut:94a45dcf2f#0",
-                  "id": "hint.mut:94a45dcf2f#0",
-                  "kind": "Label",
-                  "layout": "text",
-                  "box": [146, 189, 332, 13.33],
-                  "pw": [0, 0, 0, 0.0],
-                  "ph": [0, 0, 0, 0.0],
-                  "row": ".ctrl-col .hint.mut",
-                  "cls": "hint mut",
-                  "pad": [0, 0, 0, 140],
-                  "tokens": {
-                   "text": "GeneralCtrlColHintMutText"
-                  },
-                  "text": {
-                   "key": "94a45dcf2f",
-                   "src": "Reset spawns the button right next to it.",
-                   "en": "Reset spawns the button right next to it.",
-                   "sample": false,
-                   "role": "Small",
-                   "lineHeight": 13.34,
-                   "lines": [
-                    [286, 189, 472.64, 201]
-                   ],
-                   "maxContent": 326.64,
-                   "ellipsis": false,
-                   "whiteSpace": "normal",
-                   "align": "start",
-                   "flex": false,
-                   "runs": [],
-                   "mode": "reflow",
-                   "font": {
-                    "px": 10.67,
-                    "weight": 400,
-                    "family": "Microsoft Sans Serif"
-                   },
-                   "locale": "Windowless.t.94a45dcf2f",
-                   "anchor": "left"
-                  },
-                  "growth": "down"
-                 },
-                 {
-                  "name": "frow#2",
-                  "id": "frow#2",
-                  "kind": "Box",
-                  "layout": "row",
-                  "box": [146, 208.33, 332, 24],
-                  "pw": [0, 0.0, 0, 0],
-                  "ph": [0, 0.0, 0, 0],
-                  "row": ".frow",
-                  "cls": "frow",
-                  "gap": [8, 8],
-                  "justify": "normal",
-                  "align": "center",
-                  "minH": "24px",
-                  "children": [
-                   {
                     "name": "fl:6779b6807d#0",
                     "id": "fl:6779b6807d#0",
                     "kind": "Label",
                     "layout": "text",
-                    "box": [146, 213.61, 132, 13.42],
+                    "box": [146, 161.28, 132, 13.42],
                     "pw": [0, 0.0, 0, 0.0],
                     "ph": [0, 0.0, 0, 0.0],
                     "row": ".frow .fl",
@@ -1739,7 +1500,7 @@
                      "role": "Body",
                      "lineHeight": 13.42,
                      "lines": [
-                      [146, 213.61, 203.67, 226.61]
+                      [146, 161.28, 203.67, 174.28]
                      ],
                      "maxContent": 57.67,
                      "ellipsis": false,
@@ -1764,9 +1525,9 @@
                     "id": "sl@6779b6807d#0",
                     "kind": "Slider",
                     "layout": "row",
-                    "box": [286, 211.33, 152, 18],
-                    "pw": [0, 0.0, 0, 0],
-                    "ph": [0, 0.0, 0, 0],
+                    "box": [286, 159, 152, 18],
+                    "pw": [0, 0, 0, 0],
+                    "ph": [0, 0, 0, 0],
                     "row": ".frow .sl",
                     "style": "Flat",
                     "cls": "sl",
@@ -1781,9 +1542,9 @@
                       "id": "tr#0",
                       "kind": "Box",
                       "layout": "column",
-                      "box": [286, 218.33, 152, 4],
-                      "pw": [0, 0.0, 0, 0],
-                      "ph": [0, 0.0, 0, 0],
+                      "box": [286, 166, 152, 4],
+                      "pw": [0, 0, 0, 0],
+                      "ph": [0, 0, 0, 0],
                       "row": ".sl .tr",
                       "cls": "tr",
                       "radius": [2, 2, 2, 2],
@@ -1801,9 +1562,9 @@
                         "id": "fl#0",
                         "kind": "Label",
                         "layout": "leaf",
-                        "box": [286, 218.33, 30.39, 4],
-                        "pw": [0, 0.0, 0.0, 0],
-                        "ph": [0, 0.0, 0.0, 0],
+                        "box": [286, 166, 30.39, 4],
+                        "pw": [0, 0, 0.0, 0],
+                        "ph": [0, 0, 0.0, 0],
                         "cls": "fl",
                         "radius": [2, 2, 2, 2],
                         "specW": "20%",
@@ -1818,9 +1579,9 @@
                         "id": "th#0",
                         "kind": "Box",
                         "layout": "leaf",
-                        "box": [311.39, 213.33, 10, 14],
-                        "pw": [0.0, 0.0, 0, 0],
-                        "ph": [0.0, 0.0, 0, 0],
+                        "box": [311.39, 161, 10, 14],
+                        "pw": [0.0, 0, 0, 0],
+                        "ph": [0.0, 0, 0, 0],
                         "row": ".tr .th",
                         "cls": "th",
                         "border": [1, 1, 1, 1],
@@ -1840,45 +1601,43 @@
                     ]
                    },
                    {
-                    "name": "sl-val#0",
-                    "id": "sl-val#0",
-                    "kind": "Label",
-                    "layout": "text",
-                    "box": [446, 213.61, 32, 13.42],
-                    "pw": [0, 0.0, 0, 0.0],
-                    "ph": [0, 0.0, 0, 0.0],
-                    "row": ".frow .sl-val",
-                    "cls": "sl-val",
-                    "specW": "32px",
+                    "name": "spawn-slot#0",
+                    "id": "spawn-slot#0",
+                    "kind": "Box",
+                    "layout": "row",
+                    "box": [446, 153, 30, 30],
+                    "pw": [0, 0, 0, 0],
+                    "ph": [0, 0, 0, 0],
+                    "cls": "spawn-slot",
+                    "border": [1, 1, 1, 1],
+                    "radius": [5, 5, 5, 5],
+                    "justify": "center",
+                    "align": "center",
+                    "specW": "30px",
+                    "specH": "30px",
                     "tokens": {
-                     "text": "GeneralFrowSlValText"
+                     "fill": "GeneralFvSpawnSlotBack",
+                     "border": "GeneralFvSpawnSlotBorder"
                     },
-                    "text": {
-                     "key": null,
-                     "src": "100%",
-                     "en": "100%",
-                     "sample": true,
-                     "role": "Body",
-                     "lineHeight": 13.42,
-                     "lines": [
-                      [448.14, 213.61, 478, 226.61]
-                     ],
-                     "maxContent": 29.86,
-                     "ellipsis": false,
-                     "whiteSpace": "normal",
-                     "align": "right",
-                     "flex": false,
-                     "runs": [],
-                     "mode": "reflow",
-                     "sampleBy": "number",
-                     "font": {
-                      "px": 11.67,
-                      "weight": 400,
-                      "family": "Microsoft Sans Serif"
-                     },
-                     "anchor": "right"
-                    },
-                    "growth": "down"
+                    "borderStyle": "dashed",
+                    "children": [
+                     {
+                      "name": "svg#10",
+                      "id": "svg#10",
+                      "kind": "Icon",
+                      "layout": "icon",
+                      "box": [450, 157, 22, 22],
+                      "pw": [0, 0, 0, 0],
+                      "ph": [0, 0, 0, 0],
+                      "specW": "22px",
+                      "specH": "22px",
+                      "clip": true,
+                      "icon": "IntelButton",
+                      "tokens": {
+                       "text": "InputText"
+                      }
+                     }
+                    ]
                    }
                   ]
                  }
@@ -1889,7 +1648,7 @@
                 "id": "vdiv#0",
                 "kind": "Box",
                 "layout": "leaf",
-                "box": [490, 82, 1, 150.33],
+                "box": [490, 82, 1, 127.59],
                 "pw": [0, 0, 0, 0.0],
                 "ph": [0, 0, 0, 0.0],
                 "row": ".card-split .vdiv",
@@ -1904,7 +1663,7 @@
                 "id": "info-col#0",
                 "kind": "Box",
                 "layout": "column",
-                "box": [503, 82, 407, 150.33],
+                "box": [503, 82, 407, 127.59],
                 "pw": [0, 0, 94, 0.0],
                 "ph": [0, 0, 0, 0.0],
                 "row": ".card-split .info-col",
@@ -1918,7 +1677,7 @@
                   "id": "infobox#0",
                   "kind": "Box",
                   "layout": "column",
-                  "box": [503, 82, 407, 150.33],
+                  "box": [503, 82, 407, 127.59],
                   "pw": [0, 0, 94, 0.0],
                   "ph": [0, 0, 0, 0.0],
                   "row": ".info-col .infobox",
@@ -2342,9 +2101,9 @@
             "id": "card#1",
             "kind": "Box",
             "layout": "column",
-            "box": [135, 251.33, 786, 269.33],
-            "pw": [0, 0.0, 94, 0.0],
-            "ph": [0, 0.0, 0, 0.0],
+            "box": [135, 228.59, 786, 220],
+            "pw": [0, 0.0, 94, 0],
+            "ph": [0, 0.0, 0, 0],
             "cls": "card",
             "pad": [8, 10, 10, 10],
             "border": [1, 1, 1, 1],
@@ -2361,7 +2120,7 @@
               "id": "chdr#1",
               "kind": "Box",
               "layout": "row",
-              "box": [146, 260.33, 764, 20],
+              "box": [146, 237.59, 764, 20],
               "pw": [0, 0.0, 94, 0],
               "ph": [0, 0.0, 0, 0],
               "row": ".chdr",
@@ -2377,7 +2136,7 @@
                 "id": "ct:121a0b5f61",
                 "kind": "Label",
                 "layout": "text",
-                "box": [146, 263.23, 79.5, 14.17],
+                "box": [146, 240.5, 79.5, 14.17],
                 "pw": [0, 0.0, 0.0, 0.0],
                 "ph": [0, 0.0, 0.0, 0.0],
                 "row": ".ct",
@@ -2394,7 +2153,7 @@
                  "role": "CardTitle",
                  "lineHeight": 14.18,
                  "lines": [
-                  [146, 263.23, 225.5, 277.23]
+                  [146, 240.5, 225.5, 254.5]
                  ],
                  "maxContent": 79.5,
                  "ellipsis": true,
@@ -2420,9 +2179,9 @@
               "id": "card-split#1",
               "kind": "Box",
               "layout": "row",
-              "box": [146, 288.33, 764, 221.33],
-              "pw": [0, 0.0, 94, 0.0],
-              "ph": [0, 0.0, 0, 0.0],
+              "box": [146, 265.59, 764, 172],
+              "pw": [0, 0.0, 94, 0],
+              "ph": [0, 0.0, 0, 0],
               "row": ".card .card-split",
               "cls": "card-split",
               "gap": [12, 12],
@@ -2434,9 +2193,9 @@
                 "id": "ctrl-col#1",
                 "kind": "Box",
                 "layout": "column",
-                "box": [146, 288.33, 332, 221.33],
-                "pw": [0, 0.0, 0, 0.0],
-                "ph": [0, 0.0, 0, 0.0],
+                "box": [146, 265.59, 332, 172],
+                "pw": [0, 0.0, 0, 0],
+                "ph": [0, 0.0, 0, 0],
                 "row": ".card .ctrl-col",
                 "cls": "ctrl-col",
                 "gap": [6, 6],
@@ -2449,7 +2208,7 @@
                   "id": "seg#1",
                   "kind": "Segmented",
                   "layout": "row",
-                  "box": [146, 288.33, 332, 24],
+                  "box": [146, 265.59, 332, 24],
                   "pw": [0, 0.0, 0, 0],
                   "ph": [0, 0.0, 0, 0],
                   "row": ".ctrl-col .seg",
@@ -2474,7 +2233,7 @@
                     "id": "opt:e3de5ab0ca#1",
                     "kind": "Label",
                     "layout": "text",
-                    "box": [149, 291.33, 107.33, 18],
+                    "box": [149, 268.59, 107.33, 18],
                     "pw": [0, 0.0, 0.0, 0],
                     "ph": [0, 0.0, 0.0, 0],
                     "row": ".seg .opt",
@@ -2498,7 +2257,7 @@
                      "role": "Body",
                      "lineHeight": 13.42,
                      "lines": [
-                      [194.88, 293.61, 210.44, 306.61]
+                      [194.88, 270.88, 210.44, 283.88]
                      ],
                      "maxContent": 29.56,
                      "ellipsis": true,
@@ -2523,7 +2282,7 @@
                     "id": "opt:e0049a6651#1",
                     "kind": "Label",
                     "layout": "text",
-                    "box": [258.33, 291.33, 107.34, 18],
+                    "box": [258.33, 268.59, 107.34, 18],
                     "pw": [0.0, 0.0, 0.0, 0],
                     "ph": [0.0, 0.0, 0.0, 0],
                     "row": ".seg .opt.sel",
@@ -2550,7 +2309,7 @@
                      "role": "BodyBold",
                      "lineHeight": 13.42,
                      "lines": [
-                      [304.2, 293.61, 319.78, 306.61]
+                      [304.2, 270.88, 319.78, 283.88]
                      ],
                      "maxContent": 29.58,
                      "ellipsis": true,
@@ -2575,7 +2334,7 @@
                     "id": "opt:95da874226#1",
                     "kind": "Label",
                     "layout": "text",
-                    "box": [367.67, 291.33, 107.33, 18],
+                    "box": [367.67, 268.59, 107.33, 18],
                     "pw": [0.0, 0.0, 0.0, 0],
                     "ph": [0.0, 0.0, 0.0, 0],
                     "row": ".seg .opt",
@@ -2599,7 +2358,7 @@
                      "role": "Body",
                      "lineHeight": 13.42,
                      "lines": [
-                      [390.88, 293.61, 451.78, 306.61]
+                      [390.88, 270.88, 451.78, 283.88]
                      ],
                      "maxContent": 74.91,
                      "ellipsis": true,
@@ -2626,7 +2385,7 @@
                   "id": "sep-sm#1",
                   "kind": "Box",
                   "layout": "leaf",
-                  "box": [146, 320.33, 332, 1],
+                  "box": [146, 297.59, 332, 1],
                   "pw": [0, 0.0, 0, 0],
                   "ph": [0, 0.0, 0, 0],
                   "row": ".ctrl-col .sep-sm",
@@ -2638,11 +2397,11 @@
                   }
                  },
                  {
-                  "name": "frow#3",
-                  "id": "frow#3",
+                  "name": "frow#2",
+                  "id": "frow#2",
                   "kind": "Box",
                   "layout": "row",
-                  "box": [146, 329.33, 332, 24],
+                  "box": [146, 306.59, 332, 24],
                   "pw": [0, 0.0, 0, 0],
                   "ph": [0, 0.0, 0, 0],
                   "row": ".frow",
@@ -2657,7 +2416,7 @@
                     "id": "fl:fb06270f7c",
                     "kind": "Label",
                     "layout": "text",
-                    "box": [146, 334.61, 132, 13.42],
+                    "box": [146, 311.88, 132, 13.42],
                     "pw": [0, 0.0, 0, 0.0],
                     "ph": [0, 0.0, 0, 0.0],
                     "row": ".frow .fl",
@@ -2674,7 +2433,7 @@
                      "role": "Body",
                      "lineHeight": 13.42,
                      "lines": [
-                      [146, 334.61, 173.27, 347.61]
+                      [146, 311.88, 173.27, 324.88]
                      ],
                      "maxContent": 27.27,
                      "ellipsis": false,
@@ -2695,11 +2454,11 @@
                     "group": "card#1:fl"
                    },
                    {
-                    "name": "fv#2",
-                    "id": "fv#2",
+                    "name": "fv#1",
+                    "id": "fv#1",
                     "kind": "Box",
                     "layout": "row",
-                    "box": [286, 330.33, 192, 22],
+                    "box": [286, 307.59, 192, 22],
                     "pw": [0, 0.0, 0, 0],
                     "ph": [0, 0.0, 0, 0],
                     "row": ".frow .fv",
@@ -2714,7 +2473,7 @@
                       "id": "cmb@fb06270f7c",
                       "kind": "DropDown",
                       "layout": "row",
-                      "box": [286, 330.33, 164, 22],
+                      "box": [286, 307.59, 164, 22],
                       "pw": [0, 0.0, 0, 0],
                       "ph": [0, 0.0, 0, 0],
                       "row": ".cmb",
@@ -2739,7 +2498,7 @@
                         "id": "cv:4a9fccb92f",
                         "kind": "Box",
                         "layout": "text",
-                        "box": [294, 334.61, 67.97, 13.42],
+                        "box": [294, 311.88, 67.97, 13.42],
                         "pw": [0, 0.0, 0.0, 0.0],
                         "ph": [0, 0.0, 0.0, 0.0],
                         "cls": "cv",
@@ -2756,7 +2515,7 @@
                          "role": "Body",
                          "lineHeight": 13.42,
                          "lines": [
-                          [294, 334.61, 361.97, 347.61]
+                          [294, 311.88, 361.97, 324.88]
                          ],
                          "maxContent": 67.97,
                          "ellipsis": true,
@@ -2780,9 +2539,9 @@
                         "id": "ca",
                         "kind": "Icon",
                         "layout": "icon",
-                        "box": [435.08, 336.73, 7.92, 9.19],
-                        "pw": [0.0, 0.0, 0.0, 0.0],
-                        "ph": [0.0, 0.0, 0.0, 0.0],
+                        "box": [435.08, 314, 7.92, 9.19],
+                        "pw": [0.0, 0, 0.0, 0.0],
+                        "ph": [0.0, 0, 0.0, 0.0],
                         "row": ".cmb .ca",
                         "cls": "ca",
                         "icon": "DropArrow",
@@ -2798,11 +2557,11 @@
                   ]
                  },
                  {
-                  "name": "frow#4",
-                  "id": "frow#4",
+                  "name": "frow#3",
+                  "id": "frow#3",
                   "kind": "Box",
                   "layout": "row",
-                  "box": [146, 359.33, 332, 24],
+                  "box": [146, 336.59, 332, 24],
                   "pw": [0, 0.0, 0, 0],
                   "ph": [0, 0.0, 0, 0],
                   "row": ".frow",
@@ -2817,7 +2576,7 @@
                     "id": "fl:cb16d2ed81",
                     "kind": "Label",
                     "layout": "text",
-                    "box": [146, 364.61, 132, 13.42],
+                    "box": [146, 341.88, 132, 13.42],
                     "pw": [0, 0.0, 0, 0.0],
                     "ph": [0, 0.0, 0, 0.0],
                     "row": ".frow .fl",
@@ -2834,7 +2593,7 @@
                      "role": "Body",
                      "lineHeight": 13.42,
                      "lines": [
-                      [146, 364.61, 262.47, 377.61]
+                      [146, 341.88, 262.47, 354.88]
                      ],
                      "maxContent": 116.47,
                      "ellipsis": false,
@@ -2855,11 +2614,11 @@
                     "group": "card#1:fl"
                    },
                    {
-                    "name": "fv#3",
-                    "id": "fv#3",
+                    "name": "fv#2",
+                    "id": "fv#2",
                     "kind": "Box",
                     "layout": "row",
-                    "box": [286, 360.33, 192, 22],
+                    "box": [286, 337.59, 192, 22],
                     "pw": [0, 0.0, 0, 0],
                     "ph": [0, 0.0, 0, 0],
                     "row": ".frow .fv",
@@ -2874,7 +2633,7 @@
                       "id": "keybox@cb16d2ed81",
                       "kind": "KeyBox",
                       "layout": "row",
-                      "box": [286, 360.33, 164, 22],
+                      "box": [286, 337.59, 164, 22],
                       "pw": [0, 0.0, 0, 0],
                       "ph": [0, 0.0, 0, 0],
                       "row": ".keybox",
@@ -2898,7 +2657,7 @@
                         "id": "span#1",
                         "kind": "Label",
                         "layout": "text",
-                        "box": [294, 364.61, 63.7, 13.42],
+                        "box": [294, 341.88, 63.7, 13.42],
                         "pw": [0, 0.0, 0.0, 0.0],
                         "ph": [0, 0.0, 0.0, 0.0],
                         "tokens": {
@@ -2913,7 +2672,7 @@
                          "role": "Body",
                          "lineHeight": 13.42,
                          "lines": [
-                          [294, 364.61, 357.7, 377.61]
+                          [294, 341.88, 357.7, 354.88]
                          ],
                          "maxContent": 63.7,
                          "ellipsis": false,
@@ -2937,7 +2696,7 @@
                         "id": "kx#1",
                         "kind": "Icon",
                         "layout": "icon",
-                        "box": [434.98, 365.33, 7.02, 12],
+                        "box": [434.98, 342.59, 7.02, 12],
                         "pw": [0.0, 0.0, 0.0, 0],
                         "ph": [0.0, 0.0, 0.0, 0],
                         "row": ".keybox .kx",
@@ -2955,11 +2714,11 @@
                   ]
                  },
                  {
-                  "name": "frow#5",
-                  "id": "frow#5",
+                  "name": "frow#4",
+                  "id": "frow#4",
                   "kind": "Box",
                   "layout": "row",
-                  "box": [146, 389.33, 332, 24],
+                  "box": [146, 366.59, 332, 24],
                   "pw": [0, 0.0, 0, 0],
                   "ph": [0, 0.0, 0, 0],
                   "row": ".frow",
@@ -2970,11 +2729,11 @@
                   "minH": "24px",
                   "children": [
                    {
-                    "name": "fl:f9d6c5cfc6",
-                    "id": "fl:f9d6c5cfc6",
+                    "name": "fl:e659cdd9f0#1",
+                    "id": "fl:e659cdd9f0#1",
                     "kind": "Label",
                     "layout": "text",
-                    "box": [146, 394.61, 132, 13.42],
+                    "box": [146, 371.88, 132, 13.42],
                     "pw": [0, 0.0, 0, 0.0],
                     "ph": [0, 0.0, 0, 0.0],
                     "row": ".frow .fl",
@@ -2984,16 +2743,16 @@
                      "text": "FormLabel"
                     },
                     "text": {
-                     "key": "f9d6c5cfc6",
-                     "src": "Copied name hotkey",
-                     "en": "Copied name hotkey",
+                     "key": "e659cdd9f0",
+                     "src": "Paste hotkey",
+                     "en": "Paste hotkey",
                      "sample": false,
                      "role": "Body",
                      "lineHeight": 13.42,
                      "lines": [
-                      [146, 394.61, 252.83, 407.61]
+                      [146, 371.88, 213.33, 384.88]
                      ],
-                     "maxContent": 106.83,
+                     "maxContent": 67.33,
                      "ellipsis": false,
                      "whiteSpace": "nowrap",
                      "align": "start",
@@ -3005,18 +2764,18 @@
                       "weight": 400,
                       "family": "Microsoft Sans Serif"
                      },
-                     "locale": "Windowless.t.f9d6c5cfc6",
+                     "locale": "Windowless.t.e659cdd9f0",
                      "anchor": "left"
                     },
                     "growth": "D1",
                     "group": "card#1:fl"
                    },
                    {
-                    "name": "fv#4",
-                    "id": "fv#4",
+                    "name": "fv#3",
+                    "id": "fv#3",
                     "kind": "Box",
                     "layout": "row",
-                    "box": [286, 390.33, 192, 22],
+                    "box": [286, 367.59, 192, 22],
                     "pw": [0, 0.0, 0, 0],
                     "ph": [0, 0.0, 0, 0],
                     "row": ".frow .fv",
@@ -3028,10 +2787,10 @@
                     "children": [
                      {
                       "name": "keybox.unset",
-                      "id": "keybox@f9d6c5cfc6",
+                      "id": "keybox@e659cdd9f0#1",
                       "kind": "KeyBox",
                       "layout": "row",
-                      "box": [286, 390.33, 164, 22],
+                      "box": [286, 367.59, 164, 22],
                       "pw": [0, 0.0, 0, 0],
                       "ph": [0, 0.0, 0, 0],
                       "row": ".keybox.unset",
@@ -3052,11 +2811,11 @@
                       "interactive": true,
                       "children": [
                        {
-                        "name": "svg#12",
-                        "id": "svg#12",
+                        "name": "svg#11",
+                        "id": "svg#11",
                         "kind": "Icon",
                         "layout": "icon",
-                        "box": [333.95, 395.33, 12, 12],
+                        "box": [333.95, 372.59, 12, 12],
                         "pw": [0.0, 0.0, 0, 0],
                         "ph": [0.0, 0.0, 0, 0],
                         "specW": "12px",
@@ -3073,7 +2832,7 @@
                         "id": "span:cb848de404",
                         "kind": "Label",
                         "layout": "text",
-                        "box": [350.95, 394.61, 51.09, 13.42],
+                        "box": [350.95, 371.88, 51.09, 13.42],
                         "pw": [0.0, 0.0, 0.0, 0.0],
                         "ph": [0.0, 0.0, 0.0, 0.0],
                         "tokens": {
@@ -3088,7 +2847,7 @@
                          "role": "Body",
                          "lineHeight": 13.42,
                          "lines": [
-                          [350.95, 394.61, 402.05, 407.61]
+                          [350.95, 371.88, 402.05, 384.88]
                          ],
                          "maxContent": 51.09,
                          "ellipsis": false,
@@ -3118,7 +2877,7 @@
                   "id": "sep-sm#2",
                   "kind": "Box",
                   "layout": "leaf",
-                  "box": [146, 421.33, 332, 1],
+                  "box": [146, 398.59, 332, 1],
                   "pw": [0, 0.0, 0, 0],
                   "ph": [0, 0.0, 0, 0],
                   "row": ".ctrl-col .sep-sm",
@@ -3130,250 +2889,11 @@
                   }
                  },
                  {
-                  "name": "frow#6",
-                  "id": "frow#6",
+                  "name": "frow#5",
+                  "id": "frow#5",
                   "kind": "Box",
                   "layout": "row",
-                  "box": [146, 430.33, 332, 30],
-                  "pw": [0, 0.0, 0, 0],
-                  "ph": [0, 0.0, 0, 0],
-                  "row": ".frow",
-                  "cls": "frow",
-                  "gap": [8, 8],
-                  "justify": "normal",
-                  "align": "center",
-                  "minH": "24px",
-                  "children": [
-                   {
-                    "name": "fl:a0756961de#1",
-                    "id": "fl:a0756961de#1",
-                    "kind": "Label",
-                    "layout": "text",
-                    "box": [146, 438.61, 132, 13.42],
-                    "pw": [0, 0.0, 0, 0.0],
-                    "ph": [0, 0.0, 0, 0.0],
-                    "row": ".frow .fl",
-                    "cls": "fl",
-                    "specW": "132px",
-                    "tokens": {
-                     "text": "FormLabel"
-                    },
-                    "text": {
-                     "key": "a0756961de",
-                     "src": "Floating button",
-                     "en": "Floating button",
-                     "sample": false,
-                     "role": "Body",
-                     "lineHeight": 13.42,
-                     "lines": [
-                      [146, 438.61, 223.2, 451.61]
-                     ],
-                     "maxContent": 77.2,
-                     "ellipsis": false,
-                     "whiteSpace": "nowrap",
-                     "align": "start",
-                     "flex": false,
-                     "runs": [],
-                     "mode": "line",
-                     "font": {
-                      "px": 11.67,
-                      "weight": 400,
-                      "family": "Microsoft Sans Serif"
-                     },
-                     "locale": "Windowless.t.a0756961de",
-                     "anchor": "left"
-                    },
-                    "growth": "D1",
-                    "group": "card#1:fl"
-                   },
-                   {
-                    "name": "fv#5",
-                    "id": "fv#5",
-                    "kind": "Box",
-                    "layout": "row",
-                    "box": [286, 430.33, 192, 30],
-                    "pw": [0, 0.0, 0, 0],
-                    "ph": [0, 0.0, 0, 0],
-                    "row": ".frow .fv",
-                    "cls": "fv",
-                    "gap": [6, 6],
-                    "justify": "normal",
-                    "align": "center",
-                    "grow": 1,
-                    "children": [
-                     {
-                      "name": "btn#1",
-                      "id": "btn@a0756961de#1",
-                      "kind": "Button",
-                      "layout": "row",
-                      "box": [286, 433.33, 109.95, 24],
-                      "pw": [0, 0.0, 0.0, 0],
-                      "ph": [0, 0.0, 0.0, 0],
-                      "row": ".btn",
-                      "style": "Normal",
-                      "cls": "btn",
-                      "pad": [0, 9, 0, 9],
-                      "border": [1, 1, 1, 1],
-                      "gap": [5, 5],
-                      "radius": [5, 5, 5, 5],
-                      "justify": "center",
-                      "align": "center",
-                      "specH": "24px",
-                      "tokens": {
-                       "fill": "ButtonBack",
-                       "border": "ButtonBorder"
-                      },
-                      "interactive": true,
-                      "children": [
-                       {
-                        "name": "svg#13",
-                        "id": "svg#13",
-                        "kind": "Icon",
-                        "layout": "icon",
-                        "box": [296, 439.83, 11, 11],
-                        "pw": [0, 0.0, 0, 0],
-                        "ph": [0, 0.0, 0, 0],
-                        "specW": "11px",
-                        "specH": "11px",
-                        "clip": true,
-                        "icon": "Reset",
-                        "tokens": {
-                         "text": "ButtonText"
-                        },
-                        "drawnBy": "btn#1"
-                       },
-                       {
-                        "name": "span:9f6a8a5da4#1",
-                        "id": "span:9f6a8a5da4#1",
-                        "kind": "Label",
-                        "layout": "text",
-                        "box": [312, 438.61, 73.95, 13.42],
-                        "pw": [0, 0.0, 0.0, 0.0],
-                        "ph": [0, 0.0, 0.0, 0.0],
-                        "tokens": {
-                         "text": "ButtonText"
-                        },
-                        "drawnBy": "btn#1",
-                        "text": {
-                         "key": "9f6a8a5da4",
-                         "src": "Reset position",
-                         "en": "Reset position",
-                         "sample": false,
-                         "role": "Body",
-                         "lineHeight": 13.42,
-                         "lines": [
-                          [312, 438.61, 385.95, 451.61]
-                         ],
-                         "maxContent": 73.95,
-                         "ellipsis": false,
-                         "whiteSpace": "nowrap",
-                         "align": "start",
-                         "flex": false,
-                         "runs": [],
-                         "mode": "line",
-                         "font": {
-                          "px": 11.67,
-                          "weight": 400,
-                          "family": "Microsoft Sans Serif"
-                         },
-                         "locale": "Windowless.t.9f6a8a5da4",
-                         "anchor": "centre"
-                        },
-                        "growth": "right"
-                       }
-                      ]
-                     },
-                     {
-                      "name": "spawn-slot#1",
-                      "id": "spawn-slot#1",
-                      "kind": "Box",
-                      "layout": "row",
-                      "box": [401.95, 430.33, 30, 30],
-                      "pw": [0.0, 0.0, 0, 0],
-                      "ph": [0.0, 0.0, 0, 0],
-                      "row": ".fv .spawn-slot",
-                      "cls": "spawn-slot",
-                      "border": [1, 1, 1, 1],
-                      "radius": [5, 5, 5, 5],
-                      "justify": "center",
-                      "align": "center",
-                      "specW": "30px",
-                      "specH": "30px",
-                      "tokens": {
-                       "fill": "GeneralFvSpawnSlotBack",
-                       "border": "GeneralFvSpawnSlotBorder"
-                      },
-                      "borderStyle": "dashed",
-                      "children": [
-                       {
-                        "name": "svg#14",
-                        "id": "svg#14",
-                        "kind": "Icon",
-                        "layout": "icon",
-                        "box": [405.95, 434.33, 22, 22],
-                        "pw": [0.0, 0.0, 0, 0],
-                        "ph": [0.0, 0.0, 0, 0],
-                        "specW": "22px",
-                        "specH": "22px",
-                        "clip": true,
-                        "icon": "DotlanButton",
-                        "tokens": {
-                         "text": "InputText"
-                        }
-                       }
-                      ]
-                     }
-                    ]
-                   }
-                  ]
-                 },
-                 {
-                  "name": "hint.mut:94a45dcf2f#1",
-                  "id": "hint.mut:94a45dcf2f#1",
-                  "kind": "Label",
-                  "layout": "text",
-                  "box": [146, 466.33, 332, 13.33],
-                  "pw": [0, 0.0, 0, 0.0],
-                  "ph": [0, 0.0, 0, 0.0],
-                  "row": ".ctrl-col .hint.mut",
-                  "cls": "hint mut",
-                  "pad": [0, 0, 0, 140],
-                  "tokens": {
-                   "text": "GeneralCtrlColHintMutText"
-                  },
-                  "text": {
-                   "key": "94a45dcf2f",
-                   "src": "Reset spawns the button right next to it.",
-                   "en": "Reset spawns the button right next to it.",
-                   "sample": false,
-                   "role": "Small",
-                   "lineHeight": 13.34,
-                   "lines": [
-                    [286, 466.33, 472.64, 478.33]
-                   ],
-                   "maxContent": 326.64,
-                   "ellipsis": false,
-                   "whiteSpace": "normal",
-                   "align": "start",
-                   "flex": false,
-                   "runs": [],
-                   "mode": "reflow",
-                   "font": {
-                    "px": 10.67,
-                    "weight": 400,
-                    "family": "Microsoft Sans Serif"
-                   },
-                   "locale": "Windowless.t.94a45dcf2f",
-                   "anchor": "left"
-                  },
-                  "growth": "down"
-                 },
-                 {
-                  "name": "frow#7",
-                  "id": "frow#7",
-                  "kind": "Box",
-                  "layout": "row",
-                  "box": [146, 485.66, 332, 24],
+                  "box": [146, 407.59, 332, 30],
                   "pw": [0, 0.0, 0, 0],
                   "ph": [0, 0.0, 0, 0],
                   "row": ".frow",
@@ -3388,7 +2908,7 @@
                     "id": "fl:6779b6807d#1",
                     "kind": "Label",
                     "layout": "text",
-                    "box": [146, 490.94, 132, 13.42],
+                    "box": [146, 415.88, 132, 13.42],
                     "pw": [0, 0.0, 0, 0.0],
                     "ph": [0, 0.0, 0, 0.0],
                     "row": ".frow .fl",
@@ -3405,7 +2925,7 @@
                      "role": "Body",
                      "lineHeight": 13.42,
                      "lines": [
-                      [146, 490.94, 203.67, 503.94]
+                      [146, 415.88, 203.67, 428.88]
                      ],
                      "maxContent": 57.67,
                      "ellipsis": false,
@@ -3430,7 +2950,7 @@
                     "id": "sl@6779b6807d#1",
                     "kind": "Slider",
                     "layout": "row",
-                    "box": [286, 488.66, 152, 18],
+                    "box": [286, 413.59, 152, 18],
                     "pw": [0, 0.0, 0, 0],
                     "ph": [0, 0.0, 0, 0],
                     "row": ".frow .sl",
@@ -3447,7 +2967,7 @@
                       "id": "tr#1",
                       "kind": "Box",
                       "layout": "column",
-                      "box": [286, 495.66, 152, 4],
+                      "box": [286, 420.59, 152, 4],
                       "pw": [0, 0.0, 0, 0],
                       "ph": [0, 0.0, 0, 0],
                       "row": ".sl .tr",
@@ -3467,7 +2987,7 @@
                         "id": "fl#1",
                         "kind": "Label",
                         "layout": "leaf",
-                        "box": [286, 495.66, 30.39, 4],
+                        "box": [286, 420.59, 30.39, 4],
                         "pw": [0, 0.0, 0.0, 0],
                         "ph": [0, 0.0, 0.0, 0],
                         "cls": "fl",
@@ -3484,7 +3004,7 @@
                         "id": "th#1",
                         "kind": "Box",
                         "layout": "leaf",
-                        "box": [311.39, 490.66, 10, 14],
+                        "box": [311.39, 415.59, 10, 14],
                         "pw": [0.0, 0.0, 0, 0],
                         "ph": [0.0, 0.0, 0, 0],
                         "row": ".tr .th",
@@ -3506,45 +3026,43 @@
                     ]
                    },
                    {
-                    "name": "sl-val#1",
-                    "id": "sl-val#1",
-                    "kind": "Label",
-                    "layout": "text",
-                    "box": [446, 490.94, 32, 13.42],
-                    "pw": [0, 0.0, 0, 0.0],
-                    "ph": [0, 0.0, 0, 0.0],
-                    "row": ".frow .sl-val",
-                    "cls": "sl-val",
-                    "specW": "32px",
+                    "name": "spawn-slot#1",
+                    "id": "spawn-slot#1",
+                    "kind": "Box",
+                    "layout": "row",
+                    "box": [446, 407.59, 30, 30],
+                    "pw": [0, 0.0, 0, 0],
+                    "ph": [0, 0.0, 0, 0],
+                    "cls": "spawn-slot",
+                    "border": [1, 1, 1, 1],
+                    "radius": [5, 5, 5, 5],
+                    "justify": "center",
+                    "align": "center",
+                    "specW": "30px",
+                    "specH": "30px",
                     "tokens": {
-                     "text": "GeneralFrowSlValText"
+                     "fill": "GeneralFvSpawnSlotBack",
+                     "border": "GeneralFvSpawnSlotBorder"
                     },
-                    "text": {
-                     "key": null,
-                     "src": "100%",
-                     "en": "100%",
-                     "sample": true,
-                     "role": "Body",
-                     "lineHeight": 13.42,
-                     "lines": [
-                      [448.14, 490.94, 478, 503.94]
-                     ],
-                     "maxContent": 29.86,
-                     "ellipsis": false,
-                     "whiteSpace": "normal",
-                     "align": "right",
-                     "flex": false,
-                     "runs": [],
-                     "mode": "reflow",
-                     "sampleBy": "number",
-                     "font": {
-                      "px": 11.67,
-                      "weight": 400,
-                      "family": "Microsoft Sans Serif"
-                     },
-                     "anchor": "right"
-                    },
-                    "growth": "down"
+                    "borderStyle": "dashed",
+                    "children": [
+                     {
+                      "name": "svg#12",
+                      "id": "svg#12",
+                      "kind": "Icon",
+                      "layout": "icon",
+                      "box": [450, 411.59, 22, 22],
+                      "pw": [0, 0.0, 0, 0],
+                      "ph": [0, 0.0, 0, 0],
+                      "specW": "22px",
+                      "specH": "22px",
+                      "clip": true,
+                      "icon": "DotlanButton",
+                      "tokens": {
+                       "text": "InputText"
+                      }
+                     }
+                    ]
                    }
                   ]
                  }
@@ -3555,9 +3073,9 @@
                 "id": "vdiv#1",
                 "kind": "Box",
                 "layout": "leaf",
-                "box": [490, 288.33, 1, 221.33],
-                "pw": [0, 0.0, 0, 0.0],
-                "ph": [0, 0.0, 0, 0.0],
+                "box": [490, 265.59, 1, 172],
+                "pw": [0, 0.0, 0, 0],
+                "ph": [0, 0.0, 0, 0],
                 "row": ".card-split .vdiv",
                 "cls": "vdiv",
                 "specW": "1px",
@@ -3570,9 +3088,9 @@
                 "id": "info-col#1",
                 "kind": "Box",
                 "layout": "column",
-                "box": [503, 288.33, 407, 221.33],
-                "pw": [0, 0.0, 94, 0.0],
-                "ph": [0, 0.0, 0, 0.0],
+                "box": [503, 265.59, 407, 172],
+                "pw": [0, 0.0, 94, 0],
+                "ph": [0, 0.0, 0, 0],
                 "row": ".card-split .info-col",
                 "cls": "info-col",
                 "justify": "normal",
@@ -3584,9 +3102,9 @@
                   "id": "infobox#1",
                   "kind": "Box",
                   "layout": "column",
-                  "box": [503, 288.33, 407, 221.33],
-                  "pw": [0, 0.0, 94, 0.0],
-                  "ph": [0, 0.0, 0, 0.0],
+                  "box": [503, 265.59, 407, 172],
+                  "pw": [0, 0.0, 94, 0],
+                  "ph": [0, 0.0, 0, 0],
                   "row": ".info-col .infobox",
                   "cls": "infobox",
                   "pad": [8, 10, 8, 10],
@@ -3606,7 +3124,7 @@
                     "id": "ib-h:9c055c4a65",
                     "kind": "Label",
                     "layout": "text",
-                    "box": [514, 297.33, 385, 12.64],
+                    "box": [514, 274.59, 385, 12.64],
                     "pw": [0, 0.0, 94, 0.0],
                     "ph": [0, 0.0, 0, 0.0],
                     "row": ".infobox .ib-h",
@@ -3622,7 +3140,7 @@
                      "role": "ValueBold",
                      "lineHeight": 12.65,
                      "lines": [
-                      [514, 297.33, 663.34, 309.33]
+                      [514, 274.59, 663.34, 286.59]
                      ],
                      "maxContent": 149.34,
                      "ellipsis": false,
@@ -3646,7 +3164,7 @@
                     "id": "ib-item:1f916010e5",
                     "kind": "Label",
                     "layout": "text",
-                    "box": [514, 315.97, 385, 28.81],
+                    "box": [514, 293.23, 385, 28.81],
                     "pw": [0, 0.0, 94, -14.4],
                     "ph": [0, 0.0, 0, 0.0],
                     "row": ".infobox .ib-item",
@@ -3662,8 +3180,8 @@
                      "role": "Small",
                      "lineHeight": 14.4,
                      "lines": [
-                      [514, 316.97, 874.39, 328.97],
-                      [514, 331.38, 572.78, 343.38]
+                      [514, 294.23, 874.39, 306.23],
+                      [514, 308.64, 572.78, 320.64]
                      ],
                      "maxContent": 422,
                      "ellipsis": false,
@@ -3687,7 +3205,7 @@
                       "id": "b#0",
                       "kind": "Box",
                       "layout": "leaf",
-                      "box": [514, 316.97, 75.17, 12],
+                      "box": [514, 294.23, 75.17, 12],
                       "pw": [0, 0.0, 0.0, 0],
                       "ph": [0, 0.0, 0.0, 0],
                       "inline": true,
@@ -3699,12 +3217,12 @@
                     ]
                    },
                    {
-                    "name": "ib-item:60e7a3c9c7",
-                    "id": "ib-item:60e7a3c9c7",
+                    "name": "ib-item:c5dad8e6f7",
+                    "id": "ib-item:c5dad8e6f7",
                     "kind": "Label",
                     "layout": "text",
-                    "box": [514, 350.78, 385, 28.81],
-                    "pw": [0, -14.4, 94, -14.4],
+                    "box": [514, 328.05, 385, 28.81],
+                    "pw": [0, -14.41, 94, -14.4],
                     "ph": [0, 0.0, 0, 0.0],
                     "row": ".infobox .ib-item",
                     "cls": "ib-item",
@@ -3712,17 +3230,17 @@
                      "text": "GeneralInfoboxIbLeadText"
                     },
                     "text": {
-                     "key": "60e7a3c9c7",
-                     "src": "{1}Clipboard system:{/1} opens your preferred Dotlan page for current system on your clipboard.",
-                     "en": "Clipboard system: opens your preferred Dotlan page for current system on your clipboard.",
+                     "key": "c5dad8e6f7",
+                     "src": "{1}Paste:{/1} Copy a system name to clipboard, then activate to paste and open your preferred Dotlan page.",
+                     "en": "Paste: Copy a system name to clipboard, then activate to paste and open your preferred Dotlan page.",
                      "sample": false,
                      "role": "Small",
                      "lineHeight": 14.4,
                      "lines": [
-                      [514, 351.78, 887.58, 363.78],
-                      [514, 366.19, 560.39, 378.19]
+                      [514, 329.05, 882.61, 341.05],
+                      [514, 343.45, 620.58, 355.45]
                      ],
-                     "maxContent": 422.81,
+                     "maxContent": 478.02,
                      "ellipsis": false,
                      "whiteSpace": "normal",
                      "align": "start",
@@ -3734,7 +3252,7 @@
                       "weight": 400,
                       "family": "Microsoft Sans Serif"
                      },
-                     "locale": "Windowless.t.60e7a3c9c7",
+                     "locale": "Windowless.t.c5dad8e6f7",
                      "anchor": "left"
                     },
                     "growth": "down",
@@ -3744,8 +3262,8 @@
                       "id": "b#1",
                       "kind": "Box",
                       "layout": "leaf",
-                      "box": [514, 351.78, 85.39, 12],
-                      "pw": [0, -14.4, 0.0, 0],
+                      "box": [514, 329.05, 30.25, 12],
+                      "pw": [0, -14.41, 0.0, 0],
                       "ph": [0, 0.0, 0.0, 0],
                       "inline": true,
                       "tokens": {
@@ -3760,14 +3278,14 @@
                     "id": "ib-click-bar",
                     "kind": "Box",
                     "layout": "wrap",
-                    "box": [514, 478.16, 385, 22.5],
+                    "box": [514, 406.09, 385, 22.5],
                     "pw": [0, 0.0, 94, 0.0],
                     "ph": [0, 0.0, 0, 0.0],
                     "row": ".infobox .ib-click-bar",
                     "cls": "ib-click-bar",
                     "pad": [6, 0, 0, 0],
                     "border": [1, 0, 0, 0],
-                    "margin": [92.56, 0, 0, 0],
+                    "margin": [43.23, 0, 0, 0],
                     "marginAuto": [true, false, false, false],
                     "gap": [12, 12],
                     "justify": "normal",
@@ -3781,7 +3299,7 @@
                       "id": "span:88d3ada68b",
                       "kind": "Label",
                       "layout": "text",
-                      "box": [514, 485.16, 109.02, 15.5],
+                      "box": [514, 413.09, 109.02, 15.5],
                       "pw": [0, 0.0, 0.0, 0.0],
                       "ph": [0, 0.0, 0.0, 0.0],
                       "tokens": {
@@ -3795,7 +3313,7 @@
                        "role": "Small",
                        "lineHeight": 12.27,
                        "lines": [
-                        [520, 487.16, 623.02, 498.16]
+                        [520, 415.09, 623.02, 426.09]
                        ],
                        "maxContent": 109.02,
                        "ellipsis": false,
@@ -3819,7 +3337,7 @@
                         "id": "kbd#0",
                         "kind": "Box",
                         "layout": "leaf",
-                        "box": [514, 485.16, 33.8, 15.5],
+                        "box": [514, 413.09, 33.8, 15.5],
                         "pw": [0, 0.0, 0.0, 0.0],
                         "ph": [0, 0.0, 0.0, 0.0],
                         "row": ".ib-click-bar .kbd",
@@ -3843,7 +3361,7 @@
                       "id": "span:ffe244bbe0",
                       "kind": "Label",
                       "layout": "text",
-                      "box": [635.02, 485.16, 145.97, 15.5],
+                      "box": [635.02, 413.09, 145.97, 15.5],
                       "pw": [0.0, 0.0, 0.0, 0.0],
                       "ph": [0.0, 0.0, 0.0, 0.0],
                       "tokens": {
@@ -3857,7 +3375,7 @@
                        "role": "Small",
                        "lineHeight": 12.27,
                        "lines": [
-                        [641.02, 487.16, 780.98, 498.16]
+                        [641.02, 415.09, 780.98, 426.09]
                        ],
                        "maxContent": 145.97,
                        "ellipsis": false,
@@ -3881,7 +3399,7 @@
                         "id": "kbd#1",
                         "kind": "Box",
                         "layout": "leaf",
-                        "box": [635.02, 485.16, 60.55, 15.5],
+                        "box": [635.02, 413.09, 60.55, 15.5],
                         "pw": [0.0, 0.0, 0.0, 0.0],
                         "ph": [0.0, 0.0, 0.0, 0.0],
                         "row": ".ib-click-bar .kbd",
@@ -3905,6 +3423,188 @@
                   ]
                  }
                 ]
+               }
+              ]
+             }
+            ]
+           },
+           {
+            "name": "card.focus-bar",
+            "id": "card#2",
+            "kind": "Box",
+            "layout": "row",
+            "box": [135, 456.59, 786, 40],
+            "pw": [0, 0.0, 94, 0],
+            "ph": [0, 0.0, 0, 0],
+            "cls": "card focus-bar",
+            "pad": [7, 10, 7, 10],
+            "border": [1, 1, 1, 1],
+            "radius": [8, 8, 8, 8],
+            "justify": "space-between",
+            "align": "center",
+            "tokens": {
+             "fill": "CardBack",
+             "border": "CardBorder"
+            },
+            "children": [
+             {
+              "name": "ck",
+              "id": "ck@d2ed652578",
+              "kind": "CheckBox",
+              "layout": "row",
+              "box": [146, 469.88, 365.66, 13.42],
+              "pw": [0, 0.0, 0.0, 0.0],
+              "ph": [0, 0.0, 0.0, 0.0],
+              "style": "Glyph",
+              "cls": "ck",
+              "gap": [6, 6],
+              "justify": "normal",
+              "align": "center",
+              "interactive": true,
+              "children": [
+               {
+                "name": "g.on",
+                "id": "g",
+                "kind": "Label",
+                "layout": "icon",
+                "box": [146, 470.08, 13, 13],
+                "pw": [0, 0.0, 0, 0],
+                "ph": [0, 0.0, 0, 0],
+                "row": ".ck .g.on",
+                "state": "Checked",
+                "cls": "g on",
+                "border": [1, 1, 1, 1],
+                "radius": [3, 3, 3, 3],
+                "specW": "13px",
+                "specH": "13px",
+                "glyph": "✓",
+                "glyphPx": 9.5,
+                "tokens": {
+                 "fill": "SelectionBack",
+                 "border": "DialogIconBorder",
+                 "text": "SelectionText"
+                },
+                "drawnBy": "ck"
+               },
+               {
+                "name": "span:a6722add0c",
+                "id": "span:a6722add0c",
+                "kind": "Label",
+                "layout": "text",
+                "box": [165, 469.88, 346.66, 13.42],
+                "pw": [0, 0.0, 0.0, 0.0],
+                "ph": [0, 0.0, 0.0, 0.0],
+                "tokens": {
+                 "text": "Text"
+                },
+                "text": {
+                 "key": "a6722add0c",
+                 "src": "Only show buttons while an EVE client or Eve-O-Preview has focus",
+                 "en": "Only show buttons while an EVE client or Eve-O-Preview has focus",
+                 "sample": false,
+                 "role": "Body",
+                 "lineHeight": 13.42,
+                 "lines": [
+                  [165, 469.88, 511.66, 482.88]
+                 ],
+                 "maxContent": 346.66,
+                 "ellipsis": false,
+                 "whiteSpace": "nowrap",
+                 "align": "start",
+                 "flex": false,
+                 "runs": [],
+                 "mode": "line",
+                 "font": {
+                  "px": 11.67,
+                  "weight": 400,
+                  "family": "Microsoft Sans Serif"
+                 },
+                 "locale": "Windowless.t.a6722add0c",
+                 "anchor": "left"
+                },
+                "growth": "right"
+               }
+              ]
+             },
+             {
+              "name": "btn",
+              "id": "btn@a6722add0c",
+              "kind": "Button",
+              "layout": "row",
+              "box": [794.22, 464.59, 115.78, 24],
+              "pw": [94.0, 0.0, 0.0, 0],
+              "ph": [0.0, 0.0, 0.0, 0],
+              "row": ".btn",
+              "style": "Normal",
+              "cls": "btn",
+              "pad": [0, 9, 0, 9],
+              "border": [1, 1, 1, 1],
+              "gap": [5, 5],
+              "radius": [5, 5, 5, 5],
+              "justify": "center",
+              "align": "center",
+              "specH": "24px",
+              "tokens": {
+               "fill": "ButtonBack",
+               "border": "ButtonBorder"
+              },
+              "interactive": true,
+              "children": [
+               {
+                "name": "svg#13",
+                "id": "svg#13",
+                "kind": "Icon",
+                "layout": "icon",
+                "box": [804.22, 471.09, 11, 11],
+                "pw": [94.0, 0.0, 0, 0],
+                "ph": [0.0, 0.0, 0, 0],
+                "specW": "11px",
+                "specH": "11px",
+                "clip": true,
+                "icon": "Reset",
+                "tokens": {
+                 "text": "ButtonText"
+                },
+                "drawnBy": "btn"
+               },
+               {
+                "name": "span:d2ed652578",
+                "id": "span:d2ed652578",
+                "kind": "Label",
+                "layout": "text",
+                "box": [820.22, 469.88, 79.78, 13.42],
+                "pw": [94.0, 0.0, 0.0, 0.0],
+                "ph": [0.0, 0.0, 0.0, 0.0],
+                "tokens": {
+                 "text": "ButtonText"
+                },
+                "drawnBy": "btn",
+                "text": {
+                 "key": "d2ed652578",
+                 "src": "Reset positions",
+                 "en": "Reset positions",
+                 "sample": false,
+                 "role": "Body",
+                 "lineHeight": 13.42,
+                 "lines": [
+                  [820.22, 469.88, 900, 482.88]
+                 ],
+                 "maxContent": 79.78,
+                 "ellipsis": false,
+                 "whiteSpace": "nowrap",
+                 "align": "start",
+                 "flex": false,
+                 "runs": [],
+                 "mode": "line",
+                 "font": {
+                  "px": 11.67,
+                  "weight": 400,
+                  "family": "Microsoft Sans Serif"
+                 },
+                 "locale": "Windowless.t.d2ed652578",
+                 "anchor": "centre"
+                },
+                "growth": "right"
                }
               ]
              }
@@ -4324,8 +4024,8 @@
           "group": "card:fl"
          },
          {
-          "name": "fv#0",
-          "id": "fv#0",
+          "name": "fv",
+          "id": "fv",
           "kind": "Box",
           "layout": "row",
           "box": [151, 79, 194, 22],
@@ -4365,8 +4065,8 @@
             "interactive": true,
             "children": [
              {
-              "name": "svg#0",
-              "id": "svg#0",
+              "name": "svg",
+              "id": "svg",
               "kind": "Icon",
               "layout": "icon",
               "box": [198.95, 84, 12, 12],
@@ -4443,8 +4143,8 @@
         "minH": "24px",
         "children": [
          {
-          "name": "fl:a0756961de",
-          "id": "fl:a0756961de",
+          "name": "fl:6779b6807d",
+          "id": "fl:6779b6807d",
           "kind": "Label",
           "layout": "text",
           "box": [11, 113.28, 132, 13.42],
@@ -4456,16 +4156,16 @@
            "text": "IntelFrowFlText"
           },
           "text": {
-           "key": "a0756961de",
-           "src": "Floating button",
-           "en": "Floating button",
+           "key": "6779b6807d",
+           "src": "Button size",
+           "en": "Button size",
            "sample": false,
            "role": "Body",
            "lineHeight": 13.42,
            "lines": [
-            [11, 113.28, 88.2, 126.28]
+            [11, 113.28, 68.67, 126.28]
            ],
-           "maxContent": 77.2,
+           "maxContent": 57.67,
            "ellipsis": false,
            "whiteSpace": "nowrap",
            "align": "start",
@@ -4477,106 +4177,86 @@
             "weight": 400,
             "family": "Microsoft Sans Serif"
            },
-           "locale": "Windowless.t.a0756961de",
+           "locale": "Windowless.t.6779b6807d",
            "anchor": "left"
           },
           "growth": "D1",
           "group": "card:fl"
          },
          {
-          "name": "fv#1",
-          "id": "fv#1",
-          "kind": "Box",
+          "name": "sl.dis",
+          "id": "sl@6779b6807d",
+          "kind": "Slider",
           "layout": "row",
-          "box": [151, 108, 194, 24],
+          "box": [151, 111, 152, 18],
           "pw": [0, 0, 0, 0],
           "ph": [0, 0, 0, 0],
-          "row": ".frow .fv",
-          "cls": "fv",
-          "gap": [6, 6],
+          "row": ".frow .sl",
+          "style": "Flat",
+          "state": "Disabled",
+          "cls": "sl dis",
           "justify": "normal",
           "align": "center",
-          "grow": 1,
+          "specW": "152px",
+          "specH": "18px",
+          "interactive": true,
           "children": [
            {
-            "name": "btn.dis",
-            "id": "btn@a0756961de",
-            "kind": "Button",
-            "layout": "row",
-            "box": [151, 108, 109.95, 24],
+            "name": "tr",
+            "id": "tr",
+            "kind": "Box",
+            "layout": "column",
+            "box": [151, 118, 152, 4],
             "pw": [0, 0, 0, 0],
             "ph": [0, 0, 0, 0],
-            "style": "Normal",
-            "state": "Disabled",
-            "cls": "btn dis",
-            "pad": [0, 9, 0, 9],
-            "border": [1, 1, 1, 1],
-            "gap": [5, 5],
-            "radius": [5, 5, 5, 5],
-            "justify": "center",
-            "align": "center",
-            "specH": "24px",
+            "cls": "tr",
+            "radius": [2, 2, 2, 2],
+            "justify": "normal",
+            "align": "normal",
+            "specW": "100%",
+            "specH": "4px",
             "tokens": {
-             "fill": "SetupMvPairBtnIcoXsDisabledBack",
-             "border": "SetupMvPairBtnIcoXsDisabledBorder"
+             "fill": "SliderDisabledTrack"
             },
-            "interactive": true,
+            "drawnBy": "sl.dis",
             "children": [
              {
-              "name": "svg#1",
-              "id": "svg#1",
-              "kind": "Icon",
-              "layout": "icon",
-              "box": [161, 114.5, 11, 11],
+              "name": "fl",
+              "id": "fl",
+              "kind": "Label",
+              "layout": "leaf",
+              "box": [151, 118, 30.39, 4],
               "pw": [0, 0, 0, 0],
               "ph": [0, 0, 0, 0],
-              "specW": "11px",
-              "specH": "11px",
-              "clip": true,
-              "icon": "Reset",
+              "cls": "fl",
+              "radius": [2, 2, 2, 2],
+              "specW": "20%",
+              "abs": ["0px", "auto", "0px", "0px"],
               "tokens": {
-               "text": "IntelBtnText"
+               "fill": "SliderDisabledFill"
               },
-              "drawnBy": "btn.dis"
+              "drawnBy": "sl.dis"
              },
              {
-              "name": "span:9f6a8a5da4",
-              "id": "span:9f6a8a5da4",
-              "kind": "Label",
-              "layout": "text",
-              "box": [177, 113.28, 73.95, 13.42],
+              "name": "th",
+              "id": "th",
+              "kind": "Box",
+              "layout": "leaf",
+              "box": [176.39, 113, 10, 14],
               "pw": [0, 0, 0, 0],
               "ph": [0, 0, 0, 0],
+              "cls": "th",
+              "border": [1, 1, 1, 1],
+              "margin": [-7, 0, 0, -5],
+              "radius": [3, 3, 3, 3],
+              "specW": "10px",
+              "specH": "14px",
+              "abs": ["50%", "auto", "auto", "20%"],
               "tokens": {
-               "text": "IntelBtnText"
+               "fill": "SliderDisabledThumb",
+               "border": "SliderDisabledThumbBorder"
               },
-              "drawnBy": "btn.dis",
-              "text": {
-               "key": "9f6a8a5da4",
-               "src": "Reset position",
-               "en": "Reset position",
-               "sample": false,
-               "role": "Body",
-               "lineHeight": 13.42,
-               "lines": [
-                [177, 113.28, 250.95, 126.28]
-               ],
-               "maxContent": 73.95,
-               "ellipsis": false,
-               "whiteSpace": "nowrap",
-               "align": "start",
-               "flex": false,
-               "runs": [],
-               "mode": "line",
-               "font": {
-                "px": 11.67,
-                "weight": 400,
-                "family": "Microsoft Sans Serif"
-               },
-               "locale": "Windowless.t.9f6a8a5da4",
-               "anchor": "centre"
-              },
-              "growth": "right"
+              "drawnBy": "sl.dis"
              }
             ]
            }
@@ -4941,8 +4621,8 @@
           "group": "card:fl"
          },
          {
-          "name": "fv#0",
-          "id": "fv#0",
+          "name": "fv",
+          "id": "fv",
           "kind": "Box",
           "layout": "row",
           "box": [151, 79, 194, 22],
@@ -5057,8 +4737,8 @@
         "minH": "24px",
         "children": [
          {
-          "name": "fl:a0756961de",
-          "id": "fl:a0756961de",
+          "name": "fl:6779b6807d",
+          "id": "fl:6779b6807d",
           "kind": "Label",
           "layout": "text",
           "box": [11, 113.28, 132, 13.42],
@@ -5070,16 +4750,16 @@
            "text": "IntelFrowFlText"
           },
           "text": {
-           "key": "a0756961de",
-           "src": "Floating button",
-           "en": "Floating button",
+           "key": "6779b6807d",
+           "src": "Button size",
+           "en": "Button size",
            "sample": false,
            "role": "Body",
            "lineHeight": 13.42,
            "lines": [
-            [11, 113.28, 88.2, 126.28]
+            [11, 113.28, 68.67, 126.28]
            ],
-           "maxContent": 77.2,
+           "maxContent": 57.67,
            "ellipsis": false,
            "whiteSpace": "nowrap",
            "align": "start",
@@ -5091,148 +4771,88 @@
             "weight": 400,
             "family": "Microsoft Sans Serif"
            },
-           "locale": "Windowless.t.a0756961de",
+           "locale": "Windowless.t.6779b6807d",
            "anchor": "left"
           },
           "growth": "D1",
           "group": "card:fl"
          },
          {
-          "name": "fv#1",
-          "id": "fv#1",
-          "kind": "Box",
+          "name": "sl.dis",
+          "id": "sl@6779b6807d",
+          "kind": "Slider",
           "layout": "row",
-          "box": [151, 108, 194, 24],
+          "box": [151, 111, 152, 18],
           "pw": [0, 0, 0, 0],
           "ph": [0, 0, 0, 0],
-          "row": ".frow .fv",
-          "cls": "fv",
-          "gap": [6, 6],
+          "row": ".frow .sl",
+          "style": "Flat",
+          "state": "Disabled",
+          "cls": "sl dis",
           "justify": "normal",
           "align": "center",
-          "grow": 1,
+          "specW": "152px",
+          "specH": "18px",
+          "interactive": true,
           "children": [
            {
-            "name": "btn.dis",
-            "id": "btn@d4c2792a72",
-            "kind": "Button",
-            "layout": "row",
-            "box": [151, 108, 109.95, 24],
+            "name": "tr",
+            "id": "tr",
+            "kind": "Box",
+            "layout": "column",
+            "box": [151, 118, 152, 4],
             "pw": [0, 0, 0, 0],
             "ph": [0, 0, 0, 0],
-            "style": "Normal",
-            "state": "Disabled",
-            "cls": "btn dis",
-            "pad": [0, 9, 0, 9],
-            "border": [1, 1, 1, 1],
-            "gap": [5, 5],
-            "radius": [5, 5, 5, 5],
-            "justify": "center",
-            "align": "center",
-            "specH": "24px",
+            "cls": "tr",
+            "radius": [2, 2, 2, 2],
+            "justify": "normal",
+            "align": "normal",
+            "specW": "100%",
+            "specH": "4px",
             "tokens": {
-             "fill": "SetupMvPairBtnIcoXsDisabledBack",
-             "border": "SetupMvPairBtnIcoXsDisabledBorder"
+             "fill": "SliderDisabledTrack"
             },
-            "interactive": true,
+            "drawnBy": "sl.dis",
             "children": [
              {
-              "name": "svg",
-              "id": "svg",
-              "kind": "Icon",
-              "layout": "icon",
-              "box": [161, 114.5, 11, 11],
+              "name": "fl",
+              "id": "fl",
+              "kind": "Label",
+              "layout": "leaf",
+              "box": [151, 118, 30.39, 4],
               "pw": [0, 0, 0, 0],
               "ph": [0, 0, 0, 0],
-              "specW": "11px",
-              "specH": "11px",
-              "clip": true,
-              "icon": "Reset",
+              "cls": "fl",
+              "radius": [2, 2, 2, 2],
+              "specW": "20%",
+              "abs": ["0px", "auto", "0px", "0px"],
               "tokens": {
-               "text": "IntelBtnText"
+               "fill": "SliderDisabledFill"
               },
-              "drawnBy": "btn.dis"
+              "drawnBy": "sl.dis"
              },
              {
-              "name": "span:9f6a8a5da4",
-              "id": "span:9f6a8a5da4",
-              "kind": "Label",
-              "layout": "text",
-              "box": [177, 113.28, 73.95, 13.42],
+              "name": "th",
+              "id": "th",
+              "kind": "Box",
+              "layout": "leaf",
+              "box": [176.39, 113, 10, 14],
               "pw": [0, 0, 0, 0],
               "ph": [0, 0, 0, 0],
+              "cls": "th",
+              "border": [1, 1, 1, 1],
+              "margin": [-7, 0, 0, -5],
+              "radius": [3, 3, 3, 3],
+              "specW": "10px",
+              "specH": "14px",
+              "abs": ["50%", "auto", "auto", "20%"],
               "tokens": {
-               "text": "IntelBtnText"
+               "fill": "SliderDisabledThumb",
+               "border": "SliderDisabledThumbBorder"
               },
-              "drawnBy": "btn.dis",
-              "text": {
-               "key": "9f6a8a5da4",
-               "src": "Reset position",
-               "en": "Reset position",
-               "sample": false,
-               "role": "Body",
-               "lineHeight": 13.42,
-               "lines": [
-                [177, 113.28, 250.95, 126.28]
-               ],
-               "maxContent": 73.95,
-               "ellipsis": false,
-               "whiteSpace": "nowrap",
-               "align": "start",
-               "flex": false,
-               "runs": [],
-               "mode": "line",
-               "font": {
-                "px": 11.67,
-                "weight": 400,
-                "family": "Microsoft Sans Serif"
-               },
-               "locale": "Windowless.t.9f6a8a5da4",
-               "anchor": "centre"
-              },
-              "growth": "right"
+              "drawnBy": "sl.dis"
              }
             ]
-           },
-           {
-            "name": "hint.mut:d4c2792a72",
-            "id": "hint.mut:d4c2792a72",
-            "kind": "Label",
-            "layout": "text",
-            "box": [266.95, 113.33, 33.89, 13.33],
-            "pw": [0, 0, 0, 0],
-            "ph": [0, 0, 0, 0],
-            "row": ".ctrl-col .hint.mut",
-            "cls": "hint mut",
-            "tokens": {
-             "text": "GeneralCtrlColHintMutText"
-            },
-            "text": {
-             "key": "d4c2792a72",
-             "src": "Hidden",
-             "en": "Hidden",
-             "sample": false,
-             "role": "Small",
-             "lineHeight": 13.34,
-             "lines": [
-              [266.95, 113.33, 300.84, 125.33]
-             ],
-             "maxContent": 33.89,
-             "ellipsis": false,
-             "whiteSpace": "normal",
-             "align": "start",
-             "flex": false,
-             "runs": [],
-             "mode": "line",
-             "font": {
-              "px": 10.67,
-              "weight": 400,
-              "family": "Microsoft Sans Serif"
-             },
-             "locale": "Windowless.t.d4c2792a72",
-             "anchor": "left"
-            },
-            "growth": "right"
            }
           ]
          }
@@ -5684,8 +5304,8 @@
                   "interactive": true,
                   "children": [
                    {
-                    "name": "svg#0",
-                    "id": "svg#0",
+                    "name": "svg",
+                    "id": "svg",
                     "kind": "Icon",
                     "layout": "icon",
                     "box": [209.95, 114.8, 12, 12],
@@ -5762,8 +5382,8 @@
               "minH": "24px",
               "children": [
                {
-                "name": "fl:a0756961de#0",
-                "id": "fl:a0756961de#0",
+                "name": "fl:6779b6807d#0",
+                "id": "fl:6779b6807d#0",
                 "kind": "Label",
                 "layout": "text",
                 "box": [22, 144.08, 132, 13.42],
@@ -5775,16 +5395,16 @@
                  "text": "IntelFrowFlText"
                 },
                 "text": {
-                 "key": "a0756961de",
-                 "src": "Floating button",
-                 "en": "Floating button",
+                 "key": "6779b6807d",
+                 "src": "Button size",
+                 "en": "Button size",
                  "sample": false,
                  "role": "Body",
                  "lineHeight": 13.42,
                  "lines": [
-                  [22, 144.08, 99.2, 157.08]
+                  [22, 144.08, 79.67, 157.08]
                  ],
-                 "maxContent": 77.2,
+                 "maxContent": 57.67,
                  "ellipsis": false,
                  "whiteSpace": "nowrap",
                  "align": "start",
@@ -5796,106 +5416,86 @@
                   "weight": 400,
                   "family": "Microsoft Sans Serif"
                  },
-                 "locale": "Windowless.t.a0756961de",
+                 "locale": "Windowless.t.6779b6807d",
                  "anchor": "left"
                 },
                 "growth": "D1",
                 "group": "card#0:fl"
                },
                {
-                "name": "fv#1",
-                "id": "fv#1",
-                "kind": "Box",
+                "name": "sl.dis#0",
+                "id": "sl@6779b6807d#0",
+                "kind": "Slider",
                 "layout": "row",
-                "box": [162, 138.8, 194, 24],
+                "box": [162, 141.8, 152, 18],
                 "pw": [0, 0, 0, 0],
                 "ph": [0, 0, 0, 0],
-                "row": ".frow .fv",
-                "cls": "fv",
-                "gap": [6, 6],
+                "row": ".frow .sl",
+                "style": "Flat",
+                "state": "Disabled",
+                "cls": "sl dis",
                 "justify": "normal",
                 "align": "center",
-                "grow": 1,
+                "specW": "152px",
+                "specH": "18px",
+                "interactive": true,
                 "children": [
                  {
-                  "name": "btn.dis#0",
-                  "id": "btn@a0756961de",
-                  "kind": "Button",
-                  "layout": "row",
-                  "box": [162, 138.8, 109.95, 24],
+                  "name": "tr#0",
+                  "id": "tr#0",
+                  "kind": "Box",
+                  "layout": "column",
+                  "box": [162, 148.8, 152, 4],
                   "pw": [0, 0, 0, 0],
                   "ph": [0, 0, 0, 0],
-                  "style": "Normal",
-                  "state": "Disabled",
-                  "cls": "btn dis",
-                  "pad": [0, 9, 0, 9],
-                  "border": [1, 1, 1, 1],
-                  "gap": [5, 5],
-                  "radius": [5, 5, 5, 5],
-                  "justify": "center",
-                  "align": "center",
-                  "specH": "24px",
+                  "cls": "tr",
+                  "radius": [2, 2, 2, 2],
+                  "justify": "normal",
+                  "align": "normal",
+                  "specW": "100%",
+                  "specH": "4px",
                   "tokens": {
-                   "fill": "SetupMvPairBtnIcoXsDisabledBack",
-                   "border": "SetupMvPairBtnIcoXsDisabledBorder"
+                   "fill": "SliderDisabledTrack"
                   },
-                  "interactive": true,
+                  "drawnBy": "sl.dis#0",
                   "children": [
                    {
-                    "name": "svg#1",
-                    "id": "svg#1",
-                    "kind": "Icon",
-                    "layout": "icon",
-                    "box": [172, 145.3, 11, 11],
+                    "name": "fl#0",
+                    "id": "fl#0",
+                    "kind": "Label",
+                    "layout": "leaf",
+                    "box": [162, 148.8, 30.39, 4],
                     "pw": [0, 0, 0, 0],
                     "ph": [0, 0, 0, 0],
-                    "specW": "11px",
-                    "specH": "11px",
-                    "clip": true,
-                    "icon": "Reset",
+                    "cls": "fl",
+                    "radius": [2, 2, 2, 2],
+                    "specW": "20%",
+                    "abs": ["0px", "auto", "0px", "0px"],
                     "tokens": {
-                     "text": "IntelBtnText"
+                     "fill": "SliderDisabledFill"
                     },
-                    "drawnBy": "btn.dis#0"
+                    "drawnBy": "sl.dis#0"
                    },
                    {
-                    "name": "span:9f6a8a5da4#0",
-                    "id": "span:9f6a8a5da4#0",
-                    "kind": "Label",
-                    "layout": "text",
-                    "box": [188, 144.08, 73.95, 13.42],
+                    "name": "th#0",
+                    "id": "th#0",
+                    "kind": "Box",
+                    "layout": "leaf",
+                    "box": [187.39, 143.8, 10, 14],
                     "pw": [0, 0, 0, 0],
                     "ph": [0, 0, 0, 0],
+                    "cls": "th",
+                    "border": [1, 1, 1, 1],
+                    "margin": [-7, 0, 0, -5],
+                    "radius": [3, 3, 3, 3],
+                    "specW": "10px",
+                    "specH": "14px",
+                    "abs": ["50%", "auto", "auto", "20%"],
                     "tokens": {
-                     "text": "IntelBtnText"
+                     "fill": "SliderDisabledThumb",
+                     "border": "SliderDisabledThumbBorder"
                     },
-                    "drawnBy": "btn.dis#0",
-                    "text": {
-                     "key": "9f6a8a5da4",
-                     "src": "Reset position",
-                     "en": "Reset position",
-                     "sample": false,
-                     "role": "Body",
-                     "lineHeight": 13.42,
-                     "lines": [
-                      [188, 144.08, 261.95, 157.08]
-                     ],
-                     "maxContent": 73.95,
-                     "ellipsis": false,
-                     "whiteSpace": "nowrap",
-                     "align": "start",
-                     "flex": false,
-                     "runs": [],
-                     "mode": "line",
-                     "font": {
-                      "px": 11.67,
-                      "weight": 400,
-                      "family": "Microsoft Sans Serif"
-                     },
-                     "locale": "Windowless.t.9f6a8a5da4",
-                     "anchor": "centre"
-                    },
-                    "growth": "right"
+                    "drawnBy": "sl.dis#0"
                    }
                   ]
                  }
@@ -6265,8 +5865,8 @@
                 "group": "card#1:fl"
                },
                {
-                "name": "fv#2",
-                "id": "fv#2",
+                "name": "fv#1",
+                "id": "fv#1",
                 "kind": "Box",
                 "layout": "row",
                 "box": [538, 109.8, 194, 22],
@@ -6381,8 +5981,8 @@
               "minH": "24px",
               "children": [
                {
-                "name": "fl:a0756961de#1",
-                "id": "fl:a0756961de#1",
+                "name": "fl:6779b6807d#1",
+                "id": "fl:6779b6807d#1",
                 "kind": "Label",
                 "layout": "text",
                 "box": [398, 144.08, 132, 13.42],
@@ -6394,16 +5994,16 @@
                  "text": "IntelFrowFlText"
                 },
                 "text": {
-                 "key": "a0756961de",
-                 "src": "Floating button",
-                 "en": "Floating button",
+                 "key": "6779b6807d",
+                 "src": "Button size",
+                 "en": "Button size",
                  "sample": false,
                  "role": "Body",
                  "lineHeight": 13.42,
                  "lines": [
-                  [398, 144.08, 475.2, 157.08]
+                  [398, 144.08, 455.67, 157.08]
                  ],
-                 "maxContent": 77.2,
+                 "maxContent": 57.67,
                  "ellipsis": false,
                  "whiteSpace": "nowrap",
                  "align": "start",
@@ -6415,148 +6015,88 @@
                   "weight": 400,
                   "family": "Microsoft Sans Serif"
                  },
-                 "locale": "Windowless.t.a0756961de",
+                 "locale": "Windowless.t.6779b6807d",
                  "anchor": "left"
                 },
                 "growth": "D1",
                 "group": "card#1:fl"
                },
                {
-                "name": "fv#3",
-                "id": "fv#3",
-                "kind": "Box",
+                "name": "sl.dis#1",
+                "id": "sl@6779b6807d#1",
+                "kind": "Slider",
                 "layout": "row",
-                "box": [538, 138.8, 194, 24],
+                "box": [538, 141.8, 152, 18],
                 "pw": [0, 0, 0, 0],
                 "ph": [0, 0, 0, 0],
-                "row": ".frow .fv",
-                "cls": "fv",
-                "gap": [6, 6],
+                "row": ".frow .sl",
+                "style": "Flat",
+                "state": "Disabled",
+                "cls": "sl dis",
                 "justify": "normal",
                 "align": "center",
-                "grow": 1,
+                "specW": "152px",
+                "specH": "18px",
+                "interactive": true,
                 "children": [
                  {
-                  "name": "btn.dis#1",
-                  "id": "btn@d4c2792a72",
-                  "kind": "Button",
-                  "layout": "row",
-                  "box": [538, 138.8, 109.95, 24],
+                  "name": "tr#1",
+                  "id": "tr#1",
+                  "kind": "Box",
+                  "layout": "column",
+                  "box": [538, 148.8, 152, 4],
                   "pw": [0, 0, 0, 0],
                   "ph": [0, 0, 0, 0],
-                  "style": "Normal",
-                  "state": "Disabled",
-                  "cls": "btn dis",
-                  "pad": [0, 9, 0, 9],
-                  "border": [1, 1, 1, 1],
-                  "gap": [5, 5],
-                  "radius": [5, 5, 5, 5],
-                  "justify": "center",
-                  "align": "center",
-                  "specH": "24px",
+                  "cls": "tr",
+                  "radius": [2, 2, 2, 2],
+                  "justify": "normal",
+                  "align": "normal",
+                  "specW": "100%",
+                  "specH": "4px",
                   "tokens": {
-                   "fill": "SetupMvPairBtnIcoXsDisabledBack",
-                   "border": "SetupMvPairBtnIcoXsDisabledBorder"
+                   "fill": "SliderDisabledTrack"
                   },
-                  "interactive": true,
+                  "drawnBy": "sl.dis#1",
                   "children": [
                    {
-                    "name": "svg#2",
-                    "id": "svg#2",
-                    "kind": "Icon",
-                    "layout": "icon",
-                    "box": [548, 145.3, 11, 11],
+                    "name": "fl#1",
+                    "id": "fl#1",
+                    "kind": "Label",
+                    "layout": "leaf",
+                    "box": [538, 148.8, 30.39, 4],
                     "pw": [0, 0, 0, 0],
                     "ph": [0, 0, 0, 0],
-                    "specW": "11px",
-                    "specH": "11px",
-                    "clip": true,
-                    "icon": "Reset",
+                    "cls": "fl",
+                    "radius": [2, 2, 2, 2],
+                    "specW": "20%",
+                    "abs": ["0px", "auto", "0px", "0px"],
                     "tokens": {
-                     "text": "IntelBtnText"
+                     "fill": "SliderDisabledFill"
                     },
-                    "drawnBy": "btn.dis#1"
+                    "drawnBy": "sl.dis#1"
                    },
                    {
-                    "name": "span:9f6a8a5da4#1",
-                    "id": "span:9f6a8a5da4#1",
-                    "kind": "Label",
-                    "layout": "text",
-                    "box": [564, 144.08, 73.95, 13.42],
+                    "name": "th#1",
+                    "id": "th#1",
+                    "kind": "Box",
+                    "layout": "leaf",
+                    "box": [563.39, 143.8, 10, 14],
                     "pw": [0, 0, 0, 0],
                     "ph": [0, 0, 0, 0],
+                    "cls": "th",
+                    "border": [1, 1, 1, 1],
+                    "margin": [-7, 0, 0, -5],
+                    "radius": [3, 3, 3, 3],
+                    "specW": "10px",
+                    "specH": "14px",
+                    "abs": ["50%", "auto", "auto", "20%"],
                     "tokens": {
-                     "text": "IntelBtnText"
+                     "fill": "SliderDisabledThumb",
+                     "border": "SliderDisabledThumbBorder"
                     },
-                    "drawnBy": "btn.dis#1",
-                    "text": {
-                     "key": "9f6a8a5da4",
-                     "src": "Reset position",
-                     "en": "Reset position",
-                     "sample": false,
-                     "role": "Body",
-                     "lineHeight": 13.42,
-                     "lines": [
-                      [564, 144.08, 637.95, 157.08]
-                     ],
-                     "maxContent": 73.95,
-                     "ellipsis": false,
-                     "whiteSpace": "nowrap",
-                     "align": "start",
-                     "flex": false,
-                     "runs": [],
-                     "mode": "line",
-                     "font": {
-                      "px": 11.67,
-                      "weight": 400,
-                      "family": "Microsoft Sans Serif"
-                     },
-                     "locale": "Windowless.t.9f6a8a5da4",
-                     "anchor": "centre"
-                    },
-                    "growth": "right"
+                    "drawnBy": "sl.dis#1"
                    }
                   ]
-                 },
-                 {
-                  "name": "hint.mut:d4c2792a72",
-                  "id": "hint.mut:d4c2792a72",
-                  "kind": "Label",
-                  "layout": "text",
-                  "box": [653.95, 144.13, 33.89, 13.33],
-                  "pw": [0, 0, 0, 0],
-                  "ph": [0, 0, 0, 0],
-                  "row": ".ctrl-col .hint.mut",
-                  "cls": "hint mut",
-                  "tokens": {
-                   "text": "GeneralCtrlColHintMutText"
-                  },
-                  "text": {
-                   "key": "d4c2792a72",
-                   "src": "Hidden",
-                   "en": "Hidden",
-                   "sample": false,
-                   "role": "Small",
-                   "lineHeight": 13.34,
-                   "lines": [
-                    [653.95, 144.13, 687.84, 156.13]
-                   ],
-                   "maxContent": 33.89,
-                   "ellipsis": false,
-                   "whiteSpace": "normal",
-                   "align": "start",
-                   "flex": false,
-                   "runs": [],
-                   "mode": "line",
-                   "font": {
-                    "px": 10.67,
-                    "weight": 400,
-                    "family": "Microsoft Sans Serif"
-                   },
-                   "locale": "Windowless.t.d4c2792a72",
-                   "anchor": "left"
-                  },
-                  "growth": "right"
                  }
                 ]
                }
@@ -7562,7 +7102,7 @@
           "id": "host-inner",
           "kind": "Box",
           "layout": "column",
-          "box": [135, 45, 920, 475.66],
+          "box": [135, 45, 920, 437.52],
           "pw": [0, 0, 0, 0.0],
           "ph": [0, 0, 0, 0.0],
           "row": ".host-inner",
@@ -7578,7 +7118,7 @@
             "id": "card#0",
             "kind": "Box",
             "layout": "column",
-            "box": [135, 45, 920, 198.33],
+            "box": [135, 45, 920, 161.52],
             "pw": [0, 0, 0, 0.0],
             "ph": [0, 0, 0, 0.0],
             "cls": "card",
@@ -7656,7 +7196,7 @@
               "id": "card-split#0",
               "kind": "Box",
               "layout": "row",
-              "box": [146, 82, 898, 150.33],
+              "box": [146, 82, 898, 113.52],
               "pw": [0, 0, 0, 0.0],
               "ph": [0, 0, 0, 0.0],
               "row": ".card .card-split",
@@ -7670,7 +7210,7 @@
                 "id": "ctrl-col#0",
                 "kind": "Box",
                 "layout": "column",
-                "box": [146, 82, 332, 150.33],
+                "box": [146, 82, 332, 113.52],
                 "pw": [0, 0, 0, 0.0],
                 "ph": [0, 0, 0, 0.0],
                 "row": ".card .ctrl-col",
@@ -7889,8 +7429,8 @@
                   "minH": "24px",
                   "children": [
                    {
-                    "name": "fl:e659cdd9f0",
-                    "id": "fl:e659cdd9f0",
+                    "name": "fl:e659cdd9f0#0",
+                    "id": "fl:e659cdd9f0#0",
                     "kind": "Label",
                     "layout": "text",
                     "box": [146, 128.28, 132, 13.42],
@@ -7947,7 +7487,7 @@
                     "children": [
                      {
                       "name": "keybox#0",
-                      "id": "keybox@e659cdd9f0",
+                      "id": "keybox@e659cdd9f0#0",
                       "kind": "KeyBox",
                       "layout": "row",
                       "box": [286, 124, 164, 22],
@@ -8046,250 +7586,11 @@
                   "minH": "24px",
                   "children": [
                    {
-                    "name": "fl:a0756961de#0",
-                    "id": "fl:a0756961de#0",
-                    "kind": "Label",
-                    "layout": "text",
-                    "box": [146, 161.28, 132, 13.42],
-                    "pw": [0, 0.0, 0, 0.0],
-                    "ph": [0, 0.0, 0, 0.0],
-                    "row": ".frow .fl",
-                    "cls": "fl",
-                    "specW": "132px",
-                    "tokens": {
-                     "text": "FormLabel"
-                    },
-                    "text": {
-                     "key": "a0756961de",
-                     "src": "Floating button",
-                     "en": "Floating button",
-                     "sample": false,
-                     "role": "Body",
-                     "lineHeight": 13.42,
-                     "lines": [
-                      [146, 161.28, 223.2, 174.28]
-                     ],
-                     "maxContent": 77.2,
-                     "ellipsis": false,
-                     "whiteSpace": "nowrap",
-                     "align": "start",
-                     "flex": false,
-                     "runs": [],
-                     "mode": "line",
-                     "font": {
-                      "px": 11.67,
-                      "weight": 400,
-                      "family": "Microsoft Sans Serif"
-                     },
-                     "locale": "Windowless.t.a0756961de",
-                     "anchor": "left"
-                    },
-                    "growth": "D1",
-                    "group": "card#0:fl"
-                   },
-                   {
-                    "name": "fv#1",
-                    "id": "fv#1",
-                    "kind": "Box",
-                    "layout": "row",
-                    "box": [286, 153, 192, 30],
-                    "pw": [0, 0, 0, 0],
-                    "ph": [0, 0, 0, 0],
-                    "row": ".frow .fv",
-                    "cls": "fv",
-                    "gap": [6, 6],
-                    "justify": "normal",
-                    "align": "center",
-                    "grow": 1,
-                    "children": [
-                     {
-                      "name": "btn#0",
-                      "id": "btn@a0756961de#0",
-                      "kind": "Button",
-                      "layout": "row",
-                      "box": [286, 156, 109.95, 24],
-                      "pw": [0, 0, 0.0, 0],
-                      "ph": [0, 0, 0.0, 0],
-                      "row": ".btn",
-                      "style": "Normal",
-                      "cls": "btn",
-                      "pad": [0, 9, 0, 9],
-                      "border": [1, 1, 1, 1],
-                      "gap": [5, 5],
-                      "radius": [5, 5, 5, 5],
-                      "justify": "center",
-                      "align": "center",
-                      "specH": "24px",
-                      "tokens": {
-                       "fill": "ButtonBack",
-                       "border": "ButtonBorder"
-                      },
-                      "interactive": true,
-                      "children": [
-                       {
-                        "name": "svg#10",
-                        "id": "svg#10",
-                        "kind": "Icon",
-                        "layout": "icon",
-                        "box": [296, 162.5, 11, 11],
-                        "pw": [0, 0.0, 0, 0],
-                        "ph": [0, 0.0, 0, 0],
-                        "specW": "11px",
-                        "specH": "11px",
-                        "clip": true,
-                        "icon": "Reset",
-                        "tokens": {
-                         "text": "ButtonText"
-                        },
-                        "drawnBy": "btn#0"
-                       },
-                       {
-                        "name": "span:9f6a8a5da4#0",
-                        "id": "span:9f6a8a5da4#0",
-                        "kind": "Label",
-                        "layout": "text",
-                        "box": [312, 161.28, 73.95, 13.42],
-                        "pw": [0, 0.0, 0.0, 0.0],
-                        "ph": [0, 0.0, 0.0, 0.0],
-                        "tokens": {
-                         "text": "ButtonText"
-                        },
-                        "drawnBy": "btn#0",
-                        "text": {
-                         "key": "9f6a8a5da4",
-                         "src": "Reset position",
-                         "en": "Reset position",
-                         "sample": false,
-                         "role": "Body",
-                         "lineHeight": 13.42,
-                         "lines": [
-                          [312, 161.28, 385.95, 174.28]
-                         ],
-                         "maxContent": 73.95,
-                         "ellipsis": false,
-                         "whiteSpace": "nowrap",
-                         "align": "start",
-                         "flex": false,
-                         "runs": [],
-                         "mode": "line",
-                         "font": {
-                          "px": 11.67,
-                          "weight": 400,
-                          "family": "Microsoft Sans Serif"
-                         },
-                         "locale": "Windowless.t.9f6a8a5da4",
-                         "anchor": "centre"
-                        },
-                        "growth": "right"
-                       }
-                      ]
-                     },
-                     {
-                      "name": "spawn-slot#0",
-                      "id": "spawn-slot#0",
-                      "kind": "Box",
-                      "layout": "row",
-                      "box": [401.95, 153, 30, 30],
-                      "pw": [0.0, 0, 0, 0],
-                      "ph": [0.0, 0, 0, 0],
-                      "row": ".fv .spawn-slot",
-                      "cls": "spawn-slot",
-                      "border": [1, 1, 1, 1],
-                      "radius": [5, 5, 5, 5],
-                      "justify": "center",
-                      "align": "center",
-                      "specW": "30px",
-                      "specH": "30px",
-                      "tokens": {
-                       "fill": "GeneralFvSpawnSlotBack",
-                       "border": "GeneralFvSpawnSlotBorder"
-                      },
-                      "borderStyle": "dashed",
-                      "children": [
-                       {
-                        "name": "svg#11",
-                        "id": "svg#11",
-                        "kind": "Icon",
-                        "layout": "icon",
-                        "box": [405.95, 157, 22, 22],
-                        "pw": [0.0, 0, 0, 0],
-                        "ph": [0.0, 0, 0, 0],
-                        "specW": "22px",
-                        "specH": "22px",
-                        "clip": true,
-                        "icon": "IntelButton",
-                        "tokens": {
-                         "text": "InputText"
-                        }
-                       }
-                      ]
-                     }
-                    ]
-                   }
-                  ]
-                 },
-                 {
-                  "name": "hint.mut:94a45dcf2f#0",
-                  "id": "hint.mut:94a45dcf2f#0",
-                  "kind": "Label",
-                  "layout": "text",
-                  "box": [146, 189, 332, 13.33],
-                  "pw": [0, 0, 0, 0.0],
-                  "ph": [0, 0, 0, 0.0],
-                  "row": ".ctrl-col .hint.mut",
-                  "cls": "hint mut",
-                  "pad": [0, 0, 0, 140],
-                  "tokens": {
-                   "text": "GeneralCtrlColHintMutText"
-                  },
-                  "text": {
-                   "key": "94a45dcf2f",
-                   "src": "Reset spawns the button right next to it.",
-                   "en": "Reset spawns the button right next to it.",
-                   "sample": false,
-                   "role": "Small",
-                   "lineHeight": 13.34,
-                   "lines": [
-                    [286, 189, 472.64, 201]
-                   ],
-                   "maxContent": 326.64,
-                   "ellipsis": false,
-                   "whiteSpace": "normal",
-                   "align": "start",
-                   "flex": false,
-                   "runs": [],
-                   "mode": "reflow",
-                   "font": {
-                    "px": 10.67,
-                    "weight": 400,
-                    "family": "Microsoft Sans Serif"
-                   },
-                   "locale": "Windowless.t.94a45dcf2f",
-                   "anchor": "left"
-                  },
-                  "growth": "down"
-                 },
-                 {
-                  "name": "frow#2",
-                  "id": "frow#2",
-                  "kind": "Box",
-                  "layout": "row",
-                  "box": [146, 208.33, 332, 24],
-                  "pw": [0, 0.0, 0, 0],
-                  "ph": [0, 0.0, 0, 0],
-                  "row": ".frow",
-                  "cls": "frow",
-                  "gap": [8, 8],
-                  "justify": "normal",
-                  "align": "center",
-                  "minH": "24px",
-                  "children": [
-                   {
                     "name": "fl:6779b6807d#0",
                     "id": "fl:6779b6807d#0",
                     "kind": "Label",
                     "layout": "text",
-                    "box": [146, 213.61, 132, 13.42],
+                    "box": [146, 161.28, 132, 13.42],
                     "pw": [0, 0.0, 0, 0.0],
                     "ph": [0, 0.0, 0, 0.0],
                     "row": ".frow .fl",
@@ -8306,7 +7607,7 @@
                      "role": "Body",
                      "lineHeight": 13.42,
                      "lines": [
-                      [146, 213.61, 203.67, 226.61]
+                      [146, 161.28, 203.67, 174.28]
                      ],
                      "maxContent": 57.67,
                      "ellipsis": false,
@@ -8331,9 +7632,9 @@
                     "id": "sl@6779b6807d#0",
                     "kind": "Slider",
                     "layout": "row",
-                    "box": [286, 211.33, 152, 18],
-                    "pw": [0, 0.0, 0, 0],
-                    "ph": [0, 0.0, 0, 0],
+                    "box": [286, 159, 152, 18],
+                    "pw": [0, 0, 0, 0],
+                    "ph": [0, 0, 0, 0],
                     "row": ".frow .sl",
                     "style": "Flat",
                     "cls": "sl",
@@ -8348,9 +7649,9 @@
                       "id": "tr#0",
                       "kind": "Box",
                       "layout": "column",
-                      "box": [286, 218.33, 152, 4],
-                      "pw": [0, 0.0, 0, 0],
-                      "ph": [0, 0.0, 0, 0],
+                      "box": [286, 166, 152, 4],
+                      "pw": [0, 0, 0, 0],
+                      "ph": [0, 0, 0, 0],
                       "row": ".sl .tr",
                       "cls": "tr",
                       "radius": [2, 2, 2, 2],
@@ -8368,9 +7669,9 @@
                         "id": "fl#0",
                         "kind": "Label",
                         "layout": "leaf",
-                        "box": [286, 218.33, 30.39, 4],
-                        "pw": [0, 0.0, 0.0, 0],
-                        "ph": [0, 0.0, 0.0, 0],
+                        "box": [286, 166, 30.39, 4],
+                        "pw": [0, 0, 0.0, 0],
+                        "ph": [0, 0, 0.0, 0],
                         "cls": "fl",
                         "radius": [2, 2, 2, 2],
                         "specW": "20%",
@@ -8385,9 +7686,9 @@
                         "id": "th#0",
                         "kind": "Box",
                         "layout": "leaf",
-                        "box": [311.39, 213.33, 10, 14],
-                        "pw": [0.0, 0.0, 0, 0],
-                        "ph": [0.0, 0.0, 0, 0],
+                        "box": [311.39, 161, 10, 14],
+                        "pw": [0.0, 0, 0, 0],
+                        "ph": [0.0, 0, 0, 0],
                         "row": ".tr .th",
                         "cls": "th",
                         "border": [1, 1, 1, 1],
@@ -8407,45 +7708,43 @@
                     ]
                    },
                    {
-                    "name": "sl-val#0",
-                    "id": "sl-val#0",
-                    "kind": "Label",
-                    "layout": "text",
-                    "box": [446, 213.61, 32, 13.42],
-                    "pw": [0, 0.0, 0, 0.0],
-                    "ph": [0, 0.0, 0, 0.0],
-                    "row": ".frow .sl-val",
-                    "cls": "sl-val",
-                    "specW": "32px",
+                    "name": "spawn-slot#0",
+                    "id": "spawn-slot#0",
+                    "kind": "Box",
+                    "layout": "row",
+                    "box": [446, 153, 30, 30],
+                    "pw": [0, 0, 0, 0],
+                    "ph": [0, 0, 0, 0],
+                    "cls": "spawn-slot",
+                    "border": [1, 1, 1, 1],
+                    "radius": [5, 5, 5, 5],
+                    "justify": "center",
+                    "align": "center",
+                    "specW": "30px",
+                    "specH": "30px",
                     "tokens": {
-                     "text": "GeneralFrowSlValText"
+                     "fill": "GeneralFvSpawnSlotBack",
+                     "border": "GeneralFvSpawnSlotBorder"
                     },
-                    "text": {
-                     "key": null,
-                     "src": "100%",
-                     "en": "100%",
-                     "sample": true,
-                     "role": "Body",
-                     "lineHeight": 13.42,
-                     "lines": [
-                      [448.14, 213.61, 478, 226.61]
-                     ],
-                     "maxContent": 29.86,
-                     "ellipsis": false,
-                     "whiteSpace": "normal",
-                     "align": "right",
-                     "flex": false,
-                     "runs": [],
-                     "mode": "reflow",
-                     "sampleBy": "number",
-                     "font": {
-                      "px": 11.67,
-                      "weight": 400,
-                      "family": "Microsoft Sans Serif"
-                     },
-                     "anchor": "right"
-                    },
-                    "growth": "down"
+                    "borderStyle": "dashed",
+                    "children": [
+                     {
+                      "name": "svg#10",
+                      "id": "svg#10",
+                      "kind": "Icon",
+                      "layout": "icon",
+                      "box": [450, 157, 22, 22],
+                      "pw": [0, 0, 0, 0],
+                      "ph": [0, 0, 0, 0],
+                      "specW": "22px",
+                      "specH": "22px",
+                      "clip": true,
+                      "icon": "IntelButton",
+                      "tokens": {
+                       "text": "InputText"
+                      }
+                     }
+                    ]
                    }
                   ]
                  }
@@ -8456,7 +7755,7 @@
                 "id": "vdiv#0",
                 "kind": "Box",
                 "layout": "leaf",
-                "box": [490, 82, 1, 150.33],
+                "box": [490, 82, 1, 113.52],
                 "pw": [0, 0, 0, 0.0],
                 "ph": [0, 0, 0, 0.0],
                 "row": ".card-split .vdiv",
@@ -8471,7 +7770,7 @@
                 "id": "info-col#0",
                 "kind": "Box",
                 "layout": "column",
-                "box": [503, 82, 541, 150.33],
+                "box": [503, 82, 541, 113.52],
                 "pw": [0, 0, 0, 0.0],
                 "ph": [0, 0, 0, 0.0],
                 "row": ".card-split .info-col",
@@ -8485,7 +7784,7 @@
                   "id": "infobox#0",
                   "kind": "Box",
                   "layout": "column",
-                  "box": [503, 82, 541, 150.33],
+                  "box": [503, 82, 541, 113.52],
                   "pw": [0, 0, 0, 0.0],
                   "ph": [0, 0, 0, 0.0],
                   "row": ".info-col .infobox",
@@ -8908,9 +8207,9 @@
             "id": "card#1",
             "kind": "Box",
             "layout": "column",
-            "box": [135, 251.33, 920, 269.33],
-            "pw": [0, 0.0, 0, 0.0],
-            "ph": [0, 0.0, 0, 0.0],
+            "box": [135, 214.52, 920, 220],
+            "pw": [0, 0.0, 0, 0],
+            "ph": [0, 0.0, 0, 0],
             "cls": "card",
             "pad": [8, 10, 10, 10],
             "border": [1, 1, 1, 1],
@@ -8927,7 +8226,7 @@
               "id": "chdr#1",
               "kind": "Box",
               "layout": "row",
-              "box": [146, 260.33, 898, 20],
+              "box": [146, 223.52, 898, 20],
               "pw": [0, 0.0, 0, 0],
               "ph": [0, 0.0, 0, 0],
               "row": ".chdr",
@@ -8943,7 +8242,7 @@
                 "id": "ct:121a0b5f61",
                 "kind": "Label",
                 "layout": "text",
-                "box": [146, 263.23, 79.5, 14.17],
+                "box": [146, 226.42, 79.5, 14.17],
                 "pw": [0, 0.0, 0.0, 0.0],
                 "ph": [0, 0.0, 0.0, 0.0],
                 "row": ".ct",
@@ -8960,7 +8259,7 @@
                  "role": "CardTitle",
                  "lineHeight": 14.18,
                  "lines": [
-                  [146, 263.23, 225.5, 277.23]
+                  [146, 226.42, 225.5, 240.42]
                  ],
                  "maxContent": 79.5,
                  "ellipsis": true,
@@ -8986,9 +8285,9 @@
               "id": "card-split#1",
               "kind": "Box",
               "layout": "row",
-              "box": [146, 288.33, 898, 221.33],
-              "pw": [0, 0.0, 0, 0.0],
-              "ph": [0, 0.0, 0, 0.0],
+              "box": [146, 251.52, 898, 172],
+              "pw": [0, 0.0, 0, 0],
+              "ph": [0, 0.0, 0, 0],
               "row": ".card .card-split",
               "cls": "card-split",
               "gap": [12, 12],
@@ -9000,9 +8299,9 @@
                 "id": "ctrl-col#1",
                 "kind": "Box",
                 "layout": "column",
-                "box": [146, 288.33, 332, 221.33],
-                "pw": [0, 0.0, 0, 0.0],
-                "ph": [0, 0.0, 0, 0.0],
+                "box": [146, 251.52, 332, 172],
+                "pw": [0, 0.0, 0, 0],
+                "ph": [0, 0.0, 0, 0],
                 "row": ".card .ctrl-col",
                 "cls": "ctrl-col",
                 "gap": [6, 6],
@@ -9015,7 +8314,7 @@
                   "id": "seg#1",
                   "kind": "Segmented",
                   "layout": "row",
-                  "box": [146, 288.33, 332, 24],
+                  "box": [146, 251.52, 332, 24],
                   "pw": [0, 0.0, 0, 0],
                   "ph": [0, 0.0, 0, 0],
                   "row": ".ctrl-col .seg",
@@ -9040,7 +8339,7 @@
                     "id": "opt:e3de5ab0ca#1",
                     "kind": "Label",
                     "layout": "text",
-                    "box": [149, 291.33, 107.33, 18],
+                    "box": [149, 254.52, 107.33, 18],
                     "pw": [0, 0.0, 0.0, 0],
                     "ph": [0, 0.0, 0.0, 0],
                     "row": ".seg .opt",
@@ -9064,7 +8363,7 @@
                      "role": "Body",
                      "lineHeight": 13.42,
                      "lines": [
-                      [194.88, 293.61, 210.44, 306.61]
+                      [194.88, 256.8, 210.44, 269.8]
                      ],
                      "maxContent": 29.56,
                      "ellipsis": true,
@@ -9089,7 +8388,7 @@
                     "id": "opt:e0049a6651#1",
                     "kind": "Label",
                     "layout": "text",
-                    "box": [258.33, 291.33, 107.34, 18],
+                    "box": [258.33, 254.52, 107.34, 18],
                     "pw": [0.0, 0.0, 0.0, 0],
                     "ph": [0.0, 0.0, 0.0, 0],
                     "row": ".seg .opt.sel",
@@ -9116,7 +8415,7 @@
                      "role": "BodyBold",
                      "lineHeight": 13.42,
                      "lines": [
-                      [304.2, 293.61, 319.78, 306.61]
+                      [304.2, 256.8, 319.78, 269.8]
                      ],
                      "maxContent": 29.58,
                      "ellipsis": true,
@@ -9141,7 +8440,7 @@
                     "id": "opt:95da874226#1",
                     "kind": "Label",
                     "layout": "text",
-                    "box": [367.67, 291.33, 107.33, 18],
+                    "box": [367.67, 254.52, 107.33, 18],
                     "pw": [0.0, 0.0, 0.0, 0],
                     "ph": [0.0, 0.0, 0.0, 0],
                     "row": ".seg .opt",
@@ -9165,7 +8464,7 @@
                      "role": "Body",
                      "lineHeight": 13.42,
                      "lines": [
-                      [390.88, 293.61, 451.78, 306.61]
+                      [390.88, 256.8, 451.78, 269.8]
                      ],
                      "maxContent": 74.91,
                      "ellipsis": true,
@@ -9192,7 +8491,7 @@
                   "id": "sep-sm#1",
                   "kind": "Box",
                   "layout": "leaf",
-                  "box": [146, 320.33, 332, 1],
+                  "box": [146, 283.52, 332, 1],
                   "pw": [0, 0.0, 0, 0],
                   "ph": [0, 0.0, 0, 0],
                   "row": ".ctrl-col .sep-sm",
@@ -9204,11 +8503,11 @@
                   }
                  },
                  {
-                  "name": "frow#3",
-                  "id": "frow#3",
+                  "name": "frow#2",
+                  "id": "frow#2",
                   "kind": "Box",
                   "layout": "row",
-                  "box": [146, 329.33, 332, 24],
+                  "box": [146, 292.52, 332, 24],
                   "pw": [0, 0.0, 0, 0],
                   "ph": [0, 0.0, 0, 0],
                   "row": ".frow",
@@ -9223,7 +8522,7 @@
                     "id": "fl:fb06270f7c",
                     "kind": "Label",
                     "layout": "text",
-                    "box": [146, 334.61, 132, 13.42],
+                    "box": [146, 297.8, 132, 13.42],
                     "pw": [0, 0.0, 0, 0.0],
                     "ph": [0, 0.0, 0, 0.0],
                     "row": ".frow .fl",
@@ -9240,7 +8539,7 @@
                      "role": "Body",
                      "lineHeight": 13.42,
                      "lines": [
-                      [146, 334.61, 173.27, 347.61]
+                      [146, 297.8, 173.27, 310.8]
                      ],
                      "maxContent": 27.27,
                      "ellipsis": false,
@@ -9261,11 +8560,11 @@
                     "group": "card#1:fl"
                    },
                    {
-                    "name": "fv#2",
-                    "id": "fv#2",
+                    "name": "fv#1",
+                    "id": "fv#1",
                     "kind": "Box",
                     "layout": "row",
-                    "box": [286, 330.33, 192, 22],
+                    "box": [286, 293.52, 192, 22],
                     "pw": [0, 0.0, 0, 0],
                     "ph": [0, 0.0, 0, 0],
                     "row": ".frow .fv",
@@ -9280,7 +8579,7 @@
                       "id": "cmb@fb06270f7c",
                       "kind": "DropDown",
                       "layout": "row",
-                      "box": [286, 330.33, 164, 22],
+                      "box": [286, 293.52, 164, 22],
                       "pw": [0, 0.0, 0, 0],
                       "ph": [0, 0.0, 0, 0],
                       "row": ".cmb",
@@ -9305,7 +8604,7 @@
                         "id": "cv:4a9fccb92f",
                         "kind": "Box",
                         "layout": "text",
-                        "box": [294, 334.61, 67.97, 13.42],
+                        "box": [294, 297.8, 67.97, 13.42],
                         "pw": [0, 0.0, 0.0, 0.0],
                         "ph": [0, 0.0, 0.0, 0.0],
                         "cls": "cv",
@@ -9322,7 +8621,7 @@
                          "role": "Body",
                          "lineHeight": 13.42,
                          "lines": [
-                          [294, 334.61, 361.97, 347.61]
+                          [294, 297.8, 361.97, 310.8]
                          ],
                          "maxContent": 67.97,
                          "ellipsis": true,
@@ -9346,7 +8645,7 @@
                         "id": "ca",
                         "kind": "Icon",
                         "layout": "icon",
-                        "box": [435.08, 336.73, 7.92, 9.19],
+                        "box": [435.08, 299.92, 7.92, 9.19],
                         "pw": [0.0, 0.0, 0.0, 0.0],
                         "ph": [0.0, 0.0, 0.0, 0.0],
                         "row": ".cmb .ca",
@@ -9364,11 +8663,11 @@
                   ]
                  },
                  {
-                  "name": "frow#4",
-                  "id": "frow#4",
+                  "name": "frow#3",
+                  "id": "frow#3",
                   "kind": "Box",
                   "layout": "row",
-                  "box": [146, 359.33, 332, 24],
+                  "box": [146, 322.52, 332, 24],
                   "pw": [0, 0.0, 0, 0],
                   "ph": [0, 0.0, 0, 0],
                   "row": ".frow",
@@ -9383,7 +8682,7 @@
                     "id": "fl:cb16d2ed81",
                     "kind": "Label",
                     "layout": "text",
-                    "box": [146, 364.61, 132, 13.42],
+                    "box": [146, 327.8, 132, 13.42],
                     "pw": [0, 0.0, 0, 0.0],
                     "ph": [0, 0.0, 0, 0.0],
                     "row": ".frow .fl",
@@ -9400,7 +8699,7 @@
                      "role": "Body",
                      "lineHeight": 13.42,
                      "lines": [
-                      [146, 364.61, 262.47, 377.61]
+                      [146, 327.8, 262.47, 340.8]
                      ],
                      "maxContent": 116.47,
                      "ellipsis": false,
@@ -9421,11 +8720,11 @@
                     "group": "card#1:fl"
                    },
                    {
-                    "name": "fv#3",
-                    "id": "fv#3",
+                    "name": "fv#2",
+                    "id": "fv#2",
                     "kind": "Box",
                     "layout": "row",
-                    "box": [286, 360.33, 192, 22],
+                    "box": [286, 323.52, 192, 22],
                     "pw": [0, 0.0, 0, 0],
                     "ph": [0, 0.0, 0, 0],
                     "row": ".frow .fv",
@@ -9440,7 +8739,7 @@
                       "id": "keybox@cb16d2ed81",
                       "kind": "KeyBox",
                       "layout": "row",
-                      "box": [286, 360.33, 164, 22],
+                      "box": [286, 323.52, 164, 22],
                       "pw": [0, 0.0, 0, 0],
                       "ph": [0, 0.0, 0, 0],
                       "row": ".keybox",
@@ -9464,7 +8763,7 @@
                         "id": "span#1",
                         "kind": "Label",
                         "layout": "text",
-                        "box": [294, 364.61, 63.7, 13.42],
+                        "box": [294, 327.8, 63.7, 13.42],
                         "pw": [0, 0.0, 0.0, 0.0],
                         "ph": [0, 0.0, 0.0, 0.0],
                         "tokens": {
@@ -9479,7 +8778,7 @@
                          "role": "Body",
                          "lineHeight": 13.42,
                          "lines": [
-                          [294, 364.61, 357.7, 377.61]
+                          [294, 327.8, 357.7, 340.8]
                          ],
                          "maxContent": 63.7,
                          "ellipsis": false,
@@ -9503,7 +8802,7 @@
                         "id": "kx#1",
                         "kind": "Icon",
                         "layout": "icon",
-                        "box": [434.98, 365.33, 7.02, 12],
+                        "box": [434.98, 328.52, 7.02, 12],
                         "pw": [0.0, 0.0, 0.0, 0],
                         "ph": [0.0, 0.0, 0.0, 0],
                         "row": ".keybox .kx",
@@ -9521,11 +8820,11 @@
                   ]
                  },
                  {
-                  "name": "frow#5",
-                  "id": "frow#5",
+                  "name": "frow#4",
+                  "id": "frow#4",
                   "kind": "Box",
                   "layout": "row",
-                  "box": [146, 389.33, 332, 24],
+                  "box": [146, 352.52, 332, 24],
                   "pw": [0, 0.0, 0, 0],
                   "ph": [0, 0.0, 0, 0],
                   "row": ".frow",
@@ -9536,11 +8835,11 @@
                   "minH": "24px",
                   "children": [
                    {
-                    "name": "fl:f9d6c5cfc6",
-                    "id": "fl:f9d6c5cfc6",
+                    "name": "fl:e659cdd9f0#1",
+                    "id": "fl:e659cdd9f0#1",
                     "kind": "Label",
                     "layout": "text",
-                    "box": [146, 394.61, 132, 13.42],
+                    "box": [146, 357.8, 132, 13.42],
                     "pw": [0, 0.0, 0, 0.0],
                     "ph": [0, 0.0, 0, 0.0],
                     "row": ".frow .fl",
@@ -9550,16 +8849,16 @@
                      "text": "FormLabel"
                     },
                     "text": {
-                     "key": "f9d6c5cfc6",
-                     "src": "Copied name hotkey",
-                     "en": "Copied name hotkey",
+                     "key": "e659cdd9f0",
+                     "src": "Paste hotkey",
+                     "en": "Paste hotkey",
                      "sample": false,
                      "role": "Body",
                      "lineHeight": 13.42,
                      "lines": [
-                      [146, 394.61, 252.83, 407.61]
+                      [146, 357.8, 213.33, 370.8]
                      ],
-                     "maxContent": 106.83,
+                     "maxContent": 67.33,
                      "ellipsis": false,
                      "whiteSpace": "nowrap",
                      "align": "start",
@@ -9571,18 +8870,18 @@
                       "weight": 400,
                       "family": "Microsoft Sans Serif"
                      },
-                     "locale": "Windowless.t.f9d6c5cfc6",
+                     "locale": "Windowless.t.e659cdd9f0",
                      "anchor": "left"
                     },
                     "growth": "D1",
                     "group": "card#1:fl"
                    },
                    {
-                    "name": "fv#4",
-                    "id": "fv#4",
+                    "name": "fv#3",
+                    "id": "fv#3",
                     "kind": "Box",
                     "layout": "row",
-                    "box": [286, 390.33, 192, 22],
+                    "box": [286, 353.52, 192, 22],
                     "pw": [0, 0.0, 0, 0],
                     "ph": [0, 0.0, 0, 0],
                     "row": ".frow .fv",
@@ -9594,10 +8893,10 @@
                     "children": [
                      {
                       "name": "keybox.unset",
-                      "id": "keybox@f9d6c5cfc6",
+                      "id": "keybox@e659cdd9f0#1",
                       "kind": "KeyBox",
                       "layout": "row",
-                      "box": [286, 390.33, 164, 22],
+                      "box": [286, 353.52, 164, 22],
                       "pw": [0, 0.0, 0, 0],
                       "ph": [0, 0.0, 0, 0],
                       "row": ".keybox.unset",
@@ -9618,11 +8917,11 @@
                       "interactive": true,
                       "children": [
                        {
-                        "name": "svg#12",
-                        "id": "svg#12",
+                        "name": "svg#11",
+                        "id": "svg#11",
                         "kind": "Icon",
                         "layout": "icon",
-                        "box": [333.95, 395.33, 12, 12],
+                        "box": [333.95, 358.52, 12, 12],
                         "pw": [0.0, 0.0, 0, 0],
                         "ph": [0.0, 0.0, 0, 0],
                         "specW": "12px",
@@ -9639,7 +8938,7 @@
                         "id": "span:cb848de404",
                         "kind": "Label",
                         "layout": "text",
-                        "box": [350.95, 394.61, 51.09, 13.42],
+                        "box": [350.95, 357.8, 51.09, 13.42],
                         "pw": [0.0, 0.0, 0.0, 0.0],
                         "ph": [0.0, 0.0, 0.0, 0.0],
                         "tokens": {
@@ -9654,7 +8953,7 @@
                          "role": "Body",
                          "lineHeight": 13.42,
                          "lines": [
-                          [350.95, 394.61, 402.05, 407.61]
+                          [350.95, 357.8, 402.05, 370.8]
                          ],
                          "maxContent": 51.09,
                          "ellipsis": false,
@@ -9684,7 +8983,7 @@
                   "id": "sep-sm#2",
                   "kind": "Box",
                   "layout": "leaf",
-                  "box": [146, 421.33, 332, 1],
+                  "box": [146, 384.52, 332, 1],
                   "pw": [0, 0.0, 0, 0],
                   "ph": [0, 0.0, 0, 0],
                   "row": ".ctrl-col .sep-sm",
@@ -9696,250 +8995,11 @@
                   }
                  },
                  {
-                  "name": "frow#6",
-                  "id": "frow#6",
+                  "name": "frow#5",
+                  "id": "frow#5",
                   "kind": "Box",
                   "layout": "row",
-                  "box": [146, 430.33, 332, 30],
-                  "pw": [0, 0.0, 0, 0],
-                  "ph": [0, 0.0, 0, 0],
-                  "row": ".frow",
-                  "cls": "frow",
-                  "gap": [8, 8],
-                  "justify": "normal",
-                  "align": "center",
-                  "minH": "24px",
-                  "children": [
-                   {
-                    "name": "fl:a0756961de#1",
-                    "id": "fl:a0756961de#1",
-                    "kind": "Label",
-                    "layout": "text",
-                    "box": [146, 438.61, 132, 13.42],
-                    "pw": [0, 0.0, 0, 0.0],
-                    "ph": [0, 0.0, 0, 0.0],
-                    "row": ".frow .fl",
-                    "cls": "fl",
-                    "specW": "132px",
-                    "tokens": {
-                     "text": "FormLabel"
-                    },
-                    "text": {
-                     "key": "a0756961de",
-                     "src": "Floating button",
-                     "en": "Floating button",
-                     "sample": false,
-                     "role": "Body",
-                     "lineHeight": 13.42,
-                     "lines": [
-                      [146, 438.61, 223.2, 451.61]
-                     ],
-                     "maxContent": 77.2,
-                     "ellipsis": false,
-                     "whiteSpace": "nowrap",
-                     "align": "start",
-                     "flex": false,
-                     "runs": [],
-                     "mode": "line",
-                     "font": {
-                      "px": 11.67,
-                      "weight": 400,
-                      "family": "Microsoft Sans Serif"
-                     },
-                     "locale": "Windowless.t.a0756961de",
-                     "anchor": "left"
-                    },
-                    "growth": "D1",
-                    "group": "card#1:fl"
-                   },
-                   {
-                    "name": "fv#5",
-                    "id": "fv#5",
-                    "kind": "Box",
-                    "layout": "row",
-                    "box": [286, 430.33, 192, 30],
-                    "pw": [0, 0.0, 0, 0],
-                    "ph": [0, 0.0, 0, 0],
-                    "row": ".frow .fv",
-                    "cls": "fv",
-                    "gap": [6, 6],
-                    "justify": "normal",
-                    "align": "center",
-                    "grow": 1,
-                    "children": [
-                     {
-                      "name": "btn#1",
-                      "id": "btn@a0756961de#1",
-                      "kind": "Button",
-                      "layout": "row",
-                      "box": [286, 433.33, 109.95, 24],
-                      "pw": [0, 0.0, 0.0, 0],
-                      "ph": [0, 0.0, 0.0, 0],
-                      "row": ".btn",
-                      "style": "Normal",
-                      "cls": "btn",
-                      "pad": [0, 9, 0, 9],
-                      "border": [1, 1, 1, 1],
-                      "gap": [5, 5],
-                      "radius": [5, 5, 5, 5],
-                      "justify": "center",
-                      "align": "center",
-                      "specH": "24px",
-                      "tokens": {
-                       "fill": "ButtonBack",
-                       "border": "ButtonBorder"
-                      },
-                      "interactive": true,
-                      "children": [
-                       {
-                        "name": "svg#13",
-                        "id": "svg#13",
-                        "kind": "Icon",
-                        "layout": "icon",
-                        "box": [296, 439.83, 11, 11],
-                        "pw": [0, 0.0, 0, 0],
-                        "ph": [0, 0.0, 0, 0],
-                        "specW": "11px",
-                        "specH": "11px",
-                        "clip": true,
-                        "icon": "Reset",
-                        "tokens": {
-                         "text": "ButtonText"
-                        },
-                        "drawnBy": "btn#1"
-                       },
-                       {
-                        "name": "span:9f6a8a5da4#1",
-                        "id": "span:9f6a8a5da4#1",
-                        "kind": "Label",
-                        "layout": "text",
-                        "box": [312, 438.61, 73.95, 13.42],
-                        "pw": [0, 0.0, 0.0, 0.0],
-                        "ph": [0, 0.0, 0.0, 0.0],
-                        "tokens": {
-                         "text": "ButtonText"
-                        },
-                        "drawnBy": "btn#1",
-                        "text": {
-                         "key": "9f6a8a5da4",
-                         "src": "Reset position",
-                         "en": "Reset position",
-                         "sample": false,
-                         "role": "Body",
-                         "lineHeight": 13.42,
-                         "lines": [
-                          [312, 438.61, 385.95, 451.61]
-                         ],
-                         "maxContent": 73.95,
-                         "ellipsis": false,
-                         "whiteSpace": "nowrap",
-                         "align": "start",
-                         "flex": false,
-                         "runs": [],
-                         "mode": "line",
-                         "font": {
-                          "px": 11.67,
-                          "weight": 400,
-                          "family": "Microsoft Sans Serif"
-                         },
-                         "locale": "Windowless.t.9f6a8a5da4",
-                         "anchor": "centre"
-                        },
-                        "growth": "right"
-                       }
-                      ]
-                     },
-                     {
-                      "name": "spawn-slot#1",
-                      "id": "spawn-slot#1",
-                      "kind": "Box",
-                      "layout": "row",
-                      "box": [401.95, 430.33, 30, 30],
-                      "pw": [0.0, 0.0, 0, 0],
-                      "ph": [0.0, 0.0, 0, 0],
-                      "row": ".fv .spawn-slot",
-                      "cls": "spawn-slot",
-                      "border": [1, 1, 1, 1],
-                      "radius": [5, 5, 5, 5],
-                      "justify": "center",
-                      "align": "center",
-                      "specW": "30px",
-                      "specH": "30px",
-                      "tokens": {
-                       "fill": "GeneralFvSpawnSlotBack",
-                       "border": "GeneralFvSpawnSlotBorder"
-                      },
-                      "borderStyle": "dashed",
-                      "children": [
-                       {
-                        "name": "svg#14",
-                        "id": "svg#14",
-                        "kind": "Icon",
-                        "layout": "icon",
-                        "box": [405.95, 434.33, 22, 22],
-                        "pw": [0.0, 0.0, 0, 0],
-                        "ph": [0.0, 0.0, 0, 0],
-                        "specW": "22px",
-                        "specH": "22px",
-                        "clip": true,
-                        "icon": "DotlanButton",
-                        "tokens": {
-                         "text": "InputText"
-                        }
-                       }
-                      ]
-                     }
-                    ]
-                   }
-                  ]
-                 },
-                 {
-                  "name": "hint.mut:94a45dcf2f#1",
-                  "id": "hint.mut:94a45dcf2f#1",
-                  "kind": "Label",
-                  "layout": "text",
-                  "box": [146, 466.33, 332, 13.33],
-                  "pw": [0, 0.0, 0, 0.0],
-                  "ph": [0, 0.0, 0, 0.0],
-                  "row": ".ctrl-col .hint.mut",
-                  "cls": "hint mut",
-                  "pad": [0, 0, 0, 140],
-                  "tokens": {
-                   "text": "GeneralCtrlColHintMutText"
-                  },
-                  "text": {
-                   "key": "94a45dcf2f",
-                   "src": "Reset spawns the button right next to it.",
-                   "en": "Reset spawns the button right next to it.",
-                   "sample": false,
-                   "role": "Small",
-                   "lineHeight": 13.34,
-                   "lines": [
-                    [286, 466.33, 472.64, 478.33]
-                   ],
-                   "maxContent": 326.64,
-                   "ellipsis": false,
-                   "whiteSpace": "normal",
-                   "align": "start",
-                   "flex": false,
-                   "runs": [],
-                   "mode": "reflow",
-                   "font": {
-                    "px": 10.67,
-                    "weight": 400,
-                    "family": "Microsoft Sans Serif"
-                   },
-                   "locale": "Windowless.t.94a45dcf2f",
-                   "anchor": "left"
-                  },
-                  "growth": "down"
-                 },
-                 {
-                  "name": "frow#7",
-                  "id": "frow#7",
-                  "kind": "Box",
-                  "layout": "row",
-                  "box": [146, 485.66, 332, 24],
+                  "box": [146, 393.52, 332, 30],
                   "pw": [0, 0.0, 0, 0],
                   "ph": [0, 0.0, 0, 0],
                   "row": ".frow",
@@ -9954,7 +9014,7 @@
                     "id": "fl:6779b6807d#1",
                     "kind": "Label",
                     "layout": "text",
-                    "box": [146, 490.94, 132, 13.42],
+                    "box": [146, 401.8, 132, 13.42],
                     "pw": [0, 0.0, 0, 0.0],
                     "ph": [0, 0.0, 0, 0.0],
                     "row": ".frow .fl",
@@ -9971,7 +9031,7 @@
                      "role": "Body",
                      "lineHeight": 13.42,
                      "lines": [
-                      [146, 490.94, 203.67, 503.94]
+                      [146, 401.8, 203.67, 414.8]
                      ],
                      "maxContent": 57.67,
                      "ellipsis": false,
@@ -9996,7 +9056,7 @@
                     "id": "sl@6779b6807d#1",
                     "kind": "Slider",
                     "layout": "row",
-                    "box": [286, 488.66, 152, 18],
+                    "box": [286, 399.52, 152, 18],
                     "pw": [0, 0.0, 0, 0],
                     "ph": [0, 0.0, 0, 0],
                     "row": ".frow .sl",
@@ -10013,7 +9073,7 @@
                       "id": "tr#1",
                       "kind": "Box",
                       "layout": "column",
-                      "box": [286, 495.66, 152, 4],
+                      "box": [286, 406.52, 152, 4],
                       "pw": [0, 0.0, 0, 0],
                       "ph": [0, 0.0, 0, 0],
                       "row": ".sl .tr",
@@ -10033,7 +9093,7 @@
                         "id": "fl#1",
                         "kind": "Label",
                         "layout": "leaf",
-                        "box": [286, 495.66, 30.39, 4],
+                        "box": [286, 406.52, 30.39, 4],
                         "pw": [0, 0.0, 0.0, 0],
                         "ph": [0, 0.0, 0.0, 0],
                         "cls": "fl",
@@ -10050,7 +9110,7 @@
                         "id": "th#1",
                         "kind": "Box",
                         "layout": "leaf",
-                        "box": [311.39, 490.66, 10, 14],
+                        "box": [311.39, 401.52, 10, 14],
                         "pw": [0.0, 0.0, 0, 0],
                         "ph": [0.0, 0.0, 0, 0],
                         "row": ".tr .th",
@@ -10072,45 +9132,43 @@
                     ]
                    },
                    {
-                    "name": "sl-val#1",
-                    "id": "sl-val#1",
-                    "kind": "Label",
-                    "layout": "text",
-                    "box": [446, 490.94, 32, 13.42],
-                    "pw": [0, 0.0, 0, 0.0],
-                    "ph": [0, 0.0, 0, 0.0],
-                    "row": ".frow .sl-val",
-                    "cls": "sl-val",
-                    "specW": "32px",
+                    "name": "spawn-slot#1",
+                    "id": "spawn-slot#1",
+                    "kind": "Box",
+                    "layout": "row",
+                    "box": [446, 393.52, 30, 30],
+                    "pw": [0, 0.0, 0, 0],
+                    "ph": [0, 0.0, 0, 0],
+                    "cls": "spawn-slot",
+                    "border": [1, 1, 1, 1],
+                    "radius": [5, 5, 5, 5],
+                    "justify": "center",
+                    "align": "center",
+                    "specW": "30px",
+                    "specH": "30px",
                     "tokens": {
-                     "text": "GeneralFrowSlValText"
+                     "fill": "GeneralFvSpawnSlotBack",
+                     "border": "GeneralFvSpawnSlotBorder"
                     },
-                    "text": {
-                     "key": null,
-                     "src": "100%",
-                     "en": "100%",
-                     "sample": true,
-                     "role": "Body",
-                     "lineHeight": 13.42,
-                     "lines": [
-                      [448.14, 490.94, 478, 503.94]
-                     ],
-                     "maxContent": 29.86,
-                     "ellipsis": false,
-                     "whiteSpace": "normal",
-                     "align": "right",
-                     "flex": false,
-                     "runs": [],
-                     "mode": "reflow",
-                     "sampleBy": "number",
-                     "font": {
-                      "px": 11.67,
-                      "weight": 400,
-                      "family": "Microsoft Sans Serif"
-                     },
-                     "anchor": "right"
-                    },
-                    "growth": "down"
+                    "borderStyle": "dashed",
+                    "children": [
+                     {
+                      "name": "svg#12",
+                      "id": "svg#12",
+                      "kind": "Icon",
+                      "layout": "icon",
+                      "box": [450, 397.52, 22, 22],
+                      "pw": [0, 0.0, 0, 0],
+                      "ph": [0, 0.0, 0, 0],
+                      "specW": "22px",
+                      "specH": "22px",
+                      "clip": true,
+                      "icon": "DotlanButton",
+                      "tokens": {
+                       "text": "InputText"
+                      }
+                     }
+                    ]
                    }
                   ]
                  }
@@ -10121,9 +9179,9 @@
                 "id": "vdiv#1",
                 "kind": "Box",
                 "layout": "leaf",
-                "box": [490, 288.33, 1, 221.33],
-                "pw": [0, 0.0, 0, 0.0],
-                "ph": [0, 0.0, 0, 0.0],
+                "box": [490, 251.52, 1, 172],
+                "pw": [0, 0.0, 0, 0],
+                "ph": [0, 0.0, 0, 0],
                 "row": ".card-split .vdiv",
                 "cls": "vdiv",
                 "specW": "1px",
@@ -10136,9 +9194,9 @@
                 "id": "info-col#1",
                 "kind": "Box",
                 "layout": "column",
-                "box": [503, 288.33, 541, 221.33],
-                "pw": [0, 0.0, 0, 0.0],
-                "ph": [0, 0.0, 0, 0.0],
+                "box": [503, 251.52, 541, 172],
+                "pw": [0, 0.0, 0, 0],
+                "ph": [0, 0.0, 0, 0],
                 "row": ".card-split .info-col",
                 "cls": "info-col",
                 "justify": "normal",
@@ -10150,9 +9208,9 @@
                   "id": "infobox#1",
                   "kind": "Box",
                   "layout": "column",
-                  "box": [503, 288.33, 541, 221.33],
-                  "pw": [0, 0.0, 0, 0.0],
-                  "ph": [0, 0.0, 0, 0.0],
+                  "box": [503, 251.52, 541, 172],
+                  "pw": [0, 0.0, 0, 0],
+                  "ph": [0, 0.0, 0, 0],
                   "row": ".info-col .infobox",
                   "cls": "infobox",
                   "pad": [8, 10, 8, 10],
@@ -10172,7 +9230,7 @@
                     "id": "ib-h:9c055c4a65",
                     "kind": "Label",
                     "layout": "text",
-                    "box": [514, 297.33, 519, 12.64],
+                    "box": [514, 260.52, 519, 12.64],
                     "pw": [0, 0.0, 0, 0.0],
                     "ph": [0, 0.0, 0, 0.0],
                     "row": ".infobox .ib-h",
@@ -10188,7 +9246,7 @@
                      "role": "ValueBold",
                      "lineHeight": 12.65,
                      "lines": [
-                      [514, 297.33, 663.34, 309.33]
+                      [514, 260.52, 663.34, 272.52]
                      ],
                      "maxContent": 149.34,
                      "ellipsis": false,
@@ -10212,7 +9270,7 @@
                     "id": "ib-item:1f916010e5",
                     "kind": "Label",
                     "layout": "text",
-                    "box": [514, 315.97, 519, 14.41],
+                    "box": [514, 279.16, 519, 14.41],
                     "pw": [0, 0.0, 0, 0.0],
                     "ph": [0, 0.0, 0, 0.0],
                     "row": ".infobox .ib-item",
@@ -10228,7 +9286,7 @@
                      "role": "Small",
                      "lineHeight": 14.4,
                      "lines": [
-                      [514, 316.97, 936, 328.97]
+                      [514, 280.16, 936, 292.16]
                      ],
                      "maxContent": 422,
                      "ellipsis": false,
@@ -10252,7 +9310,7 @@
                       "id": "b#0",
                       "kind": "Box",
                       "layout": "leaf",
-                      "box": [514, 316.97, 75.17, 12],
+                      "box": [514, 280.16, 75.17, 12],
                       "pw": [0, 0.0, 0.0, 0],
                       "ph": [0, 0.0, 0.0, 0],
                       "inline": true,
@@ -10264,11 +9322,11 @@
                     ]
                    },
                    {
-                    "name": "ib-item:60e7a3c9c7",
-                    "id": "ib-item:60e7a3c9c7",
+                    "name": "ib-item:c5dad8e6f7",
+                    "id": "ib-item:c5dad8e6f7",
                     "kind": "Label",
                     "layout": "text",
-                    "box": [514, 336.38, 519, 14.41],
+                    "box": [514, 299.56, 519, 14.41],
                     "pw": [0, 0.0, 0, 0.0],
                     "ph": [0, 0.0, 0, 0.0],
                     "row": ".infobox .ib-item",
@@ -10277,16 +9335,16 @@
                      "text": "GeneralInfoboxIbLeadText"
                     },
                     "text": {
-                     "key": "60e7a3c9c7",
-                     "src": "{1}Clipboard system:{/1} opens your preferred Dotlan page for current system on your clipboard.",
-                     "en": "Clipboard system: opens your preferred Dotlan page for current system on your clipboard.",
+                     "key": "c5dad8e6f7",
+                     "src": "{1}Paste:{/1} Copy a system name to clipboard, then activate to paste and open your preferred Dotlan page.",
+                     "en": "Paste: Copy a system name to clipboard, then activate to paste and open your preferred Dotlan page.",
                      "sample": false,
                      "role": "Small",
                      "lineHeight": 14.4,
                      "lines": [
-                      [514, 337.38, 936.81, 349.38]
+                      [514, 300.56, 992.02, 312.56]
                      ],
-                     "maxContent": 422.81,
+                     "maxContent": 478.02,
                      "ellipsis": false,
                      "whiteSpace": "normal",
                      "align": "start",
@@ -10298,7 +9356,7 @@
                       "weight": 400,
                       "family": "Microsoft Sans Serif"
                      },
-                     "locale": "Windowless.t.60e7a3c9c7",
+                     "locale": "Windowless.t.c5dad8e6f7",
                      "anchor": "left"
                     },
                     "growth": "down",
@@ -10308,7 +9366,7 @@
                       "id": "b#1",
                       "kind": "Box",
                       "layout": "leaf",
-                      "box": [514, 337.38, 85.39, 12],
+                      "box": [514, 300.56, 30.25, 12],
                       "pw": [0, 0.0, 0.0, 0],
                       "ph": [0, 0.0, 0.0, 0],
                       "inline": true,
@@ -10324,14 +9382,14 @@
                     "id": "ib-click-bar",
                     "kind": "Box",
                     "layout": "wrap",
-                    "box": [514, 478.16, 519, 22.5],
+                    "box": [514, 392.02, 519, 22.5],
                     "pw": [0, 0.0, 0, 0.0],
                     "ph": [0, 0.0, 0, 0.0],
                     "row": ".infobox .ib-click-bar",
                     "cls": "ib-click-bar",
                     "pad": [6, 0, 0, 0],
                     "border": [1, 0, 0, 0],
-                    "margin": [121.38, 0, 0, 0],
+                    "margin": [72.05, 0, 0, 0],
                     "marginAuto": [true, false, false, false],
                     "gap": [12, 12],
                     "justify": "normal",
@@ -10345,7 +9403,7 @@
                       "id": "span:88d3ada68b",
                       "kind": "Label",
                       "layout": "text",
-                      "box": [514, 485.16, 109.02, 15.5],
+                      "box": [514, 399.02, 109.02, 15.5],
                       "pw": [0, 0.0, 0.0, 0.0],
                       "ph": [0, 0.0, 0.0, 0.0],
                       "tokens": {
@@ -10359,7 +9417,7 @@
                        "role": "Small",
                        "lineHeight": 12.27,
                        "lines": [
-                        [520, 487.16, 623.02, 498.16]
+                        [520, 401.02, 623.02, 412.02]
                        ],
                        "maxContent": 109.02,
                        "ellipsis": false,
@@ -10383,7 +9441,7 @@
                         "id": "kbd#0",
                         "kind": "Box",
                         "layout": "leaf",
-                        "box": [514, 485.16, 33.8, 15.5],
+                        "box": [514, 399.02, 33.8, 15.5],
                         "pw": [0, 0.0, 0.0, 0.0],
                         "ph": [0, 0.0, 0.0, 0.0],
                         "row": ".ib-click-bar .kbd",
@@ -10407,7 +9465,7 @@
                       "id": "span:ffe244bbe0",
                       "kind": "Label",
                       "layout": "text",
-                      "box": [635.02, 485.16, 145.97, 15.5],
+                      "box": [635.02, 399.02, 145.97, 15.5],
                       "pw": [0.0, 0.0, 0.0, 0.0],
                       "ph": [0.0, 0.0, 0.0, 0.0],
                       "tokens": {
@@ -10421,7 +9479,7 @@
                        "role": "Small",
                        "lineHeight": 12.27,
                        "lines": [
-                        [641.02, 487.16, 780.98, 498.16]
+                        [641.02, 401.02, 780.98, 412.02]
                        ],
                        "maxContent": 145.97,
                        "ellipsis": false,
@@ -10445,7 +9503,7 @@
                         "id": "kbd#1",
                         "kind": "Box",
                         "layout": "leaf",
-                        "box": [635.02, 485.16, 60.55, 15.5],
+                        "box": [635.02, 399.02, 60.55, 15.5],
                         "pw": [0.0, 0.0, 0.0, 0.0],
                         "ph": [0.0, 0.0, 0.0, 0.0],
                         "row": ".ib-click-bar .kbd",
@@ -10469,6 +9527,188 @@
                   ]
                  }
                 ]
+               }
+              ]
+             }
+            ]
+           },
+           {
+            "name": "card.focus-bar",
+            "id": "card#2",
+            "kind": "Box",
+            "layout": "row",
+            "box": [135, 442.52, 920, 40],
+            "pw": [0, 0.0, 0, 0],
+            "ph": [0, 0.0, 0, 0],
+            "cls": "card focus-bar",
+            "pad": [7, 10, 7, 10],
+            "border": [1, 1, 1, 1],
+            "radius": [8, 8, 8, 8],
+            "justify": "space-between",
+            "align": "center",
+            "tokens": {
+             "fill": "CardBack",
+             "border": "CardBorder"
+            },
+            "children": [
+             {
+              "name": "ck",
+              "id": "ck@d2ed652578",
+              "kind": "CheckBox",
+              "layout": "row",
+              "box": [146, 455.8, 365.66, 13.42],
+              "pw": [0, 0.0, 0.0, 0.0],
+              "ph": [0, 0.0, 0.0, 0.0],
+              "style": "Glyph",
+              "cls": "ck",
+              "gap": [6, 6],
+              "justify": "normal",
+              "align": "center",
+              "interactive": true,
+              "children": [
+               {
+                "name": "g.on",
+                "id": "g",
+                "kind": "Label",
+                "layout": "icon",
+                "box": [146, 456, 13, 13],
+                "pw": [0, 0, 0, 0],
+                "ph": [0, 0, 0, 0],
+                "row": ".ck .g.on",
+                "state": "Checked",
+                "cls": "g on",
+                "border": [1, 1, 1, 1],
+                "radius": [3, 3, 3, 3],
+                "specW": "13px",
+                "specH": "13px",
+                "glyph": "✓",
+                "glyphPx": 9.5,
+                "tokens": {
+                 "fill": "SelectionBack",
+                 "border": "DialogIconBorder",
+                 "text": "SelectionText"
+                },
+                "drawnBy": "ck"
+               },
+               {
+                "name": "span:a6722add0c",
+                "id": "span:a6722add0c",
+                "kind": "Label",
+                "layout": "text",
+                "box": [165, 455.8, 346.66, 13.42],
+                "pw": [0, 0.0, 0.0, 0.0],
+                "ph": [0, 0.0, 0.0, 0.0],
+                "tokens": {
+                 "text": "Text"
+                },
+                "text": {
+                 "key": "a6722add0c",
+                 "src": "Only show buttons while an EVE client or Eve-O-Preview has focus",
+                 "en": "Only show buttons while an EVE client or Eve-O-Preview has focus",
+                 "sample": false,
+                 "role": "Body",
+                 "lineHeight": 13.42,
+                 "lines": [
+                  [165, 455.8, 511.66, 468.8]
+                 ],
+                 "maxContent": 346.66,
+                 "ellipsis": false,
+                 "whiteSpace": "nowrap",
+                 "align": "start",
+                 "flex": false,
+                 "runs": [],
+                 "mode": "line",
+                 "font": {
+                  "px": 11.67,
+                  "weight": 400,
+                  "family": "Microsoft Sans Serif"
+                 },
+                 "locale": "Windowless.t.a6722add0c",
+                 "anchor": "left"
+                },
+                "growth": "right"
+               }
+              ]
+             },
+             {
+              "name": "btn",
+              "id": "btn@a6722add0c",
+              "kind": "Button",
+              "layout": "row",
+              "box": [928.22, 450.52, 115.78, 24],
+              "pw": [0.0, 0.0, 0.0, 0],
+              "ph": [0.0, 0.0, 0.0, 0],
+              "row": ".btn",
+              "style": "Normal",
+              "cls": "btn",
+              "pad": [0, 9, 0, 9],
+              "border": [1, 1, 1, 1],
+              "gap": [5, 5],
+              "radius": [5, 5, 5, 5],
+              "justify": "center",
+              "align": "center",
+              "specH": "24px",
+              "tokens": {
+               "fill": "ButtonBack",
+               "border": "ButtonBorder"
+              },
+              "interactive": true,
+              "children": [
+               {
+                "name": "svg#13",
+                "id": "svg#13",
+                "kind": "Icon",
+                "layout": "icon",
+                "box": [938.22, 457.02, 11, 11],
+                "pw": [0.0, 0.0, 0, 0],
+                "ph": [0.0, 0.0, 0, 0],
+                "specW": "11px",
+                "specH": "11px",
+                "clip": true,
+                "icon": "Reset",
+                "tokens": {
+                 "text": "ButtonText"
+                },
+                "drawnBy": "btn"
+               },
+               {
+                "name": "span:d2ed652578",
+                "id": "span:d2ed652578",
+                "kind": "Label",
+                "layout": "text",
+                "box": [954.22, 455.8, 79.78, 13.42],
+                "pw": [0.0, 0.0, 0.0, 0.0],
+                "ph": [0.0, 0.0, 0.0, 0.0],
+                "tokens": {
+                 "text": "ButtonText"
+                },
+                "drawnBy": "btn",
+                "text": {
+                 "key": "d2ed652578",
+                 "src": "Reset positions",
+                 "en": "Reset positions",
+                 "sample": false,
+                 "role": "Body",
+                 "lineHeight": 13.42,
+                 "lines": [
+                  [954.22, 455.8, 1034, 468.8]
+                 ],
+                 "maxContent": 79.78,
+                 "ellipsis": false,
+                 "whiteSpace": "nowrap",
+                 "align": "start",
+                 "flex": false,
+                 "runs": [],
+                 "mode": "line",
+                 "font": {
+                  "px": 11.67,
+                  "weight": 400,
+                  "family": "Microsoft Sans Serif"
+                 },
+                 "locale": "Windowless.t.d2ed652578",
+                 "anchor": "centre"
+                },
+                "growth": "right"
                }
               ]
              }
@@ -12708,6 +11948,18 @@
   {
    "key": "8b25469b8b",
    "locale": "Windowless.t.8b25469b8b"
+  },
+  {
+   "key": "f9d6c5cfc6",
+   "locale": "Windowless.t.f9d6c5cfc6"
+  },
+  {
+   "key": "d4c2792a72",
+   "locale": "Windowless.t.d4c2792a72"
+  },
+  {
+   "key": "60e7a3c9c7",
+   "locale": "Windowless.t.60e7a3c9c7"
   },
   {
    "key": "e0ec711451",

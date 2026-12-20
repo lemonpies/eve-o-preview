@@ -63,6 +63,7 @@ namespace EveOPreview.Services
 			this.NoteSwitchOutTarget(foregroundWindowHandle);
 
 			this.FollowForeground(foregroundWindowHandle);
+			this.NoteEveOrOwnFocus(foregroundWindowHandle, isClientWindow, isMainWindowActive);
 
 			bool hideAllThumbnails = (this._configuration.HideThumbnailsOnLostFocus && !(isClientWindow || isMainWindowActive)) || _hideAllPreviews;
 

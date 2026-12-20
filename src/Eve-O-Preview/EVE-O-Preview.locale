@@ -1357,7 +1357,10 @@
         "Windowless.t.f1c33a8909": "14 statuses · Top row has highest priority · Drag rows to reorder",
         "Windowless.t.a6e9946f7a": "Drag components anywhere on the preview to reposition them, and click a status below to test its symbol and bleed effect live.",
         "Windowless.t.568e74ec61": "All 14 statuses visible · Top row has highest priority · Drag rows to reorder",
-        "Windowless.t.07ccde2340": "Choose which EVE game-log status symbols and edge bleeds appear on previews, and drag rows to set priority."
+        "Windowless.t.07ccde2340": "Choose which EVE game-log status symbols and edge bleeds appear on previews, and drag rows to set priority.",
+        "Windowless.t.c5dad8e6f7": "{1}Paste:{/1} Copy a system name to clipboard, then activate to paste and open your preferred Dotlan page.",
+        "Windowless.t.a6722add0c": "Only show buttons while an EVE client or Eve-O-Preview has focus",
+        "Windowless.t.d2ed652578": "Reset positions"
     },
     "zh-CN": {
         "MainForm": "EVE-O-Preview zh-CN",
@@ -2622,7 +2625,10 @@
         "Windowless.t.f1c33a8909": "14 个状态 · 最上面一行优先级最高 · 拖动行以重新排序",
         "Windowless.t.a6e9946f7a": "将组件拖到预览上的任意位置即可重新定位；点击下方的状态，可实时测试其符号和渗色效果。",
         "Windowless.t.568e74ec61": "全部 14 个状态均可见 · 最上行优先级最高 · 拖动行以重新排序",
-        "Windowless.t.07ccde2340": "选择哪些 EVE 游戏日志状态符号和边缘渗色显示在预览上，并通过拖动行来设置优先级。"
+        "Windowless.t.07ccde2340": "选择哪些 EVE 游戏日志状态符号和边缘渗色显示在预览上，并通过拖动行来设置优先级。",
+        "Windowless.t.c5dad8e6f7": "{1}粘贴：{/1}将星系名称复制到剪贴板，然后激活以粘贴并打开您首选的 Dotlan 页面。",
+        "Windowless.t.a6722add0c": "仅在 EVE 客户端或 Eve-O-Preview 获得焦点时显示按钮",
+        "Windowless.t.d2ed652578": "重置位置"
     },
     "de-DE": {
         "MainForm": "EVE-O-Preview de-DE",
@@ -3887,7 +3893,10 @@
         "Windowless.t.f1c33a8909": "14 Status · Oberste Zeile hat höchste Priorität · Zeilen zum Sortieren ziehen",
         "Windowless.t.a6e9946f7a": "Ziehen Sie Elemente an eine beliebige Stelle der Vorschau, um sie neu zu positionieren, und klicken Sie unten auf einen Status, um sein Symbol und seine Randfärbung live zu testen.",
         "Windowless.t.568e74ec61": "Alle 14 Status sichtbar · Oberste Zeile hat höchste Priorität · Zeilen zum Sortieren ziehen",
-        "Windowless.t.07ccde2340": "Wählen Sie Statussymbole und Randfärbungen aus dem EVE-Spielprotokoll für Vorschauen und legen Sie die Priorität per Ziehen der Zeilen fest."
+        "Windowless.t.07ccde2340": "Wählen Sie Statussymbole und Randfärbungen aus dem EVE-Spielprotokoll für Vorschauen und legen Sie die Priorität per Ziehen der Zeilen fest.",
+        "Windowless.t.c5dad8e6f7": "{1}Einfügen:{/1} Kopieren Sie einen Systemnamen in die Zwischenablage und aktivieren Sie zum Einfügen und Öffnen Ihrer bevorzugten Dotlan-Seite.",
+        "Windowless.t.a6722add0c": "Schaltflächen nur anzeigen, wenn ein EVE-Client oder Eve-O-Preview den Fokus hat",
+        "Windowless.t.d2ed652578": "Positionen zurücksetzen"
     },
     "es-ES": {
         "MainForm": "EVE-O-Preview es-ES",
@@ -5152,7 +5161,10 @@
         "Windowless.t.f1c33a8909": "14 estados · La fila superior tiene la máxima prioridad · Arrastra las filas para reordenar",
         "Windowless.t.a6e9946f7a": "Arrastra los componentes a cualquier lugar de la vista previa para cambiarlos de posición y haz clic en un estado de abajo para probar en vivo su símbolo y su efecto de sangrado.",
         "Windowless.t.568e74ec61": "Los 14 estados visibles · La fila superior tiene la máxima prioridad · Arrastra las filas para reordenar",
-        "Windowless.t.07ccde2340": "Elige qué símbolos de estado y sangrados de borde del registro de EVE aparecen en las vistas previas; arrastra las filas para priorizar."
+        "Windowless.t.07ccde2340": "Elige qué símbolos de estado y sangrados de borde del registro de EVE aparecen en las vistas previas; arrastra las filas para priorizar.",
+        "Windowless.t.c5dad8e6f7": "{1}Pegar:{/1} copia un nombre de sistema al portapapeles y luego activa para pegar y abrir tu página de Dotlan preferida.",
+        "Windowless.t.a6722add0c": "Mostrar los botones solo cuando un cliente de EVE o Eve-O-Preview tenga el foco",
+        "Windowless.t.d2ed652578": "Restablecer posiciones"
     },
     "fr-FR": {
         "MainForm": "EVE-O-Preview fr-FR",
@@ -6417,7 +6429,10 @@
         "Windowless.t.f1c33a8909": "14 statuts · La ligne du haut est prioritaire · Faites glisser les lignes pour réorganiser",
         "Windowless.t.a6e9946f7a": "Faites glisser les éléments n'importe où sur l'aperçu pour les repositionner, et cliquez sur un statut ci-dessous pour tester en direct son symbole et sa lueur.",
         "Windowless.t.568e74ec61": "Les 14 statuts sont visibles · La ligne du haut a la plus haute priorité · Faites glisser les lignes pour réorganiser",
-        "Windowless.t.07ccde2340": "Choisissez les symboles de statut et lueurs de bord (journaux de jeu EVE) sur les aperçus ; faites glisser les lignes pour définir la priorité."
+        "Windowless.t.07ccde2340": "Choisissez les symboles de statut et lueurs de bord (journaux de jeu EVE) sur les aperçus ; faites glisser les lignes pour définir la priorité.",
+        "Windowless.t.c5dad8e6f7": "{1}Coller :{/1} copiez un nom de système dans le presse-papiers, puis activez pour coller et ouvrir votre page Dotlan préférée.",
+        "Windowless.t.a6722add0c": "Afficher les boutons uniquement lorsqu'un client EVE ou Eve-O-Preview a le focus",
+        "Windowless.t.d2ed652578": "Réinitialiser les positions"
     },
     "ru-RU": {
         "MainForm": "EVE-O-Preview ru-RU",
@@ -7682,7 +7697,10 @@
         "Windowless.t.f1c33a8909": "14 состояний · Верхняя строка важнее всех · Перетаскивайте строки для сортировки",
         "Windowless.t.a6e9946f7a": "Перетащите элементы в любое место миниатюры, чтобы переместить их, и щёлкните состояние ниже, чтобы проверить его символ и свечение края в реальном времени.",
         "Windowless.t.568e74ec61": "Видны все 14 состояний · Верхняя строка важнее всех · Перетаскивайте строки для сортировки",
-        "Windowless.t.07ccde2340": "Выберите символы состояния из журнала EVE и свечение краёв на миниатюрах; приоритет задаётся перетаскиванием строк."
+        "Windowless.t.07ccde2340": "Выберите символы состояния из журнала EVE и свечение краёв на миниатюрах; приоритет задаётся перетаскиванием строк.",
+        "Windowless.t.c5dad8e6f7": "{1}Вставка:{/1} скопируйте название системы в буфер обмена, затем активируйте, чтобы вставить и открыть выбранную страницу Dotlan.",
+        "Windowless.t.a6722add0c": "Показывать кнопки только при фокусе на клиенте EVE или Eve-O-Preview",
+        "Windowless.t.d2ed652578": "Сбросить позиции"
     },
     "pl-PL": {
         "MainForm": "EVE-O-Preview pl-PL",
@@ -8947,7 +8965,10 @@
         "Windowless.t.f1c33a8909": "14 statusów · Górny wiersz ma najwyższy priorytet · Przeciągnij wiersze, aby zmienić kolejność",
         "Windowless.t.a6e9946f7a": "Przeciągnij elementy w dowolne miejsce podglądu, aby zmienić ich położenie, i kliknij status poniżej, aby na żywo przetestować jego symbol i efekt poświaty.",
         "Windowless.t.568e74ec61": "Widoczne: wszystkie 14 statusów · Górny wiersz ma najwyższy priorytet · Przeciągnij wiersze, aby zmienić kolejność",
-        "Windowless.t.07ccde2340": "Wybierz, które symbole statusu i poświaty krawędzi z logów gry EVE pojawiają się na podglądach, a priorytet ustaw przeciągając wiersze."
+        "Windowless.t.07ccde2340": "Wybierz, które symbole statusu i poświaty krawędzi z logów gry EVE pojawiają się na podglądach, a priorytet ustaw przeciągając wiersze.",
+        "Windowless.t.c5dad8e6f7": "{1}Wklej:{/1} skopiuj nazwę systemu do schowka, a następnie aktywuj, aby wkleić i otworzyć wybraną stronę Dotlan.",
+        "Windowless.t.a6722add0c": "Pokazuj przyciski tylko wtedy, gdy klient EVE lub Eve-O-Preview jest aktywny",
+        "Windowless.t.d2ed652578": "Resetuj pozycje"
     },
     "nl-NL": {
         "MainForm": "EVE-O-Preview nl-NL",
@@ -10212,7 +10233,10 @@
         "Windowless.t.f1c33a8909": "14 statussen · Bovenste rij heeft hoogste prioriteit · Sleep rijen om te herschikken",
         "Windowless.t.a6e9946f7a": "Sleep onderdelen naar een willekeurige plek op het voorbeeld om ze te verplaatsen, en klik hieronder op een status om het symbool en de randgloed ervan live te testen.",
         "Windowless.t.568e74ec61": "Alle 14 statussen zichtbaar · Bovenste rij heeft hoogste prioriteit · Sleep rijen om te herschikken",
-        "Windowless.t.07ccde2340": "Kies welke statussymbolen en randgloed uit de EVE-gamelogs op voorbeelden verschijnen; sleep rijen om de prioriteit in te stellen."
+        "Windowless.t.07ccde2340": "Kies welke statussymbolen en randgloed uit de EVE-gamelogs op voorbeelden verschijnen; sleep rijen om de prioriteit in te stellen.",
+        "Windowless.t.c5dad8e6f7": "{1}Plakken:{/1} kopieer een systeemnaam naar het klembord en activeer vervolgens om te plakken en uw voorkeurs-Dotlan-pagina te openen.",
+        "Windowless.t.a6722add0c": "Toon knoppen alleen wanneer een EVE-client of Eve-O-Preview focus heeft",
+        "Windowless.t.d2ed652578": "Posities resetten"
     },
     "sv-SE": {
         "MainForm": "EVE-O-Preview sv-SE",
@@ -11477,7 +11501,10 @@
         "Windowless.t.f1c33a8909": "14 statusar · Översta raden har högst prioritet · Dra rader för att ordna om",
         "Windowless.t.a6e9946f7a": "Dra komponenterna vart som helst på förhandsvisningen för att flytta dem, och klicka på en status nedan för att testa dess symbol och kantfärgning live.",
         "Windowless.t.568e74ec61": "Alla 14 statusar synliga · Översta raden har högst prioritet · Dra rader för att ordna om",
-        "Windowless.t.07ccde2340": "Välj vilka statussymboler och kantfärgningar från EVE:s spelloggar som visas på förhandsvisningar, och dra rader för att prioritera."
+        "Windowless.t.07ccde2340": "Välj vilka statussymboler och kantfärgningar från EVE:s spelloggar som visas på förhandsvisningar, och dra rader för att prioritera.",
+        "Windowless.t.c5dad8e6f7": "{1}Klistra in:{/1} kopiera ett systemnamn till urklipp och aktivera sedan för att klistra in och öppna din valda Dotlan-sida.",
+        "Windowless.t.a6722add0c": "Visa endast knappar när en EVE-klient eller Eve-O-Preview har fokus",
+        "Windowless.t.d2ed652578": "Återställ positioner"
     },
     "da-DK": {
         "MainForm": "EVE-O-Preview da-DK",
@@ -12742,7 +12769,10 @@
         "Windowless.t.f1c33a8909": "14 statusser · Øverste række har højest prioritet · Træk rækker for at ændre rækkefølge",
         "Windowless.t.a6e9946f7a": "Træk elementer til et hvilket som helst sted på forhåndsvisningen for at flytte dem, og klik på en status nedenfor for at teste dens symbol og kantglød live.",
         "Windowless.t.568e74ec61": "Alle 14 statusser synlige · Øverste række har højest prioritet · Træk rækker for at ændre rækkefølge",
-        "Windowless.t.07ccde2340": "Vælg, hvilke statussymboler og kantglød fra EVE-spilloggen der vises på forhåndsvisninger, og træk rækker for at angive prioriteten."
+        "Windowless.t.07ccde2340": "Vælg, hvilke statussymboler og kantglød fra EVE-spilloggen der vises på forhåndsvisninger, og træk rækker for at angive prioriteten.",
+        "Windowless.t.c5dad8e6f7": "{1}Indsæt:{/1} kopiér et systemnavn til udklipsholderen, og aktivér derefter for at indsætte og åbne din foretrukne Dotlan-side.",
+        "Windowless.t.a6722add0c": "Vis kun knapper, når en EVE-klient eller Eve-O-Preview har fokus",
+        "Windowless.t.d2ed652578": "Nulstil positioner"
     },
     "fi-FI": {
         "MainForm": "EVE-O-Preview fi-FI",
@@ -14007,7 +14037,10 @@
         "Windowless.t.f1c33a8909": "14 tilaa · Ylin rivi on tärkein · Järjestä vetämällä rivejä",
         "Windowless.t.a6e9946f7a": "Siirrä osia vetämällä ne mihin tahansa esikatselun kohtaan ja testaa tilan symbolia ja reunasävyä reaaliajassa napsauttamalla alla olevaa tilaa.",
         "Windowless.t.568e74ec61": "Kaikki 14 tilaa näkyvissä · Ylin rivi on tärkein · Järjestä vetämällä rivejä",
-        "Windowless.t.07ccde2340": "Valitse, mitkä EVE:n pelilokin tilasymbolit ja reunasävyt näkyvät esikatseluissa, ja aseta prioriteetti vetämällä rivejä."
+        "Windowless.t.07ccde2340": "Valitse, mitkä EVE:n pelilokin tilasymbolit ja reunasävyt näkyvät esikatseluissa, ja aseta prioriteetti vetämällä rivejä.",
+        "Windowless.t.c5dad8e6f7": "{1}Liitä:{/1} kopioi järjestelmän nimi leikepöydälle ja aktivoi sitten liittääksesi ja avataksesi valitsemasi Dotlan-sivun.",
+        "Windowless.t.a6722add0c": "Näytä painikkeet vain, kun EVE-asiakas tai Eve-O-Preview on aktiivisena",
+        "Windowless.t.d2ed652578": "Palauta sijainnit"
     },
     "nb-NO": {
         "MainForm": "EVE-O-Preview nb-NO",
@@ -15272,6 +15305,9 @@
         "Windowless.t.f1c33a8909": "14 statuser · Øverste rad har høyest prioritet · Dra rader for å endre rekkefølge",
         "Windowless.t.a6e9946f7a": "Dra elementer hvor som helst på forhåndsvisningen for å flytte dem, og klikk på en status nedenfor for å teste symbolet og glødeffekten direkte.",
         "Windowless.t.568e74ec61": "Alle 14 statuser synlige · Øverste rad har høyest prioritet · Dra rader for å endre rekkefølge",
-        "Windowless.t.07ccde2340": "Velg hvilke statussymboler og hvilken kantglød fra EVE-spilloggen som vises på forhåndsvisningene, og dra rader for å angi prioritet."
+        "Windowless.t.07ccde2340": "Velg hvilke statussymboler og hvilken kantglød fra EVE-spilloggen som vises på forhåndsvisningene, og dra rader for å angi prioritet.",
+        "Windowless.t.c5dad8e6f7": "{1}Lim inn:{/1} kopier et systemnavn til utklippstavlen, og aktiver deretter for å lime inn og åpne din foretrukne Dotlan-side.",
+        "Windowless.t.a6722add0c": "Vis bare knapper når en EVE-klient eller Eve-O-Preview har fokus",
+        "Windowless.t.d2ed652578": "Tilbakestill posisjoner"
     }
 }

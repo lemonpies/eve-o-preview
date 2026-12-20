@@ -510,9 +510,7 @@ namespace EveOPreview.View.Windowless.Pages
 			/// <summary>Segmented in wizard-7</summary>
 			internal const string Seg0 = "seg#0";
 			/// <summary>KeyBox in wizard-7</summary>
-			internal const string KeyboxE659cdd9f0 = "keybox@e659cdd9f0";
-			/// <summary>Button in wizard-7</summary>
-			internal const string BtnA0756961de0 = "btn@a0756961de#0";
+			internal const string KeyboxE659cdd9f00 = "keybox@e659cdd9f0#0";
 			/// <summary>Slider in wizard-7</summary>
 			internal const string Sl6779b6807d0 = "sl@6779b6807d#0";
 			/// <summary>Segmented in wizard-7</summary>
@@ -522,11 +520,13 @@ namespace EveOPreview.View.Windowless.Pages
 			/// <summary>KeyBox in wizard-7</summary>
 			internal const string KeyboxCb16d2ed81 = "keybox@cb16d2ed81";
 			/// <summary>KeyBox in wizard-7</summary>
-			internal const string KeyboxF9d6c5cfc6 = "keybox@f9d6c5cfc6";
-			/// <summary>Button in wizard-7</summary>
-			internal const string BtnA0756961de1 = "btn@a0756961de#1";
+			internal const string KeyboxE659cdd9f01 = "keybox@e659cdd9f0#1";
 			/// <summary>Slider in wizard-7</summary>
 			internal const string Sl6779b6807d1 = "sl@6779b6807d#1";
+			/// <summary>CheckBox in wizard-7</summary>
+			internal const string CkD2ed652578 = "ck@d2ed652578";
+			/// <summary>Button in wizard-7</summary>
+			internal const string BtnA6722add0c = "btn@a6722add0c";
 			/// <summary>Button in wizard-8</summary>
 			internal const string BtnPriFinish = "btn.pri:b74bdee9c3";
 			/// <summary>Button in specimen</summary>

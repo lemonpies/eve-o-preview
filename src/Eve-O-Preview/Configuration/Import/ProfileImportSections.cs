@@ -212,6 +212,8 @@ namespace EveOPreview.Configuration.Import
 				// The size of each button (the Dotlan button's own), with them
 				{ "IntelButtonScalePercent", ProfileImportSection.ColorsAndOverlay },
 				{ "DotlanButtonScalePercent", ProfileImportSection.ColorsAndOverlay },
+				// Both buttons shown only while an EVE client or EVE-O has the focus, with them
+				{ "IntelButtonsOnlyWhenFocused", ProfileImportSection.ColorsAndOverlay },
 
 				// Behaviour
 				{ "ConfigVersion", ProfileImportSection.Behaviour },

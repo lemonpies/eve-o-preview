@@ -25,8 +25,6 @@ namespace EveOPreview.View.Windowless.Pages
 
 		private readonly KeyBoxElement _intelHotkeyKeyBox;
 
-		private readonly ButtonElement _intelResetButton;
-
 		private readonly SliderElement _intelSizeSlider;
 
 		private readonly SegmentedElement _dotlanModeSegmented;
@@ -37,9 +35,11 @@ namespace EveOPreview.View.Windowless.Pages
 
 		private readonly KeyBoxElement _dotlanClipboardHotkeyKeyBox;
 
-		private readonly ButtonElement _dotlanResetButton;
-
 		private readonly SliderElement _dotlanSizeSlider;
+
+		private readonly CheckBoxElement _onlyShowWhenFocusedCheckBox;
+
+		private readonly ButtonElement _resetPositionsButton;
 
 		private static LayoutData _alsoData;
 
@@ -56,25 +56,25 @@ namespace EveOPreview.View.Windowless.Pages
 			this._texts = this.Swapped;
 			this.Built = PageFromData.Build(canvas, view, this._texts);
 			this._intelModeSegmented = this.Find<SegmentedElement>("seg#0");
-			this._intelHotkeyKeyBox = this.Find<KeyBoxElement>("keybox@e659cdd9f0");
-			this._intelResetButton = this.Find<ButtonElement>("btn@a0756961de#0");
+			this._intelHotkeyKeyBox = this.Find<KeyBoxElement>("keybox@e659cdd9f0#0");
 			this._intelSizeSlider = this.Find<SliderElement>("sl@6779b6807d#0");
 			this._dotlanModeSegmented = this.Find<SegmentedElement>("seg#1");
 			this._dotlanPageDropDown = this.Find<DropDownElement>("cmb@fb06270f7c");
 			this._dotlanSystemHotkeyKeyBox = this.Find<KeyBoxElement>("keybox@cb16d2ed81");
-			this._dotlanClipboardHotkeyKeyBox = this.Find<KeyBoxElement>("keybox@f9d6c5cfc6");
-			this._dotlanResetButton = this.Find<ButtonElement>("btn@a0756961de#1");
+			this._dotlanClipboardHotkeyKeyBox = this.Find<KeyBoxElement>("keybox@e659cdd9f0#1");
 			this._dotlanSizeSlider = this.Find<SliderElement>("sl@6779b6807d#1");
+			this._onlyShowWhenFocusedCheckBox = this.Find<CheckBoxElement>("ck@d2ed652578");
+			this._resetPositionsButton = this.Find<ButtonElement>("btn@a6722add0c");
 			this._intelModeSegmented.SelectionChanged += (sender, e) => this.Raise(() => this.IntelModeChanged?.Invoke(this._intelModeSegmented.SelectedIndex));
 			this._intelHotkeyKeyBox.HotkeyChanged += (sender, e) => this.Raise(() => this.IntelHotkeyChanged?.Invoke(this._intelHotkeyKeyBox.Hotkey));
-			this._intelResetButton.Clicked += (sender, e) => this.Raise(() => this.IntelResetClicked?.Invoke());
 			this._intelSizeSlider.PositionChanged += (sender, e) => this.Raise(() => this.IntelSizeChanged?.Invoke(this._intelSizeSlider.Position));
 			this._dotlanModeSegmented.SelectionChanged += (sender, e) => this.Raise(() => this.DotlanModeChanged?.Invoke(this._dotlanModeSegmented.SelectedIndex));
 			this._dotlanPageDropDown.SelectionChanged += (sender, e) => this.Raise(() => this.DotlanPageChanged?.Invoke(this._dotlanPageDropDown.SelectedIndex));
 			this._dotlanSystemHotkeyKeyBox.HotkeyChanged += (sender, e) => this.Raise(() => this.DotlanSystemHotkeyChanged?.Invoke(this._dotlanSystemHotkeyKeyBox.Hotkey));
 			this._dotlanClipboardHotkeyKeyBox.HotkeyChanged += (sender, e) => this.Raise(() => this.DotlanClipboardHotkeyChanged?.Invoke(this._dotlanClipboardHotkeyKeyBox.Hotkey));
-			this._dotlanResetButton.Clicked += (sender, e) => this.Raise(() => this.DotlanResetClicked?.Invoke());
 			this._dotlanSizeSlider.PositionChanged += (sender, e) => this.Raise(() => this.DotlanSizeChanged?.Invoke(this._dotlanSizeSlider.Position));
+			this._onlyShowWhenFocusedCheckBox.CheckedChanged += (sender, e) => this.Raise(() => this.OnlyShowWhenFocusedChanged?.Invoke(this._onlyShowWhenFocusedCheckBox.Checked));
+			this._resetPositionsButton.Clicked += (sender, e) => this.Raise(() => this.ResetPositionsClicked?.Invoke());
 			this.Bound();
 		}
 
@@ -90,11 +90,8 @@ namespace EveOPreview.View.Windowless.Pages
 		/// <summary>seg#0 its value changed by the user.</summary>
 		internal Action<int> IntelModeChanged { get; set; }
 
-		/// <summary>keybox@e659cdd9f0 its value changed by the user.</summary>
+		/// <summary>keybox@e659cdd9f0#0 its value changed by the user.</summary>
 		internal Action<Keys> IntelHotkeyChanged { get; set; }
-
-		/// <summary>btn@a0756961de#0 clicked.</summary>
-		internal Action IntelResetClicked { get; set; }
 
 		/// <summary>sl@6779b6807d#0 its value changed by the user.</summary>
 		internal Action<int> IntelSizeChanged { get; set; }
@@ -108,14 +105,17 @@ namespace EveOPreview.View.Windowless.Pages
 		/// <summary>keybox@cb16d2ed81 its value changed by the user.</summary>
 		internal Action<Keys> DotlanSystemHotkeyChanged { get; set; }
 
-		/// <summary>keybox@f9d6c5cfc6 its value changed by the user.</summary>
+		/// <summary>keybox@e659cdd9f0#1 its value changed by the user.</summary>
 		internal Action<Keys> DotlanClipboardHotkeyChanged { get; set; }
-
-		/// <summary>btn@a0756961de#1 clicked.</summary>
-		internal Action DotlanResetClicked { get; set; }
 
 		/// <summary>sl@6779b6807d#1 its value changed by the user.</summary>
 		internal Action<int> DotlanSizeChanged { get; set; }
+
+		/// <summary>ck@d2ed652578 its value changed by the user.</summary>
+		internal Action<bool> OnlyShowWhenFocusedChanged { get; set; }
+
+		/// <summary>btn@a6722add0c clicked.</summary>
+		internal Action ResetPositionsClicked { get; set; }
 
 		/// <summary>The texts foot:6d7ea191cf shows: the drawn one, or the text a state names (the spec's texts row).</summary>
 		internal enum FooterStatusState
@@ -150,7 +150,7 @@ namespace EveOPreview.View.Windowless.Pages
 		internal const string AlsoView = "wizard-7";
 
 		/// <summary>The keys that view gives the page's elements, by their own keys (null: it draws no such element).</summary>
-		internal static readonly IReadOnlyDictionary<string, string> AlsoKeys = new Dictionary<string, string>(StringComparer.Ordinal) { { "svg#11", "svg#2" }, { "svg#14", "svg#5" } };
+		internal static readonly IReadOnlyDictionary<string, string> AlsoKeys = new Dictionary<string, string>(StringComparer.Ordinal) { { "svg#10", "svg#1" }, { "svg#12", "svg#3" } };
 
 		/// <summary>Builds the page on the other record's view that draws its parts again (AlsoView), in the canvas's language.</summary>
 		internal static IntelPage BuildAlso(Canvas canvas, LayoutTexts texts = null)

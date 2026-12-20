@@ -80,14 +80,15 @@ namespace EveOPreview.Presenters
 			this.ShowIntelButton();
 		}
 
-		// The view is told the feature's state and the hide box's apart: off, or on and not drawn
+		// The view is told the feature's state and the hide box's apart: off, or on and not drawn (hidden, or kept off the screen while
+		// neither an EVE client nor EVE-O has the focus: MainFormPresenter.IntelFocus.cs)
 		private void ShowIntelButton()
 		{
 			if (this._intelButtonLive)
 			{
 				this.PushIntelButtonScaleToView();
-				this.View.SetIntelButton(this._configuration.IntelButtonEnabled, this._configuration.IntelButtonHidden, this._configuration.IntelButtonLocation,
-					this._configuration.IntelButtonScalePercent);
+				this.View.SetIntelButton(this._configuration.IntelButtonEnabled, this._configuration.IntelButtonHidden || this.IntelButtonsHiddenForFocus,
+					this._configuration.IntelButtonLocation, this._configuration.IntelButtonScalePercent);
 			}
 		}
 
@@ -149,8 +150,8 @@ namespace EveOPreview.Presenters
 			await this._mediator.Send(new SaveConfiguration());
 		}
 
-		// The card's Reset position (the B9): onto the card's spawn slot (05 D13), saved as a drag saves where it ended. The button is on the
-		// open page, so the view has the place; would it not, the place of a button never placed
+		// The shared bar's Reset positions while the card is On (the B9; 1263e): onto the card's spawn slot (05 D13), saved as a drag saves
+		// where it ended. The button is on the open page, so the view has the place; would it not, the place of a button never placed
 		private async void ResetIntelButtonLocation()
 		{
 			this._configuration.IntelButtonLocation = this.View.IntelButtonResetPlace(this._configuration.IntelButtonScalePercent) ?? IntelButtonPlacement.Unplaced;

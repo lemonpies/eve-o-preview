@@ -10,7 +10,8 @@ using EveOPreview.Services.Implementation.Intel;
 namespace EveOPreview.View
 {
 	// the intel button as the settings window keeps it. The drawn Intel page's Intel card shows it (05-intel; MainForm.IntelCanvas.cs): its
-	// mode bar, its paste hotkey, Reset position with its spawn slot, and its Button size. The button's window (IntelButtonForm) is made the
+	// mode bar, its paste hotkey, and its Button size with its spawn slot beside it (the shared bar's Reset positions puts the button there,
+	// 1263e). The button's window (IntelButtonForm) is made the
 	// first time it is shown and kept until EVE-O closes; the presenter shows it only once EVE-O's message loop runs
 	// (MainFormPresenter.Intel.cs). The clipboard is read here, once per press, and never written
 	public partial class MainForm
