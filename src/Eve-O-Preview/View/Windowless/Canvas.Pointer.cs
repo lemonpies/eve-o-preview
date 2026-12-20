@@ -261,13 +261,21 @@ namespace EveOPreview.View.Windowless
 
 			if (this._drag != null)
 			{
-				// What the drag draws before and after the move is repainted, not the whole window (performance review W4)
-				RectangleF? before = this.DragPicture();
+				// What the drag draws before and after the move is repainted, not the whole window (performance review W4); the drop target
+				// only where it changed (moving inside one target, its border and look stay as they are)
+				Element targetBefore = this._dropTarget;
+				RectangleF? before = this.DragPicture(false);
 				this._dropTarget = this.DropTargetAt(point);
 				this._dragPoint = point;
-				RectangleF? after = this.DragPicture();
+				RectangleF? after = this.DragPicture(false);
 				if (before is RectangleF was && after is RectangleF now)
 				{
+					if (!ReferenceEquals(targetBefore, this._dropTarget))
+					{
+						this.InvalidateLogical(targetBefore?.Bounds ?? RectangleF.Empty);
+						this.InvalidateLogical(this._dropTarget?.Bounds ?? RectangleF.Empty);
+					}
+
 					if (was != now)
 					{
 						this.InvalidateLogical(was);
@@ -351,6 +359,7 @@ namespace EveOPreview.View.Windowless
 			Element dragged = this._drag;
 			this._drag = null;
 			this._dropTarget = null;
+			this.DropDragScene();
 			// The drop mark and the lifted row go with it
 			if (dragged != null)
 			{

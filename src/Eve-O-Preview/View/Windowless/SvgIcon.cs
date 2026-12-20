@@ -334,36 +334,97 @@ namespace EveOPreview.View.Windowless
 			PixelOffsetMode offset = g.PixelOffsetMode;
 			g.SmoothingMode = SmoothingMode.AntiAlias;
 			g.PixelOffsetMode = PixelOffsetMode.Half;
-			using (Matrix matrix = new Matrix())
+			bool keeps = SvgIcon.KeepsPlacedPaths;
+			GraphicsPath[] paths = keeps ? this.PlacedPaths(device, scale) : this.Placed(device, scale);
+			for (int i = 0; i < this.Shapes.Count; i++)
 			{
-				matrix.Translate(device.X - (this.ViewBox.X * scale), device.Y - (this.ViewBox.Y * scale));
-				matrix.Scale(scale, scale);
-				foreach (Shape shape in this.Shapes)
+				Shape shape = this.Shapes[i];
+				GraphicsPath path = paths[i];
+				if (shape.Fill.HasValue)
 				{
-					using (GraphicsPath path = (GraphicsPath)shape.Path.Clone())
+					using (SolidBrush brush = new SolidBrush(this.Resolve(shape.Fill.Value, colour)))
 					{
-						path.Transform(matrix);
-						if (shape.Fill.HasValue)
-						{
-							using (SolidBrush brush = new SolidBrush(this.Resolve(shape.Fill.Value, colour)))
-							{
-								g.FillPath(brush, path);
-							}
-						}
-
-						if (shape.Stroke.HasValue)
-						{
-							using (Pen pen = new Pen(this.Resolve(shape.Stroke.Value, colour), shape.StrokeWidth * scale) { StartCap = shape.Cap, EndCap = shape.Cap, LineJoin = shape.Join })
-							{
-								g.DrawPath(pen, path);
-							}
-						}
+						g.FillPath(brush, path);
 					}
+				}
+
+				if (shape.Stroke.HasValue)
+				{
+					using (Pen pen = new Pen(this.Resolve(shape.Stroke.Value, colour), shape.StrokeWidth * scale) { StartCap = shape.Cap, EndCap = shape.Cap, LineJoin = shape.Join })
+					{
+						g.DrawPath(pen, path);
+					}
+				}
+			}
+
+			if (!keeps)
+			{
+				foreach (GraphicsPath path in paths)
+				{
+					path.Dispose();
 				}
 			}
 
 			g.PixelOffsetMode = offset;
 			g.SmoothingMode = smoothing;
+		}
+
+		/// <summary>
+		/// Test seam: whether an icon's shapes are kept moved into the device rectangles it was drawn in (false: made again on every draw, as
+		/// before; both draw the same paths)
+		/// </summary>
+		internal static bool KeepsPlacedPaths { get; set; } = true;
+
+		// Kept at most this many icon places a thread; past it they are all made again
+		private const int KeptPlaces = 512;
+
+		// The icons' shapes moved and scaled into the device rectangles they were drawn in, kept per thread (a path is never drawn by two threads
+		// at once): an icon painted again where it stood draws the very same paths, without cloning and moving them again on every paint
+		[ThreadStatic]
+		private static Dictionary<(SvgIcon Icon, RectangleF Device), GraphicsPath[]> _placed;
+
+		// The icon's shapes in a device rectangle at a scale (the rectangle's), as Draw made them before: each path cloned and moved by the
+		// rectangle's matrix; made once per rectangle
+		private GraphicsPath[] PlacedPaths(RectangleF device, float scale)
+		{
+			Dictionary<(SvgIcon Icon, RectangleF Device), GraphicsPath[]> kept = SvgIcon._placed ??= new Dictionary<(SvgIcon Icon, RectangleF Device), GraphicsPath[]>();
+			if (kept.TryGetValue((this, device), out GraphicsPath[] paths))
+			{
+				return paths;
+			}
+
+			if (kept.Count >= KeptPlaces)
+			{
+				foreach (GraphicsPath gone in kept.Values.SelectMany(p => p))
+				{
+					gone.Dispose();
+				}
+
+				kept.Clear();
+			}
+
+			paths = this.Placed(device, scale);
+			kept[(this, device)] = paths;
+			return paths;
+		}
+
+		// The icon's shapes made for a device rectangle at a scale: each path cloned and moved by the rectangle's matrix (the caller's to dispose)
+		private GraphicsPath[] Placed(RectangleF device, float scale)
+		{
+			GraphicsPath[] paths = new GraphicsPath[this.Shapes.Count];
+			using (Matrix matrix = new Matrix())
+			{
+				matrix.Translate(device.X - (this.ViewBox.X * scale), device.Y - (this.ViewBox.Y * scale));
+				matrix.Scale(scale, scale);
+				for (int i = 0; i < this.Shapes.Count; i++)
+				{
+					GraphicsPath path = (GraphicsPath)this.Shapes[i].Path.Clone();
+					path.Transform(matrix);
+					paths[i] = path;
+				}
+			}
+
+			return paths;
 		}
 
 		/// <summary>The icon's halo: each shape filled and outlined in one colour, grown by width device px on every side.</summary>

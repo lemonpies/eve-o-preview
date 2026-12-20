@@ -58,10 +58,10 @@ namespace EveOPreview.View.Windowless
 
 		/// <summary>
 		/// What a row's drag draws beside the elements in their places (logical px): the lifted row with its shadow, the drop line with its
-		/// marker, and the drop target (its border, and any look it takes as the target). Null for another drag (a dummy preview's part): the
-		/// canvas repaints whole for it
+		/// marker, and the drop target where withTarget (its border, and any look it takes as the target). Null for another drag (a dummy
+		/// preview's part): the canvas repaints whole for it
 		/// </summary>
-		private RectangleF? DragPicture()
+		private RectangleF? DragPicture(bool withTarget = true)
 		{
 			if (this.DraggedRow == null)
 			{
@@ -89,12 +89,91 @@ namespace EveOPreview.View.Windowless
 				Take(new RectangleF(line.Left + DropMarkerInset, line.Top - DropMarkerInset, DropMarkerSize, DropMarkerSize));
 			}
 
-			if (this._dropTarget != null)
+			if (withTarget && this._dropTarget != null)
 			{
 				Take(this._dropTarget.Bounds);
 			}
 
 			return area;
+		}
+
+		// The window under a row's drag, painted once at its size and scale (the elements in their places, the dragged row's place left behind
+		// and the focus's mark): each move of the drag repaints from it and paints only the drop place and the lifted row over it, live
+		private Bitmap _dragScene;
+		private float _dragSceneScale;
+
+		/// <summary>Whether the window under the row being dragged is held painted (the moves of the drag repaint from it).</summary>
+		internal bool HoldsDragScene => this._dragScene != null;
+
+		/// <summary>Test seam: whether a row's drag repaints from the window painted once under it (false: every paint paints it all, as before).</summary>
+		internal bool PaintsDragFromScene { get; set; } = true;
+
+		/// <summary>The window painted under a drag goes: the next paint of the drag paints it again (an element changed, the drag ended).</summary>
+		internal void DropDragScene()
+		{
+			this._dragScene?.Dispose();
+			this._dragScene = null;
+		}
+
+		/// <summary>
+		/// Paints a row's drag from the window painted once under it (the drop place and the lifted row painted live over it, then the window's
+		/// round edge, as PaintCanvas paints them): true where it did; false where no row is dragged on screen, a pass is due or the paint is
+		/// moved or scaled (a picture), and PaintCanvas paints as always
+		/// </summary>
+		private bool PaintDragFromScene(Graphics graphics, Rectangle clip)
+		{
+			Size size = this.ClientSize;
+			if (!this.PaintsDragFromScene || this.DraggedRow == null || !this.OnScreen || this._layoutDue || size.Width <= 0 || size.Height <= 0)
+			{
+				return false;
+			}
+
+			using (Matrix transform = graphics.Transform)
+			{
+				if (!transform.IsIdentity)
+				{
+					return false;
+				}
+			}
+
+			Rectangle whole = new Rectangle(Point.Empty, size);
+			if (this._dragScene == null || this._dragScene.Size != size || this._dragSceneScale != this.EngineScale)
+			{
+				this.DropDragScene();
+				Bitmap scene = new Bitmap(size.Width, size.Height, PixelFormat.Format32bppPArgb);
+				using (Graphics inScene = Graphics.FromImage(scene))
+				{
+					PaintContext sceneContext = new PaintContext(inScene, this.EngineScale, this.Palette, this._language);
+					sceneContext.FillDevice(whole, this.Background);
+					this.PaintInFlowThenPositioned(sceneContext, Rectangle.Inflate(whole, 1, 1));
+					this.PaintFocus(sceneContext);
+				}
+
+				this._dragScene = scene;
+				this._dragSceneScale = this.EngineScale;
+			}
+
+			Rectangle shown = Rectangle.Intersect(clip, whole);
+			if (shown.Width > 0 && shown.Height > 0)
+			{
+				// Copied px for px, as painted
+				GraphicsState state = graphics.Save();
+				graphics.CompositingMode = CompositingMode.SourceCopy;
+				graphics.InterpolationMode = InterpolationMode.NearestNeighbor;
+				graphics.PixelOffsetMode = PixelOffsetMode.Half;
+				graphics.DrawImage(this._dragScene, shown, shown, GraphicsUnit.Pixel);
+				graphics.Restore(state);
+			}
+
+			PaintContext context = new PaintContext(graphics, this.EngineScale, this.Palette, this._language);
+			this.PaintDrop(context);
+			this.PaintFloat(context);
+			if (this.WindowRadius > 0f)
+			{
+				context.WindowEdge(whole, this.WindowRadius, this.Background);
+			}
+
+			return true;
 		}
 
 		// Repaints a logical area with the paint margin (nothing off screen, nor while a due pass will repaint everything)

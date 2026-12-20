@@ -383,7 +383,7 @@ namespace EveOPreview.View.Windowless
 			Canvas canvas = this.Canvas;
 			this._box.Font = EngineFonts.Get(FontRole.Body, scale, canvas?.Language ?? EngineFonts.CurrentLanguage);
 			// As large as the inside, so the wheel over the box is over the capture (HotkeyInputControl.IsRecordingWheel)
-			this._box.Bounds = Rectangle.Inflate(device, -1, -1);
+			Element.PlaceAt(this._box, Rectangle.Inflate(device, -1, -1));
 		}
 
 		// The focus coming to the box (Tab, a click, the settings search) asks for a key and waits with the time limit, as WinForms' Tab did

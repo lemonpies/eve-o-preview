@@ -55,6 +55,7 @@ namespace EveOPreview.View.Windowless
 			set
 			{
 				this._palette = value;
+				this.DropDragScene();
 				this.Invalidate();
 				this.SyncTooltip();
 			}
@@ -84,6 +85,7 @@ namespace EveOPreview.View.Windowless
 		public void UseScale(float scale)
 		{
 			this._givenScale = scale;
+			this.DropDragScene();
 			this.LayOut();
 			// The due pass places the hidden boxes (M1); a canvas not built from data places them here
 			this.LayoutHiddenControls();
@@ -188,6 +190,7 @@ namespace EveOPreview.View.Windowless
 		{
 			if (this._palette == null)
 			{
+				this.DropDragScene();
 				this.Invalidate();
 			}
 		}
@@ -196,6 +199,7 @@ namespace EveOPreview.View.Windowless
 		{
 			if (disposing)
 			{
+				this.DropDragScene();
 				Palette.Changed -= this.PaletteChanged;
 				this._tooltip?.Dispose();
 				this._tooltip = null;
@@ -224,6 +228,12 @@ namespace EveOPreview.View.Windowless
 		{
 			// A due layout first (M1): a paint shows the elements where they stand now
 			this.FlushLayout();
+			// A row's drag moving repaints from the window painted once under it (Canvas.Drag.cs)
+			if (this.PaintDragFromScene(graphics, clip))
+			{
+				return;
+			}
+
 			PaintContext context = new PaintContext(graphics, this.EngineScale, this.Palette, this._language);
 			Rectangle whole = new Rectangle(Point.Empty, this.ClientSize);
 			context.FillDevice(whole, this.Background);
@@ -339,6 +349,9 @@ namespace EveOPreview.View.Windowless
 		{
 			// What a screen reader reached in it may have changed
 			this.AccessibleChanged(element);
+
+			// A drag's window painted once under it no longer shows the element as it is now
+			this.DropDragScene();
 
 			// A user-data name or a key box that changed (its text or its place) may start or stop being cut: the tooltip follows it (performance
 			// review W7)
