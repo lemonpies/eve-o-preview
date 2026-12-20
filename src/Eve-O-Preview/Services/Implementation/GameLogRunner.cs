@@ -19,14 +19,41 @@ namespace EveOPreview.Services.Implementation
 	//
 	// This is also the wiring to the previews, kept out of the thumbnail manager so that it needs no window to test: which windows are
 	// clients, their start times, and the system names, which go to the previews' labels (GameLogSystemLabels). The hub's markers go
-	// one way too, to the previews, on the markers' own path (design 4): every read hands each client's list over, and a client that had markers and has
-	// none now gets an empty list, which takes them off. The ISK counter's text goes the same way: the total as text, and an empty
-	// text to take it off.
+	// one way too, to the previews, on the markers' own path (design 4): a read hands a client's list over when it differs from the one
+	// handed last (SameNews), and a client that had markers and has none now gets an empty list, which takes them off. The ISK
+	// counter's text goes the same way: the total as text, and an empty text to take it off.
+	//
+	// While a client is open and a status marker is on, the bound Gamelogs are polled every FastPollEvery instead of every second; the
+	// thumbnail manager then ticks the runner that often too (WantsFastTicks). A source that asks for a listing before its time (a log
+	// file was created: IGameLogSource.ListWanted) is listed at the next tick.
 	public sealed class GameLogRunner
 	{
 		// The bound files, and the folder listing and binding of new files (design 1.5)
 		public static readonly TimeSpan PollEvery = TimeSpan.FromSeconds(1);
 		public static readonly TimeSpan ListEvery = TimeSpan.FromSeconds(10);
+
+		// The bound Gamelogs while a client is open and a status marker is on (GameLogHubSettings.AnyMarkerOn): a marker shows at most
+		// about this late after its line, where a second was the most allows. A quiet file costs one stat a poll; the Local files keep
+		// PollEvery's pace (IGameLogSource.Poll's withLocal), as they tell only the system name
+		public static readonly TimeSpan FastPollEvery = TimeSpan.FromMilliseconds(300);
+
+		// A list whose markers are the same news as the one handed last, each ending within this of when that one said, is not handed
+		// again: the preview ends an icon at its own time, and a renewed marker (a new line) moves its end by more
+		public static readonly TimeSpan SameEndTolerance = TimeSpan.FromMilliseconds(250);
+
+		// What a window's preview was handed last, and when (the runner's clock)
+		private readonly struct HandedMarkers
+		{
+			public HandedMarkers(long atMs, IReadOnlyList<GameLogMarker> markers)
+			{
+				this.AtMs = atMs;
+				this.Markers = markers;
+			}
+
+			public long AtMs { get; }
+
+			public IReadOnlyList<GameLogMarker> Markers { get; }
+		}
 
 		private readonly Func<string, IGameLogSource> _sourceFor;
 		private readonly IClock _clock;
@@ -38,8 +65,8 @@ namespace EveOPreview.Services.Implementation
 		private readonly GameLogSystemLabels _labels;
 		private readonly Action<IntPtr, IReadOnlyList<GameLogMarker>> _showMarkers;
 		private readonly Action<IntPtr, string> _showIsk;
-		// The windows whose preview was last handed markers, or an ISK text: only they need an empty one to take it off
-		private readonly HashSet<IntPtr> _withMarkers = new HashSet<IntPtr>();
+		// The windows whose preview was last handed markers (and which), or an ISK text: only they need an empty one to take it off
+		private readonly Dictionary<IntPtr, HandedMarkers> _withMarkers = new Dictionary<IntPtr, HandedMarkers>();
 		private readonly HashSet<IntPtr> _withIsk = new HashSet<IntPtr>();
 		// The hub of the folder it reads; null while nothing is read
 		private GameLogHub _hub;
@@ -51,7 +78,11 @@ namespace EveOPreview.Services.Implementation
 		private bool _idle;
 		// The settings of the last read asked for: a change reads at once, idle or not
 		private GameLogHubSettings _readSettings;
+		// The last read found a client open and a status marker on, and something bound or running down: the polls come every FastPollEvery
+		private bool _fast;
 		private long _nextPollMs;
+		// When a poll may take the Local files again: every PollEvery, kept to that pace whatever the polls' own
+		private long _nextLocalMs;
 		private long _nextListMs;
 		private GameLogReport _reported = GameLogReport.NotReading;
 
@@ -71,8 +102,11 @@ namespace EveOPreview.Services.Implementation
 
 		public bool IsReading => this._hub != null;
 
-		// On the UI thread, at every refresh: the settings as they are now, and the logs folder they name. windows is asked on this thread,
-		// and only when a read starts
+		// True while the polls come every FastPollEvery: the caller ticks the runner that often as well as at its refresh, and only then
+		public bool WantsFastTicks => this.IsReading && this._fast;
+
+		// On the UI thread, at every refresh (and every FastPollEvery while WantsFastTicks): the settings as they are now, and the logs
+		// folder they name. windows is asked on this thread, and only when a read starts
 		public void Tick(GameLogHubSettings settings, string folder, Func<IReadOnlyCollection<GameLogWindow>> windows)
 		{
 			if (this.IsReading && (!settings.AnyOn || (folder != this._folder)))
@@ -97,6 +131,7 @@ namespace EveOPreview.Services.Implementation
 				this._hub = new GameLogHub(this._sourceFor(folder), this._clock, settings);
 				this._folder = folder;
 				this._nextPollMs = nowMs;
+				this._nextLocalMs = nowMs;
 				this._nextListMs = nowMs;
 			}
 
@@ -105,17 +140,26 @@ namespace EveOPreview.Services.Implementation
 				return;
 			}
 
-			bool list = nowMs >= this._nextListMs;
+			bool list = (nowMs >= this._nextListMs) || this._hub.ListWanted;
 			if (this._idle && !list && settings.SameAs(this._readSettings))
 			{
 				// Nothing bound and nothing running down: not even the windows are asked for until the listing (design 1.5)
 				return;
 			}
 
-			this._nextPollMs = nowMs + (long)GameLogRunner.PollEvery.TotalMilliseconds;
+			this._nextPollMs = nowMs + (long)(this._fast ? GameLogRunner.FastPollEvery : GameLogRunner.PollEvery).TotalMilliseconds;
 			if (list)
 			{
 				this._nextListMs = nowMs + (long)GameLogRunner.ListEvery.TotalMilliseconds;
+			}
+
+			bool withLocal = nowMs >= this._nextLocalMs;
+			if (withLocal)
+			{
+				// From the time it was due, so the fast polls' own pace doesn't stretch the Local files' second; one that fell far behind
+				// starts from now
+				long every = (long)GameLogRunner.PollEvery.TotalMilliseconds;
+				this._nextLocalMs = (nowMs - this._nextLocalMs >= every) ? nowMs + every : this._nextLocalMs + every;
 			}
 
 			this._reading = true;
@@ -123,17 +167,23 @@ namespace EveOPreview.Services.Implementation
 			GameLogHub hub = this._hub;
 			int generation = this._generation;
 			IReadOnlyCollection<GameLogHubClient> clients = this.ClientsOf(windows());
-			this._runInBackground(() => this.Read(hub, generation, settings, clients, list));
+			this._runInBackground(() => this.Read(hub, generation, settings, clients, list, withLocal));
 		}
 
 		// On the UI thread: nothing is read from here on, and a read on its way is not reported. The next Tick that finds the settings on
-		// starts anew
+		// starts anew. The hub is closed (its source's folder watches go) now, or by the read on its way when it comes back
 		public void End()
 		{
+			if ((this._hub != null) && !this._reading)
+			{
+				this._hub.Close();
+			}
+
 			this._hub = null;
 			this._folder = null;
 			this._reading = false;
 			this._idle = false;
+			this._fast = false;
 			this._readSettings = null;
 			this._generation++;
 			this._starts.Retain(Array.Empty<int>());
@@ -165,23 +215,26 @@ namespace EveOPreview.Services.Implementation
 			return clients;
 		}
 
-		private void Read(GameLogHub hub, int generation, GameLogHubSettings settings, IReadOnlyCollection<GameLogHubClient> clients, bool list)
+		// A listing wanted by the source (a client came in whose files no listing has looked for: GameLogReader.Rebind) is made in the
+		// same read
+		private void Read(GameLogHub hub, int generation, GameLogHubSettings settings, IReadOnlyCollection<GameLogHubClient> clients, bool list, bool withLocal)
 		{
 			GameLogReport report = null;
 			Dictionary<IntPtr, string> systems = null;
 			Dictionary<IntPtr, IReadOnlyList<GameLogMarker>> markers = null;
 			Dictionary<IntPtr, string> isk = null;
 			bool idle = false;
+			bool fast = (clients.Count > 0) && settings.AnyMarkerOn;
 			try
 			{
 				hub.Apply(settings);
 				hub.SetClients(clients);
-				if (list)
+				if (list || hub.ListWanted)
 				{
 					hub.List();
 				}
 
-				hub.Poll();
+				hub.Poll(withLocal);
 				report = new GameLogReport(hub.Status, hub.LinesRead, hub.Matched);
 				systems = clients.ToDictionary(client => client.Window, client => hub.SystemOf(client.Window));
 				markers = clients.ToDictionary(client => client.Window, client => hub.MarkersOf(client.Window));
@@ -191,20 +244,26 @@ namespace EveOPreview.Services.Implementation
 			finally
 			{
 				// Also after a failure the reader's own catches let through: the next read tries again
-				this._postToUi(() => this.ReadEnded(generation, report, systems, markers, isk, idle));
+				this._postToUi(() => this.ReadEnded(hub, generation, report, systems, markers, isk, idle, fast));
 			}
 		}
 
 		// On the UI thread: each client's markers go to its preview. A client that had markers and has none now, or is no client any
 		// more, gets an empty list. The preview ends an icon by itself when its time is up, so a list is handed over only while there
-		// is something to show or to take off
+		// is something to show or to take off, and not again while it is the same news (SameNews)
 		private void HandMarkers(IReadOnlyDictionary<IntPtr, IReadOnlyList<GameLogMarker>> markers)
 		{
+			long nowMs = this._clock.Milliseconds;
 			foreach (KeyValuePair<IntPtr, IReadOnlyList<GameLogMarker>> client in markers)
 			{
 				if (client.Value.Count > 0)
 				{
-					this._withMarkers.Add(client.Key);
+					if (this._withMarkers.TryGetValue(client.Key, out HandedMarkers handed) && GameLogRunner.SameNews(handed, client.Value, nowMs))
+					{
+						continue;
+					}
+
+					this._withMarkers[client.Key] = new HandedMarkers(nowMs, client.Value);
 					this._showMarkers(client.Key, client.Value);
 				}
 				else if (this._withMarkers.Remove(client.Key))
@@ -213,11 +272,43 @@ namespace EveOPreview.Services.Implementation
 				}
 			}
 
-			foreach (IntPtr window in this._withMarkers.Where(window => !markers.ContainsKey(window)).ToList())
+			foreach (IntPtr window in this._withMarkers.Keys.Where(window => !markers.ContainsKey(window)).ToList())
 			{
 				this._withMarkers.Remove(window);
 				this._showMarkers(window, new GameLogMarker[0]);
 			}
+		}
+
+		// The same markers in the same order, each the same firing (Serial) with the same Life and until-focus rule, and each ending
+		// within SameEndTolerance of when the list handed at handed.AtMs said: a list the preview already shows. A renewed timer, a
+		// carrier the hub renews (Ratting idle, a marker waiting for its client) and any kind that came or went all differ
+		private static bool SameNews(HandedMarkers handed, IReadOnlyList<GameLogMarker> markers, long nowMs)
+		{
+			IReadOnlyList<GameLogMarker> old = handed.Markers;
+			if (old.Count != markers.Count)
+			{
+				return false;
+			}
+
+			long tolerance = (long)GameLogRunner.SameEndTolerance.TotalMilliseconds;
+			for (int i = 0; i < old.Count; i++)
+			{
+				GameLogMarker before = old[i];
+				GameLogMarker now = markers[i];
+				if ((before.Kind != now.Kind) || (before.Serial != now.Serial) || (before.Life != now.Life) || (before.UntilFocus != now.UntilFocus))
+				{
+					return false;
+				}
+
+				long endBefore = handed.AtMs + (long)before.Remaining.TotalMilliseconds;
+				long endNow = nowMs + (long)now.Remaining.TotalMilliseconds;
+				if (Math.Abs(endNow - endBefore) > tolerance)
+				{
+					return false;
+				}
+			}
+
+			return true;
 		}
 
 		// On the UI thread: each client's ISK text goes to its preview while there is one; a client that had one and has none now, or is
@@ -244,16 +335,19 @@ namespace EveOPreview.Services.Implementation
 			}
 		}
 
-		private void ReadEnded(int generation, GameLogReport report, IReadOnlyDictionary<IntPtr, string> systems, IReadOnlyDictionary<IntPtr, IReadOnlyList<GameLogMarker>> markers,
-			IReadOnlyDictionary<IntPtr, string> isk, bool idle)
+		private void ReadEnded(GameLogHub hub, int generation, GameLogReport report, IReadOnlyDictionary<IntPtr, string> systems,
+			IReadOnlyDictionary<IntPtr, IReadOnlyList<GameLogMarker>> markers, IReadOnlyDictionary<IntPtr, string> isk, bool idle, bool fast)
 		{
 			if (generation != this._generation)
 			{
+				// The hub was let go while this read was on its way (End): nothing reads it any more
+				hub.Close();
 				return;
 			}
 
 			this._reading = false;
 			this._idle = idle;
+			this._fast = fast && !idle;
 			if (report != null)
 			{
 				this.Report(report);

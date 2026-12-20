@@ -71,6 +71,18 @@ namespace EveOPreview.View
 			return new StatusLooks(looks);
 		}
 
+		/// <summary>Adds the markers with a bleed that refused says no to, in the looks' own order (StatusLooksCache compares them).</summary>
+		internal void AddRefusedBleeds(Func<GameLogMarkerKind, bool> refused, List<GameLogMarkerKind> into)
+		{
+			foreach (KeyValuePair<GameLogMarkerKind, (int Rank, bool Symbol, Color SymbolColour, BleedLook? Bleed)> pair in this._looks)
+			{
+				if (pair.Value.Bleed.HasValue && refused(pair.Key))
+				{
+					into.Add(pair.Key);
+				}
+			}
+		}
+
 		/// <summary>Whether a marker shows its symbol.</summary>
 		public bool ShowsSymbol(GameLogMarkerKind kind) => this._looks.TryGetValue(kind, out var look) && look.Symbol;
 
@@ -85,6 +97,12 @@ namespace EveOPreview.View
 
 		public bool Equals(StatusLooks other)
 		{
+			// The same object is the common case: a preview's looks are made again only when a setting changed (StatusLooksCache)
+			if (ReferenceEquals(this, other))
+			{
+				return true;
+			}
+
 			return (other != null) && (this._looks.Count == other._looks.Count)
 				&& this._looks.All(pair => other._looks.TryGetValue(pair.Key, out var look) && look.Equals(pair.Value));
 		}

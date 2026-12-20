@@ -12,6 +12,14 @@ namespace EveOPreview.Services
 		GameLogStatus Rebind(IReadOnlyCollection<GameLogClient> clients);
 		// What the bound files got since the last call, one entry per file that got something. Every second (design 1.5)
 		List<GameLogRead> Poll(DateTime nowUtc);
+
+		// The same, and withLocal false leaves the Local files out: the runner's fast polls between two seconds' polls (GameLogRunner.
+		// FastPollEvery). A source with no Local files of its own to leave out polls as Poll does
+		List<GameLogRead> Poll(DateTime nowUtc, bool withLocal) => this.Poll(nowUtc);
+
+		// True when a listing should come before its time (a log file was created, say), read from any thread. A source that never
+		// knows it says false, and is listed every 10 seconds only
+		bool ListWanted => false;
 	}
 
 	// One open client as the reader needs it. Name is the character name EVE-O knows, empty while the client has none yet; such a

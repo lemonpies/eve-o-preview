@@ -177,6 +177,9 @@ namespace EveOPreview.Services.Implementation
 			this._lines.Insert(low, launch);
 		}
 
+		// Some process is held (in any state): a Resolve with no live process has something to forget
+		public bool HasProcesses => this._entries.Count > 0;
+
 		// true while some process is Waiting: the launcher's files should be read again at the next tick
 		public bool NeedsLines => this._entries.Values.Any(entry => entry.State == MatchState.Waiting);
 
@@ -209,6 +212,13 @@ namespace EveOPreview.Services.Implementation
 			foreach (ProcessKey gone in this._entries.Keys.Where(key => !liveKeys.Contains(key)).ToList())
 			{
 				this._entries.Remove(gone);
+			}
+
+			if (live.Count == 0)
+			{
+				// No process to decide (every one held is forgotten above): the bursts of the lines read, an array as long as all
+				// the lines of the session, are not worked out
+				return new Dictionary<ProcessKey, MatchResult>();
 			}
 
 			foreach (MatchProcess process in live)

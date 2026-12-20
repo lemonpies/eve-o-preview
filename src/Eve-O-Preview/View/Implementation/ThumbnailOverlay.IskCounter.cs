@@ -54,8 +54,9 @@ namespace EveOPreview.View
 
 		private void ShowIskCounter(PaintEventArgs e)
 		{
+			// A repaint's area the box doesn't meet leaves the text out: it is drawn inside its box (ThumbnailOverlay.OverlayAreaPictureBox_Paint)
 			Rectangle box = this.GetIskTextBox();
-			if (box.Width > 0)
+			if ((box.Width > 0) && Rectangle.Inflate(box, 1, 1).IntersectsWith(e.ClipRectangle))
 			{
 				MarkerIcon.DrawText(e.Graphics, this._iskText, box, Ui.CurrentPalette);
 			}

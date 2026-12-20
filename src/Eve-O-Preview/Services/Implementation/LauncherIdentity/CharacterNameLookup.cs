@@ -178,6 +178,8 @@ namespace EveOPreview.Services.Implementation
 
 		// Requests made (for the tests and the log)
 		public int RequestsMade { get; private set; }
+		// The times the store was looked through for ids to ask (for the tests: none while nothing is due)
+		public int StoreScans { get; private set; }
 		// A request is on its way and its answer not in yet (what the import panel shows as "Asking ESI…")
 		public bool InFlight => this._inFlight;
 		// Failures in a row since the last answer that was taken (0 after one): the import panel says "ESI did not answer"
@@ -218,6 +220,9 @@ namespace EveOPreview.Services.Implementation
 			List<long> batch = this.NextBatch();
 			if (batch.Count == 0)
 			{
+				// Nothing to ask: the store is looked through again after the interval between requests, not at every refresh. An id
+				// learned meanwhile waits at most that long (30 s; 2 s while an import asks, SetMinInterval)
+				this._nextAt = now + this._minInterval;
 				return;
 			}
 
@@ -235,6 +240,7 @@ namespace EveOPreview.Services.Implementation
 
 		private List<long> NextBatch()
 		{
+			this.StoreScans++;
 			HashSet<long> unnamed = new HashSet<long>(this._store.UnnamedCharacterIds(EsiNames.Datasource));
 			while (this._halves.Count > 0)
 			{

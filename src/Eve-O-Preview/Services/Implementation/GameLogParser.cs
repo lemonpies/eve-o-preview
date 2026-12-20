@@ -56,8 +56,9 @@ namespace EveOPreview.Services.Implementation
 			}
 		}
 
-		// Only the Local files themselves are opened: a player channel named "Local_something" has a name of another shape
-		public static bool IsLocalFileName(string fileName)
+		// Only the Local files themselves are opened: a player channel named "Local_something" has a name of another shape. A span, so the
+		// reader's listing matches the directory entry's name without a string
+		public static bool IsLocalFileName(ReadOnlySpan<char> fileName)
 		{
 			try
 			{

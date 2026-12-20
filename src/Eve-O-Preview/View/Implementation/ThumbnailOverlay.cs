@@ -412,6 +412,13 @@ namespace EveOPreview.View
 			e.Graphics.TextRenderingHint = TextRenderingHint.AntiAlias;
 			e.Graphics.CompositingQuality = CompositingQuality.HighQuality;
 
+			// The text is clipped to its rectangle, the outline's stamps to theirs: a repaint's area that meets none of them leaves the label
+			// out. The two settings above are made all the same, as the parts painted after the label are drawn with them
+			Rectangle stamped = Rectangle.Inflate(bounds, l.BorderSize + 1, l.BorderSize + 1);
+			if (!stamped.IntersectsWith(e.ClipRectangle))
+			{
+				return;
+			}
 
 			if (!ThumbnailOverlay.NeedsOutline(l))
 			{
@@ -611,17 +618,38 @@ namespace EveOPreview.View
 
 			e.Graphics.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
 
+			// A part wholly outside the area painted again (a fade step paints the icon row alone, ThumbnailOverlay.Fade.cs) is left out:
+			// drawn, it would be clipped away, so the pixels are the same
+			Rectangle clip = e.ClipRectangle;
 			PaintedParts parts = this.GetPaintedParts();
 			if (parts.HasFlag(PaintedParts.FakeBackground)) ShowFakeBackground(e);
 			// The colour bleed is not painted here: the preview's glow window under this one shows it, so the labels, the border, the icons
 			// and the ISK counter stay over it
 			if (parts.HasFlag(PaintedParts.SystemName)) ThumbnailOverlay.PaintDrawText(e, SystemNameLabel, this.ClientSize.Width);
 			if (parts.HasFlag(PaintedParts.ClientLabel)) ThumbnailOverlay.PaintDrawText(e, ClientLabel, this.ClientSize.Width);
-			if (parts.HasFlag(PaintedParts.Border)) ShowBorder(e);
-			if (parts.HasFlag(PaintedParts.CycleGroup)) ShowCycleGroupIndicator(e);
+			if (parts.HasFlag(PaintedParts.Border) && this.BorderMeets(clip)) ShowBorder(e);
+			if (parts.HasFlag(PaintedParts.CycleGroup) && this.CycleGroupMeets(clip)) ShowCycleGroupIndicator(e);
 			if (parts.HasFlag(PaintedParts.Markers)) ShowMarkers(e);
 			if (parts.HasFlag(PaintedParts.IskCounter)) ShowIskCounter(e);
 			if (parts.HasFlag(PaintedParts.OverlayLabel)) ThumbnailOverlay.PaintDrawText(e, OverlayLabel, this.ClientSize.Width);
+		}
+
+		// The border and its glow reach this far in from the overlay's edge: the widest glow pen (the width and 8) centred (width - 1) / 2 in,
+		// and a pixel of smoothing. A clip wholly inside that leaves the border out
+		private bool BorderMeets(Rectangle clip)
+		{
+			int reach = this._showBorderWidth + 5;
+			Rectangle inner = Rectangle.Inflate(new Rectangle(Point.Empty, this.ClientSize), -reach, -reach);
+			return (inner.Width <= 0) || (inner.Height <= 0) || !inner.Contains(clip);
+		}
+
+		// The cycle group X: its circle and the widest glow pen round it (half of 6), and a pixel of smoothing
+		private bool CycleGroupMeets(Rectangle clip)
+		{
+			Point location = OverlayLayout.CycleGroupIndicator(this._showCycleGroupPlace, this._showCycleGroupBorderWidth, this.ClientSize.Width, this.ClientSize.Height);
+			Rectangle drawn = new Rectangle(location.X, location.Y, ThumbnailOverlay.CycleGroupIndicatorSize, ThumbnailOverlay.CycleGroupIndicatorSize);
+			drawn.Inflate(5, 5);
+			return drawn.IntersectsWith(clip);
 		}
 
 		// Shown without taking the foreground: a preview or its overlay that appears (at EVE-O's start, a login, the end of a

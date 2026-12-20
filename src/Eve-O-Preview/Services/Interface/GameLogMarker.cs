@@ -305,6 +305,9 @@ namespace EveOPreview.Services
 		// Main switch off, or all tick boxes off: nothing is read (design 1.5)
 		public bool AnyOn => this.MainSwitch && (this._features.Count > 0);
 
+		// A feature of the status markers is on, not only the system name: the runner then polls the Gamelogs faster (GameLogRunner.FastPollEvery)
+		public bool AnyMarkerOn => this.MainSwitch && ((this._features.Count > 1) || ((this._features.Count == 1) && !this._features.Contains(GameLogFeature.SystemName)));
+
 		// The same switches: the runner reads at once when they changed, even while it leaves its polls out (design 1.5)
 		public bool SameAs(GameLogHubSettings other)
 		{

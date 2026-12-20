@@ -211,9 +211,18 @@ namespace EveOPreview.Services.Implementation
 			}
 		}
 
+		// The source asks for a listing before its time (IGameLogSource.ListWanted); read from any thread
+		public bool ListWanted => this._source.ListWanted;
+
 		// Every second (design 1.5). The reads of one client are taken together, in the order of their lines: the Gamelog and the
 		// Local file of a client each have a read
 		public void Poll()
+		{
+			this.Poll(true);
+		}
+
+		// withLocal false: a fast poll between two seconds' polls, which leaves the Local files out (GameLogRunner.FastPollEvery)
+		public void Poll(bool withLocal)
 		{
 			if (!this._settings.AnyOn)
 			{
@@ -221,13 +230,20 @@ namespace EveOPreview.Services.Implementation
 			}
 
 			DateTime nowUtc = this._clock.UtcNow;
-			foreach (IGrouping<ClientState, GameLogRead> reads in this._source.Poll(nowUtc).GroupBy(read => this.ClientNamed(read.Character)))
+			foreach (IGrouping<ClientState, GameLogRead> reads in this._source.Poll(nowUtc, withLocal).GroupBy(read => this.ClientNamed(read.Character)))
 			{
 				if (reads.Key != null)
 				{
 					this.Take(reads.Key, reads, nowUtc);
 				}
 			}
+		}
+
+		// The hub is let go (GameLogRunner.End): a source that holds something of the system (the reader's folder watches) lets it go too.
+		// Called only while no read of this hub runs
+		public void Close()
+		{
+			(this._source as IDisposable)?.Dispose();
 		}
 
 		// True when no file is bound as of the last listing or binding and nothing on a preview is still running down: no marker with time

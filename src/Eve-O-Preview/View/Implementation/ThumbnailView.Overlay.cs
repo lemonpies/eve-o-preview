@@ -103,6 +103,7 @@ namespace EveOPreview.View
 		private bool IsOverlayStale()
 		{
 			this.KeepRefusals();
+			this.KeepMarkerStyle();
 			this.ApplyClientLabel();
 			this._overlay.EnableOverlayLabel((this.IsOverlayEnabled || this._placeholder) && this.Visible);
 			this._overlay.ShowStatusEvents(this._config.GameLogEnabled);
@@ -263,7 +264,50 @@ namespace EveOPreview.View
 		public void SetMarkers(IReadOnlyList<GameLogMarker> markers)
 		{
 			this._hubMarkers = markers;
-			this._overlay.SetMarkers(this.FocusMarkers.Take(this.WithoutRefused(markers), this.IsFrontClient), this.MarkerStyleNow());
+			this._hubMarkersAt = this._overlay.Clock();
+			this.ShowMarkersOf(markers);
+		}
+
+		private void ShowMarkersOf(IReadOnlyList<GameLogMarker> markers)
+		{
+			MarkerStyle style = this.MarkerStyleNow();
+			this._shownMarkerStyle = style;
+			this._overlay.SetMarkers(this.FocusMarkers.Take(this.WithoutRefused(markers), this.IsFrontClient), style);
+		}
+
+		// When the game log last handed its list, on the overlay's clock, and the style the overlay was last given. The game log hands a list
+		// again only when it changed (GameLogRunner), so the preview gives the overlay a changed style itself
+		private DateTime _hubMarkersAt;
+		private MarkerStyle _shownMarkerStyle;
+
+		// At each refresh: a style edited since the last hand-over (the icon row's place or size, the Status markers tab's looks, a refused
+		// bleed) takes effect now. Nothing is made while the style is the same: the looks are then the very same object (StatusLooksCache)
+		private void KeepMarkerStyle()
+		{
+			if ((this._hubMarkers != null) && (this._hubMarkers.Count > 0) && !this.MarkerStyleNow().Equals(this._shownMarkerStyle))
+			{
+				this.ShowHubMarkersAgain();
+			}
+		}
+
+		// The game log's last list again, each clocked marker with the time that went since it was handed taken off, so giving it again
+		// moves no end. The until-focus markers' times are the preview's own (GameLogFocusMarkers): they go as handed
+		private void ShowHubMarkersAgain()
+		{
+			TimeSpan gone = this._overlay.Clock() - this._hubMarkersAt;
+			if (gone <= TimeSpan.Zero)
+			{
+				this.ShowMarkersOf(this._hubMarkers);
+				return;
+			}
+
+			List<GameLogMarker> aged = new List<GameLogMarker>(this._hubMarkers.Count);
+			foreach (GameLogMarker marker in this._hubMarkers)
+			{
+				aged.Add(marker.UntilFocus ? marker : new GameLogMarker(marker.Kind, marker.Life, marker.Remaining - gone, false, marker.Serial));
+			}
+
+			this.ShowMarkersOf(aged);
 		}
 
 		// What the game log handed this preview before the character's own refusals took anything out, and the system name the same way.
@@ -304,7 +348,7 @@ namespace EveOPreview.View
 		{
 			if ((this._hubMarkers != null) && (this._hubMarkers.Count > 0) && (this._hubMarkers.Count(this.IsRefused) != this._refusedMarkerCount))
 			{
-				this.SetMarkers(this._hubMarkers);
+				this.ShowHubMarkersAgain();
 			}
 
 			if (this._hubSystem.Length > 0)
@@ -335,16 +379,25 @@ namespace EveOPreview.View
 			IReadOnlyList<GameLogMarker> shown = this._focusMarkers.Update(this.IsFrontClient);
 			if (shown != null)
 			{
-				this._overlay.SetMarkers(shown, this.MarkerStyleNow());
+				this._shownMarkerStyle = this.MarkerStyleNow();
+				this._overlay.SetMarkers(shown, this._shownMarkerStyle);
 			}
 		}
 
+		// The looks, made again only when a setting they come from changed, and the refusal they are asked with, made once
+		private readonly StatusLooksCache _statusLooks = new StatusLooksCache();
+		private Func<GameLogMarkerKind, bool> _bleedRefused;
+
 		private MarkerStyle MarkerStyleNow()
 		{
-			// The character's own refused bleeds take theirs away; the Decloaked status bleeds through the Decloak effect
-			return new MarkerStyle(this.GameLogIconPlace, this._config.GameLogIconSizePercent,
-				StatusLooks.Of(this._config).WithoutBleeds(kind => this._config.IsBleedRefused(this.Title,
-					(kind == GameLogMarkerKind.DecloakEffect) ? nameof(GameLogFeature.Decloak) : ThumbnailView.FeatureNameOf(kind))));
+			this._bleedRefused ??= this.IsBleedRefusedHere;
+			return new MarkerStyle(this.GameLogIconPlace, this._config.GameLogIconSizePercent, this._statusLooks.For(this._config, this._bleedRefused));
+		}
+
+		// The character's own refused bleeds take theirs away; the Decloaked status bleeds through the Decloak effect
+		private bool IsBleedRefusedHere(GameLogMarkerKind kind)
+		{
+			return this._config.IsBleedRefused(this.Title, (kind == GameLogMarkerKind.DecloakEffect) ? nameof(GameLogFeature.Decloak) : ThumbnailView.FeatureNameOf(kind));
 		}
 
 		// The game log's ISK counter text of this client (empty: none), at the size of the icon row's setting

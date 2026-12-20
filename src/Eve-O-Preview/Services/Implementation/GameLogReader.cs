@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
+using System.Threading;
 using Microsoft.Win32.SafeHandles;
 
 namespace EveOPreview.Services.Implementation
@@ -23,8 +24,14 @@ namespace EveOPreview.Services.Implementation
 	// name and starts over. A line counts only when its line break has arrived. A file that was there at the first listing, or whose binding was lost, gets a tail read:
 	// only its latest system line, no alert, and the offset goes to the end. A file that came later is read from the start.
 	//
-	// The caller decides when, on one thread of its own: this class is not thread-safe, and it starts nothing.
-	public sealed class GameLogReader : IGameLogSource
+	// Listing (GameLogReader.Listing.cs): with no client open nothing can be bound, so no folder is listed and nothing of a file is kept,
+	// only a check per folder. With a client a listing keeps only the files inside the window of design 1.4; the rest are passed over in
+	// the enumeration itself, so a long log history costs no memory. While a client is open a watcher on each folder asks for a listing
+	// when a log file is created, so a new session's file is found at once instead of at the next listing.
+	//
+	// The caller decides when, on one thread of its own: this class is not thread-safe (ListWanted aside), and it starts nothing but the
+	// folder watchers, which Dispose stops.
+	public sealed partial class GameLogReader : IGameLogSource, IDisposable
 	{
 		public const string GamelogFolderName = "Gamelogs";
 		public const string ChatlogFolderName = "Chatlogs";
@@ -73,15 +80,6 @@ namespace EveOPreview.Services.Implementation
 			Old
 		}
 
-		private sealed class LogFolder
-		{
-			public string Path;
-			public string Pattern;
-			public bool IsLocal;
-			// Listed at least once: a file that turns up after that is new
-			public bool Listed;
-		}
-
 		private sealed class LogFile
 		{
 			public LogFile(string path, bool isLocal, bool fromStart)
@@ -97,10 +95,10 @@ namespace EveOPreview.Services.Implementation
 			public FileState State;
 			public int Listing;
 
-			// From the listing. For a file EVE still has open these can lag behind the file: they only say which files to look at
+			// From the listing. For a file EVE still has open these can lag behind the file: they only say which files to look at. A
+			// cloud-only file is never kept (IsRecentLogFile)
 			public DateTime LastWrite;
 			public long Length;
-			public bool CloudOnly;
 
 			public GameLogHeader Header;
 			public long HeaderLength = -1;
@@ -111,7 +109,7 @@ namespace EveOPreview.Services.Implementation
 			public bool FromStart;
 			public bool TailPending;
 			public long Offset;
-			// The poll (GameLogReader._pollNumber) from which a Local file is looked at again
+			// The poll with the Local files (GameLogReader._localPolls) from which a Local file is looked at again
 			public long NextPoll;
 			public Decoder Decoder;
 			public bool Discarding;
@@ -139,7 +137,8 @@ namespace EveOPreview.Services.Implementation
 		private readonly char[] _chars = new char[Encoding.UTF8.GetMaxCharCount(GameLogReader.MaxReadBytes)];
 		private readonly int _localEveryPolls;
 		private int _listing;
-		private long _pollNumber;
+		// The polls that were allowed the Local files (Poll's withLocal)
+		private long _localPolls;
 		private bool _folderFound;
 
 		public GameLogReader(string logsFolder)
@@ -218,14 +217,30 @@ namespace EveOPreview.Services.Implementation
 		public GameLogStatus List(IReadOnlyCollection<GameLogClient> clients)
 		{
 			GameLogStatus status = new GameLogStatus();
+			Interlocked.Exchange(ref this._listWanted, 0);
 			this._listing++;
 			this._folderFound = false;
-			foreach (LogFolder folder in this._folders)
+			this._listedOld = 0;
+			DateTime limit = GameLogReader.WindowStart(clients);
+			if (clients.Count == 0)
 			{
-				this.ListFolder(folder, status);
+				// No client: no file can be bound, so no folder is listed and nothing of a file is kept (Forget); the check of each
+				// folder tells the report whether it is there
+				this.Forget();
+				foreach (LogFolder folder in this._folders)
+				{
+					this.CheckFolder(folder, status);
+				}
+
+				return this.Count(status, limit);
 			}
 
-			DateTime limit = GameLogReader.WindowStart(clients);
+			foreach (LogFolder folder in this._folders)
+			{
+				this.ListFolder(folder, status, limit);
+			}
+
+			this._listedLimit = limit;
 			foreach (LogFile file in this._files.Values)
 			{
 				if (this.IsRecent(file, limit) && !file.Header.Complete)
@@ -238,24 +253,47 @@ namespace EveOPreview.Services.Implementation
 			return this.Count(status, limit);
 		}
 
+		// The last client gone: nothing is kept (Forget). A client whose files no listing has looked for yet (the first client, or one
+		// that started before every other) asks for a listing at once (ListWanted), as its files are not known until then
 		public GameLogStatus Rebind(IReadOnlyCollection<GameLogClient> clients)
 		{
+			DateTime limit = GameLogReader.WindowStart(clients);
+			if (clients.Count == 0)
+			{
+				this.Forget();
+			}
+			else if (limit < this._listedLimit)
+			{
+				Interlocked.Exchange(ref this._listWanted, 1);
+			}
+
 			this.Bind(clients);
-			return this.Count(new GameLogStatus(), GameLogReader.WindowStart(clients));
+			return this.Count(new GameLogStatus(), limit);
 		}
 
 		public List<GameLogRead> Poll(DateTime nowUtc)
 		{
+			return this.Poll(nowUtc, true);
+		}
+
+		// withLocal false: only the bound Gamelogs are asked, and a Local file only for its first tail. The caller's fast polls leave the
+		// Local files out, so they keep the pace of LocalEveryPolls polls that were allowed them (design 1.5)
+		public List<GameLogRead> Poll(DateTime nowUtc, bool withLocal)
+		{
 			List<GameLogRead> reads = new List<GameLogRead>();
-			this._pollNumber++;
+			if (withLocal)
+			{
+				this._localPolls++;
+			}
+
 			foreach (LogFile file in this._files.Values)
 			{
-				if ((file.State != FileState.Bound) || (file.IsLocal && !file.TailPending && (this._pollNumber < file.NextPoll)))
+				if ((file.State != FileState.Bound) || (file.IsLocal && !file.TailPending && (!withLocal || (this._localPolls < file.NextPoll))))
 				{
 					continue;
 				}
 
-				file.NextPoll = this._pollNumber + this._localEveryPolls;
+				file.NextPoll = this._localPolls + this._localEveryPolls;
 				GameLogRead read = new GameLogRead(file.Character);
 				this.ReadFile(file, read, nowUtc);
 				file.Paired.Clear();
@@ -279,66 +317,12 @@ namespace EveOPreview.Services.Implementation
 
 		private bool IsRecent(LogFile file, DateTime limit)
 		{
-			return !file.CloudOnly && (file.Length <= this._maxFileBytes) && (file.LastWrite >= limit);
+			return this.IsRecent(file.LastWrite, file.Length, false, limit);
 		}
 
-		// DirectoryInfo.EnumerateFiles: last write, length and attributes come with the listing, no extra call per file (design 1.4)
-		private void ListFolder(LogFolder folder, GameLogStatus status)
+		private bool IsRecent(DateTime lastWrite, long length, bool cloudOnly, DateTime limit)
 		{
-			try
-			{
-				DirectoryInfo directory = new DirectoryInfo(folder.Path);
-				this.Io.FolderChecks++;
-				if (!directory.Exists)
-				{
-					// Exists is false on any error too, not only for a folder that is gone (a drive that drops for one listing, a denied
-					// access): what is known of it stays, or its files would come back as new and be read from their start
-					return;
-				}
-
-				this._folderFound = true;
-				this.Io.Listings++;
-				foreach (FileInfo info in directory.EnumerateFiles(folder.Pattern))
-				{
-					if (!folder.IsLocal || GameLogParser.IsLocalFileName(info.Name))
-					{
-						this.Note(info, folder);
-					}
-				}
-
-				folder.Listed = true;
-			}
-			catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is ArgumentException)
-			{
-				// The folder is locked, gone or denied just now, or the path the player typed is no path (ArgumentException, a null
-				// character in a hand-edited profile): what is known of it stays, and the next listing tries again
-				status.Unreadable++;
-				return;
-			}
-
-			// A file EVE deleted is forgotten
-			foreach (LogFile gone in this._files.Values.Where(file => (file.IsLocal == folder.IsLocal) && (file.Listing != this._listing)).ToList())
-			{
-				this._files.Remove(gone.Path);
-			}
-		}
-
-		private void Note(FileInfo info, LogFolder folder)
-		{
-			if (!this._files.TryGetValue(info.FullName, out LogFile file))
-			{
-				file = new LogFile(info.FullName, folder.IsLocal, folder.Listed);
-				this._files[info.FullName] = file;
-			}
-			else if (info.Length < file.Length)
-			{
-				GameLogReader.StartOver(file);
-			}
-
-			file.Listing = this._listing;
-			file.LastWrite = info.LastWriteTimeUtc;
-			file.Length = info.Length;
-			file.CloudOnly = (info.Attributes & GameLogReader.CloudOnlyAttributes) != 0;
+			return !cloudOnly && (length <= this._maxFileBytes) && (lastWrite >= limit);
 		}
 
 		private void ReadHeader(LogFile file, GameLogStatus status)
@@ -524,6 +508,8 @@ namespace EveOPreview.Services.Implementation
 				status.Old += file.State == FileState.Old ? 1 : 0;
 			}
 
+			// The files the last listing passed over as outside the window: counted, never kept
+			status.Old += this._listedOld;
 			return status;
 		}
 

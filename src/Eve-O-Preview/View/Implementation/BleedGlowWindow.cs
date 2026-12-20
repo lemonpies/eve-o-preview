@@ -2,8 +2,6 @@ using EveOPreview.Services;
 using EveOPreview.Services.Interop;
 using System;
 using System.Drawing;
-using System.Drawing.Imaging;
-using System.Runtime.InteropServices;
 using System.Windows.Forms;
 
 namespace EveOPreview.View
@@ -19,8 +17,11 @@ namespace EveOPreview.View
 	public sealed class BleedGlowWindow : Form
 	{
 		private readonly BleedGlowPulse _pulse;
-		// The picture at the window's size, premultiplied, and what it was made for
+		// The pictures this window takes its own from, shared with every window that shows the same (BleedGlowPictures)
+		private readonly BleedGlowPictures _pictures = BleedGlowPictures.Shared;
+		// The picture at the window's size, premultiplied, and what it was made for: the shared one, given back and never disposed here
 		private Bitmap _picture;
+		private (Size Size, BleedLook Look, bool Pulsing) _pictureKey;
 		private BleedLook _look;
 		private bool _pulsing;
 		private double _opacity = 1.0;
@@ -52,7 +53,8 @@ namespace EveOPreview.View
 		// The constant alpha the window has now: the pulse's level (all of it without the pulse) times the overlay's opacity
 		internal byte ConstantAlpha { get; private set; }
 
-		// Test seams: the picture (premultiplied, the window's size), how often it was made, and how often each kind of update went out
+		// Test seams: the picture (premultiplied, the window's size), how often this window made one (a picture another window shows
+		// already is taken, not made again), and how often each kind of update went out
 		internal Bitmap Picture => this._picture;
 		internal int PictureBuilds { get; private set; }
 		internal int PicturePushes { get; private set; }
@@ -158,32 +160,33 @@ namespace EveOPreview.View
 			this.PushAlpha();
 		}
 
+		// The picture of the window's size, look and shape: the one another window shows already, or made now
 		private void BuildPicture(Size size)
 		{
-			this._picture?.Dispose();
-			this._picture = null;
+			this.ReleasePicture();
 			if ((size.Width <= 0) || (size.Height <= 0))
 			{
 				return;
 			}
 
-			int[] pixels = OverlayLayout.GlowPixels(size.Width, size.Height, this._look, this._pulsing, premultiplied: true);
-			Bitmap picture = new Bitmap(size.Width, size.Height, PixelFormat.Format32bppPArgb);
-			BitmapData data = picture.LockBits(new Rectangle(Point.Empty, size), ImageLockMode.WriteOnly, PixelFormat.Format32bppPArgb);
-			try
+			this._picture = this._pictures.Take(size, this._look, this._pulsing, out bool built);
+			this._pictureKey = (size, this._look, this._pulsing);
+			if (built)
 			{
-				for (int y = 0; y < size.Height; y++)
-				{
-					Marshal.Copy(pixels, y * size.Width, data.Scan0 + (y * data.Stride), size.Width);
-				}
+				this.PictureBuilds++;
 			}
-			finally
+		}
+
+		// The picture goes back to the shared ones, which dispose it once no window shows it
+		private void ReleasePicture()
+		{
+			if (this._picture == null)
 			{
-				picture.UnlockBits(data);
+				return;
 			}
 
-			this._picture = picture;
-			this.PictureBuilds++;
+			this._picture = null;
+			this._pictures.Release(this._pictureKey.Size, this._pictureKey.Look, this._pictureKey.Pulsing);
 		}
 
 		// The picture, the place and the constant alpha into the window; nothing before the window is made
@@ -241,8 +244,7 @@ namespace EveOPreview.View
 			if (disposing)
 			{
 				this._pulse.Leave(this);
-				this._picture?.Dispose();
-				this._picture = null;
+				this.ReleasePicture();
 			}
 
 			base.Dispose(disposing);

@@ -1,5 +1,6 @@
 using EveOPreview.Configuration;
 using EveOPreview.Mediator.Messages;
+using EveOPreview.Services.Implementation;
 using EveOPreview.Services.Interop;
 using EveOPreview.UI.Hotkeys;
 using EveOPreview.View;
@@ -203,8 +204,14 @@ namespace EveOPreview.Services
 			// EVE launcher's log"; nothing happens with it off)
 			this.TickLaunchRoute(viewsAdded, viewsRemoved);
 
-			// A window's character changed, or a window that had one closed: the restart record is written (not for a log-off)
-			if (this._identity.TakeRecordChanged() && !this._configurationStorage.SaveClientRecord(this._identity.Record()))
+			// A window's character changed, or a window that had one closed: the restart record is written (not for a log-off), off
+			// this thread (ClientRecordWriter)
+			if (this._identity.TakeRecordChanged())
+			{
+				this.RecordWriter.Save(this._identity.Record(), true);
+			}
+
+			if (this.RecordWriter.TakeFailed())
 			{
 				// Not written (a locked or read-only folder): it is still to be written, at the next refresh
 				this._identity.KeepRecordChanged();
@@ -241,10 +248,15 @@ namespace EveOPreview.Services
 				{
 					// The refusal came while characters were kept: what the record holds so far is written, and the forgetting does
 					// not rewrite it (a failed write is not tried again: nothing is held to write). Turning the setting off by hand
-					// is the other branch, which does drop the record
+					// is the other branch, which does drop the record. A write that failed and was not tried again yet counts as held
+					if (this.RecordWriter.TakeFailed())
+					{
+						this._identity.KeepRecordChanged();
+					}
+
 					if (this._identity.TakeRecordChanged())
 					{
-						this._configurationStorage.SaveClientRecord(this._identity.Record());
+						this.RecordWriter.Save(this._identity.Record(), false);
 					}
 
 					this._identity.ForgetAllEve();
@@ -309,8 +321,22 @@ namespace EveOPreview.Services
 			}
 			else if ((record != null) && (record.Count > 0))
 			{
-				this._configurationStorage.SaveClientRecord(new List<ClientRecordEntry>());
+				this.RecordWriter.Save(new List<ClientRecordEntry>(), false);
 			}
+		}
+
+		// The restart record's writer (ClientRecordWriter), made at its first use: on the real platform it writes on a pool thread;
+		// on the simulated desktop on this thread, as an extra pool item would shift the scenario's timing draws
+		private ClientRecordWriter _recordWriter;
+
+		private ClientRecordWriter RecordWriter => this._recordWriter ??= new ClientRecordWriter(
+			record => this._configurationStorage.SaveClientRecord(record),
+			(this._platform is WindowsPlatform) ? (Action<Action>)(work => this._platform.Run(work)) : null);
+
+		// EVE-O stops: the restart record handed over last is on disk before it ends
+		private void EndClientRecord()
+		{
+			this._recordWriter?.Flush();
 		}
 
 		// WindowIdentity.ResolveEve for an EVE client, with the character's own opt out of login screen support (the Characters page's
