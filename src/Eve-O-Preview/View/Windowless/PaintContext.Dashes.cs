@@ -53,7 +53,7 @@ namespace EveOPreview.View.Windowless
 				// The rounded corners whole: the ring inside each corner's square
 				SmoothingMode smoothing = this.Graphics.SmoothingMode;
 				PixelOffsetMode offset = this.Graphics.PixelOffsetMode;
-				GraphicsState state = this.Graphics.Save();
+				PaintState state = this.Save();
 				this.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
 				this.Graphics.PixelOffsetMode = PixelOffsetMode.Half;
 				using (Region corners = new Region(new Rectangle(device.Left, device.Top, r, r)))
@@ -62,11 +62,11 @@ namespace EveOPreview.View.Windowless
 					corners.Union(new Rectangle(device.Right - r, device.Top, r, r));
 					corners.Union(new Rectangle(device.Left, device.Bottom - r, r, r));
 					corners.Union(new Rectangle(device.Right - r, device.Bottom - r, r, r));
-					this.Graphics.SetClip(corners, CombineMode.Intersect);
-					this.Graphics.FillPath(this.Palette.Brush(border), ring);
+					this.Clip(corners, CombineMode.Intersect);
+					PaintTarget.FillPath(this.Graphics, this.Palette.Brush(border), ring);
 				}
 
-				this.Graphics.Restore(state);
+				this.Restore(state);
 				this.Graphics.PixelOffsetMode = offset;
 				this.Graphics.SmoothingMode = smoothing;
 			}

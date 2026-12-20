@@ -204,7 +204,7 @@ namespace EveOPreview.View.Windowless
 						float right = Math.Min(run.TextLeft * scale + MockupText.Width(text, font, style.Spacing * scale), maxWidth > 0f ? (run.TextLeft * scale) + maxWidth : float.MaxValue);
 						using (SolidBrush brush = new SolidBrush(ink))
 						{
-							context.Graphics.FillRectangle(brush, (float)Math.Round(run.TextLeft * scale), y, (float)Math.Round(right - (run.TextLeft * scale)), thickness);
+							PaintTarget.FillRectangle(context.Graphics, brush, (float)Math.Round(run.TextLeft * scale), y, (float)Math.Round(right - (run.TextLeft * scale)), thickness);
 						}
 					}
 
@@ -273,7 +273,7 @@ namespace EveOPreview.View.Windowless
 			float right = Math.Min(left + MockupText.Width(text, font, spacing), maxWidth > 0f ? left + maxWidth : float.MaxValue);
 			using (SolidBrush brush = new SolidBrush(ink))
 			{
-				context.Graphics.FillRectangle(brush, (float)Math.Round(left), y, (float)Math.Round(right - left), thickness);
+				PaintTarget.FillRectangle(context.Graphics, brush, (float)Math.Round(left), y, (float)Math.Round(right - left), thickness);
 			}
 		}
 	}

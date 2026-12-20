@@ -1,6 +1,5 @@
 using System;
 using System.Drawing;
-using System.Drawing.Drawing2D;
 
 namespace EveOPreview.View.Windowless
 {
@@ -29,15 +28,15 @@ namespace EveOPreview.View.Windowless
 
 			// Whole device pixels, so its lines stay as crisp as on its own canvas
 			Point offset = Canvas.DeviceOffset(element.Bounds.Location, at, context.Scale);
-			GraphicsState saved = context.Graphics.Save();
+			PaintState saved = context.Save();
 			try
 			{
-				context.Graphics.TranslateTransform(offset.X, offset.Y);
+				context.Move(offset.X, offset.Y);
 				this.PaintElement(context, element, new Rectangle(-100000, -100000, 200000, 200000));
 			}
 			finally
 			{
-				context.Graphics.Restore(saved);
+				context.Restore(saved);
 			}
 		}
 

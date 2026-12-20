@@ -1,0 +1,134 @@
+using System.Drawing;
+using System.Windows.Forms;
+#if !LINUX
+using EveOPreview.View.Windowless.Direct2D;
+#endif
+
+namespace EveOPreview.View.Windowless
+{
+	/// <summary>
+	/// The canvas's window painted on the GPU (Windows): a WM_PAINT runs the canvas's paint pass on its Direct2D surface (D2DSurface), text by
+	/// DirectWrite, instead of on WinForms' double buffer. Everything else paints by GDI+ exactly as before: PaintCanvas (every picture and
+	/// test), an OnPaint not run by a WM_PAINT (a print, WM_PRINTCLIENT, or a test's call), a canvas whose Direct2D failed three frames in a
+	/// row, and the Linux build. A hidden window holds no render target (OnVisibleChanged): no video memory while the settings window is in
+	/// the tray
+	/// </summary>
+	public partial class Canvas
+	{
+#if !LINUX
+		// WM_PAINT (winuser.h)
+		private const int WM_PAINT = 0x000F;
+
+		// After this many frames in a row Direct2D could not paint, the canvas paints by GDI+ for good, with WinForms' double buffer again
+		private const int GpuTries = 3;
+
+		private D2DSurface _d2d;
+
+		// Whether the OnPaint running now is a WM_PAINT's that paints on the GPU
+		private bool _gpuPaint;
+
+		private int _gpuFailures;
+		private bool _gpuRefused;
+
+		protected override void WndProc(ref Message m)
+		{
+			if (m.Msg != WM_PAINT)
+			{
+				base.WndProc(ref m);
+				return;
+			}
+
+			// WinForms' double buffer lays its own picture over the window after OnPaint: off while the GPU paints the window, on otherwise
+			bool gpu = this.PaintsOnGpu;
+			if (this.GetStyle(ControlStyles.OptimizedDoubleBuffer) == gpu)
+			{
+				this.SetStyle(ControlStyles.OptimizedDoubleBuffer, !gpu);
+			}
+
+			this._gpuPaint = gpu;
+			try
+			{
+				base.WndProc(ref m);
+			}
+			finally
+			{
+				this._gpuPaint = false;
+			}
+		}
+
+		// The window paints on the GPU: shown, Direct2D there, and not given up on
+		private bool PaintsOnGpu => !this._gpuRefused && !this.DesignMode && this.IsHandleCreated && this.Visible && D2DFactory.Available;
+
+		/// <summary>
+		/// Paints a WM_PAINT's frame on the GPU: true where it is painted (a frame Direct2D could not paint is painted by GDI+ through a buffer, as
+		/// WinForms' double buffer paints it), false where OnPaint paints by GDI+ as always (not a WM_PAINT on the GPU)
+		/// </summary>
+		private bool PaintOnGpu(PaintEventArgs e)
+		{
+			if (!this._gpuPaint)
+			{
+				return false;
+			}
+
+			// A due layout first (M1), as PaintCanvas runs it
+			this.FlushLayout();
+			this._d2d ??= new D2DSurface(this.Handle);
+			if (this._d2d.Render(this.ClientSize, e.ClipRectangle, area => this.PaintPass(new PaintContext(this._d2d, this.EngineScale, this.Palette, this._language), area)))
+			{
+				this._gpuFailures = 0;
+				return true;
+			}
+
+			if (++this._gpuFailures >= GpuTries)
+			{
+				this._gpuRefused = true;
+				this.DropGpu();
+			}
+
+			using (BufferedGraphics buffer = BufferedGraphicsManager.Current.Allocate(e.Graphics, this.ClientRectangle))
+			{
+				this.PaintCanvas(buffer.Graphics, e.ClipRectangle);
+				buffer.Render(e.Graphics);
+			}
+
+			return true;
+		}
+
+		// The window's size changed: its target's buffer takes it
+		private void ResizeGpu()
+		{
+			this._d2d?.Resize(this.ClientSize);
+		}
+
+		// The window hid (to the tray): its render target and all made for it are freed; the next paint after it shows makes them again
+		private void ReleaseGpuTarget()
+		{
+			this._d2d?.ReleaseTarget();
+		}
+
+		// The window is gone (its handle destroyed, the canvas disposed): its surface goes with it
+		private void DropGpu()
+		{
+			this._d2d?.Dispose();
+			this._d2d = null;
+		}
+#else
+		private bool PaintOnGpu(PaintEventArgs e)
+		{
+			return false;
+		}
+
+		private void ResizeGpu()
+		{
+		}
+
+		private void ReleaseGpuTarget()
+		{
+		}
+
+		private void DropGpu()
+		{
+		}
+#endif
+	}
+}

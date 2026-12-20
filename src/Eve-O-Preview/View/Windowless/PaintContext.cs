@@ -358,7 +358,8 @@ namespace EveOPreview.View.Windowless
 	/// What an element paints with: the Graphics, the window's scale and palette and language, and the drawing helpers every element uses so
 	/// the mock-up's rules hold everywhere (README section 9): a logical px times the scale, rounded to a whole device px; a hairline is 1 device
 	/// px at every scale; lines and bands filled without smoothing, only curves smoothed; a box's border drawn inside its box, as the browser
-	/// draws it; text by MockupText
+	/// draws it; text by MockupText. A window's paint on Windows draws on its Direct2D surface: the Graphics is then the surface's stand-in,
+	/// and what is drawn on it goes to the GPU (PaintTarget, PaintContext.Layers.cs)
 	/// </summary>
 	public sealed partial class PaintContext
 	{
@@ -437,7 +438,7 @@ namespace EveOPreview.View.Windowless
 
 			SmoothingMode smoothing = this.Graphics.SmoothingMode;
 			this.Graphics.SmoothingMode = SmoothingMode.None;
-			this.Graphics.FillRectangle(this.Palette.Brush(token), device);
+			PaintTarget.FillRectangle(this.Graphics, this.Palette.Brush(token), device);
 			this.Graphics.SmoothingMode = smoothing;
 		}
 
@@ -491,16 +492,17 @@ namespace EveOPreview.View.Windowless
 			this.Graphics.PixelOffsetMode = PixelOffsetMode.Half;
 			using (GraphicsPath outer = PaintContext.RoundedPath(device, r))
 			{
-				if (fill.HasValue)
+				// On the GPU the fill is Direct2D's own rounded rectangle, as the path lays its arcs (PaintContext.Layers.cs)
+				if (fill.HasValue && !this.FillRoundedOnGpu(device, r, this.Palette[fill.Value]))
 				{
-					this.Graphics.FillPath(this.Palette.Brush(fill.Value), outer);
+					PaintTarget.FillPath(this.Graphics, this.Palette.Brush(fill.Value), outer);
 				}
 
 				if (border.HasValue)
 				{
 					using (GraphicsPath ring = this.Ring(device, r))
 					{
-						this.Graphics.FillPath(this.Palette.Brush(border.Value), ring);
+						PaintTarget.FillPath(this.Graphics, this.Palette.Brush(border.Value), ring);
 					}
 				}
 			}
@@ -534,7 +536,7 @@ namespace EveOPreview.View.Windowless
 					edge.AddPath(insidePath, false);
 				}
 
-				this.Graphics.FillPath(this.Palette.Brush(token), edge);
+				PaintTarget.FillPath(this.Graphics, this.Palette.Brush(token), edge);
 			}
 
 			this.Graphics.PixelOffsetMode = offset;
@@ -588,7 +590,7 @@ namespace EveOPreview.View.Windowless
 				}
 
 				ring.FillMode = FillMode.Alternate;
-				this.Graphics.FillPath(brush, ring);
+				PaintTarget.FillPath(this.Graphics, brush, ring);
 			}
 
 			this.Graphics.PixelOffsetMode = offset;
@@ -608,6 +610,12 @@ namespace EveOPreview.View.Windowless
 		/// </summary>
 		public void Disc(Rectangle device, Color color)
 		{
+			// On the GPU Direct2D's own ellipse, whose coverage is exact and so mirrored too (PaintContext.Layers.cs)
+			if (this.DiscOnGpu(device, color))
+			{
+				return;
+			}
+
 			const int samples = 16;
 			float rx = device.Width / 2f, ry = device.Height / 2f;
 			SmoothingMode smoothing = this.Graphics.SmoothingMode;
@@ -666,7 +674,7 @@ namespace EveOPreview.View.Windowless
 				path.AddArc(r.Right - d, r.Top, d, d, 270, 90);
 				path.AddLine(r.Right, r.Bottom, r.Left, r.Bottom);
 				path.CloseFigure();
-				this.Graphics.FillPath(this.Palette.Brush(fill), path);
+				PaintTarget.FillPath(this.Graphics, this.Palette.Brush(fill), path);
 			}
 
 			this.Graphics.PixelOffsetMode = offset;
@@ -781,8 +789,8 @@ namespace EveOPreview.View.Windowless
 			using (SolidBrush brush = new SolidBrush(this.Palette[color]))
 			{
 				path.AddString(glyph, font.FontFamily, (int)font.Style, px, new PointF(left, baseline - ascent), StringFormat.GenericTypographic);
-				this.Graphics.FillPath(brush, path);
-				this.Graphics.FillPath(brush, path);
+				PaintTarget.FillPath(this.Graphics, brush, path);
+				PaintTarget.FillPath(this.Graphics, brush, path);
 			}
 
 			this.Graphics.PixelOffsetMode = offset;
@@ -821,7 +829,7 @@ namespace EveOPreview.View.Windowless
 			using (SolidBrush brush = new SolidBrush(this.Palette[color]))
 			{
 				path.AddString(EngineFonts.Square, font.FontFamily, (int)font.Style, px, new PointF(left, baseline - ascent), StringFormat.GenericTypographic);
-				this.Graphics.FillPath(brush, path);
+				PaintTarget.FillPath(this.Graphics, brush, path);
 			}
 
 			this.Graphics.PixelOffsetMode = offset;

@@ -89,7 +89,7 @@ namespace EveOPreview.View.Windowless
 				path.Widen(pen);
 				using (SolidBrush brush = new SolidBrush(context.Palette[this._colour]))
 				{
-					g.FillPath(brush, path);
+					PaintTarget.FillPath(g, brush, path);
 				}
 			}
 

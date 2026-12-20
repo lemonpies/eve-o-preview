@@ -945,7 +945,7 @@ namespace EveOPreview.View.Windowless
 					this._logoSize = device.Size;
 				}
 
-				context.Graphics.DrawIcon(this._logo, device);
+				PaintTarget.DrawIcon(context.Graphics, this._logo, device);
 			}
 
 			protected override void Detached()

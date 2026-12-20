@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
-using System.Drawing.Imaging;
 using System.Globalization;
 using System.Text;
 
@@ -50,23 +49,13 @@ namespace EveOPreview.View.Windowless
 				return;
 			}
 
-			using (Bitmap layer = new Bitmap(device.Width, device.Height, PixelFormat.Format32bppPArgb))
+			// A picture of the layer laid over at the opacity (GDI+), or a Direct2D layer at it (PaintContext.InLayer)
+			context.InLayer(device, element.OpacityIn(context.Palette.Theme), inLayer =>
 			{
-				using (Graphics graphics = Graphics.FromImage(layer))
-				{
-					graphics.TranslateTransform(-device.X, -device.Y);
-					PaintContext inLayer = new PaintContext(graphics, context.Scale, context.Palette, context.Language);
-					this._seeThrough.Add(element);
-					this.PaintElement(inLayer, element, device);
-					this._seeThrough.Remove(element);
-				}
-
-				using (ImageAttributes opacity = new ImageAttributes())
-				{
-					opacity.SetColorMatrix(new ColorMatrix { Matrix33 = element.OpacityIn(context.Palette.Theme) });
-					context.Graphics.DrawImage(layer, device, 0, 0, device.Width, device.Height, GraphicsUnit.Pixel, opacity);
-				}
-			}
+				this._seeThrough.Add(element);
+				this.PaintElement(inLayer, element, device);
+				this._seeThrough.Remove(element);
+			});
 		}
 
 		// The layer's commands as the layer draws them (the element and its children, clipped to the layer), on the paint's own Graphics between

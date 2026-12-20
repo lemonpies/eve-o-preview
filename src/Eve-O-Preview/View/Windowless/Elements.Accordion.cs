@@ -246,7 +246,7 @@ namespace EveOPreview.View.Windowless
 			context.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
 			using (Pen pen = new Pen(context.Palette[token], 1.35f * s) { StartCap = LineCap.Round, EndCap = LineCap.Round, LineJoin = LineJoin.Round })
 			{
-				context.Graphics.DrawLines(pen, points);
+				PaintTarget.DrawLines(context.Graphics, pen, points);
 			}
 
 			context.Graphics.SmoothingMode = smoothing;

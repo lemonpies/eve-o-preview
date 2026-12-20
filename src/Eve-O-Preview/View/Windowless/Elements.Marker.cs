@@ -74,7 +74,7 @@ namespace EveOPreview.View.Windowless
 					foreach (RectangleF arm in this.Arms)
 					{
 						RectangleF device = new RectangleF(arm.X * s, arm.Y * s, arm.Width * s, arm.Height * s);
-						g.FillRectangle(halo, RectangleF.Inflate(device, Halo * extent * s, Halo * extent * s));
+						PaintTarget.FillRectangle(g, halo, RectangleF.Inflate(device, Halo * extent * s, Halo * extent * s));
 					}
 				}
 
@@ -88,7 +88,7 @@ namespace EveOPreview.View.Windowless
 			{
 				foreach (RectangleF arm in this.Arms)
 				{
-					g.FillRectangle(mark, new RectangleF(arm.X * s, arm.Y * s, arm.Width * s, arm.Height * s));
+					PaintTarget.FillRectangle(g, mark, new RectangleF(arm.X * s, arm.Y * s, arm.Width * s, arm.Height * s));
 				}
 			}
 
@@ -130,7 +130,7 @@ namespace EveOPreview.View.Windowless
 			Graphics g = context.Graphics;
 			InterpolationMode interpolation = g.InterpolationMode;
 			g.InterpolationMode = InterpolationMode.HighQualityBicubic;
-			g.DrawImage(this._bitmap, place);
+			PaintTarget.DrawImage(g, this._bitmap, place);
 			g.InterpolationMode = interpolation;
 		}
 

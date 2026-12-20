@@ -261,7 +261,8 @@ namespace EveOPreview.View.Windowless
 				// extra row (R5): so the point is a whole px The layout rectangle is two cells high: one cell exactly drew nothing of Microsoft
 				// YaHei's Chinese glyphs (Latin drew; pictures); the text stands at its top and NoClip lets nothing be cut
 				float cell = face.GetHeight(g) * 2f;
-				float top = (flooredLeading ? MockupText.FallbackBaseline(face, g, lineTop, lineHeight) : MockupText.Baseline(face, g, lineTop, lineHeight)) - Ascent(face, g);
+				float ascent = Ascent(face, g);
+				float top = (flooredLeading ? MockupText.FallbackBaseline(face, g, lineTop, lineHeight) : MockupText.Baseline(face, g, lineTop, lineHeight)) - ascent;
 				float bold = regular != null ? BoldOffset(font, g) : 0f;
 				float width = maxWidth > 0f ? maxWidth : 100000f;
 				StringFormat format = LineFormat(maxWidth > 0f);
@@ -271,12 +272,12 @@ namespace EveOPreview.View.Windowless
 					{
 						// Chrome's synthetic bold grows each glyph's outline on both sides: the face drawn half the offset left and half right of x
 						// (drawn at x and x + offset, 06's bold texts stood up to 2 px off the mock-up's ink on the left)
-						g.DrawString(text, face, brush, new RectangleF(x - (bold / 2f), top, width, cell), format);
-						g.DrawString(text, face, brush, new RectangleF(x + (bold / 2f), top, width, cell), format);
+						PaintTarget.DrawString(g, text, face, brush, new RectangleF(x - (bold / 2f), top, width, cell), format, ascent);
+						PaintTarget.DrawString(g, text, face, brush, new RectangleF(x + (bold / 2f), top, width, cell), format, ascent);
 					}
 					else
 					{
-						g.DrawString(text, face, brush, new RectangleF(x, top, width, cell), format);
+						PaintTarget.DrawString(g, text, face, brush, new RectangleF(x, top, width, cell), format, ascent);
 					}
 				}
 			}
@@ -336,13 +337,14 @@ namespace EveOPreview.View.Windowless
 			{
 				g.TextRenderingHint = Hint;
 				float cell = font.GetHeight(g) * 2f;
-				float top = baseline - Ascent(font, g);
+				float ascent = Ascent(font, g);
+				float top = baseline - ascent;
 				StringFormat format = LineFormat(false);
 				using (SolidBrush brush = new SolidBrush(color))
 				{
 					foreach (string piece in spacing == 0f ? new[] { text } : text.Select(c => c.ToString()))
 					{
-						g.DrawString(piece, font, brush, new RectangleF(x, top, 100000f, cell), format);
+						PaintTarget.DrawString(g, piece, font, brush, new RectangleF(x, top, 100000f, cell), format, ascent);
 						x += MockupText.Width(piece, font) + spacing;
 					}
 				}
@@ -374,7 +376,8 @@ namespace EveOPreview.View.Windowless
 			{
 				g.TextRenderingHint = Hint;
 				float cell = face.GetHeight(g) * 2f;
-				float top = baseline - Ascent(face, g);
+				float ascent = Ascent(face, g);
+				float top = baseline - ascent;
 				StringFormat format = LineFormat(false);
 				using (SolidBrush brush = new SolidBrush(color))
 				{
@@ -384,7 +387,7 @@ namespace EveOPreview.View.Windowless
 						{
 							foreach (float dx in new[] { -half, half })
 							{
-								g.DrawString(piece, face, brush, new RectangleF(x + dx, top + dy, 100000f, cell), format);
+								PaintTarget.DrawString(g, piece, face, brush, new RectangleF(x + dx, top + dy, 100000f, cell), format, ascent);
 							}
 						}
 

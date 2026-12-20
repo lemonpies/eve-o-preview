@@ -393,10 +393,10 @@ namespace EveOPreview.View.Windowless
 			}
 
 			RectangleF icon = this.TryPlace("ni", out RectangleF placedIcon) ? placedIcon : new RectangleF(b.Left + LeftPadding, b.Top + ((b.Height - IconSize) / 2f), IconSize, IconSize);
-			System.Drawing.Drawing2D.GraphicsState state = context.Graphics.Save();
-			context.Graphics.TranslateTransform(look.Shift * context.Scale, 0f);
+			PaintState state = context.Save();
+			context.Move(look.Shift * context.Scale, 0f);
 			IconRegistry.Draw(context.Graphics, this.Icon, context.Device(icon), look.Icon);
-			context.Graphics.Restore(state);
+			context.Restore(state);
 			FontRole role = look.Bold ? FontRole.BodyBold : FontRole.Body;
 			if (this.LayoutLines != null)
 			{

@@ -41,14 +41,14 @@ namespace EveOPreview.View.Windowless
 				g.PixelOffsetMode = PixelOffsetMode.Half;
 				if (level >= 1.0)
 				{
-					g.DrawImage(glow, all, 0, 0, glow.Width, glow.Height, GraphicsUnit.Pixel);
+					PaintTarget.DrawImage(g, glow, all, all, null, 1f);
 					return;
 				}
 
 				using (System.Drawing.Imaging.ImageAttributes faded = new System.Drawing.Imaging.ImageAttributes())
 				{
 					faded.SetColorMatrix(new System.Drawing.Imaging.ColorMatrix { Matrix33 = (float)Math.Max(0.0, level) });
-					g.DrawImage(glow, all, 0, 0, glow.Width, glow.Height, GraphicsUnit.Pixel, faded);
+					PaintTarget.DrawImage(g, glow, all, all, faded, (float)Math.Max(0.0, level));
 				}
 			}
 			finally

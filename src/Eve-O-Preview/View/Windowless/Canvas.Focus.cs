@@ -43,7 +43,7 @@ namespace EveOPreview.View.Windowless
 				return;
 			}
 
-			GraphicsState state = context.Graphics.Save();
+			PaintState state = context.Save();
 			List<RoundedClip> rounded = new List<RoundedClip>();
 			for (Element walk = focused; walk != null; walk = walk.Parent)
 			{
@@ -52,7 +52,7 @@ namespace EveOPreview.View.Windowless
 					// Where its children are painted: inside its border, at its edge where it has none (BoxElement.ClipsInsideHairline)
 					int edge = walk.ClipsInsideHairline ? context.Hairline : 0;
 					Rectangle inside = Rectangle.Inflate(this.ToDevice(walk.Bounds), -edge, -edge);
-					context.Graphics.SetClip(inside, CombineMode.Intersect);
+					context.Clip(inside);
 					// Inside a rounded box's corners too, anti-aliased, as its children are painted (Canvas.PaintElement; drift A4)
 					if (walk.ClipRadius > 0f)
 					{
@@ -62,7 +62,7 @@ namespace EveOPreview.View.Windowless
 			}
 
 			context.Clipped(rounded, new Rectangle(Point.Empty, this.ClientSize), (c, _) => c.FocusRing(ring.Value, target.Value.Bounds, target.Value.Radius));
-			context.Graphics.Restore(state);
+			context.Restore(state);
 		}
 	}
 }

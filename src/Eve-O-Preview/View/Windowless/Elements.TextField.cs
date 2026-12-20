@@ -463,9 +463,9 @@ namespace EveOPreview.View.Windowless
 			Ink text = this.PaintFrame(context, states, disabled);
 			Rectangle device = context.Device(this.Bounds);
 			Graphics g = context.Graphics;
-			System.Drawing.Drawing2D.GraphicsState state = g.Save();
+			PaintState state = context.Save();
 			// The text stays inside the border (a long text scrolls), and inside what clips the box (a scrolling body)
-			g.SetClip(this.TextClip(context), System.Drawing.Drawing2D.CombineMode.Intersect);
+			context.Clip(this.TextClip(context));
 			bool empty = this._box.TextLength == 0;
 			string shown = empty ? this.Placeholder : this._box.Text;
 			float line = context.LineBox(this.TextRole, 1.15f);
@@ -494,11 +494,11 @@ namespace EveOPreview.View.Windowless
 			{
 				// The band, and the same line again in the selection's colour inside it only: every letter where it was
 				(Token band, Token letters) = focused ? (Token.SelectionBack, Token.SelectionText) : (Token.SelectionUnfocusedBack, Token.SelectionUnfocusedText);
-				System.Drawing.Drawing2D.GraphicsState inside = g.Save();
-				g.SetClip(selection, System.Drawing.Drawing2D.CombineMode.Intersect);
-				g.FillRectangle(context.Palette.Brush(band), selection);
+				PaintState inside = context.Save();
+				context.Clip(selection);
+				PaintTarget.FillRectangle(g, context.Palette.Brush(band), selection);
 				MockupText.DrawLine(g, shown, this.DrawFont, context.Palette[letters], this.TextOrigin(), lineTop, line);
-				g.Restore(inside);
+				context.Restore(inside);
 			}
 
 			Rectangle caretBounds = this.CaretBounds(focused && caret);
@@ -507,7 +507,7 @@ namespace EveOPreview.View.Windowless
 				context.FillDevice(caretBounds, Token.Caret);
 			}
 
-			g.Restore(state);
+			context.Restore(state);
 		}
 
 		/// <summary>

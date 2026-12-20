@@ -72,6 +72,27 @@ namespace EveOPreview.View.Windowless
 				throw new ArgumentException($"a rounded clip intersects or excludes, not {clip.Mode}", nameof(clip));
 			}
 
+#if !LINUX
+			if (this.D2D != null)
+			{
+				// On the GPU a layer masked by the shape blends the corners itself: the content painted once (PaintContext.Layers.cs)
+				int depth = this.D2D.Save();
+				this._rounded.Add((clip, null, null));
+				try
+				{
+					this.ClipRoundedOnGpu(clip);
+					paint(this, area);
+				}
+				finally
+				{
+					this._rounded.RemoveAt(this._rounded.Count - 1);
+					this.D2D.Restore(depth);
+				}
+
+				return;
+			}
+#endif
+
 			Graphics g = this.Graphics;
 			using (Matrix world = g.Transform)
 			{
@@ -116,6 +137,14 @@ namespace EveOPreview.View.Windowless
 		/// </summary>
 		internal (Region Clip, RoundedClip[] Rounded) ClipToKeep()
 		{
+#if !LINUX
+			if (this.D2D != null)
+			{
+				// On the GPU the rounded clips are masks painted again at the pass's end: the axis-aligned clip and those clips
+				return (new Region(this.D2D.ClipBounds), this._rounded.Select(r => r.Clip).ToArray());
+			}
+#endif
+
 			Region kept = this.Graphics.Clip;
 			RoundedClip[] rounded = new RoundedClip[this._rounded.Count];
 			for (int i = 0; i < this._rounded.Count; i++)

@@ -158,7 +158,7 @@ namespace EveOPreview.View.Windowless
 			using (Region shape = DropDownPopup.Outline(list, PaintContext.ToDevice(Shadow, context.Scale), PaintContext.ToDevice(PopupRadius, context.Scale)))
 			using (SolidBrush shadow = new SolidBrush(context.Palette[Token.PopupShadow]))
 			{
-				context.Graphics.FillRegion(shadow, shape);
+				PaintTarget.FillRegion(context.Graphics, shadow, shape);
 			}
 
 			this._canvas.PaintElementAt(context, this._list, at);

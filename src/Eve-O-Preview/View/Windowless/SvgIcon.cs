@@ -6,6 +6,9 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Xml.Linq;
+#if !LINUX
+using EveOPreview.View.Windowless.Direct2D;
+#endif
 
 namespace EveOPreview.View.Windowless
 {
@@ -330,6 +333,19 @@ namespace EveOPreview.View.Windowless
 		public void Draw(Graphics g, RectangleF device, Color colour)
 		{
 			float scale = Math.Min(device.Width / this.ViewBox.Width, device.Height / this.ViewBox.Height);
+#if !LINUX
+			if (D2DSurface.Of(g) is D2DSurface d2d)
+			{
+				// On the GPU: each shape's viewBox geometry, kept, scaled and moved into the rectangle by the target's transform
+				foreach (Shape shape in this.Shapes)
+				{
+					d2d.DrawIconShape(shape, shape.Fill.HasValue ? this.Resolve(shape.Fill.Value, colour) : null, shape.Stroke.HasValue ? this.Resolve(shape.Stroke.Value, colour) : null,
+						shape.StrokeWidth, shape.Cap, shape.Join, scale, device.X - (this.ViewBox.X * scale), device.Y - (this.ViewBox.Y * scale));
+				}
+
+				return;
+			}
+#endif
 			SmoothingMode smoothing = g.SmoothingMode;
 			PixelOffsetMode offset = g.PixelOffsetMode;
 			g.SmoothingMode = SmoothingMode.AntiAlias;
@@ -431,6 +447,20 @@ namespace EveOPreview.View.Windowless
 		public void DrawHalo(Graphics g, RectangleF device, Color colour, float width)
 		{
 			float scale = Math.Min(device.Width / this.ViewBox.Width, device.Height / this.ViewBox.Height);
+#if !LINUX
+			if (D2DSurface.Of(g) is D2DSurface d2d)
+			{
+				// The stroke grown by width device px on every side, in viewBox units (the target's transform scales it back)
+				foreach (Shape shape in this.Shapes)
+				{
+					float stroke = (shape.Stroke.HasValue ? shape.StrokeWidth : 0f) + (2f * width / scale);
+					d2d.DrawIconShape(shape, shape.Fill.HasValue ? colour : null, colour, stroke, LineCap.Round, LineJoin.Round, scale, device.X - (this.ViewBox.X * scale),
+						device.Y - (this.ViewBox.Y * scale));
+				}
+
+				return;
+			}
+#endif
 			SmoothingMode smoothing = g.SmoothingMode;
 			PixelOffsetMode offset = g.PixelOffsetMode;
 			g.SmoothingMode = SmoothingMode.AntiAlias;

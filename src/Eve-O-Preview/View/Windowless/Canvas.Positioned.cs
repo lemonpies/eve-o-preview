@@ -43,11 +43,11 @@ namespace EveOPreview.View.Windowless
 				for (int i = 0; i < this._lifted.Count; i++)
 				{
 					(Element element, Rectangle under, Region region, RoundedClip[] rounded) = this._lifted[i];
-					System.Drawing.Drawing2D.GraphicsState state = context.Graphics.Save();
-					context.Graphics.SetClip(region, System.Drawing.Drawing2D.CombineMode.Replace);
+					PaintState state = context.Save();
+					context.Clip(region, System.Drawing.Drawing2D.CombineMode.Replace);
 					this._liftedNow = element;
 					context.Clipped(rounded, under, (c, where) => this.PaintElement(c, element, where));
-					context.Graphics.Restore(state);
+					context.Restore(state);
 				}
 			}
 			finally

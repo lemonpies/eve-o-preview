@@ -226,7 +226,7 @@ namespace EveOPreview.View.Windowless
 			{
 				foreach (Rectangle arm in IconRegistry.CrossArms(device))
 				{
-					g.FillRectangle(brush, arm);
+					PaintTarget.FillRectangle(g, brush, arm);
 				}
 			}
 		}
@@ -260,7 +260,7 @@ namespace EveOPreview.View.Windowless
 		{
 			using (SolidBrush brush = new SolidBrush(colour))
 			{
-				g.FillRectangle(brush, left, top, CrossWidth * scale, scale);
+				PaintTarget.FillRectangle(g, brush, left, top, CrossWidth * scale, scale);
 			}
 		}
 
@@ -274,7 +274,7 @@ namespace EveOPreview.View.Windowless
 			g.PixelOffsetMode = PixelOffsetMode.Half;
 			using (SolidBrush brush = new SolidBrush(colour))
 			{
-				g.FillPolygon(brush, new[] { new PointF(r.Left, r.Top), new PointF(r.Right, r.Top), new PointF(r.Left + (r.Width / 2f), r.Bottom) });
+				PaintTarget.FillPolygon(g, brush, new[] { new PointF(r.Left, r.Top), new PointF(r.Right, r.Top), new PointF(r.Left + (r.Width / 2f), r.Bottom) });
 			}
 
 			g.PixelOffsetMode = offset;
