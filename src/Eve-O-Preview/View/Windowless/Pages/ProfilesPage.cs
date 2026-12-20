@@ -109,6 +109,23 @@ namespace EveOPreview.View.Windowless.Pages
 			return index >= 0 && index < ProfilesPage.ColourIds.Length ? ProfilesPage.ColourIds[index] : null;
 		}
 
+		/// <summary>
+		/// The icon an imported profile takes: its own where it names a colour (one of the six, or an old icon's: Palette.SwatchOf); where it
+		/// names none (no icon, the default icon, or one no colour stands for), the list's first colour that the fewest of the used icons show
+		/// (the profiles there and those imported before it): each profile of an import its own colour, cycling only once all six are shown
+		/// </summary>
+		internal static string ImportedIcon(string iconId, IEnumerable<string> usedIconIds)
+		{
+			if (!string.IsNullOrEmpty(iconId) && !string.Equals(iconId, AppIcon.DEFAULT_NAME, StringComparison.OrdinalIgnoreCase) && Palette.HasSwatch(iconId))
+			{
+				return iconId;
+			}
+
+			List<Token> shown = (usedIconIds ?? Array.Empty<string>()).Select(Palette.SwatchOf).ToList();
+			// OrderBy keeps the list's order among colours shown as often
+			return ProfilesPage.ColourIds.OrderBy(id => shown.Count(token => token == Palette.SwatchOf(id))).First();
+		}
+
 		/// <summary>Whether a saved icon id is one of the Profile icon list's six colours (a pick saves it: AppIcon keeps it as the profile's icon).</summary>
 		internal static bool IsColourId(string iconId)
 		{

@@ -60,6 +60,12 @@ namespace EveOPreview.View.Windowless
 		public IReadOnlyList<string> Cells { get; }
 
 		/// <summary>
+		/// The cells whose text carries the record's run markers (04's Members # cell: "{1}⋮⋮{/1}1", the grip in its run, then the place),
+		/// by index: the page escapes any user value in them (TextRuns.Escape). Every other cell's text is user data, its braces shown as typed
+		/// </summary>
+		public IReadOnlyCollection<int> RunCells { get; set; }
+
+		/// <summary>
 		/// The row's statuses as the page names them, each the text row a recorded row draws as a status (04's import "already exists",
 		/// 57fc2642d8; 04's Members, an App member in other groups: the App pill and the "also in" tag). The row is painted from the recorded
 		/// row that draws them together with its kind (76, O7); a plain or alternate row whose kind no such row draws, from the first that
@@ -537,7 +543,12 @@ namespace EveOPreview.View.Windowless
 					throw new ArgumentException(this._frame + ": the row " + row.Key + "'s cell " + c.ToString(CultureInfo.InvariantCulture) + " holds no text");
 				}
 
-				if (texted != null)
+				if (texted != null && row.RunCells != null && row.RunCells.Contains(c))
+				{
+					// its runs as the record draws them (TableRow.RunCells): the markers are read, never shown
+					this._states.Canvas.SetNodeRunText(texted.Name, text ?? string.Empty);
+				}
+				else if (texted != null)
 				{
 					string names = c == 0 ? row.Names : null;
 					this._states.Canvas.SetNodeText(texted.Name, text ?? string.Empty, names);

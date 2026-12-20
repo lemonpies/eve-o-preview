@@ -413,6 +413,12 @@ namespace EveOPreview.View.Windowless
 			return iconId != null && Palette.IconSwatches.TryGetValue(iconId, out Token token) ? token : Token.SwatchGrey;
 		}
 
+		/// <summary>Whether a saved profile icon id has a colour square of its own (one of the six, or an old icon's), not the grey an unknown id takes.</summary>
+		public static bool HasSwatch(string iconId)
+		{
+			return iconId != null && Palette.IconSwatches.ContainsKey(iconId);
+		}
+
 		/// <summary>The look a state slot gives an element kind, or null while the drawing for it is not in (the slot is empty).</summary>
 		public static StateLook Look(ElementKind kind, StateSlot slot)
 		{

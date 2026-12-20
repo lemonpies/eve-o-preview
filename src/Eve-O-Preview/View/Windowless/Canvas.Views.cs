@@ -47,6 +47,7 @@ namespace EveOPreview.View.Windowless
 		{
 			if (text == null)
 			{
+				this._nodeMarked.Remove(node);
 				if (this._nodeTexts.Remove(node) | this._nodeNames.Remove(node))
 				{
 					this.LayOut();

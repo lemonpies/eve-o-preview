@@ -99,6 +99,9 @@ namespace EveOPreview.View.Windowless.Pages
 		private const string NoKeyMark = "—";
 		private const string KeySeparator = " / ";
 
+		// The Members table's # cell, the one cell of its rows given with its runs' markers (TableRow.RunCells)
+		private static readonly int[] OrderCell = { 0 };
+
 		// The groups list's drawn variants (glist's rowVariants): a plain row (it draws the priority star) and the alternate row
 		private const string PlainGroupRow = "grow@050de86c15#0";
 		private const string AlternateGroupRow = "grow.alt@050de86c15";
@@ -715,6 +718,8 @@ namespace EveOPreview.View.Windowless.Pages
 			// that draws the App pill (the members record's excerpts), both by the row that draws both
 			this.Members.SetRows(members.Select((member, i) => new TableRow(member.Title, "{1}⋮⋮{/1}" + (i + 1).ToString(System.Globalization.CultureInfo.InvariantCulture))
 			{
+				// the # cell: the grip in its run, then the place (its markers read, not shown)
+				RunCells = CycleGroupsPage.OrderCell,
 				// the name shown from the row's first layout (WireMemberRows keeps it)
 				NameText = member.Name,
 				Offline = !member.Online,

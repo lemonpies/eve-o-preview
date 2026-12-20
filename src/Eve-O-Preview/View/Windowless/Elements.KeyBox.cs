@@ -1,7 +1,10 @@
 using System;
+using System.Collections.Generic;
 using System.Drawing;
+using System.Linq;
 using System.Windows.Forms;
 using EveOPreview.UI.Hotkeys;
+using EveOPreview.View.Windowless.Layout;
 
 namespace EveOPreview.View.Windowless
 {
@@ -12,7 +15,9 @@ namespace EveOPreview.View.Windowless
 	/// tooltip). While it captures, the box keeps its drawn look, set or unset, and only its border takes the accent colour: no other text, no bar, no
 	/// size change. Disabled it draws 00's .keybox.dis with its content (the keycap and words, or the key) in that look's text colour and its "×" greyed
 	/// (05:1274), and is no Tab stop (E22). A box built from layout data takes its unset words only from an unset specimen; one built from a set specimen
-	/// has neither words nor a key until its page gives them (UnsetText, Hotkey: the batch-2 review's note 4)
+	/// has no key until its page gives it (UnsetText, Hotkey: the batch-2 review's note 4), and while it has none draws the keycap with the
+	/// unset words' row in its canvas's language (ShownUnsetText), as every page's unset specimen draws them. A key cell (.hk-cell) shows only
+	/// its keycap while it has no key, and only its key once one is set
 	/// </summary>
 	public class KeyBoxElement : Element
 	{
@@ -117,6 +122,40 @@ namespace EveOPreview.View.Windowless
 		/// not words
 		/// </summary>
 		public bool UnsetFromLayout { get; set; }
+
+		/// <summary>The row of the words the mock-ups' unset key boxes draw beside the keycap (span:060b99dc7c of .keybox.unset).</summary>
+		internal const string UnsetWordsRow = "060b99dc7c";
+
+		/// <summary>
+		/// The words the box draws beside its keycap while it has no key: its own (an unset specimen's, or the ones its page gave), else the
+		/// unset words' row in its canvas's language (a box built from a set specimen, or by a page); none in a key cell, which shows its
+		/// keycap alone
+		/// </summary>
+		internal string ShownUnsetText
+		{
+			get
+			{
+				if (this.Cell != null || !string.IsNullOrEmpty(this._unsetText))
+				{
+					return this._unsetText;
+				}
+
+				return KeyBoxElement.UnsetWords(this.Canvas?.Language ?? EngineFonts.CurrentLanguage);
+			}
+		}
+
+		/// <summary>The unset words' row in a language (English's where the language has none).</summary>
+		internal static string UnsetWords(string language)
+		{
+			TextAlternate row = new TextAlternate { Key = UnsetWordsRow, Locale = "Windowless.t." + UnsetWordsRow };
+			return TextAlternates.Text(row, language, TextAlternates.Text(row, LayoutPass.English, string.Empty));
+		}
+
+		/// <summary>
+		/// The children the canvas paints: all of them while no key is set; with a key, none of the keycap icons its record draws as parts of
+		/// its own (03's .hk-cell.unset svg), so a key set in a cell built from an unset one is never drawn over its keycap
+		/// </summary>
+		internal IEnumerable<Element> PaintedChildren => this._box.Hotkey == Keys.None ? this.Children : this.Children.Where(child => !(child is IconElement));
 
 		/// <summary>
 		/// The fill, border and content ink (keycap, unset words, key) the record draws the box with while it is disabled (04's
@@ -378,6 +417,23 @@ namespace EveOPreview.View.Windowless
 			canvas.AddHiddenControl(this, this._box);
 		}
 
+		// With a key set and a keycap icon among its children, the canvas paints the others only (PaintedChildren); else it paints them all
+		internal override bool PaintChildren(PaintContext context, Rectangle clip)
+		{
+			Canvas canvas = this.Canvas;
+			if (canvas == null || this._box.Hotkey == Keys.None || !this.Children.Any(child => child is IconElement))
+			{
+				return false;
+			}
+
+			foreach (Element child in this.PaintedChildren)
+			{
+				canvas.PaintChild(context, child, clip);
+			}
+
+			return true;
+		}
+
 		internal override void PlaceControl(Control control, Rectangle device, float scale)
 		{
 			Canvas canvas = this.Canvas;
@@ -456,12 +512,14 @@ namespace EveOPreview.View.Windowless
 			if (this._box.Hotkey == Keys.None)
 			{
 				// The keycap and the words as one group in the middle, 5 px apart (.keybox.unset: justify-content center, gap 5px); a
-				// group wider than the room starts at the inset and its words are cut
-				float words = string.IsNullOrEmpty(this._unsetText) ? 0f : KeycapGap + (MockupText.Width(this._unsetText, context.Font(FontRole.Body)) / context.Scale);
+				// group wider than the room starts at the inset and its words are cut. A box with no words of its own draws the unset words'
+				// row (ShownUnsetText): never the keycap alone
+				string shown = this.ShownUnsetText;
+				float words = string.IsNullOrEmpty(shown) ? 0f : KeycapGap + (MockupText.Width(shown, context.Font(FontRole.Body)) / context.Scale);
 				float left = Math.Max(b.Left + Inset, b.Left + ((b.Width - KeycapSize - words) / 2f));
 				RectangleF keycap = new RectangleF(left, b.Top + ((b.Height - KeycapSize) / 2f), KeycapSize, KeycapSize);
 				context.Icon(IconName.Keycap, keycap, unset);
-				context.Text(this._unsetText, FontRole.Body, unset, new RectangleF(keycap.Right + KeycapGap, b.Top, Math.Max(0f, b.Right - Inset - keycap.Right - KeycapGap), b.Height), true);
+				context.Text(shown, FontRole.Body, unset, new RectangleF(keycap.Right + KeycapGap, b.Top, Math.Max(0f, b.Right - Inset - keycap.Right - KeycapGap), b.Height), true);
 				return;
 			}
 
@@ -497,6 +555,14 @@ namespace EveOPreview.View.Windowless
 				if (this.LayoutLines != null && this.UnsetFromLayout)
 				{
 					LayoutText.Draw(context, this.LayoutLines, text);
+					return;
+				}
+
+				// A cell built from a set one (its row's template draws a key there) has no keycap icon of its own: it draws the keycap the unset
+				// cells draw (.hk-cell.unset svg, 12 px in the middle of the box), so every cell with no key shows it
+				if (string.IsNullOrEmpty(this._unsetText) && !this.Children.Any(child => child is IconElement))
+				{
+					context.Icon(IconName.Keycap, new RectangleF(b.Left + ((b.Width - KeycapSize) / 2f), b.Top + ((b.Height - KeycapSize) / 2f), KeycapSize, KeycapSize), text);
 					return;
 				}
 
