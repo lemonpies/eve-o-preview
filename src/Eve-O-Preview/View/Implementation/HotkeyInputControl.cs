@@ -112,14 +112,24 @@ namespace EveOPreview.View
 		}
 
 		/// <summary>
-		/// Where the box reads which of Alt, Control and Shift are held. Production reads the keyboard (Control.ModifierKeys); a test replaces it,
-		/// because a test thread on a hidden desktop would otherwise see the real keyboard's modifiers (WinForms also ORs them into a key message).
+		/// Where the box reads which of Alt, Control and Shift are held, and whether a Win key is: Keys has no Win modifier, so a held Win key
+		/// comes as Keys.LWin in the key code part, which the modifiers never use. Production reads the keyboard (Control.ModifierKeys, and
+		/// HotkeyCapture.IsWinDown for Win); a test replaces it, because a test thread on a hidden desktop would otherwise see the real keyboard's
+		/// modifiers (WinForms also ORs them into a key message).
 		/// </summary>
-		internal static Func<Keys> ModifierKeysSource = () => Control.ModifierKeys;
+		internal static Func<Keys> ModifierKeysSource = () => Control.ModifierKeys | (HotkeyCapture.IsWinDown() ? Keys.LWin : Keys.None);
 
 		private static Keys HeldModifiers()
 		{
 			return ModifierKeysSource() & (Keys.Control | Keys.Shift | Keys.Alt);
+		}
+
+		// A key, button or wheel with a Win key held is refused: EVE-O can't register Win (HotkeyHandler takes Alt, Control and Shift), and
+		// recording the rest would take the key without Win in every program. The box keeps its key and goes on capturing, as it does for the
+		// right button on a drawn page (KeyBoxElement.PointerDown); no page draws a reason line for it
+		private static bool IsWinHeld()
+		{
+			return (ModifierKeysSource() & Keys.KeyCode) == Keys.LWin;
 		}
 
 		/// <summary>The ToolTip of the form the box is in, which holds the tooltips of all the form's boxes; null before the box is in a form.</summary>
@@ -407,13 +417,14 @@ namespace EveOPreview.View
 			}
 
 			this._capturing = capturing;
+			// EVE-O's own hotkeys, keys and mouse buttons alike, stand aside while the box captures, so a key already bound reaches it
 			if (capturing)
 			{
-				MouseHotkeyHook.BeginCapture();
+				HotkeyCapture.Begin();
 			}
 			else
 			{
-				MouseHotkeyHook.EndCapture();
+				HotkeyCapture.End();
 			}
 		}
 
@@ -456,7 +467,10 @@ namespace EveOPreview.View
 
 			if (button != Keys.None)
 			{
-				this.Record(HeldModifiers() | button);
+				if (!IsWinHeld())
+				{
+					this.Record(HeldModifiers() | button);
+				}
 			}
 			else if (pressed == MouseButtons.Right)
 			{
@@ -514,7 +528,10 @@ namespace EveOPreview.View
 		private void HandleWheel(Keys wheel)
 		{
 			this.StopCaptureTimeLimit();
-			this.Record(HeldModifiers() | wheel);
+			if (!IsWinHeld())
+			{
+				this.Record(HeldModifiers() | wheel);
+			}
 		}
 
 		private void HandleKey(Keys keyData)
@@ -531,11 +548,15 @@ namespace EveOPreview.View
 			}
 
 			// A lone modifier isn't a complete combo yet — show it as a pending prefix.
-			// NOTE: the Win key is intentionally not supported here, because the existing
-			// HotkeyHandler only registers Alt/Control/Shift via RegisterHotKey.
 			if (IsLoneModifier(keyCode))
 			{
 				this.Text = FormatHotkey(modifiers) + " ...";
+				return;
+			}
+
+			// The Win key isn't supported: HotkeyHandler only registers Alt/Control/Shift via RegisterHotKey (IsWinHeld)
+			if (IsWinHeld())
+			{
 				return;
 			}
 

@@ -22,6 +22,8 @@ namespace EveOPreview.Services
 			public Keys Key { get; set; }
 			public string Name { get; set; }
 			public HotkeyDisableMode Toggles { get; set; }
+			// One action per press, the keyboard's repeats dropped (HotkeyHandler.NoRepeat): a hotkey that flips something or acts on every client
+			public bool NoRepeat { get; set; }
 			public HandledEventHandler Action { get; set; }
 			public (Dictionary<string, int> Order, bool IsForwards)? CycleInfo { get; set; }
 		}
@@ -51,6 +53,7 @@ namespace EveOPreview.Services
 					Key = hotkey,
 					Name = "toggle hotkeys",
 					Toggles = HotkeyDisableMode.GlobalDisable,
+					NoRepeat = true,
 					Action = (s, e) => { this._hotkeyHold.ToggleGlobal(); e.Handled = true; }
 				});
 			}
@@ -120,6 +123,7 @@ namespace EveOPreview.Services
 						Key = hotkey,
 						Name = "minimize all",
 						Toggles = HotkeyDisableMode.None,
+						NoRepeat = true,
 						Action = (s, e) => { this.MinimizeAllClients(); e.Handled = true; }
 					});
 				}
@@ -160,6 +164,7 @@ namespace EveOPreview.Services
 						Key = hotkey,
 						Name = "hide all previews",
 						Toggles = HotkeyDisableMode.None,
+						NoRepeat = true,
 						Action = (s, e) => { this.ToggleHideAllPreviews(); e.Handled = true; }
 					});
 				}
@@ -241,13 +246,15 @@ namespace EveOPreview.Services
 
 		// Rule: a key that moves between owners is released before its new owner takes it.
 		// 1. Release application hotkeys that are no longer wanted as application hotkeys,
-		//    or whose Toggles mode changed (hold state must be re-applied).
+		//    or whose Toggles mode changed (hold state must be re-applied),
+		//    or whose NoRepeat changed (Windows takes it with the registration).
 		private List<HotkeyHandler> ReleaseApplicationHotkeys(Dictionary<Keys, ApplicationHotkeySpec> wantedApp)
 		{
 			List<HotkeyHandler> keptAppHandlers = new List<HotkeyHandler>();
 			foreach (HotkeyHandler handler in this._cycleClientHotkeyHandlers)
 			{
-				if (wantedApp.TryGetValue(handler.KeyCode, out ApplicationHotkeySpec spec) && (handler.Toggles == spec.Toggles))
+				if (wantedApp.TryGetValue(handler.KeyCode, out ApplicationHotkeySpec spec) && (handler.Toggles == spec.Toggles)
+					&& (handler.NoRepeat == spec.NoRepeat))
 				{
 					keptAppHandlers.Add(handler);
 				}
@@ -339,7 +346,7 @@ namespace EveOPreview.Services
 				}
 
 				ApplicationHotkeySpec spec = pair.Value;
-				var newHandler = new HotkeyHandler(spec.Key) { Name = spec.Name, Toggles = spec.Toggles };
+				var newHandler = new HotkeyHandler(spec.Key) { Name = spec.Name, Toggles = spec.Toggles, NoRepeat = spec.NoRepeat };
 				newHandler.Pressed += spec.Action;
 
 				if (this.RegisterApplicationHotkey(newHandler))
@@ -469,12 +476,10 @@ namespace EveOPreview.Services
 			}
 		}
 
-		// Applies the profile to the hotkey hold: the CaretDisable and ContextualDisable settings, and whether a
-		// toggle-hotkeys hotkey exists
+		// Applies the profile to the hotkey hold: the CaretDisable and ContextualDisable settings
 		private void ConfigureHotkeyHold()
 		{
-			bool hasGlobalToggle = (this._configuration.ToggleHotkeysHotkeys ?? new List<string>()).Any(x => this._configuration.StringToKey(x) != Keys.None);
-			this._hotkeyHold.Configure(this._configuration.CaretDisable, this._configuration.ContextualDisable, hasGlobalToggle);
+			this._hotkeyHold.Configure(this._configuration.CaretDisable, this._configuration.ContextualDisable);
 		}
 
 		// A client's own hotkey, by its name. A name several windows share has it on one of them only: the first to come,

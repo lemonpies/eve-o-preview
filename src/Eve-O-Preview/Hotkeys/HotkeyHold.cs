@@ -13,6 +13,7 @@ namespace EveOPreview.UI.Hotkeys
 	//  - ContextualDisable: the window in front belongs to neither a client nor EVE-O itself; a setting, off by default. The
 	//    desktop and the taskbar (the explorer shell's windows, by class name) count as no window in front: the state stays as
 	//    it was, so a hotkey after Minimize all, which leaves the desktop in front, acts as before it
+	//  - Capturing: a key box of EVE-O's records a key (HotkeyCapture); every hotkey, the toggle-hotkeys one too, so the key reaches the box
 	// RegisterHotKey takes a hotkey's key away from the window in front, so a hotkey that is off is unregistered
 	// beforehand (held back, see HotkeyHandler.Hold) and its key reaches that window untouched; it is registered again
 	// once it may act (a mouse-button hotkey stays with MouseHotkeyHook, which lets its button through meanwhile). The
@@ -76,29 +77,30 @@ namespace EveOPreview.UI.Hotkeys
 			this.Update();
 		}
 
-		// The settings: CaretDisable and ContextualDisable on or off. Without a toggle-hotkeys hotkey nothing could turn the
-		// hotkeys on again, so GlobalDisable ends
-		public void Configure(bool caretDisable, bool contextualDisable, bool hasGlobalToggle)
+		// The settings: CaretDisable and ContextualDisable on or off. GlobalDisable stays as it is, also with no toggle-hotkeys hotkey: the
+		// tray menu's Hotkeys on row turns the hotkeys on again, and a refresh of the hotkeys (an edit, a profile switch, a reload) leaves
+		// the player's choice alone
+		public void Configure(bool caretDisable, bool contextualDisable)
 		{
 			this.Set(HotkeyDisableMode.CaretDisable, caretDisable);
 			this.Set(HotkeyDisableMode.ContextualDisable, contextualDisable);
-
-			if (!hasGlobalToggle)
-			{
-				this.Set(HotkeyDisableMode.GlobalDisable, false);
-			}
-
 			this.Update();
 		}
 
+		// Running, the hold also follows a key box's capture the moment it begins or ends (HotkeyCapture)
 		public void Start()
 		{
+			HotkeyCapture.Changed = this.Update;
 			this._timer.Start();
 		}
 
 		public void Stop()
 		{
 			this._timer.Stop();
+			if (HotkeyCapture.Changed == (Action)this.Update)
+			{
+				HotkeyCapture.Changed = null;
+			}
 		}
 
 		// The toggle-hotkeys hotkey turned the hotkeys off
@@ -141,6 +143,11 @@ namespace EveOPreview.UI.Hotkeys
 		private void Update()
 		{
 			HotkeyDisableMode held = this._on & HotkeyDisableMode.GlobalDisable;
+			if (HotkeyCapture.IsActive)
+			{
+				held |= HotkeyDisableMode.Capturing;
+			}
+
 			string inFront = "";
 
 			if ((this._on & HotkeyHold.WINDOW_MODES) != HotkeyDisableMode.None)
@@ -193,7 +200,8 @@ namespace EveOPreview.UI.Hotkeys
 			string why = string.Join("+", new[] {
 				held.HasFlag(HotkeyDisableMode.GlobalDisable) ? "toggled off" : null,
 				held.HasFlag(HotkeyDisableMode.CaretDisable) ? "caret" : null,
-				held.HasFlag(HotkeyDisableMode.ContextualDisable) ? "outside" : null }.Where(x => x != null));
+				held.HasFlag(HotkeyDisableMode.ContextualDisable) ? "outside" : null,
+				held.HasFlag(HotkeyDisableMode.Capturing) ? "key box" : null }.Where(x => x != null));
 			Log.Write(string.Join(",", _clock.Now.ToString("HH:mm:ss.fff"), (held != HotkeyDisableMode.None) ? "off" : "on", why,
 				this._on.HasFlag(HotkeyDisableMode.CaretDisable) ? "on" : "off", this._on.HasFlag(HotkeyDisableMode.ContextualDisable) ? "on" : "off",
 				CsvLog.Quote(inFront)));

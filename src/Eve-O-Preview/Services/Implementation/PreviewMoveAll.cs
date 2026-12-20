@@ -31,16 +31,56 @@ namespace EveOPreview.Services
 			return new Point(x, y);
 		}
 
+		// The same on the grid of the monitor the preview is on: its lines start at that monitor's top-left (origin), so a preview dropped
+		// at the left or top edge of a monitor left of or above the main one, whose edge is at a negative place that is no multiple of the
+		// grid (-2560 or -1366 across, -1440 or -1080 down), snaps onto that monitor, not past its edge off every monitor. The main monitor's
+		// top-left is (0, 0), so its grid is the one it always was
+		public static Point SnapToGrid(Point location, int gridX, int gridY, Point origin)
+		{
+			Point snapped = PreviewMoveAll.SnapToGrid(new Point(location.X - origin.X, location.Y - origin.Y), gridX, gridY);
+			return new Point(snapped.X + origin.X, snapped.Y + origin.Y);
+		}
+
+		// The top-left of the monitor a preview is on, as the grid snap starts its lines there: the monitor it covers most, else the one
+		// nearest to it; (0, 0), the main monitor's, without a list of monitors
+		public static Point GridOrigin(Rectangle rect, IReadOnlyList<Rectangle> monitors)
+		{
+			if ((monitors == null) || (monitors.Count == 0))
+			{
+				return Point.Empty;
+			}
+
+			Rectangle best = monitors[0];
+			long bestArea = -1;
+			long bestDistance = long.MaxValue;
+			foreach (Rectangle monitor in monitors)
+			{
+				Rectangle overlap = Rectangle.Intersect(rect, monitor);
+				long area = (long)overlap.Width * overlap.Height;
+				long dx = Math.Max(0, Math.Max(monitor.Left - rect.Right, rect.Left - monitor.Right));
+				long dy = Math.Max(0, Math.Max(monitor.Top - rect.Bottom, rect.Top - monitor.Bottom));
+				long distance = (dx * dx) + (dy * dy);
+				if ((area > bestArea) || ((area == bestArea) && (area == 0) && (distance < bestDistance)))
+				{
+					best = monitor;
+					bestArea = area;
+					bestDistance = distance;
+				}
+			}
+
+			return best.Location;
+		}
+
 		// The offset every preview moves by: from where the dragged preview began (draggedStart) to where it ends. That is
-		// the drag's offset, snapped to the grid when the grid snap is on, and moved inside the nearest work area when the
-		// dragged preview would end on no monitor at all
+		// the drag's offset, snapped to the grid of the monitor it ends on when the grid snap is on, and moved inside the
+		// nearest work area when the dragged preview would end on no monitor at all
 		public static Point FinalOffset(Rectangle draggedStart, Point offset, bool snapToGrid, int gridX, int gridY,
 			IReadOnlyList<Rectangle> monitors, Func<Rectangle, Rectangle> nearestWorkArea)
 		{
 			Point end = new Point(draggedStart.X + offset.X, draggedStart.Y + offset.Y);
 			if (snapToGrid)
 			{
-				end = PreviewMoveAll.SnapToGrid(end, gridX, gridY);
+				end = PreviewMoveAll.SnapToGrid(end, gridX, gridY, PreviewMoveAll.GridOrigin(new Rectangle(end, draggedStart.Size), monitors));
 			}
 
 			Point placed = PreviewMoveAll.KeepOnMonitor(new Rectangle(end, draggedStart.Size), monitors, nearestWorkArea);

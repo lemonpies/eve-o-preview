@@ -31,13 +31,14 @@ namespace EveOPreview.View
 
 		// The window at its place: on the slot, the drawn 26 px (100 %), while the place is the one the slot gives a button of its size;
 		// elsewhere its own size at its place, moved onto a monitor when it is on none (unplacedSlot: Place's top-centre order). Places and
-		// centres are the drawn button's (DrawnSize); the see-through row for the pressed look hangs under it
+		// centres are the drawn button's (DrawnSize); the see-through row for the pressed look hangs under it. On the slot both sizes are at
+		// the slot's DPI, the settings window's monitor's that shows it, whatever monitor the button's window stood on before
 		private void PlaceFloatingButton(IntelButtonForm window, FloatingButtonShown shown, Point? slotCentre, int unplacedSlot)
 		{
 			(List<Rectangle> workAreas, Rectangle primary) = this.ReadMonitors();
-			if (slotCentre.HasValue && (shown.Location == IntelButtonPlacement.PlaceOn(slotCentre.Value, window.SizeAt(shown.ScalePercent), workAreas, primary)))
+			if (slotCentre.HasValue && (shown.Location == IntelButtonPlacement.PlaceOn(slotCentre.Value, IntelButtonForm.SizeAt(shown.ScalePercent, this.DeviceDpi), workAreas, primary)))
 			{
-				window.SetScale(ThumbnailLimits.IntelButtonScalePercentDefault);
+				window.SetScale(ThumbnailLimits.IntelButtonScalePercentDefault, this.DeviceDpi);
 				window.Location = IntelButtonPlacement.CentredOn(slotCentre.Value, window.DrawnSize);
 				return;
 			}
@@ -63,17 +64,17 @@ namespace EveOPreview.View
 			return place;
 		}
 
-		// On the spawn slot at a size: centred on the slot the open page shows; null while it shows none. The size is the window's, at
-		// its DPI, or at the settings window's while it was never made
-		private Point? FloatingButtonResetPlace(IntelButtonForm window, int scalePercent, Point? slotCentre)
+		// On the spawn slot at a size: centred on the slot the open page shows; null while it shows none. The size is at the slot's DPI, the
+		// settings window's monitor's that shows it, also while the button's window stands on a monitor of another DPI (PlaceFloatingButton
+		// finds it on the slot by the same size)
+		private Point? FloatingButtonResetPlace(int scalePercent, Point? slotCentre)
 		{
 			if (!slotCentre.HasValue)
 			{
 				return null;
 			}
 
-			int side = this.LogicalToDeviceUnits(IntelButtonPlacement.WindowSideAt(scalePercent));
-			Size size = window?.SizeAt(scalePercent) ?? new Size(side, side);
+			Size size = IntelButtonForm.SizeAt(scalePercent, this.DeviceDpi);
 			(List<Rectangle> workAreas, Rectangle primary) = this.ReadMonitors();
 			return IntelButtonPlacement.PlaceOn(slotCentre.Value, size, workAreas, primary);
 		}

@@ -154,9 +154,28 @@ namespace EveOPreview.View.Windowless
 			return ResourcePrefix + file.Replace('/', '\\');
 		}
 
-		private static Stream Open(string resource)
+		/// <summary>
+		/// The resource name of a file under Icons/ as a build on Linux makes it: the project joins a file's folders with the build host's
+		/// separator (%(RecursiveDir)), a slash there, where a build on Windows joins them with a backslash (ResourceName)
+		/// </summary>
+		public static string HostResourceName(string file)
 		{
-			Stream stream = typeof(IconRegistry).Assembly.GetManifestResourceStream(resource);
+			return ResourcePrefix + file.Replace('\\', '/');
+		}
+
+		private static Stream Open(string file)
+		{
+			return IconRegistry.Open(file, typeof(IconRegistry).Assembly.GetManifestResourceStream);
+		}
+
+		/// <summary>
+		/// A file under Icons/ from the resources (resources: the stream of a name, or null): under the name a build on Windows gives it, or
+		/// under the one a build on Linux gives it, so the icons are found whichever host built EVE-O
+		/// </summary>
+		internal static Stream Open(string file, Func<string, Stream> resources)
+		{
+			string resource = IconRegistry.ResourceName(file);
+			Stream stream = resources(resource) ?? resources(IconRegistry.HostResourceName(file));
 			return stream ?? throw new InvalidOperationException($"the icon source {resource} is not built into EVE-O");
 		}
 
@@ -172,7 +191,7 @@ namespace EveOPreview.View.Windowless
 						throw new ArgumentException($"{icon} is a drawn glyph, not a vector icon", nameof(icon));
 					}
 
-					using (Stream stream = IconRegistry.Open(IconRegistry.ResourceName(file)))
+					using (Stream stream = IconRegistry.Open(file))
 					{
 						parsed = SvgIcon.Parse(stream);
 					}
@@ -284,7 +303,7 @@ namespace EveOPreview.View.Windowless
 		/// <summary>A picture at its one size (64 x 64): the caller disposes it.</summary>
 		public static Bitmap Picture(PictureName picture)
 		{
-			using (Stream stream = IconRegistry.Open(IconRegistry.ResourceName(IconRegistry.PictureFiles[picture])))
+			using (Stream stream = IconRegistry.Open(IconRegistry.PictureFiles[picture]))
 			using (Bitmap read = new Bitmap(stream))
 			{
 				// A copy: a Bitmap made from a stream needs the stream for its life
@@ -295,7 +314,7 @@ namespace EveOPreview.View.Windowless
 		/// <summary>EVE-O's original icon at a size (the window's top left, the taskbar, the tray): the caller disposes it.</summary>
 		public static Icon Logo(Size size)
 		{
-			using (Stream stream = IconRegistry.Open(ResourcePrefix + "original-icon.ico"))
+			using (Stream stream = IconRegistry.Open("original-icon.ico"))
 			{
 				return new Icon(stream, size);
 			}
