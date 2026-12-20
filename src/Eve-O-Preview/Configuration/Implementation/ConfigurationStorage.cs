@@ -203,42 +203,42 @@ namespace EveOPreview.Configuration.Implementation
 				}
 				else
 				{
-					bool valid = rawData != null && IsValidConfig(rawData);
-					if (valid)
-					{
-						try
-						{
-							ApplyRawData(rawData);
-							_lastWrittenHash = ComputeHash(rawData);
-						}
-						// Malformed JSON or invalid profile structure: proceed to retry or quarantine
-						catch (Exception)
-						{
-							valid = false;
-						}
-					}
-
+					// Only the data check (ParseProfile: Json.NET's read and the restriction pass) decides that the file is not a profile.
+					// Applying a profile that passed it is EVE-O's own code: what that throws is a fault of the code, not of the file, so it
+					// is not caught here and never sends a valid profile to .bad (it ends EVE-O through ExceptionHandler, with a dump, and
+					// the file stays as it is)
+					ThumbnailConfiguration parsed = null;
+					bool valid = (rawData != null) && TryParseProfile(rawData, out parsed, out _);
 					if (!valid)
 					{
 						// Retry read once more after 200 ms before calling the file malformed (mid-write protection)
+						this.RetryReadPause();
+						string retryData;
 						try
 						{
-							this.RetryReadPause();
-							if (TryReadProfileText(activePath, out string retryData) && retryData != null && IsValidConfig(retryData))
-							{
-								ApplyRawData(retryData);
-								_lastWrittenHash = ComputeHash(retryData);
-								valid = true;
-								LogRow("note", $"profile {Path.GetFileName(activePath)} was not valid at the first read and was at the second (a write was under way)");
-							}
+							// null when the file has grown over the size limit
+							TryReadProfileText(activePath, out retryData);
 						}
-						// Second read attempt failed while waiting for mid-write to finish
-						catch (Exception)
+						// The file was locked or went away between the two reads: it stays not valid, as the first read found it
+						catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
 						{
+							retryData = null;
+						}
+
+						if ((retryData != null) && TryParseProfile(retryData, out parsed, out _))
+						{
+							rawData = retryData;
+							valid = true;
+							LogRow("note", $"profile {Path.GetFileName(activePath)} was not valid at the first read and was at the second (a write was under way)");
 						}
 					}
 
-					if (!valid)
+					if (valid)
+					{
+						this.ApplyParsed(parsed);
+						_lastWrittenHash = ComputeHash(rawData);
+					}
+					else
 					{
 						string badPath = Path.Combine(profilesDir, this._activeProfileName + ".bad");
 						if (File.Exists(badPath))
@@ -493,7 +493,17 @@ namespace EveOPreview.Configuration.Implementation
 		private void ApplyRawData(string rawData)
 		{
 			// Build the profile on a fresh configuration first. If the JSON can't be read, the live one stays as it was.
-			ThumbnailConfiguration loaded = ParseProfile(rawData);
+			this.ApplyParsed(ParseProfile(rawData));
+		}
+
+		// Test seam: called with a profile that passed the data check, just before it is applied. Null in production; a test makes it
+		// throw to stand for a fault in the code that applies a profile (the start-up load must not send the file to .bad for it)
+		internal Action<ThumbnailConfiguration> ApplyingProfile { get; set; }
+
+		// Applies a profile ParseProfile built into the live configuration
+		private void ApplyParsed(ThumbnailConfiguration loaded)
+		{
+			this.ApplyingProfile?.Invoke(loaded);
 
 			// Older profiles were seeded with example characters; they are taken out once here, and a save writes the profile
 			// without them (the "dirty" text below is taken after, so the removal alone does not trigger a save)
@@ -531,6 +541,8 @@ namespace EveOPreview.Configuration.Implementation
 
 			// A new object says it was created now; a file says who created it, or nothing when it predates the stamp
 			ThumbnailConfiguration loaded = new ThumbnailConfiguration { CreatedByVersion = null };
+			// An older file's cycle group keys are only those it holds: never the constructor's F13 to F16
+			loaded.ClearLegacyCycleGroupKeys();
 			if (IsLegacyUnversionedConfig(rawData))
 			{
 				loaded.ConfigVersion = 0;
@@ -625,8 +637,9 @@ namespace EveOPreview.Configuration.Implementation
 					// The path helper creates the AppData folder and can throw; unreadable or locked file falls back to default settings
 					catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
 					{
-						this._appSettings = new AppSettings();
-						LogRow("error", "app settings not read, the settings folder could not be reached, the defaults are used: " + ex.GetType().Name);
+						// Not read, so not known: the update check and the game log features stay refused, and the first save reads the file
+						this._appSettings = AppSettings.NotRead();
+						LogRow("error", "app settings not read, the settings folder could not be reached, the defaults are used (the update check and the game log features refused): " + ex.GetType().Name);
 					}
 				}
 

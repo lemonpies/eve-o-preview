@@ -24,10 +24,11 @@ namespace EveOPreview.Configuration
 		private bool _disableGameLogFeatures;
 		private bool _disableGameLogFeaturesSet;
 
-		// Ticked on the wizard's first page: the player refused the game log features. Off by default, so they are offered
+		// Ticked on the wizard's first page: the player refused the game log features. Off by default, so they are offered. On while the
+		// file's answer is not known (_answersUnknown), unless set since
 		public bool DisableGameLogFeatures
 		{
-			get => this._disableGameLogFeatures;
+			get => this._disableGameLogFeatures || (this._answersUnknown && !this._disableGameLogFeaturesSet);
 			set
 			{
 				this._disableGameLogFeatures = value;
@@ -37,7 +38,7 @@ namespace EveOPreview.Configuration
 
 		// The one rule of the ESI name lookup: it may ask exactly while the game log features are allowed. Every reader of the lookup
 		// reads this: the launcher route's scheduler and the character import's service
-		public bool CharacterNameLookupAllowed => !this._disableGameLogFeatures;
+		public bool CharacterNameLookupAllowed => !this.DisableGameLogFeatures;
 
 		// What the file says, as FromJson reads every key: not counted as set since the settings were created. A file whose lookup was
 		// switched off on its own while the features were allowed loads as refused ("an imported configuration or settings file with the

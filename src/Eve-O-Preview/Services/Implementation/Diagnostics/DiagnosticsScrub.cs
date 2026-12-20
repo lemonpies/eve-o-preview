@@ -12,11 +12,17 @@ namespace EveOPreview.Services.Diagnostics
 	// The tick box of the diagnostics zip: the player who would rather not send character names. The profile's names, as the
 	// clients' titles hold them ("EVE - Name") and bare, become "Character 1", "Character 2", ... wherever a whole value or key of
 	// the file is one (the per-client settings are keyed by title, the cycle groups list names), and the app settings lose the
-	// three lists that name characters. The logs are not changed: they are sent as EVE-O wrote them, and the tick box says so
+	// three lists that name characters. The names are those the caller gives and those of the profile's own name lists
+	// (ProfileNameLists). The crash dump stays out of the zip (DiagnosticsZip.Plan). The logs are not changed: they are sent as EVE-O
+	// wrote them, and the tick box says so
 	static class DiagnosticsScrub
 	{
 		// The app settings' keys that hold character names or ids (AppSettings.FileData)
 		internal static readonly string[] CharacterKeys = { "LauncherIdentity", "ImportedCharacters", "GameLogOptedOutCharacters" };
+
+		// The profile's keys that list characters by title or name without a per-client setting of their own (ThumbnailConfiguration's
+		// CharacterOrder and LoginScreenCharacters): every entry is a name to leave out, whether or not the caller knows it
+		internal static readonly string[] ProfileNameLists = { "CharacterOrder", "LoginScreenCharacters" };
 
 		// The profile's text with the names replaced; null and why in error when the file is not a JSON object
 		internal static byte[] Profile(byte[] profile, IReadOnlyList<string> clientTitles, out string error)
@@ -25,7 +31,7 @@ namespace EveOPreview.Services.Diagnostics
 			try
 			{
 				JObject root = DiagnosticsScrub.Parse(profile);
-				Dictionary<string, string> replacements = DiagnosticsScrub.Replacements(clientTitles);
+				Dictionary<string, string> replacements = DiagnosticsScrub.Replacements(DiagnosticsScrub.NamesIn(root, clientTitles));
 				JToken scrubbed = DiagnosticsScrub.Replace(root, replacements);
 				return DiagnosticsScrub.Bytes(scrubbed);
 			}
@@ -58,6 +64,21 @@ namespace EveOPreview.Services.Diagnostics
 				error = ex.Message;
 				return null;
 			}
+		}
+
+		// The caller's titles first, so their numbers stay as they were, then every text entry of the profile's name lists
+		private static List<string> NamesIn(JObject root, IReadOnlyList<string> clientTitles)
+		{
+			var titles = new List<string>(clientTitles ?? Array.Empty<string>());
+			foreach (string key in DiagnosticsScrub.ProfileNameLists)
+			{
+				if (root.GetValue(key, StringComparison.OrdinalIgnoreCase) is JArray list)
+				{
+					titles.AddRange(list.Where(item => item.Type == JTokenType.String).Select(item => (string)item));
+				}
+			}
+
+			return titles;
 		}
 
 		// Every title and its bare name, mapped to "EVE - Character N" and "Character N". A whole value or key is compared, never a part

@@ -146,10 +146,10 @@ namespace EveOPreview.Configuration
 		private bool _checkForUpdatesSet;
 
 		// Ask, once at each start, whether a newer version of EVE-O is out (one GET of update.json, see UpdateCheckRun; nothing about the
-		// player is sent). On by default
+		// player is sent). On by default. Off while the file's answer is not known (_answersUnknown), unless set since
 		public bool CheckForUpdates
 		{
-			get => this._checkForUpdates;
+			get => this._checkForUpdates && (this._checkForUpdatesSet || !this._answersUnknown);
 			set
 			{
 				this._checkForUpdates = value;
@@ -410,6 +410,16 @@ namespace EveOPreview.Configuration
 		// The file was there but could not be opened at load (locked, no access): what it holds is not known yet, and the first
 		// save reads it once more and takes it in (see Save)
 		private bool _lockedAtLoad;
+		// The file was there but not read (locked, no access, or text that is no settings file): the player's answers to the update check
+		// and to the game log features are not known, so both read as refused (CheckForUpdates, DisableGameLogFeatures) until the file is
+		// read or the player answers again. EVE-O never asks the network or reads EVE's logs on an answer it could not read. Only the
+		// session's values: nothing is written for it, and a later save writes what the two read then
+		private bool _answersUnknown;
+
+		// A read of the file another program holds for a moment (a scanner, a sync client) is tried again this many times, after a short
+		// wait that grows with each try, before the file counts as not read
+		private const int ReadRetries = 3;
+		private const int ReadRetryWaitMs = 50;
 
 		private readonly Lock _saveLock = new Lock();
 		// Lives for the process, never disposed
@@ -499,6 +509,7 @@ namespace EveOPreview.Configuration
 				if (data == null)
 				{
 					settings._unreadable = true;
+					settings._answersUnknown = true;
 					AppSettings.Tell(log, "settings file read as nothing (the text is \"null\"): the defaults are used and a copy is kept before it is written over");
 					return settings;
 				}
@@ -536,28 +547,46 @@ namespace EveOPreview.Configuration
 			catch (JsonException ex)
 			{
 				settings._unreadable = true;
-				AppSettings.Tell(log, "settings file is not valid JSON, the defaults are used and a copy is kept before it is written over: " + ex.Message);
+				settings._answersUnknown = true;
+				AppSettings.Tell(log, "settings file is not valid JSON, the defaults are used (the update check and the game log features refused) and a copy is kept before it is written over: " + ex.Message);
 			}
 
 			return settings;
 		}
 
-		// Reads the file. A missing file, or one that can't be read, gives the defaults. Reading never creates or changes a file
+		// Reads the file. A missing file gives the defaults; one that can't be read gives them with the two answers refused
+		// (_answersUnknown). Reading never creates or changes a file
 		public static AppSettings Load(string path, Action<string> log = null)
 		{
-			try
+			for (int attempt = 0; ; attempt++)
 			{
-				AppSettings settings = File.Exists(path) ? AppSettings.FromJson(File.ReadAllText(path, Encoding.UTF8), log) : new AppSettings(log);
-				settings.Path = path;
-				return settings;
+				try
+				{
+					AppSettings settings = File.Exists(path) ? AppSettings.FromJson(File.ReadAllText(path, Encoding.UTF8), log) : new AppSettings(log);
+					settings.Path = path;
+					return settings;
+				}
+				// Another program holds the file for a moment (Windows answers a sharing violation with an IOException): read again after a
+				// short wait, a few times, before the file counts as not read
+				catch (IOException) when (attempt < AppSettings.ReadRetries)
+				{
+					Thread.Sleep(AppSettings.ReadRetryWaitMs * (attempt + 1));
+				}
+				catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+				{
+					// The file is there but could not be read just now (locked by another program, no access): these are defaults,
+					// not what the file says. Save keeps what the file holds and does not write over it blind.
+					AppSettings.Tell(log, $"settings file {System.IO.Path.GetFileName(path)} could not be read at start ({ex.GetType().Name}): the defaults are used (the update check and the game log features refused) and nothing is written over the file until it can be read");
+					return new AppSettings(log) { _lockedAtLoad = true, _answersUnknown = true, Path = path };
+				}
 			}
-			catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
-			{
-				// The file is there but could not be read just now (locked by another program, no access): these are defaults,
-				// not what the file says. Save keeps what the file holds and does not write over it blind.
-				AppSettings.Tell(log, $"settings file {System.IO.Path.GetFileName(path)} could not be read at start ({ex.GetType().Name}): the defaults are used and nothing is written over the file until it can be read");
-				return new AppSettings(log) { _lockedAtLoad = true, Path = path };
-			}
+		}
+
+		// Settings that were not read because their folder could not be reached (ConfigurationStorage.AppSettings): as for a file locked at
+		// load, the first save reads the file before it writes, and the two answers read as refused until then
+		internal static AppSettings NotRead()
+		{
+			return new AppSettings { _lockedAtLoad = true, _answersUnknown = true };
 		}
 
 		// The file could not be opened at load. Once the lock has cleared it is read again, and what it holds is taken in under what
@@ -571,7 +600,9 @@ namespace EveOPreview.Configuration
 			{
 				if (!File.Exists(path))
 				{
+					// Gone meanwhile: no answer was kept, as when Load finds no file
 					this._lockedAtLoad = false;
+					this._answersUnknown = false;
 					return true;
 				}
 
@@ -587,9 +618,13 @@ namespace EveOPreview.Configuration
 			AppSettings older = AppSettings.FromJson(text);
 			if (older._unreadable)
 			{
+				// Opened but no settings file: the answers stay unknown, so refused, for the session
 				this._unreadable = true;
 				return true;
 			}
+
+			// The file's answers are known now: each one not set since is taken from it below
+			this._answersUnknown = false;
 
 			if (!this._checkboxSet)
 			{

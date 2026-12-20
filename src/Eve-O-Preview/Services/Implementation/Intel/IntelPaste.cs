@@ -1,3 +1,5 @@
+using System.Text.RegularExpressions;
+
 namespace EveOPreview.Services.Implementation.Intel
 {
 	// Where a paste goes
@@ -60,8 +62,16 @@ namespace EveOPreview.Services.Implementation.Intel
 		public const int NameMaxLength = 37;
 		private const int NameMaxSpaces = 2;
 
-		// A d-scan row has at least three columns (name, type, distance; the client of today puts the type id first)
-		private const int DscanMinTabs = 2;
+		// A d-scan row has three columns (name, type, distance) or four (the client of today puts the type id first)
+		private const int DscanMinColumns = 3;
+		private const int DscanMaxColumns = 4;
+
+		// A type id: digits only
+		private static readonly Regex TypeId = new Regex(@"^[0-9]{1,10}$", RegexOptions.CultureInvariant);
+
+		// A distance as the overview writes it: "-" off grid, or a number with its separators and a short unit in any client language
+		// ("1,234 km", "12.4 AU", "1 234 m", "12,4 AE", or a unit in another alphabet)
+		private static readonly Regex Distance = new Regex(@"^(-|[0-9][0-9.,' \u00A0\u202F]*\p{L}[\p{L}.]{0,4})$", RegexOptions.CultureInvariant);
 
 		// text: the clipboard's text, or null when it holds none
 		public static IntelRouting Classify(string text)
@@ -78,7 +88,7 @@ namespace EveOPreview.Services.Implementation.Intel
 
 			int lines = 0;
 			int tabLines = 0;
-			int fewestTabs = int.MaxValue;
+			bool allDscanRows = true;
 			bool allNames = true;
 			string first = null;
 			int start = 0;
@@ -102,7 +112,7 @@ namespace EveOPreview.Services.Implementation.Intel
 						tabLines++;
 					}
 
-					fewestTabs = (tabs < fewestTabs) ? tabs : fewestTabs;
+					allDscanRows = allDscanRows && IntelPaste.IsDscanRow(raw);
 					first = first ?? line;
 					allNames = allNames && IntelPaste.IsPlausibleName(line);
 				}
@@ -116,10 +126,11 @@ namespace EveOPreview.Services.Implementation.Intel
 			}
 
 			// The tabs first, before the line count: a d-scan is many lines too, and one of a single row is one line. Every row in a
-			// d-scan's columns makes it one; tabs in any other shape are nothing this button knows
+			// d-scan's columns makes it one (IsDscanRow); tabs in any other shape (a spreadsheet's rows, say) are nothing this button
+			// knows, and are never posted
 			if (tabLines > 0)
 			{
-				return ((tabLines == lines) && (fewestTabs >= IntelPaste.DscanMinTabs))
+				return ((tabLines == lines) && allDscanRows)
 					? new IntelRouting(IntelRoute.Dscan, IntelRefusal.None, lines, text)
 					: IntelPaste.Refuse(IntelRefusal.NotRecognised, lines);
 			}
@@ -135,6 +146,33 @@ namespace EveOPreview.Services.Implementation.Intel
 			return allNames
 				? new IntelRouting(IntelRoute.LocalThreat, IntelRefusal.None, lines, text)
 				: IntelPaste.Refuse(IntelRefusal.NotRecognised, lines);
+		}
+
+		// Is this line (as copied, tabs and all) in a d-scan's columns? Three or four columns; with four, the first is a type id; the name
+		// and the type are not empty; the last is empty or a distance. A shape check only, as for the names: nothing of EVE's data
+		public static bool IsDscanRow(string row)
+		{
+			if (row == null)
+			{
+				return false;
+			}
+
+			string[] columns = row.Split('\t');
+			if ((columns.Length < IntelPaste.DscanMinColumns) || (columns.Length > IntelPaste.DscanMaxColumns))
+			{
+				return false;
+			}
+
+			int name = columns.Length - IntelPaste.DscanMinColumns;
+			if ((name == 1) && !IntelPaste.TypeId.IsMatch(columns[0].Trim()))
+			{
+				return false;
+			}
+
+			// A row may end in an empty column: the distance is then left out
+			string distance = columns[name + 2].Trim();
+			return (columns[name].Trim().Length > 0) && (columns[name + 1].Trim().Length > 0)
+				&& ((distance.Length == 0) || IntelPaste.Distance.IsMatch(distance));
 		}
 
 		// Could this be an EVE character's name? Only the cheap "that is not a name, so zkillboard has nothing to show"

@@ -37,8 +37,13 @@ namespace EveOPreview.Configuration.Implementation
 			{
 				foreach (CycleGroupConfiguration group in this.CycleGroups)
 				{
-					group.ForwardHotkeys?.RemoveAll(h => h == null);
-					group.BackwardHotkeys?.RemoveAll(h => h == null);
+					// A hand-edited or tool-written group can hold null for its members or its keys: an empty one instead, so every reader
+					// of a group (the Cycle groups page, the cycle keys) finds one, and an empty group is just a group with no one in it
+					group.ClientsOrder ??= new Dictionary<string, int>();
+					group.ForwardHotkeys ??= new List<string>();
+					group.BackwardHotkeys ??= new List<string>();
+					group.ForwardHotkeys.RemoveAll(h => h == null);
+					group.BackwardHotkeys.RemoveAll(h => h == null);
 				}
 
 				// One priority group: of a profile saved with several, the topmost keeps it
@@ -142,14 +147,29 @@ namespace EveOPreview.Configuration.Implementation
 				return;
 			}
 
-			this.CycleGroups = new List<CycleGroupConfiguration>();
-			this.AddLegacyCycleGroup("Group 1", this.CycleGroup1ForwardHotkeys, this.CycleGroup1BackwardHotkeys, this.CycleGroup1ClientsOrder);
-			this.AddLegacyCycleGroup("Group 2", this.CycleGroup2ForwardHotkeys, this.CycleGroup2BackwardHotkeys, this.CycleGroup2ClientsOrder);
-			this.AddLegacyCycleGroup("Group 3", this.CycleGroup3ForwardHotkeys, this.CycleGroup3BackwardHotkeys, this.CycleGroup3ClientsOrder);
-			this.AddLegacyCycleGroup("Group 4", this.CycleGroup4ForwardHotkeys, this.CycleGroup4BackwardHotkeys, this.CycleGroup4ClientsOrder);
-			this.AddLegacyCycleGroup("Group 5", this.CycleGroup5ForwardHotkeys, this.CycleGroup5BackwardHotkeys, this.CycleGroup5ClientsOrder);
+			// A file below version 2 that already holds named groups keeps them: the legacy keys never write over them
+			if (!this.CycleGroups.Any(group => group != null))
+			{
+				this.CycleGroups = new List<CycleGroupConfiguration>();
+				this.AddLegacyCycleGroup("Group 1", this.CycleGroup1ForwardHotkeys, this.CycleGroup1BackwardHotkeys, this.CycleGroup1ClientsOrder);
+				this.AddLegacyCycleGroup("Group 2", this.CycleGroup2ForwardHotkeys, this.CycleGroup2BackwardHotkeys, this.CycleGroup2ClientsOrder);
+				this.AddLegacyCycleGroup("Group 3", this.CycleGroup3ForwardHotkeys, this.CycleGroup3BackwardHotkeys, this.CycleGroup3ClientsOrder);
+				this.AddLegacyCycleGroup("Group 4", this.CycleGroup4ForwardHotkeys, this.CycleGroup4BackwardHotkeys, this.CycleGroup4ClientsOrder);
+				this.AddLegacyCycleGroup("Group 5", this.CycleGroup5ForwardHotkeys, this.CycleGroup5BackwardHotkeys, this.CycleGroup5ClientsOrder);
+			}
 
 			this.ConfigVersion = 2;
+		}
+
+		// The legacy keys' defaults (F13 to F16 for groups 1 and 2, from the constructor) are no player's keys: a profile file is read
+		// with none of them (ConfigurationStorage.ParseProfile), so a legacy file's groups get only the keys the file holds, and a group
+		// starts with no keys. The legacy keys are never written
+		internal void ClearLegacyCycleGroupKeys()
+		{
+			this.CycleGroup1ForwardHotkeys = new List<string>();
+			this.CycleGroup1BackwardHotkeys = new List<string>();
+			this.CycleGroup2ForwardHotkeys = new List<string>();
+			this.CycleGroup2BackwardHotkeys = new List<string>();
 		}
 
 		private void AddLegacyCycleGroup(string name, List<string> forward, List<string> backward, Dictionary<string, int> order)

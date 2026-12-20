@@ -49,6 +49,12 @@ namespace EveOPreview
 				return;
 			}
 
+			// First of all in the copy that runs, so a crash anywhere in the start-up below (the app-data folder, the storage decision, the
+			// logs' folder) is caught and written to the dump as every later one is. The dump's folders are worked out at the crash
+			// (ExceptionHandler.DumpFolders), so one before DecideUseAppdata goes to the exe's folder first and %APPDATA% second
+			ExceptionHandler handler = new ExceptionHandler();
+			handler.SetupExceptionHandlers();
+
 			// Tell a second start which version runs here and in which folder (RunningInstanceBlock)
 			RunningInstanceBlock.PublishThisCopy();
 
@@ -65,9 +71,6 @@ namespace EveOPreview
 			UseAppdata = ConfigurationStorage.DecideUseAppdata(userAppdataRequested);
 			// Debug mode's logs go in logs\ in the folder of the crash dump, by the same rule
 			UI.Hotkeys.CsvLog.Folder = ConfigurationStorage.LogsDirectory();
-
-			ExceptionHandler handler = new ExceptionHandler();
-			handler.SetupExceptionHandlers();
 
 			Program.InitializeWinForms();
 
