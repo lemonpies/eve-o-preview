@@ -143,6 +143,8 @@ namespace EveOPreview.View.Windowless
 				bool right = !text && box.X + (box.Width / 2f) > drawn.X + (drawn.Width / 2f);
 				float width = text ? Math.Max(0f, box.Width + grown) : this.PillWidth(part, data, box.Width);
 				float x = right ? this.Bounds.Right - (drawn.Right - box.X) - (width - box.Width) : this.Bounds.X + left;
+				// a pill or a text centred in a cell of its own (the Status markers' rank) longer than drawn grows about its centre
+				x -= (!text && !right && (data.Parent?.Justify == "center")) ? (width - box.Width) / 2f : 0f;
 				part.Bounds = new RectangleF(x, this.Bounds.Y + (box.Y - drawn.Y), width, box.Height);
 				placed.Add((part, box, row, data));
 			}
@@ -151,9 +153,11 @@ namespace EveOPreview.View.Windowless
 		}
 
 		// A text part that grows with the row (not a button, not a filled pill)
+		// (not a text centred in a cell of its own: that keeps its drawn width and grows about its centre, as a pill does)
 		private static bool Grows(RowTemplatePart template)
 		{
-			return template.Data.Text != null && template.Data.Kind != nameof(ElementKind.Button) && !template.Data.Tokens.ContainsKey("fill");
+			return template.Data.Text != null && template.Data.Kind != nameof(ElementKind.Button) && !template.Data.Tokens.ContainsKey("fill")
+				&& (template.Data.Parent?.Justify != "center");
 		}
 
 		// A filled pill that shows a text the page gave on one line (04's count) is as wide as that text and the pill's own padding need, never
@@ -188,20 +192,6 @@ namespace EveOPreview.View.Windowless
 			{
 				if (!(part is LabelElement { UserData: true } label) || !part.Visible || !TemplateRowElement.Grows(this._parts.First(p => ReferenceEquals(p.Part, part)).Data) || !label.IsCut)
 				{
-					continue;
-				}
-
-				// A text the record centres in a cell of its own (the Status markers' rank, in its column) grows about its centre, as the drawn
-				// cell centres it: a rank of two digits where the drawn row had one
-				if (data.Parent?.Justify == "center")
-				{
-					RectangleF centred = part.Bounds;
-					float needed = this.TextWidthOf(label);
-					if (needed > centred.Width)
-					{
-						part.Bounds = new RectangleF(centred.X + ((centred.Width - needed) / 2f), centred.Y, needed, centred.Height);
-					}
-
 					continue;
 				}
 
