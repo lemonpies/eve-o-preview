@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
-using System.Text.RegularExpressions;
 using System.Windows.Forms;
 using EveOPreview.View.Windowless.Layout;
 
@@ -17,8 +16,6 @@ namespace EveOPreview.View.Windowless
 	/// </summary>
 	public static partial class PageFromData
 	{
-		private static readonly Regex Markers = new Regex(@"\{/?\d+/?\}", RegexOptions.Compiled);
-
 		/// <summary>What Build made: the elements by name and each list's row template (its drawn rows' variants and their parts, RowTemplate).</summary>
 		public sealed class Built
 		{
@@ -310,7 +307,7 @@ namespace EveOPreview.View.Windowless
 			}
 
 			string text = texts(node, language);
-			return PageFromData.Markers.Replace(text ?? string.Empty, string.Empty).Trim();
+			return TextRuns.StripMarkers(text).Trim();
 		}
 
 		/// <summary>
@@ -712,7 +709,7 @@ namespace EveOPreview.View.Windowless
 		private static List<string> Parts(ElementData data, LayoutTexts texts, string language)
 		{
 			return data.Descendants().Skip(1).Where(d => d.Text != null)
-				.Select(d => PageFromData.Markers.Replace(texts(d, language), string.Empty).Trim())
+				.Select(d => TextRuns.StripMarkers(texts(d, language)).Trim())
 				.ToList();
 		}
 
@@ -734,7 +731,7 @@ namespace EveOPreview.View.Windowless
 			List<TabItem> tabs = new List<TabItem>();
 			for (int i = 0; i < nodes.Count; i++)
 			{
-				string text = PageFromData.Markers.Replace(texts(nodes[i], language), string.Empty).Trim();
+				string text = TextRuns.StripMarkers(texts(nodes[i], language)).Trim();
 				if (i > 0 && PageFromData.HasClass(nodes[i], TabBadgeClass))
 				{
 					tabs[tabs.Count - 1].Badge = text;

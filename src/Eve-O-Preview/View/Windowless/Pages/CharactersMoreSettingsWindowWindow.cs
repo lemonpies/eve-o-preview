@@ -155,7 +155,7 @@ namespace EveOPreview.View.Windowless.Pages
 		/// <summary>An approved row in the canvas's language, its slots filled and its markers gone (PreviewsPage.Row).</summary>
 		internal string Row(string key, params string[] args)
 		{
-			return System.Text.RegularExpressions.Regex.Replace(ProfilesPage.Row(key, this.Canvas.Language, args), @"\{/?\d+/?\}", string.Empty);
+			return TextRuns.StripMarkers(ProfilesPage.Row(key, this.Canvas.Language, args));
 		}
 
 		/// <summary>Closes every section (the window opens so, M3).</summary>

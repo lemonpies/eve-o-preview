@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
-using System.Text.RegularExpressions;
 using EveOPreview.View.Windowless.Layout;
 
 namespace EveOPreview.View.Windowless.Pages
@@ -55,8 +54,6 @@ namespace EveOPreview.View.Windowless.Pages
 		internal const string ColorRow = "1d0c8304ba";
 		internal const string FontColorRow = "1d269b4a87";
 		internal const string EdgeColorRow = "ce2e6ecdb4";
-
-		private static readonly Regex Markers = new Regex(@"\{/?\d+/?\}", RegexOptions.Compiled);
 
 		// The picked image (B13): the file box the greyed record's excerpt draws after a file is picked, its name and its clear button, on the
 		// Overwrite row before Choose file…; hidden while no file is picked
@@ -114,7 +111,7 @@ namespace EveOPreview.View.Windowless.Pages
 		/// <summary>An approved row in the canvas's language, its slots filled and its markers gone.</summary>
 		internal string Row(string key, params string[] args)
 		{
-			return PreviewsPage.Markers.Replace(ProfilesPage.Row(key, this.Canvas.Language, args), string.Empty);
+			return TextRuns.StripMarkers(ProfilesPage.Row(key, this.Canvas.Language, args));
 		}
 
 		/// <summary>Shows the Shape list: the monitors (the main one first, each "Like monitor n" after it, with its size) and Custom, one chosen.</summary>

@@ -129,7 +129,7 @@ namespace EveOPreview.View.Windowless.Pages
 		/// <summary>The dialog's table (the shown tab's), or null on 4c.</summary>
 		internal TableRows Table => this.Tab == 2 ? null : this.States.Table("tbox");
 
-		internal string Row(string key, params string[] args) => System.Text.RegularExpressions.Regex.Replace(ProfilesPage.Row(key, this._language, args), @"\{/?\d+/?\}", string.Empty);
+		internal string Row(string key, params string[] args) => TextRuns.StripMarkers(ProfilesPage.Row(key, this._language, args));
 
 		/// <summary>Shows a tab: its drawn view as the dialog's state, what the dialog keeps for it given back.</summary>
 		internal void ShowTab(int tab)

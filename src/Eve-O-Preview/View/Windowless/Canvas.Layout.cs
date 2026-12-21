@@ -30,7 +30,6 @@ namespace EveOPreview.View.Windowless
 	/// </summary>
 	public partial class Canvas
 	{
-		private static readonly Regex Markers = new Regex(@"\{/?\d+/?\}", RegexOptions.Compiled);
 		private readonly Dictionary<Element, LayoutLink> _links = new Dictionary<Element, LayoutLink>();
 		private ViewData _layoutView;
 		private LayoutTexts _layoutTexts;
@@ -554,7 +553,7 @@ namespace EveOPreview.View.Windowless
 			// A drawn <br> (the run "br" at its {n/} marker, R-03) parts two sentences: a space in the plain text, which a screen reader says
 			// (the batch-2 review's note 6), one space with the spaces beside it (the nit)
 			string text = pass.Texts(node, pass.Language) ?? string.Empty;
-			text = Canvas.Markers.Replace(text, m => Canvas.IsBr(node, m.Value) ? "\n" : string.Empty);
+			text = TextRuns.InnerMarker.Replace(text, m => Canvas.IsBr(node, m.Value) ? "\n" : string.Empty);
 			return TextRuns.Unescape(Canvas.BrSpace.Replace(text, " ").Trim());
 		}
 

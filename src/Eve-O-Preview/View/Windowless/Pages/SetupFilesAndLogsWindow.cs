@@ -240,7 +240,7 @@ namespace EveOPreview.View.Windowless.Pages
 		// A row's text in a language with its slots filled, no run marker left (each of these texts is drawn whole)
 		private static string Plain(string key, string language, params string[] args)
 		{
-			return TextRuns.Unescape(SetupPage.Filled(key, language, args));
+			return TextRuns.Unescape(TextRuns.StripMarkers(SetupPage.Filled(key, language, args)));
 		}
 
 		// A path: user data, cut with "…" where its box ends and shown whole in the cut-name tooltip

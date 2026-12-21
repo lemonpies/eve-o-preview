@@ -119,7 +119,7 @@ namespace EveOPreview.View.Windowless.Pages
 		/// <summary>A row's text with its slots filled and its run markers gone (a value that stands in another text's slot, a dialog's text).</summary>
 		internal static string Plain(string key, string language, params string[] args)
 		{
-			return TextRuns.Unescape(Regex.Replace(SetupPage.Filled(key, language, args), @"\{/?\d+/?\}", string.Empty));
+			return TextRuns.Unescape(TextRuns.StripMarkers(SetupPage.Filled(key, language, args)));
 		}
 
 		/// <summary>
@@ -191,7 +191,7 @@ namespace EveOPreview.View.Windowless.Pages
 			ViewData part = ProfilesPage.Data.View(ProfilesNames.Views.PartImportMenu);
 			this._importConfigurationButton.MenuItems = ImportMenuRows.Select(key => part.Elements.First(e => e.Key == key))
 				.Select(row => row.Text != null ? row : row.Descendants().First(d => d.Text != null))
-				.Select(text => Regex.Replace(this._given(text, language), @"\{/?\d+/?\}", string.Empty))
+				.Select(text => TextRuns.StripMarkers(this._given(text, language)))
 				.ToArray();
 			this._importConfigurationButton.MenuChosen += (sender, index) => this.Raise(() => this.ImportConfigurationChosen?.Invoke(index));
 		}

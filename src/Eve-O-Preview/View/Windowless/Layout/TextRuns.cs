@@ -61,7 +61,8 @@ namespace EveOPreview.View.Windowless.Layout
 	public sealed class TextRuns
 	{
 		private static readonly Regex Marker = new Regex(@"\{(\d+)\}(.*?)\{/\1\}|\{(\d+)/\}", RegexOptions.Compiled);
-		private static readonly Regex InnerMarker = new Regex(@"\{/?\d+/?\}", RegexOptions.Compiled);
+		// Any run marker ({1}, {/1}, {1/}): the one pattern every text without its runs is made with (StripMarkers)
+		internal static readonly Regex InnerMarker = new Regex(@"\{/?\d+/?\}", RegexOptions.Compiled);
 		// The one-line widths in two generations (one cache filled with user data, a search's every keystroke, for the process's life): the
 		// newer takes every width; when it holds WidthsCap it becomes the older and a new one starts, and a width found only in the older
 		// moves back to the newer. So what is measured now stays, and what nothing measured for a generation goes
@@ -86,6 +87,12 @@ namespace EveOPreview.View.Windowless.Layout
 		public static string Unescape(string text)
 		{
 			return text?.Replace(OpenBrace, '{').Replace(CloseBrace, '}');
+		}
+
+		/// <summary>A text with every run marker gone (a text drawn or said whole); null is empty.</summary>
+		public static string StripMarkers(string text)
+		{
+			return TextRuns.InnerMarker.Replace(text ?? string.Empty, string.Empty);
 		}
 
 		private sealed class Segment
