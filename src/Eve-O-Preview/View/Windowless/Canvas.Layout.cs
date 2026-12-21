@@ -263,16 +263,23 @@ namespace EveOPreview.View.Windowless
 
 		/// <summary>
 		/// The canvas lets go of the view its page was built from (the window hidden to the tray took its pages down: MainForm.LazyPages.cs):
-		/// the view, its texts, its elements' links, the wide form and the work waiting for a pass, so nothing on the canvas keeps that page or
-		/// its record. The last layout's bounds stay (names only); the next page built lays it out again (UseLayout)
+		/// the view, its texts, its elements' links, the wide form, the work waiting for a pass, the last layout and the values the page gave
+		/// its nodes (row counts, slot values, node texts), so nothing on the canvas keeps that page or its record. The next page built lays it
+		/// out again (UseLayout) and gives its nodes their values
 		/// </summary>
 		internal void ForgetLayout()
 		{
 			this._layoutView = null;
 			this._layoutTexts = null;
+			this._layoutResult = null;
 			this._shownView = default;
 			this._links.Clear();
 			this._afterLayout.Clear();
+			this._rowCounts.Clear();
+			this._slotValues.Clear();
+			this._nodeTexts.Clear();
+			this._nodeNames.Clear();
+			this._nodeMarked.Clear();
 			this._layoutDue = false;
 			this.WideForm = null;
 		}

@@ -137,6 +137,12 @@ namespace EveOPreview.View.Windowless
 		public bool ReorderByDrag { get; set; }
 
 		/// <summary>
+		/// Whether a selectable table takes the keyboard, turned on by the page (04's Members, B72): it is one Tab stop, its selected row (its first
+		/// row while none is), and Up, Down, Home and End select another row, which takes the focus with the selection. Off: as before
+		/// </summary>
+		public bool KeyboardSelect { get; set; }
+
+		/// <summary>
 		/// The list whose rows the table takes by drag, named by the page (.1 (2); 04's Add to group into Members, B57, L45), or null: none. A
 		/// row of it over the table shows the table's frame as a drop target (00's .tbox.drop-active) and dropped there is given to the page with
 		/// the place it was dropped at (RowTaken); the table changes only as the page sets its rows
@@ -175,6 +181,13 @@ namespace EveOPreview.View.Windowless
 				this._selected = key;
 				this._reveal = key != null;
 				this._states.LayOut();
+				// A row of the table that has the focus hands it on to the row selected now (KeyboardSelect: the selected row is the Tab stop)
+				TableRowElement selected = key == null ? null : this.RowOf(key);
+				if (selected != null && this._states.Canvas.FocusedElement is TableRowElement focused && ReferenceEquals(focused.Table, this))
+				{
+					this._states.Canvas.FocusElement(selected);
+				}
+
 				this.SelectionChanged?.Invoke(this, EventArgs.Empty);
 			}
 		}
@@ -745,6 +758,34 @@ namespace EveOPreview.View.Windowless
 
 			// A row of a table whose rows have a tick cell: the click toggles its tick
 			this.RowOf(key)?.Tick?.Activate();
+		}
+
+		/// <summary>Whether a row is the table's Tab stop (KeyboardSelect): the selected row, else the first row.</summary>
+		internal bool IsKeyboardRow(string key)
+		{
+			return this.KeyboardSelect && this.Selectable && key == (this._selected ?? this._rows.FirstOrDefault(r => !r.IsBand)?.Key);
+		}
+
+		/// <summary>
+		/// Up, Down, Home or End on the table's focused row (KeyboardSelect): the live row that way is selected, and takes the focus (SelectedKey);
+		/// true when the key is one of the four, as a list takes them
+		/// </summary>
+		internal bool ArrowFrom(System.Windows.Forms.Keys key)
+		{
+			List<TableRow> rows = this._rows.Where(r => !r.IsBand).ToList();
+			bool arrow = key == System.Windows.Forms.Keys.Up || key == System.Windows.Forms.Keys.Down || key == System.Windows.Forms.Keys.Home || key == System.Windows.Forms.Keys.End;
+			if (!this.KeyboardSelect || rows.Count == 0 || !arrow)
+			{
+				return false;
+			}
+
+			int next = ListBoxElement.ArrowTarget(rows.Select(r => this.RowOf(r.Key)?.IsLive ?? false).ToList(), rows.FindIndex(r => r.Key == this._selected), key);
+			if (next >= 0)
+			{
+				this.SelectedKey = rows[next].Key;
+			}
+
+			return true;
 		}
 
 		// The selected row scrolled into view once the pass placed it

@@ -225,6 +225,12 @@ namespace EveOPreview.View.Windowless
 			this.LetGoHeldKey();
 			this._focused = index;
 			this.Invalidate();
+			// The item the arrows moved to is the focus a screen reader announces (the canvas's GetFocused gives it too: AccessibleFocusOf)
+			MenuItemElement item = this.FocusedItem;
+			if (item != null)
+			{
+				this.Canvas?.RaiseAccessible(item, AccessibleEvents.Focus);
+			}
 		}
 
 		/// <summary>A held Space lets go without acting: the focus moved on or out, or the window lost the keyboard (the drawing's blur).</summary>

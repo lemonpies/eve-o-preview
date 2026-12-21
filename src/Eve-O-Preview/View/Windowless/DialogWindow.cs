@@ -231,6 +231,13 @@ namespace EveOPreview.View.Windowless
 			{
 				button.Clicked += (sender, e) => this.Finish(DialogResult.Cancel);
 			}
+
+			// The drawn "×" is icon-only: named for a screen reader in the dialog's language (row bbfa773e5a) unless the record or the
+			// caller named it
+			if (close != null && string.IsNullOrEmpty(close.ScreenReaderName))
+			{
+				close.ScreenReaderName = DialogWindow.CloseNameIn(this.DialogCanvas.Language);
+			}
 		}
 
 		/// <summary>The answer the dialog closed with (also a test's: the dialog is never shown in a test).</summary>

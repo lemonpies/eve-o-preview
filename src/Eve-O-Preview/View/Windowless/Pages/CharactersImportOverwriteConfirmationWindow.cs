@@ -75,6 +75,8 @@ namespace EveOPreview.View.Windowless.Pages
 
 		private partial void Bound()
 		{
+			// The title bar's "×" is icon-only: named for a screen reader in the dialog's language (sweep 2, R5)
+			this._closeXButton.ScreenReaderName = DialogWindow.CloseNameIn(this.Canvas.Language);
 			this._overwriteAllButton = (ButtonElement)this.States.Find("btn.danger:" + OverwriteAllRow);
 			this._overwriteAllButton.Clicked += (sender, e) => this.Raise(() => this.OverwriteClicked?.Invoke());
 		}

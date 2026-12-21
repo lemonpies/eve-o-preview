@@ -35,7 +35,13 @@ namespace EveOPreview.View.Windowless.Pages
 		/// <summary>The label row's text of a global list in the canvas's language (the row beside its key box).</summary>
 		internal string LabelOf(ViewHotkeyList list)
 		{
-			return this.Row(GeneralPage.LabelRows[(int)list]);
+			return GeneralPage.LabelIn(list, this.Canvas.Language);
+		}
+
+		/// <summary>The label row's text of a global list in a language (the setup wizard's Step 4 draws the same rows beside its key boxes).</summary>
+		internal static string LabelIn(ViewHotkeyList list, string language)
+		{
+			return ProfilesPage.Row(GeneralPage.LabelRows[(int)list], language);
 		}
 
 		/// <summary>The key box of a global list.</summary>

@@ -104,9 +104,9 @@ namespace EveOPreview.View
 		// The palette the icons and the ISK counter's box were last known in (Ui.CurrentPalette): a different one repaints them
 		private UiPalette _markerPalette = Ui.CurrentPalette;
 
-		// The one clock of the overlay: what its marks fade and end by, the markers'. DateTime.Now unless a test
-		// sets its own. A marker's age is the hub's, which passes the time left: this only paces it from there
-		public Func<DateTime> Clock { get; set; } = () => DateTime.Now;
+		// The one clock of the overlay: what its marks fade and end by, the markers'. SteadyClock.Now (one that only moves forward) unless a
+		// test sets its own. A marker's age is the hub's, which passes the time left: this only paces it from there
+		public Func<DateTime> Clock { get; set; } = () => SteadyClock.Now;
 
 		// The kinds that have an icon on the row now, most urgent first
 		public IReadOnlyList<GameLogMarkerKind> PaintedMarkers

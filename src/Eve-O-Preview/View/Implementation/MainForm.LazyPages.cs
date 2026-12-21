@@ -140,13 +140,15 @@ namespace EveOPreview.View
 
 		// Hidden to the tray: the pages built are taken down (TakePagesDown) and the layout records nothing holds any more go with the next
 		// collection (LayoutData.ReleaseShared). Shown again, the window builds the page it shows (SetVisibleCore: EnsureShownPage), every
-		// other page on its visit
+		// other page on its visit. The Dummy preview closes on the hide anyway (DialogWindow.ShowBeside), but its own handler runs after this
+		// one, subscribed in the constructor: it is closed first, so it holds no page here
 		private void HookRecordRelease()
 		{
 			this.VisibleChanged += (sender, e) =>
 			{
 				if (!this.Visible)
 				{
+					this.CloseDummyPreviewWindow();
 					this.TakePagesDown();
 					LayoutData.ReleaseShared();
 				}
@@ -154,8 +156,7 @@ namespace EveOPreview.View
 		}
 
 		// A window of EVE-O's over or beside the pages (a dialog, prompt or common dialog, the setup wizard, the Dummy preview, the files and
-		// logs window, the login screens window, the hotkey list) may still read a page or act on it: the pages stay while one is open. Not
-		// every owned form: a canvas's tooltip window stays owned, hidden, once shown
+		// logs window, the login screens window, the hotkey list) may still read a page or act on it: the pages stay while one is open
 		private bool PagesInUse => this.ModalWindowOpen || (this._previewsTabs?.Dummy != null) || (this._filesAndLogsWindow != null)
 			|| (this._loginScreensWindow != null) || (this._hotkeyListDialog != null);
 

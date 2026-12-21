@@ -320,7 +320,48 @@ namespace EveOPreview.View.Windowless.Pages
 				}
 
 				this.Quietly(() => this.FillRow(title, entry));
+				this.NameRow(title, entry);
 				this.WireRow(title);
+			}
+		}
+
+		// The rows of the names a screen reader says for a row's controls with no words of their own: its column headers (Hotkey, Never
+		// Minimize, Hide Preview, Login Screen), the More settings window's title for the gear, and Forget or Remove for the bin
+		private const string HotkeyHeaderRow = "22f6b6c33d";
+		private static readonly string[] TickHeaderRows = { "93af88053d", "1ab3bb000f", "48f88e92e0" };
+		private const string MoreSettingsTitleRow = "3661eecd27";
+		private const string ForgetNameRow = "14175ced19";
+		private const string RemoveNameRow = "c9318bc7a3";
+
+		// A row's key box and ticks named by the row's name and their column, the gear by the window it opens, the bin by what it does to the
+		// row (an application window's entry is removed, a character forgotten), so a screen reader tells the rows' controls apart (README 6)
+		private void NameRow(string title, CharacterEntry entry)
+		{
+			KeyBoxElement key = this.HotkeyCell(title);
+			if (key != null)
+			{
+				key.ScreenReaderName = entry.Name + " " + this.Row(CharactersPage.HotkeyHeaderRow);
+			}
+
+			for (int i = 0; i < CharactersPage.TickHeaderRows.Length; i++)
+			{
+				CheckBoxElement tick = this.TickOf(title, 3 + i);
+				if (tick != null)
+				{
+					tick.ScreenReaderName = entry.Name + " " + this.Row(CharactersPage.TickHeaderRows[i]);
+				}
+			}
+
+			ButtonElement gear = this.GearOf(title);
+			if (gear != null)
+			{
+				gear.ScreenReaderName = TextRuns.StripMarkers(this.Row(CharactersPage.MoreSettingsTitleRow, entry.Name));
+			}
+
+			ButtonElement bin = this.BinOf(title);
+			if (bin != null)
+			{
+				bin.ScreenReaderName = this.Row(entry.Application ? CharactersPage.RemoveNameRow : CharactersPage.ForgetNameRow, entry.Name);
 			}
 		}
 

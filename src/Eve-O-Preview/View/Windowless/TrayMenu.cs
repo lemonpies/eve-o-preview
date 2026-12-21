@@ -120,6 +120,12 @@ namespace EveOPreview.View.Windowless
 				{
 					this._highlighted = next;
 					this.Invalidate();
+					// The highlighted row is the focus and the selection a screen reader announces (Up and Down, or the pointer)
+					if (next >= 0)
+					{
+						this.Canvas?.RaiseAccessible(this._rows[next], AccessibleEvents.Focus);
+						this.Canvas?.RaiseAccessible(this._rows[next], AccessibleEvents.Selection);
+					}
 				}
 			}
 		}
@@ -328,6 +334,9 @@ namespace EveOPreview.View.Windowless
 			public override AccessibleRole Role => this._item.IsSeparator ? AccessibleRole.Separator : AccessibleRole.MenuItem;
 
 			public override bool TakesPointer => !this._item.IsSeparator;
+
+			// A ticked row ("Hide all previews", "Hotkeys on", the active profile) reads as checked to a screen reader, as its tick shows it
+			protected override ElementStates OwnStates => this._item.Ticked ? ElementStates.Checked : ElementStates.None;
 
 			// The pointer moved onto the row: it is the highlighted one, and its submenu opens
 			public override void PointerHover(PointF point)
