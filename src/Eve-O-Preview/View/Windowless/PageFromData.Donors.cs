@@ -173,10 +173,10 @@ namespace EveOPreview.View.Windowless
 		}
 
 		// A donor node whose name the page's view has takes "~n", whose key the page's view or build has takes "#n" on its stem, so the
-		// page finds it by its own key; its parts and its text's runs follow a renamed node (ViewStates.OwnNames)
+		// page finds it by its own key; its DrawnBy parts follow a renamed node, while Text.Runs keeps the donor's own run names (ViewStates.OwnNames)
 		private static void OwnNames(ElementData put, ViewData view, Built built)
 		{
-			ViewStates.OwnNames(put, view.Elements.Select(e => e.Name), view.Elements.Select(e => e.Key).Concat(built.Elements.Keys));
+			ViewStates.OwnNames(put, view.Elements.Select(e => e.Name), view.Elements.Select(e => e.Key).Concat(built.Elements.Keys), followRuns: false);
 		}
 	}
 }

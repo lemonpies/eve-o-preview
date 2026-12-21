@@ -11,8 +11,8 @@ namespace EveOPreview.View.Windowless
 	public sealed partial class ViewStates
 	{
 		// Each node of the put box whose name is taken takes "~n" (as Compose takes a drawn box), whose key is taken takes "#n" on its stem,
-		// so the page finds it by its own key; the runs and parts that name a renamed node follow it (FollowNames)
-		internal static void OwnNames(ElementData put, IEnumerable<string> takenNames, IEnumerable<string> takenKeys)
+		// so the page finds it by its own key; DrawnBy (and Text.Runs when followRuns is set) follow a renamed node (FollowNames)
+		internal static void OwnNames(ElementData put, IEnumerable<string> takenNames, IEnumerable<string> takenKeys, bool followRuns = true)
 		{
 			HashSet<string> names = new HashSet<string>(takenNames, StringComparer.Ordinal);
 			HashSet<string> keys = new HashSet<string>(takenKeys, StringComparer.Ordinal);
@@ -43,16 +43,16 @@ namespace EveOPreview.View.Windowless
 				keys.Add(node.Key);
 			}
 
-			ViewStates.FollowNames(put, renamed);
+			ViewStates.FollowNames(put, renamed, followRuns);
 		}
 
-		// The part a node is drawn by (DrawnBy) and the inline elements of its text (Text.Runs) take the new names of the nodes renamed
-		internal static void FollowNames(ElementData put, IReadOnlyDictionary<string, string> renamed)
+		// The part a node is drawn by (DrawnBy) and, when followRuns is set, the inline elements of its text (Text.Runs) take the new names of the nodes renamed
+		internal static void FollowNames(ElementData put, IReadOnlyDictionary<string, string> renamed, bool followRuns = true)
 		{
 			foreach (ElementData node in put.Descendants())
 			{
 				node.DrawnBy = node.DrawnBy != null && renamed.TryGetValue(node.DrawnBy, out string by) ? by : node.DrawnBy;
-				if (node.Text?.Runs != null)
+				if (followRuns && node.Text?.Runs != null)
 				{
 					node.Text.Runs = node.Text.Runs.Select(r => renamed.TryGetValue(r, out string run) ? run : r).ToList();
 				}
