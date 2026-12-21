@@ -266,27 +266,23 @@ namespace EveOPreview.View
 			this._shellCanvas.Invalidate();
 		}
 
-		// A click on the top-left icon opens the window's menu, as a right-click on the top bar's background does (the system menu of a window
-		// with a frame)
+		// A left click on the top-left icon opens the window's menu (the system menu of a window with a frame); a right-click opens nothing
 		private void ShellCanvasMouseUp(object sender, MouseEventArgs e)
 		{
-			Canvas canvas = (Canvas)sender;
-			Element hit = canvas.HitTest(canvas.ToLogical(e.Location));
-			bool onIcon = false;
-			bool onBackground = false;
-			for (Element walk = hit; walk != null; walk = walk.Parent)
+			if (e.Button != MouseButtons.Left)
 			{
-				onIcon |= walk.Name == SettingsShell.AppIconName;
-				onBackground |= walk.MovesWindow;
+				return;
 			}
 
-			if (onIcon && (e.Button == MouseButtons.Left || e.Button == MouseButtons.Right))
+			Canvas canvas = (Canvas)sender;
+			Element hit = canvas.HitTest(canvas.ToLogical(e.Location));
+			for (Element walk = hit; walk != null; walk = walk.Parent)
 			{
-				this.OpenWindowSystemMenu();
-			}
-			else if (onBackground && e.Button == MouseButtons.Right && !(hit is ButtonElement))
-			{
-				this.OpenWindowSystemMenu();
+				if (walk.Name == SettingsShell.AppIconName)
+				{
+					this.OpenWindowSystemMenu();
+					return;
+				}
 			}
 		}
 

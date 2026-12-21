@@ -423,7 +423,7 @@ namespace EveOPreview.View
 
 			if (m.Msg == WM_NCRBUTTONUP && m.WParam.ToInt32() == HTCAPTION)
 			{
-				this.OpenWindowSystemMenu();
+				// A right-click on the background opens nothing; taking the message keeps the default window procedure from showing its own menu
 				m.Result = IntPtr.Zero;
 				return true;
 			}
