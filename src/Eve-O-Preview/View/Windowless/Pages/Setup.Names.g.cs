@@ -534,7 +534,7 @@ namespace EveOPreview.View.Windowless.Pages
 			/// <summary>Button in specimen</summary>
 			internal const string BtnBrowse0 = "btn:c1b20f5242#0";
 			/// <summary>DropDown in specimen</summary>
-			internal const string CmbCb848de4040 = "cmb@cb848de404#0";
+			internal const string Cmb060b99dc7c0 = "cmb@060b99dc7c#0";
 			/// <summary>CheckBox in specimen</summary>
 			internal const string CkNwF4f4473df80 = "ck.nw@f4f4473df8#0";
 			/// <summary>Radio in specimen</summary>
@@ -554,7 +554,7 @@ namespace EveOPreview.View.Windowless.Pages
 			/// <summary>Button in specimen</summary>
 			internal const string BtnBrowse1 = "btn:c1b20f5242#1";
 			/// <summary>DropDown in specimen</summary>
-			internal const string CmbCb848de4041 = "cmb@cb848de404#1";
+			internal const string Cmb060b99dc7c1 = "cmb@060b99dc7c#1";
 			/// <summary>CheckBox in specimen</summary>
 			internal const string CkNwF4f4473df81 = "ck.nw@f4f4473df8#1";
 			/// <summary>Radio in specimen</summary>

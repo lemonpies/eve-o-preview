@@ -344,11 +344,11 @@ namespace EveOPreview.View.Windowless.Pages
 			/// <summary>CheckBox in specimen</summary>
 			internal const string CkF4f4473df81 = "ck@f4f4473df8#1";
 			/// <summary>CheckBox in specimen</summary>
-			internal const string CkCb848de4040 = "ck@cb848de404#0";
+			internal const string Ck060b99dc7c0 = "ck@060b99dc7c#0";
 			/// <summary>CheckBox in specimen</summary>
 			internal const string CkF4f4473df82 = "ck@f4f4473df8#2";
 			/// <summary>KeyBox in specimen</summary>
-			internal const string KeyboxCb848de4040 = "keybox@cb848de404#0";
+			internal const string Keybox060b99dc7c0 = "keybox@060b99dc7c#0";
 			/// <summary>KeyBox in specimen</summary>
 			internal const string KeyboxF4f4473df80 = "keybox@f4f4473df8#0";
 			/// <summary>NumberBox in specimen</summary>
@@ -370,11 +370,11 @@ namespace EveOPreview.View.Windowless.Pages
 			/// <summary>CheckBox in specimen</summary>
 			internal const string CkF4f4473df84 = "ck@f4f4473df8#4";
 			/// <summary>CheckBox in specimen</summary>
-			internal const string CkCb848de4041 = "ck@cb848de404#1";
+			internal const string Ck060b99dc7c1 = "ck@060b99dc7c#1";
 			/// <summary>CheckBox in specimen</summary>
 			internal const string CkF4f4473df85 = "ck@f4f4473df8#5";
 			/// <summary>KeyBox in specimen</summary>
-			internal const string KeyboxCb848de4041 = "keybox@cb848de404#1";
+			internal const string Keybox060b99dc7c1 = "keybox@060b99dc7c#1";
 			/// <summary>KeyBox in specimen</summary>
 			internal const string KeyboxF4f4473df81 = "keybox@f4f4473df8#1";
 			/// <summary>NumberBox in specimen</summary>

@@ -146,7 +146,7 @@ namespace EveOPreview.View.Windowless.Pages
 			/// <summary>ListRow in specimen</summary>
 			internal const string GrowAlt0 = "grow.alt#0";
 			/// <summary>KeyBox in specimen</summary>
-			internal const string KeyboxCb848de4040 = "keybox@cb848de404#0";
+			internal const string Keybox060b99dc7c0 = "keybox@060b99dc7c#0";
 			/// <summary>KeyBox in specimen</summary>
 			internal const string Keybox0 = "keybox#0";
 			/// <summary>Button in specimen</summary>
@@ -160,13 +160,13 @@ namespace EveOPreview.View.Windowless.Pages
 			/// <summary>Button in specimen</summary>
 			internal const string BtnSmImport0 = "btn.sm:4834caf8f5#0";
 			/// <summary>TabStrip in specimen</summary>
-			internal const string TabsCb848de404 = "tabs@cb848de404";
+			internal const string Tabs060b99dc7c = "tabs@060b99dc7c";
 			/// <summary>ListBox in specimen</summary>
 			internal const string Glist1 = "glist#1";
 			/// <summary>ListRow in specimen</summary>
 			internal const string GrowAlt1 = "grow.alt#1";
 			/// <summary>KeyBox in specimen</summary>
-			internal const string KeyboxCb848de4041 = "keybox@cb848de404#1";
+			internal const string Keybox060b99dc7c1 = "keybox@060b99dc7c#1";
 			/// <summary>KeyBox in specimen</summary>
 			internal const string Keybox1 = "keybox#1";
 			/// <summary>Button in specimen</summary>
