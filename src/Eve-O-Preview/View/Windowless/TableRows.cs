@@ -291,6 +291,11 @@ namespace EveOPreview.View.Windowless
 				inSection = row.IsBand ? 0 : inSection + 1;
 				string name = this._frame + "~" + row.Key;
 				ElementData copy = TableRows.CopyOf(template.Row, name, columns, y);
+				if (template.Badge != null)
+				{
+					TableRows.SwapBadge(copy, name, template.Badge);
+				}
+
 				y += template.Row.Box.Height;
 				rows.Add(copy);
 				Made made = this.Make(row, template, copy, parent);
@@ -494,8 +499,9 @@ namespace EveOPreview.View.Windowless
 				}
 			}
 
-			return templates.FirstOrDefault(t => t.Kind == kind)
+			Template drawn = templates.FirstOrDefault(t => t.Kind == kind)
 				?? throw new InvalidDataException(this._frame + ": no record draws a " + kind + " row of the table with the columns " + TableRows.Signature(this.ColumnsIn(shown)));
+			return this.WithOwnBadge(drawn, wanted, shown);
 		}
 
 		private List<ElementData> ColumnsIn(ViewData view)
@@ -856,7 +862,10 @@ namespace EveOPreview.View.Windowless
 			// The text rows its cells draw (the statuses a row is painted by: TableRow.Statuses)
 			public HashSet<string> Draws;
 
-			public string Id => this.Kind + "|" + this.Signature + "|" + this.View.Page + "/" + this.View.Name + "|" + this.Row.Name;
+			// Another row's status badge this row's own replaces (WithOwnBadge), or null
+			public ElementData Badge;
+
+			public string Id => this.Kind + "|" + this.Signature + "|" + this.View.Page + "/" + this.View.Name + "|" + this.Row.Name + (this.Badge == null ? string.Empty : "|" + this.Badge.Text.Key);
 		}
 
 		private List<Template> _templates;

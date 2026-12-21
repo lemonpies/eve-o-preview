@@ -398,8 +398,8 @@ namespace EveOPreview.View.Windowless
 		private int CaretIndex => this.CaretAtStart || this._box.SelectionLength == 0 ? this._box.SelectionStart : this._box.SelectionStart + this._box.SelectionLength;
 
 		/// <summary>
-		/// The caret's bounds in device px (1 x 12, 1 px after the text before the caret, or after the placeholder; with a selection at its moving
-		/// end), or empty while none shows
+		/// The caret's bounds in device px (1 x 12, 1 px after the text before the caret, at the text's start while the box is empty, its
+		/// placeholder hidden while it has the focus; with a selection at its moving end), or empty while none shows
 		/// </summary>
 		internal Rectangle CaretBounds(bool focused)
 		{
@@ -409,9 +409,7 @@ namespace EveOPreview.View.Windowless
 			}
 
 			float scale = this.Scale;
-			float before = this._box.TextLength == 0
-				? this.Measure(this.Placeholder)
-				: this.Measure(this._box.Text.Substring(0, Math.Min(this.CaretIndex, this._box.TextLength)));
+			float before = this.Measure(this._box.Text.Substring(0, Math.Min(this.CaretIndex, this._box.TextLength)));
 			int x = (int)Math.Round(this.TextOrigin() + before, MidpointRounding.AwayFromZero) + PaintContext.ToDevice(CaretGap, scale);
 			int height = PaintContext.ToDevice(CaretHeight, scale);
 			Rectangle device = PaintContext.ToDevice(this.Bounds, scale);
@@ -467,7 +465,9 @@ namespace EveOPreview.View.Windowless
 			// The text stays inside the border (a long text scrolls), and inside what clips the box (a scrolling body)
 			context.Clip(this.TextClip(context));
 			bool empty = this._box.TextLength == 0;
-			string shown = empty ? this.Placeholder : this._box.Text;
+			// An empty box that has the focus shows no placeholder: its caret stands at the start of the text, as in any text box
+			bool placeholderShown = empty && !(focused && !disabled);
+			string shown = empty ? (placeholderShown ? this.Placeholder : string.Empty) : this._box.Text;
 			float line = context.LineBox(this.TextRole, 1.15f);
 			float lineTop = device.Top + ((device.Height - line) / 2f);
 			// A cell's empty words take the cell's colour (PaintFrame), 07's in italic (07:455)
@@ -475,7 +475,7 @@ namespace EveOPreview.View.Windowless
 			Font font = cellWords && this.Cell.EmptyItalic ? context.Font(this.TextRole, true) : this.DrawFont;
 			Color ink = context.Palette[empty && !disabled && !cellWords ? Token.Placeholder : text];
 			System.Collections.Generic.IReadOnlyList<Layout.LayoutLine> laid = this.LayoutLines;
-			if (empty && this.PlaceholderFromLayout && laid != null && laid.Count > 1 && device.Height >= TwoLines * line)
+			if (placeholderShown && this.PlaceholderFromLayout && laid != null && laid.Count > 1 && device.Height >= TwoLines * line)
 			{
 				// A placeholder the layout laid on more than one line, in a box grown high enough for them (a language's longer words: never
 				// cut): each line where the layout laid it, from where the one line starts
