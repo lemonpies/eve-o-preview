@@ -147,7 +147,6 @@ namespace EveOPreview.View
 		void SetStorageDetails(string profilesDirectory, string appSettingsDirectory, StorageLocationSource storageSource);
 		string PromptExportPath();
 		string PromptImportPath();
-		string PromptImportFolder();
 		ProfileImportChoice PromptProfileImportPreview(Configuration.Import.ProfileImportReport report, string defaultName, Func<string, bool> isNameTaken);
 		Action<AppTheme> ThemeChanged { get; set; }
 		AppTheme Theme { get; set; }

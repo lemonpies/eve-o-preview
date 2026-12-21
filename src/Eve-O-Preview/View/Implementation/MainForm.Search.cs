@@ -24,7 +24,6 @@ namespace EveOPreview.View
 		// The entry of each result the box showed last for a word, in its order: kept while the box closes, which it does before it says which
 		// result was chosen (SearchBoxElement.Choose)
 		private List<SettingsSearchEntry> _shownSearchEntries = new List<SettingsSearchEntry>();
-		private Control _searchFocusRequest;
 
 		/// <summary>The top bar's search box (shown in the magnifier's place while the search is open).</summary>
 		public SearchBoxElement SearchField => this.ShownShell?.SearchBox;
@@ -34,10 +33,6 @@ namespace EveOPreview.View
 
 		// The results of the word typed last, as the box lists them ("page › setting"), one per hit
 		public IReadOnlyList<SearchResult> SearchResults { get; private set; } = Array.Empty<SearchResult>();
-
-		// The control the search last asked to take the focus. An unshown form cannot give a control the focus, so the
-		// tests read this request instead.
-		public Control SearchFocusRequest => this._searchFocusRequest;
 
 		// The window hidden to the tray closes the box with its results, or they would still be open when it comes back
 		private void CloseSearchWhenHidden()
@@ -49,11 +44,6 @@ namespace EveOPreview.View
 					this.CloseSearch();
 				}
 			};
-		}
-
-		internal void OpenSearch()
-		{
-			this.SearchField?.Open();
 		}
 
 		internal void CloseSearch()

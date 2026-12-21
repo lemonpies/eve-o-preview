@@ -356,16 +356,12 @@ namespace EveOPreview.View
 		bool PromptForgetCharacter(string label, IReadOnlyList<KeyValuePair<string, int>> removed, int importedRows, IReadOnlyList<string> cycleGroups = null);
 
 		void ShowCycleGroupsWindow(int selectedIndex = -1);
-		// the keys of a new cycle group, asked right after its name (a forward and a back box, OK and Skip; Skip gives no keys). refuse
-		// is called for every key pressed into a box with (isForward, the key, the other box's key): true when the key is refused (the
-		// presenter has said why) and the box keeps the key it had
-		CycleGroupKeysChoice PromptCycleGroupKeys(string groupName, Func<bool, Keys, Keys, bool> refuse);
 		// The generic name of a new group, with {0} for its number, as the question asking for it says it: page 04's + New, the drawn row
 		// b9ffcda579 (review F1); the Characters page's New group, its own locale key until page 03. Null: the Characters page's
 		string GenericCycleGroupNameFormat { get; }
 
 		// the one question of a new cycle group, from New group or a drop of characters on it: its name (empty gives genericName, the next
-		// free "Cycle group N"), its keys (the boxes and the refuse check of PromptCycleGroupKeys, no second way to read a key) and whether
+		// free "Cycle group N"), its keys (the drawn dialog's boxes; refuse is the presenter's message check of a key) and whether
 		// it resumes where it left off. memberCount is how many dropped characters it starts with (0 for the button). nameProblem says why a
 		// typed name can't be the group's (null: it can), and the window keeps asking until the name passes. Null: cancelled, and no group is
 		// made drawnRefusal is the same check as the drawn dialog of page 04 says it (B9): why a key can't be in a box, in the approved rows,

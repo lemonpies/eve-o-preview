@@ -8,7 +8,7 @@ using EveOPreview.Configuration.Implementation;
 namespace EveOPreview.View
 {
 	// The route into page 04 (no window since B62 made the Cycle groups window the page; the route keeps the window's name), the selected
-	// group and the question of a new group's keys (the wizard asks it)
+	// group
 	public partial class MainForm
 	{
 		private int _selectedCycleGroupIndex = -1;
@@ -29,17 +29,6 @@ namespace EveOPreview.View
 				// the hit's mark shows, as a focus the keyboard moved (MainForm.Search.cs)
 				this._cycleGroupsCanvas.KeyboardUsed();
 				this._cycleGroupsCanvas.FocusElement(target);
-			}
-		}
-
-		// the keys of a new cycle group, asked right after its name (CycleGroupKeysDialog), modal. A test runs the window through
-		// ModalDialogSeam and never shows it. A window that is not shown at all (the settings window is closing) answers Skip
-		public CycleGroupKeysChoice PromptCycleGroupKeys(string groupName, Func<bool, Keys, Keys, bool> refuse)
-		{
-			using (CycleGroupKeysDialog dialog = new CycleGroupKeysDialog(this, groupName, refuse))
-			{
-				this.ThemeSettingsPopup(dialog);
-				return dialog.ChoiceFor(this.ShowModalDialog(dialog));
 			}
 		}
 	}

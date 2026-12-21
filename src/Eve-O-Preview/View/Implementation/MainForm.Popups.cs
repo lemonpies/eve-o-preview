@@ -12,9 +12,8 @@ using EveOPreview.View.Windowless.Pages;
 
 namespace EveOPreview.View
 {
-	// What the small windows on top of the settings window share (SettingsPopup: the "Other…" window of a character and the Cores… and
-	// Login screens… windows of the Characters page, plus modal prompts and editors): their theme fallback and how they are run, with
-	// the search's focus request for a setting inside one of them
+	// What the small windows on top of the settings window share (modal prompts and editors): their theme fallback and how they are run,
+	// with the search's focus for a setting inside one of them
 	public partial class MainForm : ICommonDialogHost
 	{
 		private readonly List<Form> _openPopups = new List<Form>();
@@ -24,11 +23,6 @@ namespace EveOPreview.View
 		// Test seam for Win32 CommonDialogs (ColorDialog, FontDialog, OpenFileDialog, SaveFileDialog, FolderBrowserDialog)
 		internal Func<CommonDialog, DialogResult> CommonDialogSeam = null;
 		internal int OpenCommonDialogCount => this._openCommonDialogs.Count;
-		// The windows the open common dialogs are shown over (a test reads it from inside CommonDialogSeam)
-		internal IReadOnlyList<IWin32Window> OpenCommonDialogOwners => this._openCommonDialogs;
-
-		// The currently open modal prompt or popup (most recently opened), or null
-		internal DialogBase OpenModalPrompt => this._openPopups.OfType<DialogBase>().LastOrDefault();
 
 		// A window modal over the settings window (the setup wizard, a dialog, prompt or common dialog of it, an engine dialog shown with
 		// DialogWindow.ShowOver): a profile switch from the tray menu or a profile hotkey waits until it is closed
@@ -52,11 +46,6 @@ namespace EveOPreview.View
 				this.ApplyLightFallbackTheme(popup);
 			}
 		}
-
-		// The control the search last asked a popup to focus, by name: the request itself is cleared when the popup is disposed, so the
-		// main window keeps nothing of a closed popup
-		private string _searchPopupFocusName;
-		internal string SearchFocusRequestName => this._searchFocusRequest?.Name ?? this._searchPopupFocusName;
 
 		// Runs an action that opens a modal prompt or dialog on the next message-loop turn when the settings window is shown,
 		// so a UI Automation InvokePattern.Invoke() on the control that triggered it returns before ShowDialog enters its modal
@@ -279,79 +268,8 @@ namespace EveOPreview.View
 				ProfilesPage.Row("9ce3bd4224", language), icon), window);
 		}
 
-		// A modal Yes/No confirmation dialog in the settings window's theme (replaces MessageBox.Show for confirmations)
-		internal DialogBase BuildConfirmDialog(string message, string title, bool defaultNo = false)
-		{
-			string body = message ?? string.Empty;
-			int textHeight = Math.Max(40, TextRenderer.MeasureText(body, MainForm.BodyFont, new Size(356, int.MaxValue), TextFormatFlags.WordBreak).Height + 8);
-			int buttonTop = 14 + textHeight + 12;
-			DialogBase dialog = this.CreateDialog(title, new Size(380, buttonTop + 40));
-
-			Label label = new Label
-			{
-				Name = "PromptMessageLabel",
-				Text = body,
-				Location = new Point(12, 14),
-				Size = new Size(356, textHeight),
-				AutoSize = false
-			};
-			Button yesButton = new Button
-			{
-				Name = "YesButton",
-				Text = LocalizationExtensions.GetString("MainForm.DialogYesButton", "Yes"),
-				DialogResult = DialogResult.Yes,
-				Location = new Point(380 - 166, buttonTop),
-				Size = new Size(75, 26)
-			};
-			Button noButton = new Button
-			{
-				Name = "NoButton",
-				Text = LocalizationExtensions.GetString("MainForm.DialogNoButton", "No"),
-				DialogResult = DialogResult.No,
-				Location = new Point(380 - 87, buttonTop),
-				Size = new Size(75, 26)
-			};
-
-			dialog.Controls.Add(label);
-			dialog.Controls.Add(yesButton);
-			dialog.Controls.Add(noButton);
-			dialog.AcceptButton = defaultNo ? noButton : yesButton;
-			dialog.CancelButton = noButton;
-			if (defaultNo)
-			{
-				dialog.Shown += (s, e) => noButton.Focus();
-			}
-
-			dialog.ResumeLayout(false);
-			dialog.PerformLayout();
-
-			this.StyleSettingsPopup(dialog);
-			this.ThemeSettingsPopup(dialog);
-			return dialog;
-		}
-
-		internal Func<string, string, bool, bool?> ConfirmDialogSeam = null;
-
-		internal bool ShowConfirmDialog(string message, string title, bool defaultNo = false)
-		{
-			if (this.ConfirmDialogSeam != null)
-			{
-				bool? seamResult = this.ConfirmDialogSeam(message, title, defaultNo);
-				if (seamResult.HasValue)
-				{
-					return seamResult.Value;
-				}
-			}
-
-			using (DialogBase dialog = this.BuildConfirmDialog(message, title, defaultNo))
-			{
-				return this.ShowModalDialog(dialog) == DialogResult.Yes;
-			}
-		}
-
 		// Shows the window modally on top of the settings window, or hands it to the test seam in place of that, and disposes it when
-		// it closes. The search wants a control of it focused: the request is noted at once (an unshown window cannot give a control
-		// the focus, so the tests read the request, as for a page) and carried out when the window is shown
+		// it closes. The search wants a control of it focused: carried out when the window is shown
 		internal void RunPopup(DialogBase popup, Action<DialogBase> seam, string focusControl)
 		{
 			this.NoteSearchFocus(popup, focusControl);
@@ -397,7 +315,7 @@ namespace EveOPreview.View
 			}
 		}
 
-		// The search wants a control of the popup focused: the request is noted at once and carried out when the popup is shown
+		// The search wants a control of the popup focused: carried out when the popup is shown
 		internal void NoteSearchFocus(DialogBase popup, string focusControl)
 		{
 			if (focusControl == null)
@@ -409,15 +327,6 @@ namespace EveOPreview.View
 			if (found.Length > 0)
 			{
 				Control target = MainForm.SearchFocusTarget(found[0]);
-				this._searchFocusRequest = target;
-				this._searchPopupFocusName = target.Name;
-				popup.Disposed += (sender, e) =>
-				{
-					if (ReferenceEquals(this._searchFocusRequest, target))
-					{
-						this._searchFocusRequest = null;
-					}
-				};
 				popup.Shown += (sender, e) => MainForm.FocusForSearch(target);
 			}
 		}

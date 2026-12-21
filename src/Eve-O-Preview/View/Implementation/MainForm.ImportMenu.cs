@@ -12,7 +12,7 @@ namespace EveOPreview.View
 {
 	public partial class MainForm
 	{
-		// The import's view members kept from the old Profiles page: a file or a folder is picked here, and the Import Configuration window
+		// The import's view members kept from the old Profiles page: a file is picked here, and the Import Configuration window
 		// opens here
 
 		// 06-1: one profile was imported; Yes (primary) activates it. The drawn question (README section 6) with its approved rows
@@ -39,15 +39,6 @@ namespace EveOPreview.View
 				dialog.Filter = "EVE-O Preview config (*.json)|*.json|EVE-X-Preview (*.json)|EVE-X-Preview.json|EVE MultiPreview (*.json)|EVE MultiPreview.json|EVE-APM Preview (*.ini)|*.ini|All files (*.*)|*.*";
 				dialog.CheckFileExists = true;
 				return (this.ShowCommonDialog(dialog, owner) == DialogResult.OK) ? dialog.FileName : null;
-			}
-		}
-
-		public string PromptImportFolder()
-		{
-			using (FolderBrowserDialog dialog = new FolderBrowserDialog())
-			{
-				dialog.Description = this.TabText("ProfilesTabPage", "ImportFolderTitle", "Select a folder containing profiles (such as an EVE-APM profiles folder)");
-				return (this.ShowCommonDialog(dialog) == DialogResult.OK) ? dialog.SelectedPath : null;
 			}
 		}
 

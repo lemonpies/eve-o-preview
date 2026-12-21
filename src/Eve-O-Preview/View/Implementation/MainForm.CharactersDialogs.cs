@@ -333,22 +333,12 @@ namespace EveOPreview.View
 
 		// ------------------------------------------------------------------ a new cycle group
 
-		// Page 04's New asks the drawn dialog (B5-B10), on the Cycle groups item and on the setup wizard's Step 3; a group made from elsewhere
-		// keeps the keys window with a name box
+		// Page 04's New asks the drawn dialog (B5-B10), on the Cycle groups item and on the setup wizard's Step 3: the only way a new group
+		// is asked for (NewCycleGroupFromPage), so the old keys window with a name box went
 		public NewCycleGroupChoice PromptNewCycleGroup(string genericName, int memberCount, Func<bool, Keys, Keys, bool> refuse, Func<string, string> nameProblem,
 			Func<bool, Keys, Keys, HotkeyRefusal> drawnRefusal = null)
 		{
-			if (this._newCycleGroupFromPage)
-			{
-				return this.PromptDrawnNewCycleGroup(genericName, nameProblem, drawnRefusal);
-			}
-
-			NewCycleGroupQuestion question = new NewCycleGroupQuestion(genericName, memberCount, nameProblem);
-			using (CycleGroupKeysDialog dialog = new CycleGroupKeysDialog(this, genericName, refuse, question))
-			{
-				this.ThemeSettingsPopup(dialog);
-				return dialog.NewGroupChoiceFor(this.ShowModalDialog(dialog));
-			}
+			return this.PromptDrawnNewCycleGroup(genericName, nameProblem, drawnRefusal);
 		}
 	}
 }
