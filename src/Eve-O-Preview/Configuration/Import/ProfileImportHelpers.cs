@@ -153,6 +153,12 @@ namespace EveOPreview.Configuration.Import
 		internal const float MinImportedFontSize = 6f;
 		internal const float MaxImportedFontSize = 72f;
 
+		// An EVE-APM flag written as "1" or "true" (in any case); anything else is off
+		internal static bool IsTrue(string flag)
+		{
+			return (flag == "1") || string.Equals(flag, "true", StringComparison.OrdinalIgnoreCase);
+		}
+
 		// The size of an imported label font that gives none the importer can use (every shape's default)
 		internal const float DefaultImportedFontSize = 12f;
 

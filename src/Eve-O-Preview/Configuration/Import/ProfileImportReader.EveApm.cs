@@ -753,7 +753,7 @@ namespace EveOPreview.Configuration.Import
 				if (parts.Length > 4 && !string.IsNullOrWhiteSpace(parts[4]))
 				{
 					string nl = parts[4].Trim();
-					if (string.Equals(nl, "true", StringComparison.OrdinalIgnoreCase) || nl == "1")
+					if (ProfileImportHelpers.IsTrue(nl))
 					{
 						dropped.Add(new ProfileImportEntry(ProfileImportSection.CycleAndHotkeys, $"{groupName}.noLoop", ImportEntryKind.Dropped, nl, null, "not supported", "non-looping cycle groups not supported"));
 					}

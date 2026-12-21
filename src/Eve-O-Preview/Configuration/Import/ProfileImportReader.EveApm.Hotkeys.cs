@@ -26,9 +26,7 @@ namespace EveOPreview.Configuration.Import
 				return false;
 			}
 
-			string enabledStr = parts[0].Trim();
-			bool isEnabled = enabledStr == "1" || string.Equals(enabledStr, "true", StringComparison.OrdinalIgnoreCase);
-			if (!isEnabled)
+			if (!ProfileImportHelpers.IsTrue(parts[0].Trim()))
 			{
 				refusal = "hotkey is disabled";
 				return false;
@@ -40,9 +38,9 @@ namespace EveOPreview.Configuration.Import
 				return false;
 			}
 
-			bool ctrl = parts[2].Trim() == "1" || string.Equals(parts[2].Trim(), "true", StringComparison.OrdinalIgnoreCase);
-			bool alt = parts[3].Trim() == "1" || string.Equals(parts[3].Trim(), "true", StringComparison.OrdinalIgnoreCase);
-			bool shift = parts[4].Trim() == "1" || string.Equals(parts[4].Trim(), "true", StringComparison.OrdinalIgnoreCase);
+			bool ctrl = ProfileImportHelpers.IsTrue(parts[2].Trim());
+			bool alt = ProfileImportHelpers.IsTrue(parts[3].Trim());
+			bool shift = ProfileImportHelpers.IsTrue(parts[4].Trim());
 
 			Keys baseKey = (Keys)vk;
 
