@@ -78,6 +78,13 @@ namespace EveOPreview.View.Windowless.Pages
 				this.ShowStates();
 			};
 			this._raiseActiveCheckBox.CheckedChanged += (sender, e) => this.ShowStates();
+
+			// the four key boxes named for a screen reader by the labels beside them, 01's rows, as the General page names its own (README 6)
+			KeyBoxElement[] boxes = { this._minimizeAllHotkeyKeyBox, this._refreshAllHotkeyKeyBox, this._hideAllPreviewsHotkeyKeyBox, this._toggleHotkeysHotkeyKeyBox };
+			for (int i = 0; i < boxes.Length; i++)
+			{
+				boxes[i].ScreenReaderName = GeneralPage.LabelIn((ViewHotkeyList)i, this.Canvas.Language);
+			}
 		}
 	}
 }

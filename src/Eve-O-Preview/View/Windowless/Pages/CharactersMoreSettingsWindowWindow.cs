@@ -198,6 +198,7 @@ namespace EveOPreview.View.Windowless.Pages
 			}
 
 			this.WireControls();
+			this.NameControls();
 
 			// The words of a greyed line (Preview Mode's Colour and File rows, an unticked override row) in the colour 03 draws a greyed check
 			// box's words in (its specimen's .cb.dis span), shown while the line is greyed

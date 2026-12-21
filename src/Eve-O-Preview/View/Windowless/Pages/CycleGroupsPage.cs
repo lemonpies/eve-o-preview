@@ -414,6 +414,7 @@ namespace EveOPreview.View.Windowless.Pages
 			// The key boxes' lines, put hidden under each box's row as 01 puts them (G30; 01's hk-err-row, 4 px under the box, in the field column)
 			this.AttachKeyLine(this._forwardKeyKeyBox, "fpair#1");
 			this.AttachKeyLine(this._backwardKeyKeyBox, "fpair#2");
+			this.NameFixedControls();
 
 			// Add to group: the rows a search or Hide already in group leaves (B55, B56); a row's + adds (B52), a member's row has no button
 			this._searchTextField.ValueChanged += (sender, e) => this.ShowSources();
@@ -429,8 +430,10 @@ namespace EveOPreview.View.Windowless.Pages
 			this._sourcesList.SelectionChanged += (sender, e) => this.Raise(() => this.SourceSelected?.Invoke(this.SelectedSource));
 
 			// The Members rows move by drag inside the table (B45, L35), and take a row dragged from Add to group (B57, L45), which joins the
-			// group as + adds it (00 draws the table as the target, no place in it: .tbox.drop-active); .1
+			// group as + adds it (00 draws the table as the target, no place in it: .tbox.drop-active); .1. The table is one Tab stop whose
+			// arrows select a row, so Alt+Up / Alt+Down move a member from the keyboard too (B72)
 			this.Members.ReorderByDrag = true;
+			this.Members.KeyboardSelect = true;
 			this.Members.TakesFrom = this._sourcesList;
 			this.Members.RowMoved += (sender, moved) =>
 			{
@@ -581,6 +584,8 @@ namespace EveOPreview.View.Windowless.Pages
 				this._moveGroupUpButton.Enabled = !none && index > 0;
 				this._moveGroupDownButton.Enabled = !none && index < this.Entries.Count - 1;
 			}
+
+			this.NameMoveButtons(selected);
 
 			this._duplicateButton.Enabled = !none;
 			this._deleteButton.Enabled = !none;
@@ -780,6 +785,7 @@ namespace EveOPreview.View.Windowless.Pages
 					continue;
 				}
 
+				buttons[0].ScreenReaderName = this.RemoveNameOf(shown);
 				this.WireOnce(buttons[0], () => this.Raise(() => this.MemberRemoved?.Invoke(title)));
 			}
 		}
@@ -877,6 +883,7 @@ namespace EveOPreview.View.Windowless.Pages
 			{
 				// B58: with no group selected the rows are greyed and act on nothing
 				button.Enabled = groupSelected;
+				button.ScreenReaderName = this.AddNameOf(client.Name);
 				string title = client.Title;
 				button.Clicked += (sender, e) => this.Raise(() => this.MemberAdded?.Invoke(title));
 				// Enter or a double click on the row acts as its button (B68: Space and Enter act)

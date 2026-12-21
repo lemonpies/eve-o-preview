@@ -126,6 +126,13 @@ namespace EveOPreview.View.Windowless
 			return element.Children.Where(c => c.IsShown).ToList();
 		}
 
+		// The element a screen reader is told has the focus: the focused element, or the side menu's item its focus mark stands on (the arrows
+		// move the mark within the menu, which keeps the canvas's focus: SideMenuElement.Arrow)
+		internal static Element AccessibleFocusOf(Element focused)
+		{
+			return focused is SideMenuElement menu && menu.FocusedItem != null ? menu.FocusedItem : focused;
+		}
+
 		private void FocusMoved()
 		{
 			if (this.IsHandleCreated)
@@ -222,7 +229,7 @@ namespace EveOPreview.View.Windowless
 
 			public override AccessibleObject GetFocused()
 			{
-				return this._canvas.FocusedElement != null ? this._canvas.AccessibleOf(this._canvas.FocusedElement) : base.GetFocused();
+				return this._canvas.FocusedElement != null ? this._canvas.AccessibleOf(Canvas.AccessibleFocusOf(this._canvas.FocusedElement)) : base.GetFocused();
 			}
 
 			public override AccessibleObject HitTest(int x, int y)
@@ -312,7 +319,13 @@ namespace EveOPreview.View.Windowless
 
 			public override AccessibleObject GetFocused()
 			{
-				return this.Element.State.HasFlag(ElementStates.Focused) ? this : null;
+				if (!this.Element.State.HasFlag(ElementStates.Focused))
+				{
+					return null;
+				}
+
+				Element focus = Canvas.AccessibleFocusOf(this.Element);
+				return ReferenceEquals(focus, this.Element) ? this : this._canvas.AccessibleOf(focus);
 			}
 
 			public override AccessibleObject Navigate(AccessibleNavigation navdir)

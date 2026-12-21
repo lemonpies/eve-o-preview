@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
+using System.Windows.Forms;
 using EveOPreview.Configuration;
 using EveOPreview.Configuration.Implementation;
 using EveOPreview.View.Windowless;
@@ -278,9 +279,16 @@ namespace EveOPreview.View
 		}
 
 		// D45b (item 30): while the Intel item is shown and its laid-out view is taller than the window (a refusal line), the window grows to
-		// the view's height, at most 672 px logical; no scroll bar, window-sizes.tsv unchanged
+		// the view's height, at most 672 px logical; no scroll bar, window-sizes.tsv unchanged. Only while the window is shown in the normal
+		// state: shown from the tray, it builds the page while still minimized, and a size set then (from the minimized window's tiny client
+		// area) is the size it restores to, over the player's; the resize pass after the restore fits it
 		private void FitIntelHeight()
 		{
+			if (this.WindowState != FormWindowState.Normal || !this.Visible)
+			{
+				return;
+			}
+
 			if (this._intelView == null || this._shownMenuItem != SettingsShell.IntelItem || this._intelCanvas.LayoutResult == null)
 			{
 				return;

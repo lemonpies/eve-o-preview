@@ -55,6 +55,15 @@ namespace EveOPreview.View.Windowless
 
 		public override bool TakesPointer => this._table.Selectable || this.Tick != null || this.Draggable;
 
+		/// <summary>The table's one Tab stop where it takes the keyboard (TableRows.KeyboardSelect): its selected row, else its first row.</summary>
+		public override bool Focusable => this._table.IsKeyboardRow(this.Key);
+
+		/// <summary>Up, Down, Home and End select the row that way, which takes the focus (TableRows.KeyboardSelect).</summary>
+		public override bool Arrow(System.Windows.Forms.Keys key)
+		{
+			return this._table.ArrowFrom(key);
+		}
+
 		/// <summary>The row is drawn from the table's alternate row (its hover and pressed looks are the alternate row's).</summary>
 		internal bool Alternate { get; set; }
 

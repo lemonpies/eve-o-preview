@@ -185,6 +185,8 @@ namespace EveOPreview.View
 				case CycleGroupsPage groups:
 					this._wizardGroups = groups;
 					this.BindCycleGroupsPage(groups);
+					// a refusal or held line under a key box came or went: the step lays its rows out again, as the Cycle groups item does
+					groups.LinesChanged = () => this._wizard?.Canvas.LayOut();
 					this.ShowCycleGroupsPage();
 					break;
 				case SetupWizardSwitchingPage switching:

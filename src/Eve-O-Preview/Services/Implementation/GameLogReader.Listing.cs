@@ -19,6 +19,10 @@ namespace EveOPreview.Services.Implementation
 		// carry a time a little before it
 		public static readonly TimeSpan CreationMargin = TimeSpan.FromSeconds(2);
 
+		// A folder the listings find missing this many times in a row is gone (the player renamed or deleted it): its files are dropped
+		// and its watch stops, as a watch follows a renamed folder, so the folder EVE makes again is watched anew (sweep 2, perf L1)
+		public const int FolderGoneListings = 3;
+
 		// As DirectoryInfo.EnumerateFiles listed before: hidden and system files too, no subfolder, and a folder that can't be read is
 		// an error, not an empty listing
 		private static readonly EnumerationOptions ListingOptions = new EnumerationOptions
@@ -41,6 +45,8 @@ namespace EveOPreview.Services.Implementation
 			public FileSystemWatcher Watcher;
 			// Set on the watch's own thread when it broke (its buffer ran over, or the folder went): the next listing makes a new one
 			public volatile bool WatchBroken;
+			// The listings in a row that found the folder missing (FolderGoneListings)
+			public int Missing;
 		}
 
 		// A file of the window as its directory entry gives it
@@ -127,10 +133,18 @@ namespace EveOPreview.Services.Implementation
 				if (!directory.Exists)
 				{
 					// Exists is false on any error too, not only for a folder that is gone (a drive that drops for one listing, a denied
-					// access): what is known of it stays, or its files would come back as new and be read from their start
+					// access): what is known of it stays, or its files would come back as new and be read from their start. Missing
+					// FolderGoneListings times in a row, the folder is gone: its files and its watch go (DropFolder)
+					folder.Missing++;
+					if (folder.Missing >= GameLogReader.FolderGoneListings)
+					{
+						this.DropFolder(folder);
+					}
+
 					return;
 				}
 
+				folder.Missing = 0;
 				this._folderFound = true;
 				// Watched before it is listed: a file created during the listing asks for the next one, so none falls between the two
 				this.Watch(folder);
@@ -155,6 +169,19 @@ namespace EveOPreview.Services.Implementation
 			{
 				this._files.Remove(gone.Path);
 			}
+		}
+
+		// A folder gone (renamed or deleted, FolderGoneListings): the files it held are dropped, and its watch, which would go on watching
+		// the renamed folder, stops; the folder EVE makes again is watched from its first listing (Watch), and a file there that was
+		// created before the folder's last listing gets a tail read, as any file new to the reader
+		private void DropFolder(LogFolder folder)
+		{
+			foreach (LogFile gone in this._files.Values.Where(file => file.IsLocal == folder.IsLocal).ToList())
+			{
+				this._files.Remove(gone.Path);
+			}
+
+			GameLogReader.StopWatching(folder);
 		}
 
 		private FileSystemEnumerable<ListedFile> RecentFiles(LogFolder folder, DateTime limit)
