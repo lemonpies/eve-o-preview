@@ -31,6 +31,14 @@ namespace EveOPreview.View.Windowless
 			Palette.Changed += this.PaletteChanged;
 		}
 
+		// A non-activating popup's canvas (DropDownPopup, SearchResultsPopup, a tray submenu): never takes WinForms selection or OS focus
+		// on mouse-down, so clicking a row cannot deactivate its owner window and close the popup before MouseUp chooses the row
+		internal void DisableSelect()
+		{
+			this.SetStyle(ControlStyles.Selectable, false);
+			this.TabStop = false;
+		}
+
 		/// <summary>The window's element tree: a page adds its elements here.</summary>
 		public Element Root => this._root;
 

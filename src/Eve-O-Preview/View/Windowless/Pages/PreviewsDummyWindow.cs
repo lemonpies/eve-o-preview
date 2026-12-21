@@ -47,6 +47,9 @@ namespace EveOPreview.View.Windowless.Pages
 		// The symbols in the symbol block, by the chip whose symbol each is, and each one's key in the build
 		private readonly Dictionary<string, Element> _symbols = new Dictionary<string, Element>();
 		private readonly Dictionary<string, string> _symbolKeys = new Dictionary<string, string>(StringComparer.Ordinal);
+		// Original (100%) recorded box/spec sizes for each marker slot node by key so repeated size-slider edits never drift
+		private readonly Dictionary<string, (float[] Box, string SpecW, string SpecH)> _baseMarkerNodes = new Dictionary<string, (float[], string, string)>(StringComparer.Ordinal);
+		private int _markerSizePercent = OverlayLayout.DefaultSizePercent;
 		private NineCellElement _canvas;
 		private ElementData _block;
 		private Element _placeholder;
@@ -94,6 +97,130 @@ namespace EveOPreview.View.Windowless.Pages
 			}
 
 			return null;
+		}
+
+		/// <summary>Scales the Dummy preview's status marker symbols to the given size percentage (50–200%).</summary>
+		internal void SetMarkerSizePercent(int percent)
+		{
+			int clamped = Math.Max(OverlayLayout.MinSizePercent, Math.Min(OverlayLayout.MaxSizePercent, percent));
+			this._markerSizePercent = clamped;
+			this.ApplyMarkerScale();
+		}
+
+		/// <summary>Updates a Dummy preview label's live font, colour, outline colour and outline size, resizing its box to fit.</summary>
+		internal void SetLabelLook(string partName, Font font, Color fore, Color outline, int outlineSize)
+		{
+			if (font == null || !this.Built.Elements.TryGetValue(partName, out Element element) || !(element is LabelElement label))
+			{
+				return;
+			}
+
+			label.OverlayLook = new LabelElement.LabelOverlayLook(font, fore, outline, outlineSize);
+			ViewData view = this.EnsureOwnLayoutView();
+			ElementData node = view?.Elements.FirstOrDefault(e => e.Key == partName);
+			if (node != null && !string.IsNullOrEmpty(label.Text))
+			{
+				float sizePx = Math.Max(1f, font.SizeInPoints * (96f / 72f));
+				using (Font measure = new Font(font.FontFamily, sizePx, font.Style, GraphicsUnit.Pixel))
+				{
+					float padX = (node.Pad != null && node.Pad.Length >= 4) ? node.Pad[1] + node.Pad[3] : 8f;
+					float padY = (node.Pad != null && node.Pad.Length >= 4) ? node.Pad[0] + node.Pad[2] : 4f;
+					float edge = Math.Max(0, outlineSize) * 2f;
+					float w = (float)Math.Ceiling(MockupText.Width(label.Text, measure) + padX + edge + 2f);
+					float h = (float)Math.Ceiling(Math.Max(measure.GetHeight(96f), sizePx * 1.25f) + padY + edge);
+					RectangleF box = node.Box;
+					node.BoxValues = new[] { box.X, box.Y, w, h };
+					node.SpecW = PreviewsDummyWindow.PxOf(w);
+					node.SpecH = PreviewsDummyWindow.PxOf(h);
+				}
+
+				this.Canvas.UseLayout(view, this.Canvas.LayoutTexts, this.Built.Links);
+			}
+			else
+			{
+				this.Canvas.LayOut();
+			}
+
+			label.Invalidate();
+		}
+
+		// Gives this Dummy canvas its own mutable copy of the layout view so live size edits never touch the shared LayoutData record
+		private ViewData EnsureOwnLayoutView()
+		{
+			ViewData current = this.Canvas.LayoutView;
+			if (current == null)
+			{
+				return null;
+			}
+
+			if (ReferenceEquals(current, this.View))
+			{
+				ViewData copy = ViewStates.Copy(current);
+				copy.Root.Link(null);
+				this.Canvas.UseLayout(copy, this.Canvas.LayoutTexts, this.Built.Links);
+				return copy;
+			}
+
+			return current;
+		}
+
+		// Scales every marker slot in the symbol block (and its inner icon) from its recorded 100% size by _markerSizePercent
+		private void ApplyMarkerScale()
+		{
+			if (this._block == null)
+			{
+				return;
+			}
+
+			ViewData view = this.EnsureOwnLayoutView();
+			ElementData block = view?.Elements.FirstOrDefault(e => e.Key == this._block.Key);
+			if (block == null)
+			{
+				return;
+			}
+
+			float scale = this._markerSizePercent / 100f;
+			foreach (ElementData slot in block.Children)
+			{
+				if (slot.Kind != nameof(ElementKind.MarkerSlot))
+				{
+					continue;
+				}
+
+				if (!this._baseMarkerNodes.TryGetValue(slot.Key, out (float[] Box, string SpecW, string SpecH) slotBase))
+				{
+					RectangleF sb = slot.Box;
+					slotBase = (new[] { sb.X, sb.Y, sb.Width, sb.Height }, slot.SpecW, slot.SpecH);
+					this._baseMarkerNodes[slot.Key] = slotBase;
+				}
+
+				float baseLeft = slotBase.Box[0];
+				float baseTop = slotBase.Box[1];
+				foreach (ElementData node in slot.Descendants())
+				{
+					if (!this._baseMarkerNodes.TryGetValue(node.Key, out (float[] Box, string SpecW, string SpecH) nodeBase))
+					{
+						RectangleF nb = node.Box;
+						nodeBase = (new[] { nb.X, nb.Y, nb.Width, nb.Height }, node.SpecW, node.SpecH);
+						this._baseMarkerNodes[node.Key] = nodeBase;
+					}
+
+					float w = nodeBase.Box[2] * scale;
+					float h = nodeBase.Box[3] * scale;
+					node.BoxValues = new[] { baseLeft + ((nodeBase.Box[0] - baseLeft) * scale), baseTop + ((nodeBase.Box[1] - baseTop) * scale), w, h };
+					if (ReferenceEquals(node, slot) || node.Kind == nameof(ElementKind.Icon) || ElementData.Px(nodeBase.SpecW).HasValue)
+					{
+						node.SpecW = PreviewsDummyWindow.PxOf(w);
+					}
+
+					if (ReferenceEquals(node, slot) || node.Kind == nameof(ElementKind.Icon) || ElementData.Px(nodeBase.SpecH).HasValue)
+					{
+						node.SpecH = PreviewsDummyWindow.PxOf(h);
+					}
+				}
+			}
+
+			this.Canvas.UseLayout(view, this.Canvas.LayoutTexts, this.Built.Links);
 		}
 
 		/// <summary>
@@ -267,6 +394,7 @@ namespace EveOPreview.View.Windowless.Pages
 			Element made = PageFromData.Attach(this.Canvas, this.Built, donor, this._block.Key, after);
 			this._symbols[chip] = made;
 			this._symbolKeys[chip] = this.Built.Elements.First(e => ReferenceEquals(e.Value, made)).Key;
+			this.ApplyMarkerScale();
 		}
 
 		// The slot a chip's symbol is put in the block as: a Dummy view's drawn slot of that symbol, else Tab 2's slot of its status scaled to

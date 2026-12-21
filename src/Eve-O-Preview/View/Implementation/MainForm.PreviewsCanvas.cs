@@ -276,6 +276,7 @@ namespace EveOPreview.View
 		{
 			dummy.BleedLookOf = this.DummyBleedLookOf;
 			dummy.ShowCycleMark();
+			this.ShowDummyLooks(dummy);
 			this.ShowDummyPlaces(dummy);
 			this.ShowDummyParts(dummy);
 			dummy.ShowChips();
@@ -294,8 +295,23 @@ namespace EveOPreview.View
 		{
 			foreach (PreviewsDummyWindow dummy in this.OpenDummies)
 			{
+				this.ShowDummyLooks(dummy);
 				this.ShowDummyParts(dummy);
 			}
+		}
+
+		// Live status marker size and label font/colour/outline on an open Dummy preview
+		private void ShowDummyLooks(PreviewsDummyWindow dummy)
+		{
+			if (dummy == null)
+			{
+				return;
+			}
+
+			dummy.SetMarkerSizePercent(this._gameLogChoices.IconSizePercent);
+			dummy.SetLabelLook(MainForm.DummyNamePart, this._overlayLabel.Font, this._overlayLabel.Fore, this._overlayLabel.Outline, this._overlayLabel.OutlineSize);
+			dummy.SetLabelLook(MainForm.DummyLabelPart, this._clientLabel.Font, this._clientLabel.Fore, this._clientLabel.Outline, this._clientLabel.OutlineSize);
+			dummy.SetLabelLook(MainForm.DummySystemPart, this._systemNameLabel.Font, this._systemNameLabel.Fore, this._systemNameLabel.Outline, this._systemNameLabel.OutlineSize);
 		}
 
 		private void ShowDummyParts(PreviewsDummyWindow dummy)

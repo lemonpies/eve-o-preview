@@ -260,11 +260,11 @@ namespace EveOPreview.View.Windowless
 			this._canvas = new Canvas
 			{
 				Dock = DockStyle.Fill,
-				TabStop = false,
 				Language = from?.Language ?? EngineFonts.CurrentLanguage,
 				Palette = from?.Palette,
 				Background = Token.PopupShadow,
 			};
+			this._canvas.DisableSelect();
 			float scale = from?.EngineScale ?? 1f;
 			if (from?.GivenScale is float given)
 			{
@@ -308,6 +308,17 @@ namespace EveOPreview.View.Windowless
 				parameters.ExStyle |= (int)(InteropConstants.WS_EX_TOOLWINDOW | InteropConstants.WS_EX_NOACTIVATE);
 				return parameters;
 			}
+		}
+
+		protected override void WndProc(ref Message m)
+		{
+			if (m.Msg == InteropConstants.WM_MOUSEACTIVATE)
+			{
+				m.Result = (IntPtr)InteropConstants.MA_NOACTIVATE;
+				return;
+			}
+
+			base.WndProc(ref m);
 		}
 
 		internal void Select(int index)

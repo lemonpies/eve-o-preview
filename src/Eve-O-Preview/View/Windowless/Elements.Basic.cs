@@ -370,6 +370,29 @@ namespace EveOPreview.View.Windowless
 
 		public bool BoxDashed { get; set; }
 
+		/// <summary>Live overlay font, colour and outline for a Dummy preview label.</summary>
+		internal readonly struct LabelOverlayLook
+		{
+			internal LabelOverlayLook(Font font, Color fore, Color outline, int outlineSize)
+			{
+				this.Font = font;
+				this.Fore = fore;
+				this.Outline = outline;
+				this.OutlineSize = outlineSize;
+			}
+
+			internal Font Font { get; }
+			internal Color Fore { get; }
+			internal Color Outline { get; }
+			internal int OutlineSize { get; }
+		}
+
+		/// <summary>
+		/// Live overlay styling for a Dummy preview label (font family/size/style, text colour, outline colour and thickness); null for every
+		/// standard mockup label so its recorded font role and palette tokens paint unchanged
+		/// </summary>
+		internal LabelOverlayLook? OverlayLook { get; set; }
+
 		/// <summary>
 		/// The 1 px outline round the text (CSS text-shadow: -1px 0, 1px 0, 0 -1px, 0 1px in one colour; 02's .dprev-lbl, the record's
 		/// tokens.outline), or null: none. The text is drawn in it at the four offsets, then itself over them
@@ -528,6 +551,12 @@ namespace EveOPreview.View.Windowless
 		// The text with its outline (null: none) under it, in its colour or another (text), the laid-out lines given (null: its own)
 		private void PaintTexts(PaintContext context, Ink? text, Ink? outline, IReadOnlyList<Layout.LayoutLine> lines)
 		{
+			if (this.OverlayLook is LabelOverlayLook live && live.Font != null && !string.IsNullOrEmpty(this.Text))
+			{
+				this.PaintOverlayLook(context, live, text);
+				return;
+			}
+
 			if (outline.HasValue)
 			{
 				int px = context.Px(1f);
@@ -541,6 +570,30 @@ namespace EveOPreview.View.Windowless
 			}
 
 			this.PaintText(context, text, lines);
+		}
+
+		// A Dummy preview label painted in its live overlay font, colour and outline thickness (centred in its box so it scales cleanly)
+		private void PaintOverlayLook(PaintContext context, LabelOverlayLook live, Ink? over)
+		{
+			float sizePx = Math.Max(1f, live.Font.SizeInPoints * (96f / 72f) * context.Scale);
+			using (Font font = new Font(live.Font.FontFamily, sizePx, live.Font.Style, GraphicsUnit.Pixel))
+			{
+				float line = Math.Max(sizePx * this.LineFactor, font.GetHeight(96f));
+				float width = MockupText.Width(this.Text, font);
+				float left = (this.Bounds.Left * context.Scale) + Math.Max(0f, ((this.Bounds.Width * context.Scale) - width) / 2f);
+				float top = (this.Bounds.Top * context.Scale) + (((this.Bounds.Height * context.Scale) - line) / 2f);
+				if (!over.HasValue && live.OutlineSize > 0)
+				{
+					int px = Math.Max(1, context.Px(live.OutlineSize));
+					foreach (Point offset in new[] { new Point(-px, 0), new Point(px, 0), new Point(0, -px), new Point(0, px), new Point(-px, -px), new Point(px, -px), new Point(-px, px), new Point(px, px) })
+					{
+						MockupText.DrawLine(context.Graphics, this.Text, font, live.Outline, left + offset.X, top + offset.Y, line, 0f);
+					}
+				}
+
+				Color fore = over.HasValue ? context.Palette[over.Value] : live.Fore;
+				MockupText.DrawLine(context.Graphics, this.Text, font, fore, left, top, line, 0f);
+			}
 		}
 
 		// The laid-out lines with only the runs that pass, each line's top and height and each run's place kept
