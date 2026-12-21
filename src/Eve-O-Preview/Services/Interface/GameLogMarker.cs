@@ -38,7 +38,10 @@ namespace EveOPreview.Services
 		// warp instead (GameLogWarpPairing)
 		EcmJammed,
 		FleetWarp,
-		FleetRegroup
+		FleetRegroup,
+		// The cycle group mark of a preview left out of its cycle group: no line of the log, the preview itself hands it (the overlay adds it
+		// to its row), a symbol only, ranked by its place in the Status markers list
+		CycleGroup
 	}
 
 	// The tick boxes of design 4.1. The ISK counter has text and no marker, Ratting idle a marker that is no line of the log; both are

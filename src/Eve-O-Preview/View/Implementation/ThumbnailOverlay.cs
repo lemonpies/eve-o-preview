@@ -21,8 +21,6 @@ namespace EveOPreview.View
 		private bool _showOverlayText = true;
 		private bool _showBorder = false;
 		private bool _showCycleGroupIndicator = false;
-		private PartPlace _showCycleGroupPlace = PartPlace.FromAnchor(ZoomAnchor.NE);
-		private int _showCycleGroupBorderWidth = 1;
 		private Color _showBorderColour = Color.White;
 		private int _showBorderWidth = 1;
 		private Color _fakeBackground = Color.Red;
@@ -169,13 +167,17 @@ namespace EveOPreview.View
 			this.PaintVersion++;
 		}
 
-		public void SetCycleGroupIndicator(bool displayCycleGroup, PartPlace place)
+		// The cycle group mark is one symbol of the status markers' row, ranked by its place in the Status markers list: the row is made
+		// again with it, or without it, in the style given (the preview may have handed the overlay none yet: no marker came)
+		public void SetCycleGroupIndicator(bool displayCycleGroup, MarkerStyle style)
 		{
-			_showCycleGroupIndicator = displayCycleGroup;
-			// Where the X goes is worked out as it is painted (ShowCycleGroupIndicator), from the overlay's size then; the
-			// border width is the one of now, as it always was
-			this._showCycleGroupPlace = place;
-			this._showCycleGroupBorderWidth = this._showBorderWidth;
+			if ((this._showCycleGroupIndicator == displayCycleGroup) && style.Equals(this._markerStyle))
+			{
+				return;
+			}
+
+			this._showCycleGroupIndicator = displayCycleGroup;
+			this.SetMarkersAgain(style);
 			this.PaintVersion++;
 
 			Invalidate();
@@ -545,74 +547,6 @@ namespace EveOPreview.View
 			g.DrawLine(pen, r, b - (vLen / 2), r, b);
 		}
 
-		private void ShowCycleGroupIndicator(PaintEventArgs e)
-		{
-			Graphics g = e.Graphics;
-
-			g.SmoothingMode = SmoothingMode.AntiAlias;
-
-			const int size = ThumbnailOverlay.CycleGroupIndicatorSize;
-
-			System.Drawing.Point location = OverlayLayout.CycleGroupIndicator(this._showCycleGroupPlace,this._showCycleGroupBorderWidth, this.ClientSize.Width, this.ClientSize.Height);
-			Rectangle rect = new Rectangle(
-				location.X,
-				location.Y,
-				size,
-				size);
-
-			// Circle glow
-			for (int i = 3; i >= 1; i--)
-			{
-				using (var glowPen = new Pen(
-					Color.FromArgb(i * 15, Color.Red),
-					3 + i))
-				{
-					g.DrawEllipse(glowPen, rect);
-				}
-			}
-
-			// Circle
-			using (var circlePen = new Pen(Color.FromArgb(220, Color.Red), 3))
-			{
-				g.DrawEllipse(circlePen, rect);
-			}
-
-			int pad = size / 4;
-
-			System.Drawing.Point p1 = new System.Drawing.Point(
-				rect.Left + pad,
-				rect.Top + pad);
-
-			System.Drawing.Point p2 = new System.Drawing.Point(
-				rect.Right - pad,
-				rect.Bottom - pad);
-
-			System.Drawing.Point p3 = new System.Drawing.Point(
-				rect.Left + pad,
-				rect.Bottom - pad);
-
-			System.Drawing.Point p4 = new System.Drawing.Point(
-				rect.Right - pad,
-				rect.Top + pad);
-
-			// X glow
-			for (int i = 3; i >= 1; i--)
-			{
-				using (var glowPen = new Pen(Color.FromArgb(i * 15, Color.Red), 3 + i))
-				{
-					g.DrawLine(glowPen, p1, p2);
-					g.DrawLine(glowPen, p3, p4);
-				}
-			}
-
-			// X
-			using (var xPen = new Pen(Color.FromArgb(220, Color.Red), 3))
-			{
-				g.DrawLine(xPen, p1, p2);
-				g.DrawLine(xPen, p3, p4);
-			}
-		}
-
 		private void OverlayAreaPictureBox_Paint(object sender, PaintEventArgs e)
 		{
 
@@ -628,7 +562,6 @@ namespace EveOPreview.View
 			if (parts.HasFlag(PaintedParts.SystemName)) ThumbnailOverlay.PaintDrawText(e, SystemNameLabel, this.ClientSize.Width);
 			if (parts.HasFlag(PaintedParts.ClientLabel)) ThumbnailOverlay.PaintDrawText(e, ClientLabel, this.ClientSize.Width);
 			if (parts.HasFlag(PaintedParts.Border) && this.BorderMeets(clip)) ShowBorder(e);
-			if (parts.HasFlag(PaintedParts.CycleGroup) && this.CycleGroupMeets(clip)) ShowCycleGroupIndicator(e);
 			if (parts.HasFlag(PaintedParts.Markers)) ShowMarkers(e);
 			if (parts.HasFlag(PaintedParts.IskCounter)) ShowIskCounter(e);
 			if (parts.HasFlag(PaintedParts.OverlayLabel)) ThumbnailOverlay.PaintDrawText(e, OverlayLabel, this.ClientSize.Width);
@@ -641,15 +574,6 @@ namespace EveOPreview.View
 			int reach = this._showBorderWidth + 5;
 			Rectangle inner = Rectangle.Inflate(new Rectangle(Point.Empty, this.ClientSize), -reach, -reach);
 			return (inner.Width <= 0) || (inner.Height <= 0) || !inner.Contains(clip);
-		}
-
-		// The cycle group X: its circle and the widest glow pen round it (half of 6), and a pixel of smoothing
-		private bool CycleGroupMeets(Rectangle clip)
-		{
-			Point location = OverlayLayout.CycleGroupIndicator(this._showCycleGroupPlace, this._showCycleGroupBorderWidth, this.ClientSize.Width, this.ClientSize.Height);
-			Rectangle drawn = new Rectangle(location.X, location.Y, ThumbnailOverlay.CycleGroupIndicatorSize, ThumbnailOverlay.CycleGroupIndicatorSize);
-			drawn.Inflate(5, 5);
-			return drawn.IntersectsWith(clip);
 		}
 
 		// Shown without taking the foreground: a preview or its overlay that appears (at EVE-O's start, a login, the end of a

@@ -296,11 +296,10 @@ namespace EveOPreview.Services
 		}
 
 		// The cycle group mark on a preview: shown while the client is left out of its cycle group and the mark is on (CycleGroupIndicatorEnabled),
-		// at its place (CycleGroupIndicatorPlace, else its anchor's)
+		// as a symbol of the status markers' row
 		private void ShowCycleGroupIndicator(IThumbnailView view)
 		{
-			view.SetCycleGroupIndicator(view.IsExcludedFromCycleGroup && this._configuration.CycleGroupIndicatorEnabled,
-				ThumbnailConfiguration.PlaceOf(this._configuration.CycleGroupIndicatorPlace, this._configuration.CycleGroupIndicatorAnchor));
+			view.SetCycleGroupIndicator(view.IsExcludedFromCycleGroup && this._configuration.CycleGroupIndicatorEnabled);
 		}
 
 		private void SetThumbnailsSize(Size size)

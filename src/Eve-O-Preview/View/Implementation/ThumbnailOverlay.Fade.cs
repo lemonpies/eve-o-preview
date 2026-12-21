@@ -156,7 +156,7 @@ namespace EveOPreview.View
 
 		private void UpdateMarkerFadeSubscription()
 		{
-			if (this._statusEvents && !this.IsDisposed && !this.Disposing && this.HasEndingIconSlots)
+			if (!this.IsDisposed && !this.Disposing && this.HasEndingIconSlots)
 			{
 				this._fadeTimer.Join(this);
 			}
@@ -168,7 +168,7 @@ namespace EveOPreview.View
 
 		void IMarkerFaded.OnMarkerFadeTick()
 		{
-			if (this.IsDisposed || this.Disposing || !this._statusEvents)
+			if (this.IsDisposed || this.Disposing)
 			{
 				this._fadeTimer.Leave(this);
 				return;

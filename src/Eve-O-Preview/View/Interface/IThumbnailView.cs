@@ -40,7 +40,7 @@ namespace EveOPreview.View
 		void SetOpacity(double opacity);
 		void SetFrames(bool enable);
 		void SetOverlayLabel();
-		void SetCycleGroupIndicator(bool displayCycleGroup, PartPlace place);
+		void SetCycleGroupIndicator(bool displayCycleGroup);
 		void SetTopMost(bool enableTopmost);
 		void SetHighlight(bool forceSet = false);
 		void SetHighlight(bool enabled, int width, OutlineStyle ds, bool forceSet = false);

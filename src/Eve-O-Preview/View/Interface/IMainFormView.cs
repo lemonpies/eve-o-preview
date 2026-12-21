@@ -40,7 +40,6 @@ namespace EveOPreview.View
 		int ThumbnailZoomFactor { get; set; }
 		ViewZoomAnchor ThumbnailZoomAnchor { get; set; }
 		PartPlace OverlayLabelPlace { get; set; }
-		PartPlace CycleGroupIndicatorPlace { get; set; }
 		bool ExcludeLoginScreensTogether { get; set; }
 		bool KeepCharacterAfterLogOff { get; set; }
 		// App-wide (the app settings file, not the profile); needs KeepCharacterAfterLogOff

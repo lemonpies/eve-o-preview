@@ -270,15 +270,15 @@ namespace EveOPreview.View
 			}
 		}
 
-		// The Dummy preview opens: the cycle group mark on it (D9), its parts where the window keeps their places and shown while their
-		// components are ticked, its bleeds in the profile's live look, and a part dragged moves its place
+		// The Dummy preview opens: its parts where the window keeps their places and shown while their components are ticked, its bleeds in
+		// the profile's live look, its symbols up to the most the row shows, and a part dragged moves its place
 		private void DummyOpening(PreviewsDummyWindow dummy)
 		{
 			dummy.BleedLookOf = this.DummyBleedLookOf;
-			dummy.ShowCycleMark();
 			this.ShowDummyLooks(dummy);
 			this.ShowDummyPlaces(dummy);
 			this.ShowDummyParts(dummy);
+			dummy.MaxSymbols = this._gameLogChoices.MaxSymbols;
 			dummy.ShowChips();
 			if (dummy.DummyCanvas != null)
 			{
@@ -289,8 +289,7 @@ namespace EveOPreview.View
 		// The open Dummies: the Previews page's and the setup wizard's Step 5's
 		private IEnumerable<PreviewsDummyWindow> OpenDummies => new[] { this._previewsTabs?.Dummy, this._wizardDummy }.Where(dummy => dummy != null);
 
-		// Each open Dummy's parts shown while their components are ticked (Character name, Label, System name, Status markers) and the cycle
-		// group mark while it is on (CycleGroupIndicatorEnabled)
+		// Each open Dummy's parts shown while their components are ticked (Character name, Label, System name, Status markers)
 		private void ShowDummyParts()
 		{
 			foreach (PreviewsDummyWindow dummy in this.OpenDummies)
@@ -337,8 +336,6 @@ namespace EveOPreview.View
 		{
 			switch (canvas.KindOf(part))
 			{
-				case NinePart.CycleMark:
-					return this._gameLogChoices.CycleGroupIndicatorEnabled;
 				case NinePart.Markers:
 					return this._gameLogChoices.Enabled;
 			}
@@ -356,11 +353,13 @@ namespace EveOPreview.View
 			}
 		}
 
-		// Each open Dummy's chips shown again: its bleed in the look the Status markers tab's settings give now
+		// Each open Dummy's chips shown again: its symbols up to the most the row shows, its bleed in the look the Status markers tab's
+		// settings give now
 		private void ShowDummyChips()
 		{
 			foreach (PreviewsDummyWindow dummy in this.OpenDummies)
 			{
+				dummy.MaxSymbols = this._gameLogChoices.MaxSymbols;
 				dummy.ShowChips();
 			}
 		}
@@ -419,20 +418,11 @@ namespace EveOPreview.View
 			}
 		}
 
-		// The cycle group mark's place shown on the open Dummy (D9), as its row's Position shows it
-		private void ShowDummyCycleMark()
-		{
-			this.ShowDummyPlaces(this._previewsTabs?.Dummy);
-			this.ShowDummyPlaces(this._wizardDummy);
-		}
-
-		// The place a Dummy part shows: the label's, the status markers', the cycle group mark's; null for a part no setting places
+		// The place a Dummy part shows: the label's, the status markers'; null for a part no setting places
 		private PartPlace? PlaceOfDummyPart(NineCellElement canvas, Element part)
 		{
 			switch (canvas.KindOf(part))
 			{
-				case NinePart.CycleMark:
-					return this._cycleGroupIndicatorPlace;
 				case NinePart.Markers:
 					return this._gameLogChoices.IconPlace;
 			}
@@ -455,9 +445,6 @@ namespace EveOPreview.View
 		{
 			switch (dummy.DummyCanvas.KindOf(part))
 			{
-				case NinePart.CycleMark:
-					this.CycleGroupPlaceEdited(place);
-					return;
 				case NinePart.Markers:
 					this.GameLogChoicesEdited(choices => choices.IconPlace = place);
 					this.ShowPreviewsValues();

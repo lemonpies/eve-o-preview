@@ -118,6 +118,7 @@ namespace EveOPreview.Configuration.Implementation
 				this.DotlanButtonScalePercent = ThumbnailLimits.ClampIntelButtonScalePercent(this.DotlanButtonScalePercent);
 			}
 			this.GameLogIconSizePercent = ThumbnailConfiguration.ApplyRestrictions(this.GameLogIconSizePercent, ThumbnailLimits.GameLogIconSizePercentMin, ThumbnailLimits.GameLogIconSizePercentMax);
+			this.GameLogMaxSimultaneousSymbols = ThumbnailConfiguration.ApplyRestrictions(this.GameLogMaxSimultaneousSymbols, ThumbnailLimits.GameLogMaxSymbolsMin, ThumbnailLimits.GameLogMaxSymbolsMax);
 			// The Status markers tab: a profile from before with its bleed off loads with every Bleed box unticked; the reach and the strength
 			// held to what the sliders set; the order read by its rule (left out again when it is the drawn order); a bleed colour that is the
 			// status's own is kept as none (left out again)

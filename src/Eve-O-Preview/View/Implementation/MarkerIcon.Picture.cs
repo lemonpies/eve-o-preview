@@ -74,6 +74,8 @@ namespace EveOPreview.View
 					return Windowless.IconName.MarkerFleetWarp;
 				case GameLogMarkerKind.FleetRegroup:
 					return Windowless.IconName.MarkerFleetRegroup;
+				case GameLogMarkerKind.CycleGroup:
+					return Windowless.IconName.CycleExcluded;
 				default:
 					return Windowless.IconName.MarkerUnderFire;
 			}

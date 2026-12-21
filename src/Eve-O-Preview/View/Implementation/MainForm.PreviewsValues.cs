@@ -27,9 +27,8 @@ namespace EveOPreview.View
 		private bool _enableThumbnailZoom;
 		private int _thumbnailZoomFactor = ThumbnailLimits.ZoomFactorDefault;
 		private ViewZoomAnchor _thumbnailZoomAnchor = ViewZoomAnchor.NW;
-		// Where the character name and the cycle group mark stand on a preview (PartPlace: anywhere, the nine anchors among the places)
+		// Where the character name stands on a preview (PartPlace: anywhere, the nine anchors among the places)
 		private PartPlace _overlayLabelPlace = PartPlace.FromAnchor(ZoomAnchor.NW);
-		private PartPlace _cycleGroupIndicatorPlace = PartPlace.FromAnchor(ZoomAnchor.NW);
 		private bool _enableClientLayoutTracking;
 		private bool _hideActiveClientThumbnail;
 		private bool _showThumbnailsAlwaysOnTop = true;
@@ -77,17 +76,6 @@ namespace EveOPreview.View
 		public int ThumbnailRefreshPeriod { get => this._thumbnailRefreshPeriod; set => this._thumbnailRefreshPeriod = value; }
 		public int ThumbnailResizeTimeoutPeriod { get => this._thumbnailResizeTimeoutPeriod; set => this._thumbnailResizeTimeoutPeriod = value; }
 		public bool EnableWineCompatibilityMode { get => this._enableWineCompatibilityMode; set => this._enableWineCompatibilityMode = value; }
-
-		public PartPlace CycleGroupIndicatorPlace
-		{
-			get => this._cycleGroupIndicatorPlace;
-			set
-			{
-				this._cycleGroupIndicatorPlace = value;
-				this.ShowPreviewsValues();
-				this.ShowDummyCycleMark();
-			}
-		}
 
 		public Color OverlayLabelColor { get => this._overlayLabel.Fore; set { this._overlayLabel.Fore = value; this.ShowPreviewsValues(); } }
 		public Color OverlayLabelOutlineColor { get => this._overlayLabel.Outline; set { this._overlayLabel.Outline = value; this.ShowPreviewsValues(); } }
@@ -286,16 +274,6 @@ namespace EveOPreview.View
 			field = value;
 			this.ShowPreviewsValues();
 			changed?.Invoke(value);
-		}
-
-		// The Cycle group indicator's place, from the Dummy preview's mark (D9): the window keeps it, the Dummy shows it, and the presenter
-		// saves it as the page's other values
-		private void CycleGroupPlaceEdited(PartPlace place)
-		{
-			this._cycleGroupIndicatorPlace = place;
-			this.ShowPreviewsValues();
-			this.ShowDummyCycleMark();
-			this.ApplicationSettingsChanged?.Invoke();
 		}
 
 		// A font at another point size, its family and style kept

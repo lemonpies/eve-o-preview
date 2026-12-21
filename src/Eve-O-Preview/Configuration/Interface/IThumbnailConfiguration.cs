@@ -140,6 +140,7 @@ namespace EveOPreview.Configuration
 		bool GameLogRattingIdle { get; set; }
 		ZoomAnchor GameLogIconAnchor { get; set; }
 		int GameLogIconSizePercent { get; set; }
+		int GameLogMaxSimultaneousSymbols { get; set; }
 		string GameLogFolder { get; set; }
 		// The status effects' boxes (status-effects design 3.3); the Status markers tab's others are in IThumbnailConfiguration.StatusMarkers.cs
 		bool GameLogWarpScramble { get; set; }

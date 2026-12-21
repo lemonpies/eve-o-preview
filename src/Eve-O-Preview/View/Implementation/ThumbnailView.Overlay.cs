@@ -17,7 +17,6 @@ namespace EveOPreview.View
 		private PartPlace SystemNameLabelPlace => ThumbnailConfiguration.PlaceOf(this._config.SystemNameLabelPlace, this._config.SystemNameLabelAnchor);
 		private PartPlace ClientLabelPlace => ThumbnailConfiguration.PlaceOf(this._config.ClientLabelPlace, this._config.ClientLabelAnchor);
 		private PartPlace GameLogIconPlace => ThumbnailConfiguration.PlaceOf(this._config.GameLogIconPlace, this._config.GameLogIconAnchor);
-		private PartPlace CycleGroupIndicatorPlace => ThumbnailConfiguration.PlaceOf(this._config.CycleGroupIndicatorPlace, this._config.CycleGroupIndicatorAnchor);
 
 		public void SetHighlight(bool forceSet = false)
 		{
@@ -284,7 +283,7 @@ namespace EveOPreview.View
 		// bleed) takes effect now. Nothing is made while the style is the same: the looks are then the very same object (StatusLooksCache)
 		private void KeepMarkerStyle()
 		{
-			if ((this._hubMarkers != null) && (this._hubMarkers.Count > 0) && !this.MarkerStyleNow().Equals(this._shownMarkerStyle))
+			if ((((this._hubMarkers != null) && (this._hubMarkers.Count > 0)) || this._overlay.ShowsCycleGroupIndicator) && !this.MarkerStyleNow().Equals(this._shownMarkerStyle))
 			{
 				this.ShowHubMarkersAgain();
 			}
@@ -294,15 +293,16 @@ namespace EveOPreview.View
 		// moves no end. The until-focus markers' times are the preview's own (GameLogFocusMarkers): they go as handed
 		private void ShowHubMarkersAgain()
 		{
+			IReadOnlyList<GameLogMarker> handed = this._hubMarkers ?? new GameLogMarker[0];
 			TimeSpan gone = this._overlay.Clock() - this._hubMarkersAt;
 			if (gone <= TimeSpan.Zero)
 			{
-				this.ShowMarkersOf(this._hubMarkers);
+				this.ShowMarkersOf(handed);
 				return;
 			}
 
-			List<GameLogMarker> aged = new List<GameLogMarker>(this._hubMarkers.Count);
-			foreach (GameLogMarker marker in this._hubMarkers)
+			List<GameLogMarker> aged = new List<GameLogMarker>(handed.Count);
+			foreach (GameLogMarker marker in handed)
 			{
 				aged.Add(marker.UntilFocus ? marker : new GameLogMarker(marker.Kind, marker.Life, marker.Remaining - gone, false, marker.Serial));
 			}
@@ -391,7 +391,7 @@ namespace EveOPreview.View
 		private MarkerStyle MarkerStyleNow()
 		{
 			this._bleedRefused ??= this.IsBleedRefusedHere;
-			return new MarkerStyle(this.GameLogIconPlace, this._config.GameLogIconSizePercent, this._statusLooks.For(this._config, this._bleedRefused));
+			return new MarkerStyle(this.GameLogIconPlace, this._config.GameLogIconSizePercent, this._statusLooks.For(this._config, this._bleedRefused), this._config.GameLogMaxSimultaneousSymbols);
 		}
 
 		// The character's own refused bleeds take theirs away; the Decloaked status bleeds through the Decloak effect

@@ -143,6 +143,8 @@ namespace EveOPreview.View.Windowless
 				bool right = !text && box.X + (box.Width / 2f) > drawn.X + (drawn.Width / 2f);
 				float width = text ? Math.Max(0f, box.Width + grown) : this.PillWidth(part, data, box.Width);
 				float x = right ? this.Bounds.Right - (drawn.Right - box.X) - (width - box.Width) : this.Bounds.X + left;
+				// a pill or a text centred in a cell of its own (the Status markers' rank) longer than drawn grows about its centre
+				x -= (!text && !right && (data.Parent?.Justify == "center")) ? (width - box.Width) / 2f : 0f;
 				part.Bounds = new RectangleF(x, this.Bounds.Y + (box.Y - drawn.Y), width, box.Height);
 				placed.Add((part, box, row, data));
 			}
@@ -151,9 +153,11 @@ namespace EveOPreview.View.Windowless
 		}
 
 		// A text part that grows with the row (not a button, not a filled pill)
+		// (not a text centred in a cell of its own: that keeps its drawn width and grows about its centre, as a pill does)
 		private static bool Grows(RowTemplatePart template)
 		{
-			return template.Data.Text != null && template.Data.Kind != nameof(ElementKind.Button) && !template.Data.Tokens.ContainsKey("fill");
+			return template.Data.Text != null && template.Data.Kind != nameof(ElementKind.Button) && !template.Data.Tokens.ContainsKey("fill")
+				&& (template.Data.Parent?.Justify != "center");
 		}
 
 		// A filled pill that shows a text the page gave on one line (04's count) is as wide as that text and the pill's own padding need, never
@@ -165,11 +169,16 @@ namespace EveOPreview.View.Windowless
 				return drawn;
 			}
 
+			return Math.Max(drawn, this.TextWidthOf(label) + data.PadAt(1) + data.PadAt(3) + data.BorderAt(1) + data.BorderAt(3));
+		}
+
+		// The width of a label's one-line text at its canvas's scale, in the engine's units
+		private float TextWidthOf(LabelElement label)
+		{
 			Canvas canvas = label.Canvas;
 			float scale = canvas?.EngineScale ?? 1f;
 			string language = canvas?.Language ?? this._language ?? EngineFonts.CurrentLanguage;
-			float text = MockupText.Width(label.Text, EngineFonts.Get(label.Font, scale, language), label.LetterSpacing * scale) / scale;
-			return Math.Max(drawn, text + data.PadAt(1) + data.PadAt(3) + data.BorderAt(1) + data.BorderAt(3));
+			return MockupText.Width(label.Text, EngineFonts.Get(label.Font, scale, language), label.LetterSpacing * scale) / scale;
 		}
 
 		// A text the page gave a part (user data: a name, a key of the player's) that its drawn width cuts takes the room up to the nearest part

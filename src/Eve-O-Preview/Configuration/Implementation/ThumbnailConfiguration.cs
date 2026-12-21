@@ -477,6 +477,9 @@ namespace EveOPreview.Configuration.Implementation
 		public ZoomAnchor GameLogIconAnchor { get; set; }
 		[JsonProperty(Order = 2041, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(ThumbnailLimits.GameLogIconSizePercentDefault)]
 		public int GameLogIconSizePercent { get; set; }
+		// How many symbols of the status markers' row show at once, the most urgent first; the rest stay out of the row
+		[JsonProperty(Order = 2128, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(ThumbnailLimits.GameLogMaxSymbolsDefault)]
+		public int GameLogMaxSimultaneousSymbols { get; set; }
 		// The logs folder of the player's own choice (design 1.2); empty: EVE\logs under Documents
 		[JsonProperty(Order = 2043, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue("")]
 		public string GameLogFolder { get; set; }

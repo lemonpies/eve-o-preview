@@ -161,7 +161,7 @@ namespace EveOPreview.View
 				this._overlay.SetPropertiesOverlayLabel(_config.OverlayLabelFont, _config.OverlayLabelColor, _config.OverlayLabelOutlineColor, _config.OverlayLabelOutlineSize, this.OverlayLabelPlace);
 				SetPreventPreviews();
 				this._overlay.EnableFakePreview(this.IsPreventPreviews(), this._preventPreviewColor.Value);
-				this._overlay.SetCycleGroupIndicator(this.IsExcludedFromCycleGroup && _config.CycleGroupIndicatorEnabled, this.CycleGroupIndicatorPlace);
+				this.SetCycleGroupIndicator(this.IsExcludedFromCycleGroup && _config.CycleGroupIndicatorEnabled);
 			}
 		}
 
@@ -614,9 +614,9 @@ namespace EveOPreview.View
 			// The label's place follows its width: the next refresh sets it and paints the overlay again
 			this._isLocationChanged = true;
 		}
-		public void SetCycleGroupIndicator(bool displayCycleGroup, PartPlace place)
+		public void SetCycleGroupIndicator(bool displayCycleGroup)
 		{
-			this._overlay.SetCycleGroupIndicator(displayCycleGroup, place);
+			this._overlay.SetCycleGroupIndicator(displayCycleGroup, this.MarkerStyleNow());
 		}
 
 		public void SetTopMost(bool enableTopmost)

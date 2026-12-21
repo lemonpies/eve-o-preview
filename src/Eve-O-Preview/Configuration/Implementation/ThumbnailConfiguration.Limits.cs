@@ -103,6 +103,11 @@ namespace EveOPreview.Configuration.Implementation
 		public const int GameLogIconSizePercentMin = 50;
 		public const int GameLogIconSizePercentMax = 200;
 		public const int GameLogIconSizePercentDefault = 100;
+		// How many symbols the status markers' row shows at once, the most urgent first (GameLogMaxSimultaneousSymbols); the default is as many
+		// as there are statuses, so a fresh profile is as it was before the setting
+		public const int GameLogMaxSymbolsMin = 1;
+		public const int GameLogMaxSymbolsMax = 18;
+		public const int GameLogMaxSymbolsDefault = 18;
 		#endregion
 
 		#region Intel and Dotlan buttons

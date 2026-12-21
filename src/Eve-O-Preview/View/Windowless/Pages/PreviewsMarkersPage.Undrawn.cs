@@ -1,3 +1,4 @@
+using System.Drawing;
 using System.Linq;
 using EveOPreview.View.Windowless.Layout;
 
@@ -42,6 +43,46 @@ namespace EveOPreview.View.Windowless.Pages
 			}
 
 			return row;
+		}
+
+		// The Cycle group indicator's drawn row has no grip and ranks it "—" (the stand-in draws it pinned, never moved). It is a status like the
+		// others now, dragged and ranked by a number as they are: a copy of the drawn row whose rank cell is a copy of the cell of a drawn
+		// status's row (its grip and its rank text, put at this row's height); every other element of the row stays as drawn (its Bleed and
+		// Bleed color cells are the drawn "—")
+		private static ElementData NumberedRank(ElementData drawn)
+		{
+			ElementData donorRow = PreviewsMarkersPage.DrawnRow(PreviewsMarkersPage.Data.View(PreviewsMarkersPage.AllRowsView), PreviewsMarkersPage.StatusRows[10]);
+			ElementData donor = PreviewsMarkersPage.RankCellOf(donorRow);
+			ElementData row = ViewStates.Copy(drawn);
+			row.Link(drawn.Parent);
+			ElementData cell = PreviewsMarkersPage.RankCellOf(row);
+			if (donor == null || cell == null)
+			{
+				return drawn;
+			}
+
+			float down = row.Box.Y - donorRow.Box.Y;
+			cell.Children.Clear();
+			foreach (ElementData part in donor.Children)
+			{
+				ElementData copy = ViewStates.Copy(part);
+				foreach (ElementData node in copy.Descendants())
+				{
+					RectangleF box = node.Box;
+					node.BoxValues = new[] { box.X, box.Y + down, box.Width, box.Height };
+				}
+
+				cell.Children.Add(copy);
+			}
+
+			row.Link(drawn.Parent);
+			return row;
+		}
+
+		// The rank cell (.c-rk) of a row, or null
+		private static ElementData RankCellOf(ElementData row)
+		{
+			return row?.Descendants().FirstOrDefault(d => d.Classes == "c-rk");
 		}
 
 		// The name of a status no drawing draws on its row (the status's own row of the locale), over the drawn row's name text the copy

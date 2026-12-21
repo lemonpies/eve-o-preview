@@ -8,9 +8,9 @@ using EveOPreview.View.Windowless.Pages;
 
 namespace EveOPreview.View
 {
-	// The game log's choices as the window keeps them (GameLogChoices: the two doors, the Status markers row's size and place, the log
-	// folder, and Tab 2's 17 statuses in their priority order with their boxes and colours, its pinned Cycle group indicator row's box,
-	// the two Strength sliders and the two pulses).
+	// The game log's choices as the window keeps them (GameLogChoices: the two doors, the Status markers row's size, place and most
+	// symbols, the log folder, and Tab 2's 18 statuses (the Cycle group indicator among them) in their priority order with their boxes
+	// and colours, the two Strength sliders and the two pulses).
 	// Pushed by the presenter at every load; every edit, on either tab, the Dummy preview or the Custom log folder dialog, goes to the
 	// presenter as the whole set (GameLogChoicesChanged), which asks first where a door opens the game log features (G18)
 	public partial class MainForm
@@ -72,7 +72,6 @@ namespace EveOPreview.View
 			List<StatusEntry> entries = this.OrderedStatuses().Select(status =>
 				new StatusEntry(MainForm.NameRowOf(status.Name), status.Symbol, status.Bleed, status.BleedColor ?? StatusMarkerRows.OwnBleedOf(status.Name))).ToList();
 			string selected = page.SelectedStatus;
-			page.SetCycleGroupShown(this._gameLogChoices.CycleGroupIndicatorEnabled);
 			page.SetStatuses(entries, selected);
 			page.SetSlider("sl@c032adc1ff", MainForm.BleedReachMinimum, MainForm.BleedReachMaximum,
 				Math.Max(MainForm.BleedReachMinimum, Math.Min(MainForm.BleedReachMaximum, (int)Math.Round(this._gameLogChoices.BleedReach * MainForm.BleedReachScale))));
@@ -83,7 +82,7 @@ namespace EveOPreview.View
 			page.SetMarkersOn(this._gameLogChoices.Enabled);
 		}
 
-		// The 17 statuses in the order the window keeps (every status once; one the choices lack in its default place's turn)
+		// The 18 statuses in the order the window keeps (every status once; one the choices lack in its default place's turn)
 		private IReadOnlyList<StatusChoice> OrderedStatuses()
 		{
 			List<StatusChoice> statuses = (this._gameLogChoices.Statuses ?? new List<StatusChoice>()).Where(s => StatusMarkerRows.Named(s.Name) != null).ToList();
@@ -111,13 +110,6 @@ namespace EveOPreview.View
 			page.StrengthYChanged = cells => this.GameLogChoicesEdited(choices => choices.BleedStrength = ThumbnailLimits.BleedStrengthOf((double)cells / ThumbnailLimits.BleedStrengthCells));
 			page.PulseSymbolChanged = value => this.GameLogChoicesEdited(choices => choices.StatusSymbolPulse = value);
 			page.PulseBleedChanged = value => this.GameLogChoicesEdited(choices => choices.StatusBleedPulse = value);
-			// The pinned Cycle group indicator row's Symbol box: the mark on or off (the presenter saves it and the previews show it again),
-			// and the open Dummy shows or hides its mark
-			page.CycleGroupShownChanged = value =>
-			{
-				this.GameLogChoicesEdited(choices => choices.CycleGroupIndicatorEnabled = value);
-				this.ShowDummyParts();
-			};
 		}
 
 		// A status's Bleed color tile: the drawn Select colour window on the colour the tile shows (the status's own unless one was picked);
