@@ -94,7 +94,7 @@ namespace EveOPreview.Configuration.Import
 				root.Remove("TitleFontSettings");
 
 				string family = fontObj["FontFamily"]?.ToString() ?? fontObj["Name"]?.ToString() ?? "Microsoft Sans Serif";
-				float size = 12f;
+				float size = ProfileImportHelpers.DefaultImportedFontSize;
 				if (ProfileImportHelpers.TryReadFontSize(fontObj["FontSize"], out float fs))
 				{
 					size = fs;
@@ -114,16 +114,7 @@ namespace EveOPreview.Configuration.Import
 					style = parsedStyle;
 				}
 
-				Font font;
-				try
-				{
-					font = new Font(family, size, style);
-				}
-				// Protect against unavailable font family on host OS
-				catch (Exception)
-				{
-					font = new Font(ThumbnailLimits.DefaultFontFamily, size, style);
-				}
+				Font font = ProfileImportHelpers.ImportedFont(family, size, style);
 
 				root["OverlayLabelFont"] = JToken.FromObject(font);
 

@@ -153,18 +153,47 @@ namespace EveOPreview.Configuration.Import
 		internal const float MinImportedFontSize = 6f;
 		internal const float MaxImportedFontSize = 72f;
 
-		// A font size written as text in a file (invariant form, "9.5"): read the same on every PC, whatever its culture. false for
-		// text that is no finite number above 0; the size is clamped, so no Font is built with a size GDI+ refuses
-		internal static bool TryParseFontSize(string text, out float size)
+		// The size of an imported label font that gives none the importer can use (every shape's default)
+		internal const float DefaultImportedFontSize = 12f;
+
+		// A font size read as a number: false for one that is infinite, NaN or not above 0; else clamped to the importer's limits, so no
+		// Font is built with a size GDI+ refuses
+		internal static bool TryImportedFontSize(double number, out float size)
 		{
 			size = 0f;
-			if (!float.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out float parsed) || !float.IsFinite(parsed) || parsed <= 0)
+			if (!double.IsFinite(number) || number <= 0)
 			{
 				return false;
 			}
 
-			size = Math.Clamp(parsed, MinImportedFontSize, MaxImportedFontSize);
+			size = (float)Math.Clamp(number, MinImportedFontSize, MaxImportedFontSize);
 			return true;
+		}
+
+		// An imported label font: its family, or the default one where the file names none or one this PC can't make (GDI+ refuses it)
+		internal static Font ImportedFont(string family, float size, FontStyle style)
+		{
+			if (string.IsNullOrWhiteSpace(family))
+			{
+				return new Font(ThumbnailLimits.DefaultFontFamily, size, style);
+			}
+
+			try
+			{
+				return new Font(family, size, style);
+			}
+			catch (Exception) // Protects against GDI+ ArgumentException when the font family is unknown or invalid on this system
+			{
+				return new Font(ThumbnailLimits.DefaultFontFamily, size, style);
+			}
+		}
+
+		// A font size written as text in a file (invariant form, "9.5"): read the same on every PC, whatever its culture. false for
+		// text that is no finite number above 0; the size is clamped (TryImportedFontSize)
+		internal static bool TryParseFontSize(string text, out float size)
+		{
+			size = 0f;
+			return float.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out float parsed) && TryImportedFontSize(parsed, out size);
 		}
 
 		// A font size in a JSON file: a number token is read as a number (its text form depends on the culture), a string token as
@@ -180,13 +209,7 @@ namespace EveOPreview.Configuration.Import
 			if (token.Type == JTokenType.Float || token.Type == JTokenType.Integer)
 			{
 				double number = ((JValue)token).Value is IConvertible value ? value.ToDouble(CultureInfo.InvariantCulture) : double.NaN;
-				if (!double.IsFinite(number) || number <= 0)
-				{
-					return false;
-				}
-
-				size = (float)Math.Clamp(number, MinImportedFontSize, MaxImportedFontSize);
-				return true;
+				return TryImportedFontSize(number, out size);
 			}
 
 			return (token.Type == JTokenType.String) && TryParseFontSize(token.Value<string>(), out size);

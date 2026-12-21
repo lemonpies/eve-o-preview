@@ -171,12 +171,7 @@ namespace EveOPreview.Configuration.Import
 		// importer's limits, and 12 for one that is infinite, NaN or not above 0, so no Font is built with a size GDI+ refuses
 		internal static float ImportedFontSizeOrDefault(double number)
 		{
-			if (!double.IsFinite(number) || number <= 0)
-			{
-				return 12f;
-			}
-
-			return (float)Math.Clamp(number, ProfileImportHelpers.MinImportedFontSize, ProfileImportHelpers.MaxImportedFontSize);
+			return ProfileImportHelpers.TryImportedFontSize(number, out float size) ? size : ProfileImportHelpers.DefaultImportedFontSize;
 		}
 
 		private static bool LooksLikeIni(string text)

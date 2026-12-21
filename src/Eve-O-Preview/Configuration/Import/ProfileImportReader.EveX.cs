@@ -208,23 +208,13 @@ namespace EveOPreview.Configuration.Import
 			}
 
 			string fontFam = thumbSettings["ThumbnailTextFont"]?.ToString();
-			float fontSize = 12f;
+			float fontSize = ProfileImportHelpers.DefaultImportedFontSize;
 			if (TryReadProperty(thumbSettings, "ThumbnailTextSize", ProfileImportSection.ColorsAndOverlay, dropped, out float fsVal))
 			{
 				// An infinite, huge or non-positive size would make the Font below throw, in its fallback too
 				fontSize = ImportedFontSizeOrDefault(fsVal);
 			}
-			Font overlayFont;
-			try
-			{
-				overlayFont = !string.IsNullOrWhiteSpace(fontFam)
-					? new Font(fontFam, fontSize, FontStyle.Bold)
-					: new Font(ThumbnailLimits.DefaultFontFamily, fontSize, FontStyle.Bold);
-			}
-			catch (Exception) // Protects against GDI+ ArgumentException when font family is unknown or invalid on this system
-			{
-				overlayFont = new Font(ThumbnailLimits.DefaultFontFamily, fontSize, FontStyle.Bold);
-			}
+			Font overlayFont = ProfileImportHelpers.ImportedFont(fontFam, fontSize, FontStyle.Bold);
 			changed.Add(new ProfileImportEntry(ProfileImportSection.ColorsAndOverlay, "ThumbnailTextFont/Size", ImportEntryKind.Changed, $"{fontFam ?? "default"} {fontSize}pt", $"{overlayFont.FontFamily.Name} {overlayFont.Size}pt", "converted", "converted to OverlayLabelFont"));
 
 			bool hideOnLostFocus = false;

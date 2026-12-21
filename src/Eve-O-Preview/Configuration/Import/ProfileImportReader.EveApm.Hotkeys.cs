@@ -120,32 +120,23 @@ namespace EveOPreview.Configuration.Import
 		{
 			if (string.IsNullOrWhiteSpace(fontStr))
 			{
-				return new Font(ThumbnailLimits.DefaultFontFamily, 12f, FontStyle.Bold);
+				return ProfileImportHelpers.ImportedFont(null, ProfileImportHelpers.DefaultImportedFontSize, FontStyle.Bold);
 			}
 
-			try
+			// Format might be "Arial, 12pt" or "Segoe UI,12,-1,5,50,0,0,0,0,0" (QFont serialization)
+			string[] parts = fontStr.Split(',');
+			string family = parts[0].Trim();
+			float size = ProfileImportHelpers.DefaultImportedFontSize;
+			if (parts.Length > 1)
 			{
-				// Format might be "Arial, 12pt" or "Segoe UI,12,-1,5,50,0,0,0,0,0" (QFont serialization)
-				string[] parts = fontStr.Split(',');
-				string family = parts[0].Trim();
-				float size = 12f;
-				if (parts.Length > 1)
+				string s = parts[1].Trim().Replace("pt", "");
+				if (ProfileImportHelpers.TryParseFontSize(s, out float parsed))
 				{
-					string s = parts[1].Trim().Replace("pt", "");
-					if (ProfileImportHelpers.TryParseFontSize(s, out float parsed))
-					{
-						size = parsed;
-					}
+					size = parsed;
 				}
+			}
 
-				return !string.IsNullOrWhiteSpace(family)
-					? new Font(family, size, FontStyle.Bold)
-					: new Font(ThumbnailLimits.DefaultFontFamily, size, FontStyle.Bold);
-			}
-			catch (Exception) // Protects against GDI+ ArgumentException when font family or size is invalid on this system
-			{
-				return new Font(ThumbnailLimits.DefaultFontFamily, 12f, FontStyle.Bold);
-			}
+			return ProfileImportHelpers.ImportedFont(family, size, FontStyle.Bold);
 		}
 
 		private static ZoomAnchor ParseApmAnchor(string posStr)
