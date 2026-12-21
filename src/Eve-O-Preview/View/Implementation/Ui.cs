@@ -23,14 +23,10 @@ namespace EveOPreview.View
 		public const int DefaultWindowHeight = CompactWindowHeight;
 
 		// Spacing (logical pixels, scaled by DPI at runtime)
-		public const int PagePadding = 8;
 		public const int GroupGap = 8;
 		public const int CardInnerPadding = 8;
 		public const int RowGap = 2;
 		public const int CardHeaderPadTop = 4;
-		// how far the left edge of a page's cards, intro line and loose controls lies from the page's padding (logical pixels): the margin of
-		// a card in a column. A page that docks its cards on the page itself (Profiles) or places its labels (About) adds it
-		public const int PageContentInset = 4;
 
 		public static readonly UiPalette DarkPalette = new UiPalette
 		{

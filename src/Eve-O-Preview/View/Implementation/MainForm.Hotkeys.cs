@@ -11,8 +11,6 @@ namespace EveOPreview.View
 	// Cycle groups are managed on page 04 (MainForm.CycleGroupsCanvas.cs).
 	public partial class MainForm
 	{
-		internal const string CycleKeepPlaceToolTipText = "When this group's key is pressed while a client outside the group is in front, it goes on after the group's client that was last in front (the next one, or the one before for the back key) instead of starting again at the first one. If that client is gone, it starts at the first one. Default: Off";
-
 		public void SetCycleGroups(IReadOnlyList<string> groupNames, int selectedIndex)
 		{
 			this._selectedCycleGroupIndex = selectedIndex;

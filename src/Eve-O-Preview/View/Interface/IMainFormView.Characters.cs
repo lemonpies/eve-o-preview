@@ -118,7 +118,6 @@ namespace EveOPreview.View
 		public ViewZoomAnchor GlobalZoomAnchor { get; set; } = ViewZoomAnchor.NW;
 		// "0"/"1" per core as CoreAffinityMask reads it; the empty text is "All cores"; null is no entry
 		public string CoreMask { get; set; }
-		public string GlobalCoreMask { get; set; } = string.Empty;
 		// A preview position is saved for the title (FlatLayout, PerClientLayout), and a client window layout (ClientLayout): each
 		// can be reset in the window, which removes only this title's entry
 		public bool HasSavedPreviewPosition { get; set; }
@@ -210,7 +209,6 @@ namespace EveOPreview.View
 		public string Title { get; }
 		public string EntryName { get; }
 		public bool Ticked => this.EntryName != null;
-		public string DragKey => this.Ticked ? this.EntryName : (OpenWindowRow.DragKeyOfUntickedPrefix + this.Title);
 	}
 
 	public partial interface IMainFormView

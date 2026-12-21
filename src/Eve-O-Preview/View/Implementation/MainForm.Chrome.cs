@@ -66,7 +66,6 @@ namespace EveOPreview.View
 
 		public ContextMenuStrip WindowSystemMenu => this._windowSystemMenu;
 		public int WindowSystemMenuOpenedCount { get; private set; }
-		public int TrackedChildHitTestCount => this._childHitTestWindows.Count;
 		public IReadOnlyList<(IntPtr Handle, int Attribute, int Value)> DwmWindowAttributeCalls => this._dwmWindowAttributeCalls;
 
 		protected override CreateParams CreateParams

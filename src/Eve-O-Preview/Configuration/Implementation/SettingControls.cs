@@ -53,10 +53,6 @@ namespace EveOPreview.Configuration
 		// The separator of the rows in the constructor's searchWordsKey
 		public const char SearchWordsSeparator = ';';
 
-		// The words the tooltip and the Reset menu name the default in, for a setting whose default is that it is unset (DefaultValue null) and
-		// whose control shows what the unset setting draws: a status effect's bleed sliders and colour (null: the default is DefaultValue's text)
-		private readonly Func<string> _defaultText;
-
 		private const string TextsKeyPrefix = "MainForm.ContentTabControl.";
 
 		public const string LoginScreensWindow = "LoginScreens";
@@ -91,7 +87,6 @@ namespace EveOPreview.Configuration
 			string windowName = null,
 			string localePageName = null,
 			string textsKey = null,
-			Func<string> defaultText = null,
 			string labelLocaleKey = null,
 			string contextLabelLocaleKey = null,
 			bool searchable = true,
@@ -101,7 +96,6 @@ namespace EveOPreview.Configuration
 			this.LabelLocaleKey = labelLocaleKey;
 			this.ContextLabelLocaleKey = contextLabelLocaleKey;
 			this.Searchable = searchable;
-			this._defaultText = defaultText;
 			this.TextsKey = textsKey;
 			this.LocalePageName = localePageName;
 			this.PropertyName = propertyName;
@@ -190,240 +184,6 @@ namespace EveOPreview.Configuration
 		}
 
 		public bool HasSetter => this.Setter != null;
-
-		// The default word for a setting with no value: a tooltip and the Reset menu name it in the language of the window
-		private static string NoneDefaultText()
-		{
-			return LocalizationExtensions.GetString("MainForm.ResetDefault.None", "none");
-		}
-
-		public string GetDefaultValueDisplayText()
-		{
-			if (this._defaultText != null)
-			{
-				return this._defaultText();
-			}
-
-			if (this.DefaultValue == null)
-			{
-				return NoneDefaultText();
-			}
-
-			if (this.DefaultValue is bool b)
-			{
-				return LocalizationExtensions.GetString(b ? "MainForm.ResetDefault.On" : "MainForm.ResetDefault.Off", b ? "On" : "Off");
-			}
-
-			if (this.DefaultValue is Size s)
-			{
-				if (this.ControlName.EndsWith("WidthNumericEdit", StringComparison.OrdinalIgnoreCase) ||
-					this.ControlName.Contains("Width", StringComparison.OrdinalIgnoreCase))
-				{
-					return s.Width.ToString();
-				}
-
-				if (this.ControlName.EndsWith("HeightNumericEdit", StringComparison.OrdinalIgnoreCase) ||
-					this.ControlName.Contains("Height", StringComparison.OrdinalIgnoreCase))
-				{
-					return s.Height.ToString();
-				}
-
-				return $"{s.Width}x{s.Height}";
-			}
-
-			if (this.DefaultValue is Point p)
-			{
-				if (this.ControlName.Contains("XNumeric", StringComparison.OrdinalIgnoreCase))
-				{
-					return p.X.ToString();
-				}
-
-				if (this.ControlName.Contains("YNumeric", StringComparison.OrdinalIgnoreCase))
-				{
-					return p.Y.ToString();
-				}
-
-				return $"{p.X}, {p.Y}";
-			}
-
-			if (this.DefaultValue is Color c)
-			{
-				return c.IsNamedColor ? c.Name : $"#{c.R:X2}{c.G:X2}{c.B:X2}";
-			}
-
-			if (this.DefaultValue is Font f)
-			{
-				return $"{f.FontFamily.Name}, {f.SizeInPoints}pt{(f.Bold ? ", Bold" : "")}";
-			}
-
-			if (this.DefaultValue is double d)
-			{
-				if (d <= 1.0)
-				{
-					return $"{(int)Math.Round(d * 100)}%";
-				}
-
-				return d.ToString();
-			}
-
-			if (this.DefaultValue is CaptionBarStyle cbs)
-			{
-				string key = cbs switch
-				{
-					CaptionBarStyle.DoNothing => "MainForm.ContentTabControl.ProfileGeneralTabPage.CaptionBarDoNothingRadioButton",
-					CaptionBarStyle.ForceCaptionBar => "MainForm.ContentTabControl.ProfileGeneralTabPage.CaptionBarForceCaptionRadioButton",
-					CaptionBarStyle.ForceNoCaptionBar => "MainForm.ContentTabControl.ProfileGeneralTabPage.CaptionBarForceNoCaptionRadioButton",
-					_ => null
-				};
-				string fallback = cbs switch
-				{
-					CaptionBarStyle.DoNothing => "Windows default",
-					CaptionBarStyle.ForceCaptionBar => "Show caption bar",
-					CaptionBarStyle.ForceNoCaptionBar => "Hide caption bar",
-					_ => cbs.ToString()
-				};
-				return (key != null) ? LocalizationExtensions.GetString(key, fallback) : fallback;
-			}
-
-			if (this.DefaultValue is AnimationStyle ans)
-			{
-				string key = ans switch
-				{
-					AnimationStyle.NoAnimationGlobal => "MainForm.ContentTabControl.ProfileGeneralTabPage.AnimationNoGlobalRadioButton",
-					AnimationStyle.NoAnimationEve => "MainForm.ContentTabControl.ProfileGeneralTabPage.AnimationNoEveRadioButton",
-					AnimationStyle.OriginalAnimation => "MainForm.ContentTabControl.ProfileGeneralTabPage.AnimationOriginalRadioButton",
-					_ => null
-				};
-				string fallback = ans switch
-				{
-					AnimationStyle.NoAnimationGlobal => "No animation (all windows)",
-					AnimationStyle.NoAnimationEve => "No animation (EVE)",
-					AnimationStyle.OriginalAnimation => "Original animation",
-					_ => ans.ToString()
-				};
-				return (key != null) ? LocalizationExtensions.GetString(key, fallback) : fallback;
-			}
-
-			if (this.DefaultValue is AppTheme theme)
-			{
-				string key = theme switch
-				{
-					AppTheme.Dark => "MainForm.ContentTabControl.GeneralTabPage.ThemeComboBox.Dark",
-					AppTheme.Light => "MainForm.ContentTabControl.GeneralTabPage.ThemeComboBox.Light",
-					AppTheme.FollowWindows => "MainForm.ContentTabControl.GeneralTabPage.ThemeComboBox.FollowWindows",
-					_ => null
-				};
-				string fallback = theme switch
-				{
-					AppTheme.Dark => "Dark",
-					AppTheme.Light => "Light",
-					AppTheme.FollowWindows => "Follow Windows",
-					_ => theme.ToString()
-				};
-				return (key != null) ? LocalizationExtensions.GetString(key, fallback) : fallback;
-			}
-
-			if (this.DefaultValue is ZoomAnchor za)
-			{
-				// The anchors the registry lists (the zoom's Direction) are compass codes; the overlay parts' places have no control (b)
-				return za.ToString();
-			}
-
-			if (this.DefaultValue is OutlineStyle os)
-			{
-				return MainForm.OutlineStyleText(os);
-			}
-
-			if (this.DefaultValue is DotlanPage page)
-			{
-				return MainForm.DotlanPageText(page);
-			}
-
-			if (this.DefaultValue is IEnumerable<string> list)
-			{
-				List<string> items = list.ToList();
-				return items.Count == 0 ? NoneDefaultText() : string.Join(", ", items);
-			}
-
-			if (this.PropertyName == "Language")
-			{
-				return LanguageNames.Of((string)this.DefaultValue);
-			}
-
-			if (this.DefaultValue is string str)
-			{
-				return string.IsNullOrEmpty(str) ? NoneDefaultText() : str;
-			}
-
-			return this.DefaultValue.ToString();
-		}
-
-		public bool IsDefault(IThumbnailConfiguration config)
-		{
-			object val = this.GetValue(config);
-			if (val == null && this.DefaultValue == null)
-			{
-				return true;
-			}
-			if (val == null || this.DefaultValue == null)
-			{
-				return false;
-			}
-
-			if (this.PropertyName == "IconName")
-			{
-				string current = val as string;
-				return string.IsNullOrEmpty(current) || string.Equals(current, "IconDefault", StringComparison.OrdinalIgnoreCase);
-			}
-
-			if (val is Array valArr && this.DefaultValue is Array defArr)
-			{
-				if (valArr.Length != defArr.Length)
-				{
-					return false;
-				}
-				for (int i = 0; i < valArr.Length; i++)
-				{
-					if (!Equals(valArr.GetValue(i), defArr.GetValue(i)))
-					{
-						return false;
-					}
-				}
-				return true;
-			}
-
-			// Lists (LoginScreenCharacters) are compared by their items: a reference comparison is never equal to the default
-			if (val is IEnumerable<string> valItems && this.DefaultValue is IEnumerable<string> defItems)
-			{
-				return valItems.SequenceEqual(defItems);
-			}
-
-			if (val is Size valSize && this.DefaultValue is Size defSize)
-			{
-				if (this.ControlName.EndsWith("WidthNumericEdit", StringComparison.OrdinalIgnoreCase))
-				{
-					return valSize.Width == defSize.Width;
-				}
-				if (this.ControlName.EndsWith("HeightNumericEdit", StringComparison.OrdinalIgnoreCase))
-				{
-					return valSize.Height == defSize.Height;
-				}
-			}
-
-			if (val is Point valPt && this.DefaultValue is Point defPt)
-			{
-				if (this.ControlName.EndsWith("XNumericEdit", StringComparison.OrdinalIgnoreCase))
-				{
-					return valPt.X == defPt.X;
-				}
-				if (this.ControlName.EndsWith("YNumericEdit", StringComparison.OrdinalIgnoreCase))
-				{
-					return valPt.Y == defPt.Y;
-				}
-			}
-
-			return Equals(val, this.DefaultValue);
-		}
 	}
 
 	public static partial class SettingControls
@@ -443,17 +203,9 @@ namespace EveOPreview.Configuration
 			}
 		}
 
-		// The settings on the Setup page itself: not the one in its files and logs window
-		public static IReadOnlyList<SettingControlEntry> SetupPageControls =>
-			Entries.Where(e => e.PageName == SettingControls.SetupPageName && e.WindowName == null).ToList();
-
-		public static IReadOnlyList<SettingControlEntry> PreviewsPageControls =>
-			Entries.Where(e => e.PageName == "ThumbnailTabPage").ToList();
-
-
 		// Controls the settings search finds that are no setting: they explain something, so they have no key, default or setter (null
 		// PropertyName), and the search shows their page and focuses them as it does a setting's control. Kept out of Entries, which the
-		// completeness, key order, reset and Advanced count read as the settings. the Previews page's "Mouse action list…" button, which its
+		// completeness, key order and reset read as the settings. the Previews page's "Mouse action list…" button, which its
 		// .Search words make found by Shift, click, exclude, minimize, move, resize and the like
 		public static IReadOnlyList<SettingControlEntry> HelpEntries
 		{
@@ -497,56 +249,6 @@ namespace EveOPreview.Configuration
 			string contextControlName = null)
 		{
 			Register(new SettingControlEntry(propertyName, controlName, pageName, level, defaultValue, getter, setter, labelControlName, contextControlName));
-		}
-
-		public static int CountDifferingAdvancedSettings(IThumbnailConfiguration config)
-		{
-			if (config == null)
-			{
-				return 0;
-			}
-
-			// Restrictions apply to the defaults as they did to the configuration being counted
-			ThumbnailConfiguration defaults = new ThumbnailConfiguration();
-			defaults.ApplyRestrictions();
-			int count = 0;
-
-			// The registry is the one inventory of what is Advanced: every distinct property with an Advanced entry, compared with a fresh
-			// configuration (a character's own overrides are not among them: the "Other…" window that holds them is there with the switch off)
-			foreach (SettingControlEntry entry in AdvancedPropertyEntries())
-			{
-				if (!SettingValuesEqual(entry.Getter(config), entry.Getter(defaults)))
-				{
-					count++;
-				}
-			}
-
-			return count;
-		}
-
-		// One entry per Advanced property (a property registered for more than one control counts once)
-		public static IEnumerable<SettingControlEntry> AdvancedPropertyEntries()
-		{
-			return Entries
-				.Where(e => e.Level == SettingLevel.Advanced && e.Getter != null)
-				.GroupBy(e => e.PropertyName)
-				.Select(g => g.First());
-		}
-
-		// Reference equality will not do: SystemNameLabelFont is a Font, and the default configuration holds its own instance, so
-		// equal values sit in different objects. Point is a struct and compares by value through Equals.
-		private static bool SettingValuesEqual(object current, object fallback)
-		{
-			if (current is Font currentFont && fallback is Font defaultFont)
-			{
-				return currentFont.Name == defaultFont.Name
-					&& currentFont.Size == defaultFont.Size
-					&& currentFont.Style == defaultFont.Style
-					&& currentFont.Unit == defaultFont.Unit
-					&& currentFont.GdiCharSet == defaultFont.GdiCharSet;
-			}
-
-			return Equals(current, fallback);
 		}
 
 		static SettingControls()

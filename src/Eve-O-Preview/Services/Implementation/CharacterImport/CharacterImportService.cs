@@ -256,25 +256,6 @@ namespace EveOPreview.Services.Implementation.CharacterImport
 			}
 		}
 
-		public void TickAllNamed()
-		{
-			foreach (ImportCharacterRow row in this._rows)
-			{
-				if (row.HasName)
-				{
-					row.IsTicked = true;
-				}
-			}
-		}
-
-		public void UntickAll()
-		{
-			foreach (ImportCharacterRow row in this._rows)
-			{
-				row.IsTicked = false;
-			}
-		}
-
 		public bool CanBringIn => !this._rows.Any(row => row.IsTicked && !row.HasName);
 
 		public bool BringIn(AppSettings settings)

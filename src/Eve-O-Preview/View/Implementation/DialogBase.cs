@@ -138,11 +138,5 @@ namespace EveOPreview.View
 			this._cancelButton.Left = this.ClientSize.Width - this.LogicalToDeviceUnits(12) - this._cancelButton.Width;
 			this._okButton.Left = this._cancelButton.Left - this.LogicalToDeviceUnits(4) - this._okButton.Width;
 		}
-
-		// A window whose content was built in device units by its owner (the Files and logs card): nothing it holds is scaled a second time
-		protected void BuildInDeviceUnits()
-		{
-			this.AutoScaleMode = AutoScaleMode.None;
-		}
 	}
 }

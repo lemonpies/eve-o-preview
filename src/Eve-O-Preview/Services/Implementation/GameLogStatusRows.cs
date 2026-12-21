@@ -35,9 +35,6 @@ namespace EveOPreview.Services
 		/// <summary>The markers a status shows.</summary>
 		public static IReadOnlyList<GameLogMarkerKind> KindsOf(string status) => GameLogStatusRows.Rows[status].Kinds;
 
-		/// <summary>The status a marker is of.</summary>
-		public static string StatusOf(GameLogMarkerKind kind) => GameLogStatusRows.Rows.First(row => row.Value.Kinds.Contains(kind)).Key;
-
 		/// <summary>Whether a marker draws a symbol of its own: the Decloak effect is the Decloaked status's bleed, never a symbol.</summary>
 		public static bool HasSymbol(GameLogMarkerKind kind) => kind != GameLogMarkerKind.DecloakEffect;
 	}

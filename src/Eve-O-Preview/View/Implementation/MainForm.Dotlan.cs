@@ -15,14 +15,6 @@ namespace EveOPreview.View
 	// (MainFormPresenter.Dotlan.cs)
 	public partial class MainForm
 	{
-		// The English name of each page, in DotlanTargets.Pages' order; the key is DotlanPageCombo.<the page's name>
-		private static readonly Dictionary<DotlanPage, string> DotlanPageWords = new Dictionary<DotlanPage, string>
-		{
-			[DotlanPage.System] = "System page",
-			[DotlanPage.Region] = "Region page",
-			[DotlanPage.Constellation] = "Constellation page"
-		};
-
 		private bool _dotlanButtonEnabled;
 		private bool _dotlanButtonHidden;
 		private DotlanPage _dotlanButtonPage;
@@ -46,22 +38,6 @@ namespace EveOPreview.View
 
 		// The button's window, or null while it was never shown
 		internal IntelButtonForm DotlanButtonWindow => this._dotlanButtonWindow;
-
-		// A choice of the setup wizard's page box: the page, shown as the locale's words for it
-		internal sealed class DotlanPageChoice
-		{
-			public DotlanPageChoice(DotlanPage page, string text)
-			{
-				this.Page = page;
-				this.Text = text;
-			}
-
-			public DotlanPage Page { get; }
-
-			public string Text { get; }
-
-			public override string ToString() => this.Text;
-		}
 
 		public Keys DotlanSystemHotkey
 		{
@@ -166,13 +142,6 @@ namespace EveOPreview.View
 		{
 			this.DotlanButtonScalePercent = ThumbnailLimits.SnapIntelButtonScalePercent(value);
 			this.DotlanButtonScalePercentChanged?.Invoke(this._dotlanButtonScalePercent);
-		}
-
-		// The words of a page in the window's language (the settings' value texts, SettingControls)
-		internal static string DotlanPageText(DotlanPage page)
-		{
-			string english = MainForm.DotlanPageWords.TryGetValue(page, out string word) ? word : page.ToString();
-			return LocalizationExtensions.GetString($"MainForm.ContentTabControl.{MainForm.IntelPage}.DotlanPageCombo.{page}", english);
 		}
 
 		// Drawn: made the first time, sized by its own scale, placed where the profile has it (moved onto the nearest monitor when it is on
