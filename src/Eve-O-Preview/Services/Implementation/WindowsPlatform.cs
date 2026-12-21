@@ -96,8 +96,6 @@ namespace EveOPreview.Services.Implementation
 
 		public ICharacterNameLookup CharacterNameLookup { get; } = new EsiCharacterNameLookup();
 
-		public ProgramIconCache ProgramIcons => ProgramIconCache.Shared;
-
 		public Bitmap TryReadWindowIcon(IntPtr window, int processId, string programName, Func<int, bool> isKnownEveClient = null)
 		{
 			IntPtr iconHandle = User32NativeMethods.GetWindowIconHandle(window, processId, programName, isKnownEveClient);

@@ -35,7 +35,6 @@ namespace EveOPreview.Services
 			other.Name = this.ResolveOtherWindow(process.Handle, other);
 			if (!other.Name.IsNone)
 			{
-				this.RecordOtherProgramIcon(process.Handle, other);
 				this.AddClientView(process, other.Name.Key, other, viewsAdded, true);
 			}
 		}
@@ -78,7 +77,6 @@ namespace EveOPreview.Services
 				}
 
 				// A preview at a title or settings change: no window layout (see AddClientView)
-				this.RecordOtherProgramIcon(handle, other);
 				this.AddClientView(new ProcessInfo(handle, other.Title, other.ProcessId, false, other.Program), other.Name.Key, other, viewsAdded, false);
 				return;
 			}
@@ -136,17 +134,6 @@ namespace EveOPreview.Services
 
 			return this._identity.Resolve(handle.ToInt64(), false, other.Program, other.Title, other.AppId, programs,
 				entry => this._configuration.IsThumbnailDisabled(entry));
-		}
-
-		// Reads another program's window icon once per window handle into the session cache (never on EVE)
-		private void RecordOtherProgramIcon(IntPtr handle, OtherWindow other)
-		{
-			if ((other == null) || string.IsNullOrWhiteSpace(other.Program) || Implementation.ProcessMonitor.IsEveProcessName(other.Program))
-			{
-				return;
-			}
-
-			this._platform?.ProgramIcons?.RecordWindow(other.Program, handle, other.ProcessId, this._platform, this.IsKnownEveClientProcess);
 		}
 
 		// A process id of an EVE client EVE-O previews (an EVE client's view, not another program's): the app-ID read never

@@ -48,9 +48,7 @@ namespace EveOPreview.Services
 		// The ESI name lookup (stage B, off by default): the only thing that goes over the internet, character ids only. Nothing is
 		// sent until the player turns the lookup on
 		ICharacterNameLookup CharacterNameLookup { get; }
-		// Session-only cache of Other programs' window icons
-		ProgramIconCache ProgramIcons { get; }
-		// Read-only icon lookup on another program's window (never EVE); returns an owned Bitmap copy or null
+		// Read-only icon lookup on another program's window (never EVE), on demand; returns an owned Bitmap copy or null
 		Bitmap TryReadWindowIcon(IntPtr window, int processId, string programName, Func<int, bool> isKnownEveClient = null);
 	}
 }
