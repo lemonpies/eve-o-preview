@@ -50,5 +50,18 @@ namespace EveOPreview.Configuration
 		Color? GameLogBountyTicksBleedColorChoice { get; set; }
 		Color? GameLogIskCounterBleedColorChoice { get; set; }
 		Color? GameLogRattingIdleBleedColorChoice { get; set; }
+		// The three statuses: the ECM jam, the fleet warp and the fleet regroup
+		bool GameLogEcmJammed { get; set; }
+		bool GameLogEcmJammedBleed { get; set; }
+		Color? GameLogEcmJammedSymbolColor { get; set; }
+		Color? GameLogEcmJammedBleedColorChoice { get; set; }
+		bool GameLogFleetWarp { get; set; }
+		bool GameLogFleetWarpBleed { get; set; }
+		Color? GameLogFleetWarpSymbolColor { get; set; }
+		Color? GameLogFleetWarpBleedColorChoice { get; set; }
+		bool GameLogFleetRegroup { get; set; }
+		bool GameLogFleetRegroupBleed { get; set; }
+		Color? GameLogFleetRegroupSymbolColor { get; set; }
+		Color? GameLogFleetRegroupBleedColorChoice { get; set; }
 	}
 }

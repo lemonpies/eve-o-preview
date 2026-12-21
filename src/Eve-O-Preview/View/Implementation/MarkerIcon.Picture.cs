@@ -8,7 +8,8 @@ using EveOPreview.Services;
 namespace EveOPreview.View
 {
 	// A marker's icon cell holds a picture or a glyph of the one icon registry, as the Dummy preview's symbol block draws them: CCP's
-	// pictures for the warp scramble, the warp disruption, the neutralizer and the nosferatu, the marker glyphs for every other status
+	// pictures for the warp scramble, the warp disruption, the neutralizer, the nosferatu and the ECM jam, the marker glyphs for every other
+	// status
 	public static partial class MarkerIcon
 	{
 		// The room between the box's border and a picture or glyph, in pixels at least, and an eighth of the cell otherwise
@@ -20,6 +21,7 @@ namespace EveOPreview.View
 			{ GameLogMarkerKind.WarpDisruption, Windowless.PictureName.CcpDisruptor },
 			{ GameLogMarkerKind.NeutralizerOnYou, Windowless.PictureName.CcpNeutralizer },
 			{ GameLogMarkerKind.NosferatuOnYou, Windowless.PictureName.CcpNosferatu },
+			{ GameLogMarkerKind.EcmJammed, Windowless.PictureName.CcpEcm },
 		};
 
 		// The pictures read once from the registry, owned by MarkerIcon and never disposed by a caller
@@ -68,6 +70,10 @@ namespace EveOPreview.View
 					return Windowless.IconName.MarkerBounty;
 				case GameLogMarkerKind.RattingIdle:
 					return Windowless.IconName.MarkerRatting;
+				case GameLogMarkerKind.FleetWarp:
+					return Windowless.IconName.MarkerFleetWarp;
+				case GameLogMarkerKind.FleetRegroup:
+					return Windowless.IconName.MarkerFleetRegroup;
 				default:
 					return Windowless.IconName.MarkerUnderFire;
 			}

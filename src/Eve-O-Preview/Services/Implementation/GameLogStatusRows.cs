@@ -5,7 +5,7 @@ using EveOPreview.Configuration;
 
 namespace EveOPreview.Services
 {
-	// The Status markers tab's 14 statuses (StatusMarkerRows, by name) as the game log's features and markers: the hub reads a status's
+	// The Status markers tab's 17 statuses (StatusMarkerRows, by name) as the game log's features and markers: the hub reads a status's
 	// features while its Symbol or its Bleed box is ticked, and the overlay draws a marker's symbol and its bleed by its status's boxes.
 	// The neutralizer and the nosferatu are one status with a symbol each; the two invites one status; the Decloaked status's symbol is the
 	// Decloak marker and its bleed the Decloak effect, which the same line starts
@@ -18,12 +18,15 @@ namespace EveOPreview.Services
 			["DidntWarp"] = (new[] { GameLogFeature.DidntWarp }, new[] { GameLogMarkerKind.DidntWarp }),
 			["UnderFire"] = (new[] { GameLogFeature.UnderFire }, new[] { GameLogMarkerKind.UnderFire }),
 			["Disconnected"] = (new[] { GameLogFeature.Disconnected }, new[] { GameLogMarkerKind.Disconnected }),
+			["EcmJammed"] = (new[] { GameLogFeature.EcmJammed }, new[] { GameLogMarkerKind.EcmJammed }),
 			["Neutralizer"] = (new[] { GameLogFeature.NeutralizerOnYou, GameLogFeature.NosferatuOnYou }, new[] { GameLogMarkerKind.NeutralizerOnYou, GameLogMarkerKind.NosferatuOnYou }),
 			["Decloak"] = (new[] { GameLogFeature.Decloak, GameLogFeature.DecloakEffect }, new[] { GameLogMarkerKind.Decloak, GameLogMarkerKind.DecloakEffect }),
 			["Aggression"] = (new[] { GameLogFeature.Aggression }, new[] { GameLogMarkerKind.Aggression }),
 			["OutOfAmmo"] = (new[] { GameLogFeature.OutOfAmmo }, new[] { GameLogMarkerKind.OutOfAmmo }),
 			["AutopilotArrived"] = (new[] { GameLogFeature.AutopilotArrived }, new[] { GameLogMarkerKind.AutopilotArrived }),
 			["Invites"] = (new[] { GameLogFeature.Invites }, new[] { GameLogMarkerKind.InviteFleet, GameLogMarkerKind.InviteConversation }),
+			["FleetWarp"] = (new[] { GameLogFeature.FleetWarp }, new[] { GameLogMarkerKind.FleetWarp }),
+			["FleetRegroup"] = (new[] { GameLogFeature.FleetRegroup }, new[] { GameLogMarkerKind.FleetRegroup }),
 			["BountyTicks"] = (new[] { GameLogFeature.BountyTicks }, new[] { GameLogMarkerKind.BountyTicks }),
 			["IskCounter"] = (new[] { GameLogFeature.IskCounter }, new GameLogMarkerKind[0]),
 			["RattingIdle"] = (new[] { GameLogFeature.RattingIdle }, new[] { GameLogMarkerKind.RattingIdle }),

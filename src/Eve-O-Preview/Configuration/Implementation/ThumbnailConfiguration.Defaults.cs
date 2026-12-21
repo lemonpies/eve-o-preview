@@ -190,6 +190,13 @@ namespace EveOPreview.Configuration.Implementation
 			this.GameLogBountyTicksBleed = false;
 			this.GameLogIskCounterBleed = false;
 			this.GameLogRattingIdleBleed = false;
+			// The three statuses: the ECM jam's Symbol and Bleed boxes ticked, the fleet moves' Symbol box ticked
+			this.GameLogEcmJammed = true;
+			this.GameLogEcmJammedBleed = true;
+			this.GameLogFleetWarp = true;
+			this.GameLogFleetWarpBleed = false;
+			this.GameLogFleetRegroup = true;
+			this.GameLogFleetRegroupBleed = false;
 			this.GameLogUnderFireSymbol = false;
 			this.GameLogStatusSymbolPulse = true;
 			this.GameLogBleedReach = ThumbnailLimits.BleedReachDefault;

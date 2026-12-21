@@ -3,7 +3,8 @@ using System;
 namespace EveOPreview.Services
 {
 	// What the game log parser makes of one line (game-log design, section 2). The set of kinds is open: a later feature adds kinds and
-	// patterns in GameLogLayout, and a new consumer of the events. The status effects (status-effects design, section 1) are the last seven.
+	// patterns in GameLogLayout, and a new consumer of the events. The status effects (status-effects design, section 1) come from
+	// WarpScramble on.
 	public enum GameLogEventKind
 	{
 		SystemChanged,
@@ -27,12 +28,17 @@ namespace EveOPreview.Services
 		// drained to ..." is Incoming, "+<n> GJ energy drained from ..." Outgoing): no Detail, no module and no name
 		EnergyNeutralized,
 		EnergyDrained,
-		// The two lines of a fleet warp (design 1.5), no Detail: no marker of their own. GameLogWarpPairing uses them, as ModuleLoading is
-		// used. DidntWarp is what that class gives when both come within a second: Time is the later line's, and the hub shows its marker.
-		// A follow line no bubble line came for goes on as FleetWarpFollow after the hold, and the hub ends an earlier DidntWarp with it.
+		// The lines of a fleet warp (design 1.5), no Detail: the follow line, the bubble line and (FleetRegroup, below) the regroup line.
+		// GameLogWarpPairing holds them, as ModuleLoading is used. DidntWarp is what that class gives when a fleet-warp line and a bubble line
+		// come within a second: Time is the later line's, and the hub shows its marker. A follow or regroup line no bubble line came for goes on
+		// after the hold, and the hub ends an earlier DidntWarp with it and shows its Fleet warp or Fleet regroup marker
 		FleetWarpFollow,
 		WarpBubbleBlocked,
-		DidntWarp
+		DidntWarp,
+		// "You're jammed by <label> - <module>" (combat), the jam on the client: Incoming, no Detail, no name; and the regroup line of a fleet
+		// warp ("Regrouping..."), split from FleetWarpFollow so the two are markers of their own, held for a bubble line as it is
+		EcmJammed,
+		FleetRegroup
 	}
 
 	// Whose side an event is on, for the kinds that have two (a neut or nosferatu on you or by you). A value of an enum, never a name.
@@ -45,8 +51,8 @@ namespace EveOPreview.Services
 
 	// Time is the line's own time (EVE's UTC), good for ordering only. Detail is a short text only where a feature shows one: the
 	// system name, the module name, the ISK amount; otherwise empty. It never holds a player's, corp's or ship's name, and the
-	// record has no field for an inviter. Direction is None except on a neut and a nosferatu (Incoming, Outgoing) and on a scramble and
-	// a disruption (Incoming: only attempts on you give an event).
+	// record has no field for an inviter. Direction is None except on a neut and a nosferatu (Incoming, Outgoing) and on a scramble,
+	// a disruption and an ECM jam (Incoming: only attempts on you give an event).
 	public readonly struct GameLogEvent
 	{
 		public GameLogEvent(GameLogEventKind kind, DateTime time, string detail)

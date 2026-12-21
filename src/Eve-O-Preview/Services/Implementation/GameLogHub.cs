@@ -51,6 +51,11 @@ namespace EveOPreview.Services.Implementation
 		public static readonly TimeSpan WarpDisruptionLife = TimeSpan.FromSeconds(GameLogLayout.WarpDisruptionLifeSeconds);
 		public static readonly TimeSpan DidntWarpLife = TimeSpan.FromSeconds(GameLogLayout.DidntWarpLifeSeconds);
 		public static readonly TimeSpan EnergyLife = TimeSpan.FromSeconds(GameLogLayout.EnergyLifeSeconds);
+		public static readonly TimeSpan EcmJammedLife = TimeSpan.FromSeconds(GameLogLayout.EcmJammedLifeSeconds);
+
+		// The lives of the two fleet moves, from the fleet-warp line that showed them. The values are GameLogLayout's
+		public static readonly TimeSpan FleetWarpLife = TimeSpan.FromSeconds(GameLogLayout.FleetWarpLifeSeconds);
+		public static readonly TimeSpan FleetRegroupLife = TimeSpan.FromSeconds(GameLogLayout.FleetRegroupLifeSeconds);
 
 		// How long a client that had bounty ticks goes without one before Ratting idle shows. A kill of a site's last rats and the warp to the next
 		// belt take minutes, so 3 minutes is the builder's choice: shorter would show it between two kills. It stays until the next tick, which
@@ -80,7 +85,8 @@ namespace EveOPreview.Services.Implementation
 			GameLogMarkerKind.WarpDisruption,
 			GameLogMarkerKind.DidntWarp,
 			GameLogMarkerKind.NeutralizerOnYou,
-			GameLogMarkerKind.NosferatuOnYou
+			GameLogMarkerKind.NosferatuOnYou,
+			GameLogMarkerKind.EcmJammed
 		};
 
 		private sealed class ActiveMarker
@@ -429,12 +435,18 @@ namespace EveOPreview.Services.Implementation
 			this._matched[feature] = count + 1;
 		}
 
-		// The tick box of an event; the kinds with none (a fleet join, a Loading line, a fleet-warp follow line) are no feature of their
-		// own. A neut or a nosferatu counts only when it is on the client: the client's own gives no marker.
+		// The tick box of an event; the kinds with none (a fleet join, a Loading line, a bubble line) are no feature of their own. A neut or a
+		// nosferatu counts only when it is on the client: the client's own gives no marker. A follow or regroup line counts for its fleet move
 		private static GameLogFeature? FeatureOf(GameLogEvent line)
 		{
 			switch (line.Kind)
 			{
+				case GameLogEventKind.EcmJammed:
+					return GameLogFeature.EcmJammed;
+				case GameLogEventKind.FleetWarpFollow:
+					return GameLogFeature.FleetWarp;
+				case GameLogEventKind.FleetRegroup:
+					return GameLogFeature.FleetRegroup;
 				case GameLogEventKind.WarpScramble:
 					return GameLogFeature.WarpScramble;
 				case GameLogEventKind.WarpDisruption:
@@ -539,13 +551,20 @@ namespace EveOPreview.Services.Implementation
 					this.Show(client, GameLogMarkerKind.DidntWarp);
 					break;
 				case GameLogEventKind.FleetWarpFollow:
-					// A fleet warp that no bubble line came with (GameLogWarpPairing lets only those through): the character did warp.
-					// A second follow line of the very warp that was held (a regroup line beside it) is no later warp
+				case GameLogEventKind.FleetRegroup:
+					// A fleet warp that no bubble line came with (GameLogWarpPairing lets only those through): the character did warp, and
+					// its fleet move shows. A second line of the very warp that was held (a regroup line beside a follow line) is no later
+					// warp: it ends nothing and shows nothing
 					if ((line.Time - client.DidntWarpTime) > GameLogWarpPairing.LineWindow)
 					{
 						client.Markers.Remove(GameLogMarkerKind.DidntWarp);
+						this.Show(client, (line.Kind == GameLogEventKind.FleetWarpFollow) ? GameLogMarkerKind.FleetWarp : GameLogMarkerKind.FleetRegroup);
 					}
 
+					break;
+				case GameLogEventKind.EcmJammed:
+					// Only a jam on the client gives an event (the parser gives none for the client's own)
+					this.Show(client, GameLogMarkerKind.EcmJammed);
 					break;
 				case GameLogEventKind.EnergyNeutralized:
 				case GameLogEventKind.EnergyDrained:
@@ -612,6 +631,12 @@ namespace EveOPreview.Services.Implementation
 					return GameLogHub.UnderFireLife;
 				case GameLogMarkerKind.Aggression:
 					return GameLogHub.AggressionLife;
+				case GameLogMarkerKind.EcmJammed:
+					return GameLogHub.EcmJammedLife;
+				case GameLogMarkerKind.FleetWarp:
+					return GameLogHub.FleetWarpLife;
+				case GameLogMarkerKind.FleetRegroup:
+					return GameLogHub.FleetRegroupLife;
 				default:
 					// The until-focus kinds (IsUntilFocus): no clock, only what they show once their client is in front
 					return GameLogHub.FrontLife;
@@ -651,6 +676,12 @@ namespace EveOPreview.Services.Implementation
 					return GameLogFeature.NeutralizerOnYou;
 				case GameLogMarkerKind.NosferatuOnYou:
 					return GameLogFeature.NosferatuOnYou;
+				case GameLogMarkerKind.EcmJammed:
+					return GameLogFeature.EcmJammed;
+				case GameLogMarkerKind.FleetWarp:
+					return GameLogFeature.FleetWarp;
+				case GameLogMarkerKind.FleetRegroup:
+					return GameLogFeature.FleetRegroup;
 				default:
 					return GameLogFeature.BountyTicks;
 			}

@@ -5,7 +5,7 @@ using System.Linq;
 
 namespace EveOPreview.Configuration
 {
-	// One of the 14 statuses of the Status markers tab, as the profile holds it: its name (the priority order's), its Symbol and Bleed
+	// One of the 17 statuses of the Status markers tab, as the profile holds it: its name (the priority order's), its Symbol and Bleed
 	// boxes, its symbol colour (none for the ISK counter, which draws text) and its bleed colour, and the colour it is drawn in
 	public sealed class StatusMarkerRow
 	{
@@ -73,7 +73,7 @@ namespace EveOPreview.Configuration
 		public Color BleedColorShown(IThumbnailConfiguration configuration) => this.BleedColorOf(configuration) ?? StatusMarkerRows.OwnBleedOf(this.Name);
 	}
 
-	// The 14 statuses in their drawn order (the default priority), each with its boxes' keys. Red, yellow and white are the drawn colours
+	// The 17 statuses in their drawn order (the default priority), each with its boxes' keys. Red, yellow and white are the drawn colours
 	// of the urgent, the warning and the information statuses' symbols
 	public static class StatusMarkerRows
 	{
@@ -111,14 +111,22 @@ namespace EveOPreview.Configuration
 				null, null, c => c.GameLogIskCounterBleedColorChoice, (c, v) => c.GameLogIskCounterBleedColorChoice = v),
 			new StatusMarkerRow("RattingIdle", StatusMarkerRows.White, c => c.GameLogRattingIdle, (c, v) => c.GameLogRattingIdle = v, c => c.GameLogRattingIdleBleed, (c, v) => c.GameLogRattingIdleBleed = v,
 				c => c.GameLogRattingIdleSymbolColor, (c, v) => c.GameLogRattingIdleSymbolColor = v, c => c.GameLogRattingIdleBleedColorChoice, (c, v) => c.GameLogRattingIdleBleedColorChoice = v),
+			new StatusMarkerRow("EcmJammed", StatusMarkerRows.Red, c => c.GameLogEcmJammed, (c, v) => c.GameLogEcmJammed = v, c => c.GameLogEcmJammedBleed, (c, v) => c.GameLogEcmJammedBleed = v,
+				c => c.GameLogEcmJammedSymbolColor, (c, v) => c.GameLogEcmJammedSymbolColor = v, c => c.GameLogEcmJammedBleedColorChoice, (c, v) => c.GameLogEcmJammedBleedColorChoice = v),
+			new StatusMarkerRow("FleetWarp", StatusMarkerRows.White, c => c.GameLogFleetWarp, (c, v) => c.GameLogFleetWarp = v, c => c.GameLogFleetWarpBleed, (c, v) => c.GameLogFleetWarpBleed = v,
+				c => c.GameLogFleetWarpSymbolColor, (c, v) => c.GameLogFleetWarpSymbolColor = v, c => c.GameLogFleetWarpBleedColorChoice, (c, v) => c.GameLogFleetWarpBleedColorChoice = v),
+			new StatusMarkerRow("FleetRegroup", StatusMarkerRows.White, c => c.GameLogFleetRegroup, (c, v) => c.GameLogFleetRegroup = v, c => c.GameLogFleetRegroupBleed, (c, v) => c.GameLogFleetRegroupBleed = v,
+				c => c.GameLogFleetRegroupSymbolColor, (c, v) => c.GameLogFleetRegroupSymbolColor = v, c => c.GameLogFleetRegroupBleedColorChoice, (c, v) => c.GameLogFleetRegroupBleedColorChoice = v),
 		});
 
-		// Each row's own bleed colour, the tile its Bleed color column draws, in the drawn order
+		// Each row's own bleed colour, the tile its Bleed color column draws, in the drawn order. The three statuses no drawing draws a row of
+		// take a colour no other row has: the ECM jam a fuchsia, the fleet warp a teal and the fleet regroup an indigo
 		private static readonly Color[] OwnBleeds =
 		{
 			Color.FromArgb(32, 64, 192), Color.FromArgb(64, 128, 224), Color.FromArgb(72, 138, 224), Color.FromArgb(255, 0, 0), Color.FromArgb(156, 163, 175),
 			Color.FromArgb(224, 184, 40), Color.FromArgb(0, 191, 255), Color.FromArgb(239, 68, 68), Color.FromArgb(245, 158, 11), Color.FromArgb(56, 189, 248),
 			Color.FromArgb(168, 85, 247), Color.FromArgb(34, 197, 94), Color.FromArgb(234, 179, 8), Color.FromArgb(148, 163, 184),
+			Color.FromArgb(217, 70, 239), Color.FromArgb(20, 184, 166), Color.FromArgb(99, 102, 241),
 		};
 
 		/// <summary>A status's own bleed colour (its bleed colour's default), by its name.</summary>

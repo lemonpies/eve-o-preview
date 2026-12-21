@@ -3,8 +3,8 @@ using System.Text.RegularExpressions;
 
 namespace EveOPreview.Services.Implementation
 {
-	// The status effect lines (status-effects design, section 1): warp scramble, warp disruption, energy neutralized and nosferatu, all
-	// under the combat tag. Same rules as the rest of GameLogParser: no file, no clock, no state, and a line that is none of them gives
+	// The status effect lines (status-effects design, section 1): warp scramble, warp disruption, energy neutralized, nosferatu and the ECM
+	// jam, all under the combat tag. Same rules as the rest of GameLogParser: no file, no clock, no state, and a line that is none of them gives
 	// false and nothing else. The names of pilots, corps and ships are matched and never kept: the event's Detail is empty. The shapes
 	// are in GameLogLayout.Status.cs. TryParseGameLog calls this after the existing combat pattern, so a line already matched as an
 	// existing kind keeps that kind; a pattern that runs past its timeout throws to TryParse, whose catch drops the line.
@@ -45,18 +45,31 @@ namespace EveOPreview.Services.Implementation
 				return true;
 			}
 
+			// An ECM jam on the client; the client's own jam has another shape and gives none
+			if (GameLogLayout.EcmJammed.IsMatch(text))
+			{
+				result = new GameLogEvent(GameLogEventKind.EcmJammed, time, string.Empty, GameLogEventDirection.Incoming);
+				return true;
+			}
+
 			result = default;
 			return false;
 		}
 
-		// The two lines of a fleet warp that held a character (status-effects design, 1.5), matched by their phrase under any tag. Neither
-		// gives a marker alone: GameLogWarpPairing pairs them, and only its DidntWarp and a follow line with no partner go on. No name is
-		// kept: the Detail is empty.
+		// The lines of a fleet warp that held a character (status-effects design, 1.5), matched by their phrase under any tag: the follow
+		// line, the regroup line and the bubble line. None gives a marker as it is read: GameLogWarpPairing pairs a follow or regroup line
+		// with a bubble line, and only its DidntWarp and a follow or regroup line with no partner go on. No name is kept: the Detail is empty.
 		private static bool TryFleetWarp(string text, DateTime time, out GameLogEvent result)
 		{
 			if (GameLogLayout.FleetWarpFollow.IsMatch(text))
 			{
 				result = new GameLogEvent(GameLogEventKind.FleetWarpFollow, time, string.Empty);
+				return true;
+			}
+
+			if (GameLogLayout.FleetRegroup.IsMatch(text))
+			{
+				result = new GameLogEvent(GameLogEventKind.FleetRegroup, time, string.Empty);
 				return true;
 			}
 

@@ -30,20 +30,21 @@ namespace EveOPreview.View.Windowless.Pages
 	}
 
 	/// <summary>
-	/// The 02 Previews page's Tab 2, Status markers (the hand half of page_code_gen.py's PreviewsMarkersPage, README 9.15): the 14 statuses in
+	/// The 02 Previews page's Tab 2, Status markers (the hand half of page_code_gen.py's PreviewsMarkersPage, README 9.15): the 17 statuses in
 	/// one priority order (G5), each row built from its status's own drawn row (its symbol tile as drawn; ISK counter and Ratting idle are drawn
-	/// by the 1280 x 800 stand-in only), shaded by its place, with its rank, its Symbol and Bleed boxes and its Bleed color tile (G11), moved by a
-	/// drag or Alt+Up / Alt+Down; below them the pinned Cycle group indicator row (no status: never moved, its Symbol box the cycle group mark's
-	/// switch); and the statuses greyed while Status markers is off (G17), the pinned row's box staying usable. The page keeps no setting: the
-	/// window gives it the statuses and hands its edits on
+	/// by the 1280 x 800 stand-in only; the three statuses no drawing draws, after the drawn ones, in a drawn row's copy: Undrawn), shaded by
+	/// its place, with its rank, its Symbol and Bleed boxes and its Bleed color tile (G11), moved by a drag or Alt+Up / Alt+Down; below them
+	/// the pinned Cycle group indicator row (no status: never moved, its Symbol box the cycle group mark's switch); and the statuses greyed
+	/// while Status markers is off (G17), the pinned row's box staying usable. The page keeps no setting: the window gives it the statuses and
+	/// hands its edits on
 	/// </summary>
 	internal sealed partial class PreviewsMarkersPage
 	{
-		/// <summary>The 14 statuses' name rows in their default priority order (G5).</summary>
+		/// <summary>The 17 statuses' name rows in their default priority order (G5; StatusOrder.DefaultNames), the three no drawing draws last (Undrawn).</summary>
 		internal static readonly string[] StatusRows =
 		{
-			"f040e709aa", "1709e7228d", "184b9c0287", "55e113ba2d", "771e05f27b", "a3dedcfe24", "8d9a24985e", "8fe618ad85", "8c90653a4e",
-			"dd139a3416", "1bc3efed07", "aa475bd2db", "43089e2985", "2bffb3b67c",
+			"f040e709aa", "1709e7228d", "184b9c0287", "55e113ba2d", "771e05f27b", "a3dedcfe24", "8d9a24985e", "8fe618ad85", "8c90653a4e", "dd139a3416",
+			"1bc3efed07", "aa475bd2db", "43089e2985", "2bffb3b67c", "31c2c85cef", "553e29a5fd", "94e315662b",
 		};
 
 		/// <summary>The ISK counter's name row: its row has no symbol tile ("—", G9).</summary>
@@ -52,10 +53,10 @@ namespace EveOPreview.View.Windowless.Pages
 		// The Bleed color tile's screen-reader name after the row's status name: "Bleed color" (G11)
 		internal const string BleedColorRow = "02b4a1a16e";
 
-		/// <summary>The pinned Cycle group indicator row's name row: the table's last row, below the 14 statuses.</summary>
+		/// <summary>The pinned Cycle group indicator row's name row: the table's last row, below the 17 statuses.</summary>
 		internal const string CycleRow = "6463020d7a";
 
-		// The view whose drawn rows stand for the rows the page view doesn't reach (all 14 statuses and the pinned row show at 1280 x 800)
+		// The view whose drawn rows stand for the rows the page view doesn't reach (all 14 drawn statuses and the pinned row show at 1280 x 800)
 		private const string AllRowsView = "standin";
 		private const string ListKey = "st-rows";
 
@@ -311,6 +312,7 @@ namespace EveOPreview.View.Windowless.Pages
 				Enabled = this._markersOn,
 			};
 			row.SetText("c-rk/span", (index + 1).ToString(CultureInfo.CurrentCulture));
+			PreviewsMarkersPage.NameUndrawn(row, template, entry.NameRow, name);
 			CheckBoxElement symbol = row.Part("c-sy/ck") as CheckBoxElement;
 			CheckBoxElement bleed = row.Part("c-bl/ck") as CheckBoxElement;
 			ColorTileElement colour = row.Parts.OfType<ColorTileElement>().FirstOrDefault();
@@ -380,12 +382,13 @@ namespace EveOPreview.View.Windowless.Pages
 			return this._cycleRow;
 		}
 
-		// The drawn row of a status in a view (its name's text key), or null where the view draws none
+		// The drawn row of a status in a view (its name's text key), a status no drawing draws in the copy of the drawn row it is shown in
+		// (UndrawnRow), or null where the view draws none
 		private static ElementData DrawnRow(ViewData view, string nameRow)
 		{
 			ElementData list = view.Elements.FirstOrDefault(e => e.Key == PreviewsMarkersPage.ListKey);
 			return list?.Descendants().FirstOrDefault(d => d.Kind == nameof(ElementKind.ListRow)
-				&& d.Descendants().Any(p => p.Text != null && p.Text.Key == nameRow));
+				&& d.Descendants().Any(p => p.Text != null && p.Text.Key == nameRow)) ?? PreviewsMarkersPage.UndrawnRow(view, nameRow);
 		}
 
 		// Whether a drawn row's box in a column (c-sy, c-bl) is drawn ticked
