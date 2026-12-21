@@ -160,6 +160,8 @@ namespace EveOPreview.View
 			{
 				window.Show();
 			}
+
+			window.RaiseAboveWindow();
 		}
 
 		// The window of SetDotlanButton made, sized and placed, and not shown (see PrepareIntelButton). Internal for the tests

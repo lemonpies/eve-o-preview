@@ -163,6 +163,17 @@ namespace EveOPreview.View
 
 		protected override bool ShowWithoutActivation => true;
 
+		// Brings the floating button to the top of the topmost z-order band without taking the foreground: clicking Reset positions
+		// (or returning to the Intel page) on a topmost settings window leaves the settings window above an already-shown button,
+		// hiding the button behind its spawn slot
+		internal void RaiseAboveWindow()
+		{
+			if (this.Visible)
+			{
+				ThumbnailView.SetTopMostWithoutActivation(this, true);
+			}
+		}
+
 		protected override CreateParams CreateParams
 		{
 			get

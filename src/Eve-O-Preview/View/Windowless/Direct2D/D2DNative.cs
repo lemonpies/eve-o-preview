@@ -193,10 +193,12 @@ namespace EveOPreview.View.Windowless.Direct2D
 		public const int ANTIALIAS_MODE_PER_PRIMITIVE = 0;
 		public const int ANTIALIAS_MODE_ALIASED = 1;
 		public const int TEXT_ANTIALIAS_MODE_CLEARTYPE = 1;
+		public const int TEXT_ANTIALIAS_MODE_GRAYSCALE = 2;
 		public const int BITMAP_INTERPOLATION_MODE_NEAREST_NEIGHBOR = 0;
 		public const int BITMAP_INTERPOLATION_MODE_LINEAR = 1;
 		public const int DRAW_TEXT_OPTIONS_NONE = 0;
 		public const int LAYER_OPTIONS_NONE = 0;
+		public const int LAYER_OPTIONS_INITIALIZE_FOR_CLEARTYPE = 1;
 		public const int FILL_MODE_ALTERNATE = 0;
 		public const int FILL_MODE_WINDING = 1;
 		public const int FIGURE_BEGIN_FILLED = 0;

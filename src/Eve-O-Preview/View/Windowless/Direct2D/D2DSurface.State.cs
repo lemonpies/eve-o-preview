@@ -20,11 +20,14 @@ namespace EveOPreview.View.Windowless.Direct2D
 		// The move now (device px) and the clip now (device px, the axis-aligned clips' intersection)
 		private PointF _offset;
 		private RectangleF _clip;
+		// Active PushOpacity layers: inside one the layer starts transparent so text switches to grayscale until the last one pops
+		private int _opacityDepth;
 
 		private enum Pushed
 		{
 			Clip,
 			Layer,
+			OpacityLayer,
 			Move,
 		}
 
@@ -74,6 +77,8 @@ namespace EveOPreview.View.Windowless.Direct2D
 			}
 
 			this._stack.Add(new Entry(Pushed.Layer, this._offset, this._clip, geometry));
+			// At full opacity outside an opacity layer, initialize the mask layer from the opaque pixels already painted underneath so
+			// ClearType text inside rounded dialogs, cards and popups blends against the real background instead of transparent pixels
 			D2D1_LAYER_PARAMETERS parameters = new D2D1_LAYER_PARAMETERS
 			{
 				ContentBounds = D2D1_RECT_F.Infinite,
@@ -82,7 +87,7 @@ namespace EveOPreview.View.Windowless.Direct2D
 				MaskTransform = D2D1_MATRIX_3X2_F.Identity,
 				Opacity = 1f,
 				OpacityBrush = IntPtr.Zero,
-				LayerOptions = D2D.LAYER_OPTIONS_NONE,
+				LayerOptions = this._opacityDepth == 0 ? D2D.LAYER_OPTIONS_INITIALIZE_FOR_CLEARTYPE : D2D.LAYER_OPTIONS_NONE,
 			};
 			this._methods.PushLayer(this._target, ref parameters, layer);
 		}
@@ -95,7 +100,7 @@ namespace EveOPreview.View.Windowless.Direct2D
 		{
 			this.PushClip(rect);
 			IntPtr layer = this.Layer();
-			this._stack.Add(new Entry(Pushed.Layer, this._offset, this._clip, IntPtr.Zero));
+			this._stack.Add(new Entry(Pushed.OpacityLayer, this._offset, this._clip, IntPtr.Zero));
 			D2D1_LAYER_PARAMETERS parameters = new D2D1_LAYER_PARAMETERS
 			{
 				ContentBounds = new D2D1_RECT_F(rect),
@@ -107,6 +112,13 @@ namespace EveOPreview.View.Windowless.Direct2D
 				LayerOptions = D2D.LAYER_OPTIONS_NONE,
 			};
 			this._methods.PushLayer(this._target, ref parameters, layer);
+			// An opacity layer starts transparent (copying the background would blend it twice): switch text to grayscale so ClearType
+			// never corrupts glyphs drawn onto transparent pixels
+			this._opacityDepth++;
+			if (this._opacityDepth == 1)
+			{
+				this._methods.SetTextAntialiasMode(this._target, D2D.TEXT_ANTIALIAS_MODE_GRAYSCALE);
+			}
 		}
 
 		/// <summary>Moves what follows by device px (a Graphics' TranslateTransform), undone by Restore.</summary>
@@ -123,6 +135,7 @@ namespace EveOPreview.View.Windowless.Direct2D
 			this._antialias = -1;
 			this._offset = PointF.Empty;
 			this._clip = area;
+			this._opacityDepth = 0;
 			this.ApplyOffset();
 			this._methods.SetTextAntialiasMode(this._target, D2D.TEXT_ANTIALIAS_MODE_CLEARTYPE);
 			D2D1_RECT_F clip = new D2D1_RECT_F(area);
@@ -156,6 +169,14 @@ namespace EveOPreview.View.Windowless.Direct2D
 					this._layersUsed--;
 					IntPtr mask = entry.Mask;
 					ComTable.Release(ref mask);
+					break;
+				case Pushed.OpacityLayer:
+					this._methods.PopLayer(this._target);
+					this._layersUsed--;
+					if (this._opacityDepth > 0 && --this._opacityDepth == 0)
+					{
+						this._methods.SetTextAntialiasMode(this._target, D2D.TEXT_ANTIALIAS_MODE_CLEARTYPE);
+					}
 					break;
 				default:
 					this._offset = entry.Offset;
