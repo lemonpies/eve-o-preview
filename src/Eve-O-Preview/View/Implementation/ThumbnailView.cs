@@ -483,6 +483,7 @@ namespace EveOPreview.View
 		public new void Hide()
 		{
 			this.SuppressResizeEvent();
+			this.ZoomOut();
 
 			this.IsActive = false;
 			this.StopFlash();
@@ -498,8 +499,9 @@ namespace EveOPreview.View
 
 		public new virtual void Close()
 		{
-			this.DropThumbnail();
 			this.SuppressResizeEvent();
+			this.ZoomOut();
+			this.DropThumbnail();
 
 			this.IsActive = false;
 			this.StopFlash();
