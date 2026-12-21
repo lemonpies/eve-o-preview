@@ -50,7 +50,7 @@ namespace EveOPreview.View.Windowless
 		private static string RowText(ElementData row, LayoutTexts texts, string language)
 		{
 			ElementData text = row.Text != null ? row : row.Descendants().FirstOrDefault(d => d.Text != null);
-			return text == null ? string.Empty : PageFromData.Markers.Replace(texts(text, language) ?? string.Empty, string.Empty);
+			return text == null ? string.Empty : TextRuns.StripMarkers(texts(text, language) ?? string.Empty);
 		}
 	}
 }
