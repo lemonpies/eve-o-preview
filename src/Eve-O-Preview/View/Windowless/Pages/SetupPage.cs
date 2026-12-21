@@ -9,25 +9,14 @@ namespace EveOPreview.View.Windowless.Pages
 {
 	/// <summary>
 	/// The 07 Setup page's own rules (the hand half of page_code_gen.py's SetupPage, README 9.15): the three open lists' rows (S12, S22, S23),
-	/// the update row's five lines and its button (S16-S20), the Debug mode summary's states (S26, S27) and the Import configuration… menu,
-	/// which holds 06's Import… menu rows and runs 06's import (S8)
+	/// the Debug mode summary's states (S26, S27) and the Import configuration… menu, which holds 06's Import… menu rows and runs 06's import (S8)
 	/// </summary>
 	internal sealed partial class SetupPage
 	{
-		/// <summary>The update row's line, the summary line and the button whose text and look follow the update state.</summary>
-		internal const string UpdateLine = "hint:81f59da96d";
+		/// <summary>The Debug mode summary line, the Import configuration… button and the Language list.</summary>
 		internal const string DebugSummary = "span:adf038a9bb";
 		internal const string ImportConfigurationButton = "btn:1af6f981ee";
 		internal const string LanguageList = "cmb@89b86ab0e6";
-
-		// The update row's lines (07-setup-page-row-states excerpt-1 to -4) and the button's newer-version text (S19)
-		private const string NotCheckedRow = "81f59da96d";
-		private const string CheckingRow = "a3ec582151";
-		private const string NewestRow = "011b7c4692";
-		private const string NewerRow = "be9c7516fd";
-		private const string NoAnswerRow = "89654f67a3";
-		private const string CheckNowRow = "2ce5dd0d6f";
-		private const string OpenDownloadRow = "fd02659d03";
 
 		// The Debug mode summary's rows, each with its singular twin where it counts logs (S26, S27)
 		private const string OnRow = "adf038a9bb";
@@ -62,9 +51,6 @@ namespace EveOPreview.View.Windowless.Pages
 		private static readonly Regex Placeholder = new Regex(@"\{(\d+)\}", RegexOptions.Compiled);
 
 		private ButtonElement _importConfigurationButton;
-
-		/// <summary>The update state the row shows now: while it is Newer the row's button is Open download page (S19), else Check now.</summary>
-		internal UpdateStatusKind UpdateShown { get; private set; } = UpdateStatusKind.NotChecked;
 
 		/// <summary>A row of Import configuration…'s menu was chosen: 0 Import from config file, 1 Import automatically (06's ImportChosen).</summary>
 		internal Action<int> ImportConfigurationChosen { get; set; }
@@ -120,26 +106,6 @@ namespace EveOPreview.View.Windowless.Pages
 		internal static string Plain(string key, string language, params string[] args)
 		{
 			return TextRuns.Unescape(TextRuns.StripMarkers(SetupPage.Filled(key, language, args)));
-		}
-
-		/// <summary>
-		/// The update row as the state says (S16-S20): its drawn line (Not checked), Checking with the button greyed, Newest, Newer with the
-		/// version's name and the primary Open download page in place of Check now, or No answer
-		/// </summary>
-		internal void ShowUpdateStatus(UpdateStatusKind kind, string name)
-		{
-			this.UpdateShown = kind;
-			string row = kind == UpdateStatusKind.Checking ? CheckingRow
-				: kind == UpdateStatusKind.Newest ? NewestRow
-				: kind == UpdateStatusKind.Newer ? NewerRow
-				: kind == UpdateStatusKind.NoAnswer ? NoAnswerRow
-				: NotCheckedRow;
-			this.Canvas.SetNodeRunText(UpdateLine, this.Row(row, name ?? string.Empty));
-			bool newer = kind == UpdateStatusKind.Newer;
-			this._checkNowButton.Text = TextRuns.Unescape(this.Row(newer ? OpenDownloadRow : CheckNowRow));
-			this._checkNowButton.Style = newer ? ButtonStyle.Primary : ButtonStyle.Normal;
-			this._checkNowButton.Enabled = kind != UpdateStatusKind.Checking;
-			this.Canvas.LayOut();
 		}
 
 		/// <summary>

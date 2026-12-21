@@ -43,8 +43,6 @@ namespace EveOPreview.View.Windowless.Pages
 			internal const string Ck0 = "ck#0";
 			/// <summary>CheckBox in page</summary>
 			internal const string Ck1 = "ck#1";
-			/// <summary>Button in page</summary>
-			internal const string BtnSmCheckNow = "btn.sm:2ce5dd0d6f";
 			/// <summary>DropDown in page</summary>
 			internal const string Cmb5011d81c03 = "cmb@5011d81c03";
 			/// <summary>DropDown in page</summary>
