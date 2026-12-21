@@ -398,8 +398,8 @@ namespace EveOPreview.View.Windowless
 		private int CaretIndex => this.CaretAtStart || this._box.SelectionLength == 0 ? this._box.SelectionStart : this._box.SelectionStart + this._box.SelectionLength;
 
 		/// <summary>
-		/// The caret's bounds in device px (1 x 12, 1 px after the text before the caret, at the text's start while the box is empty, its
-		/// placeholder hidden while it has the focus; with a selection at its moving end), or empty while none shows
+		/// The caret's bounds in device px (1 x 12, 1 px after the text before the caret, at the text's start while the empty box has the live focus (its
+		/// placeholder hidden; else after the placeholder), with a selection at its moving end), or empty while none shows
 		/// </summary>
 		internal Rectangle CaretBounds(bool focused)
 		{
@@ -409,7 +409,10 @@ namespace EveOPreview.View.Windowless
 			}
 
 			float scale = this.Scale;
-			float before = this.Measure(this._box.Text.Substring(0, Math.Min(this.CaretIndex, this._box.TextLength)));
+			// An empty box with the live focus has its caret at the text's start; a picture of the drawn focused state keeps the placeholder's end
+			float before = this._box.TextLength == 0 && !this.HasSystemFocus
+				? this.Measure(this.Placeholder)
+				: this.Measure(this._box.Text.Substring(0, Math.Min(this.CaretIndex, this._box.TextLength)));
 			int x = (int)Math.Round(this.TextOrigin() + before, MidpointRounding.AwayFromZero) + PaintContext.ToDevice(CaretGap, scale);
 			int height = PaintContext.ToDevice(CaretHeight, scale);
 			Rectangle device = PaintContext.ToDevice(this.Bounds, scale);
@@ -466,7 +469,8 @@ namespace EveOPreview.View.Windowless
 			context.Clip(this.TextClip(context));
 			bool empty = this._box.TextLength == 0;
 			// An empty box that has the focus shows no placeholder: its caret stands at the start of the text, as in any text box
-			bool placeholderShown = empty && !(focused && !disabled);
+			// (the live focus only: a picture of the drawn focused state, PaintField(focused: true), keeps the mock-up's placeholder)
+			bool placeholderShown = empty && !(this.HasSystemFocus && !disabled);
 			string shown = empty ? (placeholderShown ? this.Placeholder : string.Empty) : this._box.Text;
 			float line = context.LineBox(this.TextRole, 1.15f);
 			float lineTop = device.Top + ((device.Height - line) / 2f);

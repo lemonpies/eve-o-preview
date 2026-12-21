@@ -180,6 +180,12 @@ namespace EveOPreview.View.Windowless.Pages
 			LayoutTexts texts = (element, lang) => element.Text?.Key == CycleGroupsPage.DuplicateHintRow ? hint : LayoutPass.LocaleText(element, lang);
 			DialogFromData made = CycleGroupsPage.DuplicateCycleGroupDialog(language, copyName, texts);
 			made.Field.Box.SelectAll();
+			// The mock-up's sample selection (.sel-txt) stands in the picture only: the box draws the copy name and its own selection
+			foreach (Element sample in made.Field.Children.Where(c => c.Name == "sel-txt"))
+			{
+				sample.Visible = false;
+			}
+
 			return made;
 		}
 

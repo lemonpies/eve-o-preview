@@ -84,13 +84,6 @@ namespace EveOPreview.View.Windowless
 				return;
 			}
 
-			// A text box's drawn selection (.sel-txt) is a sample of the mock-up's text: the field draws its own value and selection, so the
-			// sample's words never stand over the real ones
-			if (data.Parent?.Kind == nameof(ElementKind.TextField) && PageFromData.HasClass(data, "sel-txt"))
-			{
-				return;
-			}
-
 			if (PageFromData.HasClass(data, "tt-tip"))
 			{
 				PageFromData.TakeTip(data, built);
