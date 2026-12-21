@@ -233,6 +233,21 @@ namespace EveOPreview.Presenters
 				return;
 			}
 
+			this.SwitchGameLogFeaturesOff();
+			using (this.PushingToView())
+			{
+				this.ShowKeepCharacter();
+				this.View.TellLoginScreensApart = false;
+			}
+
+			// Writes the login screen settings from the view and saves the profile
+			this.SaveApplicationSettings();
+		}
+
+		// The refusal raised, by Step 1's tick or by an imported configuration's answer: the active profile's Status markers, System name
+		// and Dotlan button go off, the Dotlan hotkeys with them, and their cards show it. The caller saves the profile
+		private void SwitchGameLogFeaturesOff()
+		{
 			this._configuration.GameLogEnabled = false;
 			this._configuration.GameLogSystemName = false;
 			this._configuration.DotlanButtonEnabled = false;
@@ -240,14 +255,9 @@ namespace EveOPreview.Presenters
 			this.SyncDotlanHotkeys();
 			using (this.PushingToView())
 			{
-				this.ShowKeepCharacter();
-				this.View.TellLoginScreensApart = false;
 				this.PushGameLogToView();
 				this.PushDotlanButtonToView();
 			}
-
-			// Writes the login screen settings from the view and saves the profile
-			this.SaveApplicationSettings();
 		}
 
 		// Step 1's language: through the window's Language setting (View.Language), as a pick on the Setup page goes. It saves the profile

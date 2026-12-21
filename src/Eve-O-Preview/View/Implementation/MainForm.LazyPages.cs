@@ -170,6 +170,8 @@ namespace EveOPreview.View
 				return;
 			}
 
+			// The Characters row selected is kept for the page built anew (BuildCharactersCanvas), as the Previews item's tab is
+			this._charactersSelectedTitle = this._charactersView?.SelectedTitle ?? this._charactersSelectedTitle;
 			this._charactersView?.Detach();
 			this._cycleGroupsView?.Detach();
 			this._previewsTabs?.Markers.Detach();

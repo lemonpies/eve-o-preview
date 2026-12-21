@@ -27,6 +27,9 @@ namespace EveOPreview.View
 		private IReadOnlyList<(Keys Forward, Keys Backward, bool KeepPlace)> _cycleGroupHeaders = Array.Empty<(Keys, Keys, bool)>();
 		// The row to select at the next push (the row an add made)
 		private string _selectCharacterOnPush;
+		// The row the page had selected when it was last taken down (TakePagesDown), selected again when it is built anew, as _previewsTab
+		// keeps the Previews item's tab
+		private string _charactersSelectedTitle;
 		private IReadOnlyCollection<string> _clientHotkeysHeld = Array.Empty<string>();
 
 		/// <summary>The Characters item's canvas: page 03's whole window (test seam).</summary>
@@ -74,6 +77,8 @@ namespace EveOPreview.View
 		private void BuildCharactersCanvas()
 		{
 			Canvas canvas = this._charactersCanvas;
+			// The row selected now (a page built again in another language), else the one selected when the page was taken down
+			this._charactersSelectedTitle = this._charactersView?.SelectedTitle ?? this._charactersSelectedTitle;
 			this._charactersView?.Detach();
 			foreach (Element child in canvas.Root.Children.ToList())
 			{
@@ -99,7 +104,14 @@ namespace EveOPreview.View
 
 			this._charactersShell.ShowFooter(this._footer.Line, this._footer.Time, this._footer.Profile);
 			this.BindCharactersPage(this._charactersView);
+			bool addSelects = this._selectCharacterOnPush != null;
 			this.ShowCharactersPage();
+			// The row selected before is selected again, unless this push selected the row an add made; a row no longer shown: the first
+			if (!addSelects && (this._charactersSelectedTitle != null))
+			{
+				this._charactersView.SelectTitle(this._charactersSelectedTitle);
+			}
+
 			this.ShowItemCanvas();
 		}
 
