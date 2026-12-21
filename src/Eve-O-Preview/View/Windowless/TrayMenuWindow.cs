@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.Windows.Forms;
 using InteropConstants = EveOPreview.Services.InteropConstants;
+using MonitorClamping = EveOPreview.Services.MonitorClamping;
 
 namespace EveOPreview.View.Windowless
 {
@@ -101,7 +102,7 @@ namespace EveOPreview.View.Windowless
 
 		private static Point Inside(Point at, Size size, Rectangle workArea)
 		{
-			return new Point(Math.Max(workArea.Left, Math.Min(at.X, workArea.Right - size.Width)), Math.Max(workArea.Top, Math.Min(at.Y, workArea.Bottom - size.Height)));
+			return MonitorClamping.Within(at, size, workArea);
 		}
 
 		// The menu lost the foreground (a press outside, another window): it closes, its submenu with it

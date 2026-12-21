@@ -6,6 +6,7 @@ using System.Windows.Forms;
 using EveOPreview.Configuration.Implementation;
 using EveOPreview.Services.Interop;
 using EveOPreview.View.Windowless.Layout;
+using MonitorClamping = EveOPreview.Services.MonitorClamping;
 
 namespace EveOPreview.View.Windowless
 {
@@ -341,10 +342,7 @@ namespace EveOPreview.View.Windowless
 		public static Point PlaceBeside(Rectangle owner, Size size, Rectangle workArea, float scale)
 		{
 			int x = owner.Right + (int)Math.Round(BesideGap * scale, MidpointRounding.AwayFromZero);
-			int y = owner.Top;
-			x = Math.Max(workArea.Left, Math.Min(x, workArea.Right - size.Width));
-			y = Math.Max(workArea.Top, Math.Min(y, workArea.Bottom - size.Height));
-			return new Point(x, y);
+			return MonitorClamping.Within(new Point(x, owner.Top), size, workArea);
 		}
 
 		// hid: a dialog shown beside it closes with it

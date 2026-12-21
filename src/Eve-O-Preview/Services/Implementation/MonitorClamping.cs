@@ -7,58 +7,24 @@ namespace EveOPreview.Services
 {
 	public static class MonitorClamping
 	{
+		// A start along one axis moved so a span of this size stands inside start to end; a span larger than the area starts at the
+		// area's start (Math.Clamp can't say this: it throws where the span is larger, its minimum then above its maximum)
+		public static int Within(int position, int size, int start, int end)
+		{
+			return Math.Max(start, Math.Min(position, end - size));
+		}
+
+		// A window's place moved so the window stands inside an area, on both axes (Within): the top left of one larger than the area
+		public static Point Within(Point at, Size size, Rectangle area)
+		{
+			return new Point(MonitorClamping.Within(at.X, size.Width, area.Left, area.Right), MonitorClamping.Within(at.Y, size.Height, area.Top, area.Bottom));
+		}
+
 		// Moves a preview rectangle fully inside a monitor's work area, keeping its size where it fits.
 		// If the preview is already fully inside, returns its current location.
 		public static Point ClampPreview(Rectangle previewRect, Rectangle workArea)
 		{
-			if (workArea.IsEmpty || workArea.Width <= 0 || workArea.Height <= 0)
-			{
-				return previewRect.Location;
-			}
-
-			int x;
-			if (previewRect.Width <= workArea.Width)
-			{
-				if (previewRect.X < workArea.Left)
-				{
-					x = workArea.Left;
-				}
-				else if (previewRect.Right > workArea.Right)
-				{
-					x = workArea.Right - previewRect.Width;
-				}
-				else
-				{
-					x = previewRect.X;
-				}
-			}
-			else
-			{
-				x = workArea.Left;
-			}
-
-			int y;
-			if (previewRect.Height <= workArea.Height)
-			{
-				if (previewRect.Y < workArea.Top)
-				{
-					y = workArea.Top;
-				}
-				else if (previewRect.Bottom > workArea.Bottom)
-				{
-					y = workArea.Bottom - previewRect.Height;
-				}
-				else
-				{
-					y = previewRect.Y;
-				}
-			}
-			else
-			{
-				y = workArea.Top;
-			}
-
-			return new Point(x, y);
+			return MonitorClamping.ClampClientLayout(previewRect, workArea).Location;
 		}
 
 		// A preview's saved place, kept: unchanged while the whole preview is on the monitors (over the taskbar too: the work
@@ -328,30 +294,9 @@ namespace EveOPreview.Services
 				return clientRect;
 			}
 
-			int width = (clientRect.Width <= workArea.Width) ? clientRect.Width : workArea.Width;
-			int height = (clientRect.Height <= workArea.Height) ? clientRect.Height : workArea.Height;
-
-			int x;
-			if (clientRect.Width <= workArea.Width)
-			{
-				x = Math.Max(workArea.Left, Math.Min(clientRect.X, workArea.Right - width));
-			}
-			else
-			{
-				x = workArea.Left;
-			}
-
-			int y;
-			if (clientRect.Height <= workArea.Height)
-			{
-				y = Math.Max(workArea.Top, Math.Min(clientRect.Y, workArea.Bottom - height));
-			}
-			else
-			{
-				y = workArea.Top;
-			}
-
-			return new Rectangle(x, y, width, height);
+			// A layout larger than the area takes the area's size, so it stands at the area's start
+			Size size = new Size(Math.Min(clientRect.Width, workArea.Width), Math.Min(clientRect.Height, workArea.Height));
+			return new Rectangle(MonitorClamping.Within(clientRect.Location, size, workArea), size);
 		}
 
 		// Ensures a restored client layout is on a monitor: if on no monitor or < 1/3 visible, places it on the nearest work area

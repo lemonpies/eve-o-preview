@@ -2,6 +2,7 @@ using System;
 using System.Drawing;
 using System.Runtime.InteropServices;
 using EveOPreview.Services.Interop;
+using MonitorClamping = EveOPreview.Services.MonitorClamping;
 
 namespace EveOPreview.View.Controls
 {
@@ -15,11 +16,8 @@ namespace EveOPreview.View.Controls
 		// rectangle (negative or beyond the first one's width) works as it is
 		internal static Point Place(Rectangle owner, Size dialog, Rectangle workArea)
 		{
-			int x = owner.Left + ((owner.Width - dialog.Width) / 2);
-			int y = owner.Top + ((owner.Height - dialog.Height) / 2);
-			x = Math.Max(workArea.Left, Math.Min(x, workArea.Right - dialog.Width));
-			y = Math.Max(workArea.Top, Math.Min(y, workArea.Bottom - dialog.Height));
-			return new Point(x, y);
+			Point middle = new Point(owner.Left + ((owner.Width - dialog.Width) / 2), owner.Top + ((owner.Height - dialog.Height) / 2));
+			return MonitorClamping.Within(middle, dialog, workArea);
 		}
 
 		// Moves the dialog window over its owner. Nothing changes when the dialog has no owner, is minimized (its rectangle is then far off

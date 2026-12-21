@@ -3,6 +3,7 @@ using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
 using InteropConstants = EveOPreview.Services.InteropConstants;
+using MonitorClamping = EveOPreview.Services.MonitorClamping;
 
 namespace EveOPreview.View.Windowless
 {
@@ -108,7 +109,7 @@ namespace EveOPreview.View.Windowless
 		internal static Rectangle Place(Rectangle wanted, Rectangle row, Rectangle workArea, int gap)
 		{
 			int width = Math.Min(wanted.Width, workArea.Width);
-			int left = Math.Max(workArea.Left, Math.Min(wanted.Left, workArea.Right - width));
+			int left = MonitorClamping.Within(wanted.Left, width, workArea.Left, workArea.Right);
 			int top = wanted.Bottom > workArea.Bottom ? row.Top - gap - wanted.Height : wanted.Top;
 			return new Rectangle(left, Math.Max(workArea.Top, top), width, wanted.Height);
 		}

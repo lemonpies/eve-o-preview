@@ -4,6 +4,7 @@ using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
 using InteropConstants = EveOPreview.Services.InteropConstants;
+using MonitorClamping = EveOPreview.Services.MonitorClamping;
 
 namespace EveOPreview.View.Windowless
 {
@@ -221,7 +222,7 @@ namespace EveOPreview.View.Windowless
 		{
 			int below = box.Bottom + gap;
 			int top = below + popup.Height > workArea.Bottom && box.Top - gap - popup.Height >= workArea.Top ? box.Top - gap - popup.Height : below;
-			int left = Math.Max(workArea.Left, Math.Min(box.Left, workArea.Right - popup.Width));
+			int left = MonitorClamping.Within(box.Left, popup.Width, workArea.Left, workArea.Right);
 			return new Point(left, top);
 		}
 
