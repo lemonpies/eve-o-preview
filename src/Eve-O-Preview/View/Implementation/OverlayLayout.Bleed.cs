@@ -6,11 +6,11 @@ using EveOPreview.Services.Implementation;
 
 namespace EveOPreview.View
 {
-	// A status's colour bleed as the profile sets it (the Status markers tab). Reach is Strength X: how far in from the edge the glow
-	// goes, as a fraction of the shorter side. Strength is Strength Y, in steps of a 64th (the cells of the dither the overlay
+	// A status's colour bleed as the profile sets it (the Status markers tab). Reach is Strength X: how far the colour washes over the
+	// whole preview, as a fraction of the shorter side. Strength is Strength Y, in steps of a 64th (the cells of the dither the overlay
 	// painted earlier). The two are apart, so either can be read as the other's name. Rgb is the colour as 0xRRGGBB. Each number is held
-	// to its range and steps (OverlayLayout.BleedReachOf, BleedStrengthOf); the smooth glow takes them as its depth and its alpha at the
-	// edge (OverlayLayout.GlowDepthFraction, GlowEdgeAlpha)
+	// to its range and steps (OverlayLayout.BleedReachOf, BleedStrengthOf); the smooth glow takes them as its wash over the whole preview
+	// and its frame (OverlayLayout.GlowWashAlpha, GlowEdgeAlpha, GlowDepthFraction)
 	public readonly struct BleedLook : IEquatable<BleedLook>
 	{
 		public BleedLook(double reach, double strength, int rgb)
@@ -55,15 +55,26 @@ namespace EveOPreview.View
 
 	// The smooth glow (GameLogLayout's Glow constants: shape E with the pulse, B without), worked out without WinForms: the alpha of
 	// every pixel, for the glow's own window (BleedGlowWindow, premultiplied) and for the Dummy preview's canvas (GlowPicture,
-	// straight). The bleeds' settings map onto it so that their defaults are the mockups:
-	// - the reach (Intensity X) is the depth: the shape's depth times reach / BleedFadeFraction, so the default 0.10 is E's 0.16 and B's
-	//   0.22 of the shorter side, and the ceiling 0.125 is 0.20 and 0.275;
-	// - the strength (Intensity Y) is the alpha at the edge: the shape's alpha a laid on k = strength / BleedEdgeStrength times,
-	//   1 - (1 - a)^k, so the default 13 of 64 is the mockup's number, fewer is fainter and more is stronger up to near solid, and no
-	//   step is lost to a clamp. E's low alpha keeps its share of its high one (the pulse), and B's wash its share of B's edge;
+	// straight). The bleeds' two sliders do two different things, and their defaults are the mockups:
+	// - the strength (Intensity Y) is the frame: the alpha at the edge, the shape's alpha a laid on k = strength / BleedEdgeStrength times,
+	//   1 - (1 - a)^k, so the default 13 of 64 is the mockup's number, fewer is fainter and more is stronger up to near solid, and the frame
+	//   gets thinner or wider with it (GlowDepthScale: the square root of k, held from half to a quarter more);
+	// - the reach (Intensity X) is the wash: how much of the colour lies over the whole preview. The shape's own wash (E none, B its share)
+	//   at the default reach, none at the least reach, and up to GlowWashAlphaCeiling at the most, so the top of the slider tints the whole
+	//   preview, not only its frame;
 	// - the colour is the look's colour, as before.
 	public static partial class OverlayLayout
 	{
+		// The alpha of the wash over the whole preview at the most reach, the top of the slider's tint
+		public const double GlowWashAlphaCeiling = 0.60;
+
+		// The frame's depth at this strength against the default's: the square root of how many times the edge alpha is laid on, held between
+		// half the depth and a quarter more, so a stronger frame is a wider one too
+		private static double GlowDepthScale(BleedLook look)
+		{
+			return Math.Max(0.5, Math.Min(1.25, Math.Sqrt(OverlayLayout.GlowLayers(look))));
+		}
+
 		// How many times the shape's own alpha is laid on at this strength (1 at the default)
 		private static double GlowLayers(BleedLook look)
 		{
@@ -79,7 +90,7 @@ namespace EveOPreview.View
 		public static double GlowDepthFraction(BleedLook look, bool pulse)
 		{
 			double shape = pulse ? GameLogLayout.GlowPulseDepthFraction : GameLogLayout.GlowStillDepthFraction;
-			return shape * look.Reach / GameLogLayout.BleedFadeFraction;
+			return shape * OverlayLayout.GlowDepthScale(look);
 		}
 
 		// The depth in pixels at a preview of this size, at least one
@@ -96,10 +107,17 @@ namespace EveOPreview.View
 			return OverlayLayout.Layered(pulse ? GameLogLayout.GlowPulseEdgeAlphaHigh : GameLogLayout.GlowStillEdgeAlpha, OverlayLayout.GlowLayers(look));
 		}
 
-		// B's wash over the whole preview, in the mockup's share of B's edge; E has none
+		// The wash over the whole preview, set by the reach: the shape's own wash (B's share of its edge, E none) at the default reach, none at
+		// the least reach, and GlowWashAlphaCeiling at the most; a straight line between each
 		public static double GlowWashAlpha(BleedLook look, bool pulse)
 		{
-			return pulse ? 0.0 : OverlayLayout.GlowEdgeAlpha(look, false) * GameLogLayout.GlowStillWashAlpha / GameLogLayout.GlowStillEdgeAlpha;
+			double own = pulse ? 0.0 : GameLogLayout.GlowStillWashAlpha;
+			if (look.Reach <= ThumbnailLimits.BleedReachDefault)
+			{
+				return own * (look.Reach - ThumbnailLimits.BleedReachMin) / (ThumbnailLimits.BleedReachDefault - ThumbnailLimits.BleedReachMin);
+			}
+
+			return own + ((OverlayLayout.GlowWashAlphaCeiling - own) * (look.Reach - ThumbnailLimits.BleedReachDefault) / (ThumbnailLimits.BleedReachMax - ThumbnailLimits.BleedReachDefault));
 		}
 
 		// The alpha of a pixel (x and y from the top left; 0 is the outermost row or column): each edge's glow falls in a line from the

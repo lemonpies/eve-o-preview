@@ -3,13 +3,13 @@
 	// The bleeds' limits on their own (the reader's tests compile them with the bleed's painter, without the rest of the limits)
 	public static partial class ThumbnailLimits
 	{
-		// The bleeds' two Strength sliders (the Status markers tab). X, the reach: how far in from the edge the glow goes, a fraction of the
-		// preview's shorter side, a tenth by default, held from 3 of the reference preview's 129 px up to an eighth so no setting asks for a
-		// glow that is a frame over the client. Y, the strength at the edge: in whole 64ths (the cells of the dither the overlay painted
-		// earlier), from 1 to all 64, about 13 of them by default
+		// The bleeds' two Strength sliders (the Status markers tab). X, the reach: how far the colour washes over the whole preview, a fraction
+		// of the shorter side, a tenth by default (the mock-up's look), none at the least (3 of the reference preview's 129 px) and the whole
+		// preview tinted at the most (OverlayLayout.GlowWashAlpha). Y, the strength of the frame at the edge: in whole 64ths (the cells of the
+		// dither the overlay painted earlier), from 1 to all 64, about 13 of them by default; the frame's width follows it
 		public const double BleedReachDefault = 0.10;
 		public const double BleedReachMin = 3.0 / 129;
-		public const double BleedReachMax = 0.125;
+		public const double BleedReachMax = 0.30;
 		public const double BleedStrengthDefault = 0.20;
 		public const int BleedStrengthCells = 64;
 
