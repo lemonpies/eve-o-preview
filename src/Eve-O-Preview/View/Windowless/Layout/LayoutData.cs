@@ -14,7 +14,7 @@ namespace EveOPreview.View.Windowless.Layout
 	/// excerpts and the specimen), each as its element tree with the English boxes, the facts the layout needs, token and icon names and text
 	/// keys; never a colour value (README section 6)
 	/// </summary>
-	public sealed class LayoutData
+	public sealed partial class LayoutData
 	{
 		private const string ResourcePrefix = "EveOPreview.Windowless.LayoutData.";
 		private const string ResourceSuffix = ".layout.json";
@@ -58,7 +58,13 @@ namespace EveOPreview.View.Windowless.Layout
 
 		public static LayoutData Parse(string json)
 		{
-			LayoutData data = JsonConvert.DeserializeObject<LayoutData>(json) ?? throw new InvalidDataException("empty layout data");
+			return LayoutData.Linked(JsonConvert.DeserializeObject<LayoutData>(json));
+		}
+
+		// A record as read: each view's tree linked, its tables' cell borders collapsed, and each element given its records across the views
+		private static LayoutData Linked(LayoutData read)
+		{
+			LayoutData data = read ?? throw new InvalidDataException("empty layout data");
 			foreach (ViewData view in data.Views)
 			{
 				view.Root.Link(null);
@@ -92,8 +98,11 @@ namespace EveOPreview.View.Windowless.Layout
 				.ToList();
 		}
 
-		/// <summary>A page's built-in layout data.</summary>
-		public static LayoutData Load(string page, Assembly assembly = null)
+		/// <summary>
+		/// A page's built-in layout data, read anew from the assembly's resource: streamed from it, never held whole as one text (a large record
+		/// would be a string of megabytes on the large object heap). EVE-O's own records are read once and shared (Load)
+		/// </summary>
+		public static LayoutData Read(string page, Assembly assembly = null)
 		{
 			Assembly from = assembly ?? typeof(LayoutData).Assembly;
 			using (Stream stream = from.GetManifestResourceStream(ResourcePrefix + page + ResourceSuffix))
@@ -104,8 +113,12 @@ namespace EveOPreview.View.Windowless.Layout
 				}
 
 				using (StreamReader reader = new StreamReader(stream))
+				using (JsonTextReader json = new JsonTextReader(reader))
 				{
-					return LayoutData.Parse(reader.ReadToEnd());
+					// As JsonConvert.DeserializeObject reads a text: the default settings, and nothing after the record
+					JsonSerializer serializer = JsonSerializer.CreateDefault();
+					serializer.CheckAdditionalContent = true;
+					return LayoutData.Linked(serializer.Deserialize<LayoutData>(json));
 				}
 			}
 		}

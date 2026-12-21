@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
@@ -62,14 +61,20 @@ namespace EveOPreview.View.Windowless.Layout
 	{
 		private static readonly Regex Marker = new Regex(@"\{(\d+)\}(.*?)\{/\1\}|\{(\d+)/\}", RegexOptions.Compiled);
 		private static readonly Regex InnerMarker = new Regex(@"\{/?\d+/?\}", RegexOptions.Compiled);
-		// The one-line widths in two generations (one cache filled with user data, a search's every keystroke, for the process's life): the
-		// newer takes every width; when it holds WidthsCap it becomes the older and a new one starts, and a width found only in the older
-		// moves back to the newer. So what is measured now stays, and what nothing measured for a generation goes
-		private static ConcurrentDictionary<(string, FontRole, string, float, bool, float), float> _widths = new ConcurrentDictionary<(string, FontRole, string, float, bool, float), float>();
-		private static ConcurrentDictionary<(string, FontRole, string, float, bool, float), float> _olderWidths = new ConcurrentDictionary<(string, FontRole, string, float, bool, float), float>();
+		// The one-line widths in two generations (one cache filled with user data, a search's every keystroke, every language and scale
+		// visited, for the process's life): the newer takes every width; when it holds WidthsCap it becomes the older and a new one starts,
+		// and a width found only in the older moves back to the newer. So what is measured now stays, and what nothing measured for a
+		// generation goes (GenerationCache)
+		private static readonly GenerationCache<(string, FontRole, string, float, bool, float), float> Widths = new GenerationCache<(string, FontRole, string, float, bool, float), float>(TextRuns.WidthsCap);
 
-		/// <summary>How many one-line widths a generation of the cache holds (a sweep of every page in every language stays well inside two).</summary>
-		public const int WidthsCap = 500000;
+		/// <summary>
+		/// How many one-line widths a generation of a text-width cache holds (this one's and MockupText's): a page's texts in one language
+		/// fit, and the cache never holds more than twice this however many languages, scales and typed texts pass through it
+		/// </summary>
+		public const int WidthsCap = 8192;
+
+		/// <summary>How many one-line widths the cache holds now (test seam).</summary>
+		internal static int CachedWidths => TextRuns.Widths.Count;
 
 		// A user value's braces while it stands in a text (batch 1 note N13: a profile named "Alts {1/}" lost its "{1/}" as a marker):
 		// private-use stand-ins no marker matches, put back where the text is drawn or said (Unescape)
@@ -247,28 +252,10 @@ namespace EveOPreview.View.Windowless.Layout
 				return 0f;
 			}
 
-			(string, FontRole, string, float, bool, float) key = (text, role, this._language ?? string.Empty, this._scale, this._italic, this._spacing);
-			ConcurrentDictionary<(string, FontRole, string, float, bool, float), float> widths = TextRuns._widths;
-			if (widths.TryGetValue(key, out float width))
-			{
-				return width;
-			}
-
-			if (!TextRuns._olderWidths.TryGetValue(key, out width))
-			{
-				// a run of symbols only in Edge's fallback font, as it is drawn (E2)
-				width = MockupText.Width(text, EngineFonts.RunFont(text, role, this._scale, key.Item3, this._italic), this._spacing * this._scale) / this._scale;
-			}
-
-			if (widths.Count >= WidthsCap)
-			{
-				TextRuns._olderWidths = widths;
-				widths = new ConcurrentDictionary<(string, FontRole, string, float, bool, float), float>();
-				TextRuns._widths = widths;
-			}
-
-			widths[key] = width;
-			return width;
+			// The key holds the text, role, language, scale, italic and spacing a width is measured with: a run of symbols only in Edge's
+			// fallback font, as it is drawn (E2)
+			return TextRuns.Widths.Get((text, role, this._language ?? string.Empty, this._scale, this._italic, this._spacing), 0,
+				static (key, _) => MockupText.Width(key.Item1, EngineFonts.RunFont(key.Item1, key.Item2, key.Item4, key.Item3, key.Item5), key.Item6 * key.Item4) / key.Item4);
 		}
 
 		/// <summary>Whether a line may break anywhere in the text (a single word or a run without a break point stays whole).</summary>

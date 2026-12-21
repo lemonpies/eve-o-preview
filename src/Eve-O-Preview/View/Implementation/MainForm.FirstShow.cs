@@ -12,10 +12,11 @@ namespace EveOPreview.View
 
 		protected override void SetVisibleCore(bool value)
 		{
-			// The shell is built, and its data read, on the window's first show (M2)
+			// The shell is built, and its data read, on the window's first show (M2), with the page the window opens on; every other page on
+			// its first visit (MainForm.LazyPages.cs)
 			if (value)
 			{
-				this.EnsureShell();
+				this.EnsureShownPage();
 			}
 
 			this.FirstShow.OnSetVisible(value, base.SetVisibleCore);

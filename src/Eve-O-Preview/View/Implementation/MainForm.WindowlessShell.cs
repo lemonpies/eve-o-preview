@@ -68,6 +68,7 @@ namespace EveOPreview.View
 			// The Intel page's spawn slots move on the screen with the window (05 D13, D26)
 			this.Move += (sender, e) => this.TellIntelSlots();
 			this.CloseSearchWhenHidden();
+			this.ReleaseRecordsWhenHidden();
 			this.SizeWindowForShell();
 		}
 
@@ -126,17 +127,26 @@ namespace EveOPreview.View
 			return palette;
 		}
 
-		// The shell built on the window's first show (M2), its data read then
+		// The shell and every page built, for a test of a window never shown (the seams that read a page call it); the window itself builds
+		// the shell on its first show and a page on its first visit (MainForm.LazyPages.cs)
 		private void EnsureShell()
 		{
-			if (this._shell == null && this._shellCanvas != null)
+			if (this._shellCanvas == null)
+			{
+				return;
+			}
+
+			if (this._shell == null)
 			{
 				this.BuildShell();
 			}
+
+			this.BuildMissingPages();
 		}
 
-		// Builds the shell on the canvas in the window's language, the item shown and the footer's line as they were (a language change builds
-		// it again: its texts are the language's)
+		// Builds the shell on the canvas in the window's language, the item shown and the footer's line as they were, and again each page
+		// built so far (a language change builds them again: their texts are the language's); a page not built yet is built on its first
+		// visit, in the language it is shown in (MainForm.LazyPages.cs)
 		private void BuildShell()
 		{
 			foreach (Element child in this._shellCanvas.Root.Children.ToList())
@@ -157,14 +167,7 @@ namespace EveOPreview.View
 			}
 
 			this._shell.ShowFooter(this._footer.Line, this._footer.Time, this._footer.Profile);
-			this.BuildGeneralCanvas();
-			this.BuildPreviewsCanvas();
-			this.BuildProfilesCanvas();
-			this.BuildIntelCanvas();
-			this.BuildCycleGroupsCanvas();
-			this.BuildCharactersCanvas();
-			this.BuildSetupCanvas();
-			this.BuildAboutCanvas();
+			this.BuildPagesAgain();
 		}
 
 		// The window's size in its language from the shell (the size solver's, README section 3): its default and its minimum
@@ -243,6 +246,12 @@ namespace EveOPreview.View
 
 			this.CloseSearch();
 			this._shownMenuItem = item;
+			// A page is built on its first visit, once the shell is (M2: nothing before the window's first show)
+			if (this._shell != null)
+			{
+				this.EnsurePage(item);
+			}
+
 			this._shell?.ShowItem(item);
 			this._generalShell?.ShowItem(item);
 			this._previewsTabs?.SettingsShell.ShowItem(item);

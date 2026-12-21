@@ -393,8 +393,9 @@ namespace EveOPreview.View
 		// selected (B2); the Intel page left takes its refusal lines and its slots away (MainForm.LeaveIntelPage)
 		private void ShowItemCanvas()
 		{
-			if (this._generalShell == null || this._previewsTabs == null || this._profilesShell == null || this._intelShell == null || this._cycleGroupsShell == null || this._aboutShell == null
-				|| this._charactersShell == null || this._setupShell == null)
+			// Not before the page shown is built (each page is built on its first visit: MainForm.LazyPages.cs), nor between the pages built in
+			// one go, which show it once after the last
+			if (this._buildingPages || !this.PageBuilt(this._shownMenuItem))
 			{
 				return;
 			}

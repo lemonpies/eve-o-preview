@@ -292,7 +292,8 @@ namespace EveOPreview.Services
 		public void Start()
 		{
 			this._thumbnailUpdateTimer.Start();
-			this._stackTimer.Start();
+			// The stack timer and the hold's check run while a window is previewed (ThumbnailManager.IdleTimers.cs)
+			this.StartIdleTimers();
 			this._hotkeyHold.Start();
 			this.WriteExclusionStart();
 
@@ -314,7 +315,7 @@ namespace EveOPreview.Services
 		public void Stop()
 		{
 			this._thumbnailUpdateTimer.Stop();
-			this._stackTimer.Stop();
+			this.StopIdleTimers();
 			this.CancelPrewarmAfterHit();
 			this.CancelLazyMinimizeRetry();
 			this._prewarmFrontHandover.Clear();

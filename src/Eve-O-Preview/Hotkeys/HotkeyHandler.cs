@@ -190,6 +190,29 @@ namespace EveOPreview.UI.Hotkeys
 			return new KeysConverter().ConvertToInvariantString(this.KeyCode);
 		}
 
+		// Whether a hotkey waits for RetryClashed: another application held its key, and the hold doesn't keep it back. HotkeyHold's check,
+		// which retries them, runs while one waits
+		public static bool AnyClashed
+		{
+			get
+			{
+				if (HotkeyHandler.RegistrationHook != null)
+				{
+					return false;
+				}
+
+				foreach (HotkeyHandler handler in HotkeyHandler._registered)
+				{
+					if (!handler.IsMouse && handler._isHeld && !handler.IsHeldBack())
+					{
+						return true;
+					}
+				}
+
+				return false;
+			}
+		}
+
 		// Retries hotkeys that failed Windows registration due to a clash with another application
 		public static void RetryClashed()
 		{

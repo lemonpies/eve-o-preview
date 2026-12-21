@@ -120,8 +120,12 @@ namespace EveOPreview.View.Windowless
 
 		// The one-line widths by text and font, in two generations as TextRuns keeps its own: GDI+ measures under one lock for the whole
 		// process, so the size solver's threads waited on each other (113 s alone, 70.5 s on 24 threads). Every thread measures on a Graphics
-		// of the same kind (Measuring), so a width found by one is the width any finds
-		private static readonly GenerationCache<(string, string, float, GraphicsUnit, FontStyle, byte), float> Widths = new GenerationCache<(string, string, float, GraphicsUnit, FontStyle, byte), float>(500000);
+		// of the same kind (Measuring), so a width found by one is the width any finds. Capped as TextRuns' is, so it never grows past twice
+		// the cap however many languages, scales and typed texts pass through it
+		private static readonly GenerationCache<(string, string, float, GraphicsUnit, FontStyle, byte), float> Widths = new GenerationCache<(string, string, float, GraphicsUnit, FontStyle, byte), float>(Layout.TextRuns.WidthsCap);
+
+		/// <summary>How many one-line widths the cache holds now (test seam).</summary>
+		internal static int CachedWidths => MockupText.Widths.Count;
 
 		/// <summary>The width of a text on one line, in the font's px (the window's px: the engine's fonts are made at its scale).</summary>
 		public static float Width(string text, Font font)
