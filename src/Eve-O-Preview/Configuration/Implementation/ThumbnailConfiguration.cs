@@ -765,8 +765,15 @@ namespace EveOPreview.Configuration.Implementation
 		// profile says. False for a character with no entry
 		public bool IsMarkerRefused(string currentClient, string marker)
 		{
+			return ThumbnailConfiguration.IsRefused(this.PerClientRefusedMarkers, currentClient, marker);
+		}
+
+		// Whether a character's refused set (its markers, PerClientRefusedMarkers; its bleeds, PerClientRefusedBleeds) holds a status, by
+		// its name in any case
+		private static bool IsRefused(Dictionary<string, List<string>> map, string currentClient, string marker)
+		{
 			return !string.IsNullOrEmpty(currentClient) && !string.IsNullOrEmpty(marker)
-				&& this.PerClientRefusedMarkers.TryGetValue(currentClient, out List<string> refused)
+				&& map.TryGetValue(currentClient, out List<string> refused)
 				&& (refused != null) && refused.Any(name => string.Equals(name, marker, StringComparison.OrdinalIgnoreCase));
 		}
 

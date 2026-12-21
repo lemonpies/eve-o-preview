@@ -81,9 +81,7 @@ namespace EveOPreview.Configuration.Implementation
 		// True when the character's set holds the bleed (a GameLogFeature name, compared in any case). False for a character with no entry
 		public bool IsBleedRefused(string currentClient, string marker)
 		{
-			return !string.IsNullOrEmpty(currentClient) && !string.IsNullOrEmpty(marker)
-				&& this.PerClientRefusedBleeds.TryGetValue(currentClient, out List<string> refused)
-				&& (refused != null) && refused.Any(name => string.Equals(name, marker, StringComparison.OrdinalIgnoreCase));
+			return ThumbnailConfiguration.IsRefused(this.PerClientRefusedBleeds, currentClient, marker);
 		}
 
 		// The custom label on the character's preview: on unless the character hides it. The profile's own switch (ClientLabelEnabled) is

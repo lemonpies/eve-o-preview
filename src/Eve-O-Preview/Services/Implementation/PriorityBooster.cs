@@ -70,7 +70,7 @@ namespace EveOPreview.Services
 
 		private readonly PriorityLedger _ledger;
 		private readonly IProcessControl _processControl;
-		// The process names by pid from Windows' list of processes, for the ledger prune at start (ReadProcessList; tests pass
+		// The process names by pid from Windows' list of processes, for the ledger prune at start (ProcessMonitor.ReadProcessList; tests pass
 		// a fake list)
 		private readonly Func<IReadOnlyDictionary<int, string>> _processList;
 		private readonly bool _startThread;
@@ -96,7 +96,7 @@ namespace EveOPreview.Services
 			// raise isn't taken back
 			this._ledger.Log = text => Log.Write(Now() + ",,,,," + CsvLog.Quote(text));
 			this._processControl = processControl;
-			this._processList = processList ?? ReadProcessList;
+			this._processList = processList ?? ProcessMonitor.ReadProcessList;
 			this._startThread = startThread;
 
 			if (startThread)
@@ -571,29 +571,6 @@ namespace EveOPreview.Services
 			{
 				return process.ProcessName;
 			}
-		}
-
-		// The names by pid from Windows' list of processes: one read of the list, no handle opened per process. Every Process
-		// is disposed at the end of the read, and only its id and name are used
-		private static IReadOnlyDictionary<int, string> ReadProcessList()
-		{
-			var names = new Dictionary<int, string>();
-			Process[] processes = Process.GetProcesses();
-			try
-			{
-				foreach (Process process in processes)
-				{
-					names[process.Id] = process.ProcessName;
-				}
-			}
-			finally
-			{
-				foreach (Process process in processes)
-				{
-					process.Dispose();
-				}
-			}
-			return names;
 		}
 
 		private static string ClassName(uint priorityClass)

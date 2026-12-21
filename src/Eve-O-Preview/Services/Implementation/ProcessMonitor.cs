@@ -399,8 +399,9 @@ namespace EveOPreview.Services.Implementation
 		// ProcessMonitor tests give a made-up list instead of the PC's)
 		internal Func<IReadOnlyDictionary<int, string>> ProcessList { get; set; } = ProcessMonitor.ReadProcessList;
 
-		// One read of the list: every Process is disposed at the end of the read, and only its id and name are used
-		private static IReadOnlyDictionary<int, string> ReadProcessList()
+		// One read of the list, no handle opened per process: every Process is disposed at the end of the read, and only its id and
+		// name are used. Also the priority booster's read (PriorityBooster, the ledger prune at start)
+		internal static IReadOnlyDictionary<int, string> ReadProcessList()
 		{
 			Dictionary<int, string> names = new Dictionary<int, string>();
 			Process[] processes = Process.GetProcesses();

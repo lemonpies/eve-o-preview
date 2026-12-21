@@ -104,43 +104,10 @@ namespace EveOPreview.Presenters
 		// it empties, as the refused markers are (SaveCharacterMarkerRefused)
 		private async void SaveCharacterBleedRefused(string title, string marker, bool refused)
 		{
-			if (string.IsNullOrEmpty(title) || !Enum.TryParse(marker, false, out GameLogFeature feature) || !Enum.IsDefined(typeof(GameLogFeature), feature))
+			if (MainFormPresenter.SetRefusedStatus(this._configuration.PerClientRefusedBleeds, title, marker, refused))
 			{
-				return;
+				await this.FinishCharacterDetailEdit(false, false);
 			}
-
-			Dictionary<string, List<string>> bleeds = this._configuration.PerClientRefusedBleeds;
-			HashSet<GameLogFeature> set = new HashSet<GameLogFeature>();
-			if (bleeds.TryGetValue(title, out List<string> held) && (held != null))
-			{
-				foreach (string name in held)
-				{
-					if (Enum.TryParse(name, true, out GameLogFeature known) && Enum.IsDefined(typeof(GameLogFeature), known))
-					{
-						set.Add(known);
-					}
-				}
-			}
-
-			if (refused)
-			{
-				set.Add(feature);
-			}
-			else
-			{
-				set.Remove(feature);
-			}
-
-			if (set.Count == 0)
-			{
-				bleeds.Remove(title);
-			}
-			else
-			{
-				bleeds[title] = set.OrderBy(known => (int)known).Select(known => known.ToString()).ToList();
-			}
-
-			await this.FinishCharacterDetailEdit(false, false);
 		}
 
 		// Reset all to defaults, a section's Reset section, Custom Marker Settings' reset: the character's entries of those settings go

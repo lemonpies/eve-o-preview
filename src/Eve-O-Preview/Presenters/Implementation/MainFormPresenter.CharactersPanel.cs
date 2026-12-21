@@ -54,14 +54,23 @@ namespace EveOPreview.Presenters
 		// when it empties, so a character with nothing refused has no entry. The previews ask again at each refresh (ThumbnailView.KeepRefusals)
 		private async void SaveCharacterMarkerRefused(string title, string marker, bool refused)
 		{
+			if (MainFormPresenter.SetRefusedStatus(this._configuration.PerClientRefusedMarkers, title, marker, refused))
+			{
+				await this.FinishCharacterDetailEdit(false, false);
+			}
+		}
+
+		// A status of a character's refused set (its markers, its bleeds), by its name (a GameLogFeature member): put in or taken out, the set
+		// kept in the statuses' order and taken out whole when it empties. false: no title or no such status, nothing changed
+		private static bool SetRefusedStatus(Dictionary<string, List<string>> map, string title, string marker, bool refused)
+		{
 			if (string.IsNullOrEmpty(title) || !Enum.TryParse(marker, false, out GameLogFeature feature) || !Enum.IsDefined(typeof(GameLogFeature), feature))
 			{
-				return;
+				return false;
 			}
 
-			Dictionary<string, List<string>> markers = this._configuration.PerClientRefusedMarkers;
 			HashSet<GameLogFeature> set = new HashSet<GameLogFeature>();
-			if (markers.TryGetValue(title, out List<string> held) && (held != null))
+			if (map.TryGetValue(title, out List<string> held) && (held != null))
 			{
 				foreach (string name in held)
 				{
@@ -83,14 +92,14 @@ namespace EveOPreview.Presenters
 
 			if (set.Count == 0)
 			{
-				markers.Remove(title);
+				map.Remove(title);
 			}
 			else
 			{
-				markers[title] = set.OrderBy(known => (int)known).Select(known => known.ToString()).ToList();
+				map[title] = set.OrderBy(known => (int)known).Select(known => known.ToString()).ToList();
 			}
 
-			await this.FinishCharacterDetailEdit(false, false);
+			return true;
 		}
 
 		// The system name of the character's preview: an entry of true while it is hidden, none while it follows the profile
