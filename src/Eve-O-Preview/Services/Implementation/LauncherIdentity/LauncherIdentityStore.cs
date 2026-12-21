@@ -87,6 +87,17 @@ namespace EveOPreview.Services.Implementation
 			this._changed = true;
 		}
 
+		// Moves on each time something is learned or forgotten (never back, and not when only a save failed): the ESI lookup looks
+		// through the store again only when it differs from the count it last found nothing to ask at
+		public int ChangeVersion { get; private set; }
+
+		// Something was learned or forgotten: to be saved, and a new ChangeVersion
+		private void MarkChanged()
+		{
+			this._changed = true;
+			this.ChangeVersion++;
+		}
+
 		// ---- learning ----
 
 		// The first character title of a window whose launch was matched to a character launch (design 2.8): teaches the
@@ -162,7 +173,10 @@ namespace EveOPreview.Services.Implementation
 				}
 			}
 
-			this._changed |= changed;
+			if (changed)
+			{
+				this.MarkChanged();
+			}
 		}
 
 		// Everything a read of the launcher's log taught (live or the one-time backfill), in the order of the file: the character
@@ -220,7 +234,7 @@ namespace EveOPreview.Services.Implementation
 				if (!tenant.Characters.ContainsKey(id))
 				{
 					tenant.Characters[id] = new CharacterRecord { Name = null };
-					this._changed = true;
+					this.MarkChanged();
 				}
 			}
 		}
@@ -245,7 +259,7 @@ namespace EveOPreview.Services.Implementation
 			{
 				account = new AccountRecord { LastSeen = day.Date };
 				tenant.Accounts[userId] = account;
-				this._changed = true;
+				this.MarkChanged();
 			}
 
 			foreach (long id in ids)
@@ -268,7 +282,7 @@ namespace EveOPreview.Services.Implementation
 					account.Characters.Add(new AccountCharacter { Name = named?.Name, Id = id });
 				}
 
-				this._changed = true;
+				this.MarkChanged();
 			}
 		}
 
@@ -361,7 +375,7 @@ namespace EveOPreview.Services.Implementation
 				if (LauncherIdentityStore.SameName(known.Name, name) && (known.LastSeen != today.Date))
 				{
 					known.LastSeen = today.Date;
-					this._changed = true;
+					this.MarkChanged();
 				}
 
 				return;
@@ -390,7 +404,7 @@ namespace EveOPreview.Services.Implementation
 			}
 
 			tenant.Characters[characterId] = new CharacterRecord { Name = name, LastSeen = today.Date };
-			this._changed = true;
+			this.MarkChanged();
 			this.JoinName(tenant, characterId, name);
 		}
 
@@ -458,7 +472,7 @@ namespace EveOPreview.Services.Implementation
 			if (this._tenants.TryGetValue(tenant ?? "", out Tenant data) && data.Accounts.TryGetValue(userId, out AccountRecord account))
 			{
 				account.AccountName = string.IsNullOrWhiteSpace(accountName) ? null : accountName.Trim();
-				this._changed = true;
+				this.MarkChanged();
 				return true;
 			}
 
@@ -474,14 +488,22 @@ namespace EveOPreview.Services.Implementation
 		public bool ForgetAccount(string tenant, long userId)
 		{
 			bool removed = this._tenants.TryGetValue(tenant ?? "", out Tenant data) && data.Accounts.Remove(userId);
-			this._changed |= removed;
+			if (removed)
+			{
+				this.MarkChanged();
+			}
+
 			return removed;
 		}
 
 		// Forgets everything
 		public void ForgetAll()
 		{
-			this._changed |= this._tenants.Count > 0;
+			if (this._tenants.Count > 0)
+			{
+				this.MarkChanged();
+			}
+
 			this._tenants.Clear();
 		}
 
