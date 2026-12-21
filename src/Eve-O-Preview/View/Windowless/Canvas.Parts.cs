@@ -4,8 +4,8 @@ using System.Drawing;
 namespace EveOPreview.View.Windowless
 {
 	/// <summary>
-	/// The test seam of a popup's picture (1173's round 9, E-r9-5): the layout tools picture a part view (06's open Profile icon list, its
-	/// Import menu) by drawing the popup's owner and the open popup, each through its own canvas's paint path with its states, at the places
+	/// The test seam of a popup's picture (1173's round 9, E-r9-5): the layout tools picture a part view (06's Import
+	/// menu, open) by drawing the popup's owner and the open popup, each through its own canvas's paint path with its states, at the places
 	/// the part view draws them in a frame canvas of their own; nothing is moved, so no laid-out line is moved by hand. Only tests call it
 	/// </summary>
 	public partial class Canvas

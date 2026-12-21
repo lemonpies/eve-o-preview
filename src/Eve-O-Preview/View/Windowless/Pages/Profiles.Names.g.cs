@@ -49,8 +49,8 @@ namespace EveOPreview.View.Windowless.Pages
 			internal const string BtnSmRename = "btn.sm:d3f4cb898f";
 			/// <summary>Button in page</summary>
 			internal const string BtnSm = "btn.sm";
-			/// <summary>DropDown in page</summary>
-			internal const string CmbAbf9613f23 = "cmb@abf9613f23";
+			/// <summary>ColorTile in page</summary>
+			internal const string SwD81c124ef1 = "sw@d81c124ef1";
 			/// <summary>KeyBox in page</summary>
 			internal const string Keybox11e7468be9 = "keybox@11e7468be9";
 			/// <summary>Button in page</summary>
@@ -135,16 +135,8 @@ namespace EveOPreview.View.Windowless.Pages
 			internal const string BtnSmActivate1 = "btn.sm:92ef08325a#1";
 			/// <summary>Button in specimen</summary>
 			internal const string BtnSm1 = "btn.sm#1";
-			/// <summary>DropDown in part-profile-icon-list</summary>
-			internal const string CmbC06Aaa70f58c8 = "cmb.c06@aaa70f58c8";
-			/// <summary>ListBox in part-profile-icon-list</summary>
+			/// <summary>ListBox in part-import-menu</summary>
 			internal const string DdList = "dd-list";
-			/// <summary>ListRow in part-profile-icon-list</summary>
-			internal const string DdItem = "dd-item";
-			/// <summary>ListRow in part-profile-icon-list</summary>
-			internal const string DdItemSky = "dd-item:a1111278cb";
-			/// <summary>ListRow in part-profile-icon-list</summary>
-			internal const string DdItemAmber = "dd-item:8305a08f6e";
 			/// <summary>ListRow in part-import-menu</summary>
 			internal const string DdItemNoChkImportFromConfigFile = "dd-item.no-chk:878cee4006";
 			/// <summary>ListRow in part-import-menu</summary>
@@ -171,18 +163,6 @@ namespace EveOPreview.View.Windowless.Pages
 		/// <summary>The list entries' text keys</summary>
 		internal static class Entries
 		{
-			/// <summary>the entry "Mint"</summary>
-			internal const string Mint = "aaa70f58c8";
-			/// <summary>the entry "Sky"</summary>
-			internal const string Sky = "b3d97fd6de";
-			/// <summary>the entry "Amber"</summary>
-			internal const string Amber = "27a01d4772";
-			/// <summary>the entry "Grey"</summary>
-			internal const string Grey = "1ced325ddd";
-			/// <summary>the entry "Red"</summary>
-			internal const string Red = "cc9db3a795";
-			/// <summary>the entry "Purple"</summary>
-			internal const string Purple = "32576f4fed";
 		}
 
 		/// <summary>The dialog, wizard and part views</summary>
@@ -196,8 +176,6 @@ namespace EveOPreview.View.Windowless.Pages
 			internal const string DialogRenameProfile = "dialog-rename-profile";
 			/// <summary>a dialog view</summary>
 			internal const string DialogResetToDefaults = "dialog-reset-to-defaults";
-			/// <summary>a part view</summary>
-			internal const string PartProfileIconList = "part-profile-icon-list";
 			/// <summary>a part view</summary>
 			internal const string PartImportMenu = "part-import-menu";
 		}

@@ -1370,7 +1370,8 @@
         "Windowless.t.b6e617b212": "Autopilot destination reached",
         "Windowless.t.7681ae364a": "Fleet+chat invites",
         "Windowless.t.31a5019534": "Previews › Mouse actions on previews…",
-        "Windowless.t.74b4b669fd": "Debug mode: {1}Off{/1}"
+        "Windowless.t.74b4b669fd": "Debug mode: {1}Off{/1}",
+        "Windowless.t.d81c124ef1": "Profile color"
     },
     "zh-CN": {
         "MainForm": "EVE-O-Preview zh-CN",
@@ -2648,7 +2649,8 @@
         "Windowless.t.b6e617b212": "自动驾驶抵达目的地",
         "Windowless.t.7681ae364a": "舰队+聊天邀请",
         "Windowless.t.31a5019534": "预览 › 预览上的鼠标操作…",
-        "Windowless.t.74b4b669fd": "调试模式：{1}关闭{/1}"
+        "Windowless.t.74b4b669fd": "调试模式：{1}关闭{/1}",
+        "Windowless.t.d81c124ef1": "配置文件颜色"
     },
     "de-DE": {
         "MainForm": "EVE-O-Preview de-DE",
@@ -3926,7 +3928,8 @@
         "Windowless.t.b6e617b212": "Autopilot-Ziel erreicht",
         "Windowless.t.7681ae364a": "Flotte+Chat-Einladungen",
         "Windowless.t.31a5019534": "Vorschauen › Mausaktionen auf Vorschauen…",
-        "Windowless.t.74b4b669fd": "Debugmodus: {1}Aus{/1}"
+        "Windowless.t.74b4b669fd": "Debugmodus: {1}Aus{/1}",
+        "Windowless.t.d81c124ef1": "Profilfarbe"
     },
     "es-ES": {
         "MainForm": "EVE-O-Preview es-ES",
@@ -5204,7 +5207,8 @@
         "Windowless.t.b6e617b212": "Destino del autopiloto alcanzado",
         "Windowless.t.7681ae364a": "Invitaciones de flota+chat",
         "Windowless.t.31a5019534": "Vistas previas › Acciones del ratón en las vistas previas…",
-        "Windowless.t.74b4b669fd": "Modo de depuración: {1}Desactivado{/1}"
+        "Windowless.t.74b4b669fd": "Modo de depuración: {1}Desactivado{/1}",
+        "Windowless.t.d81c124ef1": "Color del perfil"
     },
     "fr-FR": {
         "MainForm": "EVE-O-Preview fr-FR",
@@ -6482,7 +6486,8 @@
         "Windowless.t.b6e617b212": "Destination du pilote auto atteinte",
         "Windowless.t.7681ae364a": "Invitations flotte+chat",
         "Windowless.t.31a5019534": "Aperçus › Actions de la souris sur les aperçus…",
-        "Windowless.t.74b4b669fd": "Mode débogage : {1}Désactivé{/1}"
+        "Windowless.t.74b4b669fd": "Mode débogage : {1}Désactivé{/1}",
+        "Windowless.t.d81c124ef1": "Couleur du profil"
     },
     "ru-RU": {
         "MainForm": "EVE-O-Preview ru-RU",
@@ -7760,7 +7765,8 @@
         "Windowless.t.b6e617b212": "Автопилот: пункт назначения достигнут",
         "Windowless.t.7681ae364a": "Приглашения во флот+чат",
         "Windowless.t.31a5019534": "Миниатюры › Действия мыши на миниатюрах…",
-        "Windowless.t.74b4b669fd": "Режим отладки: {1}выкл.{/1}"
+        "Windowless.t.74b4b669fd": "Режим отладки: {1}выкл.{/1}",
+        "Windowless.t.d81c124ef1": "Цвет профиля"
     },
     "pl-PL": {
         "MainForm": "EVE-O-Preview pl-PL",
@@ -9038,7 +9044,8 @@
         "Windowless.t.b6e617b212": "Cel autopilota osiągnięty",
         "Windowless.t.7681ae364a": "Zaproszenia (flota, czat)",
         "Windowless.t.31a5019534": "Podglądy › Akcje myszy na podglądach…",
-        "Windowless.t.74b4b669fd": "Tryb debugowania: {1}Wyłączony{/1}"
+        "Windowless.t.74b4b669fd": "Tryb debugowania: {1}Wyłączony{/1}",
+        "Windowless.t.d81c124ef1": "Kolor profilu"
     },
     "nl-NL": {
         "MainForm": "EVE-O-Preview nl-NL",
@@ -10316,7 +10323,8 @@
         "Windowless.t.b6e617b212": "Autopilot-bestemming bereikt",
         "Windowless.t.7681ae364a": "Fleet+chat-uitnodigingen",
         "Windowless.t.31a5019534": "Voorbeelden › Muisacties op voorbeelden…",
-        "Windowless.t.74b4b669fd": "Debugmodus: {1}Uit{/1}"
+        "Windowless.t.74b4b669fd": "Debugmodus: {1}Uit{/1}",
+        "Windowless.t.d81c124ef1": "Profielkleur"
     },
     "sv-SE": {
         "MainForm": "EVE-O-Preview sv-SE",
@@ -11594,7 +11602,8 @@
         "Windowless.t.b6e617b212": "Autopilotens destination nådd",
         "Windowless.t.7681ae364a": "Fleet+chattinbjudningar",
         "Windowless.t.31a5019534": "Förhandsvisningar › Musåtgärder på förhandsvisningar…",
-        "Windowless.t.74b4b669fd": "Felsökningsläge: {1}Av{/1}"
+        "Windowless.t.74b4b669fd": "Felsökningsläge: {1}Av{/1}",
+        "Windowless.t.d81c124ef1": "Profilfärg"
     },
     "da-DK": {
         "MainForm": "EVE-O-Preview da-DK",
@@ -12872,7 +12881,8 @@
         "Windowless.t.b6e617b212": "Autopilotens destination nået",
         "Windowless.t.7681ae364a": "Fleet+chat-invitationer",
         "Windowless.t.31a5019534": "Forhåndsvisninger › Museaktioner på forhåndsvisninger…",
-        "Windowless.t.74b4b669fd": "Fejlsøgningstilstand: {1}Fra{/1}"
+        "Windowless.t.74b4b669fd": "Fejlsøgningstilstand: {1}Fra{/1}",
+        "Windowless.t.d81c124ef1": "Profilfarve"
     },
     "fi-FI": {
         "MainForm": "EVE-O-Preview fi-FI",
@@ -14150,7 +14160,8 @@
         "Windowless.t.b6e617b212": "Autopilotin kohde saavutettu",
         "Windowless.t.7681ae364a": "Fleet+chat-kutsut",
         "Windowless.t.31a5019534": "Esikatselut › Hiiritoiminnot esikatseluissa…",
-        "Windowless.t.74b4b669fd": "Vianetsintätila: {1}Pois{/1}"
+        "Windowless.t.74b4b669fd": "Vianetsintätila: {1}Pois{/1}",
+        "Windowless.t.d81c124ef1": "Profiilin väri"
     },
     "nb-NO": {
         "MainForm": "EVE-O-Preview nb-NO",
@@ -15428,6 +15439,7 @@
         "Windowless.t.b6e617b212": "Autopilotens destinasjon nådd",
         "Windowless.t.7681ae364a": "Fleet+chat-invitasjoner",
         "Windowless.t.31a5019534": "Forhåndsvisninger › Musehandlinger på forhåndsvisninger…",
-        "Windowless.t.74b4b669fd": "Feilsøkingsmodus: {1}Av{/1}"
+        "Windowless.t.74b4b669fd": "Feilsøkingsmodus: {1}Av{/1}",
+        "Windowless.t.d81c124ef1": "Profilfarge"
     }
 }

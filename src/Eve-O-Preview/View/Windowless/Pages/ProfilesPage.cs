@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
 using EveOPreview.Configuration.Implementation;
@@ -27,7 +28,7 @@ namespace EveOPreview.View.Windowless.Pages
 
 		internal bool Active { get; }
 
-		/// <summary>The saved icon id (its colour square: Palette.SwatchOf).</summary>
+		/// <summary>The saved icon id: a named colour (one of the six, or an old icon's: Palette.SwatchOf) or a picked "#RRGGBB" (Palette.CustomColorOf).</summary>
 		internal string IconId { get; }
 
 		internal Keys Hotkey { get; }
@@ -39,7 +40,7 @@ namespace EveOPreview.View.Windowless.Pages
 	/// <summary>
 	/// The 06 Profiles page's own rules (the hand half of page_code_gen.py's ProfilesPage, README 9.15): the list's rows from the profiles (the
 	/// active one in the row variant that draws the Active badge, each row's colour square and hotkey), and the settings block following the
-	/// selection: its title names the selected profile, the Active pill shows while it is the active one, the icon box and the key box hold its
+	/// selection: its title names the selected profile, the Active pill shows while it is the active one, the colour tile and the key box hold its
 	/// values; with nothing selected the title is "Profile settings" (the SettingsTitle row), the boxes are disabled and empty, and Activate and
 	/// Delete are disabled, as they are for the active profile (06 draws them disabled with the active profile selected)
 	/// </summary>
@@ -48,7 +49,8 @@ namespace EveOPreview.View.Windowless.Pages
 		// The Active pill beside the settings block's title (the row's own badge is its variant's part)
 		private const string ActivePillName = "sbadge.active:bc070aeb14#1";
 
-		// The six colours in the Profile icon list's order (Palette.ProfileColours), by the saved id each stands for
+		// The six named colours, by the saved id each stands for: the ids older profiles hold, and the ones an import
+		// without a colour of its own takes in turn
 		private static readonly string[] ColourIds = { "Mint", "Sky", "Amber", "Grey", "Red", "Purple" };
 
 		private readonly Dictionary<string, ProfileEntry> _entries = new Dictionary<string, ProfileEntry>(StringComparer.Ordinal);
@@ -81,6 +83,7 @@ namespace EveOPreview.View.Windowless.Pages
 				Psub = entry.Hotkey != Keys.None ? HotkeyDisplay.Format(entry.Hotkey) : noHotkey,
 				Pico = Palette.SwatchOf(entry.IconId),
 			}));
+			this.ShowPickedColours();
 			this.Canvas.SetRowCount(ProfilesNames.Elements.Plist, this.Entries.Count);
 			string active = this.Entries.FirstOrDefault(e => e.Active)?.Name ?? string.Empty;
 			this.SetActiveName(active);
@@ -96,27 +99,22 @@ namespace EveOPreview.View.Windowless.Pages
 			this.ShowSelection();
 		}
 
-		/// <summary>A settings-search hit on the card (06 B46): the Profile hotkey box, or the Profile icon list, takes the keyboard focus.</summary>
+		/// <summary>A settings-search hit on the card (06 B46): the Profile hotkey box, or the Profile color tile, takes the keyboard focus.</summary>
 		internal void FocusSearchHit(bool hotkey)
 		{
-			Element hit = hotkey ? this._hotkeyKeyBox : this._iconDropDown;
+			Element hit = hotkey ? this._hotkeyKeyBox : this._colorColorTile;
 			hit.Canvas?.FocusElement(hit);
 		}
 
-		/// <summary>The saved icon id of a Profile icon list row (its index in Palette.ProfileColours), or null for none.</summary>
-		internal static string IconIdAt(int index)
-		{
-			return index >= 0 && index < ProfilesPage.ColourIds.Length ? ProfilesPage.ColourIds[index] : null;
-		}
-
 		/// <summary>
-		/// The icon an imported profile takes: its own where it names a colour (one of the six, or an old icon's: Palette.SwatchOf); where it
-		/// names none (no icon, the default icon, or one no colour stands for), the list's first colour that the fewest of the used icons show
-		/// (the profiles there and those imported before it): each profile of an import its own colour, cycling only once all six are shown
+		/// The icon an imported profile takes: its own where it names a colour (a picked "#RRGGBB", one of the six, or an old icon's: Palette.SwatchOf);
+		/// where it names none (no icon, the default icon, or one no colour stands for), the first of the six colours that the fewest of the used
+		/// icons show (the profiles there and those imported before it): each profile of an import its own colour, cycling only once all six are shown
 		/// </summary>
 		internal static string ImportedIcon(string iconId, IEnumerable<string> usedIconIds)
 		{
-			if (!string.IsNullOrEmpty(iconId) && !string.Equals(iconId, AppIcon.DEFAULT_NAME, StringComparison.OrdinalIgnoreCase) && Palette.HasSwatch(iconId))
+			if (Palette.CustomColorOf(iconId).HasValue
+				|| (!string.IsNullOrEmpty(iconId) && !string.Equals(iconId, AppIcon.DEFAULT_NAME, StringComparison.OrdinalIgnoreCase) && Palette.HasSwatch(iconId)))
 			{
 				return iconId;
 			}
@@ -126,10 +124,10 @@ namespace EveOPreview.View.Windowless.Pages
 			return ProfilesPage.ColourIds.OrderBy(id => shown.Count(token => token == Palette.SwatchOf(id))).First();
 		}
 
-		/// <summary>Whether a saved icon id is one of the Profile icon list's six colours (a pick saves it: AppIcon keeps it as the profile's icon).</summary>
+		/// <summary>Whether a saved icon id is a colour: one of the six, or a picked "#RRGGBB" (a pick saves it: AppIcon keeps it as the profile's icon).</summary>
 		internal static bool IsColourId(string iconId)
 		{
-			return Array.IndexOf(ProfilesPage.ColourIds, iconId) >= 0;
+			return Array.IndexOf(ProfilesPage.ColourIds, iconId) >= 0 || Palette.CustomColorOf(iconId).HasValue;
 		}
 
 		/// <summary>
@@ -143,26 +141,29 @@ namespace EveOPreview.View.Windowless.Pages
 			return args.Length == 0 ? text : LocalizationExtensions.Format(text, english, args.Cast<object>().ToArray());
 		}
 
-		/// <summary>The Profile icon list's row of a saved icon id (by its colour square, Palette.SwatchOf).</summary>
-		internal static int IndexOfIcon(string iconId)
-		{
-			return Palette.ProfileColours.ToList().IndexOf(Palette.SwatchOf(iconId));
-		}
-
 		private partial void Bound()
 		{
 			this._activePill = this.Find<Element>(ActivePillName);
-			// The Profile icon list: the six colours with their names in the canvas's language, the entries of the list its part view draws
-			// open (part-profile-icon-list's dd-list, README 5; drift D14: the page's cmb node records none)
-			ElementData list = ProfilesPage.Data.View(ProfilesNames.Views.PartProfileIconList).Elements.First(e => e.Key == ProfilesNames.Elements.DdList);
-			IReadOnlyList<(string Value, string Text)> entries = ListEntries.Of(list, this.Canvas.Language);
-			this.Quietly(() => this._iconDropDown.SetItems(entries.Select((entry, index) => new DropDownItem(entry.Text, Palette.ProfileColours[index]))));
 			this._profilesListBox.SelectionChanged += (sender, e) => this.ShowSelection();
-			// Named for a screen reader by the labels beside them (README 6): the list by its card's title, the icon list and the key box by
+			// Named for a screen reader by the labels beside them (README 6): the list by its card's title, the colour tile and the key box by
 			// their rows' labels
 			this._profilesListBox.ScreenReaderName = ProfilesPage.Row("0c2a930099", this.Canvas.Language);
-			this._iconDropDown.ScreenReaderName = ProfilesPage.Row("abf9613f23", this.Canvas.Language);
+			this._colorColorTile.ScreenReaderName = ProfilesPage.Row("d81c124ef1", this.Canvas.Language);
 			this._hotkeyKeyBox.ScreenReaderName = ProfilesPage.Row("11e7468be9", this.Canvas.Language);
+		}
+
+		// A picked colour ("#RRGGBB") on its profile's colour square in the list: the row's swatch draws it in place of the token's colour
+		private void ShowPickedColours()
+		{
+			foreach (ProfileEntry entry in this.Entries)
+			{
+				if (Palette.CustomColorOf(entry.IconId) is Color picked
+					&& this.Profiles.RowOf(entry.Name) is TemplateRowElement row
+					&& row.Part(ProfilesRow.Part(entry.Active ? ProfilesRow.Sel : ProfilesRow.Plain, "pico")) is SwatchElement swatch)
+				{
+					swatch.Custom = picked;
+				}
+			}
 		}
 
 		// The settings block and the buttons that act on the selection, from the selected profile, once the page was given its profiles (the
@@ -189,13 +190,13 @@ namespace EveOPreview.View.Windowless.Pages
 			this._duplicateButton.Enabled = !none;
 			this._renameButton.Enabled = !none;
 			this._deleteButton.Enabled = !none && !selected.Active;
-			this._iconDropDown.Enabled = !none;
+			this._colorColorTile.Enabled = !none;
 			this._hotkeyKeyBox.Enabled = !none;
 			this.Quietly(() =>
 			{
-				this._iconDropDown.SelectedIndex = none ? -1 : ProfilesPage.IndexOfIcon(selected.IconId);
 				this._hotkeyKeyBox.Hotkey = none ? Keys.None : selected.Hotkey;
 			});
+			this._colorColorTile.Color = none ? Color.Empty : Palette.ProfileColorOf(selected.IconId);
 			this._hotkeyKeyBox.Refused = !none && selected.HotkeyRefused;
 		}
 	}

@@ -5,7 +5,7 @@ using EveOPreview.View.Windowless.Layout;
 namespace EveOPreview.View.Windowless
 {
 	/// <summary>
-	/// A record's part views (06's part-import-menu and part-profile-icon-list: excerpts of 00's drawn lists) attached to the element each
+	/// A record's part views (06's part-import-menu: an excerpt of 00's drawn list) attached to the element each
 	/// shows (the tooling review's P2-2): a button's menu takes the drawn list's width and its rows' texts, a drop-down's list its width (its
 	/// rows are the page's items). Ends typed widths such as 06's 164 px
 	/// </summary>

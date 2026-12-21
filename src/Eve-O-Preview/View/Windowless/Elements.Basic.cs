@@ -927,7 +927,10 @@ namespace EveOPreview.View.Windowless
 		}
 	}
 
-	/// <summary>A profile's colour square: its colour, and its 1 px border (white or black at 22 %) laid over its own edge.</summary>
+	/// <summary>
+	/// A profile's colour square: its colour, and its 1 px border (white or black at 22 %) laid over its own edge. Custom is a colour the
+	/// player picked (a profile's "#RRGGBB"): it takes the place of the token's colour
+	/// </summary>
 	public class SwatchElement : Element
 	{
 		public SwatchElement(string name, Token color, float radius)
@@ -943,11 +946,24 @@ namespace EveOPreview.View.Windowless
 
 		public float Radius { get; set; }
 
+		/// <summary>The colour a player picked, drawn in place of Color; null draws Color.</summary>
+		public System.Drawing.Color? Custom { get; set; }
+
 		public override AccessibleRole Role => AccessibleRole.Graphic;
 
 		public override void Paint(PaintContext context)
 		{
 			(Ink fill, Ink border, Ink _) = Palette.Resolve(ElementKind.Swatch, this.State, this.Color, Token.SwatchBorder, this.Color);
+			if (this.Custom is System.Drawing.Color custom)
+			{
+				// The colour whole, then the border laid over its own edge, as Box draws a token's
+				Rectangle device = context.Device(this.Bounds);
+				int radius = context.Px(this.Radius);
+				context.FillRoundedDevice(device, radius, custom);
+				context.RingDevice(device, radius, Rectangle.Inflate(device, -context.Hairline, -context.Hairline), Math.Max(0, radius - context.Hairline), context.Palette[border]);
+				return;
+			}
+
 			context.Box(this.Bounds, this.Radius, fill, border);
 		}
 	}

@@ -274,11 +274,12 @@ namespace EveOPreview.Configuration
 			}
 		}
 
-		// The Profiles card's icon and hotkey, for the search (06 B46): the drawn page 06's Profile icon list and key box have no right-click
-		// reset (06 B37), so neither has a setter
+		// The Profiles card's colour and hotkey, for the search (06 B46): the drawn page 06's Profile color tile and key box have no right-click
+		// reset (06 B37), so neither has a setter. The colour is the setting IconName ("icon" stays among its search words)
 		private static void RegisterProfilesSearchControls()
 		{
-			Register("IconName", "IconCombo", "ProfilesTabPage", SettingLevel.Normal, "", c => c.IconName, labelControlName: "ProfileIconLabel");
+			Register(new SettingControlEntry("IconName", "IconCombo", "ProfilesTabPage", SettingLevel.Normal, "", c => c.IconName, null,
+				labelLocaleKey: "Windowless.t.d81c124ef1", searchWordsKey: "ProfilesTabPage.IconCombo"));
 			Register("ProfileHotkeys", "ProfileHotkeyInputControl", "ProfilesTabPage", SettingLevel.Normal, null, c => null, labelControlName: "ProfileHotkeyLabel");
 		}
 	}
