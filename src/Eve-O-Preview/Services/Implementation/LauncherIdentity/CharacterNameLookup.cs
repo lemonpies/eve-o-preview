@@ -148,6 +148,10 @@ namespace EveOPreview.Services.Implementation
 		private DateTime _nextAt = DateTime.MinValue;
 		private DateTime _pausedUntil = DateTime.MinValue;
 		private DateTime _backoffUntil = DateTime.MinValue;
+		// The store was looked through and had nothing to ask, at its ChangeVersion _emptyAtVersion: until the store changes, a
+		// refresh does not look through it again
+		private bool _emptyChecked;
+		private int _emptyAtVersion = -1;
 
 		public CharacterNameLookupScheduler(LauncherIdentityStore store, ICharacterNameLookup lookup, Func<DateTime> utcNow,
 			Action<Action> postToUi, Action<string, string> log, Func<bool> enabled, TimeSpan? minInterval = null)
@@ -211,6 +215,12 @@ namespace EveOPreview.Services.Implementation
 				return;
 			}
 
+			// Nothing was to be asked at the last look and the store has not changed since: no look, no allocation
+			if (this._emptyChecked && (this._emptyAtVersion == this._store.ChangeVersion) && (this._halves.Count == 0))
+			{
+				return;
+			}
+
 			DateTime now = this._utcNow();
 			if ((now < this._nextAt) || (now < this._pausedUntil) || (now < this._backoffUntil))
 			{
@@ -220,12 +230,14 @@ namespace EveOPreview.Services.Implementation
 			List<long> batch = this.NextBatch();
 			if (batch.Count == 0)
 			{
-				// Nothing to ask: the store is looked through again after the interval between requests, not at every refresh. An id
-				// learned meanwhile waits at most that long (30 s; 2 s while an import asks, SetMinInterval)
-				this._nextAt = now + this._minInterval;
+				// Nothing to ask: the store is looked through again only once it changed. The time of the next request stays as it
+				// was, so an id learned at a client's start is asked at the next refresh, not an interval later (lab r349, li-esi-*)
+				this._emptyChecked = true;
+				this._emptyAtVersion = this._store.ChangeVersion;
 				return;
 			}
 
+			this._emptyChecked = false;
 			this._inFlight = true;
 			this._nextAt = now + this._minInterval;
 			this.RequestsMade++;

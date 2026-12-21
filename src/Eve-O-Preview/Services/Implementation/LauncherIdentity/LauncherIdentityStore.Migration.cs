@@ -18,7 +18,7 @@ namespace EveOPreview.Services.Implementation
 					if (!tenant.Characters.ContainsKey(pair.Key) && !tenant.Characters.Values.Any(known => LauncherIdentityStore.SameName(known.Name, pair.Value.Name)))
 					{
 						tenant.Characters[pair.Key] = new CharacterRecord { Name = pair.Value.Name, LastSeen = pair.Value.LastSeen };
-						this._changed = true;
+						this.MarkChanged();
 					}
 				}
 
@@ -38,7 +38,7 @@ namespace EveOPreview.Services.Implementation
 							if (!tenant.Accounts.Any(held => held.Value.Characters.Any(known => known.Id == character.Id)) && !account.Characters.Any(known => known.Id == character.Id))
 							{
 								account.Characters.Add(new AccountCharacter { Name = null, Id = character.Id });
-								this._changed = true;
+								this.MarkChanged();
 							}
 
 							continue;
@@ -48,7 +48,7 @@ namespace EveOPreview.Services.Implementation
 						if (!heldElsewhere && !account.Characters.Any(known => LauncherIdentityStore.SameName(known.Name, character.Name)))
 						{
 							account.Characters.Add(new AccountCharacter { Name = character.Name, Id = character.Id });
-							this._changed = true;
+							this.MarkChanged();
 						}
 					}
 
@@ -57,7 +57,7 @@ namespace EveOPreview.Services.Implementation
 						if (string.IsNullOrEmpty(account.AccountName) && !string.IsNullOrEmpty(pair.Value.AccountName))
 						{
 							account.AccountName = pair.Value.AccountName;
-							this._changed = true;
+							this.MarkChanged();
 						}
 
 						if (pair.Value.LastSeen > account.LastSeen)
@@ -74,7 +74,7 @@ namespace EveOPreview.Services.Implementation
 					if (!had && ((account.Characters.Count > 0) || !string.IsNullOrEmpty(account.AccountName)))
 					{
 						tenant.Accounts[pair.Key] = account;
-						this._changed = true;
+						this.MarkChanged();
 					}
 				}
 			}
