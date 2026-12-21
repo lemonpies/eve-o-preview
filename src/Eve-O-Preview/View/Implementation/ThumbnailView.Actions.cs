@@ -311,6 +311,16 @@ namespace EveOPreview.View
 				return;
 			}
 
+			// Only a size the player gives is told to the manager, which sets every preview to it and saves it: a drag of the
+			// frame (Windows' size loop) or a left + right button drag. A size change Windows or the form's own life cycle makes
+			// (a frame toggle, a size limit, a new window) is no resize by the player, as in Move_Handler. The frame drag's end
+			// (ResizeEnd) is raised by WinForms from WM_EXITSIZEMOVE, which WndProc has already handled by then, so
+			// _isInSizeMove is clear there: ResizeEnd_Handler needs no check, as the loop's own message is its cause
+			if (!this._isCustomMouseModeActive && !this._isInSizeMove)
+			{
+				return;
+			}
+
 			if (this._config?.LockThumbnailLocation == true)
 			{
 				return;
