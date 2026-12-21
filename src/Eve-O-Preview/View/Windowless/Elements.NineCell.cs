@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Drawing.Drawing2D;
 using System.Linq;
 using EveOPreview.Configuration;
 using EveOPreview.View.Windowless.Layout;
@@ -61,6 +62,9 @@ namespace EveOPreview.View.Windowless
 
 		/// <summary>The cycle group mark's icon halo: drop-shadow(0 0 1px rgba(0, 0, 0, 0.9)) (02 173; Token.CycleMarkHalo), its blur in px.</summary>
 		public const float CycleHaloBlur = 1f;
+
+		// The record's names of the canvas's grid lines (dprev-gv1, dprev-gv2, dprev-gh1, dprev-gh2)
+		private const string GuidePrefix = "dprev-g";
 
 		private static readonly Rectangle Everywhere = new Rectangle(-100000, -100000, 200000, 200000);
 
@@ -315,7 +319,14 @@ namespace EveOPreview.View.Windowless
 			this.PaintBleed(context);
 			foreach (Element child in this.Children.Where(c => !this._kinds.ContainsKey(c)))
 			{
-				canvas.PaintChild(context, child, inside);
+				if (child.Name.StartsWith(GuidePrefix, StringComparison.Ordinal))
+				{
+					this.PaintGuide(context, child, inside);
+				}
+				else
+				{
+					canvas.PaintChild(context, child, inside);
+				}
 			}
 
 			Element dragged = canvas.DraggedElement != null && this._kinds.ContainsKey(canvas.DraggedElement) ? canvas.DraggedElement : null;
@@ -335,6 +346,19 @@ namespace EveOPreview.View.Windowless
 
 			context.Restore(state);
 			return true;
+		}
+
+		// A grid line (.dprev-gv1, .dprev-gh1: the 3 x 3 cells' dividers) painted round the status markers' block, never through it: the block's
+		// back is see-through, and a divider across a row of symbols read as a split in it
+		private void PaintGuide(PaintContext context, Element guide, Rectangle inside)
+		{
+			List<RoundedClip> around = this._order
+				.Where(p => p.Visible && this._kinds[p] == NinePart.Markers)
+				.Select(p => context.Device(p.Bounds))
+				.Where(b => b.IntersectsWith(inside))
+				.Select(b => new RoundedClip(b, 0, CombineMode.Exclude))
+				.ToList();
+			context.Clipped(around, inside, (inner, where) => this.Canvas.PaintChild(inner, guide, where));
 		}
 
 		// The bleed's glow over the canvas's inside, one pixel of it to one device pixel, as the preview draws it over its picture

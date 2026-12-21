@@ -44,6 +44,8 @@ namespace EveOPreview.View.Windowless.Pages
 		private readonly Dictionary<string, string> _symbolKeys = new Dictionary<string, string>(StringComparer.Ordinal);
 		// Original (100%) recorded box/spec sizes for each marker slot node by key so repeated size-slider edits never drift
 		private readonly Dictionary<string, (float[] Box, string SpecW, string SpecH)> _baseMarkerNodes = new Dictionary<string, (float[], string, string)>(StringComparer.Ordinal);
+		// The height of the placeholder a view without one is given: a symbol's (22 px), so the empty block is as high as one with a symbol
+		private const float PlaceholderHeight = 22f;
 		private int _markerSizePercent = OverlayLayout.DefaultSizePercent;
 		private NineCellElement _canvas;
 		private ElementData _block;
@@ -100,7 +102,7 @@ namespace EveOPreview.View.Windowless.Pages
 			return null;
 		}
 
-		/// <summary>Scales the Dummy preview's status marker symbols to the given size percentage (50–200%).</summary>
+		/// <summary>Scales the Dummy preview's status marker symbols to the given size percentage (75–400%).</summary>
 		internal void SetMarkerSizePercent(int percent)
 		{
 			int clamped = Math.Max(OverlayLayout.MinSizePercent, Math.Min(OverlayLayout.MaxSizePercent, percent));
@@ -251,6 +253,11 @@ namespace EveOPreview.View.Windowless.Pages
 				}
 			}
 
+			if (this._placeholder == null)
+			{
+				this.PutPlaceholder();
+			}
+
 			if (this._placeholder != null)
 			{
 				this._placeholder.Visible = !this._symbols.Values.Any(s => s.Visible);
@@ -265,6 +272,41 @@ namespace EveOPreview.View.Windowless.Pages
 
 			this.ShowPulse();
 			this.Canvas.LayOut();
+		}
+
+		// A view that draws the block with a symbol and no placeholder (the page's own) would leave it a few pixels wide while no symbol shows: it
+		// is given the empty block's placeholder, from the view that draws it, as a symbol is put in the block; the label is held to a symbol's
+		// height so the block is as high as one with a symbol is, a handle that is easy to grab
+		private void PutPlaceholder()
+		{
+			ElementData donor = this._block != null ? PreviewsDummyWindow.PlaceholderDonor() : null;
+			if (donor == null)
+			{
+				return;
+			}
+
+			Element made = PageFromData.Attach(this.Canvas, this.Built, donor, this._block.Key, null);
+			this._placeholder = made;
+		}
+
+		// The empty block's placeholder as the Dummy's own view draws it, at a symbol's height; null where no view draws one
+		private static ElementData PlaceholderDonor()
+		{
+			ElementData block = PreviewsDummyWindow.Data.Views
+				.SelectMany(v => v.Elements.Where(e => NineCellElement.PartOf(e) == NinePart.Markers))
+				.FirstOrDefault(b => b.Children.Any(c => PreviewsDummyWindow.HasClass(c, PreviewsDummyWindow.PlaceholderClass)));
+			ElementData drawn = block?.Children.First(c => PreviewsDummyWindow.HasClass(c, PreviewsDummyWindow.PlaceholderClass));
+			if (drawn == null)
+			{
+				return null;
+			}
+
+			ElementData copy = ViewStates.Copy(drawn);
+			RectangleF box = copy.Box;
+			copy.BoxValues = new[] { box.X, box.Y, box.Width, PreviewsDummyWindow.PlaceholderHeight };
+			copy.SpecH = PreviewsDummyWindow.PxOf(PreviewsDummyWindow.PlaceholderHeight);
+			copy.Link(null);
+			return copy;
 		}
 
 		/// <summary>One step of the pulse: the bleed shown at the clock's level (the live previews' pulse, OverlayLayout.GlowPulseLevel).</summary>

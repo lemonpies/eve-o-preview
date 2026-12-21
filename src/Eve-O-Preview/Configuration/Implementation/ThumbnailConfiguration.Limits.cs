@@ -100,8 +100,8 @@ namespace EveOPreview.Configuration.Implementation
 
 		#region Game log
 		// The size of the icon row, in percent of the size that follows the preview (OverlayLayout.IconSize)
-		public const int GameLogIconSizePercentMin = 50;
-		public const int GameLogIconSizePercentMax = 200;
+		public const int GameLogIconSizePercentMin = 75;
+		public const int GameLogIconSizePercentMax = 400;
 		public const int GameLogIconSizePercentDefault = 100;
 		// How many symbols the status markers' row shows at once, the most urgent first (GameLogMaxSimultaneousSymbols); the default is as many
 		// as there are statuses, so a fresh profile is as it was before the setting
