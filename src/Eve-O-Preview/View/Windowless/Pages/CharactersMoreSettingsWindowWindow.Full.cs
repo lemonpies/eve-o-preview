@@ -214,19 +214,7 @@ namespace EveOPreview.View.Windowless.Pages
 				node.Id = node.Id == null ? null : stem + suffix;
 			}
 
-			CharactersMoreSettingsWindowWindow.FollowNames(copy, renamed);
-		}
-
-		private static void FollowNames(ElementData put, Dictionary<string, string> renamed)
-		{
-			foreach (ElementData node in put.Descendants())
-			{
-				node.DrawnBy = node.DrawnBy != null && renamed.TryGetValue(node.DrawnBy, out string by) ? by : node.DrawnBy;
-				if (node.Text?.Runs != null)
-				{
-					node.Text.Runs = node.Text.Runs.Select(r => renamed.TryGetValue(r, out string run) ? run : r).ToList();
-				}
-			}
+			ViewStates.FollowNames(copy, renamed);
 		}
 
 		private static void MoveAll(ElementData node, float dx, float dy)
@@ -238,39 +226,10 @@ namespace EveOPreview.View.Windowless.Pages
 		}
 
 		// A put box's names and keys the view has already: a name takes "~n", a key "#n" on its stem; the runs and parts that name a renamed
-		// node follow it
+		// node follow it (ViewStates.OwnNames)
 		private static void OwnNames(ElementData put, ViewData view)
 		{
-			HashSet<string> names = new HashSet<string>(view.Elements.Select(e => e.Name), StringComparer.Ordinal);
-			HashSet<string> keys = new HashSet<string>(view.Elements.Select(e => e.Key), StringComparer.Ordinal);
-			Dictionary<string, string> renamed = new Dictionary<string, string>(StringComparer.Ordinal);
-			foreach (ElementData node in put.Descendants().ToList())
-			{
-				string name = node.Name;
-				for (int i = 1; names.Contains(name); i++)
-				{
-					name = node.Name + "~" + i.ToString(CultureInfo.InvariantCulture);
-				}
-
-				names.Add(name);
-				renamed[node.Name] = name;
-				node.Name = name;
-				if (keys.Contains(node.Key))
-				{
-					string stem = ViewStates.Stem(node);
-					string key = stem;
-					for (int i = 1; keys.Contains(key); i++)
-					{
-						key = stem + "#" + i.ToString(CultureInfo.InvariantCulture);
-					}
-
-					node.Id = key;
-				}
-
-				keys.Add(node.Key);
-			}
-
-			CharactersMoreSettingsWindowWindow.FollowNames(put, renamed);
+			ViewStates.OwnNames(put, view.Elements.Select(e => e.Name), view.Elements.Select(e => e.Key));
 		}
 
 		private static string Px(float value) => Math.Round(value, 4).ToString(CultureInfo.InvariantCulture) + "px";

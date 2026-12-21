@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.Linq;
 using EveOPreview.View.Windowless.Layout;
 
@@ -173,43 +172,11 @@ namespace EveOPreview.View.Windowless
 			}
 		}
 
-		// A donor node whose name the page's view has takes "~n" (as ViewStates.Compose takes a drawn box), whose key the page's build has
-		// takes "#n" on its stem, so the page finds it by its own key
+		// A donor node whose name the page's view has takes "~n", whose key the page's view or build has takes "#n" on its stem, so the
+		// page finds it by its own key; its parts and its text's runs follow a renamed node (ViewStates.OwnNames)
 		private static void OwnNames(ElementData put, ViewData view, Built built)
 		{
-			HashSet<string> names = new HashSet<string>(view.Elements.Select(e => e.Name), StringComparer.Ordinal);
-			HashSet<string> keys = new HashSet<string>(view.Elements.Select(e => e.Key).Concat(built.Elements.Keys), StringComparer.Ordinal);
-			Dictionary<string, string> renamed = new Dictionary<string, string>(StringComparer.Ordinal);
-			foreach (ElementData node in put.Descendants().ToList())
-			{
-				string name = node.Name;
-				for (int i = 1; names.Contains(name); i++)
-				{
-					name = node.Name + "~" + i.ToString(CultureInfo.InvariantCulture);
-				}
-
-				names.Add(name);
-				renamed[node.Name] = name;
-				node.Name = name;
-				if (keys.Contains(node.Key))
-				{
-					string stem = ViewStates.Stem(node);
-					string key = stem;
-					for (int i = 1; keys.Contains(key); i++)
-					{
-						key = stem + "#" + i.ToString(CultureInfo.InvariantCulture);
-					}
-
-					node.Id = key;
-				}
-
-				keys.Add(node.Key);
-			}
-
-			foreach (ElementData node in put.Descendants())
-			{
-				node.DrawnBy = node.DrawnBy != null && renamed.TryGetValue(node.DrawnBy, out string by) ? by : node.DrawnBy;
-			}
+			ViewStates.OwnNames(put, view.Elements.Select(e => e.Name), view.Elements.Select(e => e.Key).Concat(built.Elements.Keys));
 		}
 	}
 }
