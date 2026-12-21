@@ -345,7 +345,7 @@ namespace EveOPreview.Presenters
 			this.NoteKeyClash(key, true);
 			if (this._hotkeyClashNotice.Clashed(key))
 			{
-				this._dispatcher.BeginInvoke(new Action(this.ShowHotkeyClashNotice));
+				this._uiThread.Post(this.ShowHotkeyClashNotice);
 			}
 		}
 

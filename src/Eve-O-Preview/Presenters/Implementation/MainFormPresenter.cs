@@ -2,6 +2,7 @@ using EveOPreview.Configuration;
 using EveOPreview.Configuration.Implementation;
 using EveOPreview.Mediator.Messages;
 using EveOPreview.Properties;
+using EveOPreview.Services.Implementation;
 using EveOPreview.UI.Hotkeys;
 using EveOPreview.View;
 using MediatR;
@@ -13,7 +14,6 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
-using System.Windows.Threading;
 using EveOPreview.View.Windowless.Pages;
 
 namespace EveOPreview.Presenters
@@ -36,7 +36,7 @@ namespace EveOPreview.Presenters
 		private CancellationTokenSource _coalescedSaveCts;
 		private int _viewPushDepth;
 		// The animation style the window's list was last set to (see SaveApplicationSettings)
-		private readonly Dispatcher _dispatcher;
+		private readonly UiThread _uiThread;
 
 		private bool _exitApplication;
 		#endregion
@@ -59,7 +59,7 @@ namespace EveOPreview.Presenters
 			this._exitApplication = false;
 
 			// The presenter is created on the UI thread, as the storage is: the storage raises its reload there too
-			this._dispatcher = Dispatcher.CurrentDispatcher;
+			this._uiThread = new UiThread();
 			this._configurationStorage.ConfigurationSaved += this.OnConfigurationSaved;
 			this._configurationStorage.ConfigurationSaveFailed += this.OnConfigurationSaveFailed;
 			this._configurationStorage.ProfileHotkeysSaveFailed += this.OnProfileHotkeysSaveFailed;
@@ -572,7 +572,7 @@ namespace EveOPreview.Presenters
 		// may run on a pool thread, and the notice tells itself once, so this posts once per session
 		internal void InitWmctrlMissingNotice(Services.Implementation.WindowManager.WmctrlMissingNotice notice)
 		{
-			notice.SetShow(() => this._dispatcher.BeginInvoke(new Action(() => MainFormPresenter.ShowWmctrlMissingNotice(this.View))));
+			notice.SetShow(() => this._uiThread.Post(() => MainFormPresenter.ShowWmctrlMissingNotice(this.View)));
 		}
 
 		internal static void ShowWmctrlMissingNotice(IMainFormView view)

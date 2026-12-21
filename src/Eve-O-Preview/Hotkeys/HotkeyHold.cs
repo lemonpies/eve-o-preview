@@ -184,7 +184,7 @@ namespace EveOPreview.UI.Hotkeys
 			return HotkeyHandler.AnyClashed ? HotkeyHold.CLASH_RETRY_MS : 0;
 		}
 
-		// A new interval re-arms a running timer from now (DispatcherTimer, and the simulator's timer alike), so it is set only when it changes
+		// A new interval re-arms a running timer from now (a WinForms timer, and the simulator's timer alike), so it is set only when it changes
 		private void SetInterval(int intervalMs)
 		{
 			if (intervalMs != this._intervalMs)

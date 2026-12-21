@@ -1,6 +1,7 @@
 ﻿using System;
 using System.IO;
 using System.Threading;
+using EveOPreview.Services.Implementation;
 using EveOPreview.UI.Hotkeys;
 
 namespace EveOPreview.Configuration.Implementation
@@ -86,7 +87,7 @@ namespace EveOPreview.Configuration.Implementation
 					{
 						string tooBig = "the file is larger than " + (MaxProfileFileBytes / (1024 * 1024)) + " MB";
 						CycleLog.Write(DateTime.Now.ToString("HH:mm:ss.fff") + ",error," + CycleLog.Quote($"reload rejected for {Path.GetFileName(filename)}: {tooBig}"));
-						this._dispatcher.BeginInvoke(new Action(() => this.RejectReload(timer, filename, tooBig)));
+						this._uiThread.Post(() => this.RejectReload(timer, filename, tooBig));
 						return;
 					}
 				}
@@ -139,12 +140,12 @@ namespace EveOPreview.Configuration.Implementation
 				CycleLog.Write(DateTime.Now.ToString("HH:mm:ss.fff") + ",error," + CycleLog.Quote($"reload rejected for {Path.GetFileName(filename)}: {error}"));
 
 				// Until the file is fixed no save is made, so the user is told (on the window thread, like a reload)
-				this._dispatcher.BeginInvoke(new Action(() => this.RejectReload(timer, filename, error)));
+				this._uiThread.Post(() => this.RejectReload(timer, filename, error));
 				return;
 			}
 
 			// Queued: the timer's thread never waits for the window thread.
-			this._dispatcher.BeginInvoke(new Action(() => this.ApplyReload(timer, filename, rawData, lastWrittenHash)));
+			this._uiThread.Post(() => this.ApplyReload(timer, filename, rawData, lastWrittenHash));
 		}
 
 		// On the window thread: applies what OnDebouncedChange read, if the file is still the active profile's and

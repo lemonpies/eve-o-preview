@@ -4,7 +4,6 @@ using System.Linq;
 using System.Runtime.InteropServices;
 using System.Threading;
 using System.Windows.Forms;
-using System.Windows.Threading;
 
 namespace EveOPreview.UI.Hotkeys
 {
@@ -55,7 +54,8 @@ namespace EveOPreview.UI.Hotkeys
 
 		// The UI thread's: the handlers registered, and where their Pressed runs
 		private static readonly List<HotkeyHandler> _handlers = new List<HotkeyHandler>();
-		private static Dispatcher _dispatcher;
+		private static SynchronizationContext _uiContext;
+		private static int _uiThreadId;
 		private static bool _offUiThreadNoted;
 
 		// Read by the hook thread
@@ -88,16 +88,16 @@ namespace EveOPreview.UI.Hotkeys
 				return;
 			}
 
-			// The presses act on the UI thread's dispatcher, taken from the first call here (as the other classes take
-			// theirs in their constructors, on the UI thread). A call from another thread would make a dispatcher nothing
+			// The presses act on the UI thread's context, taken from the first call here (as the other classes take
+			// theirs in their constructors, on the UI thread). A call from another thread would make a context nothing
 			// pumps, and every press would be lost: that is noted, once
-			Dispatcher caller = Dispatcher.CurrentDispatcher;
-			if (MouseHotkeyHook._dispatcher == null)
+			if (MouseHotkeyHook._uiContext == null)
 			{
-				MouseHotkeyHook._dispatcher = caller;
+				MouseHotkeyHook._uiContext = new WindowsFormsSynchronizationContext();
+				MouseHotkeyHook._uiThreadId = Environment.CurrentManagedThreadId;
 			}
 
-			if (((caller != MouseHotkeyHook._dispatcher) || (Thread.CurrentThread.GetApartmentState() != ApartmentState.STA)) && !MouseHotkeyHook._offUiThreadNoted)
+			if (((Environment.CurrentManagedThreadId != MouseHotkeyHook._uiThreadId) || (Thread.CurrentThread.GetApartmentState() != ApartmentState.STA)) && !MouseHotkeyHook._offUiThreadNoted)
 			{
 				MouseHotkeyHook._offUiThreadNoted = true;
 				MouseHotkeyHook.Note("off the UI thread", "a mouse hotkey was registered from a thread other than the UI thread's; its presses may be lost");
@@ -397,7 +397,7 @@ namespace EveOPreview.UI.Hotkeys
 			return MouseHotkeyHookNativeMethods.CallNextHookEx(IntPtr.Zero, nCode, wParam, lParam);
 		}
 
-		// Posts the press to the UI thread; a failure to (the dispatcher shut down) loses that press and nothing more
+		// Posts the press to the UI thread; a failure to (the UI thread's marshaling window gone) loses that press and nothing more
 		private static void Post(HotkeyHandler handler, int time = 0)
 		{
 			if (handler == null)
@@ -407,9 +407,9 @@ namespace EveOPreview.UI.Hotkeys
 
 			try
 			{
-				MouseHotkeyHook._dispatcher.BeginInvoke(new Action(() => handler.OnMouseButtonPressed(time)));
+				MouseHotkeyHook._uiContext.Post(static state => ((Action)state)(), new Action(() => handler.OnMouseButtonPressed(time)));
 			}
-			// Dispatcher shutting down or unavailable: drop the press rather than crashing the hook
+			// UI thread's marshaling window gone or unavailable: drop the press rather than crashing the hook
 			catch (Exception)
 			{
 			}

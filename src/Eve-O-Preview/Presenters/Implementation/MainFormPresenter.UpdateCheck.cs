@@ -56,7 +56,7 @@ namespace EveOPreview.Presenters
 			// pumps, on the loaded profile (called here it read the defaults, where debug mode is off, and never counted a start)
 			if (!suiteBuild)
 			{
-				this._dispatcher.BeginInvoke(new Action(this.OnDebugModeStart));
+				this._uiThread.Post(this.OnDebugModeStart);
 			}
 
 			// The intel button's window may show from now on; the profile's load, which follows, shows it when it is on
@@ -74,7 +74,7 @@ namespace EveOPreview.Presenters
 			if (!suiteBuild)
 			{
 				this._startUpdateCheckPending = true;
-				this._dispatcher.BeginInvoke(new Action(this.OnStartUpdateCheckDue));
+				this._uiThread.Post(this.OnStartUpdateCheckDue);
 			}
 		}
 
@@ -126,13 +126,13 @@ namespace EveOPreview.Presenters
 
 		private void OnUiThread(Action action)
 		{
-			if (this._dispatcher.CheckAccess())
+			if (this._uiThread.CheckAccess())
 			{
 				action();
 			}
 			else
 			{
-				this._dispatcher.BeginInvoke(action);
+				this._uiThread.Post(action);
 			}
 		}
 

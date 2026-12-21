@@ -65,7 +65,7 @@ namespace EveOPreview.Presenters
 		{
 			if ((key != null) && (clashed ? this._clashedKeys.Add(key) : this._clashedKeys.Remove(key)))
 			{
-				this._dispatcher.BeginInvoke(new Action(this.PushIntelHotkeysHeld));
+				this._uiThread.Post(this.PushIntelHotkeysHeld);
 			}
 		}
 
