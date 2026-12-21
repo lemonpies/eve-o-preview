@@ -80,7 +80,7 @@ namespace EveOPreview.View.Windowless.Pages
 			/// <summary>CheckBox in dialog-login-screens</summary>
 			internal const string Ck39fa96fd2c = "ck@39fa96fd2c";
 			/// <summary>CheckBox in dialog-login-screens</summary>
-			internal const string Ck = "ck";
+			internal const string Ck5687777976 = "ck@5687777976";
 			/// <summary>CheckBox in dialog-login-screens</summary>
 			internal const string Ck396b92b5a3 = "ck@396b92b5a3";
 			/// <summary>Button in dialog-login-screens</summary>

@@ -350,8 +350,6 @@ namespace EveOPreview.View.Windowless.Pages
 			/// <summary>Button in wizard-5</summary>
 			internal const string BtnSmChoose = "btn.sm:c3b69e661e";
 			/// <summary>CheckBox in wizard-5</summary>
-			internal const string CkNw616ae7c8fd = "ck.nw@616ae7c8fd";
-			/// <summary>CheckBox in wizard-5</summary>
 			internal const string CkNw1 = "ck.nw#1";
 			/// <summary>CheckBox in wizard-5</summary>
 			internal const string CkNw2 = "ck.nw#2";
@@ -369,6 +367,8 @@ namespace EveOPreview.View.Windowless.Pages
 			internal const string CkNw8 = "ck.nw#8";
 			/// <summary>CheckBox in wizard-5</summary>
 			internal const string CkNw9 = "ck.nw#9";
+			/// <summary>CheckBox in wizard-5</summary>
+			internal const string CkNw10 = "ck.nw#10";
 			/// <summary>DropDown in wizard-5</summary>
 			internal const string Cmb0 = "cmb#0";
 			/// <summary>DropDown in wizard-5</summary>
@@ -376,9 +376,9 @@ namespace EveOPreview.View.Windowless.Pages
 			/// <summary>Button in wizard-5</summary>
 			internal const string BtnSmOtherSettings = "btn.sm:2196381f16";
 			/// <summary>Button in wizard-5</summary>
-			internal const string BtnSmMouseActionList = "btn.sm:2208435105";
+			internal const string BtnSmMouseActionsOnPreviews = "btn.sm:d20dd6b6da";
 			/// <summary>CheckBox in wizard-5</summary>
-			internal const string CkNw10 = "ck.nw#10";
+			internal const string CkNw11 = "ck.nw#11";
 			/// <summary>Slider in wizard-5</summary>
 			internal const string SlC0a090d1b6 = "sl@c0a090d1b6";
 			/// <summary>Button in wizard-5</summary>
@@ -390,7 +390,7 @@ namespace EveOPreview.View.Windowless.Pages
 			/// <summary>NumberBox in wizard-5</summary>
 			internal const string NumC0a090d1b6 = "num@c0a090d1b6";
 			/// <summary>CheckBox in wizard-5</summary>
-			internal const string CkNw11 = "ck.nw#11";
+			internal const string CkNw12 = "ck.nw#12";
 			/// <summary>Slider in wizard-5</summary>
 			internal const string SlCc5da38f01 = "sl@cc5da38f01";
 			/// <summary>Button in wizard-5</summary>
@@ -402,7 +402,7 @@ namespace EveOPreview.View.Windowless.Pages
 			/// <summary>NumberBox in wizard-5</summary>
 			internal const string NumCc5da38f01 = "num@cc5da38f01";
 			/// <summary>CheckBox in wizard-5</summary>
-			internal const string CkNw12 = "ck.nw#12";
+			internal const string CkNw13 = "ck.nw#13";
 			/// <summary>Slider in wizard-5</summary>
 			internal const string Sl74341e3c27 = "sl@74341e3c27";
 			/// <summary>Button in wizard-5</summary>
@@ -414,7 +414,7 @@ namespace EveOPreview.View.Windowless.Pages
 			/// <summary>NumberBox in wizard-5</summary>
 			internal const string Num74341e3c27 = "num@74341e3c27";
 			/// <summary>CheckBox in wizard-5</summary>
-			internal const string CkNw13 = "ck.nw#13";
+			internal const string CkNw14 = "ck.nw#14";
 			/// <summary>Slider in wizard-5</summary>
 			internal const string SlF1dc927c9e = "sl@f1dc927c9e";
 			/// <summary>Button in wizard-5</summary>
@@ -467,8 +467,6 @@ namespace EveOPreview.View.Windowless.Pages
 			internal const string Sw6 = "sw#6";
 			/// <summary>ListRow in wizard-6</summary>
 			internal const string StRowAlt2 = "st-row.alt#2";
-			/// <summary>CheckBox in wizard-6</summary>
-			internal const string CkNw14 = "ck.nw#14";
 			/// <summary>CheckBox in wizard-6</summary>
 			internal const string CkNw15 = "ck.nw#15";
 			/// <summary>ColorTile in wizard-6</summary>

@@ -8,7 +8,7 @@ namespace EveOPreview.View.Windowless.Pages
 	/// The 02 Previews page's two tabs (A3): Preview settings (PreviewsPage, the record's page view) and Status markers (PreviewsMarkersPage,
 	/// its Tab 2 view), each built by PageFromData on a canvas of its own with the shell round it, as one window can't hold both views'
 	/// elements; the tab strip shows one canvas at a time, and each canvas's strip shows its own tab. Open dummy preview stands on both and
-	/// opens the Dummy preview beside the window (one window: shown again, it comes to the front); Other settings…, Mouse action list… and
+	/// opens the Dummy preview beside the window (one window: shown again, it comes to the front); Other settings…, Mouse actions on previews… and
 	/// Custom log folder… open their dialogs over it. The window gives each dialog its values as it opens (DialogOpening, DummyOpening)
 	/// </summary>
 	internal sealed class PreviewsTabs
@@ -43,13 +43,13 @@ namespace EveOPreview.View.Windowless.Pages
 		}
 
 		/// <summary>
-		/// Other settings…, Mouse action list… and Custom log folder… of a Preview settings tab open their dialogs over their owner window, modal, in the
+		/// Other settings…, Mouse actions on previews… and Custom log folder… of a Preview settings tab open their dialogs over their owner window, modal, in the
 		/// tab's language, each given its values as it opens (the page's tabs, and the setup wizard's Step 5 that draws the tab again)
 		/// </summary>
 		internal static void BindDialogs(PreviewsPage settings, Func<Form> owner, Func<Action<PreviewsDialog>> opening)
 		{
 			settings.OtherSettingsClicked = () => PreviewsTabs.OpenDialog(settings.Canvas.Language, PreviewsDialog.OtherSettings, owner(), opening());
-			settings.MouseActionListClicked = () => PreviewsTabs.OpenDialog(settings.Canvas.Language, PreviewsDialog.MouseOnPreviews, owner(), opening());
+			settings.MouseActionsOnPreviewsClicked = () => PreviewsTabs.OpenDialog(settings.Canvas.Language, PreviewsDialog.MouseOnPreviews, owner(), opening());
 			settings.CustomLogFolderClicked = () => PreviewsTabs.OpenDialog(settings.Canvas.Language, PreviewsDialog.CustomLogFolder, owner(), opening());
 		}
 

@@ -23,8 +23,12 @@ namespace EveOPreview.View.Windowless.Pages
 		private const string OnOneRow = "1a8cd972ee";
 		private const string OffRow = "f643f46abd";
 		private const string OffOneRow = "79156fd145";
-		private const string OffNoLogsRow = "d5d0c6e76b";
+		private const string OffNoLogsRow = "74b4b669fd";
 		private const string OnNoLogsRow = "21b71eb850";
+
+		// The summary's value run, the record's inline element of the On drawings: red while debug mode is on, the page's text ink while off, as
+		// 07-setup and 07-setup-page-row-states draw it (excerpt-1 and excerpt-2 Off, excerpt-3 On)
+		private const string DebugValueRun = "dbg-on";
 
 		// The size texts (S26): "{0} KB" below a megabyte, whole numbers; "{0} MB" from there, one decimal
 		internal const string KilobytesRow = "49102c787f";
@@ -110,7 +114,7 @@ namespace EveOPreview.View.Windowless.Pages
 
 		/// <summary>
 		/// The Debug mode summary (S26, S27): On or Off with the logs' count and size (the count's singular twin for one log), Off with no logs, or
-		/// On with none written yet
+		/// On with none written yet; the value is drawn red when debug mode is on and in the text ink when it is off
 		/// </summary>
 		internal void ShowDebugMode(bool on, int logs, long bytes)
 		{
@@ -118,7 +122,25 @@ namespace EveOPreview.View.Windowless.Pages
 			string count = logs.ToString(CultureInfo.GetCultureInfo(this.Canvas.Language));
 			string text = logs <= 0 ? this.Row(on ? OnNoLogsRow : OffNoLogsRow)
 				: this.Row(on ? (logs == 1 ? OnOneRow : OnRow) : (logs == 1 ? OffOneRow : OffRow), count, size);
-			this.Canvas.SetNodeRunText(DebugSummary, text);
+			if (this.Built.Elements.TryGetValue(DebugSummary, out Element summary) && summary is LabelElement label)
+			{
+				label.RunInks = new Dictionary<string, Token> { [DebugValueRun] = on ? Token.SetupDiagMetaDbgOnText : Token.InputText };
+			}
+
+			this.Canvas.SetNodeRunText(DebugSummary, SetupPage.DrawnRuns(text));
+		}
+
+		// The slot rows number their run after their two values ("{2}On ({0} logs, {1}){/2}"), the drawn text's run is its first (the record's
+		// markers): the markers take the drawn numbers, as SlotFill gives them to a sample text, so the run finds its element and its ink
+		private static string DrawnRuns(string text)
+		{
+			ElementData node = SetupPage.Data.View("page").Elements.First(e => e.Name == DebugSummary);
+			foreach (KeyValuePair<int, int> marker in node.Text.Markers)
+			{
+				text = text.Replace("{" + marker.Key + "}", "{" + marker.Value + "}").Replace("{/" + marker.Key + "}", "{/" + marker.Value + "}");
+			}
+
+			return text;
 		}
 
 		/// <summary>The storage place in "Storage: {0}" (S25).</summary>

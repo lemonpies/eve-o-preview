@@ -2,7 +2,7 @@
  "format": 1,
  "page": "07-setup-wizard-states",
  "source": "07-setup-wizard-states.html",
- "sha256": "268df952249eeb673e60f51c991993a2d7dd534c2308792af8f03b33f2e268e5",
+ "sha256": "6741262b2e10cfcef1aaaf9e22919c02b997b19141e2473a0cc7831a7726b9c3",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -5033,29 +5033,29 @@
             "growth": "right"
            },
            {
-            "name": "chdr-meta:1163d62d6d",
-            "id": "chdr-meta:1163d62d6d",
+            "name": "chdr-meta:31a5019534",
+            "id": "chdr-meta:31a5019534",
             "kind": "Label",
             "layout": "text",
-            "box": [700, 275.81, 138, 12.27],
-            "pw": [94, 0.0, 0, 0.0],
-            "ph": [0, 0.0, 0, 0.0],
+            "box": [650.95, 275.81, 187.05, 12.27],
+            "pw": [94.0, 0.0, 0.0, 0.0],
+            "ph": [0.0, 0.0, 0.0, 0.0],
             "row": ".chdr-meta",
             "cls": "chdr-meta",
             "tokens": {
              "text": "HeaderMeta"
             },
             "text": {
-             "key": "1163d62d6d",
-             "src": "Previews › Mouse action list…",
-             "en": "Previews › Mouse action list…",
+             "key": "31a5019534",
+             "src": "Previews › Mouse actions on previews…",
+             "en": "Previews › Mouse actions on previews…",
              "sample": false,
              "role": "Small",
              "lineHeight": 12.27,
              "lines": [
-              [700, 275.81, 838, 287.81]
+              [650.95, 275.81, 838, 287.81]
              ],
-             "maxContent": 138,
+             "maxContent": 187.05,
              "ellipsis": false,
              "whiteSpace": "nowrap",
              "align": "start",
@@ -5067,7 +5067,7 @@
               "weight": 400,
               "family": "Microsoft Sans Serif"
              },
-             "locale": "Windowless.t.1163d62d6d",
+             "locale": "Windowless.t.31a5019534",
              "anchor": "right"
             },
             "growth": "right"

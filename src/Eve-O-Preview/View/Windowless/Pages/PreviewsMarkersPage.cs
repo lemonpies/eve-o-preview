@@ -44,8 +44,8 @@ namespace EveOPreview.View.Windowless.Pages
 		/// <summary>The 18 statuses' name rows in their default priority order (G5; StatusOrder.DefaultNames), the three no drawing draws, then the Cycle group indicator, last (Undrawn).</summary>
 		internal static readonly string[] StatusRows =
 		{
-			"f040e709aa", "1709e7228d", "184b9c0287", "55e113ba2d", "771e05f27b", "a3dedcfe24", "8d9a24985e", "8fe618ad85", "8c90653a4e", "dd139a3416",
-			"1bc3efed07", "aa475bd2db", "43089e2985", "2bffb3b67c", "31c2c85cef", "553e29a5fd", "94e315662b", PreviewsMarkersPage.CycleRow,
+			"f040e709aa", "1709e7228d", "184b9c0287", "55e113ba2d", "771e05f27b", "a3dedcfe24", "8d9a24985e", "02284ce628", "8c90653a4e", "b6e617b212",
+			"7681ae364a", "aa475bd2db", "43089e2985", "2bffb3b67c", "31c2c85cef", "553e29a5fd", "94e315662b", PreviewsMarkersPage.CycleRow,
 		};
 
 		/// <summary>The ISK counter's name row: its row has no symbol tile ("—", G9).</summary>

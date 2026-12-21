@@ -2,7 +2,7 @@
  "format": 1,
  "page": "02-previews-greyed-states-and-picked-file",
  "source": "02-previews-greyed-states-and-picked-file.html",
- "sha256": "35d01e9c6e17a2ab5a075e07631c02e352904ee49b2e4065919dcaee1675e110",
+ "sha256": "a10fb48bb83cfe54f8ff3430cce2ef877666f4d310f286382485d307d611b1ef",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -2731,7 +2731,7 @@
                        },
                        {
                         "part": "c-nm/span",
-                        "text": "8fe618ad85"
+                        "text": "02284ce628"
                        },
                        {
                         "part": "c-nm/msw.dim",
@@ -2796,7 +2796,7 @@
                        },
                        {
                         "part": "c-nm/span",
-                        "text": "dd139a3416"
+                        "text": "b6e617b212"
                        },
                        {
                         "part": "c-nm/msw",
@@ -2862,7 +2862,7 @@
                        },
                        {
                         "part": "c-nm/span",
-                        "text": "1bc3efed07"
+                        "text": "7681ae364a"
                        },
                        {
                         "part": "c-nm/msw",
@@ -5831,27 +5831,27 @@
                         "clip": true,
                         "children": [
                          {
-                          "name": "span:8fe618ad85",
-                          "id": "span:8fe618ad85",
+                          "name": "span:02284ce628",
+                          "id": "span:02284ce628",
                           "kind": "Label",
                           "layout": "text",
-                          "box": [231, 379.78, 145.66, 13.42],
+                          "box": [231, 379.78, 87.56, 13.42],
                           "pw": [0, 0.0, 0.0, 0.0],
                           "ph": [0, 0.0, 0.0, 0.0],
                           "tokens": {
                            "text": "PreviewsGreyedStatesAndPickedFileStHeadCNmText"
                           },
                           "text": {
-                           "key": "8fe618ad85",
-                           "src": "Aggression+stargate denied",
-                           "en": "Aggression+stargate denied",
+                           "key": "02284ce628",
+                           "src": "Aggression timer",
+                           "en": "Aggression timer",
                            "sample": false,
                            "role": "Body",
                            "lineHeight": 13.42,
                            "lines": [
-                            [231, 379.78, 376.66, 392.78]
+                            [231, 379.78, 318.56, 392.78]
                            ],
-                           "maxContent": 145.66,
+                           "maxContent": 87.56,
                            "ellipsis": false,
                            "whiteSpace": "nowrap",
                            "align": "start",
@@ -5864,7 +5864,7 @@
                             "weight": 400,
                             "family": "Microsoft Sans Serif"
                            },
-                           "locale": "Windowless.t.8fe618ad85",
+                           "locale": "Windowless.t.02284ce628",
                            "anchor": "left"
                           },
                           "growth": "right"
@@ -6574,27 +6574,27 @@
                         "clip": true,
                         "children": [
                          {
-                          "name": "span:dd139a3416",
-                          "id": "span:dd139a3416",
+                          "name": "span:b6e617b212",
+                          "id": "span:b6e617b212",
                           "kind": "Label",
                           "layout": "text",
-                          "box": [231, 435.78, 96.08, 13.42],
+                          "box": [231, 435.78, 150.52, 13.42],
                           "pw": [0, 0.0, 0.0, 0.0],
                           "ph": [0, 0.0, 0.0, 0.0],
                           "tokens": {
                            "text": "PreviewsGreyedStatesAndPickedFileStHeadCNmText"
                           },
                           "text": {
-                           "key": "dd139a3416",
-                           "src": "Autopilot complete",
-                           "en": "Autopilot complete",
+                           "key": "b6e617b212",
+                           "src": "Autopilot destination reached",
+                           "en": "Autopilot destination reached",
                            "sample": false,
                            "role": "Body",
                            "lineHeight": 13.42,
                            "lines": [
-                            [231, 435.78, 327.08, 448.78]
+                            [231, 435.78, 381.52, 448.78]
                            ],
-                           "maxContent": 96.08,
+                           "maxContent": 150.52,
                            "ellipsis": false,
                            "whiteSpace": "nowrap",
                            "align": "start",
@@ -6607,7 +6607,7 @@
                             "weight": 400,
                             "family": "Microsoft Sans Serif"
                            },
-                           "locale": "Windowless.t.dd139a3416",
+                           "locale": "Windowless.t.b6e617b212",
                            "anchor": "left"
                           },
                           "growth": "right"
@@ -6946,27 +6946,27 @@
                         "clip": true,
                         "children": [
                          {
-                          "name": "span:1bc3efed07",
-                          "id": "span:1bc3efed07",
+                          "name": "span:7681ae364a",
+                          "id": "span:7681ae364a",
                           "kind": "Label",
                           "layout": "text",
-                          "box": [231, 463.78, 89.92, 13.42],
+                          "box": [231, 463.78, 91.2, 13.42],
                           "pw": [0, 0.0, 0.0, 0.0],
                           "ph": [0, 0.0, 0.0, 0.0],
                           "tokens": {
                            "text": "PreviewsGreyedStatesAndPickedFileStHeadCNmText"
                           },
                           "text": {
-                           "key": "1bc3efed07",
-                           "src": "Chat+fleet invites",
-                           "en": "Chat+fleet invites",
+                           "key": "7681ae364a",
+                           "src": "Fleet+chat invites",
+                           "en": "Fleet+chat invites",
                            "sample": false,
                            "role": "Body",
                            "lineHeight": 13.42,
                            "lines": [
-                            [231, 463.78, 320.92, 476.78]
+                            [231, 463.78, 322.2, 476.78]
                            ],
-                           "maxContent": 89.92,
+                           "maxContent": 91.2,
                            "ellipsis": false,
                            "whiteSpace": "nowrap",
                            "align": "start",
@@ -6979,7 +6979,7 @@
                             "weight": 400,
                             "family": "Microsoft Sans Serif"
                            },
-                           "locale": "Windowless.t.1bc3efed07",
+                           "locale": "Windowless.t.7681ae364a",
                            "anchor": "left"
                           },
                           "growth": "right"
@@ -10427,7 +10427,7 @@
                        },
                        {
                         "part": "c-nm/span",
-                        "text": "8fe618ad85"
+                        "text": "02284ce628"
                        },
                        {
                         "part": "c-nm/msw.dim",
@@ -10492,7 +10492,7 @@
                        },
                        {
                         "part": "c-nm/span",
-                        "text": "dd139a3416"
+                        "text": "b6e617b212"
                        },
                        {
                         "part": "c-nm/msw",
@@ -10558,7 +10558,7 @@
                        },
                        {
                         "part": "c-nm/span",
-                        "text": "1bc3efed07"
+                        "text": "7681ae364a"
                        },
                        {
                         "part": "c-nm/msw",
@@ -13643,27 +13643,27 @@
                         "clip": true,
                         "children": [
                          {
-                          "name": "span:8fe618ad85",
-                          "id": "span:8fe618ad85",
+                          "name": "span:02284ce628",
+                          "id": "span:02284ce628",
                           "kind": "Label",
                           "layout": "text",
-                          "box": [231, 379.78, 145.66, 13.42],
+                          "box": [231, 379.78, 87.56, 13.42],
                           "pw": [0, 0.0, 0.0, 0.0],
                           "ph": [0, 0.0, 0.0, 0.0],
                           "tokens": {
                            "text": "PreviewsGreyedStatesAndPickedFileStHeadCNmText"
                           },
                           "text": {
-                           "key": "8fe618ad85",
-                           "src": "Aggression+stargate denied",
-                           "en": "Aggression+stargate denied",
+                           "key": "02284ce628",
+                           "src": "Aggression timer",
+                           "en": "Aggression timer",
                            "sample": false,
                            "role": "Body",
                            "lineHeight": 13.42,
                            "lines": [
-                            [231, 379.78, 376.66, 392.78]
+                            [231, 379.78, 318.56, 392.78]
                            ],
-                           "maxContent": 145.66,
+                           "maxContent": 87.56,
                            "ellipsis": false,
                            "whiteSpace": "nowrap",
                            "align": "start",
@@ -13676,7 +13676,7 @@
                             "weight": 400,
                             "family": "Microsoft Sans Serif"
                            },
-                           "locale": "Windowless.t.8fe618ad85",
+                           "locale": "Windowless.t.02284ce628",
                            "anchor": "left"
                           },
                           "growth": "right"
@@ -14386,27 +14386,27 @@
                         "clip": true,
                         "children": [
                          {
-                          "name": "span:dd139a3416",
-                          "id": "span:dd139a3416",
+                          "name": "span:b6e617b212",
+                          "id": "span:b6e617b212",
                           "kind": "Label",
                           "layout": "text",
-                          "box": [231, 435.78, 96.08, 13.42],
+                          "box": [231, 435.78, 150.52, 13.42],
                           "pw": [0, 0.0, 0.0, 0.0],
                           "ph": [0, 0.0, 0.0, 0.0],
                           "tokens": {
                            "text": "PreviewsGreyedStatesAndPickedFileStHeadCNmText"
                           },
                           "text": {
-                           "key": "dd139a3416",
-                           "src": "Autopilot complete",
-                           "en": "Autopilot complete",
+                           "key": "b6e617b212",
+                           "src": "Autopilot destination reached",
+                           "en": "Autopilot destination reached",
                            "sample": false,
                            "role": "Body",
                            "lineHeight": 13.42,
                            "lines": [
-                            [231, 435.78, 327.08, 448.78]
+                            [231, 435.78, 381.52, 448.78]
                            ],
-                           "maxContent": 96.08,
+                           "maxContent": 150.52,
                            "ellipsis": false,
                            "whiteSpace": "nowrap",
                            "align": "start",
@@ -14419,7 +14419,7 @@
                             "weight": 400,
                             "family": "Microsoft Sans Serif"
                            },
-                           "locale": "Windowless.t.dd139a3416",
+                           "locale": "Windowless.t.b6e617b212",
                            "anchor": "left"
                           },
                           "growth": "right"
@@ -14758,27 +14758,27 @@
                         "clip": true,
                         "children": [
                          {
-                          "name": "span:1bc3efed07",
-                          "id": "span:1bc3efed07",
+                          "name": "span:7681ae364a",
+                          "id": "span:7681ae364a",
                           "kind": "Label",
                           "layout": "text",
-                          "box": [231, 463.78, 89.92, 13.42],
+                          "box": [231, 463.78, 91.2, 13.42],
                           "pw": [0, 0.0, 0.0, 0.0],
                           "ph": [0, 0.0, 0.0, 0.0],
                           "tokens": {
                            "text": "PreviewsGreyedStatesAndPickedFileStHeadCNmText"
                           },
                           "text": {
-                           "key": "1bc3efed07",
-                           "src": "Chat+fleet invites",
-                           "en": "Chat+fleet invites",
+                           "key": "7681ae364a",
+                           "src": "Fleet+chat invites",
+                           "en": "Fleet+chat invites",
                            "sample": false,
                            "role": "Body",
                            "lineHeight": 13.42,
                            "lines": [
-                            [231, 463.78, 320.92, 476.78]
+                            [231, 463.78, 322.2, 476.78]
                            ],
-                           "maxContent": 89.92,
+                           "maxContent": 91.2,
                            "ellipsis": false,
                            "whiteSpace": "nowrap",
                            "align": "start",
@@ -14791,7 +14791,7 @@
                             "weight": 400,
                             "family": "Microsoft Sans Serif"
                            },
-                           "locale": "Windowless.t.1bc3efed07",
+                           "locale": "Windowless.t.7681ae364a",
                            "anchor": "left"
                           },
                           "growth": "right"

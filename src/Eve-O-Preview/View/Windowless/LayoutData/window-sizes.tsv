@@ -183,9 +183,9 @@ all-pages-cut-name-tooltip-and-colour-palette-states/dialog-select-colour-cp-hma
 01-general/dialog-login-screens	en-US	436	297	
 01-general/dialog-login-screens	zh-CN	436	297	
 01-general/dialog-login-screens	de-DE	436	297	
-01-general/dialog-login-screens	es-ES	442	310	01-general dialog-login-screens +13 px tall ("Tell login screens apart when characters log out" +14.6 px, "Tell login screens apart by the EVE launcher's log" +14.6 px)
+01-general/dialog-login-screens	es-ES	442	297	
 01-general/dialog-login-screens	fr-FR	436	297	
-01-general/dialog-login-screens	ru-RU	436	310	01-general dialog-login-screens +13 px tall ("Tell login screens apart by the EVE launcher's log" +14.6 px)
+01-general/dialog-login-screens	ru-RU	436	297	
 01-general/dialog-login-screens	pl-PL	436	297	
 01-general/dialog-login-screens	nl-NL	436	297	
 01-general/dialog-login-screens	sv-SE	436	297	
