@@ -117,7 +117,13 @@ namespace EveOPreview.Configuration.Implementation
 		public static int SnapIntelButtonScalePercent(int percent)
 		{
 			int stepped = ((percent + (IntelButtonScalePercentStep / 2)) / IntelButtonScalePercentStep) * IntelButtonScalePercentStep;
-			return Math.Max(IntelButtonScalePercentMin, Math.Min(IntelButtonScalePercentMax, stepped));
+			return ClampIntelButtonScalePercent(stepped);
+		}
+
+		// A floating button's size held inside 50 to 300 percent (a slider's step, a view's setter, a profile loaded)
+		public static int ClampIntelButtonScalePercent(int percent)
+		{
+			return Math.Max(IntelButtonScalePercentMin, Math.Min(IntelButtonScalePercentMax, percent));
 		}
 		#endregion
 

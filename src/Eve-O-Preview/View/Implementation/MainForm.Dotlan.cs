@@ -132,7 +132,7 @@ namespace EveOPreview.View
 			get => this._dotlanButtonScalePercent;
 			set
 			{
-				this._dotlanButtonScalePercent = Math.Max(ThumbnailLimits.IntelButtonScalePercentMin, Math.Min(ThumbnailLimits.IntelButtonScalePercentMax, value));
+				this._dotlanButtonScalePercent = ThumbnailLimits.ClampIntelButtonScalePercent(value);
 				this.ShowDotlanCard();
 			}
 		}

@@ -111,11 +111,11 @@ namespace EveOPreview.Configuration.Implementation
 			// or a hand-edited number: the system's own page
 			this.DotlanButtonPage = ThumbnailConfiguration.LoadedDotlanPage(this.DotlanButtonPage);
 			// An imported or hand-edited size outside 50 to 300 percent
-			this.IntelButtonScalePercent = ThumbnailConfiguration.ApplyRestrictions(this.IntelButtonScalePercent, ThumbnailLimits.IntelButtonScalePercentMin, ThumbnailLimits.IntelButtonScalePercentMax);
+			this.IntelButtonScalePercent = ThumbnailLimits.ClampIntelButtonScalePercent(this.IntelButtonScalePercent);
 			// The Dotlan button's own, only where the profile holds one: one it does not hold stays the intel button's
 			if (this._dotlanButtonScalePercent.HasValue)
 			{
-				this.DotlanButtonScalePercent = ThumbnailConfiguration.ApplyRestrictions(this.DotlanButtonScalePercent, ThumbnailLimits.IntelButtonScalePercentMin, ThumbnailLimits.IntelButtonScalePercentMax);
+				this.DotlanButtonScalePercent = ThumbnailLimits.ClampIntelButtonScalePercent(this.DotlanButtonScalePercent);
 			}
 			this.GameLogIconSizePercent = ThumbnailConfiguration.ApplyRestrictions(this.GameLogIconSizePercent, ThumbnailLimits.GameLogIconSizePercentMin, ThumbnailLimits.GameLogIconSizePercentMax);
 			// The Status markers tab: a profile from before with its bleed off loads with every Bleed box unticked; the reach and the strength

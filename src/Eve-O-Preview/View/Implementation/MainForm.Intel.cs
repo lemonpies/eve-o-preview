@@ -97,7 +97,7 @@ namespace EveOPreview.View
 			get => this._intelButtonScalePercent;
 			set
 			{
-				this._intelButtonScalePercent = Math.Max(ThumbnailLimits.IntelButtonScalePercentMin, Math.Min(ThumbnailLimits.IntelButtonScalePercentMax, value));
+				this._intelButtonScalePercent = ThumbnailLimits.ClampIntelButtonScalePercent(value);
 				this.ShowIntelCard();
 			}
 		}
