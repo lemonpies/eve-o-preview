@@ -9,7 +9,8 @@ namespace EveOPreview.View
 	// The game log markers' icons (game-log design, section 4) as the Dummy preview draws them: a small button-shaped box, as the settings
 	// window's own buttons are (flat fill, a 1 px border, square corners), holding the status's symbol from the one icon registry (a marker
 	// glyph, or CCP's picture for the warp effects, the neutralizer, the nosferatu and the ECM jam: MarkerIcon.Picture.cs) in the status's
-	// symbol colour (the Status markers tab's, StatusLooks.SymbolColour). The box's colours come from the settings window's palette
+	// symbol colour (the Status markers tab's, StatusLooks.SymbolColour), taken toward black or white where that colour would vanish in the
+	// box (MarkerIcon.Legible: the default white in the light theme's box). The box's colours come from the settings window's palette
 	// (UiPalette), so the box follows its dark or light theme; it is opaque, so the icon reads on any client picture
 	public static partial class MarkerIcon
 	{
@@ -62,7 +63,7 @@ namespace EveOPreview.View
 
 			Color back = MarkerIcon.BoxBack(kind, palette);
 			Color border = MarkerIcon.BoxBorder(kind, palette);
-			Color glyph = symbol;
+			Color glyph = MarkerIcon.Legible(symbol, back);
 			if (amount > 0.0)
 			{
 				back = MarkerIcon.BlendColour(back, fadeTarget, amount);
@@ -140,7 +141,7 @@ namespace EveOPreview.View
 			}
 
 			Color back = MarkerIcon.BoxBack(kind, palette);
-			Color glyph = symbol;
+			Color glyph = MarkerIcon.Legible(symbol, back);
 			if (amount > 0.0)
 			{
 				back = MarkerIcon.BlendColour(back, fadeTarget, amount);
