@@ -2,7 +2,7 @@
  "format": 1,
  "page": "07-setup",
  "source": "07-setup-redesign.html",
- "sha256": "ba648cee94feb9ae3601baf11769be6423ed7b56a6f93a50447ce61de43216e6",
+ "sha256": "28215f36079456c37b8bad4c949a79f8ebb8fb78292aeba36a96d73772819e11",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -24348,11 +24348,11 @@
                     "drawnBy": "keybox.unset"
                    },
                    {
-                    "name": "span:cb848de404",
-                    "id": "span:cb848de404",
+                    "name": "span:060b99dc7c",
+                    "id": "span:060b99dc7c",
                     "kind": "Label",
                     "layout": "text",
-                    "box": [657.45, 325.34, 51.09, 13.42],
+                    "box": [657.45, 325.34, 80.28, 13.42],
                     "pw": [94.0, 0.0, 0.0, 0.0],
                     "ph": [0.0, 0.0, 0.0, 0.0],
                     "tokens": {
@@ -24360,16 +24360,16 @@
                     },
                     "drawnBy": "keybox.unset",
                     "text": {
-                     "key": "cb848de404",
-                     "src": "Press key",
-                     "en": "Press key",
+                     "key": "060b99dc7c",
+                     "src": "Click to capture",
+                     "en": "Click to capture",
                      "sample": false,
                      "role": "Body",
                      "lineHeight": 13.42,
                      "lines": [
-                      [657.45, 325.34, 708.55, 338.34]
+                      [657.45, 325.34, 737.73, 338.34]
                      ],
-                     "maxContent": 51.09,
+                     "maxContent": 80.28,
                      "ellipsis": false,
                      "whiteSpace": "nowrap",
                      "align": "start",
@@ -24381,7 +24381,7 @@
                       "weight": 400,
                       "family": "Microsoft Sans Serif"
                      },
-                     "locale": "Windowless.t.cb848de404",
+                     "locale": "Windowless.t.060b99dc7c",
                      "anchor": "left"
                     },
                     "growth": "right"
@@ -42403,7 +42403,7 @@
                     "id": "svg#2",
                     "kind": "Icon",
                     "layout": "icon",
-                    "box": [209.45, 441.75, 12, 12],
+                    "box": [194.86, 441.75, 12, 12],
                     "pw": [0.0, -28.66, 0, 0],
                     "ph": [0.0, 0.0, 0, 0],
                     "specW": "12px",
@@ -42416,11 +42416,11 @@
                     "drawnBy": "keybox.unset"
                    },
                    {
-                    "name": "span:cb848de404",
-                    "id": "span:cb848de404",
+                    "name": "span:060b99dc7c",
+                    "id": "span:060b99dc7c",
                     "kind": "Label",
                     "layout": "text",
-                    "box": [226.45, 441.03, 51.09, 13.42],
+                    "box": [211.86, 441.03, 80.28, 13.42],
                     "pw": [0.0, -28.65, 0.0, 0.0],
                     "ph": [0.0, 0.0, 0.0, 0.0],
                     "tokens": {
@@ -42428,16 +42428,16 @@
                     },
                     "drawnBy": "keybox.unset",
                     "text": {
-                     "key": "cb848de404",
-                     "src": "Press key",
-                     "en": "Press key",
+                     "key": "060b99dc7c",
+                     "src": "Click to capture",
+                     "en": "Click to capture",
                      "sample": false,
                      "role": "Body",
                      "lineHeight": 13.42,
                      "lines": [
-                      [226.45, 441.03, 277.55, 454.03]
+                      [211.86, 441.03, 292.14, 454.03]
                      ],
-                     "maxContent": 51.09,
+                     "maxContent": 80.28,
                      "ellipsis": false,
                      "whiteSpace": "nowrap",
                      "align": "start",
@@ -42449,7 +42449,7 @@
                       "weight": 400,
                       "family": "Microsoft Sans Serif"
                      },
-                     "locale": "Windowless.t.cb848de404",
+                     "locale": "Windowless.t.060b99dc7c",
                      "anchor": "centre"
                     },
                     "growth": "right"
@@ -49792,7 +49792,7 @@
           "children": [
            {
             "name": "cmb#0",
-            "id": "cmb@cb848de404#0",
+            "id": "cmb@060b99dc7c#0",
             "kind": "DropDown",
             "layout": "row",
             "box": [197, 108.97, 128, 22],
@@ -49915,11 +49915,11 @@
               "drawnBy": "keybox.unset#0"
              },
              {
-              "name": "span:cb848de404#0",
-              "id": "span:cb848de404#0",
+              "name": "span:060b99dc7c#0",
+              "id": "span:060b99dc7c#0",
               "kind": "Label",
               "layout": "text",
-              "box": [359, 113.25, 51.09, 13.42],
+              "box": [359, 113.25, 80.28, 13.42],
               "pw": [0, 0, 0, 0],
               "ph": [0, 0, 0, 0],
               "tokens": {
@@ -49927,16 +49927,16 @@
               },
               "drawnBy": "keybox.unset#0",
               "text": {
-               "key": "cb848de404",
-               "src": "Press key",
-               "en": "Press key",
+               "key": "060b99dc7c",
+               "src": "Click to capture",
+               "en": "Click to capture",
                "sample": false,
                "role": "Body",
                "lineHeight": 13.42,
                "lines": [
-                [359, 113.25, 410.09, 126.25]
+                [359, 113.25, 439.28, 126.25]
                ],
-               "maxContent": 51.09,
+               "maxContent": 80.28,
                "ellipsis": false,
                "whiteSpace": "nowrap",
                "align": "start",
@@ -51009,7 +51009,7 @@
           "children": [
            {
             "name": "cmb#1",
-            "id": "cmb@cb848de404#1",
+            "id": "cmb@060b99dc7c#1",
             "kind": "DropDown",
             "layout": "row",
             "box": [829, 108.97, 128, 22],
@@ -51132,11 +51132,11 @@
               "drawnBy": "keybox.unset#1"
              },
              {
-              "name": "span:cb848de404#1",
-              "id": "span:cb848de404#1",
+              "name": "span:060b99dc7c#1",
+              "id": "span:060b99dc7c#1",
               "kind": "Label",
               "layout": "text",
-              "box": [991, 113.25, 51.09, 13.42],
+              "box": [991, 113.25, 80.28, 13.42],
               "pw": [0, 0, 0, 0],
               "ph": [0, 0, 0, 0],
               "tokens": {
@@ -51144,16 +51144,16 @@
               },
               "drawnBy": "keybox.unset#1",
               "text": {
-               "key": "cb848de404",
-               "src": "Press key",
-               "en": "Press key",
+               "key": "060b99dc7c",
+               "src": "Click to capture",
+               "en": "Click to capture",
                "sample": false,
                "role": "Body",
                "lineHeight": 13.42,
                "lines": [
-                [991, 113.25, 1042.09, 126.25]
+                [991, 113.25, 1071.28, 126.25]
                ],
-               "maxContent": 51.09,
+               "maxContent": 80.28,
                "ellipsis": false,
                "whiteSpace": "nowrap",
                "align": "start",
@@ -55879,6 +55879,30 @@
   {
    "key": "92ad6ab3be",
    "locale": "Windowless.t.92ad6ab3be"
+  },
+  {
+   "key": "d20dd6b6da",
+   "locale": "Windowless.t.d20dd6b6da"
+  },
+  {
+   "key": "31a5019534",
+   "locale": "Windowless.t.31a5019534"
+  },
+  {
+   "key": "02284ce628",
+   "locale": "Windowless.t.02284ce628"
+  },
+  {
+   "key": "b6e617b212",
+   "locale": "Windowless.t.b6e617b212"
+  },
+  {
+   "key": "7681ae364a",
+   "locale": "Windowless.t.7681ae364a"
+  },
+  {
+   "key": "74b4b669fd",
+   "locale": "Windowless.t.74b4b669fd"
   }
  ]
 }

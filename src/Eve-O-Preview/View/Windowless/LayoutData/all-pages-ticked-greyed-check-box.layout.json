@@ -2,7 +2,7 @@
  "format": 1,
  "page": "all-pages-ticked-greyed-check-box",
  "source": "all-pages-ticked-greyed-check-box.html",
- "sha256": "d0b96100d0b2b0cb07cb6214736b5be74298823d6ba142b6f42626704914034f",
+ "sha256": "a53237385b657fd3a1116f9d5f2d0ef4b6d26aff3d7c1e3ef49358ff0d42e9d9",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -837,7 +837,7 @@
                   "id": "svg#1",
                   "kind": "Icon",
                   "layout": "icon",
-                  "box": [108.56, 319.92, 12, 12],
+                  "box": [94, 319.92, 11.95, 12],
                   "pw": [0, 0, 0, 0],
                   "ph": [0, 0, 0, 0],
                   "specW": "12px",
@@ -850,11 +850,11 @@
                   "drawnBy": "keybox.unset.dis#0"
                  },
                  {
-                  "name": "span:cb848de404#0",
-                  "id": "span:cb848de404#0",
+                  "name": "span:060b99dc7c#0",
+                  "id": "span:060b99dc7c#0",
                   "kind": "Label",
                   "layout": "text",
-                  "box": [125.56, 319.2, 51.09, 13.42],
+                  "box": [110.95, 319.2, 80.28, 13.42],
                   "pw": [0, 0, 0, 0],
                   "ph": [0, 0, 0, 0],
                   "tokens": {
@@ -862,16 +862,16 @@
                   },
                   "drawnBy": "keybox.unset.dis#0",
                   "text": {
-                   "key": "cb848de404",
-                   "src": "Press key",
-                   "en": "Press key",
+                   "key": "060b99dc7c",
+                   "src": "Click to capture",
+                   "en": "Click to capture",
                    "sample": false,
                    "role": "Body",
                    "lineHeight": 13.42,
                    "lines": [
-                    [125.56, 319.2, 176.66, 332.2]
+                    [110.95, 319.2, 191.23, 332.2]
                    ],
-                   "maxContent": 51.09,
+                   "maxContent": 80.28,
                    "ellipsis": false,
                    "whiteSpace": "nowrap",
                    "align": "start",
@@ -883,7 +883,7 @@
                     "weight": 400,
                     "family": "Microsoft Sans Serif"
                    },
-                   "locale": "Windowless.t.cb848de404",
+                   "locale": "Windowless.t.060b99dc7c",
                    "anchor": "centre"
                   },
                   "growth": "right"
@@ -1047,7 +1047,7 @@
                   "id": "svg#2",
                   "kind": "Icon",
                   "layout": "icon",
-                  "box": [108.56, 347.92, 12, 12],
+                  "box": [94, 347.92, 11.95, 12],
                   "pw": [0, 0, 0, 0],
                   "ph": [0, 0, 0, 0],
                   "specW": "12px",
@@ -1060,11 +1060,11 @@
                   "drawnBy": "keybox.unset.dis#1"
                  },
                  {
-                  "name": "span:cb848de404#1",
-                  "id": "span:cb848de404#1",
+                  "name": "span:060b99dc7c#1",
+                  "id": "span:060b99dc7c#1",
                   "kind": "Label",
                   "layout": "text",
-                  "box": [125.56, 347.2, 51.09, 13.42],
+                  "box": [110.95, 347.2, 80.28, 13.42],
                   "pw": [0, 0, 0, 0],
                   "ph": [0, 0, 0, 0],
                   "tokens": {
@@ -1072,16 +1072,16 @@
                   },
                   "drawnBy": "keybox.unset.dis#1",
                   "text": {
-                   "key": "cb848de404",
-                   "src": "Press key",
-                   "en": "Press key",
+                   "key": "060b99dc7c",
+                   "src": "Click to capture",
+                   "en": "Click to capture",
                    "sample": false,
                    "role": "Body",
                    "lineHeight": 13.42,
                    "lines": [
-                    [125.56, 347.2, 176.66, 360.2]
+                    [110.95, 347.2, 191.23, 360.2]
                    ],
-                   "maxContent": 51.09,
+                   "maxContent": 80.28,
                    "ellipsis": false,
                    "whiteSpace": "nowrap",
                    "align": "start",
@@ -1093,7 +1093,7 @@
                     "weight": 400,
                     "family": "Microsoft Sans Serif"
                    },
-                   "locale": "Windowless.t.cb848de404",
+                   "locale": "Windowless.t.060b99dc7c",
                    "anchor": "centre"
                   },
                   "growth": "right"

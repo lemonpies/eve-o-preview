@@ -92,6 +92,8 @@ namespace EveOPreview.View.Windowless
 			// 03-characters-redesign.html
 			[Token.CharactersSpecRowText] = (Color.FromArgb(255, 72, 72, 76), Color.FromArgb(255, 184, 184, 188)),
 			// 04-cycle-groups-redesign.html
+			[Token.CycleGroupsFpairFlText] = (Color.FromArgb(255, 220, 220, 224), Color.FromArgb(255, 26, 26, 26)),
+			// 04-cycle-groups-redesign.html
 			[Token.CycleGroupsGlistRowsCbadgeBack] = (Color.FromArgb(255, 52, 52, 56), Color.FromArgb(255, 232, 232, 236)),
 			// 04-cycle-groups-redesign.html
 			[Token.CycleGroupsGlistRowsCbadgeText] = (Color.FromArgb(255, 182, 182, 182), Color.FromArgb(255, 80, 80, 86)),
@@ -623,6 +625,8 @@ namespace EveOPreview.View.Windowless
 			[Token.SetupOvTblBorder] = (Color.FromArgb(255, 52, 52, 58), Color.FromArgb(255, 206, 206, 212)),
 			// 07-setup-redesign.html
 			[Token.SetupOvTblText] = (Color.FromArgb(255, 160, 160, 168), Color.FromArgb(255, 92, 92, 98)),
+			// 07-setup-page-row-states.html
+			[Token.SetupPageRowStatesDiagMetaDbgOnText] = (Color.FromArgb(255, 248, 113, 113), Color.FromArgb(255, 185, 28, 28)),
 			// 07-setup-redesign.html
 			[Token.SetupPathGridHintPgHintText] = (Color.FromArgb(255, 220, 220, 226), Color.FromArgb(255, 84, 84, 90)),
 			// 07-setup-redesign.html
