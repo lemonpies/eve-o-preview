@@ -28,7 +28,6 @@ namespace EveOPreview.View
 		/// <summary>The title whose More settings window is open, or null.</summary>
 		internal string OpenMoreSettingsTitle => this._moreSettings == null ? null : this._moreSettingsTitle;
 
-		public Action<string, CharacterOverride> CharacterOverrideSwitchedOn { get; set; }
 		public Action<string, CharacterPreviewMode> CharacterPreviewModeChanged { get; set; }
 		public Action<string, Color?> CharacterPlainColorChanged { get; set; }
 		public Action<string, Color?> CharacterHighlightColorChanged { get; set; }
@@ -45,12 +44,7 @@ namespace EveOPreview.View
 		public Action<string, string, bool> CharacterBleedRefusedChanged { get; set; }
 		public Action<string, CharacterResetScope> CharacterResetRequested { get; set; }
 		public Action<string> CharacterCoresAppliedToAll { get; set; }
-		public Action<string, OtherProgramEntry> ApplicationEntryChanged { get; set; }
-		public Action<string> ApplicationEntryCreateRequested { get; set; }
-		public Action<string, OtherProgramPreview> ApplicationPreviewChanged { get; set; }
 		public Action<string> ApplicationEntryRemoveRequested { get; set; }
-		public Action<string> ApplicationProgramRemoveRequested { get; set; }
-		public Action<string> ApplicationProgramRequested { get; set; }
 
 		// The gear of a row: its More settings window, modal over the settings window, its sections closed. A search hit opens it with the hit's
 		// section open (section) and its element focused (focus: an element id of the window, else the section's box takes the focus)

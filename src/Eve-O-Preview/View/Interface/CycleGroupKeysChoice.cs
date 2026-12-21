@@ -2,7 +2,7 @@ using System.Windows.Forms;
 
 namespace EveOPreview.View
 {
-	// The answer of the window that asks a new cycle group's keys (IMainFormView.PromptCycleGroupKeys): Skip (also Esc and the close box), or
+	// The keys of a new cycle group as the New dialog answers them (NewCycleGroupChoice.Keys): Skip (also Esc and the close box), or
 	// OK with the keys of the two boxes (Keys.None: a box left empty). Skip holds no keys and, like two empty boxes, gives the group none, so
 	// the answer is only its two keys
 	public sealed class CycleGroupKeysChoice

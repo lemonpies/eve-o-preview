@@ -14,7 +14,7 @@ namespace EveOPreview.Presenters
 	// already (a title and an app ID) and never lists EVE's own program: its clients are the characters of the other two tabs. A tick
 	// makes the window an entry through the path Application… of "+ Add…" took before it was removed (AddEntryFromChoice,
 	// SaveOtherPrograms), an untick takes the entry away through the path "Remove this entry…" takes (RemoveApplicationEntry), and a
-	// window dragged onto a group is made an entry first (AddCycleGroupMembersFromPicker). The tab keeps no list of what EVE-O keeps: what
+	// window dropped on New group is made an entry first (CreateCycleGroupFromPicker). The tab keeps no list of what EVE-O keeps: what
 	// it shows as ticked is read from the entries the profile has
 	public partial class MainFormPresenter
 	{
@@ -214,35 +214,7 @@ namespace EveOPreview.Presenters
 			return this.AddEntryFromChoice(listed ?? program, newProgram != null, choice, loads, out moved) ? choice.Name : null;
 		}
 
-		// A drop of characters on a group of the first column, or of "Add member…": the titles that stand for a window of the Other programs
-		// tab with no entry (OpenWindowRow.DragKeyOfUntickedPrefix) are made entries first, and the group takes the entries' names; any other
-		// title is a row already and goes in as it is (AddCycleGroupMembers). A window that closed since the drag began is left out. The
-		// entries are made after the drop's handler has returned, as the first entry of a program asks a question that doesn't open
-		// inside a drag
-		private async void AddCycleGroupMembersFromPicker(int groupIndex, List<string> keys)
-		{
-			if ((keys == null) || !keys.Any(MainFormPresenter.IsOpenWindowKey))
-			{
-				this.AddCycleGroupMembers(groupIndex, keys);
-				return;
-			}
-
-			int loads = this._profileLoads;
-			await Task.Yield();
-			if (loads != this._profileLoads)
-			{
-				return;
-			}
-
-			List<string> titles = await this.EntriesOfPickerKeys(keys, loads);
-			if (loads == this._profileLoads)
-			{
-				this.AddCycleGroupMembers(groupIndex, titles);
-				this.PublishOpenWindows();
-			}
-		}
-
-		// A drop of windows on New group: the windows with no entry are made entries first, as a drop on a group makes them, and the question
+		// A drop of windows on New group: the windows with no entry (OpenWindowRow.DragKeyOfUntickedPrefix) are made entries first, and the question
 		// for the group's name and keys is asked with the entries' names as its first members. Cancelling the question leaves the entries
 		// made: the tick keeps a window, and the group is a second step. Any other drop is the first column's as it was (CreateCycleGroupAsking).
 		// No wait for the drop's handler to return as a drop on a group has: the view asks for New group after it (MainForm.DropOnNewGroup,

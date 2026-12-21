@@ -55,11 +55,9 @@ namespace EveOPreview.Presenters
 		{
 			this.View.CharacterImportRequested = this.UserEdit(this.OpenCharacterImport);
 			this.View.CharacterImportLookRequested = this.UserEdit(this.LookForCharacters);
-			this.View.CharacterImportLookupRequested = this.UserEdit(this.RequestCharacterImportLookup);
 			this.View.CharacterImportTicksChanged = this.UserEdit<IReadOnlyList<ImportedCharacterEntry>>(this.SetCharacterImportTicks);
 			this.View.CharacterImportNameTyped = this.UserEdit<long, string, string>(this.SetCharacterImportName);
 			this.View.CharacterImportBringInRequested = this.UserEdit(this.BringInCharacters);
-			this.View.CharacterImportContinueRequested = this.UserEdit(this.ContinueCharacterImport);
 			this.View.CharacterImportClosed = this.EndCharacterImport;
 		}
 
@@ -285,17 +283,6 @@ namespace EveOPreview.Presenters
 			return state;
 		}
 
-		// The panel's "Look up these names via CCP's ESI now", shown while the game log features are refused: a door (the panel opens only
-		// after its own door asked, but the wizard's first page can refuse them again behind it). Yes lifts the refusal and the lookup
-		// comes on with the features (ConfirmGameLogFeaturesBack); No changes nothing and the panel shows the state again
-		private void RequestCharacterImportLookup()
-		{
-			if (!this.ConfirmGameLogFeaturesBack())
-			{
-				this.View.SetCharacterImport(this.CharacterImportStateOf());
-			}
-		}
-
 		// The open import's lookup follows the one rule (AppSettings.CharacterNameLookupAllowed) whenever the refusal changed: a door's yes,
 		// the wizard's first page, an imported configuration. After a lift the panel asks at once; after a refusal its ticks stop
 		private void SyncCharacterImportLookup()
@@ -393,22 +380,6 @@ namespace EveOPreview.Presenters
 			if ((this._characterImport == null) || !this._characterImport.CanBringIn)
 			{
 				return;
-			}
-
-			this.FinishCharacterImport();
-		}
-
-		// Continue without the rest: the ticked rows without a name are left out, and the lookup stops asking
-		private void ContinueCharacterImport()
-		{
-			if (this._characterImport == null)
-			{
-				return;
-			}
-
-			foreach (ImportCharacterRow row in this._characterImport.Rows.Where(row => row.IsTicked && !row.HasName))
-			{
-				row.IsTicked = false;
 			}
 
 			this.FinishCharacterImport();

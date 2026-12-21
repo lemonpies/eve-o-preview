@@ -89,7 +89,6 @@ namespace EveOPreview.Presenters
 			this.View.CycleGroupMembershipChanged = this.UserEdit<int, string, bool>(this.SaveCycleGroupMembership);
 			this.View.CycleGroupMembershipRenumberRequested = this.UserEdit<int, List<string>>(this.RenumberCycleGroupMembership);
 			this.View.CycleGroupKeepPlaceChanged = this.UserEdit<int, bool>(this.SaveCycleGroupKeepPlace);
-			this.View.PushSelectedCycleGroupDetailRequested = this.PushSelectedCycleGroupDetail;
 			this.View.MinimizeAllHotkeyChanged = this.UserEdit<Keys>(this.SaveMinimizeAllHotkey);
 			this.View.RefreshAllHotkeyChanged = this.UserEdit<Keys>(this.SaveRefreshAllHotkey);
 			this.View.HideAllPreviewsHotkeyChanged = this.UserEdit<Keys>(this.SaveToggleHideAllPreviewsHotkey);
@@ -327,7 +326,6 @@ namespace EveOPreview.Presenters
 				}
 			}
 
-			this.ForgetWindowPrograms(thumbnailTitles);
 			this.PushCharactersToView();
 		}
 

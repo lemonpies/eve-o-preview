@@ -43,11 +43,9 @@ namespace EveOPreview.View
 
 		public Action CharacterImportRequested { get; set; }
 		public Action CharacterImportLookRequested { get; set; }
-		public Action CharacterImportLookupRequested { get; set; }
 		public Action<IReadOnlyList<ImportedCharacterEntry>> CharacterImportTicksChanged { get; set; }
 		public Action<long, string, string> CharacterImportNameTyped { get; set; }
 		public Action CharacterImportBringInRequested { get; set; }
-		public Action CharacterImportContinueRequested { get; set; }
 		public Action CharacterImportClosed { get; set; }
 		public Action<string> CharacterFileChosen { get; set; }
 		public Action<IReadOnlyList<string>, bool> CharacterFileBringInRequested { get; set; }

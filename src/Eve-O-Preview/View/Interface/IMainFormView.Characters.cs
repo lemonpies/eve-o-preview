@@ -67,19 +67,6 @@ namespace EveOPreview.View
 		Live
 	}
 
-	// The overrides of the "Other…" window that follow a global value while they are off (the preview mode has none).
-	// Switching one on starts from the global value that applies at that moment, which the presenter reads from
-	// the profile
-	public enum CharacterOverride
-	{
-		PlainColor,
-		HighlightColor,
-		PreviewSize,
-		ZoomAnchor,
-		CoreMask,
-		PreventPreviewImage
-	}
-
 	// What a reset of the More settings window takes out of a character's entries
 	public enum CharacterResetScope
 	{
@@ -230,17 +217,12 @@ namespace EveOPreview.View
 		string PreventPreviewImage { get; set; }
 
 		// The rows of the Characters page and the names of the cycle groups (the first column's rows). The hotkey column reports through
-		// ClientHotkeyChanged, the Settings column's Hide preview box through ThumbnailStateChanged, the Place column through
-		// CharacterCycleGroupPositionChanged
+		// ClientHotkeyChanged, the Settings column's Hide preview box through ThumbnailStateChanged
 		void SetCharacters(IReadOnlyList<CharacterRow> rows, IReadOnlyList<string> cycleGroupNames);
 
 		// Ends an edit that is open in the grid, and the settings panel's label box, without reporting its text: called before
 		// the rows of another profile are pushed
 		void CancelCharactersEdit();
-
-		// The Characters page is on screen again (shown, or the window was activated while it is shown): the rows are those of
-		// the last push, and the profile's global values or a preview's own size may have changed since
-		Action CharactersRefreshRequested { get; set; }
 
 		// (title, on): the Settings column's Show name box
 		Action<string, bool> CharacterShowNameChanged { get; set; }
@@ -256,9 +238,6 @@ namespace EveOPreview.View
 		// title contains (WindowTitle and AppWindow null, MoveSettings false); null if cancelled. nameProblem: why a name can't be an
 		// entry's, or null
 		NewEntryChoice PromptApplicationEntry(string program, string suggestedName, Func<string, string> nameProblem);
-		// The group editor's "Add member…", and a drop of characters from the Available characters tab on a group of the first column:
-		// (groupIndex, the titles picked or dropped, in the order they go to the end of the group)
-		Action<int, List<string>> CycleGroupMembersAddRequested { get; set; }
 		// New group: the first column's button, or a drop of characters on it (the header menus' "Add new group…"; previously took the menus
 		// away), and page 04's + New. The titles the group starts with, in the order they go in (none for the button): the presenter asks
 		// the one question (PromptNewCycleGroup) and makes the group
@@ -269,20 +248,10 @@ namespace EveOPreview.View
 		// the drawn Import cycle groups window, modal, on a tab, asking the presenter what source answers while it is open; it returns
 		// when the player closes it
 		void ShowCycleGroupsImport(CycleGroupsImportTab tab, CycleGroupsImportSource source);
-		// A drag of a member's row and the bin: (title, the indexes of the groups the client is to be in); every group changed goes in one
-		// request
-		Action<string, List<int>> CharacterCycleGroupsSet { get; set; }
-		// The Place column of the grid: (groupIndex, title, targetPosition). 0 removes; > 0 moves/inserts at that 1-based place, and a character that held it leaves the group
-		Action<int, string, int> CharacterCycleGroupPositionChanged { get; set; }
-		// (title, offset): move the character that many places earlier (< 0) or later (> 0) in the character order (CharacterOrder), the
-		// order of the Available characters tab: a row dragged there, or Alt+Up and Alt+Down
-		Action<string, int> CharacterOrderMoveRequested { get; set; }
 		// The tab the player chose last (true: Cycle groups; false: Available characters), or null when they chose none. The presenter pushes the
 		// saved choice (the app settings' CharactersGroupsView) before the rows; the page opens on Cycle groups while the profile has a cycle
 		// group and on Available characters while it has none, until a choice is made
 		bool? CharactersGroupsView { get; set; }
-		// The player picked a tab (true: Cycle groups): the presenter saves it with the app settings
-		Action<bool> CharactersGroupsViewChanged { get; set; }
 		// (groupIndex, offset): move a cycle group earlier (-1) or later (+1) in the list of groups: the Settings column's Move group up and
 		// Move group down
 		Action<int, int> CycleGroupMoveRequested { get; set; }
@@ -292,10 +261,7 @@ namespace EveOPreview.View
 		IReadOnlyList<(Keys Forward, Keys Backward, bool KeepPlace)> CycleGroupHeaders { get; set; }
 
 		// The "Other…" window, one edit at a time. An override reports its value when its control changes while it is
-		// on, and null when it is switched off (the entry is removed); the core mask's "All cores" is the empty text. Switching
-		// one on is reported by CharacterOverrideSwitchedOn, not as a value: the control shows the global value as the rows
-		// last carried it, and the entry is to be the one that applies now
-		Action<string, CharacterOverride> CharacterOverrideSwitchedOn { get; set; }
+		// on, and null when it is switched off (the entry is removed); the core mask's "All cores" is the empty text
 		Action<string, CharacterPreviewMode> CharacterPreviewModeChanged { get; set; }
 		Action<string, Color?> CharacterPlainColorChanged { get; set; }
 		// (title, file): the overwrite's image of the character; the empty text is the colour with no image, null removes the entry
@@ -323,21 +289,9 @@ namespace EveOPreview.View
 		Action<string, CharacterResetScope> CharacterResetRequested { get; set; }
 		// (title): CPU Affinity's Apply to all characters: the row's cores go to every character
 		Action<string> CharacterCoresAppliedToAll { get; set; }
-		// The "Other…" window of an application row (GUI G7 step 2). (title, the entry as edited): an entry's name, title contains,
-		// app window, keep until closed, background and restore position, saved as the former Other programs page saved an entry's row
-		Action<string, OtherProgramEntry> ApplicationEntryChanged { get; set; }
-		// (title): "Create a permanent entry for this window" of a row of a program's windows without an entry
-		Action<string> ApplicationEntryCreateRequested { get; set; }
-		// The program's own settings in an application row's window (GUI G7 step 3, the Other programs page's last controls). (title,
-		// preview): the row's program's Preview setting, which applies to every window of the program
-		Action<string, OtherProgramPreview> ApplicationPreviewChanged { get; set; }
-		// (title): "Remove this entry…" of an entry's row; the presenter asks first (PromptRemoveOtherProgramEntry)
+		// The "Other…" window of an application row (GUI G7 step 2). (title): "Remove this entry…" of an entry's row; the presenter asks
+		// first (PromptRemoveOtherProgramEntry)
 		Action<string> ApplicationEntryRemoveRequested { get; set; }
-		// (title): "Remove the program…" of a row whose program is known; the presenter asks first (PromptRemoveOtherProgram)
-		Action<string> ApplicationProgramRemoveRequested { get; set; }
-		// (title): the window of an open row that goes by its window title was made; the presenter finds the window's program from the
-		// open window (the title doesn't tell it) and pushes the rows, so the window shows the program's settings
-		Action<string> ApplicationProgramRequested { get; set; }
 		// The open "Other…" window of this title closes (its row's entry or program was removed, or its windows go by another name now)
 		void CloseCharacterOther(string title);
 		// The row of oldTitle goes by newTitle now (its entry renamed, or an entry made for its window): the open "Other…" window of

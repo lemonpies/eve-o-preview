@@ -48,19 +48,13 @@ namespace EveOPreview.View
 		/// <summary>The rows the presenter pushed last (test seam).</summary>
 		internal IReadOnlyList<CharacterRow> CharacterRows => this._characterRows;
 
-		public Action CharactersRefreshRequested { get; set; }
 		public Action<string, bool> CharacterShowNameChanged { get; set; }
 		public Action<string, string> CharacterLabelChanged { get; set; }
 		public Action<string, bool> CharacterNeverAutoMinimizeChanged { get; set; }
 		public Action<string> CharacterAddRequested { get; set; }
-		public Action<int, List<string>> CycleGroupMembersAddRequested { get; set; }
 		public Action<List<string>> CycleGroupCreateRequested { get; set; }
 		public Action CycleGroupsImportRequested { get; set; }
-		public Action<string, List<int>> CharacterCycleGroupsSet { get; set; }
-		public Action<int, string, int> CharacterCycleGroupPositionChanged { get; set; }
-		public Action<string, int> CharacterOrderMoveRequested { get; set; }
 		public bool? CharactersGroupsView { get; set; }
-		public Action<bool> CharactersGroupsViewChanged { get; set; }
 		public Action<int, int> CycleGroupMoveRequested { get; set; }
 		public Action<string> CharacterForgetRequested { get; set; }
 		public Action<string, bool> ThumbnailStateChanged { get; set; }

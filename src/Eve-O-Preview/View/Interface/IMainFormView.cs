@@ -126,7 +126,6 @@ namespace EveOPreview.View
 		Action<Keys> HideAllPreviewsHotkeyChanged { get; set; }
 		Action<Keys> ToggleHotkeysHotkeyChanged { get; set; }
 		Action<bool, bool> HotkeysOffSettingsChanged { get; set; } // (caretDisable, contextualDisable)
-		Action PushSelectedCycleGroupDetailRequested { get; set; }
 
 		// --- Profiles ---
 		Action<string> ProfileActivateRequested { get; set; }

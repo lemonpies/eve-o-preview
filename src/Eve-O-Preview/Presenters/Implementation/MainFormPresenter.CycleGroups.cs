@@ -344,54 +344,6 @@ namespace EveOPreview.Presenters
 			this.PushCharactersToView();
 		}
 
-		// An in-cell edit of a character's cycle group position. targetPosition <= 0 removes it and leaves the others where
-		// they are; 1 to CycleGroupPositions.MaxPosition puts it at that position as typed (gaps stay), and a member that held
-		// it leaves the group (the design rule, CycleGroupPositions.Place). One save, one hotkey refresh
-		private async void SetCycleGroupMemberPosition(int index, string clientTitle, int targetPosition)
-		{
-			List<CycleGroupConfiguration> groups = this.CycleGroups;
-			if ((index < 0) || (index >= groups.Count) || string.IsNullOrEmpty(clientTitle))
-			{
-				return;
-			}
-
-			CycleGroupConfiguration group = groups[index];
-			if (group.ClientsOrder == null)
-			{
-				group.ClientsOrder = new Dictionary<string, int>();
-			}
-
-			if (targetPosition <= 0)
-			{
-				if (!group.ClientsOrder.ContainsKey(clientTitle))
-				{
-					return;
-				}
-
-				this.NoteCycleGroups(MainFormPresenter.CycleGroupsChangedElsewhere);
-				group.ClientsOrder.Remove(clientTitle);
-				this.NoteCycleGroups("position edit (cleared)");
-				this._configurationStorage.Save();
-				await this.RefreshAllHotkeys();
-				this.PushSelectedCycleGroupDetail();
-				this.PushCharactersToView();
-				return;
-			}
-
-			this.NoteCycleGroups(MainFormPresenter.CycleGroupsChangedElsewhere);
-			bool placed = CycleGroupPositions.Place(group.ClientsOrder, clientTitle, targetPosition);
-			this.NoteCycleGroups("position edit");
-			if (!placed)
-			{
-				return;
-			}
-
-			this._configurationStorage.Save();
-			await this.RefreshAllHotkeys();
-			this.PushSelectedCycleGroupDetail();
-			this.PushCharactersToView();
-		}
-
 		// KeepPlace on or off for a group, saved at once. On makes it the one priority group: every other group loses it in the same save
 		// (CycleGroupPriority). The cycle keys read it from the group when pressed, but the preparation before the next press works from
 		// predictions made with the old KeepPlace: the hotkey refresh, as after every other cycle group edit, drops them (a place kept
@@ -436,76 +388,6 @@ namespace EveOPreview.Presenters
 				group.ClientsOrder.Remove(clientTitle);
 			}
 			this.NoteCycleGroups(isMember ? "membership ticked" : "membership removed");
-
-			this._configurationStorage.Save();
-			await this.RefreshAllHotkeys();
-			this.PushSelectedCycleGroupDetail();
-			this.PushCharactersToView();
-		}
-
-		// The group editor's "Add member…" (settings GUI plan decision 7): the picked titles join the group in the order
-		// picked, each as a tick of its group column would add it, with one save
-		private async void AddCycleGroupMembers(int index, List<string> clientTitles)
-		{
-			List<CycleGroupConfiguration> groups = this.CycleGroups;
-			if ((index < 0) || (index >= groups.Count) || (clientTitles == null))
-			{
-				return;
-			}
-
-			CycleGroupConfiguration group = groups[index];
-			if (group.ClientsOrder == null)
-			{
-				group.ClientsOrder = new Dictionary<string, int>();
-			}
-
-			this.NoteCycleGroups(MainFormPresenter.CycleGroupsChangedElsewhere);
-			bool added = false;
-			foreach (string clientTitle in clientTitles)
-			{
-				added |= MainFormPresenter.AddCycleGroupMember(group, clientTitle);
-			}
-			this.NoteCycleGroups("members added");
-
-			if (!added)
-			{
-				return;
-			}
-
-			this._configurationStorage.Save();
-			await this.RefreshAllHotkeys();
-			this.PushSelectedCycleGroupDetail();
-			this.PushCharactersToView();
-		}
-
-		// The Characters page's "Groups" checklist: the client is to be in exactly the groups listed. A group it joins takes it
-		// last, as a tick of its group column would; the others lose it. One save and one registration of the hotkeys for all
-		private async void SetCharacterCycleGroups(string clientTitle, List<int> groupIndexes)
-		{
-			if (string.IsNullOrEmpty(clientTitle) || (groupIndexes == null))
-			{
-				return;
-			}
-
-			List<CycleGroupConfiguration> groups = this.CycleGroups;
-			this.NoteCycleGroups(MainFormPresenter.CycleGroupsChangedElsewhere);
-			bool changed = false;
-			for (int i = 0; i < groups.Count; i++)
-			{
-				CycleGroupConfiguration group = groups[i];
-				if (group.ClientsOrder == null)
-				{
-					group.ClientsOrder = new Dictionary<string, int>();
-				}
-
-				changed |= groupIndexes.Contains(i) ? MainFormPresenter.AddCycleGroupMember(group, clientTitle) : group.ClientsOrder.Remove(clientTitle);
-			}
-
-			this.NoteCycleGroups("character's groups checklist");
-			if (!changed)
-			{
-				return;
-			}
 
 			this._configurationStorage.Save();
 			await this.RefreshAllHotkeys();

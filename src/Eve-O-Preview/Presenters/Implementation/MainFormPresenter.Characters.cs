@@ -48,19 +48,11 @@ namespace EveOPreview.Presenters
 			this.View.CharacterLabelChanged = this.UserEdit<string, string>(this.SaveCharacterLabel);
 			this.View.CharacterNeverAutoMinimizeChanged = this.UserEdit<string, bool>(this.SaveNeverAutoMinimize);
 			this.View.CharacterAddRequested = this.UserEdit<string>(this.AddCharacterByName);
-			// A window dragged from the Other programs tab is made an entry first (MainFormPresenter.CharactersOpenWindows.cs)
-			this.View.CycleGroupMembersAddRequested = this.UserEdit<int, List<string>>(this.AddCycleGroupMembersFromPicker);
 			// New group, and a drop of characters on it: the one question, then the group with them in it
 			this.View.CycleGroupCreateRequested = this.UserEdit<List<string>>(this.CreateCycleGroupFromPicker);
 			// Import cycle groups: the file's groups only, beside the ones there are (MainFormPresenter.CycleGroupsImport.cs)
 			this.InitImportCycleGroups();
-			this.View.CharacterCycleGroupsSet = this.UserEdit<string, List<int>>(this.SetCharacterCycleGroups);
-			this.View.CharacterCycleGroupPositionChanged = this.UserEdit<int, string, int>(this.SetCycleGroupMemberPosition);
-			// A row dragged on the Available characters tab, or Alt+Up and Alt+Down there
-			this.View.CharacterOrderMoveRequested = this.UserEdit<string, int>(this.MoveCharacterOrder);
-			this.View.CharactersGroupsViewChanged = this.UserEdit<bool>(this.SaveCharactersGroupsView);
 			this.View.CycleGroupMoveRequested = this.UserEdit<int, int>(this.MoveCycleGroup);
-			this.View.CharactersRefreshRequested = this.UserEdit(this.PushCharactersToView);
 			this.InitCharacterDetails();
 			this.InitOpenWindows();
 		}
@@ -99,13 +91,6 @@ namespace EveOPreview.Presenters
 			this.View.SetCharacters(rows, groups.Select(group => group.Name).ToList());
 			// The Other programs tab's ticks follow the entries the rows were just made from (an entry made or removed elsewhere)
 			this.PublishOpenWindows();
-		}
-
-		// The player picked the Cycle groups or the Available characters tab: remembered in the app settings, for every profile and every start
-		private void SaveCharactersGroupsView(bool groups)
-		{
-			this._configurationStorage.AppSettings.CharactersGroupsView = groups;
-			this._configurationStorage.SaveAppSettings();
 		}
 
 		private List<string> CurrentCharacterTitlesOrder()
@@ -148,35 +133,6 @@ namespace EveOPreview.Presenters
 				.ThenBy(row => row.IsOpen ? 0 : 1)
 				.ThenBy(row => row.Label, StringComparer.CurrentCultureIgnoreCase)
 				.ToList();
-		}
-
-		private async void MoveCharacterOrder(string title, int offset)
-		{
-			if (string.IsNullOrEmpty(title) || offset == 0)
-			{
-				return;
-			}
-
-			List<string> currentOrder = this.CurrentCharacterTitlesOrder();
-			int index = currentOrder.IndexOf(title);
-			if (index < 0)
-			{
-				return;
-			}
-
-			int targetIndex = index + offset;
-			if (targetIndex < 0 || targetIndex >= currentOrder.Count)
-			{
-				return;
-			}
-
-			string item = currentOrder[index];
-			currentOrder.RemoveAt(index);
-			currentOrder.Insert(targetIndex, item);
-
-			this._configuration.CharacterOrder = currentOrder;
-			await this._mediator.Send(new SaveConfiguration());
-			this.PushCharactersToView();
 		}
 
 		private CharacterRow CharacterRowOf(KnownCharacter character, List<CycleGroupConfiguration> groups, bool added)

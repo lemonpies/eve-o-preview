@@ -11,8 +11,8 @@ namespace EveOPreview.Presenters
 {
 	// Other programs: the programs of ExecutablesToPreview, each one's Preview setting and entries (OtherPrograms), and moving settings
 	// saved under a window title to an entry. Since GUI G7 their windows are rows of the Characters page: a tick or a drop on the Other
-	// programs tab's list (MainFormPresenter.CharactersOpenWindows.cs) adds a program and its entry, and an application row's "Other…" window edits the entry, makes
-	// one for its window, sets the program's Preview and removes an entry or the program (MainFormPresenter.CharactersDetails.Application*.cs).
+	// programs tab's list (MainFormPresenter.CharactersOpenWindows.cs) adds a program and its entry, and an application row's "Other…" window
+	// removes an entry (MainFormPresenter.CharactersDetails.ApplicationProgram.cs).
 	// The checks and edits here are the Other programs page's own, which step 3 took out: they are shared by those paths. Every edit is
 	// saved at once and the windows are named again (OtherProgramsChanged, see ThumbnailManager.RefreshOtherPrograms).
 	public partial class MainFormPresenter
@@ -56,42 +56,6 @@ namespace EveOPreview.Presenters
 			this.OtherProgramRecord(program).Preview = OtherProgramPreview.WithEntry;
 		}
 
-		// "Remove program", after the question (No is its default): the program leaves the list with its record and entries; the
-		// settings saved under their names stay in the profile. EVE's program can't be removed. False: nothing was removed (the answer
-		// was No, or a profile was loaded while the question was open). The caller saves (SaveOtherPrograms), entriesChanged when
-		// hadEntries
-		private bool RemoveOtherProgram(string program, out bool hadEntries)
-		{
-			hadEntries = false;
-			if (string.IsNullOrEmpty(program) || MainFormPresenter.IsEveProgram(program))
-			{
-				return false;
-			}
-
-			int loads = this._profileLoads;
-			int entries = this._configuration.GetOtherProgram(program)?.Entries?.Count ?? 0;
-			if (!this.View.PromptRemoveOtherProgram(program, entries) || (loads != this._profileLoads))
-			{
-				return false;
-			}
-
-			hadEntries = entries > 0;
-			return this._configuration.RemoveExecutableToPreview(program);
-		}
-
-		// A program's Preview setting, as the Other programs page set it: not for EVE's program, and nothing when it is the same. False:
-		// nothing changed. The caller saves (SaveOtherPrograms)
-		private bool SetOtherProgramPreview(string program, OtherProgramPreview preview)
-		{
-			if (string.IsNullOrEmpty(program) || MainFormPresenter.IsEveProgram(program) || (this._configuration.GetOtherProgramPreview(program) == preview))
-			{
-				return false;
-			}
-
-			this.OtherProgramRecord(program).Preview = preview;
-			return true;
-		}
-
 		// At a program's first entry, on "main window only (as before)": ask whether to show only its windows that have an
 		// entry (the design rule; see WindowIdentity.OffersEntryMode). Asked once: its next entries aren't its first
 		private bool AskOnlyWindowsWithEntry(string program)
@@ -99,49 +63,6 @@ namespace EveOPreview.Presenters
 			OtherProgramConfiguration record = this._configuration.GetOtherProgram(program);
 			int entries = record?.Entries?.Count(entry => entry != null) ?? 0;
 			return WindowIdentity.OffersEntryMode(record, entries) && this.View.PromptOnlyWindowsWithEntry(program);
-		}
-
-		// An entry's edit as an application row's "Other…" window makes it (GUI G7 step 2; the Other programs page's edit of an entry's
-		// row until step 3): the name, title contains, app window, keep until closed, background and restore position, taken into the
-		// entry. A new name must be free (see WindowIdentity.ProblemWithEntryName): false, with the reason shown, and nothing changed.
-		// The entry's settings go with a new name, since the name is their key (moved). The caller saves (SaveOtherPrograms)
-		private bool ApplyOtherProgramEntryEdit(OtherProgramEntry entry, OtherProgramEntry edited, out bool renamed, out bool moved)
-		{
-			string oldName = entry.Name;
-			renamed = !string.Equals(edited.Name, oldName, StringComparison.Ordinal);
-			moved = false;
-			// The settings go along only from a name that was this entry's own: not one the resolver left out (an EVE
-			// client's, a program's, another entry's, as a hand edit can give), whose settings belong to that one
-			bool oldNameUsable = WindowIdentity.ProblemWithEntryName(oldName, this._configuration.OtherPrograms, entry, this._configuration.GetExecutablesToPreview()) == EntryNameProblem.None;
-			if (renamed)
-			{
-				string problem = this.EntryNameProblemText(edited.Name, entry);
-				if (problem != null)
-				{
-					this.View.ShowMessage(problem);
-					return false;
-				}
-			}
-
-			entry.Name = edited.Name;
-			entry.TitleContains = edited.TitleContains ?? "";
-			entry.AppWindow = string.IsNullOrWhiteSpace(edited.AppWindow) ? null : edited.AppWindow.Trim();
-			entry.KeepUntilClosed = edited.KeepUntilClosed;
-			entry.Background = edited.Background;
-			entry.RestorePosition = edited.RestorePosition;
-
-			moved = renamed && oldNameUsable && this._configuration.MoveClientSettings(oldName, entry.Name);
-			return true;
-		}
-
-		// A program's open windows for a new entry, in one look (GetProgramWindows). Settings are moved only from a plain page
-		// title: not a name something else goes by (an EVE client's, a program's, another entry's, such as a web app window
-		// titled exactly like an entry), whose settings aren't this window's
-		private List<OtherProgramWindow> ProgramWindowsForEntry(string program)
-		{
-			return this._processMonitor.GetProgramWindows(program)
-				.Select(window => new OtherProgramWindow(window.Title, window.AppId, this.IsPlainWindowTitle(window.Title) && this._configuration.HasClientSettings(window.Title)))
-				.ToList();
 		}
 
 		// The entry an open window's tick or drop or a "Create a permanent entry for this window" answer makes, once its name passed the
