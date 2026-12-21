@@ -92,9 +92,16 @@ namespace EveOPreview.Presenters
 				this.ShowKeepCharacterAfterLift();
 			}
 
+			this.FollowGameLogRefusalChange();
+			return true;
+		}
+
+		// The refusal changed at a door or by an imported configuration, behind the wizard's first page: its box shows the refusal as it is
+		// now, and the name lookup, which has no switch of its own, follows it
+		private void FollowGameLogRefusalChange()
+		{
 			this.ShowWizardGameLogFeaturesDisabled();
 			this.SyncCharacterImportLookup();
-			return true;
 		}
 
 		// While the wizard is open its first page's "Disable all game log related features" shows the refusal as it is now, after a door or an

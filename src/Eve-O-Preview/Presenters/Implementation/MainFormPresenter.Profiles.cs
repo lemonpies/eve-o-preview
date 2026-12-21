@@ -430,10 +430,17 @@ namespace EveOPreview.Presenters
 
 		private void ChangeTheme(AppTheme theme)
 		{
+			this.SetAppTheme(theme);
+			this.View.RecreateWindow();
+		}
+
+		// The theme set app-wide and saved, and the colour mode the window's controls are drawn in following it (the Setup page's Theme,
+		// the wizard's first page); the window is made again by the caller, now or when the wizard closes
+		private void SetAppTheme(AppTheme theme)
+		{
 			this._configurationStorage.AppSettings.Theme = theme;
 			this._configurationStorage.SaveAppSettings();
 			Program.ApplyColorMode(theme);
-			this.View.RecreateWindow();
 		}
 
 		private void ExportConfiguration()

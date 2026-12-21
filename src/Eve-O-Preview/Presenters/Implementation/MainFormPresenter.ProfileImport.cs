@@ -217,9 +217,7 @@ namespace EveOPreview.Presenters
 			// a configuration brought in from the wizard's Characters page shows its answer on the wizard's first page too
 			if (refusalLifted || refusalRaised)
 			{
-				this.ShowWizardGameLogFeaturesDisabled();
-				// The name lookup has no switch of its own: it follows the refusal
-				this.SyncCharacterImportLookup();
+				this.FollowGameLogRefusalChange();
 			}
 		}
 	}
