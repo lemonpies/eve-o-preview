@@ -29,6 +29,8 @@ namespace EveOPreview.Services
 			// The pointer is over this thumbnail now, even if another one still has the hover effect: e.g. this one was
 			// shown on top of it under a resting pointer, and the other one's mouse-leave comes later or never
 			this.EndHoverEffect();
+			// At most one preview is zoomed: any other that is (left so by a path that skipped its zoom's end) is put back
+			this.UnzoomAll(null);
 
 			this._hoveredThumbnail = id;
 
@@ -38,6 +40,18 @@ namespace EveOPreview.Services
 			if (this._configuration.ThumbnailZoomEnabled && !view.IsPreventPreviews())
 			{
 				this.ThumbnailZoomIn(view);
+			}
+		}
+
+		// Puts back every zoomed preview but `keep`: none may stay enlarged without the hover, nor beside another's
+		private void UnzoomAll(IThumbnailView keep)
+		{
+			foreach (IThumbnailView view in this._thumbnailViews.Values.ToList())
+			{
+				if (view.IsZoomed && view != keep)
+				{
+					this.ThumbnailZoomOut(view);
+				}
 			}
 		}
 
@@ -57,10 +71,8 @@ namespace EveOPreview.Services
 		{
 			if (this._thumbnailViews.TryGetValue(this._hoveredThumbnail, out IThumbnailView view))
 			{
-				if (this._configuration.ThumbnailZoomEnabled)
-				{
-					this.ThumbnailZoomOut(view);
-				}
+				// Whatever the setting says now: a zoom the setting's change left on must end too (a no-op when not zoomed)
+				this.ThumbnailZoomOut(view);
 
 				view.SetOpacity(this._configuration.GetThumbnailOpacity(view.Title));
 			}

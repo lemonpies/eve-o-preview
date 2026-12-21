@@ -19,12 +19,15 @@ namespace EveOPreview.View
 				return;
 			}
 
+			// Already zoomed: a zoom is never computed from a zoomed rectangle
+			if (this._isZoomed)
+			{
+				return;
+			}
+
 			// The preview's own place is where it stands as the zoom starts: the manager may have moved it since the hover
 			// began (the snap of its drag's move), and the zoom's end puts the preview back to its place
-			if (!this._isZoomed)
-			{
-				this.SaveWindowSizeAndLocation();
-			}
+			this.SaveWindowSizeAndLocation();
 
 			Rectangle workArea = this.WindowManager != null
 				? this.WindowManager.GetNearestWorkArea(new Rectangle(this.Location, this.Size))
@@ -56,8 +59,15 @@ namespace EveOPreview.View
 
 		public void ZoomOut()
 		{
+			if (!this._isZoomed)
+			{
+				return;
+			}
+
 			this.RestoreWindowSizeAndLocation();
 		}
+
+		public bool IsZoomed => this._isZoomed;
 
 		#region Zoom footprint
 		// The hover zoom is on: the window is bigger than the preview's own place (_baseZoomLocation, _baseZoomSize), its
@@ -256,6 +266,12 @@ namespace EveOPreview.View
 		{
 			this._isLocationChanged = true;
 
+			// A zoomed preview's size and place are the hover's own, never the player's: not saved
+			if (this._isZoomed)
+			{
+				return;
+			}
+
 			// Dragged with every other preview (Ctrl + right button): not saved as a single move, which would save it alone and
 			// dock it to another preview's edge after the drag; the manager saves them all together at the end (EndMoveAll).
 			// Its overlay follows now, as the manager's refresh makes it follow a single drag
@@ -284,6 +300,12 @@ namespace EveOPreview.View
 			// client. Only the manager's notification (the size save) stays suppressed
 			this._isSizeChanged = true;
 
+			// A zoomed preview's size is the hover's own, never the player's: not saved
+			if (this._isZoomed)
+			{
+				return;
+			}
+
 			if (DateTime.UtcNow < this._suppressResizeEventsTimestamp)
 			{
 				return;
@@ -299,6 +321,11 @@ namespace EveOPreview.View
 
 		private void ResizeEnd_Handler(object sender, EventArgs e)
 		{
+			if (this._isZoomed)
+			{
+				return;
+			}
+
 			if (this._config?.LockThumbnailLocation == true)
 			{
 				return;
@@ -457,8 +484,14 @@ namespace EveOPreview.View
 		// Methods are kept on this level because moving to the presenter
 		// the code that responds to the mouse events like movement
 		// seems like a huge overkill
+		// Not while zoomed: the window is then the hover's, and its size and place must never become the preview's own
 		private void SaveWindowSizeAndLocation()
 		{
+			if (this._isZoomed)
+			{
+				return;
+			}
+
 			this._baseZoomSize = this.Size;
 			this._baseZoomLocation = this.Location;
 			this._baseZoomMaximumSize = this.MaximumSize;

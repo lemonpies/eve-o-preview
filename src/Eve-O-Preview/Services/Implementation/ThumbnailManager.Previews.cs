@@ -31,6 +31,16 @@ namespace EveOPreview.Services
 				this.EndHoverEffect();
 			}
 
+			// No preview stays zoomed beyond the hover (and none at all with the zoom setting off)
+			if (!this._configuration.ThumbnailZoomEnabled || (this._hoveredThumbnail == IntPtr.Zero))
+			{
+				this.UnzoomAll(null);
+			}
+			else if (this._thumbnailViews.TryGetValue(this._hoveredThumbnail, out IThumbnailView keptView))
+			{
+				this.UnzoomAll(keptView);
+			}
+
 			// The same for a drag of every preview: its dragged preview was hidden or closed, so its end may never arrive, and
 			// until the drag ends the layout's places are not put back (below). The drag is dropped, nothing of it is saved, and
 			// the previews go back to the layout's places
@@ -266,6 +276,8 @@ namespace EveOPreview.Services
 
 		public void UpdateThumbnailsSize()
 		{
+			// The configured size is applied to the previews' own places, not to zoomed windows
+			this.UnzoomAll(null);
 			this.SetThumbnailsSize(this._configuration.ThumbnailSize);
 		}
 		public void UpdateCycleGroupIndicator()
@@ -309,6 +321,8 @@ namespace EveOPreview.Services
 
 		public void UpdateThumbnailFrames()
 		{
+			// Zoom settings may have changed (this runs at each settings apply): a zoom that no longer applies ends at once
+			this.UnzoomAll(null);
 			this.DisableViewEvents();
 
 			if (this._configuration.CaptionOnClientsStyle == CaptionBarStyle.DoNothing)
@@ -408,6 +422,12 @@ namespace EveOPreview.Services
 			}
 
 			IThumbnailView view = this._thumbnailViews[id];
+
+			// A zoomed preview's place is the hover's, never saved
+			if (view.IsZoomed)
+			{
+				return;
+			}
 
 			// A preview under a program's shared name has no place in the layout to go back to: with the lock on too, it stays
 			// where it is moved, unsaved, as without the lock

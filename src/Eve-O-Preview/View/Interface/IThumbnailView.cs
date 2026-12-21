@@ -50,6 +50,8 @@ namespace EveOPreview.View
 		void SetPlaceholder(bool placeholder);
 		void ZoomIn(ViewZoomAnchor anchor, int zoomFactor);
 		void ZoomOut();
+		// The hover zoom is on: the view is bigger than its own place
+		bool IsZoomed { get; }
 
 		bool RegisterHotkey(Keys hotkey);
 		void UnregisterHotkey();

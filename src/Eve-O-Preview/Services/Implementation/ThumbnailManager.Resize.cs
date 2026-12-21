@@ -21,6 +21,12 @@ namespace EveOPreview.Services
 				return;
 			}
 
+			// A zoomed preview's size is the hover's, never saved or followed
+			if (this._thumbnailViews.TryGetValue(id, out IThumbnailView zoomedView) && zoomedView.IsZoomed)
+			{
+				return;
+			}
+
 			// A resize queued for a preview hidden or closed in the same turn: there is nothing left to resize (as at the drag's end)
 			if (!this._thumbnailViews.TryGetValue(id, out IThumbnailView view) || this.RestoreLockedSize(view))
 			{
@@ -50,6 +56,12 @@ namespace EveOPreview.Services
 			}
 
 			if (this._ignoreViewEvents)
+			{
+				return;
+			}
+
+			// A zoomed preview's size is the hover's, never saved
+			if (this._thumbnailViews.TryGetValue(id, out IThumbnailView zoomedView) && zoomedView.IsZoomed)
 			{
 				return;
 			}
