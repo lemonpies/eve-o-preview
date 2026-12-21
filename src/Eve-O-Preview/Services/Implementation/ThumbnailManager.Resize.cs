@@ -21,15 +21,9 @@ namespace EveOPreview.Services
 				return;
 			}
 
-			IThumbnailView view = this._thumbnailViews[id];
-
-			if (this._configuration.LockThumbnailLocation)
+			// A resize queued for a preview hidden or closed in the same turn: there is nothing left to resize (as at the drag's end)
+			if (!this._thumbnailViews.TryGetValue(id, out IThumbnailView view) || this.RestoreLockedSize(view))
 			{
-				Size originalSize = this._configuration.GetThumbnailSize(view.Title, this._configuration.ThumbnailSize);
-				this.DisableViewEvents();
-				view.ThumbnailSize = originalSize;
-				this.EnableViewEvents();
-				view.Refresh(false);
 				return;
 			}
 
@@ -60,18 +54,8 @@ namespace EveOPreview.Services
 				return;
 			}
 
-			if (!this._thumbnailViews.TryGetValue(id, out IThumbnailView view))
+			if (!this._thumbnailViews.TryGetValue(id, out IThumbnailView view) || this.RestoreLockedSize(view))
 			{
-				return;
-			}
-
-			if (this._configuration.LockThumbnailLocation)
-			{
-				Size originalSize = this._configuration.GetThumbnailSize(view.Title, this._configuration.ThumbnailSize);
-				this.DisableViewEvents();
-				view.ThumbnailSize = originalSize;
-				this.EnableViewEvents();
-				view.Refresh(false);
 				return;
 			}
 
@@ -83,6 +67,23 @@ namespace EveOPreview.Services
 			}
 
 			await this._mediator.Publish(new ThumbnailActiveSizeCommitted(view.ThumbnailSize));
+		}
+
+		// Lock preview positions is on: the preview takes its saved size back, with no resize event of its own, and the resize is
+		// over. true: the size was put back
+		private bool RestoreLockedSize(IThumbnailView view)
+		{
+			if (!this._configuration.LockThumbnailLocation)
+			{
+				return false;
+			}
+
+			Size originalSize = this._configuration.GetThumbnailSize(view.Title, this._configuration.ThumbnailSize);
+			this.DisableViewEvents();
+			view.ThumbnailSize = originalSize;
+			this.EnableViewEvents();
+			view.Refresh(false);
+			return true;
 		}
 
 		// A resize drag whose end will not arrive: its preview was hidden or closed, or Lock preview positions turned on during it
