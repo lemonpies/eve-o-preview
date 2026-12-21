@@ -133,6 +133,8 @@ namespace EveOPreview.View
 			{
 				window.Show();
 			}
+
+			window.RaiseAboveWindow();
 		}
 
 		// The window of SetIntelButton made, sized and placed, and not shown (PlaceFloatingButton). Internal for the tests, which show nothing

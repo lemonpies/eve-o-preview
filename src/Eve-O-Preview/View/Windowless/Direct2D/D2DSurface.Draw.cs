@@ -214,6 +214,7 @@ namespace EveOPreview.View.Windowless.Direct2D
 
 			this._layers.Clear();
 			this._layersUsed = 0;
+			this._opacityDepth = 0;
 			this._stack.Clear();
 		}
 
