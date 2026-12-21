@@ -61,7 +61,7 @@ namespace EveOPreview.Presenters
 		// After the hotkey's message has been handled: the switch registers the profile hotkeys anew.
 		private void OnProfileHotkeyPressed(string profileName)
 		{
-			this._dispatcher.BeginInvoke(new Action(async () =>
+			this._uiThread.Post(async () =>
 			{
 				if (string.Equals(profileName, this._configurationStorage.ActiveProfileName, StringComparison.OrdinalIgnoreCase))
 				{
@@ -100,7 +100,7 @@ namespace EveOPreview.Presenters
 				{
 					this._uiSettingsStale = true;
 				}
-			}));
+			});
 		}
 
 		private async void ActivateProfile(string name)

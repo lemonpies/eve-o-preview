@@ -587,7 +587,7 @@ namespace EveOPreview.Presenters
 				this.View.ShowFooter(FooterLine.Reloaded, DateTime.Now);
 			}
 
-			this._dispatcher.BeginInvoke(new Action(this.ApplyReloadedConfigurationToUi));
+			this._uiThread.Post(this.ApplyReloadedConfigurationToUi);
 		}
 	}
 }

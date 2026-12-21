@@ -6,7 +6,7 @@ using System.Security;
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading;
-using System.Windows.Threading;
+using EveOPreview.Services.Implementation;
 using EveOPreview.UI.Hotkeys;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Serialization;
@@ -46,7 +46,7 @@ namespace EveOPreview.Configuration.Implementation
 		private string _lastWrittenHash;
 		private string _activeProfileName;
 		// The window thread, where a reload is checked and applied (see ApplyReload)
-		private readonly Dispatcher _dispatcher;
+		private readonly UiThread _uiThread;
 
 		// Runs before the start-up decision (DecideUseAppdata), so before the first read of the settings file as well
 		static ConfigurationStorage()
@@ -60,7 +60,7 @@ namespace EveOPreview.Configuration.Implementation
 			this._activeProfileName = DEFAULT_PROFILE_NAME;
 
 			// Created on the window thread, as MainFormPresenter's dependency (like ThumbnailManager's dispatcher)
-			this._dispatcher = Dispatcher.CurrentDispatcher;
+			this._uiThread = new UiThread();
 		}
 
 		/// <summary>
@@ -395,7 +395,7 @@ namespace EveOPreview.Configuration.Implementation
 						LogRow("note", $"saving {Path.GetFileName(filename)} works again");
 					}
 
-					this._dispatcher?.BeginInvoke(new Action(() => this.ConfigurationSaved?.Invoke()));
+					this._uiThread.Post(() => this.ConfigurationSaved?.Invoke());
 				}
 				// The profile file is locked by another process or this user can't write it: the stored state goes back and the disk file is inspected below
 				catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
@@ -404,7 +404,7 @@ namespace EveOPreview.Configuration.Implementation
 
 					// Only this write failure says so to the window (the held saves above say "Saving paused"); the early returns below
 					// come after it
-					this._dispatcher?.BeginInvoke(new Action(() => this.ConfigurationSaveFailed?.Invoke()));
+					this._uiThread.Post(() => this.ConfigurationSaveFailed?.Invoke());
 
 					// One row for a streak of failures (the early return below skips the end of this catch, so the row is first)
 					if (!this._saveFailureLogged)

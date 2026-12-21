@@ -107,13 +107,13 @@ namespace EveOPreview.Presenters
 
 				log?.Invoke(MainFormPresenter.DescribeCharacterImportWalk(found, (listing as CharacterImportDirectoryListing)?.NotListed, failure));
 
-				if (this._dispatcher.CheckAccess())
+				if (this._uiThread.CheckAccess())
 				{
 					this.FinishLookForCharacters(scan, found);
 				}
 				else
 				{
-					this._dispatcher.BeginInvoke(new Action(() => this.FinishLookForCharacters(scan, found)));
+					this._uiThread.Post(() => this.FinishLookForCharacters(scan, found));
 				}
 			});
 		}
@@ -163,7 +163,7 @@ namespace EveOPreview.Presenters
 		// listed again is dropped by the service (Stop) and changes nothing here
 		private void PostToUi(Action action)
 		{
-			if (this._dispatcher.CheckAccess())
+			if (this._uiThread.CheckAccess())
 			{
 				action();
 				this.LockKnownImportRows();
@@ -171,7 +171,7 @@ namespace EveOPreview.Presenters
 			}
 			else
 			{
-				this._dispatcher.BeginInvoke(new Action(() => this.PostToUi(action)));
+				this._uiThread.Post(() => this.PostToUi(action));
 			}
 		}
 
