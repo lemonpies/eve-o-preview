@@ -33,11 +33,16 @@ namespace EveOPreview.Services
 			this._hotkeyHold.PreviewsShown(previews);
 		}
 
-		// Start: the timers follow the previews from now on
+		// Start: keep the stack timer ticking until the first refresh sees whether any client is open, so startup timing is unchanged
+		// while an idle session with 0 clients stops both 25 ms timers on the very first refresh tick
 		private void StartIdleTimers()
 		{
 			this._idleTimersRunning = true;
-			this.SyncIdleTimers();
+			if (!this._stackTimerTicking)
+			{
+				this._stackTimerTicking = true;
+				this._stackTimer.Start();
+			}
 		}
 
 		// Stop: both timers stop, whatever is previewed
