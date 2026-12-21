@@ -2,6 +2,7 @@ using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
+using InteropConstants = EveOPreview.Services.InteropConstants;
 
 namespace EveOPreview.View.Windowless
 {
@@ -13,9 +14,6 @@ namespace EveOPreview.View.Windowless
 	/// </summary>
 	public sealed class TooltipWindow : Form
 	{
-		private const int WS_EX_TOOLWINDOW = 0x00000080;
-		private const int WS_EX_NOACTIVATE = 0x08000000;
-
 		private readonly Canvas _canvas;
 
 		internal TooltipWindow(Canvas from, string text, SizeF size)
@@ -76,7 +74,7 @@ namespace EveOPreview.View.Windowless
 			get
 			{
 				CreateParams parameters = base.CreateParams;
-				parameters.ExStyle |= WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE;
+				parameters.ExStyle |= (int)(InteropConstants.WS_EX_TOOLWINDOW | InteropConstants.WS_EX_NOACTIVATE);
 				return parameters;
 			}
 		}

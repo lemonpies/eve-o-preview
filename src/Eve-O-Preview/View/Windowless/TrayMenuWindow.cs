@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Windows.Forms;
+using InteropConstants = EveOPreview.Services.InteropConstants;
 
 namespace EveOPreview.View.Windowless
 {
@@ -17,10 +18,6 @@ namespace EveOPreview.View.Windowless
 	{
 		/// <summary>The gap between the menu and its submenu (.dd-popup.sub margin-left 2px, 00:736).</summary>
 		public const float SubmenuGap = 2f;
-
-		private const int WS_EX_TOOLWINDOW = 0x00000080;
-		private const int WS_EX_TOPMOST = 0x00000008;
-		private const int WS_EX_NOACTIVATE = 0x08000000;
 
 		private readonly Canvas _canvas;
 		private readonly bool _isSubmenu;
@@ -71,7 +68,7 @@ namespace EveOPreview.View.Windowless
 			get
 			{
 				CreateParams parameters = base.CreateParams;
-				parameters.ExStyle |= WS_EX_TOOLWINDOW | WS_EX_TOPMOST | (this._isSubmenu ? WS_EX_NOACTIVATE : 0);
+				parameters.ExStyle |= (int)(InteropConstants.WS_EX_TOOLWINDOW | InteropConstants.WS_EX_TOPMOST | (this._isSubmenu ? InteropConstants.WS_EX_NOACTIVATE : 0u));
 				return parameters;
 			}
 		}

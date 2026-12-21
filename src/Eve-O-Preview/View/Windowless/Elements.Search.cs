@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
+using InteropConstants = EveOPreview.Services.InteropConstants;
 
 namespace EveOPreview.View.Windowless
 {
@@ -244,9 +245,6 @@ namespace EveOPreview.View.Windowless
 		public const float Gap = 2.5f;
 		public const int MaxRows = 8;
 
-		private const int WS_EX_TOOLWINDOW = 0x00000080;
-		private const int WS_EX_NOACTIVATE = 0x08000000;
-
 		private readonly SearchBoxElement _box;
 		private readonly Canvas _canvas;
 		private readonly ResultsListElement _list;
@@ -307,7 +305,7 @@ namespace EveOPreview.View.Windowless
 			get
 			{
 				CreateParams parameters = base.CreateParams;
-				parameters.ExStyle |= WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE;
+				parameters.ExStyle |= (int)(InteropConstants.WS_EX_TOOLWINDOW | InteropConstants.WS_EX_NOACTIVATE);
 				return parameters;
 			}
 		}
