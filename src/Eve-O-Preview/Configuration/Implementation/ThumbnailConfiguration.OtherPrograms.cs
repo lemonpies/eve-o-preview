@@ -243,28 +243,13 @@ namespace EveOPreview.Configuration.Implementation
 				(client, apply) => (this.CycleGroups ?? new List<CycleGroupConfiguration>()).Sum(group => ClientKeyRemove.RemoveMember(group?.ClientsOrder, client, apply)));
 
 			// 15. PerClientRefusedMarkers: dictionary mapping client to the markers it does not show.
-			yield return new ClientSettingEntry(
-				nameof(this.PerClientRefusedMarkers),
-				client => this.PerClientRefusedMarkers?.ContainsKey(client) ?? false,
-				(from, to) => ClientKeyMove.Move(this.PerClientRefusedMarkers, from, to),
-				() => ThumbnailConfiguration.KeysOf(this.PerClientRefusedMarkers),
-				(client, apply) => ClientKeyRemove.Remove(this.PerClientRefusedMarkers, client, apply));
+			yield return ThumbnailConfiguration.EntryOf(nameof(this.PerClientRefusedMarkers), this.PerClientRefusedMarkers);
 
 			// 16. PerClientHideSystemName: dictionary mapping client to "the preview does not show the system name".
-			yield return new ClientSettingEntry(
-				nameof(this.PerClientHideSystemName),
-				client => this.PerClientHideSystemName?.ContainsKey(client) ?? false,
-				(from, to) => ClientKeyMove.Move(this.PerClientHideSystemName, from, to),
-				() => ThumbnailConfiguration.KeysOf(this.PerClientHideSystemName),
-				(client, apply) => ClientKeyRemove.Remove(this.PerClientHideSystemName, client, apply));
+			yield return ThumbnailConfiguration.EntryOf(nameof(this.PerClientHideSystemName), this.PerClientHideSystemName);
 
 			// 17. PerClientNoLoginSupport: dictionary mapping client to "left out of login screen support".
-			yield return new ClientSettingEntry(
-				nameof(this.PerClientNoLoginSupport),
-				client => this.PerClientNoLoginSupport?.ContainsKey(client) ?? false,
-				(from, to) => ClientKeyMove.Move(this.PerClientNoLoginSupport, from, to),
-				() => ThumbnailConfiguration.KeysOf(this.PerClientNoLoginSupport),
-				(client, apply) => ClientKeyRemove.Remove(this.PerClientNoLoginSupport, client, apply));
+			yield return ThumbnailConfiguration.EntryOf(nameof(this.PerClientNoLoginSupport), this.PerClientNoLoginSupport);
 
 			// 18 to 22. The More settings window's own entries: opacity, zoom factor, the label and highlight hides, the refused bleeds
 			yield return ThumbnailConfiguration.EntryOf(nameof(this.PerClientOpacity), this.PerClientOpacity);
@@ -274,7 +259,7 @@ namespace EveOPreview.Configuration.Implementation
 			yield return ThumbnailConfiguration.EntryOf(nameof(this.PerClientRefusedBleeds), this.PerClientRefusedBleeds);
 		}
 
-		// A per-client setting that is one dictionary keyed by title
+		// A per-client setting that is one dictionary keyed by title (never null: a null written to the profile reads as empty)
 		private static ClientSettingEntry EntryOf<T>(string name, Dictionary<string, T> map)
 		{
 			return new ClientSettingEntry(
