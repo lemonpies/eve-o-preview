@@ -6,48 +6,16 @@ using EveOPreview.Services;
 
 namespace EveOPreview.View
 {
-	// The game log markers' icons (game-log design, section 4) as the Dummy preview draws them: a small button-shaped box, as the settings
-	// window's own buttons are (flat fill, a 1 px border, square corners), holding the status's symbol from the one icon registry (a marker
-	// glyph, or CCP's picture for the warp effects, the neutralizer, the nosferatu and the ECM jam: MarkerIcon.Picture.cs) in the status's
-	// symbol colour (the Status markers tab's, StatusLooks.SymbolColour), taken toward black or white where that colour would vanish in the
-	// box (MarkerIcon.Legible: the default white in the light theme's box). The box's colours come from the settings window's palette
-	// (UiPalette), so the box follows its dark or light theme; it is opaque, so the icon reads on any client picture
+	// The game log markers' icons (game-log design, section 4) as the Dummy preview draws them: the status's symbol from the one icon
+	// registry (a marker glyph, or CCP's picture for the warp effects, the neutralizer, the nosferatu and the ECM jam: MarkerIcon.Picture.cs)
+	// in the status's symbol colour (the Status markers tab's, StatusLooks.SymbolColour), drawn straight onto the overlay with no box
+	// behind it: the overlay's transparency key shows through everywhere but the symbol itself. The "+N" and the ISK counter keep their
+	// plain button box (UiPalette, so it follows the settings window's dark or light theme)
 	public static partial class MarkerIcon
 	{
-		// The markers that ask for attention (the urgent statuses: the warp effects, the neutralizer and the nosferatu, the ECM jam,
-		// Disconnected, Decloaked and Aggression) stand in the accent's box, as the GUI draws a checked control; all others in a plain button's
-		public static bool IsUrgent(GameLogMarkerKind kind)
-		{
-			switch (kind)
-			{
-				case GameLogMarkerKind.Disconnected:
-				case GameLogMarkerKind.Decloak:
-				case GameLogMarkerKind.Aggression:
-				case GameLogMarkerKind.WarpScramble:
-				case GameLogMarkerKind.WarpDisruption:
-				case GameLogMarkerKind.DidntWarp:
-				case GameLogMarkerKind.NeutralizerOnYou:
-				case GameLogMarkerKind.NosferatuOnYou:
-				case GameLogMarkerKind.EcmJammed:
-					return true;
-				default:
-					return false;
-			}
-		}
-
-		public static Color BoxBack(GameLogMarkerKind kind, UiPalette palette)
-		{
-			return MarkerIcon.IsUrgent(kind) ? palette.AccentSoft : palette.ButtonBack;
-		}
-
-		public static Color BoxBorder(GameLogMarkerKind kind, UiPalette palette)
-		{
-			return MarkerIcon.IsUrgent(kind) ? palette.Accent : palette.ButtonBorder;
-		}
-
 		// The marker's icon in its cell, in its symbol colour, with fade in [0, 1] (0 = full look, 1 = gone): it shrinks toward the cell's
 		// centre and its colours blend toward fadeTarget
-		public static void Draw(Graphics g, GameLogMarkerKind kind, Rectangle cell, UiPalette palette, Color symbol, double fade, Color fadeTarget)
+		public static void Draw(Graphics g, GameLogMarkerKind kind, Rectangle cell, Color symbol, double fade, Color fadeTarget)
 		{
 			double amount = MarkerIcon.ClampFade(fade);
 			if (amount >= 1.0)
@@ -61,20 +29,11 @@ namespace EveOPreview.View
 				return;
 			}
 
-			Color back = MarkerIcon.BoxBack(kind, palette);
-			Color border = MarkerIcon.BoxBorder(kind, palette);
-			Color glyph = MarkerIcon.Legible(symbol, back);
-			if (amount > 0.0)
-			{
-				back = MarkerIcon.BlendColour(back, fadeTarget, amount);
-				border = MarkerIcon.BlendColour(border, fadeTarget, amount);
-				glyph = MarkerIcon.BlendColour(glyph, fadeTarget, amount);
-			}
+			Color glyph = (amount > 0.0) ? MarkerIcon.BlendColour(symbol, fadeTarget, amount) : symbol;
 
 			GraphicsState saved = g.Save();
 			try
 			{
-				MarkerIcon.DrawBox(g, drawn, back, border);
 				Image picture = MarkerIcon.PictureOf(kind);
 				if (picture != null)
 				{
@@ -125,8 +84,8 @@ namespace EveOPreview.View
 			g.TranslateTransform(-from.X, -from.Y);
 		}
 
-		// Below the minimum size: a dot with the box's fill and a ring in the symbol's colour. It tells that a marker is there
-		public static void DrawDot(Graphics g, Rectangle cell, GameLogMarkerKind kind, UiPalette palette, Color symbol, double fade, Color fadeTarget)
+		// Below the minimum size: a dot in the symbol's colour. It tells that a marker is there
+		public static void DrawDot(Graphics g, Rectangle cell, Color symbol, double fade, Color fadeTarget)
 		{
 			double amount = MarkerIcon.ClampFade(fade);
 			if (amount >= 1.0)
@@ -140,13 +99,7 @@ namespace EveOPreview.View
 				return;
 			}
 
-			Color back = MarkerIcon.BoxBack(kind, palette);
-			Color glyph = MarkerIcon.Legible(symbol, back);
-			if (amount > 0.0)
-			{
-				back = MarkerIcon.BlendColour(back, fadeTarget, amount);
-				glyph = MarkerIcon.BlendColour(glyph, fadeTarget, amount);
-			}
+			Color glyph = (amount > 0.0) ? MarkerIcon.BlendColour(symbol, fadeTarget, amount) : symbol;
 
 			GraphicsState saved = g.Save();
 			try
@@ -154,12 +107,9 @@ namespace EveOPreview.View
 				g.SmoothingMode = SmoothingMode.AntiAlias;
 				float inset = Math.Min(0.75f, Math.Min(drawn.Width, drawn.Height) / 4f);
 				RectangleF ring = new RectangleF(drawn.X + inset, drawn.Y + inset, drawn.Width - (2f * inset), drawn.Height - (2f * inset));
-				float penWidth = (amount > 0.0) ? Math.Max(0.5f, 1.5f * (float)(1.0 - amount)) : 1.5f;
-				using (Brush brush = new SolidBrush(back))
-				using (Pen pen = new Pen(glyph, penWidth))
+				using (Brush brush = new SolidBrush(glyph))
 				{
 					g.FillEllipse(brush, ring);
-					g.DrawEllipse(pen, ring);
 				}
 			}
 			finally

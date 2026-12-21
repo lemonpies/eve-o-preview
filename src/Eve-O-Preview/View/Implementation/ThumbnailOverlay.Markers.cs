@@ -458,11 +458,11 @@ namespace EveOPreview.View
 				double fade = slot.IsEnding ? ThumbnailOverlay.FadeOf(slot.EndedAt, now) : 0.0;
 				if (row.AsDots)
 				{
-					MarkerIcon.DrawDot(e.Graphics, row.Icons[i], slot.Kind, palette, this._markerStyle.Looks.SymbolColour(slot.Kind), fade, fadeTarget);
+					MarkerIcon.DrawDot(e.Graphics, row.Icons[i], this._markerStyle.Looks.SymbolColour(slot.Kind), fade, fadeTarget);
 				}
 				else
 				{
-					MarkerIcon.Draw(e.Graphics, slot.Kind, row.Icons[i], palette, this._markerStyle.Looks.SymbolColour(slot.Kind), fade, fadeTarget);
+					MarkerIcon.Draw(e.Graphics, slot.Kind, row.Icons[i], this._markerStyle.Looks.SymbolColour(slot.Kind), fade, fadeTarget);
 				}
 			}
 
