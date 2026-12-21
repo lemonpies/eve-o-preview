@@ -294,7 +294,7 @@ namespace EveOPreview.View.Windowless
 			}
 		}
 
-		public override string Value => "#" + this._color.R.ToString("X2", CultureInfo.InvariantCulture) + this._color.G.ToString("X2", CultureInfo.InvariantCulture) + this._color.B.ToString("X2", CultureInfo.InvariantCulture);
+		public override string Value => ColorPickerBody.HexOf(this._color);
 
 		public override bool Focusable => true;
 

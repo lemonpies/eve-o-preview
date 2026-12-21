@@ -432,7 +432,7 @@ namespace EveOPreview.View.Windowless.Pages
 			}
 		}
 
-		private static string Hex(Color color) => "#" + color.R.ToString("X2", CultureInfo.InvariantCulture) + color.G.ToString("X2", CultureInfo.InvariantCulture) + color.B.ToString("X2", CultureInfo.InvariantCulture);
+		private static string Hex(Color color) => ColorPickerBody.HexOf(color);
 
 		// ------------------------------------------------------------------ Custom Preview Settings (M7, M8)
 
