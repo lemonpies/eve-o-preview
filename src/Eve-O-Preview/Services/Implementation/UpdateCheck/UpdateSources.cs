@@ -5,7 +5,7 @@ using System.Text.RegularExpressions;
 
 namespace EveOPreview.Services.Implementation.UpdateCheck
 {
-	// Where update.json is asked for: this repository's file on main, and the base fork's, both at once, the highest version wins
+	// Where update.json is asked for: this repository's file on main (and the address a file's source field named), the highest version wins
 	// (UpdateDecision). The request follows one redirect, only to the hosts below. A file's source field adds one address for the next
 	// start, and its url is the page the notice opens: both only inside this repository on github.com (RepositoryPrefix), so whoever can
 	// write a file cannot point EVE-O, or the player, at any other repository or host
@@ -16,8 +16,7 @@ namespace EveOPreview.Services.Implementation.UpdateCheck
 
 		public static readonly IReadOnlyList<string> BuiltIn = new[]
 		{
-			"https://raw.githubusercontent.com/lemonpies/eve-o-preview/main/update.json",
-			"https://raw.githubusercontent.com/Proopai/eve-o-preview/master/update.json"
+			"https://raw.githubusercontent.com/lemonpies/eve-o-preview/main/update.json"
 		};
 
 		private static readonly string[] AllowedHosts = { "raw.githubusercontent.com", "github.com", "objects.githubusercontent.com" };
@@ -35,7 +34,7 @@ namespace EveOPreview.Services.Implementation.UpdateCheck
 		}
 
 		// The one place a file's own addresses may point to: this repository on github.com. The hosts above serve every GitHub user's
-		// repositories, so a host alone would let a file (the base fork's, or one a source field named) send the player anywhere there
+		// repositories, so a host alone would let a file (one a source field named) send the player anywhere there
 		public const string RepositoryPrefix = "https://github.com/lemonpies/eve-o-preview/";
 
 		private static readonly Uri Repository = new Uri(UpdateSources.RepositoryPrefix);
