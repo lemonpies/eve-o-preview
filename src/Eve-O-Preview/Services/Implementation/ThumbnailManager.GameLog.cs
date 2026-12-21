@@ -23,6 +23,11 @@ namespace EveOPreview.Services
 		// The folder setting as of the last refresh and the logs folder it names: worked out when the setting changes, not at every refresh
 		private string _gameLogFolderSetting;
 		private string _gameLogLogsFolder;
+		// The settings of the last refresh, and the timer that ticks the runner between two refreshes while it polls the Gamelogs every
+		// GameLogRunner.FastPollEvery (GameLogRunner.WantsFastTicks: a client open and a status marker on). Made at the first such poll; it
+		// stands still otherwise, so with no client open nothing ticks
+		private GameLogHubSettings _gameLogSettings;
+		private IUiTimer _gameLogPollTimer;
 
 		private void TickGameLog()
 		{
@@ -44,7 +49,39 @@ namespace EveOPreview.Services
 			}
 
 			GameLogHubSettings settings = ThumbnailManager.GameLogSettingsOf(this._configuration, this._configurationStorage.AppSettings);
+			this._gameLogSettings = settings;
 			this._gameLog.Tick(settings, this._gameLogLogsFolder, this._gameLogViews.Windows);
+			this.SyncGameLogPollTimer();
+		}
+
+		// Between two refreshes: the runner with the settings of the last one, which polls when a fast poll is due
+		private void GameLogPollTimerTick(object sender, EventArgs e)
+		{
+			this._gameLog.Tick(this._gameLogSettings, this._gameLogLogsFolder, this._gameLogViews.Windows);
+			this.SyncGameLogPollTimer();
+		}
+
+		private void InitGameLogPollTimer()
+		{
+			this._gameLogPollTimer = this._platform.CreateTimer();
+			this._gameLogPollTimer.Interval = GameLogRunner.FastPollEvery;
+			this._gameLogPollTimer.Tick += this.GameLogPollTimerTick;
+		}
+
+		private void SyncGameLogPollTimer()
+		{
+			bool wanted = this._gameLog?.WantsFastTicks == true;
+			if ((this._gameLogPollTimer != null) && (this._gameLogPollTimer.IsEnabled != wanted))
+			{
+				if (wanted)
+				{
+					this._gameLogPollTimer.Start();
+				}
+				else
+				{
+					this._gameLogPollTimer.Stop();
+				}
+			}
 		}
 
 		// The settings as the hub takes them: the boxes are the profile's, the refusal the app settings'. The markers' lives
@@ -80,10 +117,11 @@ namespace EveOPreview.Services
 			}
 		}
 
-		// EVE-O stops: a read still on its way is dropped
+		// EVE-O stops: a read still on its way is dropped, and the fast polls stop
 		private void EndGameLog()
 		{
 			this._gameLog?.End();
+			this._gameLogPollTimer?.Stop();
 		}
 	}
 }

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Drawing;
 using System.Windows.Forms;
 
 namespace EveOPreview.View
@@ -180,11 +181,38 @@ namespace EveOPreview.View
 			if (dropped || fading)
 			{
 				this.FadeRepaintCount++;
+				// A step of the fade changes the icon row alone, so only the row is painted again: the labels' outline is (2b+1)^2 text
+				// passes each. A symbol that left the row can move the others, so then the whole overlay is
+				Rectangle area = dropped ? Rectangle.Empty : this.FadeRowArea();
+				this.FadeRepaintArea = area;
 				if (this.IsHandleCreated && this.Visible && (this.OverlayAreaPictureBox != null) && !this.OverlayAreaPictureBox.IsDisposed)
 				{
-					this.OverlayAreaPictureBox.Invalidate();
+					if (area.IsEmpty)
+					{
+						this.OverlayAreaPictureBox.Invalidate();
+					}
+					else
+					{
+						this.OverlayAreaPictureBox.Invalidate(area);
+					}
 				}
 			}
+		}
+
+		// Test seam: what the fade timer's last repaint asked for, in the overlay's coordinates; empty for the whole overlay
+		internal Rectangle FadeRepaintArea { get; private set; }
+
+		// The icon row's cells as they are painted now and a pixel round them; empty when the row has none
+		private Rectangle FadeRowArea()
+		{
+			Rectangle row = OverlayLayout.IconRowBounds(this.GetMarkerRow());
+			if (row.IsEmpty)
+			{
+				return Rectangle.Empty;
+			}
+
+			row.Inflate(1, 1);
+			return row;
 		}
 	}
 }

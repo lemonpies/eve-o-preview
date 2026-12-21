@@ -399,6 +399,9 @@ namespace EveOPreview.View.Windowless
 		[ThreadStatic]
 		private static Dictionary<(SvgIcon Icon, RectangleF Device), GraphicsPath[]> _placed;
 
+		/// <summary>Test seam: how many icon places this thread keeps now.</summary>
+		internal static int KeptPlaceCount => SvgIcon._placed?.Count ?? 0;
+
 		// The icon's shapes in a device rectangle at a scale (the rectangle's), as Draw made them before: each path cloned and moved by the
 		// rectangle's matrix; made once per rectangle
 		private GraphicsPath[] PlacedPaths(RectangleF device, float scale)

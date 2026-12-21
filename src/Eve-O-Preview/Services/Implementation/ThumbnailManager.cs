@@ -343,6 +343,8 @@ namespace EveOPreview.Services
 
 			this._lazyMinimizeRetryTimer = this._platform.CreateTimer();
 			this._lazyMinimizeRetryTimer.Tick += (sender, e) => this.LazyMinimizeRetryTick();
+
+			this.InitGameLogPollTimer();
 		}
 
 		public IThumbnailView GetClientByTitle(string title)

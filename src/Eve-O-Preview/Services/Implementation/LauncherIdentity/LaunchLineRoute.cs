@@ -183,13 +183,20 @@ namespace EveOPreview.Services.Implementation
 		// 2.7: so all processes of a burst are known). Returns the windows whose launch line was found by this call.
 		public IReadOnlyList<RouteMatch> Tick(DateTime nowUtc, IReadOnlyList<RouteWindow> windows)
 		{
-			List<RouteMatch> found = new List<RouteMatch>();
 			if (this._stopped)
 			{
-				return found;
+				return new List<RouteMatch>();
 			}
 
 			this._now = nowUtc.ToUniversalTime();
+			if (!LaunchLineRoute.AnyProcess(windows) && this.HoldsNothing)
+			{
+				// No EVE client process, and nothing held of an earlier one to forget: the full pass below would find nothing to
+				// match, prune or read, so a refresh with no clients allocates nothing here
+				return Array.Empty<RouteMatch>();
+			}
+
+			List<RouteMatch> found = new List<RouteMatch>();
 			List<RouteWindow> list = (windows ?? new List<RouteWindow>()).Where(window => window.ProcessId > 0).ToList();
 			HashSet<int> pids = new HashSet<int>(list.Select(window => window.ProcessId));
 			this._times.Retain(pids);
@@ -304,6 +311,30 @@ namespace EveOPreview.Services.Implementation
 
 			this.StartReadIfWaiting();
 			return found;
+		}
+
+		// Nothing is held of any process or window: no start time, no first sighting, no window's wait or match, and no process in
+		// the matcher. What only grows (_seen, _gaveUp, the lines read) is not pruned by a pass anyway
+		public bool HoldsNothing => (this._times.Count == 0) && (this._startOf.Count == 0) && (this._firstSeenOf.Count == 0) && (this._appeared.Count == 0)
+			&& (this._launchOf.Count == 0) && (this._reported.Count == 0) && !this._matcher.HasProcesses;
+
+		// Some window of the list is an EVE client process the route looks at (a process id above 0)
+		private static bool AnyProcess(IReadOnlyList<RouteWindow> windows)
+		{
+			if (windows == null)
+			{
+				return false;
+			}
+
+			for (int index = 0; index < windows.Count; index++)
+			{
+				if (windows[index].ProcessId > 0)
+				{
+					return true;
+				}
+			}
+
+			return false;
 		}
 
 		// Whether the handle is listed now, for the same process

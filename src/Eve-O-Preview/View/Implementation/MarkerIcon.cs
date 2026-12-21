@@ -80,17 +80,47 @@ namespace EveOPreview.View
 					return;
 				}
 
-				int inset = Math.Max(PictureMinInset, drawn.Width / 8);
-				Rectangle inner = Rectangle.Inflate(drawn, -inset, -inset);
+				Rectangle inner = MarkerIcon.GlyphBox(drawn);
 				if ((inner.Width > 0) && (inner.Height > 0))
 				{
-					Windowless.IconRegistry.Draw(g, MarkerIcon.GlyphOf(kind), inner, glyph);
+					MarkerIcon.DrawGlyph(g, MarkerIcon.GlyphOf(kind), cell, inner, glyph);
 				}
 			}
 			finally
 			{
 				g.Restore(saved);
 			}
+		}
+
+		// Where a glyph stands in its box: the box less the room round it
+		private static Rectangle GlyphBox(Rectangle box)
+		{
+			int inset = Math.Max(PictureMinInset, box.Width / 8);
+			return Rectangle.Inflate(box, -inset, -inset);
+		}
+
+		// The glyph into inner. A fading icon's glyph is drawn at the whole cell's place, scaled about it onto inner by the Graphics: the icon
+		// paths' cache (SvgIcon.PlacedPaths) then keeps the one place of the cell, and a step of the fade adds no place of its own to it,
+		// which would push the settings window's icons out of it. The caller saves and restores the Graphics' state
+		private static void DrawGlyph(Graphics g, Windowless.IconName icon, Rectangle cell, Rectangle inner, Color colour)
+		{
+			Rectangle full = MarkerIcon.GlyphBox(cell);
+			if ((full != inner) && (full.Width > 0) && (full.Height > 0))
+			{
+				MarkerIcon.ScaleOnto(g, full, inner);
+				Windowless.IconRegistry.Draw(g, icon, full, colour);
+				return;
+			}
+
+			Windowless.IconRegistry.Draw(g, icon, inner, colour);
+		}
+
+		// The transform that lays the rectangle from exactly onto the rectangle onto
+		private static void ScaleOnto(Graphics g, Rectangle from, Rectangle onto)
+		{
+			g.TranslateTransform(onto.X, onto.Y);
+			g.ScaleTransform(onto.Width / (float)from.Width, onto.Height / (float)from.Height);
+			g.TranslateTransform(-from.X, -from.Y);
 		}
 
 		// Below the minimum size: a dot with the box's fill and a ring in the symbol's colour. It tells that a marker is there

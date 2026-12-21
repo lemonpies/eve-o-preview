@@ -33,6 +33,8 @@ namespace EveOPreview.Services
 		private LauncherBackfillRunner _backfill;
 		// The profile's login-screen preset as of the last look (see ReapplyLoginPreset)
 		private string _loginPresetSeen = "";
+		// The names that key was made of (see LoginPresetUnchanged); null until the first key
+		private string[] _loginPresetItems;
 		// A save of the identity store that failed is tried again after this time (UTC)
 		private DateTime _identitySaveRetryAt = DateTime.MinValue;
 		private const string CHARACTER_TITLE_PREFIX = "EVE - ";
@@ -144,9 +146,11 @@ namespace EveOPreview.Services
 			}
 		}
 
-		// EVE-O stops: a read still on its way is dropped, and the app settings are written once more if an earlier save failed
+		// EVE-O stops: a read still on its way is dropped, and the app settings are written once more if an earlier save failed. The
+		// restart record, written off the UI thread like the app settings, is finished here too, route on or off
 		private void EndLaunchRoute()
 		{
+			this.EndClientRecord();
 			if (this._configurationStorage.AppSettingsSavePending)
 			{
 				// One more try (the route's store and the player's setting are in the same file)
@@ -198,39 +202,71 @@ namespace EveOPreview.Services
 
 			this.ReapplyLoginPreset(route, viewsAdded, viewsRemoved);
 			this.TickNameLookup();
-			foreach (long handle in this._launchRenamePending.ToList())
+			if (this._launchRenamePending.Count > 0)
 			{
-				this.NameEveWindowAgain(new IntPtr(handle), viewsAdded, viewsRemoved);
+				foreach (long handle in this._launchRenamePending.ToList())
+				{
+					this.NameEveWindowAgain(new IntPtr(handle), viewsAdded, viewsRemoved);
+				}
+
+				this._launchRenamePending.Clear();
 			}
 
-			this._launchRenamePending.Clear();
-			// A vanished window (see VanishGrace) is a window of the route still: its launch match is kept for its grace
-			List<RouteWindow> windows = this._thumbnailViews.Values.Concat(this._vanishedViews.Values)
-				.Where(view => !this.IsOtherProgramWindow(view) && (view.ProcessId != 0))
-				.Select(view => new RouteWindow(view.Id.ToInt64(), view.ProcessId))
-				.ToList();
-			// The EVE processes that have no window yet are counted in, so all processes of a burst of launches are known
-			HashSet<int> withWindow = new HashSet<int>(windows.Select(window => window.ProcessId));
-			foreach (int processId in this._processMonitor.EveProcessesWithoutWindow)
+			// With no EVE client process the list is the shared empty one, and the route's Tick returns at once: a refresh with
+			// nothing to match allocates nothing here
+			IReadOnlyList<RouteWindow> windows = this.RouteWindows();
+			IReadOnlyList<RouteMatch> matches = route.Tick(this._clock.UtcNow, windows);
+			for (int index = 0; index < windows.Count; index++)
 			{
-				if (!withWindow.Contains(processId))
+				if (windows[index].Handle != 0)
 				{
-					windows.Add(new RouteWindow(0, processId));
+					this._identity.SetStartTicks(windows[index].Handle, route.StartTicksOf(windows[index].ProcessId));
 				}
 			}
 
-			IReadOnlyList<RouteMatch> matches = route.Tick(this._clock.UtcNow, windows);
-			foreach (RouteWindow window in windows.Where(window => window.Handle != 0))
+			for (int index = 0; index < matches.Count; index++)
 			{
-				this._identity.SetStartTicks(window.Handle, route.StartTicksOf(window.ProcessId));
-			}
-
-			foreach (RouteMatch match in matches)
-			{
-				this.ApplyLaunchMatch(route, match, viewsAdded, viewsRemoved);
+				this.ApplyLaunchMatch(route, matches[index], viewsAdded, viewsRemoved);
 			}
 
 			this.SaveIdentityStore(route.Store);
+		}
+
+		// The EVE client processes the route matches: every preview's window that is an EVE client's with a process (a vanished window,
+		// see VanishGrace, is a window of the route still: its launch match is kept for its grace), then the EVE processes that have
+		// no window yet, so all processes of a burst of launches are known
+		private IReadOnlyList<RouteWindow> RouteWindows()
+		{
+			List<RouteWindow> windows = null;
+			this.AddRouteWindows(this._thumbnailViews.Values, ref windows);
+			this.AddRouteWindows(this._vanishedViews.Values, ref windows);
+			IReadOnlyCollection<int> withoutWindow = this._processMonitor.EveProcessesWithoutWindow;
+			if (withoutWindow.Count > 0)
+			{
+				windows ??= new List<RouteWindow>();
+				HashSet<int> withWindow = new HashSet<int>(windows.Select(window => window.ProcessId));
+				foreach (int processId in withoutWindow)
+				{
+					if (!withWindow.Contains(processId))
+					{
+						windows.Add(new RouteWindow(0, processId));
+					}
+				}
+			}
+
+			return (IReadOnlyList<RouteWindow>)windows ?? Array.Empty<RouteWindow>();
+		}
+
+		private void AddRouteWindows(Dictionary<IntPtr, IThumbnailView>.ValueCollection views, ref List<RouteWindow> windows)
+		{
+			foreach (IThumbnailView view in views)
+			{
+				if (!this.IsOtherProgramWindow(view) && (view.ProcessId != 0))
+				{
+					windows ??= new List<RouteWindow>();
+					windows.Add(new RouteWindow(view.Id.ToInt64(), view.ProcessId));
+				}
+			}
 		}
 
 		// Each refresh: the ESI lookup asks if it is on and due (CharacterNameLookupScheduler); names it took make the login screens
@@ -251,10 +287,38 @@ namespace EveOPreview.Services
 			}
 		}
 
-		// The active profile's list of login-screen characters, as one text to tell a change by
+		// The active profile's list of login-screen characters, as one text to tell a change by; the list it was made of is kept, so
+		// a refresh tells an unchanged list by comparing it (LoginPresetUnchanged) and joins nothing
 		private string LoginPresetKey()
 		{
-			return string.Join("\n", this._configuration.LoginScreenCharacters ?? new List<string>());
+			List<string> list = this._configuration.LoginScreenCharacters ?? new List<string>();
+			this._loginPresetItems = list.ToArray();
+			return string.Join("\n", list);
+		}
+
+		// The list holds the same names, in the same order, as when its key was last made, and that key is the one seen
+		private bool LoginPresetUnchanged()
+		{
+			if ((this._loginPresetSeen == null) || (this._loginPresetItems == null))
+			{
+				return false;
+			}
+
+			List<string> list = this._configuration.LoginScreenCharacters;
+			if ((list?.Count ?? 0) != this._loginPresetItems.Length)
+			{
+				return false;
+			}
+
+			for (int index = 0; index < this._loginPresetItems.Length; index++)
+			{
+				if (!string.Equals(list[index], this._loginPresetItems[index], StringComparison.Ordinal))
+				{
+					return false;
+				}
+			}
+
+			return true;
 		}
 
 		// The active profile's preset changed (a profile switch, a reload of the profile file, the Login screens dialog): the windows
@@ -263,6 +327,11 @@ namespace EveOPreview.Services
 		// whose title names a character is not touched (its title wins anyway)
 		private void ReapplyLoginPreset(LaunchLineRoute route, List<string> viewsAdded, List<string> viewsRemoved)
 		{
+			if (this.LoginPresetUnchanged())
+			{
+				return;
+			}
+
 			string key = this.LoginPresetKey();
 			if (string.Equals(key, this._loginPresetSeen, StringComparison.Ordinal))
 			{

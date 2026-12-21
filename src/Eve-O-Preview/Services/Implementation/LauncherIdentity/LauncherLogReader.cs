@@ -64,7 +64,9 @@ namespace EveOPreview.Services.Implementation
 		// A file last written before the oldest start less this can't hold the launch lines of the clients still to match
 		public static readonly TimeSpan LastWriteMargin = TimeSpan.FromMinutes(1);
 
-		private const int ReadSize = 64 * 1024;
+		// 32 KB a read: the chars it decodes to (at most 32,769) and the string made of them stay under the large object heap's
+		// 85,000 bytes, so a burst of reads leaves short-lived garbage only
+		private const int ReadSize = 32 * 1024;
 
 		private sealed class FileState
 		{
@@ -76,6 +78,9 @@ namespace EveOPreview.Services.Implementation
 		private readonly string _folder;
 		private readonly long _maxFileBytes;
 		private readonly Dictionary<string, FileState> _files = new Dictionary<string, FileState>(StringComparer.OrdinalIgnoreCase);
+		// The live reads' buffers, used under the lock on _files only (the backfill has its own)
+		private readonly byte[] _bytes = new byte[LauncherLogReader.ReadSize];
+		private readonly char[] _chars = new char[Encoding.UTF8.GetMaxCharCount(LauncherLogReader.ReadSize)];
 
 		public LauncherLogReader(string folder)
 			: this(folder, LauncherLogReader.MaxFileBytes)
@@ -89,6 +94,12 @@ namespace EveOPreview.Services.Implementation
 		}
 
 		public string Folder => this._folder;
+
+		// What the live reads asked of the file system so far, for the tests: one stat (the file's own length and write time) per
+		// file read before, and an open only for a file that is new to the reader or grew
+		public int Stats { get; private set; }
+
+		public int Opens { get; private set; }
 
 		// %APPDATA%\EVE Online\logs, as this process sees %APPDATA% (design 2.10: under Wine that is inside the Wine prefix)
 		public static string DefaultFolder()
@@ -190,6 +201,9 @@ namespace EveOPreview.Services.Implementation
 				.ThenBy(file => file.Name, StringComparer.OrdinalIgnoreCase)
 				.ToList();
 			backfill.FilesFound = files.Count;
+			// One pair of buffers for the whole backfill: it runs beside the live reads, so it can't take theirs
+			byte[] bytes = new byte[LauncherLogReader.ReadSize];
+			char[] chars = new char[Encoding.UTF8.GetMaxCharCount(LauncherLogReader.ReadSize)];
 			foreach (var file in files)
 			{
 				if (utcNow() >= deadline)
@@ -211,8 +225,6 @@ namespace EveOPreview.Services.Implementation
 						LauncherLogParser parser = new LauncherLogParser();
 						Decoder decoder = new UTF8Encoding(false, false).GetDecoder();
 						LauncherLogResult result = new LauncherLogResult();
-						byte[] bytes = new byte[LauncherLogReader.ReadSize];
-						char[] chars = new char[Encoding.UTF8.GetMaxCharCount(LauncherLogReader.ReadSize)];
 						int read;
 						bool timedOut = false;
 						while ((read = stream.Read(bytes, 0, bytes.Length)) > 0)
@@ -253,17 +265,29 @@ namespace EveOPreview.Services.Implementation
 			}
 		}
 
+		// One file as the folder's listing gave it, and as its own stat gives it when it was read before
+		private sealed class ListedFile
+		{
+			// From the listing (no call per file). For a file the launcher still holds open the folder's entry can lag behind it
+			public DateTime ListedWrite;
+			// From a stat of the file itself (null: not asked, or it could not be told): asked only of the files read before, as
+			// the launcher's own file is one of them once it was read, and those are the ones whose new length decides an open
+			public DateTime? Written;
+			public long? Length;
+		}
+
 		private LauncherLogResult ReadFiles(DateTime oldestStart)
 		{
 			LauncherLogResult result = new LauncherLogResult();
-			List<string> names = new List<string>();
+			Dictionary<string, ListedFile> listed = new Dictionary<string, ListedFile>(StringComparer.OrdinalIgnoreCase);
 			try
 			{
 				if (Directory.Exists(this._folder))
 				{
-					foreach (string path in Directory.EnumerateFiles(this._folder, LauncherLogReader.FilePrefix + "*" + LauncherLogReader.FileSuffix))
+					// DirectoryInfo.EnumerateFiles: each file's last write comes with the listing, no call per file
+					foreach (FileInfo info in new DirectoryInfo(this._folder).EnumerateFiles(LauncherLogReader.FilePrefix + "*" + LauncherLogReader.FileSuffix))
 					{
-						names.Add(Path.GetFileName(path));
+						listed[info.Name] = new ListedFile { ListedWrite = info.LastWriteTimeUtc };
 					}
 				}
 			}
@@ -275,45 +299,71 @@ namespace EveOPreview.Services.Implementation
 			}
 
 			// A file the launcher deleted is forgotten
-			foreach (string gone in this._files.Keys.Where(name => !names.Contains(name, StringComparer.OrdinalIgnoreCase)).ToList())
+			foreach (string gone in this._files.Keys.Where(name => !listed.ContainsKey(name)).ToList())
 			{
 				this._files.Remove(gone);
 			}
 
-			List<string> selected = LauncherLogReader.SelectFiles(names, oldestStart, this.LastWriteOf);
+			foreach (KeyValuePair<string, FileState> known in this._files)
+			{
+				this.Stat(known.Key, listed[known.Key]);
+			}
+
+			List<string> selected = LauncherLogReader.SelectFiles(listed.Keys, oldestStart, name => LauncherLogReader.LastWriteOf(listed[name]));
 			selected.Reverse();
 			foreach (string name in selected)
 			{
-				this.ReadFile(name, result);
+				this.ReadFile(name, listed[name].Length, result);
 			}
 
 			return result;
 		}
 
-		// When a file was last written (UTC), or null when that can't be told (the file is gone or locked)
-		private DateTime? LastWriteOf(string name)
+		// When a file was last written (UTC): its own stat's time when it was asked, else the listing's
+		private static DateTime? LastWriteOf(ListedFile file)
+		{
+			return file.Written ?? file.ListedWrite;
+		}
+
+		// The file's own length and write time, one call (GetFileAttributesEx), not the folder's entry
+		private void Stat(string name, ListedFile file)
 		{
 			try
 			{
-				return File.GetLastWriteTimeUtc(Path.Combine(this._folder, name));
+				this.Stats++;
+				FileInfo info = new FileInfo(Path.Combine(this._folder, name));
+				if (info.Exists)
+				{
+					file.Written = info.LastWriteTimeUtc;
+					file.Length = info.Length;
+				}
 			}
-			// The log file is gone or locked by the launcher meanwhile: its write time is unknown (null)
+			// The log file is gone or locked by the launcher meanwhile: its write time and length are unknown, and the read opens it to
+			// find out, as before
 			catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
 			{
-				return null;
+				file.Written = null;
+				file.Length = null;
 			}
 		}
 
-		private void ReadFile(string name, LauncherLogResult result)
+		// length: the file's own length from its stat (null when not asked or not told). A file read before whose length is the offset
+		// read up to has nothing new and is not opened
+		private void ReadFile(string name, long? length, LauncherLogResult result)
 		{
 			if (!this._files.TryGetValue(name, out FileState state))
 			{
 				state = new FileState();
 				this._files[name] = state;
 			}
+			else if (length.HasValue && (length.Value == state.Offset))
+			{
+				return;
+			}
 
 			try
 			{
+				this.Opens++;
 				using (FileStream stream = new FileStream(Path.Combine(this._folder, name), FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
 				{
 					if (stream.Length < state.Offset)
@@ -328,7 +378,7 @@ namespace EveOPreview.Services.Implementation
 						// A file over the cap (a launcher that has run for days keeps writing to its first file) is read from its
 						// last _maxFileBytes on, from the first whole line there, so each read stays bounded and the launches it
 						// gets now are still found; later reads take only what was added. A list cut at the start is lost
-						state.Offset = LauncherLogReader.StartOfLineAfter(stream, stream.Length - this._maxFileBytes);
+						state.Offset = this.StartOfLineAfter(stream, stream.Length - this._maxFileBytes);
 					}
 
 					if (stream.Length == state.Offset)
@@ -337,14 +387,12 @@ namespace EveOPreview.Services.Implementation
 					}
 
 					stream.Seek(state.Offset, SeekOrigin.Begin);
-					byte[] bytes = new byte[LauncherLogReader.ReadSize];
-					char[] chars = new char[Encoding.UTF8.GetMaxCharCount(LauncherLogReader.ReadSize)];
 					int read;
-					while ((read = stream.Read(bytes, 0, bytes.Length)) > 0)
+					while ((read = stream.Read(this._bytes, 0, this._bytes.Length)) > 0)
 					{
-						int count = state.Decoder.GetChars(bytes, 0, read, chars, 0);
+						int count = state.Decoder.GetChars(this._bytes, 0, read, this._chars, 0);
 						state.Offset += read;
-						result.Add(state.Parser.Feed(new string(chars, 0, count)));
+						result.Add(state.Parser.Feed(new string(this._chars, 0, count)));
 					}
 				}
 			}
@@ -357,14 +405,13 @@ namespace EveOPreview.Services.Implementation
 
 		// The byte offset just after the first line end at or after position (the file's length when there is none): a byte
 		// after '\n' starts a UTF-8 character, so the decoder starts clean there
-		private static long StartOfLineAfter(FileStream stream, long position)
+		private long StartOfLineAfter(FileStream stream, long position)
 		{
 			stream.Seek(position, SeekOrigin.Begin);
-			byte[] bytes = new byte[LauncherLogReader.ReadSize];
 			int read;
-			while ((read = stream.Read(bytes, 0, bytes.Length)) > 0)
+			while ((read = stream.Read(this._bytes, 0, this._bytes.Length)) > 0)
 			{
-				int newline = Array.IndexOf(bytes, (byte)'\n', 0, read);
+				int newline = Array.IndexOf(this._bytes, (byte)'\n', 0, read);
 				if (newline >= 0)
 				{
 					return position + newline + 1;
