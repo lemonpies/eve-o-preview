@@ -36,17 +36,13 @@ namespace EveOPreview.View
 			}
 		}
 
-		// Applies the starting theme to the grids. The theme's choice is in the Preferences and look window (PreferencesForm.ThemeChoiceControl);
-		// the tray menu's Dark Mode item went with the drawn tray menu (TR14)
+		// Applies the starting theme (the dark fallback where Windows doesn't theme the controls). The theme's choice is in the Preferences
+		// and look window (PreferencesForm.ThemeChoiceControl); the tray menu's Dark Mode item went with the drawn tray menu (TR14)
 		private void InitThemeControls()
 		{
 			if (MainForm.NeedsDarkThemeFallback() && this.IsEffectiveDarkTheme())
 			{
 				this.ApplyDarkFallbackTheme();
-			}
-			else
-			{
-				this.ApplyAllGridsSystemColors();
 			}
 
 			this._followedHighContrast = SystemInformation.HighContrast;
@@ -229,12 +225,6 @@ namespace EveOPreview.View
 				case Button button:
 					button.FlatStyle = FlatStyle.Standard;
 					break;
-				case LinkLabel link:
-					MainForm.ApplyLinkLabelColors(link);
-					break;
-				case DataGridView grid:
-					MainForm.ApplyGridSystemColors(grid);
-					break;
 			}
 		}
 
@@ -257,71 +247,6 @@ namespace EveOPreview.View
 			}
 		}
 
-		internal static void ApplyLinkLabelColors(LinkLabel link)
-		{
-#pragma warning disable WFO5001 // Application.IsDarkModeEnabled is experimental in .NET 10; uses native dark mode (plan 10.6)
-			bool isDark = Application.IsDarkModeEnabled;
-#pragma warning restore WFO5001
-			Color linkColor = isDark ? Color.FromArgb(120, 170, 255) : Color.Empty;
-			link.LinkColor = linkColor;
-			link.ActiveLinkColor = linkColor;
-			link.VisitedLinkColor = linkColor;
-		}
-
-		internal static void ApplyGridSystemColors(DataGridView grid)
-		{
-#pragma warning disable WFO5001 // Application.IsDarkModeEnabled is experimental in .NET 10; uses native dark mode (plan 10.6)
-			grid.EnableHeadersVisualStyles = !Application.IsDarkModeEnabled;
-#pragma warning restore WFO5001
-			grid.BorderStyle = BorderStyle.Fixed3D;
-			grid.BackgroundColor = SystemColors.AppWorkspace;
-			grid.GridColor = SystemColors.ControlDark;
-			grid.DefaultCellStyle.BackColor = SystemColors.Window;
-			grid.DefaultCellStyle.ForeColor = SystemColors.WindowText;
-			grid.DefaultCellStyle.SelectionBackColor = SystemColors.Highlight;
-			grid.DefaultCellStyle.SelectionForeColor = SystemColors.HighlightText;
-			grid.ColumnHeadersDefaultCellStyle.BackColor = SystemColors.Control;
-			grid.ColumnHeadersDefaultCellStyle.ForeColor = SystemColors.ControlText;
-			grid.ColumnHeadersDefaultCellStyle.SelectionBackColor = SystemColors.Control;
-			grid.ColumnHeadersDefaultCellStyle.SelectionForeColor = SystemColors.ControlText;
-			grid.RowHeadersDefaultCellStyle.BackColor = SystemColors.Control;
-			grid.RowHeadersDefaultCellStyle.ForeColor = SystemColors.ControlText;
-			grid.RowHeadersDefaultCellStyle.SelectionBackColor = SystemColors.Highlight;
-			grid.RowHeadersDefaultCellStyle.SelectionForeColor = SystemColors.HighlightText;
-		}
-
-		internal static void ApplyGridsSystemColorsIn(Control parent)
-		{
-			if (parent is DataGridView selfGrid)
-			{
-				MainForm.ApplyGridSystemColors(selfGrid);
-			}
-			else if (parent is LinkLabel selfLink)
-			{
-				MainForm.ApplyLinkLabelColors(selfLink);
-			}
-			foreach (Control control in parent.Controls)
-			{
-				if (control is DataGridView grid)
-				{
-					MainForm.ApplyGridSystemColors(grid);
-				}
-				else if (control is LinkLabel link)
-				{
-					MainForm.ApplyLinkLabelColors(link);
-				}
-				if (control.HasChildren)
-				{
-					MainForm.ApplyGridsSystemColorsIn(control);
-				}
-			}
-		}
-
-		internal void ApplyAllGridsSystemColors()
-		{
-			MainForm.ApplyGridsSystemColorsIn(this);
-		}
-
 		internal static void ApplySingleControlDarkFallback(Control control, Color back, Color fore, Color inputBack, Color inputFore)
 		{
 			switch (control)
@@ -337,26 +262,6 @@ namespace EveOPreview.View
 					button.BackColor = Color.FromArgb(62, 62, 66);
 					button.ForeColor = fore;
 					button.FlatStyle = FlatStyle.Flat;
-					break;
-				case LinkLabel link:
-					link.BackColor = back;
-					link.ForeColor = fore;
-					Color darkLinkColor = Color.FromArgb(120, 170, 255);
-					link.LinkColor = darkLinkColor;
-					link.ActiveLinkColor = darkLinkColor;
-					link.VisitedLinkColor = darkLinkColor;
-					break;
-				case DataGridView grid:
-					grid.EnableHeadersVisualStyles = false;
-					grid.BorderStyle = BorderStyle.Fixed3D;
-					grid.BackgroundColor = back;
-					grid.GridColor = Color.FromArgb(70, 70, 74);
-					grid.DefaultCellStyle.BackColor = inputBack;
-					grid.DefaultCellStyle.ForeColor = inputFore;
-					grid.DefaultCellStyle.SelectionBackColor = Color.FromArgb(62, 62, 66);
-					grid.DefaultCellStyle.SelectionForeColor = Color.White;
-					grid.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(45, 45, 48);
-					grid.ColumnHeadersDefaultCellStyle.ForeColor = fore;
 					break;
 				default:
 					control.BackColor = back;

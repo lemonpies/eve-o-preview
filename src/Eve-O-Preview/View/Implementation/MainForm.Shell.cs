@@ -189,10 +189,7 @@ namespace EveOPreview.View
 					this.ApplyV6ShellStyle();
 				}
 			}
-			else
-			{
-				MainForm.ApplyGridsSystemColorsIn(this);
-			}
+
 			// The shell's buttons and those of the page in front draw in the new colour mode (MainForm.ThemingButtons.cs)
 			MainForm.RenewButtonLooks(this);
 			this.ResumeLayout(true);
