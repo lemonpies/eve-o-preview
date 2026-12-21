@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
+using System.IO.Compression;
 using System.Linq;
 using System.Reflection;
 using Newtonsoft.Json;
@@ -88,6 +89,24 @@ namespace EveOPreview.View.Windowless.Layout
 			return data;
 		}
 
+		/// <summary>
+		/// A built-in layout data resource (the build gzips them, the name stays), decompressed as it is read; null when the assembly has none
+		/// by that name. A resource that doesn't start with the gzip magic bytes is returned as it is (the test assemblies embed the plain files)
+		/// </summary>
+		public static Stream OpenResource(Assembly assembly, string name)
+		{
+			Stream stream = assembly.GetManifestResourceStream(name);
+			if (stream == null)
+			{
+				return null;
+			}
+
+			int first = stream.ReadByte();
+			int second = stream.ReadByte();
+			stream.Seek(0, SeekOrigin.Begin);
+			return first == 0x1F && second == 0x8B ? new GZipStream(stream, CompressionMode.Decompress) : stream;
+		}
+
 		/// <summary>The pages with layout data built in (their resource names), in name order.</summary>
 		public static IReadOnlyList<string> Pages(Assembly assembly = null)
 		{
@@ -105,7 +124,7 @@ namespace EveOPreview.View.Windowless.Layout
 		public static LayoutData Read(string page, Assembly assembly = null)
 		{
 			Assembly from = assembly ?? typeof(LayoutData).Assembly;
-			using (Stream stream = from.GetManifestResourceStream(ResourcePrefix + page + ResourceSuffix))
+			using (Stream stream = LayoutData.OpenResource(from, ResourcePrefix + page + ResourceSuffix))
 			{
 				if (stream == null)
 				{

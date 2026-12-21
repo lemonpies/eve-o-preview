@@ -1,0 +1,38 @@
+﻿<Project>
+  <!-- Embeds the layout data files (the folder named by LayoutDataDir) gzipped, under their own names: the build gzips each file into obj and
+       skips it while no source file is newer than its copy. Imported by EVE-O's project and by the test projects that embed the same files. -->
+  <UsingTask TaskName="GzipFiles" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <Files ParameterType="Microsoft.Build.Framework.ITaskItem[]" Required="true" />
+      <OutputFolder Required="true" />
+    </ParameterGroup>
+    <Task>
+      <Using Namespace="System.IO" />
+      <Using Namespace="System.IO.Compression" />
+      <Code Type="Fragment" Language="cs"><![CDATA[
+        Directory.CreateDirectory(OutputFolder);
+        foreach (Microsoft.Build.Framework.ITaskItem file in Files)
+        {
+            string target = Path.Combine(OutputFolder, Path.GetFileName(file.ItemSpec));
+            using (FileStream input = File.OpenRead(file.ItemSpec))
+            using (FileStream output = File.Create(target))
+            using (GZipStream zip = new GZipStream(output, CompressionLevel.Optimal))
+            {
+                input.CopyTo(zip);
+            }
+        }
+]]></Code>
+    </Task>
+  </UsingTask>
+  <ItemGroup>
+    <LayoutDataFile Include="$(LayoutDataDir)\*" />
+  </ItemGroup>
+  <Target Name="GzipLayoutData" Inputs="@(LayoutDataFile);$(MSBuildProjectFullPath)" Outputs="@(LayoutDataFile->'$(IntermediateOutputPath)layoutdata-gz\%(Filename)%(Extension)')">
+    <GzipFiles Files="@(LayoutDataFile)" OutputFolder="$(IntermediateOutputPath)layoutdata-gz" />
+  </Target>
+  <Target Name="EmbedLayoutData" DependsOnTargets="GzipLayoutData" BeforeTargets="AssignTargetPaths">
+    <ItemGroup>
+      <EmbeddedResource Include="@(LayoutDataFile->'$(IntermediateOutputPath)layoutdata-gz\%(Filename)%(Extension)')" LogicalName="EveOPreview.Windowless.LayoutData.%(Filename)%(Extension)" />
+    </ItemGroup>
+  </Target>
+</Project>
