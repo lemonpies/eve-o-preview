@@ -46,14 +46,27 @@ namespace EveOPreview.Services.Implementation
 		[GeneratedRegex(@"^\+\d{1,6} GJ energy drained from " + StatusLabel + @" - \S[^\r\n]{0,99}$", RegexOptions.CultureInvariant, MatchTimeoutMilliseconds)]
 		private static partial Regex EnergyDrainedOutgoingPattern();
 
-		// (any tag) a fleet warp that this character took part in (design 1.5): "Following <pilot> in warp", or a "Regrouping..." line,
-		// which the 2026-10-25 analysis counted beside it and which means the same for the marker: the fleet warped. The name of the
-		// pilot is matched as the inviter of an invite is (at most three words) and never kept. Only the opening word of the
-		// regroup line is relied on, and the rest of it is held to a short text without brackets, markup or a colon.
+		// (combat) "You're jammed by <label> - <module>": an ECM jam on the client, NPC or player alike. Only "You're jammed by" counts: the
+		// client's own jam ("You jammed <label> - <module>") gives no event. The label and the module are matched, never kept
+		public static readonly Regex EcmJammed = GameLogLayout.EcmJammedPattern();
+
+		[GeneratedRegex(@"^You're jammed by " + StatusLabel + @"$", RegexOptions.CultureInvariant, MatchTimeoutMilliseconds)]
+		private static partial Regex EcmJammedPattern();
+
+		// (any tag) a fleet warp that this character took part in (design 1.5): "Following <pilot> in warp". The name of the pilot is matched
+		// as the inviter of an invite is (at most three words) and never kept.
 		public static readonly Regex FleetWarpFollow = GameLogLayout.FleetWarpFollowPattern();
 
-		[GeneratedRegex(@"^(?:Following " + PilotName + @" in warp|Regrouping(?:\b[^\[\]<>:\r\n]{0,60})?)$", RegexOptions.CultureInvariant, MatchTimeoutMilliseconds)]
+		[GeneratedRegex(@"^Following " + PilotName + @" in warp$", RegexOptions.CultureInvariant, MatchTimeoutMilliseconds)]
 		private static partial Regex FleetWarpFollowPattern();
+
+		// (any tag) a "Regrouping..." line ("Regrouping to <pilot>"), which the 2026-10-25 analysis counted beside the follow line and which
+		// is a fleet warp too, held for a bubble line as the follow line is; by design a marker of its own (Fleet regroup). Only the opening
+		// word is relied on, and the rest of it is held to a short text without brackets, markup or a colon
+		public static readonly Regex FleetRegroup = GameLogLayout.FleetRegroupPattern();
+
+		[GeneratedRegex(@"^Regrouping(?:\b[^\[\]<>:\r\n]{0,60})?$", RegexOptions.CultureInvariant, MatchTimeoutMilliseconds)]
+		private static partial Regex FleetRegroupPattern();
 
 		// (any tag) "You are within a warp disruption zone...". Only the phrase is verified (the 2026-10-25 analysis matched on nothing else);
 		// the tail of the design note's sample ("Get <n> meters from <object> to warp.") is made up, so the tail is any short text without
@@ -80,6 +93,10 @@ namespace EveOPreview.Services.Implementation
 		public const int WarpDisruptionLifeSeconds = 25;
 		public const int DidntWarpLifeSeconds = 8;
 		public const int EnergyLifeSeconds = 12;
+		// the ECM jam an urgent status's 20 s, the two fleet moves an information status's 8 s
+		public const int EcmJammedLifeSeconds = 20;
+		public const int FleetWarpLifeSeconds = 8;
+		public const int FleetRegroupLifeSeconds = 8;
 
 		// The colour bleed's colours as 0xRRGGBB (design 3.2); provisional until the mockup of step 6. Red is Under fire's alone.
 		public const int WarpScrambleRgb = 0x2447B8;

@@ -80,7 +80,7 @@ namespace EveOPreview.Configuration
 		}
 
 		// The Status markers tab: each status's Symbol and Bleed boxes, its symbol colour and bleed colour (under its name), the order of
-		// the 14, the pinned Cycle group indicator row's Symbol box, the two Strength sliders and the two pulses
+		// the 17, the pinned Cycle group indicator row's Symbol box, the two Strength sliders and the two pulses
 		private static void RegisterStatusMarkers(ThumbnailConfiguration d)
 		{
 			string list = SettingControls.MarkersTabPrefix + "st-rows";

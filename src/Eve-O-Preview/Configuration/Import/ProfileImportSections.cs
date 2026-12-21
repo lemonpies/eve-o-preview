@@ -149,7 +149,7 @@ namespace EveOPreview.Configuration.Import
 				{ "GameLogStatusBleedPulse", ProfileImportSection.ColorsAndOverlay },
 				// Each status effect's bleed reach, strength and colour, with the bleed's box
 				// Tab 2 of the Previews page: each status's Bleed box (Under fire's and Decloaked's are GameLogUnderFire and GameLogDecloakEffect
-				// above) and Under fire's Symbol box, the Status Symbol pulse, one bleed reach and strength, the order of the 14, each symbol's colour
+				// above) and Under fire's Symbol box, the Status Symbol pulse, one bleed reach and strength, the order of the 17, each symbol's colour
 				// and each bleed's colour
 				{ "GameLogWarpScrambleBleed", ProfileImportSection.ColorsAndOverlay },
 				{ "GameLogWarpDisruptionBleed", ProfileImportSection.ColorsAndOverlay },
@@ -195,6 +195,19 @@ namespace EveOPreview.Configuration.Import
 				{ "GameLogBountyTicksBleedColorChoice", ProfileImportSection.ColorsAndOverlay },
 				{ "GameLogIskCounterBleedColorChoice", ProfileImportSection.ColorsAndOverlay },
 				{ "GameLogRattingIdleBleedColorChoice", ProfileImportSection.ColorsAndOverlay },
+				// The three statuses, each with its boxes and colours
+				{ "GameLogEcmJammed", ProfileImportSection.ColorsAndOverlay },
+				{ "GameLogEcmJammedBleed", ProfileImportSection.ColorsAndOverlay },
+				{ "GameLogEcmJammedSymbolColor", ProfileImportSection.ColorsAndOverlay },
+				{ "GameLogEcmJammedBleedColorChoice", ProfileImportSection.ColorsAndOverlay },
+				{ "GameLogFleetWarp", ProfileImportSection.ColorsAndOverlay },
+				{ "GameLogFleetWarpBleed", ProfileImportSection.ColorsAndOverlay },
+				{ "GameLogFleetWarpSymbolColor", ProfileImportSection.ColorsAndOverlay },
+				{ "GameLogFleetWarpBleedColorChoice", ProfileImportSection.ColorsAndOverlay },
+				{ "GameLogFleetRegroup", ProfileImportSection.ColorsAndOverlay },
+				{ "GameLogFleetRegroupBleed", ProfileImportSection.ColorsAndOverlay },
+				{ "GameLogFleetRegroupSymbolColor", ProfileImportSection.ColorsAndOverlay },
+				{ "GameLogFleetRegroupBleedColorChoice", ProfileImportSection.ColorsAndOverlay },
 				// The Intel page's intel button: the import has no section of that page's own, so it comes with this one
 				{ "IntelButtonEnabled", ProfileImportSection.ColorsAndOverlay },
 				{ "IntelButtonLocation", ProfileImportSection.ColorsAndOverlay },

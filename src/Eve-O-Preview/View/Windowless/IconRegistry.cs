@@ -54,6 +54,8 @@ namespace EveOPreview.View.Windowless
 		MarkerDecloak,
 		MarkerDidntWarp,
 		MarkerDisconnected,
+		MarkerFleetRegroup,
+		MarkerFleetWarp,
 		MarkerInvites,
 		MarkerRatting,
 		MarkerUnderFire,
@@ -64,13 +66,17 @@ namespace EveOPreview.View.Windowless
 		DropArrow,
 	}
 
-	/// <summary>The official CCP symbols the mock-ups use (.ccp-scram, .ccp-disr, .ccp-neut, .ccp-nosf): pictures, 64 x 64 only.</summary>
+	/// <summary>
+	/// The official CCP symbols the mock-ups use (.ccp-scram, .ccp-disr, .ccp-neut, .ccp-nosf), and the ECM jammer's for the ECM jammed
+	/// status: pictures, 64 x 64 only
+	/// </summary>
 	public enum PictureName
 	{
 		CcpScrambler,
 		CcpDisruptor,
 		CcpNeutralizer,
 		CcpNosferatu,
+		CcpEcm,
 	}
 
 	/// <summary>
@@ -126,6 +132,8 @@ namespace EveOPreview.View.Windowless
 			[IconName.MarkerDecloak] = "markers/svg/decloak.svg",
 			[IconName.MarkerDidntWarp] = "markers/svg/didnt_warp.svg",
 			[IconName.MarkerDisconnected] = "markers/svg/disconnected.svg",
+			[IconName.MarkerFleetRegroup] = "markers/svg/fleet_regroup.svg",
+			[IconName.MarkerFleetWarp] = "markers/svg/fleet_warp.svg",
 			[IconName.MarkerInvites] = "markers/svg/invites.svg",
 			[IconName.MarkerRatting] = "markers/svg/ratting.svg",
 			[IconName.MarkerUnderFire] = "markers/svg/under_fire.svg",
@@ -138,6 +146,7 @@ namespace EveOPreview.View.Windowless
 			[PictureName.CcpDisruptor] = "markers/ccp/Icon_warp_disruptor_i_centered.png",
 			[PictureName.CcpNeutralizer] = "markers/ccp/Icon_energy_neutralizer_i_centered.png",
 			[PictureName.CcpNosferatu] = "markers/ccp/nosfer_centered.png",
+			[PictureName.CcpEcm] = "markers/ccp/Icon_ecm_jammer_i_centered.png",
 		};
 
 		/// <summary>The drawn glyphs' size in px at 100 % (the mock-up's "×" 6 x 5, "−" 6 x 1, "▼" 6 wide).</summary>

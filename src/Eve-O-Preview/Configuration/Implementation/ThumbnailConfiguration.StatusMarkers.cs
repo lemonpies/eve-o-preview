@@ -4,7 +4,7 @@ using Newtonsoft.Json;
 
 namespace EveOPreview.Configuration.Implementation
 {
-	// The Status markers tab's settings beside the boxes the profile had before (ThumbnailConfiguration.cs): each of the 14 statuses has a
+	// The Status markers tab's settings beside the boxes the profile had before (ThumbnailConfiguration.cs): each of the 17 statuses has a
 	// Symbol box and a Bleed box, a symbol colour where it draws a symbol and a bleed colour; one priority order ranks them all, and the two
 	// Strength sliders and the two Pulse switches hold for every bleed and symbol. A status's Symbol box is the box it had where it drew a
 	// symbol (GameLogDisconnected and the others; the Neutralizer / Nosferatu row is GameLogEnergyOnYou or GameLogNosferatuOnYou, read
@@ -53,12 +53,12 @@ namespace EveOPreview.Configuration.Implementation
 		[JsonProperty(Order = 2107, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(ThumbnailLimits.BleedStrengthDefault)]
 		public double GameLogBleedStrength { get; set; } = ThumbnailLimits.BleedStrengthDefault;
 
-		// The 14 statuses in their priority order, first the most urgent (StatusOrder's names); null is the drawn order, and a file's list is
+		// The 17 statuses in their priority order, first the most urgent (StatusOrder's names); null is the drawn order, and a file's list is
 		// read by StatusOrder's rule
 		[JsonProperty(Order = 2105, NullValueHandling = NullValueHandling.Ignore)]
 		public List<string> GameLogStatusOrder { get; set; }
 
-		// The symbol colours of the 13 statuses that draw a symbol (the ISK counter draws text); null is the drawn colour
+		// The symbol colours of the statuses that draw a symbol (the ISK counter draws text); null is the drawn colour. The three are below
 		[JsonProperty(Order = 2050, NullValueHandling = NullValueHandling.Ignore)]
 		public Color? GameLogWarpScrambleSymbolColor { get; set; }
 		[JsonProperty(Order = 2054, NullValueHandling = NullValueHandling.Ignore)]
@@ -86,7 +86,7 @@ namespace EveOPreview.Configuration.Implementation
 		[JsonProperty(Order = 2102, NullValueHandling = NullValueHandling.Ignore)]
 		public Color? GameLogRattingIdleSymbolColor { get; set; }
 
-		// The bleed colours of the 14; null is the status's own colour (StatusMarkerRows.OwnBleedOf). The keys held a choice before (its own,
+		// The bleed colours of the statuses; null is the status's own colour (StatusMarkerRows.OwnBleedOf). The keys held a choice before (its own,
 		// red or yellow, written as 0, 1 or 2 or by name), which StatusBleedColorConverter reads as that colour. A colour an earlier profile
 		// picked for an effect (GameLog<effect>BleedColor) is no longer read: it shows as the status's own
 		[JsonProperty(Order = 2052, NullValueHandling = NullValueHandling.Ignore), JsonConverter(typeof(StatusBleedColorConverter))]
@@ -117,6 +117,34 @@ namespace EveOPreview.Configuration.Implementation
 		public Color? GameLogIskCounterBleedColorChoice { get; set; }
 		[JsonProperty(Order = 2104, NullValueHandling = NullValueHandling.Ignore), JsonConverter(typeof(StatusBleedColorConverter))]
 		public Color? GameLogRattingIdleBleedColorChoice { get; set; }
+
+		// The three statuses, each with its four keys, numbered after the tab's others so no key moved: the ECM jam (an urgent status, its
+		// Symbol and Bleed boxes ticked), the fleet warp and the fleet regroup (information statuses, their Symbol box ticked and their Bleed
+		// box not). Each key is written only off its default, so a profile that never touched them keeps the keys it had
+		[JsonProperty(Order = 2116, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
+		public bool GameLogEcmJammed { get; set; } = true;
+		[JsonProperty(Order = 2117, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
+		public bool GameLogEcmJammedBleed { get; set; } = true;
+		[JsonProperty(Order = 2118, NullValueHandling = NullValueHandling.Ignore)]
+		public Color? GameLogEcmJammedSymbolColor { get; set; }
+		[JsonProperty(Order = 2119, NullValueHandling = NullValueHandling.Ignore), JsonConverter(typeof(StatusBleedColorConverter))]
+		public Color? GameLogEcmJammedBleedColorChoice { get; set; }
+		[JsonProperty(Order = 2120, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
+		public bool GameLogFleetWarp { get; set; } = true;
+		[JsonProperty(Order = 2121, DefaultValueHandling = DefaultValueHandling.Ignore)]
+		public bool GameLogFleetWarpBleed { get; set; }
+		[JsonProperty(Order = 2122, NullValueHandling = NullValueHandling.Ignore)]
+		public Color? GameLogFleetWarpSymbolColor { get; set; }
+		[JsonProperty(Order = 2123, NullValueHandling = NullValueHandling.Ignore), JsonConverter(typeof(StatusBleedColorConverter))]
+		public Color? GameLogFleetWarpBleedColorChoice { get; set; }
+		[JsonProperty(Order = 2124, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
+		public bool GameLogFleetRegroup { get; set; } = true;
+		[JsonProperty(Order = 2125, DefaultValueHandling = DefaultValueHandling.Ignore)]
+		public bool GameLogFleetRegroupBleed { get; set; }
+		[JsonProperty(Order = 2126, NullValueHandling = NullValueHandling.Ignore)]
+		public Color? GameLogFleetRegroupSymbolColor { get; set; }
+		[JsonProperty(Order = 2127, NullValueHandling = NullValueHandling.Ignore), JsonConverter(typeof(StatusBleedColorConverter))]
+		public Color? GameLogFleetRegroupBleedColorChoice { get; set; }
 
 		// The bleed's own switch a profile from before held (GameLogStatusBleed): read, never written. Off, every Bleed box loads unticked
 		// (ApplyRestrictions), and the profile is written without it

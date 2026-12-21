@@ -109,9 +109,12 @@ namespace EveOPreview.Services.Implementation
 			MatchTimeoutMilliseconds)]
 		private static partial Regex DisconnectPattern();
 
+		// Proximity to an object, with or without "a nearby " before it ("... to a nearby Purifier.", "... to Guristas Pith Ship."), and a
+		// Mobile Observatory's pulse (the lines another preview tool matches)
 		public static readonly Regex Decloak = GameLogLayout.DecloakPattern();
 
-		[GeneratedRegex(@"^Your cloak deactivates due to proximity to a nearby [^\r\n]{1,200}$", RegexOptions.CultureInvariant, MatchTimeoutMilliseconds)]
+		[GeneratedRegex(@"^Your cloak deactivates due to (?:proximity to (?:a nearby )?|a pulse from a Mobile Observatory)[^\r\n]{0,200}$", RegexOptions.CultureInvariant,
+			MatchTimeoutMilliseconds)]
 		private static partial Regex DecloakPattern();
 
 		// A plain "Autopilot disabled" is another event (the player turned it off) and gives no marker.

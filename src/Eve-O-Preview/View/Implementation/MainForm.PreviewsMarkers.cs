@@ -9,7 +9,7 @@ using EveOPreview.View.Windowless.Pages;
 namespace EveOPreview.View
 {
 	// The game log's choices as the window keeps them (GameLogChoices: the two doors, the Status markers row's size and place, the log
-	// folder, and Tab 2's 14 statuses in their priority order with their boxes and colours, its pinned Cycle group indicator row's box,
+	// folder, and Tab 2's 17 statuses in their priority order with their boxes and colours, its pinned Cycle group indicator row's box,
 	// the two Strength sliders and the two pulses).
 	// Pushed by the presenter at every load; every edit, on either tab, the Dummy preview or the Custom log folder dialog, goes to the
 	// presenter as the whole set (GameLogChoicesChanged), which asks first where a door opens the game log features (G18)
@@ -83,7 +83,7 @@ namespace EveOPreview.View
 			page.SetMarkersOn(this._gameLogChoices.Enabled);
 		}
 
-		// The 14 statuses in the order the window keeps (every status once; one the choices lack in its default place's turn)
+		// The 17 statuses in the order the window keeps (every status once; one the choices lack in its default place's turn)
 		private IReadOnlyList<StatusChoice> OrderedStatuses()
 		{
 			List<StatusChoice> statuses = (this._gameLogChoices.Statuses ?? new List<StatusChoice>()).Where(s => StatusMarkerRows.Named(s.Name) != null).ToList();

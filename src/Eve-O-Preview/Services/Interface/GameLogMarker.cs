@@ -32,7 +32,13 @@ namespace EveOPreview.Services
 		// from the last hit that renewed it. The Decloak effect comes from the same line as the Decloak marker, with a tick box of its
 		// own, and ends as that marker does: when its client is brought to the front (GameLogHub.IsUntilFocus, GameLogFocusMarkers)
 		UnderFire,
-		DecloakEffect
+		DecloakEffect,
+		// the ECM jam on the client (a status effect, GameLogHub.EcmJammedLife from the last jam line), and the two fleet moves the character
+		// took, a fleet warp it followed and a regroup (GameLogHub.FleetWarpLife and FleetRegroupLife); a fleet warp a bubble held is Didn't
+		// warp instead (GameLogWarpPairing)
+		EcmJammed,
+		FleetWarp,
+		FleetRegroup
 	}
 
 	// The tick boxes of design 4.1. The ISK counter has text and no marker, Ratting idle a marker that is no line of the log; both are
@@ -57,7 +63,11 @@ namespace EveOPreview.Services
 		DidntWarp,
 		NeutralizerOnYou,
 		NosferatuOnYou,
-		DecloakEffect
+		DecloakEffect,
+		// each status's box, the marker of its own name
+		EcmJammed,
+		FleetWarp,
+		FleetRegroup
 	}
 
 	// One active marker, as the hub gives it to the overlay. Life is how long it stays in all, Remaining what is left of that.

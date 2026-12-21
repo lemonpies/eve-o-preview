@@ -8,13 +8,13 @@ namespace EveOPreview.View
 {
 	// The game log markers' icons (game-log design, section 4) as the Dummy preview draws them: a small button-shaped box, as the settings
 	// window's own buttons are (flat fill, a 1 px border, square corners), holding the status's symbol from the one icon registry (a marker
-	// glyph, or CCP's picture for the warp effects, the neutralizer and the nosferatu: MarkerIcon.Picture.cs) in the status's symbol colour
-	// (the Status markers tab's, StatusLooks.SymbolColour). The box's colours come from the settings window's palette (UiPalette), so the
-	// box follows its dark or light theme; it is opaque, so the icon reads on any client picture
+	// glyph, or CCP's picture for the warp effects, the neutralizer, the nosferatu and the ECM jam: MarkerIcon.Picture.cs) in the status's
+	// symbol colour (the Status markers tab's, StatusLooks.SymbolColour). The box's colours come from the settings window's palette
+	// (UiPalette), so the box follows its dark or light theme; it is opaque, so the icon reads on any client picture
 	public static partial class MarkerIcon
 	{
-		// The markers that ask for attention (the urgent statuses: the warp effects, the neutralizer and the nosferatu, Disconnected,
-		// Decloaked and Aggression) stand in the accent's box, as the GUI draws a checked control; all others in a plain button's
+		// The markers that ask for attention (the urgent statuses: the warp effects, the neutralizer and the nosferatu, the ECM jam,
+		// Disconnected, Decloaked and Aggression) stand in the accent's box, as the GUI draws a checked control; all others in a plain button's
 		public static bool IsUrgent(GameLogMarkerKind kind)
 		{
 			switch (kind)
@@ -27,6 +27,7 @@ namespace EveOPreview.View
 				case GameLogMarkerKind.DidntWarp:
 				case GameLogMarkerKind.NeutralizerOnYou:
 				case GameLogMarkerKind.NosferatuOnYou:
+				case GameLogMarkerKind.EcmJammed:
 					return true;
 				default:
 					return false;
