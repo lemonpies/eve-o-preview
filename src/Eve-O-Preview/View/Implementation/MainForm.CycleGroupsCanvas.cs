@@ -81,6 +81,8 @@ namespace EveOPreview.View
 
 			this._cycleGroupsShell.ShowFooter(this._footer.Line, this._footer.Time, this._footer.Profile);
 			this.BindCycleGroupsPage(this._cycleGroupsView);
+			// A line under a key box came or went: the page lays its rows out again (as General's lines do)
+			this._cycleGroupsView.LinesChanged = () => this._cycleGroupsCanvas.LayOut();
 			this.ShowCycleGroupsPage();
 			this.ShowItemCanvas();
 		}
