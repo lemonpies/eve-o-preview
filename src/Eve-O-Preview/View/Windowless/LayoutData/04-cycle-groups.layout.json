@@ -2,7 +2,7 @@
  "format": 1,
  "page": "04-cycle-groups",
  "source": "04-cycle-groups-redesign.html",
- "sha256": "be52ca1f3ce028539842af2bd0b4ed5edb396818719253a8ab51eed89d60bd01",
+ "sha256": "e85e1a9ac9f17ea9eca1440eb44f08b6952e53a89549480fc401d5efa3215b82",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -7287,9 +7287,9 @@
               "id": "svg#1",
               "kind": "Icon",
               "layout": "icon",
-              "box": [162, 76, 12, 12],
-              "pw": [47, 0, 0, 0],
-              "ph": [0, 0, 0, 0],
+              "box": [147.41, 76, 12, 12],
+              "pw": [47.0, 0, 0, 0],
+              "ph": [0.0, 0, 0, 0],
               "specW": "12px",
               "specH": "12px",
               "clip": true,
@@ -7300,28 +7300,28 @@
               "drawnBy": "keybox.unset#0"
              },
              {
-              "name": "span:c27f98b131#0",
-              "id": "span:c27f98b131#0",
+              "name": "span:1052536932#0",
+              "id": "span:1052536932#0",
               "kind": "Label",
               "layout": "text",
-              "box": [179, 75.28, 102.98, 13.42],
-              "pw": [47, 0.0, 0.0, 0.0],
-              "ph": [0, 0.0, 0.0, 0.0],
+              "box": [164.41, 75.28, 132.17, 13.42],
+              "pw": [47.0, 0.0, 0.0, 0.0],
+              "ph": [0.0, 0.0, 0.0, 0.0],
               "tokens": {
                "text": "KeyBoxUnsetText"
               },
               "drawnBy": "keybox.unset#0",
               "text": {
-               "key": "c27f98b131",
-               "src": "Press key (optional)",
-               "en": "Press key (optional)",
+               "key": "1052536932",
+               "src": "Click to capture (optional)",
+               "en": "Click to capture (optional)",
                "sample": false,
                "role": "Body",
                "lineHeight": 13.42,
                "lines": [
-                [179, 75.28, 281.98, 88.28]
+                [164.41, 75.28, 296.58, 88.28]
                ],
-               "maxContent": 102.98,
+               "maxContent": 132.17,
                "ellipsis": false,
                "whiteSpace": "nowrap",
                "align": "start",
@@ -7333,7 +7333,7 @@
                 "weight": 400,
                 "family": "Microsoft Sans Serif"
                },
-               "locale": "Windowless.t.c27f98b131",
+               "locale": "Windowless.t.1052536932",
                "anchor": "centre"
               },
               "growth": "right"
@@ -7443,9 +7443,9 @@
               "id": "svg#2",
               "kind": "Icon",
               "layout": "icon",
-              "box": [162, 106, 12, 12],
-              "pw": [47, 0, 0, 0],
-              "ph": [0, 0, 0, 0],
+              "box": [147.41, 106, 12, 12],
+              "pw": [47.0, 0, 0, 0],
+              "ph": [0.0, 0, 0, 0],
               "specW": "12px",
               "specH": "12px",
               "clip": true,
@@ -7456,28 +7456,28 @@
               "drawnBy": "keybox.unset#1"
              },
              {
-              "name": "span:c27f98b131#1",
-              "id": "span:c27f98b131#1",
+              "name": "span:1052536932#1",
+              "id": "span:1052536932#1",
               "kind": "Label",
               "layout": "text",
-              "box": [179, 105.28, 102.98, 13.42],
-              "pw": [47, 0.0, 0.0, 0.0],
-              "ph": [0, 0.0, 0.0, 0.0],
+              "box": [164.41, 105.28, 132.17, 13.42],
+              "pw": [47.0, 0.0, 0.0, 0.0],
+              "ph": [0.0, 0.0, 0.0, 0.0],
               "tokens": {
                "text": "KeyBoxUnsetText"
               },
               "drawnBy": "keybox.unset#1",
               "text": {
-               "key": "c27f98b131",
-               "src": "Press key (optional)",
-               "en": "Press key (optional)",
+               "key": "1052536932",
+               "src": "Click to capture (optional)",
+               "en": "Click to capture (optional)",
                "sample": false,
                "role": "Body",
                "lineHeight": 13.42,
                "lines": [
-                [179, 105.28, 281.98, 118.28]
+                [164.41, 105.28, 296.58, 118.28]
                ],
-               "maxContent": 102.98,
+               "maxContent": 132.17,
                "ellipsis": false,
                "whiteSpace": "nowrap",
                "align": "start",
@@ -7489,7 +7489,7 @@
                 "weight": 400,
                 "family": "Microsoft Sans Serif"
                },
-               "locale": "Windowless.t.c27f98b131",
+               "locale": "Windowless.t.1052536932",
                "anchor": "centre"
               },
               "growth": "right"
@@ -16187,7 +16187,7 @@
           "children": [
            {
             "name": "keybox#0",
-            "id": "keybox@cb848de404#0",
+            "id": "keybox@060b99dc7c#0",
             "kind": "KeyBox",
             "layout": "row",
             "box": [219, 135.66, 92, 22],
@@ -16294,7 +16294,7 @@
               "id": "svg#1",
               "kind": "Icon",
               "layout": "icon",
-              "box": [361.95, 140.66, 12, 12],
+              "box": [347.36, 140.66, 12, 12],
               "pw": [0, 0, 0, 0],
               "ph": [0, 0, 0, 0],
               "specW": "12px",
@@ -16307,11 +16307,11 @@
               "drawnBy": "keybox.unset#0"
              },
              {
-              "name": "span:cb848de404#0",
-              "id": "span:cb848de404#0",
+              "name": "span:060b99dc7c#0",
+              "id": "span:060b99dc7c#0",
               "kind": "Label",
               "layout": "text",
-              "box": [378.95, 139.94, 51.09, 13.42],
+              "box": [364.36, 139.94, 80.28, 13.42],
               "pw": [0, 0, 0, 0],
               "ph": [0, 0, 0, 0],
               "tokens": {
@@ -16319,16 +16319,16 @@
               },
               "drawnBy": "keybox.unset#0",
               "text": {
-               "key": "cb848de404",
+               "key": "060b99dc7c",
                "src": "Click to capture",
                "en": "Click to capture",
                "sample": false,
                "role": "Body",
                "lineHeight": 13.42,
                "lines": [
-                [378.95, 139.94, 430.05, 152.94]
+                [364.36, 139.94, 444.64, 152.94]
                ],
-               "maxContent": 51.09,
+               "maxContent": 80.28,
                "ellipsis": false,
                "whiteSpace": "nowrap",
                "align": "start",
@@ -16575,7 +16575,7 @@
           "children": [
            {
             "name": "tabs#0",
-            "id": "tabs@cb848de404",
+            "id": "tabs@060b99dc7c",
             "kind": "TabStrip",
             "layout": "row",
             "box": [219, 202.5, 378, 24],
@@ -17637,7 +17637,7 @@
           "children": [
            {
             "name": "keybox#1",
-            "id": "keybox@cb848de404#1",
+            "id": "keybox@060b99dc7c#1",
             "kind": "KeyBox",
             "layout": "row",
             "box": [845, 222.19, 92, 22],
@@ -17744,7 +17744,7 @@
               "id": "svg#3",
               "kind": "Icon",
               "layout": "icon",
-              "box": [987.95, 227.19, 12, 12],
+              "box": [973.36, 227.19, 12, 12],
               "pw": [0, 0, 0, 0],
               "ph": [0, 0, 0, 0],
               "specW": "12px",
@@ -17757,11 +17757,11 @@
               "drawnBy": "keybox.unset#1"
              },
              {
-              "name": "span:cb848de404#1",
-              "id": "span:cb848de404#1",
+              "name": "span:060b99dc7c#1",
+              "id": "span:060b99dc7c#1",
               "kind": "Label",
               "layout": "text",
-              "box": [1004.95, 226.47, 51.09, 13.42],
+              "box": [990.36, 226.47, 80.28, 13.42],
               "pw": [0, 0, 0, 0],
               "ph": [0, 0, 0, 0],
               "tokens": {
@@ -17769,16 +17769,16 @@
               },
               "drawnBy": "keybox.unset#1",
               "text": {
-               "key": "cb848de404",
+               "key": "060b99dc7c",
                "src": "Click to capture",
                "en": "Click to capture",
                "sample": false,
                "role": "Body",
                "lineHeight": 13.42,
                "lines": [
-                [1004.95, 226.47, 1056.05, 239.47]
+                [990.36, 226.47, 1070.64, 239.47]
                ],
-               "maxContent": 51.09,
+               "maxContent": 80.28,
                "ellipsis": false,
                "whiteSpace": "nowrap",
                "align": "start",
@@ -18163,10 +18163,6 @@
    "locale": "Windowless.t.19f21dd6a5"
   },
   {
-   "key": "1052536932",
-   "locale": "Windowless.t.1052536932"
-  },
-  {
    "key": "attr-c3e839df60",
    "locale": "Windowless.t.attr-c3e839df60"
   },
@@ -18381,6 +18377,10 @@
   {
    "key": "4339bc0f35",
    "locale": "Windowless.t.4339bc0f35"
+  },
+  {
+   "key": "c27f98b131",
+   "locale": "Windowless.t.c27f98b131"
   }
  ]
 }
