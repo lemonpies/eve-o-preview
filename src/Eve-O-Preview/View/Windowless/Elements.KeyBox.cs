@@ -10,10 +10,10 @@ namespace EveOPreview.View.Windowless
 {
 	/// <summary>
 	/// The key-capture box as the mock-up draws it (carriedbox; 06-profiles.geometry.txt "keybox.unset" and the specimen's "keybox": 164 x 22, radius 5,
-	/// the input colours). With no key: the keycap and the unset words ("Press key") 8 px; with a key: the key 8 px in and the small "×" 8 px from
+	/// the input colours). With no key: the keycap and the unset words ("Click to capture") 8 px; with a key: the key 8 px in and the small "×" 8 px from
 	/// the right, which clears it as Backspace does. The capture itself is EVE-O's HotkeyInputControl, hidden behind the face (an empty window region; no
-	/// tooltip). While it captures, the box keeps its drawn look, set or unset, and only its border takes the accent colour: no other text, no bar, no
-	/// size change. Disabled it draws 00's .keybox.dis with its content (the keycap and words, or the key) in that look's text colour and its "×" greyed
+	/// tooltip). While it captures, the box keeps its drawn look, set or unset, its border takes the accent colour and its words become the capturing words
+	/// ("Capturing hotkey", the keycap beside them, a set box's "×" kept): no bar, no size change. Disabled it draws 00's .keybox.dis with its content (the keycap and words, or the key) in that look's text colour and its "×" greyed
 	/// (05:1274), and is no Tab stop (E22). A box built from layout data takes its unset words only from an unset specimen; one built from a set specimen
 	/// has no key until its page gives it (UnsetText, Hotkey: the batch-2 review's note 4), and while it has none draws the keycap with the
 	/// unset words' row in its canvas's language (ShownUnsetText), as every page's unset specimen draws them. A key cell (.hk-cell) shows only
@@ -100,7 +100,7 @@ namespace EveOPreview.View.Windowless
 			set => this._box.Hotkey = value;
 		}
 
-		/// <summary>The words of an empty box ("Press key").</summary>
+		/// <summary>The words of an empty box ("Click to capture").</summary>
 		public string UnsetText
 		{
 			// A due layout runs first: it re-texts the unset words of a box built from layout data (M1, batch-2 review note 9)
@@ -144,10 +144,24 @@ namespace EveOPreview.View.Windowless
 			}
 		}
 
+		/// <summary>The row of the words a box draws beside its keycap while it captures a key.</summary>
+		internal const string CapturingWordsRow = "e8b5b4b61d";
+
 		/// <summary>The unset words' row in a language (English's where the language has none).</summary>
 		internal static string UnsetWords(string language)
 		{
-			TextAlternate row = new TextAlternate { Key = UnsetWordsRow, Locale = "Windowless.t." + UnsetWordsRow };
+			return KeyBoxElement.Words(UnsetWordsRow, language);
+		}
+
+		/// <summary>The capturing words' row in a language ("Capturing hotkey"; English's where the language has none).</summary>
+		internal static string CapturingWords(string language)
+		{
+			return KeyBoxElement.Words(CapturingWordsRow, language);
+		}
+
+		private static string Words(string key, string language)
+		{
+			TextAlternate row = new TextAlternate { Key = key, Locale = "Windowless.t." + key };
 			return TextAlternates.Text(row, language, TextAlternates.Text(row, LayoutPass.English, string.Empty));
 		}
 
@@ -492,10 +506,16 @@ namespace EveOPreview.View.Windowless
 				text = this.DisabledLook.Text.HasValue ? this.DisabledLook.Text.Value : text;
 			}
 
-			// Capturing: the accent border only
+			// Capturing: the accent border and the capturing words
 			context.Box(this.Bounds, BoxRadius, fill, this.Capturing ? Token.Accent : border);
 			RectangleF b = this.Bounds;
 			Ink unset = disabled ? text : Token.KeyBoxUnsetText;
+			if (this.Capturing)
+			{
+				this.PaintWords(context, KeyBoxElement.CapturingWords(this.Canvas?.Language ?? EngineFonts.CurrentLanguage), this._box.Hotkey == Keys.None ? unset : text);
+				return;
+			}
+
 			// The laid-out unset words of an unset specimen; a set specimen with no key draws the keycap and its unset words (finding 1: it drew
 			// its sample key in grey)
 			if (this._box.Hotkey == Keys.None && this.LayoutLines != null && this.UnsetFromLayout)
@@ -514,12 +534,7 @@ namespace EveOPreview.View.Windowless
 				// The keycap and the words as one group in the middle, 5 px apart (.keybox.unset: justify-content center, gap 5px); a
 				// group wider than the room starts at the inset and its words are cut. A box with no words of its own draws the unset words'
 				// row (ShownUnsetText): never the keycap alone
-				string shown = this.ShownUnsetText;
-				float words = string.IsNullOrEmpty(shown) ? 0f : KeycapGap + (MockupText.Width(shown, context.Font(FontRole.Body)) / context.Scale);
-				float left = Math.Max(b.Left + Inset, b.Left + ((b.Width - KeycapSize - words) / 2f));
-				RectangleF keycap = new RectangleF(left, b.Top + ((b.Height - KeycapSize) / 2f), KeycapSize, KeycapSize);
-				context.Icon(IconName.Keycap, keycap, unset);
-				context.Text(shown, FontRole.Body, unset, new RectangleF(keycap.Right + KeycapGap, b.Top, Math.Max(0f, b.Right - Inset - keycap.Right - KeycapGap), b.Height), true);
+				this.PaintWords(context, this.ShownUnsetText, unset);
 				return;
 			}
 
@@ -527,6 +542,19 @@ namespace EveOPreview.View.Windowless
 			// whole beside it (coordinator, 2026-12-07 11:06Z: a key's text is the user's data)
 			(FontRole font, RectangleF room) = this.KeyRoom(disabled);
 			context.Text(this.Value, font, text, room, true);
+		}
+
+		// The keycap and words as one group in the middle, 5 px apart; with a key set the group ends before the "×". A group wider than the room
+		// starts at the inset and its words are cut
+		private void PaintWords(PaintContext context, string shown, Ink ink)
+		{
+			RectangleF b = this.Bounds;
+			float right = this._box.Hotkey == Keys.None ? b.Right - Inset : this.ClearBounds.Left - KeyTextGap;
+			float words = string.IsNullOrEmpty(shown) ? 0f : KeycapGap + (MockupText.Width(shown, context.Font(FontRole.Body)) / context.Scale);
+			float left = Math.Max(b.Left + Inset, b.Left + ((b.Width - KeycapSize - words) / 2f));
+			RectangleF keycap = new RectangleF(left, b.Top + ((b.Height - KeycapSize) / 2f), KeycapSize, KeycapSize);
+			context.Icon(IconName.Keycap, keycap, ink);
+			context.Text(shown, FontRole.Body, ink, new RectangleF(keycap.Right + KeycapGap, b.Top, Math.Max(0f, right - keycap.Right - KeycapGap), b.Height), true);
 		}
 
 		// A key cell (.hk-cell, GridCell): the key at its left in the small font, the "×" (KeyClearElement) at its right; unset, its words centred;

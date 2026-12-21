@@ -16320,8 +16320,8 @@
               "drawnBy": "keybox.unset#0",
               "text": {
                "key": "cb848de404",
-               "src": "Press key",
-               "en": "Press key",
+               "src": "Click to capture",
+               "en": "Click to capture",
                "sample": false,
                "role": "Body",
                "lineHeight": 13.42,
@@ -17770,8 +17770,8 @@
               "drawnBy": "keybox.unset#1",
               "text": {
                "key": "cb848de404",
-               "src": "Press key",
-               "en": "Press key",
+               "src": "Click to capture",
+               "en": "Click to capture",
                "sample": false,
                "role": "Body",
                "lineHeight": 13.42,
