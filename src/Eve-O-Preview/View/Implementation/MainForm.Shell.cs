@@ -2,6 +2,7 @@ using System;
 using System.Drawing;
 using System.Windows.Forms;
 using EveOPreview.Configuration;
+using EveOPreview.View.Windowless;
 using EveOPreview.View.Windowless.Pages;
 
 namespace EveOPreview.View
@@ -165,6 +166,10 @@ namespace EveOPreview.View
 			Point loc = this.CurrentWindowLocation;
 			Size sz = this.CurrentWindowSize;
 			bool minimized = this.IsCurrentlyMinimized;
+			// The element of the item in front that had the keyboard focus (the Setup page's Theme bar, a theme stepped to with an arrow): the
+			// real focus goes with the old handles, so it is given back to that element once they are made anew
+			Canvas front = this.CanvasOfItem(this._shownMenuItem);
+			Element focused = (front != null && front.ContainsFocus) ? front.FocusedElement : null;
 
 			this.SuspendLayout();
 			// The window and the canvases in it (MainForm.ThemingHandles.cs)
@@ -191,6 +196,11 @@ namespace EveOPreview.View
 			// The shell's buttons and those of the page in front draw in the new colour mode (MainForm.ThemingButtons.cs)
 			MainForm.RenewButtonLooks(this);
 			this.ResumeLayout(true);
+			if (focused != null && !front.IsDisposed)
+			{
+				front.FocusElement(focused);
+			}
+
 			this.EndThemeTiming(timing, handles);
 		}
 	}

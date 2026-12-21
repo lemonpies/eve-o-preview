@@ -37,6 +37,20 @@ namespace EveOPreview.View.Windowless.Pages
 		private partial void Bound()
 		{
 			this.Quietly(() => this._languageDropDown.SetItems(SetupPage.LanguageNames.Select(name => new DropDownItem(name))));
+			// As the Setup page's Language: a language chosen builds the wizard again, so an arrow on the closed list opens it
+			this._languageDropDown.ArrowOpensList = true;
+			// The list and the Theme bar, named for a screen reader by the labels beside them (README 6)
+			this._languageDropDown.ScreenReaderName = SetupPage.Plain("89b86ab0e6", this.Canvas.Language);
+			this._themeSegmented.ScreenReaderName = SetupPage.Plain("a797e30923", this.Canvas.Language);
+		}
+
+		/// <summary>The element of an id takes the keyboard focus (the step built again after a pick keeps the player's place); none: nothing.</summary>
+		internal void FocusElement(string id)
+		{
+			if (id != null && this.Built.Elements.TryGetValue(id, out Element element))
+			{
+				this.Canvas.FocusElement(element);
+			}
 		}
 	}
 }

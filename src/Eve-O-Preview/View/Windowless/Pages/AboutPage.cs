@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
 using EveOPreview.View.Windowless.Layout;
@@ -82,6 +83,12 @@ namespace EveOPreview.View.Windowless.Pages
 		{
 			this.CopyVersionInfoClicked = this.CopyVersionInfo;
 			this.Find<LinkElement>("lnk").Activated += (sender, e) => this.Raise(() => this.OpenLinkRequested?.Invoke(GitHubUrl));
+			// The EULA cards' bullets are text to read: no list holds them and nothing acts on them, so the pointer lights none
+			foreach (ListRowElement bullet in this.Built.Elements.Values.OfType<ListRowElement>().Where(row => row.List == null))
+			{
+				bullet.ReadOnly = true;
+			}
+
 			this.ShowValues();
 		}
 	}

@@ -71,9 +71,10 @@ namespace EveOPreview.View.Windowless
 			this._fontBox = this.Add(new TextFieldElement("FontBox", string.Empty, string.Empty) { ScreenReaderName = texts.Font });
 			this._styleBox = this.Add(new TextFieldElement("StyleBox", string.Empty, string.Empty) { ScreenReaderName = texts.Style });
 			this._sizeBox = this.Add(new NumberBoxElement("SizeBox") { Minimum = 1, Maximum = 72, ScreenReaderName = texts.Size });
-			this._fonts = this.Add(new ItemListElement("Fonts", families.Select(f => (f, FontStyle.Regular)).ToList(), true));
-			this._styles = this.Add(new ItemListElement("Styles", texts.Styles.Select((s, i) => (s, FontPickerBody.StyleAt(i))).ToList()));
-			this._sizes = this.Add(new ItemListElement("Sizes", sizes.Select(s => (s.ToString(CultureInfo.InvariantCulture), FontStyle.Regular)).ToList()));
+			// each list named for a screen reader by its column's label, as its box is
+			this._fonts = this.Add(new ItemListElement("Fonts", families.Select(f => (f, FontStyle.Regular)).ToList(), true) { ScreenReaderName = texts.Font });
+			this._styles = this.Add(new ItemListElement("Styles", texts.Styles.Select((s, i) => (s, FontPickerBody.StyleAt(i))).ToList()) { ScreenReaderName = texts.Style });
+			this._sizes = this.Add(new ItemListElement("Sizes", sizes.Select(s => (s.ToString(CultureInfo.InvariantCulture), FontStyle.Regular)).ToList()) { ScreenReaderName = texts.Size });
 			this._fonts.SelectionChanged += (sender, e) => this.ListChose();
 			this._styles.SelectionChanged += (sender, e) => this.ListChose();
 			this._sizes.SelectionChanged += (sender, e) => this.ListChose();

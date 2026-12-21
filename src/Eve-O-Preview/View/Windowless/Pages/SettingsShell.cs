@@ -215,6 +215,9 @@ namespace EveOPreview.View.Windowless.Pages
 			this.Menu.SelectionChanged += (sender, e) => this.MenuChose(this.Menu.SelectedIndex);
 			this.MinimizeButton.Clicked += (sender, e) => this.MinimizeRequested?.Invoke();
 			this.CloseButton.Clicked += (sender, e) => this.CloseRequested?.Invoke();
+			// The two drawn glyphs named for a screen reader by the window menu's texts (README 6)
+			this.MinimizeButton.ScreenReaderName = ProfilesPage.Row("1c5b768c8e", this._canvas.Language);
+			this.CloseButton.ScreenReaderName = ProfilesPage.Row("bbfa773e5a", this._canvas.Language);
 			// The settings search is the top bar's only, never a box of the page host (page 04's Add to group box is the page's own)
 			Element topBar = Find<BoxElement>(TopBarName);
 			List<Element> drawnSearch = this._canvas.Elements.OfType<TextFieldElement>().Where(b => b.Name.StartsWith(SearchBoxName, StringComparison.Ordinal) && SettingsShell.IsIn(b, topBar)).Cast<Element>().ToList();
@@ -282,14 +285,28 @@ namespace EveOPreview.View.Windowless.Pages
 			// A page that draws a search box of its own by that name (04's Add to group) keeps the name: the top bar's takes another, so what
 			// finds an element by its name finds the page's
 			string name = this._canvas.Find(SearchBoxName) == null ? SearchBoxName : SearchBoxName + ".top";
-			this.SearchBox = parent.Add(new SearchBoxElement(name, placeholder, nothing) { DocumentIndex = place });
+			this.SearchBox = parent.Add(new SearchBoxElement(name, placeholder, nothing) { DocumentIndex = place, ScreenReaderName = placeholder });
+			// The magnifier draws a glyph only: it is named for a screen reader by the box's prompt (README 6)
+			this.Magnifier.ScreenReaderName = placeholder;
 			this.SearchBox.Attach(this.Magnifier);
 			this.SearchBox.QueryChanged += (sender, e) => this.SearchQueryChanged?.Invoke(this.SearchBox.Value);
 			// The row opened (a click opens the row clicked, Enter the selected one): its place among the results the box lists
 			this.SearchBox.ResultChosen += (sender, result) => this.SearchResultChosen?.Invoke(this.SearchBox.Results.ToList().IndexOf(result));
 			this.SearchBox.Closed += (sender, e) => this.SearchClosed?.Invoke();
 			this.PlaceMagnifier();
-			this._canvas.Resize += (sender, e) => this.PlaceMagnifier();
+			this._canvas.Resize += this.CanvasResized;
+		}
+
+		// The canvas at a new size: the magnifier placed again; a shell the window built again lets go of the canvas's event
+		private void CanvasResized(object sender, EventArgs e)
+		{
+			if (this.Magnifier?.Canvas == null)
+			{
+				this._canvas.Resize -= this.CanvasResized;
+				return;
+			}
+
+			this.PlaceMagnifier();
 		}
 
 		/// <summary>The magnifier at rest where every page draws it: 6 px left of minimize, centred on it in height.</summary>
@@ -370,9 +387,14 @@ namespace EveOPreview.View.Windowless.Pages
 		/// <summary>The copy line goes when its time is up: the line the window gave last is shown again.</summary>
 		internal void CheckCopyLine()
 		{
-			if (this._canvas.IsDisposed)
+			// A shell the window built again (a language change) left the canvas, or the canvas went: its timer goes with it, so it never
+			// writes a line into a footer no longer shown
+			if (this._canvas.IsDisposed || this.Menu?.Canvas == null)
 			{
+				this._copyUntil = null;
 				this._copyTimer?.Stop();
+				this._copyTimer?.Dispose();
+				this._copyTimer = null;
 				return;
 			}
 

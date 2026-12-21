@@ -158,6 +158,11 @@ namespace EveOPreview.View.Windowless.Pages
 			IReadOnlyList<(string Value, string Text)> entries = ListEntries.Of(list, this.Canvas.Language);
 			this.Quietly(() => this._iconDropDown.SetItems(entries.Select((entry, index) => new DropDownItem(entry.Text, Palette.ProfileColours[index]))));
 			this._profilesListBox.SelectionChanged += (sender, e) => this.ShowSelection();
+			// Named for a screen reader by the labels beside them (README 6): the list by its card's title, the icon list and the key box by
+			// their rows' labels
+			this._profilesListBox.ScreenReaderName = ProfilesPage.Row("0c2a930099", this.Canvas.Language);
+			this._iconDropDown.ScreenReaderName = ProfilesPage.Row("abf9613f23", this.Canvas.Language);
+			this._hotkeyKeyBox.ScreenReaderName = ProfilesPage.Row("11e7468be9", this.Canvas.Language);
 		}
 
 		// The settings block and the buttons that act on the selection, from the selected profile, once the page was given its profiles (the

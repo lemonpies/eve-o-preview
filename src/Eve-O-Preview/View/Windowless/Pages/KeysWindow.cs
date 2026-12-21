@@ -229,8 +229,10 @@ namespace EveOPreview.View.Windowless.Pages
 			}
 
 			this.Dialog.Text = KeysWindow.TitleOf(list, group, this._language);
-			// The list is named for a screen reader as the window is: its title (the list holds the keys the title names)
+			// The list is named for a screen reader as the window is: its title (the list holds the keys the title names); so is the key box,
+			// which has no label of its own beside it
 			this._list.ScreenReaderName = this.Dialog.Text;
+			this._keyBox.ScreenReaderName = this.Dialog.Text;
 		}
 
 		private static bool IsCycle(ViewHotkeyList list)

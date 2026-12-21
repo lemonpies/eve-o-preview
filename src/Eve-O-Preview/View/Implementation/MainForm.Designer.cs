@@ -47,7 +47,7 @@ namespace EveOPreview.View
 			// 
 			NotifyIcon.Icon = (Icon)resources.GetObject("NotifyIcon.Icon");
 			NotifyIcon.Text = "EVE-O-Preview";
-			NotifyIcon.MouseDoubleClick += RestoreMainForm_Handler;
+			NotifyIcon.MouseDoubleClick += NotifyIconMouseDoubleClick;
 			// 
 			// MainForm
 			// 

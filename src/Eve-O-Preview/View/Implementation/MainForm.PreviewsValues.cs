@@ -233,21 +233,21 @@ namespace EveOPreview.View
 
 			page.CharacterNameChanged = value => this.PreviewsEdited(() => this._showThumbnailOverlays = value);
 			page.NameSizeChanged = size => this.PreviewsEdited(() => this._overlayLabel.Font = MainForm.Resized(this._overlayLabel.Font, size), true);
-			page.NameFontClicked = () => this.PickFont(this._overlayLabel.Font, font => this.PreviewsEdited(() => this._overlayLabel.Font = font));
+			page.NameFontClicked = () => this.PickFont(this._overlayLabel.Font, "c0a090d1b6", font => this.PreviewsEdited(() => this._overlayLabel.Font = font));
 			page.NameFontColorClicked = () => this.PickColor(this._overlayLabel.Fore, color => this.PreviewsEdited(() => this._overlayLabel.Fore = color));
 			page.NameEdgeColorClicked = () => this.PickColor(this._overlayLabel.Outline, color => this.PreviewsEdited(() => this._overlayLabel.Outline = color));
 			page.NameEdgeChanged = edge => this.PreviewsEdited(() => this._overlayLabel.OutlineSize = (int)edge, true);
 
 			page.SystemNameChanged = value => this.GameLogChoicesEdited(choices => choices.SystemName = value);
 			page.SystemSizeChanged = size => this.LabelEdited(ref this._systemNameLabel.Font, MainForm.Resized(this._systemNameLabel.Font, size), this.SystemNameLabelFontChanged);
-			page.SystemFontClicked = () => this.PickFont(this._systemNameLabel.Font, font => this.LabelEdited(ref this._systemNameLabel.Font, font, this.SystemNameLabelFontChanged));
+			page.SystemFontClicked = () => this.PickFont(this._systemNameLabel.Font, "cc5da38f01", font => this.LabelEdited(ref this._systemNameLabel.Font, font, this.SystemNameLabelFontChanged));
 			page.SystemFontColorClicked = () => this.PickColor(this._systemNameLabel.Fore, color => this.LabelEdited(ref this._systemNameLabel.Fore, color, this.SystemNameLabelColorChanged));
 			page.SystemEdgeColorClicked = () => this.PickColor(this._systemNameLabel.Outline, color => this.LabelEdited(ref this._systemNameLabel.Outline, color, this.SystemNameLabelOutlineColorChanged));
 			page.SystemEdgeChanged = edge => this.LabelEdited(ref this._systemNameLabel.OutlineSize, (int)edge, this.SystemNameLabelOutlineSizeChanged);
 
 			page.LabelChanged = value => this.LabelEdited(ref this._clientLabel.Enabled, value, this.ClientLabelEnabledChanged);
 			page.LabelSizeChanged = size => this.LabelEdited(ref this._clientLabel.Font, MainForm.Resized(this._clientLabel.Font, size), this.ClientLabelFontChanged);
-			page.LabelFontClicked = () => this.PickFont(this._clientLabel.Font, font => this.LabelEdited(ref this._clientLabel.Font, font, this.ClientLabelFontChanged));
+			page.LabelFontClicked = () => this.PickFont(this._clientLabel.Font, "74341e3c27", font => this.LabelEdited(ref this._clientLabel.Font, font, this.ClientLabelFontChanged));
 			page.LabelFontColorClicked = () => this.PickColor(this._clientLabel.Fore, color => this.LabelEdited(ref this._clientLabel.Fore, color, this.ClientLabelColorChanged));
 			page.LabelEdgeColorClicked = () => this.PickColor(this._clientLabel.Outline, color => this.LabelEdited(ref this._clientLabel.Outline, color, this.ClientLabelOutlineColorChanged));
 			page.LabelEdgeChanged = edge => this.LabelEdited(ref this._clientLabel.OutlineSize, (int)edge, this.ClientLabelOutlineSizeChanged);
@@ -278,12 +278,13 @@ namespace EveOPreview.View
 			}
 		}
 
-		// An edit with its own path to the presenter (the labels' settings, the highlight's thickness): the value and its Action; the open
-		// Dummy shows the Label while its box is ticked
+		// An edit with its own path to the presenter (the labels' settings, the highlight's thickness): the value and its Action. The page
+		// shows it at once (a picked colour on its tile, a picked font's name on its button and its size on the Size slider), as the edits
+		// the presenter pushes back show (RefreshZoomSettings); the open Dummy shows the Label while its box is ticked (ShowDummyParts)
 		private void LabelEdited<T>(ref T field, T value, Action<T> changed)
 		{
 			field = value;
-			this.ShowDummyParts();
+			this.ShowPreviewsValues();
 			changed?.Invoke(value);
 		}
 
@@ -328,8 +329,11 @@ namespace EveOPreview.View
 			}
 		}
 
-		// The drawn Overlay font window over the window, on a font: OK hands the new font on
-		private void PickFont(Font current, Action<Font> chosen)
+		// The drawn Overlay font window over the window, on a font: OK hands the new font on. While it is open each pick shows on its row
+		// (row: the overlay row's key), the font's name on the row's font button and its size on the row's Size slider, through the window's
+		// ValueChanged (its Revert on any answer but OK raises it with the old font); nothing is saved before OK. The window's handler is
+		// taken off when it closes, and the rows show the kept values again unless OK hands a new font on
+		private void PickFont(Font current, string row, Action<Font> chosen)
 		{
 			string language = this._previewsSettingsCanvas.Language;
 			FontPickerTexts texts = new FontPickerTexts
@@ -351,11 +355,39 @@ namespace EveOPreview.View
 				(fallback.Name, fallback.Style, (int)Math.Round(fallback.SizeInPoints)), texts, out FontPickerBody body))
 			{
 				dialog.DialogCanvas.Language = language;
-				if (this.ShowPreviewsPicker(dialog) == System.Windows.Forms.DialogResult.OK)
+				FontPickerBody picker = body;
+				EventHandler showPick = (sender, e) => this.ShowFontPick(row, picker.Chosen);
+				picker.ValueChanged += showPick;
+				bool ok;
+				try
 				{
-					(string family, FontStyle style, int size) = body.Chosen;
+					ok = this.ShowPreviewsPicker(dialog) == System.Windows.Forms.DialogResult.OK;
+				}
+				finally
+				{
+					picker.ValueChanged -= showPick;
+				}
+
+				if (ok)
+				{
+					(string family, FontStyle style, int size) = picker.Chosen;
 					chosen(new Font(family, size, style, GraphicsUnit.Point));
 				}
+				else
+				{
+					this.ShowPreviewsValues();
+				}
+			}
+		}
+
+		// A font picked in the open Overlay font window, shown on its overlay row (Tab 1 and the wizard's Step 5) and raising nothing: its name
+		// on the row's font button, its size on the row's Size slider
+		private void ShowFontPick(string row, (string Family, FontStyle Style, int Size) pick)
+		{
+			foreach (PreviewsPage page in this.PreviewsSettingsPages.ToList())
+			{
+				page.SetFontName("btn@" + row, pick.Family);
+				page.SetSlider("sl@" + row, MainForm.LabelSizeMin, MainForm.LabelSizeMax, Math.Max(MainForm.LabelSizeMin, Math.Min(MainForm.LabelSizeMax, pick.Size)));
 			}
 		}
 

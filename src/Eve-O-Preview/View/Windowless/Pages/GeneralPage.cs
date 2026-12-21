@@ -110,6 +110,7 @@ namespace EveOPreview.View.Windowless.Pages
 		private partial void Bound()
 		{
 			KeyBoxElement[] boxes = { this._minimizeAllHotkeyKeyBox, this._refreshAllHotkeyKeyBox, this._hideAllPreviewsHotkeyKeyBox, this._toggleHotkeysHotkeyKeyBox };
+			ButtonElement[] keysButtons = { this._minimizeAllKeysButton, this._refreshAllKeysButton, this._hideAllPreviewsKeysButton, this._toggleHotkeysKeysButton };
 			ElementData line = GeneralPage.Data.View("page-dark-930-560-px").Elements.First(e => e.Key == "hk-err-row");
 			for (int i = 0; i < boxes.Length; i++)
 			{
@@ -119,6 +120,8 @@ namespace EveOPreview.View.Windowless.Pages
 				Element attached = PageFromData.Attach(this.Canvas, this.Built, line, "hk-list", "hk-row#" + i.ToString(System.Globalization.CultureInfo.InvariantCulture));
 				attached.Visible = false;
 				boxes[i].ScreenReaderName = this.LabelOf(list);
+				// its Keys… button by the title of the window it opens (D6), so a screen reader tells the four rows' buttons apart
+				keysButtons[i].ScreenReaderName = KeysWindow.TitleOf(list, null, this.Canvas.Language);
 				KeyRow row = new KeyRow(list, boxes[i], attached);
 				this._keys.Add(row);
 				boxes[i].Box.CaptureStarted += (sender, e) =>

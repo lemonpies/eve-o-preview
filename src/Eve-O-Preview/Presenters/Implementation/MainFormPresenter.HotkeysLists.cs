@@ -24,7 +24,9 @@ namespace EveOPreview.Presenters
 		private string _hotkeyListProfile;
 		private int _hotkeyListLoad;
 
-		// The list the open Keys… window edits (the keys another program holds are pushed to it as they change), or null while none is open
+		// The list the last Keys… window opened edits (the keys another program holds are pushed to it as they change), or null before the
+		// first opens. It stays set after the window closes: the view shows the window after OpenHotkeyList returns (on the next message-loop
+		// turn), and a push while no window is open changes nothing (MainForm.SetHotkeyListHeld)
 		private (ViewHotkeyList List, int GroupIndex)? _openHotkeyList;
 
 		// The player was told that the open editor went stale and it was asked to close: one message, not one per key typed into it
@@ -51,14 +53,7 @@ namespace EveOPreview.Presenters
 			this._hotkeyListLoad = this._configurationLoads;
 			this._hotkeyListStaleTold = false;
 			this._openHotkeyList = (list, groupIndex);
-			try
-			{
-				this.View.ShowHotkeyListEditor(list, groupIndex, this.HotkeyListOf(list, groupIndex) ?? new List<string>(), this.HeldKeysOf(list, groupIndex));
-			}
-			finally
-			{
-				this._openHotkeyList = null;
-			}
+			this.View.ShowHotkeyListEditor(list, groupIndex, this.HotkeyListOf(list, groupIndex) ?? new List<string>(), this.HeldKeysOf(list, groupIndex));
 		}
 
 		// The keys of a list another program holds (the tray notice names them; the Keys… window draws their rows, D13)
@@ -69,10 +64,11 @@ namespace EveOPreview.Presenters
 				.Where(key => this._clashedKeys.Contains(converter.ConvertToInvariantString(this._configuration.StringToKey(key)))).ToList();
 		}
 
-		// The open Keys… window learns of the keys another program took or let go
+		// The open Keys… window learns of the keys another program took or let go; a window gone stale (another profile or load) shows a
+		// list the configuration no longer holds, so it is told nothing
 		private void PushHotkeyListHeld()
 		{
-			if (this._openHotkeyList is (ViewHotkeyList list, int groupIndex))
+			if ((this._openHotkeyList is (ViewHotkeyList list, int groupIndex)) && !this.HotkeyListIsStale())
 			{
 				this.View.SetHotkeyListHeld(this.HeldKeysOf(list, groupIndex));
 			}
@@ -96,6 +92,9 @@ namespace EveOPreview.Presenters
 			this._configurationStorage.Save();
 			await this.RefreshAllHotkeys();
 			this.PushFirstHotkeysToView();
+			// Page 04 reads a group's keys (its Forward and Backward boxes, the groups list's key text) from the group headers, as after a box's
+			// own edit (SaveCycleGroupHotkey): pushed first, then the selected group's detail
+			this.PushCycleGroupHeadersToView();
 			this.PushSelectedCycleGroupDetail();
 		}
 
@@ -226,6 +225,9 @@ namespace EveOPreview.Presenters
 			this.View.SetRefreshAllHotkey(this.FirstHotkey(this._configuration.RefreshMinimizedClientsHotkeys));
 			this.View.SetToggleHideAllPreviewsHotkey(this.FirstHotkey(this._configuration.ToggleHideAllPreviewsHotkeys));
 			this.View.SetToggleHotkeysHotkey(this.FirstHotkey(this._configuration.ToggleHotkeysHotkeys));
+			// a new first key, or another profile's, takes or drops the held look by its own key (G30), as page 04's boxes do with their
+			// detail (PushSelectedCycleGroupDetail); the clash set changes only when Windows answers differently, so it is not waited for
+			this.PushGeneralHotkeysHeld();
 		}
 
 		// The list as the configuration holds it, or null when it holds none or the group is gone

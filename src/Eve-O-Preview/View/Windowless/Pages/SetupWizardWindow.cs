@@ -120,6 +120,8 @@ namespace EveOPreview.View.Windowless.Pages
 				dialog.DialogCanvas.ScaleChanged += (sender, e) => wizard.SizeAtNewScale();
 				// Esc asks as the close does; Enter acts on the focused element only (a step's text box or button), never ends the wizard
 				dialog.DialogCanvas.CancelAction = wizard.CloseAsked;
+				// Alt+F4 and the system menu's Close ask as Esc does, never ending the wizard unasked
+				dialog.SystemCloseAsked = wizard.CloseAsked;
 				dialog.DialogCanvas.AcceptAction = null;
 				wizard.SizeTo(language);
 				handedOver = true;

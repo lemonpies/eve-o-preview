@@ -185,6 +185,7 @@ namespace EveOPreview.View.Windowless.Pages
 		internal void SetFontName(string key, string name)
 		{
 			this.Canvas.SetNodeText(key, name ?? string.Empty);
+			this.NameFontButton(this.Find<ButtonElement>(key), name);
 		}
 
 		/// <summary>An element of the page by its id, as its kind.</summary>
@@ -255,6 +256,7 @@ namespace EveOPreview.View.Windowless.Pages
 			this.NameTiles(this._systemNameCheckBox, this._systemFontColorColorTile, this._systemEdgeColorColorTile);
 			this.NameTiles(this._labelCheckBox, this._labelFontColorColorTile, this._labelEdgeColorColorTile);
 			this._activeColorColorTile.ScreenReaderName = this._activeClientCheckBox.Text + " " + this.Row(PreviewsPage.ColorRow);
+			this.NameControls();
 
 			this.AttachPickedFile();
 			this._overwritePreviewsCheckBox.CheckedChanged += (sender, e) => this.ShowStates();
@@ -310,6 +312,46 @@ namespace EveOPreview.View.Windowless.Pages
 
 			this._pickedFile.Visible = picked;
 			this.ShowStates();
+		}
+
+		// The rows for the names of the controls named by a label beside them (README 6): Zoom, Direction, Edge thickness, Style, Font
+		private const string ZoomRow = "9b3cbed5c4";
+		private const string DirectionRow = "fd8e45bac7";
+		private const string EdgeThicknessRow = "ca1ce5aebd";
+		private const string StyleRow = "99a0efc6cf";
+		private const string FontRow = "b97c4d4cdd";
+
+		// The drop-downs, sliders and number boxes, named for a screen reader by the label beside them, an overlay row's by its component and
+		// its column (as NameTiles names the row's tiles); the font buttons by their component, their column and the font they show
+		private void NameControls()
+		{
+			this._shapeDropDown.ScreenReaderName = this.Row("ea5c1a20b7");
+			this._sizeSlider.ScreenReaderName = this.Row("b7152342a2");
+			this._opacitySlider.ScreenReaderName = this.Row("f0fa69f38b");
+			this._zoomFactorDropDown.ScreenReaderName = this.Row(PreviewsPage.ZoomRow);
+			this._zoomDirectionDropDown.ScreenReaderName = this.Row(PreviewsPage.DirectionRow);
+			foreach ((CheckBoxElement row, SliderElement size, NumberBoxElement edge, ButtonElement font) in new[]
+			{
+				(this._characterNameCheckBox, this._nameSizeSlider, this._nameEdgeNumberBox, this._nameFontButton),
+				(this._systemNameCheckBox, this._systemSizeSlider, this._systemEdgeNumberBox, this._systemFontButton),
+				(this._labelCheckBox, this._labelSizeSlider, this._labelEdgeNumberBox, this._labelFontButton),
+			})
+			{
+				size.ScreenReaderName = row.Text + " " + this.Row("b7152342a2");
+				edge.ScreenReaderName = row.Text + " " + this.Row(PreviewsPage.EdgeThicknessRow);
+				this.NameFontButton(font, font.Text);
+			}
+
+			this._markersSizeSlider.ScreenReaderName = this._statusMarkersCheckBox.Text + " " + this.Row("b7152342a2");
+			this._activeSizeSlider.ScreenReaderName = this._activeClientCheckBox.Text + " " + this.Row("b7152342a2");
+			this._activeStyleDropDown.ScreenReaderName = this._activeClientCheckBox.Text + " " + this.Row(PreviewsPage.StyleRow);
+		}
+
+		// A font button: its component (the row's box), its column and the font it shows, so the three rows' buttons are told apart
+		private void NameFontButton(ButtonElement font, string family)
+		{
+			CheckBoxElement row = font == this._nameFontButton ? this._characterNameCheckBox : font == this._systemFontButton ? this._systemNameCheckBox : this._labelCheckBox;
+			font.ScreenReaderName = row.Text + " " + this.Row(PreviewsPage.FontRow) + (string.IsNullOrEmpty(family) ? string.Empty : " " + family);
 		}
 
 		// An overlay row's two colour tiles, named by the row's component and their column (as LoginScreensWindow names its boxes)

@@ -32,6 +32,15 @@ namespace EveOPreview.View
 			}
 		}
 
+		// A double-click with the left button opens the settings window (TR25); a right double-click is two menu opens, never a restore
+		private void NotifyIconMouseDoubleClick(object sender, MouseEventArgs e)
+		{
+			if (e.Button == MouseButtons.Left)
+			{
+				this.RestoreMainForm_Handler(sender, e);
+			}
+		}
+
 		// The menu as it stands now: its ticks read when it opens, in the window's theme, at the window's scale
 		private void OpenTrayMenu(Point cursor)
 		{

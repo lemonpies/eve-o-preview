@@ -24,8 +24,8 @@ namespace EveOPreview.Presenters
 			this.View.SetProfiles(names, this._configurationStorage.ActiveProfileName);
 			this.View.IconName = this._configuration.IconName;
 			this.PushProfileDetails(names);
-			// the icon picked for a profile that is not the active one is saved in its file. Wired where the page's data is pushed (Activate,
-			// and each time the page is opened), before the page can be used
+			// the icon picked for a profile that is not the active one is saved in its file, the active one's with the configuration. Wired where
+			// the page's data is pushed (Activate, and each time the page is opened), before the page can be used
 			this.View.ProfileIconChanged = this.UserEdit<string, string>(this.SaveProfileIcon);
 			this.SelectProfile(this.View.SelectedProfileName ?? this._configurationStorage.ActiveProfileName);
 			this.View.SetStorageDetails(
@@ -191,13 +191,21 @@ namespace EveOPreview.Presenters
 			this.View.SetProfileDetails(icons, hotkeys);
 		}
 
-		// the icon the settings card picked for a profile that is not the active one goes into that profile's file (the active one's is the live
-		// IconName setting, saved with the configuration). The list shows what the files hold afterwards, whether it was saved or not
-		private void SaveProfileIcon(string profileName, string iconName)
+		// the icon the settings card picked for a profile that is not the active one goes into that profile's file. The active one's is the live
+		// IconName setting: saved with the configuration alone, as a box of the page saves its own setting, not by the save of the whole window's
+		// settings (which could ask the login screen question first, or push the window's values back). The list shows what the files hold
+		// afterwards, whether it was saved or not
+		private async void SaveProfileIcon(string profileName, string iconName)
 		{
-			if (string.IsNullOrEmpty(profileName) || string.IsNullOrEmpty(iconName)
-				|| string.Equals(profileName, this._configurationStorage.ActiveProfileName, StringComparison.OrdinalIgnoreCase))
+			if (string.IsNullOrEmpty(profileName) || string.IsNullOrEmpty(iconName))
 			{
+				return;
+			}
+
+			if (string.Equals(profileName, this._configurationStorage.ActiveProfileName, StringComparison.OrdinalIgnoreCase))
+			{
+				this._configuration.IconName = iconName;
+				await this._mediator.Send(new EveOPreview.Mediator.Messages.SaveConfiguration());
 				return;
 			}
 
@@ -317,7 +325,8 @@ namespace EveOPreview.Presenters
 			this.SyncProfileHotkeys();
 			if (!this.SaveAndSwitchProfile(name))
 			{
-				this.View.ShowMessage(MainFormPresenter.ProfileHotkeyText("SwitchFailed", "Could not switch to profile \"{0}\".", name));
+				// the page's drawn message of a switch that failed (06-12), as Activate's
+				this.View.ShowProfilesMessage(ProfilesMessage.NotActivated, name);
 				this.RefreshProfilesView();
 				this.View.SelectProfileInList(name);
 				return;

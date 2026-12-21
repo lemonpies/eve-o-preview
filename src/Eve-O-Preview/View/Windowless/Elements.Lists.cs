@@ -442,7 +442,13 @@ namespace EveOPreview.View.Windowless
 
 		public override ElementKind Kind => ElementKind.ListRow;
 
-		public override bool TakesPointer => true;
+		public override bool TakesPointer => !this.ReadOnly;
+
+		/// <summary>
+		/// A row that is text to read only (08's EULA bullets, .elist's li, in no list and acting on nothing): it takes no pointer, so no hover
+		/// or press fill lights it, as the page draws none
+		/// </summary>
+		public bool ReadOnly { get; set; }
 
 		/// <summary>The alternate row colour (the mock-up marks which rows have it).</summary>
 		public bool Alternate { get; set; }
@@ -759,6 +765,13 @@ namespace EveOPreview.View.Windowless
 			this.Invalidate();
 		}
 
+		/// <summary>
+		/// Whether an arrow key on the closed list opens it on its item, the arrows then moving the highlight and Enter, Space or a click
+		/// choosing, instead of choosing the next item at once: a list whose every choice builds the window again (07's Language) takes it,
+		/// so the keyboard can step through its items before one is chosen. Off: an arrow chooses at once, as the browser's closed list does
+		/// </summary>
+		public bool ArrowOpensList { get; set; }
+
 		/// <summary>Chooses an item and closes the list.</summary>
 		public void Choose(int index)
 		{
@@ -774,6 +787,13 @@ namespace EveOPreview.View.Windowless
 			if (this._items.Count == 0)
 			{
 				return false;
+			}
+
+			// A list whose choice builds the window again opens on an arrow instead of choosing (ArrowOpensList)
+			if (!this.IsOpen && this.ArrowOpensList)
+			{
+				this.Open();
+				return true;
 			}
 
 			int current = this.IsOpen ? this._popup.Highlighted : this._selected;

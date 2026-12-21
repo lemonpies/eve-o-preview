@@ -97,6 +97,10 @@ namespace EveOPreview.View
 
 		public void SetProfileDetails(IReadOnlyDictionary<string, string> icons, IReadOnlyDictionary<string, Keys> hotkeys)
 		{
+			// The icons the profiles' files hold now replace every one kept: a pick whose save failed, a profile deleted or renamed (and one
+			// made later under its old name) or a file edited outside keeps no colour its file doesn't name. A profile the presenter sent none
+			// for is read from its file again at the next fill (ProfileIconOf)
+			this._profileIcons.Clear();
 			foreach (KeyValuePair<string, string> pair in icons ?? new Dictionary<string, string>())
 			{
 				this.SetProfileIcon(pair.Key, pair.Value);
@@ -205,6 +209,14 @@ namespace EveOPreview.View
 			{
 				// 06-15b's {2}: the use's drawn name, its row with its argument (the Q8, A)
 				args = new[] { args[0], args[1], ProfilesPage.Row(args[2], language, args.Skip(3).ToArray()) };
+			}
+
+			// The window hidden in the tray (a switch from the tray menu that failed): no modal over a window nobody sees, which would stand
+			// alone on the desktop or behind it; the tray's balloon says it, as a profile hotkey's failed switch does (ShowNotice)
+			if (!this.Visible && this.NotifyIcon != null && this.NotifyIcon.Visible)
+			{
+				this.ShowNotice(ProfilesPage.Row(text, language, args));
+				return;
 			}
 
 			EngineMessages.Show(EngineMessages.BuildMessage(ProfilesPage.Row(title, language), ProfilesPage.Row(text, language, args),
@@ -340,7 +352,7 @@ namespace EveOPreview.View
 			});
 		}
 
-		// The icon box edits the selected profile: the live IconName for the active profile (saved with the configuration, as every setting),
+		// The icon box edits the selected profile: the live IconName for the active profile (the presenter saves it with the configuration),
 		// that profile's file for another one (through the presenter)
 		private void ProfileIconPicked(string name, int row)
 		{
@@ -352,11 +364,12 @@ namespace EveOPreview.View
 
 			if (string.Equals(name, this._activeProfileName, StringComparison.OrdinalIgnoreCase))
 			{
+				// The live icon, saved by the presenter on its own (the pick names the active profile: MainFormPresenter.SaveProfileIcon)
 				this.IconName = iconId;
-				this.OptionChanged_Handler(this, EventArgs.Empty);
 				// The list's colour square and the icon box show the pick at once, whatever the save pushed back meanwhile
 				this.SetProfileIcon(name, iconId);
 				this.ShowProfiles();
+				this.ProfileIconChanged?.Invoke(name, iconId);
 				return;
 			}
 

@@ -154,10 +154,17 @@ namespace EveOPreview.Presenters
 			await this._mediator.Send(new SaveConfiguration());
 		}
 
-		// The hide box: the window only. The feature, its hotkeys and its box stay as they are
+		// The hide box: the window only. The feature, its hotkeys and its box stay as they are. Shown while the feature is on and the button was
+		// never placed (switched on from Off to Hotkey only, where the card shows no slot, then to On), it goes onto the card's spawn slot, as
+		// a switch from Off to On puts it there (SaveDotlanButtonEnabled)
 		private async void SaveDotlanButtonHidden(bool hidden)
 		{
 			this._configuration.DotlanButtonHidden = hidden;
+			if (!hidden && this._configuration.DotlanButtonEnabled && (this._configuration.DotlanButtonLocation == IntelButtonPlacement.Unplaced))
+			{
+				this._configuration.DotlanButtonLocation = this.View.DotlanButtonResetPlace(this._configuration.DotlanButtonScalePercent) ?? IntelButtonPlacement.Unplaced;
+			}
+
 			this.ShowDotlanButton();
 			await this._mediator.Send(new SaveConfiguration());
 		}
