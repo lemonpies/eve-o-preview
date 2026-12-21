@@ -87,7 +87,7 @@ namespace EveOPreview.View.Windowless
 	/// elements while its template stays (the keyboard focus and a tick stay); a row that changes template is built again with its controls'
 	/// state (ticks, texts and carets, keys, choices) and focus carried over
 	/// </summary>
-	public sealed class TableRows
+	public sealed partial class TableRows
 	{
 		// A runtime row's place in its parent's reading order: after every recorded element (Element.DocumentIndex)
 		private const int RowsReadAfter = 1000000;
@@ -109,6 +109,9 @@ namespace EveOPreview.View.Windowless
 
 			// Each cell's nodes, in column order (Cell)
 			public List<HashSet<string>> Cells = new List<HashSet<string>>();
+
+			// The row's name labels (a text node of the class tx) with the room their box keeps at its right end (WidenNames), set at each Compose
+			public List<(LabelElement Label, float Inset)> Names = new List<(LabelElement Label, float Inset)>();
 		}
 
 		internal TableRows(ViewStates states, string frame, string place)
@@ -297,9 +300,17 @@ namespace EveOPreview.View.Windowless
 				made.Row.Index = i;
 				links[made.Row] = new LayoutLink { Node = copy.Name };
 				Dictionary<string, ElementData> byName = copy.Descendants().ToDictionary(d => d.Name, StringComparer.Ordinal);
+				// a copy's nodes hold no parent: the box a name stands in is found from the copy's children
+				Dictionary<ElementData, ElementData> boxOf = copy.Descendants().SelectMany(d => d.Children.Select(c => (Child: c, Box: d))).ToDictionary(p => p.Child, p => p.Box);
+				made.Names.Clear();
 				foreach ((Element element, string node) in made.Parts)
 				{
 					links[element] = PageFromData.Link(byName[node]);
+					ElementData data = byName[node];
+					if (element is LabelElement label && data.Text != null && PageFromData.HasClass(data, "tx") && boxOf.TryGetValue(data, out ElementData box))
+					{
+						made.Names.Add((label, box.PadAt(1) + box.BorderAt(1)));
+					}
 				}
 
 				this.GiveTexts(row, copy, made);
@@ -792,6 +803,7 @@ namespace EveOPreview.View.Windowless
 		// The selected row scrolled into view once the pass placed it
 		private void CanvasLaidOut(object sender, EventArgs e)
 		{
+			this.WidenNames();
 			if (!this._reveal || this._selected == null || !this._made.TryGetValue(this._selected, out Made made))
 			{
 				return;

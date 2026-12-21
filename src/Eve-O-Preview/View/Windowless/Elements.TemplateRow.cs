@@ -126,7 +126,7 @@ namespace EveOPreview.View.Windowless
 
 		protected override void BoundsChanged()
 		{
-			List<(Element Part, RectangleF Box, ElementData Row)> placed = new List<(Element Part, RectangleF Box, ElementData Row)>();
+			List<(Element Part, RectangleF Box, ElementData Row, ElementData Data)> placed = new List<(Element Part, RectangleF Box, ElementData Row, ElementData Data)>();
 			foreach ((Element part, RowTemplatePart template) in this._parts)
 			{
 				// Each part where the row's own variant draws it, else where the drawn row its data is from draws it
@@ -134,16 +134,17 @@ namespace EveOPreview.View.Windowless
 				ElementData row = own != null ? this._template.Variants[this._variant] : template.Row;
 				RectangleF drawn = row.Box;
 				float grown = this.Bounds.Width - drawn.Width;
-				RectangleF box = (own ?? template.Data).Box;
+				ElementData data = own ?? template.Data;
+				RectangleF box = data.Box;
 				float left = box.X - drawn.X;
-				// a filled pill (a label the record fills: 04's .cbadge) keeps its drawn width at its side, as a box does; another text
-				// stretches with the row (the pill grew by the gutter's width in a list without one)
+				// a filled pill (a label the record fills: 04's .cbadge) keeps its drawn width at its side, as a box does, and takes the room a
+				// longer count needs (PillWidth); another text stretches with the row (the pill grew by the gutter's width in a list without one)
 				bool text = TemplateRowElement.Grows(template);
 				bool right = !text && box.X + (box.Width / 2f) > drawn.X + (drawn.Width / 2f);
-				float x = right ? this.Bounds.Right - (drawn.Right - box.X) : this.Bounds.X + left;
-				float width = text ? Math.Max(0f, box.Width + grown) : box.Width;
+				float width = text ? Math.Max(0f, box.Width + grown) : this.PillWidth(part, data, box.Width);
+				float x = right ? this.Bounds.Right - (drawn.Right - box.X) - (width - box.Width) : this.Bounds.X + left;
 				part.Bounds = new RectangleF(x, this.Bounds.Y + (box.Y - drawn.Y), width, box.Height);
-				placed.Add((part, box, row));
+				placed.Add((part, box, row, data));
 			}
 
 			this.WidenCutTexts(placed);
@@ -155,12 +156,30 @@ namespace EveOPreview.View.Windowless
 			return template.Data.Text != null && template.Data.Kind != nameof(ElementKind.Button) && !template.Data.Tokens.ContainsKey("fill");
 		}
 
-		// A text the page gave a part (user data: a key of the player's) that its drawn width cuts takes the room up to the nearest part shown on
-		// its right on its line, the drawn gap kept, else up to the row's inside (its right padding and border), so it is cut only where the row
-		// ends (in place of the Keys… window's own widening). A recorded text keeps its drawn bounds
-		private void WidenCutTexts(List<(Element Part, RectangleF Box, ElementData Row)> placed)
+		// A filled pill that shows a text the page gave on one line (04's count) is as wide as that text and the pill's own padding need, never
+		// narrower than drawn: a count of two or three digits is no longer cut to "2…" in the room of one
+		private float PillWidth(Element part, ElementData data, float drawn)
 		{
-			foreach ((Element part, RectangleF box, ElementData row) in placed)
+			if (!(part is LabelElement { UserData: true, Wrap: false } label) || string.IsNullOrEmpty(label.Text))
+			{
+				return drawn;
+			}
+
+			Canvas canvas = label.Canvas;
+			float scale = canvas?.EngineScale ?? 1f;
+			string language = canvas?.Language ?? this._language ?? EngineFonts.CurrentLanguage;
+			float text = MockupText.Width(label.Text, EngineFonts.Get(label.Font, scale, language), label.LetterSpacing * scale) / scale;
+			return Math.Max(drawn, text + data.PadAt(1) + data.PadAt(3) + data.BorderAt(1) + data.BorderAt(3));
+		}
+
+		// A text the page gave a part (user data: a name, a key of the player's) that its drawn width cuts takes the room up to the nearest part
+		// shown on its right on its line, the row's gap between them kept (the drawn gap, where it is less: the sample's own words leave
+		// a wide one before a pill), else up to the row's inside (its right padding and border), so it is cut only where the row ends (in place
+		// of the Keys… window's own widening). A part that follows the text inside a growing box of its own (04's star, after the group's name) keeps its
+		// gap to the text and moves along with its end. A recorded text keeps its drawn bounds
+		private void WidenCutTexts(List<(Element Part, RectangleF Box, ElementData Row, ElementData Data)> placed)
+		{
+			foreach ((Element part, RectangleF box, ElementData row, ElementData data) in placed)
 			{
 				if (!(part is LabelElement { UserData: true } label) || !part.Visible || !TemplateRowElement.Grows(this._parts.First(p => ReferenceEquals(p.Part, part)).Data) || !label.IsCut)
 				{
@@ -168,19 +187,64 @@ namespace EveOPreview.View.Windowless
 				}
 
 				float room = this.Bounds.Right - (row.PadAt(1) + row.BorderAt(1));
-				foreach ((Element other, RectangleF otherBox, ElementData _) in placed)
+				List<(Element Part, float Gap)> followers = new List<(Element Part, float Gap)>();
+				foreach ((Element other, RectangleF otherBox, ElementData _, ElementData otherData) in placed)
 				{
-					if (!ReferenceEquals(other, part) && other.Visible && otherBox.X >= box.Right && otherBox.Top < box.Bottom && otherBox.Bottom > box.Top)
+					if (ReferenceEquals(other, part) || !other.Visible || otherBox.X < box.Right || otherBox.Top >= box.Bottom || otherBox.Bottom <= box.Top)
 					{
-						room = Math.Min(room, other.Bounds.Left - (otherBox.X - box.Right));
+						continue;
+					}
+
+					float gap = Math.Max(0f, Math.Min(otherBox.X - box.Right, TemplateRowElement.GapBetween(data, otherData)));
+					if (TemplateRowElement.Follows(data, otherData))
+					{
+						followers.Add((other, gap));
+					}
+					else
+					{
+						room = Math.Min(room, other.Bounds.Left - gap);
 					}
 				}
 
 				RectangleF bounds = part.Bounds;
-				if (room - bounds.X > bounds.Width)
+				float behind = followers.Sum(f => f.Gap + f.Part.Bounds.Width);
+				float width = room - behind - bounds.X;
+				if (width <= bounds.Width)
 				{
-					part.Bounds = new RectangleF(bounds.X, bounds.Y, room - bounds.X, bounds.Height);
+					continue;
 				}
+
+				part.Bounds = new RectangleF(bounds.X, bounds.Y, width, bounds.Height);
+				float end = bounds.X + width;
+				foreach ((Element follower, float gap) in followers.OrderBy(f => f.Part.Bounds.X))
+				{
+					RectangleF at = follower.Bounds;
+					follower.Bounds = new RectangleF(end + gap, at.Y, at.Width, at.Height);
+					end = follower.Bounds.Right;
+				}
+			}
+		}
+
+		// Whether a part stands after the text in a box that grows with the row and holds them both (the star of 04's group row, in the name's
+		// box): its place is the text's end, not the row's edge
+		private static bool Follows(ElementData text, ElementData part)
+		{
+			return text.Parent != null && text.Parent.Grow > 0f && TemplateRowElement.Ancestors(part).Contains(text.Parent);
+		}
+
+		// The gap the nearest row both parts stand in puts between its items (CSS gap), or no limit where none is drawn
+		private static float GapBetween(ElementData first, ElementData second)
+		{
+			HashSet<ElementData> above = new HashSet<ElementData>(TemplateRowElement.Ancestors(first));
+			ElementData both = TemplateRowElement.Ancestors(second).FirstOrDefault(above.Contains);
+			return both?.Gap?[1] ?? float.MaxValue;
+		}
+
+		private static IEnumerable<ElementData> Ancestors(ElementData data)
+		{
+			for (ElementData walk = data.Parent; walk != null; walk = walk.Parent)
+			{
+				yield return walk;
 			}
 		}
 
