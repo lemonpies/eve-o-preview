@@ -17,8 +17,8 @@ namespace EveOPreview.View.Windowless.Pages
 		private static readonly (string NameRow, string DrawnRow, string Icon, string Picture)[] Undrawn =
 		{
 			("31c2c85cef", "f040e709aa", null, nameof(PictureName.CcpEcm)),
-			("553e29a5fd", "dd139a3416", nameof(IconName.MarkerFleetWarp), null),
-			("94e315662b", "dd139a3416", nameof(IconName.MarkerFleetRegroup), null),
+			("553e29a5fd", "b6e617b212", nameof(IconName.MarkerFleetWarp), null),
+			("94e315662b", "b6e617b212", nameof(IconName.MarkerFleetRegroup), null),
 		};
 
 		// The row of a status no drawing draws, in a view: a copy of the drawn row it is shown in, with the status's own symbol; null for any

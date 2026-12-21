@@ -2,7 +2,7 @@
  "format": 1,
  "page": "07-setup-page-row-states",
  "source": "07-setup-page-row-states.html",
- "sha256": "4f5c6f7806e06083e47cc6398d40d07a0a3f60722fd41576eba5033bfe9e7e29",
+ "sha256": "2eec5d4eda99ffa6a2cd2fab8263c5bcbf733c0152753ce42c622596a7a583a2",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -1090,27 +1090,27 @@
           }
          },
          {
-          "name": "span:d5d0c6e76b",
-          "id": "span:d5d0c6e76b",
+          "name": "span:74b4b669fd",
+          "id": "span:74b4b669fd",
           "kind": "Label",
           "layout": "text",
-          "box": [179.52, 36.27, 125.28, 12.27],
+          "box": [179.52, 36.27, 81, 12.27],
           "pw": [0, 0, 0, 0],
           "ph": [0, 0, 0, 0],
           "tokens": {
            "text": "SetupDiagMetaText"
           },
           "text": {
-           "key": "d5d0c6e76b",
-           "src": "Debug mode: {1}Off (no logs){/1}",
-           "en": "Debug mode: Off (no logs)",
+           "key": "74b4b669fd",
+           "src": "Debug mode: {1}Off{/1}",
+           "en": "Debug mode: Off",
            "sample": false,
            "role": "Small",
            "lineHeight": 12.27,
            "lines": [
-            [179.52, 36.27, 304.8, 48.27]
+            [179.52, 36.27, 260.52, 48.27]
            ],
-           "maxContent": 125.28,
+           "maxContent": 81,
            "ellipsis": false,
            "whiteSpace": "normal",
            "align": "start",
@@ -1122,7 +1122,7 @@
             "weight": 400,
             "family": "Microsoft Sans Serif"
            },
-           "locale": "Windowless.t.d5d0c6e76b",
+           "locale": "Windowless.t.74b4b669fd",
            "anchor": "left"
           },
           "growth": "right",
@@ -1132,7 +1132,7 @@
             "id": "b#1",
             "kind": "Box",
             "layout": "leaf",
-            "box": [246.28, 36.27, 58.52, 12],
+            "box": [246.28, 36.27, 14.23, 12],
             "pw": [0, 0, 0, 0],
             "ph": [0, 0, 0, 0],
             "inline": true,
@@ -1922,7 +1922,7 @@
            "whiteSpace": "normal",
            "align": "start",
            "flex": false,
-           "runs": ["b#0"],
+           "runs": ["b"],
            "slots": [
             {
              "slot": 0,
@@ -1942,8 +1942,8 @@
           "growth": "right",
           "children": [
            {
-            "name": "b#0",
-            "id": "b#0",
+            "name": "b",
+            "id": "b",
             "kind": "Box",
             "layout": "leaf",
             "box": [65.17, 36.27, 85.34, 12],
@@ -1999,7 +1999,7 @@
            "whiteSpace": "normal",
            "align": "start",
            "flex": false,
-           "runs": ["b#1"],
+           "runs": ["dbg-on"],
            "mode": "line",
            "font": {
             "px": 10.67,
@@ -2012,16 +2012,18 @@
           "growth": "right",
           "children": [
            {
-            "name": "b#1",
-            "id": "b#1",
+            "name": "dbg-on",
+            "id": "dbg-on",
             "kind": "Box",
             "layout": "leaf",
             "box": [246.28, 36.27, 75.59, 12],
             "pw": [0, 0, 0, 0],
             "ph": [0, 0, 0, 0],
+            "row": ".diag-meta .dbg-on",
+            "cls": "dbg-on",
             "inline": true,
             "tokens": {
-             "text": "InputText"
+             "text": "SetupDiagMetaDbgOnText"
             },
             "runRole": "SmallBold"
            }
@@ -3917,46 +3919,6 @@
                      "anchor": "left"
                     },
                     "growth": "right"
-                   },
-                   {
-                    "name": "chdr-meta:25232997ae",
-                    "id": "chdr-meta:25232997ae",
-                    "kind": "Label",
-                    "layout": "text",
-                    "box": [428.61, 95.36, 95.39, 12.27],
-                    "pw": [94.0, 0.0, 0.0, 0.0],
-                    "ph": [0.0, 0.0, 0.0, 0.0],
-                    "row": ".chdr-meta",
-                    "cls": "chdr-meta",
-                    "tokens": {
-                     "text": "HeaderMeta"
-                    },
-                    "text": {
-                     "key": "25232997ae",
-                     "src": "Wizards & migration",
-                     "en": "Wizards & migration",
-                     "sample": false,
-                     "role": "Small",
-                     "lineHeight": 12.27,
-                     "lines": [
-                      [428.61, 95.36, 524, 107.36]
-                     ],
-                     "maxContent": 95.39,
-                     "ellipsis": false,
-                     "whiteSpace": "nowrap",
-                     "align": "start",
-                     "flex": false,
-                     "runs": [],
-                     "mode": "line",
-                     "font": {
-                      "px": 10.67,
-                      "weight": 400,
-                      "family": "Microsoft Sans Serif"
-                     },
-                     "locale": "Windowless.t.25232997ae",
-                     "anchor": "right"
-                    },
-                    "growth": "right"
                    }
                   ]
                  },
@@ -4567,46 +4529,6 @@
                      },
                      "locale": "Windowless.t.2afe61e8b0",
                      "anchor": "left"
-                    },
-                    "growth": "right"
-                   },
-                   {
-                    "name": "chdr-meta:4be1818283",
-                    "id": "chdr-meta:4be1818283",
-                    "kind": "Label",
-                    "layout": "text",
-                    "box": [778.72, 95.36, 131.28, 12.27],
-                    "pw": [94.0, 0.0, 0.0, 0.0],
-                    "ph": [0.0, 0.0, 0.0, 0.0],
-                    "row": ".chdr-meta",
-                    "cls": "chdr-meta",
-                    "tokens": {
-                     "text": "HeaderMeta"
-                    },
-                    "text": {
-                     "key": "4be1818283",
-                     "src": "App & EVE window settings",
-                     "en": "App & EVE window settings",
-                     "sample": false,
-                     "role": "Small",
-                     "lineHeight": 12.27,
-                     "lines": [
-                      [778.72, 95.36, 910, 107.36]
-                     ],
-                     "maxContent": 131.28,
-                     "ellipsis": false,
-                     "whiteSpace": "nowrap",
-                     "align": "start",
-                     "flex": false,
-                     "runs": [],
-                     "mode": "line",
-                     "font": {
-                      "px": 10.67,
-                      "weight": 400,
-                      "family": "Microsoft Sans Serif"
-                     },
-                     "locale": "Windowless.t.4be1818283",
-                     "anchor": "right"
                     },
                     "growth": "right"
                    }
@@ -5311,46 +5233,6 @@
                      "anchor": "left"
                     },
                     "growth": "right"
-                   },
-                   {
-                    "name": "chdr-meta:2d5e9f09fe",
-                    "id": "chdr-meta:2d5e9f09fe",
-                    "kind": "Label",
-                    "layout": "text",
-                    "box": [767.27, 258.89, 142.73, 12.27],
-                    "pw": [94.0, 0.0, 0.0, 0.0],
-                    "ph": [0.0, 0.0, 0.0, 0.0],
-                    "row": ".chdr-meta",
-                    "cls": "chdr-meta",
-                    "tokens": {
-                     "text": "HeaderMeta"
-                    },
-                    "text": {
-                     "key": "2d5e9f09fe",
-                     "src": "Applies to EVE client windows",
-                     "en": "Applies to EVE client windows",
-                     "sample": false,
-                     "role": "Small",
-                     "lineHeight": 12.27,
-                     "lines": [
-                      [767.27, 258.89, 910, 270.89]
-                     ],
-                     "maxContent": 142.73,
-                     "ellipsis": false,
-                     "whiteSpace": "nowrap",
-                     "align": "start",
-                     "flex": false,
-                     "runs": [],
-                     "mode": "line",
-                     "font": {
-                      "px": 10.67,
-                      "weight": 400,
-                      "family": "Microsoft Sans Serif"
-                     },
-                     "locale": "Windowless.t.2d5e9f09fe",
-                     "anchor": "right"
-                    },
-                    "growth": "right"
                    }
                   ]
                  },
@@ -5760,46 +5642,6 @@
                  "anchor": "left"
                 },
                 "growth": "right"
-               },
-               {
-                "name": "chdr-meta:f9ba44775d",
-                "id": "chdr-meta:f9ba44775d",
-                "kind": "Label",
-                "layout": "text",
-                "box": [731.86, 358.59, 178.14, 12.27],
-                "pw": [94.0, 0.0, 0.0, 0.0],
-                "ph": [0.0, 0.0, 0.0, 0.0],
-                "row": ".chdr-meta",
-                "cls": "chdr-meta",
-                "tokens": {
-                 "text": "HeaderMeta"
-                },
-                "text": {
-                 "key": "f9ba44775d",
-                 "src": "Storage, debug logs & diagnostics zip",
-                 "en": "Storage, debug logs & diagnostics zip",
-                 "sample": false,
-                 "role": "Small",
-                 "lineHeight": 12.27,
-                 "lines": [
-                  [731.86, 358.59, 910, 370.59]
-                 ],
-                 "maxContent": 178.14,
-                 "ellipsis": false,
-                 "whiteSpace": "nowrap",
-                 "align": "start",
-                 "flex": false,
-                 "runs": [],
-                 "mode": "line",
-                 "font": {
-                  "px": 10.67,
-                  "weight": 400,
-                  "family": "Microsoft Sans Serif"
-                 },
-                 "locale": "Windowless.t.f9ba44775d",
-                 "anchor": "right"
-                },
-                "growth": "right"
                }
               ]
              },
@@ -5911,7 +5753,7 @@
                      "whiteSpace": "normal",
                      "align": "start",
                      "flex": false,
-                     "runs": ["b#0"],
+                     "runs": ["b"],
                      "slots": [
                       {
                        "slot": 0,
@@ -5931,8 +5773,8 @@
                     "growth": "right",
                     "children": [
                      {
-                      "name": "b#0",
-                      "id": "b#0",
+                      "name": "b",
+                      "id": "b",
                       "kind": "Box",
                       "layout": "leaf",
                       "box": [189.17, 398.39, 85.34, 12],
@@ -5988,7 +5830,7 @@
                      "whiteSpace": "normal",
                      "align": "start",
                      "flex": false,
-                     "runs": ["b#1"],
+                     "runs": ["dbg-on"],
                      "slots": [
                       {
                        "slot": 0,
@@ -6023,16 +5865,18 @@
                     "growth": "right",
                     "children": [
                      {
-                      "name": "b#1",
-                      "id": "b#1",
+                      "name": "dbg-on",
+                      "id": "dbg-on",
                       "kind": "Box",
                       "layout": "leaf",
                       "box": [370.28, 398.39, 97.98, 12],
                       "pw": [0.0, 0.0, 0.0, 0],
                       "ph": [0.0, 0.0, 0.0, 0],
+                      "row": ".diag-meta .dbg-on",
+                      "cls": "dbg-on",
                       "inline": true,
                       "tokens": {
-                       "text": "InputText"
+                       "text": "SetupDiagMetaDbgOnText"
                       },
                       "runRole": "SmallBold"
                      }
@@ -7402,46 +7246,6 @@
                      "anchor": "left"
                     },
                     "growth": "right"
-                   },
-                   {
-                    "name": "chdr-meta:25232997ae",
-                    "id": "chdr-meta:25232997ae",
-                    "kind": "Label",
-                    "layout": "text",
-                    "box": [428.61, 95.36, 95.39, 12.27],
-                    "pw": [94.0, 0.0, 0.0, 0.0],
-                    "ph": [0.0, 0.0, 0.0, 0.0],
-                    "row": ".chdr-meta",
-                    "cls": "chdr-meta",
-                    "tokens": {
-                     "text": "HeaderMeta"
-                    },
-                    "text": {
-                     "key": "25232997ae",
-                     "src": "Wizards & migration",
-                     "en": "Wizards & migration",
-                     "sample": false,
-                     "role": "Small",
-                     "lineHeight": 12.27,
-                     "lines": [
-                      [428.61, 95.36, 524, 107.36]
-                     ],
-                     "maxContent": 95.39,
-                     "ellipsis": false,
-                     "whiteSpace": "nowrap",
-                     "align": "start",
-                     "flex": false,
-                     "runs": [],
-                     "mode": "line",
-                     "font": {
-                      "px": 10.67,
-                      "weight": 400,
-                      "family": "Microsoft Sans Serif"
-                     },
-                     "locale": "Windowless.t.25232997ae",
-                     "anchor": "right"
-                    },
-                    "growth": "right"
                    }
                   ]
                  },
@@ -8052,46 +7856,6 @@
                      },
                      "locale": "Windowless.t.2afe61e8b0",
                      "anchor": "left"
-                    },
-                    "growth": "right"
-                   },
-                   {
-                    "name": "chdr-meta:4be1818283",
-                    "id": "chdr-meta:4be1818283",
-                    "kind": "Label",
-                    "layout": "text",
-                    "box": [778.72, 95.36, 131.28, 12.27],
-                    "pw": [94.0, 0.0, 0.0, 0.0],
-                    "ph": [0.0, 0.0, 0.0, 0.0],
-                    "row": ".chdr-meta",
-                    "cls": "chdr-meta",
-                    "tokens": {
-                     "text": "HeaderMeta"
-                    },
-                    "text": {
-                     "key": "4be1818283",
-                     "src": "App & EVE window settings",
-                     "en": "App & EVE window settings",
-                     "sample": false,
-                     "role": "Small",
-                     "lineHeight": 12.27,
-                     "lines": [
-                      [778.72, 95.36, 910, 107.36]
-                     ],
-                     "maxContent": 131.28,
-                     "ellipsis": false,
-                     "whiteSpace": "nowrap",
-                     "align": "start",
-                     "flex": false,
-                     "runs": [],
-                     "mode": "line",
-                     "font": {
-                      "px": 10.67,
-                      "weight": 400,
-                      "family": "Microsoft Sans Serif"
-                     },
-                     "locale": "Windowless.t.4be1818283",
-                     "anchor": "right"
                     },
                     "growth": "right"
                    }
@@ -8796,46 +8560,6 @@
                      "anchor": "left"
                     },
                     "growth": "right"
-                   },
-                   {
-                    "name": "chdr-meta:2d5e9f09fe",
-                    "id": "chdr-meta:2d5e9f09fe",
-                    "kind": "Label",
-                    "layout": "text",
-                    "box": [767.27, 258.89, 142.73, 12.27],
-                    "pw": [94.0, 0.0, 0.0, 0.0],
-                    "ph": [0.0, 0.0, 0.0, 0.0],
-                    "row": ".chdr-meta",
-                    "cls": "chdr-meta",
-                    "tokens": {
-                     "text": "HeaderMeta"
-                    },
-                    "text": {
-                     "key": "2d5e9f09fe",
-                     "src": "Applies to EVE client windows",
-                     "en": "Applies to EVE client windows",
-                     "sample": false,
-                     "role": "Small",
-                     "lineHeight": 12.27,
-                     "lines": [
-                      [767.27, 258.89, 910, 270.89]
-                     ],
-                     "maxContent": 142.73,
-                     "ellipsis": false,
-                     "whiteSpace": "nowrap",
-                     "align": "start",
-                     "flex": false,
-                     "runs": [],
-                     "mode": "line",
-                     "font": {
-                      "px": 10.67,
-                      "weight": 400,
-                      "family": "Microsoft Sans Serif"
-                     },
-                     "locale": "Windowless.t.2d5e9f09fe",
-                     "anchor": "right"
-                    },
-                    "growth": "right"
                    }
                   ]
                  },
@@ -9245,46 +8969,6 @@
                  "anchor": "left"
                 },
                 "growth": "right"
-               },
-               {
-                "name": "chdr-meta:f9ba44775d",
-                "id": "chdr-meta:f9ba44775d",
-                "kind": "Label",
-                "layout": "text",
-                "box": [731.86, 358.59, 178.14, 12.27],
-                "pw": [94.0, 0.0, 0.0, 0.0],
-                "ph": [0.0, 0.0, 0.0, 0.0],
-                "row": ".chdr-meta",
-                "cls": "chdr-meta",
-                "tokens": {
-                 "text": "HeaderMeta"
-                },
-                "text": {
-                 "key": "f9ba44775d",
-                 "src": "Storage, debug logs & diagnostics zip",
-                 "en": "Storage, debug logs & diagnostics zip",
-                 "sample": false,
-                 "role": "Small",
-                 "lineHeight": 12.27,
-                 "lines": [
-                  [731.86, 358.59, 910, 370.59]
-                 ],
-                 "maxContent": 178.14,
-                 "ellipsis": false,
-                 "whiteSpace": "nowrap",
-                 "align": "start",
-                 "flex": false,
-                 "runs": [],
-                 "mode": "line",
-                 "font": {
-                  "px": 10.67,
-                  "weight": 400,
-                  "family": "Microsoft Sans Serif"
-                 },
-                 "locale": "Windowless.t.f9ba44775d",
-                 "anchor": "right"
-                },
-                "growth": "right"
                }
               ]
              },
@@ -9396,7 +9080,7 @@
                      "whiteSpace": "normal",
                      "align": "start",
                      "flex": false,
-                     "runs": ["b#0"],
+                     "runs": ["b"],
                      "slots": [
                       {
                        "slot": 0,
@@ -9416,8 +9100,8 @@
                     "growth": "right",
                     "children": [
                      {
-                      "name": "b#0",
-                      "id": "b#0",
+                      "name": "b",
+                      "id": "b",
                       "kind": "Box",
                       "layout": "leaf",
                       "box": [189.17, 398.39, 85.34, 12],
@@ -9473,7 +9157,7 @@
                      "whiteSpace": "normal",
                      "align": "start",
                      "flex": false,
-                     "runs": ["b#1"],
+                     "runs": ["dbg-on"],
                      "slots": [
                       {
                        "slot": 0,
@@ -9508,16 +9192,18 @@
                     "growth": "right",
                     "children": [
                      {
-                      "name": "b#1",
-                      "id": "b#1",
+                      "name": "dbg-on",
+                      "id": "dbg-on",
                       "kind": "Box",
                       "layout": "leaf",
                       "box": [370.28, 398.39, 97.98, 12],
                       "pw": [0.0, 0.0, 0.0, 0],
                       "ph": [0.0, 0.0, 0.0, 0],
+                      "row": ".diag-meta .dbg-on",
+                      "cls": "dbg-on",
                       "inline": true,
                       "tokens": {
-                       "text": "InputText"
+                       "text": "SetupDiagMetaDbgOnText"
                       },
                       "runRole": "SmallBold"
                      }
@@ -10886,46 +10572,6 @@
                      "anchor": "left"
                     },
                     "growth": "right"
-                   },
-                   {
-                    "name": "chdr-meta:25232997ae",
-                    "id": "chdr-meta:25232997ae",
-                    "kind": "Label",
-                    "layout": "text",
-                    "box": [510.61, 95.36, 95.39, 12.27],
-                    "pw": [0.0, 0.0, 0.0, 0.0],
-                    "ph": [0.0, 0.0, 0.0, 0.0],
-                    "row": ".chdr-meta",
-                    "cls": "chdr-meta",
-                    "tokens": {
-                     "text": "HeaderMeta"
-                    },
-                    "text": {
-                     "key": "25232997ae",
-                     "src": "Wizards & migration",
-                     "en": "Wizards & migration",
-                     "sample": false,
-                     "role": "Small",
-                     "lineHeight": 12.27,
-                     "lines": [
-                      [510.61, 95.36, 606, 107.36]
-                     ],
-                     "maxContent": 95.39,
-                     "ellipsis": false,
-                     "whiteSpace": "nowrap",
-                     "align": "start",
-                     "flex": false,
-                     "runs": [],
-                     "mode": "line",
-                     "font": {
-                      "px": 10.67,
-                      "weight": 400,
-                      "family": "Microsoft Sans Serif"
-                     },
-                     "locale": "Windowless.t.25232997ae",
-                     "anchor": "right"
-                    },
-                    "growth": "right"
                    }
                   ]
                  },
@@ -11534,46 +11180,6 @@
                      },
                      "locale": "Windowless.t.2afe61e8b0",
                      "anchor": "left"
-                    },
-                    "growth": "right"
-                   },
-                   {
-                    "name": "chdr-meta:4be1818283",
-                    "id": "chdr-meta:4be1818283",
-                    "kind": "Label",
-                    "layout": "text",
-                    "box": [892.72, 95.36, 131.28, 12.27],
-                    "pw": [0.0, 0.0, 0.0, 0.0],
-                    "ph": [0.0, 0.0, 0.0, 0.0],
-                    "row": ".chdr-meta",
-                    "cls": "chdr-meta",
-                    "tokens": {
-                     "text": "HeaderMeta"
-                    },
-                    "text": {
-                     "key": "4be1818283",
-                     "src": "App & EVE window settings",
-                     "en": "App & EVE window settings",
-                     "sample": false,
-                     "role": "Small",
-                     "lineHeight": 12.27,
-                     "lines": [
-                      [892.72, 95.36, 1024, 107.36]
-                     ],
-                     "maxContent": 131.28,
-                     "ellipsis": false,
-                     "whiteSpace": "nowrap",
-                     "align": "start",
-                     "flex": false,
-                     "runs": [],
-                     "mode": "line",
-                     "font": {
-                      "px": 10.67,
-                      "weight": 400,
-                      "family": "Microsoft Sans Serif"
-                     },
-                     "locale": "Windowless.t.4be1818283",
-                     "anchor": "right"
                     },
                     "growth": "right"
                    }
@@ -12278,46 +11884,6 @@
                      "anchor": "left"
                     },
                     "growth": "right"
-                   },
-                   {
-                    "name": "chdr-meta:2d5e9f09fe",
-                    "id": "chdr-meta:2d5e9f09fe",
-                    "kind": "Label",
-                    "layout": "text",
-                    "box": [881.27, 258.89, 142.73, 12.27],
-                    "pw": [0.0, 0.0, 0.0, 0.0],
-                    "ph": [0.0, 0.0, 0.0, 0.0],
-                    "row": ".chdr-meta",
-                    "cls": "chdr-meta",
-                    "tokens": {
-                     "text": "HeaderMeta"
-                    },
-                    "text": {
-                     "key": "2d5e9f09fe",
-                     "src": "Applies to EVE client windows",
-                     "en": "Applies to EVE client windows",
-                     "sample": false,
-                     "role": "Small",
-                     "lineHeight": 12.27,
-                     "lines": [
-                      [881.27, 258.89, 1024, 270.89]
-                     ],
-                     "maxContent": 142.73,
-                     "ellipsis": false,
-                     "whiteSpace": "nowrap",
-                     "align": "start",
-                     "flex": false,
-                     "runs": [],
-                     "mode": "line",
-                     "font": {
-                      "px": 10.67,
-                      "weight": 400,
-                      "family": "Microsoft Sans Serif"
-                     },
-                     "locale": "Windowless.t.2d5e9f09fe",
-                     "anchor": "right"
-                    },
-                    "growth": "right"
                    }
                   ]
                  },
@@ -12727,46 +12293,6 @@
                  "anchor": "left"
                 },
                 "growth": "right"
-               },
-               {
-                "name": "chdr-meta:f9ba44775d",
-                "id": "chdr-meta:f9ba44775d",
-                "kind": "Label",
-                "layout": "text",
-                "box": [845.86, 358.59, 178.14, 12.27],
-                "pw": [0.0, 0.0, 0.0, 0.0],
-                "ph": [0.0, 0.0, 0.0, 0.0],
-                "row": ".chdr-meta",
-                "cls": "chdr-meta",
-                "tokens": {
-                 "text": "HeaderMeta"
-                },
-                "text": {
-                 "key": "f9ba44775d",
-                 "src": "Storage, debug logs & diagnostics zip",
-                 "en": "Storage, debug logs & diagnostics zip",
-                 "sample": false,
-                 "role": "Small",
-                 "lineHeight": 12.27,
-                 "lines": [
-                  [845.86, 358.59, 1024, 370.59]
-                 ],
-                 "maxContent": 178.14,
-                 "ellipsis": false,
-                 "whiteSpace": "nowrap",
-                 "align": "start",
-                 "flex": false,
-                 "runs": [],
-                 "mode": "line",
-                 "font": {
-                  "px": 10.67,
-                  "weight": 400,
-                  "family": "Microsoft Sans Serif"
-                 },
-                 "locale": "Windowless.t.f9ba44775d",
-                 "anchor": "right"
-                },
-                "growth": "right"
                }
               ]
              },
@@ -12878,7 +12404,7 @@
                      "whiteSpace": "normal",
                      "align": "start",
                      "flex": false,
-                     "runs": ["b#0"],
+                     "runs": ["b"],
                      "slots": [
                       {
                        "slot": 0,
@@ -12898,8 +12424,8 @@
                     "growth": "right",
                     "children": [
                      {
-                      "name": "b#0",
-                      "id": "b#0",
+                      "name": "b",
+                      "id": "b",
                       "kind": "Box",
                       "layout": "leaf",
                       "box": [189.17, 398.39, 85.34, 12],
@@ -12955,7 +12481,7 @@
                      "whiteSpace": "normal",
                      "align": "start",
                      "flex": false,
-                     "runs": ["b#1"],
+                     "runs": ["dbg-on"],
                      "slots": [
                       {
                        "slot": 0,
@@ -12990,16 +12516,18 @@
                     "growth": "right",
                     "children": [
                      {
-                      "name": "b#1",
-                      "id": "b#1",
+                      "name": "dbg-on",
+                      "id": "dbg-on",
                       "kind": "Box",
                       "layout": "leaf",
                       "box": [370.28, 398.39, 97.98, 12],
                       "pw": [0.0, 0.0, 0.0, 0],
                       "ph": [0.0, 0.0, 0.0, 0],
+                      "row": ".diag-meta .dbg-on",
+                      "cls": "dbg-on",
                       "inline": true,
                       "tokens": {
-                       "text": "InputText"
+                       "text": "SetupDiagMetaDbgOnText"
                       },
                       "runRole": "SmallBold"
                      }
@@ -14368,46 +13896,6 @@
                      "anchor": "left"
                     },
                     "growth": "right"
-                   },
-                   {
-                    "name": "chdr-meta:25232997ae",
-                    "id": "chdr-meta:25232997ae",
-                    "kind": "Label",
-                    "layout": "text",
-                    "box": [510.61, 95.36, 95.39, 12.27],
-                    "pw": [0.0, 0.0, 0.0, 0.0],
-                    "ph": [0.0, 0.0, 0.0, 0.0],
-                    "row": ".chdr-meta",
-                    "cls": "chdr-meta",
-                    "tokens": {
-                     "text": "HeaderMeta"
-                    },
-                    "text": {
-                     "key": "25232997ae",
-                     "src": "Wizards & migration",
-                     "en": "Wizards & migration",
-                     "sample": false,
-                     "role": "Small",
-                     "lineHeight": 12.27,
-                     "lines": [
-                      [510.61, 95.36, 606, 107.36]
-                     ],
-                     "maxContent": 95.39,
-                     "ellipsis": false,
-                     "whiteSpace": "nowrap",
-                     "align": "start",
-                     "flex": false,
-                     "runs": [],
-                     "mode": "line",
-                     "font": {
-                      "px": 10.67,
-                      "weight": 400,
-                      "family": "Microsoft Sans Serif"
-                     },
-                     "locale": "Windowless.t.25232997ae",
-                     "anchor": "right"
-                    },
-                    "growth": "right"
                    }
                   ]
                  },
@@ -15016,46 +14504,6 @@
                      },
                      "locale": "Windowless.t.2afe61e8b0",
                      "anchor": "left"
-                    },
-                    "growth": "right"
-                   },
-                   {
-                    "name": "chdr-meta:4be1818283",
-                    "id": "chdr-meta:4be1818283",
-                    "kind": "Label",
-                    "layout": "text",
-                    "box": [892.72, 95.36, 131.28, 12.27],
-                    "pw": [0.0, 0.0, 0.0, 0.0],
-                    "ph": [0.0, 0.0, 0.0, 0.0],
-                    "row": ".chdr-meta",
-                    "cls": "chdr-meta",
-                    "tokens": {
-                     "text": "HeaderMeta"
-                    },
-                    "text": {
-                     "key": "4be1818283",
-                     "src": "App & EVE window settings",
-                     "en": "App & EVE window settings",
-                     "sample": false,
-                     "role": "Small",
-                     "lineHeight": 12.27,
-                     "lines": [
-                      [892.72, 95.36, 1024, 107.36]
-                     ],
-                     "maxContent": 131.28,
-                     "ellipsis": false,
-                     "whiteSpace": "nowrap",
-                     "align": "start",
-                     "flex": false,
-                     "runs": [],
-                     "mode": "line",
-                     "font": {
-                      "px": 10.67,
-                      "weight": 400,
-                      "family": "Microsoft Sans Serif"
-                     },
-                     "locale": "Windowless.t.4be1818283",
-                     "anchor": "right"
                     },
                     "growth": "right"
                    }
@@ -15760,46 +15208,6 @@
                      "anchor": "left"
                     },
                     "growth": "right"
-                   },
-                   {
-                    "name": "chdr-meta:2d5e9f09fe",
-                    "id": "chdr-meta:2d5e9f09fe",
-                    "kind": "Label",
-                    "layout": "text",
-                    "box": [881.27, 258.89, 142.73, 12.27],
-                    "pw": [0.0, 0.0, 0.0, 0.0],
-                    "ph": [0.0, 0.0, 0.0, 0.0],
-                    "row": ".chdr-meta",
-                    "cls": "chdr-meta",
-                    "tokens": {
-                     "text": "HeaderMeta"
-                    },
-                    "text": {
-                     "key": "2d5e9f09fe",
-                     "src": "Applies to EVE client windows",
-                     "en": "Applies to EVE client windows",
-                     "sample": false,
-                     "role": "Small",
-                     "lineHeight": 12.27,
-                     "lines": [
-                      [881.27, 258.89, 1024, 270.89]
-                     ],
-                     "maxContent": 142.73,
-                     "ellipsis": false,
-                     "whiteSpace": "nowrap",
-                     "align": "start",
-                     "flex": false,
-                     "runs": [],
-                     "mode": "line",
-                     "font": {
-                      "px": 10.67,
-                      "weight": 400,
-                      "family": "Microsoft Sans Serif"
-                     },
-                     "locale": "Windowless.t.2d5e9f09fe",
-                     "anchor": "right"
-                    },
-                    "growth": "right"
                    }
                   ]
                  },
@@ -16209,46 +15617,6 @@
                  "anchor": "left"
                 },
                 "growth": "right"
-               },
-               {
-                "name": "chdr-meta:f9ba44775d",
-                "id": "chdr-meta:f9ba44775d",
-                "kind": "Label",
-                "layout": "text",
-                "box": [845.86, 358.59, 178.14, 12.27],
-                "pw": [0.0, 0.0, 0.0, 0.0],
-                "ph": [0.0, 0.0, 0.0, 0.0],
-                "row": ".chdr-meta",
-                "cls": "chdr-meta",
-                "tokens": {
-                 "text": "HeaderMeta"
-                },
-                "text": {
-                 "key": "f9ba44775d",
-                 "src": "Storage, debug logs & diagnostics zip",
-                 "en": "Storage, debug logs & diagnostics zip",
-                 "sample": false,
-                 "role": "Small",
-                 "lineHeight": 12.27,
-                 "lines": [
-                  [845.86, 358.59, 1024, 370.59]
-                 ],
-                 "maxContent": 178.14,
-                 "ellipsis": false,
-                 "whiteSpace": "nowrap",
-                 "align": "start",
-                 "flex": false,
-                 "runs": [],
-                 "mode": "line",
-                 "font": {
-                  "px": 10.67,
-                  "weight": 400,
-                  "family": "Microsoft Sans Serif"
-                 },
-                 "locale": "Windowless.t.f9ba44775d",
-                 "anchor": "right"
-                },
-                "growth": "right"
                }
               ]
              },
@@ -16360,7 +15728,7 @@
                      "whiteSpace": "normal",
                      "align": "start",
                      "flex": false,
-                     "runs": ["b#0"],
+                     "runs": ["b"],
                      "slots": [
                       {
                        "slot": 0,
@@ -16380,8 +15748,8 @@
                     "growth": "right",
                     "children": [
                      {
-                      "name": "b#0",
-                      "id": "b#0",
+                      "name": "b",
+                      "id": "b",
                       "kind": "Box",
                       "layout": "leaf",
                       "box": [189.17, 398.39, 85.34, 12],
@@ -16437,7 +15805,7 @@
                      "whiteSpace": "normal",
                      "align": "start",
                      "flex": false,
-                     "runs": ["b#1"],
+                     "runs": ["dbg-on"],
                      "slots": [
                       {
                        "slot": 0,
@@ -16472,16 +15840,18 @@
                     "growth": "right",
                     "children": [
                      {
-                      "name": "b#1",
-                      "id": "b#1",
+                      "name": "dbg-on",
+                      "id": "dbg-on",
                       "kind": "Box",
                       "layout": "leaf",
                       "box": [370.28, 398.39, 97.98, 12],
                       "pw": [0.0, 0.0, 0.0, 0],
                       "ph": [0.0, 0.0, 0.0, 0],
+                      "row": ".diag-meta .dbg-on",
+                      "cls": "dbg-on",
                       "inline": true,
                       "tokens": {
-                       "text": "InputText"
+                       "text": "SetupDiagMetaDbgOnText"
                       },
                       "runRole": "SmallBold"
                      }

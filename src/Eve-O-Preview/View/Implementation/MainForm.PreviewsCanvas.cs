@@ -13,7 +13,7 @@ namespace EveOPreview.View
 {
 	// The Previews item shows the drawn page (02-previews.layout.json): its two tabs each on a canvas of its own (PreviewsTabs), each the
 	// record's whole window with the shell round it, the tab strip showing one at a time. Tab 1 shows the window's values (MainForm.
-	// PreviewsValues.cs, .PreviewsSize.cs), Tab 2 the game log's choices (MainForm.PreviewsMarkers.cs). Other settings…, Mouse action list…
+	// PreviewsValues.cs, .PreviewsSize.cs), Tab 2 the game log's choices (MainForm.PreviewsMarkers.cs). Other settings…, Mouse actions on previews…
 	// and Custom log folder… open their dialogs over the window with the values the window keeps; Open dummy preview opens the Dummy preview
 	// beside it, its parts in the places the window keeps (the labels', the status markers' and the cycle group mark's: D9), and a part
 	// dragged there moves the place on the page too. The Dummy closes when the window leaves the page, hides or closes

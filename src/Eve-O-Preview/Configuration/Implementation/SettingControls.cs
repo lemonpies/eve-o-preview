@@ -205,7 +205,7 @@ namespace EveOPreview.Configuration
 
 		// Controls the settings search finds that are no setting: they explain something, so they have no key, default or setter (null
 		// PropertyName), and the search shows their page and focuses them as it does a setting's control. Kept out of Entries, which the
-		// completeness, key order and reset read as the settings. the Previews page's "Mouse action list…" button, which its
+		// completeness, key order and reset read as the settings. the Previews page's "Mouse actions on previews…" button, which its
 		// .Search words make found by Shift, click, exclude, minimize, move, resize and the like
 		public static IReadOnlyList<SettingControlEntry> HelpEntries
 		{
@@ -263,12 +263,12 @@ namespace EveOPreview.Configuration
 		}
 
 		// The help entries (HelpEntries): the label is the control's own text with its card's title before it ("Mouse on previews: All
-		// mouse actions"), and the synonyms the .Search key of the old Previews page's Mouse action list button
+		// mouse actions"), and the synonyms the .Search key of the old Previews page's Mouse actions on previews button
 		private static void RegisterHelpEntries()
 		{
 			lock (_lock)
 			{
-				_helpEntries.Add(new SettingControlEntry(null, "btn.sm:2208435105", SettingControls.PreviewsPageName, SettingLevel.Normal, null, c => null, labelLocaleKey: "Windowless.t.2208435105",
+				_helpEntries.Add(new SettingControlEntry(null, "btn.sm:d20dd6b6da", SettingControls.PreviewsPageName, SettingLevel.Normal, null, c => null, labelLocaleKey: "Windowless.t.d20dd6b6da",
 					searchWordsKey: "ThumbnailTabPage.MouseActionsButton"));
 				RegisterCharactersHelpEntries();
 			}

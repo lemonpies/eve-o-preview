@@ -600,6 +600,7 @@ namespace EveOPreview.View.Windowless
 		SetupCnameSbadgeRowStOfflineText,
 		SetupCnameSbadgeRowStOnlineBack,
 		SetupCnameSbadgeRowStOnlineBorder,
+		SetupDiagMetaDbgOnText,
 		SetupDiagMetaDiagDivBack,
 		SetupDiagMetaText,
 		SetupDispRightMonBoxBack,

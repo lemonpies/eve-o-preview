@@ -28,19 +28,19 @@ namespace EveOPreview.Configuration
 			RegisterPreviews("LockThumbnailSizeRatio", "btn.ico", d.LockThumbnailSizeRatio, c => c.LockThumbnailSizeRatio, (c, v) => c.LockThumbnailSizeRatio = (bool)v, "370bda7fc6");
 			RegisterPreviews("PreventPreviews", "ck#0", d.PreventPreviews, c => c.PreventPreviews, (c, v) => c.PreventPreviews = (bool)v, "f2d02acad6", searchWords: "ThumbnailTabPage.PreventPreviewsCheckBox");
 			RegisterPreviews("PreventPreviewColor", "sw", d.PreventPreviewColor, c => c.PreventPreviewColor, (c, v) => c.PreventPreviewColor = (Color)v, "1d0c8304ba", "f2d02acad6", searchWords: "ThumbnailTabPage.PreventPreviewColorButton");
-			RegisterPreviews("ShowThumbnailFrames", "ck@616ae7c8fd", d.ShowThumbnailFrames, c => c.ShowThumbnailFrames, (c, v) => c.ShowThumbnailFrames = (bool)v, "d751148172", searchWords: "ThumbnailTabPage.ShowThumbnailFramesCheckBox");
+			RegisterPreviews("ShowThumbnailFrames", "ck#1", d.ShowThumbnailFrames, c => c.ShowThumbnailFrames, (c, v) => c.ShowThumbnailFrames = (bool)v, "d751148172", searchWords: "ThumbnailTabPage.ShowThumbnailFramesCheckBox");
 
 			// Behavior & layout
-			RegisterPreviews("HideActiveClientThumbnail", "ck#2", d.HideActiveClientThumbnail, c => c.HideActiveClientThumbnail, (c, v) => c.HideActiveClientThumbnail = (bool)v, "a49c5ff62d", searchWords: "ProfileGeneralTabPage.HideActiveClientThumbnailCheckBox");
-			RegisterPreviews("LockThumbnailLocation", "ck#6", d.LockThumbnailLocation, c => c.LockThumbnailLocation, (c, v) => c.LockThumbnailLocation = (bool)v, "e52bf111cc", searchWords: "ProfileGeneralTabPage.LockThumbnailLocationCheckbox");
-			RegisterPreviews("ThumbnailSnapToGrid", "ck#8", d.ThumbnailSnapToGrid, c => c.ThumbnailSnapToGrid, (c, v) => c.ThumbnailSnapToGrid = (bool)v, "62dc9061b7", searchWords: "ThumbnailTabPage.ThumbnailSnapToGridCheckBox");
-			RegisterPreviews("EnableThumbnailZoom", "ck#9", d.ThumbnailZoomEnabled, c => c.ThumbnailZoomEnabled, (c, v) => c.ThumbnailZoomEnabled = (bool)v, "effe21c14f", searchWords: "ThumbnailTabPage.EnableThumbnailZoomCheckBox");
+			RegisterPreviews("HideActiveClientThumbnail", "ck#3", d.HideActiveClientThumbnail, c => c.HideActiveClientThumbnail, (c, v) => c.HideActiveClientThumbnail = (bool)v, "a49c5ff62d", searchWords: "ProfileGeneralTabPage.HideActiveClientThumbnailCheckBox");
+			RegisterPreviews("LockThumbnailLocation", "ck#7", d.LockThumbnailLocation, c => c.LockThumbnailLocation, (c, v) => c.LockThumbnailLocation = (bool)v, "e52bf111cc", searchWords: "ProfileGeneralTabPage.LockThumbnailLocationCheckbox");
+			RegisterPreviews("ThumbnailSnapToGrid", "ck#9", d.ThumbnailSnapToGrid, c => c.ThumbnailSnapToGrid, (c, v) => c.ThumbnailSnapToGrid = (bool)v, "62dc9061b7", searchWords: "ThumbnailTabPage.ThumbnailSnapToGridCheckBox");
+			RegisterPreviews("EnableThumbnailZoom", "ck#10", d.ThumbnailZoomEnabled, c => c.ThumbnailZoomEnabled, (c, v) => c.ThumbnailZoomEnabled = (bool)v, "effe21c14f", searchWords: "ThumbnailTabPage.EnableThumbnailZoomCheckBox");
 			RegisterPreviews("ThumbnailZoomFactor", "cmb#0", d.ThumbnailZoomFactor, c => c.ThumbnailZoomFactor, (c, v) => c.ThumbnailZoomFactor = (int)v, "9b3cbed5c4", searchWords: "ThumbnailTabPage.ThumbnailZoomFactorNumericEdit");
-			RegisterPreviews("ShowThumbnailsAlwaysOnTop", "ck#1", d.ShowThumbnailsAlwaysOnTop, c => c.ShowThumbnailsAlwaysOnTop, (c, v) => c.ShowThumbnailsAlwaysOnTop = (bool)v, "5042e2f4c5", searchWords: "ThumbnailTabPage.ShowThumbnailsAlwaysOnTopCheckBox");
-			RegisterPreviews("HideThumbnailsOnLostFocus", "ck#3", d.HideThumbnailsOnLostFocus, c => c.HideThumbnailsOnLostFocus, (c, v) => c.HideThumbnailsOnLostFocus = (bool)v, "a927185b8f", searchWords: "ThumbnailTabPage.HideThumbnailsOnLostFocusCheckBox");
-			RegisterPreviews("EnableClientLayoutTracking", "ck#5", d.EnableClientLayoutTracking, c => c.EnableClientLayoutTracking, (c, v) => c.EnableClientLayoutTracking = (bool)v, "545bb6232a", searchWords: "ThumbnailTabPage.EnableClientLayoutTrackingCheckBox");
-			RegisterPreviews("EnablePerClientThumbnailLayouts", "ck#4", d.EnablePerClientThumbnailLayouts, c => c.EnablePerClientThumbnailLayouts, (c, v) => c.EnablePerClientThumbnailLayouts = (bool)v, "f53c6cd26e", searchWords: "ThumbnailTabPage.EnablePerClientThumbnailsLayoutsCheckBox");
-			RegisterPreviews("EnableThumbnailSnap", "ck#7", d.EnableThumbnailSnap, c => c.EnableThumbnailSnap, (c, v) => c.EnableThumbnailSnap = (bool)v, "51da058834", searchWords: "ThumbnailTabPage.EnableThumbnailSnapCheckBox");
+			RegisterPreviews("ShowThumbnailsAlwaysOnTop", "ck#2", d.ShowThumbnailsAlwaysOnTop, c => c.ShowThumbnailsAlwaysOnTop, (c, v) => c.ShowThumbnailsAlwaysOnTop = (bool)v, "5042e2f4c5", searchWords: "ThumbnailTabPage.ShowThumbnailsAlwaysOnTopCheckBox");
+			RegisterPreviews("HideThumbnailsOnLostFocus", "ck#4", d.HideThumbnailsOnLostFocus, c => c.HideThumbnailsOnLostFocus, (c, v) => c.HideThumbnailsOnLostFocus = (bool)v, "a927185b8f", searchWords: "ThumbnailTabPage.HideThumbnailsOnLostFocusCheckBox");
+			RegisterPreviews("EnableClientLayoutTracking", "ck#6", d.EnableClientLayoutTracking, c => c.EnableClientLayoutTracking, (c, v) => c.EnableClientLayoutTracking = (bool)v, "545bb6232a", searchWords: "ThumbnailTabPage.EnableClientLayoutTrackingCheckBox");
+			RegisterPreviews("EnablePerClientThumbnailLayouts", "ck#5", d.EnablePerClientThumbnailLayouts, c => c.EnablePerClientThumbnailLayouts, (c, v) => c.EnablePerClientThumbnailLayouts = (bool)v, "f53c6cd26e", searchWords: "ThumbnailTabPage.EnablePerClientThumbnailsLayoutsCheckBox");
+			RegisterPreviews("EnableThumbnailSnap", "ck#8", d.EnableThumbnailSnap, c => c.EnableThumbnailSnap, (c, v) => c.EnableThumbnailSnap = (bool)v, "51da058834", searchWords: "ThumbnailTabPage.EnableThumbnailSnapCheckBox");
 			RegisterPreviews("PreventPreviewImage", "btn.sm:c3b69e661e", null, c => c.PreventPreviewImage, null, "2c3cafa4db", "f2d02acad6");
 			RegisterPreviews("ThumbnailZoomAnchor", "cmb#1", d.ThumbnailZoomAnchor, c => c.ThumbnailZoomAnchor, (c, v) => c.ThumbnailZoomAnchor = (ZoomAnchor)v, "fd8e45bac7", searchWords: "ThumbnailTabPage.ZoomAnchorPicker");
 
@@ -50,7 +50,7 @@ namespace EveOPreview.Configuration
 			RegisterPreviews("EnableWineCompatibilityMode", "btn.sm:2196381f16", d.EnableWineCompatibilityMode, c => c.EnableWineCompatibilityMode, (c, v) => c.EnableWineCompatibilityMode = (bool)v, "2196381f16", searchable: false);
 
 			// Overlay components: each row's box, then its columns' settings under the row's name
-			RegisterPreviews("ShowThumbnailOverlays", "ck#10", d.ShowThumbnailOverlays, c => c.ShowThumbnailOverlays, (c, v) => c.ShowThumbnailOverlays = (bool)v, "c0a090d1b6", searchWords: "OverlayTabPage.ShowThumbnailOverlaysCheckBox");
+			RegisterPreviews("ShowThumbnailOverlays", "ck#11", d.ShowThumbnailOverlays, c => c.ShowThumbnailOverlays, (c, v) => c.ShowThumbnailOverlays = (bool)v, "c0a090d1b6", searchWords: "OverlayTabPage.ShowThumbnailOverlaysCheckBox");
 			RegisterPreviews("OverlayLabelColor", "sw@c0a090d1b6#0", d.OverlayLabelColor, c => c.OverlayLabelColor, (c, v) => c.OverlayLabelColor = (Color)v, "1d269b4a87", "c0a090d1b6", searchWords: "OverlayTabPage.OverlayLabelColorButton");
 			RegisterPreviews("OverlayLabelOutlineColor", "sw@c0a090d1b6#1", d.OverlayLabelOutlineColor, c => c.OverlayLabelOutlineColor, (c, v) => c.OverlayLabelOutlineColor = (Color)v, "ce2e6ecdb4", "c0a090d1b6", searchWords: "OverlayTabPage.OverlayLabelOutlineColorButton");
 			RegisterPreviews("OverlayLabelOutlineSize", "num@c0a090d1b6", d.OverlayLabelOutlineSize, c => c.OverlayLabelOutlineSize, (c, v) => c.OverlayLabelOutlineSize = (int)v, "ca1ce5aebd", "c0a090d1b6", searchWords: "OverlayTabPage.OverlayLabelOutlineSizeNumericEdit");
@@ -63,15 +63,15 @@ namespace EveOPreview.Configuration
 			RegisterPreviews("SystemNameLabelOutlineColor", "sw@cc5da38f01#1", d.SystemNameLabelOutlineColor, c => c.SystemNameLabelOutlineColor, (c, v) => c.SystemNameLabelOutlineColor = (Color)v, "ce2e6ecdb4", "cc5da38f01", searchWords: "OverlayTabPage.SystemNameLabelOutlineColorButton");
 			RegisterPreviews("SystemNameLabelOutlineSize", "num@cc5da38f01", d.SystemNameLabelOutlineSize, c => c.SystemNameLabelOutlineSize, (c, v) => c.SystemNameLabelOutlineSize = (int)v, "ca1ce5aebd", "cc5da38f01", searchWords: "OverlayTabPage.SystemNameLabelOutlineSizeNumericEdit");
 			RegisterPreviews("SystemNameLabelFont", "btn@cc5da38f01", d.SystemNameLabelFont, c => c.SystemNameLabelFont, (c, v) => c.SystemNameLabelFont = (Font)v, "b97c4d4cdd", "cc5da38f01", searchWords: "OverlayTabPage.SystemNameLabelFontButton");
-			RegisterPreviews("ClientLabelEnabled", "ck#12", d.ClientLabelEnabled, c => c.ClientLabelEnabled, (c, v) => c.ClientLabelEnabled = (bool)v, "74341e3c27");
+			RegisterPreviews("ClientLabelEnabled", "ck#13", d.ClientLabelEnabled, c => c.ClientLabelEnabled, (c, v) => c.ClientLabelEnabled = (bool)v, "74341e3c27");
 			RegisterPreviews("ClientLabelColor", "sw@74341e3c27#0", d.ClientLabelColor, c => c.ClientLabelColor, (c, v) => c.ClientLabelColor = (Color)v, "1d269b4a87", "74341e3c27");
 			RegisterPreviews("ClientLabelOutlineColor", "sw@74341e3c27#1", d.ClientLabelOutlineColor, c => c.ClientLabelOutlineColor, (c, v) => c.ClientLabelOutlineColor = (Color)v, "ce2e6ecdb4", "74341e3c27");
 			RegisterPreviews("ClientLabelOutlineSize", "num@74341e3c27", d.ClientLabelOutlineSize, c => c.ClientLabelOutlineSize, (c, v) => c.ClientLabelOutlineSize = (int)v, "ca1ce5aebd", "74341e3c27");
 			RegisterPreviews("ClientLabelFont", "btn@74341e3c27", d.ClientLabelFont, c => c.ClientLabelFont, (c, v) => c.ClientLabelFont = (Font)v, "b97c4d4cdd", "74341e3c27");
 			// The game log's two doors (Status markers, System name) and the Status markers row's size and log folder (the components' places
 			// are the Dummy preview's: no Position control)
-			RegisterPreviews("GameLogEnabled", "ck#13", d.GameLogEnabled, c => c.GameLogEnabled, (c, v) => c.GameLogEnabled = (bool)v, "f1dc927c9e");
-			RegisterPreviews("GameLogSystemName", "ck#11", d.GameLogSystemName, c => c.GameLogSystemName, (c, v) => c.GameLogSystemName = (bool)v, "cc5da38f01");
+			RegisterPreviews("GameLogEnabled", "ck#14", d.GameLogEnabled, c => c.GameLogEnabled, (c, v) => c.GameLogEnabled = (bool)v, "f1dc927c9e");
+			RegisterPreviews("GameLogSystemName", "ck#12", d.GameLogSystemName, c => c.GameLogSystemName, (c, v) => c.GameLogSystemName = (bool)v, "cc5da38f01");
 			RegisterPreviews("GameLogIconSizePercent", "sl@f1dc927c9e", d.GameLogIconSizePercent, c => c.GameLogIconSizePercent, (c, v) => c.GameLogIconSizePercent = (int)v, "b7152342a2", "f1dc927c9e");
 			RegisterPreviews("GameLogFolder", "btn:c3c9225b03", d.GameLogFolder, c => c.GameLogFolder, (c, v) => c.GameLogFolder = (string)v, "c3c9225b03");
 

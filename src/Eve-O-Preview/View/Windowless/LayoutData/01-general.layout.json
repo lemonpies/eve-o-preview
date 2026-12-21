@@ -2,7 +2,7 @@
  "format": 1,
  "page": "01-general",
  "source": "01-general-redesign.html",
- "sha256": "514594f4f8077e2e07628f4fbaeba4c61455fea1701a98526559bd2798c8a722",
+ "sha256": "92bc98650a1257f65c4784467df982ae78af14f1892d50ca03bff68c0cd46ab1",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -1879,45 +1879,6 @@
                      "anchor": "left"
                     },
                     "growth": "right"
-                   },
-                   {
-                    "name": "chdr-meta:b026abba38",
-                    "id": "chdr-meta:b026abba38",
-                    "kind": "Label",
-                    "layout": "text",
-                    "box": [836.08, 81.86, 73.92, 12.27],
-                    "pw": [94.0, 0.0, 0.0, 0.0],
-                    "ph": [0.0, 0.0, 0.0, 0.0],
-                    "cls": "chdr-meta",
-                    "tokens": {
-                     "text": "HeaderMeta"
-                    },
-                    "text": {
-                     "key": "b026abba38",
-                     "src": "First key shown",
-                     "en": "First key shown",
-                     "sample": false,
-                     "role": "Small",
-                     "lineHeight": 12.27,
-                     "lines": [
-                      [836.08, 81.86, 910, 93.86]
-                     ],
-                     "maxContent": 73.92,
-                     "ellipsis": false,
-                     "whiteSpace": "nowrap",
-                     "align": "start",
-                     "flex": false,
-                     "runs": [],
-                     "mode": "line",
-                     "font": {
-                      "px": 10.67,
-                      "weight": 400,
-                      "family": "Microsoft Sans Serif"
-                     },
-                     "locale": "Windowless.t.b026abba38",
-                     "anchor": "right"
-                    },
-                    "growth": "right"
                    }
                   ]
                  },
@@ -3746,7 +3707,7 @@
           "children": [
            {
             "name": "ck#2",
-            "id": "ck",
+            "id": "ck@5687777976",
             "kind": "CheckBox",
             "layout": "row",
             "box": [22, 173, 392, 19],
@@ -3922,54 +3883,6 @@
                 "growth": "right"
                }
               ]
-             },
-             {
-              "name": "scope-pill:8aa85430b0",
-              "id": "scope-pill:8aa85430b0",
-              "kind": "Label",
-              "layout": "text",
-              "box": [354.67, 197, 59.33, 16],
-              "pw": [94.0, 0, 0.0, 0],
-              "ph": [0.0, 0, 0.0, 0],
-              "row": ".ck .scope-pill",
-              "cls": "scope-pill",
-              "pad": [0, 6, 0, 6],
-              "border": [1, 1, 1, 1],
-              "radius": [9, 9, 9, 9],
-              "justify": "normal",
-              "align": "center",
-              "specH": "16px",
-              "tokens": {
-               "fill": "GeneralCkScopePillBack",
-               "border": "GeneralCkScopePillBorder",
-               "text": "GeneralCkScopePillText"
-              },
-              "text": {
-               "key": "8aa85430b0",
-               "src": "All profiles",
-               "en": "All profiles",
-               "sample": false,
-               "role": "RowPill",
-               "lineHeight": 12.25,
-               "lines": [
-                [361.67, 198.88, 407, 209.88]
-               ],
-               "maxContent": 59.33,
-               "ellipsis": false,
-               "whiteSpace": "nowrap",
-               "align": "start",
-               "flex": true,
-               "runs": [],
-               "mode": "line",
-               "font": {
-                "px": 9.8,
-                "weight": 400,
-                "family": "Microsoft Sans Serif"
-               },
-               "locale": "Windowless.t.8aa85430b0",
-               "anchor": "right"
-              },
-              "growth": "right"
              }
             ]
            }
@@ -5990,45 +5903,6 @@
                      },
                      "locale": "Windowless.t.dd2039f593",
                      "anchor": "left"
-                    },
-                    "growth": "right"
-                   },
-                   {
-                    "name": "chdr-meta:b026abba38",
-                    "id": "chdr-meta:b026abba38",
-                    "kind": "Label",
-                    "layout": "text",
-                    "box": [1130.08, 81.86, 73.92, 12.27],
-                    "pw": [0.0, 0.0, 0.0, 0.0],
-                    "ph": [0.0, 0.0, 0.0, 0.0],
-                    "cls": "chdr-meta",
-                    "tokens": {
-                     "text": "HeaderMeta"
-                    },
-                    "text": {
-                     "key": "b026abba38",
-                     "src": "First key shown",
-                     "en": "First key shown",
-                     "sample": false,
-                     "role": "Small",
-                     "lineHeight": 12.27,
-                     "lines": [
-                      [1130.08, 81.86, 1204, 93.86]
-                     ],
-                     "maxContent": 73.92,
-                     "ellipsis": false,
-                     "whiteSpace": "nowrap",
-                     "align": "start",
-                     "flex": false,
-                     "runs": [],
-                     "mode": "line",
-                     "font": {
-                      "px": 10.67,
-                      "weight": 400,
-                      "family": "Microsoft Sans Serif"
-                     },
-                     "locale": "Windowless.t.b026abba38",
-                     "anchor": "right"
                     },
                     "growth": "right"
                    }
@@ -9199,45 +9073,6 @@
                      },
                      "locale": "Windowless.t.dd2039f593",
                      "anchor": "left"
-                    },
-                    "growth": "right"
-                   },
-                   {
-                    "name": "chdr-meta:b026abba38",
-                    "id": "chdr-meta:b026abba38",
-                    "kind": "Label",
-                    "layout": "text",
-                    "box": [836.08, 81.86, 73.92, 12.27],
-                    "pw": [94.0, 0.0, 0.0, 0.0],
-                    "ph": [0.0, 0.0, 0.0, 0.0],
-                    "cls": "chdr-meta",
-                    "tokens": {
-                     "text": "HeaderMeta"
-                    },
-                    "text": {
-                     "key": "b026abba38",
-                     "src": "First key shown",
-                     "en": "First key shown",
-                     "sample": false,
-                     "role": "Small",
-                     "lineHeight": 12.27,
-                     "lines": [
-                      [836.08, 81.86, 910, 93.86]
-                     ],
-                     "maxContent": 73.92,
-                     "ellipsis": false,
-                     "whiteSpace": "nowrap",
-                     "align": "start",
-                     "flex": false,
-                     "runs": [],
-                     "mode": "line",
-                     "font": {
-                      "px": 10.67,
-                      "weight": 400,
-                      "family": "Microsoft Sans Serif"
-                     },
-                     "locale": "Windowless.t.b026abba38",
-                     "anchor": "right"
                     },
                     "growth": "right"
                    }
@@ -12471,45 +12306,6 @@
                      },
                      "locale": "Windowless.t.dd2039f593",
                      "anchor": "left"
-                    },
-                    "growth": "right"
-                   },
-                   {
-                    "name": "chdr-meta:b026abba38",
-                    "id": "chdr-meta:b026abba38",
-                    "kind": "Label",
-                    "layout": "text",
-                    "box": [1130.08, 81.86, 73.92, 12.27],
-                    "pw": [0.0, 0.0, 0.0, 0.0],
-                    "ph": [0.0, 0.0, 0.0, 0.0],
-                    "cls": "chdr-meta",
-                    "tokens": {
-                     "text": "HeaderMeta"
-                    },
-                    "text": {
-                     "key": "b026abba38",
-                     "src": "First key shown",
-                     "en": "First key shown",
-                     "sample": false,
-                     "role": "Small",
-                     "lineHeight": 12.27,
-                     "lines": [
-                      [1130.08, 81.86, 1204, 93.86]
-                     ],
-                     "maxContent": 73.92,
-                     "ellipsis": false,
-                     "whiteSpace": "nowrap",
-                     "align": "start",
-                     "flex": false,
-                     "runs": [],
-                     "mode": "line",
-                     "font": {
-                      "px": 10.67,
-                      "weight": 400,
-                      "family": "Microsoft Sans Serif"
-                     },
-                     "locale": "Windowless.t.b026abba38",
-                     "anchor": "right"
                     },
                     "growth": "right"
                    }
@@ -26178,45 +25974,6 @@
            "anchor": "left"
           },
           "growth": "right"
-         },
-         {
-          "name": "chdr-meta:b026abba38",
-          "id": "chdr-meta:b026abba38",
-          "kind": "Label",
-          "layout": "text",
-          "box": [348.08, 21.86, 73.92, 12.27],
-          "pw": [0, 0, 0, 0],
-          "ph": [0, 0, 0, 0],
-          "cls": "chdr-meta",
-          "tokens": {
-           "text": "HeaderMeta"
-          },
-          "text": {
-           "key": "b026abba38",
-           "src": "First key shown",
-           "en": "First key shown",
-           "sample": false,
-           "role": "Small",
-           "lineHeight": 12.27,
-           "lines": [
-            [348.08, 21.86, 422, 33.86]
-           ],
-           "maxContent": 73.92,
-           "ellipsis": false,
-           "whiteSpace": "nowrap",
-           "align": "start",
-           "flex": false,
-           "runs": [],
-           "mode": "line",
-           "font": {
-            "px": 10.67,
-            "weight": 400,
-            "family": "Microsoft Sans Serif"
-           },
-           "locale": "Windowless.t.b026abba38",
-           "anchor": "right"
-          },
-          "growth": "right"
          }
         ]
        },
@@ -26793,45 +26550,6 @@
            },
            "locale": "Windowless.t.dd2039f593",
            "anchor": "left"
-          },
-          "growth": "right"
-         },
-         {
-          "name": "chdr-meta:b026abba38",
-          "id": "chdr-meta:b026abba38",
-          "kind": "Label",
-          "layout": "text",
-          "box": [348.08, 21.86, 73.92, 12.27],
-          "pw": [0, 0, 0, 0],
-          "ph": [0, 0, 0, 0],
-          "cls": "chdr-meta",
-          "tokens": {
-           "text": "HeaderMeta"
-          },
-          "text": {
-           "key": "b026abba38",
-           "src": "First key shown",
-           "en": "First key shown",
-           "sample": false,
-           "role": "Small",
-           "lineHeight": 12.27,
-           "lines": [
-            [348.08, 21.86, 422, 33.86]
-           ],
-           "maxContent": 73.92,
-           "ellipsis": false,
-           "whiteSpace": "nowrap",
-           "align": "start",
-           "flex": false,
-           "runs": [],
-           "mode": "line",
-           "font": {
-            "px": 10.67,
-            "weight": 400,
-            "family": "Microsoft Sans Serif"
-           },
-           "locale": "Windowless.t.b026abba38",
-           "anchor": "right"
           },
           "growth": "right"
          }
@@ -29427,6 +29145,10 @@
    "locale": "Windowless.t.8b25469b8b"
   },
   {
+   "key": "b026abba38",
+   "locale": "Windowless.t.b026abba38"
+  },
+  {
    "key": "576baf431f",
    "locale": "Windowless.t.576baf431f"
   },
@@ -29445,6 +29167,10 @@
   {
    "key": "ca1f62a3c5",
    "locale": "Windowless.t.ca1f62a3c5"
+  },
+  {
+   "key": "8aa85430b0",
+   "locale": "Windowless.t.8aa85430b0"
   },
   {
    "key": "1ee2ca814d",

@@ -552,6 +552,8 @@ namespace EveOPreview.View.Windowless
 			// 07-setup-redesign.html
 			[Token.SetupCnameSbadgeRowStOnlineBorder] = (Color.FromArgb(255, 52, 128, 84), Color.FromArgb(255, 134, 239, 172)),
 			// 07-setup-redesign.html
+			[Token.SetupDiagMetaDbgOnText] = (Color.FromArgb(255, 248, 113, 113), Color.FromArgb(255, 185, 28, 28)),
+			// 07-setup-redesign.html
 			[Token.SetupDiagMetaDiagDivBack] = (Color.FromArgb(255, 60, 60, 66), Color.FromArgb(255, 200, 200, 206)),
 			// 07-setup-redesign.html
 			[Token.SetupDiagMetaText] = (Color.FromArgb(255, 176, 176, 182), Color.FromArgb(255, 92, 92, 98)),
