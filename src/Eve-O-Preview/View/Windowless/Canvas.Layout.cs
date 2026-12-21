@@ -252,6 +252,7 @@ namespace EveOPreview.View.Windowless
 		{
 			this._layoutView = view;
 			this._layoutTexts = texts;
+			this._shownView = default;
 			this._links.Clear();
 			foreach (KeyValuePair<Element, LayoutLink> link in links)
 			{

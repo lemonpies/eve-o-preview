@@ -39,6 +39,10 @@ namespace EveOPreview.View.Windowless
 			this.AutoScaleMode = AutoScaleMode.None;
 			this.TopMost = true;
 			this._canvas = new Canvas { Dock = DockStyle.Fill, TabStop = false, Language = language, Palette = palette, Background = Token.PopupShadow };
+			if (isSubmenu)
+			{
+				this._canvas.DisableSelect();
+			}
 			this._canvas.UseScale(scale);
 			this.Controls.Add(this._canvas);
 			this.MenuElement = this._canvas.Root.Add(new TrayMenuElement("Menu", items, language));
@@ -72,6 +76,17 @@ namespace EveOPreview.View.Windowless
 				parameters.ExStyle |= (int)(InteropConstants.WS_EX_TOOLWINDOW | InteropConstants.WS_EX_TOPMOST | (this._isSubmenu ? InteropConstants.WS_EX_NOACTIVATE : 0u));
 				return parameters;
 			}
+		}
+
+		protected override void WndProc(ref Message m)
+		{
+			if (this._isSubmenu && m.Msg == InteropConstants.WM_MOUSEACTIVATE)
+			{
+				m.Result = (IntPtr)InteropConstants.MA_NOACTIVATE;
+				return;
+			}
+
+			base.WndProc(ref m);
 		}
 
 		/// <summary>Shows the menu at a screen point (the cursor), in the foreground so it takes the keys.</summary>
