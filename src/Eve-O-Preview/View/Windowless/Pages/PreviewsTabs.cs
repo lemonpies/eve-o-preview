@@ -136,7 +136,20 @@ namespace EveOPreview.View.Windowless.Pages
 			this.Dummy = dummy;
 			this.DummyDialog = dialog;
 			this.DummyOpening?.Invoke(dummy);
-			dialog.ShowBeside(this.Owner);
+			PreviewsTabs.ShowDummyBeside(dialog, this.Owner);
+		}
+
+		/// <summary>
+		/// Shows a new Dummy preview beside its owner, laid out at the monitor's DPI: a dialog not shown yet has no window, and its canvas answers
+		/// the system DPI, so on a monitor of another DPI it was placed beside at one size and then grew or shrank about its centre once shown,
+		/// over or away from it. From then on the canvas takes the DPI of the monitor its window moves to, as before
+		/// </summary>
+		internal static void ShowDummyBeside(DialogWindow dialog, Form owner)
+		{
+			Canvas canvas = dialog.DialogCanvas;
+			canvas.UseScale(Ui.Dpi(owner) / 96f);
+			dialog.DpiChanged += (sender, e) => canvas.UseScale(e.DeviceDpiNew / 96f);
+			dialog.ShowBeside(owner);
 		}
 
 		/// <summary>

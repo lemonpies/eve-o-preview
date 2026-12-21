@@ -53,6 +53,10 @@ namespace EveOPreview.View
 		private bool _dragging;
 		private bool _hovered;
 		private int _scalePercent = ThumbnailLimits.IntelButtonScalePercentDefault;
+		// The DPI the window is sized at: the monitor's it stands on once its window exists (OnHandleCreated, OnDpiChanged), or the one the
+		// caller gave for where it is about to stand (SetScale with a DPI: the spawn slot's, the settings window's monitor). A window not made
+		// yet answers the system DPI, not its monitor's
+		private int _dpi;
 
 		public IntelButtonForm()
 		{
@@ -61,11 +65,12 @@ namespace EveOPreview.View
 			this.StartPosition = FormStartPosition.Manual;
 			this.ControlBox = false;
 			this.Text = string.Empty;
+			this._dpi = this.DeviceDpi;
 			this.SetScale(ThumbnailLimits.IntelButtonScalePercentDefault);
 		}
 
 		// Its size at a scale in percent: the drawn button, IntelButtonPlacement.WindowSideAt (the 26 drawn pixels times the scale) converted
-		// for this window's DPI, and under it one more see-through drawn row for the pressed look, which is one drawn pixel lower (00 E6.8
+		// for the window's DPI, and under it one more see-through drawn row for the pressed look, which is one drawn pixel lower (00 E6.8
 		// draws the pressed ring whole). The window's top-left stays; the caller places it again after (IntelButtonPlacement.Place)
 		public void SetScale(int scalePercent)
 		{
@@ -78,11 +83,43 @@ namespace EveOPreview.View
 			}
 		}
 
+		// The same, at the DPI of the monitor the window is about to stand on (the spawn slot's), before Windows tells it its own
+		public void SetScale(int scalePercent, int dpi)
+		{
+			this._dpi = dpi;
+			this.SetScale(scalePercent);
+		}
+
 		// The drawn button's size at a scale, in this window's device pixels: what is placed and centred (the window is PressRoom taller)
 		internal Size SizeAt(int scalePercent)
 		{
-			int side = this.LogicalToDeviceUnits(IntelButtonPlacement.WindowSideAt(scalePercent));
+			return IntelButtonForm.SizeAt(scalePercent, this._dpi);
+		}
+
+		// The drawn button's size at a scale on a monitor of a DPI, in device pixels: 26 drawn pixels times the scale, times the DPI over 96
+		// rounded as WinForms' LogicalToDeviceUnits rounds
+		internal static Size SizeAt(int scalePercent, int dpi)
+		{
+			int side = (int)Math.Round(IntelButtonPlacement.WindowSideAt(scalePercent) * (dpi / 96.0));
 			return new Size(side, side);
+		}
+
+		// Windows made the window on a monitor of another DPI than the one it was sized at: it takes that monitor's size, its top-left kept
+		private void SizeAtDpi(int dpi)
+		{
+			if (dpi != this._dpi)
+			{
+				this.SetScale(this._scalePercent, dpi);
+			}
+		}
+
+		// Moved onto a monitor of another DPI (a drag, or a place on another monitor): the drawn 26 pixels at that monitor's scale, its top-left
+		// kept as a drag keeps it, in place of the size Windows suggests (which would also move it)
+		protected override void OnDpiChanged(DpiChangedEventArgs e)
+		{
+			e.Cancel = true;
+			base.OnDpiChanged(e);
+			this.SizeAtDpi(e.DeviceDpiNew);
 		}
 
 		// The drawn button's size now: the window without the pressed look's row under it
@@ -156,6 +193,8 @@ namespace EveOPreview.View
 		protected override void OnHandleCreated(EventArgs e)
 		{
 			base.OnHandleCreated(e);
+			// Made now, the window knows its monitor's DPI, which no WM_DPICHANGED tells a window made on it
+			this.SizeAtDpi(this.DeviceDpi);
 			this.PushPicture();
 		}
 

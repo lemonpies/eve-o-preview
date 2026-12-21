@@ -163,7 +163,7 @@ namespace EveOPreview.View
 		// at a size, on the spawn slot the Intel page shows (05 D13), or null while it shows none
 		public Point? IntelButtonResetPlace(int scalePercent)
 		{
-			return this.FloatingButtonResetPlace(this._intelButtonWindow, scalePercent, this._intelSlotCentre);
+			return this.FloatingButtonResetPlace(scalePercent, this._intelSlotCentre);
 		}
 
 		// the page that draws the Intel card's spawn slot tells where its centre is on the screen while it shows it, and null once it no longer

@@ -10,8 +10,8 @@ namespace EveOPreview.View.Windowless
 	/// The canvas's window painted on the GPU (Windows): a WM_PAINT runs the canvas's paint pass on its Direct2D surface (D2DSurface), text by
 	/// DirectWrite, instead of on WinForms' double buffer. Everything else paints by GDI+ exactly as before: PaintCanvas (every picture and
 	/// test), an OnPaint not run by a WM_PAINT (a print, WM_PRINTCLIENT, or a test's call), a canvas whose Direct2D failed three frames in a
-	/// row, and the Linux build. A hidden window holds no render target (OnVisibleChanged): no video memory while the settings window is in
-	/// the tray
+	/// row (a lost device's frame doesn't count: AfterFailedGpuFrame), and the Linux build. A hidden window holds no render target
+	/// (OnVisibleChanged): no video memory while the settings window is in the tray
 	/// </summary>
 	public partial class Canvas
 	{
@@ -79,9 +79,9 @@ namespace EveOPreview.View.Windowless
 				return true;
 			}
 
-			if (++this._gpuFailures >= GpuTries)
+			(this._gpuFailures, this._gpuRefused) = Canvas.AfterFailedGpuFrame(this._gpuFailures, this._d2d.LostDevice);
+			if (this._gpuRefused)
 			{
-				this._gpuRefused = true;
 				this.DropGpu();
 			}
 
@@ -92,6 +92,21 @@ namespace EveOPreview.View.Windowless
 			}
 
 			return true;
+		}
+
+		/// <summary>
+		/// The failures in a row and whether the canvas gives Direct2D up, after a frame it could not paint: a lost device (sleep and wake, a
+		/// remote session, a display change, a driver reset: D2DSurface.LostDevice) is no failure, as the next frame makes the target again and
+		/// paints on the GPU once the device is back; any other failure counts, and GpuTries of them in a row give Direct2D up for good
+		/// </summary>
+		internal static (int Failures, bool Refused) AfterFailedGpuFrame(int failures, bool lostDevice)
+		{
+			if (lostDevice)
+			{
+				return (failures, false);
+			}
+
+			return (failures + 1, failures + 1 >= GpuTries);
 		}
 
 		// The window's size changed: its target's buffer takes it

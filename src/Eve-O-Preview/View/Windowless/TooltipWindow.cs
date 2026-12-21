@@ -33,10 +33,9 @@ namespace EveOPreview.View.Windowless
 				Palette = from.Palette,
 				Background = Token.WindowBack,
 			};
-			if (from.GivenScale is float given)
-			{
-				this._canvas.UseScale(given);
-			}
+			// The scale, whether its window gave it or its monitor's DPI did: the tip is sized before its window exists (a canvas with no
+			// window answers the system DPI, not the monitor's) and drawn beside the row at the size (OnDpiChanged)
+			this._canvas.UseScale(from.EngineScale);
 
 			this.Controls.Add(this._canvas);
 			this.Tip = this._canvas.Root.Add(new TipElement(text));
@@ -49,6 +48,14 @@ namespace EveOPreview.View.Windowless
 		public TipElement Tip { get; }
 
 		protected override bool ShowWithoutActivation => true;
+
+		// The tip keeps the scale and its size on a monitor of another DPI (a row that straddles two monitors): Windows' suggested size
+		// would draw it larger or smaller than the text it names, as a preview's overlay keeps its size (ThumbnailOverlay)
+		protected override void OnDpiChanged(DpiChangedEventArgs e)
+		{
+			e.Cancel = true;
+			base.OnDpiChanged(e);
+		}
 
 		// The pointer goes through the tip to what is under it (the batch 1 review's N1: a tip over the next row took its click)
 		protected override void WndProc(ref Message m)

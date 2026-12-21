@@ -69,6 +69,10 @@ namespace EveOPreview.UI.Hotkeys
 		// The mode this hotkey turns on and off; that mode doesn't hold it back (see Hold)
 		public HotkeyDisableMode Toggles { get; set; }
 
+		// One action per press: a key held down doesn't repeat it (MOD_NOREPEAT), for a hotkey that flips something on and off or acts on
+		// every client at once, which the keyboard's repeats would flip back and forth. Given before Register: Windows takes it with the key
+		public bool NoRepeat { get; init; }
+
 		// A middle or side mouse button or the wheel, alone or with modifiers: registered with MouseHotkeyHook instead of
 		// RegisterHotKey
 		private bool IsMouse
@@ -314,13 +318,20 @@ namespace EveOPreview.UI.Hotkeys
 		// The key and its modifiers as RegisterHotKey takes them, and WM_HOTKEY gives them back
 		private (uint Key, uint Modifiers) NativeKey()
 		{
+			return HotkeyHandler.NativeKeyOf(this.KeyCode, this.NoRepeat);
+		}
+
+		// A hotkey's key and modifiers as RegisterHotKey takes them: MOD_NOREPEAT with them for a hotkey that acts once per press (NoRepeat)
+		internal static (uint Key, uint Modifiers) NativeKeyOf(Keys hotkey, bool noRepeat)
+		{
 			// Remove all modifiers from the 'main' hotkey
-			uint key = (uint)this.KeyCode & (~(uint)Keys.Alt) & (~(uint)Keys.Control) & (~(uint)Keys.Shift);
+			uint key = (uint)hotkey & (~(uint)Keys.Alt) & (~(uint)Keys.Control) & (~(uint)Keys.Shift);
 
 			// Get unmanaged version of the modifiers code
-			uint modifiers = (this.KeyCode.HasFlag(Keys.Alt) ? HotkeyHandlerNativeMethods.MOD_ALT : 0)
-							 | (this.KeyCode.HasFlag(Keys.Control) ? HotkeyHandlerNativeMethods.MOD_CONTROL : 0)
-							 | (this.KeyCode.HasFlag(Keys.Shift) ? HotkeyHandlerNativeMethods.MOD_SHIFT : 0);
+			uint modifiers = (hotkey.HasFlag(Keys.Alt) ? HotkeyHandlerNativeMethods.MOD_ALT : 0)
+							 | (hotkey.HasFlag(Keys.Control) ? HotkeyHandlerNativeMethods.MOD_CONTROL : 0)
+							 | (hotkey.HasFlag(Keys.Shift) ? HotkeyHandlerNativeMethods.MOD_SHIFT : 0)
+							 | (noRepeat ? HotkeyHandlerNativeMethods.MOD_NOREPEAT : 0);
 
 			return (key, modifiers);
 		}
@@ -430,7 +441,14 @@ namespace EveOPreview.UI.Hotkeys
 
 			long lParam = message.LParam.ToInt64();
 			(uint key, uint modifiers) = this.NativeKey();
-			return ((uint)((lParam >> 16) & 0xFFFF) == key) && ((uint)(lParam & 0xFFFF) == modifiers);
+			return ((uint)((lParam >> 16) & 0xFFFF) == key) && HotkeyHandler.SameModifiers((uint)(lParam & 0xFFFF), modifiers);
+		}
+
+		// The modifiers of a WM_HOTKEY and of a registration name the same key: MOD_NOREPEAT is a flag of the registration, not part of the
+		// key, so it counts on neither side (a press queued for a hotkey that repeated is the same key as one for a hotkey that does not)
+		internal static bool SameModifiers(uint pressed, uint registered)
+		{
+			return (pressed & ~HotkeyHandlerNativeMethods.MOD_NOREPEAT) == (registered & ~HotkeyHandlerNativeMethods.MOD_NOREPEAT);
 		}
 
 		// MouseHotkeyHook swallowed this handler's button; posted to the UI thread. The hook decided with the handlers as they

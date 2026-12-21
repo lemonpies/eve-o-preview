@@ -372,12 +372,17 @@ namespace EveOPreview.View
 				bool isDragEnd = this._isCustomMouseModeActive && this._isDragStarted;
 				this.ExitCustomMouseMode();
 
-				// Snap to Grid on release of mouse (if moved). Not after a drag of every preview: the manager has snapped them
+				// Snap to Grid on release of mouse (if moved), on the grid of the monitor the preview is dropped on (its lines start at that
+				// monitor's top-left: PreviewMoveAll.SnapToGrid). Not after a drag of every preview: the manager has snapped them
 				// all by the dragged one's snap (EndMoveAll clears WindowMoved)
 				if (_config.ThumbnailSnapToGrid && this.WindowMoved)
 				{
+					Rectangle dropped = new Rectangle(this.Location, this.Size);
+					Rectangle monitor = this.WindowManager != null
+						? this.WindowManager.GetNearestMonitor(dropped).MonitorBounds
+						: Screen.FromRectangle(dropped).Bounds;
 					this._isPlayerSnap = true;
-					this.Location = PreviewMoveAll.SnapToGrid(this.Location, ThumbnailLimits.SnapToGridDistanceX, ThumbnailLimits.SnapToGridDistanceY);
+					this.Location = PreviewMoveAll.SnapToGrid(this.Location, ThumbnailLimits.SnapToGridDistanceX, ThumbnailLimits.SnapToGridDistanceY, monitor.Location);
 					this._isPlayerSnap = false;
 					this._baseZoomLocation = this.Location;
 

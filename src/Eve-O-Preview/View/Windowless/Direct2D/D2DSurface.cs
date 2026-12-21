@@ -74,12 +74,26 @@ namespace EveOPreview.View.Windowless.Direct2D
 		}
 
 		/// <summary>
+		/// Whether the last frame Render could not paint failed only because the device was lost (D2DERR_RECREATE_TARGET: sleep and wake, a
+		/// remote session, a display change, a driver reset): an expected result, which the next frame recovers from by making the target
+		/// again, not a failure of Direct2D (Canvas.Direct2D.cs counts it so)
+		/// </summary>
+		public bool LostDevice { get; private set; }
+
+		/// <summary>Whether a failed call's result is the lost device's (D2DERR_RECREATE_TARGET), which a new target recovers from.</summary>
+		internal static bool IsLostDevice(int result)
+		{
+			return result == D2D.RECREATE_TARGET;
+		}
+
+		/// <summary>
 		/// Paints one frame of a size: paint gets the device area to paint (the clip, or the whole when the target's buffer holds nothing yet),
-		/// and draws inside it. False where Direct2D could not paint the frame (no Direct2D, a failed call, a lost device): the target is then
-		/// released, and the caller paints the frame by GDI+
+		/// and draws inside it. False where Direct2D could not paint the frame (no Direct2D, a failed call, a lost device: LostDevice says
+		/// which): the target is then released, and the caller paints the frame by GDI+
 		/// </summary>
 		public bool Render(Size size, Rectangle clip, Action<Rectangle> paint)
 		{
+			this.LostDevice = false;
 			if (this._disposed || size.Width <= 0 || size.Height <= 0 || !this.EnsureTarget(size))
 			{
 				return false;
@@ -103,16 +117,22 @@ namespace EveOPreview.View.Windowless.Direct2D
 				paint(area);
 				painted = true;
 			}
-			catch (COMException)
+			catch (COMException failed)
 			{
-				// A Direct2D or DirectWrite call failed in the frame (ComTable.Check: a refused font, a target that can make no more): the frame is
-				// given up, the target released below, and the canvas paints this frame by GDI+ (Canvas.Direct2D.cs)
+				// A Direct2D or DirectWrite call failed in the frame (ComTable.Check: a refused font, a target that can make no more, a lost
+				// device): the frame is given up, the target released below, and the canvas paints this frame by GDI+ (Canvas.Direct2D.cs)
+				this.LostDevice = D2DSurface.IsLostDevice(failed.HResult);
 			}
 			finally
 			{
 				this.EndFrame();
 				D2DSurface._drawing = outer;
 				ended = this._methods.EndDraw(this._target, IntPtr.Zero, IntPtr.Zero);
+				if (D2DSurface.IsLostDevice(ended))
+				{
+					this.LostDevice = true;
+				}
+
 				if (!painted || ended < 0)
 				{
 					// D2DERR_RECREATE_TARGET (D2D.RECREATE_TARGET) or any other failure: the next frame makes the target again, whole
@@ -208,10 +228,11 @@ namespace EveOPreview.View.Windowless.Direct2D
 
 				return true;
 			}
-			catch (COMException)
+			catch (COMException failed)
 			{
 				// The target could not be made or bound (Microsoft: CreateHwndRenderTarget fails without a usable device, BindDC on a bad
-				// context): no target, and the canvas paints by GDI+
+				// context, or a device lost meanwhile): no target, and the canvas paints by GDI+
+				this.LostDevice = D2DSurface.IsLostDevice(failed.HResult);
 				this.ReleaseTarget();
 				return false;
 			}
