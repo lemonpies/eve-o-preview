@@ -179,13 +179,11 @@ namespace EveOPreview.Presenters
 				return profile;
 			}
 
-			foreach ((Keys slotKey, string use, List<string> owner, string clientTitle) in MainFormPresenter.HotkeySlotsOf(this._configuration))
+			foreach (HotkeySlot slot in MainFormPresenter.HotkeySlotsOf(this._configuration))
 			{
-				bool isOwnClient = (ownClient != null) && string.Equals(clientTitle, ownClient, StringComparison.OrdinalIgnoreCase);
-				bool isOwnList = (ownList != null) && ReferenceEquals(owner, ownList);
-				if ((slotKey == key) && !isOwnList && !isOwnClient)
+				if ((slot.Key == key) && !slot.IsOwn(ownList, ownClient))
 				{
-					return MainFormPresenter.ProfileHotkeyText("InUseAs", "{0} is already used for {1}.", this._configuration.KeyToString(key), use);
+					return MainFormPresenter.ProfileHotkeyText("InUseAs", "{0} is already used for {1}.", this._configuration.KeyToString(key), slot.Use);
 				}
 			}
 

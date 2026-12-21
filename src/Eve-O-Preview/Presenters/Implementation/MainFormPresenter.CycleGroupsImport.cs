@@ -199,12 +199,10 @@ namespace EveOPreview.Presenters
 		private (string Row, string Name) ImportedKeyHolder(string keyText, string lostBy)
 		{
 			System.Windows.Forms.Keys key = this._configuration.StringToKey(keyText);
-			foreach (KeyValuePair<string, string> profile in this._configurationStorage.GetProfileHotkeys())
+			string profile = this.ProfileSwitchedToBy(key, null);
+			if (profile != null)
 			{
-				if (this._configuration.StringToKey(profile.Value) == key)
-				{
-					return ("4339bc0f35", profile.Key);
-				}
+				return ("4339bc0f35", profile);
 			}
 
 			foreach ((System.Windows.Forms.Keys use, string row, string arg) in MainFormPresenter.DrawnHotkeyUsesOf(this._configuration))

@@ -17,7 +17,7 @@ namespace EveOPreview.Presenters
 		private readonly HashSet<string> _clashedKeys = new HashSet<string>(StringComparer.Ordinal);
 
 		// Why a 05 key box refuses a key, as the approved rows say it, or null: a profile's switch key first (d8f2b70aac), then the profile's
-		// own hotkeys in HotkeySlotsOf's order (DrawnHotkeyUsesOf), as RefusalOfKey finds them: a character's or an app's key (734a499935,
+		// own hotkeys in HotkeySlotsOf's order, as RefusalOfKey finds them: a character's or an app's key (734a499935,
 		// dda8b2f1ba), a cycle group's (3cfc45fa57, 8af90a4179), and every other by its drawn name (c220764313)
 		private HotkeyRefusal DrawnRefusalOfKey(Keys key, List<string> ownList = null, string ownClient = null)
 		{
@@ -27,39 +27,32 @@ namespace EveOPreview.Presenters
 			}
 
 			string keyText = this._configuration.KeyToString(key);
-			foreach (KeyValuePair<string, string> entry in this._configurationStorage.GetProfileHotkeys())
+			string profile = this.ProfileSwitchedToBy(key, null);
+			if (profile != null)
 			{
-				if (this._configuration.StringToKey(entry.Value) == key)
-				{
-					return new HotkeyRefusal("d8f2b70aac", keyText, entry.Key);
-				}
+				return new HotkeyRefusal("d8f2b70aac", keyText, profile);
 			}
 
-			// The same keys in the same order as HotkeySlotsOf lists them, which knows the list each is in: the keys of the list being
-			// edited (ownList) don't refuse their own list
-			List<(Keys Key, string Use, List<string> Owner, string ClientTitle)> slots = MainFormPresenter.HotkeySlotsOf(this._configuration).ToList();
-			int at = -1;
-			foreach ((Keys slotKey, string row, string arg) in MainFormPresenter.DrawnHotkeyUsesOf(this._configuration))
+			// The keys of the list being edited (ownList) don't refuse their own list, nor the client being edited's key its own box
+			foreach (HotkeySlot slot in MainFormPresenter.HotkeySlotsOf(this._configuration))
 			{
-				at++;
-				if (slotKey != key || (ownList != null && ReferenceEquals(slots[at].Owner, ownList))
-					|| (ownClient != null && string.Equals(slots[at].ClientTitle, ownClient, StringComparison.OrdinalIgnoreCase)))
+				if (slot.Key != key || slot.IsOwn(ownList, ownClient))
 				{
 					continue;
 				}
 
-				switch (row)
+				switch (slot.Row)
 				{
 					case "0325ca450d":
-						return new HotkeyRefusal("734a499935", keyText, arg);
+						return new HotkeyRefusal("734a499935", keyText, slot.Arg);
 					case "04700c975a":
-						return new HotkeyRefusal("dda8b2f1ba", keyText, arg);
+						return new HotkeyRefusal("dda8b2f1ba", keyText, slot.Arg);
 					case "15bcc7687a":
-						return new HotkeyRefusal("3cfc45fa57", keyText, arg);
+						return new HotkeyRefusal("3cfc45fa57", keyText, slot.Arg);
 					case "411402ce54":
-						return new HotkeyRefusal("8af90a4179", keyText, arg);
+						return new HotkeyRefusal("8af90a4179", keyText, slot.Arg);
 					default:
-						return new HotkeyRefusal("c220764313", keyText, null, row);
+						return new HotkeyRefusal("c220764313", keyText, null, slot.Row);
 				}
 			}
 

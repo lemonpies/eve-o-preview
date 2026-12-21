@@ -56,7 +56,7 @@ namespace EveOPreview.Presenters
 			}
 		}
 
-		// The other profile a key already switches to, or null
+		// The other profile a key already switches to (any profile, for a null profileName), or null
 		private string ProfileSwitchedToBy(Keys hotkey, string profileName)
 		{
 			return this._configurationStorage.GetProfileHotkeys()
@@ -82,53 +82,11 @@ namespace EveOPreview.Presenters
 			return null;
 		}
 
-		// Each hotkey a profile's settings use with its approved drawn name for 06-15b (the Q8, A): the name's row and its argument, in
-		// HotkeySlotsOf's order. A client's key is Character “name” for a character's title ("EVE - name"), App “title” for any other
+		// Each hotkey a profile's settings use with its approved drawn name for 06-15b (the Q8, A): the name's row and its argument
+		// (HotkeySlotsOf)
 		private static IEnumerable<(Keys Key, string Row, string Arg)> DrawnHotkeyUsesOf(IThumbnailConfiguration configuration)
 		{
-			foreach (KeyValuePair<string, Keys> client in configuration.GetClientHotkeys())
-			{
-				string character = KnownCharacters.NameOfTitle(client.Key);
-				yield return (client.Value, (character != null) ? "0325ca450d" : "04700c975a", character ?? client.Key);
-			}
-
-			foreach (CycleGroupConfiguration group in (configuration.CycleGroups ?? new List<CycleGroupConfiguration>()).Where(group => group != null))
-			{
-				foreach (string key in group.ForwardHotkeys ?? new List<string>())
-				{
-					yield return (configuration.StringToKey(key), "15bcc7687a", group.Name);
-				}
-
-				foreach (string key in group.BackwardHotkeys ?? new List<string>())
-				{
-					yield return (configuration.StringToKey(key), "411402ce54", group.Name);
-				}
-			}
-
-			foreach ((List<string> keys, string row) in new[] {
-				(configuration.MinimizeAllClientsHotkeys, "d5203c1894"),
-				(configuration.RefreshMinimizedClientsHotkeys, "7cde0bb601"),
-				(configuration.ToggleHideAllPreviewsHotkeys, "9015c67f4b"),
-				(configuration.ToggleHotkeysHotkeys, "938a77d74b") })
-			{
-				foreach (string key in keys ?? new List<string>())
-				{
-					yield return (configuration.StringToKey(key), row, null);
-				}
-			}
-
-			// The three 05-intel keys by their drawn labels (A: Paste hotkey, Current system hotkey; 1263e: the Dotlan card's paste is drawn
-			// "Paste hotkey" as the Intel card's)
-			foreach ((string key, string row) in new[] {
-				(configuration.IntelClipboardHotkey, "e659cdd9f0"),
-				(configuration.DotlanSystemHotkey, "cb16d2ed81"),
-				(configuration.DotlanClipboardHotkey, "e659cdd9f0") })
-			{
-				if (!string.IsNullOrEmpty(key))
-				{
-					yield return (configuration.StringToKey(key), row, null);
-				}
-			}
+			return MainFormPresenter.HotkeySlotsOf(configuration).Select(slot => (slot.Key, slot.Row, slot.Arg));
 		}
 
 		// What holds a key as a profile's switch key, as a message (the profile it switches to), or null
@@ -139,16 +97,10 @@ namespace EveOPreview.Presenters
 				return null;
 			}
 
-			foreach (KeyValuePair<string, string> entry in this._configurationStorage.GetProfileHotkeys())
-			{
-				if (this._configuration.StringToKey(entry.Value) == hotkey)
-				{
-					return MainFormPresenter.ProfileHotkeyText("InUseByProfile", "{0} already switches to profile \"{1}\".",
-						this._configuration.KeyToString(hotkey), entry.Key);
-				}
-			}
-
-			return null;
+			string profile = this.ProfileSwitchedToBy(hotkey, null);
+			return (profile != null)
+				? MainFormPresenter.ProfileHotkeyText("InUseByProfile", "{0} already switches to profile \"{1}\".", this._configuration.KeyToString(hotkey), profile)
+				: null;
 		}
 
 		// Every hotkey a profile's settings use, with what it does
@@ -157,51 +109,70 @@ namespace EveOPreview.Presenters
 			return MainFormPresenter.HotkeySlotsOf(configuration).Select(slot => (slot.Key, slot.Use));
 		}
 
-		// Every hotkey a profile's settings use, with what it does and the list it is in: Owner is that list (the object the
-		// configuration holds; a list editor on the Hotkeys page leaves its own keys out), or null for a client's own key.
-		// ClientTitle is the client title for a client's hotkey, or null for other hotkeys.
-		private static IEnumerable<(Keys Key, string Use, List<string> Owner, string ClientTitle)> HotkeySlotsOf(IThumbnailConfiguration configuration)
+		// A hotkey a profile's settings use: what it does, as a message says it (Use); the list it is in (Owner: the object the
+		// configuration holds, so a list editor on the Hotkeys page leaves its own keys out; null for a client's own key and the Intel and
+		// Dotlan keys); the client's title for a client's own key (ClientTitle, else null); and its approved drawn name for 06-15b (the Q8,
+		// A): the name's row and its argument (Row, Arg)
+		private readonly record struct HotkeySlot(Keys Key, string Use, List<string> Owner, string ClientTitle, string Row, string Arg)
+		{
+			// The key is the one being edited: in the list being edited (ownList), or the client being edited's own (ownClient)
+			public bool IsOwn(List<string> ownList, string ownClient)
+			{
+				return ((ownList != null) && ReferenceEquals(this.Owner, ownList))
+					|| ((ownClient != null) && string.Equals(this.ClientTitle, ownClient, StringComparison.OrdinalIgnoreCase));
+			}
+		}
+
+		// Every hotkey a profile's settings use (HotkeySlot), in one order: the clients' keys, each cycle group's forward then backward
+		// keys, the four global lists, then the Intel and Dotlan keys. A client's key is drawn Character “name” for a character's title
+		// ("EVE - name"), App “title” for any other
+		private static IEnumerable<HotkeySlot> HotkeySlotsOf(IThumbnailConfiguration configuration)
 		{
 			foreach (KeyValuePair<string, Keys> client in configuration.GetClientHotkeys())
 			{
-				yield return (client.Value, MainFormPresenter.ProfileHotkeyText("UseClient", "the hotkey of client \"{0}\"", client.Key), null, client.Key);
+				string character = KnownCharacters.NameOfTitle(client.Key);
+				yield return new HotkeySlot(client.Value, MainFormPresenter.ProfileHotkeyText("UseClient", "the hotkey of client \"{0}\"", client.Key), null, client.Key,
+					(character != null) ? "0325ca450d" : "04700c975a", character ?? client.Key);
 			}
 
 			foreach (CycleGroupConfiguration group in (configuration.CycleGroups ?? new List<CycleGroupConfiguration>()).Where(group => group != null))
 			{
 				foreach (string key in group.ForwardHotkeys ?? new List<string>())
 				{
-					yield return (configuration.StringToKey(key), MainFormPresenter.ProfileHotkeyText("UseCycleForward", "cycle group \"{0}\", forward", group.Name), group.ForwardHotkeys, null);
+					yield return new HotkeySlot(configuration.StringToKey(key), MainFormPresenter.ProfileHotkeyText("UseCycleForward", "cycle group \"{0}\", forward", group.Name),
+						group.ForwardHotkeys, null, "15bcc7687a", group.Name);
 				}
 
 				foreach (string key in group.BackwardHotkeys ?? new List<string>())
 				{
-					yield return (configuration.StringToKey(key), MainFormPresenter.ProfileHotkeyText("UseCycleBackward", "cycle group \"{0}\", backward", group.Name), group.BackwardHotkeys, null);
+					yield return new HotkeySlot(configuration.StringToKey(key), MainFormPresenter.ProfileHotkeyText("UseCycleBackward", "cycle group \"{0}\", backward", group.Name),
+						group.BackwardHotkeys, null, "411402ce54", group.Name);
 				}
 			}
 
-			foreach ((List<string> keys, string name, string english) in new[] {
-				(configuration.MinimizeAllClientsHotkeys, "UseMinimizeAll", "Minimize all clients"),
-				(configuration.RefreshMinimizedClientsHotkeys, "UseRefreshAll", "Refresh all previews"),
-				(configuration.ToggleHideAllPreviewsHotkeys, "UseHideAllPreviews", "Turns all previews on/off"),
-				(configuration.ToggleHotkeysHotkeys, "UseToggleHotkeys", "Turns all hotkeys on/off") })
+			foreach ((List<string> keys, string name, string english, string row) in new[] {
+				(configuration.MinimizeAllClientsHotkeys, "UseMinimizeAll", "Minimize all clients", "d5203c1894"),
+				(configuration.RefreshMinimizedClientsHotkeys, "UseRefreshAll", "Refresh all previews", "7cde0bb601"),
+				(configuration.ToggleHideAllPreviewsHotkeys, "UseHideAllPreviews", "Turns all previews on/off", "9015c67f4b"),
+				(configuration.ToggleHotkeysHotkeys, "UseToggleHotkeys", "Turns all hotkeys on/off", "938a77d74b") })
 			{
 				foreach (string key in keys ?? new List<string>())
 				{
-					yield return (configuration.StringToKey(key), MainFormPresenter.ProfileHotkeyText(name, english), keys, null);
+					yield return new HotkeySlot(configuration.StringToKey(key), MainFormPresenter.ProfileHotkeyText(name, english), keys, null, row, null);
 				}
 			}
 
 			// The Dotlan button's two actions' keys: one key each, in no list, so a box refuses a key the other action has. The intel
-			// button's paste key the same way. Each is held whether its button is on or off, so turning it on finds it free
-			foreach ((string key, string name, string english) in new[] {
-				(configuration.IntelClipboardHotkey, "UseIntelClipboard", "Intel, the copied text"),
-				(configuration.DotlanSystemHotkey, "UseDotlanSystem", "Dotlan, the current system"),
-				(configuration.DotlanClipboardHotkey, "UseDotlanClipboard", "Dotlan, the copied system name") })
+			// button's paste key the same way. Each is held whether its button is on or off, so turning it on finds it free. Drawn by
+			// their labels (A: Paste hotkey, Current system hotkey; 1263e: the Dotlan card's paste is drawn "Paste hotkey" as the Intel card's)
+			foreach ((string key, string name, string english, string row) in new[] {
+				(configuration.IntelClipboardHotkey, "UseIntelClipboard", "Intel, the copied text", "e659cdd9f0"),
+				(configuration.DotlanSystemHotkey, "UseDotlanSystem", "Dotlan, the current system", "cb16d2ed81"),
+				(configuration.DotlanClipboardHotkey, "UseDotlanClipboard", "Dotlan, the copied system name", "e659cdd9f0") })
 			{
 				if (!string.IsNullOrEmpty(key))
 				{
-					yield return (configuration.StringToKey(key), MainFormPresenter.ProfileHotkeyText(name, english), null, null);
+					yield return new HotkeySlot(configuration.StringToKey(key), MainFormPresenter.ProfileHotkeyText(name, english), null, null, row, null);
 				}
 			}
 		}
