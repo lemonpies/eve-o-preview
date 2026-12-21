@@ -432,7 +432,7 @@ namespace EveOPreview.Configuration.Import
 						if (prop.Name == "ClientHotkey")
 						{
 							string raw = child.Value?.ToString();
-							if (!ValidateHotkey(raw, out string refusal, out Keys parsedKey))
+							if (!ProfileImportHelpers.TryHotkeyOf(raw, null, out _, out string formatted, out string refusal))
 							{
 								child.Remove();
 								string reason = refusal != null ? "refused" : "unparseable";
@@ -441,7 +441,6 @@ namespace EveOPreview.Configuration.Import
 							}
 							else
 							{
-								string formatted = HotkeyText.Format(parsedKey);
 								if (!string.Equals(raw, formatted, StringComparison.Ordinal))
 								{
 									child.Value = formatted;
@@ -664,7 +663,7 @@ namespace EveOPreview.Configuration.Import
 			foreach (JToken item in arr.ToList())
 			{
 				string raw = item.ToString();
-				if (!ValidateHotkey(raw, out string refusal, out Keys parsedKey))
+				if (!ProfileImportHelpers.TryHotkeyOf(raw, null, out _, out string formatted, out string refusal))
 				{
 					item.Remove();
 					string reason = refusal != null ? "refused" : "unparseable";
@@ -673,7 +672,6 @@ namespace EveOPreview.Configuration.Import
 				}
 				else
 				{
-					string formatted = HotkeyText.Format(parsedKey);
 					if (!string.Equals(raw, formatted, StringComparison.Ordinal))
 					{
 						item.Replace(new JValue(formatted));
@@ -685,20 +683,6 @@ namespace EveOPreview.Configuration.Import
 					}
 				}
 			}
-		}
-
-		private static bool ValidateHotkey(string raw, out string refusal, out Keys parsedKeys)
-		{
-			refusal = null;
-			parsedKeys = HotkeyText.Parse(raw);
-
-			if (parsedKeys == Keys.None)
-			{
-				return false;
-			}
-
-			refusal = HotkeyText.RefusalReason(parsedKeys);
-			return refusal == null;
 		}
 
 		internal static bool TryReadValue<T>(JToken token, out T value)

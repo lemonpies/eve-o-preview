@@ -97,10 +97,9 @@ namespace EveOPreview.View.Windowless
 				[Token.Cell07KeyUnsetBack] = Pick(39, 39, 41, 246, 246, 248),
 				[Token.Cell07KeyUnsetText] = Pick(138, 138, 144, 102, 102, 108),
 				[Token.Cell07KeyClear] = Pick(146, 146, 152, 102, 102, 108),
-				// 02's Dummy canvas while a part is dragged: 00 816-842 (.dprev-snap, .dprev-ghost, .dprev-drag) and 1610-1616 (.dprev-cyc and
-				// .dprev-syms .ghost and .drag); the canvas stays dark in the light palette (00 1222-1226 and 1898-1900). Alpha: 0.18, 0.52, 0.45,
-				// 0.88, 0.85, 0.92, 0.55 and 0.6 of 255
-				[Token.DummySnapBack] = Color.FromArgb(46, 56, 189, 248),
+				// 02's Dummy canvas while a part is dragged: 00 816-842 (.dprev-ghost, .dprev-drag; the .dprev-snap fill is never drawn) and
+				// 1610-1616 (.dprev-cyc and .dprev-syms .ghost and .drag); the canvas stays dark in the light palette (00 1222-1226 and
+				// 1898-1900). Alpha: 0.52, 0.45, 0.88, 0.85, 0.92, 0.55 and 0.6 of 255
 				[Token.DummyAccent] = Pick(56, 189, 248, 56, 189, 248),
 				[Token.DummyGhostBorder] = Color.FromArgb(133, 255, 165, 0),
 				[Token.DummyGhostText] = Color.FromArgb(115, 255, 165, 0),

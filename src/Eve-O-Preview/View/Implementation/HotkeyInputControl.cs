@@ -31,7 +31,6 @@ namespace EveOPreview.View
 		// The whole instruction, which does not fit in the box as its empty text. One ToolTip per form holds the
 		// tooltips of all its boxes, found when the box is in a form
 		private ToolTip _inputHint;
-		private string _hintPrefix;
 		private bool _hintShown = true;
 		private static string MouseRefused
 		{
@@ -98,19 +97,6 @@ namespace EveOPreview.View
 			this.ApplyHint();
 		}
 
-		/// <summary>What the box says before the input instruction in its tooltip (the Toggle hotkeys box explains its job first).</summary>
-		[Browsable(false)]
-		[DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-		public string HintPrefix
-		{
-			get => this._hintPrefix;
-			set
-			{
-				this._hintPrefix = value;
-				this.ApplyHint();
-			}
-		}
-
 		/// <summary>
 		/// Where the box reads which of Alt, Control and Shift are held, and whether a Win key is: Keys has no Win modifier, so a held Win key
 		/// comes as Keys.LWin in the key code part, which the modifiers never use. Production reads the keyboard (Control.ModifierKeys, and
@@ -140,8 +126,7 @@ namespace EveOPreview.View
 		{
 			get
 			{
-				string hint = HotkeyInputControl.IsPlainMouse(this._hotkey) ? PlainMouseHintText + "\n" + InputHintText : InputHintText;
-				return string.IsNullOrEmpty(this._hintPrefix) ? hint : this._hintPrefix + "\n" + hint;
+				return HotkeyInputControl.IsPlainMouse(this._hotkey) ? PlainMouseHintText + "\n" + InputHintText : InputHintText;
 			}
 		}
 

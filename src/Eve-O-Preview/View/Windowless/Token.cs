@@ -149,7 +149,6 @@ namespace EveOPreview.View.Windowless
 		Cell07KeyUnsetBack,
 		Cell07KeyUnsetText,
 		Cell07KeyClear,
-		DummySnapBack,
 		DummyAccent,
 		DummyGhostBorder,
 		DummyGhostText,

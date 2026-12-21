@@ -173,7 +173,9 @@ namespace EveOPreview.View.Windowless
 		}
 
 		// A donor node whose name the page's view has takes "~n", whose key the page's view or build has takes "#n" on its stem, so the
-		// page finds it by its own key; its DrawnBy parts follow a renamed node, while Text.Runs keeps the donor's own run names (ViewStates.OwnNames)
+		// page finds it by its own key; its DrawnBy parts follow a renamed node (ViewStates.OwnNames). Its Text.Runs keep their names on
+		// purpose: a page puts another drawn row's runs into a donor's text by name (CharactersPage.AttachEmpty, CycleGroupsPage.AttachEmpty),
+		// and those names are the page's own inline elements (b#0, b#1) the text is drawn with, not the donor's renamed copies
 		private static void OwnNames(ElementData put, ViewData view, Built built)
 		{
 			ViewStates.OwnNames(put, view.Elements.Select(e => e.Name), view.Elements.Select(e => e.Key).Concat(built.Elements.Keys), followRuns: false);

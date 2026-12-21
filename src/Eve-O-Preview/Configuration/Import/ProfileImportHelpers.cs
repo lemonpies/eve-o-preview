@@ -8,6 +8,8 @@ using System.Text;
 using EveOPreview.Configuration.Implementation;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
+using HotkeyText = EveOPreview.UI.Hotkeys.HotkeyText;
+using Keys = System.Windows.Forms.Keys;
 
 namespace EveOPreview.Configuration.Import
 {
@@ -152,6 +154,44 @@ namespace EveOPreview.Configuration.Import
 		// The sizes an imported label font may have; nothing else in EVE-O limits it, so this is for the importer only
 		internal const float MinImportedFontSize = 6f;
 		internal const float MaxImportedFontSize = 72f;
+
+		// An imported hotkey from its modifiers and its key's name (Ctrl, Alt, Shift in that order, then the key), as TryHotkeyOf reads it
+		internal static bool TryBuildHotkey(bool ctrl, bool alt, bool shift, string keyName, Func<string, string> unparseable,
+			out Keys keys, out string formatted, out string refusal)
+		{
+			List<string> tokens = new List<string>(4);
+			if (ctrl) tokens.Add("Ctrl");
+			if (alt) tokens.Add("Alt");
+			if (shift) tokens.Add("Shift");
+			tokens.Add(keyName);
+			return ProfileImportHelpers.TryHotkeyOf(string.Join("+", tokens), unparseable, out keys, out formatted, out refusal);
+		}
+
+		// An imported hotkey's text read as every importer reads it: parsed (HotkeyText.Parse), refused where EVE-O can't hold the key
+		// (HotkeyText.RefusalReason, keys then None), and written in its stored form (HotkeyText.Format). A text that is no hotkey takes the
+		// importer's own words for it (unparseable, given the text; null gives no refusal, so the caller can tell "no hotkey" from "refused")
+		internal static bool TryHotkeyOf(string candidate, Func<string, string> unparseable, out Keys keys, out string formatted, out string refusal)
+		{
+			formatted = null;
+			refusal = null;
+			keys = HotkeyText.Parse(candidate);
+			if (keys == Keys.None)
+			{
+				refusal = unparseable?.Invoke(candidate);
+				return false;
+			}
+
+			string reason = HotkeyText.RefusalReason(keys);
+			if (reason != null)
+			{
+				keys = Keys.None;
+				refusal = reason;
+				return false;
+			}
+
+			formatted = HotkeyText.Format(keys);
+			return true;
+		}
 
 		// An EVE-APM flag written as "1" or "true" (in any case); anything else is off
 		internal static bool IsTrue(string flag)

@@ -157,25 +157,7 @@ namespace EveOPreview.Configuration.Import
 				}
 			}
 
-			string candidate = string.Join("+", normalizedTokens);
-			keys = HotkeyText.Parse(candidate);
-
-			if (keys == Keys.None)
-			{
-				refusalReason = $"unparseable hotkey '{rawOriginal}'";
-				return false;
-			}
-
-			string refusal = HotkeyText.RefusalReason(keys);
-			if (refusal != null)
-			{
-				keys = Keys.None;
-				refusalReason = refusal;
-				return false;
-			}
-
-			formatted = HotkeyText.Format(keys);
-			return true;
+			return ProfileImportHelpers.TryHotkeyOf(string.Join("+", normalizedTokens), _ => $"unparseable hotkey '{rawOriginal}'", out keys, out formatted, out refusalReason);
 		}
 
 		private static bool BuildAndValidate(bool hasCtrl, bool hasAlt, bool hasShift, string keyName, string rawOriginal, out Keys keys, out string formatted, out string refusalReason)
@@ -190,33 +172,8 @@ namespace EveOPreview.Configuration.Import
 				return false;
 			}
 
-			string translatedKey = TranslateKeyAlias(keyName.Trim());
-
-			List<string> tokens = new List<string>(4);
-			if (hasCtrl) tokens.Add("Ctrl");
-			if (hasAlt) tokens.Add("Alt");
-			if (hasShift) tokens.Add("Shift");
-			tokens.Add(translatedKey);
-
-			string candidate = string.Join("+", tokens);
-			keys = HotkeyText.Parse(candidate);
-
-			if (keys == Keys.None)
-			{
-				refusalReason = $"unparseable hotkey '{rawOriginal}'";
-				return false;
-			}
-
-			string refusal = HotkeyText.RefusalReason(keys);
-			if (refusal != null)
-			{
-				keys = Keys.None;
-				refusalReason = refusal;
-				return false;
-			}
-
-			formatted = HotkeyText.Format(keys);
-			return true;
+			return ProfileImportHelpers.TryBuildHotkey(hasCtrl, hasAlt, hasShift, TranslateKeyAlias(keyName.Trim()), _ => $"unparseable hotkey '{rawOriginal}'",
+				out keys, out formatted, out refusalReason);
 		}
 
 		private static bool ParseAhkSymbols(

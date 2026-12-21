@@ -52,38 +52,15 @@ namespace EveOPreview.Configuration.Import
 				return false;
 			}
 
-			List<string> tokens = new List<string>(4);
-			if (ctrl) tokens.Add("Ctrl");
-			if (alt) tokens.Add("Alt");
-			if (shift) tokens.Add("Shift");
-
 			string baseKeyName = HotkeyText.Format(baseKey);
 			if (string.IsNullOrEmpty(baseKeyName))
 			{
 				refusal = $"unknown virtual-key code {vk}";
 				return false;
 			}
-			tokens.Add(baseKeyName);
 
-			string candidate = string.Join("+", tokens);
-			keys = HotkeyText.Parse(candidate);
-
-			if (keys == Keys.None)
-			{
-				refusal = $"unparseable hotkey candidate '{candidate}'";
-				return false;
-			}
-
-			string refusalReason = HotkeyText.RefusalReason(keys);
-			if (refusalReason != null)
-			{
-				keys = Keys.None;
-				refusal = refusalReason;
-				return false;
-			}
-
-			formatted = HotkeyText.Format(keys);
-			return true;
+			return ProfileImportHelpers.TryBuildHotkey(ctrl, alt, shift, baseKeyName, candidate => $"unparseable hotkey candidate '{candidate}'",
+				out keys, out formatted, out refusal);
 		}
 
 		private static void ConvertHotkeyList(
