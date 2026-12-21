@@ -300,6 +300,12 @@ namespace EveOPreview.Services.Implementation
 					return false;
 				}
 
+				// Until-focus markers carry a constant Remaining while waiting for their client, so only Kind/Serial/Life identify them
+				if (before.UntilFocus)
+				{
+					continue;
+				}
+
 				long endBefore = handed.AtMs + (long)before.Remaining.TotalMilliseconds;
 				long endNow = nowMs + (long)now.Remaining.TotalMilliseconds;
 				if (Math.Abs(endNow - endBefore) > tolerance)

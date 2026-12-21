@@ -105,25 +105,35 @@ namespace EveOPreview.Services.Implementation
 
 		private void WriteAll()
 		{
-			while (true)
+			try
 			{
-				lock (this._writeLock)
+				while (true)
 				{
-					IReadOnlyList<ClientRecordEntry> record;
-					bool retry;
-					lock (this._pendingLock)
+					lock (this._writeLock)
 					{
-						record = this._pending;
-						retry = this._pendingRetry;
-						this._pending = null;
-						if (record == null)
+						IReadOnlyList<ClientRecordEntry> record;
+						bool retry;
+						lock (this._pendingLock)
 						{
-							this._workerRunning = false;
-							return;
+							record = this._pending;
+							retry = this._pendingRetry;
+							this._pending = null;
+							if (record == null)
+							{
+								this._workerRunning = false;
+								return;
+							}
 						}
-					}
 
-					this.Write(record, retry);
+						this.Write(record, retry);
+					}
+				}
+			}
+			finally
+			{
+				lock (this._pendingLock)
+				{
+					this._workerRunning = false;
 				}
 			}
 		}
