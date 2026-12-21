@@ -178,12 +178,13 @@ namespace EveOPreview.View.Windowless
 					throw new InvalidOperationException(this._frame + ": the table's records draw no selected row");
 				}
 
+				bool hadFocus = this._states.Canvas.FocusedElement is TableRowElement focused && ReferenceEquals(focused.Table, this);
 				this._selected = key;
 				this._reveal = key != null;
 				this._states.LayOut();
-				// A row of the table that has the focus hands it on to the row selected now (KeyboardSelect: the selected row is the Tab stop)
+				// A row of the table that had the focus hands it on to the row selected now (KeyboardSelect: the selected row is the Tab stop)
 				TableRowElement selected = key == null ? null : this.RowOf(key);
-				if (selected != null && this._states.Canvas.FocusedElement is TableRowElement focused && ReferenceEquals(focused.Table, this))
+				if (hadFocus && selected != null)
 				{
 					this._states.Canvas.FocusElement(selected);
 				}
