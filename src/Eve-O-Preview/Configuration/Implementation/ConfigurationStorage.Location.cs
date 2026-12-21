@@ -265,10 +265,7 @@ namespace EveOPreview.Configuration.Implementation
 			try
 			{
 				Directory.CreateDirectory(targetDir);
-				IEnumerable<string> files = Directory.GetFiles(sourceDir, "*" + PROFILE_FILE_EXTENSION)
-					.Concat(new[] { ACTIVE_PROFILE_POINTER_NAME, PROFILE_HOTKEYS_NAME, CLIENT_RECORD_NAME }
-						.Select(name => Path.Combine(sourceDir, name))
-						.Where(File.Exists));
+				IEnumerable<string> files = ExeProfileFiles(sourceDir);
 				foreach (string sourceFile in files)
 				{
 					string destFile = Path.Combine(targetDir, Path.GetFileName(sourceFile));
@@ -442,10 +439,7 @@ namespace EveOPreview.Configuration.Implementation
 			try
 			{
 				Directory.CreateDirectory(targetDir);
-				IEnumerable<string> files = Directory.GetFiles(sourceDir, "*" + PROFILE_FILE_EXTENSION)
-					.Concat(new[] { ACTIVE_PROFILE_POINTER_NAME, PROFILE_HOTKEYS_NAME, CLIENT_RECORD_NAME }
-						.Select(name => Path.Combine(sourceDir, name))
-						.Where(File.Exists));
+				IEnumerable<string> files = ExeProfileFiles(sourceDir);
 				foreach (string sourceFile in files)
 				{
 					string destFile = Path.Combine(targetDir, Path.GetFileName(sourceFile));

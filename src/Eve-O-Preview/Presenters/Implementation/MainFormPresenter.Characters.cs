@@ -70,20 +70,7 @@ namespace EveOPreview.Presenters
 		{
 			using IDisposable push = this.PushingToView();
 
-			List<string> open = this.OpenClientTitles();
-			IReadOnlyList<KnownCharacter> known = (this._configuration is ThumbnailConfiguration profile)
-				? KnownCharacters.List(profile, this._configurationStorage.AppSettings, open)
-				: KnownCharacters.List(open, null, null, null);
-
-			HashSet<string> listed = new HashSet<string>(known.Select(character => character.Title), StringComparer.Ordinal);
-			List<string> added = this.AddedCharacterTitles();
-			added.RemoveAll(listed.Contains);
-			List<KnownCharacter> all = known.ToList();
-			all.AddRange(added.Select(title => new KnownCharacter(title, false, false)));
-
-			List<CycleGroupConfiguration> groups = this.CycleGroups;
-			List<CharacterRow> rows = all.Select(character => this.CharacterRowOf(character, groups, added.Contains(character.Title, StringComparer.Ordinal))).ToList();
-			rows = this.OrderCharacterRows(rows);
+			List<CharacterRow> rows = this.OrderedCharacterRows(out List<CycleGroupConfiguration> groups);
 
 			// The tab the player chose last goes first: SetCharacters shows the rows on it
 			this.View.CharactersGroupsView = this._configurationStorage.AppSettings.CharactersGroupsView;
@@ -94,6 +81,13 @@ namespace EveOPreview.Presenters
 		}
 
 		private List<string> CurrentCharacterTitlesOrder()
+		{
+			return this.OrderedCharacterRows(out _).Select(r => r.Title).ToList();
+		}
+
+		// The page's rows in their order (OrderCharacterRows): the characters EVE-O knows, then the titles added by hand it doesn't, each
+		// with the cycle groups (groups) it is in
+		private List<CharacterRow> OrderedCharacterRows(out List<CycleGroupConfiguration> groups)
 		{
 			List<string> open = this.OpenClientTitles();
 			IReadOnlyList<KnownCharacter> known = (this._configuration is ThumbnailConfiguration profile)
@@ -106,10 +100,10 @@ namespace EveOPreview.Presenters
 			List<KnownCharacter> all = known.ToList();
 			all.AddRange(added.Select(title => new KnownCharacter(title, false, false)));
 
-			List<CycleGroupConfiguration> groups = this.CycleGroups;
-			List<CharacterRow> rows = all.Select(character => this.CharacterRowOf(character, groups, added.Contains(character.Title, StringComparer.Ordinal))).ToList();
-
-			return this.OrderCharacterRows(rows).Select(r => r.Title).ToList();
+			List<CycleGroupConfiguration> cycleGroups = this.CycleGroups;
+			groups = cycleGroups;
+			List<CharacterRow> rows = all.Select(character => this.CharacterRowOf(character, cycleGroups, added.Contains(character.Title, StringComparer.Ordinal))).ToList();
+			return this.OrderCharacterRows(rows);
 		}
 
 		private List<CharacterRow> OrderCharacterRows(List<CharacterRow> rows)

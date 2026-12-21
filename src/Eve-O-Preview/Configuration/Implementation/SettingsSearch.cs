@@ -67,53 +67,32 @@ namespace EveOPreview.Configuration.Implementation
 		/// </summary>
 		public static IReadOnlyList<SettingsSearchEntry> Search(IReadOnlyList<SettingsSearchEntry> entries, string query)
 		{
-			if ((entries == null) || (entries.Count == 0) || string.IsNullOrWhiteSpace(query))
+			IReadOnlyList<SettingsSearchResult> ranked = SettingsSearch.SearchWithScores(entries, query);
+			if (ranked.Count == 0)
 			{
 				return Array.Empty<SettingsSearchEntry>();
 			}
 
-			string trimmed = query.Trim();
-			if (trimmed.Length == 0)
+			List<SettingsSearchEntry> results = new List<SettingsSearchEntry>(ranked.Count);
+			foreach (SettingsSearchResult result in ranked)
 			{
-				return Array.Empty<SettingsSearchEntry>();
-			}
-
-			// Pathological query length guard (Finding 7): cut overly long queries (e.g. pasted blocks)
-			// to prevent excessive character scanning on the UI thread during reverse substring synonym matching
-			if (trimmed.Length > SettingsSearch.MaxQueryLength)
-			{
-				trimmed = trimmed.Substring(0, SettingsSearch.MaxQueryLength);
-			}
-
-			Span<int> topIndices = stackalloc int[SettingsSearch.MaxResults];
-			Span<double> topScores = stackalloc double[SettingsSearch.MaxResults];
-			int topCount = 0;
-
-			int entryCount = entries.Count;
-			for (int i = 0; i < entryCount; i++)
-			{
-				SettingsSearchEntry entry = entries[i];
-				if (entry == null)
-				{
-					continue;
-				}
-
-				double score = Score(entry, trimmed);
-				if (score <= SettingsSearch.ScoreNone)
-				{
-					continue;
-				}
-
-				InsertCandidate(entries, topIndices, topScores, ref topCount, i, score);
-			}
-
-			List<SettingsSearchEntry> results = new List<SettingsSearchEntry>(topCount);
-			for (int i = 0; i < topCount; i++)
-			{
-				results.Add(entries[topIndices[i]]);
+				results.Add(result.Entry);
 			}
 
 			return results;
+		}
+
+		// A query as the search reads it: trimmed, and cut where it is overly long (a pasted block, Finding 7) to prevent excessive
+		// character scanning on the UI thread during reverse substring synonym matching. Null: no query (empty or only spaces)
+		private static string NormalizedQuery(string query)
+		{
+			if (string.IsNullOrWhiteSpace(query))
+			{
+				return null;
+			}
+
+			string trimmed = query.Trim();
+			return (trimmed.Length > SettingsSearch.MaxQueryLength) ? trimmed.Substring(0, SettingsSearch.MaxQueryLength) : trimmed;
 		}
 
 		/// <summary>
@@ -121,22 +100,10 @@ namespace EveOPreview.Configuration.Implementation
 		/// </summary>
 		public static IReadOnlyList<SettingsSearchResult> SearchWithScores(IReadOnlyList<SettingsSearchEntry> entries, string query)
 		{
-			if ((entries == null) || (entries.Count == 0) || string.IsNullOrWhiteSpace(query))
+			string trimmed = SettingsSearch.NormalizedQuery(query);
+			if ((entries == null) || (entries.Count == 0) || (trimmed == null))
 			{
 				return Array.Empty<SettingsSearchResult>();
-			}
-
-			string trimmed = query.Trim();
-			if (trimmed.Length == 0)
-			{
-				return Array.Empty<SettingsSearchResult>();
-			}
-
-			// Pathological query length guard (Finding 7): cut overly long queries (e.g. pasted blocks)
-			// to prevent excessive character scanning on the UI thread during reverse substring synonym matching
-			if (trimmed.Length > SettingsSearch.MaxQueryLength)
-			{
-				trimmed = trimmed.Substring(0, SettingsSearch.MaxQueryLength);
 			}
 
 			Span<int> topIndices = stackalloc int[SettingsSearch.MaxResults];
@@ -176,22 +143,10 @@ namespace EveOPreview.Configuration.Implementation
 		/// </summary>
 		public static double Score(SettingsSearchEntry entry, string query)
 		{
-			if ((entry == null) || string.IsNullOrWhiteSpace(query))
+			string trimmed = SettingsSearch.NormalizedQuery(query);
+			if ((entry == null) || (trimmed == null))
 			{
 				return SettingsSearch.ScoreNone;
-			}
-
-			string trimmed = query.Trim();
-			if (trimmed.Length == 0)
-			{
-				return SettingsSearch.ScoreNone;
-			}
-
-			// Pathological query length guard (Finding 7): cut overly long queries (e.g. pasted blocks)
-			// to prevent excessive character scanning on the UI thread during reverse substring synonym matching
-			if (trimmed.Length > SettingsSearch.MaxQueryLength)
-			{
-				trimmed = trimmed.Substring(0, SettingsSearch.MaxQueryLength);
 			}
 
 			double bestScore = SettingsSearch.ScoreNone;
