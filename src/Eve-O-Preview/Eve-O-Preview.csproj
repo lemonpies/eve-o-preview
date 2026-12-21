@@ -66,8 +66,14 @@
          which Properties/Resources.resx builds in) and EVE-O's original icon, read by IconRegistry under these names -->
     <EmbeddedResource Include="Icons\**\*.svg;Icons\**\*.png" Exclude="Icons\eve\**" LogicalName="EveOPreview.Windowless.Icons.%(RecursiveDir)%(Filename)%(Extension)" />
     <EmbeddedResource Include="original-icon.ico" LogicalName="EveOPreview.Windowless.Icons.original-icon.ico" />
-    <!-- The pages' layout data and the layout tools' tables, read by LayoutData under
-         these names -->
-    <EmbeddedResource Include="View\Windowless\LayoutData\*" LogicalName="EveOPreview.Windowless.LayoutData.%(Filename)%(Extension)" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- The GC returns freed memory to the OS more eagerly (runtimeconfig.json, Windows and Linux builds alike) -->
+    <RuntimeHostConfigurationOption Include="System.GC.ConserveMemory" Value="5" />
+  </ItemGroup>
+  <!-- The layout data files stay plain text in the source tree; the build embeds them gzipped (LayoutData.OpenResource reads them back) -->
+  <PropertyGroup>
+    <LayoutDataDir>View\Windowless\LayoutData</LayoutDataDir>
+  </PropertyGroup>
+  <Import Project="LayoutDataGzip.targets" />
 </Project>

@@ -44,7 +44,7 @@ namespace EveOPreview.View.Windowless.Layout
 		/// <summary>The table built into an assembly (empty when it has none).</summary>
 		public static Dictionary<(string Window, string Language), SizeF> Read(Assembly assembly)
 		{
-			using (Stream stream = assembly.GetManifestResourceStream(WindowSizes.ResourceName))
+			using (Stream stream = LayoutData.OpenResource(assembly, WindowSizes.ResourceName))
 			{
 				if (stream == null)
 				{
