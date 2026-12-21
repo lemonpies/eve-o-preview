@@ -49,7 +49,7 @@ namespace EveOPreview.UI.Hotkeys
 		private int _clashRetryTicks;
 		// Between Start and Stop; whether a window is previewed (PreviewsShown); and whether the check's timer runs now (CheckTimer)
 		private bool _running;
-		private bool _previewsShown;
+		private bool _previewsShown = true;
 		private bool _ticking;
 
 		// GlobalDisable, and the checks that are on: the modes that may be in force
@@ -96,7 +96,13 @@ namespace EveOPreview.UI.Hotkeys
 		{
 			HotkeyCapture.Changed = this.Update;
 			this._running = true;
-			this.CheckTimer();
+			// Keep ticking until the first PreviewsShown(false) from the first refresh sees 0 clients, preserving startup timing
+			if (!this._ticking)
+			{
+				this._ticking = true;
+				this._clashRetryTicks = 0;
+				this._timer.Start();
+			}
 		}
 
 		public void Stop()
