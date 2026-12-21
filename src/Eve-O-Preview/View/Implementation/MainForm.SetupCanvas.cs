@@ -121,7 +121,6 @@ namespace EveOPreview.View
 			page.ThemeChanged = index => this.RunAfterClick(() => this.ThemeEdited((AppTheme)index));
 			page.MinimizeToTrayChanged = on => this.MinimizeToTray = on;
 			page.CheckForUpdatesChanged = this.CheckForUpdatesEdited;
-			page.CheckNowClicked = this.UpdateButtonClicked;
 			page.CaptionBarStyleChanged = index =>
 			{
 				this._captionOnClientsStyle = (ViewCaptionBarStyle)index;
@@ -143,7 +142,7 @@ namespace EveOPreview.View
 			this.CheckForUpdatesChanged?.Invoke(on);
 		}
 
-		// The values the window keeps, on the page without raising its acts: the preferences, the update row, the storage and the Debug mode
+		// The values the window keeps, on the page without raising its acts: the preferences, the storage and the Debug mode
 		// summary; the setup wizard's Step 1 shows the same preferences while it shows
 		private void ShowSetupValues()
 		{
@@ -168,7 +167,6 @@ namespace EveOPreview.View
 				page.CaptionBarStyleValue = (int)this._captionOnClientsStyle;
 				page.AnimationStyleValue = SetupPage.AnimationStyles.ToList().IndexOf(this._windowsAnimationStyle);
 			});
-			page.ShowUpdateStatus(this._updateStatus, this._updateName);
 			page.ShowStorage(this._storageSource);
 			page.ShowDebugMode(this._debugModeOn, this._logFiles, this._logFolderBytes);
 		}

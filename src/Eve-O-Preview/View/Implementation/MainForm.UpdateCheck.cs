@@ -7,20 +7,15 @@ using EveOPreview.View.Windowless.Pages;
 
 namespace EveOPreview.View
 {
-	// the update check as the settings window shows it: the Setup page's Check for updates box, whose value the main window keeps, and the
-	// update row's line and button (Check now, or Open download page while a newer version is out; SetupPage.ShowUpdateStatus). The start's
+	// the update check as the settings window shows it: the Setup page's Check for updates box, whose value the main window keeps. The start's
 	// two notices, the update notice and the debug mode reminder, are drawn dialogs of their own (SetupNotices), shown without an owner and
 	// not modal, so nothing of the start waits for them. The presenter runs the check (MainFormPresenter.UpdateCheck.cs)
 	public partial class MainForm
 	{
 		private bool _checkForUpdates = true;
-		private UpdateStatusKind _updateStatus = UpdateStatusKind.NotChecked;
-		private string _updateName = string.Empty;
 
 		public Action RunStarting { get; set; }
 		public Action<bool> CheckForUpdatesChanged { get; set; }
-		public Action UpdateCheckNowRequested { get; set; }
-		public Action UpdatePageLinkActivated { get; set; }
 
 		// Test seams: run a notice in place of showing it (null: shown). A test acts on the notice's canvas, and nothing is shown
 		internal Action<DialogWindow> UpdateNoticeRun = null;
@@ -33,26 +28,6 @@ namespace EveOPreview.View
 			{
 				this._checkForUpdates = value;
 				this.ShowSetupValues();
-			}
-		}
-
-		public void SetUpdateStatus(UpdateStatusKind kind, string name)
-		{
-			this._updateStatus = kind;
-			this._updateName = name ?? string.Empty;
-			this._setupView?.ShowUpdateStatus(this._updateStatus, this._updateName);
-		}
-
-		// The update row's button: Open download page while the row says a newer version is out, Check now otherwise
-		private void UpdateButtonClicked()
-		{
-			if (this._setupView?.UpdateShown == UpdateStatusKind.Newer)
-			{
-				this.UpdatePageLinkActivated?.Invoke();
-			}
-			else
-			{
-				this.UpdateCheckNowRequested?.Invoke();
 			}
 		}
 

@@ -30,8 +30,6 @@ namespace EveOPreview.View.Windowless.Pages
 
 		private readonly CheckBoxElement _checkForUpdatesCheckBox;
 
-		private readonly ButtonElement _checkNowButton;
-
 		private readonly DropDownElement _captionBarStyleDropDown;
 
 		private readonly DropDownElement _animationStyleDropDown;
@@ -55,7 +53,6 @@ namespace EveOPreview.View.Windowless.Pages
 			this._themeSegmented = this.Find<SegmentedElement>("seg@a797e30923");
 			this._minimizeToTrayCheckBox = this.Find<CheckBoxElement>("ck#0");
 			this._checkForUpdatesCheckBox = this.Find<CheckBoxElement>("ck#1");
-			this._checkNowButton = this.Find<ButtonElement>("btn.sm:2ce5dd0d6f");
 			this._captionBarStyleDropDown = this.Find<DropDownElement>("cmb@5011d81c03");
 			this._animationStyleDropDown = this.Find<DropDownElement>("cmb@8e02b9835e");
 			this._storageLabel = this.Find<Element>("span:a72e15aafe");
@@ -66,7 +63,6 @@ namespace EveOPreview.View.Windowless.Pages
 			this._themeSegmented.SelectionChanged += (sender, e) => this.Raise(() => this.ThemeChanged?.Invoke(this._themeSegmented.SelectedIndex));
 			this._minimizeToTrayCheckBox.CheckedChanged += (sender, e) => this.Raise(() => this.MinimizeToTrayChanged?.Invoke(this._minimizeToTrayCheckBox.Checked));
 			this._checkForUpdatesCheckBox.CheckedChanged += (sender, e) => this.Raise(() => this.CheckForUpdatesChanged?.Invoke(this._checkForUpdatesCheckBox.Checked));
-			this._checkNowButton.Clicked += (sender, e) => this.Raise(() => this.CheckNowClicked?.Invoke());
 			this._captionBarStyleDropDown.SelectionChanged += (sender, e) => this.Raise(() => this.CaptionBarStyleChanged?.Invoke(this._captionBarStyleDropDown.SelectedIndex));
 			this._animationStyleDropDown.SelectionChanged += (sender, e) => this.Raise(() => this.AnimationStyleChanged?.Invoke(this._animationStyleDropDown.SelectedIndex));
 			this._filesAndLogsButton.Clicked += (sender, e) => this.Raise(() => this.FilesAndLogsClicked?.Invoke());
@@ -99,9 +95,6 @@ namespace EveOPreview.View.Windowless.Pages
 
 		/// <summary>ck#1 its value changed by the user.</summary>
 		internal Action<bool> CheckForUpdatesChanged { get; set; }
-
-		/// <summary>btn.sm:2ce5dd0d6f clicked.</summary>
-		internal Action CheckNowClicked { get; set; }
 
 		/// <summary>cmb@5011d81c03 its value changed by the user.</summary>
 		internal Action<int> CaptionBarStyleChanged { get; set; }
@@ -207,13 +200,6 @@ namespace EveOPreview.View.Windowless.Pages
 		{
 			get => this._checkForUpdatesCheckBox.Enabled;
 			set => this._checkForUpdatesCheckBox.Enabled = value;
-		}
-
-		/// <summary>Whether btn.sm:2ce5dd0d6f is enabled (a drawn view's typed state).</summary>
-		internal bool CheckNowEnabled
-		{
-			get => this._checkNowButton.Enabled;
-			set => this._checkNowButton.Enabled = value;
 		}
 
 		/// <summary>The value of cmb@5011d81c03: set without raising CaptionBarStyleChanged (a drawn view's typed state).</summary>

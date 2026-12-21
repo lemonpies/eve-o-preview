@@ -84,8 +84,8 @@ namespace EveOPreview.View.Windowless.Pages
 			this.Canvas = dialog.DialogCanvas;
 			this._debugMode = this.Find<CheckBoxElement>(DebugModeBox);
 			this._delete = this.Find<ButtonElement>(DeleteLogsButton);
-			// greyed, Delete the logs takes the look its row states draw it in (excerpt-10's plain greyed button, not the danger colours)
-			ElementData greyed = LayoutData.Load(DataName + "-page-row-states").View("excerpt-10").Elements.First(e => e.Key == SetupPageRowStatesNames.Elements.BtnDeleteTheLogs);
+			// greyed, Delete the logs takes the look its row states draw it in (excerpt-2's plain greyed button, not the danger colours)
+			ElementData greyed = LayoutData.Load(DataName + "-page-row-states").View("excerpt-2").Elements.First(e => e.Key == SetupPageRowStatesNames.Elements.BtnDeleteTheLogs);
 			PageFromData.TakeDisabledLook(this._delete, greyed);
 			ButtonElement closeX = this.Find<ButtonElement>(CloseXButton);
 			closeX.ScreenReaderName = TextAlternates.Text(new TextAlternate { Key = CloseRow, Locale = "Windowless.t." + CloseRow }, language, DialogWindow.EnglishCloseName);

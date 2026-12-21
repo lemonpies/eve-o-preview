@@ -13,12 +13,11 @@ namespace EveOPreview.Presenters
 	// (OnRunStarting, then OnStartUpdateCheckDue: after the setup wizard, on a start that opens it), asks every source at once on the
 	// thread pool and never holds the start up. A newer version in hand within UpdateCheckRun.Window of that moment shows the notice;
 	// otherwise nothing shows this session and the next start tries again. It looks at nothing of EVE: the five seconds are the whole
-	// test. The Preferences window's update line follows every answer with no time limit, and its Check now asks again. A build for the
-	// test suite never asks
+	// test. Every answer, with no time limit, keeps the source field a file named for the next start. A build for the test suite never asks
 	public partial class MainFormPresenter
 	{
 		// The sources a check asks (test seam). Null until OnRunStarting, which only MainForm.Show reaches and no test does, so a test
-		// without sources of its own reaches no network, and Check now then does nothing
+		// without sources of its own reaches no network
 		internal Func<IReadOnlyList<IUpdateSource>> UpdateSourceList { get; set; }
 
 		// The start's window (test seam: a test hands a deadline it completes itself)
@@ -30,9 +29,6 @@ namespace EveOPreview.Presenters
 		// EVE's process name the start tells a suite build by (test seam: a test hands a suite build's name)
 		internal string UpdateEveProcessName { get; set; } = EveProcess.Name;
 
-		// The newer version the update line's link opens; null while none is known
-		private UpdateFile _updateNewest;
-
 		// The start's check is not asked yet (RunStartUpdateCheck asks it, once)
 		private bool _startUpdateCheckPending;
 
@@ -40,8 +36,6 @@ namespace EveOPreview.Presenters
 		{
 			this.View.RunStarting = this.OnRunStarting;
 			this.View.CheckForUpdatesChanged = this.UserEdit<bool>(this.SaveCheckForUpdates);
-			this.View.UpdateCheckNowRequested = () => this.RunUpdateCheck(false);
-			this.View.UpdatePageLinkActivated = () => this.OpenUpdatePage(this._updateNewest);
 			using (this.PushingToView())
 			{
 				this.View.CheckForUpdates = this._configurationStorage.AppSettings.CheckForUpdates;
@@ -110,12 +104,12 @@ namespace EveOPreview.Presenters
 			this._startUpdateCheckPending = false;
 			if (this._configurationStorage.AppSettings.CheckForUpdates)
 			{
-				this.RunUpdateCheck(true);
+				this.RunUpdateCheck();
 			}
 		}
 
-		// One check: at the start the notice may follow (within the window), and the update line follows every answer
-		private void RunUpdateCheck(bool atStart)
+		// One check: the notice may follow (within the window), and every answer keeps the source field
+		private void RunUpdateCheck()
 		{
 			IReadOnlyList<IUpdateSource> sources = this.UpdateSourceList?.Invoke();
 			if (sources == null)
@@ -123,16 +117,11 @@ namespace EveOPreview.Presenters
 				return;
 			}
 
-			this.View.SetUpdateStatus(UpdateStatusKind.Checking, null);
 			UpdateCheckRun run = UpdateCheckRun.Start(sources);
-			if (atStart)
-			{
-				run.Decide(this.UpdateDeadline(UpdateCheckRun.Window))
-					.ContinueWith(decided => this.OnUiThread(() => this.OfferUpdate(decided.Result)), System.Threading.CancellationToken.None, TaskContinuationOptions.OnlyOnRanToCompletion, TaskScheduler.Default);
-			}
-
+			run.Decide(this.UpdateDeadline(UpdateCheckRun.Window))
+				.ContinueWith(decided => this.OnUiThread(() => this.OfferUpdate(decided.Result)), System.Threading.CancellationToken.None, TaskContinuationOptions.OnlyOnRanToCompletion, TaskScheduler.Default);
 			run.WhenAllAnswered()
-				.ContinueWith(answered => this.OnUiThread(() => this.ShowUpdateResult(answered.Result)), System.Threading.CancellationToken.None, TaskContinuationOptions.OnlyOnRanToCompletion, TaskScheduler.Default);
+				.ContinueWith(answered => this.OnUiThread(() => this.StoreUpdateSource(answered.Result)), System.Threading.CancellationToken.None, TaskContinuationOptions.OnlyOnRanToCompletion, TaskScheduler.Default);
 		}
 
 		private void OnUiThread(Action action)
@@ -172,22 +161,10 @@ namespace EveOPreview.Presenters
 			}
 		}
 
-		// The update line, and the source field a file named for the next start
-		private void ShowUpdateResult(UpdateCheckResult result)
+		// The source field a file named, for the next start
+		private void StoreUpdateSource(UpdateCheckResult result)
 		{
 			AppSettings app = this._configurationStorage.AppSettings;
-			UpdateFile newest = result.Newest;
-			if ((newest != null) && (newest.Version > UpdateFile.Normalize(this.UpdateCurrentVersion)))
-			{
-				this._updateNewest = newest;
-				this.View.SetUpdateStatus(UpdateStatusKind.Newer, newest.Name);
-			}
-			else
-			{
-				this._updateNewest = null;
-				this.View.SetUpdateStatus((newest != null) ? UpdateStatusKind.Newest : UpdateStatusKind.NoAnswer, null);
-			}
-
 			string source = result.SourceToStore(app.UpdateSource);
 			source = string.IsNullOrEmpty(source) ? null : source;
 			if (!string.Equals(source, app.UpdateSource, StringComparison.Ordinal))

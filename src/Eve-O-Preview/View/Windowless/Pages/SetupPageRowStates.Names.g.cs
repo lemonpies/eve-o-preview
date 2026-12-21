@@ -7,33 +7,17 @@ namespace EveOPreview.View.Windowless.Pages
 		/// <summary>The interactive elements, by their stable ids</summary>
 		internal static class Elements
 		{
-			/// <summary>DropDown in excerpt-1</summary>
-			internal const string Cmb89b86ab0e6 = "cmb@89b86ab0e6";
-			/// <summary>Segmented in excerpt-1</summary>
-			internal const string SegA797e30923 = "seg@a797e30923";
 			/// <summary>CheckBox in excerpt-1</summary>
-			internal const string Ck0 = "ck#0";
-			/// <summary>CheckBox in excerpt-1</summary>
-			internal const string Ck1 = "ck#1";
-			/// <summary>Button in excerpt-1</summary>
-			internal const string BtnSmCheckNow = "btn.sm:2ce5dd0d6f";
-			/// <summary>DropDown in excerpt-1</summary>
-			internal const string Cmb5011d81c03 = "cmb@5011d81c03";
-			/// <summary>DropDown in excerpt-1</summary>
-			internal const string Cmb8e02b9835e = "cmb@8e02b9835e";
-			/// <summary>Button in excerpt-3</summary>
-			internal const string BtnSmPriOpenDownloadPage = "btn.sm.pri:fd02659d03";
-			/// <summary>CheckBox in excerpt-9</summary>
 			internal const string Ck = "ck";
-			/// <summary>Button in excerpt-9</summary>
+			/// <summary>Button in excerpt-1</summary>
 			internal const string BtnOpenFolder = "btn:f963014162";
-			/// <summary>Button in excerpt-9</summary>
+			/// <summary>Button in excerpt-1</summary>
 			internal const string BtnOpenLogFolder = "btn:c849de5677";
-			/// <summary>Button in excerpt-9</summary>
+			/// <summary>Button in excerpt-1</summary>
 			internal const string BtnDangerDeleteTheLogs = "btn.danger:ee43d9c6d0";
-			/// <summary>Button in excerpt-9</summary>
+			/// <summary>Button in excerpt-1</summary>
 			internal const string BtnWriteASnapshot = "btn:ee5423649d";
-			/// <summary>Button in excerpt-10</summary>
+			/// <summary>Button in excerpt-2</summary>
 			internal const string BtnDeleteTheLogs = "btn:ee43d9c6d0";
 			/// <summary>Button in page</summary>
 			internal const string TbBtn = "tb-btn";
@@ -63,6 +47,18 @@ namespace EveOPreview.View.Windowless.Pages
 			internal const string BtnImportCharacters = "btn:be5a73d3a7";
 			/// <summary>Button in page</summary>
 			internal const string BtnImportConfiguration = "btn:1af6f981ee";
+			/// <summary>DropDown in page</summary>
+			internal const string Cmb89b86ab0e6 = "cmb@89b86ab0e6";
+			/// <summary>Segmented in page</summary>
+			internal const string SegA797e30923 = "seg@a797e30923";
+			/// <summary>CheckBox in page</summary>
+			internal const string Ck0 = "ck#0";
+			/// <summary>CheckBox in page</summary>
+			internal const string Ck1 = "ck#1";
+			/// <summary>DropDown in page</summary>
+			internal const string Cmb5011d81c03 = "cmb@5011d81c03";
+			/// <summary>DropDown in page</summary>
+			internal const string Cmb8e02b9835e = "cmb@8e02b9835e";
 			/// <summary>Button in page</summary>
 			internal const string Btn = "btn";
 		}
@@ -70,8 +66,6 @@ namespace EveOPreview.View.Windowless.Pages
 		/// <summary>The slot rows' text keys</summary>
 		internal static class Slots
 		{
-			/// <summary>the row "A newer version is out: 9.1.0.0"</summary>
-			internal const string ANewerVersionIsOut9100 = "be9c7516fd";
 			/// <summary>the row "Storage: Default (AppData)"</summary>
 			internal const string StorageDefaultAppData = "a72e15aafe";
 			/// <summary>the row "Debug mode: Off (13 logs, 2.4 MB)"</summary>
