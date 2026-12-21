@@ -385,6 +385,8 @@ namespace EveOPreview.Services
 		private void ThumbnailUpdateTimerTick(object sender, EventArgs e)
 		{
 			this.UpdateThumbnailsList();
+			// The last preview gone and nothing waiting: the 25 ms timers stop (a preview found starts them at once)
+			this.SyncIdleTimers();
 			this.TickGameLog();
 			this.UpdateClientTransitions();
 			this.RefreshThumbnails(timerTick: true);

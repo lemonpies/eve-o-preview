@@ -22,6 +22,7 @@ namespace EveOPreview.View
 		private Canvas _previewsSettingsCanvas;
 		private Canvas _previewsMarkersCanvas;
 		private PreviewsTabs _previewsTabs;
+		private int _previewsTab;
 		private GameLogReport _gameLogReport = GameLogReport.NotReading;
 
 		// The Dummy canvas's labels by their keys: the character name, the label and the system name (the status markers and the cycle group
@@ -98,7 +99,16 @@ namespace EveOPreview.View
 				shell.ShowFooter(this._footer.Line, this._footer.Time, this._footer.Profile);
 			}
 
-			this._previewsTabs.TabShown = tab => this.ShowItemCanvas();
+			if (this._previewsTab > 0)
+			{
+				this._previewsTabs.ShowTab(this._previewsTab);
+			}
+
+			this._previewsTabs.TabShown = tab =>
+			{
+				this._previewsTab = tab;
+				this.ShowItemCanvas();
+			};
 			this._previewsTabs.DialogOpening = this.PreviewsDialogOpening;
 			this._previewsTabs.DummyOpening = this.DummyOpening;
 			this.BindPreviewsSettings(this._previewsTabs.Settings);

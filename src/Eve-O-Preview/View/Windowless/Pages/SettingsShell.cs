@@ -78,8 +78,6 @@ namespace EveOPreview.View.Windowless.Pages
 		/// <summary>How long the footer's "clipboard is in use" line stays (08f's notes, D15).</summary>
 		internal const int ClipboardInUseMilliseconds = 5000;
 
-		private static LayoutData _data;
-
 		private readonly Canvas _canvas;
 		private readonly ViewData _view;
 		private FooterLine _footer;
@@ -102,8 +100,8 @@ namespace EveOPreview.View.Windowless.Pages
 			this.Bind();
 		}
 
-		/// <summary>The shell's record, read on the first build (M2).</summary>
-		public static LayoutData Data => SettingsShell._data ??= LayoutData.Load(DataName);
+		/// <summary>The shell's record, shared by every reader (LayoutData.Load; M2).</summary>
+		public static LayoutData Data => LayoutData.Load(DataName);
 
 		/// <summary>
 		/// The number of the side menu's drawn items, in the drawn order: General, Previews, Characters, Cycle groups, Intel, Profiles, Setup and
@@ -307,6 +305,16 @@ namespace EveOPreview.View.Windowless.Pages
 			}
 
 			this.PlaceMagnifier();
+		}
+
+		/// <summary>Takes the shell's handler off its canvas and stops its footer's timer: the window took the page it is round down (MainForm.LazyPages.cs).</summary>
+		internal void Detach()
+		{
+			this._canvas.Resize -= this.CanvasResized;
+			this._copyUntil = null;
+			this._copyTimer?.Stop();
+			this._copyTimer?.Dispose();
+			this._copyTimer = null;
 		}
 
 		/// <summary>The magnifier at rest where every page draws it: 6 px left of minimize, centred on it in height.</summary>

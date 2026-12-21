@@ -456,6 +456,10 @@ namespace EveOPreview.View.Windowless.Pages
 		{
 			this.Canvas.LayoutDone -= this.CanvasLaidOut;
 			this.Canvas.KeyDown -= this.CanvasKeyDown;
+			this.States.Detach();
+			// the two lists no longer lay their boxes in the room after the canvas's passes (ListBoxElement.RoomBox)
+			this._groupsList.RoomBox = null;
+			this._sourcesList.RoomBox = null;
 		}
 
 		private void CanvasLaidOut(object sender, EventArgs e)

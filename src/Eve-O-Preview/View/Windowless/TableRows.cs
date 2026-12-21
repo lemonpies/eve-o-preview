@@ -119,6 +119,12 @@ namespace EveOPreview.View.Windowless
 			states.Canvas.LayoutDone += this.CanvasLaidOut;
 		}
 
+		/// <summary>Takes the table's handler off its canvas, before the window builds its page again on the same canvas (a language change).</summary>
+		internal void Detach()
+		{
+			this._states.Canvas.LayoutDone -= this.CanvasLaidOut;
+		}
+
 		/// <summary>The rows' keys, in order.</summary>
 		public IReadOnlyList<string> Keys => this._rows.Select(r => r.Key).ToList();
 

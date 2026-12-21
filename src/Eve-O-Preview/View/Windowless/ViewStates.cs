@@ -177,6 +177,18 @@ namespace EveOPreview.View.Windowless
 		}
 
 		/// <summary>
+		/// Takes the tables' handlers off the canvas, before the window builds the page again on the same canvas (a language change): the
+		/// canvas outlives the page, and would keep the old tables, their states and their rows
+		/// </summary>
+		internal void Detach()
+		{
+			foreach (TableRows rows in this._tables.Values)
+			{
+				rows.Detach();
+			}
+		}
+
+		/// <summary>
 		/// The window shows the mock-up's sample data (the layout tools' pictures of its states, never EVE-O): each scroll bar beside a table's
 		/// rows draws its thumb where the state's record draws it until it scrolls (ScrollBarElement.DrawAsRecordedUntilScrolled)
 		/// </summary>

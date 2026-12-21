@@ -139,6 +139,8 @@ namespace EveOPreview.Services
 
 			this._vanishedViews.Remove(process.Handle);
 			this._thumbnailViews.Add(view.Id, view);
+			// A preview back starts the 25 ms timers at once, as a new one does (ThumbnailManager.IdleTimers.cs)
+			this.SyncIdleTimers();
 			this.InvalidatePredictionsCache();
 			this.AttachViewEvents(view);
 			this.ReapplyViewSettings(view);

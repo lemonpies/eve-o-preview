@@ -64,6 +64,8 @@ namespace EveOPreview.Services
 			}
 
 			this._thumbnailViews.Add(view.Id, view);
+			// The first preview starts the 25 ms timers at once (ThumbnailManager.IdleTimers.cs)
+			this.SyncIdleTimers();
 			if (fromSaved)
 			{
 				this.PlaceBatchAgain(viewsAdded);

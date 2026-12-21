@@ -253,6 +253,7 @@ namespace EveOPreview.View.Windowless.Pages
 		internal void Detach()
 		{
 			this.Canvas.LayoutDone -= this.CanvasLaidOut;
+			this.States.Detach();
 		}
 
 		private void CanvasLaidOut(object sender, EventArgs e)

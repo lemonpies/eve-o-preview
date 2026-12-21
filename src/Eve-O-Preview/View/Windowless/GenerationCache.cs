@@ -26,6 +26,9 @@ namespace EveOPreview.View.Windowless
 			this._cap = cap;
 		}
 
+		/// <summary>How many values the two generations hold now (never more than twice the cap, but for a value a thread adds as another starts the next generation).</summary>
+		internal int Count => Volatile.Read(ref this._newer).Count + Volatile.Read(ref this._older).Count;
+
 		/// <summary>
 		/// The key's value: the one kept, or the one <paramref name="make"/> makes from the key and <paramref name="state"/>, which is then kept
 		/// (the state passed in, so a caller's make captures nothing and a hit allocates nothing)

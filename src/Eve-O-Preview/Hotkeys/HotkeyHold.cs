@@ -17,7 +17,7 @@ namespace EveOPreview.UI.Hotkeys
 	// RegisterHotKey takes a hotkey's key away from the window in front, so a hotkey that is off is unregistered
 	// beforehand (held back, see HotkeyHandler.Hold) and its key reaches that window untouched; it is registered again
 	// once it may act (a mouse-button hotkey stays with MouseHotkeyHook, which lets its button through meanwhile). The
-	// window in front is checked every 25 ms, and again when a hotkey is pressed: a key pressed in
+	// window in front is checked every 25 ms while the check has work (CheckTimer), and again when a hotkey is pressed: a key pressed in
 	// the moment before the check caught up is still taken, but does nothing (EVE-O sends no input, so it can't hand the
 	// key on). The caret is the Windows caret of the window's thread (GetGUIThreadInfo). EVE draws its own text cursor
 	// and shows no Windows caret, so CaretDisable only sees text boxes outside EVE. Only window state is read; nothing
@@ -47,6 +47,10 @@ namespace EveOPreview.UI.Hotkeys
 		private readonly int _processId = Environment.ProcessId;
 		private readonly IUiTimer _timer;
 		private int _clashRetryTicks;
+		// Between Start and Stop; whether a window is previewed (PreviewsShown); and whether the check's timer runs now (CheckTimer)
+		private bool _running;
+		private bool _previewsShown = true;
+		private bool _ticking;
 
 		// GlobalDisable, and the checks that are on: the modes that may be in force
 		private HotkeyDisableMode _on;
@@ -91,15 +95,55 @@ namespace EveOPreview.UI.Hotkeys
 		public void Start()
 		{
 			HotkeyCapture.Changed = this.Update;
-			this._timer.Start();
+			this._running = true;
+			// Keep ticking until the first PreviewsShown(false) from the first refresh sees 0 clients, preserving startup timing
+			if (!this._ticking)
+			{
+				this._ticking = true;
+				this._clashRetryTicks = 0;
+				this._timer.Start();
+			}
 		}
 
 		public void Stop()
 		{
-			this._timer.Stop();
+			this._running = false;
+			this.CheckTimer();
 			if (HotkeyCapture.Changed == (Action)this.Update)
 			{
 				HotkeyCapture.Changed = null;
+			}
+		}
+
+		// Whether a window is previewed (the manager tells it at every change): the check runs while one is, and starts at once with the
+		// first (ThumbnailManager.SyncIdleTimers)
+		public void PreviewsShown(bool shown)
+		{
+			this._previewsShown = shown;
+			this.CheckTimer();
+		}
+
+		// The 25 ms check runs only while it has work: a window is previewed, a window mode is on (whether the
+		// hotkeys are held then depends on the window in front, which only the check sees: a mode with no check would leave them held, or
+		// let them take the keys typed, for as long as no client is open), or a hotkey another program held waits for its retry. With
+		// none of these, nothing it reads can change: the toggle-hotkeys hotkey and a key box's capture tell the hold themselves
+		private void CheckTimer()
+		{
+			bool needed = this._running && (this._previewsShown || ((this._on & HotkeyHold.WINDOW_MODES) != HotkeyDisableMode.None) || HotkeyHandler.AnyClashed);
+			if (needed == this._ticking)
+			{
+				return;
+			}
+
+			this._ticking = needed;
+			if (needed)
+			{
+				this._clashRetryTicks = 0;
+				this._timer.Start();
+			}
+			else
+			{
+				this._timer.Stop();
 			}
 		}
 
@@ -140,7 +184,15 @@ namespace EveOPreview.UI.Hotkeys
 			}
 		}
 
+		// The modes in force looked at again, and the check's timer kept to what it has to watch (a mode switched on or off, a clash that
+		// came or ended)
 		private void Update()
+		{
+			this.Check();
+			this.CheckTimer();
+		}
+
+		private void Check()
 		{
 			HotkeyDisableMode held = this._on & HotkeyDisableMode.GlobalDisable;
 			if (HotkeyCapture.IsActive)
