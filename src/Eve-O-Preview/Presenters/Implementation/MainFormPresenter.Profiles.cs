@@ -435,11 +435,12 @@ namespace EveOPreview.Presenters
 		}
 
 		// The theme set app-wide and saved, and the colour mode the window's controls are drawn in following it (the Setup page's Theme,
-		// the wizard's first page); the window is made again by the caller, now or when the wizard closes
+		// the wizard's first page); the window is made again by the caller, now or when the wizard closes. Not saved, the player is told as
+		// for any other app setting: the theme holds for this session
 		private void SetAppTheme(AppTheme theme)
 		{
 			this._configurationStorage.AppSettings.Theme = theme;
-			this._configurationStorage.SaveAppSettings();
+			this.SaveAppSettingsOrWarn();
 			Program.ApplyColorMode(theme);
 		}
 

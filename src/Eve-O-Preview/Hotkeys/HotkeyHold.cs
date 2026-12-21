@@ -17,7 +17,8 @@ namespace EveOPreview.UI.Hotkeys
 	// RegisterHotKey takes a hotkey's key away from the window in front, so a hotkey that is off is unregistered
 	// beforehand (held back, see HotkeyHandler.Hold) and its key reaches that window untouched; it is registered again
 	// once it may act (a mouse-button hotkey stays with MouseHotkeyHook, which lets its button through meanwhile). The
-	// window in front is checked every 25 ms while the check has work (CheckTimer), and again when a hotkey is pressed: a key pressed in
+	// window in front is checked every 25 ms while a window is previewed, less often while only a window mode or a clash keeps the check
+	// running with none (CheckTimer), and again when a hotkey is pressed: a key pressed in
 	// the moment before the check caught up is still taken, but does nothing (EVE-O sends no input, so it can't hand the
 	// key on). The caret is the Windows caret of the window's thread (GetGUIThreadInfo). EVE draws its own text cursor
 	// and shows no Windows caret, so CaretDisable only sees text boxes outside EVE. Only window state is read; nothing
@@ -25,7 +26,10 @@ namespace EveOPreview.UI.Hotkeys
 	sealed class HotkeyHold
 	{
 		private const int CHECK_MS = 25;
-		private const int CLASH_RETRY_TICKS = 2000 / HotkeyHold.CHECK_MS;
+		// With no window previewed: a window mode alone is checked every 250 ms, a clashed hotkey alone only at its
+		// retry, every 2 s whatever the interval
+		private const int IDLE_WINDOW_CHECK_MS = 250;
+		private const int CLASH_RETRY_MS = 2000;
 		private const uint GUI_CARETBLINKING = 0x1;
 		private const int CLASS_NAME_CHARS = 64;
 		private const HotkeyDisableMode WINDOW_MODES = HotkeyDisableMode.CaretDisable | HotkeyDisableMode.ContextualDisable;
@@ -46,7 +50,9 @@ namespace EveOPreview.UI.Hotkeys
 		private readonly Func<int, string> _clientTitle;
 		private readonly int _processId = Environment.ProcessId;
 		private readonly IUiTimer _timer;
-		private int _clashRetryTicks;
+		// The check's interval now, and the time its ticks have counted since the last retry of the clashed hotkeys
+		private int _intervalMs = HotkeyHold.CHECK_MS;
+		private int _clashRetryElapsedMs;
 		// Between Start and Stop; whether a window is previewed (PreviewsShown); and whether the check's timer runs now (CheckTimer)
 		private bool _running;
 		private bool _previewsShown = true;
@@ -72,9 +78,10 @@ namespace EveOPreview.UI.Hotkeys
 
 		private void OnTimerTick()
 		{
-			if (++this._clashRetryTicks >= HotkeyHold.CLASH_RETRY_TICKS)
+			this._clashRetryElapsedMs += this._intervalMs;
+			if (this._clashRetryElapsedMs >= HotkeyHold.CLASH_RETRY_MS)
 			{
-				this._clashRetryTicks = 0;
+				this._clashRetryElapsedMs = 0;
 				HotkeyHandler.RetryClashed();
 			}
 
@@ -96,11 +103,12 @@ namespace EveOPreview.UI.Hotkeys
 		{
 			HotkeyCapture.Changed = this.Update;
 			this._running = true;
-			// Keep ticking until the first PreviewsShown(false) from the first refresh sees 0 clients, preserving startup timing
+			// Keep ticking every 25 ms until the first PreviewsShown(false) from the first refresh sees 0 clients, preserving startup timing
 			if (!this._ticking)
 			{
 				this._ticking = true;
-				this._clashRetryTicks = 0;
+				this._clashRetryElapsedMs = 0;
+				this.SetInterval(HotkeyHold.CHECK_MS);
 				this._timer.Start();
 			}
 		}
@@ -115,21 +123,28 @@ namespace EveOPreview.UI.Hotkeys
 			}
 		}
 
-		// Whether a window is previewed (the manager tells it at every change): the check runs while one is, and starts at once with the
-		// first (ThumbnailManager.SyncIdleTimers)
+		// Whether a window is previewed (the manager tells it at every change): the check runs every 25 ms while one is, and starts or
+		// speeds up at once with the first (ThumbnailManager.SyncIdleTimers)
 		public void PreviewsShown(bool shown)
 		{
 			this._previewsShown = shown;
 			this.CheckTimer();
 		}
 
-		// The 25 ms check runs only while it has work: a window is previewed, a window mode is on (whether the
+		// The check runs only while it has work: a window is previewed, a window mode is on (whether the
 		// hotkeys are held then depends on the window in front, which only the check sees: a mode with no check would leave them held, or
 		// let them take the keys typed, for as long as no client is open), or a hotkey another program held waits for its retry. With
-		// none of these, nothing it reads can change: the toggle-hotkeys hotkey and a key box's capture tell the hold themselves
+		// none of these, nothing it reads can change: the toggle-hotkeys hotkey and a key box's capture tell the hold themselves. With no
+		// window previewed it runs slower (CheckInterval), and back at 25 ms the moment a preview appears
 		private void CheckTimer()
 		{
-			bool needed = this._running && (this._previewsShown || ((this._on & HotkeyHold.WINDOW_MODES) != HotkeyDisableMode.None) || HotkeyHandler.AnyClashed);
+			int interval = this.CheckInterval();
+			bool needed = interval > 0;
+			if (needed)
+			{
+				this.SetInterval(interval);
+			}
+
 			if (needed == this._ticking)
 			{
 				return;
@@ -138,12 +153,44 @@ namespace EveOPreview.UI.Hotkeys
 			this._ticking = needed;
 			if (needed)
 			{
-				this._clashRetryTicks = 0;
+				this._clashRetryElapsedMs = 0;
 				this._timer.Start();
 			}
 			else
 			{
 				this._timer.Stop();
+			}
+		}
+
+		// The check's interval in ms, 0 when it has no work: 25 while a window is previewed; with none, 250 while a window mode is on, and
+		// the clash retry's 2 s while only a clashed hotkey waits
+		private int CheckInterval()
+		{
+			if (!this._running)
+			{
+				return 0;
+			}
+
+			if (this._previewsShown)
+			{
+				return HotkeyHold.CHECK_MS;
+			}
+
+			if ((this._on & HotkeyHold.WINDOW_MODES) != HotkeyDisableMode.None)
+			{
+				return HotkeyHold.IDLE_WINDOW_CHECK_MS;
+			}
+
+			return HotkeyHandler.AnyClashed ? HotkeyHold.CLASH_RETRY_MS : 0;
+		}
+
+		// A new interval re-arms a running timer from now (DispatcherTimer, and the simulator's timer alike), so it is set only when it changes
+		private void SetInterval(int intervalMs)
+		{
+			if (intervalMs != this._intervalMs)
+			{
+				this._intervalMs = intervalMs;
+				this._timer.Interval = TimeSpan.FromMilliseconds(intervalMs);
 			}
 		}
 

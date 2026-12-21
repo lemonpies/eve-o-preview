@@ -174,7 +174,8 @@ namespace EveOPreview.Presenters
 		}
 
 		// The import's Permissions section, once a profile came over: the answers of the imported EVE-O Preview configuration that differ
-		// from the player's, set app-wide, saved once, with the boxes that show them and the name lookup following the refusal
+		// from the player's, set app-wide, saved once, with the boxes that show them and the name lookup following the refusal; a refusal
+		// raised also switches the active profile's game log features off (SwitchGameLogFeaturesOff)
 		private void ApplyImportedPermissions(IReadOnlyDictionary<string, bool> permissions)
 		{
 			if (permissions.Count == 0)
@@ -212,6 +213,14 @@ namespace EveOPreview.Presenters
 				{
 					this.ShowKeepCharacter();
 				}
+			}
+
+			// A refusal the import turns on switches the active profile's game log features off, the Dotlan hotkeys with them, as the wizard's
+			// tick does, and the profile is saved
+			if (refusalRaised)
+			{
+				this.SwitchGameLogFeaturesOff();
+				this._configurationStorage.Save();
 			}
 
 			// a configuration brought in from the wizard's Characters page shows its answer on the wizard's first page too

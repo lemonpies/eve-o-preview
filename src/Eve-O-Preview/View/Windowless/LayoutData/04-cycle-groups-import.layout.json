@@ -322,7 +322,7 @@
           "pw": [0, 0.0, 0.0, 0.0],
           "ph": [0, 0.0, 0.0, 0.0],
           "tokens": {
-           "text": "CharactersMsBodyText"
+           "text": "CycleGroupsImportLauncherTableMsBodyMsLeadText"
           },
           "text": {
            "key": "8919ac2c08",
@@ -2042,7 +2042,7 @@
         "ph": [0, 0, 0, 0.0],
         "cls": "hint",
         "tokens": {
-         "text": "CharactersMsBodyHintText"
+         "text": "CharactersMsBodyHintMsBodyHintText"
         },
         "text": {
          "key": "247493ab1c",

@@ -322,13 +322,18 @@ namespace EveOPreview.View.Windowless
 
 		public static readonly Color PickerFieldClear = Color.FromArgb(0, 0, 0, 0);
 
-		/// <summary>The colour picker's 16 preset tiles, in their order (00 4110-4125: .cp-sw).</summary>
-		public static readonly Color[] PickerPresets =
+		/// <summary>
+		/// The colour picker's 16 preset tiles, in their order (00 4110-4125: .cp-sw): the generated tokens PickerPreset01 to PickerPreset16
+		/// (tokens.generated.tsv, the same in both themes), their one source. Read on first use, after the static constructor gave the
+		/// palettes their generated values
+		/// </summary>
+		public static Color[] PickerPresets => Palette.PickerPresetColours.Value;
+
+		private static readonly Lazy<Color[]> PickerPresetColours = new Lazy<Color[]>(() => Array.ConvertAll(new[]
 		{
-			Color.FromArgb(239, 68, 68), Color.FromArgb(249, 115, 22), Color.FromArgb(250, 204, 21), Color.FromArgb(173, 255, 47),
-			Color.FromArgb(34, 197, 94), Color.FromArgb(56, 189, 248), Color.FromArgb(59, 130, 246), Color.FromArgb(168, 85, 247),
-			Color.FromArgb(255, 255, 255), Color.FromArgb(212, 212, 216), Color.FromArgb(156, 163, 175), Color.FromArgb(82, 82, 91),
-			Color.FromArgb(39, 39, 42), Color.FromArgb(0, 0, 0), Color.FromArgb(236, 72, 153), Color.FromArgb(20, 184, 166),
-		};
+			Token.PickerPreset01, Token.PickerPreset02, Token.PickerPreset03, Token.PickerPreset04, Token.PickerPreset05, Token.PickerPreset06,
+			Token.PickerPreset07, Token.PickerPreset08, Token.PickerPreset09, Token.PickerPreset10, Token.PickerPreset11, Token.PickerPreset12,
+			Token.PickerPreset13, Token.PickerPreset14, Token.PickerPreset15, Token.PickerPreset16,
+		}, token => Palette.Dark[token]));
 	}
 }
