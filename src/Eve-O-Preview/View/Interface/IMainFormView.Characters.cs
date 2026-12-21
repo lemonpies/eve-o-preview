@@ -234,10 +234,6 @@ namespace EveOPreview.View
 		Action<string> CharacterAddRequested { get; set; }
 		// The row of this title is selected at the next push of the rows (the row an add made)
 		void SelectCharacterOnNextPush(string title);
-		// An entry for a program with no window open (an application row's Other… window): the new entry's name and what its window's
-		// title contains (WindowTitle and AppWindow null, MoveSettings false); null if cancelled. nameProblem: why a name can't be an
-		// entry's, or null
-		NewEntryChoice PromptApplicationEntry(string program, string suggestedName, Func<string, string> nameProblem);
 		// New group: the first column's button, or a drop of characters on it (the header menus' "Add new group…"; previously took the menus
 		// away), and page 04's + New. The titles the group starts with, in the order they go in (none for the button): the presenter asks
 		// the one question (PromptNewCycleGroup) and makes the group

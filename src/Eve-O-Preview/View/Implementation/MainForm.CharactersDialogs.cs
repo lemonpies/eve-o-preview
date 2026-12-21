@@ -318,16 +318,8 @@ namespace EveOPreview.View
 				ProfilesPage.Row(RemoveRow, language), ProfilesPage.Row(CancelRow, language)));
 		}
 
-		// The program and entry controls of an application's old window are gone (G5): their questions are never asked
+		// The program and entry controls of an application's old window are gone (G5): its question is never asked
 		public bool PromptOnlyWindowsWithEntry(string program) => true;
-
-		public bool PromptRemoveOtherProgram(string program, int entryCount) => false;
-
-		public bool PromptApplicationRowGoes(string program, bool noPreview) => false;
-
-		public NewEntryChoice PromptApplicationEntry(string program, string suggestedName, Func<string, string> nameProblem) => null;
-
-		public NewEntryChoice PromptNewEntryFromWindow(string program, IReadOnlyList<OtherProgramWindow> windows, Func<string, string> suggestName, Func<string, string> nameProblem) => null;
 
 		// ------------------------------------------------------------------ a new cycle group
 
