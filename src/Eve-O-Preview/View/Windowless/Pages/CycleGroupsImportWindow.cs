@@ -36,9 +36,6 @@ namespace EveOPreview.View.Windowless.Pages
 		// The window's title (row 1accc83e0d), the title of its Windows form too
 		internal const string TitleRow = "1accc83e0d";
 
-		private static LayoutData _data;
-		private static LayoutData _tableData;
-
 		private readonly string _language;
 
 		private CycleGroupsImportWindow(DialogWindow dialog, string language)
@@ -65,11 +62,11 @@ namespace EveOPreview.View.Windowless.Pages
 			this.Bound();
 		}
 
-		/// <summary>The two tabs' record, read once.</summary>
-		internal static LayoutData Data => CycleGroupsImportWindow._data ??= LayoutData.Load(CycleGroupsImportWindow.DataName);
+		/// <summary>The two tabs' record, shared by every reader (LayoutData.Load).</summary>
+		internal static LayoutData Data => LayoutData.Load(CycleGroupsImportWindow.DataName);
 
-		/// <summary>The launcher table's record, read once.</summary>
-		internal static LayoutData TableData => CycleGroupsImportWindow._tableData ??= LayoutData.Load(CycleGroupsImportWindow.TableDataName);
+		/// <summary>The launcher table's record, shared by every reader (LayoutData.Load).</summary>
+		internal static LayoutData TableData => LayoutData.Load(CycleGroupsImportWindow.TableDataName);
 
 		/// <summary>The dialog the window is hosted in.</summary>
 		internal DialogWindow Dialog { get; }

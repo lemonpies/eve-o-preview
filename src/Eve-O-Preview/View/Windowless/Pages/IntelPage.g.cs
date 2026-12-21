@@ -13,8 +13,6 @@ namespace EveOPreview.View.Windowless.Pages
 	{
 		internal const string DataName = "05-intel";
 
-		private static LayoutData _data;
-
 		private readonly LayoutTexts _texts;
 
 		private readonly LayoutTexts _given;
@@ -40,8 +38,6 @@ namespace EveOPreview.View.Windowless.Pages
 		private readonly CheckBoxElement _onlyShowWhenFocusedCheckBox;
 
 		private readonly ButtonElement _resetPositionsButton;
-
-		private static LayoutData _alsoData;
 
 		private readonly IReadOnlyDictionary<string, string> _keys;
 
@@ -78,8 +74,8 @@ namespace EveOPreview.View.Windowless.Pages
 			this.Bound();
 		}
 
-		/// <summary>The page's layout data, read once.</summary>
-		internal static LayoutData Data => IntelPage._data ??= LayoutData.Load(DataName);
+		/// <summary>The page's layout data, shared by every reader (LayoutData.Load).</summary>
+		internal static LayoutData Data => LayoutData.Load(DataName);
 
 		internal Canvas Canvas { get; }
 
@@ -155,7 +151,7 @@ namespace EveOPreview.View.Windowless.Pages
 		/// <summary>Builds the page on the other record's view that draws its parts again (AlsoView), in the canvas's language.</summary>
 		internal static IntelPage BuildAlso(Canvas canvas, LayoutTexts texts = null)
 		{
-			return new IntelPage(canvas, (IntelPage._alsoData ??= LayoutData.Load(AlsoRecord)).View(AlsoView), texts, AlsoKeys);
+			return new IntelPage(canvas, LayoutData.Load(AlsoRecord).View(AlsoView), texts, AlsoKeys);
 		}
 
 		/// <summary>Changes the page's boxes without raising its Actions (a refill, a value the presenter sets).</summary>

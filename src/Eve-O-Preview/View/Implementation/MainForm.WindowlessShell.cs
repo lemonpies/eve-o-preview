@@ -68,7 +68,7 @@ namespace EveOPreview.View
 			// The Intel page's spawn slots move on the screen with the window (05 D13, D26)
 			this.Move += (sender, e) => this.TellIntelSlots();
 			this.CloseSearchWhenHidden();
-			this.ReleaseRecordsWhenHidden();
+			this.HookRecordRelease();
 			this.SizeWindowForShell();
 		}
 

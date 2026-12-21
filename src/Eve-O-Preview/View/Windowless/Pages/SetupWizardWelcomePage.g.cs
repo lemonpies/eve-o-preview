@@ -12,8 +12,6 @@ namespace EveOPreview.View.Windowless.Pages
 	{
 		internal const string DataName = "07-setup";
 
-		private static LayoutData _data;
-
 		private readonly LayoutTexts _texts;
 
 		private readonly DropDownElement _languageDropDown;
@@ -43,8 +41,8 @@ namespace EveOPreview.View.Windowless.Pages
 			this.Bound();
 		}
 
-		/// <summary>The page's layout data, read once.</summary>
-		internal static LayoutData Data => SetupWizardWelcomePage._data ??= LayoutData.Load(DataName);
+		/// <summary>The page's layout data, shared by every reader (LayoutData.Load).</summary>
+		internal static LayoutData Data => LayoutData.Load(DataName);
 
 		internal Canvas Canvas { get; }
 

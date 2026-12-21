@@ -1,4 +1,6 @@
+using System.Linq;
 using System.Windows.Forms;
+using EveOPreview.View.Windowless;
 using EveOPreview.View.Windowless.Layout;
 using EveOPreview.View.Windowless.Pages;
 
@@ -7,8 +9,8 @@ namespace EveOPreview.View
 	// The pages are built when they are first needed, not all at the window's first show: the first show builds the shell and the page the
 	// window opens on (a window started in the tray none, until it is shown), every other page is built on its first visit (ShowMenuItem),
 	// and a test of a window never shown has them all built by the seams that read a page (EnsureShell). The window keeps every value a
-	// page shows (M2), so a page built later shows what the presenter pushed before. Hidden to the tray, the window lets go of the shared
-	// layout records nothing holds any more (LayoutData.ReleaseShared)
+	// page shows (M2), so a page built later shows what the presenter pushed before. Hidden to the tray, the window takes its pages down and
+	// lets go of the shared layout records nothing holds any more (LayoutData.ReleaseShared)
 	public partial class MainForm
 	{
 		// The order the pages were always built in: a page's build may show what an earlier one keeps (the Cycle groups page tells the
@@ -136,17 +138,80 @@ namespace EveOPreview.View
 			}
 		}
 
-		// Hidden to the tray: the layout records only the shared cache holds go with the next collection; a page built keeps its own, which
-		// is shared again when the window comes back (LayoutData.ReleaseShared)
-		private void ReleaseRecordsWhenHidden()
+		// Hidden to the tray: the pages built are taken down (TakePagesDown) and the layout records nothing holds any more go with the next
+		// collection (LayoutData.ReleaseShared). Shown again, the window builds the page it shows (SetVisibleCore: EnsureShownPage), every
+		// other page on its visit
+		private void HookRecordRelease()
 		{
 			this.VisibleChanged += (sender, e) =>
 			{
 				if (!this.Visible)
 				{
+					this.TakePagesDown();
 					LayoutData.ReleaseShared();
 				}
 			};
 		}
+
+		// A window of EVE-O's over or beside the pages (a dialog, prompt or common dialog, the setup wizard, the Dummy preview, the files and
+		// logs window, the login screens window, the hotkey list) may still read a page or act on it: the pages stay while one is open. Not
+		// every owned form: a canvas's tooltip window stays owned, hidden, once shown
+		private bool PagesInUse => this.ModalWindowOpen || (this._previewsTabs?.Dummy != null) || (this._filesAndLogsWindow != null)
+			|| (this._loginScreensWindow != null) || (this._hotkeyListDialog != null);
+
+		// Every page built taken off its canvas: its handlers and its tables' off the canvas, its elements gone, the canvas's view let go of
+		// (Canvas.ForgetLayout), and the window's references to it dropped, so the page is not built (PageBuilt) and is built anew at its next
+		// show or visit with the values the window keeps (M2). The item shown and the shell's own canvas stay
+		private void TakePagesDown()
+		{
+			if (this.IsDisposed || this.Disposing || (this._shell == null) || this.PagesInUse)
+			{
+				return;
+			}
+
+			this._charactersView?.Detach();
+			this._cycleGroupsView?.Detach();
+			this._previewsTabs?.Markers.Detach();
+			SettingsShell[] shells = { this._generalShell, this._previewsTabs?.SettingsShell, this._previewsTabs?.MarkersShell, this._charactersShell,
+				this._cycleGroupsShell, this._profilesShell, this._intelShell, this._setupShell, this._aboutShell };
+			foreach (SettingsShell shell in shells.Where(shell => shell != null))
+			{
+				shell.Detach();
+			}
+
+			foreach (Canvas canvas in this.WindowCanvases.Where(canvas => (canvas != null) && (canvas != this._shellCanvas)))
+			{
+				ViewStates.Of(canvas)?.Detach();
+				ViewStates.Release(canvas);
+				foreach (Element child in canvas.Root.Children.ToList())
+				{
+					canvas.Root.Remove(child);
+				}
+
+				canvas.ForgetLayout();
+			}
+
+			this._generalShell = null;
+			this._generalView = null;
+			this._previewsTabs = null;
+			this._charactersShell = null;
+			this._charactersView = null;
+			this._cycleGroupsShell = null;
+			this._cycleGroupsView = null;
+			this._profilesShell = null;
+			this._profilesView = null;
+			this._intelShell = null;
+			this._intelView = null;
+			this._setupShell = null;
+			this._setupView = null;
+			this._aboutShell = null;
+			this._aboutView = null;
+			// The Intel item's slots are shown no more, and the window has its size back (as the item left: LeaveIntelPage)
+			this.RestIntelHeight();
+			this.TellIntelSlots();
+		}
+
+		// A test seam: whether an item's page is built now (MainForm.PageBuilt)
+		internal bool PageIsBuilt(int item) => this.PageBuilt(item);
 	}
 }

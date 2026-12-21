@@ -60,8 +60,6 @@ namespace EveOPreview.View.Windowless.Pages
 		private const string Card = "card.grow";
 		private const string StatesRecord = "07-setup-wizard-states";
 
-		private static LayoutData _states;
-
 		private readonly Dictionary<StorageLocationSource, (Element Meta, Element Hint)> _stateParts = new Dictionary<StorageLocationSource, (Element Meta, Element Hint)>();
 
 		// The portable box's look as its step draws it (wizard-8: unticked), put back where the box is not locked
@@ -118,7 +116,7 @@ namespace EveOPreview.View.Windowless.Pages
 				return;
 			}
 
-			ViewData view = (SetupWizardDonePage._states ??= LayoutData.Load(StatesRecord)).View(excerpt);
+			ViewData view = LayoutData.Load(StatesRecord).View(excerpt);
 			if (!this._stateParts.TryGetValue(source, out (Element Meta, Element Hint) parts))
 			{
 				ElementData meta = view.Elements.First(e => e.Name.StartsWith("chdr-meta:", StringComparison.Ordinal));

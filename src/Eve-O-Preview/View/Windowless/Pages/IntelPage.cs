@@ -45,8 +45,6 @@ namespace EveOPreview.View.Windowless.Pages
 		// The rows 4a9fccb92f, e0ec711451 and a636f5a846 of the Page list, in DotlanTargets.Pages' order (D21)
 		internal static readonly string[] PageRows = { "4a9fccb92f", "e0ec711451", "a636f5a846" };
 
-		private static ElementData _refusalLine;
-
 		private Card _intel;
 		private Card _dotlan;
 
@@ -383,18 +381,13 @@ namespace EveOPreview.View.Windowless.Pages
 		}
 
 		// 01's capture-refusal line: excerpt-3's padded box round its kmsg.err line, from the General page's shared record (not a second read
-		// of it beside the page's)
+		// of it beside the page's; no static copy, which would keep that record past its release)
 		private static ElementData RefusalLine
 		{
 			get
 			{
-				if (IntelPage._refusalLine == null)
-				{
-					ViewData excerpt3 = LayoutData.Load(IntelPage.DonorRecord).View("excerpt-3");
-					IntelPage._refusalLine = excerpt3.Elements.First(e => e.Children.Count == 1 && e.Children[0].Key == "kmsg.err:" + IntelPage.HeldRow);
-				}
-
-				return IntelPage._refusalLine;
+				ViewData excerpt3 = LayoutData.Load(IntelPage.DonorRecord).View("excerpt-3");
+				return excerpt3.Elements.First(e => e.Children.Count == 1 && e.Children[0].Key == "kmsg.err:" + IntelPage.HeldRow);
 			}
 		}
 

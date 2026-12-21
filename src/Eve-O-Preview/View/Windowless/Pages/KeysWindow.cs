@@ -36,10 +36,6 @@ namespace EveOPreview.View.Windowless.Pages
 		internal const string ForwardTitleRow = "6e4b6ef0f5";
 		internal const string BackwardTitleRow = "0713b0697a";
 
-		private static LayoutData _messageData;
-		private static LayoutData _restData;
-		private static LayoutData _heldData;
-
 		private readonly KeyedRows _rows;
 		private readonly string _language;
 		private string _titleRow = KeysWindow.TitleRow;
@@ -74,11 +70,11 @@ namespace EveOPreview.View.Windowless.Pages
 			this.Bound();
 		}
 
-		internal static LayoutData MessageData => KeysWindow._messageData ??= LayoutData.Load(KeysWindow.DataName);
+		internal static LayoutData MessageData => LayoutData.Load(KeysWindow.DataName);
 
-		internal static LayoutData RestData => KeysWindow._restData ??= LayoutData.Load(KeysWindow.RestDataName);
+		internal static LayoutData RestData => LayoutData.Load(KeysWindow.RestDataName);
 
-		internal static LayoutData HeldData => KeysWindow._heldData ??= LayoutData.Load(KeysWindow.HeldDataName);
+		internal static LayoutData HeldData => LayoutData.Load(KeysWindow.HeldDataName);
 
 		/// <summary>The dialog the window is hosted in.</summary>
 		internal DialogWindow Dialog { get; }

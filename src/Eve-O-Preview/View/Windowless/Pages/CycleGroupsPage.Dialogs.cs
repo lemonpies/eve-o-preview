@@ -56,10 +56,8 @@ namespace EveOPreview.View.Windowless.Pages
 		// drawn key and 01's sample holder, each language measuring its own words
 		private const string SampleKey = "F13";
 
-		private static LayoutData _newData;
-
-		/// <summary>The New cycle group dialog's record, read once.</summary>
-		internal static LayoutData NewData => CycleGroupsPage._newData ??= LayoutData.Load(CycleGroupsPage.NewDataName);
+		/// <summary>The New cycle group dialog's record, shared by every reader (LayoutData.Load).</summary>
+		internal static LayoutData NewData => LayoutData.Load(CycleGroupsPage.NewDataName);
 
 		/// <summary>A name typed in the page's Name box and not yet committed is committed now (the window closes, minimizes or switches profile), as the box's own commit does.</summary>
 		internal void CommitActiveName()

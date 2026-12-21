@@ -43,7 +43,6 @@ namespace EveOPreview.View
 		private long _logFolderBytes;
 		// The open window, or null
 		private SetupFilesAndLogsWindow _filesAndLogsWindow;
-		private static Windowless.Layout.LayoutData _setupWizardStatesData;
 		// A theme picked while the window was open asked for the main window to be recreated, which waits for it to close
 		private bool _recreateAfterFilesAndLogs;
 
@@ -294,7 +293,7 @@ namespace EveOPreview.View
 			}
 		}
 
-		// 07-setup-wizard-states' record (its delete question), read once
-		private static Windowless.Layout.LayoutData SetupWizardStatesData => MainForm._setupWizardStatesData ??= Windowless.Layout.LayoutData.Load(SetupWizardStatesRecord);
+		// 07-setup-wizard-states' record (its delete question), shared by every reader (LayoutData.Load)
+		private static Windowless.Layout.LayoutData SetupWizardStatesData => Windowless.Layout.LayoutData.Load(SetupWizardStatesRecord);
 	}
 }

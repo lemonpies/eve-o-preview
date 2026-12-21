@@ -11,12 +11,13 @@ namespace EveOPreview.Services
 
 		// The stack timer runs while a window is previewed, or while what its tick looks after still waits: a key or a pick waiting for the
 		// mouse's release, a switch whose activation the client hasn't carried out, a minimize EVE-O posted or stopped waiting for, a
-		// prewarmed client's restore being judged. HotkeyHold is told whether a window is previewed (its own rules: PreviewsShown)
+		// prewarmed client's restore being judged, a refused switch still in flight. HotkeyHold is told whether a window is previewed
+		// (its own rules: PreviewsShown)
 		private void SyncIdleTimers()
 		{
 			bool previews = this._thumbnailViews.Count > 0;
 			bool needed = this._idleTimersRunning && (previews || this._isWaitingForMouseRelease || this._activationPending.IsPending
-				|| (this._lateMinimizes.Count > 0) || (this._postedMinimizes.Count > 0) || this._prewarmSteal.IsJudging);
+				|| (this._lateMinimizes.Count > 0) || (this._postedMinimizes.Count > 0) || this._prewarmSteal.IsJudging || this.RefusalFollowed);
 			if (needed != this._stackTimerTicking)
 			{
 				this._stackTimerTicking = needed;
@@ -32,6 +33,13 @@ namespace EveOPreview.Services
 
 			this._hotkeyHold.PreviewsShown(previews);
 		}
+
+		// A refused switch still in flight (_refusedTarget: ThumbnailManager.Refusal.cs); none in the Linux build
+#if !LINUX
+		private bool RefusalFollowed => this._refusedTarget != System.IntPtr.Zero;
+#else
+		private bool RefusalFollowed => false;
+#endif
 
 		// Start: keep the stack timer ticking until the first refresh sees whether any client is open, so startup timing is unchanged
 		// while an idle session with 0 clients stops both 25 ms timers on the very first refresh tick

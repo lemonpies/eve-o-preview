@@ -263,6 +263,22 @@ namespace EveOPreview.View.Windowless
 		}
 
 		/// <summary>
+		/// The canvas lets go of the view its page was built from (the window hidden to the tray took its pages down: MainForm.LazyPages.cs):
+		/// the view, its texts, its elements' links, the wide form and the work waiting for a pass, so nothing on the canvas keeps that page or
+		/// its record. The last layout's bounds stay (names only); the next page built lays it out again (UseLayout)
+		/// </summary>
+		internal void ForgetLayout()
+		{
+			this._layoutView = null;
+			this._layoutTexts = null;
+			this._shownView = default;
+			this._links.Clear();
+			this._afterLayout.Clear();
+			this._layoutDue = false;
+			this.WideForm = null;
+		}
+
+		/// <summary>
 		/// Asks for the elements to be laid out again (performance review M1): it only marks a pass due. While the canvas is on screen
 		/// (<see cref="OnScreen"/>) one pass is posted to the message loop, so the requests of one turn run one pass; off screen (hidden to
 		/// the tray, minimized, never shown) none is posted, and the pass runs when the canvas is shown or painted. Until then the engine's

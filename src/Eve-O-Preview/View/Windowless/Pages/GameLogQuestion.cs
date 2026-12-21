@@ -11,9 +11,7 @@ namespace EveOPreview.View.Windowless.Pages
 	{
 		internal const string DataName = "00-shared-states-and-pickers-game-log";
 
-		private static LayoutData _data;
-
-		internal static LayoutData Data => GameLogQuestion._data ??= LayoutData.Load(GameLogQuestion.DataName);
+		internal static LayoutData Data => LayoutData.Load(GameLogQuestion.DataName);
 
 		/// <summary>The dialog in a language, its close button named for a screen reader (row bbfa773e5a).</summary>
 		internal static DialogFromData Dialog(string language)

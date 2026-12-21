@@ -13,8 +13,6 @@ namespace EveOPreview.View.Windowless.Pages
 	{
 		internal const string DataName = "04-cycle-groups-groups-list-duplicate-and-move";
 
-		private static LayoutData _data;
-
 		private readonly LayoutTexts _texts;
 
 		private readonly ButtonElement _newButton;
@@ -48,8 +46,6 @@ namespace EveOPreview.View.Windowless.Pages
 		private readonly TextFieldElement _searchTextField;
 
 		private readonly CheckBoxElement _hideMembersCheckBox;
-
-		private static LayoutData _alsoData;
 
 		private readonly IReadOnlyDictionary<string, string> _keys;
 
@@ -103,8 +99,8 @@ namespace EveOPreview.View.Windowless.Pages
 			this.Bound();
 		}
 
-		/// <summary>The page's layout data, read once.</summary>
-		internal static LayoutData Data => CycleGroupsPage._data ??= LayoutData.Load(DataName);
+		/// <summary>The page's layout data, shared by every reader (LayoutData.Load).</summary>
+		internal static LayoutData Data => LayoutData.Load(DataName);
 
 		internal Canvas Canvas { get; }
 
@@ -201,7 +197,7 @@ namespace EveOPreview.View.Windowless.Pages
 		/// <summary>Builds the page on the other record's view that draws its parts again (AlsoView), in the canvas's language.</summary>
 		internal static CycleGroupsPage BuildAlso(Canvas canvas, LayoutTexts texts = null)
 		{
-			return new CycleGroupsPage(canvas, (CycleGroupsPage._alsoData ??= LayoutData.Load(AlsoRecord)).View(AlsoView), texts, AlsoKeys);
+			return new CycleGroupsPage(canvas, LayoutData.Load(AlsoRecord).View(AlsoView), texts, AlsoKeys);
 		}
 
 		/// <summary>Changes the page's boxes without raising its Actions (a refill, a value the presenter sets).</summary>
