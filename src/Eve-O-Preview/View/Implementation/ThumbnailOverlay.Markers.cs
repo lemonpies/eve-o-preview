@@ -1,4 +1,5 @@
 using EveOPreview.Configuration;
+using EveOPreview.Configuration.Implementation;
 using EveOPreview.Services;
 using EveOPreview.Services.Implementation;
 using EveOPreview.View.Implementation;
@@ -11,33 +12,38 @@ using System.Windows.Forms;
 namespace EveOPreview.View
 {
 	// What the preview needs of the settings to paint the markers: the row's place and size (GameLogIconPlace or GameLogIconAnchor,
-	// GameLogIconSizePercent), and the Status markers tab's looks (StatusLooks: each marker's symbol and its colour, its bleed, the one
-	// priority order); a style given none has a fresh profile's
+	// GameLogIconSizePercent), how many symbols it shows at once (GameLogMaxSimultaneousSymbols), and the Status markers tab's looks
+	// (StatusLooks: each marker's symbol and its colour, its bleed, the one priority order); a style given none has a fresh profile's
 	public readonly struct MarkerStyle : IEquatable<MarkerStyle>
 	{
 		private readonly StatusLooks _looks;
+		private readonly int _maxSymbols;
 
-		public MarkerStyle(PartPlace place, int sizePercent, StatusLooks looks = null)
+		public MarkerStyle(PartPlace place, int sizePercent, StatusLooks looks = null, int maxSymbols = ThumbnailLimits.GameLogMaxSymbolsDefault)
 		{
 			this.Place = place;
 			this.SizePercent = sizePercent;
 			this._looks = looks;
+			this._maxSymbols = maxSymbols;
 		}
 
 		// The row at one of the nine anchors
-		public MarkerStyle(ZoomAnchor anchor, int sizePercent, StatusLooks looks = null)
-			: this(PartPlace.FromAnchor(anchor), sizePercent, looks)
+		public MarkerStyle(ZoomAnchor anchor, int sizePercent, StatusLooks looks = null, int maxSymbols = ThumbnailLimits.GameLogMaxSymbolsDefault)
+			: this(PartPlace.FromAnchor(anchor), sizePercent, looks, maxSymbols)
 		{
 		}
 
 		public PartPlace Place { get; }
 		public int SizePercent { get; }
+		// The most symbols the row shows, the most urgent first: held to the setting's range, the struct's default one as many as there are statuses
+		public int MaxSymbols => (this._maxSymbols < ThumbnailLimits.GameLogMaxSymbolsMin) ? ThumbnailLimits.GameLogMaxSymbolsDefault
+			: Math.Min(this._maxSymbols, ThumbnailLimits.GameLogMaxSymbolsMax);
 		// Never null: a fresh profile's for a style made without them, the struct's default one included
 		public StatusLooks Looks => this._looks ?? StatusLooks.Default;
 
 		public bool Equals(MarkerStyle other)
 		{
-			return (this.Place == other.Place) && (this.SizePercent == other.SizePercent) && this.Looks.Equals(other.Looks);
+			return (this.Place == other.Place) && (this.SizePercent == other.SizePercent) && (this.MaxSymbols == other.MaxSymbols) && this.Looks.Equals(other.Looks);
 		}
 
 		public override bool Equals(object obj)
@@ -47,7 +53,7 @@ namespace EveOPreview.View
 
 		public override int GetHashCode()
 		{
-			return HashCode.Combine(this.Place, this.SizePercent, this.Looks);
+			return HashCode.Combine(this.Place, this.SizePercent, this.MaxSymbols, this.Looks);
 		}
 	}
 
@@ -94,13 +100,16 @@ namespace EveOPreview.View
 		// A restart of a marker's timer moves its end by more than this; less is the hub's list arriving again
 		private static readonly TimeSpan MarkerEndTolerance = TimeSpan.FromSeconds(1);
 
-		// The cycle group X as it is painted (ShowCycleGroupIndicator)
-		private const int CycleGroupIndicatorSize = 40;
+		// How long the cycle group mark's marker lasts: it has no end of its own, it stays while its preview is left out of its cycle group
+		private static readonly TimeSpan CycleGroupLife = TimeSpan.FromDays(3650);
 
 		// Every marker the hub handed, which the bleed chooses from, and those of them that have an icon on the row
 		private MarkerSlot[] _markerSlots = new MarkerSlot[0];
 		private MarkerSlot[] _iconSlots = new MarkerSlot[0];
 		private MarkerStyle _markerStyle;
+		// The list the game log last handed, and when: the cycle group mark joins or leaves the row without the game log handing it again
+		private IReadOnlyList<GameLogMarker> _handedMarkers = new GameLogMarker[0];
+		private DateTime _handedAt;
 		// The palette the icons and the ISK counter's box were last known in (Ui.CurrentPalette): a different one repaints them
 		private UiPalette _markerPalette = Ui.CurrentPalette;
 
@@ -114,11 +123,6 @@ namespace EveOPreview.View
 			get
 			{
 				List<GameLogMarkerKind> kinds = new List<GameLogMarkerKind>();
-				if (!this._statusEvents)
-				{
-					return kinds;
-				}
-
 				int shown = this.GetMarkerRow().Icons.Count;
 				for (int i = 0; i < shown; i++)
 				{
@@ -141,25 +145,31 @@ namespace EveOPreview.View
 			}
 
 			DateTime now = this.Clock();
+			this._handedMarkers = markers ?? new GameLogMarker[0];
+			this._handedAt = now;
 			List<MarkerSlot> incomingBleedOnly = new List<MarkerSlot>();
 			List<MarkerSlot> incomingIcons = new List<MarkerSlot>();
 			HashSet<GameLogMarkerKind> incomingKinds = new HashSet<GameLogMarkerKind>();
-			if (markers != null)
+			// With Status markers off the game log's markers are not the overlay's: the row holds the cycle group mark alone
+			IEnumerable<GameLogMarker> given = this._statusEvents ? this._handedMarkers : new GameLogMarker[0];
+			if (this._showCycleGroupIndicator)
 			{
-				foreach (GameLogMarker marker in markers)
+				given = given.Concat(new[] { new GameLogMarker(GameLogMarkerKind.CycleGroup, ThumbnailOverlay.CycleGroupLife, ThumbnailOverlay.CycleGroupLife) });
+			}
+
+			foreach (GameLogMarker marker in given)
+			{
+				if (marker.Remaining > TimeSpan.Zero)
 				{
-					if (marker.Remaining > TimeSpan.Zero)
+					MarkerSlot slot = new MarkerSlot(marker.Kind, marker.Life, now + marker.Remaining);
+					incomingKinds.Add(marker.Kind);
+					if (!style.Looks.ShowsSymbol(marker.Kind))
 					{
-						MarkerSlot slot = new MarkerSlot(marker.Kind, marker.Life, now + marker.Remaining);
-						incomingKinds.Add(marker.Kind);
-						if (!style.Looks.ShowsSymbol(marker.Kind))
-						{
-							incomingBleedOnly.Add(slot);
-						}
-						else
-						{
-							incomingIcons.Add(slot);
-						}
+						incomingBleedOnly.Add(slot);
+					}
+					else
+					{
+						incomingIcons.Add(slot);
 					}
 				}
 			}
@@ -216,9 +226,24 @@ namespace EveOPreview.View
 			}
 		}
 
+		// The game log's last list again, each clocked marker with the time that went since it was handed taken off, so that giving it again
+		// moves no end; the until-focus markers' times are the preview's own and go as handed
+		private void SetMarkersAgain(MarkerStyle style)
+		{
+			TimeSpan gone = this.Clock() - this._handedAt;
+			List<GameLogMarker> aged = new List<GameLogMarker>(this._handedMarkers.Count);
+			foreach (GameLogMarker marker in this._handedMarkers)
+			{
+				aged.Add(((gone <= TimeSpan.Zero) || marker.UntilFocus) ? marker : new GameLogMarker(marker.Kind, marker.Life, marker.Remaining - gone, false, marker.Serial));
+			}
+
+			this.SetMarkers(aged, style);
+		}
+
 		// Removes every marker at once with no linger or fade (when the client closes)
 		public void ClearMarkers()
 		{
+			this._handedMarkers = new GameLogMarker[0];
 			bool hadAnything = this._markerSlots.Length > 0;
 			this.TakeSlots(new MarkerSlot[0]);
 			this.UpdateMarkerFadeSubscription();
@@ -341,6 +366,12 @@ namespace EveOPreview.View
 					return false;
 				}
 
+				// The cycle group mark's end only stands for "while the preview is left out": a new one is no change
+				if ((old[i].Kind == GameLogMarkerKind.CycleGroup) && !old[i].IsEnding)
+				{
+					continue;
+				}
+
 				if (old[i].IsEnding)
 				{
 					if (old[i].EndedAt != slots[i].EndedAt)
@@ -362,13 +393,13 @@ namespace EveOPreview.View
 		}
 
 		// Where the row sits now and what it holds: the layout (OverlayLayout.IconRow) with the labels as they are painted, and the
-		// cycle group X and the ISK counter's text, which a row in their corner would paint over. A row the player put off the nine anchors
+		// ISK counter's text, which a row in its corner would paint over. A row the player put off the nine anchors
 		// keeps off none of them (the ISK counter's text keeps off it instead: GetIskTextBox)
 		public OverlayLayout.IconRowPlan GetMarkerRow()
 		{
 			if (this.MarkerRowIsFree)
 			{
-				return OverlayLayout.IconRow(this._markerStyle.Place, this._iconSlots.Length, this.ClientSize.Width, this.ClientSize.Height,
+				return OverlayLayout.IconRow(this._markerStyle.Place, this.RowSymbolCount, this.ClientSize.Width, this.ClientSize.Height,
 					this._showBorderWidth, this._markerStyle.SizePercent, new Rectangle[0]);
 			}
 
@@ -380,26 +411,24 @@ namespace EveOPreview.View
 				labels.Add(isk);
 			}
 
-			return OverlayLayout.IconRow(this._markerStyle.Place, this._iconSlots.Length, this.ClientSize.Width, this.ClientSize.Height,
+			return OverlayLayout.IconRow(this._markerStyle.Place, this.RowSymbolCount, this.ClientSize.Width, this.ClientSize.Height,
 				this._showBorderWidth, this._markerStyle.SizePercent, labels);
 		}
+
+		// The symbols the row is given: the most urgent ones up to the style's most (GameLogMaxSimultaneousSymbols); the others are left out
+		// of the row altogether, with no "+N" cell for them
+		private int RowSymbolCount => Math.Min(this._iconSlots.Length, this._markerStyle.MaxSymbols);
 
 		// The row stands where the player put it, off the nine anchors
 		private bool MarkerRowIsFree => !this._markerStyle.Place.Clamp().TryAsAnchor(out ZoomAnchor _);
 
-		// What the labels and the cycle group X cover as they are painted: what the icon row and the ISK text keep off
+		// What the labels cover as they are painted: what the icon row and the ISK text keep off
 		private List<Rectangle> LabelRectangles(PaintedParts parts)
 		{
 			List<Rectangle> labels = new List<Rectangle>();
 			ThumbnailOverlay.AddLabelRectangle(labels, parts.HasFlag(PaintedParts.ClientLabel), this.ClientLabel);
 			ThumbnailOverlay.AddLabelRectangle(labels, parts.HasFlag(PaintedParts.SystemName), this.SystemNameLabel);
 			ThumbnailOverlay.AddLabelRectangle(labels, parts.HasFlag(PaintedParts.OverlayLabel), this.OverlayLabel);
-			if (parts.HasFlag(PaintedParts.CycleGroup))
-			{
-				Point indicator = OverlayLayout.CycleGroupIndicator(this._showCycleGroupPlace, this._showCycleGroupBorderWidth, this.ClientSize.Width, this.ClientSize.Height);
-				labels.Add(new Rectangle(indicator.X, indicator.Y, ThumbnailOverlay.CycleGroupIndicatorSize, ThumbnailOverlay.CycleGroupIndicatorSize));
-			}
-
 			return labels;
 		}
 
@@ -440,7 +469,7 @@ namespace EveOPreview.View
 			if (row.HasMore)
 			{
 				double moreFade = 1.0;
-				for (int i = row.Icons.Count; i < this._iconSlots.Length; i++)
+				for (int i = row.Icons.Count; i < this.RowSymbolCount; i++)
 				{
 					MarkerSlot slot = this._iconSlots[i];
 					double slotFade = slot.IsEnding ? ThumbnailOverlay.FadeOf(slot.EndedAt, now) : 0.0;

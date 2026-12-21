@@ -161,6 +161,7 @@ namespace EveOPreview.Configuration.Implementation
 			this.GameLogRattingIdle = false;
 			this.GameLogIconAnchor = ThumbnailLimits.GameLogIconAnchorDefault;
 			this.GameLogIconSizePercent = ThumbnailLimits.GameLogIconSizePercentDefault;
+			this.GameLogMaxSimultaneousSymbols = ThumbnailLimits.GameLogMaxSymbolsDefault;
 			this.GameLogFolder = "";
 			this.GameLogWarpScramble = true;
 			this.GameLogWarpDisruption = true;

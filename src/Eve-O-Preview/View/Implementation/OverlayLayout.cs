@@ -3,7 +3,7 @@ using EveOPreview.Configuration;
 
 namespace EveOPreview.View
 {
-	// Where the overlay's marks (the aggression dot, the cycle group's X) sit for an overlay of a given size, without
+	// Where the overlay's marks (the aggression dot) sit for an overlay of a given size, without
 	// WinForms. The overlay works them out each time it paints, so a preview that was resized keeps them at their anchor
 	public static partial class OverlayLayout
 	{
@@ -154,51 +154,6 @@ namespace EveOPreview.View
 
 			int width = overlayWidth - label.Left - LabelMargin - System.Math.Max(outline, 0);
 			return new Rectangle(label.Left, label.Top, System.Math.Max(width, 0), label.Height);
-		}
-
-		// The top left corner of the cycle group's X (a circle with a cross, 40 px across)
-		public static Point CycleGroupIndicator(ZoomAnchor anchor, int borderWidth, int width, int height)
-		{
-			int margin = borderWidth + 4;
-			int size = System.Math.Min(System.Math.Min(height - margin, width - margin), 40);
-
-			switch (anchor)
-			{
-				case ZoomAnchor.NW:
-					return new Point(margin, margin);
-				case ZoomAnchor.N:
-					return new Point((width / 2) - (size / 2), margin);
-				case ZoomAnchor.W:
-					return new Point(margin, (height / 2) - (size / 2));
-				case ZoomAnchor.C:
-					return new Point((width / 2) - (size / 2), (height / 2) - (size / 2));
-				case ZoomAnchor.E:
-					return new Point(width - size - margin, (height / 2) - (size / 2));
-				case ZoomAnchor.SW:
-					return new Point(margin, height - size - margin);
-				case ZoomAnchor.S:
-					return new Point((width / 2) - (size / 2), height - size - margin);
-				case ZoomAnchor.SE:
-					return new Point(width - size - margin, height - size - margin);
-				default:
-					// NE, and an anchor the profile has out of range
-					return new Point(width - size - margin, margin);
-			}
-		}
-
-		// The top left corner of the cycle group's X at a place anywhere on the overlay (PartPlace): at one of the nine anchors as above, at
-		// any other place the share of its room, as far in from the edge
-		public static Point CycleGroupIndicator(PartPlace place, int borderWidth, int width, int height)
-		{
-			PartPlace clamped = place.Clamp();
-			if (clamped.TryAsAnchor(out ZoomAnchor anchor))
-			{
-				return OverlayLayout.CycleGroupIndicator(anchor, borderWidth, width, height);
-			}
-
-			int margin = borderWidth + 4;
-			int size = System.Math.Min(System.Math.Min(height - margin, width - margin), 40);
-			return new Point(OverlayLayout.FreeOffset(clamped.X, margin, width, size), OverlayLayout.FreeOffset(clamped.Y, margin, height, size));
 		}
 	}
 }

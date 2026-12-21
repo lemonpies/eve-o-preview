@@ -27,8 +27,8 @@ namespace EveOPreview.Presenters
 				Enabled = profile.GameLogEnabled,
 				SystemName = profile.GameLogSystemName,
 				IconPlace = ThumbnailConfiguration.PlaceOf(profile.GameLogIconPlace, profile.GameLogIconAnchor),
-				CycleGroupIndicatorEnabled = profile.CycleGroupIndicatorEnabled,
 				IconSizePercent = profile.GameLogIconSizePercent,
+				MaxSymbols = profile.GameLogMaxSimultaneousSymbols,
 				Folder = profile.GameLogFolder,
 				Statuses = StatusOrder.Read(profile.GameLogStatusOrder).Select(name => StatusMarkerRows.Named(name)).Select(row => new StatusChoice
 				{
@@ -127,8 +127,8 @@ namespace EveOPreview.Presenters
 			profile.GameLogSystemName = choices.SystemName;
 			(profile.GameLogIconAnchor, profile.GameLogIconPlace) = ThumbnailConfiguration.Stored(choices.IconPlace, profile.GameLogIconAnchor);
 			profile.GameLogIconSizePercent = choices.IconSizePercent;
-			bool cycleGroupIndicatorChanged = profile.CycleGroupIndicatorEnabled != choices.CycleGroupIndicatorEnabled;
-			profile.CycleGroupIndicatorEnabled = choices.CycleGroupIndicatorEnabled;
+			profile.GameLogMaxSimultaneousSymbols = choices.MaxSymbols;
+			bool cycleGroupIndicatorWas = profile.CycleGroupIndicatorEnabled;
 			profile.GameLogFolder = choices.Folder;
 			foreach (StatusChoice status in choices.Statuses ?? new System.Collections.Generic.List<StatusChoice>())
 			{
@@ -152,8 +152,8 @@ namespace EveOPreview.Presenters
 			await this._mediator.Send(new SaveConfiguration());
 			// the previews set their overlays up again: the symbols' colours, the bleeds and the order are their style's
 			await this._mediator.Publish(new ThumbnailFrameSettingsUpdated());
-			// the cycle group mark switched on or off: each preview left out of its group shows it again, or hides it
-			if (cycleGroupIndicatorChanged)
+			// the cycle group mark switched on or off (its row's Symbol box): each preview left out of its group shows it again, or hides it
+			if (profile.CycleGroupIndicatorEnabled != cycleGroupIndicatorWas)
 			{
 				await this._mediator.Publish(new ThumbnailCycleGroupIndicatorUpdated());
 			}

@@ -80,7 +80,7 @@ namespace EveOPreview.Configuration
 		}
 
 		// The Status markers tab: each status's Symbol and Bleed boxes, its symbol colour and bleed colour (under its name), the order of
-		// the 17, the pinned Cycle group indicator row's Symbol box, the two Strength sliders and the two pulses
+		// the 18 (the Cycle group indicator's row has its Symbol box alone), the two Strength sliders and the two pulses
 		private static void RegisterStatusMarkers(ThumbnailConfiguration d)
 		{
 			string list = SettingControls.MarkersTabPrefix + "st-rows";
@@ -98,6 +98,11 @@ namespace EveOPreview.Configuration
 						RegisterPreviews("GameLogNosferatuOnYou", list, d.GameLogNosferatuOnYou, c => c.GameLogNosferatuOnYou, (c, v) => c.GameLogNosferatuOnYou = (bool)v, "3f84ef531f", name, searchable: false);
 					}
 
+					if (r.Name == "CycleGroup")
+					{
+						continue;
+					}
+
 					RegisterPreviews($"GameLog{r.Name}SymbolColor", list, r.SymbolColorOf(d), c => r.SymbolColorOf(c), (c, v) => r.SetSymbolColor(c, (Color)v), "6236cae17e", name);
 				}
 
@@ -106,8 +111,6 @@ namespace EveOPreview.Configuration
 					searchWords: SettingControls.OldBleedRows(SettingControls.OldBleedEffects.Where(e => e.Status == r.Name), "ColorPicker"));
 			}
 
-			RegisterPreviews("CycleGroupIndicatorEnabled", list, d.CycleGroupIndicatorEnabled, c => c.CycleGroupIndicatorEnabled, (c, v) => c.CycleGroupIndicatorEnabled = (bool)v, "3f84ef531f",
-				View.Windowless.Pages.PreviewsMarkersPage.CycleRow);
 			RegisterPreviews("GameLogStatusOrder", list, null, c => c.GameLogStatusOrder, (c, v) => c.GameLogStatusOrder = (System.Collections.Generic.List<string>)v, "886cbff9d9", searchable: false);
 			RegisterPreviews("GameLogBleedReach", SettingControls.MarkersTabPrefix + "sl@c032adc1ff", d.GameLogBleedReach, c => c.GameLogBleedReach, (c, v) => c.GameLogBleedReach = (double)v, "c032adc1ff", "724bcbdae1",
 				searchWords: SettingControls.OldBleedRows(SettingControls.OldBleedEffects, "ReachSlider"));
@@ -137,7 +140,7 @@ namespace EveOPreview.Configuration
 		// neutralizer's the neutralizer's
 		private static string StatusSymbolKey(string status)
 		{
-			return (status == "UnderFire") ? "GameLogUnderFireSymbol" : (status == "Neutralizer") ? "GameLogEnergyOnYou" : "GameLog" + status;
+			return (status == "UnderFire") ? "GameLogUnderFireSymbol" : (status == "Neutralizer") ? "GameLogEnergyOnYou" : (status == "CycleGroup") ? "CycleGroupIndicatorEnabled" : "GameLog" + status;
 		}
 
 		// A status's Bleed box's profile key: Under fire's and the Decloaked status's are their older keys

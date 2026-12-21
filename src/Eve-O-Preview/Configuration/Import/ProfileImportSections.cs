@@ -139,6 +139,7 @@ namespace EveOPreview.Configuration.Import
 				{ "GameLogIconAnchor", ProfileImportSection.ColorsAndOverlay },
 				{ "GameLogIconPlace", ProfileImportSection.ColorsAndOverlay },
 				{ "GameLogIconSizePercent", ProfileImportSection.ColorsAndOverlay },
+				{ "GameLogMaxSimultaneousSymbols", ProfileImportSection.ColorsAndOverlay },
 				{ "GameLogWarpScramble", ProfileImportSection.ColorsAndOverlay },
 				{ "GameLogWarpDisruption", ProfileImportSection.ColorsAndOverlay },
 				{ "GameLogDidntWarp", ProfileImportSection.ColorsAndOverlay },

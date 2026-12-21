@@ -32,7 +32,6 @@ namespace EveOPreview.Presenters
 		{
 			this.View.ShowThumbnailOverlays = this._configuration.ShowThumbnailOverlays;
 			this.View.OverlayLabelPlace = ThumbnailConfiguration.PlaceOf(this._configuration.OverlayLabelPlace, this._configuration.OverlayLabelAnchor);
-			this.View.CycleGroupIndicatorPlace = ThumbnailConfiguration.PlaceOf(this._configuration.CycleGroupIndicatorPlace, this._configuration.CycleGroupIndicatorAnchor);
 			this.View.ClientLabelPlace = ThumbnailConfiguration.PlaceOf(this._configuration.ClientLabelPlace, this._configuration.ClientLabelAnchor);
 			this.View.EnableActiveClientHighlight = this._configuration.EnableActiveClientHighlight;
 			this.View.ActiveClientHighlightColor = this._configuration.ActiveClientHighlightColor;

@@ -36,11 +36,6 @@ namespace EveOPreview.View.Windowless.Pages
 		// The empty symbol block's placeholder text (.dprev-syms-ph: "No symbols"), shown while no symbol is
 		private const string PlaceholderClass = "dprev-syms-ph";
 
-		// The cycle group record's Dummy view that draws the mark beside the status markers in the middle cell, and the mark's key
-		private const string CycleRecord = "02-previews-dummy-preview-and-cycle-group-indicator";
-		private const string CycleView = "dialog-dummy-preview-darkcenter-40-px-mark-side-by-side-with-";
-		private const string CycleMarkKey = "dprev-cyc";
-
 		// A symbol put in the block, by its chip: the slot it is taken from, at the Dummy's slot size (null: no drawing has it)
 		private static readonly Dictionary<string, ElementData> SymbolDonors = new Dictionary<string, ElementData>(StringComparer.Ordinal);
 
@@ -54,6 +49,12 @@ namespace EveOPreview.View.Windowless.Pages
 		private ElementData _block;
 		private Element _placeholder;
 		private Timer _pulse;
+
+		/// <summary>
+		/// The most symbols the symbol block shows at once (GameLogMaxSimultaneousSymbols): chips on beyond it, in priority order, show no symbol,
+		/// as the row of a live preview leaves them out; the next ShowChips applies it
+		/// </summary>
+		internal int MaxSymbols { get; set; } = EveOPreview.Configuration.Implementation.ThumbnailLimits.GameLogMaxSymbolsDefault;
 
 		/// <summary>The chips by their text's key, in priority order.</summary>
 		internal IReadOnlyList<ChipElement> ChipElements => PreviewsDummyWindow.Chips.Select(c => this.Find<ChipElement>("chip:" + c.Chip)).ToList();
@@ -224,11 +225,13 @@ namespace EveOPreview.View.Windowless.Pages
 		}
 
 		/// <summary>
-		/// Shows what the chips on show: each chip's symbol while it is on (put in the block the first time where the view draws none), and the
-		/// bleed of the highest-priority one with a bleed, in its live look; the pulse runs while that bleed pulses and the window shows
+		/// Shows what the chips on show: each chip's symbol while it is on and within MaxSymbols (put in the block the first time where the
+		/// view draws none), and the bleed of the highest-priority one with a bleed, in its live look; the pulse runs while that bleed pulses
+		/// and the window shows
 		/// </summary>
 		internal void ShowChips()
 		{
+			int shown = 0;
 			foreach ((string chip, _, _) in PreviewsDummyWindow.Chips)
 			{
 				bool on = this.Find<ChipElement>("chip:" + chip).On;
@@ -239,7 +242,12 @@ namespace EveOPreview.View.Windowless.Pages
 
 				if (this._symbols.TryGetValue(chip, out Element symbol))
 				{
-					symbol.Visible = on;
+					bool room = on && (shown < this.MaxSymbols);
+					symbol.Visible = room;
+					if (room)
+					{
+						shown++;
+					}
 				}
 			}
 
@@ -268,35 +276,6 @@ namespace EveOPreview.View.Windowless.Pages
 				this._canvas.Bleed = (bleed.Value.Look, true, this.LevelOf(true));
 				this._canvas.Invalidate();
 			}
-		}
-
-		/// <summary>
-		/// The cycle group mark on the Dummy (D9), shown: the view's own where it draws one, else the one the cycle group record draws beside
-		/// the status markers, put on the canvas (PageFromData.Attach) as a part of its own, as wide as it is drawn (one cell, not the canvas's
-		/// column width its flow would stretch it to); null where the window has no Dummy canvas
-		/// </summary>
-		internal Element ShowCycleMark()
-		{
-			if (this._canvas == null)
-			{
-				return null;
-			}
-
-			Element mark = this._canvas.Parts.FirstOrDefault(p => this._canvas.KindOf(p) == NinePart.CycleMark);
-			if (mark == null)
-			{
-				ElementData drawn = LayoutData.Load(PreviewsDummyWindow.CycleRecord).View(PreviewsDummyWindow.CycleView).Elements.First(e => e.Key == PreviewsDummyWindow.CycleMarkKey);
-				ElementData donor = ViewStates.Copy(drawn);
-				donor.SpecW = PreviewsDummyWindow.PxOf(drawn.Box.Width);
-				donor.Link(null);
-				ElementData canvas = this.View.Elements.First(e => NineCellElement.PartOf(e) == null && (" " + e.Classes + " ").Contains(" " + NineCellElement.CanvasClass + " ", StringComparison.Ordinal));
-				string after = this._block != null && ReferenceEquals(this._block.Parent, canvas) ? this._block.Key : null;
-				mark = PageFromData.Attach(this.Canvas, this.Built, donor, canvas.Key, after);
-			}
-
-			mark.Visible = true;
-			this.Canvas.LayOut();
-			return mark;
 		}
 
 		private partial void Bound()

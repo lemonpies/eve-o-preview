@@ -14,15 +14,15 @@ namespace EveOPreview.View
 			SystemName = 2,
 			ClientLabel = 4,
 			Border = 8,
-			CycleGroup = 32,
 			OverlayLabel = 128,
 			Markers = 256,
 			IskCounter = 512,
 			Bleed = 1024
 		}
 
-		// each component of the Previews page follows its own switch. The Status markers switch (GameLogEnabled) owns the icon row, the
-		// bleeds and the ISK counter: off, none is painted, whatever the game log handed (nor does the hub read any status then). The character name
+		// each component of the Previews page follows its own switch. The Status markers switch (GameLogEnabled) owns the icon row's game log
+		// symbols, the bleeds and the ISK counter: off, none is painted, whatever the game log handed (nor does the hub read any status then);
+		// the cycle group mark, the row's one other symbol, is painted all the same. The character name
 		// (EnableOverlayLabel), the system name and the custom label are the view's to give
 		private bool _statusEvents = true;
 
@@ -34,10 +34,13 @@ namespace EveOPreview.View
 			}
 
 			this._statusEvents = on;
+			// the game log's markers join the row or leave it (the cycle group mark stays)
+			this.SetMarkersAgain(this._markerStyle);
 			this.PaintVersion++;
 		}
 
-		// The cycle group mark has no switch of its own: it is painted whenever the preview is left out of cycling
+		// The cycle group mark is a symbol of the status markers' row but has no switch of Status markers' to follow: it is there whenever the
+		// preview is left out of cycling, Status markers on or off (with it off the row holds this symbol alone)
 		public bool ShowsCycleGroupIndicator => this._showCycleGroupIndicator;
 
 		public PaintedParts GetPaintedParts()
@@ -55,11 +58,10 @@ namespace EveOPreview.View
 
 			if (this._showFakeBackground) parts |= PaintedParts.FakeBackground;
 			if (this.SystemNameLabel.Text != string.Empty) parts |= PaintedParts.SystemName;
-			if (this._statusEvents && (this._markerSlots.Length > 0)) parts |= PaintedParts.Markers;
+			if (this._markerSlots.Length > 0) parts |= PaintedParts.Markers;
 			// The bleed is shown by the preview's glow window, not by this paint; it is a part of what the preview shows all the same
 			if (this.TopBleedSlot().HasValue) parts |= PaintedParts.Bleed;
 			if (this._statusEvents && (this._iskText.Length > 0)) parts |= PaintedParts.IskCounter;
-			if (this._showCycleGroupIndicator) parts |= PaintedParts.CycleGroup;
 			if (this._showOverlayText) parts |= PaintedParts.OverlayLabel;
 			return parts;
 		}

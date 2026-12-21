@@ -165,11 +165,16 @@ namespace EveOPreview.View.Windowless
 				return drawn;
 			}
 
+			return Math.Max(drawn, this.TextWidthOf(label) + data.PadAt(1) + data.PadAt(3) + data.BorderAt(1) + data.BorderAt(3));
+		}
+
+		// The width of a label's one-line text at its canvas's scale, in the engine's units
+		private float TextWidthOf(LabelElement label)
+		{
 			Canvas canvas = label.Canvas;
 			float scale = canvas?.EngineScale ?? 1f;
 			string language = canvas?.Language ?? this._language ?? EngineFonts.CurrentLanguage;
-			float text = MockupText.Width(label.Text, EngineFonts.Get(label.Font, scale, language), label.LetterSpacing * scale) / scale;
-			return Math.Max(drawn, text + data.PadAt(1) + data.PadAt(3) + data.BorderAt(1) + data.BorderAt(3));
+			return MockupText.Width(label.Text, EngineFonts.Get(label.Font, scale, language), label.LetterSpacing * scale) / scale;
 		}
 
 		// A text the page gave a part (user data: a name, a key of the player's) that its drawn width cuts takes the room up to the nearest part
@@ -183,6 +188,20 @@ namespace EveOPreview.View.Windowless
 			{
 				if (!(part is LabelElement { UserData: true } label) || !part.Visible || !TemplateRowElement.Grows(this._parts.First(p => ReferenceEquals(p.Part, part)).Data) || !label.IsCut)
 				{
+					continue;
+				}
+
+				// A text the record centres in a cell of its own (the Status markers' rank, in its column) grows about its centre, as the drawn
+				// cell centres it: a rank of two digits where the drawn row had one
+				if (data.Parent?.Justify == "center")
+				{
+					RectangleF centred = part.Bounds;
+					float needed = this.TextWidthOf(label);
+					if (needed > centred.Width)
+					{
+						part.Bounds = new RectangleF(centred.X + ((centred.Width - needed) / 2f), centred.Y, needed, centred.Height);
+					}
+
 					continue;
 				}
 

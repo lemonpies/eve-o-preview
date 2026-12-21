@@ -221,13 +221,6 @@ namespace EveOPreview.Presenters
 			(this._configuration.OverlayLabelAnchor, this._configuration.OverlayLabelPlace) =
 				ThumbnailConfiguration.Stored(this.View.OverlayLabelPlace, this._configuration.OverlayLabelAnchor);
 
-			if (ThumbnailConfiguration.PlaceOf(this._configuration.CycleGroupIndicatorPlace, this._configuration.CycleGroupIndicatorAnchor) != this.View.CycleGroupIndicatorPlace)
-			{
-				(this._configuration.CycleGroupIndicatorAnchor, this._configuration.CycleGroupIndicatorPlace) =
-					ThumbnailConfiguration.Stored(this.View.CycleGroupIndicatorPlace, this._configuration.CycleGroupIndicatorAnchor);
-				await this._mediator.Publish(new ThumbnailCycleGroupIndicatorUpdated());
-			}
-
 			this._configuration.ShowThumbnailOverlays = this.View.ShowThumbnailOverlays;
 
 			bool highlightChanged = (this._configuration.EnableActiveClientHighlight != this.View.EnableActiveClientHighlight) ||

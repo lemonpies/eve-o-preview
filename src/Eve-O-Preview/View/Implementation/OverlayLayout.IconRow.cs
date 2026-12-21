@@ -69,7 +69,7 @@ namespace EveOPreview.View
 		}
 
 		// The row for count markers (most urgent first) in an overlay width by height. labels are the rectangles the row keeps off: the
-		// labels', and the aggression dot's and the cycle group X's while they are painted. Every one of the nine places is offered: the four
+		// labels', and the aggression dot's while it is painted. Every one of the nine places is offered: the four
 		// corners, W (middle of left edge, growing right), E (middle of right edge, growing left), and N, C and S, a row centred across the
 		// top edge, the middle or the bottom edge, its most urgent icon first from the left. When the anchor's place has no room for all
 		// of them, the row falls back to the free corners: N, C and S to their right side's (C and S to the bottom, N to the top)

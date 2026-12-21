@@ -5,10 +5,11 @@ using EveOPreview.Configuration;
 
 namespace EveOPreview.Services
 {
-	// The Status markers tab's 17 statuses (StatusMarkerRows, by name) as the game log's features and markers: the hub reads a status's
+	// The Status markers tab's 18 statuses (StatusMarkerRows, by name) as the game log's features and markers: the hub reads a status's
 	// features while its Symbol or its Bleed box is ticked, and the overlay draws a marker's symbol and its bleed by its status's boxes.
 	// The neutralizer and the nosferatu are one status with a symbol each; the two invites one status; the Decloaked status's symbol is the
-	// Decloak marker and its bleed the Decloak effect, which the same line starts
+	// Decloak marker and its bleed the Decloak effect, which the same line starts. The cycle group indicator asks the hub for nothing: the
+		// preview hands its marker itself
 	public static class GameLogStatusRows
 	{
 		private static readonly Dictionary<string, (GameLogFeature[] Features, GameLogMarkerKind[] Kinds)> Rows = new Dictionary<string, (GameLogFeature[], GameLogMarkerKind[])>(StringComparer.Ordinal)
@@ -30,6 +31,7 @@ namespace EveOPreview.Services
 			["BountyTicks"] = (new[] { GameLogFeature.BountyTicks }, new[] { GameLogMarkerKind.BountyTicks }),
 			["IskCounter"] = (new[] { GameLogFeature.IskCounter }, new GameLogMarkerKind[0]),
 			["RattingIdle"] = (new[] { GameLogFeature.RattingIdle }, new[] { GameLogMarkerKind.RattingIdle }),
+			["CycleGroup"] = (new GameLogFeature[0], new[] { GameLogMarkerKind.CycleGroup }),
 		};
 
 		/// <summary>The hub's features a status asks for.</summary>
