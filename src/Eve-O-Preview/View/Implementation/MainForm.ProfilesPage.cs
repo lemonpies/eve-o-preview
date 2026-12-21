@@ -312,7 +312,7 @@ namespace EveOPreview.View
 					this.ProfileDeleteRequested?.Invoke(name);
 				}
 			});
-			page.IconChanged = this.ProfileIconPicked;
+			page.ColorClicked = this.ProfileColorClicked;
 			page.HotkeyChanged = (name, key) =>
 			{
 				this._profileHotkeys[name] = key;
@@ -352,21 +352,22 @@ namespace EveOPreview.View
 			});
 		}
 
-		// The icon box edits the selected profile: the live IconName for the active profile (the presenter saves it with the configuration),
-		// that profile's file for another one (through the presenter)
-		private void ProfileIconPicked(string name, int row)
+		// The colour tile opens the Select colour window (the one the Previews page's colour tiles open) on the selected profile's colour:
+		// OK saves the pick as "#RRGGBB" (a profile that names one of the six colours or an old icon shows it in the window first)
+		private void ProfileColorClicked(string name)
 		{
-			string iconId = ProfilesPage.IconIdAt(row);
-			if (iconId == null)
-			{
-				return;
-			}
+			this.PickColor(Palette.ProfileColorOf(this.ProfileIconOf(name)), color => this.ProfileIconPicked(name, ColorPickerBody.HexOf(color)));
+		}
 
+		// The colour tile edits the selected profile: the live IconName for the active profile (the presenter saves it with the configuration),
+		// that profile's file for another one (through the presenter)
+		private void ProfileIconPicked(string name, string iconId)
+		{
 			if (string.Equals(name, this._activeProfileName, StringComparison.OrdinalIgnoreCase))
 			{
 				// The live icon, saved by the presenter on its own (the pick names the active profile: MainFormPresenter.SaveProfileIcon)
 				this.IconName = iconId;
-				// The list's colour square and the icon box show the pick at once, whatever the save pushed back meanwhile
+				// The list's colour square and the colour tile show the pick at once, whatever the save pushed back meanwhile
 				this.SetProfileIcon(name, iconId);
 				this.ShowProfiles();
 				this.ProfileIconChanged?.Invoke(name, iconId);

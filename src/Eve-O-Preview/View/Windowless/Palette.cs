@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Globalization;
 
 namespace EveOPreview.View.Windowless
 {
@@ -250,7 +251,7 @@ namespace EveOPreview.View.Windowless
 		};
 
 		// The profile colour squares, the same in both themes, as 06 and 00 draw them: Mint, Grey and Red on 06's sample profiles, Sky and Amber in
-		// 00's open Profile icon list (00:3242-3247), Purple on its sample profile (00:3542)
+		// 00's open Profile icon list (00:3242-3247), Purple on its sample profile (00:3542): the six saved names of a colour
 		private static readonly Dictionary<Token, Color> SwatchValues = new Dictionary<Token, Color>
 		{
 			[Token.SwatchMint] = Color.FromArgb(62, 180, 137),
@@ -260,9 +261,6 @@ namespace EveOPreview.View.Windowless
 			[Token.SwatchRed] = Color.FromArgb(190, 30, 60),
 			[Token.SwatchPurple] = Color.FromArgb(167, 139, 250),
 		};
-
-		/// <summary>The six profile colours in the order the Profile icon list shows them (06 decision B34).</summary>
-		public static readonly IReadOnlyList<Token> ProfileColours = new[] { Token.SwatchMint, Token.SwatchSky, Token.SwatchAmber, Token.SwatchGrey, Token.SwatchRed, Token.SwatchPurple };
 
 		// A saved profile icon id and the colour it shows: each of the six by its name; an older id named for one of the six by that name (the
 		// player chose a colour called Amber, coordinator 2026-12-07); the other older ids by their old square's colour, the same colour where one
@@ -417,6 +415,26 @@ namespace EveOPreview.View.Windowless
 		public static bool HasSwatch(string iconId)
 		{
 			return iconId != null && Palette.IconSwatches.ContainsKey(iconId);
+		}
+
+		/// <summary>
+		/// The exact colour a saved profile icon id names when it is a picked one, "#RRGGBB" (the Select colour window's hex, either case), else null:
+		/// a named id (the six colours, an old icon) is Swatch's, a text that is no six-digit hex names no colour
+		/// </summary>
+		public static Color? CustomColorOf(string iconId)
+		{
+			if (iconId == null || iconId.Length != 7 || iconId[0] != '#' || !int.TryParse(iconId.Substring(1), NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out int rgb))
+			{
+				return null;
+			}
+
+			return Color.FromArgb(255, (rgb >> 16) & 0xFF, (rgb >> 8) & 0xFF, rgb & 0xFF);
+		}
+
+		/// <summary>The colour a saved profile icon id shows: a picked "#RRGGBB" as it is, else its named square's (an unknown id: Grey, the default icon's).</summary>
+		public static Color ProfileColorOf(string iconId)
+		{
+			return Palette.CustomColorOf(iconId) ?? Palette.Dark[Palette.SwatchOf(iconId)];
 		}
 
 		/// <summary>The look a state slot gives an element kind, or null while the drawing for it is not in (the slot is empty).</summary>

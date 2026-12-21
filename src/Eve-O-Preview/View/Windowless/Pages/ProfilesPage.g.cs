@@ -35,7 +35,7 @@ namespace EveOPreview.View.Windowless.Pages
 
 		private readonly ButtonElement _deleteButton;
 
-		private readonly DropDownElement _iconDropDown;
+		private readonly ColorTileElement _colorColorTile;
 
 		private readonly KeyBoxElement _hotkeyKeyBox;
 
@@ -69,7 +69,7 @@ namespace EveOPreview.View.Windowless.Pages
 			this._duplicateButton = this.Find<ButtonElement>("btn.sm:972d57379d");
 			this._renameButton = this.Find<ButtonElement>("btn.sm:d3f4cb898f");
 			this._deleteButton = this.Find<ButtonElement>("btn.sm");
-			this._iconDropDown = this.Find<DropDownElement>("cmb@abf9613f23");
+			this._colorColorTile = this.Find<ColorTileElement>("sw@d81c124ef1");
 			this._hotkeyKeyBox = this.Find<KeyBoxElement>("keybox@11e7468be9");
 			this._exportActiveButton = this.Find<ButtonElement>("btn:f6afdf0ff3");
 			this._resetActiveButton = this.Find<ButtonElement>("btn.danger:3e6a467ad3");
@@ -86,7 +86,7 @@ namespace EveOPreview.View.Windowless.Pages
 			this._duplicateButton.Clicked += (sender, e) => this.RaiseSelected(this.Profiles, key => this.DuplicateClicked?.Invoke(key));
 			this._renameButton.Clicked += (sender, e) => this.RaiseSelected(this.Profiles, key => this.RenameClicked?.Invoke(key));
 			this._deleteButton.Clicked += (sender, e) => this.RaiseSelected(this.Profiles, key => this.DeleteClicked?.Invoke(key));
-			this._iconDropDown.SelectionChanged += (sender, e) => this.RaiseSelected(this.Profiles, key => this.IconChanged?.Invoke(key, this._iconDropDown.SelectedIndex));
+			this._colorColorTile.Clicked += (sender, e) => this.RaiseSelected(this.Profiles, key => this.ColorClicked?.Invoke(key));
 			this._hotkeyKeyBox.HotkeyChanged += (sender, e) => this.RaiseSelected(this.Profiles, key => this.HotkeyChanged?.Invoke(key, this._hotkeyKeyBox.Hotkey));
 			this._exportActiveButton.Clicked += (sender, e) => this.Raise(() => this.ExportActiveClicked?.Invoke());
 			this._resetActiveButton.Clicked += (sender, e) => this.Raise(() => this.ResetActiveClicked?.Invoke());
@@ -176,8 +176,8 @@ namespace EveOPreview.View.Windowless.Pages
 		/// <summary>btn.sm clicked, with the key of the Profiles row selected (never with none).</summary>
 		internal Action<string> DeleteClicked { get; set; }
 
-		/// <summary>cmb@abf9613f23 its value changed by the user, with the key of the Profiles row selected (never with none).</summary>
-		internal Action<string, int> IconChanged { get; set; }
+		/// <summary>sw@d81c124ef1 clicked, with the key of the Profiles row selected (never with none).</summary>
+		internal Action<string> ColorClicked { get; set; }
 
 		/// <summary>keybox@11e7468be9 its value changed by the user, with the key of the Profiles row selected (never with none).</summary>
 		internal Action<string, Keys> HotkeyChanged { get; set; }

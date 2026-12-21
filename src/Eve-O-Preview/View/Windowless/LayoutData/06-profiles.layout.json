@@ -2,7 +2,7 @@
  "format": 1,
  "page": "06-profiles",
  "source": "06-profiles-redesign.html",
- "sha256": "a0ea2e7fb527927b44154be4e157bae78b4f301dd55a7886b0db5bb412d92a9d",
+ "sha256": "54b5e9e9d5b226ce7e440b0323b723c52515a65f02e4f67ea88fd1a40993a127",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -1446,7 +1446,6 @@
                         "box": [157, 138.34, 18, 18],
                         "pw": [0, -15.75, 0, 0],
                         "ph": [0, 0.0, 0, 0],
-                        "row": ".pico",
                         "cls": "pico",
                         "border": [1, 1, 1, 1],
                         "radius": [4, 4, 4, 4],
@@ -1604,7 +1603,6 @@
                         "box": [157, 181.03, 18, 18],
                         "pw": [0, -15.75, 0, 0],
                         "ph": [0, 0.0, 0, 0],
-                        "row": ".pico",
                         "cls": "pico",
                         "border": [1, 1, 1, 1],
                         "radius": [4, 4, 4, 4],
@@ -1816,7 +1814,6 @@
                         "box": [157, 223.72, 18, 18],
                         "pw": [0, -15.75, 0, 0],
                         "ph": [0, 0.0, 0, 0],
-                        "row": ".pico",
                         "cls": "pico",
                         "border": [1, 1, 1, 1],
                         "radius": [4, 4, 4, 4],
@@ -2392,8 +2389,8 @@
                   "minH": "24px",
                   "children": [
                    {
-                    "name": "fl:abf9613f23",
-                    "id": "fl:abf9613f23",
+                    "name": "fl:d81c124ef1",
+                    "id": "fl:d81c124ef1",
                     "kind": "Label",
                     "layout": "text",
                     "box": [510, 130.78, 102, 13.42],
@@ -2406,16 +2403,16 @@
                      "text": "FormLabel"
                     },
                     "text": {
-                     "key": "abf9613f23",
-                     "src": "Profile icon",
-                     "en": "Profile icon",
+                     "key": "d81c124ef1",
+                     "src": "Profile color",
+                     "en": "Profile color",
                      "sample": false,
                      "role": "Body",
                      "lineHeight": 13.42,
                      "lines": [
-                      [510, 130.78, 567.8, 143.78]
+                      [510, 130.78, 571.69, 143.78]
                      ],
-                     "maxContent": 57.8,
+                     "maxContent": 61.69,
                      "ellipsis": false,
                      "whiteSpace": "nowrap",
                      "align": "start",
@@ -2427,7 +2424,7 @@
                       "weight": 400,
                       "family": "Microsoft Sans Serif"
                      },
-                     "locale": "Windowless.t.abf9613f23",
+                     "locale": "Windowless.t.d81c124ef1",
                      "anchor": "left"
                     },
                     "growth": "D1",
@@ -2438,7 +2435,7 @@
                     "id": "fv#0",
                     "kind": "Box",
                     "layout": "row",
-                    "box": [620, 126.5, 290, 22],
+                    "box": [620, 128.5, 290, 18],
                     "pw": [0, -15.75, 94, 0],
                     "ph": [0, 0.0, 0, 0],
                     "row": ".frow .fv",
@@ -2449,126 +2446,24 @@
                     "grow": 1,
                     "children": [
                      {
-                      "name": "cmb",
-                      "id": "cmb@abf9613f23",
-                      "kind": "DropDown",
-                      "layout": "row",
-                      "box": [620, 126.5, 164, 22],
+                      "name": "sw",
+                      "id": "sw@d81c124ef1",
+                      "kind": "ColorTile",
+                      "layout": "leaf",
+                      "box": [620, 128.5, 32, 18],
                       "pw": [0, -15.75, 0, 0],
                       "ph": [0, 0.0, 0, 0],
-                      "row": ".cmb",
-                      "cls": "cmb",
-                      "pad": [0, 6, 0, 7],
+                      "row": ".sw",
+                      "cls": "sw",
                       "border": [1, 1, 1, 1],
-                      "gap": [6, 6],
-                      "radius": [5, 5, 5, 5],
-                      "justify": "space-between",
-                      "align": "center",
-                      "specW": "164px",
-                      "specH": "22px",
-                      "clip": true,
+                      "radius": [4, 4, 4, 4],
+                      "specW": "32px",
+                      "specH": "18px",
                       "tokens": {
-                       "fill": "InputBack",
-                       "border": "InputBorder"
+                       "fill": "sample",
+                       "border": "TileBorder"
                       },
-                      "interactive": true,
-                      "children": [
-                       {
-                        "name": "cv",
-                        "id": "cv",
-                        "kind": "Box",
-                        "layout": "row",
-                        "box": [628, 130.78, 40.13, 13.42],
-                        "pw": [0, -15.75, 0.0, 0.0],
-                        "ph": [0, 0.0, 0.0, 0.0],
-                        "row": ".cmb .cv",
-                        "cls": "cv",
-                        "gap": [6, 6],
-                        "justify": "normal",
-                        "align": "center",
-                        "clip": true,
-                        "drawnBy": "cmb",
-                        "children": [
-                         {
-                          "name": "pico.sm",
-                          "id": "pico.sm",
-                          "kind": "Swatch",
-                          "layout": "row",
-                          "box": [628, 131.48, 12, 12],
-                          "pw": [0, -15.75, 0, 0],
-                          "ph": [0, 0.0, 0, 0],
-                          "row": ".pico",
-                          "cls": "pico sm",
-                          "border": [1, 1, 1, 1],
-                          "radius": [3, 3, 3, 3],
-                          "justify": "center",
-                          "align": "center",
-                          "specW": "12px",
-                          "specH": "12px",
-                          "tokens": {
-                           "fill": "sample",
-                           "border": "SwatchBorder"
-                          },
-                          "drawnBy": "cmb"
-                         },
-                         {
-                          "name": "span:aaa70f58c8",
-                          "id": "span:aaa70f58c8",
-                          "kind": "Label",
-                          "layout": "text",
-                          "box": [646, 130.78, 22.13, 13.42],
-                          "pw": [0, -15.75, 0.0, 0.0],
-                          "ph": [0, 0.0, 0.0, 0.0],
-                          "tokens": {
-                           "text": "InputText"
-                          },
-                          "drawnBy": "cmb",
-                          "text": {
-                           "key": "aaa70f58c8",
-                           "src": "Mint",
-                           "en": "Mint",
-                           "sample": false,
-                           "role": "Body",
-                           "lineHeight": 13.42,
-                           "lines": [
-                            [646, 130.78, 668.13, 143.78]
-                           ],
-                           "maxContent": 22.13,
-                           "ellipsis": false,
-                           "whiteSpace": "nowrap",
-                           "align": "start",
-                           "flex": false,
-                           "runs": [],
-                           "mode": "line",
-                           "font": {
-                            "px": 11.67,
-                            "weight": 400,
-                            "family": "Microsoft Sans Serif"
-                           },
-                           "locale": "Windowless.t.aaa70f58c8",
-                           "anchor": "left"
-                          },
-                          "growth": "right"
-                         }
-                        ]
-                       },
-                       {
-                        "name": "ca",
-                        "id": "ca",
-                        "kind": "Icon",
-                        "layout": "icon",
-                        "box": [769.08, 132.91, 7.92, 9.19],
-                        "pw": [0.0, -15.75, 0.0, 0.0],
-                        "ph": [0.0, 0.0, 0.0, 0.0],
-                        "row": ".cmb .ca",
-                        "cls": "ca",
-                        "icon": "DropArrow",
-                        "tokens": {
-                         "text": "InputArrow"
-                        },
-                        "drawnBy": "cmb"
-                       }
-                      ]
+                      "interactive": true
                      }
                     ]
                    }
@@ -6288,7 +6183,6 @@
                         "box": [157, 122.59, 18, 18],
                         "pw": [0, 0.0, 0, 0],
                         "ph": [0, 0.0, 0, 0],
-                        "row": ".pico",
                         "cls": "pico",
                         "border": [1, 1, 1, 1],
                         "radius": [4, 4, 4, 4],
@@ -6446,7 +6340,6 @@
                         "box": [157, 165.28, 18, 18],
                         "pw": [0, 0.0, 0, 0],
                         "ph": [0, 0.0, 0, 0],
-                        "row": ".pico",
                         "cls": "pico",
                         "border": [1, 1, 1, 1],
                         "radius": [4, 4, 4, 4],
@@ -6658,7 +6551,6 @@
                         "box": [157, 207.97, 18, 18],
                         "pw": [0, 0.0, 0, 0],
                         "ph": [0, 0.0, 0, 0],
-                        "row": ".pico",
                         "cls": "pico",
                         "border": [1, 1, 1, 1],
                         "radius": [4, 4, 4, 4],
@@ -7234,8 +7126,8 @@
                   "minH": "24px",
                   "children": [
                    {
-                    "name": "fl:abf9613f23",
-                    "id": "fl:abf9613f23",
+                    "name": "fl:d81c124ef1",
+                    "id": "fl:d81c124ef1",
                     "kind": "Label",
                     "layout": "text",
                     "box": [550, 115.03, 102, 13.42],
@@ -7248,16 +7140,16 @@
                      "text": "FormLabel"
                     },
                     "text": {
-                     "key": "abf9613f23",
-                     "src": "Profile icon",
-                     "en": "Profile icon",
+                     "key": "d81c124ef1",
+                     "src": "Profile color",
+                     "en": "Profile color",
                      "sample": false,
                      "role": "Body",
                      "lineHeight": 13.42,
                      "lines": [
-                      [550, 115.03, 607.8, 128.03]
+                      [550, 115.03, 611.69, 128.03]
                      ],
-                     "maxContent": 57.8,
+                     "maxContent": 61.69,
                      "ellipsis": false,
                      "whiteSpace": "nowrap",
                      "align": "start",
@@ -7269,7 +7161,7 @@
                       "weight": 400,
                       "family": "Microsoft Sans Serif"
                      },
-                     "locale": "Windowless.t.abf9613f23",
+                     "locale": "Windowless.t.d81c124ef1",
                      "anchor": "left"
                     },
                     "growth": "D1",
@@ -7280,7 +7172,7 @@
                     "id": "fv#0",
                     "kind": "Box",
                     "layout": "row",
-                    "box": [660, 110.75, 364, 22],
+                    "box": [660, 112.75, 364, 18],
                     "pw": [0, 0.0, 0, 0],
                     "ph": [0, 0.0, 0, 0],
                     "row": ".frow .fv",
@@ -7291,126 +7183,24 @@
                     "grow": 1,
                     "children": [
                      {
-                      "name": "cmb",
-                      "id": "cmb@abf9613f23",
-                      "kind": "DropDown",
-                      "layout": "row",
-                      "box": [660, 110.75, 164, 22],
+                      "name": "sw",
+                      "id": "sw@d81c124ef1",
+                      "kind": "ColorTile",
+                      "layout": "leaf",
+                      "box": [660, 112.75, 32, 18],
                       "pw": [0, 0.0, 0, 0],
                       "ph": [0, 0.0, 0, 0],
-                      "row": ".cmb",
-                      "cls": "cmb",
-                      "pad": [0, 6, 0, 7],
+                      "row": ".sw",
+                      "cls": "sw",
                       "border": [1, 1, 1, 1],
-                      "gap": [6, 6],
-                      "radius": [5, 5, 5, 5],
-                      "justify": "space-between",
-                      "align": "center",
-                      "specW": "164px",
-                      "specH": "22px",
-                      "clip": true,
+                      "radius": [4, 4, 4, 4],
+                      "specW": "32px",
+                      "specH": "18px",
                       "tokens": {
-                       "fill": "InputBack",
-                       "border": "InputBorder"
+                       "fill": "sample",
+                       "border": "TileBorder"
                       },
-                      "interactive": true,
-                      "children": [
-                       {
-                        "name": "cv",
-                        "id": "cv",
-                        "kind": "Box",
-                        "layout": "row",
-                        "box": [668, 115.03, 40.13, 13.42],
-                        "pw": [0, 0.0, 0.0, 0.0],
-                        "ph": [0, 0.0, 0.0, 0.0],
-                        "row": ".cmb .cv",
-                        "cls": "cv",
-                        "gap": [6, 6],
-                        "justify": "normal",
-                        "align": "center",
-                        "clip": true,
-                        "drawnBy": "cmb",
-                        "children": [
-                         {
-                          "name": "pico.sm",
-                          "id": "pico.sm",
-                          "kind": "Swatch",
-                          "layout": "row",
-                          "box": [668, 115.73, 12, 12],
-                          "pw": [0, 0.0, 0, 0],
-                          "ph": [0, 0.0, 0, 0],
-                          "row": ".pico",
-                          "cls": "pico sm",
-                          "border": [1, 1, 1, 1],
-                          "radius": [3, 3, 3, 3],
-                          "justify": "center",
-                          "align": "center",
-                          "specW": "12px",
-                          "specH": "12px",
-                          "tokens": {
-                           "fill": "sample",
-                           "border": "SwatchBorder"
-                          },
-                          "drawnBy": "cmb"
-                         },
-                         {
-                          "name": "span:aaa70f58c8",
-                          "id": "span:aaa70f58c8",
-                          "kind": "Label",
-                          "layout": "text",
-                          "box": [686, 115.03, 22.13, 13.42],
-                          "pw": [0, 0.0, 0.0, 0.0],
-                          "ph": [0, 0.0, 0.0, 0.0],
-                          "tokens": {
-                           "text": "InputText"
-                          },
-                          "drawnBy": "cmb",
-                          "text": {
-                           "key": "aaa70f58c8",
-                           "src": "Mint",
-                           "en": "Mint",
-                           "sample": false,
-                           "role": "Body",
-                           "lineHeight": 13.42,
-                           "lines": [
-                            [686, 115.03, 708.13, 128.03]
-                           ],
-                           "maxContent": 22.13,
-                           "ellipsis": false,
-                           "whiteSpace": "nowrap",
-                           "align": "start",
-                           "flex": false,
-                           "runs": [],
-                           "mode": "line",
-                           "font": {
-                            "px": 11.67,
-                            "weight": 400,
-                            "family": "Microsoft Sans Serif"
-                           },
-                           "locale": "Windowless.t.aaa70f58c8",
-                           "anchor": "left"
-                          },
-                          "growth": "right"
-                         }
-                        ]
-                       },
-                       {
-                        "name": "ca",
-                        "id": "ca",
-                        "kind": "Icon",
-                        "layout": "icon",
-                        "box": [809.08, 117.16, 7.92, 9.19],
-                        "pw": [0.0, 0.0, 0.0, 0.0],
-                        "ph": [0.0, 0.0, 0.0, 0.0],
-                        "row": ".cmb .ca",
-                        "cls": "ca",
-                        "icon": "DropArrow",
-                        "tokens": {
-                         "text": "InputArrow"
-                        },
-                        "drawnBy": "cmb"
-                       }
-                      ]
+                      "interactive": true
                      }
                     ]
                    }
@@ -8371,7 +8161,6 @@
                   "box": [220, 50.02, 18, 18],
                   "pw": [0, 0, 0, 0],
                   "ph": [0, 0, 0, 0],
-                  "row": ".pico",
                   "cls": "pico",
                   "border": [1, 1, 1, 1],
                   "radius": [4, 4, 4, 4],
@@ -8521,7 +8310,6 @@
                   "box": [220, 92.7, 18, 18],
                   "pw": [0, 0, 0, 0],
                   "ph": [0, 0, 0, 0],
-                  "row": ".pico",
                   "cls": "pico",
                   "border": [1, 1, 1, 1],
                   "radius": [4, 4, 4, 4],
@@ -8720,7 +8508,6 @@
                   "box": [220, 135.39, 18, 18],
                   "pw": [0, 0, 0, 0],
                   "ph": [0, 0, 0, 0],
-                  "row": ".pico",
                   "cls": "pico",
                   "border": [1, 1, 1, 1],
                   "radius": [4, 4, 4, 4],
@@ -8881,7 +8668,6 @@
               "box": [217, 181.47, 40.13, 13.42],
               "pw": [0, 0, 0, 0],
               "ph": [0, 0, 0, 0],
-              "row": ".cmb .cv",
               "cls": "cv",
               "gap": [6, 6],
               "justify": "normal",
@@ -8897,7 +8683,6 @@
                 "box": [217, 182.17, 12, 12],
                 "pw": [0, 0, 0, 0],
                 "ph": [0, 0, 0, 0],
-                "row": ".pico",
                 "cls": "pico sm",
                 "border": [1, 1, 1, 1],
                 "radius": [3, 3, 3, 3],
@@ -10014,7 +9799,6 @@
                   "box": [846, 50.02, 18, 18],
                   "pw": [0, 0, 0, 0],
                   "ph": [0, 0, 0, 0],
-                  "row": ".pico",
                   "cls": "pico",
                   "border": [1, 1, 1, 1],
                   "radius": [4, 4, 4, 4],
@@ -10164,7 +9948,6 @@
                   "box": [846, 92.7, 18, 18],
                   "pw": [0, 0, 0, 0],
                   "ph": [0, 0, 0, 0],
-                  "row": ".pico",
                   "cls": "pico",
                   "border": [1, 1, 1, 1],
                   "radius": [4, 4, 4, 4],
@@ -10363,7 +10146,6 @@
                   "box": [846, 135.39, 18, 18],
                   "pw": [0, 0, 0, 0],
                   "ph": [0, 0, 0, 0],
-                  "row": ".pico",
                   "cls": "pico",
                   "border": [1, 1, 1, 1],
                   "radius": [4, 4, 4, 4],
@@ -10524,7 +10306,6 @@
               "box": [843, 181.47, 40.13, 13.42],
               "pw": [0, 0, 0, 0],
               "ph": [0, 0, 0, 0],
-              "row": ".cmb .cv",
               "cls": "cv",
               "gap": [6, 6],
               "justify": "normal",
@@ -10540,7 +10321,6 @@
                 "box": [843, 182.17, 12, 12],
                 "pw": [0, 0, 0, 0],
                 "ph": [0, 0, 0, 0],
-                "row": ".pico",
                 "cls": "pico sm",
                 "border": [1, 1, 1, 1],
                 "radius": [3, 3, 3, 3],
@@ -11441,548 +11221,6 @@
    }
   },
   {
-   "name": "part-profile-icon-list",
-   "kind": "excerpt",
-   "size": [164, 117.5],
-   "probe": [94, 112],
-   "shows": "cmb",
-   "caption": "3. Open Drop-Down Lists and Button Menus, on Each Page’s Own Box",
-   "from": "00-shared-states-and-pickers.html .dd-wrap:has(> .cmb.c06)#0",
-   "fromSha256": "e91c80068fd18dc45182db0871fd0eb12d9b66e56e5a00b77f84e532d7743a19",
-   "root": {
-    "name": "dd-wrap",
-    "id": "dd-wrap",
-    "kind": "Box",
-    "layout": "column",
-    "box": [0, 0, 164, 117.5],
-    "pw": [0, 0, 0, 0],
-    "ph": [0, 0, 0, 0],
-    "row": ".dd-wrap",
-    "cls": "dd-wrap",
-    "gap": [2, 2],
-    "justify": "normal",
-    "align": "flow-start",
-    "children": [
-     {
-      "name": "cmb.c06.prs",
-      "id": "cmb.c06@aaa70f58c8",
-      "kind": "DropDown",
-      "layout": "row",
-      "box": [0, 15.5, 164, 22],
-      "pw": [0, 0, 0, 0],
-      "ph": [0, 0, 0, 0],
-      "row": ".dd-wrap .cmb.c06.prs",
-      "state": "Pressed",
-      "cls": "cmb c06 prs",
-      "pad": [0, 6, 0, 7],
-      "border": [1, 1, 1, 1],
-      "gap": [6, 6],
-      "radius": [5, 5, 5, 5],
-      "justify": "space-between",
-      "align": "center",
-      "specW": "164px",
-      "specH": "22px",
-      "tokens": {
-       "fill": "state",
-       "border": "state"
-      },
-      "interactive": true,
-      "children": [
-       {
-        "name": "cv:1929af42be",
-        "id": "cv:1929af42be",
-        "kind": "Box",
-        "layout": "text",
-        "box": [8, 19.78, 40.13, 13.42],
-        "pw": [0, 0, 0, 0],
-        "ph": [0, 0, 0, 0],
-        "row": ".cmb .cv",
-        "cls": "cv",
-        "gap": [6, 6],
-        "justify": "normal",
-        "align": "center",
-        "clip": true,
-        "tokens": {
-         "text": "InputText"
-        },
-        "drawnBy": "cmb.c06.prs",
-        "text": {
-         "key": "1929af42be",
-         "src": "{1/}Mint",
-         "en": "Mint",
-         "sample": false,
-         "role": "Body",
-         "lineHeight": 13.42,
-         "lines": [
-          [26, 19.78, 48.13, 32.78]
-         ],
-         "maxContent": 40.13,
-         "ellipsis": true,
-         "whiteSpace": "nowrap",
-         "align": "start",
-         "flex": true,
-         "runs": ["pico.sm#0"],
-         "mode": "line",
-         "font": {
-          "px": 11.67,
-          "weight": 400,
-          "family": "Microsoft Sans Serif"
-         },
-         "locale": "Windowless.t.1929af42be",
-         "anchor": "left"
-        },
-        "growth": "right",
-        "children": [
-         {
-          "name": "pico.sm#0",
-          "id": "pico.sm#0",
-          "kind": "Swatch",
-          "layout": "row",
-          "box": [8, 20.48, 12, 12],
-          "pw": [0, 0, 0, 0],
-          "ph": [0, 0, 0, 0],
-          "row": ".pico",
-          "cls": "pico sm",
-          "border": [1, 1, 1, 1],
-          "radius": [3, 3, 3, 3],
-          "justify": "center",
-          "align": "center",
-          "specW": "12px",
-          "specH": "12px",
-          "tokens": {
-           "fill": "sample",
-           "border": "SwatchBorder"
-          },
-          "drawnBy": "cmb.c06.prs"
-         }
-        ]
-       },
-       {
-        "name": "ca",
-        "id": "ca",
-        "kind": "Icon",
-        "layout": "icon",
-        "box": [149.08, 21.91, 7.92, 9.19],
-        "pw": [0, 0, 0, 0],
-        "ph": [0, 0, 0, 0],
-        "row": ".cmb .ca",
-        "cls": "ca",
-        "icon": "DropArrow",
-        "tokens": {
-         "text": "InputArrow"
-        },
-        "drawnBy": "cmb.c06.prs"
-       }
-      ]
-     },
-     {
-      "name": "dd-popup",
-      "id": "dd-popup",
-      "kind": "Box",
-      "layout": "row",
-      "box": [0, 39.5, 164, 78],
-      "pw": [0, 0, 0, 0],
-      "ph": [0, 0, 0, 0],
-      "row": ".dd-wrap .dd-popup",
-      "cls": "dd-popup",
-      "border": [1, 1, 1, 1],
-      "radius": [6, 6, 6, 6],
-      "justify": "normal",
-      "align": "normal",
-      "specW": "164px",
-      "clip": true,
-      "tokens": {
-       "fill": "PopupBack",
-       "border": "PopupBorder"
-      },
-      "shadow": {
-       "x": 2,
-       "y": 2,
-       "blur": 0,
-       "spread": 0,
-       "token": "PopupShadow"
-      },
-      "children": [
-       {
-        "name": "dd-list",
-        "id": "dd-list",
-        "kind": "ListBox",
-        "layout": "column",
-        "box": [1, 40.5, 162, 76],
-        "pw": [0, 0, 0, 0],
-        "ph": [0, 0, 0, 0],
-        "row": ".dd-popup .dd-list",
-        "cls": "dd-list",
-        "pad": [2, 0, 2, 0],
-        "justify": "normal",
-        "align": "normal",
-        "grow": 1,
-        "scroll": true,
-        "interactive": true,
-        "rowVariants": [
-         {
-          "row": "dd-item",
-          "base": "dd-item",
-          "classes": ["cur"],
-          "states": ["Selected"],
-          "rows": 1,
-          "parts": [
-           {
-            "part": "dd-item::before"
-           },
-           {
-            "part": "chk"
-           },
-           {
-            "part": "pico.sm"
-           },
-           {
-            "part": "span",
-            "text": "aaa70f58c8"
-           }
-          ]
-         },
-         {
-          "row": "dd-item:a1111278cb",
-          "base": "dd-item",
-          "classes": ["hov"],
-          "states": ["Hovered"],
-          "text": "a1111278cb",
-          "rows": 1,
-          "parts": [
-           {
-            "part": "pico.sm"
-           }
-          ]
-         },
-         {
-          "row": "dd-item:8305a08f6e",
-          "base": "dd-item",
-          "classes": [],
-          "text": "8305a08f6e",
-          "rows": 1,
-          "parts": [
-           {
-            "part": "pico.sm"
-           }
-          ]
-         }
-        ],
-        "rowParts": [
-         {
-          "part": "dd-item::before",
-          "in": [0]
-         },
-         {
-          "part": "chk",
-          "in": [0]
-         },
-         {
-          "part": "pico.sm",
-          "in": [0, 1, 2]
-         },
-         {
-          "part": "span",
-          "in": [0]
-         }
-        ],
-        "entries": [
-         {
-          "key": "aaa70f58c8",
-          "src": "Mint",
-          "locale": "Windowless.t.aaa70f58c8"
-         },
-         {
-          "key": "b3d97fd6de",
-          "src": "Sky",
-          "locale": "Windowless.t.b3d97fd6de"
-         },
-         {
-          "key": "27a01d4772",
-          "src": "Amber",
-          "locale": "Windowless.t.27a01d4772"
-         },
-         {
-          "key": "1ced325ddd",
-          "src": "Grey",
-          "locale": "Windowless.t.1ced325ddd"
-         },
-         {
-          "key": "cc9db3a795",
-          "src": "Red",
-          "locale": "Windowless.t.cc9db3a795"
-         },
-         {
-          "key": "32576f4fed",
-          "src": "Purple",
-          "locale": "Windowless.t.32576f4fed"
-         }
-        ],
-        "children": [
-         {
-          "name": "dd-item.cur",
-          "id": "dd-item",
-          "kind": "ListRow",
-          "layout": "row",
-          "box": [1, 42.5, 162, 24],
-          "pw": [0, 0, 0, 0],
-          "ph": [0, 0, 0, 0],
-          "row": ".dd-list .dd-item.cur",
-          "state": "Selected",
-          "cls": "dd-item cur",
-          "pad": [0, 8, 0, 20],
-          "gap": [6, 6],
-          "justify": "normal",
-          "align": "center",
-          "specH": "24px",
-          "tokens": {
-           "fill": "PopupCurrentBack"
-          },
-          "interactive": true,
-          "children": [
-           {
-            "name": "dd-item.cur::before",
-            "id": "dd-item::before",
-            "kind": "Box",
-            "layout": "leaf",
-            "box": [1, 45.5, 2, 18],
-            "pw": [0, 0, 0, 0],
-            "ph": [0, 0, 0, 0],
-            "specW": "2px",
-            "abs": ["3px", "auto", "3px", "0px"],
-            "tokens": {
-             "fill": "PopupStrip"
-            },
-            "pseudo": "::before"
-           },
-           {
-            "name": "chk",
-            "id": "chk",
-            "kind": "Label",
-            "layout": "icon",
-            "box": [7, 48.75, 7.5, 11.5],
-            "pw": [0, 0, 0, 0],
-            "ph": [0, 0, 0, 0],
-            "row": ".dd-item .chk",
-            "cls": "chk",
-            "abs": ["auto", "auto", "auto", "6px"],
-            "glyph": "✓",
-            "glyphPx": 10,
-            "glyphBold": true,
-            "tokens": {
-             "text": "PopupTick"
-            }
-           },
-           {
-            "name": "pico.sm#1",
-            "id": "pico.sm#1",
-            "kind": "Swatch",
-            "layout": "row",
-            "box": [21, 48.5, 12, 12],
-            "pw": [0, 0, 0, 0],
-            "ph": [0, 0, 0, 0],
-            "row": ".pico",
-            "cls": "pico sm",
-            "border": [1, 1, 1, 1],
-            "radius": [3, 3, 3, 3],
-            "justify": "center",
-            "align": "center",
-            "specW": "12px",
-            "specH": "12px",
-            "tokens": {
-             "fill": "sample",
-             "border": "SwatchBorder"
-            }
-           },
-           {
-            "name": "span:aaa70f58c8",
-            "id": "span:aaa70f58c8",
-            "kind": "Label",
-            "layout": "text",
-            "box": [39, 47.78, 22.13, 13.42],
-            "pw": [0, 0, 0, 0],
-            "ph": [0, 0, 0, 0],
-            "tokens": {
-             "text": "PopupCurrentText"
-            },
-            "text": {
-             "key": "aaa70f58c8",
-             "src": "Mint",
-             "en": "Mint",
-             "sample": false,
-             "role": "BodyBold",
-             "lineHeight": 13.42,
-             "lines": [
-              [39, 47.78, 61.13, 60.78]
-             ],
-             "maxContent": 22.13,
-             "ellipsis": false,
-             "whiteSpace": "nowrap",
-             "align": "start",
-             "flex": false,
-             "runs": [],
-             "mode": "line",
-             "oneLine": "D6",
-             "font": {
-              "px": 11.67,
-              "weight": 700,
-              "family": "Microsoft Sans Serif"
-             },
-             "locale": "Windowless.t.aaa70f58c8",
-             "anchor": "left"
-            },
-            "growth": "right"
-           }
-          ]
-         },
-         {
-          "name": "dd-item.hov:a1111278cb",
-          "id": "dd-item:a1111278cb",
-          "kind": "ListRow",
-          "layout": "text",
-          "box": [1, 66.5, 162, 24],
-          "pw": [0, 0, 0, 0],
-          "ph": [0, 0, 0, 0],
-          "row": ".dd-list .dd-item.hov",
-          "state": "Hovered",
-          "cls": "dd-item hov",
-          "pad": [0, 8, 0, 20],
-          "gap": [6, 6],
-          "justify": "normal",
-          "align": "center",
-          "specH": "24px",
-          "tokens": {
-           "fill": "state",
-           "text": "state"
-          },
-          "interactive": true,
-          "text": {
-           "key": "a1111278cb",
-           "src": "{1/}Sky",
-           "en": "Sky",
-           "sample": false,
-           "role": "Body",
-           "lineHeight": 13.42,
-           "lines": [
-            [39, 71.78, 58.47, 84.78]
-           ],
-           "maxContent": 65.47,
-           "ellipsis": false,
-           "whiteSpace": "nowrap",
-           "align": "start",
-           "flex": true,
-           "runs": ["pico.sm#2"],
-           "mode": "line",
-           "font": {
-            "px": 11.67,
-            "weight": 400,
-            "family": "Microsoft Sans Serif"
-           },
-           "locale": "Windowless.t.a1111278cb",
-           "anchor": "left"
-          },
-          "growth": "right",
-          "children": [
-           {
-            "name": "pico.sm#2",
-            "id": "pico.sm#2",
-            "kind": "Swatch",
-            "layout": "row",
-            "box": [21, 72.5, 12, 12],
-            "pw": [0, 0, 0, 0],
-            "ph": [0, 0, 0, 0],
-            "row": ".pico",
-            "cls": "pico sm",
-            "border": [1, 1, 1, 1],
-            "radius": [3, 3, 3, 3],
-            "justify": "center",
-            "align": "center",
-            "specW": "12px",
-            "specH": "12px",
-            "tokens": {
-             "fill": "sample",
-             "border": "SwatchBorder"
-            }
-           }
-          ]
-         },
-         {
-          "name": "dd-item:8305a08f6e",
-          "id": "dd-item:8305a08f6e",
-          "kind": "ListRow",
-          "layout": "text",
-          "box": [1, 90.5, 162, 24],
-          "pw": [0, 0, 0, 0],
-          "ph": [0, 0, 0, 0],
-          "row": ".dd-list .dd-item",
-          "cls": "dd-item",
-          "pad": [0, 8, 0, 20],
-          "gap": [6, 6],
-          "justify": "normal",
-          "align": "center",
-          "specH": "24px",
-          "tokens": {
-           "text": "PopupText"
-          },
-          "interactive": true,
-          "text": {
-           "key": "8305a08f6e",
-           "src": "{1/}Amber",
-           "en": "Amber",
-           "sample": false,
-           "role": "Body",
-           "lineHeight": 13.42,
-           "lines": [
-            [39, 95.78, 73.38, 108.78]
-           ],
-           "maxContent": 80.38,
-           "ellipsis": false,
-           "whiteSpace": "nowrap",
-           "align": "start",
-           "flex": true,
-           "runs": ["pico.sm#3"],
-           "mode": "line",
-           "font": {
-            "px": 11.67,
-            "weight": 400,
-            "family": "Microsoft Sans Serif"
-           },
-           "locale": "Windowless.t.8305a08f6e",
-           "anchor": "left"
-          },
-          "growth": "right",
-          "children": [
-           {
-            "name": "pico.sm#3",
-            "id": "pico.sm#3",
-            "kind": "Swatch",
-            "layout": "row",
-            "box": [21, 96.5, 12, 12],
-            "pw": [0, 0, 0, 0],
-            "ph": [0, 0, 0, 0],
-            "row": ".pico",
-            "cls": "pico sm",
-            "border": [1, 1, 1, 1],
-            "radius": [3, 3, 3, 3],
-            "justify": "center",
-            "align": "center",
-            "specW": "12px",
-            "specH": "12px",
-            "tokens": {
-             "fill": "sample",
-             "border": "SwatchBorder"
-            }
-           }
-          ]
-         }
-        ]
-       }
-      ]
-     }
-    ]
-   }
-  },
-  {
    "name": "part-import-menu",
    "kind": "excerpt",
    "size": [164, 93.5],
@@ -12225,8 +11463,40 @@
  ],
  "texts": [
   {
+   "key": "cc9db3a795",
+   "locale": "Windowless.t.cc9db3a795"
+  },
+  {
+   "key": "b3d97fd6de",
+   "locale": "Windowless.t.b3d97fd6de"
+  },
+  {
+   "key": "27a01d4772",
+   "locale": "Windowless.t.27a01d4772"
+  },
+  {
+   "key": "a1111278cb",
+   "locale": "Windowless.t.a1111278cb"
+  },
+  {
+   "key": "8305a08f6e",
+   "locale": "Windowless.t.8305a08f6e"
+  },
+  {
+   "key": "1929af42be",
+   "locale": "Windowless.t.1929af42be"
+  },
+  {
    "key": "8af90a4179",
    "locale": "Windowless.t.8af90a4179"
+  },
+  {
+   "key": "1ced325ddd",
+   "locale": "Windowless.t.1ced325ddd"
+  },
+  {
+   "key": "32576f4fed",
+   "locale": "Windowless.t.32576f4fed"
   },
   {
    "key": "734a499935",
