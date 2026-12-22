@@ -165,6 +165,44 @@ namespace EveOPreview.View
 			return new IconRowPlan(icons, hasMore, hasMore ? CellAt(shown) : Rectangle.Empty, count - shown, size, nearest);
 		}
 
+		// The row for count symbols, live of them still on and the others ending (row plans it for a number of symbols). Where they
+		// don't all fit in the place the live ones take alone, the live ones come first (liveFirst), only the ending ones that still
+		// fit follow them, and "+N" counts live ones alone
+		public static IconRowPlan IconRowLiveFirst(int count, int live, Func<int, IconRowPlan> row, out bool liveFirst)
+		{
+			liveFirst = false;
+			IconRowPlan all = row(count);
+			if (live >= count)
+			{
+				return all;
+			}
+
+			IconRowPlan best = row(live);
+			if ((all.Hidden == 0) && ((live == 0) || (all.Corner == best.Corner)))
+			{
+				return all;
+			}
+
+			liveFirst = true;
+			if (best.Hidden > 0)
+			{
+				return best;
+			}
+
+			for (int more = live + 1; more < count; more++)
+			{
+				IconRowPlan plan = row(more);
+				if ((plan.Hidden > 0) || ((live > 0) && (plan.Corner != best.Corner)))
+				{
+					break;
+				}
+
+				best = plan;
+			}
+
+			return best;
+		}
+
 		// Where a row at a place anywhere on the overlay stands (IconRow's), as one rectangle: empty when it shows nothing
 		public static Rectangle IconRowBounds(IconRowPlan plan)
 		{

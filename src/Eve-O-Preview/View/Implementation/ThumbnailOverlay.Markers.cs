@@ -19,9 +19,12 @@ namespace EveOPreview.View
 	{
 		private readonly StatusLooks _looks;
 		private readonly int _maxSymbols;
+		// The markers whose symbol the character refuses, one bit per kind (SymbolBit)
+		private readonly ulong _refusedSymbols;
 
-		public MarkerStyle(PartPlace place, int sizePercent, StatusLooks looks = null, int maxSymbols = ThumbnailLimits.GameLogMaxSymbolsMax, bool pulseSymbol = false)
+		public MarkerStyle(PartPlace place, int sizePercent, StatusLooks looks = null, int maxSymbols = ThumbnailLimits.GameLogMaxSymbolsMax, bool pulseSymbol = false, ulong refusedSymbols = 0)
 		{
+			this._refusedSymbols = refusedSymbols;
 			this.Place = place;
 			this.PulseSymbol = pulseSymbol;
 			this.SizePercent = sizePercent;
@@ -45,9 +48,17 @@ namespace EveOPreview.View
 		// Never null: a fresh profile's for a style made without them, the struct's default one included
 		public StatusLooks Looks => this._looks ?? StatusLooks.Default;
 
+		public static ulong SymbolBit(GameLogMarkerKind kind) => 1UL << (int)kind;
+
+		public bool IsSymbolRefused(GameLogMarkerKind kind) => (this._refusedSymbols & MarkerStyle.SymbolBit(kind)) != 0;
+
+		// Whether a marker's symbol is drawn: the looks' Symbol box, unless the character refuses it
+		public bool ShowsSymbol(GameLogMarkerKind kind) => this.Looks.ShowsSymbol(kind) && !this.IsSymbolRefused(kind);
+
 		public bool Equals(MarkerStyle other)
 		{
-			return (this.Place == other.Place) && (this.SizePercent == other.SizePercent) && (this.MaxSymbols == other.MaxSymbols) && (this.PulseSymbol == other.PulseSymbol) && this.Looks.Equals(other.Looks);
+			return (this.Place == other.Place) && (this.SizePercent == other.SizePercent) && (this.MaxSymbols == other.MaxSymbols) && (this.PulseSymbol == other.PulseSymbol)
+				&& (this._refusedSymbols == other._refusedSymbols) && this.Looks.Equals(other.Looks);
 		}
 
 		public override bool Equals(object obj)
@@ -57,7 +68,7 @@ namespace EveOPreview.View
 
 		public override int GetHashCode()
 		{
-			return HashCode.Combine(this.Place, this.SizePercent, this.MaxSymbols, this.PulseSymbol, this.Looks);
+			return HashCode.Combine(this.Place, this.SizePercent, this.MaxSymbols, this.PulseSymbol, this._refusedSymbols, this.Looks);
 		}
 	}
 
@@ -128,9 +139,10 @@ namespace EveOPreview.View
 			{
 				List<GameLogMarkerKind> kinds = new List<GameLogMarkerKind>();
 				int shown = this.GetMarkerRow().Icons.Count;
+				MarkerSlot[] slots = this.RowSlots();
 				for (int i = 0; i < shown; i++)
 				{
-					kinds.Add(this._iconSlots[i].Kind);
+					kinds.Add(slots[i].Kind);
 				}
 
 				return kinds;
@@ -167,7 +179,7 @@ namespace EveOPreview.View
 				{
 					MarkerSlot slot = new MarkerSlot(marker.Kind, marker.Life, now + marker.Remaining);
 					incomingKinds.Add(marker.Kind);
-					if (!style.Looks.ShowsSymbol(marker.Kind))
+					if (!style.ShowsSymbol(marker.Kind))
 					{
 						incomingBleedOnly.Add(slot);
 					}
@@ -184,7 +196,8 @@ namespace EveOPreview.View
 			for (int i = 0; i < previousIcons.Length; i++)
 			{
 				MarkerSlot previous = previousIcons[i];
-				if (incomingKinds.Contains(previous.Kind))
+				// A symbol refused while it shows lingers and fades like one that ended; its marker stays for the bleed
+				if (incomingKinds.Contains(previous.Kind) && !style.IsSymbolRefused(previous.Kind))
 				{
 					continue;
 				}
@@ -322,7 +335,7 @@ namespace EveOPreview.View
 				}
 
 				changed = true;
-				if (this._markerStyle.Looks.ShowsSymbol(slot.Kind))
+				if (this._markerStyle.ShowsSymbol(slot.Kind))
 				{
 					MarkerSlot ending = slot.AsEnding(slot.End);
 					if (now < ending.RemoveAt)
@@ -359,7 +372,7 @@ namespace EveOPreview.View
 		private void TakeSlots(MarkerSlot[] slots)
 		{
 			this._markerSlots = slots;
-			MarkerSlot[] icons = Array.FindAll(slots, slot => this._markerStyle.Looks.ShowsSymbol(slot.Kind));
+			MarkerSlot[] icons = Array.FindAll(slots, slot => this._markerStyle.ShowsSymbol(slot.Kind) || (slot.IsEnding && this._markerStyle.IsSymbolRefused(slot.Kind)));
 
 			// Over the cap the live symbols take the places first and the lingering and fading ones the rest (they keep their row places otherwise),
 			// so a live status is never hidden behind one that is going
@@ -415,6 +428,38 @@ namespace EveOPreview.View
 		// of the row altogether, with no "+N" cell for them
 		private int RowSymbolCount => Math.Min(this._iconSlots.Length, this._markerStyle.MaxSymbols);
 
+		// How many of those are not ending
+		private int LiveRowSymbolCount
+		{
+			get
+			{
+				// No LINQ: every paint and fade tick asks
+				int live = 0;
+				int count = this.RowSymbolCount;
+				for (int i = 0; i < count; i++)
+				{
+					if (!this._iconSlots[i].IsEnding)
+					{
+						live++;
+					}
+				}
+
+				return live;
+			}
+		}
+
+		// The row's symbols in the order of the plan's cells: as they stand, or the live ones first where the row has no room for all
+		private MarkerSlot[] RowSlots()
+		{
+			if (!this.MarkerLayout().LiveFirst)
+			{
+				return this._iconSlots;
+			}
+
+			MarkerSlot[] row = this._iconSlots.Take(this.RowSymbolCount).ToArray();
+			return row.Where(slot => !slot.IsEnding).Concat(row.Where(slot => slot.IsEnding)).ToArray();
+		}
+
 		// The row stands where the player put it, off the nine anchors
 		private bool MarkerRowIsFree => !this._markerStyle.Place.Clamp().TryAsAnchor(out ZoomAnchor _);
 
@@ -425,9 +470,10 @@ namespace EveOPreview.View
 			DateTime now = this.Clock();
 			UiPalette palette = Ui.CurrentPalette;
 			Color fadeTarget = this.TransparencyKey;
+			MarkerSlot[] slots = this.RowSlots();
 			for (int i = 0; i < row.Icons.Count; i++)
 			{
-				MarkerSlot slot = this._iconSlots[i];
+				MarkerSlot slot = slots[i];
 				double fade = slot.IsEnding ? ThumbnailOverlay.FadeOf(slot.EndedAt, now) : this.PulseFadeOf(slot.Kind, now);
 				if (row.AsDots)
 				{
@@ -439,20 +485,10 @@ namespace EveOPreview.View
 				}
 			}
 
+			// "+N" stands for live symbols only (OverlayLayout.IconRowLiveFirst), so it never fades
 			if (row.HasMore)
 			{
-				double moreFade = 1.0;
-				for (int i = row.Icons.Count; i < this.RowSymbolCount; i++)
-				{
-					MarkerSlot slot = this._iconSlots[i];
-					double slotFade = slot.IsEnding ? ThumbnailOverlay.FadeOf(slot.EndedAt, now) : 0.0;
-					if (slotFade < moreFade)
-					{
-						moreFade = slotFade;
-					}
-				}
-
-				MarkerIcon.DrawMore(e.Graphics, row.More, row.Hidden, palette, moreFade, fadeTarget);
+				MarkerIcon.DrawMore(e.Graphics, row.More, row.Hidden, palette);
 			}
 		}
 	}

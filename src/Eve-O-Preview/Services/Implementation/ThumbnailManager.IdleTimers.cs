@@ -1,8 +1,14 @@
+using System;
+using System.Linq;
+using System.Windows.Forms;
+using EveOPreview.View;
+
 namespace EveOPreview.Services
 {
 	// The two 25 ms timers, the stack timer here and HotkeyHold's check, are stopped while no window is previewed:
 	// 80 wake-ups a second with no client open did nothing. Each starts again the moment a preview appears (AddClientView, ResumeVanished);
-	// the refresh stops them once the last preview went and nothing they look after waits any more
+	// the refresh stops them once the last preview went and nothing they look after waits any more.
+	// The mouse-release poller pauses too, with no EVE client open and the settings window off screen (SyncMouseReleaseGate)
 	sealed partial class ThumbnailManager
 	{
 		// Between Start and Stop; and whether the stack timer runs now
@@ -16,8 +22,10 @@ namespace EveOPreview.Services
 		private void SyncIdleTimers()
 		{
 			bool previews = this._thumbnailViews.Count > 0;
-			bool needed = this._idleTimersRunning && (previews || this._isWaitingForMouseRelease || this._activationPending.IsPending
-				|| (this._lateMinimizes.Count > 0) || (this._postedMinimizes.Count > 0) || this._prewarmSteal.IsJudging || this.RefusalFollowed);
+			bool waiting = this._isWaitingForMouseRelease || this._activationPending.IsPending
+				|| (this._lateMinimizes.Count > 0) || (this._postedMinimizes.Count > 0) || this._prewarmSteal.IsJudging || this.RefusalFollowed;
+			this.SyncMouseReleaseGate(waiting);
+			bool needed = this._idleTimersRunning && (previews || waiting);
 			if (needed != this._stackTimerTicking)
 			{
 				this._stackTimerTicking = needed;
@@ -32,6 +40,42 @@ namespace EveOPreview.Services
 			}
 
 			this._hotkeyHold.PreviewsShown(previews);
+		}
+
+		// The mouse-release poller and its 1 ms timer period are for switching clients; the settings window's timers use the
+		// period too. A client that appears resumes them at once, the settings window at the next refresh
+		private void SyncMouseReleaseGate(bool waiting)
+		{
+			if (!this._idleTimersRunning)
+			{
+				return;
+			}
+
+			bool clients = (this._vanishedViews.Count > 0) || this._thumbnailViews.Keys.Any(handle => !this._otherProgramWindows.Contains(handle));
+			if (clients || waiting || this.IsSettingsWindowShown())
+			{
+				this._mouseReleaseGate.Resume();
+			}
+			else
+			{
+				this._mouseReleaseGate.Pause();
+			}
+		}
+
+		// Test seam: whether the settings window is on screen (shown and not minimized)
+		internal Func<bool> IsSettingsWindowShown { get; set; } = ThumbnailManager.IsMainFormOnScreen;
+
+		private static bool IsMainFormOnScreen()
+		{
+			foreach (Form form in Application.OpenForms)
+			{
+				if ((form is MainForm) && form.Visible && (form.WindowState != FormWindowState.Minimized))
+				{
+					return true;
+				}
+			}
+
+			return false;
 		}
 
 		// A refused switch still in flight (_refusedTarget: ThumbnailManager.Refusal.cs); none in the Linux build

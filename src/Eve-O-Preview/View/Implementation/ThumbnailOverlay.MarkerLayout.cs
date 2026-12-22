@@ -10,11 +10,11 @@ namespace EveOPreview.View
 	public partial class ThumbnailOverlay
 	{
 		// Everything the two places come from; a label that isn't painted is an empty rectangle
-		private readonly record struct MarkerLayoutKey(PartPlace Place, int Symbols, bool Markers, Size Overlay, int BorderWidth, int SizePercent,
+		private readonly record struct MarkerLayoutKey(PartPlace Place, int Symbols, int LiveSymbols, bool Markers, Size Overlay, int BorderWidth, int SizePercent,
 			Rectangle ClientLabel, Rectangle SystemName, Rectangle OverlayLabel, string Isk, int IskSizePercent);
 
 		private MarkerLayoutKey? _markerLayoutKey;
-		private (OverlayLayout.IconRowPlan Row, Rectangle Isk) _markerLayout;
+		private (OverlayLayout.IconRowPlan Row, Rectangle Isk, bool LiveFirst) _markerLayout;
 
 		// Test seam: how often the places were worked out
 		internal int MarkerLayoutCount { get; private set; }
@@ -34,11 +34,11 @@ namespace EveOPreview.View
 			return this.MarkerLayout().Isk;
 		}
 
-		private (OverlayLayout.IconRowPlan Row, Rectangle Isk) MarkerLayout()
+		private (OverlayLayout.IconRowPlan Row, Rectangle Isk, bool LiveFirst) MarkerLayout()
 		{
 			PaintedParts parts = this.GetPaintedParts();
 			bool isk = parts.HasFlag(PaintedParts.IskCounter);
-			MarkerLayoutKey key = new MarkerLayoutKey(this._markerStyle.Place, this.RowSymbolCount, parts.HasFlag(PaintedParts.Markers), this.ClientSize,
+			MarkerLayoutKey key = new MarkerLayoutKey(this._markerStyle.Place, this.RowSymbolCount, this.LiveRowSymbolCount, parts.HasFlag(PaintedParts.Markers), this.ClientSize,
 				this._showBorderWidth, this._markerStyle.SizePercent,
 				ThumbnailOverlay.LabelRectangle(parts.HasFlag(PaintedParts.ClientLabel), this.ClientLabel),
 				ThumbnailOverlay.LabelRectangle(parts.HasFlag(PaintedParts.SystemName), this.SystemNameLabel),
@@ -54,7 +54,7 @@ namespace EveOPreview.View
 			return this._markerLayout;
 		}
 
-		private (OverlayLayout.IconRowPlan Row, Rectangle Isk) WorkOutMarkerLayout(MarkerLayoutKey key, bool isk)
+		private (OverlayLayout.IconRowPlan Row, Rectangle Isk, bool LiveFirst) WorkOutMarkerLayout(MarkerLayoutKey key, bool isk)
 		{
 			List<Rectangle> labels = new List<Rectangle>();
 			foreach (Rectangle label in new[] { key.ClientLabel, key.SystemName, key.OverlayLabel })
@@ -66,8 +66,10 @@ namespace EveOPreview.View
 			}
 
 			bool free = this.MarkerRowIsFree;
-			OverlayLayout.IconRowPlan Row(IReadOnlyList<Rectangle> keepOff) => OverlayLayout.IconRow(key.Place, key.Symbols, key.Overlay.Width,
-				key.Overlay.Height, key.BorderWidth, key.SizePercent, keepOff);
+			bool liveFirst = false;
+			OverlayLayout.IconRowPlan Row(IReadOnlyList<Rectangle> keepOff) => OverlayLayout.IconRowLiveFirst(key.Symbols, key.LiveSymbols,
+				count => OverlayLayout.IconRow(key.Place, count, key.Overlay.Width, key.Overlay.Height, key.BorderWidth, key.SizePercent, keepOff),
+				out liveFirst);
 
 			// A free row is placed first, the text keeps off it
 			OverlayLayout.IconRowPlan? freeRow = free ? Row(new Rectangle[0]) : null;
@@ -90,7 +92,7 @@ namespace EveOPreview.View
 
 			if (freeRow.HasValue)
 			{
-				return (freeRow.Value, box);
+				return (freeRow.Value, box, liveFirst);
 			}
 
 			if (box.Width > 0)
@@ -98,7 +100,7 @@ namespace EveOPreview.View
 				labels.Add(box);
 			}
 
-			return (Row(labels), box);
+			return (Row(labels), box, liveFirst);
 		}
 
 		// What a label covers, with the outline round its text; empty for one that isn't painted

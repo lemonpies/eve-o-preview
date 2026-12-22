@@ -224,6 +224,9 @@ namespace EveOPreview.Services
 
 			this._refreshForcedFor.Clear();
 			this.EnableViewEvents();
+
+			this.RefreshNextBoost();
+			this.RestoreReleasedCoreAffinities();
 		}
 
 		// Hide preview of active EVE client hides it while the client is up, or while the restore of its switch is still to come
