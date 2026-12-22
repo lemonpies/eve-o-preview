@@ -264,6 +264,9 @@ namespace EveOPreview.View
 		Action<string, string> CharacterCoreMaskChanged { get; set; }
 		// (title, which): the window's reset of a saved place; only this title's entry goes
 		Action<string, CharacterLayoutKind> CharacterLayoutResetRequested { get; set; }
+
+		/// <summary>(title, client in front; null: the default layout): one saved preview place is removed.</summary>
+		Action<string, string> CharacterSavedPlaceRemoveRequested { get; set; }
 		// The settings column's refusals of a character (the settings), one way each: (title, marker, refused) for a marker, the name of a
 		// GameLogFeature member; (title, hidden) for the system name; (title, left out) for login screen support
 		Action<string, string, bool> CharacterMarkerRefusedChanged { get; set; }

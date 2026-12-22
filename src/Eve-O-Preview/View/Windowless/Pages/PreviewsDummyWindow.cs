@@ -121,7 +121,7 @@ namespace EveOPreview.View.Windowless.Pages
 			return null;
 		}
 
-		/// <summary>Scales the Dummy preview's status marker symbols to the given size percentage (75–400%).</summary>
+		/// <summary>Scales the Dummy preview's status marker symbols to the given size percentage (75–600%).</summary>
 		internal void SetMarkerSizePercent(int percent)
 		{
 			int clamped = Math.Max(OverlayLayout.MinSizePercent, Math.Min(OverlayLayout.MaxSizePercent, percent));

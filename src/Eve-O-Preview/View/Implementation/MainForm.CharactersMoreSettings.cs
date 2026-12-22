@@ -35,6 +35,7 @@ namespace EveOPreview.View
 		public Action<string, ViewZoomAnchor?> CharacterZoomAnchorChanged { get; set; }
 		public Action<string, string> CharacterCoreMaskChanged { get; set; }
 		public Action<string, CharacterLayoutKind> CharacterLayoutResetRequested { get; set; }
+		public Action<string, string> CharacterSavedPlaceRemoveRequested { get; set; }
 		public Action<string, string, bool> CharacterMarkerRefusedChanged { get; set; }
 		public Action<string, bool> CharacterHideSystemNameChanged { get; set; }
 		public Action<string, int?> CharacterOpacityChanged { get; set; }
@@ -136,7 +137,11 @@ namespace EveOPreview.View
 			if ((settings.Online, settings.Application, settings.CoreCount, settings.Places.Count) != this._moreSettingsShape)
 			{
 				HashSet<int> open = new HashSet<int>(Enumerable.Range(0, CharactersMoreSettingsWindowWindow.SectionRows.Length).Where(i => this._moreSettings.Section(i)?.Open == true));
+				float scrolled = this._moreSettings.Body?.ScrollOffset ?? 0f;
 				this.HostMoreSettings(row, open);
+				// the new body stays where the player had scrolled it
+				this._moreSettings.Canvas.FlushLayout();
+				this._moreSettings.Body?.ScrollTo(scrolled);
 				return;
 			}
 
@@ -167,7 +172,6 @@ namespace EveOPreview.View
 					this.CharacterPreventPreviewImageChanged?.Invoke(this._moreSettingsTitle, picked);
 				}
 			};
-			window.FileTyped = path => this.CharacterPreventPreviewImageChanged?.Invoke(this._moreSettingsTitle, path);
 			window.ClearFileClicked = () => this.CharacterPreventPreviewImageChanged?.Invoke(this._moreSettingsTitle, string.Empty);
 			window.SizeChanged = size => this.CharacterPreviewSizeChanged?.Invoke(this._moreSettingsTitle, size);
 			window.RatioLockClicked = () =>
@@ -189,6 +193,7 @@ namespace EveOPreview.View
 			window.CoresChanged = cores => this.CharacterCoreMaskChanged?.Invoke(this._moreSettingsTitle, cores == null ? null : string.Concat(cores.Select(c => c ? '1' : '0')));
 			window.ApplyToAllClicked = () => this.CharacterCoresAppliedToAll?.Invoke(this._moreSettingsTitle);
 			window.ClearPlacesClicked = () => this.CharacterLayoutResetRequested?.Invoke(this._moreSettingsTitle, CharacterLayoutKind.PreviewPosition);
+			window.RemovePlaceClicked = this.RemoveSavedPlace;
 			window.MarkerTickChanged = (tick, hidden) =>
 			{
 				switch (tick)
@@ -219,6 +224,22 @@ namespace EveOPreview.View
 				}
 			};
 			window.ResetMarkersClicked = () => this.CharacterResetRequested?.Invoke(this._moreSettingsTitle, CharacterResetScope.Markers);
+		}
+
+		// A place's "×". The list is made again without it: the focus goes to the "×" now in its place (the last one past the end), or to
+		// the section once no place is left
+		private void RemoveSavedPlace(int index)
+		{
+			CharactersMoreSettingsWindowWindow was = this._moreSettings;
+			this.CharacterSavedPlaceRemoveRequested?.Invoke(this._moreSettingsTitle, was.Shown.Places[index].ActiveClientTitle);
+			CharactersMoreSettingsWindowWindow now = this._moreSettings;
+			if (now == null || ReferenceEquals(now, was))
+			{
+				return;
+			}
+
+			int left = now.Shown.Places.Count;
+			now.Canvas.FocusElement(left > 0 ? now.PlaceRemoveButton(Math.Min(index, left - 1)) : (Element)now.Section(CharactersMoreSettingsWindowWindow.PlacesSection));
 		}
 
 		private static CharacterPreviewMode ModeOf(CharacterPreviewChoice choice)
@@ -258,7 +279,7 @@ namespace EveOPreview.View
 				GlobalBorderColour = this._activeClientHighlightColor,
 				CoreCount = cores,
 				Cores = string.IsNullOrEmpty(d.CoreMask) ? null : Enumerable.Range(0, cores).Select(i => i < d.CoreMask.Length && d.CoreMask[i] == '1').ToList(),
-				Places = d.SavedPlaces.Select(p => new SavedPlace(p.Key == null ? null : MainForm.NameOf(p.Key), p.Value)).ToList(),
+				Places = d.SavedPlaces.Select(p => new SavedPlace(p.Key, p.Key == null ? null : MainForm.NameOf(p.Key), p.Value)).ToList(),
 				HideName = !row.ShowName,
 				HideSystemName = d.HideSystemName,
 				HideLabel = d.HideLabel,

@@ -17,11 +17,15 @@ namespace EveOPreview.View.Windowless.Pages
 	/// <summary>One saved place of Saved Preview Positions (M10): the default layout's (no client in front), or the one used while a client is in front.</summary>
 	internal sealed class SavedPlace
 	{
-		internal SavedPlace(string activeClient, Point position)
+		internal SavedPlace(string activeClientTitle, string activeClient, Point position)
 		{
+			this.ActiveClientTitle = activeClientTitle;
 			this.ActiveClient = activeClient;
 			this.Position = position;
 		}
+
+		/// <summary>The client's title the place is saved under, or null for the default layout.</summary>
+		internal string ActiveClientTitle { get; }
 
 		/// <summary>The name of the character in front while the place is used, or null for the default layout.</summary>
 		internal string ActiveClient { get; }

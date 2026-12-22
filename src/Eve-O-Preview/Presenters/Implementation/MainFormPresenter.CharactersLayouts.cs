@@ -47,5 +47,23 @@ namespace EveOPreview.Presenters
 
 			this.PushCharactersToView();
 		}
+
+		// One saved preview place of the window's list, by the client in front (null: the default layout). As the reset, never for an
+		// open client
+		private void RemoveCharacterSavedPlace(string title, string activeClient)
+		{
+			if (string.IsNullOrEmpty(title))
+			{
+				return;
+			}
+
+			if (!this.OpenClientTitles().Contains(title, System.StringComparer.Ordinal)
+				&& this._configuration.RemoveSavedPlace(title, activeClient))
+			{
+				this._configurationStorage.Save();
+			}
+
+			this.PushCharactersToView();
+		}
 	}
 }
