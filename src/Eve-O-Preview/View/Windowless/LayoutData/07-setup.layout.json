@@ -2,7 +2,7 @@
  "format": 1,
  "page": "07-setup",
  "source": "07-setup-redesign.html",
- "sha256": "4633a01cb37ac7185d4f5a04d3b9bae1e12d156fbcd46dedefe6b93fae67f17b",
+ "sha256": "2f9f6cb99234396bcb3e26267f21c8d856c2f9171b85f9f034732d25c4f4979b",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -33457,8 +33457,8 @@
           "specH": "22px",
           "clip": true,
           "tokens": {
-           "fill": "InputBack",
-           "border": "InputBorder"
+           "fill": "NumberDisabledBack",
+           "border": "NumberDisabledBorder"
           },
           "interactive": true,
           "children": [
@@ -33470,14 +33470,13 @@
             "box": [589.28, 171.17, 38, 20],
             "pw": [94.0, 0.0, 0, 0],
             "ph": [0.0, 0.0, 0, 0],
-            "row": ".num .nv",
             "cls": "nv",
             "pad": [0, 6, 0, 6],
             "justify": "flow-end",
             "align": "center",
             "grow": 1,
             "tokens": {
-             "text": "InputText"
+             "text": "NumberDisabledText"
             },
             "drawnBy": "num.dis",
             "text": {
@@ -33515,16 +33514,15 @@
             "box": [627.28, 171.17, 14, 20],
             "pw": [94.0, 0.0, 0, 0],
             "ph": [0.0, 0.0, 0, 0],
-            "row": ".num .nsp",
             "cls": "nsp",
             "border": [0, 0, 0, 1],
             "specW": "14px",
             "glyph": "▲▼",
             "glyphPx": 6,
             "tokens": {
-             "fill": "NumberArrowBack",
-             "border": "NumberArrowLine",
-             "text": "NumberArrowGlyph"
+             "fill": "NumberArrowDisabledBack",
+             "border": "NumberArrowDisabledLine",
+             "text": "NumberArrowDisabledGlyph"
             },
             "drawnBy": "num.dis"
            }
