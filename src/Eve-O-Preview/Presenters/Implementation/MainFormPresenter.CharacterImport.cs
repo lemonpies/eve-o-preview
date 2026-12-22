@@ -386,7 +386,8 @@ namespace EveOPreview.Presenters
 		}
 
 		// The ticked, named rows go to the app-wide imported list (the names are in the store already), both saved in the app
-		// settings file; the dialog closes; the Characters page shows the new rows and says how many came (plan 4.8 item 6)
+		// settings file; the dialog stays open, its rows pushed again and its lookup going on for the rows still nameless; the
+		// Characters page shows the new rows and says how many came (plan 4.8 item 6)
 		private void FinishCharacterImport()
 		{
 			AppSettings app = this._configurationStorage.AppSettings;
@@ -408,12 +409,13 @@ namespace EveOPreview.Presenters
 			}
 
 			int added = app.ImportedCharacters.Count - before.Count;
-			this.StopCharacterImportTicks();
-			this._characterImport.Stop();
 			// The imported list and the names the store learned: one save of the app settings file
 			this.SaveAppSettingsOrWarn();
 			this.View.CloseCharacterImport();
 			this.PushCharactersToView();
+			// the brought-in rows are on the page now
+			this.LockKnownImportRows();
+			this.PushCharacterImport();
 			if (added > 0)
 			{
 				this.View.ShowCharactersImported(added, newTitles.FirstOrDefault());

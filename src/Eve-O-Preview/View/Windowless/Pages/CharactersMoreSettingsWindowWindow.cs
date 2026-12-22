@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.Globalization;
 using System.Linq;
-using System.Windows.Forms;
 using EveOPreview.Configuration.Implementation;
 using EveOPreview.UI.Hotkeys;
 using EveOPreview.View.Windowless.Layout;
@@ -101,7 +100,7 @@ namespace EveOPreview.View.Windowless.Pages
 		/// <summary>The File row's Choose… clicked: the host asks for an image file.</summary>
 		internal Action ChooseFileClicked { get; set; }
 
-		/// <summary>A path typed into the File row's box and Enter pressed, or the box left: the character's own image file.</summary>
+		/// <summary>Never raised: the File row's box is read only.</summary>
 		internal Action<string> FileTyped { get; set; }
 
 		/// <summary>The File row's Clear clicked: the character's own "no image".</summary>
@@ -645,7 +644,7 @@ namespace EveOPreview.View.Windowless.Pages
 			}
 
 			this.WireClick(PreviewModeSection, ChooseRow, () => this.ChooseFileClicked?.Invoke());
-			this.WireFileBox();
+			this.LockFileBox();
 			this.WireClick(PreviewModeSection, ClearRow, () => this.ClearFileClicked?.Invoke());
 			this.WireCustom();
 			this.WireCores();
@@ -770,41 +769,12 @@ namespace EveOPreview.View.Windowless.Pages
 			this.WireClick(MarkersSection, ResetMarkersRow, () => this.ResetMarkersClicked?.Invoke());
 		}
 
-		// The File row's box: a path typed in it and Enter pressed, or the box left, is the character's image file, as 4b's path box takes a
-		// typed path; a box only shown or left untouched hands nothing on
-		private void WireFileBox()
+		// The File row's box only shows the file's name, never the path to store (M6): Choose… and Clear change the file
+		private void LockFileBox()
 		{
 			foreach (TextFieldElement box in this.InLine<TextFieldElement>(this.LineOf(PreviewModeSection, FileRow)))
 			{
-				bool typed = false;
-				void Commit()
-				{
-					string path = (box.TextValue ?? string.Empty).Trim();
-					if (typed && path.Length > 0)
-					{
-						typed = false;
-						this.Raise(() => this.FileTyped?.Invoke(path));
-					}
-				}
-
-				this.Wire(box, () =>
-				{
-					box.ValueChanged += (sender, e) => typed = typed || !this._quiet;
-					box.EnterPressed = () =>
-					{
-						Commit();
-						return true;
-					};
-					box.Box.KeyDown += (sender, e) =>
-					{
-						if (e.KeyCode == Keys.Enter)
-						{
-							Commit();
-							e.SuppressKeyPress = true;
-						}
-					};
-					box.Box.LostFocus += (sender, e) => Commit();
-				});
+				box.ReadOnly = true;
 			}
 		}
 
