@@ -395,7 +395,9 @@ namespace EveOPreview.View.Windowless.Pages
 			// profile's switch key its own (5)
 			internal static KeysLine Of(HotkeyRefusal refusal)
 			{
-				string[] arguments = new[] { refusal.Key, refusal.Holder };
+				Keys parsed = HotkeyText.Parse(refusal.Key);
+				string keyText = parsed == Keys.None ? refusal.Key : UI.Hotkeys.HotkeyDisplay.Format(parsed);
+				string[] arguments = new[] { keyText, refusal.Holder };
 				if (refusal.Row == "d8f2b70aac")
 				{
 					return new KeysLine("kmsg.err:d8f2b70aac", refusal.Row, arguments);

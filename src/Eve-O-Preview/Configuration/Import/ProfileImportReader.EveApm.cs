@@ -289,13 +289,15 @@ namespace EveOPreview.Configuration.Import
 				double opVal = rawOp > 1.0 ? rawOp / 100.0 : rawOp;
 				double clamped = Math.Clamp(opVal, ThumbnailLimits.OpacityMin / 100.0, ThumbnailLimits.OpacityMax / 100.0);
 				eveoRoot["ThumbnailsOpacity"] = clamped;
+				string rawText = rawOp.ToString(System.Globalization.CultureInfo.InvariantCulture);
+				string clampedText = clamped.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
 				if (Math.Abs(clamped - opVal) > 0.001)
 				{
-					changed.Add(new ProfileImportEntry(ProfileImportSection.Previews, "ThumbnailsOpacity", ImportEntryKind.Changed, $"{rawOp}", $"{clamped:0.##}", "clamped", $"clamped from {rawOp} to {clamped:0.##}"));
+					changed.Add(new ProfileImportEntry(ProfileImportSection.Previews, "ThumbnailsOpacity", ImportEntryKind.Changed, rawText, clampedText, "clamped", $"clamped from {rawText} to {clampedText}"));
 				}
 				else
 				{
-					changed.Add(new ProfileImportEntry(ProfileImportSection.Previews, "ThumbnailsOpacity", ImportEntryKind.Changed, $"{rawOp}", $"{clamped:0.##}", "converted", $"converted {rawOp} to {clamped:0.##}"));
+					changed.Add(new ProfileImportEntry(ProfileImportSection.Previews, "ThumbnailsOpacity", ImportEntryKind.Changed, rawText, clampedText, "converted", $"converted {rawText} to {clampedText}"));
 				}
 			}
 
