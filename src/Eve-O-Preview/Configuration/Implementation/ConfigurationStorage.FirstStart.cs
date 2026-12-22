@@ -150,10 +150,10 @@ namespace EveOPreview.Configuration.Implementation
 			bool hotkeysCopied = File.Exists(Path.Combine(sourceDir, PROFILE_HOTKEYS_NAME)) && !File.Exists(this.GetProfileHotkeysPath());
 			bool copyComplete = CopyProfileFiles(sourceDir, profilesDir);
 			// A copy that stopped part-way (logged by CopyProfileFiles) is no brought-in set: the profiles may be there without their keys
-			string target = !copyComplete ? null : (offeredNameTaken ? this.ImportProfile(foundPath) : offered);
+			string target = !copyComplete ? null : (offeredNameTaken ? this.CopyFoundProfile(foundPath) : offered);
 			if ((target == null) || !this.SwitchProfile(target))
 			{
-				// The import or the switch has written its own row with the cause
+				// The copy or the switch has written its own row with the cause
 				LogFoundConfig($"found settings {Path.GetFileName(foundPath)} not brought in: " + (!copyComplete ? "copying the set stopped part-way" : (target == null) ? "it could not be saved as a profile" : $"the switch to {target} failed"));
 				if (untouchedDefault != null)
 				{
@@ -167,7 +167,7 @@ namespace EveOPreview.Configuration.Implementation
 			if (importFoundDefault)
 			{
 				// After the switch worked, so a failed switch leaves no extra profile; a failure here costs only that one profile
-				importedDefault = this.ImportProfile(foundDefault);
+				importedDefault = this.CopyFoundProfile(foundDefault);
 			}
 
 			if (hotkeysCopied)
@@ -183,6 +183,32 @@ namespace EveOPreview.Configuration.Implementation
 
 			LogFoundConfig($"found settings {Path.GetFileName(foundPath)} brought in: {target} is the active profile", "note");
 			return target;
+		}
+
+		// The player's own EVE-O profile, whose name is taken here, comes in as the file it is under a free name. The import of
+		// another program's file would change it (sizes clamped, empty groups and the game log folder dropped)
+		private string CopyFoundProfile(string sourcePath)
+		{
+			string baseName = Path.GetFileNameWithoutExtension(sourcePath);
+			string name = baseName;
+			for (int suffix = 2; File.Exists(this.GetProfilePath(name)); suffix++)
+			{
+				name = baseName + " (" + suffix + ")";
+			}
+
+			try
+			{
+				File.Copy(sourcePath, this.GetProfilePath(name), false);
+			}
+			// The found file is locked, or this folder can't be written: the caller says it did not work
+			catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+			{
+				LogFoundConfig($"found settings {Path.GetFileName(sourcePath)} not copied as {name}: {ex.GetType().Name}: {ex.Message}");
+				return null;
+			}
+
+			this.ForgetProfileHotkey(name);
+			return name;
 		}
 
 		// The switch to the found profile failed after the found Default replaced the untouched one: the untouched Default goes back, so
@@ -272,14 +298,14 @@ namespace EveOPreview.Configuration.Implementation
 
 			// The offered name is kept only when its file is there: CopyProfileFiles stops at the first file it can't copy (a locked file,
 			// a full disk) and says so in the log, and the wizard must then show its failure message instead of a kept profile that isn't
-			string target = offeredNameTaken ? this.ImportProfile(foundPath) : (File.Exists(this.GetProfilePath(offered)) ? offered : null);
-			string importedDefault = importFoundDefault ? this.ImportProfile(foundDefault) : null;
+			string target = offeredNameTaken ? this.CopyFoundProfile(foundPath) : (File.Exists(this.GetProfilePath(offered)) ? offered : null);
+			string importedDefault = importFoundDefault ? this.CopyFoundProfile(foundDefault) : null;
 			if (hotkeysCopied)
 			{
 				this.AdoptFoundProfileHotkeys(existedBefore, offered, target, importedDefault);
 			}
 
-			// A target that is null: ImportProfile has written its own row with the cause
+			// A target that is null: CopyFoundProfile has written its own row with the cause
 			LogFoundConfig($"found settings {Path.GetFileName(foundPath)} " + ((target == null) ? "not kept: it could not be saved as a profile" : $"kept as the profile {target}"), (target == null) ? "error" : "note");
 			return target;
 		}

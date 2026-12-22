@@ -4,6 +4,7 @@ using System.Collections.Frozen;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Threading;
 using System.Windows.Forms;
 using EveOPreview.UI.Hotkeys;
 
@@ -19,6 +20,9 @@ namespace EveOPreview.Configuration.Implementation
 		private const string LOCALIZATION_FILENAME = "EVE-O-Preview.locale";
 		private static string _localeFilePath = Path.Combine(AppContext.BaseDirectory, LOCALIZATION_FILENAME);
 		private static readonly HashSet<string> FormatErrorsLogged = new HashSet<string>();
+		// A read of the locale file that another program holds for a moment (a scanner) is tried again
+		private const int READ_RETRIES = 3;
+		private const int READ_RETRY_MS = 50;
 
 		static LocalizationExtensions()
 		{
@@ -101,25 +105,35 @@ namespace EveOPreview.Configuration.Implementation
 				return languages;
 			}
 
-			try
+			for (int attempt = 0; ; attempt++)
 			{
-				using var fileReader = File.OpenText(path);
-				using var jsonReader = new JsonTextReader(fileReader);
-				while (jsonReader.Read())
+				try
 				{
-					if (jsonReader.TokenType == JsonToken.PropertyName && jsonReader.Depth == 1)
+					languages.Clear();
+					using var fileReader = File.OpenText(path);
+					using var jsonReader = new JsonTextReader(fileReader);
+					while (jsonReader.Read())
 					{
-						languages.Add((string)jsonReader.Value);
+						if (jsonReader.TokenType == JsonToken.PropertyName && jsonReader.Depth == 1)
+						{
+							languages.Add((string)jsonReader.Value);
+						}
 					}
+
+					return languages;
+				}
+				// Held by another program for a moment: read again after a short wait
+				catch (IOException) when (attempt < READ_RETRIES)
+				{
+					Thread.Sleep(READ_RETRY_MS * (attempt + 1));
+				}
+				// A locale file that stays locked or is malformed: the language list is shorter and the failure is logged
+				catch (Exception ex)
+				{
+					CycleLog.Write(DateTime.Now.ToString("HH:mm:ss.fff") + ",error," + CycleLog.Quote($"locale file not read: {ex.Message}"));
+					return languages;
 				}
 			}
-			// A locale file that is locked or malformed: the language list is shorter and the failure is logged
-			catch (Exception ex)
-			{
-				CycleLog.Write(DateTime.Now.ToString("HH:mm:ss.fff") + ",error," + CycleLog.Quote($"locale file not read: {ex.Message}"));
-			}
-
-			return languages;
 		}
 
 		internal static Dictionary<string, string> ReadSingleLanguage(string path, string language)
@@ -129,28 +143,37 @@ namespace EveOPreview.Configuration.Implementation
 				return null;
 			}
 
-			try
+			for (int attempt = 0; ; attempt++)
 			{
-				using var fileReader = File.OpenText(path);
-				using var jsonReader = new JsonTextReader(fileReader);
-				var serializer = new JsonSerializer();
-				while (jsonReader.Read())
+				try
 				{
-					if (jsonReader.TokenType == JsonToken.PropertyName && jsonReader.Depth == 1 &&
-						string.Equals((string)jsonReader.Value, language, StringComparison.OrdinalIgnoreCase))
+					using var fileReader = File.OpenText(path);
+					using var jsonReader = new JsonTextReader(fileReader);
+					var serializer = new JsonSerializer();
+					while (jsonReader.Read())
 					{
-						jsonReader.Read(); // move to StartObject
-						return serializer.Deserialize<Dictionary<string, string>>(jsonReader);
+						if (jsonReader.TokenType == JsonToken.PropertyName && jsonReader.Depth == 1 &&
+							string.Equals((string)jsonReader.Value, language, StringComparison.OrdinalIgnoreCase))
+						{
+							jsonReader.Read(); // move to StartObject
+							return serializer.Deserialize<Dictionary<string, string>>(jsonReader);
+						}
 					}
+
+					return null;
+				}
+				// Held by another program for a moment: read again after a short wait
+				catch (IOException) when (attempt < READ_RETRIES)
+				{
+					Thread.Sleep(READ_RETRY_MS * (attempt + 1));
+				}
+				// A locale file that stays locked or is malformed: this language gives null and the failure is logged
+				catch (Exception ex)
+				{
+					CycleLog.Write(DateTime.Now.ToString("HH:mm:ss.fff") + ",error," + CycleLog.Quote($"locale language '{language}' not read: {ex.Message}"));
+					return null;
 				}
 			}
-			// A locale file that is locked or malformed: this language gives null and the failure is logged
-			catch (Exception ex)
-			{
-				CycleLog.Write(DateTime.Now.ToString("HH:mm:ss.fff") + ",error," + CycleLog.Quote($"locale language '{language}' not read: {ex.Message}"));
-			}
-
-			return null;
 		}
 
 		public static void ApplyLocalization(this Form form)

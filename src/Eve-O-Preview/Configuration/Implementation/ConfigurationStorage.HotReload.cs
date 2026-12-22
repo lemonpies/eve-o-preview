@@ -194,6 +194,12 @@ namespace EveOPreview.Configuration.Implementation
 				return;
 			}
 
+			// The start has told that this file couldn't be read: until it changes, nobody has edited it
+			if (this._activeProfileUnreadableAtStart && (ConfigurationStorage.FileStamp(filename) == this._unreadableAtStartStamp))
+			{
+				return;
+			}
+
 			this.ConfigurationReloadRejected?.Invoke(error);
 		}
 
