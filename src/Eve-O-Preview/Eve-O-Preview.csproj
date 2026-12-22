@@ -10,6 +10,8 @@
     <AssemblyName>EVE-O-Preview</AssemblyName>
     <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
     <UseWindowsForms>true</UseWindowsForms>
+    <!-- EVE-O's own texts are in the locale file: no WinForms satellite assemblies (the self-contained Linux build) -->
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
     <Configurations>Debug;Release</Configurations>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <!-- WFO1000: Control public properties are view contracts (IMainFormView, IThumbnailView), never serialized by the WinForms designer -->

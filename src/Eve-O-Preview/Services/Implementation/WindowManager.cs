@@ -19,6 +19,7 @@ namespace EveOPreview.Services.Implementation
 		private readonly bool _inFlatpak;
 		private string _wmctrlLocation;
 		private string _flatpakSpawnLocation;
+		private readonly PickActivationNote _pickActivation = new PickActivationNote();
 #endif
 		#endregion
 
@@ -190,20 +191,23 @@ namespace EveOPreview.Services.Implementation
             }
 			uint style = User32NativeMethods.GetWindowLong(handle, InteropConstants.GWL_STYLE);
 
+			WindowManager._lastActivateRestored = (style & InteropConstants.WS_MINIMIZE) == InteropConstants.WS_MINIMIZE;
 			if ((style & InteropConstants.WS_MINIMIZE) == InteropConstants.WS_MINIMIZE)
 			{
-				User32NativeMethods.ShowWindowAsync(handle, User32NativeMethods.SW_RESTORE);
+				// A pick posts this twice (PickActivationNote), so not a bare SW_RESTORE (see RestoreCommand)
+				User32NativeMethods.ShowWindowAsync(handle, WindowManager.RestoreCommand(handle));
 			}
 		}
 
-		private void WineActivateWindow(IntPtr handle, string windowName)
+		// false: nothing raised the window (no title, or the switch is dropped)
+		private bool WineActivateWindow(IntPtr handle, string windowName)
 		{
 			// On Wine it is not possible to manipulate windows directly.
 			// They are managed by native Window Manager
 			// So a separate command-line utility is used
 			if (string.IsNullOrEmpty(windowName))
 			{
-				return;
+				return false;
 			}
 
 			// wmctrl (in a Flatpak flatpak-spawn) wasn't found at the start, which FindLinuxBinLocation logged once: nothing is
@@ -218,7 +222,7 @@ namespace EveOPreview.Services.Implementation
 					WindowManager.WmctrlMissing.Needed(this._wmctrlLocation);
 				}
 
-				return;
+				return false;
 			}
 
 			// The client's X11 window id (issue #109): every login screen is titled "EVE", and -F -a <title> raises the first of
@@ -266,14 +270,22 @@ namespace EveOPreview.Services.Implementation
 				this.LastForegroundRefused = true;
 				WriteToLog($"[{DateTime.Now}] executing wmctrl - " + (started ? $"exit code {exitCode}" : "not started") + ", the switch is dropped"
 					+ (windowId != null ? $" (window id {windowId})" : string.Empty));
+				return false;
 			}
+
+			return true;
 		}
 
         public void ActivateWindow(IntPtr handle, string windowName, bool focus)
         {
             if (this._enableWineCompatabilityMode)
             {
-                this.WineActivateWindow(handle, windowName);
+                bool onPoolThread = Thread.CurrentThread.IsThreadPoolThread;
+                var (raisedAlready, number) = this._pickActivation.Begin(handle, onPoolThread, Environment.TickCount64);
+                if (!raisedAlready && this.WineActivateWindow(handle, windowName) && onPoolThread)
+                {
+                    this._pickActivation.Raised(handle, number, Environment.TickCount64);
+                }
             }
             else
             {
@@ -322,6 +334,42 @@ namespace EveOPreview.Services.Implementation
 		internal static bool WmctrlFailed(bool started, bool hasProcess, bool exited, int exitCode)
 		{
 			return !started || (hasProcess && exited && (exitCode != 0));
+		}
+
+		// The Linux build's preview pick activates twice: on a pool thread (ThumbnailManager.Picks), then in SwitchActiveClient on
+		// the UI thread. Notes that the first raised the window, so the second starts no wmctrl of its own. The note serves the
+		// next activation only, and not for long: a later one must raise the window again. Outside LINUX so the unit tests reach it
+		internal sealed class PickActivationNote
+		{
+			internal const long MAX_AGE_MS = 500;
+			private readonly object _lock = new object();
+			private long _activations;
+			private IntPtr _raised;
+			private long _raisedAt;
+
+			// Every activation starts here. RaisedAlready: this one, off the pool, needs no wmctrl. Number is for Raised
+			public (bool RaisedAlready, long Number) Begin(IntPtr handle, bool onPoolThread, long nowMs)
+			{
+				lock (this._lock)
+				{
+					bool raisedAlready = !onPoolThread && (handle != IntPtr.Zero) && (handle == this._raised) && (nowMs - this._raisedAt <= MAX_AGE_MS);
+					this._raised = IntPtr.Zero;
+					return (raisedAlready, ++this._activations);
+				}
+			}
+
+			// A pool thread's activation raised the window. Not noted when another activation began meanwhile
+			public void Raised(IntPtr handle, long number, long nowMs)
+			{
+				lock (this._lock)
+				{
+					if (number == this._activations)
+					{
+						this._raised = handle;
+						this._raisedAt = nowMs;
+					}
+				}
+			}
 		}
 
 		// The Linux build's notice that wmctrl wasn't found: without it every switch in Wine compatibility mode is dropped
