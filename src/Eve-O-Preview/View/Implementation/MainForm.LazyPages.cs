@@ -299,8 +299,8 @@ namespace EveOPreview.View
 			this._aboutShell = null;
 			this._aboutView = null;
 			// The Intel item's slots are shown no more, and the window has its size back (as the item left: LeaveIntelPage)
-			// A minimized window keeps its size until it is restored (MinimizedOrRestored)
-			if (this.WindowState != FormWindowState.Minimized)
+			// A visible minimized window keeps its size until restored; a hidden (minimize-to-tray) window resets Intel height now
+			if (!this.Visible || this.WindowState != FormWindowState.Minimized)
 			{
 				this.RestIntelHeight();
 			}
