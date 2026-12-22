@@ -4,21 +4,24 @@ using System.Windows.Forms;
 namespace EveOPreview.UI.Hotkeys
 {
 	// A mouse button bound as a hotkey (see MouseHotkeyHook): the button, the modifiers held with it, and the handler
-	// it fires. A binding that is held back (see HotkeyHandler.Hold) stays listed but isn't active
+	// it fires. A binding that is held back (see HotkeyHandler.Hold) stays listed but isn't active. TakesHeldModifiers: a
+	// switching hotkey that also fires with modifiers it doesn't name (HeldModifierRule)
 	readonly struct MouseBinding
 	{
-		public MouseBinding(Keys button, Keys modifiers, object target, bool active)
+		public MouseBinding(Keys button, Keys modifiers, object target, bool active, bool takesHeldModifiers = false)
 		{
 			this.Button = button;
 			this.Modifiers = modifiers;
 			this.Target = target;
 			this.Active = active;
+			this.TakesHeldModifiers = takesHeldModifiers;
 		}
 
 		public Keys Button { get; }
 		public Keys Modifiers { get; }
 		public object Target { get; }
 		public bool Active { get; }
+		public bool TakesHeldModifiers { get; }
 	}
 
 	// Decides for each middle and side button event, and each turn or tilt of the wheel, whether EVE-O takes it. A down
@@ -45,8 +48,9 @@ namespace EveOPreview.UI.Hotkeys
 		private long _wheelAtMs;
 
 		// The button's down: the target of the binding it fires, or null to let it through. Modifiers must match the
-		// binding exactly (Ctrl, Shift, Alt), as with RegisterHotKey; with a Win key down no binding matches, as Keys
-		// can't hold Win. Capturing (the GUI records a button) lets every button through
+		// binding exactly (Ctrl, Shift, Alt), as with RegisterHotKey, unless the binding takes held modifiers
+		// (HeldModifierRule); with a Win key down no binding matches, as Keys can't hold Win. Capturing (the GUI records
+		// a button) lets every button through
 		public object Down(Keys button, Keys modifiers, bool winDown, MouseBinding[] bindings, bool capturing)
 		{
 			int index = MouseButtonGate.IndexOf(button);
@@ -136,7 +140,11 @@ namespace EveOPreview.UI.Hotkeys
 				}
 			}
 
-			return null;
+			// Among all of them, held back or not: as with a key, a held-back owner lets the event through and no other takes it
+			int owner = HeldModifierRule.OwnerOf(button | modifiers, bindings,
+				static binding => (binding.Button | binding.Modifiers, binding.TakesHeldModifiers));
+
+			return ((owner >= 0) && bindings[owner].Active) ? bindings[owner].Target : null;
 		}
 
 		private static int IndexOf(Keys button)

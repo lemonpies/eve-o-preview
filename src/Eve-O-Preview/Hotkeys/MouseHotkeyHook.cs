@@ -139,11 +139,17 @@ namespace EveOPreview.UI.Hotkeys
 			}
 		}
 
-		// UI thread: hands the hook thread the bindings as they are now (after a registration or a hold change)
+		// UI thread: hands the hook thread the bindings as they are now (after a registration or a hold change). A reserved
+		// combination that no handler holds (a character not logged in) is listed as a binding that is never active, so no
+		// other hotkey takes it
 		public static void Refresh()
 		{
 			MouseHotkeyHook._bindings = MouseHotkeyHook._handlers
-				.Select(handler => new MouseBinding(handler.KeyCode & Keys.KeyCode, handler.KeyCode & Keys.Modifiers, handler, handler.IsActiveMouseBinding))
+				.Select(handler => new MouseBinding(handler.KeyCode & Keys.KeyCode, handler.KeyCode & Keys.Modifiers, handler, handler.IsActiveMouseBinding,
+					handler.TakesHeldModifiers))
+				.Concat(HotkeyHandler.ReservedCombinations
+					.Where(combination => HotkeyText.IsMouseHotkey(combination & Keys.KeyCode))
+					.Select(combination => new MouseBinding(combination & Keys.KeyCode, combination & Keys.Modifiers, null, false)))
 				.ToArray();
 		}
 
@@ -345,10 +351,11 @@ namespace EveOPreview.UI.Hotkeys
 						Keys wheel = (message == MouseHotkeyHook.WM_MOUSEWHEEL)
 							? ((delta > 0) ? HotkeyText.WheelUp : HotkeyText.WheelDown)
 							: ((delta > 0) ? HotkeyText.WheelRight : HotkeyText.WheelLeft);
-						object target = MouseHotkeyHook._gate.Wheel(wheel, Math.Abs(delta), MouseHotkeyHook.Modifiers(), MouseHotkeyHook.IsWinDown(),
+						Keys modifiers = MouseHotkeyHook.Modifiers();
+						object target = MouseHotkeyHook._gate.Wheel(wheel, Math.Abs(delta), modifiers, MouseHotkeyHook.IsWinDown(),
 							MouseHotkeyHook._bindings, Volatile.Read(ref MouseHotkeyHook._capturing) > 0, Environment.TickCount64, out bool swallow);
 						int time = Marshal.ReadInt32(lParam, MouseHotkeyHook.MSLLHOOKSTRUCT_TIME);
-						MouseHotkeyHook.Post(target as HotkeyHandler, time);
+						MouseHotkeyHook.Post(target as HotkeyHandler, time, wheel | modifiers);
 
 						if (swallow)
 						{
@@ -371,14 +378,15 @@ namespace EveOPreview.UI.Hotkeys
 					{
 						if ((message == MouseHotkeyHook.WM_MBUTTONDOWN) || (message == MouseHotkeyHook.WM_XBUTTONDOWN))
 						{
-							object target = MouseHotkeyHook._gate.Down(button, MouseHotkeyHook.Modifiers(), MouseHotkeyHook.IsWinDown(),
+							Keys modifiers = MouseHotkeyHook.Modifiers();
+							object target = MouseHotkeyHook._gate.Down(button, modifiers, MouseHotkeyHook.IsWinDown(),
 								MouseHotkeyHook._bindings, Volatile.Read(ref MouseHotkeyHook._capturing) > 0);
 							if (target != null)
 							{
 								// The gate has recorded the down as swallowed, so it is, whatever the dispatch does: if it
 								// failed, the down would go through and its up be swallowed
 								int time = Marshal.ReadInt32(lParam, MouseHotkeyHook.MSLLHOOKSTRUCT_TIME);
-								MouseHotkeyHook.Post(target as HotkeyHandler, time);
+								MouseHotkeyHook.Post(target as HotkeyHandler, time, button | modifiers);
 								return (IntPtr)1;
 							}
 						}
@@ -398,7 +406,7 @@ namespace EveOPreview.UI.Hotkeys
 		}
 
 		// Posts the press to the UI thread; a failure to (the UI thread's marshaling window gone) loses that press and nothing more
-		private static void Post(HotkeyHandler handler, int time = 0)
+		private static void Post(HotkeyHandler handler, int time, Keys pressed)
 		{
 			if (handler == null)
 			{
@@ -407,7 +415,7 @@ namespace EveOPreview.UI.Hotkeys
 
 			try
 			{
-				MouseHotkeyHook._uiContext.Post(static state => ((Action)state)(), new Action(() => handler.OnMouseButtonPressed(time)));
+				MouseHotkeyHook._uiContext.Post(static state => ((Action)state)(), new Action(() => handler.OnMouseButtonPressed(time, pressed)));
 			}
 			// UI thread's marshaling window gone or unavailable: drop the press rather than crashing the hook
 			catch (Exception)

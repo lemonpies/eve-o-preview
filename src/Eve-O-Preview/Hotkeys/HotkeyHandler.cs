@@ -7,7 +7,7 @@ using System.Windows.Forms;
 
 namespace EveOPreview.UI.Hotkeys
 {
-	class HotkeyHandler : IDisposable
+	partial class HotkeyHandler : IDisposable
 	{
 		private static int _currentId;
 		private const int MAX_ID = 0xBFFF;
@@ -117,6 +117,7 @@ namespace EveOPreview.UI.Hotkeys
 				handler.ApplyHold();
 			}
 
+			HotkeyHandler.ReconcileExtras();
 			MouseHotkeyHook.Refresh();
 		}
 
@@ -209,7 +210,7 @@ namespace EveOPreview.UI.Hotkeys
 					}
 				}
 
-				return false;
+				return HotkeyHandler.AnyExtraClashed();
 			}
 		}
 
@@ -232,6 +233,8 @@ namespace EveOPreview.UI.Hotkeys
 					}
 				}
 			}
+
+			HotkeyHandler.RetryClashedExtras();
 		}
 
 		public bool Register()
@@ -259,6 +262,9 @@ namespace EveOPreview.UI.Hotkeys
 				return false;
 			}
 
+			// A binding takes its combination from an extra registration, also inside a batch
+			HotkeyHandler.RemoveExtra(this.KeyCode);
+
 			if (HotkeyHandler.RegistrationHook != null)
 			{
 				bool registered = HotkeyHandler.RegistrationHook(this);
@@ -269,6 +275,7 @@ namespace EveOPreview.UI.Hotkeys
 					this.IsRegistered = true;
 				}
 
+				HotkeyHandler.ReconcileExtras();
 				return registered;
 			}
 
@@ -310,6 +317,7 @@ namespace EveOPreview.UI.Hotkeys
 			HotkeyHandler._registered.Add(this);
 
 			this.IsRegistered = true;
+			HotkeyHandler.ReconcileExtras();
 
 			// We successfully registered
 			return true;
@@ -374,6 +382,7 @@ namespace EveOPreview.UI.Hotkeys
 			if (HotkeyHandler.RegistrationHook != null)
 			{
 				HotkeyHandler.UnregistrationHook?.Invoke(this);
+				HotkeyHandler.ReconcileExtras();
 				return;
 			}
 
@@ -388,6 +397,9 @@ namespace EveOPreview.UI.Hotkeys
 			{
 				HotkeyHandlerNativeMethods.UnregisterHotKey(HotkeyHandler.MessageWindowHandle, this._hotkeyId);
 			}
+
+			// After the key is free: its combination may go back to a switching hotkey
+			HotkeyHandler.ReconcileExtras();
 		}
 
 		internal static bool DispatchMessage(ref Message message)
@@ -418,6 +430,13 @@ namespace EveOPreview.UI.Hotkeys
 				}
 			}
 
+			bool asExtra = false;
+			if (target == null)
+			{
+				target = HotkeyHandler.ExtraOwnerById(id);
+				asExtra = target != null;
+			}
+
 			// If not found, check if it's a retired hotkey whose press Windows had already queued
 			if (target == null && id >= 0)
 			{
@@ -429,6 +448,12 @@ namespace EveOPreview.UI.Hotkeys
 						break;
 					}
 				}
+
+				if (target == null)
+				{
+					target = HotkeyHandler.ExtraOwnerOfRetiredPress(message);
+					asExtra = target != null;
+				}
 			}
 
 			if (target != null)
@@ -437,7 +462,7 @@ namespace EveOPreview.UI.Hotkeys
 				HotkeyHandler.LastQueuedMs = Math.Max(0, unchecked(Environment.TickCount - msgTime));
 				try
 				{
-					target.OnPressed();
+					target.Press(asExtra);
 					return true;
 				}
 				finally
@@ -457,7 +482,7 @@ namespace EveOPreview.UI.Hotkeys
 		private bool HasKeyOfRetiredHotkey(Message message)
 		{
 			int id = message.WParam.ToInt32();
-			if ((id < 0) || this._isHeld || HotkeyHandler._registered.Exists(handler => handler._hotkeyId == id))
+			if ((id < 0) || this._isHeld || HotkeyHandler.IsIdInUse(id))
 			{
 				return false;
 			}
@@ -478,12 +503,12 @@ namespace EveOPreview.UI.Hotkeys
 		// were, and the press waits for the UI thread meanwhile: a profile switch, a reload or an edit in the Hotkeys tab
 		// may have registered every hotkey anew since, so this handler is let go. As for a key (see HasKeyOfRetiredHotkey),
 		// the press goes to the hotkey that has the button and modifiers now, as if pressed after the change, and to none
-		// if there is none
-		public void OnMouseButtonPressed(long postedAt = 0)
+		// if there is none. pressed: the button with the modifiers that were down, which can be more than the handler names
+		public void OnMouseButtonPressed(long postedAt = 0, Keys pressed = Keys.None)
 		{
 			HotkeyHandler target = this.IsRegistered
 				? this
-				: HotkeyHandler._registered.Find(handler => handler.IsRegistered && (handler.KeyCode == this.KeyCode));
+				: HotkeyHandler.OwnerAmong(HotkeyHandler._registered, (pressed != Keys.None) ? pressed : this.KeyCode);
 			HotkeyHandler.PressedByMouse = true;
 			HotkeyHandler.LastQueuedMs = postedAt != 0 ? Math.Max(0, unchecked(Environment.TickCount - (int)postedAt)) : 0;
 			try
@@ -507,9 +532,15 @@ namespace EveOPreview.UI.Hotkeys
 
 		private bool OnPressed()
 		{
+			return this.Press(asExtra: false);
+		}
+
+		private bool Press(bool asExtra)
+		{
 			// The hold may be due by now: a text box just got the focus, or another window just came to the front
 			HotkeyHandler.BeforePressed?.Invoke();
-			if (this._isHeld)
+			// An extra combination stands for itself: the handler's own key being refused plays no part
+			if (asExtra ? this.IsHeldBack() : this._isHeld)
 			{
 				// Its key was taken before the hold caught up: no action
 				HotkeyHandler.NoteMousePress(this, "held back, no action");
@@ -552,6 +583,7 @@ namespace EveOPreview.UI.Hotkeys
 			HotkeyHandler.PressedByMouse = false;
 			HotkeyHandler.RegistrationHook = null;
 			HotkeyHandler.UnregistrationHook = null;
+			HotkeyHandler.ResetExtrasForTesting();
 		}
 	}
 }
