@@ -115,7 +115,8 @@ namespace EveOPreview.Presenters
 		}
 
 		// The file's settings of each title replace the profile's: the title's entries of those settings go, and every entry the file has for it
-		// is written (ThumbnailConfiguration.TakeClientSettings), so the character is as the file keeps it
+		// is written (ThumbnailConfiguration.TakeClientSettings), so the character is as the file keeps it. A title's own preview layout stays
+		// unless the file has one. All titles are removed before any is written: one title's places lie in another's layout
 		private void TakeCharacterFileSettings(ThumbnailConfiguration file, IReadOnlyList<string> titles)
 		{
 			if (!(this._configuration is ThumbnailConfiguration profile))
@@ -125,11 +126,11 @@ namespace EveOPreview.Presenters
 
 			foreach (string title in titles)
 			{
-				foreach (ThumbnailConfiguration.ClientSettingEntry setting in MainFormPresenter.CharacterFileSettings(profile))
-				{
-					setting.Remove(title, true);
-				}
+				profile.RemoveForTake(MainFormPresenter.CharacterFileSettings(profile), title);
+			}
 
+			foreach (string title in titles)
+			{
 				profile.TakeClientSettings(file, title);
 			}
 		}

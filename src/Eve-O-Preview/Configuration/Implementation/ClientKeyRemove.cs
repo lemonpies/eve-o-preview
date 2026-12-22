@@ -34,6 +34,12 @@ namespace EveOPreview.Configuration
 		// left behind it would count as that client's setting
 		public static int RemoveNested<T>(IDictionary<string, Dictionary<string, T>> map, string client, bool apply)
 		{
+			return ClientKeyRemove.RemovePlaces(map, client, apply) + ClientKeyRemove.Remove(map, client, apply);
+		}
+
+		// The inner half of RemoveNested: the client's places in the other layouts go, its own layout stays
+		public static int RemovePlaces<T>(IDictionary<string, Dictionary<string, T>> map, string client, bool apply)
+		{
 			if ((map == null) || string.IsNullOrEmpty(client))
 			{
 				return 0;
@@ -59,7 +65,36 @@ namespace EveOPreview.Configuration
 				map.Remove(key);
 			}
 
-			return count + ClientKeyRemove.Remove(map, client, apply);
+			return count;
+		}
+
+		// An import's preview places of one client: its place in each of the other's layouts is written, and its own layout
+		// replaces the one there only when the other has one
+		public static void TakeNested<T>(IDictionary<string, Dictionary<string, T>> from, IDictionary<string, Dictionary<string, T>> to, string client)
+		{
+			if ((from == null) || (to == null) || string.IsNullOrEmpty(client))
+			{
+				return;
+			}
+
+			foreach (KeyValuePair<string, Dictionary<string, T>> layout in from)
+			{
+				if ((layout.Value != null) && layout.Value.TryGetValue(client, out T place))
+				{
+					if (!to.TryGetValue(layout.Key, out Dictionary<string, T> places) || (places == null))
+					{
+						places = new Dictionary<string, T>();
+						to[layout.Key] = places;
+					}
+
+					places[client] = place;
+				}
+			}
+
+			if (from.TryGetValue(client, out Dictionary<string, T> own) && (own != null) && (own.Count > 0))
+			{
+				to[client] = new Dictionary<string, T>(own);
+			}
 		}
 
 		// A list of clients (PriorityClients): every time it is listed

@@ -47,6 +47,16 @@ namespace EveOPreview.Configuration.Implementation
 		// can't be read as a profile). Unreadable: it can't be opened at this moment, so what it holds is not known
 		public ProfileFileState CheckProfileFile()
 		{
+			return this.CheckProfileFile(out _);
+		}
+
+		// In place of the hash of a file over the size limit, which is not read
+		private const string OVERSIZE_HASH = "over the size limit";
+
+		// hash: of the text in the file; null when there is no file or it can't be opened
+		private ProfileFileState CheckProfileFile(out string hash)
+		{
+			hash = null;
 			string filename = this.GetProfilePath(this._activeProfileName);
 			lock (_ioSyncRoot)
 			{
@@ -58,8 +68,8 @@ namespace EveOPreview.Configuration.Implementation
 					}
 
 					// A file over the size limit is an edit that is not applied (it is not read)
-					bool same = TryReadProfileText(filename, out string text) && (ComputeHash(text) == _lastWrittenHash);
-					return same ? ProfileFileState.Same : ProfileFileState.Edited;
+					hash = TryReadProfileText(filename, out string text) ? ComputeHash(text) : OVERSIZE_HASH;
+					return (hash == _lastWrittenHash) ? ProfileFileState.Same : ProfileFileState.Edited;
 				}
 				// Held by another program (a scanner, a sync client, an editor writing it)
 				catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)

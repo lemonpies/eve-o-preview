@@ -10,6 +10,23 @@ namespace EveOPreview.Configuration.Implementation
 	// cycle exclusions, the login-screen preset and the client window places are not taken (their own imports and the windows bring them)
 	sealed partial class ThumbnailConfiguration
 	{
+		// What goes before the title's settings are taken: the named settings' entries of it. Its own preview layout stays; only
+		// its places in the other layouts go (TakeClientSettings replaces the layout when the other configuration has one)
+		internal void RemoveForTake(IEnumerable<ClientSettingEntry> settings, string title)
+		{
+			foreach (ClientSettingEntry setting in settings)
+			{
+				if (setting.Name == nameof(this.PerClientLayout))
+				{
+					ClientKeyRemove.RemovePlaces(this.PerClientLayout, title, true);
+				}
+				else
+				{
+					setting.Remove(title, true);
+				}
+			}
+		}
+
 		internal void TakeClientSettings(ThumbnailConfiguration from, string title)
 		{
 			if ((from == null) || string.IsNullOrEmpty(title))
@@ -20,20 +37,7 @@ namespace EveOPreview.Configuration.Implementation
 			ThumbnailConfiguration.Take(from.ClientHotkey, this.ClientHotkey ??= new Dictionary<string, string>(), title);
 			ThumbnailConfiguration.Take(from.DisableThumbnail, this.DisableThumbnail ??= new Dictionary<string, bool>(), title);
 			ThumbnailConfiguration.Take(from.FlatLayout, this.FlatLayout ??= new Dictionary<string, Point>(), title);
-			foreach (KeyValuePair<string, Dictionary<string, Point>> layout in from.PerClientLayout ?? new Dictionary<string, Dictionary<string, Point>>())
-			{
-				if ((layout.Value != null) && layout.Value.TryGetValue(title, out Point place))
-				{
-					this.PerClientLayout ??= new Dictionary<string, Dictionary<string, Point>>();
-					if (!this.PerClientLayout.TryGetValue(layout.Key, out Dictionary<string, Point> own) || (own == null))
-					{
-						own = new Dictionary<string, Point>();
-						this.PerClientLayout[layout.Key] = own;
-					}
-
-					own[title] = place;
-				}
-			}
+			ClientKeyRemove.TakeNested(from.PerClientLayout, this.PerClientLayout ??= new Dictionary<string, Dictionary<string, Point>>(), title);
 
 			ThumbnailConfiguration.Take(from.PerClientActiveClientHighlightColor, this.PerClientActiveClientHighlightColor ??= new Dictionary<string, Color>(), title);
 			ThumbnailConfiguration.Take(from.PerClientPreventPreviewColor, this.PerClientPreventPreviewColor ??= new Dictionary<string, Color>(), title);

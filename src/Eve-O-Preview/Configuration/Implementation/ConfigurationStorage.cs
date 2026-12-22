@@ -370,6 +370,17 @@ namespace EveOPreview.Configuration.Implementation
 		{
 			string filename = this.GetProfilePath(this._activeProfileName);
 			ProfileFileState state = this._activeProfileUnreadableAtStart ? ProfileFileState.Same : this.CheckProfileFile();
+			// An edit the watcher did not report (it broke, or its folder was renamed away) would hold every save from here on
+			if (state == ProfileFileState.Edited)
+			{
+				Timer timer = _debounceTimer;
+				FileSystemWatcher watcher = _watcher;
+				if (this.RereadUnappliedEdit(timer))
+				{
+					this._uiThread.Post(() => this.ReplaceWatcher(watcher, timer));
+				}
+			}
+
 			if (this._activeProfileUnreadableAtStart || (state != ProfileFileState.Same))
 			{
 				// A held save says so once, until a save goes through again
@@ -391,6 +402,8 @@ namespace EveOPreview.Configuration.Implementation
 			}
 
 			this._saveSkipLogged = false;
+			// The file is ours again: the same broken text put back later is a new edit
+			this._rejectedHash = null;
 			this.CancelSaveRetry();
 			if (!force && !this.IsDirty())
 			{
@@ -893,6 +906,7 @@ namespace EveOPreview.Configuration.Implementation
 		public void Dispose()
 		{
 			this.CancelSaveRetry();
+			this._watcherRetryTimer?.Dispose();
 			_watcher?.Dispose();
 			_debounceTimer?.Dispose();
 			_debounceTimer = null; // a reload still queued for the window thread is dropped
