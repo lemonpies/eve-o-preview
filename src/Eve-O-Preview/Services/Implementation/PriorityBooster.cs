@@ -1,8 +1,10 @@
 using EveOPreview.UI.Hotkeys;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Diagnostics;
 using System.Globalization;
+using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
 using System.Threading;
@@ -162,8 +164,9 @@ namespace EveOPreview.Services
 						}
 					}
 				}
-				// Process exited or access denied during priority/affinity application: log and continue
-				catch (Exception ex)
+				// A process that exited, or a process call Windows refused, while the classes were applied: logged, and the next
+				// update is applied as usual
+				catch (Exception ex) when (ex is Win32Exception || ex is InvalidOperationException)
 				{
 					Log.Write(Now() + ",,,,," + CsvLog.Quote("error: " + ex.Message));
 				}
@@ -219,9 +222,9 @@ namespace EveOPreview.Services
 			}
 			// A failed read of the process list during the startup prune: log and continue. The ledger reports its own file
 			// failures (PriorityLedger.Log) and doesn't throw them. By the exception's type only: a message can name a folder
-			catch (Exception ex)
+			catch (Exception ex) when (ex is Win32Exception || ex is InvalidOperationException)
 			{
-				Log.Write(Now() + ",,,,," + CsvLog.Quote("ledger prune error: " + ex.GetType().Name));
+				Log.Write(Now() + ",,,,," + CsvLog.Quote("ledger prune error: "+ ex.GetType().Name));
 			}
 		}
 
@@ -525,7 +528,7 @@ namespace EveOPreview.Services
 						{
 							this.Set(entry.Key, entry.Value, Role.None, false);
 						}
-						catch
+						catch (Exception ex) when (ex is Win32Exception || ex is InvalidOperationException)
 						{
 							// A process call failing for one client (it exited, or its handle is refused) must not stop the others being put back at exit
 						}
@@ -538,7 +541,7 @@ namespace EveOPreview.Services
 				{
 					this._ledger.Save();
 				}
-				catch
+				catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
 				{
 					// A ledger file write failing at exit (file I/O) leaves the old rows, which the next run adopts
 				}
@@ -556,8 +559,9 @@ namespace EveOPreview.Services
 
 				return !string.IsNullOrEmpty(processName) && Implementation.ProcessMonitor.IsEveProcessName(processName);
 			}
-			// Process exited or PID no longer valid: treat as non-EVE client
-			catch
+			// No process has this pid any more (ArgumentException), it exited before its name was read, or Windows refused the
+			// read: treat as a non-EVE client
+			catch (Exception ex) when (ex is ArgumentException || ex is InvalidOperationException || ex is Win32Exception)
 			{
 				return false;
 			}

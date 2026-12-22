@@ -15,12 +15,11 @@ namespace EveOPreview.Configuration.Import
 		CycleGroupMember,
 		CycleGroupForwardKeys,
 		CycleGroupBackwardKeys,
-		CycleGroupOption,
 		CharacterSetting
 	}
 
 	// One imported value in the readable summary. Owner is the settings section name (Setting), the cycle group's name or
-	// the character's name; Label is the setting's shown name (Setting, CharacterSetting), the option's key (CycleGroupOption) or the member's name
+	// the character's name; Label is the setting's shown name (Setting, CharacterSetting), the hotkey list's name or the member's name
 	public sealed class ProfileImportSummaryItem
 	{
 		public ProfileImportSummaryItem(ProfileImportSummaryRole role, ProfileImportSection section, string owner, string label, string oldValue, string newValue)
@@ -48,7 +47,7 @@ namespace EveOPreview.Configuration.Import
 	{
 		private static readonly TimeSpan RegexTimeout = TimeSpan.FromMilliseconds(250);
 		private static readonly Regex GroupMemberKey = new Regex(@"^(?<group>.+)\.ClientsOrder\[(?<client>.+)\]$", RegexOptions.Compiled, RegexTimeout);
-		private static readonly Regex GroupPartKey = new Regex(@"^(?<group>.+)\.(?<part>ForwardHotkeys|BackwardHotkeys|includeNotLoggedIn|noLoop)(\[(?<raw>.+)\])?$", RegexOptions.Compiled, RegexTimeout);
+		private static readonly Regex GroupPartKey = new Regex(@"^(?<group>.+)\.(?<part>ForwardHotkeys|BackwardHotkeys)(\[(?<raw>.+)\])?$", RegexOptions.Compiled, RegexTimeout);
 		private static readonly Regex GroupKey = new Regex(@"^CycleGroups\[(?<group>.+)\]$", RegexOptions.Compiled, RegexTimeout);
 		private static readonly Regex CharacterKey = new Regex(@"^(?<setting>[^\[\]]+)\[(?<client>[^\]]+)\]", RegexOptions.Compiled, RegexTimeout);
 		private static readonly Regex WordBreak = new Regex(@"(?<=[a-z0-9])(?=[A-Z])|[_/.]+", RegexOptions.Compiled, RegexTimeout);
@@ -68,7 +67,7 @@ namespace EveOPreview.Configuration.Import
 		public IEnumerable<ProfileImportSummaryItem> Settings => this.Items.Where(i => i.Role == ProfileImportSummaryRole.Setting);
 
 		public IEnumerable<IGrouping<string, ProfileImportSummaryItem>> CycleGroups =>
-			this.Items.Where(i => i.Role >= ProfileImportSummaryRole.CycleGroup && i.Role <= ProfileImportSummaryRole.CycleGroupOption)
+			this.Items.Where(i => i.Role >= ProfileImportSummaryRole.CycleGroup && i.Role <= ProfileImportSummaryRole.CycleGroupBackwardKeys)
 				.GroupBy(i => i.Owner);
 
 		public IEnumerable<IGrouping<string, ProfileImportSummaryItem>> Characters =>
@@ -103,7 +102,7 @@ namespace EveOPreview.Configuration.Import
 				}
 
 				ProfileImportSummaryItem item = Classify(entry, settingName);
-				if (item == null || (groupsFromConfig && item.Role >= ProfileImportSummaryRole.CycleGroup && item.Role <= ProfileImportSummaryRole.CycleGroupOption))
+				if (item == null || (groupsFromConfig && item.Role >= ProfileImportSummaryRole.CycleGroup && item.Role <= ProfileImportSummaryRole.CycleGroupBackwardKeys))
 				{
 					continue;
 				}
@@ -185,6 +184,28 @@ namespace EveOPreview.Configuration.Import
 		private static ProfileImportSummaryItem Classify(ProfileImportEntry entry, Func<string, string> settingName)
 		{
 			string key = entry.Key ?? "";
+			try
+			{
+				return ClassifyKey(entry, key, settingName);
+			}
+			// A very long key in a crafted import file can make a pattern backtrack past RegexTimeout on the UI thread: the
+			// entry is listed as a setting under its key as written, and the import goes on
+			catch (RegexMatchTimeoutException)
+			{
+				return new ProfileImportSummaryItem(ProfileImportSummaryRole.Setting, entry.Section, entry.Section.ToString(), key,
+					entry.Kind == ImportEntryKind.Changed ? entry.OldValue : null, entry.NewValue);
+			}
+		}
+
+		// "PerClientLabels[name]": a setting's own entry, where the name in the brackets must not be read as a cycle group's part
+		private static bool IsSettingEntry(string key)
+		{
+			int bracket = key.IndexOf('[');
+			return bracket > 0 && ProfileImportSections.TryGetSection(key.Substring(0, bracket), out _);
+		}
+
+		private static ProfileImportSummaryItem ClassifyKey(ProfileImportEntry entry, string key, Func<string, string> settingName)
+		{
 			string oldValue = entry.Kind == ImportEntryKind.Changed ? entry.OldValue : null;
 			Match m = GroupKey.Match(key);
 			if (m.Success)
@@ -192,13 +213,14 @@ namespace EveOPreview.Configuration.Import
 				return new ProfileImportSummaryItem(ProfileImportSummaryRole.CycleGroup, entry.Section, m.Groups["group"].Value, m.Groups["group"].Value, oldValue, entry.NewValue);
 			}
 
-			m = GroupMemberKey.Match(key);
+			bool isSettingEntry = IsSettingEntry(key);
+			m = isSettingEntry ? Match.Empty : GroupMemberKey.Match(key);
 			if (m.Success)
 			{
 				return new ProfileImportSummaryItem(ProfileImportSummaryRole.CycleGroupMember, entry.Section, m.Groups["group"].Value, m.Groups["client"].Value, oldValue, entry.NewValue);
 			}
 
-			m = GroupPartKey.Match(key);
+			m = isSettingEntry ? Match.Empty : GroupPartKey.Match(key);
 			if (m.Success)
 			{
 				string part = m.Groups["part"].Value;
@@ -208,8 +230,7 @@ namespace EveOPreview.Configuration.Import
 				}
 
 				ProfileImportSummaryRole role = part == "ForwardHotkeys" ? ProfileImportSummaryRole.CycleGroupForwardKeys
-					: part == "BackwardHotkeys" ? ProfileImportSummaryRole.CycleGroupBackwardKeys
-					: ProfileImportSummaryRole.CycleGroupOption;
+					: ProfileImportSummaryRole.CycleGroupBackwardKeys;
 				return new ProfileImportSummaryItem(role, entry.Section, m.Groups["group"].Value, part, oldValue, entry.NewValue);
 			}
 

@@ -88,34 +88,26 @@ namespace EveOPreview.Services
 
 		private void WriteNoCycleTargetNote(Dictionary<string, int> cycleOrder, bool isForwards)
 		{
-			try
-			{
-				string group = this.GroupNameOf(cycleOrder);
-				IntPtr front = this._activeClient.Handle;
-				List<IThumbnailView> members = (cycleOrder == null) ? new List<IThumbnailView>()
-					: this._thumbnailViews.Values.Where(view => this.CycleKeyContains(cycleOrder, (view.Id, view.Title))).ToList();
-				int others = members.Count(view => view.Id != front);
-				int othersLeftOut = members.Count(view => (view.Id != front) && view.IsExcludedFromCycleGroup);
-				int othersLoggedOff = members.Count(view => (view.Id != front) && !view.IsExcludedFromCycleGroup && view.IsLoggedOff);
-				IThumbnailView frontView = this.GetActiveClient();
-				string text = $"no other client to go to: group {group} {(isForwards ? "forward" : "backward")}, in front {this._activeClient.Title}"
-					+ $" (member {(members.Any(view => view.Id == front) ? "yes" : "no")}, left out {((frontView?.IsExcludedFromCycleGroup ?? false) ? "yes" : "no")}),"
-					+ $" clients {this._thumbnailViews.Count}, other members {others}, of them left out {othersLeftOut}, logged off {othersLoggedOff},"
-					+ $" vanished {this._vanishedViews.Count}, keep place {(this._cycleGroupsByOrder.TryGetValue(cycleOrder ?? new Dictionary<string, int>(), out CycleGroupConfiguration keep) && keep.KeepPlace ? "on" : "off")}";
-				CycleLog.Write(this._clock.Now.ToString("HH:mm:ss.fff") + ",note," + CycleLog.Quote(text));
+			string group = this.GroupNameOf(cycleOrder);
+			IntPtr front = this._activeClient.Handle;
+			List<IThumbnailView> members = (cycleOrder == null) ? new List<IThumbnailView>()
+				: this._thumbnailViews.Values.Where(view => this.CycleKeyContains(cycleOrder, (view.Id, view.Title))).ToList();
+			int others = members.Count(view => view.Id != front);
+			int othersLeftOut = members.Count(view => (view.Id != front) && view.IsExcludedFromCycleGroup);
+			int othersLoggedOff = members.Count(view => (view.Id != front) && !view.IsExcludedFromCycleGroup && view.IsLoggedOff);
+			IThumbnailView frontView = this.GetActiveClient();
+			string text = $"no other client to go to: group {group} {(isForwards ? "forward" : "backward")}, in front {this._activeClient.Title}"
+				+ $" (member {(members.Any(view => view.Id == front) ? "yes" : "no")}, left out {((frontView?.IsExcludedFromCycleGroup ?? false) ? "yes" : "no")}),"
+				+ $" clients {this._thumbnailViews.Count}, other members {others}, of them left out {othersLeftOut}, logged off {othersLoggedOff},"
+				+ $" vanished {this._vanishedViews.Count}, keep place {(this._cycleGroupsByOrder.TryGetValue(cycleOrder ?? new Dictionary<string, int>(), out CycleGroupConfiguration keep) && keep.KeepPlace ? "on" : "off")}";
+			CycleLog.Write(this._clock.Now.ToString("HH:mm:ss.fff") + ",note," + CycleLog.Quote(text));
 
-				frontView?.FlashBorder();
+			frontView?.FlashBorder();
 
-				// Open members left out of the cycle and nothing else to go to: the user is told once (see CycleExclusionNotice)
-				if (this._cycleExclusionNotice.Evaluate(group, false, members.Where(view => view.IsExcludedFromCycleGroup).Select(view => view.Title)))
-				{
-					this._mediator.Publish(new CycleGroupAllExcluded(group)).GetAwaiter().GetResult();
-				}
-			}
-			// Cycle note formatting or exclusion evaluation failure: log to cycle log and continue
-			catch (Exception ex)
+			// Open members left out of the cycle and nothing else to go to: the user is told once (see CycleExclusionNotice)
+			if (this._cycleExclusionNotice.Evaluate(group, false, members.Where(view => view.IsExcludedFromCycleGroup).Select(view => view.Title)))
 			{
-				CycleLog.Write(this._clock.Now.ToString("HH:mm:ss.fff") + ",error," + CycleLog.Quote(ex.Message));
+				this._mediator.Publish(new CycleGroupAllExcluded(group)).GetAwaiter().GetResult();
 			}
 		}
 
@@ -168,17 +160,7 @@ namespace EveOPreview.Services
 			if (this._cycleWaitingForMouseRelease)
 			{
 				this._waitPresses++;
-				string droppedTarget = "";
-				try
-				{
-					droppedTarget = this.FindNextClient(cycleOrder, isForwards, this._activeClient)?.Client.Value.Title ?? "";
-				}
-				// A throw while naming the dropped press's target: logged to the cycle log, so the dropped line is still
-				// written and the throw doesn't reach the UI message loop on every press during the wait
-				catch (Exception ex)
-				{
-					CycleLog.Write(this._clock.Now.ToString("HH:mm:ss.fff") + ",error," + CycleLog.Quote(ex.Message));
-				}
+				string droppedTarget = this.FindNextClient(cycleOrder, isForwards, this._activeClient)?.Client.Value.Title ?? "";
 				ThumbnailManager.WriteCycleLog(press, null, "", this._waitPresses, this._activeClient.Title, "", "", "", "dropped", queuedMs, null, droppedTarget);
 				return;
 			}
@@ -226,11 +208,6 @@ namespace EveOPreview.Services
 
 				ThumbnailManager.WriteCycleLog(press, switchTime, timedOut ? "1" : "0", this._waitPresses,
 					from, this._activeClient.Title, foreground, this._lastStackMove, "switched", this._waitQueuedMs, switchMs, this._lastCycleTarget);
-			}
-			// Cycle logging or post-switch accounting failure: log to cycle log and ensure waiting state cleared
-			catch (Exception ex)
-			{
-				CycleLog.Write(this._clock.Now.ToString("HH:mm:ss.fff") + ",error," + CycleLog.Quote(ex.Message));
 			}
 			finally
 			{
