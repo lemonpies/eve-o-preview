@@ -83,7 +83,7 @@ namespace EveOPreview.View
 
 		private static void DrawPicture(Graphics g, Rectangle cell, Image picture, double fade, Color fadeTarget)
 		{
-			int inset = (fade > 0.0) ? Math.Min(cell.Width / 4, Math.Max(PictureMinInset, cell.Width / 8)) : Math.Max(PictureMinInset, cell.Width / 8);
+			int inset = Math.Max(PictureMinInset, cell.Width / 8);
 			Rectangle inner = Rectangle.Inflate(cell, -inset, -inset);
 			if ((inner.Width <= 0) || (inner.Height <= 0))
 			{

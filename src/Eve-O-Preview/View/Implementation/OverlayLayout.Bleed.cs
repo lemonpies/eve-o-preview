@@ -182,6 +182,18 @@ namespace EveOPreview.View
 			return low + ((1.0 - low) * (1.0 - Math.Cos(2.0 * Math.PI * phase)) / 2.0);
 		}
 
+		// The share of its look a pulsing status symbol shows at its dimmest (the mock-up's 30 %)
+		public const double SymbolPulseLowLevel = 0.30;
+
+		// A pulsing status symbol's fade at a time (milliseconds of a steady clock), in [0, 1 - SymbolPulseLowLevel]: 0 (all of its look) at
+		// the start of each period, down to the dimmest at its middle and back, smoothly (a cosine), over the glow's period. The symbol keeps its size
+		public static double SymbolPulseFade(long milliseconds)
+		{
+			long period = GameLogLayout.GlowPulsePeriodMilliseconds;
+			double phase = (double)(((milliseconds % period) + period) % period) / period;
+			return (1.0 - OverlayLayout.SymbolPulseLowLevel) * (1.0 - Math.Cos(2.0 * Math.PI * phase)) / 2.0;
+		}
+
 		// The window's constant alpha (UpdateLayeredWindow's SourceConstantAlpha): the pulse's level (1 for B) times the opacity the overlay
 		// has from the preview's opacity setting (ThumbnailView.SetOpacity), so the glow fades with the preview as the dither did
 		public static byte GlowConstantAlpha(double level, double opacity)

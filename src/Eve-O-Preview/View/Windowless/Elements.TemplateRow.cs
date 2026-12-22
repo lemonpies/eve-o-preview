@@ -21,6 +21,7 @@ namespace EveOPreview.View.Windowless
 		private readonly string _language;
 		private readonly List<(Element Part, RowTemplatePart Data)> _parts = new List<(Element Part, RowTemplatePart Data)>();
 		private int _variant;
+		private float? _ownViewRowWidth;
 
 		// The text the variant gave the row (its drawn row's own text), so a text the page set since is told from it
 		private string _variantText = string.Empty;
@@ -64,6 +65,21 @@ namespace EveOPreview.View.Windowless
 
 		/// <summary>The row's parts, in the template's order (those its variant doesn't draw hidden).</summary>
 		public IReadOnlyList<Element> Parts => this._parts.Select(p => p.Part).ToList();
+
+		/// <summary>
+		/// The width the page's own view draws its rows at, where the row's drawn row comes from a view of another size (the Status markers
+		/// tab's 1280 x 800 stand-in for the rows its own view leaves out): a text grows by the row's width beyond this, not beyond the
+		/// other view's, so a name is as wide as the rows drawn in the page's own view give theirs. Null: the drawn row's own width
+		/// </summary>
+		public float? OwnViewRowWidth
+		{
+			get => this._ownViewRowWidth;
+			set
+			{
+				this._ownViewRowWidth = value;
+				this.BoundsChanged();
+			}
+		}
 
 		/// <summary>The variant the row is drawn as: the parts it shows, its height and its own text are that variant's drawn row's (a text the page set stays).</summary>
 		public int Variant
@@ -133,7 +149,7 @@ namespace EveOPreview.View.Windowless
 				ElementData own = this._template.PartIn(template, this._variant);
 				ElementData row = own != null ? this._template.Variants[this._variant] : template.Row;
 				RectangleF drawn = row.Box;
-				float grown = this.Bounds.Width - drawn.Width;
+				float grown = this.Bounds.Width - (this._ownViewRowWidth ?? drawn.Width);
 				ElementData data = own ?? template.Data;
 				RectangleF box = data.Box;
 				float left = box.X - drawn.X;

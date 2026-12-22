@@ -392,7 +392,8 @@ namespace EveOPreview.View
 		{
 			this._bleedRefused ??= this.IsBleedRefusedHere;
 			return new MarkerStyle(this.GameLogIconPlace, this._config.GameLogIconSizePercent, this._statusLooks.For(this._config, this._bleedRefused),
-				ThumbnailLimits.SymbolCapOf(this._config.GameLogLimitSimultaneousSymbols, this._config.GameLogMaxSimultaneousSymbols));
+				ThumbnailLimits.SymbolCapOf(this._config.GameLogLimitSimultaneousSymbols, this._config.GameLogMaxSimultaneousSymbols),
+				this._config.GameLogStatusSymbolPulse);
 		}
 
 		// The character's own refused bleeds take theirs away; the Decloaked status bleeds through the Decloak effect
