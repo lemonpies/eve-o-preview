@@ -291,11 +291,7 @@ namespace EveOPreview.View.Windowless
 				inSection = row.IsBand ? 0 : inSection + 1;
 				string name = this._frame + "~" + row.Key;
 				ElementData copy = TableRows.CopyOf(template.Row, name, columns, y);
-				if (template.Badge != null)
-				{
-					TableRows.SwapBadge(copy, name, template.Badge);
-				}
-
+				TableRows.ApplyOwnParts(copy, name, template);
 				y += template.Row.Box.Height;
 				rows.Add(copy);
 				Made made = this.Make(row, template, copy, parent);
@@ -862,10 +858,12 @@ namespace EveOPreview.View.Windowless
 			// The text rows its cells draw (the statuses a row is painted by: TableRow.Statuses)
 			public HashSet<string> Draws;
 
-			// Another row's status badge this row's own replaces (WithOwnBadge), or null
+			// Another row's status badge this row's own replaces, and another row whose tag this one gets (WithOwnBadge), or null
 			public ElementData Badge;
+			public ElementData TagRow;
 
-			public string Id => this.Kind + "|" + this.Signature + "|" + this.View.Page + "/" + this.View.Name + "|" + this.Row.Name + (this.Badge == null ? string.Empty : "|" + this.Badge.Text.Key);
+			public string Id => this.Kind + "|" + this.Signature + "|" + this.View.Page + "/" + this.View.Name + "|" + this.Row.Name + (this.Badge == null ? string.Empty : "|" + this.Badge.Text.Key)
+				+ (this.TagRow == null ? string.Empty : "|tag:" + this.TagRow.Name);
 		}
 
 		private List<Template> _templates;

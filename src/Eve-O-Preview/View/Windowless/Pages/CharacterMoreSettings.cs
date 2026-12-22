@@ -35,12 +35,19 @@ namespace EveOPreview.View.Windowless.Pages
 	/// </summary>
 	internal sealed class CharacterMoreSettings
 	{
-		/// <summary>The status markers of the Status markers table, in its order (Disconnected to Nosferatu): names of GameLogFeature members.</summary>
+		/// <summary>
+		/// The status markers of the Status markers table, in its order: names of GameLogFeature members. The last three are those no drawn view
+		/// lists (CharactersMoreSettingsWindowWindow.FullView adds their rows)
+		/// </summary>
 		internal static readonly string[] StatusFeatures =
 		{
 			"Disconnected", "Decloak", "AutopilotArrived", "OutOfAmmo", "Invites", "Aggression", "BountyTicks", "IskCounter", "RattingIdle",
 			"WarpScramble", "WarpDisruption", "DidntWarp", "UnderFire", "NeutralizerOnYou", "NosferatuOnYou",
+			"EcmJammed", "FleetWarp", "FleetRegroup",
 		};
+
+		/// <summary>The status with a text and no marker (ISK counter): nothing bleeds for it, so its Status Bleeds box holds nothing.</summary>
+		internal const string NoBleedStatus = "IskCounter";
 
 		internal CharacterMoreSettings(string title, string name, bool application, bool online)
 		{
@@ -132,7 +139,7 @@ namespace EveOPreview.View.Windowless.Pages
 
 		/// <summary>How many of Custom Marker Settings' ticks are ticked (its "{0} hidden").</summary>
 		internal int Hidden => (this.HideName ? 1 : 0) + (this.HideSystemName ? 1 : 0) + (this.HideLabel ? 1 : 0) + (this.HideHighlight ? 1 : 0)
-			+ this.RefusedSymbols.Count(f => StatusFeatures.Contains(f)) + this.RefusedBleeds.Count(f => StatusFeatures.Contains(f));
+			+ this.RefusedSymbols.Count(f => StatusFeatures.Contains(f)) + this.RefusedBleeds.Count(f => f != NoBleedStatus && StatusFeatures.Contains(f));
 
 		/// <summary>Whether Reset all to defaults has something to reset (M12): Preview Mode, Custom Preview Settings, CPU Affinity or Custom Marker Settings hold a value.</summary>
 		internal bool Resettable => this.PreviewChoice != CharacterPreviewChoice.FollowGlobal || this.Overrides > 0 || (!this.Application && (this.Cores != null || this.Hidden > 0));
