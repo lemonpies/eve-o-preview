@@ -433,17 +433,16 @@ namespace EveOPreview.Configuration.Implementation
 
 					this._uiThread.Post(() => this.ConfigurationSaved?.Invoke());
 				}
-				// The profile file is locked by another process or this user can't write it: the stored state goes back and the disk file is inspected below
+				// The profile file is locked by another process or this user can't write it: the stored state goes back
 				catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
 				{
 					_currentConfiguration = previousConfiguration;
 
-					// Only this write failure says so to the window (the held saves above say "Saving paused"); the early returns below
-					// come after it
+					// Only this write failure says so to the window (the held saves above say "Saving paused")
 					string failed = this._activeProfileName;
 					this._uiThread.Post(() => this.RaiseSaveFailed(failed));
 
-					// One row for a streak of failures (the early return below skips the end of this catch, so the row is first)
+					// One row for a streak of failures
 					if (!this._saveFailureLogged)
 					{
 						this._saveFailureLogged = true;
