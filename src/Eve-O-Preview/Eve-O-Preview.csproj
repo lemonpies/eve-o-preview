@@ -30,6 +30,10 @@
   <PropertyGroup>
     <ApplicationIcon>original-icon.ico</ApplicationIcon>
   </PropertyGroup>
+  <!-- A publish folder per target, so a Windows and a Linux publish never overwrite each other; -o sets PublishDir itself and wins -->
+  <PropertyGroup Condition="'$(EVEOTARGET)' != ''">
+    <PublishDirName>publish\$(EVEOTARGET)</PublishDirName>
+  </PropertyGroup>
   <PropertyGroup>
     <StartupObject>EveOPreview.Program</StartupObject>
   </PropertyGroup>
@@ -58,6 +62,8 @@
     <None Update="EVE-O-Preview.locale">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
+    <!-- The licence goes out beside the exe (its terms ask for the notice with every copy) -->
+    <None Include="..\..\LICENSE" Link="LICENSE" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>
     <!-- The Dotlan button's system table, read by DotlanRegions under this name -->
