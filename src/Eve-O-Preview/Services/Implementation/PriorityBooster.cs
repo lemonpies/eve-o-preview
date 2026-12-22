@@ -36,8 +36,6 @@ namespace EveOPreview.Services
 		public enum Role { None, Next, Front }
 
 		private const int ERROR_ACCESS_DENIED = 5;
-		private const uint PROCESS_SET_INFORMATION = 0x0200;
-		private const uint PROCESS_QUERY_LIMITED_INFORMATION = 0x1000;
 		private const uint NORMAL_PRIORITY_CLASS = 0x20;
 		private const uint ABOVE_NORMAL_PRIORITY_CLASS = 0x8000;
 
@@ -193,7 +191,7 @@ namespace EveOPreview.Services
 						return false;
 					}
 
-					IntPtr handle = Kernel32NativeMethods.OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, false, (uint)pid);
+					IntPtr handle = Kernel32NativeMethods.OpenProcess(Kernel32NativeMethods.PROCESS_QUERY_LIMITED_INFORMATION, false, (uint)pid);
 					if (handle == IntPtr.Zero)
 					{
 						return false;
@@ -292,7 +290,7 @@ namespace EveOPreview.Services
 		// take it over only if the ledger records that pid with that start time, so it goes back to Normal when it is not wanted.
 		private void Adopt(int pid, ClientState client)
 		{
-			IntPtr handle = Kernel32NativeMethods.OpenProcess(PROCESS_SET_INFORMATION | PROCESS_QUERY_LIMITED_INFORMATION, false, (uint)pid);
+			IntPtr handle = Kernel32NativeMethods.OpenProcess(Kernel32NativeMethods.PROCESS_SET_INFORMATION | Kernel32NativeMethods.PROCESS_QUERY_LIMITED_INFORMATION, false, (uint)pid);
 			if (handle == IntPtr.Zero)
 			{
 				return;
@@ -382,7 +380,7 @@ namespace EveOPreview.Services
 
 			// The row's time: when the change began, not when the row is written (the ledger file is saved in between)
 			string time = Now();
-			IntPtr handle = Kernel32NativeMethods.OpenProcess(PROCESS_SET_INFORMATION | PROCESS_QUERY_LIMITED_INFORMATION, false, (uint)pid);
+			IntPtr handle = Kernel32NativeMethods.OpenProcess(Kernel32NativeMethods.PROCESS_SET_INFORMATION | Kernel32NativeMethods.PROCESS_QUERY_LIMITED_INFORMATION, false, (uint)pid);
 			if (handle == IntPtr.Zero)
 			{
 				int error = Marshal.GetLastWin32Error();
@@ -529,7 +527,7 @@ namespace EveOPreview.Services
 						}
 						catch
 						{
-							// Best effort while shutting down
+							// A process call failing for one client (it exited, or its handle is refused) must not stop the others being put back at exit
 						}
 					}
 				}
@@ -542,7 +540,7 @@ namespace EveOPreview.Services
 				}
 				catch
 				{
-					// Best effort while shutting down
+					// A ledger file write failing at exit (file I/O) leaves the old rows, which the next run adopts
 				}
 			}
 		}

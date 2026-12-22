@@ -33,7 +33,7 @@ namespace EveOPreview
 				return;
 			}
 
-			if (serviceType.IsInterface && serviceType.IsGenericType)
+			if (serviceType.IsGenericType)
 			{
 				this._container.RegisterAssembly(container, (st, it) => st.IsConstructedGenericType && st.GetGenericTypeDefinition() == serviceType);
 			}

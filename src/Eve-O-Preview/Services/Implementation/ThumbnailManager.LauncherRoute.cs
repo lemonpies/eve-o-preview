@@ -26,7 +26,7 @@ namespace EveOPreview.Services
 		// Windows whose launch names a character that another window let go of (it closed): named again at the next
 		// TickLaunchRoute, which has the lists of added and removed previews
 		private readonly HashSet<long> _launchRenamePending = new HashSet<long>();
-		// The ESI lookup of the names of characters known by id only (the player's own setting, off by default); null while the route is off
+		// The ESI lookup of the names of characters known by id only (allowed while the game log features are, an opt-out); null while the route is off
 		private CharacterNameLookupScheduler _nameLookup;
 		private int _nameLookupRevision;
 		// The one-time read of the launcher's older log files; null when it is done, or while the route is off

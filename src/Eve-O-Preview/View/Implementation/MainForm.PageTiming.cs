@@ -94,10 +94,6 @@ namespace EveOPreview.View
 		private PaintEventHandler _pageTimingPaintHandler;
 		private EventHandler _pageTimingIdleHandler;
 
-		// The test seam: a window that is not shown paints nothing, so its row is written at once; a test that stands in for the paint sets this and
-		// raises the paint and the idle itself
-		internal bool PageTimingAssumeShown { get; set; }
-
 		// The window's own handling of a DPI change (the move to a monitor of another scale) is the base class's, which rescales the window and
 		// its controls; the row says how long that took and how long until the window painted again
 		protected override void OnDpiChanged(DpiChangedEventArgs e)
@@ -179,7 +175,7 @@ namespace EveOPreview.View
 
 		private bool PageTimingPaintExpected()
 		{
-			return this.PageTimingAssumeShown || (this.IsHandleCreated && this.Visible && (this.WindowState != FormWindowState.Minimized));
+			return (this.IsHandleCreated && this.Visible && (this.WindowState != FormWindowState.Minimized));
 		}
 
 		// A shown window paints again after the change: the row waits for the window's first Paint and for the idle after it. A window that is

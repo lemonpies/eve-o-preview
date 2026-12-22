@@ -18,7 +18,6 @@ namespace EveOPreview.UI.Hotkeys
 	public sealed class MouseReleaseGate : IDisposable
 	{
 
-
 		private const int VK_LBUTTON = 0x01;
 		private const int VK_RBUTTON = 0x02;
 		// How often the poller looks at the buttons. At 16 ms, idle wakeups drop from ~250/s to ~62/s.

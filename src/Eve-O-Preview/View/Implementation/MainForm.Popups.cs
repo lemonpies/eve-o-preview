@@ -86,13 +86,6 @@ namespace EveOPreview.View
 			}
 		}
 
-		// Test seam: says whether the files and logs window counts as shown (null: its handle is created and it is visible). The window is
-		// never shown in a test
-		internal Func<Form, bool> FilesWindowShownCheck = null;
-
-		// Test seam: takes the place of ShowDialog, with the dialog and the window it was to open over. null: ShowDialog
-		internal Func<DialogBase, Form, DialogResult> ModalDialogSeam = null;
-
 		// The modal window a dialog (not that window itself) is to open over while one is up, else null: a row's More settings window (its
 		// colour and font pickers open over it), the Add character window, the Add application window (its Remove application? and first
 		// entry questions open over it), the Import cycle groups window while it is open (Scan Launcher's game log question opens over it),
@@ -123,7 +116,7 @@ namespace EveOPreview.View
 
 			Form files = this._filesAndLogsWindow?.Dialog;
 			return ((files != null) && !files.IsDisposed && !ReferenceEquals(files, dialog)
-				&& ((this.FilesWindowShownCheck != null) ? this.FilesWindowShownCheck(files) : (files.IsHandleCreated && files.Visible))) ? files : null;
+				&& files.IsHandleCreated && files.Visible) ? files : null;
 		}
 
 		// Shows a DialogBase modally, tracking it while open so CloseOpenPopups can cancel and close it when the main window closes
@@ -144,7 +137,7 @@ namespace EveOPreview.View
 			try
 			{
 				Form parent = owner ?? this.ModalWindowToOpenOver(dialog) ?? this;
-				return (this.ModalDialogSeam != null) ? this.ModalDialogSeam(dialog, parent) : dialog.ShowDialog(parent);
+				return dialog.ShowDialog(parent);
 			}
 			finally
 			{

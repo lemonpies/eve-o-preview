@@ -113,17 +113,10 @@ namespace EveOPreview.View
 			}
 		}
 
-		internal static bool? ForceNeedsDarkThemeFallback { get; set; }
-
 		// True when native WinForms dark mode does not theme controls (Windows 10, and Wine: the Linux build).
 		// Never runs on Windows 11 (build >= 22000), where native dark mode themes controls properly.
 		internal static bool NeedsDarkThemeFallback()
 		{
-			if (ForceNeedsDarkThemeFallback.HasValue)
-			{
-				return ForceNeedsDarkThemeFallback.Value;
-			}
-
 #if LINUX
 			return true;
 #else

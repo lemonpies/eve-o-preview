@@ -14,9 +14,6 @@ namespace EveOPreview.View
 		/// <summary>How long the window may stay invisible before it is shown anyway.</summary>
 		internal const int DefaultCapMs = 1000;
 
-		/// <summary>The cap in milliseconds. A field for a test to set (read when the gate begins).</summary>
-		internal int CapMs = FirstShowGate.DefaultCapMs;
-
 		private readonly Form _form;
 		private Timer _capTimer;
 		private double _opacity;
@@ -32,16 +29,12 @@ namespace EveOPreview.View
 		/// <summary>True once the window was given back its opacity (by the idle, the cap or a test).</summary>
 		internal bool Revealed { get; private set; }
 
-		/// <summary>Set by a test: told every value a form's SetVisibleCore passes to <see cref="OnSetVisible"/>, so the forms' wiring can be tested without showing one.</summary>
-		internal Action<bool> VisibleSeen = null;
-
 		/// <summary>
 		/// What a form's SetVisibleCore does: the first time the window becomes visible it goes invisible, its handle is created and it is laid out,
 		/// and only then is the base call made (<paramref name="setVisibleBase"/>), which creates the controls' handles and shows the window.
 		/// </summary>
 		internal void OnSetVisible(bool value, Action<bool> setVisibleBase)
 		{
-			this.VisibleSeen?.Invoke(value);
 			if (value)
 			{
 				this.Begin();
@@ -80,7 +73,7 @@ namespace EveOPreview.View
 			this._form.Opacity = 0;
 			Application.Idle += this.OnIdle;
 			this._form.Disposed += this.OnDisposed;
-			this._capTimer = new Timer { Interval = Math.Max(1, this.CapMs) };
+			this._capTimer = new Timer { Interval = FirstShowGate.DefaultCapMs };
 			this._capTimer.Tick += this.OnCap;
 			this._capTimer.Start();
 		}

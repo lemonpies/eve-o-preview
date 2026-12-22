@@ -23,10 +23,7 @@ namespace EveOPreview.View
 		public const int DefaultWindowHeight = CompactWindowHeight;
 
 		// Spacing (logical pixels, scaled by DPI at runtime)
-		public const int GroupGap = 8;
-		public const int CardInnerPadding = 8;
 		public const int RowGap = 2;
-		public const int CardHeaderPadTop = 4;
 
 		public static readonly UiPalette DarkPalette = new UiPalette
 		{
@@ -166,13 +163,5 @@ namespace EveOPreview.View
 		public Color HeaderMutedText { get; init; }
 		public Color GridHeaderBack { get; init; }
 		public Color GridSelectionBack { get; init; }
-
-		private SolidBrush _cardBackBrush;
-		private Pen _cardBorderPen;
-		private SolidBrush _pageBackBrush;
-
-		public SolidBrush CardBackBrush => this._cardBackBrush ??= new SolidBrush(this.CardBack);
-		public Pen CardBorderPen => this._cardBorderPen ??= new Pen(this.CardBorder, 1f);
-		public SolidBrush PageBackBrush => this._pageBackBrush ??= new SolidBrush(this.PageBack);
 	}
 }

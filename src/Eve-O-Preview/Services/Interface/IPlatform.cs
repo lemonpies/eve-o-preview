@@ -45,8 +45,8 @@ namespace EveOPreview.Services
 		// start time. Nothing is opened or asked until the route is on
 		ILauncherLogSource LauncherLog { get; }
 		IProcessStartTimeSource ProcessStartTimes { get; }
-		// The ESI name lookup (stage B, off by default): the only thing that goes over the internet, character ids only. Nothing is
-		// sent until the player turns the lookup on
+		// The ESI name lookup (stage B; no switch of its own, it follows the game log features, an opt-out): the only thing that goes over the internet, character ids only.
+		// Nothing is sent while the player has switched the game log features off
 		ICharacterNameLookup CharacterNameLookup { get; }
 		// Read-only icon lookup on another program's window (never EVE), on demand; returns an owned Bitmap copy or null
 		Bitmap TryReadWindowIcon(IntPtr window, int processId, string programName, Func<int, bool> isKnownEveClient = null);

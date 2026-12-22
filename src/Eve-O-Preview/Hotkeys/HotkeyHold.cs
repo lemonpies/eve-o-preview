@@ -34,8 +34,6 @@ namespace EveOPreview.UI.Hotkeys
 		private const int CLASS_NAME_CHARS = 64;
 		private const HotkeyDisableMode WINDOW_MODES = HotkeyDisableMode.CaretDisable | HotkeyDisableMode.ContextualDisable;
 
-
-
 		private static readonly CsvLog Log = new CsvLog(DiagnosticLogs.Hotkeys,"time,hotkeys,why,typing_check,outside_check,in_front", "HotkeyLog");
 
 		// A hotkey left unregistered, such as a profile hotkey (MainFormPresenter.SyncProfileHotkeys): hotkeys is

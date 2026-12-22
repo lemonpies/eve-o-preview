@@ -56,16 +56,14 @@ namespace EveOPreview.Configuration.Import
 		private static readonly HashSet<string> InvertedSettings = new HashSet<string>(StringComparer.Ordinal) { "PerClientHideName", "HideLoginClientThumbnail" };
 		private static readonly ThumbnailConfiguration Defaults = new ThumbnailConfiguration();
 
-		private ProfileImportReportSummary(IReadOnlyList<ProfileImportSummaryItem> items, int droppedCount, IReadOnlyList<ProfileImportSection> switchedOff)
+		private ProfileImportReportSummary(IReadOnlyList<ProfileImportSummaryItem> items, int droppedCount)
 		{
 			this.Items = items;
 			this.DroppedCount = droppedCount;
-			this.SwitchedOffSections = switchedOff;
 		}
 
 		public IReadOnlyList<ProfileImportSummaryItem> Items { get; }
 		public int DroppedCount { get; }
-		public IReadOnlyList<ProfileImportSection> SwitchedOffSections { get; }
 
 		public IEnumerable<ProfileImportSummaryItem> Settings => this.Items.Where(i => i.Role == ProfileImportSummaryRole.Setting);
 
@@ -114,12 +112,7 @@ namespace EveOPreview.Configuration.Import
 			}
 
 			items.AddRange(groupItems);
-			// The Permissions section counts only for an import that brings app-wide answers: the preview has no switch for it otherwise
-			List<ProfileImportSection> switchedOff = enabledSections == null
-				? new List<ProfileImportSection>()
-				: Enum.GetValues(typeof(ProfileImportSection)).Cast<ProfileImportSection>()
-					.Where(s => !enabledSections.Contains(s) && (s != ProfileImportSection.Permissions || report.HasPermissions)).ToList();
-			return new ProfileImportReportSummary(items, report.DroppedCount, switchedOff);
+			return new ProfileImportReportSummary(items, report.DroppedCount);
 		}
 
 		private static IEnumerable<ProfileImportSummaryItem> GroupItems(CycleGroupConfiguration group)

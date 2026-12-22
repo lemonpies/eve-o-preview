@@ -10,8 +10,6 @@ namespace EveOPreview.Services.Implementation
 	// priority booster's. The creation time is a UTC FILETIME, the clock the launcher's log uses.
 	public sealed class ProcessStartTimeSource : IProcessStartTimeSource
 	{
-		private const uint PROCESS_QUERY_LIMITED_INFORMATION = 0x1000;
-
 		public bool TryGetStartTimeUtc(int processId, out DateTime startTimeUtc)
 		{
 			startTimeUtc = default;
@@ -20,7 +18,7 @@ namespace EveOPreview.Services.Implementation
 				return false;
 			}
 
-			IntPtr handle = Kernel32NativeMethods.OpenProcess(ProcessStartTimeSource.PROCESS_QUERY_LIMITED_INFORMATION, false, (uint)processId);
+			IntPtr handle = Kernel32NativeMethods.OpenProcess(Kernel32NativeMethods.PROCESS_QUERY_LIMITED_INFORMATION, false, (uint)processId);
 			if (handle == IntPtr.Zero)
 			{
 				return false;

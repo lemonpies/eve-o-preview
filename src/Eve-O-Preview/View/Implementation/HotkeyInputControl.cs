@@ -56,40 +56,6 @@ namespace EveOPreview.View
 		/// </summary>
 		internal event EventHandler MouseButtonRefused;
 
-		// The width in logical pixels a key box has in a dialog (FitToEmptyText widens it when its words need more)
-		internal const int DialogBoxWidth = 190;
-
-		// 0: the box keeps the width its owner gave it
-		private int _fitMinimumWidth;
-
-		// Gives the box minimumWidth, and more when the words of its empty state need it to show whole in the window's language. A box with
-		// a width of its own in a dialog asks for this once the dialog's texts are set; it fits again when its font changes (the dialog's
-		// font reaches it after its texts are set)
-		internal void FitToEmptyText(int minimumWidth)
-		{
-			this._fitMinimumWidth = minimumWidth;
-			this.FitWidth();
-		}
-
-		protected override void OnFontChanged(EventArgs e)
-		{
-			base.OnFontChanged(e);
-			this.FitWidth();
-		}
-
-		private void FitWidth()
-		{
-			if (this._fitMinimumWidth <= 0)
-			{
-				return;
-			}
-
-			int words = TextRenderer.MeasureText(
-				FormatHotkey(Keys.None), this.Font, new System.Drawing.Size(int.MaxValue, int.MaxValue),
-				TextFormatFlags.NoPrefix | TextFormatFlags.NoPadding | TextFormatFlags.SingleLine).Width;
-			this.Width = Math.Max(this._fitMinimumWidth, words + this.LogicalToDeviceUnits(10));
-		}
-
 		// Shows the hotkey again, in the window's language: an empty box is worded in it
 		public void RefreshText()
 		{

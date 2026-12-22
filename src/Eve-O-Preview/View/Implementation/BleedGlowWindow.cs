@@ -53,12 +53,10 @@ namespace EveOPreview.View
 		// The constant alpha the window has now: the pulse's level (all of it without the pulse) times the overlay's opacity
 		internal byte ConstantAlpha { get; private set; }
 
-		// Test seams: the picture (premultiplied, the window's size), how often this window made one (a picture another window shows
-		// already is taken, not made again), and how often each kind of update went out
+		// Test seams: the picture (premultiplied, the window's size), and how often this window made one (a picture another window shows
+		// already is taken, not made again)
 		internal Bitmap Picture => this._picture;
 		internal int PictureBuilds { get; private set; }
-		internal int PicturePushes { get; private set; }
-		internal int AlphaPushes { get; private set; }
 
 		// The window's extended styles, as it is created with them
 		internal int ExtendedStyle => this.CreateParams.ExStyle;
@@ -197,7 +195,6 @@ namespace EveOPreview.View
 				return;
 			}
 
-			this.PicturePushes++;
 			User32NativeMethods.UpdateGlowPicture(this.Handle, this._picture, this.Bounds, this.ConstantAlpha);
 		}
 
@@ -208,7 +205,6 @@ namespace EveOPreview.View
 				return;
 			}
 
-			this.AlphaPushes++;
 			User32NativeMethods.UpdateGlowAlpha(this.Handle, this.ConstantAlpha);
 		}
 

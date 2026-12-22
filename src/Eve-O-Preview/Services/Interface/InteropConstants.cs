@@ -9,23 +9,17 @@ namespace EveOPreview.Services
 
 		// Window Styles 
 		public const UInt32 WS_MINIMIZE = 0x20000000;
-		public const UInt32 WS_VISIBLE = 0x10000000;
-		public const UInt32 WS_MAXIMIZE = 0x1000000;
 		public const UInt32 WS_CAPTION = 0xC00000;
 		public const UInt32 WS_THICKFRAME = 0x40000;
 
 		// Extended Window Styles 
 		public const UInt32 WS_EX_TOPMOST = 0x0008;
 		public const UInt32 WS_EX_TOOLWINDOW = 0x0080;
-		public const UInt32 WS_EX_APPWINDOW = 0x40000;
 		public const UInt32 WS_EX_NOACTIVATE = 0x08000000;
 
-		public const int WM_SIZE = 5;
 		public const int WM_SYSCOMMAND = 0x0112;
 
 		public const int SC_MINIMIZE = 0xf020;
-
-		public const int SIZE_MINIMIZED = 1;
 
 		public const int WM_DWMCOMPOSITIONCHANGED = 0x031E;
 		public const int WM_MOUSEACTIVATE = 0x0021;

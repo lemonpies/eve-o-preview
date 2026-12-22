@@ -19,8 +19,6 @@ namespace EveOPreview.Services
 	{
 		private const int DWMWA_TRANSITIONS_FORCEDISABLED = 3;
 
-
-
 		private sealed class ClientState
 		{
 			public string Title;
@@ -196,7 +194,7 @@ namespace EveOPreview.Services
 					}
 					catch
 					{
-						// Best effort while shutting down
+						// A DWM call failing for one window (closed meanwhile) must not stop the other windows being put back at exit
 					}
 				}
 			}

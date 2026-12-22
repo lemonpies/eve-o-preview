@@ -245,14 +245,6 @@ namespace EveOPreview.Configuration.Implementation
 			form.Text = LocalizationExtensions.GetString($"{form.Name}", form.Text);
 		}
 
-		public static void ApplyLocalization(this ToolStripItem item, string path)
-		{
-			if (item is ToolStripMenuItem)
-			{
-				item.Text = GetString($"{path}.{item.Name}", item.Text);
-			}
-		}
-
 		public static string CurrentLanguage => _currentLanguage;
 
 		public static void SetLanguage(string languageCode)

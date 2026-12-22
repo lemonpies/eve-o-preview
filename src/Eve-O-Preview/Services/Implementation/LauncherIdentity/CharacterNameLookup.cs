@@ -21,7 +21,7 @@ namespace EveOPreview.Services.Implementation
 		public int? RetryAfterSeconds { get; set; }
 	}
 
-	// The only thing EVE-O sends over the internet (stage B, ESI name lookup; off by default): the character ids it learned from
+	// The only thing EVE-O sends over the internet (stage B, ESI name lookup; on while the game log features are allowed, an opt-out): the character ids it learned from
 	// the launcher's log, to ask CCP's public ESI for their names. Behind an interface so tests use a fake and never the network.
 	public interface ICharacterNameLookup
 	{
@@ -113,7 +113,7 @@ namespace EveOPreview.Services.Implementation
 	}
 
 	// Looks up the names of the characters the store knows by id only, at ESI, politely (stage B; the OK 2026-10-08):
-	// - only while the player's setting is on, only the tranquility tenant's ids, never an id that has a name, in one request of
+	// - only while the game log features are allowed, only the tranquility tenant's ids, never an id that has a name, in one request of
 	//   at most 1000 ids; an id ESI does not return (or says is invalid) is not asked again in this session;
 	// - at most one request per 30 s (batches after the first, and the first after the backfill, wait their turn);
 	// - off the UI thread (the ICharacterNameLookup), the answer applied to the store on the UI thread, where a name never
@@ -207,7 +207,7 @@ namespace EveOPreview.Services.Implementation
 			return TimeSpan.FromMinutes(Math.Min(minutes, CharacterNameLookupScheduler.MaxBackoff.TotalMinutes));
 		}
 
-		// Each refresh, on the UI thread: asks, if the setting is on and it is time and there are ids without names
+		// Each refresh, on the UI thread: asks, if the lookup is allowed and it is time and there are ids without names
 		public void Tick()
 		{
 			if (this._stopped || this._inFlight || !this._enabled())

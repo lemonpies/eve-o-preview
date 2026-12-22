@@ -24,7 +24,7 @@ namespace EveOPreview.Services
 		private const int WINDOW_SIZE_THRESHOLD = 10;
 		private const int DEFAULT_LOCATION_CHANGE_NOTIFICATION_DELAY = 2;
 		// The cores a core affinity mask can name: at most CoreAffinityMask.MAX_CORES, whatever the PC has
-		private int ProcessorCount = EveOPreview.Configuration.Implementation.CoreAffinityMask.UsableCores(Environment.ProcessorCount);
+		private readonly int ProcessorCount = EveOPreview.Configuration.Implementation.CoreAffinityMask.UsableCores(Environment.ProcessorCount);
 
 		private const string DEFAULT_CLIENT_TITLE = "EVE";
 		#endregion
