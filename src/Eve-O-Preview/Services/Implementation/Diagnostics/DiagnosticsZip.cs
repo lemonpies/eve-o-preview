@@ -72,6 +72,7 @@ namespace EveOPreview.Services.Diagnostics
 				settingsNotes.Add("Profile: as EVE-O saved it, with the character names in it.");
 			}
 
+			profile = DiagnosticsScrub.HideUserFolder(profile);
 			entries.Add(new DiagnosticsZipEntry(DiagnosticsZip.ProfileName, profileWhat, profile.Length, null, profile));
 
 			string settingsFile = Path.GetFileName(inputs.AppSettingsPath ?? string.Empty);
@@ -95,6 +96,7 @@ namespace EveOPreview.Services.Diagnostics
 					settingsNotes.Add("App settings: the lists of characters are left out.");
 				}
 
+				settings = DiagnosticsScrub.HideUserFolder(settings);
 				entries.Add(new DiagnosticsZipEntry(settingsFile, settingsWhat, settings.Length, null, settings));
 			}
 			else

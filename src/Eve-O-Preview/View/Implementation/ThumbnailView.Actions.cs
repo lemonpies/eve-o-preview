@@ -299,6 +299,12 @@ namespace EveOPreview.View
 			// timeout runs and with Lock preview positions on: a smaller or zoomed window must still show the whole
 			// client. Only the manager's notification (the size save) stays suppressed
 			this._isSizeChanged = true;
+			// At once, zoomed or not: a window smaller than its thumbnail's destination shows only part of the client. Not while
+			// the constructor builds the window
+			if (this._preventPreviews != null)
+			{
+				this.FollowWindowSize();
+			}
 
 			// A zoomed preview's size is the hover's own, never the player's: not saved
 			if (this._isZoomed)
@@ -516,10 +522,7 @@ namespace EveOPreview.View
 			this.Location = this._baseZoomLocation;
 			this._isZoomed = false;
 
-			// The window got smaller by EVE-O's own doing: the thumbnail follows it now. With Lock preview positions on the size
-			// handler tells the manager nothing, so nothing else puts the destination back before the next periodic refresh, and
-			// until then the zoomed destination in the smaller window would show a part of the client. Only this undo: a drag's
-			// resize steps (ProcessCustomMouseMode) are not followed one by one
+			// The window got smaller by EVE-O's own doing: the thumbnail follows it now, whether or not a resize event came of it
 			if (wasZoomed)
 			{
 				this.FollowWindowSize();

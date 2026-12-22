@@ -780,23 +780,18 @@ namespace EveOPreview.Services
 			this._captionRestores.Remove(handle);
 		}
 
-		private bool IsLiveEveClientView(IntPtr handle)
-		{
-			return this._thumbnailViews.TryGetValue(handle, out IThumbnailView view)
-				&& (view.Title != ThumbnailManager.DEFAULT_CLIENT_TITLE)
-				&& !this.IsOtherProgramWindow(view);
-		}
-
 		private void RestoreCaptionBar(IntPtr handle)
 		{
-			if (!this._captionStylesChanged.TryGetValue(handle, out var recorded))
+			// A window with no preview now (vanished) keeps its record until it is back. A client at the login screen has its
+			// preview, and gets its own bits back like any other: the record says EVE-O changed them
+			if (!this._captionStylesChanged.TryGetValue(handle, out var recorded) || !this._thumbnailViews.TryGetValue(handle, out IThumbnailView view))
 			{
 				return;
 			}
 
 			this._captionStylesChanged.Remove(handle);
 
-			if (!this.IsLiveEveClientView(handle) || (recorded.SetBits == recorded.OriginalBits))
+			if (this.IsOtherProgramWindow(view) || (recorded.SetBits == recorded.OriginalBits))
 			{
 				return;
 			}
@@ -944,6 +939,21 @@ namespace EveOPreview.Services
 				return true;
 			}
 		}
+
+		// The single move queued before the previews are placed anew is not snapped against their new places. Its save is still
+		// sent: the refresh finds a client in front no title matches, and only notifies
+		private void DropQueuedSnap()
+		{
+			lock (this._locationChangeNotificationSyncRoot)
+			{
+				if (this._enqueuedLocationChangeNotification.Handle != IntPtr.Zero)
+				{
+					this._enqueuedLocationChangeNotification.ActiveClient = ThumbnailManager.NO_SNAP;
+				}
+			}
+		}
+
+		private const string NO_SNAP = "\0";
 
 		// The single move queued for this preview, if one is, is dropped: no snap and no save of it (see ClearMoveAll)
 		private void DropLocationChange(IntPtr id)

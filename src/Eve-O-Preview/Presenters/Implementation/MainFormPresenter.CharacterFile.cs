@@ -132,6 +132,7 @@ namespace EveOPreview.Presenters
 			foreach (string title in titles)
 			{
 				profile.TakeClientSettings(file, title);
+				this.Previews()?.ForgetCachedThumbnailLocations(title);
 			}
 		}
 	}

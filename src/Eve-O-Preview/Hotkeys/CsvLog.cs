@@ -391,6 +391,8 @@ namespace EveOPreview.UI.Hotkeys
 
 		public void Write(string line)
 		{
+			// Here, ahead of the ring and the file: both can reach a diagnostics zip
+			line = UserProfilePath.Hide(line);
 			// The crash ring takes every line first, with debug mode on or off: it is what gives a crash its history when no file is
 			// written. It is a slot write, and the caller already built the line's text
 			CrashRing.Instance.Add(this._fileName, line, this._utcNow().Ticks);
@@ -440,6 +442,34 @@ namespace EveOPreview.UI.Hotkeys
 		public static string Quote(string s, int maxLength)
 		{
 			return Quote(Cut(s, maxLength));
+		}
+	}
+
+	// The user's profile folder ends in the Windows user name: text that can leave the PC names it %USERPROFILE%
+	static class UserProfilePath
+	{
+		private const string Name = "%USERPROFILE%";
+
+		private static readonly string Folder = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+
+		internal static string Hide(string text)
+		{
+			return UserProfilePath.Hide(text, UserProfilePath.Folder);
+		}
+
+		// The folder as Windows writes it, as JSON writes it and with forward slashes, in any case
+		internal static string Hide(string text, string folder)
+		{
+			folder = folder?.TrimEnd('\\', '/');
+			// Nothing, or a drive's root ("C:"), names no user
+			if (string.IsNullOrEmpty(text) || (folder == null) || (folder.Length <= 2))
+			{
+				return text;
+			}
+
+			return text.Replace(folder.Replace("\\", "\\\\"), UserProfilePath.Name, StringComparison.OrdinalIgnoreCase)
+				.Replace(folder, UserProfilePath.Name, StringComparison.OrdinalIgnoreCase)
+				.Replace(folder.Replace('\\', '/'), UserProfilePath.Name, StringComparison.OrdinalIgnoreCase);
 		}
 	}
 

@@ -317,6 +317,7 @@ namespace EveOPreview.Services
 			}
 
 			this.RestoreAllCaptionBars();
+			this.RestoreAllCoreAffinities();
 			AppDomain.CurrentDomain.ProcessExit -= this.OnProcessExit;
 
 			// A stopped manager is not asked for a snapshot any more; a newer one keeps its place
@@ -332,6 +333,8 @@ namespace EveOPreview.Services
 		// Raised by an exit that never ran Stop, a crash's too: ExceptionHandler.HandleException ends with Environment.Exit
 		private void OnProcessExit(object sender, EventArgs e)
 		{
+			// First: it waits for no client
+			this.RestoreAllCoreAffinities();
 			this.RestoreCaptionBarsAtExit();
 		}
 

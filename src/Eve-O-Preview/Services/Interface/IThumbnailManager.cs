@@ -15,6 +15,10 @@ namespace EveOPreview.Services
 		// EVE-O's own process class from the profile's setting (C4)
 		void ApplyEveOPriority();
 		void ReclampAllThumbnailLocations();
+		// A saved preview place of this title was removed or brought in: its cached places are read from the profile again
+		void ForgetCachedThumbnailLocations(string title);
+		// A CPU priority setting was edited: applied to the clients at once
+		void ApplyPriorityBoost();
 
 		// The previews may be blank (power resume, display change, DWM composition change, session unlock): the next
 		// refresh takes new DWM thumbnails for all of them
