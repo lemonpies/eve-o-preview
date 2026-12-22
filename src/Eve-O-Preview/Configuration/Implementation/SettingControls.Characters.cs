@@ -50,7 +50,8 @@ namespace EveOPreview.Configuration
 			RegisterCharacters("PerClientActiveClientHighlightColor", MoreSettingsHit + "1:cb.sm#1", "eeffa83765", CustomPreviewTitle, c => c.PerClientActiveClientHighlightColor,
 				"CharactersTabPage.CharacterHighlightColorCheckBox");
 			RegisterCharacters("PerClientCoreAffinity", MoreSettingsHit + "2", "47bfa5db6f", null, c => c.PerClientCoreAffinity, "CharactersTabPage.CharacterCoreMaskCheckBox");
-			RegisterCharacters("PerClientLayout", MoreSettingsHit + "3", "f2d420ca02", null, c => null, null);
+			// no profile key of its own: the positions are part of the layouts, which the file keeps outside the pages' keys
+			RegisterCharacters("SavedPreviewPositions", MoreSettingsHit + "3", "f2d420ca02", null, c => null, null);
 			RegisterCharacters("PerClientHideName", MoreSettingsHit + "4:cb.sm#0", "c0a090d1b6", MarkersTitle, c => c.PerClientHideName, "CharactersTabPage.ShowNameCheckBox");
 			RegisterCharacters("PerClientHideSystemName", MoreSettingsHit + "4:cb.sm#1", "cc5da38f01", MarkersTitle, c => c.PerClientHideSystemName, null);
 			RegisterCharacters("PerClientHideLabel", MoreSettingsHit + "4:cb.sm#2", "18d58f779f", MarkersTitle, c => c.PerClientHideLabel, null);
