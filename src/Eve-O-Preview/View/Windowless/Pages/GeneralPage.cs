@@ -130,7 +130,7 @@ namespace EveOPreview.View.Windowless.Pages
 				keysButtons[i].ScreenReaderName = KeysWindow.TitleOf(list, null, this.Canvas.Language);
 				KeyRow row = new KeyRow(list, boxes[i], attached);
 				this._keys.Add(row);
-				boxes[i].Box.CaptureStarted += (sender, e) =>
+				EventHandler dropRefusal = (sender, e) =>
 				{
 					if (row.Refusal != null)
 					{
@@ -138,6 +138,8 @@ namespace EveOPreview.View.Windowless.Pages
 						this.ShowLine(row);
 					}
 				};
+				boxes[i].Box.CaptureStarted += dropRefusal;
+				boxes[i].KeyTaken += dropRefusal;
 				boxes[i].Box.MouseButtonRefused += (sender, e) => this.ShowRefusal(row.List, this.Row(GeneralPage.MouseRow));
 			}
 

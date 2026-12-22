@@ -293,6 +293,15 @@ namespace EveOPreview.View.Windowless.Pages
 					this.ShowLines(card);
 				}
 			};
+			key.KeyTaken += (sender, e) =>
+			{
+				Card card = this.CardOf(box);
+				if (card.Refusal?.Box == box)
+				{
+					card.Refusal = null;
+					this.ShowLines(card);
+				}
+			};
 			key.Box.MouseButtonRefused += (sender, e) => this.ShowRefusal(box, this.Row(IntelPage.MouseRow));
 			return new KeyRow(box, key, line);
 		}

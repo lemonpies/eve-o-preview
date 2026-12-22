@@ -59,7 +59,7 @@ namespace EveOPreview.View.Windowless
 			{
 				this._clear.Visible = this._box.Hotkey != Keys.None;
 				this.Invalidate();
-				this.HotkeyChanged?.Invoke(this, EventArgs.Empty);
+				this.TellKeyChanged();
 			};
 			this._box.TextChanged += (sender, e) => this.Invalidate();
 			this._box.Invalidated += (sender, e) => this.Invalidate();
@@ -86,6 +86,34 @@ namespace EveOPreview.View.Windowless
 
 		/// <summary>Raised when the key changes (also when it is cleared).</summary>
 		public event EventHandler HotkeyChanged;
+
+		/// <summary>
+		/// Raised before HotkeyChanged when the box takes another key or is cleared, not for a key put back while that change is still
+		/// handled: a page takes the box's old refusal line away here, and one shown by the change's own handlers stays
+		/// </summary>
+		internal event EventHandler KeyTaken;
+
+		private bool _tellingKey;
+
+		private void TellKeyChanged()
+		{
+			if (this._tellingKey)
+			{
+				this.HotkeyChanged?.Invoke(this, EventArgs.Empty);
+				return;
+			}
+
+			this.KeyTaken?.Invoke(this, EventArgs.Empty);
+			this._tellingKey = true;
+			try
+			{
+				this.HotkeyChanged?.Invoke(this, EventArgs.Empty);
+			}
+			finally
+			{
+				this._tellingKey = false;
+			}
+		}
 
 		public override ElementKind Kind => ElementKind.KeyBox;
 
@@ -467,15 +495,14 @@ namespace EveOPreview.View.Windowless
 		}
 
 		/// <summary>
-		/// A press on the box (the "×" takes its own, KeyClearElement): the right button is not taken and changes nothing, so a capture goes on
-		/// and its running out at the time limit is the only sign (a capturing box shows no other text); any other press reaches the capture as
-		/// a press on the box did (the left button asks for a key, the middle and side buttons are recorded)
+		/// A press on the box (the "×" takes its own, KeyClearElement) reaches the capture as a press on the box did: the left button asks for
+		/// a key, the middle and side buttons are recorded, the right button is refused and the page says so
 		/// </summary>
 		public override void PointerDown(PointF point, MouseButtons button, bool shift)
 		{
-			// The press that brought the focus asks for a key with the left button; the middle and side buttons are not recorded by it (they
-			// were bound at once)
-			if (button == MouseButtons.Right || (button != MouseButtons.Left && (this.Canvas?.PressBroughtFocus ?? false)))
+			// The press that brought the focus asks for a key with the left button; the other buttons do nothing with it (the middle and side
+			// buttons would be bound at once, the right one is no try at a key)
+			if (button != MouseButtons.Left && (this.Canvas?.PressBroughtFocus ?? false))
 			{
 				return;
 			}

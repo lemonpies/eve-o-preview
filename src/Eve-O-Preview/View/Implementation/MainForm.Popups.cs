@@ -132,8 +132,6 @@ namespace EveOPreview.View
 				this._openPopups.Add(dialog);
 			}
 
-			HotkeyInputControl.SetNoKeyMessageHost(dialog, this.ShowHotkeyNoKeyDetected);
-
 			try
 			{
 				Form parent = owner ?? this.ModalWindowToOpenOver(dialog) ?? this;
@@ -249,9 +247,9 @@ namespace EveOPreview.View
 
 		// The message of a hotkey box whose capture ended at its time limit with nothing detected (HotkeyInputControl.TimeLimit.cs): the drawn
 		// message (README section 6) with shared-4's approved rows (06 B41), over the window the box is in, this one or one it runs (the Keys…
-		// window, the Cycle groups window, the setup wizard), which gets the focus back when it closes. Its title-bar icon is the side-menu
-		// icon of the item this window shows (a page's dialog; the windows it runs draw no icon of their own). This window and each one it
-		// runs are registered as the box's host (the constructor, RunPopup, ShowModalDialog)
+		// window, the New cycle group dialog, the setup wizard), which gets the focus back when it closes. Its title-bar icon is the side-menu
+		// icon of the item this window shows (a page's dialog; the windows it runs draw no icon of their own). This window and each one of
+		// those is registered as the box's host (the constructor, BuildKeysWindow, PromptDrawnNewCycleGroup, BuildSetupWizard)
 		internal void ShowHotkeyNoKeyDetected(Form window)
 		{
 			string language = LocalizationExtensions.CurrentLanguage;
@@ -264,8 +262,6 @@ namespace EveOPreview.View
 		// Shows the window modally on top of the settings window, and disposes it when it closes
 		internal void RunPopup(DialogBase popup)
 		{
-			HotkeyInputControl.SetNoKeyMessageHost(popup, this.ShowHotkeyNoKeyDetected);
-
 			bool deferred = this.IsHandleCreated && this.Visible;
 			if (deferred)
 			{

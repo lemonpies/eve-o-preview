@@ -139,6 +139,7 @@ namespace EveOPreview.View.Windowless.Pages
 		// with this choice (unticked at the start; review F6)
 		private bool _hideChosen;
 		private List<string> _groupKeys = new List<string>();
+		private List<TemplateRowElement> _groupRows = new List<TemplateRowElement>();
 		private List<string> _sourceKeys = new List<string>();
 		private Dictionary<string, CycleGroupClient> _clients = new Dictionary<string, CycleGroupClient>(StringComparer.Ordinal);
 		private string _shownName;
@@ -484,12 +485,28 @@ namespace EveOPreview.View.Windowless.Pages
 			}
 		}
 
-		// The groups list's rows, one per group (B3): the plain or alternate variant by the row's place, the star on the priority group's row
+		// The groups list's rows, one per group (B3): the plain or alternate variant by the row's place, the star on the priority group's row.
+		// While the list holds as many rows as there are groups, in the order they were made (a drag reorders them), the same rows are filled
+		// again: a push between a press and its release (the typed name's rename) must not take the pressed row away
 		private void ShowGroups(int selectedIndex)
 		{
 			this._groupKeys = this.Entries.Select((entry, index) => index.ToString(System.Globalization.CultureInfo.InvariantCulture)).ToList();
-			this.Quietly(() => this._groupsList.Refill(Enumerable.Range(0, this.Entries.Count).Select(i => (ListRowElement)this.MakeGroupRow(i)).ToList(),
-				selectedIndex >= 0 && selectedIndex < this.Entries.Count ? selectedIndex : -1));
+			int selected = selectedIndex >= 0 && selectedIndex < this.Entries.Count ? selectedIndex : -1;
+			if (this._groupRows.Count == this.Entries.Count && this._groupsList.Rows.SequenceEqual(this._groupRows))
+			{
+				for (int i = 0; i < this._groupRows.Count; i++)
+				{
+					this.FillGroupRow(this._groupRows[i], this.Entries[i]);
+					// its parts placed again for the new texts
+					this._groupRows[i].Bounds = this._groupRows[i].Bounds;
+				}
+
+				this.Quietly(() => this._groupsList.SelectedIndex = selected);
+				return;
+			}
+
+			this._groupRows = Enumerable.Range(0, this.Entries.Count).Select(this.MakeGroupRow).ToList();
+			this.Quietly(() => this._groupsList.Refill(this._groupRows.ToList<ListRowElement>(), selected));
 		}
 
 		private TemplateRowElement MakeGroupRow(int index)
@@ -502,8 +519,7 @@ namespace EveOPreview.View.Windowless.Pages
 				Alternate = alternate,
 				Draggable = true,
 			};
-			row.SetText(CycleGroupsPage.GroupPart(row, "gbody/gt/gn-wrap/gn"), entry.Name);
-			row.SetText(CycleGroupsPage.GroupPart(row, "gbody/gt/cbadge"), entry.Members.Count.ToString(System.Globalization.CultureInfo.InvariantCulture));
+			this.FillGroupRow(row, entry);
 			// the count in the middle of its pill, as the drawn pill centres it
 			if (row.Part(CycleGroupsPage.GroupPart(row, "gbody/gt/cbadge")) is LabelElement badge)
 			{
@@ -513,6 +529,15 @@ namespace EveOPreview.View.Windowless.Pages
 				badge.Wrap = false;
 			}
 
+			return row;
+		}
+
+		// A groups row's name, member count, key line and star, for its group as it is now
+		private void FillGroupRow(TemplateRowElement row, CycleGroupEntry entry)
+		{
+			row.ScreenReaderName = entry.Name;
+			row.SetText(CycleGroupsPage.GroupPart(row, "gbody/gt/gn-wrap/gn"), entry.Name);
+			row.SetText(CycleGroupsPage.GroupPart(row, "gbody/gt/cbadge"), entry.Members.Count.ToString(System.Globalization.CultureInfo.InvariantCulture));
 			row.SetText(CycleGroupsPage.GroupPart(row, "gbody/gd"), this.GroupKeyText(entry.Forward, entry.Backward));
 			// The star of the priority group (L9; rd:622 draws it on the selected row too): shown on that group's row whatever its variant, on no
 			// other. The drawn star box (gstar) draws nothing, so it is no element and hands its icon to the row: the icon is the star (round 3,:
@@ -526,8 +551,6 @@ namespace EveOPreview.View.Windowless.Pages
 					part.Visible = entry.Priority;
 				}
 			}
-
-			return row;
 		}
 
 		/// <summary>A groups row's priority star: the star box where it is an element, else its icon.</summary>
@@ -864,7 +887,7 @@ namespace EveOPreview.View.Windowless.Pages
 			attached.Visible = false;
 			KeyLine keyLine = new KeyLine(box, attached);
 			this._keyLines.Add(keyLine);
-			box.Box.CaptureStarted += (sender, e) =>
+			EventHandler dropRefusal = (sender, e) =>
 			{
 				if (keyLine.Refusal != null)
 				{
@@ -872,6 +895,8 @@ namespace EveOPreview.View.Windowless.Pages
 					this.ShowLine(keyLine);
 				}
 			};
+			box.Box.CaptureStarted += dropRefusal;
+			box.KeyTaken += dropRefusal;
 			box.Box.MouseButtonRefused += (sender, e) => this.ShowRefusal(ReferenceEquals(box, this._forwardKeyKeyBox), this.Row(CycleGroupsPage.MouseRow));
 		}
 

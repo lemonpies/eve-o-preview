@@ -185,7 +185,13 @@ namespace EveOPreview.View.Windowless
 			}
 
 			RectangleF at = this.DraggedBounds(dragged, new PointF(point.X - canvas.PressPoint.X, point.Y - canvas.PressPoint.Y));
-			PartPlace place = this.PlaceAt(dragged, at.Location).Rounded(NineCellElement.PlaceDecimals);
+			PartPlace dropped = this.PlaceAt(dragged, at.Location);
+			// An axis the part has no room on keeps its share: a drop can say nothing about it (a wide symbol block dragged down)
+			PartPlace now = this.PlaceOf(dragged);
+			RectangleF inner = this.Inner;
+			bool across = inner.Width - (2f * SideInset) - dragged.Bounds.Width > 0f;
+			bool down = inner.Height - (2f * EndInset) - dragged.Bounds.Height > 0f;
+			PartPlace place = new PartPlace(across ? dropped.X : now.X, down ? dropped.Y : now.Y).Rounded(NineCellElement.PlaceDecimals);
 			if (this.Place(dragged, place))
 			{
 				this.PartMoved?.Invoke(this, new NineCellMovedEventArgs(dragged, place));

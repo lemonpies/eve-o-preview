@@ -39,6 +39,33 @@ namespace EveOPreview.View.Windowless
 		// Nothing to scroll while the rows fit by the same rule
 		private float MaxScroll => this.Scrolls ? Math.Max(0f, this.ContentHeight - this.InnerHeight) : 0f;
 
+		// Whether an element inside the list stands wholly in its view
+		private bool IsInView(Element element)
+		{
+			return element.Bounds.Top >= this.InnerTop - ScrollSlack && element.Bounds.Bottom <= this.InnerTop + this.InnerHeight + ScrollSlack;
+		}
+
+		/// <summary>
+		/// Scrolls a row's focused part into view (Tab reached it) by the part's own bounds, not the row's: a press on a part cut at an edge
+		/// keeps it under the pointer, so the click is not lost
+		/// </summary>
+		internal override void ShowDescendant(Element element)
+		{
+			if (this.IsInView(element))
+			{
+				return;
+			}
+
+			RectangleF target = element.Bounds;
+			float move = target.Top < this.InnerTop ? target.Top - this.InnerTop : target.Bottom - (this.InnerTop + this.InnerHeight);
+			float next = Math.Min(Math.Max(0f, this.Scroll + move), this.MaxScroll);
+			if (next != this.Scroll)
+			{
+				this.Scroll = next;
+				this.LayoutRows();
+			}
+		}
+
 		/// <summary>The scroll bar's gutter in logical px (empty while it doesn't show: ShowsGutter).</summary>
 		public RectangleF ScrollBarBounds => this.ShowsGutter
 			? new RectangleF(this.Bounds.Right - this.Edge - ScrollBarWidth, this.Bounds.Top + this.Edge, ScrollBarWidth, Math.Max(0f, this.Bounds.Height - (2f * this.Edge)))

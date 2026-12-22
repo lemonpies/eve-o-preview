@@ -113,6 +113,8 @@ namespace EveOPreview.View.Windowless
 			}
 
 			this.Visible = true;
+			// The box opens empty: Enter must not open a hit of the word searched before
+			this.Results = Array.Empty<SearchResult>();
 			// Its hidden box where it now stands
 			this.Canvas?.LayoutHiddenControls();
 			this.Canvas?.FocusElement(this);
