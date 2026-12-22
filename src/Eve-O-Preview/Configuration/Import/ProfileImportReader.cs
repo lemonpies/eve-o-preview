@@ -939,7 +939,7 @@ namespace EveOPreview.Configuration.Import
 			if (val is Size s) return $"{s.Width}, {s.Height}";
 			if (val is Point p) return $"{p.X}, {p.Y}";
 			if (val is Color c) return c.IsNamedColor ? c.Name : $"{c.R},{c.G},{c.B}";
-			if (val is Font f) return $"{f.FontFamily.Name}, {f.Size}pt";
+			if (val is Font f) return string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{f.FontFamily.Name}, {f.Size}pt");
 			if (val is double d) return d.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
 			if (val is float fl) return fl.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
 			if (val is IEnumerable<string> list && !(val is string)) return string.Join(", ", list);

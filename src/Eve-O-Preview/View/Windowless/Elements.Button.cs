@@ -257,14 +257,19 @@ namespace EveOPreview.View.Windowless
 
 			int count = this._menu.Length;
 			int current = this._popup.Highlighted;
-			this._popup.Highlighted = key switch
+			int? next = key switch
 			{
 				Keys.Up => current < 0 ? count - 1 : Math.Max(0, current - 1),
 				Keys.Down => current < 0 ? 0 : Math.Min(count - 1, current + 1),
 				Keys.Home => 0,
 				Keys.End => count - 1,
-				_ => current,
+				_ => null,
 			};
+			if (next.HasValue)
+			{
+				this._popup.Highlighted = next.Value;
+			}
+
 			return true;
 		}
 

@@ -277,7 +277,7 @@ namespace EveOPreview.View.Windowless
 			IReadOnlyList<SearchResult> results = box.Results;
 			if (results.Count == 0)
 			{
-				this._list.AddRow(new ResultRowElement(this, 0, null, box.NoResultsText));
+				this._list.AddRow(new ResultRowElement(this, 0, null, box.NoResultsText) { ReadOnly = true });
 			}
 
 			for (int i = 0; i < results.Count; i++)

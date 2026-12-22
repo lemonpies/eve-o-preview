@@ -188,7 +188,7 @@ namespace EveOPreview.View.Windowless.Layout
 		/// <summary>
 		/// Whether a slot holds a value the page sets as written (user data): a slot of its own value, or a composed slot (TextSlot.Parts)
 		/// with such a slot in one of its parts, at any depth (06's settings it could not read, by name). A slot composed of the record's rows
-		/// and their separators only (06's unticked groups) holds none, nor does a part written as drawn (a space); the
+		/// and their separators only (06's unticked groups) holds none, nor does a part written as drawn (a space)
 		/// </summary>
 		internal static bool HoldsUserData(TextSlot slot)
 		{

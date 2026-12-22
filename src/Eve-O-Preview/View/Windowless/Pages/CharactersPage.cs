@@ -83,7 +83,8 @@ namespace EveOPreview.View.Windowless.Pages
 		private const int GearColumn = 6;
 		private const int BinColumn = 7;
 
-		private readonly HashSet<Element> _wired = new HashSet<Element>();
+		// Weak: a re-made row's old elements are not kept for the page's life
+		private readonly System.Runtime.CompilerServices.ConditionalWeakTable<Element, object> _wired = new System.Runtime.CompilerServices.ConditionalWeakTable<Element, object>();
 		// the rows whose Label cell was typed in since its last commit, as the Cycle groups page's name field: only a typed cell commits
 		private readonly HashSet<string> _labelTyped = new HashSet<string>(StringComparer.Ordinal);
 		private readonly Dictionary<string, CharacterEntry> _byTitle = new Dictionary<string, CharacterEntry>(StringComparer.Ordinal);
@@ -418,7 +419,7 @@ namespace EveOPreview.View.Windowless.Pages
 		private void WireRow(string title)
 		{
 			TextFieldElement label = this.LabelCell(title);
-			if (label != null && this._wired.Add(label))
+			if (label != null && this._wired.TryAdd(label, null))
 			{
 				label.ValueChanged += (sender, e) =>
 				{
@@ -451,7 +452,7 @@ namespace EveOPreview.View.Windowless.Pages
 			}
 
 			KeyBoxElement key = this.HotkeyCell(title);
-			if (key != null && this._wired.Add(key))
+			if (key != null && this._wired.TryAdd(key, null))
 			{
 				key.HotkeyChanged += (sender, e) => this.Raise(() => this.HotkeyChanged?.Invoke(title, key.Hotkey));
 				key.Box.CaptureStarted += (sender, e) => this.ClearRefusal();
@@ -467,20 +468,20 @@ namespace EveOPreview.View.Windowless.Pages
 			foreach ((int column, Action<string, bool> act) in ticks)
 			{
 				CheckBoxElement tick = this.TickOf(title, column);
-				if (tick != null && this._wired.Add(tick))
+				if (tick != null && this._wired.TryAdd(tick, null))
 				{
 					tick.CheckedChanged += (sender, e) => this.Raise(() => act(title, tick.Checked));
 				}
 			}
 
 			ButtonElement gear = this.GearOf(title);
-			if (gear != null && this._wired.Add(gear))
+			if (gear != null && this._wired.TryAdd(gear, null))
 			{
 				gear.Clicked += (sender, e) => this.Raise(() => this.MoreSettingsClicked?.Invoke(title));
 			}
 
 			ButtonElement bin = this.BinOf(title);
-			if (bin != null && this._wired.Add(bin))
+			if (bin != null && this._wired.TryAdd(bin, null))
 			{
 				bin.Clicked += (sender, e) => this.Raise(() => this.ForgetClicked?.Invoke(title));
 			}

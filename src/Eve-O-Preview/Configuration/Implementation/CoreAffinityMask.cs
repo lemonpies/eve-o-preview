@@ -39,18 +39,9 @@ namespace EveOPreview.Configuration.Implementation
 
 			string affinityBits = BuildAffinityBits(coreAffinity, processorCount);
 
-			long mask;
-			try
-			{
-				mask = Convert.ToInt64(affinityBits, 2);
-			}
-			// Only 0 and 1 reach this point, so this is a guard for a malformed string: fallback to all cores. The bits are at most
-			// MAX_CORES (64 binary digits are read as two's complement, all ones as -1), so the mask doesn't overflow
-			catch (FormatException)
-			{
-				return AllCores(processorCount);
-			}
-
+			// Only 0 and 1 reach this point, at most MAX_CORES of them (64 binary digits are read as two's complement, all ones as -1),
+			// so the mask doesn't overflow
+			long mask = Convert.ToInt64(affinityBits, 2);
 			if (mask == 0L)
 			{
 				return AllCores(processorCount);

@@ -12,7 +12,7 @@ namespace EveOPreview.View.Windowless.Pages
 	/// The Dummy preview window's own rules (the hand half of page_code_gen.py's PreviewsDummyWindow, README 9.15): it is built from the view it
 	/// is given (each drawn state from its own view), and shows its chips' states through its own behaviour: a chip on shows its status's
 	/// symbol in the symbol block, in priority order (E1i), and the canvas shows the bleed of the highest-priority chip on that has one; a chip
-	/// off hides its symbol. A symbol the view doesn't draw is put in the block from the drawing that does (a Dummy view of the record, else
+	/// off hides its symbol. A chip shows its symbol whatever the status's Symbol box says, as drawn. A symbol the view doesn't draw is put in the block from the drawing that does (a Dummy view of the record, else
 	/// Tab 2's slot of its status at the Dummy's slot size) the first time its chip goes on. The window keeps no setting: the page gives it the
 	/// chips and the places of the parts, and the window the live look of each status's bleed (BleedLookOf), whose pulse the canvas shows while
 	/// the window is shown

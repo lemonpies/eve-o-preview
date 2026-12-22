@@ -13,7 +13,7 @@ using Newtonsoft.Json.Serialization;
 
 namespace EveOPreview.Configuration.Implementation
 {
-	// NOTE: implements IDisposable so LightInject disposes the watcher with the singleton.
+	// Dispose releases the watcher and its timer. Nothing disposes the container, so in EVE-O they last as long as the process.
 	sealed partial class ConfigurationStorage : IConfigurationStorage, IDisposable
 	{
 		internal const string CONFIG_FOLDER_NAME = "EVE-O Preview";

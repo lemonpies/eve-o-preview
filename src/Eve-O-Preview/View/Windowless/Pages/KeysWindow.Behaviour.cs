@@ -276,15 +276,8 @@ namespace EveOPreview.View.Windowless.Pages
 		{
 			int index = int.Parse(key, System.Globalization.CultureInfo.InvariantCulture);
 			TemplateRowElement row = new TemplateRowElement("klist:" + key, this._keys[index], this._template, 0, this.Texts, this._language);
-			row.SetText("span", KeysWindow.Shown(this._keys[index]));
+			row.SetText("span", HotkeyDisplay.OfStored(this._keys[index]));
 			return row;
-		}
-
-		// A stored key as the drawn list shows it (HotkeyDisplay); text that is no key stays as written
-		private static string Shown(string stored)
-		{
-			Keys key = HotkeyText.Parse(stored);
-			return key == Keys.None ? stored : HotkeyDisplay.Format(key);
 		}
 
 		// The template's variant that draws a selected or a plain row (klist-row.sel, klist-row.alt)
@@ -340,7 +333,7 @@ namespace EveOPreview.View.Windowless.Pages
 
 			if (refused.Count > 0)
 			{
-				this.Canvas.SetNodeText(KeysWindow.HeldLineId, ProfilesPage.Row(KeysWindow.HeldRow, this._language, refused[0]));
+				this.Canvas.SetNodeText(KeysWindow.HeldLineId, ProfilesPage.Row(KeysWindow.HeldRow, this._language, HotkeyDisplay.OfStored(refused[0])));
 			}
 
 			this._replaceButton.Enabled = this._list.SelectedIndex >= 0 && this._keyBox.Hotkey != Keys.None;

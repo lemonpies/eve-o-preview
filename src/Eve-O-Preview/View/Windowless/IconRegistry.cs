@@ -320,6 +320,15 @@ namespace EveOPreview.View.Windowless
 			}
 		}
 
+		/// <summary>EVE-O's original icon at the system's default size (a window's and the tray's icon): the caller disposes it.</summary>
+		public static Icon Logo()
+		{
+			using (Stream stream = IconRegistry.Open("original-icon.ico"))
+			{
+				return new Icon(stream);
+			}
+		}
+
 		/// <summary>EVE-O's original icon at a size (the window's top left, the taskbar, the tray): the caller disposes it.</summary>
 		public static Icon Logo(Size size)
 		{

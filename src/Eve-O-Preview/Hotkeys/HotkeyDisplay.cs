@@ -36,6 +36,13 @@ namespace EveOPreview.UI.Hotkeys
 			return text.ToString();
 		}
 
+		// A stored key as a drawn page shows it; text that is no key stays as written
+		public static string OfStored(string stored)
+		{
+			Keys key = HotkeyText.Parse(stored);
+			return key == Keys.None ? stored : HotkeyDisplay.Format(key);
+		}
+
 		private static string KeyName(Keys keyCode)
 		{
 			switch (keyCode)

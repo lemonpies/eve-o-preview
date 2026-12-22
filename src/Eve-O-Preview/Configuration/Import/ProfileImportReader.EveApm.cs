@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Drawing;
 using System.IO;
 using System.Linq;
@@ -470,7 +471,7 @@ namespace EveOPreview.Configuration.Import
 			{
 				Font font = ParseApmFont(fontStr);
 				eveoRoot["OverlayLabelFont"] = JToken.FromObject(font);
-				changed.Add(new ProfileImportEntry(ProfileImportSection.ColorsAndOverlay, "OverlayLabelFont", ImportEntryKind.Changed, fontStr, $"{font.FontFamily.Name} {font.Size}pt", "converted", "converted to OverlayLabelFont"));
+				changed.Add(new ProfileImportEntry(ProfileImportSection.ColorsAndOverlay, "OverlayLabelFont", ImportEntryKind.Changed, fontStr, string.Create(CultureInfo.InvariantCulture, $"{font.FontFamily.Name} {font.Size}pt"), "converted", "converted to OverlayLabelFont"));
 			}
 
 			if (reader.TryGetString("overlay", "characterNamePosition", out string posStr))

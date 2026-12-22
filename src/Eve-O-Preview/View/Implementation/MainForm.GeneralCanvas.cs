@@ -347,7 +347,7 @@ namespace EveOPreview.View
 			}
 
 			string holder = refusal.Holder ?? ((refusal.HolderRow != null) ? this._generalView.Row(refusal.HolderRow) : null);
-			this._generalView.ShowRefusal(list, this._generalView.Row(refusal.Row, refusal.Key, holder));
+			this._generalView.ShowRefusal(list, this._generalView.Row(refusal.Row, UI.Hotkeys.HotkeyDisplay.OfStored(refusal.Key), holder));
 		}
 
 		// G30: the lists whose first key another program holds

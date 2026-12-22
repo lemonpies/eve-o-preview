@@ -124,7 +124,8 @@ namespace EveOPreview.View.Windowless.Pages
 		private static readonly string[] GreyedSourceRows = { "src-row#0", "src-row.alt#0" };
 
 		private readonly List<KeyLine> _keyLines = new List<KeyLine>();
-		private readonly HashSet<ButtonElement> _wired = new HashSet<ButtonElement>();
+		// Weak: a re-made row's old buttons are not kept for the page's life
+		private readonly System.Runtime.CompilerServices.ConditionalWeakTable<ButtonElement, object> _wired = new System.Runtime.CompilerServices.ConditionalWeakTable<ButtonElement, object>();
 		private ListBoxElement _groupsList;
 		private (Element Box, string Text) _groupsEmpty;
 		private (Element Box, string Text) _membersEmpty;
@@ -777,7 +778,7 @@ namespace EveOPreview.View.Windowless.Pages
 
 		private void WireOnce(ButtonElement button, Action act)
 		{
-			if (this._wired.Add(button))
+			if (this._wired.TryAdd(button, null))
 			{
 				button.Clicked += (sender, e) => act();
 			}

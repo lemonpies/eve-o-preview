@@ -286,9 +286,6 @@ namespace EveOPreview.View
 		Action<string> ApplicationEntryRemoveRequested { get; set; }
 		// The open "Other…" window of this title closes (its row's entry or program was removed, or its windows go by another name now)
 		void CloseCharacterOther(string title);
-		// The row of oldTitle goes by newTitle now (its entry renamed, or an entry made for its window): the open "Other…" window of
-		// oldTitle shows newTitle's row from the next push of the rows on
-		void RetitleCharacterOther(string oldTitle, string newTitle);
 
 		// Forget (plan 4.1): the selected row. The presenter asks the view to confirm before it takes
 		// anything out

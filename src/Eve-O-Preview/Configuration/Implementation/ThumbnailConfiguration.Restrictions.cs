@@ -61,15 +61,6 @@ namespace EveOPreview.Configuration.Implementation
 				}
 			}
 
-			if (this.OverlayLabelFont == null)
-			{
-				this.OverlayLabelFont = ThumbnailLimits.CreateDefaultFont();
-			}
-			if (this.SystemNameLabelFont == null)
-			{
-				this.SystemNameLabelFont = ThumbnailLimits.CreateDefaultFont();
-			}
-
 			this.ThumbnailRefreshPeriod = ThumbnailConfiguration.ApplyRestrictions(this.ThumbnailRefreshPeriod, ThumbnailLimits.RefreshPeriodMin, ThumbnailLimits.RefreshPeriodMax);
 			this.ThumbnailResizeTimeoutPeriod = ThumbnailConfiguration.ApplyRestrictions(this.ThumbnailResizeTimeoutPeriod, ThumbnailLimits.ResizeTimeoutPeriodMin, ThumbnailLimits.ResizeTimeoutPeriodMax);
 

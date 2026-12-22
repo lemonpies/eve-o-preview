@@ -49,6 +49,8 @@ namespace EveOPreview.Configuration.Implementation
 			_watcher.Changed += (sender, e) => ArmDebounce(debounceTimer);
 			_watcher.Created += (sender, e) => ArmDebounce(debounceTimer);
 			_watcher.Renamed += (sender, e) => ArmDebounce(debounceTimer);
+			// Events were lost (a full buffer): read the file again, an unchanged one is left alone
+			_watcher.Error += (sender, e) => ArmDebounce(debounceTimer);
 			_watcher.EnableRaisingEvents = true;
 		}
 

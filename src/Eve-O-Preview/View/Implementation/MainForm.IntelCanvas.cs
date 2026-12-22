@@ -350,7 +350,7 @@ namespace EveOPreview.View
 			foreach (Windowless.Pages.IntelPage page in this.IntelPages)
 			{
 				string holder = refusal.Holder ?? ((refusal.HolderRow != null) ? page.Row(refusal.HolderRow) : null);
-				page.ShowRefusal(box, page.Row(refusal.Row, refusal.Key, holder));
+				page.ShowRefusal(box, page.Row(refusal.Row, UI.Hotkeys.HotkeyDisplay.OfStored(refusal.Key), holder));
 			}
 		}
 

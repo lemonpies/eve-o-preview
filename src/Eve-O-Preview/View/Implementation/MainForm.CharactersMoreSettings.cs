@@ -101,7 +101,7 @@ namespace EveOPreview.View
 			CharactersMoreSettingsWindowWindow window = CharactersMoreSettingsWindowWindow.Host(this._moreSettingsDialog, view);
 			this._moreSettings = window;
 			this._moreSettingsDialog.Text = window.Row("3661eecd27", settings.Name);
-			this.BindMoreSettings(window, row.Title);
+			this.BindMoreSettings(window);
 			window.Show(settings);
 			if (open != null)
 			{
@@ -151,16 +151,8 @@ namespace EveOPreview.View
 			}
 		}
 
-		public void RetitleCharacterOther(string oldTitle, string newTitle)
-		{
-			if (this._moreSettingsTitle == oldTitle)
-			{
-				this._moreSettingsTitle = newTitle;
-			}
-		}
-
 		// The window's acts as the presenter's edits of the row
-		private void BindMoreSettings(CharactersMoreSettingsWindowWindow window, string title)
+		private void BindMoreSettings(CharactersMoreSettingsWindowWindow window)
 		{
 			window.CloseClicked = () => this._moreSettingsDialog?.Close();
 			window.CloseXClicked = () => this._moreSettingsDialog?.Close();

@@ -211,7 +211,8 @@ namespace EveOPreview.View.Windowless
 
 			this._updating = true;
 			string hex = ColorPickerBody.HexOf(this.Colour);
-			if (!string.Equals(this._hex.Value, hex, StringComparison.OrdinalIgnoreCase))
+			// A value typed without "#" is this colour too, and stays as typed
+			if (!string.Equals(this._hex.Value.Trim().TrimStart('#'), hex.TrimStart('#'), StringComparison.OrdinalIgnoreCase))
 			{
 				this._hex.Box.Text = hex;
 			}

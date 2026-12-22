@@ -177,15 +177,23 @@ namespace EveOPreview
 			catch (Exception)
 			{
 				// No other instance is running (WaitHandleCannotBeOpenedException): create and acquire the mutex.
-				Mutex token = new Mutex(true, Program.MUTEX_NAME, out var result);
-				if (result)
+				try
 				{
-					return token;
-				}
+					Mutex token = new Mutex(true, Program.MUTEX_NAME, out var result);
+					if (result)
+					{
+						return token;
+					}
 
-				// Another start created it first: this one holds no claim, and its handle would keep the mutex alive as above
-				token.Dispose();
-				return null;
+					// Another start created it first: this one holds no claim, and its handle would keep the mutex alive as above
+					token.Dispose();
+					return null;
+				}
+				// Another session or an elevated start created it in between, as above: treat as running (no crash handler exists yet)
+				catch (UnauthorizedAccessException)
+				{
+					return null;
+				}
 			}
 		}
 

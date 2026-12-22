@@ -393,7 +393,8 @@ namespace EveOPreview.View
 		private string CycleGroupRefusalText(HotkeyRefusal refusal, string language)
 		{
 			string holder = refusal.Holder ?? ((refusal.HolderRow != null) ? ProfilesPage.Row(refusal.HolderRow, language) : null);
-			return holder == null ? ProfilesPage.Row(refusal.Row, language, refusal.Key) : ProfilesPage.Row(refusal.Row, language, refusal.Key, holder);
+			string key = UI.Hotkeys.HotkeyDisplay.OfStored(refusal.Key);
+			return holder == null ? ProfilesPage.Row(refusal.Row, language, key) : ProfilesPage.Row(refusal.Row, language, key, holder);
 		}
 
 		/// <summary>The window shows page 04 now (its Cycle groups item, or the setup wizard's Step 3 that draws it).</summary>

@@ -45,7 +45,7 @@ namespace EveOPreview.View
 		// The bleeds' reach (the whole preview's wash, slider X) and strength (the border's, slider Y), for every bleed
 		public double BleedReach { get; set; }
 		public double BleedStrength { get; set; }
-		// The bleeds' glow pulses; the symbol pulses in the Dummy preview
+		// The bleeds' glow pulses; the status symbols pulse
 		public bool StatusBleedPulse { get; set; }
 		public bool StatusSymbolPulse { get; set; }
 

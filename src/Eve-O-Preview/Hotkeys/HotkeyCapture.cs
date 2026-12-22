@@ -41,12 +41,14 @@ namespace EveOPreview.UI.Hotkeys
 
 		public static void End()
 		{
-			MouseHotkeyHook.EndCapture();
+			// An End with no Begin changes nothing, the mouse hook's count included
 			if (HotkeyCapture._boxes <= 0)
 			{
 				HotkeyCapture._boxes = 0;
 				return;
 			}
+
+			MouseHotkeyHook.EndCapture();
 
 			if (--HotkeyCapture._boxes == 0)
 			{

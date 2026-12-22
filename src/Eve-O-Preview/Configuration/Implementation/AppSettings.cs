@@ -625,6 +625,8 @@ namespace EveOPreview.Configuration
 
 			// The file's answers are known now: each one not set since is taken from it below
 			this._answersUnknown = false;
+			// Who created the file, which a save writes back
+			this._createdByVersion = older._createdByVersion;
 
 			if (!this._checkboxSet)
 			{

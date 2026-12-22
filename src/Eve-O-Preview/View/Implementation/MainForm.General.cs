@@ -3,7 +3,6 @@ using EveOPreview.Services.Interop;
 using EveOPreview.View.Windowless.Pages;
 using System;
 using System.Drawing;
-using System.IO;
 using System.Windows.Forms;
 
 namespace EveOPreview.View
@@ -64,7 +63,7 @@ namespace EveOPreview.View
 			}
 		}
 
-		// EVE-O's original icon (IconDefault, the picture of original-icon.ico) on the window, its top-left box, the taskbar and the tray: set
+		// EVE-O's original icon (original-icon.ico) on the window, its top-left box, the taskbar and the tray: set
 		// once, when the window is made (InitChrome); no profile and no icon setting changes it
 		private void ShowOriginalIcon()
 		{
@@ -77,30 +76,19 @@ namespace EveOPreview.View
 			}
 		}
 
-		// EVE-O's original icon (IconDefault) as a new icon of the caller's, which disposes it with its window: the settings window's and every
+		// EVE-O's original icon as a new icon of the caller's, which disposes it with its window: the settings window's and every
 		// drawn dialog's (DialogWindow: its taskbar button); null when the resource is missing or invalid
 		internal static Icon LoadOriginalIcon()
 		{
 			try
 			{
-				object iconObject = Properties.Resources.ResourceManager.GetObject(AppIcon.DEFAULT_NAME);
-				if (iconObject is Icon icon)
-				{
-					return icon;
-				}
-
-				if (iconObject is byte[] iconBytes)
-				{
-					using MemoryStream ms = new MemoryStream(iconBytes);
-					return new Icon(ms);
-				}
+				return Windowless.IconRegistry.Logo();
 			}
 			catch (Exception)
 			{
 				// Missing or invalid icon resource: the window keeps the icon it has
+				return null;
 			}
-
-			return null;
 		}
 	}
 }

@@ -8,7 +8,5 @@ namespace EveOPreview.Mediator.Messages
 				: base(size)
 		{
 		}
-
-		public Size Size => this.Value;
 	}
 }

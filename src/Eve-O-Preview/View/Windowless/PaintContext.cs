@@ -620,6 +620,7 @@ namespace EveOPreview.View.Windowless
 			float rx = device.Width / 2f, ry = device.Height / 2f;
 			SmoothingMode smoothing = this.Graphics.SmoothingMode;
 			this.Graphics.SmoothingMode = SmoothingMode.None;
+			using SolidBrush brush = new SolidBrush(color);
 			for (int y = 0; y < device.Height; y++)
 			{
 				for (int x = 0; x < device.Width; x++)
@@ -637,10 +638,8 @@ namespace EveOPreview.View.Windowless
 
 					if (inside > 0)
 					{
-						using (SolidBrush brush = new SolidBrush(Palette.WithOpacity(color, inside / (float)(samples * samples))))
-						{
-							this.Graphics.FillRectangle(brush, device.Left + x, device.Top + y, 1, 1);
-						}
+						brush.Color = Palette.WithOpacity(color, inside / (float)(samples * samples));
+						this.Graphics.FillRectangle(brush, device.Left + x, device.Top + y, 1, 1);
 					}
 				}
 			}

@@ -306,7 +306,6 @@ namespace EveOPreview.View.Windowless
 					this.Canvas?.ElementDisabled(this);
 				}
 
-				this.VisibleChanged();
 				this.Canvas?.LiveChanged();
 				// An element laid out from layout data gives up its room while hidden and takes it back when shown (Canvas.HiddenNodes)
 				this.Canvas?.LinkedVisibilityChanged(this);
@@ -864,10 +863,6 @@ namespace EveOPreview.View.Windowless
 		}
 
 		protected virtual void EnabledChanged()
-		{
-		}
-
-		protected virtual void VisibleChanged()
 		{
 		}
 

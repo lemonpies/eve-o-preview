@@ -326,7 +326,7 @@ namespace EveOPreview.View
 				Cancel = ProfilesPage.Row("77dfd2135f", language),
 			};
 			Font from = current ?? ThumbnailLimits.CreateDefaultFont();
-			Font fallback = ThumbnailLimits.CreateDefaultFont();
+			using Font fallback = ThumbnailLimits.CreateDefaultFont();
 			string[] families = Array.ConvertAll(FontFamily.Families, family => family.Name);
 			int[] sizes = { 6, 7, 8, 9, 10, 11, 12, 14, 16, 18, 20, 22, 24, 26, 28, 36 };
 			using (DialogWindow dialog = FontPicker.BuildFontPicker(families, sizes, (from.Name, from.Style, (int)Math.Round(from.SizeInPoints)),

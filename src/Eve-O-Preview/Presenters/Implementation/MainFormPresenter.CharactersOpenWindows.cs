@@ -41,7 +41,7 @@ namespace EveOPreview.Presenters
 
 		// The windows of the programs that have one, EVE's and EVE-O's own left out by the monitor (and EVE's program once more here, by the
 		// test the monitor uses). Windows with no title are no picker's row. Top first within a program is not kept: by program, then title
-		internal List<OpenWindowRead> ReadOpenWindows()
+		private List<OpenWindowRead> ReadOpenWindows()
 		{
 			List<OpenWindowRead> read = new List<OpenWindowRead>();
 			if (this._processMonitor == null)
@@ -114,7 +114,7 @@ namespace EveOPreview.Presenters
 		}
 
 		// Shows a read. Internal so the tests can show one without the worker
-		internal void ApplyOpenWindows(List<OpenWindowRead> read)
+		private void ApplyOpenWindows(List<OpenWindowRead> read)
 		{
 			this._openWindowsRead = MainFormPresenter.DistinctOpenWindows(read);
 			this.PublishOpenWindows();

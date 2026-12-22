@@ -257,23 +257,6 @@ namespace EveOPreview.Services
 		}
 
 		// Returns true if the saved client rectangle is on no monitor, or less than about a third is visible
-		public static bool NeedsClientLayoutClamping(Rectangle clientRect, Rectangle monitorBounds)
-		{
-			long totalArea = (long)clientRect.Width * clientRect.Height;
-			if (totalArea <= 0 || monitorBounds.IsEmpty)
-			{
-				return true;
-			}
-
-			Rectangle intersect = Rectangle.Intersect(clientRect, monitorBounds);
-			long visibleArea = (!intersect.IsEmpty && intersect.Width > 0 && intersect.Height > 0)
-				? (long)intersect.Width * intersect.Height
-				: 0;
-
-			return visibleArea * 3 < totalArea;
-		}
-
-		// Returns true if the saved client rectangle is on no monitor, or less than about a third is visible
 		public static bool NeedsClientLayoutClamping(Rectangle clientRect, IEnumerable<Rectangle> monitorBounds)
 		{
 			long totalArea = (long)clientRect.Width * clientRect.Height;
@@ -297,17 +280,6 @@ namespace EveOPreview.Services
 			// A layout larger than the area takes the area's size, so it stands at the area's start
 			Size size = new Size(Math.Min(clientRect.Width, workArea.Width), Math.Min(clientRect.Height, workArea.Height));
 			return new Rectangle(MonitorClamping.Within(clientRect.Location, size, workArea), size);
-		}
-
-		// Ensures a restored client layout is on a monitor: if on no monitor or < 1/3 visible, places it on the nearest work area
-		public static Rectangle EnsureClientLayoutOnMonitor(Rectangle clientRect, Rectangle monitorBounds, Rectangle workArea)
-		{
-			if (NeedsClientLayoutClamping(clientRect, monitorBounds))
-			{
-				return ClampClientLayout(clientRect, workArea);
-			}
-
-			return clientRect;
 		}
 
 		// Ensures a restored client layout is on a monitor: if on no monitor or < 1/3 visible, places it on the nearest work area

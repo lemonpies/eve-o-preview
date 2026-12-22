@@ -43,7 +43,7 @@ namespace EveOPreview.Configuration.Implementation
 		[JsonProperty(Order = 2061, DefaultValueHandling = DefaultValueHandling.Ignore)]
 		public bool GameLogUnderFireSymbol { get; set; }
 
-		// The symbol pulses in the Dummy preview (live previews never pulse a symbol); written only when off
+		// An active status symbol pulses, on the live previews and in the Dummy preview; written only when off
 		[JsonProperty(Order = 2108, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
 		public bool GameLogStatusSymbolPulse { get; set; } = true;
 
@@ -54,7 +54,7 @@ namespace EveOPreview.Configuration.Implementation
 		[JsonProperty(Order = 2107, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(ThumbnailLimits.BleedStrengthDefault)]
 		public double GameLogBleedStrength { get; set; } = ThumbnailLimits.BleedStrengthDefault;
 
-		// The 17 statuses in their priority order, first the most urgent (StatusOrder's names); null is the drawn order, and a file's list is
+		// The 19 statuses in their priority order, first the most urgent (StatusOrder's names); null is the drawn order, and a file's list is
 		// read by StatusOrder's rule
 		[JsonProperty(Order = 2105, NullValueHandling = NullValueHandling.Ignore)]
 		public List<string> GameLogStatusOrder { get; set; }

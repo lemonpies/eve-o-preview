@@ -5,8 +5,8 @@
 	/// </summary>
 	public interface IApplicationController
 	{
-		IApplicationController RegisterView<TView, TPresenter>()
-					where TPresenter : class, TView
+		IApplicationController RegisterView<TView, TImplementation>()
+					where TImplementation : class, TView
 					where TView : IView;
 
 		IApplicationController RegisterInstance<T>(T instance);

@@ -21,8 +21,8 @@ namespace EveOPreview.Services.Implementation
 		public int? RetryAfterSeconds { get; set; }
 	}
 
-	// The only thing EVE-O sends over the internet (stage B, ESI name lookup; on while the game log features are allowed, an opt-out): the character ids it learned from
-	// the launcher's log, to ask CCP's public ESI for their names. Behind an interface so tests use a fake and never the network.
+	// The ESI name lookup (stage B; on while the game log features are allowed, an opt-out): sends the character ids EVE-O learned from the
+	// launcher's log to CCP's public ESI, to ask for their names. Behind an interface so tests use a fake and never the network.
 	public interface ICharacterNameLookup
 	{
 		// POSTs the ids (one request) and calls done with the outcome, from any thread. Never throws

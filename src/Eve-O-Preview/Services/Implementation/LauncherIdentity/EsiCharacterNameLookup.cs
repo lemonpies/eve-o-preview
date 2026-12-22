@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Reflection;
@@ -95,7 +96,7 @@ namespace EveOPreview.Services.Implementation
 
 		private static int? Header(HttpResponseMessage response, string name)
 		{
-			return response.Headers.TryGetValues(name, out IEnumerable<string> values) ? EsiNames.ReadInt(string.Join("", values)) : null;
+			return response.Headers.TryGetValues(name, out IEnumerable<string> values) ? EsiNames.ReadInt(values.FirstOrDefault()) : null;
 		}
 	}
 }

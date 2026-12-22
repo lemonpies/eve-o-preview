@@ -535,10 +535,21 @@ namespace EveOPreview.Configuration.Implementation
 		public Color SystemNameLabelOutlineColor { get; set; }
 		[JsonProperty(Order = 2033)]
 		public int SystemNameLabelOutlineSize { get; set; }
+		// The default font is made on first read only, so a profile that holds a font makes none to drop
+		private Font _overlayLabelFont;
+		private Font _systemNameLabelFont;
 		[JsonProperty(Order = 2024)]
-		public Font OverlayLabelFont { get; set; }
+		public Font OverlayLabelFont
+		{
+			get => this._overlayLabelFont ??= ThumbnailLimits.CreateDefaultFont();
+			set => this._overlayLabelFont = value;
+		}
 		[JsonProperty(Order = 2030)]
-		public Font SystemNameLabelFont { get; set; }
+		public Font SystemNameLabelFont
+		{
+			get => this._systemNameLabelFont ??= ThumbnailLimits.CreateDefaultFont();
+			set => this._systemNameLabelFont = value;
+		}
 
 		// The Custom Label's own look: the per-character text of PerClientLabels is drawn only while this is on, in this font,
 		// colour and outline. A label set while it is off is kept, not drawn

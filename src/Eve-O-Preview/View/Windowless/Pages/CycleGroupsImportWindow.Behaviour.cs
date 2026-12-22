@@ -37,7 +37,8 @@ namespace EveOPreview.View.Windowless.Pages
 		private readonly List<CycleGroupImportRow> _launcherRows = new List<CycleGroupImportRow>();
 		private readonly List<CycleGroupImportRow> _fileRows = new List<CycleGroupImportRow>();
 		private readonly HashSet<string> _ticked = new HashSet<string>(StringComparer.Ordinal);
-		private readonly HashSet<CheckBoxElement> _wiredTicks = new HashSet<CheckBoxElement>();
+		// Weak: a re-made row's old tick is not kept for the window's life
+		private readonly System.Runtime.CompilerServices.ConditionalWeakTable<CheckBoxElement, object> _wiredTicks = new System.Runtime.CompilerServices.ConditionalWeakTable<CheckBoxElement, object>();
 		private CycleGroupsImportTab _tab = CycleGroupsImportTab.Launcher;
 		private bool _scanned;
 		private bool _fileRead;
@@ -453,7 +454,7 @@ namespace EveOPreview.View.Windowless.Pages
 					}
 
 					tick.Checked = this._ticked.Contains(key);
-					if (this._wiredTicks.Add(tick))
+					if (this._wiredTicks.TryAdd(tick, null))
 					{
 						string row = key;
 						tick.CheckedChanged += (sender, e) => this.TickChanged(row, tick.Checked);

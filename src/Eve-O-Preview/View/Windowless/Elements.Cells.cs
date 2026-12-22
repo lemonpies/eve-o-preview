@@ -7,7 +7,7 @@ namespace EveOPreview.View.Windowless
 	/// them. 07's own look (07-setup-redesign.html 442-455 and 476-486) has no row rules. Hover and pressed are 00's (Palette.States.cs,
 	/// "Cell", "Cell.Selected", "Cell07", "CellClear"); 07's check box is the .ck .g box (its rest and ticked colours are), so it takes that
 	/// box's hover and pressed. A ticked greyed cell box, drawn nowhere, takes the ticked greyed box of its look
-	/// (all-pages-ticked-greyed-check-box.html; my 05:30Z proposal)
+	/// (all-pages-ticked-greyed-check-box.html)
 	/// </summary>
 	public sealed class GridCell
 	{

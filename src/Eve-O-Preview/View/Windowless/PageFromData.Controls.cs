@@ -458,14 +458,14 @@ namespace EveOPreview.View.Windowless
 				&& float.TryParse(value.Substring(0, value.Length - 2), NumberStyles.Float, CultureInfo.InvariantCulture, out float px) ? px : (float?)null;
 		}
 
-		/// <summary>
-		/// A number box (.num, 01 462-478, 02, 03's compact .num with .ud, 07): its arrow column as wide as drawn (07's 14 px), and the value the
-		/// mock-up draws (its sample, README 8.8; a page sets its own) with its digits after the point, inside the box's bounds
-		/// </summary>
 		// A number box's arrow column (.ud, .nsp) the record keeps as a child of its own, not drawn by the box (03's specimen): the box draws it
 		private static bool NumberColumnChild(ElementData data) =>
 			data.DrawnBy == null && data.Parent?.Kind == nameof(ElementKind.NumberBox) && (PageFromData.HasClass(data, "ud") || PageFromData.HasClass(data, "nsp"));
 
+		/// <summary>
+		/// A number box (.num, 01 462-478, 02, 03's compact .num with .ud, 07): its arrow column as wide as drawn (07's 14 px), and the value the
+		/// mock-up draws (its sample, README 8.8; a page sets its own) with its digits after the point, inside the box's bounds
+		/// </summary>
 		private static NumberBoxElement NumberBox(ElementData data, string text)
 		{
 			// its arrow column a drawn part, or a child the record leaves undrawn by it (03's specimen .num's .ud: NumberColumnChild); a .ud column is

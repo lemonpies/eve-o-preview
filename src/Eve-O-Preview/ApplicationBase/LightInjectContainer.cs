@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Linq.Expressions;
 using System.Reflection;
 using LightInject;
 
@@ -64,13 +63,6 @@ namespace EveOPreview
 		{
 			this._container.Register<TService, TImplementation>();
 		}
-
-		public void Register<TService>(Expression<Func<TService>> factory)
-		{
-			Func<TService> compiled = factory.Compile();
-			this._container.Register<TService>(f => compiled());
-		}
-
 
 		public void RegisterInstance<TService>(TService instance)
 		{

@@ -129,7 +129,8 @@ namespace EveOPreview.Services.Implementation.Intel
 				case IntelRoute.Zkill:
 					// Only the id ESI gives for the name builds the page: zkillboard is sent nothing
 					answer = await this._http.ResolveCharacterId(routing.Text);
-					if (!IntelPress.Answered(answer))
+					// ESI's answer is read from its body, so a redirect is no answer (it is not an unknown name)
+					if (!IntelPress.Answered(answer) || (answer.Status >= 300))
 					{
 						return this.Failed(route, answer);
 					}

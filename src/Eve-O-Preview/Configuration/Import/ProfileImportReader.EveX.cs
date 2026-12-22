@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Drawing;
 using System.Linq;
 using EveOPreview.Configuration.Implementation;
@@ -144,7 +145,7 @@ namespace EveOPreview.Configuration.Import
 			{
 				rawOpacity = opVal;
 				opacity = Math.Clamp(rawOpacity / 100.0, ThumbnailLimits.OpacityMin / 100.0, ThumbnailLimits.OpacityMax / 100.0);
-				changed.Add(new ProfileImportEntry(ProfileImportSection.Previews, "ThumbnailOpacity", ImportEntryKind.Changed, $"{rawOpacity}%", $"{opacity:0.##}", "converted", $"opacity converted from percentage and clamped to {opacity:0.##}"));
+				changed.Add(new ProfileImportEntry(ProfileImportSection.Previews, "ThumbnailOpacity", ImportEntryKind.Changed, $"{rawOpacity}%", opacity.ToString("0.##", CultureInfo.InvariantCulture), "converted", string.Create(CultureInfo.InvariantCulture, $"opacity converted from percentage and clamped to {opacity:0.##}")));
 			}
 
 			bool showHighlight = true;
@@ -215,7 +216,7 @@ namespace EveOPreview.Configuration.Import
 				fontSize = ImportedFontSizeOrDefault(fsVal);
 			}
 			Font overlayFont = ProfileImportHelpers.ImportedFont(fontFam, fontSize, FontStyle.Bold);
-			changed.Add(new ProfileImportEntry(ProfileImportSection.ColorsAndOverlay, "ThumbnailTextFont/Size", ImportEntryKind.Changed, $"{fontFam ?? "default"} {fontSize}pt", $"{overlayFont.FontFamily.Name} {overlayFont.Size}pt", "converted", "converted to OverlayLabelFont"));
+			changed.Add(new ProfileImportEntry(ProfileImportSection.ColorsAndOverlay, "ThumbnailTextFont/Size", ImportEntryKind.Changed, string.Create(CultureInfo.InvariantCulture, $"{fontFam ?? "default"} {fontSize}pt"), string.Create(CultureInfo.InvariantCulture, $"{overlayFont.FontFamily.Name} {overlayFont.Size}pt"), "converted", "converted to OverlayLabelFont"));
 
 			bool hideOnLostFocus = false;
 			if (TryReadProperty(thumbSettings, "HideThumbnailsOnLostFocus", ProfileImportSection.Previews, dropped, out bool hlfVal))

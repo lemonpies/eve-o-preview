@@ -133,12 +133,10 @@ namespace EveOPreview.Configuration.Implementation
 			this.OverlayLabelColor = Color.Orange;
 			this.OverlayLabelOutlineColor = Color.Black;
 			this.OverlayLabelOutlineSize = 1;
-			this.OverlayLabelFont = ThumbnailLimits.CreateDefaultFont();
 
 			this.SystemNameLabelColor = Color.Orange;
 			this.SystemNameLabelOutlineColor = Color.Black;
 			this.SystemNameLabelOutlineSize = 1;
-			this.SystemNameLabelFont = ThumbnailLimits.CreateDefaultFont();
 
 			// Off, and the character name's look, so a player who switches it on sees what the label looked like before it had its own.
 			// The colours and the font are left unset: their properties answer the defaults (Orange, Black, the default font), and an unset

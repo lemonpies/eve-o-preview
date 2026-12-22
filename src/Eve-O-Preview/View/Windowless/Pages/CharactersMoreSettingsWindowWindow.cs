@@ -601,8 +601,8 @@ namespace EveOPreview.View.Windowless.Pages
 				string status = CharacterMoreSettings.StatusFeatures[i];
 				if (boxes.Count >= 2)
 				{
-					boxes[0].Checked = settings.RefusedSymbols.Contains(status);
-					boxes[1].Checked = status != CharacterMoreSettings.NoBleedStatus && settings.RefusedBleeds.Contains(status);
+					boxes[0].Checked = settings.RefusedSymbols.Contains(status, StringComparer.OrdinalIgnoreCase);
+					boxes[1].Checked = status != CharacterMoreSettings.NoBleedStatus && settings.RefusedBleeds.Contains(status, StringComparer.OrdinalIgnoreCase);
 					boxes[1].Enabled = status != CharacterMoreSettings.NoBleedStatus;
 				}
 			}

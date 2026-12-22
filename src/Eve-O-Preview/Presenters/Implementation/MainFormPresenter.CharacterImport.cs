@@ -23,7 +23,7 @@ namespace EveOPreview.Presenters
 	public partial class MainFormPresenter
 	{
 		// How often the lookup is asked while the dialog is open and names are missing (the scheduler paces the requests itself)
-		internal static readonly TimeSpan CharacterImportTickInterval = TimeSpan.FromSeconds(1);
+		private static readonly TimeSpan CharacterImportTickInterval = TimeSpan.FromSeconds(1);
 
 		// The import in progress, from Look until the dialog closes; null otherwise
 		private CharacterImportService _characterImport;

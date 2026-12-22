@@ -63,7 +63,7 @@
   </ItemGroup>
   <ItemGroup>
     <!-- The windowless engine's icon registry: every icon source of Icons/ and EVE-O's original icon, read by IconRegistry under these names -->
-    <EmbeddedResource Include="Icons\**\*.svg;Icons\**\*.png" LogicalName="EveOPreview.Windowless.Icons.%(RecursiveDir)%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Icons\**\*.svg;Icons\**\*.png" Exclude="Icons\sidemenu\svg\*-selected.svg;Icons\sidemenu\svg\03-previews-*.svg" LogicalName="EveOPreview.Windowless.Icons.%(RecursiveDir)%(Filename)%(Extension)" />
     <EmbeddedResource Include="original-icon.ico" LogicalName="EveOPreview.Windowless.Icons.original-icon.ico" />
   </ItemGroup>
   <ItemGroup>

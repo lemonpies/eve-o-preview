@@ -82,7 +82,6 @@ namespace EveOPreview.View.Windowless.Pages
 		internal Action<string, int> StatusMoved { get; set; }
 
 		/// <summary>A row was selected (its status's name row, or null).</summary>
-		internal Action<string> StatusSelected { get; set; }
 
 		/// <summary>The statuses shown, in their order.</summary>
 		internal IReadOnlyList<StatusEntry> Entries => this._entries;
@@ -252,7 +251,6 @@ namespace EveOPreview.View.Windowless.Pages
 		{
 			this._list = this.Find<ListBoxElement>(PreviewsMarkersPage.ListKey);
 			this._list.ReorderByDrag = true;
-			this._list.SelectionChanged += (sender, e) => this.Raise(() => this.StatusSelected?.Invoke(this.SelectedStatus));
 			this._list.RowMoved += (sender, moved) => this.StatusRowMoved(moved.From, moved.To);
 			// The scroll bar drawn beside the rows (.st-body .sb: the 930 x 560 page and the wizard's step) is the list's own, which it draws
 			// in its right edge: the drawn boxes give up their room (Visible false: FloorFlow), so the rows fill the body and the one live bar
@@ -296,10 +294,10 @@ namespace EveOPreview.View.Windowless.Pages
 			this.Canvas.KeyDown -= this.CanvasKeyDown;
 		}
 
-		// Alt+Up / Alt+Down move the selected row once one is selected (G15)
+		// Alt+Up / Alt+Down move the selected row once one is selected (G15); the rows are held in place while Status markers is off
 		private void CanvasKeyDown(object sender, System.Windows.Forms.KeyEventArgs e)
 		{
-			if (e.Alt && (e.KeyCode == System.Windows.Forms.Keys.Up || e.KeyCode == System.Windows.Forms.Keys.Down) && this._list.SelectedIndex >= 0)
+			if (e.Alt && (e.KeyCode == System.Windows.Forms.Keys.Up || e.KeyCode == System.Windows.Forms.Keys.Down) && this._markersOn && this._list.SelectedIndex >= 0)
 			{
 				this.MoveSelected(e.KeyCode == System.Windows.Forms.Keys.Up ? -1 : 1);
 				e.Handled = true;

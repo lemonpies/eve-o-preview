@@ -4,11 +4,6 @@ namespace EveOPreview.View
 {
 	public class ViewCloseRequest
 	{
-		public ViewCloseRequest()
-			: this(CloseReason.None)
-		{
-		}
-
 		public ViewCloseRequest(CloseReason closeReason)
 		{
 			this.CloseReason = closeReason;
