@@ -275,6 +275,7 @@ namespace EveOPreview.View
 		private void DummyOpening(PreviewsDummyWindow dummy)
 		{
 			dummy.BleedLookOf = this.DummyBleedLookOf;
+			dummy.RankOf = kind => this.LiveStatusLooks().RankOf(kind);
 			this.ShowDummyLooks(dummy);
 			this.ShowDummyPlaces(dummy);
 			this.ShowDummyParts(dummy);

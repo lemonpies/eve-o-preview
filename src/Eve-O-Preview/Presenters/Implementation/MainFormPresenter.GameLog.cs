@@ -124,6 +124,11 @@ namespace EveOPreview.Presenters
 		private async void SaveGameLogChoices(GameLogChoices choices)
 		{
 			IThumbnailConfiguration profile = this._configuration;
+			// the three sliders (Status markers Size, Bleed reach, Bleed strength) reach here at every drag step: their save waits for the
+			// drag to rest, the previews still update at once
+			bool dragging = profile.GameLogIconSizePercent != choices.IconSizePercent
+				|| profile.GameLogBleedReach != ThumbnailLimits.BleedReachOf(choices.BleedReach)
+				|| profile.GameLogBleedStrength != ThumbnailLimits.BleedStrengthOf(choices.BleedStrength);
 			profile.GameLogEnabled = choices.Enabled;
 			profile.GameLogSystemName = choices.SystemName;
 			(profile.GameLogIconAnchor, profile.GameLogIconPlace) = ThumbnailConfiguration.Stored(choices.IconPlace, profile.GameLogIconAnchor);
@@ -151,7 +156,15 @@ namespace EveOPreview.Presenters
 			profile.GameLogBleedStrength = ThumbnailLimits.BleedStrengthOf(choices.BleedStrength);
 			profile.GameLogStatusBleedPulse = choices.StatusBleedPulse;
 			profile.GameLogStatusSymbolPulse = choices.StatusSymbolPulse;
-			await this._mediator.Send(new SaveConfiguration());
+			if (dragging)
+			{
+				this.ScheduleCoalescedConfigurationSave();
+			}
+			else
+			{
+				await this._mediator.Send(new SaveConfiguration());
+			}
+
 			// the previews set their overlays up again: the symbols' colours, the bleeds and the order are their style's
 			await this._mediator.Publish(new ThumbnailFrameSettingsUpdated());
 			// the cycle group mark switched on or off (its row's Symbol box): each preview left out of its group shows it again, or hides it
