@@ -450,26 +450,43 @@ namespace EveOPreview.UI.Hotkeys
 	{
 		private const string Name = "%USERPROFILE%";
 
-		private static readonly string Folder = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+		// Worked out once: every log line is asked, also with debug mode off, and must allocate nothing
+		private static readonly string[] Own = UserProfilePath.FormsOf(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile));
 
 		internal static string Hide(string text)
 		{
-			return UserProfilePath.Hide(text, UserProfilePath.Folder);
+			return UserProfilePath.Replace(text, UserProfilePath.Own);
 		}
 
-		// The folder as Windows writes it, as JSON writes it and with forward slashes, in any case
 		internal static string Hide(string text, string folder)
+		{
+			return UserProfilePath.Replace(text, UserProfilePath.FormsOf(folder));
+		}
+
+		// The folder as JSON writes it, as Windows does and with forward slashes
+		private static string[] FormsOf(string folder)
 		{
 			folder = folder?.TrimEnd('\\', '/');
 			// Nothing, or a drive's root ("C:"), names no user
-			if (string.IsNullOrEmpty(text) || (folder == null) || (folder.Length <= 2))
+			if ((folder == null) || (folder.Length <= 2))
 			{
-				return text;
+				return Array.Empty<string>();
 			}
 
-			return text.Replace(folder.Replace("\\", "\\\\"), UserProfilePath.Name, StringComparison.OrdinalIgnoreCase)
-				.Replace(folder, UserProfilePath.Name, StringComparison.OrdinalIgnoreCase)
-				.Replace(folder.Replace('\\', '/'), UserProfilePath.Name, StringComparison.OrdinalIgnoreCase);
+			return new[] { folder.Replace("\\", "\\\\"), folder, folder.Replace('\\', '/') };
+		}
+
+		private static string Replace(string text, string[] forms)
+		{
+			if (!string.IsNullOrEmpty(text))
+			{
+				foreach (string form in forms)
+				{
+					text = text.Replace(form, UserProfilePath.Name, StringComparison.OrdinalIgnoreCase);
+				}
+			}
+
+			return text;
 		}
 	}
 
