@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Threading;
 using EveOPreview.Configuration.Import;
 
 namespace EveOPreview.Configuration.Implementation
@@ -24,6 +25,154 @@ namespace EveOPreview.Configuration.Implementation
 		internal static bool IsReparsePoint(string path)
 		{
 			return (File.GetAttributes(path) & FileAttributes.ReparsePoint) != 0;
+		}
+
+		#region A profile file that can't be read now
+		// Test seam: the wait before a save held by a lock asks again
+		internal int SaveRetryMs { get; set; } = 500;
+
+		private const int SAVE_RETRIES = 4;
+		private Timer _saveRetryTimer;
+		private int _saveRetries;
+		// Length and write time of the profile the start couldn't read (see RejectReload)
+		private (long Length, DateTime Written) _unreadableAtStartStamp;
+
+		// True when a save now would write over something: an edit that is not applied, or a file that can't be read to tell
+		public bool HasUnappliedEdit()
+		{
+			return this.CheckProfileFile() != ProfileFileState.Same;
+		}
+
+		// Edited: the file was changed outside EVE-O and the change isn't applied (the reload still waits for quiet, or the file
+		// can't be read as a profile). Unreadable: it can't be opened at this moment, so what it holds is not known
+		public ProfileFileState CheckProfileFile()
+		{
+			string filename = this.GetProfilePath(this._activeProfileName);
+			lock (_ioSyncRoot)
+			{
+				try
+				{
+					if (!File.Exists(filename))
+					{
+						return ProfileFileState.Same;
+					}
+
+					// A file over the size limit is an edit that is not applied (it is not read)
+					bool same = TryReadProfileText(filename, out string text) && (ComputeHash(text) == _lastWrittenHash);
+					return same ? ProfileFileState.Same : ProfileFileState.Edited;
+				}
+				// Held by another program (a scanner, a sync client, an editor writing it)
+				catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+				{
+					return ProfileFileState.Unreadable;
+				}
+			}
+		}
+
+		private void ScheduleSaveRetry()
+		{
+			if (this._saveRetryTimer != null)
+			{
+				return;
+			}
+
+			string profile = this._activeProfileName;
+			this._saveRetryTimer = new Timer(_ => this._uiThread.Post(() => this.RetrySave(profile)), null, this.SaveRetryMs, Timeout.Infinite);
+		}
+
+		private void CancelSaveRetry()
+		{
+			this._saveRetryTimer?.Dispose();
+			this._saveRetryTimer = null;
+			this._saveRetries = 0;
+		}
+
+		// On the window thread. A lock that outlasts the tries is told as a failed save
+		private void RetrySave(string profile)
+		{
+			// Cancelled meanwhile: a save went through, or the storage is disposed
+			if (this._saveRetryTimer == null)
+			{
+				return;
+			}
+
+			this._saveRetryTimer.Dispose();
+			this._saveRetryTimer = null;
+
+			// Another profile was activated: the switch has dealt with the one that was left
+			if (!string.Equals(profile, this._activeProfileName, StringComparison.OrdinalIgnoreCase))
+			{
+				this._saveRetries = 0;
+				return;
+			}
+
+			if (this.CheckProfileFile() != ProfileFileState.Unreadable)
+			{
+				this._saveRetries = 0;
+				this.Save();
+				return;
+			}
+
+			if (++this._saveRetries < SAVE_RETRIES)
+			{
+				this.ScheduleSaveRetry();
+				return;
+			}
+
+			this._saveRetries = 0;
+			LogRow("error", $"profile {profile} not saved, and the changes since the last save are not on disk: the file stays locked");
+			this.RaiseSaveFailed(profile);
+		}
+
+		// The notice names the active profile, so a failure of one already left is not raised: the switch told of it
+		private void RaiseSaveFailed(string profile)
+		{
+			if (string.Equals(profile, this._activeProfileName, StringComparison.OrdinalIgnoreCase))
+			{
+				this.ConfigurationSaveFailed?.Invoke();
+			}
+		}
+
+		private static (long Length, DateTime Written) FileStamp(string path)
+		{
+			FileInfo info = new FileInfo(path);
+			return info.Exists ? (info.Length, info.LastWriteTimeUtc) : default;
+		}
+		#endregion
+
+		private const int POINTER_READ_TRIES = 5;
+
+		// null: there is no pointer, or what it holds names no profile. unreadable: one is there and stayed unreadable
+		private string ReadActiveProfilePointer(out bool unreadable)
+		{
+			unreadable = false;
+			string path = this.GetActiveProfilePointerPath();
+			for (int attempt = 1; ; attempt++)
+			{
+				try
+				{
+					// A profile name is short: a larger file is not a pointer
+					if (!File.Exists(path) || !ProfileFileReader.TryReadText(path, MaxPointerFileBytes, null, out string text))
+					{
+						return null;
+					}
+
+					string name = text.Trim();
+					return IsValidProfileName(name) ? name : null;
+				}
+				// Held by another program at this moment: read again, as the profile is
+				catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+				{
+					if (attempt >= POINTER_READ_TRIES)
+					{
+						LogRow("error", $"the active-profile pointer could not be read, so the first profile is used and the pointer is left as it is: {ex.GetType().Name}: {ex.Message}");
+						unreadable = true;
+						return null;
+					}
+
+					this.RetryReadPause();
+				}
+			}
 		}
 
 		// The exit left edits unsaved (the file stayed locked through the last tries): the next start says so. Not a .json name,

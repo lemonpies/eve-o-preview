@@ -37,8 +37,9 @@ namespace EveOPreview.Configuration.Implementation
 			{
 				foreach (CycleGroupConfiguration group in this.CycleGroups)
 				{
-					// A hand-edited or tool-written group can hold null for its members or its keys: an empty one instead, so every reader
+					// A hand-edited or tool-written group can hold null for its name, its members or its keys: an empty one instead, so every reader
 					// of a group (the Cycle groups page, the cycle keys) finds one, and an empty group is just a group with no one in it
+					group.Name ??= string.Empty;
 					group.ClientsOrder ??= new Dictionary<string, int>();
 					group.ForwardHotkeys ??= new List<string>();
 					group.BackwardHotkeys ??= new List<string>();

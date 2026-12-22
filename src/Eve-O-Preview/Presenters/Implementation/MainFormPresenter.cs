@@ -69,6 +69,7 @@ namespace EveOPreview.Presenters
 			this.View.FormActivated = this.Activate;
 			this.View.FormMinimized = this.Minimize;
 			this.View.FormCloseRequested = this.Close;
+			this.View.ShutdownConfirmed = this.EndForShutdown;
 			this.View.ViewShown = this.OnViewShown;
 			this.View.ApplicationSettingsChanged = this.UserEdit(this.SaveApplicationSettings);
 			this.View.ApplicationSettingsCoalescedChanged = this.UserEdit(this.ScheduleCoalescedApplicationSettingsSave);
@@ -235,15 +236,21 @@ namespace EveOPreview.Presenters
 			bool pendingCoalescedSave = this._coalescedSaveCts != null;
 			this.CancelPendingCoalescedSave();
 
-			if (this._exitApplication || !this.View.MinimizeToTray || (request != null && request.CloseReason == CloseReason.WindowsShutDown))
+			// Windows only asks at this point whether it may shut down, and the player may cancel: EVE-O saves and goes on
+			// running. EndForShutdown stops it when the session really ends
+			bool shutdownAsked = (request != null) && (request.CloseReason == CloseReason.WindowsShutDown);
+			if (this._exitApplication || !this.View.MinimizeToTray || shutdownAsked)
 			{
-				this._mediator.Send(new StopService()).Wait();
-				this.KeepOpenFoundOfferForNextStart();
+				if (!shutdownAsked)
+				{
+					this.StopForExit();
+				}
 
-				// Asked before the window's fields are set, which make the profile dirty. The offer of a found config was closed without
-				// a choice (the cleanup removed the untouched Default) and nothing was changed since: saving the window's place would
-				// write Default.json again, and the next start would find a profile and offer nothing
-				bool offerKeptForNextStart = this._wizardOfferSkippedThisRun && this._configurationStorage.IsFirstStartDefaultUntouched();
+				// Asked before the window's fields are set, which make the profile dirty. The offer of a found config was closed, or
+				// is still open, without a choice (the cleanup removes the untouched Default) and nothing was changed since: saving
+				// the window's place would write Default.json again, and the next start would find a profile and offer nothing
+				bool offerUnanswered = this._wizardOfferSkippedThisRun || (this._wizardOpen && this._wizardFound != null && !this._wizardFoundChoiceMade);
+				bool offerKeptForNextStart = offerUnanswered && this._configurationStorage.IsFirstStartDefaultUntouched();
 				if (!offerKeptForNextStart)
 				{
 					// Remember where/how the window was when closed so we can reopen there.
@@ -255,34 +262,62 @@ namespace EveOPreview.Presenters
 					this._configurationStorage.Save();
 				}
 
-				// The last save: a file another program holds for a moment (a virus scanner) gets a few more tries
-				bool lastSaveTried = false;
-				for (int attempt = 0; attempt < 4 && this._configurationStorage.IsDirty()
-					&& !this._configurationStorage.HasUnappliedEdit() && !this._configurationStorage.ActiveProfileUnreadableAtStart; attempt++)
-				{
-					lastSaveTried = true;
-					Thread.Sleep(150);
-					this._configurationStorage.Save();
-				}
-
-				// Still not on disk after those tries: the session's edits since the last save are lost. The exit goes on, with no
-				// box: a note is left, and the next start tells the player
-				if (lastSaveTried && this._configurationStorage.IsDirty())
-				{
-					this._configurationStorage.NoteUnsavedExit();
-				}
+				this.SaveOrNoteAtExit();
 
 				request.Allow = true;
 				return;
 			}
 
-			if (pendingCoalescedSave && !this._configurationStorage.HasUnappliedEdit())
+			if (pendingCoalescedSave && this._configurationStorage.CheckProfileFile() != ProfileFileState.Edited)
 			{
 				this._configurationStorage.Save();
 			}
 
 			request.Allow = false;
 			this.View.Minimize();
+		}
+
+		private void StopForExit()
+		{
+			this._mediator.Send(new StopService()).Wait();
+			this.KeepOpenFoundOfferForNextStart();
+		}
+
+		// Windows is ending the session for real
+		private void EndForShutdown()
+		{
+			this.StopForExit();
+			this.SaveOrNoteAtExit();
+		}
+
+		// Still not on disk after the last tries: the session's edits since the last save are lost. The exit goes on, with no
+		// box: a note is left, and the next start tells the player. A note a cancelled shutdown left is taken back once all is saved
+		private void SaveOrNoteAtExit()
+		{
+			if (this.TryLastSave())
+			{
+				this._configurationStorage.NoteUnsavedExit();
+			}
+			else if (!this._configurationStorage.IsDirty())
+			{
+				this._configurationStorage.TakeUnsavedExitNote();
+			}
+		}
+
+		// The last save: a file another program holds for a moment (a virus scanner, a sync client) gets a few more tries.
+		// true: it was tried again and the edits are still not on disk
+		private bool TryLastSave()
+		{
+			bool tried = false;
+			for (int attempt = 0; attempt < 4 && this._configurationStorage.IsDirty()
+				&& this._configurationStorage.CheckProfileFile() != ProfileFileState.Edited && !this._configurationStorage.ActiveProfileUnreadableAtStart; attempt++)
+			{
+				tried = true;
+				Thread.Sleep(150);
+				this._configurationStorage.Save();
+			}
+
+			return tried && this._configurationStorage.IsDirty();
 		}
 
 		private async void UpdateThumbnailsSize()
@@ -411,7 +446,8 @@ namespace EveOPreview.Presenters
 
 		private async void PerformCoalescedSave()
 		{
-			if (this._configurationStorage.HasUnappliedEdit())
+			// A file that can't be read now is left to Save, which holds the write and tries again
+			if (this._configurationStorage.CheckProfileFile() == ProfileFileState.Edited)
 			{
 				return;
 			}
@@ -428,7 +464,7 @@ namespace EveOPreview.Presenters
 			}
 
 			this.CancelPendingCoalescedSave();
-			if (!this._configurationStorage.HasUnappliedEdit())
+			if (this._configurationStorage.CheckProfileFile() != ProfileFileState.Edited)
 			{
 				this._configurationStorage.Save();
 			}

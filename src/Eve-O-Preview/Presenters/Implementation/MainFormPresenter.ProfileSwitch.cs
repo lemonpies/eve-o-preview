@@ -1,7 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Threading;
 using System.Threading.Tasks;
+using EveOPreview.Configuration;
 using EveOPreview.Configuration.Implementation;
 using EveOPreview.UI.Hotkeys;
 using EveOPreview.View;
@@ -157,7 +159,14 @@ namespace EveOPreview.Presenters
 			this.CancelPendingSizeSave();
 			bool pendingCoalescedSave = this._coalescedSaveCts != null;
 			this.CancelPendingCoalescedSave();
-			if ((pendingSizeSave || pendingCoalescedSave || this._configurationStorage.IsDirty()) && !this._configurationStorage.HasUnappliedEdit())
+			bool toSave = pendingSizeSave || pendingCoalescedSave || this._configurationStorage.IsDirty();
+			// A file another program holds for a moment gets a few tries before the save counts as failed
+			for (int attempt = 0; toSave && attempt < 3 && this._configurationStorage.CheckProfileFile() == ProfileFileState.Unreadable; attempt++)
+			{
+				Thread.Sleep(150);
+			}
+
+			if (toSave && this._configurationStorage.CheckProfileFile() != ProfileFileState.Edited)
 			{
 				this._configurationStorage.Save();
 				unsavedLeft = this._configurationStorage.IsDirty() && !this._configurationStorage.ActiveProfileUnreadableAtStart;
@@ -171,6 +180,12 @@ namespace EveOPreview.Presenters
 			Size beforeSize = this._configuration.ThumbnailSize;
 			Dictionary<string, Size> beforePerClientSizes = new Dictionary<string, Size>(this._configuration.PerClientThumbnailSize);
 			bool switched = this._configurationStorage.SwitchProfile(name);
+			if (switched)
+			{
+				// The failure notice is once per streak of one profile's saves
+				this._saveFailureNoticed = false;
+			}
+
 			if (switched && !MainFormPresenter.SameSizes(beforePerClientSizes, this._configuration.PerClientThumbnailSize))
 			{
 				// A preview that had a size of its own in the profile left and has none in this one is set to the global size by the

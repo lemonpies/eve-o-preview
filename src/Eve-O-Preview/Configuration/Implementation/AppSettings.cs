@@ -562,7 +562,15 @@ namespace EveOPreview.Configuration
 			{
 				try
 				{
-					AppSettings settings = File.Exists(path) ? AppSettings.FromJson(File.ReadAllText(path, Encoding.UTF8), log) : new AppSettings(log);
+					string text = AppSettings.ReadSettingsText(path);
+					AppSettings settings = (text == null) ? new AppSettings(log) : AppSettings.FromJson(text, log);
+					// A file that is there but empty holds no answer of the player's: nothing is known, which is not "allowed"
+					if ((text != null) && string.IsNullOrWhiteSpace(text))
+					{
+						settings._answersUnknown = true;
+						AppSettings.Tell(log, "settings file is empty, the defaults are used (the update check and the game log features refused)");
+					}
+
 					settings.Path = path;
 					return settings;
 				}
@@ -582,11 +590,25 @@ namespace EveOPreview.Configuration
 			}
 		}
 
-		// Settings that were not read because their folder could not be reached (ConfigurationStorage.AppSettings): as for a file locked at
-		// load, the first save reads the file before it writes, and the two answers read as refused until then
-		internal static AppSettings NotRead()
+		// The file's text, or null when its folder is there and the file is not. Anything else throws: File.Exists answers "no
+		// file" also for a roaming folder that is offline or one access is denied to, which would read as the player never having
+		// refused. A path that isn't fully qualified is one .NET built from an AppData folder it couldn't reach
+		private static string ReadSettingsText(string path)
 		{
-			return new AppSettings { _lockedAtLoad = true, _answersUnknown = true };
+			if (!System.IO.Path.IsPathFullyQualified(path))
+			{
+				throw new DirectoryNotFoundException("the settings folder could not be reached");
+			}
+
+			try
+			{
+				return File.ReadAllText(path, Encoding.UTF8);
+			}
+			// The one answer that means "never written"; a missing folder is a DirectoryNotFoundException and goes on
+			catch (FileNotFoundException)
+			{
+				return null;
+			}
 		}
 
 		// The file could not be opened at load. Once the lock has cleared it is read again, and what it holds is taken in under what
@@ -598,23 +620,28 @@ namespace EveOPreview.Configuration
 			string text;
 			try
 			{
-				if (!File.Exists(path))
-				{
-					// Gone meanwhile: no answer was kept, as when Load finds no file
-					this._lockedAtLoad = false;
-					this._answersUnknown = false;
-					return true;
-				}
-
-				text = File.ReadAllText(path, Encoding.UTF8);
+				text = AppSettings.ReadSettingsText(path);
 			}
-			// Locked file or permission conflict while reading: reload fails and existing settings stay
+			// Locked file, permission conflict or a folder that can't be reached: reload fails and existing settings stay
 			catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
 			{
 				return false;
 			}
 
 			this._lockedAtLoad = false;
+			if (text == null)
+			{
+				// No file in a folder that is there: no answer was kept, as when Load finds no file
+				this._answersUnknown = false;
+				return true;
+			}
+
+			// Empty: the answers stay unknown, so refused
+			if (string.IsNullOrWhiteSpace(text))
+			{
+				return true;
+			}
+
 			AppSettings older = AppSettings.FromJson(text);
 			if (older._unreadable)
 			{

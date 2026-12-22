@@ -10,6 +10,12 @@ using System.Windows.Forms;
 
 namespace EveOPreview.View
 {
+	public partial interface IMainFormView
+	{
+		// Windows is ending the session: FormCloseRequested asked, and the shutdown was not cancelled
+		Action ShutdownConfirmed { get; set; }
+	}
+
 	public partial class MainForm : Form, IMainFormView
 	{
 		#region Private fields
@@ -53,6 +59,14 @@ namespace EveOPreview.View
 				// Step 1 show the language the texts are in from their first open (1265a)
 				List<string> languages = LocalizationExtensions.GetLanguages();
 				string canonical = string.IsNullOrEmpty(value) ? null : languages.Find(code => string.Equals(code, value, StringComparison.OrdinalIgnoreCase));
+				// A list of English alone means the locale file was not read, so a code it lacks can't be shown: no language is
+				// reported then, and the next save keeps the saved one instead of writing one the player did not pick
+				if ((canonical == null) && !string.IsNullOrEmpty(value) && (languages.Count <= 1))
+				{
+					this._language = string.Empty;
+					return;
+				}
+
 				if ((canonical == null) && (string.IsNullOrEmpty(value) || string.IsNullOrEmpty(this._language)))
 				{
 					canonical = languages.Find(code => string.Equals(code, Windowless.Layout.LayoutPass.English, StringComparison.OrdinalIgnoreCase)) ?? Windowless.Layout.LayoutPass.English;
@@ -191,13 +205,32 @@ namespace EveOPreview.View
 
 		private void MainFormClosing_Handler(object sender, FormClosingEventArgs e)
 		{
-			this.CloseOpenPopups();
+			// At a Windows shutdown this is only the question and the player may cancel: the open windows stay (OnFormClosed)
+			if (e.CloseReason != CloseReason.WindowsShutDown)
+			{
+				this.CloseOpenPopups();
+			}
+
 			this.CommitActiveNumericUpDown();
 			ViewCloseRequest request = new ViewCloseRequest(e.CloseReason);
 
 			this.FormCloseRequested?.Invoke(request);
 
 			e.Cancel = !request.Allow;
+		}
+
+		public Action ShutdownConfirmed { get; set; }
+
+		// For a shutdown, WinForms gets here only at WM_ENDSESSION, never after a cancelled one
+		protected override void OnFormClosed(FormClosedEventArgs e)
+		{
+			if (e.CloseReason == CloseReason.WindowsShutDown)
+			{
+				this.ShutdownConfirmed?.Invoke();
+				this.CloseOpenPopups();
+			}
+
+			base.OnFormClosed(e);
 		}
 
 		private void RestoreMainForm_Handler(object sender, EventArgs e)

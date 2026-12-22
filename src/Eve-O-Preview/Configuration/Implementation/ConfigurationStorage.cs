@@ -148,7 +148,7 @@ namespace EveOPreview.Configuration.Implementation
 			// Debug mode is app-wide: the configuration every load copies into reads and writes it in these settings
 			this._thumbnailConfiguration.AppWide = this.AppSettings;
 
-			string active = this.ReadActiveProfilePointer();
+			string active = this.ReadActiveProfilePointer(out bool pointerUnreadable);
 			if (string.IsNullOrEmpty(active) || !IsValidProfileName(active) || !File.Exists(this.GetProfilePath(active)))
 			{
 				IReadOnlyList<string> profileNames = this.GetProfileNames();
@@ -306,7 +306,13 @@ namespace EveOPreview.Configuration.Implementation
 
 			this._loadedOnce = true;
 
-			this.WriteActiveProfilePointer(this._activeProfileName);
+			// A pointer that couldn't be read still names the player's profile: the one picked instead is not written over it
+			if (!pointerUnreadable)
+			{
+				this.WriteActiveProfilePointer(this._activeProfileName);
+			}
+
+			this._unreadableAtStartStamp = this._activeProfileUnreadableAtStart ? ConfigurationStorage.FileStamp(activePath) : default;
 			this.StartWatching(activePath);
 
 			// An outside edit saved while this load ran raised no event on the new watcher: read the file again for it
@@ -363,21 +369,29 @@ namespace EveOPreview.Configuration.Implementation
 		public void Save(bool force)
 		{
 			string filename = this.GetProfilePath(this._activeProfileName);
-			if (this._activeProfileUnreadableAtStart || this.HasUnappliedEdit())
+			ProfileFileState state = this._activeProfileUnreadableAtStart ? ProfileFileState.Same : this.CheckProfileFile();
+			if (this._activeProfileUnreadableAtStart || (state != ProfileFileState.Same))
 			{
-				// A save held for either reason says so once, until a save goes through again
+				// A held save says so once, until a save goes through again
 				if (!this._saveSkipLogged)
 				{
 					this._saveSkipLogged = true;
-					LogRow("note", $"saving {Path.GetFileName(filename)} is held: " + (this._activeProfileUnreadableAtStart
-						? "the profile was unreadable at start"
+					LogRow("note", $"saving {Path.GetFileName(filename)} is held: " + (this._activeProfileUnreadableAtStart ? "the profile was unreadable at start"
+						: (state == ProfileFileState.Unreadable) ? "the file can't be read now (another program holds it)"
 						: "the file was changed outside EVE-O and the change is not applied"));
+				}
+
+				// Nothing tells when a lock ends (no file event), so the save asks again by itself
+				if (state == ProfileFileState.Unreadable)
+				{
+					this.ScheduleSaveRetry();
 				}
 
 				return;
 			}
 
 			this._saveSkipLogged = false;
+			this.CancelSaveRetry();
 			if (!force && !this.IsDirty())
 			{
 				return;
@@ -411,7 +425,8 @@ namespace EveOPreview.Configuration.Implementation
 
 					// Only this write failure says so to the window (the held saves above say "Saving paused"); the early returns below
 					// come after it
-					this._uiThread.Post(() => this.ConfigurationSaveFailed?.Invoke());
+					string failed = this._activeProfileName;
+					this._uiThread.Post(() => this.RaiseSaveFailed(failed));
 
 					// One row for a streak of failures (the early return below skips the end of this catch, so the row is first)
 					if (!this._saveFailureLogged)
@@ -460,35 +475,6 @@ namespace EveOPreview.Configuration.Implementation
 					}
 
 					// Ignore error if for some reason the updated config cannot be written down.
-				}
-			}
-		}
-
-		// True when the active profile's file was changed outside EVE-O and the change isn't applied: the reload still
-		// waits for quiet, or the file can't be read as a profile. A save now would write over that edit
-		public bool HasUnappliedEdit()
-		{
-			string filename = this.GetProfilePath(this._activeProfileName);
-			lock (_ioSyncRoot)
-			{
-				try
-				{
-					if (!File.Exists(filename))
-					{
-						return false;
-					}
-
-					// A file over the size limit is an edit that is not applied (it is not read)
-					return !TryReadProfileText(filename, out string text) || (ComputeHash(text) != _lastWrittenHash);
-				}
-				catch (IOException)
-				{
-					return true; // still being written
-				}
-				// File locked or inaccessible during change check: treat as changed to recheck next cycle
-				catch (UnauthorizedAccessException)
-				{
-					return true;
 				}
 			}
 		}
@@ -636,18 +622,9 @@ namespace EveOPreview.Configuration.Implementation
 			{
 				if (this._appSettings == null)
 				{
-					try
-					{
-						this.MigrateAppSettings();
-						this._appSettings = AppSettings.Load(GetAppSettingsPath());
-					}
-					// The path helper creates the AppData folder and can throw; unreadable or locked file falls back to default settings
-					catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
-					{
-						// Not read, so not known: the update check and the game log features stay refused, and the first save reads the file
-						this._appSettings = AppSettings.NotRead();
-						LogRow("error", "app settings not read, the settings folder could not be reached, the defaults are used (the update check and the game log features refused): " + ex.GetType().Name);
-					}
+					this.MigrateAppSettings();
+					// Load tells a file or folder that can't be reached from no file, and throws for neither
+					this._appSettings = AppSettings.Load(GetAppSettingsPath());
 				}
 
 				return this._appSettings;
@@ -800,32 +777,6 @@ namespace EveOPreview.Configuration.Implementation
 			return Path.Combine(this.GetProfilesDirectory(), ACTIVE_PROFILE_POINTER_NAME);
 		}
 
-		private string ReadActiveProfilePointer()
-		{
-			string path = this.GetActiveProfilePointerPath();
-			try
-			{
-				if (!File.Exists(path))
-				{
-					return null;
-				}
-
-				// A profile name is short: a larger file is not a pointer
-				if (!ProfileFileReader.TryReadText(path, MaxPointerFileBytes, null, out string text))
-				{
-					return null;
-				}
-
-				string name = text.Trim();
-				return IsValidProfileName(name) ? name : null;
-			}
-			// Active profile pointer locked or unreadable: fallback to null (default profile)
-			catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
-			{
-				return null;
-			}
-		}
-
 		private void WriteActiveProfilePointer(string name)
 		{
 			try
@@ -941,6 +892,7 @@ namespace EveOPreview.Configuration.Implementation
 
 		public void Dispose()
 		{
+			this.CancelSaveRetry();
 			_watcher?.Dispose();
 			_debounceTimer?.Dispose();
 			_debounceTimer = null; // a reload still queued for the window thread is dropped

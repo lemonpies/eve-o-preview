@@ -3,6 +3,13 @@ using System.Collections.Generic;
 
 namespace EveOPreview.Configuration
 {
+	public enum ProfileFileState
+	{
+		Same,
+		Edited,
+		Unreadable
+	}
+
 	public interface IConfigurationStorage
 	{
 		void Load();
@@ -95,6 +102,9 @@ namespace EveOPreview.Configuration
 		IReadOnlyList<Import.DiscoveredConfigFile> DiscoverImportableFiles();
 		bool IsDirty();
 		bool HasUnappliedEdit();
+
+		// As HasUnappliedEdit, telling a change from outside apart from a file that can't be read at this moment
+		ProfileFileState CheckProfileFile() => this.HasUnappliedEdit() ? ProfileFileState.Edited : ProfileFileState.Same;
 		IReadOnlyList<KeyValuePair<string, IThumbnailConfiguration>> GetProfileConfigurations();
 
 		// --- Profile hotkeys: one mapping for all profiles, profile name -> key text ---
