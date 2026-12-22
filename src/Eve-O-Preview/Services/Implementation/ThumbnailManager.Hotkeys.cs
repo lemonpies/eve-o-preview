@@ -176,16 +176,27 @@ namespace EveOPreview.Services
 		// Re-applies all hotkeys from the current (possibly reloaded) configuration.
 		public void RefreshHotkeys()
 		{
-			this.ConfigureHotkeyHold();
-			this._hotkeyFailures.Clear();
+			// The extra combinations are brought in line once, with the hotkeys as they are at the end
+			HotkeyHandler.BeginBatch();
+			try
+			{
+				this.ConfigureHotkeyHold();
+				// A character's combination stays the character's while it isn't logged in
+				HotkeyHandler.SetReservedCombinations(this._configuration.GetClientHotkeys().Select(client => client.Value));
+				this._hotkeyFailures.Clear();
 
-			Dictionary<Keys, ApplicationHotkeySpec> wantedApp = this.CollectWantedApplicationHotkeys();
-			Dictionary<IntPtr, Keys> wantedClientHotkeys = this.WorkOutWantedClientHotkeys();
-			List<HotkeyHandler> keptAppHandlers = this.ReleaseApplicationHotkeys(wantedApp);
-			Dictionary<Keys, IntPtr> clientKeyFirstOwner = this.ReleaseClientHotkeys(wantedApp, wantedClientHotkeys);
-			this.RegisterApplicationHotkeys(wantedApp, keptAppHandlers);
-			this.RegisterClientHotkeys(wantedApp, wantedClientHotkeys, clientKeyFirstOwner);
-			this.UpdateCycleGroupsAndPlaces();
+				Dictionary<Keys, ApplicationHotkeySpec> wantedApp = this.CollectWantedApplicationHotkeys();
+				Dictionary<IntPtr, Keys> wantedClientHotkeys = this.WorkOutWantedClientHotkeys();
+				List<HotkeyHandler> keptAppHandlers = this.ReleaseApplicationHotkeys(wantedApp);
+				Dictionary<Keys, IntPtr> clientKeyFirstOwner = this.ReleaseClientHotkeys(wantedApp, wantedClientHotkeys);
+				this.RegisterApplicationHotkeys(wantedApp, keptAppHandlers);
+				this.RegisterClientHotkeys(wantedApp, wantedClientHotkeys, clientKeyFirstOwner);
+				this.UpdateCycleGroupsAndPlaces();
+			}
+			finally
+			{
+				HotkeyHandler.EndBatch();
+			}
 
 			this._configuredHotkeysRegistered = true;
 			this.InvalidatePredictionsCache();
@@ -247,14 +258,15 @@ namespace EveOPreview.Services
 		// Rule: a key that moves between owners is released before its new owner takes it.
 		// 1. Release application hotkeys that are no longer wanted as application hotkeys,
 		//    or whose Toggles mode changed (hold state must be re-applied),
-		//    or whose NoRepeat changed (Windows takes it with the registration).
+		//    or whose NoRepeat changed (Windows takes it with the registration),
+		//    or that became or stopped being a cycle key (only those take extra combinations).
 		private List<HotkeyHandler> ReleaseApplicationHotkeys(Dictionary<Keys, ApplicationHotkeySpec> wantedApp)
 		{
 			List<HotkeyHandler> keptAppHandlers = new List<HotkeyHandler>();
 			foreach (HotkeyHandler handler in this._cycleClientHotkeyHandlers)
 			{
 				if (wantedApp.TryGetValue(handler.KeyCode, out ApplicationHotkeySpec spec) && (handler.Toggles == spec.Toggles)
-					&& (handler.NoRepeat == spec.NoRepeat))
+					&& (handler.NoRepeat == spec.NoRepeat) && (handler.IsSwitchKey == (spec.CycleInfo != null)))
 				{
 					keptAppHandlers.Add(handler);
 				}
@@ -346,7 +358,7 @@ namespace EveOPreview.Services
 				}
 
 				ApplicationHotkeySpec spec = pair.Value;
-				var newHandler = new HotkeyHandler(spec.Key) { Name = spec.Name, Toggles = spec.Toggles, NoRepeat = spec.NoRepeat };
+				var newHandler = new HotkeyHandler(spec.Key) { Name = spec.Name, Toggles = spec.Toggles, NoRepeat = spec.NoRepeat, IsSwitchKey = spec.CycleInfo != null };
 				newHandler.Pressed += spec.Action;
 
 				if (this.RegisterApplicationHotkey(newHandler))

@@ -113,7 +113,7 @@ namespace EveOPreview.View
 				return false;
 			}
 
-			this._hotkeyHandler = new HotkeyHandler(hotkey) { Name = "client " + this.Title };
+			this._hotkeyHandler = new HotkeyHandler(hotkey) { Name = "client " + this.Title, IsSwitchKey = true };
 			this._hotkeyHandler.Pressed += HotkeyPressed_Handler;
 			if (!this._hotkeyHandler.Register())
 			{
