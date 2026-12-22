@@ -22,9 +22,6 @@ namespace EveOPreview.View
 
 		public const int IconGap = 3;
 
-		// The row sits in the middle of the preview unless the anchor setting (GameLogIconAnchor) says otherwise
-		public const ZoomAnchor DefaultIconAnchor = ThumbnailLimits.GameLogIconAnchorDefault;
-
 		// Where the row ended up and what it holds. Icons[0] is the most urgent, nearest the anchor; More is the "+N" cell behind the
 		// last icon, only when Hidden markers had no room and there was room for the cell
 		public readonly struct IconRowPlan

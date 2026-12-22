@@ -24,9 +24,6 @@ namespace EveOPreview.View
 		public double Strength { get; }
 		public int Rgb { get; }
 
-		// The colour itself, opaque (the colour picker's start); the glow's alpha is its own (OverlayLayout.GlowPixels)
-		public int Argb => unchecked((int)0xFF000000) | this.Rgb;
-
 		public bool Equals(BleedLook other)
 		{
 			return (this.Reach == other.Reach) && (this.Strength == other.Strength) && (this.Rgb == other.Rgb);

@@ -27,7 +27,7 @@ namespace EveOPreview.Services
 			}
 
 			this._eveOrOwnFocusTold = focused;
-			_ = this._mediator.Publish(new EveOrOwnFocusChanged(focused));
+			this._mediator.Publish(new EveOrOwnFocusChanged(focused)).GetAwaiter().GetResult();
 		}
 	}
 }

@@ -134,6 +134,12 @@ namespace EveOPreview.Configuration.Implementation
 					this._activeProfileName = newName;
 					this.WriteActiveProfilePointer(newName);
 					this.StartWatching(newPath);
+
+					// An outside edit saved during the rename raised no event on the new watcher: read the file again for it
+					if (this.HasUnappliedEdit())
+					{
+						ConfigurationStorage.ArmDebounce(_debounceTimer);
+					}
 				}
 
 				string hotkey = this._profileHotkeys.Get(oldName);

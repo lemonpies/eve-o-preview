@@ -308,6 +308,13 @@ namespace EveOPreview.Configuration.Implementation
 
 			this.WriteActiveProfilePointer(this._activeProfileName);
 			this.StartWatching(activePath);
+
+			// An outside edit saved while this load ran raised no event on the new watcher: read the file again for it
+			if (this.HasUnappliedEdit())
+			{
+				ConfigurationStorage.ArmDebounce(_debounceTimer);
+			}
+
 			this._profileHotkeysUnreadable = !this._profileHotkeys.Load(this.GetProfileHotkeysPath());
 		}
 

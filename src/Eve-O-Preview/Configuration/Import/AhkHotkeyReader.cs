@@ -24,11 +24,6 @@ namespace EveOPreview.Configuration.Import
 			if (trimmed.Contains("&"))
 			{
 				string[] parts = trimmed.Split(new[] { '&' }, 2);
-				if (parts.Length != 2)
-				{
-					return false;
-				}
-
 				string first = parts[0].Trim();
 				string second = parts[1].Trim();
 
@@ -57,17 +52,7 @@ namespace EveOPreview.Configuration.Import
 				}
 
 				// Parse second part which may contain symbol modifiers (e.g. "shift & !1")
-				ParseAhkSymbols(second, out bool c, out bool a, out bool s, out bool w, out bool wc, out string keyName);
-				if (wc)
-				{
-					refusalReason = "wildcard '*' modifier is not supported";
-					return false;
-				}
-				if (w)
-				{
-					refusalReason = "Windows key modifier is not supported";
-					return false;
-				}
+				ParseAhkSymbols(second, out bool c, out bool a, out bool s, out _, out _, out string keyName);
 
 				bool hasCtrl = (modName == "Ctrl") || c;
 				bool hasAlt = (modName == "Alt") || a;
@@ -90,19 +75,7 @@ namespace EveOPreview.Configuration.Import
 			}
 
 			// 3. Leading AHK symbol modifiers (^, +, !) or standard key / token string
-			bool hasLeading = ParseAhkSymbols(trimmed, out bool hasCtrl2, out bool hasAlt2, out bool hasShift2, out bool hasWin2, out bool hasWildcard2, out string keyName2);
-
-			if (hasWildcard2)
-			{
-				refusalReason = "wildcard '*' modifier is not supported";
-				return false;
-			}
-
-			if (hasWin2)
-			{
-				refusalReason = "Windows key modifier is not supported";
-				return false;
-			}
+			bool hasLeading = ParseAhkSymbols(trimmed, out bool hasCtrl2, out bool hasAlt2, out bool hasShift2, out _, out _, out string keyName2);
 
 			if (hasLeading)
 			{

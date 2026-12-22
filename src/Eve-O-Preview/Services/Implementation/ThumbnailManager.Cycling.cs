@@ -109,7 +109,7 @@ namespace EveOPreview.Services
 				// Open members left out of the cycle and nothing else to go to: the user is told once (see CycleExclusionNotice)
 				if (this._cycleExclusionNotice.Evaluate(group, false, members.Where(view => view.IsExcludedFromCycleGroup).Select(view => view.Title)))
 				{
-					_ = this._mediator.Publish(new CycleGroupAllExcluded(group));
+					this._mediator.Publish(new CycleGroupAllExcluded(group)).GetAwaiter().GetResult();
 				}
 			}
 			// Cycle note formatting or exclusion evaluation failure: log to cycle log and continue

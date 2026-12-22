@@ -27,10 +27,6 @@ namespace EveOPreview.Configuration
 		// box, a colour button, a combo or a group of option buttons (null: the control's own text, as for a check box)
 		public string LabelControlName { get; }
 
-		// A control whose locale text goes before the label ("Zoom on hover: Factor"), for labels that repeat on a page (Color:,
-		// Outline size:, X:); a group box or a check box (null: the label stands alone)
-		public string ContextControlName { get; }
-
 		// The window the control is in, when it is in one of the small windows (the CPU cores… and Login screens… windows of the General page,
 		// the Preferences window of the Setup page; null: the control is on the page). The page is then the one whose button opens the window
 		public string WindowName { get; }
@@ -39,14 +35,9 @@ namespace EveOPreview.Configuration
 		// cores… and Login screens… windows stayed in the Characters page's block when their buttons moved to the General page
 		public string LocalePageName { get; }
 
-		// The page and control (without the "MainForm.ContentTabControl." before it) whose locale block holds the tooltip and the search words
-		// of the setting, when they are not the control's own: the rows of the "Where things sit on a preview…" window use the texts the
-		// settings' pickers had on the pages (null: the control's own)
-		public string TextsKey { get; }
-
 		// The pages and controls (without the "MainForm.ContentTabControl." before them) whose .Search rows hold the search words of a drawn
 		// page's setting: the rows the controls on its old page had, one or more (one drawn control can stand for several old ones: Tab 2's bleed
-		// sliders for every effect's), read in place of TextsKey's for the search words only (empty: TextsKey's, then the control's own). A drawn
+		// sliders for every effect's), read in place of the control's own for the search words only (empty: the control's own). A drawn
 		// page shows no tooltips, so the old controls' tooltips are not read from them
 		public IReadOnlyList<string> SearchWordsKeys { get; }
 
@@ -61,7 +52,7 @@ namespace EveOPreview.Configuration
 		public const string FilesAndLogsWindow = "FilesAndLogs";
 
 		// A drawn page's label and context (05 D48): whole locale keys of the record's texts (Windowless.t.<key>), which name the setting in
-		// place of an old page's control texts (null: LabelControlName and ContextControlName)
+		// place of an old page's control texts (null: LabelControlName)
 		public string LabelLocaleKey { get; }
 
 		public string ContextLabelLocaleKey { get; }
@@ -72,7 +63,7 @@ namespace EveOPreview.Configuration
 
 		public string LocaleKey => this.LabelLocaleKey ?? this.LocaleKeyOf(this.LabelControlName ?? this.ControlName);
 
-		public string ContextLocaleKey => this.ContextLabelLocaleKey ?? ((this.ContextControlName == null) ? null : this.LocaleKeyOf(this.ContextControlName));
+		public string ContextLocaleKey => this.ContextLabelLocaleKey;
 
 		public SettingControlEntry(
 			string propertyName,
@@ -83,10 +74,8 @@ namespace EveOPreview.Configuration
 			Func<IThumbnailConfiguration, object> getter,
 			Action<IThumbnailConfiguration, object> setter = null,
 			string labelControlName = null,
-			string contextControlName = null,
 			string windowName = null,
 			string localePageName = null,
-			string textsKey = null,
 			string labelLocaleKey = null,
 			string contextLabelLocaleKey = null,
 			bool searchable = true,
@@ -96,7 +85,6 @@ namespace EveOPreview.Configuration
 			this.LabelLocaleKey = labelLocaleKey;
 			this.ContextLabelLocaleKey = contextLabelLocaleKey;
 			this.Searchable = searchable;
-			this.TextsKey = textsKey;
 			this.LocalePageName = localePageName;
 			this.PropertyName = propertyName;
 			this.ControlName = controlName;
@@ -106,7 +94,6 @@ namespace EveOPreview.Configuration
 			this.Getter = getter;
 			this.Setter = setter;
 			this.LabelControlName = labelControlName;
-			this.ContextControlName = contextControlName;
 			this.WindowName = windowName;
 		}
 
@@ -133,8 +120,7 @@ namespace EveOPreview.Configuration
 
 		public string GetSearchTooltip(Func<string, string, string> lookup)
 		{
-			string tooltip = (this.TextsKey == null) ? null : lookup(TextsKeyPrefix + this.TextsKey + ".ToolTip", null);
-			tooltip ??= lookup(this.LocaleKeyOf(this.ControlName) + ".ToolTip", null);
+			string tooltip = lookup(this.LocaleKeyOf(this.ControlName) + ".ToolTip", null);
 			if (tooltip == null && this.ControlName.EndsWith("XNumericEdit", StringComparison.Ordinal))
 			{
 				tooltip = lookup(this.LocaleKeyOf(this.ControlName.Substring(0, this.ControlName.Length - 12) + "NumericEdit") + ".ToolTip", null);
@@ -160,8 +146,7 @@ namespace EveOPreview.Configuration
 					.Distinct(StringComparer.Ordinal).ToList();
 			}
 
-			string synonymsRaw = ((this.TextsKey == null) ? null : lookup(TextsKeyPrefix + this.TextsKey + ".Search", null))
-				?? lookup(this.LocaleKeyOf(this.ControlName) + ".Search", null)
+			string synonymsRaw = lookup(this.LocaleKeyOf(this.ControlName) + ".Search", null)
 				?? lookup(this.LocaleKeyOf(this.PropertyName) + ".Search", null);
 			if (string.IsNullOrEmpty(synonymsRaw))
 			{
@@ -245,10 +230,9 @@ namespace EveOPreview.Configuration
 			object defaultValue,
 			Func<IThumbnailConfiguration, object> getter,
 			Action<IThumbnailConfiguration, object> setter = null,
-			string labelControlName = null,
-			string contextControlName = null)
+			string labelControlName = null)
 		{
-			Register(new SettingControlEntry(propertyName, controlName, pageName, level, defaultValue, getter, setter, labelControlName, contextControlName));
+			Register(new SettingControlEntry(propertyName, controlName, pageName, level, defaultValue, getter, setter, labelControlName));
 		}
 
 		static SettingControls()

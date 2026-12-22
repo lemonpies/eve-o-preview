@@ -3,42 +3,10 @@ using EveOPreview.Configuration;
 
 namespace EveOPreview.View
 {
-	// Where the overlay's marks (the aggression dot) sit for an overlay of a given size, without
+	// Where the overlay's marks (the icon row) sit for an overlay of a given size, without
 	// WinForms. The overlay works them out each time it paints, so a preview that was resized keeps them at their anchor
 	public static partial class OverlayLayout
 	{
-		// The aggression dot's anchor point: x and y as the dot is drawn from (the dot's own size and the glow around it
-		// are added by the painter)
-		public static Point AggressionDot(ZoomAnchor anchor, int size, int borderWidth, int width, int height)
-		{
-			int margin = borderWidth + 5;
-			int halfSize = size / 2;
-
-			switch (anchor)
-			{
-				case ZoomAnchor.NW:
-					return new Point(margin + halfSize, margin + halfSize);
-				case ZoomAnchor.N:
-					return new Point(width / 2, margin + halfSize);
-				case ZoomAnchor.NE:
-					return new Point(width - halfSize - margin, margin + halfSize);
-				case ZoomAnchor.W:
-					return new Point(margin + halfSize, (height / 2) - halfSize);
-				case ZoomAnchor.C:
-					return new Point((width / 2) - halfSize, (height / 2) - halfSize);
-				case ZoomAnchor.E:
-					return new Point(width - halfSize - margin, (height / 2) - halfSize);
-				case ZoomAnchor.SW:
-					return new Point(margin + halfSize, height - size - margin);
-				case ZoomAnchor.S:
-					return new Point((width / 2) - halfSize, height - size - margin);
-				case ZoomAnchor.SE:
-					return new Point(width - halfSize - margin, height - size - margin);
-				default:
-					return Point.Empty;
-			}
-		}
-
 		// Which side of its box a label's text sits on, per direction
 		public enum LabelSide
 		{

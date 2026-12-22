@@ -523,30 +523,6 @@ namespace EveOPreview.View
 
 		private static readonly float[] DashPattern = { 3F, 2F };
 
-		// The markers' border lines: an even pen is centred on a whole coordinate, which GDI+ rounds half a pixel to the right and
-		// down; the lines go half a pixel up and left then, so the line sits evenly on its coordinate. Internal for the tests
-		internal static void DrawCornerLines(Graphics g, Pen pen, int left, int top, int right, int bottom, int hLen, int vLen)
-		{
-			float shift = ((int)pen.Width % 2 == 0) ? -0.5F : 0F;
-			float l = left + shift, t = top + shift, r = right + shift, b = bottom + shift;
-
-			// TOP
-			g.DrawLine(pen, l, t, l + (hLen / 2), t);
-			g.DrawLine(pen, r - (hLen / 2), t, r, t);
-
-			// BOTTOM
-			g.DrawLine(pen, l, b, l + (hLen / 2), b);
-			g.DrawLine(pen, r - (hLen / 2), b, r, b);
-
-			// LEFT
-			g.DrawLine(pen, l, t, l, t + (vLen / 2));
-			g.DrawLine(pen, l, b - (vLen / 2), l, b);
-
-			// RIGHT
-			g.DrawLine(pen, r, t, r, t + (vLen / 2));
-			g.DrawLine(pen, r, b - (vLen / 2), r, b);
-		}
-
 		private void OverlayAreaPictureBox_Paint(object sender, PaintEventArgs e)
 		{
 

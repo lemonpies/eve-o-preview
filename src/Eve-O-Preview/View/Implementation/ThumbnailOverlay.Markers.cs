@@ -359,7 +359,16 @@ namespace EveOPreview.View
 		private void TakeSlots(MarkerSlot[] slots)
 		{
 			this._markerSlots = slots;
-			this._iconSlots = Array.FindAll(slots, slot => this._markerStyle.Looks.ShowsSymbol(slot.Kind));
+			MarkerSlot[] icons = Array.FindAll(slots, slot => this._markerStyle.Looks.ShowsSymbol(slot.Kind));
+
+			// Over the cap the live symbols take the places first and the lingering and fading ones the rest (they keep their row places otherwise),
+			// so a live status is never hidden behind one that is going
+			if (icons.Length > this._markerStyle.MaxSymbols)
+			{
+				icons = icons.Where(slot => !slot.IsEnding).Concat(icons.Where(slot => slot.IsEnding)).ToArray();
+			}
+
+			this._iconSlots = icons;
 		}
 
 		private static bool SameMarkers(MarkerSlot[] old, List<MarkerSlot> slots)
