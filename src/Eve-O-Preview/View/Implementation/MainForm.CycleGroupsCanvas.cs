@@ -96,7 +96,8 @@ namespace EveOPreview.View
 				this.CycleGroupSelected?.Invoke(index);
 			};
 			page.GroupDragged = (from, to) => this.RunAfterClick(() => this.CycleGroupMoveRequested?.Invoke(from, to - from));
-			page.GroupRenamed = (index, name) => this.RunAfterClick(() => this.RenameCycleGroupFromPage(index, name));
+			page.GroupRenamed = this.RenameCycleGroupFromPage;
+			page.Later = this.RunAfterClick;
 			page.MoveGroupUpClicked = () => this.MoveSelectedCycleGroup(-1);
 			page.MoveGroupDownClicked = () => this.MoveSelectedCycleGroup(1);
 			page.NewClicked = () => this.RunAfterClick(this.NewCycleGroupFromPage);
@@ -205,8 +206,9 @@ namespace EveOPreview.View
 			this.CycleGroupMembershipRenumberRequested?.Invoke(index, members);
 		}
 
-		// The Name box committed (B36): a taken name puts the old one back with the drawn message (row 6c1dad18e6)
-		private void RenameCycleGroupFromPage(int index, string name)
+		// The Name box committed (B36): a taken name puts the old one back with the drawn message (row 6c1dad18e6), with none while the window
+		// is leaving
+		private void RenameCycleGroupFromPage(int index, string name, bool leaving)
 		{
 			string trimmed = (name ?? string.Empty).Trim();
 			bool taken = (this._cycleGroupNames ?? Array.Empty<string>())
@@ -214,7 +216,11 @@ namespace EveOPreview.View
 				.Any(other => string.Equals(other, trimmed, StringComparison.OrdinalIgnoreCase));
 			if (taken)
 			{
-				this.ShowCycleGroupNameTaken(CycleGroupsPage.PageTitleRow);
+				if (!leaving)
+				{
+					this.ShowCycleGroupNameTaken(CycleGroupsPage.PageTitleRow);
+				}
+
 				this.ShowCycleGroupsPage();
 				return;
 			}

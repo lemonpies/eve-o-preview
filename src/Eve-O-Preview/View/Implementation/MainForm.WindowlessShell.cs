@@ -20,7 +20,7 @@ namespace EveOPreview.View
 		private SettingsShell _shell;
 		// The side-menu item the window shows (-1: none yet)
 		private int _shownMenuItem = -1;
-		// The scale ScaleControl gave the window since it was made: the window's DPI over 96 (1.5 at 150 %)
+		// The window's scale: ScaleControl's since it was made, then each DPI change's own (TakeDpiChange): the window's DPI over 96
 		private float _windowScale = 1f;
 		// The footer's line the presenter gave last, for the shell built later (M2) or again (a language change)
 		private (FooterLine Line, DateTime Time, string Profile) _footer;
@@ -197,8 +197,8 @@ namespace EveOPreview.View
 			return this._shellCanvas.ToDevice(SettingsShell.WindowSizeIn(LocalizationExtensions.CurrentLanguage));
 		}
 
-		// The canvas draws at the scale the window was scaled to (ScaleControl: the start at the screen's DPI, each move to
-		// a monitor of another scale; equal to the window's DPI over 96), so a scale given to the window as a whole (a test's Scale) is the
+		// The canvas draws at the window's scale (ScaleControl at the start at the screen's DPI, TakeDpiChange at each move to a monitor of
+		// another scale; equal to the window's DPI over 96), so a scale given to the window as a whole (a test's Scale) is the
 		// canvas's too; a test that gives the window another DPI (Ui.SetTestDpi) gives it to the canvas
 		private void SyncShellScale()
 		{
@@ -207,6 +207,28 @@ namespace EveOPreview.View
 			foreach (Canvas canvas in this.WindowCanvases.Where(c => Math.Abs(scale - c.EngineScale) > 0.001f))
 			{
 				canvas.UseScale(scale);
+			}
+		}
+
+		// WinForms rescales the form's children on a DPI change but never calls ScaleControl for the form itself, so the scale is taken here,
+		// before the base call (its size events read it). The sizes of the change are the window's own, never the player's resize
+		private void TakeDpiChange(DpiChangedEventArgs e)
+		{
+			bool automatic = this._updatingAutomaticWindowSize;
+			this._updatingAutomaticWindowSize = true;
+			try
+			{
+				this._windowScale = e.DeviceDpiNew / 96f;
+				base.OnDpiChanged(e);
+				this.FollowWindowScale();
+				if (!this._userResizedWindow)
+				{
+					this.SizeWindowForShell();
+				}
+			}
+			finally
+			{
+				this._updatingAutomaticWindowSize = automatic;
 			}
 		}
 

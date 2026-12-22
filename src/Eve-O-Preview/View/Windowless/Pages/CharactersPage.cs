@@ -443,11 +443,11 @@ namespace EveOPreview.View.Windowless.Pages
 					}
 					else if (e.KeyCode == Keys.Escape)
 					{
-						this._labelTyped.Remove(title);
-						this.Quietly(() => label.TextValue = this._byTitle.TryGetValue(title, out CharacterEntry entry) ? entry.Label : string.Empty);
+						this.DiscardLabel(title, label);
 						e.SuppressKeyPress = true;
 					}
 				};
+				this.Canvas.OnEscape(label, () => this.DiscardLabel(title, label));
 				label.Box.LostFocus += (sender, e) => this.CommitLabel(title, label);
 			}
 
@@ -485,6 +485,15 @@ namespace EveOPreview.View.Windowless.Pages
 			{
 				bin.Clicked += (sender, e) => this.Raise(() => this.ForgetClicked?.Invoke(title));
 			}
+		}
+
+		// Esc in a Label cell: the row's label again. True when typed text was put back
+		private bool DiscardLabel(string title, TextFieldElement label)
+		{
+			string shown = (this._byTitle.TryGetValue(title, out CharacterEntry entry) ? entry.Label : null) ?? string.Empty;
+			bool discarded = this._labelTyped.Remove(title) && !string.Equals(label.TextValue, shown, StringComparison.Ordinal);
+			this.Quietly(() => label.TextValue = shown);
+			return discarded;
 		}
 
 		/// <summary>A Label cell typed in and not yet committed is committed now (the window closes, minimizes or switches profile).</summary>
