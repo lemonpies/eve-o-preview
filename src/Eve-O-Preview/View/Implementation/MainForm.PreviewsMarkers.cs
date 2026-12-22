@@ -101,7 +101,7 @@ namespace EveOPreview.View
 		{
 			page.StatusSymbolChanged = (nameRow, value) => this.GameLogChoicesEdited(choices => choices.Status(MainForm.StatusOfRow(nameRow)).Symbol = value);
 			page.StatusBleedChanged = (nameRow, value) => this.GameLogChoicesEdited(choices => choices.Status(MainForm.StatusOfRow(nameRow)).Bleed = value);
-			page.StatusBleedColorClicked = this.PickBleedColor;
+			page.StatusBleedColorClicked = nameRow => this.RunAfterClick(() => this.PickBleedColor(nameRow));
 			page.StatusMoved = (nameRow, place) => this.GameLogChoicesEdited(choices =>
 			{
 				List<string> order = StatusOrder.MovedTo(this.OrderedStatuses().Select(s => s.Name).ToList(), MainForm.StatusOfRow(nameRow), place).ToList();

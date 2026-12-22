@@ -48,9 +48,31 @@ namespace EveOPreview.View.Windowless.Pages
 		/// </summary>
 		internal static void BindDialogs(PreviewsPage settings, Func<Form> owner, Func<Action<PreviewsDialog>> opening)
 		{
-			settings.OtherSettingsClicked = () => PreviewsTabs.OpenDialog(settings.Canvas.Language, PreviewsDialog.OtherSettings, owner(), opening());
-			settings.MouseActionsOnPreviewsClicked = () => PreviewsTabs.OpenDialog(settings.Canvas.Language, PreviewsDialog.MouseOnPreviews, owner(), opening());
-			settings.CustomLogFolderClicked = () => PreviewsTabs.OpenDialog(settings.Canvas.Language, PreviewsDialog.CustomLogFolder, owner(), opening());
+			void Open(Func<string, LayoutTexts, PreviewsDialog> make) =>
+				PreviewsTabs.AfterClick(settings.Canvas, () => PreviewsTabs.OpenDialog(settings.Canvas.Language, make, owner(), opening()));
+			settings.OtherSettingsClicked = () => Open(PreviewsDialog.OtherSettings);
+			settings.MouseActionsOnPreviewsClicked = () => Open(PreviewsDialog.MouseOnPreviews);
+			settings.CustomLogFolderClicked = () => Open(PreviewsDialog.CustomLogFolder);
+		}
+
+		// MainForm.RunAfterClick for a canvas of any window: on a shown one the dialog opens on the next message-loop turn, so the click (a
+		// UI Automation Invoke too) returns first; on an unshown one (unit tests) at once
+		private static void AfterClick(Canvas canvas, Action open)
+		{
+			if (canvas.IsHandleCreated && canvas.Visible)
+			{
+				canvas.BeginInvoke((Action)(() =>
+				{
+					if (!canvas.IsDisposed && canvas.IsHandleCreated && canvas.Visible)
+					{
+						open();
+					}
+				}));
+			}
+			else
+			{
+				open();
+			}
 		}
 
 		/// <summary>Tab 1, Preview settings.</summary>

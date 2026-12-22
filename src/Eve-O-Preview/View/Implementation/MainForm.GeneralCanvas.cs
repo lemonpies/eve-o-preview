@@ -223,7 +223,7 @@ namespace EveOPreview.View
 			page.ToggleHotkeysKeysClicked = () => this.GlobalKeysClicked(ViewHotkeyList.ToggleHotkeys);
 			page.ContextualDisableChanged = this.ContextualDisableEdited;
 			page.CaretDisableChanged = this.CaretDisableEdited;
-			page.LoginScreensClicked = () => this.ShowLoginScreensWindow();
+			page.LoginScreensClicked = () => this.RunAfterClick(() => this.ShowLoginScreensWindow());
 			// a line under a key box came, went or took another text (G30, G31, G32): the page lays out again round it, as the wizard's
 			// Step 6 does for its Intel lines (MainForm.Wizard.cs)
 			page.LinesChanged = () => this._generalCanvas.LayOut();
