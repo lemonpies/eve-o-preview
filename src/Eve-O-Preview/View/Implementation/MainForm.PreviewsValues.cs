@@ -195,8 +195,8 @@ namespace EveOPreview.View
 		private void BindPreviewsSettings(PreviewsPage page)
 		{
 			page.OverwritePreviewsChanged = value => this.PreviewsEdited(() => this._preventPreviews = value);
-			page.OverwriteColorClicked = () => this.PickColor(this._preventPreviewColor, color => this.PreviewsEdited(() => this._preventPreviewColor = color));
-			page.ChooseFileClicked = this.ChoosePreventPreviewImage;
+			page.OverwriteColorClicked = () => this.RunAfterClick(() => this.PickColor(this._preventPreviewColor, color => this.PreviewsEdited(() => this._preventPreviewColor = color)));
+			page.ChooseFileClicked = () => this.RunAfterClick(this.ChoosePreventPreviewImage);
 			page.ClearFileClicked = () => this.PreviewsEdited(() =>
 			{
 				this._preventPreviewImage = string.Empty;
@@ -221,29 +221,29 @@ namespace EveOPreview.View
 
 			page.CharacterNameChanged = value => this.PreviewsEdited(() => this._showThumbnailOverlays = value);
 			page.NameSizeChanged = size => this.PreviewsEdited(() => this._overlayLabel.Font = MainForm.Resized(this._overlayLabel.Font, size), true);
-			page.NameFontClicked = () => this.PickFont(this._overlayLabel.Font, "c0a090d1b6", font => this.PreviewsEdited(() => this._overlayLabel.Font = font));
-			page.NameFontColorClicked = () => this.PickColor(this._overlayLabel.Fore, color => this.PreviewsEdited(() => this._overlayLabel.Fore = color));
-			page.NameEdgeColorClicked = () => this.PickColor(this._overlayLabel.Outline, color => this.PreviewsEdited(() => this._overlayLabel.Outline = color));
+			page.NameFontClicked = () => this.RunAfterClick(() => this.PickFont(this._overlayLabel.Font, "c0a090d1b6", font => this.PreviewsEdited(() => this._overlayLabel.Font = font)));
+			page.NameFontColorClicked = () => this.RunAfterClick(() => this.PickColor(this._overlayLabel.Fore, color => this.PreviewsEdited(() => this._overlayLabel.Fore = color)));
+			page.NameEdgeColorClicked = () => this.RunAfterClick(() => this.PickColor(this._overlayLabel.Outline, color => this.PreviewsEdited(() => this._overlayLabel.Outline = color)));
 			page.NameEdgeChanged = edge => this.PreviewsEdited(() => this._overlayLabel.OutlineSize = (int)edge, true);
 
 			page.SystemNameChanged = value => this.GameLogChoicesEdited(choices => choices.SystemName = value);
 			page.SystemSizeChanged = size => this.LabelEdited(ref this._systemNameLabel.Font, MainForm.Resized(this._systemNameLabel.Font, size), this.SystemNameLabelFontChanged);
-			page.SystemFontClicked = () => this.PickFont(this._systemNameLabel.Font, "cc5da38f01", font => this.LabelEdited(ref this._systemNameLabel.Font, font, this.SystemNameLabelFontChanged));
-			page.SystemFontColorClicked = () => this.PickColor(this._systemNameLabel.Fore, color => this.LabelEdited(ref this._systemNameLabel.Fore, color, this.SystemNameLabelColorChanged));
-			page.SystemEdgeColorClicked = () => this.PickColor(this._systemNameLabel.Outline, color => this.LabelEdited(ref this._systemNameLabel.Outline, color, this.SystemNameLabelOutlineColorChanged));
+			page.SystemFontClicked = () => this.RunAfterClick(() => this.PickFont(this._systemNameLabel.Font, "cc5da38f01", font => this.LabelEdited(ref this._systemNameLabel.Font, font, this.SystemNameLabelFontChanged)));
+			page.SystemFontColorClicked = () => this.RunAfterClick(() => this.PickColor(this._systemNameLabel.Fore, color => this.LabelEdited(ref this._systemNameLabel.Fore, color, this.SystemNameLabelColorChanged)));
+			page.SystemEdgeColorClicked = () => this.RunAfterClick(() => this.PickColor(this._systemNameLabel.Outline, color => this.LabelEdited(ref this._systemNameLabel.Outline, color, this.SystemNameLabelOutlineColorChanged)));
 			page.SystemEdgeChanged = edge => this.LabelEdited(ref this._systemNameLabel.OutlineSize, (int)edge, this.SystemNameLabelOutlineSizeChanged);
 
 			page.LabelChanged = value => this.LabelEdited(ref this._clientLabel.Enabled, value, this.ClientLabelEnabledChanged);
 			page.LabelSizeChanged = size => this.LabelEdited(ref this._clientLabel.Font, MainForm.Resized(this._clientLabel.Font, size), this.ClientLabelFontChanged);
-			page.LabelFontClicked = () => this.PickFont(this._clientLabel.Font, "74341e3c27", font => this.LabelEdited(ref this._clientLabel.Font, font, this.ClientLabelFontChanged));
-			page.LabelFontColorClicked = () => this.PickColor(this._clientLabel.Fore, color => this.LabelEdited(ref this._clientLabel.Fore, color, this.ClientLabelColorChanged));
-			page.LabelEdgeColorClicked = () => this.PickColor(this._clientLabel.Outline, color => this.LabelEdited(ref this._clientLabel.Outline, color, this.ClientLabelOutlineColorChanged));
+			page.LabelFontClicked = () => this.RunAfterClick(() => this.PickFont(this._clientLabel.Font, "74341e3c27", font => this.LabelEdited(ref this._clientLabel.Font, font, this.ClientLabelFontChanged)));
+			page.LabelFontColorClicked = () => this.RunAfterClick(() => this.PickColor(this._clientLabel.Fore, color => this.LabelEdited(ref this._clientLabel.Fore, color, this.ClientLabelColorChanged)));
+			page.LabelEdgeColorClicked = () => this.RunAfterClick(() => this.PickColor(this._clientLabel.Outline, color => this.LabelEdited(ref this._clientLabel.Outline, color, this.ClientLabelOutlineColorChanged)));
 			page.LabelEdgeChanged = edge => this.LabelEdited(ref this._clientLabel.OutlineSize, (int)edge, this.ClientLabelOutlineSizeChanged);
 
 			page.ActiveClientChanged = value => this.PreviewsEdited(() => this._enableActiveClientHighlight = value);
 			page.ActiveSizeChanged = size => this.LabelEdited(ref this._activeClientHighlightThickness, size, this.ActiveClientHighlightThicknessChanged);
 			page.ActiveStyleChanged = index => this.PreviewsEdited(() => this._activeClientOutlineStyle = (ViewOutlineStyle)index);
-			page.ActiveColorClicked = () => this.PickColor(this._activeClientHighlightColor, color => this.PreviewsEdited(() => this._activeClientHighlightColor = color));
+			page.ActiveColorClicked = () => this.RunAfterClick(() => this.PickColor(this._activeClientHighlightColor, color => this.PreviewsEdited(() => this._activeClientHighlightColor = color)));
 
 			page.StatusMarkersChanged = value => this.GameLogChoicesEdited(choices => choices.Enabled = value);
 			page.MarkersSizeChanged = size => this.GameLogChoicesEdited(choices => choices.IconSizePercent = size);
