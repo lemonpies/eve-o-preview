@@ -23,7 +23,6 @@ namespace EveOPreview.View.Windowless
 		ListRow,
 		SideMenu,
 		MenuItem,
-		Host,
 		CheckBox,
 		Slider,
 		Segmented,
@@ -806,10 +805,10 @@ namespace EveOPreview.View.Windowless
 		/// </summary>
 		internal TableRows DropTable { get; set; }
 
-		/// <summary>The real control behind the element, if it has one (a text box's, a key box's, an old page's).</summary>
+		/// <summary>The real control behind the element, if it has one (a text box's, a key box's).</summary>
 		internal virtual Control HiddenControl => null;
 
-		/// <summary>Whether the hidden control is the element's own, disposed with it (a text box's, a key box's; not a hosted old page).</summary>
+		/// <summary>Whether the hidden control is the element's own, disposed with it (a text box's, a key box's).</summary>
 		internal virtual bool OwnsHiddenControl => this.HiddenControl != null;
 
 		/// <summary>

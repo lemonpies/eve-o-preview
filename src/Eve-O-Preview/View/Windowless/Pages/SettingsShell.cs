@@ -28,7 +28,6 @@ namespace EveOPreview.View.Windowless.Pages
 		internal const string MenuName = "nav";
 		internal const string MinimizeButtonName = "wb#0";
 		internal const string CloseButtonName = "wb#1";
-		internal const string HostName = "host";
 		internal const string FooterName = "foot:6d7ea191cf";
 		// The footer's text where the record draws it in a span of its own inside the footer (the Previews page's two tabs)
 		internal const string FooterSpanName = "span:6d7ea191cf";
@@ -48,16 +47,6 @@ namespace EveOPreview.View.Windowless.Pages
 
 		/// <summary>The settings window's drawn size, English's (README section 3), where the table has no row for a language.</summary>
 		public static readonly SizeF DrawnSize = new SizeF(930f, 560f);
-
-		/// <summary>
-		/// The page host's place in the window, from the record (host [127, 37, 802, 498] in the 930 x 560 frame): its left and top, and the
-		/// shell's room right of it and under it (the frame's 1 px edge; the footer's 24 px and the edge). The window places the old pages'
-		/// host by it before the shell's first layout (M2, lesson E-r9-8)
-		/// </summary>
-		public static readonly (float Left, float Top, float Right, float Bottom) HostInsets = (127f, 37f, 1f, 25f);
-
-		/// <summary>The page host's place in a window of this size (logical px), as the shell's layout gives it.</summary>
-		public static RectangleF HostIn(SizeF window) => RectangleF.FromLTRB(HostInsets.Left, HostInsets.Top, window.Width - HostInsets.Right, window.Height - HostInsets.Bottom);
 
 		// The footer's status rows (02-previews.spec.tsv, its texts row): the locale rows of the keys the record lists for the footer
 		private static readonly Dictionary<FooterLine, string> FooterKeys = new Dictionary<FooterLine, string>
@@ -149,9 +138,6 @@ namespace EveOPreview.View.Windowless.Pages
 		/// <summary>The search box (view page: shown in the magnifier's place while the search is open).</summary>
 		public SearchBoxElement SearchBox { get; private set; }
 
-		/// <summary>The page host: where an old page stands (the Characters and Setup items).</summary>
-		public Element Host { get; private set; }
-
 		/// <summary>The clock the copy lines' time runs on (ms); a test steps it and calls CheckCopyLine, no test waits (D16).</summary>
 		internal Func<long> FooterClock { get; set; } = () => Environment.TickCount64;
 
@@ -203,7 +189,6 @@ namespace EveOPreview.View.Windowless.Pages
 			this.Menu = Find<SideMenuElement>(MenuName);
 			this.MinimizeButton = Find<ButtonElement>(MinimizeButtonName);
 			this.CloseButton = Find<ButtonElement>(CloseButtonName);
-			this.Host = this._canvas.Find(HostName);
 			this.Footer = this._canvas.Find(FooterName) ?? this._canvas.Find(FooterSpanName);
 			if (Find<BoxElement>(TopBarName) is BoxElement top)
 			{

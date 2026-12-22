@@ -119,7 +119,7 @@ namespace EveOPreview.View
 			this.ShowMonitorPreviews(page, monitors);
 		}
 
-		/// <summary>The previews the monitor box shows when no cycle group has members (the 7 to 13: 9).</summary>
+		/// <summary>The previews the monitor box shows when no cycle group has members (the 7 to 13 range: 9).</summary>
 		internal const int MonitorPreviewsWithoutGroups = 9;
 
 		// The monitor box of each Preview settings page shown again: the cycle groups' members changed

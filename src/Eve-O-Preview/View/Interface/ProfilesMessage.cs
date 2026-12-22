@@ -41,7 +41,7 @@ namespace EveOPreview.View
 
 		/// <summary>
 		/// 06-15b (its second form): a key a profile uses itself ({0} the key, {1} that profile, {2} the use's approved drawn name: its row
-		/// key and that row's one argument, which the view fills).
+		/// key and that row's one argument, which the view fills in).
 		/// </summary>
 		HotkeyUsedInProfile,
 

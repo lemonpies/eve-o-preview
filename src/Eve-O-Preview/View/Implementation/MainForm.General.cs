@@ -13,7 +13,7 @@ namespace EveOPreview.View
 		// The active profile's icon (IconName), which picks its colour square: the page is updated only when it changes (see AppIcon.Set). A
 		// colour is kept as it is, a named one of the six (Palette.SwatchOf) or a picked "#RRGGBB" (Palette.CustomColorOf); it is not put on the
 		// window or the tray, which keep the original icon (ShowOriginalIcon)
-		private readonly AppIcon _appIcon = new AppIcon(name => Properties.Resources.ResourceManager.GetObject(name) != null || ProfilesPage.IsColourId(name));
+		private readonly AppIcon _appIcon = new AppIcon(name => AppIcon.IsLegacyName(name) || ProfilesPage.IsColourId(name));
 
 		// Kept here and shown by the Setup page (MainForm.SetupCanvas.cs)
 		public bool MinimizeToTray

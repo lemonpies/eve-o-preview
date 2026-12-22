@@ -101,12 +101,8 @@ namespace EveOPreview.View.Windowless
 			Control hidden = element.HiddenControl;
 			if (hidden != null && (!element.OwnsHiddenControl || this.Controls.Contains(hidden)))
 			{
-				// A hosted old page keeps its own objects, unchanged (README section 6: exempt until its rebuild)
-				if (element.Kind != ElementKind.Host)
-				{
-					hidden.AccessibleName = element.AccessibleNameText;
-					hidden.AccessibleRole = element.Role;
-				}
+				hidden.AccessibleName = element.AccessibleNameText;
+				hidden.AccessibleRole = element.Role;
 
 				return hidden.AccessibilityObject;
 			}
@@ -120,7 +116,7 @@ namespace EveOPreview.View.Windowless
 			return accessible;
 		}
 
-		// The children a screen reader sees: the shown ones (a hosted old page is its control's own object)
+		// The children a screen reader sees: the shown ones
 		private static List<Element> AccessibleChildren(Element element)
 		{
 			return element.Children.Where(c => c.IsShown).ToList();

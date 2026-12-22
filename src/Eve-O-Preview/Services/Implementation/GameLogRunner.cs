@@ -33,8 +33,8 @@ namespace EveOPreview.Services.Implementation
 		public static readonly TimeSpan ListEvery = TimeSpan.FromSeconds(10);
 
 		// The bound Gamelogs while a client is open and a status marker is on (GameLogHubSettings.AnyMarkerOn): a marker shows at most
-		// about this late after its line, where a second was the most allows. A quiet file costs one stat a poll; the Local files keep
-		// PollEvery's pace (IGameLogSource.Poll's withLocal), as they tell only the system name
+		// about this late after its line, where a second was the most that is allowed. A quiet file costs one stat a poll; the Local
+		// files keep PollEvery's pace (IGameLogSource.Poll's withLocal), as they tell only the system name
 		public static readonly TimeSpan FastPollEvery = TimeSpan.FromMilliseconds(300);
 
 		// A list whose markers are the same news as the one handed last, each ending within this of when that one said, is not handed

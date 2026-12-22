@@ -346,38 +346,4 @@ namespace EveOPreview.View.Windowless
 		}
 	}
 
-	/// <summary>
-	/// An old control-based page hosted inside the drawn shell, unchanged, until its own rebuild (README section 6, the transition rule): the
-	/// page is a real child control at the element's place and draws itself; the engine draws nothing over it
-	/// </summary>
-	public class HostElement : Element
-	{
-		public HostElement(string name, Control page)
-			: base(name)
-		{
-			this.Page = page;
-		}
-
-		public override ElementKind Kind => ElementKind.Host;
-
-		public Control Page { get; }
-
-		internal override Control HiddenControl => this.Page;
-
-		// The old page is its window's to keep (it may be hosted again)
-		internal override bool OwnsHiddenControl => false;
-
-		public override AccessibleRole Role => AccessibleRole.Client;
-
-		internal override void JoinedCanvas(Canvas canvas)
-		{
-			canvas.AddHiddenControl(this, this.Page);
-			this.Page.Visible = this.IsShown;
-		}
-
-		public override void Paint(PaintContext context)
-		{
-			// The page draws itself
-		}
-	}
 }
