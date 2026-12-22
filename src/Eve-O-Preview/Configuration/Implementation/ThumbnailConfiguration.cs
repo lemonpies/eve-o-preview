@@ -353,8 +353,6 @@ namespace EveOPreview.Configuration.Implementation
 		public ZoomAnchor OverlayLabelAnchor { get; set; }
 		[JsonProperty(Order = 2029)]
 		public ZoomAnchor SystemNameLabelAnchor { get; set; }
-		[JsonProperty(Order = 2044)]
-		public ZoomAnchor CycleGroupIndicatorAnchor { get; set; }
 		// Where the per-character label (PerClientLabels) is drawn on every preview
 		[JsonProperty(Order = 2035)]
 		public ZoomAnchor ClientLabelAnchor { get; set; }
@@ -369,8 +367,6 @@ namespace EveOPreview.Configuration.Implementation
 		public PartPlace? ClientLabelPlace { get; set; }
 		[JsonProperty(Order = 2113, NullValueHandling = NullValueHandling.Ignore)]
 		public PartPlace? GameLogIconPlace { get; set; }
-		[JsonProperty(Order = 2114, NullValueHandling = NullValueHandling.Ignore)]
-		public PartPlace? CycleGroupIndicatorPlace { get; set; }
 
 		// The cycle group mark on a preview left out of its cycle group: on by default, written only when off
 		[JsonProperty(Order = 2115, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
@@ -477,15 +473,17 @@ namespace EveOPreview.Configuration.Implementation
 		public ZoomAnchor GameLogIconAnchor { get; set; }
 		[JsonProperty(Order = 2041, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(ThumbnailLimits.GameLogIconSizePercentDefault)]
 		public int GameLogIconSizePercent { get; set; }
-		// How many symbols of the status markers' row show at once, the most urgent first; the rest stay out of the row
+		// How many symbols of the status markers' row show at once, the most urgent first, while GameLogLimitSimultaneousSymbols is ticked;
+		// the rest stay out of the row
 		[JsonProperty(Order = 2128, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(ThumbnailLimits.GameLogMaxSymbolsDefault)]
 		public int GameLogMaxSimultaneousSymbols { get; set; }
 		// The logs folder of the player's own choice (design 1.2); empty: EVE\logs under Documents
 		[JsonProperty(Order = 2043, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue("")]
 		public string GameLogFolder { get; set; }
-		// The status effects' boxes (status-effects design 3.3), on by default: the Symbol boxes of the warp effects and of the Neutralizer /
-		// Nosferatu status (GameLogEnergyOnYou and GameLogNosferatuOnYou, read either, written both), and the Decloaked status's Bleed box
-		// (GameLogDecloakEffect, off by default). The other boxes of the Status markers tab are in ThumbnailConfiguration.StatusMarkers.cs
+		// The status effects' boxes (status-effects design 3.3), on by default: the Symbol boxes of the warp effects, of the Neutralizer
+		// (GameLogEnergyOnYou) and of the Nosferatu (GameLogNosferatuOnYou), the two statuses of their own by design, and the Decloaked
+		// status's Bleed box (GameLogDecloakEffect, off by default). The other boxes of the Status markers tab are in
+		// ThumbnailConfiguration.StatusMarkers.cs
 		[JsonProperty(Order = 2049, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
 		public bool GameLogWarpScramble { get; set; }
 		[JsonProperty(Order = 2053, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]

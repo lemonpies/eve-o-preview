@@ -114,7 +114,6 @@ namespace EveOPreview.Configuration.Implementation
 			this.OverlayLabelAnchor = ThumbnailLimits.OverlayLabelAnchorDefault;
 			this.SystemNameLabelAnchor = ThumbnailLimits.SystemNameLabelAnchorDefault;
 			this.ClientLabelAnchor = ThumbnailLimits.ClientLabelAnchorDefault;
-			this.CycleGroupIndicatorAnchor = ThumbnailLimits.CycleGroupIndicatorAnchorDefault;
 			this.CycleGroupIndicatorEnabled = true;
 
 			this.ShowThumbnailOverlays = true;
@@ -161,6 +160,7 @@ namespace EveOPreview.Configuration.Implementation
 			this.GameLogRattingIdle = false;
 			this.GameLogIconAnchor = ThumbnailLimits.GameLogIconAnchorDefault;
 			this.GameLogIconSizePercent = ThumbnailLimits.GameLogIconSizePercentDefault;
+			this.GameLogLimitSimultaneousSymbols = false;
 			this.GameLogMaxSimultaneousSymbols = ThumbnailLimits.GameLogMaxSymbolsDefault;
 			this.GameLogFolder = "";
 			this.GameLogWarpScramble = true;
@@ -183,6 +183,7 @@ namespace EveOPreview.Configuration.Implementation
 			this.GameLogWarpDisruptionBleed = true;
 			this.GameLogDidntWarpBleed = true;
 			this.GameLogNeutralizerBleed = true;
+			this.GameLogNosferatuBleed = true;
 			this.GameLogDisconnectedBleed = false;
 			this.GameLogAggressionBleed = false;
 			this.GameLogOutOfAmmoBleed = false;

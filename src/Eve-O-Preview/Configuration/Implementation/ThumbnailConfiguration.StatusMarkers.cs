@@ -4,11 +4,12 @@ using Newtonsoft.Json;
 
 namespace EveOPreview.Configuration.Implementation
 {
-	// The Status markers tab's settings beside the boxes the profile had before (ThumbnailConfiguration.cs): each of the 17 statuses has a
-	// Symbol box and a Bleed box, a symbol colour where it draws a symbol and a bleed colour; one priority order ranks them all, and the two
-	// Strength sliders and the two Pulse switches hold for every bleed and symbol. A status's Symbol box is the box it had where it drew a
-	// symbol (GameLogDisconnected and the others; the Neutralizer / Nosferatu row is GameLogEnergyOnYou or GameLogNosferatuOnYou, read
-	// either, written both), its Bleed box the one it had where it was a bleed only (GameLogUnderFire, GameLogDecloakEffect); every other
+	// The Status markers tab's settings beside the boxes the profile had before (ThumbnailConfiguration.cs): each of the 19 statuses has a
+	// Symbol box and a Bleed box, a symbol colour where it draws a symbol and a bleed colour; one priority order ranks them all, the two
+	// Bleed sliders (the whole preview's wash and the border's strength) and the Pulse bleed switch hold for every bleed, and the Pulse
+	// symbol switch and the opt-in cap on simultaneous symbols for every symbol. A status's Symbol box is the box it had where it drew a
+	// symbol (GameLogDisconnected and the others; the Neutralizer's is GameLogEnergyOnYou and the Nosferatu's GameLogNosferatuOnYou, two
+	// statuses by design), its Bleed box the one it had where it was a bleed only (GameLogUnderFire, GameLogDecloakEffect); every other
 	// box is new here, ticked where the status bled before. A box, colour or order at its default is not written
 	sealed partial class ThumbnailConfiguration
 	{
@@ -145,6 +146,20 @@ namespace EveOPreview.Configuration.Implementation
 		public Color? GameLogFleetRegroupSymbolColor { get; set; }
 		[JsonProperty(Order = 2127, NullValueHandling = NullValueHandling.Ignore), JsonConverter(typeof(StatusBleedColorConverter))]
 		public Color? GameLogFleetRegroupBleedColorChoice { get; set; }
+
+		// The Nosferatu's own Bleed box, symbol colour and bleed colour: the Neutralizer and the Nosferatu are two statuses, each with its
+		// own boxes, colours and place in the order. The Bleed box starts ticked, as the shared Neutralizer / Nosferatu one did
+		[JsonProperty(Order = 2129, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
+		public bool GameLogNosferatuBleed { get; set; } = true;
+		[JsonProperty(Order = 2130, NullValueHandling = NullValueHandling.Ignore)]
+		public Color? GameLogNosferatuSymbolColor { get; set; }
+		[JsonProperty(Order = 2131, NullValueHandling = NullValueHandling.Ignore), JsonConverter(typeof(StatusBleedColorConverter))]
+		public Color? GameLogNosferatuBleedColorChoice { get; set; }
+
+		// "Only show N symbols simultaneously per preview" (the Status symbols card): unticked, every active symbol shows; ticked, the
+		// most urgent GameLogMaxSimultaneousSymbols of them do, on the live previews and the Dummy preview alike. Written only when ticked
+		[JsonProperty(Order = 2132, DefaultValueHandling = DefaultValueHandling.Ignore)]
+		public bool GameLogLimitSimultaneousSymbols { get; set; }
 
 		// The bleed's own switch a profile from before held (GameLogStatusBleed): read, never written. Off, every Bleed box loads unticked
 		// (ApplyRestrictions), and the profile is written without it

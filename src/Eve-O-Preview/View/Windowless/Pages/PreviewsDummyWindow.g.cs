@@ -28,6 +28,8 @@ namespace EveOPreview.View.Windowless.Pages
 
 		private readonly ChipElement _neutralizerChip;
 
+		private readonly ChipElement _nosferatuChip;
+
 		private readonly ChipElement _decloakedChip;
 
 		private readonly ChipElement _outOfAmmoChip;
@@ -50,7 +52,8 @@ namespace EveOPreview.View.Windowless.Pages
 			this._failedWarpChip = this.Find<ChipElement>("chip:b3cb1542ab");
 			this._underFireChip = this.Find<ChipElement>("chip:f42130df00");
 			this._disconnectedChip = this.Find<ChipElement>("chip:b3e6fa724f");
-			this._neutralizerChip = this.Find<ChipElement>("chip:3fde844c29");
+			this._neutralizerChip = this.Find<ChipElement>("chip:1d7fc8967e");
+			this._nosferatuChip = this.Find<ChipElement>("chip:cc2a60b906");
 			this._decloakedChip = this.Find<ChipElement>("chip:b6f3d207e9");
 			this._outOfAmmoChip = this.Find<ChipElement>("chip:6ce8d5e9ac");
 			this._closeButton = this.Find<ButtonElement>("btn:bbfa773e5a");
@@ -61,6 +64,7 @@ namespace EveOPreview.View.Windowless.Pages
 			this._underFireChip.Toggled += (sender, e) => this.Raise(() => this.UnderFireChanged?.Invoke(this._underFireChip.On));
 			this._disconnectedChip.Toggled += (sender, e) => this.Raise(() => this.DisconnectedChanged?.Invoke(this._disconnectedChip.On));
 			this._neutralizerChip.Toggled += (sender, e) => this.Raise(() => this.NeutralizerChanged?.Invoke(this._neutralizerChip.On));
+			this._nosferatuChip.Toggled += (sender, e) => this.Raise(() => this.NosferatuChanged?.Invoke(this._nosferatuChip.On));
 			this._decloakedChip.Toggled += (sender, e) => this.Raise(() => this.DecloakedChanged?.Invoke(this._decloakedChip.On));
 			this._outOfAmmoChip.Toggled += (sender, e) => this.Raise(() => this.OutOfAmmoChanged?.Invoke(this._outOfAmmoChip.On));
 			this._closeButton.Clicked += (sender, e) => this.Raise(() => this.CloseClicked?.Invoke());
@@ -94,8 +98,11 @@ namespace EveOPreview.View.Windowless.Pages
 		/// <summary>chip:b3e6fa724f its value changed by the user.</summary>
 		internal Action<bool> DisconnectedChanged { get; set; }
 
-		/// <summary>chip:3fde844c29 its value changed by the user.</summary>
+		/// <summary>chip:1d7fc8967e its value changed by the user.</summary>
 		internal Action<bool> NeutralizerChanged { get; set; }
+
+		/// <summary>chip:cc2a60b906 its value changed by the user.</summary>
+		internal Action<bool> NosferatuChanged { get; set; }
 
 		/// <summary>chip:b6f3d207e9 its value changed by the user.</summary>
 		internal Action<bool> DecloakedChanged { get; set; }
@@ -183,18 +190,32 @@ namespace EveOPreview.View.Windowless.Pages
 			set => this._disconnectedChip.Enabled = value;
 		}
 
-		/// <summary>The value of chip:3fde844c29: set without raising NeutralizerChanged (a drawn view's typed state).</summary>
+		/// <summary>The value of chip:1d7fc8967e: set without raising NeutralizerChanged (a drawn view's typed state).</summary>
 		internal bool NeutralizerValue
 		{
 			get => this._neutralizerChip.On;
 			set => this.Quietly(() => this._neutralizerChip.On = value);
 		}
 
-		/// <summary>Whether chip:3fde844c29 is enabled (a drawn view's typed state).</summary>
+		/// <summary>Whether chip:1d7fc8967e is enabled (a drawn view's typed state).</summary>
 		internal bool NeutralizerEnabled
 		{
 			get => this._neutralizerChip.Enabled;
 			set => this._neutralizerChip.Enabled = value;
+		}
+
+		/// <summary>The value of chip:cc2a60b906: set without raising NosferatuChanged (a drawn view's typed state).</summary>
+		internal bool NosferatuValue
+		{
+			get => this._nosferatuChip.On;
+			set => this.Quietly(() => this._nosferatuChip.On = value);
+		}
+
+		/// <summary>Whether chip:cc2a60b906 is enabled (a drawn view's typed state).</summary>
+		internal bool NosferatuEnabled
+		{
+			get => this._nosferatuChip.Enabled;
+			set => this._nosferatuChip.Enabled = value;
 		}
 
 		/// <summary>The value of chip:b6f3d207e9: set without raising DecloakedChanged (a drawn view's typed state).</summary>

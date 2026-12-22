@@ -91,9 +91,8 @@ namespace EveOPreview.Configuration.Implementation
 		public const ZoomAnchor OverlayLabelAnchorDefault = ZoomAnchor.NW;
 		public const ZoomAnchor SystemNameLabelAnchorDefault = ZoomAnchor.SE;
 		// The character label's own place: middle of the right edge, which no other overlay element uses by default (character name NW,
-		// system name SE, status events W, cycle group indicator NW)
+		// system name SE, status events W)
 		public const ZoomAnchor ClientLabelAnchorDefault = ZoomAnchor.E;
-		public const ZoomAnchor CycleGroupIndicatorAnchorDefault = ZoomAnchor.NW;
 		// The status markers' block stands in any of the nine places; its own place is the middle
 		public const ZoomAnchor GameLogIconAnchorDefault = ZoomAnchor.C;
 		#endregion
@@ -103,11 +102,18 @@ namespace EveOPreview.Configuration.Implementation
 		public const int GameLogIconSizePercentMin = 75;
 		public const int GameLogIconSizePercentMax = 400;
 		public const int GameLogIconSizePercentDefault = 100;
-		// How many symbols the status markers' row shows at once, the most urgent first (GameLogMaxSimultaneousSymbols); the default is as many
-		// as there are statuses, so a fresh profile is as it was before the setting
+		// How many symbols the status markers' row shows at once, the most urgent first, once the player ticks "Only show N symbols
+		// simultaneously per preview" (GameLogLimitSimultaneousSymbols, unticked by default: every active symbol shows). The number runs from
+		// 1 to the count of statuses (StatusOrder.DefaultNames); a fresh profile starts it at 4. Unticked, the row's cap is the maximum
 		public const int GameLogMaxSymbolsMin = 1;
-		public const int GameLogMaxSymbolsMax = 18;
-		public const int GameLogMaxSymbolsDefault = 18;
+		public const int GameLogMaxSymbolsMax = 19;
+		public const int GameLogMaxSymbolsDefault = 4;
+
+		// The most symbols a row shows at once: every status's one while the cap is not ticked, else the number held to its range
+		public static int SymbolCapOf(bool limited, int most)
+		{
+			return limited ? System.Math.Max(ThumbnailLimits.GameLogMaxSymbolsMin, System.Math.Min(most, ThumbnailLimits.GameLogMaxSymbolsMax)) : ThumbnailLimits.GameLogMaxSymbolsMax;
+		}
 		#endregion
 
 		#region Intel and Dotlan buttons

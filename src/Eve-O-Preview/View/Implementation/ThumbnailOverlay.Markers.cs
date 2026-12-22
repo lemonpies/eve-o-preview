@@ -12,14 +12,15 @@ using System.Windows.Forms;
 namespace EveOPreview.View
 {
 	// What the preview needs of the settings to paint the markers: the row's place and size (GameLogIconPlace or GameLogIconAnchor,
-	// GameLogIconSizePercent), how many symbols it shows at once (GameLogMaxSimultaneousSymbols), and the Status markers tab's looks
+	// GameLogIconSizePercent), how many symbols it shows at once (GameLogMaxSimultaneousSymbols while GameLogLimitSimultaneousSymbols is
+	// ticked, else all of them: ThumbnailLimits.SymbolCapOf), and the Status markers tab's looks
 	// (StatusLooks: each marker's symbol and its colour, its bleed, the one priority order); a style given none has a fresh profile's
 	public readonly struct MarkerStyle : IEquatable<MarkerStyle>
 	{
 		private readonly StatusLooks _looks;
 		private readonly int _maxSymbols;
 
-		public MarkerStyle(PartPlace place, int sizePercent, StatusLooks looks = null, int maxSymbols = ThumbnailLimits.GameLogMaxSymbolsDefault)
+		public MarkerStyle(PartPlace place, int sizePercent, StatusLooks looks = null, int maxSymbols = ThumbnailLimits.GameLogMaxSymbolsMax)
 		{
 			this.Place = place;
 			this.SizePercent = sizePercent;
@@ -28,7 +29,7 @@ namespace EveOPreview.View
 		}
 
 		// The row at one of the nine anchors
-		public MarkerStyle(ZoomAnchor anchor, int sizePercent, StatusLooks looks = null, int maxSymbols = ThumbnailLimits.GameLogMaxSymbolsDefault)
+		public MarkerStyle(ZoomAnchor anchor, int sizePercent, StatusLooks looks = null, int maxSymbols = ThumbnailLimits.GameLogMaxSymbolsMax)
 			: this(PartPlace.FromAnchor(anchor), sizePercent, looks, maxSymbols)
 		{
 		}
@@ -36,7 +37,7 @@ namespace EveOPreview.View
 		public PartPlace Place { get; }
 		public int SizePercent { get; }
 		// The most symbols the row shows, the most urgent first: held to the setting's range, the struct's default one as many as there are statuses
-		public int MaxSymbols => (this._maxSymbols < ThumbnailLimits.GameLogMaxSymbolsMin) ? ThumbnailLimits.GameLogMaxSymbolsDefault
+		public int MaxSymbols => (this._maxSymbols < ThumbnailLimits.GameLogMaxSymbolsMin) ? ThumbnailLimits.GameLogMaxSymbolsMax
 			: Math.Min(this._maxSymbols, ThumbnailLimits.GameLogMaxSymbolsMax);
 		// Never null: a fresh profile's for a style made without them, the struct's default one included
 		public StatusLooks Looks => this._looks ?? StatusLooks.Default;

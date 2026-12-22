@@ -5,10 +5,10 @@ using EveOPreview.View.Windowless.Layout;
 namespace EveOPreview.View.Windowless.Pages
 {
 	/// <summary>
-	/// The statuses no drawing of the Status markers tab draws a row: the ECM jam, the fleet warp and the fleet regroup. Each is shown in a
-	/// copy of the drawn row of a status of its colour whose boxes start as its own do (Warp scrambled's for the ECM jam, Autopilot complete's
-	/// for the two fleet moves), with its own symbol in place of that row's and its own name set over that row's, as the rank is: the rows keep
-	/// the drawn look, and no element the drawings don't draw is added
+	/// The statuses no drawing of the Status markers tab draws a row: the fleet warp and the fleet regroup (the ECM jam and the Nosferatu are
+	/// drawn by design). Each is shown in a copy of the drawn row of a status of its colour whose boxes start as its own do (Autopilot
+	/// complete's for the two fleet moves), with its own symbol in place of that row's and its own name set over that row's, as the rank is:
+	/// the rows keep the drawn look, and no element the drawings don't draw is added
 	/// </summary>
 	internal sealed partial class PreviewsMarkersPage
 	{
@@ -16,7 +16,6 @@ namespace EveOPreview.View.Windowless.Pages
 		// name, or a picture by its name
 		private static readonly (string NameRow, string DrawnRow, string Icon, string Picture)[] Undrawn =
 		{
-			("31c2c85cef", "f040e709aa", null, nameof(PictureName.CcpEcm)),
 			("553e29a5fd", "b6e617b212", nameof(IconName.MarkerFleetWarp), null),
 			("94e315662b", "b6e617b212", nameof(IconName.MarkerFleetRegroup), null),
 		};

@@ -278,7 +278,7 @@ namespace EveOPreview.View
 			this.ShowDummyLooks(dummy);
 			this.ShowDummyPlaces(dummy);
 			this.ShowDummyParts(dummy);
-			dummy.MaxSymbols = this._gameLogChoices.MaxSymbols;
+			dummy.MaxSymbols = ThumbnailLimits.SymbolCapOf(this._gameLogChoices.LimitSymbols, this._gameLogChoices.MaxSymbols);
 			dummy.ShowChips();
 			if (dummy.DummyCanvas != null)
 			{
@@ -359,7 +359,7 @@ namespace EveOPreview.View
 		{
 			foreach (PreviewsDummyWindow dummy in this.OpenDummies)
 			{
-				dummy.MaxSymbols = this._gameLogChoices.MaxSymbols;
+				dummy.MaxSymbols = ThumbnailLimits.SymbolCapOf(this._gameLogChoices.LimitSymbols, this._gameLogChoices.MaxSymbols);
 				dummy.ShowChips();
 			}
 		}

@@ -28,7 +28,8 @@ namespace EveOPreview.View.Windowless.Pages
 			("b3cb1542ab", nameof(IconName.MarkerDidntWarp), GameLogMarkerKind.DidntWarp),
 			("f42130df00", nameof(IconName.MarkerUnderFire), GameLogMarkerKind.UnderFire),
 			("b3e6fa724f", nameof(IconName.MarkerDisconnected), null),
-			("3fde844c29", "ccp-neut", GameLogMarkerKind.NeutralizerOnYou),
+			("1d7fc8967e", "ccp-neut", GameLogMarkerKind.NeutralizerOnYou),
+			("cc2a60b906", "ccp-nosf", GameLogMarkerKind.NosferatuOnYou),
 			("b6f3d207e9", nameof(IconName.MarkerDecloak), GameLogMarkerKind.DecloakEffect),
 			("6ce8d5e9ac", nameof(IconName.MarkerAmmo), null),
 		};
@@ -53,10 +54,11 @@ namespace EveOPreview.View.Windowless.Pages
 		private Timer _pulse;
 
 		/// <summary>
-		/// The most symbols the symbol block shows at once (GameLogMaxSimultaneousSymbols): chips on beyond it, in priority order, show no symbol,
-		/// as the row of a live preview leaves them out; the next ShowChips applies it
+		/// The most symbols the symbol block shows at once (the cap GameLogMaxSimultaneousSymbols, once its box is ticked; else every status's
+		/// one, ThumbnailLimits.SymbolCapOf): chips on beyond it, in priority order, show no symbol, as the row of a live preview leaves them
+		/// out; the next ShowChips applies it
 		/// </summary>
-		internal int MaxSymbols { get; set; } = EveOPreview.Configuration.Implementation.ThumbnailLimits.GameLogMaxSymbolsDefault;
+		internal int MaxSymbols { get; set; } = EveOPreview.Configuration.Implementation.ThumbnailLimits.GameLogMaxSymbolsMax;
 
 		/// <summary>The chips by their text's key, in priority order.</summary>
 		internal IReadOnlyList<ChipElement> ChipElements => PreviewsDummyWindow.Chips.Select(c => this.Find<ChipElement>("chip:" + c.Chip)).ToList();
@@ -434,7 +436,8 @@ namespace EveOPreview.View.Windowless.Pages
 				.ToList();
 			ElementData own = drawn.FirstOrDefault(s => PreviewsDummyWindow.IsSymbolOf(PreviewsDummyWindow.IconIn(s), chip));
 			ElementData size = own ?? drawn.FirstOrDefault();
-			ElementData from = own ?? PreviewsPage.Data.View(PreviewsTabs.MarkersView).Elements
+			// the page view draws the first rows only, the 1280 x 800 stand-in all of them
+			ElementData from = own ?? new[] { PreviewsTabs.MarkersView, "standin" }.SelectMany(name => PreviewsPage.Data.View(name).Elements)
 				.FirstOrDefault(e => PreviewsDummyWindow.IsPlainSlot(e) && PreviewsDummyWindow.IsSymbolOf(PreviewsDummyWindow.IconIn(e), chip));
 			ElementData donor = from != null && size != null ? PreviewsDummyWindow.SlotAt(from, size) : null;
 			PreviewsDummyWindow.SymbolDonors[chip] = donor;

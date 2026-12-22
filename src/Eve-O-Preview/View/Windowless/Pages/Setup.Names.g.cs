@@ -428,13 +428,15 @@ namespace EveOPreview.View.Windowless.Pages
 			/// <summary>DropDown in wizard-5</summary>
 			internal const string CmbB7152342a2 = "cmb@b7152342a2";
 			/// <summary>Slider in wizard-6</summary>
-			internal const string SlC032adc1ff = "sl@c032adc1ff";
+			internal const string SlEafcd7e727 = "sl@eafcd7e727";
 			/// <summary>Slider in wizard-6</summary>
-			internal const string Sl23eb4d3f41 = "sl@23eb4d3f41";
+			internal const string Sl5d10d3f421 = "sl@5d10d3f421";
 			/// <summary>Toggle in wizard-6</summary>
 			internal const string TglWrap0 = "tgl-wrap#0";
 			/// <summary>Toggle in wizard-6</summary>
 			internal const string TglWrap1 = "tgl-wrap#1";
+			/// <summary>NumberBox in wizard-6</summary>
+			internal const string Num = "num";
 			/// <summary>ListBox in wizard-6</summary>
 			internal const string StRows = "st-rows";
 			/// <summary>ListRow in wizard-6</summary>
@@ -495,14 +497,6 @@ namespace EveOPreview.View.Windowless.Pages
 			internal const string CkNw21 = "ck.nw#21";
 			/// <summary>ColorTile in wizard-6</summary>
 			internal const string Sw10 = "sw#10";
-			/// <summary>ListRow in wizard-6</summary>
-			internal const string StRowAlt4 = "st-row.alt#4";
-			/// <summary>CheckBox in wizard-6</summary>
-			internal const string CkNw22 = "ck.nw#22";
-			/// <summary>CheckBox in wizard-6</summary>
-			internal const string CkNw23 = "ck.nw#23";
-			/// <summary>ColorTile in wizard-6</summary>
-			internal const string Sw11 = "sw#11";
 			/// <summary>Segmented in wizard-7</summary>
 			internal const string Seg0 = "seg#0";
 			/// <summary>KeyBox in wizard-7</summary>

@@ -5,10 +5,10 @@ using EveOPreview.Configuration;
 
 namespace EveOPreview.Services
 {
-	// The Status markers tab's 18 statuses (StatusMarkerRows, by name) as the game log's features and markers: the hub reads a status's
-	// features while its Symbol or its Bleed box is ticked, and the overlay draws a marker's symbol and its bleed by its status's boxes.
-	// The neutralizer and the nosferatu are one status with a symbol each; the two invites one status; the Decloaked status's symbol is the
-	// Decloak marker and its bleed the Decloak effect, which the same line starts. The cycle group indicator asks the hub for nothing: the
+	// The Status markers tab's 19 statuses (StatusMarkerRows, by name) as the game log's features and markers: the hub reads a status's features
+	// while its Symbol or its Bleed box is ticked, and the overlay draws a marker's symbol and its bleed by its status's boxes. The neutralizer and
+	// the nosferatu are two statuses of their own; the two invites one status; the Decloaked status's symbol is the Decloak marker and its bleed
+	// the Decloak effect, which the same line starts. The cycle group indicator asks the hub for nothing: the
 		// preview hands its marker itself
 	public static class GameLogStatusRows
 	{
@@ -20,7 +20,8 @@ namespace EveOPreview.Services
 			["UnderFire"] = (new[] { GameLogFeature.UnderFire }, new[] { GameLogMarkerKind.UnderFire }),
 			["Disconnected"] = (new[] { GameLogFeature.Disconnected }, new[] { GameLogMarkerKind.Disconnected }),
 			["EcmJammed"] = (new[] { GameLogFeature.EcmJammed }, new[] { GameLogMarkerKind.EcmJammed }),
-			["Neutralizer"] = (new[] { GameLogFeature.NeutralizerOnYou, GameLogFeature.NosferatuOnYou }, new[] { GameLogMarkerKind.NeutralizerOnYou, GameLogMarkerKind.NosferatuOnYou }),
+			["Neutralizer"] = (new[] { GameLogFeature.NeutralizerOnYou }, new[] { GameLogMarkerKind.NeutralizerOnYou }),
+			["Nosferatu"] = (new[] { GameLogFeature.NosferatuOnYou }, new[] { GameLogMarkerKind.NosferatuOnYou }),
 			["Decloak"] = (new[] { GameLogFeature.Decloak, GameLogFeature.DecloakEffect }, new[] { GameLogMarkerKind.Decloak, GameLogMarkerKind.DecloakEffect }),
 			["Aggression"] = (new[] { GameLogFeature.Aggression }, new[] { GameLogMarkerKind.Aggression }),
 			["OutOfAmmo"] = (new[] { GameLogFeature.OutOfAmmo }, new[] { GameLogMarkerKind.OutOfAmmo }),

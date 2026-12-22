@@ -90,13 +90,11 @@ namespace EveOPreview.Configuration
 		ZoomAnchor OverlayLabelAnchor { get; set; }
 		ZoomAnchor SystemNameLabelAnchor { get; set; }
 		ZoomAnchor ClientLabelAnchor { get; set; }
-		ZoomAnchor CycleGroupIndicatorAnchor { get; set; }
 		// Where each component stands off the nine anchors (null: at its anchor above), and whether the cycle group mark is shown
 		PartPlace? OverlayLabelPlace { get; set; }
 		PartPlace? SystemNameLabelPlace { get; set; }
 		PartPlace? ClientLabelPlace { get; set; }
 		PartPlace? GameLogIconPlace { get; set; }
-		PartPlace? CycleGroupIndicatorPlace { get; set; }
 		bool CycleGroupIndicatorEnabled { get; set; }
 
 		bool ShowThumbnailOverlays { get; set; }
@@ -140,6 +138,7 @@ namespace EveOPreview.Configuration
 		bool GameLogRattingIdle { get; set; }
 		ZoomAnchor GameLogIconAnchor { get; set; }
 		int GameLogIconSizePercent { get; set; }
+		bool GameLogLimitSimultaneousSymbols { get; set; }
 		int GameLogMaxSimultaneousSymbols { get; set; }
 		string GameLogFolder { get; set; }
 		// The status effects' boxes (status-effects design 3.3); the Status markers tab's others are in IThumbnailConfiguration.StatusMarkers.cs

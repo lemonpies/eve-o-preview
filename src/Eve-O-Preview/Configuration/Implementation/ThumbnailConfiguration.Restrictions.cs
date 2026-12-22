@@ -99,14 +99,12 @@ namespace EveOPreview.Configuration.Implementation
 			this.OverlayLabelAnchor = ThumbnailConfiguration.DefinedOr(this.OverlayLabelAnchor, ThumbnailLimits.OverlayLabelAnchorDefault);
 			this.SystemNameLabelAnchor = ThumbnailConfiguration.DefinedOr(this.SystemNameLabelAnchor, ThumbnailLimits.SystemNameLabelAnchorDefault);
 			this.ClientLabelAnchor = ThumbnailConfiguration.DefinedOr(this.ClientLabelAnchor, ThumbnailLimits.ClientLabelAnchorDefault);
-			this.CycleGroupIndicatorAnchor = ThumbnailConfiguration.DefinedOr(this.CycleGroupIndicatorAnchor, ThumbnailLimits.CycleGroupIndicatorAnchorDefault);
 			this.GameLogIconAnchor = ThumbnailConfiguration.DefinedOr(this.GameLogIconAnchor, ThumbnailLimits.GameLogIconAnchorDefault);
 			// A hand-edited place: each share kept from 0 to 1 to three decimals; one that is no number leaves the component at its anchor
 			this.OverlayLabelPlace = ThumbnailConfiguration.RestrictedPlace(this.OverlayLabelPlace);
 			this.SystemNameLabelPlace = ThumbnailConfiguration.RestrictedPlace(this.SystemNameLabelPlace);
 			this.ClientLabelPlace = ThumbnailConfiguration.RestrictedPlace(this.ClientLabelPlace);
 			this.GameLogIconPlace = ThumbnailConfiguration.RestrictedPlace(this.GameLogIconPlace);
-			this.CycleGroupIndicatorPlace = ThumbnailConfiguration.RestrictedPlace(this.CycleGroupIndicatorPlace);
 			// A map view of an EVE-O earlier (2 to 6, the region map with an overlay): the region map it was. A page a newer EVE-O wrote,
 			// or a hand-edited number: the system's own page
 			this.DotlanButtonPage = ThumbnailConfiguration.LoadedDotlanPage(this.DotlanButtonPage);

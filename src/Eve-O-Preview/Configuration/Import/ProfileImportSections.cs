@@ -121,8 +121,6 @@ namespace EveOPreview.Configuration.Import
 				{ "ActiveClientHighlightColor", ProfileImportSection.ColorsAndOverlay },
 				{ "ActiveClientHighlightThickness", ProfileImportSection.ColorsAndOverlay },
 				{ "ActiveClientHighlightDashStyle", ProfileImportSection.ColorsAndOverlay },
-				{ "CycleGroupIndicatorAnchor", ProfileImportSection.ColorsAndOverlay },
-				{ "CycleGroupIndicatorPlace", ProfileImportSection.ColorsAndOverlay },
 				{ "CycleGroupIndicatorEnabled", ProfileImportSection.ColorsAndOverlay },
 				{ "GameLogEnabled", ProfileImportSection.ColorsAndOverlay },
 				{ "GameLogSystemName", ProfileImportSection.ColorsAndOverlay },
@@ -139,6 +137,7 @@ namespace EveOPreview.Configuration.Import
 				{ "GameLogIconAnchor", ProfileImportSection.ColorsAndOverlay },
 				{ "GameLogIconPlace", ProfileImportSection.ColorsAndOverlay },
 				{ "GameLogIconSizePercent", ProfileImportSection.ColorsAndOverlay },
+				{ "GameLogLimitSimultaneousSymbols", ProfileImportSection.ColorsAndOverlay },
 				{ "GameLogMaxSimultaneousSymbols", ProfileImportSection.ColorsAndOverlay },
 				{ "GameLogWarpScramble", ProfileImportSection.ColorsAndOverlay },
 				{ "GameLogWarpDisruption", ProfileImportSection.ColorsAndOverlay },
@@ -209,6 +208,10 @@ namespace EveOPreview.Configuration.Import
 				{ "GameLogFleetRegroupBleed", ProfileImportSection.ColorsAndOverlay },
 				{ "GameLogFleetRegroupSymbolColor", ProfileImportSection.ColorsAndOverlay },
 				{ "GameLogFleetRegroupBleedColorChoice", ProfileImportSection.ColorsAndOverlay },
+				// The Nosferatu's own boxes and colours, beside the Neutralizer's
+				{ "GameLogNosferatuBleed", ProfileImportSection.ColorsAndOverlay },
+				{ "GameLogNosferatuSymbolColor", ProfileImportSection.ColorsAndOverlay },
+				{ "GameLogNosferatuBleedColorChoice", ProfileImportSection.ColorsAndOverlay },
 				// The Intel page's intel button: the import has no section of that page's own, so it comes with this one
 				{ "IntelButtonEnabled", ProfileImportSection.ColorsAndOverlay },
 				{ "IntelButtonLocation", ProfileImportSection.ColorsAndOverlay },
@@ -262,10 +265,12 @@ namespace EveOPreview.Configuration.Import
 		// profile's author: a file's folder, a remote share's included, is never taken, and EVE-O finds its own. The seven keys of the Alerts and
 		// markers card styled only the named pipe's alerts, and went with it. GameLogEnergyByYou went with the neut and the nosferatu by you. The
 		// Dotlan button's main and side action went when its press was fixed, a click the front system's and a Ctrl+click the clipboard's. Each
-		// status effect's own bleed reach, strength and colour went with the Previews page's one Strength X and Y and each row's colour list,
-		// and the effects' bleed order with the one order of the 14 statuses. The preview size limits are fixed (ThumbnailLimits), so a file's
-		// minimum and maximum size lock no preview at one size. The delay before the previews are hidden is fixed (ThumbnailLimits) too. The
-		// profile's own core affinity switch and default mask went with the old Characters page: a character's own mask applies whenever it is set
+		// status effect's own bleed reach, strength and colour went with the Previews page's one Strength X and Y and each row's colour list, and
+		// the effects' bleed order with the one order of the 14 statuses. The preview size limits are fixed (ThumbnailLimits), so a file's minimum
+		// and maximum size lock no preview at one size. The delay before the previews are hidden is fixed (ThumbnailLimits) too. The profile's own
+		// core affinity switch and default mask went with the old Characters page: a character's own mask applies whenever it is set. The cycle
+		// group indicator's anchor and place went when the indicator became a status of the Status markers list: it is a symbol of the markers'
+		// row, which takes the row's place (retired the two keys)
 		public static readonly FrozenSet<string> RetiredKeys = new[]
 		{
 			"ThumbnailMinimumSize",
@@ -283,6 +288,8 @@ namespace EveOPreview.Configuration.Import
 			"DarkMode",
 			"GameLogFolder",
 			"GameLogEnergyByYou",
+			"CycleGroupIndicatorAnchor",
+			"CycleGroupIndicatorPlace",
 			"DebugMode",
 			"DebugModeSince",
 			"DebugModeSessions",

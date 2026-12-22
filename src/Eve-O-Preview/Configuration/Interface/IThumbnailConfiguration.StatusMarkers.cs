@@ -63,5 +63,9 @@ namespace EveOPreview.Configuration
 		bool GameLogFleetRegroupBleed { get; set; }
 		Color? GameLogFleetRegroupSymbolColor { get; set; }
 		Color? GameLogFleetRegroupBleedColorChoice { get; set; }
+		// the Nosferatu, a status of its own beside the Neutralizer (its Symbol box is GameLogNosferatuOnYou)
+		bool GameLogNosferatuBleed { get; set; }
+		Color? GameLogNosferatuSymbolColor { get; set; }
+		Color? GameLogNosferatuBleedColorChoice { get; set; }
 	}
 }

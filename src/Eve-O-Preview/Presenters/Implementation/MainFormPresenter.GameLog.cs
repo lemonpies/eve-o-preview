@@ -28,6 +28,7 @@ namespace EveOPreview.Presenters
 				SystemName = profile.GameLogSystemName,
 				IconPlace = ThumbnailConfiguration.PlaceOf(profile.GameLogIconPlace, profile.GameLogIconAnchor),
 				IconSizePercent = profile.GameLogIconSizePercent,
+				LimitSymbols = profile.GameLogLimitSimultaneousSymbols,
 				MaxSymbols = profile.GameLogMaxSimultaneousSymbols,
 				Folder = profile.GameLogFolder,
 				Statuses = StatusOrder.Read(profile.GameLogStatusOrder).Select(name => StatusMarkerRows.Named(name)).Select(row => new StatusChoice
@@ -127,6 +128,7 @@ namespace EveOPreview.Presenters
 			profile.GameLogSystemName = choices.SystemName;
 			(profile.GameLogIconAnchor, profile.GameLogIconPlace) = ThumbnailConfiguration.Stored(choices.IconPlace, profile.GameLogIconAnchor);
 			profile.GameLogIconSizePercent = choices.IconSizePercent;
+			profile.GameLogLimitSimultaneousSymbols = choices.LimitSymbols;
 			profile.GameLogMaxSimultaneousSymbols = choices.MaxSymbols;
 			bool cycleGroupIndicatorWas = profile.CycleGroupIndicatorEnabled;
 			profile.GameLogFolder = choices.Folder;

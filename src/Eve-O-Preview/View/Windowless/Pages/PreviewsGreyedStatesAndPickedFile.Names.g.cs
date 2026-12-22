@@ -34,135 +34,151 @@ namespace EveOPreview.View.Windowless.Pages
 			/// <summary>Button in page</summary>
 			internal const string TabDummy = "tab-dummy";
 			/// <summary>Slider in page</summary>
-			internal const string SlC032adc1ff = "sl@c032adc1ff";
+			internal const string SlEafcd7e727 = "sl@eafcd7e727";
 			/// <summary>Slider in page</summary>
-			internal const string Sl23eb4d3f41 = "sl@23eb4d3f41";
+			internal const string Sl5d10d3f421 = "sl@5d10d3f421";
 			/// <summary>Toggle in page</summary>
-			internal const string TglWrap93799e1dee = "tgl-wrap@93799e1dee";
+			internal const string TglWrap0 = "tgl-wrap#0";
 			/// <summary>Toggle in page</summary>
-			internal const string TglWrap7a42eb1795 = "tgl-wrap@7a42eb1795";
+			internal const string TglWrap1 = "tgl-wrap#1";
+			/// <summary>CheckBox in page</summary>
+			internal const string Ck0 = "ck#0";
+			/// <summary>NumberBox in page</summary>
+			internal const string Num = "num";
 			/// <summary>ListBox in page</summary>
 			internal const string StRows = "st-rows";
 			/// <summary>ListRow in page</summary>
 			internal const string StRow0 = "st-row#0";
 			/// <summary>CheckBox in page</summary>
-			internal const string Ck0 = "ck#0";
-			/// <summary>CheckBox in page</summary>
 			internal const string Ck1 = "ck#1";
+			/// <summary>CheckBox in page</summary>
+			internal const string Ck2 = "ck#2";
 			/// <summary>ColorTile in page</summary>
 			internal const string Sw0 = "sw#0";
 			/// <summary>ListRow in page</summary>
 			internal const string StRowAlt0 = "st-row.alt#0";
 			/// <summary>CheckBox in page</summary>
-			internal const string Ck2 = "ck#2";
-			/// <summary>CheckBox in page</summary>
 			internal const string Ck3 = "ck#3";
+			/// <summary>CheckBox in page</summary>
+			internal const string Ck4 = "ck#4";
 			/// <summary>ColorTile in page</summary>
 			internal const string Sw1 = "sw#1";
 			/// <summary>ListRow in page</summary>
 			internal const string StRow1 = "st-row#1";
 			/// <summary>CheckBox in page</summary>
-			internal const string Ck4 = "ck#4";
-			/// <summary>CheckBox in page</summary>
 			internal const string Ck5 = "ck#5";
+			/// <summary>CheckBox in page</summary>
+			internal const string Ck6 = "ck#6";
 			/// <summary>ColorTile in page</summary>
 			internal const string Sw2 = "sw#2";
 			/// <summary>ListRow in page</summary>
 			internal const string StRowAlt1 = "st-row.alt#1";
 			/// <summary>CheckBox in page</summary>
-			internal const string Ck6 = "ck#6";
-			/// <summary>CheckBox in page</summary>
 			internal const string Ck7 = "ck#7";
+			/// <summary>CheckBox in page</summary>
+			internal const string Ck8 = "ck#8";
 			/// <summary>ColorTile in page</summary>
 			internal const string Sw3 = "sw#3";
 			/// <summary>ListRow in page</summary>
 			internal const string StRow2 = "st-row#2";
 			/// <summary>CheckBox in page</summary>
-			internal const string Ck8 = "ck#8";
-			/// <summary>CheckBox in page</summary>
 			internal const string Ck9 = "ck#9";
+			/// <summary>CheckBox in page</summary>
+			internal const string Ck10 = "ck#10";
 			/// <summary>ColorTile in page</summary>
 			internal const string Sw4 = "sw#4";
 			/// <summary>ListRow in page</summary>
 			internal const string StRowAlt2 = "st-row.alt#2";
 			/// <summary>CheckBox in page</summary>
-			internal const string Ck10 = "ck#10";
-			/// <summary>CheckBox in page</summary>
 			internal const string Ck11 = "ck#11";
+			/// <summary>CheckBox in page</summary>
+			internal const string Ck12 = "ck#12";
 			/// <summary>ColorTile in page</summary>
 			internal const string Sw5 = "sw#5";
 			/// <summary>ListRow in page</summary>
 			internal const string StRow3 = "st-row#3";
 			/// <summary>CheckBox in page</summary>
-			internal const string Ck12 = "ck#12";
-			/// <summary>CheckBox in page</summary>
 			internal const string Ck13 = "ck#13";
+			/// <summary>CheckBox in page</summary>
+			internal const string Ck14 = "ck#14";
 			/// <summary>ColorTile in page</summary>
 			internal const string Sw6 = "sw#6";
 			/// <summary>ListRow in page</summary>
 			internal const string StRowAlt3 = "st-row.alt#3";
 			/// <summary>CheckBox in page</summary>
-			internal const string Ck14 = "ck#14";
-			/// <summary>CheckBox in page</summary>
 			internal const string Ck15 = "ck#15";
+			/// <summary>CheckBox in page</summary>
+			internal const string Ck16 = "ck#16";
 			/// <summary>ColorTile in page</summary>
 			internal const string Sw7 = "sw#7";
 			/// <summary>ListRow in page</summary>
 			internal const string StRow4 = "st-row#4";
 			/// <summary>CheckBox in page</summary>
-			internal const string Ck16 = "ck#16";
-			/// <summary>CheckBox in page</summary>
 			internal const string Ck17 = "ck#17";
+			/// <summary>CheckBox in page</summary>
+			internal const string Ck18 = "ck#18";
 			/// <summary>ColorTile in page</summary>
 			internal const string Sw8 = "sw#8";
 			/// <summary>ListRow in page</summary>
 			internal const string StRowAlt4 = "st-row.alt#4";
 			/// <summary>CheckBox in page</summary>
-			internal const string Ck18 = "ck#18";
-			/// <summary>CheckBox in page</summary>
 			internal const string Ck19 = "ck#19";
-			/// <summary>ColorTile in page</summary>
-			internal const string Sw9 = "sw#9";
-			/// <summary>ListRow in page</summary>
-			internal const string StRow5 = "st-row#5";
 			/// <summary>CheckBox in page</summary>
 			internal const string Ck20 = "ck#20";
-			/// <summary>CheckBox in page</summary>
+			/// <summary>ColorTile in page</summary>
+			internal const string Sw9 = "sw#9";
+			/// <summary>ListRow in standin</summary>
+			internal const string StRow5 = "st-row#5";
+			/// <summary>CheckBox in standin</summary>
 			internal const string Ck21 = "ck#21";
-			/// <summary>ColorTile in page</summary>
-			internal const string Sw10 = "sw#10";
-			/// <summary>ListRow in page</summary>
-			internal const string StRowAlt5 = "st-row.alt#5";
-			/// <summary>CheckBox in page</summary>
+			/// <summary>CheckBox in standin</summary>
 			internal const string Ck22 = "ck#22";
-			/// <summary>CheckBox in page</summary>
+			/// <summary>ColorTile in standin</summary>
+			internal const string Sw10 = "sw#10";
+			/// <summary>ListRow in standin</summary>
+			internal const string StRowAlt5 = "st-row.alt#5";
+			/// <summary>CheckBox in standin</summary>
 			internal const string Ck23 = "ck#23";
-			/// <summary>ColorTile in page</summary>
+			/// <summary>CheckBox in standin</summary>
+			internal const string Ck24 = "ck#24";
+			/// <summary>ColorTile in standin</summary>
 			internal const string Sw11 = "sw#11";
 			/// <summary>ListRow in standin</summary>
 			internal const string StRow6 = "st-row#6";
 			/// <summary>CheckBox in standin</summary>
-			internal const string Ck24 = "ck#24";
-			/// <summary>CheckBox in standin</summary>
 			internal const string Ck25 = "ck#25";
+			/// <summary>CheckBox in standin</summary>
+			internal const string Ck26 = "ck#26";
 			/// <summary>ColorTile in standin</summary>
 			internal const string Sw12 = "sw#12";
 			/// <summary>ListRow in standin</summary>
 			internal const string StRowAlt6 = "st-row.alt#6";
 			/// <summary>CheckBox in standin</summary>
-			internal const string Ck26 = "ck#26";
-			/// <summary>CheckBox in standin</summary>
 			internal const string Ck27 = "ck#27";
+			/// <summary>CheckBox in standin</summary>
+			internal const string Ck28 = "ck#28";
 			/// <summary>ColorTile in standin</summary>
 			internal const string Sw13 = "sw#13";
 			/// <summary>ListRow in standin</summary>
 			internal const string StRow7 = "st-row#7";
 			/// <summary>CheckBox in standin</summary>
-			internal const string Ck28 = "ck#28";
-			/// <summary>Toggle in specimen</summary>
-			internal const string TglWrap0 = "tgl-wrap#0";
-			/// <summary>Toggle in specimen</summary>
-			internal const string TglWrap1 = "tgl-wrap#1";
+			internal const string Ck29 = "ck#29";
+			/// <summary>CheckBox in standin</summary>
+			internal const string Ck30 = "ck#30";
+			/// <summary>ColorTile in standin</summary>
+			internal const string Sw14 = "sw#14";
+			/// <summary>ListRow in standin</summary>
+			internal const string StRowAlt7 = "st-row.alt#7";
+			/// <summary>CheckBox in standin</summary>
+			internal const string Ck31 = "ck#31";
+			/// <summary>CheckBox in standin</summary>
+			internal const string Ck32 = "ck#32";
+			/// <summary>ColorTile in standin</summary>
+			internal const string Sw15 = "sw#15";
+			/// <summary>ListRow in standin</summary>
+			internal const string StRow8 = "st-row#8";
+			/// <summary>CheckBox in standin</summary>
+			internal const string Ck33 = "ck#33";
 			/// <summary>Toggle in specimen</summary>
 			internal const string TglWrap2 = "tgl-wrap#2";
 			/// <summary>Toggle in specimen</summary>

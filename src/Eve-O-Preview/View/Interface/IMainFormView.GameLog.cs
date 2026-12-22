@@ -24,8 +24,9 @@ namespace EveOPreview.View
 	}
 
 	// The game log settings as the settings window holds them (game-log design 4.1), on the Previews page's two tabs and its Custom log
-	// folder dialog: Status markers' switch, size and place and System name's switch (Tab 1), the 18 statuses in their priority order with
-	// the two Strength sliders and the two Pulse switches (Tab 2), the folder; the cycle group mark is the last of the statuses, a symbol only
+	// folder dialog: Status markers' switch, size and place and System name's switch (Tab 1), the 19 statuses in their priority order with
+	// the two Bleed sliders, the two Pulse switches and the cap on simultaneous symbols (Tab 2), the folder; the cycle group mark is the last
+	// of the statuses, a symbol only
 	public sealed class GameLogChoices
 	{
 		public bool Enabled { get; set; }
@@ -33,13 +34,15 @@ namespace EveOPreview.View
 		// Where the status markers' row stands on a preview (GameLogIconPlace, else GameLogIconAnchor's)
 		public PartPlace IconPlace { get; set; }
 		public int IconSizePercent { get; set; }
-		// How many symbols the row shows at once, the most urgent first (GameLogMaxSimultaneousSymbols)
+		// Whether the row shows only the most urgent MaxSymbols of its symbols (GameLogLimitSimultaneousSymbols, unticked: all of them) and how many
+		// (GameLogMaxSimultaneousSymbols)
+		public bool LimitSymbols { get; set; }
 		public int MaxSymbols { get; set; } = EveOPreview.Configuration.Implementation.ThumbnailLimits.GameLogMaxSymbolsDefault;
 		// Empty: EVE\logs under Documents
 		public string Folder { get; set; } = string.Empty;
-		// The 18 statuses, first the most urgent
+		// The 19 statuses, first the most urgent
 		public List<StatusChoice> Statuses { get; set; } = new List<StatusChoice>();
-		// The bleeds' reach (Strength X) and strength (Strength Y), for every bleed
+		// The bleeds' reach (the whole preview's wash, slider X) and strength (the border's, slider Y), for every bleed
 		public double BleedReach { get; set; }
 		public double BleedStrength { get; set; }
 		// The bleeds' glow pulses; the symbol pulses in the Dummy preview

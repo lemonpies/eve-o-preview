@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.Globalization;
 using System.Linq;
+using EveOPreview.Configuration.Implementation;
 using EveOPreview.View.Windowless.Layout;
 
 namespace EveOPreview.View.Windowless.Pages
@@ -30,9 +31,9 @@ namespace EveOPreview.View.Windowless.Pages
 	}
 
 	/// <summary>
-	/// The 02 Previews page's Tab 2, Status markers (the hand half of page_code_gen.py's PreviewsMarkersPage, README 9.15): the 18 statuses in
+	/// The 02 Previews page's Tab 2, Status markers (the hand half of page_code_gen.py's PreviewsMarkersPage, README 9.15): the 19 statuses in
 	/// one priority order (G5), each row built from its status's own drawn row (its symbol tile as drawn; ISK counter and Ratting idle are drawn
-	/// by the 1280 x 800 stand-in only; the three statuses no drawing draws, after the drawn ones, in a drawn row's copy: Undrawn), shaded by
+	/// by the 1280 x 800 stand-in only; the two statuses no drawing draws, the fleet warp and the fleet regroup, in a drawn row's copy: Undrawn), shaded by
 	/// its place, with its rank, its Symbol and Bleed boxes and its Bleed color tile (G11), moved by a drag or Alt+Up / Alt+Down. The last
 	/// of them is the Cycle group indicator, a symbol only (its row is the stand-in's drawn one, which has no Bleed box or colour), moved
 	/// like the others; and the statuses greyed while Status markers is off (G17), the Cycle group indicator's box staying usable (its mark is
@@ -41,11 +42,11 @@ namespace EveOPreview.View.Windowless.Pages
 	/// </summary>
 	internal sealed partial class PreviewsMarkersPage
 	{
-		/// <summary>The 18 statuses' name rows in their default priority order (G5; StatusOrder.DefaultNames), the three no drawing draws, then the Cycle group indicator, last (Undrawn).</summary>
+		/// <summary>The 19 statuses' name rows in their default priority order (G5; StatusOrder.DefaultNames), the fleet warp and the fleet regroup no drawing draws, then the Cycle group indicator, last (Undrawn).</summary>
 		internal static readonly string[] StatusRows =
 		{
-			"f040e709aa", "1709e7228d", "184b9c0287", "55e113ba2d", "771e05f27b", "a3dedcfe24", "8d9a24985e", "02284ce628", "8c90653a4e", "b6e617b212",
-			"7681ae364a", "aa475bd2db", "43089e2985", "2bffb3b67c", "31c2c85cef", "553e29a5fd", "94e315662b", PreviewsMarkersPage.CycleRow,
+			"f040e709aa", "1709e7228d", "184b9c0287", "55e113ba2d", "771e05f27b", "31c2c85cef", "d7760e123b", "99d82d1075", "8d9a24985e", "02284ce628",
+			"8c90653a4e", "b6e617b212", "7681ae364a", "aa475bd2db", "43089e2985", "2bffb3b67c", "553e29a5fd", "94e315662b", PreviewsMarkersPage.CycleRow,
 		};
 
 		/// <summary>The ISK counter's name row: its row has no symbol tile ("—", G9).</summary>
@@ -54,10 +55,13 @@ namespace EveOPreview.View.Windowless.Pages
 		// The Bleed color tile's screen-reader name after the row's status name: "Bleed color" (G11)
 		internal const string BleedColorRow = "02b4a1a16e";
 
+		// The Bleed settings card's title: it names the two Bleed sliders for a screen reader
+		private const string BleedSettingsRow = "803b423688";
+
 		/// <summary>The Cycle group indicator's name row: a status of the table like the others, last in the default priority order.</summary>
 		internal const string CycleRow = "6463020d7a";
 
-		// The view whose drawn rows stand for the rows the page view doesn't reach (all 14 drawn statuses and the pinned row show at 1280 x 800)
+		// The view whose drawn rows stand for the rows the page view doesn't reach (all 16 drawn statuses and the pinned row show at 1280 x 800)
 		private const string AllRowsView = "standin";
 		private const string ListKey = "st-rows";
 
@@ -168,10 +172,12 @@ namespace EveOPreview.View.Windowless.Pages
 			this._markersOn = on;
 			// Not the list itself: it stays live (a part is live only while all its parents are: Element.IsLive), so the Cycle group indicator's
 			// box takes a click; the statuses' rows are greyed one by one (MakeRow)
-			foreach (Element control in new Element[] { this._strengthXSlider, this._strengthYSlider, this._pulseSymbolToggle, this._pulseBleedToggle })
+			foreach (Element control in new Element[] { this._strengthXSlider, this._strengthYSlider, this._pulseSymbolToggle, this._pulseBleedToggle, this._limitSymbolsCheckBox })
 			{
 				control.Enabled = on;
 			}
+
+			this._maxSymbolsNumberBox.Enabled = on && this._limitSymbolsCheckBox.Checked;
 
 			if (!on)
 			{
@@ -191,6 +197,22 @@ namespace EveOPreview.View.Windowless.Pages
 				slider.Maximum = maximum;
 				slider.Position = position;
 			});
+		}
+
+		/// <summary>
+		/// Shows the cap on simultaneous symbols (the Status symbols card's "Only show N symbols simultaneously per preview"): its box ticked
+		/// or not and its N, without raising an Action; N is live only while the box is ticked and Status markers is on
+		/// </summary>
+		internal void SetLimit(bool limited, int most)
+		{
+			this.Quietly(() =>
+			{
+				this._maxSymbolsNumberBox.Minimum = ThumbnailLimits.GameLogMaxSymbolsMin;
+				this._maxSymbolsNumberBox.Maximum = ThumbnailLimits.GameLogMaxSymbolsMax;
+				this._maxSymbolsNumberBox.Number = Math.Max(ThumbnailLimits.GameLogMaxSymbolsMin, Math.Min(ThumbnailLimits.GameLogMaxSymbolsMax, most));
+				this._limitSymbolsCheckBox.Checked = limited;
+			});
+			this._maxSymbolsNumberBox.Enabled = this._markersOn && limited;
 		}
 
 		/// <summary>Turns a Pulse switch on or off by its id, without raising its Action.</summary>
@@ -234,11 +256,19 @@ namespace EveOPreview.View.Windowless.Pages
 				this._list.DrawnGutter = true;
 			}
 
-			// Named for a screen reader by the labels beside them (README 6): the list by its card's title, the Strength sliders by the card's
-			// title and their own X or Y
+			// Named for a screen reader by the labels beside them (README 6): the list by its card's title, the two Bleed sliders by the card's
+			// title and their own label, the cap's box and its number by the sentence they stand in (the number after the Status symbols card's
+			// title)
 			this._list.ScreenReaderName = this.Row("886cabafe8");
-			this._strengthXSlider.ScreenReaderName = this.Row("724bcbdae1") + " " + this.Row("c032adc1ff");
-			this._strengthYSlider.ScreenReaderName = this.Row("724bcbdae1") + " " + this.Row("23eb4d3f41");
+			this._strengthXSlider.ScreenReaderName = this.Row(PreviewsMarkersPage.BleedSettingsRow) + " " + this.Row("eafcd7e727");
+			this._strengthYSlider.ScreenReaderName = this.Row(PreviewsMarkersPage.BleedSettingsRow) + " " + this.Row("5d10d3f421");
+			string cap = this.Row("d1853f014e") + " " + this.Row("a659a53370");
+			this._limitSymbolsCheckBox.ScreenReaderName = cap;
+			this._maxSymbolsNumberBox.ScreenReaderName = this.Row("7e2c235cab") + " " + cap;
+			this._maxSymbolsNumberBox.Minimum = ThumbnailLimits.GameLogMaxSymbolsMin;
+			this._maxSymbolsNumberBox.Maximum = ThumbnailLimits.GameLogMaxSymbolsMax;
+			// the number is live only while the cap's box is ticked
+			this._limitSymbolsCheckBox.CheckedChanged += (sender, e) => this._maxSymbolsNumberBox.Enabled = this._markersOn && this._limitSymbolsCheckBox.Checked;
 			this.Canvas.KeyDown += this.CanvasKeyDown;
 			this.SetStatuses(PreviewsMarkersPage.DrawnStatuses());
 		}

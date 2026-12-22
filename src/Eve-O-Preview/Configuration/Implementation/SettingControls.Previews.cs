@@ -80,7 +80,7 @@ namespace EveOPreview.Configuration
 		}
 
 		// The Status markers tab: each status's Symbol and Bleed boxes, its symbol colour and bleed colour (under its name), the order of
-		// the 18 (the Cycle group indicator's row has its Symbol box alone), the two Strength sliders and the two pulses
+		// the 19 (the Cycle group indicator's row has its Symbol box alone), the two Bleed sliders, the two pulses and the cap on symbols
 		private static void RegisterStatusMarkers(ThumbnailConfiguration d)
 		{
 			string list = SettingControls.MarkersTabPrefix + "st-rows";
@@ -90,14 +90,8 @@ namespace EveOPreview.Configuration
 				string name = View.Windowless.Pages.PreviewsMarkersPage.StatusRows[i];
 				if (r.HasSymbol)
 				{
-					// the neutralizer's one Symbol box sets the neutralizer's and the nosferatu's keys; the second is listed, not searched
 					string symbolKey = SettingControls.StatusSymbolKey(r.Name);
 					RegisterPreviews(symbolKey, list, r.SymbolOf(d), c => r.SymbolOf(c), (c, v) => r.SetSymbol(c, (bool)v), "3f84ef531f", name);
-					if (r.Name == "Neutralizer")
-					{
-						RegisterPreviews("GameLogNosferatuOnYou", list, d.GameLogNosferatuOnYou, c => c.GameLogNosferatuOnYou, (c, v) => c.GameLogNosferatuOnYou = (bool)v, "3f84ef531f", name, searchable: false);
-					}
-
 					if (r.Name == "CycleGroup")
 					{
 						continue;
@@ -112,20 +106,22 @@ namespace EveOPreview.Configuration
 			}
 
 			RegisterPreviews("GameLogStatusOrder", list, null, c => c.GameLogStatusOrder, (c, v) => c.GameLogStatusOrder = (System.Collections.Generic.List<string>)v, "886cbff9d9", searchable: false);
-			RegisterPreviews("GameLogBleedReach", SettingControls.MarkersTabPrefix + "sl@c032adc1ff", d.GameLogBleedReach, c => c.GameLogBleedReach, (c, v) => c.GameLogBleedReach = (double)v, "c032adc1ff", "724bcbdae1",
+			RegisterPreviews("GameLogBleedReach", SettingControls.MarkersTabPrefix + "sl@eafcd7e727", d.GameLogBleedReach, c => c.GameLogBleedReach, (c, v) => c.GameLogBleedReach = (double)v, "eafcd7e727", "803b423688",
 				searchWords: SettingControls.OldBleedRows(SettingControls.OldBleedEffects, "ReachSlider"));
-			RegisterPreviews("GameLogBleedStrength", SettingControls.MarkersTabPrefix + "sl@23eb4d3f41", d.GameLogBleedStrength, c => c.GameLogBleedStrength, (c, v) => c.GameLogBleedStrength = (double)v, "23eb4d3f41", "724bcbdae1",
+			RegisterPreviews("GameLogBleedStrength", SettingControls.MarkersTabPrefix + "sl@5d10d3f421", d.GameLogBleedStrength, c => c.GameLogBleedStrength, (c, v) => c.GameLogBleedStrength = (double)v, "5d10d3f421", "803b423688",
 				searchWords: SettingControls.OldBleedRows(SettingControls.OldBleedEffects, "StrengthSlider"));
-			RegisterPreviews("GameLogStatusSymbolPulse", SettingControls.MarkersTabPrefix + "tgl-wrap@93799e1dee", d.GameLogStatusSymbolPulse, c => c.GameLogStatusSymbolPulse, (c, v) => c.GameLogStatusSymbolPulse = (bool)v, "7a42eb1795", "b3cc660b91");
-			RegisterPreviews("GameLogStatusBleedPulse", SettingControls.MarkersTabPrefix + "tgl-wrap@7a42eb1795", d.GameLogStatusBleedPulse, c => c.GameLogStatusBleedPulse, (c, v) => c.GameLogStatusBleedPulse = (bool)v, "93799e1dee", "b3cc660b91", searchWords: "OverlayTabPage.GameLogStatusBleedPulseCheckBox");
+			RegisterPreviews("GameLogStatusSymbolPulse", SettingControls.MarkersTabPrefix + "tgl-wrap#1", d.GameLogStatusSymbolPulse, c => c.GameLogStatusSymbolPulse, (c, v) => c.GameLogStatusSymbolPulse = (bool)v, "27f56bc4fa", "7e2c235cab");
+			RegisterPreviews("GameLogStatusBleedPulse", SettingControls.MarkersTabPrefix + "tgl-wrap#0", d.GameLogStatusBleedPulse, c => c.GameLogStatusBleedPulse, (c, v) => c.GameLogStatusBleedPulse = (bool)v, "b9849c65f2", "803b423688", searchWords: "OverlayTabPage.GameLogStatusBleedPulseCheckBox");
+			// The Status symbols card's opt-in cap: its box and its number; only the box is searched
+			RegisterPreviews("GameLogLimitSimultaneousSymbols", SettingControls.MarkersTabPrefix + "ck#0", d.GameLogLimitSimultaneousSymbols, c => c.GameLogLimitSimultaneousSymbols, (c, v) => c.GameLogLimitSimultaneousSymbols = (bool)v, "d1853f014e", "7e2c235cab");
+			RegisterPreviews("GameLogMaxSimultaneousSymbols", SettingControls.MarkersTabPrefix + "num", d.GameLogMaxSimultaneousSymbols, c => c.GameLogMaxSimultaneousSymbols, (c, v) => c.GameLogMaxSimultaneousSymbols = (int)v, "a659a53370", "7e2c235cab", searchable: false);
 		}
 
-		// The old Overlay page's bleed effects, by the names their controls' search rows keep, and the status each now is on Tab 2: the
-		// neutralizer's row stands for the old neutralizer and nosferatu effects both
+		// The old Overlay page's bleed effects, by the names their controls' search rows keep, and the status each now is on Tab 2
 		private static readonly (string Status, string Effect)[] OldBleedEffects =
 		{
 			("WarpScramble", "WarpScramble"), ("WarpDisruption", "WarpDisruption"), ("DidntWarp", "DidntWarp"), ("UnderFire", "UnderFire"),
-			("Neutralizer", "NeutralizerOnYou"), ("Neutralizer", "NosferatuOnYou"), ("Decloak", "DecloakEffect"),
+			("Neutralizer", "NeutralizerOnYou"), ("Nosferatu", "NosferatuOnYou"), ("Decloak", "DecloakEffect"),
 		};
 
 		// The search rows of the effects' old bleed control of one kind (ColorPicker, ReachSlider, StrengthSlider), as one searchWords; null
@@ -137,10 +133,22 @@ namespace EveOPreview.Configuration
 		}
 
 		// A status's Symbol box's profile key: the status's own name, Under fire's its Symbol key (its old key is its bleed), the
-		// neutralizer's the neutralizer's
+		// neutralizer's and the nosferatu's their older keys
 		private static string StatusSymbolKey(string status)
 		{
-			return (status == "UnderFire") ? "GameLogUnderFireSymbol" : (status == "Neutralizer") ? "GameLogEnergyOnYou" : (status == "CycleGroup") ? "CycleGroupIndicatorEnabled" : "GameLog" + status;
+			switch (status)
+			{
+				case "UnderFire":
+					return "GameLogUnderFireSymbol";
+				case "Neutralizer":
+					return "GameLogEnergyOnYou";
+				case "Nosferatu":
+					return "GameLogNosferatuOnYou";
+				case "CycleGroup":
+					return "CycleGroupIndicatorEnabled";
+				default:
+					return "GameLog" + status;
+			}
 		}
 
 		// A status's Bleed box's profile key: Under fire's and the Decloaked status's are their older keys

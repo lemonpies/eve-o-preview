@@ -9,13 +9,13 @@ using EveOPreview.View.Windowless.Pages;
 namespace EveOPreview.View
 {
 	// The game log's choices as the window keeps them (GameLogChoices: the two doors, the Status markers row's size, place and most
-	// symbols, the log folder, and Tab 2's 18 statuses (the Cycle group indicator among them) in their priority order with their boxes
-	// and colours, the two Strength sliders and the two pulses).
+	// symbols, the log folder, and Tab 2's 19 statuses (the Cycle group indicator among them) in their priority order with their boxes
+	// and colours, the two Bleed sliders, the two pulses and the opt-in cap on simultaneous symbols).
 	// Pushed by the presenter at every load; every edit, on either tab, the Dummy preview or the Custom log folder dialog, goes to the
 	// presenter as the whole set (GameLogChoicesChanged), which asks first where a door opens the game log features (G18)
 	public partial class MainForm
 	{
-		// The Strength X slider's steps: the reach in thousandths of the shorter side, over the range the bleeds take (U3)
+		// The Whole preview slider's (X) steps: the reach in thousandths of the shorter side, over the range the bleeds take (U3)
 		internal const int BleedReachScale = 1000;
 		internal static int BleedReachMinimum => (int)Math.Ceiling(ThumbnailLimits.BleedReachMin * MainForm.BleedReachScale);
 		internal static int BleedReachMaximum => (int)Math.Round(ThumbnailLimits.BleedReachMax * MainForm.BleedReachScale);
@@ -73,16 +73,17 @@ namespace EveOPreview.View
 				new StatusEntry(MainForm.NameRowOf(status.Name), status.Symbol, status.Bleed, status.BleedColor ?? StatusMarkerRows.OwnBleedOf(status.Name))).ToList();
 			string selected = page.SelectedStatus;
 			page.SetStatuses(entries, selected);
-			page.SetSlider("sl@c032adc1ff", MainForm.BleedReachMinimum, MainForm.BleedReachMaximum,
+			page.SetSlider("sl@eafcd7e727", MainForm.BleedReachMinimum, MainForm.BleedReachMaximum,
 				Math.Max(MainForm.BleedReachMinimum, Math.Min(MainForm.BleedReachMaximum, (int)Math.Round(this._gameLogChoices.BleedReach * MainForm.BleedReachScale))));
-			page.SetSlider("sl@23eb4d3f41", 1, ThumbnailLimits.BleedStrengthCells,
+			page.SetSlider("sl@5d10d3f421", 1, ThumbnailLimits.BleedStrengthCells,
 				Math.Max(1, Math.Min(ThumbnailLimits.BleedStrengthCells, ThumbnailLimits.BleedEdgeCells(this._gameLogChoices.BleedStrength))));
-			page.SetToggle("tgl-wrap@93799e1dee", this._gameLogChoices.StatusSymbolPulse);
-			page.SetToggle("tgl-wrap@7a42eb1795", this._gameLogChoices.StatusBleedPulse);
+			page.SetToggle("tgl-wrap#1", this._gameLogChoices.StatusSymbolPulse);
+			page.SetToggle("tgl-wrap#0", this._gameLogChoices.StatusBleedPulse);
+			page.SetLimit(this._gameLogChoices.LimitSymbols, this._gameLogChoices.MaxSymbols);
 			page.SetMarkersOn(this._gameLogChoices.Enabled);
 		}
 
-		// The 18 statuses in the order the window keeps (every status once; one the choices lack in its default place's turn)
+		// The 19 statuses in the order the window keeps (every status once; one the choices lack in its default place's turn)
 		private IReadOnlyList<StatusChoice> OrderedStatuses()
 		{
 			List<StatusChoice> statuses = (this._gameLogChoices.Statuses ?? new List<StatusChoice>()).Where(s => StatusMarkerRows.Named(s.Name) != null).ToList();
@@ -110,6 +111,8 @@ namespace EveOPreview.View
 			page.StrengthYChanged = cells => this.GameLogChoicesEdited(choices => choices.BleedStrength = ThumbnailLimits.BleedStrengthOf((double)cells / ThumbnailLimits.BleedStrengthCells));
 			page.PulseSymbolChanged = value => this.GameLogChoicesEdited(choices => choices.StatusSymbolPulse = value);
 			page.PulseBleedChanged = value => this.GameLogChoicesEdited(choices => choices.StatusBleedPulse = value);
+			page.LimitSymbolsChanged = value => this.GameLogChoicesEdited(choices => choices.LimitSymbols = value);
+			page.MaxSymbolsChanged = value => this.GameLogChoicesEdited(choices => choices.MaxSymbols = (int)Math.Max(ThumbnailLimits.GameLogMaxSymbolsMin, Math.Min(ThumbnailLimits.GameLogMaxSymbolsMax, value)));
 		}
 
 		// A status's Bleed color tile: the drawn Select colour window on the colour the tile shows (the status's own unless one was picked);

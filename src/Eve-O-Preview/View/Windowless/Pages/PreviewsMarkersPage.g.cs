@@ -26,9 +26,13 @@ namespace EveOPreview.View.Windowless.Pages
 
 		private readonly SliderElement _strengthYSlider;
 
+		private readonly ToggleElement _pulseBleedToggle;
+
 		private readonly ToggleElement _pulseSymbolToggle;
 
-		private readonly ToggleElement _pulseBleedToggle;
+		private readonly CheckBoxElement _limitSymbolsCheckBox;
+
+		private readonly NumberBoxElement _maxSymbolsNumberBox;
 
 		private readonly IReadOnlyDictionary<string, string> _keys;
 
@@ -44,16 +48,20 @@ namespace EveOPreview.View.Windowless.Pages
 			this.Built = PageFromData.Build(canvas, view, this._texts);
 			this._tabTabStrip = this.Find<TabStripElement>("tabstrip");
 			this._openDummyButton = this.Find<ButtonElement>("tab-dummy");
-			this._strengthXSlider = this.Find<SliderElement>("sl@c032adc1ff");
-			this._strengthYSlider = this.Find<SliderElement>("sl@23eb4d3f41");
-			this._pulseSymbolToggle = this.Find<ToggleElement>("tgl-wrap@93799e1dee");
-			this._pulseBleedToggle = this.Find<ToggleElement>("tgl-wrap@7a42eb1795");
+			this._strengthXSlider = this.Find<SliderElement>("sl@eafcd7e727");
+			this._strengthYSlider = this.Find<SliderElement>("sl@5d10d3f421");
+			this._pulseBleedToggle = this.Find<ToggleElement>("tgl-wrap#0");
+			this._pulseSymbolToggle = this.Find<ToggleElement>("tgl-wrap#1");
+			this._limitSymbolsCheckBox = this.Find<CheckBoxElement>("ck#0");
+			this._maxSymbolsNumberBox = this.Find<NumberBoxElement>("num");
 			this._tabTabStrip.SelectionChanged += (sender, e) => this.Raise(() => this.TabChanged?.Invoke(this._tabTabStrip.SelectedIndex));
 			this._openDummyButton.Clicked += (sender, e) => this.Raise(() => this.OpenDummyClicked?.Invoke());
 			this._strengthXSlider.PositionChanged += (sender, e) => this.Raise(() => this.StrengthXChanged?.Invoke(this._strengthXSlider.Position));
 			this._strengthYSlider.PositionChanged += (sender, e) => this.Raise(() => this.StrengthYChanged?.Invoke(this._strengthYSlider.Position));
-			this._pulseSymbolToggle.Toggled += (sender, e) => this.Raise(() => this.PulseSymbolChanged?.Invoke(this._pulseSymbolToggle.On));
 			this._pulseBleedToggle.Toggled += (sender, e) => this.Raise(() => this.PulseBleedChanged?.Invoke(this._pulseBleedToggle.On));
+			this._pulseSymbolToggle.Toggled += (sender, e) => this.Raise(() => this.PulseSymbolChanged?.Invoke(this._pulseSymbolToggle.On));
+			this._limitSymbolsCheckBox.CheckedChanged += (sender, e) => this.Raise(() => this.LimitSymbolsChanged?.Invoke(this._limitSymbolsCheckBox.Checked));
+			this._maxSymbolsNumberBox.NumberChanged += (sender, e) => this.Raise(() => this.MaxSymbolsChanged?.Invoke(this._maxSymbolsNumberBox.Number));
 			this.Bound();
 		}
 
@@ -72,17 +80,23 @@ namespace EveOPreview.View.Windowless.Pages
 		/// <summary>tab-dummy clicked.</summary>
 		internal Action OpenDummyClicked { get; set; }
 
-		/// <summary>sl@c032adc1ff its value changed by the user.</summary>
+		/// <summary>sl@eafcd7e727 its value changed by the user.</summary>
 		internal Action<int> StrengthXChanged { get; set; }
 
-		/// <summary>sl@23eb4d3f41 its value changed by the user.</summary>
+		/// <summary>sl@5d10d3f421 its value changed by the user.</summary>
 		internal Action<int> StrengthYChanged { get; set; }
 
-		/// <summary>tgl-wrap@93799e1dee its value changed by the user.</summary>
+		/// <summary>tgl-wrap#0 its value changed by the user.</summary>
+		internal Action<bool> PulseBleedChanged { get; set; }
+
+		/// <summary>tgl-wrap#1 its value changed by the user.</summary>
 		internal Action<bool> PulseSymbolChanged { get; set; }
 
-		/// <summary>tgl-wrap@7a42eb1795 its value changed by the user.</summary>
-		internal Action<bool> PulseBleedChanged { get; set; }
+		/// <summary>ck#0 its value changed by the user.</summary>
+		internal Action<bool> LimitSymbolsChanged { get; set; }
+
+		/// <summary>num its value changed by the user.</summary>
+		internal Action<decimal> MaxSymbolsChanged { get; set; }
 
 		/// <summary>The texts span:6d7ea191cf shows: the drawn one, or the text a state names (the spec's texts row).</summary>
 		internal enum FooterStatusState
@@ -119,7 +133,7 @@ namespace EveOPreview.View.Windowless.Pages
 		internal const string AlsoView = "wizard-6";
 
 		/// <summary>The keys that view gives the page's elements, by their own keys (null: it draws no such element).</summary>
-		internal static readonly IReadOnlyDictionary<string, string> AlsoKeys = new Dictionary<string, string>(StringComparer.Ordinal) { { "tab-dummy", "btn.sm" }, { "tgl-wrap@7a42eb1795", "tgl-wrap#1" }, { "tgl-wrap@93799e1dee", "tgl-wrap#0" } };
+		internal static readonly IReadOnlyDictionary<string, string> AlsoKeys = new Dictionary<string, string>(StringComparer.Ordinal) { { "ck#0", "ck" }, { "tab-dummy", "btn.sm" } };
 
 		/// <summary>Builds the page on the other record's view that draws its parts again (AlsoView), in the canvas's language.</summary>
 		internal static PreviewsMarkersPage BuildAlso(Canvas canvas, LayoutTexts texts = null)
