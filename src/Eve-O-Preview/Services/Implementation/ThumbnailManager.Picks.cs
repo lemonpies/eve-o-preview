@@ -488,7 +488,7 @@ namespace EveOPreview.Services
 
 			PrewarmFrontHandover.Foreground kind = (foreground == IntPtr.Zero) ? PrewarmFrontHandover.Foreground.None
 				: this._thumbnailViews.ContainsKey(foreground) ? PrewarmFrontHandover.Foreground.Client
-				: (this.IsClientWindowActive(foreground) || this.IsMainWindowActive(foreground)) ? PrewarmFrontHandover.Foreground.Own
+				: (this.IsClientWindowActive(foreground) || this.IsOwnWindow(foreground)) ? PrewarmFrontHandover.Foreground.Own
 				: PrewarmFrontHandover.Foreground.Other;
 			DateTime now = this._clock.UtcNow;
 			// look_saw_none: the last look before the click saw no foreground window (see PrewarmFrontHandover.Seen)

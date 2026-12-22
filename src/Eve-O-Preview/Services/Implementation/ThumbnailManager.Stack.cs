@@ -66,6 +66,7 @@ namespace EveOPreview.Services
 
 			// Only within the new client's stack: a client left for one on another monitor stays on top of its own
 			// monitor, and steps aside when a key brings up the client prepared under it
+			bool sank = false;
 			foreach (IntPtr left in this._stackPendingSinks.ToList())
 			{
 				this._stackSettled = null;
@@ -73,6 +74,7 @@ namespace EveOPreview.Services
 				if ((left != active) && this._thumbnailViews.ContainsKey(left) && this._windowManager.Overlaps(left, active))
 				{
 					this.SinkClient(left);
+					sank = true;
 				}
 			}
 
@@ -107,12 +109,23 @@ namespace EveOPreview.Services
 				return;
 			}
 
-			// One look at the z-order for all of them. A tick that moved nothing, with the predictions and the look as they
-			// were then, would find the same and move nothing again
-			StackSnapshot snapshot = this._windowManager.CaptureStackSnapshot(targets.Select(t => t.Id).ToList());
+			// The look at the z-order is the costly part (calls per window from the top down, every preview among them): a
+			// settled stack with the same predictions and clients to place is looked at again only after STACK_LOOK_MS
+			IntPtr[] ids = targets.Select(t => t.Id).ToArray();
+			long now = this._clock.Milliseconds;
 			var settled = this._stackSettled;
-			if (settled.HasValue && ReferenceEquals(settled.Value.Predictions, predictions) && snapshot.IsSameAs(settled.Value.Snapshot))
+			bool unchanged = settled.HasValue && ReferenceEquals(settled.Value.Predictions, predictions) && ids.SequenceEqual(settled.Value.Targets);
+			if (unchanged && ((now - settled.Value.At) < ThumbnailManager.STACK_LOOK_MS))
 			{
+				return;
+			}
+
+			// One look at the z-order for all of them. A look that moved nothing, with the predictions and the look as they
+			// were then, would find the same and move nothing again
+			StackSnapshot snapshot = this._windowManager.CaptureStackSnapshot(ids);
+			if (unchanged && snapshot.IsSameAs(settled.Value.Snapshot))
+			{
+				this._stackSettled = (predictions, ids, snapshot, now);
 				return;
 			}
 
@@ -154,14 +167,15 @@ namespace EveOPreview.Services
 				this._stackLastPrestack[next.Id] = (under, this._clock.UtcNow);
 			}
 
-			// A move still waiting to be carried out (or to be repeated) is looked at again next tick
-			if (moved)
+			// A move still waiting to be carried out (or to be repeated), a sink just posted among them, is looked at again
+			// next tick
+			if (moved || sank)
 			{
 				this._stackSettled = null;
 			}
 			else
 			{
-				this._stackSettled = (predictions, snapshot);
+				this._stackSettled = (predictions, ids, snapshot, now);
 			}
 #endif
 		}
