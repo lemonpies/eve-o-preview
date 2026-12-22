@@ -53,6 +53,7 @@ namespace EveOPreview.Configuration.Implementation
 			this.ToggleHotkeysHotkeys = new List<string> { "Control+F19" };
 			this.CaretDisable = true;
 			this.ContextualDisable = false;
+			this.SwitchKeysWithHeldModifiers = true;
 			this.DisableThumbnail = new Dictionary<string, bool>();
 			this.CycleGroupExclusions = new Dictionary<string, bool>();
 			this.PerClientRefusedMarkers = new Dictionary<string, List<string>>();

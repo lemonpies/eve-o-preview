@@ -45,6 +45,7 @@ namespace EveOPreview.View
 		private readonly Keys[] _globalHotkeys = new Keys[4];
 		private bool _caretDisable;
 		private bool _contextualDisable;
+		private bool _switchKeysWithHeldModifiers;
 		// The lists whose first key another program held at the presenter's last registration (G30), for a page built again
 		private IReadOnlyCollection<ViewHotkeyList> _generalHeld = Array.Empty<ViewHotkeyList>();
 
@@ -163,6 +164,12 @@ namespace EveOPreview.View
 			this.ShowGeneralValues();
 		}
 
+		public void SetSwitchKeysWithHeldModifiers(bool on)
+		{
+			this._switchKeysWithHeldModifiers = on;
+			this.ShowGeneralValues();
+		}
+
 		private void SetGlobalHotkey(ViewHotkeyList list, Keys hotkey)
 		{
 			this._globalHotkeys[(int)list] = hotkey;
@@ -223,6 +230,7 @@ namespace EveOPreview.View
 			page.ToggleHotkeysKeysClicked = () => this.GlobalKeysClicked(ViewHotkeyList.ToggleHotkeys);
 			page.ContextualDisableChanged = this.ContextualDisableEdited;
 			page.CaretDisableChanged = this.CaretDisableEdited;
+			page.SwitchKeysWithHeldModifiersChanged = this.SwitchKeysWithHeldModifiersEdited;
 			page.LoginScreensClicked = () => this.RunAfterClick(() => this.ShowLoginScreensWindow());
 			// a line under a key box came, went or took another text (G30, G31, G32): the page lays out again round it, as the wizard's
 			// Step 6 does for its Intel lines (MainForm.Wizard.cs)
@@ -284,6 +292,12 @@ namespace EveOPreview.View
 			this.HotkeysOffSettingsChanged?.Invoke(value, this._contextualDisable);
 		}
 
+		private void SwitchKeysWithHeldModifiersEdited(bool value)
+		{
+			this._switchKeysWithHeldModifiers = value;
+			this.SwitchKeysWithHeldModifiersChanged?.Invoke(value);
+		}
+
 		private void GlobalKeysClicked(ViewHotkeyList list)
 		{
 			this.HotkeyListEditRequested?.Invoke(list, -1);
@@ -322,6 +336,7 @@ namespace EveOPreview.View
 			page.ToggleHotkeysHotkeyValue = this._globalHotkeys[(int)ViewHotkeyList.ToggleHotkeys];
 			page.ContextualDisableValue = this._contextualDisable;
 			page.CaretDisableValue = this._caretDisable;
+			page.SwitchKeysWithHeldModifiersValue = this._switchKeysWithHeldModifiers;
 			page.ShowStates();
 		}
 

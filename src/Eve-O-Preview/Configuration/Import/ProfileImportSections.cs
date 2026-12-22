@@ -94,6 +94,7 @@ namespace EveOPreview.Configuration.Import
 				{ "ToggleHotkeysHotkeys", ProfileImportSection.CycleAndHotkeys },
 				{ "CaretDisable", ProfileImportSection.CycleAndHotkeys },
 				{ "ContextualDisable", ProfileImportSection.CycleAndHotkeys },
+				{ "SwitchKeysWithHeldModifiers", ProfileImportSection.CycleAndHotkeys },
 
 				// Colours and overlay
 				{ "ShowThumbnailOverlays", ProfileImportSection.ColorsAndOverlay },

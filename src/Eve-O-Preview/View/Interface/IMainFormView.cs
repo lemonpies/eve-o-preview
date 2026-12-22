@@ -113,6 +113,7 @@ namespace EveOPreview.View
 		void SetToggleHideAllPreviewsHotkey(Keys hotkey);
 		void SetToggleHotkeysHotkey(Keys hotkey);
 		void SetHotkeysOffSettings(bool caretDisable, bool contextualDisable);
+		void SetSwitchKeysWithHeldModifiers(bool on);
 
 		Action<int> CycleGroupSelected { get; set; }
 		Action<int> CycleGroupRemoveRequested { get; set; }
@@ -126,6 +127,7 @@ namespace EveOPreview.View
 		Action<Keys> HideAllPreviewsHotkeyChanged { get; set; }
 		Action<Keys> ToggleHotkeysHotkeyChanged { get; set; }
 		Action<bool, bool> HotkeysOffSettingsChanged { get; set; } // (caretDisable, contextualDisable)
+		Action<bool> SwitchKeysWithHeldModifiersChanged { get; set; }
 
 		// --- Profiles ---
 		Action<string> ProfileActivateRequested { get; set; }

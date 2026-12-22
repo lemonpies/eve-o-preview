@@ -192,6 +192,7 @@ namespace EveOPreview.Configuration
 		List<string> ToggleHotkeysHotkeys { get; set; }
 		bool CaretDisable { get; set; }
 		bool ContextualDisable { get; set; }
+		bool SwitchKeysWithHeldModifiers { get; set; }
 
 		Point LoginThumbnailLocation { get; set; }
 
