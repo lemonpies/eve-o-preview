@@ -147,6 +147,7 @@ namespace EveOPreview.View.Windowless.Pages
 		// The player typed in the Name box since the shown name was put in it; the group index the box shows the name of
 		private bool _nameTyped;
 		private int _nameFor = -1;
+		private (int Index, string Name)? _renameWaiting; // read from the Name box, not yet made: the box counts as typed until it is
 
 		/// <summary>The groups the list shows, in its order; null until the page is given them (it shows its drawn sample until then: the pictures).</summary>
 		internal IReadOnlyList<CycleGroupEntry> Entries { get; private set; }
@@ -163,8 +164,11 @@ namespace EveOPreview.View.Windowless.Pages
 		/// <summary>A group row was dragged to another place (B33): its index and the index it takes.</summary>
 		internal Action<int, int> GroupDragged { get; set; }
 
-		/// <summary>The Name box's text was committed by Enter or by leaving the box (B36): the group's index and the text.</summary>
-		internal Action<int, string> GroupRenamed { get; set; }
+		/// <summary>The Name box's text is committed (B36): the group's index, the text, and whether the window is closing, minimizing or switching profile.</summary>
+		internal Action<int, string, bool> GroupRenamed { get; set; }
+
+		/// <summary>Runs the rename of Enter or of leaving the box after the key's or click's own handling.</summary>
+		internal Action<Action> Later { get; set; } = action => action();
 
 		/// <summary>A member was moved in the selected group's cycle, by drag (B45) or one place up (-1) or down (+1) by Alt+Up / Alt+Down (B72): its title and the offset.</summary>
 		internal Action<string, int> MemberMoved { get; set; }
@@ -359,23 +363,24 @@ namespace EveOPreview.View.Windowless.Pages
 			// Enter reaches the field from the canvas, never the box's KeyDown (Elements.TextField EnterPressed)
 			this._nameField.EnterPressed = () =>
 			{
-				this.CommitName();
+				this.HandOnName();
 				return true;
 			};
+			this.Canvas.OnEscape(this._nameField, this.DiscardName);
 			this._nameField.Box.KeyDown += (sender, e) =>
 			{
 				if (e.KeyCode == Keys.Enter)
 				{
-					this.CommitName();
+					this.HandOnName();
 					e.SuppressKeyPress = true;
 				}
 				else if (e.KeyCode == Keys.Escape)
 				{
-					this.Quietly(() => this._nameField.TextValue = this._shownName ?? string.Empty);
+					this.DiscardName();
 					e.SuppressKeyPress = true;
 				}
 			};
-			this._nameField.Box.LostFocus += (sender, e) => this.CommitName();
+			this._nameField.Box.LostFocus += (sender, e) => this.HandOnName();
 
 			// A card header's text at the right (.chdr-meta: Group settings' name, the Members counts) ends at the card's right edge whatever its
 			// length, as .chdr draws it (justify: space-between)
@@ -632,27 +637,58 @@ namespace EveOPreview.View.Windowless.Pages
 			this.ShowSources();
 		}
 
-		// The Name box's text as the group's name (B36): an unchanged name, or none selected, renames nothing; the window refuses a taken or empty one
+		// The window closes, minimizes or switches profile (CommitActiveName): the typed or waiting name is taken before this returns
 		private void CommitName()
 		{
-			CycleGroupEntry selected = this.Selected;
+			this.ReadTypedName();
+			this.MakeWaitingRename(true);
+		}
+
+		private void HandOnName()
+		{
+			this.ReadTypedName();
+			this.Later(() => this.MakeWaitingRename(false));
+		}
+
+		// The Name box's text as the group's name (B36): an unchanged or no selected group renames nothing, an empty name puts the old one back
+		private void ReadTypedName()
+		{
+			if (!this._nameTyped)
+			{
+				return;
+			}
+
+			CycleGroupEntry selected = this._quiet ? null : this.Selected;
 			string typed = (this._nameField.TextValue ?? string.Empty).Trim();
-			bool edited = this._nameTyped;
-			this._nameTyped = false;
-			if (selected == null || this._quiet || !edited || string.Equals(typed, selected.Name, StringComparison.Ordinal))
+			if (selected != null && typed.Length > 0 && !string.Equals(typed, selected.Name, StringComparison.Ordinal))
 			{
+				this._renameWaiting = (this.SelectedIndex, typed);
 				return;
 			}
 
-			if (typed.Length == 0)
+			(this._nameTyped, this._renameWaiting) = (false, null);
+			if (selected != null && typed.Length == 0)
 			{
-				// an empty name puts the old one back (B36)
 				this.Quietly(() => this._nameField.TextValue = selected.Name);
-				return;
 			}
+		}
 
-			int index = this.SelectedIndex;
-			this.Raise(() => this.GroupRenamed?.Invoke(index, typed));
+		private void MakeWaitingRename(bool leaving)
+		{
+			if (this._renameWaiting is (int index, string name))
+			{
+				(this._renameWaiting, this._nameTyped) = (null, false);
+				this.Raise(() => this.GroupRenamed?.Invoke(index, name, leaving));
+			}
+		}
+
+		// Esc in the Name box: the shown name again. True when typed text was put back
+		private bool DiscardName()
+		{
+			bool discarded = this._nameTyped && !string.Equals(this._nameField.TextValue, this._shownName, StringComparison.Ordinal);
+			this.Quietly(() => this._nameField.TextValue = this._shownName ?? string.Empty);
+			(this._nameTyped, this._renameWaiting) = (false, null);
+			return discarded;
 		}
 
 		/// <summary>The empty lines shown, the groups list's, the Members table's and Add to group's, in that order (7.3).</summary>

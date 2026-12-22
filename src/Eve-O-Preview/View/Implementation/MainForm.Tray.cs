@@ -8,12 +8,19 @@ using EveOPreview.View.Windowless.Pages;
 
 namespace EveOPreview.View
 {
+	/// <summary>The tray menu's profiles, asked as it opens: a hotkey switch with the window hidden pushes none (SetProfiles).</summary>
+	internal interface ITrayProfilesView
+	{
+		Func<(IReadOnlyList<string> Names, string Active)> TrayProfilesRequested { set; }
+	}
+
 	// The tray icon's menu (TR1-TR27): the engine's TrayMenuWindow, opened at the cursor on a right-click of the tray icon (TR24) with the
 	// rows TrayMenuItems draws; a double-click on the icon still opens the settings window (TR25)
-	public partial class MainForm
+	public partial class MainForm : ITrayProfilesView
 	{
 		private TrayMenuWindow _trayMenu;
 
+		public Func<(IReadOnlyList<string> Names, string Active)> TrayProfilesRequested { private get; set; }
 		public Func<bool> TrayPreviewsHiddenRequested { get; set; }
 		public Func<bool> TrayHotkeysOnRequested { get; set; }
 		public Action TrayHideAllPreviewsToggled { get; set; }
@@ -41,12 +48,19 @@ namespace EveOPreview.View
 			}
 		}
 
-		// The menu as it stands now: its ticks read when it opens, in the window's theme, at the window's scale
+		// The menu's rows as things stand now: the profiles, the active one's tick and the two ticked rows read at each open
+		internal IReadOnlyList<TrayMenuItem> TrayItemsNow()
+		{
+			(IReadOnlyList<string> names, string active) = this.TrayProfilesRequested?.Invoke() ?? (this._profileNames, this._activeProfileName);
+			return TrayMenuItems.Build(names, active,
+				this.TrayPreviewsHiddenRequested?.Invoke() ?? false, this.TrayHotkeysOnRequested?.Invoke() ?? true);
+		}
+
+		// The menu as it stands now, in the window's theme, at the window's scale
 		private void OpenTrayMenu(Point cursor)
 		{
 			this._trayMenu?.Close();
-			IReadOnlyList<TrayMenuItem> items = TrayMenuItems.Build(this._profileNames, this._activeProfileName,
-				this.TrayPreviewsHiddenRequested?.Invoke() ?? false, this.TrayHotkeysOnRequested?.Invoke() ?? true);
+			IReadOnlyList<TrayMenuItem> items = this.TrayItemsNow();
 			TrayMenuWindow menu = new TrayMenuWindow(items, this.ShellPalette(), LocalizationExtensions.CurrentLanguage, Ui.Dpi(this) / 96f);
 			menu.Chosen += (sender, item) => this.TrayItemChosen(item);
 			menu.FormClosed += (sender, e) =>

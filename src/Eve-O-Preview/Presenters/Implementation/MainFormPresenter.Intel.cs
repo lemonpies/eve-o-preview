@@ -125,7 +125,7 @@ namespace EveOPreview.Presenters
 		// The Intel card's Button size slider (05 D17): the intel button's size, its window sized and placed again at once, keeping its saved
 		// top-left. A button standing where Reset position puts it stays there, at its new size (on the spawn slot, the drawn 26 px whatever
 		// the size)
-		private async void SaveIntelButtonScale(int percent)
+		private void SaveIntelButtonScale(int percent)
 		{
 			if (this._configuration.IntelButtonScalePercent == percent)
 			{
@@ -137,7 +137,7 @@ namespace EveOPreview.Presenters
 			this._configuration.DotlanButtonScalePercent = this._configuration.DotlanButtonScalePercent;
 			this.ScaleIntelButton(percent);
 			this.ShowIntelButton();
-			await this._mediator.Send(new SaveConfiguration());
+			this.ScheduleCoalescedConfigurationSave();
 		}
 
 		// The intel button's size, and its place where it stood where Reset position puts it at its old size

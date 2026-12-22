@@ -53,7 +53,7 @@ namespace EveOPreview.Presenters
 		}
 
 		// null removes the entry; a percent outside the slider's range is brought into it
-		private async void SaveCharacterOpacity(string title, int? percent)
+		private void SaveCharacterOpacity(string title, int? percent)
 		{
 			if (string.IsNullOrEmpty(title))
 			{
@@ -62,7 +62,10 @@ namespace EveOPreview.Presenters
 
 			int? value = percent.HasValue ? Math.Clamp(percent.Value, ThumbnailLimits.OpacityMin, ThumbnailLimits.OpacityMax) : (int?)null;
 			SetEntry(this._configuration.PerClientOpacity, title, value);
-			await this.FinishCharacterDetailEdit(false, false);
+			// A slider's steps: written once they rest; the previews read the opacity at their next refresh
+			this.ScheduleCoalescedConfigurationSave();
+			// Keep the cached rows' Opacity in sync so reopening More settings or toggling another option never shows a stale step
+			this.PushCharactersToView();
 		}
 
 		// null removes the entry; a factor outside the Zoom box's range is brought into it

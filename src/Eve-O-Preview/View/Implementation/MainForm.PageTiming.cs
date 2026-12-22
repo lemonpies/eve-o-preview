@@ -94,13 +94,13 @@ namespace EveOPreview.View
 		private PaintEventHandler _pageTimingPaintHandler;
 		private EventHandler _pageTimingIdleHandler;
 
-		// The window's own handling of a DPI change (the move to a monitor of another scale) is the base class's, which rescales the window and
-		// its controls; the row says how long that took and how long until the window painted again
+		// The window's own handling of a DPI change (the move to a monitor of another scale) is TakeDpiChange; the row says how long that took
+		// and how long until the window painted again
 		protected override void OnDpiChanged(DpiChangedEventArgs e)
 		{
 			if (!PageTimingLog.IsOn)
 			{
-				base.OnDpiChanged(e);
+				this.TakeDpiChange(e);
 				return;
 			}
 
@@ -114,7 +114,7 @@ namespace EveOPreview.View
 				OldDpi = e.DeviceDpiOld,
 				NewDpi = e.DeviceDpiNew
 			});
-			base.OnDpiChanged(e);
+			this.TakeDpiChange(e);
 			timing.Row.DpiHandlerMs = timing.ElapsedMs();
 			this.AwaitFirstPaint(timing);
 		}

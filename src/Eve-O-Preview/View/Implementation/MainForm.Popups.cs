@@ -318,6 +318,8 @@ namespace EveOPreview.View
 		internal void CloseOpenPopups()
 		{
 			this._closePopupsGeneration++;
+			// A group name still typed on the wizard's Step 3 is taken while the wizard, closed below, still holds its page
+			this._wizardGroups?.CommitActiveName();
 			// With the test seam there is no native dialog to close (and the unit tests' window simulator has no desktop to ask)
 			foreach (IWin32Window commonDialogOwner in (this.CommonDialogSeam == null) ? this._openCommonDialogs.ToArray() : Array.Empty<IWin32Window>())
 			{

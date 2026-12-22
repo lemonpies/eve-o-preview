@@ -147,7 +147,9 @@ namespace EveOPreview.View.Windowless.Pages
 			}
 
 			DialogWindow dialog = PreviewsTabs.NewDummy(this.SettingsCanvas.Language, out PreviewsDummyWindow dummy);
-			dialog.FormClosed += (sender, e) =>
+			// Disposed, not FormClosed: the settings window closing to the tray disposes its modeless windows, which raises no FormClosed, and
+			// a Dummy still held keeps the pages from being taken down on every later hide
+			dialog.Disposed += (sender, e) =>
 			{
 				if (ReferenceEquals(this.DummyDialog, dialog))
 				{

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using System.Windows.Forms;
 
 namespace EveOPreview.View.Windowless
@@ -158,6 +159,15 @@ namespace EveOPreview.View.Windowless
 
 		/// <summary>Esc: a dialog's cancel.</summary>
 		public Action CancelAction { get; set; }
+
+		// The text boxes' Esc callbacks (OnEscape); weak, so a row made again leaves none behind
+		private readonly ConditionalWeakTable<TextFieldElement, Func<bool>> _escapePressed = new ConditionalWeakTable<TextFieldElement, Func<bool>>();
+
+		/// <summary>
+		/// Esc in a text box, for its page (03's Label cell, 04's Name box): true when it put typed text back, so Esc stops there and is not
+		/// the window's cancel (the wizard's Skip setup?).
+		/// </summary>
+		internal void OnEscape(TextFieldElement field, Func<bool> escapePressed) => this._escapePressed.AddOrUpdate(field, escapePressed);
 
 		/// <summary>Every element of the canvas, in reading order (the test seam: name, kind, state, value and bounds).</summary>
 		public IEnumerable<Element> Elements => this._root.Descendants().Skip(1);
@@ -525,6 +535,11 @@ namespace EveOPreview.View.Windowless
 						this.CancelDrag();
 						this._pressed?.Invalidate();
 						this._pressed = null;
+						return true;
+					}
+
+					if (this._focused is TextFieldElement field && this._escapePressed.TryGetValue(field, out Func<bool> escape) && escape())
+					{
 						return true;
 					}
 

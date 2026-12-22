@@ -66,7 +66,7 @@ namespace EveOPreview.Presenters
 		}
 
 		// The Dotlan card's Button size slider (05 D28): the Dotlan button's size, as the Intel card's slider sizes the intel button
-		private async void SaveDotlanButtonScale(int percent)
+		private void SaveDotlanButtonScale(int percent)
 		{
 			if (this._configuration.DotlanButtonScalePercent == percent)
 			{
@@ -75,7 +75,7 @@ namespace EveOPreview.Presenters
 
 			this.ScaleDotlanButton(percent);
 			this.ShowDotlanButton();
-			await this._mediator.Send(new SaveConfiguration());
+			this.ScheduleCoalescedConfigurationSave();
 		}
 
 		// The Dotlan button's size, and its place where it stood where Reset position puts it at its old size

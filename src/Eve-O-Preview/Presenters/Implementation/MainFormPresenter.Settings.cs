@@ -24,6 +24,12 @@ namespace EveOPreview.Presenters
 			this._profileLoads++;
 			using IDisposable push = this.PushingToView();
 
+			// The tray menu asks as it opens: a switch with the window hidden refreshes no view
+			if (this.View is ITrayProfilesView tray)
+			{
+				tray.TrayProfilesRequested = () => (this._configurationStorage.GetProfileNames(), this._configurationStorage.ActiveProfileName);
+			}
+
 			if (loadFile)
 			{
 				this._configurationStorage.Load();
@@ -214,14 +220,27 @@ namespace EveOPreview.Presenters
 			}
 
 			// --- The Previews page's Overlay components ---
-			this._configuration.ActiveClientHighlightDashStyle = ViewOutlineStyleConverter.Convert(this.View.ActiveClientOutlineStyle);
-			frameSettingsChanged = true;
+			OutlineStyle dashStyle = ViewOutlineStyleConverter.Convert(this.View.ActiveClientOutlineStyle);
+			if (this._configuration.ActiveClientHighlightDashStyle != dashStyle)
+			{
+				this._configuration.ActiveClientHighlightDashStyle = dashStyle;
+				frameSettingsChanged = true;
+			}
 
 			// A component's place: one of the nine anchors in its anchor key, any other in its place key (ThumbnailConfiguration.Stored)
-			(this._configuration.OverlayLabelAnchor, this._configuration.OverlayLabelPlace) =
-				ThumbnailConfiguration.Stored(this.View.OverlayLabelPlace, this._configuration.OverlayLabelAnchor);
+			(ZoomAnchor anchor, PartPlace? place) = ThumbnailConfiguration.Stored(this.View.OverlayLabelPlace, this._configuration.OverlayLabelAnchor);
+			if (this._configuration.OverlayLabelAnchor != anchor || !Nullable.Equals(this._configuration.OverlayLabelPlace, place))
+			{
+				this._configuration.OverlayLabelAnchor = anchor;
+				this._configuration.OverlayLabelPlace = place;
+				frameSettingsChanged = true;
+			}
 
-			this._configuration.ShowThumbnailOverlays = this.View.ShowThumbnailOverlays;
+			if (this._configuration.ShowThumbnailOverlays != this.View.ShowThumbnailOverlays)
+			{
+				this._configuration.ShowThumbnailOverlays = this.View.ShowThumbnailOverlays;
+				frameSettingsChanged = true;
+			}
 
 			bool highlightChanged = (this._configuration.EnableActiveClientHighlight != this.View.EnableActiveClientHighlight) ||
 									(this._configuration.ActiveClientHighlightColor != this.View.ActiveClientHighlightColor);
@@ -229,6 +248,14 @@ namespace EveOPreview.Presenters
 			this._configuration.ActiveClientHighlightColor = this.View.ActiveClientHighlightColor;
 
 			if (highlightChanged)
+			{
+				frameSettingsChanged = true;
+			}
+
+			// The label's font and its two colours, as the character name's look
+			if (!object.Equals(this._configuration.OverlayLabelFont, this.View.OverlayLabelFont)
+				|| this._configuration.OverlayLabelColor != this.View.OverlayLabelColor
+				|| this._configuration.OverlayLabelOutlineColor != this.View.OverlayLabelOutlineColor)
 			{
 				frameSettingsChanged = true;
 			}
@@ -309,17 +336,21 @@ namespace EveOPreview.Presenters
 		{
 			this.View.CommitActiveNumericUpDown();
 
+			// The previews read the opacity, the zoom factor and the outline's size themselves; only frames and font are told
+			bool frameSettingsChanged = this._configuration.ShowThumbnailFrames != this.View.ShowThumbnailFrames
+				|| !object.Equals(this._configuration.OverlayLabelFont, this.View.OverlayLabelFont);
 			this._configuration.ThumbnailOpacity = (float)this.View.ThumbnailOpacity;
 			this._configuration.ThumbnailZoomFactor = this.View.ThumbnailZoomFactor;
 			this._configuration.ShowThumbnailFrames = this.View.ShowThumbnailFrames;
 			// The Character name's Size slider and the Shape list's monitor rest here too, as SaveApplicationSettings writes them
 			this._configuration.OverlayLabelFont = this.View.OverlayLabelFont;
-			this._configuration.ThumbnailSizeMonitor = this.View.ThumbnailSizeMonitor;
-			// One publish for the frames, whether or not that setting changed (ThumbnailManager.UpdateThumbnailFrames reads them all)
-			this.View.RefreshZoomSettings();
-			await this._mediator.Publish(new ThumbnailFrameSettingsUpdated());
-
 			this._configuration.OverlayLabelOutlineSize = this.View.OverlayLabelOutlineSize;
+			this._configuration.ThumbnailSizeMonitor = this.View.ThumbnailSizeMonitor;
+			this.View.RefreshZoomSettings();
+			if (frameSettingsChanged)
+			{
+				await this._mediator.Publish(new ThumbnailFrameSettingsUpdated());
+			}
 
 			this.ScheduleCoalescedConfigurationSave();
 		}

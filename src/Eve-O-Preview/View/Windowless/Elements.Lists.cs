@@ -698,6 +698,9 @@ namespace EveOPreview.View.Windowless
 					return;
 				}
 
+				// Another value pushed under the open list (a profile switch, a reload): the list closes, so Enter or a click can't write the
+				// old value back (Choose has closed it already)
+				this.Close();
 				this._selected = index;
 				this.Invalidate();
 				this.SelectionChanged?.Invoke(this, EventArgs.Empty);
