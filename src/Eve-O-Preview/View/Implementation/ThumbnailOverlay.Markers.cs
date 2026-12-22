@@ -189,6 +189,12 @@ namespace EveOPreview.View
 					continue;
 				}
 
+				// The cycle group mark goes at once: no linger and no fade once the preview is back in the cycle
+				if (previous.Kind == GameLogMarkerKind.CycleGroup)
+				{
+					continue;
+				}
+
 				MarkerSlot ending;
 				if (previous.IsEnding)
 				{
@@ -459,7 +465,7 @@ namespace EveOPreview.View
 			for (int i = 0; i < row.Icons.Count; i++)
 			{
 				MarkerSlot slot = this._iconSlots[i];
-				double fade = slot.IsEnding ? ThumbnailOverlay.FadeOf(slot.EndedAt, now) : this.PulseFadeOf(now);
+				double fade = slot.IsEnding ? ThumbnailOverlay.FadeOf(slot.EndedAt, now) : this.PulseFadeOf(slot.Kind, now);
 				if (row.AsDots)
 				{
 					MarkerIcon.DrawDot(e.Graphics, row.Icons[i], this._markerStyle.Looks.SymbolColour(slot.Kind), fade, fadeTarget);

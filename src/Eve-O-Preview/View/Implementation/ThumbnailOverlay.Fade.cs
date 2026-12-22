@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Windows.Forms;
+using EveOPreview.Services;
 
 namespace EveOPreview.View
 {
@@ -141,7 +142,7 @@ namespace EveOPreview.View
 			}
 		}
 
-		// An active (not ending) symbol pulses while the style's Pulse symbol is on
+		// An active (not ending) symbol pulses while the style's Pulse symbol is on; the cycle group mark never does
 		private bool HasPulsingIconSlots
 		{
 			get
@@ -153,7 +154,7 @@ namespace EveOPreview.View
 
 				foreach (MarkerSlot slot in this._iconSlots)
 				{
-					if (!slot.IsEnding)
+					if (!slot.IsEnding && (slot.Kind != GameLogMarkerKind.CycleGroup))
 					{
 						return true;
 					}
@@ -163,10 +164,10 @@ namespace EveOPreview.View
 			}
 		}
 
-		// The fade an active symbol shows now: its pulse's while the style pulses, else none (all of its look)
-		private double PulseFadeOf(DateTime now)
+		// The fade an active symbol shows now: its pulse's while the style pulses, else none (all of its look); the cycle group mark has none
+		private double PulseFadeOf(GameLogMarkerKind kind, DateTime now)
 		{
-			return this._markerStyle.PulseSymbol ? OverlayLayout.SymbolPulseFade(now.Ticks / TimeSpan.TicksPerMillisecond) : 0.0;
+			return this._markerStyle.PulseSymbol && (kind != GameLogMarkerKind.CycleGroup) ? OverlayLayout.SymbolPulseFade(now.Ticks / TimeSpan.TicksPerMillisecond) : 0.0;
 		}
 
 		private bool HasActivelyFadingIconSlots(DateTime now)
