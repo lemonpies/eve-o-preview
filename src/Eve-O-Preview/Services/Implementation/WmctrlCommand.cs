@@ -16,6 +16,7 @@ namespace EveOPreview.Services
 	{
 		public const string WMCTRL = "wmctrl";
 		public const string FLATPAK_SPAWN = "flatpak-spawn";
+		public const string XDG_OPEN = "xdg-open";
 
 		// The window property in which Wine's X11 driver keeps a window's X11 window id (under XWayland too). Wine's Wayland
 		// driver and older Wine set none: those windows have no id, and the title form is used for them
@@ -90,6 +91,14 @@ namespace EveOPreview.Services
 			}
 
 			return null;
+		}
+
+		// The program that opens a link in the Linux build: xdg-open in the folders wmctrl is looked for in (without wmctrl's
+		// override), so NixOS and Guix find it too; /usr/bin/xdg-open when none of them holds it
+		public static string XdgOpenPath(string pathValue, Func<string, bool> fileExists)
+		{
+			string folder = WmctrlCommand.FindLocation(XDG_OPEN, WmctrlCommand.WmctrlFolders(null, pathValue), fileExists) ?? "/usr/bin";
+			return $"{folder}/{XDG_OPEN}";
 		}
 
 		// The value of the "container" environment variable inside a Flatpak

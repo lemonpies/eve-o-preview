@@ -1,24 +1,25 @@
 game_slug: eve-online
-slug: test
+slug: eve-o-preview
 name: EVE-O-Preview
 version: 8.0.2.87
 runner: linux
 script:
   files:
-  # EVE_O_PREVIEW is replaced by hand, when the script is published, with the URL of the release's
-  # Release-<version>-Linux.zip. Nothing in this repository fills it in automatically.
+  # Publishing a release fills in version: above and replaces EVE_O_PREVIEW with the URL of the release's
+  # Release-<version>-Linux.zip.
   # It must be the Linux zip: that build is self-contained, so no .NET runtime is installed in the prefix.
   - eveo:
       url: EVE_O_PREVIEW
       filename: EVEOPreview-Linux.zip
-  # The Wine EVE-O runs in, unpacked into runner-wine, so this script needs no other installer to have run first
+  # A Wine for a folder that has none of its own, so this script needs no other installer to have run first
   - wine: https://github.com/Kron4ek/Wine-Builds/releases/download/10.0/wine-10.0-staging-amd64.tar.xz
   game:
     exe: $GAMEDIR/eveolaunch.sh
   installer:
-    # EVE-O must run in the same Wine prefix and with the same Wine as EVE: choose EVE's folder as the install folder
+    # EVE-O must run in the same Wine prefix and with the same Wine as EVE: choose EVE's folder as the install folder.
+    # EVE's own Wine (runner-wine) is used when the folder has it. This one is unpacked beside it, never over it
     - extract:
-        dst: $GAMEDIR/runner-wine
+        dst: $GAMEDIR/eveo-wine
         file: wine
     - extract:
         dst: $GAMEDIR/EVEOPreview
@@ -34,24 +35,28 @@ script:
 
           cd "$GAMEDIR"
 
-          # We start the launcher by calling the installer again because, otherwise, there is a Javascript exception when calling the actual executable. No idea why.
-          "./runner-wine/bin/wine" "./EVEOPreview/EVE-O-Preview.exe"
+          # EVE's own Wine when this folder has it, else the one the install unpacked for EVE-O
+          WINE="./runner-wine/bin/wine"
+          [ -x "$WINE" ] || WINE="./eveo-wine/bin/wine"
+
+          "$WINE" "./EVEOPreview/EVE-O-Preview.exe"
     - chmodx: $GAMEDIR/eveolaunch.sh
     - execute:
         disable_runtime: true
-        description: Initialising the Wine prefix and checking the EVE-O Preview install
+        description: Preparing the Wine prefix and checking the EVE-O Preview install
         command: |
           # $GAMEDIR, not $(pwd): the step must not depend on where Lutris runs it from
           export WINE="$GAMEDIR/runner-wine/bin/wine"
+          [ -x "$WINE" ] || export WINE="$GAMEDIR/eveo-wine/bin/wine"
           export WINEPREFIX="$GAMEDIR"
 
           if [ ! -x "$WINE" ]; then
-            echo "Install failed: Wine was not unpacked into $GAMEDIR/runner-wine." >&2
+            echo "Install failed: Wine was not unpacked into $GAMEDIR/eveo-wine." >&2
             exit 1
           fi
 
-          # The prefix is built here, so the first launch does not have to do it
-          if ! "$WINE" wineboot --init; then
+          # A new prefix is built here, so the first launch does not have to do it. EVE's existing prefix is left as it is
+          if [ ! -f "$GAMEDIR/system.reg" ] && ! "$WINE" wineboot --init; then
             echo "Install failed: wineboot could not initialise the Wine prefix in $GAMEDIR." >&2
             exit 1
           fi
@@ -63,4 +68,9 @@ script:
           if [ ! -s "$GAMEDIR/eveolaunch.sh" ]; then
             echo "Install failed: eveolaunch.sh was not written." >&2
             exit 1
+          fi
+
+          # Only a warning: a Flatpak Lutris keeps the host's wmctrl out of this check's sight
+          if ! command -v wmctrl >/dev/null 2>&1; then
+            echo "Warning: wmctrl was not found. Install the package wmctrl, or client switching will not work." >&2
           fi
