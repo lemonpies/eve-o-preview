@@ -229,6 +229,9 @@ namespace EveOPreview.View.Windowless.Pages
 
 		private partial void Bound()
 		{
+			// A selected or offline application window's row keeps its App tag
+			this.Rows.AddsTags = true;
+
 			// The search box keeps the rows whose name holds its text (P6)
 			this._searchTextField.ValueChanged += (sender, e) => this.ShowRows(this.Rows.SelectedKey);
 

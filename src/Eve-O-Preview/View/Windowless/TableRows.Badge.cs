@@ -6,20 +6,42 @@ namespace EveOPreview.View.Windowless
 {
 	public sealed partial class TableRows
 	{
+		/// <summary>Whether a row whose template draws no tag of a status it names (03's "App") gets that tag beside its name.</summary>
+		internal bool AddsTags { get; set; }
+
 		// The selected row's template draws the status of the row the record selects (Online); a selected row of another status (an offline
-		// character) keeps that row's look with the badge another row of the table draws for its own status, never the selected row's
+		// character) keeps that row's look with the badge another row of the table draws for its own status, never the selected row's. A tag
+		// (an application window's "App") no record draws on a selected or offline row comes from a row that does
 		private Template WithOwnBadge(Template drawn, IReadOnlyList<string> wanted, ViewData shown)
 		{
-			string missing = drawn.Kind == RowKind.Selected ? wanted.FirstOrDefault(w => !drawn.Draws.Contains(w)) : null;
-			if (missing == null)
+			List<string> missing = wanted.Where(w => !drawn.Draws.Contains(w)).ToList();
+			if (missing.Count == 0 || drawn.Kind == RowKind.Band || drawn.Kind == RowKind.Forgotten)
 			{
 				return drawn;
 			}
 
 			string signature = TableRows.Signature(this.ColumnsIn(shown));
-			ElementData badge = this.StatusTemplates().Where(t => t.Signature == signature && t.Kind != RowKind.Selected)
-				.SelectMany(t => t.Row.Descendants()).FirstOrDefault(d => d.Text?.Key == missing && PageFromData.HasClass(d, "sbadge"));
-			return badge == null ? drawn : new Template { Kind = drawn.Kind, Signature = drawn.Signature, View = drawn.View, Row = drawn.Row, Draws = drawn.Draws, Badge = badge };
+			List<Template> others = this.StatusTemplates().Where(t => t.Signature == signature && t.Kind != RowKind.Selected).ToList();
+			ElementData badge = drawn.Kind != RowKind.Selected ? null
+				: missing.Select(m => others.SelectMany(t => t.Row.Descendants()).FirstOrDefault(d => d.Text?.Key == m && PageFromData.HasClass(d, "sbadge"))).FirstOrDefault(d => d != null);
+			ElementData tagRow = !this.AddsTags ? null
+				: missing.Select(m => others.FirstOrDefault(t => t.Row.Descendants().Any(d => d.Text?.Key == m && PageFromData.HasClass(d, "prog-tag")))).FirstOrDefault(t => t != null)?.Row;
+			return badge == null && tagRow == null ? drawn
+				: new Template { Kind = drawn.Kind, Signature = drawn.Signature, View = drawn.View, Row = drawn.Row, Draws = drawn.Draws, Badge = badge, TagRow = tagRow };
+		}
+
+		// A row copy given the parts its template borrows from other rows
+		private static void ApplyOwnParts(ElementData copy, string name, Template template)
+		{
+			if (template.Badge != null)
+			{
+				TableRows.SwapBadge(copy, name, template.Badge);
+			}
+
+			if (template.TagRow != null)
+			{
+				TableRows.AddTag(copy, name, template.TagRow);
+			}
 		}
 
 		// A row copy's status badge (and its dot) replaced by a copy of another row's, in the same place of its cell
@@ -32,9 +54,42 @@ namespace EveOPreview.View.Windowless
 				return;
 			}
 
+			ElementData fresh = TableRows.Borrow(donor, name, old.Box.X - donor.Box.X, old.Box.Y - donor.Box.Y);
+			cell.Children[cell.Children.IndexOf(old)] = fresh;
+		}
+
+		// The donor row's tag put after the copy's name, the name's box as the donor's (so the tag stands where the donor draws it); the name
+		// keeps its own look (an offline row's)
+		private static void AddTag(ElementData copy, string name, ElementData donorRow)
+		{
+			ElementData label = copy.Descendants().FirstOrDefault(d => PageFromData.HasClass(d, "tx"));
+			ElementData box = label == null ? null : copy.Descendants().First(d => d.Children.Contains(label));
+			ElementData donorTag = donorRow.Descendants().First(d => PageFromData.HasClass(d, "prog-tag"));
+			ElementData donorBox = donorRow.Descendants().First(d => d.Children.Contains(donorTag));
+			ElementData donorLabel = donorBox.Children.FirstOrDefault(d => PageFromData.HasClass(d, "tx"));
+			if (box == null || donorLabel == null)
+			{
+				return;
+			}
+
+			float dx = box.Box.X - donorBox.Box.X;
+			float dy = copy.Box.Y - donorRow.Box.Y;
+			box.BoxValues[1] = donorBox.Box.Y + dy;
+			box.BoxValues[3] = donorBox.Box.Height;
+			label.BoxValues = new[] { donorLabel.Box.X + dx, donorLabel.Box.Y + dy, donorLabel.Box.Width, donorLabel.Box.Height };
+			if (label.Text != null && donorLabel.Text != null)
+			{
+				label.Text.MaxContent = donorLabel.Text.MaxContent;
+				label.Text.Lines = donorLabel.Text.Lines.Select(line => new[] { line[0] + dx, line[1] + dy, line[2] + dx, line[3] + dy }).ToList();
+			}
+
+			box.Children.Insert(box.Children.IndexOf(label) + 1, TableRows.Borrow(donorTag, name, dx, dy));
+		}
+
+		// A copy of another row's node for the row named, moved into its place
+		private static ElementData Borrow(ElementData donor, string name, float dx, float dy)
+		{
 			ElementData fresh = ViewStates.Copy(donor);
-			float dx = old.Box.X - donor.Box.X;
-			float dy = old.Box.Y - donor.Box.Y;
 			foreach (ElementData node in fresh.Descendants())
 			{
 				node.Name = name + "/" + node.Name;
@@ -43,7 +98,7 @@ namespace EveOPreview.View.Windowless
 				TableRows.Move(node, dx, dy);
 			}
 
-			cell.Children[cell.Children.IndexOf(old)] = fresh;
+			return fresh;
 		}
 	}
 }

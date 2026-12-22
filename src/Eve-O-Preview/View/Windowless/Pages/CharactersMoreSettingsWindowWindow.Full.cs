@@ -11,7 +11,8 @@ namespace EveOPreview.View.Windowless.Pages
 	/// drawn ones. Its frame is the App row's view (all five sections closed, the title bar, the sub-bar and the footer), each section's closed
 	/// box put back as a view of the page record draws it open (Preview Mode and Custom Preview Settings from Borin Kestrel's, CPU Affinity and
 	/// Saved Preview Positions from its CPU Affinity view, Custom Marker Settings from Dorrin Hale's; Saved Preview Positions with no place from
-	/// the empty-table record), the core grid holding the machine's cores and the places table the row's places. The badge the row's state
+	/// the empty-table record), the core grid holding the machine's cores, the places table the row's places and the Status markers table the
+	/// statuses the drawing lists and then those it doesn't. The badge the row's state
 	/// draws (Online or Offline) and the App tag only on an application window's row. Every section closes as the window opens; its own width
 	/// row is the App row view's (all the window's views share one width per language)
 	/// </summary>
@@ -64,7 +65,7 @@ namespace EveOPreview.View.Windowless.Pages
 				places > 0
 					? CharactersMoreSettingsWindowWindow.WithPlaces(CharactersMoreSettingsWindowWindow.SectionIn(page.View(CharactersMoreSettingsWindowWindow.OpenCoresView), 3), places)
 					: CharactersMoreSettingsWindowWindow.SectionIn(LayoutData.Load(CharactersMoreSettingsWindowWindow.PlacesEmptyRecord).View("excerpt-1"), 3),
-				CharactersMoreSettingsWindowWindow.SectionIn(page.View(CharactersMoreSettingsWindowWindow.OpenMarkersView), 4),
+				CharactersMoreSettingsWindowWindow.WithStatuses(CharactersMoreSettingsWindowWindow.SectionIn(page.View(CharactersMoreSettingsWindowWindow.OpenMarkersView), 4)),
 			};
 
 			for (int i = 0; i < open.Length; i++)
@@ -177,6 +178,73 @@ namespace EveOPreview.View.Windowless.Pages
 			CharactersMoreSettingsWindowWindow.Grow(section, table, height - before, false);
 			section.Link(null);
 			return section;
+		}
+
+		// Custom Marker Settings open with a row for each status past the drawn ones: the look of the drawn row of its shade, its words the
+		// status's own; the drawn last row gets the line under it that the new last row goes without
+		private static ElementData WithStatuses(ElementData drawn)
+		{
+			ElementData section = ViewStates.Copy(drawn);
+			section.Link(null);
+			ElementData body = section.Descendants().First(e => ViewStates.Stem(e) == "tbody");
+			List<ElementData> rows = body.Children.ToList();
+			ElementData last = rows[rows.Count - 1];
+			ElementData open = ViewStates.Copy(last);
+			// The two rows above the last: the look of each shade with the line under it
+			int lined = rows.Count - 3;
+			CharactersMoreSettingsWindowWindow.TakeLine(last, rows[lined]);
+			float step = last.Box.Height;
+			for (int i = rows.Count; i < StatusRows.Length; i++)
+			{
+				ElementData look = rows[lined + ((i - lined) % 2)];
+				ElementData row = ViewStates.Copy(look);
+				row.Link(null);
+				string drawnKey = row.Descendants().First(d => d.Text?.Key != null).Text.Key;
+				string english = ProfilesPage.PlainRow(StatusRows[i], LayoutPass.English);
+				foreach (ElementData node in row.Descendants())
+				{
+					node.Name = node.Name.Replace(drawnKey, StatusRows[i]) + "#status" + i.ToString(CultureInfo.InvariantCulture);
+					node.Id = node.Id?.Replace(drawnKey, StatusRows[i]);
+					if (node.Text?.Key == drawnKey)
+					{
+						node.Text.Key = StatusRows[i];
+						node.Text.Locale = "Windowless.t." + StatusRows[i];
+						node.Text.Source = english;
+						node.Text.English = english;
+					}
+				}
+
+				if (i == StatusRows.Length - 1)
+				{
+					CharactersMoreSettingsWindowWindow.TakeLine(row, open);
+				}
+
+				CharactersMoreSettingsWindowWindow.MoveAll(row, 0f, last.Box.Y + ((i - rows.Count + 1) * step) - row.Box.Y);
+				body.Children.Add(row);
+			}
+
+			float height = (StatusRows.Length - rows.Count) * step;
+			body.BoxValues[3] += height;
+			ElementData table = body.Parent;
+			table.BoxValues[3] += height;
+			CharactersMoreSettingsWindowWindow.Grow(section, table, height, false);
+			section.Link(null);
+			return section;
+		}
+
+		// A status row given another's line under it (or none), its cells' contents placed as that row places them (the line moves them)
+		private static void TakeLine(ElementData row, ElementData look)
+		{
+			for (int c = 0; c < row.Children.Count; c++)
+			{
+				ElementData cell = row.Children[c];
+				ElementData like = look.Children[c];
+				cell.Border = (float[])like.Border?.Clone();
+				foreach ((ElementData node, ElementData drawn) in cell.Descendants().Zip(like.Descendants()).Skip(1))
+				{
+					TableRows.Move(node, 0f, (drawn.Box.Y - like.Box.Y) - (node.Box.Y - cell.Box.Y));
+				}
+			}
 		}
 
 		// A box inside a section grown by a height: the boxes after it in each column above it moved down, each column and the section taller

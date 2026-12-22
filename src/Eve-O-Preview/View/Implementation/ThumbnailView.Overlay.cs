@@ -355,6 +355,11 @@ namespace EveOPreview.View
 			{
 				this.ShowSystemName();
 			}
+
+			if (this._hubIsk.Length > 0)
+			{
+				this.ShowIskCounter();
+			}
 		}
 
 		private void ShowSystemName()
@@ -405,7 +410,17 @@ namespace EveOPreview.View
 		// The game log's ISK counter text of this client (empty: none), at the size of the icon row's setting
 		public void SetIskCounter(string text)
 		{
-			this._overlay.SetIskText(text, this._config.GameLogIconSizePercent);
+			this._hubIsk = text ?? string.Empty;
+			this.ShowIskCounter();
+		}
+
+		// The text the game log handed, unless the character's own set refuses the ISK counter (asked again at each refresh, KeepRefusals)
+		private string _hubIsk = string.Empty;
+
+		private void ShowIskCounter()
+		{
+			bool refused = this._hubIsk.Length > 0 && this._config.IsMarkerRefused(this.Title, nameof(GameLogFeature.IskCounter));
+			this._overlay.SetIskText(refused ? string.Empty : this._hubIsk, this._config.GameLogIconSizePercent);
 		}
 
 		// The game log's calls (IGameLogPreview): the system name goes on the preview's system name label
