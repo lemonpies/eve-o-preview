@@ -24,6 +24,8 @@ namespace EveOPreview.Configuration.Implementation
 				this.PerClientLayout.Remove(emptyLayout);
 			}
 			this.MigrateAliases();
+			this.DropForeignImagePaths();
+			this.DropBlankCoreMasks();
 			this.CapClientLabels();
 			this.LoginScreenCharacters.RemoveAll(string.IsNullOrWhiteSpace);
 
@@ -180,6 +182,39 @@ namespace EveOPreview.Configuration.Implementation
 			return (source == null)
 				? new List<string>()
 				: source.Where(hotkey => !string.IsNullOrWhiteSpace(hotkey)).ToList();
+		}
+
+		// Whether an overwrite image may be opened: a full drive-letter path on a fixed drive. A UNC or device path, or a network
+		// drive, would make Windows contact a host that a shared profile's author picked
+		internal static bool IsLocalImagePath(string path)
+		{
+			return (path != null) && (path.Length > 3) && char.IsAsciiLetter(path[0]) && (path[1] == ':') && ((path[2] == '\\') || (path[2] == '/'))
+				&& RecycleBin.IsOnFixedDrive(path);
+		}
+
+		// Every load and import: no other path to an image stays. A character's empty text (the colour with no image) does
+		private void DropForeignImagePaths()
+		{
+			if (!string.IsNullOrWhiteSpace(this.PreventPreviewImage) && !ThumbnailConfiguration.IsLocalImagePath(this.PreventPreviewImage))
+			{
+				this.PreventPreviewImage = string.Empty;
+			}
+
+			foreach (string title in this.PerClientPreventPreviewImage
+				.Where(image => !string.IsNullOrWhiteSpace(image.Value) && !ThumbnailConfiguration.IsLocalImagePath(image.Value))
+				.Select(image => image.Key).ToList())
+			{
+				this.PerClientPreventPreviewImage.Remove(title);
+			}
+		}
+
+		// A blank mask is no mask: kept, it would be built as every core and set on a client whose All cores box is ticked
+		private void DropBlankCoreMasks()
+		{
+			foreach (string title in this.PerClientCoreAffinity.Where(mask => string.IsNullOrWhiteSpace(mask.Value)).Select(mask => mask.Key).ToList())
+			{
+				this.PerClientCoreAffinity.Remove(title);
+			}
 		}
 
 		// The longest per-character label a loaded or imported profile keeps: the Characters grid's own limit. A longer one is cut

@@ -431,7 +431,9 @@ namespace EveOPreview.View
 			Image image = null;
 			if (path != null)
 			{
-				image = OverwriteImages.Acquire(path, out string failure);
+				// A path picked or typed while EVE-O runs has not been through the load's check: no other path is opened
+				string failure = "the file is not on a fixed drive of this PC";
+				image = ThumbnailConfiguration.IsLocalImagePath(path) ? OverwriteImages.Acquire(path, out failure) : null;
 				if (image != null)
 				{
 					this._overwriteImageFailureLogged = null;

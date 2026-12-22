@@ -30,6 +30,7 @@ namespace EveOPreview.Configuration.Implementation
 				timer = new Timer(_ => OnDebouncedChange(timer, filename), null, Timeout.Infinite, Timeout.Infinite);
 				_debounceTimer = timer;
 				_watchedPath = filename;
+				this._rejectedHash = null;
 			}
 
 			// The same file watched already: the watcher is kept too, so no change is lost between two watchers
@@ -49,9 +50,71 @@ namespace EveOPreview.Configuration.Implementation
 			_watcher.Changed += (sender, e) => ArmDebounce(debounceTimer);
 			_watcher.Created += (sender, e) => ArmDebounce(debounceTimer);
 			_watcher.Renamed += (sender, e) => ArmDebounce(debounceTimer);
-			// Events were lost (a full buffer): read the file again, an unchanged one is left alone
-			_watcher.Error += (sender, e) => ArmDebounce(debounceTimer);
+			// The watcher stopped (its folder went away) or lost events (a full buffer): read the file again, and replace the watcher
+			_watcher.Error += (sender, e) =>
+			{
+				LogRow("note", $"the watch of {name} broke ({e.GetException().GetType().Name}): a new one is made");
+				ArmDebounce(debounceTimer);
+				this._uiThread.Post(() => this.ReplaceWatcher((FileSystemWatcher)sender, debounceTimer));
+			};
 			_watcher.EnableRaisingEvents = true;
+		}
+
+		// Test seam: the wait before a folder that can't be watched is tried again
+		internal int WatcherRetryMs { get; set; } = 2000;
+
+		private Timer _watcherRetryTimer;
+
+		// On the window thread: a new watcher in place of one that broke, or that may follow a folder renamed away (a held save
+		// found an edit it did not report). While the folder is missing or can't be opened, it is tried again
+		private void ReplaceWatcher(FileSystemWatcher old, Timer timer)
+		{
+			// Another profile was activated, EVE-O is closing, or this watcher has been replaced already
+			if (timer != _debounceTimer || old != _watcher)
+			{
+				return;
+			}
+
+			this._watcherRetryTimer?.Dispose();
+			this._watcherRetryTimer = null;
+			_watcher?.Dispose();
+			_watcher = null;
+
+			try
+			{
+				this.StartWatching(_watchedPath);
+			}
+			// The folder went away after StartWatching's check, or can't be listed: the FileSystemWatcher constructor throws
+			// ArgumentException for it, and starting the watcher FileNotFoundException
+			catch (Exception e) when (e is ArgumentException || e is IOException || e is UnauthorizedAccessException)
+			{
+				_watcher?.Dispose();
+				_watcher = null;
+			}
+
+			if (_watcher == null)
+			{
+				this._watcherRetryTimer = new Timer(_ => this._uiThread.Post(() => this.ReplaceWatcher(null, timer)), null, this.WatcherRetryMs, Timeout.Infinite);
+				return;
+			}
+
+			this.RereadUnappliedEdit(timer);
+		}
+
+		// The hash of the text last found unreadable as a profile: a held save does not ask for it again
+		private volatile string _rejectedHash;
+
+		// An edit that is neither applied nor rejected yet: the file is read again, whether or not the watcher told of it
+		private bool RereadUnappliedEdit(Timer timer)
+		{
+			ProfileFileState state = this.CheckProfileFile(out string hash);
+			if (timer == null || state == ProfileFileState.Same || (hash != null && hash == this._rejectedHash))
+			{
+				return false;
+			}
+
+			ArmDebounce(timer);
+			return true;
 		}
 
 		// Editors fire several events per save; coalesce them and wait for quiet. A timer let go meanwhile (another
@@ -89,6 +152,7 @@ namespace EveOPreview.Configuration.Implementation
 					{
 						string tooBig = "the file is larger than " + (MaxProfileFileBytes / (1024 * 1024)) + " MB";
 						CycleLog.Write(DateTime.Now.ToString("HH:mm:ss.fff") + ",error," + CycleLog.Quote($"reload rejected for {Path.GetFileName(filename)}: {tooBig}"));
+						this._rejectedHash = OVERSIZE_HASH;
 						this._uiThread.Post(() => this.RejectReload(timer, filename, tooBig));
 						return;
 					}
@@ -117,6 +181,8 @@ namespace EveOPreview.Configuration.Implementation
 			// Validate BEFORE mutating the live config (same philosophy as issue #15).
 			if (!TryParseProfile(rawData, out string error))
 			{
+				// Set before the wait, so a save held meanwhile does not have the same text told twice
+				this._rejectedHash = ComputeHash(rawData);
 				// An editor that writes slowly leaves a half-written file for a moment: look once more after another
 				// debounce, and tell only if it is the same file and still unreadable (a changed file has its own event)
 				Thread.Sleep(DEBOUNCE_MS);
@@ -173,10 +239,12 @@ namespace EveOPreview.Configuration.Implementation
 
 				ApplyRawData(rawData);
 				_lastWrittenHash = ComputeHash(rawData);
+				this._rejectedHash = null;
 				this._activeProfileUnreadableAtStart = false;
 			}
 			catch (Exception ex)
 			{
+				this._rejectedHash = ComputeHash(rawData);
 				// Protects against JsonException or mapping errors during ApplyRawData.
 				LogRow("error", $"reload of {Path.GetFileName(filename)} not applied, the settings stay as they were: {ex.GetType().Name}: {ex.Message}");
 				return; // keep the previous good config
