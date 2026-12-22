@@ -108,6 +108,36 @@ namespace EveOPreview.View
 		// How far in from the overlay's edge a label sits (LabelPlace's margin)
 		public const int LabelMargin = 5;
 
+		// What the shared paint buffer's limit is raised to for an overlay of this size: never smaller than it is, and grown no further
+		// than the largest preview
+		public static Size BufferCovering(Size buffer, Size overlay, Size largest)
+		{
+			return new Size(System.Math.Max(buffer.Width, System.Math.Min(overlay.Width, largest.Width)),
+				System.Math.Max(buffer.Height, System.Math.Min(overlay.Height, largest.Height)));
+		}
+
+		// The size a still overwrite picture is kept at: no side longer than the largest preview's. It is stretched over the whole
+		// preview, so each side is cut on its own
+		public static Size StillPictureSize(Size picture, Size largest)
+		{
+			return new Size(System.Math.Min(picture.Width, largest.Width), System.Math.Min(picture.Height, largest.Height));
+		}
+
+		// Whether the marks the character refuses are no longer the ones taken out: the sets are compared, as one refusal swapped for
+		// another leaves their number as it was
+		public static bool RefusalsDiffer<T>(System.Collections.Generic.IEnumerable<T> handed, System.Collections.Generic.ICollection<T> takenOut, System.Func<T, bool> refused)
+		{
+			foreach (T mark in handed)
+			{
+				if (refused(mark) != takenOut.Contains(mark))
+				{
+					return true;
+				}
+			}
+
+			return false;
+		}
+
 		// The rectangle a label's text is drawn in: the label's own while it fits on the overlay. One wider than the overlay (a
 		// long name on a small preview, LabelPlace put it at the left edge) is cut at the right edge less the margin and the
 		// outline, which is stamped up to outline px to the right of the text, and its text ends in an ellipsis there (the

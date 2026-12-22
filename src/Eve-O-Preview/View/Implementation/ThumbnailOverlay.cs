@@ -1,4 +1,5 @@
 ﻿using EveOPreview.Configuration;
+using EveOPreview.Configuration.Implementation;
 using EveOPreview.Services;
 using EveOPreview.Services.Implementation;
 using EveOPreview.View.Implementation;
@@ -180,8 +181,31 @@ namespace EveOPreview.View
 			this.SetMarkersAgain(style);
 			this.PaintVersion++;
 
-			Invalidate();
+			this.RepaintAll();
 		}
+
+		// Everything is painted by the picture box over the form, and a form's Invalidate reaches it only while its back colour is see-through:
+		// with a plain fill (previews not displayed) the box has to be asked itself
+		internal void RepaintAll()
+		{
+			this.Invalidate();
+			this.OverlayAreaPictureBox.Invalidate();
+		}
+
+		// WinForms paints the picture box through one shared buffer, reused only up to its MaximumBuffer (225 x 96): a larger paint makes and
+		// frees a buffer of its own each time, ten times a second for a pulsing preview. Raised to the preview's size, never past the largest
+		// preview's (a zoomed one is not kept)
+		protected override void OnSizeChanged(EventArgs e)
+		{
+			base.OnSizeChanged(e);
+			BufferedGraphicsContext buffers = BufferedGraphicsManager.Current;
+			System.Drawing.Size covering = OverlayLayout.BufferCovering(buffers.MaximumBuffer, this.ClientSize, ThumbnailLimits.ThumbnailMaximumSizeDefault);
+			if (covering != buffers.MaximumBuffer)
+			{
+				buffers.MaximumBuffer = covering;
+			}
+		}
+
 		public void SetPropertiesOverlayLabel(Font font, System.Drawing.Color foregroundColour, System.Drawing.Color outlineColour, int outlineSize, PartPlace place)
 		{
 			var setup = (font, foregroundColour, outlineColour, outlineSize, place, this.Size);

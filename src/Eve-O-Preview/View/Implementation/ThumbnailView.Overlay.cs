@@ -43,7 +43,7 @@ namespace EveOPreview.View
 			}
 
 			this._overlay.SetBorder(this._isHighlightRequested, this._highlightColor, this._highlightWidth, this._highlightDashStyle);
-			this._overlay.Invalidate();
+			this._overlay.RepaintAll();
 			this._isSizeChanged = true;
 			// The border's width moves the destination: the next refresh puts it there
 			this._followedClientSize = null;
@@ -245,7 +245,7 @@ namespace EveOPreview.View
 			// Before the paint: what the paint itself changes (a mark that ran out) is painted at the next refresh
 			this._overlayPaintedVersion = this._overlay.PaintVersion;
 			this.OverlayRepaintCount++;
-			this._overlay.Invalidate();
+			this._overlay.RepaintAll();
 		}
 
 		// Test seam: how often RefreshOverlay asked the overlay to paint again
@@ -315,25 +315,36 @@ namespace EveOPreview.View
 		// each refresh, so an edit shows at once and not at the hub's next hand-over. They only take away what the profile's boxes let
 		// through: the hub has already left out every marker whose box is off
 		private IReadOnlyList<GameLogMarker> _hubMarkers;
-		private int _refusedMarkerCount;
+		private readonly HashSet<GameLogMarkerKind> _refusedKinds = new HashSet<GameLogMarkerKind>();
 		private string _hubSystem = string.Empty;
 
 		private IReadOnlyList<GameLogMarker> WithoutRefused(IReadOnlyList<GameLogMarker> markers)
 		{
-			this._refusedMarkerCount = 0;
+			this._refusedKinds.Clear();
 			if ((markers == null) || (markers.Count == 0))
 			{
 				return markers;
 			}
 
-			List<GameLogMarker> kept = markers.Where(marker => !this.IsRefused(marker)).ToList();
-			this._refusedMarkerCount = markers.Count - kept.Count;
+			List<GameLogMarker> kept = new List<GameLogMarker>(markers.Count);
+			foreach (GameLogMarker marker in markers)
+			{
+				if (this.IsRefused(marker.Kind))
+				{
+					this._refusedKinds.Add(marker.Kind);
+				}
+				else
+				{
+					kept.Add(marker);
+				}
+			}
+
 			return kept;
 		}
 
-		private bool IsRefused(GameLogMarker marker)
+		private bool IsRefused(GameLogMarkerKind kind)
 		{
-			return this._config.IsMarkerRefused(this.Title, ThumbnailView.FeatureNameOf(marker.Kind));
+			return this._config.IsMarkerRefused(this.Title, ThumbnailView.FeatureNameOf(kind));
 		}
 
 		// The name of the profile's box a marker belongs to, which is how a character's set holds it (GameLogHub's own mapping has the
@@ -346,7 +357,7 @@ namespace EveOPreview.View
 		// At each refresh: a refusal edited since the game log last handed over its markers and system name takes effect now
 		private void KeepRefusals()
 		{
-			if ((this._hubMarkers != null) && (this._hubMarkers.Count > 0) && (this._hubMarkers.Count(this.IsRefused) != this._refusedMarkerCount))
+			if ((this._hubMarkers != null) && (this._hubMarkers.Count > 0) && OverlayLayout.RefusalsDiffer(this._hubMarkers.Select(marker => marker.Kind), this._refusedKinds, this.IsRefused))
 			{
 				this.ShowHubMarkersAgain();
 			}

@@ -59,7 +59,22 @@ namespace EveOPreview.View.Windowless.Layout
 
 		public static LayoutData Parse(string json)
 		{
-			return LayoutData.Linked(JsonConvert.DeserializeObject<LayoutData>(json));
+			using (JsonTextReader reader = new JsonTextReader(new StringReader(json)))
+			{
+				return LayoutData.Deserialize(reader);
+			}
+		}
+
+		// As JsonConvert.DeserializeObject reads a text (the default settings, and nothing after the record), with the record's repeated
+		// strings shared
+		private static LayoutData Deserialize(JsonTextReader json)
+		{
+			// With a converter for strings the reader would otherwise turn a text that looks like a date into a date
+			json.DateParseHandling = DateParseHandling.None;
+			JsonSerializer serializer = JsonSerializer.CreateDefault();
+			serializer.CheckAdditionalContent = true;
+			serializer.Converters.Add(new SharedStrings());
+			return LayoutData.Linked(serializer.Deserialize<LayoutData>(json));
 		}
 
 		// A record as read: each view's tree linked, its tables' cell borders collapsed, and each element given its records across the views
@@ -134,10 +149,7 @@ namespace EveOPreview.View.Windowless.Layout
 				using (StreamReader reader = new StreamReader(stream))
 				using (JsonTextReader json = new JsonTextReader(reader))
 				{
-					// As JsonConvert.DeserializeObject reads a text: the default settings, and nothing after the record
-					JsonSerializer serializer = JsonSerializer.CreateDefault();
-					serializer.CheckAdditionalContent = true;
-					return LayoutData.Linked(serializer.Deserialize<LayoutData>(json));
+					return LayoutData.Deserialize(json);
 				}
 			}
 		}

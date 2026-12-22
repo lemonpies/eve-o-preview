@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using System.Drawing;
 using System.Windows.Forms;
 
@@ -26,30 +25,6 @@ namespace EveOPreview.View
 			this._iskText = shown;
 			this._iskSizePercent = sizePercent;
 			this.PaintVersion++;
-		}
-
-		// Where the text sits now, empty when none is painted. It keeps off the labels, and the icon row at one of the nine anchors keeps off
-		// it; a row the player put off the anchors keeps off nothing, so the text keeps off that row
-		public Rectangle GetIskTextBox()
-		{
-			PaintedParts parts = this.GetPaintedParts();
-			if (!parts.HasFlag(PaintedParts.IskCounter))
-			{
-				return Rectangle.Empty;
-			}
-
-			List<Rectangle> keepOff = this.LabelRectangles(parts);
-			if (this.MarkerRowIsFree && parts.HasFlag(PaintedParts.Markers))
-			{
-				Rectangle row = OverlayLayout.IconRowBounds(this.GetMarkerRow());
-				if (!row.IsEmpty)
-				{
-					keepOff.Add(row);
-				}
-			}
-
-			Size size = MarkerIcon.MeasureText(this._iskText, OverlayLayout.IconSize(this.ClientSize.Height, this._iskSizePercent));
-			return OverlayLayout.IskText(size, this.ClientSize.Width, this.ClientSize.Height, this._showBorderWidth, keepOff);
 		}
 
 		private void ShowIskCounter(PaintEventArgs e)

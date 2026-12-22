@@ -1,4 +1,5 @@
 using EveOPreview.Configuration;
+using EveOPreview.Configuration.Implementation;
 using EveOPreview.Services;
 using EveOPreview.Services.Interop;
 using EveOPreview.UI.Hotkeys;
@@ -6,6 +7,7 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Drawing;
+using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
 using System.IO;
 using System.Linq;
@@ -898,13 +900,28 @@ namespace EveOPreview.View
 				return new Decoded { Image = image, Stream = stream, Users = 1 };
 			}
 
-			Bitmap still = new Bitmap(image.Width, image.Height, PixelFormat.Format32bppPArgb);
+			// Cut to the largest preview's size, once: a photo at its own size takes about 100 MB and is scaled down at every paint
+			Size source = image.Size;
+			Size kept = OverlayLayout.StillPictureSize(source, ThumbnailLimits.ThumbnailMaximumSizeDefault);
+			Bitmap still = new Bitmap(kept.Width, kept.Height, PixelFormat.Format32bppPArgb);
 			bool drawn = false;
 			try
 			{
 				using (Graphics graphics = Graphics.FromImage(still))
 				{
-					graphics.DrawImage(image, new Rectangle(0, 0, image.Width, image.Height));
+					if (kept == source)
+					{
+						graphics.DrawImage(image, new Rectangle(Point.Empty, kept));
+					}
+					else
+					{
+						// Mirrored at the edges, so the filter doesn't blend the outer pixels with nothing
+						using ImageAttributes edges = new ImageAttributes();
+						edges.SetWrapMode(WrapMode.TileFlipXY);
+						graphics.InterpolationMode = InterpolationMode.HighQualityBicubic;
+						graphics.PixelOffsetMode = PixelOffsetMode.HighQuality;
+						graphics.DrawImage(image, new Rectangle(Point.Empty, kept), 0, 0, source.Width, source.Height, GraphicsUnit.Pixel, edges);
+					}
 				}
 
 				drawn = true;

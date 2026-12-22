@@ -35,7 +35,7 @@ namespace EveOPreview.View
 			this.StopFlash();
 			this._flashPhase = 0;
 			this._overlay.SetBorder(false, this._highlightColor, this._highlightWidth, this._highlightDashStyle);
-			this._overlay.Invalidate();
+			this._overlay.RepaintAll();
 
 			this._flashTimer = ThumbnailView.TimerFactory?.Invoke() ?? new UiTimer();
 			this._flashTimer.Interval = TimeSpan.FromMilliseconds(150);
@@ -55,7 +55,7 @@ namespace EveOPreview.View
 				this._overlay.SetBorder((this._flashPhase % 2) != 0, this._highlightColor, this._highlightWidth, this._highlightDashStyle);
 			}
 
-			this._overlay.Invalidate();
+			this._overlay.RepaintAll();
 		}
 
 		private void StopFlash()
