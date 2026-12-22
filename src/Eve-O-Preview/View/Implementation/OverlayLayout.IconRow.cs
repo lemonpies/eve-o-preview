@@ -10,7 +10,7 @@ namespace EveOPreview.View
 	// sits, how far it reaches before a label, and what the "+N" cell stands for
 	public static partial class OverlayLayout
 	{
-		// An eighth of the preview's height, kept between these, times the size percentage
+		// An eighth of the preview's height, kept between these, times the size percentage, and no taller than the preview holds
 		public const int IconMinHeight = 16;
 		public const int IconMaxHeight = 32;
 		public const int MinSizePercent = ThumbnailLimits.GameLogIconSizePercentMin;
@@ -51,7 +51,13 @@ namespace EveOPreview.View
 		{
 			int baseSize = Math.Max(IconMinHeight, Math.Min(IconMaxHeight, previewHeight / 8));
 			int percent = Math.Max(MinSizePercent, Math.Min(MaxSizePercent, sizePercent));
-			return ((baseSize * percent) + 50) / 100;
+			return OverlayLayout.HeightCapped(((baseSize * percent) + 50) / 100, previewHeight, IconMargin(1));
+		}
+
+		// No taller than the room between the margins, so a large size stays on a small preview; never under a dot's limit
+		private static int HeightCapped(int size, int previewHeight, int margin)
+		{
+			return Math.Min(size, Math.Max(previewHeight - (2 * margin), DotBelow));
 		}
 
 		public static bool IsDot(int iconSize)
@@ -69,11 +75,13 @@ namespace EveOPreview.View
 		// labels', and the aggression dot's while it is painted. Every one of the nine places is offered: the four
 		// corners, W (middle of left edge, growing right), E (middle of right edge, growing left), and N, C and S, a row centred across the
 		// top edge, the middle or the bottom edge, its most urgent icon first from the left. When the anchor's place has no room for all
-		// of them, the row falls back to the free corners: N, C and S to their right side's (C and S to the bottom, N to the top)
-		public static IconRowPlan IconRow(ZoomAnchor anchor, int count, int width, int height, int borderWidth, int sizePercent, IReadOnlyList<Rectangle> labels)
+		// of them, the row falls back to the free corners: N, C and S to their right side's (C and S to the bottom, N to the top). maxSize is
+		// the most an icon may take where something else needs the height
+		public static IconRowPlan IconRow(ZoomAnchor anchor, int count, int width, int height, int borderWidth, int sizePercent, IReadOnlyList<Rectangle> labels,
+			int maxSize = int.MaxValue)
 		{
-			int size = IconSize(height, sizePercent);
 			int margin = IconMargin(borderWidth);
+			int size = Math.Min(OverlayLayout.HeightCapped(IconSize(height, sizePercent), height, margin), maxSize);
 			bool right = OverlayLayout.IsRightSide(anchor);
 			bool bottom = OverlayLayout.IsBottomSide(anchor);
 			ZoomAnchor firstPlace = OverlayLayout.IconCorner(anchor);
@@ -129,17 +137,18 @@ namespace EveOPreview.View
 		// the player put it there: the row stands at the share of its room, as far from the edge as an anchor's, and keeps off nothing (no
 		// corner it falls back to, no label it moves for). Its most urgent icon is at its left end left of the middle, at its right end from
 		// the middle on; more icons than the width holds end in the "+N" cell, as an anchor's row does
-		public static IconRowPlan IconRow(PartPlace place, int count, int width, int height, int borderWidth, int sizePercent, IReadOnlyList<Rectangle> labels)
+		public static IconRowPlan IconRow(PartPlace place, int count, int width, int height, int borderWidth, int sizePercent, IReadOnlyList<Rectangle> labels,
+			int maxSize = int.MaxValue)
 		{
 			PartPlace clamped = place.Clamp();
 			if (clamped.TryAsAnchor(out ZoomAnchor anchor))
 			{
-				return OverlayLayout.IconRow(anchor, count, width, height, borderWidth, sizePercent, labels);
+				return OverlayLayout.IconRow(anchor, count, width, height, borderWidth, sizePercent, labels, maxSize);
 			}
 
 			ZoomAnchor nearest = clamped.NearestAnchor();
-			int size = IconSize(height, sizePercent);
 			int margin = IconMargin(borderWidth);
+			int size = Math.Min(OverlayLayout.HeightCapped(IconSize(height, sizePercent), height, margin), maxSize);
 			int room = width - (2 * margin);
 			int capacity = (room < size) ? 0 : (room + IconGap) / (size + IconGap);
 			if ((count <= 0) || (capacity == 0))

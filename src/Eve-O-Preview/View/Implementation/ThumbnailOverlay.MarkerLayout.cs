@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using EveOPreview.Configuration;
@@ -65,10 +66,17 @@ namespace EveOPreview.View
 				}
 			}
 
+			int margin = OverlayLayout.IconMargin(key.BorderWidth);
+			int room = Math.Max(key.Overlay.Height - (2 * margin), OverlayLayout.DotBelow);
+			int textWanted = isk ? Math.Min(OverlayLayout.IconSize(key.Overlay.Height, key.IskSizePercent), room) : 0;
+			bool shared = isk && key.Markers && (key.Symbols > 0);
+			// With both painted the icons leave the text its smallest height, above or below them
+			int iconLimit = shared ? Math.Max(room - Math.Min(textWanted, OverlayLayout.IconMinHeight) - OverlayLayout.IconGap, OverlayLayout.DotBelow) : int.MaxValue;
+
 			bool free = this.MarkerRowIsFree;
 			bool liveFirst = false;
 			OverlayLayout.IconRowPlan Row(IReadOnlyList<Rectangle> keepOff) => OverlayLayout.IconRowLiveFirst(key.Symbols, key.LiveSymbols,
-				count => OverlayLayout.IconRow(key.Place, count, key.Overlay.Width, key.Overlay.Height, key.BorderWidth, key.SizePercent, keepOff),
+				count => OverlayLayout.IconRow(key.Place, count, key.Overlay.Width, key.Overlay.Height, key.BorderWidth, key.SizePercent, keepOff, iconLimit),
 				out liveFirst);
 
 			// A free row is placed first, the text keeps off it
@@ -77,16 +85,22 @@ namespace EveOPreview.View
 			if (isk)
 			{
 				List<Rectangle> keepOff = new List<Rectangle>(labels);
+				int textRoom = room;
 				if (freeRow.HasValue && key.Markers)
 				{
 					Rectangle bounds = OverlayLayout.IconRowBounds(freeRow.Value);
 					if (!bounds.IsEmpty)
 					{
 						keepOff.Add(bounds);
+						textRoom = Math.Max(bounds.Top - margin, key.Overlay.Height - margin - bounds.Bottom) - OverlayLayout.IconGap;
 					}
 				}
+				else if (shared)
+				{
+					textRoom = room - Row(labels).IconSize - OverlayLayout.IconGap;
+				}
 
-				Size size = MarkerIcon.MeasureText(key.Isk, OverlayLayout.IconSize(key.Overlay.Height, key.IskSizePercent));
+				Size size = OverlayLayout.FitIskText(textWanted, textRoom, key.Overlay.Width - (2 * margin), height => MarkerIcon.MeasureText(key.Isk, height));
 				box = OverlayLayout.IskText(size, key.Overlay.Width, key.Overlay.Height, key.BorderWidth, keepOff);
 			}
 

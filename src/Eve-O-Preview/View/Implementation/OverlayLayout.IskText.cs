@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 
@@ -30,6 +31,21 @@ namespace EveOPreview.View
 			}
 
 			return corners[0];
+		}
+
+		// The text's size at wanted px height, made smaller where it is taller than the room left for it (not under IconMinHeight for
+		// that) or wider than the preview between its margins
+		public static Size FitIskText(int wanted, int room, int maxWidth, Func<int, Size> measure)
+		{
+			int textHeight = Math.Min(wanted, Math.Max(room, IconMinHeight));
+			Size size = measure(textHeight);
+			while ((size.Width > maxWidth) && (textHeight > DotBelow))
+			{
+				textHeight = Math.Max(DotBelow, Math.Min(textHeight - 1, textHeight * maxWidth / size.Width));
+				size = measure(textHeight);
+			}
+
+			return size;
 		}
 
 		private static bool IsCovered(Rectangle spot, IReadOnlyList<Rectangle> labels)

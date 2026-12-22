@@ -240,6 +240,7 @@
         "MainForm.ContentTabControl.ProfileGeneralTabPage.PriorityBoostNextInCycleCheckBox.Search": "prewarm priority, next client priority",
         "MainForm.ContentTabControl.ProfileGeneralTabPage.CycleKeepStackOrderCheckBox.Search": "stack order, z-order, cycling order",
         "MainForm.ContentTabControl.ProfileGeneralTabPage.EveOPriorityHighCheckBox.Search": "eve-o priority, high priority, process priority",
+        "MainForm.ContentTabControl.ProfileGeneralTabPage.SwitchKeysWithHeldModifiersCheckBox.Search": "ctrl, shift, alt, hold, modifier",
         "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailOpacityTrackBar.Search": "transparency, transparent, alpha, opacity",
         "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailsWidthNumericEdit.Search": "size, width, dimensions, resolution",
         "MainForm.ContentTabControl.ThumbnailTabPage.PreventPreviewsCheckBox.Search": "blank, disable preview, privacy, overwrite preview, plain preview, do not display previews",

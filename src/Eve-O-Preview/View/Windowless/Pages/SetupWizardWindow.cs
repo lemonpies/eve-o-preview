@@ -152,6 +152,7 @@ namespace EveOPreview.View.Windowless.Pages
 			}
 
 			Canvas canvas = this.Canvas;
+			string focused = canvas.FocusedElement?.Name;
 			foreach (Element child in canvas.Root.Children.ToList())
 			{
 				canvas.Root.Remove(child);
@@ -165,6 +166,21 @@ namespace EveOPreview.View.Windowless.Pages
 			this.BindChrome();
 			this.StepShown?.Invoke(step);
 			canvas.LayOut();
+			if (focused != null)
+			{
+				this.KeepFocus(focused);
+			}
+		}
+
+		// The keyboard after a step is built again: on the control it was on, else on the step's way forward (Back on Step 1 is greyed, the
+		// last step has Finish for Next)
+		private void KeepFocus(string name)
+		{
+			Element next = new[] { NextButton, FinishButton, CloseButton }
+				.Select(key => this.Built.Elements.TryGetValue(key, out Element made) ? made : null)
+				.FirstOrDefault(e => e != null && e.IsLive);
+			Element same = this.Canvas.Find(name);
+			this.Canvas.FocusElement(same != null && same.Focusable && same.IsLive ? same : next);
 		}
 
 		/// <summary>

@@ -344,6 +344,11 @@ namespace EveOPreview.View.Windowless
 					context.Box(this.Bounds, BareRadius, fill, null);
 				}
 
+				if (disabled && this.DisabledInk.HasValue)
+				{
+					text = this.DisabledInk.Value;
+				}
+
 				if (this.Icon.HasValue)
 				{
 					float size = this.BareIconSize;

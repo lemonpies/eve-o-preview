@@ -101,6 +101,9 @@ namespace EveOPreview.View.Windowless
 
 		public override AccessibleRole Role => AccessibleRole.OutlineButton;
 
+		// Enter opens and closes the section, never the window's accept
+		internal override bool TakesEnter => true;
+
 		public override string Value => this.ValueText;
 
 		protected override ElementStates OwnStates => this._open ? ElementStates.Open : ElementStates.None;

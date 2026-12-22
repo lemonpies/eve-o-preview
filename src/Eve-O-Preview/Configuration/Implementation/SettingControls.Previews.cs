@@ -44,10 +44,10 @@ namespace EveOPreview.Configuration
 			RegisterPreviews("PreventPreviewImage", "btn.sm:c3b69e661e", null, c => c.PreventPreviewImage, null, "2c3cafa4db", "f2d02acad6");
 			RegisterPreviews("ThumbnailZoomAnchor", "cmb#1", d.ThumbnailZoomAnchor, c => c.ThumbnailZoomAnchor, (c, v) => c.ThumbnailZoomAnchor = (ZoomAnchor)v, "fd8e45bac7", searchWords: "ThumbnailTabPage.ZoomAnchorPicker");
 
-			// The Other settings dialog's three, found at the button that opens it
-			RegisterPreviews("ThumbnailRefreshPeriod", "btn.sm:2196381f16", d.ThumbnailRefreshPeriod, c => c.ThumbnailRefreshPeriod, (c, v) => c.ThumbnailRefreshPeriod = (int)v, "2196381f16");
-			RegisterPreviews("ThumbnailResizeTimeoutPeriod", "btn.sm:2196381f16", d.ThumbnailResizeTimeoutPeriod, c => c.ThumbnailResizeTimeoutPeriod, (c, v) => c.ThumbnailResizeTimeoutPeriod = (int)v, "2196381f16", searchable: false);
-			RegisterPreviews("EnableWineCompatibilityMode", "btn.sm:2196381f16", d.EnableWineCompatibilityMode, c => c.EnableWineCompatibilityMode, (c, v) => c.EnableWineCompatibilityMode = (bool)v, "2196381f16", searchable: false);
+			// The Other settings dialog's three, each named by its own row and found at the button that opens the dialog
+			RegisterPreviews("ThumbnailRefreshPeriod", "btn.sm:2196381f16", d.ThumbnailRefreshPeriod, c => c.ThumbnailRefreshPeriod, (c, v) => c.ThumbnailRefreshPeriod = (int)v, "c69e1cca49");
+			RegisterPreviews("ThumbnailResizeTimeoutPeriod", "btn.sm:2196381f16", d.ThumbnailResizeTimeoutPeriod, c => c.ThumbnailResizeTimeoutPeriod, (c, v) => c.ThumbnailResizeTimeoutPeriod = (int)v, "ba23834b57");
+			RegisterPreviews("EnableWineCompatibilityMode", "btn.sm:2196381f16", d.EnableWineCompatibilityMode, c => c.EnableWineCompatibilityMode, (c, v) => c.EnableWineCompatibilityMode = (bool)v, "84bea08c8a");
 
 			// Overlay components: each row's box, then its columns' settings under the row's name
 			RegisterPreviews("ShowThumbnailOverlays", "ck#11", d.ShowThumbnailOverlays, c => c.ShowThumbnailOverlays, (c, v) => c.ShowThumbnailOverlays = (bool)v, "c0a090d1b6", searchWords: "OverlayTabPage.ShowThumbnailOverlaysCheckBox");
@@ -97,7 +97,9 @@ namespace EveOPreview.Configuration
 						continue;
 					}
 
-					RegisterPreviews($"GameLog{r.Name}SymbolColor", list, r.SymbolColorOf(d), c => r.SymbolColorOf(c), (c, v) => r.SetSymbolColor(c, (Color)v), "6236cae17e", name);
+					// The page draws no symbol colour control: kept for the defaults and save checks, never a search hit
+					RegisterPreviews($"GameLog{r.Name}SymbolColor", list, r.SymbolColorOf(d), c => r.SymbolColorOf(c), (c, v) => r.SetSymbolColor(c, (Color)v), "6236cae17e", name,
+						searchable: false);
 				}
 
 				RegisterPreviews(SettingControls.StatusBleedKey(r.Name), list, r.BleedOf(d), c => r.BleedOf(c), (c, v) => r.SetBleed(c, (bool)v), "311524bb82", name);

@@ -152,6 +152,8 @@ namespace EveOPreview.View.Windowless.Pages
 		{
 			this.Tab = Math.Max(0, Math.Min(TabViews.Length - 1, tab));
 			ViewData view = CharactersPage.Data.View(TabViews[this.Tab]);
+			// The control with the keyboard goes with the old tab's view: the same one of the new view takes it, else its strip
+			Element focused = this.Canvas.FocusedElement;
 			this._wired.Clear();
 			this.States = this.Dialog.HostStates(new[] { view }, view.Name, this._texts, CharactersPage.DataName);
 			ButtonElement close = this.ButtonOf(CloseRow);
@@ -196,6 +198,12 @@ namespace EveOPreview.View.Windowless.Pages
 				default:
 					this.BindManual();
 					break;
+			}
+
+			if (focused != null)
+			{
+				Element again = focused is TabStripElement ? null : this.Canvas.Find(focused.Name);
+				this.Canvas.FocusElement(again != null && again.Focusable && again.IsLive ? again : tabs);
 			}
 		}
 

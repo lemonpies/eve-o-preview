@@ -35,7 +35,7 @@ namespace EveOPreview.Configuration
 			RegisterCharacters("DisableThumbnail", ColumnHit + "4", "1ab3bb000f", null, c => null, "CharactersTabPage.HidePreviewCheckBox");
 			RegisterCharacters("PerClientNoLoginSupport", ColumnHit + "5", "48f88e92e0", null, c => c.PerClientNoLoginSupport, null);
 
-			// The More settings window: Preview Mode, Custom Preview Settings, CPU Affinity, Custom Marker Settings
+			// The More settings window: Preview Mode, Custom Preview Settings, CPU Affinity, Saved Preview Positions, Custom Marker Settings
 			RegisterCharacters("PerClientPreventPreviews", MoreSettingsHit + "0", PreviewModeTitle, null, c => c.PerClientPreventPreviews, "CharactersTabPage.CharacterPreviewModePanel");
 			RegisterCharacters("PerClientPreventPreviewColor", MoreSettingsHit + "0:swatch@58337cb527", "58337cb527", PreviewModeTitle, c => c.PerClientPreventPreviewColor,
 				"CharactersTabPage.CharacterPlainColorCheckBox");
@@ -50,6 +50,7 @@ namespace EveOPreview.Configuration
 			RegisterCharacters("PerClientActiveClientHighlightColor", MoreSettingsHit + "1:cb.sm#1", "eeffa83765", CustomPreviewTitle, c => c.PerClientActiveClientHighlightColor,
 				"CharactersTabPage.CharacterHighlightColorCheckBox");
 			RegisterCharacters("PerClientCoreAffinity", MoreSettingsHit + "2", "47bfa5db6f", null, c => c.PerClientCoreAffinity, "CharactersTabPage.CharacterCoreMaskCheckBox");
+			RegisterCharacters("PerClientLayout", MoreSettingsHit + "3", "f2d420ca02", null, c => null, null);
 			RegisterCharacters("PerClientHideName", MoreSettingsHit + "4:cb.sm#0", "c0a090d1b6", MarkersTitle, c => c.PerClientHideName, "CharactersTabPage.ShowNameCheckBox");
 			RegisterCharacters("PerClientHideSystemName", MoreSettingsHit + "4:cb.sm#1", "cc5da38f01", MarkersTitle, c => c.PerClientHideSystemName, null);
 			RegisterCharacters("PerClientHideLabel", MoreSettingsHit + "4:cb.sm#2", "18d58f779f", MarkersTitle, c => c.PerClientHideLabel, null);

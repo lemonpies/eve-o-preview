@@ -537,11 +537,19 @@ namespace EveOPreview.View.Windowless.Pages
 			return node?.Descendants().FirstOrDefault(d => d.Text?.Key != null)?.Text.Key;
 		}
 
-		private static void SetNumber(NumberBoxElement box, decimal minimum, decimal maximum, decimal number)
+		private void SetNumber(NumberBoxElement box, decimal minimum, decimal maximum, decimal number)
 		{
+			// A number being typed stays as typed: another client's change fills the window again
+			string typed = ReferenceEquals(this.Canvas.FocusedElement, box) && box.TextValue != box.Value ? box.TextValue : null;
+			(int start, int length) = (box.Box.SelectionStart, box.Box.SelectionLength);
 			box.Minimum = minimum;
 			box.Maximum = Math.Max(minimum, maximum);
 			box.Number = Math.Max(box.Minimum, Math.Min(box.Maximum, number));
+			if (typed != null)
+			{
+				box.TextValue = typed;
+				box.Box.Select(start, length);
+			}
 		}
 
 		// ------------------------------------------------------------------ CPU Affinity (M9)
@@ -694,6 +702,8 @@ namespace EveOPreview.View.Windowless.Pages
 				if (remove != null)
 				{
 					remove.LookVariant = nameof(ButtonStyle.Bare);
+					// a running client's "×" looks as inactive as it is
+					remove.DisabledInk = Token.DisabledText;
 				}
 
 				this.Wire(remove, () => remove.Clicked += (sender, e) => this.Raise(() => this.RemovePlaceClicked?.Invoke(place)));

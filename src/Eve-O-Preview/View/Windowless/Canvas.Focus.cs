@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
+using System.Windows.Forms;
 
 namespace EveOPreview.View.Windowless
 {
@@ -22,6 +23,37 @@ namespace EveOPreview.View.Windowless
 		/// hidden controls never get the system focus
 		/// </summary>
 		internal bool TestWindowFocused { get; set; }
+
+		// A held Enter repeats its key-down (bit 30 of lParam: it was down before): it acts once, as a held Space does, so it never presses
+		// button after button
+		protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+		{
+			if ((keyData & Keys.KeyCode) == Keys.Enter && (msg.LParam.ToInt64() & (1L << 30)) != 0)
+			{
+				return true;
+			}
+
+			return base.ProcessCmdKey(ref msg, keyData);
+		}
+
+		/// <summary>
+		/// The keyboard comes here from a canvas left: a focused tab strip stays on the strip (this canvas draws the other tab), anything else
+		/// goes to fallback (the side menu); the focus's mark shows as it did there, and after an arrow key on a strip
+		/// </summary>
+		internal void TakeKeyboardFrom(Canvas left, Element fallback)
+		{
+			Element strip = left.FocusedElement is TabStripElement was ? this.Find(was.Name) as TabStripElement : null;
+			if (left.FocusVisible || (strip != null && left.PressingKey != Keys.None))
+			{
+				this.KeyboardUsed();
+			}
+			else
+			{
+				this.PointerUsed();
+			}
+
+			this.FocusElement(strip ?? fallback);
+		}
 
 		// The focused element's mark, after every element so nothing covers it (the browser draws an outline over its neighbours), kept inside
 		// every list it stands in (a list draws its focus on a row of its own). Only while the keyboard is in use (FocusVisible, the

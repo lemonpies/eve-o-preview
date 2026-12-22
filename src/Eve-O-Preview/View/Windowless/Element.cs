@@ -696,6 +696,9 @@ namespace EveOPreview.View.Windowless
 		/// </summary>
 		internal virtual (RectangleF Bounds, float Radius)? FocusTarget => null;
 
+		/// <summary>What a repaint of the element covers (logical px): its bounds, or more where its focus's mark goes round another box.</summary>
+		internal virtual RectangleF RepaintBounds => this.Bounds;
+
 		/// <summary>Whether Enter acts on the focused element rather than being the dialog's accept (a button, the side menu).</summary>
 		internal virtual bool TakesEnter => false;
 
