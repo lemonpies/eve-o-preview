@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
 
@@ -7,8 +8,9 @@ namespace EveOPreview.View.Windowless
 	{
 		// A name a row's cell holds in its own box (a text node of the class tx: 03's Character cell, 04's Members name) is as wide as the sample name
 		// the record draws, the layout never growing a sample text that cuts with "…"; a longer name takes the room up to the end of the box it stands in
-		// (the cell's name box, the Online badge beside it) before it is cut, as the table's own column would show it. A box that holds a part after the
-		// name (the "also in" tag) shares its room as the pass gave it
+		// (the cell's name box, the Online badge beside it) before it is cut, as the table's own column would show it. A tag after the name (03's
+		// "App": AddsTags) keeps its gap and moves to the name's new end; a box that holds another part after the name (04's "also in" tag) shares its
+		// room as the pass gave it
 		private void WidenNames()
 		{
 			foreach (Made made in this._made.Values)
@@ -22,12 +24,26 @@ namespace EveOPreview.View.Windowless
 					}
 
 					RectangleF bounds = label.Bounds;
-					bool shared = parent.Children.Any(other => !ReferenceEquals(other, label) && other.Visible && other.Bounds.Left >= bounds.Right - 0.5f
-						&& other.Bounds.Top < bounds.Bottom && other.Bounds.Bottom > bounds.Top);
-					float room = parent.Bounds.Right - inset - bounds.X;
-					if (!shared && room > bounds.Width)
+					List<Element> after = parent.Children.Where(other => !ReferenceEquals(other, label) && other.Visible && other.Bounds.Left >= bounds.Right - 0.5f
+						&& other.Bounds.Top < bounds.Bottom && other.Bounds.Bottom > bounds.Top).ToList();
+					if (after.Count > 0 && !this.AddsTags)
 					{
-						label.Bounds = new RectangleF(bounds.X, bounds.Y, room, bounds.Height);
+						continue;
+					}
+
+					float behind = after.Count == 0 ? 0f : after.Max(other => other.Bounds.Right) - bounds.Right;
+					float room = parent.Bounds.Right - inset - behind - bounds.X;
+					if (room <= bounds.Width)
+					{
+						continue;
+					}
+
+					label.Bounds = new RectangleF(bounds.X, bounds.Y, room, bounds.Height);
+					foreach (Element follower in after)
+					{
+						RectangleF at = follower.Bounds;
+						at.Offset(room - bounds.Width, 0f);
+						follower.MoveTo(at);
 					}
 				}
 			}

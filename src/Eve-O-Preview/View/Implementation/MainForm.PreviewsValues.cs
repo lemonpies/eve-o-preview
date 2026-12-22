@@ -349,13 +349,35 @@ namespace EveOPreview.View
 				if (ok)
 				{
 					(string family, FontStyle style, int size) = picker.Chosen;
-					chosen(new Font(family, size, style, GraphicsUnit.Point));
+					using FontFamily picked = new FontFamily(family);
+					chosen(new Font(family, size, MainForm.StyleOf(picked.IsStyleAvailable, style), GraphicsUnit.Point));
 				}
 				else
 				{
 					this.ShowPreviewsValues();
 				}
 			}
+		}
+
+		// The style where the family has a face for its bold and italic, else the first face it has: new Font throws for a face it lacks
+		// (an italic-only family has no bold)
+		internal static FontStyle StyleOf(Func<FontStyle, bool> has, FontStyle style)
+		{
+			const FontStyle FaceBits = FontStyle.Bold | FontStyle.Italic;
+			if (has(style & FaceBits))
+			{
+				return style;
+			}
+
+			foreach (FontStyle face in new[] { FontStyle.Regular, FontStyle.Bold, FontStyle.Italic, FaceBits })
+			{
+				if (has(face))
+				{
+					return face | (style & ~FaceBits);
+				}
+			}
+
+			return style;
 		}
 
 		// A font picked in the open Overlay font window, shown on its overlay row (Tab 1 and the wizard's Step 5) and raising nothing: its name

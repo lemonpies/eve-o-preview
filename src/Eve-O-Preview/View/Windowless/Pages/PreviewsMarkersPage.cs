@@ -103,42 +103,9 @@ namespace EveOPreview.View.Windowless.Pages
 		internal void SetStatuses(IReadOnlyList<StatusEntry> entries, string selected = null)
 		{
 			this._entries = entries.ToList();
-			// The rows are made again, so a row's box or tile that had the keyboard focus (a Space on it is the edit that brought the rows
-			// here) loses it with its row: the same part of the row of the same status takes it again, so the next Tab goes on from there
-			(string Row, int Part)? focused = this.FocusedRowPart();
-			this.Quietly(() =>
-			{
-				foreach (ListRowElement row in this._list.Rows.ToList())
-				{
-					this._list.Remove(row);
-				}
-
-				for (int i = 0; i < this._entries.Count; i++)
-				{
-					this._list.Add(this.MakeRow(i));
-				}
-
-				this._list.LayoutRows();
-				this._list.SelectedIndex = this._entries.FindIndex(e => e.NameRow == selected);
-			});
-
-			if (focused is (string rowName, int part))
-			{
-				Element again = this._list.Rows.FirstOrDefault(row => row.Name == rowName)?.Descendants().ElementAtOrDefault(part);
-				if (again != null)
-				{
-					this.Canvas.FocusElement(again);
-				}
-			}
-		}
-
-		// The row (by its name, which a status keeps) and the place among the row's elements of the element with the keyboard focus, or null
-		// when no row's element has it
-		private (string Row, int Part)? FocusedRowPart()
-		{
-			Element focused = this.Canvas.FocusedElement;
-			ListRowElement row = focused == null ? null : this._list.Rows.FirstOrDefault(r => r.Descendants().Contains(focused));
-			return row == null ? null : (row.Name, row.Descendants().ToList().IndexOf(focused));
+			// The rows are made again in place: the scroll, the selection and a box's keyboard focus stay (ListBoxElement.Refill)
+			this.Quietly(() => this._list.Refill(Enumerable.Range(0, this._entries.Count).Select(i => (ListRowElement)this.MakeRow(i)).ToList(),
+				this._entries.FindIndex(e => e.NameRow == selected)));
 		}
 
 		/// <summary>

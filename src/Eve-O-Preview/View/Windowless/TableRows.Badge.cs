@@ -14,6 +14,12 @@ namespace EveOPreview.View.Windowless
 		// (an application window's "App") no record draws on a selected or offline row comes from a row that does
 		private Template WithOwnBadge(Template drawn, IReadOnlyList<string> wanted, ViewData shown)
 		{
+			// an offline member in other groups, selected: the selected row that draws its tag, with its own badge
+			if (drawn.Kind == RowKind.Selected)
+			{
+				drawn = this.SelectedDrawingTags(wanted, shown) ?? drawn;
+			}
+
 			List<string> missing = wanted.Where(w => !drawn.Draws.Contains(w)).ToList();
 			if (missing.Count == 0 || drawn.Kind == RowKind.Band || drawn.Kind == RowKind.Forgotten)
 			{
@@ -28,6 +34,15 @@ namespace EveOPreview.View.Windowless
 				: missing.Select(m => others.FirstOrDefault(t => t.Row.Descendants().Any(d => d.Text?.Key == m && PageFromData.HasClass(d, "prog-tag")))).FirstOrDefault(t => t != null)?.Row;
 			return badge == null && tagRow == null ? drawn
 				: new Template { Kind = drawn.Kind, Signature = drawn.Signature, View = drawn.View, Row = drawn.Row, Draws = drawn.Draws, Badge = badge, TagRow = tagRow };
+		}
+
+		// The selected row that draws every wanted status that is no status badge, or null when there is no such status or row
+		private Template SelectedDrawingTags(IReadOnlyList<string> wanted, ViewData shown)
+		{
+			string signature = TableRows.Signature(this.ColumnsIn(shown));
+			List<Template> columns = this.StatusTemplates().Where(t => t.Signature == signature).ToList();
+			List<string> tags = wanted.Where(w => !columns.SelectMany(t => t.Row.Descendants()).Any(d => d.Text?.Key == w && PageFromData.HasClass(d, "sbadge"))).ToList();
+			return tags.Count == 0 ? null : columns.FirstOrDefault(t => t.Kind == RowKind.Selected && tags.All(t.Draws.Contains));
 		}
 
 		// A row copy given the parts its template borrows from other rows

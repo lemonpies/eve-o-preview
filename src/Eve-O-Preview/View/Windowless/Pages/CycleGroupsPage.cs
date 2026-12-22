@@ -423,7 +423,7 @@ namespace EveOPreview.View.Windowless.Pages
 			this.NameFixedControls();
 
 			// Add to group: the rows a search or Hide already in group leaves (B55, B56); a row's + adds (B52), a member's row has no button
-			this._searchTextField.ValueChanged += (sender, e) => this.ShowSources();
+			this._searchTextField.ValueChanged += (sender, e) => this.ShowSources(true);
 			this._hideMembersCheckBox.CheckedChanged += (sender, e) =>
 			{
 				if (!this._quiet && this._hideMembersCheckBox.Enabled)
@@ -488,21 +488,8 @@ namespace EveOPreview.View.Windowless.Pages
 		private void ShowGroups(int selectedIndex)
 		{
 			this._groupKeys = this.Entries.Select((entry, index) => index.ToString(System.Globalization.CultureInfo.InvariantCulture)).ToList();
-			this.Quietly(() =>
-			{
-				foreach (ListRowElement row in this._groupsList.Rows.ToList())
-				{
-					this._groupsList.Remove(row);
-				}
-
-				for (int i = 0; i < this.Entries.Count; i++)
-				{
-					this._groupsList.Add(this.MakeGroupRow(i));
-				}
-
-				this._groupsList.LayoutRows();
-				this._groupsList.SelectedIndex = selectedIndex >= 0 && selectedIndex < this.Entries.Count ? selectedIndex : -1;
-			});
+			this.Quietly(() => this._groupsList.Refill(Enumerable.Range(0, this.Entries.Count).Select(i => (ListRowElement)this.MakeGroupRow(i)).ToList(),
+				selectedIndex >= 0 && selectedIndex < this.Entries.Count ? selectedIndex : -1));
 		}
 
 		private TemplateRowElement MakeGroupRow(int index)
@@ -743,7 +730,8 @@ namespace EveOPreview.View.Windowless.Pages
 				// the name shown from the row's first layout (WireMemberRows keeps it)
 				NameText = member.Name,
 				Offline = !member.Online,
-				Statuses = new[] { member.Application ? CycleGroupsPage.AppPillRow : null, this.OtherGroupsOf(member.Title).Count > 0 ? CycleGroupsPage.AlsoInRow : null }
+				// an offline EVE member names its state, so a selected row shows Offline too (an App row keeps its pill, never a state)
+				Statuses = new[] { member.Application ? CycleGroupsPage.AppPillRow : member.Online ? null : CharactersPage.OfflineRow, this.OtherGroupsOf(member.Title).Count > 0 ? CycleGroupsPage.AlsoInRow : null }
 					.Where(s => s != null).ToList(),
 			}));
 			this.Canvas.FlushLayout();
@@ -818,55 +806,6 @@ namespace EveOPreview.View.Windowless.Pages
 			{
 				button.Clicked += (sender, e) => act();
 			}
-		}
-
-		// Add to group (B51-B59): the EVE characters, then the other applications, each A to Z, members and others mixed; the search keeps
-		// the rows whose name holds its text, Hide already in group the others; each section's header counts the rows it shows
-		private void ShowSources()
-		{
-			if (this.Entries == null)
-			{
-				return;
-			}
-
-			CycleGroupEntry selected = this.Selected;
-			HashSet<string> members = new HashSet<string>(selected?.Members ?? Array.Empty<string>(), StringComparer.Ordinal);
-			string query = (this._searchTextField.TextValue ?? string.Empty).Trim();
-			bool hide = this._hideMembersCheckBox.Checked;
-			List<(string Key, TemplateRowElement Row)> rows = new List<(string Key, TemplateRowElement Row)>();
-			foreach (bool applications in new[] { false, true })
-			{
-				List<CycleGroupClient> shown = this._clients.Values.Where(c => c.Application == applications)
-					.Where(c => query.Length == 0 || c.Name.IndexOf(query, StringComparison.CurrentCultureIgnoreCase) >= 0)
-					.Where(c => !hide || !members.Contains(c.Title))
-					.OrderBy(c => c.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
-				string section = applications ? CycleGroupsPage.ApplicationsRow : CycleGroupsPage.CharactersRow;
-				rows.Add(("section:" + section, this.MakeSectionRow(section, shown.Count)));
-				for (int i = 0; i < shown.Count; i++)
-				{
-					rows.Add((shown[i].Title, this.MakeSourceRow(shown[i], i, members.Contains(shown[i].Title), selected != null)));
-				}
-			}
-
-			this._sourceKeys = rows.Select(r => r.Key).ToList();
-			this.Quietly(() =>
-			{
-				// the record's scroll gutter while a group is selected and a row besides the two section headers is shown (the members excerpts 3,
-				// 4 and 6); none with no group, as the shared sheet's excerpt-1 draws its rows the list's whole width, nor with no character or
-				// application row (item 85, E2); a list that scrolls shows its bar either way
-				this._sourcesList.DrawnGutter = selected != null && rows.Count > 2;
-				foreach (ListRowElement row in this._sourcesList.Rows.ToList())
-				{
-					this._sourcesList.Remove(row);
-				}
-
-				foreach ((string _, TemplateRowElement row) in rows)
-				{
-					this._sourcesList.Add(row);
-				}
-
-				this._sourcesList.LayoutRows();
-			});
 		}
 
 		// A section header: one label, its title and the count of the rows it shows ("EVE Characters: {0}", "Other applications: {0}"); a

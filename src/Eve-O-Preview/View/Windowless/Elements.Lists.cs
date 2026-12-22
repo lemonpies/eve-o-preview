@@ -169,6 +169,42 @@ namespace EveOPreview.View.Windowless
 			return row;
 		}
 
+		/// <summary>
+		/// Makes the rows again where the player is: the scroll stays (clamped to the new rows; fromTop: at the top), and the keyboard focus
+		/// goes to the same part of the row of the same name. The row at selected is selected, and scrolled into view only when it is another
+		/// one than before (by its accessible name) or the selected one stood wholly in view
+		/// </summary>
+		internal void Refill(IReadOnlyList<ListRowElement> rows, int selected, bool fromTop = false)
+		{
+			float scroll = fromTop ? 0f : this.Scroll;
+			ListRowElement was = this._selected >= 0 && this._selected < this.Rows.Count ? this.Rows[this._selected] : null;
+			bool inView = was != null && was.Bounds.Top >= this.InnerTop - ScrollSlack && was.Bounds.Bottom <= this.InnerTop + this.InnerHeight + ScrollSlack;
+			Element focused = this.Canvas?.FocusedElement;
+			ListRowElement holder = focused == null ? null : this.Rows.FirstOrDefault(r => r.Descendants().Contains(focused));
+			int part = holder?.Descendants().ToList().IndexOf(focused) ?? -1;
+
+			foreach (ListRowElement row in this.Rows.ToList())
+			{
+				this.Remove(row);
+			}
+
+			foreach (ListRowElement row in rows)
+			{
+				this.Add(row);
+			}
+
+			this.Scroll = scroll;
+			this.LayoutRows();
+			bool another = selected >= 0 && selected < rows.Count && rows[selected].AccessibleNameText != was?.AccessibleNameText;
+			this.Select(selected, another || inView);
+
+			Element again = holder == null ? null : this.Rows.FirstOrDefault(r => r.Name == holder.Name)?.Descendants().ElementAtOrDefault(part);
+			if (again != null)
+			{
+				this.Canvas.FocusElement(again);
+			}
+		}
+
 		/// <summary>Puts every row in its place (after rows were added, moved, or the list's bounds changed).</summary>
 		public void LayoutRows()
 		{
