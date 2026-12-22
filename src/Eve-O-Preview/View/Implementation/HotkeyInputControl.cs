@@ -28,10 +28,6 @@ namespace EveOPreview.View
 		private Keys _hotkey = Keys.None;
 		private bool _suppressChangeEvent;
 		private bool _capturing;
-		// The whole instruction, which does not fit in the box as its empty text. One ToolTip per form holds the
-		// tooltips of all its boxes, found when the box is in a form
-		private ToolTip _inputHint;
-		private bool _hintShown = true;
 		private static string MouseRefused
 		{
 			get { return LocalizationExtensions.GetString("MainForm.HotkeyInputControl.MouseRefused", "Left and right buttons can't be hotkeys"); }
@@ -60,7 +56,6 @@ namespace EveOPreview.View
 		public void RefreshText()
 		{
 			this.Text = FormatHotkey(this._hotkey);
-			this.ApplyHint();
 		}
 
 		/// <summary>
@@ -84,104 +79,13 @@ namespace EveOPreview.View
 			return (ModifierKeysSource() & Keys.KeyCode) == Keys.LWin;
 		}
 
-		/// <summary>The ToolTip of the form the box is in, which holds the tooltips of all the form's boxes; null before the box is in a form.</summary>
-		internal ToolTip SharedToolTip => this._inputHint;
-
-		/// <summary>The tooltip text of the box.</summary>
-		public string HintText
-		{
-			get
-			{
-				return HotkeyInputControl.IsPlainMouse(this._hotkey) ? PlainMouseHintText + "\n" + InputHintText : InputHintText;
-			}
-		}
-
-		// A mouse button or the wheel with none of Ctrl, Shift and Alt: the mouse hook takes it in every program while the hotkeys are
-		// active, also with no EVE client running, unless ContextualDisable turns them off outside EVE (default off by design). The
-		// box's hint says so while it holds one
-		internal static bool IsPlainMouse(Keys hotkey)
-		{
-			return ((hotkey & Keys.Modifiers) == Keys.None) && HotkeyText.IsMouseHotkey(hotkey & Keys.KeyCode);
-		}
-
-		private const string PlainMouseHintEnglish = "Without Ctrl, Shift or Alt this button or wheel is taken in every program, not only in EVE (a bound \"back\" button no longer works in your browser). To let it through outside EVE, turn on \"{0}\"";
-
-		private static string PlainMouseHintText
-		{
-			get
-			{
-				string setting = LocalizationExtensions.GetString("MainForm.ContentTabControl.ProfileGeneralTabPage.ContextualDisableCheckBox",
-					"Hotkeys are disabled when using other application than Eve and Eve-O-Preview");
-				return LocalizationExtensions.Format(LocalizationExtensions.GetString("MainForm.HotkeyInputControl.PlainMouseHint", PlainMouseHintEnglish),
-					PlainMouseHintEnglish, setting);
-			}
-		}
-
-		// The box joins its form's one ToolTip as soon as it is inside a form; a box outside any form has no tooltip yet
-		private void ApplyHint()
-		{
-			Form form = this.FindForm();
-			if (form == null)
-			{
-				return;
-			}
-
-			ToolTip tip = FormToolTips.For(form);
-			if (!ReferenceEquals(tip, this._inputHint))
-			{
-				this._inputHint?.SetToolTip(this, null);
-				this._inputHint = tip;
-			}
-
-			// A box behind a windowless engine's drawn face has no tooltip (README section 6: no tooltips)
-			tip.SetToolTip(this, this.HintShown ? this.HintText : null);
-		}
-
-		/// <summary>Whether the box shows its tooltip (false for the windowless engine's key box: README section 6, no tooltips).</summary>
-		internal bool HintShown
-		{
-			get => this._hintShown;
-			set
-			{
-				this._hintShown = value;
-				this.ApplyHint();
-			}
-		}
-
-		protected override void OnParentChanged(EventArgs e)
-		{
-			base.OnParentChanged(e);
-			this.ApplyHint();
-		}
-
-		protected override void OnHandleCreated(EventArgs e)
-		{
-			base.OnHandleCreated(e);
-			this.ApplyHint();
-		}
-
-		// A parent that joins a form later passes this on to its children
-		protected override void OnBindingContextChanged(EventArgs e)
-		{
-			base.OnBindingContextChanged(e);
-			this.ApplyHint();
-		}
-
-		private static string InputHintText
-		{
-			get { return LocalizationExtensions.GetString("MainForm.HotkeyInputControl.Hint", "Click, then a key, mouse button or wheel — Backspace clears"); }
-		}
-
 		protected override void Dispose(bool disposing)
 		{
 			if (disposing)
 			{
 				// Release any active capture so a disposed box never leaves EVE-O's hotkeys held
 				this.SetCapturing(false);
-				// The form's ToolTip outlives the box
-				this._inputHint?.SetToolTip(this, null);
 				this._captureTimer?.Dispose();
-				this._progressTimer?.Dispose();
 			}
 
 			base.Dispose(disposing);
@@ -210,8 +114,6 @@ namespace EveOPreview.View
 
 				_hotkey = value;
 				this.Text = FormatHotkey(value);
-				// The hint changes with a plain mouse button or wheel (IsPlainMouse)
-				this.ApplyHint();
 				if (!this._suppressChangeEvent)
 				{
 					this.HotkeyChanged?.Invoke(this, EventArgs.Empty);
@@ -362,7 +264,7 @@ namespace EveOPreview.View
 
 		private void SetCapturing(bool capturing)
 		{
-			// The look of the capturing state (HotkeyInputControl.CaptureState.cs) follows the capture, also when the hook's state is unchanged
+			// The capturing state (HotkeyInputControl.CaptureState.cs) follows the capture, also when the hook's state is unchanged
 			this.ShowCaptureState(capturing);
 			if (this._capturing == capturing)
 			{
@@ -475,7 +377,6 @@ namespace EveOPreview.View
 			}
 
 			base.WndProc(ref m);
-			this.PaintCaptureStateOver(ref m);
 		}
 
 		private void HandleWheel(Keys wheel)

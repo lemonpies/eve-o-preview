@@ -24,8 +24,11 @@ namespace EveOPreview.Configuration.Implementation
 		// A reparse point (a symbolic link) is not followed by the scans of the other Profiles folders
 		internal static bool IsReparsePoint(string path)
 		{
-			return (File.GetAttributes(path) & FileAttributes.ReparsePoint) != 0;
+			return (ConfigurationStorage.ReadAttributes(path) & FileAttributes.ReparsePoint) != 0;
 		}
+
+		// Test seam: a test says a plain file is a link, so it needs no privilege to create one
+		internal static Func<string, FileAttributes> ReadAttributes { get; set; } = File.GetAttributes;
 
 		#region A profile file that can't be read now
 		// Test seam: the wait before a save held by a lock asks again

@@ -175,23 +175,6 @@ namespace EveOPreview.View
 			// The window and the canvases in it (MainForm.ThemingHandles.cs)
 			int handles = MainForm.RemakeHandles(this);
 			this.RestoreWindowPlacement(loc, sz, minimized, preserveAutomatic: true);
-			if (MainForm.NeedsDarkThemeFallback())
-			{
-				if (this.IsEffectiveDarkTheme())
-				{
-					this.ApplyDarkFallbackTheme(this);
-				}
-				else
-				{
-					// The reset takes the dark fallback's colours off the shell too; a window opened in the light theme has the shell in the
-					// palette
-					this.ApplyLightFallbackTheme(this);
-					this.ApplyV6ShellStyle();
-				}
-			}
-
-			// The shell's buttons and those of the page in front draw in the new colour mode (MainForm.ThemingButtons.cs)
-			MainForm.RenewButtonLooks(this);
 			this.ResumeLayout(true);
 			if (focused != null && !front.IsDisposed)
 			{

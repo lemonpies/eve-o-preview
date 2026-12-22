@@ -30,6 +30,19 @@ namespace EveOPreview.Presenters
 			if (loadFile)
 			{
 				this._configurationStorage.Load();
+			}
+
+			string language = !string.IsNullOrEmpty(this._configuration.Language) ? this._configuration.Language : "en-US";
+			if (!string.Equals(language, this._lastLoadedLanguage, StringComparison.OrdinalIgnoreCase))
+			{
+				LocalizationExtensions.SetLanguage(language);
+				this.View.InitializeLanguageControls();
+				this._lastLoadedLanguage = language;
+			}
+
+			// After the language is set, so the notice is in the profile's language
+			if (loadFile)
+			{
 				if (this._configurationStorage.ActiveProfileCorruptedAtStart)
 				{
 					this.View.ShowNotice(MainFormPresenter.ProfileHotkeyText("ProfileCorrupted", "Could not load profile \"{0}\". Moved to .bad and started with defaults.", this._configurationStorage.ActiveProfileName));
@@ -38,15 +51,6 @@ namespace EveOPreview.Presenters
 				{
 					this.View.ShowNotice(MainFormPresenter.ProfileHotkeyText("ProfileUnreadable", "Profile \"{0}\" couldn't be read; using defaults until restart.", this._configurationStorage.ActiveProfileName));
 				}
-			}
-
-
-			string language = !string.IsNullOrEmpty(this._configuration.Language) ? this._configuration.Language : "en-US";
-			if (!string.Equals(language, this._lastLoadedLanguage, StringComparison.OrdinalIgnoreCase))
-			{
-				LocalizationExtensions.SetLanguage(language);
-				this.View.InitializeLanguageControls();
-				this._lastLoadedLanguage = language;
 			}
 
 			this.View.Language = this._configuration.Language;
