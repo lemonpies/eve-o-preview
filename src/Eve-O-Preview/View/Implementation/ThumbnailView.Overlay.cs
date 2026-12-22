@@ -269,9 +269,10 @@ namespace EveOPreview.View
 
 		private void ShowMarkersOf(IReadOnlyList<GameLogMarker> markers)
 		{
+			this.NoteRefusedSymbols(markers);
 			MarkerStyle style = this.MarkerStyleNow();
 			this._shownMarkerStyle = style;
-			this._overlay.SetMarkers(this.FocusMarkers.Take(this.WithoutRefused(markers), this.IsFrontClient), style);
+			this._overlay.SetMarkers(this.FocusMarkers.Take(markers, this.IsFrontClient), style);
 		}
 
 		// When the game log last handed its list, on the overlay's clock, and the style the overlay was last given. The game log hands a list
@@ -310,36 +311,29 @@ namespace EveOPreview.View
 			this.ShowMarkersOf(aged);
 		}
 
-		// What the game log handed this preview before the character's own refusals took anything out, and the system name the same way.
-		// The refusals are the character's settings (IThumbnailConfiguration.IsMarkerRefused, IsSystemNameShown) and are asked again at
-		// each refresh, so an edit shows at once and not at the hub's next hand-over. They only take away what the profile's boxes let
-		// through: the hub has already left out every marker whose box is off
+		// What the game log handed this preview, and the system name the same way. The character's own refusals are the character's
+		// settings (IThumbnailConfiguration.IsMarkerRefused, IsSystemNameShown) and are asked again at each refresh, so an edit shows
+		// at once and not at the hub's next hand-over. A refused Status Symbol is a look only: the marker stays, with its bleed and
+		// what the preview remembers of it (GameLogFocusMarkers), and its symbol isn't drawn
 		private IReadOnlyList<GameLogMarker> _hubMarkers;
 		private readonly HashSet<GameLogMarkerKind> _refusedKinds = new HashSet<GameLogMarkerKind>();
 		private string _hubSystem = string.Empty;
 
-		private IReadOnlyList<GameLogMarker> WithoutRefused(IReadOnlyList<GameLogMarker> markers)
+		private void NoteRefusedSymbols(IReadOnlyList<GameLogMarker> markers)
 		{
 			this._refusedKinds.Clear();
-			if ((markers == null) || (markers.Count == 0))
+			if (markers == null)
 			{
-				return markers;
+				return;
 			}
 
-			List<GameLogMarker> kept = new List<GameLogMarker>(markers.Count);
 			foreach (GameLogMarker marker in markers)
 			{
 				if (this.IsRefused(marker.Kind))
 				{
 					this._refusedKinds.Add(marker.Kind);
 				}
-				else
-				{
-					kept.Add(marker);
-				}
 			}
-
-			return kept;
 		}
 
 		private bool IsRefused(GameLogMarkerKind kind)
@@ -407,9 +401,15 @@ namespace EveOPreview.View
 		private MarkerStyle MarkerStyleNow()
 		{
 			this._bleedRefused ??= this.IsBleedRefusedHere;
+			ulong refusedSymbols = 0;
+			foreach (GameLogMarkerKind kind in this._refusedKinds)
+			{
+				refusedSymbols |= MarkerStyle.SymbolBit(kind);
+			}
+
 			return new MarkerStyle(this.GameLogIconPlace, this._config.GameLogIconSizePercent, this._statusLooks.For(this._config, this._bleedRefused),
 				ThumbnailLimits.SymbolCapOf(this._config.GameLogLimitSimultaneousSymbols, this._config.GameLogMaxSimultaneousSymbols),
-				this._config.GameLogStatusSymbolPulse);
+				this._config.GameLogStatusSymbolPulse, refusedSymbols);
 		}
 
 		// The character's own refused bleeds take theirs away; the Decloaked status bleeds through the Decloak effect

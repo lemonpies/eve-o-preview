@@ -31,6 +31,10 @@ namespace EveOPreview.UI.Hotkeys
 		private readonly IClock _clock;
 		private volatile bool _disposed;
 		private int _periodBegun;
+		private readonly bool _pollThread;
+		// Pause and Resume, and where a paused poller waits
+		private readonly object _pauseLock = new object();
+		private bool _paused;
 		// The looks at the buttons come from the poller thread and the UI thread (a key's check, a wait): each look reads the
 		// buttons and the clock and updates the two fields below under this lock, so the looks are ordered and a look read
 		// before a later one never lands after it
@@ -56,25 +60,81 @@ namespace EveOPreview.UI.Hotkeys
 		public MouseReleaseGate(IClock clock, bool pollThread)
 		{
 			this._clock = clock;
+			this._pollThread = pollThread;
 
 			if (pollThread)
 			{
-				// 1 ms timer precision so the poller and delays really run at ~1 ms (default tick is 15.6 ms). Kept for
-				// the life of the process: the timers and delays of the other parts (the stack timer, the prewarm polls,
-				// the hotkey hold) are tuned to it. Ended once, by Dispose or by the poller ending, which only a test does
-				this._periodBegun = 1;
-				WinmmNativeMethods.timeBeginPeriod(1);
+				this.BeginPeriod();
 
 				var poller = new Thread(this.Poll) { IsBackground = true, Name = "MouseReleaseGate" };
 				poller.Start();
 			}
 		}
 
+		public bool IsPaused
+		{
+			get
+			{
+				lock (this._pauseLock)
+				{
+					return this._paused;
+				}
+			}
+		}
+
+		// Parks the poller and gives the timer period back, while there is no client to switch (ThumbnailManager.IdleTimers.cs).
+		// A key's check and a wait still take their own looks
+		public void Pause()
+		{
+			lock (this._pauseLock)
+			{
+				if (this._paused || this._disposed)
+				{
+					return;
+				}
+
+				this._paused = true;
+				this.EndPeriod();
+			}
+		}
+
+		public void Resume()
+		{
+			lock (this._pauseLock)
+			{
+				if (!this._paused || this._disposed)
+				{
+					return;
+				}
+
+				this._paused = false;
+				if (this._pollThread)
+				{
+					this.BeginPeriod();
+				}
+				Monitor.PulseAll(this._pauseLock);
+			}
+		}
+
 		// Ends the poller and gives the timer period back
 		public void Dispose()
 		{
-			this._disposed = true;
-			this.EndPeriod();
+			lock (this._pauseLock)
+			{
+				this._disposed = true;
+				this.EndPeriod();
+				Monitor.PulseAll(this._pauseLock);
+			}
+		}
+
+		// 1 ms timer precision so the poller and delays really run at ~1 ms (default tick is 15.6 ms). Kept while not paused:
+		// the timers and delays of the other parts (the stack timer, the prewarm polls, the hotkey hold) are tuned to it
+		private void BeginPeriod()
+		{
+			if (Interlocked.Exchange(ref this._periodBegun, 1) == 0)
+			{
+				WinmmNativeMethods.timeBeginPeriod(1);
+			}
 		}
 
 		private void EndPeriod()
@@ -123,6 +183,18 @@ namespace EveOPreview.UI.Hotkeys
 			{
 				while (!this._disposed)
 				{
+					lock (this._pauseLock)
+					{
+						while (this._paused && !this._disposed)
+						{
+							Monitor.Wait(this._pauseLock);
+						}
+					}
+					if (this._disposed)
+					{
+						break;
+					}
+
 					this.PollOnce();
 					this._clock.Sleep(POLL_MS);
 				}
