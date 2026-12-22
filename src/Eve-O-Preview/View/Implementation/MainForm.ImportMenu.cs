@@ -36,7 +36,7 @@ namespace EveOPreview.View
 			using (OpenFileDialog dialog = new OpenFileDialog())
 			{
 				dialog.Title = this.TabText("ProfilesTabPage", "ImportTitle", "Import Configuration");
-				dialog.Filter = "EVE-O Preview config (*.json)|*.json|EVE-X-Preview (*.json)|EVE-X-Preview.json|EVE MultiPreview (*.json)|EVE MultiPreview.json|EVE-APM Preview (*.ini)|*.ini|All files (*.*)|*.*";
+				dialog.Filter = ProfilesPage.Row("f7d2eb5103", LocalizationExtensions.CurrentLanguage);
 				dialog.CheckFileExists = true;
 				return (this.ShowCommonDialog(dialog, owner) == DialogResult.OK) ? dialog.FileName : null;
 			}

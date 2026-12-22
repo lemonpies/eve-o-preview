@@ -176,6 +176,7 @@ namespace EveOPreview.View
 			if ((this._intelButtonWindow != null) && (this._intelButtonShown != null))
 			{
 				this.PlaceFloatingButton(this._intelButtonWindow, this._intelButtonShown, centre, 0);
+				this._intelButtonWindow.RaiseAboveWindow();
 			}
 		}
 

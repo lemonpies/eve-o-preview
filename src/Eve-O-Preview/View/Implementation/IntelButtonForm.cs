@@ -163,11 +163,15 @@ namespace EveOPreview.View
 
 		protected override bool ShowWithoutActivation => true;
 
+		// How many times a raise was asked for; the tests, which show nothing, read it
+		internal int RaiseCount { get; private set; }
+
 		// Brings the floating button to the top of the topmost z-order band without taking the foreground: clicking Reset positions
-		// (or returning to the Intel page) on a topmost settings window leaves the settings window above an already-shown button,
+		// (or the settings window being activated again, or the slot being shown) on a topmost settings window leaves the settings window above an already-shown button,
 		// hiding the button behind its spawn slot
 		internal void RaiseAboveWindow()
 		{
+			this.RaiseCount++;
 			if (this.Visible)
 			{
 				ThumbnailView.SetTopMostWithoutActivation(this, true);

@@ -1373,6 +1373,7 @@
         "Windowless.t.d7760e123b": "Neutralizer",
         "Windowless.t.1d7fc8967e": "{1/}Neutralizer",
         "Windowless.t.cc2a60b906": "{1/}Nosferatu",
+        "Windowless.t.e22bb5c6da": "Default (AppData)",
         "Windowless.t.f543bf507a": "Fleet+Chat invites"
     },
     "zh-CN": {
@@ -2654,6 +2655,7 @@
         "Windowless.t.d7760e123b": "能量中和器",
         "Windowless.t.1d7fc8967e": "{1/}能量中和器",
         "Windowless.t.cc2a60b906": "{1/}掠能器",
+        "Windowless.t.e22bb5c6da": "默认（AppData）",
         "Windowless.t.f543bf507a": "舰队+聊天邀请"
     },
     "de-DE": {
@@ -3935,6 +3937,7 @@
         "Windowless.t.d7760e123b": "Energieneutralisierer",
         "Windowless.t.1d7fc8967e": "{1/}Energieneutralisierer",
         "Windowless.t.cc2a60b906": "{1/}Nosferatu",
+        "Windowless.t.e22bb5c6da": "Standard (AppData)",
         "Windowless.t.f543bf507a": "Flotte+Chat-Einladungen"
     },
     "es-ES": {
@@ -5216,6 +5219,7 @@
         "Windowless.t.d7760e123b": "Neutralizador",
         "Windowless.t.1d7fc8967e": "{1/}Neutralizador",
         "Windowless.t.cc2a60b906": "{1/}Nosferatu",
+        "Windowless.t.e22bb5c6da": "Predeterminado (AppData)",
         "Windowless.t.f543bf507a": "Invitaciones de flota+chat"
     },
     "fr-FR": {
@@ -6497,6 +6501,7 @@
         "Windowless.t.d7760e123b": "Neutraliseur",
         "Windowless.t.1d7fc8967e": "{1/}Neutraliseur",
         "Windowless.t.cc2a60b906": "{1/}Nosferatu",
+        "Windowless.t.e22bb5c6da": "Par défaut (AppData)",
         "Windowless.t.f543bf507a": "Invitations flotte+chat"
     },
     "ru-RU": {
@@ -7778,6 +7783,7 @@
         "Windowless.t.d7760e123b": "Нейтрализатор",
         "Windowless.t.1d7fc8967e": "{1/}Нейтрализатор",
         "Windowless.t.cc2a60b906": "{1/}Nosferatu",
+        "Windowless.t.e22bb5c6da": "По умолчанию (AppData)",
         "Windowless.t.f543bf507a": "Приглашения во флот+чат"
     },
     "pl-PL": {
@@ -9059,6 +9065,7 @@
         "Windowless.t.d7760e123b": "Neutralizator",
         "Windowless.t.1d7fc8967e": "{1/}Neutralizator",
         "Windowless.t.cc2a60b906": "{1/}Nosferatu",
+        "Windowless.t.e22bb5c6da": "Domyślnie (AppData)",
         "Windowless.t.f543bf507a": "Zaproszenia (flota, czat)"
     },
     "nl-NL": {
@@ -10340,6 +10347,7 @@
         "Windowless.t.d7760e123b": "Neutralizer",
         "Windowless.t.1d7fc8967e": "{1/}Neutralizer",
         "Windowless.t.cc2a60b906": "{1/}Nosferatu",
+        "Windowless.t.e22bb5c6da": "Standaard (AppData)",
         "Windowless.t.f543bf507a": "Fleet+Chat-uitnodigingen"
     },
     "sv-SE": {
@@ -11621,6 +11629,7 @@
         "Windowless.t.d7760e123b": "Neutralizer",
         "Windowless.t.1d7fc8967e": "{1/}Neutralizer",
         "Windowless.t.cc2a60b906": "{1/}Nosferatu",
+        "Windowless.t.e22bb5c6da": "Standard (AppData)",
         "Windowless.t.f543bf507a": "Fleet+chattinbjudningar"
     },
     "da-DK": {
@@ -12902,6 +12911,7 @@
         "Windowless.t.d7760e123b": "Neutralizer",
         "Windowless.t.1d7fc8967e": "{1/}Neutralizer",
         "Windowless.t.cc2a60b906": "{1/}Nosferatu",
+        "Windowless.t.e22bb5c6da": "Standard (AppData)",
         "Windowless.t.f543bf507a": "Fleet+Chat-invitationer"
     },
     "fi-FI": {
@@ -14183,6 +14193,7 @@
         "Windowless.t.d7760e123b": "Neutralizer",
         "Windowless.t.1d7fc8967e": "{1/}Neutralizer",
         "Windowless.t.cc2a60b906": "{1/}Nosferatu",
+        "Windowless.t.e22bb5c6da": "Oletus (AppData)",
         "Windowless.t.f543bf507a": "Fleet+Chat-kutsut"
     },
     "nb-NO": {
@@ -15464,6 +15475,7 @@
         "Windowless.t.d7760e123b": "Neutralizer",
         "Windowless.t.1d7fc8967e": "{1/}Neutralizer",
         "Windowless.t.cc2a60b906": "{1/}Nosferatu",
+        "Windowless.t.e22bb5c6da": "Standard (AppData)",
         "Windowless.t.f543bf507a": "Fleet+Chat-invitasjoner"
     }
 }
