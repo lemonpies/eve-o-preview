@@ -168,6 +168,10 @@ namespace EveOPreview.View.Windowless.Pages
 				row.Link(null);
 				CharactersMoreSettingsWindowWindow.Renumber(row, "#place" + i.ToString(CultureInfo.InvariantCulture));
 				CharactersMoreSettingsWindowWindow.MoveAll(row, 0f, (i * step) - (row.Box.Y - drawnRows[0].Box.Y));
+				// the drawn "×" cell is that place's remove button (M10), in the cell's own look
+				ElementData remove = row.Children[row.Children.Count - 1];
+				remove.Kind = nameof(ElementKind.Button);
+				remove.Style = nameof(ButtonStyle.Bare);
 				rows.Children.Add(row);
 			}
 

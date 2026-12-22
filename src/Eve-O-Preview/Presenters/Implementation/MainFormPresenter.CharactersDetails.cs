@@ -24,7 +24,7 @@ namespace EveOPreview.Presenters
 	// - zoom anchor: read at every refresh (view.ClientZoomAnchor)
 	// - core mask: read when ApplyCoreAffinity runs (a client appears, a profile switch); it is not applied to the running clients
 	//   at once
-	// - saved places (reset): the entries are taken out and the profile saved (MainFormPresenter.CharactersLayouts.cs)
+	// - saved places (reset, or one of them removed): the entries are taken out and the profile saved (MainFormPresenter.CharactersLayouts.cs)
 	// - an application row's entry, and an entry made for its window: MainFormPresenter.CharactersDetails.Application.cs; its
 	//   program's Preview setting, and removing the entry or the program: MainFormPresenter.CharactersDetails.ApplicationProgram.cs
 	public partial class MainFormPresenter
@@ -39,6 +39,7 @@ namespace EveOPreview.Presenters
 			this.View.CharacterZoomAnchorChanged = this.UserEdit<string, ViewZoomAnchor?>(this.SaveCharacterZoomAnchor);
 			this.View.CharacterCoreMaskChanged = this.UserEdit<string, string>(this.SaveCharacterCoreMask);
 			this.View.CharacterLayoutResetRequested = this.UserEdit<string, CharacterLayoutKind>(this.ResetCharacterLayout);
+			this.View.CharacterSavedPlaceRemoveRequested = this.UserEdit<string, string>(this.RemoveCharacterSavedPlace);
 			this.View.CharacterForgetRequested = this.UserEdit<string>(this.ForgetCharacter);
 			this.InitApplicationProgram();
 			this.InitCharacterPanel();

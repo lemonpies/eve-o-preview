@@ -124,6 +124,29 @@ namespace EveOPreview.Configuration.Implementation
 			return places;
 		}
 
+		// Takes one of those places out: activeClient null for the shared layout's, else the one in that client's own layout. A layout it
+		// leaves empty goes too, as Forget's removal does (ClientKeyRemove.RemovePlaces). False when there was none
+		public bool RemoveSavedPlace(string currentClient, string activeClient)
+		{
+			if (activeClient == null)
+			{
+				return ClientKeyRemove.Remove(this.FlatLayout, currentClient, true) > 0;
+			}
+
+			if ((this.PerClientLayout == null) || !this.PerClientLayout.TryGetValue(activeClient, out Dictionary<string, Point> layout)
+				|| (ClientKeyRemove.Remove(layout, currentClient, true) == 0))
+			{
+				return false;
+			}
+
+			if (layout.Count == 0)
+			{
+				this.PerClientLayout.Remove(activeClient);
+			}
+
+			return true;
+		}
+
 		public double GetThumbnailOpacity(string currentClient)
 		{
 			return (!string.IsNullOrEmpty(currentClient) && this.PerClientOpacity.TryGetValue(currentClient, out int percent))

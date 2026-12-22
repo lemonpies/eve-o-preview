@@ -200,6 +200,7 @@ namespace EveOPreview.Configuration
 		Size GetThumbnailSize(string currentClient, Size defaultSize);
 		ZoomAnchor GetZoomAnchor(string currentClient, ZoomAnchor defaultZoomAnchor);
 		void SetThumbnailLocation(string currentClient, string activeClient, Point location);
+		bool RemoveSavedPlace(string currentClient, string activeClient);
 
 		ClientLayout GetClientLayout(string currentClient);
 		void SetClientLayout(string currentClient, ClientLayout layout);

@@ -86,10 +86,16 @@ namespace EveOPreview.View.Windowless.Pages
 		private const string CoreValueRow = "9a86fef01d";
 		private const string ClearAllRow = "c043160a89";
 		private const string ResetMarkersRow = "b193baf3eb";
+		// Each saved place's "×", named for a screen reader with the place's own name
+		private const string RemoveRow = "e963907dac";
 
 		private readonly AccordionElement[] _sections = new AccordionElement[SectionRows.Length];
 		private readonly HashSet<Element> _wired = new HashSet<Element>();
 		private CharacterMoreSettings _shown;
+
+		// The ratio a run of typed edits started from, and the size its last edit made. Each edit rounds to whole pixels, so taking the ratio
+		// from the size again would add the errors up
+		private (double Ratio, Size Size) _keptRatio;
 
 		/// <summary>Preview Mode's radio chosen.</summary>
 		internal Action<CharacterPreviewChoice> PreviewChoiceChanged { get; set; }
@@ -99,9 +105,6 @@ namespace EveOPreview.View.Windowless.Pages
 
 		/// <summary>The File row's Choose… clicked: the host asks for an image file.</summary>
 		internal Action ChooseFileClicked { get; set; }
-
-		/// <summary>Never raised: the File row's box is read only.</summary>
-		internal Action<string> FileTyped { get; set; }
 
 		/// <summary>The File row's Clear clicked: the character's own "no image".</summary>
 		internal Action ClearFileClicked { get; set; }
@@ -136,6 +139,9 @@ namespace EveOPreview.View.Windowless.Pages
 		/// <summary>Saved Preview Positions' Clear all.</summary>
 		internal Action ClearPlacesClicked { get; set; }
 
+		/// <summary>A saved place's "×": its index in the places shown.</summary>
+		internal Action<int> RemovePlaceClicked { get; set; }
+
 		/// <summary>(tick, ticked): one of Overlay labels &amp; highlight's ticks, 0 Character name to 3 Highlight active client; ticked = hidden.</summary>
 		internal Action<int, bool> MarkerTickChanged { get; set; }
 
@@ -150,6 +156,16 @@ namespace EveOPreview.View.Windowless.Pages
 
 		/// <summary>A section's box (0 Preview Mode to 4 Custom Marker Settings), or null where the view draws none.</summary>
 		internal AccordionElement Section(int section) => this._sections[section];
+
+		/// <summary>The window's scrolling body.</summary>
+		internal ScrollBoxElement Body => this.Built.Elements.Values.OfType<ScrollBoxElement>().FirstOrDefault();
+
+		/// <summary>The "×" of a saved place, by its index in the places shown, or null.</summary>
+		internal ButtonElement PlaceRemoveButton(int place)
+		{
+			List<ElementData> rows = this.PlaceRows();
+			return place >= 0 && place < rows.Count && this.Built.Elements.TryGetValue(rows[place].Children.Last().Key, out Element made) ? made as ButtonElement : null;
+		}
 
 		/// <summary>An approved row in the canvas's language, its slots filled and its markers gone (PreviewsPage.Row).</summary>
 		internal string Row(string key, params string[] args) => ProfilesPage.PlainRow(key, this.Canvas.Language, args);
@@ -558,16 +574,30 @@ namespace EveOPreview.View.Windowless.Pages
 
 		// ------------------------------------------------------------------ Saved Preview Positions (M10)
 
+		private List<ElementData> PlaceRows()
+		{
+			ElementData body = this.SectionNode(PlacesSection)?.Descendants().FirstOrDefault(d => ViewStates.Stem(d) == "tbody");
+			return body?.Children ?? new List<ElementData>();
+		}
+
 		private void ShowPlaces(CharacterMoreSettings settings)
 		{
-			ElementData rows = this.SectionNode(PlacesSection)?.Descendants().FirstOrDefault(d => ViewStates.Stem(d) == "tbody");
-			List<ElementData> drawn = rows?.Children ?? new List<ElementData>();
+			List<ElementData> drawn = this.PlaceRows();
 			for (int i = 0; i < drawn.Count && i < settings.Places.Count; i++)
 			{
 				SavedPlace place = settings.Places[i];
 				List<ElementData> cells = drawn[i].Children;
 				ElementData name = cells.FirstOrDefault(c => c.Text != null);
-				this.SetText(name, place.ActiveClient == null ? this.Row(DefaultLayoutRow) : this.Row(ActiveClientRow, place.ActiveClient));
+				string shownName = place.ActiveClient == null ? this.Row(DefaultLayoutRow) : this.Row(ActiveClientRow, place.ActiveClient);
+				this.SetText(name, shownName);
+				ButtonElement remove = this.PlaceRemoveButton(i);
+				if (remove != null)
+				{
+					remove.ScreenReaderName = this.Row(RemoveRow) + " " + shownName;
+					// as Clear all: a running client's places are in use
+					remove.Enabled = !settings.Online;
+				}
+
 				ElementData at = cells.Where(c => c.Text != null).Skip(1).FirstOrDefault();
 				this.SetText(at, place.Position.X.ToString(CultureInfo.CurrentCulture) + ", " + place.Position.Y.ToString(CultureInfo.CurrentCulture));
 			}
@@ -649,23 +679,44 @@ namespace EveOPreview.View.Windowless.Pages
 			this.WireCustom();
 			this.WireCores();
 			this.WireClick(PlacesSection, ClearAllRow, () => this.ClearPlacesClicked?.Invoke());
+			this.WirePlaces();
 			this.WireMarkers();
 		}
 
-		// A typed width or height: with the lock on, the other side follows at the shown size's ratio, as the Previews page's boxes keep it
-		// (MainForm.BoxEdited); off, the sides as typed
+		// The saved places' "×", with the hover of a table's remove button, not the title bar close's
+		private void WirePlaces()
+		{
+			int count = this.PlaceRows().Count;
+			for (int i = 0; i < count; i++)
+			{
+				int place = i;
+				ButtonElement remove = this.PlaceRemoveButton(place);
+				if (remove != null)
+				{
+					remove.LookVariant = nameof(ButtonStyle.Bare);
+				}
+
+				this.Wire(remove, () => remove.Clicked += (sender, e) => this.Raise(() => this.RemovePlaceClicked?.Invoke(place)));
+			}
+		}
+
+		// A typed width or height: with the lock on, the other side follows at the ratio the run of edits started from, as the Previews page's
+		// boxes keep it (MainForm.BoxEdited); off, the sides as typed
 		private Size SidesTyped(Size typed, bool width)
 		{
 			CharacterMoreSettings shown = this._shown;
 			Size was = shown == null ? Size.Empty : shown.Size ?? shown.GlobalSize;
 			if (shown == null || !shown.RatioLocked || was.Width <= 0 || was.Height <= 0)
 			{
+				this._keptRatio = default;
 				return typed;
 			}
 
-			double ratio = (double)was.Width / was.Height;
+			double ratio = this._keptRatio.Ratio > 0 && this._keptRatio.Size == was ? this._keptRatio.Ratio : (double)was.Width / was.Height;
 			Size kept = width ? new Size(typed.Width, PreviewShapes.HeightFor(ratio, typed.Width)) : new Size((int)Math.Round(typed.Height * ratio), typed.Height);
-			return PreviewShapes.ClampKeepingRatio(kept, ratio, shown.MinimumSize, shown.MaximumSize);
+			Size size = PreviewShapes.ClampKeepingRatio(kept, ratio, shown.MinimumSize, shown.MaximumSize);
+			this._keptRatio = (ratio, size);
+			return size;
 		}
 
 		private void WireCustom()
@@ -688,7 +739,11 @@ namespace EveOPreview.View.Windowless.Pages
 
 			foreach (ButtonElement lockButton in this.InLine<ButtonElement>(sizeLine))
 			{
-				this.Wire(lockButton, () => lockButton.Clicked += (sender, e) => this.Raise(() => this.RatioLockClicked?.Invoke()));
+				this.Wire(lockButton, () => lockButton.Clicked += (sender, e) => this.Raise(() =>
+				{
+					this._keptRatio = default;
+					this.RatioLockClicked?.Invoke();
+				}));
 			}
 
 			ElementData opacityLine = this.LineOf(CustomSection, OpacityRow);
