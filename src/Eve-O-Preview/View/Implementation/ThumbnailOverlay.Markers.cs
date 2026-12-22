@@ -411,58 +411,12 @@ namespace EveOPreview.View
 			return true;
 		}
 
-		// Where the row sits now and what it holds: the layout (OverlayLayout.IconRow) with the labels as they are painted, and the
-		// ISK counter's text, which a row in its corner would paint over. A row the player put off the nine anchors
-		// keeps off none of them (the ISK counter's text keeps off it instead: GetIskTextBox)
-		public OverlayLayout.IconRowPlan GetMarkerRow()
-		{
-			if (this.MarkerRowIsFree)
-			{
-				return OverlayLayout.IconRow(this._markerStyle.Place, this.RowSymbolCount, this.ClientSize.Width, this.ClientSize.Height,
-					this._showBorderWidth, this._markerStyle.SizePercent, new Rectangle[0]);
-			}
-
-			PaintedParts parts = this.GetPaintedParts();
-			List<Rectangle> labels = this.LabelRectangles(parts);
-			Rectangle isk = this.GetIskTextBox();
-			if (isk.Width > 0)
-			{
-				labels.Add(isk);
-			}
-
-			return OverlayLayout.IconRow(this._markerStyle.Place, this.RowSymbolCount, this.ClientSize.Width, this.ClientSize.Height,
-				this._showBorderWidth, this._markerStyle.SizePercent, labels);
-		}
-
 		// The symbols the row is given: the most urgent ones up to the style's most (GameLogMaxSimultaneousSymbols); the others are left out
 		// of the row altogether, with no "+N" cell for them
 		private int RowSymbolCount => Math.Min(this._iconSlots.Length, this._markerStyle.MaxSymbols);
 
 		// The row stands where the player put it, off the nine anchors
 		private bool MarkerRowIsFree => !this._markerStyle.Place.Clamp().TryAsAnchor(out ZoomAnchor _);
-
-		// What the labels cover as they are painted: what the icon row and the ISK text keep off
-		private List<Rectangle> LabelRectangles(PaintedParts parts)
-		{
-			List<Rectangle> labels = new List<Rectangle>();
-			ThumbnailOverlay.AddLabelRectangle(labels, parts.HasFlag(PaintedParts.ClientLabel), this.ClientLabel);
-			ThumbnailOverlay.AddLabelRectangle(labels, parts.HasFlag(PaintedParts.SystemName), this.SystemNameLabel);
-			ThumbnailOverlay.AddLabelRectangle(labels, parts.HasFlag(PaintedParts.OverlayLabel), this.OverlayLabel);
-			return labels;
-		}
-
-		// What a label covers, with the outline round its text
-		private static void AddLabelRectangle(List<Rectangle> labels, bool painted, BorderLabel label)
-		{
-			if (!painted || (label.Text == string.Empty))
-			{
-				return;
-			}
-
-			Rectangle covered = new Rectangle(label.Left, label.Top, label.Width, label.Height);
-			covered.Inflate(label.BorderSize, label.BorderSize);
-			labels.Add(covered);
-		}
 
 		private void ShowMarkers(PaintEventArgs e)
 		{

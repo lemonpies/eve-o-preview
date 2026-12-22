@@ -1,0 +1,117 @@
+using System.Collections.Generic;
+using System.Drawing;
+using EveOPreview.Configuration;
+using EveOPreview.View.Implementation;
+
+namespace EveOPreview.View
+{
+	// Where the icon row and the ISK counter's text stand, worked out once for the same inputs: every paint and every fade tick ask,
+	// and the text is measured by building its path
+	public partial class ThumbnailOverlay
+	{
+		// Everything the two places come from; a label that isn't painted is an empty rectangle
+		private readonly record struct MarkerLayoutKey(PartPlace Place, int Symbols, bool Markers, Size Overlay, int BorderWidth, int SizePercent,
+			Rectangle ClientLabel, Rectangle SystemName, Rectangle OverlayLabel, string Isk, int IskSizePercent);
+
+		private MarkerLayoutKey? _markerLayoutKey;
+		private (OverlayLayout.IconRowPlan Row, Rectangle Isk) _markerLayout;
+
+		// Test seam: how often the places were worked out
+		internal int MarkerLayoutCount { get; private set; }
+
+		// Where the row sits now and what it holds: the layout (OverlayLayout.IconRow) with the labels as they are painted, and the
+		// ISK counter's text, which a row in its corner would paint over. A row the player put off the nine anchors
+		// keeps off none of them (the ISK counter's text keeps off it instead: GetIskTextBox)
+		public OverlayLayout.IconRowPlan GetMarkerRow()
+		{
+			return this.MarkerLayout().Row;
+		}
+
+		// Where the text sits now, empty when none is painted. It keeps off the labels, and the icon row at one of the nine anchors keeps off
+		// it; a row the player put off the anchors keeps off nothing, so the text keeps off that row
+		public Rectangle GetIskTextBox()
+		{
+			return this.MarkerLayout().Isk;
+		}
+
+		private (OverlayLayout.IconRowPlan Row, Rectangle Isk) MarkerLayout()
+		{
+			PaintedParts parts = this.GetPaintedParts();
+			bool isk = parts.HasFlag(PaintedParts.IskCounter);
+			MarkerLayoutKey key = new MarkerLayoutKey(this._markerStyle.Place, this.RowSymbolCount, parts.HasFlag(PaintedParts.Markers), this.ClientSize,
+				this._showBorderWidth, this._markerStyle.SizePercent,
+				ThumbnailOverlay.LabelRectangle(parts.HasFlag(PaintedParts.ClientLabel), this.ClientLabel),
+				ThumbnailOverlay.LabelRectangle(parts.HasFlag(PaintedParts.SystemName), this.SystemNameLabel),
+				ThumbnailOverlay.LabelRectangle(parts.HasFlag(PaintedParts.OverlayLabel), this.OverlayLabel),
+				isk ? this._iskText : string.Empty, isk ? this._iskSizePercent : 0);
+			if (this._markerLayoutKey != key)
+			{
+				this._markerLayout = this.WorkOutMarkerLayout(key, isk);
+				this._markerLayoutKey = key;
+				this.MarkerLayoutCount++;
+			}
+
+			return this._markerLayout;
+		}
+
+		private (OverlayLayout.IconRowPlan Row, Rectangle Isk) WorkOutMarkerLayout(MarkerLayoutKey key, bool isk)
+		{
+			List<Rectangle> labels = new List<Rectangle>();
+			foreach (Rectangle label in new[] { key.ClientLabel, key.SystemName, key.OverlayLabel })
+			{
+				if (!label.IsEmpty)
+				{
+					labels.Add(label);
+				}
+			}
+
+			bool free = this.MarkerRowIsFree;
+			OverlayLayout.IconRowPlan Row(IReadOnlyList<Rectangle> keepOff) => OverlayLayout.IconRow(key.Place, key.Symbols, key.Overlay.Width,
+				key.Overlay.Height, key.BorderWidth, key.SizePercent, keepOff);
+
+			// A free row is placed first, the text keeps off it
+			OverlayLayout.IconRowPlan? freeRow = free ? Row(new Rectangle[0]) : null;
+			Rectangle box = Rectangle.Empty;
+			if (isk)
+			{
+				List<Rectangle> keepOff = new List<Rectangle>(labels);
+				if (freeRow.HasValue && key.Markers)
+				{
+					Rectangle bounds = OverlayLayout.IconRowBounds(freeRow.Value);
+					if (!bounds.IsEmpty)
+					{
+						keepOff.Add(bounds);
+					}
+				}
+
+				Size size = MarkerIcon.MeasureText(key.Isk, OverlayLayout.IconSize(key.Overlay.Height, key.IskSizePercent));
+				box = OverlayLayout.IskText(size, key.Overlay.Width, key.Overlay.Height, key.BorderWidth, keepOff);
+			}
+
+			if (freeRow.HasValue)
+			{
+				return (freeRow.Value, box);
+			}
+
+			if (box.Width > 0)
+			{
+				labels.Add(box);
+			}
+
+			return (Row(labels), box);
+		}
+
+		// What a label covers, with the outline round its text; empty for one that isn't painted
+		private static Rectangle LabelRectangle(bool painted, BorderLabel label)
+		{
+			if (!painted || (label.Text == string.Empty))
+			{
+				return Rectangle.Empty;
+			}
+
+			Rectangle covered = new Rectangle(label.Left, label.Top, label.Width, label.Height);
+			covered.Inflate(label.BorderSize, label.BorderSize);
+			return covered;
+		}
+	}
+}

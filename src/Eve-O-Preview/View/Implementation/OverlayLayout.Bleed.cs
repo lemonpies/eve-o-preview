@@ -145,14 +145,49 @@ namespace EveOPreview.View
 			int green = (look.Rgb >> 8) & 0xFF;
 			int blue = look.Rgb & 0xFF;
 			int[] pixels = new int[Math.Max(0, width) * Math.Max(0, height)];
+			if (pixels.Length == 0)
+			{
+				return pixels;
+			}
+
+			// A pixel's colour depends on its alpha alone
+			int[] colours = new int[256];
+			for (int alpha = 0; alpha < colours.Length; alpha++)
+			{
+				colours[alpha] = premultiplied
+					? OverlayLayout.Pack(alpha, OverlayLayout.Premultiply(red, alpha), OverlayLayout.Premultiply(green, alpha), OverlayLayout.Premultiply(blue, alpha))
+					: OverlayLayout.Pack(alpha, red, green, blue);
+			}
+
+			// GlowAlpha's product split into one row of column factors and two factors per row, multiplied in its order: the same pixels
+			double[] columns = new double[width];
+			for (int x = 0; x < width; x++)
+			{
+				columns[x] = (1.0 - wash) * (1.0 - OverlayLayout.GlowRamp(x, depth, edge)) * (1.0 - OverlayLayout.GlowRamp(width - 1 - x, depth, edge));
+			}
+
+			// The first row neither the top's nor the bottom's glow reaches: every other such row is the same
+			int plainRow = -1;
 			for (int y = 0; y < height; y++)
 			{
+				bool plain = (y >= depth) && (height - 1 - y >= depth);
+				if (plain && (plainRow >= 0))
+				{
+					Array.Copy(pixels, plainRow * width, pixels, y * width, width);
+					continue;
+				}
+
+				double top = 1.0 - OverlayLayout.GlowRamp(y, depth, edge);
+				double bottom = 1.0 - OverlayLayout.GlowRamp(height - 1 - y, depth, edge);
 				for (int x = 0; x < width; x++)
 				{
-					int alpha = (int)Math.Round(255.0 * OverlayLayout.GlowAlpha(x, y, width, height, depth, edge, wash), MidpointRounding.AwayFromZero);
-					pixels[(y * width) + x] = premultiplied
-						? OverlayLayout.Pack(alpha, OverlayLayout.Premultiply(red, alpha), OverlayLayout.Premultiply(green, alpha), OverlayLayout.Premultiply(blue, alpha))
-						: OverlayLayout.Pack(alpha, red, green, blue);
+					double clear = columns[x] * top * bottom;
+					pixels[(y * width) + x] = colours[(int)Math.Round(255.0 * (1.0 - clear), MidpointRounding.AwayFromZero)];
+				}
+
+				if (plain)
+				{
+					plainRow = y;
 				}
 			}
 
