@@ -414,7 +414,6 @@ namespace EveOPreview.Services
 					this.WriteExclusionToggled(view, "a shared name, not kept");
 				}
 			}
-			this._forcedRefresh.Request();
 			RefreshThumbnails();
 		}
 

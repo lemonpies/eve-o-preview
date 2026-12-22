@@ -129,9 +129,8 @@ namespace EveOPreview.View
 			this._wizardGroups?.CommitActiveName();
 		}
 
-		// A text of the tabs built in code, in the window's language. The key is the one ApplyLocalization looks up for a
-		// control of that name on that tab page (<form>.ContentTabControl.<tab page>.<name>), so a text with no control of
-		// its own (a tooltip, a dialog) gets a name of its own. english is what shows when EVE-O-Preview.locale has no text
+		// A text of the tabs built in code, in the window's language, under the key <form>.ContentTabControl.<tab page>.<name>.
+		// english is what shows when EVE-O-Preview.locale has no text
 		internal string TabText(string tabPageName, string name, string english)
 		{
 			return LocalizationExtensions.GetString($"{this.Name}.ContentTabControl.{tabPageName}.{name}", english);
@@ -265,7 +264,7 @@ namespace EveOPreview.View
 
 		public void InitializeLanguageControls()
 		{
-			LocalizationExtensions.ApplyLocalization(this);
+			this.SetFormLocalization();
 			this.RefreshShellLanguage();
 			this.RefreshChromeLocalization();
 			foreach (HotkeyInputControl hotkeyBox in MainForm.HotkeyBoxes(this))

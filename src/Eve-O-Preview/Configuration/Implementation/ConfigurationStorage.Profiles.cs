@@ -53,6 +53,13 @@ namespace EveOPreview.Configuration.Implementation
 		// Creates a new profile as a copy of the current live configuration.
 		public bool DuplicateProfile(string name)
 		{
+			// The live configuration is the defaults, not the profile: a copy of it would pass for the player's settings
+			if (this._activeProfileUnreadableAtStart)
+			{
+				LogRow("note", $"profile {name} not created: the profile it copies was unreadable at start");
+				return false;
+			}
+
 			// The copy is a new file: it is created now, by the running version, whoever created the profile it was copied from
 			JObject copy = JObject.Parse(JsonConvert.SerializeObject(this._thumbnailConfiguration, Formatting.Indented));
 			copy.Remove(AppVersionStamp.CreatedByKeyName);
@@ -283,6 +290,13 @@ namespace EveOPreview.Configuration.Implementation
 		// Writes the current live configuration to an arbitrary file the user picked.
 		public bool ExportProfile(string destinationPath)
 		{
+			// As for DuplicateProfile: the defaults are not the profile
+			if (this._activeProfileUnreadableAtStart)
+			{
+				LogRow("note", $"profile {this._activeProfileName} not exported: it was unreadable at start");
+				return false;
+			}
+
 			string rawData = JsonConvert.SerializeObject(this._thumbnailConfiguration, Formatting.Indented);
 			try
 			{

@@ -5,6 +5,7 @@ using System.Linq;
 using System.Security;
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Threading;
 using EveOPreview.Services.Implementation;
 using EveOPreview.UI.Hotkeys;
@@ -266,6 +267,7 @@ namespace EveOPreview.Configuration.Implementation
 							this._activeProfileCorruptedAtStart = true;
 							string defaults = JsonConvert.SerializeObject(new ThumbnailConfiguration(), Formatting.Indented);
 							ThumbnailConfiguration loaded = ParseProfile(defaults);
+							loaded.Language = LanguageOfDamagedProfile(rawData) ?? loaded.Language;
 							CopyProfileData(loaded, this._thumbnailConfiguration);
 							this._thumbnailConfiguration.ApplyRestrictions();
 							this.Save(true);
@@ -275,7 +277,7 @@ namespace EveOPreview.Configuration.Implementation
 							// If move to .bad fails, do not overwrite original file: treat like unreadable at start
 							LogRow("error", $"profile {Path.GetFileName(activePath)} is not a valid profile and could not be moved to {Path.GetFileName(badPath)}, so it stays as it is, the defaults are used and saving is held: {moveFailure}");
 							this._activeProfileUnreadableAtStart = true;
-							this.ApplyDefaults();
+							this.ApplyDefaults(LanguageOfDamagedProfile(rawData));
 						}
 					}
 				}
@@ -523,11 +525,19 @@ namespace EveOPreview.Configuration.Implementation
 			_currentConfiguration = JsonConvert.SerializeObject(this._thumbnailConfiguration, Formatting.Indented);
 		}
 
-		private void ApplyDefaults()
+		private void ApplyDefaults(string language = null)
 		{
-			string defaults = JsonConvert.SerializeObject(new ThumbnailConfiguration(), Formatting.Indented);
-			ApplyRawData(defaults);
+			ThumbnailConfiguration defaults = new ThumbnailConfiguration();
+			defaults.Language = language ?? defaults.Language;
+			ApplyRawData(JsonConvert.SerializeObject(defaults, Formatting.Indented));
 			this._thumbnailConfiguration.ApplyRestrictions();
+		}
+
+		// The window's language as a damaged profile's text still names it; null when it can't be found
+		private static string LanguageOfDamagedProfile(string rawData)
+		{
+			Match match = Regex.Match(rawData ?? string.Empty, "\"Language\"\\s*:\\s*\"([A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})?)\"", RegexOptions.IgnoreCase);
+			return match.Success ? match.Groups[1].Value : null;
 		}
 
 		// Writes to a temporary file first, then moves it over the target, so a write cut short (a full disk, EVE-O ending, a
@@ -628,6 +638,9 @@ namespace EveOPreview.Configuration.Implementation
 
 		#region App-wide settings
 		private AppSettings _appSettings;
+		// An old settings file that is there but could not be brought to AppData (a lock). Until it is, nothing is written
+		// there: a new file would shadow the player's answers for good
+		private string _oldSettingsLeftBehind;
 
 		public AppSettings AppSettings
 		{
@@ -636,8 +649,9 @@ namespace EveOPreview.Configuration.Implementation
 				if (this._appSettings == null)
 				{
 					this.MigrateAppSettings();
-					// Load tells a file or folder that can't be reached from no file, and throws for neither
-					this._appSettings = AppSettings.Load(GetAppSettingsPath());
+					// Load tells a file or folder that can't be reached from no file, and throws for neither. A file left behind
+					// is read where it lies: while locked, it gives both answers as refused
+					this._appSettings = AppSettings.Load(this._oldSettingsLeftBehind ?? GetAppSettingsPath());
 				}
 
 				return this._appSettings;
@@ -648,7 +662,18 @@ namespace EveOPreview.Configuration.Implementation
 		{
 			try
 			{
-				return this.AppSettings.Save(GetAppSettingsPath());
+				AppSettings settings = this.AppSettings;
+				if (this._oldSettingsLeftBehind != null)
+				{
+					this.MigrateAppSettings();
+					if (this._oldSettingsLeftBehind != null)
+					{
+						settings.SavePending = true;
+						return false;
+					}
+				}
+
+				return settings.Save(GetAppSettingsPath());
 			}
 			// The path helper creates the AppData folder and can throw; failed save sets SavePending and returns false
 			catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
@@ -808,6 +833,19 @@ namespace EveOPreview.Configuration.Implementation
 		internal void MigrateAppSettings()
 		{
 			string targetPath = GetAppSettingsPath();
+			string leftBefore = this._oldSettingsLeftBehind;
+			this._oldSettingsLeftBehind = null;
+			this.TryMigrateAppSettings(targetPath);
+
+			// Settings read from the old place follow the file to its new one
+			if (leftBefore != null && this._oldSettingsLeftBehind == null && this._appSettings != null)
+			{
+				this._appSettings.Path = targetPath;
+			}
+		}
+
+		private void TryMigrateAppSettings(string targetPath)
+		{
 			try
 			{
 				if (File.Exists(targetPath))
@@ -835,9 +873,10 @@ namespace EveOPreview.Configuration.Implementation
 							{
 								File.Copy(activeCandidate, targetPath, false);
 							}
-							// Copy failure: non-fatal, start-up proceeds with defaults
+							// Copy failure: the file stays where it is and nothing is written at the new place
 							catch (Exception copyEx) when (copyEx is IOException || copyEx is UnauthorizedAccessException)
 							{
+								this._oldSettingsLeftBehind = activeCandidate;
 							}
 						}
 						return;
@@ -860,9 +899,10 @@ namespace EveOPreview.Configuration.Implementation
 						{
 							File.Copy(exeCandidate, targetPath, false);
 						}
-						// Fallback copy failure: non-fatal, start-up proceeds with defaults
+						// Fallback copy failure: the file stays where it is and nothing is written at the new place
 						catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
 						{
+							this._oldSettingsLeftBehind = exeCandidate;
 						}
 					}
 					else
@@ -880,9 +920,10 @@ namespace EveOPreview.Configuration.Implementation
 								{
 									File.Copy(exeCandidate, targetPath, false);
 								}
-								// Fallback copy failure: non-fatal, start-up proceeds with defaults
+								// Fallback copy failure: the file stays where it is and nothing is written at the new place
 								catch (Exception copyEx) when (copyEx is IOException || copyEx is UnauthorizedAccessException)
 								{
+									this._oldSettingsLeftBehind = exeCandidate;
 								}
 							}
 						}
