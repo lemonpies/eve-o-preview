@@ -209,7 +209,7 @@ namespace EveOPreview.View.Windowless
 			bool selectionGone = this._selected != null && !next.Any(r => r.Key == this._selected && !r.IsBand);
 			foreach (string gone in this._made.Keys.Where(k => !next.Any(r => r.Key == k)).ToList())
 			{
-				this.Unmake(gone, null);
+				this.Unmake(gone);
 			}
 
 			this._rows.Clear();
@@ -639,25 +639,31 @@ namespace EveOPreview.View.Windowless
 				}
 			}
 
-			if (made != null)
-			{
-				this.Unmake(row.Key, next);
-			}
-
+			// Kept before the old row goes: what its going raises (a text box's LostFocus) may set the rows again, which then finds this one
 			this._made[row.Key] = next;
 			if (TableRows.CollapsedTable(next.Row) is BoxElement table)
 			{
 				PageFromData.CollapseRuntimeCells(table, Array.Empty<Element>(), next.Parts.Select(p => p.Element));
 			}
 
+			if (made != null)
+			{
+				this.TakeDown(made, next);
+			}
+
 			return next;
 		}
 
-		// A row's elements go (its texts and keys with them); what the user set in its controls and the focus go to the row made in its place, if any
-		private void Unmake(string key, Made replacement)
+		private void Unmake(string key)
 		{
 			Made made = this._made[key];
 			this._made.Remove(key);
+			this.TakeDown(made, null);
+		}
+
+		// A row's elements go (its texts and keys with them); what the user set in its controls and the focus go to the row made in its place, if any
+		private void TakeDown(Made made, Made replacement)
+		{
 			if (replacement != null)
 			{
 				this.CarryOver(made.Row, replacement.Row);

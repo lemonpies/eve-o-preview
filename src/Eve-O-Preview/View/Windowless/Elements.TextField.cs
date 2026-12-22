@@ -126,6 +126,13 @@ namespace EveOPreview.View.Windowless
 			}
 		}
 
+		/// <summary>The box only shows its text: nothing typed, cut, pasted or deleted changes it, and no caret is drawn.</summary>
+		internal bool ReadOnly
+		{
+			get => this._box.ReadOnly;
+			set => this._box.ReadOnly = value;
+		}
+
 		/// <summary>The hidden box (behaviour only): its caret and selection are the field's.</summary>
 		internal TextBox Box => this._box;
 
@@ -403,7 +410,7 @@ namespace EveOPreview.View.Windowless
 		/// </summary>
 		internal Rectangle CaretBounds(bool focused)
 		{
-			if (!focused)
+			if (!focused || this._box.ReadOnly)
 			{
 				return Rectangle.Empty;
 			}

@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Linq;
 using System.Windows.Forms;
 using EveOPreview.Configuration;
+using EveOPreview.Services.Implementation;
 using EveOPreview.View.Windowless.Layout;
 
 namespace EveOPreview.View.Windowless.Pages
@@ -79,7 +80,9 @@ namespace EveOPreview.View.Windowless.Pages
 		private string _path = string.Empty;
 		private bool _alsoSettings = true;
 		private string _typedName = string.Empty;
+		// A nameless row's name as typed, the dialog's own until Enter or Bring in; and those the store would not take
 		private readonly Dictionary<string, string> _typedNames = new Dictionary<string, string>();
+		private readonly HashSet<string> _refusedNames = new HashSet<string>(StringComparer.Ordinal);
 		private bool _quiet;
 
 		internal CharactersAddCharacterDialog(string language, LayoutTexts texts, int tab = 0)
@@ -183,7 +186,7 @@ namespace EveOPreview.View.Windowless.Pages
 			{
 				case 0:
 					this.WireClick(ScanRow, () => this.ScanClicked?.Invoke());
-					this.WireClick(BringInRow, () => this.AutomaticBringInClicked?.Invoke());
+					this.WireClick(BringInRow, this.BringInAutomatic);
 					this.ShowAutomatic(this._automatic);
 					break;
 				case 1:
@@ -232,16 +235,61 @@ namespace EveOPreview.View.Windowless.Pages
 			this.SetWords(FoundRow, this.FoundLine());
 			this.SetWords(NamedRow, this.Row(NamedRow, Count(named), Count(Math.Max(0, total - named))));
 			this.SetWords(AutomaticFooterRow, this.Row(AutomaticFooterRow, Count(named), Count(total), Count(this._automatic.Rows.Count(r => r.Ticked))));
-			ButtonElement bringIn = this.ButtonOf(BringInRow);
-			if (bringIn != null)
-			{
-				bringIn.Enabled = this._automatic.Rows.Any(r => r.Ticked && r.HasName && !r.IsLocked);
-			}
-
+			this.ShowBringIn();
 			ButtonElement scan = this.ButtonOf(ScanRow);
 			if (scan != null)
 			{
 				scan.Enabled = !this._automatic.Scanning;
+			}
+		}
+
+		// 4a's Bring in: live while a ticked row can come in and none lacks a name
+		private void ShowBringIn()
+		{
+			ButtonElement bringIn = this.ButtonOf(BringInRow);
+			if (bringIn != null)
+			{
+				bringIn.Enabled = this._automatic.Rows.Any(r => r.Ticked && !r.IsLocked && this.HasNameToBringIn(r))
+					&& !this._automatic.Rows.Any(r => r.Ticked && !this.HasNameToBringIn(r));
+			}
+		}
+
+		private bool HasNameToBringIn(CharacterImportRowView row)
+		{
+			if (row.HasName)
+			{
+				return true;
+			}
+
+			string key = AutomaticKey(row);
+			return this._typedNames.TryGetValue(key, out string typed) && LauncherIdentityStore.IsUsableName(typed)
+				&& !this._refusedNames.Contains(key + "\n" + typed.Trim());
+		}
+
+		// The names typed for ticked rows go to the host first, then the ticked rows come in
+		private void BringInAutomatic()
+		{
+			foreach (CharacterImportRowView row in this._automatic.Rows.Where(r => r.Ticked && !r.HasName).ToList())
+			{
+				if (this._typedNames.TryGetValue(AutomaticKey(row), out string typed))
+				{
+					this.CommitName(row, typed);
+				}
+			}
+
+			this.AutomaticBringInClicked?.Invoke();
+		}
+
+		private void CommitName(CharacterImportRowView row, string typed)
+		{
+			string key = AutomaticKey(row);
+			string name = typed.Trim();
+			this.NameTyped?.Invoke(row.Id, row.Tenant, name);
+			// a name the store refused (another character's) leaves the row nameless: Bring in greys for it
+			if (this._automatic.Rows.Any(r => AutomaticKey(r) == key && !r.HasName))
+			{
+				this._refusedNames.Add(key + "\n" + name);
+				this.ShowBringIn();
 			}
 		}
 
@@ -270,8 +318,9 @@ namespace EveOPreview.View.Windowless.Pages
 			return this.Row(FoundRows[form], Count(this._automatic.FileNameCount), Count(this._automatic.FolderCount), Count(characters));
 		}
 
-		// Each folder band's tick (ticked while every row it holds is, greyed where all are locked; ticking it ticks or clears its open rows),
-		// each row's tick (locked rows ticked and greyed) and a nameless row's typed-name box (what is typed so far kept over a refill)
+		// Each folder band's tick (ticked while every row it holds is, greyed where all are locked; ticking it ticks its open rows that have a
+		// name and clears them once none is left to tick), each row's tick (locked rows ticked and greyed) and a nameless row's typed-name box
+		// (what is typed so far kept over a refill)
 		private void FillAutomaticRows()
 		{
 			foreach (IGrouping<string, CharacterImportRowView> group in this._automatic.Rows.GroupBy(r => r.Tenant + "\n" + r.FoundIn))
@@ -291,9 +340,12 @@ namespace EveOPreview.View.Windowless.Pages
 						}
 
 						// the rows of the state shown now: a refill keeps the band's elements, wired once
-						foreach (CharacterImportRowView open in this._automatic.Rows.Where(r => r.Tenant + "\n" + r.FoundIn == key && !r.IsLocked))
+						List<CharacterImportRowView> open = this._automatic.Rows.Where(r => r.Tenant + "\n" + r.FoundIn == key && !r.IsLocked).ToList();
+						// with a nameless row left unticked the band stays unticked, so its next click clears
+						bool clear = !band.Checked || open.Where(this.HasNameToBringIn).All(r => r.Ticked);
+						foreach (CharacterImportRowView one in open.Where(r => clear || this.HasNameToBringIn(r)))
 						{
-							open.Ticked = band.Checked;
+							one.Ticked = !clear;
 						}
 
 						this.AutomaticTicksChanged?.Invoke(this._automatic.Rows.Where(r => r.Ticked).Select(r => r.Key).ToList());
@@ -336,7 +388,8 @@ namespace EveOPreview.View.Windowless.Pages
 				if (name != null)
 				{
 					name.Placeholder = this.Row(TypeNameRow, row.Id.ToString(CultureInfo.InvariantCulture));
-					if (this._typedNames.TryGetValue(key, out string typed))
+					// only a text that differs is written: a write puts the caret at the end
+					if (this._typedNames.TryGetValue(key, out string typed) && name.TextValue != typed)
 					{
 						this.Quietly(() => name.TextValue = typed);
 					}
@@ -348,33 +401,27 @@ namespace EveOPreview.View.Windowless.Pages
 							if (!this._quiet)
 							{
 								this._typedNames[key] = name.TextValue;
+								this.ShowBringIn();
 							}
 						};
 						// Enter with a name typed reads it (the canvas hands Enter to the field: Elements.TextField EnterPressed); with none it
-						// goes on to the dialog
+						// goes on to the dialog. Leaving the box reads nothing: a half-typed name would be stored for good
 						name.EnterPressed = () =>
 						{
-							if (string.IsNullOrWhiteSpace(name.TextValue))
+							if (this._quiet || string.IsNullOrWhiteSpace(name.TextValue))
 							{
 								return false;
 							}
 
-							this.NameTyped?.Invoke(row.Id, row.Tenant, name.TextValue.Trim());
+							this.CommitName(row, name.TextValue);
 							return true;
 						};
 						name.Box.KeyDown += (sender, e) =>
 						{
-							if (e.KeyCode == Keys.Enter && !string.IsNullOrWhiteSpace(name.TextValue))
+							if (e.KeyCode == Keys.Enter && !this._quiet && !string.IsNullOrWhiteSpace(name.TextValue))
 							{
-								this.NameTyped?.Invoke(row.Id, row.Tenant, name.TextValue.Trim());
+								this.CommitName(row, name.TextValue);
 								e.SuppressKeyPress = true;
-							}
-						};
-						name.Box.LostFocus += (sender, e) =>
-						{
-							if (!string.IsNullOrWhiteSpace(name.TextValue))
-							{
-								this.NameTyped?.Invoke(row.Id, row.Tenant, name.TextValue.Trim());
 							}
 						};
 					});
