@@ -244,10 +244,6 @@ namespace EveOPreview.View
 		// the drawn Import cycle groups window, modal, on a tab, asking the presenter what source answers while it is open; it returns
 		// when the player closes it
 		void ShowCycleGroupsImport(CycleGroupsImportTab tab, CycleGroupsImportSource source);
-		// The tab the player chose last (true: Cycle groups; false: Available characters), or null when they chose none. The presenter pushes the
-		// saved choice (the app settings' CharactersGroupsView) before the rows; the page opens on Cycle groups while the profile has a cycle
-		// group and on Available characters while it has none, until a choice is made
-		bool? CharactersGroupsView { get; set; }
 		// (groupIndex, offset): move a cycle group earlier (-1) or later (+1) in the list of groups: the Settings column's Move group up and
 		// Move group down
 		Action<int, int> CycleGroupMoveRequested { get; set; }

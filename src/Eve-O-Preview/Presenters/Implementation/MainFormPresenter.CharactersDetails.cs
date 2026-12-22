@@ -126,6 +126,14 @@ namespace EveOPreview.Presenters
 
 			Dictionary<string, bool> modes = this._configuration.PerClientPreventPreviews ??= new Dictionary<string, bool>();
 			SetEntry(modes, title, (mode == CharacterPreviewMode.Global) ? (bool?)null : (mode == CharacterPreviewMode.PlainColor));
+			if (mode == CharacterPreviewMode.Global)
+			{
+				// Follow global settings: the colour and the image of an earlier Overwrite go too; the window greys them for this mode,
+				// the gear dot and Reset do not count them, and the previews would still paint them while prevention is on globally
+				this._configuration.PerClientPreventPreviewColor?.Remove(title);
+				this._configuration.PerClientPreventPreviewImage?.Remove(title);
+			}
+
 			await this.FinishCharacterDetailEdit(true, false);
 		}
 
@@ -196,9 +204,9 @@ namespace EveOPreview.Presenters
 			await this.FinishCharacterDetailEdit(false, false);
 		}
 
-		// null removes the entry; the empty text is "All cores" (an entry that allows every core whatever the default mask is).
-		// A mask with no core in it is not a mask (CoreAffinityMask reads it as every core, and the switching core logs an error
-		// for each client), so it is saved as "All cores"
+		// null removes the entry. A mask with no core in it is not a mask (CoreAffinityMask reads it as every core, and the switching
+		// core logs an error for each client), and the window shows All cores for it: it removes the entry, as Reset does, so the client
+		// is not opened to set every core
 		private async void SaveCharacterCoreMask(string title, string mask)
 		{
 			if (string.IsNullOrEmpty(title))
@@ -207,13 +215,13 @@ namespace EveOPreview.Presenters
 			}
 
 			Dictionary<string, string> masks = this._configuration.PerClientCoreAffinity ??= new Dictionary<string, string>();
-			if (mask == null)
+			if ((mask == null) || !mask.Contains('1'))
 			{
 				masks.Remove(title);
 			}
 			else
 			{
-				masks[title] = mask.Contains('1') ? mask : string.Empty;
+				masks[title] = mask;
 			}
 
 			await this.FinishCharacterDetailEdit(false, false);

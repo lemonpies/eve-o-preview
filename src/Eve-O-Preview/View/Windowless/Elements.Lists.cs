@@ -387,7 +387,10 @@ namespace EveOPreview.View.Windowless
 			}
 
 			ListRowElement selected = this._selected >= 0 && this._selected < this.Rows.Count ? this.Rows[this._selected] : null;
-			this.MoveChild(row, to);
+			// The row's place is an index among the rows; the children may hold others (a room box), so it goes next to the target row's own child slot
+			Element anchor = this.Rows[to];
+			int slot = this.Children.Where(child => child != row).ToList().IndexOf(anchor) + (to > from ? 1 : 0);
+			this.MoveChild(row, slot);
 			this._selected = selected == null ? -1 : this.Rows.ToList().IndexOf(selected);
 			this.LayoutRows();
 			this.RowMoved?.Invoke(this, (from, to));

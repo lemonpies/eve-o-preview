@@ -100,10 +100,11 @@ namespace EveOPreview.Presenters
 			await this._mediator.Publish(new ThumbnailFrameSettingsUpdated());
 		}
 
+		// The Size slider reaches it at every drag step: the preview updates at once, the save waits for the drag to rest
 		private async void SaveClientLabelFont(Font font)
 		{
 			this._configuration.ClientLabelFont = font;
-			await this._mediator.Send(new SaveConfiguration());
+			this.ScheduleCoalescedConfigurationSave();
 			await this._mediator.Publish(new ThumbnailFrameSettingsUpdated());
 		}
 
@@ -132,10 +133,11 @@ namespace EveOPreview.Presenters
 			this.ScheduleCoalescedConfigurationSave();
 		}
 
-		private async void SaveSystemNameLabelFont(Font font)
+		// The Size slider reaches it at every drag step, so the save waits for the drag to rest, as the Edge sliders' do
+		private void SaveSystemNameLabelFont(Font font)
 		{
 			this._configuration.SystemNameLabelFont = font;
-			await this._mediator.Send(new SaveConfiguration());
+			this.ScheduleCoalescedConfigurationSave();
 		}
 	}
 }

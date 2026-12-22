@@ -28,6 +28,14 @@ namespace EveOPreview.View
 	// drawn 26 px whatever its size; dragged off it, or once no page shows the slot, it takes its own size about its centre
 	public partial class MainForm
 	{
+		// Activating the settings window again (back from an EVE client, Alt+Tab) lifts it above the topmost floating buttons: they come
+		// back above it, as SetIntelButton raises them
+		protected override void OnActivated(EventArgs e)
+		{
+			base.OnActivated(e);
+			this._intelButtonWindow?.RaiseAboveWindow();
+			this._dotlanButtonWindow?.RaiseAboveWindow();
+		}
 
 		// The window at its place: on the slot, the drawn 26 px (100 %), while the place is the one the slot gives a button of its size;
 		// elsewhere its own size at its place, moved onto a monitor when it is on none (unplacedSlot: Place's top-centre order). Places and

@@ -10,7 +10,7 @@ namespace EveOPreview.View.Windowless
 	/// buttons bound by what the record draws: the accept is the Primary or Danger button (Enter), the cancel the other button and the title
 	/// bar's "×" (ms-x; Esc). Question for a dialog of buttons only, Text for one with a text box. CriticalQuestion is the undrawn critical
 	/// question (delete, forget, reset) in the drawn Reset dialog's shape (README section 6), with the caller's texts, which come from the
-	/// approved translation rows, never EVE-O's current texts
+	/// the approved translation rows, never EVE-O's current texts
 	/// </summary>
 	public sealed class DialogFromData
 	{

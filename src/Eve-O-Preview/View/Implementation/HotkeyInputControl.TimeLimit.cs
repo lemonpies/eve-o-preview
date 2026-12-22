@@ -11,8 +11,8 @@ namespace EveOPreview.View
 	// nothing comes, the box stops capturing, keeps the key it had (no HotkeyChanged) and its window shows the message once. Any key,
 	// button or wheel the box gets before that, a refused one too, ends the wait (the capture goes on as before), and so does the focus
 	// leaving the box, without the message; Control, Shift or Alt pressed alone doesn't (it may be held for a button that sends nothing
-	// yet). The focus moved to the box by the keyboard inside an open window (Tab: Select below) or by the settings search
-	// (MainForm.FocusForSearch) starts the same wait. The focus the box gets with its window has no time limit, as before: its window
+	// yet). The focus moved to the box by the keyboard inside an open window (Tab: Select below)
+	// starts the same wait. The focus the box gets with its window has no time limit, as before: its window
 	// getting the focus back, or opening with the box focused, or EVE-O's own code focusing it; nobody asked for a key there. The
 	// Characters grid hides and shows its box again when it shows pushed rows, and carries the time limit across (CaptureTimeLimitState,
 	// RestoreCaptureTimeLimit)

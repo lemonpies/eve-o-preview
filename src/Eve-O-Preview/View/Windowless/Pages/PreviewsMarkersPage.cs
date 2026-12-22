@@ -216,8 +216,21 @@ namespace EveOPreview.View.Windowless.Pages
 			this.Quietly(() => toggle.On = on);
 		}
 
-		/// <summary>The selected status's name row, or null.</summary>
-		internal string SelectedStatus => this._list.SelectedIndex >= 0 && this._list.SelectedIndex < this._entries.Count ? this._entries[this._list.SelectedIndex].NameRow : null;
+		/// <summary>
+		/// The selected status's name row, or null. Read from the selected row itself: after a drag the list has moved the row, while the
+		/// entries keep the old order until the window shows the new one
+		/// </summary>
+		internal string SelectedStatus
+		{
+			get
+			{
+				int index = this._list.SelectedIndex;
+				string prefix = PreviewsMarkersPage.ListKey + ":";
+				return index >= 0 && index < this._list.Rows.Count && this._list.Rows[index].Name.StartsWith(prefix, StringComparison.Ordinal)
+					? this._list.Rows[index].Name.Substring(prefix.Length)
+					: null;
+			}
+		}
 
 		/// <summary>Moves the selected status one place up (-1) or down (1) among the statuses (G15: Alt+Up / Alt+Down).</summary>
 		internal void MoveSelected(int offset)

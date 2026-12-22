@@ -134,8 +134,8 @@ namespace EveOPreview.Presenters
 			await this.FinishCharacterDetailEdit(true, true);
 		}
 
-		// Apply to all characters: every character on the page takes this one's core mask, its entry or none (the windows of other programs
-		// keep theirs)
+		// Apply to all characters: every character on the page takes this one's core mask, its entry or none (an empty entry counts as none;
+		// the windows of other programs keep theirs)
 		private async void ApplyCoresToAllCharacters(string title)
 		{
 			if (string.IsNullOrEmpty(title))
@@ -144,7 +144,7 @@ namespace EveOPreview.Presenters
 			}
 
 			Dictionary<string, string> masks = this._configuration.PerClientCoreAffinity ??= new Dictionary<string, string>();
-			string mask = masks.TryGetValue(title, out string own) ? (own ?? string.Empty) : null;
+			string mask = masks.TryGetValue(title, out string own) && !string.IsNullOrEmpty(own) ? own : null;
 			foreach (string other in this.CurrentCharacterTitlesOrder().Where(other => KnownCharacters.KindOf(other) == KnownCharacterKind.Character))
 			{
 				if (mask == null)

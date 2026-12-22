@@ -72,8 +72,6 @@ namespace EveOPreview.Presenters
 
 			List<CharacterRow> rows = this.OrderedCharacterRows(out List<CycleGroupConfiguration> groups);
 
-			// The tab the player chose last goes first: SetCharacters shows the rows on it
-			this.View.CharactersGroupsView = this._configurationStorage.AppSettings.CharactersGroupsView;
 			this.PushCycleGroupHeadersToView();
 			this.View.SetCharacters(rows, groups.Select(group => group.Name).ToList());
 			// The Other programs tab's ticks follow the entries the rows were just made from (an entry made or removed elsewhere)

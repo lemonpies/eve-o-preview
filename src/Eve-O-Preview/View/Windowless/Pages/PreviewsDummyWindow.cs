@@ -20,18 +20,19 @@ namespace EveOPreview.View.Windowless.Pages
 	internal sealed partial class PreviewsDummyWindow
 	{
 		// Each chip by its text's key in priority order, with the symbol it shows (an icon by its name or a CCP symbol by its class) and the
-		// status whose bleed it shows (none: Disconnected and Out of ammo bleed nothing)
-		private static readonly (string Chip, string Symbol, GameLogMarkerKind? Bleed)[] Chips =
+		// status whose bleed it shows (none: Disconnected and Out of ammo bleed nothing), and the marker whose place in the player's priority
+		// order it takes (a status's markers share one place)
+		private static readonly (string Chip, string Symbol, GameLogMarkerKind? Bleed, GameLogMarkerKind Kind)[] Chips =
 		{
-			("1d2b5c4ff2", "ccp-scram", GameLogMarkerKind.WarpScramble),
-			("7d298e7944", "ccp-disr", GameLogMarkerKind.WarpDisruption),
-			("b3cb1542ab", nameof(IconName.MarkerDidntWarp), GameLogMarkerKind.DidntWarp),
-			("f42130df00", nameof(IconName.MarkerUnderFire), GameLogMarkerKind.UnderFire),
-			("b3e6fa724f", nameof(IconName.MarkerDisconnected), null),
-			("1d7fc8967e", "ccp-neut", GameLogMarkerKind.NeutralizerOnYou),
-			("cc2a60b906", "ccp-nosf", GameLogMarkerKind.NosferatuOnYou),
-			("b6f3d207e9", nameof(IconName.MarkerDecloak), GameLogMarkerKind.DecloakEffect),
-			("6ce8d5e9ac", nameof(IconName.MarkerAmmo), null),
+			("1d2b5c4ff2", "ccp-scram", GameLogMarkerKind.WarpScramble, GameLogMarkerKind.WarpScramble),
+			("7d298e7944", "ccp-disr", GameLogMarkerKind.WarpDisruption, GameLogMarkerKind.WarpDisruption),
+			("b3cb1542ab", nameof(IconName.MarkerDidntWarp), GameLogMarkerKind.DidntWarp, GameLogMarkerKind.DidntWarp),
+			("f42130df00", nameof(IconName.MarkerUnderFire), GameLogMarkerKind.UnderFire, GameLogMarkerKind.UnderFire),
+			("b3e6fa724f", nameof(IconName.MarkerDisconnected), null, GameLogMarkerKind.Disconnected),
+			("1d7fc8967e", "ccp-neut", GameLogMarkerKind.NeutralizerOnYou, GameLogMarkerKind.NeutralizerOnYou),
+			("cc2a60b906", "ccp-nosf", GameLogMarkerKind.NosferatuOnYou, GameLogMarkerKind.NosferatuOnYou),
+			("b6f3d207e9", nameof(IconName.MarkerDecloak), GameLogMarkerKind.DecloakEffect, GameLogMarkerKind.Decloak),
+			("6ce8d5e9ac", nameof(IconName.MarkerAmmo), null, GameLogMarkerKind.OutOfAmmo),
 		};
 
 		// The empty symbol block's placeholder text (.dprev-syms-ph: "No symbols"), shown while no symbol is
@@ -72,6 +73,19 @@ namespace EveOPreview.View.Windowless.Pages
 		/// </summary>
 		internal Func<GameLogMarkerKind, (BleedLook Look, bool Pulse)?> BleedLookOf { get; set; }
 
+		/// <summary>
+		/// A marker's place in the player's priority order (StatusLooks.RankOf), the window's: the symbols' cap and the bleed take the chips
+		/// by it, the drawn order breaking a tie; while none is given (a drawn state built alone), the drawn order alone
+		/// </summary>
+		internal Func<GameLogMarkerKind, int> RankOf { get; set; }
+
+		// The chips in priority order: by the window's rank, the drawn order breaking a tie (a stable sort)
+		private IEnumerable<(string Chip, string Symbol, GameLogMarkerKind? Bleed, GameLogMarkerKind Kind)> RankedChips()
+		{
+			Func<GameLogMarkerKind, int> rank = this.RankOf;
+			return rank == null ? PreviewsDummyWindow.Chips : PreviewsDummyWindow.Chips.OrderBy(c => rank(c.Kind));
+		}
+
 		/// <summary>Whether the symbols pulse (GameLogStatusSymbolPulse): each shown one dims and returns at its full size, as a live preview's does; the next ShowChips applies it.</summary>
 		internal bool PulseSymbol { get; set; }
 
@@ -96,7 +110,7 @@ namespace EveOPreview.View.Windowless.Pages
 		/// <summary>The status whose bleed the canvas shows: the highest-priority chip on whose status bleeds, or null.</summary>
 		internal GameLogMarkerKind? BleedShown()
 		{
-			foreach ((string chip, _, GameLogMarkerKind? bleed) in PreviewsDummyWindow.Chips)
+			foreach ((string chip, _, GameLogMarkerKind? bleed, _) in this.RankedChips())
 			{
 				if (bleed.HasValue && this.Find<ChipElement>("chip:" + chip).On && this.LookOf(bleed.Value).HasValue)
 				{
@@ -239,7 +253,7 @@ namespace EveOPreview.View.Windowless.Pages
 		internal void ShowChips()
 		{
 			int shown = 0;
-			foreach ((string chip, _, _) in PreviewsDummyWindow.Chips)
+			foreach ((string chip, _, _, _) in this.RankedChips())
 			{
 				bool on = this.Find<ChipElement>("chip:" + chip).On;
 				if (on && !this._symbols.ContainsKey(chip))
@@ -433,7 +447,7 @@ namespace EveOPreview.View.Windowless.Pages
 				return;
 			}
 
-			string after = PreviewsDummyWindow.Chips.Select(c => c.Chip).TakeWhile(c => c != chip).Reverse()
+			string after = this.RankedChips().Select(c => c.Chip).TakeWhile(c => c != chip).Reverse()
 				.Select(c => this._symbolKeys.TryGetValue(c, out string key) ? key : null).FirstOrDefault(key => key != null);
 			Element made = PageFromData.Attach(this.Canvas, this.Built, donor, this._block.Key, after);
 			this._symbols[chip] = made;

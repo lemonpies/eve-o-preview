@@ -33,8 +33,8 @@
   </PropertyGroup>
   <PropertyGroup>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <AssemblyVersion>8.0.2.88</AssemblyVersion>
-    <FileVersion>8.0.2.88</FileVersion>
+    <AssemblyVersion>9.0.0</AssemblyVersion>
+    <FileVersion>9.0.0</FileVersion>
   </PropertyGroup>
   <ItemGroup>
     <Compile Update="View\Implementation\StaticThumbnailImage.cs">
@@ -62,9 +62,8 @@
     <EmbeddedResource Include="Services\Implementation\Intel\DotlanSystems.txt" LogicalName="EveOPreview.Intel.DotlanSystems.txt" />
   </ItemGroup>
   <ItemGroup>
-    <!-- The windowless engine's icon registry: every icon source of Icons/ (not Icons/eve/,
-         which Properties/Resources.resx builds in) and EVE-O's original icon, read by IconRegistry under these names -->
-    <EmbeddedResource Include="Icons\**\*.svg;Icons\**\*.png" Exclude="Icons\eve\**" LogicalName="EveOPreview.Windowless.Icons.%(RecursiveDir)%(Filename)%(Extension)" />
+    <!-- The windowless engine's icon registry: every icon source of Icons/ and EVE-O's original icon, read by IconRegistry under these names -->
+    <EmbeddedResource Include="Icons\**\*.svg;Icons\**\*.png" LogicalName="EveOPreview.Windowless.Icons.%(RecursiveDir)%(Filename)%(Extension)" />
     <EmbeddedResource Include="original-icon.ico" LogicalName="EveOPreview.Windowless.Icons.original-icon.ico" />
   </ItemGroup>
   <ItemGroup>

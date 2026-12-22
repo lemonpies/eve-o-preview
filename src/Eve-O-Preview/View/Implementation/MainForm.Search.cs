@@ -268,39 +268,5 @@ namespace EveOPreview.View
 			return (item >= 0) ? item + 1 : SearchPageOrderUnknown;
 		}
 
-		// A container (the option-button panels, the anchor and colour panels, the core mask picker) takes no focus itself, so the
-		// focus goes to what it holds: the checked option button, or else the first control in it that the user can act on
-		internal static Control SearchFocusTarget(Control control)
-		{
-			if (!((control is Panel) || (control is ContainerControl) || (control is GroupBox)))
-			{
-				return control;
-			}
-
-			Control first = null;
-			for (Control inner = control.GetNextControl(control, true); inner != null; inner = control.GetNextControl(inner, true))
-			{
-				if ((inner is RadioButton radio) && radio.Checked && radio.Enabled)
-				{
-					return radio;
-				}
-
-				bool actedOn = (inner.TabStop || (inner is ButtonBase) || (inner is ListControl) || (inner is UpDownBase) || (inner is TextBoxBase)) && !(inner is Label);
-				if ((first == null) && actedOn && inner.Enabled)
-				{
-					first = inner;
-				}
-			}
-
-			return first ?? control;
-		}
-
-		// The search puts the focus on the control. A hotkey box it puts the focus on waits for its key with the time limit, as after a
-		// click: Focus gives the box nothing to tell the search from EVE-O's other focusing, so the search tells it
-		private static void FocusForSearch(Control control)
-		{
-			control.Focus();
-			(control as HotkeyInputControl)?.StartCaptureTimeLimit();
-		}
 	}
 }

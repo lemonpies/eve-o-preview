@@ -27,10 +27,6 @@ namespace EveOPreview.View
 				this._followedDark = this.IsEffectiveDarkTheme();
 				Ui.CurrentPalette = this._followedDark ? Ui.DarkPalette : Ui.LightPalette;
 				this.ApplyV6ShellStyle();
-				foreach (KeptOpenWindow kept in this.KeptOpenWindows)
-				{
-					kept.ReapplyLook?.Invoke();
-				}
 
 				timing?.Lap(PageStep.Style);
 			}

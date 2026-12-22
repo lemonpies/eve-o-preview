@@ -201,6 +201,7 @@ namespace EveOPreview.View
 			if ((this._dotlanButtonWindow != null) && (this._dotlanButtonShown != null))
 			{
 				this.PlaceFloatingButton(this._dotlanButtonWindow, this._dotlanButtonShown, centre, 1);
+				this._dotlanButtonWindow.RaiseAboveWindow();
 			}
 		}
 	}

@@ -73,13 +73,6 @@ namespace EveOPreview.View
 			this.Language = language;
 			LocalizationExtensions.SetLanguage(language);
 			this.InitializeLanguageControls();
-			foreach (KeptOpenWindow kept in this.KeptOpenWindows)
-			{
-				if (kept.ReapplyLookOnLanguage == KeptOpenWindow.LanguageLook.AfterLanguageControls)
-				{
-					kept.ReapplyLook?.Invoke();
-				}
-			}
 		}
 
 		public new void Show()
@@ -110,21 +103,6 @@ namespace EveOPreview.View
 
 		public void CommitActiveNumericUpDown()
 		{
-			Control active = this;
-			while ((active is ContainerControl container) && (container.ActiveControl != null) && !ReferenceEquals(container.ActiveControl, active))
-			{
-				active = container.ActiveControl;
-			}
-
-			for (Control control = active; control != null; control = control.Parent)
-			{
-				if (control is NumericUpDown numeric)
-				{
-					_ = numeric.Value;
-					break;
-				}
-			}
-
 			this.CommitPreviewsNumbers();
 			// The Characters page's Label cell and the Cycle groups page's Name box commit on Enter or when they lose the focus: one still
 			// typed in is committed before the save (a close, a minimize, a profile switch)
@@ -171,70 +149,7 @@ namespace EveOPreview.View
 		public void ShowMessage(string message)
 		{
 			DialogBase dialog = this.BuildMessageDialog(message, "EVE-O Preview");
-			this.RunPopup(dialog, null, null);
-		}
-
-		internal DialogBase BuildTextInputDialog(string prompt, string title, string currentValue, out TextBox textBox)
-		{
-			DialogBase dialog = this.CreateDialog(title, new Size(320, 120));
-			// A long prompt (a translation, or the new profile's) wraps within the box's width
-			Label label = new Label { Text = prompt, AutoSize = true, MaximumSize = new Size(296, 0) };
-			label.SetBounds(12, 14, 296, 16);
-
-			TextBox input = new TextBox
-			{
-				Name = "PromptTextBox"
-			};
-			input.SetBounds(12, 36, 296, 23);
-			input.Text = currentValue;
-
-			dialog.Controls.Add(label);
-			dialog.Controls.Add(input);
-
-			dialog.AddDialogButtons(76);
-
-			dialog.ResumeLayout(false);
-			dialog.PerformLayout();
-
-			this.StyleSettingsPopup(dialog);
-			this.ThemeSettingsPopup(dialog);
-
-			// The lines the prompt needs beyond the one the layout was drawn for: the box, the buttons and the window's bottom move down
-			int extra = Math.Max(0, label.GetPreferredSize(label.MaximumSize).Height - Math.Max(16, label.Font.Height));
-			if (extra > 0)
-			{
-				input.Top += extra;
-				foreach (Control button in dialog.Controls.OfType<Button>())
-				{
-					button.Top += extra;
-				}
-
-				dialog.ClientSize = new Size(dialog.ClientSize.Width, dialog.ClientSize.Height + extra);
-			}
-
-			textBox = input;
-			return dialog;
-		}
-
-		// Test seam: runs in place of ShowTextInputDialog (null: shown modally). Field seam, never a property.
-		internal Func<string, string, string, string> TextInputDialogSeam = null;
-
-		// Minimal modal text-input dialog (WinForms has no built-in InputBox).
-		// In the window's theme, as every dialog CreateDialog makes
-		internal string ShowTextInputDialog(string prompt, string title, string currentValue)
-		{
-			if (this.TextInputDialogSeam != null)
-			{
-				return this.TextInputDialogSeam(prompt, title, currentValue);
-			}
-
-			using (DialogBase dialog = this.BuildTextInputDialog(prompt, title, currentValue, out TextBox textBox))
-			{
-				// CreateDialog brings the dialog to the front once shown; then the text box gets the focus
-				dialog.Shown += (s, e) => textBox.Focus();
-
-				return this.ShowModalDialog(dialog) == DialogResult.OK ? textBox.Text.Trim() : null;
-			}
+			this.RunPopup(dialog);
 		}
 
 		public Action ApplicationExitRequested { get; set; }
@@ -257,12 +172,6 @@ namespace EveOPreview.View
 		{
 			if (this._suppressEvents)
 			{
-				return;
-			}
-
-			if (sender is NumericUpDown || sender is TrackBar)
-			{
-				this.ApplicationSettingsCoalescedChanged?.Invoke();
 				return;
 			}
 
@@ -326,14 +235,6 @@ namespace EveOPreview.View
 			LocalizationExtensions.ApplyLocalization(this);
 			this.RefreshShellLanguage();
 			this.RefreshChromeLocalization();
-			foreach (KeptOpenWindow kept in this.KeptOpenWindows)
-			{
-				if (kept.ReapplyLookOnLanguage == KeptOpenWindow.LanguageLook.WithLanguageHook)
-				{
-					kept.ReapplyLook?.Invoke();
-				}
-			}
-
 			foreach (HotkeyInputControl hotkeyBox in MainForm.HotkeyBoxes(this))
 			{
 				hotkeyBox.RefreshText();

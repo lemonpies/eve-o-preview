@@ -261,14 +261,12 @@ namespace EveOPreview.View
 				ProfilesPage.Row("9ce3bd4224", language), icon), window);
 		}
 
-		// Shows the window modally on top of the settings window, or hands it to the test seam in place of that, and disposes it when
-		// it closes. The search wants a control of it focused: carried out when the window is shown
-		internal void RunPopup(DialogBase popup, Action<DialogBase> seam, string focusControl)
+		// Shows the window modally on top of the settings window, and disposes it when it closes
+		internal void RunPopup(DialogBase popup)
 		{
-			this.NoteSearchFocus(popup, focusControl);
 			HotkeyInputControl.SetNoKeyMessageHost(popup, this.ShowHotkeyNoKeyDetected);
 
-			bool deferred = (seam == null) && this.IsHandleCreated && this.Visible;
+			bool deferred = this.IsHandleCreated && this.Visible;
 			if (deferred)
 			{
 				this._openPopups.Add(popup);
@@ -278,11 +276,7 @@ namespace EveOPreview.View
 			{
 				try
 				{
-					if (seam != null)
-					{
-						seam(popup);
-					}
-					else if (!this.IsDisposed && (!deferred || (this.IsHandleCreated && this.Visible)) && !popup.IsDisposed && !popup.CloseRequestedBeforeShown)
+					if (!this.IsDisposed && (!deferred || (this.IsHandleCreated && this.Visible)) && !popup.IsDisposed && !popup.CloseRequestedBeforeShown)
 					{
 						this.ShowModalDialog(popup);
 					}
@@ -294,7 +288,7 @@ namespace EveOPreview.View
 				}
 			}
 
-			// On a shown window with no test seam, ShowDialog runs on the next message-loop turn so a UI Automation
+			// On a shown window, ShowDialog runs on the next message-loop turn so a UI Automation
 			// InvokePattern.Invoke() on the button that opened the popup returns before ShowDialog enters its modal loop
 			// (holding IInvokeProvider.Invoke on the UI thread stack during ShowDialog blocks UI Automation's FromHandle
 			// and property queries against the popup until the popup closes; lab r145, r153)
@@ -308,72 +302,17 @@ namespace EveOPreview.View
 			}
 		}
 
-		// The search wants a control of the popup focused: carried out when the popup is shown
-		internal void NoteSearchFocus(DialogBase popup, string focusControl)
+		// Every window kept open as a field until it is disposed, each as the function that gives the open window (or null while there is
+		// none). A new one goes here; the order is the order they close in with the main window
+		internal IReadOnlyList<Func<Form>> KeptOpenWindows => this._keptOpenWindows ??= new Func<Form>[]
 		{
-			if (focusControl == null)
-			{
-				return;
-			}
-
-			Control[] found = popup.Controls.Find(focusControl, true);
-			if (found.Length > 0)
-			{
-				Control target = MainForm.SearchFocusTarget(found[0]);
-				popup.Shown += (sender, e) => MainForm.FocusForSearch(target);
-			}
-		}
-
-		// A window the settings window keeps as a field until it is disposed, and what it must be told: the theme and language
-		// hooks, the reset menus of its settings, and the close with the main window. Null means the window needs no such call
-		internal sealed class KeptOpenWindow
-		{
-			// When a language change puts a window's look right again. The language change is InitializeLanguageControls, and SetLanguage
-			// runs it before the rest
-			internal enum LanguageLook
-			{
-				// Only a theme change does
-				Never,
-				// With the main window's own language hook, inside InitializeLanguageControls
-				WithLanguageHook,
-				// After InitializeLanguageControls has run, in SetLanguage
-				AfterLanguageControls
-			}
-
-			public KeptOpenWindow(Func<Form> window, string resetMenuName = null, Action reapplyLook = null, LanguageLook reapplyLookOnLanguage = LanguageLook.Never, Action takeTypedSizes = null)
-			{
-				this.Window = window;
-				this.ResetMenuName = resetMenuName;
-				this.ReapplyLook = reapplyLook;
-				this.ReapplyLookOnLanguage = reapplyLookOnLanguage;
-				this.TakeTypedSizes = takeTypedSizes;
-			}
-
-			// The open window, or null while there is none
-			public Func<Form> Window { get; }
-			// The SettingControlEntry window name of its settings, for their reset menus
-			public string ResetMenuName { get; }
-			// Puts the window's look right again after a theme change
-			public Action ReapplyLook { get; }
-			// Whether and when a language change puts the look right again too
-			public LanguageLook ReapplyLookOnLanguage { get; }
-			// Takes in what is still being typed: a modeless window is disposed, not closed, so it is called before the close
-			public Action TakeTypedSizes { get; }
-		}
-
-		private KeptOpenWindow[] _keptOpenWindows;
-
-		// Every window kept open as a field until it is disposed. A new one goes here, and the theme, language, close and reset menu
-		// hooks follow. The order is the order they close in. The theme and language hooks run in this order too; each re-themes only
-		// its own window, so nothing depends on it. No hook names a window by hand: a language change reads ReapplyLookOnLanguage
-		internal IReadOnlyList<KeptOpenWindow> KeptOpenWindows => this._keptOpenWindows ??= new[]
-		{
-			// The Setup page's Eve-O-Preview files and logs window, a drawn dialog: closed with the main window; it draws in the palette it was
-			// made in and has no reset menu (none is drawn)
-			new KeptOpenWindow(() => this._filesAndLogsWindow?.Dialog),
-			// The setup wizard, a drawn window: closed with the main window; its Step 1 draws the step again in a theme it picks
-			new KeptOpenWindow(() => this._wizard?.Dialog)
+			// The Setup page's Eve-O-Preview files and logs window, a drawn dialog
+			() => this._filesAndLogsWindow?.Dialog,
+			// The setup wizard, a drawn window
+			() => this._wizard?.Dialog
 		};
+
+		private Func<Form>[] _keptOpenWindows;
 
 		// Closes or cancels any open or pending popup or prompt of the settings window when the main window itself is closing
 		internal void CloseOpenPopups()
@@ -385,11 +324,9 @@ namespace EveOPreview.View
 				MainForm.CloseNativeDialogOf(commonDialogOwner);
 			}
 
-			foreach (KeptOpenWindow kept in this.KeptOpenWindows)
+			foreach (Func<Form> kept in this.KeptOpenWindows)
 			{
-				// A modeless window is disposed, not closed, so a number still being typed is taken in first
-				kept.TakeTypedSizes?.Invoke();
-				MainForm.ClosePopup(kept.Window());
+				MainForm.ClosePopup(kept());
 			}
 
 			MainForm.ClosePopup(this._hotkeyListDialog);

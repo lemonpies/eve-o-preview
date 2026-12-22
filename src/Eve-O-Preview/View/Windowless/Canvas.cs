@@ -10,7 +10,7 @@ namespace EveOPreview.View.Windowless
 	/// One window's canvas (README section 6): the engine lays out and draws a tree of elements (data, not child controls) in its own paint
 	/// path, at the engine's own scale (a logical px times the window's DPI over 96; Windows' automatic control scaling is not used). Its only
 	/// child windows are the hidden real control behind the focused drawn face (a text box, a key box), which never shows (an empty window
-	/// region), and an old page hosted unchanged while the pages are rebuilt (HostElement). It keeps the hover, the press, the keyboard focus and a drag, and
+	/// region). It keeps the hover, the press, the keyboard focus and a drag, and
 	/// gives tests its elements and the same entry points its mouse and key handlers use (the test seam)
 	/// </summary>
 	public partial class Canvas : Control
@@ -507,7 +507,7 @@ namespace EveOPreview.View.Windowless
 			switch (key)
 			{
 				case Keys.Tab when (keyData & (Keys.Control | Keys.Alt)) == Keys.None:
-					// With no Tab stop the key goes on to the window (a hosted old page keeps its own Tab order)
+					// With no Tab stop the key goes on to the window
 					if (this.TabStops.Count == 0)
 					{
 						return false;
@@ -746,7 +746,7 @@ namespace EveOPreview.View.Windowless
 		}
 
 		// An element went live or out (enabled, disabled, shown, hidden, its own or a parent's): each hidden box takes its element's state, so a
-		// box behind a disabled or hidden face can't keep the focus, type or capture; a hosted page shows while its element does
+		// box behind a disabled or hidden face can't keep the focus, type or capture
 		internal void LiveChanged()
 		{
 			foreach (Element element in this.Elements)
@@ -757,14 +757,7 @@ namespace EveOPreview.View.Windowless
 					continue;
 				}
 
-				if (element.Kind == ElementKind.Host)
-				{
-					control.Visible = element.IsShown;
-				}
-				else
-				{
-					control.Enabled = element.IsLive;
-				}
+				control.Enabled = element.IsLive;
 			}
 		}
 
@@ -861,9 +854,9 @@ namespace EveOPreview.View.Windowless
 			}
 		}
 
-		// --- The hidden controls and the hosted old pages ---
+		// --- The hidden controls ---
 
-		/// <summary>An element's real control joins the canvas (a hosted old page; a hidden text box or key box once its element has the focus).</summary>
+		/// <summary>An element's real control joins the canvas (a hidden text box or key box once its element has the focus).</summary>
 		internal void AddHiddenControl(Element element, Control control)
 		{
 			// An element that left its canvas gave its hidden box away (M3): it is not added again (the batch-2 review's note 2)

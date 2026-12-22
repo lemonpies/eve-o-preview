@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace EveOPreview.View
 {
@@ -7,6 +8,18 @@ namespace EveOPreview.View
 	public sealed class AppIcon
 	{
 		public const string DEFAULT_NAME = "IconDefault";
+
+		// The names of the old colour icons a profile may still hold: they stay valid names, and Palette.SwatchOf maps them to a colour square
+		private static readonly HashSet<string> LegacyNames = new HashSet<string>(StringComparer.Ordinal)
+		{
+			AppIcon.DEFAULT_NAME, "IconAmber", "IconBlue", "IconCherry", "IconDal", "IconDark", "IconMint", "IconPurple", "IconUrns"
+		};
+
+		// Whether the name is one of the old colour icons (the default included)
+		public static bool IsLegacyName(string name)
+		{
+			return name != null && AppIcon.LegacyNames.Contains(name);
+		}
 
 		private readonly Func<string, bool> _exists;
 

@@ -32,8 +32,8 @@ namespace EveOPreview.View.Windowless
 				Palette = from.Palette,
 				Background = Token.WindowBack,
 			};
-			// The scale, whether its window gave it or its monitor's DPI did: the tip is sized before its window exists (a canvas with no
-			// window answers the system DPI, not the monitor's) and drawn beside the row at the size (OnDpiChanged)
+			// Its owner window's scale, whether its window gave it or its monitor's DPI did: the tip is sized before its window exists (a canvas with
+			// no window answers the system DPI, not the monitor's) and drawn beside its owner window's row at that size (OnDpiChanged)
 			this._canvas.UseScale(from.EngineScale);
 
 			this.Controls.Add(this._canvas);
@@ -48,8 +48,8 @@ namespace EveOPreview.View.Windowless
 
 		protected override bool ShowWithoutActivation => true;
 
-		// The tip keeps the scale and its size on a monitor of another DPI (a row that straddles two monitors): Windows' suggested size
-		// would draw it larger or smaller than the text it names, as a preview's overlay keeps its size (ThumbnailOverlay)
+		// The tip keeps its owner window's scale and its size on a monitor of another DPI (a row that straddles two monitors): Windows' suggested
+		// size would draw it larger or smaller than window's text it names, as a preview's overlay keeps its size (ThumbnailOverlay)
 		protected override void OnDpiChanged(DpiChangedEventArgs e)
 		{
 			e.Cancel = true;
