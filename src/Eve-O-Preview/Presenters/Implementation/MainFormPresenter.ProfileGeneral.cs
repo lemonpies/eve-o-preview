@@ -24,6 +24,7 @@ namespace EveOPreview.Presenters
 			this.View.CycleKeepStackOrder = this._configuration.CycleKeepStackOrder;
 			this.PushFirstHotkeysToView();
 			this.View.SetHotkeysOffSettings(this._configuration.CaretDisable, this._configuration.ContextualDisable);
+			this.View.SetSwitchKeysWithHeldModifiers(this._configuration.SwitchKeysWithHeldModifiers);
 		}
 
 		private async void SavePriorityBoostEnabled(bool enabled)

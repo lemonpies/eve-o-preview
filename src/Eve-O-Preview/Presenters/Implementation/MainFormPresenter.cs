@@ -95,6 +95,7 @@ namespace EveOPreview.Presenters
 			this.View.HideAllPreviewsHotkeyChanged = this.UserEdit<Keys>(this.SaveToggleHideAllPreviewsHotkey);
 			this.View.ToggleHotkeysHotkeyChanged = this.UserEdit<Keys>(this.SaveToggleHotkeysHotkey);
 			this.View.HotkeysOffSettingsChanged = this.UserEdit<bool, bool>(this.SaveHotkeysOffSettings);
+			this.View.SwitchKeysWithHeldModifiersChanged = this.UserEdit<bool>(this.SaveSwitchKeysWithHeldModifiers);
 			this.View.ProfileActivateRequested = this.ActivateProfile;
 			this.View.ProfileNewRequested = this.CreateProfile;
 			this.View.ProfileDuplicateRequested = this.DuplicateProfile;

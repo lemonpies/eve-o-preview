@@ -80,6 +80,7 @@ namespace EveOPreview.Presenters
 			this.PushSelectedCycleGroupDetail();
 			this.PushFirstHotkeysToView();
 			this.View.SetHotkeysOffSettings(this._configuration.CaretDisable, this._configuration.ContextualDisable);
+			this.View.SetSwitchKeysWithHeldModifiers(this._configuration.SwitchKeysWithHeldModifiers);
 
 			// The Characters page has a column per group: its rows follow the groups (and the configuration they came from)
 			this.PushCharactersToView();
@@ -470,6 +471,13 @@ namespace EveOPreview.Presenters
 		{
 			this._configuration.CaretDisable = caretDisable;
 			this._configuration.ContextualDisable = contextualDisable;
+			this._configurationStorage.Save();
+			await this.RefreshAllHotkeys();
+		}
+
+		private async void SaveSwitchKeysWithHeldModifiers(bool on)
+		{
+			this._configuration.SwitchKeysWithHeldModifiers = on;
 			this._configurationStorage.Save();
 			await this.RefreshAllHotkeys();
 		}

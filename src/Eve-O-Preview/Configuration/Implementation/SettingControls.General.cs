@@ -24,13 +24,14 @@ namespace EveOPreview.Configuration
 			RegisterGeneral("PriorityBoostNextInCycle", "ck.ind16#1", defaults.PriorityBoostNextInCycle, c => c.PriorityBoostNextInCycle, (c, v) => c.PriorityBoostNextInCycle = (bool)v, "0c357ce2a9", searchWords: "ProfileGeneralTabPage.PriorityBoostNextInCycleCheckBox");
 			RegisterGeneral("EveOPriorityHigh", "ck#4", defaults.EveOPriorityHigh, c => c.EveOPriorityHigh, (c, v) => c.EveOPriorityHigh = (bool)v, "872af9e9a7", searchWords: "ProfileGeneralTabPage.EveOPriorityHighCheckBox");
 
-			// The Global hotkeys card: the four lists' first-key boxes, and the two switches that hold the hotkeys back
+			// The Global hotkeys card: the four lists' first-key boxes, the two switches that hold the hotkeys back, and the held modifiers
 			RegisterGeneral("MinimizeAllClientsHotkeys", "keybox#0", defaults.MinimizeAllClientsHotkeys, c => c.MinimizeAllClientsHotkeys, (c, v) => c.MinimizeAllClientsHotkeys = (List<string>)v, "d5203c1894", searchWords: "ProfileGeneralTabPage.MinimizeAllKeysButton");
 			RegisterGeneral("RefreshMinimizedClientsHotkeys", "keybox#1", defaults.RefreshMinimizedClientsHotkeys, c => c.RefreshMinimizedClientsHotkeys, (c, v) => c.RefreshMinimizedClientsHotkeys = (List<string>)v, "7cde0bb601");
 			RegisterGeneral("ToggleHideAllPreviewsHotkeys", "keybox#2", defaults.ToggleHideAllPreviewsHotkeys, c => c.ToggleHideAllPreviewsHotkeys, (c, v) => c.ToggleHideAllPreviewsHotkeys = (List<string>)v, "9015c67f4b");
 			RegisterGeneral("ToggleHotkeysHotkeys", "keybox#3", defaults.ToggleHotkeysHotkeys, c => c.ToggleHotkeysHotkeys, (c, v) => c.ToggleHotkeysHotkeys = (List<string>)v, "938a77d74b");
-			RegisterGeneral("ContextualDisable", "ck@5ef9c9798e", defaults.ContextualDisable, c => c.ContextualDisable, (c, v) => c.ContextualDisable = (bool)v, "f18b08687b");
-			RegisterGeneral("CaretDisable", "ck@f18b08687b", defaults.CaretDisable, c => c.CaretDisable, (c, v) => c.CaretDisable = (bool)v, "5ef9c9798e");
+			RegisterGeneral("ContextualDisable", "ck#5", defaults.ContextualDisable, c => c.ContextualDisable, (c, v) => c.ContextualDisable = (bool)v, "f18b08687b");
+			RegisterGeneral("CaretDisable", "ck#6", defaults.CaretDisable, c => c.CaretDisable, (c, v) => c.CaretDisable = (bool)v, "5ef9c9798e");
+			RegisterGeneral("SwitchKeysWithHeldModifiers", "ck#7", defaults.SwitchKeysWithHeldModifiers, c => c.SwitchKeysWithHeldModifiers, (c, v) => c.SwitchKeysWithHeldModifiers = (bool)v, "e9a96c5b8d");
 
 			// The Login screens window
 			RegisterLoginWindow("ExcludeLoginScreensTogether", "ck@f9f7b3531e", defaults.ExcludeLoginScreensTogether, c => c.ExcludeLoginScreensTogether, (c, v) => c.ExcludeLoginScreensTogether = (bool)v, "39fa96fd2c", searchWords: "CharactersTabPage.ExcludeLoginScreensTogetherCheckBox");

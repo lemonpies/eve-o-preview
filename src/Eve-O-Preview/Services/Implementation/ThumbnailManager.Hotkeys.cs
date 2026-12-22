@@ -181,6 +181,7 @@ namespace EveOPreview.Services
 			try
 			{
 				this.ConfigureHotkeyHold();
+				HotkeyHandler.TakeHeldModifiers(this._configuration.SwitchKeysWithHeldModifiers);
 				// A character's combination stays the character's while it isn't logged in
 				HotkeyHandler.SetReservedCombinations(this._configuration.GetClientHotkeys().Select(client => client.Value));
 				this._hotkeyFailures.Clear();

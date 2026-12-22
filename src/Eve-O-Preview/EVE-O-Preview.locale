@@ -1372,7 +1372,8 @@
         "Windowless.t.1d7fc8967e": "{1/}Neutralizer",
         "Windowless.t.cc2a60b906": "{1/}Nosferatu",
         "Windowless.t.e22bb5c6da": "Default (AppData)",
-        "Windowless.t.f543bf507a": "Fleet+Chat invites"
+        "Windowless.t.f543bf507a": "Fleet+Chat invites",
+        "Windowless.t.e9a96c5b8d": "Allow modifier keys to be held while switching clients"
     },
     "zh-CN": {
         "MainForm": "EVE-O-Preview zh-CN",
@@ -2652,7 +2653,8 @@
         "Windowless.t.1d7fc8967e": "{1/}能量中和器",
         "Windowless.t.cc2a60b906": "{1/}掠能器",
         "Windowless.t.e22bb5c6da": "默认（AppData）",
-        "Windowless.t.f543bf507a": "舰队+聊天邀请"
+        "Windowless.t.f543bf507a": "舰队+聊天邀请",
+        "Windowless.t.e9a96c5b8d": "允许在切换客户端时按住 Ctrl/Shift/Alt"
     },
     "de-DE": {
         "MainForm": "EVE-O-Preview de-DE",
@@ -3932,7 +3934,8 @@
         "Windowless.t.1d7fc8967e": "{1/}Energieneutralisierer",
         "Windowless.t.cc2a60b906": "{1/}Nosferatu",
         "Windowless.t.e22bb5c6da": "Standard (AppData)",
-        "Windowless.t.f543bf507a": "Flotte+Chat-Einladungen"
+        "Windowless.t.f543bf507a": "Flotte+Chat-Einladungen",
+        "Windowless.t.e9a96c5b8d": "Ctrl/Shift/Alt beim Client-Wechsel gedrückt halten zulassen"
     },
     "es-ES": {
         "MainForm": "EVE-O-Preview es-ES",
@@ -5212,7 +5215,8 @@
         "Windowless.t.1d7fc8967e": "{1/}Neutralizador",
         "Windowless.t.cc2a60b906": "{1/}Nosferatu",
         "Windowless.t.e22bb5c6da": "Predeterminado (AppData)",
-        "Windowless.t.f543bf507a": "Invitaciones de flota+chat"
+        "Windowless.t.f543bf507a": "Invitaciones de flota+chat",
+        "Windowless.t.e9a96c5b8d": "Permitir mantener Ctrl/Shift/Alt al cambiar de cliente"
     },
     "fr-FR": {
         "MainForm": "EVE-O-Preview fr-FR",
@@ -6492,7 +6496,8 @@
         "Windowless.t.1d7fc8967e": "{1/}Neutraliseur",
         "Windowless.t.cc2a60b906": "{1/}Nosferatu",
         "Windowless.t.e22bb5c6da": "Par défaut (AppData)",
-        "Windowless.t.f543bf507a": "Invitations flotte+chat"
+        "Windowless.t.f543bf507a": "Invitations flotte+chat",
+        "Windowless.t.e9a96c5b8d": "Autoriser le maintien de Ctrl/Shift/Alt lors du changement de client"
     },
     "ru-RU": {
         "MainForm": "EVE-O-Preview ru-RU",
@@ -7772,7 +7777,8 @@
         "Windowless.t.1d7fc8967e": "{1/}Нейтрализатор",
         "Windowless.t.cc2a60b906": "{1/}Nosferatu",
         "Windowless.t.e22bb5c6da": "По умолчанию (AppData)",
-        "Windowless.t.f543bf507a": "Приглашения во флот+чат"
+        "Windowless.t.f543bf507a": "Приглашения во флот+чат",
+        "Windowless.t.e9a96c5b8d": "Разрешить удержание Ctrl/Shift/Alt при переключении клиентов"
     },
     "pl-PL": {
         "MainForm": "EVE-O-Preview pl-PL",
@@ -9052,7 +9058,8 @@
         "Windowless.t.1d7fc8967e": "{1/}Neutralizator",
         "Windowless.t.cc2a60b906": "{1/}Nosferatu",
         "Windowless.t.e22bb5c6da": "Domyślnie (AppData)",
-        "Windowless.t.f543bf507a": "Zaproszenia (flota, czat)"
+        "Windowless.t.f543bf507a": "Zaproszenia (flota, czat)",
+        "Windowless.t.e9a96c5b8d": "Zezwól na trzymanie Ctrl/Shift/Alt podczas przełączania klientów"
     },
     "nl-NL": {
         "MainForm": "EVE-O-Preview nl-NL",
@@ -10332,7 +10339,8 @@
         "Windowless.t.1d7fc8967e": "{1/}Neutralizer",
         "Windowless.t.cc2a60b906": "{1/}Nosferatu",
         "Windowless.t.e22bb5c6da": "Standaard (AppData)",
-        "Windowless.t.f543bf507a": "Fleet+Chat-uitnodigingen"
+        "Windowless.t.f543bf507a": "Fleet+Chat-uitnodigingen",
+        "Windowless.t.e9a96c5b8d": "Toestaan om Ctrl/Shift/Alt ingedrukt te houden bij het wisselen van clients"
     },
     "sv-SE": {
         "MainForm": "EVE-O-Preview sv-SE",
@@ -11612,7 +11620,8 @@
         "Windowless.t.1d7fc8967e": "{1/}Neutralizer",
         "Windowless.t.cc2a60b906": "{1/}Nosferatu",
         "Windowless.t.e22bb5c6da": "Standard (AppData)",
-        "Windowless.t.f543bf507a": "Fleet+chattinbjudningar"
+        "Windowless.t.f543bf507a": "Fleet+chattinbjudningar",
+        "Windowless.t.e9a96c5b8d": "Tillåt att Ctrl/Shift/Alt hålls nedtryckt vid klientbyte"
     },
     "da-DK": {
         "MainForm": "EVE-O-Preview da-DK",
@@ -12892,7 +12901,8 @@
         "Windowless.t.1d7fc8967e": "{1/}Neutralizer",
         "Windowless.t.cc2a60b906": "{1/}Nosferatu",
         "Windowless.t.e22bb5c6da": "Standard (AppData)",
-        "Windowless.t.f543bf507a": "Fleet+Chat-invitationer"
+        "Windowless.t.f543bf507a": "Fleet+Chat-invitationer",
+        "Windowless.t.e9a96c5b8d": "Tillad at holde Ctrl/Shift/Alt nede ved skift mellem klienter"
     },
     "fi-FI": {
         "MainForm": "EVE-O-Preview fi-FI",
@@ -14172,7 +14182,8 @@
         "Windowless.t.1d7fc8967e": "{1/}Neutralizer",
         "Windowless.t.cc2a60b906": "{1/}Nosferatu",
         "Windowless.t.e22bb5c6da": "Oletus (AppData)",
-        "Windowless.t.f543bf507a": "Fleet+Chat-kutsut"
+        "Windowless.t.f543bf507a": "Fleet+Chat-kutsut",
+        "Windowless.t.e9a96c5b8d": "Salli Ctrl/Shift/Alt-näppäinten pitäminen pohjassa asiakkaita vaihdettaessa"
     },
     "nb-NO": {
         "MainForm": "EVE-O-Preview nb-NO",
@@ -15452,6 +15463,7 @@
         "Windowless.t.1d7fc8967e": "{1/}Neutralizer",
         "Windowless.t.cc2a60b906": "{1/}Nosferatu",
         "Windowless.t.e22bb5c6da": "Standard (AppData)",
-        "Windowless.t.f543bf507a": "Fleet+Chat-invitasjoner"
+        "Windowless.t.f543bf507a": "Fleet+Chat-invitasjoner",
+        "Windowless.t.e9a96c5b8d": "Tillat å holde Ctrl/Shift/Alt inne ved bytte av klienter"
     }
 }
