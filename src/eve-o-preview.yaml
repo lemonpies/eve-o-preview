@@ -11,9 +11,15 @@ script:
   - eveo:
       url: EVE_O_PREVIEW
       filename: EVEOPreview-Linux.zip
+  # The Wine EVE-O runs in, unpacked into runner-wine, so this script needs no other installer to have run first
+  - wine: https://github.com/Kron4ek/Wine-Builds/releases/download/10.0/wine-10.0-staging-amd64.tar.xz
   game:
     exe: $GAMEDIR/eveolaunch.sh
   installer:
+    # EVE-O must run in the same Wine prefix and with the same Wine as EVE: choose EVE's folder as the install folder
+    - extract:
+        dst: $GAMEDIR/runner-wine
+        file: wine
     - extract:
         dst: $GAMEDIR/EVEOPreview
         file: eveo
@@ -38,6 +44,11 @@ script:
           # $GAMEDIR, not $(pwd): the step must not depend on where Lutris runs it from
           export WINE="$GAMEDIR/runner-wine/bin/wine"
           export WINEPREFIX="$GAMEDIR"
+
+          if [ ! -x "$WINE" ]; then
+            echo "Install failed: Wine was not unpacked into $GAMEDIR/runner-wine." >&2
+            exit 1
+          fi
 
           # The prefix is built here, so the first launch does not have to do it
           if ! "$WINE" wineboot --init; then
