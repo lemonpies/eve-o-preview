@@ -486,10 +486,13 @@ namespace EveOPreview.Services
 		// then the next when that one goes or changes its name (previousKey: the name it had, when it changes)
 		private void RegisterClientHotkey(IThumbnailView view, string previousKey = null)
 		{
-			if ((previousKey != null) && (previousKey != view.Title))
+			bool isRenamed = (previousKey != null) && (previousKey != view.Title);
+			if (isRenamed)
 			{
 				this.ForgetClientHotkeyFailure(previousKey);
 			}
+
+			bool heldOwnKey = isRenamed && this._registeredClientHotkeys.ContainsKey(view.Id);
 
 			if ((previousKey != null) && this._sharedHotkeyHolders.TryGetValue(previousKey, out IntPtr previousHolder) && (previousHolder == view.Id))
 			{
@@ -514,6 +517,28 @@ namespace EveOPreview.Services
 
 			Keys hotkey = this._configuration.GetClientHotkey(view.Title);
 			this.NoteClientHotkey(view, hotkey, view.RegisterHotkey(hotkey));
+			if (heldOwnKey)
+			{
+				this.HandOnClientHotkey(previousKey);
+			}
+		}
+
+		// The window that held a character's own key let it go: another preview of that character, which Windows refused the
+		// key while it was held (two windows under one title), takes it
+		private void HandOnClientHotkey(string title)
+		{
+			Keys hotkey = this._configuration.GetClientHotkey(title);
+			if (hotkey == Keys.None)
+			{
+				return;
+			}
+
+			IThumbnailView next = this._thumbnailViews.Values.FirstOrDefault(view => (view.Title == title)
+				&& !this.IsSharedHotkeyView(view) && !this._registeredClientHotkeys.ContainsKey(view.Id));
+			if (next != null)
+			{
+				this.NoteClientHotkey(next, hotkey, next.RegisterHotkey(hotkey));
+			}
 		}
 
 		// The window leaving held its shared name's hotkey: another window of that name takes it

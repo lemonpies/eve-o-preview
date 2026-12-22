@@ -360,6 +360,12 @@ namespace EveOPreview.Services
 			IntPtr front = this._windowManager.GetForegroundWindowHandle();
 			foreach (var x in this._thumbnailViews.Reverse().OrderBy(v => (v.Key == front) ? 0 : 1).ToList())
 			{
+				// The list was read before the waits: a client that vanished or closed during one is left alone, its handle may be
+				// another window's by now
+				if (!this.IsStillPreviewed(x.Key, x.Value))
+				{
+					continue;
+				}
 				// Another program's window (a browser) is left as it is, as in MinimizeAllClients
 				if (prewarmed.Contains(x.Key) || toCome.Contains(x.Key) || this._otherProgramWindows.Contains(x.Key) || this._windowManager.IsWindowMinimized(x.Key))
 				{
@@ -374,8 +380,8 @@ namespace EveOPreview.Services
 				{
 					return;
 				}
-				// Minimized during that wait: skipped too
-				if (this._windowManager.IsWindowMinimized(x.Key))
+				// Minimized, vanished or closed during that wait: skipped too
+				if (!this.IsStillPreviewed(x.Key, x.Value) || this._windowManager.IsWindowMinimized(x.Key))
 				{
 					continue;
 				}
@@ -384,6 +390,11 @@ namespace EveOPreview.Services
 				// As in MinimizeAllClients: the clients with a restore of the prewarm to come are not among these
 				this.AfterMinimizeAllsMinimize(x.Value, this.MinimizeWaiting(x.Value.Id, false, "minimize_all", budget, x.Key == front, ownSwitch), ownSwitch);
 			}
+		}
+
+		private bool IsStillPreviewed(IntPtr handle, IThumbnailView view)
+		{
+			return this._thumbnailViews.TryGetValue(handle, out IThumbnailView now) && ReferenceEquals(now, view);
 		}
 
 		// Minimize all, before a client that is up is minimized: the clients with the prewarm's restore to come that are up

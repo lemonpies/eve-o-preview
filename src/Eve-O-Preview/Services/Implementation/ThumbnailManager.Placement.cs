@@ -149,7 +149,10 @@ namespace EveOPreview.Services
 				? new Size(ThumbnailLimits.SnapToGridDistanceX, ThumbnailLimits.SnapToGridDistanceY)
 				: Size.Empty;
 
-			return PreviewPlacement.FindSpot(size + frame, placed, taken, workArea, ThumbnailManager.PREVIEW_PLACEMENT_GAP, grid);
+			// The grid of the monitor's top-left, as a dropped preview snaps to it
+			Point gridOrigin = PreviewMoveAll.GridOrigin(workArea, monitors.Select(monitor => monitor.Bounds).ToList());
+
+			return PreviewPlacement.FindSpot(size + frame, placed, taken, workArea, ThumbnailManager.PREVIEW_PLACEMENT_GAP, grid, gridOrigin);
 		}
 
 		// Where the other previews stand (shown or hidden, one of a window in its vanish grace included), but view and those in

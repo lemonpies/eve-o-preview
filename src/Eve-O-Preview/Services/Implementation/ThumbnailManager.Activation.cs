@@ -348,7 +348,9 @@ namespace EveOPreview.Services
 			this.SwitchActiveClient(foregroundClientHandle, foregroundClientTitle, restorePosted, keepLeftUp, false, false);
 		}
 
-		private void SwitchActiveClient(IntPtr foregroundClientHandle, string foregroundClientTitle, bool restorePosted, bool keepLeftUp, bool uncoveredMoved, bool byMouse)
+		// followsForeground: the follow of a client found in front (ThumbnailManager.Follow.cs). The Linux build then starts no
+		// wmctrl for it: the window is in front already, and a wmctrl that failed would drop the follow
+		private void SwitchActiveClient(IntPtr foregroundClientHandle, string foregroundClientTitle, bool restorePosted, bool keepLeftUp, bool uncoveredMoved, bool byMouse, bool followsForeground = false)
 		{
 			// Check if any actions are needed
 			this._foregroundRefusal = "";
@@ -388,7 +390,11 @@ namespace EveOPreview.Services
 
 			this._windowManager.LastForegroundRefused = false;
 #if LINUX
-   			    this._windowManager.ActivateWindow(foregroundClientHandle, this.WindowTitleOf(foregroundClientHandle, foregroundClientTitle), true);
+			if (!followsForeground || (this._windowManager.GetForegroundWindowHandle() != foregroundClientHandle)
+				|| this._windowManager.IsWindowMinimized(foregroundClientHandle))
+			{
+				this._windowManager.ActivateWindow(foregroundClientHandle, this.WindowTitleOf(foregroundClientHandle, foregroundClientTitle), true);
+			}
 #else
 			this._windowManager.ActivateWindow(foregroundClientHandle, this._configuration.EffectiveWindowsAnimationStyle, true);
 #endif
@@ -400,7 +406,7 @@ namespace EveOPreview.Services
 #endif
 			{
 #if !LINUX
-				if (uncoveredMoved && (this._activeClient.Handle != IntPtr.Zero) && (this._activeClient.Handle != foregroundClientHandle))
+				if (uncoveredMoved && this._thumbnailViews.ContainsKey(this._activeClient.Handle) && (this._activeClient.Handle != foregroundClientHandle))
 				{
 					this._windowManager.RaiseNoActivate(this._activeClient.Handle);
 				}
@@ -428,8 +434,10 @@ namespace EveOPreview.Services
 			(IntPtr Handle, string Title) left = this._activeClient;
 			bool keepLeft = this.PrewarmKeepsLeftClient((foregroundClientHandle, foregroundClientTitle));
 
-			// Minimize the currently active client if needed; not another program's window (a browser), which is left as it is
-			if (this._configuration.MinimizeInactiveClients && !this._configuration.IsPriorityClient(this._activeClient.Title) && !keepLeft && !keepLeftUp
+			// Minimize the currently active client if needed; not another program's window (a browser), which is left as it is, nor
+			// a window with no live preview (closed, or in its vanish grace): its handle may be another window's by now
+			if (this._configuration.MinimizeInactiveClients && this._thumbnailViews.ContainsKey(this._activeClient.Handle)
+				&& !this._configuration.IsPriorityClient(this._activeClient.Title) && !keepLeft && !keepLeftUp
 				&& !this._otherProgramWindows.Contains(this._activeClient.Handle)
 				&& (this._activeClient.Handle != foregroundClientHandle))
 			{
@@ -488,6 +496,12 @@ namespace EveOPreview.Services
 			// on "is the foreground" in MinimizeRequiredClients: the client just left can still be the foreground while this
 			// switch's activation is on its way
 			this.GetClientByPointer(foregroundClientHandle)?.SetToMinimize(false);
+			// A preview hidden while its client is in front gets no refresh then, and a refresh is what ends the markers that stay
+			// until their client is looked at: this one does
+			if (this._configuration.HideActiveClientThumbnail || this._hideAllPreviews)
+			{
+				this.GetClientByPointer(foregroundClientHandle)?.Refresh(false);
+			}
 			this.NoteActivationPending(foregroundClientHandle);
 
 			this.PrewarmAfterSwitch(left, keepLeft, prewarmSwitch);
@@ -520,12 +534,6 @@ namespace EveOPreview.Services
 			}
 
 			return false;
-		}
-
-		// Check whether the currently active window belongs to EVE-O-Preview itself
-		private bool IsMainWindowActive(IntPtr windowHandle)
-		{
-			return (this._processMonitor.GetMainProcess().Handle == windowHandle);
 		}
 
 	}

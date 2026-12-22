@@ -160,8 +160,12 @@ namespace EveOPreview.Services
 #endif
 		private string _lastStackMove = "";
 #if !LINUX
-		// The predictions and the z-order look of the last KeepStackOrder tick that had nothing to move (see there)
-		private (object Predictions, StackSnapshot Snapshot)? _stackSettled;
+		// The predictions, the clients to place and the z-order look of the last KeepStackOrder look that had nothing to
+		// move, and when it was (see there)
+		private (object Predictions, IntPtr[] Targets, StackSnapshot Snapshot, long At)? _stackSettled;
+		// With nothing else changed, a settled stack is looked at this often: for a window another program raised or moved
+		// without taking the foreground
+		private const int STACK_LOOK_MS = 200;
 #endif
 		// The previewed windows that are not EVE clients (another program's window in ExecutablesToPreview, such as a
 		// browser), by their process name when found. The stack order moves nothing around them (see KeepStackOrder), and

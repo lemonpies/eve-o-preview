@@ -69,8 +69,9 @@ namespace EveOPreview.Services
 		// gives the next one below, which starts under its lowest preview (a row of top-aligned previews: its tallest
 		// preview) plus the gap. When the rows below are full, the rows above the placed previews are tried, from the top
 		// of the work area and its left edge. With a grid (snap to grid on: its cell size, else Size.Empty) every spot and
-		// row is moved right and down to the next grid line, as a dropped preview lines up on the grid
-		public static Point? FindSpot(Size size, IEnumerable<Rectangle> placed, IReadOnlyCollection<Rectangle> taken, Rectangle workArea, int gap, Size grid)
+		// row is moved right and down to the next grid line, as a dropped preview lines up on the grid: the lines start at
+		// gridOrigin, the monitor's top-left (PreviewMoveAll.SnapToGrid)
+		public static Point? FindSpot(Size size, IEnumerable<Rectangle> placed, IReadOnlyCollection<Rectangle> taken, Rectangle workArea, int gap, Size grid, Point gridOrigin)
 		{
 			if ((size.Width <= 0) || (size.Height <= 0) || (workArea.Width <= 0) || (workArea.Height <= 0))
 			{
@@ -92,21 +93,21 @@ namespace EveOPreview.Services
 				}
 			}
 
-			int top = PreviewPlacement.AlignUp(workArea.Top, grid.Height);
-			int left = PreviewPlacement.AlignUp(workArea.Left, grid.Width);
+			int top = PreviewPlacement.AlignUp(workArea.Top, grid.Height, gridOrigin.Y);
+			int left = PreviewPlacement.AlignUp(workArea.Left, grid.Width, gridOrigin.X);
 			if (layoutTop == int.MaxValue)
 			{
-				return PreviewPlacement.ScanRows(size, taken, workArea, gap, grid, top, left);
+				return PreviewPlacement.ScanRows(size, taken, workArea, gap, grid, gridOrigin, top, left);
 			}
 
-			int rowsFrom = PreviewPlacement.AlignUp(Math.Max(layoutTop, workArea.Top), grid.Height);
-			int rowStart = PreviewPlacement.AlignUp(Math.Max(layoutLeft, workArea.Left), grid.Width);
-			return PreviewPlacement.ScanRows(size, taken, workArea, gap, grid, rowsFrom, rowStart)
-				?? PreviewPlacement.ScanRows(size, taken, workArea, gap, grid, top, left);
+			int rowsFrom = PreviewPlacement.AlignUp(Math.Max(layoutTop, workArea.Top), grid.Height, gridOrigin.Y);
+			int rowStart = PreviewPlacement.AlignUp(Math.Max(layoutLeft, workArea.Left), grid.Width, gridOrigin.X);
+			return PreviewPlacement.ScanRows(size, taken, workArea, gap, grid, gridOrigin, rowsFrom, rowStart)
+				?? PreviewPlacement.ScanRows(size, taken, workArea, gap, grid, gridOrigin, top, left);
 		}
 
 		// The rows from y down to the bottom of the work area; a row's spot is at least at x
-		private static Point? ScanRows(Size size, IReadOnlyCollection<Rectangle> taken, Rectangle workArea, int gap, Size grid, int y, int x)
+		private static Point? ScanRows(Size size, IReadOnlyCollection<Rectangle> taken, Rectangle workArea, int gap, Size grid, Point gridOrigin, int y, int x)
 		{
 			while (y + size.Height <= workArea.Bottom)
 			{
@@ -125,7 +126,7 @@ namespace EveOPreview.Services
 					}
 				}
 
-				int spotX = any ? PreviewPlacement.AlignUp(Math.Max(x, rightmost + gap), grid.Width) : x;
+				int spotX = any ? PreviewPlacement.AlignUp(Math.Max(x, rightmost + gap), grid.Width, gridOrigin.X) : x;
 				if (spotX + size.Width <= workArea.Right)
 				{
 					return new Point(spotX, y);
@@ -138,7 +139,7 @@ namespace EveOPreview.Services
 				}
 
 				// Below the row's lowest preview: further down than y, as every preview in the row ends below y
-				y = PreviewPlacement.AlignUp(lowest + gap, grid.Height);
+				y = PreviewPlacement.AlignUp(lowest + gap, grid.Height, gridOrigin.Y);
 			}
 
 			return null;
@@ -217,8 +218,12 @@ namespace EveOPreview.Services
 			return false;
 		}
 
-		// The next grid line at or after value (grid lines at every multiple of cell, as a dropped preview snaps to them);
-		// value itself without a grid
+		private static int AlignUp(int value, int cell, int origin)
+		{
+			return origin + PreviewPlacement.AlignUp(value - origin, cell);
+		}
+
+		// The next grid line at or after value, the lines at every multiple of cell from 0; value itself without a grid
 		public static int AlignUp(int value, int cell)
 		{
 			if (cell <= 1)

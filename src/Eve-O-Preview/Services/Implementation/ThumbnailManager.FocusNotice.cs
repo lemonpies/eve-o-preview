@@ -1,6 +1,6 @@
 using EveOPreview.Mediator.Messages;
+using EveOPreview.Services.Interop;
 using System;
-using System.Windows.Forms;
 
 namespace EveOPreview.Services
 {
@@ -12,15 +12,20 @@ namespace EveOPreview.Services
 		// What the last round told (null: nothing told yet)
 		private bool? _eveOrOwnFocusTold;
 
-		// Test seam: whether a window is one of EVE-O's own (the settings window, a dialog, the Dummy preview, a preview, either floating
-		// button): a window this process made, found in its own window table without asking Windows
-		internal Func<IntPtr, bool> IsOwnWindow { get; set; } = window => Control.FromHandle(window) != null;
+		// Test seam: whether a window is one of EVE-O's own (the settings window, a dialog, a file or colour picker, the Dummy
+		// preview, a preview, either floating button): a window of EVE-O's own process, whatever its handle is by now
+		internal Func<IntPtr, bool> IsOwnWindow { get; set; } = ThumbnailManager.IsOwnProcessWindow;
+
+		private static bool IsOwnProcessWindow(IntPtr window)
+		{
+			User32NativeMethods.GetWindowThreadProcessId(window, out uint processId);
+			return processId == Implementation.WindowManager.OwnProcessId;
+		}
 
 		// The round's window in front (never NULL here): an EVE client (the one in front, or one a preview knows), or EVE-O's own window
-		private void NoteEveOrOwnFocus(IntPtr foreground, bool isClientWindow, bool isMainWindowActive)
+		private void NoteEveOrOwnFocus(IntPtr foreground, bool isClientWindow, bool isOwnWindow)
 		{
-			bool focused = isClientWindow || isMainWindowActive || (foreground == this._activeClient.Handle) || this._thumbnailViews.ContainsKey(foreground)
-				|| this.IsOwnWindow(foreground);
+			bool focused = isClientWindow || isOwnWindow || (foreground == this._activeClient.Handle) || this._thumbnailViews.ContainsKey(foreground);
 			if (this._eveOrOwnFocusTold == focused)
 			{
 				return;

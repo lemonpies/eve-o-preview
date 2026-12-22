@@ -63,7 +63,7 @@ namespace EveOPreview.Services
 			if (!string.IsNullOrEmpty(title) && !this.PrewarmForegroundStolen(foreground))
 			{
 				(IntPtr Handle, string Title) old = this._activeClient;
-				this.SwitchActiveClient(foreground, title);
+				this.SwitchActiveClient(foreground, title, false, false, false, false, followsForeground: true);
 				// One row when the active client really moved, as the key's follow writes (not on every look at the client in
 				// front already, nor at the first client, nor for a refused switch that was dropped): a client EVE-O minimized
 				// or left behind for a switch the user made can be told from one of EVE-O's own (review matrix p01)
@@ -147,7 +147,7 @@ namespace EveOPreview.Services
 			}
 			// Its highlight goes now, not at the next refresh (the key's own switch clears the followed client's)
 			IThumbnailView left = this.GetActiveClient();
-			this.SwitchActiveClient(foreground, view.Title);
+			this.SwitchActiveClient(foreground, view.Title, false, false, false, false, followsForeground: true);
 			left?.ClearBorder();
 			this.WritePrewarmLog(view.Title, "followed", "at key", "via=" + via + " from=" + from);
 		}

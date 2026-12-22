@@ -81,6 +81,10 @@ namespace EveOPreview.Services
 			this.InvalidatePredictionsCache();
 			ThumbnailManager.DetachViewEvents(view);
 			view.UnregisterHotkey();
+			if (this._registeredClientHotkeys.Remove(view.Id))
+			{
+				this.HandOnClientHotkey(view.Title);
+			}
 			this.DisableViewEvents();
 			view.Hide();
 			this.EnableViewEvents();

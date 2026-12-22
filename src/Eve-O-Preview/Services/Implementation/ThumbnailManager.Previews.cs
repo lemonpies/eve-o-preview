@@ -63,19 +63,19 @@ namespace EveOPreview.Services
 
 			// Check if the foreground window handle is one of the known handles for client windows or their thumbnails
 			bool isClientWindow = this.IsClientWindowActive(foregroundWindowHandle);
-			bool isMainWindowActive = this.IsMainWindowActive(foregroundWindowHandle);
+			bool isOwnWindow = this.IsOwnWindow(foregroundWindowHandle);
 
 			if ((foregroundWindowHandle != this._activeClient.Handle) && !this._thumbnailViews.ContainsKey(foregroundWindowHandle) && !isClientWindow)
 			{
-				// Not EVE-O's own window (its settings): that is not another program (see CheckPreviewLayers)
-				this._outsideWasInFront |= !isMainWindowActive;
+				// Not EVE-O's own window (its settings, its dialogs): that is not another program (see CheckPreviewLayers)
+				this._outsideWasInFront |= !isOwnWindow;
 			}
 			this.NoteSwitchOutTarget(foregroundWindowHandle);
 
 			this.FollowForeground(foregroundWindowHandle);
-			this.NoteEveOrOwnFocus(foregroundWindowHandle, isClientWindow, isMainWindowActive);
+			this.NoteEveOrOwnFocus(foregroundWindowHandle, isClientWindow, isOwnWindow);
 
-			bool hideAllThumbnails = (this._configuration.HideThumbnailsOnLostFocus && !(isClientWindow || isMainWindowActive)) || _hideAllPreviews;
+			bool hideAllThumbnails = (this._configuration.HideThumbnailsOnLostFocus && !(isClientWindow || isOwnWindow)) || _hideAllPreviews;
 
 			// Wait for some time before hiding all previews: ThumbnailLimits.HideThumbnailsDelayFixed refresh timer ticks
 			if (hideAllThumbnails)
@@ -127,7 +127,7 @@ namespace EveOPreview.Services
 			}
 
 			// Where the previews stand against the client in front, read once for all of them (see CheckPreviewLayers)
-			this.BeginPreviewLayerLook(foregroundWindowHandle, isClientWindow || isMainWindowActive);
+			this.BeginPreviewLayerLook(foregroundWindowHandle, isClientWindow || isOwnWindow);
 
 			// Hide, show, resize and move - update ZoomAnchor setting
 			foreach (KeyValuePair<IntPtr, IThumbnailView> entry in this._thumbnailViews)
@@ -184,7 +184,9 @@ namespace EveOPreview.Services
 					// per-client size is saved only at the drag's end, so the saved one would put the drag back
 					if (entry.Key != this._resizeDragged)
 					{
-						Size size = this._configuration.GetThumbnailSize(view.Title, view.ThumbnailSize);
+						// Everyone's size without one of its own, not the preview's: a per-client size taken out of the profile
+						// (a reset, a reload, a character file) would otherwise stay on the open preview
+						Size size = this._configuration.GetThumbnailSize(view.Title, this._configuration.ThumbnailSize);
 						// Do not even move thumbnails with default caption. Nor while a drag moves every preview (ThumbnailViewMoveAll),
 						// even if the hover ended during it: its places are saved only at its end, so the layout's places would put
 						// the drag back
@@ -570,7 +572,7 @@ namespace EveOPreview.Services
 				{
 					this._moveAllStarts[entry.Key] = view.IsActive
 						? view.ThumbnailLocation
-						: this.ClampedLayoutLocation(view, this._configuration.GetThumbnailSize(view.Title, view.ThumbnailSize));
+						: this.ClampedLayoutLocation(view, this._configuration.GetThumbnailSize(view.Title, this._configuration.ThumbnailSize));
 				}
 			}
 		}

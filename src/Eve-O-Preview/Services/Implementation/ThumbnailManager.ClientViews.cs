@@ -153,12 +153,7 @@ namespace EveOPreview.Services
 			if (view.Id != this._hoveredThumbnail)
 			{
 				this.DisableViewEvents();
-				// A new name without a size of its own takes everyone's, as a new preview does (AddClientView), when the old name
-				// had its own: the preview kept the old name's size (a login screen under "EVE" with its own size logging in)
-				Size fallback = (this._configuration.PerClientThumbnailSize.ContainsKey(oldKey) && !this._configuration.PerClientThumbnailSize.ContainsKey(view.Title))
-					? this._configuration.ThumbnailSize
-					: view.ThumbnailSize;
-				Size size = this._configuration.GetThumbnailSize(view.Title, fallback);
+				Size size = this._configuration.GetThumbnailSize(view.Title, this._configuration.ThumbnailSize);
 				bool fromSaved = false;
 				if (this.IsManageableThumbnail(view))
 				{
@@ -199,6 +194,9 @@ namespace EveOPreview.Services
 			{
 				// The client a hit landed on is gone: no prewarm from it
 				this.CancelPrewarmAfterHit();
+				// Windows may give the handle to another window: no client is in front until one is followed. The title stays,
+				// so the cycle keys and the per-client layouts go on from it
+				this._activeClient = (IntPtr.Zero, this._activeClient.Title);
 			}
 			this._thumbnailViews.Remove(view.Id);
 			// The window's caption bar record goes, not restored: the window is gone, and Windows may give its handle to a new
@@ -227,6 +225,10 @@ namespace EveOPreview.Services
 
 			view.UnregisterHotkey();
 			this.HandOnSharedHotkey(view);
+			if (this._registeredClientHotkeys.Remove(view.Id))
+			{
+				this.HandOnClientHotkey(view.Title);
+			}
 
 			ThumbnailManager.DetachViewEvents(view);
 
