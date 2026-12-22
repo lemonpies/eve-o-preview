@@ -29,8 +29,8 @@ Other features provide log based intel on previews, identify clients while on ch
 - Global hotkeys: **Minimize all clients**, **Refresh all clients**, **Hide all previews (toggle)**, **Toggle hotkeys**.
 
 **Status markers** (from EVE's game logs)
-- 14 statuses, each as a **Status Symbol**, a **Status Bleed** (a colored glow on the preview) or both, in the priority order you set.
-- Warp scrambled, Warp disrupted, Failed warp, Under fire, Disconnected, Neutralizer / Nosferatu, Decloaked, Aggression+stargate denied, Out of ammo, Autopilot complete, Chat+fleet invites, Bounty ticks, ISK counter, Ratting idle.
+- 19 statuses, each as a **Status Symbol**, a **Status Bleed** (a colored glow on the preview) or both, in the priority order you set.
+- Warp scrambled, Warp disrupted, Failed warp, Under fire, Disconnected, ECM jammed, Neutralizer, Nosferatu, Decloaked, Aggression timer, Out of ammo, Autopilot destination reached, Fleet+Chat invites, Fleet warp, Fleet regroup, Bounty ticks, ISK counter, Ratting idle, Cycle group indicator.
 - Any status can be hidden per character.
 
 <!-- Screenshot placeholder: the Dummy preview with character name, system name, a status symbol and a status bleed -->
@@ -162,7 +162,6 @@ The tray icon's menu has **Profiles**, **Hide all previews**, **Hotkeys on**, **
 * bringing it to the front, resizing, moving, minimizing and restoring it
 * turning the Windows title bar and border around it on or off, if configured by the user
 * setting its CPU priority and core affinity, if configured by the user
-* reading its log files and the launcher's on this PC
 * looking up character names at CCP's ESI, only if enabled by the user (it sends character ids)
 
 **Under any conditions you should NOT use Eve-O-Preview for any actions that break EULA or ToS of EVE Online.** If a feature or a combination of features could be used that way, treat it as a bug and open an issue on this repository.

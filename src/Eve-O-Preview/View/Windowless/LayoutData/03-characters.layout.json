@@ -2,7 +2,7 @@
  "format": 1,
  "page": "03-characters",
  "source": "03-characters-redesign.html",
- "sha256": "78ee73c59d58cbcd1381669597f39bd584d844335ac52e8875de20809ebdad9d",
+ "sha256": "649c8ac2f9bb480b921c610bce6070fa72675f0854e340e1e0348f3e332aa0bd",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -21103,8 +21103,8 @@
                   "ph": [0, 0.0, 0, 0],
                   "children": [
                    {
-                    "name": "td:dd139a3416",
-                    "id": "td:dd139a3416",
+                    "name": "td:b6e617b212",
+                    "id": "td:b6e617b212",
                     "kind": "Label",
                     "layout": "text",
                     "box": [21, 401.81, 222, 22],
@@ -21120,16 +21120,16 @@
                      "text": "CharactersPlaceTbl2Text"
                     },
                     "text": {
-                     "key": "dd139a3416",
-                     "src": "Autopilot complete",
-                     "en": "Autopilot complete",
+                     "key": "b6e617b212",
+                     "src": "Autopilot destination reached",
+                     "en": "Autopilot destination reached",
                      "sample": false,
                      "role": "Value",
                      "lineHeight": 12.65,
                      "lines": [
-                      [29, 406.48, 119.56, 418.48]
+                      [29, 406.48, 170.88, 418.48]
                      ],
-                     "maxContent": 106.56,
+                     "maxContent": 157.88,
                      "ellipsis": true,
                      "whiteSpace": "nowrap",
                      "align": "start",
@@ -21141,7 +21141,7 @@
                       "weight": 400,
                       "family": "Microsoft Sans Serif"
                      },
-                     "locale": "Windowless.t.dd139a3416",
+                     "locale": "Windowless.t.b6e617b212",
                      "anchor": "left"
                     },
                     "growth": "D3",
@@ -21167,7 +21167,7 @@
                     "children": [
                      {
                       "name": "cell-cb#3",
-                      "id": "cell-cb@dd139a3416#0",
+                      "id": "cell-cb@b6e617b212#0",
                       "kind": "CheckBox",
                       "layout": "row",
                       "box": [288.5, 406.64, 13, 13],
@@ -21209,7 +21209,7 @@
                     "children": [
                      {
                       "name": "cell-cb#4",
-                      "id": "cell-cb@dd139a3416#1",
+                      "id": "cell-cb@b6e617b212#1",
                       "kind": "CheckBox",
                       "layout": "row",
                       "box": [392.5, 406.64, 13, 13],
@@ -21385,8 +21385,8 @@
                   "ph": [0, 0.0, 0, 0],
                   "children": [
                    {
-                    "name": "td:1bc3efed07",
-                    "id": "td:1bc3efed07",
+                    "name": "td:f543bf507a",
+                    "id": "td:f543bf507a",
                     "kind": "Label",
                     "layout": "text",
                     "box": [21, 445.81, 222, 22],
@@ -21402,16 +21402,16 @@
                      "text": "CharactersPlaceTbl2Text"
                     },
                     "text": {
-                     "key": "1bc3efed07",
-                     "src": "Chat+fleet invites",
-                     "en": "Chat+fleet invites",
+                     "key": "f543bf507a",
+                     "src": "Fleet+Chat invites",
+                     "en": "Fleet+Chat invites",
                      "sample": false,
                      "role": "Value",
                      "lineHeight": 12.65,
                      "lines": [
-                      [29, 450.48, 113.75, 462.48]
+                      [29, 450.48, 117.42, 462.48]
                      ],
-                     "maxContent": 100.75,
+                     "maxContent": 104.42,
                      "ellipsis": true,
                      "whiteSpace": "nowrap",
                      "align": "start",
@@ -21423,7 +21423,7 @@
                       "weight": 400,
                       "family": "Microsoft Sans Serif"
                      },
-                     "locale": "Windowless.t.1bc3efed07",
+                     "locale": "Windowless.t.f543bf507a",
                      "anchor": "left"
                     },
                     "growth": "D3",
@@ -21449,7 +21449,7 @@
                     "children": [
                      {
                       "name": "cell-cb.on#1",
-                      "id": "cell-cb@1bc3efed07#0",
+                      "id": "cell-cb@f543bf507a#0",
                       "kind": "CheckBox",
                       "layout": "icon",
                       "box": [288.5, 450.64, 13, 13],
@@ -21494,7 +21494,7 @@
                     "children": [
                      {
                       "name": "cell-cb#7",
-                      "id": "cell-cb@1bc3efed07#1",
+                      "id": "cell-cb@f543bf507a#1",
                       "kind": "CheckBox",
                       "layout": "row",
                       "box": [392.5, 450.64, 13, 13],
@@ -21530,8 +21530,8 @@
                   "cls": "alt",
                   "children": [
                    {
-                    "name": "td:eda365af3f",
-                    "id": "td:eda365af3f",
+                    "name": "td:02284ce628",
+                    "id": "td:02284ce628",
                     "kind": "Label",
                     "layout": "text",
                     "box": [21, 467.81, 222, 22],
@@ -21547,16 +21547,16 @@
                      "text": "CharactersPlaceTbl2Text"
                     },
                     "text": {
-                     "key": "eda365af3f",
-                     "src": "Aggression+gate",
-                     "en": "Aggression+gate",
+                     "key": "02284ce628",
+                     "src": "Aggression timer",
+                     "en": "Aggression timer",
                      "sample": false,
                      "role": "Value",
                      "lineHeight": 12.65,
                      "lines": [
-                      [29, 472.48, 111.94, 484.48]
+                      [29, 472.48, 111.53, 484.48]
                      ],
-                     "maxContent": 98.94,
+                     "maxContent": 98.53,
                      "ellipsis": true,
                      "whiteSpace": "nowrap",
                      "align": "start",
@@ -21568,7 +21568,7 @@
                       "weight": 400,
                       "family": "Microsoft Sans Serif"
                      },
-                     "locale": "Windowless.t.eda365af3f",
+                     "locale": "Windowless.t.02284ce628",
                      "anchor": "left"
                     },
                     "growth": "D3",
@@ -21594,7 +21594,7 @@
                     "children": [
                      {
                       "name": "cell-cb#8",
-                      "id": "cell-cb@eda365af3f#0",
+                      "id": "cell-cb@02284ce628#0",
                       "kind": "CheckBox",
                       "layout": "row",
                       "box": [288.5, 472.64, 13, 13],
@@ -21636,7 +21636,7 @@
                     "children": [
                      {
                       "name": "cell-cb#9",
-                      "id": "cell-cb@eda365af3f#1",
+                      "id": "cell-cb@02284ce628#1",
                       "kind": "CheckBox",
                       "layout": "row",
                       "box": [392.5, 472.64, 13, 13],
@@ -22661,8 +22661,8 @@
                   "cls": "alt",
                   "children": [
                    {
-                    "name": "td:bf9791aa05",
-                    "id": "td:bf9791aa05",
+                    "name": "td:d7760e123b",
+                    "id": "td:d7760e123b",
                     "kind": "Label",
                     "layout": "text",
                     "box": [21, 643.81, 222, 22],
@@ -22678,16 +22678,16 @@
                      "text": "CharactersPlaceTbl2Text"
                     },
                     "text": {
-                     "key": "bf9791aa05",
-                     "src": "Neuts",
-                     "en": "Neuts",
+                     "key": "d7760e123b",
+                     "src": "Neutralizer",
+                     "en": "Neutralizer",
                      "sample": false,
                      "role": "Value",
                      "lineHeight": 12.65,
                      "lines": [
-                      [29, 648.48, 57.75, 660.48]
+                      [29, 648.48, 82.33, 660.48]
                      ],
-                     "maxContent": 44.75,
+                     "maxContent": 69.33,
                      "ellipsis": true,
                      "whiteSpace": "nowrap",
                      "align": "start",
@@ -22699,7 +22699,7 @@
                       "weight": 400,
                       "family": "Microsoft Sans Serif"
                      },
-                     "locale": "Windowless.t.bf9791aa05",
+                     "locale": "Windowless.t.d7760e123b",
                      "anchor": "left"
                     },
                     "growth": "D3",
@@ -22725,7 +22725,7 @@
                     "children": [
                      {
                       "name": "cell-cb#23",
-                      "id": "cell-cb@bf9791aa05#0",
+                      "id": "cell-cb@d7760e123b#0",
                       "kind": "CheckBox",
                       "layout": "row",
                       "box": [288.5, 648.64, 13, 13],
@@ -22767,7 +22767,7 @@
                     "children": [
                      {
                       "name": "cell-cb#24",
-                      "id": "cell-cb@bf9791aa05#1",
+                      "id": "cell-cb@d7760e123b#1",
                       "kind": "CheckBox",
                       "layout": "row",
                       "box": [392.5, 648.64, 13, 13],

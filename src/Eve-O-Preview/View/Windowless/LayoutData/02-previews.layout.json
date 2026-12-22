@@ -2,7 +2,7 @@
  "format": 1,
  "page": "02-previews",
  "source": "02-previews-redesign.html",
- "sha256": "e2db9a9249957c39625859bdf0e1448403470a56eec818483cb1b988c0297b9d",
+ "sha256": "090c6a3fd914fd568f65272d785b7393c0f3e5615ad283f8719fa6375785aa7b",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -20192,7 +20192,7 @@
                        },
                        {
                         "part": "c-nm/span",
-                        "text": "7681ae364a"
+                        "text": "f543bf507a"
                        },
                        {
                         "part": "c-nm/msw"
@@ -25128,27 +25128,27 @@
                         "clip": true,
                         "children": [
                          {
-                          "name": "span:7681ae364a",
-                          "id": "span:7681ae364a",
+                          "name": "span:f543bf507a",
+                          "id": "span:f543bf507a",
                           "kind": "Label",
                           "layout": "text",
-                          "box": [231, 565.78, 91.2, 13.42],
+                          "box": [231, 565.78, 93.8, 13.42],
                           "pw": [0, 0.0, 0.0, 0.0],
                           "ph": [0, 0.0, 0.0, 0.0],
                           "tokens": {
                            "text": "RowName"
                           },
                           "text": {
-                           "key": "7681ae364a",
-                           "src": "Fleet+chat invites",
-                           "en": "Fleet+chat invites",
+                           "key": "f543bf507a",
+                           "src": "Fleet+Chat invites",
+                           "en": "Fleet+Chat invites",
                            "sample": false,
                            "role": "Body",
                            "lineHeight": 13.42,
                            "lines": [
-                            [231, 565.78, 322.2, 578.78]
+                            [231, 565.78, 324.8, 578.78]
                            ],
-                           "maxContent": 91.2,
+                           "maxContent": 93.8,
                            "ellipsis": false,
                            "whiteSpace": "nowrap",
                            "align": "start",
@@ -25161,7 +25161,7 @@
                             "weight": 400,
                             "family": "Microsoft Sans Serif"
                            },
-                           "locale": "Windowless.t.7681ae364a",
+                           "locale": "Windowless.t.f543bf507a",
                            "anchor": "left"
                           },
                           "growth": "right"

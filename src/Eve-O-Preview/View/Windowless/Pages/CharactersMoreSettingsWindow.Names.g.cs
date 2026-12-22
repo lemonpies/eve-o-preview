@@ -126,21 +126,21 @@ namespace EveOPreview.View.Windowless.Pages
 			/// <summary>CheckBox in dialog-more-settings-borin-kestrel-dark-472-672-px-scrolled-to-bottom-title</summary>
 			internal const string CellCb8d9a24985e1 = "cell-cb@8d9a24985e#1";
 			/// <summary>CheckBox in dialog-more-settings-borin-kestrel-dark-472-672-px-scrolled-to-bottom-title</summary>
-			internal const string CellCbDd139a34160 = "cell-cb@dd139a3416#0";
+			internal const string CellCbB6e617b2120 = "cell-cb@b6e617b212#0";
 			/// <summary>CheckBox in dialog-more-settings-borin-kestrel-dark-472-672-px-scrolled-to-bottom-title</summary>
-			internal const string CellCbDd139a34161 = "cell-cb@dd139a3416#1";
+			internal const string CellCbB6e617b2121 = "cell-cb@b6e617b212#1";
 			/// <summary>CheckBox in dialog-more-settings-borin-kestrel-dark-472-672-px-scrolled-to-bottom-title</summary>
 			internal const string CellCb8c90653a4e0 = "cell-cb@8c90653a4e#0";
 			/// <summary>CheckBox in dialog-more-settings-borin-kestrel-dark-472-672-px-scrolled-to-bottom-title</summary>
 			internal const string CellCb8c90653a4e1 = "cell-cb@8c90653a4e#1";
 			/// <summary>CheckBox in dialog-more-settings-borin-kestrel-dark-472-672-px-scrolled-to-bottom-title</summary>
-			internal const string CellCb1bc3efed070 = "cell-cb@1bc3efed07#0";
+			internal const string CellCbF543bf507a0 = "cell-cb@f543bf507a#0";
 			/// <summary>CheckBox in dialog-more-settings-borin-kestrel-dark-472-672-px-scrolled-to-bottom-title</summary>
-			internal const string CellCb1bc3efed071 = "cell-cb@1bc3efed07#1";
+			internal const string CellCbF543bf507a1 = "cell-cb@f543bf507a#1";
 			/// <summary>CheckBox in dialog-more-settings-borin-kestrel-dark-472-672-px-scrolled-to-bottom-title</summary>
-			internal const string CellCbEda365af3f0 = "cell-cb@eda365af3f#0";
+			internal const string CellCb02284ce6280 = "cell-cb@02284ce628#0";
 			/// <summary>CheckBox in dialog-more-settings-borin-kestrel-dark-472-672-px-scrolled-to-bottom-title</summary>
-			internal const string CellCbEda365af3f1 = "cell-cb@eda365af3f#1";
+			internal const string CellCb02284ce6281 = "cell-cb@02284ce628#1";
 			/// <summary>CheckBox in dialog-more-settings-borin-kestrel-dark-472-672-px-scrolled-to-bottom-title</summary>
 			internal const string CellCbAa475bd2db0 = "cell-cb@aa475bd2db#0";
 			/// <summary>CheckBox in dialog-more-settings-borin-kestrel-dark-472-672-px-scrolled-to-bottom-title</summary>
@@ -170,9 +170,9 @@ namespace EveOPreview.View.Windowless.Pages
 			/// <summary>CheckBox in dialog-more-settings-borin-kestrel-dark-472-672-px-scrolled-to-bottom-title</summary>
 			internal const string CellCb55e113ba2d1 = "cell-cb@55e113ba2d#1";
 			/// <summary>CheckBox in dialog-more-settings-borin-kestrel-dark-472-672-px-scrolled-to-bottom-title</summary>
-			internal const string CellCbBf9791aa050 = "cell-cb@bf9791aa05#0";
+			internal const string CellCbD7760e123b0 = "cell-cb@d7760e123b#0";
 			/// <summary>CheckBox in dialog-more-settings-borin-kestrel-dark-472-672-px-scrolled-to-bottom-title</summary>
-			internal const string CellCbBf9791aa051 = "cell-cb@bf9791aa05#1";
+			internal const string CellCbD7760e123b1 = "cell-cb@d7760e123b#1";
 			/// <summary>CheckBox in dialog-more-settings-borin-kestrel-dark-472-672-px-scrolled-to-bottom-title</summary>
 			internal const string CellCb99d82d10750 = "cell-cb@99d82d1075#0";
 			/// <summary>CheckBox in dialog-more-settings-borin-kestrel-dark-472-672-px-scrolled-to-bottom-title</summary>

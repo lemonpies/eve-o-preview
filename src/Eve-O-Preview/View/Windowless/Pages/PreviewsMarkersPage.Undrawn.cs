@@ -5,10 +5,10 @@ using EveOPreview.View.Windowless.Layout;
 namespace EveOPreview.View.Windowless.Pages
 {
 	/// <summary>
-	/// The statuses no drawing of the Status markers tab draws a row: the fleet warp and the fleet regroup (the ECM jam and the Nosferatu are
-	/// drawn by design). Each is shown in a copy of the drawn row of a status of its colour whose boxes start as its own do (Autopilot
-	/// complete's for the two fleet moves), with its own symbol in place of that row's and its own name set over that row's, as the rank is:
-	/// the rows keep the drawn look, and no element the drawings don't draw is added
+	/// The statuses no drawing of the Status markers tab draws a row: the fleet warp and the fleet regroup (the ECM jam and the Nosferatu are drawn by
+	/// design). Each is shown in a copy of the drawn row of a status of its colour whose boxes start as its own do (Autopilot destination reached's for
+	/// the two fleet moves), with its own symbol in place of that row's and its own name set over that row's, as the rank is: the rows keep the drawn
+	/// look, and no element the drawings don't draw is added
 	/// </summary>
 	internal sealed partial class PreviewsMarkersPage
 	{
