@@ -72,10 +72,13 @@ namespace EveOPreview.View.Windowless.Pages
 		/// </summary>
 		internal Func<GameLogMarkerKind, (BleedLook Look, bool Pulse)?> BleedLookOf { get; set; }
 
+		/// <summary>Whether the symbols pulse (GameLogStatusSymbolPulse): each shown one dims and returns at its full size, as a live preview's does; the next ShowChips applies it.</summary>
+		internal bool PulseSymbol { get; set; }
+
 		/// <summary>Test seam: the steady clock the pulse's level is read from (milliseconds), in place of Environment.TickCount64.</summary>
 		internal Func<long> PulseClock { get; set; } = () => Environment.TickCount64;
 
-		/// <summary>Whether the pulse's timer runs: a pulsing bleed shows on a shown window.</summary>
+		/// <summary>Whether the pulse's timer runs: a pulsing bleed or a pulsing symbol shows on a shown window.</summary>
 		internal bool Pulsing => this._pulse != null && this._pulse.Enabled;
 
 		/// <summary>Whether the symbol of a chip (its text's key) shows in the symbol block.</summary>
@@ -272,6 +275,7 @@ namespace EveOPreview.View.Windowless.Pages
 				this._canvas.Bleed = look.HasValue ? (look.Value.Look, look.Value.Pulse, this.LevelOf(look.Value.Pulse)) : ((BleedLook, bool, double)?)null;
 			}
 
+			this.ShowSymbolPulse();
 			this.ShowPulse();
 			this.Canvas.LayOut();
 		}
@@ -314,6 +318,7 @@ namespace EveOPreview.View.Windowless.Pages
 		/// <summary>One step of the pulse: the bleed shown at the clock's level (the live previews' pulse, OverlayLayout.GlowPulseLevel).</summary>
 		internal void PulseTick()
 		{
+			this.ShowSymbolPulse();
 			(BleedLook Look, bool Pulse, double Level)? bleed = this._canvas?.Bleed;
 			if (bleed.HasValue && bleed.Value.Pulse && this.BleedLookOf != null)
 			{
@@ -375,12 +380,28 @@ namespace EveOPreview.View.Windowless.Pages
 			return pulse && this.BleedLookOf != null ? OverlayLayout.GlowPulseLevel(this.PulseClock()) : 1.0;
 		}
 
-		// The pulse's timer on while a live pulsing bleed shows on a shown window (the live previews' step, BleedGlowPulse.TickMilliseconds),
-		// off otherwise
+		// Whether a symbol shows and pulses now
+		private bool SymbolsPulse => this.PulseSymbol && this._symbols.Values.Any(s => s.Visible);
+
+		// Each shown symbol at the pulse's opacity now (all of it while the symbols do not pulse), at its full size, as the live previews' row
+		private void ShowSymbolPulse()
+		{
+			float opacity = this.SymbolsPulse ? (float)(1.0 - OverlayLayout.SymbolPulseFade(this.PulseClock())) : 1f;
+			foreach (Element symbol in this._symbols.Values)
+			{
+				if (symbol.Opacity.Dark != opacity)
+				{
+					symbol.Opacity = (opacity, opacity);
+				}
+			}
+		}
+
+		// The pulse's timer on while a live pulsing bleed or a pulsing symbol shows on a shown window (the live previews' step,
+		// BleedGlowPulse.TickMilliseconds), off otherwise
 		private void ShowPulse()
 		{
 			(BleedLook Look, bool Pulse, double Level)? bleed = this._canvas?.Bleed;
-			bool run = this.BleedLookOf != null && bleed.HasValue && bleed.Value.Pulse && !this.Canvas.IsDisposed && this.Canvas.Visible;
+			bool run = ((this.BleedLookOf != null && bleed.HasValue && bleed.Value.Pulse) || this.SymbolsPulse) && !this.Canvas.IsDisposed && this.Canvas.Visible;
 			if (!run)
 			{
 				this._pulse?.Stop();

@@ -314,6 +314,7 @@ namespace EveOPreview.View.Windowless.Pages
 				Alternate = index % 2 == 1,
 				Draggable = this._markersOn,
 				Enabled = live,
+				OwnViewRowWidth = PreviewsMarkersPage.RowWidthIn(this.View),
 			};
 			row.SetText("c-rk/span", (index + 1).ToString(CultureInfo.CurrentCulture));
 			PreviewsMarkersPage.NameUndrawn(row, template, entry.NameRow, name);
@@ -355,6 +356,15 @@ namespace EveOPreview.View.Windowless.Pages
 			}
 
 			return row;
+		}
+
+		// The width a view draws its status rows at, or null where it draws none: a row taken from the stand-in grows its texts from this, so
+		// a name is not narrowed by the stand-in's wider rows
+		private static float? RowWidthIn(ViewData view)
+		{
+			ElementData list = view.Elements.FirstOrDefault(e => e.Key == PreviewsMarkersPage.ListKey);
+			ElementData row = list?.Descendants().FirstOrDefault(d => d.Kind == nameof(ElementKind.ListRow));
+			return row?.Box.Width;
 		}
 
 		// The drawn row of a status in a view (its name's text key), a status no drawing draws in the copy of the drawn row it is shown in

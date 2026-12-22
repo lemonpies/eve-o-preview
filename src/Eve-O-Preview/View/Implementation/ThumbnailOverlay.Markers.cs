@@ -20,22 +20,25 @@ namespace EveOPreview.View
 		private readonly StatusLooks _looks;
 		private readonly int _maxSymbols;
 
-		public MarkerStyle(PartPlace place, int sizePercent, StatusLooks looks = null, int maxSymbols = ThumbnailLimits.GameLogMaxSymbolsMax)
+		public MarkerStyle(PartPlace place, int sizePercent, StatusLooks looks = null, int maxSymbols = ThumbnailLimits.GameLogMaxSymbolsMax, bool pulseSymbol = false)
 		{
 			this.Place = place;
+			this.PulseSymbol = pulseSymbol;
 			this.SizePercent = sizePercent;
 			this._looks = looks;
 			this._maxSymbols = maxSymbols;
 		}
 
 		// The row at one of the nine anchors
-		public MarkerStyle(ZoomAnchor anchor, int sizePercent, StatusLooks looks = null, int maxSymbols = ThumbnailLimits.GameLogMaxSymbolsMax)
-			: this(PartPlace.FromAnchor(anchor), sizePercent, looks, maxSymbols)
+		public MarkerStyle(ZoomAnchor anchor, int sizePercent, StatusLooks looks = null, int maxSymbols = ThumbnailLimits.GameLogMaxSymbolsMax, bool pulseSymbol = false)
+			: this(PartPlace.FromAnchor(anchor), sizePercent, looks, maxSymbols, pulseSymbol)
 		{
 		}
 
 		public PartPlace Place { get; }
 		public int SizePercent { get; }
+		// Whether an active status symbol pulses (GameLogStatusSymbolPulse): it dims and returns at its full size while its status lasts
+		public bool PulseSymbol { get; }
 		// The most symbols the row shows, the most urgent first: held to the setting's range, the struct's default one as many as there are statuses
 		public int MaxSymbols => (this._maxSymbols < ThumbnailLimits.GameLogMaxSymbolsMin) ? ThumbnailLimits.GameLogMaxSymbolsMax
 			: Math.Min(this._maxSymbols, ThumbnailLimits.GameLogMaxSymbolsMax);
@@ -44,7 +47,7 @@ namespace EveOPreview.View
 
 		public bool Equals(MarkerStyle other)
 		{
-			return (this.Place == other.Place) && (this.SizePercent == other.SizePercent) && (this.MaxSymbols == other.MaxSymbols) && this.Looks.Equals(other.Looks);
+			return (this.Place == other.Place) && (this.SizePercent == other.SizePercent) && (this.MaxSymbols == other.MaxSymbols) && (this.PulseSymbol == other.PulseSymbol) && this.Looks.Equals(other.Looks);
 		}
 
 		public override bool Equals(object obj)
@@ -54,7 +57,7 @@ namespace EveOPreview.View
 
 		public override int GetHashCode()
 		{
-			return HashCode.Combine(this.Place, this.SizePercent, this.MaxSymbols, this.Looks);
+			return HashCode.Combine(this.Place, this.SizePercent, this.MaxSymbols, this.PulseSymbol, this.Looks);
 		}
 	}
 
@@ -135,7 +138,7 @@ namespace EveOPreview.View
 		}
 
 		// The hub's list, most urgent first. A marker with no time left is not shown; an icon-row symbol that leaves the list
-		// enters the ending state (3 s linger, 2 s shrink and fade) at its current row position while bleed-only markers end at once.
+		// enters the ending state (3 s linger, 4 s fade) at its current row position while bleed-only markers end at once.
 		// The call paints again only when the list changed (a kind came, ended, went, a timer was restarted, or the style differs)
 		public void SetMarkers(IReadOnlyList<GameLogMarker> markers, MarkerStyle style)
 		{
@@ -456,7 +459,7 @@ namespace EveOPreview.View
 			for (int i = 0; i < row.Icons.Count; i++)
 			{
 				MarkerSlot slot = this._iconSlots[i];
-				double fade = slot.IsEnding ? ThumbnailOverlay.FadeOf(slot.EndedAt, now) : 0.0;
+				double fade = slot.IsEnding ? ThumbnailOverlay.FadeOf(slot.EndedAt, now) : this.PulseFadeOf(now);
 				if (row.AsDots)
 				{
 					MarkerIcon.DrawDot(e.Graphics, row.Icons[i], this._markerStyle.Looks.SymbolColour(slot.Kind), fade, fadeTarget);

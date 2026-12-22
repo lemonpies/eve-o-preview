@@ -5,18 +5,18 @@ using System.Windows.Forms;
 
 namespace EveOPreview.View
 {
-	// What the marker fade timer drives: each ThumbnailOverlay with an ending status event symbol
+	// What the marker fade timer drives: each ThumbnailOverlay with an ending or pulsing status event symbol
 	internal interface IMarkerFaded
 	{
 		void OnMarkerFadeTick();
 	}
 
-	// The one shared WinForms timer for fading status symbols across all previews, following BleedGlowPulse: it runs
-	// only while at least one overlay has an ending icon slot, and stops as soon as the last overlay leaves.
+	// The one shared WinForms timer for fading and pulsing status symbols across all previews, following BleedGlowPulse: it runs
+	// only while at least one overlay has an ending icon slot or a pulsing active one, and stops as soon as the last overlay leaves.
 	// Thread-static so the UI thread shares one timer across every preview, while parallel test threads each own theirs
 	internal sealed class MarkerFadeTimer
 	{
-		// About 10 repaints a second over the 2 s fade (the view's 500 ms refresh is too coarse)
+		// About 10 repaints a second over the 4 s fade and the 1.4 s pulse (the view's 500 ms refresh is too coarse)
 		public const int TickMilliseconds = 100;
 
 		[ThreadStatic]
@@ -78,9 +78,9 @@ namespace EveOPreview.View
 
 	public partial class ThumbnailOverlay : IMarkerFaded
 	{
-		// how long an ended status symbol stays at full look, then shrinks and darkens away before leaving the row
+		// how long an ended status symbol stays at full look, then fades away at its full size before leaving the row
 		public static readonly TimeSpan MarkerLingerDuration = TimeSpan.FromSeconds(3);
-		public static readonly TimeSpan MarkerFadeDuration = TimeSpan.FromSeconds(2);
+		public static readonly TimeSpan MarkerFadeDuration = TimeSpan.FromSeconds(4);
 
 		private MarkerFadeTimer _fadeTimer = MarkerFadeTimer.Shared;
 
@@ -105,7 +105,7 @@ namespace EveOPreview.View
 		// Test seam: how many times the fade timer asked this overlay to repaint a fading icon (or clear a finished one)
 		internal int FadeRepaintCount { get; private set; }
 
-		// Fade progress in [0, 1] for an ending slot: 0 during the 3 s linger (and if the clock stepped back), 0..1 over the 2 s fade, 1 when gone
+		// Fade progress in [0, 1] for an ending slot: 0 during the 3 s linger (and if the clock stepped back), 0..1 over the 4 s fade, 1 when gone
 		internal static double FadeOf(DateTime endedAt, DateTime now)
 		{
 			double elapsed = (now - endedAt).TotalSeconds;
@@ -141,6 +141,34 @@ namespace EveOPreview.View
 			}
 		}
 
+		// An active (not ending) symbol pulses while the style's Pulse symbol is on
+		private bool HasPulsingIconSlots
+		{
+			get
+			{
+				if (!this._markerStyle.PulseSymbol)
+				{
+					return false;
+				}
+
+				foreach (MarkerSlot slot in this._iconSlots)
+				{
+					if (!slot.IsEnding)
+					{
+						return true;
+					}
+				}
+
+				return false;
+			}
+		}
+
+		// The fade an active symbol shows now: its pulse's while the style pulses, else none (all of its look)
+		private double PulseFadeOf(DateTime now)
+		{
+			return this._markerStyle.PulseSymbol ? OverlayLayout.SymbolPulseFade(now.Ticks / TimeSpan.TicksPerMillisecond) : 0.0;
+		}
+
 		private bool HasActivelyFadingIconSlots(DateTime now)
 		{
 			foreach (MarkerSlot slot in this._iconSlots)
@@ -156,7 +184,7 @@ namespace EveOPreview.View
 
 		private void UpdateMarkerFadeSubscription()
 		{
-			if (!this.IsDisposed && !this.Disposing && this.HasEndingIconSlots)
+			if (!this.IsDisposed && !this.Disposing && (this.HasEndingIconSlots || this.HasPulsingIconSlots))
 			{
 				this._fadeTimer.Join(this);
 			}
@@ -177,7 +205,7 @@ namespace EveOPreview.View
 			int versionBefore = this.PaintVersion;
 			this.DropEndedMarkers();
 			bool dropped = this.PaintVersion != versionBefore;
-			bool fading = this.HasEndingIconSlots && this.HasActivelyFadingIconSlots(this.Clock());
+			bool fading = this.HasPulsingIconSlots || (this.HasEndingIconSlots && this.HasActivelyFadingIconSlots(this.Clock()));
 			if (dropped || fading)
 			{
 				this.FadeRepaintCount++;

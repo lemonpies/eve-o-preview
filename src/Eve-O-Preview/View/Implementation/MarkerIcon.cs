@@ -13,8 +13,8 @@ namespace EveOPreview.View
 	// plain button box (UiPalette, so it follows the settings window's dark or light theme)
 	public static partial class MarkerIcon
 	{
-		// The marker's icon in its cell, in its symbol colour, with fade in [0, 1] (0 = full look, 1 = gone): it shrinks toward the cell's
-		// centre and its colours blend toward fadeTarget
+		// The marker's icon in its cell, in its symbol colour, with fade in [0, 1] (0 = full look, 1 = gone): always at the cell's full size,
+		// its colours blending toward fadeTarget (a pulse dims it to a share of it, an ending symbol fades all the way)
 		public static void Draw(Graphics g, GameLogMarkerKind kind, Rectangle cell, Color symbol, double fade, Color fadeTarget)
 		{
 			double amount = MarkerIcon.ClampFade(fade);
@@ -23,8 +23,7 @@ namespace EveOPreview.View
 				return;
 			}
 
-			Rectangle drawn = (amount > 0.0) ? MarkerIcon.ScaleCell(cell, 1.0 - amount) : cell;
-			if ((drawn.Width <= 0) || (drawn.Height <= 0))
+			if ((cell.Width <= 0) || (cell.Height <= 0))
 			{
 				return;
 			}
@@ -37,14 +36,14 @@ namespace EveOPreview.View
 				Image picture = MarkerIcon.PictureOf(kind);
 				if (picture != null)
 				{
-					MarkerIcon.DrawPicture(g, drawn, picture, amount, fadeTarget);
+					MarkerIcon.DrawPicture(g, cell, picture, amount, fadeTarget);
 					return;
 				}
 
-				Rectangle inner = MarkerIcon.GlyphBox(drawn);
+				Rectangle inner = MarkerIcon.GlyphBox(cell);
 				if ((inner.Width > 0) && (inner.Height > 0))
 				{
-					MarkerIcon.DrawGlyph(g, MarkerIcon.GlyphOf(kind), cell, inner, glyph);
+					Windowless.IconRegistry.Draw(g, MarkerIcon.GlyphOf(kind), inner, glyph);
 				}
 			}
 			finally
@@ -60,30 +59,6 @@ namespace EveOPreview.View
 			return Rectangle.Inflate(box, -inset, -inset);
 		}
 
-		// The glyph into inner. A fading icon's glyph is drawn at the whole cell's place, scaled about it onto inner by the Graphics: the icon
-		// paths' cache (SvgIcon.PlacedPaths) then keeps the one place of the cell, and a step of the fade adds no place of its own to it,
-		// which would push the settings window's icons out of it. The caller saves and restores the Graphics' state
-		private static void DrawGlyph(Graphics g, Windowless.IconName icon, Rectangle cell, Rectangle inner, Color colour)
-		{
-			Rectangle full = MarkerIcon.GlyphBox(cell);
-			if ((full != inner) && (full.Width > 0) && (full.Height > 0))
-			{
-				MarkerIcon.ScaleOnto(g, full, inner);
-				Windowless.IconRegistry.Draw(g, icon, full, colour);
-				return;
-			}
-
-			Windowless.IconRegistry.Draw(g, icon, inner, colour);
-		}
-
-		// The transform that lays the rectangle from exactly onto the rectangle onto
-		private static void ScaleOnto(Graphics g, Rectangle from, Rectangle onto)
-		{
-			g.TranslateTransform(onto.X, onto.Y);
-			g.ScaleTransform(onto.Width / (float)from.Width, onto.Height / (float)from.Height);
-			g.TranslateTransform(-from.X, -from.Y);
-		}
-
 		// Below the minimum size: a dot in the symbol's colour. It tells that a marker is there
 		public static void DrawDot(Graphics g, Rectangle cell, Color symbol, double fade, Color fadeTarget)
 		{
@@ -93,8 +68,7 @@ namespace EveOPreview.View
 				return;
 			}
 
-			Rectangle drawn = (amount > 0.0) ? MarkerIcon.ScaleCell(cell, 1.0 - amount) : cell;
-			if ((drawn.Width <= 0) || (drawn.Height <= 0))
+			if ((cell.Width <= 0) || (cell.Height <= 0))
 			{
 				return;
 			}
@@ -105,8 +79,8 @@ namespace EveOPreview.View
 			try
 			{
 				g.SmoothingMode = SmoothingMode.AntiAlias;
-				float inset = Math.Min(0.75f, Math.Min(drawn.Width, drawn.Height) / 4f);
-				RectangleF ring = new RectangleF(drawn.X + inset, drawn.Y + inset, drawn.Width - (2f * inset), drawn.Height - (2f * inset));
+				float inset = Math.Min(0.75f, Math.Min(cell.Width, cell.Height) / 4f);
+				RectangleF ring = new RectangleF(cell.X + inset, cell.Y + inset, cell.Width - (2f * inset), cell.Height - (2f * inset));
 				using (Brush brush = new SolidBrush(glyph))
 				{
 					g.FillEllipse(brush, ring);
@@ -132,8 +106,7 @@ namespace EveOPreview.View
 				return;
 			}
 
-			Rectangle drawn = (amount > 0.0) ? MarkerIcon.ScaleCell(cell, 1.0 - amount) : cell;
-			if ((drawn.Width <= 0) || (drawn.Height <= 0))
+			if ((cell.Width <= 0) || (cell.Height <= 0))
 			{
 				return;
 			}
@@ -151,11 +124,11 @@ namespace EveOPreview.View
 			GraphicsState saved = g.Save();
 			try
 			{
-				MarkerIcon.DrawBox(g, drawn, back, border);
+				MarkerIcon.DrawBox(g, cell, back, border);
 				// DrawFittedText subtracts 2 * MoreTextPad (4 px) from width and scales by height
-				if ((drawn.Width > 4) && (drawn.Height > 4))
+				if ((cell.Width > 4) && (cell.Height > 4))
 				{
-					MarkerIcon.DrawFittedText(g, "+" + hidden, drawn, text);
+					MarkerIcon.DrawFittedText(g, "+" + hidden, cell, text);
 				}
 			}
 			finally
@@ -172,20 +145,6 @@ namespace EveOPreview.View
 			}
 
 			return (fade >= 1.0) ? 1.0 : fade;
-		}
-
-		private static Rectangle ScaleCell(Rectangle cell, double scale)
-		{
-			int width = (int)Math.Round(cell.Width * scale);
-			int height = (int)Math.Round(cell.Height * scale);
-			if ((width <= 0) || (height <= 0))
-			{
-				return Rectangle.Empty;
-			}
-
-			int x = cell.X + ((cell.Width - width) / 2);
-			int y = cell.Y + ((cell.Height - height) / 2);
-			return new Rectangle(x, y, width, height);
 		}
 
 		private static Color BlendColour(Color colour, Color target, double amount)
