@@ -8,19 +8,13 @@ using EveOPreview.View.Windowless.Pages;
 
 namespace EveOPreview.View
 {
-	/// <summary>The tray menu's profiles, asked as it opens: a hotkey switch with the window hidden pushes none (SetProfiles).</summary>
-	internal interface ITrayProfilesView
-	{
-		Func<(IReadOnlyList<string> Names, string Active)> TrayProfilesRequested { set; }
-	}
-
 	// The tray icon's menu (TR1-TR27): the engine's TrayMenuWindow, opened at the cursor on a right-click of the tray icon (TR24) with the
 	// rows TrayMenuItems draws; a double-click on the icon still opens the settings window (TR25)
-	public partial class MainForm : ITrayProfilesView
+	public partial class MainForm
 	{
 		private TrayMenuWindow _trayMenu;
 
-		public Func<(IReadOnlyList<string> Names, string Active)> TrayProfilesRequested { private get; set; }
+		public Func<(IReadOnlyList<string> Names, string Active)> TrayProfilesRequested { get; set; }
 		public Func<bool> TrayPreviewsHiddenRequested { get; set; }
 		public Func<bool> TrayHotkeysOnRequested { get; set; }
 		public Action TrayHideAllPreviewsToggled { get; set; }

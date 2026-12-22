@@ -78,6 +78,7 @@ namespace EveOPreview.View
 		Action ApplicationExitRequested { get; set; }
 
 		// The tray menu's Hide all previews and Hotkeys on rows: their ticks, read when the menu opens, and their toggles
+		Func<(IReadOnlyList<string> Names, string Active)> TrayProfilesRequested { get => null; set { } }
 		Func<bool> TrayPreviewsHiddenRequested { get; set; }
 		Func<bool> TrayHotkeysOnRequested { get; set; }
 		Action TrayHideAllPreviewsToggled { get; set; }

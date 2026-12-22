@@ -25,10 +25,7 @@ namespace EveOPreview.Presenters
 			using IDisposable push = this.PushingToView();
 
 			// The tray menu asks as it opens: a switch with the window hidden refreshes no view
-			if (this.View is ITrayProfilesView tray)
-			{
-				tray.TrayProfilesRequested = () => (this._configurationStorage.GetProfileNames(), this._configurationStorage.ActiveProfileName);
-			}
+			this.View.TrayProfilesRequested = () => (this._configurationStorage.GetProfileNames(), this._configurationStorage.ActiveProfileName);
 
 			if (loadFile)
 			{
