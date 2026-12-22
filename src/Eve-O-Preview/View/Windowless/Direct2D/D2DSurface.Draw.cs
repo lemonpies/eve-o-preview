@@ -204,8 +204,8 @@ namespace EveOPreview.View.Windowless.Direct2D
 		// Brushes, layers and pictures go with the target they were made for
 		private void ReleaseTargetResources()
 		{
-			D2DSurface.ReleaseAll(this._brushes);
-			D2DSurface.ReleaseAll(this._bitmaps);
+			D2DFactory.ReleaseAll(this._brushes);
+			D2DFactory.ReleaseAll(this._bitmaps);
 			for (int i = 0; i < this._layers.Count; i++)
 			{
 				IntPtr layer = this._layers[i];
@@ -245,7 +245,7 @@ namespace EveOPreview.View.Windowless.Direct2D
 
 			if (this._brushes.Count >= KeptBrushes)
 			{
-				D2DSurface.ReleaseAll(this._brushes);
+				D2DFactory.ReleaseAll(this._brushes);
 			}
 
 			D2D1_COLOR_F colourF = D2D1_COLOR_F.From(colour);
@@ -264,7 +264,7 @@ namespace EveOPreview.View.Windowless.Direct2D
 
 			if (this._bitmaps.Count >= KeptBitmaps)
 			{
-				D2DSurface.ReleaseAll(this._bitmaps);
+				D2DFactory.ReleaseAll(this._bitmaps);
 			}
 
 			Bitmap image = picture();
@@ -303,17 +303,6 @@ namespace EveOPreview.View.Windowless.Direct2D
 			{
 				image.UnlockBits(data);
 			}
-		}
-
-		private static void ReleaseAll<TKey>(Dictionary<TKey, IntPtr> kept)
-		{
-			foreach (TKey key in new List<TKey>(kept.Keys))
-			{
-				IntPtr made = kept[key];
-				ComTable.Release(ref made);
-			}
-
-			kept.Clear();
 		}
 	}
 }

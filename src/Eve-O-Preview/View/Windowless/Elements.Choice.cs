@@ -27,9 +27,7 @@ namespace EveOPreview.View.Windowless
 		public const float BarRadius = 5f;
 		public const float OptionRadius = 3f;
 		public const float BorderWidth = 1f;
-		public const float FillHeight = 24f;
 		public const float FillPadding = 2f;
-		public const float InlineHeight = 22f;
 		public const float InlinePadding = 1f;
 		public const float InlineOptionPadding = 9f;
 
@@ -313,8 +311,6 @@ namespace EveOPreview.View.Windowless
 	/// </summary>
 	public class TabStripElement : Element
 	{
-		public const float RaisedHeight = 28f;
-		public const float UnderlineHeight = 24f;
 		public const float LineHeight = 26f;
 		public const float MarkHeight = 2f;
 		public const float RaisedRadius = 5f;

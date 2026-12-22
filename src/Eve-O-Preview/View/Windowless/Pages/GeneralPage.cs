@@ -19,7 +19,7 @@ namespace EveOPreview.View.Windowless.Pages
 		internal const string MouseRow = "fedf310e14";
 
 		// The four hotkey rows' labels, in the order of ViewHotkeyList (MinimizeAll, RefreshAll, HideAllPreviews, ToggleHotkeys; G18)
-		private static readonly string[] LabelRows = { "d5203c1894", "7cde0bb601", "9015c67f4b", "938a77d74b" };
+		internal static readonly string[] LabelRows = { "d5203c1894", "7cde0bb601", "9015c67f4b", "938a77d74b" };
 
 		private readonly List<KeyRow> _keys = new List<KeyRow>();
 

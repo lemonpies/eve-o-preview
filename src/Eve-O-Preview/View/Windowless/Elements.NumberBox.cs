@@ -25,8 +25,6 @@ namespace EveOPreview.View.Windowless
 	/// </summary>
 	public class NumberBoxElement : TextFieldElement
 	{
-		public const float WideHeight = 22f;
-		public const float CompactHeight = 20f;
 		public const float WidePadding = 6f;
 		public const float CompactPadding = 4f;
 		public const float WideColumn = 15f;

@@ -391,9 +391,9 @@ namespace EveOPreview.View.Windowless.Pages
 			// where the sheet draws them (laid out from round 2 on): the groups list's box in place of its rows (the sheet's glist holds only
 			// it), the Members box under the table's header row (the sheet's tbox: the header, then it), Add to group's below its rows (the
 			// sheet's src-list: the rows, then it)
-			this._groupsEmpty = this.AttachEmpty(sheet, "empty-box#0", this.KeyOf("glist-rows"), null);
-			this._membersEmpty = this.AttachEmpty(sheet, "empty-box#1", this.KeyOf("tscroll"), this.KeyOf("grid"), CycleGroupsPage.NoGroupsRow);
-			this._sourcesEmpty = this.AttachEmpty(sheet, "empty-box#2", this.KeyOf("src-list"), this.View.Elements.First(e => e.Name == "src-list").Children.Last().Key);
+			this._groupsEmpty = PageFromData.AttachEmptyBox(this.Canvas, this.Built, sheet, "empty-box#0", this.KeyOf("glist-rows"), null, null);
+			this._membersEmpty = PageFromData.AttachEmptyBox(this.Canvas, this.Built, sheet, "empty-box#1", this.KeyOf("tscroll"), this.KeyOf("grid"), CycleGroupsPage.NoGroupsRow);
+			this._sourcesEmpty = PageFromData.AttachEmptyBox(this.Canvas, this.Built, sheet, "empty-box#2", this.KeyOf("src-list"), this.View.Elements.First(e => e.Name == "src-list").Children.Last().Key, null);
 			// the two lists lay their boxes in the room their run-time rows leave, as the sheet draws them: the groups list's in the middle of
 			// the empty list, Add to group's in the middle of the room below its rows (ListBoxElement.RoomBox)
 			this._groupsList.RoomBox = this._groupsEmpty.Box;
@@ -654,35 +654,11 @@ namespace EveOPreview.View.Windowless.Pages
 			this.Raise(() => this.GroupRenamed?.Invoke(index, typed));
 		}
 
-		// The Members table (B42-B48, B60): one row per member in cycle order, an offline client's in the table's offline look; the title and
-		// meta count the members and the online EVE characters (ma:803)
 		/// <summary>The empty lines shown, the groups list's, the Members table's and Add to group's, in that order (7.3).</summary>
 		internal IReadOnlyList<string> EmptyLinesShown => new[] { this._groupsEmpty, this._membersEmpty, this._sourcesEmpty }
 			.Where(e => e.Box != null && e.Box.Visible).Select(e => e.Box.Descendants().OfType<LabelElement>().First().Text).ToList();
 
-		// One of the sheet's empty boxes, put under the page's node of the key under, after its child of the key after (first where null), hidden
-		// runsOf: a row of the sheet whose bold runs the line takes (the Members line's 3a1b78ab4e takes the runs b#0 and b#1 of 63fbf93d5b, the
-		// groups list's line in the same sheet), its own drawn text unchanged
 		private string KeyOf(string name) => this.View.Elements.First(e => e.Name == this.Key(name)).Key;
-
-		private (Element Box, string Text) AttachEmpty(ViewData sheet, string box, string under, string after, string runsOf = null)
-		{
-			ElementData donor = sheet.Elements.First(e => e.Name == box);
-			ElementData runs = runsOf == null ? null : sheet.Elements.First(e => e.Text?.Key == runsOf);
-			if (runs != null)
-			{
-				donor = ViewStates.Copy(donor);
-				ElementData line = donor.Descendants().First(e => e.Text != null);
-				line.Text.Runs = new List<string>(runs.Text.Runs);
-				line.Children.AddRange(runs.Children.Where(c => runs.Text.Runs.Contains(c.Name)).Select(c => ViewStates.Copy(c)));
-				donor.Link(sheet.Elements.First(e => e.Name == box).Parent);
-			}
-
-			Element attached = PageFromData.Attach(this.Canvas, this.Built, donor, under, after);
-			attached.Visible = false;
-			string text = attached.Descendants().OfType<LabelElement>().First().Name;
-			return (attached, text);
-		}
 
 		// An empty box shown (row null: hidden), with the line the sheet draws in it, or another row's words in that line's look (3a1b78ab4e in
 		// 6170512e70's, 7.3), its {n} markers in the runs the line took (its bold names,: 63fbf93d5b's)
@@ -704,6 +680,8 @@ namespace EveOPreview.View.Windowless.Pages
 			}
 		}
 
+		// The Members table (B42-B48, B60): one row per member in cycle order, an offline client's in the table's offline look; the title and
+		// meta count the members and the online EVE characters (ma:803)
 		private void ShowMembers()
 		{
 			CycleGroupEntry selected = this.Selected;

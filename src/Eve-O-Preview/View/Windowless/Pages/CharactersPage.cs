@@ -234,7 +234,7 @@ namespace EveOPreview.View.Windowless.Pages
 
 			// The empty table's line, hidden until the table is empty (C8): the shared sheet's box under the table's scroll body, after the grid
 			ViewData sheet = LayoutData.Load(CharactersPage.SharedSheet).View("excerpt-1");
-			this._empty = this.AttachEmpty(sheet, this.KeyOf("tscroll"), this.KeyOf("grid"));
+			this._empty = PageFromData.AttachEmptyBox(this.Canvas, this.Built, sheet, CharactersPage.EmptyBox, this.KeyOf("tscroll"), this.KeyOf("grid"), CharactersPage.RunsRow);
 
 			// The refused key's line, hidden under the table until a key is refused or held (C9)
 			ElementData donor = ViewStates.Copy(LayoutData.Load(CharactersPage.LineRecord).View(CharactersPage.LineView).Elements.First(e => e.Key == CharactersPage.LineKey));
@@ -547,22 +547,6 @@ namespace EveOPreview.View.Windowless.Pages
 			string own = name.Substring(name.LastIndexOf('/') + 1);
 			int hash = own.LastIndexOf('#');
 			return hash > 0 ? own.Substring(0, hash) : own;
-		}
-
-		// The sheet's empty box, put under the page's node of the key under, after its child of the key after, hidden; its line takes the bold runs
-		// of the sheet's row that draws them (63fbf93d5b), its own drawn text unchanged
-		private (Element Box, string Text) AttachEmpty(ViewData sheet, string under, string after)
-		{
-			ElementData drawn = sheet.Elements.First(e => e.Name == CharactersPage.EmptyBox);
-			ElementData runs = sheet.Elements.First(e => e.Text?.Key == CharactersPage.RunsRow);
-			ElementData donor = ViewStates.Copy(drawn);
-			ElementData line = donor.Descendants().First(e => e.Text != null);
-			line.Text.Runs = new List<string>(runs.Text.Runs);
-			line.Children.AddRange(runs.Children.Where(c => runs.Text.Runs.Contains(c.Name)).Select(c => ViewStates.Copy(c)));
-			donor.Link(drawn.Parent);
-			Element attached = PageFromData.Attach(this.Canvas, this.Built, donor, under, after);
-			attached.Visible = false;
-			return (attached, attached.Descendants().OfType<LabelElement>().First().Name);
 		}
 
 		// The empty box shown with a row's words (null: hidden)

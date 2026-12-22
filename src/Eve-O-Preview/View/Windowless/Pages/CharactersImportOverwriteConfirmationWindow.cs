@@ -33,9 +33,6 @@ namespace EveOPreview.View.Windowless.Pages
 		/// <summary>The view shown now.</summary>
 		internal string ShownView { get; private set; }
 
-		/// <summary>The name a row of the table shows, by its key.</summary>
-		internal string NameOf(string key) => this.Names.RowOf(key)?.Descendants().OfType<LabelElement>().Select(l => l.Text).FirstOrDefault();
-
 		/// <summary>An approved row in the canvas's language, its slots filled.</summary>
 		internal string Row(string key, params string[] args) => ProfilesPage.Row(key, this.Canvas.Language, args);
 

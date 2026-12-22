@@ -9,7 +9,7 @@ using EveOPreview.View.Windowless.Layout;
 namespace EveOPreview.View.Windowless
 {
 	/// <summary>
-	/// The key-capture box as the mock-up draws it (carriedbox; 06-profiles.geometry.txt "keybox.unset" and the specimen's "keybox": 164 x 22, radius 5,
+	/// The key-capture box as the mock-up draws it (06-profiles.geometry.txt "keybox.unset" and the specimen's "keybox": 164 x 22, radius 5,
 	/// the input colours). With no key: the keycap and the unset words ("Click to capture") 8 px; with a key: the key 8 px in and the small "×" 8 px from
 	/// the right, which clears it as Backspace does. The capture itself is EVE-O's HotkeyInputControl, hidden behind the face (an empty window region; no
 	/// tooltip). While it captures, the box keeps its drawn look, set or unset, its border takes the accent colour and its words become the capturing words
