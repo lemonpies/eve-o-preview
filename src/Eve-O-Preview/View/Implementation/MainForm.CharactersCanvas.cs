@@ -57,7 +57,6 @@ namespace EveOPreview.View
 		public Action<string> CharacterAddRequested { get; set; }
 		public Action<List<string>> CycleGroupCreateRequested { get; set; }
 		public Action CycleGroupsImportRequested { get; set; }
-		public bool? CharactersGroupsView { get; set; }
 		public Action<int, int> CycleGroupMoveRequested { get; set; }
 		public Action<string> CharacterForgetRequested { get; set; }
 		public Action<string, bool> ThumbnailStateChanged { get; set; }
@@ -129,16 +128,10 @@ namespace EveOPreview.View
 			page.ForgetClicked = title => this.RunAfterClick(() => this.ForgetCharacterRow(title));
 		}
 
-		// The bin: an application window's entry is removed (the presenter asks first), a character is forgotten (the presenter asks first)
+		// The bin: the presenter decides (ForgetCharacter): an application window's entry is removed, a character is forgotten; it asks
+		// first and names the cycle groups that hold the row either way
 		private void ForgetCharacterRow(string title)
 		{
-			CharacterRow row = this._characterRows.FirstOrDefault(r => r.Title == title);
-			if (row?.Details.Application?.Entry != null)
-			{
-				this.ApplicationEntryRemoveRequested?.Invoke(title);
-				return;
-			}
-
 			this.CharacterForgetRequested?.Invoke(title);
 		}
 
