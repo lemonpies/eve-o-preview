@@ -38,6 +38,11 @@ namespace EveOPreview.View
 					return;
 				}
 
+				if (value != this._thumbnailSize)
+				{
+					this._keptRatio = default;
+				}
+
 				this._thumbnailSize = value;
 				this.ShowPreviewsValues();
 			}
@@ -100,11 +105,26 @@ namespace EveOPreview.View
 			return shape < monitors.Count ? monitors[shape].Ratio : (this._thumbnailSize.Height > 0 ? (double)this._thumbnailSize.Width / this._thumbnailSize.Height : 16d / 9d);
 		}
 
+		// The ratio a run of Size and locked-box edits started from, and the size its last edit made. Each edit rounds to whole pixels, so
+		// taking the ratio from the size again would add the errors up
+		private (double Ratio, Size Size) _keptRatio;
+
+		private double EditRatio(IReadOnlyList<PreviewShape> monitors)
+		{
+			return this._keptRatio.Ratio > 0 && this._keptRatio.Size == this._thumbnailSize ? this._keptRatio.Ratio : this.SizeRatio(monitors);
+		}
+
+		private void SizeEditedAtRatio(Size size, double ratio)
+		{
+			this._keptRatio = (ratio, size);
+			this.SizeEdited(size);
+		}
+
 		private void ShowPreviewsSize(PreviewsPage page)
 		{
 			IReadOnlyList<PreviewShape> monitors = this.PreviewMonitorShapes();
 			page.SetShapes(monitors.Select(shape => new Size(shape.Width, shape.Height)).ToList(), this.ChosenShape(monitors));
-			(int low, int high) = PreviewShapes.WidthRange(this.SizeRatio(monitors), this._minimumSize, this._maximumSize);
+			(int low, int high) = PreviewShapes.WidthRange(this.EditRatio(monitors), this._minimumSize, this._maximumSize);
 			page.SetSlider("sl@b7152342a2#0", low, Math.Max(low, high), Math.Max(low, Math.Min(Math.Max(low, high), this._thumbnailSize.Width)));
 			page.SetNumber("num#0", Math.Max(1, this._minimumSize.Width), Math.Max(Math.Max(1, this._minimumSize.Width), this._maximumSize.Width), this._thumbnailSize.Width);
 			page.SetNumber("num#1", Math.Max(1, this._minimumSize.Height), Math.Max(Math.Max(1, this._minimumSize.Height), this._maximumSize.Height), this._thumbnailSize.Height);
@@ -162,6 +182,7 @@ namespace EveOPreview.View
 		{
 			page.ShapeChanged = index =>
 			{
+				this._keptRatio = default;
 				IReadOnlyList<PreviewShape> monitors = this.PreviewMonitorShapes();
 				if (index < monitors.Count)
 				{
@@ -177,14 +198,15 @@ namespace EveOPreview.View
 			};
 			page.SizeChanged = width =>
 			{
-				double ratio = this.SizeRatio(this.PreviewMonitorShapes());
-				this.SizeEdited(PreviewShapes.ClampKeepingRatio(new Size(width, PreviewShapes.HeightFor(ratio, width)), ratio, this._minimumSize, this._maximumSize));
+				double ratio = this.EditRatio(this.PreviewMonitorShapes());
+				this.SizeEditedAtRatio(PreviewShapes.ClampKeepingRatio(new Size(width, PreviewShapes.HeightFor(ratio, width)), ratio, this._minimumSize, this._maximumSize), ratio);
 			};
 			page.PreviewWidthChanged = width => this.BoxEdited(new Size((int)width, this._thumbnailSize.Height), true);
 			page.PreviewHeightChanged = height => this.BoxEdited(new Size(this._thumbnailSize.Width, (int)height), false);
 			page.RatioLockClicked = () =>
 			{
 				this.TakeSuggestedSize();
+				this._keptRatio = default;
 				this.PreviewsEdited(() => this._lockThumbnailSizeRatio = !this._lockThumbnailSizeRatio);
 			};
 			page.OpacityChanged = percent => this.PreviewsEdited(() => this._thumbnailOpacity = Math.Min(percent / (double)ThumbnailLimits.OpacityMax, 1.00), true);
@@ -195,12 +217,13 @@ namespace EveOPreview.View
 		{
 			if (this._lockThumbnailSizeRatio && this._thumbnailSize.Width > 0 && this._thumbnailSize.Height > 0)
 			{
-				double ratio = (double)this._thumbnailSize.Width / this._thumbnailSize.Height;
+				double ratio = this.EditRatio(this.PreviewMonitorShapes());
 				Size kept = width ? new Size(typed.Width, PreviewShapes.HeightFor(ratio, typed.Width)) : new Size((int)Math.Round(typed.Height * ratio), typed.Height);
-				this.SizeEdited(PreviewShapes.ClampKeepingRatio(kept, ratio, this._minimumSize, this._maximumSize));
+				this.SizeEditedAtRatio(PreviewShapes.ClampKeepingRatio(kept, ratio, this._minimumSize, this._maximumSize), ratio);
 				return;
 			}
 
+			this._keptRatio = default;
 			this.SizeEdited(PreviewShapes.ClampEach(typed, this._minimumSize, this._maximumSize));
 		}
 

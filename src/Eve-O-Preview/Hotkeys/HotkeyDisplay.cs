@@ -1,10 +1,11 @@
 using System.Text;
 using System.Windows.Forms;
+using EveOPreview.Configuration.Implementation;
 
 namespace EveOPreview.UI.Hotkeys
 {
 	// A hotkey as a drawn page shows it: the modifiers as Ctrl+Shift+Alt, the number pad's keys with "Numpad " in front,
-	// the two side mouse buttons as "Thumb 1" and "Thumb 2", every other key as HotkeyText.Format writes it. Only for
+	// the two side mouse buttons as "Thumb 1" and "Thumb 2" in the window's language, every other key as HotkeyText.Format writes it. Only for
 	// display: the stored text, and what Parse reads, stay HotkeyText.Format's.
 	public static class HotkeyDisplay
 	{
@@ -48,9 +49,9 @@ namespace EveOPreview.UI.Hotkeys
 			switch (keyCode)
 			{
 				case Keys.XButton1:
-					return "Thumb 1";
+					return LocalizationExtensions.GetString("Windowless.t.bc53b137b4", "Thumb 1");
 				case Keys.XButton2:
-					return "Thumb 2";
+					return LocalizationExtensions.GetString("Windowless.t.fa95d3f88b", "Thumb 2");
 				case Keys.Multiply:
 				case Keys.Add:
 				case Keys.Subtract:

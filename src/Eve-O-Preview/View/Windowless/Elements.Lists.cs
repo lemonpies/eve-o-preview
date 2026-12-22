@@ -178,10 +178,11 @@ namespace EveOPreview.View.Windowless
 		{
 			float scroll = fromTop ? 0f : this.Scroll;
 			ListRowElement was = this._selected >= 0 && this._selected < this.Rows.Count ? this.Rows[this._selected] : null;
-			bool inView = was != null && was.Bounds.Top >= this.InnerTop - ScrollSlack && was.Bounds.Bottom <= this.InnerTop + this.InnerHeight + ScrollSlack;
+			bool inView = was != null && this.IsInView(was);
 			Element focused = this.Canvas?.FocusedElement;
 			ListRowElement holder = focused == null ? null : this.Rows.FirstOrDefault(r => r.Descendants().Contains(focused));
 			int part = holder?.Descendants().ToList().IndexOf(focused) ?? -1;
+			bool focusInView = holder != null && this.IsInView(focused);
 
 			foreach (ListRowElement row in this.Rows.ToList())
 			{
@@ -201,7 +202,14 @@ namespace EveOPreview.View.Windowless
 			Element again = holder == null ? null : this.Rows.FirstOrDefault(r => r.Name == holder.Name)?.Descendants().ElementAtOrDefault(part);
 			if (again != null)
 			{
+				float kept = this.Scroll;
 				this.Canvas.FocusElement(again);
+				// The player had scrolled away from the focused part: handing the focus back doesn't pull the list to it
+				if (!focusInView)
+				{
+					this.Scroll = kept;
+					this.LayoutRows();
+				}
 			}
 		}
 

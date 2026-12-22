@@ -213,23 +213,47 @@ namespace EveOPreview.View.Windowless
 					text = TextAlternates.Text(row, language, text);
 				}
 
+				// English's drawn text holds sample values, not markers: every sample is found in the text as drawn, in slot order, before any
+				// value goes in (a value must not be taken for a later sample), and replaced from the last to the first
+				List<(int At, int Length, string Value)> places = new List<(int At, int Length, string Value)>();
+				int from = 0;
+				foreach (TextSlot sample in (element.Text?.Slots ?? Enumerable.Empty<TextSlot>()).OrderBy(s => s.Slot))
+				{
+					if (string.IsNullOrEmpty(sample.Source) || text.Contains(Canvas.SlotMarker(sample.Slot), StringComparison.Ordinal))
+					{
+						continue;
+					}
+
+					int at = text.IndexOf(sample.Source, from, StringComparison.Ordinal);
+					if (at < 0)
+					{
+						continue;
+					}
+
+					from = at + sample.Source.Length;
+					if (values.TryGetValue(sample.Slot, out string value))
+					{
+						places.Add((at, sample.Source.Length, value));
+					}
+				}
+
+				foreach ((int at, int length, string value) in places.OrderByDescending(p => p.At))
+				{
+					text = text.Substring(0, at) + TextRuns.Escape(value) + text.Substring(at + length);
+				}
+
 				foreach (KeyValuePair<int, string> value in values)
 				{
-					string marker = "{" + value.Key.ToString(System.Globalization.CultureInfo.InvariantCulture) + "}";
-					TextSlot sample = element.Text?.Slots.FirstOrDefault(s => s.Slot == value.Key);
-					if (text.Contains(marker, StringComparison.Ordinal))
-					{
-						text = text.Replace(marker, TextRuns.Escape(value.Value), StringComparison.Ordinal);
-					}
-					else if (sample != null && !string.IsNullOrEmpty(sample.Source))
-					{
-						int at = text.IndexOf(sample.Source, StringComparison.Ordinal);
-						text = at < 0 ? text : text.Substring(0, at) + TextRuns.Escape(value.Value) + text.Substring(at + sample.Source.Length);
-					}
+					text = text.Replace(Canvas.SlotMarker(value.Key), TextRuns.Escape(value.Value), StringComparison.Ordinal);
 				}
 
 				return text;
 			};
+		}
+
+		private static string SlotMarker(int slot)
+		{
+			return "{" + slot.ToString(System.Globalization.CultureInfo.InvariantCulture) + "}";
 		}
 
 		/// <summary>

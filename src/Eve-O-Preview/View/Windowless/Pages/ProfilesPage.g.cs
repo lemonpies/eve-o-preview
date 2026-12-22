@@ -79,6 +79,7 @@ namespace EveOPreview.View.Windowless.Pages
 			this._resetNameLabel = this.Find<Element>("act-desc:fd7178c914");
 			this._newButton.Clicked += (sender, e) => this.Raise(() => this.NewClicked?.Invoke());
 			this._importButton.MenuItems = this.MenuRows("part-import-menu", "dd-item.no-chk:878cee4006", "dd-item.no-chk:1607416b55");
+			this._importButton.MenuWidth = 164f;
 			this._importButton.MenuChosen += (sender, index) => this.Raise(() => this.ImportChosen?.Invoke(index));
 			this.Profiles = new KeyedRows(this._profilesListBox, this.MakeProfilesRow, index => index >= 2 && index % 2 == 0);
 			this._profilesListBox.SelectionChanged += (sender, e) => this.Raise(() => this.ProfilesSelected?.Invoke(this.Profiles.SelectedKey));

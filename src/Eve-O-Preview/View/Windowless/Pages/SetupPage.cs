@@ -181,6 +181,8 @@ namespace EveOPreview.View.Windowless.Pages
 				.Select(row => row.Text != null ? row : row.Descendants().First(d => d.Text != null))
 				.Select(text => TextRuns.StripMarkers(this._given(text, language)))
 				.ToArray();
+			// 06's rows, but 07's own menu width (00 section 3: min-width 176 px under "Import configuration…")
+			this._importConfigurationButton.MenuWidth = 176f;
 			this._importConfigurationButton.MenuChosen += (sender, index) => this.Raise(() => this.ImportConfigurationChosen?.Invoke(index));
 		}
 	}

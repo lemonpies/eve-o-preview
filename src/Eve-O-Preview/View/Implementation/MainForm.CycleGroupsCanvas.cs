@@ -259,6 +259,7 @@ namespace EveOPreview.View
 					return refused == null ? null : this.CycleGroupRefusalText(refused, language);
 				};
 				this.OpenNewCycleGroupDialog = dialog;
+				HotkeyInputControl.SetNoKeyMessageHost(dialog.Dialog, this.ShowHotkeyNoKeyDetected);
 				try
 				{
 					// A taken name: the drawn message, then the dialog again as the player left it (B7: it stays open)

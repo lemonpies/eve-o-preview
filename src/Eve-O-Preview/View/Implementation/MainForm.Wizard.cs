@@ -113,6 +113,7 @@ namespace EveOPreview.View
 			// Step 6's spawn slots follow its layout and the wizard's moves, as the Intel item's follow the window's (1263e)
 			wizard.Canvas.LayoutDone += (sender, e) => this.TellIntelSlots();
 			wizard.Dialog.Move += (sender, e) => this.TellIntelSlots();
+			HotkeyInputControl.SetNoKeyMessageHost(wizard.Dialog, this.ShowHotkeyNoKeyDetected);
 			this._wizard = wizard;
 			wizard.ShowFirst();
 			return wizard;

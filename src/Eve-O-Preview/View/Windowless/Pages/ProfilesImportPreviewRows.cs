@@ -105,6 +105,10 @@ namespace EveOPreview.View.Windowless.Pages
 		private const string ClientHotkeyKey = "ClientHotkey";
 		private const string ClientHotkeyMark = "\u0001ClientHotkey";
 
+		// The readers' one entry for the whole list of cycle groups: the Summary lists the groups by its own counted row instead
+		private const string CycleGroupsKey = "CycleGroups";
+		private const string CycleGroupsMark = "\u0001CycleGroups";
+
 		/// <summary>A section's name in a language.</summary>
 		internal static string SectionName(ProfileImportSection section, string language)
 		{
@@ -178,10 +182,12 @@ namespace EveOPreview.View.Windowless.Pages
 			List<IGrouping<string, ProfileImportSummaryItem>> groups = summary.CycleGroups.ToList();
 			foreach (ProfileImportSection section in Enum.GetValues(typeof(ProfileImportSection)))
 			{
-				List<TableRow> under = summary.Settings.Where(i => i.Section == section)
+				List<ProfileImportSummaryItem> items = summary.Settings.Where(i => i.Section == section).ToList();
+				bool listed = items.RemoveAll(i => i.Label == ProfilesImportPreviewRows.CycleGroupsMark) > 0;
+				List<TableRow> under = items
 					.Select((item, i) => new TableRow("s:" + section + ":" + i.ToString(CultureInfo.InvariantCulture), item.Label, ProfilesImportPreviewRows.Change(item, language)))
 					.ToList();
-				if (section == ProfileImportSection.CycleAndHotkeys && groups.Count > 0)
+				if (section == ProfileImportSection.CycleAndHotkeys && (groups.Count > 0 || listed))
 				{
 					string count = groups.Count.ToString(CultureInfo.InvariantCulture);
 					under.Add(new TableRow("s:groups", ProfilesPage.Row("2c43b746d2", language), ProfilesPage.Row(groups.Count == 1 ? "52f48d9166" : "6d118bfc76", language, count)));
@@ -246,7 +252,9 @@ namespace EveOPreview.View.Windowless.Pages
 		/// <summary>The Summary of a report in the switches' sections, its settings named as the settings window names them.</summary>
 		internal static ProfileImportReportSummary Summary(ProfileImportReport report, ISet<ProfileImportSection> enabled)
 		{
-			return ProfileImportReportSummary.Build(report, enabled, key => key == ProfilesImportPreviewRows.ClientHotkeyKey ? ProfilesImportPreviewRows.ClientHotkeyMark : ProfilesImportPreviewRows.SettingName(key));
+			return ProfileImportReportSummary.Build(report, enabled, key => key == ProfilesImportPreviewRows.ClientHotkeyKey ? ProfilesImportPreviewRows.ClientHotkeyMark
+				: key == ProfilesImportPreviewRows.CycleGroupsKey ? ProfilesImportPreviewRows.CycleGroupsMark
+				: ProfilesImportPreviewRows.SettingName(key));
 		}
 
 		/// <summary>The Unchanged tab's rows: Section, Setting (the file's key), Value.</summary>
