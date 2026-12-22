@@ -393,8 +393,5 @@ namespace EveOPreview.View.Windowless.Pages
 				tabs.SelectedIndex = step == Step.StatusMarkers ? 1 : 0;
 			}
 		}
-
-		/// <summary>The keys of the elements a step's footer draws (the tests' and the binding's).</summary>
-		internal static IReadOnlyList<string> FooterKeys => new[] { SkipButton, BackButton, NextButton, FinishButton, CloseButton, CloseX };
 	}
 }

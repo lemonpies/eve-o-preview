@@ -109,10 +109,7 @@ namespace EveOPreview.View.Windowless.Pages
 		internal Action ClearFileClicked { get; set; }
 
 		/// <summary>An approved row in the canvas's language, its slots filled and its markers gone.</summary>
-		internal string Row(string key, params string[] args)
-		{
-			return TextRuns.StripMarkers(ProfilesPage.Row(key, this.Canvas.Language, args));
-		}
+		internal string Row(string key, params string[] args) => ProfilesPage.PlainRow(key, this.Canvas.Language, args);
 
 		/// <summary>Shows the Shape list: the monitors (the main one first, each "Like monitor n" after it, with its size) and Custom, one chosen.</summary>
 		internal void SetShapes(IReadOnlyList<Size> monitors, int selected)

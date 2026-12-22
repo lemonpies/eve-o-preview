@@ -7,7 +7,7 @@ namespace EveOPreview.View.Windowless
 	/// button; a question Yes and No in the style of 06's dialogs 2a-2c (a primary Yes), or, when it is critical (delete, forget, reset), exactly the
 	/// shape of 06's "Reset to Defaults" dialog (2d: the warning square and the red Yes). Esc and the close "x" answer OK in a message and No in a
 	/// question. Every page shows them through here in place of the old ShowMessage and ShowConfirmDialog. Their texts are the caller's, and only
-	/// -approved texts of the translation tables may be given (README section 6: EVE-O's current texts are never used); the icon of the title bar's
+	/// approved texts of the translation tables may be given (README section 6: EVE-O's current texts are never used); the icon of the title bar's
 	/// square is the caller's (the open question, (c))
 	/// </summary>
 	public static class EngineMessages

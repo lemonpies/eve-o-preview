@@ -9,7 +9,7 @@ namespace EveOPreview.View.Windowless
 	/// <summary>Every icon, symbol and small glyph the mock-ups draw, by name.</summary>
 	public enum IconName
 	{
-		// The side menu (i-gen, i-char, i-prev, i-intel, i-prof, i-setup, i-about); the Previews page uses 04-overlay (icons README)
+		// The side menu (i-gen, i-char, i-prev, i-intel, i-prof, i-setup, i-about); the Previews page uses 04-overlay
 		MenuGeneral,
 		MenuCharacters,
 		MenuPreviews,

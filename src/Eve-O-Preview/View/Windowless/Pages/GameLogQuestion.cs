@@ -18,8 +18,7 @@ namespace EveOPreview.View.Windowless.Pages
 		{
 			DialogFromData made = DialogFromData.Question(GameLogQuestion.Data.View(SharedStatesAndPickersGameLogNames.Views.PartGameLog), language,
 				window: GameLogQuestion.DataName + "/" + SharedStatesAndPickersGameLogNames.Windows.PartGameLog);
-			made.Dialog.CloseScreenReaderName = TextAlternates.Text(new TextAlternate { Key = "bbfa773e5a", Locale = "Windowless.t.bbfa773e5a" },
-				language, DialogWindow.EnglishCloseName);
+			made.Dialog.CloseScreenReaderName = DialogWindow.CloseNameIn(language);
 			return made;
 		}
 	}

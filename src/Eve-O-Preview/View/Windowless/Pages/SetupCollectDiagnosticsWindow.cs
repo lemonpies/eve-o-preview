@@ -73,9 +73,6 @@ namespace EveOPreview.View.Windowless.Pages
 			}
 		}
 
-		/// <summary>The file a row of the table shows, by its key.</summary>
-		internal string FileOf(string key) => this.Files.RowOf(key)?.Descendants().OfType<LabelElement>().Select(l => l.Text).FirstOrDefault();
-
 		private partial void Bound()
 		{
 			// The buttons answer the dialog (Open binds them); nothing else to set

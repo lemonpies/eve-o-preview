@@ -378,7 +378,7 @@ namespace EveOPreview.View.Windowless.Layout
 
 		/// <summary>
 		/// A text of symbols only that no IconName and no kind draws (a grip "⋮⋮", a rank "#", a "▲"): the glyph rule draws it as text centred in
-		/// the box, at its CSS size and weight (EngineFonts.GlyphFamily)
+		/// the box, at its CSS size and weight (EngineFonts.GlyphFont)
 		/// </summary>
 		[JsonProperty("glyph")]
 		public string Glyph { get; set; }

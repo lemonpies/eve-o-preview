@@ -229,7 +229,7 @@ namespace EveOPreview.View.Windowless.Direct2D
 			}
 		}
 
-		private static void ReleaseAll<TKey>(Dictionary<TKey, IntPtr> kept)
+		internal static void ReleaseAll<TKey>(Dictionary<TKey, IntPtr> kept)
 		{
 			foreach (TKey key in new List<TKey>(kept.Keys))
 			{

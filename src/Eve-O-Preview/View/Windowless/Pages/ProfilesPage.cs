@@ -141,6 +141,12 @@ namespace EveOPreview.View.Windowless.Pages
 			return args.Length == 0 ? text : LocalizationExtensions.Format(text, english, args.Cast<object>().ToArray());
 		}
 
+		/// <summary>An approved row in a language, its slots filled and its markers gone (the pages' and windows' own Row).</summary>
+		internal static string PlainRow(string key, string language, params string[] args)
+		{
+			return TextRuns.StripMarkers(ProfilesPage.Row(key, language, args));
+		}
+
 		private partial void Bound()
 		{
 			this._activePill = this.Find<Element>(ActivePillName);

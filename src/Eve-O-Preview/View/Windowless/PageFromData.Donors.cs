@@ -172,6 +172,29 @@ namespace EveOPreview.View.Windowless
 			}
 		}
 
+		/// <summary>
+		/// One of the sheet's empty boxes, put under the page's node of the key under, after its child of the key after (first where null), hidden.
+		/// runsOf: a row of the sheet whose bold runs the line takes, its own drawn text unchanged (null: the box's own). Returns the box and the
+		/// name of its line
+		/// </summary>
+		public static (Element Box, string Text) AttachEmptyBox(Canvas canvas, Built built, ViewData sheet, string box, string under, string after, string runsOf)
+		{
+			ElementData donor = sheet.Elements.First(e => e.Name == box);
+			ElementData runs = runsOf == null ? null : sheet.Elements.First(e => e.Text?.Key == runsOf);
+			if (runs != null)
+			{
+				donor = ViewStates.Copy(donor);
+				ElementData line = donor.Descendants().First(e => e.Text != null);
+				line.Text.Runs = new List<string>(runs.Text.Runs);
+				line.Children.AddRange(runs.Children.Where(c => runs.Text.Runs.Contains(c.Name)).Select(c => ViewStates.Copy(c)));
+				donor.Link(sheet.Elements.First(e => e.Name == box).Parent);
+			}
+
+			Element attached = PageFromData.Attach(canvas, built, donor, under, after);
+			attached.Visible = false;
+			return (attached, attached.Descendants().OfType<LabelElement>().First().Name);
+		}
+
 		// A donor node whose name the page's view has takes "~n", whose key the page's view or build has takes "#n" on its stem, so the
 		// page finds it by its own key; its DrawnBy parts follow a renamed node (ViewStates.OwnNames). Its Text.Runs keep their names on
 		// purpose: a page puts another drawn row's runs into a donor's text by name (CharactersPage.AttachEmpty, CycleGroupsPage.AttachEmpty),

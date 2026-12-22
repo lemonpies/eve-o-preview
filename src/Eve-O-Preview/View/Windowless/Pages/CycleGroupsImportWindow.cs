@@ -47,7 +47,7 @@ namespace EveOPreview.View.Windowless.Pages
 			this.Canvas = dialog.DialogCanvas;
 			this._closeX = this.Find<ButtonElement>(CycleGroupsImportWindow.CloseX);
 			// An icon-only element, named for a screen reader in the window's language (row bbfa773e5a, the names of 2026-12-07)
-			this._closeX.ScreenReaderName = TextAlternates.Text(new TextAlternate { Key = "bbfa773e5a", Locale = "Windowless.t.bbfa773e5a" }, language, DialogWindow.EnglishCloseName);
+			this._closeX.ScreenReaderName = DialogWindow.CloseNameIn(language);
 			this._tabs = this.Find<TabStripElement>(CycleGroupsImportWindow.TabsId);
 			this._scanButton = this.Find<ButtonElement>(CycleGroupsImportWindow.ScanId);
 			this._launcherHint = this.Find<LabelElement>(CycleGroupsImportWindow.LauncherHintId);

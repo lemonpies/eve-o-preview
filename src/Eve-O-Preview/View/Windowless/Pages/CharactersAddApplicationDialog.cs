@@ -35,25 +35,38 @@ namespace EveOPreview.View.Windowless.Pages
 		{
 			this._language = language;
 			this.Dialog = new DialogWindow(string.Empty, DialogKind.Message, IconName.App);
-			this.Dialog.DialogCanvas.Language = language;
-			ViewData view = CharactersPage.Data.View(View);
-			this.States = this.Dialog.HostStates(new[] { view }, view.Name, texts, CharactersPage.DataName);
-			this.Dialog.Text = this.Row(TitleRow);
-			ButtonElement close = (ButtonElement)this.States.Find("btn.pri:" + CloseRow);
-			ButtonElement closeX = (ButtonElement)this.States.Built.Elements.Values.First(e => e is ButtonElement && e.Name.StartsWith("ms-x", StringComparison.Ordinal));
-			closeX.ScreenReaderName = this.Row(CloseRow);
-			this.Dialog.BindHostedButtons(close, close, closeX);
-			this._search = (TextFieldElement)this.States.Find("searchbox");
-			this._search.ValueChanged += (sender, e) => this.ShowRows();
-			((ButtonElement)this.States.Find("btn:" + RefreshRow)).Clicked += (sender, e) => this.RefreshClicked?.Invoke();
-			this.Canvas.LayoutDone += (sender, e) => this.FillRows();
-			this.Table.SelectionChanged += (sender, e) =>
+			bool handedOver = false;
+			try
 			{
-				if (!this._quiet)
+				this.Dialog.DialogCanvas.Language = language;
+				ViewData view = CharactersPage.Data.View(View);
+				this.States = this.Dialog.HostStates(new[] { view }, view.Name, texts, CharactersPage.DataName);
+				this.Dialog.Text = this.Row(TitleRow);
+				ButtonElement close = (ButtonElement)this.States.Find("btn.pri:" + CloseRow);
+				ButtonElement closeX = (ButtonElement)this.States.Built.Elements.Values.First(e => e is ButtonElement && e.Name.StartsWith("ms-x", StringComparison.Ordinal));
+				closeX.ScreenReaderName = this.Row(CloseRow);
+				this.Dialog.BindHostedButtons(close, close, closeX);
+				this._search = (TextFieldElement)this.States.Find("searchbox");
+				this._search.ValueChanged += (sender, e) => this.ShowRows();
+				((ButtonElement)this.States.Find("btn:" + RefreshRow)).Clicked += (sender, e) => this.RefreshClicked?.Invoke();
+				this.Canvas.LayoutDone += (sender, e) => this.FillRows();
+				this.Table.SelectionChanged += (sender, e) =>
 				{
-					this._selected = this.Table.SelectedKey;
+					if (!this._quiet)
+					{
+						this._selected = this.Table.SelectedKey;
+					}
+				};
+				handedOver = true;
+			}
+			finally
+			{
+				// A dialog the caller never gets is disposed here, whatever the build threw
+				if (!handedOver)
+				{
+					this.Dialog.Dispose();
 				}
-			};
+			}
 		}
 
 		internal DialogWindow Dialog { get; }

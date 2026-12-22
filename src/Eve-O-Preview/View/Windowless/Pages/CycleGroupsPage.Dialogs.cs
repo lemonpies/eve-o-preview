@@ -230,7 +230,7 @@ namespace EveOPreview.View.Windowless.Pages
 				ButtonElement cancel = (ButtonElement)this.States.Find("btn:77dfd2135f");
 				ButtonElement close = (ButtonElement)this.States.Find("ms-x@aaceb15c7a");
 				// An icon-only element, named for a screen reader in the window's language (row bbfa773e5a, as the import window's)
-				close.ScreenReaderName = TextAlternates.Text(new TextAlternate { Key = "bbfa773e5a", Locale = "Windowless.t.bbfa773e5a" }, language, DialogWindow.EnglishCloseName);
+				close.ScreenReaderName = DialogWindow.CloseNameIn(language);
 				this.Dialog.BindHostedButtons(this.Create, cancel, close);
 				this.Name = (TextFieldElement)this.States.Find("tb.ph:76986e734e");
 				this.Forward = (KeyBoxElement)this.States.Find("keybox@ba4e722612");

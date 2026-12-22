@@ -118,9 +118,6 @@ namespace EveOPreview.View.Windowless.Pages
 		/// <summary>Whether "Leave character names out of the profile" is ticked (unticked as the window opens).</summary>
 		internal bool LeaveNamesOut { get; private set; }
 
-		/// <summary>Whether Delete the logs can be pressed: while the log folder holds a log file (S36).</summary>
-		internal bool DeleteEnabled => this._delete.Enabled;
-
 		internal Action<bool> DebugModeChanged { get; set; }
 
 		internal Action OpenFolderClicked { get; set; }

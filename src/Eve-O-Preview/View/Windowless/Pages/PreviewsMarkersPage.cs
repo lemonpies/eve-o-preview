@@ -49,9 +49,6 @@ namespace EveOPreview.View.Windowless.Pages
 			"8c90653a4e", "b6e617b212", "f543bf507a", "aa475bd2db", "43089e2985", "2bffb3b67c", "553e29a5fd", "94e315662b", PreviewsMarkersPage.CycleRow,
 		};
 
-		/// <summary>The ISK counter's name row: its row has no symbol tile ("—", G9).</summary>
-		internal const string IskCounterRow = "43089e2985";
-
 		// The Bleed color tile's screen-reader name after the row's status name: "Bleed color" (G11)
 		internal const string BleedColorRow = "02b4a1a16e";
 
@@ -94,10 +91,7 @@ namespace EveOPreview.View.Windowless.Pages
 		internal IReadOnlyList<TemplateRowElement> Rows => this._list.Rows.OfType<TemplateRowElement>().ToList();
 
 		/// <summary>An approved row in the canvas's language, its slots filled and its markers gone (PreviewsPage.Row).</summary>
-		internal string Row(string key, params string[] args)
-		{
-			return TextRuns.StripMarkers(ProfilesPage.Row(key, this.Canvas.Language, args));
-		}
+		internal string Row(string key, params string[] args) => ProfilesPage.PlainRow(key, this.Canvas.Language, args);
 
 		/// <summary>An element of the page by its id, as its kind.</summary>
 		internal T Element<T>(string key)

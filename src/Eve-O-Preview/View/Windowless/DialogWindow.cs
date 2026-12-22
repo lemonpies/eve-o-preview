@@ -52,7 +52,7 @@ namespace EveOPreview.View.Windowless
 		public const float ButtonGap = 6f;
 		public const float PrimaryMinWidth = 74f;
 
-		/// <summary>The gap between the window a dialog is shown beside and the dialog (ShowBeside; my proposal Q2).</summary>
+		/// <summary>The gap between the window a dialog is shown beside and the dialog (ShowBeside).</summary>
 		public const float BesideGap = 8f;
 
 		private readonly Canvas _canvas;

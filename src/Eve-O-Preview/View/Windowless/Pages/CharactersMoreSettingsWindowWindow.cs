@@ -153,10 +153,7 @@ namespace EveOPreview.View.Windowless.Pages
 		internal AccordionElement Section(int section) => this._sections[section];
 
 		/// <summary>An approved row in the canvas's language, its slots filled and its markers gone (PreviewsPage.Row).</summary>
-		internal string Row(string key, params string[] args)
-		{
-			return TextRuns.StripMarkers(ProfilesPage.Row(key, this.Canvas.Language, args));
-		}
+		internal string Row(string key, params string[] args) => ProfilesPage.PlainRow(key, this.Canvas.Language, args);
 
 		/// <summary>Closes every section (the window opens so, M3).</summary>
 		internal void CloseAllSections()

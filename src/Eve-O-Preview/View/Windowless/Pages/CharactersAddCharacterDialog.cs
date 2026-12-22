@@ -87,9 +87,22 @@ namespace EveOPreview.View.Windowless.Pages
 			this._language = language;
 			this._texts = texts;
 			this.Dialog = new DialogWindow(string.Empty, DialogKind.Message, IconName.NavCharacter);
-			this.Dialog.DialogCanvas.Language = language;
-			this.Dialog.Text = this.Row(TitleRow);
-			this.ShowTab(tab);
+			bool handedOver = false;
+			try
+			{
+				this.Dialog.DialogCanvas.Language = language;
+				this.Dialog.Text = this.Row(TitleRow);
+				this.ShowTab(tab);
+				handedOver = true;
+			}
+			finally
+			{
+				// A dialog the caller never gets is disposed here, whatever the build threw
+				if (!handedOver)
+				{
+					this.Dialog.Dispose();
+				}
+			}
 		}
 
 		internal DialogWindow Dialog { get; }
@@ -129,7 +142,7 @@ namespace EveOPreview.View.Windowless.Pages
 		/// <summary>The dialog's table (the shown tab's), or null on 4c.</summary>
 		internal TableRows Table => this.Tab == 2 ? null : this.States.Table("tbox");
 
-		internal string Row(string key, params string[] args) => TextRuns.StripMarkers(ProfilesPage.Row(key, this._language, args));
+		internal string Row(string key, params string[] args) => ProfilesPage.PlainRow(key, this._language, args);
 
 		/// <summary>Shows a tab: its drawn view as the dialog's state, what the dialog keeps for it given back.</summary>
 		internal void ShowTab(int tab)
