@@ -50,20 +50,36 @@ namespace EveOPreview.Configuration.Implementation
 			_watcher.Changed += (sender, e) => ArmDebounce(debounceTimer);
 			_watcher.Created += (sender, e) => ArmDebounce(debounceTimer);
 			_watcher.Renamed += (sender, e) => ArmDebounce(debounceTimer);
-			// The watcher stopped (its folder went away) or lost events (a full buffer): read the file again, and replace the watcher
+			// The watcher stopped (its folder went away) or lost events (a full buffer): read the file again, and replace the watcher after a delay
 			_watcher.Error += (sender, e) =>
 			{
-				LogRow("note", $"the watch of {name} broke ({e.GetException().GetType().Name}): a new one is made");
+				LogRow("note", $"the watch of {name} broke ({e.GetException().GetType().Name}): a new one is scheduled");
 				ArmDebounce(debounceTimer);
-				this._uiThread.Post(() => this.ReplaceWatcher((FileSystemWatcher)sender, debounceTimer));
+				this._uiThread.Post(() => this.ScheduleReplaceWatcher((FileSystemWatcher)sender, debounceTimer));
 			};
 			_watcher.EnableRaisingEvents = true;
 		}
 
-		// Test seam: the wait before a folder that can't be watched is tried again
+		// Test seam: the wait before a broken watcher is replaced or a folder that can't be watched is tried again
 		internal int WatcherRetryMs { get; set; } = 2000;
 
 		private Timer _watcherRetryTimer;
+
+		// On the window thread: dispose the broken watcher now and schedule replacement on the retry timer so a share that
+		// refuses change notifications never loops tightly on the UI thread
+		private void ScheduleReplaceWatcher(FileSystemWatcher old, Timer timer)
+		{
+			if (timer != _debounceTimer || old != _watcher)
+			{
+				return;
+			}
+
+			this._watcherRetryTimer?.Dispose();
+			this._watcherRetryTimer = null;
+			_watcher?.Dispose();
+			_watcher = null;
+			this._watcherRetryTimer = new Timer(_ => this._uiThread.Post(() => this.ReplaceWatcher(null, timer)), null, this.WatcherRetryMs, Timeout.Infinite);
+		}
 
 		// On the window thread: a new watcher in place of one that broke, or that may follow a folder renamed away (a held save
 		// found an edit it did not report). While the folder is missing or can't be opened, it is tried again
