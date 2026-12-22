@@ -61,15 +61,11 @@ namespace EveOPreview.Presenters
 			}
 
 			int? value = percent.HasValue ? Math.Clamp(percent.Value, ThumbnailLimits.OpacityMin, ThumbnailLimits.OpacityMax) : (int?)null;
-			bool had = this._configuration.PerClientOpacity.ContainsKey(title);
 			SetEntry(this._configuration.PerClientOpacity, title, value);
 			// A slider's steps: written once they rest; the previews read the opacity at their next refresh
 			this.ScheduleCoalescedConfigurationSave();
-			// the rows' Custom mark and the window's box change only where the entry appears or goes
-			if (had != value.HasValue)
-			{
-				this.PushCharactersToView();
-			}
+			// Keep the cached rows' Opacity in sync so reopening More settings or toggling another option never shows a stale step
+			this.PushCharactersToView();
 		}
 
 		// null removes the entry; a factor outside the Zoom box's range is brought into it
