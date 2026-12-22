@@ -113,6 +113,9 @@ namespace EveOPreview.Services.Implementation.CharacterImport
 			var tranquilityIds = new List<long>();
 			var unknownTenantIds = new Dictionary<string, List<long>>(StringComparer.OrdinalIgnoreCase);
 
+			// Two server folders of one server can hold the same character: one row per server and id, naming both folders' settings
+			var rowAt = new Dictionary<(string Tenant, long Id), int>();
+
 			foreach (DiscoveredCharacter discovered in discoveredCharacters)
 			{
 				if ((discovered == null) || (discovered.CharacterId <= 1))
@@ -120,15 +123,25 @@ namespace EveOPreview.Services.Implementation.CharacterImport
 					continue;
 				}
 
-				string effectiveTenant;
-				if (string.Equals(discovered.Tenant, DiscoveredCharacter.TenantTranquility, StringComparison.OrdinalIgnoreCase))
+				bool tranquility = string.Equals(discovered.Tenant, DiscoveredCharacter.TenantTranquility, StringComparison.OrdinalIgnoreCase);
+				string effectiveTenant = tranquility ? DiscoveredCharacter.TenantTranquility : CharacterImportService.ExtractTenant(discovered.ServerFolder);
+				(string, long) identity = ((effectiveTenant ?? string.Empty).ToUpperInvariant(), discovered.CharacterId);
+				if (rowAt.TryGetValue(identity, out int at))
 				{
-					effectiveTenant = DiscoveredCharacter.TenantTranquility;
+					ImportCharacterRow first = this._rows[at];
+					var joined = new DiscoveredCharacter(first.ServerFolder, first.Discovered.Tenant, first.CharacterId,
+						first.Discovered.SettingsProfiles.Union(discovered.SettingsProfiles, StringComparer.OrdinalIgnoreCase).ToList());
+					this._rows[at] = new ImportCharacterRow(joined, first.Tenant, first.Name);
+					continue;
+				}
+
+				rowAt[identity] = this._rows.Count;
+				if (tranquility)
+				{
 					tranquilityIds.Add(discovered.CharacterId);
 				}
 				else
 				{
-					effectiveTenant = CharacterImportService.ExtractTenant(discovered.ServerFolder);
 					if (!string.IsNullOrWhiteSpace(effectiveTenant))
 					{
 						if (!unknownTenantIds.TryGetValue(effectiveTenant, out List<long> ids))

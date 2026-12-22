@@ -211,6 +211,12 @@ namespace EveOPreview.View.Windowless
 
 			// Every press is a press, the second of a double-click too (a number arrow steps on each), and then a double-click
 			Element target = this._pressed;
+			// The focus step commits a text box, and what that does can disable or remove the pressed element: the press is then dropped
+			if (target == null || !target.IsLive)
+			{
+				return;
+			}
+
 			target.PointerDown(point, button, shift);
 			if (clicks >= 2 && button == MouseButtons.Left)
 			{

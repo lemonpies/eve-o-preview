@@ -1,5 +1,6 @@
 using System.Linq;
 using System.Windows.Forms;
+using EveOPreview.Services.Interop;
 using EveOPreview.View.Windowless;
 using EveOPreview.View.Windowless.Layout;
 using EveOPreview.View.Windowless.Pages;
@@ -10,7 +11,7 @@ namespace EveOPreview.View
 	// window opens on (a window started in the tray none, until it is shown), every other page is built on its first visit (ShowMenuItem),
 	// and a test of a window never shown has them all built by the seams that read a page (EnsureShell). The window keeps every value a
 	// page shows (M2), so a page built later shows what the presenter pushed before. Hidden to the tray, the window takes its pages down and
-	// lets go of the shared layout records nothing holds any more (LayoutData.ReleaseShared)
+	// lets go of the shared layout records nothing holds any more (LayoutData.ReleaseShared); a minimized window does the same
 	public partial class MainForm
 	{
 		// The order the pages were always built in: a page's build may show what an earlier one keeps (the Cycle groups page tells the
@@ -138,21 +139,109 @@ namespace EveOPreview.View
 			}
 		}
 
-		// Hidden to the tray: the pages built are taken down (TakePagesDown) and the layout records nothing holds any more go with the next
-		// collection (LayoutData.ReleaseShared). Shown again, the window builds the page it shows (SetVisibleCore: EnsureShownPage), every
-		// other page on its visit. The Dummy preview closes on the hide anyway (DialogWindow.ShowBeside), but its own handler runs after this
-		// one, subscribed in the constructor: it is closed first, so it holds no page here
+		// The pages were taken down by a plain minimize, so the restore builds the shown one again (a hidden window's show does by itself)
+		private bool _takenDownMinimized;
+
+		// The one collection after a release: it waits until the window in front is the same at two ticks, one interval apart, so it never
+		// runs while clients are being switched. The window in front is read at a tick only, never at the hide or the minimize itself
+		private const int ReleaseCollectMs = 5000;
+		private System.Windows.Forms.Timer _releaseTimer;
+		private System.IntPtr? _releaseFront;
+
+		// Test seams: the window in front, and the collection
+		internal System.Func<System.IntPtr> ReleaseFrontWindow { get; set; } = User32NativeMethods.GetForegroundWindow;
+		internal System.Action ReleaseCollect { get; set; } = () => System.GC.Collect(System.GC.MaxGeneration, System.GCCollectionMode.Forced, false);
+		internal bool ReleaseCollectPending => this._releaseTimer?.Enabled == true;
+
+		// Hidden to the tray or minimized: the pages built are taken down (TakePagesDown) and the layout records nothing holds any more
+		// (LayoutData.ReleaseShared) go with the collection that follows. Shown again, the window builds the page it shows (SetVisibleCore:
+		// EnsureShownPage; restored: MinimizedOrRestored), every other page on its visit. The Dummy preview closes on the hide anyway
+		// (DialogWindow.ShowBeside), but its own handler runs after this one, subscribed in the constructor: it is closed first, so it holds
+		// no page here. A minimize leaves it open, and the pages with it (PagesInUse)
 		private void HookRecordRelease()
 		{
 			this.VisibleChanged += (sender, e) =>
 			{
-				if (!this.Visible)
+				if (this.Visible)
+				{
+					this._releaseTimer?.Stop();
+				}
+				else
 				{
 					this.CloseDummyPreviewWindow();
 					this.TakePagesDown();
 					LayoutData.ReleaseShared();
+					this.ScheduleReleaseCollect();
 				}
 			};
+			this.Resize += (sender, e) => this.MinimizedOrRestored();
+			this.Disposed += (sender, e) => this._releaseTimer?.Dispose();
+		}
+
+		// A plain minimize (to the tray it has hidden the window by now) releases as the hide does; the canvases hidden free their render
+		// targets (Canvas.OnVisibleChanged)
+		private void MinimizedOrRestored()
+		{
+			if (!this.Visible)
+			{
+				return;
+			}
+
+			if (this.WindowState == FormWindowState.Minimized)
+			{
+				// the search closes while its page still stands, as at a hide
+				this.CloseSearch();
+				if (!this._takenDownMinimized && this.TakePagesDown())
+				{
+					this._takenDownMinimized = true;
+					foreach (Canvas canvas in this.WindowCanvases.Where(canvas => canvas != null))
+					{
+						canvas.Visible = false;
+					}
+
+					LayoutData.ReleaseShared();
+					this.ScheduleReleaseCollect();
+				}
+			}
+			else if (this._takenDownMinimized)
+			{
+				this._takenDownMinimized = false;
+				this._releaseTimer?.Stop();
+				this.RestIntelHeight();
+				this.EnsureShownPage();
+				this.ShowItemCanvas();
+			}
+		}
+
+		private void ScheduleReleaseCollect()
+		{
+			if (this.IsDisposed || this.Disposing)
+			{
+				return;
+			}
+
+			if (this._releaseTimer == null)
+			{
+				this._releaseTimer = new System.Windows.Forms.Timer { Interval = MainForm.ReleaseCollectMs };
+				this._releaseTimer.Tick += (sender, e) => this.ReleaseCollectTick();
+			}
+
+			this._releaseFront = null;
+			this._releaseTimer.Stop();
+			this._releaseTimer.Start();
+		}
+
+		internal void ReleaseCollectTick()
+		{
+			System.IntPtr front = this.ReleaseFrontWindow();
+			if (front != this._releaseFront)
+			{
+				this._releaseFront = front;
+				return;
+			}
+
+			this._releaseTimer.Stop();
+			this.ReleaseCollect();
 		}
 
 		// A window of EVE-O's over or beside the pages (a dialog, prompt or common dialog, the setup wizard, the Dummy preview, the files and
@@ -163,11 +252,11 @@ namespace EveOPreview.View
 		// Every page built taken off its canvas: its handlers and its tables' off the canvas, its elements gone, the canvas's view let go of
 		// (Canvas.ForgetLayout), and the window's references to it dropped, so the page is not built (PageBuilt) and is built anew at its next
 		// show or visit with the values the window keeps (M2). The item shown and the shell's own canvas stay
-		private void TakePagesDown()
+		private bool TakePagesDown()
 		{
 			if (this.IsDisposed || this.Disposing || (this._shell == null) || this.PagesInUse)
 			{
-				return;
+				return false;
 			}
 
 			// The Characters row selected is kept for the page built anew (BuildCharactersCanvas), as the Previews item's tab is
@@ -210,8 +299,14 @@ namespace EveOPreview.View
 			this._aboutShell = null;
 			this._aboutView = null;
 			// The Intel item's slots are shown no more, and the window has its size back (as the item left: LeaveIntelPage)
-			this.RestIntelHeight();
+			// A minimized window keeps its size until it is restored (MinimizedOrRestored)
+			if (this.WindowState != FormWindowState.Minimized)
+			{
+				this.RestIntelHeight();
+			}
+
 			this.TellIntelSlots();
+			return true;
 		}
 
 		// A test seam: whether an item's page is built now (MainForm.PageBuilt)
