@@ -261,12 +261,6 @@ namespace EveOPreview.Services
 
 				switchToPicked();
 			}
-			// The switch's or its log's failure after the wait: logged to the cycle log, as a waiting cycle key's is, and the wait
-			// ends in the finally, so a cycle key waiting for this pick still goes on
-			catch (Exception ex)
-			{
-				CycleLog.Write(this._clock.Now.ToString("HH:mm:ss.fff") + ",error," + CycleLog.Quote(ex.Message));
-			}
 			finally
 			{
 				if (ReferenceEquals(this._pickWaiting, waiting))
