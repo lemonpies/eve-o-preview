@@ -277,18 +277,14 @@ namespace EveOPreview.View.Windowless
 				FontStyle style = this._style | (selected ? FontStyle.Bold : FontStyle.Regular);
 				Font plain = context.Font(FontRole.Body);
 				// The row's font is made once per family, size and style and kept (FontPickerBody.OwnFont), not made at each paint
-				Font font = FontPickerBody.OwnFont(this.OwnFamily ? this.Text : plain.FontFamily.Name, plain.Size, style & ~FontStyle.Bold);
-				// Bold is the regular face drawn twice 1 px apart (README section 9: the browser's synthetic bold)
+				// A bold row is drawn by MockupText as every other bold text (README section 9: the browser's synthetic bold, on whole px at every scale)
+				Font font = FontPickerBody.OwnFont(this.OwnFamily ? this.Text : plain.FontFamily.Name, plain.Size, style);
 				float line = context.LineBox(FontRole.Body, 1.15f);
 				float top = device.Top + ((device.Height - line) / 2f);
 				float x = context.Px(b.Left + Padding);
 				Color color = context.Palette[selected ? Token.FontItemSelectedText : Token.FontItemText];
 				float width = (b.Width - (2f * Padding)) * context.Scale;
 				MockupText.DrawLine(context.Graphics, this.Text, font, color, x, top, line, width);
-				if ((style & FontStyle.Bold) != 0)
-				{
-					MockupText.DrawLine(context.Graphics, this.Text, font, color, x + context.Px(1f), top, line, width);
-				}
 			}
 		}
 
