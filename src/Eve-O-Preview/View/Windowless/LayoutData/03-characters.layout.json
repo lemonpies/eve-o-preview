@@ -2,7 +2,7 @@
  "format": 1,
  "page": "03-characters",
  "source": "03-characters-redesign.html",
- "sha256": "3d82cdda4e85ebcd5b53234f421a82ee65238b4e4084bd977bec7ace85f1b1f5",
+ "sha256": "c3c6907878b8d467e9255ec54e6d8ed081d8f164df22619b6378e24fb266eb2b",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -18332,50 +18332,11 @@
           },
           "children": [
            {
-            "name": "hint.mut:b1db01b0e6",
-            "id": "hint.mut:b1db01b0e6",
-            "kind": "Label",
-            "layout": "text",
-            "box": [20, 309.48, 432, 13.33],
-            "pw": [0, 0.0, 94, 0.0],
-            "ph": [0, 0.0, 0, 0.0],
-            "cls": "hint mut",
-            "tokens": {
-             "text": "Placeholder"
-            },
-            "text": {
-             "key": "b1db01b0e6",
-             "src": "Saved preview positions are unique to each character and are not copied by Copy settings.",
-             "en": "Saved preview positions are unique to each character and are not copied by Copy settings.",
-             "sample": false,
-             "role": "Small",
-             "lineHeight": 13.34,
-             "lines": [
-              [20, 309.48, 448.58, 321.48]
-             ],
-             "maxContent": 428.58,
-             "ellipsis": false,
-             "whiteSpace": "normal",
-             "align": "start",
-             "flex": false,
-             "runs": [],
-             "mode": "reflow",
-             "font": {
-              "px": 10.67,
-              "weight": 400,
-              "family": "Microsoft Sans Serif"
-             },
-             "locale": "Windowless.t.b1db01b0e6",
-             "anchor": "left"
-            },
-            "growth": "down"
-           },
-           {
             "name": "place-tbl",
             "id": "place-tbl",
             "kind": "Box",
             "layout": "table",
-            "box": [20, 328.81, 432, 65],
+            "box": [20, 309.48, 432, 65],
             "pw": [0, 0.0, 94, 0],
             "ph": [0, 0.0, 0, 0],
             "row": ".acc-body .place-tbl",
@@ -18395,7 +18356,7 @@
               "id": "thead",
               "kind": "Box",
               "layout": "rowgroup",
-              "box": [20.5, 329.31, 431, 20],
+              "box": [20.5, 309.98, 431, 20],
               "pw": [0.0, 0.0, 94, 0],
               "ph": [0.0, 0.0, 0, 0],
               "children": [
@@ -18404,7 +18365,7 @@
                 "id": "tr#0",
                 "kind": "Box",
                 "layout": "trow",
-                "box": [20.5, 329.31, 431, 20],
+                "box": [20.5, 309.98, 431, 20],
                 "pw": [0.0, 0.0, 94, 0],
                 "ph": [0.0, 0.0, 0, 0],
                 "children": [
@@ -18413,7 +18374,7 @@
                   "id": "th:90f88d8b87",
                   "kind": "Label",
                   "layout": "text",
-                  "box": [20.5, 329.31, 297, 20],
+                  "box": [20.5, 309.98, 297, 20],
                   "pw": [0.0, 0.0, 94, 0],
                   "ph": [0.0, 0.0, 0, 0],
                   "pad": [0, 6, 0, 6],
@@ -18432,7 +18393,7 @@
                    "role": "SmallBold",
                    "lineHeight": 12.27,
                    "lines": [
-                    [27, 333.17, 123.48, 345.17]
+                    [27, 313.84, 123.48, 325.84]
                    ],
                    "maxContent": 108.48,
                    "ellipsis": false,
@@ -18456,7 +18417,7 @@
                   "id": "th:2f22df8c52",
                   "kind": "Label",
                   "layout": "text",
-                  "box": [317.5, 329.31, 104, 20],
+                  "box": [317.5, 309.98, 104, 20],
                   "pw": [94.0, 0.0, 0, 0],
                   "ph": [0.0, 0.0, 0, 0],
                   "pad": [0, 6, 0, 6],
@@ -18475,7 +18436,7 @@
                    "role": "SmallBold",
                    "lineHeight": 12.27,
                    "lines": [
-                    [323.5, 333.17, 391.56, 345.17]
+                    [323.5, 313.84, 391.56, 325.84]
                    ],
                    "maxContent": 80.06,
                    "ellipsis": false,
@@ -18499,7 +18460,7 @@
                   "id": "th",
                   "kind": "Label",
                   "layout": "cell",
-                  "box": [421.5, 329.31, 30, 20],
+                  "box": [421.5, 309.98, 30, 20],
                   "pw": [94.0, 0.0, 0, 0],
                   "ph": [0.0, 0.0, 0, 0],
                   "pad": [0, 6, 0, 6],
@@ -18519,7 +18480,7 @@
               "id": "tbody",
               "kind": "Box",
               "layout": "rowgroup",
-              "box": [20.5, 349.31, 431, 44],
+              "box": [20.5, 329.98, 431, 44],
               "pw": [0.0, 0.0, 94, 0],
               "ph": [0.0, 0.0, 0, 0],
               "children": [
@@ -18528,7 +18489,7 @@
                 "id": "tr#1",
                 "kind": "Box",
                 "layout": "trow",
-                "box": [20.5, 349.31, 431, 22],
+                "box": [20.5, 329.98, 431, 22],
                 "pw": [0.0, 0.0, 94, 0],
                 "ph": [0.0, 0.0, 0, 0],
                 "children": [
@@ -18537,7 +18498,7 @@
                   "id": "td:2ae3a9285a",
                   "kind": "Label",
                   "layout": "text",
-                  "box": [20.5, 349.31, 297, 22],
+                  "box": [20.5, 329.98, 297, 22],
                   "pw": [0.0, 0.0, 94, 0],
                   "ph": [0.0, 0.0, 0, 0],
                   "pad": [0, 6, 0, 6],
@@ -18555,7 +18516,7 @@
                    "role": "Value",
                    "lineHeight": 12.65,
                    "lines": [
-                    [27, 353.98, 94.27, 365.98]
+                    [27, 334.66, 94.27, 346.66]
                    ],
                    "maxContent": 79.27,
                    "ellipsis": false,
@@ -18579,7 +18540,7 @@
                   "id": "td#0",
                   "kind": "Label",
                   "layout": "text",
-                  "box": [317.5, 349.31, 104, 22],
+                  "box": [317.5, 329.98, 104, 22],
                   "pw": [94.0, 0.0, 0, 0],
                   "ph": [0.0, 0.0, 0, 0],
                   "pad": [0, 6, 0, 6],
@@ -18597,7 +18558,7 @@
                    "role": "Value",
                    "lineHeight": 12.65,
                    "lines": [
-                    [323.5, 353.98, 360.08, 365.98]
+                    [323.5, 334.66, 360.08, 346.66]
                    ],
                    "maxContent": 48.58,
                    "ellipsis": false,
@@ -18621,7 +18582,7 @@
                   "id": "c#0",
                   "kind": "Label",
                   "layout": "icon",
-                  "box": [421.5, 349.31, 30, 22],
+                  "box": [421.5, 329.98, 30, 22],
                   "pw": [94.0, 0.0, 0, 0],
                   "ph": [0.0, 0.0, 0, 0],
                   "cls": "c",
@@ -18641,7 +18602,7 @@
                 "id": "tr#2",
                 "kind": "Box",
                 "layout": "trow",
-                "box": [20.5, 371.31, 431, 22],
+                "box": [20.5, 351.98, 431, 22],
                 "pw": [0.0, 0.0, 94, 0],
                 "ph": [0.0, 0.0, 0, 0],
                 "children": [
@@ -18650,7 +18611,7 @@
                   "id": "td:c29495b4de",
                   "kind": "Label",
                   "layout": "text",
-                  "box": [20.5, 371.31, 297, 22],
+                  "box": [20.5, 351.98, 297, 22],
                   "pw": [0.0, 0.0, 94, 0],
                   "ph": [0.0, 0.0, 0, 0],
                   "pad": [0, 6, 0, 6],
@@ -18668,7 +18629,7 @@
                    "role": "Value",
                    "lineHeight": 12.65,
                    "lines": [
-                    [27, 375.98, 165.64, 387.98]
+                    [27, 356.66, 165.64, 368.66]
                    ],
                    "maxContent": 150.64,
                    "ellipsis": false,
@@ -18699,7 +18660,7 @@
                   "id": "td#1",
                   "kind": "Label",
                   "layout": "text",
-                  "box": [317.5, 371.31, 104, 22],
+                  "box": [317.5, 351.98, 104, 22],
                   "pw": [94.0, 0.0, 0, 0],
                   "ph": [0.0, 0.0, 0, 0],
                   "pad": [0, 6, 0, 6],
@@ -18717,7 +18678,7 @@
                    "role": "Value",
                    "lineHeight": 12.65,
                    "lines": [
-                    [323.5, 375.98, 366.19, 387.98]
+                    [323.5, 356.66, 366.19, 368.66]
                    ],
                    "maxContent": 54.69,
                    "ellipsis": false,
@@ -18741,7 +18702,7 @@
                   "id": "c#1",
                   "kind": "Label",
                   "layout": "icon",
-                  "box": [421.5, 371.31, 30, 22],
+                  "box": [421.5, 351.98, 30, 22],
                   "pw": [94.0, 0.0, 0, 0],
                   "ph": [0.0, 0.0, 0, 0],
                   "cls": "c",
@@ -18765,7 +18726,7 @@
             "id": "div#0",
             "kind": "Box",
             "layout": "row",
-            "box": [20, 399.81, 432, 20],
+            "box": [20, 380.48, 432, 20],
             "pw": [0, 0.0, 94, 0],
             "ph": [0, 0.0, 0, 0],
             "gap": [8, 8],
@@ -18777,7 +18738,7 @@
               "id": "hint.mut:816c049386",
               "kind": "Label",
               "layout": "text",
-              "box": [20, 403.14, 208.06, 13.33],
+              "box": [20, 383.81, 208.06, 13.33],
               "pw": [0, 0.0, 0.0, 0.0],
               "ph": [0, 0.0, 0.0, 0.0],
               "cls": "hint mut",
@@ -18792,7 +18753,7 @@
                "role": "Small",
                "lineHeight": 13.34,
                "lines": [
-                [20, 403.14, 228.06, 415.14]
+                [20, 383.81, 228.06, 395.81]
                ],
                "maxContent": 208.06,
                "ellipsis": false,
@@ -18816,7 +18777,7 @@
               "id": "btn.sm:c043160a89",
               "kind": "Button",
               "layout": "text",
-              "box": [394.8, 399.81, 57.2, 20],
+              "box": [394.8, 380.48, 57.2, 20],
               "pw": [94.0, 0.0, 0.0, 0],
               "ph": [0.0, 0.0, 0.0, 0],
               "row": ".btn",
@@ -18842,7 +18803,7 @@
                "role": "Small",
                "lineHeight": 12.27,
                "lines": [
-                [403.8, 403.67, 443, 415.67]
+                [403.8, 384.34, 443, 396.34]
                ],
                "maxContent": 57.2,
                "ellipsis": false,
@@ -18862,6 +18823,45 @@
               "growth": "right"
              }
             ]
+           },
+           {
+            "name": "hint.mut:b1db01b0e6",
+            "id": "hint.mut:b1db01b0e6",
+            "kind": "Label",
+            "layout": "text",
+            "box": [20, 406.48, 432, 13.33],
+            "pw": [0, 0.0, 94, 0.0],
+            "ph": [0, 0.0, 0, 0.0],
+            "cls": "hint mut",
+            "tokens": {
+             "text": "Placeholder"
+            },
+            "text": {
+             "key": "b1db01b0e6",
+             "src": "Saved preview positions are unique to each character and are not copied by Copy settings.",
+             "en": "Saved preview positions are unique to each character and are not copied by Copy settings.",
+             "sample": false,
+             "role": "Small",
+             "lineHeight": 13.34,
+             "lines": [
+              [20, 406.48, 448.58, 418.48]
+             ],
+             "maxContent": 428.58,
+             "ellipsis": false,
+             "whiteSpace": "normal",
+             "align": "start",
+             "flex": false,
+             "runs": [],
+             "mode": "reflow",
+             "font": {
+              "px": 10.67,
+              "weight": 400,
+              "family": "Microsoft Sans Serif"
+             },
+             "locale": "Windowless.t.b1db01b0e6",
+             "anchor": "left"
+            },
+            "growth": "down"
            }
           ]
          }
