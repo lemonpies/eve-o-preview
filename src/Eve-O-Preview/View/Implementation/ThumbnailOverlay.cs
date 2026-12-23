@@ -68,6 +68,8 @@ namespace EveOPreview.View
 			InitializeComponent();
 			// Stop any marker fade timer and clear slots immediately when the overlay is disposed (client closing)
 			this.Disposed += (s, e) => this.ClearMarkers();
+			// The labels' pixel fonts are the overlay's own (ThumbnailOverlay.LabelFonts.cs)
+			this.Disposed += (s, e) => this.DisposeLabelFonts();
 		}
 
 		// Set by EVE-O's own Close, which WinForms reports as UserClosing, as it does the title bar's
@@ -272,15 +274,7 @@ namespace EveOPreview.View
 
 		private void SetPropertiesLabel(BorderLabel label, Font font, System.Drawing.Color foregroundColour, System.Drawing.Color outlineColour, int outlineSize, PartPlace place)
 		{
-			if (
-				label.Font.Size != font.Size ||
-				label.Font.FontFamily != font.FontFamily ||
-				label.Font.Italic != font.Italic ||
-				label.Font.Bold != font.Bold
-				)
-			{
-				label.Font = font;
-			}
+			this.SetLabelFont(label, font);
 			label.ForeColor = foregroundColour;
 
 			label.BorderColor = outlineColour;
