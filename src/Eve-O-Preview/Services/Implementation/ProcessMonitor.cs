@@ -178,8 +178,8 @@ namespace EveOPreview.Services.Implementation
 			IList<IntPtr> knownProcesses = new List<IntPtr>(this._processCache.Keys);
 			List<int> withoutWindow = new List<int>();
 
-			// The listed programs' processes. An EVE client's window is its main window, exactly as before; so is another
-			// program's, unless the program's Preview setting asks for every window (only windows with an entry, every
+			// The listed programs' processes. An EVE client has one window (see EveWindowOf); another program has its top
+			// one, unless the program's Preview setting asks for every window (only windows with an entry, every
 			// window): then all its windows come from one pass over the top-level windows (see GetTopLevelWindows)
 			List<(Process Process, string Name, bool IsEve)> monitored = new List<(Process Process, string Name, bool IsEve)>();
 			HashSet<int> allMonitoredProcesses = new HashSet<int>();
@@ -214,9 +214,9 @@ namespace EveOPreview.Services.Implementation
 					}
 				}
 
-				Dictionary<int, List<(IntPtr Handle, string Title)>> windows = (allMonitoredProcesses.Count > 0)
+				Dictionary<int, List<(IntPtr Handle, string Title, bool IsOverlayStyle)>> windows = (allMonitoredProcesses.Count > 0)
 					? ProcessMonitor.GetTopLevelWindows(allMonitoredProcesses, eveProcessIds)
-					: new Dictionary<int, List<(IntPtr Handle, string Title)>>();
+					: new Dictionary<int, List<(IntPtr Handle, string Title, bool IsOverlayStyle)>>();
 
 				foreach ((Process process, string processName, bool isEve) in monitored)
 				{
@@ -224,9 +224,9 @@ namespace EveOPreview.Services.Implementation
 
 					if (everyWindowProcesses.Contains(Id))
 					{
-						if (windows.TryGetValue(Id, out List<(IntPtr Handle, string Title)> processWindows))
+						if (windows.TryGetValue(Id, out List<(IntPtr Handle, string Title, bool IsOverlayStyle)> processWindows))
 						{
-							foreach ((IntPtr handle, string title) in processWindows)
+							foreach ((IntPtr handle, string title, _) in processWindows)
 							{
 								this.Report(handle, title.Replace("—", "-"), Id, false, processName, addedProcesses, updatedProcesses, knownProcesses);
 							}
@@ -235,9 +235,9 @@ namespace EveOPreview.Services.Implementation
 						continue;
 					}
 
-					if (windows.TryGetValue(Id, out List<(IntPtr Handle, string Title)> list) && list.Count > 0)
+					if (windows.TryGetValue(Id, out List<(IntPtr Handle, string Title, bool IsOverlayStyle)> list) && list.Count > 0)
 					{
-						(IntPtr mainWindowHandle, string rawTitle) = list[0];
+						(IntPtr mainWindowHandle, string rawTitle, _) = isEve ? this.EveWindowOf(list) : list[0];
 						string mainWindowTitle = rawTitle.Replace("—", "-");
 						this.Report(mainWindowHandle, mainWindowTitle, Id, isEve, processName, addedProcesses, updatedProcesses, knownProcesses);
 					}
@@ -262,6 +262,27 @@ namespace EveOPreview.Services.Implementation
 
 			this.EveProcessesWithoutWindow = withoutWindow;
 			this.CollectRemoved(knownProcesses, new HashSet<int>(withoutWindow), removedProcesses);
+		}
+
+		// An EVE client's window among its process's candidates (top of the z-order first). An overlay drawing from inside
+		// that process can put a window over the client's, so the top one is taken only when no other rule finds one, as
+		// for a client still starting, with no title yet
+		private (IntPtr Handle, string Title, bool IsOverlayStyle) EveWindowOf(List<(IntPtr Handle, string Title, bool IsOverlayStyle)> windows)
+		{
+			// OrderBy is stable: the top one of the best rank
+			return windows.OrderBy(this.EveWindowRank).First();
+		}
+
+		// Lower is better: a client's title, then a window already known; in each, a plain window before an overlay-styled one
+		private int EveWindowRank((IntPtr Handle, string Title, bool IsOverlayStyle) window)
+		{
+			int overlay = window.IsOverlayStyle ? 1 : 0;
+			if (WindowIdentity.LooksLikeEve(window.Title.Replace("—", "-")))
+			{
+				return overlay;
+			}
+
+			return this._eveWindows.Contains(window.Handle) ? 2 + overlay : 4;
 		}
 
 		// The cached windows that were not found this round are closed. An EVE client window whose process is still running
@@ -423,12 +444,13 @@ namespace EveOPreview.Services.Implementation
 			return names;
 		}
 
-		// The top-level windows of these processes. For EVE processes, takes unowned visible windows matching .NET's
-		// Process.MainWindowHandle rules. For other programs, takes windows that a user sees as windows of their own:
-		// visible, not owned by another window, not tool windows, and titled; by process id, top of the z-order first.
-		private static Dictionary<int, List<(IntPtr Handle, string Title)>> GetTopLevelWindows(ICollection<int> processIds, ISet<int> eveProcessIds = null)
+		// The top-level windows of these processes. For EVE processes, every visible unowned window (EveWindowOf picks
+		// one). For other programs, takes windows that a user sees as windows of their own: visible, not owned by another
+		// window, not tool windows, and titled. By process id, top of the z-order first.
+		private static Dictionary<int, List<(IntPtr Handle, string Title, bool IsOverlayStyle)>> GetTopLevelWindows(ICollection<int> processIds, ISet<int> eveProcessIds = null)
 		{
-			Dictionary<int, List<(IntPtr Handle, string Title)>> result = new Dictionary<int, List<(IntPtr Handle, string Title)>>();
+			const uint overlayStyles = InteropConstants.WS_EX_TOOLWINDOW | InteropConstants.WS_EX_NOACTIVATE | InteropConstants.WS_EX_TRANSPARENT;
+			Dictionary<int, List<(IntPtr Handle, string Title, bool IsOverlayStyle)>> result = new Dictionary<int, List<(IntPtr Handle, string Title, bool IsOverlayStyle)>>();
 			User32NativeMethods.EnumWindows((window, parameter) =>
 			{
 				User32NativeMethods.GetWindowThreadProcessId(window, out uint processId);
@@ -446,9 +468,10 @@ namespace EveOPreview.Services.Implementation
 
 				string title = ProcessMonitor.GetWindowTitle(window);
 				bool isEve = eveProcessIds != null && eveProcessIds.Contains(pid);
+				uint exStyle = User32NativeMethods.GetWindowLong(window, InteropConstants.GWL_EXSTYLE);
 				if (!isEve)
 				{
-					if ((User32NativeMethods.GetWindowLong(window, InteropConstants.GWL_EXSTYLE) & InteropConstants.WS_EX_TOOLWINDOW) != 0)
+					if ((exStyle & InteropConstants.WS_EX_TOOLWINDOW) != 0)
 					{
 						return true;
 					}
@@ -459,13 +482,13 @@ namespace EveOPreview.Services.Implementation
 					}
 				}
 
-				if (!result.TryGetValue(pid, out List<(IntPtr Handle, string Title)> list))
+				if (!result.TryGetValue(pid, out List<(IntPtr Handle, string Title, bool IsOverlayStyle)> list))
 				{
-					list = new List<(IntPtr Handle, string Title)>();
+					list = new List<(IntPtr Handle, string Title, bool IsOverlayStyle)>();
 					result[pid] = list;
 				}
 
-				list.Add((window, title));
+				list.Add((window, title, (exStyle & overlayStyles) != 0));
 				return true;
 			}, IntPtr.Zero);
 
