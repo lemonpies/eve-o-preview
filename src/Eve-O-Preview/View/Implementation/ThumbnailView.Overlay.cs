@@ -496,7 +496,7 @@ namespace EveOPreview.View
 		private void ShowDamageTexts()
 		{
 			bool on = this._config.GameLogDamageMeterEnabled;
-			this._overlay.SetDamageStyle(ThumbnailConfiguration.PlaceOf(this._config.GameLogDamagePlace, ThumbnailLimits.GameLogDamageAnchorDefault), this._config.GameLogIconSizePercent);
+			this._overlay.SetDamageStyle(ThumbnailConfiguration.PlaceOf(this._config.GameLogDamagePlace, ThumbnailLimits.GameLogDamageAnchorDefault));
 			this._overlay.SetDamageText(on ? this._hubDamage.Incoming : string.Empty, on ? this._hubDamage.Outgoing : string.Empty);
 		}
 	}

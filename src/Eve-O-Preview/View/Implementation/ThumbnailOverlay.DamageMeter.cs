@@ -18,9 +18,8 @@ namespace EveOPreview.View
 		private string _damageIncoming = string.Empty;
 		private string _damageOutgoing = string.Empty;
 		private PartPlace _damagePlace = PartPlace.FromAnchor(ThumbnailLimits.GameLogDamageAnchorDefault);
-		private int _damageSizePercent = OverlayLayout.DefaultSizePercent;
 		// The block for its inputs: the text is measured by building its path, and every paint and marker layout asks
-		private ((string, string, PartPlace, int, Size, int) Key, Rectangle Box, float Em)? _damageLayout;
+		private ((string, string, PartPlace, Size, int) Key, Rectangle Box, float Em)? _damageLayout;
 
 		public string DamageIncomingText => this._damageIncoming;
 
@@ -40,16 +39,14 @@ namespace EveOPreview.View
 			this.PaintVersion++;
 		}
 
-		// Where the block stands and the size percentage of the icon row, which its text follows (GameLogIconSizePercent)
-		public void SetDamageStyle(PartPlace place, int sizePercent)
+		public void SetDamageStyle(PartPlace place)
 		{
-			if ((place == this._damagePlace) && (sizePercent == this._damageSizePercent))
+			if (place == this._damagePlace)
 			{
 				return;
 			}
 
 			this._damagePlace = place;
-			this._damageSizePercent = sizePercent;
 			if (this.HasDamageText)
 			{
 				this.PaintVersion++;
@@ -77,12 +74,13 @@ namespace EveOPreview.View
 				return (Rectangle.Empty, 0f);
 			}
 
-			var key = (this._damageIncoming, this._damageOutgoing, this._damagePlace, this._damageSizePercent, this.ClientSize, this._showBorderWidth);
+			var key = (this._damageIncoming, this._damageOutgoing, this._damagePlace, this.ClientSize, this._showBorderWidth);
 			if (this._damageLayout?.Key != key)
 			{
 				int margin = OverlayLayout.IconMargin(this._showBorderWidth);
 				List<string> texts = this.DamageLines().Select(line => line.Text).ToList();
-				(float em, Size size) = OverlayLayout.FitDamageText(OverlayLayout.IconSize(this.ClientSize.Height, this._damageSizePercent),
+				// Not the status symbols' Size: the row keeps off this block, which at a large size would leave it no place
+				(float em, Size size) = OverlayLayout.FitDamageText(OverlayLayout.IconSize(this.ClientSize.Height, OverlayLayout.DefaultSizePercent),
 					this.ClientSize.Width - (2 * margin), this.ClientSize.Height - (2 * margin), at => MarkerIcon.MeasureDamage(texts, at));
 				Rectangle box = OverlayLayout.DamageText(this._damagePlace, size, this.ClientSize.Width, this.ClientSize.Height, this._showBorderWidth);
 				this._damageLayout = (key, box, em);

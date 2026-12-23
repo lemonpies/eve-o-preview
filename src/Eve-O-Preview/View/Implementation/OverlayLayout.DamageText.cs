@@ -11,7 +11,7 @@ namespace EveOPreview.View
 		private const float DamageTextEm = 0.62f;
 		private const float DamageMinEm = 8f;
 
-		// The lines' em for an icon row's size, made smaller until the block fits between the margins. measure gives the block's size at an em
+		// The lines' em for an icon's size, made smaller until the block fits between the margins. measure gives the block's size at an em
 		public static (float Em, Size Size) FitDamageText(int iconSize, int maxWidth, int maxHeight, Func<float, Size> measure)
 		{
 			float em = Math.Max(DamageMinEm, iconSize * DamageTextEm);
