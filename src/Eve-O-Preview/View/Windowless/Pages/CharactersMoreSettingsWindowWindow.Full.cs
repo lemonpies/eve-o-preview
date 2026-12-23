@@ -18,7 +18,7 @@ namespace EveOPreview.View.Windowless.Pages
 	/// </summary>
 	internal sealed partial class CharactersMoreSettingsWindowWindow
 	{
-		// The id a search hit gives Custom Marker Settings' four overlay ticks (SettingControls.Characters.cs): their ids in the drawn view, which
+		// The id a search hit gives Custom Marker Settings' five ticks (SettingControls.Characters.cs): their ids in the drawn view, which
 		// the whole body renames (OwnNames), so they are found by their rows (MarkerTickRows) instead
 		private const string MarkerTickHit = "cb.sm#";
 

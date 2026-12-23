@@ -161,7 +161,8 @@ namespace EveOPreview.View
 			("2b163f478b", new[] { "PerClientThumbnailSize", "PerClientOpacity", "PerClientZoomFactor", "PerClientZoomAnchor", "PerClientActiveClientHighlightColor" }),
 			("47bfa5db6f", new[] { "PerClientCoreAffinity" }),
 			("f2d420ca02", new[] { "FlatLayout", "PerClientLayout" }),
-			("0bbf100b02", new[] { "PerClientHideName", "PerClientHideSystemName", "PerClientHideLabel", "PerClientHideHighlight", "PerClientRefusedMarkers", "PerClientRefusedBleeds" }),
+			("0bbf100b02", new[] { "PerClientHideName", "PerClientHideSystemName", "PerClientHideLabel", "PerClientHideHighlight", "PerClientHideDamageMeter", "PerClientRefusedMarkers",
+				"PerClientRefusedBleeds" }),
 		};
 
 		private const string HotkeyInFileRow = "cc50aff9b5";
