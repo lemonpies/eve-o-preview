@@ -61,7 +61,7 @@ namespace EveOPreview.View
 			OverlayLabel.BackColor = System.Drawing.Color.FromArgb(0, 0, 1);
 			OverlayLabel.BorderColor = System.Drawing.SystemColors.ControlText;
 			OverlayLabel.BorderSize = 1;
-			OverlayLabel.Font = new System.Drawing.Font("Consolas", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, 0);
+			OverlayLabel.Font = new System.Drawing.Font("Consolas", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel, 0);
 			OverlayLabel.ForeColor = System.Drawing.Color.DarkGray;
 			OverlayLabel.Location = new System.Drawing.Point(8, 8);
 			OverlayLabel.Name = "OverlayLabel";
@@ -82,7 +82,7 @@ namespace EveOPreview.View
 			SystemNameLabel.BackColor = System.Drawing.Color.FromArgb(0, 0, 1);
 			SystemNameLabel.BorderColor = System.Drawing.SystemColors.ControlText;
 			SystemNameLabel.BorderSize = 1;
-			SystemNameLabel.Font = new System.Drawing.Font("Consolas", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, 0);
+			SystemNameLabel.Font = new System.Drawing.Font("Consolas", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel, 0);
 			SystemNameLabel.ForeColor = System.Drawing.Color.DarkGray;
 			SystemNameLabel.Location = new System.Drawing.Point(8, 8);
 			SystemNameLabel.Name = "SystemNameLabel";
@@ -102,7 +102,7 @@ namespace EveOPreview.View
 			ClientLabel.BackColor = System.Drawing.Color.FromArgb(0, 0, 1);
 			ClientLabel.BorderColor = System.Drawing.SystemColors.ControlText;
 			ClientLabel.BorderSize = 1;
-			ClientLabel.Font = new System.Drawing.Font("Consolas", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, 0);
+			ClientLabel.Font = new System.Drawing.Font("Consolas", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel, 0);
 			ClientLabel.ForeColor = System.Drawing.Color.DarkGray;
 			ClientLabel.Location = new System.Drawing.Point(8, 8);
 			ClientLabel.Name = "ClientLabel";
