@@ -11,6 +11,10 @@ namespace EveOPreview.View
 	// game log hands it a text
 	public partial class ThumbnailOverlay
 	{
+		// Incoming damage in red, outgoing in cyan
+		public static readonly Color DamageIncomingColour = Color.FromArgb(239, 68, 68);
+		public static readonly Color DamageOutgoingColour = Color.FromArgb(34, 211, 238);
+
 		private string _damageIncoming = string.Empty;
 		private string _damageOutgoing = string.Empty;
 		private PartPlace _damagePlace = PartPlace.FromAnchor(ThumbnailLimits.GameLogDamageAnchorDefault);
@@ -62,7 +66,7 @@ namespace EveOPreview.View
 
 		private List<(string Text, Color Colour)> DamageLines()
 		{
-			return new[] { (Text: this._damageIncoming, Colour: MarkerIcon.DamageIncomingColour), (Text: this._damageOutgoing, Colour: MarkerIcon.DamageOutgoingColour) }
+			return new[] { (Text: this._damageIncoming, Colour: ThumbnailOverlay.DamageIncomingColour), (Text: this._damageOutgoing, Colour: ThumbnailOverlay.DamageOutgoingColour) }
 				.Where(line => line.Text.Length > 0).ToList();
 		}
 

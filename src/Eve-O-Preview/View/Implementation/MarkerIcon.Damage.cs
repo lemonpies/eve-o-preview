@@ -8,9 +8,6 @@ namespace EveOPreview.View
 	// The DPS meter's lines: bold text with a 1 px black outline and no box. Measured from the paths, so the block is known without a Graphics
 	public static partial class MarkerIcon
 	{
-		public static readonly Color DamageIncomingColour = Color.FromArgb(239, 68, 68);
-		public static readonly Color DamageOutgoingColour = Color.FromArgb(34, 211, 238);
-
 		private const float DamageLineFactor = 1.2f;
 		private const int DamagePad = 2;
 		private const float DamageOutline = 1f;
