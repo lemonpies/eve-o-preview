@@ -59,10 +59,7 @@ namespace EveOPreview.View.Windowless.Pages
 			this._maxSymbolsNumberBox = this.Find<NumberBoxElement>("num");
 			this._tabTabStrip.SelectionChanged += (sender, e) => this.Raise(() => this.TabChanged?.Invoke(this._tabTabStrip.SelectedIndex));
 			this._openDummyButton.Clicked += (sender, e) => this.Raise(() => this.OpenDummyClicked?.Invoke());
-			if (this._damageMeterCheckBox != null)
-			{
-				this._damageMeterCheckBox.CheckedChanged += (sender, e) => this.Raise(() => this.DamageMeterChanged?.Invoke(this._damageMeterCheckBox.Checked));
-			}
+			this._damageMeterCheckBox.CheckedChanged += (sender, e) => this.Raise(() => this.DamageMeterChanged?.Invoke(this._damageMeterCheckBox.Checked));
 			this._strengthXSlider.PositionChanged += (sender, e) => this.Raise(() => this.StrengthXChanged?.Invoke(this._strengthXSlider.Position));
 			this._strengthYSlider.PositionChanged += (sender, e) => this.Raise(() => this.StrengthYChanged?.Invoke(this._strengthYSlider.Position));
 			this._pulseBleedToggle.Toggled += (sender, e) => this.Raise(() => this.PulseBleedChanged?.Invoke(this._pulseBleedToggle.On));
@@ -143,7 +140,7 @@ namespace EveOPreview.View.Windowless.Pages
 		internal const string AlsoView = "wizard-6";
 
 		/// <summary>The keys that view gives the page's elements, by their own keys (null: it draws no such element).</summary>
-		internal static readonly IReadOnlyDictionary<string, string> AlsoKeys = new Dictionary<string, string>(StringComparer.Ordinal) { { "ck#0", "ck" }, { "dps-ck", null }, { "tab-dummy", "btn.sm" } };
+		internal static readonly IReadOnlyDictionary<string, string> AlsoKeys = new Dictionary<string, string>(StringComparer.Ordinal) { { "ck#0", "ck" }, { "tab-dummy", "btn.sm" } };
 
 		/// <summary>Builds the page on the other record's view that draws its parts again (AlsoView), in the canvas's language.</summary>
 		internal static PreviewsMarkersPage BuildAlso(Canvas canvas, LayoutTexts texts = null)
