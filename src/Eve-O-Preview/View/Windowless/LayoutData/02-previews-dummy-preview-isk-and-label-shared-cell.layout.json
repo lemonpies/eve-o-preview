@@ -2,7 +2,7 @@
  "format": 1,
  "page": "02-previews-dummy-preview-isk-and-label-shared-cell",
  "source": "02-previews-dummy-preview-isk-and-label-shared-cell.html",
- "sha256": "3c1882c76de5464276374829fa9151c06809a7e6a9af3d724d0f3180b78bb131",
+ "sha256": "4bd470701a3b0d77b6d87e30a0d157bf76c60b5d52c7dbb301c8a8701ddfee90",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -498,6 +498,111 @@
            "anchor": "left"
           },
           "growth": "left"
+         },
+         {
+          "name": "dprev-dps",
+          "id": "dprev-dps",
+          "kind": "Box",
+          "layout": "column",
+          "box": [328.45, 88.16, 58.55, 31.59],
+          "pw": [0.0, 0.0, 0.0, 0.0],
+          "ph": [0.0, 0.0, 0.0, 0.0],
+          "cls": "dprev-dps",
+          "pad": [1, 4, 1, 4],
+          "border": [1, 1, 1, 1],
+          "radius": [2, 2, 2, 2],
+          "justify": "normal",
+          "align": "flow-start",
+          "abs": ["5px", "6px", "auto", "auto"],
+          "tokens": {
+           "border": "PreviewsDprevCanvasDprevLblBorder",
+           "outline": "PreviewsDprevLblOutline"
+          },
+          "borderStyle": "dashed",
+          "children": [
+           {
+            "name": "dps-in",
+            "id": "dps-in",
+            "kind": "Label",
+            "layout": "text",
+            "box": [333.45, 90.16, 39.88, 13.8],
+            "pw": [0.0, 0.0, 0.0, 0.0],
+            "ph": [0.0, 0.0, 0.0, 0.0],
+            "row": ".dprev-dps .dps-in",
+            "cls": "dps-in",
+            "tokens": {
+             "text": "PreviewsMswMkSlotTRedText",
+             "outline": "PreviewsDprevLblOutline"
+            },
+            "text": {
+             "key": null,
+             "src": "IN 1.2K",
+             "en": "IN 1.2K",
+             "sample": true,
+             "role": "SectionTitle",
+             "lineHeight": 13.8,
+             "lines": [
+              [333.45, 89.16, 373.33, 103.16]
+             ],
+             "maxContent": 39.88,
+             "ellipsis": false,
+             "whiteSpace": "nowrap",
+             "align": "start",
+             "flex": false,
+             "runs": [],
+             "mode": "line",
+             "sampleBy": "spec",
+             "font": {
+              "px": 12,
+              "weight": 700,
+              "family": "Microsoft Sans Serif"
+             },
+             "anchor": "left"
+            },
+            "growth": "right"
+           },
+           {
+            "name": "dps-out",
+            "id": "dps-out",
+            "kind": "Label",
+            "layout": "text",
+            "box": [333.45, 103.95, 48.55, 13.8],
+            "pw": [0.0, 0.0, 0.0, 0.0],
+            "ph": [0.0, 0.0, 0.0, 0.0],
+            "row": ".dprev-dps .dps-out",
+            "cls": "dps-out",
+            "tokens": {
+             "text": "PreviewsDprevDpsDpsOutText",
+             "outline": "PreviewsDprevLblOutline"
+            },
+            "text": {
+             "key": null,
+             "src": "OUT 450",
+             "en": "OUT 450",
+             "sample": true,
+             "role": "SectionTitle",
+             "lineHeight": 13.8,
+             "lines": [
+              [333.45, 102.95, 382, 116.95]
+             ],
+             "maxContent": 48.55,
+             "ellipsis": false,
+             "whiteSpace": "nowrap",
+             "align": "start",
+             "flex": false,
+             "runs": [],
+             "mode": "line",
+             "sampleBy": "spec",
+             "font": {
+              "px": 12,
+              "weight": 700,
+              "family": "Microsoft Sans Serif"
+             },
+             "anchor": "left"
+            },
+            "growth": "right"
+           }
+          ]
          },
          {
           "name": "dprev-pair",

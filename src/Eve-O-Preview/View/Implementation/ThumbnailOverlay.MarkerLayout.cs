@@ -6,13 +6,13 @@ using EveOPreview.View.Implementation;
 
 namespace EveOPreview.View
 {
-	// Where the icon row and the ISK counter's text stand, worked out once for the same inputs: every paint and every fade tick ask,
-	// and the text is measured by building its path
+	// Where the icon row and the ISK counter's text stand (both keep off the DPS meter's block), worked out once for the same inputs:
+	// every paint and every fade tick ask, and the text is measured by building its path
 	public partial class ThumbnailOverlay
 	{
 		// Everything the two places come from; a label that isn't painted is an empty rectangle
 		private readonly record struct MarkerLayoutKey(PartPlace Place, int Symbols, int LiveSymbols, bool Markers, Size Overlay, int BorderWidth, int SizePercent,
-			Rectangle ClientLabel, Rectangle SystemName, Rectangle OverlayLabel, string Isk, int IskSizePercent);
+			Rectangle ClientLabel, Rectangle SystemName, Rectangle OverlayLabel, string Isk, int IskSizePercent, Rectangle Damage);
 
 		private MarkerLayoutKey? _markerLayoutKey;
 		private (OverlayLayout.IconRowPlan Row, Rectangle Isk, bool LiveFirst) _markerLayout;
@@ -44,7 +44,7 @@ namespace EveOPreview.View
 				ThumbnailOverlay.LabelRectangle(parts.HasFlag(PaintedParts.ClientLabel), this.ClientLabel),
 				ThumbnailOverlay.LabelRectangle(parts.HasFlag(PaintedParts.SystemName), this.SystemNameLabel),
 				ThumbnailOverlay.LabelRectangle(parts.HasFlag(PaintedParts.OverlayLabel), this.OverlayLabel),
-				isk ? this._iskText : string.Empty, isk ? this._iskSizePercent : 0);
+				isk ? this._iskText : string.Empty, isk ? this._iskSizePercent : 0, this.GetDamageTextBox());
 			if (this._markerLayoutKey != key)
 			{
 				this._markerLayout = this.WorkOutMarkerLayout(key, isk);
@@ -58,7 +58,7 @@ namespace EveOPreview.View
 		private (OverlayLayout.IconRowPlan Row, Rectangle Isk, bool LiveFirst) WorkOutMarkerLayout(MarkerLayoutKey key, bool isk)
 		{
 			List<Rectangle> labels = new List<Rectangle>();
-			foreach (Rectangle label in new[] { key.ClientLabel, key.SystemName, key.OverlayLabel })
+			foreach (Rectangle label in new[] { key.ClientLabel, key.SystemName, key.OverlayLabel, key.Damage })
 			{
 				if (!label.IsEmpty)
 				{

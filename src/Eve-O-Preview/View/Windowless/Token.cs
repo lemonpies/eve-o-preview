@@ -514,6 +514,7 @@ namespace EveOPreview.View.Windowless
 		PreviewsDprevCanvasDprevStarBack,
 		PreviewsDprevCanvasDprevSymsBack,
 		PreviewsDprevCanvasDprevSymsBorder,
+		PreviewsDprevDpsDpsOutText,
 		PreviewsDprevLblOutline,
 		PreviewsDummyPreviewAndCycleGroupIndicatorDprevCanvasDprevSymsEmptyBack,
 		PreviewsDummyPreviewAndCycleGroupIndicatorDprevCanvasDprevSymsEmptyBorder,

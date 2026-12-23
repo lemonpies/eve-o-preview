@@ -95,6 +95,8 @@ namespace EveOPreview.Configuration.Implementation
 		public const ZoomAnchor ClientLabelAnchorDefault = ZoomAnchor.E;
 		// The status markers' block stands in any of the nine places; its own place is the middle
 		public const ZoomAnchor GameLogIconAnchorDefault = ZoomAnchor.C;
+		// The damage meter's block: the top right, which no other component uses by default (the ISK counter's text is at the bottom left)
+		public const ZoomAnchor GameLogDamageAnchorDefault = ZoomAnchor.NE;
 		#endregion
 
 		#region Game log

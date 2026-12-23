@@ -86,18 +86,19 @@ namespace EveOPreview.Services
 		}
 
 		// The settings as the hub takes them: the boxes are the profile's, the refusal the app settings'. The markers' lives
-		// are the hub's own constants (GameLogHub.AggressionLife and the others); no setting changes them. The two components of the Previews
-		// page that run the reader are each their own switch: Status markers (GameLogEnabled) asks for the features of every status whose
-		// Symbol or Bleed box is ticked (GameLogStatusRows), System name (GameLogSystemName) for the system name; a component that is off
-		// asks for nothing, whatever its boxes say. While the player has refused the game log features (AppSettings.DisableGameLogFeatures)
-		// the main switch is off whatever the profile says: the runner then starts no reader, so no game log is read, and it takes off the
-		// system names and markers a reader showed. The profile's own boxes are left as they are, so lifting the refusal gives exactly what
-		// the profile says
+		// are the hub's own constants (GameLogHub.AggressionLife and the others); no setting changes them. The three components of the
+		// Previews page that run the reader are each their own switch: Status markers (GameLogEnabled) asks for the features of every status
+		// whose Symbol or Bleed box is ticked (GameLogStatusRows), System name (GameLogSystemName) for the system name, DPS meter
+		// (GameLogDamageMeterEnabled) for the damage; a component that is off asks for nothing, whatever its boxes say. While the player has
+		// refused the game log features (AppSettings.DisableGameLogFeatures) the main switch is off whatever the profile says: the runner
+		// then starts no reader, so no game log is read, and it takes off the system names and markers a reader showed. The profile's own
+		// boxes are left as they are, so lifting the refusal gives exactly what the profile says
 		internal static GameLogHubSettings GameLogSettingsOf(IThumbnailConfiguration configuration, AppSettings app)
 		{
 			bool markers = configuration.GameLogEnabled;
 			List<GameLogFeature> features = new List<GameLogFeature>();
 			ThumbnailManager.AddFeature(features, configuration.GameLogSystemName, GameLogFeature.SystemName);
+			ThumbnailManager.AddFeature(features, configuration.GameLogDamageMeterEnabled, GameLogFeature.DamageMeter);
 			foreach (StatusMarkerRow row in StatusMarkerRows.All)
 			{
 				foreach (GameLogFeature feature in GameLogStatusRows.FeaturesOf(row.Name))
@@ -106,7 +107,7 @@ namespace EveOPreview.Services
 				}
 			}
 
-			bool anyComponent = markers || configuration.GameLogSystemName;
+			bool anyComponent = markers || configuration.GameLogSystemName || configuration.GameLogDamageMeterEnabled;
 			return new GameLogHubSettings(anyComponent && !app.DisableGameLogFeatures, features);
 		}
 

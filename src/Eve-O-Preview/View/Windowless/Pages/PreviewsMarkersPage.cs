@@ -175,6 +175,15 @@ namespace EveOPreview.View.Windowless.Pages
 			this._maxSymbolsNumberBox.Enabled = this._markersOn && limited;
 		}
 
+		/// <summary>Ticks the DPS meter's box, without raising its Action; the wizard's step draws none. It is not greyed with Status markers.</summary>
+		internal void SetDamageMeter(bool on)
+		{
+			if (this._damageMeterCheckBox != null)
+			{
+				this.Quietly(() => this._damageMeterCheckBox.Checked = on);
+			}
+		}
+
 		/// <summary>Turns a Pulse switch on or off by its id, without raising its Action.</summary>
 		internal void SetToggle(string key, bool on)
 		{

@@ -564,6 +564,7 @@ namespace EveOPreview.View
 			if (parts.HasFlag(PaintedParts.Border) && this.BorderMeets(clip)) ShowBorder(e);
 			if (parts.HasFlag(PaintedParts.Markers)) ShowMarkers(e);
 			if (parts.HasFlag(PaintedParts.IskCounter)) ShowIskCounter(e);
+			if (parts.HasFlag(PaintedParts.DamageMeter)) ShowDamageMeter(e);
 			if (parts.HasFlag(PaintedParts.OverlayLabel)) ThumbnailOverlay.PaintDrawText(e, OverlayLabel, this.ClientSize.Width);
 		}
 

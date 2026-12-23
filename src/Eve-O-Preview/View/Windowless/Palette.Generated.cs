@@ -380,6 +380,8 @@ namespace EveOPreview.View.Windowless
 			// 02-previews-redesign.html
 			[Token.PreviewsDprevCanvasDprevSymsBorder] = (Color.FromArgb(107, 125, 211, 252), Color.FromArgb(107, 125, 211, 252)),
 			// 02-previews-redesign.html
+			[Token.PreviewsDprevDpsDpsOutText] = (Color.FromArgb(255, 34, 211, 238), Color.FromArgb(255, 34, 211, 238)),
+			// 02-previews-redesign.html
 			[Token.PreviewsDprevLblOutline] = (Color.FromArgb(255, 0, 0, 0), Color.FromArgb(255, 0, 0, 0)),
 			// 02-previews-dummy-preview-and-cycle-group-indicator.html
 			[Token.PreviewsDummyPreviewAndCycleGroupIndicatorDprevCanvasDprevSymsEmptyBack] = (Color.FromArgb(117, 14, 18, 28), Color.FromArgb(117, 14, 18, 28)),

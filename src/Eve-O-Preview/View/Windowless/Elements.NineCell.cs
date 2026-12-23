@@ -8,12 +8,13 @@ using EveOPreview.View.Windowless.Layout;
 
 namespace EveOPreview.View.Windowless
 {
-	/// <summary>A part the Dummy canvas moves: a text label (.dprev-lbl, .dprev-isk), the status markers (.dprev-syms), the cycle group mark (.dprev-cyc).</summary>
+	/// <summary>A part the Dummy canvas moves: a text label (.dprev-lbl, .dprev-isk), the status markers (.dprev-syms), the cycle group mark (.dprev-cyc), the DPS meter's two lines (.dprev-dps).</summary>
 	public enum NinePart
 	{
 		Label,
 		Markers,
 		CycleMark,
+		Damage,
 	}
 
 	/// <summary>A part dropped at another place: the part and its new place (PartPlace: a share of the room it can move in).</summary>
@@ -110,6 +111,7 @@ namespace EveOPreview.View.Windowless
 			return classes.Contains("dprev-lbl") || classes.Contains("dprev-isk") ? NinePart.Label
 				: classes.Contains("dprev-syms") ? NinePart.Markers
 				: classes.Contains("dprev-cyc") ? NinePart.CycleMark
+				: classes.Contains("dprev-dps") ? NinePart.Damage
 				: (NinePart?)null;
 		}
 
@@ -403,13 +405,24 @@ namespace EveOPreview.View.Windowless
 			base.Detached();
 		}
 
-		// Where the part was: a label as .dprev-ghost (its dashed border and text in the ghost's orange, no outline), a box part faded with its
-		// ghost border (.ghost)
+		// Where the part was: a label as .dprev-ghost (its dashed border and text in the ghost's orange, no outline), the DPS meter's block in
+		// that look too, a box part faded with its ghost border (.ghost)
 		private void PaintGhost(PaintContext context, Element part)
 		{
 			if (part is LabelElement label)
 			{
 				label.PaintLook(context, null, Token.DummyGhostBorder, true, Token.DummyGhostText, null);
+				return;
+			}
+
+			if (part is BoxElement text && this._kinds[part] == NinePart.Damage)
+			{
+				context.DashedBox(text.Bounds, text.Radius, null, Token.DummyGhostBorder);
+				foreach (LabelElement line in text.Children.OfType<LabelElement>())
+				{
+					line.PaintLook(context, null, null, false, Token.DummyGhostText, null);
+				}
+
 				return;
 			}
 
@@ -430,6 +443,14 @@ namespace EveOPreview.View.Windowless
 			if (part is LabelElement label)
 			{
 				label.PaintLook(context, Token.DummyDragBack, Token.DummyAccent, false, null, label.Outline);
+			}
+			else if (part is BoxElement text && this._kinds[part] == NinePart.Damage)
+			{
+				context.Box(text.Bounds, text.Radius, Token.DummyDragBack, Token.DummyAccent);
+				foreach (LabelElement line in text.Children.OfType<LabelElement>())
+				{
+					line.PaintLook(context, null, null, false, null, line.Outline);
+				}
 			}
 			else if (part is BoxElement box)
 			{

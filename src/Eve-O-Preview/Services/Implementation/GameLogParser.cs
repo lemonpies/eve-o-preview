@@ -199,7 +199,12 @@ namespace EveOPreview.Services.Implementation
 				return false;
 			}
 
-			int amount = int.Parse(hit.Groups["amount"].ValueSpan, NumberStyles.None, CultureInfo.InvariantCulture);
+			// The pattern's \d takes any script's digits, the number only ASCII ones
+			if (!int.TryParse(hit.Groups["amount"].ValueSpan, NumberStyles.None, CultureInfo.InvariantCulture, out int amount))
+			{
+				return false;
+			}
+
 			result = new GameLogEvent(incoming ? GameLogEventKind.UnderFire : GameLogEventKind.DamageDealt, time, string.Empty, GameLogEventDirection.None, amount);
 			return true;
 		}
