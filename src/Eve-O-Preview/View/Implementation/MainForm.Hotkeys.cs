@@ -42,5 +42,6 @@ namespace EveOPreview.View
 		public Action<Keys> ToggleHotkeysHotkeyChanged { get; set; }
 		public Action<bool, bool> HotkeysOffSettingsChanged { get; set; }
 		public Action<bool> SwitchKeysWithHeldModifiersChanged { get; set; }
+		public Action<bool> CharacterHotkeysWithHeldModifiersChanged { get; set; }
 	}
 }

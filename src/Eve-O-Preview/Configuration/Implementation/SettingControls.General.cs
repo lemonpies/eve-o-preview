@@ -31,7 +31,8 @@ namespace EveOPreview.Configuration
 			RegisterGeneral("ToggleHotkeysHotkeys", "keybox#3", defaults.ToggleHotkeysHotkeys, c => c.ToggleHotkeysHotkeys, (c, v) => c.ToggleHotkeysHotkeys = (List<string>)v, "938a77d74b");
 			RegisterGeneral("ContextualDisable", "ck#5", defaults.ContextualDisable, c => c.ContextualDisable, (c, v) => c.ContextualDisable = (bool)v, "f18b08687b");
 			RegisterGeneral("CaretDisable", "ck#6", defaults.CaretDisable, c => c.CaretDisable, (c, v) => c.CaretDisable = (bool)v, "5ef9c9798e");
-			RegisterGeneral("SwitchKeysWithHeldModifiers", "ck#7", defaults.SwitchKeysWithHeldModifiers, c => c.SwitchKeysWithHeldModifiers, (c, v) => c.SwitchKeysWithHeldModifiers = (bool)v, "e9a96c5b8d", searchWords: "ProfileGeneralTabPage.SwitchKeysWithHeldModifiersCheckBox");
+			RegisterGeneral("SwitchKeysWithHeldModifiers", "ck#7", defaults.SwitchKeysWithHeldModifiers, c => c.SwitchKeysWithHeldModifiers, (c, v) => c.SwitchKeysWithHeldModifiers = (bool)v, "21cb51f657", searchWords: "ProfileGeneralTabPage.SwitchKeysWithHeldModifiersCheckBox");
+			RegisterGeneral("CharacterHotkeysWithHeldModifiers", "ck#8", defaults.CharacterHotkeysWithHeldModifiers, c => c.CharacterHotkeysWithHeldModifiers, (c, v) => c.CharacterHotkeysWithHeldModifiers = (bool)v, "760dfc039a", searchWords: "ProfileGeneralTabPage.CharacterHotkeysWithHeldModifiersCheckBox");
 
 			// The Login screens window
 			RegisterLoginWindow("ExcludeLoginScreensTogether", "ck@f9f7b3531e", defaults.ExcludeLoginScreensTogether, c => c.ExcludeLoginScreensTogether, (c, v) => c.ExcludeLoginScreensTogether = (bool)v, "39fa96fd2c", searchWords: "CharactersTabPage.ExcludeLoginScreensTogetherCheckBox");

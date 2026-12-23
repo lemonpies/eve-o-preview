@@ -690,9 +690,12 @@ namespace EveOPreview.Configuration.Implementation
 		public bool CaretDisable { get; set; }
 		[JsonProperty(Order = 1012, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(false)]
 		public bool ContextualDisable { get; set; }
-		// The switching hotkeys also work while Ctrl, Shift or Alt is held (HotkeyHandler.TakeHeldModifiers)
+		// The cycle group hotkeys also work while Ctrl, Shift or Alt is held (HotkeyHandler.TakeHeldModifiers)
 		[JsonProperty(Order = 1019, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
 		public bool SwitchKeysWithHeldModifiers { get; set; }
+		// The same for a character's own hotkey, off by default so Alt and Ctrl combinations on that key stay with the game
+		[JsonProperty(Order = 1020, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(false)]
+		public bool CharacterHotkeysWithHeldModifiers { get; set; }
 		[JsonProperty(Order = 3004)]
 		private Dictionary<string, bool> DisableThumbnail { get; set; }
 		[JsonProperty(Order = 3003)]
