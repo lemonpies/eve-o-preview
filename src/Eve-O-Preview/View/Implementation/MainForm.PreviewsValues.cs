@@ -170,6 +170,9 @@ namespace EveOPreview.View
 			page.SetColor("sw@1d0c8304ba", this._activeClientHighlightColor);
 			page.SetChecked("ck#14", this._gameLogChoices.Enabled);
 			page.SetSlider("sl@f1dc927c9e", ThumbnailLimits.GameLogIconSizePercentMin, ThumbnailLimits.GameLogIconSizePercentMax, this._gameLogChoices.IconSizePercent);
+			page.SetChecked("dps-ck", this._gameLogChoices.DamageMeter);
+			page.SetColor("dps-in-color", this._gameLogChoices.DamageIncomingColor);
+			page.SetColor("dps-out-color", this._gameLogChoices.DamageOutgoingColor);
 			this._previewsTabs?.Markers.SetMarkersOn(this._gameLogChoices.Enabled);
 		}
 
@@ -247,6 +250,10 @@ namespace EveOPreview.View
 
 			page.StatusMarkersChanged = value => this.GameLogChoicesEdited(choices => choices.Enabled = value);
 			page.MarkersSizeChanged = size => this.GameLogChoicesEdited(choices => choices.IconSizePercent = size);
+			// The DPS meter's row under Status markers: its switch and its In and Out colours, each picked in the drawn Select colour window
+			page.DamageMeterChanged = value => this.GameLogChoicesEdited(choices => choices.DamageMeter = value);
+			page.DamageInColorClicked = () => this.RunAfterClick(() => this.PickColor(this._gameLogChoices.DamageIncomingColor, color => this.GameLogChoicesEdited(choices => choices.DamageIncomingColor = color)));
+			page.DamageOutColorClicked = () => this.RunAfterClick(() => this.PickColor(this._gameLogChoices.DamageOutgoingColor, color => this.GameLogChoicesEdited(choices => choices.DamageOutgoingColor = color)));
 			this.BindPreviewsSize(page);
 		}
 

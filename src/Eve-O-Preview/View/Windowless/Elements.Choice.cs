@@ -20,7 +20,8 @@ namespace EveOPreview.View.Windowless
 	/// A segmented choice (05 162-180, 07 200-217): a bar, radius 5 with a 1 px border, of options, radius 3 with a 1 px border clear at rest;
 	/// the chosen one takes the accent's colours in bold, or the "off" look (.sel-off) when it is the option that turns the feature off
 	/// (OffIndex). One Tab stop: a click on an option chooses it, the arrow keys, Home and End move the choice (README section 6). An Inline
-	/// bar's width follows its options, the chosen one bold, as the browser lays it out: it sets its own width when the choice changes
+	/// bar's width follows its options, the chosen one bold, as the browser lays it out: it sets its own width when the choice changes.
+	/// Disabled, the bar, its options and the chosen one take the greyed look (02-previews-greyed-states-and-picked-file.html, .seg.dis)
 	/// </summary>
 	public class SegmentedElement : Element
 	{
@@ -211,6 +212,12 @@ namespace EveOPreview.View.Windowless
 			(Ink back, Ink border, Ink text) = inline
 				? (Token.InlineSegmentBack, Token.InlineSegmentBorder, Token.InlineSegmentText)
 				: (Token.SegmentBack, Token.SegmentBorder, Token.SegmentText);
+			bool disabled = !this.IsLive;
+			if (disabled)
+			{
+				(back, border, text) = (Token.SegmentDisabledBack, Token.SegmentDisabledBorder, Token.SegmentDisabledText);
+			}
+
 			(back, border, text) = Palette.Resolve(ElementKind.Segmented, this.State, back, border, text);
 			context.Box(this.Bounds, BarRadius, back, border);
 			for (int i = 0; i < this._options.Count; i++)
@@ -221,7 +228,9 @@ namespace EveOPreview.View.Windowless
 				StateLook look = this.OptionLook(i, chosen);
 				if (chosen)
 				{
-					(Token optionBack, Token optionBorder, Token optionText) = i != this.OffIndex
+					(Token optionBack, Token optionBorder, Token optionText) = disabled
+						? (Token.SegmentDisabledSelectedBack, Token.SegmentDisabledSelectedBorder, Token.SegmentDisabledSelectedText)
+						: i != this.OffIndex
 						? (Token.SegmentSelectedBack, Token.SegmentSelectedBorder, Token.SegmentSelectedText)
 						: inline
 							? (Token.InlineSegmentOffBack, Token.InlineSegmentOffBorder, Token.InlineSegmentOffText)

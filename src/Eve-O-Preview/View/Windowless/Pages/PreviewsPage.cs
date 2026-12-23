@@ -10,7 +10,8 @@ namespace EveOPreview.View.Windowless.Pages
 	/// The 02 Previews page's Tab 1, Preview settings (the hand half of page_code_gen.py's PreviewsPage, README 9.15): the drop-downs' lists from
 	/// their rows (the Shape list of the monitors and Custom, Zoom 2x to 15x, Direction the nine places, the line style Solid and Dashed),
 	/// the greyed rules (Overwrite previews' colour and file while unticked, Zoom and
-	/// Direction while zoom on hover is off, each overlay component's controls while its box is unticked), the screen-reader names of the
+	/// Direction while zoom on hover is off, each overlay component's controls while its box is unticked, the DPS meter's colours while its
+	/// box is unticked: PreviewsPage.DamageMeter.cs), the screen-reader names of the
 	/// boxes with no text of their own, and the values the window shows. The page keeps no setting: the window gives it the values and hands
 	/// its edits on (PreviewsTabs holds this tab's canvas and Tab 2's)
 	/// </summary>
@@ -191,7 +192,7 @@ namespace EveOPreview.View.Windowless.Pages
 
 		/// <summary>
 		/// The greyed rules: Overwrite previews' labels, colour tile, picked file and Choose… while it is unticked (B10 to B13), Zoom and Direction while Enable zoom on
-		/// hover is unticked (C14), and each overlay component's controls while its box is unticked (D14)
+		/// hover is unticked (C14), and each overlay component's controls while its box is unticked (D14), the DPS meter's among them
 		/// </summary>
 		internal void ShowStates()
 		{
@@ -231,6 +232,7 @@ namespace EveOPreview.View.Windowless.Pages
 			yield return (this._labelCheckBox, new Element[] { this._labelSizeSlider, this._labelFontButton, this._labelFontColorColorTile, this._labelEdgeColorColorTile, this._labelEdgeNumberBox });
 			yield return (this._activeClientCheckBox, new Element[] { this._activeSizeSlider, this._activeStyleDropDown, this._activeColorColorTile });
 			yield return (this._statusMarkersCheckBox, new Element[] { this._markersSizeSlider });
+			yield return (this._damageMeterCheckBox, this.DamageMeterControls());
 		}
 
 		private partial void Bound()
@@ -253,6 +255,7 @@ namespace EveOPreview.View.Windowless.Pages
 			this.NameControls();
 
 			this.AttachPickedFile();
+			this.BindDamageMeter();
 			this._overwritePreviewsCheckBox.CheckedChanged += (sender, e) => this.ShowStates();
 			this._zoomEnabledCheckBox.CheckedChanged += (sender, e) => this.ShowStates();
 			foreach ((CheckBoxElement box, _) in this.ComponentRows())

@@ -381,7 +381,7 @@ namespace EveOPreview.View
 				this.ShowIskCounter();
 			}
 
-			// The DPS meter's own box and place, edited since the game log last handed its texts
+			// The DPS meter's own box, place and colours, edited since the game log last handed its texts
 			if ((this._hubDamage.Incoming.Length > 0) || (this._hubDamage.Outgoing.Length > 0))
 			{
 				this.ShowDamageTexts();
@@ -496,7 +496,8 @@ namespace EveOPreview.View
 		private void ShowDamageTexts()
 		{
 			bool on = this._config.GameLogDamageMeterEnabled;
-			this._overlay.SetDamageStyle(ThumbnailConfiguration.PlaceOf(this._config.GameLogDamagePlace, ThumbnailLimits.GameLogDamageAnchorDefault));
+			this._overlay.SetDamageStyle(ThumbnailConfiguration.PlaceOf(this._config.GameLogDamagePlace, ThumbnailLimits.GameLogDamageAnchorDefault),
+				this._config.GameLogDamageIncomingColor ?? ThumbnailLimits.GameLogDamageIncomingColorDefault, this._config.GameLogDamageOutgoingColor ?? ThumbnailLimits.GameLogDamageOutgoingColorDefault);
 			this._overlay.SetDamageText(on ? this._hubDamage.Incoming : string.Empty, on ? this._hubDamage.Outgoing : string.Empty);
 		}
 	}

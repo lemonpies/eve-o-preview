@@ -24,9 +24,9 @@ namespace EveOPreview.View
 	}
 
 	// The game log settings as the settings window holds them (game-log design 4.1), on the Previews page's two tabs and its Custom log
-	// folder dialog: Status markers' switch, size and place and System name's switch (Tab 1), the DPS meter's switch and place, the 19 statuses in their priority order with
-	// the two Bleed sliders, the two Pulse switches and the cap on simultaneous symbols (Tab 2), the folder; the cycle group mark is the last
-	// of the statuses, a symbol only
+	// folder dialog: Status markers' switch, size and place, System name's switch and the DPS meter's switch, place and In and Out colours
+	// (Tab 1), the 19 statuses in their priority order with the two Bleed sliders, the two Static | Pulsing choices and the cap on
+	// simultaneous symbols (Tab 2), the folder; the cycle group mark is the last of the statuses, a symbol only
 	public sealed class GameLogChoices
 	{
 		public bool Enabled { get; set; }
@@ -37,6 +37,9 @@ namespace EveOPreview.View
 		// The DPS meter's switch and where its block stands on a preview (GameLogDamagePlace, else the top right)
 		public bool DamageMeter { get; set; }
 		public PartPlace DamagePlace { get; set; } = PartPlace.FromAnchor(EveOPreview.Configuration.Implementation.ThumbnailLimits.GameLogDamageAnchorDefault);
+		// Its incoming and outgoing lines' colours (GameLogDamageIncomingColor and GameLogDamageOutgoingColor, else the red and the cyan)
+		public Color DamageIncomingColor { get; set; } = EveOPreview.Configuration.Implementation.ThumbnailLimits.GameLogDamageIncomingColorDefault;
+		public Color DamageOutgoingColor { get; set; } = EveOPreview.Configuration.Implementation.ThumbnailLimits.GameLogDamageOutgoingColorDefault;
 		// Whether the row shows only the most urgent MaxSymbols of its symbols (GameLogLimitSimultaneousSymbols, unticked: all of them) and how many
 		// (GameLogMaxSimultaneousSymbols)
 		public bool LimitSymbols { get; set; }

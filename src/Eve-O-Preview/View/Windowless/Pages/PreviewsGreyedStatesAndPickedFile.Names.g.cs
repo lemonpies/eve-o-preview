@@ -33,16 +33,14 @@ namespace EveOPreview.View.Windowless.Pages
 			internal const string Tabstrip = "tabstrip";
 			/// <summary>Button in page</summary>
 			internal const string TabDummy = "tab-dummy";
-			/// <summary>CheckBox in page</summary>
-			internal const string DpsCk = "dps-ck";
+			/// <summary>Segmented in page</summary>
+			internal const string Seg0 = "seg#0";
 			/// <summary>Slider in page</summary>
 			internal const string SlEafcd7e727 = "sl@eafcd7e727";
 			/// <summary>Slider in page</summary>
 			internal const string Sl5d10d3f421 = "sl@5d10d3f421";
-			/// <summary>Toggle in page</summary>
-			internal const string TglWrap0 = "tgl-wrap#0";
-			/// <summary>Toggle in page</summary>
-			internal const string TglWrap1 = "tgl-wrap#1";
+			/// <summary>Segmented in page</summary>
+			internal const string Seg1 = "seg#1";
 			/// <summary>CheckBox in page</summary>
 			internal const string Ck0 = "ck#0";
 			/// <summary>NumberBox in page</summary>
@@ -121,13 +119,13 @@ namespace EveOPreview.View.Windowless.Pages
 			internal const string Ck18 = "ck#18";
 			/// <summary>ColorTile in page</summary>
 			internal const string Sw8 = "sw#8";
-			/// <summary>ListRow in standin</summary>
+			/// <summary>ListRow in page</summary>
 			internal const string StRowAlt4 = "st-row.alt#4";
-			/// <summary>CheckBox in standin</summary>
+			/// <summary>CheckBox in page</summary>
 			internal const string Ck19 = "ck#19";
-			/// <summary>CheckBox in standin</summary>
+			/// <summary>CheckBox in page</summary>
 			internal const string Ck20 = "ck#20";
-			/// <summary>ColorTile in standin</summary>
+			/// <summary>ColorTile in page</summary>
 			internal const string Sw9 = "sw#9";
 			/// <summary>ListRow in standin</summary>
 			internal const string StRow5 = "st-row#5";
@@ -181,6 +179,10 @@ namespace EveOPreview.View.Windowless.Pages
 			internal const string StRow8 = "st-row#8";
 			/// <summary>CheckBox in standin</summary>
 			internal const string Ck33 = "ck#33";
+			/// <summary>Toggle in specimen</summary>
+			internal const string TglWrap0 = "tgl-wrap#0";
+			/// <summary>Toggle in specimen</summary>
+			internal const string TglWrap1 = "tgl-wrap#1";
 			/// <summary>Toggle in specimen</summary>
 			internal const string TglWrap2 = "tgl-wrap#2";
 			/// <summary>Toggle in specimen</summary>

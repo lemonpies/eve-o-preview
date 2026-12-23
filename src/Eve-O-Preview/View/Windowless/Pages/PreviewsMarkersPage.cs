@@ -45,8 +45,15 @@ namespace EveOPreview.View.Windowless.Pages
 		// The Bleed color tile's screen-reader name after the row's status name: "Bleed color" (G11)
 		internal const string BleedColorRow = "02b4a1a16e";
 
-		// The Bleed settings card's title: it names the two Bleed sliders for a screen reader
-		private const string BleedSettingsRow = "803b423688";
+		// The Bleed effects card's title: it names the card's Static | Pulsing bar and its two sliders for a screen reader
+		private const string BleedEffectsRow = "c86797cc6c";
+
+		// The Status symbols card's title: it names the card's Static | Pulsing bar
+		private const string StatusSymbolsRow = "7e2c235cab";
+
+		/// <summary>The Static | Pulsing bars' options: Static, still; Pulsing, the glow or the symbols pulse.</summary>
+		internal const int StaticIndex = 0;
+		internal const int PulsingIndex = 1;
 
 		// The view whose drawn rows stand for the rows the page view doesn't reach (all 16 drawn statuses and the pinned row show at 1280 x 800)
 		private const string AllRowsView = "standin";
@@ -138,7 +145,7 @@ namespace EveOPreview.View.Windowless.Pages
 			this._markersOn = on;
 			// Not the list itself: it stays live (a part is live only while all its parents are: Element.IsLive), so the Cycle group indicator's
 			// box takes a click; the statuses' rows are greyed one by one (MakeRow)
-			foreach (Element control in new Element[] { this._strengthXSlider, this._strengthYSlider, this._pulseSymbolToggle, this._pulseBleedToggle, this._limitSymbolsCheckBox })
+			foreach (Element control in new Element[] { this._strengthXSlider, this._strengthYSlider, this._pulseSymbolSegmented, this._pulseBleedSegmented, this._limitSymbolsCheckBox })
 			{
 				control.Enabled = on;
 			}
@@ -181,17 +188,11 @@ namespace EveOPreview.View.Windowless.Pages
 			this._maxSymbolsNumberBox.Enabled = this._markersOn && limited;
 		}
 
-		/// <summary>Ticks the DPS meter's box, without raising its Action. It is not greyed with Status markers.</summary>
-		internal void SetDamageMeter(bool on)
+		/// <summary>Chooses Pulsing (on) or Static on a Static | Pulsing bar by its id, without raising its Action.</summary>
+		internal void SetPulse(string key, bool on)
 		{
-			this.Quietly(() => this._damageMeterCheckBox.Checked = on);
-		}
-
-		/// <summary>Turns a Pulse switch on or off by its id, without raising its Action.</summary>
-		internal void SetToggle(string key, bool on)
-		{
-			ToggleElement toggle = this.Find<ToggleElement>(key);
-			this.Quietly(() => toggle.On = on);
+			SegmentedElement bar = this.Find<SegmentedElement>(key);
+			this.Quietly(() => bar.SelectedIndex = on ? PreviewsMarkersPage.PulsingIndex : PreviewsMarkersPage.StaticIndex);
 		}
 
 		/// <summary>
@@ -240,15 +241,17 @@ namespace EveOPreview.View.Windowless.Pages
 				this._list.DrawnGutter = true;
 			}
 
-			// Named for a screen reader by the labels beside them (README 6): the list by its card's title, the two Bleed sliders by the card's
-			// title and their own label, the cap's box and its number by the sentence they stand in (the number after the Status symbols card's
-			// title)
+			// Named for a screen reader by the labels beside them (README 6): the list by its card's title, each Static | Pulsing bar by its card's
+			// title, the two Bleed sliders by the card's title and their own label, the cap's box and its number by the sentence they stand in
+			// (the number after the Status symbols card's title)
 			this._list.ScreenReaderName = this.Row("886cabafe8");
-			this._strengthXSlider.ScreenReaderName = this.Row(PreviewsMarkersPage.BleedSettingsRow) + " " + this.Row("eafcd7e727");
-			this._strengthYSlider.ScreenReaderName = this.Row(PreviewsMarkersPage.BleedSettingsRow) + " " + this.Row("5d10d3f421");
+			this._pulseBleedSegmented.ScreenReaderName = this.Row(PreviewsMarkersPage.BleedEffectsRow);
+			this._pulseSymbolSegmented.ScreenReaderName = this.Row(PreviewsMarkersPage.StatusSymbolsRow);
+			this._strengthXSlider.ScreenReaderName = this.Row(PreviewsMarkersPage.BleedEffectsRow) + " " + this.Row("eafcd7e727");
+			this._strengthYSlider.ScreenReaderName = this.Row(PreviewsMarkersPage.BleedEffectsRow) + " " + this.Row("5d10d3f421");
 			string cap = this.Row("d1853f014e") + " " + this.Row("a659a53370");
 			this._limitSymbolsCheckBox.ScreenReaderName = cap;
-			this._maxSymbolsNumberBox.ScreenReaderName = this.Row("7e2c235cab") + " " + cap;
+			this._maxSymbolsNumberBox.ScreenReaderName = this.Row(PreviewsMarkersPage.StatusSymbolsRow) + " " + cap;
 			this._maxSymbolsNumberBox.Minimum = ThumbnailLimits.GameLogMaxSymbolsMin;
 			this._maxSymbolsNumberBox.Maximum = ThumbnailLimits.GameLogMaxSymbolsMax;
 			// the number is live only while the cap's box is ticked

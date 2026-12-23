@@ -449,7 +449,7 @@ namespace EveOPreview.View.Windowless
 				context.Box(text.Bounds, text.Radius, Token.DummyDragBack, Token.DummyAccent);
 				foreach (LabelElement line in text.Children.OfType<LabelElement>())
 				{
-					line.PaintLook(context, null, null, false, null, line.Outline);
+					line.PaintLook(context, null, null, false, line.LiveInk, line.Outline);
 				}
 			}
 			else if (part is BoxElement box)

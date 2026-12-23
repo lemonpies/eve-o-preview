@@ -129,6 +129,21 @@ namespace EveOPreview.View.Windowless.Pages
 			this.ApplyMarkerScale();
 		}
 
+		/// <summary>The DPS meter's lines in the player's colours: the incoming line (.dps-in) and the outgoing one (.dps-out), in either theme.</summary>
+		internal void SetDamageColors(Color incoming, Color outgoing)
+		{
+			foreach ((string line, Color color) in new[] { (PreviewsDummyWindow.DamageInLine, incoming), (PreviewsDummyWindow.DamageOutLine, outgoing) })
+			{
+				LabelElement label = (LabelElement)this.Built.Elements[line];
+				label.LiveInk = Ink.State(color, color);
+				label.Invalidate();
+			}
+		}
+
+		// The DPS meter block's two lines (.dprev-dps .dps-in, .dps-out)
+		internal const string DamageInLine = "dps-in";
+		internal const string DamageOutLine = "dps-out";
+
 		/// <summary>Updates a Dummy preview label's live font, colour, outline colour and outline size, resizing its box to fit.</summary>
 		internal void SetLabelLook(string partName, Font font, Color fore, Color outline, int outlineSize)
 		{

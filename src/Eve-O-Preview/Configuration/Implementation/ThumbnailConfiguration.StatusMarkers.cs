@@ -5,12 +5,13 @@ using Newtonsoft.Json;
 namespace EveOPreview.Configuration.Implementation
 {
 	// The Status markers tab's settings beside the boxes the profile had before (ThumbnailConfiguration.cs): each of the 19 statuses has a
-	// Symbol box and a Bleed box, a symbol colour where it draws a symbol and a bleed colour; one priority order ranks them all, the two
-	// Bleed sliders (the whole preview's wash and the border's strength) and the Pulse bleed switch hold for every bleed, and the Pulse
-	// symbol switch and the opt-in cap on simultaneous symbols for every symbol. A status's Symbol box is the box it had where it drew a
-	// symbol (GameLogDisconnected and the others; the Neutralizer's is GameLogEnergyOnYou and the Nosferatu's GameLogNosferatuOnYou, two
-	// statuses by design), its Bleed box the one it had where it was a bleed only (GameLogUnderFire, GameLogDecloakEffect); every other
-	// box is new here, ticked where the status bled before. A box, colour or order at its default is not written
+	// Symbol box and a Bleed box, a symbol colour where it draws a symbol and a bleed colour; one priority order ranks them all, the Bleed
+	// effects card's Static | Pulsing choice and its two sliders (the whole preview's wash and the border's strength) hold for every bleed,
+	// and the Status symbols card's Static | Pulsing choice and the opt-in cap on simultaneous symbols for every symbol. A status's Symbol
+	// box is the box it had where it drew a symbol (GameLogDisconnected and the others; the Neutralizer's is GameLogEnergyOnYou and the
+	// Nosferatu's GameLogNosferatuOnYou, two statuses by design), its Bleed box the one it had where it was a bleed only (GameLogUnderFire,
+	// GameLogDecloakEffect); every other box is new here, ticked where the status bled before. A box, colour or order at its default is not
+	// written
 	sealed partial class ThumbnailConfiguration
 	{
 		// The Bleed boxes that are new: the warp effects and the neutralizer bled before, so they start ticked; the others start unticked
@@ -161,12 +162,19 @@ namespace EveOPreview.Configuration.Implementation
 		[JsonProperty(Order = 2132, DefaultValueHandling = DefaultValueHandling.Ignore)]
 		public bool GameLogLimitSimultaneousSymbols { get; set; }
 
-		// The damage meter (Tab 2's first card), off until the player turns it on, and where its block stands on a preview (null: the top
-		// right, ThumbnailLimits.GameLogDamageAnchorDefault). Each key is written only off its default
+		// The damage meter (Tab 1's DPS meter box, under Status markers), off until the player turns it on, and where its block stands on a
+		// preview (null: the top right, ThumbnailLimits.GameLogDamageAnchorDefault). Each key is written only off its default
 		[JsonProperty(Order = 2133, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(false)]
 		public bool GameLogDamageMeterEnabled { get; set; }
 		[JsonProperty(Order = 2134, NullValueHandling = NullValueHandling.Ignore)]
 		public PartPlace? GameLogDamagePlace { get; set; }
+		// The damage meter's In and Out colours (Tab 1's swatches beside its box): null, the red and the cyan the meter has always drawn in
+		// (ThumbnailLimits.GameLogDamageIncomingColorDefault, GameLogDamageOutgoingColorDefault). Written only once picked; a profile without
+		// them loads both defaults
+		[JsonProperty(Order = 2135, NullValueHandling = NullValueHandling.Ignore)]
+		public Color? GameLogDamageIncomingColor { get; set; }
+		[JsonProperty(Order = 2136, NullValueHandling = NullValueHandling.Ignore)]
+		public Color? GameLogDamageOutgoingColor { get; set; }
 
 		// The bleed's own switch a profile from before held (GameLogStatusBleed): read, never written. Off, every Bleed box loads unticked
 		// (ApplyRestrictions), and the profile is written without it
