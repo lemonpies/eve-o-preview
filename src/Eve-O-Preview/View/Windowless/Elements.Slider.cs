@@ -16,7 +16,7 @@ namespace EveOPreview.View.Windowless
 	/// A drawn slider (02 388-408, 03 185-191): its track across its bounds, centred on their height, filled from its left to the value, and the thumb centred on the value's
 	/// place (so at the ends half of it stands past the track, as the mock-up's "margin-left: -5px" puts it). A press on the bar outside the thumb puts the value at the pointer;
 	/// a press on the thumb takes it where it is held, so a drag moves it with the pointer and an off-centre grab makes no jump (coordinator, 2026-12-07 19:12Z); the arrow keys
-	/// step it (Right and Up up, Left and Down down), Home and End take it to its ends (README section 6). Flat draws 02's disabled look; Knob's disabled look is an empty slot;
+	/// step it (Right and Up up, Left and Down down), Home and End take it to its ends (README section 6). Both styles draw disabled in 02's disabled colours, and a disabled slider takes no input;
 	/// both thumbs' hover, pressed and focus looks are 00's
 	/// </summary>
 	public class SliderElement : Element
@@ -192,6 +192,11 @@ namespace EveOPreview.View.Windowless
 
 		public override bool Arrow(Keys key)
 		{
+			if (!this.IsLive)
+			{
+				return false;
+			}
+
 			switch (key)
 			{
 				case Keys.Right:
@@ -221,10 +226,14 @@ namespace EveOPreview.View.Windowless
 			RectangleF fill = new RectangleF(track.Left, track.Top, this.ValueX - track.Left, track.Height);
 			if (this.Style == SliderStyle.Knob)
 			{
+				// No page draws this knob disabled: it takes the colours of 02's disabled slider
+				(Ink rail, Ink railFill, Ink back, Ink backBorder) = disabled
+					? (Token.SliderDisabledTrack, Token.SliderDisabledFill, Token.SliderDisabledThumb, Token.SliderDisabledThumbBorder)
+					: (Token.KnobRail, Token.KnobFill, Token.KnobBack, Token.KnobBorder);
 				// Hover and pressed change the knob (00 2710-2711, light 2867-2868); the rail stays
-				(Ink knob, Ink knobBorder, Ink _) = Palette.Resolve(ElementKind.Slider, "Knob", states, Token.KnobBack, Token.KnobBorder, Token.KnobRail);
-				context.Box(track, RailRadius, Token.KnobRail, null);
-				context.Box(fill, RailRadius, Token.KnobFill, null);
+				(Ink knob, Ink knobBorder, Ink _) = Palette.Resolve(ElementKind.Slider, "Knob", states, back, backBorder, rail);
+				context.Box(track, RailRadius, rail, null);
+				context.Box(fill, RailRadius, railFill, null);
 				context.Box(this.ThumbBounds, KnobRadius, knob, knobBorder);
 				return;
 			}

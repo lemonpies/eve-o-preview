@@ -122,7 +122,7 @@ namespace EveOPreview.View
 
 			if (MainForm.SearchItemOf(entry.PageName) == SettingsShell.PreviewsItem)
 			{
-				this.ShowPreviewsSearchHit(setting.ControlName);
+				this.ShowPreviewsSearchHit(setting.ControlName, setting.ContextLabelLocaleKey);
 				return;
 			}
 
