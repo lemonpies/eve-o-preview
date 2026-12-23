@@ -115,6 +115,7 @@ namespace EveOPreview.Presenters
 				}
 
 				this.AddedCharacterTitles().RemoveAll(added => string.Equals(added, title, StringComparison.Ordinal));
+				this.Previews()?.ForgetCachedThumbnailLocations(title);
 			}
 
 			if (appChanged)

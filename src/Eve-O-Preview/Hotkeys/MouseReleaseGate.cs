@@ -50,6 +50,10 @@ namespace EveOPreview.UI.Hotkeys
 		// before (a cycle key's modifier). Only the key state is read, as for the button above, and only while
 		// WatchActivationInput is on (the setting is on, or the guard has a switch's superseded restore armed)
 		private static readonly int[] ActivationInputKeys = { 0x01, 0x02, 0x04, 0x05, 0x06, 0x12, 0x5B, 0x5C };
+		// Tab and Esc count only while Alt is down: Alt+Tab and Alt+Esc with Alt held since a cycle key switch windows, and
+		// only their own press tells that apart from the held Alt
+		private static readonly int[] AltSwitchKeys = { 0x09, 0x1B };
+		private const int VK_MENU = 0x12;
 		// Written by the UI thread (ThumbnailManager) and read by the background poller thread; volatile requires a field (CA1051)
 		public volatile bool WatchActivationInput;
 		private long _lastActivationInputTicks;
@@ -205,13 +209,24 @@ namespace EveOPreview.UI.Hotkeys
 			}
 		}
 
-		// Which mouse buttons (left, right, middle, X1, X2), Alt and Windows keys are down, one bit each
+		// Which mouse buttons (left, right, middle, X1, X2), Alt and Windows keys are down, and with Alt also Tab and Esc, one
+		// bit each
 		private static int ActivationInputDown()
 		{
-			int down = 0;
-			for (int i = 0; i < MouseReleaseGate.ActivationInputKeys.Length; i++)
+			int down = MouseReleaseGate.Down(MouseReleaseGate.ActivationInputKeys);
+			if ((User32NativeMethods.GetAsyncKeyState(MouseReleaseGate.VK_MENU) & 0x8000) != 0)
 			{
-				if ((User32NativeMethods.GetAsyncKeyState(MouseReleaseGate.ActivationInputKeys[i]) & 0x8000) != 0)
+				down |= MouseReleaseGate.Down(MouseReleaseGate.AltSwitchKeys) << MouseReleaseGate.ActivationInputKeys.Length;
+			}
+			return down;
+		}
+
+		private static int Down(int[] keys)
+		{
+			int down = 0;
+			for (int i = 0; i < keys.Length; i++)
+			{
+				if ((User32NativeMethods.GetAsyncKeyState(keys[i]) & 0x8000) != 0)
 				{
 					down |= 1 << i;
 				}

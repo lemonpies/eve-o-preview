@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Linq;
 using System.Text;
 using EveOPreview.Configuration;
+using EveOPreview.UI.Hotkeys;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
@@ -42,6 +43,15 @@ namespace EveOPreview.Services.Diagnostics
 				error = ex.Message;
 				return null;
 			}
+		}
+
+		// A file's text with the user's profile folder, which holds the Windows user name, named %USERPROFILE% (the image and
+		// game log folder paths of a profile); the file as it is when it names no such folder
+		internal static byte[] HideUserFolder(byte[] file)
+		{
+			string text = Encoding.UTF8.GetString(file);
+			string hidden = UserProfilePath.Hide(text);
+			return (hidden == text) ? file : Encoding.UTF8.GetBytes(hidden);
 		}
 
 		// The app settings' text without the lists of characters; null and why in error when the file is not a JSON object

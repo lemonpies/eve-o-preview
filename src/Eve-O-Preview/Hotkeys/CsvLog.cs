@@ -3,6 +3,7 @@ using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
 using System.Threading;
 
 namespace EveOPreview.UI.Hotkeys
@@ -391,6 +392,8 @@ namespace EveOPreview.UI.Hotkeys
 
 		public void Write(string line)
 		{
+			// Here, ahead of the ring and the file: both can reach a diagnostics zip
+			line = UserProfilePath.Hide(line);
 			// The crash ring takes every line first, with debug mode on or off: it is what gives a crash its history when no file is
 			// written. It is a slot write, and the caller already built the line's text
 			CrashRing.Instance.Add(this._fileName, line, this._utcNow().Ticks);
@@ -440,6 +443,24 @@ namespace EveOPreview.UI.Hotkeys
 		public static string Quote(string s, int maxLength)
 		{
 			return Quote(Cut(s, maxLength));
+		}
+	}
+
+	// The Windows user name is the folder under Users: text that can leave the PC starts such a path %USERPROFILE% instead. Read
+	// from the text alone, so nothing asks Windows for one of the player's folders
+	static class UserProfilePath
+	{
+		// The drive, Users and the name, with the separators as Windows or JSON writes them, or forward slashes. A name holds none
+		// of the characters a file name can't, and ends before a second path (" D:")
+		private static readonly Regex Profile = new Regex(@"[A-Za-z]:[\\/]+Users[\\/]+(?:(?! [A-Za-z]:)[^\\/"":*?<>|\r\n])+",
+			RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+
+		internal static string Hide(string text)
+		{
+			// Most lines hold no such path: no match is run for them, and a line with debug mode off allocates nothing
+			return ((text != null) && text.Contains("Users", StringComparison.OrdinalIgnoreCase))
+				? UserProfilePath.Profile.Replace(text, "%USERPROFILE%")
+				: text;
 		}
 	}
 

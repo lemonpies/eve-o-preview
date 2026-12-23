@@ -121,7 +121,7 @@ namespace EveOPreview.Configuration.Implementation
 				if (replaceDefaultByFound)
 				{
 					untouchedDefault = File.ReadAllBytes(defaultPath);
-					File.Copy(foundDefault, defaultPath, true);
+					AtomicFile.Copy(foundDefault, defaultPath, true);
 					LogFoundConfig($"the untouched {DEFAULT_PROFILE_NAME + PROFILE_FILE_EXTENSION} was replaced by the one found next to {Path.GetFileName(foundPath)}", "note");
 				}
 			}
@@ -198,7 +198,7 @@ namespace EveOPreview.Configuration.Implementation
 
 			try
 			{
-				File.Copy(sourcePath, this.GetProfilePath(name), false);
+				AtomicFile.Copy(sourcePath, this.GetProfilePath(name), false);
 			}
 			// The found file is locked, or this folder can't be written: the caller says it did not work
 			catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
@@ -217,7 +217,7 @@ namespace EveOPreview.Configuration.Implementation
 		{
 			try
 			{
-				File.WriteAllBytes(defaultPath, untouchedDefault);
+				AtomicFile.WriteAllBytes(defaultPath, untouchedDefault);
 			}
 			// A file locked meanwhile: the found Default stays and the log says so, the wizard still runs
 			catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)

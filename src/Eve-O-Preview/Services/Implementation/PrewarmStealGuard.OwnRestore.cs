@@ -129,7 +129,7 @@ namespace EveOPreview.Services
 		{
 			return press.HasValue && ((now - press.Value).TotalMilliseconds > PrewarmStealGuard.PRESS_MARGIN_MS)
 				&& this._armed.TryGetValue(handle, out Arming arming) && !arming.StolenAt.HasValue && (press.Value > arming.ArmedAt)
-				&& this.IsPressBehindLanding(press.Value, this.LeftFromAtLanding(handle)) && !arming.InputForOther(press.Value, press.Value) && !this.IsPressOfCtrlClick(press.Value);
+				&& this.IsPressBehindLanding(press.Value, this.LeftFromAtLanding(handle)) && !arming.InputForOther(press.Value) && !this.IsPressOfCtrlClick(press.Value);
 		}
 
 		// _leftFrom as the next look will find it with this client in front (Track), for a key that comes before that look: a window the

@@ -251,8 +251,6 @@ namespace EveOPreview.Configuration.Implementation
 			return PortableResult.CopyFailed;
 		}
 
-		private const int ERROR_FILE_EXISTS = 80;
-
 		// As CopyProfileFiles, but a failure is reported, and the files this call created are listed in copied (a file already
 		// there is never touched, so never listed)
 		internal static bool TryCopyProfileFilesForOptOut(string sourceDir, string targetDir, List<string> copied)
@@ -274,26 +272,18 @@ namespace EveOPreview.Configuration.Implementation
 						continue;
 					}
 
-					using (FileStream source = new FileStream(sourceFile, FileMode.Open, FileAccess.Read, FileShare.Read))
+					try
 					{
-						FileStream target;
-						try
-						{
-							target = new FileStream(destFile, FileMode.CreateNew, FileAccess.Write, FileShare.None);
-						}
-						// A file that appeared since the check above is somebody else's: skipped, never listed, so the undo can't delete it
-						catch (IOException ex) when (File.Exists(destFile) && ((ex.HResult & 0xFFFF) == ERROR_FILE_EXISTS))
-						{
-							continue;
-						}
-
-						using (target)
-						{
-							// Listed once CreateNew made it (it is ours): a copy that fails half-way leaves a partial file, which is removed with the rest
-							copied.Add(destFile);
-							source.CopyTo(target);
-						}
+						AtomicFile.Copy(sourceFile, destFile, false);
 					}
+					// A file that appeared since the check above is somebody else's: skipped, never listed, so the undo can't delete it
+					catch (IOException) when (File.Exists(destFile))
+					{
+						continue;
+					}
+
+					// Listed once it is there (it is ours): the undo removes it with the rest
+					copied.Add(destFile);
 				}
 
 				return true;
@@ -445,7 +435,7 @@ namespace EveOPreview.Configuration.Implementation
 					string destFile = Path.Combine(targetDir, Path.GetFileName(sourceFile));
 					if (!File.Exists(destFile))
 					{
-						File.Copy(sourceFile, destFile, false);
+						AtomicFile.Copy(sourceFile, destFile, false);
 						copied++;
 					}
 				}

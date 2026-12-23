@@ -30,12 +30,14 @@ namespace EveOPreview.Presenters
 		private async void SavePriorityBoostEnabled(bool enabled)
 		{
 			this._configuration.PriorityBoostEnabled = enabled;
+			this.Previews()?.ApplyPriorityBoost();
 			await this._mediator.Send(new SaveConfiguration());
 		}
 
 		private async void SavePriorityBoostNextInCycle(bool enabled)
 		{
 			this._configuration.PriorityBoostNextInCycle = enabled;
+			this.Previews()?.ApplyPriorityBoost();
 			await this._mediator.Send(new SaveConfiguration());
 		}
 

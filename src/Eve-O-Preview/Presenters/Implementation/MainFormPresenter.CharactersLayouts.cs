@@ -42,6 +42,7 @@ namespace EveOPreview.Presenters
 			int removed = profile.GetAllClientSettings().Where(setting => settings.Contains(setting.Name)).Sum(setting => setting.Remove(title, true));
 			if (removed > 0)
 			{
+				this.Previews()?.ForgetCachedThumbnailLocations(title);
 				this._configurationStorage.Save();
 			}
 
@@ -60,6 +61,7 @@ namespace EveOPreview.Presenters
 			if (!this.OpenClientTitles().Contains(title, System.StringComparer.Ordinal)
 				&& this._configuration.RemoveSavedPlace(title, activeClient))
 			{
+				this.Previews()?.ForgetCachedThumbnailLocations(title);
 				this._configurationStorage.Save();
 			}
 

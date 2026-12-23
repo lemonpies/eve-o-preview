@@ -22,7 +22,8 @@ namespace EveOPreview.Services
 	// another monitor; Windows gave the foreground to the restored client instead, and the key's own activation and press made
 	// that a switch. So an activation EVE-O started for another window (since the arming) doesn't make it one, and neither
 	// does the input that started it: a button, Alt or Windows key pressed no later than PRESS_MARGIN_MS after that activation
-	// (the key's own modifier, the thumbnail click) and seen down no later than ACTIVATION_MS after it. A steal, handed back
+	// (the key's own modifier, the thumbnail click), however long it stays down: a key or button held since before can't have
+	// switched windows, and Alt+Tab or Alt+Esc with Alt still held is a new press (MouseReleaseGate). A steal, handed back
 	// to the window EVE-O activated while EVE-O still has that window in front or is switching to it (a later switch to
 	// another client, such as a click EVE-O followed, supersedes it). An activation for the client itself, or one EVE-O can't
 	// attribute (all clients shown), is still a switch, as is a press later than that margin (a click on the client, Alt+Tab),
@@ -57,8 +58,8 @@ namespace EveOPreview.Services
 		public const int WINDOW_MS = 1000;
 		public const int TIMEOUT_MS = PrewarmTransitionHold.TIMEOUT_MS;
 		public const int INPUT_MARGIN_MS = 50;
-		// An activation EVE-O started for another window explains a steal seen up to this long after it, and the input
-		// seen meanwhile (a busy client takes its activation only when it next reads its queue)
+		// An activation EVE-O started for another window explains a steal seen up to this long after it (a busy client takes
+		// its activation only when it next reads its queue)
 		public const int ACTIVATION_MS = 500;
 		// The input of such an activation was pressed before it (the cycle key's or hotkey's modifier), or at about the same
 		// time (the thumbnail click, whose activation comes at the button's press). Its press may be seen a little after
@@ -154,14 +155,13 @@ namespace EveOPreview.Services
 			public DateTime? StolenAt;
 			public bool HandedBack;
 
-			// Input last seen down at lastDown, last pressed at lastPress, is taken for the key or click of an activation
-			// for another window: pressed no later than PRESS_MARGIN_MS after it, and not seen down later than ACTIVATION_MS
-			// after it. A later press (a click on this client, Alt+Tab to it) is the user's own
-			public bool InputForOther(DateTime lastDown, DateTime lastPress)
+			// Input last pressed at lastPress is taken for the key or click of an activation for another window, or for one held
+			// since before it, when that press was no later than PRESS_MARGIN_MS after it, however long it is still seen down. A
+			// later press (a click on this client, Alt+Tab to it) is the user's own
+			public bool InputForOther(DateTime lastPress)
 			{
 				return this.OtherActivationAt.HasValue
-					&& (lastPress <= this.OtherActivationAt.Value.AddMilliseconds(PrewarmStealGuard.PRESS_MARGIN_MS))
-					&& (lastDown <= this.OtherActivationAt.Value.AddMilliseconds(PrewarmStealGuard.ACTIVATION_MS));
+					&& (lastPress <= this.OtherActivationAt.Value.AddMilliseconds(PrewarmStealGuard.PRESS_MARGIN_MS));
 			}
 		}
 
@@ -619,7 +619,7 @@ namespace EveOPreview.Services
 			if (arming.StolenAt.HasValue)
 			{
 				// Handled already. The user's input or an activation EVE-O started for it since makes it theirs: a switch
-				if (arming.Activated || (lastInput.HasValue && (lastInput.Value > arming.StolenAt.Value) && !arming.InputForOther(lastInput.Value, lastPress ?? lastInput.Value)
+				if (arming.Activated || (lastInput.HasValue && (lastInput.Value > arming.StolenAt.Value) && !arming.InputForOther(lastPress ?? lastInput.Value)
 					&& !this.IsPressOfCtrlClick(lastPress ?? lastInput.Value)))
 				{
 					this._armed.Remove(foreground);
@@ -635,7 +635,7 @@ namespace EveOPreview.Services
 			}
 
 			if (arming.Activated
-				|| (lastInput.HasValue && (lastInput.Value.AddMilliseconds(PrewarmStealGuard.INPUT_MARGIN_MS) >= this.InputFrom(arming, lastPress ?? lastInput.Value)) && !arming.InputForOther(lastInput.Value, lastPress ?? lastInput.Value)
+				|| (lastInput.HasValue && (lastInput.Value.AddMilliseconds(PrewarmStealGuard.INPUT_MARGIN_MS) >= this.InputFrom(arming, lastPress ?? lastInput.Value)) && !arming.InputForOther(lastPress ?? lastInput.Value)
 					&& !this.IsPressOfCtrlClick(lastPress ?? lastInput.Value)))
 			{
 				this._armed.Remove(foreground);

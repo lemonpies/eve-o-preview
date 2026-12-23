@@ -22,6 +22,19 @@ namespace EveOPreview.Configuration.Implementation
 			ArgumentNullException.ThrowIfNull(path);
 			ArgumentNullException.ThrowIfNull(bytes);
 
+			Write(path, bytes, true, null);
+		}
+
+		// As File.Copy, with its last write time kept, but the destination is whole or not there. Without overwrite an existing
+		// destination throws IOException and stays
+		public static void Copy(string source, string destination, bool overwrite)
+		{
+			Write(destination, File.ReadAllBytes(source), overwrite, File.GetLastWriteTimeUtc(source));
+		}
+
+		private static void Write(string path, byte[] bytes, bool overwrite, DateTime? lastWriteUtc)
+		{
+
 			string temporary = path + ".tmp";
 
 			try
@@ -32,7 +45,12 @@ namespace EveOPreview.Configuration.Implementation
 					stream.Flush(true);
 				}
 
-				File.Move(temporary, path, true);
+				if (lastWriteUtc.HasValue)
+				{
+					File.SetLastWriteTimeUtc(temporary, lastWriteUtc.Value);
+				}
+
+				File.Move(temporary, path, overwrite);
 			}
 			// Clean up temporary file before re-throwing write or rename failure
 			catch

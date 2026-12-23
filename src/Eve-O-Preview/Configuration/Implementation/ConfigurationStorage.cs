@@ -433,63 +433,24 @@ namespace EveOPreview.Configuration.Implementation
 
 					this._uiThread.Post(() => this.ConfigurationSaved?.Invoke());
 				}
-				// The profile file is locked by another process or this user can't write it: the stored state goes back and the disk file is inspected below
+				// The profile file is locked by another process or this user can't write it: the stored state goes back
 				catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
 				{
 					_currentConfiguration = previousConfiguration;
 
-					// Only this write failure says so to the window (the held saves above say "Saving paused"); the early returns below
-					// come after it
+					// Only this write failure says so to the window (the held saves above say "Saving paused")
 					string failed = this._activeProfileName;
 					this._uiThread.Post(() => this.RaiseSaveFailed(failed));
 
-					// One row for a streak of failures (the early return below skips the end of this catch, so the row is first)
+					// One row for a streak of failures
 					if (!this._saveFailureLogged)
 					{
 						this._saveFailureLogged = true;
 						LogRow("error", $"profile {Path.GetFileName(filename)} not saved, and the changes since the last save are not on disk: {ex.GetType().Name}: {ex.Message}");
 					}
 
-					// If the write threw, check whether the file on disk was untouched or partially written/truncated.
-					try
-					{
-						if (File.Exists(filename))
-						{
-							// Too big to read counts as the file being as it was (the next save is held by HasUnappliedEdit)
-							if (!TryReadProfileText(filename, out string diskContent))
-							{
-								_lastWrittenHash = previousHash;
-								return;
-							}
-
-							string diskHash = ComputeHash(diskContent);
-							if (!IsValidConfig(diskContent))
-							{
-								// The write failed partway, leaving a partial or corrupted file.
-								// Adopt its hash as _lastWrittenHash so:
-								// 1) The watcher recognizes this event as our own write and does not reload the broken file as an outside edit.
-								// 2) HasUnappliedEdit() evaluates to false instead of permanently blocking future saves.
-								// 3) IsDirty() remains true, allowing the next Save() to repair the file.
-								_lastWrittenHash = diskHash;
-							}
-							else
-							{
-								// The file on disk is valid JSON (e.g. untouched with previousHash, or an outside edit).
-								_lastWrittenHash = previousHash;
-							}
-						}
-						else
-						{
-							_lastWrittenHash = previousHash;
-						}
-					}
-					catch
-					{
-						// File I/O or access error while inspecting the disk file after a failed write.
-						_lastWrittenHash = previousHash;
-					}
-
-					// Ignore error if for some reason the updated config cannot be written down.
+					// The write is atomic (WriteFileAtomic), so the file is as it was
+					_lastWrittenHash = previousHash;
 				}
 			}
 		}

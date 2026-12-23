@@ -30,6 +30,9 @@ namespace EveOPreview.Services
 			// A drag of every preview (Ctrl + right button) held across a profile switch, a reload or a monitor change goes,
 			// unsaved: its starts are the old layout's, and its end would save them, plus the offset, into the new one
 			this.ClearMoveAll();
+			// Before the events go off: the zoom's end turns them on
+			this.UnzoomAll(null);
+			this.DropQueuedSnap();
 			this._clampedThumbnailLocations.Clear();
 			this.DisableViewEvents();
 			foreach (KeyValuePair<IntPtr, IThumbnailView> entry in this._thumbnailViews)
@@ -43,9 +46,26 @@ namespace EveOPreview.Services
 					this._clampedThumbnailLocations[this.GetLocationKey(view.Title, this._activeClient.Title)] = clamped;
 					view.ThumbnailLocation = clamped;
 					view.ThumbnailSize = size;
+					// The picture and the overlay follow now, not at the next refresh. A hidden preview waits for its Show: a
+					// refresh would show its overlay
+					if (view.IsActive)
+					{
+						view.Refresh(false);
+					}
 				}
 			}
 			this.EnableViewEvents();
+		}
+
+		// The cached places of this client's preview, and of the previews while it is in front, are read from the profile again
+		public void ForgetCachedThumbnailLocations(string title)
+		{
+			// A key is "preview::client in front" (GetLocationKey)
+			foreach (string key in this._clampedThumbnailLocations.Keys
+				.Where(key => key.StartsWith(title + "::", StringComparison.Ordinal) || key.EndsWith("::" + title, StringComparison.Ordinal)).ToList())
+			{
+				this._clampedThumbnailLocations.Remove(key);
+			}
 		}
 
 		private void OnDisplaySettingsChanged(object sender, EventArgs e)
@@ -103,7 +123,8 @@ namespace EveOPreview.Services
 		private ClientLayout GetEffectiveClientLayout(string title)
 		{
 			ClientLayout layout = this._configuration.GetClientLayout(title);
-			if (layout == null)
+			// A layout of no size (a hand-edited or damaged profile) is none: applied, it would shrink the client to nothing
+			if ((layout == null) || (layout.Width <= 0) || (layout.Height <= 0))
 			{
 				this._clampedClientLayouts.Remove(title);
 				return null;

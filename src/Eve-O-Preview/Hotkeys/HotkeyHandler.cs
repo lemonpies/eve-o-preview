@@ -33,13 +33,26 @@ namespace EveOPreview.UI.Hotkeys
 
 		public HotkeyHandler(Keys hotkey)
 		{
-			this._hotkeyId = HotkeyHandler._currentId;
-			HotkeyHandler._currentId = (HotkeyHandler._currentId + 1) & HotkeyHandler.MAX_ID;
+			this._hotkeyId = HotkeyHandler.TakeId();
 
 			// Assign properties
 			this.IsRegistered = false;
 
 			this.KeyCode = hotkey;
+		}
+
+		// The next id in turn, passing over those of registered hotkeys: the ids come round again, and a press under a shared id
+		// would run the older hotkey's action
+		private static int TakeId()
+		{
+			int id = HotkeyHandler._currentId;
+			while (HotkeyHandler._registered.Exists(handler => handler._hotkeyId == id))
+			{
+				id = (id + 1) & HotkeyHandler.MAX_ID;
+			}
+
+			HotkeyHandler._currentId = (id + 1) & HotkeyHandler.MAX_ID;
+			return id;
 		}
 
 		public static void EnsureMessageWindow()

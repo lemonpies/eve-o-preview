@@ -125,7 +125,7 @@ namespace EveOPreview.View
 		/// The one place for the rule of the navigation keys (HP-01): a plain Tab or Shift+Tab moves the focus on, a plain Enter goes to
 		/// the dialog's accept button and a plain Escape leaves the box (it takes a pending prefix back, and goes to the dialog's cancel
 		/// button when nothing is pending). None of the three is recorded. With Ctrl or Alt held (Shift for Enter and Escape) they are
-		/// recorded like any other key.
+		/// recorded like any other key. Alt+F4 is not recorded either: it closes the window, as everywhere.
 		/// </summary>
 		internal static bool IsNavigationKey(Keys keyData, Keys heldModifiers)
 		{
@@ -137,6 +137,8 @@ namespace EveOPreview.View
 				case Keys.Enter:
 				case Keys.Escape:
 					return heldModifiers == Keys.None;
+				case Keys.F4:
+					return heldModifiers == Keys.Alt;
 				default:
 					return false;
 			}
@@ -158,7 +160,7 @@ namespace EveOPreview.View
 
 				if (IsNavigationKey(keyData, HeldModifiers()))
 				{
-					// Escape, Enter or Tab: the capture is cancelled or leaves, so the capturing state ends
+					// Escape, Enter, Tab or Alt+F4: the capture is cancelled or leaves, so the capturing state ends
 					this.ShowCaptureState(false);
 					if (((keyData & Keys.KeyCode) == Keys.Escape) && (this.Text != FormatHotkey(this._hotkey)))
 					{

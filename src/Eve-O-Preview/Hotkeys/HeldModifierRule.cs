@@ -14,7 +14,8 @@ namespace EveOPreview.UI.Hotkeys
 		// The index in bindings of the hotkey that acts on this combination, or -1. A hotkey that names the combination exactly has
 		// it. Otherwise it goes to the switching hotkey on that key whose own modifiers are all among the combination's: the one with
 		// the most modifiers, among as many the one with Ctrl, then the one with Shift. A reserved combination (one the profile gives
-		// a hotkey that isn't registered now) and Windows' own shortcuts go only to a hotkey that names them
+		// a hotkey that isn't registered now), Windows' own shortcuts and Ctrl+Alt on a key that types a character (AltGr) go only
+		// to a hotkey that names them
 		public static int OwnerOf(Keys combination, IReadOnlyList<(Keys Key, bool TakesHeldModifiers)> bindings, IReadOnlySet<Keys> reserved = null)
 		{
 			return HeldModifierRule.OwnerOf(combination, bindings, static binding => binding, reserved);
@@ -61,12 +62,14 @@ namespace EveOPreview.UI.Hotkeys
 		// Whether a hotkey that doesn't name this combination may take it
 		private static bool MayBeExtra(Keys combination, IReadOnlySet<Keys> reserved)
 		{
-			if ((combination == (Keys.Alt | Keys.F4)) || (combination == (Keys.Alt | Keys.Tab)) || (combination == (Keys.Control | Keys.Shift | Keys.Escape)))
+			Keys keyCode = combination & Keys.KeyCode;
+			if (HeldModifierRule.IsWindowsShortcut(combination)
+				// Windows reports AltGr as Ctrl+Alt: an extra here would swallow @, the euro sign or a bracket as it is typed
+				|| (((combination & (Keys.Control | Keys.Alt)) == (Keys.Control | Keys.Alt)) && HeldModifierRule.TypesACharacter(keyCode)))
 			{
 				return false;
 			}
 
-			Keys keyCode = combination & Keys.KeyCode;
 			// A modifier or Win key as the key itself, and a code that is no virtual key (a hand-edited profile), take exact matches only
 			if ((keyCode == Keys.None) || (keyCode > Keys.OemClear)
 				|| (keyCode == Keys.ShiftKey) || (keyCode == Keys.ControlKey) || (keyCode == Keys.Menu)
@@ -77,6 +80,35 @@ namespace EveOPreview.UI.Hotkeys
 			}
 
 			return (reserved == null) || !reserved.Contains(combination);
+		}
+
+		private static bool IsWindowsShortcut(Keys combination)
+		{
+			switch (combination)
+			{
+				case Keys.Alt | Keys.F4:
+				case Keys.Alt | Keys.Tab:
+				case Keys.Alt | Keys.Shift | Keys.Tab:
+				case Keys.Control | Keys.Alt | Keys.Tab:
+				case Keys.Alt | Keys.Escape:
+				case Keys.Control | Keys.Escape:
+				case Keys.Control | Keys.Shift | Keys.Escape:
+				case Keys.Alt | Keys.Space:
+					return true;
+				default:
+					return false;
+			}
+		}
+
+		// The letters, the digit row, Space and the punctuation keys, which keyboard layouts give AltGr characters
+		private static bool TypesACharacter(Keys keyCode)
+		{
+			return (keyCode == Keys.Space)
+				|| ((keyCode >= Keys.D0) && (keyCode <= Keys.D9))
+				|| ((keyCode >= Keys.A) && (keyCode <= Keys.Z))
+				|| ((keyCode >= Keys.OemSemicolon) && (keyCode <= Keys.Oemtilde))
+				|| ((keyCode >= Keys.OemOpenBrackets) && (keyCode <= Keys.Oem8))
+				|| (keyCode == Keys.OemBackslash);
 		}
 
 		// The number of modifiers first, then Ctrl 4, Shift 2, Alt 1

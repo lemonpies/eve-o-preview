@@ -39,6 +39,12 @@ namespace EveOPreview.Services
 			}
 		}
 
+		// A priority setting was edited: the clients get, or lose, their CPU class at once, not at the next switch
+		public void ApplyPriorityBoost()
+		{
+			this.UpdatePriorityBoost();
+		}
+
 		// Posts the wanted priority of every shown client: the active client gets the front boost; the clients the most
 		// likely cycle key and the last-used cycle key would switch to get the CPU boost (two different clients after a
 		// jump to a client of another group).
@@ -193,26 +199,58 @@ namespace EveOPreview.Services
 			}
 		}
 
-		// Puts back, once, the mask a client had before EVE-O limited it. A login screen is no character logged in
+		// Puts back, once, the mask a client had before EVE-O limited it. A login screen is no character logged in, also one
+		// that goes by its account's stand-in name
 		private void RestoreCoreAffinity(IThumbnailView view)
 		{
-			if ((view.Title == ThumbnailManager.DEFAULT_CLIENT_TITLE) || !this._coreLimits.Remove(view.ProcessId, out var limit))
+			if ((view.Title == ThumbnailManager.DEFAULT_CLIENT_TITLE) || view.IsAccountStandIn || !this._coreLimits.Remove(view.ProcessId, out var limit))
 			{
 				return;
 			}
 
 			try
 			{
-				// Only while the client still has EVE-O's mask: one changed since by the player or another program stays
-				if (ThumbnailManager.TryReadCoreAffinity(view.ProcessId, limit.StartTime, out _, out IntPtr current, out _) && (current == limit.Set))
-				{
-					this._platform.ProcessControl.SetProcessAffinity(view.ProcessId, limit.Before, limit.StartTime);
-				}
+				this.PutBackCoreAffinity(view.ProcessId, limit);
 			}
 			// Process access denied, or the client gone, while its mask is put back: log once per client process and continue
 			catch (Exception ex)
 			{
 				this.LogAffinityFailure(view, ex);
+			}
+		}
+
+		// Only while the client still has EVE-O's mask: one changed since by the player or another program stays
+		private void PutBackCoreAffinity(int processId, (long StartTime, IntPtr Before, IntPtr Set) limit)
+		{
+			if (ThumbnailManager.TryReadCoreAffinity(processId, limit.StartTime, out _, out IntPtr current, out _) && (current == limit.Set))
+			{
+				this._platform.ProcessControl.SetProcessAffinity(processId, limit.Before, limit.StartTime);
+			}
+		}
+
+		// At the exit: every limit EVE-O still has on a client is taken off, as PriorityBooster takes back its raises
+		private void RestoreAllCoreAffinities()
+		{
+			try
+			{
+				foreach (var entry in this._coreLimits.ToList())
+				{
+					this._coreLimits.Remove(entry.Key);
+					try
+					{
+						this.PutBackCoreAffinity(entry.Key, entry.Value);
+					}
+					// Process access denied, or the client gone: the other clients still get theirs back
+					catch (Exception ex)
+					{
+						CycleLog.Write(this._clock.Now.ToString("HH:mm:ss.fff") + ",error," + CycleLog.Quote($"core affinity not put back at exit (pid {entry.Key}): {ex.Message}"));
+					}
+				}
+			}
+			// A crash on another thread runs the exit while the UI thread may still change the limits (a plain dictionary): a throw
+			// here must raise no new crash during the exit
+			catch (Exception)
+			{
 			}
 		}
 
