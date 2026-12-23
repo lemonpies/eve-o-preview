@@ -747,7 +747,7 @@ namespace EveOPreview.View.Windowless
 	}
 
 	/// <summary>An icon of the registry in a token's colour; an icon-only element is named for screen readers by ScreenReaderName.</summary>
-	public class IconElement : Element
+	public partial class IconElement : Element
 	{
 		public IconElement(string name, IconName icon, Token color)
 			: base(name)
@@ -800,6 +800,12 @@ namespace EveOPreview.View.Windowless
 
 		public override void Paint(PaintContext context)
 		{
+			if (this._picture != null)
+			{
+				PictureElement.PaintFitted(context, this._picture, this.Bounds);
+				return;
+			}
+
 			if (this.Halo is Token halo)
 			{
 				Rectangle device = context.Device(this.Bounds);

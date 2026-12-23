@@ -122,15 +122,24 @@ namespace EveOPreview.View.Windowless
 		{
 			// Read once (a 64 x 64 resource), not on every paint (performance review M4's rule)
 			this._bitmap ??= IconRegistry.Picture(this._picture);
-			Rectangle device = context.Device(this.Bounds);
-			float fit = Math.Min(device.Width / (float)this._bitmap.Width, device.Height / (float)this._bitmap.Height);
-			float width = this._bitmap.Width * fit;
-			float height = this._bitmap.Height * fit;
+			PictureElement.PaintFitted(context, this._bitmap, this.Bounds);
+		}
+
+		/// <summary>
+		/// A picture scaled to the device box of bounds, its aspect kept, centred, smoothly: this element's picture, and a program's icon an
+		/// IconElement draws in place of its glyph (IconElement.Picture). The picture stays the caller's
+		/// </summary>
+		internal static void PaintFitted(PaintContext context, Bitmap bitmap, RectangleF bounds)
+		{
+			Rectangle device = context.Device(bounds);
+			float fit = Math.Min(device.Width / (float)bitmap.Width, device.Height / (float)bitmap.Height);
+			float width = bitmap.Width * fit;
+			float height = bitmap.Height * fit;
 			RectangleF place = new RectangleF(device.Left + ((device.Width - width) / 2f), device.Top + ((device.Height - height) / 2f), width, height);
 			Graphics g = context.Graphics;
 			InterpolationMode interpolation = g.InterpolationMode;
 			g.InterpolationMode = InterpolationMode.HighQualityBicubic;
-			PaintTarget.DrawImage(g, this._bitmap, place);
+			PaintTarget.DrawImage(g, bitmap, place);
 			g.InterpolationMode = interpolation;
 		}
 

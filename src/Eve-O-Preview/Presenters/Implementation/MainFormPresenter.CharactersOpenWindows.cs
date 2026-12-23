@@ -5,7 +5,7 @@ using System.Threading.Tasks;
 using EveOPreview.Configuration;
 using EveOPreview.Services;
 using EveOPreview.View;
-using OpenWindowRead = (string Program, string Title, string AppId);
+using OpenWindowRead = (string Program, string Title, string AppId, System.IntPtr Handle);
 
 namespace EveOPreview.Presenters
 {
@@ -37,10 +37,12 @@ namespace EveOPreview.Presenters
 		{
 			this.View.OpenWindowsRefreshRequested = this.UserEdit(this.RefreshOpenWindows);
 			this.View.OpenWindowTicked = this.UserEdit<string, string, bool>(this.TickOpenWindow);
+			this.View.OpenWindowsClosed = this.ForgetOpenWindowIcons;
 		}
 
 		// The windows of the programs that have one, EVE's and EVE-O's own left out by the monitor (and EVE's program once more here, by the
-		// test the monitor uses). Windows with no title are no picker's row. Top first within a program is not kept: by program, then title
+		// test the monitor uses). Windows with no title are no picker's row. Top first within a program is not kept: by program, then title.
+		// Each window's handle is kept for its icon (MainFormPresenter.CharactersOpenWindowIcons.cs)
 		private List<OpenWindowRead> ReadOpenWindows()
 		{
 			List<OpenWindowRead> read = new List<OpenWindowRead>();
@@ -56,11 +58,11 @@ namespace EveOPreview.Presenters
 					continue;
 				}
 
-				foreach ((IntPtr _, string title, string appId) in this._processMonitor.GetProgramWindows(program))
+				foreach ((IntPtr handle, string title, string appId) in this._processMonitor.GetProgramWindows(program))
 				{
 					if (!string.IsNullOrWhiteSpace(title))
 					{
-						read.Add((program, title, appId));
+						read.Add((program, title, appId, handle));
 					}
 				}
 			}
@@ -89,7 +91,9 @@ namespace EveOPreview.Presenters
 		// The tab is in front: one read, off the UI thread (it takes Windows' list of processes and every window's title, for each program,
 		// which is not for the window's thread to wait for), and the rows shown when it is back. The reads use the monitor's two lists
 		// and the static window walk only, and nothing of the monitor's own state: the same calls the dialogs make on the UI thread. The
-		// view's timer asks again every few seconds while the tab is in front, so a program started after the page opened appears
+		// view's timer asks again every few seconds while the tab is in front, so a program started after the page opened appears. The rows
+		// are shown before any icon is read, with the App glyph where no icon is known yet, so a hung program never holds the list back; the
+		// icons follow (ReadOpenWindowIcons), only while the dialog that asked is still open
 		private async void RefreshOpenWindows()
 		{
 			if (this._openWindowsReading)
@@ -99,6 +103,7 @@ namespace EveOPreview.Presenters
 
 			this._openWindowsReading = true;
 			int loads = this._profileLoads;
+			int closings = this._openWindowsClosings;
 			try
 			{
 				List<OpenWindowRead> read = await this.OpenWindowsRunner(this.ReadOpenWindows);
@@ -110,6 +115,11 @@ namespace EveOPreview.Presenters
 			finally
 			{
 				this._openWindowsReading = false;
+			}
+
+			if (closings == this._openWindowsClosings)
+			{
+				this.ReadOpenWindowIcons();
 			}
 		}
 
@@ -125,7 +135,8 @@ namespace EveOPreview.Presenters
 		{
 			using IDisposable push = this.PushingToView();
 			List<OpenWindowRow> rows = this._openWindowsRead
-				.Select(window => new OpenWindowRow(window.Program, window.Title, this.EntryNameOfOpenWindow(window.Program, window.Title, window.AppId)))
+				.Select(window => new OpenWindowRow(window.Program, window.Title, this.EntryNameOfOpenWindow(window.Program, window.Title, window.AppId),
+					this.IconOfOpenWindow(window.Handle, window.Program)))
 				.ToList();
 			this._openWindows = rows;
 			this.View.OpenWindows = rows;

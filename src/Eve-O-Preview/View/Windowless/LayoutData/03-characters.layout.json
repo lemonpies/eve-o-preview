@@ -2,7 +2,7 @@
  "format": 1,
  "page": "03-characters",
  "source": "03-characters-redesign.html",
- "sha256": "649c8ac2f9bb480b921c610bce6070fa72675f0854e340e1e0348f3e332aa0bd",
+ "sha256": "a363c98b50e04f52531dc0a782637ac5e26fc830ec1e5082eae793b67eb17e4f",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -28987,7 +28987,7 @@
                   "name": "td#0",
                   "id": "td#0",
                   "kind": "Box",
-                  "layout": "text",
+                  "layout": "cell",
                   "box": [50, 94, 288, 26],
                   "pw": [0, 0, 94, 0],
                   "ph": [0, 0, 0, 0],
@@ -28997,36 +28997,103 @@
                   "clip": true,
                   "tokens": {
                    "fill": "RowSelectedBack",
-                   "border": "GeneralSelBorder",
-                   "text": "Text"
+                   "border": "GeneralSelBorder"
                   },
-                  "text": {
-                   "key": null,
-                   "src": "General - Discord",
-                   "en": "General - Discord",
-                   "sample": true,
-                   "role": "Body",
-                   "lineHeight": 13.42,
-                   "lines": [
-                    [54, 100.28, 145.31, 113.28]
-                   ],
-                   "maxContent": 99.31,
-                   "ellipsis": true,
-                   "whiteSpace": "nowrap",
-                   "align": "start",
-                   "flex": false,
-                   "runs": [],
-                   "mode": "line",
-                   "sampleBy": "spec",
-                   "font": {
-                    "px": 11.67,
-                    "weight": 400,
-                    "family": "Microsoft Sans Serif"
-                   },
-                   "anchor": "left"
-                  },
-                  "growth": "D3",
-                  "group": "grid"
+                  "children": [
+                   {
+                    "name": "cname#0",
+                    "id": "cname#0",
+                    "kind": "Box",
+                    "layout": "row",
+                    "box": [54, 99, 280, 16],
+                    "pw": [0, 0, 94, 0],
+                    "ph": [0, 0, 0, 0],
+                    "row": ".grid .cname",
+                    "cls": "cname",
+                    "gap": [6, 6],
+                    "justify": "normal",
+                    "align": "center",
+                    "specW": "100%",
+                    "children": [
+                     {
+                      "name": "cleft#0",
+                      "id": "cleft#0",
+                      "kind": "Box",
+                      "layout": "row",
+                      "box": [54, 99, 280, 16],
+                      "pw": [0, 0, 94, 0],
+                      "ph": [0, 0, 0, 0],
+                      "row": ".cname .cleft",
+                      "cls": "cleft",
+                      "gap": [5, 5],
+                      "justify": "normal",
+                      "align": "center",
+                      "grow": 1,
+                      "clip": true,
+                      "children": [
+                       {
+                        "name": "svg#2",
+                        "id": "svg#2",
+                        "kind": "Icon",
+                        "layout": "icon",
+                        "box": [54, 99, 16, 16],
+                        "pw": [0, 0, 0, 0],
+                        "ph": [0, 0, 0, 0],
+                        "specW": "16px",
+                        "specH": "16px",
+                        "clip": true,
+                        "icon": "App",
+                        "tokens": {
+                         "text": "Text"
+                        }
+                       },
+                       {
+                        "name": "tx#0",
+                        "id": "tx#0",
+                        "kind": "Label",
+                        "layout": "text",
+                        "box": [75, 100.28, 91.31, 13.42],
+                        "pw": [0, 0.0, 0.0, 0.0],
+                        "ph": [0, 0.0, 0.0, 0.0],
+                        "row": ".cname .cleft .tx",
+                        "cls": "tx",
+                        "clip": true,
+                        "tokens": {
+                         "text": "InputText"
+                        },
+                        "text": {
+                         "key": null,
+                         "src": "General - Discord",
+                         "en": "General - Discord",
+                         "sample": true,
+                         "role": "Body",
+                         "lineHeight": 13.42,
+                         "lines": [
+                          [75, 100.28, 166.31, 113.28]
+                         ],
+                         "maxContent": 91.31,
+                         "ellipsis": true,
+                         "whiteSpace": "nowrap",
+                         "align": "start",
+                         "flex": false,
+                         "runs": [],
+                         "mode": "line",
+                         "sampleBy": "spec",
+                         "font": {
+                          "px": 11.67,
+                          "weight": 400,
+                          "family": "Microsoft Sans Serif"
+                         },
+                         "anchor": "left"
+                        },
+                        "growth": "D3",
+                        "group": "grid"
+                       }
+                      ]
+                     }
+                    ]
+                   }
+                  ]
                  },
                  {
                   "name": "td#1",
@@ -29135,7 +29202,7 @@
                   "name": "td#2",
                   "id": "td#2",
                   "kind": "Label",
-                  "layout": "text",
+                  "layout": "cell",
                   "box": [50, 120, 288, 26],
                   "pw": [0, 0, 94, 0],
                   "ph": [0, 0, 0, 0],
@@ -29145,36 +29212,103 @@
                   "clip": true,
                   "tokens": {
                    "fill": "GeneralAltBack",
-                   "border": "GeneralSelBorder",
-                   "text": "InputText"
+                   "border": "GeneralSelBorder"
                   },
-                  "text": {
-                   "key": null,
-                   "src": "Fleet notes.txt - Notepad",
-                   "en": "Fleet notes.txt - Notepad",
-                   "sample": true,
-                   "role": "Body",
-                   "lineHeight": 13.42,
-                   "lines": [
-                    [54, 126.28, 181.44, 139.28]
-                   ],
-                   "maxContent": 135.44,
-                   "ellipsis": true,
-                   "whiteSpace": "nowrap",
-                   "align": "start",
-                   "flex": false,
-                   "runs": [],
-                   "mode": "line",
-                   "sampleBy": "spec",
-                   "font": {
-                    "px": 11.67,
-                    "weight": 400,
-                    "family": "Microsoft Sans Serif"
-                   },
-                   "anchor": "left"
-                  },
-                  "growth": "D3",
-                  "group": "grid"
+                  "children": [
+                   {
+                    "name": "cname#1",
+                    "id": "cname#1",
+                    "kind": "Box",
+                    "layout": "row",
+                    "box": [54, 125, 280, 16],
+                    "pw": [0, 0, 94, 0],
+                    "ph": [0, 0, 0, 0],
+                    "row": ".grid .cname",
+                    "cls": "cname",
+                    "gap": [6, 6],
+                    "justify": "normal",
+                    "align": "center",
+                    "specW": "100%",
+                    "children": [
+                     {
+                      "name": "cleft#1",
+                      "id": "cleft#1",
+                      "kind": "Box",
+                      "layout": "row",
+                      "box": [54, 125, 280, 16],
+                      "pw": [0, 0, 94, 0],
+                      "ph": [0, 0, 0, 0],
+                      "row": ".cname .cleft",
+                      "cls": "cleft",
+                      "gap": [5, 5],
+                      "justify": "normal",
+                      "align": "center",
+                      "grow": 1,
+                      "clip": true,
+                      "children": [
+                       {
+                        "name": "svg#3",
+                        "id": "svg#3",
+                        "kind": "Icon",
+                        "layout": "icon",
+                        "box": [54, 125, 16, 16],
+                        "pw": [0, 0, 0, 0],
+                        "ph": [0, 0, 0, 0],
+                        "specW": "16px",
+                        "specH": "16px",
+                        "clip": true,
+                        "icon": "App",
+                        "tokens": {
+                         "text": "InputText"
+                        }
+                       },
+                       {
+                        "name": "tx#1",
+                        "id": "tx#1",
+                        "kind": "Label",
+                        "layout": "text",
+                        "box": [75, 126.28, 127.44, 13.42],
+                        "pw": [0, 0.0, 0.0, 0.0],
+                        "ph": [0, 0.0, 0.0, 0.0],
+                        "row": ".cname .cleft .tx",
+                        "cls": "tx",
+                        "clip": true,
+                        "tokens": {
+                         "text": "InputText"
+                        },
+                        "text": {
+                         "key": null,
+                         "src": "Fleet notes.txt - Notepad",
+                         "en": "Fleet notes.txt - Notepad",
+                         "sample": true,
+                         "role": "Body",
+                         "lineHeight": 13.42,
+                         "lines": [
+                          [75, 126.28, 202.44, 139.28]
+                         ],
+                         "maxContent": 127.44,
+                         "ellipsis": true,
+                         "whiteSpace": "nowrap",
+                         "align": "start",
+                         "flex": false,
+                         "runs": [],
+                         "mode": "line",
+                         "sampleBy": "spec",
+                         "font": {
+                          "px": 11.67,
+                          "weight": 400,
+                          "family": "Microsoft Sans Serif"
+                         },
+                         "anchor": "left"
+                        },
+                        "growth": "D3",
+                        "group": "grid"
+                       }
+                      ]
+                     }
+                    ]
+                   }
+                  ]
                  },
                  {
                   "name": "td#3",
@@ -29278,7 +29412,7 @@
                   "name": "td#4",
                   "id": "td#4",
                   "kind": "Box",
-                  "layout": "text",
+                  "layout": "cell",
                   "box": [50, 146, 288, 26],
                   "pw": [0, 0, 94, 0],
                   "ph": [0, 0, 0, 0],
@@ -29288,36 +29422,103 @@
                   "clip": true,
                   "tokens": {
                    "fill": "GeneralGrid2Back",
-                   "border": "GeneralSelBorder",
-                   "text": "Text"
+                   "border": "GeneralSelBorder"
                   },
-                  "text": {
-                   "key": null,
-                   "src": "Mozilla Firefox",
-                   "en": "Mozilla Firefox",
-                   "sample": true,
-                   "role": "Body",
-                   "lineHeight": 13.42,
-                   "lines": [
-                    [54, 152.28, 129.36, 165.28]
-                   ],
-                   "maxContent": 83.36,
-                   "ellipsis": true,
-                   "whiteSpace": "nowrap",
-                   "align": "start",
-                   "flex": false,
-                   "runs": [],
-                   "mode": "line",
-                   "sampleBy": "spec",
-                   "font": {
-                    "px": 11.67,
-                    "weight": 400,
-                    "family": "Microsoft Sans Serif"
-                   },
-                   "anchor": "left"
-                  },
-                  "growth": "D3",
-                  "group": "grid"
+                  "children": [
+                   {
+                    "name": "cname#2",
+                    "id": "cname#2",
+                    "kind": "Box",
+                    "layout": "row",
+                    "box": [54, 151, 280, 16],
+                    "pw": [0, 0, 94, 0],
+                    "ph": [0, 0, 0, 0],
+                    "row": ".grid .cname",
+                    "cls": "cname",
+                    "gap": [6, 6],
+                    "justify": "normal",
+                    "align": "center",
+                    "specW": "100%",
+                    "children": [
+                     {
+                      "name": "cleft#2",
+                      "id": "cleft#2",
+                      "kind": "Box",
+                      "layout": "row",
+                      "box": [54, 151, 280, 16],
+                      "pw": [0, 0, 94, 0],
+                      "ph": [0, 0, 0, 0],
+                      "row": ".cname .cleft",
+                      "cls": "cleft",
+                      "gap": [5, 5],
+                      "justify": "normal",
+                      "align": "center",
+                      "grow": 1,
+                      "clip": true,
+                      "children": [
+                       {
+                        "name": "svg#4",
+                        "id": "svg#4",
+                        "kind": "Icon",
+                        "layout": "icon",
+                        "box": [54, 151, 16, 16],
+                        "pw": [0, 0, 0, 0],
+                        "ph": [0, 0, 0, 0],
+                        "specW": "16px",
+                        "specH": "16px",
+                        "clip": true,
+                        "icon": "App",
+                        "tokens": {
+                         "text": "Text"
+                        }
+                       },
+                       {
+                        "name": "tx#2",
+                        "id": "tx#2",
+                        "kind": "Label",
+                        "layout": "text",
+                        "box": [75, 152.28, 75.36, 13.42],
+                        "pw": [0, 0.0, 0.0, 0.0],
+                        "ph": [0, 0.0, 0.0, 0.0],
+                        "row": ".cname .cleft .tx",
+                        "cls": "tx",
+                        "clip": true,
+                        "tokens": {
+                         "text": "InputText"
+                        },
+                        "text": {
+                         "key": null,
+                         "src": "Mozilla Firefox",
+                         "en": "Mozilla Firefox",
+                         "sample": true,
+                         "role": "Body",
+                         "lineHeight": 13.42,
+                         "lines": [
+                          [75, 152.28, 150.36, 165.28]
+                         ],
+                         "maxContent": 75.36,
+                         "ellipsis": true,
+                         "whiteSpace": "nowrap",
+                         "align": "start",
+                         "flex": false,
+                         "runs": [],
+                         "mode": "line",
+                         "sampleBy": "spec",
+                         "font": {
+                          "px": 11.67,
+                          "weight": 400,
+                          "family": "Microsoft Sans Serif"
+                         },
+                         "anchor": "left"
+                        },
+                        "growth": "D3",
+                        "group": "grid"
+                       }
+                      ]
+                     }
+                    ]
+                   }
+                  ]
                  },
                  {
                   "name": "td#5",
@@ -29423,7 +29624,7 @@
                   "name": "td#6",
                   "id": "td#6",
                   "kind": "Label",
-                  "layout": "text",
+                  "layout": "cell",
                   "box": [50, 172, 288, 26],
                   "pw": [0, 0, 94, 0],
                   "ph": [0, 0, 0, 0],
@@ -29433,36 +29634,103 @@
                   "clip": true,
                   "tokens": {
                    "fill": "GeneralAltBack",
-                   "border": "GeneralSelBorder",
-                   "text": "InputText"
+                   "border": "GeneralSelBorder"
                   },
-                  "text": {
-                   "key": null,
-                   "src": "Mumble — Fleet Comms",
-                   "en": "Mumble — Fleet Comms",
-                   "sample": true,
-                   "role": "Body",
-                   "lineHeight": 13.42,
-                   "lines": [
-                    [54, 178.28, 177.92, 191.28]
-                   ],
-                   "maxContent": 131.92,
-                   "ellipsis": true,
-                   "whiteSpace": "nowrap",
-                   "align": "start",
-                   "flex": false,
-                   "runs": [],
-                   "mode": "line",
-                   "sampleBy": "spec",
-                   "font": {
-                    "px": 11.67,
-                    "weight": 400,
-                    "family": "Microsoft Sans Serif"
-                   },
-                   "anchor": "left"
-                  },
-                  "growth": "D3",
-                  "group": "grid"
+                  "children": [
+                   {
+                    "name": "cname#3",
+                    "id": "cname#3",
+                    "kind": "Box",
+                    "layout": "row",
+                    "box": [54, 177, 280, 16],
+                    "pw": [0, 0, 94, 0],
+                    "ph": [0, 0, 0, 0],
+                    "row": ".grid .cname",
+                    "cls": "cname",
+                    "gap": [6, 6],
+                    "justify": "normal",
+                    "align": "center",
+                    "specW": "100%",
+                    "children": [
+                     {
+                      "name": "cleft#3",
+                      "id": "cleft#3",
+                      "kind": "Box",
+                      "layout": "row",
+                      "box": [54, 177, 280, 16],
+                      "pw": [0, 0, 94, 0],
+                      "ph": [0, 0, 0, 0],
+                      "row": ".cname .cleft",
+                      "cls": "cleft",
+                      "gap": [5, 5],
+                      "justify": "normal",
+                      "align": "center",
+                      "grow": 1,
+                      "clip": true,
+                      "children": [
+                       {
+                        "name": "svg#5",
+                        "id": "svg#5",
+                        "kind": "Icon",
+                        "layout": "icon",
+                        "box": [54, 177, 16, 16],
+                        "pw": [0, 0, 0, 0],
+                        "ph": [0, 0, 0, 0],
+                        "specW": "16px",
+                        "specH": "16px",
+                        "clip": true,
+                        "icon": "App",
+                        "tokens": {
+                         "text": "InputText"
+                        }
+                       },
+                       {
+                        "name": "tx#3",
+                        "id": "tx#3",
+                        "kind": "Label",
+                        "layout": "text",
+                        "box": [75, 178.28, 123.92, 13.42],
+                        "pw": [0, 0.0, 0.0, 0.0],
+                        "ph": [0, 0.0, 0.0, 0.0],
+                        "row": ".cname .cleft .tx",
+                        "cls": "tx",
+                        "clip": true,
+                        "tokens": {
+                         "text": "InputText"
+                        },
+                        "text": {
+                         "key": null,
+                         "src": "Mumble — Fleet Comms",
+                         "en": "Mumble — Fleet Comms",
+                         "sample": true,
+                         "role": "Body",
+                         "lineHeight": 13.42,
+                         "lines": [
+                          [75, 178.28, 198.92, 191.28]
+                         ],
+                         "maxContent": 123.92,
+                         "ellipsis": true,
+                         "whiteSpace": "nowrap",
+                         "align": "start",
+                         "flex": false,
+                         "runs": [],
+                         "mode": "line",
+                         "sampleBy": "spec",
+                         "font": {
+                          "px": 11.67,
+                          "weight": 400,
+                          "family": "Microsoft Sans Serif"
+                         },
+                         "anchor": "left"
+                        },
+                        "growth": "D3",
+                        "group": "grid"
+                       }
+                      ]
+                     }
+                    ]
+                   }
+                  ]
                  },
                  {
                   "name": "td#7",
@@ -29566,7 +29834,7 @@
                   "name": "td#8",
                   "id": "td#8",
                   "kind": "Box",
-                  "layout": "text",
+                  "layout": "cell",
                   "box": [50, 198, 288, 26],
                   "pw": [0, 0, 94, 0],
                   "ph": [0, 0, 0, 0],
@@ -29576,36 +29844,103 @@
                   "clip": true,
                   "tokens": {
                    "fill": "GeneralGrid2Back",
-                   "border": "GeneralSelBorder",
-                   "text": "Text"
+                   "border": "GeneralSelBorder"
                   },
-                  "text": {
-                   "key": null,
-                   "src": "Pathfinder — Wormhole Map",
-                   "en": "Pathfinder — Wormhole Map",
-                   "sample": true,
-                   "role": "Body",
-                   "lineHeight": 13.42,
-                   "lines": [
-                    [54, 204.28, 199.36, 217.28]
-                   ],
-                   "maxContent": 153.36,
-                   "ellipsis": true,
-                   "whiteSpace": "nowrap",
-                   "align": "start",
-                   "flex": false,
-                   "runs": [],
-                   "mode": "line",
-                   "sampleBy": "spec",
-                   "font": {
-                    "px": 11.67,
-                    "weight": 400,
-                    "family": "Microsoft Sans Serif"
-                   },
-                   "anchor": "left"
-                  },
-                  "growth": "D3",
-                  "group": "grid"
+                  "children": [
+                   {
+                    "name": "cname#4",
+                    "id": "cname#4",
+                    "kind": "Box",
+                    "layout": "row",
+                    "box": [54, 203, 280, 16],
+                    "pw": [0, 0, 94, 0],
+                    "ph": [0, 0, 0, 0],
+                    "row": ".grid .cname",
+                    "cls": "cname",
+                    "gap": [6, 6],
+                    "justify": "normal",
+                    "align": "center",
+                    "specW": "100%",
+                    "children": [
+                     {
+                      "name": "cleft#4",
+                      "id": "cleft#4",
+                      "kind": "Box",
+                      "layout": "row",
+                      "box": [54, 203, 280, 16],
+                      "pw": [0, 0, 94, 0],
+                      "ph": [0, 0, 0, 0],
+                      "row": ".cname .cleft",
+                      "cls": "cleft",
+                      "gap": [5, 5],
+                      "justify": "normal",
+                      "align": "center",
+                      "grow": 1,
+                      "clip": true,
+                      "children": [
+                       {
+                        "name": "svg#6",
+                        "id": "svg#6",
+                        "kind": "Icon",
+                        "layout": "icon",
+                        "box": [54, 203, 16, 16],
+                        "pw": [0, 0, 0, 0],
+                        "ph": [0, 0, 0, 0],
+                        "specW": "16px",
+                        "specH": "16px",
+                        "clip": true,
+                        "icon": "App",
+                        "tokens": {
+                         "text": "Text"
+                        }
+                       },
+                       {
+                        "name": "tx#4",
+                        "id": "tx#4",
+                        "kind": "Label",
+                        "layout": "text",
+                        "box": [75, 204.28, 145.36, 13.42],
+                        "pw": [0, 0.0, 0.0, 0.0],
+                        "ph": [0, 0.0, 0.0, 0.0],
+                        "row": ".cname .cleft .tx",
+                        "cls": "tx",
+                        "clip": true,
+                        "tokens": {
+                         "text": "InputText"
+                        },
+                        "text": {
+                         "key": null,
+                         "src": "Pathfinder — Wormhole Map",
+                         "en": "Pathfinder — Wormhole Map",
+                         "sample": true,
+                         "role": "Body",
+                         "lineHeight": 13.42,
+                         "lines": [
+                          [75, 204.28, 220.36, 217.28]
+                         ],
+                         "maxContent": 145.36,
+                         "ellipsis": true,
+                         "whiteSpace": "nowrap",
+                         "align": "start",
+                         "flex": false,
+                         "runs": [],
+                         "mode": "line",
+                         "sampleBy": "spec",
+                         "font": {
+                          "px": 11.67,
+                          "weight": 400,
+                          "family": "Microsoft Sans Serif"
+                         },
+                         "anchor": "left"
+                        },
+                        "growth": "D3",
+                        "group": "grid"
+                       }
+                      ]
+                     }
+                    ]
+                   }
+                  ]
                  },
                  {
                   "name": "td#9",
@@ -29711,7 +30046,7 @@
                   "name": "td#10",
                   "id": "td#10",
                   "kind": "Label",
-                  "layout": "text",
+                  "layout": "cell",
                   "box": [50, 224, 288, 26],
                   "pw": [0, 0, 94, 0],
                   "ph": [0, 0, 0, 0],
@@ -29721,36 +30056,103 @@
                   "clip": true,
                   "tokens": {
                    "fill": "GeneralAltBack",
-                   "border": "GeneralSelBorder",
-                   "text": "InputText"
+                   "border": "GeneralSelBorder"
                   },
-                  "text": {
-                   "key": null,
-                   "src": "Pyfa — Fitting Assistant",
-                   "en": "Pyfa — Fitting Assistant",
-                   "sample": true,
-                   "role": "Body",
-                   "lineHeight": 13.42,
-                   "lines": [
-                    [54, 230.28, 172.83, 243.28]
-                   ],
-                   "maxContent": 126.83,
-                   "ellipsis": true,
-                   "whiteSpace": "nowrap",
-                   "align": "start",
-                   "flex": false,
-                   "runs": [],
-                   "mode": "line",
-                   "sampleBy": "spec",
-                   "font": {
-                    "px": 11.67,
-                    "weight": 400,
-                    "family": "Microsoft Sans Serif"
-                   },
-                   "anchor": "left"
-                  },
-                  "growth": "D3",
-                  "group": "grid"
+                  "children": [
+                   {
+                    "name": "cname#5",
+                    "id": "cname#5",
+                    "kind": "Box",
+                    "layout": "row",
+                    "box": [54, 229, 280, 16],
+                    "pw": [0, 0, 94, 0],
+                    "ph": [0, 0, 0, 0],
+                    "row": ".grid .cname",
+                    "cls": "cname",
+                    "gap": [6, 6],
+                    "justify": "normal",
+                    "align": "center",
+                    "specW": "100%",
+                    "children": [
+                     {
+                      "name": "cleft#5",
+                      "id": "cleft#5",
+                      "kind": "Box",
+                      "layout": "row",
+                      "box": [54, 229, 280, 16],
+                      "pw": [0, 0, 94, 0],
+                      "ph": [0, 0, 0, 0],
+                      "row": ".cname .cleft",
+                      "cls": "cleft",
+                      "gap": [5, 5],
+                      "justify": "normal",
+                      "align": "center",
+                      "grow": 1,
+                      "clip": true,
+                      "children": [
+                       {
+                        "name": "svg#7",
+                        "id": "svg#7",
+                        "kind": "Icon",
+                        "layout": "icon",
+                        "box": [54, 229, 16, 16],
+                        "pw": [0, 0, 0, 0],
+                        "ph": [0, 0, 0, 0],
+                        "specW": "16px",
+                        "specH": "16px",
+                        "clip": true,
+                        "icon": "App",
+                        "tokens": {
+                         "text": "InputText"
+                        }
+                       },
+                       {
+                        "name": "tx#5",
+                        "id": "tx#5",
+                        "kind": "Label",
+                        "layout": "text",
+                        "box": [75, 230.28, 118.83, 13.42],
+                        "pw": [0, 0.0, 0.0, 0.0],
+                        "ph": [0, 0.0, 0.0, 0.0],
+                        "row": ".cname .cleft .tx",
+                        "cls": "tx",
+                        "clip": true,
+                        "tokens": {
+                         "text": "InputText"
+                        },
+                        "text": {
+                         "key": null,
+                         "src": "Pyfa — Fitting Assistant",
+                         "en": "Pyfa — Fitting Assistant",
+                         "sample": true,
+                         "role": "Body",
+                         "lineHeight": 13.42,
+                         "lines": [
+                          [75, 230.28, 193.83, 243.28]
+                         ],
+                         "maxContent": 118.83,
+                         "ellipsis": true,
+                         "whiteSpace": "nowrap",
+                         "align": "start",
+                         "flex": false,
+                         "runs": [],
+                         "mode": "line",
+                         "sampleBy": "spec",
+                         "font": {
+                          "px": 11.67,
+                          "weight": 400,
+                          "family": "Microsoft Sans Serif"
+                         },
+                         "anchor": "left"
+                        },
+                        "growth": "D3",
+                        "group": "grid"
+                       }
+                      ]
+                     }
+                    ]
+                   }
+                  ]
                  },
                  {
                   "name": "td#11",
@@ -29854,7 +30256,7 @@
                   "name": "td#12",
                   "id": "td#12",
                   "kind": "Box",
-                  "layout": "text",
+                  "layout": "cell",
                   "box": [50, 250, 288, 26],
                   "pw": [0, 0, 94, 0],
                   "ph": [0, 0, 0, 0],
@@ -29864,36 +30266,103 @@
                   "clip": true,
                   "tokens": {
                    "fill": "GeneralGrid2Back",
-                   "border": "GeneralSelBorder",
-                   "text": "Text"
+                   "border": "GeneralSelBorder"
                   },
-                  "text": {
-                   "key": null,
-                   "src": "Calculator",
-                   "en": "Calculator",
-                   "sample": true,
-                   "role": "Body",
-                   "lineHeight": 13.42,
-                   "lines": [
-                    [54, 256.28, 106.69, 269.28]
-                   ],
-                   "maxContent": 60.69,
-                   "ellipsis": true,
-                   "whiteSpace": "nowrap",
-                   "align": "start",
-                   "flex": false,
-                   "runs": [],
-                   "mode": "line",
-                   "sampleBy": "spec",
-                   "font": {
-                    "px": 11.67,
-                    "weight": 400,
-                    "family": "Microsoft Sans Serif"
-                   },
-                   "anchor": "left"
-                  },
-                  "growth": "D3",
-                  "group": "grid"
+                  "children": [
+                   {
+                    "name": "cname#6",
+                    "id": "cname#6",
+                    "kind": "Box",
+                    "layout": "row",
+                    "box": [54, 255, 280, 16],
+                    "pw": [0, 0, 94, 0],
+                    "ph": [0, 0, 0, 0],
+                    "row": ".grid .cname",
+                    "cls": "cname",
+                    "gap": [6, 6],
+                    "justify": "normal",
+                    "align": "center",
+                    "specW": "100%",
+                    "children": [
+                     {
+                      "name": "cleft#6",
+                      "id": "cleft#6",
+                      "kind": "Box",
+                      "layout": "row",
+                      "box": [54, 255, 280, 16],
+                      "pw": [0, 0, 94, 0],
+                      "ph": [0, 0, 0, 0],
+                      "row": ".cname .cleft",
+                      "cls": "cleft",
+                      "gap": [5, 5],
+                      "justify": "normal",
+                      "align": "center",
+                      "grow": 1,
+                      "clip": true,
+                      "children": [
+                       {
+                        "name": "svg#8",
+                        "id": "svg#8",
+                        "kind": "Icon",
+                        "layout": "icon",
+                        "box": [54, 255, 16, 16],
+                        "pw": [0, 0, 0, 0],
+                        "ph": [0, 0, 0, 0],
+                        "specW": "16px",
+                        "specH": "16px",
+                        "clip": true,
+                        "icon": "App",
+                        "tokens": {
+                         "text": "Text"
+                        }
+                       },
+                       {
+                        "name": "tx#6",
+                        "id": "tx#6",
+                        "kind": "Label",
+                        "layout": "text",
+                        "box": [75, 256.28, 52.69, 13.42],
+                        "pw": [0, 0.0, 0.0, 0.0],
+                        "ph": [0, 0.0, 0.0, 0.0],
+                        "row": ".cname .cleft .tx",
+                        "cls": "tx",
+                        "clip": true,
+                        "tokens": {
+                         "text": "InputText"
+                        },
+                        "text": {
+                         "key": null,
+                         "src": "Calculator",
+                         "en": "Calculator",
+                         "sample": true,
+                         "role": "Body",
+                         "lineHeight": 13.42,
+                         "lines": [
+                          [75, 256.28, 127.69, 269.28]
+                         ],
+                         "maxContent": 52.69,
+                         "ellipsis": true,
+                         "whiteSpace": "nowrap",
+                         "align": "start",
+                         "flex": false,
+                         "runs": [],
+                         "mode": "line",
+                         "sampleBy": "spec",
+                         "font": {
+                          "px": 11.67,
+                          "weight": 400,
+                          "family": "Microsoft Sans Serif"
+                         },
+                         "anchor": "left"
+                        },
+                        "growth": "D3",
+                        "group": "grid"
+                       }
+                      ]
+                     }
+                    ]
+                   }
+                  ]
                  },
                  {
                   "name": "td#13",

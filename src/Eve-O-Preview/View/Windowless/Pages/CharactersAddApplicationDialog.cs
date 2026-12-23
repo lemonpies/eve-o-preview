@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Drawing;
 using System.Globalization;
 using System.Linq;
 using EveOPreview.View.Windowless.Layout;
@@ -10,7 +11,8 @@ namespace EveOPreview.View.Windowless.Pages
 	/// The Add application dialog (D1): 480 px, the open windows of other programs in a table (Add / Window / Program), searched by the box
 	/// above it and read again by Refresh; a tick makes a window an entry of the Characters page, unticking takes its entry away; the footer
 	/// counts the entries ("{0} applications added", "{0} application added" for one); Close. The dialog keeps no setting: the host gives it
-	/// the open windows and hands each tick on
+	/// the open windows and hands each tick on. Each Window cell starts with the window's own icon, the App glyph while it has none (task
+	/// 1342): the dialog makes one bitmap per icon and owns it, as the cells' icons only draw it
 	/// </summary>
 	internal sealed class CharactersAddApplicationDialog : IDisposable
 	{
@@ -27,6 +29,9 @@ namespace EveOPreview.View.Windowless.Pages
 		private readonly HashSet<Element> _wired = new HashSet<Element>();
 		private readonly TextFieldElement _search;
 		private IReadOnlyList<OpenWindowRow> _windows = Array.Empty<OpenWindowRow>();
+		// Each row's picture, by key, with the icon it was made from: made again only when the row's icon changes, disposed when it is
+		// replaced, when its row goes, and when the dialog closes
+		private readonly Dictionary<string, (ProgramIcon Icon, Bitmap Picture)> _pictures = new Dictionary<string, (ProgramIcon Icon, Bitmap Picture)>(StringComparer.Ordinal);
 		// the window the user selected, kept by window across a re-read and a search that hides it for a while; none as the dialog opens
 		private string _selected;
 		private bool _quiet;
@@ -93,7 +98,39 @@ namespace EveOPreview.View.Windowless.Pages
 		{
 			// One row per key (program and title): two windows alike are one row, the first kept, so the table never holds a key twice
 			this._windows = (windows ?? Array.Empty<OpenWindowRow>()).GroupBy(KeyOf, StringComparer.Ordinal).Select(same => same.First()).ToList();
+			List<Bitmap> replaced = this.TakePictures();
 			this.ShowRows();
+			// only now that every cell holds its new picture or the glyph
+			foreach (Bitmap picture in replaced)
+			{
+				picture.Dispose();
+			}
+		}
+
+		/// <summary>The picture a row's Window cell draws now, by the row's key; null where it draws the App glyph.</summary>
+		internal Bitmap PictureOf(string key) => this._pictures.TryGetValue(key, out (ProgramIcon Icon, Bitmap Picture) held) ? held.Picture : null;
+
+		// One picture per row whose window has an icon, made when the icon is new to the row. The pictures of rows gone, or whose icon went or
+		// changed, are taken out and handed back for the caller to dispose once the cells hold their new picture or the glyph (FillRows)
+		private List<Bitmap> TakePictures()
+		{
+			List<Bitmap> replaced = new List<Bitmap>();
+			Dictionary<string, ProgramIcon> icons = this._windows.ToDictionary(KeyOf, w => w.Icon, StringComparer.Ordinal);
+			foreach (string key in this._pictures.Keys.ToList())
+			{
+				if (!icons.TryGetValue(key, out ProgramIcon icon) || !ReferenceEquals(icon, this._pictures[key].Icon))
+				{
+					replaced.Add(this._pictures[key].Picture);
+					this._pictures.Remove(key);
+				}
+			}
+
+			foreach (KeyValuePair<string, ProgramIcon> row in icons.Where(r => r.Value != null && !this._pictures.ContainsKey(r.Key)))
+			{
+				this._pictures[row.Key] = (row.Value, row.Value.ToBitmap());
+			}
+
+			return replaced;
 		}
 
 		internal static string KeyOf(OpenWindowRow window) => window.Program + "\n" + window.Title;
@@ -105,7 +142,7 @@ namespace EveOPreview.View.Windowless.Pages
 				|| w.Program.IndexOf(query, StringComparison.CurrentCultureIgnoreCase) >= 0).ToList();
 			this.Quietly(() =>
 			{
-				this.Table.SetRows(shown.Select(w => new TableRow(KeyOf(w), null, w.Title, w.Program)));
+				this.Table.SetRows(shown.Select(w => new TableRow(KeyOf(w), null, null, w.Program) { NameText = w.Title }));
 				this.Table.SelectedKey = this._selected != null && shown.Any(w => KeyOf(w) == this._selected) ? this._selected : null;
 			});
 			this.Canvas.FlushLayout();
@@ -118,11 +155,18 @@ namespace EveOPreview.View.Windowless.Pages
 			}
 		}
 
-		// Each row's tick as its window has an entry, wired once
+		// Each row's tick as its window has an entry, wired once, and its icon: the row's picture, or the glyph while it has none (a row made
+		// again on a search or a selection takes its picture here too)
 		private void FillRows()
 		{
 			foreach (OpenWindowRow window in this._windows)
 			{
+				IconElement icon = this.Table.Cell<IconElement>(KeyOf(window), 1);
+				if (icon != null)
+				{
+					icon.Picture = this.PictureOf(KeyOf(window));
+				}
+
 				CheckBoxElement tick = this.Table.Cell<CheckBoxElement>(KeyOf(window), 0);
 				if (tick == null)
 				{
@@ -165,6 +209,12 @@ namespace EveOPreview.View.Windowless.Pages
 		public void Dispose()
 		{
 			this.Dialog.Dispose();
+			foreach ((ProgramIcon _, Bitmap picture) in this._pictures.Values)
+			{
+				picture.Dispose();
+			}
+
+			this._pictures.Clear();
 		}
 	}
 }

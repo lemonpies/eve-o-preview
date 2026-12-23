@@ -3,6 +3,7 @@ using EveOPreview.Services.Interop;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Drawing;
 using System.Linq;
 using System.Text;
 
@@ -414,6 +415,27 @@ namespace EveOPreview.Services.Implementation
 				.Distinct(StringComparer.OrdinalIgnoreCase)
 				.OrderBy(name => name, StringComparer.OrdinalIgnoreCase)
 				.ToList();
+		}
+
+		// The icon of a window the Add application dialog lists, while it is open, off the UI thread. A read may come seconds after
+		// the window was listed (an earlier program hung), so the window's process is named afresh from Windows' list of processes: it must
+		// be this program's, and not EVE's, or nothing is asked. GetWindowIconHandle checks the window's process again right before it asks
+		public Bitmap ReadProgramWindowIcon(IntPtr window, string program)
+		{
+			if ((window == IntPtr.Zero) || string.IsNullOrWhiteSpace(program) || ProcessMonitor.IsEveProcessName(program.Trim()))
+			{
+				return null;
+			}
+
+			User32NativeMethods.GetWindowThreadProcessId(window, out uint owner);
+			int processId = (int)owner;
+			if ((processId <= 0) || !this.ProcessList().TryGetValue(processId, out string name) || ProcessMonitor.IsEveProcessName(name)
+				|| !string.Equals(name, program.Trim(), StringComparison.OrdinalIgnoreCase))
+			{
+				return null;
+			}
+
+			return WindowsPlatform.CopyIconHandleToBitmap(User32NativeMethods.GetWindowIconHandle(window, processId, name));
 		}
 
 		// The names by process id from Windows' list of processes, for the Other programs tab's two lists above (test seam:

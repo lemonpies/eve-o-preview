@@ -177,24 +177,27 @@ namespace EveOPreview.View
 	}
 
 	// One window of another program that is open now, as the Characters page's Other programs tab lists it: the program (its
-	// process name), the window's title, and the name of the entry that takes the window (the tick), or null while none does. The
-	// tab is a picker of what is open: the list is read afresh, not kept
+	// process name), the window's title, the name of the entry that takes the window (the tick), or null while none does, and the
+	// window's own icon, or null while none was read (the Add application dialog draws its App glyph then). The tab is a picker of
+	// what is open: the list is read afresh, not kept
 	public sealed class OpenWindowRow
 	{
 		// What a drag from the tab carries for a window with no entry yet: the title behind this mark, which the presenter turns into
 		// an entry before it adds it to the group dropped on. A window with an entry carries the entry's name, a row of the page
 		public const string DragKeyOfUntickedPrefix = "\u0001window\u0001";
 
-		public OpenWindowRow(string program, string title, string entryName)
+		public OpenWindowRow(string program, string title, string entryName, ProgramIcon icon = null)
 		{
 			this.Program = program ?? string.Empty;
 			this.Title = title ?? string.Empty;
 			this.EntryName = entryName;
+			this.Icon = icon;
 		}
 
 		public string Program { get; }
 		public string Title { get; }
 		public string EntryName { get; }
+		public ProgramIcon Icon { get; }
 		public bool Ticked => this.EntryName != null;
 	}
 
@@ -206,6 +209,8 @@ namespace EveOPreview.View
 		// The tab is in front (it was picked, the page was shown again, or its timer ticked): the presenter reads the open windows and
 		// pushes them
 		Action OpenWindowsRefreshRequested { get; set; }
+		// The Add application dialog closed: the icons read while it was open are forgotten, and an icon read still out is dropped
+		Action OpenWindowsClosed { get; set; }
 		// (program, window title, ticked): the player ticked a window, which makes it an entry, or unticked it, which takes its entry away
 		Action<string, string, bool> OpenWindowTicked { get; set; }
 		// The question before an unticked window's entry is removed while cycle groups hold it: says what the groups keep. lastOfProgram

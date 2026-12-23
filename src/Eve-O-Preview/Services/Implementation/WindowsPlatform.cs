@@ -80,12 +80,6 @@ namespace EveOPreview.Services.Implementation
 
 		public ICharacterNameLookup CharacterNameLookup { get; } = new EsiCharacterNameLookup();
 
-		public Bitmap TryReadWindowIcon(IntPtr window, int processId, string programName, Func<int, bool> isKnownEveClient = null)
-		{
-			IntPtr iconHandle = User32NativeMethods.GetWindowIconHandle(window, processId, programName, isKnownEveClient);
-			return WindowsPlatform.CopyIconHandleToBitmap(iconHandle);
-		}
-
 		// Clones a non-owned HICON into a managed Bitmap EVE-O owns. Icon.FromHandle creates a non-owning wrapper,
 		// so disposing it never calls DestroyIcon on the other program's handle.
 		internal static Bitmap CopyIconHandleToBitmap(IntPtr iconHandle)
