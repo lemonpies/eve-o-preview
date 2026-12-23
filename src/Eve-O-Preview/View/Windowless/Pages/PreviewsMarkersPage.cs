@@ -42,21 +42,11 @@ namespace EveOPreview.View.Windowless.Pages
 	/// </summary>
 	internal sealed partial class PreviewsMarkersPage
 	{
-		/// <summary>The 19 statuses' name rows in their default priority order (G5; StatusOrder.DefaultNames), the fleet warp and the fleet regroup no drawing draws, then the Cycle group indicator, last (Undrawn).</summary>
-		internal static readonly string[] StatusRows =
-		{
-			"f040e709aa", "1709e7228d", "184b9c0287", "55e113ba2d", "771e05f27b", "31c2c85cef", "d7760e123b", "99d82d1075", "8d9a24985e", "02284ce628",
-			"8c90653a4e", "b6e617b212", "f543bf507a", "aa475bd2db", "43089e2985", "2bffb3b67c", "553e29a5fd", "94e315662b", PreviewsMarkersPage.CycleRow,
-		};
-
 		// The Bleed color tile's screen-reader name after the row's status name: "Bleed color" (G11)
 		internal const string BleedColorRow = "02b4a1a16e";
 
 		// The Bleed settings card's title: it names the two Bleed sliders for a screen reader
 		private const string BleedSettingsRow = "803b423688";
-
-		/// <summary>The Cycle group indicator's name row: a status of the table like the others, last in the default priority order.</summary>
-		internal const string CycleRow = "6463020d7a";
 
 		// The view whose drawn rows stand for the rows the page view doesn't reach (all 16 drawn statuses and the pinned row show at 1280 x 800)
 		private const string AllRowsView = "standin";
