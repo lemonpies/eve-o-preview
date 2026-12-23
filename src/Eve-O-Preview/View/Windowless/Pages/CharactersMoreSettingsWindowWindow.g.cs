@@ -18,6 +18,10 @@ namespace EveOPreview.View.Windowless.Pages
 
 		private readonly ButtonElement _resetAllButton;
 
+		private readonly ButtonElement _copySettingsButton;
+
+		private readonly ButtonElement _pasteSettingsButton;
+
 		private readonly ButtonElement _closeButton;
 
 		private bool _quiet;
@@ -32,9 +36,13 @@ namespace EveOPreview.View.Windowless.Pages
 				: PageFromData.Build(canvas, view, this._texts);
 			this._closeXButton = this.Find<ButtonElement>("ms-x");
 			this._resetAllButton = this.Find<ButtonElement>("btn.sm:517991967c");
+			this._copySettingsButton = this.Find<ButtonElement>("btn.sm:a8ebbe7eed");
+			this._pasteSettingsButton = this.Find<ButtonElement>("btn.sm:1df76aaa97");
 			this._closeButton = this.Find<ButtonElement>("btn.pri:bbfa773e5a");
 			this._closeXButton.Clicked += (sender, e) => this.Raise(() => this.CloseXClicked?.Invoke());
 			this._resetAllButton.Clicked += (sender, e) => this.Raise(() => this.ResetAllClicked?.Invoke());
+			this._copySettingsButton.Clicked += (sender, e) => this.Raise(() => this.CopySettingsClicked?.Invoke());
+			this._pasteSettingsButton.Clicked += (sender, e) => this.Raise(() => this.PasteSettingsClicked?.Invoke());
 			this._closeButton.Clicked += (sender, e) => this.Raise(() => this.CloseClicked?.Invoke());
 			this.Bound();
 		}
@@ -54,6 +62,12 @@ namespace EveOPreview.View.Windowless.Pages
 		/// <summary>btn.sm:517991967c clicked.</summary>
 		internal Action ResetAllClicked { get; set; }
 
+		/// <summary>btn.sm:a8ebbe7eed clicked.</summary>
+		internal Action CopySettingsClicked { get; set; }
+
+		/// <summary>btn.sm:1df76aaa97 clicked.</summary>
+		internal Action PasteSettingsClicked { get; set; }
+
 		/// <summary>btn.pri:bbfa773e5a clicked.</summary>
 		internal Action CloseClicked { get; set; }
 
@@ -69,6 +83,20 @@ namespace EveOPreview.View.Windowless.Pages
 		{
 			get => this._resetAllButton.Enabled;
 			set => this._resetAllButton.Enabled = value;
+		}
+
+		/// <summary>Whether btn.sm:a8ebbe7eed is enabled (a drawn view's typed state).</summary>
+		internal bool CopySettingsEnabled
+		{
+			get => this._copySettingsButton.Enabled;
+			set => this._copySettingsButton.Enabled = value;
+		}
+
+		/// <summary>Whether btn.sm:1df76aaa97 is enabled (a drawn view's typed state).</summary>
+		internal bool PasteSettingsEnabled
+		{
+			get => this._pasteSettingsButton.Enabled;
+			set => this._pasteSettingsButton.Enabled = value;
 		}
 
 		/// <summary>Whether btn.pri:bbfa773e5a is enabled (a drawn view's typed state).</summary>

@@ -262,6 +262,10 @@ namespace EveOPreview.View.Windowless.Pages
 			/// <summary>Button in dialog-more-settings-ashfall-minerva</summary>
 			internal const string BtnSmResetAllToDefaults = "btn.sm:517991967c";
 			/// <summary>Button in dialog-more-settings-ashfall-minerva</summary>
+			internal const string BtnSmCopySettings = "btn.sm:a8ebbe7eed";
+			/// <summary>Button in dialog-more-settings-ashfall-minerva</summary>
+			internal const string BtnSmPasteSettings = "btn.sm:1df76aaa97";
+			/// <summary>Button in dialog-more-settings-ashfall-minerva</summary>
 			internal const string BtnPriClose = "btn.pri:bbfa773e5a";
 			/// <summary>Radio in dialog-more-settings-borin-kestrel</summary>
 			internal const string Rb0 = "rb#0";

@@ -2,7 +2,7 @@
  "format": 1,
  "page": "03-characters",
  "source": "03-characters-redesign.html",
- "sha256": "096b92217b4f49319664918ba05a8d6e80fc2ca104348ba7d91e6f8ca9b803e6",
+ "sha256": "c3c6907878b8d467e9255ec54e6d8ed081d8f164df22619b6378e24fb266eb2b",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -11441,54 +11441,168 @@
       },
       "children": [
        {
-        "name": "btn.sm.dis:517991967c",
-        "id": "btn.sm:517991967c",
-        "kind": "Button",
-        "layout": "text",
-        "box": [9, 246.92, 111.52, 20],
+        "name": "div",
+        "id": "div",
+        "kind": "Box",
+        "layout": "row",
+        "box": [9, 246.92, 291.06, 20],
         "pw": [0, 0.0, 0.0, 0],
         "ph": [0, 0.0, 0.0, 0],
-        "style": "Normal",
-        "state": "Disabled",
-        "cls": "btn sm dis",
-        "pad": [0, 8, 0, 8],
-        "border": [1, 1, 1, 1],
-        "radius": [5, 5, 5, 5],
-        "justify": "center",
-        "align": "center",
-        "specH": "20px",
-        "tokens": {
-         "fill": "CharactersMsFootBtnSmDisabledBack",
-         "border": "CharactersMsFootBtnSmDisabledBorder",
-         "text": "Placeholder"
-        },
-        "interactive": true,
-        "text": {
-         "key": "517991967c",
-         "src": "Reset all to defaults",
-         "en": "Reset all to defaults",
-         "sample": false,
-         "role": "Small",
-         "lineHeight": 12.27,
-         "lines": [
-          [18, 250.78, 111.52, 262.78]
-         ],
-         "maxContent": 111.52,
-         "ellipsis": false,
-         "whiteSpace": "nowrap",
-         "align": "start",
-         "flex": true,
-         "runs": [],
-         "mode": "line",
-         "font": {
-          "px": 10.67,
-          "weight": 400,
-          "family": "Microsoft Sans Serif"
+        "gap": [6, 6],
+        "justify": "normal",
+        "align": "normal",
+        "children": [
+         {
+          "name": "btn.sm.dis:517991967c",
+          "id": "btn.sm:517991967c",
+          "kind": "Button",
+          "layout": "text",
+          "box": [9, 246.92, 111.52, 20],
+          "pw": [0, 0.0, 0.0, 0],
+          "ph": [0, 0.0, 0.0, 0],
+          "style": "Normal",
+          "state": "Disabled",
+          "cls": "btn sm dis",
+          "pad": [0, 8, 0, 8],
+          "border": [1, 1, 1, 1],
+          "radius": [5, 5, 5, 5],
+          "justify": "center",
+          "align": "center",
+          "specH": "20px",
+          "tokens": {
+           "fill": "CharactersMsFootBtnSmDisabledBack",
+           "border": "CharactersMsFootBtnSmDisabledBorder",
+           "text": "Placeholder"
+          },
+          "interactive": true,
+          "text": {
+           "key": "517991967c",
+           "src": "Reset all to defaults",
+           "en": "Reset all to defaults",
+           "sample": false,
+           "role": "Small",
+           "lineHeight": 12.27,
+           "lines": [
+            [18, 250.78, 111.52, 262.78]
+           ],
+           "maxContent": 111.52,
+           "ellipsis": false,
+           "whiteSpace": "nowrap",
+           "align": "start",
+           "flex": true,
+           "runs": [],
+           "mode": "line",
+           "font": {
+            "px": 10.67,
+            "weight": 400,
+            "family": "Microsoft Sans Serif"
+           },
+           "locale": "Windowless.t.517991967c",
+           "anchor": "left"
+          },
+          "growth": "right"
          },
-         "locale": "Windowless.t.517991967c",
-         "anchor": "left"
-        },
-        "growth": "right"
+         {
+          "name": "btn.sm:a8ebbe7eed",
+          "id": "btn.sm:a8ebbe7eed",
+          "kind": "Button",
+          "layout": "text",
+          "box": [126.52, 246.92, 82.58, 20],
+          "pw": [0.0, 0.0, 0.0, 0],
+          "ph": [0.0, 0.0, 0.0, 0],
+          "row": ".btn",
+          "style": "Normal",
+          "cls": "btn sm",
+          "pad": [0, 8, 0, 8],
+          "border": [1, 1, 1, 1],
+          "radius": [5, 5, 5, 5],
+          "justify": "center",
+          "align": "center",
+          "specH": "20px",
+          "tokens": {
+           "fill": "ButtonBack",
+           "border": "ButtonBorder",
+           "text": "ButtonText"
+          },
+          "interactive": true,
+          "text": {
+           "key": "a8ebbe7eed",
+           "src": "Copy settings",
+           "en": "Copy settings",
+           "sample": false,
+           "role": "Small",
+           "lineHeight": 12.27,
+           "lines": [
+            [135.52, 250.78, 200.09, 262.78]
+           ],
+           "maxContent": 82.58,
+           "ellipsis": false,
+           "whiteSpace": "nowrap",
+           "align": "start",
+           "flex": true,
+           "runs": [],
+           "mode": "line",
+           "font": {
+            "px": 10.67,
+            "weight": 400,
+            "family": "Microsoft Sans Serif"
+           },
+           "locale": "Windowless.t.a8ebbe7eed",
+           "anchor": "left"
+          },
+          "growth": "right"
+         },
+         {
+          "name": "btn.sm.dis:1df76aaa97",
+          "id": "btn.sm:1df76aaa97",
+          "kind": "Button",
+          "layout": "text",
+          "box": [215.09, 246.92, 84.97, 20],
+          "pw": [0.0, 0.0, 0.0, 0],
+          "ph": [0.0, 0.0, 0.0, 0],
+          "style": "Normal",
+          "state": "Disabled",
+          "cls": "btn sm dis",
+          "pad": [0, 8, 0, 8],
+          "border": [1, 1, 1, 1],
+          "radius": [5, 5, 5, 5],
+          "justify": "center",
+          "align": "center",
+          "specH": "20px",
+          "tokens": {
+           "fill": "CharactersMsFootBtnSmDisabledBack",
+           "border": "CharactersMsFootBtnSmDisabledBorder",
+           "text": "Placeholder"
+          },
+          "interactive": true,
+          "text": {
+           "key": "1df76aaa97",
+           "src": "Paste settings",
+           "en": "Paste settings",
+           "sample": false,
+           "role": "Small",
+           "lineHeight": 12.27,
+           "lines": [
+            [224.09, 250.78, 291.06, 262.78]
+           ],
+           "maxContent": 84.97,
+           "ellipsis": false,
+           "whiteSpace": "nowrap",
+           "align": "start",
+           "flex": true,
+           "runs": [],
+           "mode": "line",
+           "font": {
+            "px": 10.67,
+            "weight": 400,
+            "family": "Microsoft Sans Serif"
+           },
+           "locale": "Windowless.t.1df76aaa97",
+           "anchor": "left"
+          },
+          "growth": "right"
+         }
+        ]
        },
        {
         "name": "btn.pri:bbfa773e5a",
@@ -14567,54 +14681,168 @@
       },
       "children": [
        {
-        "name": "btn.sm:517991967c",
-        "id": "btn.sm:517991967c",
-        "kind": "Button",
-        "layout": "text",
-        "box": [9, 512.92, 111.52, 20],
+        "name": "div",
+        "id": "div",
+        "kind": "Box",
+        "layout": "row",
+        "box": [9, 512.92, 291.06, 20],
         "pw": [0, 0.0, 0.0, 0],
         "ph": [0, 0.0, 0.0, 0],
-        "row": ".btn",
-        "style": "Normal",
-        "cls": "btn sm",
-        "pad": [0, 8, 0, 8],
-        "border": [1, 1, 1, 1],
-        "radius": [5, 5, 5, 5],
-        "justify": "center",
-        "align": "center",
-        "specH": "20px",
-        "tokens": {
-         "fill": "ButtonBack",
-         "border": "ButtonBorder",
-         "text": "ButtonText"
-        },
-        "interactive": true,
-        "text": {
-         "key": "517991967c",
-         "src": "Reset all to defaults",
-         "en": "Reset all to defaults",
-         "sample": false,
-         "role": "Small",
-         "lineHeight": 12.27,
-         "lines": [
-          [18, 516.78, 111.52, 528.78]
-         ],
-         "maxContent": 111.52,
-         "ellipsis": false,
-         "whiteSpace": "nowrap",
-         "align": "start",
-         "flex": true,
-         "runs": [],
-         "mode": "line",
-         "font": {
-          "px": 10.67,
-          "weight": 400,
-          "family": "Microsoft Sans Serif"
+        "gap": [6, 6],
+        "justify": "normal",
+        "align": "normal",
+        "children": [
+         {
+          "name": "btn.sm:517991967c",
+          "id": "btn.sm:517991967c",
+          "kind": "Button",
+          "layout": "text",
+          "box": [9, 512.92, 111.52, 20],
+          "pw": [0, 0.0, 0.0, 0],
+          "ph": [0, 0.0, 0.0, 0],
+          "row": ".btn",
+          "style": "Normal",
+          "cls": "btn sm",
+          "pad": [0, 8, 0, 8],
+          "border": [1, 1, 1, 1],
+          "radius": [5, 5, 5, 5],
+          "justify": "center",
+          "align": "center",
+          "specH": "20px",
+          "tokens": {
+           "fill": "ButtonBack",
+           "border": "ButtonBorder",
+           "text": "ButtonText"
+          },
+          "interactive": true,
+          "text": {
+           "key": "517991967c",
+           "src": "Reset all to defaults",
+           "en": "Reset all to defaults",
+           "sample": false,
+           "role": "Small",
+           "lineHeight": 12.27,
+           "lines": [
+            [18, 516.78, 111.52, 528.78]
+           ],
+           "maxContent": 111.52,
+           "ellipsis": false,
+           "whiteSpace": "nowrap",
+           "align": "start",
+           "flex": true,
+           "runs": [],
+           "mode": "line",
+           "font": {
+            "px": 10.67,
+            "weight": 400,
+            "family": "Microsoft Sans Serif"
+           },
+           "locale": "Windowless.t.517991967c",
+           "anchor": "left"
+          },
+          "growth": "right"
          },
-         "locale": "Windowless.t.517991967c",
-         "anchor": "left"
-        },
-        "growth": "right"
+         {
+          "name": "btn.sm:a8ebbe7eed",
+          "id": "btn.sm:a8ebbe7eed",
+          "kind": "Button",
+          "layout": "text",
+          "box": [126.52, 512.92, 82.58, 20],
+          "pw": [0.0, 0.0, 0.0, 0],
+          "ph": [0.0, 0.0, 0.0, 0],
+          "row": ".btn",
+          "style": "Normal",
+          "cls": "btn sm",
+          "pad": [0, 8, 0, 8],
+          "border": [1, 1, 1, 1],
+          "radius": [5, 5, 5, 5],
+          "justify": "center",
+          "align": "center",
+          "specH": "20px",
+          "tokens": {
+           "fill": "ButtonBack",
+           "border": "ButtonBorder",
+           "text": "ButtonText"
+          },
+          "interactive": true,
+          "text": {
+           "key": "a8ebbe7eed",
+           "src": "Copy settings",
+           "en": "Copy settings",
+           "sample": false,
+           "role": "Small",
+           "lineHeight": 12.27,
+           "lines": [
+            [135.52, 516.78, 200.09, 528.78]
+           ],
+           "maxContent": 82.58,
+           "ellipsis": false,
+           "whiteSpace": "nowrap",
+           "align": "start",
+           "flex": true,
+           "runs": [],
+           "mode": "line",
+           "font": {
+            "px": 10.67,
+            "weight": 400,
+            "family": "Microsoft Sans Serif"
+           },
+           "locale": "Windowless.t.a8ebbe7eed",
+           "anchor": "left"
+          },
+          "growth": "right"
+         },
+         {
+          "name": "btn.sm.dis:1df76aaa97",
+          "id": "btn.sm:1df76aaa97",
+          "kind": "Button",
+          "layout": "text",
+          "box": [215.09, 512.92, 84.97, 20],
+          "pw": [0.0, 0.0, 0.0, 0],
+          "ph": [0.0, 0.0, 0.0, 0],
+          "style": "Normal",
+          "state": "Disabled",
+          "cls": "btn sm dis",
+          "pad": [0, 8, 0, 8],
+          "border": [1, 1, 1, 1],
+          "radius": [5, 5, 5, 5],
+          "justify": "center",
+          "align": "center",
+          "specH": "20px",
+          "tokens": {
+           "fill": "CharactersMsFootBtnSmDisabledBack",
+           "border": "CharactersMsFootBtnSmDisabledBorder",
+           "text": "Placeholder"
+          },
+          "interactive": true,
+          "text": {
+           "key": "1df76aaa97",
+           "src": "Paste settings",
+           "en": "Paste settings",
+           "sample": false,
+           "role": "Small",
+           "lineHeight": 12.27,
+           "lines": [
+            [224.09, 516.78, 291.06, 528.78]
+           ],
+           "maxContent": 84.97,
+           "ellipsis": false,
+           "whiteSpace": "nowrap",
+           "align": "start",
+           "flex": true,
+           "runs": [],
+           "mode": "line",
+           "font": {
+            "px": 10.67,
+            "weight": 400,
+            "family": "Microsoft Sans Serif"
+           },
+           "locale": "Windowless.t.1df76aaa97",
+           "anchor": "left"
+          },
+          "growth": "right"
+         }
+        ]
        },
        {
         "name": "btn.pri:bbfa773e5a",
@@ -14674,7 +14902,7 @@
   {
    "name": "dialog-more-settings-borin-kestrel-3a-cpu-affinity-saved-preview-positions-",
    "kind": "dialog",
-   "size": [472, 486.48],
+   "size": [472, 505.81],
    "probe": [94, 112],
    "caption": "3a. CPU Affinity & Saved Preview Positions Expanded (Online Character)",
    "root": {
@@ -14682,9 +14910,9 @@
     "id": "mswin",
     "kind": "Box",
     "layout": "column",
-    "box": [0, 0, 472, 486.48],
+    "box": [0, 0, 472, 505.81],
     "pw": [0, 0, 94, 0.0],
-    "ph": [0, 0, 0, 111.52],
+    "ph": [0, 0, 0, 112.19],
     "row": ".mswin",
     "cls": "mswin",
     "border": [1, 1, 1, 1],
@@ -15045,7 +15273,7 @@
       "id": "ms-body",
       "kind": "Box",
       "layout": "column",
-      "box": [1, 59.42, 470, 392.06],
+      "box": [1, 59.42, 470, 411.39],
       "pw": [0, 0.0, 94, 0.0],
       "ph": [0, 0.0, 0, 0.0],
       "scrollPastCeiling": true,
@@ -17921,9 +18149,9 @@
         "id": "acc-item#3",
         "kind": "Accordion",
         "layout": "column",
-        "box": [9, 274.48, 454, 135],
-        "pw": [0, 0.0, 94, 0],
-        "ph": [0, 0.0, 0, 0],
+        "box": [9, 274.48, 454, 154.33],
+        "pw": [0, 0.0, 94, 0.0],
+        "ph": [0, 0.0, 0, 0.0],
         "state": "Open",
         "cls": "acc-item open",
         "border": [1, 1, 1, 1],
@@ -18090,9 +18318,9 @@
           "id": "acc-body#1",
           "kind": "Box",
           "layout": "column",
-          "box": [10, 301.48, 452, 107],
-          "pw": [0, 0.0, 94, 0],
-          "ph": [0, 0.0, 0, 0],
+          "box": [10, 301.48, 452, 126.33],
+          "pw": [0, 0.0, 94, 0.0],
+          "ph": [0, 0.0, 0, 0.0],
           "row": ".acc-item.open .acc-body",
           "cls": "acc-body",
           "pad": [8, 10, 8, 10],
@@ -18494,8 +18722,8 @@
             ]
            },
            {
-            "name": "div",
-            "id": "div",
+            "name": "div#0",
+            "id": "div#0",
             "kind": "Box",
             "layout": "row",
             "box": [20, 380.48, 432, 20],
@@ -18595,6 +18823,45 @@
               "growth": "right"
              }
             ]
+           },
+           {
+            "name": "hint.mut:b1db01b0e6",
+            "id": "hint.mut:b1db01b0e6",
+            "kind": "Label",
+            "layout": "text",
+            "box": [20, 406.48, 432, 13.33],
+            "pw": [0, 0.0, 94, 0.0],
+            "ph": [0, 0.0, 0, 0.0],
+            "cls": "hint mut",
+            "tokens": {
+             "text": "Placeholder"
+            },
+            "text": {
+             "key": "b1db01b0e6",
+             "src": "Saved preview positions are unique to each character and are not copied by Copy settings.",
+             "en": "Saved preview positions are unique to each character and are not copied by Copy settings.",
+             "sample": false,
+             "role": "Small",
+             "lineHeight": 13.34,
+             "lines": [
+              [20, 406.48, 448.58, 418.48]
+             ],
+             "maxContent": 428.58,
+             "ellipsis": false,
+             "whiteSpace": "normal",
+             "align": "start",
+             "flex": false,
+             "runs": [],
+             "mode": "reflow",
+             "font": {
+              "px": 10.67,
+              "weight": 400,
+              "family": "Microsoft Sans Serif"
+             },
+             "locale": "Windowless.t.b1db01b0e6",
+             "anchor": "left"
+            },
+            "growth": "down"
            }
           ]
          }
@@ -18605,7 +18872,7 @@
         "id": "acc-item#4",
         "kind": "Accordion",
         "layout": "column",
-        "box": [9, 415.48, 454, 28],
+        "box": [9, 434.81, 454, 28],
         "pw": [0, 0.0, 94, 0],
         "ph": [0, 0.0, 0, 0],
         "cls": "acc-item",
@@ -18625,7 +18892,7 @@
           "id": "acc-hdr#4",
           "kind": "Box",
           "layout": "row",
-          "box": [10, 416.48, 452, 26],
+          "box": [10, 435.81, 452, 26],
           "pw": [0, 0.0, 94, 0],
           "ph": [0, 0.0, 0, 0],
           "row": ".acc-item .acc-hdr",
@@ -18645,7 +18912,7 @@
             "id": "acc-arr#4",
             "kind": "Box",
             "layout": "row",
-            "box": [18, 423.48, 12, 12],
+            "box": [18, 442.81, 12, 12],
             "pw": [0, 0.0, 0, 0],
             "ph": [0, 0.0, 0, 0],
             "row": ".acc-hdr .acc-arr",
@@ -18661,7 +18928,7 @@
               "id": "svg#5",
               "kind": "Icon",
               "layout": "icon",
-              "box": [19, 424.48, 10, 10],
+              "box": [19, 443.81, 10, 10],
               "pw": [0, 0.0, 0, 0],
               "ph": [0, 0.0, 0, 0],
               "specW": "10px",
@@ -18679,7 +18946,7 @@
             "id": "acc-title:0bbf100b02",
             "kind": "Label",
             "layout": "text",
-            "box": [36, 422.58, 128.48, 13.8],
+            "box": [36, 441.91, 128.48, 13.8],
             "pw": [0, 0.0, 0.0, 0.0],
             "ph": [0, 0.0, 0.0, 0.0],
             "row": ".acc-item .acc-hdr .acc-title",
@@ -18696,7 +18963,7 @@
              "role": "SectionTitle",
              "lineHeight": 13.8,
              "lines": [
-              [36, 421.58, 164.48, 435.58]
+              [36, 440.91, 164.48, 454.91]
              ],
              "maxContent": 128.48,
              "ellipsis": false,
@@ -18720,7 +18987,7 @@
             "id": "acc-val:8f8cc16463",
             "kind": "Label",
             "layout": "text",
-            "box": [371.52, 423.34, 82.48, 12.27],
+            "box": [371.52, 442.67, 82.48, 12.27],
             "pw": [94.0, 0.0, 0.0, 0.0],
             "ph": [0.0, 0.0, 0.0, 0.0],
             "row": ".acc-hdr .acc-val",
@@ -18739,7 +19006,7 @@
              "role": "Small",
              "lineHeight": 12.27,
              "lines": [
-              [371.52, 423.34, 454, 435.34]
+              [371.52, 442.67, 454, 454.67]
              ],
              "maxContent": 82.48,
              "ellipsis": false,
@@ -18769,7 +19036,7 @@
       "id": "ms-foot",
       "kind": "Box",
       "layout": "row",
-      "box": [1, 451.48, 470, 34],
+      "box": [1, 470.81, 470, 34],
       "pw": [0, 0.0, 94, 0],
       "ph": [0, 0.0, 0, 0],
       "row": ".ms-foot",
@@ -18786,61 +19053,175 @@
       },
       "children": [
        {
-        "name": "btn.sm:517991967c",
-        "id": "btn.sm:517991967c",
-        "kind": "Button",
-        "layout": "text",
-        "box": [9, 458.98, 111.52, 20],
+        "name": "div#1",
+        "id": "div#1",
+        "kind": "Box",
+        "layout": "row",
+        "box": [9, 478.31, 291.06, 20],
         "pw": [0, 0.0, 0.0, 0],
         "ph": [0, 0.0, 0.0, 0],
-        "row": ".btn",
-        "style": "Normal",
-        "cls": "btn sm",
-        "pad": [0, 8, 0, 8],
-        "border": [1, 1, 1, 1],
-        "radius": [5, 5, 5, 5],
-        "justify": "center",
-        "align": "center",
-        "specH": "20px",
-        "tokens": {
-         "fill": "ButtonBack",
-         "border": "ButtonBorder",
-         "text": "ButtonText"
-        },
-        "interactive": true,
-        "text": {
-         "key": "517991967c",
-         "src": "Reset all to defaults",
-         "en": "Reset all to defaults",
-         "sample": false,
-         "role": "Small",
-         "lineHeight": 12.27,
-         "lines": [
-          [18, 462.84, 111.52, 474.84]
-         ],
-         "maxContent": 111.52,
-         "ellipsis": false,
-         "whiteSpace": "nowrap",
-         "align": "start",
-         "flex": true,
-         "runs": [],
-         "mode": "line",
-         "font": {
-          "px": 10.67,
-          "weight": 400,
-          "family": "Microsoft Sans Serif"
+        "gap": [6, 6],
+        "justify": "normal",
+        "align": "normal",
+        "children": [
+         {
+          "name": "btn.sm:517991967c",
+          "id": "btn.sm:517991967c",
+          "kind": "Button",
+          "layout": "text",
+          "box": [9, 478.31, 111.52, 20],
+          "pw": [0, 0.0, 0.0, 0],
+          "ph": [0, 0.0, 0.0, 0],
+          "row": ".btn",
+          "style": "Normal",
+          "cls": "btn sm",
+          "pad": [0, 8, 0, 8],
+          "border": [1, 1, 1, 1],
+          "radius": [5, 5, 5, 5],
+          "justify": "center",
+          "align": "center",
+          "specH": "20px",
+          "tokens": {
+           "fill": "ButtonBack",
+           "border": "ButtonBorder",
+           "text": "ButtonText"
+          },
+          "interactive": true,
+          "text": {
+           "key": "517991967c",
+           "src": "Reset all to defaults",
+           "en": "Reset all to defaults",
+           "sample": false,
+           "role": "Small",
+           "lineHeight": 12.27,
+           "lines": [
+            [18, 482.17, 111.52, 494.17]
+           ],
+           "maxContent": 111.52,
+           "ellipsis": false,
+           "whiteSpace": "nowrap",
+           "align": "start",
+           "flex": true,
+           "runs": [],
+           "mode": "line",
+           "font": {
+            "px": 10.67,
+            "weight": 400,
+            "family": "Microsoft Sans Serif"
+           },
+           "locale": "Windowless.t.517991967c",
+           "anchor": "left"
+          },
+          "growth": "right"
          },
-         "locale": "Windowless.t.517991967c",
-         "anchor": "left"
-        },
-        "growth": "right"
+         {
+          "name": "btn.sm:a8ebbe7eed",
+          "id": "btn.sm:a8ebbe7eed",
+          "kind": "Button",
+          "layout": "text",
+          "box": [126.52, 478.31, 82.58, 20],
+          "pw": [0.0, 0.0, 0.0, 0],
+          "ph": [0.0, 0.0, 0.0, 0],
+          "row": ".btn",
+          "style": "Normal",
+          "cls": "btn sm",
+          "pad": [0, 8, 0, 8],
+          "border": [1, 1, 1, 1],
+          "radius": [5, 5, 5, 5],
+          "justify": "center",
+          "align": "center",
+          "specH": "20px",
+          "tokens": {
+           "fill": "ButtonBack",
+           "border": "ButtonBorder",
+           "text": "ButtonText"
+          },
+          "interactive": true,
+          "text": {
+           "key": "a8ebbe7eed",
+           "src": "Copy settings",
+           "en": "Copy settings",
+           "sample": false,
+           "role": "Small",
+           "lineHeight": 12.27,
+           "lines": [
+            [135.52, 482.17, 200.09, 494.17]
+           ],
+           "maxContent": 82.58,
+           "ellipsis": false,
+           "whiteSpace": "nowrap",
+           "align": "start",
+           "flex": true,
+           "runs": [],
+           "mode": "line",
+           "font": {
+            "px": 10.67,
+            "weight": 400,
+            "family": "Microsoft Sans Serif"
+           },
+           "locale": "Windowless.t.a8ebbe7eed",
+           "anchor": "left"
+          },
+          "growth": "right"
+         },
+         {
+          "name": "btn.sm.dis:1df76aaa97",
+          "id": "btn.sm:1df76aaa97",
+          "kind": "Button",
+          "layout": "text",
+          "box": [215.09, 478.31, 84.97, 20],
+          "pw": [0.0, 0.0, 0.0, 0],
+          "ph": [0.0, 0.0, 0.0, 0],
+          "style": "Normal",
+          "state": "Disabled",
+          "cls": "btn sm dis",
+          "pad": [0, 8, 0, 8],
+          "border": [1, 1, 1, 1],
+          "radius": [5, 5, 5, 5],
+          "justify": "center",
+          "align": "center",
+          "specH": "20px",
+          "tokens": {
+           "fill": "CharactersMsFootBtnSmDisabledBack",
+           "border": "CharactersMsFootBtnSmDisabledBorder",
+           "text": "Placeholder"
+          },
+          "interactive": true,
+          "text": {
+           "key": "1df76aaa97",
+           "src": "Paste settings",
+           "en": "Paste settings",
+           "sample": false,
+           "role": "Small",
+           "lineHeight": 12.27,
+           "lines": [
+            [224.09, 482.17, 291.06, 494.17]
+           ],
+           "maxContent": 84.97,
+           "ellipsis": false,
+           "whiteSpace": "nowrap",
+           "align": "start",
+           "flex": true,
+           "runs": [],
+           "mode": "line",
+           "font": {
+            "px": 10.67,
+            "weight": 400,
+            "family": "Microsoft Sans Serif"
+           },
+           "locale": "Windowless.t.1df76aaa97",
+           "anchor": "left"
+          },
+          "growth": "right"
+         }
+        ]
        },
        {
         "name": "btn.pri:bbfa773e5a",
         "id": "btn.pri:bbfa773e5a",
         "kind": "Button",
         "layout": "text",
-        "box": [413.09, 456.98, 49.91, 24],
+        "box": [413.09, 476.31, 49.91, 24],
         "pw": [94.0, 0.0, 0.0, 0],
         "ph": [0.0, 0.0, 0.0, 0],
         "row": ".btn.pri",
@@ -18866,7 +19247,7 @@
          "role": "Body",
          "lineHeight": 13.42,
          "lines": [
-          [423.09, 462.27, 453, 475.27]
+          [423.09, 481.59, 453, 494.59]
          ],
          "maxContent": 49.91,
          "ellipsis": false,
@@ -23025,8 +23406,8 @@
             ]
            },
            {
-            "name": "div",
-            "id": "div",
+            "name": "div#0",
+            "id": "div#0",
             "kind": "Box",
             "layout": "row",
             "box": [20, 715.08, 432, 20],
@@ -23116,54 +23497,168 @@
       },
       "children": [
        {
-        "name": "btn.sm:517991967c",
-        "id": "btn.sm:517991967c",
-        "kind": "Button",
-        "layout": "text",
-        "box": [9, 759.58, 111.52, 20],
+        "name": "div#1",
+        "id": "div#1",
+        "kind": "Box",
+        "layout": "row",
+        "box": [9, 759.58, 291.06, 20],
         "pw": [0, 0.0, 0.0, 0],
         "ph": [0, 0.0, 0.0, 0],
-        "row": ".btn",
-        "style": "Normal",
-        "cls": "btn sm",
-        "pad": [0, 8, 0, 8],
-        "border": [1, 1, 1, 1],
-        "radius": [5, 5, 5, 5],
-        "justify": "center",
-        "align": "center",
-        "specH": "20px",
-        "tokens": {
-         "fill": "ButtonBack",
-         "border": "ButtonBorder",
-         "text": "ButtonText"
-        },
-        "interactive": true,
-        "text": {
-         "key": "517991967c",
-         "src": "Reset all to defaults",
-         "en": "Reset all to defaults",
-         "sample": false,
-         "role": "Small",
-         "lineHeight": 12.27,
-         "lines": [
-          [18, 763.44, 111.52, 775.44]
-         ],
-         "maxContent": 111.52,
-         "ellipsis": false,
-         "whiteSpace": "nowrap",
-         "align": "start",
-         "flex": true,
-         "runs": [],
-         "mode": "line",
-         "font": {
-          "px": 10.67,
-          "weight": 400,
-          "family": "Microsoft Sans Serif"
+        "gap": [6, 6],
+        "justify": "normal",
+        "align": "normal",
+        "children": [
+         {
+          "name": "btn.sm:517991967c",
+          "id": "btn.sm:517991967c",
+          "kind": "Button",
+          "layout": "text",
+          "box": [9, 759.58, 111.52, 20],
+          "pw": [0, 0.0, 0.0, 0],
+          "ph": [0, 0.0, 0.0, 0],
+          "row": ".btn",
+          "style": "Normal",
+          "cls": "btn sm",
+          "pad": [0, 8, 0, 8],
+          "border": [1, 1, 1, 1],
+          "radius": [5, 5, 5, 5],
+          "justify": "center",
+          "align": "center",
+          "specH": "20px",
+          "tokens": {
+           "fill": "ButtonBack",
+           "border": "ButtonBorder",
+           "text": "ButtonText"
+          },
+          "interactive": true,
+          "text": {
+           "key": "517991967c",
+           "src": "Reset all to defaults",
+           "en": "Reset all to defaults",
+           "sample": false,
+           "role": "Small",
+           "lineHeight": 12.27,
+           "lines": [
+            [18, 763.44, 111.52, 775.44]
+           ],
+           "maxContent": 111.52,
+           "ellipsis": false,
+           "whiteSpace": "nowrap",
+           "align": "start",
+           "flex": true,
+           "runs": [],
+           "mode": "line",
+           "font": {
+            "px": 10.67,
+            "weight": 400,
+            "family": "Microsoft Sans Serif"
+           },
+           "locale": "Windowless.t.517991967c",
+           "anchor": "left"
+          },
+          "growth": "right"
          },
-         "locale": "Windowless.t.517991967c",
-         "anchor": "left"
-        },
-        "growth": "right"
+         {
+          "name": "btn.sm:a8ebbe7eed",
+          "id": "btn.sm:a8ebbe7eed",
+          "kind": "Button",
+          "layout": "text",
+          "box": [126.52, 759.58, 82.58, 20],
+          "pw": [0.0, 0.0, 0.0, 0],
+          "ph": [0.0, 0.0, 0.0, 0],
+          "row": ".btn",
+          "style": "Normal",
+          "cls": "btn sm",
+          "pad": [0, 8, 0, 8],
+          "border": [1, 1, 1, 1],
+          "radius": [5, 5, 5, 5],
+          "justify": "center",
+          "align": "center",
+          "specH": "20px",
+          "tokens": {
+           "fill": "ButtonBack",
+           "border": "ButtonBorder",
+           "text": "ButtonText"
+          },
+          "interactive": true,
+          "text": {
+           "key": "a8ebbe7eed",
+           "src": "Copy settings",
+           "en": "Copy settings",
+           "sample": false,
+           "role": "Small",
+           "lineHeight": 12.27,
+           "lines": [
+            [135.52, 763.44, 200.09, 775.44]
+           ],
+           "maxContent": 82.58,
+           "ellipsis": false,
+           "whiteSpace": "nowrap",
+           "align": "start",
+           "flex": true,
+           "runs": [],
+           "mode": "line",
+           "font": {
+            "px": 10.67,
+            "weight": 400,
+            "family": "Microsoft Sans Serif"
+           },
+           "locale": "Windowless.t.a8ebbe7eed",
+           "anchor": "left"
+          },
+          "growth": "right"
+         },
+         {
+          "name": "btn.sm.dis:1df76aaa97",
+          "id": "btn.sm:1df76aaa97",
+          "kind": "Button",
+          "layout": "text",
+          "box": [215.09, 759.58, 84.97, 20],
+          "pw": [0.0, 0.0, 0.0, 0],
+          "ph": [0.0, 0.0, 0.0, 0],
+          "style": "Normal",
+          "state": "Disabled",
+          "cls": "btn sm dis",
+          "pad": [0, 8, 0, 8],
+          "border": [1, 1, 1, 1],
+          "radius": [5, 5, 5, 5],
+          "justify": "center",
+          "align": "center",
+          "specH": "20px",
+          "tokens": {
+           "fill": "CharactersMsFootBtnSmDisabledBack",
+           "border": "CharactersMsFootBtnSmDisabledBorder",
+           "text": "Placeholder"
+          },
+          "interactive": true,
+          "text": {
+           "key": "1df76aaa97",
+           "src": "Paste settings",
+           "en": "Paste settings",
+           "sample": false,
+           "role": "Small",
+           "lineHeight": 12.27,
+           "lines": [
+            [224.09, 763.44, 291.06, 775.44]
+           ],
+           "maxContent": 84.97,
+           "ellipsis": false,
+           "whiteSpace": "nowrap",
+           "align": "start",
+           "flex": true,
+           "runs": [],
+           "mode": "line",
+           "font": {
+            "px": 10.67,
+            "weight": 400,
+            "family": "Microsoft Sans Serif"
+           },
+           "locale": "Windowless.t.1df76aaa97",
+           "anchor": "left"
+          },
+          "growth": "right"
+         }
+        ]
        },
        {
         "name": "btn.pri:bbfa773e5a",

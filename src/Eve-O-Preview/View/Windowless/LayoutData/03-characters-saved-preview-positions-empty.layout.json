@@ -2,14 +2,14 @@
  "format": 1,
  "page": "03-characters-saved-preview-positions-empty",
  "source": "03-characters-saved-preview-positions-empty.html",
- "sha256": "86bf7a4db119596390ce948e225f0ad06dcff43b93e48a65daa6eb274e22937a",
+ "sha256": "95479022456897c92d544ebd7b814233a2d3614cb70ebf383e998f806bb13d26",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
   {
    "name": "excerpt-1",
    "kind": "excerpt",
-   "size": [454, 91],
+   "size": [454, 110.33],
    "probe": [94, 112],
    "lightTwin": true,
    "shows": "page 03",
@@ -20,7 +20,7 @@
     "id": "acc-item",
     "kind": "Accordion",
     "layout": "column",
-    "box": [0, 0, 454, 91],
+    "box": [0, 0, 454, 110.33],
     "pw": [0, 0, 0, 0],
     "ph": [0, 0, 0, 0],
     "state": "Open",
@@ -183,7 +183,7 @@
       "id": "acc-body",
       "kind": "Box",
       "layout": "column",
-      "box": [1, 27, 452, 63],
+      "box": [1, 27, 452, 82.33],
       "pw": [0, 0, 0, 0],
       "ph": [0, 0, 0, 0],
       "row": ".acc-item.open .acc-body",
@@ -452,6 +452,45 @@
           "growth": "right"
          }
         ]
+       },
+       {
+        "name": "hint.mut:b1db01b0e6",
+        "id": "hint.mut:b1db01b0e6",
+        "kind": "Label",
+        "layout": "text",
+        "box": [11, 88, 432, 13.33],
+        "pw": [0, 0, 0, 0],
+        "ph": [0, 0, 0, 0],
+        "cls": "hint mut",
+        "tokens": {
+         "text": "Placeholder"
+        },
+        "text": {
+         "key": "b1db01b0e6",
+         "src": "Saved preview positions are unique to each character and are not copied by Copy settings.",
+         "en": "Saved preview positions are unique to each character and are not copied by Copy settings.",
+         "sample": false,
+         "role": "Small",
+         "lineHeight": 13.34,
+         "lines": [
+          [11, 88, 439.58, 100]
+         ],
+         "maxContent": 428.58,
+         "ellipsis": false,
+         "whiteSpace": "normal",
+         "align": "start",
+         "flex": false,
+         "runs": [],
+         "mode": "reflow",
+         "font": {
+          "px": 10.67,
+          "weight": 400,
+          "family": "Microsoft Sans Serif"
+         },
+         "locale": "Windowless.t.b1db01b0e6",
+         "anchor": "left"
+        },
+        "growth": "down"
        }
       ]
      }
