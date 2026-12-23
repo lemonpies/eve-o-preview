@@ -15,6 +15,7 @@ namespace EveOPreview.Services
 		// Extended Window Styles 
 		public const UInt32 WS_EX_TOPMOST = 0x0008;
 		public const UInt32 WS_EX_TOOLWINDOW = 0x0080;
+		public const UInt32 WS_EX_TRANSPARENT = 0x00000020;
 		public const UInt32 WS_EX_NOACTIVATE = 0x08000000;
 
 		public const int WM_SYSCOMMAND = 0x0112;
