@@ -39,6 +39,9 @@ namespace EveOPreview.Configuration.Implementation
 		// Tooltip match: score 0.4 per MUST-5 of the GUI and UX review, below label (0.8) and synonyms (0.7).
 		public const double ScoreTooltip = 0.4;
 		public const double ScoreSubsequence = 0.3;
+		// The fewest letters a shorthand of word beginnings needs: a three-letter query ("gpu", "fps", "dpi") is found by its prefix, its
+		// substring or a search word only
+		public const int MinSubsequenceLetters = 4;
 		public const double ScoreNone = 0.0;
 
 		private static readonly char[] FoldTable = InitializeFoldTable();
@@ -418,26 +421,74 @@ namespace EveOPreview.Configuration.Implementation
 			return false;
 		}
 
+		// Shorthand made of word beginnings: the query's letters (its spaces and punctuation left out), at least MinSubsequenceLetters of
+		// them, split into pieces that each begin a word of the text, the words in the text's order, a word skipped or used once ("mintray"
+		// is "min" + "tray" of "Minimize to tray"). Letters scattered inside words match nothing, so "gpu" does not find "settin[g]s: [p][u]lse"
 		private static bool MatchesSubsequence(ReadOnlySpan<char> text, ReadOnlySpan<char> query)
 		{
-			int qIdx = 0;
-			int textLen = text.Length;
-			int queryLen = query.Length;
+			Span<char> letters = stackalloc char[SettingsSearch.MaxQueryLength];
+			int letterCount = 0;
+			for (int i = 0; (i < query.Length) && (letterCount < letters.Length); i++)
+			{
+				if (!IsWordSeparator(query[i]))
+				{
+					letters[letterCount++] = Fold(query[i]);
+				}
+			}
 
-			if ((queryLen == 0) || (queryLen > textLen))
+			if ((letterCount < SettingsSearch.MinSubsequenceLetters) || (letterCount > text.Length))
 			{
 				return false;
 			}
 
-			for (int i = 0; (i < textLen) && (qIdx < queryLen); i++)
+			// reached[k]: the first k letters are matched by pieces of the words read so far
+			Span<bool> reached = stackalloc bool[letterCount + 1];
+			reached.Clear();
+			reached[0] = true;
+
+			int textLen = text.Length;
+			int wordStart = -1;
+			for (int i = 0; i <= textLen; i++)
 			{
-				if (Fold(text[i]) == Fold(query[qIdx]))
+				if ((i < textLen) && !IsWordSeparator(text[i]))
 				{
-					qIdx++;
+					if (wordStart < 0)
+					{
+						wordStart = i;
+					}
+
+					continue;
+				}
+
+				if (wordStart < 0)
+				{
+					continue;
+				}
+
+				ReadOnlySpan<char> word = text.Slice(wordStart, i - wordStart);
+				wordStart = -1;
+
+				// From the most letters matched down, so a piece this word adds is never followed by another piece of the same word
+				for (int k = letterCount - 1; k >= 0; k--)
+				{
+					if (!reached[k])
+					{
+						continue;
+					}
+
+					for (int n = 0; (n < word.Length) && (k + n < letterCount) && (Fold(word[n]) == letters[k + n]); n++)
+					{
+						reached[k + n + 1] = true;
+					}
+				}
+
+				if (reached[letterCount])
+				{
+					return true;
 				}
 			}
 
-			return qIdx == queryLen;
+			return false;
 		}
 
 		private static bool MatchesSynonyms(IReadOnlyList<string> synonyms, ReadOnlySpan<char> query)
