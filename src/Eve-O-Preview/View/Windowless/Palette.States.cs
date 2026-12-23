@@ -219,7 +219,7 @@ namespace EveOPreview.View.Windowless
 			[(ElementKind.ListBox, "Target", StateSlot.DropPlace)] = new StateLook { Border = S(56, 189, 248, 2, 132, 199) },
 			// 00:7076, light 00:7093 (.keybox.unset.dis)
 			[(ElementKind.KeyBox, "Plain", StateSlot.Disabled)] = new StateLook { Fill = S(42, 42, 44, 236, 236, 238), Border = S(62, 62, 66, 206, 206, 210), Text = S(116, 116, 122, 126, 126, 132) },
-			// 05:1274, light 05:1313 (.kx)
+			// 05:1231, light 05:1270 (.kx)
 			[(ElementKind.KeyBox, "Clear", StateSlot.Disabled)] = new StateLook { Text = S(96, 96, 102, 146, 146, 152) },
 			// 00:3633, light 00:3697 (.st-row.ghost)
 			[(ElementKind.ListRow, "Ghost", StateSlot.DragUnderWay)] = new StateLook { Fill = S(28, 32, 36, 240, 246, 252), Border = S(74, 86, 98, 164, 192, 214), Text = S(122, 128, 136, 138, 148, 158) },
@@ -325,7 +325,7 @@ namespace EveOPreview.View.Windowless
 			[(ElementKind.Button, "IconXs07", StateSlot.Pressed)] = new StateLook { Fill = S(46, 46, 50, 216, 224, 234), Border = S(88, 88, 94, 132, 140, 152), Text = S(224, 224, 228, 15, 23, 42) },
 			// 00:4530, light 00:4657 (.btn.ico-xs.i07.dis)
 			[(ElementKind.Button, "IconXs07", StateSlot.Disabled)] = new StateLook { Fill = S(44, 44, 46, 236, 236, 238), Border = S(66, 66, 70, 206, 206, 210), Text = S(118, 118, 126, 126, 126, 132) },
-			// G2:777, light G2:864 (.fx.hov)
+			// G2:838, light G2:925 (.fx.hov)
 			[(ElementKind.Button, "FileClear", StateSlot.Hover)] = new StateLook { Fill = S(92, 54, 58, 254, 226, 226), Text = S(255, 220, 220, 185, 28, 28) },
 			// P2:662, light P2:671 (.fx.prs)
 			[(ElementKind.Button, "FileClear", StateSlot.Pressed)] = new StateLook { Fill = S(58, 30, 34, 248, 182, 182), Border = S(146, 72, 78, 153, 27, 27), Text = S(242, 192, 196, 127, 29, 29) },

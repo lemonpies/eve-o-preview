@@ -28,6 +28,8 @@ namespace EveOPreview.Presenters
 				SystemName = profile.GameLogSystemName,
 				IconPlace = ThumbnailConfiguration.PlaceOf(profile.GameLogIconPlace, profile.GameLogIconAnchor),
 				IconSizePercent = profile.GameLogIconSizePercent,
+				DamageMeter = profile.GameLogDamageMeterEnabled,
+				DamagePlace = ThumbnailConfiguration.PlaceOf(profile.GameLogDamagePlace, ThumbnailLimits.GameLogDamageAnchorDefault),
 				LimitSymbols = profile.GameLogLimitSimultaneousSymbols,
 				MaxSymbols = profile.GameLogMaxSimultaneousSymbols,
 				Folder = profile.GameLogFolder,
@@ -46,13 +48,14 @@ namespace EveOPreview.Presenters
 			};
 		}
 
-		// The player's own edit of the page or its dialog. Switching on one of the two components that run the reader, Status markers or
-		// System name (each its own switch), while the game log features are refused asks first, the same question at each door; No shows
+		// The player's own edit of the page or its dialog. Switching on one of the three components that run the reader, Status markers,
+		// System name or DPS meter (each its own switch), while the game log features are refused asks first, the same question at each door; No shows
 		// the profile's choices again and saves nothing
 		private void EditGameLogChoices(GameLogChoices choices)
 		{
 			IThumbnailConfiguration profile = this._configuration;
-			bool switchedOn = (choices.Enabled && !profile.GameLogEnabled) || (choices.SystemName && !profile.GameLogSystemName);
+			bool switchedOn = (choices.Enabled && !profile.GameLogEnabled) || (choices.SystemName && !profile.GameLogSystemName)
+				|| (choices.DamageMeter && !profile.GameLogDamageMeterEnabled);
 			if (switchedOn && !this.ConfirmGameLogFeaturesBack())
 			{
 				using (this.PushingToView())
@@ -133,6 +136,8 @@ namespace EveOPreview.Presenters
 			profile.GameLogSystemName = choices.SystemName;
 			(profile.GameLogIconAnchor, profile.GameLogIconPlace) = ThumbnailConfiguration.Stored(choices.IconPlace, profile.GameLogIconAnchor);
 			profile.GameLogIconSizePercent = choices.IconSizePercent;
+			profile.GameLogDamageMeterEnabled = choices.DamageMeter;
+			profile.GameLogDamagePlace = (choices.DamagePlace == PartPlace.FromAnchor(ThumbnailLimits.GameLogDamageAnchorDefault)) ? (PartPlace?)null : choices.DamagePlace;
 			profile.GameLogLimitSimultaneousSymbols = choices.LimitSymbols;
 			profile.GameLogMaxSimultaneousSymbols = choices.MaxSymbols;
 			bool cycleGroupIndicatorWas = profile.CycleGroupIndicatorEnabled;

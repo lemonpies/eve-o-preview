@@ -30,6 +30,8 @@ namespace EveOPreview.View
 		private const string DummyNamePart = "dprev-lbl:afe22d96f6";
 		private const string DummyLabelPart = "dprev-lbl#0";
 		private const string DummySystemPart = "dprev-lbl#1";
+		// The DPS meter's two lines, one block
+		private const string DummyDamagePart = "dprev-dps";
 
 		// The game log choices the looks of the Dummy's bleeds were last made from, and those looks (LiveStatusLooks)
 		private (GameLogChoices From, StatusLooks Looks) _liveLooks;
@@ -291,7 +293,7 @@ namespace EveOPreview.View
 		// The open Dummies: the Previews page's and the setup wizard's Step 5's
 		private IEnumerable<PreviewsDummyWindow> OpenDummies => new[] { this._previewsTabs?.Dummy, this._wizardDummy }.Where(dummy => dummy != null);
 
-		// Each open Dummy's parts shown while their components are ticked (Character name, Label, System name, Status markers)
+		// Each open Dummy's parts shown while their components are ticked (Character name, Label, System name, Status markers, DPS meter)
 		private void ShowDummyParts()
 		{
 			foreach (PreviewsDummyWindow dummy in this.OpenDummies)
@@ -350,6 +352,8 @@ namespace EveOPreview.View
 					return this._clientLabel.Enabled;
 				case MainForm.DummySystemPart:
 					return this._gameLogChoices.SystemName;
+				case MainForm.DummyDamagePart:
+					return this._gameLogChoices.DamageMeter;
 				default:
 					return null;
 			}
@@ -421,7 +425,7 @@ namespace EveOPreview.View
 			}
 		}
 
-		// The place a Dummy part shows: the label's, the status markers'; null for a part no setting places
+		// The place a Dummy part shows: the label's, the status markers', the DPS meter's; null for a part no setting places
 		private PartPlace? PlaceOfDummyPart(NineCellElement canvas, Element part)
 		{
 			switch (canvas.KindOf(part))
@@ -438,6 +442,8 @@ namespace EveOPreview.View
 					return this._clientLabel.Place;
 				case MainForm.DummySystemPart:
 					return this._systemNameLabel.Place;
+				case MainForm.DummyDamagePart:
+					return this._gameLogChoices.DamagePlace;
 				default:
 					return null;
 			}
@@ -464,6 +470,9 @@ namespace EveOPreview.View
 					break;
 				case MainForm.DummySystemPart:
 					this.LabelEdited(ref this._systemNameLabel.Place, place, this.SystemNameLabelPlaceChanged);
+					break;
+				case MainForm.DummyDamagePart:
+					this.GameLogChoicesEdited(choices => choices.DamagePlace = place);
 					break;
 			}
 

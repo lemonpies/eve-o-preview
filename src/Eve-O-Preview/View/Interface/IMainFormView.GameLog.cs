@@ -24,7 +24,7 @@ namespace EveOPreview.View
 	}
 
 	// The game log settings as the settings window holds them (game-log design 4.1), on the Previews page's two tabs and its Custom log
-	// folder dialog: Status markers' switch, size and place and System name's switch (Tab 1), the 19 statuses in their priority order with
+	// folder dialog: Status markers' switch, size and place and System name's switch (Tab 1), the DPS meter's switch and place, the 19 statuses in their priority order with
 	// the two Bleed sliders, the two Pulse switches and the cap on simultaneous symbols (Tab 2), the folder; the cycle group mark is the last
 	// of the statuses, a symbol only
 	public sealed class GameLogChoices
@@ -34,6 +34,9 @@ namespace EveOPreview.View
 		// Where the status markers' row stands on a preview (GameLogIconPlace, else GameLogIconAnchor's)
 		public PartPlace IconPlace { get; set; }
 		public int IconSizePercent { get; set; }
+		// The DPS meter's switch and where its block stands on a preview (GameLogDamagePlace, else the top right)
+		public bool DamageMeter { get; set; }
+		public PartPlace DamagePlace { get; set; } = PartPlace.FromAnchor(EveOPreview.Configuration.Implementation.ThumbnailLimits.GameLogDamageAnchorDefault);
 		// Whether the row shows only the most urgent MaxSymbols of its symbols (GameLogLimitSimultaneousSymbols, unticked: all of them) and how many
 		// (GameLogMaxSimultaneousSymbols)
 		public bool LimitSymbols { get; set; }

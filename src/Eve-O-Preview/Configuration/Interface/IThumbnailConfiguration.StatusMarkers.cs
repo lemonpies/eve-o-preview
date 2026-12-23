@@ -67,5 +67,8 @@ namespace EveOPreview.Configuration
 		bool GameLogNosferatuBleed { get; set; }
 		Color? GameLogNosferatuSymbolColor { get; set; }
 		Color? GameLogNosferatuBleedColorChoice { get; set; }
+		// The damage meter: incoming and outgoing DPS on the previews, and where its block stands (null: the top right)
+		bool GameLogDamageMeterEnabled { get; set; }
+		PartPlace? GameLogDamagePlace { get; set; }
 	}
 }

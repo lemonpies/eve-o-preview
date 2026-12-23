@@ -8,7 +8,8 @@ namespace EveOPreview.Services.Implementation
 	// The rate divides the window's total by the time its volleys own. With n damage seconds from first to last, the cycle is
 	// (last - first) / (n - 1) and the time is that span and one cycle more, or the time since the first where that is longer: regular
 	// fire of any cycle reads exact from its second volley, and a late or last volley fades down. One volley alone has no cycle: its
-	// time is the time since it, at least ColdSeconds.
+	// time is the time since it, at least ColdSeconds. One volley left after earlier ones went from the window keeps the cycle they
+	// gave: its time is the time since it, at least that cycle, so a weapon slower than half the window doesn't jump up.
 	public sealed class GameLogDamageMeter
 	{
 		public const int Window = 30;
@@ -21,7 +22,7 @@ namespace EveOPreview.Services.Implementation
 		private readonly long[] _amounts = new long[Buckets];
 		// The newest second given
 		private long _head = long.MinValue;
-		// The cycle as last measured from two volleys or more, for the hide rule once the window holds only the last of them
+		// The cycle as last measured from two volleys or more, kept for when the window holds only the last of them
 		private double _cycle;
 
 		public void Add(long second, int amount)
@@ -94,7 +95,7 @@ namespace EveOPreview.Services.Implementation
 				return default;
 			}
 
-			double time = Math.Max(now - first, ColdSeconds);
+			double time = Math.Max(now - first, (this._cycle > 0) ? this._cycle : ColdSeconds);
 			if (volleys >= 2)
 			{
 				this._cycle = (double)(last - first) / (volleys - 1);

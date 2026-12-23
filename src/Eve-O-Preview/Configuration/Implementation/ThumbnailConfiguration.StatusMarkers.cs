@@ -161,6 +161,13 @@ namespace EveOPreview.Configuration.Implementation
 		[JsonProperty(Order = 2132, DefaultValueHandling = DefaultValueHandling.Ignore)]
 		public bool GameLogLimitSimultaneousSymbols { get; set; }
 
+		// The damage meter (Tab 2's first card), off until the player turns it on, and where its block stands on a preview (null: the top
+		// right, ThumbnailLimits.GameLogDamageAnchorDefault). Each key is written only off its default
+		[JsonProperty(Order = 2133, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(false)]
+		public bool GameLogDamageMeterEnabled { get; set; }
+		[JsonProperty(Order = 2134, NullValueHandling = NullValueHandling.Ignore)]
+		public PartPlace? GameLogDamagePlace { get; set; }
+
 		// The bleed's own switch a profile from before held (GameLogStatusBleed): read, never written. Off, every Bleed box loads unticked
 		// (ApplyRestrictions), and the profile is written without it
 		[JsonProperty("GameLogStatusBleed")]

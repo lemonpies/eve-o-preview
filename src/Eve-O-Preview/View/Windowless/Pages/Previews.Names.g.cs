@@ -129,6 +129,8 @@ namespace EveOPreview.View.Windowless.Pages
 			internal const string SlB7152342a21 = "sl@b7152342a2#1";
 			/// <summary>DropDown in page</summary>
 			internal const string CmbB7152342a2 = "cmb@b7152342a2";
+			/// <summary>CheckBox in page-1b-default-minimum-size-930-560-px-tab-2</summary>
+			internal const string DpsCk = "dps-ck";
 			/// <summary>Slider in page-1b-default-minimum-size-930-560-px-tab-2</summary>
 			internal const string SlEafcd7e727 = "sl@eafcd7e727";
 			/// <summary>Slider in page-1b-default-minimum-size-930-560-px-tab-2</summary>
@@ -185,14 +187,6 @@ namespace EveOPreview.View.Windowless.Pages
 			internal const string Ck18 = "ck#18";
 			/// <summary>ColorTile in page-1b-default-minimum-size-930-560-px-tab-2</summary>
 			internal const string Sw8 = "sw#8";
-			/// <summary>ListRow in page-1b-default-minimum-size-930-560-px-tab-2</summary>
-			internal const string StRowAlt3 = "st-row.alt#3";
-			/// <summary>CheckBox in page-1b-default-minimum-size-930-560-px-tab-2</summary>
-			internal const string Ck19 = "ck#19";
-			/// <summary>CheckBox in page-1b-default-minimum-size-930-560-px-tab-2</summary>
-			internal const string Ck20 = "ck#20";
-			/// <summary>ColorTile in page-1b-default-minimum-size-930-560-px-tab-2</summary>
-			internal const string Sw9 = "sw#9";
 			/// <summary>Button in dialog-dummy-preview</summary>
 			internal const string DlgX31afe56984 = "dlg-x@31afe56984";
 			/// <summary>Chip in dialog-dummy-preview</summary>
@@ -233,6 +227,14 @@ namespace EveOPreview.View.Windowless.Pages
 			internal const string TbDefaultEVELogsFolder = "tb:8488e310e1";
 			/// <summary>Button in dialog-custom-log-folder</summary>
 			internal const string BtnSmBrowse = "btn.sm:c1b20f5242";
+			/// <summary>ListRow in standin</summary>
+			internal const string StRowAlt3 = "st-row.alt#3";
+			/// <summary>CheckBox in standin</summary>
+			internal const string Ck19 = "ck#19";
+			/// <summary>CheckBox in standin</summary>
+			internal const string Ck20 = "ck#20";
+			/// <summary>ColorTile in standin</summary>
+			internal const string Sw9 = "sw#9";
 			/// <summary>ListRow in standin</summary>
 			internal const string StRow6 = "st-row#6";
 			/// <summary>CheckBox in standin</summary>

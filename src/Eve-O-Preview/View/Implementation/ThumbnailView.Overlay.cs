@@ -125,12 +125,12 @@ namespace EveOPreview.View
 			return (parts && visible) || (this._preventPreviews.Value && visible) || (this._placeholder && visible);
 		}
 
-		// The game log's components on the Previews page, Status markers and System name: while one of them is on the window
+		// The game log's components on the Previews page, Status markers, System name and DPS meter: while one of them is on the window
 		// is there, as it is with the character name on, so what the game log hands paints on a window that is already up and makes none.
 		// A status effect's glow is a window of its own beside it (ThumbnailView.Glow.cs), made only while a bleed is shown
 		private bool NeedsOverlayForGameLog()
 		{
-			return this._config.GameLogEnabled || this._config.GameLogSystemName;
+			return this._config.GameLogEnabled || this._config.GameLogSystemName || this._config.GameLogDamageMeterEnabled;
 		}
 
 		// The overlay window is taken away again when nothing needs it any more (the overlay, the labels and the highlight all off,
@@ -380,6 +380,12 @@ namespace EveOPreview.View
 			{
 				this.ShowIskCounter();
 			}
+
+			// The DPS meter's own box, place and size, edited since the game log last handed its texts
+			if ((this._hubDamage.Incoming.Length > 0) || (this._hubDamage.Outgoing.Length > 0))
+			{
+				this.ShowDamageTexts();
+			}
 		}
 
 		private void ShowSystemName()
@@ -477,9 +483,21 @@ namespace EveOPreview.View
 			this.SetIskCounter(text);
 		}
 
-		// The overlay draws no damage meter yet
+		// The game log hands the texts only when they change, so they are painted as they arrive
 		void IGameLogPreview.ShowDamage(string incoming, string outgoing)
 		{
+			this._hubDamage = (incoming ?? string.Empty, outgoing ?? string.Empty);
+			this.ShowDamageTexts();
+			this.PaintGameLogNews();
+		}
+
+		private (string Incoming, string Outgoing) _hubDamage = (string.Empty, string.Empty);
+
+		private void ShowDamageTexts()
+		{
+			bool on = this._config.GameLogDamageMeterEnabled;
+			this._overlay.SetDamageStyle(ThumbnailConfiguration.PlaceOf(this._config.GameLogDamagePlace, ThumbnailLimits.GameLogDamageAnchorDefault));
+			this._overlay.SetDamageText(on ? this._hubDamage.Incoming : string.Empty, on ? this._hubDamage.Outgoing : string.Empty);
 		}
 	}
 }

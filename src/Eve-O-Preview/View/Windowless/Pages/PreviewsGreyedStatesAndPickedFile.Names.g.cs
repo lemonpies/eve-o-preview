@@ -33,6 +33,8 @@ namespace EveOPreview.View.Windowless.Pages
 			internal const string Tabstrip = "tabstrip";
 			/// <summary>Button in page</summary>
 			internal const string TabDummy = "tab-dummy";
+			/// <summary>CheckBox in page</summary>
+			internal const string DpsCk = "dps-ck";
 			/// <summary>Slider in page</summary>
 			internal const string SlEafcd7e727 = "sl@eafcd7e727";
 			/// <summary>Slider in page</summary>
@@ -119,13 +121,13 @@ namespace EveOPreview.View.Windowless.Pages
 			internal const string Ck18 = "ck#18";
 			/// <summary>ColorTile in page</summary>
 			internal const string Sw8 = "sw#8";
-			/// <summary>ListRow in page</summary>
+			/// <summary>ListRow in standin</summary>
 			internal const string StRowAlt4 = "st-row.alt#4";
-			/// <summary>CheckBox in page</summary>
+			/// <summary>CheckBox in standin</summary>
 			internal const string Ck19 = "ck#19";
-			/// <summary>CheckBox in page</summary>
+			/// <summary>CheckBox in standin</summary>
 			internal const string Ck20 = "ck#20";
-			/// <summary>ColorTile in page</summary>
+			/// <summary>ColorTile in standin</summary>
 			internal const string Sw9 = "sw#9";
 			/// <summary>ListRow in standin</summary>
 			internal const string StRow5 = "st-row#5";

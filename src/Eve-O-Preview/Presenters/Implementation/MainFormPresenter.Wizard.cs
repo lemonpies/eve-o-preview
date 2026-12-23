@@ -244,12 +244,13 @@ namespace EveOPreview.Presenters
 			this.SaveApplicationSettings();
 		}
 
-		// The refusal raised, by Step 1's tick or by an imported configuration's answer: the active profile's Status markers, System name
+		// The refusal raised, by Step 1's tick or by an imported configuration's answer: the active profile's Status markers, System name, DPS meter
 		// and Dotlan button go off, the Dotlan hotkeys with them, and their cards show it. The caller saves the profile
 		private void SwitchGameLogFeaturesOff()
 		{
 			this._configuration.GameLogEnabled = false;
 			this._configuration.GameLogSystemName = false;
+			this._configuration.GameLogDamageMeterEnabled = false;
 			this._configuration.DotlanButtonEnabled = false;
 			// The Dotlan button off takes its hotkeys with it
 			this.SyncDotlanHotkeys();
