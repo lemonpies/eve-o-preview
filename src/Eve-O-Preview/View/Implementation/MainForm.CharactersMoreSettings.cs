@@ -138,14 +138,61 @@ namespace EveOPreview.View
 			{
 				HashSet<int> open = new HashSet<int>(Enumerable.Range(0, CharactersMoreSettingsWindowWindow.SectionRows.Length).Where(i => this._moreSettings.Section(i)?.Open == true));
 				float scrolled = this._moreSettings.Body?.ScrollOffset ?? 0f;
+				(string Name, int Section, string Typed) focused = this.TakeMoreSettingsFocus();
 				this.HostMoreSettings(row, open);
-				// the new body stays where the player had scrolled it
+				// the keyboard stays on its control, and the new body where the player had scrolled it
 				this._moreSettings.Canvas.FlushLayout();
+				this.GiveMoreSettingsFocus(focused);
 				this._moreSettings.Body?.ScrollTo(scrolled);
 				return;
 			}
 
 			this._moreSettings.Show(settings);
+		}
+
+		// The window's focused control before its body is made again: its name, the section it stands in (-1: none) and a number half typed
+		// in it, which its box gives back here so that leaving the old body takes nothing
+		private (string Name, int Section, string Typed) TakeMoreSettingsFocus()
+		{
+			Element focused = this._moreSettings.Canvas.FocusedElement;
+			int section = -1;
+			for (Element walk = focused; walk != null && section < 0; walk = walk.Parent)
+			{
+				section = Enumerable.Range(0, CharactersMoreSettingsWindowWindow.SectionRows.Length)
+					.Where(i => ReferenceEquals(this._moreSettings.Section(i), walk)).DefaultIfEmpty(-1).First();
+			}
+
+			string typed = null;
+			if (focused is NumberBoxElement box && box.TextValue != box.Value)
+			{
+				typed = box.TextValue;
+				box.TextValue = box.Value;
+			}
+
+			return (focused?.Name, section, typed);
+		}
+
+		// The same control of the new body takes the keyboard again, with what was typed in it; one that is gone or greyed leaves it to
+		// its section
+		private void GiveMoreSettingsFocus((string Name, int Section, string Typed) was)
+		{
+			if (was.Name == null)
+			{
+				return;
+			}
+
+			Canvas canvas = this._moreSettings.Canvas;
+			Element again = canvas.Find(was.Name);
+			if (again == null || !again.Focusable || !again.IsLive)
+			{
+				again = was.Section < 0 ? null : this._moreSettings.Section(was.Section);
+			}
+
+			canvas.FocusElement(again);
+			if (was.Typed != null && again is NumberBoxElement box && box.Name == was.Name)
+			{
+				box.TextValue = was.Typed;
+			}
 		}
 
 		public void CloseCharacterOther(string title)

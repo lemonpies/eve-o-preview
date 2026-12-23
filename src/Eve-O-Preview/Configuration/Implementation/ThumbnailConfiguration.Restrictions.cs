@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.IO;
 using System.Linq;
 using System.Reflection;
 using EveOPreview.Services;
@@ -192,16 +193,41 @@ namespace EveOPreview.Configuration.Implementation
 				&& RecycleBin.IsOnFixedDrive(path);
 		}
 
-		// Every load and import: no other path to an image stays. A character's empty text (the colour with no image) does
+		// Whether a path leads to another host or a device: a UNC, \\?\, \\.\ or \??\ path, or a drive letter mapped to a share
+		internal static bool IsNetworkImagePath(string path)
+		{
+			return ThumbnailConfiguration.IsNetworkImagePath(path, drive => new DriveInfo(drive).DriveType);
+		}
+
+		internal static bool IsNetworkImagePath(string path, Func<string, DriveType> driveTypeOf)
+		{
+			string trimmed = path?.TrimStart() ?? string.Empty;
+			if (trimmed.Length < 2)
+			{
+				return false;
+			}
+
+			if (((trimmed[0] == '\\') || (trimmed[0] == '/')) && ((trimmed[1] == '\\') || (trimmed[1] == '/')))
+			{
+				return true;
+			}
+
+			return trimmed.StartsWith(@"\??\", StringComparison.Ordinal)
+				|| (char.IsAsciiLetter(trimmed[0]) && (trimmed[1] == ':') && (driveTypeOf(trimmed.Substring(0, 1)) == DriveType.Network));
+		}
+
+		// Every load and import: no path to an image on another host or a device stays. One on a drive that is not there now does: an
+		// unplugged drive must not cost the player the path, and the preview opens none but a fixed drive's (IsLocalImagePath). A
+		// character's empty text (the colour with no image) stays too
 		private void DropForeignImagePaths()
 		{
-			if (!string.IsNullOrWhiteSpace(this.PreventPreviewImage) && !ThumbnailConfiguration.IsLocalImagePath(this.PreventPreviewImage))
+			if (ThumbnailConfiguration.IsNetworkImagePath(this.PreventPreviewImage))
 			{
 				this.PreventPreviewImage = string.Empty;
 			}
 
 			foreach (string title in this.PerClientPreventPreviewImage
-				.Where(image => !string.IsNullOrWhiteSpace(image.Value) && !ThumbnailConfiguration.IsLocalImagePath(image.Value))
+				.Where(image => ThumbnailConfiguration.IsNetworkImagePath(image.Value))
 				.Select(image => image.Key).ToList())
 			{
 				this.PerClientPreventPreviewImage.Remove(title);

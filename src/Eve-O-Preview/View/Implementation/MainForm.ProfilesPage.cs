@@ -115,10 +115,11 @@ namespace EveOPreview.View
 			this.ShowProfiles();
 		}
 
-		// The key the presenter kept for a profile (a key it refused): the key box and the list show it again
+		// The key the presenter kept for a profile (a key it refused): the key box and the list show it again. The presenter also hands it at
+		// each selection: the key already shown fills nothing again, so a double click's second click finds the row the first one hit
 		public void SetProfileHotkey(string profileName, Keys hotkey)
 		{
-			if (string.IsNullOrEmpty(profileName))
+			if (string.IsNullOrEmpty(profileName) || (this._profileHotkeys.TryGetValue(profileName, out Keys shown) ? shown : Keys.None) == hotkey)
 			{
 				return;
 			}
@@ -390,7 +391,8 @@ namespace EveOPreview.View
 		}
 
 		// The canvas of the item shown in front: a drawn page's on its item (General, Profiles, Intel, About), the shell record's on every other. A keyboard
-		// focus in a canvas left goes to the side menu of the one shown, so the menu's keys go on working. The Profiles page opens with nothing
+		// focus in a canvas left goes to the one shown (Canvas.TakeKeyboardFrom: the side menu, so the menu's keys go on working, or the other
+		// tab's strip). The Profiles page opens with nothing
 		// selected (B2); the Intel page left takes its refusal lines and its slots away (MainForm.LeaveIntelPage)
 		private void ShowItemCanvas()
 		{
@@ -413,7 +415,7 @@ namespace EveOPreview.View
 			bool leavingCharacters = shown != this._charactersCanvas && this._charactersCanvas.Visible;
 			bool leavingPreviews = shown != this._previewsSettingsCanvas && shown != this._previewsMarkersCanvas
 				&& (this._previewsSettingsCanvas.Visible || this._previewsMarkersCanvas.Visible);
-			bool focused = this.WindowCanvases.Any(canvas => canvas != shown && canvas.ContainsFocus);
+			Canvas focused = this.WindowCanvases.FirstOrDefault(canvas => canvas != shown && canvas.ContainsFocus);
 			shown.Visible = true;
 			foreach (Canvas left in this.WindowCanvases.Where(canvas => canvas != shown))
 			{
@@ -450,10 +452,10 @@ namespace EveOPreview.View
 				this.TellIntelSlots();
 			}
 
-			if (focused)
+			if (focused != null)
 			{
 				shown.Focus();
-				shown.FocusElement(this.ShownShell.Menu);
+				shown.TakeKeyboardFrom(focused, this.ShownShell.Menu);
 			}
 		}
 

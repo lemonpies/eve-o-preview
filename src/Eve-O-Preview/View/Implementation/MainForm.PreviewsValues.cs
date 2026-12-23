@@ -416,7 +416,8 @@ namespace EveOPreview.View
 		}
 
 		// The file picker of an overwrite's image (the Previews page's, and the Characters page's for a character), starting at the file:
-		// the file chosen, or null when the picker was cancelled
+		// the file chosen, or null when the picker was cancelled or the file is on another host or a device (a load drops such a path,
+		// and no preview opens it)
 		internal string AskPreventPreviewImage(System.Windows.Forms.Control owner, string current)
 		{
 			string picked;
@@ -441,7 +442,7 @@ namespace EveOPreview.View
 				}
 			}
 
-			return string.IsNullOrEmpty(picked) ? null : picked;
+			return string.IsNullOrEmpty(picked) || Configuration.Implementation.ThumbnailConfiguration.IsNetworkImagePath(picked) ? null : picked;
 		}
 
 		public Action<string, string> CharacterPreventPreviewImageChanged { get; set; }

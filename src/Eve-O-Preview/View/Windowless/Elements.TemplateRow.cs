@@ -328,30 +328,24 @@ namespace EveOPreview.View.Windowless
 			return index < 0 ? null : this._list.Rows[index];
 		}
 
-		/// <summary>Sets the items: one row each, made by the page, in this order; the row selected before stays selected where its key is still there.</summary>
+		/// <summary>
+		/// Sets the items: one row each, made by the page, in this order; the row selected before stays selected where its key is still there,
+		/// and the list stays scrolled where the player left it (ListBoxElement.Refill)
+		/// </summary>
 		public void SetItems(IEnumerable<string> keys)
 		{
 			string selected = this.SelectedKey;
-			foreach (ListRowElement row in this._list.Rows)
-			{
-				this._list.Remove(row);
-			}
-
 			this._keys.Clear();
-			foreach (string key in keys)
+			this._keys.AddRange(keys);
+			List<ListRowElement> rows = new List<ListRowElement>(this._keys.Count);
+			foreach (string key in this._keys)
 			{
 				ListRowElement row = this._make(key);
-				row.Alternate = this._shaded(this._keys.Count);
-				this._keys.Add(key);
-				this._list.Add(row);
+				row.Alternate = this._shaded(rows.Count);
+				rows.Add(row);
 			}
 
-			this._list.LayoutRows();
-			int index = selected == null ? -1 : this._keys.IndexOf(selected);
-			if (index != this._list.SelectedIndex)
-			{
-				this._list.SelectedIndex = index;
-			}
+			this._list.Refill(rows, selected == null ? -1 : this._keys.IndexOf(selected));
 		}
 	}
 }

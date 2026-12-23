@@ -232,8 +232,11 @@ namespace EveOPreview.View.Windowless
 
 		private FontRole Font => this.Bold ? FontRole.BodyBold : FontRole.Body;
 
-		// 00 4760, 4767: the outer ring round the radio and its label, square (03's .rb03.foc-out); 07's cards draw theirs on the card (page layout)
-		internal override (RectangleF Bounds, float Radius)? FocusTarget => this.Style == RadioStyle.Plain ? (this.Bounds, 0f) : null;
+		// 00 4760, 4767: the outer ring round the radio and its label, square (03's .rb03.foc-out); 07's choice card takes it round the card
+		internal override (RectangleF Bounds, float Radius)? FocusTarget =>
+			this.Style == RadioStyle.Card && this.Parent is BoxElement card ? (card.Bounds, card.Radius) : (this.Bounds, 0f);
+
+		internal override RectangleF RepaintBounds => this.FocusTarget.Value.Bounds;
 
 		/// <summary>The circle's bounds in logical px: centred on the row (Plain) or 1 px below the label's top (Card).</summary>
 		public RectangleF CircleBounds

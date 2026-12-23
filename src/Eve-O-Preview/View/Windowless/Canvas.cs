@@ -401,7 +401,7 @@ namespace EveOPreview.View.Windowless
 			// at once (performance review M1, batch-2 review finding 1)
 			if (this.OnScreen && !this._layoutDue)
 			{
-				this.Invalidate(Rectangle.Inflate(this.ToDevice(element.Bounds), this.PaintMargin, this.PaintMargin));
+				this.Invalidate(Rectangle.Inflate(this.ToDevice(element.RepaintBounds), this.PaintMargin, this.PaintMargin));
 			}
 		}
 

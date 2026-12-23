@@ -101,10 +101,19 @@ namespace EveOPreview.Presenters
 		}
 
 		// After an edit of the window: the difference count of the Advanced hint, the save, what the live previews need, and
-		// the rows again (the window is filled from them)
-		private async Task FinishCharacterDetailEdit(bool refreshPreviews, bool applySize)
+		// the rows again (the window is filled from them). saveAtRest: a number box's steps, written once they rest, as a slider's
+		// are; the push still comes at once, as it fills the other size box while the ratio is locked
+		private async Task FinishCharacterDetailEdit(bool refreshPreviews, bool applySize, bool saveAtRest = false)
 		{
-			await this._mediator.Send(new SaveConfiguration());
+			if (saveAtRest)
+			{
+				this.ScheduleCoalescedConfigurationSave();
+			}
+			else
+			{
+				await this._mediator.Send(new SaveConfiguration());
+			}
+
 			if (refreshPreviews)
 			{
 				await this._mediator.Publish(new ThumbnailFrameSettingsUpdated());
@@ -190,7 +199,7 @@ namespace EveOPreview.Presenters
 			}
 
 			SetEntry(this._configuration.PerClientThumbnailSize ??= new Dictionary<string, Size>(), title, size);
-			await this.FinishCharacterDetailEdit(false, true);
+			await this.FinishCharacterDetailEdit(false, true, true);
 		}
 
 		private async void SaveCharacterZoomAnchor(string title, ViewZoomAnchor? anchor)
@@ -202,7 +211,7 @@ namespace EveOPreview.Presenters
 
 			ZoomAnchor? converted = anchor.HasValue ? ViewZoomAnchorConverter.Convert(anchor.Value) : (ZoomAnchor?)null;
 			SetEntry(this._configuration.PerClientZoomAnchor ??= new Dictionary<string, ZoomAnchor>(), title, converted);
-			await this.FinishCharacterDetailEdit(false, false);
+			await this.FinishCharacterDetailEdit(false, false, true);
 		}
 
 		// null removes the entry. A mask with no core in it is not a mask (CoreAffinityMask reads it as every core, and the switching

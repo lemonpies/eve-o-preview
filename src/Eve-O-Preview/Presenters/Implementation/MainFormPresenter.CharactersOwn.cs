@@ -78,7 +78,7 @@ namespace EveOPreview.Presenters
 
 			int? value = factor.HasValue ? Math.Clamp(factor.Value, ThumbnailLimits.ZoomFactorMin, ThumbnailLimits.ZoomFactorMax) : (int?)null;
 			SetEntry(this._configuration.PerClientZoomFactor, title, value);
-			await this.FinishCharacterDetailEdit(false, false);
+			await this.FinishCharacterDetailEdit(false, false, true);
 		}
 
 		private async void SaveCharacterHideLabel(string title, bool hidden)
