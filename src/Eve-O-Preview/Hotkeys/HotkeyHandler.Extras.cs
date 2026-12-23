@@ -4,7 +4,15 @@ using System.Windows.Forms;
 
 namespace EveOPreview.UI.Hotkeys
 {
-	// The extra registrations: with TakeHeldModifiers on, a switching hotkey is also registered under the combinations that hold
+	// Which of the two held-modifier switches gives a hotkey the extra combinations; None never takes any
+	enum SwitchKeyKind
+	{
+		None,
+		CycleGroup,
+		Character
+	}
+
+	// The extra registrations: with TakeHeldModifiers on for its kind, a switching hotkey is also registered under the combinations that hold
 	// modifiers it doesn't name (HeldModifierRule), so it works while Ctrl, Shift or Alt is held. No input is sent. An extra
 	// registration follows its owner's hold, and one another application holds is logged and retried, without a tray notice: the
 	// player's own key works
@@ -25,20 +33,25 @@ namespace EveOPreview.UI.Hotkeys
 
 		private static readonly Dictionary<Keys, ExtraRegistration> _extras = new Dictionary<Keys, ExtraRegistration>();
 		private static HashSet<Keys> _reserved = new HashSet<Keys>();
-		private static bool _takeHeldModifiers;
+		private static bool _cycleGroupsTakeHeldModifiers;
+		private static bool _charactersTakeHeldModifiers;
 		private static int _batchDepth;
 
 		// A cycle group's key or a character's own hotkey: the only hotkeys that take extra combinations
-		public bool IsSwitchKey { get; init; }
+		internal SwitchKeyKind SwitchKind { get; init; }
 
 		// For MouseHotkeyHook: a mouse hotkey has no registrations, the hook applies the rule to each event
-		internal bool TakesHeldModifiers => this.IsSwitchKey && HotkeyHandler._takeHeldModifiers;
+		internal bool TakesHeldModifiers => ((this.SwitchKind == SwitchKeyKind.CycleGroup) && HotkeyHandler._cycleGroupsTakeHeldModifiers)
+			|| ((this.SwitchKind == SwitchKeyKind.Character) && HotkeyHandler._charactersTakeHeldModifiers);
+
+		private static bool AnyKindTakesHeldModifiers => HotkeyHandler._cycleGroupsTakeHeldModifiers || HotkeyHandler._charactersTakeHeldModifiers;
 
 		internal static IReadOnlySet<Keys> ReservedCombinations => HotkeyHandler._reserved;
 
-		public static void TakeHeldModifiers(bool on)
+		public static void TakeHeldModifiers(bool forCycleGroups, bool forCharacters)
 		{
-			HotkeyHandler._takeHeldModifiers = on;
+			HotkeyHandler._cycleGroupsTakeHeldModifiers = forCycleGroups;
+			HotkeyHandler._charactersTakeHeldModifiers = forCharacters;
 			HotkeyHandler.ReconcileExtras();
 			MouseHotkeyHook.Refresh();
 		}
@@ -66,7 +79,7 @@ namespace EveOPreview.UI.Hotkeys
 		// Brings the extra registrations in line with the registered hotkeys, the setting and the hold
 		public static void ReconcileExtras()
 		{
-			if ((HotkeyHandler._batchDepth > 0) || (!HotkeyHandler._takeHeldModifiers && (HotkeyHandler._extras.Count == 0)))
+			if ((HotkeyHandler._batchDepth > 0) || (!HotkeyHandler.AnyKindTakesHeldModifiers && (HotkeyHandler._extras.Count == 0)))
 			{
 				return;
 			}
@@ -102,20 +115,21 @@ namespace EveOPreview.UI.Hotkeys
 		{
 			HotkeyHandler._extras.Clear();
 			HotkeyHandler._reserved = new HashSet<Keys>();
-			HotkeyHandler._takeHeldModifiers = false;
+			HotkeyHandler._cycleGroupsTakeHeldModifiers = false;
+			HotkeyHandler._charactersTakeHeldModifiers = false;
 			HotkeyHandler._batchDepth = 0;
 		}
 
 		private static Dictionary<Keys, HotkeyHandler> WantedExtras()
 		{
 			Dictionary<Keys, HotkeyHandler> wanted = new Dictionary<Keys, HotkeyHandler>();
-			if (!HotkeyHandler._takeHeldModifiers)
+			if (!HotkeyHandler.AnyKindTakesHeldModifiers)
 			{
 				return wanted;
 			}
 
 			List<HotkeyHandler> keyboard = HotkeyHandler._registered.Where(handler => !handler.IsMouse).ToList();
-			foreach (Keys keyCode in keyboard.Where(handler => handler.IsSwitchKey).Select(handler => handler.KeyCode & Keys.KeyCode).Distinct())
+			foreach (Keys keyCode in keyboard.Where(handler => handler.TakesHeldModifiers).Select(handler => handler.KeyCode & Keys.KeyCode).Distinct())
 			{
 				for (int bits = 0; bits < 8; bits++)
 				{
@@ -229,7 +243,7 @@ namespace EveOPreview.UI.Hotkeys
 		private static HotkeyHandler ExtraOwnerOfRetiredPress(Message message)
 		{
 			int id = message.WParam.ToInt32();
-			if (!HotkeyHandler._takeHeldModifiers || (id < 0) || HotkeyHandler.IsIdInUse(id))
+			if (!HotkeyHandler.AnyKindTakesHeldModifiers || (id < 0) || HotkeyHandler.IsIdInUse(id))
 			{
 				return null;
 			}

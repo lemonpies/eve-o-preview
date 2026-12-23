@@ -73,6 +73,8 @@ namespace EveOPreview.View.Windowless.Pages
 			internal const string Ck6 = "ck#6";
 			/// <summary>CheckBox in page</summary>
 			internal const string Ck7 = "ck#7";
+			/// <summary>CheckBox in page</summary>
+			internal const string Ck8 = "ck#8";
 			/// <summary>Button in page</summary>
 			internal const string BtnLoginScreens = "btn:862252ed48";
 			/// <summary>Button in dialog-login-screens</summary>
