@@ -110,6 +110,12 @@ namespace EveOPreview.View.Windowless.Pages
 
 		private readonly ButtonElement _customLogFolderButton;
 
+		private readonly CheckBoxElement _damageMeterCheckBox;
+
+		private readonly ColorTileElement _damageInColorColorTile;
+
+		private readonly ColorTileElement _damageOutColorColorTile;
+
 		private readonly CheckBoxElement _activeClientCheckBox;
 
 		private readonly ColorTileElement _activeColorColorTile;
@@ -176,6 +182,9 @@ namespace EveOPreview.View.Windowless.Pages
 			this._statusMarkersCheckBox = this.Find<CheckBoxElement>("ck#14");
 			this._markersSizeSlider = this.Find<SliderElement>("sl@f1dc927c9e");
 			this._customLogFolderButton = this.Find<ButtonElement>("btn:c3c9225b03");
+			this._damageMeterCheckBox = this.Find<CheckBoxElement>("dps-ck");
+			this._damageInColorColorTile = this.Find<ColorTileElement>("dps-in-color");
+			this._damageOutColorColorTile = this.Find<ColorTileElement>("dps-out-color");
 			this._activeClientCheckBox = this.Find<CheckBoxElement>("ck@1d0c8304ba");
 			this._activeColorColorTile = this.Find<ColorTileElement>("sw@1d0c8304ba");
 			this._activeSizeSlider = this.Find<SliderElement>("sl@b7152342a2#1");
@@ -226,6 +235,9 @@ namespace EveOPreview.View.Windowless.Pages
 			this._statusMarkersCheckBox.CheckedChanged += (sender, e) => this.Raise(() => this.StatusMarkersChanged?.Invoke(this._statusMarkersCheckBox.Checked));
 			this._markersSizeSlider.PositionChanged += (sender, e) => this.Raise(() => this.MarkersSizeChanged?.Invoke(this._markersSizeSlider.Position));
 			this._customLogFolderButton.Clicked += (sender, e) => this.Raise(() => this.CustomLogFolderClicked?.Invoke());
+			this._damageMeterCheckBox.CheckedChanged += (sender, e) => this.Raise(() => this.DamageMeterChanged?.Invoke(this._damageMeterCheckBox.Checked));
+			this._damageInColorColorTile.Clicked += (sender, e) => this.Raise(() => this.DamageInColorClicked?.Invoke());
+			this._damageOutColorColorTile.Clicked += (sender, e) => this.Raise(() => this.DamageOutColorClicked?.Invoke());
 			this._activeClientCheckBox.CheckedChanged += (sender, e) => this.Raise(() => this.ActiveClientChanged?.Invoke(this._activeClientCheckBox.Checked));
 			this._activeColorColorTile.Clicked += (sender, e) => this.Raise(() => this.ActiveColorClicked?.Invoke());
 			this._activeSizeSlider.PositionChanged += (sender, e) => this.Raise(() => this.ActiveSizeChanged?.Invoke(this._activeSizeSlider.Position));
@@ -379,6 +391,15 @@ namespace EveOPreview.View.Windowless.Pages
 
 		/// <summary>btn:c3c9225b03 clicked.</summary>
 		internal Action CustomLogFolderClicked { get; set; }
+
+		/// <summary>dps-ck its value changed by the user.</summary>
+		internal Action<bool> DamageMeterChanged { get; set; }
+
+		/// <summary>dps-in-color clicked.</summary>
+		internal Action DamageInColorClicked { get; set; }
+
+		/// <summary>dps-out-color clicked.</summary>
+		internal Action DamageOutColorClicked { get; set; }
 
 		/// <summary>ck@1d0c8304ba its value changed by the user.</summary>
 		internal Action<bool> ActiveClientChanged { get; set; }

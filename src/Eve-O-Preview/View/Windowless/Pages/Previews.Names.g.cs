@@ -122,6 +122,12 @@ namespace EveOPreview.View.Windowless.Pages
 			/// <summary>Button in page</summary>
 			internal const string BtnCustomLogFolder = "btn:c3c9225b03";
 			/// <summary>CheckBox in page</summary>
+			internal const string DpsCk = "dps-ck";
+			/// <summary>ColorTile in page</summary>
+			internal const string DpsInColor = "dps-in-color";
+			/// <summary>ColorTile in page</summary>
+			internal const string DpsOutColor = "dps-out-color";
+			/// <summary>CheckBox in page</summary>
 			internal const string Ck1d0c8304ba = "ck@1d0c8304ba";
 			/// <summary>ColorTile in page</summary>
 			internal const string Sw1d0c8304ba = "sw@1d0c8304ba";
@@ -129,16 +135,14 @@ namespace EveOPreview.View.Windowless.Pages
 			internal const string SlB7152342a21 = "sl@b7152342a2#1";
 			/// <summary>DropDown in page</summary>
 			internal const string CmbB7152342a2 = "cmb@b7152342a2";
-			/// <summary>CheckBox in page-1b-default-minimum-size-930-560-px-tab-2</summary>
-			internal const string DpsCk = "dps-ck";
+			/// <summary>Segmented in page-1b-default-minimum-size-930-560-px-tab-2</summary>
+			internal const string Seg0 = "seg#0";
 			/// <summary>Slider in page-1b-default-minimum-size-930-560-px-tab-2</summary>
 			internal const string SlEafcd7e727 = "sl@eafcd7e727";
 			/// <summary>Slider in page-1b-default-minimum-size-930-560-px-tab-2</summary>
 			internal const string Sl5d10d3f421 = "sl@5d10d3f421";
-			/// <summary>Toggle in page-1b-default-minimum-size-930-560-px-tab-2</summary>
-			internal const string TglWrap0 = "tgl-wrap#0";
-			/// <summary>Toggle in page-1b-default-minimum-size-930-560-px-tab-2</summary>
-			internal const string TglWrap1 = "tgl-wrap#1";
+			/// <summary>Segmented in page-1b-default-minimum-size-930-560-px-tab-2</summary>
+			internal const string Seg1 = "seg#1";
 			/// <summary>NumberBox in page-1b-default-minimum-size-930-560-px-tab-2</summary>
 			internal const string Num = "num";
 			/// <summary>ListBox in page-1b-default-minimum-size-930-560-px-tab-2</summary>
@@ -187,6 +191,14 @@ namespace EveOPreview.View.Windowless.Pages
 			internal const string Ck18 = "ck#18";
 			/// <summary>ColorTile in page-1b-default-minimum-size-930-560-px-tab-2</summary>
 			internal const string Sw8 = "sw#8";
+			/// <summary>ListRow in page-1b-default-minimum-size-930-560-px-tab-2</summary>
+			internal const string StRowAlt3 = "st-row.alt#3";
+			/// <summary>CheckBox in page-1b-default-minimum-size-930-560-px-tab-2</summary>
+			internal const string Ck19 = "ck#19";
+			/// <summary>CheckBox in page-1b-default-minimum-size-930-560-px-tab-2</summary>
+			internal const string Ck20 = "ck#20";
+			/// <summary>ColorTile in page-1b-default-minimum-size-930-560-px-tab-2</summary>
+			internal const string Sw9 = "sw#9";
 			/// <summary>Button in dialog-dummy-preview</summary>
 			internal const string DlgX31afe56984 = "dlg-x@31afe56984";
 			/// <summary>Chip in dialog-dummy-preview</summary>
@@ -227,14 +239,6 @@ namespace EveOPreview.View.Windowless.Pages
 			internal const string TbDefaultEVELogsFolder = "tb:8488e310e1";
 			/// <summary>Button in dialog-custom-log-folder</summary>
 			internal const string BtnSmBrowse = "btn.sm:c1b20f5242";
-			/// <summary>ListRow in standin</summary>
-			internal const string StRowAlt3 = "st-row.alt#3";
-			/// <summary>CheckBox in standin</summary>
-			internal const string Ck19 = "ck#19";
-			/// <summary>CheckBox in standin</summary>
-			internal const string Ck20 = "ck#20";
-			/// <summary>ColorTile in standin</summary>
-			internal const string Sw9 = "sw#9";
 			/// <summary>ListRow in standin</summary>
 			internal const string StRow6 = "st-row#6";
 			/// <summary>CheckBox in standin</summary>
@@ -305,10 +309,6 @@ namespace EveOPreview.View.Windowless.Pages
 			internal const string BtnMv0 = "btn.mv#0";
 			/// <summary>Button in specimen</summary>
 			internal const string BtnMv1 = "btn.mv#1";
-			/// <summary>Toggle in specimen</summary>
-			internal const string TglWrapB9849c65f20 = "tgl-wrap@b9849c65f2#0";
-			/// <summary>Toggle in specimen</summary>
-			internal const string TglWrap27f56bc4fa0 = "tgl-wrap@27f56bc4fa#0";
 			/// <summary>TextField in specimen</summary>
 			internal const string Tb0 = "tb#0";
 			/// <summary>TextField in specimen</summary>
@@ -339,10 +339,10 @@ namespace EveOPreview.View.Windowless.Pages
 			internal const string BtnMv2 = "btn.mv#2";
 			/// <summary>Button in specimen</summary>
 			internal const string BtnMv3 = "btn.mv#3";
-			/// <summary>Toggle in specimen</summary>
-			internal const string TglWrapB9849c65f21 = "tgl-wrap@b9849c65f2#1";
-			/// <summary>Toggle in specimen</summary>
-			internal const string TglWrap27f56bc4fa1 = "tgl-wrap@27f56bc4fa#1";
+			/// <summary>Segmented in specimen</summary>
+			internal const string Seg2 = "seg#2";
+			/// <summary>Segmented in specimen</summary>
+			internal const string Seg3 = "seg#3";
 			/// <summary>TextField in specimen</summary>
 			internal const string Tb1 = "tb#1";
 			/// <summary>TextField in specimen</summary>

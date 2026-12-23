@@ -142,7 +142,7 @@ namespace EveOPreview.View
 			}
 		}
 
-		// An active (not ending) symbol pulses while the style's Pulse symbol is on; the cycle group mark never does
+		// An active (not ending) symbol pulses while the style's symbols are Pulsing; the cycle group mark never does
 		private bool HasPulsingIconSlots
 		{
 			get

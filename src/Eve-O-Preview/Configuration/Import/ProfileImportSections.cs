@@ -141,6 +141,8 @@ namespace EveOPreview.Configuration.Import
 				{ "GameLogIconSizePercent", ProfileImportSection.ColorsAndOverlay },
 				{ "GameLogDamageMeterEnabled", ProfileImportSection.ColorsAndOverlay },
 				{ "GameLogDamagePlace", ProfileImportSection.ColorsAndOverlay },
+				{ "GameLogDamageIncomingColor", ProfileImportSection.ColorsAndOverlay },
+				{ "GameLogDamageOutgoingColor", ProfileImportSection.ColorsAndOverlay },
 				{ "GameLogLimitSimultaneousSymbols", ProfileImportSection.ColorsAndOverlay },
 				{ "GameLogMaxSimultaneousSymbols", ProfileImportSection.ColorsAndOverlay },
 				{ "GameLogWarpScramble", ProfileImportSection.ColorsAndOverlay },

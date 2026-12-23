@@ -609,7 +609,11 @@ namespace EveOPreview.View.Windowless
 
 					return box;
 				case nameof(ElementKind.Segmented):
-					return new SegmentedElement(data.Name, PageFromData.Parts(data, texts, language), Enum.TryParse(data.Style, out SegmentedStyle seg) ? seg : SegmentedStyle.Fill);
+					// Drawn disabled (02's Static | Pulsing bars with Status markers off): built disabled, in the greyed bar's look
+					return new SegmentedElement(data.Name, PageFromData.Parts(data, texts, language), Enum.TryParse(data.Style, out SegmentedStyle seg) ? seg : SegmentedStyle.Fill)
+					{
+						Enabled = data.State != nameof(ElementStates.Disabled),
+					};
 				case nameof(ElementKind.TabStrip):
 					return new TabStripElement(data.Name, PageFromData.Tabs(data, texts, language), Enum.TryParse(data.Style, out TabStyle tab) ? tab : TabStyle.Raised);
 				case nameof(ElementKind.Chip):

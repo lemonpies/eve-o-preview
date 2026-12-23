@@ -156,6 +156,8 @@ namespace EveOPreview.Configuration.Implementation
 			this.GameLogRattingIdle = false;
 			this.GameLogDamageMeterEnabled = false;
 			this.GameLogDamagePlace = null;
+			this.GameLogDamageIncomingColor = null;
+			this.GameLogDamageOutgoingColor = null;
 			this.GameLogIconAnchor = ThumbnailLimits.GameLogIconAnchorDefault;
 			this.GameLogIconSizePercent = ThumbnailLimits.GameLogIconSizePercentDefault;
 			this.GameLogLimitSimultaneousSymbols = false;

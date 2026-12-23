@@ -97,6 +97,15 @@ namespace EveOPreview.Configuration.Implementation
 		public const ZoomAnchor GameLogIconAnchorDefault = ZoomAnchor.C;
 		// The damage meter's block: the top right, which no other component uses by default (the ISK counter's text is at the bottom left)
 		public const ZoomAnchor GameLogDamageAnchorDefault = ZoomAnchor.NE;
+		// The damage meter's lines until the player picks other colours: incoming damage in red, outgoing in cyan
+		public static readonly Color GameLogDamageIncomingColorDefault = Color.FromArgb(239, 68, 68);
+		public static readonly Color GameLogDamageOutgoingColorDefault = Color.FromArgb(34, 211, 238);
+
+		// A picked colour as the profile keeps it: none where it is the default, so the key stays out of the file
+		public static Color? UnlessDefault(Color color, Color fallback)
+		{
+			return color.ToArgb() == fallback.ToArgb() ? (Color?)null : color;
+		}
 		#endregion
 
 		#region Game log

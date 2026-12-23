@@ -70,5 +70,8 @@ namespace EveOPreview.Configuration
 		// The damage meter: incoming and outgoing DPS on the previews, and where its block stands (null: the top right)
 		bool GameLogDamageMeterEnabled { get; set; }
 		PartPlace? GameLogDamagePlace { get; set; }
+		// Its incoming and outgoing lines' colours (null: the red and the cyan of ThumbnailLimits)
+		Color? GameLogDamageIncomingColor { get; set; }
+		Color? GameLogDamageOutgoingColor { get; set; }
 	}
 }

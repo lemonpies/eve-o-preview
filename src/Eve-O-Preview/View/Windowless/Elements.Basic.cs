@@ -405,6 +405,9 @@ namespace EveOPreview.View.Windowless
 		/// </summary>
 		public Token? DisabledInk { get; set; }
 
+		/// <summary>The text's colour a live setting gives it (a Dummy preview's DPS lines in the player's In and Out colours), or null: its own.</summary>
+		internal Ink? LiveInk { get; set; }
+
 		public override AccessibleRole Role => AccessibleRole.StaticText;
 
 		/// <summary>Whether the text is cut now: user data wider than its box at the canvas's scale.</summary>
@@ -472,7 +475,7 @@ namespace EveOPreview.View.Windowless
 		{
 			HashSet<string> chips = this.ChipRuns();
 			// A table cell's text of a row the pointer is on or presses, where the row takes the pointer for its tick: the row's hover or pressed fill
-			this.PaintLook(context, this.BoxFill.HasValue ? TableRowElement.CellFill(this) ?? this.BoxFill : null, this.BoxBorder, this.BoxDashed, null, this.Outline, this.BoxSides, chips == null ? null : LabelElement.Only(this.LayoutLines, run => !chips.Contains(run.Element)));
+			this.PaintLook(context, this.BoxFill.HasValue ? TableRowElement.CellFill(this) ?? this.BoxFill : null, this.BoxBorder, this.BoxDashed, this.LiveInk, this.Outline, this.BoxSides, chips == null ? null : LabelElement.Only(this.LayoutLines, run => !chips.Contains(run.Element)));
 		}
 
 		/// <summary>

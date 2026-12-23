@@ -148,6 +148,13 @@ namespace EveOPreview.View.Windowless
 				[Token.InlineSegmentOffBack] = Pick(62, 62, 68, 255, 255, 255),
 				[Token.InlineSegmentOffBorder] = Pick(104, 104, 112, 172, 172, 178),
 				[Token.InlineSegmentOffText] = Pick(240, 240, 240, 26, 26, 26),
+				// 02-previews-greyed-states-and-picked-file.html .seg.dis, dark and light (07 draws no greyed bar: these serve both)
+				[Token.SegmentDisabledBack] = Pick(42, 42, 44, 238, 238, 238),
+				[Token.SegmentDisabledBorder] = Pick(64, 64, 68, 204, 204, 204),
+				[Token.SegmentDisabledText] = Pick(120, 120, 126, 130, 130, 136),
+				[Token.SegmentDisabledSelectedBack] = Pick(42, 58, 68, 236, 242, 246),
+				[Token.SegmentDisabledSelectedBorder] = Pick(68, 92, 106, 164, 188, 204),
+				[Token.SegmentDisabledSelectedText] = Pick(144, 160, 170, 108, 132, 148),
 				// 02 117-135 and 564-567; 03 134-142 and 626-628 (04 172-180 and 442-444 the same); 07 336-355, 960-963 and 1055-1056
 				[Token.RaisedTabLine] = Pick(56, 56, 60, 204, 204, 204),
 				[Token.RaisedTabText] = Pick(172, 172, 178, 90, 90, 96),

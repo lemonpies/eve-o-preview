@@ -9,8 +9,9 @@ using EveOPreview.View.Windowless.Pages;
 namespace EveOPreview.View
 {
 	// The game log's choices as the window keeps them (GameLogChoices: the two doors, the Status markers row's size, place and most
-	// symbols, the log folder, the DPS meter's switch and place, and Tab 2's 19 statuses (the Cycle group indicator among them) in their priority order with their boxes
-	// and colours, the two Bleed sliders, the two pulses and the opt-in cap on simultaneous symbols).
+	// symbols, the log folder, the DPS meter's switch, place and colours, and Tab 2's 19 statuses (the Cycle group indicator among them) in
+	// their priority order with their boxes and colours, the two Bleed sliders, the two Static | Pulsing choices and the opt-in cap on
+	// simultaneous symbols).
 	// Pushed by the presenter at every load; every edit, on either tab, the Dummy preview or the Custom log folder dialog, goes to the
 	// presenter as the whole set (GameLogChoicesChanged), which asks first where a door opens the game log features (G18)
 	public partial class MainForm
@@ -77,10 +78,9 @@ namespace EveOPreview.View
 				Math.Max(MainForm.BleedReachMinimum, Math.Min(MainForm.BleedReachMaximum, (int)Math.Round(this._gameLogChoices.BleedReach * MainForm.BleedReachScale))));
 			page.SetSlider("sl@5d10d3f421", 1, ThumbnailLimits.BleedStrengthCells,
 				Math.Max(1, Math.Min(ThumbnailLimits.BleedStrengthCells, ThumbnailLimits.BleedEdgeCells(this._gameLogChoices.BleedStrength))));
-			page.SetToggle("tgl-wrap#1", this._gameLogChoices.StatusSymbolPulse);
-			page.SetToggle("tgl-wrap#0", this._gameLogChoices.StatusBleedPulse);
+			page.SetPulse("seg#1", this._gameLogChoices.StatusSymbolPulse);
+			page.SetPulse("seg#0", this._gameLogChoices.StatusBleedPulse);
 			page.SetLimit(this._gameLogChoices.LimitSymbols, this._gameLogChoices.MaxSymbols);
-			page.SetDamageMeter(this._gameLogChoices.DamageMeter);
 			page.SetMarkersOn(this._gameLogChoices.Enabled);
 		}
 
@@ -110,9 +110,8 @@ namespace EveOPreview.View
 			});
 			page.StrengthXChanged = value => this.GameLogChoicesEdited(choices => choices.BleedReach = ThumbnailLimits.BleedReachOf((double)value / MainForm.BleedReachScale));
 			page.StrengthYChanged = cells => this.GameLogChoicesEdited(choices => choices.BleedStrength = ThumbnailLimits.BleedStrengthOf((double)cells / ThumbnailLimits.BleedStrengthCells));
-			page.PulseSymbolChanged = value => this.GameLogChoicesEdited(choices => choices.StatusSymbolPulse = value);
-			page.PulseBleedChanged = value => this.GameLogChoicesEdited(choices => choices.StatusBleedPulse = value);
-			page.DamageMeterChanged = value => this.GameLogChoicesEdited(choices => choices.DamageMeter = value);
+			page.PulseSymbolChanged = index => this.GameLogChoicesEdited(choices => choices.StatusSymbolPulse = index == PreviewsMarkersPage.PulsingIndex);
+			page.PulseBleedChanged = index => this.GameLogChoicesEdited(choices => choices.StatusBleedPulse = index == PreviewsMarkersPage.PulsingIndex);
 			page.LimitSymbolsChanged = value => this.GameLogChoicesEdited(choices => choices.LimitSymbols = value);
 			page.MaxSymbolsChanged = value => this.GameLogChoicesEdited(choices => choices.MaxSymbols = (int)Math.Max(ThumbnailLimits.GameLogMaxSymbolsMin, Math.Min(ThumbnailLimits.GameLogMaxSymbolsMax, value)));
 		}

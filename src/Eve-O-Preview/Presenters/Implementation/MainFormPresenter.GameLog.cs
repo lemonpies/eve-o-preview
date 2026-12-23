@@ -30,6 +30,8 @@ namespace EveOPreview.Presenters
 				IconSizePercent = profile.GameLogIconSizePercent,
 				DamageMeter = profile.GameLogDamageMeterEnabled,
 				DamagePlace = ThumbnailConfiguration.PlaceOf(profile.GameLogDamagePlace, ThumbnailLimits.GameLogDamageAnchorDefault),
+				DamageIncomingColor = profile.GameLogDamageIncomingColor ?? ThumbnailLimits.GameLogDamageIncomingColorDefault,
+				DamageOutgoingColor = profile.GameLogDamageOutgoingColor ?? ThumbnailLimits.GameLogDamageOutgoingColorDefault,
 				LimitSymbols = profile.GameLogLimitSimultaneousSymbols,
 				MaxSymbols = profile.GameLogMaxSimultaneousSymbols,
 				Folder = profile.GameLogFolder,
@@ -138,6 +140,9 @@ namespace EveOPreview.Presenters
 			profile.GameLogIconSizePercent = choices.IconSizePercent;
 			profile.GameLogDamageMeterEnabled = choices.DamageMeter;
 			profile.GameLogDamagePlace = (choices.DamagePlace == PartPlace.FromAnchor(ThumbnailLimits.GameLogDamageAnchorDefault)) ? (PartPlace?)null : choices.DamagePlace;
+			// a colour picked back to its default is kept as none, so the profile leaves the key out
+			profile.GameLogDamageIncomingColor = ThumbnailLimits.UnlessDefault(choices.DamageIncomingColor, ThumbnailLimits.GameLogDamageIncomingColorDefault);
+			profile.GameLogDamageOutgoingColor = ThumbnailLimits.UnlessDefault(choices.DamageOutgoingColor, ThumbnailLimits.GameLogDamageOutgoingColorDefault);
 			profile.GameLogLimitSimultaneousSymbols = choices.LimitSymbols;
 			profile.GameLogMaxSimultaneousSymbols = choices.MaxSymbols;
 			bool cycleGroupIndicatorWas = profile.CycleGroupIndicatorEnabled;

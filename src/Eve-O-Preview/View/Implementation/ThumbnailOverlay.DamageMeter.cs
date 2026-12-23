@@ -11,13 +11,12 @@ namespace EveOPreview.View
 	// game log hands it a text
 	public partial class ThumbnailOverlay
 	{
-		// Incoming damage in red, outgoing in cyan
-		public static readonly Color DamageIncomingColour = Color.FromArgb(239, 68, 68);
-		public static readonly Color DamageOutgoingColour = Color.FromArgb(34, 211, 238);
-
 		private string _damageIncoming = string.Empty;
 		private string _damageOutgoing = string.Empty;
 		private PartPlace _damagePlace = PartPlace.FromAnchor(ThumbnailLimits.GameLogDamageAnchorDefault);
+		// The incoming line's colour and the outgoing one's, the profile's (red and cyan until the player picks others)
+		private Color _damageIncomingColour = ThumbnailLimits.GameLogDamageIncomingColorDefault;
+		private Color _damageOutgoingColour = ThumbnailLimits.GameLogDamageOutgoingColorDefault;
 		// The block for its inputs: the text is measured by building its path, and every paint and marker layout asks
 		private ((string, string, PartPlace, Size, int) Key, Rectangle Box, float Em)? _damageLayout;
 
@@ -39,14 +38,20 @@ namespace EveOPreview.View
 			this.PaintVersion++;
 		}
 
-		public void SetDamageStyle(PartPlace place)
+		public Color DamageIncomingColour => this._damageIncomingColour;
+
+		public Color DamageOutgoingColour => this._damageOutgoingColour;
+
+		public void SetDamageStyle(PartPlace place, Color incoming, Color outgoing)
 		{
-			if (place == this._damagePlace)
+			if ((place == this._damagePlace) && (incoming.ToArgb() == this._damageIncomingColour.ToArgb()) && (outgoing.ToArgb() == this._damageOutgoingColour.ToArgb()))
 			{
 				return;
 			}
 
 			this._damagePlace = place;
+			this._damageIncomingColour = incoming;
+			this._damageOutgoingColour = outgoing;
 			if (this.HasDamageText)
 			{
 				this.PaintVersion++;
@@ -63,7 +68,7 @@ namespace EveOPreview.View
 
 		private List<(string Text, Color Colour)> DamageLines()
 		{
-			return new[] { (Text: this._damageIncoming, Colour: ThumbnailOverlay.DamageIncomingColour), (Text: this._damageOutgoing, Colour: ThumbnailOverlay.DamageOutgoingColour) }
+			return new[] { (Text: this._damageIncoming, Colour: this._damageIncomingColour), (Text: this._damageOutgoing, Colour: this._damageOutgoingColour) }
 				.Where(line => line.Text.Length > 0).ToList();
 		}
 

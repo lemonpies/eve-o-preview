@@ -420,6 +420,12 @@ namespace EveOPreview.View.Windowless.Pages
 			/// <summary>Button in wizard-5</summary>
 			internal const string BtnAlternativeLogLocation = "btn:434becc778";
 			/// <summary>CheckBox in wizard-5</summary>
+			internal const string DpsCk = "dps-ck";
+			/// <summary>ColorTile in wizard-5</summary>
+			internal const string DpsInColor = "dps-in-color";
+			/// <summary>ColorTile in wizard-5</summary>
+			internal const string DpsOutColor = "dps-out-color";
+			/// <summary>CheckBox in wizard-5</summary>
 			internal const string CkNw1d0c8304ba = "ck.nw@1d0c8304ba";
 			/// <summary>ColorTile in wizard-5</summary>
 			internal const string Sw1d0c8304ba = "sw@1d0c8304ba";
@@ -427,16 +433,14 @@ namespace EveOPreview.View.Windowless.Pages
 			internal const string SlB7152342a21 = "sl@b7152342a2#1";
 			/// <summary>DropDown in wizard-5</summary>
 			internal const string CmbB7152342a2 = "cmb@b7152342a2";
-			/// <summary>CheckBox in wizard-6</summary>
-			internal const string DpsCk = "dps-ck";
+			/// <summary>Segmented in wizard-6</summary>
+			internal const string Seg0 = "seg#0";
 			/// <summary>Slider in wizard-6</summary>
 			internal const string SlEafcd7e727 = "sl@eafcd7e727";
 			/// <summary>Slider in wizard-6</summary>
 			internal const string Sl5d10d3f421 = "sl@5d10d3f421";
-			/// <summary>Toggle in wizard-6</summary>
-			internal const string TglWrap0 = "tgl-wrap#0";
-			/// <summary>Toggle in wizard-6</summary>
-			internal const string TglWrap1 = "tgl-wrap#1";
+			/// <summary>Segmented in wizard-6</summary>
+			internal const string Seg1 = "seg#1";
 			/// <summary>NumberBox in wizard-6</summary>
 			internal const string Num = "num";
 			/// <summary>ListBox in wizard-6</summary>
@@ -491,14 +495,10 @@ namespace EveOPreview.View.Windowless.Pages
 			internal const string CkNw19 = "ck.nw#19";
 			/// <summary>ColorTile in wizard-6</summary>
 			internal const string Sw9 = "sw#9";
-			/// <summary>Segmented in wizard-7</summary>
-			internal const string Seg0 = "seg#0";
 			/// <summary>KeyBox in wizard-7</summary>
 			internal const string KeyboxE659cdd9f00 = "keybox@e659cdd9f0#0";
 			/// <summary>Slider in wizard-7</summary>
 			internal const string Sl6779b6807d0 = "sl@6779b6807d#0";
-			/// <summary>Segmented in wizard-7</summary>
-			internal const string Seg1 = "seg#1";
 			/// <summary>DropDown in wizard-7</summary>
 			internal const string CmbFb06270f7c = "cmb@fb06270f7c";
 			/// <summary>KeyBox in wizard-7</summary>
@@ -533,6 +533,8 @@ namespace EveOPreview.View.Windowless.Pages
 			internal const string SlB3cc660b910 = "sl@b3cc660b91#0";
 			/// <summary>NumberBox in specimen</summary>
 			internal const string NumB3cc660b910 = "num@b3cc660b91#0";
+			/// <summary>Toggle in specimen</summary>
+			internal const string TglWrap0 = "tgl-wrap#0";
 			/// <summary>Button in specimen</summary>
 			internal const string BtnPriSetupWizard1 = "btn.pri:0f20c2ee0f#1";
 			/// <summary>Button in specimen</summary>
@@ -553,6 +555,8 @@ namespace EveOPreview.View.Windowless.Pages
 			internal const string SlB3cc660b911 = "sl@b3cc660b91#1";
 			/// <summary>NumberBox in specimen</summary>
 			internal const string NumB3cc660b911 = "num@b3cc660b91#1";
+			/// <summary>Toggle in specimen</summary>
+			internal const string TglWrap1 = "tgl-wrap#1";
 		}
 
 		/// <summary>The slot rows' text keys</summary>

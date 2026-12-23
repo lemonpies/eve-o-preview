@@ -192,6 +192,13 @@ namespace EveOPreview.View.Windowless
 		InlineSegmentOffBack,
 		InlineSegmentOffBorder,
 		InlineSegmentOffText,
+		// A segmented bar greyed (02-previews-greyed-states-and-picked-file.html, .seg.dis): the bar, an option, the chosen option
+		SegmentDisabledBack,
+		SegmentDisabledBorder,
+		SegmentDisabledText,
+		SegmentDisabledSelectedBack,
+		SegmentDisabledSelectedBorder,
+		SegmentDisabledSelectedText,
 		// The tab strips: 02's (.tabstrip .tab), 03's and 04's (.tabs .tab), 07's (.tabstrip .tab, .tab-badge); the selected tab's line is Accent
 		RaisedTabLine,
 		RaisedTabText,

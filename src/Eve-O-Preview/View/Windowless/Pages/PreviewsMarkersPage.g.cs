@@ -22,15 +22,13 @@ namespace EveOPreview.View.Windowless.Pages
 
 		private readonly ButtonElement _openDummyButton;
 
-		private readonly CheckBoxElement _damageMeterCheckBox;
-
 		private readonly SliderElement _strengthXSlider;
 
 		private readonly SliderElement _strengthYSlider;
 
-		private readonly ToggleElement _pulseBleedToggle;
+		private readonly SegmentedElement _pulseBleedSegmented;
 
-		private readonly ToggleElement _pulseSymbolToggle;
+		private readonly SegmentedElement _pulseSymbolSegmented;
 
 		private readonly CheckBoxElement _limitSymbolsCheckBox;
 
@@ -50,20 +48,18 @@ namespace EveOPreview.View.Windowless.Pages
 			this.Built = PageFromData.Build(canvas, view, this._texts);
 			this._tabTabStrip = this.Find<TabStripElement>("tabstrip");
 			this._openDummyButton = this.Find<ButtonElement>("tab-dummy");
-			this._damageMeterCheckBox = this.Find<CheckBoxElement>("dps-ck");
 			this._strengthXSlider = this.Find<SliderElement>("sl@eafcd7e727");
 			this._strengthYSlider = this.Find<SliderElement>("sl@5d10d3f421");
-			this._pulseBleedToggle = this.Find<ToggleElement>("tgl-wrap#0");
-			this._pulseSymbolToggle = this.Find<ToggleElement>("tgl-wrap#1");
+			this._pulseBleedSegmented = this.Find<SegmentedElement>("seg#0");
+			this._pulseSymbolSegmented = this.Find<SegmentedElement>("seg#1");
 			this._limitSymbolsCheckBox = this.Find<CheckBoxElement>("ck#0");
 			this._maxSymbolsNumberBox = this.Find<NumberBoxElement>("num");
 			this._tabTabStrip.SelectionChanged += (sender, e) => this.Raise(() => this.TabChanged?.Invoke(this._tabTabStrip.SelectedIndex));
 			this._openDummyButton.Clicked += (sender, e) => this.Raise(() => this.OpenDummyClicked?.Invoke());
-			this._damageMeterCheckBox.CheckedChanged += (sender, e) => this.Raise(() => this.DamageMeterChanged?.Invoke(this._damageMeterCheckBox.Checked));
 			this._strengthXSlider.PositionChanged += (sender, e) => this.Raise(() => this.StrengthXChanged?.Invoke(this._strengthXSlider.Position));
 			this._strengthYSlider.PositionChanged += (sender, e) => this.Raise(() => this.StrengthYChanged?.Invoke(this._strengthYSlider.Position));
-			this._pulseBleedToggle.Toggled += (sender, e) => this.Raise(() => this.PulseBleedChanged?.Invoke(this._pulseBleedToggle.On));
-			this._pulseSymbolToggle.Toggled += (sender, e) => this.Raise(() => this.PulseSymbolChanged?.Invoke(this._pulseSymbolToggle.On));
+			this._pulseBleedSegmented.SelectionChanged += (sender, e) => this.Raise(() => this.PulseBleedChanged?.Invoke(this._pulseBleedSegmented.SelectedIndex));
+			this._pulseSymbolSegmented.SelectionChanged += (sender, e) => this.Raise(() => this.PulseSymbolChanged?.Invoke(this._pulseSymbolSegmented.SelectedIndex));
 			this._limitSymbolsCheckBox.CheckedChanged += (sender, e) => this.Raise(() => this.LimitSymbolsChanged?.Invoke(this._limitSymbolsCheckBox.Checked));
 			this._maxSymbolsNumberBox.NumberChanged += (sender, e) => this.Raise(() => this.MaxSymbolsChanged?.Invoke(this._maxSymbolsNumberBox.Number));
 			this.Bound();
@@ -84,20 +80,17 @@ namespace EveOPreview.View.Windowless.Pages
 		/// <summary>tab-dummy clicked.</summary>
 		internal Action OpenDummyClicked { get; set; }
 
-		/// <summary>dps-ck its value changed by the user.</summary>
-		internal Action<bool> DamageMeterChanged { get; set; }
-
 		/// <summary>sl@eafcd7e727 its value changed by the user.</summary>
 		internal Action<int> StrengthXChanged { get; set; }
 
 		/// <summary>sl@5d10d3f421 its value changed by the user.</summary>
 		internal Action<int> StrengthYChanged { get; set; }
 
-		/// <summary>tgl-wrap#0 its value changed by the user.</summary>
-		internal Action<bool> PulseBleedChanged { get; set; }
+		/// <summary>seg#0 its value changed by the user.</summary>
+		internal Action<int> PulseBleedChanged { get; set; }
 
-		/// <summary>tgl-wrap#1 its value changed by the user.</summary>
-		internal Action<bool> PulseSymbolChanged { get; set; }
+		/// <summary>seg#1 its value changed by the user.</summary>
+		internal Action<int> PulseSymbolChanged { get; set; }
 
 		/// <summary>ck#0 its value changed by the user.</summary>
 		internal Action<bool> LimitSymbolsChanged { get; set; }

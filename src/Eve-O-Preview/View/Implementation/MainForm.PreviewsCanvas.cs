@@ -312,7 +312,7 @@ namespace EveOPreview.View
 			}
 		}
 
-		// Live status marker size and label font/colour/outline on an open Dummy preview
+		// Live status marker size, label font/colour/outline and the DPS meter's colours on an open Dummy preview
 		private void ShowDummyLooks(PreviewsDummyWindow dummy)
 		{
 			if (dummy == null)
@@ -324,6 +324,7 @@ namespace EveOPreview.View
 			dummy.SetLabelLook(MainForm.DummyNamePart, this._overlayLabel.Font, this._overlayLabel.Fore, this._overlayLabel.Outline, this._overlayLabel.OutlineSize);
 			dummy.SetLabelLook(MainForm.DummyLabelPart, this._clientLabel.Font, this._clientLabel.Fore, this._clientLabel.Outline, this._clientLabel.OutlineSize);
 			dummy.SetLabelLook(MainForm.DummySystemPart, this._systemNameLabel.Font, this._systemNameLabel.Fore, this._systemNameLabel.Outline, this._systemNameLabel.OutlineSize);
+			dummy.SetDamageColors(this._gameLogChoices.DamageIncomingColor, this._gameLogChoices.DamageOutgoingColor);
 		}
 
 		private void ShowDummyParts(PreviewsDummyWindow dummy)

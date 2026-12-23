@@ -74,13 +74,22 @@ namespace EveOPreview.Configuration
 			RegisterPreviews("GameLogSystemName", "ck#12", d.GameLogSystemName, c => c.GameLogSystemName, (c, v) => c.GameLogSystemName = (bool)v, "cc5da38f01");
 			RegisterPreviews("GameLogIconSizePercent", "sl@f1dc927c9e", d.GameLogIconSizePercent, c => c.GameLogIconSizePercent, (c, v) => c.GameLogIconSizePercent = (int)v, "b7152342a2", "f1dc927c9e");
 			RegisterPreviews("GameLogFolder", "btn:c3c9225b03", d.GameLogFolder, c => c.GameLogFolder, (c, v) => c.GameLogFolder = (string)v, "c3c9225b03");
+			// The DPS meter's row under Status markers: its box, found by its label and by "dps", "damage", "incoming" and "outgoing", and its In
+			// and Out colour tiles, named with the box's label before them
+			RegisterPreviews("GameLogDamageMeterEnabled", "dps-ck", d.GameLogDamageMeterEnabled, c => c.GameLogDamageMeterEnabled, (c, v) => c.GameLogDamageMeterEnabled = (bool)v, "5fc2d242da",
+				searchWords: "ThumbnailTabPage.GameLogDamageMeterCheckBox");
+			RegisterPreviews("GameLogDamageIncomingColor", "dps-in-color", ThumbnailLimits.GameLogDamageIncomingColorDefault,
+				c => c.GameLogDamageIncomingColor ?? ThumbnailLimits.GameLogDamageIncomingColorDefault, (c, v) => c.GameLogDamageIncomingColor = ThumbnailLimits.UnlessDefault((Color)v, ThumbnailLimits.GameLogDamageIncomingColorDefault), "aef36502d6", "5fc2d242da");
+			RegisterPreviews("GameLogDamageOutgoingColor", "dps-out-color", ThumbnailLimits.GameLogDamageOutgoingColorDefault,
+				c => c.GameLogDamageOutgoingColor ?? ThumbnailLimits.GameLogDamageOutgoingColorDefault, (c, v) => c.GameLogDamageOutgoingColor = ThumbnailLimits.UnlessDefault((Color)v, ThumbnailLimits.GameLogDamageOutgoingColorDefault), "220e06ba2f", "5fc2d242da");
 
 			RegisterStatusMarkers(d);
 			RegisterIntelPageControls(d);
 		}
 
 		// The Status markers tab: each status's Symbol and Bleed boxes, its symbol colour and bleed colour (under its name), the order of
-		// the 19 (the Cycle group indicator's row has its Symbol box alone), the two Bleed sliders, the two pulses and the cap on symbols
+		// the 19 (the Cycle group indicator's row has its Symbol box alone), the Bleed effects card's Static | Pulsing bar and two sliders, the
+		// Status symbols card's Static | Pulsing bar and the cap on symbols
 		private static void RegisterStatusMarkers(ThumbnailConfiguration d)
 		{
 			string list = SettingControls.MarkersTabPrefix + "st-rows";
@@ -108,15 +117,14 @@ namespace EveOPreview.Configuration
 			}
 
 			RegisterPreviews("GameLogStatusOrder", list, null, c => c.GameLogStatusOrder, (c, v) => c.GameLogStatusOrder = (System.Collections.Generic.List<string>)v, "886cbff9d9", searchable: false);
-			RegisterPreviews("GameLogBleedReach", SettingControls.MarkersTabPrefix + "sl@eafcd7e727", d.GameLogBleedReach, c => c.GameLogBleedReach, (c, v) => c.GameLogBleedReach = (double)v, "eafcd7e727", "803b423688",
+			RegisterPreviews("GameLogBleedReach", SettingControls.MarkersTabPrefix + "sl@eafcd7e727", d.GameLogBleedReach, c => c.GameLogBleedReach, (c, v) => c.GameLogBleedReach = (double)v, "eafcd7e727", "c86797cc6c",
 				searchWords: SettingControls.OldBleedRows(SettingControls.OldBleedEffects, "ReachSlider"));
-			RegisterPreviews("GameLogBleedStrength", SettingControls.MarkersTabPrefix + "sl@5d10d3f421", d.GameLogBleedStrength, c => c.GameLogBleedStrength, (c, v) => c.GameLogBleedStrength = (double)v, "5d10d3f421", "803b423688",
+			RegisterPreviews("GameLogBleedStrength", SettingControls.MarkersTabPrefix + "sl@5d10d3f421", d.GameLogBleedStrength, c => c.GameLogBleedStrength, (c, v) => c.GameLogBleedStrength = (double)v, "5d10d3f421", "c86797cc6c",
 				searchWords: SettingControls.OldBleedRows(SettingControls.OldBleedEffects, "StrengthSlider"));
-			RegisterPreviews("GameLogStatusSymbolPulse", SettingControls.MarkersTabPrefix + "tgl-wrap#1", d.GameLogStatusSymbolPulse, c => c.GameLogStatusSymbolPulse, (c, v) => c.GameLogStatusSymbolPulse = (bool)v, "27f56bc4fa", "7e2c235cab");
-			RegisterPreviews("GameLogStatusBleedPulse", SettingControls.MarkersTabPrefix + "tgl-wrap#0", d.GameLogStatusBleedPulse, c => c.GameLogStatusBleedPulse, (c, v) => c.GameLogStatusBleedPulse = (bool)v, "b9849c65f2", "803b423688", searchWords: "OverlayTabPage.GameLogStatusBleedPulseCheckBox");
-			// The DPS meter card's box, found by the card's title and by "dps", "damage", "incoming" and "outgoing"
-			RegisterPreviews("GameLogDamageMeterEnabled", SettingControls.MarkersTabPrefix + "dps-ck", d.GameLogDamageMeterEnabled, c => c.GameLogDamageMeterEnabled, (c, v) => c.GameLogDamageMeterEnabled = (bool)v, "10ae0567bf", "5fc2d242da",
-				searchWords: "ThumbnailTabPage.GameLogDamageMeterCheckBox");
+			// The two Static | Pulsing bars, each named by its Pulsing option after its card's title and found by "static" and "pulse"
+			RegisterPreviews("GameLogStatusSymbolPulse", SettingControls.MarkersTabPrefix + "seg#1", d.GameLogStatusSymbolPulse, c => c.GameLogStatusSymbolPulse, (c, v) => c.GameLogStatusSymbolPulse = (bool)v, "6a5a52ea1c", "7e2c235cab",
+				searchWords: "OverlayTabPage.GameLogStatusSymbolPulseCheckBox");
+			RegisterPreviews("GameLogStatusBleedPulse", SettingControls.MarkersTabPrefix + "seg#0", d.GameLogStatusBleedPulse, c => c.GameLogStatusBleedPulse, (c, v) => c.GameLogStatusBleedPulse = (bool)v, "6a5a52ea1c", "c86797cc6c", searchWords: "OverlayTabPage.GameLogStatusBleedPulseCheckBox");
 			// The Status symbols card's opt-in cap: its box and its number; only the box is searched
 			RegisterPreviews("GameLogLimitSimultaneousSymbols", SettingControls.MarkersTabPrefix + "ck#0", d.GameLogLimitSimultaneousSymbols, c => c.GameLogLimitSimultaneousSymbols, (c, v) => c.GameLogLimitSimultaneousSymbols = (bool)v, "d1853f014e", "7e2c235cab");
 			RegisterPreviews("GameLogMaxSimultaneousSymbols", SettingControls.MarkersTabPrefix + "num", d.GameLogMaxSimultaneousSymbols, c => c.GameLogMaxSimultaneousSymbols, (c, v) => c.GameLogMaxSimultaneousSymbols = (int)v, "a659a53370", "7e2c235cab", searchable: false);
