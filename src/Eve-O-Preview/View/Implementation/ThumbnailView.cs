@@ -501,19 +501,6 @@ namespace EveOPreview.View
 			base.Hide();
 		}
 
-		public new virtual void Close()
-		{
-			this.SuppressResizeEvent();
-			this.ZoomOut();
-			this.DropThumbnail();
-
-			this.IsActive = false;
-			this.StopFlash();
-			this.CloseGlow();
-			this._overlay.Close();
-			base.Close();
-		}
-
 		protected override void Dispose(bool disposing)
 		{
 			if (disposing)
@@ -530,7 +517,8 @@ namespace EveOPreview.View
 		// This method is used to determine if the provided Handle is related to client or its thumbnail
 		public bool IsKnownHandle(IntPtr handle)
 		{
-			return (this.Id == handle) || (this.Handle == handle) || (this._overlay.Handle == handle);
+			// A disposed or not yet created window answers Zero, which is no window's handle
+			return (handle != IntPtr.Zero) && ((this.Id == handle) || (this.WindowHandle == handle) || (this.OverlayHandle == handle));
 		}
 
 		public void SetSizeLimitations(Size minimumSize, Size maximumSize)

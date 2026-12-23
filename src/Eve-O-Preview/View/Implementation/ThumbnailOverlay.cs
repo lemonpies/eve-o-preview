@@ -70,6 +70,32 @@ namespace EveOPreview.View
 			this.Disposed += (s, e) => this.ClearMarkers();
 		}
 
+		// Set by EVE-O's own Close, which WinForms reports as UserClosing, as it does the title bar's
+		private bool _isClosingByApp;
+
+		public new void Close()
+		{
+			this._isClosingByApp = true;
+			base.Close();
+		}
+
+		protected override void OnFormClosing(FormClosingEventArgs e)
+		{
+			if (!this._isClosingByApp && ThumbnailOverlay.IsOutsideClose(e.CloseReason))
+			{
+				e.Cancel = true;
+			}
+
+			base.OnFormClosing(e);
+		}
+
+		// UserClosing: the title bar, Alt+F4 or a window manager's close (SC_CLOSE). TaskManagerClosing: what WinForms calls a bare
+		// WM_CLOSE another program sent
+		internal static bool IsOutsideClose(CloseReason reason)
+		{
+			return (reason == CloseReason.UserClosing) || (reason == CloseReason.TaskManagerClosing);
+		}
+
 		// Clear markers and leave the fade timer at once when the overlay closes with its preview
 		protected override void OnFormClosed(FormClosedEventArgs e)
 		{
