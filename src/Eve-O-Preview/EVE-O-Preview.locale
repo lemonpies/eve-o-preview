@@ -3945,7 +3945,7 @@
         "Windowless.t.e22bb5c6da": "Standard (AppData)",
         "Windowless.t.f543bf507a": "Flotte+Chat-Einladungen",
         "Windowless.t.21cb51f657": "Ctrl/Shift/Alt beim Durchschalten gedrückt halten zulassen",
-        "Windowless.t.760dfc039a": "Ctrl/Shift/Alt bei Charakter-Tastenkürzeln gedrückt halten zulassen",
+        "Windowless.t.760dfc039a": "Ctrl/Shift/Alt bei Charakter-Hotkeys gedrückt halten zulassen",
         "Windowless.t.5fc2d242da": "DPS-Anzeige",
         "Windowless.t.10ae0567bf": "Eingehende und ausgehende DPS auf Vorschauen anzeigen"
     },
@@ -15501,7 +15501,7 @@
         "Windowless.t.e22bb5c6da": "Standard (AppData)",
         "Windowless.t.f543bf507a": "Fleet+Chat-invitasjoner",
         "Windowless.t.21cb51f657": "Tillat å holde Ctrl/Shift/Alt inne ved syklisk klientbytte",
-        "Windowless.t.760dfc039a": "Tillat å holde Ctrl/Shift/Alt inne for karaktersnarveier",
+        "Windowless.t.760dfc039a": "Tillat å holde Ctrl/Shift/Alt inne for karakterhurtigtaster",
         "Windowless.t.5fc2d242da": "DPS-måler",
         "Windowless.t.10ae0567bf": "Vis innkommende og utgående DPS på forhåndsvisninger"
     }

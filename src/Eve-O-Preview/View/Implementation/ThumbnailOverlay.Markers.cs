@@ -208,6 +208,13 @@ namespace EveOPreview.View
 					continue;
 				}
 
+				// A fleet warp a bubble held never took off: beside Failed warp its marker goes at once
+				if (((previous.Kind == GameLogMarkerKind.FleetWarp) || (previous.Kind == GameLogMarkerKind.FleetRegroup))
+					&& incomingKinds.Contains(GameLogMarkerKind.DidntWarp))
+				{
+					continue;
+				}
+
 				MarkerSlot ending;
 				if (previous.IsEnding)
 				{

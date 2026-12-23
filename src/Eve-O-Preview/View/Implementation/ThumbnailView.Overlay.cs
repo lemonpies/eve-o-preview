@@ -381,7 +381,7 @@ namespace EveOPreview.View
 				this.ShowIskCounter();
 			}
 
-			// The DPS meter's own box, place and size, edited since the game log last handed its texts
+			// The DPS meter's own box and place, edited since the game log last handed its texts
 			if ((this._hubDamage.Incoming.Length > 0) || (this._hubDamage.Outgoing.Length > 0))
 			{
 				this.ShowDamageTexts();
