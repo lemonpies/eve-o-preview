@@ -34,6 +34,7 @@ namespace EveOPreview.Presenters
 			this.View.CharacterResetRequested = this.UserEdit<string, CharacterResetScope>(this.ResetCharacterSettings);
 			this.View.CharacterCoresAppliedToAll = this.UserEdit<string>(this.ApplyCoresToAllCharacters);
 			this.InitCharacterFile();
+			this.InitCharacterCopy();
 		}
 
 		// The window's values of a title beyond DetailsOf's: its own entries and the profile's values that apply without one

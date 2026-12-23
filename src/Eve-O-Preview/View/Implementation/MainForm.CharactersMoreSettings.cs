@@ -22,6 +22,9 @@ namespace EveOPreview.View
 		private string _moreSettingsTitle;
 		private (bool Online, bool Application, int Cores, int Places) _moreSettingsShape;
 
+		// Whether Copy settings was pressed in any row's window since EVE-O started: Paste settings is greyed until then
+		private bool _characterSettingsCopied;
+
 		/// <summary>The More settings window open now, or null (test seam: a test reads it from inside the modal run).</summary>
 		internal CharactersMoreSettingsWindowWindow OpenMoreSettings => this._moreSettings;
 
@@ -46,6 +49,8 @@ namespace EveOPreview.View
 		public Action<string, string, bool> CharacterBleedRefusedChanged { get; set; }
 		public Action<string, CharacterResetScope> CharacterResetRequested { get; set; }
 		public Action<string> CharacterCoresAppliedToAll { get; set; }
+		public Action<string> CharacterSettingsCopied { get; set; }
+		public Action<string> CharacterSettingsPasted { get; set; }
 		public Action<string> ApplicationEntryRemoveRequested { get; set; }
 
 		// The gear of a row: its More settings window, modal over the settings window, its sections closed. A search hit opens it with the hit's
@@ -105,6 +110,7 @@ namespace EveOPreview.View
 			this._moreSettingsDialog.Text = window.Row("3661eecd27", settings.Name);
 			this.BindMoreSettings(window);
 			window.Show(settings);
+			window.PasteSettingsEnabled = this._characterSettingsCopied;
 			if (open != null)
 			{
 				window.CloseAllSections();
@@ -210,6 +216,13 @@ namespace EveOPreview.View
 			window.CloseClicked = () => this._moreSettingsDialog?.Close();
 			window.CloseXClicked = () => this._moreSettingsDialog?.Close();
 			window.ResetAllClicked = () => this.CharacterResetRequested?.Invoke(this._moreSettingsTitle, CharacterResetScope.All);
+			window.CopySettingsClicked = () =>
+			{
+				this.CharacterSettingsCopied?.Invoke(this._moreSettingsTitle);
+				this._characterSettingsCopied = true;
+				this._moreSettings.PasteSettingsEnabled = true;
+			};
+			window.PasteSettingsClicked = () => this.CharacterSettingsPasted?.Invoke(this._moreSettingsTitle);
 			window.PreviewChoiceChanged = choice => this.CharacterPreviewModeChanged?.Invoke(this._moreSettingsTitle, MainForm.ModeOf(choice));
 			window.ImageColorClicked = () => this.PickColor(window.Shown?.ImageColor ?? Color.Purple, color => this.CharacterPlainColorChanged?.Invoke(this._moreSettingsTitle, color));
 			window.ChooseFileClicked = () =>

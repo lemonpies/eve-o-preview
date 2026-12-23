@@ -110,6 +110,10 @@ namespace EveOPreview.View.Windowless.Pages
 			/// <summary>Button in dialog-more-settings-borin-kestrel</summary>
 			internal const string BtnSmResetAllToDefaults = "btn.sm:517991967c";
 			/// <summary>Button in dialog-more-settings-borin-kestrel</summary>
+			internal const string BtnSmCopySettings = "btn.sm:a8ebbe7eed";
+			/// <summary>Button in dialog-more-settings-borin-kestrel</summary>
+			internal const string BtnSmPasteSettings = "btn.sm:1df76aaa97";
+			/// <summary>Button in dialog-more-settings-borin-kestrel</summary>
 			internal const string BtnPriClose = "btn.pri:bbfa773e5a";
 			/// <summary>Button in dialog-more-settings-borin-kestrel-dark-472-672-px-scrolled-to-bottom-title</summary>
 			internal const string BtnSmClearAll = "btn.sm:c043160a89";

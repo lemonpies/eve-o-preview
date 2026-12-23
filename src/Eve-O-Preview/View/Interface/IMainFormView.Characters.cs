@@ -291,6 +291,10 @@ namespace EveOPreview.View
 		Action<string, CharacterResetScope> CharacterResetRequested { get; set; }
 		// (title): CPU Affinity's Apply to all characters: the row's cores go to every character
 		Action<string> CharacterCoresAppliedToAll { get; set; }
+		// (title): Copy settings holds the row's settings to paste (nothing is saved); Paste settings writes the held settings over the
+		// row's own, its saved preview positions kept
+		Action<string> CharacterSettingsCopied { get; set; }
+		Action<string> CharacterSettingsPasted { get; set; }
 		// The "Other…" window of an application row (GUI G7 step 2). (title): "Remove this entry…" of an entry's row; the presenter asks
 		// first (PromptRemoveOtherProgramEntry)
 		Action<string> ApplicationEntryRemoveRequested { get; set; }

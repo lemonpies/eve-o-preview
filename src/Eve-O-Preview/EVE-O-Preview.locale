@@ -1381,7 +1381,10 @@
         "Windowless.t.220e06ba2f": "Out",
         "Windowless.t.c86797cc6c": "Bleed effects",
         "Windowless.t.af92969a73": "Static",
-        "Windowless.t.6a5a52ea1c": "Pulsing"
+        "Windowless.t.6a5a52ea1c": "Pulsing",
+        "Windowless.t.a8ebbe7eed": "Copy settings",
+        "Windowless.t.1df76aaa97": "Paste settings",
+        "Windowless.t.b1db01b0e6": "Saved preview positions are unique to each character and are not copied by Copy settings."
     },
     "zh-CN": {
         "MainForm": "EVE-O-Preview zh-CN",
@@ -2666,7 +2669,10 @@
         "Windowless.t.220e06ba2f": "输出",
         "Windowless.t.c86797cc6c": "渗色效果",
         "Windowless.t.af92969a73": "静态",
-        "Windowless.t.6a5a52ea1c": "脉动"
+        "Windowless.t.6a5a52ea1c": "脉动",
+        "Windowless.t.a8ebbe7eed": "复制设置",
+        "Windowless.t.1df76aaa97": "粘贴设置",
+        "Windowless.t.b1db01b0e6": "已保存的预览位置为每个角色独有，不会被“复制设置”复制。"
     },
     "de-DE": {
         "MainForm": "EVE-O-Preview de-DE",
@@ -3951,7 +3957,10 @@
         "Windowless.t.220e06ba2f": "Ausgehend",
         "Windowless.t.c86797cc6c": "Effekte der Randfärbung",
         "Windowless.t.af92969a73": "Statisch",
-        "Windowless.t.6a5a52ea1c": "Pulsierend"
+        "Windowless.t.6a5a52ea1c": "Pulsierend",
+        "Windowless.t.a8ebbe7eed": "Einstellungen kopieren",
+        "Windowless.t.1df76aaa97": "Einstellungen einfügen",
+        "Windowless.t.b1db01b0e6": "Gespeicherte Vorschaupositionen gelten nur für den jeweiligen Charakter und werden von „Einstellungen kopieren“ nicht übernommen."
     },
     "es-ES": {
         "MainForm": "EVE-O-Preview es-ES",
@@ -5236,7 +5245,10 @@
         "Windowless.t.220e06ba2f": "Saliente",
         "Windowless.t.c86797cc6c": "Efectos de resplandor",
         "Windowless.t.af92969a73": "Estático",
-        "Windowless.t.6a5a52ea1c": "Pulsante"
+        "Windowless.t.6a5a52ea1c": "Pulsante",
+        "Windowless.t.a8ebbe7eed": "Copiar ajustes",
+        "Windowless.t.1df76aaa97": "Pegar ajustes",
+        "Windowless.t.b1db01b0e6": "Las posiciones de vista previa guardadas son propias de cada personaje y Copiar ajustes no las copia."
     },
     "fr-FR": {
         "MainForm": "EVE-O-Preview fr-FR",
@@ -6521,7 +6533,10 @@
         "Windowless.t.220e06ba2f": "Sortant",
         "Windowless.t.c86797cc6c": "Effets de lueur",
         "Windowless.t.af92969a73": "Statique",
-        "Windowless.t.6a5a52ea1c": "Pulsé"
+        "Windowless.t.6a5a52ea1c": "Pulsé",
+        "Windowless.t.a8ebbe7eed": "Copier les paramètres",
+        "Windowless.t.1df76aaa97": "Coller les paramètres",
+        "Windowless.t.b1db01b0e6": "Les positions d'aperçu enregistrées sont propres à chaque personnage et ne sont pas copiées par Copier les paramètres."
     },
     "ru-RU": {
         "MainForm": "EVE-O-Preview ru-RU",
@@ -7806,7 +7821,10 @@
         "Windowless.t.220e06ba2f": "Исходящий",
         "Windowless.t.c86797cc6c": "Эффекты свечения",
         "Windowless.t.af92969a73": "Статично",
-        "Windowless.t.6a5a52ea1c": "Пульсация"
+        "Windowless.t.6a5a52ea1c": "Пульсация",
+        "Windowless.t.a8ebbe7eed": "Копировать настройки",
+        "Windowless.t.1df76aaa97": "Вставить настройки",
+        "Windowless.t.b1db01b0e6": "Сохранённые положения миниатюр у каждого персонажа свои и не копируются кнопкой «Копировать настройки»."
     },
     "pl-PL": {
         "MainForm": "EVE-O-Preview pl-PL",
@@ -9091,7 +9109,10 @@
         "Windowless.t.220e06ba2f": "Wychodzący",
         "Windowless.t.c86797cc6c": "Efekty poświaty",
         "Windowless.t.af92969a73": "Statyczny",
-        "Windowless.t.6a5a52ea1c": "Pulsujący"
+        "Windowless.t.6a5a52ea1c": "Pulsujący",
+        "Windowless.t.a8ebbe7eed": "Kopiuj ustawienia",
+        "Windowless.t.1df76aaa97": "Wklej ustawienia",
+        "Windowless.t.b1db01b0e6": "Zapisane położenia podglądów są osobne dla każdej postaci i Kopiuj ustawienia ich nie kopiuje."
     },
     "nl-NL": {
         "MainForm": "EVE-O-Preview nl-NL",
@@ -10376,7 +10397,10 @@
         "Windowless.t.220e06ba2f": "Uitgaand",
         "Windowless.t.c86797cc6c": "Randgloedeffecten",
         "Windowless.t.af92969a73": "Statisch",
-        "Windowless.t.6a5a52ea1c": "Pulserend"
+        "Windowless.t.6a5a52ea1c": "Pulserend",
+        "Windowless.t.a8ebbe7eed": "Instellingen kopiëren",
+        "Windowless.t.1df76aaa97": "Instellingen plakken",
+        "Windowless.t.b1db01b0e6": "Opgeslagen voorbeeldposities zijn uniek per personage en worden niet gekopieerd door Instellingen kopiëren."
     },
     "sv-SE": {
         "MainForm": "EVE-O-Preview sv-SE",
@@ -11661,7 +11685,10 @@
         "Windowless.t.220e06ba2f": "Utgående",
         "Windowless.t.c86797cc6c": "Kantglödeffekter",
         "Windowless.t.af92969a73": "Statisk",
-        "Windowless.t.6a5a52ea1c": "Pulserande"
+        "Windowless.t.6a5a52ea1c": "Pulserande",
+        "Windowless.t.a8ebbe7eed": "Kopiera inställningar",
+        "Windowless.t.1df76aaa97": "Klistra in inställningar",
+        "Windowless.t.b1db01b0e6": "Sparade förhandsvisningspositioner är unika för varje karaktär och kopieras inte av Kopiera inställningar."
     },
     "da-DK": {
         "MainForm": "EVE-O-Preview da-DK",
@@ -12946,7 +12973,10 @@
         "Windowless.t.220e06ba2f": "Udgående",
         "Windowless.t.c86797cc6c": "Kantglødeffekter",
         "Windowless.t.af92969a73": "Statisk",
-        "Windowless.t.6a5a52ea1c": "Pulserende"
+        "Windowless.t.6a5a52ea1c": "Pulserende",
+        "Windowless.t.a8ebbe7eed": "Kopier indstillinger",
+        "Windowless.t.1df76aaa97": "Indsæt indstillinger",
+        "Windowless.t.b1db01b0e6": "Gemte forhåndsvisningsplaceringer er unikke for hver karakter og kopieres ikke af Kopier indstillinger."
     },
     "fi-FI": {
         "MainForm": "EVE-O-Preview fi-FI",
@@ -14231,7 +14261,10 @@
         "Windowless.t.220e06ba2f": "Lähtevä",
         "Windowless.t.c86797cc6c": "Reunasävytehosteet",
         "Windowless.t.af92969a73": "Staattinen",
-        "Windowless.t.6a5a52ea1c": "Sykkivä"
+        "Windowless.t.6a5a52ea1c": "Sykkivä",
+        "Windowless.t.a8ebbe7eed": "Kopioi asetukset",
+        "Windowless.t.1df76aaa97": "Liitä asetukset",
+        "Windowless.t.b1db01b0e6": "Tallennetut esikatselusijainnit ovat hahmokohtaisia, eikä Kopioi asetukset kopioi niitä."
     },
     "nb-NO": {
         "MainForm": "EVE-O-Preview nb-NO",
@@ -15516,6 +15549,9 @@
         "Windowless.t.220e06ba2f": "Utgående",
         "Windowless.t.c86797cc6c": "Glødeffekter",
         "Windowless.t.af92969a73": "Statisk",
-        "Windowless.t.6a5a52ea1c": "Pulserende"
+        "Windowless.t.6a5a52ea1c": "Pulserende",
+        "Windowless.t.a8ebbe7eed": "Kopier innstillinger",
+        "Windowless.t.1df76aaa97": "Lim inn innstillinger",
+        "Windowless.t.b1db01b0e6": "Lagrede forhåndsvisningsplasseringer er unike for hver karakter og kopieres ikke av Kopier innstillinger."
     }
 }

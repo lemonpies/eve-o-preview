@@ -2,14 +2,14 @@
  "format": 1,
  "page": "03-characters-saved-preview-positions-empty",
  "source": "03-characters-saved-preview-positions-empty.html",
- "sha256": "86bf7a4db119596390ce948e225f0ad06dcff43b93e48a65daa6eb274e22937a",
+ "sha256": "0a218de3c435f5a5eb89850ae175357161d484a393776035c46317457f6c480f",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
   {
    "name": "excerpt-1",
    "kind": "excerpt",
-   "size": [454, 91],
+   "size": [454, 110.33],
    "probe": [94, 112],
    "lightTwin": true,
    "shows": "page 03",
@@ -20,7 +20,7 @@
     "id": "acc-item",
     "kind": "Accordion",
     "layout": "column",
-    "box": [0, 0, 454, 91],
+    "box": [0, 0, 454, 110.33],
     "pw": [0, 0, 0, 0],
     "ph": [0, 0, 0, 0],
     "state": "Open",
@@ -183,7 +183,7 @@
       "id": "acc-body",
       "kind": "Box",
       "layout": "column",
-      "box": [1, 27, 452, 63],
+      "box": [1, 27, 452, 82.33],
       "pw": [0, 0, 0, 0],
       "ph": [0, 0, 0, 0],
       "row": ".acc-item.open .acc-body",
@@ -197,11 +197,50 @@
       },
       "children": [
        {
+        "name": "hint.mut:b1db01b0e6",
+        "id": "hint.mut:b1db01b0e6",
+        "kind": "Label",
+        "layout": "text",
+        "box": [11, 35, 432, 13.33],
+        "pw": [0, 0, 0, 0],
+        "ph": [0, 0, 0, 0],
+        "cls": "hint mut",
+        "tokens": {
+         "text": "Placeholder"
+        },
+        "text": {
+         "key": "b1db01b0e6",
+         "src": "Saved preview positions are unique to each character and are not copied by Copy settings.",
+         "en": "Saved preview positions are unique to each character and are not copied by Copy settings.",
+         "sample": false,
+         "role": "Small",
+         "lineHeight": 13.34,
+         "lines": [
+          [11, 35, 439.58, 47]
+         ],
+         "maxContent": 428.58,
+         "ellipsis": false,
+         "whiteSpace": "normal",
+         "align": "start",
+         "flex": false,
+         "runs": [],
+         "mode": "reflow",
+         "font": {
+          "px": 10.67,
+          "weight": 400,
+          "family": "Microsoft Sans Serif"
+         },
+         "locale": "Windowless.t.b1db01b0e6",
+         "anchor": "left"
+        },
+        "growth": "down"
+       },
+       {
         "name": "place-tbl",
         "id": "place-tbl",
         "kind": "Box",
         "layout": "table",
-        "box": [11, 35, 432, 21],
+        "box": [11, 54.33, 432, 21],
         "pw": [0, 0, 0, 0],
         "ph": [0, 0, 0, 0],
         "row": ".acc-body .place-tbl",
@@ -221,7 +260,7 @@
           "id": "thead",
           "kind": "Box",
           "layout": "rowgroup",
-          "box": [11.5, 35.5, 431, 20],
+          "box": [11.5, 54.83, 431, 20],
           "pw": [0, 0, 0, 0],
           "ph": [0, 0, 0, 0],
           "children": [
@@ -230,7 +269,7 @@
             "id": "tr",
             "kind": "Box",
             "layout": "trow",
-            "box": [11.5, 35.5, 431, 20],
+            "box": [11.5, 54.83, 431, 20],
             "pw": [0, 0, 0, 0],
             "ph": [0, 0, 0, 0],
             "children": [
@@ -239,7 +278,7 @@
               "id": "th:90f88d8b87",
               "kind": "Label",
               "layout": "text",
-              "box": [11.5, 35.5, 297, 20],
+              "box": [11.5, 54.83, 297, 20],
               "pw": [0, 0, 0, 0],
               "ph": [0, 0, 0, 0],
               "pad": [0, 6, 0, 6],
@@ -258,7 +297,7 @@
                "role": "SmallBold",
                "lineHeight": 12.27,
                "lines": [
-                [18, 39.36, 114.48, 51.36]
+                [18, 58.69, 114.48, 70.69]
                ],
                "maxContent": 108.48,
                "ellipsis": false,
@@ -282,7 +321,7 @@
               "id": "th:2f22df8c52",
               "kind": "Label",
               "layout": "text",
-              "box": [308.5, 35.5, 104, 20],
+              "box": [308.5, 54.83, 104, 20],
               "pw": [0, 0, 0, 0],
               "ph": [0, 0, 0, 0],
               "pad": [0, 6, 0, 6],
@@ -301,7 +340,7 @@
                "role": "SmallBold",
                "lineHeight": 12.27,
                "lines": [
-                [314.5, 39.36, 382.56, 51.36]
+                [314.5, 58.69, 382.56, 70.69]
                ],
                "maxContent": 80.06,
                "ellipsis": false,
@@ -325,7 +364,7 @@
               "id": "th",
               "kind": "Label",
               "layout": "cell",
-              "box": [412.5, 35.5, 30, 20],
+              "box": [412.5, 54.83, 30, 20],
               "pw": [0, 0, 0, 0],
               "ph": [0, 0, 0, 0],
               "pad": [0, 6, 0, 6],
@@ -345,7 +384,7 @@
           "id": "tbody",
           "kind": "Box",
           "layout": "rowgroup",
-          "box": [11.5, 55.5, 431, 0],
+          "box": [11.5, 74.83, 431, 0],
           "pw": [0, 0, 0, 0],
           "ph": [0, 0, 0, 0]
          }
@@ -356,7 +395,7 @@
         "id": "div",
         "kind": "Box",
         "layout": "row",
-        "box": [11, 62, 432, 20],
+        "box": [11, 81.33, 432, 20],
         "pw": [0, 0, 0, 0],
         "ph": [0, 0, 0, 0],
         "gap": [8, 8],
@@ -368,7 +407,7 @@
           "id": "hint.mut:816c049386",
           "kind": "Label",
           "layout": "text",
-          "box": [11, 65.33, 208.06, 13.33],
+          "box": [11, 84.66, 208.06, 13.33],
           "pw": [0, 0, 0, 0],
           "ph": [0, 0, 0, 0],
           "cls": "hint mut",
@@ -383,7 +422,7 @@
            "role": "Small",
            "lineHeight": 13.34,
            "lines": [
-            [11, 65.33, 219.06, 77.33]
+            [11, 84.66, 219.06, 96.66]
            ],
            "maxContent": 208.06,
            "ellipsis": false,
@@ -407,7 +446,7 @@
           "id": "btn:c043160a89",
           "kind": "Button",
           "layout": "text",
-          "box": [385.8, 62, 57.2, 20],
+          "box": [385.8, 81.33, 57.2, 20],
           "pw": [0, 0, 0, 0],
           "ph": [0, 0, 0, 0],
           "style": "Normal",
@@ -432,7 +471,7 @@
            "role": "Small",
            "lineHeight": 12.27,
            "lines": [
-            [394.8, 65.86, 434, 77.86]
+            [394.8, 85.19, 434, 97.19]
            ],
            "maxContent": 57.2,
            "ellipsis": false,
