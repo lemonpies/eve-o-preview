@@ -20,7 +20,8 @@ namespace EveOPreview.Presenters
 			{ "PerClientThumbnailSize", "PerClientOpacity", "PerClientZoomFactor", "PerClientZoomAnchor", "PerClientActiveClientHighlightColor" };
 		private static readonly string[] CoreSettings = { "PerClientCoreAffinity" };
 		private static readonly string[] MarkerSettings =
-			{ "PerClientHideName", "PerClientHideSystemName", "PerClientHideLabel", "PerClientHideHighlight", "PerClientRefusedMarkers", "PerClientRefusedBleeds" };
+			{ "PerClientHideName", "PerClientHideSystemName", "PerClientHideLabel", "PerClientHideHighlight", "PerClientHideDamageMeter", "PerClientRefusedMarkers",
+			  "PerClientRefusedBleeds" };
 
 		private void InitCharacterOwn()
 		{
@@ -28,6 +29,7 @@ namespace EveOPreview.Presenters
 			this.View.CharacterZoomFactorChanged = this.UserEdit<string, int?>(this.SaveCharacterZoomFactor);
 			this.View.CharacterHideLabelChanged = this.UserEdit<string, bool>(this.SaveCharacterHideLabel);
 			this.View.CharacterHideHighlightChanged = this.UserEdit<string, bool>(this.SaveCharacterHideHighlight);
+			this.View.CharacterHideDamageMeterChanged = this.UserEdit<string, bool>(this.SaveCharacterHideDamageMeter);
 			this.View.CharacterBleedRefusedChanged = this.UserEdit<string, string, bool>(this.SaveCharacterBleedRefused);
 			this.View.CharacterResetRequested = this.UserEdit<string, CharacterResetScope>(this.ResetCharacterSettings);
 			this.View.CharacterCoresAppliedToAll = this.UserEdit<string>(this.ApplyCoresToAllCharacters);
@@ -44,6 +46,7 @@ namespace EveOPreview.Presenters
 			details.GlobalZoomFactor = profile.ThumbnailZoomFactor;
 			details.HideLabel = !profile.IsClientLabelShown(title);
 			details.HideHighlight = !profile.IsHighlightShown(title);
+			details.HideDamageMeter = !profile.IsDamageMeterShown(title);
 			details.RefusedBleeds = profile.PerClientRefusedBleeds.TryGetValue(title, out List<string> refused) && (refused != null)
 				? refused.Where(name => !string.IsNullOrEmpty(name)).ToList()
 				: (IReadOnlyList<string>)Array.Empty<string>();
@@ -100,6 +103,18 @@ namespace EveOPreview.Presenters
 			}
 
 			MainFormPresenter.SetFlag(this._configuration.PerClientHideHighlight, title, hidden);
+			await this.FinishCharacterDetailEdit(true, false);
+		}
+
+		// The previews refresh at once, so the character's DPS meter goes or comes back while the game log hands its texts
+		private async void SaveCharacterHideDamageMeter(string title, bool hidden)
+		{
+			if (string.IsNullOrEmpty(title))
+			{
+				return;
+			}
+
+			MainFormPresenter.SetFlag(this._configuration.PerClientHideDamageMeter, title, hidden);
 			await this.FinishCharacterDetailEdit(true, false);
 		}
 

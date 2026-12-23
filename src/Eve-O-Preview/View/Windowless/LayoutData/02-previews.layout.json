@@ -2,7 +2,7 @@
  "format": 1,
  "page": "02-previews",
  "source": "02-previews-redesign.html",
- "sha256": "c44f31cf5fc864dce28591aea420d6c12d45992ed3d7c2cc779a5d4fdd9a49b9",
+ "sha256": "c9e78f8235a6b74732f2ec90145a3804d5547487a455a99aec275a47be30243a",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -7866,9 +7866,10 @@
                 "id": "span:c86797cc6c",
                 "kind": "Label",
                 "layout": "text",
-                "box": [146, 93.28, 67.41, 13.42],
-                "pw": [0, 0.0, 0.0, 0.0],
-                "ph": [0, 0.0, 0.0, 0.0],
+                "box": [146, 93.28, 80, 13.42],
+                "pw": [0, 0.0, 0, 0.0],
+                "ph": [0, 0.0, 0, 0.0],
+                "specW": "80px",
                 "tokens": {
                  "text": "InputText"
                 },
@@ -7897,16 +7898,17 @@
                  "locale": "Windowless.t.c86797cc6c",
                  "anchor": "left"
                 },
-                "growth": "right"
+                "growth": "D1",
+                "group": "tab-body:"
                },
                {
                 "name": "seg#0",
                 "id": "seg#0",
                 "kind": "Segmented",
                 "layout": "row",
-                "box": [223.41, 89, 112.69, 22],
-                "pw": [0.0, 0, 0.0, 0],
-                "ph": [0.0, 0, 0.0, 0],
+                "box": [236, 89, 112.69, 22],
+                "pw": [0, 0, 0.0, 0],
+                "ph": [0, 0, 0.0, 0],
                 "style": "Inline",
                 "cls": "seg",
                 "pad": [1, 1, 1, 1],
@@ -7927,9 +7929,9 @@
                   "id": "opt:af92969a73#0",
                   "kind": "Label",
                   "layout": "text",
-                  "box": [225.41, 91, 49.27, 18],
-                  "pw": [0.0, 0, 0.0, 0],
-                  "ph": [0.0, 0, 0.0, 0],
+                  "box": [238, 91, 49.27, 18],
+                  "pw": [0, 0, 0.0, 0],
+                  "ph": [0, 0, 0.0, 0],
                   "cls": "opt",
                   "pad": [0, 9, 0, 9],
                   "border": [1, 1, 1, 1],
@@ -7948,7 +7950,7 @@
                    "role": "Body",
                    "lineHeight": 13.42,
                    "lines": [
-                    [235.41, 93.28, 264.67, 106.28]
+                    [248, 93.28, 277.27, 106.28]
                    ],
                    "maxContent": 49.27,
                    "ellipsis": false,
@@ -7972,7 +7974,7 @@
                   "id": "opt:6a5a52ea1c#0",
                   "kind": "Label",
                   "layout": "text",
-                  "box": [275.67, 91, 58.42, 18],
+                  "box": [288.27, 91, 58.42, 18],
                   "pw": [0.0, 0, 0.0, 0],
                   "ph": [0.0, 0, 0.0, 0],
                   "state": "Selected",
@@ -7996,7 +7998,7 @@
                    "role": "BodyBold",
                    "lineHeight": 13.42,
                    "lines": [
-                    [285.67, 93.28, 324.09, 106.28]
+                    [298.27, 93.28, 336.69, 106.28]
                    ],
                    "maxContent": 58.42,
                    "ellipsis": false,
@@ -8027,7 +8029,7 @@
                 "ph": [0.0, 0, 0, 0],
                 "row": ".card .vsep",
                 "cls": "vsep",
-                "margin": [0, 4, 0, 229.73],
+                "margin": [0, 4, 0, 217.14],
                 "marginAuto": [false, false, false, true],
                 "alignSelf": "stretch",
                 "specW": "1px",
@@ -8332,9 +8334,10 @@
                 "id": "span:7e2c235cab",
                 "kind": "Label",
                 "layout": "text",
-                "box": [146, 139.28, 79.06, 13.42],
-                "pw": [0, 0.0, 0.0, 0.0],
-                "ph": [0, 0.0, 0.0, 0.0],
+                "box": [146, 139.28, 80, 13.42],
+                "pw": [0, 0.0, 0, 0.0],
+                "ph": [0, 0.0, 0, 0.0],
+                "specW": "80px",
                 "tokens": {
                  "text": "InputText"
                 },
@@ -8363,16 +8366,17 @@
                  "locale": "Windowless.t.7e2c235cab",
                  "anchor": "left"
                 },
-                "growth": "right"
+                "growth": "D1",
+                "group": "tab-body:"
                },
                {
                 "name": "seg#1",
                 "id": "seg#1",
                 "kind": "Segmented",
                 "layout": "row",
-                "box": [235.06, 135, 112.69, 22],
-                "pw": [0.0, 0, 0.0, 0],
-                "ph": [0.0, 0, 0.0, 0],
+                "box": [236, 135, 112.69, 22],
+                "pw": [0, 0, 0.0, 0],
+                "ph": [0, 0, 0.0, 0],
                 "style": "Inline",
                 "cls": "seg",
                 "pad": [1, 1, 1, 1],
@@ -8393,9 +8397,9 @@
                   "id": "opt:af92969a73#1",
                   "kind": "Label",
                   "layout": "text",
-                  "box": [237.06, 137, 49.27, 18],
-                  "pw": [0.0, 0, 0.0, 0],
-                  "ph": [0.0, 0, 0.0, 0],
+                  "box": [238, 137, 49.27, 18],
+                  "pw": [0, 0, 0.0, 0],
+                  "ph": [0, 0, 0.0, 0],
                   "cls": "opt",
                   "pad": [0, 9, 0, 9],
                   "border": [1, 1, 1, 1],
@@ -8414,7 +8418,7 @@
                    "role": "Body",
                    "lineHeight": 13.42,
                    "lines": [
-                    [247.06, 139.28, 276.33, 152.28]
+                    [248, 139.28, 277.27, 152.28]
                    ],
                    "maxContent": 49.27,
                    "ellipsis": false,
@@ -8438,7 +8442,7 @@
                   "id": "opt:6a5a52ea1c#1",
                   "kind": "Label",
                   "layout": "text",
-                  "box": [287.33, 137, 58.42, 18],
+                  "box": [288.27, 137, 58.42, 18],
                   "pw": [0.0, 0, 0.0, 0],
                   "ph": [0.0, 0, 0.0, 0],
                   "state": "Selected",
@@ -8462,7 +8466,7 @@
                    "role": "BodyBold",
                    "lineHeight": 13.42,
                    "lines": [
-                    [297.33, 139.28, 335.75, 152.28]
+                    [298.27, 139.28, 336.69, 152.28]
                    ],
                    "maxContent": 58.42,
                    "ellipsis": false,
@@ -8493,7 +8497,7 @@
                 "ph": [0.0, 0, 0, 0],
                 "row": ".card .vsep",
                 "cls": "vsep",
-                "margin": [0, 4, 0, 203.11],
+                "margin": [0, 4, 0, 202.17],
                 "marginAuto": [false, false, false, true],
                 "alignSelf": "stretch",
                 "specW": "1px",
@@ -18698,9 +18702,10 @@
                 "id": "span:c86797cc6c",
                 "kind": "Label",
                 "layout": "text",
-                "box": [146, 93.28, 67.41, 13.42],
-                "pw": [0, 0.0, 0.0, 0.0],
-                "ph": [0, 0.0, 0.0, 0.0],
+                "box": [146, 93.28, 80, 13.42],
+                "pw": [0, 0.0, 0, 0.0],
+                "ph": [0, 0.0, 0, 0.0],
+                "specW": "80px",
                 "tokens": {
                  "text": "InputText"
                 },
@@ -18729,16 +18734,17 @@
                  "locale": "Windowless.t.c86797cc6c",
                  "anchor": "left"
                 },
-                "growth": "right"
+                "growth": "D1",
+                "group": "tab-body:"
                },
                {
                 "name": "seg#0",
                 "id": "seg#0",
                 "kind": "Segmented",
                 "layout": "row",
-                "box": [225.41, 89, 112.69, 22],
-                "pw": [0.0, 0, 0.0, 0],
-                "ph": [0.0, 0, 0.0, 0],
+                "box": [238, 89, 112.69, 22],
+                "pw": [0, 0, 0.0, 0],
+                "ph": [0, 0, 0.0, 0],
                 "style": "Inline",
                 "cls": "seg",
                 "pad": [1, 1, 1, 1],
@@ -18759,9 +18765,9 @@
                   "id": "opt:af92969a73#0",
                   "kind": "Label",
                   "layout": "text",
-                  "box": [227.41, 91, 49.27, 18],
-                  "pw": [0.0, 0, 0.0, 0],
-                  "ph": [0.0, 0, 0.0, 0],
+                  "box": [240, 91, 49.27, 18],
+                  "pw": [0, 0, 0.0, 0],
+                  "ph": [0, 0, 0.0, 0],
                   "cls": "opt",
                   "pad": [0, 9, 0, 9],
                   "border": [1, 1, 1, 1],
@@ -18780,7 +18786,7 @@
                    "role": "Body",
                    "lineHeight": 13.42,
                    "lines": [
-                    [237.41, 93.28, 266.67, 106.28]
+                    [250, 93.28, 279.27, 106.28]
                    ],
                    "maxContent": 49.27,
                    "ellipsis": false,
@@ -18804,7 +18810,7 @@
                   "id": "opt:6a5a52ea1c#0",
                   "kind": "Label",
                   "layout": "text",
-                  "box": [277.67, 91, 58.42, 18],
+                  "box": [290.27, 91, 58.42, 18],
                   "pw": [0.0, 0, 0.0, 0],
                   "ph": [0.0, 0, 0.0, 0],
                   "state": "Selected",
@@ -18828,7 +18834,7 @@
                    "role": "BodyBold",
                    "lineHeight": 13.42,
                    "lines": [
-                    [287.67, 93.28, 326.09, 106.28]
+                    [300.27, 93.28, 338.69, 106.28]
                    ],
                    "maxContent": 58.42,
                    "ellipsis": false,
@@ -18859,7 +18865,7 @@
                 "ph": [0.0, 0, 0, 0],
                 "row": ".card .vsep",
                 "cls": "vsep",
-                "margin": [0, 4, 0, 299.73],
+                "margin": [0, 4, 0, 287.14],
                 "marginAuto": [false, false, false, true],
                 "alignSelf": "stretch",
                 "specW": "1px",
@@ -19164,9 +19170,10 @@
                 "id": "span:7e2c235cab",
                 "kind": "Label",
                 "layout": "text",
-                "box": [146, 139.28, 79.06, 13.42],
-                "pw": [0, 0.0, 0.0, 0.0],
-                "ph": [0, 0.0, 0.0, 0.0],
+                "box": [146, 139.28, 80, 13.42],
+                "pw": [0, 0.0, 0, 0.0],
+                "ph": [0, 0.0, 0, 0.0],
+                "specW": "80px",
                 "tokens": {
                  "text": "InputText"
                 },
@@ -19195,16 +19202,17 @@
                  "locale": "Windowless.t.7e2c235cab",
                  "anchor": "left"
                 },
-                "growth": "right"
+                "growth": "D1",
+                "group": "tab-body:"
                },
                {
                 "name": "seg#1",
                 "id": "seg#1",
                 "kind": "Segmented",
                 "layout": "row",
-                "box": [237.06, 135, 112.69, 22],
-                "pw": [0.0, 0, 0.0, 0],
-                "ph": [0.0, 0, 0.0, 0],
+                "box": [238, 135, 112.69, 22],
+                "pw": [0, 0, 0.0, 0],
+                "ph": [0, 0, 0.0, 0],
                 "style": "Inline",
                 "cls": "seg",
                 "pad": [1, 1, 1, 1],
@@ -19225,9 +19233,9 @@
                   "id": "opt:af92969a73#1",
                   "kind": "Label",
                   "layout": "text",
-                  "box": [239.06, 137, 49.27, 18],
-                  "pw": [0.0, 0, 0.0, 0],
-                  "ph": [0.0, 0, 0.0, 0],
+                  "box": [240, 137, 49.27, 18],
+                  "pw": [0, 0, 0.0, 0],
+                  "ph": [0, 0, 0.0, 0],
                   "cls": "opt",
                   "pad": [0, 9, 0, 9],
                   "border": [1, 1, 1, 1],
@@ -19246,7 +19254,7 @@
                    "role": "Body",
                    "lineHeight": 13.42,
                    "lines": [
-                    [249.06, 139.28, 278.33, 152.28]
+                    [250, 139.28, 279.27, 152.28]
                    ],
                    "maxContent": 49.27,
                    "ellipsis": false,
@@ -19270,7 +19278,7 @@
                   "id": "opt:6a5a52ea1c#1",
                   "kind": "Label",
                   "layout": "text",
-                  "box": [289.33, 137, 58.42, 18],
+                  "box": [290.27, 137, 58.42, 18],
                   "pw": [0.0, 0, 0.0, 0],
                   "ph": [0.0, 0, 0.0, 0],
                   "state": "Selected",
@@ -19294,7 +19302,7 @@
                    "role": "BodyBold",
                    "lineHeight": 13.42,
                    "lines": [
-                    [299.33, 139.28, 337.75, 152.28]
+                    [300.27, 139.28, 338.69, 152.28]
                    ],
                    "maxContent": 58.42,
                    "ellipsis": false,
@@ -19325,7 +19333,7 @@
                 "ph": [0.0, 0, 0, 0],
                 "row": ".card .vsep",
                 "cls": "vsep",
-                "margin": [0, 4, 0, 327.11],
+                "margin": [0, 4, 0, 326.17],
                 "marginAuto": [false, false, false, true],
                 "alignSelf": "stretch",
                 "specW": "1px",

@@ -231,7 +231,7 @@ namespace EveOPreview.View
 			CharacterDetails d = row.Details;
 			return d.PreviewMode != CharacterPreviewMode.Global || d.PreviewSize.HasValue || d.Opacity.HasValue || d.ZoomFactor.HasValue || d.ZoomAnchor.HasValue
 				|| d.HighlightColor.HasValue || d.CoreMask != null || d.HasSavedPreviewPosition || !row.ShowName || d.HideSystemName || d.HideLabel
-				|| d.HideHighlight || d.RefusedMarkers.Count > 0 || d.RefusedBleeds.Any(f => f != CharacterMoreSettings.NoBleedStatus);
+				|| d.HideHighlight || d.HideDamageMeter || d.RefusedMarkers.Count > 0 || d.RefusedBleeds.Any(f => f != CharacterMoreSettings.NoBleedStatus);
 		}
 
 		public void SetCharacters(IReadOnlyList<CharacterRow> rows, IReadOnlyList<string> cycleGroupNames)

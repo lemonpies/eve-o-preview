@@ -42,6 +42,7 @@ namespace EveOPreview.View
 		public Action<string, int?> CharacterZoomFactorChanged { get; set; }
 		public Action<string, bool> CharacterHideLabelChanged { get; set; }
 		public Action<string, bool> CharacterHideHighlightChanged { get; set; }
+		public Action<string, bool> CharacterHideDamageMeterChanged { get; set; }
 		public Action<string, string, bool> CharacterBleedRefusedChanged { get; set; }
 		public Action<string, CharacterResetScope> CharacterResetRequested { get; set; }
 		public Action<string> CharacterCoresAppliedToAll { get; set; }
@@ -254,8 +255,11 @@ namespace EveOPreview.View
 					case 2:
 						this.CharacterHideLabelChanged?.Invoke(this._moreSettingsTitle, hidden);
 						break;
-					default:
+					case 3:
 						this.CharacterHideHighlightChanged?.Invoke(this._moreSettingsTitle, hidden);
+						break;
+					default:
+						this.CharacterHideDamageMeterChanged?.Invoke(this._moreSettingsTitle, hidden);
 						break;
 				}
 			};
@@ -331,6 +335,7 @@ namespace EveOPreview.View
 				HideSystemName = d.HideSystemName,
 				HideLabel = d.HideLabel,
 				HideHighlight = d.HideHighlight,
+				HideDamageMeter = d.HideDamageMeter,
 				RefusedSymbols = d.RefusedMarkers,
 				RefusedBleeds = d.RefusedBleeds,
 			};

@@ -61,6 +61,7 @@ namespace EveOPreview.Configuration.Import
 				{ "PerClientZoomFactor", ProfileImportSection.PerClient },
 				{ "PerClientHideLabel", ProfileImportSection.PerClient },
 				{ "PerClientHideHighlight", ProfileImportSection.PerClient },
+				{ "PerClientHideDamageMeter", ProfileImportSection.PerClient },
 				{ "PerClientRefusedBleeds", ProfileImportSection.PerClient },
 				{ "DisableThumbnail", ProfileImportSection.PerClient },
 				{ "PriorityClients", ProfileImportSection.PerClient },

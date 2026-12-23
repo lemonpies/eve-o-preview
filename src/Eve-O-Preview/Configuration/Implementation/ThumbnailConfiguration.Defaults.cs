@@ -64,6 +64,7 @@ namespace EveOPreview.Configuration.Implementation
 			this.PerClientZoomFactor = new Dictionary<string, int>();
 			this.PerClientHideLabel = new Dictionary<string, bool>();
 			this.PerClientHideHighlight = new Dictionary<string, bool>();
+			this.PerClientHideDamageMeter = new Dictionary<string, bool>();
 			this.PerClientRefusedBleeds = new Dictionary<string, List<string>>();
 			this.ExcludeLoginScreensTogether = false;
 			this.KeepCharacterAfterLogOff = true;

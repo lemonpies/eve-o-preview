@@ -7,8 +7,8 @@ using Newtonsoft.Json;
 namespace EveOPreview.Configuration.Implementation
 {
 	// A character's own values of the Characters page's More settings window beyond the older per-client entries: its opacity and zoom
-	// factor (Custom Preview Settings), whether its preview leaves out its custom label and the active client's highlight, and the status
-	// bleeds it does not show (Custom Marker Settings). Each is empty by default, written only when a character has an entry, and a character
+	// factor (Custom Preview Settings), whether its preview leaves out its custom label, the active client's highlight and the DPS meter, and
+	// the status bleeds it does not show (Custom Marker Settings). Each is empty by default, written only when a character has an entry, and a character
 	// with none follows the profile. The hides and the bleeds are one way, as the refused markers are: they switch off what the profile has
 	// on and never switch on what it has off
 	sealed partial class ThumbnailConfiguration
@@ -65,6 +65,19 @@ namespace EveOPreview.Configuration.Implementation
 			return this.PerClientHideHighlight.Count > 0;
 		}
 
+		// The character's preview draws no DPS meter (a title maps to true)
+		[JsonProperty("PerClientHideDamageMeter", Order = 3023)]
+		public Dictionary<string, bool> PerClientHideDamageMeter
+		{
+			get => field ??= new Dictionary<string, bool>();
+			set => field = value ?? new Dictionary<string, bool>();
+		}
+
+		public bool ShouldSerializePerClientHideDamageMeter()
+		{
+			return this.PerClientHideDamageMeter.Count > 0;
+		}
+
 		// The status bleeds the character does not show: names of GameLogFeature members, one per status
 		[JsonProperty("PerClientRefusedBleeds", Order = 3020)]
 		public Dictionary<string, List<string>> PerClientRefusedBleeds
@@ -96,6 +109,13 @@ namespace EveOPreview.Configuration.Implementation
 		public bool IsHighlightShown(string currentClient)
 		{
 			return string.IsNullOrEmpty(currentClient) || !this.PerClientHideHighlight.TryGetValue(currentClient, out bool hidden) || !hidden;
+		}
+
+		// The DPS meter on the character's preview: on unless the character hides it. The profile's own switch (GameLogDamageMeterEnabled) is
+		// asked separately
+		public bool IsDamageMeterShown(string currentClient)
+		{
+			return string.IsNullOrEmpty(currentClient) || !this.PerClientHideDamageMeter.TryGetValue(currentClient, out bool hidden) || !hidden;
 		}
 
 		// The places saved for the character's preview: its place in the shared layout (key null) first, then its place in each client's own

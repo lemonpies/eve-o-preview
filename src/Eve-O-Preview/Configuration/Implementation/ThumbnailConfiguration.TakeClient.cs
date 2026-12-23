@@ -60,6 +60,7 @@ namespace EveOPreview.Configuration.Implementation
 			ThumbnailConfiguration.Take(from.PerClientZoomFactor, this.PerClientZoomFactor, title);
 			ThumbnailConfiguration.Take(from.PerClientHideLabel, this.PerClientHideLabel, title);
 			ThumbnailConfiguration.Take(from.PerClientHideHighlight, this.PerClientHideHighlight, title);
+			ThumbnailConfiguration.Take(from.PerClientHideDamageMeter, this.PerClientHideDamageMeter, title);
 			ThumbnailConfiguration.Take(from.PerClientRefusedBleeds, this.PerClientRefusedBleeds, title);
 		}
 

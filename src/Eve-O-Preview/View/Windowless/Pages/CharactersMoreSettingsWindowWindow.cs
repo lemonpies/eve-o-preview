@@ -30,7 +30,7 @@ namespace EveOPreview.View.Windowless.Pages
 		};
 
 		/// <summary>Overlay labels &amp; highlight's ticks: Character name, System name, Custom label, Highlight active client.</summary>
-		internal static readonly string[] MarkerTickRows = { "c0a090d1b6", "cc5da38f01", "18d58f779f", "7b2890ceab" };
+		internal static readonly string[] MarkerTickRows = { "c0a090d1b6", "cc5da38f01", "18d58f779f", "7b2890ceab", "5fc2d242da" };
 
 		internal const int PreviewModeSection = 0;
 		internal const int CustomSection = 1;
@@ -142,7 +142,7 @@ namespace EveOPreview.View.Windowless.Pages
 		/// <summary>A saved place's "×": its index in the places shown.</summary>
 		internal Action<int> RemovePlaceClicked { get; set; }
 
-		/// <summary>(tick, ticked): one of Overlay labels &amp; highlight's ticks, 0 Character name to 3 Highlight active client; ticked = hidden.</summary>
+		/// <summary>(tick, ticked): one of Overlay labels &amp; highlight's ticks, 0 Character name to 3 Highlight active client, or 4 Status markers' DPS meter; ticked = hidden.</summary>
 		internal Action<int, bool> MarkerTickChanged { get; set; }
 
 		/// <summary>(status, bleed, ticked): a Status markers box; the status a StatusFeatures name, bleed its Status Bleeds column; ticked = hidden.</summary>
@@ -622,7 +622,7 @@ namespace EveOPreview.View.Windowless.Pages
 
 		private void ShowMarkers(CharacterMoreSettings settings)
 		{
-			bool[] ticks = { settings.HideName, settings.HideSystemName, settings.HideLabel, settings.HideHighlight };
+			bool[] ticks = { settings.HideName, settings.HideSystemName, settings.HideLabel, settings.HideHighlight, settings.HideDamageMeter };
 			for (int i = 0; i < MarkerTickRows.Length; i++)
 			{
 				CheckBoxElement tick = this.ControlOf<CheckBoxElement>(MarkersSection, MarkerTickRows[i]);
