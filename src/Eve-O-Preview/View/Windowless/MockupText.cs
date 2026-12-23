@@ -10,11 +10,11 @@ namespace EveOPreview.View.Windowless
 	/// <summary>
 	/// A text of a window built from a mock-up, measured and drawn as the browser drew the mock-up (carried, README section 9 point 1): by
 	/// GDI+ at the font's exact size (11.67, 12.33 or 10.67 px; GDI rounds a font to whole px), at the font's own advances, no padding, and a
-	/// bold text as the regular one drawn twice 1 px apart (the mock-up's font has no bold face: the browser makes its bold without widening
-	/// the advance; GDI's bold is 15 to 23 % wider). zh-CN draws in Microsoft YaHei, whose bold is its own face, as the browser's (README
-	/// section 2). A line stands in its CSS line box (the line height times the font's size) where the browser puts it, and is never clipped
-	/// below its box (a descender shows whole). The layout tools measure with the same code, so a measured width is the drawn width in every
-	/// language
+	/// bold text as the regular one drawn twice 1 px apart, and more often where the offset is wider (BoldSteps; the mock-up's font has no bold
+	/// face: the browser makes its bold without widening the advance; GDI's bold is 15 to 23 % wider). zh-CN draws in Microsoft YaHei, whose
+	/// bold is its own face, as the browser's (README section 2). A line stands in its CSS line box (the line height times the font's size)
+	/// where the browser puts it, and is never clipped below its box (a descender shows whole). The layout tools measure with the same code, so
+	/// a measured width is the drawn width in every language
 	/// </summary>
 	public static class MockupText
 	{
@@ -88,7 +88,7 @@ namespace EveOPreview.View.Windowless
 				|| string.Equals(font.FontFamily.Name, EngineFonts.ArialFamily, StringComparison.OrdinalIgnoreCase);
 		}
 
-		/// <summary>Whether a bold text is the regular face drawn twice (every family but Microsoft YaHei, Tahoma and Arial, whose bold faces the browser uses).</summary>
+		/// <summary>Whether a bold text is the regular face drawn two or more times (every family but Microsoft YaHei, Tahoma and Arial, whose bold faces the browser uses).</summary>
 		public static bool SyntheticBold(Font font)
 		{
 			return font.Bold && !MockupText.HasOwnBold(font);
@@ -160,6 +160,19 @@ namespace EveOPreview.View.Windowless
 		internal static float BoldOffset(Font font, Graphics g)
 		{
 			return Math.Max(1f, (float)Math.Round(Px(font, g) / BodyPx, MidpointRounding.AwayFromZero));
+		}
+
+		// The steps of at most 1 px a synthetic bold's offset is drawn across, a copy of the regular face at each end of every step: two copies
+		// 1 px apart at 100 %, three at 2 px (150 % and 200 %), whose two ends alone left a light slit down the middle of every stem
+		private static int BoldSteps(float bold)
+		{
+			return Math.Max(1, (int)Math.Ceiling(bold));
+		}
+
+		// Where the copy after a number of those steps stands, from the text's x: from half the offset left of it to half right
+		private static float BoldShift(float bold, int step, int steps)
+		{
+			return (bold * step / steps) - (bold / 2f);
 		}
 
 		/// <summary>
@@ -275,9 +288,12 @@ namespace EveOPreview.View.Windowless
 					if (bold > 0f)
 					{
 						// Chrome's synthetic bold grows each glyph's outline on both sides: the face drawn half the offset left and half right of x
-						// (drawn at x and x + offset, 06's bold texts stood up to 2 px off the mock-up's ink on the left)
-						PaintTarget.DrawString(g, text, face, brush, new RectangleF(x - (bold / 2f), top, width, cell), format, ascent);
-						PaintTarget.DrawString(g, text, face, brush, new RectangleF(x + (bold / 2f), top, width, cell), format, ascent);
+						// (drawn at x and x + offset, 06's bold texts stood up to 2 px off the mock-up's ink on the left), and at each px between
+						int steps = MockupText.BoldSteps(bold);
+						for (int step = 0; step <= steps; step++)
+						{
+							PaintTarget.DrawString(g, text, face, brush, new RectangleF(x + MockupText.BoldShift(bold, step, steps), top, width, cell), format, ascent);
+						}
 					}
 					else
 					{
@@ -361,10 +377,10 @@ namespace EveOPreview.View.Windowless
 
 		/// <summary>
 		/// A synthetic-bold line of glyphs on a baseline (device px), its left at x, with its CSS letter-spacing in device px (0: none): the regular
-		/// face drawn four times, half the bold offset left and right of x and a quarter of it above and below the baseline, as the browser grows a
-		/// synthetic bold symbol's outline (Edge's bold 9 px "✓" is 8 x 8 px where the regular face is 7 x 7). Half the offset above and below drew
-		/// a faint row above Edge's tick; a quarter gives Edge's ink rows and columns in every ticked box of 00, 03 and 06 but where Edge's
-		/// light-theme colour fringes add a column
+		/// face drawn four times, half the bold offset left and right of x (and at each px between where the offset is wider than 1 px, BoldSteps)
+		/// and a quarter of it above and below the baseline, as the browser grows a synthetic bold symbol's outline (Edge's bold 9 px "✓" is
+		/// 8 x 8 px where the regular face is 7 x 7). Half the offset above and below drew a faint row above Edge's tick; a quarter gives Edge's
+		/// ink rows and columns in every ticked box of 00, 03 and 06 but where Edge's light-theme colour fringes add a column
 		/// </summary>
 		public static void DrawBoldGlyphs(Graphics g, string text, Font font, Color color, float x, float baseline, float spacing)
 		{
@@ -374,7 +390,9 @@ namespace EveOPreview.View.Windowless
 			}
 
 			Font face = RegularOf(font) ?? font;
-			float half = BoldOffset(font, g) / 2f;
+			float bold = BoldOffset(font, g);
+			float quarter = bold / 4f;
+			int steps = MockupText.BoldSteps(bold);
 			TextRenderingHint hint = g.TextRenderingHint;
 			try
 			{
@@ -387,11 +405,11 @@ namespace EveOPreview.View.Windowless
 				{
 					foreach (string piece in spacing == 0f ? new[] { text } : text.Select(c => c.ToString()))
 					{
-						foreach (float dy in new[] { -half / 2f, half / 2f })
+						foreach (float dy in new[] { -quarter, quarter })
 						{
-							foreach (float dx in new[] { -half, half })
+							for (int step = 0; step <= steps; step++)
 							{
-								PaintTarget.DrawString(g, piece, face, brush, new RectangleF(x + dx, top + dy, 100000f, cell), format, ascent);
+								PaintTarget.DrawString(g, piece, face, brush, new RectangleF(x + MockupText.BoldShift(bold, step, steps), top + dy, 100000f, cell), format, ascent);
 							}
 						}
 
