@@ -45,6 +45,9 @@ namespace EveOPreview.View.Windowless
 			return element.Bounds.Top >= this.InnerTop - ScrollSlack && element.Bounds.Bottom <= this.InnerTop + this.InnerHeight + ScrollSlack;
 		}
 
+		/// <summary>Brings a row into view, also one already selected or one that can't be selected.</summary>
+		internal void ShowRow(int index) => this.ScrollIntoView(index);
+
 		/// <summary>
 		/// Scrolls a row's focused part into view (Tab reached it) by the part's own bounds, not the row's: a press on a part cut at an edge
 		/// keeps it under the pointer, so the click is not lost

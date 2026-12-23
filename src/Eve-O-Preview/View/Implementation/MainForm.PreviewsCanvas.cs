@@ -126,8 +126,9 @@ namespace EveOPreview.View
 			this._previewsTabs?.CloseDummy();
 		}
 
-		// A search hit on the page: its tab shows (an element of Status markers carries that tab's mark) and the element takes the focus
-		private void ShowPreviewsSearchHit(string element)
+		// A search hit on the page: its tab shows (an element of Status markers carries that tab's mark) and the element takes the focus. A
+		// status's setting names its status by its context row, whose row of the table is selected and brought into view
+		private void ShowPreviewsSearchHit(string element, string contextKey)
 		{
 			this.ShowMenuItem(SettingsShell.PreviewsItem);
 			if (this._previewsTabs == null)
@@ -143,6 +144,14 @@ namespace EveOPreview.View
 			{
 				// the hit's mark shows, as a focus the keyboard moved
 				this._previewsTabs.ShownCanvas.KeyboardUsed();
+				string status = markers && contextKey != null ? contextKey.Substring(contextKey.LastIndexOf('.') + 1) : null;
+				if (status != null)
+				{
+					// the list needs its height before a row can be scrolled to, and the row is selected before the focus is announced
+					this._previewsTabs.ShownCanvas.FlushLayout();
+					this._previewsTabs.Markers.ShowStatus(status);
+				}
+
 				this._previewsTabs.ShownCanvas.FocusElement(hit);
 			}
 		}

@@ -109,6 +109,22 @@ namespace EveOPreview.View.Windowless.Pages
 		}
 
 		/// <summary>
+		/// A search hit on a status: its row is selected and brought into view. A greyed row is only brought into view (G17: none is
+		/// selected there). A name row that is no status's (a card's title) does nothing
+		/// </summary>
+		internal void ShowStatus(string nameRow)
+		{
+			int index = this._entries.FindIndex(e => e.NameRow == nameRow);
+			if (index < 0)
+			{
+				return;
+			}
+
+			this._list.SelectedIndex = this._list.Rows[index].Enabled ? index : -1;
+			this._list.ShowRow(index);
+		}
+
+		/// <summary>
 		/// The statuses in their default order, each box as the drawn rows tick it and each Bleed color tile in its status's own colour, the colour
 		/// the drawn rows fill it with (the pictures' sample, README 8.8)
 		/// </summary>
