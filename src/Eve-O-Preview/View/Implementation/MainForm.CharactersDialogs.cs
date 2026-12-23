@@ -50,6 +50,7 @@ namespace EveOPreview.View
 		public Action<string> CharacterFileChosen { get; set; }
 		public Action<IReadOnlyList<string>, bool> CharacterFileBringInRequested { get; set; }
 		public Action OpenWindowsRefreshRequested { get; set; }
+		public Action OpenWindowsClosed { get; set; }
 		public Action<string, string, bool> OpenWindowTicked { get; set; }
 
 		public IReadOnlyList<OpenWindowRow> OpenWindows
@@ -220,7 +221,8 @@ namespace EveOPreview.View
 
 		// ------------------------------------------------------------------ Add application (D1)
 
-		// The page's Add application…: the open windows read at once and every 3 s while the dialog is open, Refresh reads them at once
+		// The page's Add application…: the open windows read at once and every 3 s while the dialog is open, Refresh reads them at once; the
+		// presenter is told when it closes, so it reads the windows' icons only while it is open (OpenWindowsClosed)
 		private void ShowAddApplication()
 		{
 			if (this._addApplication != null)
@@ -247,6 +249,7 @@ namespace EveOPreview.View
 				{
 					timer.Stop();
 					this._addApplication = null;
+					this.OpenWindowsClosed?.Invoke();
 				}
 			}
 		}

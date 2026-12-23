@@ -14,6 +14,10 @@ namespace EveOPreview.Services
 		IReadOnlyList<(System.IntPtr Handle, string Title, string AppId)> GetProgramWindows(string processName);
 		IReadOnlyList<string> GetProgramsWithWindows();
 
+		// The Add application dialog's icon of one of those windows, while it is open: read only after a fresh read of Windows' list
+		// of processes names the window's process as this program and not as EVE. A copy the caller owns and disposes; null when there is none
+		System.Drawing.Bitmap ReadProgramWindowIcon(System.IntPtr window, string program);
+
 		// The EVE client processes that had no window at the last GetUpdatedProcesses (still starting): the launch-line route
 		// counts them in a burst of launches. Only their ids; nothing is asked of Windows for them
 		IReadOnlyCollection<int> EveProcessesWithoutWindow { get; }
