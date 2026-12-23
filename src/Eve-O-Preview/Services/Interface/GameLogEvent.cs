@@ -29,16 +29,19 @@ namespace EveOPreview.Services
 		EnergyNeutralized,
 		EnergyDrained,
 		// The lines of a fleet warp (design 1.5), no Detail: the follow line, the bubble line and (FleetRegroup, below) the regroup line.
-		// GameLogWarpPairing holds them, as ModuleLoading is used. DidntWarp is what that class gives when a fleet-warp line and a bubble line
-		// come within a second: Time is the later line's, and the hub shows its marker. A follow or regroup line no bubble line came for goes on
-		// after the hold, and the hub ends an earlier DidntWarp with it and shows its Fleet warp or Fleet regroup marker
+		// GameLogWarpPairing pairs them. DidntWarp is what that class gives when a fleet-warp line and a bubble line come within a second: Time
+		// is the later line's, and the hub shows its marker. A follow or regroup line with no bubble line in its poll goes on at once, and the
+		// hub ends an earlier DidntWarp with it and shows its Fleet warp or Fleet regroup marker
 		FleetWarpFollow,
 		WarpBubbleBlocked,
 		DidntWarp,
 		// "You're jammed by <label> - <module>" (combat), the jam on the client: Incoming, no Detail, no name; and the regroup line of a fleet
 		// warp ("Regrouping..."), split from FleetWarpFollow so the two are markers of their own, held for a bubble line as it is
 		EcmJammed,
-		FleetRegroup
+		FleetRegroup,
+		// The client's own hit ("<n> to ..."), for the damage meter: Amount is <n>, no Detail and no name. A hit on the client is UnderFire,
+		// with its Amount
+		DamageDealt
 	}
 
 	// Whose side an event is on, for the kinds that have two (a neut or nosferatu on you or by you). A value of an enum, never a name.
@@ -50,7 +53,7 @@ namespace EveOPreview.Services
 	}
 
 	// Time is the line's own time (EVE's UTC), good for ordering only. Detail is a short text only where a feature shows one: the
-	// system name, the module name, the ISK amount; otherwise empty. It never holds a player's, corp's or ship's name, and the
+	// system name, the module name, the ISK amount; otherwise empty. Amount is the damage of a hit (UnderFire, DamageDealt), otherwise 0. It never holds a player's, corp's or ship's name, and the
 	// record has no field for an inviter. Direction is None except on a neut and a nosferatu (Incoming, Outgoing) and on a scramble,
 	// a disruption and an ECM jam (Incoming: only attempts on you give an event).
 	public readonly struct GameLogEvent
@@ -60,12 +63,13 @@ namespace EveOPreview.Services
 		{
 		}
 
-		public GameLogEvent(GameLogEventKind kind, DateTime time, string detail, GameLogEventDirection direction)
+		public GameLogEvent(GameLogEventKind kind, DateTime time, string detail, GameLogEventDirection direction, int amount = 0)
 		{
 			this.Kind = kind;
 			this.Time = time;
 			this.Detail = detail ?? string.Empty;
 			this.Direction = direction;
+			this.Amount = amount;
 		}
 
 		public GameLogEventKind Kind { get; }
@@ -75,5 +79,7 @@ namespace EveOPreview.Services
 		public string Detail { get; }
 
 		public GameLogEventDirection Direction { get; }
+
+		public int Amount { get; }
 	}
 }

@@ -146,18 +146,20 @@ namespace EveOPreview.Services.Implementation
 		[GeneratedRegex(@"^" + PilotName + @" is inviting you to a conversation\.?$", RegexOptions.CultureInvariant, MatchTimeoutMilliseconds)]
 		private static partial Regex ConversationInvitePattern();
 
-		// The first colour of an incoming damage line's raw text, read before markup is removed: any other colour (such as remote
-		// repair) or none gives no UnderFire event even when an overview label contains " - ".
+		// The first colour of a damage line's raw text, read before markup is removed, one per direction: any other colour (such as
+		// remote repair), none, or the other direction's gives no event even when an overview label contains " - ".
 		public const string IncomingHitColour = "0xffcc0000";
+		public const string OutgoingHitColour = "0xff00ffff";
 
-		// An incoming hit: "<n> from <attacker> - <weapon> - <quality>" (or "<n> from <npc> - <quality>"), player and NPC alike.
-		// Paired with IncomingHitColour on the raw text so remote help and other non-hit combat lines do not match. A miss line
-		// ("<attacker> misses you completely - weapon") and an outgoing "<n> to ..." line don't have this shape. Names are matched
-		// and never read out.
-		public static readonly Regex IncomingHit = GameLogLayout.IncomingHitPattern();
+		// A hit: "<n> from <attacker> - <weapon> - <quality>" (or "<n> from <npc> - <quality>") on the client, "<n> to <target> - ..."
+		// by it, player and NPC alike. Paired with the direction's colour on the raw text so remote help and other non-hit combat
+		// lines do not match. A miss line ("<attacker> misses you completely - weapon") doesn't have this shape. Names are matched and
+		// never read out: only the amount and the direction word are taken.
+		public static readonly Regex DamageHit = GameLogLayout.DamageHitPattern();
 
-		[GeneratedRegex(@"^\d{1,9} from \S[^\r\n]{0,400} - [A-Za-z][A-Za-z ]{0,23}$", RegexOptions.CultureInvariant, MatchTimeoutMilliseconds)]
-		private static partial Regex IncomingHitPattern();
+		[GeneratedRegex(@"^(?<amount>\d{1,9}) (?<direction>to|from) \S[^\r\n]{0,400} - [A-Za-z][A-Za-z ]{0,23}$", RegexOptions.CultureInvariant,
+			MatchTimeoutMilliseconds)]
+		private static partial Regex DamageHitPattern();
 
 		public static readonly Regex Bounty = GameLogLayout.BountyPattern();
 

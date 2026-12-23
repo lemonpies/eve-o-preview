@@ -60,6 +60,12 @@ namespace EveOPreview.Services.Implementation
 			this.PreviewOf(window)?.ShowIsk(text);
 		}
 
+		// The window's damage texts, on the UI thread; nothing when it has no preview any more
+		public void ShowDamage(IntPtr window, string incoming, string outgoing)
+		{
+			this.PreviewOf(window)?.ShowDamage(incoming, outgoing);
+		}
+
 		private IGameLogPreview PreviewOf(IntPtr window)
 		{
 			return this.All().FirstOrDefault(preview => preview.Id == window);

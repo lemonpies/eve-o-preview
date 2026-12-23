@@ -70,7 +70,9 @@ namespace EveOPreview.Services
 		// each status's box, the marker of its own name
 		EcmJammed,
 		FleetWarp,
-		FleetRegroup
+		FleetRegroup,
+		// The incoming and outgoing damage meter: text and no marker, both directions under the one box
+		DamageMeter
 	}
 
 	// One active marker, as the hub gives it to the overlay. Life is how long it stays in all, Remaining what is left of that.
