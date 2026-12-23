@@ -5,7 +5,7 @@ using EveOPreview.View.Windowless.Layout;
 namespace EveOPreview.View.Windowless.Pages
 {
 	/// <summary>
-	/// The Login screens window (01's window 2a, view dialog-login-screens of 01-general): the settings of the clients at the login screen,
+	/// The Character Selection Screen window (01's window 2a, view dialog-character-selection-screen of 01-general): the settings of the clients at the login screen,
 	/// drawn on DialogWindow. It keeps no setting: the main window shows its values (ShowValues) and takes its edits (the Actions), as the old
 	/// window did. The launcher-log box is greyed while Clients keep their character is off (G, L7) and the Accounts button while the
 	/// launcher-log box is off or greyed (L8). "Show preview for a client at the login screen" is the profile's HideLoginClientThumbnail the
@@ -14,8 +14,8 @@ namespace EveOPreview.View.Windowless.Pages
 	internal sealed class LoginScreensWindow
 	{
 		internal const string DataName = GeneralPage.DataName;
-		internal const string ViewName = "dialog-login-screens";
-		internal const string WindowName = "01-general/dialog-login-screens";
+		internal const string ViewName = "dialog-character-selection-screen";
+		internal const string WindowName = "01-general/dialog-character-selection-screen";
 
 		private const string CloseRow = "bbfa773e5a";
 
@@ -43,7 +43,7 @@ namespace EveOPreview.View.Windowless.Pages
 			this._tell = this.Find<CheckBoxElement>("ck@396b92b5a3");
 			this._accounts = this.Find<ButtonElement>("btn:7739789b3f");
 			this._close = this.Find<ButtonElement>("btn.pri:bbfa773e5a");
-			this._closeX = this.Find<ButtonElement>("ms-x@9d75863878");
+			this._closeX = this.Find<ButtonElement>("ms-x@596436183c");
 			this._closeX.ScreenReaderName = TextAlternates.Text(new TextAlternate { Key = LoginScreensWindow.CloseRow, Locale = "Windowless.t." + LoginScreensWindow.CloseRow }, language, DialogWindow.EnglishCloseName);
 			dialog.BindHostedButtons(this._close, null, this._closeX);
 			this._exclude.CheckedChanged += (sender, e) => this.Raise(() => this.ExcludeChanged?.Invoke(this._exclude.Checked));

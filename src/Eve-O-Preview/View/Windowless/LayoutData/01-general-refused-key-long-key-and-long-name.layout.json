@@ -2,7 +2,7 @@
  "format": 1,
  "page": "01-general-refused-key-long-key-and-long-name",
  "source": "01-general-refused-key-long-key-and-long-name.html",
- "sha256": "41369c00501623b4dc7a65f57198b921dfff8389473fc5867f9156c0cf83e71a",
+ "sha256": "45faa2ee32011e8520eae58ef03129b5b610fb99fc7d08d938d9c33783d740a2",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -214,7 +214,7 @@
    }
   },
   {
-   "name": "dialog-login-screens-in-profile-nullsec-rorqual",
+   "name": "dialog-character-selection-screen-in-profile-nu",
    "kind": "dialog",
    "size": [528, 265.58],
    "probe": [94, 112],
@@ -301,13 +301,13 @@
         ]
        },
        {
-        "name": "ms-title:2dce07329c",
-        "id": "ms-title:2dce07329c",
+        "name": "ms-title:6ce4009c45",
+        "id": "ms-title:6ce4009c45",
         "kind": "Label",
         "layout": "text",
-        "box": [32, 9.78, 419.73, 13.42],
-        "pw": [0, 0.0, 0.0, 0.0],
-        "ph": [0, 0.0, 0.0, 0.0],
+        "box": [32, 9.78, 449, 13.42],
+        "pw": [0, 0.0, 40.7, 0.0],
+        "ph": [0, 0.0, 0, 0.0],
         "row": ".ms-title",
         "cls": "ms-title",
         "justify": "normal",
@@ -317,16 +317,16 @@
          "text": "DialogTitle"
         },
         "text": {
-         "key": "2dce07329c",
-         "src": "Login screens in profile {1}Nullsec Rorqual & Orca Fleet Operations — Delve Staging{/1}",
-         "en": "Login screens in profile Nullsec Rorqual & Orca Fleet Operations — Delve Staging",
+         "key": "6ce4009c45",
+         "src": "Character Selection Screen in profile {1}Nullsec Rorqual & Orca Fleet Operations — Delve Staging{/1}",
+         "en": "Character Selection Screen in profile Nullsec Rorqual & Orca Fleet Operations — Delve Staging",
          "sample": false,
          "role": "BodyBold",
          "lineHeight": 13.42,
          "lines": [
-          [32, 9.78, 451.73, 22.78]
+          [32, 9.78, 521.7, 22.78]
          ],
-         "maxContent": 419.73,
+         "maxContent": 489.7,
          "ellipsis": false,
          "whiteSpace": "nowrap",
          "align": "start",
@@ -345,7 +345,7 @@
           "weight": 700,
           "family": "Microsoft Sans Serif"
          },
-         "locale": "Windowless.t.2dce07329c",
+         "locale": "Windowless.t.6ce4009c45",
          "anchor": "left"
         },
         "growth": "right",
@@ -355,8 +355,8 @@
           "id": "t-name",
           "kind": "Box",
           "layout": "leaf",
-          "box": [154.97, 9.78, 296.77, 13.42],
-          "pw": [0.0, 0.0, 0.0, 0.0],
+          "box": [224.94, 9.78, 256.06, 13.42],
+          "pw": [0.0, 0.0, 40.71, 0.0],
           "ph": [0.0, 0.0, 0.0, 0.0],
           "row": ".ms-title .t-name",
           "cls": "t-name",
@@ -374,16 +374,16 @@
         "id": "ms-sp",
         "kind": "Box",
         "layout": "leaf",
-        "box": [458.73, 16.5, 29.27, 0],
-        "pw": [0.0, 0.0, 94.0, 0],
-        "ph": [0.0, 0.0, 0.0, 0],
+        "box": [488, 16.5, 0, 0],
+        "pw": [40.7, 0.0, 53.3, 0],
+        "ph": [0, 0.0, 0, 0],
         "row": ".ms-sp",
         "cls": "ms-sp",
         "grow": 1
        },
        {
         "name": "ms-x",
-        "id": "ms-x@2dce07329c",
+        "id": "ms-x@6ce4009c45",
         "kind": "Button",
         "layout": "icon",
         "box": [495, 5.5, 24, 22],

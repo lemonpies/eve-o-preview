@@ -32,7 +32,7 @@ namespace EveOPreview.View.Windowless.Pages
 				: ViewStates.Build(canvas, GeneralAccountsAndCharactersWindowWindow.StateViews(view), view.Name, this._texts);
 			this.Built = this.States.Built;
 			this.Accounts = this.States.Table("tbox@f7086c0181");
-			this._closeXButton = this.Find<ButtonElement>("ms-x@2dce07329c");
+			this._closeXButton = this.Find<ButtonElement>("ms-x@6ce4009c45");
 			this._okButton = this.Find<ButtonElement>("btn.pri:9ce3bd4224");
 			this._cancelButton = this.Find<ButtonElement>("btn:77dfd2135f");
 			this._closeXButton.Clicked += (sender, e) => this.Raise(() => this.CloseXClicked?.Invoke());
@@ -53,7 +53,7 @@ namespace EveOPreview.View.Windowless.Pages
 		/// <summary>The dialog's drawn views as states (ViewStates): States.ShowView shows one by its name, its tables' rows laid out in it.</summary>
 		internal ViewStates States { get; }
 
-		/// <summary>ms-x@2dce07329c clicked.</summary>
+		/// <summary>ms-x@6ce4009c45 clicked.</summary>
 		internal Action CloseXClicked { get; set; }
 
 		/// <summary>btn.pri:9ce3bd4224 clicked.</summary>
@@ -65,7 +65,7 @@ namespace EveOPreview.View.Windowless.Pages
 		/// <summary>The runtime rows of the table drawn in tbox@f7086c0181: set by SetRows, laid out in each view that draws it (3 of 4).</summary>
 		internal TableRows Accounts { get; }
 
-		/// <summary>Whether ms-x@2dce07329c is enabled (a drawn view's typed state).</summary>
+		/// <summary>Whether ms-x@6ce4009c45 is enabled (a drawn view's typed state).</summary>
 		internal bool CloseXEnabled
 		{
 			get => this._closeXButton.Enabled;
@@ -89,13 +89,13 @@ namespace EveOPreview.View.Windowless.Pages
 		/// <summary>Builds the dialog view (or another view of the record: a stand-in) on a canvas, in the canvas's language.</summary>
 		internal static GeneralAccountsAndCharactersWindowWindow Build(Canvas canvas, ViewData view = null, LayoutTexts texts = null)
 		{
-			return new GeneralAccountsAndCharactersWindowWindow(canvas, view ?? GeneralAccountsAndCharactersWindowWindow.Data.View("dialog-login-screens-in-profile-mining-ops"), texts);
+			return new GeneralAccountsAndCharactersWindowWindow(canvas, view ?? GeneralAccountsAndCharactersWindowWindow.Data.View("dialog-character-selection-screen-in-profile-mi"), texts);
 		}
 
 		/// <summary>Hosts the dialog view (or another view of the record) in a dialog window, sized by its window-sizes.tsv row in the dialog's language.</summary>
 		internal static GeneralAccountsAndCharactersWindowWindow Host(DialogWindow dialog, ViewData view = null, LayoutTexts texts = null)
 		{
-			return new GeneralAccountsAndCharactersWindowWindow(dialog.DialogCanvas, view ?? GeneralAccountsAndCharactersWindowWindow.Data.View("dialog-login-screens-in-profile-mining-ops"), texts, dialog);
+			return new GeneralAccountsAndCharactersWindowWindow(dialog.DialogCanvas, view ?? GeneralAccountsAndCharactersWindowWindow.Data.View("dialog-character-selection-screen-in-profile-mi"), texts, dialog);
 		}
 
 		/// <summary>Changes the page's boxes without raising its Actions (a refill, a value the presenter sets).</summary>
@@ -135,7 +135,7 @@ namespace EveOPreview.View.Windowless.Pages
 		// The view built and the record's other drawn views of it (the main view and its states), each a state ViewStates shows
 		private static IReadOnlyList<ViewData> StateViews(ViewData view)
 		{
-			string[] names = { "dialog-login-screens-in-profile-mining-ops", "dialog-login-screens-in-profile-mining-ops-dark", "dialog-login-screens-in-profile-mining-ops-3-no-accounts-known-yet-dark", "dialog-login-screens-in-profile-mining-ops-5-many-accounts-maximum-dialog-height-ta-dark" };
+			string[] names = { "dialog-character-selection-screen-in-profile-mi", "dialog-character-selection-screen-in-profile-mi-dark", "dialog-character-selection-screen-in-profile-mi-3-no-accounts-known-yet-dark", "dialog-character-selection-screen-in-profile-mi-5-many-accounts-maximum-dialog-height-ta-dark" };
 			return new[] { view }.Concat(names.Where(name => name != view.Name).Select(name => GeneralAccountsAndCharactersWindowWindow.Data.View(name))).ToList();
 		}
 	}

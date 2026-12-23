@@ -25,7 +25,6 @@ namespace EveOPreview.Presenters
 			this.PushFirstHotkeysToView();
 			this.View.SetHotkeysOffSettings(this._configuration.CaretDisable, this._configuration.ContextualDisable);
 			this.View.SetSwitchKeysWithHeldModifiers(this._configuration.SwitchKeysWithHeldModifiers);
-			this.View.SetCharacterHotkeysWithHeldModifiers(this._configuration.CharacterHotkeysWithHeldModifiers);
 		}
 
 		private async void SavePriorityBoostEnabled(bool enabled)

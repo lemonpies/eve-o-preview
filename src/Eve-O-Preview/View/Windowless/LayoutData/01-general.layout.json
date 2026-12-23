@@ -2,7 +2,7 @@
  "format": 1,
  "page": "01-general",
  "source": "01-general-redesign.html",
- "sha256": "911502bb7e244f28537f17ac40182e086e4509a297c9fa94996c7787afb5cf8f",
+ "sha256": "365b519aac069c274f27cc22722e0837068ac4410264b00b540ae0146d345bd5",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -995,7 +995,7 @@
           "id": "host-inner",
           "kind": "Box",
           "layout": "column",
-          "box": [135, 45, 786, 372.86],
+          "box": [135, 45, 786, 348.86],
           "pw": [0, 0, 94, 0.0],
           "ph": [0, 0, 0, 0.0],
           "row": ".host-inner",
@@ -1068,7 +1068,7 @@
             "id": "cols-row",
             "kind": "Box",
             "layout": "row",
-            "box": [135, 69, 786, 281.86],
+            "box": [135, 69, 786, 257.86],
             "pw": [0, 0, 94, 0.0],
             "ph": [0, 0, 0, 0.0],
             "cls": "cols-row",
@@ -1081,7 +1081,7 @@
               "id": "col-left",
               "kind": "Box",
               "layout": "column",
-              "box": [135, 69, 354, 281.86],
+              "box": [135, 69, 354, 257.86],
               "pw": [0, 0, 0, 0.0],
               "ph": [0, 0, 0, 0.0],
               "row": ".cols-row .col-left",
@@ -1096,7 +1096,7 @@
                 "id": "card.grow-h#0",
                 "kind": "Box",
                 "layout": "column",
-                "box": [135, 69, 354, 281.86],
+                "box": [135, 69, 354, 257.86],
                 "pw": [0, 0, 0, 0.0],
                 "ph": [0, 0, 0, 0.0],
                 "row": ".card",
@@ -1793,7 +1793,7 @@
               "id": "col-right",
               "kind": "Box",
               "layout": "column",
-              "box": [497, 69, 424, 281.86],
+              "box": [497, 69, 424, 257.86],
               "pw": [0, 0, 94, 0.0],
               "ph": [0, 0, 0, 0.0],
               "row": ".cols-row .col-right",
@@ -1807,7 +1807,7 @@
                 "id": "card.grow-h#1",
                 "kind": "Box",
                 "layout": "column",
-                "box": [497, 69, 424, 281.86],
+                "box": [497, 69, 424, 257.86],
                 "pw": [0, 0, 94, 0.0],
                 "ph": [0, 0, 0, 0.0],
                 "row": ".card",
@@ -2689,7 +2689,7 @@
                   "id": "ck-stack#1",
                   "kind": "Box",
                   "layout": "column",
-                  "box": [508, 231, 402, 91],
+                  "box": [508, 231, 402, 67],
                   "pw": [0, 0, 94, 0],
                   "ph": [0, 0, 0, 0],
                   "row": ".card .ck-stack",
@@ -2906,27 +2906,27 @@
                       "drawnBy": "ck#7"
                      },
                      {
-                      "name": "span:21cb51f657",
-                      "id": "span:21cb51f657",
+                      "name": "span:2ef48f9aef",
+                      "id": "span:2ef48f9aef",
                       "kind": "Label",
                       "layout": "text",
-                      "box": [527, 281, 259.06, 14.58],
+                      "box": [527, 281, 367.94, 14.58],
                       "pw": [0, 0, 0.0, 0.0],
                       "ph": [0, 0, 0.0, 0.0],
                       "tokens": {
                        "text": "InputText"
                       },
                       "text": {
-                       "key": "21cb51f657",
-                       "src": "Allow modifier keys to be held while cycling clients",
-                       "en": "Allow modifier keys to be held while cycling clients",
+                       "key": "2ef48f9aef",
+                       "src": "Allow modifier keys to stay pressed down when cycling through a group",
+                       "en": "Allow modifier keys to stay pressed down when cycling through a group",
                        "sample": false,
                        "role": "Body",
                        "lineHeight": 14.59,
                        "lines": [
-                        [527, 281, 786.06, 294]
+                        [527, 281, 894.94, 294]
                        ],
-                       "maxContent": 259.06,
+                       "maxContent": 367.94,
                        "ellipsis": false,
                        "whiteSpace": "normal",
                        "align": "start",
@@ -2938,88 +2938,7 @@
                         "weight": 400,
                         "family": "Microsoft Sans Serif"
                        },
-                       "locale": "Windowless.t.21cb51f657",
-                       "anchor": "left"
-                      },
-                      "growth": "right"
-                     }
-                    ]
-                   },
-                   {
-                    "name": "ck#8",
-                    "id": "ck#8",
-                    "kind": "CheckBox",
-                    "layout": "row",
-                    "box": [508, 303, 402, 19],
-                    "pw": [0, 0, 94, 0],
-                    "ph": [0, 0, 0, 0],
-                    "row": ".card .ck",
-                    "style": "Glyph",
-                    "cls": "ck",
-                    "pad": [2, 0, 0, 0],
-                    "gap": [6, 6],
-                    "justify": "normal",
-                    "align": "flow-start",
-                    "minH": "19px",
-                    "interactive": true,
-                    "children": [
-                     {
-                      "name": "g#3",
-                      "id": "g#10",
-                      "kind": "Box",
-                      "layout": "row",
-                      "box": [508, 306, 13, 13],
-                      "pw": [0, 0, 0, 0],
-                      "ph": [0, 0, 0, 0],
-                      "row": ".ck .g",
-                      "cls": "g",
-                      "border": [1, 1, 1, 1],
-                      "margin": [1, 0, 0, 0],
-                      "radius": [3, 3, 3, 3],
-                      "justify": "center",
-                      "align": "center",
-                      "specW": "13px",
-                      "specH": "13px",
-                      "tokens": {
-                       "fill": "InputBack",
-                       "border": "CheckBorder"
-                      },
-                      "drawnBy": "ck#8"
-                     },
-                     {
-                      "name": "span:760dfc039a",
-                      "id": "span:760dfc039a",
-                      "kind": "Label",
-                      "layout": "text",
-                      "box": [527, 305, 265.8, 14.58],
-                      "pw": [0, 0, 0.0, 0.0],
-                      "ph": [0, 0, 0.0, 0.0],
-                      "tokens": {
-                       "text": "InputText"
-                      },
-                      "text": {
-                       "key": "760dfc039a",
-                       "src": "Allow modifier keys to be held for character hotkeys",
-                       "en": "Allow modifier keys to be held for character hotkeys",
-                       "sample": false,
-                       "role": "Body",
-                       "lineHeight": 14.59,
-                       "lines": [
-                        [527, 305, 792.8, 318]
-                       ],
-                       "maxContent": 265.8,
-                       "ellipsis": false,
-                       "whiteSpace": "normal",
-                       "align": "start",
-                       "flex": false,
-                       "runs": [],
-                       "mode": "line",
-                       "font": {
-                        "px": 11.67,
-                        "weight": 400,
-                        "family": "Microsoft Sans Serif"
-                       },
-                       "locale": "Windowless.t.760dfc039a",
+                       "locale": "Windowless.t.2ef48f9aef",
                        "anchor": "left"
                       },
                       "growth": "right"
@@ -3033,7 +2952,7 @@
                   "id": "hk-hint:a342d0ffa7",
                   "kind": "Label",
                   "layout": "text",
-                  "box": [508, 322, 402, 19.86],
+                  "box": [508, 298, 402, 19.86],
                   "pw": [0, 0, 94, 0.0],
                   "ph": [0, 0, 0, 0.0],
                   "row": ".card .hk-hint",
@@ -3051,7 +2970,7 @@
                    "role": "Small",
                    "lineHeight": 13.87,
                    "lines": [
-                    [508, 328, 766.67, 340]
+                    [508, 304, 766.67, 316]
                    ],
                    "maxContent": 258.67,
                    "ellipsis": false,
@@ -3081,7 +3000,7 @@
             "id": "card.eve-card",
             "kind": "Box",
             "layout": "column",
-            "box": [135, 358.86, 786, 59],
+            "box": [135, 334.86, 786, 59],
             "pw": [0, 0.0, 94, 0],
             "ph": [0, 0.0, 0, 0],
             "row": ".card",
@@ -3101,7 +3020,7 @@
               "id": "chdr#2",
               "kind": "Box",
               "layout": "row",
-              "box": [146, 365.86, 764, 18],
+              "box": [146, 341.86, 764, 18],
               "pw": [0, 0.0, 94, 0],
               "ph": [0, 0.0, 0, 0],
               "row": ".chdr",
@@ -3113,11 +3032,11 @@
               "specH": "18px",
               "children": [
                {
-                "name": "ct:9d75863878",
-                "id": "ct:9d75863878",
+                "name": "ct:596436183c",
+                "id": "ct:596436183c",
                 "kind": "Label",
                 "layout": "text",
-                "box": [146, 367.77, 76.7, 14.17],
+                "box": [146, 343.77, 150.63, 14.17],
                 "pw": [0, 0.0, 0.0, 0.0],
                 "ph": [0, 0.0, 0.0, 0.0],
                 "row": ".ct",
@@ -3127,16 +3046,16 @@
                  "text": "CardTitle"
                 },
                 "text": {
-                 "key": "9d75863878",
-                 "src": "Login screens",
-                 "en": "Login screens",
+                 "key": "596436183c",
+                 "src": "Character Selection Screen",
+                 "en": "Character Selection Screen",
                  "sample": false,
                  "role": "CardTitle",
                  "lineHeight": 14.18,
                  "lines": [
-                  [146, 367.77, 222.7, 381.77]
+                  [146, 343.77, 296.63, 357.77]
                  ],
-                 "maxContent": 76.7,
+                 "maxContent": 150.63,
                  "ellipsis": true,
                  "whiteSpace": "nowrap",
                  "align": "start",
@@ -3148,7 +3067,7 @@
                   "weight": 700,
                   "family": "Microsoft Sans Serif"
                  },
-                 "locale": "Windowless.t.9d75863878",
+                 "locale": "Windowless.t.596436183c",
                  "anchor": "left"
                 },
                 "growth": "right"
@@ -3160,7 +3079,7 @@
               "id": "eve-row",
               "kind": "Box",
               "layout": "row",
-              "box": [146, 387.86, 764, 22],
+              "box": [146, 363.86, 764, 22],
               "pw": [0, 0.0, 94, 0],
               "ph": [0, 0.0, 0, 0],
               "row": ".card .eve-row",
@@ -3171,11 +3090,11 @@
               "minH": "22px",
               "children": [
                {
-                "name": "hint:5e311bc29a",
-                "id": "hint:5e311bc29a",
+                "name": "hint:e07b3307b6",
+                "id": "hint:e07b3307b6",
                 "kind": "Label",
                 "layout": "text",
-                "box": [146, 391.92, 486.55, 13.86],
+                "box": [146, 367.92, 266.5, 13.86],
                 "pw": [0, 0.0, 0.0, 0.0],
                 "ph": [0, 0.0, 0.0, 0.0],
                 "row": ".eve-row .hint",
@@ -3184,16 +3103,16 @@
                  "text": "GeneralEveRowHintText"
                 },
                 "text": {
-                 "key": "5e311bc29a",
-                 "src": "Preview placement, logoff character retention, and launcher-log detection for clients at the login screen.",
-                 "en": "Preview placement, logoff character retention, and launcher-log detection for clients at the login screen.",
+                 "key": "e07b3307b6",
+                 "src": "Character login screen behavior, retention and exclusion",
+                 "en": "Character login screen behavior, retention and exclusion",
                  "sample": false,
                  "role": "Small",
                  "lineHeight": 13.87,
                  "lines": [
-                  [146, 391.92, 632.55, 403.92]
+                  [146, 367.92, 412.5, 379.92]
                  ],
-                 "maxContent": 486.55,
+                 "maxContent": 266.5,
                  "ellipsis": false,
                  "whiteSpace": "normal",
                  "align": "start",
@@ -3205,7 +3124,7 @@
                   "weight": 400,
                   "family": "Microsoft Sans Serif"
                  },
-                 "locale": "Windowless.t.5e311bc29a",
+                 "locale": "Windowless.t.e07b3307b6",
                  "anchor": "left"
                 },
                 "growth": "right"
@@ -3215,7 +3134,7 @@
                 "id": "eve-sp",
                 "kind": "Box",
                 "layout": "leaf",
-                "box": [646.55, 398.86, 150.27, 0],
+                "box": [426.5, 374.86, 300.33, 0],
                 "pw": [0.0, 0.0, 94.0, 0],
                 "ph": [0.0, 0.0, 0.0, 0],
                 "row": ".eve-row .eve-sp",
@@ -3223,11 +3142,11 @@
                 "grow": 1
                },
                {
-                "name": "btn:862252ed48",
-                "id": "btn:862252ed48",
+                "name": "btn:210ef1765e",
+                "id": "btn:210ef1765e",
                 "kind": "Button",
                 "layout": "text",
-                "box": [810.81, 387.86, 99.19, 22],
+                "box": [740.83, 363.86, 169.17, 22],
                 "pw": [94.0, 0.0, 0.0, 0],
                 "ph": [0.0, 0.0, 0.0, 0],
                 "row": ".btn",
@@ -3247,16 +3166,16 @@
                 },
                 "interactive": true,
                 "text": {
-                 "key": "862252ed48",
-                 "src": "Login screens…",
-                 "en": "Login screens…",
+                 "key": "210ef1765e",
+                 "src": "Character Selection Screen…",
+                 "en": "Character Selection Screen…",
                  "sample": false,
                  "role": "Body",
                  "lineHeight": 13.42,
                  "lines": [
-                  [820.81, 392.14, 900, 405.14]
+                  [750.83, 368.14, 900, 381.14]
                  ],
-                 "maxContent": 99.19,
+                 "maxContent": 169.17,
                  "ellipsis": false,
                  "whiteSpace": "nowrap",
                  "align": "start",
@@ -3268,7 +3187,7 @@
                   "weight": 400,
                   "family": "Microsoft Sans Serif"
                  },
-                 "locale": "Windowless.t.862252ed48",
+                 "locale": "Windowless.t.210ef1765e",
                  "anchor": "left"
                 },
                 "growth": "right"
@@ -3341,7 +3260,7 @@
    }
   },
   {
-   "name": "dialog-login-screens",
+   "name": "dialog-character-selection-screen",
    "kind": "dialog",
    "size": [436, 297],
    "probe": [94, 112],
@@ -3429,11 +3348,11 @@
         ]
        },
        {
-        "name": "ms-title:9d75863878",
-        "id": "ms-title:9d75863878",
+        "name": "ms-title:596436183c",
+        "id": "ms-title:596436183c",
         "kind": "Label",
         "layout": "text",
-        "box": [32, 9.78, 72.59, 13.42],
+        "box": [32, 9.78, 142.56, 13.42],
         "pw": [0, 0.0, 0.0, 0.0],
         "ph": [0, 0.0, 0.0, 0.0],
         "row": ".ms-title",
@@ -3442,16 +3361,16 @@
          "text": "DialogTitle"
         },
         "text": {
-         "key": "9d75863878",
-         "src": "Login screens",
-         "en": "Login screens",
+         "key": "596436183c",
+         "src": "Character Selection Screen",
+         "en": "Character Selection Screen",
          "sample": false,
          "role": "BodyBold",
          "lineHeight": 13.42,
          "lines": [
-          [32, 9.78, 104.59, 22.78]
+          [32, 9.78, 174.56, 22.78]
          ],
-         "maxContent": 72.59,
+         "maxContent": 142.56,
          "ellipsis": false,
          "whiteSpace": "nowrap",
          "align": "start",
@@ -3463,7 +3382,7 @@
           "weight": 700,
           "family": "Microsoft Sans Serif"
          },
-         "locale": "Windowless.t.9d75863878",
+         "locale": "Windowless.t.596436183c",
          "anchor": "left"
         },
         "growth": "right"
@@ -3473,7 +3392,7 @@
         "id": "ms-sp",
         "kind": "Box",
         "layout": "leaf",
-        "box": [111.59, 16.5, 284.41, 0],
+        "box": [181.56, 16.5, 214.44, 0],
         "pw": [0.0, 0.0, 94.0, 0],
         "ph": [0.0, 0.0, 0.0, 0],
         "row": ".ms-sp",
@@ -3482,7 +3401,7 @@
        },
        {
         "name": "ms-x",
-        "id": "ms-x@9d75863878",
+        "id": "ms-x@596436183c",
         "kind": "Button",
         "layout": "icon",
         "box": [403, 5.5, 24, 22],
@@ -5186,7 +5105,7 @@
           "id": "host-inner",
           "kind": "Box",
           "layout": "column",
-          "box": [135, 45, 1080, 372.86],
+          "box": [135, 45, 1080, 348.86],
           "pw": [0, 0, 0, 0.0],
           "ph": [0, 0, 0, 0.0],
           "row": ".host-inner",
@@ -5259,7 +5178,7 @@
             "id": "cols-row",
             "kind": "Box",
             "layout": "row",
-            "box": [135, 69, 1080, 281.86],
+            "box": [135, 69, 1080, 257.86],
             "pw": [0, 0, 0, 0.0],
             "ph": [0, 0, 0, 0.0],
             "cls": "cols-row",
@@ -5272,7 +5191,7 @@
               "id": "col-left",
               "kind": "Box",
               "layout": "column",
-              "box": [135, 69, 430, 281.86],
+              "box": [135, 69, 430, 257.86],
               "pw": [0, 0, 0, 0.0],
               "ph": [0, 0, 0, 0.0],
               "row": ".cols-row .col-left",
@@ -5287,7 +5206,7 @@
                 "id": "card.grow-h#0",
                 "kind": "Box",
                 "layout": "column",
-                "box": [135, 69, 430, 281.86],
+                "box": [135, 69, 430, 257.86],
                 "pw": [0, 0, 0, 0.0],
                 "ph": [0, 0, 0, 0.0],
                 "row": ".card",
@@ -5983,7 +5902,7 @@
               "id": "col-right",
               "kind": "Box",
               "layout": "column",
-              "box": [573, 69, 642, 281.86],
+              "box": [573, 69, 642, 257.86],
               "pw": [0, 0, 0, 0.0],
               "ph": [0, 0, 0, 0.0],
               "row": ".cols-row .col-right",
@@ -5997,7 +5916,7 @@
                 "id": "card.grow-h#1",
                 "kind": "Box",
                 "layout": "column",
-                "box": [573, 69, 642, 281.86],
+                "box": [573, 69, 642, 257.86],
                 "pw": [0, 0, 0, 0.0],
                 "ph": [0, 0, 0, 0.0],
                 "row": ".card",
@@ -6879,7 +6798,7 @@
                   "id": "ck-stack#1",
                   "kind": "Box",
                   "layout": "column",
-                  "box": [584, 231, 620, 91],
+                  "box": [584, 231, 620, 67],
                   "pw": [0, 0, 0, 0],
                   "ph": [0, 0, 0, 0],
                   "row": ".card .ck-stack",
@@ -7096,27 +7015,27 @@
                       "drawnBy": "ck#7"
                      },
                      {
-                      "name": "span:21cb51f657",
-                      "id": "span:21cb51f657",
+                      "name": "span:2ef48f9aef",
+                      "id": "span:2ef48f9aef",
                       "kind": "Label",
                       "layout": "text",
-                      "box": [603, 281, 259.06, 14.58],
+                      "box": [603, 281, 367.94, 14.58],
                       "pw": [0, 0, 0.0, 0.0],
                       "ph": [0, 0, 0.0, 0.0],
                       "tokens": {
                        "text": "InputText"
                       },
                       "text": {
-                       "key": "21cb51f657",
-                       "src": "Allow modifier keys to be held while cycling clients",
-                       "en": "Allow modifier keys to be held while cycling clients",
+                       "key": "2ef48f9aef",
+                       "src": "Allow modifier keys to stay pressed down when cycling through a group",
+                       "en": "Allow modifier keys to stay pressed down when cycling through a group",
                        "sample": false,
                        "role": "Body",
                        "lineHeight": 14.59,
                        "lines": [
-                        [603, 281, 862.06, 294]
+                        [603, 281, 970.94, 294]
                        ],
-                       "maxContent": 259.06,
+                       "maxContent": 367.94,
                        "ellipsis": false,
                        "whiteSpace": "normal",
                        "align": "start",
@@ -7128,88 +7047,7 @@
                         "weight": 400,
                         "family": "Microsoft Sans Serif"
                        },
-                       "locale": "Windowless.t.21cb51f657",
-                       "anchor": "left"
-                      },
-                      "growth": "right"
-                     }
-                    ]
-                   },
-                   {
-                    "name": "ck#8",
-                    "id": "ck#8",
-                    "kind": "CheckBox",
-                    "layout": "row",
-                    "box": [584, 303, 620, 19],
-                    "pw": [0, 0, 0, 0],
-                    "ph": [0, 0, 0, 0],
-                    "row": ".card .ck",
-                    "style": "Glyph",
-                    "cls": "ck",
-                    "pad": [2, 0, 0, 0],
-                    "gap": [6, 6],
-                    "justify": "normal",
-                    "align": "flow-start",
-                    "minH": "19px",
-                    "interactive": true,
-                    "children": [
-                     {
-                      "name": "g#3",
-                      "id": "g#10",
-                      "kind": "Box",
-                      "layout": "row",
-                      "box": [584, 306, 13, 13],
-                      "pw": [0, 0, 0, 0],
-                      "ph": [0, 0, 0, 0],
-                      "row": ".ck .g",
-                      "cls": "g",
-                      "border": [1, 1, 1, 1],
-                      "margin": [1, 0, 0, 0],
-                      "radius": [3, 3, 3, 3],
-                      "justify": "center",
-                      "align": "center",
-                      "specW": "13px",
-                      "specH": "13px",
-                      "tokens": {
-                       "fill": "InputBack",
-                       "border": "CheckBorder"
-                      },
-                      "drawnBy": "ck#8"
-                     },
-                     {
-                      "name": "span:760dfc039a",
-                      "id": "span:760dfc039a",
-                      "kind": "Label",
-                      "layout": "text",
-                      "box": [603, 305, 265.8, 14.58],
-                      "pw": [0, 0, 0.0, 0.0],
-                      "ph": [0, 0, 0.0, 0.0],
-                      "tokens": {
-                       "text": "InputText"
-                      },
-                      "text": {
-                       "key": "760dfc039a",
-                       "src": "Allow modifier keys to be held for character hotkeys",
-                       "en": "Allow modifier keys to be held for character hotkeys",
-                       "sample": false,
-                       "role": "Body",
-                       "lineHeight": 14.59,
-                       "lines": [
-                        [603, 305, 868.8, 318]
-                       ],
-                       "maxContent": 265.8,
-                       "ellipsis": false,
-                       "whiteSpace": "normal",
-                       "align": "start",
-                       "flex": false,
-                       "runs": [],
-                       "mode": "line",
-                       "font": {
-                        "px": 11.67,
-                        "weight": 400,
-                        "family": "Microsoft Sans Serif"
-                       },
-                       "locale": "Windowless.t.760dfc039a",
+                       "locale": "Windowless.t.2ef48f9aef",
                        "anchor": "left"
                       },
                       "growth": "right"
@@ -7223,7 +7061,7 @@
                   "id": "hk-hint:a342d0ffa7",
                   "kind": "Label",
                   "layout": "text",
-                  "box": [584, 322, 620, 19.86],
+                  "box": [584, 298, 620, 19.86],
                   "pw": [0, 0, 0, 0.0],
                   "ph": [0, 0, 0, 0.0],
                   "row": ".card .hk-hint",
@@ -7241,7 +7079,7 @@
                    "role": "Small",
                    "lineHeight": 13.87,
                    "lines": [
-                    [584, 328, 842.67, 340]
+                    [584, 304, 842.67, 316]
                    ],
                    "maxContent": 258.67,
                    "ellipsis": false,
@@ -7271,7 +7109,7 @@
             "id": "card.eve-card",
             "kind": "Box",
             "layout": "column",
-            "box": [135, 358.86, 1080, 59],
+            "box": [135, 334.86, 1080, 59],
             "pw": [0, 0.0, 0, 0],
             "ph": [0, 0.0, 0, 0],
             "row": ".card",
@@ -7291,7 +7129,7 @@
               "id": "chdr#2",
               "kind": "Box",
               "layout": "row",
-              "box": [146, 365.86, 1058, 18],
+              "box": [146, 341.86, 1058, 18],
               "pw": [0, 0.0, 0, 0],
               "ph": [0, 0.0, 0, 0],
               "row": ".chdr",
@@ -7303,11 +7141,11 @@
               "specH": "18px",
               "children": [
                {
-                "name": "ct:9d75863878",
-                "id": "ct:9d75863878",
+                "name": "ct:596436183c",
+                "id": "ct:596436183c",
                 "kind": "Label",
                 "layout": "text",
-                "box": [146, 367.77, 76.7, 14.17],
+                "box": [146, 343.77, 150.63, 14.17],
                 "pw": [0, 0.0, 0.0, 0.0],
                 "ph": [0, 0.0, 0.0, 0.0],
                 "row": ".ct",
@@ -7317,16 +7155,16 @@
                  "text": "CardTitle"
                 },
                 "text": {
-                 "key": "9d75863878",
-                 "src": "Login screens",
-                 "en": "Login screens",
+                 "key": "596436183c",
+                 "src": "Character Selection Screen",
+                 "en": "Character Selection Screen",
                  "sample": false,
                  "role": "CardTitle",
                  "lineHeight": 14.18,
                  "lines": [
-                  [146, 367.77, 222.7, 381.77]
+                  [146, 343.77, 296.63, 357.77]
                  ],
-                 "maxContent": 76.7,
+                 "maxContent": 150.63,
                  "ellipsis": true,
                  "whiteSpace": "nowrap",
                  "align": "start",
@@ -7338,7 +7176,7 @@
                   "weight": 700,
                   "family": "Microsoft Sans Serif"
                  },
-                 "locale": "Windowless.t.9d75863878",
+                 "locale": "Windowless.t.596436183c",
                  "anchor": "left"
                 },
                 "growth": "right"
@@ -7350,7 +7188,7 @@
               "id": "eve-row",
               "kind": "Box",
               "layout": "row",
-              "box": [146, 387.86, 1058, 22],
+              "box": [146, 363.86, 1058, 22],
               "pw": [0, 0.0, 0, 0],
               "ph": [0, 0.0, 0, 0],
               "row": ".card .eve-row",
@@ -7361,11 +7199,11 @@
               "minH": "22px",
               "children": [
                {
-                "name": "hint:5e311bc29a",
-                "id": "hint:5e311bc29a",
+                "name": "hint:e07b3307b6",
+                "id": "hint:e07b3307b6",
                 "kind": "Label",
                 "layout": "text",
-                "box": [146, 391.92, 486.55, 13.86],
+                "box": [146, 367.92, 266.5, 13.86],
                 "pw": [0, 0.0, 0.0, 0.0],
                 "ph": [0, 0.0, 0.0, 0.0],
                 "row": ".eve-row .hint",
@@ -7374,16 +7212,16 @@
                  "text": "GeneralEveRowHintText"
                 },
                 "text": {
-                 "key": "5e311bc29a",
-                 "src": "Preview placement, logoff character retention, and launcher-log detection for clients at the login screen.",
-                 "en": "Preview placement, logoff character retention, and launcher-log detection for clients at the login screen.",
+                 "key": "e07b3307b6",
+                 "src": "Character login screen behavior, retention and exclusion",
+                 "en": "Character login screen behavior, retention and exclusion",
                  "sample": false,
                  "role": "Small",
                  "lineHeight": 13.87,
                  "lines": [
-                  [146, 391.92, 632.55, 403.92]
+                  [146, 367.92, 412.5, 379.92]
                  ],
-                 "maxContent": 486.55,
+                 "maxContent": 266.5,
                  "ellipsis": false,
                  "whiteSpace": "normal",
                  "align": "start",
@@ -7395,7 +7233,7 @@
                   "weight": 400,
                   "family": "Microsoft Sans Serif"
                  },
-                 "locale": "Windowless.t.5e311bc29a",
+                 "locale": "Windowless.t.e07b3307b6",
                  "anchor": "left"
                 },
                 "growth": "right"
@@ -7405,7 +7243,7 @@
                 "id": "eve-sp",
                 "kind": "Box",
                 "layout": "leaf",
-                "box": [646.55, 398.86, 444.27, 0],
+                "box": [426.5, 374.86, 594.33, 0],
                 "pw": [0.0, 0.0, 0.0, 0],
                 "ph": [0.0, 0.0, 0.0, 0],
                 "row": ".eve-row .eve-sp",
@@ -7413,11 +7251,11 @@
                 "grow": 1
                },
                {
-                "name": "btn:862252ed48",
-                "id": "btn:862252ed48",
+                "name": "btn:210ef1765e",
+                "id": "btn:210ef1765e",
                 "kind": "Button",
                 "layout": "text",
-                "box": [1104.81, 387.86, 99.19, 22],
+                "box": [1034.83, 363.86, 169.17, 22],
                 "pw": [0.0, 0.0, 0.0, 0],
                 "ph": [0.0, 0.0, 0.0, 0],
                 "row": ".btn",
@@ -7437,16 +7275,16 @@
                 },
                 "interactive": true,
                 "text": {
-                 "key": "862252ed48",
-                 "src": "Login screens…",
-                 "en": "Login screens…",
+                 "key": "210ef1765e",
+                 "src": "Character Selection Screen…",
+                 "en": "Character Selection Screen…",
                  "sample": false,
                  "role": "Body",
                  "lineHeight": 13.42,
                  "lines": [
-                  [1114.81, 392.14, 1194, 405.14]
+                  [1044.83, 368.14, 1194, 381.14]
                  ],
-                 "maxContent": 99.19,
+                 "maxContent": 169.17,
                  "ellipsis": false,
                  "whiteSpace": "nowrap",
                  "align": "start",
@@ -7458,7 +7296,7 @@
                   "weight": 400,
                   "family": "Microsoft Sans Serif"
                  },
-                 "locale": "Windowless.t.862252ed48",
+                 "locale": "Windowless.t.210ef1765e",
                  "anchor": "left"
                 },
                 "growth": "right"
@@ -8519,7 +8357,7 @@
           "id": "host-inner",
           "kind": "Box",
           "layout": "column",
-          "box": [135, 45, 786, 389.72],
+          "box": [135, 45, 786, 365.72],
           "pw": [0, 0, 94, 0.0],
           "ph": [0, 0, 0, 0.0],
           "row": ".host-inner",
@@ -8592,7 +8430,7 @@
             "id": "cols-row",
             "kind": "Box",
             "layout": "row",
-            "box": [135, 69, 786, 298.72],
+            "box": [135, 69, 786, 274.72],
             "pw": [0, 0, 94, 0.0],
             "ph": [0, 0, 0, 0.0],
             "cls": "cols-row",
@@ -8605,7 +8443,7 @@
               "id": "col-left",
               "kind": "Box",
               "layout": "column",
-              "box": [135, 69, 354, 298.72],
+              "box": [135, 69, 354, 274.72],
               "pw": [0, 0, 0, 0.0],
               "ph": [0, 0, 0, 0.0],
               "row": ".cols-row .col-left",
@@ -8620,7 +8458,7 @@
                 "id": "card.grow-h#0",
                 "kind": "Box",
                 "layout": "column",
-                "box": [135, 69, 354, 298.72],
+                "box": [135, 69, 354, 274.72],
                 "pw": [0, 0, 0, 0.0],
                 "ph": [0, 0, 0, 0.0],
                 "row": ".card",
@@ -9317,7 +9155,7 @@
               "id": "col-right",
               "kind": "Box",
               "layout": "column",
-              "box": [497, 69, 424, 298.72],
+              "box": [497, 69, 424, 274.72],
               "pw": [0, 0, 94, 0.0],
               "ph": [0, 0, 0, 0.0],
               "row": ".cols-row .col-right",
@@ -9331,7 +9169,7 @@
                 "id": "card.grow-h#1",
                 "kind": "Box",
                 "layout": "column",
-                "box": [497, 69, 424, 298.72],
+                "box": [497, 69, 424, 274.72],
                 "pw": [0, 0, 94, 0.0],
                 "ph": [0, 0, 0, 0.0],
                 "row": ".card",
@@ -10277,7 +10115,7 @@
                   "id": "ck-stack#1",
                   "kind": "Box",
                   "layout": "column",
-                  "box": [508, 247.86, 402, 91],
+                  "box": [508, 247.86, 402, 67],
                   "pw": [0, 0.0, 94, 0],
                   "ph": [0, 0.0, 0, 0],
                   "row": ".card .ck-stack",
@@ -10494,27 +10332,27 @@
                       "drawnBy": "ck#7"
                      },
                      {
-                      "name": "span:21cb51f657",
-                      "id": "span:21cb51f657",
+                      "name": "span:2ef48f9aef",
+                      "id": "span:2ef48f9aef",
                       "kind": "Label",
                       "layout": "text",
-                      "box": [527, 297.86, 259.06, 14.58],
+                      "box": [527, 297.86, 367.94, 14.58],
                       "pw": [0, 0.0, 0.0, 0.0],
                       "ph": [0, 0.0, 0.0, 0.0],
                       "tokens": {
                        "text": "InputText"
                       },
                       "text": {
-                       "key": "21cb51f657",
-                       "src": "Allow modifier keys to be held while cycling clients",
-                       "en": "Allow modifier keys to be held while cycling clients",
+                       "key": "2ef48f9aef",
+                       "src": "Allow modifier keys to stay pressed down when cycling through a group",
+                       "en": "Allow modifier keys to stay pressed down when cycling through a group",
                        "sample": false,
                        "role": "Body",
                        "lineHeight": 14.59,
                        "lines": [
-                        [527, 297.86, 786.06, 310.86]
+                        [527, 297.86, 894.94, 310.86]
                        ],
-                       "maxContent": 259.06,
+                       "maxContent": 367.94,
                        "ellipsis": false,
                        "whiteSpace": "normal",
                        "align": "start",
@@ -10526,88 +10364,7 @@
                         "weight": 400,
                         "family": "Microsoft Sans Serif"
                        },
-                       "locale": "Windowless.t.21cb51f657",
-                       "anchor": "left"
-                      },
-                      "growth": "right"
-                     }
-                    ]
-                   },
-                   {
-                    "name": "ck#8",
-                    "id": "ck#8",
-                    "kind": "CheckBox",
-                    "layout": "row",
-                    "box": [508, 319.86, 402, 19],
-                    "pw": [0, 0.0, 94, 0],
-                    "ph": [0, 0.0, 0, 0],
-                    "row": ".card .ck",
-                    "style": "Glyph",
-                    "cls": "ck",
-                    "pad": [2, 0, 0, 0],
-                    "gap": [6, 6],
-                    "justify": "normal",
-                    "align": "flow-start",
-                    "minH": "19px",
-                    "interactive": true,
-                    "children": [
-                     {
-                      "name": "g#3",
-                      "id": "g#10",
-                      "kind": "Box",
-                      "layout": "row",
-                      "box": [508, 322.86, 13, 13],
-                      "pw": [0, 0.0, 0, 0],
-                      "ph": [0, 0.0, 0, 0],
-                      "row": ".ck .g",
-                      "cls": "g",
-                      "border": [1, 1, 1, 1],
-                      "margin": [1, 0, 0, 0],
-                      "radius": [3, 3, 3, 3],
-                      "justify": "center",
-                      "align": "center",
-                      "specW": "13px",
-                      "specH": "13px",
-                      "tokens": {
-                       "fill": "InputBack",
-                       "border": "CheckBorder"
-                      },
-                      "drawnBy": "ck#8"
-                     },
-                     {
-                      "name": "span:760dfc039a",
-                      "id": "span:760dfc039a",
-                      "kind": "Label",
-                      "layout": "text",
-                      "box": [527, 321.86, 265.8, 14.58],
-                      "pw": [0, 0.0, 0.0, 0.0],
-                      "ph": [0, 0.0, 0.0, 0.0],
-                      "tokens": {
-                       "text": "InputText"
-                      },
-                      "text": {
-                       "key": "760dfc039a",
-                       "src": "Allow modifier keys to be held for character hotkeys",
-                       "en": "Allow modifier keys to be held for character hotkeys",
-                       "sample": false,
-                       "role": "Body",
-                       "lineHeight": 14.59,
-                       "lines": [
-                        [527, 321.86, 792.8, 334.86]
-                       ],
-                       "maxContent": 265.8,
-                       "ellipsis": false,
-                       "whiteSpace": "normal",
-                       "align": "start",
-                       "flex": false,
-                       "runs": [],
-                       "mode": "line",
-                       "font": {
-                        "px": 11.67,
-                        "weight": 400,
-                        "family": "Microsoft Sans Serif"
-                       },
-                       "locale": "Windowless.t.760dfc039a",
+                       "locale": "Windowless.t.2ef48f9aef",
                        "anchor": "left"
                       },
                       "growth": "right"
@@ -10621,7 +10378,7 @@
                   "id": "hk-hint:a342d0ffa7",
                   "kind": "Label",
                   "layout": "text",
-                  "box": [508, 338.86, 402, 19.86],
+                  "box": [508, 314.86, 402, 19.86],
                   "pw": [0, 0.0, 94, 0.0],
                   "ph": [0, 0.0, 0, 0.0],
                   "row": ".card .hk-hint",
@@ -10639,7 +10396,7 @@
                    "role": "Small",
                    "lineHeight": 13.87,
                    "lines": [
-                    [508, 344.86, 766.67, 356.86]
+                    [508, 320.86, 766.67, 332.86]
                    ],
                    "maxContent": 258.67,
                    "ellipsis": false,
@@ -10669,7 +10426,7 @@
             "id": "card.eve-card",
             "kind": "Box",
             "layout": "column",
-            "box": [135, 375.72, 786, 59],
+            "box": [135, 351.72, 786, 59],
             "pw": [0, 0.0, 94, 0],
             "ph": [0, 0.0, 0, 0],
             "row": ".card",
@@ -10689,7 +10446,7 @@
               "id": "chdr#2",
               "kind": "Box",
               "layout": "row",
-              "box": [146, 382.72, 764, 18],
+              "box": [146, 358.72, 764, 18],
               "pw": [0, 0.0, 94, 0],
               "ph": [0, 0.0, 0, 0],
               "row": ".chdr",
@@ -10701,11 +10458,11 @@
               "specH": "18px",
               "children": [
                {
-                "name": "ct:9d75863878",
-                "id": "ct:9d75863878",
+                "name": "ct:596436183c",
+                "id": "ct:596436183c",
                 "kind": "Label",
                 "layout": "text",
-                "box": [146, 384.63, 76.7, 14.17],
+                "box": [146, 360.63, 150.63, 14.17],
                 "pw": [0, 0.0, 0.0, 0.0],
                 "ph": [0, 0.0, 0.0, 0.0],
                 "row": ".ct",
@@ -10715,16 +10472,16 @@
                  "text": "CardTitle"
                 },
                 "text": {
-                 "key": "9d75863878",
-                 "src": "Login screens",
-                 "en": "Login screens",
+                 "key": "596436183c",
+                 "src": "Character Selection Screen",
+                 "en": "Character Selection Screen",
                  "sample": false,
                  "role": "CardTitle",
                  "lineHeight": 14.18,
                  "lines": [
-                  [146, 384.63, 222.7, 398.63]
+                  [146, 360.63, 296.63, 374.63]
                  ],
-                 "maxContent": 76.7,
+                 "maxContent": 150.63,
                  "ellipsis": true,
                  "whiteSpace": "nowrap",
                  "align": "start",
@@ -10736,7 +10493,7 @@
                   "weight": 700,
                   "family": "Microsoft Sans Serif"
                  },
-                 "locale": "Windowless.t.9d75863878",
+                 "locale": "Windowless.t.596436183c",
                  "anchor": "left"
                 },
                 "growth": "right"
@@ -10748,7 +10505,7 @@
               "id": "eve-row",
               "kind": "Box",
               "layout": "row",
-              "box": [146, 404.72, 764, 22],
+              "box": [146, 380.72, 764, 22],
               "pw": [0, 0.0, 94, 0],
               "ph": [0, 0.0, 0, 0],
               "row": ".card .eve-row",
@@ -10759,11 +10516,11 @@
               "minH": "22px",
               "children": [
                {
-                "name": "hint:5e311bc29a",
-                "id": "hint:5e311bc29a",
+                "name": "hint:e07b3307b6",
+                "id": "hint:e07b3307b6",
                 "kind": "Label",
                 "layout": "text",
-                "box": [146, 408.78, 486.55, 13.86],
+                "box": [146, 384.78, 266.5, 13.86],
                 "pw": [0, 0.0, 0.0, 0.0],
                 "ph": [0, 0.0, 0.0, 0.0],
                 "row": ".eve-row .hint",
@@ -10772,16 +10529,16 @@
                  "text": "GeneralEveRowHintText"
                 },
                 "text": {
-                 "key": "5e311bc29a",
-                 "src": "Preview placement, logoff character retention, and launcher-log detection for clients at the login screen.",
-                 "en": "Preview placement, logoff character retention, and launcher-log detection for clients at the login screen.",
+                 "key": "e07b3307b6",
+                 "src": "Character login screen behavior, retention and exclusion",
+                 "en": "Character login screen behavior, retention and exclusion",
                  "sample": false,
                  "role": "Small",
                  "lineHeight": 13.87,
                  "lines": [
-                  [146, 408.78, 632.55, 420.78]
+                  [146, 384.78, 412.5, 396.78]
                  ],
-                 "maxContent": 486.55,
+                 "maxContent": 266.5,
                  "ellipsis": false,
                  "whiteSpace": "normal",
                  "align": "start",
@@ -10793,7 +10550,7 @@
                   "weight": 400,
                   "family": "Microsoft Sans Serif"
                  },
-                 "locale": "Windowless.t.5e311bc29a",
+                 "locale": "Windowless.t.e07b3307b6",
                  "anchor": "left"
                 },
                 "growth": "right"
@@ -10803,7 +10560,7 @@
                 "id": "eve-sp",
                 "kind": "Box",
                 "layout": "leaf",
-                "box": [646.55, 415.72, 150.27, 0],
+                "box": [426.5, 391.72, 300.33, 0],
                 "pw": [0.0, 0.0, 94.0, 0],
                 "ph": [0.0, 0.0, 0.0, 0],
                 "row": ".eve-row .eve-sp",
@@ -10811,11 +10568,11 @@
                 "grow": 1
                },
                {
-                "name": "btn:862252ed48",
-                "id": "btn:862252ed48",
+                "name": "btn:210ef1765e",
+                "id": "btn:210ef1765e",
                 "kind": "Button",
                 "layout": "text",
-                "box": [810.81, 404.72, 99.19, 22],
+                "box": [740.83, 380.72, 169.17, 22],
                 "pw": [94.0, 0.0, 0.0, 0],
                 "ph": [0.0, 0.0, 0.0, 0],
                 "row": ".btn",
@@ -10835,16 +10592,16 @@
                 },
                 "interactive": true,
                 "text": {
-                 "key": "862252ed48",
-                 "src": "Login screens…",
-                 "en": "Login screens…",
+                 "key": "210ef1765e",
+                 "src": "Character Selection Screen…",
+                 "en": "Character Selection Screen…",
                  "sample": false,
                  "role": "Body",
                  "lineHeight": 13.42,
                  "lines": [
-                  [820.81, 409, 900, 422]
+                  [750.83, 385, 900, 398]
                  ],
-                 "maxContent": 99.19,
+                 "maxContent": 169.17,
                  "ellipsis": false,
                  "whiteSpace": "nowrap",
                  "align": "start",
@@ -10856,7 +10613,7 @@
                   "weight": 400,
                   "family": "Microsoft Sans Serif"
                  },
-                 "locale": "Windowless.t.862252ed48",
+                 "locale": "Windowless.t.210ef1765e",
                  "anchor": "left"
                 },
                 "growth": "right"
@@ -11917,7 +11674,7 @@
           "id": "host-inner",
           "kind": "Box",
           "layout": "column",
-          "box": [135, 45, 1080, 389.72],
+          "box": [135, 45, 1080, 365.72],
           "pw": [0, 0, 0, 0.0],
           "ph": [0, 0, 0, 0.0],
           "row": ".host-inner",
@@ -11990,7 +11747,7 @@
             "id": "cols-row",
             "kind": "Box",
             "layout": "row",
-            "box": [135, 69, 1080, 298.72],
+            "box": [135, 69, 1080, 274.72],
             "pw": [0, 0, 0, 0.0],
             "ph": [0, 0, 0, 0.0],
             "cls": "cols-row",
@@ -12003,7 +11760,7 @@
               "id": "col-left",
               "kind": "Box",
               "layout": "column",
-              "box": [135, 69, 430, 298.72],
+              "box": [135, 69, 430, 274.72],
               "pw": [0, 0, 0, 0.0],
               "ph": [0, 0, 0, 0.0],
               "row": ".cols-row .col-left",
@@ -12018,7 +11775,7 @@
                 "id": "card.grow-h#0",
                 "kind": "Box",
                 "layout": "column",
-                "box": [135, 69, 430, 298.72],
+                "box": [135, 69, 430, 274.72],
                 "pw": [0, 0, 0, 0.0],
                 "ph": [0, 0, 0, 0.0],
                 "row": ".card",
@@ -12714,7 +12471,7 @@
               "id": "col-right",
               "kind": "Box",
               "layout": "column",
-              "box": [573, 69, 642, 298.72],
+              "box": [573, 69, 642, 274.72],
               "pw": [0, 0, 0, 0.0],
               "ph": [0, 0, 0, 0.0],
               "row": ".cols-row .col-right",
@@ -12728,7 +12485,7 @@
                 "id": "card.grow-h#1",
                 "kind": "Box",
                 "layout": "column",
-                "box": [573, 69, 642, 298.72],
+                "box": [573, 69, 642, 274.72],
                 "pw": [0, 0, 0, 0.0],
                 "ph": [0, 0, 0, 0.0],
                 "row": ".card",
@@ -13674,7 +13431,7 @@
                   "id": "ck-stack#1",
                   "kind": "Box",
                   "layout": "column",
-                  "box": [584, 247.86, 620, 91],
+                  "box": [584, 247.86, 620, 67],
                   "pw": [0, 0.0, 0, 0],
                   "ph": [0, 0.0, 0, 0],
                   "row": ".card .ck-stack",
@@ -13891,27 +13648,27 @@
                       "drawnBy": "ck#7"
                      },
                      {
-                      "name": "span:21cb51f657",
-                      "id": "span:21cb51f657",
+                      "name": "span:2ef48f9aef",
+                      "id": "span:2ef48f9aef",
                       "kind": "Label",
                       "layout": "text",
-                      "box": [603, 297.86, 259.06, 14.58],
+                      "box": [603, 297.86, 367.94, 14.58],
                       "pw": [0, 0.0, 0.0, 0.0],
                       "ph": [0, 0.0, 0.0, 0.0],
                       "tokens": {
                        "text": "InputText"
                       },
                       "text": {
-                       "key": "21cb51f657",
-                       "src": "Allow modifier keys to be held while cycling clients",
-                       "en": "Allow modifier keys to be held while cycling clients",
+                       "key": "2ef48f9aef",
+                       "src": "Allow modifier keys to stay pressed down when cycling through a group",
+                       "en": "Allow modifier keys to stay pressed down when cycling through a group",
                        "sample": false,
                        "role": "Body",
                        "lineHeight": 14.59,
                        "lines": [
-                        [603, 297.86, 862.06, 310.86]
+                        [603, 297.86, 970.94, 310.86]
                        ],
-                       "maxContent": 259.06,
+                       "maxContent": 367.94,
                        "ellipsis": false,
                        "whiteSpace": "normal",
                        "align": "start",
@@ -13923,88 +13680,7 @@
                         "weight": 400,
                         "family": "Microsoft Sans Serif"
                        },
-                       "locale": "Windowless.t.21cb51f657",
-                       "anchor": "left"
-                      },
-                      "growth": "right"
-                     }
-                    ]
-                   },
-                   {
-                    "name": "ck#8",
-                    "id": "ck#8",
-                    "kind": "CheckBox",
-                    "layout": "row",
-                    "box": [584, 319.86, 620, 19],
-                    "pw": [0, 0.0, 0, 0],
-                    "ph": [0, 0.0, 0, 0],
-                    "row": ".card .ck",
-                    "style": "Glyph",
-                    "cls": "ck",
-                    "pad": [2, 0, 0, 0],
-                    "gap": [6, 6],
-                    "justify": "normal",
-                    "align": "flow-start",
-                    "minH": "19px",
-                    "interactive": true,
-                    "children": [
-                     {
-                      "name": "g#3",
-                      "id": "g#10",
-                      "kind": "Box",
-                      "layout": "row",
-                      "box": [584, 322.86, 13, 13],
-                      "pw": [0, 0.0, 0, 0],
-                      "ph": [0, 0.0, 0, 0],
-                      "row": ".ck .g",
-                      "cls": "g",
-                      "border": [1, 1, 1, 1],
-                      "margin": [1, 0, 0, 0],
-                      "radius": [3, 3, 3, 3],
-                      "justify": "center",
-                      "align": "center",
-                      "specW": "13px",
-                      "specH": "13px",
-                      "tokens": {
-                       "fill": "InputBack",
-                       "border": "CheckBorder"
-                      },
-                      "drawnBy": "ck#8"
-                     },
-                     {
-                      "name": "span:760dfc039a",
-                      "id": "span:760dfc039a",
-                      "kind": "Label",
-                      "layout": "text",
-                      "box": [603, 321.86, 265.8, 14.58],
-                      "pw": [0, 0.0, 0.0, 0.0],
-                      "ph": [0, 0.0, 0.0, 0.0],
-                      "tokens": {
-                       "text": "InputText"
-                      },
-                      "text": {
-                       "key": "760dfc039a",
-                       "src": "Allow modifier keys to be held for character hotkeys",
-                       "en": "Allow modifier keys to be held for character hotkeys",
-                       "sample": false,
-                       "role": "Body",
-                       "lineHeight": 14.59,
-                       "lines": [
-                        [603, 321.86, 868.8, 334.86]
-                       ],
-                       "maxContent": 265.8,
-                       "ellipsis": false,
-                       "whiteSpace": "normal",
-                       "align": "start",
-                       "flex": false,
-                       "runs": [],
-                       "mode": "line",
-                       "font": {
-                        "px": 11.67,
-                        "weight": 400,
-                        "family": "Microsoft Sans Serif"
-                       },
-                       "locale": "Windowless.t.760dfc039a",
+                       "locale": "Windowless.t.2ef48f9aef",
                        "anchor": "left"
                       },
                       "growth": "right"
@@ -14018,7 +13694,7 @@
                   "id": "hk-hint:a342d0ffa7",
                   "kind": "Label",
                   "layout": "text",
-                  "box": [584, 338.86, 620, 19.86],
+                  "box": [584, 314.86, 620, 19.86],
                   "pw": [0, 0.0, 0, 0.0],
                   "ph": [0, 0.0, 0, 0.0],
                   "row": ".card .hk-hint",
@@ -14036,7 +13712,7 @@
                    "role": "Small",
                    "lineHeight": 13.87,
                    "lines": [
-                    [584, 344.86, 842.67, 356.86]
+                    [584, 320.86, 842.67, 332.86]
                    ],
                    "maxContent": 258.67,
                    "ellipsis": false,
@@ -14066,7 +13742,7 @@
             "id": "card.eve-card",
             "kind": "Box",
             "layout": "column",
-            "box": [135, 375.72, 1080, 59],
+            "box": [135, 351.72, 1080, 59],
             "pw": [0, 0.0, 0, 0],
             "ph": [0, 0.0, 0, 0],
             "row": ".card",
@@ -14086,7 +13762,7 @@
               "id": "chdr#2",
               "kind": "Box",
               "layout": "row",
-              "box": [146, 382.72, 1058, 18],
+              "box": [146, 358.72, 1058, 18],
               "pw": [0, 0.0, 0, 0],
               "ph": [0, 0.0, 0, 0],
               "row": ".chdr",
@@ -14098,11 +13774,11 @@
               "specH": "18px",
               "children": [
                {
-                "name": "ct:9d75863878",
-                "id": "ct:9d75863878",
+                "name": "ct:596436183c",
+                "id": "ct:596436183c",
                 "kind": "Label",
                 "layout": "text",
-                "box": [146, 384.63, 76.7, 14.17],
+                "box": [146, 360.63, 150.63, 14.17],
                 "pw": [0, 0.0, 0.0, 0.0],
                 "ph": [0, 0.0, 0.0, 0.0],
                 "row": ".ct",
@@ -14112,16 +13788,16 @@
                  "text": "CardTitle"
                 },
                 "text": {
-                 "key": "9d75863878",
-                 "src": "Login screens",
-                 "en": "Login screens",
+                 "key": "596436183c",
+                 "src": "Character Selection Screen",
+                 "en": "Character Selection Screen",
                  "sample": false,
                  "role": "CardTitle",
                  "lineHeight": 14.18,
                  "lines": [
-                  [146, 384.63, 222.7, 398.63]
+                  [146, 360.63, 296.63, 374.63]
                  ],
-                 "maxContent": 76.7,
+                 "maxContent": 150.63,
                  "ellipsis": true,
                  "whiteSpace": "nowrap",
                  "align": "start",
@@ -14133,7 +13809,7 @@
                   "weight": 700,
                   "family": "Microsoft Sans Serif"
                  },
-                 "locale": "Windowless.t.9d75863878",
+                 "locale": "Windowless.t.596436183c",
                  "anchor": "left"
                 },
                 "growth": "right"
@@ -14145,7 +13821,7 @@
               "id": "eve-row",
               "kind": "Box",
               "layout": "row",
-              "box": [146, 404.72, 1058, 22],
+              "box": [146, 380.72, 1058, 22],
               "pw": [0, 0.0, 0, 0],
               "ph": [0, 0.0, 0, 0],
               "row": ".card .eve-row",
@@ -14156,11 +13832,11 @@
               "minH": "22px",
               "children": [
                {
-                "name": "hint:5e311bc29a",
-                "id": "hint:5e311bc29a",
+                "name": "hint:e07b3307b6",
+                "id": "hint:e07b3307b6",
                 "kind": "Label",
                 "layout": "text",
-                "box": [146, 408.78, 486.55, 13.86],
+                "box": [146, 384.78, 266.5, 13.86],
                 "pw": [0, 0.0, 0.0, 0.0],
                 "ph": [0, 0.0, 0.0, 0.0],
                 "row": ".eve-row .hint",
@@ -14169,16 +13845,16 @@
                  "text": "GeneralEveRowHintText"
                 },
                 "text": {
-                 "key": "5e311bc29a",
-                 "src": "Preview placement, logoff character retention, and launcher-log detection for clients at the login screen.",
-                 "en": "Preview placement, logoff character retention, and launcher-log detection for clients at the login screen.",
+                 "key": "e07b3307b6",
+                 "src": "Character login screen behavior, retention and exclusion",
+                 "en": "Character login screen behavior, retention and exclusion",
                  "sample": false,
                  "role": "Small",
                  "lineHeight": 13.87,
                  "lines": [
-                  [146, 408.78, 632.55, 420.78]
+                  [146, 384.78, 412.5, 396.78]
                  ],
-                 "maxContent": 486.55,
+                 "maxContent": 266.5,
                  "ellipsis": false,
                  "whiteSpace": "normal",
                  "align": "start",
@@ -14190,7 +13866,7 @@
                   "weight": 400,
                   "family": "Microsoft Sans Serif"
                  },
-                 "locale": "Windowless.t.5e311bc29a",
+                 "locale": "Windowless.t.e07b3307b6",
                  "anchor": "left"
                 },
                 "growth": "right"
@@ -14200,7 +13876,7 @@
                 "id": "eve-sp",
                 "kind": "Box",
                 "layout": "leaf",
-                "box": [646.55, 415.72, 444.27, 0],
+                "box": [426.5, 391.72, 594.33, 0],
                 "pw": [0.0, 0.0, 0.0, 0],
                 "ph": [0.0, 0.0, 0.0, 0],
                 "row": ".eve-row .eve-sp",
@@ -14208,11 +13884,11 @@
                 "grow": 1
                },
                {
-                "name": "btn:862252ed48",
-                "id": "btn:862252ed48",
+                "name": "btn:210ef1765e",
+                "id": "btn:210ef1765e",
                 "kind": "Button",
                 "layout": "text",
-                "box": [1104.81, 404.72, 99.19, 22],
+                "box": [1034.83, 380.72, 169.17, 22],
                 "pw": [0.0, 0.0, 0.0, 0],
                 "ph": [0.0, 0.0, 0.0, 0],
                 "row": ".btn",
@@ -14232,16 +13908,16 @@
                 },
                 "interactive": true,
                 "text": {
-                 "key": "862252ed48",
-                 "src": "Login screens…",
-                 "en": "Login screens…",
+                 "key": "210ef1765e",
+                 "src": "Character Selection Screen…",
+                 "en": "Character Selection Screen…",
                  "sample": false,
                  "role": "Body",
                  "lineHeight": 13.42,
                  "lines": [
-                  [1114.81, 409, 1194, 422]
+                  [1044.83, 385, 1194, 398]
                  ],
-                 "maxContent": 99.19,
+                 "maxContent": 169.17,
                  "ellipsis": false,
                  "whiteSpace": "nowrap",
                  "align": "start",
@@ -14253,7 +13929,7 @@
                   "weight": 400,
                   "family": "Microsoft Sans Serif"
                  },
-                 "locale": "Windowless.t.862252ed48",
+                 "locale": "Windowless.t.210ef1765e",
                  "anchor": "left"
                 },
                 "growth": "right"
@@ -28565,11 +28241,11 @@
             }
            },
            {
-            "name": "btn:862252ed48#0",
-            "id": "btn:862252ed48#0",
+            "name": "btn:210ef1765e#0",
+            "id": "btn:210ef1765e#0",
             "kind": "Button",
             "layout": "text",
-            "box": [253.88, 202.89, 99.19, 22],
+            "box": [253.88, 202.89, 169.17, 22],
             "pw": [0, 0, 0, 0],
             "ph": [0, 0, 0, 0],
             "row": ".btn",
@@ -28589,16 +28265,16 @@
             },
             "interactive": true,
             "text": {
-             "key": "862252ed48",
-             "src": "Login screens…",
-             "en": "Login screens…",
+             "key": "210ef1765e",
+             "src": "Character Selection Screen…",
+             "en": "Character Selection Screen…",
              "sample": false,
              "role": "Body",
              "lineHeight": 13.42,
              "lines": [
-              [263.88, 207.17, 343.06, 220.17]
+              [263.88, 207.17, 413.05, 220.17]
              ],
-             "maxContent": 99.19,
+             "maxContent": 169.17,
              "ellipsis": false,
              "whiteSpace": "nowrap",
              "align": "start",
@@ -28617,7 +28293,7 @@
             "id": "btn:62281b0f62#0",
             "kind": "Button",
             "layout": "text",
-            "box": [361.06, 202.89, 52.55, 22],
+            "box": [431.05, 202.89, 52.55, 22],
             "pw": [0, 0, 0, 0],
             "ph": [0, 0, 0, 0],
             "row": ".btn",
@@ -28644,7 +28320,7 @@
              "role": "Body",
              "lineHeight": 13.42,
              "lines": [
-              [371.06, 207.17, 403.61, 220.17]
+              [441.05, 207.17, 473.59, 220.17]
              ],
              "maxContent": 52.55,
              "ellipsis": false,
@@ -28665,7 +28341,7 @@
             "id": "btn:a7cf7b25a7#0",
             "kind": "Button",
             "layout": "text",
-            "box": [421.61, 202.89, 62.89, 22],
+            "box": [491.59, 202.89, 62.89, 22],
             "pw": [0, 0, 0, 0],
             "ph": [0, 0, 0, 0],
             "style": "Normal",
@@ -28692,7 +28368,7 @@
              "role": "Body",
              "lineHeight": 13.42,
              "lines": [
-              [431.61, 207.17, 474.5, 220.17]
+              [501.59, 207.17, 544.48, 220.17]
              ],
              "maxContent": 62.89,
              "ellipsis": false,
@@ -29642,11 +29318,11 @@
             }
            },
            {
-            "name": "btn:862252ed48#1",
-            "id": "btn:862252ed48#1",
+            "name": "btn:210ef1765e#1",
+            "id": "btn:210ef1765e#1",
             "kind": "Button",
             "layout": "text",
-            "box": [879.88, 202.89, 99.19, 22],
+            "box": [879.88, 202.89, 169.17, 22],
             "pw": [0, 0, 0, 0],
             "ph": [0, 0, 0, 0],
             "row": ".btn",
@@ -29666,16 +29342,16 @@
             },
             "interactive": true,
             "text": {
-             "key": "862252ed48",
-             "src": "Login screens…",
-             "en": "Login screens…",
+             "key": "210ef1765e",
+             "src": "Character Selection Screen…",
+             "en": "Character Selection Screen…",
              "sample": false,
              "role": "Body",
              "lineHeight": 13.42,
              "lines": [
-              [889.88, 207.17, 969.06, 220.17]
+              [889.88, 207.17, 1039.05, 220.17]
              ],
-             "maxContent": 99.19,
+             "maxContent": 169.17,
              "ellipsis": false,
              "whiteSpace": "nowrap",
              "align": "start",
@@ -29694,7 +29370,7 @@
             "id": "btn:62281b0f62#1",
             "kind": "Button",
             "layout": "text",
-            "box": [987.06, 202.89, 52.55, 22],
+            "box": [1057.05, 202.89, 52.55, 22],
             "pw": [0, 0, 0, 0],
             "ph": [0, 0, 0, 0],
             "row": ".btn",
@@ -29721,7 +29397,7 @@
              "role": "Body",
              "lineHeight": 13.42,
              "lines": [
-              [997.06, 207.17, 1029.61, 220.17]
+              [1067.05, 207.17, 1099.59, 220.17]
              ],
              "maxContent": 52.55,
              "ellipsis": false,
@@ -29742,7 +29418,7 @@
             "id": "btn:a7cf7b25a7#1",
             "kind": "Button",
             "layout": "text",
-            "box": [1047.61, 202.89, 62.89, 22],
+            "box": [1117.59, 202.89, 62.89, 22],
             "pw": [0, 0, 0, 0],
             "ph": [0, 0, 0, 0],
             "style": "Normal",
@@ -29769,7 +29445,7 @@
              "role": "Body",
              "lineHeight": 13.42,
              "lines": [
-              [1057.61, 207.17, 1100.5, 220.17]
+              [1127.59, 207.17, 1170.48, 220.17]
              ],
              "maxContent": 62.89,
              "ellipsis": false,

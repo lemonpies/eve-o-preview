@@ -73,23 +73,21 @@ namespace EveOPreview.View.Windowless.Pages
 			internal const string Ck6 = "ck#6";
 			/// <summary>CheckBox in page</summary>
 			internal const string Ck7 = "ck#7";
-			/// <summary>CheckBox in page</summary>
-			internal const string Ck8 = "ck#8";
 			/// <summary>Button in page</summary>
-			internal const string BtnLoginScreens = "btn:862252ed48";
-			/// <summary>Button in dialog-login-screens</summary>
-			internal const string MsX9d75863878 = "ms-x@9d75863878";
-			/// <summary>CheckBox in dialog-login-screens</summary>
+			internal const string BtnCharacterSelectionScreen = "btn:210ef1765e";
+			/// <summary>Button in dialog-character-selection-screen</summary>
+			internal const string MsX596436183c = "ms-x@596436183c";
+			/// <summary>CheckBox in dialog-character-selection-screen</summary>
 			internal const string CkF9f7b3531e = "ck@f9f7b3531e";
-			/// <summary>CheckBox in dialog-login-screens</summary>
+			/// <summary>CheckBox in dialog-character-selection-screen</summary>
 			internal const string Ck39fa96fd2c = "ck@39fa96fd2c";
-			/// <summary>CheckBox in dialog-login-screens</summary>
+			/// <summary>CheckBox in dialog-character-selection-screen</summary>
 			internal const string Ck5687777976 = "ck@5687777976";
-			/// <summary>CheckBox in dialog-login-screens</summary>
+			/// <summary>CheckBox in dialog-character-selection-screen</summary>
 			internal const string Ck396b92b5a3 = "ck@396b92b5a3";
-			/// <summary>Button in dialog-login-screens</summary>
+			/// <summary>Button in dialog-character-selection-screen</summary>
 			internal const string BtnAccountsAndTheirCharacters = "btn:7739789b3f";
-			/// <summary>Button in dialog-login-screens</summary>
+			/// <summary>Button in dialog-character-selection-screen</summary>
 			internal const string BtnPriClose = "btn.pri:bbfa773e5a";
 			/// <summary>KeyBox in page-dark-930-560-px</summary>
 			internal const string KeyboxRegErr = "keybox.reg-err";
@@ -366,7 +364,7 @@ namespace EveOPreview.View.Windowless.Pages
 			/// <summary>Button in specimen</summary>
 			internal const string BtnPriOK0 = "btn.pri:9ce3bd4224#0";
 			/// <summary>Button in specimen</summary>
-			internal const string BtnLoginScreens0 = "btn:862252ed48#0";
+			internal const string BtnCharacterSelectionScreen0 = "btn:210ef1765e#0";
 			/// <summary>Button in specimen</summary>
 			internal const string BtnReplace0 = "btn:a7cf7b25a7#0";
 			/// <summary>CheckBox in specimen</summary>
@@ -392,7 +390,7 @@ namespace EveOPreview.View.Windowless.Pages
 			/// <summary>Button in specimen</summary>
 			internal const string BtnPriOK1 = "btn.pri:9ce3bd4224#1";
 			/// <summary>Button in specimen</summary>
-			internal const string BtnLoginScreens1 = "btn:862252ed48#1";
+			internal const string BtnCharacterSelectionScreen1 = "btn:210ef1765e#1";
 			/// <summary>Button in specimen</summary>
 			internal const string BtnReplace1 = "btn:a7cf7b25a7#1";
 		}
@@ -417,14 +415,14 @@ namespace EveOPreview.View.Windowless.Pages
 		internal static class Views
 		{
 			/// <summary>a dialog view</summary>
-			internal const string DialogLoginScreens = "dialog-login-screens";
+			internal const string DialogCharacterSelectionScreen = "dialog-character-selection-screen";
 		}
 
 		/// <summary>The windows (a view name without its state number)</summary>
 		internal static class Windows
 		{
 			/// <summary>a window</summary>
-			internal const string DialogLoginScreens = "dialog-login-screens";
+			internal const string DialogCharacterSelectionScreen = "dialog-character-selection-screen";
 			/// <summary>a window</summary>
 			internal const string Page = "page";
 			/// <summary>a window</summary>

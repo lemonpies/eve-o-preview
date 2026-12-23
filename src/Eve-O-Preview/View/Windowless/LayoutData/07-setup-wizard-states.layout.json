@@ -2,7 +2,7 @@
  "format": 1,
  "page": "07-setup-wizard-states",
  "source": "07-setup-wizard-states.html",
- "sha256": "6741262b2e10cfcef1aaaf9e22919c02b997b19141e2473a0cc7831a7726b9c3",
+ "sha256": "f825be5e395c3eaad2a10756337fdce7b8c89450c6683d45503f5d535d960805",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -2555,7 +2555,7 @@
   {
    "name": "excerpt-4",
    "kind": "excerpt",
-   "size": [860, 188.53],
+   "size": [860, 199.64],
    "probe": [94, 112],
    "lightTwin": true,
    "shows": "page 07",
@@ -2566,7 +2566,7 @@
     "id": "ex-wrap",
     "kind": "Box",
     "layout": "column",
-    "box": [0, 0, 860, 188.53],
+    "box": [0, 0, 860, 199.64],
     "pw": [0, 0, 0, 0],
     "ph": [0, 0, 0, 0],
     "row": ".ex-wrap",
@@ -2588,7 +2588,7 @@
       "id": "card",
       "kind": "Box",
       "layout": "column",
-      "box": [11, 11, 838, 166.53],
+      "box": [11, 11, 838, 177.64],
       "pw": [0, 0, 0, 0],
       "ph": [0, 0, 0, 0],
       "cls": "card",
@@ -2706,7 +2706,7 @@
         "id": "sum-box",
         "kind": "Box",
         "layout": "grid",
-        "box": [22, 46, 816, 121.53],
+        "box": [22, 46, 816, 132.64],
         "pw": [0, 0, 0, 0],
         "ph": [0, 0, 0, 0],
         "row": ".card .sum-box",
@@ -2716,7 +2716,7 @@
         "gap": [5, 10],
         "radius": [6, 6, 6, 6],
         "gridCols": "112px 672px",
-        "gridRows": "13.4219px 13.4219px 13.4219px 13.4219px 13.4219px 13.4219px",
+        "gridRows": "13.4219px 13.4219px 13.4219px 13.4219px 24.5312px 13.4219px",
         "tokens": {
          "fill": "SetupCardSumBoxBack",
          "border": "SetupCardOptBoxBorder"
@@ -3092,11 +3092,11 @@
           "growth": "down"
          },
          {
-          "name": "sum-k:9d75863878",
-          "id": "sum-k:9d75863878",
+          "name": "sum-k:596436183c",
+          "id": "sum-k:596436183c",
           "kind": "Label",
           "layout": "text",
-          "box": [33, 127.69, 112, 13.42],
+          "box": [33, 127.69, 112, 24.53],
           "pw": [0, 0, 0, 0],
           "ph": [0, 0, 0, 0],
           "row": ".sum-box .sum-k",
@@ -3105,16 +3105,17 @@
            "text": "SetupSumBoxSumKText"
           },
           "text": {
-           "key": "9d75863878",
-           "src": "Login screens",
-           "en": "Login screens",
+           "key": "596436183c",
+           "src": "Character Selection Screen",
+           "en": "Character Selection Screen",
            "sample": false,
            "role": "Small",
            "lineHeight": 12.27,
            "lines": [
-            [33, 127.69, 99.38, 139.69]
+            [33, 127.69, 126.7, 139.69],
+            [33, 139.95, 66.81, 151.95]
            ],
-           "maxContent": 66.38,
+           "maxContent": 130.34,
            "ellipsis": false,
            "whiteSpace": "normal",
            "align": "start",
@@ -3126,7 +3127,7 @@
             "weight": 400,
             "family": "Microsoft Sans Serif"
            },
-           "locale": "Windowless.t.9d75863878",
+           "locale": "Windowless.t.596436183c",
            "anchor": "left"
           },
           "growth": "down"
@@ -3136,7 +3137,7 @@
           "id": "sum-v:c3e90d5cc6",
           "kind": "Label",
           "layout": "text",
-          "box": [155, 127.69, 672, 13.42],
+          "box": [155, 127.69, 672, 24.53],
           "pw": [0, 0, 0, 0],
           "ph": [0, 0, 0, 0],
           "row": ".sum-box .sum-v",
@@ -3193,7 +3194,7 @@
           "id": "sum-k:992b0b265a",
           "kind": "Label",
           "layout": "text",
-          "box": [33, 146.11, 112, 13.42],
+          "box": [33, 157.22, 112, 13.42],
           "pw": [0, 0, 0, 0],
           "ph": [0, 0, 0, 0],
           "row": ".sum-box .sum-k",
@@ -3209,7 +3210,7 @@
            "role": "Small",
            "lineHeight": 12.27,
            "lines": [
-            [33, 146.11, 96.92, 158.11]
+            [33, 157.22, 96.92, 169.22]
            ],
            "maxContent": 63.92,
            "ellipsis": false,
@@ -3233,7 +3234,7 @@
           "id": "sum-v:7c8536d51a",
           "kind": "Label",
           "layout": "text",
-          "box": [155, 146.11, 672, 13.42],
+          "box": [155, 157.22, 672, 13.42],
           "pw": [0, 0, 0, 0],
           "ph": [0, 0, 0, 0],
           "row": ".sum-box .sum-v",
@@ -3249,7 +3250,7 @@
            "role": "Body",
            "lineHeight": 13.42,
            "lines": [
-            [155, 146.11, 336.55, 159.11]
+            [155, 157.22, 336.55, 170.22]
            ],
            "maxContent": 181.55,
            "ellipsis": false,
@@ -4146,7 +4147,7 @@
         "id": "card#0",
         "kind": "Box",
         "layout": "column",
-        "box": [11, 75, 838, 179.95],
+        "box": [11, 75, 838, 191.06],
         "pw": [0, 0, 94, 0.0],
         "ph": [0, 0, 0, 0.0],
         "cls": "card",
@@ -4264,7 +4265,7 @@
           "id": "sum-box",
           "kind": "Box",
           "layout": "grid",
-          "box": [22, 110, 816, 134.95],
+          "box": [22, 110, 816, 146.06],
           "pw": [0, 0, 94, 0.0],
           "ph": [0, 0, 0, 0.0],
           "row": ".card .sum-box",
@@ -4274,7 +4275,7 @@
           "gap": [5, 10],
           "radius": [6, 6, 6, 6],
           "gridCols": "112px 672px",
-          "gridRows": "13.4219px 26.8438px 13.4219px 13.4219px 13.4219px 13.4219px",
+          "gridRows": "13.4219px 26.8438px 13.4219px 13.4219px 24.5312px 13.4219px",
           "tokens": {
            "fill": "SetupCardSumBoxBack",
            "border": "SetupCardOptBoxBorder"
@@ -4752,11 +4753,11 @@
             "growth": "down"
            },
            {
-            "name": "sum-k:9d75863878",
-            "id": "sum-k:9d75863878",
+            "name": "sum-k:596436183c",
+            "id": "sum-k:596436183c",
             "kind": "Label",
             "layout": "text",
-            "box": [33, 205.11, 112, 13.42],
+            "box": [33, 205.11, 112, 24.53],
             "pw": [0, 0.0, 0, 0.0],
             "ph": [0, 0.0, 0, 0.0],
             "row": ".sum-box .sum-k",
@@ -4765,16 +4766,17 @@
              "text": "SetupSumBoxSumKText"
             },
             "text": {
-             "key": "9d75863878",
-             "src": "Login screens",
-             "en": "Login screens",
+             "key": "596436183c",
+             "src": "Character Selection Screen",
+             "en": "Character Selection Screen",
              "sample": false,
              "role": "Small",
              "lineHeight": 12.27,
              "lines": [
-              [33, 205.11, 99.38, 217.11]
+              [33, 205.11, 126.7, 217.11],
+              [33, 217.38, 66.81, 229.38]
              ],
-             "maxContent": 66.38,
+             "maxContent": 130.34,
              "ellipsis": false,
              "whiteSpace": "normal",
              "align": "start",
@@ -4786,7 +4788,7 @@
               "weight": 400,
               "family": "Microsoft Sans Serif"
              },
-             "locale": "Windowless.t.9d75863878",
+             "locale": "Windowless.t.596436183c",
              "anchor": "left"
             },
             "growth": "down"
@@ -4796,7 +4798,7 @@
             "id": "sum-v:c3e90d5cc6",
             "kind": "Label",
             "layout": "text",
-            "box": [155, 205.11, 672, 13.42],
+            "box": [155, 205.11, 672, 24.53],
             "pw": [0, 0.0, 94, 0.0],
             "ph": [0, 0.0, 0, 0.0],
             "row": ".sum-box .sum-v",
@@ -4853,7 +4855,7 @@
             "id": "sum-k:992b0b265a",
             "kind": "Label",
             "layout": "text",
-            "box": [33, 223.53, 112, 13.42],
+            "box": [33, 234.64, 112, 13.42],
             "pw": [0, 0.0, 0, 0.0],
             "ph": [0, 0.0, 0, 0.0],
             "row": ".sum-box .sum-k",
@@ -4869,7 +4871,7 @@
              "role": "Small",
              "lineHeight": 12.27,
              "lines": [
-              [33, 223.53, 96.92, 235.53]
+              [33, 234.64, 96.92, 246.64]
              ],
              "maxContent": 63.92,
              "ellipsis": false,
@@ -4893,7 +4895,7 @@
             "id": "sum-v:7c8536d51a",
             "kind": "Label",
             "layout": "text",
-            "box": [155, 223.53, 672, 13.42],
+            "box": [155, 234.64, 672, 13.42],
             "pw": [0, 0.0, 94, 0.0],
             "ph": [0, 0.0, 0, 0.0],
             "row": ".sum-box .sum-v",
@@ -4909,7 +4911,7 @@
              "role": "Body",
              "lineHeight": 13.42,
              "lines": [
-              [155, 223.53, 336.55, 236.53]
+              [155, 234.64, 336.55, 247.64]
              ],
              "maxContent": 181.55,
              "ellipsis": false,
@@ -4961,7 +4963,7 @@
         "id": "card#1",
         "kind": "Box",
         "layout": "column",
-        "box": [11, 262.95, 838, 85.36],
+        "box": [11, 274.06, 838, 85.36],
         "pw": [0, 0.0, 94, 0.0],
         "ph": [0, 0.0, 0, 0.0],
         "cls": "card",
@@ -4980,7 +4982,7 @@
           "id": "chdr#1",
           "kind": "Box",
           "layout": "row",
-          "box": [22, 271.95, 816, 20],
+          "box": [22, 283.06, 816, 20],
           "pw": [0, 0.0, 94, 0],
           "ph": [0, 0.0, 0, 0],
           "row": ".chdr",
@@ -4996,7 +4998,7 @@
             "id": "ct:ce1f3b9be9",
             "kind": "Label",
             "layout": "text",
-            "box": [22, 274.86, 208.48, 14.17],
+            "box": [22, 285.97, 208.48, 14.17],
             "pw": [0, 0.0, 0.0, 0.0],
             "ph": [0, 0.0, 0.0, 0.0],
             "row": ".ct",
@@ -5013,7 +5015,7 @@
              "role": "CardTitle",
              "lineHeight": 14.18,
              "lines": [
-              [22, 274.86, 230.48, 288.86]
+              [22, 285.97, 230.48, 299.97]
              ],
              "maxContent": 208.48,
              "ellipsis": true,
@@ -5037,7 +5039,7 @@
             "id": "chdr-meta:31a5019534",
             "kind": "Label",
             "layout": "text",
-            "box": [650.95, 275.81, 187.05, 12.27],
+            "box": [650.95, 286.92, 187.05, 12.27],
             "pw": [94.0, 0.0, 0.0, 0.0],
             "ph": [0.0, 0.0, 0.0, 0.0],
             "row": ".chdr-meta",
@@ -5053,7 +5055,7 @@
              "role": "Small",
              "lineHeight": 12.27,
              "lines": [
-              [650.95, 275.81, 838, 287.81]
+              [650.95, 286.92, 838, 298.92]
              ],
              "maxContent": 187.05,
              "ellipsis": false,
@@ -5079,7 +5081,7 @@
           "id": "tips-row",
           "kind": "Box",
           "layout": "wrap",
-          "box": [22, 297.95, 816, 15.5],
+          "box": [22, 309.06, 816, 15.5],
           "pw": [0, 0.0, 94, 0.0],
           "ph": [0, 0.0, 0, 0.0],
           "row": ".card .tips-row",
@@ -5093,7 +5095,7 @@
             "id": "span:a1ce6fe7c0",
             "kind": "Label",
             "layout": "text",
-            "box": [22, 297.95, 133.88, 15.5],
+            "box": [22, 309.06, 133.88, 15.5],
             "pw": [0, 0.0, 0.0, 0.0],
             "ph": [0, 0.0, 0.0, 0.0],
             "tokens": {
@@ -5107,7 +5109,7 @@
              "role": "Body",
              "lineHeight": 13.42,
              "lines": [
-              [28, 299.95, 155.88, 310.95]
+              [28, 311.06, 155.88, 322.06]
              ],
              "maxContent": 133.88,
              "ellipsis": false,
@@ -5131,7 +5133,7 @@
               "id": "kbd#0",
               "kind": "Box",
               "layout": "leaf",
-              "box": [22, 297.95, 33.8, 15.5],
+              "box": [22, 309.06, 33.8, 15.5],
               "pw": [0, 0.0, 0.0, 0.0],
               "ph": [0, 0.0, 0.0, 0.0],
               "row": ".tips-row .kbd",
@@ -5155,7 +5157,7 @@
             "id": "span:3c4fa0fc4f",
             "kind": "Label",
             "layout": "text",
-            "box": [169.88, 297.95, 198.17, 15.5],
+            "box": [169.88, 309.06, 198.17, 15.5],
             "pw": [0.0, 0.0, 0.0, 0.0],
             "ph": [0.0, 0.0, 0.0, 0.0],
             "tokens": {
@@ -5169,7 +5171,7 @@
              "role": "Body",
              "lineHeight": 13.42,
              "lines": [
-              [175.88, 299.95, 368.05, 310.95]
+              [175.88, 311.06, 368.05, 322.06]
              ],
              "maxContent": 198.17,
              "ellipsis": false,
@@ -5193,7 +5195,7 @@
               "id": "kbd#1",
               "kind": "Box",
               "layout": "leaf",
-              "box": [169.88, 297.95, 65.02, 15.5],
+              "box": [169.88, 309.06, 65.02, 15.5],
               "pw": [0.0, 0.0, 0.0, 0.0],
               "ph": [0.0, 0.0, 0.0, 0.0],
               "row": ".tips-row .kbd",
@@ -5217,7 +5219,7 @@
             "id": "span:e2b561d6a4",
             "kind": "Label",
             "layout": "text",
-            "box": [382.05, 297.95, 133.67, 15.5],
+            "box": [382.05, 309.06, 133.67, 15.5],
             "pw": [0.0, 0.0, 0.0, 0.0],
             "ph": [0.0, 0.0, 0.0, 0.0],
             "tokens": {
@@ -5231,7 +5233,7 @@
              "role": "Body",
              "lineHeight": 13.42,
              "lines": [
-              [388.05, 299.95, 515.72, 310.95]
+              [388.05, 311.06, 515.72, 322.06]
              ],
              "maxContent": 133.67,
              "ellipsis": false,
@@ -5255,7 +5257,7 @@
               "id": "kbd#2",
               "kind": "Box",
               "layout": "leaf",
-              "box": [382.05, 297.95, 58.75, 15.5],
+              "box": [382.05, 309.06, 58.75, 15.5],
               "pw": [0.0, 0.0, 0.0, 0.0],
               "ph": [0.0, 0.0, 0.0, 0.0],
               "row": ".tips-row .kbd",
@@ -5281,7 +5283,7 @@
           "id": "sep-sm",
           "kind": "Box",
           "layout": "leaf",
-          "box": [22, 318.45, 816, 1],
+          "box": [22, 329.56, 816, 1],
           "pw": [0, 0.0, 94, 0],
           "ph": [0, 0.0, 0, 0],
           "cls": "sep-sm",
@@ -5296,7 +5298,7 @@
           "id": "hint.body-copy:132642e168",
           "kind": "Label",
           "layout": "text",
-          "box": [22, 324.45, 816, 13.86],
+          "box": [22, 335.56, 816, 13.86],
           "pw": [0, 0.0, 94, 0.0],
           "ph": [0, 0.0, 0, 0.0],
           "cls": "hint body-copy",
@@ -5311,7 +5313,7 @@
            "role": "Small",
            "lineHeight": 13.87,
            "lines": [
-            [22, 324.45, 826.91, 336.45]
+            [22, 335.56, 826.91, 347.56]
            ],
            "maxContent": 804.91,
            "ellipsis": false,
@@ -5335,7 +5337,7 @@
             "id": "b",
             "kind": "Box",
             "layout": "leaf",
-            "box": [139.56, 324.45, 65.17, 12],
+            "box": [139.56, 335.56, 65.17, 12],
             "pw": [0.0, 0.0, 0.0, 0],
             "ph": [0.0, 0.0, 0.0, 0],
             "inline": true,
@@ -5353,7 +5355,7 @@
         "id": "card.grow",
         "kind": "Box",
         "layout": "column",
-        "box": [11, 356.31, 838, 216.69],
+        "box": [11, 367.42, 838, 205.58],
         "pw": [0, 0.0, 94, 0.0],
         "ph": [0, 0.0, 0, 112.0],
         "cls": "card grow",
@@ -5373,7 +5375,7 @@
           "id": "chdr#2",
           "kind": "Box",
           "layout": "row",
-          "box": [22, 365.31, 816, 20],
+          "box": [22, 376.42, 816, 20],
           "pw": [0, 0.0, 94, 0],
           "ph": [0, 0.0, 0, 0],
           "row": ".chdr",
@@ -5389,7 +5391,7 @@
             "id": "ct:5777a433a7",
             "kind": "Label",
             "layout": "text",
-            "box": [22, 368.22, 134.8, 14.17],
+            "box": [22, 379.33, 134.8, 14.17],
             "pw": [0, 0.0, 0.0, 0.0],
             "ph": [0, 0.0, 0.0, 0.0],
             "row": ".ct",
@@ -5406,7 +5408,7 @@
              "role": "CardTitle",
              "lineHeight": 14.18,
              "lines": [
-              [22, 368.22, 156.8, 382.22]
+              [22, 379.33, 156.8, 393.33]
              ],
              "maxContent": 134.8,
              "ellipsis": true,
@@ -5432,7 +5434,7 @@
           "id": "body-copy:fb394f624e",
           "kind": "Label",
           "layout": "text",
-          "box": [22, 391.31, 760, 15.17],
+          "box": [22, 402.42, 760, 15.17],
           "pw": [0, 0.0, 0, 0.0],
           "ph": [0, 0.0, 0, 0.0],
           "row": ".card .body-copy",
@@ -5449,7 +5451,7 @@
            "role": "Body",
            "lineHeight": 15.17,
            "lines": [
-            [22, 392.31, 739.78, 405.31]
+            [22, 403.42, 739.78, 416.42]
            ],
            "maxContent": 717.78,
            "ellipsis": false,
@@ -5473,7 +5475,7 @@
           "id": "body-copy:c966578c5b",
           "kind": "Label",
           "layout": "text",
-          "box": [22, 414.48, 816, 15.17],
+          "box": [22, 425.59, 816, 15.17],
           "pw": [0, 0.0, 94, 0.0],
           "ph": [0, 0.0, 0, 0.0],
           "row": ".card .body-copy",
@@ -5490,7 +5492,7 @@
            "role": "Body",
            "lineHeight": 15.17,
            "lines": [
-            [22, 415.48, 394.34, 428.48]
+            [22, 426.59, 394.34, 439.59]
            ],
            "maxContent": 372.34,
            "ellipsis": false,
@@ -5514,7 +5516,7 @@
           "id": "ck",
           "kind": "CheckBox",
           "layout": "row",
-          "box": [22, 435.66, 816, 14.58],
+          "box": [22, 446.77, 816, 14.58],
           "pw": [0, 0.0, 94, 0.0],
           "ph": [0, 0.0, 0, 0.0],
           "style": "Glyph",
@@ -5530,7 +5532,7 @@
             "id": "g",
             "kind": "Box",
             "layout": "row",
-            "box": [22, 436.66, 13, 13],
+            "box": [22, 447.77, 13, 13],
             "pw": [0, 0.0, 0, 0],
             "ph": [0, 0.0, 0, 0],
             "row": ".ck .g",
@@ -5553,7 +5555,7 @@
             "id": "span:f0d9ce3504",
             "kind": "Label",
             "layout": "text",
-            "box": [41, 435.66, 303.98, 14.58],
+            "box": [41, 446.77, 303.98, 14.58],
             "pw": [0, 0.0, 0.0, 0.0],
             "ph": [0, 0.0, 0.0, 0.0],
             "tokens": {
@@ -5567,7 +5569,7 @@
              "role": "Body",
              "lineHeight": 14.59,
              "lines": [
-              [41, 435.66, 344.98, 448.66]
+              [41, 446.77, 344.98, 459.77]
              ],
              "maxContent": 303.98,
              "ellipsis": false,
@@ -5593,7 +5595,7 @@
           "id": "hint.ind16:4d97d6e6c6",
           "kind": "Label",
           "layout": "text",
-          "box": [22, 452.23, 816, 13.66],
+          "box": [22, 463.34, 816, 13.66],
           "pw": [0, 0.0, 94, 0.0],
           "ph": [0, 0.0, 0, 0.0],
           "cls": "hint ind16",
@@ -5610,7 +5612,7 @@
            "role": "Small",
            "lineHeight": 13.66,
            "lines": [
-            [41, 452.23, 172.33, 464.23]
+            [41, 463.34, 172.33, 475.34]
            ],
            "maxContent": 150.33,
            "ellipsis": false,

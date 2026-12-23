@@ -2,12 +2,12 @@
  "format": 1,
  "page": "01-general-accounts-and-characters-window",
  "source": "01-general-accounts-and-characters-window.html",
- "sha256": "7096f1da7178d51f9a5e95741392d393dec55dd693bf3a77552e259029ee2c42",
+ "sha256": "9ff10e9694a04b07b28145225e304597c98df0d5b903da6871b1bc89453e3cc8",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
   {
-   "name": "dialog-login-screens-in-profile-mining-ops",
+   "name": "dialog-character-selection-screen-in-profile-mi",
    "kind": "dialog",
    "size": [528, 265.58],
    "probe": [94, 112],
@@ -95,11 +95,11 @@
         ]
        },
        {
-        "name": "ms-title:2dce07329c",
-        "id": "ms-title:2dce07329c",
+        "name": "ms-title:6ce4009c45",
+        "id": "ms-title:6ce4009c45",
         "kind": "Label",
         "layout": "text",
-        "box": [32, 9.78, 179.41, 13.42],
+        "box": [32, 9.78, 249.38, 13.42],
         "pw": [0, 0.0, 0.0, 0.0],
         "ph": [0, 0.0, 0.0, 0.0],
         "row": ".ms-title",
@@ -111,16 +111,16 @@
          "text": "DialogTitle"
         },
         "text": {
-         "key": "2dce07329c",
-         "src": "Login screens in profile {1}Mining ops{/1}",
-         "en": "Login screens in profile Mining ops",
+         "key": "6ce4009c45",
+         "src": "Character Selection Screen in profile {1}Mining ops{/1}",
+         "en": "Character Selection Screen in profile Mining ops",
          "sample": false,
          "role": "BodyBold",
          "lineHeight": 13.42,
          "lines": [
-          [32, 9.78, 211.41, 22.78]
+          [32, 9.78, 281.38, 22.78]
          ],
-         "maxContent": 179.41,
+         "maxContent": 249.38,
          "ellipsis": false,
          "whiteSpace": "nowrap",
          "align": "start",
@@ -139,7 +139,7 @@
           "weight": 700,
           "family": "Microsoft Sans Serif"
          },
-         "locale": "Windowless.t.2dce07329c",
+         "locale": "Windowless.t.6ce4009c45",
          "anchor": "left"
         },
         "growth": "right",
@@ -149,7 +149,7 @@
           "id": "t-name",
           "kind": "Box",
           "layout": "leaf",
-          "box": [154.97, 9.78, 56.44, 13.42],
+          "box": [224.94, 9.78, 56.44, 13.42],
           "pw": [0.0, 0.0, 0.0, 0.0],
           "ph": [0.0, 0.0, 0.0, 0.0],
           "row": ".ms-title .t-name",
@@ -168,7 +168,7 @@
         "id": "ms-sp",
         "kind": "Box",
         "layout": "leaf",
-        "box": [218.41, 16.5, 269.59, 0],
+        "box": [288.38, 16.5, 199.63, 0],
         "pw": [0.0, 0.0, 94.0, 0],
         "ph": [0.0, 0.0, 0.0, 0],
         "row": ".ms-sp",
@@ -177,7 +177,7 @@
        },
        {
         "name": "ms-x",
-        "id": "ms-x@2dce07329c",
+        "id": "ms-x@6ce4009c45",
         "kind": "Button",
         "layout": "icon",
         "box": [495, 5.5, 24, 22],
@@ -1562,7 +1562,7 @@
    }
   },
   {
-   "name": "dialog-login-screens-in-profile-mining-ops-dark",
+   "name": "dialog-character-selection-screen-in-profile-mi-dark",
    "kind": "dialog",
    "size": [528, 239.58],
    "probe": [94, 112],
@@ -1650,11 +1650,11 @@
         ]
        },
        {
-        "name": "ms-title:2dce07329c",
-        "id": "ms-title:2dce07329c",
+        "name": "ms-title:6ce4009c45",
+        "id": "ms-title:6ce4009c45",
         "kind": "Label",
         "layout": "text",
-        "box": [32, 9.78, 179.41, 13.42],
+        "box": [32, 9.78, 249.38, 13.42],
         "pw": [0, 0.0, 0.0, 0.0],
         "ph": [0, 0.0, 0.0, 0.0],
         "row": ".ms-title",
@@ -1666,16 +1666,16 @@
          "text": "DialogTitle"
         },
         "text": {
-         "key": "2dce07329c",
-         "src": "Login screens in profile {1}Mining ops{/1}",
-         "en": "Login screens in profile Mining ops",
+         "key": "6ce4009c45",
+         "src": "Character Selection Screen in profile {1}Mining ops{/1}",
+         "en": "Character Selection Screen in profile Mining ops",
          "sample": false,
          "role": "BodyBold",
          "lineHeight": 13.42,
          "lines": [
-          [32, 9.78, 211.41, 22.78]
+          [32, 9.78, 281.38, 22.78]
          ],
-         "maxContent": 179.41,
+         "maxContent": 249.38,
          "ellipsis": false,
          "whiteSpace": "nowrap",
          "align": "start",
@@ -1694,7 +1694,7 @@
           "weight": 700,
           "family": "Microsoft Sans Serif"
          },
-         "locale": "Windowless.t.2dce07329c",
+         "locale": "Windowless.t.6ce4009c45",
          "anchor": "left"
         },
         "growth": "right",
@@ -1704,7 +1704,7 @@
           "id": "t-name",
           "kind": "Box",
           "layout": "leaf",
-          "box": [154.97, 9.78, 56.44, 13.42],
+          "box": [224.94, 9.78, 56.44, 13.42],
           "pw": [0.0, 0.0, 0.0, 0.0],
           "ph": [0.0, 0.0, 0.0, 0.0],
           "row": ".ms-title .t-name",
@@ -1723,7 +1723,7 @@
         "id": "ms-sp",
         "kind": "Box",
         "layout": "leaf",
-        "box": [218.41, 16.5, 269.59, 0],
+        "box": [288.38, 16.5, 199.63, 0],
         "pw": [0.0, 0.0, 94.0, 0],
         "ph": [0.0, 0.0, 0.0, 0],
         "row": ".ms-sp",
@@ -1732,7 +1732,7 @@
        },
        {
         "name": "ms-x",
-        "id": "ms-x@2dce07329c",
+        "id": "ms-x@6ce4009c45",
         "kind": "Button",
         "layout": "icon",
         "box": [495, 5.5, 24, 22],
@@ -2861,7 +2861,7 @@
    }
   },
   {
-   "name": "dialog-login-screens-in-profile-mining-ops-3-no-accounts-known-yet-dark",
+   "name": "dialog-character-selection-screen-in-profile-mi-3-no-accounts-known-yet-dark",
    "kind": "dialog",
    "size": [528, 225.8],
    "probe": [94, 112],
@@ -2949,11 +2949,11 @@
         ]
        },
        {
-        "name": "ms-title:2dce07329c",
-        "id": "ms-title:2dce07329c",
+        "name": "ms-title:6ce4009c45",
+        "id": "ms-title:6ce4009c45",
         "kind": "Label",
         "layout": "text",
-        "box": [32, 9.78, 179.41, 13.42],
+        "box": [32, 9.78, 249.38, 13.42],
         "pw": [0, 0.0, 0.0, 0.0],
         "ph": [0, 0.0, 0.0, 0.0],
         "row": ".ms-title",
@@ -2965,16 +2965,16 @@
          "text": "DialogTitle"
         },
         "text": {
-         "key": "2dce07329c",
-         "src": "Login screens in profile {1}Mining ops{/1}",
-         "en": "Login screens in profile Mining ops",
+         "key": "6ce4009c45",
+         "src": "Character Selection Screen in profile {1}Mining ops{/1}",
+         "en": "Character Selection Screen in profile Mining ops",
          "sample": false,
          "role": "BodyBold",
          "lineHeight": 13.42,
          "lines": [
-          [32, 9.78, 211.41, 22.78]
+          [32, 9.78, 281.38, 22.78]
          ],
-         "maxContent": 179.41,
+         "maxContent": 249.38,
          "ellipsis": false,
          "whiteSpace": "nowrap",
          "align": "start",
@@ -2993,7 +2993,7 @@
           "weight": 700,
           "family": "Microsoft Sans Serif"
          },
-         "locale": "Windowless.t.2dce07329c",
+         "locale": "Windowless.t.6ce4009c45",
          "anchor": "left"
         },
         "growth": "right",
@@ -3003,7 +3003,7 @@
           "id": "t-name",
           "kind": "Box",
           "layout": "leaf",
-          "box": [154.97, 9.78, 56.44, 13.42],
+          "box": [224.94, 9.78, 56.44, 13.42],
           "pw": [0.0, 0.0, 0.0, 0.0],
           "ph": [0.0, 0.0, 0.0, 0.0],
           "row": ".ms-title .t-name",
@@ -3022,7 +3022,7 @@
         "id": "ms-sp",
         "kind": "Box",
         "layout": "leaf",
-        "box": [218.41, 16.5, 269.59, 0],
+        "box": [288.38, 16.5, 199.63, 0],
         "pw": [0.0, 0.0, 94.0, 0],
         "ph": [0.0, 0.0, 0.0, 0],
         "row": ".ms-sp",
@@ -3031,7 +3031,7 @@
        },
        {
         "name": "ms-x",
-        "id": "ms-x@2dce07329c",
+        "id": "ms-x@6ce4009c45",
         "kind": "Button",
         "layout": "icon",
         "box": [495, 5.5, 24, 22],
@@ -3477,7 +3477,7 @@
    }
   },
   {
-   "name": "dialog-login-screens-in-profile-nullsec-rorqual",
+   "name": "dialog-character-selection-screen-in-profile-nu",
    "kind": "dialog",
    "size": [528, 265.58],
    "probe": [94, 112],
@@ -3565,13 +3565,13 @@
         ]
        },
        {
-        "name": "ms-title:2dce07329c",
-        "id": "ms-title:2dce07329c",
+        "name": "ms-title:6ce4009c45",
+        "id": "ms-title:6ce4009c45",
         "kind": "Label",
         "layout": "text",
-        "box": [32, 9.78, 419.73, 13.42],
-        "pw": [0, 0.0, 0.0, 0.0],
-        "ph": [0, 0.0, 0.0, 0.0],
+        "box": [32, 9.78, 449, 13.42],
+        "pw": [0, 0.0, 40.7, 0.0],
+        "ph": [0, 0.0, 0, 0.0],
         "row": ".ms-title",
         "cls": "ms-title",
         "justify": "normal",
@@ -3581,16 +3581,16 @@
          "text": "DialogTitle"
         },
         "text": {
-         "key": "2dce07329c",
-         "src": "Login screens in profile {1}Nullsec Rorqual & Orca Fleet Operations — Delve Staging{/1}",
-         "en": "Login screens in profile Nullsec Rorqual & Orca Fleet Operations — Delve Staging",
+         "key": "6ce4009c45",
+         "src": "Character Selection Screen in profile {1}Nullsec Rorqual & Orca Fleet Operations — Delve Staging{/1}",
+         "en": "Character Selection Screen in profile Nullsec Rorqual & Orca Fleet Operations — Delve Staging",
          "sample": false,
          "role": "BodyBold",
          "lineHeight": 13.42,
          "lines": [
-          [32, 9.78, 451.73, 22.78]
+          [32, 9.78, 521.7, 22.78]
          ],
-         "maxContent": 419.73,
+         "maxContent": 489.7,
          "ellipsis": false,
          "whiteSpace": "nowrap",
          "align": "start",
@@ -3609,7 +3609,7 @@
           "weight": 700,
           "family": "Microsoft Sans Serif"
          },
-         "locale": "Windowless.t.2dce07329c",
+         "locale": "Windowless.t.6ce4009c45",
          "anchor": "left"
         },
         "growth": "right",
@@ -3619,8 +3619,8 @@
           "id": "t-name",
           "kind": "Box",
           "layout": "leaf",
-          "box": [154.97, 9.78, 296.77, 13.42],
-          "pw": [0.0, 0.0, 0.0, 0.0],
+          "box": [224.94, 9.78, 256.06, 13.42],
+          "pw": [0.0, 0.0, 40.71, 0.0],
           "ph": [0.0, 0.0, 0.0, 0.0],
           "row": ".ms-title .t-name",
           "cls": "t-name",
@@ -3638,16 +3638,16 @@
         "id": "ms-sp",
         "kind": "Box",
         "layout": "leaf",
-        "box": [458.73, 16.5, 29.27, 0],
-        "pw": [0.0, 0.0, 94.0, 0],
-        "ph": [0.0, 0.0, 0.0, 0],
+        "box": [488, 16.5, 0, 0],
+        "pw": [40.7, 0.0, 53.3, 0],
+        "ph": [0, 0.0, 0, 0],
         "row": ".ms-sp",
         "cls": "ms-sp",
         "grow": 1
        },
        {
         "name": "ms-x",
-        "id": "ms-x@2dce07329c",
+        "id": "ms-x@6ce4009c45",
         "kind": "Button",
         "layout": "icon",
         "box": [495, 5.5, 24, 22],
@@ -5140,7 +5140,7 @@
    }
   },
   {
-   "name": "dialog-login-screens-in-profile-mining-ops-5-many-accounts-maximum-dialog-height-ta-dark",
+   "name": "dialog-character-selection-screen-in-profile-mi-5-many-accounts-maximum-dialog-height-ta-dark",
    "kind": "dialog",
    "size": [528, 421.58],
    "probe": [94, 112],
@@ -5228,11 +5228,11 @@
         ]
        },
        {
-        "name": "ms-title:2dce07329c",
-        "id": "ms-title:2dce07329c",
+        "name": "ms-title:6ce4009c45",
+        "id": "ms-title:6ce4009c45",
         "kind": "Label",
         "layout": "text",
-        "box": [32, 9.78, 179.41, 13.42],
+        "box": [32, 9.78, 249.38, 13.42],
         "pw": [0, 0.0, 0.0, 0.0],
         "ph": [0, 0.0, 0.0, 0.0],
         "row": ".ms-title",
@@ -5244,16 +5244,16 @@
          "text": "DialogTitle"
         },
         "text": {
-         "key": "2dce07329c",
-         "src": "Login screens in profile {1}Mining ops{/1}",
-         "en": "Login screens in profile Mining ops",
+         "key": "6ce4009c45",
+         "src": "Character Selection Screen in profile {1}Mining ops{/1}",
+         "en": "Character Selection Screen in profile Mining ops",
          "sample": false,
          "role": "BodyBold",
          "lineHeight": 13.42,
          "lines": [
-          [32, 9.78, 211.41, 22.78]
+          [32, 9.78, 281.38, 22.78]
          ],
-         "maxContent": 179.41,
+         "maxContent": 249.38,
          "ellipsis": false,
          "whiteSpace": "nowrap",
          "align": "start",
@@ -5272,7 +5272,7 @@
           "weight": 700,
           "family": "Microsoft Sans Serif"
          },
-         "locale": "Windowless.t.2dce07329c",
+         "locale": "Windowless.t.6ce4009c45",
          "anchor": "left"
         },
         "growth": "right",
@@ -5282,7 +5282,7 @@
           "id": "t-name",
           "kind": "Box",
           "layout": "leaf",
-          "box": [154.97, 9.78, 56.44, 13.42],
+          "box": [224.94, 9.78, 56.44, 13.42],
           "pw": [0.0, 0.0, 0.0, 0.0],
           "ph": [0.0, 0.0, 0.0, 0.0],
           "row": ".ms-title .t-name",
@@ -5301,7 +5301,7 @@
         "id": "ms-sp",
         "kind": "Box",
         "layout": "leaf",
-        "box": [218.41, 16.5, 269.59, 0],
+        "box": [288.38, 16.5, 199.63, 0],
         "pw": [0.0, 0.0, 94.0, 0],
         "ph": [0.0, 0.0, 0.0, 0],
         "row": ".ms-sp",
@@ -5310,7 +5310,7 @@
        },
        {
         "name": "ms-x",
-        "id": "ms-x@2dce07329c",
+        "id": "ms-x@6ce4009c45",
         "kind": "Button",
         "layout": "icon",
         "box": [495, 5.5, 24, 22],

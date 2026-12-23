@@ -15,16 +15,16 @@ namespace EveOPreview.View.Windowless.Pages
 	internal sealed partial class GeneralAccountsAndCharactersWindowWindow
 	{
 		// The views the window shows: the main view for the accounts that fit, the one that draws no accounts, and the one that scrolls
-		private const string Main = "dialog-login-screens-in-profile-mining-ops";
-		private const string NoAccounts = "dialog-login-screens-in-profile-mining-ops-3-no-accounts-known-yet-dark";
-		private const string Scrolls = "dialog-login-screens-in-profile-mining-ops-5-many-accounts-maximum-dialog-height-ta-dark";
+		private const string Main = "dialog-character-selection-screen-in-profile-mi";
+		private const string NoAccounts = "dialog-character-selection-screen-in-profile-mi-3-no-accounts-known-yet-dark";
+		private const string Scrolls = "dialog-character-selection-screen-in-profile-mi-5-many-accounts-maximum-dialog-height-ta-dark";
 
 		/// <summary>The most rows the table shows before it scrolls (the many-accounts view draws ten).</summary>
 		internal const int RowsShown = 10;
 
 		// The rows of the window's texts
-		private const string TitleRow = "2dce07329c";
-		private const string TitleNode = "ms-title:2dce07329c";
+		private const string TitleRow = "6ce4009c45";
+		private const string TitleNode = "ms-title:6ce4009c45";
 		private const string NotSetRow = "7eae163c8e";
 		private const string ForgetRow = "03d5d80199";
 		private const string UndoRow = "39fc721248";

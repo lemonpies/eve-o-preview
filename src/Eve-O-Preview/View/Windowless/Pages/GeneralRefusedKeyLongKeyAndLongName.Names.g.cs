@@ -13,29 +13,29 @@ namespace EveOPreview.View.Windowless.Pages
 			internal const string Klist = "klist";
 			/// <summary>ListRow in excerpt-2</summary>
 			internal const string KlistRow = "klist-row";
-			/// <summary>Button in dialog-login-screens-in-profile-nullsec-rorqual</summary>
-			internal const string MsX2dce07329c = "ms-x@2dce07329c";
-			/// <summary>ListBox in dialog-login-screens-in-profile-nullsec-rorqual</summary>
+			/// <summary>Button in dialog-character-selection-screen-in-profile-nu</summary>
+			internal const string MsX6ce4009c45 = "ms-x@6ce4009c45";
+			/// <summary>ListBox in dialog-character-selection-screen-in-profile-nu</summary>
 			internal const string TboxF7086c0181 = "tbox@f7086c0181";
-			/// <summary>DropDown in dialog-login-screens-in-profile-nullsec-rorqual</summary>
+			/// <summary>DropDown in dialog-character-selection-screen-in-profile-nu</summary>
 			internal const string Cmb1d5ae566200 = "cmb@1d5ae56620#0";
-			/// <summary>Button in dialog-login-screens-in-profile-nullsec-rorqual</summary>
+			/// <summary>Button in dialog-character-selection-screen-in-profile-nu</summary>
 			internal const string BtnForget0 = "btn:03d5d80199#0";
-			/// <summary>DropDown in dialog-login-screens-in-profile-nullsec-rorqual</summary>
+			/// <summary>DropDown in dialog-character-selection-screen-in-profile-nu</summary>
 			internal const string Cmb1d5ae566201 = "cmb@1d5ae56620#1";
-			/// <summary>Button in dialog-login-screens-in-profile-nullsec-rorqual</summary>
+			/// <summary>Button in dialog-character-selection-screen-in-profile-nu</summary>
 			internal const string BtnForget1 = "btn:03d5d80199#1";
-			/// <summary>DropDown in dialog-login-screens-in-profile-nullsec-rorqual</summary>
+			/// <summary>DropDown in dialog-character-selection-screen-in-profile-nu</summary>
 			internal const string Cmb1d5ae566202 = "cmb@1d5ae56620#2";
-			/// <summary>Button in dialog-login-screens-in-profile-nullsec-rorqual</summary>
+			/// <summary>Button in dialog-character-selection-screen-in-profile-nu</summary>
 			internal const string BtnForget2 = "btn:03d5d80199#2";
-			/// <summary>DropDown in dialog-login-screens-in-profile-nullsec-rorqual</summary>
+			/// <summary>DropDown in dialog-character-selection-screen-in-profile-nu</summary>
 			internal const string Cmb1d5ae566203 = "cmb@1d5ae56620#3";
-			/// <summary>Button in dialog-login-screens-in-profile-nullsec-rorqual</summary>
+			/// <summary>Button in dialog-character-selection-screen-in-profile-nu</summary>
 			internal const string BtnForget3 = "btn:03d5d80199#3";
-			/// <summary>Button in dialog-login-screens-in-profile-nullsec-rorqual</summary>
+			/// <summary>Button in dialog-character-selection-screen-in-profile-nu</summary>
 			internal const string BtnPriOK = "btn.pri:9ce3bd4224";
-			/// <summary>Button in dialog-login-screens-in-profile-nullsec-rorqual</summary>
+			/// <summary>Button in dialog-character-selection-screen-in-profile-nu</summary>
 			internal const string BtnCancel = "btn:77dfd2135f";
 			/// <summary>ListBox in excerpt-3</summary>
 			internal const string DdList = "dd-list";
@@ -52,8 +52,8 @@ namespace EveOPreview.View.Windowless.Pages
 		/// <summary>The slot rows' text keys</summary>
 		internal static class Slots
 		{
-			/// <summary>the row "Login screens in profile Nullsec Rorqual &amp; Orca Fleet Operations — Delve Staging"</summary>
-			internal const string LoginScreensInProfileNullsecRorqualOrcaFleetOperationsDelveStaging = "2dce07329c";
+			/// <summary>the row "Character Selection Screen in profile Nullsec Rorqual &amp; Orca Fleet Operations — Delve Staging"</summary>
+			internal const string CharacterSelectionScreenInProfileNullsecRorqualOrcaFleetOperationsDelveStaging = "6ce4009c45";
 			/// <summary>the row "+ 3 not seen yet"</summary>
 			internal const string N3NotSeenYet = "1d5ae56620";
 			/// <summary>the row "Ana, Bo + 2 not seen yet"</summary>
@@ -71,14 +71,14 @@ namespace EveOPreview.View.Windowless.Pages
 		internal static class Views
 		{
 			/// <summary>a dialog view</summary>
-			internal const string DialogLoginScreensInProfileNullsecRorqual = "dialog-login-screens-in-profile-nullsec-rorqual";
+			internal const string DialogCharacterSelectionScreenInProfileNu = "dialog-character-selection-screen-in-profile-nu";
 		}
 
 		/// <summary>The windows (a view name without its state number)</summary>
 		internal static class Windows
 		{
 			/// <summary>a window</summary>
-			internal const string DialogLoginScreensInProfileNullsecRorqual = "dialog-login-screens-in-profile-nullsec-rorqual";
+			internal const string DialogCharacterSelectionScreenInProfileNu = "dialog-character-selection-screen-in-profile-nu";
 		}
 	}
 }

@@ -3,7 +3,7 @@ using EveOPreview.Configuration.Implementation;
 
 namespace EveOPreview.Configuration
 {
-	// The drawn General page's settings and those of its Login screens window (01-general), registered on the page name the old General page
+	// The drawn General page's settings and those of its Character Selection Screen window (01-general), registered on the page name the old General page
 	// had (ProfileGeneralTabPage), so the search, the defaults and the save checks find them where they were. Each is named by the record's
 	// drawn label (its locale row, Windowless.t.<key>), and its search words are the .Search row its control had on the old page or in the
 	// old Login screens window, where it had one (searchWords); the element keys stand for the controls: the page, and the window for its own
@@ -24,17 +24,17 @@ namespace EveOPreview.Configuration
 			RegisterGeneral("PriorityBoostNextInCycle", "ck.ind16#1", defaults.PriorityBoostNextInCycle, c => c.PriorityBoostNextInCycle, (c, v) => c.PriorityBoostNextInCycle = (bool)v, "0c357ce2a9", searchWords: "ProfileGeneralTabPage.PriorityBoostNextInCycleCheckBox");
 			RegisterGeneral("EveOPriorityHigh", "ck#4", defaults.EveOPriorityHigh, c => c.EveOPriorityHigh, (c, v) => c.EveOPriorityHigh = (bool)v, "872af9e9a7", searchWords: "ProfileGeneralTabPage.EveOPriorityHighCheckBox");
 
-			// The Global hotkeys card: the four lists' first-key boxes, the two switches that hold the hotkeys back, and the held modifiers
+			// The Global hotkeys card: the four lists' first-key boxes, the two switches that hold the hotkeys back, and the cycle group keys'
+			// held modifiers
 			RegisterGeneral("MinimizeAllClientsHotkeys", "keybox#0", defaults.MinimizeAllClientsHotkeys, c => c.MinimizeAllClientsHotkeys, (c, v) => c.MinimizeAllClientsHotkeys = (List<string>)v, "d5203c1894", searchWords: "ProfileGeneralTabPage.MinimizeAllKeysButton");
 			RegisterGeneral("RefreshMinimizedClientsHotkeys", "keybox#1", defaults.RefreshMinimizedClientsHotkeys, c => c.RefreshMinimizedClientsHotkeys, (c, v) => c.RefreshMinimizedClientsHotkeys = (List<string>)v, "7cde0bb601");
 			RegisterGeneral("ToggleHideAllPreviewsHotkeys", "keybox#2", defaults.ToggleHideAllPreviewsHotkeys, c => c.ToggleHideAllPreviewsHotkeys, (c, v) => c.ToggleHideAllPreviewsHotkeys = (List<string>)v, "9015c67f4b");
 			RegisterGeneral("ToggleHotkeysHotkeys", "keybox#3", defaults.ToggleHotkeysHotkeys, c => c.ToggleHotkeysHotkeys, (c, v) => c.ToggleHotkeysHotkeys = (List<string>)v, "938a77d74b");
 			RegisterGeneral("ContextualDisable", "ck#5", defaults.ContextualDisable, c => c.ContextualDisable, (c, v) => c.ContextualDisable = (bool)v, "f18b08687b");
 			RegisterGeneral("CaretDisable", "ck#6", defaults.CaretDisable, c => c.CaretDisable, (c, v) => c.CaretDisable = (bool)v, "5ef9c9798e");
-			RegisterGeneral("SwitchKeysWithHeldModifiers", "ck#7", defaults.SwitchKeysWithHeldModifiers, c => c.SwitchKeysWithHeldModifiers, (c, v) => c.SwitchKeysWithHeldModifiers = (bool)v, "21cb51f657", searchWords: "ProfileGeneralTabPage.SwitchKeysWithHeldModifiersCheckBox");
-			RegisterGeneral("CharacterHotkeysWithHeldModifiers", "ck#8", defaults.CharacterHotkeysWithHeldModifiers, c => c.CharacterHotkeysWithHeldModifiers, (c, v) => c.CharacterHotkeysWithHeldModifiers = (bool)v, "760dfc039a", searchWords: "ProfileGeneralTabPage.CharacterHotkeysWithHeldModifiersCheckBox");
+			RegisterGeneral("SwitchKeysWithHeldModifiers", "ck#7", defaults.SwitchKeysWithHeldModifiers, c => c.SwitchKeysWithHeldModifiers, (c, v) => c.SwitchKeysWithHeldModifiers = (bool)v, "2ef48f9aef", searchWords: "ProfileGeneralTabPage.SwitchKeysWithHeldModifiersCheckBox");
 
-			// The Login screens window
+			// The Character Selection Screen window
 			RegisterLoginWindow("ExcludeLoginScreensTogether", "ck@f9f7b3531e", defaults.ExcludeLoginScreensTogether, c => c.ExcludeLoginScreensTogether, (c, v) => c.ExcludeLoginScreensTogether = (bool)v, "39fa96fd2c", searchWords: "CharactersTabPage.ExcludeLoginScreensTogetherCheckBox");
 			// Drawn as "Show preview for a client at the login screen": the box is ticked while the setting is off (LoginScreensWindow)
 			RegisterLoginWindow("HideLoginClientThumbnail", "ck@39fa96fd2c", defaults.HideLoginClientThumbnail, c => c.HideLoginClientThumbnail, (c, v) => c.HideLoginClientThumbnail = (bool)v, "f9f7b3531e", searchWords: "CharactersTabPage.HideLoginClientThumbnailCheckBox");
