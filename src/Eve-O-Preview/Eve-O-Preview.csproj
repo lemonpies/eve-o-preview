@@ -66,6 +66,8 @@
     </None>
     <!-- The licence goes out beside the exe (its terms ask for the notice with every copy) -->
     <None Include="..\..\LICENSE" Link="LICENSE" CopyToPublishDirectory="PreserveNewest" />
+    <!-- The notices of the packages and runtimes that ship in the zips, beside the licence -->
+    <None Update="THIRD-PARTY-NOTICES.txt" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>
     <!-- The Dotlan button's system table, read by DotlanRegions under this name -->

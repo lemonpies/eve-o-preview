@@ -74,11 +74,7 @@ namespace EveOPreview.Configuration.Implementation
 			this.ThumbnailRefreshPeriod = ThumbnailLimits.RefreshPeriodDefault;
 			this.ThumbnailResizeTimeoutPeriod = ThumbnailLimits.ResizeTimeoutPeriodDefault;
 
-#if LINUX
-			this.EnableWineCompatibilityMode = true;
-#else
-			this.EnableWineCompatibilityMode = false;
-#endif
+			this.EnableWineCompatibilityMode = ThumbnailConfiguration.WineCompatibilityModeDefault;
 
 			this.ThumbnailOpacity = 0.5;
 

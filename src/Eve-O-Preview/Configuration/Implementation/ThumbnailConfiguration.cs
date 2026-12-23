@@ -246,8 +246,17 @@ namespace EveOPreview.Configuration.Implementation
 		[JsonProperty(Order = 2020)]
 		public int ThumbnailResizeTimeoutPeriod { get; set; }
 
+		// Wine compatibility mode is on by default in the Linux build only. A profile holds the key only when it differs from
+		// this build's default, so a profile saved by one build takes the other build's own default
+#if LINUX
+		private const bool WineCompatibilityModeDefault = true;
+#else
+		private const bool WineCompatibilityModeDefault = false;
+#endif
+
 		[JsonProperty("WineCompatibilityMode", Order = 2021)]
 		public bool EnableWineCompatibilityMode { get; set; }
+		public bool ShouldSerializeEnableWineCompatibilityMode() => this.EnableWineCompatibilityMode != ThumbnailConfiguration.WineCompatibilityModeDefault;
 
 		[JsonProperty("ThumbnailsOpacity", Order = 2003)]
 		public double ThumbnailOpacity { get; set; }

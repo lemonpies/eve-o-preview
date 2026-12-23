@@ -2,6 +2,9 @@ using EveOPreview.Configuration;
 using EveOPreview.Configuration.Implementation;
 using EveOPreview.Mediator.Messages;
 using EveOPreview.Properties;
+#if LINUX
+using EveOPreview.Services;
+#endif
 using EveOPreview.Services.Implementation;
 using EveOPreview.UI.Hotkeys;
 using EveOPreview.View;
@@ -551,8 +554,7 @@ namespace EveOPreview.Presenters
 			// https://brockallen.com/2016/09/24/process-start-for-urls-on-net-core/
 			// https://github.com/dotnet/runtime/issues/17938
 #if LINUX
-			string location = FindLinuxBinLocation("xdg-open");
-			string xdgOpen = location != null ? $"{location}/xdg-open" : "/usr/bin/xdg-open";
+			string xdgOpen = WmctrlCommand.XdgOpenPath(Environment.GetEnvironmentVariable("PATH"), System.IO.File.Exists);
 			ProcessStartInfo processStartInfo = new ProcessStartInfo(xdgOpen, new Uri(url).AbsoluteUri);
 #else
 			ProcessStartInfo processStartInfo = new ProcessStartInfo(new Uri(url).AbsoluteUri);
@@ -578,27 +580,6 @@ namespace EveOPreview.Presenters
 				this.View.ShowMessage(MainFormPresenter.ProfileHotkeyText("DocumentationLinkFailed", "The link could not be opened. Open this address in your browser: {0}", url));
 			}
 		}
-
-#if LINUX
-		private static string FindLinuxBinLocation(string command, string[] paths = null)
-		{
-			// Check common paths for command
-			paths ??= new[] { "/run/host/usr/bin", "/bin", "/usr/bin" };
-			foreach (var path in paths)
-			{
-				string locationToCheck = $"{path}/{command}";
-				if (System.IO.File.Exists(locationToCheck))
-				{
-					string binLocation = System.IO.Path.GetDirectoryName(locationToCheck);
-					string binLocationUnixStyle = binLocation.Replace("\\", "/");
-
-					return binLocationUnixStyle;
-				}
-			}
-
-			return null;
-		}
-#endif
 
 		// The Linux build's notice that wmctrl is missing (WindowManager.WmctrlMissingNotice), in the words of the README's
 		// Linux requirement
