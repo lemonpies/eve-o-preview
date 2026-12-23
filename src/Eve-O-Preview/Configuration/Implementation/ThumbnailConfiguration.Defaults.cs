@@ -54,7 +54,6 @@ namespace EveOPreview.Configuration.Implementation
 			this.CaretDisable = true;
 			this.ContextualDisable = false;
 			this.SwitchKeysWithHeldModifiers = true;
-			this.CharacterHotkeysWithHeldModifiers = false;
 			this.DisableThumbnail = new Dictionary<string, bool>();
 			this.CycleGroupExclusions = new Dictionary<string, bool>();
 			this.PerClientRefusedMarkers = new Dictionary<string, List<string>>();

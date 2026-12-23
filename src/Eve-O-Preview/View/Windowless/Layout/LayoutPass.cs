@@ -483,11 +483,15 @@ namespace EveOPreview.View.Windowless.Layout
 			string entry = $"{this.View.Name}/{text.Name}: \"{text.Text.English}\"";
 			if (!text.Text.Reflows)
 			{
-				float measured = runs.OneLine;
+				// A name run that cuts itself with "…" (a title's, runEllipsis) is user data: the room holds the fixed words whole and the name's
+				// end mark, as the window is grown for them
+				bool nameCut = runs.CuttableRuns > 0f;
+				float measured = nameCut ? runs.OneLine - runs.CuttableRuns + runs.CuttableFloor : runs.OneLine;
 				// Up to EnglishGrowth wider, the box grew to fit it (TextNode.EnglishOver): only a text wider by more is a difference
 				if (measured - text.Room > LayoutPass.EnglishGrowth && !(text.Text.Sample && text.Text.Ellipsis))
 				{
-					report.MeasuringDifferences.Add(FormattableString.Invariant($"{entry} MockupText {measured:0.##} px, room {text.Room:0.##} px (the browser's {text.Text.MaxContent - text.Insets:0.##} px)"));
+					string what = nameCut ? " with the name at its end mark" : string.Empty;
+					report.MeasuringDifferences.Add(FormattableString.Invariant($"{entry} MockupText {measured:0.##} px{what}, room {text.Room:0.##} px (the browser's {text.Text.MaxContent - text.Insets:0.##} px)"));
 				}
 			}
 			else if (runs.Wrap(text.Room).Count != text.EnglishLines)

@@ -96,7 +96,6 @@ namespace EveOPreview.Configuration.Import
 				{ "CaretDisable", ProfileImportSection.CycleAndHotkeys },
 				{ "ContextualDisable", ProfileImportSection.CycleAndHotkeys },
 				{ "SwitchKeysWithHeldModifiers", ProfileImportSection.CycleAndHotkeys },
-				{ "CharacterHotkeysWithHeldModifiers", ProfileImportSection.CycleAndHotkeys },
 
 				// Colours and overlay
 				{ "ShowThumbnailOverlays", ProfileImportSection.ColorsAndOverlay },
@@ -277,7 +276,8 @@ namespace EveOPreview.Configuration.Import
 		// and maximum size lock no preview at one size. The delay before the previews are hidden is fixed (ThumbnailLimits) too. The profile's own
 		// core affinity switch and default mask went with the old Characters page: a character's own mask applies whenever it is set. The cycle
 		// group indicator's anchor and place went when the indicator became a status of the Status markers list: it is a symbol of the markers'
-		// row, which takes the row's place (retired the two keys)
+		// row, which takes the row's place (retired the two keys). A character's own hotkey never takes held modifiers any more, so
+		// CharacterHotkeysWithHeldModifiers, its switch, went
 		public static readonly FrozenSet<string> RetiredKeys = new[]
 		{
 			"ThumbnailMinimumSize",
@@ -333,7 +333,8 @@ namespace EveOPreview.Configuration.Import
 			"GameLogDecloakEffectBleedReach",
 			"GameLogDecloakEffectBleedStrength",
 			"GameLogDecloakEffectBleedColor",
-			"GameLogStatusEffectOrder"
+			"GameLogStatusEffectOrder",
+			"CharacterHotkeysWithHeldModifiers"
 		}.ToFrozenSet(StringComparer.OrdinalIgnoreCase);
 
 		public static readonly FrozenSet<string> SamplePlaceholders = new[]

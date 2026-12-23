@@ -181,7 +181,7 @@ namespace EveOPreview.Services
 			try
 			{
 				this.ConfigureHotkeyHold();
-				HotkeyHandler.TakeHeldModifiers(this._configuration.SwitchKeysWithHeldModifiers, this._configuration.CharacterHotkeysWithHeldModifiers);
+				HotkeyHandler.TakeHeldModifiers(this._configuration.SwitchKeysWithHeldModifiers);
 				// A character's combination stays the character's while it isn't logged in
 				HotkeyHandler.SetReservedCombinations(this._configuration.GetClientHotkeys().Select(client => client.Value));
 				this._hotkeyFailures.Clear();
@@ -256,11 +256,6 @@ namespace EveOPreview.Services
 			return wantedClientHotkeys;
 		}
 
-		private static SwitchKeyKind SwitchKindOf(ApplicationHotkeySpec spec)
-		{
-			return (spec.CycleInfo != null) ? SwitchKeyKind.CycleGroup : SwitchKeyKind.None;
-		}
-
 		// Rule: a key that moves between owners is released before its new owner takes it.
 		// 1. Release application hotkeys that are no longer wanted as application hotkeys,
 		//    or whose Toggles mode changed (hold state must be re-applied),
@@ -272,7 +267,7 @@ namespace EveOPreview.Services
 			foreach (HotkeyHandler handler in this._cycleClientHotkeyHandlers)
 			{
 				if (wantedApp.TryGetValue(handler.KeyCode, out ApplicationHotkeySpec spec) && (handler.Toggles == spec.Toggles)
-					&& (handler.NoRepeat == spec.NoRepeat) && (handler.SwitchKind == SwitchKindOf(spec)))
+					&& (handler.NoRepeat == spec.NoRepeat) && (handler.IsCycleGroupKey == (spec.CycleInfo != null)))
 				{
 					keptAppHandlers.Add(handler);
 				}
@@ -364,7 +359,7 @@ namespace EveOPreview.Services
 				}
 
 				ApplicationHotkeySpec spec = pair.Value;
-				var newHandler = new HotkeyHandler(spec.Key) { Name = spec.Name, Toggles = spec.Toggles, NoRepeat = spec.NoRepeat, SwitchKind = SwitchKindOf(spec) };
+				var newHandler = new HotkeyHandler(spec.Key) { Name = spec.Name, Toggles = spec.Toggles, NoRepeat = spec.NoRepeat, IsCycleGroupKey = spec.CycleInfo != null };
 				newHandler.Pressed += spec.Action;
 
 				if (this.RegisterApplicationHotkey(newHandler))

@@ -51,8 +51,6 @@ namespace EveOPreview.View.Windowless.Pages
 
 		private readonly CheckBoxElement _switchKeysWithHeldModifiersCheckBox;
 
-		private readonly CheckBoxElement _characterHotkeysWithHeldModifiersCheckBox;
-
 		private readonly ButtonElement _loginScreensButton;
 
 		private bool _quiet;
@@ -81,8 +79,7 @@ namespace EveOPreview.View.Windowless.Pages
 			this._contextualDisableCheckBox = this.Find<CheckBoxElement>("ck#5");
 			this._caretDisableCheckBox = this.Find<CheckBoxElement>("ck#6");
 			this._switchKeysWithHeldModifiersCheckBox = this.Find<CheckBoxElement>("ck#7");
-			this._characterHotkeysWithHeldModifiersCheckBox = this.Find<CheckBoxElement>("ck#8");
-			this._loginScreensButton = this.Find<ButtonElement>("btn:862252ed48");
+			this._loginScreensButton = this.Find<ButtonElement>("btn:210ef1765e");
 			this._keepStackedCheckBox.CheckedChanged += (sender, e) => this.Raise(() => this.KeepStackedChanged?.Invoke(this._keepStackedCheckBox.Checked));
 			this._minimizeInactiveCheckBox.CheckedChanged += (sender, e) => this.Raise(() => this.MinimizeInactiveChanged?.Invoke(this._minimizeInactiveCheckBox.Checked));
 			this._prewarmCheckBox.CheckedChanged += (sender, e) => this.Raise(() => this.PrewarmChanged?.Invoke(this._prewarmCheckBox.Checked));
@@ -101,7 +98,6 @@ namespace EveOPreview.View.Windowless.Pages
 			this._contextualDisableCheckBox.CheckedChanged += (sender, e) => this.Raise(() => this.ContextualDisableChanged?.Invoke(this._contextualDisableCheckBox.Checked));
 			this._caretDisableCheckBox.CheckedChanged += (sender, e) => this.Raise(() => this.CaretDisableChanged?.Invoke(this._caretDisableCheckBox.Checked));
 			this._switchKeysWithHeldModifiersCheckBox.CheckedChanged += (sender, e) => this.Raise(() => this.SwitchKeysWithHeldModifiersChanged?.Invoke(this._switchKeysWithHeldModifiersCheckBox.Checked));
-			this._characterHotkeysWithHeldModifiersCheckBox.CheckedChanged += (sender, e) => this.Raise(() => this.CharacterHotkeysWithHeldModifiersChanged?.Invoke(this._characterHotkeysWithHeldModifiersCheckBox.Checked));
 			this._loginScreensButton.Clicked += (sender, e) => this.Raise(() => this.LoginScreensClicked?.Invoke());
 			this.Bound();
 		}
@@ -169,10 +165,7 @@ namespace EveOPreview.View.Windowless.Pages
 		/// <summary>ck#7 its value changed by the user.</summary>
 		internal Action<bool> SwitchKeysWithHeldModifiersChanged { get; set; }
 
-		/// <summary>ck#8 its value changed by the user.</summary>
-		internal Action<bool> CharacterHotkeysWithHeldModifiersChanged { get; set; }
-
-		/// <summary>btn:862252ed48 clicked.</summary>
+		/// <summary>btn:210ef1765e clicked.</summary>
 		internal Action LoginScreensClicked { get; set; }
 
 		/// <summary>The value of ck#0: set without raising KeepStackedChanged (a drawn view's typed state).</summary>
@@ -399,21 +392,7 @@ namespace EveOPreview.View.Windowless.Pages
 			set => this._switchKeysWithHeldModifiersCheckBox.Enabled = value;
 		}
 
-		/// <summary>The value of ck#8: set without raising CharacterHotkeysWithHeldModifiersChanged (a drawn view's typed state).</summary>
-		internal bool CharacterHotkeysWithHeldModifiersValue
-		{
-			get => this._characterHotkeysWithHeldModifiersCheckBox.Checked;
-			set => this.Quietly(() => this._characterHotkeysWithHeldModifiersCheckBox.Checked = value);
-		}
-
-		/// <summary>Whether ck#8 is enabled (a drawn view's typed state).</summary>
-		internal bool CharacterHotkeysWithHeldModifiersEnabled
-		{
-			get => this._characterHotkeysWithHeldModifiersCheckBox.Enabled;
-			set => this._characterHotkeysWithHeldModifiersCheckBox.Enabled = value;
-		}
-
-		/// <summary>Whether btn:862252ed48 is enabled (a drawn view's typed state).</summary>
+		/// <summary>Whether btn:210ef1765e is enabled (a drawn view's typed state).</summary>
 		internal bool LoginScreensEnabled
 		{
 			get => this._loginScreensButton.Enabled;

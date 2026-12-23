@@ -46,7 +46,6 @@ namespace EveOPreview.View
 		private bool _caretDisable;
 		private bool _contextualDisable;
 		private bool _switchKeysWithHeldModifiers;
-		private bool _characterHotkeysWithHeldModifiers;
 		// The lists whose first key another program held at the presenter's last registration (G30), for a page built again
 		private IReadOnlyCollection<ViewHotkeyList> _generalHeld = Array.Empty<ViewHotkeyList>();
 
@@ -171,12 +170,6 @@ namespace EveOPreview.View
 			this.ShowGeneralValues();
 		}
 
-		public void SetCharacterHotkeysWithHeldModifiers(bool on)
-		{
-			this._characterHotkeysWithHeldModifiers = on;
-			this.ShowGeneralValues();
-		}
-
 		private void SetGlobalHotkey(ViewHotkeyList list, Keys hotkey)
 		{
 			this._globalHotkeys[(int)list] = hotkey;
@@ -238,7 +231,6 @@ namespace EveOPreview.View
 			page.ContextualDisableChanged = this.ContextualDisableEdited;
 			page.CaretDisableChanged = this.CaretDisableEdited;
 			page.SwitchKeysWithHeldModifiersChanged = this.SwitchKeysWithHeldModifiersEdited;
-			page.CharacterHotkeysWithHeldModifiersChanged = this.CharacterHotkeysWithHeldModifiersEdited;
 			page.LoginScreensClicked = () => this.RunAfterClick(() => this.ShowLoginScreensWindow());
 			// a line under a key box came, went or took another text (G30, G31, G32): the page lays out again round it, as the wizard's
 			// Step 6 does for its Intel lines (MainForm.Wizard.cs)
@@ -306,12 +298,6 @@ namespace EveOPreview.View
 			this.SwitchKeysWithHeldModifiersChanged?.Invoke(value);
 		}
 
-		private void CharacterHotkeysWithHeldModifiersEdited(bool value)
-		{
-			this._characterHotkeysWithHeldModifiers = value;
-			this.CharacterHotkeysWithHeldModifiersChanged?.Invoke(value);
-		}
-
 		private void GlobalKeysClicked(ViewHotkeyList list)
 		{
 			this.HotkeyListEditRequested?.Invoke(list, -1);
@@ -351,7 +337,6 @@ namespace EveOPreview.View
 			page.ContextualDisableValue = this._contextualDisable;
 			page.CaretDisableValue = this._caretDisable;
 			page.SwitchKeysWithHeldModifiersValue = this._switchKeysWithHeldModifiers;
-			page.CharacterHotkeysWithHeldModifiersValue = this._characterHotkeysWithHeldModifiers;
 			page.ShowStates();
 		}
 
