@@ -265,6 +265,21 @@ namespace EveOPreview.View
 			this._hubMarkers = markers;
 			this._hubMarkersAt = this._overlay.Clock();
 			this.ShowMarkersOf(markers);
+			this.PaintGameLogNews();
+		}
+
+		// What the game log hands is painted as it arrives, not at the next refresh up to half a second later
+		private void PaintGameLogNews()
+		{
+			if (!this._isOverlayVisible || this.IsDisposed || this._overlay.IsDisposed || (this._overlay.PaintVersion == this._overlayPaintedVersion))
+			{
+				return;
+			}
+
+			this._overlayPaintedVersion = this._overlay.PaintVersion;
+			this.OverlayRepaintCount++;
+			this._overlay.RepaintAll();
+			this.RefreshGlow();
 		}
 
 		private void ShowMarkersOf(IReadOnlyList<GameLogMarker> markers)
@@ -423,6 +438,7 @@ namespace EveOPreview.View
 		{
 			this._hubIsk = text ?? string.Empty;
 			this.ShowIskCounter();
+			this.PaintGameLogNews();
 		}
 
 		// The text the game log handed, unless the character's own set refuses the ISK counter (asked again at each refresh, KeepRefusals)
@@ -459,6 +475,11 @@ namespace EveOPreview.View
 		void IGameLogPreview.ShowIsk(string text)
 		{
 			this.SetIskCounter(text);
+		}
+
+		// The overlay draws no damage meter yet
+		void IGameLogPreview.ShowDamage(string incoming, string outgoing)
+		{
 		}
 	}
 }

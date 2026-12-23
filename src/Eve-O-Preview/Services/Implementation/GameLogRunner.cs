@@ -65,9 +65,12 @@ namespace EveOPreview.Services.Implementation
 		private readonly GameLogSystemLabels _labels;
 		private readonly Action<IntPtr, IReadOnlyList<GameLogMarker>> _showMarkers;
 		private readonly Action<IntPtr, string> _showIsk;
-		// The windows whose preview was last handed markers (and which), or an ISK text: only they need an empty one to take it off
+		private readonly Action<IntPtr, string, string> _showDamage;
+		// The windows whose preview was last handed markers (and which), an ISK text or damage texts (and which): only they need an empty
+		// one to take it off
 		private readonly Dictionary<IntPtr, HandedMarkers> _withMarkers = new Dictionary<IntPtr, HandedMarkers>();
 		private readonly HashSet<IntPtr> _withIsk = new HashSet<IntPtr>();
+		private readonly Dictionary<IntPtr, (string Incoming, string Outgoing)> _withDamage = new Dictionary<IntPtr, (string Incoming, string Outgoing)>();
 		// The hub of the folder it reads; null while nothing is read
 		private GameLogHub _hub;
 		private string _folder;
@@ -87,10 +90,12 @@ namespace EveOPreview.Services.Implementation
 		private GameLogReport _reported = GameLogReport.NotReading;
 
 		public GameLogRunner(Func<string, IGameLogSource> sourceFor, IClock clock, Action<Action> runInBackground, Action<Action> postToUi, Action<GameLogReport> report,
-			IProcessStartTimeSource startTimes, Func<IntPtr, string, bool> showSystem, Action<IntPtr, IReadOnlyList<GameLogMarker>> showMarkers, Action<IntPtr, string> showIsk)
+			IProcessStartTimeSource startTimes, Func<IntPtr, string, bool> showSystem, Action<IntPtr, IReadOnlyList<GameLogMarker>> showMarkers, Action<IntPtr, string> showIsk,
+			Action<IntPtr, string, string> showDamage)
 		{
 			this._showMarkers = showMarkers;
 			this._showIsk = showIsk;
+			this._showDamage = showDamage;
 			this._sourceFor = sourceFor;
 			this._clock = clock;
 			this._runInBackground = runInBackground;
@@ -117,6 +122,7 @@ namespace EveOPreview.Services.Implementation
 				this._labels.Clear();
 				this.HandMarkers(new Dictionary<IntPtr, IReadOnlyList<GameLogMarker>>());
 				this.HandIsk(new Dictionary<IntPtr, string>());
+				this.HandDamage(new Dictionary<IntPtr, (string Incoming, string Outgoing)>());
 				this.Report(GameLogReport.NotReading);
 			}
 
@@ -147,7 +153,8 @@ namespace EveOPreview.Services.Implementation
 				return;
 			}
 
-			this._nextPollMs = nowMs + (long)(this._fast ? GameLogRunner.FastPollEvery : GameLogRunner.PollEvery).TotalMilliseconds;
+			// From the time it was due, so a timer tick a millisecond or two early doesn't double the gap
+			this._nextPollMs = GameLogRunner.NextDue(this._nextPollMs, nowMs, this._fast ? GameLogRunner.FastPollEvery : GameLogRunner.PollEvery);
 			if (list)
 			{
 				this._nextListMs = nowMs + (long)GameLogRunner.ListEvery.TotalMilliseconds;
@@ -156,10 +163,8 @@ namespace EveOPreview.Services.Implementation
 			bool withLocal = nowMs >= this._nextLocalMs;
 			if (withLocal)
 			{
-				// From the time it was due, so the fast polls' own pace doesn't stretch the Local files' second; one that fell far behind
-				// starts from now
-				long every = (long)GameLogRunner.PollEvery.TotalMilliseconds;
-				this._nextLocalMs = (nowMs - this._nextLocalMs >= every) ? nowMs + every : this._nextLocalMs + every;
+				// From the time it was due too, so the fast polls' own pace doesn't stretch the Local files' second
+				this._nextLocalMs = GameLogRunner.NextDue(this._nextLocalMs, nowMs, GameLogRunner.PollEvery);
 			}
 
 			this._reading = true;
@@ -168,6 +173,13 @@ namespace EveOPreview.Services.Implementation
 			int generation = this._generation;
 			IReadOnlyCollection<GameLogHubClient> clients = this.ClientsOf(windows());
 			this._runInBackground(() => this.Read(hub, generation, settings, clients, list, withLocal));
+		}
+
+		// One period after the time that was due; one that fell far behind starts from now
+		private static long NextDue(long dueMs, long nowMs, TimeSpan every)
+		{
+			long period = (long)every.TotalMilliseconds;
+			return (nowMs - dueMs >= period) ? nowMs + period : dueMs + period;
 		}
 
 		// On the UI thread: nothing is read from here on, and a read on its way is not reported. The next Tick that finds the settings on
@@ -195,6 +207,7 @@ namespace EveOPreview.Services.Implementation
 			this._labels.Forget(window);
 			this._withMarkers.Remove(window);
 			this._withIsk.Remove(window);
+			this._withDamage.Remove(window);
 		}
 
 		// The EVE clients among the windows. A window that has no character yet has an empty name: its start still counts for which files
@@ -223,6 +236,7 @@ namespace EveOPreview.Services.Implementation
 			Dictionary<IntPtr, string> systems = null;
 			Dictionary<IntPtr, IReadOnlyList<GameLogMarker>> markers = null;
 			Dictionary<IntPtr, string> isk = null;
+			Dictionary<IntPtr, (string Incoming, string Outgoing)> damage = null;
 			bool idle = false;
 			bool fast = (clients.Count > 0) && settings.AnyMarkerOn;
 			try
@@ -239,12 +253,13 @@ namespace EveOPreview.Services.Implementation
 				systems = clients.ToDictionary(client => client.Window, client => hub.SystemOf(client.Window));
 				markers = clients.ToDictionary(client => client.Window, client => hub.MarkersOf(client.Window));
 				isk = clients.ToDictionary(client => client.Window, client => GameLogIskText.Format(hub.IskOf(client.Window)));
+				damage = clients.ToDictionary(client => client.Window, client => hub.DamageOf(client.Window));
 				idle = hub.IsIdle();
 			}
 			finally
 			{
 				// Also after a failure the reader's own catches let through: the next read tries again
-				this._postToUi(() => this.ReadEnded(hub, generation, report, systems, markers, isk, idle, fast));
+				this._postToUi(() => this.ReadEnded(hub, generation, report, systems, markers, isk, damage, idle, fast));
 			}
 		}
 
@@ -341,8 +356,37 @@ namespace EveOPreview.Services.Implementation
 			}
 		}
 
+		// On the UI thread: each client's damage texts go to its preview when they changed; a client that had texts and has none now, or
+		// is no client any more, gets two empty ones
+		private void HandDamage(IReadOnlyDictionary<IntPtr, (string Incoming, string Outgoing)> texts)
+		{
+			foreach (KeyValuePair<IntPtr, (string Incoming, string Outgoing)> client in texts)
+			{
+				(string incoming, string outgoing) = client.Value;
+				if ((incoming.Length == 0) && (outgoing.Length == 0))
+				{
+					if (this._withDamage.Remove(client.Key))
+					{
+						this._showDamage(client.Key, string.Empty, string.Empty);
+					}
+				}
+				else if (!this._withDamage.TryGetValue(client.Key, out (string Incoming, string Outgoing) handed) || (handed != client.Value))
+				{
+					this._withDamage[client.Key] = client.Value;
+					this._showDamage(client.Key, incoming, outgoing);
+				}
+			}
+
+			foreach (IntPtr window in this._withDamage.Keys.Where(window => !texts.ContainsKey(window)).ToList())
+			{
+				this._withDamage.Remove(window);
+				this._showDamage(window, string.Empty, string.Empty);
+			}
+		}
+
 		private void ReadEnded(GameLogHub hub, int generation, GameLogReport report, IReadOnlyDictionary<IntPtr, string> systems,
-			IReadOnlyDictionary<IntPtr, IReadOnlyList<GameLogMarker>> markers, IReadOnlyDictionary<IntPtr, string> isk, bool idle, bool fast)
+			IReadOnlyDictionary<IntPtr, IReadOnlyList<GameLogMarker>> markers, IReadOnlyDictionary<IntPtr, string> isk,
+			IReadOnlyDictionary<IntPtr, (string Incoming, string Outgoing)> damage, bool idle, bool fast)
 		{
 			if (generation != this._generation)
 			{
@@ -372,6 +416,11 @@ namespace EveOPreview.Services.Implementation
 			if (isk != null)
 			{
 				this.HandIsk(isk);
+			}
+
+			if (damage != null)
+			{
+				this.HandDamage(damage);
 			}
 		}
 

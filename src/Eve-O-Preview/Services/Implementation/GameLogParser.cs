@@ -112,7 +112,7 @@ namespace EveOPreview.Services.Implementation
 				case GameLogLayout.TagQuestion:
 					return Make(GameLogLayout.FleetInvite, text, GameLogEventKind.InviteFleet, time, out result);
 				case GameLogLayout.TagCombat:
-					return TryIncomingHit(head.Groups["text"].Value, text, time, out result)
+					return TryHit(head.Groups["text"].Value, text, time, out result)
 						|| TryCombatStatus(head.Groups["text"].Value, text, time, out result);
 				case GameLogLayout.TagBounty:
 					Match bounty = GameLogLayout.Bounty.Match(text);
@@ -184,23 +184,30 @@ namespace EveOPreview.Services.Implementation
 			return true;
 		}
 
-		private static bool TryIncomingHit(string rawText, string text, DateTime time, out GameLogEvent result)
+		private static bool TryHit(string rawText, string text, DateTime time, out GameLogEvent result)
 		{
-			if (GameLogLayout.IncomingHit.IsMatch(text) && IsIncomingHitColour(rawText))
+			result = default;
+			Match hit = GameLogLayout.DamageHit.Match(text);
+			if (!hit.Success)
 			{
-				result = new GameLogEvent(GameLogEventKind.UnderFire, time, string.Empty);
-				return true;
+				return false;
 			}
 
-			result = default;
-			return false;
+			bool incoming = hit.Groups["direction"].ValueSpan.SequenceEqual("from");
+			if (!IsFirstColour(rawText, incoming ? GameLogLayout.IncomingHitColour : GameLogLayout.OutgoingHitColour))
+			{
+				return false;
+			}
+
+			int amount = int.Parse(hit.Groups["amount"].ValueSpan, NumberStyles.None, CultureInfo.InvariantCulture);
+			result = new GameLogEvent(incoming ? GameLogEventKind.UnderFire : GameLogEventKind.DamageDealt, time, string.Empty, GameLogEventDirection.None, amount);
+			return true;
 		}
 
-		private static bool IsIncomingHitColour(string rawText)
+		private static bool IsFirstColour(string rawText, string argb)
 		{
 			Match colour = GameLogLayout.FirstColour.Match(rawText);
-			return colour.Success
-				&& string.Equals(colour.Groups["argb"].Value, GameLogLayout.IncomingHitColour, StringComparison.OrdinalIgnoreCase);
+			return colour.Success && string.Equals(colour.Groups["argb"].Value, argb, StringComparison.OrdinalIgnoreCase);
 		}
 
 		private static bool Make(Regex pattern, string text, GameLogEventKind kind, DateTime time, out GameLogEvent result)

@@ -24,7 +24,7 @@ namespace EveOPreview.Services.Implementation
 	// name, as that is what a tail read is for.
 	//
 	// The caller decides when, on one thread of its own: this class is not thread-safe, and it starts nothing.
-	public sealed class GameLogHub
+	public sealed partial class GameLogHub
 	{
 		// Older than this when read: no marker (design 4)
 		public static readonly TimeSpan MaxLineAge = TimeSpan.FromSeconds(60);
@@ -95,6 +95,8 @@ namespace EveOPreview.Services.Implementation
 			public TimeSpan Life;
 			// Which firing this is (GameLogMarker.Serial): a kind read again is a new one
 			public long Serial;
+			// A fleet move's own line time, for a late bubble line of the same warp to take it back
+			public DateTime LineTime;
 		}
 
 		private sealed class ClientState
@@ -124,6 +126,9 @@ namespace EveOPreview.Services.Implementation
 
 			// Didn't warp: the line time of the newest one, for a follow line of the same fleet warp not to end it
 			public DateTime DidntWarpTime;
+
+			// The damage meters; null until damage is read with the meter on, and again once their window is empty
+			public ClientDamage Damage;
 
 			public string Name => this.Reader.Name;
 		}
@@ -174,6 +179,11 @@ namespace EveOPreview.Services.Implementation
 				if (!settings.IsOn(GameLogFeature.RattingIdle))
 				{
 					client.LastBountyMs = null;
+				}
+
+				if (!settings.IsOn(GameLogFeature.DamageMeter))
+				{
+					client.Damage = null;
 				}
 
 				if (!settings.AnyOn)
@@ -253,7 +263,7 @@ namespace EveOPreview.Services.Implementation
 		}
 
 		// True when no file is bound as of the last listing or binding and nothing on a preview is still running down: no marker with time
-		// left, no bounty tick waiting to become Ratting idle. A second's poll would then read nothing and hand over nothing, so the
+		// left, no bounty tick waiting to become Ratting idle, no damage left in a meter's window. A second's poll would then read nothing and hand over nothing, so the
 		// runner leaves the polls out until the next listing (design 1.5). A system name or an ISK total that stays on a preview needs no poll,
 		// and neither does an until-focus marker after FrontLife, the Life it has here: it ends on no clock of the hub's, and the preview
 		// ends it when its client is in front.
@@ -267,7 +277,8 @@ namespace EveOPreview.Services.Implementation
 			long nowMs = this._clock.Milliseconds;
 			foreach (ClientState client in this._clients)
 			{
-				if (client.LastBountyMs.HasValue || client.Markers.Values.Any(marker => marker.Life.TotalMilliseconds - (nowMs - marker.ReadAtMs) > 0))
+				if (client.LastBountyMs.HasValue || (client.Damage?.IsActive(nowMs) == true)
+					|| client.Markers.Values.Any(marker => marker.Life.TotalMilliseconds - (nowMs - marker.ReadAtMs) > 0))
 				{
 					return false;
 				}
@@ -409,8 +420,8 @@ namespace EveOPreview.Services.Implementation
 			}
 		}
 
-		// A bounty tick line counts for the three tick boxes that are made from it, and a decloak line for the Decloak marker's and the
-		// Decloak effect's
+		// A bounty tick line counts for the three tick boxes that are made from it, a decloak line for the Decloak marker's and the
+		// Decloak effect's, and an incoming hit for Under fire and the damage meter
 		private void CountMatch(GameLogEvent line)
 		{
 			GameLogFeature? feature = GameLogHub.FeatureOf(line);
@@ -425,6 +436,10 @@ namespace EveOPreview.Services.Implementation
 				else if (line.Kind == GameLogEventKind.Decloaked)
 				{
 					this.Count(GameLogFeature.DecloakEffect);
+				}
+				else if ((line.Kind == GameLogEventKind.UnderFire) && (line.Amount > 0))
+				{
+					this.Count(GameLogFeature.DamageMeter);
 				}
 			}
 		}
@@ -474,6 +489,8 @@ namespace EveOPreview.Services.Implementation
 					return GameLogFeature.UnderFire;
 				case GameLogEventKind.BountyTick:
 					return GameLogFeature.BountyTicks;
+				case GameLogEventKind.DamageDealt:
+					return GameLogFeature.DamageMeter;
 				case GameLogEventKind.Aggression:
 					return GameLogFeature.Aggression;
 				default:
@@ -497,6 +514,9 @@ namespace EveOPreview.Services.Implementation
 				{
 					client.Markers.Remove(kind);
 				}
+
+				// No fight goes on across a jump
+				client.Damage = null;
 			}
 
 			client.LogSystem = line.Detail;
@@ -529,6 +549,10 @@ namespace EveOPreview.Services.Implementation
 					break;
 				case GameLogEventKind.UnderFire:
 					this.Show(client, GameLogMarkerKind.UnderFire);
+					this.TakeDamage(client, line, true);
+					break;
+				case GameLogEventKind.DamageDealt:
+					this.TakeDamage(client, line, false);
 					break;
 				case GameLogEventKind.BountyTick:
 					this.Show(client, GameLogMarkerKind.BountyTicks);
@@ -548,17 +572,25 @@ namespace EveOPreview.Services.Implementation
 					break;
 				case GameLogEventKind.DidntWarp:
 					client.DidntWarpTime = line.Time;
+					// The bubble line may come a poll after its fleet warp was shown: the character did not warp
+					GameLogHub.EndFleetMoveOf(client, GameLogMarkerKind.FleetWarp, line.Time);
+					GameLogHub.EndFleetMoveOf(client, GameLogMarkerKind.FleetRegroup, line.Time);
 					this.Show(client, GameLogMarkerKind.DidntWarp);
 					break;
 				case GameLogEventKind.FleetWarpFollow:
 				case GameLogEventKind.FleetRegroup:
-					// A fleet warp that no bubble line came with (GameLogWarpPairing lets only those through): the character did warp, and
-					// its fleet move shows. A second line of the very warp that was held (a regroup line beside a follow line) is no later
-					// warp: it ends nothing and shows nothing
+					// A fleet warp that no bubble line has come with (GameLogWarpPairing): the character did warp, and its fleet move shows. A
+					// second line of the very warp that was held (a regroup line beside a follow line) is no later warp: it ends nothing and
+					// shows nothing
 					if ((line.Time - client.DidntWarpTime) > GameLogWarpPairing.LineWindow)
 					{
 						client.Markers.Remove(GameLogMarkerKind.DidntWarp);
-						this.Show(client, (line.Kind == GameLogEventKind.FleetWarpFollow) ? GameLogMarkerKind.FleetWarp : GameLogMarkerKind.FleetRegroup);
+						GameLogMarkerKind move = (line.Kind == GameLogEventKind.FleetWarpFollow) ? GameLogMarkerKind.FleetWarp : GameLogMarkerKind.FleetRegroup;
+						this.Show(client, move);
+						if (client.Markers.TryGetValue(move, out ActiveMarker shown))
+						{
+							shown.LineTime = line.Time;
+						}
 					}
 
 					break;
@@ -576,6 +608,15 @@ namespace EveOPreview.Services.Implementation
 					}
 
 					break;
+			}
+		}
+
+		// Only the fleet move of the warp the bubble line belongs to; an older warp's marker stays
+		private static void EndFleetMoveOf(ClientState client, GameLogMarkerKind kind, DateTime didntWarp)
+		{
+			if (client.Markers.TryGetValue(kind, out ActiveMarker shown) && ((didntWarp - shown.LineTime).Duration() <= GameLogWarpPairing.LineWindow))
+			{
+				client.Markers.Remove(kind);
 			}
 		}
 

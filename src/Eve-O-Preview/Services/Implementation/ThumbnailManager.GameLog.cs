@@ -41,7 +41,8 @@ namespace EveOPreview.Services
 				preview => (preview is IThumbnailView view) && this.IsOtherProgramWindow(view), ThumbnailManager.CharacterOfTitle);
 			this._gameLog ??= new GameLogRunner(folder => new GameLogReader(folder), this._clock, work => this._platform.Run(work),
 				action => this._platform.Post(action), report => this._mediator.Publish(new GameLogReportUpdated(report)).GetAwaiter().GetResult(),
-				this._platform.ProcessStartTimes, this._gameLogViews.ShowSystem, this._gameLogViews.ShowMarkers, this._gameLogViews.ShowIsk);
+				this._platform.ProcessStartTimes, this._gameLogViews.ShowSystem, this._gameLogViews.ShowMarkers, this._gameLogViews.ShowIsk,
+				this._gameLogViews.ShowDamage);
 			if ((this._gameLogLogsFolder == null) || (this._configuration.GameLogFolder != this._gameLogFolderSetting))
 			{
 				this._gameLogFolderSetting = this._configuration.GameLogFolder;
