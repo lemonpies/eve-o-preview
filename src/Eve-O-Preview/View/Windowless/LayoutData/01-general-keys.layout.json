@@ -2,7 +2,7 @@
  "format": 1,
  "page": "01-general-keys",
  "source": "01-general-redesign.html",
- "sha256": "a64b569138fef815ba2eb46ff5404f77808488f1cc7e7cef9b50977c930b7d14",
+ "sha256": "245a7255811a75601235e8563ce59b357df966cf308b96518319489bbe0c2c33",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -13,7 +13,7 @@
    "probe": [94, 112],
    "caption": "Dark",
    "from": "01-general-redesign.html .mswin#2",
-   "fromSha256": "a64b569138fef815ba2eb46ff5404f77808488f1cc7e7cef9b50977c930b7d14",
+   "fromSha256": "245a7255811a75601235e8563ce59b357df966cf308b96518319489bbe0c2c33",
    "root": {
     "name": "mswin",
     "id": "mswin",
@@ -100,7 +100,7 @@
         "id": "ms-title:71543dd264",
         "kind": "Label",
         "layout": "text",
-        "box": [32, 9.78, 139.36, 13.42],
+        "box": [32, 9.78, 142.84, 13.42],
         "pw": [0, 0.0, 0.0, 0.0],
         "ph": [0, 0.0, 0.0, 0.0],
         "row": ".ms-title",
@@ -116,9 +116,9 @@
          "role": "BodyBold",
          "lineHeight": 13.42,
          "lines": [
-          [32, 9.78, 171.36, 22.78]
+          [32, 7.78, 174.84, 23.78]
          ],
-         "maxContent": 139.36,
+         "maxContent": 142.84,
          "ellipsis": false,
          "whiteSpace": "nowrap",
          "align": "start",
@@ -146,8 +146,8 @@
          "mode": "line",
          "font": {
           "px": 11.67,
-          "weight": 700,
-          "family": "Microsoft Sans Serif"
+          "weight": 600,
+          "family": "Segoe UI"
          },
          "locale": "Windowless.t.71543dd264",
          "anchor": "left"
@@ -159,7 +159,7 @@
         "id": "ms-sp",
         "kind": "Box",
         "layout": "leaf",
-        "box": [178.36, 16.5, 197.64, 0],
+        "box": [181.84, 16.5, 194.16, 0],
         "pw": [0.0, 0.0, 94.0, 0],
         "ph": [0.0, 0.0, 0.0, 0],
         "row": ".ms-sp",
@@ -309,7 +309,7 @@
             "id": "span#0",
             "kind": "Label",
             "layout": "text",
-            "box": [22, 48.78, 55.27, 13.42],
+            "box": [22, 48.78, 60.94, 13.42],
             "pw": [0, 0.0, 0.0, 0.0],
             "ph": [0, 0.0, 0.0, 0.0],
             "tokens": {
@@ -323,9 +323,9 @@
              "role": "BodyBold",
              "lineHeight": 13.42,
              "lines": [
-              [22, 48.78, 77.27, 61.78]
+              [22, 46.78, 82.94, 62.78]
              ],
-             "maxContent": 55.27,
+             "maxContent": 60.94,
              "ellipsis": false,
              "whiteSpace": "normal",
              "align": "start",
@@ -336,8 +336,8 @@
              "sampleBy": "key",
              "font": {
               "px": 11.67,
-              "weight": 700,
-              "family": "Microsoft Sans Serif"
+              "weight": 600,
+              "family": "Segoe UI"
              },
              "anchor": "left"
             },
@@ -371,7 +371,7 @@
             "id": "span#1",
             "kind": "Label",
             "layout": "text",
-            "box": [22, 72.78, 70.95, 13.42],
+            "box": [22, 72.78, 71.78, 13.42],
             "pw": [0, 0.0, 0.0, 0.0],
             "ph": [0, 0.0, 0.0, 0.0],
             "tokens": {
@@ -385,9 +385,9 @@
              "role": "Body",
              "lineHeight": 13.42,
              "lines": [
-              [22, 72.78, 92.95, 85.78]
+              [22, 70.78, 93.78, 86.78]
              ],
-             "maxContent": 70.95,
+             "maxContent": 71.78,
              "ellipsis": false,
              "whiteSpace": "normal",
              "align": "start",
@@ -399,7 +399,7 @@
              "font": {
               "px": 11.67,
               "weight": 400,
-              "family": "Microsoft Sans Serif"
+              "family": "Segoe UI"
              },
              "anchor": "left"
             },
@@ -451,7 +451,7 @@
             "id": "svg#1",
             "kind": "Icon",
             "layout": "icon",
-            "box": [46.36, 168, 12, 12],
+            "box": [46.41, 168, 12, 12],
             "pw": [0.0, 0, 0, 0],
             "ph": [0.0, 0, 0, 0],
             "specW": "12px",
@@ -468,7 +468,7 @@
             "id": "span:060b99dc7c",
             "kind": "Label",
             "layout": "text",
-            "box": [63.36, 167.28, 80.28, 13.42],
+            "box": [63.41, 167.28, 80.17, 13.42],
             "pw": [0.0, 0.0, 0.0, 0.0],
             "ph": [0.0, 0.0, 0.0, 0.0],
             "tokens": {
@@ -483,9 +483,9 @@
              "role": "Body",
              "lineHeight": 13.42,
              "lines": [
-              [63.36, 167.28, 143.64, 180.28]
+              [63.41, 165.28, 143.58, 181.28]
              ],
-             "maxContent": 80.28,
+             "maxContent": 80.17,
              "ellipsis": false,
              "whiteSpace": "nowrap",
              "align": "start",
@@ -495,7 +495,7 @@
              "font": {
               "px": 11.67,
               "weight": 400,
-              "family": "Microsoft Sans Serif"
+              "family": "Segoe UI"
              },
              "locale": "Windowless.t.060b99dc7c",
              "anchor": "centre"
@@ -509,7 +509,7 @@
           "id": "btn.pri:61cc55aa04",
           "kind": "Button",
           "layout": "text",
-          "box": [185, 163, 40.77, 22],
+          "box": [185, 163, 41.28, 22],
           "pw": [0, 0, 0.0, 0],
           "ph": [0, 0, 0.0, 0],
           "row": ".btn.pri",
@@ -536,9 +536,9 @@
            "role": "Body",
            "lineHeight": 13.42,
            "lines": [
-            [195, 167.28, 215.77, 180.28]
+            [195, 165.28, 216.28, 181.28]
            ],
-           "maxContent": 40.77,
+           "maxContent": 41.28,
            "ellipsis": false,
            "whiteSpace": "nowrap",
            "align": "start",
@@ -548,7 +548,7 @@
            "font": {
             "px": 11.67,
             "weight": 400,
-            "family": "Microsoft Sans Serif"
+            "family": "Segoe UI"
            },
            "locale": "Windowless.t.61cc55aa04",
            "anchor": "left"
@@ -560,7 +560,7 @@
           "id": "btn:a7cf7b25a7",
           "kind": "Button",
           "layout": "text",
-          "box": [231.77, 163, 62.89, 22],
+          "box": [232.28, 163, 60.2, 22],
           "pw": [0.0, 0, 0.0, 0],
           "ph": [0.0, 0, 0.0, 0],
           "style": "Normal",
@@ -587,9 +587,9 @@
            "role": "Body",
            "lineHeight": 13.42,
            "lines": [
-            [241.77, 167.28, 284.66, 180.28]
+            [242.28, 165.28, 282.48, 181.28]
            ],
-           "maxContent": 62.89,
+           "maxContent": 60.2,
            "ellipsis": false,
            "whiteSpace": "nowrap",
            "align": "start",
@@ -599,7 +599,7 @@
            "font": {
             "px": 11.67,
             "weight": 400,
-            "family": "Microsoft Sans Serif"
+            "family": "Segoe UI"
            },
            "locale": "Windowless.t.a7cf7b25a7",
            "anchor": "left"
@@ -611,7 +611,7 @@
           "id": "btn:e963907dac",
           "kind": "Button",
           "layout": "text",
-          "box": [300.66, 163, 63.47, 22],
+          "box": [298.48, 163, 61.67, 22],
           "pw": [0.0, 0, 0.0, 0],
           "ph": [0.0, 0, 0.0, 0],
           "row": ".btn",
@@ -638,9 +638,9 @@
            "role": "Body",
            "lineHeight": 13.42,
            "lines": [
-            [310.66, 167.28, 354.13, 180.28]
+            [308.48, 165.28, 350.16, 181.28]
            ],
-           "maxContent": 63.47,
+           "maxContent": 61.67,
            "ellipsis": false,
            "whiteSpace": "nowrap",
            "align": "start",
@@ -650,7 +650,7 @@
            "font": {
             "px": 11.67,
             "weight": 400,
-            "family": "Microsoft Sans Serif"
+            "family": "Segoe UI"
            },
            "locale": "Windowless.t.e963907dac",
            "anchor": "left"
@@ -679,10 +679,10 @@
          "role": "Small",
          "lineHeight": 13.87,
          "lines": [
-          [11, 193, 402.95, 205],
-          [11, 206.86, 68.33, 218.86]
+          [11, 192, 401.97, 207],
+          [11, 205.86, 68.22, 220.86]
          ],
-         "maxContent": 452.11,
+         "maxContent": 451.11,
          "ellipsis": false,
          "whiteSpace": "normal",
          "align": "start",
@@ -692,7 +692,7 @@
          "font": {
           "px": 10.67,
           "weight": 400,
-          "family": "Microsoft Sans Serif"
+          "family": "Segoe UI"
          },
          "locale": "Windowless.t.e5f7dcbc27",
          "anchor": "left"
@@ -754,9 +754,9 @@
          "role": "Body",
          "lineHeight": 13.42,
          "lines": [
-          [360.56, 241.5, 377.44, 254.5]
+          [361.2, 239.5, 376.78, 255.5]
          ],
-         "maxContent": 36.88,
+         "maxContent": 35.58,
          "ellipsis": false,
          "whiteSpace": "nowrap",
          "align": "start",
@@ -766,7 +766,7 @@
          "font": {
           "px": 11.67,
           "weight": 400,
-          "family": "Microsoft Sans Serif"
+          "family": "Segoe UI"
          },
          "locale": "Windowless.t.9ce3bd4224",
          "anchor": "centre"
