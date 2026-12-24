@@ -4,7 +4,7 @@ using System.Text.RegularExpressions;
 namespace EveOPreview.Services.Implementation
 {
 	// THE LINE SHAPES AND THE VALUES OF THE STATUS EFFECTS (status-effects design, sections 1 to 3), the same rules as the rest of
-	// GameLogLayout: English only, every pattern anchored at both ends with a match timeout, names matched and never read out, and
+	// GameLogLayout: English (the other languages are in GameLogLayout.Localized.cs), every pattern anchored at both ends with a match timeout, names matched and never read out, and
 	// built when EVE-O is built. The colours, the bleed numbers' defaults (ThumbnailLimits) and the lives the hub's: set here once.
 	public static partial class GameLogLayout
 	{

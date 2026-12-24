@@ -19,7 +19,8 @@ namespace EveOPreview.Services
 		UnderFire,
 		BountyTick,
 		Aggression,
-		// "Loading the ...": no marker of its own. GameLogReloadFilter uses it and it goes no further; Detail is the text behind "Loading the"
+		// "Loading the ...": no marker of its own. GameLogReloadFilter uses it and it goes no further; Detail is the text behind "Loading the",
+		// or the whole line of a client in another language
 		ModuleLoading,
 		// "Warp scramble attempt from ... to you!" and the same for a disruption: Incoming, no Detail
 		WarpScramble,

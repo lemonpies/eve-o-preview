@@ -3,9 +3,8 @@ using System.Text.RegularExpressions;
 namespace EveOPreview.Services.Implementation
 {
 	// EVERYTHING THE GAME LOG PARSER ASSUMES ABOUT THE TEXT OF EVE'S LOG LINES IS IN THIS CLASS (game-log design, sections 2 and 3).
-	//
-	// The patterns are English only. In a client of another language they don't match, and the safe outcome is no event. A
-	// pattern set for another language is added here, without a change to the parser or the reader.
+	// The patterns are English. The texts of a client in another language are in GameLogLayout.Localized.cs and are tried behind
+	// them. A line that is neither is no event, the safe outcome.
 	//
 	// Line shape: "[ yyyy.MM.dd HH:mm:ss ] (tag) text", the text with markup tags (<b>, <color=...>, <localized ...>) that the
 	// parser removes before it matches. The Local chat log has "[ yyyy.MM.dd HH:mm:ss ] Speaker > text" and only the speaker
@@ -62,6 +61,9 @@ namespace EveOPreview.Services.Implementation
 
 		[GeneratedRegex(@"^\s*-{10,}\s*$", RegexOptions.CultureInvariant, MatchTimeoutMilliseconds)]
 		private static partial Regex HeaderRulePattern();
+
+		// The most characters of a Listener, as in the pattern below
+		public const int MaxListenerLength = 100;
 
 		public static readonly Regex HeaderListener = GameLogLayout.HeaderListenerPattern();
 
