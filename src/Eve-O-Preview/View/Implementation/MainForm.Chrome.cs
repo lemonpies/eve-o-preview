@@ -116,7 +116,7 @@ namespace EveOPreview.View
 		private void SetSystemBorder()
 		{
 			Windowless.Canvas canvas = this._shellCanvas;
-			int colour = canvas.SystemRoundsCorners ? ColorTranslator.ToWin32(canvas.Palette[canvas.Background]) : DWMWA_COLOR_NONE;
+			int colour = canvas.SystemRoundsCorners ? Windowless.DialogWindow.ColorRef(canvas.Palette[canvas.Background]) : DWMWA_COLOR_NONE;
 			this.SetOwnWindowDwmAttribute(this.Handle, DWMWA_BORDER_COLOR, colour);
 		}
 

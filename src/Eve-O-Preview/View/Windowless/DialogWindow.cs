@@ -589,7 +589,13 @@ namespace EveOPreview.View.Windowless
 		private void SetSystemBorder()
 		{
 			this.SetOwnWindowAttribute(DwmNativeMethods.DWMWA_BORDER_COLOR,
-				this._canvas.SystemRoundsCorners ? ColorTranslator.ToWin32(this._canvas.Palette[this._canvas.Background]) : DwmNativeMethods.DWMWA_COLOR_NONE);
+				this._canvas.SystemRoundsCorners ? DialogWindow.ColorRef(this._canvas.Palette[this._canvas.Background]) : DwmNativeMethods.DWMWA_COLOR_NONE);
+		}
+
+		/// <summary>A colour as the COLORREF (0x00BBGGRR) DWMWA_BORDER_COLOR takes.</summary>
+		internal static int ColorRef(Color c)
+		{
+			return c.R | (c.G << 8) | (c.B << 16);
 		}
 
 		// The theme changed, or a hosted view has another border: the border DWM draws takes the new colour
