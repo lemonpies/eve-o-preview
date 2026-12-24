@@ -23,6 +23,10 @@ namespace EveOPreview.Services
 		// The hub's list, most urgent first; an empty list takes everything off (design 4)
 		void ShowMarkers(IReadOnlyList<GameLogMarker> markers);
 
+		// The markers that wait for their client to be looked at: is it now? Asked at each refresh of the manager's, as a hidden preview is
+		// refreshed no other way
+		void KeepFocusMarkers();
+
 		// The ISK counter's text (bottom left, moved if a label is there); empty takes it off
 		void ShowIsk(string text);
 

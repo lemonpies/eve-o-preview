@@ -135,6 +135,7 @@ namespace EveOPreview.Services
 				IThumbnailView view = entry.Value;
 				// update ZoomAnchor regardless
 				view.ClientZoomAnchor = this._configuration.GetZoomAnchor(view.Title, this._configuration.ThumbnailZoomAnchor);
+				(view as IGameLogPreview)?.KeepFocusMarkers();
 
 				bool isDisabled = this._configuration.IsThumbnailDisabled(view.Title);
 

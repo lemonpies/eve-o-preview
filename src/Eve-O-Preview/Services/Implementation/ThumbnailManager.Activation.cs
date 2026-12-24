@@ -496,8 +496,8 @@ namespace EveOPreview.Services
 			// on "is the foreground" in MinimizeRequiredClients: the client just left can still be the foreground while this
 			// switch's activation is on its way
 			this.GetClientByPointer(foregroundClientHandle)?.SetToMinimize(false);
-			// A preview hidden while its client is in front gets no refresh then, and a refresh is what ends the markers that stay
-			// until their client is looked at: this one does
+			// A preview hidden while its client is in front gets no refresh then. The markers that stay until their client is looked at end with
+			// this one, or, while the client has not taken the foreground yet, at the thumbnail refresh (IGameLogPreview.KeepFocusMarkers)
 			if (this._configuration.HideActiveClientThumbnail || this._hideAllPreviews)
 			{
 				this.GetClientByPointer(foregroundClientHandle)?.Refresh(false);

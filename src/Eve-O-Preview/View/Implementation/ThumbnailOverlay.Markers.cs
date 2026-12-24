@@ -91,7 +91,7 @@ namespace EveOPreview.View
 			{
 				this.Kind = kind;
 				this.Life = life;
-				// DateTime.MinValue so TopBleedSlot (slot.End <= now) never treats an ending icon as an active bleed,
+				// DateTime.MinValue so LiveBleedSlot (slot.End <= now) never treats an ending icon as an active bleed,
 				// even if the clock steps backward
 				this.End = DateTime.MinValue;
 				this.IsEnding = ending;
@@ -150,7 +150,7 @@ namespace EveOPreview.View
 		}
 
 		// The hub's list, most urgent first. A marker with no time left is not shown; an icon-row symbol that leaves the list
-		// enters the ending state (its kind's linger, then its fade) at its current row position while bleed-only markers end at once.
+		// enters the ending state (its kind's linger, then its fade) at its current row position while a bleed ends by its kind (EndBleed).
 		// The call paints again only when the list changed (a kind came, ended, went, a timer was restarted, or the style differs)
 		public void SetMarkers(IReadOnlyList<GameLogMarker> markers, MarkerStyle style)
 		{
@@ -245,8 +245,10 @@ namespace EveOPreview.View
 			slots.AddRange(mergedIcons);
 
 			bool changed = !ThumbnailOverlay.SameMarkers(this._markerSlots, slots) || ((slots.Count > 0) && !style.Equals(this._markerStyle));
+			MarkerSlot? bleed = this.LiveBleedSlot(DateTime.MinValue);
 			this._markerStyle = style;
 			this.TakeSlots(slots.ToArray());
+			this.EndBleed(bleed, now);
 
 			this.UpdateMarkerFadeSubscription();
 			if (changed)
@@ -274,6 +276,7 @@ namespace EveOPreview.View
 		{
 			this._handedMarkers = new GameLogMarker[0];
 			bool hadAnything = this._markerSlots.Length > 0;
+			this._endingBleed = null;
 			this.TakeSlots(new MarkerSlot[0]);
 			this.UpdateMarkerFadeSubscription();
 			if (hadAnything)
@@ -297,15 +300,16 @@ namespace EveOPreview.View
 				}
 			}
 
-			// No icon, no clock to read: this runs at every refresh of every preview
+			// No icon and no ending bleed, no clock to read: this runs at every refresh of every preview
 			MarkerSlot[] slots = this._markerSlots;
-			if (slots.Length == 0)
+			if ((slots.Length == 0) && !this._endingBleed.HasValue)
 			{
 				this.UpdateMarkerFadeSubscription();
 				return;
 			}
 
 			DateTime now = this.Clock();
+			this.DropEndedBleed(now);
 			bool changed = false;
 
 			List<MarkerSlot> left = null;
@@ -355,7 +359,9 @@ namespace EveOPreview.View
 			{
 				if (left != null)
 				{
+					MarkerSlot? bleed = this.LiveBleedSlot(DateTime.MinValue);
 					this.TakeSlots(left.ToArray());
+					this.EndBleed(bleed, now);
 				}
 
 				this.PaintVersion++;

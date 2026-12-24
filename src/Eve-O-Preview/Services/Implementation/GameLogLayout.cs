@@ -45,6 +45,17 @@ namespace EveOPreview.Services.Implementation
 		[GeneratedRegex(@"^Local_\d{8}_\d{6}(?:_\d{1,20})?\.txt$", RegexOptions.CultureInvariant, MatchTimeoutMilliseconds)]
 		private static partial Regex LocalFileNamePattern();
 
+		// <date>_<time>_<character id>.txt is a character's game log. <date>_<time>.txt is one EVE writes for a client with no character: at the
+		// login screen, and once its connection is lost (GameLogReader.Unnamed.cs). The time is when the session began, in EVE's time (UTC), to
+		// the second
+		public static readonly Regex GamelogFileName = GameLogLayout.GamelogFileNamePattern();
+
+		[GeneratedRegex(@"^(?<second>\d{8}_\d{6})(?<character>_\d{1,20})?\.txt$", RegexOptions.CultureInvariant, MatchTimeoutMilliseconds)]
+		private static partial Regex GamelogFileNamePattern();
+
+		// The <date>_<time> of those names
+		public const string FileSecondFormat = "yyyyMMdd_HHmmss";
+
 		// The header of a log file (design 1.3): a rule of dashes, the lines below, a rule of dashes. Chat logs pad the value and
 		// write "Session started", Gamelogs "Session Started".
 		public static readonly Regex HeaderRule = GameLogLayout.HeaderRulePattern();
@@ -103,9 +114,13 @@ namespace EveOPreview.Services.Implementation
 		[GeneratedRegex(@"^Channel changed to Local : (?<system>" + Name + @")$", RegexOptions.CultureInvariant, MatchTimeoutMilliseconds)]
 		private static partial Regex LocalChannelPattern();
 
+		// A lost connection gives the network line, the transport line, or both in either order and up to minutes apart. The network line
+		// ("... and the EVE Online server has been interrupted. <br> ", its markup and white space gone before the match; "the EVE server" in an
+		// older client) goes on over lines with no time of their own (GameLogRead.ContinuationLines)
 		public static readonly Regex Disconnect = GameLogLayout.DisconnectPattern();
 
-		[GeneratedRegex(@"^Network communication between your computer and the EVE server has been interrupted\.?$", RegexOptions.CultureInvariant,
+		[GeneratedRegex(@"^(?:Network communication between your computer and the EVE (?:Online )?server has been interrupted"
+			+ @"|The transport has not yet been connected, or authentication was not successful)\.?$", RegexOptions.CultureInvariant,
 			MatchTimeoutMilliseconds)]
 		private static partial Regex DisconnectPattern();
 

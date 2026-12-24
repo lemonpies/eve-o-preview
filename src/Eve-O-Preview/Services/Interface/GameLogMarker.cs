@@ -108,8 +108,9 @@ namespace EveOPreview.Services
 	}
 
 	// The preview's half of the until-focus rule: which of the hub's UntilFocus markers show now, by whether the client is in front. The
-	// hub keeps no word of switching; the preview knows the front client (IThumbnailManager.GetActiveClient) and is asked at every
-	// refresh, so a marker goes the moment its client comes to the front and not at the hub's next read. Each firing (Serial) goes
+	// hub keeps no word of switching; the preview knows whether its client's window has the foreground (ThumbnailView.IsFrontClient; the
+	// client used last has not while a browser is in front) and is asked at every refresh, so a marker goes the moment its client comes to
+	// the front and not at the hub's next read. Each firing (Serial) goes
 	// through three phases: Waiting: it fired while the client was in the back. It has no end of its own and ends when the client is in
 	// front. InFront: it fired while the client was in front. It shows GameLogHub.FrontLife, counted from when the preview first saw it.
 	// If the client goes to the back inside that time the marker is Waiting again: from then on it is news nobody has read. Done: looked

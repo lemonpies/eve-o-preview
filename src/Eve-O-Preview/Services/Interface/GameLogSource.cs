@@ -38,8 +38,11 @@ namespace EveOPreview.Services
 	}
 
 	// What one bound file got in one poll. Character is the client's Name, as it was given. NewLines counts the new whole lines
-	// whatever they are (any new line ends Disconnected, design 4), and in a Local file EVE System's only: what players type is
+	// whatever they are (a new line ends Disconnected, design 4), and in a Local file EVE System's only: what players type is
 	// not used, not even as a count (design 1.6). A tail read is no new line: it gives its system name with NewLines 0.
+	// ContinuationLines counts those of NewLines that have no time of their own: a blank line, or one that goes on with the message of
+	// the line before it, as a lost connection's lines do. Such a line ends nothing. A new file's header lines are not among them.
+	// A file with no character gives a read for each client that shares it, with its lost connections and no other line, counted or not.
 	public sealed class GameLogRead
 	{
 		public GameLogRead(string character)
@@ -50,6 +53,8 @@ namespace EveOPreview.Services
 		public string Character { get; }
 
 		public int NewLines { get; set; }
+
+		public int ContinuationLines { get; set; }
 
 		public List<GameLogEvent> Events { get; } = new List<GameLogEvent>();
 	}
@@ -67,6 +72,8 @@ namespace EveOPreview.Services
 		public int HeaderIncomplete { get; set; }
 		public int NoClientYet { get; set; }
 		public int NoListener { get; set; }
+		// Those of NoListener that are read for an open client's lost connection
+		public int Shared { get; set; }
 		public int Old { get; set; }
 		// A folder or a header that could not be read in this listing; tried again at the next
 		public int Unreadable { get; set; }

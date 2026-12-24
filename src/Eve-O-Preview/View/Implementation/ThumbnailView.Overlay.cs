@@ -51,8 +51,10 @@ namespace EveOPreview.View
 			this._followedClientSize = null;
 		}
 
-		// The client in front, as the manager has it (a view without a manager is never in front)
-		private bool IsFrontClient => this._thumbnailManager?.GetActiveClient()?.Id == this.Id;
+		// The manager's client in front (a view without a manager is never in front), and only while its window is up and has the foreground:
+		// behind another program, one of EVE-O's own windows or the desktop the manager still names the client used last, and nobody looks at it
+		private bool IsFrontClient => (this._thumbnailManager?.GetActiveClient()?.Id == this.Id)
+			&& (this.WindowManager.GetForegroundWindowHandle() == this.Id) && !this.WindowManager.IsWindowMinimized(this.Id);
 
 		public void ClearBorder()
 		{
@@ -255,7 +257,7 @@ namespace EveOPreview.View
 		// Test seam: how often RefreshOverlay asked the overlay to paint again
 		internal int OverlayRepaintCount { get; private set; }
 
-		// The four until-focus markers (GameLogMarker.UntilFocus) end here and not in the hub, as only the preview asks which client is in
+		// The until-focus markers (GameLogMarker.UntilFocus) end here and not in the hub, as only the preview asks which client is in
 		// front: the hub's list goes through GameLogFocusMarkers on its way to the overlay, and Refresh asks it again (KeepFocusMarkers)
 		private GameLogFocusMarkers _focusMarkers;
 
@@ -492,6 +494,11 @@ namespace EveOPreview.View
 		void IGameLogPreview.ShowMarkers(IReadOnlyList<GameLogMarker> markers)
 		{
 			this.SetMarkers(markers);
+		}
+
+		void IGameLogPreview.KeepFocusMarkers()
+		{
+			this.KeepFocusMarkers();
 		}
 
 		void IGameLogPreview.ShowIsk(string text)

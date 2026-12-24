@@ -137,6 +137,7 @@ namespace EveOPreview.View
 				);
 			// Created in the same band as its preview, so it's above it until SetTopMost moves both
 			this._overlay.IsTopMost = this._windowTopMost;
+			this._overlay.BleedFaded = this.FadeGlow;
 
 			SetPreventPreviews();
 			this._overlay.EnableFakePreview(this._preventPreviews.Value, SystemColors.Control);

@@ -36,7 +36,8 @@ namespace EveOPreview.View
 			}
 
 			this._statusEvents = on;
-			// the game log's markers join the row or leave it at once, with no linger (the cycle group mark stays)
+			// the game log's markers join the row or leave it at once, with no linger (the cycle group mark stays), and so does an ending bleed
+			this._endingBleed = null;
 			this.TakeSlots(new MarkerSlot[0]);
 			this.SetMarkersAgain(this._markerStyle);
 			this.PaintVersion++;
