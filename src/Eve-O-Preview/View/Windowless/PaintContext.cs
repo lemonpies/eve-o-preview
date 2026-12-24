@@ -331,8 +331,8 @@ namespace EveOPreview.View.Windowless
 		}
 
 		/// <summary>
-		/// A symbol glyph (a check box's tick "✓") centred in a logical rectangle, at a px size with the CSS line height 1. The mock-ups' font has
-		/// no such glyph, and the browser draws it in Segoe UI Symbol, so the engine does too
+		/// A symbol glyph in Segoe UI Symbol (a check box's tick "✓", a number box's "▲" and "▼") centred in a logical rectangle, at a px size
+		/// with the CSS line height 1. The mock-ups' font has no "✓", and the browser draws it in Segoe UI Symbol, so the engine does too
 		/// </summary>
 		public void Glyph(string glyph, float sizePx, bool bold, Ink color, RectangleF logical)
 		{
