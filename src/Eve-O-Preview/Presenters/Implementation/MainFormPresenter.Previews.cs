@@ -27,7 +27,6 @@ namespace EveOPreview.Presenters
 			this.View.EnableThumbnailZoom = this._configuration.ThumbnailZoomEnabled;
 			this.View.ThumbnailZoomFactor = this._configuration.ThumbnailZoomFactor;
 			this.View.ThumbnailZoomAnchor = ViewZoomAnchorConverter.Convert(this._configuration.ThumbnailZoomAnchor);
-			this.View.ShowThumbnailFrames = this._configuration.ShowThumbnailFrames;
 			this.View.LockThumbnailSizeRatio = this._configuration.LockThumbnailSizeRatio;
 			this.View.ThumbnailRefreshPeriod = this._configuration.ThumbnailRefreshPeriod;
 			this.View.ThumbnailResizeTimeoutPeriod = this._configuration.ThumbnailResizeTimeoutPeriod;

@@ -84,9 +84,9 @@ namespace EveOPreview.Configuration.Implementation
 		#region Enum Fallbacks
 		public const CaptionBarStyle CaptionOnClientsStyleDefault = CaptionBarStyle.DoNothing;
 		public const AnimationStyle WindowsAnimationStyleDefault = AnimationStyle.OriginalAnimation;
-		// A solid line by default (was dash-dot-dot); a saved profile always holds its own style and keeps it (a style of earlier other
-		// than Solid as Dash, ThumbnailConfiguration.LoadedOutlineStyle)
-		public const OutlineStyle ActiveClientHighlightDashStyleDefault = OutlineStyle.Solid;
+		// The two comets by default, Flow in the list (was a solid line); a saved profile always holds its own style and keeps it (two
+		// patterned styles of earlier as Dash, ThumbnailConfiguration.LoadedOutlineStyle)
+		public const OutlineStyle ActiveClientHighlightDashStyleDefault = OutlineStyle.DualComet;
 		public const ZoomAnchor ThumbnailZoomAnchorDefault = ZoomAnchor.NW;
 		public const ZoomAnchor OverlayLabelAnchorDefault = ZoomAnchor.NW;
 		public const ZoomAnchor SystemNameLabelAnchorDefault = ZoomAnchor.SE;

@@ -27,7 +27,6 @@ namespace EveOPreview.Configuration.Import
 				{ "LockThumbnailLocation", ProfileImportSection.Previews },
 				{ "EnableThumbnailSnap", ProfileImportSection.Previews },
 				{ "ThumbnailSnapToGrid", ProfileImportSection.Previews },
-				{ "ShowThumbnailFrames", ProfileImportSection.Previews },
 				{ "LockThumbnailSizeRatio", ProfileImportSection.Previews },
 				{ "ShowThumbnailsAlwaysOnTop", ProfileImportSection.Previews },
 				{ "HideThumbnailsOnLostFocus", ProfileImportSection.Previews },
@@ -281,7 +280,7 @@ namespace EveOPreview.Configuration.Import
 		// core affinity switch and default mask went with the old Characters page: a character's own mask applies whenever it is set. The cycle
 		// group indicator's anchor and place went when the indicator became a status of the Status markers list: it is a symbol of the markers'
 		// row, which takes the row's place (retired the two keys). A character's own hotkey never takes held modifiers any more, so
-		// CharacterHotkeysWithHeldModifiers, its switch, went
+		// CharacterHotkeysWithHeldModifiers, its switch, went. A preview has no window frame any more, so ShowThumbnailFrames went
 		public static readonly FrozenSet<string> RetiredKeys = new[]
 		{
 			"ThumbnailMinimumSize",
@@ -338,7 +337,8 @@ namespace EveOPreview.Configuration.Import
 			"GameLogDecloakEffectBleedStrength",
 			"GameLogDecloakEffectBleedColor",
 			"GameLogStatusEffectOrder",
-			"CharacterHotkeysWithHeldModifiers"
+			"CharacterHotkeysWithHeldModifiers",
+			"ShowThumbnailFrames"
 		}.ToFrozenSet(StringComparer.OrdinalIgnoreCase);
 
 		public static readonly FrozenSet<string> SamplePlaceholders = new[]

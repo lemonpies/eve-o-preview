@@ -33,9 +33,6 @@ namespace EveOPreview.Services
 			// The factory set the title, which draws the marker, before the exclusion was known: draw it now (a preview
 			// left out by the profile showed no marker after a restart of EVE-O; 8.0.2.68)
 			this.ShowCycleGroupIndicator(view);
-			view.SetFrames(this._configuration.ShowThumbnailFrames);
-			// Max/Min size limitations should be set AFTER the frames are disabled
-			// Otherwise thumbnail window will be unnecessary resized
 			view.SetSizeLimitations(this._configuration.ThumbnailMinimumSize, this._configuration.ThumbnailMaximumSize);
 			view.SetTopMost(this._configuration.ShowThumbnailsAlwaysOnTop);
 			// The refresh sets it too, but not while a preview is hovered: one that came meanwhile was shown at the window's

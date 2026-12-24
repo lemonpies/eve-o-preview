@@ -8,7 +8,7 @@ namespace EveOPreview.View.Windowless.Pages
 {
 	/// <summary>
 	/// The 02 Previews page's Tab 1, Preview settings (the hand half of page_code_gen.py's PreviewsPage, README 9.15): the drop-downs' lists from
-	/// their rows (the Shape list of the monitors and Custom, Zoom 2x to 15x, Direction the nine places, the line style Solid, Dashed and Dual comet),
+	/// their rows (the Shape list of the monitors and Custom, Zoom 2x to 15x, Direction the nine places, the line style Flow, Solid and Dashed),
 	/// the greyed rules (Overwrite previews' colour and file while unticked, Zoom and
 	/// Direction while zoom on hover is off, each overlay component's controls while its box is unticked, the DPS meter's colours while its
 	/// box is unticked: PreviewsPage.DamageMeter.cs), the Wormhole class row shown while System name is ticked (PreviewsPage.WormholeClass.cs), the
@@ -48,8 +48,15 @@ namespace EveOPreview.View.Windowless.Pages
 			"04b38cf935", "cae0435c41", "c1cc898f94", "8ae1c34bd3", "a2391118c8", "954daa8b00", "1a7ce96fd0", "cce7f2f2f0", "c2fc57681a",
 		};
 
-		// The line style's rows: Solid, Dashed, Dual comet (ViewOutlineStyle's order)
-		internal static readonly string[] LineStyleRows = { "d00635865c", "7b0a09ba9c", "28bc1af89a" };
+		// The line style's rows, each with its style: Flow (the two comets, the default), Solid, Dashed. Not ViewOutlineStyle's order, whose
+		// numbers the profiles hold
+		internal static readonly (ViewOutlineStyle Style, string Row)[] LineStyles =
+		{
+			(ViewOutlineStyle.DualComet, "86eff8eb78"), (ViewOutlineStyle.Solid, "d00635865c"), (ViewOutlineStyle.Dash, "7b0a09ba9c"),
+		};
+
+		/// <summary>The line style's place in the list.</summary>
+		internal static int LineStyleIndex(ViewOutlineStyle style) => Array.FindIndex(PreviewsPage.LineStyles, line => line.Style == style);
 
 		// The rows that name a box with no text of its own for a screen reader: the ratio lock, a colour tile, and each overlay tile's column
 		internal const string RatioLockRow = "370bda7fc6";
@@ -244,7 +251,7 @@ namespace EveOPreview.View.Windowless.Pages
 			{
 				this._zoomFactorDropDown.SetItems(PreviewsPage.ZoomRows.Select(row => new DropDownItem(this.Row(row))));
 				this._zoomDirectionDropDown.SetItems(PreviewsPage.PlaceRows.Select(row => new DropDownItem(this.Row(row))));
-				this._activeStyleDropDown.SetItems(PreviewsPage.LineStyleRows.Select(row => new DropDownItem(this.Row(row))));
+				this._activeStyleDropDown.SetItems(PreviewsPage.LineStyles.Select(line => new DropDownItem(this.Row(line.Row))));
 			});
 
 			// the boxes with no text of their own, named for a screen reader (README 6): the ratio lock, the Overwrite colour tile, and each

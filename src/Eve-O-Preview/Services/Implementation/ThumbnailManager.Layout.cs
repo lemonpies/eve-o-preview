@@ -105,12 +105,11 @@ namespace EveOPreview.Services
 			this._forcedRefresh.RequestRecovery();
 		}
 
-		// size is the preview's picture (ThumbnailSize); with frames on its window is larger (PreviewFrameSize), and the
-		// window is what is kept on a monitor, as the placement counts it (review bin 3, p06, finding 1). A window wholly on
-		// the monitors stays where it is saved, over the taskbar too; one off them goes inside its nearest work area
+		// size is the preview's (ThumbnailSize), its window's too, which has no frame. A window wholly on the monitors stays
+		// where it is saved, over the taskbar too; one off them goes inside its nearest work area
 		private Point GetClampedThumbnailLocation(Point savedLocation, Size size)
 		{
-			Rectangle window = new Rectangle(savedLocation, size + this.PreviewFrameSize());
+			Rectangle window = new Rectangle(savedLocation, size);
 			Rectangle workArea = this._windowManager.GetNearestWorkArea(window);
 			return MonitorClamping.KeepPreviewOnMonitor(window, this._windowManager.GetAllMonitorBounds(), workArea);
 		}

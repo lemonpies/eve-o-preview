@@ -5,7 +5,7 @@ using System.Drawing;
 
 namespace EveOPreview.Services
 {
-	// A preview's resize, by a drag with both buttons or by its frame: every preview follows one without a size of its own; a
+	// A preview's resize, by a drag with both buttons: every preview follows one without a size of its own; a
 	// preview with a per-client size keeps the drag's size until the drag's end saves it
 	sealed partial class ThumbnailManager
 	{

@@ -2,7 +2,7 @@
  "format": 1,
  "page": "07-setup",
  "source": "07-setup-redesign.html",
- "sha256": "1ed99e10e822ca1b3f43bdfb1b4ec27901c8273e2db250916c97571c60276193",
+ "sha256": "5cb8da3f11ef78c102a5a729d877bb4d3245ce10638e85b92327d26f42ad567f",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -27626,103 +27626,6 @@
               "growth": "right"
              }
             ]
-           },
-           {
-            "name": "frow#5",
-            "id": "frow#5",
-            "kind": "Box",
-            "layout": "row",
-            "box": [21, 346.38, 442, 20],
-            "pw": [0, 0.0, 0, 0],
-            "ph": [0, 0.0, 0, 0],
-            "row": ".frow",
-            "cls": "frow",
-            "pad": [4, 0, 0, 0],
-            "margin": [51.2, 0, 0, 0],
-            "marginAuto": [true, false, false, false],
-            "gap": [8, 8],
-            "justify": "space-between",
-            "align": "center",
-            "minH": "20px",
-            "children": [
-             {
-              "name": "ck.nw#1",
-              "id": "ck.nw#1",
-              "kind": "CheckBox",
-              "layout": "row",
-              "box": [21, 351.08, 85.03, 14.58],
-              "pw": [0, 0.0, 0.0, 0.0],
-              "ph": [0, 0.0, 0.0, 0.0],
-              "style": "Glyph",
-              "cls": "ck nw",
-              "gap": [6, 6],
-              "justify": "normal",
-              "align": "center",
-              "interactive": true,
-              "children": [
-               {
-                "name": "g#1",
-                "id": "g#1",
-                "kind": "Box",
-                "layout": "row",
-                "box": [21, 351.86, 13, 13],
-                "pw": [0, 0.0, 0, 0],
-                "ph": [0, 0.0, 0, 0],
-                "row": ".ck .g",
-                "cls": "g",
-                "border": [1, 1, 1, 1],
-                "radius": [3, 3, 3, 3],
-                "justify": "center",
-                "align": "center",
-                "specW": "13px",
-                "specH": "13px",
-                "tokens": {
-                 "fill": "InputBack",
-                 "border": "CheckBorder"
-                },
-                "drawnBy": "ck.nw#1"
-               },
-               {
-                "name": "span:d751148172",
-                "id": "span:d751148172",
-                "kind": "Label",
-                "layout": "text",
-                "box": [40, 351.08, 66.03, 14.58],
-                "pw": [0, 0.0, 0.0, 0.0],
-                "ph": [0, 0.0, 0.0, 0.0],
-                "tokens": {
-                 "text": "InputText"
-                },
-                "text": {
-                 "key": "d751148172",
-                 "src": "Show frames",
-                 "en": "Show frames",
-                 "sample": false,
-                 "role": "Body",
-                 "lineHeight": 14.59,
-                 "lines": [
-                  [40, 350.08, 106.03, 366.08]
-                 ],
-                 "maxContent": 66.03,
-                 "ellipsis": false,
-                 "whiteSpace": "nowrap",
-                 "align": "start",
-                 "flex": false,
-                 "runs": [],
-                 "mode": "line",
-                 "font": {
-                  "px": 11.67,
-                  "weight": 400,
-                  "family": "Segoe UI"
-                 },
-                 "locale": "Windowless.t.d751148172",
-                 "anchor": "left"
-                },
-                "growth": "right"
-               }
-              ]
-             }
-            ]
            }
           ]
          },
@@ -27820,8 +27723,8 @@
             "align": "normal",
             "children": [
              {
-              "name": "ck.nw#2",
-              "id": "ck.nw#2",
+              "name": "ck.nw#1",
+              "id": "ck.nw#1",
               "kind": "CheckBox",
               "layout": "row",
               "box": [491, 155.17, 348, 14.58],
@@ -27836,7 +27739,7 @@
               "children": [
                {
                 "name": "g.on#0",
-                "id": "g#2",
+                "id": "g#1",
                 "kind": "Label",
                 "layout": "icon",
                 "box": [491, 155.95, 13, 13],
@@ -27856,7 +27759,7 @@
                  "border": "DialogIconBorder",
                  "text": "SelectionText"
                 },
-                "drawnBy": "ck.nw#2"
+                "drawnBy": "ck.nw#1"
                },
                {
                 "name": "span:5042e2f4c5",
@@ -27899,8 +27802,8 @@
               ]
              },
              {
-              "name": "ck.nw#3",
-              "id": "ck.nw#3",
+              "name": "ck.nw#2",
+              "id": "ck.nw#2",
               "kind": "CheckBox",
               "layout": "row",
               "box": [491, 171.75, 348, 14.58],
@@ -27914,8 +27817,8 @@
               "interactive": true,
               "children": [
                {
-                "name": "g#2",
-                "id": "g#3",
+                "name": "g#1",
+                "id": "g#2",
                 "kind": "Box",
                 "layout": "row",
                 "box": [491, 172.53, 13, 13],
@@ -27933,7 +27836,7 @@
                  "fill": "InputBack",
                  "border": "CheckBorder"
                 },
-                "drawnBy": "ck.nw#3"
+                "drawnBy": "ck.nw#2"
                },
                {
                 "name": "span:a49c5ff62d",
@@ -27976,8 +27879,8 @@
               ]
              },
              {
-              "name": "ck.nw#4",
-              "id": "ck.nw#4",
+              "name": "ck.nw#3",
+              "id": "ck.nw#3",
               "kind": "CheckBox",
               "layout": "row",
               "box": [491, 188.33, 348, 14.58],
@@ -27991,8 +27894,8 @@
               "interactive": true,
               "children": [
                {
-                "name": "g#3",
-                "id": "g#4",
+                "name": "g#2",
+                "id": "g#3",
                 "kind": "Box",
                 "layout": "row",
                 "box": [491, 189.11, 13, 13],
@@ -28010,7 +27913,7 @@
                  "fill": "InputBack",
                  "border": "CheckBorder"
                 },
-                "drawnBy": "ck.nw#4"
+                "drawnBy": "ck.nw#3"
                },
                {
                 "name": "span:a927185b8f",
@@ -28053,8 +27956,8 @@
               ]
              },
              {
-              "name": "ck.nw#5",
-              "id": "ck.nw#5",
+              "name": "ck.nw#4",
+              "id": "ck.nw#4",
               "kind": "CheckBox",
               "layout": "row",
               "box": [491, 204.91, 348, 14.58],
@@ -28068,8 +27971,8 @@
               "interactive": true,
               "children": [
                {
-                "name": "g#4",
-                "id": "g#5",
+                "name": "g#3",
+                "id": "g#4",
                 "kind": "Box",
                 "layout": "row",
                 "box": [491, 205.69, 13, 13],
@@ -28087,7 +27990,7 @@
                  "fill": "InputBack",
                  "border": "CheckBorder"
                 },
-                "drawnBy": "ck.nw#5"
+                "drawnBy": "ck.nw#4"
                },
                {
                 "name": "span:f53c6cd26e",
@@ -28161,8 +28064,8 @@
             "align": "normal",
             "children": [
              {
-              "name": "ck.nw#6",
-              "id": "ck.nw#6",
+              "name": "ck.nw#5",
+              "id": "ck.nw#5",
               "kind": "CheckBox",
               "layout": "row",
               "box": [491, 228.48, 348, 14.58],
@@ -28177,7 +28080,7 @@
               "children": [
                {
                 "name": "g.on#1",
-                "id": "g#6",
+                "id": "g#5",
                 "kind": "Label",
                 "layout": "icon",
                 "box": [491, 229.27, 13, 13],
@@ -28197,7 +28100,7 @@
                  "border": "DialogIconBorder",
                  "text": "SelectionText"
                 },
-                "drawnBy": "ck.nw#6"
+                "drawnBy": "ck.nw#5"
                },
                {
                 "name": "span:545bb6232a",
@@ -28240,8 +28143,8 @@
               ]
              },
              {
-              "name": "ck.nw#7",
-              "id": "ck.nw#7",
+              "name": "ck.nw#6",
+              "id": "ck.nw#6",
               "kind": "CheckBox",
               "layout": "row",
               "box": [491, 245.06, 348, 14.58],
@@ -28255,8 +28158,8 @@
               "interactive": true,
               "children": [
                {
-                "name": "g#5",
-                "id": "g#7",
+                "name": "g#4",
+                "id": "g#6",
                 "kind": "Box",
                 "layout": "row",
                 "box": [491, 245.84, 13, 13],
@@ -28274,7 +28177,7 @@
                  "fill": "InputBack",
                  "border": "CheckBorder"
                 },
-                "drawnBy": "ck.nw#7"
+                "drawnBy": "ck.nw#6"
                },
                {
                 "name": "span:e52bf111cc",
@@ -28317,8 +28220,8 @@
               ]
              },
              {
-              "name": "ck.nw#8",
-              "id": "ck.nw#8",
+              "name": "ck.nw#7",
+              "id": "ck.nw#7",
               "kind": "CheckBox",
               "layout": "row",
               "box": [491, 261.64, 348, 14.58],
@@ -28333,7 +28236,7 @@
               "children": [
                {
                 "name": "g.on#2",
-                "id": "g#8",
+                "id": "g#7",
                 "kind": "Label",
                 "layout": "icon",
                 "box": [491, 262.42, 13, 13],
@@ -28353,7 +28256,7 @@
                  "border": "DialogIconBorder",
                  "text": "SelectionText"
                 },
-                "drawnBy": "ck.nw#8"
+                "drawnBy": "ck.nw#7"
                },
                {
                 "name": "span:51da058834",
@@ -28396,8 +28299,8 @@
               ]
              },
              {
-              "name": "ck.nw#9",
-              "id": "ck.nw#9",
+              "name": "ck.nw#8",
+              "id": "ck.nw#8",
               "kind": "CheckBox",
               "layout": "row",
               "box": [491, 278.22, 348, 14.58],
@@ -28412,7 +28315,7 @@
               "children": [
                {
                 "name": "g.on#3",
-                "id": "g#9",
+                "id": "g#8",
                 "kind": "Label",
                 "layout": "icon",
                 "box": [491, 279, 13, 13],
@@ -28432,7 +28335,7 @@
                  "border": "DialogIconBorder",
                  "text": "SelectionText"
                 },
-                "drawnBy": "ck.nw#9"
+                "drawnBy": "ck.nw#8"
                },
                {
                 "name": "span:62dc9061b7",
@@ -28506,8 +28409,8 @@
             "align": "normal",
             "children": [
              {
-              "name": "ck.nw#10",
-              "id": "ck.nw#10",
+              "name": "ck.nw#9",
+              "id": "ck.nw#9",
               "kind": "CheckBox",
               "layout": "row",
               "box": [491, 301.8, 348, 14.58],
@@ -28522,7 +28425,7 @@
               "children": [
                {
                 "name": "g.on#4",
-                "id": "g#10",
+                "id": "g#9",
                 "kind": "Label",
                 "layout": "icon",
                 "box": [491, 302.58, 13, 13],
@@ -28542,7 +28445,7 @@
                  "border": "DialogIconBorder",
                  "text": "SelectionText"
                 },
-                "drawnBy": "ck.nw#10"
+                "drawnBy": "ck.nw#9"
                },
                {
                 "name": "span:effe21c14f",
@@ -29314,8 +29217,8 @@
                 },
                 "children": [
                  {
-                  "name": "ck.nw#11",
-                  "id": "ck.nw#11",
+                  "name": "ck.nw#10",
+                  "id": "ck.nw#10",
                   "kind": "CheckBox",
                   "layout": "row",
                   "box": [25, 408.58, 100.17, 14.58],
@@ -29331,7 +29234,7 @@
                   "children": [
                    {
                     "name": "g.on#5",
-                    "id": "g#11",
+                    "id": "g#10",
                     "kind": "Label",
                     "layout": "icon",
                     "box": [25, 409.36, 13, 13],
@@ -29351,7 +29254,7 @@
                      "border": "DialogIconBorder",
                      "text": "SelectionText"
                     },
-                    "drawnBy": "ck.nw#11"
+                    "drawnBy": "ck.nw#10"
                    },
                    {
                     "name": "span:c0a090d1b6",
@@ -29769,8 +29672,8 @@
                 },
                 "children": [
                  {
-                  "name": "ck.nw#12",
-                  "id": "ck.nw#12",
+                  "name": "ck.nw#11",
+                  "id": "ck.nw#11",
                   "kind": "CheckBox",
                   "layout": "row",
                   "box": [25, 432.53, 96.03, 14.58],
@@ -29785,8 +29688,8 @@
                   "interactive": true,
                   "children": [
                    {
-                    "name": "g#6",
-                    "id": "g#12",
+                    "name": "g#5",
+                    "id": "g#11",
                     "kind": "Box",
                     "layout": "row",
                     "box": [25, 433.31, 13, 13],
@@ -29804,7 +29707,7 @@
                      "fill": "InputBack",
                      "border": "CheckBorder"
                     },
-                    "drawnBy": "ck.nw#12"
+                    "drawnBy": "ck.nw#11"
                    },
                    {
                     "name": "span:e7bb309bbf",
@@ -30222,8 +30125,8 @@
                 },
                 "children": [
                  {
-                  "name": "ck.nw#13",
-                  "id": "ck.nw#13",
+                  "name": "ck.nw#12",
+                  "id": "ck.nw#12",
                   "kind": "CheckBox",
                   "layout": "row",
                   "box": [25, 458.58, 87.81, 14.58],
@@ -30239,7 +30142,7 @@
                   "children": [
                    {
                     "name": "g.on#6",
-                    "id": "g#13",
+                    "id": "g#12",
                     "kind": "Label",
                     "layout": "icon",
                     "box": [25, 459.36, 13, 13],
@@ -30259,7 +30162,7 @@
                      "border": "DialogIconBorder",
                      "text": "SelectionText"
                     },
-                    "drawnBy": "ck.nw#13"
+                    "drawnBy": "ck.nw#12"
                    },
                    {
                     "name": "span:cc5da38f01",
@@ -30689,8 +30592,8 @@
                   "interactive": true,
                   "children": [
                    {
-                    "name": "g#7",
-                    "id": "g#14",
+                    "name": "g#6",
+                    "id": "g#13",
                     "kind": "Box",
                     "layout": "row",
                     "box": [25, 483.31, 13, 13],
@@ -31021,8 +30924,8 @@
                   },
                   "children": [
                    {
-                    "name": "ck.nw#14",
-                    "id": "ck.nw#14",
+                    "name": "ck.nw#13",
+                    "id": "ck.nw#13",
                     "kind": "CheckBox",
                     "layout": "row",
                     "box": [25, 517.39, 94.77, 14.58],
@@ -31038,7 +30941,7 @@
                     "children": [
                      {
                       "name": "g.on#7",
-                      "id": "g#15",
+                      "id": "g#14",
                       "kind": "Label",
                       "layout": "icon",
                       "box": [25, 518.17, 13, 13],
@@ -31058,7 +30961,7 @@
                        "border": "DialogIconBorder",
                        "text": "SelectionText"
                       },
-                      "drawnBy": "ck.nw#14"
+                      "drawnBy": "ck.nw#13"
                      },
                      {
                       "name": "span:f1dc927c9e#1",
@@ -31305,8 +31208,8 @@
                     "interactive": true,
                     "children": [
                      {
-                      "name": "g#8",
-                      "id": "g#16",
+                      "name": "g#7",
+                      "id": "g#15",
                       "kind": "Box",
                       "layout": "row",
                       "box": [25, 541.63, 13, 13],
@@ -31621,7 +31524,7 @@
                 "children": [
                  {
                   "name": "g.on#8",
-                  "id": "g#17",
+                  "id": "g#16",
                   "kind": "Label",
                   "layout": "icon",
                   "box": [406, 516.63, 13, 13],
@@ -31845,11 +31748,11 @@
                 "interactive": true,
                 "children": [
                  {
-                  "name": "cv:d00635865c",
-                  "id": "cv:d00635865c",
+                  "name": "cv:86eff8eb78",
+                  "id": "cv:86eff8eb78",
                   "kind": "Box",
                   "layout": "text",
-                  "box": [593.14, 541.42, 25.56, 13.42],
+                  "box": [593.14, 541.42, 23.8, 13.42],
                   "pw": [47.0, 0.0, 0.0, 0.0],
                   "ph": [0.0, 0.0, 0.0, 0.0],
                   "cls": "cv",
@@ -31862,16 +31765,16 @@
                   },
                   "drawnBy": "ac-style",
                   "text": {
-                   "key": "d00635865c",
-                   "src": "Solid",
-                   "en": "Solid",
+                   "key": "86eff8eb78",
+                   "src": "Flow",
+                   "en": "Flow",
                    "sample": false,
                    "role": "Body",
                    "lineHeight": 13.42,
                    "lines": [
-                    [593.14, 539.42, 618.7, 555.42]
+                    [593.14, 539.42, 616.94, 555.42]
                    ],
-                   "maxContent": 25.56,
+                   "maxContent": 23.8,
                    "ellipsis": true,
                    "whiteSpace": "nowrap",
                    "align": "start",
@@ -31883,7 +31786,7 @@
                     "weight": 400,
                     "family": "Segoe UI"
                    },
-                   "locale": "Windowless.t.d00635865c",
+                   "locale": "Windowless.t.86eff8eb78",
                    "anchor": "left"
                   },
                   "growth": "right"
@@ -55108,6 +55011,10 @@
    "locale": "Windowless.t.b6252ab217"
   },
   {
+   "key": "d00635865c",
+   "locale": "Windowless.t.d00635865c"
+  },
+  {
    "key": "039597ace7",
    "locale": "Windowless.t.039597ace7"
   },
@@ -55258,10 +55165,6 @@
   {
    "key": "7b0a09ba9c",
    "locale": "Windowless.t.7b0a09ba9c"
-  },
-  {
-   "key": "28bc1af89a",
-   "locale": "Windowless.t.28bc1af89a"
   },
   {
    "key": "fd02659d03",

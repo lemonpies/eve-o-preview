@@ -38,7 +38,6 @@ namespace EveOPreview.View
 
 		void SetSizeLimitations(Size minimumSize, Size maximumSize);
 		void SetOpacity(double opacity);
-		void SetFrames(bool enable);
 		void SetOverlayLabel();
 		void SetCycleGroupIndicator(bool displayCycleGroup);
 		void SetTopMost(bool enableTopmost);

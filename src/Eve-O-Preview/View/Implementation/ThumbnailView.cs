@@ -57,8 +57,6 @@ namespace EveOPreview.View
 		private HotkeyHandler _hotkeyHandler;
 
 		private IThumbnailConfiguration _config;
-		private Size _minimumSize;
-		private Size _maximumSize;
 		private Color _highlightColor;
 		private OutlineStyle _highlightDashStyle;
 
@@ -88,7 +86,7 @@ namespace EveOPreview.View
 		private bool _hasClient;
 		private IThumbnailManager _thumbnailManager;
 
-		// The key the preview stands for (a character's title): kept apart from the window's Text, the frame's caption, which
+		// The key the preview stands for (a character's title): kept apart from the window's Text, its caption, which
 		// shows it only while the character's Show name is on
 		private string _title;
 		// SetLabel is setting the caption: the text it sets is not a new key
@@ -154,7 +152,7 @@ namespace EveOPreview.View
 			get => this._title;
 			set
 			{
-				// The window's own Text is the frame's caption, which SetLabel sets from what the label shows
+				// The window's own Text is its caption, which SetLabel sets from what the label shows
 				this._title = value;
 				this._hasClient = true;
 
@@ -270,7 +268,7 @@ namespace EveOPreview.View
 			}
 
 			this._overlay.SetOverlayLabel(name);
-			// The frame's caption (with the preview frames on) names the character only while the label does
+			// The window's caption (a preview draws none, but other programs can read it) names the character only while the label does
 			this._isSettingCaption = true;
 			try
 			{
@@ -524,36 +522,11 @@ namespace EveOPreview.View
 
 		public void SetSizeLimitations(Size minimumSize, Size maximumSize)
 		{
-			this._minimumSize = minimumSize;
-			this._maximumSize = maximumSize;
-			this.ApplySizeLimitations();
-		}
-
-		private void ApplySizeLimitations()
-		{
-			int extraWidth = 0;
-			int extraHeight = 0;
-
-			if (this.FormBorderStyle != FormBorderStyle.None)
-			{
-				extraWidth = Math.Max(0, this.Size.Width - this.ClientSize.Width);
-				extraHeight = Math.Max(0, this.Size.Height - this.ClientSize.Height);
-			}
-
 			this.MaximumSize = Size.Empty;
-
-			if (this._minimumSize.Width > 0 && this._minimumSize.Height > 0)
+			this.MinimumSize = (minimumSize.Width > 0 && minimumSize.Height > 0) ? minimumSize : Size.Empty;
+			if (maximumSize.Width > 0 && maximumSize.Height > 0)
 			{
-				this.MinimumSize = new Size(this._minimumSize.Width + extraWidth, this._minimumSize.Height + extraHeight);
-			}
-			else
-			{
-				this.MinimumSize = Size.Empty;
-			}
-
-			if (this._maximumSize.Width > 0 && this._maximumSize.Height > 0)
-			{
-				this.MaximumSize = new Size(this._maximumSize.Width + extraWidth, this._maximumSize.Height + extraHeight);
+				this.MaximumSize = maximumSize;
 			}
 		}
 
@@ -585,21 +558,6 @@ namespace EveOPreview.View
 			}
 		}
 
-		public void SetFrames(bool enable)
-		{
-			FormBorderStyle style = enable ? FormBorderStyle.SizableToolWindow : FormBorderStyle.None;
-
-			// No need to change the borders style if it is ALREADY correct
-			if (this.FormBorderStyle == style)
-			{
-				return;
-			}
-
-			this.SuppressResizeEvent();
-
-			this.FormBorderStyle = style;
-			this.ApplySizeLimitations();
-		}
 		// The label again, after the names or labels changed (a profile switch, a reload of the profile file)
 		public void SetOverlayLabel()
 		{

@@ -15,7 +15,7 @@ namespace EveOPreview.View.Windowless.Pages
 	/// off hides its symbol. A chip shows its symbol whatever the status's Symbol box says, as drawn. A symbol the view doesn't draw is put in the block from the drawing that does (a Dummy view of the record, else
 	/// Tab 2's slot of its status at the Dummy's slot size) the first time its chip goes on. The window keeps no setting: the page gives it the
 	/// chips and the places of the parts, and the window the live look of each status's bleed (BleedLookOf), whose pulse the canvas shows while
-	/// the window is shown, as it does the comets of a Dual comet active client border (SetComets)
+	/// the window is shown, as it does the comets of a Flow active client border (SetComets)
 	/// </summary>
 	internal sealed partial class PreviewsDummyWindow
 	{
@@ -92,7 +92,7 @@ namespace EveOPreview.View.Windowless.Pages
 		/// <summary>Test seam: the steady clock the pulse's level is read from (milliseconds), in place of Environment.TickCount64.</summary>
 		internal Func<long> PulseClock { get; set; } = () => Environment.TickCount64;
 
-		/// <summary>Whether the pulse's timer runs: a pulsing bleed, a pulsing symbol or a Dual comet border shows on a shown window.</summary>
+		/// <summary>Whether the pulse's timer runs: a pulsing bleed, a pulsing symbol or a Flow border shows on a shown window.</summary>
 		internal bool Pulsing => this._pulse != null && this._pulse.Enabled;
 
 		/// <summary>Whether the symbol of a chip (its text's key) shows in the symbol block.</summary>
@@ -141,7 +141,7 @@ namespace EveOPreview.View.Windowless.Pages
 		}
 
 		/// <summary>
-		/// The active client border in the Dual comet style, in the player's colour and thickness, in place of the border the canvas is drawn
+		/// The active client border in the Flow style, in the player's colour and thickness, in place of the border the canvas is drawn
 		/// with; null (the border off, or in another style) for the drawn one
 		/// </summary>
 		internal void SetComets((Color Colour, int Thickness)? border)

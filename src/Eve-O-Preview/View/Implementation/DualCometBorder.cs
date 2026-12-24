@@ -5,7 +5,7 @@ using EveOPreview.View.Windowless;
 
 namespace EveOPreview.View
 {
-	// The active client border's Dual comet style (OutlineStyle.DualComet): the line faint all round, and two comets half the way round apart
+	// The active client border's Flow style (OutlineStyle.DualComet): the line faint all round, and two comets half the way round apart
 	// that run clockwise over it, each brightest near its front and fading away behind it. The preview's overlay and the Dummy preview paint
 	// it. A paint makes nothing: its places are whole pixels worked out as they are filled, by the caller's one brush
 	internal static class DualCometBorder

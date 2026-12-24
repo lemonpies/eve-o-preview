@@ -20,7 +20,6 @@ namespace EveOPreview.View
 	{
 		private double _thumbnailOpacity = 1.0;
 		private bool _showThumbnailOverlays = true;
-		private bool _showThumbnailFrames;
 		private bool _lockThumbnailLocation;
 		private bool _thumbnailSnapToGrid;
 		private bool _enableThumbnailSnap = true;
@@ -39,7 +38,7 @@ namespace EveOPreview.View
 		private Color _activeClientHighlightColor;
 		private Color _preventPreviewColor;
 		private string _preventPreviewImage = string.Empty;
-		private ViewOutlineStyle _activeClientOutlineStyle = ViewOutlineStyle.Solid;
+		private ViewOutlineStyle _activeClientOutlineStyle = (ViewOutlineStyle)ThumbnailLimits.ActiveClientHighlightDashStyleDefault;
 		private int _activeClientHighlightThickness = ThumbnailLimits.ActiveClientHighlightThicknessMin;
 		private int _thumbnailRefreshPeriod = ThumbnailLimits.RefreshPeriodDefault;
 		private int _thumbnailResizeTimeoutPeriod = ThumbnailLimits.ResizeTimeoutPeriodDefault;
@@ -53,7 +52,6 @@ namespace EveOPreview.View
 
 		public double ThumbnailOpacity { get => this._thumbnailOpacity; set { this._thumbnailOpacity = value; this.ShowPreviewsValues(); } }
 		public bool ShowThumbnailOverlays { get => this._showThumbnailOverlays; set { this._showThumbnailOverlays = value; this.ShowPreviewsValues(); } }
-		public bool ShowThumbnailFrames { get => this._showThumbnailFrames; set { this._showThumbnailFrames = value; this.ShowPreviewsValues(); } }
 		public bool LockThumbnailLocation { get => this._lockThumbnailLocation; set { this._lockThumbnailLocation = value; this.ShowPreviewsValues(); } }
 		public bool ThumbnailSnapToGrid { get => this._thumbnailSnapToGrid; set { this._thumbnailSnapToGrid = value; this.ShowPreviewsValues(); } }
 		public bool EnableThumbnailSnap { get => this._enableThumbnailSnap; set { this._enableThumbnailSnap = value; this.ShowPreviewsValues(); } }
@@ -149,27 +147,26 @@ namespace EveOPreview.View
 			page.SetChecked("ck#0", this._preventPreviews);
 			page.SetColor("sw", this._preventPreviewColor);
 			page.SetPickedFile(this._preventPreviewImage);
-			page.SetChecked("ck#1", this._showThumbnailFrames);
-			page.SetChecked("ck#2", this._showThumbnailsAlwaysOnTop);
-			page.SetChecked("ck#3", this._hideActiveClientThumbnail);
-			page.SetChecked("ck#4", this._hideThumbnailsOnLostFocus);
-			page.SetChecked("ck#5", this._enablePerClientThumbnailLayouts);
-			page.SetChecked("ck#6", this._enableClientLayoutTracking);
-			page.SetChecked("ck#7", this._lockThumbnailLocation);
-			page.SetChecked("ck#8", this._enableThumbnailSnap);
-			page.SetChecked("ck#9", this._thumbnailSnapToGrid);
-			page.SetChecked("ck#10", this._enableThumbnailZoom);
+			page.SetChecked("ck#1", this._showThumbnailsAlwaysOnTop);
+			page.SetChecked("ck#2", this._hideActiveClientThumbnail);
+			page.SetChecked("ck#3", this._hideThumbnailsOnLostFocus);
+			page.SetChecked("ck#4", this._enablePerClientThumbnailLayouts);
+			page.SetChecked("ck#5", this._enableClientLayoutTracking);
+			page.SetChecked("ck#6", this._lockThumbnailLocation);
+			page.SetChecked("ck#7", this._enableThumbnailSnap);
+			page.SetChecked("ck#8", this._thumbnailSnapToGrid);
+			page.SetChecked("ck#9", this._enableThumbnailZoom);
 			page.SetChoice("cmb#0", this._thumbnailZoomFactor - PreviewsPage.ZoomFirst);
 			page.SetChoice("cmb#1", (int)this._thumbnailZoomAnchor);
-			this.ShowLabelRow(page, "c0a090d1b6", "ck#11", this._showThumbnailOverlays, this._overlayLabel.Font, this._overlayLabel.Fore, this._overlayLabel.Outline, this._overlayLabel.OutlineSize);
-			this.ShowLabelRow(page, "e7bb309bbf", "ck#12", this._clientLabel.Enabled, this._clientLabel.Font, this._clientLabel.Fore, this._clientLabel.Outline, this._clientLabel.OutlineSize);
-			this.ShowLabelRow(page, "cc5da38f01", "ck#13", this._gameLogChoices.SystemName, this._systemNameLabel.Font, this._systemNameLabel.Fore, this._systemNameLabel.Outline, this._systemNameLabel.OutlineSize);
+			this.ShowLabelRow(page, "c0a090d1b6", "ck#10", this._showThumbnailOverlays, this._overlayLabel.Font, this._overlayLabel.Fore, this._overlayLabel.Outline, this._overlayLabel.OutlineSize);
+			this.ShowLabelRow(page, "e7bb309bbf", "ck#11", this._clientLabel.Enabled, this._clientLabel.Font, this._clientLabel.Fore, this._clientLabel.Outline, this._clientLabel.OutlineSize);
+			this.ShowLabelRow(page, "cc5da38f01", "ck#12", this._gameLogChoices.SystemName, this._systemNameLabel.Font, this._systemNameLabel.Fore, this._systemNameLabel.Outline, this._systemNameLabel.OutlineSize);
 			this.ShowFontRow(page, PreviewsPage.WormholeClassRow, "wh-ck", this._gameLogChoices.WormholeClass, this._gameLogChoices.WormholeClassFont);
 			page.SetChecked("ac-ck", this._enableActiveClientHighlight);
 			page.SetSlider("ac-size", ThumbnailLimits.ActiveClientHighlightThicknessMin, ThumbnailLimits.ActiveClientHighlightThicknessMax, this._activeClientHighlightThickness);
-			page.SetChoice("ac-style", (int)this._activeClientOutlineStyle);
+			page.SetChoice("ac-style", PreviewsPage.LineStyleIndex(this._activeClientOutlineStyle));
 			page.SetColor("ac-color", this._activeClientHighlightColor);
-			page.SetChecked("ck#14", this._gameLogChoices.Enabled);
+			page.SetChecked("ck#13", this._gameLogChoices.Enabled);
 			page.SetSlider("sl@f1dc927c9e", ThumbnailLimits.GameLogIconSizePercentMin, ThumbnailLimits.GameLogIconSizePercentMax, this._gameLogChoices.IconSizePercent);
 			page.SetChecked("dps-ck", this._gameLogChoices.DamageMeter);
 			page.SetColor("dps-in-color", this._gameLogChoices.DamageIncomingColor);
@@ -212,7 +209,6 @@ namespace EveOPreview.View
 				this._preventPreviewImage = string.Empty;
 				this.ShowPreviewsValues();
 			});
-			page.ShowFramesChanged = value => this.PreviewsEdited(() => this._showThumbnailFrames = value);
 			page.AlwaysOnTopChanged = value => this.PreviewsEdited(() => this._showThumbnailsAlwaysOnTop = value);
 			page.HideActiveChanged = value => this.PreviewsEdited(() => this._hideActiveClientThumbnail = value);
 			page.HideInactiveChanged = value => this.PreviewsEdited(() => this._hideThumbnailsOnLostFocus = value);
@@ -257,7 +253,7 @@ namespace EveOPreview.View
 
 			page.ActiveClientChanged = value => this.PreviewsEdited(() => this._enableActiveClientHighlight = value);
 			page.ActiveSizeChanged = size => this.LabelEdited(ref this._activeClientHighlightThickness, size, this.ActiveClientHighlightThicknessChanged);
-			page.ActiveStyleChanged = index => this.PreviewsEdited(() => this._activeClientOutlineStyle = (ViewOutlineStyle)index);
+			page.ActiveStyleChanged = index => this.PreviewsEdited(() => this._activeClientOutlineStyle = PreviewsPage.LineStyles[index].Style);
 			page.ActiveColorClicked = () => this.RunAfterClick(() => this.PickColor(this._activeClientHighlightColor, color => this.PreviewsEdited(() => this._activeClientHighlightColor = color)));
 
 			page.StatusMarkersChanged = value => this.GameLogChoicesEdited(choices => choices.Enabled = value);

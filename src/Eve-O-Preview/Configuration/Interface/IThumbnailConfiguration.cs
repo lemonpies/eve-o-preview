@@ -100,7 +100,6 @@ namespace EveOPreview.Configuration
 		bool CycleGroupIndicatorEnabled { get; set; }
 
 		bool ShowThumbnailOverlays { get; set; }
-		bool ShowThumbnailFrames { get; set; }
 		bool LockThumbnailLocation { get; set; }
 		bool ThumbnailSnapToGrid { get; set; }
 

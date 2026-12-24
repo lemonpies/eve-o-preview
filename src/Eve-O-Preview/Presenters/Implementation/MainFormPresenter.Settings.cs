@@ -199,11 +199,6 @@ namespace EveOPreview.Presenters
 			this._configuration.ThumbnailZoomFactor = this.View.ThumbnailZoomFactor;
 			this._configuration.ThumbnailZoomAnchor = ViewZoomAnchorConverter.Convert(this.View.ThumbnailZoomAnchor);
 			this._configuration.ThumbnailSnapToGrid = this.View.ThumbnailSnapToGrid;
-			if (this._configuration.ShowThumbnailFrames != this.View.ShowThumbnailFrames)
-			{
-				this._configuration.ShowThumbnailFrames = this.View.ShowThumbnailFrames;
-				frameSettingsChanged = true;
-			}
 
 			// The page's values are the window's own, pushed at every load (PushPreviewsToView, PushOverlayToView), so a save reads them
 			// whether or not the page was ever shown
@@ -337,12 +332,10 @@ namespace EveOPreview.Presenters
 		{
 			this.View.CommitActiveNumericUpDown();
 
-			// The previews read the opacity, the zoom factor and the outline's size themselves; only frames and font are told
-			bool frameSettingsChanged = this._configuration.ShowThumbnailFrames != this.View.ShowThumbnailFrames
-				|| !object.Equals(this._configuration.OverlayLabelFont, this.View.OverlayLabelFont);
+			// The previews read the opacity, the zoom factor and the outline's size themselves; only the font is told
+			bool frameSettingsChanged = !object.Equals(this._configuration.OverlayLabelFont, this.View.OverlayLabelFont);
 			this._configuration.ThumbnailOpacity = (float)this.View.ThumbnailOpacity;
 			this._configuration.ThumbnailZoomFactor = this.View.ThumbnailZoomFactor;
-			this._configuration.ShowThumbnailFrames = this.View.ShowThumbnailFrames;
 			// The Character name's Size slider and the Shape list's monitor rest here too, as SaveApplicationSettings writes them
 			this._configuration.OverlayLabelFont = this.View.OverlayLabelFont;
 			this._configuration.OverlayLabelOutlineSize = this.View.OverlayLabelOutlineSize;

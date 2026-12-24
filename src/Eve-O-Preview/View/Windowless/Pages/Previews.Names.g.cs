@@ -69,8 +69,6 @@ namespace EveOPreview.View.Windowless.Pages
 			internal const string Ck8 = "ck#8";
 			/// <summary>CheckBox in page</summary>
 			internal const string Ck9 = "ck#9";
-			/// <summary>CheckBox in page</summary>
-			internal const string Ck10 = "ck#10";
 			/// <summary>DropDown in page</summary>
 			internal const string Cmb0 = "cmb#0";
 			/// <summary>DropDown in page</summary>
@@ -80,7 +78,7 @@ namespace EveOPreview.View.Windowless.Pages
 			/// <summary>Button in page</summary>
 			internal const string BtnSmMouseActionsOnPreviews = "btn.sm:d20dd6b6da";
 			/// <summary>CheckBox in page</summary>
-			internal const string Ck11 = "ck#11";
+			internal const string Ck10 = "ck#10";
 			/// <summary>Slider in page</summary>
 			internal const string SlC0a090d1b6 = "sl@c0a090d1b6";
 			/// <summary>Button in page</summary>
@@ -92,7 +90,7 @@ namespace EveOPreview.View.Windowless.Pages
 			/// <summary>NumberBox in page</summary>
 			internal const string NumC0a090d1b6 = "num@c0a090d1b6";
 			/// <summary>CheckBox in page</summary>
-			internal const string Ck12 = "ck#12";
+			internal const string Ck11 = "ck#11";
 			/// <summary>Slider in page</summary>
 			internal const string SlE7bb309bbf = "sl@e7bb309bbf";
 			/// <summary>Button in page</summary>
@@ -104,7 +102,7 @@ namespace EveOPreview.View.Windowless.Pages
 			/// <summary>NumberBox in page</summary>
 			internal const string NumE7bb309bbf = "num@e7bb309bbf";
 			/// <summary>CheckBox in page</summary>
-			internal const string Ck13 = "ck#13";
+			internal const string Ck12 = "ck#12";
 			/// <summary>Slider in page</summary>
 			internal const string SlCc5da38f01 = "sl@cc5da38f01";
 			/// <summary>Button in page</summary>
@@ -122,7 +120,7 @@ namespace EveOPreview.View.Windowless.Pages
 			/// <summary>Button in page</summary>
 			internal const string BtnF076710cda = "btn@f076710cda";
 			/// <summary>CheckBox in page</summary>
-			internal const string Ck14 = "ck#14";
+			internal const string Ck13 = "ck#13";
 			/// <summary>Slider in page</summary>
 			internal const string SlF1dc927c9e = "sl@f1dc927c9e";
 			/// <summary>Button in page</summary>
@@ -185,6 +183,8 @@ namespace EveOPreview.View.Windowless.Pages
 			internal const string Sw6 = "sw#6";
 			/// <summary>ListRow in page-1b-default-minimum-size-930-560-px-tab-2</summary>
 			internal const string StRowAlt2 = "st-row.alt#2";
+			/// <summary>CheckBox in page-1b-default-minimum-size-930-560-px-tab-2</summary>
+			internal const string Ck14 = "ck#14";
 			/// <summary>CheckBox in page-1b-default-minimum-size-930-560-px-tab-2</summary>
 			internal const string Ck15 = "ck#15";
 			/// <summary>ColorTile in page-1b-default-minimum-size-930-560-px-tab-2</summary>
