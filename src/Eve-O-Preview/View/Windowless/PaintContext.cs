@@ -456,20 +456,21 @@ namespace EveOPreview.View.Windowless
 		private const float GlyphTickRight = 0.25f;
 
 		/// <summary>
-		/// 00's mixed-state square "■" (Tahoma, EngineFonts.SquareFamily) where Edge draws it: filled from Tahoma's outline, its pen at the
-		/// box's middle less half its advance as the browser lays the advance out (whole 1/64 px, rounded up: Edge's text rect of 00's 8 px "■"
-		/// is 4.84375 px wide, 4.078125 px right of its 13 px box), on the baseline of the box's own line, as the bold tick's (BoldSymbol).
-		/// GDI+'s DrawString put its ink 0.154 px left of that place
+		/// 00's mixed-state square "■" where Edge draws it: filled from the outline of the face the browser draws it in (the mock-ups' font,
+		/// Segoe UI Semibold for 00's bold square: MockupText.FaceOf), its pen at the box's middle less half its advance as the browser lays
+		/// the advance out (whole 1/64 px, rounded up: Blink's LayoutUnit), on the baseline of the box's own line, as the bold tick's
+		/// (BoldSymbol). GDI+'s DrawString put its ink 0.154 px left of that place
 		/// </summary>
 		private void Square(Font font, float sizePx, Ink color, RectangleF logical)
 		{
+			Font face = MockupText.FaceOf(font);
 			float width = this.LayoutWidth(MockupText.Width(EngineFonts.Square, font));
 			float line = InheritedLine * sizePx * this.Scale;
 			float left = (((logical.Left + logical.Right) / 2f) * this.Scale) - (width / 2f);
 			float top = (((logical.Top + logical.Bottom) / 2f) * this.Scale) - (line / 2f);
 			float baseline = MockupText.FallbackBaseline(EngineFonts.MockupFace(sizePx, this.Scale), this.Graphics, top, line);
-			float px = MockupText.Px(font, this.Graphics);
-			float ascent = px * font.FontFamily.GetCellAscent(font.Style) / font.FontFamily.GetEmHeight(font.Style);
+			float px = MockupText.Px(face, this.Graphics);
+			float ascent = px * face.FontFamily.GetCellAscent(face.Style) / face.FontFamily.GetEmHeight(face.Style);
 			SmoothingMode smoothing = this.Graphics.SmoothingMode;
 			PixelOffsetMode offset = this.Graphics.PixelOffsetMode;
 			this.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
@@ -477,7 +478,7 @@ namespace EveOPreview.View.Windowless
 			using (GraphicsPath path = new GraphicsPath())
 			using (SolidBrush brush = new SolidBrush(this.Palette[color]))
 			{
-				path.AddString(EngineFonts.Square, font.FontFamily, (int)font.Style, px, new PointF(left, baseline - ascent), StringFormat.GenericTypographic);
+				path.AddString(EngineFonts.Square, face.FontFamily, (int)face.Style, px, new PointF(left, baseline - ascent), StringFormat.GenericTypographic);
 				PaintTarget.FillPath(this.Graphics, brush, path);
 			}
 

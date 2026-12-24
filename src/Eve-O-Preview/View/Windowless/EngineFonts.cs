@@ -214,12 +214,6 @@ namespace EveOPreview.View.Windowless
 		/// <summary>The family the browser draws a symbol the mock-ups' font lacks in (a check box's "✓").</summary>
 		public const string SymbolFamily = "Segoe UI Symbol";
 
-		/// <summary>
-		/// The family 00's "■" was drawn in while the mock-ups' first font (Microsoft Sans Serif) lacked it: Tahoma, the stack's third. Segoe UI
-		/// has the glyph, so the browser now draws "■" in the mock-ups' font, as GlyphFont does
-		/// </summary>
-		public const string SquareFamily = StandInFamily;
-
 		/// <summary>The black square (00's mixed-state check box), drawn in the mock-ups' font (PaintContext.Square).</summary>
 		public const string Square = "■";
 
@@ -255,7 +249,7 @@ namespace EveOPreview.View.Windowless
 		/// "#", "+", "—") and the symbols of SegoeUiSymbols ("■", "▲", "−"); for any other symbol the browser falls back: to Cambria Math for the
 		/// mathematical operators U+2200-22FF, else Segoe UI Symbol (GlyphFont; ruling (5), round 2)
 		/// </summary>
-		public static bool InMockupFont(string glyph)
+		public static bool InUiFont(string glyph)
 		{
 			foreach (char c in glyph)
 			{
@@ -270,12 +264,12 @@ namespace EveOPreview.View.Windowless
 
 		/// <summary>
 		/// Whether a text run holds only symbols the mock-ups' font lacks (E2: 04's grip "⋮⋮", 03's "▾"): every character
-		/// a Unicode symbol at or past U+2100, so not InMockupFont, and no letter, digit, punctuation or space. The browser draws such a run in
+		/// a Unicode symbol at or past U+2100, so not InUiFont, and no letter, digit, punctuation or space. The browser draws such a run in
 		/// its fallback font, as the glyph rule does
 		/// </summary>
 		public static bool SymbolsOnly(string text)
 		{
-			if (string.IsNullOrEmpty(text) || EngineFonts.InMockupFont(text))
+			if (string.IsNullOrEmpty(text) || EngineFonts.InUiFont(text))
 			{
 				return false;
 			}
@@ -358,7 +352,7 @@ namespace EveOPreview.View.Windowless
 		/// <summary>The font a glyph of the glyph rule is drawn in, at a px size (100 %) times a scale; kept: never disposed by the caller.</summary>
 		public static Font GlyphFont(string glyph, float sizePx, bool bold, float scale)
 		{
-			if (!EngineFonts.InMockupFont(glyph))
+			if (!EngineFonts.InUiFont(glyph))
 			{
 				// past U+2100 and not in Segoe UI: Cambria Math for the mathematical operators (04's grips "⋮⋮"), Segoe UI Symbol for every other
 				// symbol ("✓", "▾"),
