@@ -8,3 +8,6 @@
 # The Dotlan button's system table, embedded in the exe byte for byte: LF on every checkout, so the bytes shipped do not
 # depend on the machine that builds
 src/Eve-O-Preview/Services/Implementation/Intel/DotlanSystems.txt text eol=lf
+
+# The classes of the wormhole regions (task 1359), embedded the same way
+src/Eve-O-Preview/Services/Implementation/Intel/WormholeClasses.txt text eol=lf

@@ -456,7 +456,8 @@ namespace EveOPreview.View
 			this._overlay.SetIskText(refused ? string.Empty : this._hubIsk, this._config.GameLogIconSizePercent);
 		}
 
-		// The game log's calls (IGameLogPreview): the system name goes on the preview's system name label
+		// The game log's calls (IGameLogPreview): the system name goes on the preview's system name label, which adds a wormhole system's
+		// class; ShownSystem gives the plain name back
 		void IGameLogPreview.ShowSystem(string systemName)
 		{
 			this._hubSystem = systemName ?? string.Empty;

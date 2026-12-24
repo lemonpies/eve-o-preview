@@ -72,6 +72,8 @@
   <ItemGroup>
     <!-- The Dotlan button's system table, read by DotlanRegions under this name -->
     <EmbeddedResource Include="Services\Implementation\Intel\DotlanSystems.txt" LogicalName="EveOPreview.Intel.DotlanSystems.txt" />
+    <!-- The classes of the wormhole regions, read by WormholeClasses under this name -->
+    <EmbeddedResource Include="Services\Implementation\Intel\WormholeClasses.txt" LogicalName="EveOPreview.Intel.WormholeClasses.txt" />
   </ItemGroup>
   <ItemGroup>
     <!-- The windowless engine's icon registry: every icon source of Icons/ and EVE-O's original icon, read by IconRegistry under these names -->
