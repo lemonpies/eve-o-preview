@@ -148,7 +148,8 @@ namespace EveOPreview.View.Windowless
 					PaintTarget.FillPath(this.Graphics, this.Palette.Brush(fill.Value), outer);
 				}
 
-				if (border.HasValue)
+				// and its border Direct2D's own stroke
+				if (border.HasValue && !this.BorderRoundedOnGpu(device, r, this.Palette[border.Value]))
 				{
 					using (GraphicsPath ring = this.Ring(device, r))
 					{

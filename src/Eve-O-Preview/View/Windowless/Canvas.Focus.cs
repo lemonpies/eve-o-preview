@@ -86,9 +86,10 @@ namespace EveOPreview.View.Windowless
 					Rectangle inside = Rectangle.Inflate(this.ToDevice(walk.Bounds), -edge, -edge);
 					context.Clip(inside);
 					// Inside a rounded box's corners too, anti-aliased, as its children are painted (Canvas.PaintElement; drift A4)
-					if (walk.ClipRadius > 0f)
+					float clipRadius = walk.ClipRadiusIn(context);
+					if (clipRadius > 0f)
 					{
-						rounded.Insert(0, new RoundedClip(inside, Math.Max(0, context.Px(walk.ClipRadius) - edge), CombineMode.Intersect));
+						rounded.Insert(0, new RoundedClip(inside, Math.Max(0, context.Px(clipRadius) - edge), CombineMode.Intersect));
 					}
 				}
 			}

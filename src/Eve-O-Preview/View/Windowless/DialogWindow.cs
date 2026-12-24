@@ -98,6 +98,7 @@ namespace EveOPreview.View.Windowless
 			this.AutoScaleMode = AutoScaleMode.None;
 			this.KeyPreview = false;
 			this._canvas = new Canvas { Dock = DockStyle.Fill, Background = Token.DialogBorder, WindowRadius = WindowRadius };
+			this._canvas.EdgeColourChanged += this.CanvasEdgeColourChanged;
 			this.Controls.Add(this._canvas);
 			// Enter accepts as the accept button does, so not while that button is greyed or hidden
 			this._canvas.AcceptAction = () =>
@@ -577,23 +578,48 @@ namespace EveOPreview.View.Windowless
 		{
 			base.OnHandleCreated(e);
 
-			// Windows 11's round corners (8 px, tokens.md's window radius) and no system border over the drawn one, on EVE-O's own window only, as
-			// MockupDialog and the settings window ask for theirs. Windows 10 and Wine ignore both: the window stays square and only its inside is
-			// drawn round (Canvas.WindowRadius)
-			this.SetOwnWindowAttribute(DwmNativeMethods.DWMWA_WINDOW_CORNER_PREFERENCE, DwmNativeMethods.DWMWCP_ROUND);
-			this.SetOwnWindowAttribute(DwmNativeMethods.DWMWA_BORDER_COLOR, DwmNativeMethods.DWMWA_COLOR_NONE);
+			// Windows 11's round corners (8 px, tokens.md's window radius), on EVE-O's own window only, as the settings window asks for its own:
+			// DWM then draws the round border too, in the drawn border's colour (Canvas.SystemRoundsCorners). Windows 10 refuses the corners and
+			// Wine takes them without rounding anything (SystemCorners): there the window stays square, with no system border over the drawn one,
+			// and only its inside is drawn round (Canvas.WindowRadius)
+			this._canvas.SystemRoundsCorners = SystemCorners.Rounds(this.SetOwnWindowAttribute(DwmNativeMethods.DWMWA_WINDOW_CORNER_PREFERENCE, DwmNativeMethods.DWMWCP_ROUND));
+			this.SetSystemBorder();
 		}
 
-		private void SetOwnWindowAttribute(int attribute, int value)
+		// The system border: in the canvas's border colour where DWM rounds the window, none elsewhere
+		private void SetSystemBorder()
+		{
+			this.SetOwnWindowAttribute(DwmNativeMethods.DWMWA_BORDER_COLOR,
+				this._canvas.SystemRoundsCorners ? DialogWindow.ColorRef(this._canvas.Palette[this._canvas.Background]) : DwmNativeMethods.DWMWA_COLOR_NONE);
+		}
+
+		/// <summary>A colour as the COLORREF (0x00BBGGRR) DWMWA_BORDER_COLOR takes.</summary>
+		internal static int ColorRef(Color c)
+		{
+			return c.R | (c.G << 8) | (c.B << 16);
+		}
+
+		// The theme changed, or a hosted view has another border: the border DWM draws takes the new colour
+		private void CanvasEdgeColourChanged(object sender, EventArgs e)
+		{
+			if (this.IsHandleCreated && this._canvas.SystemRoundsCorners)
+			{
+				this.SetSystemBorder();
+			}
+		}
+
+		// The call's HRESULT (0: DWM took the attribute)
+		private int SetOwnWindowAttribute(int attribute, int value)
 		{
 			try
 			{
-				DwmNativeMethods.DwmSetWindowAttribute(this.Handle, attribute, ref value, sizeof(int));
+				return DwmNativeMethods.DwmSetWindowAttribute(this.Handle, attribute, ref value, sizeof(int));
 			}
 			catch (InvalidOperationException)
 			{
-				// The unit tests' stand-in for dwmapi (DwmNativeMethods.Sim) throws this when a test runs no simulated desktop; dwmapi itself
-				// answers with an HRESULT, which a look needs no check of
+				// The unit tests' stand-in for dwmapi (DwmNativeMethods.Sim) throws this when a test runs no simulated desktop: E_FAIL, not
+				// taken; dwmapi itself answers with an HRESULT
+				return unchecked((int)0x80004005);
 			}
 		}
 

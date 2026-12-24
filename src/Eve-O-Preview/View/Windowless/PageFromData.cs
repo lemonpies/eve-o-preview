@@ -69,6 +69,12 @@ namespace EveOPreview.View.Windowless
 			}
 
 			PageFromData.Add(canvas.Root, view.Root, built, source, canvas.Language);
+			// The view's root alone is the window's own box: a runtime table row's nodes hold no parent either as they are built (TableRows.Make)
+			if (built.Elements.TryGetValue(view.Root.Key, out Element root) && root is BoxElement window)
+			{
+				window.IsWindowBox = window.Radius > 0f;
+			}
+
 			PageFromData.TakeDrawnScroll(view, built);
 			PageFromData.TakePartOpacity(view, built);
 			PageFromData.TakeCollapsedBorders(view, built);

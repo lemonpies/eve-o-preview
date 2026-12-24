@@ -87,10 +87,10 @@ namespace EveOPreview.View
 		protected override void OnHandleCreated(EventArgs e)
 		{
 			base.OnHandleCreated(e);
-			this.SuppressNativeWindowBorder();
+			this.SetSystemCornersAndBorder();
 		}
 
-		private void SuppressNativeWindowBorder()
+		private void SetSystemCornersAndBorder()
 		{
 			if (!this.IsHandleCreated)
 			{
@@ -98,27 +98,51 @@ namespace EveOPreview.View
 			}
 
 			IntPtr handle = this.Handle;
-			// Suppress Windows 11's 1-px native border on EVE-O's own borderless settings window;
-			// Windows 10 and Wine ignore DWMWA_BORDER_COLOR (HRESULT ignored).
-			this.SetOwnWindowDwmAttribute(handle, DWMWA_BORDER_COLOR, DWMWA_COLOR_NONE);
 			// Explicitly request Windows 11 rounded corners (DWMWCP_ROUND = 2) on EVE-O's own settings
-			// window handle because WM_NCCALCSIZE returning 0 with DWMWA_COLOR_NONE otherwise leaves
-			// the corners sharp; Windows 10 and Wine have no corner rounding and ignore this attribute.
-			this.SetOwnWindowDwmAttribute(handle, DWMWA_WINDOW_CORNER_PREFERENCE, DWMWCP_ROUND);
+			// window handle because WM_NCCALCSIZE returning 0 otherwise leaves the corners sharp;
+			// Windows 10 refuses this attribute and Wine takes it without rounding anything (SystemCorners):
+			// there the canvases draw the rounded edge themselves (Canvas.SystemRoundsCorners).
+			bool rounded = Windowless.SystemCorners.Rounds(this.SetOwnWindowDwmAttribute(handle, DWMWA_WINDOW_CORNER_PREFERENCE, DWMWCP_ROUND));
+			foreach (Windowless.Canvas canvas in this.WindowCanvases)
+			{
+				canvas.SystemRoundsCorners = rounded;
+			}
+
+			this.SetSystemBorder();
 		}
 
-		private void SetOwnWindowDwmAttribute(IntPtr handle, int attribute, int value)
+		// Windows 11's 1-px native border on EVE-O's own borderless settings window: in the drawn border's
+		// colour where DWM rounds the window, none elsewhere (Windows 10 and Wine ignore DWMWA_BORDER_COLOR).
+		private void SetSystemBorder()
+		{
+			Windowless.Canvas canvas = this._shellCanvas;
+			int colour = canvas.SystemRoundsCorners ? Windowless.DialogWindow.ColorRef(canvas.Palette[canvas.Background]) : DWMWA_COLOR_NONE;
+			this.SetOwnWindowDwmAttribute(this.Handle, DWMWA_BORDER_COLOR, colour);
+		}
+
+		// The theme changed (RefreshShellTheme) or the shell was built, with its record's border: DWM's border takes the colour.
+		private void ShellEdgeColourChanged(object sender, EventArgs e)
+		{
+			if (this.IsHandleCreated && this._shellCanvas.SystemRoundsCorners)
+			{
+				this.SetSystemBorder();
+			}
+		}
+
+		// The call's HRESULT (0: DWM took the attribute).
+		private int SetOwnWindowDwmAttribute(IntPtr handle, int attribute, int value)
 		{
 			this._dwmWindowAttributeCalls.Add((handle, attribute, value));
 			try
 			{
 				int attrValue = value;
-				DwmNativeMethods.DwmSetWindowAttribute(handle, attribute, ref attrValue, sizeof(int));
+				return DwmNativeMethods.DwmSetWindowAttribute(handle, attribute, ref attrValue, sizeof(int));
 			}
 			catch
 			{
 				// DwmNativeMethods.Sim throws when SimDesktopBridge.ActiveDesktop is null in unit tests,
-				// and dwmapi.dll is unavailable on non-Windows platforms.
+				// and dwmapi.dll is unavailable on non-Windows platforms: E_FAIL, not taken.
+				return unchecked((int)0x80004005);
 			}
 		}
 
@@ -212,6 +236,7 @@ namespace EveOPreview.View
 			// CreateParams sets WS_THICKFRAME | WS_MINIMIZEBOX | WS_SYSMENU and clears WS_MAXIMIZEBOX
 			this.FormBorderStyle = FormBorderStyle.None;
 			this.ShowOriginalIcon();
+			this._shellCanvas.EdgeColourChanged += this.ShellEdgeColourChanged;
 
 			this._windowSystemMenu = new ContextMenuStrip
 			{

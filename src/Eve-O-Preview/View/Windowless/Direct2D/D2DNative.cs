@@ -274,6 +274,7 @@ namespace EveOPreview.View.Windowless.Direct2D
 		public const int TargetCreateSolidColorBrush = 8;
 		public const int TargetCreateLayer = 13;
 		public const int TargetFillRectangle = 17;
+		public const int TargetDrawRoundedRectangle = 18;
 		public const int TargetFillRoundedRectangle = 19;
 		public const int TargetFillEllipse = 21;
 		public const int TargetDrawGeometry = 22;
@@ -376,6 +377,9 @@ namespace EveOPreview.View.Windowless.Direct2D
 
 	[UnmanagedFunctionPointer(CallingConvention.StdCall)]
 	internal delegate void TargetFillRectangle(IntPtr self, ref D2D1_RECT_F rect, IntPtr brush);
+
+	[UnmanagedFunctionPointer(CallingConvention.StdCall)]
+	internal delegate void TargetDrawRoundedRectangle(IntPtr self, ref D2D1_ROUNDED_RECT rect, IntPtr brush, float strokeWidth, IntPtr strokeStyle);
 
 	[UnmanagedFunctionPointer(CallingConvention.StdCall)]
 	internal delegate void TargetFillRoundedRectangle(IntPtr self, ref D2D1_ROUNDED_RECT rect, IntPtr brush);

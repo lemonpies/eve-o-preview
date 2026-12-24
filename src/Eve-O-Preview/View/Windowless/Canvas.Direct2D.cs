@@ -11,10 +11,54 @@ namespace EveOPreview.View.Windowless
 	/// DirectWrite, instead of on WinForms' double buffer. Everything else paints by GDI+ exactly as before: PaintCanvas (every picture and
 	/// test), an OnPaint not run by a WM_PAINT (a print, WM_PRINTCLIENT, or a test's call), a canvas whose Direct2D failed three frames in a
 	/// row (a lost device's frame doesn't count: AfterFailedGpuFrame), and the Linux build. A hidden window holds no render target
-	/// (OnVisibleChanged): no video memory while the settings window is in the tray
+	/// (OnVisibleChanged): no video memory while the settings window is in the tray. The window's paint (OnPaint) and the paint pass both
+	/// ways share are here too
 	/// </summary>
 	public partial class Canvas
 	{
+		protected override void OnPaintBackground(PaintEventArgs pevent)
+		{
+			// OnPaint paints the whole canvas
+		}
+
+		protected override void OnPaint(PaintEventArgs e)
+		{
+			// A window's WM_PAINT on the GPU where it can, else by GDI+
+			if (!this.PaintOnGpu(e))
+			{
+				this.PaintCanvas(e.Graphics, e.ClipRectangle, true);
+			}
+		}
+
+		// The paint pass on a GDI+ Graphics (PaintCanvas) or a window's Direct2D surface (PaintOnGpu): the background, the elements,
+		// the focus's mark, the drop place and the lifted row, the rounded edge
+		private void PaintPass(PaintContext context, Rectangle clip, bool live)
+		{
+			Rectangle whole = new Rectangle(Point.Empty, this.ClientSize);
+			context.SquareWindow = this.LeavesCornersToDwm(live);
+			context.FillDevice(whole, this.Background);
+			this.PaintInFlowThenPositioned(context, Rectangle.Inflate(clip, 1, 1));
+			this.PaintFocus(context);
+			this.PaintDrop(context);
+			this.PaintFloat(context);
+			if (this.DrawsEdge(live))
+			{
+				context.WindowEdge(whole, this.WindowRadius, this.Background);
+			}
+		}
+
+		// Whether a paint leaves the window's corners to DWM: the live paint of a window DWM rounds and borders itself (SystemRoundsCorners)
+		private bool LeavesCornersToDwm(bool live)
+		{
+			return live && this.SystemRoundsCorners;
+		}
+
+		// Whether a paint draws the window's rounded edge
+		private bool DrawsEdge(bool live)
+		{
+			return this.WindowRadius > 0f && !this.LeavesCornersToDwm(live);
+		}
+
 #if !LINUX
 		// WM_PAINT (winuser.h)
 		private const int WM_PAINT = 0x000F;
@@ -73,7 +117,7 @@ namespace EveOPreview.View.Windowless
 			// A due layout first (M1), as PaintCanvas runs it
 			this.FlushLayout();
 			this._d2d ??= new D2DSurface(this.Handle);
-			if (this._d2d.Render(this.ClientSize, e.ClipRectangle, area => this.PaintPass(new PaintContext(this._d2d, this.EngineScale, this.Palette, this._language), area)))
+			if (this._d2d.Render(this.ClientSize, e.ClipRectangle, area => this.PaintPass(new PaintContext(this._d2d, this.EngineScale, this.Palette, this._language), area, true)))
 			{
 				this._gpuFailures = 0;
 				return true;
@@ -87,7 +131,7 @@ namespace EveOPreview.View.Windowless
 
 			using (BufferedGraphics buffer = BufferedGraphicsManager.Current.Allocate(e.Graphics, this.ClientRectangle))
 			{
-				this.PaintCanvas(buffer.Graphics, e.ClipRectangle);
+				this.PaintCanvas(buffer.Graphics, e.ClipRectangle, true);
 				buffer.Render(e.Graphics);
 			}
 

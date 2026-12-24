@@ -48,6 +48,14 @@ namespace EveOPreview.View.Windowless.Direct2D
 			this._methods.FillRoundedRectangle(this._target, ref fill, this.Brush(colour));
 		}
 
+		/// <summary>A rounded rectangle's outline in a colour, a solid stroke of a width centred on it, anti-aliased (a box's border, PaintContext.Box).</summary>
+		public void DrawRoundedRectangle(RectangleF rect, float radius, Color colour, float width)
+		{
+			this.Antialias(true);
+			D2D1_ROUNDED_RECT outline = new D2D1_ROUNDED_RECT { Rect = new D2D1_RECT_F(rect), RadiusX = radius, RadiusY = radius };
+			this._methods.DrawRoundedRectangle(this._target, ref outline, this.Brush(colour), width, IntPtr.Zero);
+		}
+
 		/// <summary>An ellipse filling a rectangle in a colour, anti-aliased.</summary>
 		public void FillEllipse(RectangleF rect, Color colour)
 		{

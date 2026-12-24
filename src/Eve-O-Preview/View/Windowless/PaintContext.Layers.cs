@@ -49,6 +49,12 @@ namespace EveOPreview.View.Windowless
 #endif
 
 		/// <summary>
+		/// Whether this paint leaves the window's round corners to DWM (Canvas.SystemRoundsCorners, a live paint): the record's window box
+		/// (BoxElement.IsWindowBox) is then drawn, and clips its children, square
+		/// </summary>
+		internal bool SquareWindow { get; set; }
+
+		/// <summary>
 		/// The drawing state now, to Restore to: the Graphics' (on the GPU the stand-in's, whose smoothing the elements set) and the surface's
 		/// depth
 		/// </summary>
@@ -192,6 +198,22 @@ namespace EveOPreview.View.Windowless
 			return true;
 		}
 
+		// A rounded box's 1 px border as Direct2D's own stroke: the ring Box draws by GDI+ (Ring: the outer radius r, the inner r less a
+		// hairline, round one centre), its centre line half a hairline in, so no path geometry is made for each box at each paint
+		private bool BorderRoundedOnGpu(Rectangle device, int radius, Color colour)
+		{
+			if (this.D2D == null)
+			{
+				return false;
+			}
+
+			float half = this.Hairline / 2f;
+			float r = Math.Min(2 * radius, Math.Min(device.Width, device.Height)) / 2f;
+			RectangleF centred = new RectangleF(device.X + half, device.Y + half, device.Width - this.Hairline, device.Height - this.Hairline);
+			this.D2D.DrawRoundedRectangle(centred, Math.Max(0f, r - half), colour, this.Hairline);
+			return true;
+		}
+
 		private bool DiscOnGpu(Rectangle device, Color colour)
 		{
 			if (this.D2D == null)
@@ -255,6 +277,11 @@ namespace EveOPreview.View.Windowless
 		}
 #else
 		private bool FillRoundedOnGpu(Rectangle device, int radius, Color colour)
+		{
+			return false;
+		}
+
+		private bool BorderRoundedOnGpu(Rectangle device, int radius, Color colour)
 		{
 			return false;
 		}
