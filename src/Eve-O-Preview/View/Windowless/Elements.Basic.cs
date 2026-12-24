@@ -640,7 +640,8 @@ namespace EveOPreview.View.Windowless
 				if (((this.RunInks != null && this.RunInks.Count > 0) || this.Children.OfType<LinkElement>().Any()) && !over.HasValue)
 				{
 					Color main = context.Palette[laid];
-					LayoutText.Draw(context, lines, run => this.RunInk(run) is Token ink ? context.Palette[ink] : main);
+					// in a dragged row a run's own colour gives way as the text's does (04's grip in its ghost: ListRowElement.DragTextOf)
+					LayoutText.Draw(context, lines, run => this.RunInk(run) is Token ink ? context.Palette[ListRowElement.DragTextOf(this, ink) ?? ink] : main);
 					return;
 				}
 
