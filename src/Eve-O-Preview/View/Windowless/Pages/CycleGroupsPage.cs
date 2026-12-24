@@ -777,6 +777,8 @@ namespace EveOPreview.View.Windowless.Pages
 		private void WireMemberRows()
 		{
 			IReadOnlyList<string> keys = this.Members.Keys;
+			// Set after every row was read: reading a text runs a due layout, so a text set in between cost a layout pass for each row
+			List<(string Node, string Text)> changed = new List<(string Node, string Text)>();
 			for (int i = 0; i < keys.Count; i++)
 			{
 				string title = keys[i];
@@ -791,7 +793,7 @@ namespace EveOPreview.View.Windowless.Pages
 				string shown = this.ClientOf(title).Name;
 				if (name != null && name.Text != shown)
 				{
-					this.Canvas.SetNodeText(name.Name, shown);
+					changed.Add((name.Name, shown));
 				}
 
 				// the "also in" tag (row e49966c42b, "· also in {0}"): the other groups, joined as the language joins a list
@@ -801,7 +803,7 @@ namespace EveOPreview.View.Windowless.Pages
 					string also = this.Row(CycleGroupsPage.AlsoInRow, ListText.JoinIn(this.OtherGroupsOf(title), this.Canvas.Language));
 					if (tag.Text != also)
 					{
-						this.Canvas.SetNodeText(tag.Name, also);
+						changed.Add((tag.Name, also));
 					}
 				}
 
@@ -813,6 +815,11 @@ namespace EveOPreview.View.Windowless.Pages
 
 				buttons[0].ScreenReaderName = this.RemoveNameOf(shown);
 				this.WireOnce(buttons[0], () => this.Raise(() => this.MemberRemoved?.Invoke(title)));
+			}
+
+			foreach ((string node, string text) in changed)
+			{
+				this.Canvas.SetNodeText(node, text);
 			}
 		}
 

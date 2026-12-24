@@ -106,6 +106,9 @@ namespace EveOPreview.View
 		// Cycle-group master/detail (issue: unlimited named cycle groups).
 		// Master list:
 		void SetCycleGroups(IReadOnlyList<string> groupNames, int selectedIndex);
+		// A group or a member moved to another place: the rows with their places, the groups' names and headers (as SetCharacters and
+		// CycleGroupHeaders give them) and the selected group, all at once, so the page is laid out once.
+		void SetCycleGroupOrder(IReadOnlyList<CharacterRow> rows, IReadOnlyList<string> groupNames, IReadOnlyList<(Keys Forward, Keys Backward, bool KeepPlace)> headers, int selectedIndex);
 		// Detail for the selected group: its forward/back hotkeys, the titles of its member clients in their cycle order, and its KeepPlace.
 		void SetCycleGroupDetail(Keys forward, Keys backward, IReadOnlyList<string> memberClients, bool keepPlace);
 		void SetMinimizeAllHotkey(Keys hotkey);

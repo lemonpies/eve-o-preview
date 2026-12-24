@@ -1,5 +1,6 @@
 using EveOPreview.Configuration;
 using EveOPreview.Configuration.Implementation;
+using EveOPreview.Mediator.Messages;
 using EveOPreview.View;
 using System;
 using System.Collections.Generic;
@@ -154,7 +155,12 @@ namespace EveOPreview.Presenters
 		// whether it resumes where it left off
 		private void PushCycleGroupHeadersToView()
 		{
-			this.View.CycleGroupHeaders = this.CycleGroups
+			this.View.CycleGroupHeaders = this.CycleGroupHeadersNow();
+		}
+
+		private List<(Keys Forward, Keys Backward, bool KeepPlace)> CycleGroupHeadersNow()
+		{
+			return this.CycleGroups
 				.Select(group => (this.FirstHotkey(group.ForwardHotkeys), this.FirstHotkey(group.BackwardHotkeys), group.KeepPlace))
 				.ToList();
 		}
@@ -315,9 +321,22 @@ namespace EveOPreview.Presenters
 				this._selectedCycleGroupIndex = groups.IndexOf(selected);
 			}
 
-			this._configurationStorage.Save();
+			// The row dropped stands in its place first, then the rest. The save waits for a short quiet time, so drops in a row are written
+			// once; closing, minimizing and a profile switch write it at once. It is asked for before the refresh, which may throw
+			this.PushCycleGroupOrderToView();
+			this.ScheduleCoalescedConfigurationSave();
+			// The groups' order decides which of two uses of one key gets it, so the keys are gone through again; unchanged ones stay registered
 			await this.RefreshAllHotkeys();
-			this.PushCycleGroupsToView();
+		}
+
+		// A group or a member in another place: the groups' names, first keys and members in one push, so the page is laid out once (each part
+		// pushed by itself laid it out again). Nothing the Characters page shows changes with the order, so it isn't built again
+		private void PushCycleGroupOrderToView()
+		{
+			using IDisposable push = this.PushingToView();
+
+			List<CharacterRow> rows = this.OrderedCharacterRows(out List<CycleGroupConfiguration> groups);
+			this.View.SetCycleGroupOrder(rows, groups.Select(group => group.Name).ToList(), this.CycleGroupHeadersNow(), this._selectedCycleGroupIndex);
 		}
 
 		private async void RenumberCycleGroupMembership(int index, List<string> members)
@@ -339,10 +358,12 @@ namespace EveOPreview.Presenters
 			CycleGroupPositions.Reorder(group.ClientsOrder, members);
 			this.NoteCycleGroups("member order edit");
 
-			// Saved at once, as every other cycle group edit is (it was left unsaved, so the profile counted as changed)
-			this._configurationStorage.Save();
-			await this.RefreshAllHotkeys();
-			this.PushCharactersToView();
+			// As a group's move (MoveCycleGroup): shown first, saved after a short quiet time
+			this.PushCycleGroupOrderToView();
+			this.ScheduleCoalescedConfigurationSave();
+			// No key depends on a member's place: only the previews' service is told, which drops the predictions made with the old order. The
+			// profile, Dotlan and intel keys are not gone through (RefreshAllHotkeys)
+			await this._mediator.Send(new RefreshHotkeys());
 		}
 
 		// KeepPlace on or off for a group, saved at once. On makes it the one priority group: every other group loses it in the same save

@@ -18,6 +18,15 @@ namespace EveOPreview.View
 			this.ShowCycleGroupsPage();
 		}
 
+		public void SetCycleGroupOrder(IReadOnlyList<CharacterRow> rows, IReadOnlyList<string> groupNames, IReadOnlyList<(Keys Forward, Keys Backward, bool KeepPlace)> headers, int selectedIndex)
+		{
+			this._characterRows = rows ?? Array.Empty<CharacterRow>();
+			this._cycleGroupNames = groupNames ?? Array.Empty<string>();
+			this._cycleGroupHeaders = headers ?? Array.Empty<(Keys, Keys, bool)>();
+			this._selectedCycleGroupIndex = selectedIndex;
+			this.ShowCycleGroupsPage();
+		}
+
 		public void SetCycleGroupDetail(Keys forward, Keys backward, IReadOnlyList<string> memberClients, bool keepPlace)
 		{
 			foreach (Windowless.Pages.CycleGroupsPage page in this.CycleGroupsPages)
