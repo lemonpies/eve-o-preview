@@ -88,7 +88,7 @@ namespace EveOPreview.Configuration
 		}
 
 		// The Status markers tab: each status's Symbol and Bleed boxes, its symbol colour and bleed colour (under its name), the order of
-		// the 19 (the Cycle group indicator's row has its Symbol box alone), the Bleed effects card's Static | Pulsing bar and two sliders, the
+		// the 19 (the row of Excluded from cycle group has its Symbol box alone), the Bleed effects card's Static | Pulsing bar and two sliders, the
 		// Status symbols card's Static | Pulsing bar and the cap on symbols
 		private static void RegisterStatusMarkers(ThumbnailConfiguration d)
 		{
