@@ -356,6 +356,13 @@ namespace EveOPreview.View.Windowless
 						: this.Icon.Value == IconName.Minimize ? size / IconRegistry.CrossWidth
 						: size;
 					RectangleF square = new RectangleF(this.Bounds.Left + ((this.Bounds.Width - size) / 2f), this.Bounds.Top + ((this.Bounds.Height - height) / 2f), size, height);
+					// A drawn glyph in a button drawn in its record's look (03's place table's "×" cell, 02's picked file's) stands as the label the
+					// record draws it on does; the title bars' "−" and "×", which have none, stand in the middle, where Edge's 13 and 14 px ones ink
+					if (own != null && IconElement.GlyphBox(this.Icon.Value, this.Bounds) is RectangleF glyph)
+					{
+						square = glyph;
+					}
+
 					// Where the record lays its icon, for a button drawn in its record's look (03's .rm cell, 26 px high, lays its 12 px icon
 					// 5.78 px under its top, not centred at 7)
 					if (own != null && this.TryPlace("svg", out RectangleF place))
