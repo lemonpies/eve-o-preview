@@ -72,13 +72,13 @@ namespace EveOPreview.View.Windowless.Pages
 			/// <summary>Button in excerpt-1</summary>
 			internal const string BtnCustomLogFolder = "btn:c3c9225b03";
 			/// <summary>CheckBox in excerpt-1</summary>
-			internal const string Ck1d0c8304ba = "ck@1d0c8304ba";
-			/// <summary>ColorTile in excerpt-1</summary>
-			internal const string Sw1d0c8304ba = "sw@1d0c8304ba";
+			internal const string AcCk = "ac-ck";
 			/// <summary>Slider in excerpt-1</summary>
-			internal const string SlB7152342a2 = "sl@b7152342a2";
+			internal const string AcSize = "ac-size";
 			/// <summary>DropDown in excerpt-1</summary>
-			internal const string CmbB7152342a2 = "cmb@b7152342a2";
+			internal const string AcStyle = "ac-style";
+			/// <summary>ColorTile in excerpt-1</summary>
+			internal const string AcColor = "ac-color";
 		}
 
 		/// <summary>The slot rows' text keys</summary>

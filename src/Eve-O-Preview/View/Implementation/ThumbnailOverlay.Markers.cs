@@ -479,6 +479,12 @@ namespace EveOPreview.View
 			MarkerSlot[] slots = this.RowSlots();
 			for (int i = 0; i < row.Icons.Count; i++)
 			{
+				// A repaint's area the symbol doesn't meet leaves it out, as every other part (OverlayAreaPictureBox_Paint)
+				if (!Rectangle.Inflate(row.Icons[i], 1, 1).IntersectsWith(e.ClipRectangle))
+				{
+					continue;
+				}
+
 				MarkerSlot slot = slots[i];
 				double fade = this.SymbolFadeOf(slot, now);
 				if (row.AsDots)

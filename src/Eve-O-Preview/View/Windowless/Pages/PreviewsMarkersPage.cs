@@ -45,13 +45,13 @@ namespace EveOPreview.View.Windowless.Pages
 		// The Bleed color tile's screen-reader name after the row's status name: "Bleed color" (G11)
 		internal const string BleedColorRow = "02b4a1a16e";
 
-		// The Bleed effects card's title: it names the card's Static | Pulsing bar and its two sliders for a screen reader
+		// The Bleed effects card's title: it names the card's Static | Pulse bar and its two sliders for a screen reader
 		private const string BleedEffectsRow = "c86797cc6c";
 
-		// The Status symbols card's title: it names the card's Static | Pulsing bar
+		// The Status symbols card's title: it names the card's Static | Pulse bar
 		private const string StatusSymbolsRow = "7e2c235cab";
 
-		/// <summary>The Static | Pulsing bars' options: Static, still; Pulsing, the glow or the symbols pulse.</summary>
+		/// <summary>The Static | Pulse bars' options: Static, still; Pulse, the glow or the symbols pulse.</summary>
 		internal const int StaticIndex = 0;
 		internal const int PulsingIndex = 1;
 
@@ -188,7 +188,7 @@ namespace EveOPreview.View.Windowless.Pages
 			this._maxSymbolsNumberBox.Enabled = this._markersOn && limited;
 		}
 
-		/// <summary>Chooses Pulsing (on) or Static on a Static | Pulsing bar by its id, without raising its Action.</summary>
+		/// <summary>Chooses Pulse (on) or Static on a Static | Pulse bar by its id, without raising its Action.</summary>
 		internal void SetPulse(string key, bool on)
 		{
 			SegmentedElement bar = this.Find<SegmentedElement>(key);
@@ -241,10 +241,10 @@ namespace EveOPreview.View.Windowless.Pages
 				this._list.DrawnGutter = true;
 			}
 
-			// Named for a screen reader by the labels beside them (README 6): the list by its card's title, each Static | Pulsing bar by its card's
+			// Named for a screen reader by the labels beside them (README 6): the list by its card's title, each Static | Pulse bar by its card's
 			// title, the two Bleed sliders by the card's title and their own label, the cap's box and its number by the sentence they stand in
 			// (the number after the Status symbols card's title)
-			this._list.ScreenReaderName = this.Row("886cabafe8");
+			this._list.ScreenReaderName = this.Row("4c9670c18c");
 			this._pulseBleedSegmented.ScreenReaderName = this.Row(PreviewsMarkersPage.BleedEffectsRow);
 			this._pulseSymbolSegmented.ScreenReaderName = this.Row(PreviewsMarkersPage.StatusSymbolsRow);
 			this._strengthXSlider.ScreenReaderName = this.Row(PreviewsMarkersPage.BleedEffectsRow) + " " + this.Row("eafcd7e727");

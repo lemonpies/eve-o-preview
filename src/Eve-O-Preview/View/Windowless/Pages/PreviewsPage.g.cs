@@ -118,11 +118,11 @@ namespace EveOPreview.View.Windowless.Pages
 
 		private readonly CheckBoxElement _activeClientCheckBox;
 
-		private readonly ColorTileElement _activeColorColorTile;
-
 		private readonly SliderElement _activeSizeSlider;
 
 		private readonly DropDownElement _activeStyleDropDown;
+
+		private readonly ColorTileElement _activeColorColorTile;
 
 		private readonly IReadOnlyDictionary<string, string> _keys;
 
@@ -139,7 +139,7 @@ namespace EveOPreview.View.Windowless.Pages
 			this._tabTabStrip = this.Find<TabStripElement>("tabstrip");
 			this._openDummyButton = this.Find<ButtonElement>("tab-dummy");
 			this._shapeDropDown = this.Find<DropDownElement>("cmb@ea5c1a20b7");
-			this._sizeSlider = this.Find<SliderElement>("sl@b7152342a2#0");
+			this._sizeSlider = this.Find<SliderElement>("sl@b7152342a2");
 			this._previewWidthNumberBox = this.Find<NumberBoxElement>("num#0");
 			this._previewHeightNumberBox = this.Find<NumberBoxElement>("num#1");
 			this._ratioLockButton = this.Find<ButtonElement>("btn.ico");
@@ -185,10 +185,10 @@ namespace EveOPreview.View.Windowless.Pages
 			this._damageMeterCheckBox = this.Find<CheckBoxElement>("dps-ck");
 			this._damageInColorColorTile = this.Find<ColorTileElement>("dps-in-color");
 			this._damageOutColorColorTile = this.Find<ColorTileElement>("dps-out-color");
-			this._activeClientCheckBox = this.Find<CheckBoxElement>("ck@1d0c8304ba");
-			this._activeColorColorTile = this.Find<ColorTileElement>("sw@1d0c8304ba");
-			this._activeSizeSlider = this.Find<SliderElement>("sl@b7152342a2#1");
-			this._activeStyleDropDown = this.Find<DropDownElement>("cmb@b7152342a2");
+			this._activeClientCheckBox = this.Find<CheckBoxElement>("ac-ck");
+			this._activeSizeSlider = this.Find<SliderElement>("ac-size");
+			this._activeStyleDropDown = this.Find<DropDownElement>("ac-style");
+			this._activeColorColorTile = this.Find<ColorTileElement>("ac-color");
 			this._tabTabStrip.SelectionChanged += (sender, e) => this.Raise(() => this.TabChanged?.Invoke(this._tabTabStrip.SelectedIndex));
 			this._openDummyButton.Clicked += (sender, e) => this.Raise(() => this.OpenDummyClicked?.Invoke());
 			this._shapeDropDown.SelectionChanged += (sender, e) => this.Raise(() => this.ShapeChanged?.Invoke(this._shapeDropDown.SelectedIndex));
@@ -239,9 +239,9 @@ namespace EveOPreview.View.Windowless.Pages
 			this._damageInColorColorTile.Clicked += (sender, e) => this.Raise(() => this.DamageInColorClicked?.Invoke());
 			this._damageOutColorColorTile.Clicked += (sender, e) => this.Raise(() => this.DamageOutColorClicked?.Invoke());
 			this._activeClientCheckBox.CheckedChanged += (sender, e) => this.Raise(() => this.ActiveClientChanged?.Invoke(this._activeClientCheckBox.Checked));
-			this._activeColorColorTile.Clicked += (sender, e) => this.Raise(() => this.ActiveColorClicked?.Invoke());
 			this._activeSizeSlider.PositionChanged += (sender, e) => this.Raise(() => this.ActiveSizeChanged?.Invoke(this._activeSizeSlider.Position));
 			this._activeStyleDropDown.SelectionChanged += (sender, e) => this.Raise(() => this.ActiveStyleChanged?.Invoke(this._activeStyleDropDown.SelectedIndex));
+			this._activeColorColorTile.Clicked += (sender, e) => this.Raise(() => this.ActiveColorClicked?.Invoke());
 			this.Bound();
 		}
 
@@ -263,7 +263,7 @@ namespace EveOPreview.View.Windowless.Pages
 		/// <summary>cmb@ea5c1a20b7 its value changed by the user.</summary>
 		internal Action<int> ShapeChanged { get; set; }
 
-		/// <summary>sl@b7152342a2#0 its value changed by the user.</summary>
+		/// <summary>sl@b7152342a2 its value changed by the user.</summary>
 		internal Action<int> SizeChanged { get; set; }
 
 		/// <summary>num#0 its value changed by the user.</summary>
@@ -401,17 +401,17 @@ namespace EveOPreview.View.Windowless.Pages
 		/// <summary>dps-out-color clicked.</summary>
 		internal Action DamageOutColorClicked { get; set; }
 
-		/// <summary>ck@1d0c8304ba its value changed by the user.</summary>
+		/// <summary>ac-ck its value changed by the user.</summary>
 		internal Action<bool> ActiveClientChanged { get; set; }
 
-		/// <summary>sw@1d0c8304ba clicked.</summary>
-		internal Action ActiveColorClicked { get; set; }
-
-		/// <summary>sl@b7152342a2#1 its value changed by the user.</summary>
+		/// <summary>ac-size its value changed by the user.</summary>
 		internal Action<int> ActiveSizeChanged { get; set; }
 
-		/// <summary>cmb@b7152342a2 its value changed by the user.</summary>
+		/// <summary>ac-style its value changed by the user.</summary>
 		internal Action<int> ActiveStyleChanged { get; set; }
+
+		/// <summary>ac-color clicked.</summary>
+		internal Action ActiveColorClicked { get; set; }
 
 		/// <summary>The texts span:6d7ea191cf shows: the drawn one, or the text a state names (the spec's texts row).</summary>
 		internal enum FooterStatusState
@@ -448,7 +448,7 @@ namespace EveOPreview.View.Windowless.Pages
 		internal const string AlsoView = "wizard-5";
 
 		/// <summary>The keys that view gives the page's elements, by their own keys (null: it draws no such element).</summary>
-		internal static readonly IReadOnlyDictionary<string, string> AlsoKeys = new Dictionary<string, string>(StringComparer.Ordinal) { { "btn:c3c9225b03", "btn:434becc778" }, { "ck#0", "ck.nw#0" }, { "ck#1", "ck.nw#1" }, { "ck#10", "ck.nw#10" }, { "ck#11", "ck.nw#11" }, { "ck#12", "ck.nw#12" }, { "ck#13", "ck.nw#13" }, { "ck#14", "ck.nw#14" }, { "ck#2", "ck.nw#2" }, { "ck#3", "ck.nw#3" }, { "ck#4", "ck.nw#4" }, { "ck#5", "ck.nw#5" }, { "ck#6", "ck.nw#6" }, { "ck#7", "ck.nw#7" }, { "ck#8", "ck.nw#8" }, { "ck#9", "ck.nw#9" }, { "ck@1d0c8304ba", "ck.nw@1d0c8304ba" }, { "tab-dummy", "btn.sm" } };
+		internal static readonly IReadOnlyDictionary<string, string> AlsoKeys = new Dictionary<string, string>(StringComparer.Ordinal) { { "btn:c3c9225b03", "btn:434becc778" }, { "ck#0", "ck.nw#0" }, { "ck#1", "ck.nw#1" }, { "ck#10", "ck.nw#10" }, { "ck#11", "ck.nw#11" }, { "ck#12", "ck.nw#12" }, { "ck#13", "ck.nw#13" }, { "ck#14", "ck.nw#14" }, { "ck#2", "ck.nw#2" }, { "ck#3", "ck.nw#3" }, { "ck#4", "ck.nw#4" }, { "ck#5", "ck.nw#5" }, { "ck#6", "ck.nw#6" }, { "ck#7", "ck.nw#7" }, { "ck#8", "ck.nw#8" }, { "ck#9", "ck.nw#9" }, { "tab-dummy", "btn.sm" } };
 
 		/// <summary>Builds the page on the other record's view that draws its parts again (AlsoView), in the canvas's language.</summary>
 		internal static PreviewsPage BuildAlso(Canvas canvas, LayoutTexts texts = null)

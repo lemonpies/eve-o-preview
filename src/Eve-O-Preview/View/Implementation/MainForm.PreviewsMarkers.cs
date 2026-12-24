@@ -10,7 +10,7 @@ namespace EveOPreview.View
 {
 	// The game log's choices as the window keeps them (GameLogChoices: the two doors, the Status markers row's size, place and most
 	// symbols, the log folder, the DPS meter's switch, place and colours, and Tab 2's 19 statuses (Excluded from cycle group among them) in
-	// their priority order with their boxes and colours, the two Bleed sliders, the two Static | Pulsing choices and the opt-in cap on
+	// their priority order with their boxes and colours, the two Bleed sliders, the two Static | Pulse choices and the opt-in cap on
 	// simultaneous symbols).
 	// Pushed by the presenter at every load; every edit, on either tab, the Dummy preview or the Custom log folder dialog, goes to the
 	// presenter as the whole set (GameLogChoicesChanged), which asks first where a door opens the game log features (G18)

@@ -2,7 +2,7 @@
  "format": 1,
  "page": "02-previews-dummy-preview-and-cycle-group-indicator",
  "source": "02-previews-dummy-preview-and-cycle-group-indicator.html",
- "sha256": "4c61a12c420c5ca181b60759e10d6ce618faade7b712a6f3cb51b647d5188225",
+ "sha256": "1e0b2b9ed6e20e21ff17ec87cc3c48c6634fd0a8a013e2cf7faceffaa71cba5b",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -13700,11 +13700,11 @@
             "specH": "23px",
             "children": [
              {
-              "name": "ck#4",
-              "id": "ck@1d0c8304ba",
+              "name": "ac-ck",
+              "id": "ac-ck",
               "kind": "CheckBox",
               "layout": "row",
-              "box": [389, 140.55, 81.3, 13.42],
+              "box": [389, 140.55, 119.28, 13.42],
               "pw": [0, 0, 0, 0],
               "ph": [0, 0, 0, 0],
               "style": "Glyph",
@@ -13735,30 +13735,30 @@
                  "border": "DialogIconBorder",
                  "text": "SelectionText"
                 },
-                "drawnBy": "ck#4"
+                "drawnBy": "ac-ck"
                },
                {
-                "name": "span:ee67391c09",
-                "id": "span:ee67391c09",
+                "name": "span:e0d8447b28",
+                "id": "span:e0d8447b28",
                 "kind": "Label",
                 "layout": "text",
-                "box": [408, 140.55, 62.3, 13.42],
+                "box": [408, 140.55, 100.28, 13.42],
                 "pw": [0, 0, 0, 0],
                 "ph": [0, 0, 0, 0],
                 "tokens": {
                  "text": "InputText"
                 },
                 "text": {
-                 "key": "ee67391c09",
-                 "src": "Active client",
-                 "en": "Active client",
+                 "key": "e0d8447b28",
+                 "src": "Active client border",
+                 "en": "Active client border",
                  "sample": false,
                  "role": "Body",
                  "lineHeight": 13.42,
                  "lines": [
-                  [408, 138.55, 470.3, 154.55]
+                  [408, 138.55, 508.28, 154.55]
                  ],
-                 "maxContent": 62.3,
+                 "maxContent": 100.28,
                  "ellipsis": false,
                  "whiteSpace": "nowrap",
                  "align": "start",
@@ -13770,87 +13770,10 @@
                   "weight": 400,
                   "family": "Segoe UI"
                  },
-                 "locale": "Windowless.t.ee67391c09",
+                 "locale": "Windowless.t.e0d8447b28",
                  "anchor": "left"
                 },
                 "growth": "right"
-               }
-              ]
-             },
-             {
-              "name": "ov-hl-pair",
-              "id": "ov-hl-pair",
-              "kind": "Box",
-              "layout": "row",
-              "box": [717.8, 138.27, 64.2, 18],
-              "pw": [0, 0, 0, 0],
-              "ph": [0, 0, 0, 0],
-              "row": ".ov-ac-row .ov-hl-pair",
-              "cls": "ov-hl-pair",
-              "margin": [0, 0, 0, 239.5],
-              "marginAuto": [false, false, false, true],
-              "gap": [6, 6],
-              "justify": "normal",
-              "align": "center",
-              "children": [
-               {
-                "name": "mut-lab:1d0c8304ba",
-                "id": "mut-lab:1d0c8304ba",
-                "kind": "Label",
-                "layout": "text",
-                "box": [717.8, 140.94, 26.2, 12.64],
-                "pw": [0, 0, 0, 0],
-                "ph": [0, 0, 0, 0],
-                "cls": "mut-lab",
-                "tokens": {
-                 "text": "PreviewsFrowMutLab2Text"
-                },
-                "text": {
-                 "key": "1d0c8304ba",
-                 "src": "Color",
-                 "en": "Color",
-                 "sample": false,
-                 "role": "Value",
-                 "lineHeight": 12.65,
-                 "lines": [
-                  [717.8, 138.94, 744, 153.94]
-                 ],
-                 "maxContent": 26.2,
-                 "ellipsis": false,
-                 "whiteSpace": "nowrap",
-                 "align": "start",
-                 "flex": false,
-                 "runs": [],
-                 "mode": "line",
-                 "font": {
-                  "px": 11,
-                  "weight": 400,
-                  "family": "Segoe UI"
-                 },
-                 "locale": "Windowless.t.1d0c8304ba",
-                 "anchor": "left"
-                },
-                "growth": "right"
-               },
-               {
-                "name": "sw#6",
-                "id": "sw@1d0c8304ba",
-                "kind": "ColorTile",
-                "layout": "leaf",
-                "box": [750, 138.27, 32, 18],
-                "pw": [0, 0, 0, 0],
-                "ph": [0, 0, 0, 0],
-                "row": ".sw",
-                "cls": "sw",
-                "border": [1, 1, 1, 1],
-                "radius": [4, 4, 4, 4],
-                "specW": "32px",
-                "specH": "18px",
-                "tokens": {
-                 "fill": "sample",
-                 "border": "TileBorder"
-                },
-                "interactive": true
                }
               ]
              }
@@ -13911,8 +13834,8 @@
               "growth": "right"
              },
              {
-              "name": "sl#4",
-              "id": "sl@b7152342a2",
+              "name": "ac-size",
+              "id": "ac-size",
               "kind": "Slider",
               "layout": "row",
               "box": [416.23, 163.27, 72, 18],
@@ -13944,7 +13867,7 @@
                 "tokens": {
                  "fill": "SliderTrack"
                 },
-                "drawnBy": "sl#4",
+                "drawnBy": "ac-size",
                 "children": [
                  {
                   "name": "fl#4",
@@ -13961,7 +13884,7 @@
                   "tokens": {
                    "fill": "Accent"
                   },
-                  "drawnBy": "sl#4"
+                  "drawnBy": "ac-size"
                  },
                  {
                   "name": "th#4",
@@ -13983,25 +13906,25 @@
                    "fill": "CheckTick",
                    "border": "Accent"
                   },
-                  "drawnBy": "sl#4"
+                  "drawnBy": "ac-size"
                  }
                 ]
                }
               ]
              },
              {
-              "name": "cmb",
-              "id": "cmb@b7152342a2",
+              "name": "ac-style",
+              "id": "ac-style",
               "kind": "DropDown",
               "layout": "row",
-              "box": [672, 161.27, 110, 22],
+              "box": [548.02, 161.27, 110, 22],
               "pw": [0, 0, 0, 0],
               "ph": [0, 0, 0, 0],
               "row": ".cmb",
               "cls": "cmb",
               "pad": [0, 6, 0, 7],
               "border": [1, 1, 1, 1],
-              "margin": [0, 0, 0, 175.77],
+              "margin": [0, 0, 0, 51.78],
               "marginAuto": [false, false, false, true],
               "gap": [5, 5],
               "radius": [5, 5, 5, 5],
@@ -14021,7 +13944,7 @@
                 "id": "cv:d00635865c",
                 "kind": "Box",
                 "layout": "text",
-                "box": [680, 165.55, 25.56, 13.42],
+                "box": [556.02, 165.55, 25.56, 13.42],
                 "pw": [0, 0, 0, 0],
                 "ph": [0, 0, 0, 0],
                 "cls": "cv",
@@ -14032,7 +13955,7 @@
                 "tokens": {
                  "text": "InputText"
                 },
-                "drawnBy": "cmb",
+                "drawnBy": "ac-style",
                 "text": {
                  "key": "d00635865c",
                  "src": "Solid",
@@ -14041,7 +13964,7 @@
                  "role": "Body",
                  "lineHeight": 13.42,
                  "lines": [
-                  [680, 163.55, 705.56, 179.55]
+                  [556.02, 163.55, 581.58, 179.55]
                  ],
                  "maxContent": 25.56,
                  "ellipsis": true,
@@ -14065,7 +13988,7 @@
                 "id": "ca",
                 "kind": "Icon",
                 "layout": "icon",
-                "box": [768.53, 167.95, 6.47, 8.63],
+                "box": [644.55, 167.95, 6.47, 8.63],
                 "pw": [0, 0, 0, 0],
                 "ph": [0, 0, 0, 0],
                 "row": ".cmb .ca",
@@ -14074,7 +13997,84 @@
                 "tokens": {
                  "text": "InputArrow"
                 },
-                "drawnBy": "cmb"
+                "drawnBy": "ac-style"
+               }
+              ]
+             },
+             {
+              "name": "ov-hl-pair",
+              "id": "ov-hl-pair",
+              "kind": "Box",
+              "layout": "row",
+              "box": [717.8, 163.27, 64.2, 18],
+              "pw": [0, 0, 0, 0],
+              "ph": [0, 0, 0, 0],
+              "row": ".ov-ac-row .ov-hl-pair",
+              "cls": "ov-hl-pair",
+              "margin": [0, 0, 0, 51.78],
+              "marginAuto": [false, false, false, true],
+              "gap": [6, 6],
+              "justify": "normal",
+              "align": "center",
+              "children": [
+               {
+                "name": "mut-lab:1d0c8304ba",
+                "id": "mut-lab:1d0c8304ba",
+                "kind": "Label",
+                "layout": "text",
+                "box": [717.8, 165.94, 26.2, 12.64],
+                "pw": [0, 0, 0, 0],
+                "ph": [0, 0, 0, 0],
+                "cls": "mut-lab",
+                "tokens": {
+                 "text": "PreviewsFrowMutLab2Text"
+                },
+                "text": {
+                 "key": "1d0c8304ba",
+                 "src": "Color",
+                 "en": "Color",
+                 "sample": false,
+                 "role": "Value",
+                 "lineHeight": 12.65,
+                 "lines": [
+                  [717.8, 163.94, 744, 178.94]
+                 ],
+                 "maxContent": 26.2,
+                 "ellipsis": false,
+                 "whiteSpace": "nowrap",
+                 "align": "start",
+                 "flex": false,
+                 "runs": [],
+                 "mode": "line",
+                 "font": {
+                  "px": 11,
+                  "weight": 400,
+                  "family": "Segoe UI"
+                 },
+                 "locale": "Windowless.t.1d0c8304ba",
+                 "anchor": "left"
+                },
+                "growth": "right"
+               },
+               {
+                "name": "ac-color",
+                "id": "ac-color",
+                "kind": "ColorTile",
+                "layout": "leaf",
+                "box": [750, 163.27, 32, 18],
+                "pw": [0, 0, 0, 0],
+                "ph": [0, 0, 0, 0],
+                "row": ".sw",
+                "cls": "sw",
+                "border": [1, 1, 1, 1],
+                "radius": [4, 4, 4, 4],
+                "specW": "32px",
+                "specH": "18px",
+                "tokens": {
+                 "fill": "sample",
+                 "border": "TileBorder"
+                },
+                "interactive": true
                }
               ]
              }
@@ -16104,11 +16104,11 @@
             "specH": "23px",
             "children": [
              {
-              "name": "ck#4",
-              "id": "ck@1d0c8304ba",
+              "name": "ac-ck",
+              "id": "ac-ck",
               "kind": "CheckBox",
               "layout": "row",
-              "box": [429, 140.55, 81.3, 13.42],
+              "box": [429, 140.55, 119.28, 13.42],
               "pw": [0, 0, 0, 0],
               "ph": [0, 0, 0, 0],
               "style": "Glyph",
@@ -16139,30 +16139,30 @@
                  "border": "DialogIconBorder",
                  "text": "SelectionText"
                 },
-                "drawnBy": "ck#4"
+                "drawnBy": "ac-ck"
                },
                {
-                "name": "span:ee67391c09",
-                "id": "span:ee67391c09",
+                "name": "span:e0d8447b28",
+                "id": "span:e0d8447b28",
                 "kind": "Label",
                 "layout": "text",
-                "box": [448, 140.55, 62.3, 13.42],
+                "box": [448, 140.55, 100.28, 13.42],
                 "pw": [0, 0, 0, 0],
                 "ph": [0, 0, 0, 0],
                 "tokens": {
                  "text": "InputText"
                 },
                 "text": {
-                 "key": "ee67391c09",
-                 "src": "Active client",
-                 "en": "Active client",
+                 "key": "e0d8447b28",
+                 "src": "Active client border",
+                 "en": "Active client border",
                  "sample": false,
                  "role": "Body",
                  "lineHeight": 13.42,
                  "lines": [
-                  [448, 138.55, 510.3, 154.55]
+                  [448, 138.55, 548.28, 154.55]
                  ],
-                 "maxContent": 62.3,
+                 "maxContent": 100.28,
                  "ellipsis": false,
                  "whiteSpace": "nowrap",
                  "align": "start",
@@ -16174,87 +16174,10 @@
                   "weight": 400,
                   "family": "Segoe UI"
                  },
-                 "locale": "Windowless.t.ee67391c09",
+                 "locale": "Windowless.t.e0d8447b28",
                  "anchor": "left"
                 },
                 "growth": "right"
-               }
-              ]
-             },
-             {
-              "name": "ov-hl-pair",
-              "id": "ov-hl-pair",
-              "kind": "Box",
-              "layout": "row",
-              "box": [851.8, 138.27, 64.2, 18],
-              "pw": [0, 0, 0, 0],
-              "ph": [0, 0, 0, 0],
-              "row": ".ov-ac-row .ov-hl-pair",
-              "cls": "ov-hl-pair",
-              "margin": [0, 0, 0, 333.5],
-              "marginAuto": [false, false, false, true],
-              "gap": [6, 6],
-              "justify": "normal",
-              "align": "center",
-              "children": [
-               {
-                "name": "mut-lab:1d0c8304ba",
-                "id": "mut-lab:1d0c8304ba",
-                "kind": "Label",
-                "layout": "text",
-                "box": [851.8, 140.94, 26.2, 12.64],
-                "pw": [0, 0, 0, 0],
-                "ph": [0, 0, 0, 0],
-                "cls": "mut-lab",
-                "tokens": {
-                 "text": "PreviewsFrowMutLab2Text"
-                },
-                "text": {
-                 "key": "1d0c8304ba",
-                 "src": "Color",
-                 "en": "Color",
-                 "sample": false,
-                 "role": "Value",
-                 "lineHeight": 12.65,
-                 "lines": [
-                  [851.8, 138.94, 878, 153.94]
-                 ],
-                 "maxContent": 26.2,
-                 "ellipsis": false,
-                 "whiteSpace": "nowrap",
-                 "align": "start",
-                 "flex": false,
-                 "runs": [],
-                 "mode": "line",
-                 "font": {
-                  "px": 11,
-                  "weight": 400,
-                  "family": "Segoe UI"
-                 },
-                 "locale": "Windowless.t.1d0c8304ba",
-                 "anchor": "left"
-                },
-                "growth": "right"
-               },
-               {
-                "name": "sw#6",
-                "id": "sw@1d0c8304ba",
-                "kind": "ColorTile",
-                "layout": "leaf",
-                "box": [884, 138.27, 32, 18],
-                "pw": [0, 0, 0, 0],
-                "ph": [0, 0, 0, 0],
-                "row": ".sw",
-                "cls": "sw",
-                "border": [1, 1, 1, 1],
-                "radius": [4, 4, 4, 4],
-                "specW": "32px",
-                "specH": "18px",
-                "tokens": {
-                 "fill": "sample",
-                 "border": "TileBorder"
-                },
-                "interactive": true
                }
               ]
              }
@@ -16315,8 +16238,8 @@
               "growth": "right"
              },
              {
-              "name": "sl#4",
-              "id": "sl@b7152342a2",
+              "name": "ac-size",
+              "id": "ac-size",
               "kind": "Slider",
               "layout": "row",
               "box": [456.23, 163.27, 84, 18],
@@ -16348,7 +16271,7 @@
                 "tokens": {
                  "fill": "SliderTrack"
                 },
-                "drawnBy": "sl#4",
+                "drawnBy": "ac-size",
                 "children": [
                  {
                   "name": "fl#4",
@@ -16365,7 +16288,7 @@
                   "tokens": {
                    "fill": "Accent"
                   },
-                  "drawnBy": "sl#4"
+                  "drawnBy": "ac-size"
                  },
                  {
                   "name": "th#4",
@@ -16387,25 +16310,25 @@
                    "fill": "CheckTick",
                    "border": "Accent"
                   },
-                  "drawnBy": "sl#4"
+                  "drawnBy": "ac-size"
                  }
                 ]
                }
               ]
              },
              {
-              "name": "cmb",
-              "id": "cmb@b7152342a2",
+              "name": "ac-style",
+              "id": "ac-style",
               "kind": "DropDown",
               "layout": "row",
-              "box": [796, 161.27, 120, 22],
+              "box": [636.02, 161.27, 120, 22],
               "pw": [0, 0, 0, 0],
               "ph": [0, 0, 0, 0],
               "row": ".cmb",
               "cls": "cmb",
               "pad": [0, 6, 0, 7],
               "border": [1, 1, 1, 1],
-              "margin": [0, 0, 0, 247.77],
+              "margin": [0, 0, 0, 87.78],
               "marginAuto": [false, false, false, true],
               "gap": [5, 5],
               "radius": [5, 5, 5, 5],
@@ -16425,7 +16348,7 @@
                 "id": "cv:d00635865c",
                 "kind": "Box",
                 "layout": "text",
-                "box": [804, 165.55, 25.56, 13.42],
+                "box": [644.02, 165.55, 25.56, 13.42],
                 "pw": [0, 0, 0, 0],
                 "ph": [0, 0, 0, 0],
                 "cls": "cv",
@@ -16436,7 +16359,7 @@
                 "tokens": {
                  "text": "InputText"
                 },
-                "drawnBy": "cmb",
+                "drawnBy": "ac-style",
                 "text": {
                  "key": "d00635865c",
                  "src": "Solid",
@@ -16445,7 +16368,7 @@
                  "role": "Body",
                  "lineHeight": 13.42,
                  "lines": [
-                  [804, 163.55, 829.56, 179.55]
+                  [644.02, 163.55, 669.58, 179.55]
                  ],
                  "maxContent": 25.56,
                  "ellipsis": true,
@@ -16469,7 +16392,7 @@
                 "id": "ca",
                 "kind": "Icon",
                 "layout": "icon",
-                "box": [902.53, 167.95, 6.47, 8.63],
+                "box": [742.55, 167.95, 6.47, 8.63],
                 "pw": [0, 0, 0, 0],
                 "ph": [0, 0, 0, 0],
                 "row": ".cmb .ca",
@@ -16478,7 +16401,84 @@
                 "tokens": {
                  "text": "InputArrow"
                 },
-                "drawnBy": "cmb"
+                "drawnBy": "ac-style"
+               }
+              ]
+             },
+             {
+              "name": "ov-hl-pair",
+              "id": "ov-hl-pair",
+              "kind": "Box",
+              "layout": "row",
+              "box": [851.8, 163.27, 64.2, 18],
+              "pw": [0, 0, 0, 0],
+              "ph": [0, 0, 0, 0],
+              "row": ".ov-ac-row .ov-hl-pair",
+              "cls": "ov-hl-pair",
+              "margin": [0, 0, 0, 87.78],
+              "marginAuto": [false, false, false, true],
+              "gap": [6, 6],
+              "justify": "normal",
+              "align": "center",
+              "children": [
+               {
+                "name": "mut-lab:1d0c8304ba",
+                "id": "mut-lab:1d0c8304ba",
+                "kind": "Label",
+                "layout": "text",
+                "box": [851.8, 165.94, 26.2, 12.64],
+                "pw": [0, 0, 0, 0],
+                "ph": [0, 0, 0, 0],
+                "cls": "mut-lab",
+                "tokens": {
+                 "text": "PreviewsFrowMutLab2Text"
+                },
+                "text": {
+                 "key": "1d0c8304ba",
+                 "src": "Color",
+                 "en": "Color",
+                 "sample": false,
+                 "role": "Value",
+                 "lineHeight": 12.65,
+                 "lines": [
+                  [851.8, 163.94, 878, 178.94]
+                 ],
+                 "maxContent": 26.2,
+                 "ellipsis": false,
+                 "whiteSpace": "nowrap",
+                 "align": "start",
+                 "flex": false,
+                 "runs": [],
+                 "mode": "line",
+                 "font": {
+                  "px": 11,
+                  "weight": 400,
+                  "family": "Segoe UI"
+                 },
+                 "locale": "Windowless.t.1d0c8304ba",
+                 "anchor": "left"
+                },
+                "growth": "right"
+               },
+               {
+                "name": "ac-color",
+                "id": "ac-color",
+                "kind": "ColorTile",
+                "layout": "leaf",
+                "box": [884, 163.27, 32, 18],
+                "pw": [0, 0, 0, 0],
+                "ph": [0, 0, 0, 0],
+                "row": ".sw",
+                "cls": "sw",
+                "border": [1, 1, 1, 1],
+                "radius": [4, 4, 4, 4],
+                "specW": "32px",
+                "specH": "18px",
+                "tokens": {
+                 "fill": "sample",
+                 "border": "TileBorder"
+                },
+                "interactive": true
                }
               ]
              }

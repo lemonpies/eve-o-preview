@@ -36,7 +36,7 @@ namespace EveOPreview.View.Windowless.Pages
 			/// <summary>DropDown in page</summary>
 			internal const string CmbEa5c1a20b7 = "cmb@ea5c1a20b7";
 			/// <summary>Slider in page</summary>
-			internal const string SlB7152342a20 = "sl@b7152342a2#0";
+			internal const string SlB7152342a2 = "sl@b7152342a2";
 			/// <summary>NumberBox in page</summary>
 			internal const string Num0 = "num#0";
 			/// <summary>NumberBox in page</summary>
@@ -128,13 +128,13 @@ namespace EveOPreview.View.Windowless.Pages
 			/// <summary>ColorTile in page</summary>
 			internal const string DpsOutColor = "dps-out-color";
 			/// <summary>CheckBox in page</summary>
-			internal const string Ck1d0c8304ba = "ck@1d0c8304ba";
-			/// <summary>ColorTile in page</summary>
-			internal const string Sw1d0c8304ba = "sw@1d0c8304ba";
+			internal const string AcCk = "ac-ck";
 			/// <summary>Slider in page</summary>
-			internal const string SlB7152342a21 = "sl@b7152342a2#1";
+			internal const string AcSize = "ac-size";
 			/// <summary>DropDown in page</summary>
-			internal const string CmbB7152342a2 = "cmb@b7152342a2";
+			internal const string AcStyle = "ac-style";
+			/// <summary>ColorTile in page</summary>
+			internal const string AcColor = "ac-color";
 			/// <summary>Segmented in page-1b-default-minimum-size-930-560-px-tab-2</summary>
 			internal const string Seg0 = "seg#0";
 			/// <summary>Slider in page-1b-default-minimum-size-930-560-px-tab-2</summary>
