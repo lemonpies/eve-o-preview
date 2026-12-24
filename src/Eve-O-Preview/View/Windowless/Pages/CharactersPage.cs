@@ -234,6 +234,8 @@ namespace EveOPreview.View.Windowless.Pages
 			this.Rows.AddsTags = true;
 			// Every row's gear has the custom mark, shown where the character has settings of its own (FillRow)
 			this.Rows.AddsGearDots = true;
+			// The page's selected row has its own chip for such a gear, the wizard's step 2 has not
+			this.Rows.HasSelectedCustomGear = this.View.Page == CharactersPage.DataName;
 
 			// The search box keeps the rows whose name holds its text (P6)
 			this._searchTextField.ValueChanged += (sender, e) => this.ShowRows(this.Rows.SelectedKey);
@@ -304,7 +306,7 @@ namespace EveOPreview.View.Windowless.Pages
 		}
 
 		// Each row's cells as its entry says: the name, the label, the key (its refused look while another program holds it), the ticks (Login
-		// Screen greyed on an application window's row), the gear's custom mark and the bin (greyed where it can't forget); each control wired once
+		// Screen greyed on an application window's row), the gear's chip and custom mark and the bin (greyed where it can't forget); each control wired once
 		private void WireRows()
 		{
 			if (this.Entries == null)
@@ -409,6 +411,12 @@ namespace EveOPreview.View.Windowless.Pages
 			if (dot != null)
 			{
 				dot.Visible = entry.Custom;
+			}
+
+			ButtonElement gear = this.GearOf(title);
+			if (gear != null)
+			{
+				this.Rows.GiveGearLook(title, gear, entry.Custom);
 			}
 
 			ButtonElement bin = this.BinOf(title);

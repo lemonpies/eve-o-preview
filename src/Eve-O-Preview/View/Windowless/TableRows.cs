@@ -112,6 +112,9 @@ namespace EveOPreview.View.Windowless
 
 			// The row's name labels (a text node of the class tx) with the room their box keeps at its right end (WidenNames), set at each Compose
 			public List<(LabelElement Label, float Inset)> Names = new List<(LabelElement Label, float Inset)>();
+
+			// The row's nodes in the view laid out, set at each Compose (FitTag)
+			public ElementData Copy;
 		}
 
 		internal TableRows(ViewStates states, string frame, string place)
@@ -304,6 +307,7 @@ namespace EveOPreview.View.Windowless
 				// a copy's nodes hold no parent: the box a name stands in is found from the copy's children
 				Dictionary<ElementData, ElementData> boxOf = copy.Descendants().SelectMany(d => d.Children.Select(c => (Child: c, Box: d))).ToDictionary(p => p.Child, p => p.Box);
 				made.Names.Clear();
+				made.Copy = copy;
 				foreach ((Element element, string node) in made.Parts)
 				{
 					links[element] = PageFromData.Link(byName[node]);
@@ -643,7 +647,8 @@ namespace EveOPreview.View.Windowless
 			this._made[row.Key] = next;
 			if (TableRows.CollapsedTable(next.Row) is BoxElement table)
 			{
-				PageFromData.CollapseRuntimeCells(table, Array.Empty<Element>(), next.Parts.Select(p => p.Element));
+				// The cells alone: a badge's or a gear's border is its own, round as its record draws it
+				PageFromData.CollapseRuntimeCells(table, Array.Empty<Element>(), next.Parts.Where(p => copy.Children.Any(c => c.Name == p.Node)).Select(p => p.Element));
 			}
 
 			if (made != null)
