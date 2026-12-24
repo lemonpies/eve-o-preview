@@ -41,7 +41,8 @@ namespace EveOPreview.Services.Implementation
 
 		// the until-focus markers end by their client being looked at, not on a clock (IsUntilFocus), by the design rule of 2026-11-22.
 		// One that fires while its client is in the back stays until that client is in front; one that fires while it is in front shows
-		// this long. The preview applies both (GameLogFocusMarkers), as only it knows the front client
+		// this long. In front is the window with the foreground, not the client used last behind another program. The preview applies both
+		// (GameLogFocusMarkers), as only it knows the front client
 		public static readonly TimeSpan FrontLife = TimeSpan.FromSeconds(10);
 
 		// The lives of the status effects (status-effects design, section 2): constants and no settings (the go, 2026-11-15), from the
@@ -261,14 +262,14 @@ namespace EveOPreview.Services.Implementation
 			(this._source as IDisposable)?.Dispose();
 		}
 
-		// True when no file is bound as of the last listing or binding and nothing on a preview is still running down: no marker with time
+		// True when no file is bound or shared as of the last listing or binding and nothing on a preview is still running down: no marker with time
 		// left, no bounty tick waiting to become Ratting idle, no damage left in a meter's window. A second's poll would then read nothing and hand over nothing, so the
 		// runner leaves the polls out until the next listing (design 1.5). A system name or an ISK total that stays on a preview needs no poll,
 		// and neither does an until-focus marker after FrontLife, the Life it has here: it ends on no clock of the hub's, and the preview
 		// ends it when its client is in front.
 		public bool IsIdle()
 		{
-			if (this.Status.Bound > 0)
+			if ((this.Status.Bound > 0) || (this.Status.Shared > 0))
 			{
 				return false;
 			}
@@ -530,8 +531,9 @@ namespace EveOPreview.Services.Implementation
 			switch (line.Kind)
 			{
 				case GameLogEventKind.Disconnected:
-					// The network line and the transport line seconds after it are one lost connection and one firing: the second doesn't bring
-					// back a marker the player has looked at. The client's next other line ends it (Take), so a later loss is a new one
+					// The network line, the transport line and the lines of the other clients that share the file are one lost connection and one
+					// firing: a later one doesn't bring back a marker the player has looked at. The client's next other line ends it (Take), so a
+					// later loss is a new one
 					if (!client.Markers.ContainsKey(GameLogMarkerKind.Disconnected))
 					{
 						this.Show(client, GameLogMarkerKind.Disconnected);

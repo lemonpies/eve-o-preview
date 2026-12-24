@@ -86,6 +86,29 @@ namespace EveOPreview.Services.Implementation
 			}
 		}
 
+		// The second in a Gamelog's name, and whether the name has a character's id (GameLogLayout.GamelogFileName)
+		public static bool TryParseGamelogFileName(string fileName, out string second, out bool hasCharacter)
+		{
+			second = null;
+			hasCharacter = false;
+			try
+			{
+				Match name = GameLogLayout.GamelogFileName.Match(fileName);
+				if (name.Success)
+				{
+					second = name.Groups["second"].Value;
+					hasCharacter = name.Groups["character"].Success;
+				}
+
+				return name.Success;
+			}
+			catch (RegexMatchTimeoutException)
+			{
+				// A name that makes the pattern run past its timeout is not known to be of either shape: its file goes by its header alone
+				return false;
+			}
+		}
+
 		private static bool IsSystemSpeaker(Match head)
 		{
 			return head.Success && (head.Groups["speaker"].Value.Trim() == GameLogLayout.LocalSpeaker);

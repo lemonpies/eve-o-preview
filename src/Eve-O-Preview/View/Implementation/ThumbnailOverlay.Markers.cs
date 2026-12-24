@@ -91,7 +91,7 @@ namespace EveOPreview.View
 			{
 				this.Kind = kind;
 				this.Life = life;
-				// DateTime.MinValue so TopBleedSlot (slot.End <= now) never treats an ending icon as an active bleed,
+				// DateTime.MinValue so LiveBleedSlot (slot.End <= now) never treats an ending icon as an active bleed,
 				// even if the clock steps backward
 				this.End = DateTime.MinValue;
 				this.IsEnding = ending;

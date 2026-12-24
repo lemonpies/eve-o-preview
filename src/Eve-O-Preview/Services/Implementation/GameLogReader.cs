@@ -16,7 +16,8 @@ namespace EveOPreview.Services.Implementation
 	//
 	// Binding (design 1.3): a file is tied to a client by the Listener in its header, the newest session of that character per
 	// folder. A file is never dropped for good on one look: see FileState. A file that lost its binding is taken up again with a
-	// tail read, so the lines in between are not replayed.
+	// tail read, so the lines in between are not replayed. The one exception is a lost connection, which EVE writes to a file with no
+	// Listener: GameLogReader.Unnamed.cs.
 	// Reading (design 1.4): each file is opened for reading only, shared with EVE's writing, rotating and deleting (FileShare.ReadWrite | FileShare.Delete), and closed
 	// again in the same call: EVE is never blocked and no handle stays open. A poll asks a bound file for its length once (a stat); only a file that grew is opened, and
 	// what the stat said is read in one read at the file's offset, so a poll of a growing file is a stat, an open and a read, and a quiet one is the stat alone (design
@@ -74,6 +75,9 @@ namespace EveOPreview.Services.Implementation
 			NoClientYet,
 			// The header is complete and has no Listener: never guessed from the time or the file order, its lines are dropped
 			NoListener,
+			// The same, but its name says the second its session began and an open client's says so too: read for the lost connections
+			// alone, for every such client (GameLogReader.Unnamed.cs)
+			Shared,
 			// Tied to one client: only these files are read
 			Bound,
 			// Outside the window, or replaced by a newer file of that client
@@ -88,10 +92,17 @@ namespace EveOPreview.Services.Implementation
 				this.IsLocal = isLocal;
 				this.FromStart = fromStart;
 				this.Encoding = isLocal ? GameLogReader.Utf16 : GameLogReader.Utf8;
+				if (!isLocal && GameLogParser.TryParseGamelogFileName(System.IO.Path.GetFileName(path), out this.Second, out bool hasCharacter))
+				{
+					this.IsUnnamed = !hasCharacter;
+				}
 			}
 
 			public readonly string Path;
 			public readonly bool IsLocal;
+			// Of a Gamelog, from its name: the second its session began, null for a name of another shape, and whether it has no character's id
+			public readonly string Second;
+			public readonly bool IsUnnamed;
 			public FileState State;
 			public int Listing;
 
@@ -102,10 +113,15 @@ namespace EveOPreview.Services.Implementation
 
 			public GameLogHeader Header;
 			public long HeaderLength = -1;
+			// How long the file was at the first look into it: what a shared file held then is not replayed, unless the file is new
+			public long FirstLength = -1;
 			public Encoding Encoding;
 			public int BomLength;
 
 			public string Character;
+			// While Shared: the clients its lost connections go to. IsShareStarted: its offset is set, and stays while no client shares it
+			public IReadOnlyList<string> Sharers;
+			public bool IsShareStarted;
 			public bool FromStart;
 			public bool TailPending;
 			public long Offset;
@@ -290,6 +306,12 @@ namespace EveOPreview.Services.Implementation
 
 			foreach (LogFile file in this._files.Values)
 			{
+				if (file.IsUnnamed && (file.State != FileState.Bound))
+				{
+					this.PollUnnamed(file, reads, nowUtc);
+					continue;
+				}
+
 				if ((file.State != FileState.Bound) || (file.IsLocal && !file.TailPending && (!withLocal || (this._localPolls < file.NextPoll))))
 				{
 					continue;
@@ -336,6 +358,11 @@ namespace EveOPreview.Services.Implementation
 					// The listing's length can lag behind a file EVE has open, so "it grew" is asked of the open file
 					this.Io.Stats++;
 					long length = RandomAccess.GetLength(handle);
+					if (file.FirstLength < 0)
+					{
+						file.FirstLength = length;
+					}
+
 					if (length == file.HeaderLength)
 					{
 						return;
@@ -420,6 +447,8 @@ namespace EveOPreview.Services.Implementation
 			{
 				GameLogReader.BindTo(file, byName[file.Header.Listener]);
 			}
+
+			this.ShareUnnamed(clients, newestGamelog.Values);
 		}
 
 		// Bound here means: this file may be bound, if it is the newest of its client
@@ -493,6 +522,8 @@ namespace EveOPreview.Services.Implementation
 			GameLogReader.SetState(file, FileState.Unread);
 			file.Header = default;
 			file.HeaderLength = -1;
+			file.FirstLength = -1;
+			file.IsShareStarted = false;
 			file.Offset = 0;
 			file.FromStart = true;
 		}
@@ -507,7 +538,8 @@ namespace EveOPreview.Services.Implementation
 				status.Bound += file.State == FileState.Bound ? 1 : 0;
 				status.HeaderIncomplete += file.State == FileState.HeaderIncomplete ? 1 : 0;
 				status.NoClientYet += file.State == FileState.NoClientYet ? 1 : 0;
-				status.NoListener += file.State == FileState.NoListener ? 1 : 0;
+				status.NoListener += (file.State == FileState.NoListener) || (file.State == FileState.Shared) ? 1 : 0;
+				status.Shared += file.State == FileState.Shared ? 1 : 0;
 				status.Old += file.State == FileState.Old ? 1 : 0;
 			}
 

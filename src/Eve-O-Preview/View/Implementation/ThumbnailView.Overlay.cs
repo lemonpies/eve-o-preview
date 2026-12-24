@@ -49,8 +49,10 @@ namespace EveOPreview.View
 			this._followedClientSize = null;
 		}
 
-		// The client in front, as the manager has it (a view without a manager is never in front)
-		private bool IsFrontClient => this._thumbnailManager?.GetActiveClient()?.Id == this.Id;
+		// The manager's client in front (a view without a manager is never in front), and only while its window is up and has the foreground:
+		// behind another program, one of EVE-O's own windows or the desktop the manager still names the client used last, and nobody looks at it
+		private bool IsFrontClient => (this._thumbnailManager?.GetActiveClient()?.Id == this.Id)
+			&& (this.WindowManager.GetForegroundWindowHandle() == this.Id) && !this.WindowManager.IsWindowMinimized(this.Id);
 
 		public void ClearBorder()
 		{
@@ -477,6 +479,11 @@ namespace EveOPreview.View
 		void IGameLogPreview.ShowMarkers(IReadOnlyList<GameLogMarker> markers)
 		{
 			this.SetMarkers(markers);
+		}
+
+		void IGameLogPreview.KeepFocusMarkers()
+		{
+			this.KeepFocusMarkers();
 		}
 
 		void IGameLogPreview.ShowIsk(string text)

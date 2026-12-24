@@ -42,6 +42,7 @@ namespace EveOPreview.Services
 	// not used, not even as a count (design 1.6). A tail read is no new line: it gives its system name with NewLines 0.
 	// ContinuationLines counts those of NewLines that have no time of their own: a blank line, or one that goes on with the message of
 	// the line before it, as a lost connection's lines do. Such a line ends nothing. A new file's header lines are not among them.
+	// A file with no character gives a read for each client that shares it, with its lost connections and no other line, counted or not.
 	public sealed class GameLogRead
 	{
 		public GameLogRead(string character)
@@ -71,6 +72,8 @@ namespace EveOPreview.Services
 		public int HeaderIncomplete { get; set; }
 		public int NoClientYet { get; set; }
 		public int NoListener { get; set; }
+		// Those of NoListener that are read for an open client's lost connection
+		public int Shared { get; set; }
 		public int Old { get; set; }
 		// A folder or a header that could not be read in this listing; tried again at the next
 		public int Unreadable { get; set; }
