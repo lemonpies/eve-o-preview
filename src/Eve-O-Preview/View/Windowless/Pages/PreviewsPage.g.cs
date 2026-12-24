@@ -80,6 +80,18 @@ namespace EveOPreview.View.Windowless.Pages
 
 		private readonly NumberBoxElement _nameEdgeNumberBox;
 
+		private readonly CheckBoxElement _labelCheckBox;
+
+		private readonly SliderElement _labelSizeSlider;
+
+		private readonly ButtonElement _labelFontButton;
+
+		private readonly ColorTileElement _labelFontColorColorTile;
+
+		private readonly ColorTileElement _labelEdgeColorColorTile;
+
+		private readonly NumberBoxElement _labelEdgeNumberBox;
+
 		private readonly CheckBoxElement _systemNameCheckBox;
 
 		private readonly SliderElement _systemSizeSlider;
@@ -92,17 +104,11 @@ namespace EveOPreview.View.Windowless.Pages
 
 		private readonly NumberBoxElement _systemEdgeNumberBox;
 
-		private readonly CheckBoxElement _labelCheckBox;
+		private readonly CheckBoxElement _wormholeClassCheckBox;
 
-		private readonly SliderElement _labelSizeSlider;
+		private readonly SliderElement _wormholeSizeSlider;
 
-		private readonly ButtonElement _labelFontButton;
-
-		private readonly ColorTileElement _labelFontColorColorTile;
-
-		private readonly ColorTileElement _labelEdgeColorColorTile;
-
-		private readonly NumberBoxElement _labelEdgeNumberBox;
+		private readonly ButtonElement _wormholeFontButton;
 
 		private readonly CheckBoxElement _statusMarkersCheckBox;
 
@@ -167,18 +173,21 @@ namespace EveOPreview.View.Windowless.Pages
 			this._nameFontColorColorTile = this.Find<ColorTileElement>("sw@c0a090d1b6#0");
 			this._nameEdgeColorColorTile = this.Find<ColorTileElement>("sw@c0a090d1b6#1");
 			this._nameEdgeNumberBox = this.Find<NumberBoxElement>("num@c0a090d1b6");
-			this._systemNameCheckBox = this.Find<CheckBoxElement>("ck#12");
+			this._labelCheckBox = this.Find<CheckBoxElement>("ck#12");
+			this._labelSizeSlider = this.Find<SliderElement>("sl@e7bb309bbf");
+			this._labelFontButton = this.Find<ButtonElement>("btn@e7bb309bbf");
+			this._labelFontColorColorTile = this.Find<ColorTileElement>("sw@e7bb309bbf#0");
+			this._labelEdgeColorColorTile = this.Find<ColorTileElement>("sw@e7bb309bbf#1");
+			this._labelEdgeNumberBox = this.Find<NumberBoxElement>("num@e7bb309bbf");
+			this._systemNameCheckBox = this.Find<CheckBoxElement>("ck#13");
 			this._systemSizeSlider = this.Find<SliderElement>("sl@cc5da38f01");
 			this._systemFontButton = this.Find<ButtonElement>("btn@cc5da38f01");
 			this._systemFontColorColorTile = this.Find<ColorTileElement>("sw@cc5da38f01#0");
 			this._systemEdgeColorColorTile = this.Find<ColorTileElement>("sw@cc5da38f01#1");
 			this._systemEdgeNumberBox = this.Find<NumberBoxElement>("num@cc5da38f01");
-			this._labelCheckBox = this.Find<CheckBoxElement>("ck#13");
-			this._labelSizeSlider = this.Find<SliderElement>("sl@74341e3c27");
-			this._labelFontButton = this.Find<ButtonElement>("btn@74341e3c27");
-			this._labelFontColorColorTile = this.Find<ColorTileElement>("sw@74341e3c27#0");
-			this._labelEdgeColorColorTile = this.Find<ColorTileElement>("sw@74341e3c27#1");
-			this._labelEdgeNumberBox = this.Find<NumberBoxElement>("num@74341e3c27");
+			this._wormholeClassCheckBox = this.Find<CheckBoxElement>("wh-ck");
+			this._wormholeSizeSlider = this.Find<SliderElement>("sl@f076710cda");
+			this._wormholeFontButton = this.Find<ButtonElement>("btn@f076710cda");
 			this._statusMarkersCheckBox = this.Find<CheckBoxElement>("ck#14");
 			this._markersSizeSlider = this.Find<SliderElement>("sl@f1dc927c9e");
 			this._customLogFolderButton = this.Find<ButtonElement>("btn:c3c9225b03");
@@ -220,18 +229,21 @@ namespace EveOPreview.View.Windowless.Pages
 			this._nameFontColorColorTile.Clicked += (sender, e) => this.Raise(() => this.NameFontColorClicked?.Invoke());
 			this._nameEdgeColorColorTile.Clicked += (sender, e) => this.Raise(() => this.NameEdgeColorClicked?.Invoke());
 			this._nameEdgeNumberBox.NumberChanged += (sender, e) => this.Raise(() => this.NameEdgeChanged?.Invoke(this._nameEdgeNumberBox.Number));
-			this._systemNameCheckBox.CheckedChanged += (sender, e) => this.Raise(() => this.SystemNameChanged?.Invoke(this._systemNameCheckBox.Checked));
-			this._systemSizeSlider.PositionChanged += (sender, e) => this.Raise(() => this.SystemSizeChanged?.Invoke(this._systemSizeSlider.Position));
-			this._systemFontButton.Clicked += (sender, e) => this.Raise(() => this.SystemFontClicked?.Invoke());
-			this._systemFontColorColorTile.Clicked += (sender, e) => this.Raise(() => this.SystemFontColorClicked?.Invoke());
-			this._systemEdgeColorColorTile.Clicked += (sender, e) => this.Raise(() => this.SystemEdgeColorClicked?.Invoke());
-			this._systemEdgeNumberBox.NumberChanged += (sender, e) => this.Raise(() => this.SystemEdgeChanged?.Invoke(this._systemEdgeNumberBox.Number));
 			this._labelCheckBox.CheckedChanged += (sender, e) => this.Raise(() => this.LabelChanged?.Invoke(this._labelCheckBox.Checked));
 			this._labelSizeSlider.PositionChanged += (sender, e) => this.Raise(() => this.LabelSizeChanged?.Invoke(this._labelSizeSlider.Position));
 			this._labelFontButton.Clicked += (sender, e) => this.Raise(() => this.LabelFontClicked?.Invoke());
 			this._labelFontColorColorTile.Clicked += (sender, e) => this.Raise(() => this.LabelFontColorClicked?.Invoke());
 			this._labelEdgeColorColorTile.Clicked += (sender, e) => this.Raise(() => this.LabelEdgeColorClicked?.Invoke());
 			this._labelEdgeNumberBox.NumberChanged += (sender, e) => this.Raise(() => this.LabelEdgeChanged?.Invoke(this._labelEdgeNumberBox.Number));
+			this._systemNameCheckBox.CheckedChanged += (sender, e) => this.Raise(() => this.SystemNameChanged?.Invoke(this._systemNameCheckBox.Checked));
+			this._systemSizeSlider.PositionChanged += (sender, e) => this.Raise(() => this.SystemSizeChanged?.Invoke(this._systemSizeSlider.Position));
+			this._systemFontButton.Clicked += (sender, e) => this.Raise(() => this.SystemFontClicked?.Invoke());
+			this._systemFontColorColorTile.Clicked += (sender, e) => this.Raise(() => this.SystemFontColorClicked?.Invoke());
+			this._systemEdgeColorColorTile.Clicked += (sender, e) => this.Raise(() => this.SystemEdgeColorClicked?.Invoke());
+			this._systemEdgeNumberBox.NumberChanged += (sender, e) => this.Raise(() => this.SystemEdgeChanged?.Invoke(this._systemEdgeNumberBox.Number));
+			this._wormholeClassCheckBox.CheckedChanged += (sender, e) => this.Raise(() => this.WormholeClassChanged?.Invoke(this._wormholeClassCheckBox.Checked));
+			this._wormholeSizeSlider.PositionChanged += (sender, e) => this.Raise(() => this.WormholeSizeChanged?.Invoke(this._wormholeSizeSlider.Position));
+			this._wormholeFontButton.Clicked += (sender, e) => this.Raise(() => this.WormholeFontClicked?.Invoke());
 			this._statusMarkersCheckBox.CheckedChanged += (sender, e) => this.Raise(() => this.StatusMarkersChanged?.Invoke(this._statusMarkersCheckBox.Checked));
 			this._markersSizeSlider.PositionChanged += (sender, e) => this.Raise(() => this.MarkersSizeChanged?.Invoke(this._markersSizeSlider.Position));
 			this._customLogFolderButton.Clicked += (sender, e) => this.Raise(() => this.CustomLogFolderClicked?.Invoke());
@@ -348,6 +360,24 @@ namespace EveOPreview.View.Windowless.Pages
 		internal Action<decimal> NameEdgeChanged { get; set; }
 
 		/// <summary>ck#12 its value changed by the user.</summary>
+		internal Action<bool> LabelChanged { get; set; }
+
+		/// <summary>sl@e7bb309bbf its value changed by the user.</summary>
+		internal Action<int> LabelSizeChanged { get; set; }
+
+		/// <summary>btn@e7bb309bbf clicked.</summary>
+		internal Action LabelFontClicked { get; set; }
+
+		/// <summary>sw@e7bb309bbf#0 clicked.</summary>
+		internal Action LabelFontColorClicked { get; set; }
+
+		/// <summary>sw@e7bb309bbf#1 clicked.</summary>
+		internal Action LabelEdgeColorClicked { get; set; }
+
+		/// <summary>num@e7bb309bbf its value changed by the user.</summary>
+		internal Action<decimal> LabelEdgeChanged { get; set; }
+
+		/// <summary>ck#13 its value changed by the user.</summary>
 		internal Action<bool> SystemNameChanged { get; set; }
 
 		/// <summary>sl@cc5da38f01 its value changed by the user.</summary>
@@ -365,23 +395,14 @@ namespace EveOPreview.View.Windowless.Pages
 		/// <summary>num@cc5da38f01 its value changed by the user.</summary>
 		internal Action<decimal> SystemEdgeChanged { get; set; }
 
-		/// <summary>ck#13 its value changed by the user.</summary>
-		internal Action<bool> LabelChanged { get; set; }
+		/// <summary>wh-ck its value changed by the user.</summary>
+		internal Action<bool> WormholeClassChanged { get; set; }
 
-		/// <summary>sl@74341e3c27 its value changed by the user.</summary>
-		internal Action<int> LabelSizeChanged { get; set; }
+		/// <summary>sl@f076710cda its value changed by the user.</summary>
+		internal Action<int> WormholeSizeChanged { get; set; }
 
-		/// <summary>btn@74341e3c27 clicked.</summary>
-		internal Action LabelFontClicked { get; set; }
-
-		/// <summary>sw@74341e3c27#0 clicked.</summary>
-		internal Action LabelFontColorClicked { get; set; }
-
-		/// <summary>sw@74341e3c27#1 clicked.</summary>
-		internal Action LabelEdgeColorClicked { get; set; }
-
-		/// <summary>num@74341e3c27 its value changed by the user.</summary>
-		internal Action<decimal> LabelEdgeChanged { get; set; }
+		/// <summary>btn@f076710cda clicked.</summary>
+		internal Action WormholeFontClicked { get; set; }
 
 		/// <summary>ck#14 its value changed by the user.</summary>
 		internal Action<bool> StatusMarkersChanged { get; set; }

@@ -162,8 +162,9 @@ namespace EveOPreview.View
 			page.SetChoice("cmb#0", this._thumbnailZoomFactor - PreviewsPage.ZoomFirst);
 			page.SetChoice("cmb#1", (int)this._thumbnailZoomAnchor);
 			this.ShowLabelRow(page, "c0a090d1b6", "ck#11", this._showThumbnailOverlays, this._overlayLabel.Font, this._overlayLabel.Fore, this._overlayLabel.Outline, this._overlayLabel.OutlineSize);
-			this.ShowLabelRow(page, "cc5da38f01", "ck#12", this._gameLogChoices.SystemName, this._systemNameLabel.Font, this._systemNameLabel.Fore, this._systemNameLabel.Outline, this._systemNameLabel.OutlineSize);
-			this.ShowLabelRow(page, "74341e3c27", "ck#13", this._clientLabel.Enabled, this._clientLabel.Font, this._clientLabel.Fore, this._clientLabel.Outline, this._clientLabel.OutlineSize);
+			this.ShowLabelRow(page, "e7bb309bbf", "ck#12", this._clientLabel.Enabled, this._clientLabel.Font, this._clientLabel.Fore, this._clientLabel.Outline, this._clientLabel.OutlineSize);
+			this.ShowLabelRow(page, "cc5da38f01", "ck#13", this._gameLogChoices.SystemName, this._systemNameLabel.Font, this._systemNameLabel.Fore, this._systemNameLabel.Outline, this._systemNameLabel.OutlineSize);
+			this.ShowFontRow(page, PreviewsPage.WormholeClassRow, "wh-ck", this._gameLogChoices.WormholeClass, this._gameLogChoices.WormholeClassFont);
 			page.SetChecked("ac-ck", this._enableActiveClientHighlight);
 			page.SetSlider("ac-size", ThumbnailLimits.ActiveClientHighlightThicknessMin, ThumbnailLimits.ActiveClientHighlightThicknessMax, this._activeClientHighlightThickness);
 			page.SetChoice("ac-style", (int)this._activeClientOutlineStyle);
@@ -182,12 +183,18 @@ namespace EveOPreview.View
 		// Dummy preview's: the parts are dragged there)
 		private void ShowLabelRow(PreviewsPage page, string row, string box, bool on, Font font, Color fore, Color outline, int outlineSize)
 		{
-			page.SetChecked(box, on);
-			page.SetSlider("sl@" + row, MainForm.LabelSizeMin, MainForm.LabelSizeMax, (int)Math.Round(Math.Max(MainForm.LabelSizeMin, Math.Min(MainForm.LabelSizeMax, font?.SizeInPoints ?? ThumbnailLimits.DefaultFontSize))));
-			page.SetFontName("btn@" + row, font?.Name ?? string.Empty);
+			this.ShowFontRow(page, row, box, on, font);
 			page.SetColor("sw@" + row + "#0", fore);
 			page.SetColor("sw@" + row + "#1", outline);
 			page.SetNumber("num@" + row, ThumbnailLimits.OverlayLabelOutlineSizeMin, ThumbnailLimits.OverlayLabelOutlineSizeMax, outlineSize);
+		}
+
+		// The part every overlay row has, and all of the Wormhole class row's: its box, its Size slider and its font's name
+		private void ShowFontRow(PreviewsPage page, string row, string box, bool on, Font font)
+		{
+			page.SetChecked(box, on);
+			page.SetSlider("sl@" + row, MainForm.LabelSizeMin, MainForm.LabelSizeMax, (int)Math.Round(Math.Max(MainForm.LabelSizeMin, Math.Min(MainForm.LabelSizeMax, font?.SizeInPoints ?? ThumbnailLimits.DefaultFontSize))));
+			page.SetFontName("btn@" + row, font?.Name ?? string.Empty);
 		}
 
 		// The label rows' Size slider: the font's point size, as the old pages' size boxes held it
@@ -236,9 +243,14 @@ namespace EveOPreview.View
 			page.SystemEdgeColorClicked = () => this.RunAfterClick(() => this.PickColor(this._systemNameLabel.Outline, color => this.LabelEdited(ref this._systemNameLabel.Outline, color, this.SystemNameLabelOutlineColorChanged)));
 			page.SystemEdgeChanged = edge => this.LabelEdited(ref this._systemNameLabel.OutlineSize, (int)edge, this.SystemNameLabelOutlineSizeChanged);
 
+			// The Wormhole class row under it: its switch, and its font as the other rows' (the size on its slider)
+			page.WormholeClassChanged = value => this.GameLogChoicesEdited(choices => choices.WormholeClass = value);
+			page.WormholeSizeChanged = size => this.WormholeFontEdited(MainForm.Resized(this._gameLogChoices.WormholeClassFont, size));
+			page.WormholeFontClicked = () => this.RunAfterClick(() => this.PickFont(this._gameLogChoices.WormholeClassFont, PreviewsPage.WormholeClassRow, this.WormholeFontEdited));
+
 			page.LabelChanged = value => this.LabelEdited(ref this._clientLabel.Enabled, value, this.ClientLabelEnabledChanged);
 			page.LabelSizeChanged = size => this.LabelEdited(ref this._clientLabel.Font, MainForm.Resized(this._clientLabel.Font, size), this.ClientLabelFontChanged);
-			page.LabelFontClicked = () => this.RunAfterClick(() => this.PickFont(this._clientLabel.Font, "74341e3c27", font => this.LabelEdited(ref this._clientLabel.Font, font, this.ClientLabelFontChanged)));
+			page.LabelFontClicked = () => this.RunAfterClick(() => this.PickFont(this._clientLabel.Font, "e7bb309bbf", font => this.LabelEdited(ref this._clientLabel.Font, font, this.ClientLabelFontChanged)));
 			page.LabelFontColorClicked = () => this.RunAfterClick(() => this.PickColor(this._clientLabel.Fore, color => this.LabelEdited(ref this._clientLabel.Fore, color, this.ClientLabelColorChanged)));
 			page.LabelEdgeColorClicked = () => this.RunAfterClick(() => this.PickColor(this._clientLabel.Outline, color => this.LabelEdited(ref this._clientLabel.Outline, color, this.ClientLabelOutlineColorChanged)));
 			page.LabelEdgeChanged = edge => this.LabelEdited(ref this._clientLabel.OutlineSize, (int)edge, this.ClientLabelOutlineSizeChanged);
@@ -282,6 +294,9 @@ namespace EveOPreview.View
 			this.ShowPreviewsValues();
 			changed?.Invoke(value);
 		}
+
+		// The wormhole class's font, picked or resized
+		private void WormholeFontEdited(Font font) => this.GameLogChoicesEdited(choices => choices.WormholeClassFont = font);
 
 		// A font at another point size, its family and style kept
 		private static Font Resized(Font font, int size)

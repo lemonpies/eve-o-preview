@@ -2,6 +2,7 @@ using EveOPreview.Configuration;
 using EveOPreview.Configuration.Implementation;
 using EveOPreview.Services;
 using EveOPreview.Services.Implementation;
+using EveOPreview.Services.Implementation.Intel;
 using EveOPreview.UI.Hotkeys;
 using System;
 using System.Collections.Generic;
@@ -16,6 +17,7 @@ namespace EveOPreview.View
 		private PartPlace OverlayLabelPlace => ThumbnailConfiguration.PlaceOf(this._config.OverlayLabelPlace, this._config.OverlayLabelAnchor);
 		private PartPlace SystemNameLabelPlace => ThumbnailConfiguration.PlaceOf(this._config.SystemNameLabelPlace, this._config.SystemNameLabelAnchor);
 		private PartPlace ClientLabelPlace => ThumbnailConfiguration.PlaceOf(this._config.ClientLabelPlace, this._config.ClientLabelAnchor);
+		private PartPlace WormholeClassPlace => ThumbnailConfiguration.PlaceOf(this._config.WormholeClassPlace, ThumbnailLimits.WormholeClassAnchorDefault);
 		private PartPlace GameLogIconPlace => ThumbnailConfiguration.PlaceOf(this._config.GameLogIconPlace, this._config.GameLogIconAnchor);
 
 		public void SetHighlight(bool forceSet = false)
@@ -108,6 +110,7 @@ namespace EveOPreview.View
 			this._overlay.ShowStatusEvents(this._config.GameLogEnabled);
 			this._overlay.SetPropertiesOverlayLabel(_config.OverlayLabelFont, _config.OverlayLabelColor, _config.OverlayLabelOutlineColor, _config.OverlayLabelOutlineSize, this.OverlayLabelPlace);
 			this._overlay.SetPropertiesSystemNameLabel(_config.SystemNameLabelFont, _config.SystemNameLabelColor, _config.SystemNameLabelOutlineColor, _config.SystemNameLabelOutlineSize, this.SystemNameLabelPlace);
+			this._overlay.SetPropertiesWormholeClassLabel(_config.WormholeClassFont, this.WormholeClassPlace);
 			this._overlay.SetPropertiesClientLabel(_config.ClientLabelFont, _config.ClientLabelColor, _config.ClientLabelOutlineColor, _config.ClientLabelOutlineSize, this.ClientLabelPlace);
 			this._overlay.DropEndedMarkers();
 
@@ -234,6 +237,7 @@ namespace EveOPreview.View
 
 			this._overlay.SetPropertiesOverlayLabel(_config.OverlayLabelFont, _config.OverlayLabelColor, _config.OverlayLabelOutlineColor, _config.OverlayLabelOutlineSize, this.OverlayLabelPlace);
 			this._overlay.SetPropertiesSystemNameLabel(_config.SystemNameLabelFont, _config.SystemNameLabelColor, _config.SystemNameLabelOutlineColor, _config.SystemNameLabelOutlineSize, this.SystemNameLabelPlace);
+			this._overlay.SetPropertiesWormholeClassLabel(_config.WormholeClassFont, this.WormholeClassPlace);
 			this._overlay.SetPropertiesClientLabel(_config.ClientLabelFont, _config.ClientLabelColor, _config.ClientLabelOutlineColor, _config.ClientLabelOutlineSize, this.ClientLabelPlace);
 
 			this._overlay.Location = overlayLocation;
@@ -396,6 +400,16 @@ namespace EveOPreview.View
 				this._overlay.SetSystemNameLabel(wanted);
 				this._isLocationChanged = true;
 			}
+
+			this.ShowWormholeClass(wanted);
+		}
+
+		// The class of the wormhole system whose name the preview shows, a component of its own (its own switch and the character's own hide,
+		// asked at each refresh as the name's are): none while the name isn't shown, and none for a system of no shown class
+		private void ShowWormholeClass(string systemShown)
+		{
+			int? number = (this._config.GameLogWormholeClass && this._config.IsWormholeClassShown(this.Title)) ? WormholeClasses.ClassOf(systemShown) : null;
+			this._overlay.SetWormholeClass(number);
 		}
 
 		// While the hub's list holds an until-focus marker, each refresh looks at whether its client came to the front, or left it, or its
@@ -456,12 +470,13 @@ namespace EveOPreview.View
 			this._overlay.SetIskText(refused ? string.Empty : this._hubIsk, this._config.GameLogIconSizePercent);
 		}
 
-		// The game log's calls (IGameLogPreview): the system name goes on the preview's system name label, which adds a wormhole system's
-		// class; ShownSystem gives the plain name back
+		// The game log's calls (IGameLogPreview): the system name goes on the preview's system name label, its wormhole class on that of its own
 		void IGameLogPreview.ShowSystem(string systemName)
 		{
 			this._hubSystem = systemName ?? string.Empty;
-			this._overlay.SetSystemNameLabel(this.SystemNameWanted());
+			string wanted = this.SystemNameWanted();
+			this._overlay.SetSystemNameLabel(wanted);
+			this.ShowWormholeClass(wanted);
 			this._isLocationChanged = true;
 		}
 

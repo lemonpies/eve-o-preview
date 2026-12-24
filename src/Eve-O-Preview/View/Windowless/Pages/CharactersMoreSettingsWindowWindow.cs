@@ -29,8 +29,8 @@ namespace EveOPreview.View.Windowless.Pages
 			"1709e7228d", "184b9c0287", "55e113ba2d", "d7760e123b", "99d82d1075", "31c2c85cef", "553e29a5fd", "94e315662b",
 		};
 
-		/// <summary>Overlay labels &amp; highlight's ticks: Character name, System name, Custom label, Highlight active client.</summary>
-		internal static readonly string[] MarkerTickRows = { "c0a090d1b6", "cc5da38f01", "18d58f779f", "7b2890ceab", "5fc2d242da" };
+		/// <summary>Overlay labels &amp; highlight's ticks (Character name, System name, Custom label, Highlight active client), the DPS meter's and Wormhole class's.</summary>
+		internal static readonly string[] MarkerTickRows = { "c0a090d1b6", "cc5da38f01", "18d58f779f", "7b2890ceab", "5fc2d242da", "f076710cda" };
 
 		internal const int PreviewModeSection = 0;
 		internal const int CustomSection = 1;
@@ -622,7 +622,7 @@ namespace EveOPreview.View.Windowless.Pages
 
 		private void ShowMarkers(CharacterMoreSettings settings)
 		{
-			bool[] ticks = { settings.HideName, settings.HideSystemName, settings.HideLabel, settings.HideHighlight, settings.HideDamageMeter };
+			bool[] ticks = { settings.HideName, settings.HideSystemName, settings.HideLabel, settings.HideHighlight, settings.HideDamageMeter, settings.HideWormholeClass };
 			for (int i = 0; i < MarkerTickRows.Length; i++)
 			{
 				CheckBoxElement tick = this.ControlOf<CheckBoxElement>(MarkersSection, MarkerTickRows[i]);

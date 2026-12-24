@@ -34,6 +34,7 @@ namespace EveOPreview.View
 			OverlayLabel = new BorderLabel();
 			SystemNameLabel = new BorderLabel();
 			ClientLabel = new BorderLabel();
+			WormholeClassLabel = new BorderLabel();
 			((System.ComponentModel.ISupportInitialize)OverlayAreaPictureBox).BeginInit();
 			SuspendLayout();
 			// 
@@ -114,6 +115,26 @@ namespace EveOPreview.View
 			ClientLabel.MouseLeave += OverlayArea_MouseLeave;
 			ClientLabel.MouseMove += OverlayArea_MouseMove;
 			ClientLabel.MouseUp += OverlayArea_MouseUp;
+			//
+			// WormholeClassLabel
+			//
+			WormholeClassLabel.AutoSize = true;
+			WormholeClassLabel.UseMnemonic = false;
+			WormholeClassLabel.BackColor = System.Drawing.Color.FromArgb(0, 0, 1);
+			WormholeClassLabel.BorderColor = System.Drawing.SystemColors.ControlText;
+			WormholeClassLabel.BorderSize = 1;
+			WormholeClassLabel.Font = new System.Drawing.Font("Consolas", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel, 0);
+			WormholeClassLabel.ForeColor = System.Drawing.Color.DarkGray;
+			WormholeClassLabel.Location = new System.Drawing.Point(8, 8);
+			WormholeClassLabel.Name = "WormholeClassLabel";
+			WormholeClassLabel.Size = new System.Drawing.Size(0, 20);
+			WormholeClassLabel.TabIndex = 1;
+			WormholeClassLabel.Visible = false;
+			WormholeClassLabel.MouseDown += OverlayArea_MouseDown;
+			WormholeClassLabel.MouseEnter += OverlayArea_MouseEnter;
+			WormholeClassLabel.MouseLeave += OverlayArea_MouseLeave;
+			WormholeClassLabel.MouseMove += OverlayArea_MouseMove;
+			WormholeClassLabel.MouseUp += OverlayArea_MouseUp;
 			// 
 			// ThumbnailOverlay
 			// 
@@ -124,6 +145,7 @@ namespace EveOPreview.View
 			Controls.Add(OverlayLabel);
 			Controls.Add(SystemNameLabel);
 			Controls.Add(ClientLabel);
+			Controls.Add(WormholeClassLabel);
 			Controls.Add(OverlayAreaPictureBox);
 			FormBorderStyle = System.Windows.Forms.FormBorderStyle.None;
 			MaximizeBox = false;
@@ -145,6 +167,7 @@ namespace EveOPreview.View
 		private BorderLabel OverlayLabel;
 		private BorderLabel SystemNameLabel;
 		private BorderLabel ClientLabel;
+		private BorderLabel WormholeClassLabel;
 		private System.Windows.Forms.PictureBox OverlayAreaPictureBox;
 	}
 }

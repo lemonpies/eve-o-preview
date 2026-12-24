@@ -42,8 +42,8 @@ namespace EveOPreview.View.Windowless.Pages
 			internal const string SettingsSavedByEveOPreview901WereFoundOnThisPC = "d52b39a374";
 			/// <summary>the row "Your settings are already stored in the same folder as Eve-O-Preview.exe: C:\Games\EVE-O-Preview."</summary>
 			internal const string YourSettingsAreAlreadyStoredInTheSameFolderAsEveOPreviewExeCGamesEVEOPreview = "ef404df3b2";
-			/// <summary>the row "384 × 216 (50% opacity) · Snap to grid on · Active client on"</summary>
-			internal const string N38421650OpacitySnapToGridOnActiveClientOn = "11bcea6bb5";
+			/// <summary>the row "384 × 216 (50% opacity) · Snap to grid on · Active client border on"</summary>
+			internal const string N38421650OpacitySnapToGridOnActiveClientBorderOn = "3c0fdf503f";
 			/// <summary>the row "Intel On · Dotlan On (System page)"</summary>
 			internal const string IntelOnDotlanOnSystemPage = "7c8536d51a";
 		}

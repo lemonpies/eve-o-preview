@@ -2,7 +2,6 @@
 using EveOPreview.Configuration.Implementation;
 using EveOPreview.Services;
 using EveOPreview.Services.Implementation;
-using EveOPreview.Services.Implementation.Intel;
 using EveOPreview.View.Implementation;
 using System;
 using System.Drawing;
@@ -46,7 +45,6 @@ namespace EveOPreview.View
 		// What each label was last set up with, so the same settings aren't applied again (and aren't a change)
 		private (Font Font, Color Fore, Color Outline, int OutlineSize, PartPlace Place, System.Drawing.Size Overlay)? _overlayLabelSetup;
 		private (Font Font, Color Fore, Color Outline, int OutlineSize, PartPlace Place, System.Drawing.Size Overlay)? _systemNameLabelSetup;
-		private string _systemName = string.Empty;
 		private (Font Font, Color Fore, Color Outline, int OutlineSize, PartPlace Place, System.Drawing.Size Overlay)? _clientLabelSetup;
 
 		public ThumbnailOverlay(Form owner,
@@ -140,7 +138,7 @@ namespace EveOPreview.View
 		}
 
 		// The parts the pointer can be over: the picture box that fills the overlay and the labels on it
-		internal Control[] PointerParts => new Control[] { this.OverlayAreaPictureBox, this.OverlayLabel, this.SystemNameLabel, this.ClientLabel };
+		internal Control[] PointerParts => new Control[] { this.OverlayAreaPictureBox, this.OverlayLabel, this.SystemNameLabel, this.ClientLabel, this.WormholeClassLabel };
 
 		// The pointer's shape while the preview is dragged (ThumbnailView.ShowDragCursor); null gives each part its own
 		// again: the picture box's Hand (its designer value), the labels none of their own (the overlay's arrow)
@@ -164,22 +162,20 @@ namespace EveOPreview.View
 			this._overlayLabelSetup = null;
 			this.PaintVersion++;
 		}
-		// The label shows a wormhole system's class behind its name (WormholeClasses); the name itself is kept as it came
-		public void SetSystemNameLabel(string systemName)
+		public void SetSystemNameLabel(string label)
 		{
-			if (this._systemName == systemName)
+			if (this.SystemNameLabel.Text == label)
 			{
 				return;
 			}
 
-			this._systemName = systemName;
-			this.SystemNameLabel.Text = WormholeClasses.FormatSystemDisplay(systemName);
+			this.SystemNameLabel.Text = label;
 			this._systemNameLabelSetup = null;
 			this.PaintVersion++;
 		}
 
-		// The plain name of the system on the system name label, without the class shown behind it, empty when none (the Dotlan button's system)
-		public string SystemNameText => this._systemName ?? string.Empty;
+		// What the system name label shows, empty when nothing (the Dotlan button's system)
+		public string SystemNameText => this.SystemNameLabel.Text ?? string.Empty;
 		// The character's own label (Label column), drawn at its own anchor; empty draws nothing
 		public void SetClientLabel(string label)
 		{
@@ -599,6 +595,7 @@ namespace EveOPreview.View
 			// The colour bleed is not painted here: the preview's glow window under this one shows it, so the labels, the border, the icons
 			// and the ISK counter stay over it
 			if (parts.HasFlag(PaintedParts.SystemName)) ThumbnailOverlay.PaintDrawText(e, SystemNameLabel, this.ClientSize.Width);
+			if (parts.HasFlag(PaintedParts.WormholeClass)) ThumbnailOverlay.PaintDrawText(e, WormholeClassLabel, this.ClientSize.Width);
 			if (parts.HasFlag(PaintedParts.ClientLabel)) ThumbnailOverlay.PaintDrawText(e, ClientLabel, this.ClientSize.Width);
 			if (parts.HasFlag(PaintedParts.Border) && this.BorderMeets(clip)) ShowBorder(e);
 			if (parts.HasFlag(PaintedParts.Markers)) ShowMarkers(e);

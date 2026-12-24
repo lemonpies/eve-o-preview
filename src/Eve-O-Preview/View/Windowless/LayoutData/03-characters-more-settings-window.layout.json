@@ -2,7 +2,7 @@
  "format": 1,
  "page": "03-characters-more-settings-window",
  "source": "03-characters-more-settings-window.html",
- "sha256": "1039697a646d3a5c06b7f3f33349c7e2be9e219af6fbc0ed43ca4f20f76535a0",
+ "sha256": "9ba5ab58f201b09249783b37546421911347b26c4f7e6fba670737af42f7c123",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -7723,7 +7723,7 @@
                 "children": [
                  {
                   "name": "cb.sm#4",
-                  "id": "cb.sm#4",
+                  "id": "cb.sm@f076710cda",
                   "kind": "CheckBox",
                   "layout": "row",
                   "box": [20, 358.71, 134.66, 12.27],
@@ -7792,6 +7792,83 @@
                       "family": "Segoe UI"
                      },
                      "locale": "Windowless.t.5fc2d242da",
+                     "anchor": "left"
+                    },
+                    "growth": "right"
+                   }
+                  ]
+                 },
+                 {
+                  "name": "cb.sm#5",
+                  "id": "cb.sm@5fc2d242da",
+                  "kind": "CheckBox",
+                  "layout": "row",
+                  "box": [162.66, 358.71, 277.34, 12.27],
+                  "pw": [31.34, 0.0, 62.66, 0.0],
+                  "ph": [0.0, 112.0, 0.0, 0.0],
+                  "style": "FilledSmall",
+                  "cls": "cb sm",
+                  "justify": "normal",
+                  "align": "center",
+                  "interactive": true,
+                  "children": [
+                   {
+                    "name": "box#5",
+                    "id": "box#5",
+                    "kind": "Box",
+                    "layout": "row",
+                    "box": [162.66, 358.84, 12, 12],
+                    "pw": [31.34, 0.0, 0, 0],
+                    "ph": [0.0, 112.0, 0, 0],
+                    "row": ".cb .box",
+                    "cls": "box",
+                    "border": [1, 1, 1, 1],
+                    "margin": [0, 5, 0, 0],
+                    "radius": [3, 3, 3, 3],
+                    "justify": "center",
+                    "align": "center",
+                    "specW": "12px",
+                    "specH": "12px",
+                    "tokens": {
+                     "fill": "InputBack",
+                     "border": "FilledCheckBorder"
+                    },
+                    "drawnBy": "cb.sm#5"
+                   },
+                   {
+                    "name": "span:f076710cda",
+                    "id": "span:f076710cda",
+                    "kind": "Label",
+                    "layout": "text",
+                    "box": [179.66, 358.71, 74.5, 12.27],
+                    "pw": [31.34, 0.0, 0.0, 0.0],
+                    "ph": [0.0, 112.0, 0.0, 0.0],
+                    "tokens": {
+                     "text": "InputText"
+                    },
+                    "text": {
+                     "key": "f076710cda",
+                     "src": "Wormhole class",
+                     "en": "Wormhole class",
+                     "sample": false,
+                     "role": "Small",
+                     "lineHeight": 12.27,
+                     "lines": [
+                      [179.66, 356.71, 254.16, 371.71]
+                     ],
+                     "maxContent": 74.5,
+                     "ellipsis": false,
+                     "whiteSpace": "normal",
+                     "align": "start",
+                     "flex": false,
+                     "runs": [],
+                     "mode": "line",
+                     "font": {
+                      "px": 10.67,
+                      "weight": 400,
+                      "family": "Segoe UI"
+                     },
+                     "locale": "Windowless.t.f076710cda",
                      "anchor": "left"
                     },
                     "growth": "right"

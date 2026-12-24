@@ -522,6 +522,7 @@ namespace EveOPreview.View.Windowless
 		PreviewsDlgBorder,
 		PreviewsDprevCanvasDprevGv1Border,
 		PreviewsDprevCanvasDprevLblBorder,
+		PreviewsDprevCanvasDprevLblWhText,
 		PreviewsDprevCanvasDprevStarBack,
 		PreviewsDprevCanvasDprevSymsBack,
 		PreviewsDprevCanvasDprevSymsBorder,

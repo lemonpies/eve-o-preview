@@ -374,6 +374,8 @@ namespace EveOPreview.View.Windowless
 			// 02-previews-redesign.html
 			[Token.PreviewsDprevCanvasDprevLblBorder] = (Color.FromArgb(66, 255, 255, 255), Color.FromArgb(66, 255, 255, 255)),
 			// 02-previews-redesign.html
+			[Token.PreviewsDprevCanvasDprevLblWhText] = (Color.FromArgb(255, 222, 134, 134), Color.FromArgb(255, 222, 134, 134)),
+			// 02-previews-redesign.html
 			[Token.PreviewsDprevCanvasDprevStarBack] = (Color.FromArgb(255, 196, 210, 232), Color.FromArgb(255, 196, 210, 232)),
 			// 02-previews-redesign.html
 			[Token.PreviewsDprevCanvasDprevSymsBack] = (Color.FromArgb(89, 14, 18, 28), Color.FromArgb(89, 14, 18, 28)),

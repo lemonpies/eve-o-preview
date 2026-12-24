@@ -392,6 +392,18 @@ namespace EveOPreview.View.Windowless.Pages
 			/// <summary>CheckBox in wizard-5</summary>
 			internal const string CkNw12 = "ck.nw#12";
 			/// <summary>Slider in wizard-5</summary>
+			internal const string SlE7bb309bbf = "sl@e7bb309bbf";
+			/// <summary>Button in wizard-5</summary>
+			internal const string BtnE7bb309bbf = "btn@e7bb309bbf";
+			/// <summary>ColorTile in wizard-5</summary>
+			internal const string SwE7bb309bbf0 = "sw@e7bb309bbf#0";
+			/// <summary>ColorTile in wizard-5</summary>
+			internal const string SwE7bb309bbf1 = "sw@e7bb309bbf#1";
+			/// <summary>NumberBox in wizard-5</summary>
+			internal const string NumE7bb309bbf = "num@e7bb309bbf";
+			/// <summary>CheckBox in wizard-5</summary>
+			internal const string CkNw13 = "ck.nw#13";
+			/// <summary>Slider in wizard-5</summary>
 			internal const string SlCc5da38f01 = "sl@cc5da38f01";
 			/// <summary>Button in wizard-5</summary>
 			internal const string BtnCc5da38f01 = "btn@cc5da38f01";
@@ -402,17 +414,11 @@ namespace EveOPreview.View.Windowless.Pages
 			/// <summary>NumberBox in wizard-5</summary>
 			internal const string NumCc5da38f01 = "num@cc5da38f01";
 			/// <summary>CheckBox in wizard-5</summary>
-			internal const string CkNw13 = "ck.nw#13";
+			internal const string WhCk = "wh-ck";
 			/// <summary>Slider in wizard-5</summary>
-			internal const string Sl74341e3c27 = "sl@74341e3c27";
+			internal const string SlF076710cda = "sl@f076710cda";
 			/// <summary>Button in wizard-5</summary>
-			internal const string Btn74341e3c27 = "btn@74341e3c27";
-			/// <summary>ColorTile in wizard-5</summary>
-			internal const string Sw74341e3c270 = "sw@74341e3c27#0";
-			/// <summary>ColorTile in wizard-5</summary>
-			internal const string Sw74341e3c271 = "sw@74341e3c27#1";
-			/// <summary>NumberBox in wizard-5</summary>
-			internal const string Num74341e3c27 = "num@74341e3c27";
+			internal const string BtnF076710cda = "btn@f076710cda";
 			/// <summary>CheckBox in wizard-5</summary>
 			internal const string CkNw14 = "ck.nw#14";
 			/// <summary>Slider in wizard-5</summary>
@@ -441,6 +447,8 @@ namespace EveOPreview.View.Windowless.Pages
 			internal const string Sl5d10d3f421 = "sl@5d10d3f421";
 			/// <summary>Segmented in wizard-6</summary>
 			internal const string Seg1 = "seg#1";
+			/// <summary>CheckBox in wizard-6</summary>
+			internal const string LimitCk = "limit-ck";
 			/// <summary>NumberBox in wizard-6</summary>
 			internal const string Num = "num";
 			/// <summary>ListBox in wizard-6</summary>
@@ -586,8 +594,8 @@ namespace EveOPreview.View.Windowless.Pages
 			internal const string LikeMyMainMonitor25601440 = "d1737de942";
 			/// <summary>the row "Your previews would cover about 7% of this monitor."</summary>
 			internal const string YourPreviewsWouldCoverAbout7OfThisMonitor = "bec64192ad";
-			/// <summary>the row "384 × 216 (50% opacity) · Snap to grid on · Active client on"</summary>
-			internal const string N38421650OpacitySnapToGridOnActiveClientOn = "11bcea6bb5";
+			/// <summary>the row "384 × 216 (50% opacity) · Snap to grid on · Active client border on"</summary>
+			internal const string N38421650OpacitySnapToGridOnActiveClientBorderOn = "3c0fdf503f";
 			/// <summary>the row "Intel On · Dotlan On (System page)"</summary>
 			internal const string IntelOnDotlanOnSystemPage = "7c8536d51a";
 		}

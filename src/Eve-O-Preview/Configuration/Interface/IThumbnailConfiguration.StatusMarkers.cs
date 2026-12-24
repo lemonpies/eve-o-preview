@@ -73,5 +73,9 @@ namespace EveOPreview.Configuration
 		// Its incoming and outgoing lines' colours (null: the red and the cyan of ThumbnailLimits)
 		Color? GameLogDamageIncomingColor { get; set; }
 		Color? GameLogDamageOutgoingColor { get; set; }
+		// The class of a wormhole system, shown only while System name is on: its switch, its font and where it stands (null: the bottom middle)
+		bool GameLogWormholeClass { get; set; }
+		PartPlace? WormholeClassPlace { get; set; }
+		Font WormholeClassFont { get; set; }
 	}
 }

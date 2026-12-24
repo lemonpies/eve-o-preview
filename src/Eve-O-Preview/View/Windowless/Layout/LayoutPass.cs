@@ -280,7 +280,25 @@ namespace EveOPreview.View.Windowless.Layout
 			}
 
 			this.Root.MeasureWidth(this);
+			if (this.TakeSharedWidths())
+			{
+				this.Root.MeasureWidth(this);
+			}
+
 			return this.Root.NeedW;
+		}
+
+		// The rows that share a width (SharedWidthRowNode), once measured alone: each group's widest need, taken by its rows when they are
+		// measured again. False where every row has its group's width already
+		private bool TakeSharedWidths()
+		{
+			List<SharedWidthRowNode> rows = this.Root.Descendants().OfType<SharedWidthRowNode>().ToList();
+			foreach (SharedWidthRowNode row in rows)
+			{
+				this._groupNeed[row.Data.Group] = Math.Max(this.GroupNeed(row.Data.Group), row.NeedW);
+			}
+
+			return rows.Any(row => row.NeedW < this.GroupNeed(row.Data.Group) - 0.001f);
 		}
 
 		/// <summary>The height the view needs when it is a width wide (texts wrap in the widths they get there).</summary>

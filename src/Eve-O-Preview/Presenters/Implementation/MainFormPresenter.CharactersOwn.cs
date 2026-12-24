@@ -20,7 +20,7 @@ namespace EveOPreview.Presenters
 			{ "PerClientThumbnailSize", "PerClientOpacity", "PerClientZoomFactor", "PerClientZoomAnchor", "PerClientActiveClientHighlightColor" };
 		private static readonly string[] CoreSettings = { "PerClientCoreAffinity" };
 		private static readonly string[] MarkerSettings =
-			{ "PerClientHideName", "PerClientHideSystemName", "PerClientHideLabel", "PerClientHideHighlight", "PerClientHideDamageMeter", "PerClientRefusedMarkers",
+			{ "PerClientHideName", "PerClientHideSystemName", "PerClientHideLabel", "PerClientHideHighlight", "PerClientHideDamageMeter", "PerClientHideWormholeClass", "PerClientRefusedMarkers",
 			  "PerClientRefusedBleeds" };
 
 		private void InitCharacterOwn()
@@ -30,6 +30,7 @@ namespace EveOPreview.Presenters
 			this.View.CharacterHideLabelChanged = this.UserEdit<string, bool>(this.SaveCharacterHideLabel);
 			this.View.CharacterHideHighlightChanged = this.UserEdit<string, bool>(this.SaveCharacterHideHighlight);
 			this.View.CharacterHideDamageMeterChanged = this.UserEdit<string, bool>(this.SaveCharacterHideDamageMeter);
+			this.View.CharacterHideWormholeClassChanged = this.UserEdit<string, bool>(this.SaveCharacterHideWormholeClass);
 			this.View.CharacterBleedRefusedChanged = this.UserEdit<string, string, bool>(this.SaveCharacterBleedRefused);
 			this.View.CharacterResetRequested = this.UserEdit<string, CharacterResetScope>(this.ResetCharacterSettings);
 			this.View.CharacterCoresAppliedToAll = this.UserEdit<string>(this.ApplyCoresToAllCharacters);
@@ -48,6 +49,7 @@ namespace EveOPreview.Presenters
 			details.HideLabel = !profile.IsClientLabelShown(title);
 			details.HideHighlight = !profile.IsHighlightShown(title);
 			details.HideDamageMeter = !profile.IsDamageMeterShown(title);
+			details.HideWormholeClass = !profile.IsWormholeClassShown(title);
 			details.RefusedBleeds = profile.PerClientRefusedBleeds.TryGetValue(title, out List<string> refused) && (refused != null)
 				? refused.Where(name => !string.IsNullOrEmpty(name)).ToList()
 				: (IReadOnlyList<string>)Array.Empty<string>();
@@ -116,6 +118,18 @@ namespace EveOPreview.Presenters
 			}
 
 			MainFormPresenter.SetFlag(this._configuration.PerClientHideDamageMeter, title, hidden);
+			await this.FinishCharacterDetailEdit(true, false);
+		}
+
+		// The previews refresh at once, so the character's wormhole class goes or comes back
+		private async void SaveCharacterHideWormholeClass(string title, bool hidden)
+		{
+			if (string.IsNullOrEmpty(title))
+			{
+				return;
+			}
+
+			MainFormPresenter.SetFlag(this._configuration.PerClientHideWormholeClass, title, hidden);
 			await this.FinishCharacterDetailEdit(true, false);
 		}
 

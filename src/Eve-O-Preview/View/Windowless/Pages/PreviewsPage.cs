@@ -11,7 +11,8 @@ namespace EveOPreview.View.Windowless.Pages
 	/// their rows (the Shape list of the monitors and Custom, Zoom 2x to 15x, Direction the nine places, the line style Solid, Dashed and Dual comet),
 	/// the greyed rules (Overwrite previews' colour and file while unticked, Zoom and
 	/// Direction while zoom on hover is off, each overlay component's controls while its box is unticked, the DPS meter's colours while its
-	/// box is unticked: PreviewsPage.DamageMeter.cs), the screen-reader names of the
+	/// box is unticked: PreviewsPage.DamageMeter.cs), the Wormhole class row shown while System name is ticked (PreviewsPage.WormholeClass.cs), the
+	/// screen-reader names of the
 	/// boxes with no text of their own, and the values the window shows. The page keeps no setting: the window gives it the values and hands
 	/// its edits on (PreviewsTabs holds this tab's canvas and Tab 2's)
 	/// </summary>
@@ -136,6 +137,7 @@ namespace EveOPreview.View.Windowless.Pages
 		internal void SetChecked(string key, bool value)
 		{
 			this.Quietly(() => this.Element<CheckBoxElement>(key).Checked = value);
+			this.ShowWormholeRow();
 			this.ShowStates();
 		}
 
@@ -228,8 +230,9 @@ namespace EveOPreview.View.Windowless.Pages
 		private IEnumerable<(CheckBoxElement Box, Element[] Controls)> ComponentRows()
 		{
 			yield return (this._characterNameCheckBox, new Element[] { this._nameSizeSlider, this._nameFontButton, this._nameFontColorColorTile, this._nameEdgeColorColorTile, this._nameEdgeNumberBox });
-			yield return (this._systemNameCheckBox, new Element[] { this._systemSizeSlider, this._systemFontButton, this._systemFontColorColorTile, this._systemEdgeColorColorTile, this._systemEdgeNumberBox });
 			yield return (this._labelCheckBox, new Element[] { this._labelSizeSlider, this._labelFontButton, this._labelFontColorColorTile, this._labelEdgeColorColorTile, this._labelEdgeNumberBox });
+			yield return (this._systemNameCheckBox, new Element[] { this._systemSizeSlider, this._systemFontButton, this._systemFontColorColorTile, this._systemEdgeColorColorTile, this._systemEdgeNumberBox });
+			yield return (this._wormholeClassCheckBox, new Element[] { this._wormholeSizeSlider, this._wormholeFontButton });
 			yield return (this._activeClientCheckBox, new Element[] { this._activeSizeSlider, this._activeStyleDropDown, this._activeColorColorTile });
 			yield return (this._statusMarkersCheckBox, new Element[] { this._markersSizeSlider });
 			yield return (this._damageMeterCheckBox, this.DamageMeterControls());
@@ -263,6 +266,7 @@ namespace EveOPreview.View.Windowless.Pages
 				box.CheckedChanged += (sender, e) => this.ShowStates();
 			}
 
+			this._systemNameCheckBox.CheckedChanged += (sender, e) => this.ShowWormholeRow();
 			this.ShowStates();
 		}
 
@@ -339,15 +343,16 @@ namespace EveOPreview.View.Windowless.Pages
 				this.NameFontButton(font, font.Text);
 			}
 
+			this.NameWormholeRow();
 			this._markersSizeSlider.ScreenReaderName = this._statusMarkersCheckBox.Text + " " + this.Row("b7152342a2");
 			this._activeSizeSlider.ScreenReaderName = this._activeClientCheckBox.Text + " " + this.Row("b7152342a2");
 			this._activeStyleDropDown.ScreenReaderName = this._activeClientCheckBox.Text + " " + this.Row(PreviewsPage.StyleRow);
 		}
 
-		// A font button: its component (the row's box), its column and the font it shows, so the three rows' buttons are told apart
+		// A font button: its component (the row's box), its column and the font it shows, so the four rows' buttons are told apart
 		private void NameFontButton(ButtonElement font, string family)
 		{
-			CheckBoxElement row = font == this._nameFontButton ? this._characterNameCheckBox : font == this._systemFontButton ? this._systemNameCheckBox : this._labelCheckBox;
+			CheckBoxElement row = this.ComponentRows().First(r => r.Controls.Contains(font)).Box;
 			font.ScreenReaderName = row.Text + " " + this.Row(PreviewsPage.FontRow) + (string.IsNullOrEmpty(family) ? string.Empty : " " + family);
 		}
 

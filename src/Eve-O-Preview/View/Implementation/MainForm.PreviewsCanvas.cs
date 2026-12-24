@@ -5,6 +5,7 @@ using System.Linq;
 using EveOPreview.Configuration;
 using EveOPreview.Configuration.Implementation;
 using EveOPreview.Services;
+using EveOPreview.Services.Implementation.Intel;
 using EveOPreview.View.Windowless;
 using EveOPreview.View.Windowless.Layout;
 using EveOPreview.View.Windowless.Pages;
@@ -32,6 +33,9 @@ namespace EveOPreview.View
 		private const string DummySystemPart = "dprev-lbl#1";
 		// The DPS meter's two lines, one block
 		private const string DummyDamagePart = "dprev-dps";
+		// The wormhole class, drawn as the sample "C5"
+		private const string DummyWormholePart = "dprev-wh";
+		private const int DummyWormholeClass = 5;
 
 		// The game log choices the looks of the Dummy's bleeds were last made from, and those looks (LiveStatusLooks)
 		private (GameLogChoices From, StatusLooks Looks) _liveLooks;
@@ -302,7 +306,8 @@ namespace EveOPreview.View
 		// The open Dummies: the Previews page's and the setup wizard's Step 5's
 		private IEnumerable<PreviewsDummyWindow> OpenDummies => new[] { this._previewsTabs?.Dummy, this._wizardDummy }.Where(dummy => dummy != null);
 
-		// Each open Dummy's parts shown while their components are ticked (Character name, Label, System name, Status markers, DPS meter)
+		// Each open Dummy's parts shown while their components are ticked (Character name, Character label, System name, Wormhole class
+		// while System name is ticked too, Status markers, DPS meter)
 		private void ShowDummyParts()
 		{
 			foreach (PreviewsDummyWindow dummy in this.OpenDummies)
@@ -325,6 +330,7 @@ namespace EveOPreview.View
 			dummy.SetLabelLook(MainForm.DummyNamePart, this._overlayLabel.Font, this._overlayLabel.Fore, this._overlayLabel.Outline, this._overlayLabel.OutlineSize);
 			dummy.SetLabelLook(MainForm.DummyLabelPart, this._clientLabel.Font, this._clientLabel.Fore, this._clientLabel.Outline, this._clientLabel.OutlineSize);
 			dummy.SetLabelLook(MainForm.DummySystemPart, this._systemNameLabel.Font, this._systemNameLabel.Fore, this._systemNameLabel.Outline, this._systemNameLabel.OutlineSize);
+			dummy.SetLabelLook(MainForm.DummyWormholePart, this._gameLogChoices.WormholeClassFont, WormholeClasses.ColourOf(MainForm.DummyWormholeClass), Color.Black, 1);
 			dummy.SetDamageColors(this._gameLogChoices.DamageIncomingColor, this._gameLogChoices.DamageOutgoingColor);
 			bool comets = this._enableActiveClientHighlight && (this._activeClientOutlineStyle == ViewOutlineStyle.DualComet);
 			dummy.SetComets(comets ? (this._activeClientHighlightColor, this._activeClientHighlightThickness) : null);
@@ -365,6 +371,8 @@ namespace EveOPreview.View
 					return this._clientLabel.Enabled;
 				case MainForm.DummySystemPart:
 					return this._gameLogChoices.SystemName;
+				case MainForm.DummyWormholePart:
+					return this._gameLogChoices.SystemName && this._gameLogChoices.WormholeClass;
 				case MainForm.DummyDamagePart:
 					return this._gameLogChoices.DamageMeter;
 				default:
@@ -455,6 +463,8 @@ namespace EveOPreview.View
 					return this._clientLabel.Place;
 				case MainForm.DummySystemPart:
 					return this._systemNameLabel.Place;
+				case MainForm.DummyWormholePart:
+					return this._gameLogChoices.WormholeClassPlace;
 				case MainForm.DummyDamagePart:
 					return this._gameLogChoices.DamagePlace;
 				default:
@@ -483,6 +493,9 @@ namespace EveOPreview.View
 					break;
 				case MainForm.DummySystemPart:
 					this.LabelEdited(ref this._systemNameLabel.Place, place, this.SystemNameLabelPlaceChanged);
+					break;
+				case MainForm.DummyWormholePart:
+					this.GameLogChoicesEdited(choices => choices.WormholeClassPlace = place);
 					break;
 				case MainForm.DummyDamagePart:
 					this.GameLogChoicesEdited(choices => choices.DamagePlace = place);

@@ -57,6 +57,7 @@ namespace EveOPreview.Configuration
 			RegisterCharacters("PerClientHideLabel", MoreSettingsHit + "4:cb.sm#2", "18d58f779f", MarkersTitle, c => c.PerClientHideLabel, null);
 			RegisterCharacters("PerClientHideHighlight", MoreSettingsHit + "4:cb.sm#3", "7b2890ceab", MarkersTitle, c => c.PerClientHideHighlight, null);
 			RegisterCharacters("PerClientHideDamageMeter", MoreSettingsHit + "4:cb.sm#4", "5fc2d242da", MarkersTitle, c => c.PerClientHideDamageMeter, null);
+			RegisterCharacters("PerClientHideWormholeClass", MoreSettingsHit + "4:cb.sm#5", "f076710cda", MarkersTitle, c => c.PerClientHideWormholeClass, null);
 			RegisterCharacters("PerClientRefusedMarkers", MoreSettingsHit + "4", "f1dc927c9e", MarkersTitle, c => c.PerClientRefusedMarkers, null);
 			// The bleeds share the Status markers table with the symbols
 			RegisterCharacters("PerClientRefusedBleeds", MoreSettingsHit + "4", "f1dc927c9e", MarkersTitle, c => c.PerClientRefusedBleeds, null, searchable: false);
