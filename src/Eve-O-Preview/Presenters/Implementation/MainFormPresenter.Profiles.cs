@@ -295,7 +295,8 @@ namespace EveOPreview.Presenters
 			await this.FinalizeNewProfileSwitch(name);
 		}
 
-		private async void DuplicateProfile()
+		// The copy is added to the list and selected there; the active profile stays the active one, and Activate switches when the player wants to
+		private void DuplicateProfile()
 		{
 			int loads = this._profileLoads;
 			// the copy is of the profile selected on the page (the active one when none is)
@@ -317,7 +318,9 @@ namespace EveOPreview.Presenters
 				return;
 			}
 
-			await this.FinalizeNewProfileSwitch(name);
+			this.SyncProfileHotkeys();
+			this.RefreshProfilesView();
+			this.View.SelectProfileInList(name);
 		}
 
 		private async Task FinalizeNewProfileSwitch(string name)

@@ -170,10 +170,12 @@ namespace EveOPreview.View
 			return this.AskProfileName(ProfilesPage.NewProfileDialog(LocalizationExtensions.CurrentLanguage, string.Empty));
 		}
 
-		// 06's Duplicate Profile asks for the copy's name only, its field empty as drawn; the presenter copies the profile it names
-		public string PromptForProfileDuplicate(string activeName)
+		// 06's Duplicate Profile asks for the copy's name only, the source's name with the next free number selected in its field, as 04's
+		// Duplicate dialog offers it; the presenter copies the profile it names
+		public string PromptForProfileDuplicate(string sourceName)
 		{
-			return this.AskProfileName(ProfilesPage.DuplicateProfileDialog(LocalizationExtensions.CurrentLanguage, string.Empty));
+			string language = LocalizationExtensions.CurrentLanguage;
+			return this.AskProfileName(ProfilesPage.DuplicateDialog(language, MainForm.NextCopyName(language, sourceName, this._profileNames)));
 		}
 
 		public string PromptForProfileRename(string currentName)
