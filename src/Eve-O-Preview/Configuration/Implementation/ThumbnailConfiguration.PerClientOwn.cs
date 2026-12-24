@@ -78,6 +78,19 @@ namespace EveOPreview.Configuration.Implementation
 			return this.PerClientHideDamageMeter.Count > 0;
 		}
 
+		// The character's preview draws no wormhole class (a title maps to true)
+		[JsonProperty("PerClientHideWormholeClass", Order = 3024)]
+		public Dictionary<string, bool> PerClientHideWormholeClass
+		{
+			get => field ??= new Dictionary<string, bool>();
+			set => field = value ?? new Dictionary<string, bool>();
+		}
+
+		public bool ShouldSerializePerClientHideWormholeClass()
+		{
+			return this.PerClientHideWormholeClass.Count > 0;
+		}
+
 		// The status bleeds the character does not show: names of GameLogFeature members, one per status
 		[JsonProperty("PerClientRefusedBleeds", Order = 3020)]
 		public Dictionary<string, List<string>> PerClientRefusedBleeds
@@ -116,6 +129,13 @@ namespace EveOPreview.Configuration.Implementation
 		public bool IsDamageMeterShown(string currentClient)
 		{
 			return string.IsNullOrEmpty(currentClient) || !this.PerClientHideDamageMeter.TryGetValue(currentClient, out bool hidden) || !hidden;
+		}
+
+		// The wormhole class on the character's preview: on unless the character hides it. The profile's own switches (GameLogWormholeClass and
+		// GameLogSystemName) are asked separately
+		public bool IsWormholeClassShown(string currentClient)
+		{
+			return string.IsNullOrEmpty(currentClient) || !this.PerClientHideWormholeClass.TryGetValue(currentClient, out bool hidden) || !hidden;
 		}
 
 		// The places saved for the character's preview: its place in the shared layout (key null) first, then its place in each client's own

@@ -29,6 +29,7 @@ namespace EveOPreview.Configuration.Implementation
 				[nameof(IThumbnailConfiguration.PerClientHideLabel)] = (p, make) => make ? p.PerClientHideLabel ??= new Dictionary<string, bool>() : p.PerClientHideLabel,
 				[nameof(IThumbnailConfiguration.PerClientHideHighlight)] = (p, make) => make ? p.PerClientHideHighlight ??= new Dictionary<string, bool>() : p.PerClientHideHighlight,
 				[nameof(IThumbnailConfiguration.PerClientHideDamageMeter)] = (p, make) => make ? p.PerClientHideDamageMeter ??= new Dictionary<string, bool>() : p.PerClientHideDamageMeter,
+				[nameof(IThumbnailConfiguration.PerClientHideWormholeClass)] = (p, make) => make ? p.PerClientHideWormholeClass ??= new Dictionary<string, bool>() : p.PerClientHideWormholeClass,
 				[nameof(IThumbnailConfiguration.PerClientRefusedMarkers)] = (p, make) => make ? p.PerClientRefusedMarkers ??= new Dictionary<string, List<string>>() : p.PerClientRefusedMarkers,
 				[nameof(IThumbnailConfiguration.PerClientRefusedBleeds)] = (p, make) => make ? p.PerClientRefusedBleeds ??= new Dictionary<string, List<string>>() : p.PerClientRefusedBleeds,
 			};

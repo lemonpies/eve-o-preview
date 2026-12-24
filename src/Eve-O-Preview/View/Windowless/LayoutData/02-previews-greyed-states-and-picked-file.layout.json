@@ -2,7 +2,7 @@
  "format": 1,
  "page": "02-previews-greyed-states-and-picked-file",
  "source": "02-previews-greyed-states-and-picked-file.html",
- "sha256": "6394a475f653f48358f69ec2b1dc13a452122cfe9d0a5a0791f1dd98db44c471",
+ "sha256": "dd20495e08a4b8c63bf31b76755cdb17fd52d404780be3d85e3b6de96b0ff688",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -1425,282 +1425,320 @@
                 ]
                },
                {
-                "name": "vsep#0",
-                "id": "vsep#0",
-                "kind": "Box",
-                "layout": "leaf",
-                "box": [576.3, 89, 1, 22],
-                "pw": [94.0, 0, 0, 0],
-                "ph": [0.0, 0, 0, 0],
-                "row": ".card .vsep",
-                "cls": "vsep",
-                "margin": [0, 4, 0, 229.11],
-                "marginAuto": [false, false, false, true],
-                "alignSelf": "stretch",
-                "specW": "1px",
-                "tokens": {
-                 "fill": "PreviewsCardVsepBack"
-                }
-               },
-               {
-                "name": "mgrp#0",
-                "id": "mgrp#0",
+                "name": "mtail#0",
+                "id": "mtail#0",
                 "kind": "Box",
                 "layout": "row",
-                "box": [591.3, 91, 174.06, 18],
-                "pw": [94.0, 0, 0.0, 0],
-                "ph": [0.0, 0, 0.0, 0],
-                "row": ".card .mgrp",
-                "cls": "mgrp",
-                "gap": [6, 6],
-                "justify": "normal",
+                "box": [558, 89, 352, 22],
+                "pw": [94, 0, 0, 0],
+                "ph": [0, 0, 0, 0],
+                "row": ".card .mtail",
+                "cls": "mtail",
+                "margin": [0, 0, 0, 210.81],
+                "marginAuto": [false, false, false, true],
+                "gap": [10, 10],
+                "justify": "space-between",
                 "align": "center",
+                "alignSelf": "stretch",
+                "specW": "352px",
+                "growth": "D1",
+                "group": "tab-body.dis-scope:mtail",
                 "children": [
                  {
-                  "name": "mgrp-lbl:eafcd7e727",
-                  "id": "mgrp-lbl:eafcd7e727",
-                  "kind": "Label",
-                  "layout": "text",
-                  "box": [591.3, 93.67, 72.06, 12.64],
-                  "pw": [94.0, 0.0, 0.0, 0.0],
-                  "ph": [0.0, 0.0, 0.0, 0.0],
-                  "cls": "mgrp-lbl",
-                  "tokens": {
-                   "text": "PreviewsGreyedStatesAndPickedFileMgrpMgrpLblText"
-                  },
-                  "text": {
-                   "key": "eafcd7e727",
-                   "src": "Whole preview",
-                   "en": "Whole preview",
-                   "sample": false,
-                   "role": "Value",
-                   "lineHeight": 12.65,
-                   "lines": [
-                    [591.3, 91.67, 663.36, 106.67]
-                   ],
-                   "maxContent": 72.06,
-                   "ellipsis": false,
-                   "whiteSpace": "nowrap",
-                   "align": "start",
-                   "flex": false,
-                   "runs": [],
-                   "mode": "line",
-                   "font": {
-                    "px": 11,
-                    "weight": 400,
-                    "family": "Segoe UI"
-                   },
-                   "locale": "Windowless.t.eafcd7e727",
-                   "anchor": "left"
-                  },
-                  "growth": "right"
-                 },
-                 {
-                  "name": "sl.dis#0",
-                  "id": "sl@eafcd7e727",
-                  "kind": "Slider",
+                  "name": "mtail-l",
+                  "id": "mtail-l",
+                  "kind": "Box",
                   "layout": "row",
-                  "box": [669.36, 91, 96, 18],
-                  "pw": [94.0, 0, 0, 0],
-                  "ph": [0.0, 0, 0, 0],
-                  "style": "Flat",
-                  "state": "Disabled",
-                  "cls": "sl dis",
+                  "box": [558, 89, 193.06, 22],
+                  "pw": [94, 0, 0.0, 0],
+                  "ph": [0, 0, 0.0, 0],
+                  "row": ".mtail .mtail-l",
+                  "cls": "mtail-l",
+                  "gap": [10, 10],
                   "justify": "normal",
                   "align": "center",
-                  "specW": "96px",
-                  "specH": "18px",
-                  "interactive": true,
+                  "alignSelf": "stretch",
                   "children": [
                    {
-                    "name": "tr#0",
-                    "id": "tr#0",
+                    "name": "vsep#0",
+                    "id": "vsep#0",
                     "kind": "Box",
-                    "layout": "column",
-                    "box": [669.36, 98, 96, 4],
-                    "pw": [94.0, 0, 0, 0],
-                    "ph": [0.0, 0, 0, 0],
-                    "cls": "tr",
-                    "radius": [2, 2, 2, 2],
-                    "justify": "normal",
-                    "align": "normal",
-                    "specW": "100%",
-                    "specH": "4px",
+                    "layout": "leaf",
+                    "box": [562, 89, 1, 22],
+                    "pw": [94, 0, 0, 0],
+                    "ph": [0, 0, 0, 0],
+                    "row": ".card .vsep",
+                    "cls": "vsep",
+                    "margin": [0, 4, 0, 4],
+                    "alignSelf": "stretch",
+                    "specW": "1px",
                     "tokens": {
-                     "fill": "SliderDisabledTrack"
-                    },
-                    "drawnBy": "sl.dis#0",
+                     "fill": "PreviewsCardVsepBack"
+                    }
+                   },
+                   {
+                    "name": "mgrp#0",
+                    "id": "mgrp#0",
+                    "kind": "Box",
+                    "layout": "row",
+                    "box": [577, 91, 174.06, 18],
+                    "pw": [94, 0, 0.0, 0],
+                    "ph": [0, 0, 0.0, 0],
+                    "row": ".card .mgrp",
+                    "cls": "mgrp",
+                    "gap": [6, 6],
+                    "justify": "normal",
+                    "align": "center",
                     "children": [
                      {
-                      "name": "fl#0",
-                      "id": "fl#0",
+                      "name": "mgrp-lbl:eafcd7e727",
+                      "id": "mgrp-lbl:eafcd7e727",
                       "kind": "Label",
-                      "layout": "leaf",
-                      "box": [669.36, 98, 55.67, 4],
-                      "pw": [94.0, 0, 0.0, 0],
-                      "ph": [0.0, 0, 0.0, 0],
-                      "cls": "fl",
-                      "radius": [2, 2, 2, 2],
-                      "specW": "58%",
-                      "abs": ["0px", "auto", "0px", "0px"],
+                      "layout": "text",
+                      "box": [577, 93.67, 72.06, 12.64],
+                      "pw": [94, 0.0, 0.0, 0.0],
+                      "ph": [0, 0.0, 0.0, 0.0],
+                      "cls": "mgrp-lbl",
                       "tokens": {
-                       "fill": "SliderDisabledFill"
+                       "text": "PreviewsGreyedStatesAndPickedFileMgrpMgrpLblText"
                       },
-                      "drawnBy": "sl.dis#0"
+                      "text": {
+                       "key": "eafcd7e727",
+                       "src": "Whole preview",
+                       "en": "Whole preview",
+                       "sample": false,
+                       "role": "Value",
+                       "lineHeight": 12.65,
+                       "lines": [
+                        [577, 91.67, 649.06, 106.67]
+                       ],
+                       "maxContent": 72.06,
+                       "ellipsis": false,
+                       "whiteSpace": "nowrap",
+                       "align": "start",
+                       "flex": false,
+                       "runs": [],
+                       "mode": "line",
+                       "font": {
+                        "px": 11,
+                        "weight": 400,
+                        "family": "Segoe UI"
+                       },
+                       "locale": "Windowless.t.eafcd7e727",
+                       "anchor": "left"
+                      },
+                      "growth": "right"
                      },
                      {
-                      "name": "th#0",
-                      "id": "th#0",
-                      "kind": "Box",
-                      "layout": "leaf",
-                      "box": [720.03, 93, 10, 14],
+                      "name": "sl.dis#0",
+                      "id": "sl@eafcd7e727",
+                      "kind": "Slider",
+                      "layout": "row",
+                      "box": [655.06, 91, 96, 18],
                       "pw": [94.0, 0, 0, 0],
                       "ph": [0.0, 0, 0, 0],
-                      "cls": "th",
-                      "border": [1, 1, 1, 1],
-                      "margin": [-7, 0, 0, -5],
-                      "radius": [3, 3, 3, 3],
-                      "specW": "10px",
-                      "specH": "14px",
-                      "abs": ["50%", "auto", "auto", "58%"],
-                      "tokens": {
-                       "fill": "SliderDisabledThumb",
-                       "border": "SliderDisabledThumbBorder"
-                      },
-                      "drawnBy": "sl.dis#0"
+                      "style": "Flat",
+                      "state": "Disabled",
+                      "cls": "sl dis",
+                      "justify": "normal",
+                      "align": "center",
+                      "specW": "96px",
+                      "specH": "18px",
+                      "interactive": true,
+                      "children": [
+                       {
+                        "name": "tr#0",
+                        "id": "tr#0",
+                        "kind": "Box",
+                        "layout": "column",
+                        "box": [655.06, 98, 96, 4],
+                        "pw": [94.0, 0, 0, 0],
+                        "ph": [0.0, 0, 0, 0],
+                        "cls": "tr",
+                        "radius": [2, 2, 2, 2],
+                        "justify": "normal",
+                        "align": "normal",
+                        "specW": "100%",
+                        "specH": "4px",
+                        "tokens": {
+                         "fill": "SliderDisabledTrack"
+                        },
+                        "drawnBy": "sl.dis#0",
+                        "children": [
+                         {
+                          "name": "fl#0",
+                          "id": "fl#0",
+                          "kind": "Label",
+                          "layout": "leaf",
+                          "box": [655.06, 98, 55.67, 4],
+                          "pw": [94.0, 0, 0.0, 0],
+                          "ph": [0.0, 0, 0.0, 0],
+                          "cls": "fl",
+                          "radius": [2, 2, 2, 2],
+                          "specW": "58%",
+                          "abs": ["0px", "auto", "0px", "0px"],
+                          "tokens": {
+                           "fill": "SliderDisabledFill"
+                          },
+                          "drawnBy": "sl.dis#0"
+                         },
+                         {
+                          "name": "th#0",
+                          "id": "th#0",
+                          "kind": "Box",
+                          "layout": "leaf",
+                          "box": [705.73, 93, 10, 14],
+                          "pw": [94.0, 0, 0, 0],
+                          "ph": [0.0, 0, 0, 0],
+                          "cls": "th",
+                          "border": [1, 1, 1, 1],
+                          "margin": [-7, 0, 0, -5],
+                          "radius": [3, 3, 3, 3],
+                          "specW": "10px",
+                          "specH": "14px",
+                          "abs": ["50%", "auto", "auto", "58%"],
+                          "tokens": {
+                           "fill": "SliderDisabledThumb",
+                           "border": "SliderDisabledThumbBorder"
+                          },
+                          "drawnBy": "sl.dis#0"
+                         }
+                        ]
+                       }
+                      ]
                      }
                     ]
                    }
                   ]
-                 }
-                ]
-               },
-               {
-                "name": "mgrp#1",
-                "id": "mgrp#1",
-                "kind": "Box",
-                "layout": "row",
-                "box": [775.36, 91, 134.64, 18],
-                "pw": [94.0, 0, 0.0, 0],
-                "ph": [0.0, 0, 0.0, 0],
-                "row": ".card .mgrp",
-                "cls": "mgrp",
-                "gap": [6, 6],
-                "justify": "normal",
-                "align": "center",
-                "children": [
-                 {
-                  "name": "mgrp-lbl:5d10d3f421",
-                  "id": "mgrp-lbl:5d10d3f421",
-                  "kind": "Label",
-                  "layout": "text",
-                  "box": [775.36, 93.67, 32.64, 12.64],
-                  "pw": [94.0, 0.0, 0.0, 0.0],
-                  "ph": [0.0, 0.0, 0.0, 0.0],
-                  "cls": "mgrp-lbl",
-                  "tokens": {
-                   "text": "PreviewsGreyedStatesAndPickedFileMgrpMgrpLblText"
-                  },
-                  "text": {
-                   "key": "5d10d3f421",
-                   "src": "Border",
-                   "en": "Border",
-                   "sample": false,
-                   "role": "Value",
-                   "lineHeight": 12.65,
-                   "lines": [
-                    [775.36, 91.67, 808, 106.67]
-                   ],
-                   "maxContent": 32.64,
-                   "ellipsis": false,
-                   "whiteSpace": "nowrap",
-                   "align": "start",
-                   "flex": false,
-                   "runs": [],
-                   "mode": "line",
-                   "font": {
-                    "px": 11,
-                    "weight": 400,
-                    "family": "Segoe UI"
-                   },
-                   "locale": "Windowless.t.5d10d3f421",
-                   "anchor": "left"
-                  },
-                  "growth": "right"
                  },
                  {
-                  "name": "sl.dis#1",
-                  "id": "sl@5d10d3f421",
-                  "kind": "Slider",
+                  "name": "mgrp#1",
+                  "id": "mgrp#1",
+                  "kind": "Box",
                   "layout": "row",
-                  "box": [814, 91, 96, 18],
-                  "pw": [94, 0, 0, 0],
-                  "ph": [0, 0, 0, 0],
-                  "style": "Flat",
-                  "state": "Disabled",
-                  "cls": "sl dis",
+                  "box": [775.36, 91, 134.64, 18],
+                  "pw": [94.0, 0, 0.0, 0],
+                  "ph": [0.0, 0, 0.0, 0],
+                  "row": ".card .mgrp",
+                  "cls": "mgrp",
+                  "gap": [6, 6],
                   "justify": "normal",
                   "align": "center",
-                  "specW": "96px",
-                  "specH": "18px",
-                  "interactive": true,
                   "children": [
                    {
-                    "name": "tr#1",
-                    "id": "tr#1",
-                    "kind": "Box",
-                    "layout": "column",
-                    "box": [814, 98, 96, 4],
+                    "name": "mgrp-lbl:5d10d3f421",
+                    "id": "mgrp-lbl:5d10d3f421",
+                    "kind": "Label",
+                    "layout": "text",
+                    "box": [775.36, 93.67, 32.64, 12.64],
+                    "pw": [94.0, 0.0, 0.0, 0.0],
+                    "ph": [0.0, 0.0, 0.0, 0.0],
+                    "cls": "mgrp-lbl",
+                    "tokens": {
+                     "text": "PreviewsGreyedStatesAndPickedFileMgrpMgrpLblText"
+                    },
+                    "text": {
+                     "key": "5d10d3f421",
+                     "src": "Border",
+                     "en": "Border",
+                     "sample": false,
+                     "role": "Value",
+                     "lineHeight": 12.65,
+                     "lines": [
+                      [775.36, 91.67, 808, 106.67]
+                     ],
+                     "maxContent": 32.64,
+                     "ellipsis": false,
+                     "whiteSpace": "nowrap",
+                     "align": "start",
+                     "flex": false,
+                     "runs": [],
+                     "mode": "line",
+                     "font": {
+                      "px": 11,
+                      "weight": 400,
+                      "family": "Segoe UI"
+                     },
+                     "locale": "Windowless.t.5d10d3f421",
+                     "anchor": "left"
+                    },
+                    "growth": "right"
+                   },
+                   {
+                    "name": "sl.dis#1",
+                    "id": "sl@5d10d3f421",
+                    "kind": "Slider",
+                    "layout": "row",
+                    "box": [814, 91, 96, 18],
                     "pw": [94, 0, 0, 0],
                     "ph": [0, 0, 0, 0],
-                    "cls": "tr",
-                    "radius": [2, 2, 2, 2],
+                    "style": "Flat",
+                    "state": "Disabled",
+                    "cls": "sl dis",
                     "justify": "normal",
-                    "align": "normal",
-                    "specW": "100%",
-                    "specH": "4px",
-                    "tokens": {
-                     "fill": "SliderDisabledTrack"
-                    },
-                    "drawnBy": "sl.dis#1",
+                    "align": "center",
+                    "specW": "96px",
+                    "specH": "18px",
+                    "interactive": true,
                     "children": [
                      {
-                      "name": "fl#1",
-                      "id": "fl#1",
-                      "kind": "Label",
-                      "layout": "leaf",
-                      "box": [814, 98, 21.11, 4],
-                      "pw": [94, 0, 0.0, 0],
-                      "ph": [0, 0, 0.0, 0],
-                      "cls": "fl",
-                      "radius": [2, 2, 2, 2],
-                      "specW": "22%",
-                      "abs": ["0px", "auto", "0px", "0px"],
-                      "tokens": {
-                       "fill": "SliderDisabledFill"
-                      },
-                      "drawnBy": "sl.dis#1"
-                     },
-                     {
-                      "name": "th#1",
-                      "id": "th#1",
+                      "name": "tr#1",
+                      "id": "tr#1",
                       "kind": "Box",
-                      "layout": "leaf",
-                      "box": [830.11, 93, 10, 14],
-                      "pw": [94.0, 0, 0, 0],
-                      "ph": [0.0, 0, 0, 0],
-                      "cls": "th",
-                      "border": [1, 1, 1, 1],
-                      "margin": [-7, 0, 0, -5],
-                      "radius": [3, 3, 3, 3],
-                      "specW": "10px",
-                      "specH": "14px",
-                      "abs": ["50%", "auto", "auto", "22%"],
+                      "layout": "column",
+                      "box": [814, 98, 96, 4],
+                      "pw": [94, 0, 0, 0],
+                      "ph": [0, 0, 0, 0],
+                      "cls": "tr",
+                      "radius": [2, 2, 2, 2],
+                      "justify": "normal",
+                      "align": "normal",
+                      "specW": "100%",
+                      "specH": "4px",
                       "tokens": {
-                       "fill": "SliderDisabledThumb",
-                       "border": "SliderDisabledThumbBorder"
+                       "fill": "SliderDisabledTrack"
                       },
-                      "drawnBy": "sl.dis#1"
+                      "drawnBy": "sl.dis#1",
+                      "children": [
+                       {
+                        "name": "fl#1",
+                        "id": "fl#1",
+                        "kind": "Label",
+                        "layout": "leaf",
+                        "box": [814, 98, 21.11, 4],
+                        "pw": [94, 0, 0.0, 0],
+                        "ph": [0, 0, 0.0, 0],
+                        "cls": "fl",
+                        "radius": [2, 2, 2, 2],
+                        "specW": "22%",
+                        "abs": ["0px", "auto", "0px", "0px"],
+                        "tokens": {
+                         "fill": "SliderDisabledFill"
+                        },
+                        "drawnBy": "sl.dis#1"
+                       },
+                       {
+                        "name": "th#1",
+                        "id": "th#1",
+                        "kind": "Box",
+                        "layout": "leaf",
+                        "box": [830.11, 93, 10, 14],
+                        "pw": [94.0, 0, 0, 0],
+                        "ph": [0.0, 0, 0, 0],
+                        "cls": "th",
+                        "border": [1, 1, 1, 1],
+                        "margin": [-7, 0, 0, -5],
+                        "radius": [3, 3, 3, 3],
+                        "specW": "10px",
+                        "specH": "14px",
+                        "abs": ["50%", "auto", "auto", "22%"],
+                        "tokens": {
+                         "fill": "SliderDisabledThumb",
+                         "border": "SliderDisabledThumbBorder"
+                        },
+                        "drawnBy": "sl.dis#1"
+                       }
+                      ]
                      }
                     ]
                    }
@@ -1892,82 +1930,233 @@
                 ]
                },
                {
-                "name": "vsep#1",
-                "id": "vsep#1",
+                "name": "mtail#1",
+                "id": "mtail#1",
                 "kind": "Box",
-                "layout": "leaf",
-                "box": [562.64, 135, 1, 22],
-                "pw": [94.0, 0, 0, 0],
-                "ph": [0.0, 0, 0, 0],
-                "row": ".card .vsep",
-                "cls": "vsep",
-                "margin": [0, 4, 0, 215.45],
-                "marginAuto": [false, false, false, true],
-                "alignSelf": "stretch",
-                "specW": "1px",
-                "tokens": {
-                 "fill": "PreviewsCardVsepBack"
-                }
-               },
-               {
-                "name": "ck.dis#0",
-                "id": "ck#0",
-                "kind": "CheckBox",
                 "layout": "row",
-                "box": [577.64, 139.28, 72.91, 13.42],
-                "pw": [94.0, 0.0, 0.0, 0.0],
-                "ph": [0.0, 0.0, 0.0, 0.0],
-                "style": "Glyph",
-                "state": "Disabled",
-                "cls": "ck dis",
-                "gap": [6, 6],
+                "box": [558, 135, 352, 22],
+                "pw": [94, 0, 0, 0],
+                "ph": [0, 0, 0, 0],
+                "row": ".card .mtail",
+                "cls": "mtail",
+                "margin": [0, 0, 0, 210.81],
+                "marginAuto": [false, false, false, true],
+                "gap": [10, 10],
                 "justify": "normal",
                 "align": "center",
-                "interactive": true,
+                "alignSelf": "stretch",
+                "specW": "352px",
+                "growth": "D1",
+                "group": "tab-body.dis-scope:mtail",
                 "children": [
                  {
-                  "name": "g#0",
-                  "id": "g#0",
+                  "name": "vsep#1",
+                  "id": "vsep#1",
                   "kind": "Box",
-                  "layout": "row",
-                  "box": [577.64, 139.48, 13, 13],
-                  "pw": [94.0, 0.0, 0, 0],
-                  "ph": [0.0, 0.0, 0, 0],
-                  "cls": "g",
-                  "border": [1, 1, 1, 1],
-                  "radius": [3, 3, 3, 3],
-                  "justify": "center",
-                  "align": "center",
-                  "specW": "13px",
-                  "specH": "13px",
+                  "layout": "leaf",
+                  "box": [562, 135, 1, 22],
+                  "pw": [94, 0, 0, 0],
+                  "ph": [0, 0, 0, 0],
+                  "row": ".card .vsep",
+                  "cls": "vsep",
+                  "margin": [0, 4, 0, 4],
+                  "alignSelf": "stretch",
+                  "specW": "1px",
                   "tokens": {
-                   "fill": "CheckDisabledBack",
-                   "border": "GeneralAltRmDisabledText"
-                  },
-                  "drawnBy": "ck.dis#0"
+                   "fill": "PreviewsCardVsepBack"
+                  }
                  },
                  {
-                  "name": "span:d1853f014e",
-                  "id": "span:d1853f014e",
+                  "name": "limit-ck",
+                  "id": "limit-ck",
+                  "kind": "CheckBox",
+                  "layout": "row",
+                  "box": [577, 139.28, 72.91, 13.42],
+                  "pw": [94, 0.0, 0.0, 0.0],
+                  "ph": [0, 0.0, 0.0, 0.0],
+                  "style": "Glyph",
+                  "state": "Disabled",
+                  "cls": "ck dis",
+                  "gap": [6, 6],
+                  "justify": "normal",
+                  "align": "center",
+                  "interactive": true,
+                  "children": [
+                   {
+                    "name": "g#0",
+                    "id": "g#0",
+                    "kind": "Box",
+                    "layout": "row",
+                    "box": [577, 139.48, 13, 13],
+                    "pw": [94, 0.0, 0, 0],
+                    "ph": [0, 0.0, 0, 0],
+                    "cls": "g",
+                    "border": [1, 1, 1, 1],
+                    "radius": [3, 3, 3, 3],
+                    "justify": "center",
+                    "align": "center",
+                    "specW": "13px",
+                    "specH": "13px",
+                    "tokens": {
+                     "fill": "CheckDisabledBack",
+                     "border": "GeneralAltRmDisabledText"
+                    },
+                    "drawnBy": "limit-ck"
+                   },
+                   {
+                    "name": "span:d1853f014e",
+                    "id": "span:d1853f014e",
+                    "kind": "Label",
+                    "layout": "text",
+                    "box": [596, 139.28, 53.91, 13.42],
+                    "pw": [94, 0.0, 0.0, 0.0],
+                    "ph": [0, 0.0, 0.0, 0.0],
+                    "tokens": {
+                     "text": "ToggleDisabledText"
+                    },
+                    "text": {
+                     "key": "d1853f014e",
+                     "src": "Only show",
+                     "en": "Only show",
+                     "sample": false,
+                     "role": "Body",
+                     "lineHeight": 13.42,
+                     "lines": [
+                      [596, 137.28, 649.91, 153.28]
+                     ],
+                     "maxContent": 53.91,
+                     "ellipsis": false,
+                     "whiteSpace": "nowrap",
+                     "align": "start",
+                     "flex": false,
+                     "runs": [],
+                     "mode": "line",
+                     "font": {
+                      "px": 11.67,
+                      "weight": 400,
+                      "family": "Segoe UI"
+                     },
+                     "locale": "Windowless.t.d1853f014e",
+                     "anchor": "left"
+                    },
+                    "growth": "right"
+                   }
+                  ]
+                 },
+                 {
+                  "name": "num.dis",
+                  "id": "num",
+                  "kind": "NumberBox",
+                  "layout": "row",
+                  "box": [659.91, 135, 54, 22],
+                  "pw": [94.0, 0, 0, 0],
+                  "ph": [0.0, 0, 0, 0],
+                  "style": "Wide",
+                  "state": "Disabled",
+                  "cls": "num dis",
+                  "border": [1, 1, 1, 1],
+                  "radius": [5, 5, 5, 5],
+                  "justify": "normal",
+                  "align": "stretch",
+                  "specW": "54px",
+                  "specH": "22px",
+                  "clip": true,
+                  "tokens": {
+                   "fill": "NumberDisabledBack",
+                   "border": "NumberDisabledBorder"
+                  },
+                  "interactive": true,
+                  "children": [
+                   {
+                    "name": "nv",
+                    "id": "nv",
+                    "kind": "Label",
+                    "layout": "text",
+                    "box": [660.91, 136, 37, 20],
+                    "pw": [94.0, 0, 0, 0],
+                    "ph": [0.0, 0, 0, 0],
+                    "cls": "nv",
+                    "pad": [0, 6, 0, 6],
+                    "justify": "flow-end",
+                    "align": "center",
+                    "grow": 1,
+                    "tokens": {
+                     "text": "NumberDisabledText"
+                    },
+                    "drawnBy": "num.dis",
+                    "text": {
+                     "key": null,
+                     "src": "4",
+                     "en": "4",
+                     "sample": true,
+                     "role": "Body",
+                     "lineHeight": 13.42,
+                     "lines": [
+                      [685.61, 137.28, 691.91, 153.28]
+                     ],
+                     "maxContent": 18.3,
+                     "ellipsis": false,
+                     "whiteSpace": "nowrap",
+                     "align": "start",
+                     "flex": true,
+                     "runs": [],
+                     "mode": "line",
+                     "sampleBy": "number",
+                     "font": {
+                      "px": 11.67,
+                      "weight": 400,
+                      "family": "Segoe UI"
+                     },
+                     "anchor": "left"
+                    },
+                    "growth": "right"
+                   },
+                   {
+                    "name": "nsp",
+                    "id": "nsp",
+                    "kind": "Label",
+                    "layout": "icon",
+                    "box": [697.91, 136, 15, 20],
+                    "pw": [94.0, 0, 0, 0],
+                    "ph": [0.0, 0, 0, 0],
+                    "cls": "nsp",
+                    "border": [0, 0, 0, 1],
+                    "specW": "15px",
+                    "glyph": "▲▼",
+                    "glyphPx": 6,
+                    "tokens": {
+                     "fill": "NumberArrowDisabledBack",
+                     "border": "NumberArrowDisabledLine",
+                     "text": "NumberArrowDisabledGlyph"
+                    },
+                    "drawnBy": "num.dis"
+                   }
+                  ]
+                 },
+                 {
+                  "name": "mgrp-title:a659a53370",
+                  "id": "mgrp-title:a659a53370",
                   "kind": "Label",
                   "layout": "text",
-                  "box": [596.64, 139.28, 53.91, 13.42],
+                  "box": [723.91, 139.28, 185.45, 13.42],
                   "pw": [94.0, 0.0, 0.0, 0.0],
                   "ph": [0.0, 0.0, 0.0, 0.0],
+                  "row": ".card .mgrp-title",
+                  "cls": "mgrp-title",
                   "tokens": {
                    "text": "ToggleDisabledText"
                   },
                   "text": {
-                   "key": "d1853f014e",
-                   "src": "Only show",
-                   "en": "Only show",
+                   "key": "a659a53370",
+                   "src": "symbols simultaneously per preview",
+                   "en": "symbols simultaneously per preview",
                    "sample": false,
                    "role": "Body",
                    "lineHeight": 13.42,
                    "lines": [
-                    [596.64, 137.28, 650.55, 153.28]
+                    [723.91, 137.28, 909.36, 153.28]
                    ],
-                   "maxContent": 53.91,
+                   "maxContent": 185.45,
                    "ellipsis": false,
                    "whiteSpace": "nowrap",
                    "align": "start",
@@ -1979,142 +2168,12 @@
                     "weight": 400,
                     "family": "Segoe UI"
                    },
-                   "locale": "Windowless.t.d1853f014e",
+                   "locale": "Windowless.t.a659a53370",
                    "anchor": "left"
                   },
                   "growth": "right"
                  }
                 ]
-               },
-               {
-                "name": "num.dis",
-                "id": "num",
-                "kind": "NumberBox",
-                "layout": "row",
-                "box": [660.55, 135, 54, 22],
-                "pw": [94.0, 0, 0, 0],
-                "ph": [0.0, 0, 0, 0],
-                "style": "Wide",
-                "state": "Disabled",
-                "cls": "num dis",
-                "border": [1, 1, 1, 1],
-                "radius": [5, 5, 5, 5],
-                "justify": "normal",
-                "align": "stretch",
-                "specW": "54px",
-                "specH": "22px",
-                "clip": true,
-                "tokens": {
-                 "fill": "NumberDisabledBack",
-                 "border": "NumberDisabledBorder"
-                },
-                "interactive": true,
-                "children": [
-                 {
-                  "name": "nv",
-                  "id": "nv",
-                  "kind": "Label",
-                  "layout": "text",
-                  "box": [661.55, 136, 37, 20],
-                  "pw": [94.0, 0, 0, 0],
-                  "ph": [0.0, 0, 0, 0],
-                  "cls": "nv",
-                  "pad": [0, 6, 0, 6],
-                  "justify": "flow-end",
-                  "align": "center",
-                  "grow": 1,
-                  "tokens": {
-                   "text": "NumberDisabledText"
-                  },
-                  "drawnBy": "num.dis",
-                  "text": {
-                   "key": null,
-                   "src": "4",
-                   "en": "4",
-                   "sample": true,
-                   "role": "Body",
-                   "lineHeight": 13.42,
-                   "lines": [
-                    [686.25, 137.28, 692.55, 153.28]
-                   ],
-                   "maxContent": 18.3,
-                   "ellipsis": false,
-                   "whiteSpace": "nowrap",
-                   "align": "start",
-                   "flex": true,
-                   "runs": [],
-                   "mode": "line",
-                   "sampleBy": "number",
-                   "font": {
-                    "px": 11.67,
-                    "weight": 400,
-                    "family": "Segoe UI"
-                   },
-                   "anchor": "left"
-                  },
-                  "growth": "right"
-                 },
-                 {
-                  "name": "nsp",
-                  "id": "nsp",
-                  "kind": "Label",
-                  "layout": "icon",
-                  "box": [698.55, 136, 15, 20],
-                  "pw": [94.0, 0, 0, 0],
-                  "ph": [0.0, 0, 0, 0],
-                  "cls": "nsp",
-                  "border": [0, 0, 0, 1],
-                  "specW": "15px",
-                  "glyph": "▲▼",
-                  "glyphPx": 6,
-                  "tokens": {
-                   "fill": "NumberArrowDisabledBack",
-                   "border": "NumberArrowDisabledLine",
-                   "text": "NumberArrowDisabledGlyph"
-                  },
-                  "drawnBy": "num.dis"
-                 }
-                ]
-               },
-               {
-                "name": "mgrp-title:a659a53370",
-                "id": "mgrp-title:a659a53370",
-                "kind": "Label",
-                "layout": "text",
-                "box": [724.55, 139.28, 185.45, 13.42],
-                "pw": [94.0, 0.0, 0.0, 0.0],
-                "ph": [0.0, 0.0, 0.0, 0.0],
-                "row": ".card .mgrp-title",
-                "cls": "mgrp-title",
-                "tokens": {
-                 "text": "ToggleDisabledText"
-                },
-                "text": {
-                 "key": "a659a53370",
-                 "src": "symbols simultaneously per preview",
-                 "en": "symbols simultaneously per preview",
-                 "sample": false,
-                 "role": "Body",
-                 "lineHeight": 13.42,
-                 "lines": [
-                  [724.55, 137.28, 910, 153.28]
-                 ],
-                 "maxContent": 185.45,
-                 "ellipsis": false,
-                 "whiteSpace": "nowrap",
-                 "align": "start",
-                 "flex": false,
-                 "runs": [],
-                 "mode": "line",
-                 "font": {
-                  "px": 11.67,
-                  "weight": 400,
-                  "family": "Segoe UI"
-                 },
-                 "locale": "Windowless.t.a659a53370",
-                 "anchor": "left"
-                },
-                "growth": "right"
                }
               ]
              },
@@ -2195,11 +2254,11 @@
                   "growth": "right"
                  },
                  {
-                  "name": "chdr-meta:f1c33a8909",
-                  "id": "chdr-meta:f1c33a8909",
+                  "name": "chdr-meta:6ccef6d88b",
+                  "id": "chdr-meta:6ccef6d88b",
                   "kind": "Label",
                   "layout": "text",
-                  "box": [610.8, 182.86, 299.2, 12.27],
+                  "box": [671.2, 182.86, 238.8, 12.27],
                   "pw": [94.0, 0.0, 0.0, 0.0],
                   "ph": [0.0, 0.0, 0.0, 0.0],
                   "cls": "chdr-meta",
@@ -2207,16 +2266,16 @@
                    "text": "PreviewsGreyedStatesAndPickedFileChdrChdrMetaText"
                   },
                   "text": {
-                   "key": "f1c33a8909",
-                   "src": "14 statuses · Top row has highest priority · Drag rows to reorder",
-                   "en": "14 statuses · Top row has highest priority · Drag rows to reorder",
+                   "key": "6ccef6d88b",
+                   "src": "Drag to increase or decrease priority level of status",
+                   "en": "Drag to increase or decrease priority level of status",
                    "sample": false,
                    "role": "Small",
                    "lineHeight": 12.27,
                    "lines": [
-                    [610.8, 180.86, 910, 195.86]
+                    [671.2, 180.86, 910, 195.86]
                    ],
-                   "maxContent": 299.2,
+                   "maxContent": 238.8,
                    "ellipsis": false,
                    "whiteSpace": "nowrap",
                    "align": "start",
@@ -2228,7 +2287,7 @@
                     "weight": 400,
                     "family": "Segoe UI"
                    },
-                   "locale": "Windowless.t.f1c33a8909",
+                   "locale": "Windowless.t.6ccef6d88b",
                    "anchor": "right"
                   },
                   "growth": "right"
@@ -3546,8 +3605,8 @@
                         "specW": "58px",
                         "children": [
                          {
-                          "name": "ck.dis#1",
-                          "id": "ck#1",
+                          "name": "ck.dis#0",
+                          "id": "ck#0",
                           "kind": "CheckBox",
                           "layout": "row",
                           "box": [715.5, 234, 13, 13],
@@ -3582,7 +3641,7 @@
                              "border": "PreviewsGreyedStatesAndPickedFileCkGCheckedBorder",
                              "text": "PreviewsGreyedStatesAndPickedFileCkGCheckedText"
                             },
-                            "drawnBy": "ck.dis#1"
+                            "drawnBy": "ck.dis#0"
                            }
                           ]
                          }
@@ -3603,8 +3662,8 @@
                         "specW": "58px",
                         "children": [
                          {
-                          "name": "ck.dis#2",
-                          "id": "ck#2",
+                          "name": "ck.dis#1",
+                          "id": "ck#1",
                           "kind": "CheckBox",
                           "layout": "row",
                           "box": [773.5, 234, 13, 13],
@@ -3639,7 +3698,7 @@
                              "border": "PreviewsGreyedStatesAndPickedFileCkGCheckedBorder",
                              "text": "PreviewsGreyedStatesAndPickedFileCkGCheckedText"
                             },
-                            "drawnBy": "ck.dis#2"
+                            "drawnBy": "ck.dis#1"
                            }
                           ]
                          }
@@ -3917,8 +3976,8 @@
                         "specW": "58px",
                         "children": [
                          {
-                          "name": "ck.dis#3",
-                          "id": "ck#3",
+                          "name": "ck.dis#2",
+                          "id": "ck#2",
                           "kind": "CheckBox",
                           "layout": "row",
                           "box": [715.5, 262, 13, 13],
@@ -3951,7 +4010,7 @@
                              "fill": "CheckDisabledBack",
                              "border": "GeneralAltRmDisabledText"
                             },
-                            "drawnBy": "ck.dis#3"
+                            "drawnBy": "ck.dis#2"
                            }
                           ]
                          }
@@ -3972,8 +4031,8 @@
                         "specW": "58px",
                         "children": [
                          {
-                          "name": "ck.dis#4",
-                          "id": "ck#4",
+                          "name": "ck.dis#3",
+                          "id": "ck#3",
                           "kind": "CheckBox",
                           "layout": "row",
                           "box": [773.5, 262, 13, 13],
@@ -4008,7 +4067,7 @@
                              "border": "PreviewsGreyedStatesAndPickedFileCkGCheckedBorder",
                              "text": "PreviewsGreyedStatesAndPickedFileCkGCheckedText"
                             },
-                            "drawnBy": "ck.dis#4"
+                            "drawnBy": "ck.dis#3"
                            }
                           ]
                          }
@@ -4289,8 +4348,8 @@
                         "specW": "58px",
                         "children": [
                          {
-                          "name": "ck.dis#5",
-                          "id": "ck#5",
+                          "name": "ck.dis#4",
+                          "id": "ck#4",
                           "kind": "CheckBox",
                           "layout": "row",
                           "box": [715.5, 290, 13, 13],
@@ -4323,7 +4382,7 @@
                              "fill": "CheckDisabledBack",
                              "border": "GeneralAltRmDisabledText"
                             },
-                            "drawnBy": "ck.dis#5"
+                            "drawnBy": "ck.dis#4"
                            }
                           ]
                          }
@@ -4344,8 +4403,8 @@
                         "specW": "58px",
                         "children": [
                          {
-                          "name": "ck.dis#6",
-                          "id": "ck#6",
+                          "name": "ck.dis#5",
+                          "id": "ck#5",
                           "kind": "CheckBox",
                           "layout": "row",
                           "box": [773.5, 290, 13, 13],
@@ -4380,7 +4439,7 @@
                              "border": "PreviewsGreyedStatesAndPickedFileCkGCheckedBorder",
                              "text": "PreviewsGreyedStatesAndPickedFileCkGCheckedText"
                             },
-                            "drawnBy": "ck.dis#6"
+                            "drawnBy": "ck.dis#5"
                            }
                           ]
                          }
@@ -4662,8 +4721,8 @@
                         "specW": "58px",
                         "children": [
                          {
-                          "name": "ck.dis#7",
-                          "id": "ck#7",
+                          "name": "ck.dis#6",
+                          "id": "ck#6",
                           "kind": "CheckBox",
                           "layout": "row",
                           "box": [715.5, 318, 13, 13],
@@ -4698,7 +4757,7 @@
                              "border": "PreviewsGreyedStatesAndPickedFileCkGCheckedBorder",
                              "text": "PreviewsGreyedStatesAndPickedFileCkGCheckedText"
                             },
-                            "drawnBy": "ck.dis#7"
+                            "drawnBy": "ck.dis#6"
                            }
                           ]
                          }
@@ -4719,8 +4778,8 @@
                         "specW": "58px",
                         "children": [
                          {
-                          "name": "ck.dis#8",
-                          "id": "ck#8",
+                          "name": "ck.dis#7",
+                          "id": "ck#7",
                           "kind": "CheckBox",
                           "layout": "row",
                           "box": [773.5, 318, 13, 13],
@@ -4755,7 +4814,7 @@
                              "border": "PreviewsGreyedStatesAndPickedFileCkGCheckedBorder",
                              "text": "PreviewsGreyedStatesAndPickedFileCkGCheckedText"
                             },
-                            "drawnBy": "ck.dis#8"
+                            "drawnBy": "ck.dis#7"
                            }
                           ]
                          }
@@ -5037,8 +5096,8 @@
                         "specW": "58px",
                         "children": [
                          {
-                          "name": "ck.dis#9",
-                          "id": "ck#9",
+                          "name": "ck.dis#8",
+                          "id": "ck#8",
                           "kind": "CheckBox",
                           "layout": "row",
                           "box": [715.5, 346, 13, 13],
@@ -5073,7 +5132,7 @@
                              "border": "PreviewsGreyedStatesAndPickedFileCkGCheckedBorder",
                              "text": "PreviewsGreyedStatesAndPickedFileCkGCheckedText"
                             },
-                            "drawnBy": "ck.dis#9"
+                            "drawnBy": "ck.dis#8"
                            }
                           ]
                          }
@@ -5094,8 +5153,8 @@
                         "specW": "58px",
                         "children": [
                          {
-                          "name": "ck.dis#10",
-                          "id": "ck#10",
+                          "name": "ck.dis#9",
+                          "id": "ck#9",
                           "kind": "CheckBox",
                           "layout": "row",
                           "box": [773.5, 346, 13, 13],
@@ -5128,7 +5187,7 @@
                              "fill": "CheckDisabledBack",
                              "border": "GeneralAltRmDisabledText"
                             },
-                            "drawnBy": "ck.dis#10"
+                            "drawnBy": "ck.dis#9"
                            }
                           ]
                          }
@@ -5408,8 +5467,8 @@
                         "specW": "58px",
                         "children": [
                          {
-                          "name": "ck.dis#11",
-                          "id": "ck#11",
+                          "name": "ck.dis#10",
+                          "id": "ck#10",
                           "kind": "CheckBox",
                           "layout": "row",
                           "box": [715.5, 374, 13, 13],
@@ -5444,7 +5503,7 @@
                              "border": "PreviewsGreyedStatesAndPickedFileCkGCheckedBorder",
                              "text": "PreviewsGreyedStatesAndPickedFileCkGCheckedText"
                             },
-                            "drawnBy": "ck.dis#11"
+                            "drawnBy": "ck.dis#10"
                            }
                           ]
                          }
@@ -5465,8 +5524,8 @@
                         "specW": "58px",
                         "children": [
                          {
-                          "name": "ck.dis#12",
-                          "id": "ck#12",
+                          "name": "ck.dis#11",
+                          "id": "ck#11",
                           "kind": "CheckBox",
                           "layout": "row",
                           "box": [773.5, 374, 13, 13],
@@ -5501,7 +5560,7 @@
                              "border": "PreviewsGreyedStatesAndPickedFileCkGCheckedBorder",
                              "text": "PreviewsGreyedStatesAndPickedFileCkGCheckedText"
                             },
-                            "drawnBy": "ck.dis#12"
+                            "drawnBy": "ck.dis#11"
                            }
                           ]
                          }
@@ -5779,8 +5838,8 @@
                         "specW": "58px",
                         "children": [
                          {
-                          "name": "ck.dis#13",
-                          "id": "ck#13",
+                          "name": "ck.dis#12",
+                          "id": "ck#12",
                           "kind": "CheckBox",
                           "layout": "row",
                           "box": [715.5, 402, 13, 13],
@@ -5813,7 +5872,7 @@
                              "fill": "CheckDisabledBack",
                              "border": "GeneralAltRmDisabledText"
                             },
-                            "drawnBy": "ck.dis#13"
+                            "drawnBy": "ck.dis#12"
                            }
                           ]
                          }
@@ -5834,8 +5893,8 @@
                         "specW": "58px",
                         "children": [
                          {
-                          "name": "ck.dis#14",
-                          "id": "ck#14",
+                          "name": "ck.dis#13",
+                          "id": "ck#13",
                           "kind": "CheckBox",
                           "layout": "row",
                           "box": [773.5, 402, 13, 13],
@@ -5870,7 +5929,7 @@
                              "border": "PreviewsGreyedStatesAndPickedFileCkGCheckedBorder",
                              "text": "PreviewsGreyedStatesAndPickedFileCkGCheckedText"
                             },
-                            "drawnBy": "ck.dis#14"
+                            "drawnBy": "ck.dis#13"
                            }
                           ]
                          }
@@ -6150,8 +6209,8 @@
                         "specW": "58px",
                         "children": [
                          {
-                          "name": "ck.dis#15",
-                          "id": "ck#15",
+                          "name": "ck.dis#14",
+                          "id": "ck#14",
                           "kind": "CheckBox",
                           "layout": "row",
                           "box": [715.5, 430, 13, 13],
@@ -6186,7 +6245,7 @@
                              "border": "PreviewsGreyedStatesAndPickedFileCkGCheckedBorder",
                              "text": "PreviewsGreyedStatesAndPickedFileCkGCheckedText"
                             },
-                            "drawnBy": "ck.dis#15"
+                            "drawnBy": "ck.dis#14"
                            }
                           ]
                          }
@@ -6207,8 +6266,8 @@
                         "specW": "58px",
                         "children": [
                          {
-                          "name": "ck.dis#16",
-                          "id": "ck#16",
+                          "name": "ck.dis#15",
+                          "id": "ck#15",
                           "kind": "CheckBox",
                           "layout": "row",
                           "box": [773.5, 430, 13, 13],
@@ -6243,7 +6302,7 @@
                              "border": "PreviewsGreyedStatesAndPickedFileCkGCheckedBorder",
                              "text": "PreviewsGreyedStatesAndPickedFileCkGCheckedText"
                             },
-                            "drawnBy": "ck.dis#16"
+                            "drawnBy": "ck.dis#15"
                            }
                           ]
                          }
@@ -6525,8 +6584,8 @@
                         "specW": "58px",
                         "children": [
                          {
-                          "name": "ck.dis#17",
-                          "id": "ck#17",
+                          "name": "ck.dis#16",
+                          "id": "ck#16",
                           "kind": "CheckBox",
                           "layout": "row",
                           "box": [715.5, 458, 13, 13],
@@ -6561,7 +6620,7 @@
                              "border": "PreviewsGreyedStatesAndPickedFileCkGCheckedBorder",
                              "text": "PreviewsGreyedStatesAndPickedFileCkGCheckedText"
                             },
-                            "drawnBy": "ck.dis#17"
+                            "drawnBy": "ck.dis#16"
                            }
                           ]
                          }
@@ -6582,8 +6641,8 @@
                         "specW": "58px",
                         "children": [
                          {
-                          "name": "ck.dis#18",
-                          "id": "ck#18",
+                          "name": "ck.dis#17",
+                          "id": "ck#17",
                           "kind": "CheckBox",
                           "layout": "row",
                           "box": [773.5, 458, 13, 13],
@@ -6616,7 +6675,7 @@
                              "fill": "CheckDisabledBack",
                              "border": "GeneralAltRmDisabledText"
                             },
-                            "drawnBy": "ck.dis#18"
+                            "drawnBy": "ck.dis#17"
                            }
                           ]
                          }
@@ -6897,8 +6956,8 @@
                         "specW": "58px",
                         "children": [
                          {
-                          "name": "ck.dis#19",
-                          "id": "ck#19",
+                          "name": "ck.dis#18",
+                          "id": "ck#18",
                           "kind": "CheckBox",
                           "layout": "row",
                           "box": [715.5, 486, 13, 13],
@@ -6931,7 +6990,7 @@
                              "fill": "CheckDisabledBack",
                              "border": "GeneralAltRmDisabledText"
                             },
-                            "drawnBy": "ck.dis#19"
+                            "drawnBy": "ck.dis#18"
                            }
                           ]
                          }
@@ -6952,8 +7011,8 @@
                         "specW": "58px",
                         "children": [
                          {
-                          "name": "ck.dis#20",
-                          "id": "ck#20",
+                          "name": "ck.dis#19",
+                          "id": "ck#19",
                           "kind": "CheckBox",
                           "layout": "row",
                           "box": [773.5, 486, 13, 13],
@@ -6986,7 +7045,7 @@
                              "fill": "CheckDisabledBack",
                              "border": "GeneralAltRmDisabledText"
                             },
-                            "drawnBy": "ck.dis#20"
+                            "drawnBy": "ck.dis#19"
                            }
                           ]
                          }
@@ -8574,282 +8633,320 @@
                 ]
                },
                {
-                "name": "vsep#0",
-                "id": "vsep#0",
-                "kind": "Box",
-                "layout": "leaf",
-                "box": [650.3, 89, 1, 22],
-                "pw": [0.0, 0, 0, 0],
-                "ph": [0.0, 0, 0, 0],
-                "row": ".card .vsep",
-                "cls": "vsep",
-                "margin": [0, 4, 0, 299.11],
-                "marginAuto": [false, false, false, true],
-                "alignSelf": "stretch",
-                "specW": "1px",
-                "tokens": {
-                 "fill": "PreviewsCardVsepBack"
-                }
-               },
-               {
-                "name": "mgrp#0",
-                "id": "mgrp#0",
+                "name": "mtail#0",
+                "id": "mtail#0",
                 "kind": "Box",
                 "layout": "row",
-                "box": [667.3, 91, 202.06, 18],
-                "pw": [0.0, 0, 0.0, 0],
-                "ph": [0.0, 0, 0.0, 0],
-                "row": ".card .mgrp",
-                "cls": "mgrp",
-                "gap": [6, 6],
-                "justify": "normal",
+                "box": [686, 89, 358, 22],
+                "pw": [0, 0, 0, 0],
+                "ph": [0, 0, 0, 0],
+                "row": ".card .mtail",
+                "cls": "mtail",
+                "margin": [0, 0, 0, 334.81],
+                "marginAuto": [false, false, false, true],
+                "gap": [12, 12],
+                "justify": "space-between",
                 "align": "center",
+                "alignSelf": "stretch",
+                "specW": "358px",
+                "growth": "D1",
+                "group": "tab-body.dis-scope:mtail",
                 "children": [
                  {
-                  "name": "mgrp-lbl:eafcd7e727",
-                  "id": "mgrp-lbl:eafcd7e727",
-                  "kind": "Label",
-                  "layout": "text",
-                  "box": [667.3, 93.67, 72.06, 12.64],
-                  "pw": [0.0, 0.0, 0.0, 0.0],
-                  "ph": [0.0, 0.0, 0.0, 0.0],
-                  "cls": "mgrp-lbl",
-                  "tokens": {
-                   "text": "PreviewsGreyedStatesAndPickedFileMgrpMgrpLblText"
-                  },
-                  "text": {
-                   "key": "eafcd7e727",
-                   "src": "Whole preview",
-                   "en": "Whole preview",
-                   "sample": false,
-                   "role": "Value",
-                   "lineHeight": 12.65,
-                   "lines": [
-                    [667.3, 91.67, 739.36, 106.67]
-                   ],
-                   "maxContent": 72.06,
-                   "ellipsis": false,
-                   "whiteSpace": "nowrap",
-                   "align": "start",
-                   "flex": false,
-                   "runs": [],
-                   "mode": "line",
-                   "font": {
-                    "px": 11,
-                    "weight": 400,
-                    "family": "Segoe UI"
-                   },
-                   "locale": "Windowless.t.eafcd7e727",
-                   "anchor": "left"
-                  },
-                  "growth": "right"
-                 },
-                 {
-                  "name": "sl.dis#0",
-                  "id": "sl@eafcd7e727",
-                  "kind": "Slider",
+                  "name": "mtail-l",
+                  "id": "mtail-l",
+                  "kind": "Box",
                   "layout": "row",
-                  "box": [745.36, 91, 124, 18],
-                  "pw": [0.0, 0, 0, 0],
-                  "ph": [0.0, 0, 0, 0],
-                  "style": "Flat",
-                  "state": "Disabled",
-                  "cls": "sl dis",
+                  "box": [686, 89, 203.06, 22],
+                  "pw": [0, 0, 0.0, 0],
+                  "ph": [0, 0, 0.0, 0],
+                  "row": ".mtail .mtail-l",
+                  "cls": "mtail-l",
+                  "gap": [12, 12],
                   "justify": "normal",
                   "align": "center",
-                  "specW": "124px",
-                  "specH": "18px",
-                  "interactive": true,
+                  "alignSelf": "stretch",
                   "children": [
                    {
-                    "name": "tr#0",
-                    "id": "tr#0",
+                    "name": "vsep#0",
+                    "id": "vsep#0",
                     "kind": "Box",
-                    "layout": "column",
-                    "box": [745.36, 98, 124, 4],
-                    "pw": [0.0, 0, 0, 0],
-                    "ph": [0.0, 0, 0, 0],
-                    "cls": "tr",
-                    "radius": [2, 2, 2, 2],
-                    "justify": "normal",
-                    "align": "normal",
-                    "specW": "100%",
-                    "specH": "4px",
+                    "layout": "leaf",
+                    "box": [690, 89, 1, 22],
+                    "pw": [0, 0, 0, 0],
+                    "ph": [0, 0, 0, 0],
+                    "row": ".card .vsep",
+                    "cls": "vsep",
+                    "margin": [0, 4, 0, 4],
+                    "alignSelf": "stretch",
+                    "specW": "1px",
                     "tokens": {
-                     "fill": "SliderDisabledTrack"
-                    },
-                    "drawnBy": "sl.dis#0",
+                     "fill": "PreviewsCardVsepBack"
+                    }
+                   },
+                   {
+                    "name": "mgrp#0",
+                    "id": "mgrp#0",
+                    "kind": "Box",
+                    "layout": "row",
+                    "box": [707, 91, 182.06, 18],
+                    "pw": [0, 0, 0.0, 0],
+                    "ph": [0, 0, 0.0, 0],
+                    "row": ".card .mgrp",
+                    "cls": "mgrp",
+                    "gap": [6, 6],
+                    "justify": "normal",
+                    "align": "center",
                     "children": [
                      {
-                      "name": "fl#0",
-                      "id": "fl#0",
+                      "name": "mgrp-lbl:eafcd7e727",
+                      "id": "mgrp-lbl:eafcd7e727",
                       "kind": "Label",
-                      "layout": "leaf",
-                      "box": [745.36, 98, 71.91, 4],
-                      "pw": [0.0, 0, 0.0, 0],
-                      "ph": [0.0, 0, 0.0, 0],
-                      "cls": "fl",
-                      "radius": [2, 2, 2, 2],
-                      "specW": "58%",
-                      "abs": ["0px", "auto", "0px", "0px"],
+                      "layout": "text",
+                      "box": [707, 93.67, 72.06, 12.64],
+                      "pw": [0, 0.0, 0.0, 0.0],
+                      "ph": [0, 0.0, 0.0, 0.0],
+                      "cls": "mgrp-lbl",
                       "tokens": {
-                       "fill": "SliderDisabledFill"
+                       "text": "PreviewsGreyedStatesAndPickedFileMgrpMgrpLblText"
                       },
-                      "drawnBy": "sl.dis#0"
+                      "text": {
+                       "key": "eafcd7e727",
+                       "src": "Whole preview",
+                       "en": "Whole preview",
+                       "sample": false,
+                       "role": "Value",
+                       "lineHeight": 12.65,
+                       "lines": [
+                        [707, 91.67, 779.06, 106.67]
+                       ],
+                       "maxContent": 72.06,
+                       "ellipsis": false,
+                       "whiteSpace": "nowrap",
+                       "align": "start",
+                       "flex": false,
+                       "runs": [],
+                       "mode": "line",
+                       "font": {
+                        "px": 11,
+                        "weight": 400,
+                        "family": "Segoe UI"
+                       },
+                       "locale": "Windowless.t.eafcd7e727",
+                       "anchor": "left"
+                      },
+                      "growth": "right"
                      },
                      {
-                      "name": "th#0",
-                      "id": "th#0",
-                      "kind": "Box",
-                      "layout": "leaf",
-                      "box": [812.27, 93, 10, 14],
+                      "name": "sl.dis#0",
+                      "id": "sl@eafcd7e727",
+                      "kind": "Slider",
+                      "layout": "row",
+                      "box": [785.06, 91, 104, 18],
                       "pw": [0.0, 0, 0, 0],
                       "ph": [0.0, 0, 0, 0],
-                      "cls": "th",
-                      "border": [1, 1, 1, 1],
-                      "margin": [-7, 0, 0, -5],
-                      "radius": [3, 3, 3, 3],
-                      "specW": "10px",
-                      "specH": "14px",
-                      "abs": ["50%", "auto", "auto", "58%"],
-                      "tokens": {
-                       "fill": "SliderDisabledThumb",
-                       "border": "SliderDisabledThumbBorder"
-                      },
-                      "drawnBy": "sl.dis#0"
+                      "style": "Flat",
+                      "state": "Disabled",
+                      "cls": "sl dis",
+                      "justify": "normal",
+                      "align": "center",
+                      "specW": "104px",
+                      "specH": "18px",
+                      "interactive": true,
+                      "children": [
+                       {
+                        "name": "tr#0",
+                        "id": "tr#0",
+                        "kind": "Box",
+                        "layout": "column",
+                        "box": [785.06, 98, 104, 4],
+                        "pw": [0.0, 0, 0, 0],
+                        "ph": [0.0, 0, 0, 0],
+                        "cls": "tr",
+                        "radius": [2, 2, 2, 2],
+                        "justify": "normal",
+                        "align": "normal",
+                        "specW": "100%",
+                        "specH": "4px",
+                        "tokens": {
+                         "fill": "SliderDisabledTrack"
+                        },
+                        "drawnBy": "sl.dis#0",
+                        "children": [
+                         {
+                          "name": "fl#0",
+                          "id": "fl#0",
+                          "kind": "Label",
+                          "layout": "leaf",
+                          "box": [785.06, 98, 60.31, 4],
+                          "pw": [0.0, 0, 0.0, 0],
+                          "ph": [0.0, 0, 0.0, 0],
+                          "cls": "fl",
+                          "radius": [2, 2, 2, 2],
+                          "specW": "58%",
+                          "abs": ["0px", "auto", "0px", "0px"],
+                          "tokens": {
+                           "fill": "SliderDisabledFill"
+                          },
+                          "drawnBy": "sl.dis#0"
+                         },
+                         {
+                          "name": "th#0",
+                          "id": "th#0",
+                          "kind": "Box",
+                          "layout": "leaf",
+                          "box": [840.38, 93, 10, 14],
+                          "pw": [0.0, 0, 0, 0],
+                          "ph": [0.0, 0, 0, 0],
+                          "cls": "th",
+                          "border": [1, 1, 1, 1],
+                          "margin": [-7, 0, 0, -5],
+                          "radius": [3, 3, 3, 3],
+                          "specW": "10px",
+                          "specH": "14px",
+                          "abs": ["50%", "auto", "auto", "58%"],
+                          "tokens": {
+                           "fill": "SliderDisabledThumb",
+                           "border": "SliderDisabledThumbBorder"
+                          },
+                          "drawnBy": "sl.dis#0"
+                         }
+                        ]
+                       }
+                      ]
                      }
                     ]
                    }
                   ]
-                 }
-                ]
-               },
-               {
-                "name": "mgrp#1",
-                "id": "mgrp#1",
-                "kind": "Box",
-                "layout": "row",
-                "box": [881.36, 91, 162.64, 18],
-                "pw": [0.0, 0, 0.0, 0],
-                "ph": [0.0, 0, 0.0, 0],
-                "row": ".card .mgrp",
-                "cls": "mgrp",
-                "gap": [6, 6],
-                "justify": "normal",
-                "align": "center",
-                "children": [
-                 {
-                  "name": "mgrp-lbl:5d10d3f421",
-                  "id": "mgrp-lbl:5d10d3f421",
-                  "kind": "Label",
-                  "layout": "text",
-                  "box": [881.36, 93.67, 32.64, 12.64],
-                  "pw": [0.0, 0.0, 0.0, 0.0],
-                  "ph": [0.0, 0.0, 0.0, 0.0],
-                  "cls": "mgrp-lbl",
-                  "tokens": {
-                   "text": "PreviewsGreyedStatesAndPickedFileMgrpMgrpLblText"
-                  },
-                  "text": {
-                   "key": "5d10d3f421",
-                   "src": "Border",
-                   "en": "Border",
-                   "sample": false,
-                   "role": "Value",
-                   "lineHeight": 12.65,
-                   "lines": [
-                    [881.36, 91.67, 914, 106.67]
-                   ],
-                   "maxContent": 32.64,
-                   "ellipsis": false,
-                   "whiteSpace": "nowrap",
-                   "align": "start",
-                   "flex": false,
-                   "runs": [],
-                   "mode": "line",
-                   "font": {
-                    "px": 11,
-                    "weight": 400,
-                    "family": "Segoe UI"
-                   },
-                   "locale": "Windowless.t.5d10d3f421",
-                   "anchor": "left"
-                  },
-                  "growth": "right"
                  },
                  {
-                  "name": "sl.dis#1",
-                  "id": "sl@5d10d3f421",
-                  "kind": "Slider",
+                  "name": "mgrp#1",
+                  "id": "mgrp#1",
+                  "kind": "Box",
                   "layout": "row",
-                  "box": [920, 91, 124, 18],
-                  "pw": [0, 0, 0, 0],
-                  "ph": [0, 0, 0, 0],
-                  "style": "Flat",
-                  "state": "Disabled",
-                  "cls": "sl dis",
+                  "box": [901.36, 91, 142.64, 18],
+                  "pw": [0.0, 0, 0.0, 0],
+                  "ph": [0.0, 0, 0.0, 0],
+                  "row": ".card .mgrp",
+                  "cls": "mgrp",
+                  "gap": [6, 6],
                   "justify": "normal",
                   "align": "center",
-                  "specW": "124px",
-                  "specH": "18px",
-                  "interactive": true,
                   "children": [
                    {
-                    "name": "tr#1",
-                    "id": "tr#1",
-                    "kind": "Box",
-                    "layout": "column",
-                    "box": [920, 98, 124, 4],
+                    "name": "mgrp-lbl:5d10d3f421",
+                    "id": "mgrp-lbl:5d10d3f421",
+                    "kind": "Label",
+                    "layout": "text",
+                    "box": [901.36, 93.67, 32.64, 12.64],
+                    "pw": [0.0, 0.0, 0.0, 0.0],
+                    "ph": [0.0, 0.0, 0.0, 0.0],
+                    "cls": "mgrp-lbl",
+                    "tokens": {
+                     "text": "PreviewsGreyedStatesAndPickedFileMgrpMgrpLblText"
+                    },
+                    "text": {
+                     "key": "5d10d3f421",
+                     "src": "Border",
+                     "en": "Border",
+                     "sample": false,
+                     "role": "Value",
+                     "lineHeight": 12.65,
+                     "lines": [
+                      [901.36, 91.67, 934, 106.67]
+                     ],
+                     "maxContent": 32.64,
+                     "ellipsis": false,
+                     "whiteSpace": "nowrap",
+                     "align": "start",
+                     "flex": false,
+                     "runs": [],
+                     "mode": "line",
+                     "font": {
+                      "px": 11,
+                      "weight": 400,
+                      "family": "Segoe UI"
+                     },
+                     "locale": "Windowless.t.5d10d3f421",
+                     "anchor": "left"
+                    },
+                    "growth": "right"
+                   },
+                   {
+                    "name": "sl.dis#1",
+                    "id": "sl@5d10d3f421",
+                    "kind": "Slider",
+                    "layout": "row",
+                    "box": [940, 91, 104, 18],
                     "pw": [0, 0, 0, 0],
                     "ph": [0, 0, 0, 0],
-                    "cls": "tr",
-                    "radius": [2, 2, 2, 2],
+                    "style": "Flat",
+                    "state": "Disabled",
+                    "cls": "sl dis",
                     "justify": "normal",
-                    "align": "normal",
-                    "specW": "100%",
-                    "specH": "4px",
-                    "tokens": {
-                     "fill": "SliderDisabledTrack"
-                    },
-                    "drawnBy": "sl.dis#1",
+                    "align": "center",
+                    "specW": "104px",
+                    "specH": "18px",
+                    "interactive": true,
                     "children": [
                      {
-                      "name": "fl#1",
-                      "id": "fl#1",
-                      "kind": "Label",
-                      "layout": "leaf",
-                      "box": [920, 98, 27.27, 4],
-                      "pw": [0, 0, 0.0, 0],
-                      "ph": [0, 0, 0.0, 0],
-                      "cls": "fl",
-                      "radius": [2, 2, 2, 2],
-                      "specW": "22%",
-                      "abs": ["0px", "auto", "0px", "0px"],
-                      "tokens": {
-                       "fill": "SliderDisabledFill"
-                      },
-                      "drawnBy": "sl.dis#1"
-                     },
-                     {
-                      "name": "th#1",
-                      "id": "th#1",
+                      "name": "tr#1",
+                      "id": "tr#1",
                       "kind": "Box",
-                      "layout": "leaf",
-                      "box": [942.27, 93, 10, 14],
-                      "pw": [0.0, 0, 0, 0],
-                      "ph": [0.0, 0, 0, 0],
-                      "cls": "th",
-                      "border": [1, 1, 1, 1],
-                      "margin": [-7, 0, 0, -5],
-                      "radius": [3, 3, 3, 3],
-                      "specW": "10px",
-                      "specH": "14px",
-                      "abs": ["50%", "auto", "auto", "22%"],
+                      "layout": "column",
+                      "box": [940, 98, 104, 4],
+                      "pw": [0, 0, 0, 0],
+                      "ph": [0, 0, 0, 0],
+                      "cls": "tr",
+                      "radius": [2, 2, 2, 2],
+                      "justify": "normal",
+                      "align": "normal",
+                      "specW": "100%",
+                      "specH": "4px",
                       "tokens": {
-                       "fill": "SliderDisabledThumb",
-                       "border": "SliderDisabledThumbBorder"
+                       "fill": "SliderDisabledTrack"
                       },
-                      "drawnBy": "sl.dis#1"
+                      "drawnBy": "sl.dis#1",
+                      "children": [
+                       {
+                        "name": "fl#1",
+                        "id": "fl#1",
+                        "kind": "Label",
+                        "layout": "leaf",
+                        "box": [940, 98, 22.88, 4],
+                        "pw": [0, 0, 0.0, 0],
+                        "ph": [0, 0, 0.0, 0],
+                        "cls": "fl",
+                        "radius": [2, 2, 2, 2],
+                        "specW": "22%",
+                        "abs": ["0px", "auto", "0px", "0px"],
+                        "tokens": {
+                         "fill": "SliderDisabledFill"
+                        },
+                        "drawnBy": "sl.dis#1"
+                       },
+                       {
+                        "name": "th#1",
+                        "id": "th#1",
+                        "kind": "Box",
+                        "layout": "leaf",
+                        "box": [957.88, 93, 10, 14],
+                        "pw": [0.0, 0, 0, 0],
+                        "ph": [0.0, 0, 0, 0],
+                        "cls": "th",
+                        "border": [1, 1, 1, 1],
+                        "margin": [-7, 0, 0, -5],
+                        "radius": [3, 3, 3, 3],
+                        "specW": "10px",
+                        "specH": "14px",
+                        "abs": ["50%", "auto", "auto", "22%"],
+                        "tokens": {
+                         "fill": "SliderDisabledThumb",
+                         "border": "SliderDisabledThumbBorder"
+                        },
+                        "drawnBy": "sl.dis#1"
+                       }
+                      ]
                      }
                     ]
                    }
@@ -9041,82 +9138,233 @@
                 ]
                },
                {
-                "name": "vsep#1",
-                "id": "vsep#1",
+                "name": "mtail#1",
+                "id": "mtail#1",
                 "kind": "Box",
-                "layout": "leaf",
-                "box": [690.64, 135, 1, 22],
-                "pw": [0.0, 0, 0, 0],
-                "ph": [0.0, 0, 0, 0],
-                "row": ".card .vsep",
-                "cls": "vsep",
-                "margin": [0, 4, 0, 339.45],
-                "marginAuto": [false, false, false, true],
-                "alignSelf": "stretch",
-                "specW": "1px",
-                "tokens": {
-                 "fill": "PreviewsCardVsepBack"
-                }
-               },
-               {
-                "name": "ck.dis#0",
-                "id": "ck#0",
-                "kind": "CheckBox",
                 "layout": "row",
-                "box": [707.64, 139.28, 72.91, 13.42],
-                "pw": [0.0, 0.0, 0.0, 0.0],
-                "ph": [0.0, 0.0, 0.0, 0.0],
-                "style": "Glyph",
-                "state": "Disabled",
-                "cls": "ck dis",
-                "gap": [6, 6],
+                "box": [686, 135, 358, 22],
+                "pw": [0, 0, 0, 0],
+                "ph": [0, 0, 0, 0],
+                "row": ".card .mtail",
+                "cls": "mtail",
+                "margin": [0, 0, 0, 334.81],
+                "marginAuto": [false, false, false, true],
+                "gap": [12, 12],
                 "justify": "normal",
                 "align": "center",
-                "interactive": true,
+                "alignSelf": "stretch",
+                "specW": "358px",
+                "growth": "D1",
+                "group": "tab-body.dis-scope:mtail",
                 "children": [
                  {
-                  "name": "g#0",
-                  "id": "g#0",
+                  "name": "vsep#1",
+                  "id": "vsep#1",
                   "kind": "Box",
-                  "layout": "row",
-                  "box": [707.64, 139.48, 13, 13],
-                  "pw": [0.0, 0.0, 0, 0],
-                  "ph": [0.0, 0.0, 0, 0],
-                  "cls": "g",
-                  "border": [1, 1, 1, 1],
-                  "radius": [3, 3, 3, 3],
-                  "justify": "center",
-                  "align": "center",
-                  "specW": "13px",
-                  "specH": "13px",
+                  "layout": "leaf",
+                  "box": [690, 135, 1, 22],
+                  "pw": [0, 0, 0, 0],
+                  "ph": [0, 0, 0, 0],
+                  "row": ".card .vsep",
+                  "cls": "vsep",
+                  "margin": [0, 4, 0, 4],
+                  "alignSelf": "stretch",
+                  "specW": "1px",
                   "tokens": {
-                   "fill": "CheckDisabledBack",
-                   "border": "GeneralAltRmDisabledText"
-                  },
-                  "drawnBy": "ck.dis#0"
+                   "fill": "PreviewsCardVsepBack"
+                  }
                  },
                  {
-                  "name": "span:d1853f014e",
-                  "id": "span:d1853f014e",
+                  "name": "limit-ck",
+                  "id": "limit-ck",
+                  "kind": "CheckBox",
+                  "layout": "row",
+                  "box": [707, 139.28, 72.91, 13.42],
+                  "pw": [0, 0.0, 0.0, 0.0],
+                  "ph": [0, 0.0, 0.0, 0.0],
+                  "style": "Glyph",
+                  "state": "Disabled",
+                  "cls": "ck dis",
+                  "gap": [6, 6],
+                  "justify": "normal",
+                  "align": "center",
+                  "interactive": true,
+                  "children": [
+                   {
+                    "name": "g#0",
+                    "id": "g#0",
+                    "kind": "Box",
+                    "layout": "row",
+                    "box": [707, 139.48, 13, 13],
+                    "pw": [0, 0.0, 0, 0],
+                    "ph": [0, 0.0, 0, 0],
+                    "cls": "g",
+                    "border": [1, 1, 1, 1],
+                    "radius": [3, 3, 3, 3],
+                    "justify": "center",
+                    "align": "center",
+                    "specW": "13px",
+                    "specH": "13px",
+                    "tokens": {
+                     "fill": "CheckDisabledBack",
+                     "border": "GeneralAltRmDisabledText"
+                    },
+                    "drawnBy": "limit-ck"
+                   },
+                   {
+                    "name": "span:d1853f014e",
+                    "id": "span:d1853f014e",
+                    "kind": "Label",
+                    "layout": "text",
+                    "box": [726, 139.28, 53.91, 13.42],
+                    "pw": [0, 0.0, 0.0, 0.0],
+                    "ph": [0, 0.0, 0.0, 0.0],
+                    "tokens": {
+                     "text": "ToggleDisabledText"
+                    },
+                    "text": {
+                     "key": "d1853f014e",
+                     "src": "Only show",
+                     "en": "Only show",
+                     "sample": false,
+                     "role": "Body",
+                     "lineHeight": 13.42,
+                     "lines": [
+                      [726, 137.28, 779.91, 153.28]
+                     ],
+                     "maxContent": 53.91,
+                     "ellipsis": false,
+                     "whiteSpace": "nowrap",
+                     "align": "start",
+                     "flex": false,
+                     "runs": [],
+                     "mode": "line",
+                     "font": {
+                      "px": 11.67,
+                      "weight": 400,
+                      "family": "Segoe UI"
+                     },
+                     "locale": "Windowless.t.d1853f014e",
+                     "anchor": "left"
+                    },
+                    "growth": "right"
+                   }
+                  ]
+                 },
+                 {
+                  "name": "num.dis",
+                  "id": "num",
+                  "kind": "NumberBox",
+                  "layout": "row",
+                  "box": [791.91, 135, 54, 22],
+                  "pw": [0.0, 0, 0, 0],
+                  "ph": [0.0, 0, 0, 0],
+                  "style": "Wide",
+                  "state": "Disabled",
+                  "cls": "num dis",
+                  "border": [1, 1, 1, 1],
+                  "radius": [5, 5, 5, 5],
+                  "justify": "normal",
+                  "align": "stretch",
+                  "specW": "54px",
+                  "specH": "22px",
+                  "clip": true,
+                  "tokens": {
+                   "fill": "NumberDisabledBack",
+                   "border": "NumberDisabledBorder"
+                  },
+                  "interactive": true,
+                  "children": [
+                   {
+                    "name": "nv",
+                    "id": "nv",
+                    "kind": "Label",
+                    "layout": "text",
+                    "box": [792.91, 136, 37, 20],
+                    "pw": [0.0, 0, 0, 0],
+                    "ph": [0.0, 0, 0, 0],
+                    "cls": "nv",
+                    "pad": [0, 6, 0, 6],
+                    "justify": "flow-end",
+                    "align": "center",
+                    "grow": 1,
+                    "tokens": {
+                     "text": "NumberDisabledText"
+                    },
+                    "drawnBy": "num.dis",
+                    "text": {
+                     "key": null,
+                     "src": "4",
+                     "en": "4",
+                     "sample": true,
+                     "role": "Body",
+                     "lineHeight": 13.42,
+                     "lines": [
+                      [817.61, 137.28, 823.91, 153.28]
+                     ],
+                     "maxContent": 18.3,
+                     "ellipsis": false,
+                     "whiteSpace": "nowrap",
+                     "align": "start",
+                     "flex": true,
+                     "runs": [],
+                     "mode": "line",
+                     "sampleBy": "number",
+                     "font": {
+                      "px": 11.67,
+                      "weight": 400,
+                      "family": "Segoe UI"
+                     },
+                     "anchor": "left"
+                    },
+                    "growth": "right"
+                   },
+                   {
+                    "name": "nsp",
+                    "id": "nsp",
+                    "kind": "Label",
+                    "layout": "icon",
+                    "box": [829.91, 136, 15, 20],
+                    "pw": [0.0, 0, 0, 0],
+                    "ph": [0.0, 0, 0, 0],
+                    "cls": "nsp",
+                    "border": [0, 0, 0, 1],
+                    "specW": "15px",
+                    "glyph": "▲▼",
+                    "glyphPx": 6,
+                    "tokens": {
+                     "fill": "NumberArrowDisabledBack",
+                     "border": "NumberArrowDisabledLine",
+                     "text": "NumberArrowDisabledGlyph"
+                    },
+                    "drawnBy": "num.dis"
+                   }
+                  ]
+                 },
+                 {
+                  "name": "mgrp-title:a659a53370",
+                  "id": "mgrp-title:a659a53370",
                   "kind": "Label",
                   "layout": "text",
-                  "box": [726.64, 139.28, 53.91, 13.42],
+                  "box": [857.91, 139.28, 185.45, 13.42],
                   "pw": [0.0, 0.0, 0.0, 0.0],
                   "ph": [0.0, 0.0, 0.0, 0.0],
+                  "row": ".card .mgrp-title",
+                  "cls": "mgrp-title",
                   "tokens": {
                    "text": "ToggleDisabledText"
                   },
                   "text": {
-                   "key": "d1853f014e",
-                   "src": "Only show",
-                   "en": "Only show",
+                   "key": "a659a53370",
+                   "src": "symbols simultaneously per preview",
+                   "en": "symbols simultaneously per preview",
                    "sample": false,
                    "role": "Body",
                    "lineHeight": 13.42,
                    "lines": [
-                    [726.64, 137.28, 780.55, 153.28]
+                    [857.91, 137.28, 1043.36, 153.28]
                    ],
-                   "maxContent": 53.91,
+                   "maxContent": 185.45,
                    "ellipsis": false,
                    "whiteSpace": "nowrap",
                    "align": "start",
@@ -9128,142 +9376,12 @@
                     "weight": 400,
                     "family": "Segoe UI"
                    },
-                   "locale": "Windowless.t.d1853f014e",
+                   "locale": "Windowless.t.a659a53370",
                    "anchor": "left"
                   },
                   "growth": "right"
                  }
                 ]
-               },
-               {
-                "name": "num.dis",
-                "id": "num",
-                "kind": "NumberBox",
-                "layout": "row",
-                "box": [792.55, 135, 54, 22],
-                "pw": [0.0, 0, 0, 0],
-                "ph": [0.0, 0, 0, 0],
-                "style": "Wide",
-                "state": "Disabled",
-                "cls": "num dis",
-                "border": [1, 1, 1, 1],
-                "radius": [5, 5, 5, 5],
-                "justify": "normal",
-                "align": "stretch",
-                "specW": "54px",
-                "specH": "22px",
-                "clip": true,
-                "tokens": {
-                 "fill": "NumberDisabledBack",
-                 "border": "NumberDisabledBorder"
-                },
-                "interactive": true,
-                "children": [
-                 {
-                  "name": "nv",
-                  "id": "nv",
-                  "kind": "Label",
-                  "layout": "text",
-                  "box": [793.55, 136, 37, 20],
-                  "pw": [0.0, 0, 0, 0],
-                  "ph": [0.0, 0, 0, 0],
-                  "cls": "nv",
-                  "pad": [0, 6, 0, 6],
-                  "justify": "flow-end",
-                  "align": "center",
-                  "grow": 1,
-                  "tokens": {
-                   "text": "NumberDisabledText"
-                  },
-                  "drawnBy": "num.dis",
-                  "text": {
-                   "key": null,
-                   "src": "4",
-                   "en": "4",
-                   "sample": true,
-                   "role": "Body",
-                   "lineHeight": 13.42,
-                   "lines": [
-                    [818.25, 137.28, 824.55, 153.28]
-                   ],
-                   "maxContent": 18.3,
-                   "ellipsis": false,
-                   "whiteSpace": "nowrap",
-                   "align": "start",
-                   "flex": true,
-                   "runs": [],
-                   "mode": "line",
-                   "sampleBy": "number",
-                   "font": {
-                    "px": 11.67,
-                    "weight": 400,
-                    "family": "Segoe UI"
-                   },
-                   "anchor": "left"
-                  },
-                  "growth": "right"
-                 },
-                 {
-                  "name": "nsp",
-                  "id": "nsp",
-                  "kind": "Label",
-                  "layout": "icon",
-                  "box": [830.55, 136, 15, 20],
-                  "pw": [0.0, 0, 0, 0],
-                  "ph": [0.0, 0, 0, 0],
-                  "cls": "nsp",
-                  "border": [0, 0, 0, 1],
-                  "specW": "15px",
-                  "glyph": "▲▼",
-                  "glyphPx": 6,
-                  "tokens": {
-                   "fill": "NumberArrowDisabledBack",
-                   "border": "NumberArrowDisabledLine",
-                   "text": "NumberArrowDisabledGlyph"
-                  },
-                  "drawnBy": "num.dis"
-                 }
-                ]
-               },
-               {
-                "name": "mgrp-title:a659a53370",
-                "id": "mgrp-title:a659a53370",
-                "kind": "Label",
-                "layout": "text",
-                "box": [858.55, 139.28, 185.45, 13.42],
-                "pw": [0.0, 0.0, 0.0, 0.0],
-                "ph": [0.0, 0.0, 0.0, 0.0],
-                "row": ".card .mgrp-title",
-                "cls": "mgrp-title",
-                "tokens": {
-                 "text": "ToggleDisabledText"
-                },
-                "text": {
-                 "key": "a659a53370",
-                 "src": "symbols simultaneously per preview",
-                 "en": "symbols simultaneously per preview",
-                 "sample": false,
-                 "role": "Body",
-                 "lineHeight": 13.42,
-                 "lines": [
-                  [858.55, 137.28, 1044, 153.28]
-                 ],
-                 "maxContent": 185.45,
-                 "ellipsis": false,
-                 "whiteSpace": "nowrap",
-                 "align": "start",
-                 "flex": false,
-                 "runs": [],
-                 "mode": "line",
-                 "font": {
-                  "px": 11.67,
-                  "weight": 400,
-                  "family": "Segoe UI"
-                 },
-                 "locale": "Windowless.t.a659a53370",
-                 "anchor": "left"
-                },
-                "growth": "right"
                }
               ]
              },
@@ -9344,11 +9462,11 @@
                   "growth": "right"
                  },
                  {
-                  "name": "chdr-meta:568e74ec61",
-                  "id": "chdr-meta:568e74ec61",
+                  "name": "chdr-meta:6ccef6d88b",
+                  "id": "chdr-meta:6ccef6d88b",
                   "kind": "Label",
                   "layout": "text",
-                  "box": [697.66, 182.86, 346.34, 12.27],
+                  "box": [805.2, 182.86, 238.8, 12.27],
                   "pw": [0.0, 0.0, 0.0, 0.0],
                   "ph": [0.0, 0.0, 0.0, 0.0],
                   "cls": "chdr-meta",
@@ -9356,16 +9474,16 @@
                    "text": "PreviewsGreyedStatesAndPickedFileChdrChdrMetaText"
                   },
                   "text": {
-                   "key": "568e74ec61",
-                   "src": "All 14 statuses visible · Top row has highest priority · Drag rows to reorder",
-                   "en": "All 14 statuses visible · Top row has highest priority · Drag rows to reorder",
+                   "key": "6ccef6d88b",
+                   "src": "Drag to increase or decrease priority level of status",
+                   "en": "Drag to increase or decrease priority level of status",
                    "sample": false,
                    "role": "Small",
                    "lineHeight": 12.27,
                    "lines": [
-                    [697.66, 180.86, 1044, 195.86]
+                    [805.2, 180.86, 1044, 195.86]
                    ],
-                   "maxContent": 346.34,
+                   "maxContent": 238.8,
                    "ellipsis": false,
                    "whiteSpace": "nowrap",
                    "align": "start",
@@ -9377,7 +9495,7 @@
                     "weight": 400,
                     "family": "Segoe UI"
                    },
-                   "locale": "Windowless.t.568e74ec61",
+                   "locale": "Windowless.t.6ccef6d88b",
                    "anchor": "right"
                   },
                   "growth": "right"
@@ -11032,8 +11150,8 @@
                         "specW": "58px",
                         "children": [
                          {
-                          "name": "ck.dis#1",
-                          "id": "ck#1",
+                          "name": "ck.dis#0",
+                          "id": "ck#0",
                           "kind": "CheckBox",
                           "layout": "row",
                           "box": [861.5, 234, 13, 13],
@@ -11068,7 +11186,7 @@
                              "border": "PreviewsGreyedStatesAndPickedFileCkGCheckedBorder",
                              "text": "PreviewsGreyedStatesAndPickedFileCkGCheckedText"
                             },
-                            "drawnBy": "ck.dis#1"
+                            "drawnBy": "ck.dis#0"
                            }
                           ]
                          }
@@ -11089,8 +11207,8 @@
                         "specW": "58px",
                         "children": [
                          {
-                          "name": "ck.dis#2",
-                          "id": "ck#2",
+                          "name": "ck.dis#1",
+                          "id": "ck#1",
                           "kind": "CheckBox",
                           "layout": "row",
                           "box": [919.5, 234, 13, 13],
@@ -11125,7 +11243,7 @@
                              "border": "PreviewsGreyedStatesAndPickedFileCkGCheckedBorder",
                              "text": "PreviewsGreyedStatesAndPickedFileCkGCheckedText"
                             },
-                            "drawnBy": "ck.dis#2"
+                            "drawnBy": "ck.dis#1"
                            }
                           ]
                          }
@@ -11403,8 +11521,8 @@
                         "specW": "58px",
                         "children": [
                          {
-                          "name": "ck.dis#3",
-                          "id": "ck#3",
+                          "name": "ck.dis#2",
+                          "id": "ck#2",
                           "kind": "CheckBox",
                           "layout": "row",
                           "box": [861.5, 262, 13, 13],
@@ -11437,7 +11555,7 @@
                              "fill": "CheckDisabledBack",
                              "border": "GeneralAltRmDisabledText"
                             },
-                            "drawnBy": "ck.dis#3"
+                            "drawnBy": "ck.dis#2"
                            }
                           ]
                          }
@@ -11458,8 +11576,8 @@
                         "specW": "58px",
                         "children": [
                          {
-                          "name": "ck.dis#4",
-                          "id": "ck#4",
+                          "name": "ck.dis#3",
+                          "id": "ck#3",
                           "kind": "CheckBox",
                           "layout": "row",
                           "box": [919.5, 262, 13, 13],
@@ -11494,7 +11612,7 @@
                              "border": "PreviewsGreyedStatesAndPickedFileCkGCheckedBorder",
                              "text": "PreviewsGreyedStatesAndPickedFileCkGCheckedText"
                             },
-                            "drawnBy": "ck.dis#4"
+                            "drawnBy": "ck.dis#3"
                            }
                           ]
                          }
@@ -11775,8 +11893,8 @@
                         "specW": "58px",
                         "children": [
                          {
-                          "name": "ck.dis#5",
-                          "id": "ck#5",
+                          "name": "ck.dis#4",
+                          "id": "ck#4",
                           "kind": "CheckBox",
                           "layout": "row",
                           "box": [861.5, 290, 13, 13],
@@ -11809,7 +11927,7 @@
                              "fill": "CheckDisabledBack",
                              "border": "GeneralAltRmDisabledText"
                             },
-                            "drawnBy": "ck.dis#5"
+                            "drawnBy": "ck.dis#4"
                            }
                           ]
                          }
@@ -11830,8 +11948,8 @@
                         "specW": "58px",
                         "children": [
                          {
-                          "name": "ck.dis#6",
-                          "id": "ck#6",
+                          "name": "ck.dis#5",
+                          "id": "ck#5",
                           "kind": "CheckBox",
                           "layout": "row",
                           "box": [919.5, 290, 13, 13],
@@ -11866,7 +11984,7 @@
                              "border": "PreviewsGreyedStatesAndPickedFileCkGCheckedBorder",
                              "text": "PreviewsGreyedStatesAndPickedFileCkGCheckedText"
                             },
-                            "drawnBy": "ck.dis#6"
+                            "drawnBy": "ck.dis#5"
                            }
                           ]
                          }
@@ -12148,8 +12266,8 @@
                         "specW": "58px",
                         "children": [
                          {
-                          "name": "ck.dis#7",
-                          "id": "ck#7",
+                          "name": "ck.dis#6",
+                          "id": "ck#6",
                           "kind": "CheckBox",
                           "layout": "row",
                           "box": [861.5, 318, 13, 13],
@@ -12184,7 +12302,7 @@
                              "border": "PreviewsGreyedStatesAndPickedFileCkGCheckedBorder",
                              "text": "PreviewsGreyedStatesAndPickedFileCkGCheckedText"
                             },
-                            "drawnBy": "ck.dis#7"
+                            "drawnBy": "ck.dis#6"
                            }
                           ]
                          }
@@ -12205,8 +12323,8 @@
                         "specW": "58px",
                         "children": [
                          {
-                          "name": "ck.dis#8",
-                          "id": "ck#8",
+                          "name": "ck.dis#7",
+                          "id": "ck#7",
                           "kind": "CheckBox",
                           "layout": "row",
                           "box": [919.5, 318, 13, 13],
@@ -12241,7 +12359,7 @@
                              "border": "PreviewsGreyedStatesAndPickedFileCkGCheckedBorder",
                              "text": "PreviewsGreyedStatesAndPickedFileCkGCheckedText"
                             },
-                            "drawnBy": "ck.dis#8"
+                            "drawnBy": "ck.dis#7"
                            }
                           ]
                          }
@@ -12523,8 +12641,8 @@
                         "specW": "58px",
                         "children": [
                          {
-                          "name": "ck.dis#9",
-                          "id": "ck#9",
+                          "name": "ck.dis#8",
+                          "id": "ck#8",
                           "kind": "CheckBox",
                           "layout": "row",
                           "box": [861.5, 346, 13, 13],
@@ -12559,7 +12677,7 @@
                              "border": "PreviewsGreyedStatesAndPickedFileCkGCheckedBorder",
                              "text": "PreviewsGreyedStatesAndPickedFileCkGCheckedText"
                             },
-                            "drawnBy": "ck.dis#9"
+                            "drawnBy": "ck.dis#8"
                            }
                           ]
                          }
@@ -12580,8 +12698,8 @@
                         "specW": "58px",
                         "children": [
                          {
-                          "name": "ck.dis#10",
-                          "id": "ck#10",
+                          "name": "ck.dis#9",
+                          "id": "ck#9",
                           "kind": "CheckBox",
                           "layout": "row",
                           "box": [919.5, 346, 13, 13],
@@ -12614,7 +12732,7 @@
                              "fill": "CheckDisabledBack",
                              "border": "GeneralAltRmDisabledText"
                             },
-                            "drawnBy": "ck.dis#10"
+                            "drawnBy": "ck.dis#9"
                            }
                           ]
                          }
@@ -12894,8 +13012,8 @@
                         "specW": "58px",
                         "children": [
                          {
-                          "name": "ck.dis#11",
-                          "id": "ck#11",
+                          "name": "ck.dis#10",
+                          "id": "ck#10",
                           "kind": "CheckBox",
                           "layout": "row",
                           "box": [861.5, 374, 13, 13],
@@ -12930,7 +13048,7 @@
                              "border": "PreviewsGreyedStatesAndPickedFileCkGCheckedBorder",
                              "text": "PreviewsGreyedStatesAndPickedFileCkGCheckedText"
                             },
-                            "drawnBy": "ck.dis#11"
+                            "drawnBy": "ck.dis#10"
                            }
                           ]
                          }
@@ -12951,8 +13069,8 @@
                         "specW": "58px",
                         "children": [
                          {
-                          "name": "ck.dis#12",
-                          "id": "ck#12",
+                          "name": "ck.dis#11",
+                          "id": "ck#11",
                           "kind": "CheckBox",
                           "layout": "row",
                           "box": [919.5, 374, 13, 13],
@@ -12987,7 +13105,7 @@
                              "border": "PreviewsGreyedStatesAndPickedFileCkGCheckedBorder",
                              "text": "PreviewsGreyedStatesAndPickedFileCkGCheckedText"
                             },
-                            "drawnBy": "ck.dis#12"
+                            "drawnBy": "ck.dis#11"
                            }
                           ]
                          }
@@ -13265,8 +13383,8 @@
                         "specW": "58px",
                         "children": [
                          {
-                          "name": "ck.dis#13",
-                          "id": "ck#13",
+                          "name": "ck.dis#12",
+                          "id": "ck#12",
                           "kind": "CheckBox",
                           "layout": "row",
                           "box": [861.5, 402, 13, 13],
@@ -13299,7 +13417,7 @@
                              "fill": "CheckDisabledBack",
                              "border": "GeneralAltRmDisabledText"
                             },
-                            "drawnBy": "ck.dis#13"
+                            "drawnBy": "ck.dis#12"
                            }
                           ]
                          }
@@ -13320,8 +13438,8 @@
                         "specW": "58px",
                         "children": [
                          {
-                          "name": "ck.dis#14",
-                          "id": "ck#14",
+                          "name": "ck.dis#13",
+                          "id": "ck#13",
                           "kind": "CheckBox",
                           "layout": "row",
                           "box": [919.5, 402, 13, 13],
@@ -13356,7 +13474,7 @@
                              "border": "PreviewsGreyedStatesAndPickedFileCkGCheckedBorder",
                              "text": "PreviewsGreyedStatesAndPickedFileCkGCheckedText"
                             },
-                            "drawnBy": "ck.dis#14"
+                            "drawnBy": "ck.dis#13"
                            }
                           ]
                          }
@@ -13636,8 +13754,8 @@
                         "specW": "58px",
                         "children": [
                          {
-                          "name": "ck.dis#15",
-                          "id": "ck#15",
+                          "name": "ck.dis#14",
+                          "id": "ck#14",
                           "kind": "CheckBox",
                           "layout": "row",
                           "box": [861.5, 430, 13, 13],
@@ -13672,7 +13790,7 @@
                              "border": "PreviewsGreyedStatesAndPickedFileCkGCheckedBorder",
                              "text": "PreviewsGreyedStatesAndPickedFileCkGCheckedText"
                             },
-                            "drawnBy": "ck.dis#15"
+                            "drawnBy": "ck.dis#14"
                            }
                           ]
                          }
@@ -13693,8 +13811,8 @@
                         "specW": "58px",
                         "children": [
                          {
-                          "name": "ck.dis#16",
-                          "id": "ck#16",
+                          "name": "ck.dis#15",
+                          "id": "ck#15",
                           "kind": "CheckBox",
                           "layout": "row",
                           "box": [919.5, 430, 13, 13],
@@ -13729,7 +13847,7 @@
                              "border": "PreviewsGreyedStatesAndPickedFileCkGCheckedBorder",
                              "text": "PreviewsGreyedStatesAndPickedFileCkGCheckedText"
                             },
-                            "drawnBy": "ck.dis#16"
+                            "drawnBy": "ck.dis#15"
                            }
                           ]
                          }
@@ -14011,8 +14129,8 @@
                         "specW": "58px",
                         "children": [
                          {
-                          "name": "ck.dis#17",
-                          "id": "ck#17",
+                          "name": "ck.dis#16",
+                          "id": "ck#16",
                           "kind": "CheckBox",
                           "layout": "row",
                           "box": [861.5, 458, 13, 13],
@@ -14047,7 +14165,7 @@
                              "border": "PreviewsGreyedStatesAndPickedFileCkGCheckedBorder",
                              "text": "PreviewsGreyedStatesAndPickedFileCkGCheckedText"
                             },
-                            "drawnBy": "ck.dis#17"
+                            "drawnBy": "ck.dis#16"
                            }
                           ]
                          }
@@ -14068,8 +14186,8 @@
                         "specW": "58px",
                         "children": [
                          {
-                          "name": "ck.dis#18",
-                          "id": "ck#18",
+                          "name": "ck.dis#17",
+                          "id": "ck#17",
                           "kind": "CheckBox",
                           "layout": "row",
                           "box": [919.5, 458, 13, 13],
@@ -14102,7 +14220,7 @@
                              "fill": "CheckDisabledBack",
                              "border": "GeneralAltRmDisabledText"
                             },
-                            "drawnBy": "ck.dis#18"
+                            "drawnBy": "ck.dis#17"
                            }
                           ]
                          }
@@ -14383,8 +14501,8 @@
                         "specW": "58px",
                         "children": [
                          {
-                          "name": "ck.dis#19",
-                          "id": "ck#19",
+                          "name": "ck.dis#18",
+                          "id": "ck#18",
                           "kind": "CheckBox",
                           "layout": "row",
                           "box": [861.5, 486, 13, 13],
@@ -14417,7 +14535,7 @@
                              "fill": "CheckDisabledBack",
                              "border": "GeneralAltRmDisabledText"
                             },
-                            "drawnBy": "ck.dis#19"
+                            "drawnBy": "ck.dis#18"
                            }
                           ]
                          }
@@ -14438,8 +14556,8 @@
                         "specW": "58px",
                         "children": [
                          {
-                          "name": "ck.dis#20",
-                          "id": "ck#20",
+                          "name": "ck.dis#19",
+                          "id": "ck#19",
                           "kind": "CheckBox",
                           "layout": "row",
                           "box": [919.5, 486, 13, 13],
@@ -14472,7 +14590,7 @@
                              "fill": "CheckDisabledBack",
                              "border": "GeneralAltRmDisabledText"
                             },
-                            "drawnBy": "ck.dis#20"
+                            "drawnBy": "ck.dis#19"
                            }
                           ]
                          }
@@ -14754,8 +14872,8 @@
                         "specW": "58px",
                         "children": [
                          {
-                          "name": "ck.dis#21",
-                          "id": "ck#21",
+                          "name": "ck.dis#20",
+                          "id": "ck#20",
                           "kind": "CheckBox",
                           "layout": "row",
                           "box": [861.5, 514, 13, 13],
@@ -14790,7 +14908,7 @@
                              "border": "PreviewsGreyedStatesAndPickedFileCkGCheckedBorder",
                              "text": "PreviewsGreyedStatesAndPickedFileCkGCheckedText"
                             },
-                            "drawnBy": "ck.dis#21"
+                            "drawnBy": "ck.dis#20"
                            }
                           ]
                          }
@@ -14811,8 +14929,8 @@
                         "specW": "58px",
                         "children": [
                          {
-                          "name": "ck.dis#22",
-                          "id": "ck#22",
+                          "name": "ck.dis#21",
+                          "id": "ck#21",
                           "kind": "CheckBox",
                           "layout": "row",
                           "box": [919.5, 514, 13, 13],
@@ -14845,7 +14963,7 @@
                              "fill": "CheckDisabledBack",
                              "border": "GeneralAltRmDisabledText"
                             },
-                            "drawnBy": "ck.dis#22"
+                            "drawnBy": "ck.dis#21"
                            }
                           ]
                          }
@@ -15126,8 +15244,8 @@
                         "specW": "58px",
                         "children": [
                          {
-                          "name": "ck.dis#23",
-                          "id": "ck#23",
+                          "name": "ck.dis#22",
+                          "id": "ck#22",
                           "kind": "CheckBox",
                           "layout": "row",
                           "box": [861.5, 542, 13, 13],
@@ -15162,7 +15280,7 @@
                              "border": "PreviewsGreyedStatesAndPickedFileCkGCheckedBorder",
                              "text": "PreviewsGreyedStatesAndPickedFileCkGCheckedText"
                             },
-                            "drawnBy": "ck.dis#23"
+                            "drawnBy": "ck.dis#22"
                            }
                           ]
                          }
@@ -15183,8 +15301,8 @@
                         "specW": "58px",
                         "children": [
                          {
-                          "name": "ck.dis#24",
-                          "id": "ck#24",
+                          "name": "ck.dis#23",
+                          "id": "ck#23",
                           "kind": "CheckBox",
                           "layout": "row",
                           "box": [919.5, 542, 13, 13],
@@ -15217,7 +15335,7 @@
                              "fill": "CheckDisabledBack",
                              "border": "GeneralAltRmDisabledText"
                             },
-                            "drawnBy": "ck.dis#24"
+                            "drawnBy": "ck.dis#23"
                            }
                           ]
                          }
@@ -15498,8 +15616,8 @@
                         "specW": "58px",
                         "children": [
                          {
-                          "name": "ck.dis#25",
-                          "id": "ck#25",
+                          "name": "ck.dis#24",
+                          "id": "ck#24",
                           "kind": "CheckBox",
                           "layout": "row",
                           "box": [861.5, 570, 13, 13],
@@ -15534,7 +15652,7 @@
                              "border": "PreviewsGreyedStatesAndPickedFileCkGCheckedBorder",
                              "text": "PreviewsGreyedStatesAndPickedFileCkGCheckedText"
                             },
-                            "drawnBy": "ck.dis#25"
+                            "drawnBy": "ck.dis#24"
                            }
                           ]
                          }
@@ -15555,8 +15673,8 @@
                         "specW": "58px",
                         "children": [
                          {
-                          "name": "ck.dis#26",
-                          "id": "ck#26",
+                          "name": "ck.dis#25",
+                          "id": "ck#25",
                           "kind": "CheckBox",
                           "layout": "row",
                           "box": [919.5, 570, 13, 13],
@@ -15589,7 +15707,7 @@
                              "fill": "CheckDisabledBack",
                              "border": "GeneralAltRmDisabledText"
                             },
-                            "drawnBy": "ck.dis#26"
+                            "drawnBy": "ck.dis#25"
                            }
                           ]
                          }
@@ -15870,8 +15988,8 @@
                         "specW": "58px",
                         "children": [
                          {
-                          "name": "ck.dis#27",
-                          "id": "ck#27",
+                          "name": "ck.dis#26",
+                          "id": "ck#26",
                           "kind": "CheckBox",
                           "layout": "row",
                           "box": [861.5, 598, 13, 13],
@@ -15904,7 +16022,7 @@
                              "fill": "CheckDisabledBack",
                              "border": "GeneralAltRmDisabledText"
                             },
-                            "drawnBy": "ck.dis#27"
+                            "drawnBy": "ck.dis#26"
                            }
                           ]
                          }
@@ -15925,8 +16043,8 @@
                         "specW": "58px",
                         "children": [
                          {
-                          "name": "ck.dis#28",
-                          "id": "ck#28",
+                          "name": "ck.dis#27",
+                          "id": "ck#27",
                           "kind": "CheckBox",
                           "layout": "row",
                           "box": [919.5, 598, 13, 13],
@@ -15959,7 +16077,7 @@
                              "fill": "CheckDisabledBack",
                              "border": "GeneralAltRmDisabledText"
                             },
-                            "drawnBy": "ck.dis#28"
+                            "drawnBy": "ck.dis#27"
                            }
                           ]
                          }
@@ -16168,8 +16286,8 @@
                         "specW": "58px",
                         "children": [
                          {
-                          "name": "ck.dis#29",
-                          "id": "ck#29",
+                          "name": "ck.dis#28",
+                          "id": "ck#28",
                           "kind": "CheckBox",
                           "layout": "row",
                           "box": [861.5, 626, 13, 13],
@@ -16202,7 +16320,7 @@
                              "fill": "CheckDisabledBack",
                              "border": "GeneralAltRmDisabledText"
                             },
-                            "drawnBy": "ck.dis#29"
+                            "drawnBy": "ck.dis#28"
                            }
                           ]
                          }
@@ -16223,8 +16341,8 @@
                         "specW": "58px",
                         "children": [
                          {
-                          "name": "ck.dis#30",
-                          "id": "ck#30",
+                          "name": "ck.dis#29",
+                          "id": "ck#29",
                           "kind": "CheckBox",
                           "layout": "row",
                           "box": [919.5, 626, 13, 13],
@@ -16257,7 +16375,7 @@
                              "fill": "CheckDisabledBack",
                              "border": "GeneralAltRmDisabledText"
                             },
-                            "drawnBy": "ck.dis#30"
+                            "drawnBy": "ck.dis#29"
                            }
                           ]
                          }
@@ -16538,8 +16656,8 @@
                         "specW": "58px",
                         "children": [
                          {
-                          "name": "ck.dis#31",
-                          "id": "ck#31",
+                          "name": "ck.dis#30",
+                          "id": "ck#30",
                           "kind": "CheckBox",
                           "layout": "row",
                           "box": [861.5, 654, 13, 13],
@@ -16572,7 +16690,7 @@
                              "fill": "CheckDisabledBack",
                              "border": "GeneralAltRmDisabledText"
                             },
-                            "drawnBy": "ck.dis#31"
+                            "drawnBy": "ck.dis#30"
                            }
                           ]
                          }
@@ -16593,8 +16711,8 @@
                         "specW": "58px",
                         "children": [
                          {
-                          "name": "ck.dis#32",
-                          "id": "ck#32",
+                          "name": "ck.dis#31",
+                          "id": "ck#31",
                           "kind": "CheckBox",
                           "layout": "row",
                           "box": [919.5, 654, 13, 13],
@@ -16627,7 +16745,7 @@
                              "fill": "CheckDisabledBack",
                              "border": "GeneralAltRmDisabledText"
                             },
-                            "drawnBy": "ck.dis#32"
+                            "drawnBy": "ck.dis#31"
                            }
                           ]
                          }
@@ -16867,7 +16985,7 @@
                         "children": [
                          {
                           "name": "ck",
-                          "id": "ck#33",
+                          "id": "ck#32",
                           "kind": "CheckBox",
                           "layout": "row",
                           "box": [861.5, 682, 13, 13],

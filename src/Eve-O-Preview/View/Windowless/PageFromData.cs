@@ -756,6 +756,13 @@ namespace EveOPreview.View.Windowless
 			return tabs;
 		}
 
+		// A table row the drawing gives an id of its own and no look (02's and 07's wh-row): an element that draws nothing, so the page shows and
+		// hides the row as one, its room with it (FloorFlow.TakeRow). Any other row's id is made from its tag ("tr#3") or its class
+		private static bool IsNamedRow(ElementData data)
+		{
+			return data.Layout == "trow" && data.Classes == null && data.Id != null && PageFromData.Tag(data) != "tr";
+		}
+
 		// A layout box: drawn only where it fills or borders (a card, a bar, the window); a box that draws nothing is no element of its own,
 		// unless it is drawn see-through (02's marker slots at 30 %): its element draws its children on one layer at its opacity
 		private static Element Box(ElementData data)
@@ -767,7 +774,7 @@ namespace EveOPreview.View.Windowless
 			// A collapsed table is one: it paints its cells' borders over them (TakeCollapsedBorders)
 			bool glyph = data.Glyph != null && data.Icon == null;
 			if (fill == null && border == null && data.Shadow == null && data.BorderSides == null && !root && !scrolls && data.Text == null
-				&& data.Opacity == null && !data.Collapse && !glyph)
+				&& data.Opacity == null && !data.Collapse && !glyph && !PageFromData.IsNamedRow(data))
 			{
 				return null;
 			}

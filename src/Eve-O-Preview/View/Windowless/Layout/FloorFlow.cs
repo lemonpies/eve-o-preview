@@ -14,8 +14,8 @@ namespace EveOPreview.View.Windowless.Layout
 	/// root as tall as its content. A box of fixed CSS height keeps it. Boxes a row stretches, a column's growing child and its auto margins take
 	/// the room their box gives them; a row's children stay where their CSS alignment puts them in its new height (a centred child moves by half
 	/// the change). A box put in is placed where its parent's flow puts it and makes room the same way. Only flex rows and columns are laid out
-	/// again: a box taken out of or put into any other kind (a grid, a wrap, a table) is refused, as is a CSS layout the flow here doesn't follow
-	/// (a column spaced by justify-content)
+	/// again, and a table a whole row is taken out of: a box taken out of or put into any other kind (a grid, a wrap, a table's cells) is refused,
+	/// as is a CSS layout the flow here doesn't follow (a column spaced by justify-content)
 	/// </summary>
 	internal static class FloorFlow
 	{
@@ -41,11 +41,41 @@ namespace EveOPreview.View.Windowless.Layout
 		internal static void Take(ElementData node)
 		{
 			ElementData parent = node.Parent ?? throw new ArgumentException(node.Name + ": the root is never taken out", nameof(node));
+			if (node.Layout == "trow")
+			{
+				FloorFlow.TakeRow(node);
+				return;
+			}
+
 			parent.Children.Remove(node);
 			if (!node.IsAbsolute)
 			{
 				FloorFlow.Up(parent);
 			}
+		}
+
+		// Takes a row out of its table (02's and 07's Wormhole class row while System name is off): the rows and row groups below it move up by
+		// its height, its group and the table lose that height, their columns stay, and the boxes above the table are laid out again
+		private static void TakeRow(ElementData row)
+		{
+			ElementData group = row.Parent;
+			ElementData table = group.Layout == "table" ? group : group.Parent;
+			float height = row.Box.Height;
+			List<ElementData> below = group.Children.Skip(group.Children.IndexOf(row) + 1).ToList();
+			if (group != table)
+			{
+				below.AddRange(table.Children.Skip(table.Children.IndexOf(group) + 1));
+				group.BoxValues[3] -= height;
+			}
+
+			foreach (ElementData box in below)
+			{
+				FloorFlow.Move(box, 0f, -height);
+			}
+
+			group.Children.Remove(row);
+			table.BoxValues[3] -= height;
+			FloorFlow.Up(table.Parent);
 		}
 
 		/// <summary>

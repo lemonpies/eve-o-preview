@@ -102,6 +102,7 @@ namespace EveOPreview.Configuration.Implementation
 			this.ClientLabelPlace = ThumbnailConfiguration.RestrictedPlace(this.ClientLabelPlace);
 			this.GameLogIconPlace = ThumbnailConfiguration.RestrictedPlace(this.GameLogIconPlace);
 			this.GameLogDamagePlace = ThumbnailConfiguration.RestrictedPlace(this.GameLogDamagePlace);
+			this.WormholeClassPlace = ThumbnailConfiguration.RestrictedPlace(this.WormholeClassPlace);
 			// A map view of an EVE-O earlier (2 to 6, the region map with an overlay): the region map it was. A page a newer EVE-O wrote,
 			// or a hand-edited number: the system's own page
 			this.DotlanButtonPage = ThumbnailConfiguration.LoadedDotlanPage(this.DotlanButtonPage);

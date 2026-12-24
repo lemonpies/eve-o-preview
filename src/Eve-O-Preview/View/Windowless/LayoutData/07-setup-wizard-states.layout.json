@@ -2,7 +2,7 @@
  "format": 1,
  "page": "07-setup-wizard-states",
  "source": "07-setup-wizard-states.html",
- "sha256": "c879e7b938242c73494452bfdca4654d75de65d92b9ab4ee60b56c567a06ac0b",
+ "sha256": "63b52421b22f1df36b31d7f1ad026b7453feb403164f44247b51111b47a6e1fc",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -3035,8 +3035,8 @@
           "growth": "down"
          },
          {
-          "name": "sum-v:11bcea6bb5",
-          "id": "sum-v:11bcea6bb5",
+          "name": "sum-v:3c0fdf503f",
+          "id": "sum-v:3c0fdf503f",
           "kind": "Label",
           "layout": "text",
           "box": [155, 109.27, 672, 13.42],
@@ -3048,16 +3048,16 @@
            "text": "InputText"
           },
           "text": {
-           "key": "11bcea6bb5",
-           "src": "384 × 216 (50% opacity) · Snap to grid on · Active client on",
-           "en": "384 × 216 (50% opacity) · Snap to grid on · Active client on",
+           "key": "3c0fdf503f",
+           "src": "384 × 216 (50% opacity) · Snap to grid on · Active client border on",
+           "en": "384 × 216 (50% opacity) · Snap to grid on · Active client border on",
            "sample": false,
            "role": "Body",
            "lineHeight": 13.42,
            "lines": [
-            [155, 107.27, 456.98, 123.27]
+            [155, 107.27, 494.97, 123.27]
            ],
-           "maxContent": 301.98,
+           "maxContent": 339.97,
            "ellipsis": false,
            "whiteSpace": "normal",
            "align": "start",
@@ -3086,7 +3086,7 @@
             "weight": 400,
             "family": "Segoe UI"
            },
-           "locale": "Windowless.t.11bcea6bb5",
+           "locale": "Windowless.t.3c0fdf503f",
            "anchor": "left"
           },
           "growth": "down"
@@ -4696,8 +4696,8 @@
             "growth": "down"
            },
            {
-            "name": "sum-v:11bcea6bb5",
-            "id": "sum-v:11bcea6bb5",
+            "name": "sum-v:3c0fdf503f",
+            "id": "sum-v:3c0fdf503f",
             "kind": "Label",
             "layout": "text",
             "box": [155, 186.69, 672, 13.42],
@@ -4709,16 +4709,16 @@
              "text": "InputText"
             },
             "text": {
-             "key": "11bcea6bb5",
-             "src": "384 × 216 (50% opacity) · Snap to grid on · Active client on",
-             "en": "384 × 216 (50% opacity) · Snap to grid on · Active client on",
+             "key": "3c0fdf503f",
+             "src": "384 × 216 (50% opacity) · Snap to grid on · Active client border on",
+             "en": "384 × 216 (50% opacity) · Snap to grid on · Active client border on",
              "sample": false,
              "role": "Body",
              "lineHeight": 13.42,
              "lines": [
-              [155, 184.69, 456.98, 200.69]
+              [155, 184.69, 494.97, 200.69]
              ],
-             "maxContent": 301.98,
+             "maxContent": 339.97,
              "ellipsis": false,
              "whiteSpace": "normal",
              "align": "start",
@@ -4747,7 +4747,7 @@
               "weight": 400,
               "family": "Segoe UI"
              },
-             "locale": "Windowless.t.11bcea6bb5",
+             "locale": "Windowless.t.3c0fdf503f",
              "anchor": "left"
             },
             "growth": "down"

@@ -64,6 +64,7 @@ namespace EveOPreview.Configuration.Implementation
 			this.PerClientHideLabel = new Dictionary<string, bool>();
 			this.PerClientHideHighlight = new Dictionary<string, bool>();
 			this.PerClientHideDamageMeter = new Dictionary<string, bool>();
+			this.PerClientHideWormholeClass = new Dictionary<string, bool>();
 			this.PerClientRefusedBleeds = new Dictionary<string, List<string>>();
 			this.ExcludeLoginScreensTogether = false;
 			this.KeepCharacterAfterLogOff = true;
@@ -158,6 +159,9 @@ namespace EveOPreview.Configuration.Implementation
 			this.GameLogDamagePlace = null;
 			this.GameLogDamageIncomingColor = null;
 			this.GameLogDamageOutgoingColor = null;
+			// The font is left unset, as the custom label's is: its property answers the default font
+			this.GameLogWormholeClass = false;
+			this.WormholeClassPlace = null;
 			this.GameLogIconAnchor = ThumbnailLimits.GameLogIconAnchorDefault;
 			this.GameLogIconSizePercent = ThumbnailLimits.GameLogIconSizePercentDefault;
 			this.GameLogLimitSimultaneousSymbols = false;

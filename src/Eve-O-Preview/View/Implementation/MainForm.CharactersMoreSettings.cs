@@ -46,6 +46,7 @@ namespace EveOPreview.View
 		public Action<string, bool> CharacterHideLabelChanged { get; set; }
 		public Action<string, bool> CharacterHideHighlightChanged { get; set; }
 		public Action<string, bool> CharacterHideDamageMeterChanged { get; set; }
+		public Action<string, bool> CharacterHideWormholeClassChanged { get; set; }
 		public Action<string, string, bool> CharacterBleedRefusedChanged { get; set; }
 		public Action<string, CharacterResetScope> CharacterResetRequested { get; set; }
 		public Action<string> CharacterCoresAppliedToAll { get; set; }
@@ -271,8 +272,11 @@ namespace EveOPreview.View
 					case 3:
 						this.CharacterHideHighlightChanged?.Invoke(this._moreSettingsTitle, hidden);
 						break;
-					default:
+					case 4:
 						this.CharacterHideDamageMeterChanged?.Invoke(this._moreSettingsTitle, hidden);
+						break;
+					default:
+						this.CharacterHideWormholeClassChanged?.Invoke(this._moreSettingsTitle, hidden);
 						break;
 				}
 			};
@@ -349,6 +353,7 @@ namespace EveOPreview.View
 				HideLabel = d.HideLabel,
 				HideHighlight = d.HideHighlight,
 				HideDamageMeter = d.HideDamageMeter,
+				HideWormholeClass = d.HideWormholeClass,
 				RefusedSymbols = d.RefusedMarkers,
 				RefusedBleeds = d.RefusedBleeds,
 			};

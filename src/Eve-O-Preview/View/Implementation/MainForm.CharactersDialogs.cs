@@ -161,7 +161,7 @@ namespace EveOPreview.View
 			("2b163f478b", new[] { "PerClientThumbnailSize", "PerClientOpacity", "PerClientZoomFactor", "PerClientZoomAnchor", "PerClientActiveClientHighlightColor" }),
 			("47bfa5db6f", new[] { "PerClientCoreAffinity" }),
 			("f2d420ca02", new[] { "FlatLayout", "PerClientLayout" }),
-			("0bbf100b02", new[] { "PerClientHideName", "PerClientHideSystemName", "PerClientHideLabel", "PerClientHideHighlight", "PerClientHideDamageMeter", "PerClientRefusedMarkers",
+			("0bbf100b02", new[] { "PerClientHideName", "PerClientHideSystemName", "PerClientHideLabel", "PerClientHideHighlight", "PerClientHideDamageMeter", "PerClientHideWormholeClass", "PerClientRefusedMarkers",
 				"PerClientRefusedBleeds" }),
 		};
 

@@ -128,6 +128,7 @@ namespace EveOPreview.View
 		public bool HideLabel { get; set; }
 		public bool HideHighlight { get; set; }
 		public bool HideDamageMeter { get; set; }
+		public bool HideWormholeClass { get; set; }
 		// The character's own opacity in percent and zoom factor; null is no entry
 		public int? Opacity { get; set; }
 		public int GlobalOpacity { get; set; } = 100;
@@ -285,6 +286,7 @@ namespace EveOPreview.View
 		Action<string, bool> CharacterHideLabelChanged { get; set; }
 		Action<string, bool> CharacterHideHighlightChanged { get; set; }
 		Action<string, bool> CharacterHideDamageMeterChanged { get; set; }
+		Action<string, bool> CharacterHideWormholeClassChanged { get; set; }
 		Action<string, string, bool> CharacterBleedRefusedChanged { get; set; }
 		// (title, which): a section's reset (its values go, the global ones apply again): Reset all to defaults (the four resettable sections),
 		// Reset section (Custom Preview Settings), Reset to Previews defaults (Custom Marker Settings)

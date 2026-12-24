@@ -594,6 +594,25 @@ namespace EveOPreview.View.Windowless.Layout
 		}
 	}
 
+	/// <summary>
+	/// A row that shares its width with the rows of its group (D1, as a label column's texts share theirs: 02's and 07's .mtail, the parts from the
+	/// break line on of the Bleed effects and the Status symbols cards): each needs what the widest needs, so both break lines stand at one x in
+	/// every language
+	/// </summary>
+	public sealed class SharedWidthRowNode : RowNode
+	{
+		public SharedWidthRowNode(ElementData data) : base(data)
+		{
+		}
+
+		internal override void MeasureWidth(LayoutPass pass)
+		{
+			base.MeasureWidth(pass);
+			this.Widen(pass.GroupNeed(this.Data.Group));
+			pass.UseReading("D1", this);
+		}
+	}
+
 	/// <summary>A flex column, or a block box whose children stack down.</summary>
 	public class ColumnNode : FlexNode
 	{

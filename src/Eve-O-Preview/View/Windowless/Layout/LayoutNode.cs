@@ -107,6 +107,9 @@ namespace EveOPreview.View.Windowless.Layout
 				case "row" when data.Children.Any(PageFromData.ScrollsBesideBoxBar):
 					node = new ScrollAreaNode(data);
 					break;
+				case "row" when data.Growth == "D1" && data.Group != null:
+					node = new SharedWidthRowNode(data);
+					break;
 				case "row":
 					node = data.Descendants().Any(c => c.Growth == "D2" && c.Group == data.Name) ? new EqualSharesNode(data) : new RowNode(data);
 					break;

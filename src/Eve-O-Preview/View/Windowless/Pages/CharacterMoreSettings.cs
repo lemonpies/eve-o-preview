@@ -131,6 +131,8 @@ namespace EveOPreview.View.Windowless.Pages
 
 		internal bool HideDamageMeter { get; init; }
 
+		internal bool HideWormholeClass { get; init; }
+
 		/// <summary>The status markers whose symbol the character's preview leaves out (StatusFeatures names).</summary>
 		internal IReadOnlyCollection<string> RefusedSymbols { get; init; } = Array.Empty<string>();
 
@@ -145,7 +147,7 @@ namespace EveOPreview.View.Windowless.Pages
 
 		/// <summary>How many of Custom Marker Settings' ticks are ticked (its "{0} hidden").</summary>
 		internal int Hidden => (this.HideName ? 1 : 0) + (this.HideSystemName ? 1 : 0) + (this.HideLabel ? 1 : 0) + (this.HideHighlight ? 1 : 0)
-			+ (this.HideDamageMeter ? 1 : 0) + this.RefusedSymbols.Count(f => StatusFeatures.Contains(f, StringComparer.OrdinalIgnoreCase))
+			+ (this.HideDamageMeter ? 1 : 0) + (this.HideWormholeClass ? 1 : 0) + this.RefusedSymbols.Count(f => StatusFeatures.Contains(f, StringComparer.OrdinalIgnoreCase))
 			+ this.RefusedBleeds.Count(f => !string.Equals(f, NoBleedStatus, StringComparison.OrdinalIgnoreCase) && StatusFeatures.Contains(f, StringComparer.OrdinalIgnoreCase));
 
 		/// <summary>Whether Reset all to defaults has something to reset (M12): Preview Mode, Custom Preview Settings, CPU Affinity or Custom Marker Settings hold a value.</summary>

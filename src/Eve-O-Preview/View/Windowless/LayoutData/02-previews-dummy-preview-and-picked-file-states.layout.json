@@ -2,7 +2,7 @@
  "format": 1,
  "page": "02-previews-dummy-preview-and-picked-file-states",
  "source": "02-previews-dummy-preview-and-picked-file-states.html",
- "sha256": "4827765da43d0345c45e455ca133ef7d7ac973356042ef0fa523a30b75c73c7c",
+ "sha256": "cefa471b4605301b8ca0523e30318a2895cb318393c636ccd04791e9f4a9bd5a",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -132,8 +132,8 @@
       "align": "normal",
       "children": [
        {
-        "name": "dprev-hint:a6e9946f7a",
-        "id": "dprev-hint:a6e9946f7a",
+        "name": "dprev-hint:223d2724e4",
+        "id": "dprev-hint:223d2724e4",
         "kind": "Label",
         "layout": "text",
         "box": [13, 41, 384, 28.16],
@@ -146,17 +146,17 @@
          "text": "PreviewsDlgBodyDprevHintText"
         },
         "text": {
-         "key": "a6e9946f7a",
-         "src": "Drag components anywhere on the preview to reposition them, and click a status below to test its symbol and bleed effect live.",
-         "en": "Drag components anywhere on the preview to reposition them, and click a status below to test its symbol and bleed effect live.",
+         "key": "223d2724e4",
+         "src": "Drag components anywhere on the preview to reposition them, or click a status below to test its symbol and bleed effect live.",
+         "en": "Drag components anywhere on the preview to reposition them, or click a status below to test its symbol and bleed effect live.",
          "sample": false,
          "role": "Small",
          "lineHeight": 14.08,
          "lines": [
-          [13, 40, 394.28, 55],
+          [13, 40, 386.5, 55],
           [13, 54.08, 225.31, 69.08]
          ],
-         "maxContent": 596.52,
+         "maxContent": 588.73,
          "ellipsis": false,
          "whiteSpace": "normal",
          "align": "start",
@@ -168,7 +168,7 @@
           "weight": 400,
           "family": "Segoe UI"
          },
-         "locale": "Windowless.t.a6e9946f7a",
+         "locale": "Windowless.t.223d2724e4",
          "anchor": "left"
         },
         "growth": "down"
@@ -1415,8 +1415,8 @@
       "align": "normal",
       "children": [
        {
-        "name": "dprev-hint:a6e9946f7a",
-        "id": "dprev-hint:a6e9946f7a",
+        "name": "dprev-hint:223d2724e4",
+        "id": "dprev-hint:223d2724e4",
         "kind": "Label",
         "layout": "text",
         "box": [13, 41, 640, 14.08],
@@ -1429,16 +1429,16 @@
          "text": "PreviewsDlgBodyDprevHintText"
         },
         "text": {
-         "key": "a6e9946f7a",
-         "src": "Drag components anywhere on the preview to reposition them, and click a status below to test its symbol and bleed effect live.",
-         "en": "Drag components anywhere on the preview to reposition them, and click a status below to test its symbol and bleed effect live.",
+         "key": "223d2724e4",
+         "src": "Drag components anywhere on the preview to reposition them, or click a status below to test its symbol and bleed effect live.",
+         "en": "Drag components anywhere on the preview to reposition them, or click a status below to test its symbol and bleed effect live.",
          "sample": false,
          "role": "Small",
          "lineHeight": 14.08,
          "lines": [
-          [13, 40, 609.52, 55]
+          [13, 40, 601.73, 55]
          ],
-         "maxContent": 596.52,
+         "maxContent": 588.73,
          "ellipsis": false,
          "whiteSpace": "normal",
          "align": "start",
@@ -1450,7 +1450,7 @@
           "weight": 400,
           "family": "Segoe UI"
          },
-         "locale": "Windowless.t.a6e9946f7a",
+         "locale": "Windowless.t.223d2724e4",
          "anchor": "left"
         },
         "growth": "down"
@@ -2747,8 +2747,8 @@
       "align": "normal",
       "children": [
        {
-        "name": "dprev-hint:a6e9946f7a",
-        "id": "dprev-hint:a6e9946f7a",
+        "name": "dprev-hint:223d2724e4",
+        "id": "dprev-hint:223d2724e4",
         "kind": "Label",
         "layout": "text",
         "box": [13, 41, 938, 14.08],
@@ -2761,16 +2761,16 @@
          "text": "PreviewsDlgBodyDprevHintText"
         },
         "text": {
-         "key": "a6e9946f7a",
-         "src": "Drag components anywhere on the preview to reposition them, and click a status below to test its symbol and bleed effect live.",
-         "en": "Drag components anywhere on the preview to reposition them, and click a status below to test its symbol and bleed effect live.",
+         "key": "223d2724e4",
+         "src": "Drag components anywhere on the preview to reposition them, or click a status below to test its symbol and bleed effect live.",
+         "en": "Drag components anywhere on the preview to reposition them, or click a status below to test its symbol and bleed effect live.",
          "sample": false,
          "role": "Small",
          "lineHeight": 14.08,
          "lines": [
-          [13, 40, 609.52, 55]
+          [13, 40, 601.73, 55]
          ],
-         "maxContent": 596.52,
+         "maxContent": 588.73,
          "ellipsis": false,
          "whiteSpace": "normal",
          "align": "start",
@@ -2782,7 +2782,7 @@
           "weight": 400,
           "family": "Segoe UI"
          },
-         "locale": "Windowless.t.a6e9946f7a",
+         "locale": "Windowless.t.223d2724e4",
          "anchor": "left"
         },
         "growth": "down"
@@ -4079,8 +4079,8 @@
       "align": "normal",
       "children": [
        {
-        "name": "dprev-hint:a6e9946f7a",
-        "id": "dprev-hint:a6e9946f7a",
+        "name": "dprev-hint:223d2724e4",
+        "id": "dprev-hint:223d2724e4",
         "kind": "Label",
         "layout": "text",
         "box": [13, 41, 384, 28.16],
@@ -4093,17 +4093,17 @@
          "text": "PreviewsDlgBodyDprevHintText"
         },
         "text": {
-         "key": "a6e9946f7a",
-         "src": "Drag components anywhere on the preview to reposition them, and click a status below to test its symbol and bleed effect live.",
-         "en": "Drag components anywhere on the preview to reposition them, and click a status below to test its symbol and bleed effect live.",
+         "key": "223d2724e4",
+         "src": "Drag components anywhere on the preview to reposition them, or click a status below to test its symbol and bleed effect live.",
+         "en": "Drag components anywhere on the preview to reposition them, or click a status below to test its symbol and bleed effect live.",
          "sample": false,
          "role": "Small",
          "lineHeight": 14.08,
          "lines": [
-          [13, 40, 394.28, 55],
+          [13, 40, 386.5, 55],
           [13, 54.08, 225.31, 69.08]
          ],
-         "maxContent": 596.52,
+         "maxContent": 588.73,
          "ellipsis": false,
          "whiteSpace": "normal",
          "align": "start",
@@ -4115,7 +4115,7 @@
           "weight": 400,
           "family": "Segoe UI"
          },
-         "locale": "Windowless.t.a6e9946f7a",
+         "locale": "Windowless.t.223d2724e4",
          "anchor": "left"
         },
         "growth": "down"
@@ -5357,8 +5357,8 @@
       "align": "normal",
       "children": [
        {
-        "name": "dprev-hint:a6e9946f7a",
-        "id": "dprev-hint:a6e9946f7a",
+        "name": "dprev-hint:223d2724e4",
+        "id": "dprev-hint:223d2724e4",
         "kind": "Label",
         "layout": "text",
         "box": [13, 41, 384, 28.16],
@@ -5371,17 +5371,17 @@
          "text": "PreviewsDlgBodyDprevHintText"
         },
         "text": {
-         "key": "a6e9946f7a",
-         "src": "Drag components anywhere on the preview to reposition them, and click a status below to test its symbol and bleed effect live.",
-         "en": "Drag components anywhere on the preview to reposition them, and click a status below to test its symbol and bleed effect live.",
+         "key": "223d2724e4",
+         "src": "Drag components anywhere on the preview to reposition them, or click a status below to test its symbol and bleed effect live.",
+         "en": "Drag components anywhere on the preview to reposition them, or click a status below to test its symbol and bleed effect live.",
          "sample": false,
          "role": "Small",
          "lineHeight": 14.08,
          "lines": [
-          [13, 40, 394.28, 55],
+          [13, 40, 386.5, 55],
           [13, 54.08, 225.31, 69.08]
          ],
-         "maxContent": 596.52,
+         "maxContent": 588.73,
          "ellipsis": false,
          "whiteSpace": "normal",
          "align": "start",
@@ -5393,7 +5393,7 @@
           "weight": 400,
           "family": "Segoe UI"
          },
-         "locale": "Windowless.t.a6e9946f7a",
+         "locale": "Windowless.t.223d2724e4",
          "anchor": "left"
         },
         "growth": "down"
@@ -6659,8 +6659,8 @@
       "align": "normal",
       "children": [
        {
-        "name": "dprev-hint:a6e9946f7a",
-        "id": "dprev-hint:a6e9946f7a",
+        "name": "dprev-hint:223d2724e4",
+        "id": "dprev-hint:223d2724e4",
         "kind": "Label",
         "layout": "text",
         "box": [13, 41, 384, 28.16],
@@ -6673,17 +6673,17 @@
          "text": "PreviewsDlgBodyDprevHintText"
         },
         "text": {
-         "key": "a6e9946f7a",
-         "src": "Drag components anywhere on the preview to reposition them, and click a status below to test its symbol and bleed effect live.",
-         "en": "Drag components anywhere on the preview to reposition them, and click a status below to test its symbol and bleed effect live.",
+         "key": "223d2724e4",
+         "src": "Drag components anywhere on the preview to reposition them, or click a status below to test its symbol and bleed effect live.",
+         "en": "Drag components anywhere on the preview to reposition them, or click a status below to test its symbol and bleed effect live.",
          "sample": false,
          "role": "Small",
          "lineHeight": 14.08,
          "lines": [
-          [13, 40, 394.28, 55],
+          [13, 40, 386.5, 55],
           [13, 54.08, 225.31, 69.08]
          ],
-         "maxContent": 596.52,
+         "maxContent": 588.73,
          "ellipsis": false,
          "whiteSpace": "normal",
          "align": "start",
@@ -6695,7 +6695,7 @@
           "weight": 400,
           "family": "Segoe UI"
          },
-         "locale": "Windowless.t.a6e9946f7a",
+         "locale": "Windowless.t.223d2724e4",
          "anchor": "left"
         },
         "growth": "down"
@@ -7961,8 +7961,8 @@
       "align": "normal",
       "children": [
        {
-        "name": "dprev-hint:a6e9946f7a",
-        "id": "dprev-hint:a6e9946f7a",
+        "name": "dprev-hint:223d2724e4",
+        "id": "dprev-hint:223d2724e4",
         "kind": "Label",
         "layout": "text",
         "box": [13, 41, 384, 28.16],
@@ -7975,17 +7975,17 @@
          "text": "PreviewsDlgBodyDprevHintText"
         },
         "text": {
-         "key": "a6e9946f7a",
-         "src": "Drag components anywhere on the preview to reposition them, and click a status below to test its symbol and bleed effect live.",
-         "en": "Drag components anywhere on the preview to reposition them, and click a status below to test its symbol and bleed effect live.",
+         "key": "223d2724e4",
+         "src": "Drag components anywhere on the preview to reposition them, or click a status below to test its symbol and bleed effect live.",
+         "en": "Drag components anywhere on the preview to reposition them, or click a status below to test its symbol and bleed effect live.",
          "sample": false,
          "role": "Small",
          "lineHeight": 14.08,
          "lines": [
-          [13, 40, 394.28, 55],
+          [13, 40, 386.5, 55],
           [13, 54.08, 225.31, 69.08]
          ],
-         "maxContent": 596.52,
+         "maxContent": 588.73,
          "ellipsis": false,
          "whiteSpace": "normal",
          "align": "start",
@@ -7997,7 +7997,7 @@
           "weight": 400,
           "family": "Segoe UI"
          },
-         "locale": "Windowless.t.a6e9946f7a",
+         "locale": "Windowless.t.223d2724e4",
          "anchor": "left"
         },
         "growth": "down"
@@ -9263,8 +9263,8 @@
       "align": "normal",
       "children": [
        {
-        "name": "dprev-hint:a6e9946f7a",
-        "id": "dprev-hint:a6e9946f7a",
+        "name": "dprev-hint:223d2724e4",
+        "id": "dprev-hint:223d2724e4",
         "kind": "Label",
         "layout": "text",
         "box": [13, 41, 384, 28.16],
@@ -9277,17 +9277,17 @@
          "text": "PreviewsDlgBodyDprevHintText"
         },
         "text": {
-         "key": "a6e9946f7a",
-         "src": "Drag components anywhere on the preview to reposition them, and click a status below to test its symbol and bleed effect live.",
-         "en": "Drag components anywhere on the preview to reposition them, and click a status below to test its symbol and bleed effect live.",
+         "key": "223d2724e4",
+         "src": "Drag components anywhere on the preview to reposition them, or click a status below to test its symbol and bleed effect live.",
+         "en": "Drag components anywhere on the preview to reposition them, or click a status below to test its symbol and bleed effect live.",
          "sample": false,
          "role": "Small",
          "lineHeight": 14.08,
          "lines": [
-          [13, 40, 394.28, 55],
+          [13, 40, 386.5, 55],
           [13, 54.08, 225.31, 69.08]
          ],
-         "maxContent": 596.52,
+         "maxContent": 588.73,
          "ellipsis": false,
          "whiteSpace": "normal",
          "align": "start",
@@ -9299,7 +9299,7 @@
           "weight": 400,
           "family": "Segoe UI"
          },
-         "locale": "Windowless.t.a6e9946f7a",
+         "locale": "Windowless.t.223d2724e4",
          "anchor": "left"
         },
         "growth": "down"

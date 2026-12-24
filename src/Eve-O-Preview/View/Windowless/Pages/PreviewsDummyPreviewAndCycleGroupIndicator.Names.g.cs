@@ -44,6 +44,18 @@ namespace EveOPreview.View.Windowless.Pages
 			/// <summary>CheckBox in excerpt-1</summary>
 			internal const string Ck1 = "ck#1";
 			/// <summary>Slider in excerpt-1</summary>
+			internal const string SlE7bb309bbf = "sl@e7bb309bbf";
+			/// <summary>Button in excerpt-1</summary>
+			internal const string BtnE7bb309bbf = "btn@e7bb309bbf";
+			/// <summary>ColorTile in excerpt-1</summary>
+			internal const string SwE7bb309bbf0 = "sw@e7bb309bbf#0";
+			/// <summary>ColorTile in excerpt-1</summary>
+			internal const string SwE7bb309bbf1 = "sw@e7bb309bbf#1";
+			/// <summary>NumberBox in excerpt-1</summary>
+			internal const string NumE7bb309bbf = "num@e7bb309bbf";
+			/// <summary>CheckBox in excerpt-1</summary>
+			internal const string Ck2 = "ck#2";
+			/// <summary>Slider in excerpt-1</summary>
 			internal const string SlCc5da38f01 = "sl@cc5da38f01";
 			/// <summary>Button in excerpt-1</summary>
 			internal const string BtnCc5da38f01 = "btn@cc5da38f01";
@@ -54,17 +66,11 @@ namespace EveOPreview.View.Windowless.Pages
 			/// <summary>NumberBox in excerpt-1</summary>
 			internal const string NumCc5da38f01 = "num@cc5da38f01";
 			/// <summary>CheckBox in excerpt-1</summary>
-			internal const string Ck2 = "ck#2";
+			internal const string WhCk = "wh-ck";
 			/// <summary>Slider in excerpt-1</summary>
-			internal const string Sl74341e3c27 = "sl@74341e3c27";
+			internal const string SlF076710cda = "sl@f076710cda";
 			/// <summary>Button in excerpt-1</summary>
-			internal const string Btn74341e3c27 = "btn@74341e3c27";
-			/// <summary>ColorTile in excerpt-1</summary>
-			internal const string Sw74341e3c270 = "sw@74341e3c27#0";
-			/// <summary>ColorTile in excerpt-1</summary>
-			internal const string Sw74341e3c271 = "sw@74341e3c27#1";
-			/// <summary>NumberBox in excerpt-1</summary>
-			internal const string Num74341e3c27 = "num@74341e3c27";
+			internal const string BtnF076710cda = "btn@f076710cda";
 			/// <summary>CheckBox in excerpt-1</summary>
 			internal const string Ck3 = "ck#3";
 			/// <summary>Slider in excerpt-1</summary>

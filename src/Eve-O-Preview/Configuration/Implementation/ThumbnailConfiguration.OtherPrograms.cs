@@ -251,12 +251,14 @@ namespace EveOPreview.Configuration.Implementation
 			// 17. PerClientNoLoginSupport: dictionary mapping client to "left out of login screen support".
 			yield return ThumbnailConfiguration.EntryOf(nameof(this.PerClientNoLoginSupport), this.PerClientNoLoginSupport);
 
-			// 18 to 23. The More settings window's own entries: opacity, zoom factor, the label, highlight and DPS meter hides, the refused bleeds
+			// 18 to 24. The More settings window's own entries: opacity, zoom factor, the label, highlight, DPS meter and wormhole class hides, the
+			// refused bleeds
 			yield return ThumbnailConfiguration.EntryOf(nameof(this.PerClientOpacity), this.PerClientOpacity);
 			yield return ThumbnailConfiguration.EntryOf(nameof(this.PerClientZoomFactor), this.PerClientZoomFactor);
 			yield return ThumbnailConfiguration.EntryOf(nameof(this.PerClientHideLabel), this.PerClientHideLabel);
 			yield return ThumbnailConfiguration.EntryOf(nameof(this.PerClientHideHighlight), this.PerClientHideHighlight);
 			yield return ThumbnailConfiguration.EntryOf(nameof(this.PerClientHideDamageMeter), this.PerClientHideDamageMeter);
+			yield return ThumbnailConfiguration.EntryOf(nameof(this.PerClientHideWormholeClass), this.PerClientHideWormholeClass);
 			yield return ThumbnailConfiguration.EntryOf(nameof(this.PerClientRefusedBleeds), this.PerClientRefusedBleeds);
 		}
 
@@ -271,7 +273,7 @@ namespace EveOPreview.Configuration.Implementation
 				(client, apply) => ClientKeyRemove.Remove(map, client, apply));
 		}
 
-		// Every per-client setting (27): the 25 above, then the two a move doesn't take along (no Move), since a move of them
+		// Every per-client setting (28): the 26 above, then the two a move doesn't take along (no Move), since a move of them
 		// would change what "New entry from window..." does: the cycle exclusions, and the login-screen preset, whose entries are
 		// character names without "EVE - " (Keys gives their titles; Has and Remove take a title and compare its name in any
 		// case, as MainFormPresenter.ListedFor does). The Characters page's one table (settings GUI plan 4.1): who is known,

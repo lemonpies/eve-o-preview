@@ -12,7 +12,7 @@ namespace EveOPreview.View
 	{
 		// Everything the two places come from; a label that isn't painted is an empty rectangle
 		private readonly record struct MarkerLayoutKey(PartPlace Place, int Symbols, int LiveSymbols, bool Markers, Size Overlay, int BorderWidth, int SizePercent,
-			Rectangle ClientLabel, Rectangle SystemName, Rectangle OverlayLabel, string Isk, int IskSizePercent, Rectangle Damage);
+			Rectangle ClientLabel, Rectangle SystemName, Rectangle WormholeClass, Rectangle OverlayLabel, string Isk, int IskSizePercent, Rectangle Damage);
 
 		private MarkerLayoutKey? _markerLayoutKey;
 		private (OverlayLayout.IconRowPlan Row, Rectangle Isk, bool LiveFirst) _markerLayout;
@@ -43,6 +43,7 @@ namespace EveOPreview.View
 				this._showBorderWidth, this._markerStyle.SizePercent,
 				ThumbnailOverlay.LabelRectangle(parts.HasFlag(PaintedParts.ClientLabel), this.ClientLabel),
 				ThumbnailOverlay.LabelRectangle(parts.HasFlag(PaintedParts.SystemName), this.SystemNameLabel),
+				ThumbnailOverlay.LabelRectangle(parts.HasFlag(PaintedParts.WormholeClass), this.WormholeClassLabel),
 				ThumbnailOverlay.LabelRectangle(parts.HasFlag(PaintedParts.OverlayLabel), this.OverlayLabel),
 				isk ? this._iskText : string.Empty, isk ? this._iskSizePercent : 0, this.GetDamageTextBox());
 			if (this._markerLayoutKey != key)
@@ -58,7 +59,7 @@ namespace EveOPreview.View
 		private (OverlayLayout.IconRowPlan Row, Rectangle Isk, bool LiveFirst) WorkOutMarkerLayout(MarkerLayoutKey key, bool isk)
 		{
 			List<Rectangle> labels = new List<Rectangle>();
-			foreach (Rectangle label in new[] { key.ClientLabel, key.SystemName, key.OverlayLabel, key.Damage })
+			foreach (Rectangle label in new[] { key.ClientLabel, key.SystemName, key.WormholeClass, key.OverlayLabel, key.Damage })
 			{
 				if (!label.IsEmpty)
 				{

@@ -63,17 +63,22 @@ namespace EveOPreview.Configuration
 			RegisterPreviews("SystemNameLabelOutlineColor", "sw@cc5da38f01#1", d.SystemNameLabelOutlineColor, c => c.SystemNameLabelOutlineColor, (c, v) => c.SystemNameLabelOutlineColor = (Color)v, "ce2e6ecdb4", "cc5da38f01", searchWords: "OverlayTabPage.SystemNameLabelOutlineColorButton");
 			RegisterPreviews("SystemNameLabelOutlineSize", "num@cc5da38f01", d.SystemNameLabelOutlineSize, c => c.SystemNameLabelOutlineSize, (c, v) => c.SystemNameLabelOutlineSize = (int)v, "ca1ce5aebd", "cc5da38f01", searchWords: "OverlayTabPage.SystemNameLabelOutlineSizeNumericEdit");
 			RegisterPreviews("SystemNameLabelFont", "btn@cc5da38f01", d.SystemNameLabelFont, c => c.SystemNameLabelFont, (c, v) => c.SystemNameLabelFont = (Font)v, "b97c4d4cdd", "cc5da38f01", searchWords: "OverlayTabPage.SystemNameLabelFontButton");
-			RegisterPreviews("ClientLabelEnabled", "ck#13", d.ClientLabelEnabled, c => c.ClientLabelEnabled, (c, v) => c.ClientLabelEnabled = (bool)v, "74341e3c27");
-			RegisterPreviews("ClientLabelColor", "sw@74341e3c27#0", d.ClientLabelColor, c => c.ClientLabelColor, (c, v) => c.ClientLabelColor = (Color)v, "1d269b4a87", "74341e3c27");
-			RegisterPreviews("ClientLabelOutlineColor", "sw@74341e3c27#1", d.ClientLabelOutlineColor, c => c.ClientLabelOutlineColor, (c, v) => c.ClientLabelOutlineColor = (Color)v, "ce2e6ecdb4", "74341e3c27");
-			RegisterPreviews("ClientLabelOutlineSize", "num@74341e3c27", d.ClientLabelOutlineSize, c => c.ClientLabelOutlineSize, (c, v) => c.ClientLabelOutlineSize = (int)v, "ca1ce5aebd", "74341e3c27");
-			RegisterPreviews("ClientLabelFont", "btn@74341e3c27", d.ClientLabelFont, c => c.ClientLabelFont, (c, v) => c.ClientLabelFont = (Font)v, "b97c4d4cdd", "74341e3c27");
+			RegisterPreviews("ClientLabelEnabled", "ck#12", d.ClientLabelEnabled, c => c.ClientLabelEnabled, (c, v) => c.ClientLabelEnabled = (bool)v, "e7bb309bbf");
+			RegisterPreviews("ClientLabelColor", "sw@e7bb309bbf#0", d.ClientLabelColor, c => c.ClientLabelColor, (c, v) => c.ClientLabelColor = (Color)v, "1d269b4a87", "e7bb309bbf");
+			RegisterPreviews("ClientLabelOutlineColor", "sw@e7bb309bbf#1", d.ClientLabelOutlineColor, c => c.ClientLabelOutlineColor, (c, v) => c.ClientLabelOutlineColor = (Color)v, "ce2e6ecdb4", "e7bb309bbf");
+			RegisterPreviews("ClientLabelOutlineSize", "num@e7bb309bbf", d.ClientLabelOutlineSize, c => c.ClientLabelOutlineSize, (c, v) => c.ClientLabelOutlineSize = (int)v, "ca1ce5aebd", "e7bb309bbf");
+			RegisterPreviews("ClientLabelFont", "btn@e7bb309bbf", d.ClientLabelFont, c => c.ClientLabelFont, (c, v) => c.ClientLabelFont = (Font)v, "b97c4d4cdd", "e7bb309bbf");
 			// The game log's two doors (Status markers, System name) and the Status markers row's size and log folder (the components' places
 			// are the Dummy preview's: no Position control)
 			RegisterPreviews("GameLogEnabled", "ck#14", d.GameLogEnabled, c => c.GameLogEnabled, (c, v) => c.GameLogEnabled = (bool)v, "f1dc927c9e");
-			RegisterPreviews("GameLogSystemName", "ck#12", d.GameLogSystemName, c => c.GameLogSystemName, (c, v) => c.GameLogSystemName = (bool)v, "cc5da38f01");
+			RegisterPreviews("GameLogSystemName", "ck#13", d.GameLogSystemName, c => c.GameLogSystemName, (c, v) => c.GameLogSystemName = (bool)v, "cc5da38f01");
 			RegisterPreviews("GameLogIconSizePercent", "sl@f1dc927c9e", d.GameLogIconSizePercent, c => c.GameLogIconSizePercent, (c, v) => c.GameLogIconSizePercent = (int)v, "b7152342a2", "f1dc927c9e");
 			RegisterPreviews("GameLogFolder", "btn:c3c9225b03", d.GameLogFolder, c => c.GameLogFolder, (c, v) => c.GameLogFolder = (string)v, "c3c9225b03");
+			// The Wormhole class row under System name (shown while System name is on): its box, and its font, whose size the Size slider sets. No
+			// colour: each class has its own
+			RegisterPreviews("GameLogWormholeClass", "wh-ck", d.GameLogWormholeClass, c => c.GameLogWormholeClass, (c, v) => c.GameLogWormholeClass = (bool)v, "f076710cda",
+				searchWords: "ThumbnailTabPage.GameLogWormholeClassCheckBox");
+			RegisterPreviews("WormholeClassFont", "btn@f076710cda", d.WormholeClassFont, c => c.WormholeClassFont, (c, v) => c.WormholeClassFont = (Font)v, "b97c4d4cdd", "f076710cda");
 			// The DPS meter's row under Status markers: its box, found by its label and by "dps", "damage", "incoming" and "outgoing", and its In
 			// and Out colour tiles, named with the box's label before them
 			RegisterPreviews("GameLogDamageMeterEnabled", "dps-ck", d.GameLogDamageMeterEnabled, c => c.GameLogDamageMeterEnabled, (c, v) => c.GameLogDamageMeterEnabled = (bool)v, "5fc2d242da",
@@ -126,7 +131,7 @@ namespace EveOPreview.Configuration
 				searchWords: "OverlayTabPage.GameLogStatusSymbolPulseCheckBox");
 			RegisterPreviews("GameLogStatusBleedPulse", SettingControls.MarkersTabPrefix + "seg#0", d.GameLogStatusBleedPulse, c => c.GameLogStatusBleedPulse, (c, v) => c.GameLogStatusBleedPulse = (bool)v, "b3cc660b91", "c86797cc6c", searchWords: "OverlayTabPage.GameLogStatusBleedPulseCheckBox");
 			// The Status symbols card's opt-in cap: its box and its number; only the box is searched
-			RegisterPreviews("GameLogLimitSimultaneousSymbols", SettingControls.MarkersTabPrefix + "ck#0", d.GameLogLimitSimultaneousSymbols, c => c.GameLogLimitSimultaneousSymbols, (c, v) => c.GameLogLimitSimultaneousSymbols = (bool)v, "d1853f014e", "7e2c235cab");
+			RegisterPreviews("GameLogLimitSimultaneousSymbols", SettingControls.MarkersTabPrefix + "limit-ck", d.GameLogLimitSimultaneousSymbols, c => c.GameLogLimitSimultaneousSymbols, (c, v) => c.GameLogLimitSimultaneousSymbols = (bool)v, "d1853f014e", "7e2c235cab");
 			RegisterPreviews("GameLogMaxSimultaneousSymbols", SettingControls.MarkersTabPrefix + "num", d.GameLogMaxSimultaneousSymbols, c => c.GameLogMaxSimultaneousSymbols, (c, v) => c.GameLogMaxSimultaneousSymbols = (int)v, "a659a53370", "7e2c235cab", searchable: false);
 		}
 

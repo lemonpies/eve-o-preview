@@ -176,6 +176,27 @@ namespace EveOPreview.Configuration.Implementation
 		[JsonProperty(Order = 2136, NullValueHandling = NullValueHandling.Ignore)]
 		public Color? GameLogDamageOutgoingColor { get; set; }
 
+		// The class of a wormhole system (Tab 1's Wormhole class box, under System name), off until the player turns it on and shown only while
+		// System name is on, its font and where it stands on a preview (null: the bottom middle, ThumbnailLimits.WormholeClassAnchorDefault).
+		// It has no colour setting: each class is drawn in its fixed one (WormholeClasses). Each key is written only off its default
+		[JsonProperty(Order = 2137, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(false)]
+		public bool GameLogWormholeClass { get; set; }
+		[JsonProperty(Order = 2138, NullValueHandling = NullValueHandling.Ignore)]
+		public PartPlace? WormholeClassPlace { get; set; }
+
+		[JsonProperty("WormholeClassFont", Order = 2139, NullValueHandling = NullValueHandling.Ignore)]
+		internal Font WormholeClassFontSaved { get; set; }
+
+		// What the font answers while none is set: made once, as the settings read it at every refresh
+		private Font _defaultWormholeClassFont;
+
+		[JsonIgnore]
+		public Font WormholeClassFont
+		{
+			get => this.WormholeClassFontSaved ?? (this._defaultWormholeClassFont ??= ThumbnailLimits.CreateDefaultFont());
+			set => this.WormholeClassFontSaved = value;
+		}
+
 		// The bleed's own switch a profile from before held (GameLogStatusBleed): read, never written. Off, every Bleed box loads unticked
 		// (ApplyRestrictions), and the profile is written without it
 		[JsonProperty("GameLogStatusBleed")]

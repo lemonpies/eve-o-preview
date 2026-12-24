@@ -32,6 +32,9 @@ namespace EveOPreview.Presenters
 				DamagePlace = ThumbnailConfiguration.PlaceOf(profile.GameLogDamagePlace, ThumbnailLimits.GameLogDamageAnchorDefault),
 				DamageIncomingColor = profile.GameLogDamageIncomingColor ?? ThumbnailLimits.GameLogDamageIncomingColorDefault,
 				DamageOutgoingColor = profile.GameLogDamageOutgoingColor ?? ThumbnailLimits.GameLogDamageOutgoingColorDefault,
+				WormholeClass = profile.GameLogWormholeClass,
+				WormholeClassPlace = ThumbnailConfiguration.PlaceOf(profile.WormholeClassPlace, ThumbnailLimits.WormholeClassAnchorDefault),
+				WormholeClassFont = profile.WormholeClassFont,
 				LimitSymbols = profile.GameLogLimitSimultaneousSymbols,
 				MaxSymbols = profile.GameLogMaxSimultaneousSymbols,
 				Folder = profile.GameLogFolder,
@@ -129,9 +132,10 @@ namespace EveOPreview.Presenters
 		private async void SaveGameLogChoices(GameLogChoices choices)
 		{
 			IThumbnailConfiguration profile = this._configuration;
-			// the three sliders (Status markers Size, Bleed reach, Bleed strength) reach here at every drag step: their save waits for the
-			// drag to rest, the previews still update at once
-			bool dragging = profile.GameLogIconSizePercent != choices.IconSizePercent
+			// the four sliders (Status markers Size, Wormhole class Size, Bleed reach, Bleed strength) reach here at every drag step: their save
+			// waits for the drag to rest, the previews still update at once
+			bool classFontChanged = (choices.WormholeClassFont != null) && !choices.WormholeClassFont.Equals(profile.WormholeClassFont);
+			bool dragging = classFontChanged || profile.GameLogIconSizePercent != choices.IconSizePercent
 				|| profile.GameLogBleedReach != ThumbnailLimits.BleedReachOf(choices.BleedReach)
 				|| profile.GameLogBleedStrength != ThumbnailLimits.BleedStrengthOf(choices.BleedStrength);
 			profile.GameLogEnabled = choices.Enabled;
@@ -143,6 +147,14 @@ namespace EveOPreview.Presenters
 			// a colour picked back to its default is kept as none, so the profile leaves the key out
 			profile.GameLogDamageIncomingColor = ThumbnailLimits.UnlessDefault(choices.DamageIncomingColor, ThumbnailLimits.GameLogDamageIncomingColorDefault);
 			profile.GameLogDamageOutgoingColor = ThumbnailLimits.UnlessDefault(choices.DamageOutgoingColor, ThumbnailLimits.GameLogDamageOutgoingColorDefault);
+			profile.GameLogWormholeClass = choices.WormholeClass;
+			profile.WormholeClassPlace = (choices.WormholeClassPlace == PartPlace.FromAnchor(ThumbnailLimits.WormholeClassAnchorDefault)) ? (PartPlace?)null : choices.WormholeClassPlace;
+			// an unchanged default font stays unset, so the profile leaves the key out
+			if (classFontChanged)
+			{
+				profile.WormholeClassFont = choices.WormholeClassFont;
+			}
+
 			profile.GameLogLimitSimultaneousSymbols = choices.LimitSymbols;
 			profile.GameLogMaxSimultaneousSymbols = choices.MaxSymbols;
 			bool cycleGroupIndicatorWas = profile.CycleGroupIndicatorEnabled;

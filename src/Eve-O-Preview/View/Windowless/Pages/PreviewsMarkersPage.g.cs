@@ -52,7 +52,7 @@ namespace EveOPreview.View.Windowless.Pages
 			this._strengthYSlider = this.Find<SliderElement>("sl@5d10d3f421");
 			this._pulseBleedSegmented = this.Find<SegmentedElement>("seg#0");
 			this._pulseSymbolSegmented = this.Find<SegmentedElement>("seg#1");
-			this._limitSymbolsCheckBox = this.Find<CheckBoxElement>("ck#0");
+			this._limitSymbolsCheckBox = this.Find<CheckBoxElement>("limit-ck");
 			this._maxSymbolsNumberBox = this.Find<NumberBoxElement>("num");
 			this._tabTabStrip.SelectionChanged += (sender, e) => this.Raise(() => this.TabChanged?.Invoke(this._tabTabStrip.SelectedIndex));
 			this._openDummyButton.Clicked += (sender, e) => this.Raise(() => this.OpenDummyClicked?.Invoke());
@@ -92,7 +92,7 @@ namespace EveOPreview.View.Windowless.Pages
 		/// <summary>seg#1 its value changed by the user.</summary>
 		internal Action<int> PulseSymbolChanged { get; set; }
 
-		/// <summary>ck#0 its value changed by the user.</summary>
+		/// <summary>limit-ck its value changed by the user.</summary>
 		internal Action<bool> LimitSymbolsChanged { get; set; }
 
 		/// <summary>num its value changed by the user.</summary>
@@ -133,7 +133,7 @@ namespace EveOPreview.View.Windowless.Pages
 		internal const string AlsoView = "wizard-6";
 
 		/// <summary>The keys that view gives the page's elements, by their own keys (null: it draws no such element).</summary>
-		internal static readonly IReadOnlyDictionary<string, string> AlsoKeys = new Dictionary<string, string>(StringComparer.Ordinal) { { "ck#0", "ck" }, { "tab-dummy", "btn.sm" } };
+		internal static readonly IReadOnlyDictionary<string, string> AlsoKeys = new Dictionary<string, string>(StringComparer.Ordinal) { { "tab-dummy", "btn.sm" } };
 
 		/// <summary>Builds the page on the other record's view that draws its parts again (AlsoView), in the canvas's language.</summary>
 		internal static PreviewsMarkersPage BuildAlso(Canvas canvas, LayoutTexts texts = null)

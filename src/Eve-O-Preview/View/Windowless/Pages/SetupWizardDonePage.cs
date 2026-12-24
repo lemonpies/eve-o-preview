@@ -18,7 +18,7 @@ namespace EveOPreview.View.Windowless.Pages
 		private const string LanguageThemeValue = "sum-v#0";
 		private const string GroupsValue = "sum-v#1";
 		private const string SwitchingValue = "sum-v:d7fa7abdbd";
-		private const string PreviewsValue = "sum-v:11bcea6bb5";
+		private const string PreviewsValue = "sum-v:3c0fdf503f";
 		private const string LoginValue = "sum-v:c3e90d5cc6";
 		private const string IntelValue = "sum-v:7c8536d51a";
 
@@ -40,8 +40,8 @@ namespace EveOPreview.View.Windowless.Pages
 		// Switching's line: minimize on/off by prewarm on/off (d7fa7abdbd and its three twins)
 		private static readonly string[,] SwitchingRows = { { "e2f2b1d91f", "580e5581d8" }, { "9a5bab6fbe", "d7fa7abdbd" } };
 
-		// Previews' line: snap on/off by active client on/off (11bcea6bb5 and its three twins)
-		private static readonly string[,] PreviewsRows = { { "11bcea6bb5", "0cdd68cbdb" }, { "d1e7377572", "c1d1f5f488" } };
+		// Previews' line: snap on/off by active client border on/off (3c0fdf503f and its three twins)
+		private static readonly string[,] PreviewsRows = { { "3c0fdf503f", "057dabcc3f" }, { "cb84a143ad", "a66998f797" } };
 
 		// Login screens' line: keep on/off by tell apart on/off (c3e90d5cc6 and its three twins)
 		private static readonly string[,] LoginRows = { { "c3e90d5cc6", "3ed2a52967" }, { "441248e95e", "7decd6ee7c" } };
