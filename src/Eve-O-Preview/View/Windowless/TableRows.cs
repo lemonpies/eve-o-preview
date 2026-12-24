@@ -291,7 +291,7 @@ namespace EveOPreview.View.Windowless
 				inSection = row.IsBand ? 0 : inSection + 1;
 				string name = this._frame + "~" + row.Key;
 				ElementData copy = TableRows.CopyOf(template.Row, name, columns, y);
-				TableRows.ApplyOwnParts(copy, name, template);
+				this.ApplyOwnParts(copy, name, template);
 				y += template.Row.Box.Height;
 				rows.Add(copy);
 				Made made = this.Make(row, template, copy, parent);
@@ -929,7 +929,7 @@ namespace EveOPreview.View.Windowless
 		private static string Signature(List<ElementData> columns) => string.Join("|", columns.Select(ViewStates.Stem));
 
 		/// <summary>
-		/// A copy of a template row for one runtime row: every node renamed under the row's name (its parts' links too), placed at y, and each cell
+		/// A copy of a template row for one runtime row: every node renamed under the row's name (its parts' links and its texts' runs too), placed at y, and each cell
 		/// across its column of the shown header (a band's one cell across them all; a band of fewer cells than columns, its leading cells on their
 		/// columns and its last cell across the columns left: a folder band's tick and title). Under no header (HeaderColumns: none) every cell
 		/// stays across and the row as wide as the template draws them
@@ -945,12 +945,9 @@ namespace EveOPreview.View.Windowless
 			}
 
 			float dy = y - template.Box.Y;
+			TableRows.NameUnder(copy, name, name);
 			foreach (ElementData node in copy.Descendants())
 			{
-				node.Name = node == copy ? name : name + "/" + node.Name;
-				node.Id = null;
-				node.DrawnBy = node.DrawnBy == null ? null : name + "/" + node.DrawnBy;
-				node.Group = node.Group == null ? null : name + "/" + node.Group;
 				TableRows.Move(node, 0f, dy);
 			}
 
