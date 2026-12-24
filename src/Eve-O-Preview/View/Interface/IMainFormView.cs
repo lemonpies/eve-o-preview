@@ -50,7 +50,6 @@ namespace EveOPreview.View
 		IReadOnlyList<LoginScreenChoice> PromptLoginScreens(string profileName, IReadOnlyList<LoginScreenAccount> accounts);
 
 		bool ShowThumbnailOverlays { get; set; }
-		bool ShowThumbnailFrames { get; set; }
 
 		bool LockThumbnailLocation { get; set; }
 		bool ThumbnailSnapToGrid { get; set; }

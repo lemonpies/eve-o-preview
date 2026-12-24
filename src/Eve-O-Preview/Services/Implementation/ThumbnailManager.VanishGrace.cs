@@ -168,7 +168,6 @@ namespace EveOPreview.Services
 		private void ReapplyViewSettings(IThumbnailView view)
 		{
 			this.ApplyExclusion(view, view.Title, "settings changed while it was out of the list");
-			view.SetFrames(this._configuration.ShowThumbnailFrames);
 			view.SetSizeLimitations(this._configuration.ThumbnailMinimumSize, this._configuration.ThumbnailMaximumSize);
 			view.SetPreventPreviews();
 			view.SetOverlayLabel();

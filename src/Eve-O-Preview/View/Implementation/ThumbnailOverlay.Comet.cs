@@ -5,7 +5,7 @@ using EveOPreview.Configuration;
 
 namespace EveOPreview.View
 {
-	// The active client border's Dual comet style on the preview (DualCometBorder): the overlay is a member of the one shared timer
+	// The active client border's Flow style on the preview (DualCometBorder): the overlay is a member of the one shared timer
 	// (MarkerFadeTimer) only while it shows that border, so a Solid or a Dash border and the other previews run no timer for it
 	public partial class ThumbnailOverlay
 	{

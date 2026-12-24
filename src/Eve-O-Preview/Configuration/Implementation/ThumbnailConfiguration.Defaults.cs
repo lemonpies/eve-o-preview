@@ -116,7 +116,6 @@ namespace EveOPreview.Configuration.Implementation
 			this.CycleGroupIndicatorEnabled = true;
 
 			this.ShowThumbnailOverlays = true;
-			this.ShowThumbnailFrames = false;
 			this.LockThumbnailLocation = false;
 
 			this.ThumbnailSnapToGrid = true;

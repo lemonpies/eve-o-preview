@@ -317,7 +317,7 @@ namespace EveOPreview.View
 			}
 		}
 
-		// Live status marker size, label font/colour/outline, the DPS meter's colours and a Dual comet active client border on an open Dummy
+		// Live status marker size, label font/colour/outline, the DPS meter's colours and a Flow active client border on an open Dummy
 		// preview
 		private void ShowDummyLooks(PreviewsDummyWindow dummy)
 		{

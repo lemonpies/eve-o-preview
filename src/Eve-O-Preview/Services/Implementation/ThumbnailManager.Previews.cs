@@ -336,7 +336,6 @@ namespace EveOPreview.Services
 
 			foreach (KeyValuePair<IntPtr, IThumbnailView> entry in this._thumbnailViews)
 			{
-				entry.Value.SetFrames(this._configuration.ShowThumbnailFrames);
 				entry.Value.SetSizeLimitations(this._configuration.ThumbnailMinimumSize, this._configuration.ThumbnailMaximumSize);
 				ApplyCaptionBar(entry.Value);
 				entry.Value.SetPreventPreviews();
@@ -660,12 +659,6 @@ namespace EveOPreview.Services
 		{
 			// Check if this feature is enabled
 			if (!this._configuration.EnableThumbnailSnap)
-			{
-				return;
-			}
-
-			// Only borderless thumbnails can be docked
-			if (this._configuration.ShowThumbnailFrames)
 			{
 				return;
 			}

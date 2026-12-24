@@ -25,7 +25,7 @@ namespace EveOPreview.View
 			this.ClientSize = new System.Drawing.Size(153, 89);
 			this.ControlBox = false;
 			this.DoubleBuffered = true;
-			this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.SizableToolWindow;
+			this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.None;
 			this.MaximizeBox = false;
 			this.MinimizeBox = false;
 			this.MinimumSize = new System.Drawing.Size(20, 20);

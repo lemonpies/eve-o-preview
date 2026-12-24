@@ -510,8 +510,6 @@ namespace EveOPreview.Configuration.Implementation
 		public bool GameLogStatusBleedPulse { get; set; }
 		[JsonProperty(Order = 2022)]
 		public bool ShowThumbnailOverlays { get; set; }
-		[JsonProperty(Order = 2007)]
-		public bool ShowThumbnailFrames { get; set; }
 		[JsonProperty(Order = 2013)]
 		public bool LockThumbnailLocation { get; set; }
 		[JsonProperty(Order = 2015)]

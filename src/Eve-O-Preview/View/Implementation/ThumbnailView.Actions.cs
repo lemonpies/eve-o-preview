@@ -176,34 +176,19 @@ namespace EveOPreview.View
 				// of the previews are new ones next refresh (a call from each window is the same as one)
 				this._thumbnailManager?.RequestFullRefresh();
 			}
-			if (this._config?.LockThumbnailLocation == true)
+			if ((m.Msg == InteropConstants.WM_SYSCOMMAND) && this.IsSysCommandRefused(m.WParam))
 			{
-				if (m.Msg == InteropConstants.WM_SYSCOMMAND)
-				{
-					if (this.IsSysCommandRefused(m.WParam))
-					{
-						return;
-					}
-				}
-				else if (m.Msg == 0x0084) // WM_NCHITTEST
-				{
-					base.WndProc(ref m);
-					m.Result = (IntPtr)this.LockedHitTest(m.Result.ToInt32());
-					return;
-				}
+				return;
 			}
 			base.WndProc(ref m);
 		}
 
 		private const int SC_SIZE = 0xF000;
 		private const int SC_MOVE = 0xF010;
-		private const int HT_CAPTION = 2;
-		private const int HT_LEFT = 10;
-		private const int HT_BOTTOMRIGHT = 17;
-		private const int HT_BORDER = 18;
 
-		// Lock preview positions: the window menu's Size and Move, and a drag of the title bar (SC_MOVE with the caption hit
-		// in the low bits), would resize or move the preview, which the lock holds in place. WndProc drops them
+		// Lock preview positions: a Size or Move command (its low bits can hold a hit-test code) would resize or move the preview,
+		// which the lock holds in place. WndProc drops them. A preview has no frame that sends one, but another program's window
+		// tool can
 		internal bool IsSysCommandRefused(IntPtr wParam)
 		{
 			if (this._config?.LockThumbnailLocation != true)
@@ -213,24 +198,6 @@ namespace EveOPreview.View
 
 			int command = (int)(wParam.ToInt64() & 0xFFF0);
 			return (command == ThumbnailView.SC_SIZE) || (command == ThumbnailView.SC_MOVE);
-		}
-
-		// Lock preview positions: the frame's edges and corners (HTLEFT..HTBOTTOMRIGHT) and the title bar (HTCAPTION) hit as
-		// the plain border, so no drag starts there and the pointer keeps its shape. Everything else hits as it does: the
-		// picture still takes the click that brings the client to the front
-		internal int LockedHitTest(int hit)
-		{
-			if (this._config?.LockThumbnailLocation != true)
-			{
-				return hit;
-			}
-
-			if (((hit >= ThumbnailView.HT_LEFT) && (hit <= ThumbnailView.HT_BOTTOMRIGHT)) || (hit == ThumbnailView.HT_CAPTION))
-			{
-				return ThumbnailView.HT_BORDER;
-			}
-
-			return hit;
 		}
 
 		// A preview is sized in physical pixels (ThumbnailSize, the saved sizes, the DWM destination): a move onto a monitor of
@@ -244,7 +211,7 @@ namespace EveOPreview.View
 
 		private const int WM_ENTERSIZEMOVE = 0x0231;
 		private const int WM_EXITSIZEMOVE = 0x0232;
-		// The player drags the preview's frame (or moves it from its window menu): Windows' move loop runs
+		// Windows' own move or size loop runs: a Move or Size command came in (IsSysCommandRefused says from where)
 		private bool _isInSizeMove;
 		// The release's grid snap, a move the player's drag asked for, runs
 		private bool _isPlayerSnap;
@@ -281,7 +248,7 @@ namespace EveOPreview.View
 				return;
 			}
 
-			// Only a move the player makes is saved: a right-button drag, its release's grid snap, or a drag of the frame. A move
+			// Only a move the player makes is saved: a right-button drag, its release's grid snap, or Windows' move loop. A move
 			// Windows makes (a monitor gone, a DPI change) is not, so the preview goes back to its saved place when the monitor
 			// comes back ("The clamped position is not saved back"); EVE-O's own moves run with the manager's view events off,
 			// and the undo of the hover zoom at a press needs no save
@@ -301,7 +268,7 @@ namespace EveOPreview.View
 			this._isSizeChanged = true;
 
 			// A zoomed preview's size is the hover's own, never the player's: not saved. The thumbnail follows it at once: a window
-			// made smaller (its frame dragged, the zoom's end) would else show only part of the client until the next refresh
+			// made smaller (Windows' size loop, the zoom's end) would else show only part of the client until the next refresh
 			if (this._isZoomed)
 			{
 				this.FollowWindowSize();
@@ -313,9 +280,9 @@ namespace EveOPreview.View
 				return;
 			}
 
-			// Only a size the player gives is told to the manager, which sets every preview to it and saves it: a drag of the
-			// frame (Windows' size loop) or a left + right button drag. A size change Windows or the form's own life cycle makes
-			// (a frame toggle, a size limit, a new window) is no resize by the player, as in Move_Handler. The frame drag's end
+			// Only a size the player gives is told to the manager, which sets every preview to it and saves it: a left +
+			// right button drag or Windows' size loop. A size change Windows or the form's own life cycle makes
+			// (a size limit, a new window) is no resize by the player, as in Move_Handler. The size loop's end
 			// (ResizeEnd) is raised by WinForms from WM_EXITSIZEMOVE, which WndProc has already handled by then, so
 			// _isInSizeMove is clear there: ResizeEnd_Handler needs no check, as the loop's own message is its cause
 			if (!this._isCustomMouseModeActive && !this._isInSizeMove)

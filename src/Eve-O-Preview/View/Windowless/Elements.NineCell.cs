@@ -102,7 +102,7 @@ namespace EveOPreview.View.Windowless
 		public (BleedLook Look, bool Pulse, double Level)? Bleed { get; set; }
 
 		/// <summary>
-		/// The active client border's Dual comet style in place of the canvas's drawn border, as a preview shows it (DualCometBorder): its colour,
+		/// The active client border's Flow style in place of the canvas's drawn border, as a preview shows it (DualCometBorder): its colour,
 		/// its thickness (px at 100 %) and how far round the comets are; null for the drawn border
 		/// </summary>
 		public (Color Colour, int Thickness, double Lap)? Comets { get; set; }

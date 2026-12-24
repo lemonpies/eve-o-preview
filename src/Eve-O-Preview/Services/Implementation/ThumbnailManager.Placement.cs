@@ -4,7 +4,6 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
-using System.Windows.Forms;
 
 namespace EveOPreview.Services
 {
@@ -127,18 +126,17 @@ namespace EveOPreview.Services
 		// a login screen's preview holds
 		private Point? FindPreviewSpot(IThumbnailView view, Size size, ICollection<IThumbnailView> leftOut)
 		{
-			Size frame = this.PreviewFrameSize();
 			List<Rectangle> taken = new List<Rectangle>();
 			List<Rectangle> placed = new List<Rectangle>();
-			this.CollectOtherPreviews(view, leftOut, frame, taken, placed, null);
+			this.CollectOtherPreviews(view, leftOut, taken, placed, null);
 
 			if (!this._configuration.HideLoginClientThumbnail)
 			{
 				Size loginSize = this.LoginPreviewSize();
 				Point loginPlace = this.GetClampedThumbnailLocation(this._configuration.LoginThumbnailLocation, loginSize);
-				taken.Add(new Rectangle(loginPlace, loginSize + frame));
+				taken.Add(new Rectangle(loginPlace, loginSize));
 				// Where each stands is taken already; its spot too, where a hovered one goes back to from its zoom
-				taken.AddRange(this.HeldLoginSpots(view, loginSize + frame));
+				taken.AddRange(this.HeldLoginSpots(view, loginSize));
 			}
 
 			List<(Rectangle Bounds, Rectangle WorkArea)> monitors = this._windowManager.GetAllMonitorBounds()
@@ -152,7 +150,7 @@ namespace EveOPreview.Services
 			// The grid of the monitor's top-left, as a dropped preview snaps to it
 			Point gridOrigin = PreviewMoveAll.GridOrigin(workArea, monitors.Select(monitor => monitor.Bounds).ToList());
 
-			return PreviewPlacement.FindSpot(size + frame, placed, taken, workArea, ThumbnailManager.PREVIEW_PLACEMENT_GAP, grid, gridOrigin);
+			return PreviewPlacement.FindSpot(size, placed, taken, workArea, ThumbnailManager.PREVIEW_PLACEMENT_GAP, grid, gridOrigin);
 		}
 
 		// Where the other previews stand (shown or hidden, one of a window in its vanish grace included), but view and those in
@@ -162,7 +160,7 @@ namespace EveOPreview.Services
 		// setting was off, and stays there, hidden) counts as standing on the login spot, where the hidden ones go
 		// (TakeLoginSpot): new previews keep clear of that one rectangle, as before, not of a strip of spots nobody sees, and
 		// their places are saved where they went before
-		private void CollectOtherPreviews(IThumbnailView view, ICollection<IThumbnailView> leftOut, Size frame, List<Rectangle> taken, List<Rectangle> placed, List<Rectangle> strip)
+		private void CollectOtherPreviews(IThumbnailView view, ICollection<IThumbnailView> leftOut, List<Rectangle> taken, List<Rectangle> placed, List<Rectangle> strip)
 		{
 			Point? hiddenLoginSpot = null;
 			if (this._configuration.HideLoginClientThumbnail)
@@ -177,10 +175,10 @@ namespace EveOPreview.Services
 					continue;
 				}
 
-				Rectangle rect = new Rectangle(other.ThumbnailLocation, other.ThumbnailSize + frame);
+				Rectangle rect = new Rectangle(other.ThumbnailLocation, other.ThumbnailSize);
 				if (hiddenLoginSpot.HasValue && (other.Title == ThumbnailManager.DEFAULT_CLIENT_TITLE) && this._loginSpots.ContainsKey(other.Id))
 				{
-					rect = new Rectangle(hiddenLoginSpot.Value, other.ThumbnailSize + frame);
+					rect = new Rectangle(hiddenLoginSpot.Value, other.ThumbnailSize);
 				}
 				bool hovered = other.Id == this._hoveredThumbnail;
 				if ((strip != null) && (hovered || (other.Title == ThumbnailManager.DEFAULT_CLIENT_TITLE)))
@@ -201,7 +199,7 @@ namespace EveOPreview.Services
 					Point? afterHover = hovered ? this.PlaceAfterHover(other) : null;
 					if (afterHover.HasValue)
 					{
-						rect = new Rectangle(afterHover.Value, this._configuration.GetThumbnailSize(other.Title, this._configuration.ThumbnailSize) + frame);
+						rect = new Rectangle(afterHover.Value, this._configuration.GetThumbnailSize(other.Title, this._configuration.ThumbnailSize));
 						taken.Add(rect);
 					}
 					placed?.Add(rect);
@@ -225,7 +223,6 @@ namespace EveOPreview.Services
 		// of hidden ones would keep new previews off spots nobody sees (review, finding 1)
 		private Point TakeLoginSpot(IThumbnailView view)
 		{
-			Size frame = this.PreviewFrameSize();
 			Size size = this.LoginPreviewSize();
 			Point start = this.GetClampedThumbnailLocation(this._configuration.LoginThumbnailLocation, size);
 
@@ -235,12 +232,12 @@ namespace EveOPreview.Services
 				return start;
 			}
 
-			List<Rectangle> strip = this.HeldLoginSpots(view, size + frame);
+			List<Rectangle> strip = this.HeldLoginSpots(view, size);
 			List<Rectangle> others = new List<Rectangle>();
-			this.CollectOtherPreviews(view, null, frame, others, null, strip);
+			this.CollectOtherPreviews(view, null, others, null, strip);
 
 			Rectangle workArea = this._windowManager.GetNearestWorkArea(new Rectangle(start, size));
-			Point spot = PreviewPlacement.FindStripSpot(size + frame, start, strip, others, workArea, ThumbnailManager.PREVIEW_PLACEMENT_GAP);
+			Point spot = PreviewPlacement.FindStripSpot(size, start, strip, others, workArea, ThumbnailManager.PREVIEW_PLACEMENT_GAP);
 			this._loginSpots[view.Id] = spot;
 			return spot;
 		}
@@ -287,19 +284,6 @@ namespace EveOPreview.Services
 		private Size LoginPreviewSize()
 		{
 			return this._configuration.GetThumbnailSize(ThumbnailManager.DEFAULT_CLIENT_TITLE, this._configuration.ThumbnailSize);
-		}
-
-		// With frames on, a preview's window is larger than its picture (ThumbnailSize is its client area, its place the
-		// window's top left): the sizing border on each side and the tool window's caption on top
-		private Size PreviewFrameSize()
-		{
-			if (!this._configuration.ShowThumbnailFrames)
-			{
-				return Size.Empty;
-			}
-
-			return new Size(2 * SystemInformation.HorizontalResizeBorderThickness,
-				SystemInformation.ToolWindowCaptionHeight + (2 * SystemInformation.VerticalResizeBorderThickness));
 		}
 
 		// Where the refresh puts the hovered preview once none is hovered (RefreshThumbnails): its place in the clamp cache

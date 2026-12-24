@@ -40,8 +40,6 @@ namespace EveOPreview.View.Windowless.Pages
 
 		private readonly ButtonElement _chooseFileButton;
 
-		private readonly CheckBoxElement _showFramesCheckBox;
-
 		private readonly CheckBoxElement _alwaysOnTopCheckBox;
 
 		private readonly CheckBoxElement _hideActiveCheckBox;
@@ -153,33 +151,32 @@ namespace EveOPreview.View.Windowless.Pages
 			this._overwritePreviewsCheckBox = this.Find<CheckBoxElement>("ck#0");
 			this._overwriteColorColorTile = this.Find<ColorTileElement>("sw");
 			this._chooseFileButton = this.Find<ButtonElement>("btn.sm:c3b69e661e");
-			this._showFramesCheckBox = this.Find<CheckBoxElement>("ck#1");
-			this._alwaysOnTopCheckBox = this.Find<CheckBoxElement>("ck#2");
-			this._hideActiveCheckBox = this.Find<CheckBoxElement>("ck#3");
-			this._hideInactiveCheckBox = this.Find<CheckBoxElement>("ck#4");
-			this._uniqueLayoutCheckBox = this.Find<CheckBoxElement>("ck#5");
-			this._trackLocationsCheckBox = this.Find<CheckBoxElement>("ck#6");
-			this._lockPositionsCheckBox = this.Find<CheckBoxElement>("ck#7");
-			this._snapToPreviewsCheckBox = this.Find<CheckBoxElement>("ck#8");
-			this._snapToGridCheckBox = this.Find<CheckBoxElement>("ck#9");
-			this._zoomEnabledCheckBox = this.Find<CheckBoxElement>("ck#10");
+			this._alwaysOnTopCheckBox = this.Find<CheckBoxElement>("ck#1");
+			this._hideActiveCheckBox = this.Find<CheckBoxElement>("ck#2");
+			this._hideInactiveCheckBox = this.Find<CheckBoxElement>("ck#3");
+			this._uniqueLayoutCheckBox = this.Find<CheckBoxElement>("ck#4");
+			this._trackLocationsCheckBox = this.Find<CheckBoxElement>("ck#5");
+			this._lockPositionsCheckBox = this.Find<CheckBoxElement>("ck#6");
+			this._snapToPreviewsCheckBox = this.Find<CheckBoxElement>("ck#7");
+			this._snapToGridCheckBox = this.Find<CheckBoxElement>("ck#8");
+			this._zoomEnabledCheckBox = this.Find<CheckBoxElement>("ck#9");
 			this._zoomFactorDropDown = this.Find<DropDownElement>("cmb#0");
 			this._zoomDirectionDropDown = this.Find<DropDownElement>("cmb#1");
 			this._otherSettingsButton = this.Find<ButtonElement>("btn.sm:2196381f16");
 			this._mouseActionsOnPreviewsButton = this.Find<ButtonElement>("btn.sm:d20dd6b6da");
-			this._characterNameCheckBox = this.Find<CheckBoxElement>("ck#11");
+			this._characterNameCheckBox = this.Find<CheckBoxElement>("ck#10");
 			this._nameSizeSlider = this.Find<SliderElement>("sl@c0a090d1b6");
 			this._nameFontButton = this.Find<ButtonElement>("btn@c0a090d1b6");
 			this._nameFontColorColorTile = this.Find<ColorTileElement>("sw@c0a090d1b6#0");
 			this._nameEdgeColorColorTile = this.Find<ColorTileElement>("sw@c0a090d1b6#1");
 			this._nameEdgeNumberBox = this.Find<NumberBoxElement>("num@c0a090d1b6");
-			this._labelCheckBox = this.Find<CheckBoxElement>("ck#12");
+			this._labelCheckBox = this.Find<CheckBoxElement>("ck#11");
 			this._labelSizeSlider = this.Find<SliderElement>("sl@e7bb309bbf");
 			this._labelFontButton = this.Find<ButtonElement>("btn@e7bb309bbf");
 			this._labelFontColorColorTile = this.Find<ColorTileElement>("sw@e7bb309bbf#0");
 			this._labelEdgeColorColorTile = this.Find<ColorTileElement>("sw@e7bb309bbf#1");
 			this._labelEdgeNumberBox = this.Find<NumberBoxElement>("num@e7bb309bbf");
-			this._systemNameCheckBox = this.Find<CheckBoxElement>("ck#13");
+			this._systemNameCheckBox = this.Find<CheckBoxElement>("ck#12");
 			this._systemSizeSlider = this.Find<SliderElement>("sl@cc5da38f01");
 			this._systemFontButton = this.Find<ButtonElement>("btn@cc5da38f01");
 			this._systemFontColorColorTile = this.Find<ColorTileElement>("sw@cc5da38f01#0");
@@ -188,7 +185,7 @@ namespace EveOPreview.View.Windowless.Pages
 			this._wormholeClassCheckBox = this.Find<CheckBoxElement>("wh-ck");
 			this._wormholeSizeSlider = this.Find<SliderElement>("sl@f076710cda");
 			this._wormholeFontButton = this.Find<ButtonElement>("btn@f076710cda");
-			this._statusMarkersCheckBox = this.Find<CheckBoxElement>("ck#14");
+			this._statusMarkersCheckBox = this.Find<CheckBoxElement>("ck#13");
 			this._markersSizeSlider = this.Find<SliderElement>("sl@f1dc927c9e");
 			this._customLogFolderButton = this.Find<ButtonElement>("btn:c3c9225b03");
 			this._damageMeterCheckBox = this.Find<CheckBoxElement>("dps-ck");
@@ -209,7 +206,6 @@ namespace EveOPreview.View.Windowless.Pages
 			this._overwritePreviewsCheckBox.CheckedChanged += (sender, e) => this.Raise(() => this.OverwritePreviewsChanged?.Invoke(this._overwritePreviewsCheckBox.Checked));
 			this._overwriteColorColorTile.Clicked += (sender, e) => this.Raise(() => this.OverwriteColorClicked?.Invoke());
 			this._chooseFileButton.Clicked += (sender, e) => this.Raise(() => this.ChooseFileClicked?.Invoke());
-			this._showFramesCheckBox.CheckedChanged += (sender, e) => this.Raise(() => this.ShowFramesChanged?.Invoke(this._showFramesCheckBox.Checked));
 			this._alwaysOnTopCheckBox.CheckedChanged += (sender, e) => this.Raise(() => this.AlwaysOnTopChanged?.Invoke(this._alwaysOnTopCheckBox.Checked));
 			this._hideActiveCheckBox.CheckedChanged += (sender, e) => this.Raise(() => this.HideActiveChanged?.Invoke(this._hideActiveCheckBox.Checked));
 			this._hideInactiveCheckBox.CheckedChanged += (sender, e) => this.Raise(() => this.HideInactiveChanged?.Invoke(this._hideInactiveCheckBox.Checked));
@@ -300,33 +296,30 @@ namespace EveOPreview.View.Windowless.Pages
 		internal Action ChooseFileClicked { get; set; }
 
 		/// <summary>ck#1 its value changed by the user.</summary>
-		internal Action<bool> ShowFramesChanged { get; set; }
-
-		/// <summary>ck#2 its value changed by the user.</summary>
 		internal Action<bool> AlwaysOnTopChanged { get; set; }
 
-		/// <summary>ck#3 its value changed by the user.</summary>
+		/// <summary>ck#2 its value changed by the user.</summary>
 		internal Action<bool> HideActiveChanged { get; set; }
 
-		/// <summary>ck#4 its value changed by the user.</summary>
+		/// <summary>ck#3 its value changed by the user.</summary>
 		internal Action<bool> HideInactiveChanged { get; set; }
 
-		/// <summary>ck#5 its value changed by the user.</summary>
+		/// <summary>ck#4 its value changed by the user.</summary>
 		internal Action<bool> UniqueLayoutChanged { get; set; }
 
-		/// <summary>ck#6 its value changed by the user.</summary>
+		/// <summary>ck#5 its value changed by the user.</summary>
 		internal Action<bool> TrackLocationsChanged { get; set; }
 
-		/// <summary>ck#7 its value changed by the user.</summary>
+		/// <summary>ck#6 its value changed by the user.</summary>
 		internal Action<bool> LockPositionsChanged { get; set; }
 
-		/// <summary>ck#8 its value changed by the user.</summary>
+		/// <summary>ck#7 its value changed by the user.</summary>
 		internal Action<bool> SnapToPreviewsChanged { get; set; }
 
-		/// <summary>ck#9 its value changed by the user.</summary>
+		/// <summary>ck#8 its value changed by the user.</summary>
 		internal Action<bool> SnapToGridChanged { get; set; }
 
-		/// <summary>ck#10 its value changed by the user.</summary>
+		/// <summary>ck#9 its value changed by the user.</summary>
 		internal Action<bool> ZoomEnabledChanged { get; set; }
 
 		/// <summary>cmb#0 its value changed by the user.</summary>
@@ -341,7 +334,7 @@ namespace EveOPreview.View.Windowless.Pages
 		/// <summary>btn.sm:d20dd6b6da clicked.</summary>
 		internal Action MouseActionsOnPreviewsClicked { get; set; }
 
-		/// <summary>ck#11 its value changed by the user.</summary>
+		/// <summary>ck#10 its value changed by the user.</summary>
 		internal Action<bool> CharacterNameChanged { get; set; }
 
 		/// <summary>sl@c0a090d1b6 its value changed by the user.</summary>
@@ -359,7 +352,7 @@ namespace EveOPreview.View.Windowless.Pages
 		/// <summary>num@c0a090d1b6 its value changed by the user.</summary>
 		internal Action<decimal> NameEdgeChanged { get; set; }
 
-		/// <summary>ck#12 its value changed by the user.</summary>
+		/// <summary>ck#11 its value changed by the user.</summary>
 		internal Action<bool> LabelChanged { get; set; }
 
 		/// <summary>sl@e7bb309bbf its value changed by the user.</summary>
@@ -377,7 +370,7 @@ namespace EveOPreview.View.Windowless.Pages
 		/// <summary>num@e7bb309bbf its value changed by the user.</summary>
 		internal Action<decimal> LabelEdgeChanged { get; set; }
 
-		/// <summary>ck#13 its value changed by the user.</summary>
+		/// <summary>ck#12 its value changed by the user.</summary>
 		internal Action<bool> SystemNameChanged { get; set; }
 
 		/// <summary>sl@cc5da38f01 its value changed by the user.</summary>
@@ -404,7 +397,7 @@ namespace EveOPreview.View.Windowless.Pages
 		/// <summary>btn@f076710cda clicked.</summary>
 		internal Action WormholeFontClicked { get; set; }
 
-		/// <summary>ck#14 its value changed by the user.</summary>
+		/// <summary>ck#13 its value changed by the user.</summary>
 		internal Action<bool> StatusMarkersChanged { get; set; }
 
 		/// <summary>sl@f1dc927c9e its value changed by the user.</summary>
@@ -469,7 +462,7 @@ namespace EveOPreview.View.Windowless.Pages
 		internal const string AlsoView = "wizard-5";
 
 		/// <summary>The keys that view gives the page's elements, by their own keys (null: it draws no such element).</summary>
-		internal static readonly IReadOnlyDictionary<string, string> AlsoKeys = new Dictionary<string, string>(StringComparer.Ordinal) { { "btn:c3c9225b03", "btn:434becc778" }, { "ck#0", "ck.nw#0" }, { "ck#1", "ck.nw#1" }, { "ck#10", "ck.nw#10" }, { "ck#11", "ck.nw#11" }, { "ck#12", "ck.nw#12" }, { "ck#13", "ck.nw#13" }, { "ck#14", "ck.nw#14" }, { "ck#2", "ck.nw#2" }, { "ck#3", "ck.nw#3" }, { "ck#4", "ck.nw#4" }, { "ck#5", "ck.nw#5" }, { "ck#6", "ck.nw#6" }, { "ck#7", "ck.nw#7" }, { "ck#8", "ck.nw#8" }, { "ck#9", "ck.nw#9" }, { "tab-dummy", "btn.sm" } };
+		internal static readonly IReadOnlyDictionary<string, string> AlsoKeys = new Dictionary<string, string>(StringComparer.Ordinal) { { "btn:c3c9225b03", "btn:434becc778" }, { "ck#0", "ck.nw#0" }, { "ck#1", "ck.nw#1" }, { "ck#10", "ck.nw#10" }, { "ck#11", "ck.nw#11" }, { "ck#12", "ck.nw#12" }, { "ck#13", "ck.nw#13" }, { "ck#2", "ck.nw#2" }, { "ck#3", "ck.nw#3" }, { "ck#4", "ck.nw#4" }, { "ck#5", "ck.nw#5" }, { "ck#6", "ck.nw#6" }, { "ck#7", "ck.nw#7" }, { "ck#8", "ck.nw#8" }, { "ck#9", "ck.nw#9" }, { "tab-dummy", "btn.sm" } };
 
 		/// <summary>Builds the page on the other record's view that draws its parts again (AlsoView), in the canvas's language.</summary>
 		internal static PreviewsPage BuildAlso(Canvas canvas, LayoutTexts texts = null)
