@@ -659,18 +659,12 @@ namespace EveOPreview.View.Windowless
 			}
 
 			RectangleF box = this.Align == TextAlign.Left ? this.Bounds : this.AlignedBox(MockupText.Width(this.Text, context.Font(this.Font)) / context.Scale);
-			if (this.Align != TextAlign.Left && box != this.Bounds)
-			{
-				// A text that fits stands in a box of exactly its width, whose left edge the paint rounds to a device px: at some scales that left
-				// the cut a fraction of a px short of the text, and a count that fits showed as "2…". A logical px of room past it, so only a text
-				// wider than its box is cut
-				box.Width += 1f;
-			}
-
 			Ink color = this.StateInk();
 			// In a dragged row: the ghost's or the lifted row's text (ListRowElement.DragTextOf)
 			color = over ?? ListRowElement.DragTextOf(this, this.Color) ?? color;
-			context.Text(this.Text, this.Font, color, box, this.UserData, this.LineFactor);
+			// Cut only where it doesn't fit (IsCut): the paint rounds the box's left edge to a device px, which left a text exactly as wide as its
+			// box a fraction of a px short of room, and a rank or a count that fits showed as "1…"
+			context.Text(this.Text, this.Font, color, box, this.IsCut, this.LineFactor);
 		}
 
 		/// <summary>

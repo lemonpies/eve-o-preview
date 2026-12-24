@@ -291,8 +291,8 @@ namespace EveOPreview.View.Windowless.Pages
 		private TemplateRowElement MakeRow(int index)
 		{
 			StatusEntry entry = this._entries[index];
-			ElementData drawn = PreviewsMarkersPage.DrawnRow(this.View, entry.NameRow) ?? PreviewsMarkersPage.DrawnRow(PreviewsMarkersPage.Data.View(PreviewsMarkersPage.AllRowsView), entry.NameRow);
-			RowTemplate template = RowTemplate.OfRow(drawn);
+			string rank = (index + 1).ToString(CultureInfo.CurrentCulture);
+			RowTemplate template = RowTemplate.OfRow(this.RowAt(entry.NameRow, rank));
 			string name = this.Row(entry.NameRow);
 			// the Cycle group indicator's mark is no game log marker: its row stays live while Status markers is off, for its Symbol box alone
 			bool live = this._markersOn || (entry.NameRow == PreviewsMarkersPage.CycleRow);
@@ -301,9 +301,8 @@ namespace EveOPreview.View.Windowless.Pages
 				Alternate = index % 2 == 1,
 				Draggable = this._markersOn,
 				Enabled = live,
-				OwnViewRowWidth = PreviewsMarkersPage.RowWidthIn(this.View),
 			};
-			row.SetText("c-rk/span", (index + 1).ToString(CultureInfo.CurrentCulture));
+			row.SetText("c-rk/span", rank);
 			PreviewsMarkersPage.NameUndrawn(row, template, entry.NameRow, name);
 			CheckBoxElement symbol = row.Part("c-sy/ck") as CheckBoxElement;
 			CheckBoxElement bleed = row.Part("c-bl/ck") as CheckBoxElement;
@@ -345,23 +344,12 @@ namespace EveOPreview.View.Windowless.Pages
 			return row;
 		}
 
-		// The width a view draws its status rows at, or null where it draws none: a row taken from the stand-in grows its texts from this, so
-		// a name is not narrowed by the stand-in's wider rows
-		private static float? RowWidthIn(ViewData view)
-		{
-			ElementData list = view.Elements.FirstOrDefault(e => e.Key == PreviewsMarkersPage.ListKey);
-			ElementData row = list?.Descendants().FirstOrDefault(d => d.Kind == nameof(ElementKind.ListRow));
-			return row?.Box.Width;
-		}
-
 		// The drawn row of a status in a view (its name's text key), a status no drawing draws in the copy of the drawn row it is shown in
 		// (UndrawnRow), or null where the view draws none
 		private static ElementData DrawnRow(ViewData view, string nameRow)
 		{
-			ElementData list = view.Elements.FirstOrDefault(e => e.Key == PreviewsMarkersPage.ListKey);
-			ElementData row = list?.Descendants().FirstOrDefault(d => d.Kind == nameof(ElementKind.ListRow)
-				&& d.Descendants().Any(p => p.Text != null && p.Text.Key == nameRow)) ?? PreviewsMarkersPage.UndrawnRow(view, nameRow);
-			return (row != null) && (nameRow == PreviewsMarkersPage.CycleRow) ? PreviewsMarkersPage.NumberedRank(row) : row;
+			return PreviewsMarkersPage.RowsOf(view).FirstOrDefault(row => row.Descendants().Any(p => p.Text != null && p.Text.Key == nameRow))
+				?? PreviewsMarkersPage.UndrawnRow(view, nameRow);
 		}
 
 		// Whether a drawn row's box in a column (c-sy, c-bl) is drawn ticked

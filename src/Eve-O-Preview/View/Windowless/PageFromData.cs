@@ -446,7 +446,9 @@ namespace EveOPreview.View.Windowless
 						BoxRadius = data.Radius?[0] ?? 0f,
 						BoxDashed = data.BorderStyle == "dashed",
 						Outline = PageFromData.TokenOf(data, "outline"),
-						ClipsChips = data.Clip,
+						// Only a label with a text of its own has inline chips to cut to its line: a cell that holds parts alone (02's .c-nm, its
+						// symbol tile at the row's right) never clips them, in a row wider than drawn they stand past its drawn box
+						ClipsChips = data.Clip && data.Text != null,
 						Wrap = data.Text?.Reflows == true,
 						Strike = data.Text?.Strike == true,
 						Italic = data.Text?.Italic == true,
