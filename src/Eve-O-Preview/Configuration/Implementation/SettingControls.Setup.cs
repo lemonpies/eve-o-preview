@@ -22,10 +22,10 @@ namespace EveOPreview.Configuration
 				labelLocaleKey: "Windowless.t.a4bde3cfa1", searchWordsKey: "GeneralTabPage.MinimizeToTrayCheckBox"));
 			Register(new SettingControlEntry("CheckForUpdates", "ck#1", SettingControls.SetupPageName, SettingLevel.Normal, true, c => true, (c, v) => { },
 				labelLocaleKey: "Windowless.t.e63ff81526", searchWordsKey: "GeneralTabPage.CheckForUpdatesCheckBox"));
-			Register(new SettingControlEntry("CaptionOnClientsStyle", "cmb@5011d81c03", SettingControls.SetupPageName, SettingLevel.Normal, defaults.CaptionOnClientsStyle, c => c.CaptionOnClientsStyle,
-				(c, v) => c.CaptionOnClientsStyle = (CaptionBarStyle)v, labelLocaleKey: "Windowless.t.5011d81c03"));
-			Register(new SettingControlEntry("WindowsAnimationStyle", "cmb@8e02b9835e", SettingControls.SetupPageName, SettingLevel.Normal, defaults.WindowsAnimationStyle, c => c.WindowsAnimationStyle,
-				(c, v) => c.WindowsAnimationStyle = (AnimationStyle)v, labelLocaleKey: "Windowless.t.8e02b9835e"));
+			Register(new SettingControlEntry("CaptionOnClientsStyle", "seg@2a4f1f70eb", SettingControls.SetupPageName, SettingLevel.Normal, defaults.CaptionOnClientsStyle, c => c.CaptionOnClientsStyle,
+				(c, v) => c.CaptionOnClientsStyle = (CaptionBarStyle)v, labelLocaleKey: "Windowless.t.2a4f1f70eb", searchWordsKey: "ProfileGeneralTabPage.CaptionBarStylePanel"));
+			Register(new SettingControlEntry("WindowsAnimationStyle", "seg@62afd21e88", SettingControls.SetupPageName, SettingLevel.Normal, defaults.WindowsAnimationStyle, c => c.WindowsAnimationStyle,
+				(c, v) => c.WindowsAnimationStyle = (AnimationStyle)v, labelLocaleKey: "Windowless.t.62afd21e88", searchWordsKey: "ProfileGeneralTabPage.AnimationStylePanel"));
 
 			// Debug mode, in the files and logs window: the search opens it. No setter: turning it on or off also starts or clears the reminder's
 			// counts, which only the window's own path does (MainFormPresenter.Profiles.cs)

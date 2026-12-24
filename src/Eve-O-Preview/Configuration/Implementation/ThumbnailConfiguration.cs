@@ -278,17 +278,17 @@ namespace EveOPreview.Configuration.Implementation
 		public CaptionBarStyle CaptionOnClientsStyle { get; set; }
 		[JsonProperty(Order = 7004)]
 		public AnimationStyle WindowsAnimationStyle { get; set; }
-		// Set once the user picks an animation style in the GUI; until then the default may switch itself (see below)
+		// Set once the user picks an animation style in the GUI; until then NoAnimationGlobal may switch itself (see below)
 		[JsonProperty(Order = 9014, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(false)]
 		public bool WindowsAnimationStyleChosen { get; set; }
 		// Set (not saved) once the refresh-minimized or minimize-all hotkey has been used
 		[JsonIgnore]
 		public bool BackgroundMinimizeUsed { get; set; }
 
-		// The style EVE-O works with. The default NoAnimationGlobal switches a setting every application shares, many
-		// times a second while cycling, and refresh has no handling at all. So while a feature that minimizes or restores
-		// clients in the background is in use (minimize inactive clients, the refresh-minimized or minimize-all hotkey)
-		// and the user never picked a style, NoAnimationEve is used instead.
+		// The style EVE-O works with. NoAnimationGlobal, the default of an EVE-O earlier (a loaded profile holds NoAnimationEve in its
+		// place, LoadedAnimationStyle), switches a setting every application shares, many times a second while cycling, and refresh has
+		// no handling at all. So while a feature that minimizes or restores clients in the background is in use (minimize inactive
+		// clients, the refresh-minimized or minimize-all hotkey) and the user never picked a style, NoAnimationEve is used instead.
 		[JsonIgnore]
 		public AnimationStyle EffectiveWindowsAnimationStyle =>
 			!this.WindowsAnimationStyleChosen && this.WindowsAnimationStyle == AnimationStyle.NoAnimationGlobal

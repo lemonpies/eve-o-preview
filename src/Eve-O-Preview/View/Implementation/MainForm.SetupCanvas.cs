@@ -10,8 +10,8 @@ namespace EveOPreview.View
 {
 	// the Setup item shows the drawn page 07 (07-setup.layout.json, view page), on a canvas of its own as the About item shows 08: the record
 	// draws the whole window, the shell round its page. Its tools (Setup wizard…, Import characters…, Import configuration…) run 03's Add
-	// character, 06's import and the wizard; its preferences (Language, Theme, Minimize to tray, Check for updates, Caption bar style,
-	// Animation style) are kept here and read by the presenter as the old Preferences window's were; Eve-O-Preview files and logs… opens 2a
+	// character, 06's import and the wizard; its preferences (Language, Theme, Minimize to tray, Check for updates, Caption bar,
+	// Animation) are kept here and read by the presenter as the old Preferences window's were; Eve-O-Preview files and logs… opens 2a
 	// (MainForm.FilesAndLogs.cs)
 	public partial class MainForm
 	{
@@ -24,7 +24,7 @@ namespace EveOPreview.View
 		private string _language = string.Empty;
 		private bool _minimizeToTray;
 		private ViewCaptionBarStyle _captionOnClientsStyle = ViewCaptionBarStyle.DoNothing;
-		private ViewAnimationStyle _windowsAnimationStyle = ViewAnimationStyle.NoAnimationEve;
+		private ViewAnimationStyle _windowsAnimationStyle = ViewAnimationStyle.OriginalAnimation;
 
 		/// <summary>The Setup item's canvas: page 07's whole window (test seam).</summary>
 		internal Canvas SetupCanvas => this._setupCanvas;
@@ -121,12 +121,12 @@ namespace EveOPreview.View
 			page.ThemeChanged = index => this.RunAfterClick(() => this.ThemeEdited((AppTheme)index));
 			page.MinimizeToTrayChanged = on => this.MinimizeToTray = on;
 			page.CheckForUpdatesChanged = this.CheckForUpdatesEdited;
-			page.CaptionBarStyleChanged = index =>
+			page.CaptionBarChanged = index =>
 			{
-				this._captionOnClientsStyle = (ViewCaptionBarStyle)index;
+				this._captionOnClientsStyle = SetupPage.CaptionBarStyles[index];
 				this.OptionChanged_Handler(page, EventArgs.Empty);
 			};
-			page.AnimationStyleChanged = index =>
+			page.AnimationChanged = index =>
 			{
 				this._windowsAnimationStyle = SetupPage.AnimationStyles[index];
 				this.OptionChanged_Handler(page, EventArgs.Empty);
@@ -164,8 +164,8 @@ namespace EveOPreview.View
 				page.ThemeValue = (int)this._currentTheme;
 				page.MinimizeToTrayValue = this._minimizeToTray;
 				page.CheckForUpdatesValue = this._checkForUpdates;
-				page.CaptionBarStyleValue = (int)this._captionOnClientsStyle;
-				page.AnimationStyleValue = SetupPage.AnimationStyles.ToList().IndexOf(this._windowsAnimationStyle);
+				page.CaptionBarValue = SetupPage.CaptionBarStyles.ToList().IndexOf(this._captionOnClientsStyle);
+				page.AnimationValue = SetupPage.AnimationStyles.ToList().IndexOf(this._windowsAnimationStyle);
 			});
 			page.ShowStorage(this._storageSource);
 			page.ShowDebugMode(this._debugModeOn, this._logFiles, this._logFolderBytes);

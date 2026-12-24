@@ -87,7 +87,7 @@ namespace EveOPreview.Presenters
 			this.PushCharactersToView();
 		}
 
-		// The animation style the Setup page's list shows: the one in effect (EffectiveWindowsAnimationStyle), remembered as shown so a save
+		// The animation style the Setup page's Animation bar shows: the one in effect (EffectiveWindowsAnimationStyle), remembered as shown so a save
 		// tells a pick from what was shown
 		private AnimationStyle _shownAnimationStyle;
 
@@ -164,8 +164,8 @@ namespace EveOPreview.Presenters
 				frameSettingsChanged = true;
 			}
 
-			// --- The Setup page's Caption bar style and Animation style (the profile's) ---
-			// A style picked other than the one shown is stored and counts as chosen; the list then shows the style in effect, which Minimize
+			// --- The Setup page's Caption bar and Animation (the profile's) ---
+			// A style picked other than the one shown is stored and counts as chosen; the bar then shows the style in effect, which Minimize
 			// inactive clients may have switched
 			AnimationStyle pickedAnimationStyle = ViewAnimationStyleConverter.Convert(this.View.WindowsAnimationStyle);
 			if (pickedAnimationStyle != this._shownAnimationStyle)

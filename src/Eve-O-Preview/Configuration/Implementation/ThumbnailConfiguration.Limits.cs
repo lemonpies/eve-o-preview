@@ -83,7 +83,7 @@ namespace EveOPreview.Configuration.Implementation
 
 		#region Enum Fallbacks
 		public const CaptionBarStyle CaptionOnClientsStyleDefault = CaptionBarStyle.DoNothing;
-		public const AnimationStyle WindowsAnimationStyleDefault = AnimationStyle.NoAnimationGlobal;
+		public const AnimationStyle WindowsAnimationStyleDefault = AnimationStyle.OriginalAnimation;
 		// A solid line by default (was dash-dot-dot); a saved profile always holds its own style and keeps it (a style of earlier other
 		// than Solid as Dash, ThumbnailConfiguration.LoadedOutlineStyle)
 		public const OutlineStyle ActiveClientHighlightDashStyleDefault = OutlineStyle.Solid;
