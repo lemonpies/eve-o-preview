@@ -22,6 +22,7 @@ namespace EveOPreview.Configuration.Implementation
 				[nameof(IThumbnailConfiguration.PerClientZoomFactor)] = (p, make) => make ? p.PerClientZoomFactor ??= new Dictionary<string, int>() : p.PerClientZoomFactor,
 				[nameof(IThumbnailConfiguration.PerClientZoomAnchor)] = (p, make) => make ? p.PerClientZoomAnchor ??= new Dictionary<string, ZoomAnchor>() : p.PerClientZoomAnchor,
 				[nameof(IThumbnailConfiguration.PerClientActiveClientHighlightColor)] = (p, make) => make ? p.PerClientActiveClientHighlightColor ??= new Dictionary<string, Color>() : p.PerClientActiveClientHighlightColor,
+				[nameof(IThumbnailConfiguration.PerClientLabels)] = (p, make) => make ? p.PerClientLabels ??= new Dictionary<string, string>() : p.PerClientLabels,
 				[nameof(IThumbnailConfiguration.PerClientCoreAffinity)] = (p, make) => make ? p.PerClientCoreAffinity ??= new Dictionary<string, string>() : p.PerClientCoreAffinity,
 				[nameof(IThumbnailConfiguration.PerClientHideName)] = (p, make) => make ? p.PerClientHideName ??= new Dictionary<string, bool>() : p.PerClientHideName,
 				[nameof(IThumbnailConfiguration.PerClientHideSystemName)] = (p, make) => make ? p.PerClientHideSystemName ??= new Dictionary<string, bool>() : p.PerClientHideSystemName,
