@@ -87,6 +87,13 @@ namespace EveOPreview.Services.Implementation
 			return this._tenants.TryGetValue(tenant ?? "", out Tenant data) && data.Accounts.ContainsKey(userId);
 		}
 
+		// Whether the store holds the character id at all, named or not: in the id -> name list or on an account
+		public bool IsCharacterKnown(string tenant, long characterId)
+		{
+			return this._tenants.TryGetValue(tenant ?? "", out Tenant data)
+				&& (data.Characters.ContainsKey(characterId) || data.Accounts.Values.Any(account => account.Characters.Any(character => character.Id == characterId)));
+		}
+
 		public int CharacterCount(string tenant)
 		{
 			return this._tenants.TryGetValue(tenant ?? "", out Tenant data) ? data.Characters.Count : 0;

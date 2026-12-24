@@ -7,11 +7,12 @@ using EveOPreview.Configuration.Implementation;
 namespace EveOPreview.Presenters
 {
 	// Forget on the Characters page (settings GUI plan 4.1, 4.8 item 7): the selected row leaves all 21 per-client settings of the active
-	// profile (ThumbnailConfiguration.ForgetClient), the rows added with "+ Add character…", and the imported rows of the app-wide list
-	// (those leave every profile). Settings the title has in other profiles stay; the launcher identity store is not touched. Refused for
-	// an open client, whose settings would be written again as it is used. The view confirms first and names what goes, the cycle groups
-	// that still hold the character among it. The row of another program's entry is no character's: its Forget takes the entry away, as
-	// the Other programs tab's untick does.
+	// profile (ThumbnailConfiguration.ForgetClient), the rows added with "+ Add character…", and everything the app settings hold of the
+	// character: its imported rows, and its ids and name in the launcher identity store (AppSettings.ForgetCharacter; app-wide, so those
+	// leave every profile). Settings the title has in other profiles stay. Refused for an open client, whose settings
+	// would be written again as it is used. The view confirms first and names what goes, the cycle groups that still hold the character
+	// among it. The row of another program's entry is no character's: its Forget takes the entry away, as the Other programs tab's
+	// untick does.
 	public partial class MainFormPresenter
 	{
 		// How many times a profile was loaded (LoadApplicationSettings: a switch, a reloaded file). A Forget question that was open
@@ -67,9 +68,11 @@ namespace EveOPreview.Presenters
 			int importedRows = this.ImportedEntriesOf(title).Count;
 			if (!counted.Any && (importedRows == 0))
 			{
-				// Nothing is saved, so nothing is lost and nothing is asked: a row added with "+ Add character…" just goes
+				// No setting is saved, so nothing is lost and nothing is asked: a row added with "+ Add character…" just goes, and with
+				// it the ids and the name the identity store may have of the character
 				if (this.AddedCharacterTitles().RemoveAll(added => string.Equals(added, title, StringComparison.Ordinal)) > 0)
 				{
+					this.ForgetInAppSettings(new[] { title });
 					this.PushCharactersToView();
 				}
 
@@ -101,29 +104,35 @@ namespace EveOPreview.Presenters
 			this.FinishForget(new[] { title });
 		}
 
-		// The rest of a Forget, after the profile's settings are out: the imported rows and the added rows of the titles, the
+		// The titles' characters leave the app settings, ids and names: app-wide, so one save of the file for all, at once
+		private void ForgetInAppSettings(IReadOnlyList<string> titles)
+		{
+			AppSettings app = this._configurationStorage.AppSettings;
+			bool changed = false;
+			foreach (string title in titles)
+			{
+				changed |= (app != null) && app.ForgetCharacter(KnownCharacters.NameOfTitle(title));
+			}
+
+			if (changed)
+			{
+				// This save writes everything the store knows
+				app.LauncherIdentity.TakeChanged();
+				this.SaveAppSettingsOrWarn();
+			}
+		}
+
+		// The rest of a Forget, after the profile's settings are out: the added rows of the titles, what the app settings hold of them, the
 		// save, the hotkeys (a removed hotkey or cycle group member), the group editor, the Advanced hint and the rows
 		private async void FinishForget(IReadOnlyList<string> titles)
 		{
-			AppSettings app = this._configurationStorage.AppSettings;
-			bool appChanged = false;
 			foreach (string title in titles)
 			{
-				foreach (ImportedCharacterEntry entry in this.ImportedEntriesOf(title))
-				{
-					appChanged |= app.RemoveImportedCharacter(entry.Id, entry.Tenant);
-				}
-
 				this.AddedCharacterTitles().RemoveAll(added => string.Equals(added, title, StringComparison.Ordinal));
 				this.Previews()?.ForgetCachedThumbnailLocations(title);
 			}
 
-			if (appChanged)
-			{
-				// The imported rows are app-wide: one save of the app settings file for all
-				this.SaveAppSettingsOrWarn();
-			}
-
+			this.ForgetInAppSettings(titles);
 			this._configurationStorage.Save();
 			await this.RefreshAllHotkeys();
 			this.PushSelectedCycleGroupDetail();
