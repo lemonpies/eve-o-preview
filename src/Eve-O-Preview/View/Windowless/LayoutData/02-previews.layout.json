@@ -2,7 +2,7 @@
  "format": 1,
  "page": "02-previews",
  "source": "02-previews-redesign.html",
- "sha256": "ef07882742366de17f5e893e033514d11522caa5d7959310d923fb9ee4ee0d42",
+ "sha256": "e175fa826c29561c9a8de7da0d1903240bfed546518f193d5a31f8aadae2f977",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -20841,7 +20841,7 @@
                        },
                        {
                         "part": "c-nm/span",
-                        "text": "6463020d7a"
+                        "text": "bba6dd5a2a"
                        },
                        {
                         "part": "c-nm/msw"
@@ -26969,27 +26969,27 @@
                         "clip": true,
                         "children": [
                          {
-                          "name": "span:6463020d7a",
-                          "id": "span:6463020d7a",
+                          "name": "span:bba6dd5a2a",
+                          "id": "span:bba6dd5a2a",
                           "kind": "Label",
                           "layout": "text",
-                          "box": [231, 681.78, 110.13, 13.42],
+                          "box": [231, 681.78, 136.72, 13.42],
                           "pw": [0, 0.0, 0.0, 0.0],
                           "ph": [0, 0.0, 0.0, 0.0],
                           "tokens": {
                            "text": "RowName"
                           },
                           "text": {
-                           "key": "6463020d7a",
-                           "src": "Cycle group indicator",
-                           "en": "Cycle group indicator",
+                           "key": "bba6dd5a2a",
+                           "src": "Excluded from cycle group",
+                           "en": "Excluded from cycle group",
                            "sample": false,
                            "role": "Body",
                            "lineHeight": 13.42,
                            "lines": [
-                            [231, 679.78, 341.13, 695.78]
+                            [231, 679.78, 367.72, 695.78]
                            ],
-                           "maxContent": 110.13,
+                           "maxContent": 136.72,
                            "ellipsis": false,
                            "whiteSpace": "nowrap",
                            "align": "start",
@@ -27002,7 +27002,7 @@
                             "weight": 400,
                             "family": "Segoe UI"
                            },
-                           "locale": "Windowless.t.6463020d7a",
+                           "locale": "Windowless.t.bba6dd5a2a",
                            "anchor": "left"
                           },
                           "growth": "right"

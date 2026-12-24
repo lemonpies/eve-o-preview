@@ -2,7 +2,7 @@
  "format": 1,
  "page": "02-previews-greyed-states-and-picked-file",
  "source": "02-previews-greyed-states-and-picked-file.html",
- "sha256": "187d521b191a62d6b592ccd72828ef1336f90b1e791ac236f88d7a0cb682049e",
+ "sha256": "6b9aa16397d67fc0f10de17d579a2453a2bc6a8d75e1a70a4b044ccc42dff6df",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -10597,7 +10597,7 @@
                        },
                        {
                         "part": "c-nm/span",
-                        "text": "6463020d7a"
+                        "text": "bba6dd5a2a"
                        },
                        {
                         "part": "c-nm/msw"
@@ -16740,27 +16740,27 @@
                         "clip": true,
                         "children": [
                          {
-                          "name": "span:6463020d7a",
-                          "id": "span:6463020d7a",
+                          "name": "span:bba6dd5a2a",
+                          "id": "span:bba6dd5a2a",
                           "kind": "Label",
                           "layout": "text",
-                          "box": [231, 681.78, 110.13, 13.42],
+                          "box": [231, 681.78, 136.72, 13.42],
                           "pw": [0, 0.0, 0.0, 0.0],
                           "ph": [0, 0.0, 0.0, 0.0],
                           "tokens": {
                            "text": "PreviewsGreyedStatesAndPickedFileStHeadCNmText"
                           },
                           "text": {
-                           "key": "6463020d7a",
-                           "src": "Cycle group indicator",
-                           "en": "Cycle group indicator",
+                           "key": "bba6dd5a2a",
+                           "src": "Excluded from cycle group",
+                           "en": "Excluded from cycle group",
                            "sample": false,
                            "role": "Body",
                            "lineHeight": 13.42,
                            "lines": [
-                            [231, 679.78, 341.13, 695.78]
+                            [231, 679.78, 367.72, 695.78]
                            ],
-                           "maxContent": 110.13,
+                           "maxContent": 136.72,
                            "ellipsis": false,
                            "whiteSpace": "nowrap",
                            "align": "start",
@@ -16773,7 +16773,7 @@
                             "weight": 400,
                             "family": "Segoe UI"
                            },
-                           "locale": "Windowless.t.6463020d7a",
+                           "locale": "Windowless.t.bba6dd5a2a",
                            "anchor": "left"
                           },
                           "growth": "right"

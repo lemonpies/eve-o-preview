@@ -43,7 +43,7 @@ namespace EveOPreview.View.Windowless.Pages
 			return list == null ? Enumerable.Empty<ElementData>() : list.Descendants().Where(d => d.Kind == nameof(ElementKind.ListRow));
 		}
 
-		// How many digits the rank of a drawn row has: 0 for no row, and for the Cycle group indicator's, which the stand-in ranks "—"
+		// How many digits the rank of a drawn row has: 0 for no row, and for that of Excluded from cycle group, which the stand-in ranks "—"
 		private static int DigitsOf(ElementData row)
 		{
 			return PreviewsMarkersPage.CellOf(row, "c-rk")?.Children.FirstOrDefault(part => part.Text != null)?.Text.Source.Length ?? 0;

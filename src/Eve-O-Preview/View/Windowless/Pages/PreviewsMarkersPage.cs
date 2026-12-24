@@ -35,8 +35,8 @@ namespace EveOPreview.View.Windowless.Pages
 	/// one priority order (G5), each row built from its status's own drawn row (its symbol tile as drawn; ISK counter and Ratting idle are drawn
 	/// by the 1280 x 800 stand-in only; the two statuses no drawing draws, the fleet warp and the fleet regroup, in a drawn row's copy: Undrawn), shaded by
 	/// its place, with its rank, its Symbol and Bleed boxes and its Bleed color tile (G11), moved by a drag or Alt+Up / Alt+Down. The last
-	/// of them is the Cycle group indicator, a symbol only (its row is the stand-in's drawn one, which has no Bleed box or colour), moved
-	/// like the others; and the statuses greyed while Status markers is off (G17), the Cycle group indicator's box staying usable (its mark is
+	/// of them is Excluded from cycle group, a symbol only (its row is the stand-in's drawn one, which has no Bleed box or colour), moved
+	/// like the others; and the statuses greyed while Status markers is off (G17), the box of Excluded from cycle group staying usable (its mark is
 	/// no game log marker: it shows with Status markers off too). The page keeps no setting: the window gives it the statuses and hands its
 	/// edits on
 	/// </summary>
@@ -138,12 +138,12 @@ namespace EveOPreview.View.Windowless.Pages
 
 		/// <summary>
 		/// The tab greyed while Status markers (Tab 1) is unticked (G17): both cards' controls and the statuses' rows, no row selected, the
-		/// Cycle group indicator's row kept live for its Symbol box (not dragged); Open dummy preview stays usable
+		/// row of Excluded from cycle group kept live for its Symbol box (not dragged); Open dummy preview stays usable
 		/// </summary>
 		internal void SetMarkersOn(bool on)
 		{
 			this._markersOn = on;
-			// Not the list itself: it stays live (a part is live only while all its parents are: Element.IsLive), so the Cycle group indicator's
+			// Not the list itself: it stays live (a part is live only while all its parents are: Element.IsLive), so the Excluded from cycle group
 			// box takes a click; the statuses' rows are greyed one by one (MakeRow)
 			foreach (Element control in new Element[] { this._strengthXSlider, this._strengthYSlider, this._pulseSymbolSegmented, this._pulseBleedSegmented, this._limitSymbolsCheckBox })
 			{
@@ -294,7 +294,7 @@ namespace EveOPreview.View.Windowless.Pages
 			string rank = (index + 1).ToString(CultureInfo.CurrentCulture);
 			RowTemplate template = RowTemplate.OfRow(this.RowAt(entry.NameRow, rank));
 			string name = this.Row(entry.NameRow);
-			// the Cycle group indicator's mark is no game log marker: its row stays live while Status markers is off, for its Symbol box alone
+			// the mark of Excluded from cycle group is no game log marker: its row stays live while Status markers is off, for its Symbol box alone
 			bool live = this._markersOn || (entry.NameRow == PreviewsMarkersPage.CycleRow);
 			TemplateRowElement row = new TemplateRowElement(PreviewsMarkersPage.ListKey + ":" + entry.NameRow, name, template, 0, this._texts, this.Canvas.Language)
 			{
