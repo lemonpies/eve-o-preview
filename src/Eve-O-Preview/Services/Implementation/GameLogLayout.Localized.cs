@@ -7,7 +7,8 @@ namespace EveOPreview.Services.Implementation
 	// and a log whose header is English never gets here (GameLogParser.Localized.cs).
 	//
 	// Every text is EVE's own, from its localization messages of build 3857798 (2026-12-17) with the message numbers below, none translated
-	// here. Not checked against a log a client in that language wrote. The markup, the colours and the tags are the same in every language.
+	// here. Not checked against a log a client in that language wrote, and not verified either: that the markup, the colours and the tags
+	// are the same in every language, as is assumed here.
 	// Without a text of its own in EVE's messages: "The transport has not yet been connected", for which the English pattern stands.
 	//
 	// Header 59426, 59427. Local 239090, 78468, 246577, 247444. Jump 239314. Conduit Jump 583382, 583383. Lost connection 247949. Warp
@@ -33,7 +34,7 @@ namespace EveOPreview.Services.Implementation
 			}
 		}
 
-		// A class of its own, so the sets are made at the first line that asks for them: never while every client is English
+		// A class of its own, so the sets are made when they are first asked for, which no line of an English log does
 		private static class Localized
 		{
 			private static readonly GameLogPhrases German = new GameLogPhrases
@@ -43,7 +44,7 @@ namespace EveOPreview.Services.Implementation
 				SessionStarted = "Sitzung gestartet",
 				LocalSpeaker = "EVE-System",
 				LocalName = "Lokal",
-				Own = "Ihnen",
+				Own = new[] { "Ihnen" },
 				LocalChannel = Wordings("Chatkanal geändert zu {channel}"),
 				Jump = Wordings("Springe von {object} nach {system}"),
 				ConduitJump = Wordings(
@@ -84,7 +85,7 @@ namespace EveOPreview.Services.Implementation
 				SessionStarted = "Sesión iniciada",
 				LocalSpeaker = "Sistema EVE",
 				LocalName = "Local",
-				Own = "tu parte",
+				Own = new[] { "tu parte" },
 				LocalChannel = Wordings("El canal ha cambiado a {channel}"),
 				Jump = Wordings("Saltando de {object} a {system}"),
 				ConduitJump = Wordings(
@@ -119,7 +120,7 @@ namespace EveOPreview.Services.Implementation
 				SessionStarted = "Session commencée",
 				LocalSpeaker = "Système EVE",
 				LocalName = "Local",
-				Own = "vous",
+				Own = new[] { "vous" },
 				LocalChannel = Wordings("Canal changé en {channel}"),
 				Jump = Wordings("Saute de {object} à {system}"),
 				ConduitJump = Wordings(
@@ -166,7 +167,7 @@ namespace EveOPreview.Services.Implementation
 				SessionStarted = "セッション開始",
 				LocalSpeaker = "EVE システム",
 				LocalName = "ローカル",
-				Own = "あなた",
+				Own = new[] { "あなた" },
 				LocalChannel = Wordings("チャンネル名が{channel}に変更されました", "変更後のチャンネル名 :{channel}"),
 				Jump = Wordings("{object}から{system}へジャンプ中"),
 				ConduitJump = Wordings(
@@ -205,7 +206,7 @@ namespace EveOPreview.Services.Implementation
 				SessionStarted = "세션 시작됨",
 				LocalSpeaker = "이브 시스템",
 				LocalName = "지역",
-				Own = "당신",
+				Own = new[] { "당신" },
 				LocalChannel = Wordings("{channel} 채널로 변경", "채널 이름 변경됨 {channel}"),
 				Jump = Wordings("점프 중 - {object} 출발, {system} 도착"),
 				ConduitJump = Wordings(
@@ -243,7 +244,7 @@ namespace EveOPreview.Services.Implementation
 				SessionStarted = "Сеанс начат",
 				LocalSpeaker = "Система EVE",
 				LocalName = "Локальный",
-				Own = "вы",
+				Own = new[] { "вы" },
 				LocalChannel = Wordings("Канал изменен на {channel}"),
 				Jump = Wordings("Осуществляется прыжок из {object} в {system}"),
 				ConduitJump = Wordings(
@@ -281,7 +282,7 @@ namespace EveOPreview.Services.Implementation
 				SessionStarted = "进程开始",
 				LocalSpeaker = "EVE系统",
 				LocalName = "本地",
-				Own = "你",
+				Own = new[] { "你试图跃迁扰频", "你试图跃迁扰断" },
 				LocalChannel = Wordings("频道更换为{channel}"),
 				Jump = Wordings("从{object}跳到{system}"),
 				ConduitJump = Wordings("激活一个导管力场，将你与其他{any}跳跃到{system}", "{object}激活的导管力场将你跳跃到{system}"),

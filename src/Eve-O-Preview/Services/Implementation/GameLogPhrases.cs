@@ -6,9 +6,6 @@ namespace EveOPreview.Services.Implementation
 	// GameLogLayout.Localized.cs. A kind has several where EVE has several texts for it.
 	public sealed class GameLogPhrases
 	{
-		// From here on a word needs no space behind it: Japanese, Korean and Chinese
-		private const char FirstEastAsian = '⺀';
-
 		public GameLogLanguage Language { get; init; }
 
 		// The labels of a Gamelog's header. A Local file's header is English in every language
@@ -21,9 +18,9 @@ namespace EveOPreview.Services.Implementation
 
 		public string LocalName { get; init; }
 
-		// The player as the source of their own warp scramble or disruption ("from you to ..."): that line gives no event, whatever the
-		// target's label says at its end
-		public string Own { get; init; }
+		// How the source of the player's own warp scramble or disruption starts ("from you to ..."): that line gives no event, whatever the
+		// target's label says at its end. Chinese has no space behind its word for "you", so there the verb belongs to it
+		public string[] Own { get; init; }
 
 		public GameLogWording[] LocalChannel { get; init; }
 
@@ -72,10 +69,18 @@ namespace EveOPreview.Services.Implementation
 
 		public GameLogWording[] WarpBubbleBlocked { get; init; }
 
+		// Up to the end of a word: a pilot whose name only starts like it is another pilot
 		public bool IsOwn(ReadOnlySpan<char> source)
 		{
-			return source.StartsWith(this.Own, StringComparison.Ordinal)
-				&& ((source.Length == this.Own.Length) || (this.Own[0] >= FirstEastAsian) || !char.IsLetterOrDigit(source[this.Own.Length]));
+			foreach (string own in this.Own)
+			{
+				if (source.StartsWith(own, StringComparison.Ordinal) && ((source.Length == own.Length) || !char.IsLetterOrDigit(source[own.Length])))
+				{
+					return true;
+				}
+			}
+
+			return false;
 		}
 
 		public static bool Matches(GameLogWording[] wordings, ReadOnlySpan<char> text)

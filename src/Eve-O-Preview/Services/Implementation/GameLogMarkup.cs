@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Text;
 
 namespace EveOPreview.Services.Implementation
 {
@@ -7,7 +8,9 @@ namespace EveOPreview.Services.Implementation
 	// memory
 	internal static class GameLogMarkup
 	{
-		// EVE writes a translated name with its English one: <localized hint="Jita">...*</localized>, the closing tag not always there
+		// EVE writes a translated name with its English one: <localized hint="Jita">...*</localized>, the closing tag not always there. A
+		// client set to show names in English has the translation in its tooltip, so its log is taken to have the two the other way round;
+		// no log of such a client was at hand
 		private const string Hint = "<localized hint=\"";
 
 		private const string ColourTag = "<color=0x";
@@ -32,19 +35,18 @@ namespace EveOPreview.Services.Implementation
 					continue;
 				}
 
-				ReadOnlySpan<char> english = EnglishName(raw.Slice(i, tagLength));
+				ReadOnlySpan<char> hint = HintOf(raw.Slice(i, tagLength));
 				i += tagLength;
-				if (english.IsEmpty)
+				if (hint.IsEmpty)
 				{
 					continue;
 				}
 
-				foreach (char c in english)
+				i += ShownLength(raw.Slice(i), out ReadOnlySpan<char> shown);
+				foreach (char c in IsShownInEnglish(hint, shown) ? shown : hint)
 				{
 					Put(target, ref length, c);
 				}
-
-				i += TranslationLength(raw.Slice(i), out _);
 			}
 
 			return target.Slice(0, length).TrimEnd(" .。");
@@ -57,17 +59,21 @@ namespace EveOPreview.Services.Implementation
 			{
 				line = line.Slice(at);
 				int tagLength = TagLength(line);
-				ReadOnlySpan<char> english = tagLength == 0 ? default : EnglishName(line.Slice(0, tagLength));
+				ReadOnlySpan<char> hint = tagLength == 0 ? default : HintOf(line.Slice(0, tagLength));
 				line = line.Slice(Math.Max(tagLength, 1));
-				if (english.IsEmpty)
+				if (hint.IsEmpty)
 				{
 					continue;
 				}
 
-				int length = TranslationLength(line, out ReadOnlySpan<char> translation);
-				if (!translation.IsEmpty)
+				int length = ShownLength(line, out ReadOnlySpan<char> shown);
+				if (IsShownInEnglish(hint, shown))
 				{
-					englishNames[translation.ToString()] = english.ToString();
+					englishNames[hint.ToString()] = shown.ToString();
+				}
+				else if (!shown.IsEmpty)
+				{
+					englishNames[shown.ToString()] = hint.ToString();
 				}
 
 				line = line.Slice(length);
@@ -89,8 +95,8 @@ namespace EveOPreview.Services.Implementation
 			return default;
 		}
 
-		// The English name in a translated name's tag, empty for any other tag
-		private static ReadOnlySpan<char> EnglishName(ReadOnlySpan<char> tag)
+		// The name in a translated name's tag, empty for any other tag
+		private static ReadOnlySpan<char> HintOf(ReadOnlySpan<char> tag)
 		{
 			if (!tag.StartsWith(Hint, StringComparison.Ordinal))
 			{
@@ -101,12 +107,18 @@ namespace EveOPreview.Services.Implementation
 			return name.Slice(0, Math.Max(name.IndexOf('"'), 0));
 		}
 
-		// How far the translation behind that tag goes: over its star, or to the next tag
-		private static int TranslationLength(ReadOnlySpan<char> text, out ReadOnlySpan<char> translation)
+		// Of the two names the one in the tag is the English one, unless the shown one alone is plain ASCII
+		private static bool IsShownInEnglish(ReadOnlySpan<char> hint, ReadOnlySpan<char> shown)
+		{
+			return !shown.IsEmpty && Ascii.IsValid(shown) && !Ascii.IsValid(hint);
+		}
+
+		// How far the name shown behind that tag goes: over its star, or to the next tag
+		private static int ShownLength(ReadOnlySpan<char> text, out ReadOnlySpan<char> shown)
 		{
 			int end = text.IndexOfAny('*', '<');
 			end = end < 0 ? text.Length : end;
-			translation = text.Slice(0, end).Trim();
+			shown = text.Slice(0, end).Trim();
 			return (end < text.Length) && (text[end] == '*') ? end + 1 : end;
 		}
 

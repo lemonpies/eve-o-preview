@@ -99,8 +99,9 @@ namespace EveOPreview.Services.Implementation
 			return false;
 		}
 
-		// The first colour tells a hit's and a neut's direction in every language, and a line whose words say the other one gives no event. A
-		// nosferatu's sign, which tells it in English, stands on other lines in some languages, so there the colour counts too
+		// The first colour tells the direction in every language. A hit whose words say the other one gives no event. Neuts and nosferatu are
+		// taken in each of their wordings under both colours, and the colour alone decides: the sign, which tells a nosferatu's direction in
+		// English, stands on other lines in some languages
 		private static bool TryLocalizedCombat(GameLogPhrases phrases, ReadOnlySpan<char> raw, ReadOnlySpan<char> text, DateTime time, out GameLogEvent result)
 		{
 			ReadOnlySpan<char> colour = GameLogMarkup.FirstColour(raw);
@@ -181,8 +182,15 @@ namespace EveOPreview.Services.Implementation
 		// Local, EVE's own speaker: the channel's name in that language, a colon of either width and the system
 		private static bool TryLocalizedChannel(ReadOnlySpan<char> speaker, ReadOnlySpan<char> raw, DateTime time, GameLogLanguage language, out GameLogEvent result)
 		{
+			ReadOnlySpan<GameLogPhrases> sets = GameLogLayout.PhrasesOf(language);
+			if (sets.IsEmpty)
+			{
+				result = default;
+				return false;
+			}
+
 			ReadOnlySpan<char> text = GameLogMarkup.Flatten(raw, stackalloc char[raw.Length]);
-			foreach (GameLogPhrases phrases in GameLogLayout.PhrasesOf(language))
+			foreach (GameLogPhrases phrases in sets)
 			{
 				if (!speaker.SequenceEqual(phrases.LocalSpeaker) || !GameLogPhrases.TryMatch(phrases.LocalChannel, text, out ReadOnlySpan<char> channel))
 				{

@@ -448,7 +448,8 @@ namespace EveOPreview.Services.Implementation
 
 			foreach (LogFile file in newestLocal.Values)
 			{
-				file.Language = newestGamelog.TryGetValue(file.Header.Listener, out LogFile gamelog) ? gamelog.Language : GameLogLanguage.Unknown;
+				// With no Gamelog to tell the language only "EVE System" speaks for EVE: another language's name for it may be a player's
+				file.Language = newestGamelog.TryGetValue(file.Header.Listener, out LogFile gamelog) ? gamelog.Language : GameLogLanguage.English;
 			}
 
 			foreach (LogFile file in newestGamelog.Values.Concat(newestLocal.Values))

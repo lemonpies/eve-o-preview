@@ -49,7 +49,7 @@ namespace EveOPreview.Services.Implementation
 					string line = lines[i].TrimEnd('\r');
 					if (line.StartsWith("[ ", StringComparison.Ordinal))
 					{
-						return Finish(true);
+						return Finish(true, i);
 					}
 
 					if (GameLogLayout.HeaderRule.IsMatch(line))
@@ -57,7 +57,7 @@ namespace EveOPreview.Services.Implementation
 						rules++;
 						if (rules == 2)
 						{
-							return Finish(true);
+							return Finish(true, i);
 						}
 
 						continue;
@@ -85,14 +85,14 @@ namespace EveOPreview.Services.Implementation
 				return new GameLogHeader(true, string.Empty, null, GameLogLanguage.Unknown);
 			}
 
-			return Finish(reachedCap);
+			return Finish(reachedCap, lines.Length - 1);
 
-			// Only a header with no English label is asked for another language's
-			GameLogHeader Finish(bool complete)
+			// end: the line the header ends at. Only a header with no English label is asked for another language's
+			GameLogHeader Finish(bool complete, int end)
 			{
 				if (language == GameLogLanguage.Unknown)
 				{
-					GameLogHeader.ReadLocalized(lines, ref listener, ref sessionStarted, ref language);
+					GameLogHeader.ReadLocalized(lines.AsSpan(0, end), ref listener, ref sessionStarted, ref language);
 				}
 
 				return new GameLogHeader(complete, listener, sessionStarted, language);
@@ -100,11 +100,11 @@ namespace EveOPreview.Services.Implementation
 		}
 
 		// The labels in another language, from the header's own lines. The colon may be a wide one or have a space in front
-		private static void ReadLocalized(string[] lines, ref string listener, ref DateTime? sessionStarted, ref GameLogLanguage language)
+		private static void ReadLocalized(ReadOnlySpan<string> lines, ref string listener, ref DateTime? sessionStarted, ref GameLogLanguage language)
 		{
-			for (int i = 0; (i < lines.Length - 1) && !lines[i].StartsWith("[ ", StringComparison.Ordinal); i++)
+			foreach (string whole in lines)
 			{
-				ReadOnlySpan<char> line = lines[i];
+				ReadOnlySpan<char> line = whole;
 				int colon = line.IndexOfAny(':', '\uFF1A');
 				if (colon < 0)
 				{

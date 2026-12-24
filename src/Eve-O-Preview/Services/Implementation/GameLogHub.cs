@@ -156,8 +156,8 @@ namespace EveOPreview.Services.Implementation
 		// The counts of the latest listing or binding (design 4.1)
 		public GameLogStatus Status { get; private set; } = new GameLogStatus();
 
-		// The diagnostic counts of design 3, numbers only: so a player whose client writes another language can see lines read and none
-		// matched. Per tick box, whether it is on or not
+		// The diagnostic counts of design 3, numbers only: lines read and none matched tell that the client writes texts the parser doesn't
+		// know. Per tick box, whether it is on or not
 		public long LinesRead { get; private set; }
 
 		public IReadOnlyDictionary<GameLogFeature, long> Matched => this._matched;
@@ -639,8 +639,9 @@ namespace EveOPreview.Services.Implementation
 		// The one shape of an amount the parser knows: digits, groups of three after commas, and up to two decimals after a dot
 		private static readonly Regex IskShape = new Regex(@"^(\d{1,3}(,\d{3})*|\d+)(\.\d{1,2})?$", RegexOptions.CultureInvariant);
 
-		// The opt-ins made from a bounty tick: the amount is added to the counter, and the tick restarts the wait of Ratting idle. An amount
-		// of another shape ("123.456" or "1.234.567" of a client in another language) is left out of the total, not added wrong
+		// The opt-ins made from a bounty tick: the amount is added to the counter, and the tick restarts the wait of Ratting idle. The parser
+		// gives an amount of a client in another language in this shape too (GameLogAmount.Isk); one of any other shape ("123.456") is left
+		// out of the total, not added wrong
 		private void TakeBounty(ClientState client, string amount)
 		{
 			if (this._settings.IsOn(GameLogFeature.IskCounter)

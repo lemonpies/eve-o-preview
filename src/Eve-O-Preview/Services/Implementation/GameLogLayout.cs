@@ -9,7 +9,7 @@ namespace EveOPreview.Services.Implementation
 	// Line shape: "[ yyyy.MM.dd HH:mm:ss ] (tag) text", the text with markup tags (<b>, <color=...>, <localized ...>) that the
 	// parser removes before it matches. The Local chat log has "[ yyyy.MM.dd HH:mm:ss ] Speaker > text" and only the speaker
 	// "EVE System" is read (design 1.6).
-	// The tags (None, info, notify, question, combat, bounty) are the same in every client language. Combat lines
+	// Not verified: that the tags (None, info, notify, question, combat, bounty) don't follow the client's language. Combat lines
 	// count NPCs and players alike (the design rule, 2026-12-03): only the fixed words, direction and colour are matched, never
 	// the overview label between them. The tests use made-up names. No WinForms and no Windows, so unit tests can cover it.
 	//
