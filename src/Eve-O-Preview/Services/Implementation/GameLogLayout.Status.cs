@@ -64,12 +64,13 @@ namespace EveOPreview.Services.Implementation
 		[GeneratedRegex(@"^Following " + FleetWarpPilot + @" in warp$", RegexOptions.CultureInvariant, MatchTimeoutMilliseconds)]
 		private static partial Regex FleetWarpFollowPattern();
 
-		// (any tag) a "Regrouping..." line ("Regrouping to <pilot>"), which the 2026-10-25 analysis counted beside the follow line and which
-		// is a fleet warp too, held for a bubble line as the follow line is; by design a marker of its own (Fleet regroup). Only the opening
-		// word is relied on, and the rest of it is held to a short text without brackets, markup or a colon
+		// (any tag) "Regrouping to <pilot>", which the 2026-10-25 analysis counted beside the follow line and which is a fleet warp too, held
+		// for a bubble line as the follow line is; by design a marker of its own (Fleet regroup). The name is held to a short text without
+		// brackets, markup or a colon. The pilot who gives the order gets a bare "Regrouping", which gives no event: a fleet warp writes that
+		// pilot no line either
 		public static readonly Regex FleetRegroup = GameLogLayout.FleetRegroupPattern();
 
-		[GeneratedRegex(@"^Regrouping(?:\b[^\[\]<>:\r\n]{0,60})?$", RegexOptions.CultureInvariant, MatchTimeoutMilliseconds)]
+		[GeneratedRegex(@"^Regrouping to [^\[\]<>:\s][^\[\]<>:\r\n]{0,63}$", RegexOptions.CultureInvariant, MatchTimeoutMilliseconds)]
 		private static partial Regex FleetRegroupPattern();
 
 		// (any tag) "You are within a warp disruption zone...". Only the phrase is verified (the 2026-10-25 analysis matched on nothing else);
@@ -81,12 +82,13 @@ namespace EveOPreview.Services.Implementation
 		[GeneratedRegex(@"^You are within a warp disruption zone\b[^\[\]<>\r\n]{0,150}$", RegexOptions.CultureInvariant, MatchTimeoutMilliseconds)]
 		private static partial Regex WarpBubbleBlockedPattern();
 
-		// (notify) two more reasons a fleet warp didn't go as told, each the same event as the bubble line and nothing alone either: "<object>
-		// is intersecting your warp path" (a drag or stop bubble on the way; that wording is not checked against a real line) and "You cannot
-		// warp while you are cloaked."
+		// (notify) three more reasons a fleet warp didn't go as told, each the same event as the bubble line and nothing alone either: "<object>
+		// is intersecting your warp path" (a drag or stop bubble on the way; that wording is not checked against a real line), "You cannot warp
+		// while you are cloaked." and "External factors are preventing your warp and/or jump drive from responding to this command." EVE says the
+		// latter of a module too ("... your Warp ... from responding ..."), with a capital: that is no warp
 		public static readonly Regex WarpBlockedNotice = GameLogLayout.WarpBlockedNoticePattern();
 
-		[GeneratedRegex(@"^(?:[^\[\]<>:\r\n]{1,150} is intersecting your warp path|You cannot warp while you are cloaked)\b[^\[\]<>:\r\n]{0,150}$",
+		[GeneratedRegex(@"^(?:[^\[\]<>:\r\n]{1,150} is intersecting your warp path|You cannot warp while you are cloaked|External factors are preventing your warp)\b[^\[\]<>:\r\n]{0,150}$",
 			RegexOptions.CultureInvariant, MatchTimeoutMilliseconds)]
 		private static partial Regex WarpBlockedNoticePattern();
 

@@ -38,7 +38,7 @@ namespace EveOPreview.Services.Implementation
 
 		public GameLogWording[] Autopilot { get; init; }
 
-		public GameLogWording[] StargateDenied { get; init; }
+		public GameLogWording[] AggressionDenied { get; init; }
 
 		public GameLogWording[] WarpBlockedNotice { get; init; }
 
@@ -65,6 +65,7 @@ namespace EveOPreview.Services.Implementation
 
 		public GameLogWording[] FleetWarpFollow { get; init; }
 
+		// The members' line alone, as in English (GameLogLayout.FleetRegroup)
 		public GameLogWording[] FleetRegroup { get; init; }
 
 		public GameLogWording[] WarpBubbleBlocked { get; init; }

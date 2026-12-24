@@ -95,9 +95,9 @@ namespace EveOPreview.Services.Implementation
 			MatchTimeoutMilliseconds)]
 		private static partial Regex LocalLinePattern();
 
-		// Names: letters, digits, space, apostrophe, hyphen, dot. No colon, bracket or angle bracket, so a player's chat text with
-		// the phrase in it cannot be taken for a log line.
-		private const string Name = @"[\p{L}\p{N}'\-\. ]{1,64}";
+		// Names: letters, digits, space, apostrophe (straight, or the typographic U+2019 some module names have), hyphen, dot. No colon,
+		// bracket or angle bracket, so a player's chat text with the phrase in it cannot be taken for a log line.
+		private const string Name = @"[\p{L}\p{N}'\u2019\-\. ]{1,64}";
 
 		// The inviter's name: at most three words, each without a space. A line with more words in front of the phrase
 		// ("Hostile Pilot said Hostile Pilot wants you to join their fleet") gives no invite. A prefix of three words or
@@ -158,8 +158,8 @@ namespace EveOPreview.Services.Implementation
 		[GeneratedRegex(@"^(?<module>" + Name + @") has run out of charges\.?$", RegexOptions.CultureInvariant, MatchTimeoutMilliseconds)]
 		private static partial Regex OutOfChargesPattern();
 
-		// "Loading the <charge> into the <module>...": the test of 2026-11-05 saw it beside a normal reload (design question 11). Only
-		// the opening words are relied on: GameLogReloadFilter looks for the module's name anywhere in the rest.
+		// "Loading the <charge> into the <launcher group>; this will take ...", beside a normal reload (design question 11). Only the opening
+		// words are relied on: the rest names the module's group ("Projectile Weapon"), never the module (GameLogReloadFilter)
 		public static readonly Regex ModuleLoading = GameLogLayout.ModuleLoadingPattern();
 
 		[GeneratedRegex(@"^Loading the (?<what>[^\r\n]{1,200})$", RegexOptions.CultureInvariant, MatchTimeoutMilliseconds)]
@@ -196,10 +196,12 @@ namespace EveOPreview.Services.Implementation
 		[GeneratedRegex(@"^(?<isk>\d[\d,\.]{0,19}) ISK added to next bounty payout(?:[^\r\n]{0,200})$", RegexOptions.CultureInvariant, MatchTimeoutMilliseconds)]
 		private static partial Regex BountyPattern();
 
-		public static readonly Regex StargateDenied = GameLogLayout.StargateDeniedPattern();
+		// (notify) "The stargate denies you permission to jump ..." and "The station denies you permission to dock ...", both for the pilot's own
+		// recent aggression
+		public static readonly Regex AggressionDenied = GameLogLayout.AggressionDeniedPattern();
 
-		[GeneratedRegex(@"^The stargate denies you permission to [^\r\n]{1,200} your recent acts of aggression\.?$", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase,
+		[GeneratedRegex(@"^The (?:stargate|station) denies you permission to [^\r\n]{1,200} your recent acts of aggression\.?$", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase,
 			MatchTimeoutMilliseconds)]
-		private static partial Regex StargateDeniedPattern();
+		private static partial Regex AggressionDeniedPattern();
 	}
 }

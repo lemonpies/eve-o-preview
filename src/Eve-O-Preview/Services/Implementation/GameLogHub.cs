@@ -597,11 +597,17 @@ namespace EveOPreview.Services.Implementation
 				case GameLogEventKind.FleetRegroup:
 					// A fleet warp that no bubble line has come with (GameLogWarpPairing): the character did warp, and its fleet move shows. A
 					// second line of the very warp that was held (a regroup line beside a follow line) is no later warp: it ends nothing and
-					// shows nothing
+					// shows nothing. Only a later follow line ends Didn't warp: a leader who sees the bubble orders a regroup within seconds,
+					// which says nothing of the character being free
 					if ((line.Time - client.DidntWarpTime) > GameLogWarpPairing.LineWindow)
 					{
-						client.Markers.Remove(GameLogMarkerKind.DidntWarp);
-						GameLogMarkerKind move = (line.Kind == GameLogEventKind.FleetWarpFollow) ? GameLogMarkerKind.FleetWarp : GameLogMarkerKind.FleetRegroup;
+						GameLogMarkerKind move = GameLogMarkerKind.FleetRegroup;
+						if (line.Kind == GameLogEventKind.FleetWarpFollow)
+						{
+							client.Markers.Remove(GameLogMarkerKind.DidntWarp);
+							move = GameLogMarkerKind.FleetWarp;
+						}
+
 						this.Show(client, move);
 						if (client.Markers.TryGetValue(move, out ActiveMarker shown))
 						{
