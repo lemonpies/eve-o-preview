@@ -1,5 +1,4 @@
 using System;
-using System.Globalization;
 using System.Linq;
 using System.Text.RegularExpressions;
 
@@ -7,13 +6,13 @@ namespace EveOPreview.Services.Implementation.Intel
 {
 	// The intel button's sites (the E4 rows in the allowlist name this file for their hosts): where a paste is posted, and the only hosts
 	// a page EVE-O opens may be on. A link an answer names is opened only when IsAllowed passes, so a reply from a site can never send
-	// the player anywhere else. The ESI request that turns a name into an id is IntelHttpClient's
+	// the player anywhere else
 	public static class IntelTargets
 	{
-		// zkillboard addresses a character by id, never by name: EVE-O sends zkillboard nothing, it only opens this page for the id
-		// public ESI returned
+		// zkillboard's own search page finds a character, corporation, alliance, system or ship by name: EVE-O sends no request, it only
+		// opens this page in the browser for the line the player copied
 		public const string ZkillHost = "zkillboard.com";
-		private const string ZkillCharacterPage = "https://zkillboard.com/character/";
+		private const string ZkillSearchPage = "https://zkillboard.com/search/";
 
 		// localthreat's api service (github.com/haggen/localthreat, api): the paste itself as plain text (Report.parse reads the raw body), a
 		// 201 with the report as JSON and its id back; the report's page is on the site's own host
@@ -47,10 +46,12 @@ namespace EveOPreview.Services.Implementation.Intel
 				&& IntelTargets.PageHosts.Contains(uri.Host, StringComparer.OrdinalIgnoreCase);
 		}
 
-		// The zkillboard page of a character id; null for an id that is no character id
-		public static Uri ZkillCharacter(long id)
+		// The zkillboard search page of a copied line, trimmed and escaped as one segment of the path; null for a text that is no search
+		// (IntelPaste.IsSearchable)
+		public static Uri ZkillSearch(string query)
 		{
-			return (id > 0) ? new Uri(IntelTargets.ZkillCharacterPage + id.ToString(CultureInfo.InvariantCulture) + "/") : null;
+			string text = query?.Trim();
+			return IntelPaste.IsSearchable(text) ? new Uri(IntelTargets.ZkillSearchPage + Uri.EscapeDataString(text) + "/") : null;
 		}
 
 		// The localthreat page of a report id; null for an id that is not one

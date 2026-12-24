@@ -13,17 +13,15 @@ namespace EveOPreview.Services.Implementation.Intel
 		Opened,
 		// The paste goes nowhere (IntelOutcome.Refusal says why)
 		Refused,
-		// ESI knows no character of that name
-		UnknownName,
-		// The site asked EVE-O to wait (429, ESI's 420, or a Retry-After): IntelOutcome.WaitSeconds, and no request until then
+		// The site asked EVE-O to wait (429 or a Retry-After): IntelOutcome.WaitSeconds, and no request until then
 		Waiting,
 		// Another answer that is no success (IntelOutcome.Status)
 		SiteError,
 		// No answer at all: no network, a timeout, TLS
 		NoAnswer,
-		// The answer named no page on the site's own host: nothing opened
+		// No page on the site's own host to open: nothing opened
 		NoLink,
-		// A build for the test suite: it never sends anything
+		// A build for the test suite: it never sends anything and opens no page
 		Unavailable
 	}
 
@@ -47,17 +45,18 @@ namespace EveOPreview.Services.Implementation.Intel
 		public int Status { get; }
 	}
 
-	// One press of the intel button: the clipboard is read once, routed (IntelPaste), sent to the one site of its route, and the page that
-	// comes back opened, only when it is on that site's own host (IntelTargets.IsAllowed). The clipboard is only read, never written, and
-	// its text is in no log line: a line says the route, the line count and the outcome. A site that asks EVE-O to wait is not asked again
-	// on that route until the wait is over, and no answer is ever retried: one press, at most one request to ESI and one to a site. Not
-	// thread-safe: the UI thread presses
+	// One press of the intel button: the clipboard is read once and routed (IntelPaste). A single line opens zkillboard's search page for it
+	// at once, with no request of EVE-O's; a local list or a d-scan is sent to the one site of its route, and the page that comes back
+	// opened. A page opens only when it is on one of the sites' own hosts (IntelTargets.IsAllowed). The clipboard is only read, never
+	// written, and its text is in no log line: a line says the route, the line count and the outcome. A site that asks EVE-O to wait is not
+	// asked again on that route until the wait is over, and no answer is ever retried: one press, at most one request. Not thread-safe:
+	// the UI thread presses
 	public sealed class IntelPress
 	{
 		// A second press within this of the last one is ignored, so a double click or a held button never posts twice
 		public static readonly TimeSpan Floor = TimeSpan.FromSeconds(1);
 
-		// The wait after a 429 or 420 that names none, and the longest wait honoured (a site's hour is long enough for a button)
+		// The wait after a 429 that names none, and the longest wait honoured (a site's hour is long enough for a button)
 		public static readonly TimeSpan DefaultWait = TimeSpan.FromSeconds(60);
 		public static readonly TimeSpan MaxWait = TimeSpan.FromHours(1);
 
@@ -70,8 +69,8 @@ namespace EveOPreview.Services.Implementation.Intel
 		private DateTime? _lastPress;
 		private bool _busy;
 
-		// http: null in a build for the test suite, which never sends. readClipboard: the clipboard's text, or null when it holds none.
-		// open: starts the default browser on an address IntelTargets.IsAllowed passed. log: one line per press, never the paste
+		// http: null in a build for the test suite, which never sends and opens no page. readClipboard: the clipboard's text, or null when
+		// it holds none. open: starts the default browser on an address IntelTargets.IsAllowed passed. log: one line per press, never the paste
 		public IntelPress(IntelHttpClient http, Func<string> readClipboard, Action<Uri> open, Action<string> log, Func<DateTime> utcNow)
 		{
 			this._http = http;
@@ -117,6 +116,11 @@ namespace EveOPreview.Services.Implementation.Intel
 				return new IntelOutcome(IntelOutcomeKind.Unavailable, route);
 			}
 
+			if (route == IntelRoute.Zkill)
+			{
+				return this.Open(route, IntelTargets.ZkillSearch(routing.Text), 0);
+			}
+
 			if (this._heldUntil.TryGetValue(route, out DateTime until) && (until > now))
 			{
 				return new IntelOutcome(IntelOutcomeKind.Waiting, route, waitSeconds: (int)Math.Ceiling((until - now).TotalSeconds));
@@ -126,23 +130,6 @@ namespace EveOPreview.Services.Implementation.Intel
 			Uri link;
 			switch (route)
 			{
-				case IntelRoute.Zkill:
-					// Only the id ESI gives for the name builds the page: zkillboard is sent nothing
-					answer = await this._http.ResolveCharacterId(routing.Text);
-					// ESI's answer is read from its body, so a redirect is no answer (it is not an unknown name)
-					if (!IntelPress.Answered(answer) || (answer.Status >= 300))
-					{
-						return this.Failed(route, answer);
-					}
-
-					long? id = IntelSites.ReadCharacterId(answer.Body, routing.Text);
-					if (id == null)
-					{
-						return new IntelOutcome(IntelOutcomeKind.UnknownName, route, status: answer.Status);
-					}
-
-					link = IntelTargets.ZkillCharacter(id.Value);
-					break;
 				case IntelRoute.LocalThreat:
 					answer = await this._http.PostLocalThreat(routing.Text);
 					if (!IntelPress.Answered(answer))
@@ -163,14 +150,20 @@ namespace EveOPreview.Services.Implementation.Intel
 					break;
 			}
 
-			// A link on any other host, or not https, opens nothing: a site's reply never sends the player anywhere else
+			return this.Open(route, link, answer.Status);
+		}
+
+		// A link on any other host, or not https, opens nothing: a site's reply never sends the player anywhere else. status: the answer's,
+		// 0 where nothing was asked
+		private IntelOutcome Open(IntelRoute route, Uri link, int status)
+		{
 			if (!IntelTargets.IsAllowed(link))
 			{
-				return new IntelOutcome(IntelOutcomeKind.NoLink, route, status: answer.Status);
+				return new IntelOutcome(IntelOutcomeKind.NoLink, route, status: status);
 			}
 
 			this._open(link);
-			return new IntelOutcome(IntelOutcomeKind.Opened, route, status: answer.Status);
+			return new IntelOutcome(IntelOutcomeKind.Opened, route, status: status);
 		}
 
 		// A 2xx, or a 3xx whose Location is the link
@@ -179,8 +172,8 @@ namespace EveOPreview.Services.Implementation.Intel
 			return (answer.Status >= 200) && (answer.Status < 400);
 		}
 
-		// No answer, or one that is no success: one message. A 429, ESI's 420 or any answer with a wait in it holds the route for that
-		// long (DefaultWait when it names none, MaxWait at most); nothing is asked again by itself
+		// No answer, or one that is no success: one message. A 429 or any answer with a wait in it holds the route for that long
+		// (DefaultWait when it names none, MaxWait at most); nothing is asked again by itself
 		private IntelOutcome Failed(IntelRoute route, IntelAnswer answer)
 		{
 			if (answer.Status == 0)
@@ -188,7 +181,7 @@ namespace EveOPreview.Services.Implementation.Intel
 				return new IntelOutcome(IntelOutcomeKind.NoAnswer, route);
 			}
 
-			if ((answer.Status == 429) || (answer.Status == 420) || answer.RetryAfterSeconds.HasValue)
+			if ((answer.Status == 429) || answer.RetryAfterSeconds.HasValue)
 			{
 				double seconds = answer.RetryAfterSeconds ?? IntelPress.DefaultWait.TotalSeconds;
 				seconds = Math.Max(1, Math.Min(IntelPress.MaxWait.TotalSeconds, seconds));
