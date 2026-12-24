@@ -181,7 +181,7 @@ namespace EveOPreview.View
 		Action<string, string> ProfileIconChanged { get => null; set { } }
 		string SelectedProfileName => null;
 		string PromptForProfileName();
-		string PromptForProfileDuplicate(string activeName);
+		string PromptForProfileDuplicate(string sourceName);
 		string PromptForProfileRename(string currentName);
 		bool PromptResetToDefaults();
 		// One profile was imported on the Profiles page: use it now, as the Activate button would? (Yes/No)

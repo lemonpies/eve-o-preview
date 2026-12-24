@@ -304,14 +304,7 @@ namespace EveOPreview.View
 			string language = LocalizationExtensions.CurrentLanguage;
 			IReadOnlyList<string> names = this._cycleGroupNames ?? Array.Empty<string>();
 			bool Taken(string name) => names.Any(other => string.Equals(other, name, StringComparison.OrdinalIgnoreCase));
-			int number = 2;
-			string copy = ProfilesPage.Row(CycleGroupsPage.CopyNameRow, language, source.Name, number.ToString(CultureInfo.CurrentCulture));
-			while (Taken(copy))
-			{
-				number++;
-				copy = ProfilesPage.Row(CycleGroupsPage.CopyNameRow, language, source.Name, number.ToString(CultureInfo.CurrentCulture));
-			}
-
+			string copy = MainForm.NextCopyName(language, source.Name, names);
 			DialogFromData made = CycleGroupsPage.DuplicateDialog(language, copy, source.Members.Count);
 			string chosen = null;
 			using (made.Dialog)
@@ -348,6 +341,20 @@ namespace EveOPreview.View
 			{
 				this.CycleGroupDuplicateRequested?.Invoke(index, chosen);
 			}
+		}
+
+		// The name a Duplicate dialog offers for a copy (page 04's groups, page 06's profiles): "{0} ({1})" with the next free number from 2
+		private static string NextCopyName(string language, string source, IReadOnlyList<string> names)
+		{
+			int number = 2;
+			string copy = ProfilesPage.Row(CycleGroupsPage.CopyNameRow, language, source, number.ToString(CultureInfo.CurrentCulture));
+			while (names.Any(other => string.Equals(other, copy, StringComparison.OrdinalIgnoreCase)))
+			{
+				number++;
+				copy = ProfilesPage.Row(CycleGroupsPage.CopyNameRow, language, source, number.ToString(CultureInfo.CurrentCulture));
+			}
+
+			return copy;
 		}
 
 		// Whether the group a dialog was opened on is still the one at its index in the same profile: a profile switched, or the groups

@@ -99,6 +99,14 @@ namespace EveOPreview.View.Windowless.Pages
 			this.ShowSelection();
 		}
 
+		/// <summary>The Duplicate Profile dialog with the copy's name selected in its box, as 04's Duplicate dialog opens: Enter takes it, typing replaces it.</summary>
+		internal static DialogFromData DuplicateDialog(string language, string copyName)
+		{
+			DialogFromData made = ProfilesPage.DuplicateProfileDialog(language, copyName);
+			made.Field.Box.SelectAll();
+			return made;
+		}
+
 		/// <summary>A settings-search hit on the card (06 B46): the Profile hotkey box, or the Profile color tile, takes the keyboard focus.</summary>
 		internal void FocusSearchHit(bool hotkey)
 		{
