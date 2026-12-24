@@ -52,6 +52,9 @@ namespace EveOPreview.View.Windowless
 		public const float ButtonGap = 6f;
 		public const float PrimaryMinWidth = 74f;
 
+		// The title bar's name in the records' dialog and wizard views: ms-top, and dlg-top in 02's own dialogs (its Dummy preview among them)
+		private static readonly string[] HostedTitleBars = { "ms-top", "dlg-top" };
+
 		/// <summary>The gap between the window a dialog is shown beside and the dialog (ShowBeside).</summary>
 		public const float BesideGap = 8f;
 
@@ -524,6 +527,7 @@ namespace EveOPreview.View.Windowless
 		{
 			this.ClearForView(window);
 			PageFromData.Built built = PageFromData.Build(this._canvas, view, texts);
+			this.BindHostedTitleBar();
 			this.LayoutDialog();
 			return built;
 		}
@@ -538,8 +542,18 @@ namespace EveOPreview.View.Windowless
 		{
 			this.ClearForView(window == null ? null : window + "/" + first);
 			ViewStates states = ViewStates.Build(this._canvas, views, first, texts);
+			this.BindHostedTitleBar();
 			this.LayoutDialog();
 			return states;
+		}
+
+		// A hosted view's own title bar moves the window, as the code-made one does; its "×" takes its own press (Canvas.PointerDown)
+		private void BindHostedTitleBar()
+		{
+			foreach (BoxElement bar in DialogWindow.HostedTitleBars.Select(this._canvas.Find).OfType<BoxElement>())
+			{
+				bar.MovesWindowOnDrag = true;
+			}
 		}
 
 		private void CanvasLaidOut(object sender, EventArgs e)
