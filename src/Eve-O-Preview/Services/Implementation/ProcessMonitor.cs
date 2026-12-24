@@ -389,7 +389,7 @@ namespace EveOPreview.Services.Implementation
 			// For it to be an EVE client's, this program's process would have to exit and an EVE client start under its pid within
 			// this one call. Such a client is new: the EVE windows this monitor knows (_eveWindows) change in GetUpdatedProcesses
 			// (at ThumbnailManager's refresh tick, on the UI thread) and in Forget, and the caller may be a pool thread
-			// (MainFormPresenter.CharactersOpenWindows.cs:86, run by Task.Run at :28) that overlaps that tick. So this read does not use
+			// (MainFormPresenter.ReadOpenWindows, run by its OpenWindowsRunner) that overlaps that tick. So this read does not use
 			// them: the pid check in GetAppUserModelId holds on any thread, and a check from them would refuse nothing more
 			return ProcessMonitor.GetTopLevelWindows(ids)
 				.SelectMany(process => process.Value.Select(window => (window.Handle, window.Title.Replace("—", "-"), Shell32NativeMethods.GetAppUserModelId(window.Handle, process.Key))))

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using EveOPreview.Configuration;
 using EveOPreview.Services;
@@ -103,7 +104,7 @@ namespace EveOPreview.Presenters
 
 			this._openWindowsReading = true;
 			int loads = this._profileLoads;
-			int closings = this._openWindowsClosings;
+			CancellationToken opening = this.OpenWindowsOpening();
 			try
 			{
 				List<OpenWindowRead> read = await this.OpenWindowsRunner(this.ReadOpenWindows);
@@ -117,9 +118,9 @@ namespace EveOPreview.Presenters
 				this._openWindowsReading = false;
 			}
 
-			if (closings == this._openWindowsClosings)
+			if (!opening.IsCancellationRequested)
 			{
-				this.ReadOpenWindowIcons();
+				this.ReadOpenWindowIcons(opening);
 			}
 		}
 
