@@ -95,9 +95,9 @@ namespace EveOPreview.Services.Implementation
 			MatchTimeoutMilliseconds)]
 		private static partial Regex LocalLinePattern();
 
-		// Names: letters, digits, space, apostrophe (straight, or the typographic U+2019 some module names have), hyphen, dot. No colon,
-		// bracket or angle bracket, so a player's chat text with the phrase in it cannot be taken for a log line.
-		private const string Name = @"[\p{L}\p{N}'\u2019\-\. ]{1,64}";
+		// Names: letters, digits, space, apostrophe (straight, or the typographic pair U+2018 and U+2019 some module names have), hyphen, dot.
+		// No colon, bracket or angle bracket, so a player's chat text with the phrase in it cannot be taken for a log line.
+		private const string Name = @"[\p{L}\p{N}'\u2018\u2019\-\. ]{1,64}";
 
 		// The inviter's name: at most three words, each without a space. A line with more words in front of the phrase
 		// ("Hostile Pilot said Hostile Pilot wants you to join their fleet") gives no invite. A prefix of three words or

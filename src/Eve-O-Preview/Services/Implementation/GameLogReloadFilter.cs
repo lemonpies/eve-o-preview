@@ -3,13 +3,14 @@ using System.Collections.Generic;
 
 namespace EveOPreview.Services.Implementation
 {
-	// Out of ammo without the normal reloads (game-log design, question 11). "<module> has run out of charges" also fires on every
-	// automatic reload, with a "Loading the ..." line within a second of it, by the lines' own times. No name pairs the two: the one names
-	// the module ("Torpedo Launcher II"), the other its group ("Missile Launcher Torpedo"). But a reload writes one of each (56 of 56 in
-	// the logs, the Loading line in the same second or the next), so a Loading line takes back one out of ammo line, in either order, and a
-	// module that is empty while another reloads still gives its event. Because the Loading line may still come, an out of ammo line is
-	// held until HoldTime after it was read and then let through; every other event passes at once. The Loading lines themselves go no
-	// further than this class. One filter per file, no I/O.
+	// Out of ammo without the normal reloads (game-log design, question 11). "<module> has run out of charges" also fires on every automatic
+	// reload, with a "Loading the ..." line within a second of it, by the lines' own times. No name pairs the two: the one names the module
+	// ("Torpedo Launcher II"), the other its group ("Missile Launcher Torpedo"). But an automatic reload writes one of each (56 of 56 in the
+	// logs, the Loading line in the same second or the next), so a Loading line takes back one out of ammo line, in either order, and a
+	// module that is empty while another reloads by itself still gives its event. The limit: a reload by hand writes a Loading line alone, so
+	// one within a second of another module running dry can take back that module's line (0.4 % of the fighting seconds in the logs are that
+	// close to one). Because the Loading line may still come, an out of ammo line is held until HoldTime after it was read and then let
+	// through; every other event passes at once. The Loading lines themselves go no further than this class. One filter per file, no I/O.
 	public sealed class GameLogReloadFilter
 	{
 		public static readonly TimeSpan LineWindow = TimeSpan.FromSeconds(1);
