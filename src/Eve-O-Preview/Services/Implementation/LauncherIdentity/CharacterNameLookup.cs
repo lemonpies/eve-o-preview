@@ -305,6 +305,12 @@ namespace EveOPreview.Services.Implementation
 				int refused = 0;
 				foreach (KeyValuePair<long, string> pair in names)
 				{
+					if (!this._store.IsCharacterKnown(EsiNames.Datasource, pair.Key))
+					{
+						// Forgotten while its name was asked for: the answer does not bring it back
+						continue;
+					}
+
 					if (this._store.LearnLookedUpName(EsiNames.Datasource, pair.Key, pair.Value, now.Date))
 					{
 						taken++;

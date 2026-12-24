@@ -712,6 +712,7 @@ namespace EveOPreview.Configuration
 				this._lastPageSet = false;
 			}
 
+			this.ForgetInTheFileRead(older);
 			this.LauncherIdentity.MergeUnder(older.LauncherIdentity.ToData());
 			foreach (ImportedCharacterEntry entry in older.ImportedCharacters)
 			{

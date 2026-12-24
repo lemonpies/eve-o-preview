@@ -464,7 +464,7 @@ namespace EveOPreview.Services.Implementation
 			}
 		}
 
-		// ---- the player's side (design 3.9: a view, an optional name, forget) ----
+		// ---- the player's side (design 3.9: a view, an optional name, forget; one character or account: LauncherIdentityStore.Forget.cs) ----
 
 		// The name the player gave the account; null or empty clears it. false: the account isn't known
 		public bool SetAccountName(string tenant, long userId, string accountName)
@@ -482,18 +482,6 @@ namespace EveOPreview.Services.Implementation
 		public string GetAccountName(string tenant, long userId)
 		{
 			return this._tenants.TryGetValue(tenant ?? "", out Tenant data) && data.Accounts.TryGetValue(userId, out AccountRecord account) ? account.AccountName : null;
-		}
-
-		// Forgets one account: its characters, its last-played character and its name. The character ids -> names stay.
-		public bool ForgetAccount(string tenant, long userId)
-		{
-			bool removed = this._tenants.TryGetValue(tenant ?? "", out Tenant data) && data.Accounts.Remove(userId);
-			if (removed)
-			{
-				this.MarkChanged();
-			}
-
-			return removed;
 		}
 
 		// Forgets everything
