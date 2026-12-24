@@ -321,13 +321,15 @@ namespace EveOPreview.View.Windowless.Layout
 		/// beside it are (a stretched box kept the English top). A block text whose line holds a run's inline-level box taller than its line box
 		/// (05's and 07's padded, bordered key chip .kbd, 15.5 px on a 12.27 or 13.42 px line) has its first line where the browser put it: the
 		/// line box grows round the chip and the text stands lower on the line's baseline, so its line starts where the record's does
-		/// (RecordedLineTop), that far below the box's top
+		/// (RecordedLineTop), that far below the box's top. So does an inline text (a span: 03's import status chips, a picker's name): its
+		/// record's box is its font's content area, not its line box, and Segoe UI's (15 px at 10.67 px) is taller than its 12.27 px line, so the
+		/// line starts below the box's top
 		/// </summary>
 		private float FirstLineOffset(float height)
 		{
 			float inset = this.InsetStart(false);
 			bool cell = this.Parent?.Data.Layout == "trow";
-			if (!(this.Text.Flex || cell) && this.Text.Lines.Count > 0 && this.HoldsTallInline())
+			if (!(this.Text.Flex || cell) && this.Text.Lines.Count > 0 && (this.HoldsTallInline() || this.Data.Inline))
 			{
 				return this.RecordedLineTop() - this.Floor.Y;
 			}

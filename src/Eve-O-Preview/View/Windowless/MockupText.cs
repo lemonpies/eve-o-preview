@@ -277,10 +277,9 @@ namespace EveOPreview.View.Windowless
 
 		/// <summary>
 		/// One line of text: its left at x, in the CSS line box from lineTop, lineHeight high (in the Graphics' px); cut with an ellipsis where it
-		/// would pass maxWidth (0: never cut). Only user data is ever cut (README section 2). flooredLeading: the baseline where Blink puts it,
-		/// the half-leading floored (FallbackBaseline), for a role whose line the browser lays out so (LayoutText.FlooredLeading)
+		/// would pass maxWidth (0: never cut). Only user data is ever cut (README section 2)
 		/// </summary>
-		public static void DrawLine(Graphics g, string text, Font font, Color color, float x, float lineTop, float lineHeight, float maxWidth = 0f, bool flooredLeading = false)
+		public static void DrawLine(Graphics g, string text, Font font, Color color, float x, float lineTop, float lineHeight, float maxWidth = 0f)
 		{
 			if (string.IsNullOrEmpty(text))
 			{
@@ -297,7 +296,7 @@ namespace EveOPreview.View.Windowless
 				// YaHei's Chinese glyphs (Latin drew; pictures); the text stands at its top and NoClip lets nothing be cut
 				float cell = face.GetHeight(g) * 2f;
 				float ascent = Ascent(face, g);
-				float top = (flooredLeading ? MockupText.FallbackBaseline(face, g, lineTop, lineHeight) : MockupText.Baseline(face, g, lineTop, lineHeight)) - ascent;
+				float top = MockupText.Baseline(face, g, lineTop, lineHeight) - ascent;
 				// Copies only for a synthetic bold: a Semibold text is one draw of its own face
 				float bold = MockupText.SyntheticBold(font) ? BoldOffset(font, g) : 0f;
 				float width = maxWidth > 0f ? maxWidth : 100000f;
@@ -332,14 +331,14 @@ namespace EveOPreview.View.Windowless
 		}
 
 		/// <summary>
-		/// The row a line's baseline stands on, as the browser puts it: the font's ascent and descent, each rounded to whole px, centred in the
-		/// line box (the CSS half-leading), the baseline on a whole px (a half rounded up the page)
+		/// The row a line's baseline stands on, as the browser puts it: Blink's, from the face's own ascent and descent, each rounded to whole
+		/// px, the half-leading above the baseline floored (FallbackBaseline with the face as its primary font). Segoe UI's ascent and descent
+		/// (16 px at 11.67 px) are taller than most of the mock-ups' lines (13.42 px), and the floored half-leading of -1.29 px stands the text a
+		/// row higher than the centred one did (the Dummy preview's labels, 02's caption, every block text of the records)
 		/// </summary>
 		public static float Baseline(Font font, Graphics g, float lineTop, float lineHeight)
 		{
-			Font face = MockupText.FaceOf(font);
-			float ascent = Ascent(face, g);
-			return (float)Math.Ceiling(lineTop + ((lineHeight - ascent - Descent(face, g)) / 2f) + ascent - 0.5f);
+			return MockupText.FallbackBaseline(MockupText.FaceOf(font), g, lineTop, lineHeight);
 		}
 
 		private static float Descent(Font face, Graphics g)
