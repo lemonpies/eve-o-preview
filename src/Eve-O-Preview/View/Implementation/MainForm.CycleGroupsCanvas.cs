@@ -95,7 +95,9 @@ namespace EveOPreview.View
 				this._selectedCycleGroupIndex = index;
 				this.CycleGroupSelected?.Invoke(index);
 			};
-			page.GroupDragged = (from, to) => this.RunAfterClick(() => this.CycleGroupMoveRequested?.Invoke(from, to - from));
+			// A drop acts at once, as a status's does on Status markers: the row stands in its place when the mouse-up returns. The canvas has
+			// let the drag go before it gives the drop (Canvas.PointerUp), the list or table raises it last, and it opens no dialog
+			page.GroupDragged = (from, to) => this.CycleGroupMoveRequested?.Invoke(from, to - from);
 			page.GroupRenamed = this.RenameCycleGroupFromPage;
 			page.Later = this.RunAfterClick;
 			page.MoveGroupUpClicked = () => this.MoveSelectedCycleGroup(-1);
@@ -109,7 +111,7 @@ namespace EveOPreview.View
 			page.ForwardKeysClicked = () => this.SelectedGroupEdit(index => this.RunAfterClick(() => this.HotkeyListEditRequested?.Invoke(ViewHotkeyList.CycleForward, index)));
 			page.BackwardKeysClicked = () => this.SelectedGroupEdit(index => this.RunAfterClick(() => this.HotkeyListEditRequested?.Invoke(ViewHotkeyList.CycleBackward, index)));
 			page.PriorityChanged = priority => this.SelectedGroupEdit(index => this.CycleGroupKeepPlaceChanged?.Invoke(index, priority));
-			page.MemberMoved = (title, offset) => this.SelectedGroupEdit(index => this.RunAfterClick(() => this.MoveCycleGroupMember(index, title, offset)));
+			page.MemberMoved = (title, offset) => this.SelectedGroupEdit(index => this.MoveCycleGroupMember(index, title, offset));
 			page.MemberRemoved = title => this.SelectedGroupEdit(index => this.RunAfterClick(() => this.CycleGroupMembershipChanged?.Invoke(index, title, false)));
 			page.MemberAdded = title => this.SelectedGroupEdit(index => this.RunAfterClick(() => this.CycleGroupMembershipChanged?.Invoke(index, title, true)));
 		}
