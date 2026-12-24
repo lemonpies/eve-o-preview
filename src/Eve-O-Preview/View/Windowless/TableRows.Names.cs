@@ -29,11 +29,12 @@ namespace EveOPreview.View.Windowless
 		// the record draws, the layout never growing a sample text that cuts with "…"; a longer name takes the room up to the end of the box it stands in
 		// (the cell's name box, the Online badge beside it) before it is cut, as the table's own column would show it. A tag after the name (03's
 		// "App": AddsTags) keeps its gap and moves to the name's new end; a box that holds another part after the name (04's "also in" tag) shares its
-		// room as the pass gave it
+		// room as FitTag gives it
 		private void WidenNames()
 		{
 			foreach (Made made in this._made.Values)
 			{
+				TableRows.FitTag(made);
 				foreach ((LabelElement label, float inset) in made.Names)
 				{
 					Element parent = label.Parent;

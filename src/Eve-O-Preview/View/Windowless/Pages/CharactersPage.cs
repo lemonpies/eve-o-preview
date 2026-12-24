@@ -304,7 +304,7 @@ namespace EveOPreview.View.Windowless.Pages
 		}
 
 		// Each row's cells as its entry says: the name, the label, the key (its refused look while another program holds it), the ticks (Login
-		// Screen greyed on an application window's row), the gear's custom mark and the bin (greyed where it can't forget); each control wired once
+		// Screen greyed on an application window's row), the gear's chip and custom mark and the bin (greyed where it can't forget); each control wired once
 		private void WireRows()
 		{
 			if (this.Entries == null)
@@ -409,6 +409,12 @@ namespace EveOPreview.View.Windowless.Pages
 			if (dot != null)
 			{
 				dot.Visible = entry.Custom;
+			}
+
+			ButtonElement gear = this.GearOf(title);
+			if (gear != null)
+			{
+				this.Rows.GiveGearLook(title, gear, entry.Custom);
 			}
 
 			ButtonElement bin = this.BinOf(title);
