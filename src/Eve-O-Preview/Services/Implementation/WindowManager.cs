@@ -471,6 +471,8 @@ namespace EveOPreview.Services.Implementation
 				switch (animation)
 				{
 					case AnimationStyle.OriginalAnimation:
+						// Animation at Shown: Minimize all and a refused switch leave the setting every application shares alone
+						return WindowManager.SendMinimize(handle, timeoutMs);
 					case AnimationStyle.NoAnimationGlobal:
 						TurnOffAnimation();
 						try
