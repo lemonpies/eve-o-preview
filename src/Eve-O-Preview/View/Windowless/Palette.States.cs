@@ -325,7 +325,7 @@ namespace EveOPreview.View.Windowless
 			[(ElementKind.Button, "IconXs07", StateSlot.Pressed)] = new StateLook { Fill = S(46, 46, 50, 216, 224, 234), Border = S(88, 88, 94, 132, 140, 152), Text = S(224, 224, 228, 15, 23, 42) },
 			// 00:4531, light 00:4658 (.btn.ico-xs.i07.dis)
 			[(ElementKind.Button, "IconXs07", StateSlot.Disabled)] = new StateLook { Fill = S(44, 44, 46, 236, 236, 238), Border = S(66, 66, 70, 206, 206, 210), Text = S(118, 118, 126, 126, 126, 132) },
-			// G2:852, light G2:939 (.fx.hov)
+			// G2:878, light G2:965 (.fx.hov)
 			[(ElementKind.Button, "FileClear", StateSlot.Hover)] = new StateLook { Fill = S(92, 54, 58, 254, 226, 226), Text = S(255, 220, 220, 185, 28, 28) },
 			// P2:663, light P2:672 (.fx.prs)
 			[(ElementKind.Button, "FileClear", StateSlot.Pressed)] = new StateLook { Fill = S(58, 30, 34, 248, 182, 182), Border = S(146, 72, 78, 153, 27, 27), Text = S(242, 192, 196, 127, 29, 29) },
