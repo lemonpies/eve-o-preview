@@ -35,6 +35,7 @@ namespace EveOPreview.View.Windowless
 		private void PaintPass(PaintContext context, Rectangle clip, bool live)
 		{
 			Rectangle whole = new Rectangle(Point.Empty, this.ClientSize);
+			context.SquareWindow = this.LeavesCornersToDwm(live);
 			context.FillDevice(whole, this.Background);
 			this.PaintInFlowThenPositioned(context, Rectangle.Inflate(clip, 1, 1));
 			this.PaintFocus(context);
@@ -46,10 +47,16 @@ namespace EveOPreview.View.Windowless
 			}
 		}
 
-		// Whether a paint draws the window's rounded edge: not the live paint of a window DWM rounds and borders itself (SystemRoundsCorners)
+		// Whether a paint leaves the window's corners to DWM: the live paint of a window DWM rounds and borders itself (SystemRoundsCorners)
+		private bool LeavesCornersToDwm(bool live)
+		{
+			return live && this.SystemRoundsCorners;
+		}
+
+		// Whether a paint draws the window's rounded edge
 		private bool DrawsEdge(bool live)
 		{
-			return this.WindowRadius > 0f && !(live && this.SystemRoundsCorners);
+			return this.WindowRadius > 0f && !this.LeavesCornersToDwm(live);
 		}
 
 #if !LINUX

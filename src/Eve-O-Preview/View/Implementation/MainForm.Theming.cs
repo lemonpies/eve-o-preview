@@ -126,8 +126,8 @@ namespace EveOPreview.View
 		}
 
 #if !LINUX
-		// The Windows build run under Wine (the Linux build always takes the fallback, above)
-		private static bool IsWine()
+		// The Windows build run under Wine (the Linux build always takes the fallback, above); the windows' corners ask it too (SystemCorners)
+		internal static bool IsWine()
 		{
 			try
 			{

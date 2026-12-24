@@ -684,6 +684,9 @@ namespace EveOPreview.View.Windowless
 		/// <summary>The radius of the rounded inside its children are clipped to (a list box's 6: the mock-up's overflow hidden with radius), 0 square.</summary>
 		internal virtual float ClipRadius => 0f;
 
+		/// <summary>The radius its children are clipped to in a paint: ClipRadius, but square for the window's own box where DWM rounds the window.</summary>
+		internal virtual float ClipRadiusIn(PaintContext context) => this.ClipRadius;
+
 		/// <summary>
 		/// Whether its children are clipped a hairline inside its bounds, inside its 1 px border, when it clips them: false for a box with no
 		/// border whose child draws on its edge (02's dashed-host canvas, whose svg outline is its outermost px; NineCellElement)

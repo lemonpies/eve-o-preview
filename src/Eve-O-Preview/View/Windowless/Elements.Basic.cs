@@ -129,6 +129,16 @@ namespace EveOPreview.View.Windowless
 
 		internal override float ClipRadius => this.Clips ? this.ClipCorner : 0f;
 
+		/// <summary>
+		/// The box is the window itself (a record's rounded root: PageFromData.Box): in a live paint of a window DWM rounds it is square, its
+		/// corners cut by DWM alone, whose radius is its own at each scale (PaintContext.SquareWindow)
+		/// </summary>
+		internal bool IsWindowBox { get; set; }
+
+		private bool SquareIn(PaintContext context) => this.IsWindowBox && context.SquareWindow;
+
+		internal override float ClipRadiusIn(PaintContext context) => this.SquareIn(context) ? 0f : this.ClipRadius;
+
 		// A box clips inside its border, as CSS's overflow: hidden clips at the padding box; one with no border clips at its edge (06's import
 		// preview table body, .tscroll in the .tbox's 1 px border: its head row's fill met the border). A collapsed table's own border, taken into
 		// its cells' (CollapsedBorders), is still its border: it clips inside it, so its outer collapsed borders are clipped off as the browser
@@ -275,13 +285,14 @@ namespace EveOPreview.View.Windowless
 		/// <summary>The box's fill and its 1 px border in a look (its own, or a dragged part's: NineCellElement), dashed where it is.</summary>
 		internal void PaintBox(PaintContext context, Ink? fill, Ink? border)
 		{
+			float radius = this.SquareIn(context) ? 0f : this.Radius;
 			if (this.Dashed && border.HasValue)
 			{
-				context.DashedBox(this.Bounds, this.Radius, fill, border.Value);
+				context.DashedBox(this.Bounds, radius, fill, border.Value);
 				return;
 			}
 
-			context.Box(this.Bounds, this.Radius, fill, border);
+			context.Box(this.Bounds, radius, fill, border);
 		}
 	}
 

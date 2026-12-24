@@ -100,9 +100,9 @@ namespace EveOPreview.View
 			IntPtr handle = this.Handle;
 			// Explicitly request Windows 11 rounded corners (DWMWCP_ROUND = 2) on EVE-O's own settings
 			// window handle because WM_NCCALCSIZE returning 0 otherwise leaves the corners sharp;
-			// Windows 10 and Wine have no corner rounding and refuse this attribute, and the canvases
-			// draw the rounded edge themselves (Canvas.SystemRoundsCorners).
-			bool rounded = this.SetOwnWindowDwmAttribute(handle, DWMWA_WINDOW_CORNER_PREFERENCE, DWMWCP_ROUND) == 0;
+			// Windows 10 refuses this attribute and Wine takes it without rounding anything (SystemCorners):
+			// there the canvases draw the rounded edge themselves (Canvas.SystemRoundsCorners).
+			bool rounded = Windowless.SystemCorners.Rounds(this.SetOwnWindowDwmAttribute(handle, DWMWA_WINDOW_CORNER_PREFERENCE, DWMWCP_ROUND));
 			foreach (Windowless.Canvas canvas in this.WindowCanvases)
 			{
 				canvas.SystemRoundsCorners = rounded;

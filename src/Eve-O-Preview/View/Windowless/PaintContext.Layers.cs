@@ -49,6 +49,12 @@ namespace EveOPreview.View.Windowless
 #endif
 
 		/// <summary>
+		/// Whether this paint leaves the window's round corners to DWM (Canvas.SystemRoundsCorners, a live paint): the record's window box
+		/// (BoxElement.IsWindowBox) is then drawn, and clips its children, square
+		/// </summary>
+		internal bool SquareWindow { get; set; }
+
+		/// <summary>
 		/// The drawing state now, to Restore to: the Graphics' (on the GPU the stand-in's, whose smoothing the elements set) and the surface's
 		/// depth
 		/// </summary>

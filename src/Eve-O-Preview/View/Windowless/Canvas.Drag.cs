@@ -102,6 +102,9 @@ namespace EveOPreview.View.Windowless
 		private Bitmap _dragScene;
 		private float _dragSceneScale;
 
+		// Whether it was painted with the window's corners left to DWM (a live paint's): a picture paints its own, round
+		private bool _dragSceneSquare;
+
 		/// <summary>Whether the window under the row being dragged is held painted (the moves of the drag repaint from it).</summary>
 		internal bool HoldsDragScene => this._dragScene != null;
 
@@ -138,13 +141,14 @@ namespace EveOPreview.View.Windowless
 			}
 
 			Rectangle whole = new Rectangle(Point.Empty, size);
-			if (this._dragScene == null || this._dragScene.Size != size || this._dragSceneScale != this.EngineScale)
+			bool square = this.LeavesCornersToDwm(live);
+			if (this._dragScene == null || this._dragScene.Size != size || this._dragSceneScale != this.EngineScale || this._dragSceneSquare != square)
 			{
 				this.DropDragScene();
 				Bitmap scene = new Bitmap(size.Width, size.Height, PixelFormat.Format32bppPArgb);
 				using (Graphics inScene = Graphics.FromImage(scene))
 				{
-					PaintContext sceneContext = new PaintContext(inScene, this.EngineScale, this.Palette, this._language);
+					PaintContext sceneContext = new PaintContext(inScene, this.EngineScale, this.Palette, this._language) { SquareWindow = square };
 					sceneContext.FillDevice(whole, this.Background);
 					this.PaintInFlowThenPositioned(sceneContext, Rectangle.Inflate(whole, 1, 1));
 					this.PaintFocus(sceneContext);
@@ -152,6 +156,7 @@ namespace EveOPreview.View.Windowless
 
 				this._dragScene = scene;
 				this._dragSceneScale = this.EngineScale;
+				this._dragSceneSquare = square;
 			}
 
 			Rectangle shown = Rectangle.Intersect(clip, whole);

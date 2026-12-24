@@ -66,7 +66,8 @@ namespace EveOPreview.View.Windowless
 		/// <summary>
 		/// Whether DWM rounds the canvas's window (Windows 11): its host sets it when DWM took DWMWCP_ROUND, and has DWM draw the window's
 		/// border in the canvas's background colour. The window's live paint then leaves the rounded edge to DWM, whose radius is its own at
-		/// each scale: the engine's edge under it showed as a dark crescent at 150 %. A picture (PaintCanvas) still draws the edge
+		/// each scale: the engine's edge under it showed as a dark crescent at 150 %. The record's own window box, drawn with the same corners,
+		/// is square in that paint too (PaintContext.SquareWindow). A picture (PaintCanvas) still draws both round
 		/// </summary>
 		public bool SystemRoundsCorners { get; set; }
 
@@ -344,11 +345,12 @@ namespace EveOPreview.View.Windowless
 			Rectangle inner = Rectangle.Intersect(clip, Rectangle.Inflate(device, -edge, -edge));
 			PaintState state = context.Save();
 			context.Clip(inner);
-			if (element.ClipRadius > 0f)
+			float clipRadius = element.ClipRadiusIn(context);
+			if (clipRadius > 0f)
 			{
 				// Inside its rounded corners, anti-aliased as the browser clips them (drift A4)
 				Rectangle inside = Rectangle.Inflate(device, -edge, -edge);
-				RoundedClip round = new RoundedClip(inside, Math.Max(0, context.Px(element.ClipRadius) - edge), System.Drawing.Drawing2D.CombineMode.Intersect);
+				RoundedClip round = new RoundedClip(inside, Math.Max(0, context.Px(clipRadius) - edge), System.Drawing.Drawing2D.CombineMode.Intersect);
 				context.Clipped(round, inner, (c, where) => this.PaintChildrenOf(c, element, where));
 			}
 			else
