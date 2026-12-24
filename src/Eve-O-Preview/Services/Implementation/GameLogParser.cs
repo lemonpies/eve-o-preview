@@ -182,8 +182,16 @@ namespace EveOPreview.Services.Implementation
 		{
 			if (Make(GameLogLayout.Decloak, text, GameLogEventKind.Decloaked, time, out result)
 				|| Make(GameLogLayout.Autopilot, text, GameLogEventKind.AutopilotArrived, time, out result)
-				|| Make(GameLogLayout.StargateDenied, text, GameLogEventKind.Aggression, time, out result))
+				|| Make(GameLogLayout.StargateDenied, text, GameLogEventKind.Aggression, time, out result)
+				|| Make(GameLogLayout.WarpBlockedNotice, text, GameLogEventKind.WarpBubbleBlocked, time, out result))
 			{
+				return true;
+			}
+
+			Match conduit = GameLogLayout.ConduitJump.Match(text);
+			if (conduit.Success)
+			{
+				result = new GameLogEvent(GameLogEventKind.SystemChanged, time, conduit.Groups["system"].Value);
 				return true;
 			}
 

@@ -45,6 +45,10 @@ namespace EveOPreview.Services.Implementation
 		// (GameLogFocusMarkers), as only it knows the front client
 		public static readonly TimeSpan FrontLife = TimeSpan.FromSeconds(10);
 
+		// A disconnect line more than this after the one that fired the marker is a firing of its own. Most losses have all their lines within
+		// it; the few that go on for longer show the marker once more, which is the safe side of hiding a client's own loss
+		public static readonly TimeSpan DisconnectedNewFiringAfter = TimeSpan.FromSeconds(60);
+
 		// The lives of the status effects (status-effects design, section 2): constants and no settings (the go, 2026-11-15), from the
 		// last line that renewed the marker. The values are GameLogLayout's.
 		public static readonly TimeSpan WarpScrambleLife = TimeSpan.FromSeconds(GameLogLayout.WarpScrambleLifeSeconds);
@@ -533,8 +537,10 @@ namespace EveOPreview.Services.Implementation
 				case GameLogEventKind.Disconnected:
 					// The network line, the transport line and the lines of the other clients that share the file are one lost connection and one
 					// firing: a later one doesn't bring back a marker the player has looked at. The client's next other line ends it (Take), so a
-					// later loss is a new one
-					if (!client.Markers.ContainsKey(GameLogMarkerKind.Disconnected))
+					// later loss is a new one. A client that stayed connected and quiet has no such line: its own loss, well after another's, is
+					// told by the time since the firing
+					if (!client.Markers.TryGetValue(GameLogMarkerKind.Disconnected, out ActiveMarker fired)
+						|| ((this._clock.Milliseconds - fired.ReadAtMs) > GameLogHub.DisconnectedNewFiringAfter.TotalMilliseconds))
 					{
 						this.Show(client, GameLogMarkerKind.Disconnected);
 					}
