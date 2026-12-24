@@ -46,18 +46,22 @@ namespace EveOPreview.Services.Implementation
 		[GeneratedRegex(@"^\+\d{1,6} GJ energy drained from " + StatusLabel + @" - \S[^\r\n]{0,99}$", RegexOptions.CultureInvariant, MatchTimeoutMilliseconds)]
 		private static partial Regex EnergyDrainedOutgoingPattern();
 
-		// (combat) "You're jammed by <label> - <module>": an ECM jam on the client, NPC or player alike. Only "You're jammed by" counts: the
-		// client's own jam ("You jammed <label> - <module>") gives no event. The label and the module are matched, never kept
+		// (combat) an ECM jam on the client, NPC or player alike: "You're jammed by <label> - <module>", and an ECM burst's "Your target
+		// locks broken by <label> - <module>". Only these two count: the client's own jam ("You jammed <label> - <module>") gives no
+		// event. The label and the module are matched, never kept
 		public static readonly Regex EcmJammed = GameLogLayout.EcmJammedPattern();
 
-		[GeneratedRegex(@"^You're jammed by " + StatusLabel + @"$", RegexOptions.CultureInvariant, MatchTimeoutMilliseconds)]
+		[GeneratedRegex(@"^(?:You're jammed|Your target locks broken) by " + StatusLabel + @"$", RegexOptions.CultureInvariant, MatchTimeoutMilliseconds)]
 		private static partial Regex EcmJammedPattern();
 
-		// (any tag) a fleet warp that this character took part in (design 1.5): "Following <pilot> in warp". The name of the pilot is matched
-		// as the inviter of an invite is (at most three words) and never kept.
+		// The name of the pilot a fleet warp follows: up to six words and 64 characters, more than an invite's three (PilotName) as a name may
+		// have more. No word of it starts "in warp", so a line that says the phrase twice is no name
+		private const string FleetWarpPilot = @"(?=[^\r\n]{1,64} in warp$)[\p{L}\p{N}'\-\.]{1,24}(?: (?!in warp\b)[\p{L}\p{N}'\-\.]{1,24}){0,5}";
+
+		// (any tag) a fleet warp that this character took part in (design 1.5): "Following <pilot> in warp". The name is matched, never kept.
 		public static readonly Regex FleetWarpFollow = GameLogLayout.FleetWarpFollowPattern();
 
-		[GeneratedRegex(@"^Following " + PilotName + @" in warp$", RegexOptions.CultureInvariant, MatchTimeoutMilliseconds)]
+		[GeneratedRegex(@"^Following " + FleetWarpPilot + @" in warp$", RegexOptions.CultureInvariant, MatchTimeoutMilliseconds)]
 		private static partial Regex FleetWarpFollowPattern();
 
 		// (any tag) a "Regrouping..." line ("Regrouping to <pilot>"), which the 2026-10-25 analysis counted beside the follow line and which
@@ -76,6 +80,15 @@ namespace EveOPreview.Services.Implementation
 
 		[GeneratedRegex(@"^You are within a warp disruption zone\b[^\[\]<>\r\n]{0,150}$", RegexOptions.CultureInvariant, MatchTimeoutMilliseconds)]
 		private static partial Regex WarpBubbleBlockedPattern();
+
+		// (notify) two more reasons a fleet warp didn't go as told, each the same event as the bubble line and nothing alone either: "<object>
+		// is intersecting your warp path" (a drag or stop bubble on the way; that wording is not checked against a real line) and "You cannot
+		// warp while you are cloaked."
+		public static readonly Regex WarpBlockedNotice = GameLogLayout.WarpBlockedNoticePattern();
+
+		[GeneratedRegex(@"^(?:[^\[\]<>:\r\n]{1,150} is intersecting your warp path|You cannot warp while you are cloaked)\b[^\[\]<>:\r\n]{0,150}$",
+			RegexOptions.CultureInvariant, MatchTimeoutMilliseconds)]
+		private static partial Regex WarpBlockedNoticePattern();
 
 		// The first colour of a neut line's raw text, read before the markup is removed (design 1.2)
 		public static readonly Regex FirstColour = GameLogLayout.FirstColourPattern();

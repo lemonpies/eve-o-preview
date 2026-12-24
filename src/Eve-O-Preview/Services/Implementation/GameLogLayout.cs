@@ -102,6 +102,10 @@ namespace EveOPreview.Services.Implementation
 		// fewer still matches, because a real name can have spaces: that is the one case the pattern cannot tell apart.
 		private const string PilotName = @"[\p{L}\p{N}'\-\.]{1,24}(?: [\p{L}\p{N}'\-\.]{1,24}){0,2}";
 
+		// A solar system's name: letters, digits, spaces, hyphens and apostrophes, with a letter or a digit at both ends, so the full stop or the
+		// comma behind it in a sentence is no part of it
+		private const string SystemName = @"[\p{L}\p{N}](?:[\p{L}\p{N}'\- ]{0,62}[\p{L}\p{N}])?";
+
 		// (None) "Jumping from A to B": the event's detail is B
 		public static readonly Regex Jump = GameLogLayout.JumpPattern();
 
@@ -114,6 +118,15 @@ namespace EveOPreview.Services.Implementation
 		[GeneratedRegex(@"^Channel changed to Local : (?<system>" + Name + @")$", RegexOptions.CultureInvariant, MatchTimeoutMilliseconds)]
 		private static partial Regex LocalChannelPattern();
 
+		// (notify) a Conduit Jump, which writes no "Jumping from": "A Conduit Field activated by <pilot> jumps you to X." for a passenger and
+		// "Activating a Conduit Field jumps you to X" for the pilot who activates it (that wording is not checked against a real line). The
+		// event's detail is X alone, without what may follow it; the pilot's name is matched and never read out
+		public static readonly Regex ConduitJump = GameLogLayout.ConduitJumpPattern();
+
+		[GeneratedRegex(@"^(?:Activating a Conduit Field|A Conduit Field activated by " + Name + @") jumps you to (?<system>" + SystemName
+			+ @")(?: ?[\.,;!\(][^\[\]<>:\r\n]{0,150})?$", RegexOptions.CultureInvariant, MatchTimeoutMilliseconds)]
+		private static partial Regex ConduitJumpPattern();
+
 		// A lost connection gives the network line, the transport line, or both in either order and up to minutes apart. The network line
 		// ("... and the EVE Online server has been interrupted. <br> ", its markup and white space gone before the match; "the EVE server" in an
 		// older client) goes on over lines with no time of their own (GameLogRead.ContinuationLines)
@@ -124,12 +137,12 @@ namespace EveOPreview.Services.Implementation
 			MatchTimeoutMilliseconds)]
 		private static partial Regex DisconnectPattern();
 
-		// Proximity to an object, with or without "a nearby " before it ("... to a nearby Purifier.", "... to Guristas Pith Ship."), and a
-		// Mobile Observatory's pulse (the lines another preview tool matches)
+		// (notify) Any line that says a cloak deactivates, whatever the cause it names or none: proximity to an object ("... due to proximity to
+		// a nearby Purifier."), a Mobile Observatory's pulse, or another. Only a short text without a colon, brackets or markup may stand in
+		// front of the phrase, so a quoted line ("<name> says: ...") gives no event
 		public static readonly Regex Decloak = GameLogLayout.DecloakPattern();
 
-		[GeneratedRegex(@"^Your cloak deactivates due to (?:proximity to (?:a nearby )?|a pulse from a Mobile Observatory)[^\r\n]{0,200}$", RegexOptions.CultureInvariant,
-			MatchTimeoutMilliseconds)]
+		[GeneratedRegex(@"^(?:[^\[\]<>:\r\n]{0,100} )?cloak deactivates\b[^\r\n]{0,240}$", RegexOptions.CultureInvariant, MatchTimeoutMilliseconds)]
 		private static partial Regex DecloakPattern();
 
 		// A plain "Autopilot disabled" is another event (the player turned it off) and gives no marker.

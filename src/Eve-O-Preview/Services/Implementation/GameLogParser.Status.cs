@@ -45,7 +45,7 @@ namespace EveOPreview.Services.Implementation
 				return true;
 			}
 
-			// An ECM jam on the client; the client's own jam has another shape and gives none
+			// An ECM jam or burst on the client; the client's own jam has another shape and gives none
 			if (GameLogLayout.EcmJammed.IsMatch(text))
 			{
 				result = new GameLogEvent(GameLogEventKind.EcmJammed, time, string.Empty, GameLogEventDirection.Incoming);
@@ -57,8 +57,9 @@ namespace EveOPreview.Services.Implementation
 		}
 
 		// The lines of a fleet warp that held a character (status-effects design, 1.5), matched by their phrase under any tag: the follow
-		// line, the regroup line and the bubble line. None gives a marker as it is read: GameLogWarpPairing pairs a follow or regroup line
-		// with a bubble line, and only its DidntWarp and a follow or regroup line with no partner go on. No name is kept: the Detail is empty.
+		// line, the regroup line and the bubble line (TryNotify gives the bubble line's kind for two more lines, under notify alone). None
+		// gives a marker as it is read: GameLogWarpPairing pairs a follow or regroup line with a bubble line, and only its DidntWarp and a
+		// follow or regroup line with no partner go on. No name is kept: the Detail is empty.
 		private static bool TryFleetWarp(string text, DateTime time, out GameLogEvent result)
 		{
 			if (GameLogLayout.FleetWarpFollow.IsMatch(text))
