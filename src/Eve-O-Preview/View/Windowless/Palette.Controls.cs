@@ -97,6 +97,10 @@ namespace EveOPreview.View.Windowless
 				[Token.Cell07KeyUnsetBack] = Pick(39, 39, 41, 246, 246, 248),
 				[Token.Cell07KeyUnsetText] = Pick(138, 138, 144, 102, 102, 108),
 				[Token.Cell07KeyClear] = Pick(146, 146, 152, 102, 102, 108),
+				// 03 252 (light 739), drawn by 00 5630 and 5863 ("Sel: Custom rest"); its hovered look is Palette.States' "Gear.Selected.Custom"
+				[Token.GearSelectedCustomBack] = Pick(20, 62, 88, 186, 230, 253),
+				[Token.GearSelectedCustomBorder] = Pick(125, 211, 252, 2, 132, 199),
+				[Token.GearSelectedCustomText] = Pick(255, 255, 255, 3, 105, 161),
 				// 02's Dummy canvas while a part is dragged: 00 816-842 (.dprev-ghost, .dprev-drag; the .dprev-snap fill is never drawn) and
 				// 1610-1616 (.dprev-cyc and .dprev-syms .ghost and .drag); the canvas stays dark in the light palette (00 1222-1226 and
 				// 1898-1900). Alpha: 0.52, 0.45, 0.88, 0.85, 0.92, 0.55 and 0.6 of 255

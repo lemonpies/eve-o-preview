@@ -149,6 +149,10 @@ namespace EveOPreview.View.Windowless
 		Cell07KeyUnsetBack,
 		Cell07KeyUnsetText,
 		Cell07KeyClear,
+		// A selected Characters row's gear whose character has settings of its own, at rest (03 tr.sel .gear-btn.has-custom)
+		GearSelectedCustomBack,
+		GearSelectedCustomBorder,
+		GearSelectedCustomText,
 		DummyAccent,
 		DummyGhostBorder,
 		DummyGhostText,
