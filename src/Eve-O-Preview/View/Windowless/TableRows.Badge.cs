@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using EveOPreview.View.Windowless.Layout;
@@ -8,6 +9,13 @@ namespace EveOPreview.View.Windowless
 	{
 		/// <summary>Whether a row whose template draws no tag of a status it names (03's "App") gets that tag beside its name.</summary>
 		internal bool AddsTags { get; set; }
+
+		/// <summary>
+		/// Whether a row whose template draws its gear without the custom mark (03's .gear-btn, the selected and the plain rows') gets the mark
+		/// another row's gear draws (.gear-btn.has-custom's accent dot): every row has it, and the page shows it where the character has settings
+		/// of its own
+		/// </summary>
+		internal bool AddsGearDots { get; set; }
 
 		// The selected row's template draws the status of the row the record selects (Online); a selected row of another status (an offline
 		// character) keeps that row's look with the badge another row of the table draws for its own status, never the selected row's. A tag
@@ -46,7 +54,7 @@ namespace EveOPreview.View.Windowless
 		}
 
 		// A row copy given the parts its template borrows from other rows
-		private static void ApplyOwnParts(ElementData copy, string name, Template template)
+		private void ApplyOwnParts(ElementData copy, string name, Template template)
 		{
 			if (template.Badge != null)
 			{
@@ -57,6 +65,32 @@ namespace EveOPreview.View.Windowless
 			{
 				TableRows.AddTag(copy, name, template.TagRow);
 			}
+
+			if (this.AddsGearDots)
+			{
+				this.AddGearDot(copy, name);
+			}
+		}
+
+		// The custom mark put on the copy's gear where its template draws none, from the first row that draws one, at the same place of its gear
+		private void AddGearDot(ElementData copy, string name)
+		{
+			ElementData gear = copy.Descendants().FirstOrDefault(d => PageFromData.HasClass(d, "gear-btn"));
+			ElementData donor = gear == null || TableRows.GearDot(gear) != null ? null
+				: this.StatusTemplates().SelectMany(t => t.Row.Descendants()).FirstOrDefault(d => TableRows.GearDot(d) != null);
+			if (donor == null)
+			{
+				return;
+			}
+
+			ElementData dot = TableRows.GearDot(donor);
+			gear.Children.Insert(donor.Children.IndexOf(dot), TableRows.Borrow(dot, name, gear.Box.X - donor.Box.X, gear.Box.Y - donor.Box.Y));
+		}
+
+		// A gear's custom mark (.gear-btn.has-custom::after), or null where the node is no gear or draws none
+		private static ElementData GearDot(ElementData gear)
+		{
+			return PageFromData.HasClass(gear, "gear-btn") ? gear.Children.FirstOrDefault(c => c.Name.Contains("::after", StringComparison.Ordinal)) : null;
 		}
 
 		// A row copy's status badge (and its dot) replaced by a copy of another row's, in the same place of its cell
@@ -105,11 +139,9 @@ namespace EveOPreview.View.Windowless
 		private static ElementData Borrow(ElementData donor, string name, float dx, float dy)
 		{
 			ElementData fresh = ViewStates.Copy(donor);
+			TableRows.NameUnder(fresh, name + "/" + fresh.Name, name);
 			foreach (ElementData node in fresh.Descendants())
 			{
-				node.Name = name + "/" + node.Name;
-				node.Id = null;
-				node.DrawnBy = node.DrawnBy == null ? null : name + "/" + node.DrawnBy;
 				TableRows.Move(node, dx, dy);
 			}
 

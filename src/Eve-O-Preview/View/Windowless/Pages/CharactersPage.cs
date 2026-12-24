@@ -232,6 +232,8 @@ namespace EveOPreview.View.Windowless.Pages
 		{
 			// A selected or offline application window's row keeps its App tag
 			this.Rows.AddsTags = true;
+			// Every row's gear has the custom mark, shown where the character has settings of its own (FillRow)
+			this.Rows.AddsGearDots = true;
 
 			// The search box keeps the rows whose name holds its text (P6)
 			this._searchTextField.ValueChanged += (sender, e) => this.ShowRows(this.Rows.SelectedKey);

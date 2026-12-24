@@ -1,11 +1,30 @@
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
+using EveOPreview.View.Windowless.Layout;
 
 namespace EveOPreview.View.Windowless
 {
 	public sealed partial class TableRows
 	{
+		// A copied node named root and its parts named under the row's name; what points at them follows, as in a box put into a view
+		// (ViewStates.FollowNames): the part a node is drawn by, and a text's runs (a badge's dot, the # cell's grip), which the layout finds by name
+		private static void NameUnder(ElementData copy, string root, string row)
+		{
+			Dictionary<string, string> renamed = new Dictionary<string, string>(StringComparer.Ordinal);
+			foreach (ElementData node in copy.Descendants())
+			{
+				string name = node == copy ? root : row + "/" + node.Name;
+				renamed[node.Name] = name;
+				node.Name = name;
+				node.Id = null;
+				node.Group = node.Group == null ? null : row + "/" + node.Group;
+			}
+
+			ViewStates.FollowNames(copy, renamed);
+		}
+
 		// A name a row's cell holds in its own box (a text node of the class tx: 03's Character cell, 04's Members name) is as wide as the sample name
 		// the record draws, the layout never growing a sample text that cuts with "…"; a longer name takes the room up to the end of the box it stands in
 		// (the cell's name box, the Online badge beside it) before it is cut, as the table's own column would show it. A tag after the name (03's
