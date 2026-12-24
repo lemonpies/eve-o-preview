@@ -30,7 +30,6 @@ namespace EveOPreview.Services.Implementation
 		public static readonly TimeSpan MaxLineAge = TimeSpan.FromSeconds(60);
 
 		// The lives of design 4
-		public static readonly TimeSpan DisconnectedLife = TimeSpan.FromMinutes(10);
 		public static readonly TimeSpan BountyTicksLife = TimeSpan.FromSeconds(10);
 
 		// The life of Aggression: a constant and no setting (the design rule, 2026-11-21). The value is the default of the Alerts and
@@ -316,13 +315,15 @@ namespace EveOPreview.Services.Implementation
 				.ToList();
 		}
 
-		// The markers that end by their client being looked at, not on a clock. Ratting idle is not one: it is a condition (no bounty tick for
+		// The markers that end by their client being looked at, not on a clock; Disconnected ends with the client's next line too (Take).
+		// Ratting idle is not one: it is a condition (no bounty tick for
 		// a while), so a look at the client must not end it. It keeps its own clock and ends with the next tick. The Decloak effect's bleed
 		// ends by this same rule as the Decloak marker
 		public static bool IsUntilFocus(GameLogMarkerKind kind)
 		{
 			switch (kind)
 			{
+				case GameLogMarkerKind.Disconnected:
 				case GameLogMarkerKind.AutopilotArrived:
 				case GameLogMarkerKind.Decloak:
 				case GameLogMarkerKind.DecloakEffect:
@@ -396,11 +397,12 @@ namespace EveOPreview.Services.Implementation
 
 		private void Take(ClientState client, IEnumerable<GameLogRead> reads, DateTime nowUtc)
 		{
-			// Any new line says the client writes again, and a new file's first lines are new lines too. A Disconnected in these reads
-			// sets its marker below: the lines beside it say nothing, and the next new line ends it.
+			// Any new line says the client writes again, and a new file's first lines are new lines too, but for the lines of the lost
+			// connection itself: its events, and the lines with no time that go on with it, in whichever read they come. A Disconnected in
+			// these reads sets its marker below: the lines beside it say nothing, and the next new line ends it.
 			int newLines = reads.Sum(read => read.NewLines);
 			this.LinesRead += newLines;
-			if (newLines > 0)
+			if (newLines > reads.Sum(read => read.ContinuationLines + read.Events.Count(line => line.Kind == GameLogEventKind.Disconnected)))
 			{
 				client.Markers.Remove(GameLogMarkerKind.Disconnected);
 			}
@@ -528,7 +530,13 @@ namespace EveOPreview.Services.Implementation
 			switch (line.Kind)
 			{
 				case GameLogEventKind.Disconnected:
-					this.Show(client, GameLogMarkerKind.Disconnected);
+					// The network line and the transport line seconds after it are one lost connection and one firing: the second doesn't bring
+					// back a marker the player has looked at. The client's next other line ends it (Take), so a later loss is a new one
+					if (!client.Markers.ContainsKey(GameLogMarkerKind.Disconnected))
+					{
+						this.Show(client, GameLogMarkerKind.Disconnected);
+					}
+
 					break;
 				case GameLogEventKind.Decloaked:
 					// The marker and the effect each by their own tick box: either, both or neither
@@ -655,8 +663,6 @@ namespace EveOPreview.Services.Implementation
 		{
 			switch (kind)
 			{
-				case GameLogMarkerKind.Disconnected:
-					return GameLogHub.DisconnectedLife;
 				case GameLogMarkerKind.BountyTicks:
 					return GameLogHub.BountyTicksLife;
 				case GameLogMarkerKind.WarpScramble:

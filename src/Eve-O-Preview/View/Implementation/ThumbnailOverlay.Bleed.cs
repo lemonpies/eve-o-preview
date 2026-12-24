@@ -24,16 +24,71 @@ namespace EveOPreview.View
 			}
 		}
 
+		// How far that bleed has faded, 0 (all of it) to 1: above 0 only for an ending one, by its kind's linger and fade (FadeOf), the times
+		// of its symbol. The glow window's pulse goes on through both, as the symbol's does
+		internal double BleedFade
+		{
+			get
+			{
+				MarkerSlot? top = this.TopBleedSlot();
+				return (top.HasValue && top.Value.IsEnding) ? ThumbnailOverlay.FadeOf(top.Value.Kind, top.Value.EndedAt, this.Clock()) : 0.0;
+			}
+		}
+
+		// Called at each step of the fade timer while a bleed ends, its last step included: the preview dims its glow window or closes it
+		internal Action BleedFaded { get; set; }
+
+		// The bleed that ends with a linger and a fade, only of the kinds that have the focus ending (HasFocusEnding); every other bleed
+		// ends at once, and so does this one when a live bleed takes its place
+		private MarkerSlot? _endingBleed;
+
+		// None while the Status markers switch is off; the live bleed first, then the one that ends, while its Bleed box is ticked
 		private MarkerSlot? TopBleedSlot()
 		{
-			// None while the Status markers switch is off; a marker past its end is no bleed even before the refresh drops it, so the two
-			// end together
 			if (!this._statusEvents)
 			{
 				return null;
 			}
 
 			DateTime now = this.Clock();
+			MarkerSlot? live = this.LiveBleedSlot(now);
+			if (live.HasValue || !this._endingBleed.HasValue)
+			{
+				return live;
+			}
+
+			MarkerSlot ending = this._endingBleed.Value;
+			return ((now < ending.RemoveAt) && this._markerStyle.Looks.BleedOf(ending.Kind).HasValue) ? ending : (MarkerSlot?)null;
+		}
+
+		// After the slots changed: what becomes of the bleed they showed before
+		private void EndBleed(MarkerSlot? before, DateTime now)
+		{
+			if (this.LiveBleedSlot(now).HasValue)
+			{
+				this._endingBleed = null;
+			}
+			else if (before.HasValue)
+			{
+				MarkerSlot ended = before.Value;
+				this._endingBleed = ThumbnailOverlay.HasFocusEnding(ended.Kind) ? ended.AsEnding((ended.End <= now) ? ended.End : now) : (MarkerSlot?)null;
+			}
+
+			this.DropEndedBleed(now);
+		}
+
+		private void DropEndedBleed(DateTime now)
+		{
+			if (this._endingBleed.HasValue && (now >= this._endingBleed.Value.RemoveAt))
+			{
+				this._endingBleed = null;
+			}
+		}
+
+		// A marker past its end is no live bleed even before the refresh drops it, so the two end together. With DateTime.MinValue: the
+		// bleed of the slots as they are, those past their end too
+		private MarkerSlot? LiveBleedSlot(DateTime now)
+		{
 			StatusLooks looks = this._markerStyle.Looks;
 			MarkerSlot? best = null;
 			int bestPlace = int.MaxValue;

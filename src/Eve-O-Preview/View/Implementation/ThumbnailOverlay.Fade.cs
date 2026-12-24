@@ -3,19 +3,20 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.Windows.Forms;
 using EveOPreview.Services;
+using EveOPreview.Services.Implementation;
 
 namespace EveOPreview.View
 {
-	// What the marker fade timer drives: each ThumbnailOverlay with an ending or pulsing status event symbol, and the one with the Dual
-	// comet border (ThumbnailOverlay.Comet.cs)
+	// What the marker fade timer drives: each ThumbnailOverlay with an ending or pulsing status event symbol or an ending bleed
+	// (ThumbnailOverlay.Bleed.cs), and the one with the Dual comet border (ThumbnailOverlay.Comet.cs)
 	internal interface IMarkerFaded
 	{
 		void OnMarkerFadeTick();
 	}
 
 	// The one shared WinForms timer for fading and pulsing status symbols and the comet border across all previews, following
-	// BleedGlowPulse: it runs only while at least one overlay has an ending icon slot, a pulsing one or running comets, and stops as
-	// soon as the last overlay leaves.
+	// BleedGlowPulse: it runs only while at least one overlay has an ending icon slot, a pulsing one, an ending bleed or running
+	// comets, and stops as soon as the last overlay leaves.
 	// Thread-static so the UI thread shares one timer across every preview, while parallel test threads each own theirs
 	internal sealed class MarkerFadeTimer
 	{
@@ -88,6 +89,9 @@ namespace EveOPreview.View
 		// The two fleet moves' own, shorter ones: with their 4 s life the symbol is gone 7 s after its line
 		public static readonly TimeSpan FleetMoveLingerDuration = TimeSpan.FromSeconds(1);
 		public static readonly TimeSpan FleetMoveFadeDuration = TimeSpan.FromSeconds(2);
+		// And those of the news that waits until its client is looked at (HasFocusEnding): gone 2 s after its client came to the front
+		public static readonly TimeSpan FocusLingerDuration = TimeSpan.FromSeconds(0.5);
+		public static readonly TimeSpan FocusFadeDuration = TimeSpan.FromSeconds(1.5);
 
 		private MarkerFadeTimer _fadeTimer = MarkerFadeTimer.Shared;
 
@@ -117,13 +121,30 @@ namespace EveOPreview.View
 			return (kind == GameLogMarkerKind.FleetWarp) || (kind == GameLogMarkerKind.FleetRegroup);
 		}
 
+		// The until-focus kinds end shortly, whatever ended them: Disconnected, Autopilot arrived, the two invites, Decloak and the Decloak
+		// effect. Out of ammo, until-focus too, keeps the usual times
+		private static bool HasFocusEnding(GameLogMarkerKind kind)
+		{
+			return (kind != GameLogMarkerKind.OutOfAmmo) && GameLogHub.IsUntilFocus(kind);
+		}
+
 		private static TimeSpan LingerOf(GameLogMarkerKind kind)
 		{
+			if (ThumbnailOverlay.HasFocusEnding(kind))
+			{
+				return ThumbnailOverlay.FocusLingerDuration;
+			}
+
 			return ThumbnailOverlay.IsFleetMove(kind) ? ThumbnailOverlay.FleetMoveLingerDuration : ThumbnailOverlay.MarkerLingerDuration;
 		}
 
 		private static TimeSpan FadeTimeOf(GameLogMarkerKind kind)
 		{
+			if (ThumbnailOverlay.HasFocusEnding(kind))
+			{
+				return ThumbnailOverlay.FocusFadeDuration;
+			}
+
 			return ThumbnailOverlay.IsFleetMove(kind) ? ThumbnailOverlay.FleetMoveFadeDuration : ThumbnailOverlay.MarkerFadeDuration;
 		}
 
@@ -214,7 +235,7 @@ namespace EveOPreview.View
 
 		private void UpdateMarkerFadeSubscription()
 		{
-			if (!this.IsDisposed && !this.Disposing && (this.HasEndingIconSlots || this.HasPulsingIconSlots || this.HasMovingComets))
+			if (!this.IsDisposed && !this.Disposing && (this.HasEndingIconSlots || this.HasPulsingIconSlots || this._endingBleed.HasValue || this.HasMovingComets))
 			{
 				this._fadeTimer.Join(this);
 			}
@@ -238,7 +259,13 @@ namespace EveOPreview.View
 			}
 
 			int versionBefore = this.PaintVersion;
+			bool bleedEnding = this._endingBleed.HasValue;
 			this.DropEndedMarkers();
+			if (bleedEnding)
+			{
+				this.BleedFaded?.Invoke();
+			}
+
 			bool dropped = this.PaintVersion != versionBefore;
 			bool fading = this.HasPulsingIconSlots || (this.HasEndingIconSlots && this.HasActivelyFadingIconSlots(this.Clock()));
 			if (dropped || fading)

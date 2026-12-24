@@ -148,7 +148,19 @@ namespace EveOPreview.View
 			}
 
 			this._level = level;
-			byte alpha = OverlayLayout.GlowConstantAlpha(level, this._opacity);
+			this.TakeAlpha();
+		}
+
+		// A step of an ending bleed's fade: the overlay's opacity less what has faded, times the pulse's level, which goes on
+		internal void Fade(double opacity)
+		{
+			this._opacity = opacity;
+			this.TakeAlpha();
+		}
+
+		private void TakeAlpha()
+		{
+			byte alpha = OverlayLayout.GlowConstantAlpha(this._level, this._opacity);
 			if (alpha == this.ConstantAlpha)
 			{
 				return;

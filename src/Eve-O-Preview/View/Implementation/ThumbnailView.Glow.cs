@@ -11,7 +11,8 @@ namespace EveOPreview.View
 	// - shown right under the overlay (ShowGlow; over it on a fake preview, whose opaque fill would hide it), owned by the preview as the overlay is, topmost when the overlay is (IsTopMost at its
 	//   creation, then SetTopMost, RaiseUnderPointer and RetryTopMost move it between the preview and the overlay);
 	// - closed where the overlay is hidden or closed (Hide, Close, Dispose, and HideOverlayWhenUnneeded through the next RefreshGlow), and
-	//   as soon as no bleed is shown: the bleed's switch off, its effect over, or the overlay window not up. With the bleed off it never exists
+	//   as soon as no bleed is shown: the bleed's switch off, its effect over, or the overlay window not up. With the bleed off it never exists.
+	//   The bleed of a status that waited for its client dims first, step by step (FadeGlow, ThumbnailOverlay.BleedFade)
 	public abstract partial class ThumbnailView
 	{
 		private BleedGlowWindow _glow;
@@ -39,7 +40,7 @@ namespace EveOPreview.View
 				this._glow = new BleedGlowWindow(this, this.GlowPulse) { IsTopMost = this._windowTopMost };
 			}
 
-			this._glow.Apply(bounds, look.Value, this._config.GameLogStatusBleedPulse, this._overlay.Opacity);
+			this._glow.Apply(bounds, look.Value, this._config.GameLogStatusBleedPulse, this.GlowOpacity());
 			if (made)
 			{
 				this._glowOverOverlay = this.IsPreventPreviews();
@@ -55,6 +56,23 @@ namespace EveOPreview.View
 			{
 				this.RaiseGlowOverOverlay();
 			}
+		}
+
+		private double GlowOpacity()
+		{
+			return this._overlay.Opacity * (1.0 - this._overlay.BleedFade);
+		}
+
+		// Each step of the overlay's fade timer while a bleed ends: the glow dims, and goes with the last step, not at the next refresh
+		private void FadeGlow()
+		{
+			if (!this._overlay.ShownBleedLook.HasValue)
+			{
+				this.CloseGlow();
+				return;
+			}
+
+			this._glow?.Fade(this.GlowOpacity());
 		}
 
 		// The fake preview's opaque fill is the overlay's (ThumbnailOverlay.ShowFakeBackground), so under the overlay the glow would be

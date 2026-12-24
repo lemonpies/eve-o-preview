@@ -114,6 +114,8 @@ namespace EveOPreview.Services.Implementation
 			public Decoder Decoder;
 			public bool Discarding;
 			public readonly StringBuilder Line = new StringBuilder();
+			// Read from the start and no line with a time yet: what comes is the file's header, no message going on
+			public bool InHeader;
 			public GameLogReloadFilter Filter;
 			public GameLogWarpPairing Pairing;
 			// What the pairing let through, on its way to the filter
@@ -462,6 +464,7 @@ namespace EveOPreview.Services.Implementation
 			GameLogReader.SetState(file, FileState.Bound);
 			file.Character = client.Name;
 			file.ResetText();
+			file.InHeader = file.FromStart;
 			if (file.FromStart)
 			{
 				file.FromStart = false;
@@ -563,7 +566,17 @@ namespace EveOPreview.Services.Implementation
 				if (GameLogReader.MayUse(file, line))
 				{
 					read.NewLines++;
-					if (GameLogParser.TryParse(line, out GameLogEvent result))
+					bool known = GameLogParser.TryParse(line, out GameLogEvent result);
+					if (known || GameLogParser.HasOwnTime(line))
+					{
+						file.InHeader = false;
+					}
+					else if (!file.InHeader)
+					{
+						read.ContinuationLines++;
+					}
+
+					if (known)
 					{
 						file.Paired.Clear();
 						file.Pairing.Add(result, nowUtc, file.Paired);

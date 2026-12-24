@@ -251,7 +251,7 @@ namespace EveOPreview.View
 		// Test seam: how often RefreshOverlay asked the overlay to paint again
 		internal int OverlayRepaintCount { get; private set; }
 
-		// The four until-focus markers (GameLogMarker.UntilFocus) end here and not in the hub, as only the preview asks which client is in
+		// The until-focus markers (GameLogMarker.UntilFocus) end here and not in the hub, as only the preview asks which client is in
 		// front: the hub's list goes through GameLogFocusMarkers on its way to the overlay, and Refresh asks it again (KeepFocusMarkers)
 		private GameLogFocusMarkers _focusMarkers;
 

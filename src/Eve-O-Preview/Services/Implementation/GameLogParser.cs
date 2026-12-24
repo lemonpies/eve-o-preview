@@ -56,6 +56,21 @@ namespace EveOPreview.Services.Implementation
 			}
 		}
 
+		// Whether a line has a time of its own, in either file's shape: one with none is a blank line or goes on with the message of the line
+		// before it (or is a line of the file's header)
+		public static bool HasOwnTime(string line)
+		{
+			try
+			{
+				return GameLogLayout.GameLogLine.IsMatch(line) || GameLogLayout.LocalLine.IsMatch(line);
+			}
+			catch (RegexMatchTimeoutException)
+			{
+				// A line that makes a pattern run past its timeout is not known to go on with another, so it counts as one of its own
+				return true;
+			}
+		}
+
 		// Only the Local files themselves are opened: a player channel named "Local_something" has a name of another shape. A span, so the
 		// reader's listing matches the directory entry's name without a string
 		public static bool IsLocalFileName(ReadOnlySpan<char> fileName)

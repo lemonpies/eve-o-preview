@@ -38,8 +38,10 @@ namespace EveOPreview.Services
 	}
 
 	// What one bound file got in one poll. Character is the client's Name, as it was given. NewLines counts the new whole lines
-	// whatever they are (any new line ends Disconnected, design 4), and in a Local file EVE System's only: what players type is
+	// whatever they are (a new line ends Disconnected, design 4), and in a Local file EVE System's only: what players type is
 	// not used, not even as a count (design 1.6). A tail read is no new line: it gives its system name with NewLines 0.
+	// ContinuationLines counts those of NewLines that have no time of their own: a blank line, or one that goes on with the message of
+	// the line before it, as a lost connection's lines do. Such a line ends nothing. A new file's header lines are not among them.
 	public sealed class GameLogRead
 	{
 		public GameLogRead(string character)
@@ -50,6 +52,8 @@ namespace EveOPreview.Services
 		public string Character { get; }
 
 		public int NewLines { get; set; }
+
+		public int ContinuationLines { get; set; }
 
 		public List<GameLogEvent> Events { get; } = new List<GameLogEvent>();
 	}

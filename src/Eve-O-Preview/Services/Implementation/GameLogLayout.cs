@@ -103,9 +103,13 @@ namespace EveOPreview.Services.Implementation
 		[GeneratedRegex(@"^Channel changed to Local : (?<system>" + Name + @")$", RegexOptions.CultureInvariant, MatchTimeoutMilliseconds)]
 		private static partial Regex LocalChannelPattern();
 
+		// A lost connection gives two lines, seconds apart: the network line ("... and the EVE Online server has been interrupted. <br> ", its
+		// markup and white space gone before the match; "the EVE server" in an older client), which goes on over lines with no time of
+		// their own (GameLogRead.ContinuationLines), and the transport line
 		public static readonly Regex Disconnect = GameLogLayout.DisconnectPattern();
 
-		[GeneratedRegex(@"^Network communication between your computer and the EVE server has been interrupted\.?$", RegexOptions.CultureInvariant,
+		[GeneratedRegex(@"^(?:Network communication between your computer and the EVE (?:Online )?server has been interrupted"
+			+ @"|The transport has not yet been connected, or authentication was not successful)\.?$", RegexOptions.CultureInvariant,
 			MatchTimeoutMilliseconds)]
 		private static partial Regex DisconnectPattern();
 
