@@ -35,6 +35,7 @@ namespace EveOPreview.Configuration.Implementation
 		internal int SaveRetryMs { get; set; } = 500;
 
 		private const int SAVE_RETRIES = 4;
+		// The pending retry; null when there is none. Used on the window thread only: the timer's own thread just posts there
 		private Timer _saveRetryTimer;
 		private int _saveRetries;
 		// Length and write time of the profile the start couldn't read (see RejectReload)
@@ -84,15 +85,21 @@ namespace EveOPreview.Configuration.Implementation
 
 		private void ScheduleSaveRetry()
 		{
-			if (this._saveRetryTimer != null)
+			// A save after Dispose starts no timer: nothing would stop it
+			if (this._disposed || (this._saveRetryTimer != null))
 			{
 				return;
 			}
 
-			string profile = this._activeProfileName;
-			this._saveRetryTimer = new Timer(_ => this._uiThread.Post(() => this.RetrySave(profile)), null, this.SaveRetryMs, Timeout.Infinite);
+			// Started only once the variable holds it, so the callback always names its own timer. When the window thread has ended,
+			// UiThread.Post drops the work: nothing is thrown on the timer's thread
+			Timer timer = null;
+			timer = new Timer(_ => this._uiThread.Post(() => this.RetrySave(timer)), null, Timeout.Infinite, Timeout.Infinite);
+			this._saveRetryTimer = timer;
+			timer.Change(this.SaveRetryMs, Timeout.Infinite);
 		}
 
+		// Called wherever the held save is over: a save went through, a profile is loaded or switched to, or Dispose
 		private void CancelSaveRetry()
 		{
 			this._saveRetryTimer?.Dispose();
@@ -101,23 +108,16 @@ namespace EveOPreview.Configuration.Implementation
 		}
 
 		// On the window thread. A lock that outlasts the tries is told as a failed save
-		private void RetrySave(string profile)
+		private void RetrySave(Timer timer)
 		{
-			// Cancelled meanwhile: a save went through, or the storage is disposed
-			if (this._saveRetryTimer == null)
+			// Cancelled after its timer fired and before this ran (CancelSaveRetry); a retry pending now is a later save's own
+			if (timer != this._saveRetryTimer)
 			{
 				return;
 			}
 
 			this._saveRetryTimer.Dispose();
 			this._saveRetryTimer = null;
-
-			// Another profile was activated: the switch has dealt with the one that was left
-			if (!string.Equals(profile, this._activeProfileName, StringComparison.OrdinalIgnoreCase))
-			{
-				this._saveRetries = 0;
-				return;
-			}
 
 			if (this.CheckProfileFile() != ProfileFileState.Unreadable)
 			{
@@ -133,6 +133,7 @@ namespace EveOPreview.Configuration.Implementation
 			}
 
 			this._saveRetries = 0;
+			string profile = this._activeProfileName;
 			LogRow("error", $"profile {profile} not saved, and the changes since the last save are not on disk: the file stays locked");
 			this.RaiseSaveFailed(profile);
 		}

@@ -62,7 +62,14 @@ namespace EveOPreview.Services.Implementation
 		{
 			this._path = !string.IsNullOrWhiteSpace(path)
 				? (Path.IsPathRooted(path) ? path : Path.Combine(AppContext.BaseDirectory, path))
-				: Path.Combine(AppContext.BaseDirectory, DefaultFileName);
+				: PriorityLedger.DefaultPath();
+		}
+
+		// The folder of the crash dump and the logs: beside the exe for a portable copy, else the settings' folder in app data, which
+		// can be written when the exe's folder (Program Files) can't
+		internal static string DefaultPath()
+		{
+			return Path.Combine(ConfigurationStorage.DiagnosticsDirectory(), DefaultFileName);
 		}
 
 		public int Count

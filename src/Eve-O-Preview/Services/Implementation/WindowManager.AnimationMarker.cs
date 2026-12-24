@@ -1,3 +1,4 @@
+using EveOPreview.Configuration.Implementation;
 using EveOPreview.Services.Interop;
 using System;
 using System.Globalization;
@@ -21,10 +22,10 @@ namespace EveOPreview.Services.Implementation
 		// in between). A marker from an earlier boot is not acted on: a restart reads the setting from the user's profile again
 		private static readonly TimeSpan BootTimeTolerance = TimeSpan.FromMinutes(1);
 
-		// Next to the priority ledger (PriorityLedger.DefaultFileName)
+		// Next to the priority ledger (PriorityLedger.DefaultPath), by the same rule: read after DecideUseAppdata has chosen the folder
 		internal static string DefaultAnimationMarkerPath()
 		{
-			return Path.Combine(AppContext.BaseDirectory, ANIMATION_MARKER_FILE_NAME);
+			return Path.Combine(ConfigurationStorage.DiagnosticsDirectory(), ANIMATION_MARKER_FILE_NAME);
 		}
 
 		// At start, before anything is minimized: puts back an animation an earlier run turned off and never put back
@@ -62,8 +63,8 @@ namespace EveOPreview.Services.Implementation
 
 				File.Delete(markerPath);
 			}
-			// The marker in EVE-O's own folder can't be read or deleted (locked by a virus scanner, or a read-only folder): the
-			// start goes on, and the animation stays as it is
+			// The marker can't be read or deleted (locked by a virus scanner, or a read-only folder): the start goes on, and the
+			// animation stays as it is
 			catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
 			{
 			}
@@ -83,8 +84,8 @@ namespace EveOPreview.Services.Implementation
 					settingToRestore.ToString(CultureInfo.InvariantCulture) + Environment.NewLine
 					+ WindowManager.BootTimeUtc().Ticks.ToString(CultureInfo.InvariantCulture) + Environment.NewLine);
 			}
-			// The marker can't be written in EVE-O's own folder (locked by a virus scanner, or a read-only folder): the minimize
-			// goes on without it, as earlier
+			// The marker can't be written (locked by a virus scanner, or a read-only folder): the minimize goes on without it, as
+			// earlier
 			catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
 			{
 			}
