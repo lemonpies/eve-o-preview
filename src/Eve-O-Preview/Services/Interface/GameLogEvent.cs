@@ -32,12 +32,12 @@ namespace EveOPreview.Services
 		// The lines of a fleet warp (design 1.5), no Detail: the follow line, the bubble line and (FleetRegroup, below) the regroup line.
 		// GameLogWarpPairing pairs them. DidntWarp is what that class gives when a fleet-warp line and a bubble line come within a second: Time
 		// is the later line's, and the hub shows its marker. A follow or regroup line with no bubble line in its poll goes on at once, and the
-		// hub ends an earlier DidntWarp with it and shows its Fleet warp or Fleet regroup marker
+		// hub shows its Fleet warp or Fleet regroup marker and ends an earlier DidntWarp with a follow line
 		FleetWarpFollow,
 		WarpBubbleBlocked,
 		DidntWarp,
-		// "You're jammed by <label> - <module>" (combat), the jam on the client: Incoming, no Detail, no name; and the regroup line of a fleet
-		// warp ("Regrouping..."), split from FleetWarpFollow so the two are markers of their own, held for a bubble line as it is
+		// "You're jammed by <label> - <module>" (combat), the jam on the client: Incoming, no Detail, no name; and the regroup line of a fleet warp
+		// ("Regrouping to <pilot>"), split from FleetWarpFollow so the two are markers of their own, held for a bubble line as it is
 		EcmJammed,
 		FleetRegroup,
 		// The client's own hit ("<n> to ..."), for the damage meter: Amount is <n>, no Detail and no name. A hit on the client is UnderFire,

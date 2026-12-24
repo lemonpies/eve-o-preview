@@ -73,8 +73,7 @@ namespace EveOPreview.Services.Implementation
 
 		private static bool TryLocalizedNotify(GameLogPhrases phrases, ReadOnlySpan<char> text, DateTime time, out GameLogEvent result)
 		{
-			// The whole text: which part of it names the module follows the language's word order, and GameLogReloadFilter looks anywhere in it.
-			// It holds no player's name
+			// The whole text: where it names the charge and the launcher follows the language's word order. It holds no player's name
 			if (GameLogPhrases.Matches(phrases.ModuleLoading, text))
 			{
 				result = new GameLogEvent(GameLogEventKind.ModuleLoading, time, text.ToString());
@@ -83,7 +82,7 @@ namespace EveOPreview.Services.Implementation
 
 			if (Make(phrases.Decloak, text, GameLogEventKind.Decloaked, time, out result)
 				|| Make(phrases.Autopilot, text, GameLogEventKind.AutopilotArrived, time, out result)
-				|| Make(phrases.StargateDenied, text, GameLogEventKind.Aggression, time, out result)
+				|| Make(phrases.AggressionDenied, text, GameLogEventKind.Aggression, time, out result)
 				|| Make(phrases.WarpBlockedNotice, text, GameLogEventKind.WarpBubbleBlocked, time, out result)
 				|| TrySystem(phrases.ConduitJump, text, time, out result))
 			{

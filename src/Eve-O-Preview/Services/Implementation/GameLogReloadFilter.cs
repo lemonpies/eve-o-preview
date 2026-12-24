@@ -3,17 +3,20 @@ using System.Collections.Generic;
 
 namespace EveOPreview.Services.Implementation
 {
-	// Out of ammo without the normal reloads (game-log design, question 11). "<module> has run out of charges" also fires on a
-	// capacitor booster's normal reload, with a "Loading the ..." line in the same second, in either order. So an out of ammo line
-	// gives no event when a Loading line for that module is within a second of it, by the lines' own times. Because that line may
-	// still come, an out of ammo line is held until HoldTime after it was read and then let through; every other event passes at
-	// once. The Loading lines themselves go no further than this class. One filter per file, no I/O.
+	// Out of ammo without the normal reloads (game-log design, question 11). "<module> has run out of charges" also fires on every automatic
+	// reload, with a "Loading the ..." line within a second of it, by the lines' own times. No name pairs the two: the one names the module
+	// ("Torpedo Launcher II"), the other its group ("Missile Launcher Torpedo"). But an automatic reload writes one of each (56 of 56 in the
+	// logs, the Loading line in the same second or the next), so a Loading line takes back one out of ammo line, in either order, and a
+	// module that is empty while another reloads by itself still gives its event. The limit: a reload by hand writes a Loading line alone, so
+	// one within a second of another module running dry can take back that module's line (0.4 % of the fighting seconds in the logs are that
+	// close to one). Because the Loading line may still come, an out of ammo line is held until HoldTime after it was read and then let
+	// through; every other event passes at once. The Loading lines themselves go no further than this class. One filter per file, no I/O.
 	public sealed class GameLogReloadFilter
 	{
 		public static readonly TimeSpan LineWindow = TimeSpan.FromSeconds(1);
 
-		// The Loading line of the next whole second, and one poll of 1 second to read it
-		public static readonly TimeSpan HoldTime = TimeSpan.FromSeconds(2);
+		// The Loading line of the next whole second, and up to 3 seconds more: EVE writes its file in batches, and the line may be in the next
+		public static readonly TimeSpan HoldTime = TimeSpan.FromSeconds(4);
 
 		private readonly List<GameLogEvent> _loading = new List<GameLogEvent>();
 		private readonly List<(GameLogEvent Line, DateTime ReadAt)> _held = new List<(GameLogEvent Line, DateTime ReadAt)>();
@@ -23,12 +26,25 @@ namespace EveOPreview.Services.Implementation
 			switch (line.Kind)
 			{
 				case GameLogEventKind.ModuleLoading:
-					this._loading.RemoveAll(earlier => (line.Time - earlier.Time) > GameLogReloadFilter.LineWindow);
-					this._loading.Add(line);
-					this._held.RemoveAll(held => GameLogReloadFilter.IsReload(held.Line, line));
+					int reloaded = this._held.FindIndex(held => GameLogReloadFilter.IsReload(held.Line, line));
+					if (reloaded >= 0)
+					{
+						this._held.RemoveAt(reloaded);
+					}
+					else
+					{
+						this._loading.RemoveAll(earlier => (line.Time - earlier.Time) > GameLogReloadFilter.LineWindow);
+						this._loading.Add(line);
+					}
+
 					break;
 				case GameLogEventKind.OutOfAmmo:
-					if (!this._loading.Exists(loading => GameLogReloadFilter.IsReload(line, loading)))
+					int loading = this._loading.FindIndex(earlier => GameLogReloadFilter.IsReload(line, earlier));
+					if (loading >= 0)
+					{
+						this._loading.RemoveAt(loading);
+					}
+					else
 					{
 						this._held.Add((line, nowUtc));
 					}
@@ -56,8 +72,7 @@ namespace EveOPreview.Services.Implementation
 
 		private static bool IsReload(GameLogEvent outOfAmmo, GameLogEvent loading)
 		{
-			return ((outOfAmmo.Time - loading.Time).Duration() <= GameLogReloadFilter.LineWindow)
-				&& (loading.Detail.IndexOf(outOfAmmo.Detail, StringComparison.OrdinalIgnoreCase) >= 0);
+			return (outOfAmmo.Time - loading.Time).Duration() <= GameLogReloadFilter.LineWindow;
 		}
 	}
 }

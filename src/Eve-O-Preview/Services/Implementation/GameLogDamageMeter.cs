@@ -16,6 +16,9 @@ namespace EveOPreview.Services.Implementation
 	// the short window is then dropped, so the calm rate builds up again from the change on. In silence nothing is dropped: the rate is
 	// the short window's alone, which runs empty, so the number fades and hides. As the calm rate fades too, the two can come within a
 	// volley of each other again, so until a new hit lands no reading is higher than the one before, and a hidden one stays hidden.
+	//
+	// A hit after the number hid may be a slow weapon's next volley or a new fight, and the old fight stays until ForgetSeconds for the
+	// first. So from that hit on no reading is higher than what the hits since then give alone: a small one doesn't bring the old rate back.
 	public sealed class GameLogDamageMeter
 	{
 		public const int Window = 30;
@@ -41,6 +44,9 @@ namespace EveOPreview.Services.Implementation
 		private double _cycle;
 		// The last reading since a hit landed; none right after one
 		private GameLogDamageReading? _ceiling;
+		// The second of the first hit after the number last hid, and whether it hid on a cycle known by then
+		private long _resumed = long.MinValue;
+		private bool _resumedWithCycle;
 
 		public void Add(long second, int amount)
 		{
@@ -50,6 +56,13 @@ namespace EveOPreview.Services.Implementation
 			}
 			else if (second > this._head)
 			{
+				// Lines read late can bring a pause and the hit behind it with no reading in between
+				if ((this._ceiling?.Shown == false) || ((second - this._head) > this.QuietLimit()))
+				{
+					this._resumed = second;
+					this._resumedWithCycle = this._cycle > 0;
+				}
+
 				long passed = Math.Min(second - this._head, Buckets);
 				for (long i = 1; i <= passed; i++)
 				{
@@ -76,6 +89,14 @@ namespace EveOPreview.Services.Implementation
 		public GameLogDamageReading Read(long now)
 		{
 			GameLogDamageReading reading = this.Measure(now);
+			if (reading.Shown && (this._resumed > (this._head - Buckets)))
+			{
+				// After one volley alone the hit may well be a slow weapon's second, whose calm rate its own fading one would undercut
+				Fight since = this.Scan(this._resumed);
+				GameLogDamageReading alone = GameLogDamageMeter.Shown(since.OwnRateAt(this._resumedWithCycle ? now : since.Last), reading.Peak);
+				reading = (alone.Rate < reading.Rate) ? alone : reading;
+			}
+
 			if (this._ceiling is GameLogDamageReading ceiling && reading.Shown && (!ceiling.Shown || (reading.Rate > ceiling.Rate)))
 			{
 				reading = new GameLogDamageReading(ceiling.Shown, ceiling.Rate, reading.Peak);
@@ -93,7 +114,7 @@ namespace EveOPreview.Services.Implementation
 			}
 
 			this.DropBefore(now - Window);
-			Fight fight = this.Scan();
+			Fight fight = this.Scan(long.MinValue);
 			if (fight.Volleys == 0)
 			{
 				this._cycle = 0;
@@ -112,7 +133,7 @@ namespace EveOPreview.Services.Implementation
 				}
 			}
 
-			if (quiet > Math.Min(Window, Math.Max(QuietSeconds, 2 * this._cycle)))
+			if (quiet > this.QuietLimit())
 			{
 				return GameLogDamageMeter.Hidden(fight.Peak);
 			}
@@ -135,9 +156,14 @@ namespace EveOPreview.Services.Implementation
 			}
 
 			this.DropBefore(start);
-			fight = this.Scan();
+			fight = this.Scan(start);
 			// One volley left is a fight's first again
-			return GameLogDamageMeter.Shown((fight.Volleys >= 2) ? fight.RateAt(now) : (double)fight.Sum / Math.Max(quiet, ColdSeconds), fight.Peak);
+			return GameLogDamageMeter.Shown(fight.OwnRateAt(now), fight.Peak);
+		}
+
+		private double QuietLimit()
+		{
+			return Math.Min(Window, Math.Max(QuietSeconds, 2 * this._cycle));
 		}
 
 		// All of the window while the cycle isn't known
@@ -158,10 +184,11 @@ namespace EveOPreview.Services.Implementation
 			return Math.Max(fight.Peak, salvo - (SalvoSeconds * calm));
 		}
 
-		private Fight Scan()
+		// What the ring holds from the second first on
+		private Fight Scan(long first)
 		{
 			Fight fight = default;
-			for (long second = this._head - Buckets + 1; second <= this._head; second++)
+			for (long second = Math.Max(first, this._head - Buckets + 1); second <= this._head; second++)
 			{
 				long amount = this._amounts[GameLogDamageMeter.PlaceOf(second)];
 				if (amount == 0)
@@ -240,6 +267,12 @@ namespace EveOPreview.Services.Implementation
 			public readonly double RateAt(long now)
 			{
 				return this.Sum / Math.Max((this.Last - this.First) + this.Cycle, now - this.First);
+			}
+
+			// The rate of a fight nothing is known of from before: one volley alone counts from ColdSeconds on
+			public readonly double OwnRateAt(long now)
+			{
+				return (this.Volleys >= 2) ? this.RateAt(now) : (double)this.Sum / Math.Max(now - this.Last, ColdSeconds);
 			}
 		}
 	}
