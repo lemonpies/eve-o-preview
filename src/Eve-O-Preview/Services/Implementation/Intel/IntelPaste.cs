@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.RegularExpressions;
 
 namespace EveOPreview.Services.Implementation.Intel
@@ -6,7 +7,7 @@ namespace EveOPreview.Services.Implementation.Intel
 	public enum IntelRoute
 	{
 		None,
-		// One character's name: its zkillboard page, through the id public ESI gives for it
+		// One line, such as the name of a character, corporation, alliance, system or ship: zkillboard's search page for it
 		Zkill,
 		// A local chat member list: localthreat.xyz
 		LocalThreat,
@@ -24,7 +25,7 @@ namespace EveOPreview.Services.Implementation.Intel
 		NotText,
 		// Longer than IntelPaste.MaxLength
 		TooLong,
-		// One line that is not a plausible EVE character name: zkillboard has nothing to show for it
+		// One line that is no name of anything in EVE (IntelPaste.IsSearchable): too long, an address, or characters no name has
 		NotAName,
 		// Tabs not in a d-scan's columns, or several lines that are not all names
 		NotRecognised
@@ -46,7 +47,7 @@ namespace EveOPreview.Services.Implementation.Intel
 		// The non-empty lines of the paste: what a log line may say about it
 		public int Lines { get; }
 
-		// What is sent: the name, trimmed, for Zkill; the paste as it was copied for the others; null when it goes nowhere
+		// What is looked up: the line, trimmed, for Zkill; the paste as it was copied for the others; null when it goes nowhere
 		public string Text { get; }
 	}
 
@@ -61,6 +62,13 @@ namespace EveOPreview.Services.Implementation.Intel
 		public const int NameMinLength = 3;
 		public const int NameMaxLength = 37;
 		private const int NameMaxSpaces = 2;
+
+		// The longest single line searched for: room for every name (a corporation's, a ship's), not for a paragraph
+		public const int SearchMaxLength = 100;
+
+		// The characters that mean something in an address or in a page's markup: a line with one (a link, an e-mail address, a path) is
+		// searched for nowhere
+		private const string AddressCharacters = "/\\?#%:@<>\"";
 
 		// A d-scan row has three columns (name, type, distance) or four (the client of today puts the type id first)
 		private const int DscanMinColumns = 3;
@@ -137,7 +145,7 @@ namespace EveOPreview.Services.Implementation.Intel
 
 			if (lines == 1)
 			{
-				return allNames
+				return IntelPaste.IsSearchable(first)
 					? new IntelRouting(IntelRoute.Zkill, IntelRefusal.None, 1, first)
 					: IntelPaste.Refuse(IntelRefusal.NotAName, 1);
 			}
@@ -175,7 +183,44 @@ namespace EveOPreview.Services.Implementation.Intel
 				&& ((distance.Length == 0) || IntelPaste.Distance.IsMatch(distance));
 		}
 
-		// Could this be an EVE character's name? Only the cheap "that is not a name, so zkillboard has nothing to show"
+		// Could zkillboard's search find something for this line (trimmed)? Wider than a character's name: a corporation or an alliance may
+		// have a point in it and more words and letters, and a client in another language names systems and ships in its own alphabet. Only
+		// what is no name of anything goes: too long, no letter or digit in it (so never "." or "..", which would change the address's
+		// path), a control or invisible character, or a character of an address (AddressCharacters)
+		public static bool IsSearchable(string line)
+		{
+			if (string.IsNullOrEmpty(line) || (line.Length > IntelPaste.SearchMaxLength))
+			{
+				return false;
+			}
+
+			bool named = false;
+			foreach (char c in line)
+			{
+				switch (char.GetUnicodeCategory(c))
+				{
+					case UnicodeCategory.Control:
+					case UnicodeCategory.Format:
+					case UnicodeCategory.LineSeparator:
+					case UnicodeCategory.ParagraphSeparator:
+					case UnicodeCategory.Surrogate:
+					case UnicodeCategory.PrivateUse:
+					case UnicodeCategory.OtherNotAssigned:
+						return false;
+				}
+
+				if (IntelPaste.AddressCharacters.IndexOf(c) >= 0)
+				{
+					return false;
+				}
+
+				named = named || char.IsLetterOrDigit(c);
+			}
+
+			return named;
+		}
+
+		// Could this be an EVE character's name? Every line of a local list is one
 		public static bool IsPlausibleName(string name)
 		{
 			if ((name == null) || (name.Length < IntelPaste.NameMinLength) || (name.Length > IntelPaste.NameMaxLength))

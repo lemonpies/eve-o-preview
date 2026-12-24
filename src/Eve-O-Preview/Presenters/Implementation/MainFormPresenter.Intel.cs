@@ -11,7 +11,8 @@ namespace EveOPreview.Presenters
 {
 	// the intel button. Its card's box and position reset save the profile; its window is shown only once EVE-O's message loop runs
 	// (OnRunStarting, which no test reaches), so no test shows it and none reaches the network. A press reads the clipboard once
-	// (IntelPress), sends it to the one site of its route and opens the page that comes back; a press that opens nothing shows nothing
+	// (IntelPress) and opens zkillboard's search page for a single line, or sends a local list or a d-scan to the one site of its route
+	// and opens the page that comes back; a press that opens nothing shows nothing
 	// (the button has no text and no glow). A build for the test suite shows the button when it is on but never sends anything. its hide
 	// box takes the window away and leaves the feature on; its paste hotkey is a press exactly as a click is (RunIntelPress). Reset
 	// position, and switching the button on while it was never placed, put it on its card's spawn slot (05 D13, D26) and save that place

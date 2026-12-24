@@ -566,10 +566,11 @@ namespace EveOPreview.Presenters
 			}
 			// No program for https links, a policy that blocks the link, or no xdg-open under Wine: the click's throw would reach
 			// Application.ThreadException, and ExceptionHandler would end EVE-O (and every preview and hotkey) over a link.
-			// Logged to the cycle log, and EVE-O goes on, as MainForm.OpenFolder does for its own Process.Start
+			// Logged to the cycle log, and EVE-O goes on, as MainForm.OpenFolder does for its own Process.Start. A drawn page's address may
+			// hold the text the player copied, and Process.Start's message quotes the address: only the kind of failure is logged for one
 			catch (Exception ex) when ((ex is System.ComponentModel.Win32Exception) || (ex is InvalidOperationException) || (ex is System.IO.FileNotFoundException))
 			{
-				CycleLog.Write(DateTime.Now.ToString("HH:mm:ss.fff") + ",error," + CycleLog.Quote($"{what} not opened: {ex.Message}"));
+				CycleLog.Write(DateTime.Now.ToString("HH:mm:ss.fff") + ",error," + CycleLog.Quote($"{what} not opened: {(drawn ? MainFormPresenter.LinkFailureKind(ex) : ex.Message)}"));
 				// The player can still reach the page: the message names the address
 				if (drawn)
 				{
@@ -579,6 +580,13 @@ namespace EveOPreview.Presenters
 
 				this.View.ShowMessage(MainFormPresenter.ProfileHotkeyText("DocumentationLinkFailed", "The link could not be opened. Open this address in your browser: {0}", url));
 			}
+		}
+
+		// The kind of failure to open a page, without the exception's text: its type, and Windows' error code when it has one
+		private static string LinkFailureKind(Exception ex)
+		{
+			string kind = ex.GetType().Name;
+			return (ex is System.ComponentModel.Win32Exception windows) ? FormattableString.Invariant($"{kind} {windows.NativeErrorCode}") : kind;
 		}
 
 		// The Linux build's notice that wmctrl is missing (WindowManager.WmctrlMissingNotice), in the words of the README's
