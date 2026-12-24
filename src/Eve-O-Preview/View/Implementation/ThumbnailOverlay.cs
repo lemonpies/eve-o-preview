@@ -2,6 +2,7 @@
 using EveOPreview.Configuration.Implementation;
 using EveOPreview.Services;
 using EveOPreview.Services.Implementation;
+using EveOPreview.Services.Implementation.Intel;
 using EveOPreview.View.Implementation;
 using System;
 using System.Drawing;
@@ -45,6 +46,7 @@ namespace EveOPreview.View
 		// What each label was last set up with, so the same settings aren't applied again (and aren't a change)
 		private (Font Font, Color Fore, Color Outline, int OutlineSize, PartPlace Place, System.Drawing.Size Overlay)? _overlayLabelSetup;
 		private (Font Font, Color Fore, Color Outline, int OutlineSize, PartPlace Place, System.Drawing.Size Overlay)? _systemNameLabelSetup;
+		private string _systemName = string.Empty;
 		private (Font Font, Color Fore, Color Outline, int OutlineSize, PartPlace Place, System.Drawing.Size Overlay)? _clientLabelSetup;
 
 		public ThumbnailOverlay(Form owner,
@@ -161,20 +163,22 @@ namespace EveOPreview.View
 			this._overlayLabelSetup = null;
 			this.PaintVersion++;
 		}
-		public void SetSystemNameLabel(string label)
+		// The label shows a wormhole system's class behind its name (WormholeClasses); the name itself is kept as it came
+		public void SetSystemNameLabel(string systemName)
 		{
-			if (this.SystemNameLabel.Text == label)
+			if (this._systemName == systemName)
 			{
 				return;
 			}
 
-			this.SystemNameLabel.Text = label;
+			this._systemName = systemName;
+			this.SystemNameLabel.Text = WormholeClasses.FormatSystemDisplay(systemName);
 			this._systemNameLabelSetup = null;
 			this.PaintVersion++;
 		}
 
-		// What the system name label shows, empty when nothing (the Dotlan button's system)
-		public string SystemNameText => this.SystemNameLabel.Text ?? string.Empty;
+		// The plain name of the system on the system name label, without the class shown behind it, empty when none (the Dotlan button's system)
+		public string SystemNameText => this._systemName ?? string.Empty;
 		// The character's own label (Label column), drawn at its own anchor; empty draws nothing
 		public void SetClientLabel(string label)
 		{
