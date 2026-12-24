@@ -14,7 +14,8 @@ namespace EveOPreview.Services.Implementation
 	// The calm rate holds until the damage steps: until the last seconds (the short window) are off from what the calm rate expects
 	// there by more than the largest volley seen. One volley more or less never is, a real change is. While hits still land, all before
 	// the short window is then dropped, so the calm rate builds up again from the change on. In silence nothing is dropped: the rate is
-	// the short window's alone, which runs empty, so the number fades and hides.
+	// the short window's alone, which runs empty, so the number fades and hides. As the calm rate fades too, the two can come within a
+	// volley of each other again, so until a new hit lands no reading is higher than the one before, and a hidden one stays hidden.
 	public sealed class GameLogDamageMeter
 	{
 		public const int Window = 30;
@@ -38,6 +39,8 @@ namespace EveOPreview.Services.Implementation
 		private long _head = long.MinValue;
 		// The cycle as last measured from two volleys or more, kept for when the window holds only the last of them
 		private double _cycle;
+		// The last reading since a hit landed; none right after one
+		private GameLogDamageReading? _ceiling;
 
 		public void Add(long second, int amount)
 		{
@@ -59,6 +62,7 @@ namespace EveOPreview.Services.Implementation
 			if ((this._head - second) <= Window)
 			{
 				this._amounts[GameLogDamageMeter.PlaceOf(second)] += amount;
+				this._ceiling = null;
 			}
 		}
 
@@ -70,6 +74,18 @@ namespace EveOPreview.Services.Implementation
 
 		// The reading at this time; what has left the window is dropped for good, and so is what came before a step or a long pause
 		public GameLogDamageReading Read(long now)
+		{
+			GameLogDamageReading reading = this.Measure(now);
+			if (this._ceiling is GameLogDamageReading ceiling && reading.Shown && (!ceiling.Shown || (reading.Rate > ceiling.Rate)))
+			{
+				reading = new GameLogDamageReading(ceiling.Shown, ceiling.Rate, reading.Peak);
+			}
+
+			this._ceiling = reading;
+			return reading;
+		}
+
+		private GameLogDamageReading Measure(long now)
 		{
 			if (this._head == long.MinValue)
 			{
