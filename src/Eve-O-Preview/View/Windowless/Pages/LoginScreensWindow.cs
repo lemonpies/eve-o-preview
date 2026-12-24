@@ -39,7 +39,7 @@ namespace EveOPreview.View.Windowless.Pages
 			// The record keys each of the two boxes by the other one's text: the Exclude box is ck@f9f7b3531e, the Show preview box ck@39fa96fd2c
 			this._exclude = this.Find<CheckBoxElement>("ck@f9f7b3531e");
 			this._show = this.Find<CheckBoxElement>("ck@39fa96fd2c");
-			this._keep = this.Find<CheckBoxElement>("ck@5687777976");
+			this._keep = this.Find<CheckBoxElement>("ck@0316162e29");
 			this._tell = this.Find<CheckBoxElement>("ck@396b92b5a3");
 			this._accounts = this.Find<ButtonElement>("btn:7739789b3f");
 			this._close = this.Find<ButtonElement>("btn.pri:bbfa773e5a");

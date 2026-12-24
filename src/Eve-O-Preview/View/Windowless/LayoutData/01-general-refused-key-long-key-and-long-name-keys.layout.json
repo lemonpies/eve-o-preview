@@ -2,26 +2,26 @@
  "format": 1,
  "page": "01-general-refused-key-long-key-and-long-name-keys",
  "source": "01-general-refused-key-long-key-and-long-name.html",
- "sha256": "e7cde13cb77a02da49b7e20f1033451fd9c9b85e990c8ef3a4bbb6c75ca9586f",
+ "sha256": "2aa6993c5ef5109286b982acdcd0020f6876746398450059be38715b1af76515",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
   {
    "name": "part-keys-held",
    "kind": "dialog",
-   "size": [416, 283.58],
+   "size": [416, 269.72],
    "probe": [94, 112],
    "caption": "Dark (416 × 284 px)",
    "from": "01-general-refused-key-long-key-and-long-name.html .mswin#0",
-   "fromSha256": "e7cde13cb77a02da49b7e20f1033451fd9c9b85e990c8ef3a4bbb6c75ca9586f",
+   "fromSha256": "2aa6993c5ef5109286b982acdcd0020f6876746398450059be38715b1af76515",
    "root": {
     "name": "mswin",
     "id": "mswin",
     "kind": "Box",
     "layout": "column",
-    "box": [0, 0, 416, 283.58],
-    "pw": [0, 0, 94, -13.86],
-    "ph": [0, 0, 0, 112.42],
+    "box": [0, 0, 416, 269.72],
+    "pw": [0, 0, 94, 0.0],
+    "ph": [0, 0, 0, 112.28],
     "cls": "mswin",
     "border": [1, 1, 1, 1],
     "radius": [8, 8, 8, 8],
@@ -192,8 +192,8 @@
       "id": "ms-body",
       "kind": "Box",
       "layout": "column",
-      "box": [1, 33, 414, 215.58],
-      "pw": [0, 0, 94, -13.86],
+      "box": [1, 33, 414, 201.72],
+      "pw": [0, 0, 94, 0.0],
       "ph": [0, 0, 0, 0.0],
       "row": ".ms-body",
       "cls": "ms-body",
@@ -778,29 +778,28 @@
         ]
        },
        {
-        "name": "hint:e5f7dcbc27",
-        "id": "hint:e5f7dcbc27",
+        "name": "hint:e2c6556594",
+        "id": "hint:e2c6556594",
         "kind": "Label",
         "layout": "text",
-        "box": [11, 210.86, 394, 27.72],
-        "pw": [0, 0.0, 94, -13.86],
+        "box": [11, 210.86, 394, 13.86],
+        "pw": [0, 0.0, 94, 0.0],
         "ph": [0, 0.0, 0, 0.0],
         "cls": "hint",
         "tokens": {
          "text": "GeneralEveRowHintText"
         },
         "text": {
-         "key": "e5f7dcbc27",
-         "src": "Mouse buttons and the mouse wheel work as keys too. The box on the page shows the first key.",
-         "en": "Mouse buttons and the mouse wheel work as keys too. The box on the page shows the first key.",
+         "key": "e2c6556594",
+         "src": "The box on the page shows the first key.",
+         "en": "The box on the page shows the first key.",
          "sample": false,
          "role": "Small",
          "lineHeight": 13.87,
          "lines": [
-          [11, 209.86, 401.97, 224.86],
-          [11, 223.72, 68.22, 238.72]
+          [11, 209.86, 200.53, 224.86]
          ],
-         "maxContent": 451.11,
+         "maxContent": 189.53,
          "ellipsis": false,
          "whiteSpace": "normal",
          "align": "start",
@@ -812,7 +811,7 @@
           "weight": 400,
           "family": "Segoe UI"
          },
-         "locale": "Windowless.t.e5f7dcbc27",
+         "locale": "Windowless.t.e2c6556594",
          "anchor": "left"
         },
         "growth": "down"
@@ -824,8 +823,8 @@
       "id": "ms-foot",
       "kind": "Box",
       "layout": "row",
-      "box": [1, 248.58, 414, 34],
-      "pw": [0, -13.86, 94, 0],
+      "box": [1, 234.72, 414, 34],
+      "pw": [0, 0.0, 94, 0],
       "ph": [0, 0.0, 0, 0],
       "row": ".ms-foot",
       "cls": "ms-foot",
@@ -845,8 +844,8 @@
         "id": "btn.pri:9ce3bd4224",
         "kind": "Button",
         "layout": "text",
-        "box": [331, 255.08, 76, 22],
-        "pw": [94, -13.86, 0, 0],
+        "box": [331, 241.22, 76, 22],
+        "pw": [94, 0.0, 0, 0],
         "ph": [0, 0.0, 0, 0],
         "row": ".btn.pri",
         "style": "Primary",
@@ -872,7 +871,7 @@
          "role": "Body",
          "lineHeight": 13.42,
          "lines": [
-          [361.2, 257.36, 376.78, 273.36]
+          [361.2, 243.5, 376.78, 259.5]
          ],
          "maxContent": 35.58,
          "ellipsis": false,
@@ -899,19 +898,19 @@
   {
    "name": "part-keys-held-selected",
    "kind": "dialog",
-   "size": [416, 283.58],
+   "size": [416, 269.72],
    "probe": [94, 112],
    "caption": "Dark (416 × 284 px)",
    "from": "01-general-refused-key-long-key-and-long-name.html .mswin#2",
-   "fromSha256": "e7cde13cb77a02da49b7e20f1033451fd9c9b85e990c8ef3a4bbb6c75ca9586f",
+   "fromSha256": "2aa6993c5ef5109286b982acdcd0020f6876746398450059be38715b1af76515",
    "root": {
     "name": "mswin",
     "id": "mswin",
     "kind": "Box",
     "layout": "column",
-    "box": [0, 0, 416, 283.58],
-    "pw": [0, 0, 94, -13.86],
-    "ph": [0, 0, 0, 112.42],
+    "box": [0, 0, 416, 269.72],
+    "pw": [0, 0, 94, 0.0],
+    "ph": [0, 0, 0, 112.28],
     "cls": "mswin",
     "border": [1, 1, 1, 1],
     "radius": [8, 8, 8, 8],
@@ -1082,8 +1081,8 @@
       "id": "ms-body",
       "kind": "Box",
       "layout": "column",
-      "box": [1, 33, 414, 215.58],
-      "pw": [0, 0, 94, -13.86],
+      "box": [1, 33, 414, 201.72],
+      "pw": [0, 0, 94, 0.0],
       "ph": [0, 0, 0, 0.0],
       "row": ".ms-body",
       "cls": "ms-body",
@@ -1656,29 +1655,28 @@
         ]
        },
        {
-        "name": "hint:e5f7dcbc27",
-        "id": "hint:e5f7dcbc27",
+        "name": "hint:e2c6556594",
+        "id": "hint:e2c6556594",
         "kind": "Label",
         "layout": "text",
-        "box": [11, 210.86, 394, 27.72],
-        "pw": [0, 0.0, 94, -13.86],
+        "box": [11, 210.86, 394, 13.86],
+        "pw": [0, 0.0, 94, 0.0],
         "ph": [0, 0.0, 0, 0.0],
         "cls": "hint",
         "tokens": {
          "text": "GeneralEveRowHintText"
         },
         "text": {
-         "key": "e5f7dcbc27",
-         "src": "Mouse buttons and the mouse wheel work as keys too. The box on the page shows the first key.",
-         "en": "Mouse buttons and the mouse wheel work as keys too. The box on the page shows the first key.",
+         "key": "e2c6556594",
+         "src": "The box on the page shows the first key.",
+         "en": "The box on the page shows the first key.",
          "sample": false,
          "role": "Small",
          "lineHeight": 13.87,
          "lines": [
-          [11, 209.86, 401.97, 224.86],
-          [11, 223.72, 68.22, 238.72]
+          [11, 209.86, 200.53, 224.86]
          ],
-         "maxContent": 451.11,
+         "maxContent": 189.53,
          "ellipsis": false,
          "whiteSpace": "normal",
          "align": "start",
@@ -1690,7 +1688,7 @@
           "weight": 400,
           "family": "Segoe UI"
          },
-         "locale": "Windowless.t.e5f7dcbc27",
+         "locale": "Windowless.t.e2c6556594",
          "anchor": "left"
         },
         "growth": "down"
@@ -1702,8 +1700,8 @@
       "id": "ms-foot",
       "kind": "Box",
       "layout": "row",
-      "box": [1, 248.58, 414, 34],
-      "pw": [0, -13.86, 94, 0],
+      "box": [1, 234.72, 414, 34],
+      "pw": [0, 0.0, 94, 0],
       "ph": [0, 0.0, 0, 0],
       "row": ".ms-foot",
       "cls": "ms-foot",
@@ -1723,8 +1721,8 @@
         "id": "btn.pri:9ce3bd4224",
         "kind": "Button",
         "layout": "text",
-        "box": [331, 255.08, 76, 22],
-        "pw": [94, -13.86, 0, 0],
+        "box": [331, 241.22, 76, 22],
+        "pw": [94, 0.0, 0, 0],
         "ph": [0, 0.0, 0, 0],
         "row": ".btn.pri",
         "style": "Primary",
@@ -1750,7 +1748,7 @@
          "role": "Body",
          "lineHeight": 13.42,
          "lines": [
-          [361.2, 257.36, 376.78, 273.36]
+          [361.2, 243.5, 376.78, 259.5]
          ],
          "maxContent": 35.58,
          "ellipsis": false,

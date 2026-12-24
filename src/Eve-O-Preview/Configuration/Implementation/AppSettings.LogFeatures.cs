@@ -5,7 +5,7 @@ using Newtonsoft.Json.Linq;
 
 namespace EveOPreview.Configuration
 {
-	// The setup wizard's "Disable all game log related features" (the first wizard page): the player's one refusal of the features
+	// The setup wizard's "Disable any log related features" (the first wizard page): the player's one refusal of the features
 	// that read EVE's logs (Import Characters with its name lookup, the status effect and event markers, Open Dotlan for current
 	// system and login screen support). App-wide and in this file only, never in a profile or in the import's profile sections, so a
 	// profile switch never changes it. The ESI name lookup has no switch of its own: it asks exactly while the features are allowed

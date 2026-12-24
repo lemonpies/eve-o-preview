@@ -113,7 +113,7 @@ namespace EveOPreview.Presenters
 			this.SyncCharacterImportLookup();
 		}
 
-		// While the wizard is open its first page's "Disable all game log related features" shows the refusal as it is now, after a door or an
+		// While the wizard is open its first page's "Disable any log related features" shows the refusal as it is now, after a door or an
 		// imported configuration changed it behind the box
 		private void ShowWizardGameLogFeaturesDisabled()
 		{

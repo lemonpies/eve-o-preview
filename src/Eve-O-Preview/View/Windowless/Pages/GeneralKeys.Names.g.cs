@@ -16,7 +16,7 @@ namespace EveOPreview.View.Windowless.Pages
 			/// <summary>ListRow in part-keys</summary>
 			internal const string KlistRowAlt = "klist-row.alt";
 			/// <summary>KeyBox in part-keys</summary>
-			internal const string KeyboxE5f7dcbc27 = "keybox@e5f7dcbc27";
+			internal const string KeyboxE2c6556594 = "keybox@e2c6556594";
 			/// <summary>Button in part-keys</summary>
 			internal const string BtnPriAdd = "btn.pri:61cc55aa04";
 			/// <summary>Button in part-keys</summary>

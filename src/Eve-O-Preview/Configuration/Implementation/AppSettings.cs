@@ -127,7 +127,7 @@ namespace EveOPreview.Configuration
 		// The player (or the code) set the checkbox since the settings were created: it is not taken from the file later
 		private bool _checkboxSet;
 
-		// Tell login screens apart by the EVE launcher's log (the launch-line route). Off by default
+		// Tell login screens apart by character IDs found in the launcher log (the launch-line route). Off by default
 		public bool TellLoginScreensApart
 		{
 			get => field;

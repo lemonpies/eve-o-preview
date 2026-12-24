@@ -9,7 +9,7 @@ using EveOPreview.View;
 namespace EveOPreview.Services
 {
 	// The launch-line route in the thumbnail manager (client-identity design 2.5 to 2.9, 3.10): while "Tell login screens apart
-	// by the EVE launcher's log" is on (and "Clients keep their character after logging off" is, too), every refresh hands the
+	// by character IDs found in the launcher log" is on (and "Clients keep their character after logging off" is, too), every refresh hands the
 	// EVE client processes to a LaunchLineRoute, which matches each to the launcher's launch line for it. A window whose launch
 	// is found goes by the character the line names, or by its account's preset or only character, until its title names it (see
 	// WindowIdentity.SetLaunch); a character title on a window with a launch teaches the identity store (see OnEveTitle).

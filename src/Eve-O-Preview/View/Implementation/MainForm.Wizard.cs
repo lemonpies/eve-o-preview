@@ -134,7 +134,7 @@ namespace EveOPreview.View
 			this._wizardAwaitingShow = false;
 		}
 
-		// Step 1's "Disable all game log related features" follows a refusal the presenter lifted or set behind it (a yes at a door). Nothing
+		// Step 1's "Disable any log related features" follows a refusal the presenter lifted or set behind it (a yes at a door). Nothing
 		// while the wizard is not open
 		public void SetWizardGameLogFeaturesDisabled(bool disabled)
 		{
