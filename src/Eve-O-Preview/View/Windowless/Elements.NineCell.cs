@@ -101,6 +101,27 @@ namespace EveOPreview.View.Windowless
 		/// </summary>
 		public (BleedLook Look, bool Pulse, double Level)? Bleed { get; set; }
 
+		/// <summary>
+		/// The active client border's Dual comet style in place of the canvas's drawn border, as a preview shows it (DualCometBorder): its colour,
+		/// its thickness (px at 100 %) and how far round the comets are; null for the drawn border
+		/// </summary>
+		public (Color Colour, int Thickness, double Lap)? Comets { get; set; }
+
+		private protected override bool PaintsSides => !this.Comets.HasValue;
+
+		public override void Paint(PaintContext context)
+		{
+			base.Paint(context);
+			if (this.Comets is (Color colour, int thickness, double lap))
+			{
+				Rectangle device = context.Device(this.Bounds);
+				DualCometBorder.Paint(context.Graphics, device, Math.Max(1, context.Px(thickness)), colour, lap, this._cometBrush ??= new SolidBrush(colour), device);
+			}
+		}
+
+		// The one brush of every comet paint, made with the first
+		private SolidBrush _cometBrush;
+
 		/// <summary>The parts, in the order the record draws them.</summary>
 		public IReadOnlyList<Element> Parts => this._order;
 
@@ -402,6 +423,8 @@ namespace EveOPreview.View.Windowless
 		{
 			this._glow?.Picture.Dispose();
 			this._glow = null;
+			this._cometBrush?.Dispose();
+			this._cometBrush = null;
 			base.Detached();
 		}
 

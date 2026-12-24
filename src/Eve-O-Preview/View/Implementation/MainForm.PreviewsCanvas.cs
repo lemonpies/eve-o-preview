@@ -312,7 +312,8 @@ namespace EveOPreview.View
 			}
 		}
 
-		// Live status marker size, label font/colour/outline and the DPS meter's colours on an open Dummy preview
+		// Live status marker size, label font/colour/outline, the DPS meter's colours and a Dual comet active client border on an open Dummy
+		// preview
 		private void ShowDummyLooks(PreviewsDummyWindow dummy)
 		{
 			if (dummy == null)
@@ -325,6 +326,8 @@ namespace EveOPreview.View
 			dummy.SetLabelLook(MainForm.DummyLabelPart, this._clientLabel.Font, this._clientLabel.Fore, this._clientLabel.Outline, this._clientLabel.OutlineSize);
 			dummy.SetLabelLook(MainForm.DummySystemPart, this._systemNameLabel.Font, this._systemNameLabel.Fore, this._systemNameLabel.Outline, this._systemNameLabel.OutlineSize);
 			dummy.SetDamageColors(this._gameLogChoices.DamageIncomingColor, this._gameLogChoices.DamageOutgoingColor);
+			bool comets = this._enableActiveClientHighlight && (this._activeClientOutlineStyle == ViewOutlineStyle.DualComet);
+			dummy.SetComets(comets ? (this._activeClientHighlightColor, this._activeClientHighlightThickness) : null);
 		}
 
 		private void ShowDummyParts(PreviewsDummyWindow dummy)

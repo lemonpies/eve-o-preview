@@ -2,7 +2,7 @@
  "format": 1,
  "page": "02-previews-greyed-states-and-picked-file",
  "source": "02-previews-greyed-states-and-picked-file.html",
- "sha256": "6b9aa16397d67fc0f10de17d579a2453a2bc6a8d75e1a70a4b044ccc42dff6df",
+ "sha256": "6394a475f653f48358f69ec2b1dc13a452122cfe9d0a5a0791f1dd98db44c471",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -1310,7 +1310,7 @@
                 "id": "seg#0",
                 "kind": "Segmented",
                 "layout": "row",
-                "box": [236, 89, 111.88, 22],
+                "box": [236, 89, 101.19, 22],
                 "pw": [0, 0, 0.0, 0],
                 "ph": [0, 0, 0.0, 0],
                 "style": "Inline",
@@ -1375,11 +1375,11 @@
                   "growth": "right"
                  },
                  {
-                  "name": "opt.sel:6a5a52ea1c#0",
-                  "id": "opt:6a5a52ea1c#0",
+                  "name": "opt.sel:b3cc660b91#0",
+                  "id": "opt:b3cc660b91#0",
                   "kind": "Label",
                   "layout": "text",
-                  "box": [287.27, 91, 58.61, 18],
+                  "box": [287.27, 91, 47.92, 18],
                   "pw": [0.0, 0, 0.0, 0],
                   "ph": [0.0, 0, 0.0, 0],
                   "state": "Selected",
@@ -1396,16 +1396,16 @@
                   },
                   "drawnBy": "seg.dis#0",
                   "text": {
-                   "key": "6a5a52ea1c",
-                   "src": "Pulsing",
-                   "en": "Pulsing",
+                   "key": "b3cc660b91",
+                   "src": "Pulse",
+                   "en": "Pulse",
                    "sample": false,
                    "role": "BodyBold",
                    "lineHeight": 13.42,
                    "lines": [
-                    [297.27, 91.28, 335.88, 107.28]
+                    [297.27, 91.28, 325.19, 107.28]
                    ],
-                   "maxContent": 58.61,
+                   "maxContent": 47.92,
                    "ellipsis": false,
                    "whiteSpace": "nowrap",
                    "align": "start",
@@ -1417,7 +1417,7 @@
                     "weight": 600,
                     "family": "Segoe UI"
                    },
-                   "locale": "Windowless.t.6a5a52ea1c",
+                   "locale": "Windowless.t.b3cc660b91",
                    "anchor": "left"
                   },
                   "growth": "right"
@@ -1434,7 +1434,7 @@
                 "ph": [0.0, 0, 0, 0],
                 "row": ".card .vsep",
                 "cls": "vsep",
-                "margin": [0, 4, 0, 218.42],
+                "margin": [0, 4, 0, 229.11],
                 "marginAuto": [false, false, false, true],
                 "alignSelf": "stretch",
                 "specW": "1px",
@@ -1777,7 +1777,7 @@
                 "id": "seg#1",
                 "kind": "Segmented",
                 "layout": "row",
-                "box": [236, 135, 111.88, 22],
+                "box": [236, 135, 101.19, 22],
                 "pw": [0, 0, 0.0, 0],
                 "ph": [0, 0, 0.0, 0],
                 "style": "Inline",
@@ -1842,11 +1842,11 @@
                   "growth": "right"
                  },
                  {
-                  "name": "opt.sel:6a5a52ea1c#1",
-                  "id": "opt:6a5a52ea1c#1",
+                  "name": "opt.sel:b3cc660b91#1",
+                  "id": "opt:b3cc660b91#1",
                   "kind": "Label",
                   "layout": "text",
-                  "box": [287.27, 137, 58.61, 18],
+                  "box": [287.27, 137, 47.92, 18],
                   "pw": [0.0, 0, 0.0, 0],
                   "ph": [0.0, 0, 0.0, 0],
                   "state": "Selected",
@@ -1863,16 +1863,16 @@
                   },
                   "drawnBy": "seg.dis#1",
                   "text": {
-                   "key": "6a5a52ea1c",
-                   "src": "Pulsing",
-                   "en": "Pulsing",
+                   "key": "b3cc660b91",
+                   "src": "Pulse",
+                   "en": "Pulse",
                    "sample": false,
                    "role": "BodyBold",
                    "lineHeight": 13.42,
                    "lines": [
-                    [297.27, 137.28, 335.88, 153.28]
+                    [297.27, 137.28, 325.19, 153.28]
                    ],
-                   "maxContent": 58.61,
+                   "maxContent": 47.92,
                    "ellipsis": false,
                    "whiteSpace": "nowrap",
                    "align": "start",
@@ -1884,7 +1884,7 @@
                     "weight": 600,
                     "family": "Segoe UI"
                    },
-                   "locale": "Windowless.t.6a5a52ea1c",
+                   "locale": "Windowless.t.b3cc660b91",
                    "anchor": "left"
                   },
                   "growth": "right"
@@ -1901,7 +1901,7 @@
                 "ph": [0.0, 0, 0, 0],
                 "row": ".card .vsep",
                 "cls": "vsep",
-                "margin": [0, 4, 0, 204.77],
+                "margin": [0, 4, 0, 215.45],
                 "marginAuto": [false, false, false, true],
                 "alignSelf": "stretch",
                 "specW": "1px",
@@ -2155,11 +2155,11 @@
                 "specH": "18px",
                 "children": [
                  {
-                  "name": "ct:886cabafe8",
-                  "id": "ct:886cabafe8",
+                  "name": "ct:4c9670c18c",
+                  "id": "ct:4c9670c18c",
                   "kind": "Label",
                   "layout": "text",
-                  "box": [146, 181.91, 139.47, 14.17],
+                  "box": [146, 181.91, 119.36, 14.17],
                   "pw": [0, 0.0, 0.0, 0.0],
                   "ph": [0, 0.0, 0.0, 0.0],
                   "cls": "ct",
@@ -2168,16 +2168,16 @@
                    "text": "PreviewsGreyedStatesAndPickedFileChdrCtText"
                   },
                   "text": {
-                   "key": "886cabafe8",
-                   "src": "Status priority & markers",
-                   "en": "Status priority & markers",
+                   "key": "4c9670c18c",
+                   "src": "Status priority & type",
+                   "en": "Status priority & type",
                    "sample": false,
                    "role": "CardTitle",
                    "lineHeight": 14.18,
                    "lines": [
-                    [146, 180.91, 285.47, 196.91]
+                    [146, 180.91, 265.36, 196.91]
                    ],
-                   "maxContent": 139.47,
+                   "maxContent": 119.36,
                    "ellipsis": true,
                    "whiteSpace": "nowrap",
                    "align": "start",
@@ -2189,7 +2189,7 @@
                     "weight": 600,
                     "family": "Segoe UI"
                    },
-                   "locale": "Windowless.t.886cabafe8",
+                   "locale": "Windowless.t.4c9670c18c",
                    "anchor": "left"
                   },
                   "growth": "right"
@@ -8459,7 +8459,7 @@
                 "id": "seg#0",
                 "kind": "Segmented",
                 "layout": "row",
-                "box": [238, 89, 111.88, 22],
+                "box": [238, 89, 101.19, 22],
                 "pw": [0, 0, 0.0, 0],
                 "ph": [0, 0, 0.0, 0],
                 "style": "Inline",
@@ -8524,11 +8524,11 @@
                   "growth": "right"
                  },
                  {
-                  "name": "opt.sel:6a5a52ea1c#0",
-                  "id": "opt:6a5a52ea1c#0",
+                  "name": "opt.sel:b3cc660b91#0",
+                  "id": "opt:b3cc660b91#0",
                   "kind": "Label",
                   "layout": "text",
-                  "box": [289.27, 91, 58.61, 18],
+                  "box": [289.27, 91, 47.92, 18],
                   "pw": [0.0, 0, 0.0, 0],
                   "ph": [0.0, 0, 0.0, 0],
                   "state": "Selected",
@@ -8545,16 +8545,16 @@
                   },
                   "drawnBy": "seg.dis#0",
                   "text": {
-                   "key": "6a5a52ea1c",
-                   "src": "Pulsing",
-                   "en": "Pulsing",
+                   "key": "b3cc660b91",
+                   "src": "Pulse",
+                   "en": "Pulse",
                    "sample": false,
                    "role": "BodyBold",
                    "lineHeight": 13.42,
                    "lines": [
-                    [299.27, 91.28, 337.88, 107.28]
+                    [299.27, 91.28, 327.19, 107.28]
                    ],
-                   "maxContent": 58.61,
+                   "maxContent": 47.92,
                    "ellipsis": false,
                    "whiteSpace": "nowrap",
                    "align": "start",
@@ -8566,7 +8566,7 @@
                     "weight": 600,
                     "family": "Segoe UI"
                    },
-                   "locale": "Windowless.t.6a5a52ea1c",
+                   "locale": "Windowless.t.b3cc660b91",
                    "anchor": "left"
                   },
                   "growth": "right"
@@ -8583,7 +8583,7 @@
                 "ph": [0.0, 0, 0, 0],
                 "row": ".card .vsep",
                 "cls": "vsep",
-                "margin": [0, 4, 0, 288.42],
+                "margin": [0, 4, 0, 299.11],
                 "marginAuto": [false, false, false, true],
                 "alignSelf": "stretch",
                 "specW": "1px",
@@ -8926,7 +8926,7 @@
                 "id": "seg#1",
                 "kind": "Segmented",
                 "layout": "row",
-                "box": [238, 135, 111.88, 22],
+                "box": [238, 135, 101.19, 22],
                 "pw": [0, 0, 0.0, 0],
                 "ph": [0, 0, 0.0, 0],
                 "style": "Inline",
@@ -8991,11 +8991,11 @@
                   "growth": "right"
                  },
                  {
-                  "name": "opt.sel:6a5a52ea1c#1",
-                  "id": "opt:6a5a52ea1c#1",
+                  "name": "opt.sel:b3cc660b91#1",
+                  "id": "opt:b3cc660b91#1",
                   "kind": "Label",
                   "layout": "text",
-                  "box": [289.27, 137, 58.61, 18],
+                  "box": [289.27, 137, 47.92, 18],
                   "pw": [0.0, 0, 0.0, 0],
                   "ph": [0.0, 0, 0.0, 0],
                   "state": "Selected",
@@ -9012,16 +9012,16 @@
                   },
                   "drawnBy": "seg.dis#1",
                   "text": {
-                   "key": "6a5a52ea1c",
-                   "src": "Pulsing",
-                   "en": "Pulsing",
+                   "key": "b3cc660b91",
+                   "src": "Pulse",
+                   "en": "Pulse",
                    "sample": false,
                    "role": "BodyBold",
                    "lineHeight": 13.42,
                    "lines": [
-                    [299.27, 137.28, 337.88, 153.28]
+                    [299.27, 137.28, 327.19, 153.28]
                    ],
-                   "maxContent": 58.61,
+                   "maxContent": 47.92,
                    "ellipsis": false,
                    "whiteSpace": "nowrap",
                    "align": "start",
@@ -9033,7 +9033,7 @@
                     "weight": 600,
                     "family": "Segoe UI"
                    },
-                   "locale": "Windowless.t.6a5a52ea1c",
+                   "locale": "Windowless.t.b3cc660b91",
                    "anchor": "left"
                   },
                   "growth": "right"
@@ -9050,7 +9050,7 @@
                 "ph": [0.0, 0, 0, 0],
                 "row": ".card .vsep",
                 "cls": "vsep",
-                "margin": [0, 4, 0, 328.77],
+                "margin": [0, 4, 0, 339.45],
                 "marginAuto": [false, false, false, true],
                 "alignSelf": "stretch",
                 "specW": "1px",
@@ -9304,11 +9304,11 @@
                 "specH": "18px",
                 "children": [
                  {
-                  "name": "ct:886cabafe8",
-                  "id": "ct:886cabafe8",
+                  "name": "ct:4c9670c18c",
+                  "id": "ct:4c9670c18c",
                   "kind": "Label",
                   "layout": "text",
-                  "box": [146, 181.91, 139.47, 14.17],
+                  "box": [146, 181.91, 119.36, 14.17],
                   "pw": [0, 0.0, 0.0, 0.0],
                   "ph": [0, 0.0, 0.0, 0.0],
                   "cls": "ct",
@@ -9317,16 +9317,16 @@
                    "text": "PreviewsGreyedStatesAndPickedFileChdrCtText"
                   },
                   "text": {
-                   "key": "886cabafe8",
-                   "src": "Status priority & markers",
-                   "en": "Status priority & markers",
+                   "key": "4c9670c18c",
+                   "src": "Status priority & type",
+                   "en": "Status priority & type",
                    "sample": false,
                    "role": "CardTitle",
                    "lineHeight": 14.18,
                    "lines": [
-                    [146, 180.91, 285.47, 196.91]
+                    [146, 180.91, 265.36, 196.91]
                    ],
-                   "maxContent": 139.47,
+                   "maxContent": 119.36,
                    "ellipsis": true,
                    "whiteSpace": "nowrap",
                    "align": "start",
@@ -9338,7 +9338,7 @@
                     "weight": 600,
                     "family": "Segoe UI"
                    },
-                   "locale": "Windowless.t.886cabafe8",
+                   "locale": "Windowless.t.4c9670c18c",
                    "anchor": "left"
                   },
                   "growth": "right"
@@ -17082,7 +17082,7 @@
       "id": "spec-card",
       "kind": "Box",
       "layout": "wrap",
-      "box": [0, 0, 867, 44],
+      "box": [0, 0, 856.31, 44],
       "pw": [0, 0, 0, 0],
       "ph": [0, 0, 0, 0],
       "row": ".spec-strip .spec-card",
@@ -17496,7 +17496,7 @@
         "id": "seg#0",
         "kind": "Segmented",
         "layout": "row",
-        "box": [519.34, 11, 111.88, 22],
+        "box": [519.34, 11, 101.19, 22],
         "pw": [0, 0, 0, 0],
         "ph": [0, 0, 0, 0],
         "style": "Inline",
@@ -17558,11 +17558,11 @@
           }
          },
          {
-          "name": "opt.sel:6a5a52ea1c#0",
-          "id": "opt:6a5a52ea1c#0",
+          "name": "opt.sel:b3cc660b91#0",
+          "id": "opt:b3cc660b91#0",
           "kind": "Label",
           "layout": "text",
-          "box": [570.61, 13, 58.61, 18],
+          "box": [570.61, 13, 47.92, 18],
           "pw": [0, 0, 0, 0],
           "ph": [0, 0, 0, 0],
           "state": "Selected",
@@ -17579,16 +17579,16 @@
           },
           "drawnBy": "seg.dis#0",
           "text": {
-           "key": "6a5a52ea1c",
-           "src": "Pulsing",
-           "en": "Pulsing",
+           "key": "b3cc660b91",
+           "src": "Pulse",
+           "en": "Pulse",
            "sample": false,
            "role": "BodyBold",
            "lineHeight": 13.42,
            "lines": [
-            [580.61, 13.28, 619.22, 29.28]
+            [580.61, 13.28, 608.53, 29.28]
            ],
-           "maxContent": 58.61,
+           "maxContent": 47.92,
            "ellipsis": false,
            "whiteSpace": "nowrap",
            "align": "start",
@@ -17609,7 +17609,7 @@
         "id": "ck#0",
         "kind": "CheckBox",
         "layout": "row",
-        "box": [647.22, 15.28, 100.78, 13.42],
+        "box": [636.53, 15.28, 100.78, 13.42],
         "pw": [0, 0, 0, 0],
         "ph": [0, 0, 0, 0],
         "row": ".spec-card .ck.dis",
@@ -17626,7 +17626,7 @@
           "id": "g#0",
           "kind": "Box",
           "layout": "row",
-          "box": [647.22, 15.48, 13, 13],
+          "box": [636.53, 15.48, 13, 13],
           "pw": [0, 0, 0, 0],
           "ph": [0, 0, 0, 0],
           "cls": "g",
@@ -17647,7 +17647,7 @@
           "id": "span#4",
           "kind": "Label",
           "layout": "text",
-          "box": [666.22, 15.28, 81.78, 13.42],
+          "box": [655.53, 15.28, 81.78, 13.42],
           "pw": [0, 0, 0, 0],
           "ph": [0, 0, 0, 0],
           "tokens": {
@@ -17661,7 +17661,7 @@
            "role": "Body",
            "lineHeight": 13.42,
            "lines": [
-            [666.22, 13.28, 748, 29.28]
+            [655.53, 13.28, 737.31, 29.28]
            ],
            "maxContent": 81.78,
            "ellipsis": false,
@@ -17685,7 +17685,7 @@
         "id": "ck#1",
         "kind": "CheckBox",
         "layout": "row",
-        "box": [764, 15.28, 88, 13.42],
+        "box": [753.31, 15.28, 88, 13.42],
         "pw": [0, 0, 0, 0],
         "ph": [0, 0, 0, 0],
         "row": ".spec-card .ck.dis",
@@ -17702,7 +17702,7 @@
           "id": "g#1",
           "kind": "Box",
           "layout": "icon",
-          "box": [764, 15.48, 13, 13],
+          "box": [753.31, 15.48, 13, 13],
           "pw": [0, 0, 0, 0],
           "ph": [0, 0, 0, 0],
           "state": "Checked",
@@ -17725,7 +17725,7 @@
           "id": "span#5",
           "kind": "Label",
           "layout": "text",
-          "box": [783, 15.28, 69, 13.42],
+          "box": [772.31, 15.28, 69, 13.42],
           "pw": [0, 0, 0, 0],
           "ph": [0, 0, 0, 0],
           "tokens": {
@@ -17739,7 +17739,7 @@
            "role": "Body",
            "lineHeight": 13.42,
            "lines": [
-            [783, 13.28, 852, 29.28]
+            [772.31, 13.28, 841.31, 29.28]
            ],
            "maxContent": 69,
            "ellipsis": false,
@@ -17765,7 +17765,7 @@
       "id": "spec-card.light",
       "kind": "Box",
       "layout": "wrap",
-      "box": [0, 60, 868.42, 44],
+      "box": [0, 60, 857.73, 44],
       "pw": [0, 0, 0, 0],
       "ph": [0, 0, 0, 0],
       "row": ".spec-strip .spec-card.light",
@@ -18179,7 +18179,7 @@
         "id": "seg#1",
         "kind": "Segmented",
         "layout": "row",
-        "box": [520.77, 71, 111.88, 22],
+        "box": [520.77, 71, 101.19, 22],
         "pw": [0, 0, 0, 0],
         "ph": [0, 0, 0, 0],
         "style": "Inline",
@@ -18241,11 +18241,11 @@
           }
          },
          {
-          "name": "opt.sel:6a5a52ea1c#1",
-          "id": "opt:6a5a52ea1c#1",
+          "name": "opt.sel:b3cc660b91#1",
+          "id": "opt:b3cc660b91#1",
           "kind": "Label",
           "layout": "text",
-          "box": [572.03, 73, 58.61, 18],
+          "box": [572.03, 73, 47.92, 18],
           "pw": [0, 0, 0, 0],
           "ph": [0, 0, 0, 0],
           "state": "Selected",
@@ -18262,16 +18262,16 @@
           },
           "drawnBy": "seg.dis#1",
           "text": {
-           "key": "6a5a52ea1c",
-           "src": "Pulsing",
-           "en": "Pulsing",
+           "key": "b3cc660b91",
+           "src": "Pulse",
+           "en": "Pulse",
            "sample": false,
            "role": "BodyBold",
            "lineHeight": 13.42,
            "lines": [
-            [582.03, 73.28, 620.64, 89.28]
+            [582.03, 73.28, 609.95, 89.28]
            ],
-           "maxContent": 58.61,
+           "maxContent": 47.92,
            "ellipsis": false,
            "whiteSpace": "nowrap",
            "align": "start",
@@ -18292,7 +18292,7 @@
         "id": "ck#2",
         "kind": "CheckBox",
         "layout": "row",
-        "box": [648.64, 75.28, 100.78, 13.42],
+        "box": [637.95, 75.28, 100.78, 13.42],
         "pw": [0, 0, 0, 0],
         "ph": [0, 0, 0, 0],
         "row": ".spec-card .ck.dis",
@@ -18309,7 +18309,7 @@
           "id": "g#2",
           "kind": "Box",
           "layout": "row",
-          "box": [648.64, 75.48, 13, 13],
+          "box": [637.95, 75.48, 13, 13],
           "pw": [0, 0, 0, 0],
           "ph": [0, 0, 0, 0],
           "cls": "g",
@@ -18330,7 +18330,7 @@
           "id": "span#10",
           "kind": "Label",
           "layout": "text",
-          "box": [667.64, 75.28, 81.78, 13.42],
+          "box": [656.95, 75.28, 81.78, 13.42],
           "pw": [0, 0, 0, 0],
           "ph": [0, 0, 0, 0],
           "tokens": {
@@ -18344,7 +18344,7 @@
            "role": "Body",
            "lineHeight": 13.42,
            "lines": [
-            [667.64, 73.28, 749.42, 89.28]
+            [656.95, 73.28, 738.73, 89.28]
            ],
            "maxContent": 81.78,
            "ellipsis": false,
@@ -18368,7 +18368,7 @@
         "id": "ck#3",
         "kind": "CheckBox",
         "layout": "row",
-        "box": [765.42, 75.28, 88, 13.42],
+        "box": [754.73, 75.28, 88, 13.42],
         "pw": [0, 0, 0, 0],
         "ph": [0, 0, 0, 0],
         "row": ".spec-card .ck.dis",
@@ -18385,7 +18385,7 @@
           "id": "g#3",
           "kind": "Box",
           "layout": "icon",
-          "box": [765.42, 75.48, 13, 13],
+          "box": [754.73, 75.48, 13, 13],
           "pw": [0, 0, 0, 0],
           "ph": [0, 0, 0, 0],
           "state": "Checked",
@@ -18408,7 +18408,7 @@
           "id": "span#11",
           "kind": "Label",
           "layout": "text",
-          "box": [784.42, 75.28, 69, 13.42],
+          "box": [773.73, 75.28, 69, 13.42],
           "pw": [0, 0, 0, 0],
           "ph": [0, 0, 0, 0],
           "tokens": {
@@ -18422,7 +18422,7 @@
            "role": "Body",
            "lineHeight": 13.42,
            "lines": [
-            [784.42, 73.28, 853.42, 89.28]
+            [773.73, 73.28, 842.73, 89.28]
            ],
            "maxContent": 69,
            "ellipsis": false,

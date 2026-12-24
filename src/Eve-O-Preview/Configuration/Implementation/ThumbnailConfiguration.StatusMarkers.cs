@@ -6,8 +6,8 @@ namespace EveOPreview.Configuration.Implementation
 {
 	// The Status markers tab's settings beside the boxes the profile had before (ThumbnailConfiguration.cs): each of the 19 statuses has a
 	// Symbol box and a Bleed box, a symbol colour where it draws a symbol and a bleed colour; one priority order ranks them all, the Bleed
-	// effects card's Static | Pulsing choice and its two sliders (the whole preview's wash and the border's strength) hold for every bleed,
-	// and the Status symbols card's Static | Pulsing choice and the opt-in cap on simultaneous symbols for every symbol. A status's Symbol
+	// effects card's Static | Pulse choice and its two sliders (the whole preview's wash and the border's strength) hold for every bleed,
+	// and the Status symbols card's Static | Pulse choice and the opt-in cap on simultaneous symbols for every symbol. A status's Symbol
 	// box is the box it had where it drew a symbol (GameLogDisconnected and the others; the Neutralizer's is GameLogEnergyOnYou and the
 	// Nosferatu's GameLogNosferatuOnYou, two statuses by design), its Bleed box the one it had where it was a bleed only (GameLogUnderFire,
 	// GameLogDecloakEffect); every other box is new here, ticked where the status bled before. A box, colour or order at its default is not

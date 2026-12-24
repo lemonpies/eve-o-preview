@@ -15,7 +15,7 @@ namespace EveOPreview.View.Windowless.Pages
 	/// off hides its symbol. A chip shows its symbol whatever the status's Symbol box says, as drawn. A symbol the view doesn't draw is put in the block from the drawing that does (a Dummy view of the record, else
 	/// Tab 2's slot of its status at the Dummy's slot size) the first time its chip goes on. The window keeps no setting: the page gives it the
 	/// chips and the places of the parts, and the window the live look of each status's bleed (BleedLookOf), whose pulse the canvas shows while
-	/// the window is shown
+	/// the window is shown, as it does the comets of a Dual comet active client border (SetComets)
 	/// </summary>
 	internal sealed partial class PreviewsDummyWindow
 	{
@@ -92,7 +92,7 @@ namespace EveOPreview.View.Windowless.Pages
 		/// <summary>Test seam: the steady clock the pulse's level is read from (milliseconds), in place of Environment.TickCount64.</summary>
 		internal Func<long> PulseClock { get; set; } = () => Environment.TickCount64;
 
-		/// <summary>Whether the pulse's timer runs: a pulsing bleed or a pulsing symbol shows on a shown window.</summary>
+		/// <summary>Whether the pulse's timer runs: a pulsing bleed, a pulsing symbol or a Dual comet border shows on a shown window.</summary>
 		internal bool Pulsing => this._pulse != null && this._pulse.Enabled;
 
 		/// <summary>Whether the symbol of a chip (its text's key) shows in the symbol block.</summary>
@@ -138,6 +138,22 @@ namespace EveOPreview.View.Windowless.Pages
 				label.LiveInk = Ink.State(color, color);
 				label.Invalidate();
 			}
+		}
+
+		/// <summary>
+		/// The active client border in the Dual comet style, in the player's colour and thickness, in place of the border the canvas is drawn
+		/// with; null (the border off, or in another style) for the drawn one
+		/// </summary>
+		internal void SetComets((Color Colour, int Thickness)? border)
+		{
+			if (this._canvas == null || (!border.HasValue && !this._canvas.Comets.HasValue))
+			{
+				return;
+			}
+
+			this._canvas.Comets = border.HasValue ? (border.Value.Colour, border.Value.Thickness, DualCometBorder.LapAt(this.PulseClock())) : ((Color, int, double)?)null;
+			this._canvas.Invalidate();
+			this.ShowPulse();
 		}
 
 		// The DPS meter block's two lines (.dprev-dps .dps-in, .dps-out)
@@ -344,10 +360,16 @@ namespace EveOPreview.View.Windowless.Pages
 			return copy;
 		}
 
-		/// <summary>One step of the pulse: the bleed shown at the clock's level (the live previews' pulse, OverlayLayout.GlowPulseLevel).</summary>
+		/// <summary>One step of the pulse: the bleed shown at the clock's level (the live previews' pulse, OverlayLayout.GlowPulseLevel), the comets where they are now.</summary>
 		internal void PulseTick()
 		{
 			this.ShowSymbolPulse();
+			if (this._canvas?.Comets is (Color colour, int thickness, double _))
+			{
+				this._canvas.Comets = (colour, thickness, DualCometBorder.LapAt(this.PulseClock()));
+				this._canvas.Invalidate();
+			}
+
 			(BleedLook Look, bool Pulse, double Level)? bleed = this._canvas?.Bleed;
 			if (bleed.HasValue && bleed.Value.Pulse && this.BleedLookOf != null)
 			{
@@ -425,12 +447,12 @@ namespace EveOPreview.View.Windowless.Pages
 			}
 		}
 
-		// The pulse's timer on while a live pulsing bleed or a pulsing symbol shows on a shown window (the live previews' step,
+		// The pulse's timer on while a live pulsing bleed, a pulsing symbol or a comet border shows on a shown window (the live previews' step,
 		// BleedGlowPulse.TickMilliseconds), off otherwise
 		private void ShowPulse()
 		{
 			(BleedLook Look, bool Pulse, double Level)? bleed = this._canvas?.Bleed;
-			bool run = ((this.BleedLookOf != null && bleed.HasValue && bleed.Value.Pulse) || this.SymbolsPulse) && !this.Canvas.IsDisposed && this.Canvas.Visible;
+			bool run = ((this.BleedLookOf != null && bleed.HasValue && bleed.Value.Pulse) || this.SymbolsPulse || (this._canvas?.Comets.HasValue ?? false)) && !this.Canvas.IsDisposed && this.Canvas.Visible;
 			if (!run)
 			{
 				this._pulse?.Stop();

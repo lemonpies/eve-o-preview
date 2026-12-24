@@ -72,6 +72,7 @@ namespace EveOPreview.View
 			this.Disposed += (s, e) => this.ClearMarkers();
 			// The labels' pixel fonts are the overlay's own (ThumbnailOverlay.LabelFonts.cs)
 			this.Disposed += (s, e) => this.DisposeLabelFonts();
+			this.Disposed += (s, e) => this._cometBrush.Dispose();
 		}
 
 		// Set by EVE-O's own Close, which WinForms reports as UserClosing, as it does the title bar's
@@ -193,10 +194,18 @@ namespace EveOPreview.View
 		}
 		public void SetBorder(bool showBorder, Color borderColor, int borderWidth, OutlineStyle ds)
 		{
+			bool cometsRan = this.HasMovingComets;
 			this._showBorder = showBorder;
 			this._showBorderColour = borderColor;
 			this._showBorderWidth = borderWidth;
 			this._showBorderStyle = ds;
+			// Comets that run already keep the place they are painted at, which the next step cleans up behind
+			if ((ds == OutlineStyle.DualComet) && !cometsRan)
+			{
+				this._cometLap = this.CometLapNow();
+			}
+
+			this.UpdateMarkerFadeSubscription();
 			this.PaintVersion++;
 		}
 
@@ -531,6 +540,12 @@ namespace EveOPreview.View
 
 		private void ShowBorder(PaintEventArgs e)
 		{
+			if (this._showBorderStyle == OutlineStyle.DualComet)
+			{
+				this.ShowComets(e);
+				return;
+			}
+
 			ThumbnailOverlay.PaintBorder(e.Graphics, ClientSize, _showBorderColour, _showBorderWidth, _showBorderStyle);
 		}
 

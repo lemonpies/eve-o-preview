@@ -374,7 +374,7 @@ namespace EveOPreview.Configuration.Import
 				if (int.TryParse(borderStyleStr, out int styleInt) && styleInt >= 0 && styleInt <= 3)
 				{
 					// Its solid line stays Solid; its three patterned lines (1 to 3, numbered as EVE-O's were earlier) are Dash
-					OutlineStyle ds = ThumbnailConfiguration.LoadedOutlineStyle((OutlineStyle)styleInt);
+					OutlineStyle ds = (styleInt == 0) ? OutlineStyle.Solid : OutlineStyle.Dash;
 					eveoRoot["ActiveClientHighlightDashStyle"] = (int)ds;
 					changed.Add(new ProfileImportEntry(ProfileImportSection.ColorsAndOverlay, "ActiveClientHighlightDashStyle", ImportEntryKind.Changed, borderStyleStr, ds.ToString(), "converted", "converted to ActiveClientHighlightDashStyle"));
 				}

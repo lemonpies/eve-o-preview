@@ -2,7 +2,7 @@
  "format": 1,
  "page": "07-setup",
  "source": "07-setup-redesign.html",
- "sha256": "2bd19906ff69307f1d793b90d321c65d5d5e48e51b42700a42dda01b6379a5ba",
+ "sha256": "8f4b407fcdf047466c9a6cf2be1f7c50b9df3f1aa847bd065e53aea4369a3a28",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -26737,7 +26737,7 @@
                  },
                  {
                   "name": "sl#0",
-                  "id": "sl@b7152342a2#0",
+                  "id": "sl@b7152342a2",
                   "kind": "Slider",
                   "layout": "row",
                   "box": [75, 187.17, 232, 18],
@@ -31292,11 +31292,11 @@
               "specH": "23px",
               "children": [
                {
-                "name": "ck.nw#15",
-                "id": "ck.nw@1d0c8304ba",
+                "name": "ac-ck",
+                "id": "ac-ck",
                 "kind": "CheckBox",
                 "layout": "row",
-                "box": [406, 505.34, 81.3, 14.58],
+                "box": [406, 505.34, 119.28, 14.58],
                 "pw": [0, 0.0, 0.0, 0.0],
                 "ph": [0, 0.0, 0.0, 0.0],
                 "style": "Glyph",
@@ -31328,30 +31328,30 @@
                    "border": "DialogIconBorder",
                    "text": "SelectionText"
                   },
-                  "drawnBy": "ck.nw#15"
+                  "drawnBy": "ac-ck"
                  },
                  {
-                  "name": "span:ee67391c09",
-                  "id": "span:ee67391c09",
+                  "name": "span:e0d8447b28",
+                  "id": "span:e0d8447b28",
                   "kind": "Label",
                   "layout": "text",
-                  "box": [425, 505.34, 62.3, 14.58],
+                  "box": [425, 505.34, 100.28, 14.58],
                   "pw": [0, 0.0, 0.0, 0.0],
                   "ph": [0, 0.0, 0.0, 0.0],
                   "tokens": {
                    "text": "InputText"
                   },
                   "text": {
-                   "key": "ee67391c09",
-                   "src": "Active client",
-                   "en": "Active client",
+                   "key": "e0d8447b28",
+                   "src": "Active client border",
+                   "en": "Active client border",
                    "sample": false,
                    "role": "Body",
                    "lineHeight": 14.59,
                    "lines": [
-                    [425, 504.34, 487.3, 520.34]
+                    [425, 504.34, 525.28, 520.34]
                    ],
-                   "maxContent": 62.3,
+                   "maxContent": 100.28,
                    "ellipsis": false,
                    "whiteSpace": "nowrap",
                    "align": "start",
@@ -31363,87 +31363,10 @@
                     "weight": 400,
                     "family": "Segoe UI"
                    },
-                   "locale": "Windowless.t.ee67391c09",
+                   "locale": "Windowless.t.e0d8447b28",
                    "anchor": "left"
                   },
                   "growth": "right"
-                 }
-                ]
-               },
-               {
-                "name": "ov-hl-pair#2",
-                "id": "ov-hl-pair#2",
-                "kind": "Box",
-                "layout": "row",
-                "box": [773.59, 503.64, 61.41, 18],
-                "pw": [94.0, 0.0, 0.0, 0],
-                "ph": [0.0, 0.0, 0.0, 0],
-                "row": ".ov-ac-row .ov-hl-pair",
-                "cls": "ov-hl-pair",
-                "margin": [0, 0, 0, 278.3],
-                "marginAuto": [false, false, false, true],
-                "gap": [6, 6],
-                "justify": "normal",
-                "align": "center",
-                "children": [
-                 {
-                  "name": "mut-lab:1d0c8304ba#1",
-                  "id": "mut-lab:1d0c8304ba#1",
-                  "kind": "Label",
-                  "layout": "text",
-                  "box": [773.59, 506.5, 25.41, 12.27],
-                  "pw": [94.0, 0.0, 0.0, 0.0],
-                  "ph": [0.0, 0.0, 0.0, 0.0],
-                  "cls": "mut-lab",
-                  "tokens": {
-                   "text": "SetupFrowMutLabText"
-                  },
-                  "text": {
-                   "key": "1d0c8304ba",
-                   "src": "Color",
-                   "en": "Color",
-                   "sample": false,
-                   "role": "Small",
-                   "lineHeight": 12.27,
-                   "lines": [
-                    [773.59, 504.5, 799, 519.5]
-                   ],
-                   "maxContent": 25.41,
-                   "ellipsis": false,
-                   "whiteSpace": "nowrap",
-                   "align": "start",
-                   "flex": false,
-                   "runs": [],
-                   "mode": "line",
-                   "font": {
-                    "px": 10.67,
-                    "weight": 400,
-                    "family": "Segoe UI"
-                   },
-                   "locale": "Windowless.t.1d0c8304ba",
-                   "anchor": "left"
-                  },
-                  "growth": "right"
-                 },
-                 {
-                  "name": "sw#6",
-                  "id": "sw@1d0c8304ba",
-                  "kind": "ColorTile",
-                  "layout": "leaf",
-                  "box": [805, 503.64, 30, 18],
-                  "pw": [94, 0.0, 0, 0],
-                  "ph": [0, 0.0, 0, 0],
-                  "row": ".sw",
-                  "cls": "sw",
-                  "border": [1, 1, 1, 1],
-                  "radius": [4, 4, 4, 4],
-                  "specW": "30px",
-                  "specH": "18px",
-                  "tokens": {
-                   "fill": "sample",
-                   "border": "TileBorder"
-                  },
-                  "interactive": true
                  }
                 ]
                }
@@ -31504,8 +31427,8 @@
                 "growth": "right"
                },
                {
-                "name": "sl#6",
-                "id": "sl@b7152342a2#1",
+                "name": "ac-size",
+                "id": "ac-size",
                 "kind": "Slider",
                 "layout": "row",
                 "box": [432.67, 528.64, 74, 18],
@@ -31536,7 +31459,7 @@
                   "tokens": {
                    "fill": "GeneralCnameSbadgeRowStOfflineBorder"
                   },
-                  "drawnBy": "sl#6",
+                  "drawnBy": "ac-size",
                   "children": [
                    {
                     "name": "fl#7",
@@ -31553,7 +31476,7 @@
                     "tokens": {
                      "fill": "Accent"
                     },
-                    "drawnBy": "sl#6"
+                    "drawnBy": "ac-size"
                    },
                    {
                     "name": "th#6",
@@ -31575,25 +31498,25 @@
                      "fill": "CheckTick",
                      "border": "Accent"
                     },
-                    "drawnBy": "sl#6"
+                    "drawnBy": "ac-size"
                    }
                   ]
                  }
                 ]
                },
                {
-                "name": "cmb#3",
-                "id": "cmb@b7152342a2",
+                "name": "ac-style",
+                "id": "ac-style",
                 "kind": "DropDown",
                 "layout": "row",
-                "box": [725, 526.64, 110, 22],
-                "pw": [94, 0.0, 0, 0],
-                "ph": [0, 0.0, 0, 0],
+                "box": [585.14, 526.64, 110, 22],
+                "pw": [47.0, 0.0, 0, 0],
+                "ph": [0.0, 0.0, 0, 0],
                 "row": ".cmb",
                 "cls": "cmb",
                 "pad": [0, 6, 0, 7],
                 "border": [1, 1, 1, 1],
-                "margin": [0, 0, 0, 210.33],
+                "margin": [0, 0, 0, 70.47],
                 "marginAuto": [false, false, false, true],
                 "gap": [6, 6],
                 "radius": [5, 5, 5, 5],
@@ -31613,9 +31536,9 @@
                   "id": "cv:d00635865c",
                   "kind": "Box",
                   "layout": "text",
-                  "box": [733, 530.92, 25.56, 13.42],
-                  "pw": [94, 0.0, 0.0, 0.0],
-                  "ph": [0, 0.0, 0.0, 0.0],
+                  "box": [593.14, 530.92, 25.56, 13.42],
+                  "pw": [47.0, 0.0, 0.0, 0.0],
+                  "ph": [0.0, 0.0, 0.0, 0.0],
                   "cls": "cv",
                   "gap": [5, 5],
                   "justify": "normal",
@@ -31624,7 +31547,7 @@
                   "tokens": {
                    "text": "InputText"
                   },
-                  "drawnBy": "cmb#3",
+                  "drawnBy": "ac-style",
                   "text": {
                    "key": "d00635865c",
                    "src": "Solid",
@@ -31633,7 +31556,7 @@
                    "role": "Body",
                    "lineHeight": 13.42,
                    "lines": [
-                    [733, 528.92, 758.56, 544.92]
+                    [593.14, 528.92, 618.7, 544.92]
                    ],
                    "maxContent": 25.56,
                    "ellipsis": true,
@@ -31657,8 +31580,8 @@
                   "id": "ca#3",
                   "kind": "Icon",
                   "layout": "icon",
-                  "box": [821.53, 533.33, 6.47, 8.63],
-                  "pw": [94.0, 0.0, 0.0, 0.0],
+                  "box": [681.67, 533.33, 6.47, 8.63],
+                  "pw": [47.0, 0.0, 0.0, 0.0],
                   "ph": [0.0, 0.0, 0.0, 0.0],
                   "row": ".cmb .ca",
                   "cls": "ca",
@@ -31666,7 +31589,84 @@
                   "tokens": {
                    "text": "InputArrow"
                   },
-                  "drawnBy": "cmb#3"
+                  "drawnBy": "ac-style"
+                 }
+                ]
+               },
+               {
+                "name": "ov-hl-pair#2",
+                "id": "ov-hl-pair#2",
+                "kind": "Box",
+                "layout": "row",
+                "box": [773.59, 528.64, 61.41, 18],
+                "pw": [94.0, 0.0, 0.0, 0],
+                "ph": [0.0, 0.0, 0.0, 0],
+                "row": ".ov-ac-row .ov-hl-pair",
+                "cls": "ov-hl-pair",
+                "margin": [0, 0, 0, 70.45],
+                "marginAuto": [false, false, false, true],
+                "gap": [6, 6],
+                "justify": "normal",
+                "align": "center",
+                "children": [
+                 {
+                  "name": "mut-lab:1d0c8304ba#1",
+                  "id": "mut-lab:1d0c8304ba#1",
+                  "kind": "Label",
+                  "layout": "text",
+                  "box": [773.59, 531.5, 25.41, 12.27],
+                  "pw": [94.0, 0.0, 0.0, 0.0],
+                  "ph": [0.0, 0.0, 0.0, 0.0],
+                  "cls": "mut-lab",
+                  "tokens": {
+                   "text": "SetupFrowMutLabText"
+                  },
+                  "text": {
+                   "key": "1d0c8304ba",
+                   "src": "Color",
+                   "en": "Color",
+                   "sample": false,
+                   "role": "Small",
+                   "lineHeight": 12.27,
+                   "lines": [
+                    [773.59, 529.5, 799, 544.5]
+                   ],
+                   "maxContent": 25.41,
+                   "ellipsis": false,
+                   "whiteSpace": "nowrap",
+                   "align": "start",
+                   "flex": false,
+                   "runs": [],
+                   "mode": "line",
+                   "font": {
+                    "px": 10.67,
+                    "weight": 400,
+                    "family": "Segoe UI"
+                   },
+                   "locale": "Windowless.t.1d0c8304ba",
+                   "anchor": "left"
+                  },
+                  "growth": "right"
+                 },
+                 {
+                  "name": "ac-color",
+                  "id": "ac-color",
+                  "kind": "ColorTile",
+                  "layout": "leaf",
+                  "box": [805, 528.64, 30, 18],
+                  "pw": [94, 0.0, 0, 0],
+                  "ph": [0, 0.0, 0, 0],
+                  "row": ".sw",
+                  "cls": "sw",
+                  "border": [1, 1, 1, 1],
+                  "radius": [4, 4, 4, 4],
+                  "specW": "30px",
+                  "specH": "18px",
+                  "tokens": {
+                   "fill": "sample",
+                   "border": "TileBorder"
+                  },
+                  "interactive": true
                  }
                 ]
                }
@@ -33173,7 +33173,7 @@
           "id": "seg#0",
           "kind": "Segmented",
           "layout": "row",
-          "box": [111, 131.17, 111.88, 22],
+          "box": [111, 131.17, 101.19, 22],
           "pw": [0, 0.0, 0.0, 0],
           "ph": [0, 0.0, 0.0, 0],
           "style": "Inline",
@@ -33237,11 +33237,11 @@
             "growth": "right"
            },
            {
-            "name": "opt.sel:6a5a52ea1c#0",
-            "id": "opt:6a5a52ea1c#0",
+            "name": "opt.sel:b3cc660b91#0",
+            "id": "opt:b3cc660b91#0",
             "kind": "Label",
             "layout": "text",
-            "box": [162.27, 133.17, 58.61, 18],
+            "box": [162.27, 133.17, 47.92, 18],
             "pw": [0.0, 0.0, 0.0, 0],
             "ph": [0.0, 0.0, 0.0, 0],
             "state": "Selected",
@@ -33258,16 +33258,16 @@
             },
             "drawnBy": "seg#0",
             "text": {
-             "key": "6a5a52ea1c",
-             "src": "Pulsing",
-             "en": "Pulsing",
+             "key": "b3cc660b91",
+             "src": "Pulse",
+             "en": "Pulse",
              "sample": false,
              "role": "BodyBold",
              "lineHeight": 13.42,
              "lines": [
-              [172.27, 133.45, 210.88, 149.45]
+              [172.27, 133.45, 200.19, 149.45]
              ],
-             "maxContent": 58.61,
+             "maxContent": 47.92,
              "ellipsis": false,
              "whiteSpace": "nowrap",
              "align": "start",
@@ -33279,7 +33279,7 @@
               "weight": 600,
               "family": "Segoe UI"
              },
-             "locale": "Windowless.t.6a5a52ea1c",
+             "locale": "Windowless.t.b3cc660b91",
              "anchor": "left"
             },
             "growth": "right"
@@ -33295,7 +33295,7 @@
           "pw": [94.0, 0.0, 0, 0],
           "ph": [0.0, 0.0, 0, 0],
           "cls": "vsep",
-          "margin": [0, 0, 0, 283.56],
+          "margin": [0, 0, 0, 294.25],
           "marginAuto": [false, false, false, true],
           "specW": "1px",
           "specH": "16px",
@@ -33632,7 +33632,7 @@
           "id": "seg#1",
           "kind": "Segmented",
           "layout": "row",
-          "box": [111, 174.17, 111.88, 22],
+          "box": [111, 174.17, 101.19, 22],
           "pw": [0, 0.0, 0.0, 0],
           "ph": [0, 0.0, 0.0, 0],
           "style": "Inline",
@@ -33696,11 +33696,11 @@
             "growth": "right"
            },
            {
-            "name": "opt.sel:6a5a52ea1c#1",
-            "id": "opt:6a5a52ea1c#1",
+            "name": "opt.sel:b3cc660b91#1",
+            "id": "opt:b3cc660b91#1",
             "kind": "Label",
             "layout": "text",
-            "box": [162.27, 176.17, 58.61, 18],
+            "box": [162.27, 176.17, 47.92, 18],
             "pw": [0.0, 0.0, 0.0, 0],
             "ph": [0.0, 0.0, 0.0, 0],
             "state": "Selected",
@@ -33717,16 +33717,16 @@
             },
             "drawnBy": "seg#1",
             "text": {
-             "key": "6a5a52ea1c",
-             "src": "Pulsing",
-             "en": "Pulsing",
+             "key": "b3cc660b91",
+             "src": "Pulse",
+             "en": "Pulse",
              "sample": false,
              "role": "BodyBold",
              "lineHeight": 13.42,
              "lines": [
-              [172.27, 176.45, 210.88, 192.45]
+              [172.27, 176.45, 200.19, 192.45]
              ],
-             "maxContent": 58.61,
+             "maxContent": 47.92,
              "ellipsis": false,
              "whiteSpace": "nowrap",
              "align": "start",
@@ -33738,7 +33738,7 @@
               "weight": 600,
               "family": "Segoe UI"
              },
-             "locale": "Windowless.t.6a5a52ea1c",
+             "locale": "Windowless.t.b3cc660b91",
              "anchor": "left"
             },
             "growth": "right"
@@ -33754,7 +33754,7 @@
           "pw": [94.0, 0.0, 0, 0],
           "ph": [0.0, 0.0, 0, 0],
           "cls": "vsep",
-          "margin": [0, 0, 0, 262.77],
+          "margin": [0, 0, 0, 273.45],
           "marginAuto": [false, false, false, true],
           "specW": "1px",
           "specH": "16px",
@@ -34007,11 +34007,11 @@
           "specH": "20px",
           "children": [
            {
-            "name": "ct:886cabafe8",
-            "id": "ct:886cabafe8",
+            "name": "ct:4c9670c18c",
+            "id": "ct:4c9670c18c",
             "kind": "Label",
             "layout": "text",
-            "box": [21, 220.08, 139.47, 14.17],
+            "box": [21, 220.08, 119.36, 14.17],
             "pw": [0, 0.0, 0.0, 0.0],
             "ph": [0, 0.0, 0.0, 0.0],
             "row": ".ct",
@@ -34021,16 +34021,16 @@
              "text": "CardTitle"
             },
             "text": {
-             "key": "886cabafe8",
-             "src": "Status priority & markers",
-             "en": "Status priority & markers",
+             "key": "4c9670c18c",
+             "src": "Status priority & type",
+             "en": "Status priority & type",
              "sample": false,
              "role": "CardTitle",
              "lineHeight": 14.18,
              "lines": [
-              [21, 219.08, 160.47, 235.08]
+              [21, 219.08, 140.36, 235.08]
              ],
-             "maxContent": 139.47,
+             "maxContent": 119.36,
              "ellipsis": true,
              "whiteSpace": "nowrap",
              "align": "start",
@@ -34042,7 +34042,7 @@
               "weight": 600,
               "family": "Segoe UI"
              },
-             "locale": "Windowless.t.886cabafe8",
+             "locale": "Windowless.t.4c9670c18c",
              "anchor": "left"
             },
             "growth": "right"
@@ -54888,6 +54888,10 @@
   {
    "key": "7b0a09ba9c",
    "locale": "Windowless.t.7b0a09ba9c"
+  },
+  {
+   "key": "28bc1af89a",
+   "locale": "Windowless.t.28bc1af89a"
   },
   {
    "key": "fd02659d03",

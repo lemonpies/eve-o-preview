@@ -89,7 +89,7 @@ namespace EveOPreview.Configuration.Implementation
 				this.WindowsAnimationStyleChosen = false;
 			}
 			this.WindowsAnimationStyle = ThumbnailConfiguration.LoadedAnimationStyle(this.WindowsAnimationStyle);
-			// Dotted, dash-dotted or dash-dot-dotted from an EVE-O earlier (2 to 4): a patterned line stays patterned, as Dash
+			// Dash-dotted or dash-dot-dotted from an EVE-O earlier (3 and 4): a patterned line stays patterned, as Dash
 			this.ActiveClientHighlightDashStyle = ThumbnailConfiguration.LoadedOutlineStyle(this.ActiveClientHighlightDashStyle);
 			this.ThumbnailZoomAnchor = ThumbnailConfiguration.DefinedOr(this.ThumbnailZoomAnchor, ThumbnailLimits.ThumbnailZoomAnchorDefault);
 			this.OverlayLabelAnchor = ThumbnailConfiguration.DefinedOr(this.OverlayLabelAnchor, ThumbnailLimits.OverlayLabelAnchorDefault);
@@ -351,8 +351,8 @@ namespace EveOPreview.Configuration.Implementation
 				: ThumbnailConfiguration.DefinedOr(page, DotlanPage.System);
 		}
 
-		// The numbers 2 to 4 the patterned styles other than Dash had earlier (OutlineStyle's comment)
-		private const int FirstOldPatternedStyle = 2;
+		// The numbers 3 and 4 of two patterned styles there were earlier; a third's 2 is DualComet's now (OutlineStyle's comment)
+		private const int FirstOldPatternedStyle = 3;
 		private const int LastOldPatternedStyle = 4;
 
 		internal static OutlineStyle LoadedOutlineStyle(OutlineStyle style)

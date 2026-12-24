@@ -6,14 +6,16 @@ using EveOPreview.Services;
 
 namespace EveOPreview.View
 {
-	// What the marker fade timer drives: each ThumbnailOverlay with an ending or pulsing status event symbol
+	// What the marker fade timer drives: each ThumbnailOverlay with an ending or pulsing status event symbol, and the one with the Dual
+	// comet border (ThumbnailOverlay.Comet.cs)
 	internal interface IMarkerFaded
 	{
 		void OnMarkerFadeTick();
 	}
 
-	// The one shared WinForms timer for fading and pulsing status symbols across all previews, following BleedGlowPulse: it runs
-	// only while at least one overlay has an ending icon slot or a pulsing one, and stops as soon as the last overlay leaves.
+	// The one shared WinForms timer for fading and pulsing status symbols and the comet border across all previews, following
+	// BleedGlowPulse: it runs only while at least one overlay has an ending icon slot, a pulsing one or running comets, and stops as
+	// soon as the last overlay leaves.
 	// Thread-static so the UI thread shares one timer across every preview, while parallel test threads each own theirs
 	internal sealed class MarkerFadeTimer
 	{
@@ -89,7 +91,7 @@ namespace EveOPreview.View
 
 		private MarkerFadeTimer _fadeTimer = MarkerFadeTimer.Shared;
 
-		// Test seam: the shared fade timer this overlay joins while any icon slot is ending
+		// Test seam: the shared fade timer this overlay joins while any icon slot is ending or its border's comets run
 		internal MarkerFadeTimer FadeTimer
 		{
 			get => this._fadeTimer;
@@ -212,7 +214,7 @@ namespace EveOPreview.View
 
 		private void UpdateMarkerFadeSubscription()
 		{
-			if (!this.IsDisposed && !this.Disposing && (this.HasEndingIconSlots || this.HasPulsingIconSlots))
+			if (!this.IsDisposed && !this.Disposing && (this.HasEndingIconSlots || this.HasPulsingIconSlots || this.HasMovingComets))
 			{
 				this._fadeTimer.Join(this);
 			}
@@ -228,6 +230,11 @@ namespace EveOPreview.View
 			{
 				this._fadeTimer.Leave(this);
 				return;
+			}
+
+			if (this.HasMovingComets)
+			{
+				this.StepComets();
 			}
 
 			int versionBefore = this.PaintVersion;

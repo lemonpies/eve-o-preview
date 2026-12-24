@@ -55,10 +55,10 @@ namespace EveOPreview.Configuration
 			RegisterPreviews("OverlayLabelOutlineColor", "sw@c0a090d1b6#1", d.OverlayLabelOutlineColor, c => c.OverlayLabelOutlineColor, (c, v) => c.OverlayLabelOutlineColor = (Color)v, "ce2e6ecdb4", "c0a090d1b6", searchWords: "OverlayTabPage.OverlayLabelOutlineColorButton");
 			RegisterPreviews("OverlayLabelOutlineSize", "num@c0a090d1b6", d.OverlayLabelOutlineSize, c => c.OverlayLabelOutlineSize, (c, v) => c.OverlayLabelOutlineSize = (int)v, "ca1ce5aebd", "c0a090d1b6", searchWords: "OverlayTabPage.OverlayLabelOutlineSizeNumericEdit");
 			RegisterPreviews("OverlayLabelFont", "btn@c0a090d1b6", d.OverlayLabelFont, c => c.OverlayLabelFont, (c, v) => c.OverlayLabelFont = (Font)v, "b97c4d4cdd", "c0a090d1b6", searchWords: "OverlayTabPage.btnLabelFont");
-			RegisterPreviews("EnableActiveClientHighlight", "ck@1d0c8304ba", d.EnableActiveClientHighlight, c => c.EnableActiveClientHighlight, (c, v) => c.EnableActiveClientHighlight = (bool)v, "ee67391c09", searchWords: "OverlayTabPage.EnableActiveClientHighlightCheckBox");
-			RegisterPreviews("ActiveClientHighlightColor", "sw@1d0c8304ba", d.ActiveClientHighlightColor, c => c.ActiveClientHighlightColor, (c, v) => c.ActiveClientHighlightColor = (Color)v, "1d0c8304ba", "ee67391c09", searchWords: "OverlayTabPage.ActiveClientHighlightColorButton");
-			RegisterPreviews("ActiveClientHighlightDashStyle", "cmb@b7152342a2", d.ActiveClientHighlightDashStyle, c => c.ActiveClientHighlightDashStyle, (c, v) => c.ActiveClientHighlightDashStyle = (OutlineStyle)v, "d00635865c", "ee67391c09", searchable: false);
-			RegisterPreviews("ActiveClientHighlightThickness", "sl@b7152342a2#1", d.ActiveClientHighlightThickness, c => c.ActiveClientHighlightThickness, (c, v) => c.ActiveClientHighlightThickness = (int)v, "b7152342a2", "ee67391c09", searchWords: "OverlayTabPage.ActiveClientHighlightThicknessNumericEdit");
+			RegisterPreviews("EnableActiveClientHighlight", "ac-ck", d.EnableActiveClientHighlight, c => c.EnableActiveClientHighlight, (c, v) => c.EnableActiveClientHighlight = (bool)v, "e0d8447b28", searchWords: "OverlayTabPage.EnableActiveClientHighlightCheckBox");
+			RegisterPreviews("ActiveClientHighlightColor", "ac-color", d.ActiveClientHighlightColor, c => c.ActiveClientHighlightColor, (c, v) => c.ActiveClientHighlightColor = (Color)v, "1d0c8304ba", "e0d8447b28", searchWords: "OverlayTabPage.ActiveClientHighlightColorButton");
+			RegisterPreviews("ActiveClientHighlightDashStyle", "ac-style", d.ActiveClientHighlightDashStyle, c => c.ActiveClientHighlightDashStyle, (c, v) => c.ActiveClientHighlightDashStyle = (OutlineStyle)v, "d00635865c", "e0d8447b28", searchable: false);
+			RegisterPreviews("ActiveClientHighlightThickness", "ac-size", d.ActiveClientHighlightThickness, c => c.ActiveClientHighlightThickness, (c, v) => c.ActiveClientHighlightThickness = (int)v, "b7152342a2", "e0d8447b28", searchWords: "OverlayTabPage.ActiveClientHighlightThicknessNumericEdit");
 			RegisterPreviews("SystemNameLabelColor", "sw@cc5da38f01#0", d.SystemNameLabelColor, c => c.SystemNameLabelColor, (c, v) => c.SystemNameLabelColor = (Color)v, "1d269b4a87", "cc5da38f01", searchWords: "OverlayTabPage.SystemNameLabelColorButton");
 			RegisterPreviews("SystemNameLabelOutlineColor", "sw@cc5da38f01#1", d.SystemNameLabelOutlineColor, c => c.SystemNameLabelOutlineColor, (c, v) => c.SystemNameLabelOutlineColor = (Color)v, "ce2e6ecdb4", "cc5da38f01", searchWords: "OverlayTabPage.SystemNameLabelOutlineColorButton");
 			RegisterPreviews("SystemNameLabelOutlineSize", "num@cc5da38f01", d.SystemNameLabelOutlineSize, c => c.SystemNameLabelOutlineSize, (c, v) => c.SystemNameLabelOutlineSize = (int)v, "ca1ce5aebd", "cc5da38f01", searchWords: "OverlayTabPage.SystemNameLabelOutlineSizeNumericEdit");
@@ -88,8 +88,8 @@ namespace EveOPreview.Configuration
 		}
 
 		// The Status markers tab: each status's Symbol and Bleed boxes, its symbol colour and bleed colour (under its name), the order of
-		// the 19 (the row of Excluded from cycle group has its Symbol box alone), the Bleed effects card's Static | Pulsing bar and two sliders, the
-		// Status symbols card's Static | Pulsing bar and the cap on symbols
+		// the 19 (the row of Excluded from cycle group has its Symbol box alone), the Bleed effects card's Static | Pulse bar and two sliders, the
+		// Status symbols card's Static | Pulse bar and the cap on symbols
 		private static void RegisterStatusMarkers(ThumbnailConfiguration d)
 		{
 			string list = SettingControls.MarkersTabPrefix + "st-rows";
@@ -121,10 +121,10 @@ namespace EveOPreview.Configuration
 				searchWords: SettingControls.OldBleedRows(SettingControls.OldBleedEffects, "ReachSlider"));
 			RegisterPreviews("GameLogBleedStrength", SettingControls.MarkersTabPrefix + "sl@5d10d3f421", d.GameLogBleedStrength, c => c.GameLogBleedStrength, (c, v) => c.GameLogBleedStrength = (double)v, "5d10d3f421", "c86797cc6c",
 				searchWords: SettingControls.OldBleedRows(SettingControls.OldBleedEffects, "StrengthSlider"));
-			// The two Static | Pulsing bars, each named by its Pulsing option after its card's title and found by "static" and "pulse"
-			RegisterPreviews("GameLogStatusSymbolPulse", SettingControls.MarkersTabPrefix + "seg#1", d.GameLogStatusSymbolPulse, c => c.GameLogStatusSymbolPulse, (c, v) => c.GameLogStatusSymbolPulse = (bool)v, "6a5a52ea1c", "7e2c235cab",
+			// The two Static | Pulse bars, each named by its Pulse option after its card's title and found by "static" and "pulse"
+			RegisterPreviews("GameLogStatusSymbolPulse", SettingControls.MarkersTabPrefix + "seg#1", d.GameLogStatusSymbolPulse, c => c.GameLogStatusSymbolPulse, (c, v) => c.GameLogStatusSymbolPulse = (bool)v, "b3cc660b91", "7e2c235cab",
 				searchWords: "OverlayTabPage.GameLogStatusSymbolPulseCheckBox");
-			RegisterPreviews("GameLogStatusBleedPulse", SettingControls.MarkersTabPrefix + "seg#0", d.GameLogStatusBleedPulse, c => c.GameLogStatusBleedPulse, (c, v) => c.GameLogStatusBleedPulse = (bool)v, "6a5a52ea1c", "c86797cc6c", searchWords: "OverlayTabPage.GameLogStatusBleedPulseCheckBox");
+			RegisterPreviews("GameLogStatusBleedPulse", SettingControls.MarkersTabPrefix + "seg#0", d.GameLogStatusBleedPulse, c => c.GameLogStatusBleedPulse, (c, v) => c.GameLogStatusBleedPulse = (bool)v, "b3cc660b91", "c86797cc6c", searchWords: "OverlayTabPage.GameLogStatusBleedPulseCheckBox");
 			// The Status symbols card's opt-in cap: its box and its number; only the box is searched
 			RegisterPreviews("GameLogLimitSimultaneousSymbols", SettingControls.MarkersTabPrefix + "ck#0", d.GameLogLimitSimultaneousSymbols, c => c.GameLogLimitSimultaneousSymbols, (c, v) => c.GameLogLimitSimultaneousSymbols = (bool)v, "d1853f014e", "7e2c235cab");
 			RegisterPreviews("GameLogMaxSimultaneousSymbols", SettingControls.MarkersTabPrefix + "num", d.GameLogMaxSimultaneousSymbols, c => c.GameLogMaxSimultaneousSymbols, (c, v) => c.GameLogMaxSimultaneousSymbols = (int)v, "a659a53370", "7e2c235cab", searchable: false);
