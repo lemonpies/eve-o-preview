@@ -81,8 +81,8 @@ namespace EveOPreview.View.Windowless.Layout
 		public const float EnglishGrowth = 4f;
 
 		/// <summary>
-		/// How much wider than its room an English text may measure and still fit it: 1 px is the synthetic bold's offset MockupText counts and
-		/// the browser's advance doesn't
+		/// How much wider than its room an English text may measure and still fit it: 1 px between MockupText's measure and the width the
+		/// browser recorded, and a little for float arithmetic. A synthetic bold's offset is no part of it (MockupText.Width doesn't count it)
 		/// </summary>
 		internal const float MeasuringSlack = 1.005f;
 

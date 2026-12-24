@@ -356,6 +356,13 @@ namespace EveOPreview.View.Windowless
 						: this.Icon.Value == IconName.Minimize ? size / IconRegistry.CrossWidth
 						: size;
 					RectangleF square = new RectangleF(this.Bounds.Left + ((this.Bounds.Width - size) / 2f), this.Bounds.Top + ((this.Bounds.Height - height) / 2f), size, height);
+					// A drawn glyph in a button drawn in its record's look (03's place table's "×" cell, 02's picked file's) stands as the label the
+					// record draws it on does; the title bars' "−" and "×", which have none, stand in the middle, where Edge's 13 and 14 px ones ink
+					if (own != null && IconElement.GlyphBox(this.Icon.Value, this.Bounds) is RectangleF glyph)
+					{
+						square = glyph;
+					}
+
 					// Where the record lays its icon, for a button drawn in its record's look (03's .rm cell, 26 px high, lays its 12 px icon
 					// 5.78 px under its top, not centred at 7)
 					if (own != null && this.TryPlace("svg", out RectangleF place))
@@ -388,7 +395,7 @@ namespace EveOPreview.View.Windowless
 			}
 
 			// An icon-only button drawn in its record's own look (E1 (a)): its icon where the record lays its svg, else a drawn glyph icon
-			// (icons.tsv's "−", "×", "▼": 04's .ico-rem, .ico-xs) centred at its glyph's own size, as a Bare button centres it; a vector icon
+			// (icons.tsv's "−", "×", "▼": 04's .ico-rem, .ico-xs) at its glyph's own size, where its line stands it (GlyphIconBox); a vector icon
 			// with no recorded place, and every generic button, as before
 			if (this.RecordedLook != null && this.Icon.HasValue && string.IsNullOrEmpty(this.Text))
 			{
@@ -427,17 +434,20 @@ namespace EveOPreview.View.Windowless
 			&& string.IsNullOrEmpty(this.Text) && this.TryPlace("svg", out RectangleF laid)
 			&& (Math.Abs(laid.Width - IconSize) > 0.01f || Math.Abs(laid.Height - IconSize) > 0.01f) ? laid : (RectangleF?)null;
 
-		// A drawn glyph icon's box centred in the button at the glyph's own size (IconElement.GlyphBox); null for a vector icon. A "▼" with a
+		// The size of the glyph an icon-only button draws ("−": 04's .ico-rem, 12 px at line height 1)
+		private const float GlyphIconPx = 12f;
+
+		// A drawn glyph icon's ink box in the button, its 12 px line in the middle (DrawnGlyph.Ink); null for a vector icon. A "▼" with a
 		// recorded place (ArrowPlace) stands in it as a drop-down's does (DropDownElement.ArrowBox)
 		private RectangleF? GlyphIconBox(IconName icon)
 		{
 			if (icon == IconName.DropArrow && this.ArrowPlace is RectangleF at)
 			{
 				RectangleF place = new RectangleF(this.Bounds.Left + at.X, this.Bounds.Top + at.Y, at.Width, at.Height);
-				return DropDownElement.ArrowBox(place, at.Height < DropDownElement.CentredArrowBoxHeight);
+				return DropDownElement.ArrowBox(place);
 			}
 
-			return IconElement.GlyphBox(icon, this.Bounds);
+			return DrawnGlyph.Ink(icon, GlyphIconPx, DrawnGlyph.LineIn(this.Bounds, GlyphIconPx));
 		}
 	}
 

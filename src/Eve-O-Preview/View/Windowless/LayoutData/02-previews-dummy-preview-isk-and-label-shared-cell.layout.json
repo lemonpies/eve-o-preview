@@ -2,7 +2,7 @@
  "format": 1,
  "page": "02-previews-dummy-preview-isk-and-label-shared-cell",
  "source": "02-previews-dummy-preview-isk-and-label-shared-cell.html",
- "sha256": "4bd470701a3b0d77b6d87e30a0d157bf76c60b5d52c7dbb301c8a8701ddfee90",
+ "sha256": "23ce14ab2b9bf24126bb9d0a9da9fa268afb0f6f092f5392ab8f40116df736ea",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -59,7 +59,7 @@
         "id": "dlg-title:31afe56984",
         "kind": "Label",
         "layout": "text",
-        "box": [11, 8.78, 83.58, 13.42],
+        "box": [11, 8.78, 86.55, 13.42],
         "pw": [0, 0.0, 0.0, 0.0],
         "ph": [0, 0.0, 0.0, 0.0],
         "row": ".dlg-top .dlg-title",
@@ -75,9 +75,9 @@
          "role": "BodyBold",
          "lineHeight": 13.42,
          "lines": [
-          [11, 8.78, 94.58, 21.78]
+          [11, 6.78, 97.55, 22.78]
          ],
-         "maxContent": 83.58,
+         "maxContent": 86.55,
          "ellipsis": false,
          "whiteSpace": "normal",
          "align": "start",
@@ -86,8 +86,8 @@
          "mode": "line",
          "font": {
           "px": 11.67,
-          "weight": 700,
-          "family": "Microsoft Sans Serif"
+          "weight": 600,
+          "family": "Segoe UI"
          },
          "locale": "Windowless.t.31afe56984",
          "anchor": "left"
@@ -153,10 +153,10 @@
          "role": "Small",
          "lineHeight": 14.08,
          "lines": [
-          [13, 42, 386.06, 54],
-          [13, 56.08, 192.7, 68.08]
+          [13, 40, 389.61, 55],
+          [13, 54.08, 194, 69.08]
          ],
-         "maxContent": 555.59,
+         "maxContent": 560.52,
          "ellipsis": false,
          "whiteSpace": "normal",
          "align": "start",
@@ -166,7 +166,7 @@
          "font": {
           "px": 10.67,
           "weight": 400,
-          "family": "Microsoft Sans Serif"
+          "family": "Segoe UI"
          },
          "locale": "Windowless.t.b6d1b63b96",
          "anchor": "left"
@@ -412,7 +412,7 @@
           "id": "dprev-lbl:afe22d96f6",
           "kind": "Label",
           "layout": "text",
-          "box": [23, 88.16, 68.69, 17.8],
+          "box": [23, 88.16, 70.56, 17.8],
           "pw": [0, 0.0, 0.0, 0.0],
           "ph": [0, 0.0, 0.0, 0.0],
           "cls": "dprev-lbl",
@@ -434,9 +434,9 @@
            "role": "SectionTitle",
            "lineHeight": 13.8,
            "lines": [
-            [28, 89.16, 86.69, 103.16]
+            [28, 88.16, 88.56, 104.16]
            ],
-           "maxContent": 68.69,
+           "maxContent": 70.56,
            "ellipsis": false,
            "whiteSpace": "normal",
            "align": "start",
@@ -445,8 +445,8 @@
            "mode": "line",
            "font": {
             "px": 12,
-            "weight": 700,
-            "family": "Microsoft Sans Serif"
+            "weight": 600,
+            "family": "Segoe UI"
            },
            "locale": "Windowless.t.afe22d96f6",
            "anchor": "left"
@@ -458,7 +458,7 @@
           "id": "dprev-lbl#0",
           "kind": "Label",
           "layout": "text",
-          "box": [358.25, 268.36, 28.75, 17.8],
+          "box": [358.5, 268.36, 28.5, 17.8],
           "pw": [0.0, 0.0, 0.0, 0.0],
           "ph": [0.0, 0.0, 0.0, 0.0],
           "cls": "dprev-lbl",
@@ -480,9 +480,9 @@
            "role": "SectionTitle",
            "lineHeight": 13.8,
            "lines": [
-            [363.25, 269.36, 382, 283.36]
+            [363.5, 268.36, 382, 284.36]
            ],
-           "maxContent": 28.75,
+           "maxContent": 28.5,
            "ellipsis": false,
            "whiteSpace": "normal",
            "align": "start",
@@ -492,8 +492,8 @@
            "sampleBy": "spec",
            "font": {
             "px": 12,
-            "weight": 700,
-            "family": "Microsoft Sans Serif"
+            "weight": 600,
+            "family": "Segoe UI"
            },
            "anchor": "left"
           },
@@ -504,7 +504,7 @@
           "id": "dprev-dps",
           "kind": "Box",
           "layout": "column",
-          "box": [328.45, 88.16, 58.55, 31.59],
+          "box": [329.33, 88.16, 57.67, 31.59],
           "pw": [0.0, 0.0, 0.0, 0.0],
           "ph": [0.0, 0.0, 0.0, 0.0],
           "cls": "dprev-dps",
@@ -525,7 +525,7 @@
             "id": "dps-in",
             "kind": "Label",
             "layout": "text",
-            "box": [333.45, 90.16, 39.88, 13.8],
+            "box": [334.33, 90.16, 37.72, 13.8],
             "pw": [0.0, 0.0, 0.0, 0.0],
             "ph": [0.0, 0.0, 0.0, 0.0],
             "row": ".dprev-dps .dps-in",
@@ -542,9 +542,9 @@
              "role": "SectionTitle",
              "lineHeight": 13.8,
              "lines": [
-              [333.45, 89.16, 373.33, 103.16]
+              [334.33, 88.16, 372.05, 104.16]
              ],
-             "maxContent": 39.88,
+             "maxContent": 37.72,
              "ellipsis": false,
              "whiteSpace": "nowrap",
              "align": "start",
@@ -554,8 +554,8 @@
              "sampleBy": "spec",
              "font": {
               "px": 12,
-              "weight": 700,
-              "family": "Microsoft Sans Serif"
+              "weight": 600,
+              "family": "Segoe UI"
              },
              "anchor": "left"
             },
@@ -566,7 +566,7 @@
             "id": "dps-out",
             "kind": "Label",
             "layout": "text",
-            "box": [333.45, 103.95, 48.55, 13.8],
+            "box": [334.33, 103.95, 47.67, 13.8],
             "pw": [0.0, 0.0, 0.0, 0.0],
             "ph": [0.0, 0.0, 0.0, 0.0],
             "row": ".dprev-dps .dps-out",
@@ -583,9 +583,9 @@
              "role": "SectionTitle",
              "lineHeight": 13.8,
              "lines": [
-              [333.45, 102.95, 382, 116.95]
+              [334.33, 101.95, 382, 117.95]
              ],
-             "maxContent": 48.55,
+             "maxContent": 47.67,
              "ellipsis": false,
              "whiteSpace": "nowrap",
              "align": "start",
@@ -595,8 +595,8 @@
              "sampleBy": "spec",
              "font": {
               "px": 12,
-              "weight": 700,
-              "family": "Microsoft Sans Serif"
+              "weight": 600,
+              "family": "Segoe UI"
              },
              "anchor": "left"
             },
@@ -609,7 +609,7 @@
           "id": "dprev-pair",
           "kind": "Box",
           "layout": "row",
-          "box": [23, 268.36, 101.83, 17.8],
+          "box": [23, 268.36, 100.56, 17.8],
           "pw": [0, 0.0, 0.0, 0.0],
           "ph": [0, 0.0, 0.0, 0.0],
           "row": ".dprev-canvas .dprev-pair",
@@ -624,7 +624,7 @@
             "id": "dprev-isk",
             "kind": "Label",
             "layout": "text",
-            "box": [23, 270.36, 63.89, 15.8],
+            "box": [23, 270.36, 61.06, 15.8],
             "pw": [0, 0.0, 0.0, 0.0],
             "ph": [0, 0.0, 0.0, 0.0],
             "row": ".dprev-canvas .dprev-isk",
@@ -642,9 +642,9 @@
              "role": "SectionTitle",
              "lineHeight": 13.8,
              "lines": [
-              [27, 270.36, 82.89, 284.36]
+              [27, 269.36, 80.06, 285.36]
              ],
-             "maxContent": 63.89,
+             "maxContent": 61.06,
              "ellipsis": false,
              "whiteSpace": "nowrap",
              "align": "start",
@@ -654,8 +654,8 @@
              "sampleBy": "spec",
              "font": {
               "px": 12,
-              "weight": 700,
-              "family": "Microsoft Sans Serif"
+              "weight": 600,
+              "family": "Segoe UI"
              },
              "anchor": "left"
             },
@@ -666,7 +666,7 @@
             "id": "dprev-lbl#1",
             "kind": "Label",
             "layout": "text",
-            "box": [90.89, 268.36, 33.94, 17.8],
+            "box": [88.06, 268.36, 35.5, 17.8],
             "pw": [0.0, 0.0, 0.0, 0.0],
             "ph": [0.0, 0.0, 0.0, 0.0],
             "cls": "dprev-lbl",
@@ -687,9 +687,9 @@
              "role": "SectionTitle",
              "lineHeight": 13.8,
              "lines": [
-              [95.89, 269.36, 119.83, 283.36]
+              [93.06, 268.36, 118.56, 284.36]
              ],
-             "maxContent": 33.94,
+             "maxContent": 35.5,
              "ellipsis": false,
              "whiteSpace": "normal",
              "align": "start",
@@ -699,8 +699,8 @@
              "sampleBy": "spec",
              "font": {
               "px": 12,
-              "weight": 700,
-              "family": "Microsoft Sans Serif"
+              "weight": 600,
+              "family": "Segoe UI"
              },
              "anchor": "left"
             },
@@ -802,7 +802,7 @@
           "id": "chip:1d2b5c4ff2",
           "kind": "Chip",
           "layout": "text",
-          "box": [13, 305.16, 107.61, 22],
+          "box": [13, 305.16, 106.81, 22],
           "pw": [0, 0.0, 0.0, 0],
           "ph": [0, 0.0, 0.0, 0],
           "cls": "chip",
@@ -827,9 +827,9 @@
            "role": "Small",
            "lineHeight": 12.27,
            "lines": [
-            [34, 310.02, 111.61, 322.02]
+            [34, 308.02, 110.81, 323.02]
            ],
-           "maxContent": 107.61,
+           "maxContent": 106.81,
            "ellipsis": false,
            "whiteSpace": "normal",
            "align": "start",
@@ -840,7 +840,7 @@
            "font": {
             "px": 10.67,
             "weight": 400,
-            "family": "Microsoft Sans Serif"
+            "family": "Segoe UI"
            },
            "locale": "Windowless.t.1d2b5c4ff2",
            "anchor": "left"
@@ -872,7 +872,7 @@
           "id": "chip:7d298e7944",
           "kind": "Chip",
           "layout": "text",
-          "box": [125.61, 305.16, 102.3, 22],
+          "box": [124.81, 305.16, 103.2, 22],
           "pw": [0.0, 0.0, 0.0, 0],
           "ph": [0.0, 0.0, 0.0, 0],
           "cls": "chip",
@@ -897,9 +897,9 @@
            "role": "Small",
            "lineHeight": 12.27,
            "lines": [
-            [146.61, 310.02, 218.91, 322.02]
+            [145.81, 308.02, 219.02, 323.02]
            ],
-           "maxContent": 102.3,
+           "maxContent": 103.2,
            "ellipsis": false,
            "whiteSpace": "normal",
            "align": "start",
@@ -910,7 +910,7 @@
            "font": {
             "px": 10.67,
             "weight": 400,
-            "family": "Microsoft Sans Serif"
+            "family": "Segoe UI"
            },
            "locale": "Windowless.t.7d298e7944",
            "anchor": "left"
@@ -922,7 +922,7 @@
             "id": "cd#1",
             "kind": "Swatch",
             "layout": "leaf",
-            "box": [134.61, 312.66, 7, 7],
+            "box": [133.81, 312.66, 7, 7],
             "pw": [0.0, 0.0, 0, 0],
             "ph": [0.0, 0.0, 0, 0],
             "row": ".chip .cd",
@@ -942,7 +942,7 @@
           "id": "chip:b3cb1542ab",
           "kind": "Chip",
           "layout": "text",
-          "box": [232.91, 305.16, 85.16, 22],
+          "box": [233.02, 305.16, 83.72, 22],
           "pw": [0.0, 0.0, 0.0, 0],
           "ph": [0.0, 0.0, 0.0, 0],
           "cls": "chip",
@@ -967,9 +967,9 @@
            "role": "Small",
            "lineHeight": 12.27,
            "lines": [
-            [253.91, 310.02, 309.06, 322.02]
+            [254.02, 308.02, 307.73, 323.02]
            ],
-           "maxContent": 85.16,
+           "maxContent": 83.72,
            "ellipsis": false,
            "whiteSpace": "normal",
            "align": "start",
@@ -980,7 +980,7 @@
            "font": {
             "px": 10.67,
             "weight": 400,
-            "family": "Microsoft Sans Serif"
+            "family": "Segoe UI"
            },
            "locale": "Windowless.t.b3cb1542ab",
            "anchor": "left"
@@ -992,7 +992,7 @@
             "id": "cd#2",
             "kind": "Swatch",
             "layout": "leaf",
-            "box": [241.91, 312.66, 7, 7],
+            "box": [242.02, 312.66, 7, 7],
             "pw": [0.0, 0.0, 0, 0],
             "ph": [0.0, 0.0, 0, 0],
             "row": ".chip .cd",
@@ -1012,7 +1012,7 @@
           "id": "chip:f42130df00",
           "kind": "Chip",
           "layout": "text",
-          "box": [13, 332.16, 76.78, 22],
+          "box": [13, 332.16, 77.08, 22],
           "pw": [0, 0.0, 0.0, 0],
           "ph": [0, 0.0, 0.0, 0],
           "state": "Checked",
@@ -1038,9 +1038,9 @@
            "role": "Small",
            "lineHeight": 12.27,
            "lines": [
-            [34, 337.02, 80.78, 349.02]
+            [34, 335.02, 81.08, 350.02]
            ],
-           "maxContent": 76.78,
+           "maxContent": 77.08,
            "ellipsis": false,
            "whiteSpace": "normal",
            "align": "start",
@@ -1051,7 +1051,7 @@
            "font": {
             "px": 10.67,
             "weight": 400,
-            "family": "Microsoft Sans Serif"
+            "family": "Segoe UI"
            },
            "locale": "Windowless.t.f42130df00",
            "anchor": "left"
@@ -1083,7 +1083,7 @@
           "id": "chip:b3e6fa724f",
           "kind": "Chip",
           "layout": "text",
-          "box": [94.78, 332.16, 94.72, 22],
+          "box": [95.08, 332.16, 93.84, 22],
           "pw": [0.0, 0.0, 0.0, 0],
           "ph": [0.0, 0.0, 0.0, 0],
           "cls": "chip",
@@ -1108,9 +1108,9 @@
            "role": "Small",
            "lineHeight": 12.27,
            "lines": [
-            [115.78, 337.02, 180.5, 349.02]
+            [116.08, 335.02, 179.92, 350.02]
            ],
-           "maxContent": 94.72,
+           "maxContent": 93.84,
            "ellipsis": false,
            "whiteSpace": "normal",
            "align": "start",
@@ -1121,7 +1121,7 @@
            "font": {
             "px": 10.67,
             "weight": 400,
-            "family": "Microsoft Sans Serif"
+            "family": "Segoe UI"
            },
            "locale": "Windowless.t.b3e6fa724f",
            "anchor": "left"
@@ -1133,7 +1133,7 @@
             "id": "cd#4",
             "kind": "Swatch",
             "layout": "leaf",
-            "box": [103.78, 339.66, 7, 7],
+            "box": [104.08, 339.66, 7, 7],
             "pw": [0.0, 0.0, 0, 0],
             "ph": [0.0, 0.0, 0, 0],
             "row": ".chip .cd",
@@ -1153,7 +1153,7 @@
           "id": "chip:1d7fc8967e",
           "kind": "Chip",
           "layout": "text",
-          "box": [194.5, 332.16, 81.72, 22],
+          "box": [193.92, 332.16, 81.64, 22],
           "pw": [0.0, 0.0, 0.0, 0],
           "ph": [0.0, 0.0, 0.0, 0],
           "cls": "chip",
@@ -1178,9 +1178,9 @@
            "role": "Small",
            "lineHeight": 12.27,
            "lines": [
-            [215.5, 337.02, 267.22, 349.02]
+            [214.92, 335.02, 266.56, 350.02]
            ],
-           "maxContent": 81.72,
+           "maxContent": 81.64,
            "ellipsis": false,
            "whiteSpace": "normal",
            "align": "start",
@@ -1191,7 +1191,7 @@
            "font": {
             "px": 10.67,
             "weight": 400,
-            "family": "Microsoft Sans Serif"
+            "family": "Segoe UI"
            },
            "locale": "Windowless.t.1d7fc8967e",
            "anchor": "left"
@@ -1203,7 +1203,7 @@
             "id": "cd#5",
             "kind": "Swatch",
             "layout": "leaf",
-            "box": [203.5, 339.66, 7, 7],
+            "box": [202.92, 339.66, 7, 7],
             "pw": [0.0, 0.0, 0, 0],
             "ph": [0.0, 0.0, 0, 0],
             "row": ".chip .cd",
@@ -1223,7 +1223,7 @@
           "id": "chip:cc2a60b906",
           "kind": "Chip",
           "layout": "text",
-          "box": [281.22, 332.16, 76.27, 22],
+          "box": [280.56, 332.16, 76.48, 22],
           "pw": [0.0, 0.0, 0.0, 0],
           "ph": [0.0, 0.0, 0.0, 0],
           "cls": "chip",
@@ -1248,9 +1248,9 @@
            "role": "Small",
            "lineHeight": 12.27,
            "lines": [
-            [302.22, 337.02, 348.48, 349.02]
+            [301.56, 335.02, 348.05, 350.02]
            ],
-           "maxContent": 76.27,
+           "maxContent": 76.48,
            "ellipsis": false,
            "whiteSpace": "normal",
            "align": "start",
@@ -1261,7 +1261,7 @@
            "font": {
             "px": 10.67,
             "weight": 400,
-            "family": "Microsoft Sans Serif"
+            "family": "Segoe UI"
            },
            "locale": "Windowless.t.cc2a60b906",
            "anchor": "left"
@@ -1273,7 +1273,7 @@
             "id": "cd#6",
             "kind": "Swatch",
             "layout": "leaf",
-            "box": [290.22, 339.66, 7, 7],
+            "box": [289.56, 339.66, 7, 7],
             "pw": [0.0, 0.0, 0, 0],
             "ph": [0.0, 0.0, 0, 0],
             "row": ".chip .cd",
@@ -1293,7 +1293,7 @@
           "id": "chip:b6f3d207e9",
           "kind": "Chip",
           "layout": "text",
-          "box": [13, 359.16, 80.48, 22],
+          "box": [13, 359.16, 79.42, 22],
           "pw": [0, 0.0, 0.0, 0],
           "ph": [0, 0.0, 0.0, 0],
           "cls": "chip",
@@ -1318,9 +1318,9 @@
            "role": "Small",
            "lineHeight": 12.27,
            "lines": [
-            [34, 364.02, 84.48, 376.02]
+            [34, 362.02, 83.42, 377.02]
            ],
-           "maxContent": 80.48,
+           "maxContent": 79.42,
            "ellipsis": false,
            "whiteSpace": "normal",
            "align": "start",
@@ -1331,7 +1331,7 @@
            "font": {
             "px": 10.67,
             "weight": 400,
-            "family": "Microsoft Sans Serif"
+            "family": "Segoe UI"
            },
            "locale": "Windowless.t.b6f3d207e9",
            "anchor": "left"
@@ -1363,7 +1363,7 @@
           "id": "chip:6ce8d5e9ac",
           "kind": "Chip",
           "layout": "text",
-          "box": [98.48, 359.16, 91.42, 22],
+          "box": [97.42, 359.16, 93.2, 22],
           "pw": [0.0, 0.0, 0.0, 0],
           "ph": [0.0, 0.0, 0.0, 0],
           "cls": "chip",
@@ -1388,9 +1388,9 @@
            "role": "Small",
            "lineHeight": 12.27,
            "lines": [
-            [119.48, 364.02, 180.91, 376.02]
+            [118.42, 362.02, 181.63, 377.02]
            ],
-           "maxContent": 91.42,
+           "maxContent": 93.2,
            "ellipsis": false,
            "whiteSpace": "normal",
            "align": "start",
@@ -1401,7 +1401,7 @@
            "font": {
             "px": 10.67,
             "weight": 400,
-            "family": "Microsoft Sans Serif"
+            "family": "Segoe UI"
            },
            "locale": "Windowless.t.6ce8d5e9ac",
            "anchor": "left"
@@ -1413,7 +1413,7 @@
             "id": "cd#8",
             "kind": "Swatch",
             "layout": "leaf",
-            "box": [107.48, 366.66, 7, 7],
+            "box": [106.42, 366.66, 7, 7],
             "pw": [0.0, 0.0, 0, 0],
             "ph": [0.0, 0.0, 0, 0],
             "row": ".chip .cd",
@@ -1476,9 +1476,9 @@
            "role": "Body",
            "lineHeight": 13.42,
            "lines": [
-            [342.05, 397.44, 371.95, 410.44]
+            [343.02, 395.44, 370.97, 411.44]
            ],
-           "maxContent": 49.91,
+           "maxContent": 47.95,
            "ellipsis": false,
            "whiteSpace": "nowrap",
            "align": "start",
@@ -1488,7 +1488,7 @@
            "font": {
             "px": 11.67,
             "weight": 400,
-            "family": "Microsoft Sans Serif"
+            "family": "Segoe UI"
            },
            "locale": "Windowless.t.bbfa773e5a",
            "anchor": "centre"

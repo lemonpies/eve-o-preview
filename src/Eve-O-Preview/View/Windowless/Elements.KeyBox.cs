@@ -334,7 +334,7 @@ namespace EveOPreview.View.Windowless
 			RectangleF b = this.Bounds;
 			bool cell = this.Cell != null && !disabled;
 			float inset = cell ? this.SideInset : Inset;
-			RectangleF clear = this.ClearBounds;
+			RectangleF clear = this.ClearLine;
 			// the key's text ends KeyTextGap before the "×" (the record's kt box, 01's refused-key excerpt-1: 6 px): a cut key's "…" ends inside it
 			return (cell ? FontRole.Small : FontRole.Body, new RectangleF(b.Left + inset, b.Top, Math.Max(0f, clear.Left - b.Left - inset - KeyTextGap), b.Height));
 		}
@@ -394,33 +394,37 @@ namespace EveOPreview.View.Windowless
 			set => this._clear.ScreenReaderName = value;
 		}
 
-		/// <summary>The "×" glyph's place in logical px (6 x 5, 8 px from the right, in the middle).</summary>
-		public RectangleF ClearBounds
+		/// <summary>The "×" glyph's ink in logical px (6 x 5), where its line stands it (ClearLine, DrawnGlyph.Ink).</summary>
+		public RectangleF ClearBounds => DrawnGlyph.Ink(IconName.Cross, this.CrossPx, this.ClearLine).Value;
+
+		/// <summary>
+		/// The "×"'s line box (.kx, .hx): as wide as the glyph's advance, its side inset from the box's right; as high as the layout lays it
+		/// (07's .kx at the body's line height, 13.8 px), else as high as its font's size (line height 1), in the middle of the box
+		/// </summary>
+		public RectangleF ClearLine
 		{
 			get
 			{
-				// every cell's "×" and the key box's ink the full cross (07's .hx box is as wide as 03's, 6.44 px)
-				float width = IconRegistry.CrossWidth;
-				float height = IconRegistry.CrossHeight;
-				float top = this.Bounds.Top + ((this.Bounds.Height - height) / 2f);
-				// a "×" whose line the layout lays taller than its own 12 px one (07's .kx at the body's line height, 13.8 px) stands where the
-				// browser draws it: as in a 12 px line at that line's top, not in the middle of the box
-				if (this.TryPlace("kx", out RectangleF line) && line.Height > CrossLine + 0.5f)
-				{
-					top = line.Top + ((CrossLine - height) / 2f);
-				}
-
-				return new RectangleF(this.Bounds.Right - this.SideInset - width, top, width, height);
+				float width = this.Cell != null ? CellCrossWidth : CrossWidth;
+				RectangleF line = this.TryPlace("kx", out RectangleF laid) ? laid : DrawnGlyph.LineIn(this.Bounds, this.CrossPx);
+				return new RectangleF(this.Bounds.Right - this.SideInset - width, line.Top, width, line.Height);
 			}
 		}
 
-		// The "×"'s own line: 12 px at line height 1 (the mock-ups' .keybox .kx)
+		// The "×"'s font size: 12 px in a key box (.keybox .kx), 11 px in a table's cell (.hk-cell .hx)
+		private float CrossPx => this.Cell != null ? CellCrossLine : CrossLine;
+
 		internal const float CrossLine = 12f;
+		internal const float CellCrossLine = 11f;
+
+		// Its advance at those sizes (the records' .kx and .hx boxes)
+		internal const float CrossWidth = 8.22f;
+		internal const float CellCrossWidth = 7.53f;
 
 		// The "×" counts clicks on the glyph and the padding around it, to the box's right edge
 		protected override void BoundsChanged()
 		{
-			RectangleF glyph = this.ClearBounds;
+			RectangleF glyph = this.ClearLine;
 			this._clear.Bounds = new RectangleF(glyph.Left - this.SideInset, this.Bounds.Top, this.Bounds.Right - glyph.Left + this.SideInset, this.Bounds.Height);
 		}
 
@@ -576,7 +580,7 @@ namespace EveOPreview.View.Windowless
 		private void PaintWords(PaintContext context, string shown, Ink ink)
 		{
 			RectangleF b = this.Bounds;
-			float right = this._box.Hotkey == Keys.None ? b.Right - Inset : this.ClearBounds.Left - KeyTextGap;
+			float right = this._box.Hotkey == Keys.None ? b.Right - Inset : this.ClearLine.Left - KeyTextGap;
 			float words = string.IsNullOrEmpty(shown) ? 0f : KeycapGap + (MockupText.Width(shown, context.Font(FontRole.Body)) / context.Scale);
 			float left = Math.Max(b.Left + Inset, b.Left + ((b.Width - KeycapSize - words) / 2f));
 			RectangleF keycap = new RectangleF(left, b.Top + ((b.Height - KeycapSize) / 2f), KeycapSize, KeycapSize);
@@ -634,10 +638,9 @@ namespace EveOPreview.View.Windowless
 		/// <summary>A key cell's border while it captures (00:1458: 2 px in the accent).</summary>
 		public const float CaptureBorder = 2f;
 
-		// .kx.hov and .kx.prs: the glyph's box (7.02 x 12) with 3 px at the sides and a 1 px border, 15.02 x 14, radius 3
+		// .kx.hov and .kx.prs: the glyph's line box (8.22 x 12) with 3 px at the sides and a 1 px border, radius 3
 		public const float ClearHoverPadding = 3f;
-		public const float ClearHoverWidth = 15.02f;
-		public const float ClearHoverHeight = 14f;
+		public const float ClearHoverBorder = 1f;
 		public const float ClearHoverRadius = 3f;
 	}
 }

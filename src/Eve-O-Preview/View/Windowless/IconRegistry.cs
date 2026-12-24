@@ -149,10 +149,12 @@ namespace EveOPreview.View.Windowless
 			[PictureName.CcpEcm] = "markers/ccp/Icon_ecm_jammer_i_centered.png",
 		};
 
-		/// <summary>The drawn glyphs' size in px at 100 % (the mock-up's "×" 6 x 5, "−" 6 x 1, "▼" 6 wide).</summary>
+		/// <summary>
+		/// The drawn "×"'s and "−"'s size in px at 100 % (the mock-up's "×" 6 x 5, "−" 6 x 1); a "▼" is as large as its font size draws it
+		/// (DrawnGlyph)
+		/// </summary>
 		public const int CrossWidth = 6;
 		public const int CrossHeight = 5;
-		public const float DropArrowHeight = 5.3f;
 
 		private static readonly object Gate = new object();
 		private static readonly Dictionary<IconName, SvgIcon> Parsed = new Dictionary<IconName, SvgIcon>();

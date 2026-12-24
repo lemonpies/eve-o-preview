@@ -9,12 +9,14 @@ namespace EveOPreview.View.Windowless
 {
 	/// <summary>
 	/// A text of a window built from a mock-up, measured and drawn as the browser drew the mock-up (carried, README section 9 point 1): by
-	/// GDI+ at the font's exact size (11.67, 12.33 or 10.67 px; GDI rounds a font to whole px), at the font's own advances, no padding, and a
-	/// bold text as the regular one drawn twice 1 px apart, and more often where the offset is wider (BoldSteps; the mock-up's font has no bold
-	/// face: the browser makes its bold without widening the advance; GDI's bold is 15 to 23 % wider). zh-CN draws in Microsoft YaHei, whose
-	/// bold is its own face, as the browser's (README section 2). A line stands in its CSS line box (the line height times the font's size)
-	/// where the browser puts it, and is never clipped below its box (a descender shows whole). The layout tools measure with the same code, so
-	/// a measured width is the drawn width in every language
+	/// GDI+ at the font's exact size (11.67, 12.33 or 10.67 px; GDI rounds a font to whole px), at the font's own advances, no padding, never
+	/// kerned (the mock-ups' font-kerning: none). A bold text of the mock-ups' font (font-weight 600) is drawn in Segoe UI's own Semibold face
+	/// at its own advances (FaceOf); a bold of a family the browser has no bold face of (Segoe UI Symbol's "✓", a picked font such as
+	/// Microsoft Sans Serif) is the regular face drawn twice 1 px apart, and more often where the offset is wider (BoldSteps: the browser's
+	/// synthetic bold, which doesn't widen the advance). zh-CN draws in Microsoft YaHei, whose bold is its own face, as the browser's (README
+	/// section 2). A line stands in its CSS line box (the line height times the font's size) where the browser puts it, and is never clipped
+	/// below its box (a descender shows whole). The layout tools measure with the same code, so a measured width is the drawn width in every
+	/// language
 	/// </summary>
 	public static class MockupText
 	{
@@ -26,6 +28,11 @@ namespace EveOPreview.View.Windowless
 
 		/// <summary>The family zh-CN draws in (README section 2).</summary>
 		public const string ChineseFamily = "Microsoft YaHei";
+
+		// How much wider than its room a text may measure and still stand whole: a record gives a box in hundredths of a px, so a box the
+		// browser sized to its text is up to 0.005 px narrower than the text (128.48 for 128.484: "Fleet notes.txt - Notepad", which the mock-up
+		// draws whole, was cut), twice that at 200 %
+		private const float RecordRounding = 0.02f;
 
 		// The browser's 11.67 px body font, the size the bold's 1 px is made for
 		private const float BodyPx = 11.67f;
@@ -79,44 +86,62 @@ namespace EveOPreview.View.Windowless
 		[ThreadStatic]
 		private static Graphics _measuring;
 
-		// Microsoft YaHei, Tahoma and Arial have a bold face of their own, which the browser uses (Tahoma: 00's bold "■", EngineFonts.SquareFamily;
-		// Arial: a bold run of symbols only, EngineFonts.SymbolRunFont, E2)
+		// Microsoft YaHei, Tahoma and Arial have a bold face of their own, which the browser uses (Tahoma: the UI family's stand-in on Wine,
+		// EngineFonts.StandInFamily; Arial: a bold run of symbols only, EngineFonts.SymbolRunFont, E2)
 		private static bool HasOwnBold(Font font)
 		{
 			return string.Equals(font.FontFamily.Name, ChineseFamily, StringComparison.OrdinalIgnoreCase)
-				|| string.Equals(font.FontFamily.Name, EngineFonts.SquareFamily, StringComparison.OrdinalIgnoreCase)
+				|| string.Equals(font.FontFamily.Name, EngineFonts.StandInFamily, StringComparison.OrdinalIgnoreCase)
 				|| string.Equals(font.FontFamily.Name, EngineFonts.ArialFamily, StringComparison.OrdinalIgnoreCase);
 		}
 
-		/// <summary>Whether a bold text is the regular face drawn two or more times (every family but Microsoft YaHei, Tahoma and Arial, whose bold faces the browser uses).</summary>
-		public static bool SyntheticBold(Font font)
+		// Whether a bold font is the mock-ups' font at font-weight 600, drawn in Segoe UI Semibold (where it is installed, EngineFonts.HasSemibold)
+		private static bool IsSemibold(Font font)
 		{
-			return font.Bold && !MockupText.HasOwnBold(font);
+			return font.Bold && EngineFonts.HasSemibold && string.Equals(font.FontFamily.Name, EngineFonts.Family, StringComparison.OrdinalIgnoreCase);
 		}
 
-		// The face the text is drawn in: the regular one of the font's family and size for a synthetic bold, else the font itself (null). Made
-		// once per thread for each family, size and style and kept (a few faces), keyed by their values: the bold font itself may be disposed by
-		// its maker (performance review W6)
-		private static Font RegularOf(Font font)
+		/// <summary>
+		/// Whether a bold text is the regular face drawn two or more times: every family but Segoe UI, whose bold is its Semibold face, and
+		/// Microsoft YaHei, Tahoma and Arial, whose bold faces the browser uses
+		/// </summary>
+		public static bool SyntheticBold(Font font)
 		{
-			if (!MockupText.SyntheticBold(font))
+			return font.Bold && !MockupText.HasOwnBold(font) && !MockupText.IsSemibold(font);
+		}
+
+		/// <summary>
+		/// The face a text is measured and drawn: Segoe UI Semibold for a bold of the mock-ups' font (font-weight 600); the regular face of
+		/// the font's family for a synthetic bold (SyntheticBold); else the font itself (a regular text; Microsoft YaHei's, Tahoma's and
+		/// Arial's own bold). Italic is kept. Made once per thread for each family, size, unit, style and character set and kept, never
+		/// disposed by a caller: the bold font itself may be disposed by its maker (performance review W6)
+		/// </summary>
+		internal static Font FaceOf(Font font)
+		{
+			if (MockupText.IsSemibold(font))
 			{
-				return null;
+				return MockupText.Kept(font, EngineFonts.SemiboldFamily, font.Style & ~FontStyle.Bold);
 			}
 
-			(string, float, GraphicsUnit, FontStyle, byte) key = (font.FontFamily.Name, font.Size, font.Unit, font.Style, font.GdiCharSet);
-			MockupText._regulars ??= new Dictionary<(string, float, GraphicsUnit, FontStyle, byte), Font>();
-			if (!MockupText._regulars.TryGetValue(key, out Font regular))
+			return MockupText.SyntheticBold(font) ? MockupText.Kept(font, font.FontFamily.Name, font.Style & ~FontStyle.Bold) : font;
+		}
+
+		// A face of a family and style at a font's size, unit and character set, made once per thread and kept, keyed by those values
+		private static Font Kept(Font font, string family, FontStyle style)
+		{
+			(string, float, GraphicsUnit, FontStyle, byte) key = (family, font.Size, font.Unit, style, font.GdiCharSet);
+			MockupText._faces ??= new Dictionary<(string, float, GraphicsUnit, FontStyle, byte), Font>();
+			if (!MockupText._faces.TryGetValue(key, out Font face))
 			{
-				regular = new Font(font, font.Style & ~FontStyle.Bold);
-				MockupText._regulars[key] = regular;
+				face = new Font(family, font.Size, style, font.Unit, font.GdiCharSet);
+				MockupText._faces[key] = face;
 			}
 
-			return regular;
+			return face;
 		}
 
 		[ThreadStatic]
-		private static Dictionary<(string, float, GraphicsUnit, FontStyle, byte), Font> _regulars;
+		private static Dictionary<(string, float, GraphicsUnit, FontStyle, byte), Font> _faces;
 
 		// The one-line widths by text and font, in two generations as TextRuns keeps its own: GDI+ measures under one lock for the whole
 		// process, so the size solver's threads waited on each other (113 s alone, 70.5 s on 24 threads). Every thread measures on a Graphics
@@ -149,12 +174,11 @@ namespace EveOPreview.View.Windowless
 
 		private static float Width(Graphics g, string text, Font font)
 		{
-			Font regular = RegularOf(font);
 			g.TextRenderingHint = Hint;
-			// A synthetic bold takes the regular face's advances: the browser grows its glyphs' ink, not their advances (every recorded
-			// one-line synthetic-bold text's width is its regular face's, BodyBold's median 0.98 px and CardTitle's 34 all 0.98 to 1.00 px
-			// under the regular width plus the offset; 06 view 18's 415.16 px path was cut with "…" at 416.15)
-			return g.MeasureString(text, regular ?? font, new PointF(0, 0), LineFormat(false)).Width;
+			// Measured in the face it is drawn in (FaceOf): a Semibold text at Segoe UI Semibold's own advances; a synthetic bold at the regular
+			// face's, as the browser grows its glyphs' ink, not their advances (every one-line synthetic-bold text recorded in Microsoft Sans
+			// Serif had its regular face's width)
+			return g.MeasureString(text, MockupText.FaceOf(font), new PointF(0, 0), LineFormat(false)).Width;
 		}
 
 		internal static float BoldOffset(Font font, Graphics g)
@@ -181,7 +205,7 @@ namespace EveOPreview.View.Windowless
 		/// </summary>
 		public static bool IsCut(string text, Font font, float maxWidth, float spacing = 0f)
 		{
-			return maxWidth > 0f && MockupText.Width(text, font, spacing) > maxWidth;
+			return maxWidth > 0f && MockupText.Width(text, font, spacing) > maxWidth + RecordRounding;
 		}
 
 		/// <summary>
@@ -190,7 +214,7 @@ namespace EveOPreview.View.Windowless
 		/// </summary>
 		public static string Cut(string text, Font font, float maxWidth, float spacing = 0f)
 		{
-			if (string.IsNullOrEmpty(text) || (maxWidth > 0f && MockupText.Width(text, font, spacing) <= maxWidth))
+			if (string.IsNullOrEmpty(text) || (maxWidth > 0f && MockupText.Width(text, font, spacing) <= maxWidth + RecordRounding))
 			{
 				return text;
 			}
@@ -240,7 +264,7 @@ namespace EveOPreview.View.Windowless
 		/// </summary>
 		public static (float Y, float Thickness) Strike(Graphics g, Font font, float lineTop, float lineHeight)
 		{
-			Font face = RegularOf(font) ?? font;
+			Font face = MockupText.FaceOf(font);
 			float em = Px(face, g);
 			return (MockupText.Baseline(face, g, lineTop, lineHeight) - (float)Math.Round(0.26f * em), Math.Max(1f, (float)Math.Round(em / 14f)));
 		}
@@ -251,17 +275,16 @@ namespace EveOPreview.View.Windowless
 		/// </summary>
 		public static (float Y, float Thickness) Underline(Graphics g, Font font, float lineTop, float lineHeight)
 		{
-			Font face = RegularOf(font) ?? font;
+			Font face = MockupText.FaceOf(font);
 			float thickness = Math.Max(1f, (float)Math.Round(Px(face, g) / 14f));
 			return (MockupText.Baseline(face, g, lineTop, lineHeight) + Math.Max(1f, (float)Math.Ceiling(thickness / 2f)), thickness);
 		}
 
 		/// <summary>
 		/// One line of text: its left at x, in the CSS line box from lineTop, lineHeight high (in the Graphics' px); cut with an ellipsis where it
-		/// would pass maxWidth (0: never cut). Only user data is ever cut (README section 2). flooredLeading: the baseline where Blink puts it,
-		/// the half-leading floored (FallbackBaseline), for a role whose line the browser lays out so (LayoutText.FlooredLeading)
+		/// would pass maxWidth (0: never cut). Only user data is ever cut (README section 2)
 		/// </summary>
-		public static void DrawLine(Graphics g, string text, Font font, Color color, float x, float lineTop, float lineHeight, float maxWidth = 0f, bool flooredLeading = false)
+		public static void DrawLine(Graphics g, string text, Font font, Color color, float x, float lineTop, float lineHeight, float maxWidth = 0f)
 		{
 			if (string.IsNullOrEmpty(text))
 			{
@@ -269,19 +292,19 @@ namespace EveOPreview.View.Windowless
 			}
 
 			TextRenderingHint hint = g.TextRenderingHint;
-			Font regular = RegularOf(font);
 			try
 			{
 				g.TextRenderingHint = Hint;
-				Font face = regular ?? font;
-				// GDI+ draws the baseline its rounded ascent below the point it draws at, and an unhinted text at a fractional point blurred over an
-				// extra row (R5): so the point is a whole px The layout rectangle is two cells high: one cell exactly drew nothing of Microsoft
+				Font face = MockupText.FaceOf(font);
+				// GDI+ draws the baseline its own rounded ascent (DrawnAscent) below the point it draws at, and an unhinted text at a fractional point
+				// blurred over an extra row (R5): so the point is a whole px The layout rectangle is two cells high: one cell exactly drew nothing of Microsoft
 				// YaHei's Chinese glyphs (Latin drew; pictures); the text stands at its top and NoClip lets nothing be cut
 				float cell = face.GetHeight(g) * 2f;
-				float ascent = Ascent(face, g);
-				float top = (flooredLeading ? MockupText.FallbackBaseline(face, g, lineTop, lineHeight) : MockupText.Baseline(face, g, lineTop, lineHeight)) - ascent;
-				float bold = regular != null ? BoldOffset(font, g) : 0f;
-				float width = maxWidth > 0f ? maxWidth : 100000f;
+				float ascent = DrawnAscent(face, g);
+				float top = MockupText.Baseline(face, g, lineTop, lineHeight) - ascent;
+				// Copies only for a synthetic bold: a Semibold text is one draw of its own face
+				float bold = MockupText.SyntheticBold(font) ? BoldOffset(font, g) : 0f;
+				float width = maxWidth > 0f ? maxWidth + RecordRounding : 100000f;
 				StringFormat format = LineFormat(maxWidth > 0f);
 				using (SolidBrush brush = new SolidBrush(color))
 				{
@@ -307,20 +330,31 @@ namespace EveOPreview.View.Windowless
 			}
 		}
 
+		// The ascent the browser lays a line out with: the font's, rounded to a whole px
 		private static float Ascent(Font face, Graphics g)
 		{
 			return (float)Math.Round(Px(face, g) * face.FontFamily.GetCellAscent(face.Style) / face.FontFamily.GetEmHeight(face.Style), MidpointRounding.AwayFromZero);
 		}
 
+		// How far below the point it draws at GDI+ stands the baseline: it takes the font's size to the nearest 1/32 px, then rounds the ascent
+		// (measured for sizes from 7 to 30 px in Segoe UI, Segoe UI Semibold, Microsoft YaHei, Tahoma, Arial and Microsoft Sans Serif). It is
+		// the browser's ascent but where the two sizes round apart: Segoe UI's 11.51 px at 10.67 px is 12 to the browser and 11 to GDI+, which
+		// stood every small text a row high
+		private static float DrawnAscent(Font face, Graphics g)
+		{
+			float px = (float)Math.Round(Px(face, g) * 32f, MidpointRounding.AwayFromZero) / 32f;
+			return (float)Math.Round(px * face.FontFamily.GetCellAscent(face.Style) / face.FontFamily.GetEmHeight(face.Style), MidpointRounding.AwayFromZero);
+		}
+
 		/// <summary>
-		/// The row a line's baseline stands on, as the browser puts it: the font's ascent and descent, each rounded to whole px, centred in the
-		/// line box (the CSS half-leading), the baseline on a whole px (a half rounded up the page)
+		/// The row a line's baseline stands on, as the browser puts it: Blink's, from the face's own ascent and descent, each rounded to whole
+		/// px, the half-leading above the baseline floored (FallbackBaseline with the face as its primary font). Segoe UI's ascent and descent
+		/// (16 px at 11.67 px) are taller than most of the mock-ups' lines (13.42 px), and the floored half-leading of -1.29 px stands the text a
+		/// row higher than the centred one did (the Dummy preview's labels, 02's caption, every block text of the records)
 		/// </summary>
 		public static float Baseline(Font font, Graphics g, float lineTop, float lineHeight)
 		{
-			Font face = RegularOf(font) ?? font;
-			float ascent = Ascent(face, g);
-			return (float)Math.Ceiling(lineTop + ((lineHeight - ascent - Descent(face, g)) / 2f) + ascent - 0.5f);
+			return MockupText.FallbackBaseline(MockupText.FaceOf(font), g, lineTop, lineHeight);
 		}
 
 		private static float Descent(Font face, Graphics g)
@@ -357,7 +391,7 @@ namespace EveOPreview.View.Windowless
 			{
 				g.TextRenderingHint = Hint;
 				float cell = font.GetHeight(g) * 2f;
-				float ascent = Ascent(font, g);
+				float ascent = DrawnAscent(font, g);
 				float top = baseline - ascent;
 				StringFormat format = LineFormat(false);
 				using (SolidBrush brush = new SolidBrush(color))
@@ -389,7 +423,7 @@ namespace EveOPreview.View.Windowless
 				return;
 			}
 
-			Font face = RegularOf(font) ?? font;
+			Font face = MockupText.FaceOf(font);
 			float bold = BoldOffset(font, g);
 			float quarter = bold / 4f;
 			int steps = MockupText.BoldSteps(bold);
@@ -398,7 +432,7 @@ namespace EveOPreview.View.Windowless
 			{
 				g.TextRenderingHint = Hint;
 				float cell = face.GetHeight(g) * 2f;
-				float ascent = Ascent(face, g);
+				float ascent = DrawnAscent(face, g);
 				float top = baseline - ascent;
 				StringFormat format = LineFormat(false);
 				using (SolidBrush brush = new SolidBrush(color))

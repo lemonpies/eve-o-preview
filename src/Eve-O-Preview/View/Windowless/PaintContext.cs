@@ -1,359 +1,9 @@
 using System;
-using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
-using System.Globalization;
-using System.Linq;
 
 namespace EveOPreview.View.Windowless
 {
-	/// <summary>The mock-ups' fonts by use (tokens.md "Font"): their px size at 100 % and their weight.</summary>
-	public enum FontRole
-	{
-		// Body, labels, inputs, normal buttons: 11.67 px
-		Body,
-		// Window or dialog title, a selected side-menu item, a row's name, an action title: body size, bold
-		BodyBold,
-		// A card's title: 12.33 px, bold
-		CardTitle,
-		// A small button, a sub-line, a hint, a meta text, the footer: 10.67 px
-		Small,
-		// A status pill: 10 px
-		Pill,
-		// 03's number box value (.num .nv), a search text, a mute label (.st, .mut-lab): 11 px
-		Value,
-		// 03's accordion title (.acc-title), a dummy preview's label (.dprev-lbl): 12 px, bold
-		SectionTitle,
-		// A table head, a status table's column head, a bold run in a hint (th, .c-nm, .mk-sub, .map-dst, b): 10.67 px, bold
-		SmallBold,
-		// A status pill in a list row, a scope pill (.sbadge.row-st, .scope-pill): 9.8 px
-		RowPill,
-		// A small tag, a drag grip (.prog-tag, .grip): 9.5 px
-		Tag,
-		// A wizard step's number, a count badge (.wn, .cbadge): 9.5 px, bold
-		TagBold,
-		// A cycle group's detail line (.gd): 10.33 px
-		Detail,
-		// A monitor's caption in the placement picture (.mon-cap): 10.3 px
-		Caption,
-		// A key chip in a tip (.kbd): 10 px, bold
-		KeyChip,
-		// An info box's heading (.ib-h): 11 px, bold
-		ValueBold,
-		// A setup section's heading (.s10-h3): 12.67 px, bold
-		Heading,
-		// The About page's product name (.hero-name): 14.5 px, bold
-		Hero,
-	}
-
-	/// <summary>
-	/// The engine's fonts: each role at its px size times the window's scale, in px (never Windows' automatic scaling, README section 6), in
-	/// Microsoft Sans Serif, or Microsoft YaHei for zh-CN (README section 2). Made once per thread and kept
-	/// </summary>
-	public static class EngineFonts
-	{
-		public const string Family = "Microsoft Sans Serif";
-
-		[ThreadStatic]
-		private static Dictionary<(FontRole, float, bool), Font> _fonts;
-
-		/// <summary>A role's size in px at 100 %.</summary>
-		public static float SizePx(FontRole role)
-		{
-			switch (role)
-			{
-				case FontRole.CardTitle:
-					return 12.33f;
-				case FontRole.Small:
-					return 10.67f;
-				case FontRole.Pill:
-					return 10f;
-				case FontRole.Value:
-					return 11f;
-				case FontRole.SectionTitle:
-					return 12f;
-				case FontRole.SmallBold:
-					return 10.67f;
-				case FontRole.RowPill:
-					return 9.8f;
-				case FontRole.Tag:
-				case FontRole.TagBold:
-					return 9.5f;
-				case FontRole.Detail:
-					return 10.33f;
-				case FontRole.Caption:
-					return 10.3f;
-				case FontRole.KeyChip:
-					return 10f;
-				case FontRole.ValueBold:
-					return 11f;
-				case FontRole.Heading:
-					return 12.67f;
-				case FontRole.Hero:
-					return 14.5f;
-				default:
-					return 11.67f;
-			}
-		}
-
-		/// <summary>Whether a role is drawn bold.</summary>
-		public static bool IsBold(FontRole role)
-		{
-			switch (role)
-			{
-				case FontRole.BodyBold:
-				case FontRole.CardTitle:
-				case FontRole.SectionTitle:
-				case FontRole.SmallBold:
-				case FontRole.TagBold:
-				case FontRole.KeyChip:
-				case FontRole.ValueBold:
-				case FontRole.Heading:
-				case FontRole.Hero:
-					return true;
-				default:
-					return false;
-			}
-		}
-
-		/// <summary>Whether a language draws in Microsoft YaHei (zh-CN, and any other Chinese).</summary>
-		public static bool IsChinese(string language)
-		{
-			return !string.IsNullOrEmpty(language) && language.StartsWith("zh", StringComparison.OrdinalIgnoreCase);
-		}
-
-		/// <summary>The font of a role at a scale in a language; kept: never disposed by the caller.</summary>
-		public static Font Get(FontRole role, float scale, string language)
-		{
-			bool chinese = EngineFonts.IsChinese(language);
-			Dictionary<(FontRole, float, bool), Font> fonts = EngineFonts._fonts ??= new Dictionary<(FontRole, float, bool), Font>();
-			if (!fonts.TryGetValue((role, scale, chinese), out Font font))
-			{
-				FontStyle style = EngineFonts.IsBold(role) ? FontStyle.Bold : FontStyle.Regular;
-				font = new Font(chinese ? MockupText.ChineseFamily : EngineFonts.Family, EngineFonts.SizePx(role) * scale, style, GraphicsUnit.Pixel);
-				fonts[(role, scale, chinese)] = font;
-			}
-
-			return font;
-		}
-
-		[ThreadStatic]
-		private static Dictionary<(FontRole, float, bool), Font> _italics;
-
-		/// <summary>The font of a role, italic (a text the mock-up draws in font-style italic: text.italic); kept: never disposed by the caller.</summary>
-		public static Font Italic(FontRole role, float scale, string language)
-		{
-			bool chinese = EngineFonts.IsChinese(language);
-			Dictionary<(FontRole, float, bool), Font> fonts = EngineFonts._italics ??= new Dictionary<(FontRole, float, bool), Font>();
-			if (!fonts.TryGetValue((role, scale, chinese), out Font font))
-			{
-				Font plain = EngineFonts.Get(role, scale, language);
-				font = new Font(plain, plain.Style | FontStyle.Italic);
-				fonts[(role, scale, chinese)] = font;
-			}
-
-			return font;
-		}
-
-		/// <summary>The family the browser draws a symbol the mock-ups' font lacks in (a check box's "✓").</summary>
-		public const string SymbolFamily = "Segoe UI Symbol";
-
-		/// <summary>
-		/// The family the browser draws "■": Tahoma, the third font of 00's stack ("Microsoft Sans Serif", "MS Sans Serif", Tahoma, Arial), which
-		/// has the glyph where the first two lack it (an Edge probe: 00's 8 px bold "■" of .cell-cb.on is Tahoma's; the tick trace). 03's stack
-		/// ("Microsoft Sans Serif", sans-serif) falls back to Arial: the same 4 px square, one corner pixel's shade apart
-		/// </summary>
-		public const string SquareFamily = "Tahoma";
-
-		/// <summary>The black square, drawn in SquareFamily.</summary>
-		public const string Square = "■";
-
-		[ThreadStatic]
-		private static Dictionary<(float, bool), Font> _squares;
-
-		[ThreadStatic]
-		private static Dictionary<(float, bool), Font> _symbols;
-
-		/// <summary>The symbol font at a px size (100 %) times a scale; kept: never disposed by the caller.</summary>
-		public static Font Symbol(float sizePx, bool bold, float scale)
-		{
-			Dictionary<(float, bool), Font> symbols = EngineFonts._symbols ??= new Dictionary<(float, bool), Font>();
-			float size = sizePx * scale;
-			if (!symbols.TryGetValue((size, bold), out Font font))
-			{
-				font = new Font(EngineFonts.SymbolFamily, size, bold ? FontStyle.Bold : FontStyle.Regular, GraphicsUnit.Pixel);
-				symbols[(size, bold)] = font;
-			}
-
-			return font;
-		}
-
-		[ThreadStatic]
-		private static Dictionary<(float, bool), Font> _glyphs;
-
-		/// <summary>
-		/// Whether a glyph of the glyph rule is drawn in the mock-ups' own font: Microsoft Sans Serif has Latin and the general punctuation (below
-		/// U+2100: "#", "+", "—"); for any other symbol the browser falls back: to Tahoma for 00's "■" (SquareFamily), else to Cambria Math for the
-		/// mathematical operators U+2200-22FF, else Segoe UI Symbol (GlyphFont; ruling (5), round 2)
-		/// </summary>
-		public static bool InMockupFont(string glyph)
-		{
-			foreach (char c in glyph)
-			{
-				if (c >= '℀')
-				{
-					return false;
-				}
-			}
-
-			return true;
-		}
-
-		/// <summary>
-		/// Whether a text run holds only symbols the mock-ups' font lacks (E2: 04's grip "⋮⋮", the hint lines' "▲", "▼" and "−"): every character
-		/// a Unicode symbol at or past U+2100, so not InMockupFont, and no letter, digit, punctuation or space. The browser draws such a run in
-		/// its fallback font, as the glyph rule does
-		/// </summary>
-		public static bool SymbolsOnly(string text)
-		{
-			if (string.IsNullOrEmpty(text) || EngineFonts.InMockupFont(text))
-			{
-				return false;
-			}
-
-			foreach (char c in text)
-			{
-				UnicodeCategory category = char.GetUnicodeCategory(c);
-				if (c < '℀' || (category != UnicodeCategory.MathSymbol && category != UnicodeCategory.OtherSymbol && category != UnicodeCategory.ModifierSymbol
-					&& category != UnicodeCategory.CurrencySymbol))
-				{
-					return false;
-				}
-			}
-
-			return true;
-		}
-
-		/// <summary>
-		/// The font a text run is measured and drawn in (E2): a run of symbols only (SymbolsOnly) in the font Edge falls back to (SymbolRunFont)
-		/// at its role's size and weight; any other run in its role's font, italic where asked. Kept: never disposed by the caller
-		/// </summary>
-		public static Font RunFont(string text, FontRole role, float scale, string language, bool italic = false)
-		{
-			if (EngineFonts.SymbolsOnly(text))
-			{
-				return EngineFonts.SymbolRunFont(text, EngineFonts.SizePx(role), EngineFonts.IsBold(role), scale);
-			}
-
-			return italic ? EngineFonts.Italic(role, scale, language) : EngineFonts.Get(role, scale, language);
-		}
-
-		/// <summary>The first fallback of the mock-ups' stack ("Microsoft Sans Serif", sans-serif) in Edge.</summary>
-		public const string ArialFamily = "Arial";
-
-		/// <summary>Edge's fallback for the mathematical operators (U+2200-22FF) Arial lacks: 04's grip "⋮⋮".</summary>
-		public const string MathFamily = "Cambria Math";
-
-		/// <summary>
-		/// The symbols at or past U+2100 Arial has (its cmap, the WGL4 set): a run of these only is drawn in Arial, as Edge falls back from the
-		/// mock-ups' font (E2: "▲", "▼" and "−" measured 10.56, 10.56 and 6.23 px in Edge, Arial's widths)
-		/// </summary>
-		public const string ArialSymbols = "℅№℗™℮⅍←↑→↓↔↕↨∂∆∏∑−∕∙√∞∟∩∫≈≠≡≤≥⌂⌐⌠⌡─│┌┐└┘├┤┬┴┼═║╒╓╔╕╖╗╘╙╚╛╜╝╞╟╠╡╢╣╤╥╦╧╨╩╪╫╬▀▄█▌▐░▒▓■□▪▫▬▲►▼◄◊○◌●◘◙◦☺☻☼♀♂♠♣♥♦♪♫♯";
-
-		[ThreadStatic]
-		private static Dictionary<(string, float, bool), Font> _runFonts;
-
-		// The family Edge falls back to for a text of symbols the mock-ups' font lacks (E2 and ruling (5)): Arial where it has every
-		// character, else Cambria Math for the mathematical operators, else Segoe UI Symbol ("✓")
-		private static string FallbackFamily(string text)
-		{
-			return text.All(c => EngineFonts.ArialSymbols.IndexOf(c) >= 0) ? EngineFonts.ArialFamily
-				: text.All(c => c >= '\u2200' && c <= '\u22FF') ? EngineFonts.MathFamily
-				: EngineFonts.SymbolFamily;
-		}
-
-		/// <summary>
-		/// The font a run of symbols only is drawn in, as Edge falls back (E2): Arial when it has every character (ArialSymbols), else Cambria
-		/// Math when every character is a mathematical operator (U+2200-22FF), else Segoe UI Symbol (SymbolFamily), at a px size (100 %) times a
-		/// scale; the glyph rule's mathematical operators take it too (GlyphFont); kept: never disposed by the caller
-		/// </summary>
-		public static Font SymbolRunFont(string text, float sizePx, bool bold, float scale)
-		{
-			string family = EngineFonts.FallbackFamily(text);
-			if (family == EngineFonts.SymbolFamily)
-			{
-				return EngineFonts.Symbol(sizePx, bold, scale);
-			}
-
-			Dictionary<(string, float, bool), Font> fonts = EngineFonts._runFonts ??= new Dictionary<(string, float, bool), Font>();
-			float px = sizePx * scale;
-			if (!fonts.TryGetValue((family, px, bold), out Font font))
-			{
-				font = new Font(family, px, bold ? FontStyle.Bold : FontStyle.Regular, GraphicsUnit.Pixel);
-				fonts[(family, px, bold)] = font;
-			}
-
-			return font;
-		}
-
-		/// <summary>The font a glyph of the glyph rule is drawn in, at a px size (100 %) times a scale; kept: never disposed by the caller.</summary>
-		public static Font GlyphFont(string glyph, float sizePx, bool bold, float scale)
-		{
-			if (glyph == EngineFonts.Square)
-			{
-				Dictionary<(float, bool), Font> squares = EngineFonts._squares ??= new Dictionary<(float, bool), Font>();
-				float px = sizePx * scale;
-				if (!squares.TryGetValue((px, bold), out Font square))
-				{
-					square = new Font(EngineFonts.SquareFamily, px, bold ? FontStyle.Bold : FontStyle.Regular, GraphicsUnit.Pixel);
-					squares[(px, bold)] = square;
-				}
-
-				return square;
-			}
-
-			if (!EngineFonts.InMockupFont(glyph))
-			{
-				// past U+2100: Cambria Math for the mathematical operators (04's grips "⋮⋮"), Segoe UI Symbol for every other symbol ("▲", "✓"),
-				// never Arial (ruling (5), round 2). Text runs keep SymbolRunFont's Arial first
-				return glyph.All(c => c >= '\u2200' && c <= '\u22FF') ? EngineFonts.SymbolRunFont(glyph, sizePx, bold, scale) : EngineFonts.Symbol(sizePx, bold, scale);
-			}
-
-			return EngineFonts.MockupFamily(sizePx, bold, scale);
-		}
-
-		/// <summary>
-		/// The mock-ups' own font, regular, at a px size (100 %) times a scale: the font a ticked box's line is laid out in, whatever font its
-		/// glyph falls back to; kept: never disposed by the caller
-		/// </summary>
-		public static Font MockupFace(float sizePx, float scale)
-		{
-			return EngineFonts.MockupFamily(sizePx, false, scale);
-		}
-
-		private static Font MockupFamily(float sizePx, bool bold, float scale)
-		{
-			Dictionary<(float, bool), Font> glyphs = EngineFonts._glyphs ??= new Dictionary<(float, bool), Font>();
-			float size = sizePx * scale;
-			if (!glyphs.TryGetValue((size, bold), out Font font))
-			{
-				font = new Font(EngineFonts.Family, size, bold ? FontStyle.Bold : FontStyle.Regular, GraphicsUnit.Pixel);
-				glyphs[(size, bold)] = font;
-			}
-
-			return font;
-		}
-
-		/// <summary>A one-line text's width in logical px (100 %), as MockupText draws it: what the layout measures with.</summary>
-		public static float TextWidth(string text, FontRole role, string language)
-		{
-			return MockupText.Width(text, EngineFonts.Get(role, 1f, language));
-		}
-
-		/// <summary>The language a new canvas draws in: the user interface's.</summary>
-		public static string CurrentLanguage => CultureInfo.CurrentUICulture.Name;
-	}
-
 	/// <summary>
 	/// What an element paints with: the Graphics, the window's scale and palette and language, and the drawing helpers every element uses so
 	/// the mock-up's rules hold everywhere (README section 9): a logical px times the scale, rounded to a whole device px; a hairline is 1 device
@@ -681,8 +331,8 @@ namespace EveOPreview.View.Windowless
 		}
 
 		/// <summary>
-		/// A symbol glyph (a check box's tick "✓") centred in a logical rectangle, at a px size with the CSS line height 1. The mock-ups' font has
-		/// no such glyph, and the browser draws it in Segoe UI Symbol, so the engine does too
+		/// A symbol glyph in Segoe UI Symbol (a check box's tick "✓", a number box's "▲" and "▼") centred in a logical rectangle, at a px size
+		/// with the CSS line height 1. The mock-ups' font has no "✓", and the browser draws it in Segoe UI Symbol, so the engine does too
 		/// </summary>
 		public void Glyph(string glyph, float sizePx, bool bold, Ink color, RectangleF logical)
 		{
@@ -691,12 +341,13 @@ namespace EveOPreview.View.Windowless
 
 		/// <summary>
 		/// A glyph of the glyph rule (a symbols-only text no kind draws) centred in a logical rectangle, in its font (EngineFonts.GlyphFont); a regular
-		/// one in Segoe UI Symbol on its line's baseline (RegularSymbol)
+		/// one in a fallback font (Segoe UI Symbol; Cambria Math, the grips "⋮⋮") on its line's baseline (RegularSymbol)
 		/// </summary>
 		public void GlyphText(string glyph, float sizePx, bool bold, Ink color, RectangleF logical, float spacing = 0f)
 		{
 			Font font = EngineFonts.GlyphFont(glyph, sizePx, bold, this.Scale);
-			if (!font.Bold && string.Equals(font.FontFamily.Name, EngineFonts.SymbolFamily, StringComparison.OrdinalIgnoreCase))
+			if (!font.Bold && (string.Equals(font.FontFamily.Name, EngineFonts.SymbolFamily, StringComparison.OrdinalIgnoreCase)
+				|| string.Equals(font.FontFamily.Name, EngineFonts.MathFamily, StringComparison.OrdinalIgnoreCase)))
 			{
 				this.RegularSymbol(glyph, font, sizePx, color, logical, spacing);
 				return;
@@ -706,20 +357,24 @@ namespace EveOPreview.View.Windowless
 		}
 
 		/// <summary>
-		/// A regular symbol of the glyph rule in Segoe UI Symbol (04's "▲") where Edge draws it (ruling (5), round 3): centred on its advance as
-		/// Glyph centres it, and on the baseline of its box's own line, the line Glyph centres (CSS line height 1, the mock-ups' .btn.ico-xs), laid
-		/// out in the mock-ups' font with the fallback glyph standing on it (MockupText.FallbackBaseline), as BoldSymbol stands the bold tick.
+		/// A regular symbol of the glyph rule in a fallback font (Segoe UI Symbol; the grips' Cambria Math) where Edge draws it (ruling (5), round 3):
+		/// centred on its advance as Glyph centres it, and on the baseline of its box's own line, laid out in the mock-ups' font with the
+		/// fallback glyph standing on it (MockupText.FallbackBaseline), as BoldSymbol stands the bold tick. The line is the box where the box is
+		/// one line high (a grip, 10 px on 11.5: its own font's centred line stood it a row high), else the line Glyph centres (CSS line height 1).
 		/// Context.Glyph's callers (the drop-down and tray ticks, the number box arrows, the accordion mark) keep Glyph's centred line
 		/// </summary>
 		private void RegularSymbol(string glyph, Font font, float sizePx, Ink color, RectangleF logical, float spacing)
 		{
 			float width = MockupText.Width(glyph, font, spacing * this.Scale);
-			float line = sizePx * this.Scale;
+			float line = (logical.Height >= sizePx - 0.01f && logical.Height <= LineBoxHeight * sizePx ? logical.Height : sizePx) * this.Scale;
 			float left = (((logical.Left + logical.Right) / 2f) * this.Scale) - (width / 2f);
 			float top = (((logical.Top + logical.Bottom) / 2f) * this.Scale) - (line / 2f);
 			float baseline = MockupText.FallbackBaseline(EngineFonts.MockupFace(sizePx, this.Scale), this.Graphics, top, line);
 			MockupText.DrawGlyphs(this.Graphics, glyph, font, this.Palette[color], left, baseline, spacing * this.Scale);
 		}
+
+		// The most a glyph's own line box is high, in its font sizes: the mock-ups' line heights run from 1 to 1.35
+		private const float LineBoxHeight = 1.35f;
 
 		// Centred with its letter-spacing (logical px after each character: 02's grips "⋮⋮", glyphSpacing -1)
 		private void Glyph(string glyph, Font font, float sizePx, Ink color, RectangleF logical, float spacing = 0f)
@@ -806,20 +461,21 @@ namespace EveOPreview.View.Windowless
 		private const float GlyphTickRight = 0.25f;
 
 		/// <summary>
-		/// 00's mixed-state square "■" (Tahoma, EngineFonts.SquareFamily) where Edge draws it: filled from Tahoma's outline, its pen at the
-		/// box's middle less half its advance as the browser lays the advance out (whole 1/64 px, rounded up: Edge's text rect of 00's 8 px "■"
-		/// is 4.84375 px wide, 4.078125 px right of its 13 px box), on the baseline of the box's own line, as the bold tick's (BoldSymbol).
-		/// GDI+'s DrawString put its ink 0.154 px left of that place
+		/// 00's mixed-state square "■" where Edge draws it: filled from the outline of the face the browser draws it in (the mock-ups' font,
+		/// Segoe UI Semibold for 00's bold square: MockupText.FaceOf), its pen at the box's middle less half its advance as the browser lays
+		/// the advance out (whole 1/64 px, rounded up: Blink's LayoutUnit), on the baseline of the box's own line, as the bold tick's
+		/// (BoldSymbol). GDI+'s DrawString put its ink 0.154 px left of that place
 		/// </summary>
 		private void Square(Font font, float sizePx, Ink color, RectangleF logical)
 		{
+			Font face = MockupText.FaceOf(font);
 			float width = this.LayoutWidth(MockupText.Width(EngineFonts.Square, font));
 			float line = InheritedLine * sizePx * this.Scale;
 			float left = (((logical.Left + logical.Right) / 2f) * this.Scale) - (width / 2f);
 			float top = (((logical.Top + logical.Bottom) / 2f) * this.Scale) - (line / 2f);
 			float baseline = MockupText.FallbackBaseline(EngineFonts.MockupFace(sizePx, this.Scale), this.Graphics, top, line);
-			float px = MockupText.Px(font, this.Graphics);
-			float ascent = px * font.FontFamily.GetCellAscent(font.Style) / font.FontFamily.GetEmHeight(font.Style);
+			float px = MockupText.Px(face, this.Graphics);
+			float ascent = px * face.FontFamily.GetCellAscent(face.Style) / face.FontFamily.GetEmHeight(face.Style);
 			SmoothingMode smoothing = this.Graphics.SmoothingMode;
 			PixelOffsetMode offset = this.Graphics.PixelOffsetMode;
 			this.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
@@ -827,7 +483,7 @@ namespace EveOPreview.View.Windowless
 			using (GraphicsPath path = new GraphicsPath())
 			using (SolidBrush brush = new SolidBrush(this.Palette[color]))
 			{
-				path.AddString(EngineFonts.Square, font.FontFamily, (int)font.Style, px, new PointF(left, baseline - ascent), StringFormat.GenericTypographic);
+				path.AddString(EngineFonts.Square, face.FontFamily, (int)face.Style, px, new PointF(left, baseline - ascent), StringFormat.GenericTypographic);
 				PaintTarget.FillPath(this.Graphics, brush, path);
 			}
 

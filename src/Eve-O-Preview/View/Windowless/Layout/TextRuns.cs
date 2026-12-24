@@ -202,9 +202,9 @@ namespace EveOPreview.View.Windowless.Layout
 			this.AddFontRuns(t, role);
 		}
 
-		// A text as segments in the fonts the browser draws them in: an up or down triangle ("▲", "▼") inside other characters ("Drag or use
-		// ▲/▼") stands in Edge's fallback font for it, Arial (EngineFonts.RunFont of a run of symbols only), beside the rest, measured and drawn on
-		// its own, one item of a flex box; a line still breaks only where the whole text's pieces break. Any other text is one segment, as before
+		// A text as segments: an up or down triangle ("▲", "▼") inside other characters ("Drag or use ▲/▼") is one of its own, measured and drawn
+		// beside the rest in the text's own font, which has both (EngineFonts.SegoeUiSymbols), one item of a flex box; a line still breaks only
+		// where the whole text's pieces break. Any other text is one segment
 		private void AddFontRuns(string t, FontRole role)
 		{
 			Segment current = null;
@@ -240,7 +240,7 @@ namespace EveOPreview.View.Windowless.Layout
 			}
 		}
 
-		// The two symbols a text's run is split at for their own font (AddFontRuns)
+		// The two symbols a text's run is split at (AddFontRuns)
 		private static bool IsTriangle(char c)
 		{
 			return c == '\u25B2' || c == '\u25BC';

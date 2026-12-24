@@ -35,7 +35,10 @@ namespace EveOPreview.View.Windowless.Direct2D
 		private static bool _writeRefused;
 
 		[ThreadStatic]
-		private static Dictionary<(string Family, float Size, bool Bold, bool Italic, bool Ellipsis), IntPtr> _formats;
+		private static Dictionary<(string Family, float Size, int Weight, bool Italic, bool Ellipsis), IntPtr> _formats;
+
+		[ThreadStatic]
+		private static IntPtr _noKerning;
 
 		[ThreadStatic]
 		private static Dictionary<(LineCap Start, LineCap End, LineJoin Join, float Miter, string Dashes), IntPtr> _strokes;
@@ -83,11 +86,14 @@ namespace EveOPreview.View.Windowless.Direct2D
 		/// <summary>Whether this thread can paint with Direct2D and DirectWrite: both factories made.</summary>
 		public static bool Available => D2DFactory.Factory != IntPtr.Zero && D2DFactory.Write != IntPtr.Zero;
 
-		/// <summary>The text format of a family at a size in px (DIPs at 96 DPI), kept: one line, never wrapped, cut with "…" where asked.</summary>
-		public static IntPtr TextFormat(string family, float size, bool bold, bool italic, bool ellipsis)
+		/// <summary>
+		/// The text format of a family at a size in px (DIPs at 96 DPI) and a weight (DWRITE_FONT_WEIGHT: 400, 600 or 700, EngineFonts.WriteFace),
+		/// kept: one line, never wrapped, cut with "…" where asked
+		/// </summary>
+		public static IntPtr TextFormat(string family, float size, int weight, bool italic, bool ellipsis)
 		{
-			Dictionary<(string, float, bool, bool, bool), IntPtr> formats = D2DFactory._formats ??= new Dictionary<(string, float, bool, bool, bool), IntPtr>();
-			(string, float, bool, bool, bool) key = (family, size, bold, italic, ellipsis);
+			Dictionary<(string, float, int, bool, bool), IntPtr> formats = D2DFactory._formats ??= new Dictionary<(string, float, int, bool, bool), IntPtr>();
+			(string, float, int, bool, bool) key = (family, size, weight, italic, ellipsis);
 			if (formats.TryGetValue(key, out IntPtr format))
 			{
 				return format;
@@ -95,11 +101,13 @@ namespace EveOPreview.View.Windowless.Direct2D
 
 			if (formats.Count >= KeptFormats)
 			{
+				// The typography goes with the formats it is drawn with, and is made again with them
 				D2DFactory.ReleaseAll(formats);
+				ComTable.Release(ref D2DFactory._noKerning);
 			}
 
 			IntPtr write = D2DFactory.Write;
-			ComTable.Check(ComTable.Method<WriteCreateTextFormat>(write, Slot.WriteCreateTextFormat)(write, family, IntPtr.Zero, bold ? D2D.DWRITE_FONT_WEIGHT_BOLD : D2D.DWRITE_FONT_WEIGHT_NORMAL,
+			ComTable.Check(ComTable.Method<WriteCreateTextFormat>(write, Slot.WriteCreateTextFormat)(write, family, IntPtr.Zero, weight,
 				italic ? D2D.DWRITE_FONT_STYLE_ITALIC : D2D.DWRITE_FONT_STYLE_NORMAL, D2D.DWRITE_FONT_STRETCH_NORMAL, size, Locale, out format), "CreateTextFormat");
 			try
 			{
@@ -131,6 +139,63 @@ namespace EveOPreview.View.Windowless.Direct2D
 
 			formats[key] = format;
 			return format;
+		}
+
+		/// <summary>
+		/// This thread's typography with kerning off ('kern' at 0), made on first use and kept: the mock-ups draw with font-kerning: none, and
+		/// MockupText measures by GDI+, which never kerns, so a line on the GPU has the widths the layout measured
+		/// </summary>
+		public static IntPtr NoKerning
+		{
+			get
+			{
+				if (D2DFactory._noKerning == IntPtr.Zero)
+				{
+					IntPtr write = D2DFactory.Write;
+					ComTable.Check(ComTable.Method<ComCreate>(write, Slot.WriteCreateTypography)(write, out IntPtr typography), "CreateTypography");
+					try
+					{
+						DWRITE_FONT_FEATURE kerning = new DWRITE_FONT_FEATURE { Tag = D2D.DWRITE_FONT_FEATURE_TAG_KERNING, Parameter = 0 };
+						ComTable.Check(ComTable.Method<TypographyAddFontFeature>(typography, Slot.TypographyAddFontFeature)(typography, kerning), "AddFontFeature");
+					}
+					catch
+					{
+						// A half-made typography is never kept: released before the failure goes on to the paint, which paints by GDI+ (D2DSurface.Render)
+						ComTable.Release(ref typography);
+						throw;
+					}
+
+					D2DFactory._noKerning = typography;
+				}
+
+				return D2DFactory._noKerning;
+			}
+		}
+
+		/// <summary>
+		/// One line's text layout in a text format (TextFormat), kerning off over the whole line (NoKerning), at most maxWidth wide (the format
+		/// cuts it with "…" there where it was made to) and maxHeight high, measured in DirectWrite's natural mode (CreateTextLayout's); the
+		/// caller releases it
+		/// </summary>
+		public static IntPtr TextLayout(string text, IntPtr format, float maxWidth, float maxHeight)
+		{
+			IntPtr typography = D2DFactory.NoKerning;
+			IntPtr write = D2DFactory.Write;
+			uint length = (uint)text.Length;
+			ComTable.Check(ComTable.Method<WriteCreateTextLayout>(write, Slot.WriteCreateTextLayout)(write, text, length, format, maxWidth, maxHeight, out IntPtr layout), "CreateTextLayout");
+			try
+			{
+				DWRITE_TEXT_RANGE line = new DWRITE_TEXT_RANGE { Start = 0, Length = length };
+				ComTable.Check(ComTable.Method<LayoutSetTypography>(layout, Slot.LayoutSetTypography)(layout, typography, line), "SetTypography");
+			}
+			catch
+			{
+				// A half-made layout is never handed out: released before the failure goes on to the paint, which paints by GDI+ (D2DSurface.Render)
+				ComTable.Release(ref layout);
+				throw;
+			}
+
+			return layout;
 		}
 
 		/// <summary>The stroke style of a pen's caps, join, miter limit and dashes (in pen widths, null: solid), kept.</summary>

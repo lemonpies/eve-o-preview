@@ -289,7 +289,7 @@ namespace EveOPreview.View.Windowless.Direct2D
 				this.DrawGeometry = ComTable.Method<TargetDrawGeometry>(target, Slot.TargetDrawGeometry);
 				this.FillGeometry = ComTable.Method<TargetFillGeometry>(target, Slot.TargetFillGeometry);
 				this.DrawBitmap = ComTable.Method<TargetDrawBitmap>(target, Slot.TargetDrawBitmap);
-				this.DrawText = ComTable.Method<TargetDrawText>(target, Slot.TargetDrawText);
+				this.DrawTextLayout = ComTable.Method<TargetDrawTextLayout>(target, Slot.TargetDrawTextLayout);
 				this.SetTransform = ComTable.Method<TargetSetTransform>(target, Slot.TargetSetTransform);
 				this.SetAntialiasMode = ComTable.Method<ComSetMode>(target, Slot.TargetSetAntialiasMode);
 				this.SetTextAntialiasMode = ComTable.Method<ComSetMode>(target, Slot.TargetSetTextAntialiasMode);
@@ -319,7 +319,7 @@ namespace EveOPreview.View.Windowless.Direct2D
 
 			public TargetDrawBitmap DrawBitmap { get; }
 
-			public TargetDrawText DrawText { get; }
+			public TargetDrawTextLayout DrawTextLayout { get; }
 
 			public TargetSetTransform SetTransform { get; }
 

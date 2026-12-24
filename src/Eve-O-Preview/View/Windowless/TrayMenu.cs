@@ -152,9 +152,9 @@ namespace EveOPreview.View.Windowless
 			}
 
 			// As wide as its widest row needs, never narrower: up to the next 1/64 px, so its rows' text boxes (this width less whole px) hold
-			// their text exactly. Its window and its border take the nearest device px, as the browser snaps the box's edge (H1: 144.03 px,
-			// the window 144, its border at x 143, the submenu 88.39 at 146); rounded up to whole px, the border, the chevrons and the submenu
-			// stood a pixel right of the drawing (its review)
+			// their text exactly. Its window and its border take the nearest device px, as the browser snaps the box's edge (the submenu:
+			// 88.06 px, its window 88, its border on its column 87); rounded up to whole px, the border, the chevrons and the submenu stood a
+			// pixel right of the drawing (its review)
 			return new SizeF(TrayMenuElement.UpTo64th((2f * Border) + Gutter + widest + RightPadding), height);
 		}
 
