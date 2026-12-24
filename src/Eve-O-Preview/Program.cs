@@ -58,11 +58,6 @@ namespace EveOPreview
 			// Tell a second start which version runs here and in which folder (RunningInstanceBlock)
 			RunningInstanceBlock.PublishThisCopy();
 
-			// Windows' minimize animation, if an earlier run ended while it had it off, goes back before anything minimizes. Here
-			// only, after the single-instance check: a second start never touches the running copy's marker
-			Services.Implementation.WindowManager.AnimationMarkerPath = Services.Implementation.WindowManager.DefaultAnimationMarkerPath();
-			Services.Implementation.WindowManager.PutBackAnimationLeftOff();
-
 			// Before DecideUseAppdata and CsvLog.Folder: they, the crash dump's folders and the app settings all read the app-data folder
 			Program.UseTestAppDataFolder();
 
@@ -71,6 +66,12 @@ namespace EveOPreview
 			UseAppdata = ConfigurationStorage.DecideUseAppdata(userAppdataRequested);
 			// Debug mode's logs go in logs\ in the folder of the crash dump, by the same rule
 			UI.Hotkeys.CsvLog.Folder = ConfigurationStorage.LogsDirectory();
+
+			// Windows' minimize animation, if an earlier run ended while it had it off, goes back before anything minimizes. After
+			// DecideUseAppdata, which says which folder the marker is in. Here only, after the single-instance check: a second start
+			// never touches the running copy's marker
+			Services.Implementation.WindowManager.AnimationMarkerPath = Services.Implementation.WindowManager.DefaultAnimationMarkerPath();
+			Services.Implementation.WindowManager.PutBackAnimationLeftOff();
 
 			Program.InitializeWinForms();
 

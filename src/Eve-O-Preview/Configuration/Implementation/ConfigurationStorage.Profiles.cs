@@ -255,6 +255,8 @@ namespace EveOPreview.Configuration.Implementation
 			this._activeProfileUnreadableAtStart = false;
 			this._saveFailureLogged = false;
 			this._saveSkipLogged = false;
+			// A retry pending for the profile left goes with it, so a held save of this one starts its own
+			this.CancelSaveRetry();
 			this._activeProfileName = name;
 			_lastWrittenHash = ComputeHash(rawData);
 			this.WriteActiveProfilePointer(name);

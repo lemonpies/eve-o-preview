@@ -48,6 +48,7 @@ namespace EveOPreview.Configuration.Implementation
 		private string _activeProfileName;
 		// The window thread, where a reload is checked and applied (see ApplyReload)
 		private readonly UiThread _uiThread;
+		private bool _disposed;
 
 		// Runs before the start-up decision (DecideUseAppdata), so before the first read of the settings file as well
 		static ConfigurationStorage()
@@ -143,6 +144,7 @@ namespace EveOPreview.Configuration.Implementation
 			// A new load starts a new streak of failed or skipped saves
 			this._saveFailureLogged = false;
 			this._saveSkipLogged = false;
+			this.CancelSaveRetry();
 			string profilesDir = this.GetProfilesDirectory();
 
 			this.MigrateAppSettings();
@@ -907,6 +909,7 @@ namespace EveOPreview.Configuration.Implementation
 
 		public void Dispose()
 		{
+			this._disposed = true;
 			this.CancelSaveRetry();
 			this._watcherRetryTimer?.Dispose();
 			_watcher?.Dispose();

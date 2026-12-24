@@ -34,7 +34,8 @@ namespace EveOPreview.Configuration.Implementation
 		internal static bool IsLinuxPlatform = false;
 #endif
 
-		// The folder of the crash dump and of debug mode's logs, one rule for both (the design rule of 2026-11-14): the exe's folder
+		// The folder of the crash dump, of debug mode's logs, of the priority ledger (PriorityLedger.DefaultPath) and of the animation
+		// marker (WindowManager.DefaultAnimationMarkerPath), one rule for all (the design rule of 2026-11-14): the exe's folder
 		// for a portable copy, the settings' folder in app data when the profiles are kept there (--userappdata, or DecideUseAppdata
 		// chose it). The app-data override of a test copy moves it too. Nothing is created here
 		internal static string DiagnosticsDirectory()
