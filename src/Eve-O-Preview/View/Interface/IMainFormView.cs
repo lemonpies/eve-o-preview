@@ -16,7 +16,7 @@ namespace EveOPreview.View
 	{
 		string Language { get; set; }
 		bool MinimizeToTray { get; set; }
-		// The Setup page's Caption bar style and Animation style (the profile's; the animation style the one in effect), read at a save
+		// The Setup page's Caption bar and Animation (the profile's; the animation style the one in effect), read at a save
 		ViewCaptionBarStyle CaptionOnClientsStyle { get; set; }
 		ViewAnimationStyle WindowsAnimationStyle { get; set; }
 

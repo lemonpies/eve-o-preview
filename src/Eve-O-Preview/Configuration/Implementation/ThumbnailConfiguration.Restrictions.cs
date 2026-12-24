@@ -81,13 +81,14 @@ namespace EveOPreview.Configuration.Implementation
 			this.ActiveClientHighlightThickness = ThumbnailConfiguration.ApplyRestrictions(this.ActiveClientHighlightThickness, ThumbnailLimits.ActiveClientHighlightThicknessMin, ThumbnailLimits.ActiveClientHighlightThicknessMax);
 
 			// A number an enum doesn't define (a hand-edited profile) would make the settings window throw when it shows it
-			this.CaptionOnClientsStyle = ThumbnailConfiguration.DefinedOr(this.CaptionOnClientsStyle, ThumbnailLimits.CaptionOnClientsStyleDefault);
+			this.CaptionOnClientsStyle = ThumbnailConfiguration.LoadedCaptionStyle(this.CaptionOnClientsStyle);
 			if (!Enum.IsDefined(typeof(AnimationStyle), this.WindowsAnimationStyle))
 			{
 				// Not a style the user picked: the profile behaves as an untouched one (the constructor's style, not chosen)
 				this.WindowsAnimationStyle = ThumbnailLimits.WindowsAnimationStyleDefault;
 				this.WindowsAnimationStyleChosen = false;
 			}
+			this.WindowsAnimationStyle = ThumbnailConfiguration.LoadedAnimationStyle(this.WindowsAnimationStyle);
 			// Dotted, dash-dotted or dash-dot-dotted from an EVE-O earlier (2 to 4): a patterned line stays patterned, as Dash
 			this.ActiveClientHighlightDashStyle = ThumbnailConfiguration.LoadedOutlineStyle(this.ActiveClientHighlightDashStyle);
 			this.ThumbnailZoomAnchor = ThumbnailConfiguration.DefinedOr(this.ThumbnailZoomAnchor, ThumbnailLimits.ThumbnailZoomAnchorDefault);
@@ -360,6 +361,21 @@ namespace EveOPreview.Configuration.Implementation
 			return ((number >= ThumbnailConfiguration.FirstOldPatternedStyle) && (number <= ThumbnailConfiguration.LastOldPatternedStyle))
 				? OutlineStyle.Dash
 				: ThumbnailConfiguration.DefinedOr(style, ThumbnailLimits.ActiveClientHighlightDashStyleDefault);
+		}
+
+		// The Setup page's Caption bar is Shown (Windows' own) or Hidden: a profile of an EVE-O earlier that always showed it is Shown
+		internal static CaptionBarStyle LoadedCaptionStyle(CaptionBarStyle style)
+		{
+			return (style == CaptionBarStyle.ForceCaptionBar)
+				? CaptionBarStyle.DoNothing
+				: ThumbnailConfiguration.DefinedOr(style, ThumbnailLimits.CaptionOnClientsStyleDefault);
+		}
+
+		// The Setup page's Animation is Shown (Windows' own) or Hidden, for the EVE windows only: a profile of an EVE-O earlier that hid it for
+		// all windows is Hidden
+		internal static AnimationStyle LoadedAnimationStyle(AnimationStyle style)
+		{
+			return (style == AnimationStyle.NoAnimationGlobal) ? AnimationStyle.NoAnimationEve : style;
 		}
 
 		private static int ApplyRestrictions(int value, int minimum, int maximum)

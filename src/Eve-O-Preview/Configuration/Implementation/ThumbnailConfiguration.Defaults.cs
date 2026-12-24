@@ -84,7 +84,7 @@ namespace EveOPreview.Configuration.Implementation
 			this.HideLoginClientThumbnail = true;
 			this.MinimizeInactiveClients = false;
 			this.CaptionOnClientsStyle = CaptionBarStyle.DoNothing;
-			this.WindowsAnimationStyle = AnimationStyle.NoAnimationGlobal;
+			this.WindowsAnimationStyle = AnimationStyle.OriginalAnimation;
 			this.ShowThumbnailsAlwaysOnTop = true;
 			this.EnablePerClientThumbnailLayouts = false;
 

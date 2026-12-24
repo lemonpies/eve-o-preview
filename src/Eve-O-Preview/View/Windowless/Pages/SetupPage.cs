@@ -8,7 +8,7 @@ using EveOPreview.View.Windowless.Layout;
 namespace EveOPreview.View.Windowless.Pages
 {
 	/// <summary>
-	/// The 07 Setup page's own rules (the hand half of page_code_gen.py's SetupPage, README 9.15): the three open lists' rows (S12, S22, S23),
+	/// The 07 Setup page's own rules (the hand half of page_code_gen.py's SetupPage, README 9.15): the Language list's rows (S12), the styles the Caption bar and Animation options stand for (S22, S23),
 	/// the Debug mode summary's states (S26, S27) and the Import configuration… menu, which holds 06's Import… menu rows and runs 06's import (S8)
 	/// </summary>
 	internal sealed partial class SetupPage
@@ -43,14 +43,11 @@ namespace EveOPreview.View.Windowless.Pages
 		/// <summary>Each language in its own name, the same in every language (00:3248-3255 draws the first eight).</summary>
 		internal static readonly IReadOnlyList<string> LanguageNames = new[] { "English", "Deutsch", "Русский", "中文（简体）", "Français", "Español", "Polski", "Nederlands", "Svenska", "Dansk", "Suomi", "Norsk" };
 
-		/// <summary>The Caption bar style list's rows in the drawn order (00:3267-3269): Windows default, Always shown, Always hidden.</summary>
-		internal static readonly IReadOnlyList<string> CaptionRows = new[] { "8b0b8f5d1a", "c20adab9be", "fbe3492329" };
+		/// <summary>The style each Caption bar option stands for: Shown (Windows' own), Hidden (for the EVE windows only).</summary>
+		internal static readonly IReadOnlyList<ViewCaptionBarStyle> CaptionBarStyles = new[] { ViewCaptionBarStyle.DoNothing, ViewCaptionBarStyle.ForceNoCaptionBar };
 
-		/// <summary>The Animation style list's rows in the drawn order (00:3280-3282).</summary>
-		internal static readonly IReadOnlyList<string> AnimationRows = new[] { "f584853fda", "1331a5dcde", "8b0b8f5d1a" };
-
-		/// <summary>The style each Animation style row stands for, in the list's order.</summary>
-		internal static readonly IReadOnlyList<ViewAnimationStyle> AnimationStyles = new[] { ViewAnimationStyle.NoAnimationEve, ViewAnimationStyle.NoAnimationGlobal, ViewAnimationStyle.OriginalAnimation };
+		/// <summary>The style each Animation option stands for: Shown (Windows' own), Hidden (for the EVE windows only).</summary>
+		internal static readonly IReadOnlyList<ViewAnimationStyle> AnimationStyles = new[] { ViewAnimationStyle.OriginalAnimation, ViewAnimationStyle.NoAnimationEve };
 
 		private static readonly Regex Placeholder = new Regex(@"\{(\d+)\}", RegexOptions.Compiled);
 
@@ -161,20 +158,15 @@ namespace EveOPreview.View.Windowless.Pages
 		private partial void Bound()
 		{
 			string language = this.Canvas.Language;
-			this.Quietly(() =>
-			{
-				this._languageDropDown.SetItems(SetupPage.LanguageNames.Select(name => new DropDownItem(name)));
-				this._captionBarStyleDropDown.SetItems(SetupPage.CaptionRows.Select(row => new DropDownItem(SetupPage.Plain(row, language))));
-				this._animationStyleDropDown.SetItems(SetupPage.AnimationRows.Select(row => new DropDownItem(SetupPage.Plain(row, language))));
-			});
+			this.Quietly(() => this._languageDropDown.SetItems(SetupPage.LanguageNames.Select(name => new DropDownItem(name))));
 			// A language chosen builds every page again: an arrow on the closed list opens it, so the keyboard steps through the languages
 			// before one is chosen (DropDownElement.ArrowOpensList)
 			this._languageDropDown.ArrowOpensList = true;
-			// The lists and the Theme bar, named for a screen reader by the labels beside them (README 6), not by the item they show
+			// The list and the three bars, named for a screen reader by the labels beside them (README 6), not by the item they show
 			this._languageDropDown.ScreenReaderName = SetupPage.Plain("89b86ab0e6", language);
 			this._themeSegmented.ScreenReaderName = SetupPage.Plain("a797e30923", language);
-			this._captionBarStyleDropDown.ScreenReaderName = SetupPage.Plain("5011d81c03", language);
-			this._animationStyleDropDown.ScreenReaderName = SetupPage.Plain("8e02b9835e", language);
+			this._captionBarSegmented.ScreenReaderName = SetupPage.Plain("2a4f1f70eb", language);
+			this._animationSegmented.ScreenReaderName = SetupPage.Plain("62afd21e88", language);
 			this._importConfigurationButton = this.Find<ButtonElement>(ImportConfigurationButton);
 			ViewData part = ProfilesPage.Data.View(ProfilesNames.Views.PartImportMenu);
 			this._importConfigurationButton.MenuItems = ImportMenuRows.Select(key => part.Elements.First(e => e.Key == key))

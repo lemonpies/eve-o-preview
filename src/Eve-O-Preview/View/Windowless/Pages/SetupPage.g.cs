@@ -30,9 +30,9 @@ namespace EveOPreview.View.Windowless.Pages
 
 		private readonly CheckBoxElement _checkForUpdatesCheckBox;
 
-		private readonly DropDownElement _captionBarStyleDropDown;
+		private readonly SegmentedElement _captionBarSegmented;
 
-		private readonly DropDownElement _animationStyleDropDown;
+		private readonly SegmentedElement _animationSegmented;
 
 		private readonly Element _storageLabel;
 
@@ -53,8 +53,8 @@ namespace EveOPreview.View.Windowless.Pages
 			this._themeSegmented = this.Find<SegmentedElement>("seg@a797e30923");
 			this._minimizeToTrayCheckBox = this.Find<CheckBoxElement>("ck#0");
 			this._checkForUpdatesCheckBox = this.Find<CheckBoxElement>("ck#1");
-			this._captionBarStyleDropDown = this.Find<DropDownElement>("cmb@5011d81c03");
-			this._animationStyleDropDown = this.Find<DropDownElement>("cmb@8e02b9835e");
+			this._captionBarSegmented = this.Find<SegmentedElement>("seg@2a4f1f70eb");
+			this._animationSegmented = this.Find<SegmentedElement>("seg@62afd21e88");
 			this._storageLabel = this.Find<Element>("span:a72e15aafe");
 			this._filesAndLogsButton = this.Find<ButtonElement>("btn");
 			this._wizardButton.Clicked += (sender, e) => this.Raise(() => this.WizardClicked?.Invoke());
@@ -63,8 +63,8 @@ namespace EveOPreview.View.Windowless.Pages
 			this._themeSegmented.SelectionChanged += (sender, e) => this.Raise(() => this.ThemeChanged?.Invoke(this._themeSegmented.SelectedIndex));
 			this._minimizeToTrayCheckBox.CheckedChanged += (sender, e) => this.Raise(() => this.MinimizeToTrayChanged?.Invoke(this._minimizeToTrayCheckBox.Checked));
 			this._checkForUpdatesCheckBox.CheckedChanged += (sender, e) => this.Raise(() => this.CheckForUpdatesChanged?.Invoke(this._checkForUpdatesCheckBox.Checked));
-			this._captionBarStyleDropDown.SelectionChanged += (sender, e) => this.Raise(() => this.CaptionBarStyleChanged?.Invoke(this._captionBarStyleDropDown.SelectedIndex));
-			this._animationStyleDropDown.SelectionChanged += (sender, e) => this.Raise(() => this.AnimationStyleChanged?.Invoke(this._animationStyleDropDown.SelectedIndex));
+			this._captionBarSegmented.SelectionChanged += (sender, e) => this.Raise(() => this.CaptionBarChanged?.Invoke(this._captionBarSegmented.SelectedIndex));
+			this._animationSegmented.SelectionChanged += (sender, e) => this.Raise(() => this.AnimationChanged?.Invoke(this._animationSegmented.SelectedIndex));
 			this._filesAndLogsButton.Clicked += (sender, e) => this.Raise(() => this.FilesAndLogsClicked?.Invoke());
 			this.Bound();
 		}
@@ -96,11 +96,11 @@ namespace EveOPreview.View.Windowless.Pages
 		/// <summary>ck#1 its value changed by the user.</summary>
 		internal Action<bool> CheckForUpdatesChanged { get; set; }
 
-		/// <summary>cmb@5011d81c03 its value changed by the user.</summary>
-		internal Action<int> CaptionBarStyleChanged { get; set; }
+		/// <summary>seg@2a4f1f70eb its value changed by the user.</summary>
+		internal Action<int> CaptionBarChanged { get; set; }
 
-		/// <summary>cmb@8e02b9835e its value changed by the user.</summary>
-		internal Action<int> AnimationStyleChanged { get; set; }
+		/// <summary>seg@62afd21e88 its value changed by the user.</summary>
+		internal Action<int> AnimationChanged { get; set; }
 
 		/// <summary>Sets slot 0 of span:a72e15aafe (name).</summary>
 		internal void SetStorage(string value)
@@ -202,32 +202,32 @@ namespace EveOPreview.View.Windowless.Pages
 			set => this._checkForUpdatesCheckBox.Enabled = value;
 		}
 
-		/// <summary>The value of cmb@5011d81c03: set without raising CaptionBarStyleChanged (a drawn view's typed state).</summary>
-		internal int CaptionBarStyleValue
+		/// <summary>The value of seg@2a4f1f70eb: set without raising CaptionBarChanged (a drawn view's typed state).</summary>
+		internal int CaptionBarValue
 		{
-			get => this._captionBarStyleDropDown.SelectedIndex;
-			set => this.Quietly(() => this._captionBarStyleDropDown.SelectedIndex = value);
+			get => this._captionBarSegmented.SelectedIndex;
+			set => this.Quietly(() => this._captionBarSegmented.SelectedIndex = value);
 		}
 
-		/// <summary>Whether cmb@5011d81c03 is enabled (a drawn view's typed state).</summary>
-		internal bool CaptionBarStyleEnabled
+		/// <summary>Whether seg@2a4f1f70eb is enabled (a drawn view's typed state).</summary>
+		internal bool CaptionBarEnabled
 		{
-			get => this._captionBarStyleDropDown.Enabled;
-			set => this._captionBarStyleDropDown.Enabled = value;
+			get => this._captionBarSegmented.Enabled;
+			set => this._captionBarSegmented.Enabled = value;
 		}
 
-		/// <summary>The value of cmb@8e02b9835e: set without raising AnimationStyleChanged (a drawn view's typed state).</summary>
-		internal int AnimationStyleValue
+		/// <summary>The value of seg@62afd21e88: set without raising AnimationChanged (a drawn view's typed state).</summary>
+		internal int AnimationValue
 		{
-			get => this._animationStyleDropDown.SelectedIndex;
-			set => this.Quietly(() => this._animationStyleDropDown.SelectedIndex = value);
+			get => this._animationSegmented.SelectedIndex;
+			set => this.Quietly(() => this._animationSegmented.SelectedIndex = value);
 		}
 
-		/// <summary>Whether cmb@8e02b9835e is enabled (a drawn view's typed state).</summary>
-		internal bool AnimationStyleEnabled
+		/// <summary>Whether seg@62afd21e88 is enabled (a drawn view's typed state).</summary>
+		internal bool AnimationEnabled
 		{
-			get => this._animationStyleDropDown.Enabled;
-			set => this._animationStyleDropDown.Enabled = value;
+			get => this._animationSegmented.Enabled;
+			set => this._animationSegmented.Enabled = value;
 		}
 
 		/// <summary>Whether btn is enabled (a drawn view's typed state).</summary>

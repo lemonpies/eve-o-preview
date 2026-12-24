@@ -43,10 +43,10 @@ namespace EveOPreview.View.Windowless.Pages
 			internal const string Ck0 = "ck#0";
 			/// <summary>CheckBox in page</summary>
 			internal const string Ck1 = "ck#1";
-			/// <summary>DropDown in page</summary>
-			internal const string Cmb5011d81c03 = "cmb@5011d81c03";
-			/// <summary>DropDown in page</summary>
-			internal const string Cmb8e02b9835e = "cmb@8e02b9835e";
+			/// <summary>Segmented in page</summary>
+			internal const string Seg2a4f1f70eb = "seg@2a4f1f70eb";
+			/// <summary>Segmented in page</summary>
+			internal const string Seg62afd21e88 = "seg@62afd21e88";
 			/// <summary>Button in page</summary>
 			internal const string Btn = "btn";
 			/// <summary>Button in dialog-eve-o-preview-files-and-logs</summary>
