@@ -6613,7 +6613,6 @@
             "tokens": {
              "text": "PopupText"
             },
-            "scrolled": 2.0,
             "text": {
              "key": null,
              "src": "F{1}en{/1}na Rook",
@@ -6647,7 +6646,7 @@
               "id": "mhl#0",
               "kind": "Box",
               "layout": "leaf",
-              "box": [45.92, 110.7, 14.72, 16],
+              "box": [45.92, 108.7, 14.72, 16],
               "pw": [0, 0, 0, 0],
               "ph": [0, 0, 0, 0],
               "row": ".stx .mhl",
@@ -6823,7 +6822,6 @@
             "tokens": {
              "text": "PopupText"
             },
-            "scrolled": 2.0,
             "text": {
              "key": null,
              "src": "G{1}en{/1}eral - Discord",
@@ -6857,7 +6855,7 @@
               "id": "mhl#1",
               "kind": "Box",
               "layout": "leaf",
-              "box": [48.23, 155.7, 14.72, 16],
+              "box": [48.23, 153.7, 14.72, 16],
               "pw": [0, 0, 0, 0],
               "ph": [0, 0, 0, 0],
               "row": ".stx .mhl",
@@ -8605,7 +8603,6 @@
             "tokens": {
              "text": "PopupText"
             },
-            "scrolled": 2.0,
             "text": {
              "key": null,
              "src": "F{1}en{/1}na Rook",
@@ -8639,7 +8636,7 @@
               "id": "mhl#0",
               "kind": "Box",
               "layout": "leaf",
-              "box": [34.92, 110.7, 14.72, 16],
+              "box": [34.92, 108.7, 14.72, 16],
               "pw": [0, 0, 0, 0],
               "ph": [0, 0, 0, 0],
               "row": ".stx .mhl",
@@ -8867,7 +8864,6 @@
             "tokens": {
              "text": "PopupText"
             },
-            "scrolled": 2.0,
             "text": {
              "key": null,
              "src": "G{1}en{/1}eral - Discord",
@@ -8901,7 +8897,7 @@
               "id": "mhl#1",
               "kind": "Box",
               "layout": "leaf",
-              "box": [37.23, 155.7, 14.72, 16],
+              "box": [37.23, 153.7, 14.72, 16],
               "pw": [0, 0, 0, 0],
               "ph": [0, 0, 0, 0],
               "row": ".stx .mhl",
