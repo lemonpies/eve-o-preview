@@ -13,12 +13,12 @@ namespace EveOPreview.View
 	}
 
 	// The one shared WinForms timer for fading and pulsing status symbols across all previews, following BleedGlowPulse: it runs
-	// only while at least one overlay has an ending icon slot or a pulsing active one, and stops as soon as the last overlay leaves.
+	// only while at least one overlay has an ending icon slot or a pulsing one, and stops as soon as the last overlay leaves.
 	// Thread-static so the UI thread shares one timer across every preview, while parallel test threads each own theirs
 	internal sealed class MarkerFadeTimer
 	{
-		// About 10 repaints a second over the 4 s fade and the 1.4 s pulse (the view's 500 ms refresh is too coarse)
-		public const int TickMilliseconds = 100;
+		// About 33 repaints a second, so that the 1.4 s pulse and the fades look smooth (the view's 500 ms refresh is far too coarse)
+		public const int TickMilliseconds = 30;
 
 		[ThreadStatic]
 		private static MarkerFadeTimer _shared;
@@ -79,9 +79,13 @@ namespace EveOPreview.View
 
 	public partial class ThumbnailOverlay : IMarkerFaded
 	{
-		// how long an ended status symbol stays at full look, then fades away at its full size before leaving the row
+		// how long an ended status symbol stays as it was, then fades away at its full size before leaving the row; a pulsing one
+		// pulses through both
 		public static readonly TimeSpan MarkerLingerDuration = TimeSpan.FromSeconds(3);
 		public static readonly TimeSpan MarkerFadeDuration = TimeSpan.FromSeconds(4);
+		// The two fleet moves' own, shorter ones: with their 4 s life the symbol is gone 7 s after its line
+		public static readonly TimeSpan FleetMoveLingerDuration = TimeSpan.FromSeconds(1);
+		public static readonly TimeSpan FleetMoveFadeDuration = TimeSpan.FromSeconds(2);
 
 		private MarkerFadeTimer _fadeTimer = MarkerFadeTimer.Shared;
 
@@ -106,17 +110,32 @@ namespace EveOPreview.View
 		// Test seam: how many times the fade timer asked this overlay to repaint a fading icon (or clear a finished one)
 		internal int FadeRepaintCount { get; private set; }
 
-		// Fade progress in [0, 1] for an ending slot: 0 during the 3 s linger (and if the clock stepped back), 0..1 over the 4 s fade, 1 when gone
-		internal static double FadeOf(DateTime endedAt, DateTime now)
+		private static bool IsFleetMove(GameLogMarkerKind kind)
+		{
+			return (kind == GameLogMarkerKind.FleetWarp) || (kind == GameLogMarkerKind.FleetRegroup);
+		}
+
+		private static TimeSpan LingerOf(GameLogMarkerKind kind)
+		{
+			return ThumbnailOverlay.IsFleetMove(kind) ? ThumbnailOverlay.FleetMoveLingerDuration : ThumbnailOverlay.MarkerLingerDuration;
+		}
+
+		private static TimeSpan FadeTimeOf(GameLogMarkerKind kind)
+		{
+			return ThumbnailOverlay.IsFleetMove(kind) ? ThumbnailOverlay.FleetMoveFadeDuration : ThumbnailOverlay.MarkerFadeDuration;
+		}
+
+		// Fade progress in [0, 1] for an ending slot: 0 during its kind's linger (and if the clock stepped back), 0..1 over its fade, 1 when gone
+		internal static double FadeOf(GameLogMarkerKind kind, DateTime endedAt, DateTime now)
 		{
 			double elapsed = (now - endedAt).TotalSeconds;
-			double lingerSeconds = ThumbnailOverlay.MarkerLingerDuration.TotalSeconds;
+			double lingerSeconds = ThumbnailOverlay.LingerOf(kind).TotalSeconds;
 			if (elapsed <= lingerSeconds)
 			{
 				return 0.0;
 			}
 
-			double fadeSeconds = ThumbnailOverlay.MarkerFadeDuration.TotalSeconds;
+			double fadeSeconds = ThumbnailOverlay.FadeTimeOf(kind).TotalSeconds;
 			if (fadeSeconds <= 0.0)
 			{
 				return 1.0;
@@ -142,7 +161,7 @@ namespace EveOPreview.View
 			}
 		}
 
-		// An active (not ending) symbol pulses while the style's symbols are Pulsing; the cycle group mark never does
+		// A symbol pulses while the style's symbols are Pulsing, an ending one too until it is gone; the cycle group mark never does
 		private bool HasPulsingIconSlots
 		{
 			get
@@ -154,7 +173,7 @@ namespace EveOPreview.View
 
 				foreach (MarkerSlot slot in this._iconSlots)
 				{
-					if (!slot.IsEnding && (slot.Kind != GameLogMarkerKind.CycleGroup))
+					if (slot.Kind != GameLogMarkerKind.CycleGroup)
 					{
 						return true;
 					}
@@ -164,17 +183,25 @@ namespace EveOPreview.View
 			}
 		}
 
-		// The fade an active symbol shows now: its pulse's while the style pulses, else none (all of its look); the cycle group mark has none
+		// The pulse's part of a symbol's fade now: none (all of its look) while the style doesn't pulse; the cycle group mark has none
 		private double PulseFadeOf(GameLogMarkerKind kind, DateTime now)
 		{
 			return this._markerStyle.PulseSymbol && (kind != GameLogMarkerKind.CycleGroup) ? OverlayLayout.SymbolPulseFade(now.Ticks / TimeSpan.TicksPerMillisecond) : 0.0;
+		}
+
+		// The fade a symbol is painted with now. An ending one shows its pulse's share of its look times the share its linger and fade leave,
+		// so nothing jumps where its life ends or where its fade starts: it pulses on and sinks to nothing
+		private double SymbolFadeOf(MarkerSlot slot, DateTime now)
+		{
+			double pulse = this.PulseFadeOf(slot.Kind, now);
+			return slot.IsEnding ? 1.0 - ((1.0 - pulse) * (1.0 - ThumbnailOverlay.FadeOf(slot.Kind, slot.EndedAt, now))) : pulse;
 		}
 
 		private bool HasActivelyFadingIconSlots(DateTime now)
 		{
 			foreach (MarkerSlot slot in this._iconSlots)
 			{
-				if (slot.IsEnding && (ThumbnailOverlay.FadeOf(slot.EndedAt, now) > 0.0))
+				if (slot.IsEnding && (ThumbnailOverlay.FadeOf(slot.Kind, slot.EndedAt, now) > 0.0))
 				{
 					return true;
 				}
