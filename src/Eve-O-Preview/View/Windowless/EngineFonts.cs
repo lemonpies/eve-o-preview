@@ -47,11 +47,68 @@ namespace EveOPreview.View.Windowless
 
 	/// <summary>
 	/// The engine's fonts: each role at its px size times the window's scale, in px (never Windows' automatic scaling, README section 6), in
-	/// Microsoft Sans Serif, or Microsoft YaHei for zh-CN (README section 2). Made once per thread and kept
+	/// Segoe UI (a bold role in its Semibold face, MockupText), or Microsoft YaHei for zh-CN (README section 2). Made once per thread and kept
 	/// </summary>
 	public static class EngineFonts
 	{
-		public const string Family = "Microsoft Sans Serif";
+		/// <summary>The mock-ups' font (tokens.md "Font"): every language but Chinese.</summary>
+		public const string Family = "Segoe UI";
+
+		/// <summary>Segoe UI's own weight-600 face, the mock-ups' font-weight 600, by its GDI family name (DirectWrite names it Family at 600, WriteFace).</summary>
+		public const string SemiboldFamily = "Segoe UI Semibold";
+
+		/// <summary>
+		/// The family the engine draws in where Segoe UI is missing (Wine, README section 6 "Linux"): Tahoma, which Wine ships with a bold face of
+		/// its own; past it the generic sans serif. The layout measures at run time, so a wider stand-in grows its boxes (README section 3)
+		/// </summary>
+		public const string StandInFamily = "Tahoma";
+
+		private static readonly Lazy<(string Family, bool Semibold)> Resolved = new Lazy<(string Family, bool Semibold)>(() => EngineFonts.Resolve(EngineFonts.Installed));
+
+		/// <summary>The family the engine's fonts are made in: Family where it is installed, else StandInFamily, else the generic sans serif.</summary>
+		public static string UiFamily => EngineFonts.Resolved.Value.Family;
+
+		/// <summary>Whether a bold of the UI family draws in Segoe UI Semibold (else in the stand-in's own bold, or a synthetic one).</summary>
+		public static bool HasSemibold => EngineFonts.Resolved.Value.Semibold;
+
+		/// <summary>
+		/// The UI family and whether its bold is Segoe UI Semibold, from which families are installed (test seam: production passes Installed,
+		/// once, for UiFamily and HasSemibold; UiFamilyFallbackTests passes a system without Segoe UI)
+		/// </summary>
+		internal static (string Family, bool Semibold) Resolve(Func<string, bool> installed)
+		{
+			string family = installed(Family) ? Family : installed(StandInFamily) ? StandInFamily : FontFamily.GenericSansSerif.Name;
+			return (family, family == Family && installed(SemiboldFamily));
+		}
+
+		/// <summary>Whether a family is installed under that name (GDI+ finds it by that name, not a substitute for it).</summary>
+		internal static bool Installed(string family)
+		{
+			try
+			{
+				using (FontFamily found = new FontFamily(family))
+				{
+					return string.Equals(found.Name, family, StringComparison.OrdinalIgnoreCase);
+				}
+			}
+			catch (ArgumentException)
+			{
+				// Microsoft's note on FontFamily(string): ArgumentException when the family is not installed (Wine has no Segoe UI)
+				return false;
+			}
+		}
+
+#if !LINUX
+		/// <summary>
+		/// A face as DirectWrite names it (D2DSurface.DrawText): Segoe UI Semibold is Segoe UI at weight 600, DirectWrite having no family of
+		/// that GDI name (it would draw a fallback face); any other face is its family at 700 when bold, else 400
+		/// </summary>
+		internal static (string Family, int Weight) WriteFace(Font face)
+		{
+			return string.Equals(face.FontFamily.Name, SemiboldFamily, StringComparison.OrdinalIgnoreCase) ? (Family, Direct2D.D2D.DWRITE_FONT_WEIGHT_SEMI_BOLD)
+				: (face.FontFamily.Name, face.Bold ? Direct2D.D2D.DWRITE_FONT_WEIGHT_BOLD : Direct2D.D2D.DWRITE_FONT_WEIGHT_NORMAL);
+		}
+#endif
 
 		[ThreadStatic]
 		private static Dictionary<(FontRole, float, bool), Font> _fonts;
@@ -129,7 +186,7 @@ namespace EveOPreview.View.Windowless
 			if (!fonts.TryGetValue((role, scale, chinese), out Font font))
 			{
 				FontStyle style = EngineFonts.IsBold(role) ? FontStyle.Bold : FontStyle.Regular;
-				font = new Font(chinese ? MockupText.ChineseFamily : EngineFonts.Family, EngineFonts.SizePx(role) * scale, style, GraphicsUnit.Pixel);
+				font = new Font(chinese ? MockupText.ChineseFamily : EngineFonts.UiFamily, EngineFonts.SizePx(role) * scale, style, GraphicsUnit.Pixel);
 				fonts[(role, scale, chinese)] = font;
 			}
 
@@ -158,17 +215,13 @@ namespace EveOPreview.View.Windowless
 		public const string SymbolFamily = "Segoe UI Symbol";
 
 		/// <summary>
-		/// The family the browser draws "■": Tahoma, the third font of 00's stack ("Microsoft Sans Serif", "MS Sans Serif", Tahoma, Arial), which
-		/// has the glyph where the first two lack it (an Edge probe: 00's 8 px bold "■" of .cell-cb.on is Tahoma's; the tick trace). 03's stack
-		/// ("Microsoft Sans Serif", sans-serif) falls back to Arial: the same 4 px square, one corner pixel's shade apart
+		/// The family 00's "■" was drawn in while the mock-ups' first font (Microsoft Sans Serif) lacked it: Tahoma, the stack's third. Segoe UI
+		/// has the glyph, so the browser now draws "■" in the mock-ups' font, as GlyphFont does
 		/// </summary>
-		public const string SquareFamily = "Tahoma";
+		public const string SquareFamily = StandInFamily;
 
-		/// <summary>The black square, drawn in SquareFamily.</summary>
+		/// <summary>The black square (00's mixed-state check box), drawn in the mock-ups' font (PaintContext.Square).</summary>
 		public const string Square = "■";
-
-		[ThreadStatic]
-		private static Dictionary<(float, bool), Font> _squares;
 
 		[ThreadStatic]
 		private static Dictionary<(float, bool), Font> _symbols;
@@ -191,15 +244,22 @@ namespace EveOPreview.View.Windowless
 		private static Dictionary<(float, bool), Font> _glyphs;
 
 		/// <summary>
-		/// Whether a glyph of the glyph rule is drawn in the mock-ups' own font: Microsoft Sans Serif has Latin and the general punctuation (below
-		/// U+2100: "#", "+", "—"); for any other symbol the browser falls back: to Tahoma for 00's "■" (SquareFamily), else to Cambria Math for the
+		/// The symbols at or past U+2100 the mock-ups' font has in both its faces (the cmaps of segoeui.ttf and seguisb.ttf, Version 5.72): of
+		/// them, those the records and the translations draw ("→", "−", "■", "▲", "▼") and those Arial has (ArialSymbols, the ones the engine drew
+		/// in a fallback before). Edge draws these in Segoe UI or Segoe UI Semibold, not in a fallback font
+		/// </summary>
+		public const string SegoeUiSymbols = "℅№℗™℮⅍←↑→↓↔∂∆∏∑−∕∙√∞∟∩∫≈≠≡≤≥■□▪▫▬▲►▼◄◊○◌●◘◙◦♠♣♥♦♯";
+
+		/// <summary>
+		/// Whether a glyph of the glyph rule is drawn in the mock-ups' own font: Segoe UI has Latin and the general punctuation (below U+2100:
+		/// "#", "+", "—") and the symbols of SegoeUiSymbols ("■", "▲", "−"); for any other symbol the browser falls back: to Cambria Math for the
 		/// mathematical operators U+2200-22FF, else Segoe UI Symbol (GlyphFont; ruling (5), round 2)
 		/// </summary>
 		public static bool InMockupFont(string glyph)
 		{
 			foreach (char c in glyph)
 			{
-				if (c >= '℀')
+				if (c >= '℀' && EngineFonts.SegoeUiSymbols.IndexOf(c) < 0)
 				{
 					return false;
 				}
@@ -209,7 +269,7 @@ namespace EveOPreview.View.Windowless
 		}
 
 		/// <summary>
-		/// Whether a text run holds only symbols the mock-ups' font lacks (E2: 04's grip "⋮⋮", the hint lines' "▲", "▼" and "−"): every character
+		/// Whether a text run holds only symbols the mock-ups' font lacks (E2: 04's grip "⋮⋮", 03's "▾"): every character
 		/// a Unicode symbol at or past U+2100, so not InMockupFont, and no letter, digit, punctuation or space. The browser draws such a run in
 		/// its fallback font, as the glyph rule does
 		/// </summary>
@@ -247,15 +307,15 @@ namespace EveOPreview.View.Windowless
 			return italic ? EngineFonts.Italic(role, scale, language) : EngineFonts.Get(role, scale, language);
 		}
 
-		/// <summary>The first fallback of the mock-ups' stack ("Microsoft Sans Serif", sans-serif) in Edge.</summary>
+		/// <summary>The first fallback of the mock-ups' stack ("Segoe UI", sans-serif) in Edge.</summary>
 		public const string ArialFamily = "Arial";
 
 		/// <summary>Edge's fallback for the mathematical operators (U+2200-22FF) Arial lacks: 04's grip "⋮⋮".</summary>
 		public const string MathFamily = "Cambria Math";
 
 		/// <summary>
-		/// The symbols at or past U+2100 Arial has (its cmap, the WGL4 set): a run of these only is drawn in Arial, as Edge falls back from the
-		/// mock-ups' font (E2: "▲", "▼" and "−" measured 10.56, 10.56 and 6.23 px in Edge, Arial's widths)
+		/// The symbols at or past U+2100 Arial has (its cmap, the WGL4 set): a run of these only, where Segoe UI lacks one (box drawing, "↕", "♪"),
+		/// is drawn in Arial, as Edge falls back from the mock-ups' font (E2)
 		/// </summary>
 		public const string ArialSymbols = "℅№℗™℮⅍←↑→↓↔↕↨∂∆∏∑−∕∙√∞∟∩∫≈≠≡≤≥⌂⌐⌠⌡─│┌┐└┘├┤┬┴┼═║╒╓╔╕╖╗╘╙╚╛╜╝╞╟╠╡╢╣╤╥╦╧╨╩╪╫╬▀▄█▌▐░▒▓■□▪▫▬▲►▼◄◊○◌●◘◙◦☺☻☼♀♂♠♣♥♦♪♫♯";
 
@@ -298,22 +358,10 @@ namespace EveOPreview.View.Windowless
 		/// <summary>The font a glyph of the glyph rule is drawn in, at a px size (100 %) times a scale; kept: never disposed by the caller.</summary>
 		public static Font GlyphFont(string glyph, float sizePx, bool bold, float scale)
 		{
-			if (glyph == EngineFonts.Square)
-			{
-				Dictionary<(float, bool), Font> squares = EngineFonts._squares ??= new Dictionary<(float, bool), Font>();
-				float px = sizePx * scale;
-				if (!squares.TryGetValue((px, bold), out Font square))
-				{
-					square = new Font(EngineFonts.SquareFamily, px, bold ? FontStyle.Bold : FontStyle.Regular, GraphicsUnit.Pixel);
-					squares[(px, bold)] = square;
-				}
-
-				return square;
-			}
-
 			if (!EngineFonts.InMockupFont(glyph))
 			{
-				// past U+2100: Cambria Math for the mathematical operators (04's grips "⋮⋮"), Segoe UI Symbol for every other symbol ("▲", "✓"),
+				// past U+2100 and not in Segoe UI: Cambria Math for the mathematical operators (04's grips "⋮⋮"), Segoe UI Symbol for every other
+				// symbol ("✓", "▾"),
 				// never Arial (ruling (5), round 2). Text runs keep SymbolRunFont's Arial first
 				return glyph.All(c => c >= '\u2200' && c <= '\u22FF') ? EngineFonts.SymbolRunFont(glyph, sizePx, bold, scale) : EngineFonts.Symbol(sizePx, bold, scale);
 			}
@@ -336,7 +384,7 @@ namespace EveOPreview.View.Windowless
 			float size = sizePx * scale;
 			if (!glyphs.TryGetValue((size, bold), out Font font))
 			{
-				font = new Font(EngineFonts.Family, size, bold ? FontStyle.Bold : FontStyle.Regular, GraphicsUnit.Pixel);
+				font = new Font(EngineFonts.UiFamily, size, bold ? FontStyle.Bold : FontStyle.Regular, GraphicsUnit.Pixel);
 				glyphs[(size, bold)] = font;
 			}
 

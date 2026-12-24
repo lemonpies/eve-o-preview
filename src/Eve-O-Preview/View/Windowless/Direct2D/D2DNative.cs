@@ -220,6 +220,7 @@ namespace EveOPreview.View.Windowless.Direct2D
 
 		public const int DWRITE_MEASURING_MODE_NATURAL = 0;
 		public const int DWRITE_FONT_WEIGHT_NORMAL = 400;
+		public const int DWRITE_FONT_WEIGHT_SEMI_BOLD = 600;
 		public const int DWRITE_FONT_WEIGHT_BOLD = 700;
 		public const int DWRITE_FONT_STYLE_NORMAL = 0;
 		public const int DWRITE_FONT_STYLE_ITALIC = 2;

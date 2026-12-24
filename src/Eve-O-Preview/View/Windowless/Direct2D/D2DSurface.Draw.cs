@@ -107,13 +107,15 @@ namespace EveOPreview.View.Windowless.Direct2D
 
 		/// <summary>
 		/// One line of text by DirectWrite in a font's family, size, weight and style, its left at x and its baseline at baseline (device px), cut
-		/// with "…" where it passes maxWidth (0: never cut). ClearType, at the font's own advances (natural measuring), as MockupText lays it out
+		/// with "…" where it passes maxWidth (0: never cut). ClearType, at the font's own advances (natural measuring), as MockupText lays it out.
+		/// The font is the face MockupText draws in (MockupText.FaceOf): Segoe UI Semibold is DirectWrite's Segoe UI at 600 (EngineFonts.WriteFace)
 		/// </summary>
 		public void DrawText(string text, Font font, Color colour, float x, float baseline, float maxWidth)
 		{
 			float size = font.Unit == GraphicsUnit.Pixel ? font.Size : font.SizeInPoints * 96f / 72f;
 			bool cut = maxWidth > 0f;
-			IntPtr format = D2DFactory.TextFormat(font.FontFamily.Name, size, font.Bold, font.Italic, cut);
+			(string family, int weight) = EngineFonts.WriteFace(font);
+			IntPtr format = D2DFactory.TextFormat(family, size, weight, font.Italic, cut);
 			// The format stands its baseline a size below the line's top (D2DFactory.TextFormat)
 			D2D1_RECT_F layout = new D2D1_RECT_F { Left = x, Top = baseline - size, Right = x + (cut ? maxWidth : 100000f), Bottom = baseline + size };
 			this._methods.DrawText(this._target, text, (uint)text.Length, format, ref layout, this.Brush(colour), D2D.DRAW_TEXT_OPTIONS_NONE, D2D.DWRITE_MEASURING_MODE_NATURAL);

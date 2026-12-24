@@ -277,7 +277,9 @@ namespace EveOPreview.View.Windowless
 				FontStyle style = this._style | (selected ? FontStyle.Bold : FontStyle.Regular);
 				Font plain = context.Font(FontRole.Body);
 				// The row's font is made once per family, size and style and kept (FontPickerBody.OwnFont), not made at each paint
-				// A bold row is drawn by MockupText as every other bold text (README section 9: the browser's synthetic bold, on whole px at every scale)
+				// A bold row is drawn by MockupText as every other bold text: a Segoe UI row in Segoe UI Semibold, as every bold of the mock-ups'
+				// font; a family the browser has no bold of (Microsoft Sans Serif) in the browser's synthetic bold, on whole px at every scale; a
+				// family with a bold face of its own in that face (MockupText.FaceOf)
 				Font font = FontPickerBody.OwnFont(this.OwnFamily ? this.Text : plain.FontFamily.Name, plain.Size, style);
 				float line = context.LineBox(FontRole.Body, 1.15f);
 				float top = device.Top + ((device.Height - line) / 2f);
@@ -320,8 +322,9 @@ namespace EveOPreview.View.Windowless
 			}
 			catch (ArgumentException)
 			{
-				// Microsoft's note on FontFamily(string): ArgumentException when the family is not installed; the body font stands in
-				name = EngineFonts.Family;
+				// Microsoft's note on FontFamily(string): ArgumentException when the family is not installed; the body font stands in, in the
+				// family the engine resolved as installed (Segoe UI, or its stand-in on Wine, which has no Segoe UI)
+				name = EngineFonts.UiFamily;
 				found = new FontFamily(name);
 			}
 
@@ -336,7 +339,7 @@ namespace EveOPreview.View.Windowless
 				}
 			}
 
-			return new Font(EngineFonts.Family, Math.Max(1f, px), FontStyle.Regular, GraphicsUnit.Pixel);
+			return new Font(EngineFonts.UiFamily, Math.Max(1f, px), FontStyle.Regular, GraphicsUnit.Pixel);
 		}
 	}
 

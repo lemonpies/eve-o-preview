@@ -35,7 +35,7 @@ namespace EveOPreview.View.Windowless.Direct2D
 		private static bool _writeRefused;
 
 		[ThreadStatic]
-		private static Dictionary<(string Family, float Size, bool Bold, bool Italic, bool Ellipsis), IntPtr> _formats;
+		private static Dictionary<(string Family, float Size, int Weight, bool Italic, bool Ellipsis), IntPtr> _formats;
 
 		[ThreadStatic]
 		private static Dictionary<(LineCap Start, LineCap End, LineJoin Join, float Miter, string Dashes), IntPtr> _strokes;
@@ -83,11 +83,14 @@ namespace EveOPreview.View.Windowless.Direct2D
 		/// <summary>Whether this thread can paint with Direct2D and DirectWrite: both factories made.</summary>
 		public static bool Available => D2DFactory.Factory != IntPtr.Zero && D2DFactory.Write != IntPtr.Zero;
 
-		/// <summary>The text format of a family at a size in px (DIPs at 96 DPI), kept: one line, never wrapped, cut with "…" where asked.</summary>
-		public static IntPtr TextFormat(string family, float size, bool bold, bool italic, bool ellipsis)
+		/// <summary>
+		/// The text format of a family at a size in px (DIPs at 96 DPI) and a weight (DWRITE_FONT_WEIGHT: 400, 600 or 700, EngineFonts.WriteFace),
+		/// kept: one line, never wrapped, cut with "…" where asked
+		/// </summary>
+		public static IntPtr TextFormat(string family, float size, int weight, bool italic, bool ellipsis)
 		{
-			Dictionary<(string, float, bool, bool, bool), IntPtr> formats = D2DFactory._formats ??= new Dictionary<(string, float, bool, bool, bool), IntPtr>();
-			(string, float, bool, bool, bool) key = (family, size, bold, italic, ellipsis);
+			Dictionary<(string, float, int, bool, bool), IntPtr> formats = D2DFactory._formats ??= new Dictionary<(string, float, int, bool, bool), IntPtr>();
+			(string, float, int, bool, bool) key = (family, size, weight, italic, ellipsis);
 			if (formats.TryGetValue(key, out IntPtr format))
 			{
 				return format;
@@ -99,7 +102,7 @@ namespace EveOPreview.View.Windowless.Direct2D
 			}
 
 			IntPtr write = D2DFactory.Write;
-			ComTable.Check(ComTable.Method<WriteCreateTextFormat>(write, Slot.WriteCreateTextFormat)(write, family, IntPtr.Zero, bold ? D2D.DWRITE_FONT_WEIGHT_BOLD : D2D.DWRITE_FONT_WEIGHT_NORMAL,
+			ComTable.Check(ComTable.Method<WriteCreateTextFormat>(write, Slot.WriteCreateTextFormat)(write, family, IntPtr.Zero, weight,
 				italic ? D2D.DWRITE_FONT_STYLE_ITALIC : D2D.DWRITE_FONT_STYLE_NORMAL, D2D.DWRITE_FONT_STRETCH_NORMAL, size, Locale, out format), "CreateTextFormat");
 			try
 			{
