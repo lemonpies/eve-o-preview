@@ -130,7 +130,7 @@ namespace EveOPreview.View.Windowless
 		internal override float ClipRadius => this.Clips ? this.ClipCorner : 0f;
 
 		/// <summary>
-		/// The box is the window itself (a record's rounded root: PageFromData.Box): in a live paint of a window DWM rounds it is square, its
+		/// The box is the window itself (a record's rounded root: PageFromData.Build): in a live paint of a window DWM rounds it is square, its
 		/// corners cut by DWM alone, whose radius is its own at each scale (PaintContext.SquareWindow)
 		/// </summary>
 		internal bool IsWindowBox { get; set; }
