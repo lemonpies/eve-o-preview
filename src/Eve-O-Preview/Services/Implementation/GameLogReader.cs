@@ -112,6 +112,8 @@ namespace EveOPreview.Services.Implementation
 			public long Length;
 
 			public GameLogHeader Header;
+			// Its lines': a Gamelog's as its header tells, a Local file's as the Gamelog of the same character does (its own header is always English)
+			public GameLogLanguage Language;
 			public long HeaderLength = -1;
 			// How long the file was at the first look into it: what a shared file held then is not replayed, unless the file is new
 			public long FirstLength = -1;
@@ -373,6 +375,7 @@ namespace EveOPreview.Services.Implementation
 					string text = file.Encoding.GetString(this._bytes, file.BomLength, read - file.BomLength);
 					file.Header = GameLogHeader.Parse(text, read >= GameLogReader.MaxHeaderBytes);
 					file.HeaderLength = length;
+					file.Language = file.IsLocal ? GameLogLanguage.Unknown : file.Header.Language;
 				}
 			}
 			catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
@@ -441,6 +444,11 @@ namespace EveOPreview.Services.Implementation
 				{
 					GameLogReader.SetState(file, FileState.Old);
 				}
+			}
+
+			foreach (LogFile file in newestLocal.Values)
+			{
+				file.Language = newestGamelog.TryGetValue(file.Header.Listener, out LogFile gamelog) ? gamelog.Language : GameLogLanguage.Unknown;
 			}
 
 			foreach (LogFile file in newestGamelog.Values.Concat(newestLocal.Values))
@@ -598,7 +606,7 @@ namespace EveOPreview.Services.Implementation
 				if (GameLogReader.MayUse(file, line))
 				{
 					read.NewLines++;
-					bool known = GameLogParser.TryParse(line, out GameLogEvent result);
+					bool known = GameLogParser.TryParse(line, out GameLogEvent result, file.Language);
 					if (known || GameLogParser.HasOwnTime(line))
 					{
 						file.InHeader = false;
@@ -611,7 +619,7 @@ namespace EveOPreview.Services.Implementation
 					if (known)
 					{
 						file.Paired.Clear();
-						file.Pairing.Add(result, nowUtc, file.Paired);
+						file.Pairing.Add(this.WithEnglishSystem(file, line, result), nowUtc, file.Paired);
 						foreach (GameLogEvent paired in file.Paired)
 						{
 							file.Filter.Add(paired, nowUtc, read.Events);
@@ -647,10 +655,10 @@ namespace EveOPreview.Services.Implementation
 			GameLogEvent? latest = null;
 			this.Feed(file, count, line =>
 			{
-				if (GameLogReader.MayUse(file, line) && GameLogParser.TryParse(line, out GameLogEvent result)
+				if (GameLogReader.MayUse(file, line) && GameLogParser.TryParse(line, out GameLogEvent result, file.Language)
 					&& (result.Kind == GameLogEventKind.SystemChanged))
 				{
-					latest = result;
+					latest = this.WithEnglishSystem(file, line, result);
 				}
 			});
 			if (latest.HasValue)
@@ -662,7 +670,7 @@ namespace EveOPreview.Services.Implementation
 		// Design 1.6: of a Local file only EVE System's lines go on. Any other line ends here, and is held no longer than this call
 		private static bool MayUse(LogFile file, string line)
 		{
-			return !file.IsLocal || GameLogParser.IsLocalSystemLine(line);
+			return !file.IsLocal || GameLogParser.IsLocalSystemLine(line, file.Language);
 		}
 
 		// Decodes the bytes in the buffer and cuts whole lines. A line over the length cap is dropped up to its line end, so the

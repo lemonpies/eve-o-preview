@@ -7,10 +7,12 @@ namespace EveOPreview.Services.Implementation
 	// One line of text to one event (game-log design, sections 2 and 3). A pure function: no file, no clock, no window, no process,
 	// no state. A line that is no known event gives false and nothing else: no error, no log, no guess. The names of players,
 	// corps and ships in a line are matched and never kept, and the text of a Local line other than EVE System's is never read.
-	// The line shapes are in GameLogLayout.
+	// The line shapes are in GameLogLayout. language is what the log's header told (GameLogHeader): the English patterns come first in every
+	// log; behind them a line of an English log is done, and one in another language is compared with that language's texts
+	// (GameLogParser.Localized.cs).
 	public static partial class GameLogParser
 	{
-		public static bool TryParse(string line, out GameLogEvent result)
+		public static bool TryParse(string line, out GameLogEvent result, GameLogLanguage language = GameLogLanguage.Unknown)
 		{
 			result = default;
 			if (string.IsNullOrEmpty(line) || line.Length > GameLogLayout.MaxLineLength)
@@ -23,10 +25,10 @@ namespace EveOPreview.Services.Implementation
 				Match head = GameLogLayout.GameLogLine.Match(line);
 				if (head.Success)
 				{
-					return TryParseGameLog(head, out result);
+					return TryParseGameLog(head, language, out result);
 				}
 
-				return TryParseLocal(line, out result);
+				return TryParseLocal(line, language, out result);
 			}
 			catch (RegexMatchTimeoutException)
 			{
@@ -38,7 +40,7 @@ namespace EveOPreview.Services.Implementation
 
 		// The reader's gate for a Local file (design 1.6): only a line that passes reaches TryParse, and of any other line only the
 		// speaker was read
-		public static bool IsLocalSystemLine(string line)
+		public static bool IsLocalSystemLine(string line, GameLogLanguage language = GameLogLanguage.Unknown)
 		{
 			if (string.IsNullOrEmpty(line) || line.Length > GameLogLayout.MaxLineLength)
 			{
@@ -47,7 +49,7 @@ namespace EveOPreview.Services.Implementation
 
 			try
 			{
-				return IsSystemSpeaker(GameLogLayout.LocalLine.Match(line));
+				return IsSystemSpeaker(GameLogLayout.LocalLine.Match(line), language);
 			}
 			catch (RegexMatchTimeoutException)
 			{
@@ -109,12 +111,18 @@ namespace EveOPreview.Services.Implementation
 			}
 		}
 
-		private static bool IsSystemSpeaker(Match head)
+		private static bool IsSystemSpeaker(Match head, GameLogLanguage language)
 		{
-			return head.Success && (head.Groups["speaker"].Value.Trim() == GameLogLayout.LocalSpeaker);
+			if (!head.Success)
+			{
+				return false;
+			}
+
+			ReadOnlySpan<char> speaker = head.Groups["speaker"].ValueSpan.Trim();
+			return speaker.SequenceEqual(GameLogLayout.LocalSpeaker) || IsLocalizedSystemSpeaker(speaker, language);
 		}
 
-		private static bool TryParseGameLog(Match head, out GameLogEvent result)
+		private static bool TryParseGameLog(Match head, GameLogLanguage language, out GameLogEvent result)
 		{
 			result = default;
 			if (!TryParseTime(head.Groups["time"].Value, out DateTime time))
@@ -133,7 +141,7 @@ namespace EveOPreview.Services.Implementation
 			}
 
 			// The fleet-warp phrases come last, under any tag: a line that is already another kind keeps that kind
-			return TryByTag(head, text, time, out result) || TryFleetWarp(text, time, out result);
+			return TryByTag(head, text, time, out result) || TryFleetWarp(text, time, out result) || TryLocalized(head, time, language, out result);
 		}
 
 		private static bool TryByTag(Match head, string text, DateTime time, out GameLogEvent result)
@@ -206,11 +214,11 @@ namespace EveOPreview.Services.Implementation
 		}
 
 		// Local: the speaker is read first, and the text of any speaker but EVE System is not looked at (design 1.6)
-		private static bool TryParseLocal(string line, out GameLogEvent result)
+		private static bool TryParseLocal(string line, GameLogLanguage language, out GameLogEvent result)
 		{
 			result = default;
 			Match head = GameLogLayout.LocalLine.Match(line);
-			if (!IsSystemSpeaker(head))
+			if (!IsSystemSpeaker(head, language))
 			{
 				return false;
 			}
@@ -223,7 +231,7 @@ namespace EveOPreview.Services.Implementation
 			Match channel = GameLogLayout.LocalChannel.Match(RemoveMarkup(line.Substring(head.Length)).Trim());
 			if (!channel.Success)
 			{
-				return false;
+				return TryLocalizedChannel(head.Groups["speaker"].ValueSpan.Trim(), line.AsSpan(head.Length), time, language, out result);
 			}
 
 			result = new GameLogEvent(GameLogEventKind.SystemChanged, time, channel.Groups["system"].Value.Trim());

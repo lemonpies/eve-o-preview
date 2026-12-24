@@ -90,6 +90,7 @@ namespace EveOPreview.Services.Implementation
 		private void Forget()
 		{
 			this._files.Clear();
+			this._englishSystems.Clear();
 			this._listedOld = 0;
 			this._listedLimit = DateTime.MaxValue;
 			this.StopWatching();
