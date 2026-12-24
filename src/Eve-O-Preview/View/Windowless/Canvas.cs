@@ -19,6 +19,7 @@ namespace EveOPreview.View.Windowless
 		private readonly RootElement _root;
 		private float? _givenScale;
 		private Palette _palette;
+		private Token _background = Token.WindowBack;
 		private string _language = EngineFonts.CurrentLanguage;
 		private Element _hovered;
 		private Element _pressed;
@@ -44,15 +45,33 @@ namespace EveOPreview.View.Windowless
 		public Element Root => this._root;
 
 		/// <summary>The token the canvas's background is filled with.</summary>
-		public Token Background { get; set; } = Token.WindowBack;
+		public Token Background
+		{
+			get => this._background;
+			set
+			{
+				this._background = value;
+				this.EdgeColourChanged?.Invoke(this, EventArgs.Empty);
+			}
+		}
 
 		/// <summary>
 		/// The window's corner radius in logical px (tokens.md "window 8"), 0 for square. Above 0, after the elements the canvas paints all
 		/// outside the window's rounded inside (the 1 px border and the corners beyond it) in the background colour, so the bands that fill to
 		/// the edge are cut round as the mock-up's window cuts them (its border-radius with overflow hidden). DWM rounds the window itself on
-		/// Windows 11 (DialogWindow.OnHandleCreated); elsewhere the window stays square and only its inside is round
+		/// Windows 11 (SystemRoundsCorners); elsewhere the window stays square and only its inside is round
 		/// </summary>
 		public float WindowRadius { get; set; }
+
+		/// <summary>
+		/// Whether DWM rounds the canvas's window (Windows 11): its host sets it when DWM took DWMWCP_ROUND, and has DWM draw the window's
+		/// border in the canvas's background colour. The window's live paint then leaves the rounded edge to DWM, whose radius is its own at
+		/// each scale: the engine's edge under it showed as a dark crescent at 150 %. A picture (PaintCanvas) still draws the edge
+		/// </summary>
+		public bool SystemRoundsCorners { get; set; }
+
+		/// <summary>The window's border colour may have changed (the palette, or Background): the host gives it to DWM again.</summary>
+		internal event EventHandler EdgeColourChanged;
 
 		/// <summary>Whether a press on the background (an element that moves the window) and a drag move the borderless window (README section 6).</summary>
 		public bool MovesWindow { get; set; }
@@ -67,6 +86,7 @@ namespace EveOPreview.View.Windowless
 				this.DropDragScene();
 				this.Invalidate();
 				this.SyncTooltip();
+				this.EdgeColourChanged?.Invoke(this, EventArgs.Empty);
 			}
 		}
 
@@ -210,6 +230,7 @@ namespace EveOPreview.View.Windowless
 			{
 				this.DropDragScene();
 				this.Invalidate();
+				this.EdgeColourChanged?.Invoke(this, EventArgs.Empty);
 			}
 		}
 
@@ -237,51 +258,27 @@ namespace EveOPreview.View.Windowless
 			base.Dispose(disposing);
 		}
 
-		protected override void OnPaintBackground(PaintEventArgs pevent)
-		{
-			// OnPaint paints the whole canvas
-		}
-
-		protected override void OnPaint(PaintEventArgs e)
-		{
-			// A window's WM_PAINT on the GPU where it can (Canvas.Direct2D.cs), else by GDI+
-			if (!this.PaintOnGpu(e))
-			{
-				this.PaintCanvas(e.Graphics, e.ClipRectangle);
-			}
-		}
-
 		/// <summary>
 		/// The canvas's paint path, which WM_PAINT runs and a picture or a test runs the same way: the background, then every shown element in
 		/// reading order, then the keyboard focus's mark over them, then where a drag would drop and the dragged row lifted at the pointer, then the rounded window edge (<see cref="WindowRadius"/>); a cut name's tooltip is a window of its own, kept in step here
 		/// </summary>
 		public void PaintCanvas(Graphics graphics, Rectangle clip)
 		{
+			this.PaintCanvas(graphics, clip, false);
+		}
+
+		// live: the window's own paint (OnPaint), which leaves the rounded edge to DWM where DWM rounds the window (SystemRoundsCorners)
+		internal void PaintCanvas(Graphics graphics, Rectangle clip, bool live)
+		{
 			// A due layout first (M1): a paint shows the elements where they stand now
 			this.FlushLayout();
 			// A row's drag moving repaints from the window painted once under it (Canvas.Drag.cs)
-			if (this.PaintDragFromScene(graphics, clip))
+			if (this.PaintDragFromScene(graphics, clip, live))
 			{
 				return;
 			}
 
-			this.PaintPass(new PaintContext(graphics, this.EngineScale, this.Palette, this._language), clip);
-		}
-
-		// The paint pass on a GDI+ Graphics (PaintCanvas) or a window's Direct2D surface (Canvas.Direct2D.cs): the background, the elements,
-		// the focus's mark, the drop place and the lifted row, the rounded edge
-		private void PaintPass(PaintContext context, Rectangle clip)
-		{
-			Rectangle whole = new Rectangle(Point.Empty, this.ClientSize);
-			context.FillDevice(whole, this.Background);
-			this.PaintInFlowThenPositioned(context, Rectangle.Inflate(clip, 1, 1));
-			this.PaintFocus(context);
-			this.PaintDrop(context);
-			this.PaintFloat(context);
-			if (this.WindowRadius > 0f)
-			{
-				context.WindowEdge(whole, this.WindowRadius, this.Background);
-			}
+			this.PaintPass(new PaintContext(graphics, this.EngineScale, this.Palette, this._language), clip, live);
 		}
 
 		// An element, then its children in order; a list's rows inside its border only

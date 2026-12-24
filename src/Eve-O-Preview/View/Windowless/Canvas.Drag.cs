@@ -121,7 +121,7 @@ namespace EveOPreview.View.Windowless
 		/// scaled, turned or moved by part of a px (a picture), and PaintCanvas paints as always. A paint moved by whole px is the window's own:
 		/// its double buffer for a part repaint (Invalidate of the drag's area) is that part's size, moved by the part's place
 		/// </summary>
-		private bool PaintDragFromScene(Graphics graphics, Rectangle clip)
+		private bool PaintDragFromScene(Graphics graphics, Rectangle clip, bool live)
 		{
 			Size size = this.ClientSize;
 			if (!this.PaintsDragFromScene || this.DraggedRow == null || !this.OnScreen || this._layoutDue || size.Width <= 0 || size.Height <= 0)
@@ -169,7 +169,7 @@ namespace EveOPreview.View.Windowless
 			PaintContext context = new PaintContext(graphics, this.EngineScale, this.Palette, this._language);
 			this.PaintDrop(context);
 			this.PaintFloat(context);
-			if (this.WindowRadius > 0f)
+			if (this.DrawsEdge(live))
 			{
 				context.WindowEdge(whole, this.WindowRadius, this.Background);
 			}

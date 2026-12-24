@@ -284,6 +284,7 @@ namespace EveOPreview.View.Windowless.Direct2D
 				this.CreateSolidColorBrush = ComTable.Method<TargetCreateSolidColorBrush>(target, Slot.TargetCreateSolidColorBrush);
 				this.CreateLayer = ComTable.Method<TargetCreateLayer>(target, Slot.TargetCreateLayer);
 				this.FillRectangle = ComTable.Method<TargetFillRectangle>(target, Slot.TargetFillRectangle);
+				this.DrawRoundedRectangle = ComTable.Method<TargetDrawRoundedRectangle>(target, Slot.TargetDrawRoundedRectangle);
 				this.FillRoundedRectangle = ComTable.Method<TargetFillRoundedRectangle>(target, Slot.TargetFillRoundedRectangle);
 				this.FillEllipse = ComTable.Method<TargetFillEllipse>(target, Slot.TargetFillEllipse);
 				this.DrawGeometry = ComTable.Method<TargetDrawGeometry>(target, Slot.TargetDrawGeometry);
@@ -308,6 +309,8 @@ namespace EveOPreview.View.Windowless.Direct2D
 			public TargetCreateLayer CreateLayer { get; }
 
 			public TargetFillRectangle FillRectangle { get; }
+
+			public TargetDrawRoundedRectangle DrawRoundedRectangle { get; }
 
 			public TargetFillRoundedRectangle FillRoundedRectangle { get; }
 
