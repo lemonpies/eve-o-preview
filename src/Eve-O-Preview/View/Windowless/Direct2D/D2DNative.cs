@@ -179,6 +179,20 @@ namespace EveOPreview.View.Windowless.Direct2D
 		public uint DelimiterCount;
 	}
 
+	[StructLayout(LayoutKind.Sequential)]
+	internal struct DWRITE_FONT_FEATURE
+	{
+		public uint Tag;
+		public uint Parameter;
+	}
+
+	[StructLayout(LayoutKind.Sequential)]
+	internal struct DWRITE_TEXT_RANGE
+	{
+		public uint Start;
+		public uint Length;
+	}
+
 	// The enumerations' values the canvas uses (d2d1.h, dcommon.h, dxgiformat.h, dwrite.h)
 	internal static class D2D
 	{
@@ -218,7 +232,6 @@ namespace EveOPreview.View.Windowless.Direct2D
 		// D2DERR_RECREATE_TARGET: the device was lost (a driver reset, a remote session, a display change); the target is made again
 		public const int RECREATE_TARGET = unchecked((int)0x8899000C);
 
-		public const int DWRITE_MEASURING_MODE_NATURAL = 0;
 		public const int DWRITE_FONT_WEIGHT_NORMAL = 400;
 		public const int DWRITE_FONT_WEIGHT_SEMI_BOLD = 600;
 		public const int DWRITE_FONT_WEIGHT_BOLD = 700;
@@ -228,6 +241,9 @@ namespace EveOPreview.View.Windowless.Direct2D
 		public const int DWRITE_WORD_WRAPPING_NO_WRAP = 1;
 		public const int DWRITE_TRIMMING_GRANULARITY_CHARACTER = 1;
 		public const int DWRITE_LINE_SPACING_METHOD_UNIFORM = 1;
+
+		// DWRITE_FONT_FEATURE_TAG_KERNING: DWRITE_MAKE_OPENTYPE_TAG('k', 'e', 'r', 'n'), the first letter in the lowest byte
+		public const uint DWRITE_FONT_FEATURE_TAG_KERNING = 0x6E72656B;
 	}
 
 	// The COM table slots called, each as d2d1.h and dwrite.h declare the interface's methods in order (IUnknown 0 to 2; ID2D1Resource 3,
@@ -263,7 +279,7 @@ namespace EveOPreview.View.Windowless.Direct2D
 		public const int TargetDrawGeometry = 22;
 		public const int TargetFillGeometry = 23;
 		public const int TargetDrawBitmap = 26;
-		public const int TargetDrawText = 27;
+		public const int TargetDrawTextLayout = 28;
 		public const int TargetSetTransform = 30;
 		public const int TargetSetAntialiasMode = 32;
 		public const int TargetSetTextAntialiasMode = 34;
@@ -300,6 +316,8 @@ namespace EveOPreview.View.Windowless.Direct2D
 		// 19 CreateGdiCompatibleTextLayout, 20 CreateEllipsisTrimmingSign, 21 CreateTextAnalyzer, 22 CreateNumberSubstitution,
 		// 23 CreateGlyphRunAnalysis
 		public const int WriteCreateTextFormat = 15;
+		public const int WriteCreateTypography = 16;
+		public const int WriteCreateTextLayout = 18;
 		public const int WriteCreateEllipsisTrimmingSign = 20;
 
 		// IDWriteTextFormat (after IUnknown): 3 SetTextAlignment, 4 SetParagraphAlignment, 5 SetWordWrapping, 6 SetReadingDirection,
@@ -307,10 +325,18 @@ namespace EveOPreview.View.Windowless.Direct2D
 		public const int FormatSetWordWrapping = 5;
 		public const int FormatSetTrimming = 9;
 		public const int FormatSetLineSpacing = 10;
+
+		// IDWriteTypography (after IUnknown): 3 AddFontFeature, 4 GetFontFeatureCount, 5 GetFontFeature
+		public const int TypographyAddFontFeature = 3;
+
+		// IDWriteTextLayout (after IDWriteTextFormat's 3 to 27): 28 SetMaxWidth, 29 SetMaxHeight, 30 SetFontCollection, 31 SetFontFamilyName,
+		// 32 SetFontWeight, 33 SetFontStyle, 34 SetFontStretch, 35 SetFontSize, 36 SetUnderline, 37 SetStrikethrough, 38 SetDrawingEffect,
+		// 39 SetInlineObject, 40 SetTypography, 41 SetLocaleName, then the getters
+		public const int LayoutSetTypography = 40;
 	}
 
 	// The methods' signatures (stdcall: x64 has one convention). A structure the header passes by pointer is a ref; one passed by value is
-	// 8 bytes (D2D1_POINT_2F, D2D1_SIZE_U), which x64 passes in a register as the managed side does
+	// 8 bytes (D2D1_POINT_2F, D2D1_SIZE_U, DWRITE_FONT_FEATURE, DWRITE_TEXT_RANGE), which x64 passes in a register as the managed side does
 
 	[UnmanagedFunctionPointer(CallingConvention.StdCall)]
 	internal delegate void ComVoid(IntPtr self);
@@ -366,8 +392,8 @@ namespace EveOPreview.View.Windowless.Direct2D
 	[UnmanagedFunctionPointer(CallingConvention.StdCall)]
 	internal delegate void TargetDrawBitmap(IntPtr self, IntPtr bitmap, ref D2D1_RECT_F destination, float opacity, int interpolation, ref D2D1_RECT_F source);
 
-	[UnmanagedFunctionPointer(CallingConvention.StdCall, CharSet = CharSet.Unicode)]
-	internal delegate void TargetDrawText(IntPtr self, [MarshalAs(UnmanagedType.LPWStr)] string text, uint length, IntPtr format, ref D2D1_RECT_F layout, IntPtr brush, int options, int measuring);
+	[UnmanagedFunctionPointer(CallingConvention.StdCall)]
+	internal delegate void TargetDrawTextLayout(IntPtr self, D2D1_POINT_2F origin, IntPtr layout, IntPtr brush, int options);
 
 	[UnmanagedFunctionPointer(CallingConvention.StdCall)]
 	internal delegate void TargetSetTransform(IntPtr self, ref D2D1_MATRIX_3X2_F transform);
@@ -400,8 +426,17 @@ namespace EveOPreview.View.Windowless.Direct2D
 	internal delegate int WriteCreateTextFormat(IntPtr self, [MarshalAs(UnmanagedType.LPWStr)] string family, IntPtr collection, int weight, int style, int stretch, float size,
 		[MarshalAs(UnmanagedType.LPWStr)] string locale, out IntPtr format);
 
+	[UnmanagedFunctionPointer(CallingConvention.StdCall, CharSet = CharSet.Unicode)]
+	internal delegate int WriteCreateTextLayout(IntPtr self, [MarshalAs(UnmanagedType.LPWStr)] string text, uint length, IntPtr format, float maxWidth, float maxHeight, out IntPtr layout);
+
 	[UnmanagedFunctionPointer(CallingConvention.StdCall)]
 	internal delegate int WriteCreateEllipsisTrimmingSign(IntPtr self, IntPtr format, out IntPtr sign);
+
+	[UnmanagedFunctionPointer(CallingConvention.StdCall)]
+	internal delegate int TypographyAddFontFeature(IntPtr self, DWRITE_FONT_FEATURE feature);
+
+	[UnmanagedFunctionPointer(CallingConvention.StdCall)]
+	internal delegate int LayoutSetTypography(IntPtr self, IntPtr typography, DWRITE_TEXT_RANGE range);
 
 	[UnmanagedFunctionPointer(CallingConvention.StdCall)]
 	internal delegate int FormatSetTrimming(IntPtr self, ref DWRITE_TRIMMING trimming, IntPtr sign);
