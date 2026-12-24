@@ -225,8 +225,8 @@ namespace EveOPreview.View
 		}
 
 		// WinForms paints the picture box through one shared buffer, reused only up to its MaximumBuffer (225 x 96): a larger paint makes and
-		// frees a buffer of its own each time, ten times a second for a pulsing preview. Raised to the preview's size, never past the largest
-		// preview's (a zoomed one is not kept)
+		// frees a buffer of its own each time, every 30 ms (about 33 times a second) for a pulsing preview. Raised to the preview's size,
+		// never past the largest preview's (a zoomed one is not kept)
 		protected override void OnSizeChanged(EventArgs e)
 		{
 			base.OnSizeChanged(e);

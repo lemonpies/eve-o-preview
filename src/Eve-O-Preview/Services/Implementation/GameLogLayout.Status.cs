@@ -93,10 +93,11 @@ namespace EveOPreview.Services.Implementation
 		public const int WarpDisruptionLifeSeconds = 25;
 		public const int DidntWarpLifeSeconds = 8;
 		public const int EnergyLifeSeconds = 12;
-		// the ECM jam an urgent status's 20 s, the two fleet moves an information status's 8 s
+		// the ECM jam an urgent status's 20 s. The two fleet moves are short news: 4 s, and with their own short linger and fade
+		// (ThumbnailOverlay.FleetMoveLingerDuration, FleetMoveFadeDuration) their symbol is gone after 7 s
 		public const int EcmJammedLifeSeconds = 20;
-		public const int FleetWarpLifeSeconds = 8;
-		public const int FleetRegroupLifeSeconds = 8;
+		public const int FleetWarpLifeSeconds = 4;
+		public const int FleetRegroupLifeSeconds = 4;
 
 		// The colour bleed's colours as 0xRRGGBB (design 3.2); provisional until the mockup of step 6. Red is Under fire's alone.
 		public const int WarpScrambleRgb = 0x2447B8;

@@ -40,7 +40,7 @@ namespace EveOPreview.View
 
 		public PartPlace Place { get; }
 		public int SizePercent { get; }
-		// Whether an active status symbol pulses (GameLogStatusSymbolPulse): it dims and returns at its full size while its status lasts
+		// Whether a status symbol pulses (GameLogStatusSymbolPulse): it dims and returns at its full size until it has faded away
 		public bool PulseSymbol { get; }
 		// The most symbols the row shows, the most urgent first: held to the setting's range, the struct's default one as many as there are statuses
 		public int MaxSymbols => (this._maxSymbols < ThumbnailLimits.GameLogMaxSymbolsMin) ? ThumbnailLimits.GameLogMaxSymbolsMax
@@ -104,7 +104,7 @@ namespace EveOPreview.View
 			public bool IsEnding { get; }
 			public DateTime EndedAt { get; }
 
-			public DateTime RemoveAt => this.EndedAt + ThumbnailOverlay.MarkerLingerDuration + ThumbnailOverlay.MarkerFadeDuration;
+			public DateTime RemoveAt => this.EndedAt + ThumbnailOverlay.LingerOf(this.Kind) + ThumbnailOverlay.FadeTimeOf(this.Kind);
 
 			public MarkerSlot AsEnding(DateTime endedAt)
 			{
@@ -150,7 +150,7 @@ namespace EveOPreview.View
 		}
 
 		// The hub's list, most urgent first. A marker with no time left is not shown; an icon-row symbol that leaves the list
-		// enters the ending state (3 s linger, 4 s fade) at its current row position while bleed-only markers end at once.
+		// enters the ending state (its kind's linger, then its fade) at its current row position while bleed-only markers end at once.
 		// The call paints again only when the list changed (a kind came, ended, went, a timer was restarted, or the style differs)
 		public void SetMarkers(IReadOnlyList<GameLogMarker> markers, MarkerStyle style)
 		{
@@ -209,8 +209,7 @@ namespace EveOPreview.View
 				}
 
 				// A fleet warp a bubble held never took off: beside Failed warp its marker goes at once
-				if (((previous.Kind == GameLogMarkerKind.FleetWarp) || (previous.Kind == GameLogMarkerKind.FleetRegroup))
-					&& incomingKinds.Contains(GameLogMarkerKind.DidntWarp))
+				if (ThumbnailOverlay.IsFleetMove(previous.Kind) && incomingKinds.Contains(GameLogMarkerKind.DidntWarp))
 				{
 					continue;
 				}
@@ -481,7 +480,7 @@ namespace EveOPreview.View
 			for (int i = 0; i < row.Icons.Count; i++)
 			{
 				MarkerSlot slot = slots[i];
-				double fade = slot.IsEnding ? ThumbnailOverlay.FadeOf(slot.EndedAt, now) : this.PulseFadeOf(slot.Kind, now);
+				double fade = this.SymbolFadeOf(slot, now);
 				if (row.AsDots)
 				{
 					MarkerIcon.DrawDot(e.Graphics, row.Icons[i], this._markerStyle.Looks.SymbolColour(slot.Kind), fade, fadeTarget);
