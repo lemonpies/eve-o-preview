@@ -2,7 +2,7 @@
  "format": 1,
  "page": "03-characters-saved-preview-positions-empty",
  "source": "03-characters-saved-preview-positions-empty.html",
- "sha256": "7a205318c92f9fd90ec062ca7783a6cfa4b0687f81334d9163b9b80e521abdfb",
+ "sha256": "c5c24da9bb1f745beda6ece1ac661b1010193bef06f414c5cb8b59a462f78d00",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -454,8 +454,8 @@
         ]
        },
        {
-        "name": "hint.mut:b1db01b0e6",
-        "id": "hint.mut:b1db01b0e6",
+        "name": "hint.mut:534c37ae75",
+        "id": "hint.mut:534c37ae75",
         "kind": "Label",
         "layout": "text",
         "box": [11, 88, 432, 13.33],
@@ -466,16 +466,16 @@
          "text": "Placeholder"
         },
         "text": {
-         "key": "b1db01b0e6",
-         "src": "Saved preview positions are unique to each character and are not copied by Copy settings.",
-         "en": "Saved preview positions are unique to each character and are not copied by Copy settings.",
+         "key": "534c37ae75",
+         "src": "Not copied by Copy settings.",
+         "en": "Not copied by Copy settings.",
          "sample": false,
          "role": "Small",
          "lineHeight": 13.34,
          "lines": [
-          [11, 87, 436.78, 102]
+          [11, 87, 147.27, 102]
          ],
-         "maxContent": 425.78,
+         "maxContent": 136.27,
          "ellipsis": false,
          "whiteSpace": "normal",
          "align": "start",
@@ -487,7 +487,7 @@
           "weight": 400,
           "family": "Segoe UI"
          },
-         "locale": "Windowless.t.b1db01b0e6",
+         "locale": "Windowless.t.534c37ae75",
          "anchor": "left"
         },
         "growth": "down"

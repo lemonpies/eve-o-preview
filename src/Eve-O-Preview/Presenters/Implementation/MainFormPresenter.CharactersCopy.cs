@@ -6,11 +6,15 @@ using EveOPreview.Configuration.Implementation;
 namespace EveOPreview.Presenters
 {
 	// The More settings window's Copy settings and Paste settings: the row's own entries of every setting Reset all to defaults takes (the
-	// window's settings but its saved preview positions) are held in memory as they were when copied, and Paste settings writes them over
-	// another row's, saved and shown on the previews as Reset all is. CPU Affinity and Custom Marker Settings, which an application's window
-	// greys, go only from a character to a character; an application's window takes and gives Preview Mode and Custom Preview Settings alone
+	// window's settings but its saved preview positions) and its label's text, which Reset all keeps, are held in memory as they were when
+	// copied, and Paste settings writes them over another row's, saved and shown on the previews as Reset all is. CPU Affinity and Custom
+	// Marker Settings, which an application's window greys, go only from a character to a character; an application's window takes and gives
+	// Preview Mode, Custom Preview Settings and the label alone
 	public partial class MainFormPresenter
 	{
+		// The label's text (the Characters page's Label column), which a character and an application both have
+		private static readonly string[] LabelSettings = { "PerClientLabels" };
+
 		private ClientSettingsCopy _copiedCharacterSettings;
 
 		private void InitCharacterCopy()
@@ -22,7 +26,7 @@ namespace EveOPreview.Presenters
 		// The settings a row's window holds and a copy takes or gives
 		private static IEnumerable<string> CopiedSettings(string title)
 		{
-			IEnumerable<string> shared = MainFormPresenter.PreviewModeSettings.Concat(MainFormPresenter.CustomPreviewSettings);
+			IEnumerable<string> shared = MainFormPresenter.PreviewModeSettings.Concat(MainFormPresenter.CustomPreviewSettings).Concat(MainFormPresenter.LabelSettings);
 			return KnownCharacters.KindOf(title) == KnownCharacterKind.OtherProgram
 				? shared
 				: shared.Concat(MainFormPresenter.CoreSettings).Concat(MainFormPresenter.MarkerSettings);
