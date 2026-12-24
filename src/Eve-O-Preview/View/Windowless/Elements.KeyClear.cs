@@ -12,8 +12,7 @@ namespace EveOPreview.View.Windowless
 	/// </summary>
 	public sealed class KeyClearElement : Element
 	{
-		// The glyph's box (.kx: the × at 12 px with line-height 1) and its radius
-		public const float GlyphBoxHeight = 12f;
+		// The radius of the glyph's box (.kx)
 		public const float GlyphBoxRadius = 3f;
 
 		private readonly KeyBoxElement _box;
@@ -50,17 +49,8 @@ namespace EveOPreview.View.Windowless
 
 		public override AccessibleRole Role => AccessibleRole.PushButton;
 
-		/// <summary>The glyph's box, centred on the glyph (.kx: the glyph's width, 12 px high).</summary>
-		public RectangleF GlyphBox
-		{
-			get
-			{
-				RectangleF glyph = this._box.ClearBounds;
-				float width = KeyBoxElement.ClearHoverWidth - (2f * KeyBoxElement.ClearHoverPadding) - 2f;
-				PointF middle = new PointF(glyph.Left + (glyph.Width / 2f), glyph.Top + (glyph.Height / 2f));
-				return new RectangleF(middle.X - (width / 2f), middle.Y - (GlyphBoxHeight / 2f), width, GlyphBoxHeight);
-			}
-		}
+		/// <summary>The glyph's line box (.kx: as wide as the glyph's advance, its line high).</summary>
+		public RectangleF GlyphBox => this._box.ClearLine;
 
 		internal override (RectangleF Bounds, float Radius)? FocusTarget => (this.GlyphBox, GlyphBoxRadius);
 
@@ -98,9 +88,8 @@ namespace EveOPreview.View.Windowless
 			RectangleF clear = this._box.ClearBounds;
 			if (look != null)
 			{
-				// .kx.hov / .kx.prs: the glyph's box with 3 px at the sides and a 1 px border, 15.02 x 14, radius 3, centred on the glyph
-				PointF middle = new PointF(clear.Left + (clear.Width / 2f), clear.Top + (clear.Height / 2f));
-				context.Box(new RectangleF(middle.X - (KeyBoxElement.ClearHoverWidth / 2f), middle.Y - (KeyBoxElement.ClearHoverHeight / 2f), KeyBoxElement.ClearHoverWidth, KeyBoxElement.ClearHoverHeight), KeyBoxElement.ClearHoverRadius, look.Fill, look.Border);
+				// .kx.hov / .kx.prs: the glyph's box with 3 px at the sides and a 1 px border round it, radius 3
+				context.Box(RectangleF.Inflate(this.GlyphBox, KeyBoxElement.ClearHoverPadding + KeyBoxElement.ClearHoverBorder, KeyBoxElement.ClearHoverBorder), KeyBoxElement.ClearHoverRadius, look.Fill, look.Border);
 				glyph = look.Text ?? glyph;
 			}
 
@@ -117,7 +106,7 @@ namespace EveOPreview.View.Windowless
 			StateLook look = slot.HasValue ? Palette.Look(ElementKind.KeyBox, "CellClear", slot.Value) : null;
 			if (look != null)
 			{
-				context.Box(RectangleF.Inflate(clear, CellHoverPadding, 0f), CellHoverRadius, look.Fill, null);
+				context.Box(RectangleF.Inflate(this.GlyphBox, CellHoverPadding, 0f), CellHoverRadius, look.Fill, null);
 				glyph = look.Text ?? glyph;
 			}
 

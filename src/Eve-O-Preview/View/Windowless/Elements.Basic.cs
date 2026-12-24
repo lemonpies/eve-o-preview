@@ -298,7 +298,7 @@ namespace EveOPreview.View.Windowless
 	/// bounds, or wrapped from its top. A mock-up text is never cut (README section 2: the layout makes room); user data (a profile, character
 	/// or group name, a path) is cut with "…" at its right edge, and only while it is cut its full text shows on hover (the one tooltip allowed)
 	/// </summary>
-	public class LabelElement : Element
+	public partial class LabelElement : Element
 	{
 		public LabelElement(string name, string text, FontRole font, Token color)
 			: base(name)
@@ -775,31 +775,30 @@ namespace EveOPreview.View.Windowless
 		public float HaloBlur { get; set; }
 
 		/// <summary>
-		/// Whether the icon is a drawn glyph painted at the glyph's own size, centred in its bounds (GlyphBox): a text label whose one symbol
-		/// the icon table names (02's "×" between a width and a height, a span drawn in the text's line box), not an icon box it fills
+		/// Whether the icon is a drawn glyph painted at the glyph's own size, where its line stands it in its bounds (GlyphBox): a text label
+		/// whose one symbol the icon table names (02's "×" between a width and a height, a span drawn in the text's line box), not an icon box
+		/// it fills
 		/// </summary>
 		public bool AtGlyphSize { get; set; }
 
 		public override AccessibleRole Role => AccessibleRole.Graphic;
 
 		/// <summary>
-		/// A drawn glyph icon's box centred in bounds at the glyph's own size (IconRegistry: "×" 6 x 5, "−" 6 x 1, "▼" 6 x 5.3); null for a
-		/// vector icon
+		/// A drawn glyph icon's ink box in a label's bounds (DrawnGlyph.Ink); null for a vector icon. Bounds that are the glyph's own line box (as
+		/// wide as its advance: 02's and 03's "×" spans) give its size and its line; in a larger box (03's place table's cell) the body text's
+		/// line stands in the middle
 		/// </summary>
 		internal static RectangleF? GlyphBox(IconName icon, RectangleF bounds)
 		{
-			float? height = icon == IconName.Cross ? IconRegistry.CrossHeight
-				: icon == IconName.Minimize ? 1f
-				: icon == IconName.DropArrow ? IconRegistry.DropArrowHeight
-				: (float?)null;
-			if (height is not float tall)
-			{
-				return null;
-			}
-
-			float wide = IconRegistry.CrossWidth;
-			return new RectangleF(bounds.Left + ((bounds.Width - wide) / 2f), bounds.Top + ((bounds.Height - tall) / 2f), wide, tall);
+			float px = DrawnGlyph.PxOf(icon, bounds.Width);
+			return bounds.Height >= 0.9f * px && bounds.Height <= 1.5f * px
+				? DrawnGlyph.Ink(icon, px, bounds)
+				: DrawnGlyph.Ink(icon, BodyPx, DrawnGlyph.LineIn(bounds, BodyPx * BodyLine));
 		}
+
+		// The mock-ups' body text: 11.67 px at line height 1.15
+		private const float BodyPx = 11.67f;
+		private const float BodyLine = 1.15f;
 
 		public override void Paint(PaintContext context)
 		{

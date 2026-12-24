@@ -619,10 +619,10 @@ namespace EveOPreview.View.Windowless
 		public const float ColourSquare = 11f;
 		public const float ColourRadius = 2f;
 		public const float ColourGap = 5f;
-		// The "▼": its ink 6 wide and 5.3 high, its right edge 1 px inside the 6 px right padding, 1 px above the middle (R4)
-		public const float ArrowPaddingRight = 6f;
-		public const float ArrowInset = 1f;
-		public const float ArrowDrop = -1f;
+		// The "▼"'s line box where no record lays it: the 8 px glyph's, inside the 1 px border and the 6 px right padding
+		private const float ArrowInset = 7f;
+		private const float ArrowBoxWidth = 6.89f;
+		private const float ArrowBoxHeight = 9.19f;
 
 		private readonly List<DropDownItem> _items = new List<DropDownItem>();
 		private int _selected = -1;
@@ -639,15 +639,6 @@ namespace EveOPreview.View.Windowless
 		/// </summary>
 		public Token? ArrowInk { get; set; }
 
-		/// <summary>
-		/// The height of the "▼"'s box the centred arrow is drawn for: the 8 px glyph's (01's, 05's and 06's .ca, 7.92 x 9.19). A record that draws
-		/// its "▼" in a smaller box (02's 7.5 px .ca, 7.44 x 8.63) draws its glyph at the box's top, the box's width wide (ArrowFillsPlace)
-		/// </summary>
-		public const float CentredArrowBoxHeight = 9.19f;
-
-		/// <summary>Whether the arrow takes its drawn box's place and width (its top, its width; the glyph's own proportions), not centred in it.</summary>
-		public bool ArrowFillsPlace { get; set; }
-
 		/// <summary>The small "▾" (03's .cmb .ca, 8 px, 03:181): it inks 4 x 3 px, centred in its drawn box.</summary>
 		public const float SmallArrowWidth = 4f;
 
@@ -657,14 +648,12 @@ namespace EveOPreview.View.Windowless
 		public bool SmallArrow { get; set; }
 
 		/// <summary>
-		/// The arrow's box in the place the mock-up's "▼" stands in: the glyph at its own size in the middle of it, or at the place's top as
-		/// wide as it (fills)
+		/// The arrow's ink box in the line box the mock-up's "▼" stands in, whose width is the glyph's advance and gives its size (01's, 05's and
+		/// 06's 8 px .ca, 02's 7.5 px one, a move button's 8.5 and 9 px)
 		/// </summary>
-		internal static RectangleF ArrowBox(RectangleF place, bool fills)
+		internal static RectangleF ArrowBox(RectangleF place)
 		{
-			return fills
-				? new RectangleF(place.Left, place.Top, place.Width, place.Width * IconRegistry.DropArrowHeight / IconRegistry.CrossWidth)
-				: new RectangleF(place.Left + ((place.Width - IconRegistry.CrossWidth) / 2f), place.Top + ((place.Height - IconRegistry.DropArrowHeight) / 2f), IconRegistry.CrossWidth, IconRegistry.DropArrowHeight);
+			return DrawnGlyph.Ink(IconName.DropArrow, DrawnGlyph.PxOf(IconName.DropArrow, place.Width), place).Value;
 		}
 
 		/// <summary>Disabled, its record's fill, border, .cv text and .ca "▼" where drawn (PageFromData.TakeDisabledLook), else 00's .cmb.dis.</summary>
@@ -962,7 +951,7 @@ namespace EveOPreview.View.Windowless
 				{
 					RectangleF arrowBox = this.SmallArrow
 						? new RectangleF(placedArrow.Left + ((placedArrow.Width - SmallArrowWidth) / 2f), placedArrow.Top + ((placedArrow.Height - SmallArrowHeight) / 2f), SmallArrowWidth, SmallArrowHeight)
-						: DropDownElement.ArrowBox(placedArrow, this.ArrowFillsPlace);
+						: DropDownElement.ArrowBox(placedArrow);
 					context.Icon(IconName.DropArrow, arrowBox, arrowInk);
 				}
 
@@ -980,11 +969,10 @@ namespace EveOPreview.View.Windowless
 				left += ColourSquare + ColourGap;
 			}
 
-			float arrowLeft = b.Right - ArrowPaddingRight - ArrowInset - IconRegistry.CrossWidth;
+			float arrowLeft = b.Right - ArrowInset - ArrowBoxWidth;
 			context.Text(item?.Text, FontRole.Body, text, new RectangleF(left, b.Top, Math.Max(0f, arrowLeft - left), b.Height));
-			float arrowTop = b.Top + ((b.Height - IconRegistry.CrossWidth) / 2f) + ArrowDrop;
-			RectangleF arrow = new RectangleF(arrowLeft, arrowTop, IconRegistry.CrossWidth, IconRegistry.DropArrowHeight);
-			context.Icon(IconName.DropArrow, arrow, arrowInk);
+			RectangleF arrow = DrawnGlyph.LineIn(new RectangleF(arrowLeft, b.Top, ArrowBoxWidth, b.Height), ArrowBoxHeight);
+			context.Icon(IconName.DropArrow, DropDownElement.ArrowBox(arrow), arrowInk);
 		}
 	}
 }

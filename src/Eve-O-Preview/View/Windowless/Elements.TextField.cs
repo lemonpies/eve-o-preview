@@ -480,7 +480,8 @@ namespace EveOPreview.View.Windowless
 			bool placeholderShown = empty && !(this.HasSystemFocus && !disabled);
 			string shown = empty ? (placeholderShown ? this.Placeholder : string.Empty) : this._box.Text;
 			float line = context.LineBox(this.TextRole, 1.15f);
-			float lineTop = device.Top + ((device.Height - line) / 2f);
+			// Centred in the box as it is laid, not in its whole px: the browser rounds the baseline once (07's cells at .34 stood a row high)
+			float lineTop = ((this.Bounds.Top + (this.Bounds.Height / 2f)) * context.Scale) - (line / 2f);
 			// A cell's empty words take the cell's colour (PaintFrame), 07's in italic (07:455)
 			bool cellWords = empty && this.Cell != null;
 			Font font = cellWords && this.Cell.EmptyItalic ? context.Font(this.TextRole, true) : this.DrawFont;

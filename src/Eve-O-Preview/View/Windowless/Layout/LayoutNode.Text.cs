@@ -339,8 +339,7 @@ namespace EveOPreview.View.Windowless.Layout
 				return inset;
 			}
 
-			float lineBoxTop = this.Text.Lines[0][1] - ((this.LineHeight - (this.Text.Lines[0][3] - this.Text.Lines[0][1])) / 2f);
-			float englishOffset = lineBoxTop - this.Floor.Y;
+			float englishOffset = this.RecordedLineTop() - this.Floor.Y;
 			float insets = inset + this.InsetEnd(false);
 			float centredInEnglish = inset + ((this.Floor.Height - insets - (this.EnglishLines * this.LineHeight)) / 2f);
 			if (Math.Abs(englishOffset - centredInEnglish) >= Math.Abs(englishOffset - inset))

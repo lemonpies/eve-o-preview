@@ -29,6 +29,11 @@ namespace EveOPreview.View.Windowless
 		/// <summary>The family zh-CN draws in (README section 2).</summary>
 		public const string ChineseFamily = "Microsoft YaHei";
 
+		// How much wider than its room a text may measure and still stand whole: a record gives a box in hundredths of a px, so a box the
+		// browser sized to its text is up to 0.005 px narrower than the text (128.48 for 128.484: "Fleet notes.txt - Notepad", which the mock-up
+		// draws whole, was cut), twice that at 200 %
+		private const float RecordRounding = 0.02f;
+
 		// The browser's 11.67 px body font, the size the bold's 1 px is made for
 		private const float BodyPx = 11.67f;
 
@@ -200,7 +205,7 @@ namespace EveOPreview.View.Windowless
 		/// </summary>
 		public static bool IsCut(string text, Font font, float maxWidth, float spacing = 0f)
 		{
-			return maxWidth > 0f && MockupText.Width(text, font, spacing) > maxWidth;
+			return maxWidth > 0f && MockupText.Width(text, font, spacing) > maxWidth + RecordRounding;
 		}
 
 		/// <summary>
@@ -209,7 +214,7 @@ namespace EveOPreview.View.Windowless
 		/// </summary>
 		public static string Cut(string text, Font font, float maxWidth, float spacing = 0f)
 		{
-			if (string.IsNullOrEmpty(text) || (maxWidth > 0f && MockupText.Width(text, font, spacing) <= maxWidth))
+			if (string.IsNullOrEmpty(text) || (maxWidth > 0f && MockupText.Width(text, font, spacing) <= maxWidth + RecordRounding))
 			{
 				return text;
 			}
@@ -291,15 +296,15 @@ namespace EveOPreview.View.Windowless
 			{
 				g.TextRenderingHint = Hint;
 				Font face = MockupText.FaceOf(font);
-				// GDI+ draws the baseline its rounded ascent below the point it draws at, and an unhinted text at a fractional point blurred over an
-				// extra row (R5): so the point is a whole px The layout rectangle is two cells high: one cell exactly drew nothing of Microsoft
+				// GDI+ draws the baseline its own rounded ascent (DrawnAscent) below the point it draws at, and an unhinted text at a fractional point
+				// blurred over an extra row (R5): so the point is a whole px The layout rectangle is two cells high: one cell exactly drew nothing of Microsoft
 				// YaHei's Chinese glyphs (Latin drew; pictures); the text stands at its top and NoClip lets nothing be cut
 				float cell = face.GetHeight(g) * 2f;
-				float ascent = Ascent(face, g);
+				float ascent = DrawnAscent(face, g);
 				float top = MockupText.Baseline(face, g, lineTop, lineHeight) - ascent;
 				// Copies only for a synthetic bold: a Semibold text is one draw of its own face
 				float bold = MockupText.SyntheticBold(font) ? BoldOffset(font, g) : 0f;
-				float width = maxWidth > 0f ? maxWidth : 100000f;
+				float width = maxWidth > 0f ? maxWidth + RecordRounding : 100000f;
 				StringFormat format = LineFormat(maxWidth > 0f);
 				using (SolidBrush brush = new SolidBrush(color))
 				{
@@ -325,9 +330,20 @@ namespace EveOPreview.View.Windowless
 			}
 		}
 
+		// The ascent the browser lays a line out with: the font's, rounded to a whole px
 		private static float Ascent(Font face, Graphics g)
 		{
 			return (float)Math.Round(Px(face, g) * face.FontFamily.GetCellAscent(face.Style) / face.FontFamily.GetEmHeight(face.Style), MidpointRounding.AwayFromZero);
+		}
+
+		// How far below the point it draws at GDI+ stands the baseline: it takes the font's size to the nearest 1/32 px, then rounds the ascent
+		// (measured for sizes from 7 to 30 px in Segoe UI, Segoe UI Semibold, Microsoft YaHei, Tahoma, Arial and Microsoft Sans Serif). It is
+		// the browser's ascent but where the two sizes round apart: Segoe UI's 11.51 px at 10.67 px is 12 to the browser and 11 to GDI+, which
+		// stood every small text a row high
+		private static float DrawnAscent(Font face, Graphics g)
+		{
+			float px = (float)Math.Round(Px(face, g) * 32f, MidpointRounding.AwayFromZero) / 32f;
+			return (float)Math.Round(px * face.FontFamily.GetCellAscent(face.Style) / face.FontFamily.GetEmHeight(face.Style), MidpointRounding.AwayFromZero);
 		}
 
 		/// <summary>
@@ -375,7 +391,7 @@ namespace EveOPreview.View.Windowless
 			{
 				g.TextRenderingHint = Hint;
 				float cell = font.GetHeight(g) * 2f;
-				float ascent = Ascent(font, g);
+				float ascent = DrawnAscent(font, g);
 				float top = baseline - ascent;
 				StringFormat format = LineFormat(false);
 				using (SolidBrush brush = new SolidBrush(color))
@@ -416,7 +432,7 @@ namespace EveOPreview.View.Windowless
 			{
 				g.TextRenderingHint = Hint;
 				float cell = face.GetHeight(g) * 2f;
-				float ascent = Ascent(face, g);
+				float ascent = DrawnAscent(face, g);
 				float top = baseline - ascent;
 				StringFormat format = LineFormat(false);
 				using (SolidBrush brush = new SolidBrush(color))
