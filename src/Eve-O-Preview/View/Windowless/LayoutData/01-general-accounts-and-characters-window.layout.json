@@ -2,7 +2,7 @@
  "format": 1,
  "page": "01-general-accounts-and-characters-window",
  "source": "01-general-accounts-and-characters-window.html",
- "sha256": "863f22009e77c471efbdc7b28d97a8ca30a93e122097b0f742b9166624d33d17",
+ "sha256": "0209e9673b9506563f5d6c3ae88e6087f33b993ecb5a1b130e22117868846795",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -3302,8 +3302,8 @@
           ]
          },
          {
-          "name": "tbl-empty:f2f37e79ca",
-          "id": "tbl-empty:f2f37e79ca",
+          "name": "tbl-empty:8db84c7e91",
+          "id": "tbl-empty:8db84c7e91",
           "kind": "Label",
           "layout": "text",
           "box": [12, 116.08, 504, 63.72],
@@ -3317,17 +3317,17 @@
            "text": "GeneralEveRowHintText"
           },
           "text": {
-           "key": "f2f37e79ca",
-           "src": "No accounts known yet. Eve-O-Preview learns an account when a character logs in on a client the EVE launcher started.",
-           "en": "No accounts known yet. Eve-O-Preview learns an account when a character logs in on a client the EVE launcher started.",
+           "key": "8db84c7e91",
+           "src": "No accounts known yet. EVE-O-Preview learns an account when a character logs in on a client the EVE launcher started.",
+           "en": "No accounts known yet. EVE-O-Preview learns an account when a character logs in on a client the EVE launcher started.",
            "sample": false,
            "role": "Small",
            "lineHeight": 13.87,
            "lines": [
-            [35.5, 133.08, 492.48, 148.08],
+            [34.84, 133.08, 493.16, 148.08],
             [214.66, 146.94, 313.34, 161.94]
            ],
-           "maxContent": 586.59,
+           "maxContent": 587.92,
            "ellipsis": false,
            "whiteSpace": "normal",
            "align": "center",
@@ -3339,7 +3339,7 @@
             "weight": 400,
             "family": "Segoe UI"
            },
-           "locale": "Windowless.t.f2f37e79ca",
+           "locale": "Windowless.t.8db84c7e91",
            "anchor": "centre"
           },
           "growth": "down"

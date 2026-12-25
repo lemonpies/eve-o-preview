@@ -2,7 +2,7 @@
  "format": 1,
  "page": "05-intel",
  "source": "05-intel-redesign.html",
- "sha256": "dd70f968a363b5a8a4dae73018e694c2fa88601b6d4f572ab6504c2932e4360c",
+ "sha256": "42f7702d10d15fb02b5bea11652a378de966a01cd546a1fc55efd13eb408edb7",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -93,7 +93,7 @@
         "id": "title",
         "kind": "Label",
         "layout": "text",
-        "box": [33, 11.78, 77.7, 13.42],
+        "box": [33, 11.78, 79.11, 13.42],
         "pw": [0, 0.0, 0.0, 0.0],
         "ph": [0, 0.0, 0.0, 0.0],
         "row": ".top .title",
@@ -104,15 +104,15 @@
         },
         "text": {
          "key": null,
-         "src": "Eve-O-Preview",
-         "en": "Eve-O-Preview",
+         "src": "EVE-O-Preview",
+         "en": "EVE-O-Preview",
          "sample": false,
          "role": "BodyBold",
          "lineHeight": 13.42,
          "lines": [
-          [33, 9.78, 110.7, 25.78]
+          [33, 9.78, 112.11, 25.78]
          ],
-         "maxContent": 77.7,
+         "maxContent": 79.11,
          "ellipsis": false,
          "whiteSpace": "normal",
          "align": "start",
@@ -134,7 +134,7 @@
         "id": "sp",
         "kind": "Box",
         "layout": "leaf",
-        "box": [110.7, 18.5, 718.3, 0],
+        "box": [112.11, 18.5, 716.89, 0],
         "pw": [0.0, 0.0, 94.0, 0],
         "ph": [0.0, 0.0, 0.0, 0],
         "row": ".top .sp",
@@ -3452,7 +3452,7 @@
               "id": "ck@d2ed652578",
               "kind": "CheckBox",
               "layout": "row",
-              "box": [146, 469.88, 358.75, 13.42],
+              "box": [146, 469.88, 360.2, 13.42],
               "pw": [0, 0.0, 0.0, 0.0],
               "ph": [0, 0.0, 0.0, 0.0],
               "style": "Glyph",
@@ -3487,27 +3487,27 @@
                 "drawnBy": "ck"
                },
                {
-                "name": "span:a6722add0c",
-                "id": "span:a6722add0c",
+                "name": "span:73a7966223",
+                "id": "span:73a7966223",
                 "kind": "Label",
                 "layout": "text",
-                "box": [165, 469.88, 339.75, 13.42],
+                "box": [165, 469.88, 341.2, 13.42],
                 "pw": [0, 0.0, 0.0, 0.0],
                 "ph": [0, 0.0, 0.0, 0.0],
                 "tokens": {
                  "text": "Text"
                 },
                 "text": {
-                 "key": "a6722add0c",
-                 "src": "Only show buttons while an EVE client or Eve-O-Preview has focus",
-                 "en": "Only show buttons while an EVE client or Eve-O-Preview has focus",
+                 "key": "73a7966223",
+                 "src": "Only show buttons while an EVE client or EVE-O-Preview has focus",
+                 "en": "Only show buttons while an EVE client or EVE-O-Preview has focus",
                  "sample": false,
                  "role": "Body",
                  "lineHeight": 13.42,
                  "lines": [
-                  [165, 467.88, 504.75, 483.88]
+                  [165, 467.88, 506.2, 483.88]
                  ],
-                 "maxContent": 339.75,
+                 "maxContent": 341.2,
                  "ellipsis": false,
                  "whiteSpace": "nowrap",
                  "align": "start",
@@ -3519,7 +3519,7 @@
                   "weight": 400,
                   "family": "Segoe UI"
                  },
-                 "locale": "Windowless.t.a6722add0c",
+                 "locale": "Windowless.t.73a7966223",
                  "anchor": "left"
                 },
                 "growth": "right"
@@ -3528,7 +3528,7 @@
              },
              {
               "name": "btn",
-              "id": "btn@a6722add0c",
+              "id": "btn@73a7966223",
               "kind": "Button",
               "layout": "row",
               "box": [796.05, 464.59, 113.95, 24],
@@ -6200,7 +6200,7 @@
         "id": "title",
         "kind": "Label",
         "layout": "text",
-        "box": [33, 11.78, 77.7, 13.42],
+        "box": [33, 11.78, 79.11, 13.42],
         "pw": [0, 0.0, 0.0, 0.0],
         "ph": [0, 0.0, 0.0, 0.0],
         "row": ".top .title",
@@ -6211,15 +6211,15 @@
         },
         "text": {
          "key": null,
-         "src": "Eve-O-Preview",
-         "en": "Eve-O-Preview",
+         "src": "EVE-O-Preview",
+         "en": "EVE-O-Preview",
          "sample": false,
          "role": "BodyBold",
          "lineHeight": 13.42,
          "lines": [
-          [33, 9.78, 110.7, 25.78]
+          [33, 9.78, 112.11, 25.78]
          ],
-         "maxContent": 77.7,
+         "maxContent": 79.11,
          "ellipsis": false,
          "whiteSpace": "normal",
          "align": "start",
@@ -6241,7 +6241,7 @@
         "id": "sp",
         "kind": "Box",
         "layout": "leaf",
-        "box": [110.7, 18.5, 1068.3, 0],
+        "box": [112.11, 18.5, 1066.89, 0],
         "pw": [0.0, 0.0, 94.0, 0],
         "ph": [0.0, 0.0, 0.0, 0],
         "row": ".top .sp",
@@ -9556,7 +9556,7 @@
               "id": "ck@d2ed652578",
               "kind": "CheckBox",
               "layout": "row",
-              "box": [146, 455.8, 358.75, 13.42],
+              "box": [146, 455.8, 360.2, 13.42],
               "pw": [0, 0.0, 0.0, 0.0],
               "ph": [0, 0.0, 0.0, 0.0],
               "style": "Glyph",
@@ -9591,27 +9591,27 @@
                 "drawnBy": "ck"
                },
                {
-                "name": "span:a6722add0c",
-                "id": "span:a6722add0c",
+                "name": "span:73a7966223",
+                "id": "span:73a7966223",
                 "kind": "Label",
                 "layout": "text",
-                "box": [165, 455.8, 339.75, 13.42],
+                "box": [165, 455.8, 341.2, 13.42],
                 "pw": [0, 0.0, 0.0, 0.0],
                 "ph": [0, 0.0, 0.0, 0.0],
                 "tokens": {
                  "text": "Text"
                 },
                 "text": {
-                 "key": "a6722add0c",
-                 "src": "Only show buttons while an EVE client or Eve-O-Preview has focus",
-                 "en": "Only show buttons while an EVE client or Eve-O-Preview has focus",
+                 "key": "73a7966223",
+                 "src": "Only show buttons while an EVE client or EVE-O-Preview has focus",
+                 "en": "Only show buttons while an EVE client or EVE-O-Preview has focus",
                  "sample": false,
                  "role": "Body",
                  "lineHeight": 13.42,
                  "lines": [
-                  [165, 453.8, 504.75, 469.8]
+                  [165, 453.8, 506.2, 469.8]
                  ],
-                 "maxContent": 339.75,
+                 "maxContent": 341.2,
                  "ellipsis": false,
                  "whiteSpace": "nowrap",
                  "align": "start",
@@ -9623,7 +9623,7 @@
                   "weight": 400,
                   "family": "Segoe UI"
                  },
-                 "locale": "Windowless.t.a6722add0c",
+                 "locale": "Windowless.t.73a7966223",
                  "anchor": "left"
                 },
                 "growth": "right"
@@ -9632,7 +9632,7 @@
              },
              {
               "name": "btn",
-              "id": "btn@a6722add0c",
+              "id": "btn@73a7966223",
               "kind": "Button",
               "layout": "row",
               "box": [930.05, 450.52, 113.95, 24],
@@ -12018,16 +12018,16 @@
    "locale": "Windowless.t.40ce395245"
   },
   {
-   "key": "51dadbee7b",
-   "locale": "Windowless.t.51dadbee7b"
+   "key": "568444235c",
+   "locale": "Windowless.t.568444235c"
   },
   {
    "key": "f66a59e971",
    "locale": "Windowless.t.f66a59e971"
   },
   {
-   "key": "e2632e5ce3",
-   "locale": "Windowless.t.e2632e5ce3"
+   "key": "52703cd226",
+   "locale": "Windowless.t.52703cd226"
   },
   {
    "key": "4135697a4b",
@@ -12038,8 +12038,8 @@
    "locale": "Windowless.t.1b73455e9f"
   },
   {
-   "key": "fe908eb332",
-   "locale": "Windowless.t.fe908eb332"
+   "key": "a672dc0595",
+   "locale": "Windowless.t.a672dc0595"
   },
   {
    "key": "876fb24e0b",

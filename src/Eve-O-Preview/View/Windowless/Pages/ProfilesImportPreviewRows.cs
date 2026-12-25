@@ -301,7 +301,7 @@ namespace EveOPreview.View.Windowless.Pages
 				case "clamped":
 					return (Word("9136fcdc64"), Row("b3e017652b", ProfilesImportPreviewRows.Value(entry.OldValue, language), ProfilesImportPreviewRows.Value(entry.NewValue, language)));
 				case "retired":
-					return (Word("df1b7a02e2"), Row("67f0f6a7dd"));
+					return (Word("df1b7a02e2"), Row("20048fddfa"));
 				case "broken":
 					return (Word("455c8aeb0c"), Row("75b93eb1bb", ProfileImportReader.BrokenLineOf(entry).ToString(CultureInfo.InvariantCulture)));
 				case "syntax":
@@ -312,7 +312,7 @@ namespace EveOPreview.View.Windowless.Pages
 				case "unparseable":
 					return (Word("eac69b3972"), ProfilesImportPreviewRows.Unreadable(entry, language));
 				case "unknown":
-					return (Word("50d8b4a941"), Row("beba06d85c"));
+					return (Word("50d8b4a941"), Row("7e6a052485"));
 				case "renamed":
 					Match renamed = ProfilesImportPreviewRows.RenamedTo.Match(text);
 					return (Word("876207095e"), renamed.Success ? Row("617fbaf1b1", renamed.Groups["key"].Value) : string.Empty);
@@ -325,7 +325,7 @@ namespace EveOPreview.View.Windowless.Pages
 					// The other program's game log monitoring has its own pattern (P16); everything else is "only in" the program (P15)
 					string word = Word(ProfilesImportPreviewRows.ReasonWords[code]);
 					return text.IndexOf("game-log", StringComparison.OrdinalIgnoreCase) >= 0 || text.IndexOf("game log", StringComparison.OrdinalIgnoreCase) >= 0
-						? (word, Row("261243bef0"))
+						? (word, Row("984e86e4fe"))
 						: (word, Row("a46865be33", ProfilesImportPreviewRows.ProgramName(dialect)));
 				case "extra key":
 					return (Word("3b2b0f618e"), Row("450fcf0348"));
@@ -368,7 +368,7 @@ namespace EveOPreview.View.Windowless.Pages
 				return ProfilesPage.Row("45db1219af", language);
 			}
 
-			return text.IndexOf("number", StringComparison.OrdinalIgnoreCase) >= 0 ? ProfilesPage.Row("8e1c89e828", language) : ProfilesPage.Row("303d804963", language);
+			return text.IndexOf("number", StringComparison.OrdinalIgnoreCase) >= 0 ? ProfilesPage.Row("8e1c89e828", language) : ProfilesPage.Row("3b8b67a706", language);
 		}
 
 		// "new format": now written as the new value (P12), or moved into another setting (P13); EVE-APM's positions note is the display
@@ -411,18 +411,18 @@ namespace EveOPreview.View.Windowless.Pages
 
 			if (text == ProfilesImportPreviewRows.WindowsKey)
 			{
-				return (word, ProfilesPage.Row("0e3d331ce6", language, "#"));
+				return (word, ProfilesPage.Row("3eb139af95", language, "#"));
 			}
 
 			if (text == ProfilesImportPreviewRows.Wildcard)
 			{
-				return (word, ProfilesPage.Row("0e3d331ce6", language, "*"));
+				return (word, ProfilesPage.Row("3eb139af95", language, "*"));
 			}
 
 			Match combo = ProfilesImportPreviewRows.TwoKeyCombo.Match(text);
 			if (combo.Success)
 			{
-				return (word, ProfilesPage.Row("0e3d331ce6", language, combo.Groups["combo"].Value));
+				return (word, ProfilesPage.Row("3eb139af95", language, combo.Groups["combo"].Value));
 			}
 
 			if (text == ProfilesImportPreviewRows.ApmHotkeyOff)
@@ -445,7 +445,7 @@ namespace EveOPreview.View.Windowless.Pages
 				case ProfileImportDialect.EveOPlus:
 					return "EVE-O Plus";
 				default:
-					return "Eve-O-Preview";
+					return "EVE-O-Preview";
 			}
 		}
 

@@ -21,7 +21,7 @@ namespace EveOPreview.Configuration
 			Register(new SettingControlEntry("MinimizeToTray", "ck#0", SettingControls.SetupPageName, SettingLevel.Normal, defaults.MinimizeToTray, c => c.MinimizeToTray, (c, v) => c.MinimizeToTray = (bool)v,
 				labelLocaleKey: "Windowless.t.a4bde3cfa1", searchWordsKey: "GeneralTabPage.MinimizeToTrayCheckBox"));
 			Register(new SettingControlEntry("CheckForUpdates", "ck#1", SettingControls.SetupPageName, SettingLevel.Normal, true, c => true, (c, v) => { },
-				labelLocaleKey: "Windowless.t.e63ff81526", searchWordsKey: "GeneralTabPage.CheckForUpdatesCheckBox"));
+				labelLocaleKey: "Windowless.t.1925c039b8", searchWordsKey: "GeneralTabPage.CheckForUpdatesCheckBox"));
 			Register(new SettingControlEntry("CaptionOnClientsStyle", "seg@2a4f1f70eb", SettingControls.SetupPageName, SettingLevel.Normal, defaults.CaptionOnClientsStyle, c => c.CaptionOnClientsStyle,
 				(c, v) => c.CaptionOnClientsStyle = (CaptionBarStyle)v, labelLocaleKey: "Windowless.t.2a4f1f70eb", searchWordsKey: "ProfileGeneralTabPage.CaptionBarStylePanel"));
 			Register(new SettingControlEntry("WindowsAnimationStyle", "seg@62afd21e88", SettingControls.SetupPageName, SettingLevel.Normal, defaults.WindowsAnimationStyle, c => c.WindowsAnimationStyle,

@@ -2,7 +2,7 @@
  "format": 1,
  "page": "06-profiles",
  "source": "06-profiles-redesign.html",
- "sha256": "fb9f1bf9ec5c57c91027e162b3e7c37ef593d8fafe42115604653a4f4d04b417",
+ "sha256": "53bae9cc97af9eba5d2a0667939deb964047d8c66db29824d5fc7a2ebee1a0f5",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -93,7 +93,7 @@
         "id": "title",
         "kind": "Label",
         "layout": "text",
-        "box": [33, 11.78, 77.7, 13.42],
+        "box": [33, 11.78, 79.11, 13.42],
         "pw": [0, 0.0, 0.0, 0.0],
         "ph": [0, 0.0, 0.0, 0.0],
         "row": ".top .title",
@@ -104,15 +104,15 @@
         },
         "text": {
          "key": null,
-         "src": "Eve-O-Preview",
-         "en": "Eve-O-Preview",
+         "src": "EVE-O-Preview",
+         "en": "EVE-O-Preview",
          "sample": false,
          "role": "BodyBold",
          "lineHeight": 13.42,
          "lines": [
-          [33, 9.78, 110.7, 25.78]
+          [33, 9.78, 112.11, 25.78]
          ],
-         "maxContent": 77.7,
+         "maxContent": 79.11,
          "ellipsis": false,
          "whiteSpace": "normal",
          "align": "start",
@@ -134,7 +134,7 @@
         "id": "sp",
         "kind": "Box",
         "layout": "leaf",
-        "box": [110.7, 18.5, 718.3, 0],
+        "box": [112.11, 18.5, 716.89, 0],
         "pw": [0.0, 0.0, 94.0, 0],
         "ph": [0.0, 0.0, 0.0, 0],
         "row": ".top .sp",
@@ -4831,7 +4831,7 @@
         "id": "title",
         "kind": "Label",
         "layout": "text",
-        "box": [33, 11.78, 77.7, 13.42],
+        "box": [33, 11.78, 79.11, 13.42],
         "pw": [0, 0.0, 0.0, 0.0],
         "ph": [0, 0.0, 0.0, 0.0],
         "row": ".top .title",
@@ -4842,15 +4842,15 @@
         },
         "text": {
          "key": null,
-         "src": "Eve-O-Preview",
-         "en": "Eve-O-Preview",
+         "src": "EVE-O-Preview",
+         "en": "EVE-O-Preview",
          "sample": false,
          "role": "BodyBold",
          "lineHeight": 13.42,
          "lines": [
-          [33, 9.78, 110.7, 25.78]
+          [33, 9.78, 112.11, 25.78]
          ],
-         "maxContent": 77.7,
+         "maxContent": 79.11,
          "ellipsis": false,
          "whiteSpace": "normal",
          "align": "start",
@@ -4872,7 +4872,7 @@
         "id": "sp",
         "kind": "Box",
         "layout": "leaf",
-        "box": [110.7, 18.5, 1068.3, 0],
+        "box": [112.11, 18.5, 1066.89, 0],
         "pw": [0.0, 0.0, 94.0, 0],
         "ph": [0.0, 0.0, 0.0, 0],
         "row": ".top .sp",
@@ -11228,7 +11228,7 @@
    "shows": "btn.sm:4834caf8f5",
    "caption": "3. Open Drop-Down Lists and Button Menus, on Each Page’s Own Box",
    "from": "00-shared-states-and-pickers.html .dd-wrap:has(> .btn.sm)#0",
-   "fromSha256": "bb3df1e37ed098e0a61f24a12e1f83b27ccde0ceedf8427d3ded8ed044e8b3cd",
+   "fromSha256": "4cfa8ee2e7afc4aab753baa17375409c046e2e12d1a37984353389e98f95db8c",
    "root": {
     "name": "dd-wrap",
     "id": "dd-wrap",
@@ -11579,16 +11579,16 @@
    "locale": "Windowless.t.ba5861bc1d"
   },
   {
-   "key": "51dadbee7b",
-   "locale": "Windowless.t.51dadbee7b"
+   "key": "568444235c",
+   "locale": "Windowless.t.568444235c"
   },
   {
    "key": "f66a59e971",
    "locale": "Windowless.t.f66a59e971"
   },
   {
-   "key": "e2632e5ce3",
-   "locale": "Windowless.t.e2632e5ce3"
+   "key": "52703cd226",
+   "locale": "Windowless.t.52703cd226"
   },
   {
    "key": "5abc2e2f0d",
@@ -11607,8 +11607,8 @@
    "locale": "Windowless.t.1b73455e9f"
   },
   {
-   "key": "fe908eb332",
-   "locale": "Windowless.t.fe908eb332"
+   "key": "a672dc0595",
+   "locale": "Windowless.t.a672dc0595"
   },
   {
    "key": "0b6ad1fe6d",
@@ -11623,12 +11623,12 @@
    "locale": "Windowless.t.509b2e235f"
   },
   {
-   "key": "b194ad5f18",
-   "locale": "Windowless.t.b194ad5f18"
+   "key": "b9bc99567b",
+   "locale": "Windowless.t.b9bc99567b"
   },
   {
-   "key": "f7d2eb5103",
-   "locale": "Windowless.t.f7d2eb5103"
+   "key": "cd54dc1125",
+   "locale": "Windowless.t.cd54dc1125"
   },
   {
    "key": "3d31a78d34",
@@ -11847,12 +11847,12 @@
    "locale": "Windowless.t.8e1c89e828"
   },
   {
-   "key": "303d804963",
-   "locale": "Windowless.t.303d804963"
+   "key": "3b8b67a706",
+   "locale": "Windowless.t.3b8b67a706"
   },
   {
-   "key": "beba06d85c",
-   "locale": "Windowless.t.beba06d85c"
+   "key": "7e6a052485",
+   "locale": "Windowless.t.7e6a052485"
   },
   {
    "key": "617fbaf1b1",
@@ -11875,8 +11875,8 @@
    "locale": "Windowless.t.a46865be33"
   },
   {
-   "key": "261243bef0",
-   "locale": "Windowless.t.261243bef0"
+   "key": "984e86e4fe",
+   "locale": "Windowless.t.984e86e4fe"
   },
   {
    "key": "450fcf0348",
@@ -11891,8 +11891,8 @@
    "locale": "Windowless.t.1c667024b3"
   },
   {
-   "key": "0e3d331ce6",
-   "locale": "Windowless.t.0e3d331ce6"
+   "key": "3eb139af95",
+   "locale": "Windowless.t.3eb139af95"
   },
   {
    "key": "7044622a12",

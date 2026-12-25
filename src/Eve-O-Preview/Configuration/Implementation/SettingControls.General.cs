@@ -22,7 +22,7 @@ namespace EveOPreview.Configuration
 			RegisterGeneral("UseLazyMinimize", "ck#2", defaults.UseLazyMinimize, c => c.UseLazyMinimize, (c, v) => c.UseLazyMinimize = (bool)v, "226710929e", searchWords: "ProfileGeneralTabPage.UseLazyMinimizeCheckBox");
 			RegisterGeneral("PriorityBoostEnabled", "ck#3", defaults.PriorityBoostEnabled, c => c.PriorityBoostEnabled, (c, v) => c.PriorityBoostEnabled = (bool)v, "0a6ea99ef9", searchWords: "ProfileGeneralTabPage.PriorityBoostEnabledCheckBox");
 			RegisterGeneral("PriorityBoostNextInCycle", "ck.ind16#1", defaults.PriorityBoostNextInCycle, c => c.PriorityBoostNextInCycle, (c, v) => c.PriorityBoostNextInCycle = (bool)v, "0c357ce2a9", searchWords: "ProfileGeneralTabPage.PriorityBoostNextInCycleCheckBox");
-			RegisterGeneral("EveOPriorityHigh", "ck#4", defaults.EveOPriorityHigh, c => c.EveOPriorityHigh, (c, v) => c.EveOPriorityHigh = (bool)v, "872af9e9a7", searchWords: "ProfileGeneralTabPage.EveOPriorityHighCheckBox");
+			RegisterGeneral("EveOPriorityHigh", "ck#4", defaults.EveOPriorityHigh, c => c.EveOPriorityHigh, (c, v) => c.EveOPriorityHigh = (bool)v, "0240dac6fa", searchWords: "ProfileGeneralTabPage.EveOPriorityHighCheckBox");
 
 			// The Global hotkeys card: the four lists' first-key boxes, the two switches that hold the hotkeys back, and the cycle group keys'
 			// held modifiers

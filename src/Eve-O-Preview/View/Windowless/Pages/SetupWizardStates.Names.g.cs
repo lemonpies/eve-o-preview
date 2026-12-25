@@ -36,12 +36,12 @@ namespace EveOPreview.View.Windowless.Pages
 		/// <summary>The slot rows' text keys</summary>
 		internal static class Slots
 		{
-			/// <summary>the row "Eve-O-Preview 9.0.1"</summary>
-			internal const string EveOPreview901 = "5cd312a281";
-			/// <summary>the row "Settings saved by Eve-O-Preview 9.0.1 were found on this PC:"</summary>
-			internal const string SettingsSavedByEveOPreview901WereFoundOnThisPC = "d52b39a374";
-			/// <summary>the row "Your settings are already stored in the same folder as Eve-O-Preview.exe: C:\Games\EVE-O-Preview."</summary>
-			internal const string YourSettingsAreAlreadyStoredInTheSameFolderAsEveOPreviewExeCGamesEVEOPreview = "ef404df3b2";
+			/// <summary>the row "EVE-O-Preview 9.0.1"</summary>
+			internal const string EVEOPreview901 = "8251351719";
+			/// <summary>the row "Settings saved by EVE-O-Preview 9.0.1 were found on this PC:"</summary>
+			internal const string SettingsSavedByEVEOPreview901WereFoundOnThisPC = "1cc7f32beb";
+			/// <summary>the row "Your settings are already stored in the same folder as EVE-O-Preview.exe: C:\Games\EVE-O-Preview."</summary>
+			internal const string YourSettingsAreAlreadyStoredInTheSameFolderAsEVEOPreviewExeCGamesEVEOPreview = "d462c50ec9";
 			/// <summary>the row "384 × 216 (50% opacity) · Snap to grid on · Active client border on"</summary>
 			internal const string N38421650OpacitySnapToGridOnActiveClientBorderOn = "3c0fdf503f";
 			/// <summary>the row "Intel On · Dotlan On (System page)"</summary>

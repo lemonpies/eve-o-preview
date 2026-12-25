@@ -2,7 +2,7 @@
  "format": 1,
  "page": "01-general-keys",
  "source": "01-general-redesign.html",
- "sha256": "6e8f6c4c15b21530b6a0f394b2ebd59cf87ef14a9ea157026fda7eb5cbdfd76a",
+ "sha256": "b91a337b19d59d03f149379f0bb3d6a34133feb413455e440ef57f53bc18cee3",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -13,7 +13,7 @@
    "probe": [94, 112],
    "caption": "Dark",
    "from": "01-general-redesign.html .mswin#2",
-   "fromSha256": "6e8f6c4c15b21530b6a0f394b2ebd59cf87ef14a9ea157026fda7eb5cbdfd76a",
+   "fromSha256": "b91a337b19d59d03f149379f0bb3d6a34133feb413455e440ef57f53bc18cee3",
    "root": {
     "name": "mswin",
     "id": "mswin",
