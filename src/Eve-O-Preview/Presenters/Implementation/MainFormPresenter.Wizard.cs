@@ -205,7 +205,7 @@ namespace EveOPreview.Presenters
 			};
 		}
 
-		// Step 1's "Disable all game log related features": the player's refusal, saved app-wide. A tick also leaves the features' boxes
+		// Step 1's "Disable any log related features": the player's refusal, saved app-wide. A tick also leaves the features' boxes
 		// unticked wherever they are shown: Tell login screens apart (app-wide), and the active profile's status markers' reader settings and
 		// Dotlan button; the Keep the character box is shown unticked and the profile keeps the player's value (the refusal unticking it is not
 		// the player doing it, KeepCharacterShown). The name lookup, which has no box of its own, stops with a tick and comes on with an untick.

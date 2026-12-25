@@ -123,14 +123,14 @@ namespace EveOPreview.View.Windowless.Pages
 		}
 
 		/// <summary>
-		/// The window at rest (01-general-keys/part-keys, 416 x 266): the record's own view. The record names its key row's wrapper and its box
-		/// as its own drawing does (div, keybox@e5f7dcbc27) where the message line's views have cap-row and keybox, and the states match
+		/// The window at rest (01-general-keys/part-keys, 416 x 252): the record's own view. The record names its key row's wrapper and its box
+		/// as its own drawing does (div, keybox@e2c6556594) where the message line's views have cap-row and keybox, and the states match
 		/// elements by their places and keys, so the two are given the names the other views draw; every box stays as the record has it
 		/// </summary>
 		internal static ViewData RestView()
 		{
 			ViewData made = ViewStates.Copy(KeysWindow.RestData.Views.First(v => v.Name == KeysWindow.RestName));
-			foreach ((string was, string now) in new[] { ("div", "cap-row"), ("keybox@e5f7dcbc27", "keybox") })
+			foreach ((string was, string now) in new[] { ("div", "cap-row"), ("keybox@e2c6556594", "keybox") })
 			{
 				ElementData element = made.Elements.First(e => e.Key == was);
 				// the wrapper has its name as its id; the box keeps its name (keybox.unset) and takes the id

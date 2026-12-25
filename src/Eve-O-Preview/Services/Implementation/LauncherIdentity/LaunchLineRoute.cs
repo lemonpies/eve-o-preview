@@ -39,7 +39,7 @@ namespace EveOPreview.Services.Implementation
 	// The launch-line route (client-identity design 2.5 to 2.8), the parts of it that are neither pure logic nor Windows: it
 	// holds the matcher and the start-time cache, asks for the launcher's log to be read when a client waits for its line, and
 	// hands what was read to the matcher and to the identity store. ThumbnailManager creates one only while the route is on
-	// ("Tell login screens apart by the EVE launcher's log"), so with the setting off no launcher file is opened and no start
+	// ("Tell login screens apart by character IDs found in the launcher log"), so with the setting off no launcher file is opened and no start
 	// time is asked for.
 	//
 	// - Tick (the UI thread, at each refresh while the route is on): the start time of each EVE client process, once per

@@ -77,7 +77,7 @@ namespace EveOPreview.View
 		public AppTheme Theme { get; set; } = AppTheme.Dark;
 		// The update check (app-wide, on by default): Step 1's "Disable notifications about available updates." shows ticked when it is off
 		public bool CheckForUpdates { get; set; } = true;
-		// Step 1's "Disable all game log related features" (AppSettings.DisableGameLogFeatures, off by default)
+		// Step 1's "Disable any log related features" (AppSettings.DisableGameLogFeatures, off by default)
 		public bool DisableGameLogFeatures { get; set; }
 		// Step 6's "Login screen support": keep the character after log-off and tell login screens apart, both on
 		public bool LoginScreenSupport { get; set; }
@@ -123,7 +123,7 @@ namespace EveOPreview.View
 		// Step 1: the language (applied at once, so the rest is translated) and the theme
 		Action<string> WizardLanguageChosen { get; set; }
 		Action<AppTheme> WizardThemeChosen { get; set; }
-		// Step 1: "Disable all game log related features" ticked (true) or unticked
+		// Step 1: "Disable any log related features" ticked (true) or unticked
 		Action<bool> WizardGameLogFeaturesDisabledChosen { get; set; }
 		// Step 5's Next on a fresh profile: the suggested size and lock, written as shown
 		Action<WizardPreviewSize> WizardPreviewSizeChosen { get; set; }

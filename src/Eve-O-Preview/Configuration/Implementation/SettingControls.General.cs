@@ -38,10 +38,10 @@ namespace EveOPreview.Configuration
 			RegisterLoginWindow("ExcludeLoginScreensTogether", "ck@f9f7b3531e", defaults.ExcludeLoginScreensTogether, c => c.ExcludeLoginScreensTogether, (c, v) => c.ExcludeLoginScreensTogether = (bool)v, "39fa96fd2c", searchWords: "CharactersTabPage.ExcludeLoginScreensTogetherCheckBox");
 			// Drawn as "Show preview for a client at the login screen": the box is ticked while the setting is off (LoginScreensWindow)
 			RegisterLoginWindow("HideLoginClientThumbnail", "ck@39fa96fd2c", defaults.HideLoginClientThumbnail, c => c.HideLoginClientThumbnail, (c, v) => c.HideLoginClientThumbnail = (bool)v, "f9f7b3531e", searchWords: "CharactersTabPage.HideLoginClientThumbnailCheckBox");
-			RegisterLoginWindow("KeepCharacterAfterLogOff", "ck@5687777976", defaults.KeepCharacterAfterLogOff, c => c.KeepCharacterAfterLogOff, (c, v) => c.KeepCharacterAfterLogOff = (bool)v, "396b92b5a3", searchWords: "CharactersTabPage.KeepCharacterAfterLogOffCheckBox");
+			RegisterLoginWindow("KeepCharacterAfterLogOff", "ck@0316162e29", defaults.KeepCharacterAfterLogOff, c => c.KeepCharacterAfterLogOff, (c, v) => c.KeepCharacterAfterLogOff = (bool)v, "396b92b5a3", searchWords: "CharactersTabPage.KeepCharacterAfterLogOffCheckBox");
 			RegisterLoginWindow("LoginScreenCharacters", "btn:7739789b3f", defaults.LoginScreenCharacters, c => c.LoginScreenCharacters, (c, v) => c.LoginScreenCharacters = (List<string>)v, "7739789b3f", searchWords: "CharactersTabPage.LoginScreensButton");
 			// App-wide (the app settings file, not the profile): the registry reads the profile, so, as for DarkMode, the getter answers the default
-			RegisterLoginWindow("TellLoginScreensApart", "ck@396b92b5a3", false, c => false, (c, v) => { }, "5687777976", searchWords: "CharactersTabPage.TellLoginScreensApartCheckBox");
+			RegisterLoginWindow("TellLoginScreensApart", "ck@396b92b5a3", false, c => false, (c, v) => { }, "0316162e29", searchWords: "CharactersTabPage.TellLoginScreensApartCheckBox");
 		}
 
 		private static void RegisterGeneral(string propertyName, string element, object defaultValue, System.Func<IThumbnailConfiguration, object> getter,

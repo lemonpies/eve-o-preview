@@ -70,7 +70,7 @@ namespace EveOPreview.View.Windowless.Pages
 			/// <summary>Button in wizard-1</summary>
 			internal const string MsX = "ms-x";
 			/// <summary>CheckBox in wizard-1</summary>
-			internal const string CkDdbfbedac5 = "ck@ddbfbedac5";
+			internal const string CkD2500b9a60 = "ck@d2500b9a60";
 			/// <summary>CheckBox in wizard-1</summary>
 			internal const string Ck227cce036a = "ck@227cce036a";
 			/// <summary>Button in wizard-1</summary>

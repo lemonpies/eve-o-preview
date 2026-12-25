@@ -2,7 +2,7 @@
  "format": 1,
  "page": "00-shared-states-and-pickers-game-log",
  "source": "00-shared-states-and-pickers.html",
- "sha256": "0e97fa41b82eba561428aaa5f4de7d8033aea0c7c47d0f4c231156de60fa9f21",
+ "sha256": "bb3df1e37ed098e0a61f24a12e1f83b27ccde0ceedf8427d3ded8ed044e8b3cd",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -14,7 +14,7 @@
    "lightTwin": true,
    "caption": "E6.9 — 07 Wizard Step 6 Intel & Dotlan Cards: Off & “Hotkey only” States at Wizard Width (838 px)",
    "from": "00-shared-states-and-pickers.html .mswin#16",
-   "fromSha256": "0e97fa41b82eba561428aaa5f4de7d8033aea0c7c47d0f4c231156de60fa9f21",
+   "fromSha256": "bb3df1e37ed098e0a61f24a12e1f83b27ccde0ceedf8427d3ded8ed044e8b3cd",
    "root": {
     "name": "mswin.h-dlg",
     "id": "mswin.h-dlg",

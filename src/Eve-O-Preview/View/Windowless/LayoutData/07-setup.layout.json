@@ -2,7 +2,7 @@
  "format": 1,
  "page": "07-setup",
  "source": "07-setup-redesign.html",
- "sha256": "5cb8da3f11ef78c102a5a729d877bb4d3245ce10638e85b92327d26f42ad567f",
+ "sha256": "37706df43d051eae1d89f887b99cf2329ae49cb7a9921f7196498b58e6294435",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -6589,7 +6589,7 @@
         "id": "priv-box",
         "kind": "Box",
         "layout": "column",
-        "box": [11, 173.17, 838, 90],
+        "box": [11, 173.17, 838, 179],
         "pw": [0, 0.0, 94, 0],
         "ph": [0, 0.0, 0, 0],
         "row": ".wiz-body .priv-box",
@@ -6646,8 +6646,8 @@
           "growth": "down"
          },
          {
-          "name": "div:7ad8363ede",
-          "id": "div:7ad8363ede",
+          "name": "div:95813e3ada",
+          "id": "div:95813e3ada",
           "kind": "Label",
           "layout": "text",
           "box": [22, 200.92, 816, 31.5],
@@ -6657,17 +6657,17 @@
            "text": "SetupPrivBoxText"
           },
           "text": {
-           "key": "7ad8363ede",
-           "src": "Eve-O-Preview will never gather any of your data, has no telemetry and it will never ask you to login anywhere.{1/}Any game log related reads are strictly used for the features you chose to leave enabled and use.",
-           "en": "Eve-O-Preview will never gather any of your data, has no telemetry and it will never ask you to login anywhere.Any game log related reads are strictly used for the features you chose to leave enabled and use.",
+           "key": "95813e3ada",
+           "src": "EVE-O-Preview will never gather any of your data, has no telemetry and it will never ask you to login anywhere.{1/}Any game log related reads are strictly used for the features you chose to leave enabled and use.",
+           "en": "EVE-O-Preview will never gather any of your data, has no telemetry and it will never ask you to login anywhere.Any game log related reads are strictly used for the features you chose to leave enabled and use.",
            "sample": false,
            "role": "Body",
            "lineHeight": 15.75,
            "lines": [
-            [22, 199.92, 589.94, 215.92],
+            [22, 199.92, 591.39, 215.92],
             [22, 215.67, 519.45, 231.67]
            ],
-           "maxContent": 567.94,
+           "maxContent": 569.39,
            "ellipsis": false,
            "whiteSpace": "normal",
            "align": "start",
@@ -6679,7 +6679,125 @@
             "weight": 400,
             "family": "Segoe UI"
            },
-           "locale": "Windowless.t.7ad8363ede",
+           "locale": "Windowless.t.95813e3ada",
+           "anchor": "left"
+          },
+          "growth": "down"
+         },
+         {
+          "name": "div:37b7754d30",
+          "id": "div:37b7754d30",
+          "kind": "Label",
+          "layout": "text",
+          "box": [22, 246.42, 816, 31.5],
+          "pw": [0, 0.0, 94, 0.0],
+          "ph": [0, 0.0, 0, 0.0],
+          "margin": [14, 0, 0, 0],
+          "tokens": {
+           "text": "SetupPrivBoxText"
+          },
+          "text": {
+           "key": "37b7754d30",
+           "src": "Full character selection screen support / importing Eve characters from your local PC, require character IDs to be found and read, before the public endpoint of Fenris Creations translates them into the character names these features need to show you or retain for you.",
+           "en": "Full character selection screen support / importing Eve characters from your local PC, require character IDs to be found and read, before the public endpoint of Fenris Creations translates them into the character names these features need to show you or retain for you.",
+           "sample": false,
+           "role": "Body",
+           "lineHeight": 15.75,
+           "lines": [
+            [22, 245.42, 837.86, 261.42],
+            [22, 261.17, 577.06, 277.17]
+           ],
+           "maxContent": 1374.11,
+           "ellipsis": false,
+           "whiteSpace": "normal",
+           "align": "start",
+           "flex": false,
+           "runs": [],
+           "mode": "reflow",
+           "font": {
+            "px": 11.67,
+            "weight": 400,
+            "family": "Segoe UI"
+           },
+           "locale": "Windowless.t.37b7754d30",
+           "anchor": "left"
+          },
+          "growth": "down"
+         },
+         {
+          "name": "div:a7d276217e",
+          "id": "div:a7d276217e",
+          "kind": "Label",
+          "layout": "text",
+          "box": [22, 283.92, 816, 15.75],
+          "pw": [0, 0.0, 94, 0.0],
+          "ph": [0, 0.0, 0, 0.0],
+          "margin": [6, 0, 0, 0],
+          "tokens": {
+           "text": "SetupPrivBoxText"
+          },
+          "text": {
+           "key": "a7d276217e",
+           "src": "Intel and Dotlan actions send clipboard contents or current system to the right intel service provider through default browser on your activation only.",
+           "en": "Intel and Dotlan actions send clipboard contents or current system to the right intel service provider through default browser on your activation only.",
+           "sample": false,
+           "role": "Body",
+           "lineHeight": 15.75,
+           "lines": [
+            [22, 282.92, 787.91, 298.92]
+           ],
+           "maxContent": 765.91,
+           "ellipsis": false,
+           "whiteSpace": "normal",
+           "align": "start",
+           "flex": false,
+           "runs": [],
+           "mode": "reflow",
+           "font": {
+            "px": 11.67,
+            "weight": 400,
+            "family": "Segoe UI"
+           },
+           "locale": "Windowless.t.a7d276217e",
+           "anchor": "left"
+          },
+          "growth": "down"
+         },
+         {
+          "name": "div:6f9927d86b",
+          "id": "div:6f9927d86b",
+          "kind": "Label",
+          "layout": "text",
+          "box": [22, 305.67, 816, 15.75],
+          "pw": [0, 0.0, 94, 0.0],
+          "ph": [0, 0.0, 0, 0.0],
+          "margin": [6, 0, 0, 0],
+          "tokens": {
+           "text": "SetupPrivBoxText"
+          },
+          "text": {
+           "key": "6f9927d86b",
+           "src": "Status markers read strictly what they need from logs, never edit logs and nothing ever leaves your computer.",
+           "en": "Status markers read strictly what they need from logs, never edit logs and nothing ever leaves your computer.",
+           "sample": false,
+           "role": "Body",
+           "lineHeight": 15.75,
+           "lines": [
+            [22, 304.67, 585.34, 320.67]
+           ],
+           "maxContent": 563.34,
+           "ellipsis": false,
+           "whiteSpace": "normal",
+           "align": "start",
+           "flex": false,
+           "runs": [],
+           "mode": "reflow",
+           "font": {
+            "px": 11.67,
+            "weight": 400,
+            "family": "Segoe UI"
+           },
+           "locale": "Windowless.t.6f9927d86b",
            "anchor": "left"
           },
           "growth": "down"
@@ -6689,7 +6807,7 @@
           "id": "div:b61cdc63de",
           "kind": "Label",
           "layout": "text",
-          "box": [22, 238.42, 816, 15.75],
+          "box": [22, 327.42, 816, 15.75],
           "pw": [0, 0.0, 94, 0.0],
           "ph": [0, 0.0, 0, 0.0],
           "margin": [6, 0, 0, 0],
@@ -6704,7 +6822,7 @@
            "role": "Body",
            "lineHeight": 15.75,
            "lines": [
-            [22, 237.42, 433.5, 253.42]
+            [22, 326.42, 433.5, 342.42]
            ],
            "maxContent": 411.5,
            "ellipsis": false,
@@ -6730,7 +6848,7 @@
         "id": "card#1",
         "kind": "Box",
         "layout": "column",
-        "box": [11, 271.17, 838, 82.16],
+        "box": [11, 360.17, 838, 96.73],
         "pw": [0, 0.0, 94, 0.0],
         "ph": [0, 0.0, 0, 0.0],
         "cls": "card",
@@ -6749,7 +6867,7 @@
           "id": "chdr#1",
           "kind": "Box",
           "layout": "row",
-          "box": [22, 280.17, 816, 20],
+          "box": [22, 369.17, 816, 20],
           "pw": [0, 0.0, 94, 0],
           "ph": [0, 0.0, 0, 0],
           "row": ".chdr",
@@ -6765,7 +6883,7 @@
             "id": "ct:3258362ee3",
             "kind": "Label",
             "layout": "text",
-            "box": [22, 283.08, 92.5, 14.17],
+            "box": [22, 372.08, 92.5, 14.17],
             "pw": [0, 0.0, 0.0, 0.0],
             "ph": [0, 0.0, 0.0, 0.0],
             "row": ".ct",
@@ -6782,7 +6900,7 @@
              "role": "CardTitle",
              "lineHeight": 14.18,
              "lines": [
-              [22, 282.08, 114.5, 298.08]
+              [22, 371.08, 114.5, 387.08]
              ],
              "maxContent": 92.5,
              "ellipsis": true,
@@ -6806,7 +6924,7 @@
             "id": "chdr-meta:0c6c4102d4",
             "kind": "Label",
             "layout": "text",
-            "box": [797.17, 284.03, 40.83, 12.27],
+            "box": [797.17, 373.03, 40.83, 12.27],
             "pw": [94.0, 0.0, 0.0, 0.0],
             "ph": [0.0, 0.0, 0.0, 0.0],
             "row": ".chdr-meta",
@@ -6822,7 +6940,7 @@
              "role": "Small",
              "lineHeight": 12.27,
              "lines": [
-              [797.17, 282.03, 838, 297.03]
+              [797.17, 371.03, 838, 386.03]
              ],
              "maxContent": 40.83,
              "ellipsis": false,
@@ -6848,7 +6966,7 @@
           "id": "div#1",
           "kind": "Box",
           "layout": "column",
-          "box": [22, 306.17, 816, 37.16],
+          "box": [22, 395.17, 816, 51.73],
           "pw": [0, 0.0, 94, 0.0],
           "ph": [0, 0.0, 0, 0.0],
           "gap": [8, 8],
@@ -6857,10 +6975,10 @@
           "children": [
            {
             "name": "ck#0",
-            "id": "ck@ddbfbedac5",
+            "id": "ck@d2500b9a60",
             "kind": "CheckBox",
             "layout": "row",
-            "box": [22, 306.17, 816, 14.58],
+            "box": [22, 395.17, 816, 14.58],
             "pw": [0, 0.0, 94, 0.0],
             "ph": [0, 0.0, 0, 0.0],
             "style": "Glyph",
@@ -6875,7 +6993,7 @@
               "id": "g#0",
               "kind": "Box",
               "layout": "row",
-              "box": [22, 307.17, 13, 13],
+              "box": [22, 396.17, 13, 13],
               "pw": [0, 0.0, 0, 0],
               "ph": [0, 0.0, 0, 0],
               "row": ".ck .g",
@@ -6898,7 +7016,7 @@
               "id": "span:227cce036a",
               "kind": "Label",
               "layout": "text",
-              "box": [41, 306.17, 232.55, 14.58],
+              "box": [41, 395.17, 232.55, 14.58],
               "pw": [0, 0.0, 0.0, 0.0],
               "ph": [0, 0.0, 0.0, 0.0],
               "tokens": {
@@ -6912,7 +7030,7 @@
                "role": "Body",
                "lineHeight": 14.59,
                "lines": [
-                [41, 305.17, 273.55, 321.17]
+                [41, 394.17, 273.55, 410.17]
                ],
                "maxContent": 232.55,
                "ellipsis": false,
@@ -6938,7 +7056,7 @@
             "id": "ck@227cce036a",
             "kind": "CheckBox",
             "layout": "row",
-            "box": [22, 328.75, 816, 14.58],
+            "box": [22, 417.75, 816, 29.16],
             "pw": [0, 0.0, 94, 0.0],
             "ph": [0, 0.0, 0, 0.0],
             "style": "Glyph",
@@ -6953,7 +7071,7 @@
               "id": "g#1",
               "kind": "Box",
               "layout": "row",
-              "box": [22, 329.75, 13, 13],
+              "box": [22, 418.75, 13, 13],
               "pw": [0, 0.0, 0, 0],
               "ph": [0, 0.0, 0, 0],
               "row": ".ck .g",
@@ -6972,42 +7090,43 @@
               "drawnBy": "ck#1"
              },
              {
-              "name": "span:ddbfbedac5",
-              "id": "span:ddbfbedac5",
+              "name": "span:d2500b9a60",
+              "id": "span:d2500b9a60",
               "kind": "Label",
               "layout": "text",
-              "box": [41, 328.75, 677.28, 14.58],
-              "pw": [0, 0.0, 0.0, 0.0],
-              "ph": [0, 0.0, 0.0, 0.0],
+              "box": [41, 417.75, 797, 29.16],
+              "pw": [0, 0.0, 94, 0.0],
+              "ph": [0, 0.0, 0, 0.0],
               "tokens": {
                "text": "Text"
               },
               "text": {
-               "key": "ddbfbedac5",
-               "src": "Disable all game log related features (Import Characters, Status Markers, Open Dotlan for current system and Login Screen Support)",
-               "en": "Disable all game log related features (Import Characters, Status Markers, Open Dotlan for current system and Login Screen Support)",
+               "key": "d2500b9a60",
+               "src": "Disable any log related features completely until I turn them back on again (Import Characters automatically, Status markers, Dotlan current system action and full Character Selection Screen support).",
+               "en": "Disable any log related features completely until I turn them back on again (Import Characters automatically, Status markers, Dotlan current system action and full Character Selection Screen support).",
                "sample": false,
                "role": "Body",
                "lineHeight": 14.59,
                "lines": [
-                [41, 327.75, 718.28, 343.75]
+                [41, 416.75, 831.13, 432.75],
+                [41, 431.33, 269.06, 447.33]
                ],
-               "maxContent": 677.28,
+               "maxContent": 1021.38,
                "ellipsis": false,
                "whiteSpace": "normal",
                "align": "start",
                "flex": false,
                "runs": [],
-               "mode": "line",
+               "mode": "reflow",
                "font": {
                 "px": 11.67,
                 "weight": 400,
                 "family": "Segoe UI"
                },
-               "locale": "Windowless.t.ddbfbedac5",
+               "locale": "Windowless.t.d2500b9a60",
                "anchor": "left"
               },
-              "growth": "right"
+              "growth": "down"
              }
             ]
            }
@@ -7025,7 +7144,7 @@
         "ph": [0, 112.0, 0, 0.0],
         "cls": "hint",
         "pad": [0, 2, 0, 2],
-        "margin": [198.02, 0, 0, 0],
+        "margin": [94.44, 0, 0, 0],
         "marginAuto": [true, false, false, false],
         "tokens": {
          "text": "Hint"
@@ -24877,49 +24996,6 @@
                 ]
                }
               ]
-             },
-             {
-              "name": "hk-hint:a342d0ffa7",
-              "id": "hk-hint:a342d0ffa7",
-              "kind": "Label",
-              "layout": "text",
-              "box": [436, 544.73, 402, 18.27],
-              "pw": [94, 0.0, 0, 0.0],
-              "ph": [0, 112.0, 0, 0.0],
-              "row": ".card .hk-hint",
-              "cls": "hk-hint",
-              "pad": [6, 0, 0, 0],
-              "margin": [98.52, 0, 0, 0],
-              "marginAuto": [true, false, false, false],
-              "tokens": {
-               "text": "GeneralCardHkHintText"
-              },
-              "text": {
-               "key": "a342d0ffa7",
-               "src": "Mouse buttons and the mouse wheel work as keys too.",
-               "en": "Mouse buttons and the mouse wheel work as keys too.",
-               "sample": false,
-               "role": "Small",
-               "lineHeight": 12.27,
-               "lines": [
-                [436, 548.73, 694.66, 563.73]
-               ],
-               "maxContent": 258.66,
-               "ellipsis": false,
-               "whiteSpace": "normal",
-               "align": "start",
-               "flex": false,
-               "runs": [],
-               "mode": "reflow",
-               "font": {
-                "px": 10.67,
-                "weight": 400,
-                "family": "Segoe UI"
-               },
-               "locale": "Windowless.t.a342d0ffa7",
-               "anchor": "left"
-              },
-              "growth": "down"
              }
             ]
            }

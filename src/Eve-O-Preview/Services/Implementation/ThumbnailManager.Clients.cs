@@ -200,8 +200,8 @@ namespace EveOPreview.Services
 				this.UpdatePriorityBoost();
 			}
 
-			// The launch lines of the clients that wait for theirs are looked for (the setting "Tell login screens apart by the
-			// EVE launcher's log"; nothing happens with it off)
+			// The launch lines of the clients that wait for theirs are looked for (the setting "Tell login screens apart by
+			// character IDs found in the launcher log"; nothing happens with it off)
 			this.TickLaunchRoute(viewsAdded, viewsRemoved);
 
 			// A window's character changed, or a window that had one closed: the restart record is written (not for a log-off), off
