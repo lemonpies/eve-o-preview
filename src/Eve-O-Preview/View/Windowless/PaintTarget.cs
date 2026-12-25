@@ -101,6 +101,23 @@ namespace EveOPreview.View.Windowless
 			g.DrawPath(pen, path);
 		}
 
+		public static void DrawRectangle(Graphics g, Pen pen, float x, float y, float width, float height)
+		{
+#if !LINUX
+			if (D2DSurface.Of(g) is not null)
+			{
+				using (GraphicsPath path = new GraphicsPath())
+				{
+					path.AddRectangle(new RectangleF(x, y, width, height));
+					PaintTarget.DrawPath(g, pen, path);
+				}
+
+				return;
+			}
+#endif
+			g.DrawRectangle(pen, x, y, width, height);
+		}
+
 		public static void DrawLines(Graphics g, Pen pen, PointF[] points)
 		{
 #if !LINUX

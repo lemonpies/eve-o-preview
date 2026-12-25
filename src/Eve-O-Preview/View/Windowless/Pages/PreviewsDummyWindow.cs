@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
+using EveOPreview.Configuration;
 using EveOPreview.Services;
 using EveOPreview.View.Windowless.Layout;
 
@@ -15,7 +16,9 @@ namespace EveOPreview.View.Windowless.Pages
 	/// off hides its symbol. A chip shows its symbol whatever the status's Symbol box says, as drawn. A symbol the view doesn't draw is put in the block from the drawing that does (a Dummy view of the record, else
 	/// Tab 2's slot of its status at the Dummy's slot size) the first time its chip goes on. The window keeps no setting: the page gives it the
 	/// chips and the places of the parts, and the window the live look of each status's bleed (BleedLookOf), whose pulse the canvas shows while
-	/// the window is shown, as it does the comets of a Flow active client border (SetComets)
+	/// the window is shown. Its Active client border box, unticked in every window opened, shows the look the page gives of the profile's
+	/// border (SetBorderLook) on the canvas while it is ticked, a Flow one's comets moving by the same timer; it is the window's alone and
+	/// writes no setting
 	/// </summary>
 	internal sealed partial class PreviewsDummyWindow
 	{
@@ -38,6 +41,9 @@ namespace EveOPreview.View.Windowless.Pages
 		// The empty symbol block's placeholder text (.dprev-syms-ph: "No symbols"), shown while no symbol is
 		private const string PlaceholderClass = "dprev-syms-ph";
 
+		// The Active client border box between the canvas and the chips (#dprev-ac)
+		private const string BorderBoxKey = "dprev-ac";
+
 		// A symbol put in the block, by its chip: the slot it is taken from, at the Dummy's slot size (null: no drawing has it)
 		private static readonly Dictionary<string, ElementData> SymbolDonors = new Dictionary<string, ElementData>(StringComparer.Ordinal);
 
@@ -52,6 +58,7 @@ namespace EveOPreview.View.Windowless.Pages
 		private NineCellElement _canvas;
 		private ElementData _block;
 		private Element _placeholder;
+		private (Color Colour, int Thickness, OutlineStyle Style)? _borderLook;
 		private Timer _pulse;
 
 		/// <summary>
@@ -66,6 +73,9 @@ namespace EveOPreview.View.Windowless.Pages
 
 		/// <summary>The Dummy canvas (the preview's stand-in, its parts dragged onto its nine cells).</summary>
 		internal NineCellElement DummyCanvas => this._canvas;
+
+		/// <summary>The Active client border box, or null in a drawn state whose record draws none.</summary>
+		internal CheckBoxElement BorderBox { get; private set; }
 
 		/// <summary>
 		/// The live look of a status's bleed, the window's (the profile's bleed colour, reach and strength, and whether the bleeds pulse), or
@@ -140,21 +150,38 @@ namespace EveOPreview.View.Windowless.Pages
 			}
 		}
 
-		/// <summary>
-		/// The active client border in the Flow style, in the player's colour and thickness, in place of the border the canvas is drawn
-		/// with; null (the border off, or in another style) for the drawn one
-		/// </summary>
-		internal void SetComets((Color Colour, int Thickness)? border)
+		/// <summary>The look of the profile's active client border: its colour, its thickness and its style, shown while the window's box is ticked.</summary>
+		internal void SetBorderLook(Color colour, int thickness, OutlineStyle style)
 		{
-			if (this._canvas == null || (!border.HasValue && !this._canvas.Comets.HasValue))
+			this._borderLook = (colour, thickness, style);
+			this.ShowBorder();
+		}
+
+		// The border on the canvas while the window's box is ticked, none otherwise; the pulse's timer runs while it is a Flow one
+		private void ShowBorder()
+		{
+			bool shown = this._borderLook.HasValue && (this.BorderBox?.Checked ?? false);
+			if (this._canvas == null || (!shown && !this._canvas.ActiveBorder.HasValue))
 			{
 				return;
 			}
 
-			this._canvas.Comets = border.HasValue ? (border.Value.Colour, border.Value.Thickness, DualCometBorder.LapAt(this.PulseClock())) : ((Color, int, double)?)null;
+			if (shown)
+			{
+				(Color colour, int thickness, OutlineStyle style) = this._borderLook.Value;
+				this._canvas.ActiveBorder = (colour, thickness, style, style == OutlineStyle.DualComet ? DualCometBorder.LapAt(this.PulseClock()) : 0.0);
+			}
+			else
+			{
+				this._canvas.ActiveBorder = null;
+			}
+
 			this._canvas.Invalidate();
 			this.ShowPulse();
 		}
+
+		// Whether a Flow border shows now
+		private bool CometsShown => this._canvas?.ActiveBorder?.Style == OutlineStyle.DualComet;
 
 		// The DPS meter block's two lines (.dprev-dps .dps-in, .dps-out)
 		internal const string DamageInLine = "dps-in";
@@ -364,9 +391,10 @@ namespace EveOPreview.View.Windowless.Pages
 		internal void PulseTick()
 		{
 			this.ShowSymbolPulse();
-			if (this._canvas?.Comets is (Color colour, int thickness, double _))
+			if (this.CometsShown)
 			{
-				this._canvas.Comets = (colour, thickness, DualCometBorder.LapAt(this.PulseClock()));
+				(Color colour, int thickness, OutlineStyle style, _) = this._canvas.ActiveBorder.Value;
+				this._canvas.ActiveBorder = (colour, thickness, style, DualCometBorder.LapAt(this.PulseClock()));
 				this._canvas.Invalidate();
 			}
 
@@ -402,6 +430,12 @@ namespace EveOPreview.View.Windowless.Pages
 			foreach (ChipElement chip in this.ChipElements)
 			{
 				chip.Toggled += (sender, e) => this.ShowChips();
+			}
+
+			if (this.Built.Elements.TryGetValue(PreviewsDummyWindow.BorderBoxKey, out Element box))
+			{
+				this.BorderBox = (CheckBoxElement)box;
+				this.BorderBox.CheckedChanged += (sender, e) => this.ShowBorder();
 			}
 
 			// The "×" is icon-only: named for a screen reader in the window's language (row bbfa773e5a, the names for icon-only elements,
@@ -452,7 +486,7 @@ namespace EveOPreview.View.Windowless.Pages
 		private void ShowPulse()
 		{
 			(BleedLook Look, bool Pulse, double Level)? bleed = this._canvas?.Bleed;
-			bool run = ((this.BleedLookOf != null && bleed.HasValue && bleed.Value.Pulse) || this.SymbolsPulse || (this._canvas?.Comets.HasValue ?? false)) && !this.Canvas.IsDisposed && this.Canvas.Visible;
+			bool run = ((this.BleedLookOf != null && bleed.HasValue && bleed.Value.Pulse) || this.SymbolsPulse || this.CometsShown) && !this.Canvas.IsDisposed && this.Canvas.Visible;
 			if (!run)
 			{
 				this._pulse?.Stop();

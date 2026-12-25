@@ -317,8 +317,8 @@ namespace EveOPreview.View
 			}
 		}
 
-		// Live status marker size, label font/colour/outline, the DPS meter's colours and a Flow active client border on an open Dummy
-		// preview
+		// Live status marker size, label font/colour/outline, the DPS meter's colours and the active client border's look on an open Dummy
+		// preview. The Dummy's own box alone says whether it shows that border: whether the profile's border is on plays no part
 		private void ShowDummyLooks(PreviewsDummyWindow dummy)
 		{
 			if (dummy == null)
@@ -332,8 +332,7 @@ namespace EveOPreview.View
 			dummy.SetLabelLook(MainForm.DummySystemPart, this._systemNameLabel.Font, this._systemNameLabel.Fore, this._systemNameLabel.Outline, this._systemNameLabel.OutlineSize);
 			dummy.SetLabelLook(MainForm.DummyWormholePart, this._gameLogChoices.WormholeClassFont, WormholeClasses.ColourOf(MainForm.DummyWormholeClass), Color.Black, 1);
 			dummy.SetDamageColors(this._gameLogChoices.DamageIncomingColor, this._gameLogChoices.DamageOutgoingColor);
-			bool comets = this._enableActiveClientHighlight && (this._activeClientOutlineStyle == ViewOutlineStyle.DualComet);
-			dummy.SetComets(comets ? (this._activeClientHighlightColor, this._activeClientHighlightThickness) : null);
+			dummy.SetBorderLook(this._activeClientHighlightColor, this._activeClientHighlightThickness, (OutlineStyle)this._activeClientOutlineStyle);
 		}
 
 		private void ShowDummyParts(PreviewsDummyWindow dummy)
