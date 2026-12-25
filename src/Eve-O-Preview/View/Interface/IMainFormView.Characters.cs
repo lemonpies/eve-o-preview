@@ -251,8 +251,7 @@ namespace EveOPreview.View
 		// the drawn Import cycle groups window, modal, on a tab, asking the presenter what source answers while it is open; it returns
 		// when the player closes it
 		void ShowCycleGroupsImport(CycleGroupsImportTab tab, CycleGroupsImportSource source);
-		// (groupIndex, offset): move a cycle group earlier (-1) or later (+1) in the list of groups: the Settings column's Move group up and
-		// Move group down
+		// (groupIndex, offset): move a cycle group that many places earlier (below 0) or later in the list of groups: its row dropped there
 		Action<int, int> CycleGroupMoveRequested { get; set; }
 		// What each cycle group's section header, its row of the first column and the Settings column show, in the order of the names given to SetCharacters: its first forward and
 		// backward key (Keys.None: none) and whether it resumes where it left off. Pushed with the rows and again when a key or the choice

@@ -2,7 +2,7 @@
  "format": 1,
  "page": "04-cycle-groups-import",
  "source": "04-cycle-groups-redesign.html",
- "sha256": "44e2c1965ecca9139a3eab448f24939abd57b60c2cd8c01fc2e2fd22ddce6c18",
+ "sha256": "177fd5d04eeef548840f53b23fb673337242dfb3133ef7f67f14c94b6d8cd602",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -13,7 +13,7 @@
    "probe": [94, 112],
    "caption": "2a. Import cycle groups — Import from EVE Launcher (560 × 332 px)",
    "from": "04-cycle-groups-redesign.html .mswin#0",
-   "fromSha256": "44e2c1965ecca9139a3eab448f24939abd57b60c2cd8c01fc2e2fd22ddce6c18",
+   "fromSha256": "177fd5d04eeef548840f53b23fb673337242dfb3133ef7f67f14c94b6d8cd602",
    "root": {
     "name": "mswin",
     "id": "mswin",
@@ -1746,7 +1746,7 @@
    "probe": [94, 112],
    "caption": "2b. Import cycle groups — Import from config file (560 × 332 px)",
    "from": "04-cycle-groups-redesign.html .mswin#1",
-   "fromSha256": "44e2c1965ecca9139a3eab448f24939abd57b60c2cd8c01fc2e2fd22ddce6c18",
+   "fromSha256": "177fd5d04eeef548840f53b23fb673337242dfb3133ef7f67f14c94b6d8cd602",
    "root": {
     "name": "mswin",
     "id": "mswin",
