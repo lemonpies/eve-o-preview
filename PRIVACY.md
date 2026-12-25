@@ -4,17 +4,19 @@ Last updated: 25 December 2026. Applies to version 9.0.0.
 
 ### Does EVE-O-Preview ask users to log in anywhere, or does it gather data on its users?
 
-**That is a hard no and will never be added.** Everything EVE-O-Preview saves is stored on your PC, it has no telemetry, and it never sends anything to us. Data leaves your PC in the following four cases only, and each can be switched off or left unused:
+**That is a hard no and will never be added.** Everything will always be stored locally, and nothing is ever sent to us. Data leaves your PC in the following four cases only, and each can be opted out of:
 
-1: Intel action: sends what you copied, on activation only, to the one intel provider that fits it.
-   - A single line, such as the name of a character, system, corporation or alliance, opens as a zKillboard search in your default browser. EVE-O-Preview makes no request of its own for it.
-   - Multiple lines of names (a copied Local member list) are sent by EVE-O-Preview itself to localthreat.xyz, and a copied d-scan to dscan.info, as an HTTPS POST that creates a scan report. The report's page then opens in your default browser.
+1: Intel action: sends what you copied, on activation, to the one intel provider that fits it: a single line to zKillboard, multiple lines of names to localthreat.xyz and lines recognised as a dscan to dscan.info, in your default browser.
+   - A single line, such as the name of a character, system, corporation or alliance, opens as a zKillboard search. EVE-O-Preview makes no request of its own for it.
+   - Multiple lines of names (a copied Local member list) and a dscan are sent by EVE-O-Preview itself, as an HTTPS POST that creates a scan report. The report's page then opens in your browser.
 
-2: Dotlan action: opens your preferred type of Dotlan page, on activation only, for your current system or for the system name you copied, in your default browser.
+2: Dotlan action: sends the system name you copied or your current system, on activation, to your preferred type of Dotlan page, in your default browser.
 
 3: Full character selection screen support and importing EVE characters from your local PC require character IDs to be found and read, before the public endpoint of Fenris Creations (ESI) translates them into the character names these features need to show you or retain for you. Only the character IDs are sent, several in one request. While full character selection screen support is on, this happens in the background.
 
-4: Update check: on by default. Once per start, EVE-O-Preview reads a small version file from its public GitHub repository, to tell you when a newer release is out. This is a read-only HTTPS request, and you can switch it off.
+4: Update check: EVE-O-Preview may check for updates when enabled, which sends its version number. This is on by default: once per start, it reads a small version file from its public GitHub repository, to tell you when a newer release is out. It is a read-only HTTPS request, and you can switch it off.
+
+What EVE-O-Preview reads stays on your PC, except in the four cases above: the window titles of your EVE clients and, while game log features are enabled, the log files of EVE and the EVE launcher. Character names, IDs and which characters belong to which account are saved in EVE-O-Preview's settings folders, where you can view or delete them at any time.
 
 Links you click, such as the GitHub link on the About page or the page of a new release, open in your default browser.
 
@@ -34,7 +36,7 @@ Links you click, such as the GitHub link on the About page or the page of a new 
 
 6: Configuration files: looks for settings of earlier versions and other copies so it can offer them to you, and reads the file you choose to import.
 
-7: Mouse buttons: only while a mouse button or the wheel is set as a hotkey, it sees mouse button and wheel events, to recognise that hotkey. It never sends input to EVE.
+7: Mouse and keys: while a client or the settings window is open, it checks whether a mouse button is held down, so a switch waits until you release your click. Around a switch or minimize, and while "Prewarm the next client in cycle, by unminimizing this inactive client." is enabled, it also checks whether Alt or a Windows key is held down, and Tab or Esc together with Alt. Mouse button and wheel events are seen only while a mouse button or the wheel is set as a hotkey, to recognise that hotkey. None of this is sent, and what you type is never recorded. The debug logs, and the crash file after a crash, can note how a click or key press affected a switch, such as whether a mouse button was held down and how long ago it was released. EVE-O-Preview never sends input to EVE.
 
 ### What does EVE-O-Preview save on my PC?
 
@@ -47,7 +49,7 @@ Links you click, such as the GitHub link on the About page or the page of a new 
 | Debug logs and snapshots | `%APPDATA%\EVE-O Preview\logs` | `logs` folder beside the program |
 | Crash file: `EVE-O-Preview.log` | `%APPDATA%\EVE-O Preview` | Beside the program, or `%APPDATA%\EVE-O Preview` if that folder can't be written |
 
-Older versions kept everything in one `EVE-O-Preview.json`. EVE-O-Preview looks for that file to offer you an import, and leaves it as it is.
+Older versions kept everything, character names included, in one `EVE-O-Preview.json` or `EVE-O Preview.json`, often beside the program. EVE-O-Preview looks for those files to offer you an import, and leaves them as they are.
 
 1: Profiles: character names, labels, hotkeys, cycle groups, the layout of your previews, and any folder or picture you chose.
 
@@ -77,17 +79,21 @@ Older versions kept everything in one `EVE-O-Preview.json`. EVE-O-Preview looks 
 
 1: Intel and Dotlan actions: off until you enable them, and they send nothing until you activate them.
 
-2: Game log features, full character selection screen support and character import: tick "Disable any log related features completely until I turn them back on again" in the setup wizard, which you can open again from the Setup page. No log of EVE or the EVE launcher is then read and no character name is looked up, unless you agree to turn these features back on. What was saved before stays until you remove it.
+2: Game log features, full character selection screen support and character import: tick "Disable any log related features completely until I turn them back on again" in the setup wizard, which you can open again from the Setup page. No log of EVE or the EVE launcher is then read and no character name is looked up, unless you agree to turn these features back on. What was saved before stays until you remove it. If you want to forget accounts, do that first (see 6), as this switches off the setting it needs.
 
-3: Update check: untick "Check for updates when I start EVE-O-Preview" on the Setup page, or tick "Disable notifications about available updates." in the setup wizard.
+3: Only the launcher logs and the character names looked up in the background: untick "Tell login screens apart by character IDs found in the launcher log and translated into character names through public ESI lookup", on the General page under "Character Selection Screen…". It is one setting for all profiles, and off by default. Forget accounts first here too (see 6).
 
-4: Forget a character: immediately removes its cached IDs, its name and its imported rows from the app settings, and its settings from the current profile. The account ID goes too when no other character is known on that account and you gave the account no name. Close the character's client first.
+4: Update check: untick "Check for updates when I start EVE-O-Preview" on the Setup page, or tick "Disable notifications about available updates." in the setup wizard.
 
-5: Forget an account: immediately removes its account ID and name from the app settings, with the cached IDs, names and imported rows of its characters. A character that is also known on another account stays with that account.
+5: Forget a character: close its client, then click the bin in its row on the Characters page. This immediately removes its cached IDs, its name and its imported rows from the app settings, and its settings from the current profile. The account ID goes too when no other character is known on that account and you gave the account no name. The bin is greyed for a character known only from the EVE launcher's logs: forget its account instead.
 
-6: What Forget does not reach: settings saved for a character in other profiles, and logs, crash files or zips made earlier. For an account, its characters' settings in your profiles stay too. **If "Tell login screens apart when characters log out" stays enabled, EVE-O-Preview can learn a forgotten character or account again after a restart, from the recent logs EVE's own launcher keeps on your PC.** Switch that off first if you want it to stay forgotten.
+6: Forget an account: close its clients, then open the General page, "Character Selection Screen…", "Accounts and their characters…", and click Forget beside the account. It takes effect when you click OK: its account ID and name are removed from the app settings, with the cached IDs, names and imported rows of its characters. A character that is also known on another account stays with that account. "Accounts and their characters…" is greyed unless both "Tell login screens apart when characters log out" and "Tell login screens apart by character IDs found in the launcher log and translated into character names through public ESI lookup" are ticked.
 
-7: Everything: close EVE-O-Preview and delete the folder `%APPDATA%\EVE-O Preview`. With portable storage, also delete the `Profiles` and `logs` folders and `EVE-O-Preview.log` beside the program. Delete zips you saved elsewhere yourself.
+7: Keep it forgotten: **while "Tell login screens apart by character IDs found in the launcher log and translated into character names through public ESI lookup" is ticked, EVE-O-Preview can learn a forgotten character or account again: when you play it, or after a restart from the recent logs EVE's own launcher keeps on your PC.** Forget the account first, click OK, and only then untick that box: unticking it greys "Accounts and their characters…", so you can't forget an account while it is off.
+
+8: What Forget does not reach: settings saved for a character in other profiles, logs, crash files or zips made earlier, and the copy EVE-O-Preview keeps of a settings file that was damaged. For an account, its characters' settings in your profiles stay too.
+
+9: Everything: close EVE-O-Preview and delete the folder `%APPDATA%\EVE-O Preview`. With portable storage, also delete the `Profiles` and `logs` folders and `EVE-O-Preview.log` beside the program and, if present, an older version's `EVE-O-Preview.json` or `EVE-O Preview.json` there, which can hold character names too. Delete zips and import reports you saved elsewhere yourself.
 
 ### Changes and contact
 
