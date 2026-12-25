@@ -112,6 +112,9 @@ namespace EveOPreview.View
 			page.BackwardKeysClicked = () => this.SelectedGroupEdit(index => this.RunAfterClick(() => this.HotkeyListEditRequested?.Invoke(ViewHotkeyList.CycleBackward, index)));
 			page.PriorityChanged = priority => this.SelectedGroupEdit(index => this.CycleGroupKeepPlaceChanged?.Invoke(index, priority));
 			page.MemberMoved = (title, offset) => this.SelectedGroupEdit(index => this.MoveCycleGroupMember(index, title, offset));
+			// Several members moved together, or clients dragged into a group: one edit, at once as the other drops
+			page.MembersReordered = members => this.SelectedGroupEdit(index => this.CycleGroupMembershipRenumberRequested?.Invoke(index, members.ToList()));
+			page.MembersAdded = (index, titles) => this.CycleGroupMembersAddRequested?.Invoke(index, titles.ToList());
 			page.MemberRemoved = title => this.SelectedGroupEdit(index => this.RunAfterClick(() => this.CycleGroupMembershipChanged?.Invoke(index, title, false)));
 			page.MemberAdded = title => this.SelectedGroupEdit(index => this.RunAfterClick(() => this.CycleGroupMembershipChanged?.Invoke(index, title, true)));
 		}

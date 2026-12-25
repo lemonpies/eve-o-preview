@@ -213,18 +213,10 @@ namespace EveOPreview.View.Windowless.Pages
 		/// </summary>
 		internal void SetGroups(IReadOnlyList<CycleGroupEntry> entries, IReadOnlyList<CycleGroupClient> clients, int selectedIndex)
 		{
-			// the Members row selected stays selected while its group stays selected and it stays a member (B72: Alt+Up / Alt+Down go on moving
-			// it; the groups list made again passes through no selection, which empties the table; review F4)
-			string group = this.Selected?.Name;
-			string member = this.Members.SelectedKey;
 			this.Entries = entries.ToList();
 			this._clients = clients.GroupBy(c => c.Title, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.First(), StringComparer.Ordinal);
 			this.ShowGroups(selectedIndex);
 			this.ShowSelection();
-			if (member != null && this.Selected?.Name == group && this.Members.Keys.Contains(member))
-			{
-				this.Quietly(() => this.Members.SelectedKey = member);
-			}
 		}
 
 		/// <summary>Selects a group's row (-1: none) without raising the page's Actions; the rest of the page follows.</summary>
@@ -436,25 +428,16 @@ namespace EveOPreview.View.Windowless.Pages
 			};
 			this._sourcesList.SelectionChanged += (sender, e) => this.Raise(() => this.SourceSelected?.Invoke(this.SelectedSource));
 
-			// The Members rows move by drag inside the table (B45, L35), and take a row dragged from Add to group (B57, L45), which joins the
-			// group as + adds it (00 draws the table as the target, no place in it: .tbox.drop-active); .1. The table is one Tab stop whose
-			// arrows select a row, so Alt+Up / Alt+Down move a member from the keyboard too (B72)
+			// The Members rows move by drag inside the table (B45, L35). The table is one Tab stop whose arrows select a row, so Alt+Up /
+			// Alt+Down move a member from the keyboard too (B72)
 			this.Members.ReorderByDrag = true;
 			this.Members.KeyboardSelect = true;
-			this.Members.TakesFrom = this._sourcesList;
 			this.Members.RowMoved += (sender, moved) =>
 			{
 				string title = this.Members.Keys[moved.To];
 				this.Raise(() => this.MemberMoved?.Invoke(title, moved.To - moved.From));
 			};
-			this.Members.RowTaken += (sender, taken) =>
-			{
-				string title = taken.Row.Name.StartsWith("src-box:", StringComparison.Ordinal) ? taken.Row.Name.Substring("src-box:".Length) : null;
-				if (title != null)
-				{
-					this.Raise(() => this.MemberAdded?.Invoke(title));
-				}
-			};
+			this.BindSelection();
 
 			// The Members rows' controls, wired as the table makes them (a row made again is wired again), and Alt+Up / Alt+Down (B72)
 			this.Canvas.LayoutDone += this.CanvasLaidOut;
@@ -649,7 +632,13 @@ namespace EveOPreview.View.Windowless.Pages
 				this.ClearRefusals();
 			}
 
-			this.ShowMembers();
+			bool keep = this.KeepsSelections(selected);
+			if (!keep)
+			{
+				this.Quietly(() => this._sourcesList.SelectedIndex = -1);
+			}
+
+			this.ShowMembers(keep);
 			this.ShowSources();
 		}
 
@@ -734,8 +723,9 @@ namespace EveOPreview.View.Windowless.Pages
 		}
 
 		// The Members table (B42-B48, B60): one row per member in cycle order, an offline client's in the table's offline look; the title and
-		// meta count the members and the online EVE characters (ma:803)
-		private void ShowMembers()
+		// meta count the members and the online EVE characters (ma:803). The selected rows stay so while their group does (keepSelection),
+		// so Alt+Up / Alt+Down go on moving a member (B72)
+		private void ShowMembers(bool keepSelection)
 		{
 			CycleGroupEntry selected = this.Selected;
 			// B49 a group with no member, B50 no group: the Members table's empty line (7.3: 3a1b78ab4e in 6170512e70's look)
@@ -762,7 +752,7 @@ namespace EveOPreview.View.Windowless.Pages
 				// an offline EVE member names its state, so a selected row shows Offline too (an App row keeps its pill, never a state)
 				Statuses = new[] { member.Application ? CycleGroupsPage.AppPillRow : member.Online ? null : CharactersPage.OfflineRow, this.OtherGroupsOf(member.Title).Count > 0 ? CycleGroupsPage.AlsoInRow : null }
 					.Where(s => s != null).ToList(),
-			}));
+			}), keepSelection);
 			this.Canvas.FlushLayout();
 			this.WireMemberRows();
 		}
@@ -849,7 +839,10 @@ namespace EveOPreview.View.Windowless.Pages
 		private TemplateRowElement MakeSectionRow(string section, int count)
 		{
 			string title = this.Row(section, count.ToString(System.Globalization.CultureInfo.InvariantCulture));
-			TemplateRowElement row = new TemplateRowElement("src-box:section:" + section, title, this._sourcesTemplate, this._sourcesTemplate.VariantOf(CycleGroupsPage.SectionRow), this._texts, this.Canvas.Language);
+			TemplateRowElement row = new TemplateRowElement("src-box:section:" + section, title, this._sourcesTemplate, this._sourcesTemplate.VariantOf(CycleGroupsPage.SectionRow), this._texts, this.Canvas.Language)
+			{
+				Heading = true,
+			};
 			row.SetText("span", title);
 			return row;
 		}

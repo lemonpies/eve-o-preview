@@ -99,12 +99,14 @@ namespace EveOPreview.View.Windowless
 		internal void Select(int value, bool intoView)
 		{
 			int index = value < -1 || value >= this.Rows.Count ? -1 : value;
-			if (index == this._selected)
+			this._anchor = null;
+			if (index == this._selected && this._together.Count == 0)
 			{
 				return;
 			}
 
 			this._selected = index;
+			this._together.Clear();
 			if (intoView)
 			{
 				this.ScrollIntoView(index);
@@ -172,10 +174,12 @@ namespace EveOPreview.View.Windowless
 		/// <summary>
 		/// Makes the rows again where the player is: the scroll stays (clamped to the new rows; fromTop: at the top), and the keyboard focus
 		/// goes to the same part of the row of the same name. The row at selected is selected, and scrolled into view only when it is another
-		/// one than before (by its accessible name) or the selected one stood wholly in view
+		/// one than before (by its accessible name) or the selected one stood wholly in view. together: every selected row, where the list
+		/// allows several at once
 		/// </summary>
-		internal void Refill(IReadOnlyList<ListRowElement> rows, int selected, bool fromTop = false)
+		internal void Refill(IReadOnlyList<ListRowElement> rows, int selected, bool fromTop = false, IReadOnlyCollection<int> together = null)
 		{
+			string anchor = this._anchor;
 			float scroll = fromTop ? 0f : this.Scroll;
 			ListRowElement was = this._selected >= 0 && this._selected < this.Rows.Count ? this.Rows[this._selected] : null;
 			bool inView = was != null && this.IsInView(was);
@@ -198,6 +202,7 @@ namespace EveOPreview.View.Windowless
 			this.LayoutRows();
 			bool another = selected >= 0 && selected < rows.Count && rows[selected].AccessibleNameText != was?.AccessibleNameText;
 			this.Select(selected, another || inView);
+			this.KeepTogether(together, anchor);
 
 			Element again = holder == null ? null : this.Rows.FirstOrDefault(r => r.Name == holder.Name)?.Descendants().ElementAtOrDefault(part);
 			if (again != null)
@@ -279,6 +284,11 @@ namespace EveOPreview.View.Windowless
 
 			int row = this.Children.Take(index).OfType<ListRowElement>().Count();
 			bool lost = row == this._selected;
+			if (this._together.Remove((ListRowElement)child) && (lost || this._together.Count < 2))
+			{
+				this._together.Clear();
+			}
+
 			if (lost)
 			{
 				this._selected = -1;
@@ -440,12 +450,6 @@ namespace EveOPreview.View.Windowless
 			this.RowMoved?.Invoke(this, (from, to));
 		}
 
-		/// <summary>The rows' own row was clicked: it becomes the selected one.</summary>
-		internal void RowClicked(ListRowElement row)
-		{
-			this.SelectedIndex = this.Rows.ToList().IndexOf(row);
-		}
-
 		/// <summary>The frame's fill and border where the data gives its own (the search results popup's), else the list's.</summary>
 		public Token? FrameFill { get; set; }
 
@@ -514,9 +518,7 @@ namespace EveOPreview.View.Windowless
 		/// </summary>
 		public bool SelectedAlone { get; set; }
 
-		public bool Selected => this.List != null
-			? this.List.SelectedIndex >= 0 && this.List.SelectedIndex < this.List.Rows.Count && ReferenceEquals(this.List.Rows[this.List.SelectedIndex], this)
-			: this.SelectedAlone;
+		public bool Selected => this.List != null ? this.List.IsSelected(this) : this.SelectedAlone;
 
 		protected override ElementStates OwnStates => this.Selected ? ElementStates.Selected : ElementStates.None;
 
@@ -526,18 +528,25 @@ namespace EveOPreview.View.Windowless
 
 		public override void Click(PointF point)
 		{
-			this.List?.RowClicked(this);
+			this.List?.RowClicked(this, this.PressModifiers);
 		}
 
 		public override void DoubleClick(PointF point)
 		{
-			this.List?.RowClicked(this);
+			// Where several rows can be selected: two clicks with Shift or Ctrl held each select, neither acts; and the second press on one of
+			// several selected rows (the first click had Shift or Ctrl held) keeps them selected, so a drag of it takes them all along
+			if (this.List?.AllowMultiSelect == true && (this.PressModifiers != Keys.None || (this.Selected && this.List.SelectedIndices.Count > 1)))
+			{
+				return;
+			}
+
+			this.List?.RowClicked(this, Keys.None);
 			this.Activated?.Invoke(this, EventArgs.Empty);
 		}
 
 		public override void Activate()
 		{
-			this.List?.RowClicked(this);
+			this.List?.RowClicked(this, Keys.None);
 			this.Activated?.Invoke(this, EventArgs.Empty);
 		}
 

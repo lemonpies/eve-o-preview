@@ -148,14 +148,18 @@ namespace EveOPreview.View.Windowless
 		// The button of the press under way: another button pressed or released meanwhile neither replaces it nor ends it, a drag included
 		private MouseButtons _pressedButton;
 
+		/// <summary>Shift and Ctrl as they were held at the last press: a click acts by them (a row of a list that lets several be selected).</summary>
+		internal Keys PressModifiers { get; private set; }
+
 		/// <summary>A button pressed at a logical point (clicks: 2 for the second press of a double-click).</summary>
-		public void PointerDown(PointF point, MouseButtons button, int clicks = 1, bool shift = false)
+		public void PointerDown(PointF point, MouseButtons button, int clicks = 1, bool shift = false, bool control = false)
 		{
 			if (this._pressed != null && button != this._pressedButton)
 			{
 				return;
 			}
 
+			this.PressModifiers = (shift ? Keys.Shift : Keys.None) | (control ? Keys.Control : Keys.None);
 			this.PointerUsed();
 			Element hit = this.LiveHit(point);
 			Element actor = Canvas.ActorOf(hit);
@@ -263,6 +267,10 @@ namespace EveOPreview.View.Windowless
 			{
 				this._drag = this._pressed;
 				this._drag.Invalidate();
+				foreach (Element along in this.DraggedRows)
+				{
+					along.Invalidate();
+				}
 			}
 
 			if (this._drag != null)
@@ -395,7 +403,8 @@ namespace EveOPreview.View.Windowless
 		protected override void OnMouseDown(MouseEventArgs e)
 		{
 			base.OnMouseDown(e);
-			this.PointerDown(this.ToLogical(e.Location), e.Button, e.Clicks, (Control.ModifierKeys & Keys.Shift) == Keys.Shift);
+			Keys held = Control.ModifierKeys;
+			this.PointerDown(this.ToLogical(e.Location), e.Button, e.Clicks, (held & Keys.Shift) == Keys.Shift, (held & Keys.Control) == Keys.Control);
 		}
 
 		protected override void OnMouseMove(MouseEventArgs e)

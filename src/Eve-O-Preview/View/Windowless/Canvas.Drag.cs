@@ -82,6 +82,7 @@ namespace EveOPreview.View.Windowless
 				Take(lifted);
 			}
 
+			Take(this.DragCountBounds);
 			RectangleF line = this.DropLineBounds;
 			if (!line.IsEmpty)
 			{
@@ -216,6 +217,7 @@ namespace EveOPreview.View.Windowless
 			this.PaintElement(context, lifted, Everywhere);
 			this._floating = null;
 			context.Restore(state);
+			this.PaintDragCount(context);
 		}
 
 		// A faded ghost (07's rows): the row as it is, its children included, at 48 % over what is under it, and its dashed lines

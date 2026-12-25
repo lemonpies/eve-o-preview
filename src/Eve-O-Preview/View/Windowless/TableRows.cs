@@ -138,7 +138,7 @@ namespace EveOPreview.View.Windowless
 		/// Whether the table's rows can be reordered by drag inside it, turned on by the page (.1 (1); 04's Members table, B45, L35): a data row
 		/// is dragged as a list's row is, its place left as 00's dashed ghost (tr.ghost td), the row lifted at the pointer (.dnd-float-tr) and the
 		/// 2 px drop line with its marker on the border where it would land (.dnd-line); a row dropped in the table moves there (RowMoved),
-		/// anywhere else it goes back. Off: the table is as before
+		/// anywhere else it goes back. Several rows selected at once move together (AllowMultiSelect, RowsMoved). Off: the table is as before
 		/// </summary>
 		public bool ReorderByDrag { get; set; }
 
@@ -167,40 +167,8 @@ namespace EveOPreview.View.Windowless
 		/// <summary>Whether a row can be selected: one of the table's records draws a selected row (06's profile list).</summary>
 		public bool Selectable => this.Templates().Any(t => t.Kind == RowKind.Selected);
 
-		/// <summary>The selected row's key, or null; a key the table doesn't hold selects nothing. It is drawn as the records draw a selected row and scrolled into view.</summary>
-		public string SelectedKey
-		{
-			get => this._selected;
-			set
-			{
-				string key = value != null && this._rows.Any(r => r.Key == value && !r.IsBand) ? value : null;
-				if (key == this._selected)
-				{
-					return;
-				}
-
-				if (key != null && !this.Selectable)
-				{
-					throw new InvalidOperationException(this._frame + ": the table's records draw no selected row");
-				}
-
-				bool hadFocus = this._states.Canvas.FocusedElement is TableRowElement focused && ReferenceEquals(focused.Table, this);
-				this._selected = key;
-				this._reveal = key != null;
-				this._states.LayOut();
-				// A row of the table that had the focus hands it on to the row selected now (KeyboardSelect: the selected row is the Tab stop)
-				TableRowElement selected = key == null ? null : this.RowOf(key);
-				if (hadFocus && selected != null)
-				{
-					this._states.Canvas.FocusElement(selected);
-				}
-
-				this.SelectionChanged?.Invoke(this, EventArgs.Empty);
-			}
-		}
-
-		/// <summary>Sets the rows, in this order; the selected row stays selected where its key is still there.</summary>
-		public void SetRows(IEnumerable<TableRow> rows)
+		/// <summary>Sets the rows, in this order; a selected row stays selected where its key is still there, unless the page keeps no selection (another list's rows).</summary>
+		public void SetRows(IEnumerable<TableRow> rows, bool keepSelection = true)
 		{
 			List<TableRow> next = rows.ToList();
 			string twice = next.GroupBy(r => r.Key, StringComparer.Ordinal).Where(g => g.Count() > 1).Select(g => g.Key).FirstOrDefault();
@@ -209,7 +177,6 @@ namespace EveOPreview.View.Windowless
 				throw new ArgumentException(this._frame + ": the key " + twice + " is given to two rows", nameof(rows));
 			}
 
-			bool selectionGone = this._selected != null && !next.Any(r => r.Key == this._selected && !r.IsBand);
 			foreach (string gone in this._made.Keys.Where(k => !next.Any(r => r.Key == k)).ToList())
 			{
 				this.Unmake(gone);
@@ -217,11 +184,7 @@ namespace EveOPreview.View.Windowless
 
 			this._rows.Clear();
 			this._rows.AddRange(next);
-			if (selectionGone)
-			{
-				this._selected = null;
-			}
-
+			bool selectionGone = this.DropGoneSelection(keepSelection);
 			this._states.LayOut();
 			if (selectionGone)
 			{
@@ -370,6 +333,13 @@ namespace EveOPreview.View.Windowless
 					return;
 				}
 
+				IReadOnlyList<string> together = this.KeysDraggedWith(row.Key);
+				if (together.Count > 1)
+				{
+					this.MoveTogether(together, from, to);
+					return;
+				}
+
 				TableRow moved = this._rows[from];
 				this._rows.RemoveAt(from);
 				this._rows.Insert(to, moved);
@@ -417,7 +387,7 @@ namespace EveOPreview.View.Windowless
 
 			int from = this._rows.FindIndex(r => r.Key == row.Key);
 			int to = this.DropIndex(point, false);
-			if (from < 0 || to < 0 || to == from)
+			if (from < 0 || to < 0 || this.OrderAfter(this.KeysDraggedWith(row.Key), from, to).SequenceEqual(this._rows))
 			{
 				return RectangleF.Empty;
 			}
@@ -472,7 +442,7 @@ namespace EveOPreview.View.Windowless
 		{
 			RowKind kind = row.IsBand ? RowKind.Band
 				: row.Forgotten ? RowKind.Forgotten
-				: row.Key == this._selected ? RowKind.Selected
+				: this.IsSelected(row.Key) ? RowKind.Selected
 				: row.Offline ? (inSection % 2 == 1 && templates.Any(t => t.Kind == RowKind.OfflineAlternate) ? RowKind.OfflineAlternate : RowKind.Offline)
 				: inSection % 2 == 1 && templates.Any(t => t.Kind == RowKind.Alternate) ? RowKind.Alternate
 				: RowKind.Plain;
@@ -771,18 +741,6 @@ namespace EveOPreview.View.Windowless
 			}
 
 			return this._states.Canvas.Root;
-		}
-
-		internal void RowClicked(string key)
-		{
-			if (this.Selectable)
-			{
-				this.SelectedKey = key;
-				return;
-			}
-
-			// A row of a table whose rows have a tick cell: the click toggles its tick
-			this.RowOf(key)?.Tick?.Activate();
 		}
 
 		/// <summary>Whether a row is the table's Tab stop (KeyboardSelect): the selected row, else the first row.</summary>

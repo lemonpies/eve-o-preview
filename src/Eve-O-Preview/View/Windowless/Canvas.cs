@@ -217,7 +217,7 @@ namespace EveOPreview.View.Windowless
 				states |= ElementStates.Focused;
 			}
 
-			if (ReferenceEquals(element, this._drag))
+			if (this.IsDragged(element))
 			{
 				states |= ElementStates.Dragging;
 			}

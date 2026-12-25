@@ -7,7 +7,8 @@ namespace EveOPreview.View.Windowless.Pages
 	// Add to group's rows, made again where the player is
 	internal sealed partial class CycleGroupsPage
 	{
-		// The group Add to group last showed and its members then: a row that joined them since was added, and hands on
+		// The group Add to group last showed and its members then: a selected row that joined them since was added, and leaves the selection to
+		// the others selected with it that can still be added, or with none left hands on
 		private string _sourcesGroup;
 		private HashSet<string> _sourcesMembers = new HashSet<string>(StringComparer.Ordinal);
 
@@ -47,6 +48,7 @@ namespace EveOPreview.View.Windowless.Pages
 
 			List<string> before = this._sourceKeys;
 			string selectedKey = this.SelectedSource;
+			List<string> chosen = this._sourcesList.SelectedIndices.Where(i => i < before.Count).Select(i => before[i]).ToList();
 			Element focused = this.Canvas.FocusedElement;
 			int focusedAt = focused == null ? -1 : this._sourcesList.Rows.ToList().FindIndex(r => r.Descendants().Contains(focused));
 			string focusedKey = focusedAt >= 0 && focusedAt < before.Count ? before[focusedAt] : null;
@@ -59,19 +61,28 @@ namespace EveOPreview.View.Windowless.Pages
 				return before.Skip(at + 1).Concat(before.Take(Math.Max(0, at)).Reverse()).FirstOrDefault(addable.Contains);
 			}
 
-			string select = Added(selectedKey) ? Next(selectedKey) ?? selectedKey : selectedKey;
+			bool added = chosen.Any(Added);
+			List<string> kept = chosen.Where(key => !added || addable.Contains(key)).ToList();
+			string select = added && kept.Count == 0 ? Next(selectedKey) ?? selectedKey : selectedKey;
 			string focusNext = Added(focusedKey) ? Next(focusedKey) : null;
 			bool handOnFocus = Added(focusedKey);
 			this._sourcesGroup = selected?.Name;
 			this._sourcesMembers = members;
 			this._sourceKeys = rows.Select(r => r.Key).ToList();
+			kept.RemoveAll(key => !this._sourceKeys.Contains(key));
+			if (kept.Count > 0 && !kept.Contains(select))
+			{
+				select = kept[0];
+			}
+
 			this.Quietly(() =>
 			{
 				// the record's scroll gutter while a group is selected and a row besides the two section headers is shown (the members excerpts 3,
 				// 4 and 6); none with no group, as the shared sheet's excerpt-1 draws its rows the list's whole width, nor with no character or
 				// application row (item 85, E2); a list that scrolls shows its bar either way
 				this._sourcesList.DrawnGutter = selected != null && rows.Count > 2;
-				this._sourcesList.Refill(rows.Select(r => (ListRowElement)r.Row).ToList(), select == null ? -1 : this._sourceKeys.IndexOf(select), fromTop);
+				this._sourcesList.Refill(rows.Select(r => (ListRowElement)r.Row).ToList(), select == null ? -1 : this._sourceKeys.IndexOf(select), fromTop,
+					kept.Select(key => this._sourceKeys.IndexOf(key)).ToList());
 			});
 
 			if (handOnFocus)
