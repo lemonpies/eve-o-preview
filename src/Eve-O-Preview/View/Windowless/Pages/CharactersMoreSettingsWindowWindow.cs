@@ -26,7 +26,7 @@ namespace EveOPreview.View.Windowless.Pages
 		internal static readonly string[] StatusRows =
 		{
 			"771e05f27b", "8d9a24985e", "b6e617b212", "8c90653a4e", "f543bf507a", "02284ce628", "aa475bd2db", "43089e2985", "2bffb3b67c", "f040e709aa",
-			"1709e7228d", "184b9c0287", "55e113ba2d", "d7760e123b", "99d82d1075", "31c2c85cef", "553e29a5fd", "94e315662b",
+			"1709e7228d", "184b9c0287", "65864c803b", "d7760e123b", "99d82d1075", "31c2c85cef", "553e29a5fd", "94e315662b",
 		};
 
 		/// <summary>Overlay labels &amp; highlight's ticks (Character name, System name, Custom label, Highlight active client), the DPS meter's and Wormhole class's.</summary>

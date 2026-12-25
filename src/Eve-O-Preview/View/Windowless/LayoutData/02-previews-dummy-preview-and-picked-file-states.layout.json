@@ -2,7 +2,7 @@
  "format": 1,
  "page": "02-previews-dummy-preview-and-picked-file-states",
  "source": "02-previews-dummy-preview-and-picked-file-states.html",
- "sha256": "cefa471b4605301b8ca0523e30318a2895cb318393c636ccd04791e9f4a9bd5a",
+ "sha256": "77c1d16d126cae6100750732716da461cd18d278e4f027ec083fe68aa9e88dfc",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -181,7 +181,6 @@
         "box": [13, 79.16, 160, 90],
         "pw": [0, 0.0, 0, 0],
         "ph": [0, 0.0, 0, 0],
-        "row": ".dlg-body .dprev-canvas",
         "cls": "dprev-canvas",
         "border": [4, 4, 4, 4],
         "radius": [3, 3, 3, 3],
@@ -795,11 +794,11 @@
           ]
          },
          {
-          "name": "chip.on:f42130df00",
-          "id": "chip:f42130df00",
+          "name": "chip.on:ea9f7453aa",
+          "id": "chip:ea9f7453aa",
           "kind": "Chip",
           "layout": "text",
-          "box": [13, 206.16, 77.08, 22],
+          "box": [13, 206.16, 102.36, 22],
           "pw": [0, 0.0, 0.0, 0],
           "ph": [0, 0.0, 0.0, 0],
           "state": "Checked",
@@ -818,16 +817,16 @@
           },
           "interactive": true,
           "text": {
-           "key": "f42130df00",
-           "src": "{1/}Under fire",
-           "en": "Under fire",
+           "key": "ea9f7453aa",
+           "src": "{1/}Taking damage",
+           "en": "Taking damage",
            "sample": false,
            "role": "Small",
            "lineHeight": 12.27,
            "lines": [
-            [34, 209.02, 81.08, 224.02]
+            [34, 209.02, 106.36, 224.02]
            ],
-           "maxContent": 77.08,
+           "maxContent": 102.36,
            "ellipsis": false,
            "whiteSpace": "normal",
            "align": "start",
@@ -840,7 +839,7 @@
             "weight": 400,
             "family": "Segoe UI"
            },
-           "locale": "Windowless.t.f42130df00",
+           "locale": "Windowless.t.ea9f7453aa",
            "anchor": "left"
           },
           "growth": "right",
@@ -861,7 +860,7 @@
             "tokens": {
              "fill": "sample"
             },
-            "drawnBy": "chip.on:f42130df00"
+            "drawnBy": "chip.on:ea9f7453aa"
            }
           ]
          },
@@ -870,7 +869,7 @@
           "id": "chip:b3e6fa724f",
           "kind": "Chip",
           "layout": "text",
-          "box": [95.08, 206.16, 93.84, 22],
+          "box": [120.36, 206.16, 93.84, 22],
           "pw": [0.0, 0.0, 0.0, 0],
           "ph": [0.0, 0.0, 0.0, 0],
           "cls": "chip",
@@ -895,7 +894,7 @@
            "role": "Small",
            "lineHeight": 12.27,
            "lines": [
-            [116.08, 209.02, 179.92, 224.02]
+            [141.36, 209.02, 205.2, 224.02]
            ],
            "maxContent": 93.84,
            "ellipsis": false,
@@ -920,7 +919,7 @@
             "id": "cd#4",
             "kind": "Swatch",
             "layout": "leaf",
-            "box": [104.08, 213.66, 7, 7],
+            "box": [129.36, 213.66, 7, 7],
             "pw": [0.0, 0.0, 0, 0],
             "ph": [0.0, 0.0, 0, 0],
             "row": ".chip .cd",
@@ -940,7 +939,7 @@
           "id": "chip:1d7fc8967e",
           "kind": "Chip",
           "layout": "text",
-          "box": [193.92, 206.16, 81.64, 22],
+          "box": [219.2, 206.16, 81.64, 22],
           "pw": [0.0, 0.0, 0.0, 0],
           "ph": [0.0, 0.0, 0.0, 0],
           "cls": "chip",
@@ -965,7 +964,7 @@
            "role": "Small",
            "lineHeight": 12.27,
            "lines": [
-            [214.92, 209.02, 266.56, 224.02]
+            [240.2, 209.02, 291.84, 224.02]
            ],
            "maxContent": 81.64,
            "ellipsis": false,
@@ -990,7 +989,7 @@
             "id": "cd#5",
             "kind": "Swatch",
             "layout": "leaf",
-            "box": [202.92, 213.66, 7, 7],
+            "box": [228.2, 213.66, 7, 7],
             "pw": [0.0, 0.0, 0, 0],
             "ph": [0.0, 0.0, 0, 0],
             "row": ".chip .cd",
@@ -1010,7 +1009,7 @@
           "id": "chip:cc2a60b906",
           "kind": "Chip",
           "layout": "text",
-          "box": [280.56, 206.16, 76.48, 22],
+          "box": [305.84, 206.16, 76.48, 22],
           "pw": [0.0, 0.0, 0.0, 0],
           "ph": [0.0, 0.0, 0.0, 0],
           "cls": "chip",
@@ -1035,7 +1034,7 @@
            "role": "Small",
            "lineHeight": 12.27,
            "lines": [
-            [301.56, 209.02, 348.05, 224.02]
+            [326.84, 209.02, 373.33, 224.02]
            ],
            "maxContent": 76.48,
            "ellipsis": false,
@@ -1060,7 +1059,7 @@
             "id": "cd#6",
             "kind": "Swatch",
             "layout": "leaf",
-            "box": [289.56, 213.66, 7, 7],
+            "box": [314.84, 213.66, 7, 7],
             "pw": [0.0, 0.0, 0, 0],
             "ph": [0.0, 0.0, 0, 0],
             "row": ".chip .cd",
@@ -1463,7 +1462,6 @@
         "box": [13, 65.08, 640, 360],
         "pw": [0, 0.0, 0, 0],
         "ph": [0, 0.0, 0, 0],
-        "row": ".dlg-body .dprev-canvas",
         "cls": "dprev-canvas",
         "border": [4, 4, 4, 4],
         "radius": [3, 3, 3, 3],
@@ -2127,11 +2125,11 @@
           ]
          },
          {
-          "name": "chip.on:f42130df00",
-          "id": "chip:f42130df00",
+          "name": "chip.on:ea9f7453aa",
+          "id": "chip:ea9f7453aa",
           "kind": "Chip",
           "layout": "text",
-          "box": [321.73, 435.08, 77.08, 22],
+          "box": [321.73, 435.08, 102.36, 22],
           "pw": [0.0, 0.0, 0.0, 0],
           "ph": [0.0, 0.0, 0.0, 0],
           "state": "Checked",
@@ -2150,16 +2148,16 @@
           },
           "interactive": true,
           "text": {
-           "key": "f42130df00",
-           "src": "{1/}Under fire",
-           "en": "Under fire",
+           "key": "ea9f7453aa",
+           "src": "{1/}Taking damage",
+           "en": "Taking damage",
            "sample": false,
            "role": "Small",
            "lineHeight": 12.27,
            "lines": [
-            [342.73, 437.94, 389.81, 452.94]
+            [342.73, 437.94, 415.09, 452.94]
            ],
-           "maxContent": 77.08,
+           "maxContent": 102.36,
            "ellipsis": false,
            "whiteSpace": "normal",
            "align": "start",
@@ -2172,7 +2170,7 @@
             "weight": 400,
             "family": "Segoe UI"
            },
-           "locale": "Windowless.t.f42130df00",
+           "locale": "Windowless.t.ea9f7453aa",
            "anchor": "left"
           },
           "growth": "right",
@@ -2193,7 +2191,7 @@
             "tokens": {
              "fill": "sample"
             },
-            "drawnBy": "chip.on:f42130df00"
+            "drawnBy": "chip.on:ea9f7453aa"
            }
           ]
          },
@@ -2202,7 +2200,7 @@
           "id": "chip:b3e6fa724f",
           "kind": "Chip",
           "layout": "text",
-          "box": [403.81, 435.08, 93.84, 22],
+          "box": [429.09, 435.08, 93.84, 22],
           "pw": [0.0, 0.0, 0.0, 0],
           "ph": [0.0, 0.0, 0.0, 0],
           "cls": "chip",
@@ -2227,7 +2225,7 @@
            "role": "Small",
            "lineHeight": 12.27,
            "lines": [
-            [424.81, 437.94, 488.66, 452.94]
+            [450.09, 437.94, 513.94, 452.94]
            ],
            "maxContent": 93.84,
            "ellipsis": false,
@@ -2252,7 +2250,7 @@
             "id": "cd#4",
             "kind": "Swatch",
             "layout": "leaf",
-            "box": [412.81, 442.58, 7, 7],
+            "box": [438.09, 442.58, 7, 7],
             "pw": [0.0, 0.0, 0, 0],
             "ph": [0.0, 0.0, 0, 0],
             "row": ".chip .cd",
@@ -2272,7 +2270,7 @@
           "id": "chip:1d7fc8967e",
           "kind": "Chip",
           "layout": "text",
-          "box": [502.66, 435.08, 81.64, 22],
+          "box": [527.94, 435.08, 81.64, 22],
           "pw": [0.0, 0.0, 0.0, 0],
           "ph": [0.0, 0.0, 0.0, 0],
           "cls": "chip",
@@ -2297,7 +2295,7 @@
            "role": "Small",
            "lineHeight": 12.27,
            "lines": [
-            [523.66, 437.94, 575.3, 452.94]
+            [548.94, 437.94, 600.58, 452.94]
            ],
            "maxContent": 81.64,
            "ellipsis": false,
@@ -2322,7 +2320,7 @@
             "id": "cd#5",
             "kind": "Swatch",
             "layout": "leaf",
-            "box": [511.66, 442.58, 7, 7],
+            "box": [536.94, 442.58, 7, 7],
             "pw": [0.0, 0.0, 0, 0],
             "ph": [0.0, 0.0, 0, 0],
             "row": ".chip .cd",
@@ -2795,7 +2793,6 @@
         "box": [13, 65.08, 938, 528],
         "pw": [0, 0.0, 0, 0],
         "ph": [0, 0.0, 0, 0],
-        "row": ".dlg-body .dprev-canvas",
         "cls": "dprev-canvas",
         "border": [4, 4, 4, 4],
         "radius": [3, 3, 3, 3],
@@ -3459,11 +3456,11 @@
           ]
          },
          {
-          "name": "chip.on:f42130df00",
-          "id": "chip:f42130df00",
+          "name": "chip.on:ea9f7453aa",
+          "id": "chip:ea9f7453aa",
           "kind": "Chip",
           "layout": "text",
-          "box": [321.73, 603.08, 77.08, 22],
+          "box": [321.73, 603.08, 102.36, 22],
           "pw": [0.0, 0.0, 0.0, 0],
           "ph": [0.0, 0.0, 0.0, 0],
           "state": "Checked",
@@ -3482,16 +3479,16 @@
           },
           "interactive": true,
           "text": {
-           "key": "f42130df00",
-           "src": "{1/}Under fire",
-           "en": "Under fire",
+           "key": "ea9f7453aa",
+           "src": "{1/}Taking damage",
+           "en": "Taking damage",
            "sample": false,
            "role": "Small",
            "lineHeight": 12.27,
            "lines": [
-            [342.73, 605.94, 389.81, 620.94]
+            [342.73, 605.94, 415.09, 620.94]
            ],
-           "maxContent": 77.08,
+           "maxContent": 102.36,
            "ellipsis": false,
            "whiteSpace": "normal",
            "align": "start",
@@ -3504,7 +3501,7 @@
             "weight": 400,
             "family": "Segoe UI"
            },
-           "locale": "Windowless.t.f42130df00",
+           "locale": "Windowless.t.ea9f7453aa",
            "anchor": "left"
           },
           "growth": "right",
@@ -3525,7 +3522,7 @@
             "tokens": {
              "fill": "sample"
             },
-            "drawnBy": "chip.on:f42130df00"
+            "drawnBy": "chip.on:ea9f7453aa"
            }
           ]
          },
@@ -3534,7 +3531,7 @@
           "id": "chip:b3e6fa724f",
           "kind": "Chip",
           "layout": "text",
-          "box": [403.81, 603.08, 93.84, 22],
+          "box": [429.09, 603.08, 93.84, 22],
           "pw": [0.0, 0.0, 0.0, 0],
           "ph": [0.0, 0.0, 0.0, 0],
           "cls": "chip",
@@ -3559,7 +3556,7 @@
            "role": "Small",
            "lineHeight": 12.27,
            "lines": [
-            [424.81, 605.94, 488.66, 620.94]
+            [450.09, 605.94, 513.94, 620.94]
            ],
            "maxContent": 93.84,
            "ellipsis": false,
@@ -3584,7 +3581,7 @@
             "id": "cd#4",
             "kind": "Swatch",
             "layout": "leaf",
-            "box": [412.81, 610.58, 7, 7],
+            "box": [438.09, 610.58, 7, 7],
             "pw": [0.0, 0.0, 0, 0],
             "ph": [0.0, 0.0, 0, 0],
             "row": ".chip .cd",
@@ -3604,7 +3601,7 @@
           "id": "chip:1d7fc8967e",
           "kind": "Chip",
           "layout": "text",
-          "box": [502.66, 603.08, 81.64, 22],
+          "box": [527.94, 603.08, 81.64, 22],
           "pw": [0.0, 0.0, 0.0, 0],
           "ph": [0.0, 0.0, 0.0, 0],
           "cls": "chip",
@@ -3629,7 +3626,7 @@
            "role": "Small",
            "lineHeight": 12.27,
            "lines": [
-            [523.66, 605.94, 575.3, 620.94]
+            [548.94, 605.94, 600.58, 620.94]
            ],
            "maxContent": 81.64,
            "ellipsis": false,
@@ -3654,7 +3651,7 @@
             "id": "cd#5",
             "kind": "Swatch",
             "layout": "leaf",
-            "box": [511.66, 610.58, 7, 7],
+            "box": [536.94, 610.58, 7, 7],
             "pw": [0.0, 0.0, 0, 0],
             "ph": [0.0, 0.0, 0, 0],
             "row": ".chip .cd",
@@ -3674,7 +3671,7 @@
           "id": "chip:cc2a60b906",
           "kind": "Chip",
           "layout": "text",
-          "box": [589.3, 603.08, 76.48, 22],
+          "box": [614.58, 603.08, 76.48, 22],
           "pw": [0.0, 0.0, 0.0, 0],
           "ph": [0.0, 0.0, 0.0, 0],
           "cls": "chip",
@@ -3699,7 +3696,7 @@
            "role": "Small",
            "lineHeight": 12.27,
            "lines": [
-            [610.3, 605.94, 656.78, 620.94]
+            [635.58, 605.94, 682.06, 620.94]
            ],
            "maxContent": 76.48,
            "ellipsis": false,
@@ -3724,7 +3721,7 @@
             "id": "cd#6",
             "kind": "Swatch",
             "layout": "leaf",
-            "box": [598.3, 610.58, 7, 7],
+            "box": [623.58, 610.58, 7, 7],
             "pw": [0.0, 0.0, 0, 0],
             "ph": [0.0, 0.0, 0, 0],
             "row": ".chip .cd",
@@ -3744,7 +3741,7 @@
           "id": "chip:b6f3d207e9",
           "kind": "Chip",
           "layout": "text",
-          "box": [670.78, 603.08, 79.42, 22],
+          "box": [696.06, 603.08, 79.42, 22],
           "pw": [0.0, 0.0, 0.0, 0],
           "ph": [0.0, 0.0, 0.0, 0],
           "cls": "chip",
@@ -3769,7 +3766,7 @@
            "role": "Small",
            "lineHeight": 12.27,
            "lines": [
-            [691.78, 605.94, 741.2, 620.94]
+            [717.06, 605.94, 766.48, 620.94]
            ],
            "maxContent": 79.42,
            "ellipsis": false,
@@ -3794,7 +3791,7 @@
             "id": "cd#7",
             "kind": "Swatch",
             "layout": "leaf",
-            "box": [679.78, 610.58, 7, 7],
+            "box": [705.06, 610.58, 7, 7],
             "pw": [0.0, 0.0, 0, 0],
             "ph": [0.0, 0.0, 0, 0],
             "row": ".chip .cd",
@@ -3814,7 +3811,7 @@
           "id": "chip:6ce8d5e9ac",
           "kind": "Chip",
           "layout": "text",
-          "box": [755.2, 603.08, 93.2, 22],
+          "box": [780.48, 603.08, 93.2, 22],
           "pw": [0.0, 0.0, 0.0, 0],
           "ph": [0.0, 0.0, 0.0, 0],
           "cls": "chip",
@@ -3839,7 +3836,7 @@
            "role": "Small",
            "lineHeight": 12.27,
            "lines": [
-            [776.2, 605.94, 839.41, 620.94]
+            [801.48, 605.94, 864.69, 620.94]
            ],
            "maxContent": 93.2,
            "ellipsis": false,
@@ -3864,7 +3861,7 @@
             "id": "cd#8",
             "kind": "Swatch",
             "layout": "leaf",
-            "box": [764.2, 610.58, 7, 7],
+            "box": [789.48, 610.58, 7, 7],
             "pw": [0.0, 0.0, 0, 0],
             "ph": [0.0, 0.0, 0, 0],
             "row": ".chip .cd",
@@ -4128,7 +4125,6 @@
         "box": [13, 79.16, 384, 216],
         "pw": [0, 0.0, 0, 0],
         "ph": [0, 0.0, 0, 0],
-        "row": ".dlg-body .dprev-canvas",
         "cls": "dprev-canvas no-bleed",
         "border": [4, 4, 4, 4],
         "radius": [3, 3, 3, 3],
@@ -4726,11 +4722,11 @@
           ]
          },
          {
-          "name": "chip.dis:f42130df00",
-          "id": "chip:f42130df00",
+          "name": "chip.dis:ea9f7453aa",
+          "id": "chip:ea9f7453aa",
           "kind": "Chip",
           "layout": "text",
-          "box": [13, 332.16, 77.08, 22],
+          "box": [13, 332.16, 102.36, 22],
           "pw": [0, 0.0, 0.0, 0],
           "ph": [0, 0.0, 0.0, 0],
           "state": "Disabled",
@@ -4749,16 +4745,16 @@
           },
           "interactive": true,
           "text": {
-           "key": "f42130df00",
-           "src": "{1/}Under fire",
-           "en": "Under fire",
+           "key": "ea9f7453aa",
+           "src": "{1/}Taking damage",
+           "en": "Taking damage",
            "sample": false,
            "role": "Small",
            "lineHeight": 12.27,
            "lines": [
-            [34, 335.02, 81.08, 350.02]
+            [34, 335.02, 106.36, 350.02]
            ],
-           "maxContent": 77.08,
+           "maxContent": 102.36,
            "ellipsis": false,
            "whiteSpace": "normal",
            "align": "start",
@@ -4771,7 +4767,7 @@
             "weight": 400,
             "family": "Segoe UI"
            },
-           "locale": "Windowless.t.f42130df00",
+           "locale": "Windowless.t.ea9f7453aa",
            "anchor": "left"
           },
           "growth": "right",
@@ -4793,7 +4789,7 @@
              "fill": "sample"
             },
             "opacity": [0.35, 0.35],
-            "drawnBy": "chip.dis:f42130df00"
+            "drawnBy": "chip.dis:ea9f7453aa"
            }
           ]
          },
@@ -4802,7 +4798,7 @@
           "id": "chip:b3e6fa724f",
           "kind": "Chip",
           "layout": "text",
-          "box": [95.08, 332.16, 93.84, 22],
+          "box": [120.36, 332.16, 93.84, 22],
           "pw": [0.0, 0.0, 0.0, 0],
           "ph": [0.0, 0.0, 0.0, 0],
           "state": "Disabled",
@@ -4828,7 +4824,7 @@
            "role": "Small",
            "lineHeight": 12.27,
            "lines": [
-            [116.08, 335.02, 179.92, 350.02]
+            [141.36, 335.02, 205.2, 350.02]
            ],
            "maxContent": 93.84,
            "ellipsis": false,
@@ -4853,7 +4849,7 @@
             "id": "cd#4",
             "kind": "Swatch",
             "layout": "leaf",
-            "box": [104.08, 339.66, 7, 7],
+            "box": [129.36, 339.66, 7, 7],
             "pw": [0.0, 0.0, 0, 0],
             "ph": [0.0, 0.0, 0, 0],
             "row": ".chip .cd",
@@ -4874,7 +4870,7 @@
           "id": "chip:1d7fc8967e",
           "kind": "Chip",
           "layout": "text",
-          "box": [193.92, 332.16, 81.64, 22],
+          "box": [219.2, 332.16, 81.64, 22],
           "pw": [0.0, 0.0, 0.0, 0],
           "ph": [0.0, 0.0, 0.0, 0],
           "state": "Disabled",
@@ -4900,7 +4896,7 @@
            "role": "Small",
            "lineHeight": 12.27,
            "lines": [
-            [214.92, 335.02, 266.56, 350.02]
+            [240.2, 335.02, 291.84, 350.02]
            ],
            "maxContent": 81.64,
            "ellipsis": false,
@@ -4925,7 +4921,7 @@
             "id": "cd#5",
             "kind": "Swatch",
             "layout": "leaf",
-            "box": [202.92, 339.66, 7, 7],
+            "box": [228.2, 339.66, 7, 7],
             "pw": [0.0, 0.0, 0, 0],
             "ph": [0.0, 0.0, 0, 0],
             "row": ".chip .cd",
@@ -4946,7 +4942,7 @@
           "id": "chip:cc2a60b906",
           "kind": "Chip",
           "layout": "text",
-          "box": [280.56, 332.16, 76.48, 22],
+          "box": [305.84, 332.16, 76.48, 22],
           "pw": [0.0, 0.0, 0.0, 0],
           "ph": [0.0, 0.0, 0.0, 0],
           "state": "Disabled",
@@ -4972,7 +4968,7 @@
            "role": "Small",
            "lineHeight": 12.27,
            "lines": [
-            [301.56, 335.02, 348.05, 350.02]
+            [326.84, 335.02, 373.33, 350.02]
            ],
            "maxContent": 76.48,
            "ellipsis": false,
@@ -4997,7 +4993,7 @@
             "id": "cd#6",
             "kind": "Swatch",
             "layout": "leaf",
-            "box": [289.56, 339.66, 7, 7],
+            "box": [314.84, 339.66, 7, 7],
             "pw": [0.0, 0.0, 0, 0],
             "ph": [0.0, 0.0, 0, 0],
             "row": ".chip .cd",
@@ -5406,7 +5402,6 @@
         "box": [13, 79.16, 384, 216],
         "pw": [0, 0.0, 0, 0],
         "ph": [0, 0.0, 0, 0],
-        "row": ".dlg-body .dprev-canvas",
         "cls": "dprev-canvas dashed-host",
         "radius": [3, 3, 3, 3],
         "justify": "normal",
@@ -6039,11 +6034,11 @@
           ]
          },
          {
-          "name": "chip.on:f42130df00",
-          "id": "chip:f42130df00",
+          "name": "chip.on:ea9f7453aa",
+          "id": "chip:ea9f7453aa",
           "kind": "Chip",
           "layout": "text",
-          "box": [13, 332.16, 77.08, 22],
+          "box": [13, 332.16, 102.36, 22],
           "pw": [0, 0.0, 0.0, 0],
           "ph": [0, 0.0, 0.0, 0],
           "state": "Checked",
@@ -6062,16 +6057,16 @@
           },
           "interactive": true,
           "text": {
-           "key": "f42130df00",
-           "src": "{1/}Under fire",
-           "en": "Under fire",
+           "key": "ea9f7453aa",
+           "src": "{1/}Taking damage",
+           "en": "Taking damage",
            "sample": false,
            "role": "Small",
            "lineHeight": 12.27,
            "lines": [
-            [34, 335.02, 81.08, 350.02]
+            [34, 335.02, 106.36, 350.02]
            ],
-           "maxContent": 77.08,
+           "maxContent": 102.36,
            "ellipsis": false,
            "whiteSpace": "normal",
            "align": "start",
@@ -6084,7 +6079,7 @@
             "weight": 400,
             "family": "Segoe UI"
            },
-           "locale": "Windowless.t.f42130df00",
+           "locale": "Windowless.t.ea9f7453aa",
            "anchor": "left"
           },
           "growth": "right",
@@ -6105,7 +6100,7 @@
             "tokens": {
              "fill": "sample"
             },
-            "drawnBy": "chip.on:f42130df00"
+            "drawnBy": "chip.on:ea9f7453aa"
            }
           ]
          },
@@ -6114,7 +6109,7 @@
           "id": "chip:b3e6fa724f",
           "kind": "Chip",
           "layout": "text",
-          "box": [95.08, 332.16, 93.84, 22],
+          "box": [120.36, 332.16, 93.84, 22],
           "pw": [0.0, 0.0, 0.0, 0],
           "ph": [0.0, 0.0, 0.0, 0],
           "cls": "chip",
@@ -6139,7 +6134,7 @@
            "role": "Small",
            "lineHeight": 12.27,
            "lines": [
-            [116.08, 335.02, 179.92, 350.02]
+            [141.36, 335.02, 205.2, 350.02]
            ],
            "maxContent": 93.84,
            "ellipsis": false,
@@ -6164,7 +6159,7 @@
             "id": "cd#4",
             "kind": "Swatch",
             "layout": "leaf",
-            "box": [104.08, 339.66, 7, 7],
+            "box": [129.36, 339.66, 7, 7],
             "pw": [0.0, 0.0, 0, 0],
             "ph": [0.0, 0.0, 0, 0],
             "row": ".chip .cd",
@@ -6184,7 +6179,7 @@
           "id": "chip:1d7fc8967e",
           "kind": "Chip",
           "layout": "text",
-          "box": [193.92, 332.16, 81.64, 22],
+          "box": [219.2, 332.16, 81.64, 22],
           "pw": [0.0, 0.0, 0.0, 0],
           "ph": [0.0, 0.0, 0.0, 0],
           "cls": "chip",
@@ -6209,7 +6204,7 @@
            "role": "Small",
            "lineHeight": 12.27,
            "lines": [
-            [214.92, 335.02, 266.56, 350.02]
+            [240.2, 335.02, 291.84, 350.02]
            ],
            "maxContent": 81.64,
            "ellipsis": false,
@@ -6234,7 +6229,7 @@
             "id": "cd#5",
             "kind": "Swatch",
             "layout": "leaf",
-            "box": [202.92, 339.66, 7, 7],
+            "box": [228.2, 339.66, 7, 7],
             "pw": [0.0, 0.0, 0, 0],
             "ph": [0.0, 0.0, 0, 0],
             "row": ".chip .cd",
@@ -6254,7 +6249,7 @@
           "id": "chip:cc2a60b906",
           "kind": "Chip",
           "layout": "text",
-          "box": [280.56, 332.16, 76.48, 22],
+          "box": [305.84, 332.16, 76.48, 22],
           "pw": [0.0, 0.0, 0.0, 0],
           "ph": [0.0, 0.0, 0.0, 0],
           "cls": "chip",
@@ -6279,7 +6274,7 @@
            "role": "Small",
            "lineHeight": 12.27,
            "lines": [
-            [301.56, 335.02, 348.05, 350.02]
+            [326.84, 335.02, 373.33, 350.02]
            ],
            "maxContent": 76.48,
            "ellipsis": false,
@@ -6304,7 +6299,7 @@
             "id": "cd#6",
             "kind": "Swatch",
             "layout": "leaf",
-            "box": [289.56, 339.66, 7, 7],
+            "box": [314.84, 339.66, 7, 7],
             "pw": [0.0, 0.0, 0, 0],
             "ph": [0.0, 0.0, 0, 0],
             "row": ".chip .cd",
@@ -6708,7 +6703,6 @@
         "box": [13, 79.16, 384, 216],
         "pw": [0, 0.0, 0, 0],
         "ph": [0, 0.0, 0, 0],
-        "row": ".dlg-body .dprev-canvas",
         "cls": "dprev-canvas dashed-host",
         "radius": [3, 3, 3, 3],
         "justify": "normal",
@@ -7341,11 +7335,11 @@
           ]
          },
          {
-          "name": "chip.on:f42130df00",
-          "id": "chip:f42130df00",
+          "name": "chip.on:ea9f7453aa",
+          "id": "chip:ea9f7453aa",
           "kind": "Chip",
           "layout": "text",
-          "box": [13, 332.16, 77.08, 22],
+          "box": [13, 332.16, 102.36, 22],
           "pw": [0, 0.0, 0.0, 0],
           "ph": [0, 0.0, 0.0, 0],
           "state": "Checked",
@@ -7364,16 +7358,16 @@
           },
           "interactive": true,
           "text": {
-           "key": "f42130df00",
-           "src": "{1/}Under fire",
-           "en": "Under fire",
+           "key": "ea9f7453aa",
+           "src": "{1/}Taking damage",
+           "en": "Taking damage",
            "sample": false,
            "role": "Small",
            "lineHeight": 12.27,
            "lines": [
-            [34, 335.02, 81.08, 350.02]
+            [34, 335.02, 106.36, 350.02]
            ],
-           "maxContent": 77.08,
+           "maxContent": 102.36,
            "ellipsis": false,
            "whiteSpace": "normal",
            "align": "start",
@@ -7386,7 +7380,7 @@
             "weight": 400,
             "family": "Segoe UI"
            },
-           "locale": "Windowless.t.f42130df00",
+           "locale": "Windowless.t.ea9f7453aa",
            "anchor": "left"
           },
           "growth": "right",
@@ -7407,7 +7401,7 @@
             "tokens": {
              "fill": "sample"
             },
-            "drawnBy": "chip.on:f42130df00"
+            "drawnBy": "chip.on:ea9f7453aa"
            }
           ]
          },
@@ -7416,7 +7410,7 @@
           "id": "chip:b3e6fa724f",
           "kind": "Chip",
           "layout": "text",
-          "box": [95.08, 332.16, 93.84, 22],
+          "box": [120.36, 332.16, 93.84, 22],
           "pw": [0.0, 0.0, 0.0, 0],
           "ph": [0.0, 0.0, 0.0, 0],
           "cls": "chip",
@@ -7441,7 +7435,7 @@
            "role": "Small",
            "lineHeight": 12.27,
            "lines": [
-            [116.08, 335.02, 179.92, 350.02]
+            [141.36, 335.02, 205.2, 350.02]
            ],
            "maxContent": 93.84,
            "ellipsis": false,
@@ -7466,7 +7460,7 @@
             "id": "cd#4",
             "kind": "Swatch",
             "layout": "leaf",
-            "box": [104.08, 339.66, 7, 7],
+            "box": [129.36, 339.66, 7, 7],
             "pw": [0.0, 0.0, 0, 0],
             "ph": [0.0, 0.0, 0, 0],
             "row": ".chip .cd",
@@ -7486,7 +7480,7 @@
           "id": "chip:1d7fc8967e",
           "kind": "Chip",
           "layout": "text",
-          "box": [193.92, 332.16, 81.64, 22],
+          "box": [219.2, 332.16, 81.64, 22],
           "pw": [0.0, 0.0, 0.0, 0],
           "ph": [0.0, 0.0, 0.0, 0],
           "cls": "chip",
@@ -7511,7 +7505,7 @@
            "role": "Small",
            "lineHeight": 12.27,
            "lines": [
-            [214.92, 335.02, 266.56, 350.02]
+            [240.2, 335.02, 291.84, 350.02]
            ],
            "maxContent": 81.64,
            "ellipsis": false,
@@ -7536,7 +7530,7 @@
             "id": "cd#5",
             "kind": "Swatch",
             "layout": "leaf",
-            "box": [202.92, 339.66, 7, 7],
+            "box": [228.2, 339.66, 7, 7],
             "pw": [0.0, 0.0, 0, 0],
             "ph": [0.0, 0.0, 0, 0],
             "row": ".chip .cd",
@@ -7556,7 +7550,7 @@
           "id": "chip:cc2a60b906",
           "kind": "Chip",
           "layout": "text",
-          "box": [280.56, 332.16, 76.48, 22],
+          "box": [305.84, 332.16, 76.48, 22],
           "pw": [0.0, 0.0, 0.0, 0],
           "ph": [0.0, 0.0, 0.0, 0],
           "cls": "chip",
@@ -7581,7 +7575,7 @@
            "role": "Small",
            "lineHeight": 12.27,
            "lines": [
-            [301.56, 335.02, 348.05, 350.02]
+            [326.84, 335.02, 373.33, 350.02]
            ],
            "maxContent": 76.48,
            "ellipsis": false,
@@ -7606,7 +7600,7 @@
             "id": "cd#6",
             "kind": "Swatch",
             "layout": "leaf",
-            "box": [289.56, 339.66, 7, 7],
+            "box": [314.84, 339.66, 7, 7],
             "pw": [0.0, 0.0, 0, 0],
             "ph": [0.0, 0.0, 0, 0],
             "row": ".chip .cd",
@@ -8010,7 +8004,6 @@
         "box": [13, 79.16, 384, 216],
         "pw": [0, 0.0, 0, 0],
         "ph": [0, 0.0, 0, 0],
-        "row": ".dlg-body .dprev-canvas",
         "cls": "dprev-canvas dashed-host",
         "radius": [3, 3, 3, 3],
         "justify": "normal",
@@ -8643,11 +8636,11 @@
           ]
          },
          {
-          "name": "chip.on:f42130df00",
-          "id": "chip:f42130df00",
+          "name": "chip.on:ea9f7453aa",
+          "id": "chip:ea9f7453aa",
           "kind": "Chip",
           "layout": "text",
-          "box": [13, 332.16, 77.08, 22],
+          "box": [13, 332.16, 102.36, 22],
           "pw": [0, 0.0, 0.0, 0],
           "ph": [0, 0.0, 0.0, 0],
           "state": "Checked",
@@ -8666,16 +8659,16 @@
           },
           "interactive": true,
           "text": {
-           "key": "f42130df00",
-           "src": "{1/}Under fire",
-           "en": "Under fire",
+           "key": "ea9f7453aa",
+           "src": "{1/}Taking damage",
+           "en": "Taking damage",
            "sample": false,
            "role": "Small",
            "lineHeight": 12.27,
            "lines": [
-            [34, 335.02, 81.08, 350.02]
+            [34, 335.02, 106.36, 350.02]
            ],
-           "maxContent": 77.08,
+           "maxContent": 102.36,
            "ellipsis": false,
            "whiteSpace": "normal",
            "align": "start",
@@ -8688,7 +8681,7 @@
             "weight": 400,
             "family": "Segoe UI"
            },
-           "locale": "Windowless.t.f42130df00",
+           "locale": "Windowless.t.ea9f7453aa",
            "anchor": "left"
           },
           "growth": "right",
@@ -8709,7 +8702,7 @@
             "tokens": {
              "fill": "sample"
             },
-            "drawnBy": "chip.on:f42130df00"
+            "drawnBy": "chip.on:ea9f7453aa"
            }
           ]
          },
@@ -8718,7 +8711,7 @@
           "id": "chip:b3e6fa724f",
           "kind": "Chip",
           "layout": "text",
-          "box": [95.08, 332.16, 93.84, 22],
+          "box": [120.36, 332.16, 93.84, 22],
           "pw": [0.0, 0.0, 0.0, 0],
           "ph": [0.0, 0.0, 0.0, 0],
           "cls": "chip",
@@ -8743,7 +8736,7 @@
            "role": "Small",
            "lineHeight": 12.27,
            "lines": [
-            [116.08, 335.02, 179.92, 350.02]
+            [141.36, 335.02, 205.2, 350.02]
            ],
            "maxContent": 93.84,
            "ellipsis": false,
@@ -8768,7 +8761,7 @@
             "id": "cd#4",
             "kind": "Swatch",
             "layout": "leaf",
-            "box": [104.08, 339.66, 7, 7],
+            "box": [129.36, 339.66, 7, 7],
             "pw": [0.0, 0.0, 0, 0],
             "ph": [0.0, 0.0, 0, 0],
             "row": ".chip .cd",
@@ -8788,7 +8781,7 @@
           "id": "chip:1d7fc8967e",
           "kind": "Chip",
           "layout": "text",
-          "box": [193.92, 332.16, 81.64, 22],
+          "box": [219.2, 332.16, 81.64, 22],
           "pw": [0.0, 0.0, 0.0, 0],
           "ph": [0.0, 0.0, 0.0, 0],
           "cls": "chip",
@@ -8813,7 +8806,7 @@
            "role": "Small",
            "lineHeight": 12.27,
            "lines": [
-            [214.92, 335.02, 266.56, 350.02]
+            [240.2, 335.02, 291.84, 350.02]
            ],
            "maxContent": 81.64,
            "ellipsis": false,
@@ -8838,7 +8831,7 @@
             "id": "cd#5",
             "kind": "Swatch",
             "layout": "leaf",
-            "box": [202.92, 339.66, 7, 7],
+            "box": [228.2, 339.66, 7, 7],
             "pw": [0.0, 0.0, 0, 0],
             "ph": [0.0, 0.0, 0, 0],
             "row": ".chip .cd",
@@ -8858,7 +8851,7 @@
           "id": "chip:cc2a60b906",
           "kind": "Chip",
           "layout": "text",
-          "box": [280.56, 332.16, 76.48, 22],
+          "box": [305.84, 332.16, 76.48, 22],
           "pw": [0.0, 0.0, 0.0, 0],
           "ph": [0.0, 0.0, 0.0, 0],
           "cls": "chip",
@@ -8883,7 +8876,7 @@
            "role": "Small",
            "lineHeight": 12.27,
            "lines": [
-            [301.56, 335.02, 348.05, 350.02]
+            [326.84, 335.02, 373.33, 350.02]
            ],
            "maxContent": 76.48,
            "ellipsis": false,
@@ -8908,7 +8901,7 @@
             "id": "cd#6",
             "kind": "Swatch",
             "layout": "leaf",
-            "box": [289.56, 339.66, 7, 7],
+            "box": [314.84, 339.66, 7, 7],
             "pw": [0.0, 0.0, 0, 0],
             "ph": [0.0, 0.0, 0, 0],
             "row": ".chip .cd",
@@ -9312,7 +9305,6 @@
         "box": [13, 79.16, 384, 216],
         "pw": [0, 0.0, 0, 0],
         "ph": [0, 0.0, 0, 0],
-        "row": ".dlg-body .dprev-canvas",
         "cls": "dprev-canvas",
         "border": [4, 4, 4, 4],
         "radius": [3, 3, 3, 3],
@@ -10018,11 +10010,11 @@
           ]
          },
          {
-          "name": "chip.on:f42130df00",
-          "id": "chip:f42130df00",
+          "name": "chip.on:ea9f7453aa",
+          "id": "chip:ea9f7453aa",
           "kind": "Chip",
           "layout": "text",
-          "box": [13, 332.16, 77.08, 22],
+          "box": [13, 332.16, 102.36, 22],
           "pw": [0, 0.0, 0.0, 0],
           "ph": [0, 0.0, 0.0, 0],
           "state": "Checked",
@@ -10041,16 +10033,16 @@
           },
           "interactive": true,
           "text": {
-           "key": "f42130df00",
-           "src": "{1/}Under fire",
-           "en": "Under fire",
+           "key": "ea9f7453aa",
+           "src": "{1/}Taking damage",
+           "en": "Taking damage",
            "sample": false,
            "role": "Small",
            "lineHeight": 12.27,
            "lines": [
-            [34, 335.02, 81.08, 350.02]
+            [34, 335.02, 106.36, 350.02]
            ],
-           "maxContent": 77.08,
+           "maxContent": 102.36,
            "ellipsis": false,
            "whiteSpace": "normal",
            "align": "start",
@@ -10063,7 +10055,7 @@
             "weight": 400,
             "family": "Segoe UI"
            },
-           "locale": "Windowless.t.f42130df00",
+           "locale": "Windowless.t.ea9f7453aa",
            "anchor": "left"
           },
           "growth": "right",
@@ -10084,7 +10076,7 @@
             "tokens": {
              "fill": "sample"
             },
-            "drawnBy": "chip.on:f42130df00"
+            "drawnBy": "chip.on:ea9f7453aa"
            }
           ]
          },
@@ -10093,7 +10085,7 @@
           "id": "chip:b3e6fa724f",
           "kind": "Chip",
           "layout": "text",
-          "box": [95.08, 332.16, 93.84, 22],
+          "box": [120.36, 332.16, 93.84, 22],
           "pw": [0.0, 0.0, 0.0, 0],
           "ph": [0.0, 0.0, 0.0, 0],
           "cls": "chip",
@@ -10118,7 +10110,7 @@
            "role": "Small",
            "lineHeight": 12.27,
            "lines": [
-            [116.08, 335.02, 179.92, 350.02]
+            [141.36, 335.02, 205.2, 350.02]
            ],
            "maxContent": 93.84,
            "ellipsis": false,
@@ -10143,7 +10135,7 @@
             "id": "cd#4",
             "kind": "Swatch",
             "layout": "leaf",
-            "box": [104.08, 339.66, 7, 7],
+            "box": [129.36, 339.66, 7, 7],
             "pw": [0.0, 0.0, 0, 0],
             "ph": [0.0, 0.0, 0, 0],
             "row": ".chip .cd",
@@ -10163,7 +10155,7 @@
           "id": "chip:1d7fc8967e",
           "kind": "Chip",
           "layout": "text",
-          "box": [193.92, 332.16, 81.64, 22],
+          "box": [219.2, 332.16, 81.64, 22],
           "pw": [0.0, 0.0, 0.0, 0],
           "ph": [0.0, 0.0, 0.0, 0],
           "cls": "chip",
@@ -10188,7 +10180,7 @@
            "role": "Small",
            "lineHeight": 12.27,
            "lines": [
-            [214.92, 335.02, 266.56, 350.02]
+            [240.2, 335.02, 291.84, 350.02]
            ],
            "maxContent": 81.64,
            "ellipsis": false,
@@ -10213,7 +10205,7 @@
             "id": "cd#5",
             "kind": "Swatch",
             "layout": "leaf",
-            "box": [202.92, 339.66, 7, 7],
+            "box": [228.2, 339.66, 7, 7],
             "pw": [0.0, 0.0, 0, 0],
             "ph": [0.0, 0.0, 0, 0],
             "row": ".chip .cd",
@@ -10233,7 +10225,7 @@
           "id": "chip:cc2a60b906",
           "kind": "Chip",
           "layout": "text",
-          "box": [280.56, 332.16, 76.48, 22],
+          "box": [305.84, 332.16, 76.48, 22],
           "pw": [0.0, 0.0, 0.0, 0],
           "ph": [0.0, 0.0, 0.0, 0],
           "cls": "chip",
@@ -10258,7 +10250,7 @@
            "role": "Small",
            "lineHeight": 12.27,
            "lines": [
-            [301.56, 335.02, 348.05, 350.02]
+            [326.84, 335.02, 373.33, 350.02]
            ],
            "maxContent": 76.48,
            "ellipsis": false,
@@ -10283,7 +10275,7 @@
             "id": "cd#6",
             "kind": "Swatch",
             "layout": "leaf",
-            "box": [289.56, 339.66, 7, 7],
+            "box": [314.84, 339.66, 7, 7],
             "pw": [0.0, 0.0, 0, 0],
             "ph": [0.0, 0.0, 0, 0],
             "row": ".chip .cd",

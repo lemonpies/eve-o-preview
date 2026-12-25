@@ -105,7 +105,8 @@ namespace EveOPreview.Configuration
 				if (r.HasSymbol)
 				{
 					string symbolKey = SettingControls.StatusSymbolKey(r.Name);
-					RegisterPreviews(symbolKey, list, r.SymbolOf(d), c => r.SymbolOf(c), (c, v) => r.SetSymbol(c, (bool)v), "3f84ef531f", name);
+					RegisterPreviews(symbolKey, list, r.SymbolOf(d), c => r.SymbolOf(c), (c, v) => r.SetSymbol(c, (bool)v), "3f84ef531f", name,
+						searchWords: SettingControls.OldNameRow(r.Name));
 					if (r.Name == "CycleGroup")
 					{
 						continue;
@@ -116,7 +117,8 @@ namespace EveOPreview.Configuration
 						searchable: false);
 				}
 
-				RegisterPreviews(SettingControls.StatusBleedKey(r.Name), list, r.BleedOf(d), c => r.BleedOf(c), (c, v) => r.SetBleed(c, (bool)v), "311524bb82", name);
+				RegisterPreviews(SettingControls.StatusBleedKey(r.Name), list, r.BleedOf(d), c => r.BleedOf(c), (c, v) => r.SetBleed(c, (bool)v), "311524bb82", name,
+					searchWords: SettingControls.OldNameRow(r.Name));
 				RegisterPreviews($"GameLog{r.Name}BleedColorChoice", list, r.BleedColorShown(d), c => r.BleedColorShown(c), (c, v) => r.SetBleedColor(c, (Color)v), "02b4a1a16e", name,
 					searchWords: SettingControls.OldBleedRows(SettingControls.OldBleedEffects.Where(e => e.Status == r.Name), "ColorPicker"));
 			}
@@ -150,7 +152,13 @@ namespace EveOPreview.Configuration
 			return (rows.Length == 0) ? null : rows;
 		}
 
-		// A status's Symbol box's profile key: the status's own name, Under fire's its Symbol key (its old key is its bleed), the
+		// The search row with the name a status had before: Taking damage was Under fire, and is still found by it. Null: no other name
+		private static string OldNameRow(string status)
+		{
+			return (status == "UnderFire") ? "OverlayTabPage.GameLogUnderFireCheckBox" : null;
+		}
+
+		// A status's Symbol box's profile key: the status's own name, Taking damage's its Symbol key (its old key is its bleed), the
 		// neutralizer's and the nosferatu's their older keys
 		private static string StatusSymbolKey(string status)
 		{
@@ -169,7 +177,7 @@ namespace EveOPreview.Configuration
 			}
 		}
 
-		// A status's Bleed box's profile key: Under fire's and the Decloaked status's are their older keys
+		// A status's Bleed box's profile key: Taking damage's and the Decloaked status's are their older keys
 		private static string StatusBleedKey(string status)
 		{
 			return (status == "UnderFire") ? "GameLogUnderFire" : (status == "Decloak") ? "GameLogDecloakEffect" : "GameLog" + status + "Bleed";

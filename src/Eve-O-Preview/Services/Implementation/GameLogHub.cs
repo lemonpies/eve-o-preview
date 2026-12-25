@@ -36,7 +36,7 @@ namespace EveOPreview.Services.Implementation
 		// markers card's AgressionSeconds, which went with the card
 		public static readonly TimeSpan AggressionLife = TimeSpan.FromSeconds(60);
 
-		// Under fire is a status effect (the page spec): its bleed lasts this long after the last hit that renewed it
+		// Taking damage is a status effect (the page spec): its bleed lasts this long after the last hit that renewed it
 		public static readonly TimeSpan UnderFireLife = TimeSpan.FromSeconds(10);
 
 		// the until-focus markers end by their client being looked at, not on a clock (IsUntilFocus), by the design rule of 2026-11-22.
@@ -428,7 +428,7 @@ namespace EveOPreview.Services.Implementation
 		}
 
 		// A bounty tick line counts for the three tick boxes that are made from it, a decloak line for the Decloak marker's and the
-		// Decloak effect's, and an incoming hit for Under fire and the damage meter
+		// Decloak effect's, and an incoming hit for Taking damage and the damage meter
 		private void CountMatch(GameLogEvent line)
 		{
 			GameLogFeature? feature = GameLogHub.FeatureOf(line);

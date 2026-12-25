@@ -2,7 +2,7 @@
  "format": 1,
  "page": "02-previews",
  "source": "02-previews-redesign.html",
- "sha256": "d149cbb4af56ee5d63a60d2d7824993d6d5d06dceb8bacf3fc4f22fc9c7ef698",
+ "sha256": "b4d82f53f5e7da38e6824bef5b971dfb5ae228d00920025f8a603ff6f9969746",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -9591,7 +9591,7 @@
                        },
                        {
                         "part": "c-nm/span",
-                        "text": "55e113ba2d"
+                        "text": "65864c803b"
                        },
                        {
                         "part": "c-nm/msw"
@@ -11376,27 +11376,27 @@
                         "clip": true,
                         "children": [
                          {
-                          "name": "span:55e113ba2d",
-                          "id": "span:55e113ba2d",
+                          "name": "span:65864c803b",
+                          "id": "span:65864c803b",
                           "kind": "Label",
                           "layout": "text",
-                          "box": [231, 317.78, 53.38, 13.42],
+                          "box": [231, 317.78, 81.55, 13.42],
                           "pw": [0, 0.0, 0.0, 0.0],
                           "ph": [0, 0.0, 0.0, 0.0],
                           "tokens": {
                            "text": "RowName"
                           },
                           "text": {
-                           "key": "55e113ba2d",
-                           "src": "Under fire",
-                           "en": "Under fire",
+                           "key": "65864c803b",
+                           "src": "Taking damage",
+                           "en": "Taking damage",
                            "sample": false,
                            "role": "BodyBold",
                            "lineHeight": 13.42,
                            "lines": [
-                            [231, 315.78, 284.38, 331.78]
+                            [231, 315.78, 312.55, 331.78]
                            ],
-                           "maxContent": 53.38,
+                           "maxContent": 81.55,
                            "ellipsis": false,
                            "whiteSpace": "nowrap",
                            "align": "start",
@@ -11409,7 +11409,7 @@
                             "weight": 600,
                             "family": "Segoe UI"
                            },
-                           "locale": "Windowless.t.55e113ba2d",
+                           "locale": "Windowless.t.65864c803b",
                            "anchor": "left"
                           },
                           "growth": "right"
@@ -15108,11 +15108,11 @@
           ]
          },
          {
-          "name": "chip.on:f42130df00",
-          "id": "chip:f42130df00",
+          "name": "chip.on:ea9f7453aa",
+          "id": "chip:ea9f7453aa",
           "kind": "Chip",
           "layout": "text",
-          "box": [13, 355.58, 77.08, 22],
+          "box": [13, 355.58, 102.36, 22],
           "pw": [0, 0.0, 0.0, 0],
           "ph": [0, 0.0, 0.0, 0],
           "state": "Checked",
@@ -15131,16 +15131,16 @@
           },
           "interactive": true,
           "text": {
-           "key": "f42130df00",
-           "src": "{1/}Under fire",
-           "en": "Under fire",
+           "key": "ea9f7453aa",
+           "src": "{1/}Taking damage",
+           "en": "Taking damage",
            "sample": false,
            "role": "Small",
            "lineHeight": 12.27,
            "lines": [
-            [34, 358.44, 81.08, 373.44]
+            [34, 358.44, 106.36, 373.44]
            ],
-           "maxContent": 77.08,
+           "maxContent": 102.36,
            "ellipsis": false,
            "whiteSpace": "normal",
            "align": "start",
@@ -15153,7 +15153,7 @@
             "weight": 400,
             "family": "Segoe UI"
            },
-           "locale": "Windowless.t.f42130df00",
+           "locale": "Windowless.t.ea9f7453aa",
            "anchor": "left"
           },
           "growth": "right",
@@ -15174,7 +15174,7 @@
             "tokens": {
              "fill": "sample"
             },
-            "drawnBy": "chip.on:f42130df00"
+            "drawnBy": "chip.on:ea9f7453aa"
            }
           ]
          },
@@ -15183,7 +15183,7 @@
           "id": "chip:b3e6fa724f",
           "kind": "Chip",
           "layout": "text",
-          "box": [95.08, 355.58, 93.84, 22],
+          "box": [120.36, 355.58, 93.84, 22],
           "pw": [0.0, 0.0, 0.0, 0],
           "ph": [0.0, 0.0, 0.0, 0],
           "cls": "chip",
@@ -15208,7 +15208,7 @@
            "role": "Small",
            "lineHeight": 12.27,
            "lines": [
-            [116.08, 358.44, 179.92, 373.44]
+            [141.36, 358.44, 205.2, 373.44]
            ],
            "maxContent": 93.84,
            "ellipsis": false,
@@ -15233,7 +15233,7 @@
             "id": "cd#4",
             "kind": "Swatch",
             "layout": "leaf",
-            "box": [104.08, 363.08, 7, 7],
+            "box": [129.36, 363.08, 7, 7],
             "pw": [0.0, 0.0, 0, 0],
             "ph": [0.0, 0.0, 0, 0],
             "row": ".chip .cd",
@@ -15253,7 +15253,7 @@
           "id": "chip:1d7fc8967e",
           "kind": "Chip",
           "layout": "text",
-          "box": [193.92, 355.58, 81.64, 22],
+          "box": [219.2, 355.58, 81.64, 22],
           "pw": [0.0, 0.0, 0.0, 0],
           "ph": [0.0, 0.0, 0.0, 0],
           "cls": "chip",
@@ -15278,7 +15278,7 @@
            "role": "Small",
            "lineHeight": 12.27,
            "lines": [
-            [214.92, 358.44, 266.56, 373.44]
+            [240.2, 358.44, 291.84, 373.44]
            ],
            "maxContent": 81.64,
            "ellipsis": false,
@@ -15303,7 +15303,7 @@
             "id": "cd#5",
             "kind": "Swatch",
             "layout": "leaf",
-            "box": [202.92, 363.08, 7, 7],
+            "box": [228.2, 363.08, 7, 7],
             "pw": [0.0, 0.0, 0, 0],
             "ph": [0.0, 0.0, 0, 0],
             "row": ".chip .cd",
@@ -15323,7 +15323,7 @@
           "id": "chip:cc2a60b906",
           "kind": "Chip",
           "layout": "text",
-          "box": [280.56, 355.58, 76.48, 22],
+          "box": [305.84, 355.58, 76.48, 22],
           "pw": [0.0, 0.0, 0.0, 0],
           "ph": [0.0, 0.0, 0.0, 0],
           "cls": "chip",
@@ -15348,7 +15348,7 @@
            "role": "Small",
            "lineHeight": 12.27,
            "lines": [
-            [301.56, 358.44, 348.05, 373.44]
+            [326.84, 358.44, 373.33, 373.44]
            ],
            "maxContent": 76.48,
            "ellipsis": false,
@@ -15373,7 +15373,7 @@
             "id": "cd#6",
             "kind": "Swatch",
             "layout": "leaf",
-            "box": [289.56, 363.08, 7, 7],
+            "box": [314.84, 363.08, 7, 7],
             "pw": [0.0, 0.0, 0, 0],
             "ph": [0.0, 0.0, 0, 0],
             "row": ".chip .cd",
@@ -20605,7 +20605,7 @@
                        },
                        {
                         "part": "c-nm/span",
-                        "text": "55e113ba2d"
+                        "text": "65864c803b"
                        },
                        {
                         "part": "c-nm/msw"
@@ -22717,27 +22717,27 @@
                         "clip": true,
                         "children": [
                          {
-                          "name": "span:55e113ba2d",
-                          "id": "span:55e113ba2d",
+                          "name": "span:65864c803b",
+                          "id": "span:65864c803b",
                           "kind": "Label",
                           "layout": "text",
-                          "box": [231, 317.78, 53.38, 13.42],
+                          "box": [231, 317.78, 81.55, 13.42],
                           "pw": [0, 0.0, 0.0, 0.0],
                           "ph": [0, 0.0, 0.0, 0.0],
                           "tokens": {
                            "text": "RowName"
                           },
                           "text": {
-                           "key": "55e113ba2d",
-                           "src": "Under fire",
-                           "en": "Under fire",
+                           "key": "65864c803b",
+                           "src": "Taking damage",
+                           "en": "Taking damage",
                            "sample": false,
                            "role": "BodyBold",
                            "lineHeight": 13.42,
                            "lines": [
-                            [231, 315.78, 284.38, 331.78]
+                            [231, 315.78, 312.55, 331.78]
                            ],
-                           "maxContent": 53.38,
+                           "maxContent": 81.55,
                            "ellipsis": false,
                            "whiteSpace": "nowrap",
                            "align": "start",
@@ -22750,7 +22750,7 @@
                             "weight": 600,
                             "family": "Segoe UI"
                            },
-                           "locale": "Windowless.t.55e113ba2d",
+                           "locale": "Windowless.t.65864c803b",
                            "anchor": "left"
                           },
                           "growth": "right"
@@ -37155,27 +37155,27 @@
               "clip": true,
               "children": [
                {
-                "name": "span:55e113ba2d#0",
-                "id": "span:55e113ba2d#0",
+                "name": "span:65864c803b#0",
+                "id": "span:65864c803b#0",
                 "kind": "Label",
                 "layout": "text",
-                "box": [214, 354.95, 53.38, 13.42],
+                "box": [214, 354.95, 81.55, 13.42],
                 "pw": [0, 0, 0, 0],
                 "ph": [0, 0, 0, 0],
                 "tokens": {
                  "text": "RowName"
                 },
                 "text": {
-                 "key": "55e113ba2d",
-                 "src": "Under fire",
-                 "en": "Under fire",
+                 "key": "65864c803b",
+                 "src": "Taking damage",
+                 "en": "Taking damage",
                  "sample": false,
                  "role": "BodyBold",
                  "lineHeight": 13.42,
                  "lines": [
-                  [214, 352.95, 267.38, 368.95]
+                  [214, 352.95, 295.55, 368.95]
                  ],
-                 "maxContent": 53.38,
+                 "maxContent": 81.55,
                  "ellipsis": false,
                  "whiteSpace": "nowrap",
                  "align": "start",
@@ -40095,27 +40095,27 @@
               "clip": true,
               "children": [
                {
-                "name": "span:55e113ba2d#1",
-                "id": "span:55e113ba2d#1",
+                "name": "span:65864c803b#1",
+                "id": "span:65864c803b#1",
                 "kind": "Label",
                 "layout": "text",
-                "box": [746, 354.95, 53.38, 13.42],
+                "box": [746, 354.95, 81.55, 13.42],
                 "pw": [0, 0, 0, 0],
                 "ph": [0, 0, 0, 0],
                 "tokens": {
                  "text": "RowName"
                 },
                 "text": {
-                 "key": "55e113ba2d",
-                 "src": "Under fire",
-                 "en": "Under fire",
+                 "key": "65864c803b",
+                 "src": "Taking damage",
+                 "en": "Taking damage",
                  "sample": false,
                  "role": "BodyBold",
                  "lineHeight": 13.42,
                  "lines": [
-                  [746, 352.95, 799.38, 368.95]
+                  [746, 352.95, 827.55, 368.95]
                  ],
-                 "maxContent": 53.38,
+                 "maxContent": 81.55,
                  "ellipsis": false,
                  "whiteSpace": "nowrap",
                  "align": "start",
@@ -40495,8 +40495,8 @@
    "locale": "Windowless.t.attr-f040e709aa"
   },
   {
-   "key": "attr-55e113ba2d",
-   "locale": "Windowless.t.attr-55e113ba2d"
+   "key": "attr-65864c803b",
+   "locale": "Windowless.t.attr-65864c803b"
   },
   {
    "key": "attr-8d9a24985e",

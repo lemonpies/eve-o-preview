@@ -157,8 +157,8 @@ namespace EveOPreview.Configuration.Import
 				{ "GameLogStatusBleed", ProfileImportSection.ColorsAndOverlay },
 				{ "GameLogStatusBleedPulse", ProfileImportSection.ColorsAndOverlay },
 				// Each status effect's bleed reach, strength and colour, with the bleed's box
-				// Tab 2 of the Previews page: each status's Bleed box (Under fire's and Decloaked's are GameLogUnderFire and GameLogDecloakEffect
-				// above) and Under fire's Symbol box, the Status Symbol pulse, one bleed reach and strength, the order of the 17, each symbol's colour
+				// Tab 2 of the Previews page: each status's Bleed box (Taking damage's and Decloaked's are GameLogUnderFire and GameLogDecloakEffect
+				// above) and Taking damage's Symbol box, the Status Symbol pulse, one bleed reach and strength, the order of the 17, each symbol's colour
 				// and each bleed's colour
 				{ "GameLogWarpScrambleBleed", ProfileImportSection.ColorsAndOverlay },
 				{ "GameLogWarpDisruptionBleed", ProfileImportSection.ColorsAndOverlay },

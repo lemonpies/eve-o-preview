@@ -114,7 +114,7 @@ namespace EveOPreview.Services.Implementation
 		public const int FleetWarpLifeSeconds = 4;
 		public const int FleetRegroupLifeSeconds = 4;
 
-		// The colour bleed's colours as 0xRRGGBB (design 3.2); provisional until the mockup of step 6. Red is Under fire's alone.
+		// The colour bleed's colours as 0xRRGGBB (design 3.2); provisional until the mockup of step 6. Red is Taking damage's alone.
 		public const int WarpScrambleRgb = 0x2447B8;
 		public const int WarpDisruptionRgb = 0x3F7FE0;
 		public const int DidntWarpRgb = WarpDisruptionRgb;

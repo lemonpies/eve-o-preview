@@ -40,7 +40,7 @@ namespace EveOPreview.Configuration.Implementation
 		[JsonProperty(Order = 2103, DefaultValueHandling = DefaultValueHandling.Ignore)]
 		public bool GameLogRattingIdleBleed { get; set; }
 
-		// Under fire drew no symbol before: its Symbol box is new, unticked
+		// Taking damage drew no symbol before: its Symbol box is new, unticked
 		[JsonProperty(Order = 2061, DefaultValueHandling = DefaultValueHandling.Ignore)]
 		public bool GameLogUnderFireSymbol { get; set; }
 
