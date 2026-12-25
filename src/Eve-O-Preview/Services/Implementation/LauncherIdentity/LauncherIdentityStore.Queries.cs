@@ -111,34 +111,29 @@ namespace EveOPreview.Services.Implementation
 			return this._tenants.TryGetValue(tenant ?? "", out Tenant data) && data.Accounts.TryGetValue(userId, out AccountRecord account) ? account.Characters.Count : 0;
 		}
 
-		// Whether the two characters are known to be on one account: some tenant lists both on the same account, and none lists them on
-		// two. false says no more than that: they may be on two accounts, or it is not known
+		// Whether the two characters are known to be on one account: some account the Login screens dialog lists (Accounts) names both,
+		// whatever another account or tenant says of either, so what the player reads there is what holds. false says no more than that:
+		// they may be on two accounts, or it is not known
 		public bool AreOnOneAccount(string name, string other)
 		{
-			bool together = false;
-			foreach (Tenant tenant in this._tenants.Values)
-			{
-				AccountRecord account = LauncherIdentityStore.AccountOf(tenant, name);
-				AccountRecord otherAccount = LauncherIdentityStore.AccountOf(tenant, other);
-				if ((account == null) || (otherAccount == null))
-				{
-					continue;
-				}
-
-				if (!ReferenceEquals(account, otherAccount))
-				{
-					return false;
-				}
-
-				together = true;
-			}
-
-			return together;
+			return this.AccountsNaming(name).Any(account => LauncherIdentityStore.Names(account, other));
 		}
 
-		private static AccountRecord AccountOf(Tenant tenant, string name)
+		// Whether any account of any tenant names the character
+		public bool IsOnAKnownAccount(string name)
 		{
-			return tenant.Accounts.Values.FirstOrDefault(account => account.Characters.Any(character => LauncherIdentityStore.SameName(character.Name, name)));
+			return this.AccountsNaming(name).Any();
+		}
+
+		private IEnumerable<AccountRecord> AccountsNaming(string name)
+		{
+			return this._tenants.Values.SelectMany(tenant => tenant.Accounts.Values).Where(account => LauncherIdentityStore.Names(account, name));
+		}
+
+		// No name is none of the account's: a character whose name is not known yet has none either
+		private static bool Names(AccountRecord account, string name)
+		{
+			return (name != null) && account.Characters.Any(character => LauncherIdentityStore.SameName(character.Name, name));
 		}
 
 		// The names of the characters known on the account (a view for the settings window: accounts are shown by their

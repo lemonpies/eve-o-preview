@@ -220,6 +220,12 @@ namespace EveOPreview.View.Windowless.Pages
 			this.ShowLine();
 		}
 
+		/// <summary>The capture of the Hotkey cell that has the focus is over (KeyBoxElement.EndCapture): its key was taken.</summary>
+		internal void EndHotkeyCapture()
+		{
+			(this.Canvas.FocusedElement as KeyBoxElement)?.EndCapture();
+		}
+
 		/// <summary>The titles whose key another program holds: their cells' refused look (.hk-cell.reg-err) and the line under the table (d73c85b6a1).</summary>
 		internal void SetHeld(IEnumerable<string> titles)
 		{
@@ -384,7 +390,8 @@ namespace EveOPreview.View.Windowless.Pages
 			KeyBoxElement key = this.HotkeyCell(title);
 			if (key != null)
 			{
-				if (key.Hotkey != entry.Hotkey && !key.Capturing)
+				// Also while the cell captures: the capture goes on over the new key, and the cell never keeps one the profile no longer has
+				if (key.Hotkey != entry.Hotkey)
 				{
 					key.Hotkey = entry.Hotkey;
 				}

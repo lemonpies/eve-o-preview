@@ -294,7 +294,11 @@ namespace EveOPreview.View
 				ProfilesPage.Row(SharedHotkeyRow, language, ListText.JoinIn(characters, language)),
 				ProfilesPage.Row(SameAccountRow, language), ProfilesPage.Row(StealHotkeyRow, language), ProfilesPage.Row(CancelRow, language),
 				Windowless.IconName.MenuCharacters);
-			switch (EngineMessages.Show(question, this.ModalWindowToOpenOver(null) ?? this))
+			DialogResult answer = EngineMessages.Show(question, this.ModalWindowToOpenOver(null) ?? this);
+			// The question closing gave the focus back to the cell's hidden box, which started a capture again (HotkeyInputControl.OnGotFocus), or
+			// does so yet. The cell's key was taken, so its capture is over: the cell shows the answer's key
+			this.CharactersActing?.EndHotkeyCapture();
+			switch (answer)
 			{
 				case DialogResult.Yes:
 					return SharedHotkeyAnswer.SameAccount;
