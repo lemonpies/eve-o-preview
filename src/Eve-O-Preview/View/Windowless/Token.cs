@@ -567,6 +567,7 @@ namespace EveOPreview.View.Windowless
 		PreviewsMgrpMgrpLblText,
 		PreviewsMonBoxMonPBack,
 		PreviewsMonBoxMonPBorder,
+		PreviewsMswMkSlotTGrnText,
 		PreviewsMswMkSlotTRedText,
 		PreviewsMswMkSlotTWhtText,
 		PreviewsMswMkSlotTYelText,

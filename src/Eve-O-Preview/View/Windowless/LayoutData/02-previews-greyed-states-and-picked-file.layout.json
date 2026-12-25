@@ -2,7 +2,7 @@
  "format": 1,
  "page": "02-previews-greyed-states-and-picked-file",
  "source": "02-previews-greyed-states-and-picked-file.html",
- "sha256": "d804a5b5b1348a13cfc401fca0cf582c5460afffd6ece6c6acefd12171a74edb",
+ "sha256": "5c19810961e01007b9d275bd2b71f584d617a21940b17ff73eba58b2567cd6dc",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -10476,13 +10476,13 @@
                         "states": ["Disabled"]
                        },
                        {
-                        "part": "c-nm/msw/mk-slot.t-wht"
+                        "part": "c-nm/msw/mk-slot.t-grn"
                        },
                        {
-                        "part": "c-nm/msw/mk-slot.t-wht/mk-slot.t-wht::before"
+                        "part": "c-nm/msw/mk-slot.t-grn/mk-slot.t-grn::before"
                        },
                        {
-                        "part": "c-nm/msw/mk-slot.t-wht/svg"
+                        "part": "c-nm/msw/mk-slot.t-grn/svg"
                        },
                        {
                         "part": "c-sy"
@@ -10542,13 +10542,13 @@
                         "states": ["Disabled"]
                        },
                        {
-                        "part": "c-nm/msw/mk-slot.t-wht"
+                        "part": "c-nm/msw/mk-slot.t-grn"
                        },
                        {
-                        "part": "c-nm/msw/mk-slot.t-wht/mk-slot.t-wht::before"
+                        "part": "c-nm/msw/mk-slot.t-grn/mk-slot.t-grn::before"
                        },
                        {
-                        "part": "c-nm/msw/mk-slot.t-wht/svg"
+                        "part": "c-nm/msw/mk-slot.t-grn/svg"
                        },
                        {
                         "part": "c-sy"
@@ -10828,15 +10828,15 @@
                       "in": [0, 3, 4, 5, 7, 8, 10, 11, 14]
                      },
                      {
-                      "part": "c-nm/msw/mk-slot.t-wht",
+                      "part": "c-nm/msw/mk-slot.t-grn",
                       "in": [10, 11]
                      },
                      {
-                      "part": "c-nm/msw/mk-slot.t-wht/mk-slot.t-wht::before",
+                      "part": "c-nm/msw/mk-slot.t-grn/mk-slot.t-grn::before",
                       "in": [10, 11]
                      },
                      {
-                      "part": "c-nm/msw/mk-slot.t-wht/svg",
+                      "part": "c-nm/msw/mk-slot.t-grn/svg",
                       "in": [10, 11]
                      },
                      {
@@ -15179,25 +15179,26 @@
                           "opacity": [0.38, 0.58],
                           "children": [
                            {
-                            "name": "mk-slot.t-wht#0",
-                            "id": "mk-slot.t-wht#0",
+                            "name": "mk-slot.t-grn#0",
+                            "id": "mk-slot.t-grn#0",
                             "kind": "MarkerSlot",
                             "layout": "row",
                             "box": [810, 539.5, 18, 18],
                             "pw": [0, 0.0, 0, 0],
                             "ph": [0, 0.0, 0, 0],
-                            "cls": "mk-slot t-wht",
+                            "row": ".msw .mk-slot.t-grn",
+                            "cls": "mk-slot t-grn",
                             "justify": "center",
                             "align": "center",
                             "specW": "18px",
                             "specH": "18px",
                             "tokens": {
-                             "text": "PreviewsMswMkSlotTWhtText"
+                             "text": "PreviewsMswMkSlotTGrnText"
                             },
                             "children": [
                              {
-                              "name": "mk-slot.t-wht::before#0",
-                              "id": "mk-slot.t-wht::before#0",
+                              "name": "mk-slot.t-grn::before#0",
+                              "id": "mk-slot.t-grn::before#0",
                               "kind": "Box",
                               "layout": "leaf",
                               "box": [810, 539.5, 18, 18],
@@ -15205,7 +15206,7 @@
                               "ph": [0, 0.0, 0, 0],
                               "abs": ["0px", "0px", "0px", "0px"],
                               "pseudo": "::before",
-                              "drawnBy": "mk-slot.t-wht#0"
+                              "drawnBy": "mk-slot.t-grn#0"
                              },
                              {
                               "name": "svg#17",
@@ -15220,7 +15221,7 @@
                               "clip": true,
                               "icon": "MarkerAutopilot",
                               "tokens": {
-                               "text": "PreviewsMswMkSlotTWhtText"
+                               "text": "PreviewsMswMkSlotTGrnText"
                               }
                              }
                             ]
@@ -15551,25 +15552,26 @@
                           "opacity": [0.38, 0.58],
                           "children": [
                            {
-                            "name": "mk-slot.t-wht#1",
-                            "id": "mk-slot.t-wht#1",
+                            "name": "mk-slot.t-grn#1",
+                            "id": "mk-slot.t-grn#1",
                             "kind": "MarkerSlot",
                             "layout": "row",
                             "box": [810, 567.5, 18, 18],
                             "pw": [0, 0.0, 0, 0],
                             "ph": [0, 0.0, 0, 0],
-                            "cls": "mk-slot t-wht",
+                            "row": ".msw .mk-slot.t-grn",
+                            "cls": "mk-slot t-grn",
                             "justify": "center",
                             "align": "center",
                             "specW": "18px",
                             "specH": "18px",
                             "tokens": {
-                             "text": "PreviewsMswMkSlotTWhtText"
+                             "text": "PreviewsMswMkSlotTGrnText"
                             },
                             "children": [
                              {
-                              "name": "mk-slot.t-wht::before#1",
-                              "id": "mk-slot.t-wht::before#1",
+                              "name": "mk-slot.t-grn::before#1",
+                              "id": "mk-slot.t-grn::before#1",
                               "kind": "Box",
                               "layout": "leaf",
                               "box": [810, 567.5, 18, 18],
@@ -15577,7 +15579,7 @@
                               "ph": [0, 0.0, 0, 0],
                               "abs": ["0px", "0px", "0px", "0px"],
                               "pseudo": "::before",
-                              "drawnBy": "mk-slot.t-wht#1"
+                              "drawnBy": "mk-slot.t-grn#1"
                              },
                              {
                               "name": "svg#18",
@@ -15592,7 +15594,7 @@
                               "clip": true,
                               "icon": "MarkerInvites",
                               "tokens": {
-                               "text": "PreviewsMswMkSlotTWhtText"
+                               "text": "PreviewsMswMkSlotTGrnText"
                               }
                              }
                             ]
@@ -15923,8 +15925,8 @@
                           "opacity": [0.28, 0.5],
                           "children": [
                            {
-                            "name": "mk-slot.t-wht#2",
-                            "id": "mk-slot.t-wht#2",
+                            "name": "mk-slot.t-wht#0",
+                            "id": "mk-slot.t-wht#0",
                             "kind": "MarkerSlot",
                             "layout": "row",
                             "box": [810, 595.5, 18, 18],
@@ -15940,8 +15942,8 @@
                             },
                             "children": [
                              {
-                              "name": "mk-slot.t-wht::before#2",
-                              "id": "mk-slot.t-wht::before#2",
+                              "name": "mk-slot.t-wht::before#0",
+                              "id": "mk-slot.t-wht::before#0",
                               "kind": "Box",
                               "layout": "leaf",
                               "box": [810, 595.5, 18, 18],
@@ -15949,7 +15951,7 @@
                               "ph": [0, 0.0, 0, 0],
                               "abs": ["0px", "0px", "0px", "0px"],
                               "pseudo": "::before",
-                              "drawnBy": "mk-slot.t-wht#2"
+                              "drawnBy": "mk-slot.t-wht#0"
                              },
                              {
                               "name": "svg#19",
@@ -16591,8 +16593,8 @@
                           "opacity": [0.28, 0.5],
                           "children": [
                            {
-                            "name": "mk-slot.t-wht#3",
-                            "id": "mk-slot.t-wht#3",
+                            "name": "mk-slot.t-wht#1",
+                            "id": "mk-slot.t-wht#1",
                             "kind": "MarkerSlot",
                             "layout": "row",
                             "box": [810, 651.5, 18, 18],
@@ -16608,8 +16610,8 @@
                             },
                             "children": [
                              {
-                              "name": "mk-slot.t-wht::before#3",
-                              "id": "mk-slot.t-wht::before#3",
+                              "name": "mk-slot.t-wht::before#1",
+                              "id": "mk-slot.t-wht::before#1",
                               "kind": "Box",
                               "layout": "leaf",
                               "box": [810, 651.5, 18, 18],
@@ -16617,7 +16619,7 @@
                               "ph": [0, 0.0, 0, 0],
                               "abs": ["0px", "0px", "0px", "0px"],
                               "pseudo": "::before",
-                              "drawnBy": "mk-slot.t-wht#3"
+                              "drawnBy": "mk-slot.t-wht#1"
                              },
                              {
                               "name": "svg#20",

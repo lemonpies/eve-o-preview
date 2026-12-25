@@ -2,7 +2,7 @@
  "format": 1,
  "page": "01-general",
  "source": "01-general-redesign.html",
- "sha256": "f7bd8c671d080f2ea63a65d627cf2bf340b793b9b7271eed4ab538787b40ba1b",
+ "sha256": "c601f2a5fc54a4207e62c6f250f695ee477782638d54fae1d742ec5b8bb5285a",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [

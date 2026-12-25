@@ -2,7 +2,7 @@
  "format": 1,
  "page": "shell-top-bar-search",
  "source": "shell-top-bar-search.html",
- "sha256": "94f4eb7987849b4f0fc19dc858baf27bd46e085bb576759996b922ab24d4a80a",
+ "sha256": "3394207c78eaa25299a29ce445c0d7167fd7c9e39e783d3f8e606c8664214cef",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [

@@ -2,7 +2,7 @@
  "format": 1,
  "page": "06-profiles",
  "source": "06-profiles-redesign.html",
- "sha256": "53bae9cc97af9eba5d2a0667939deb964047d8c66db29824d5fc7a2ebee1a0f5",
+ "sha256": "ff849790f16e29b6495caa8d7b080c3e1a46dfac8f70f0a327f4822456315486",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -11228,7 +11228,7 @@
    "shows": "btn.sm:4834caf8f5",
    "caption": "3. Open Drop-Down Lists and Button Menus, on Each Page’s Own Box",
    "from": "00-shared-states-and-pickers.html .dd-wrap:has(> .btn.sm)#0",
-   "fromSha256": "4cfa8ee2e7afc4aab753baa17375409c046e2e12d1a37984353389e98f95db8c",
+   "fromSha256": "08f7e1b9fbe02426013a033e568491c278929f5ac19db682bde0a70d8331d012",
    "root": {
     "name": "dd-wrap",
     "id": "dd-wrap",

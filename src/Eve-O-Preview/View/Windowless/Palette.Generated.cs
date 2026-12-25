@@ -464,6 +464,8 @@ namespace EveOPreview.View.Windowless
 			// 02-previews-redesign.html
 			[Token.PreviewsMonBoxMonPBorder] = (Color.FromArgb(255, 96, 196, 248), Color.FromArgb(255, 56, 189, 248)),
 			// 02-previews-redesign.html
+			[Token.PreviewsMswMkSlotTGrnText] = (Color.FromArgb(255, 34, 197, 94), Color.FromArgb(255, 34, 197, 94)),
+			// 02-previews-redesign.html
 			[Token.PreviewsMswMkSlotTRedText] = (Color.FromArgb(255, 239, 68, 68), Color.FromArgb(255, 239, 68, 68)),
 			// 02-previews-redesign.html
 			[Token.PreviewsMswMkSlotTWhtText] = (Color.FromArgb(255, 240, 240, 240), Color.FromArgb(255, 240, 240, 240)),
