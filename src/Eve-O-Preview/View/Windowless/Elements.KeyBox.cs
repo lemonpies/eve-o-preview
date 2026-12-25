@@ -444,7 +444,7 @@ namespace EveOPreview.View.Windowless
 				this._quietFocus = true;
 				this.Canvas?.FocusElement(this);
 				this._quietFocus = false;
-				this._box.RestoreCaptureTimeLimit((null, true));
+				this.EndCapture();
 				// The Space or Enter that cleared it is still down: its repeats and its release start no capture (F3)
 				Keys key = this.Canvas?.PressingKey ?? Keys.None;
 				if (key == Keys.Space || key == Keys.Enter)
@@ -453,6 +453,15 @@ namespace EveOPreview.View.Windowless
 					this._startsOnRelease = false;
 				}
 			}
+		}
+
+		/// <summary>
+		/// The box's capture is over, as after the time limit, without its message: the real focus its window gives back to the hidden box (a
+		/// question over the page closed) starts none; a click, Space or Enter on the box does
+		/// </summary>
+		internal void EndCapture()
+		{
+			this._box.RestoreCaptureTimeLimit((null, true));
 		}
 
 		// The focus comes back from the "×": no capture starts

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Windows.Forms;
 using EveOPreview.Configuration;
+using EveOPreview.Services.Implementation;
 using EveOPreview.View;
 
 namespace EveOPreview.Presenters
@@ -26,7 +27,7 @@ namespace EveOPreview.Presenters
 				return;
 			}
 
-			if ((this._configuration.GetClientHotkey(title) == hotkey) || this.AreOnOneAccount(title, this.OtherCharactersWithHotkey(title, hotkey)))
+			if ((this._configuration.GetClientHotkey(title) == hotkey) || (this.CharactersToAskAbout(title, hotkey).Count == 0))
 			{
 				this.StoreClientHotkey(title, hotkey);
 				return;
@@ -47,7 +48,14 @@ namespace EveOPreview.Presenters
 				return;
 			}
 
-			List<string> others = this.OtherCharactersWithHotkey(title, hotkey);
+			List<string> others = this.CharactersToAskAbout(title, hotkey);
+			if (others.Count == 0)
+			{
+				// Nobody to ask about any more (a holder's account was learned, or its key went, before the question came up)
+				this.StoreClientHotkey(title, hotkey);
+				return;
+			}
+
 			SharedHotkeyAnswer answer = this.View.PromptSharedHotkey(others.Select(KnownCharacters.NameOfTitle).ToList());
 			// Cancelled, or a profile was loaded while the question was open (a profile hotkey, the file read again): the answer was for
 			// the characters of the profile that was left, so nothing is written in this one. The load pushed its rows
@@ -76,20 +84,32 @@ namespace EveOPreview.Presenters
 			this.PushClientHotkeysHeld();
 		}
 
-		// The titles of the other characters with this hotkey; none for no hotkey
+		// The titles of the characters with this hotkey the player is asked about; none: it is set without a word. Never one known to be on
+		// the character's account. Once one of the account has the key, a holder on no known account shares it with that one already, so it
+		// is of the account too as far as the player said (Same account), and the account's next character is not asked about it again. A
+		// holder known to be on another account only is always asked about
+		private List<string> CharactersToAskAbout(string title, Keys hotkey)
+		{
+			List<string> others = this.OtherCharactersWithHotkey(title, hotkey);
+			LauncherIdentityStore store = this._configurationStorage.AppSettings?.LauncherIdentity;
+			if (store == null)
+			{
+				return others;
+			}
+
+			string name = KnownCharacters.NameOfTitle(title);
+			List<string> toAsk = others.Where(other => !store.AreOnOneAccount(name, KnownCharacters.NameOfTitle(other))).ToList();
+			return (toAsk.Count == others.Count) ? toAsk : toAsk.Where(other => store.IsOnAKnownAccount(KnownCharacters.NameOfTitle(other))).ToList();
+		}
+
+		// The titles of the other characters with this hotkey; none for no hotkey. A title that names the same character (another case, a
+		// space at its end) is no other
 		private List<string> OtherCharactersWithHotkey(string title, Keys hotkey)
 		{
 			return this._configuration.GetClientHotkeys()
 				.Where(client => (hotkey != Keys.None) && (client.Value == hotkey) && (KnownCharacters.NameOfTitle(client.Key) != null)
-					&& !string.Equals(client.Key, title, StringComparison.OrdinalIgnoreCase))
+					&& !string.Equals(KnownCharacters.NameOfTitle(client.Key), KnownCharacters.NameOfTitle(title), StringComparison.OrdinalIgnoreCase))
 				.Select(client => client.Key).ToList();
-		}
-
-		// Whether every one of the others is known to be on the character's account (true for no others)
-		private bool AreOnOneAccount(string title, List<string> others)
-		{
-			return others.All(other => this._configurationStorage.AppSettings?.LauncherIdentity
-				.AreOnOneAccount(KnownCharacters.NameOfTitle(title), KnownCharacters.NameOfTitle(other)) == true);
 		}
 	}
 }
