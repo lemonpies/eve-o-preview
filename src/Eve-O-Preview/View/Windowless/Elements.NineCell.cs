@@ -102,21 +102,35 @@ namespace EveOPreview.View.Windowless
 		public (BleedLook Look, bool Pulse, double Level)? Bleed { get; set; }
 
 		/// <summary>
-		/// The active client border's Flow style in place of the canvas's drawn border, as a preview shows it (DualCometBorder): its colour,
-		/// its thickness (px at 100 %) and how far round the comets are; null for the drawn border
+		/// The active client border the canvas shows round its edge, painted as a preview paints it (ThumbnailOverlay.PaintBorder, and Flow's
+		/// comets by DualCometBorder): its colour, its thickness (px at 100 %), its style and how far round Flow's comets are; null for none.
+		/// It is drawn over the bleed and the canvas's own drawings, under its parts, and moves no part
 		/// </summary>
-		public (Color Colour, int Thickness, double Lap)? Comets { get; set; }
+		public (Color Colour, int Thickness, OutlineStyle Style, double Lap)? ActiveBorder { get; set; }
 
-		private protected override bool PaintsSides => !this.Comets.HasValue;
-
-		public override void Paint(PaintContext context)
+		private void PaintActiveBorder(PaintContext context)
 		{
-			base.Paint(context);
-			if (this.Comets is (Color colour, int thickness, double lap))
+			if (!(this.ActiveBorder is (Color colour, int thickness, OutlineStyle style, double lap)))
 			{
-				Rectangle device = context.Device(this.Bounds);
-				DualCometBorder.Paint(context.Graphics, device, Math.Max(1, context.Px(thickness)), colour, lap, this._cometBrush ??= new SolidBrush(colour), device);
+				return;
 			}
+
+			Rectangle device = context.Device(this.Bounds);
+			int width = Math.Max(1, context.Px(thickness));
+			if (style == OutlineStyle.DualComet)
+			{
+				DualCometBorder.Paint(context.Graphics, device, width, colour, lap, this._cometBrush ??= new SolidBrush(colour), device);
+				return;
+			}
+
+			// As on the preview's overlay: smoothed, and the outer half of the line's glow cut off at the edge
+			PaintState state = context.Save();
+			context.Clip(device);
+			context.Move(device.X, device.Y);
+			context.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+			context.Graphics.PixelOffsetMode = PixelOffsetMode.Default;
+			ThumbnailOverlay.PaintBorder(context.Graphics, device.Size, colour, width, style);
+			context.Restore(state);
 		}
 
 		// The one brush of every comet paint, made with the first
@@ -333,7 +347,7 @@ namespace EveOPreview.View.Windowless
 		}
 
 		// The canvas's own drawings first (its stars and grid lines), then a drag's looks, then the parts, as 00 draws them (3755-3779), all
-		// inside the canvas's border
+		// inside the canvas's border; the active client border round the edge between the drawings and the parts
 		internal override bool PaintChildren(PaintContext context, Rectangle clip)
 		{
 			Canvas canvas = this.Canvas;
@@ -358,6 +372,10 @@ namespace EveOPreview.View.Windowless
 				}
 			}
 
+			context.Restore(state);
+			this.PaintActiveBorder(context);
+			state = context.Save();
+			context.Clip(inside);
 			Element dragged = canvas.DraggedElement != null && this._kinds.ContainsKey(canvas.DraggedElement) ? canvas.DraggedElement : null;
 			if (dragged != null)
 			{

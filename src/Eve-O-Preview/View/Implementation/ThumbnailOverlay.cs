@@ -3,6 +3,7 @@ using EveOPreview.Configuration.Implementation;
 using EveOPreview.Services;
 using EveOPreview.Services.Implementation;
 using EveOPreview.View.Implementation;
+using EveOPreview.View.Windowless;
 using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
@@ -548,7 +549,8 @@ namespace EveOPreview.View
 		// The highlight: a line of thickness t covering exactly the outer t pixels on all four sides. The pens are centred on the
 		// rectangle (t - 1) / 2 in from the edge: GDI+ puts a pixel's centre on the whole coordinate, so an odd t is centred on a
 		// pixel and an even t on the line between two, which is the half-pixel the old t / 2 (whole) missed. The glow is centred on
-		// the same rectangle. Internal so the tests can paint it into a bitmap
+		// the same rectangle. The Dummy preview's canvas paints its border with it too (NineCellElement), so it draws through PaintTarget.
+		// Internal for that, and so the tests can paint it into a bitmap
 		internal static void PaintBorder(Graphics g, Size size, Color colour, int thickness, OutlineStyle style)
 		{
 			float half = (thickness - 1) / 2F;
@@ -557,13 +559,13 @@ namespace EveOPreview.View
 			for (int i = 4; i >= 1; i--)
 			{
 				using (Pen glowPen = new Pen(Color.FromArgb(15 / i, colour), thickness + (i * 2)))
-					g.DrawRectangle(glowPen, half, half, size.Width - thickness, size.Height - thickness);
+					PaintTarget.DrawRectangle(g, glowPen, half, half, size.Width - thickness, size.Height - thickness);
 			}
 
 			// main border
 			using (Pen pp = ThumbnailOverlay.BorderPen(colour, thickness, style))
 			{
-				g.DrawRectangle(pp, half, half, size.Width - thickness, size.Height - thickness);
+				PaintTarget.DrawRectangle(g, pp, half, half, size.Width - thickness, size.Height - thickness);
 			}
 		}
 

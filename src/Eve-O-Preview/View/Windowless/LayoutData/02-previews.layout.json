@@ -2,7 +2,7 @@
  "format": 1,
  "page": "02-previews",
  "source": "02-previews-redesign.html",
- "sha256": "506ce0279d54a07f2b98d22457574ca92ac1b34785db56058b7182c0bc08ec46",
+ "sha256": "b67806d44f4813cd4e8d891596df546834d7df2f51c69e0dbb8ad9ba88705669",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -13979,7 +13979,7 @@
   {
    "name": "dialog-dummy-preview",
    "kind": "dialog",
-   "size": [410, 428.16],
+   "size": [410, 451.58],
    "probe": [94, 112],
    "caption": "2a. Dummy preview (opened from tab strip button on both tabs)",
    "root": {
@@ -13987,9 +13987,9 @@
     "id": "dlg",
     "kind": "Box",
     "layout": "column",
-    "box": [0, 0, 410, 428.16],
+    "box": [0, 0, 410, 451.58],
     "pw": [0, 0, 94, 0.0],
-    "ph": [0, 0, 0, 111.84],
+    "ph": [0, 0, 0, 112.42],
     "row": ".dlg",
     "cls": "dlg",
     "border": [1, 1, 1, 1],
@@ -14090,7 +14090,7 @@
       "id": "dlg-body",
       "kind": "Box",
       "layout": "column",
-      "box": [1, 31, 408, 396.16],
+      "box": [1, 31, 408, 419.58],
       "pw": [0, 0, 94, 0.0],
       "ph": [0, 0, 0, 0.0],
       "row": ".dlg .dlg-body",
@@ -14150,9 +14150,7 @@
         "box": [13, 79.16, 384, 216],
         "pw": [0, 0.0, 0, 0],
         "ph": [0, 0.0, 0, 0],
-        "row": ".dlg-body .dprev-canvas",
         "cls": "dprev-canvas",
-        "border": [4, 4, 4, 4],
         "radius": [3, 3, 3, 3],
         "justify": "normal",
         "align": "normal",
@@ -14160,8 +14158,7 @@
         "specH": "216px",
         "clip": true,
         "tokens": {
-         "fill": "FontPreviewBack",
-         "border": "PreviewsDlgBodyDprevCanvasBorder"
+         "fill": "FontPreviewBack"
         },
         "children": [
          {
@@ -14169,7 +14166,7 @@
           "id": "dprev-star#0",
           "kind": "Box",
           "layout": "leaf",
-          "box": [59, 121.16, 1, 1],
+          "box": [55, 117.16, 1, 1],
           "pw": [0, 0.0, 0, 0],
           "ph": [0, 0.0, 0, 0],
           "row": ".dprev-canvas .dprev-star",
@@ -14186,7 +14183,7 @@
           "id": "dprev-star#1",
           "kind": "Box",
           "layout": "leaf",
-          "box": [135, 107.16, 2, 2],
+          "box": [131, 103.16, 2, 2],
           "pw": [0, 0.0, 0, 0],
           "ph": [0, 0.0, 0, 0],
           "row": ".dprev-canvas .dprev-star",
@@ -14203,7 +14200,7 @@
           "id": "dprev-star#2",
           "kind": "Box",
           "layout": "leaf",
-          "box": [191, 135.16, 1, 1],
+          "box": [187, 131.16, 1, 1],
           "pw": [0, 0.0, 0, 0],
           "ph": [0, 0.0, 0, 0],
           "row": ".dprev-canvas .dprev-star",
@@ -14220,7 +14217,7 @@
           "id": "dprev-star#3",
           "kind": "Box",
           "layout": "leaf",
-          "box": [229, 101.16, 1, 1],
+          "box": [225, 97.16, 1, 1],
           "pw": [0, 0.0, 0, 0],
           "ph": [0, 0.0, 0, 0],
           "row": ".dprev-canvas .dprev-star",
@@ -14237,7 +14234,7 @@
           "id": "dprev-star#4",
           "kind": "Box",
           "layout": "leaf",
-          "box": [285, 147.16, 2, 2],
+          "box": [281, 143.16, 2, 2],
           "pw": [0, 0.0, 0, 0],
           "ph": [0, 0.0, 0, 0],
           "row": ".dprev-canvas .dprev-star",
@@ -14254,7 +14251,7 @@
           "id": "dprev-star#5",
           "kind": "Box",
           "layout": "leaf",
-          "box": [333, 113.16, 1, 1],
+          "box": [329, 109.16, 1, 1],
           "pw": [0, 0.0, 0, 0],
           "ph": [0, 0.0, 0, 0],
           "row": ".dprev-canvas .dprev-star",
@@ -14271,7 +14268,7 @@
           "id": "dprev-star#6",
           "kind": "Box",
           "layout": "leaf",
-          "box": [85, 229.16, 1, 1],
+          "box": [81, 225.16, 1, 1],
           "pw": [0, 0.0, 0, 0],
           "ph": [0, 0.0, 0, 0],
           "row": ".dprev-canvas .dprev-star",
@@ -14288,7 +14285,7 @@
           "id": "dprev-star#7",
           "kind": "Box",
           "layout": "leaf",
-          "box": [173, 247.16, 2, 2],
+          "box": [169, 243.16, 2, 2],
           "pw": [0, 0.0, 0, 0],
           "ph": [0, 0.0, 0, 0],
           "row": ".dprev-canvas .dprev-star",
@@ -14305,7 +14302,7 @@
           "id": "dprev-star#8",
           "kind": "Box",
           "layout": "leaf",
-          "box": [261, 219.16, 1, 1],
+          "box": [257, 215.16, 1, 1],
           "pw": [0, 0.0, 0, 0],
           "ph": [0, 0.0, 0, 0],
           "row": ".dprev-canvas .dprev-star",
@@ -14322,7 +14319,7 @@
           "id": "dprev-star#9",
           "kind": "Box",
           "layout": "leaf",
-          "box": [353, 201.16, 1, 1],
+          "box": [349, 197.16, 1, 1],
           "pw": [0, 0.0, 0, 0],
           "ph": [0, 0.0, 0, 0],
           "row": ".dprev-canvas .dprev-star",
@@ -14339,7 +14336,7 @@
           "id": "dprev-star#10",
           "kind": "Box",
           "layout": "leaf",
-          "box": [113, 175.16, 1, 1],
+          "box": [109, 171.16, 1, 1],
           "pw": [0, 0.0, 0, 0],
           "ph": [0, 0.0, 0, 0],
           "row": ".dprev-canvas .dprev-star",
@@ -14356,7 +14353,7 @@
           "id": "dprev-star#11",
           "kind": "Box",
           "layout": "leaf",
-          "box": [311, 257.16, 1, 1],
+          "box": [307, 253.16, 1, 1],
           "pw": [0, 0.0, 0, 0],
           "ph": [0, 0.0, 0, 0],
           "row": ".dprev-canvas .dprev-star",
@@ -14373,7 +14370,7 @@
           "id": "dprev-gv1",
           "kind": "Box",
           "layout": "leaf",
-          "box": [142.31, 83.16, 1, 208],
+          "box": [140.98, 79.16, 1, 216],
           "pw": [0.0, 0.0, 0, 0],
           "ph": [0.0, 0.0, 0, 0],
           "row": ".dprev-canvas .dprev-gv1",
@@ -14392,7 +14389,7 @@
           "id": "dprev-gv2",
           "kind": "Box",
           "layout": "leaf",
-          "box": [267.64, 83.16, 1, 208],
+          "box": [268.97, 79.16, 1, 216],
           "pw": [0.0, 0.0, 0, 0],
           "ph": [0.0, 0.0, 0, 0],
           "row": ".dprev-canvas .dprev-gv2",
@@ -14411,7 +14408,7 @@
           "id": "dprev-gh1",
           "kind": "Box",
           "layout": "leaf",
-          "box": [17, 152.47, 376, 1],
+          "box": [13, 151.14, 384, 1],
           "pw": [0, 0.0, 0, 0],
           "ph": [0, 0.0, 0, 0],
           "row": ".dprev-canvas .dprev-gh1",
@@ -14430,7 +14427,7 @@
           "id": "dprev-gh2",
           "kind": "Box",
           "layout": "leaf",
-          "box": [17, 221.8, 376, 1],
+          "box": [13, 223.14, 384, 1],
           "pw": [0, 0.0, 0, 0],
           "ph": [0, 0.0, 0, 0],
           "row": ".dprev-canvas .dprev-gh2",
@@ -14449,7 +14446,7 @@
           "id": "dprev-lbl:afe22d96f6",
           "kind": "Label",
           "layout": "text",
-          "box": [23, 88.16, 70.56, 17.8],
+          "box": [19, 84.16, 70.56, 17.8],
           "pw": [0, 0.0, 0.0, 0.0],
           "ph": [0, 0.0, 0.0, 0.0],
           "cls": "dprev-lbl",
@@ -14471,7 +14468,7 @@
            "role": "SectionTitle",
            "lineHeight": 13.8,
            "lines": [
-            [28, 88.16, 88.56, 104.16]
+            [24, 84.16, 84.56, 100.16]
            ],
            "maxContent": 70.56,
            "ellipsis": false,
@@ -14495,7 +14492,7 @@
           "id": "dprev-lbl#0",
           "kind": "Label",
           "layout": "text",
-          "box": [351.5, 178.26, 35.5, 17.8],
+          "box": [355.5, 178.26, 35.5, 17.8],
           "pw": [0.0, 0.0, 0.0, 0.0],
           "ph": [0.0, 0.0, 0.0, 0.0],
           "cls": "dprev-lbl",
@@ -14517,7 +14514,7 @@
            "role": "SectionTitle",
            "lineHeight": 13.8,
            "lines": [
-            [356.5, 178.26, 382, 194.26]
+            [360.5, 178.26, 386, 194.26]
            ],
            "maxContent": 35.5,
            "ellipsis": false,
@@ -14541,7 +14538,7 @@
           "id": "dprev-lbl#1",
           "kind": "Label",
           "layout": "text",
-          "box": [358.5, 268.36, 28.5, 17.8],
+          "box": [362.5, 272.36, 28.5, 17.8],
           "pw": [0.0, 0.0, 0.0, 0.0],
           "ph": [0.0, 0.0, 0.0, 0.0],
           "cls": "dprev-lbl",
@@ -14563,7 +14560,7 @@
            "role": "SectionTitle",
            "lineHeight": 13.8,
            "lines": [
-            [363.5, 268.36, 382, 284.36]
+            [367.5, 272.36, 386, 288.36]
            ],
            "maxContent": 28.5,
            "ellipsis": false,
@@ -14587,7 +14584,7 @@
           "id": "dprev-wh",
           "kind": "Label",
           "layout": "text",
-          "box": [192.94, 268.36, 24.13, 17.8],
+          "box": [192.94, 272.36, 24.13, 17.8],
           "pw": [0.0, 0.0, 0.0, 0.0],
           "ph": [0.0, 0.0, 0.0, 0.0],
           "cls": "dprev-lbl wh",
@@ -14609,7 +14606,7 @@
            "role": "SectionTitle",
            "lineHeight": 13.8,
            "lines": [
-            [197.94, 268.36, 212.06, 284.36]
+            [197.94, 272.36, 212.06, 288.36]
            ],
            "maxContent": 24.13,
            "ellipsis": false,
@@ -14633,7 +14630,7 @@
           "id": "dprev-dps",
           "kind": "Box",
           "layout": "column",
-          "box": [329.33, 88.16, 57.67, 31.59],
+          "box": [333.33, 84.16, 57.67, 31.59],
           "pw": [0.0, 0.0, 0.0, 0.0],
           "ph": [0.0, 0.0, 0.0, 0.0],
           "cls": "dprev-dps",
@@ -14654,7 +14651,7 @@
             "id": "dps-in",
             "kind": "Label",
             "layout": "text",
-            "box": [334.33, 90.16, 37.72, 13.8],
+            "box": [338.33, 86.16, 37.72, 13.8],
             "pw": [0.0, 0.0, 0.0, 0.0],
             "ph": [0.0, 0.0, 0.0, 0.0],
             "row": ".dprev-dps .dps-in",
@@ -14671,7 +14668,7 @@
              "role": "SectionTitle",
              "lineHeight": 13.8,
              "lines": [
-              [334.33, 88.16, 372.05, 104.16]
+              [338.33, 84.16, 376.05, 100.16]
              ],
              "maxContent": 37.72,
              "ellipsis": false,
@@ -14695,7 +14692,7 @@
             "id": "dps-out",
             "kind": "Label",
             "layout": "text",
-            "box": [334.33, 103.95, 47.67, 13.8],
+            "box": [338.33, 99.95, 47.67, 13.8],
             "pw": [0.0, 0.0, 0.0, 0.0],
             "ph": [0.0, 0.0, 0.0, 0.0],
             "row": ".dprev-dps .dps-out",
@@ -14712,7 +14709,7 @@
              "role": "SectionTitle",
              "lineHeight": 13.8,
              "lines": [
-              [334.33, 101.95, 382, 117.95]
+              [338.33, 97.95, 386, 113.95]
              ],
              "maxContent": 47.67,
              "ellipsis": false,
@@ -14808,11 +14805,89 @@
         ]
        },
        {
+        "name": "dprev-ac",
+        "id": "dprev-ac",
+        "kind": "CheckBox",
+        "layout": "row",
+        "box": [13, 305.16, 119.28, 13.42],
+        "pw": [0, 0.0, 0.0, 0.0],
+        "ph": [0, 0.0, 0.0, 0.0],
+        "row": ".dlg-body .ck",
+        "style": "Glyph",
+        "cls": "ck",
+        "gap": [6, 6],
+        "justify": "normal",
+        "align": "center",
+        "alignSelf": "flow-start",
+        "interactive": true,
+        "children": [
+         {
+          "name": "g",
+          "id": "g",
+          "kind": "Box",
+          "layout": "row",
+          "box": [13, 305.36, 13, 13],
+          "pw": [0, 0.0, 0, 0],
+          "ph": [0, 0.0, 0, 0],
+          "cls": "g",
+          "border": [1, 1, 1, 1],
+          "radius": [3, 3, 3, 3],
+          "justify": "center",
+          "align": "center",
+          "specW": "13px",
+          "specH": "13px",
+          "tokens": {
+           "fill": "InputBack",
+           "border": "PreviewsCkGBorder"
+          },
+          "drawnBy": "dprev-ac"
+         },
+         {
+          "name": "span:e0d8447b28",
+          "id": "span:e0d8447b28",
+          "kind": "Label",
+          "layout": "text",
+          "box": [32, 305.16, 100.28, 13.42],
+          "pw": [0, 0.0, 0.0, 0.0],
+          "ph": [0, 0.0, 0.0, 0.0],
+          "tokens": {
+           "text": "InputText"
+          },
+          "text": {
+           "key": "e0d8447b28",
+           "src": "Active client border",
+           "en": "Active client border",
+           "sample": false,
+           "role": "Body",
+           "lineHeight": 13.42,
+           "lines": [
+            [32, 303.16, 132.28, 319.16]
+           ],
+           "maxContent": 100.28,
+           "ellipsis": false,
+           "whiteSpace": "nowrap",
+           "align": "start",
+           "flex": false,
+           "runs": [],
+           "mode": "line",
+           "font": {
+            "px": 11.67,
+            "weight": 400,
+            "family": "Segoe UI"
+           },
+           "locale": "Windowless.t.e0d8447b28",
+           "anchor": "left"
+          },
+          "growth": "right"
+         }
+        ]
+       },
+       {
         "name": "dprev-chips",
         "id": "dprev-chips",
         "kind": "Box",
         "layout": "wrap",
-        "box": [13, 305.16, 384, 76],
+        "box": [13, 328.58, 384, 76],
         "pw": [0, 0.0, 0, 0],
         "ph": [0, 0.0, 0, 0],
         "row": ".dlg-body .dprev-chips",
@@ -14827,7 +14902,7 @@
           "id": "chip:1d2b5c4ff2",
           "kind": "Chip",
           "layout": "text",
-          "box": [13, 305.16, 106.81, 22],
+          "box": [13, 328.58, 106.81, 22],
           "pw": [0, 0.0, 0.0, 0],
           "ph": [0, 0.0, 0.0, 0],
           "cls": "chip",
@@ -14852,7 +14927,7 @@
            "role": "Small",
            "lineHeight": 12.27,
            "lines": [
-            [34, 308.02, 110.81, 323.02]
+            [34, 331.44, 110.81, 346.44]
            ],
            "maxContent": 106.81,
            "ellipsis": false,
@@ -14877,7 +14952,7 @@
             "id": "cd#0",
             "kind": "Swatch",
             "layout": "leaf",
-            "box": [22, 312.66, 7, 7],
+            "box": [22, 336.08, 7, 7],
             "pw": [0, 0.0, 0, 0],
             "ph": [0, 0.0, 0, 0],
             "row": ".chip .cd",
@@ -14897,7 +14972,7 @@
           "id": "chip:7d298e7944",
           "kind": "Chip",
           "layout": "text",
-          "box": [124.81, 305.16, 103.2, 22],
+          "box": [124.81, 328.58, 103.2, 22],
           "pw": [0.0, 0.0, 0.0, 0],
           "ph": [0.0, 0.0, 0.0, 0],
           "cls": "chip",
@@ -14922,7 +14997,7 @@
            "role": "Small",
            "lineHeight": 12.27,
            "lines": [
-            [145.81, 308.02, 219.02, 323.02]
+            [145.81, 331.44, 219.02, 346.44]
            ],
            "maxContent": 103.2,
            "ellipsis": false,
@@ -14947,7 +15022,7 @@
             "id": "cd#1",
             "kind": "Swatch",
             "layout": "leaf",
-            "box": [133.81, 312.66, 7, 7],
+            "box": [133.81, 336.08, 7, 7],
             "pw": [0.0, 0.0, 0, 0],
             "ph": [0.0, 0.0, 0, 0],
             "row": ".chip .cd",
@@ -14967,7 +15042,7 @@
           "id": "chip:b3cb1542ab",
           "kind": "Chip",
           "layout": "text",
-          "box": [233.02, 305.16, 83.72, 22],
+          "box": [233.02, 328.58, 83.72, 22],
           "pw": [0.0, 0.0, 0.0, 0],
           "ph": [0.0, 0.0, 0.0, 0],
           "cls": "chip",
@@ -14992,7 +15067,7 @@
            "role": "Small",
            "lineHeight": 12.27,
            "lines": [
-            [254.02, 308.02, 307.73, 323.02]
+            [254.02, 331.44, 307.73, 346.44]
            ],
            "maxContent": 83.72,
            "ellipsis": false,
@@ -15017,7 +15092,7 @@
             "id": "cd#2",
             "kind": "Swatch",
             "layout": "leaf",
-            "box": [242.02, 312.66, 7, 7],
+            "box": [242.02, 336.08, 7, 7],
             "pw": [0.0, 0.0, 0, 0],
             "ph": [0.0, 0.0, 0, 0],
             "row": ".chip .cd",
@@ -15037,7 +15112,7 @@
           "id": "chip:f42130df00",
           "kind": "Chip",
           "layout": "text",
-          "box": [13, 332.16, 77.08, 22],
+          "box": [13, 355.58, 77.08, 22],
           "pw": [0, 0.0, 0.0, 0],
           "ph": [0, 0.0, 0.0, 0],
           "state": "Checked",
@@ -15063,7 +15138,7 @@
            "role": "Small",
            "lineHeight": 12.27,
            "lines": [
-            [34, 335.02, 81.08, 350.02]
+            [34, 358.44, 81.08, 373.44]
            ],
            "maxContent": 77.08,
            "ellipsis": false,
@@ -15088,7 +15163,7 @@
             "id": "cd#3",
             "kind": "Swatch",
             "layout": "leaf",
-            "box": [22, 339.66, 7, 7],
+            "box": [22, 363.08, 7, 7],
             "pw": [0, 0.0, 0, 0],
             "ph": [0, 0.0, 0, 0],
             "row": ".chip .cd",
@@ -15108,7 +15183,7 @@
           "id": "chip:b3e6fa724f",
           "kind": "Chip",
           "layout": "text",
-          "box": [95.08, 332.16, 93.84, 22],
+          "box": [95.08, 355.58, 93.84, 22],
           "pw": [0.0, 0.0, 0.0, 0],
           "ph": [0.0, 0.0, 0.0, 0],
           "cls": "chip",
@@ -15133,7 +15208,7 @@
            "role": "Small",
            "lineHeight": 12.27,
            "lines": [
-            [116.08, 335.02, 179.92, 350.02]
+            [116.08, 358.44, 179.92, 373.44]
            ],
            "maxContent": 93.84,
            "ellipsis": false,
@@ -15158,7 +15233,7 @@
             "id": "cd#4",
             "kind": "Swatch",
             "layout": "leaf",
-            "box": [104.08, 339.66, 7, 7],
+            "box": [104.08, 363.08, 7, 7],
             "pw": [0.0, 0.0, 0, 0],
             "ph": [0.0, 0.0, 0, 0],
             "row": ".chip .cd",
@@ -15178,7 +15253,7 @@
           "id": "chip:1d7fc8967e",
           "kind": "Chip",
           "layout": "text",
-          "box": [193.92, 332.16, 81.64, 22],
+          "box": [193.92, 355.58, 81.64, 22],
           "pw": [0.0, 0.0, 0.0, 0],
           "ph": [0.0, 0.0, 0.0, 0],
           "cls": "chip",
@@ -15203,7 +15278,7 @@
            "role": "Small",
            "lineHeight": 12.27,
            "lines": [
-            [214.92, 335.02, 266.56, 350.02]
+            [214.92, 358.44, 266.56, 373.44]
            ],
            "maxContent": 81.64,
            "ellipsis": false,
@@ -15228,7 +15303,7 @@
             "id": "cd#5",
             "kind": "Swatch",
             "layout": "leaf",
-            "box": [202.92, 339.66, 7, 7],
+            "box": [202.92, 363.08, 7, 7],
             "pw": [0.0, 0.0, 0, 0],
             "ph": [0.0, 0.0, 0, 0],
             "row": ".chip .cd",
@@ -15248,7 +15323,7 @@
           "id": "chip:cc2a60b906",
           "kind": "Chip",
           "layout": "text",
-          "box": [280.56, 332.16, 76.48, 22],
+          "box": [280.56, 355.58, 76.48, 22],
           "pw": [0.0, 0.0, 0.0, 0],
           "ph": [0.0, 0.0, 0.0, 0],
           "cls": "chip",
@@ -15273,7 +15348,7 @@
            "role": "Small",
            "lineHeight": 12.27,
            "lines": [
-            [301.56, 335.02, 348.05, 350.02]
+            [301.56, 358.44, 348.05, 373.44]
            ],
            "maxContent": 76.48,
            "ellipsis": false,
@@ -15298,7 +15373,7 @@
             "id": "cd#6",
             "kind": "Swatch",
             "layout": "leaf",
-            "box": [289.56, 339.66, 7, 7],
+            "box": [289.56, 363.08, 7, 7],
             "pw": [0.0, 0.0, 0, 0],
             "ph": [0.0, 0.0, 0, 0],
             "row": ".chip .cd",
@@ -15318,7 +15393,7 @@
           "id": "chip:b6f3d207e9",
           "kind": "Chip",
           "layout": "text",
-          "box": [13, 359.16, 79.42, 22],
+          "box": [13, 382.58, 79.42, 22],
           "pw": [0, 0.0, 0.0, 0],
           "ph": [0, 0.0, 0.0, 0],
           "cls": "chip",
@@ -15343,7 +15418,7 @@
            "role": "Small",
            "lineHeight": 12.27,
            "lines": [
-            [34, 362.02, 83.42, 377.02]
+            [34, 385.44, 83.42, 400.44]
            ],
            "maxContent": 79.42,
            "ellipsis": false,
@@ -15368,7 +15443,7 @@
             "id": "cd#7",
             "kind": "Swatch",
             "layout": "leaf",
-            "box": [22, 366.66, 7, 7],
+            "box": [22, 390.08, 7, 7],
             "pw": [0, 0.0, 0, 0],
             "ph": [0, 0.0, 0, 0],
             "row": ".chip .cd",
@@ -15388,7 +15463,7 @@
           "id": "chip:6ce8d5e9ac",
           "kind": "Chip",
           "layout": "text",
-          "box": [97.42, 359.16, 93.2, 22],
+          "box": [97.42, 382.58, 93.2, 22],
           "pw": [0.0, 0.0, 0.0, 0],
           "ph": [0.0, 0.0, 0.0, 0],
           "cls": "chip",
@@ -15413,7 +15488,7 @@
            "role": "Small",
            "lineHeight": 12.27,
            "lines": [
-            [118.42, 362.02, 181.63, 377.02]
+            [118.42, 385.44, 181.63, 400.44]
            ],
            "maxContent": 93.2,
            "ellipsis": false,
@@ -15438,7 +15513,7 @@
             "id": "cd#8",
             "kind": "Swatch",
             "layout": "leaf",
-            "box": [106.42, 366.66, 7, 7],
+            "box": [106.42, 390.08, 7, 7],
             "pw": [0.0, 0.0, 0, 0],
             "ph": [0.0, 0.0, 0, 0],
             "row": ".chip .cd",
@@ -15460,7 +15535,7 @@
         "id": "dlg-foot",
         "kind": "Box",
         "layout": "row",
-        "box": [13, 391.16, 384, 24],
+        "box": [13, 414.58, 384, 24],
         "pw": [0, 0.0, 94, 0],
         "ph": [0, 0.0, 0, 0],
         "row": ".dlg-body .dlg-foot",
@@ -15475,7 +15550,7 @@
           "id": "btn:bbfa773e5a",
           "kind": "Button",
           "layout": "text",
-          "box": [317, 393.16, 80, 22],
+          "box": [317, 416.58, 80, 22],
           "pw": [94, 0.0, 0, 0],
           "ph": [0, 0.0, 0, 0],
           "row": ".btn",
@@ -15502,7 +15577,7 @@
            "role": "Body",
            "lineHeight": 13.42,
            "lines": [
-            [343.02, 395.44, 370.97, 411.44]
+            [343.02, 418.86, 370.97, 434.86]
            ],
            "maxContent": 47.95,
            "ellipsis": false,

@@ -175,10 +175,7 @@ namespace EveOPreview.View.Windowless
 				context.VerticalHairline(device, false, this.RightLine.Value);
 			}
 
-			if (this.PaintsSides)
-			{
-				BoxElement.PaintSides(context, this.Bounds, this.Sides, this.Dashed, this.Radius);
-			}
+			BoxElement.PaintSides(context, this.Bounds, this.Sides, this.Dashed, this.Radius);
 
 			if (this.Glyph != null)
 			{
@@ -193,9 +190,6 @@ namespace EveOPreview.View.Windowless
 				context.GlyphText(this.Glyph, this.GlyphPx, this.GlyphBold, this.GlyphInk, content);
 			}
 		}
-
-		// Whether the box paints its sides itself (not while something else stands in their place: NineCellElement.Comets)
-		private protected virtual bool PaintsSides => true;
 
 		internal override void PaintAfterChildren(PaintContext context)
 		{

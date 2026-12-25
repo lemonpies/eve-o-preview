@@ -9,6 +9,8 @@ namespace EveOPreview.View.Windowless.Pages
 		{
 			/// <summary>Button in dialog-dummy-preview</summary>
 			internal const string DlgX31afe56984 = "dlg-x@31afe56984";
+			/// <summary>CheckBox in dialog-dummy-preview</summary>
+			internal const string DprevAc = "dprev-ac";
 			/// <summary>Chip in dialog-dummy-preview</summary>
 			internal const string ChipWarpScrambled = "chip:1d2b5c4ff2";
 			/// <summary>Chip in dialog-dummy-preview</summary>
