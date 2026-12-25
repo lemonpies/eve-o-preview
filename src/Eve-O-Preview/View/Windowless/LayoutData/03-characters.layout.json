@@ -2,7 +2,7 @@
  "format": 1,
  "page": "03-characters",
  "source": "03-characters-redesign.html",
- "sha256": "4b0ec1f72d439a30b5384932a5ef695ca1978cef65d448853f03aef172e08c07",
+ "sha256": "bf9a946c194aa6f775bf609baac7d98619a101bec1cc3714e451fa989dc70913",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -23070,8 +23070,8 @@
                   "ph": [0, 0.0, 0, 0],
                   "children": [
                    {
-                    "name": "td:55e113ba2d",
-                    "id": "td:55e113ba2d",
+                    "name": "td:65864c803b",
+                    "id": "td:65864c803b",
                     "kind": "Label",
                     "layout": "text",
                     "box": [21, 640.08, 222, 22],
@@ -23087,16 +23087,16 @@
                      "text": "CharactersPlaceTbl2Text"
                     },
                     "text": {
-                     "key": "55e113ba2d",
-                     "src": "Under fire",
-                     "en": "Under fire",
+                     "key": "65864c803b",
+                     "src": "Taking damage",
+                     "en": "Taking damage",
                      "sample": false,
                      "role": "Value",
                      "lineHeight": 12.65,
                      "lines": [
-                      [29, 642.75, 77.55, 657.75]
+                      [29, 642.75, 103.59, 657.75]
                      ],
-                     "maxContent": 64.55,
+                     "maxContent": 90.59,
                      "ellipsis": true,
                      "whiteSpace": "nowrap",
                      "align": "start",
@@ -23108,7 +23108,7 @@
                       "weight": 400,
                       "family": "Segoe UI"
                      },
-                     "locale": "Windowless.t.55e113ba2d",
+                     "locale": "Windowless.t.65864c803b",
                      "anchor": "left"
                     },
                     "growth": "D3",
@@ -23134,7 +23134,7 @@
                     "children": [
                      {
                       "name": "cell-cb#21",
-                      "id": "cell-cb@55e113ba2d#0",
+                      "id": "cell-cb@65864c803b#0",
                       "kind": "CheckBox",
                       "layout": "row",
                       "box": [288.5, 644.95, 13, 13],
@@ -23176,7 +23176,7 @@
                     "children": [
                      {
                       "name": "cell-cb#22",
-                      "id": "cell-cb@55e113ba2d#1",
+                      "id": "cell-cb@65864c803b#1",
                       "kind": "CheckBox",
                       "layout": "row",
                       "box": [392.5, 644.95, 13, 13],

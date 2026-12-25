@@ -2,7 +2,7 @@
  "format": 1,
  "page": "07-setup",
  "source": "07-setup-redesign.html",
- "sha256": "e26c2822d263e39901808c65ac728100e433206f778d4d7864c8d698f9ebba50",
+ "sha256": "96cf4e6a7d629988048b192e560afe1d1d5f9987f8421b0461331da8fa325502",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -35111,7 +35111,7 @@
                  },
                  {
                   "part": "c-nm/span",
-                  "text": "55e113ba2d"
+                  "text": "65864c803b"
                  },
                  {
                   "part": "c-nm/msw"
@@ -36908,27 +36908,27 @@
                   "clip": true,
                   "children": [
                    {
-                    "name": "span:55e113ba2d",
-                    "id": "span:55e113ba2d",
+                    "name": "span:65864c803b",
+                    "id": "span:65864c803b",
                     "kind": "Label",
                     "layout": "text",
-                    "box": [76, 351.45, 53.38, 13.42],
+                    "box": [76, 351.45, 81.55, 13.42],
                     "pw": [0, 0.0, 0.0, 0.0],
                     "ph": [0, 0.0, 0.0, 0.0],
                     "tokens": {
                      "text": "RowName"
                     },
                     "text": {
-                     "key": "55e113ba2d",
-                     "src": "Under fire",
-                     "en": "Under fire",
+                     "key": "65864c803b",
+                     "src": "Taking damage",
+                     "en": "Taking damage",
                      "sample": false,
                      "role": "BodyBold",
                      "lineHeight": 13.42,
                      "lines": [
-                      [76, 349.45, 129.38, 365.45]
+                      [76, 349.45, 157.55, 365.45]
                      ],
-                     "maxContent": 53.38,
+                     "maxContent": 81.55,
                      "ellipsis": false,
                      "whiteSpace": "nowrap",
                      "align": "start",
@@ -36941,7 +36941,7 @@
                       "weight": 600,
                       "family": "Segoe UI"
                      },
-                     "locale": "Windowless.t.55e113ba2d",
+                     "locale": "Windowless.t.65864c803b",
                      "anchor": "left"
                     },
                     "growth": "right"

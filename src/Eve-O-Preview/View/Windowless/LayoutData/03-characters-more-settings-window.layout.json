@@ -2,7 +2,7 @@
  "format": 1,
  "page": "03-characters-more-settings-window",
  "source": "03-characters-more-settings-window.html",
- "sha256": "1a6ae5a41a60d70ef5f3d9cbea41dea9ee1832ef9dd0fbb891d9b0afadf84838",
+ "sha256": "818ce4a9ff36793a13394a64d26de15c8a6171be40ea8bca9f0f3d644038c667",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -9821,8 +9821,8 @@
                       "ph": [0, 112.0, 0, 0],
                       "children": [
                        {
-                        "name": "td:55e113ba2d",
-                        "id": "td:55e113ba2d",
+                        "name": "td:65864c803b",
+                        "id": "td:65864c803b",
                         "kind": "Label",
                         "layout": "text",
                         "box": [21, 663.98, 210, 22],
@@ -9838,16 +9838,16 @@
                          "text": "CharactersPlaceTbl2Text"
                         },
                         "text": {
-                         "key": "55e113ba2d",
-                         "src": "Under fire",
-                         "en": "Under fire",
+                         "key": "65864c803b",
+                         "src": "Taking damage",
+                         "en": "Taking damage",
                          "sample": false,
                          "role": "Value",
                          "lineHeight": 12.65,
                          "lines": [
-                          [29, 666.65, 77.55, 681.65]
+                          [29, 666.65, 103.59, 681.65]
                          ],
-                         "maxContent": 64.55,
+                         "maxContent": 90.59,
                          "ellipsis": true,
                          "whiteSpace": "nowrap",
                          "align": "start",
@@ -9859,7 +9859,7 @@
                           "weight": 400,
                           "family": "Segoe UI"
                          },
-                         "locale": "Windowless.t.55e113ba2d",
+                         "locale": "Windowless.t.65864c803b",
                          "anchor": "left"
                         },
                         "growth": "D3",
@@ -9885,7 +9885,7 @@
                         "children": [
                          {
                           "name": "cell-cb#24",
-                          "id": "cell-cb@55e113ba2d#0",
+                          "id": "cell-cb@65864c803b#0",
                           "kind": "CheckBox",
                           "layout": "row",
                           "box": [276.5, 668.86, 13, 13],
@@ -9927,7 +9927,7 @@
                         "children": [
                          {
                           "name": "cell-cb#25",
-                          "id": "cell-cb@55e113ba2d#1",
+                          "id": "cell-cb@65864c803b#1",
                           "kind": "CheckBox",
                           "layout": "row",
                           "box": [380.5, 668.86, 13, 13],

@@ -11228,7 +11228,7 @@
    "shows": "btn.sm:4834caf8f5",
    "caption": "3. Open Drop-Down Lists and Button Menus, on Each Page’s Own Box",
    "from": "00-shared-states-and-pickers.html .dd-wrap:has(> .btn.sm)#0",
-   "fromSha256": "08f7e1b9fbe02426013a033e568491c278929f5ac19db682bde0a70d8331d012",
+   "fromSha256": "87e4dfaab3d102a3db9898c930267bf06550ec7aec6ccf7261cf4988d77b220b",
    "root": {
     "name": "dd-wrap",
     "id": "dd-wrap",

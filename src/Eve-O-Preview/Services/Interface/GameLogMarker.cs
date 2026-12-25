@@ -27,8 +27,8 @@ namespace EveOPreview.Services
 		DidntWarp,
 		NeutralizerOnYou,
 		NosferatuOnYou,
-		// Two effects that came as a bleed: Under fire, whose symbol shows where its Symbol box is ticked, and the Decloak effect, Decloaked's
-		// bleed, with no icon of its own. Under fire runs GameLogHub.UnderFireLife
+		// Two effects that came as a bleed: Taking damage, whose symbol shows where its Symbol box is ticked, and the Decloak effect, Decloaked's
+		// bleed, with no icon of its own. Taking damage runs GameLogHub.UnderFireLife
 		// from the last hit that renewed it. The Decloak effect comes from the same line as the Decloak marker, with a tick box of its
 		// own, and ends as that marker does: when its client is brought to the front (GameLogHub.IsUntilFocus, GameLogFocusMarkers)
 		UnderFire,

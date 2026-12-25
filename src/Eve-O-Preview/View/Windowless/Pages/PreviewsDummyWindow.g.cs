@@ -50,7 +50,7 @@ namespace EveOPreview.View.Windowless.Pages
 			this._warpScrambledChip = this.Find<ChipElement>("chip:1d2b5c4ff2");
 			this._warpDisruptedChip = this.Find<ChipElement>("chip:7d298e7944");
 			this._failedWarpChip = this.Find<ChipElement>("chip:b3cb1542ab");
-			this._underFireChip = this.Find<ChipElement>("chip:f42130df00");
+			this._underFireChip = this.Find<ChipElement>("chip:ea9f7453aa");
 			this._disconnectedChip = this.Find<ChipElement>("chip:b3e6fa724f");
 			this._neutralizerChip = this.Find<ChipElement>("chip:1d7fc8967e");
 			this._nosferatuChip = this.Find<ChipElement>("chip:cc2a60b906");
@@ -92,7 +92,7 @@ namespace EveOPreview.View.Windowless.Pages
 		/// <summary>chip:b3cb1542ab its value changed by the user.</summary>
 		internal Action<bool> FailedWarpChanged { get; set; }
 
-		/// <summary>chip:f42130df00 its value changed by the user.</summary>
+		/// <summary>chip:ea9f7453aa its value changed by the user.</summary>
 		internal Action<bool> UnderFireChanged { get; set; }
 
 		/// <summary>chip:b3e6fa724f its value changed by the user.</summary>
@@ -162,14 +162,14 @@ namespace EveOPreview.View.Windowless.Pages
 			set => this._failedWarpChip.Enabled = value;
 		}
 
-		/// <summary>The value of chip:f42130df00: set without raising UnderFireChanged (a drawn view's typed state).</summary>
+		/// <summary>The value of chip:ea9f7453aa: set without raising UnderFireChanged (a drawn view's typed state).</summary>
 		internal bool UnderFireValue
 		{
 			get => this._underFireChip.On;
 			set => this.Quietly(() => this._underFireChip.On = value);
 		}
 
-		/// <summary>Whether chip:f42130df00 is enabled (a drawn view's typed state).</summary>
+		/// <summary>Whether chip:ea9f7453aa is enabled (a drawn view's typed state).</summary>
 		internal bool UnderFireEnabled
 		{
 			get => this._underFireChip.Enabled;

@@ -30,7 +30,7 @@ namespace EveOPreview.View.Windowless.Pages
 			("1d2b5c4ff2", "ccp-scram", GameLogMarkerKind.WarpScramble, GameLogMarkerKind.WarpScramble),
 			("7d298e7944", "ccp-disr", GameLogMarkerKind.WarpDisruption, GameLogMarkerKind.WarpDisruption),
 			("b3cb1542ab", nameof(IconName.MarkerDidntWarp), GameLogMarkerKind.DidntWarp, GameLogMarkerKind.DidntWarp),
-			("f42130df00", nameof(IconName.MarkerUnderFire), GameLogMarkerKind.UnderFire, GameLogMarkerKind.UnderFire),
+			("ea9f7453aa", nameof(IconName.MarkerUnderFire), GameLogMarkerKind.UnderFire, GameLogMarkerKind.UnderFire),
 			("b3e6fa724f", nameof(IconName.MarkerDisconnected), GameLogMarkerKind.Disconnected, GameLogMarkerKind.Disconnected),
 			("1d7fc8967e", "ccp-neut", GameLogMarkerKind.NeutralizerOnYou, GameLogMarkerKind.NeutralizerOnYou),
 			("cc2a60b906", "ccp-nosf", GameLogMarkerKind.NosferatuOnYou, GameLogMarkerKind.NosferatuOnYou),

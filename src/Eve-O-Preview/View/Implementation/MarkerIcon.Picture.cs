@@ -46,7 +46,7 @@ namespace EveOPreview.View
 			}
 		}
 
-		// The marker glyph of a status that has no picture; Under fire's for a kind no status shows a glyph of
+		// The marker glyph of a status that has no picture; Taking damage's for a kind no status shows a glyph of
 		private static Windowless.IconName GlyphOf(GameLogMarkerKind kind)
 		{
 			switch (kind)

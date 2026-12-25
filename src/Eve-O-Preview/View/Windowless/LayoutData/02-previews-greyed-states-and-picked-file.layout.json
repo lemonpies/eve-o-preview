@@ -2,7 +2,7 @@
  "format": 1,
  "page": "02-previews-greyed-states-and-picked-file",
  "source": "02-previews-greyed-states-and-picked-file.html",
- "sha256": "5c19810961e01007b9d275bd2b71f584d617a21940b17ff73eba58b2567cd6dc",
+ "sha256": "80508c264ae5b1920695aa93fe57321024b54ec2d4f9da6bb9e89484e26390d4",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -2797,7 +2797,7 @@
                        },
                        {
                         "part": "c-nm/span",
-                        "text": "55e113ba2d"
+                        "text": "65864c803b"
                        },
                        {
                         "part": "c-nm/msw",
@@ -4593,27 +4593,27 @@
                         "clip": true,
                         "children": [
                          {
-                          "name": "span:55e113ba2d",
-                          "id": "span:55e113ba2d",
+                          "name": "span:65864c803b",
+                          "id": "span:65864c803b",
                           "kind": "Label",
                           "layout": "text",
-                          "box": [231, 317.78, 51.5, 13.42],
+                          "box": [231, 317.78, 79.14, 13.42],
                           "pw": [0, 0.0, 0.0, 0.0],
                           "ph": [0, 0.0, 0.0, 0.0],
                           "tokens": {
                            "text": "PreviewsGreyedStatesAndPickedFileStHeadCNmText"
                           },
                           "text": {
-                           "key": "55e113ba2d",
-                           "src": "Under fire",
-                           "en": "Under fire",
+                           "key": "65864c803b",
+                           "src": "Taking damage",
+                           "en": "Taking damage",
                            "sample": false,
                            "role": "Body",
                            "lineHeight": 13.42,
                            "lines": [
-                            [231, 315.78, 282.5, 331.78]
+                            [231, 315.78, 310.14, 331.78]
                            ],
-                           "maxContent": 51.5,
+                           "maxContent": 79.14,
                            "ellipsis": false,
                            "whiteSpace": "nowrap",
                            "align": "start",
@@ -4626,7 +4626,7 @@
                             "weight": 400,
                             "family": "Segoe UI"
                            },
-                           "locale": "Windowless.t.55e113ba2d",
+                           "locale": "Windowless.t.65864c803b",
                            "anchor": "left"
                           },
                           "growth": "right"
@@ -10004,7 +10004,7 @@
                        },
                        {
                         "part": "c-nm/span",
-                        "text": "55e113ba2d"
+                        "text": "65864c803b"
                        },
                        {
                         "part": "c-nm/msw",
@@ -12138,27 +12138,27 @@
                         "clip": true,
                         "children": [
                          {
-                          "name": "span:55e113ba2d",
-                          "id": "span:55e113ba2d",
+                          "name": "span:65864c803b",
+                          "id": "span:65864c803b",
                           "kind": "Label",
                           "layout": "text",
-                          "box": [231, 317.78, 51.5, 13.42],
+                          "box": [231, 317.78, 79.14, 13.42],
                           "pw": [0, 0.0, 0.0, 0.0],
                           "ph": [0, 0.0, 0.0, 0.0],
                           "tokens": {
                            "text": "PreviewsGreyedStatesAndPickedFileStHeadCNmText"
                           },
                           "text": {
-                           "key": "55e113ba2d",
-                           "src": "Under fire",
-                           "en": "Under fire",
+                           "key": "65864c803b",
+                           "src": "Taking damage",
+                           "en": "Taking damage",
                            "sample": false,
                            "role": "Body",
                            "lineHeight": 13.42,
                            "lines": [
-                            [231, 315.78, 282.5, 331.78]
+                            [231, 315.78, 310.14, 331.78]
                            ],
-                           "maxContent": 51.5,
+                           "maxContent": 79.14,
                            "ellipsis": false,
                            "whiteSpace": "nowrap",
                            "align": "start",
@@ -12171,7 +12171,7 @@
                             "weight": 400,
                             "family": "Segoe UI"
                            },
-                           "locale": "Windowless.t.55e113ba2d",
+                           "locale": "Windowless.t.65864c803b",
                            "anchor": "left"
                           },
                           "growth": "right"

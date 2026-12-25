@@ -18,7 +18,7 @@ namespace EveOPreview.View.Windowless.Pages
 			/// <summary>Chip in dialog-dummy-preview</summary>
 			internal const string ChipFailedWarp = "chip:b3cb1542ab";
 			/// <summary>Chip in dialog-dummy-preview</summary>
-			internal const string ChipUnderFire = "chip:f42130df00";
+			internal const string ChipTakingDamage = "chip:ea9f7453aa";
 			/// <summary>Chip in dialog-dummy-preview</summary>
 			internal const string ChipDisconnected = "chip:b3e6fa724f";
 			/// <summary>Chip in dialog-dummy-preview</summary>
